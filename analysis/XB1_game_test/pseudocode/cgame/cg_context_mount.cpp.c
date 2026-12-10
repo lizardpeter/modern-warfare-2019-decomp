@@ -34,21 +34,21 @@
 
 void __cdecl
 CG_ContextMount_TryDrawMountIndicator
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec2_t *param_3,vec2_t *param_4,
-          float param_5,float param_6,vec4_t *param_7,float param_8,int param_9,int param_10)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec2_t *drawSize,vec2_t *spread
+          ,float centerX,float centerY,vec4_t *color,float scale,int horzAlign,int vertAlign)
 
 {
   ContextMountIconType CVar1;
-  float fVar2;
-  dvar_t *pdVar3;
-  cg_t *pcVar4;
-  float fVar5;
-  float fVar6;
+  float width;
+  dvar_t *pdVar2;
+  cg_t *pcVar3;
+  float fVar4;
+  float angle;
   undefined1 auStackY_d8 [32];
   vec4_t local_88;
   ulonglong local_78;
   
-  pdVar3 = DCONST_DVARBOOL_mount_indicator_enable;
+  pdVar2 = DCONST_DVARBOOL_mount_indicator_enable;
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
   if (DCONST_DVARBOOL_mount_indicator_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -56,43 +56,43 @@ CG_ContextMount_TryDrawMountIndicator
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_indicator_enable);
-  if ((pdVar3->current).enabled != false) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    pdVar3 = DCONST_DVARFLT_mount_indicator_size;
-    CVar1 = (pcVar4->mountHint).reticleIconType;
+  if ((pdVar2->current).enabled != false) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    pdVar2 = DCONST_DVARFLT_mount_indicator_size;
+    CVar1 = (pcVar3->mountHint).reticleIconType;
     if (CVar1 == MOUNT_ICON_TYPE_UP) {
-      fVar6 = 90.0;
-      param_6 = ((param_6 - param_3->v[1]) - param_4->v[1]) - 1.0;
+      angle = 90.0;
+      centerY = ((centerY - drawSize->v[1]) - spread->v[1]) - 1.0;
     }
     else if (CVar1 == MOUNT_ICON_TYPE_DOWN) {
-      fVar6 = -90.0;
-      param_6 = param_6 + param_3->v[1] + param_4->v[1] + 1.0;
+      angle = -90.0;
+      centerY = centerY + drawSize->v[1] + spread->v[1] + 1.0;
     }
     else if (CVar1 == MOUNT_ICON_TYPE_RIGHT) {
-      fVar6 = 180.0;
-      param_5 = param_5 + param_3->v[0] + param_4->v[0] + 1.0;
+      angle = 180.0;
+      centerX = centerX + drawSize->v[0] + spread->v[0] + 1.0;
     }
     else {
       if (CVar1 != MOUNT_ICON_TYPE_LEFT) {
         return;
       }
-      param_5 = ((param_5 - param_3->v[0]) - param_4->v[0]) - 1.0;
-      fVar6 = 0.0;
+      centerX = ((centerX - drawSize->v[0]) - spread->v[0]) - 1.0;
+      angle = 0.0;
     }
-    fVar5 = 1.0;
+    fVar4 = 1.0;
     if (DCONST_DVARFLT_mount_indicator_size == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_indicator_size);
-    fVar2 = param_8 * (pdVar3->current).value;
-    local_88.v[3] = param_7->v[3];
-    local_88.v[0] = fVar5;
-    local_88.v[1] = fVar5;
-    local_88.v[2] = fVar5;
-    CG_DrawRotatedPic(param_2,param_5 - fVar2 * 0.5,param_6 - fVar2 * 0.5,fVar2,fVar2,param_9,
-                      param_10,fVar6,&local_88,cgMedia.leanReticleHint);
+    width = scale * (pdVar2->current).value;
+    local_88.v[3] = color->v[3];
+    local_88.v[0] = fVar4;
+    local_88.v[1] = fVar4;
+    local_88.v[2] = fVar4;
+    CG_DrawRotatedPic(scrPlace,centerX - width * 0.5,centerY - width * 0.5,width,width,horzAlign,
+                      vertAlign,angle,&local_88,cgMedia.leanReticleHint);
   }
   return;
 }
@@ -142,7 +142,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param_3,char **param_4)
+CG_ContextMount_GetPromptInfo
+          (LocalClientNum_t localClientNum,bool displayInWorldHint,char **outCommands,
+          char **outMountPrompt)
 
 {
   bool bVar1;
@@ -153,19 +155,19 @@ CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param
   cg_t *pcVar6;
   char *pcVar7;
   
-  if (param_3 == (char **)0x0) {
+  if (outCommands == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(outCommands)","%s");
   }
-  if (param_4 == (char **)0x0) {
+  if (outMountPrompt == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(outMountPrompt)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = (pcVar6->predictedPlayerState).weapCommon.fWeaponPosFrac <= 0.0;
-  bVar3 = CL_Input_IsToggleAdsEnabled(param_1);
+  bVar3 = CL_Input_IsToggleAdsEnabled(localClientNum);
   pdVar2 = DCONST_DVARMPBOOL_mount_enable;
   if (DCONST_DVARMPBOOL_mount_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -174,26 +176,26 @@ CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_enable);
   if ((pdVar2->current).enabled != false) {
-    bVar4 = CL_Input_IsGamepadEnabled(param_1);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
     if (bVar4) {
-      iVar5 = GamerProfile_GetMountButton(param_1);
+      iVar5 = GamerProfile_GetMountButton(localClientNum);
     }
     else {
-      iVar5 = GamerProfile_GetMountButtonKBM(param_1);
+      iVar5 = GamerProfile_GetMountButtonKBM(localClientNum);
     }
     switch(iVar5) {
     case 2:
-      *param_3 = "[{+speed_throw,+ads_akimbo_accessible}]";
-      *param_4 = "PLATFORM/MOUNT_HINT_DOUBLE";
+      *outCommands = "[{+speed_throw,+ads_akimbo_accessible}]";
+      *outMountPrompt = "PLATFORM/MOUNT_HINT_DOUBLE";
       return true;
     case 3:
-      if ((bVar1) && (!param_2)) {
+      if ((bVar1) && (!displayInWorldHint)) {
         return false;
       }
       pcVar7 = "[{+melee,+melee_zoom,+melee_breath}]";
       break;
     case 4:
-      if ((bVar1) && (!param_2)) {
+      if ((bVar1) && (!displayInWorldHint)) {
         return false;
       }
       pcVar7 = "[{+sprint,+sprint_zoom,+breath_sprint}]";
@@ -202,25 +204,25 @@ CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param
       pcVar7 = "[{+smoke}]";
       break;
     case 6:
-      *param_3 = "[{+smoke}]";
-      *param_4 = "PLATFORM/MOUNT_HINT_HOLD";
+      *outCommands = "[{+smoke}]";
+      *outMountPrompt = "PLATFORM/MOUNT_HINT_HOLD";
       return true;
     case 7:
-      if (((bVar3) && (!bVar1)) && (!param_2)) {
+      if (((bVar3) && (!bVar1)) && (!displayInWorldHint)) {
         return false;
       }
-      *param_3 = "[{+speed_throw,+ads_akimbo_accessible}]";
-      *param_4 = "PLATFORM/MOUNT_HINT_HOLD";
+      *outCommands = "[{+speed_throw,+ads_akimbo_accessible}]";
+      *outMountPrompt = "PLATFORM/MOUNT_HINT_HOLD";
       return true;
     case 8:
       pcVar7 = "[{+mount}]";
       break;
     case 9:
-      *param_3 = "[{+mount}]";
-      *param_4 = "PLATFORM/MOUNT_HINT_HOLD";
+      *outCommands = "[{+mount}]";
+      *outMountPrompt = "PLATFORM/MOUNT_HINT_HOLD";
       return true;
     case 10:
-      if ((bVar1) && (!param_2)) {
+      if ((bVar1) && (!displayInWorldHint)) {
         return false;
       }
       pcVar7 = "[{+activate}]";
@@ -228,8 +230,8 @@ CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param
     default:
       return false;
     }
-    *param_3 = pcVar7;
-    *param_4 = "PLATFORM/MOUNT_HINT";
+    *outCommands = pcVar7;
+    *outMountPrompt = "PLATFORM/MOUNT_HINT";
     return true;
   }
   return false;
@@ -269,7 +271,7 @@ CG_ContextMount_GetPromptInfo(LocalClientNum_t param_1,bool param_2,char **param
 
 void __cdecl
 CG_ContextMount_DrawHint
-          (LocalClientNum_t param_1,rectDef_s *param_2,GfxFont *param_3,float param_4,int param_5)
+          (LocalClientNum_t localClientNum,rectDef_s *rect,GfxFont *font,float scale,int textStyle)
 
 {
   undefined1 auVar1 [16];
@@ -278,7 +280,7 @@ CG_ContextMount_DrawHint
   int iVar4;
   cg_t *pcVar5;
   char *pcVar6;
-  ScreenPlacement *pSVar7;
+  ScreenPlacement *scrPlace;
   undefined1 auStackY_1e8 [32];
   char *local_188;
   char *local_180;
@@ -294,19 +296,19 @@ CG_ContextMount_DrawHint
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_hint_enable);
   if ((pdVar2->current).enabled != false) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
     if (((pcVar5->mountHint).reticleIconType != MOUNT_ICON_TYPE_NONE) &&
        ((pcVar5->predictedPlayerState).mountState.mountFraction <= 0.0)) {
       local_188 = (char *)0x0;
       local_180 = (char *)0x0;
-      bVar3 = CG_ContextMount_GetPromptInfo(param_1,false,&local_188,&local_180);
+      bVar3 = CG_ContextMount_GetPromptInfo(localClientNum,false,&local_188,&local_180);
       if (bVar3) {
         if (local_188 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",
                              0xc5,ASSERT_TYPE_ASSERT,"(commands != nullptr)","%s");
         }
-        UI_ReplaceDirective(param_1,local_188,local_178,0x100,false);
+        UI_ReplaceDirective(localClientNum,local_188,local_178,0x100,false);
         if (local_180 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",200
@@ -314,10 +316,10 @@ CG_ContextMount_DrawHint
         }
         pcVar6 = UI_SafeTranslateString(local_180);
         pcVar6 = UI_ReplaceConversionString(pcVar6,local_178);
-        iVar4 = UI_TextWidth(pcVar6,0,param_3,param_4);
+        iVar4 = UI_TextWidth(pcVar6,0,font,scale);
         auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((float)iVar4 * 0.5 + 0.5)),1);
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar7 = &scrPlaceFull;
+          scrPlace = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
@@ -333,11 +335,10 @@ CG_ContextMount_DrawHint
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
                                iVar4,ASSERT_TYPE_ASSERT,"",pcVar6);
           }
-          pSVar7 = scrPlaceViewDisplay + (int)param_1;
+          scrPlace = scrPlaceViewDisplay + (int)localClientNum;
         }
-        UI_DrawText(pSVar7,pcVar6,0x7fffffff,param_3,param_2->x - (float)(int)auVar1._0_4_,
-                    param_2->y,(uint)param_2->horzAlign,(uint)param_2->vertAlign,param_4,&colorWhite
-                    ,param_5);
+        UI_DrawText(scrPlace,pcVar6,0x7fffffff,font,rect->x - (float)(int)auVar1._0_4_,rect->y,
+                    (uint)rect->horzAlign,(uint)rect->vertAlign,scale,&colorWhite,textStyle);
       }
     }
   }
@@ -353,7 +354,7 @@ CG_ContextMount_DrawHint
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_UpdateViewAngles(playerState_s *param_1,vec3_t *param_2)
+void __cdecl CG_ContextMount_UpdateViewAngles(playerState_s *ps,vec3_t *inOutViewAngles)
 
 {
   float fVar1;
@@ -362,27 +363,27 @@ void __cdecl CG_ContextMount_UpdateViewAngles(playerState_s *param_1,vec3_t *par
   undefined1 auVar4 [16];
   
   pdVar3 = DCONST_DVARFLT_mount_side_view_roll;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((1e-06 < (param_1->mountState).mountFraction) &&
-     ((param_1->mountState).surface.type - MOUNT_TYPE_LEFT < 2)) {
+  if ((1e-06 < (ps->mountState).mountFraction) &&
+     ((ps->mountState).surface.type - MOUNT_TYPE_LEFT < 2)) {
     if (DCONST_DVARFLT_mount_side_view_roll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_side_view_roll);
-    fVar1 = (pdVar3->current).value * (param_1->mountState).mountFraction;
+    fVar1 = (pdVar3->current).value * (ps->mountState).mountFraction;
     auVar4._0_4_ = -fVar1;
     auVar4._4_4_ = 0x80000000;
     auVar4._8_4_ = 0x80000000;
     auVar4._12_4_ = 0x80000000;
-    auVar2 = vpcmpeqd_avx(ZEXT416((param_1->mountState).surface.type),ZEXT416(2));
+    auVar2 = vpcmpeqd_avx(ZEXT416((ps->mountState).surface.type),ZEXT416(2));
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar1),auVar4,auVar2);
-    param_2->v[2] = auVar2._0_4_ + param_2->v[2];
+    inOutViewAngles->v[2] = auVar2._0_4_ + inOutViewAngles->v[2];
   }
   return;
 }
@@ -415,20 +416,20 @@ void __cdecl CG_ContextMount_UpdateViewAngles(playerState_s *param_1,vec3_t *par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_ContextMount_CanEmitMountButton(LocalClientNum_t param_1,ulong64 param_2)
+bool __cdecl CG_ContextMount_CanEmitMountButton(LocalClientNum_t localClientNum,ulong64 cmdButtons)
 
 {
   bool bVar1;
   int iVar2;
   cg_t *pcVar3;
   
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
     if (bVar1) {
-      iVar2 = GamerProfile_GetMountButton(param_1);
+      iVar2 = GamerProfile_GetMountButton(localClientNum);
     }
     else {
-      iVar2 = GamerProfile_GetMountButtonKBM(param_1);
+      iVar2 = GamerProfile_GetMountButtonKBM(localClientNum);
     }
     switch(iVar2) {
     case 2:
@@ -440,9 +441,9 @@ bool __cdecl CG_ContextMount_CanEmitMountButton(LocalClientNum_t param_1,ulong64
       return true;
     case 3:
     case 4:
-      return (bool)((byte)(param_2 >> 9) & 1);
+      return (bool)((byte)(cmdButtons >> 9) & 1);
     case 10:
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       return 0.0 < (pcVar3->predictedPlayerState).weapCommon.fWeaponPosFrac;
     default:
       return false;
@@ -490,28 +491,28 @@ bool __cdecl CG_ContextMount_CanEmitMountButton(LocalClientNum_t param_1,ulong64
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t param_1)
+void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t localClientNum)
 
 {
-  Physics_WorldId PVar1;
-  EdgeId EVar2;
-  undefined1 auVar3 [16];
+  Physics_WorldId worldId;
+  EdgeId edgeId;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  dvar_t *pdVar3;
   bool bVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  bool bVar7;
-  cg_t *pcVar8;
-  CgHandler *pCVar9;
-  hknpShape *phVar10;
-  hkMemoryAllocator *phVar11;
-  vec3_t *pvVar12;
+  bool bVar5;
+  cg_t *pcVar6;
+  CgHandler *handler;
+  hknpShape *shape;
+  hkMemoryAllocator *phVar7;
+  vec3_t *center;
+  float fVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar14 [64];
   undefined1 auStackY_238 [32];
   float local_1c8 [2];
   undefined1 local_1c0 [16];
@@ -532,7 +533,7 @@ void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t param_1)
   trace_t local_f8;
   ulonglong local_98;
   
-  pdVar5 = DCONST_DVARMPBOOL_mount_indicator_inworld;
+  pdVar3 = DCONST_DVARMPBOOL_mount_indicator_inworld;
   local_150 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_238;
   if (DCONST_DVARMPBOOL_mount_indicator_inworld == (dvar_t *)0x0) {
@@ -541,12 +542,12 @@ void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_indicator_inworld);
-  if ((pdVar5->current).enabled == false) {
+  if ((pdVar3->current).enabled == false) {
     return;
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  pdVar5 = DCONST_DVARBOOL_mount_indicator_debug;
-  if ((pcVar8->mountHint).type == MOUNT_TYPE_NONE) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar3 = DCONST_DVARBOOL_mount_indicator_debug;
+  if ((pcVar6->mountHint).type == MOUNT_TYPE_NONE) {
     return;
   }
   if (DCONST_DVARBOOL_mount_indicator_debug == (dvar_t *)0x0) {
@@ -555,63 +556,63 @@ void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_indicator_debug);
-  if (((pdVar5->current).enabled == false) &&
-     (bVar6 = VecNCompareCustomEpsilon
-                        ((pcVar8->mountHint).origin.v,(pcVar8->mountHint).lastOriginUsedForRefined.v
-                         ,0.001,3), bVar6)) {
+  if (((pdVar3->current).enabled == false) &&
+     (bVar4 = VecNCompareCustomEpsilon
+                        ((pcVar6->mountHint).origin.v,(pcVar6->mountHint).lastOriginUsedForRefined.v
+                         ,0.001,3), bVar4)) {
     return;
   }
-  (pcVar8->mountHint).refinedOrigin.v[0] = (pcVar8->mountHint).origin.v[0];
-  (pcVar8->mountHint).refinedOrigin.v[1] = (pcVar8->mountHint).origin.v[1];
-  (pcVar8->mountHint).refinedOrigin.v[2] = (pcVar8->mountHint).origin.v[2];
-  EVar2 = (pcVar8->mountHint).edgeId;
-  pCVar9 = CgHandler::getHandler(pcVar8->localClientNum);
-  Edge_CalculateNormals((BgHandler *)pCVar9,EVar2,&local_108,&local_118);
-  pdVar5 = DCONST_DVARFLT_mount_indicator_raylength;
-  fVar16 = local_118.v[0] + local_108.v[0];
-  fVar17 = local_118.v[1] + local_108.v[1];
-  fVar18 = local_118.v[2] + local_108.v[2];
-  auVar14 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar18 * fVar18));
-  auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-  auVar19 = ZEXT464(0x3f800000);
-  auVar3 = vblendvps_avx(auVar14,auVar19._0_16_,auVar3);
-  local_1c8[0] = auVar3._0_4_;
-  fVar13 = 1.0 / local_1c8[0];
-  fVar16 = fVar16 * fVar13;
-  fVar17 = fVar17 * fVar13;
-  fVar18 = fVar18 * fVar13;
-  local_148.v[0] = (pcVar8->mountHint).origin.v[0];
-  local_148.v[1] = (pcVar8->mountHint).origin.v[1];
-  local_148.v[2] = (pcVar8->mountHint).origin.v[2];
+  (pcVar6->mountHint).refinedOrigin.v[0] = (pcVar6->mountHint).origin.v[0];
+  (pcVar6->mountHint).refinedOrigin.v[1] = (pcVar6->mountHint).origin.v[1];
+  (pcVar6->mountHint).refinedOrigin.v[2] = (pcVar6->mountHint).origin.v[2];
+  edgeId = (pcVar6->mountHint).edgeId;
+  handler = CgHandler::getHandler(pcVar6->localClientNum);
+  Edge_CalculateNormals((BgHandler *)handler,edgeId,&local_108,&local_118);
+  pdVar3 = DCONST_DVARFLT_mount_indicator_raylength;
+  fVar11 = local_118.v[0] + local_108.v[0];
+  fVar12 = local_118.v[1] + local_108.v[1];
+  fVar13 = local_118.v[2] + local_108.v[2];
+  auVar9 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar13 * fVar13));
+  auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar14 = ZEXT464(0x3f800000);
+  auVar1 = vblendvps_avx(auVar9,auVar14._0_16_,auVar1);
+  local_1c8[0] = auVar1._0_4_;
+  fVar8 = 1.0 / local_1c8[0];
+  fVar11 = fVar11 * fVar8;
+  fVar12 = fVar12 * fVar8;
+  fVar13 = fVar13 * fVar8;
+  local_148.v[0] = (pcVar6->mountHint).origin.v[0];
+  local_148.v[1] = (pcVar6->mountHint).origin.v[1];
+  local_148.v[2] = (pcVar6->mountHint).origin.v[2];
   if (DCONST_DVARFLT_mount_indicator_raylength == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_indicator_raylength);
-  fVar13 = -(pdVar5->current).value;
-  local_138.v[0] = fVar16 * fVar13 + local_148.v[0];
-  local_138.v[1] = fVar17 * fVar13 + local_148.v[1];
-  local_138.v[2] = fVar18 * fVar13 + local_148.v[2];
+  fVar8 = -(pdVar3->current).value;
+  local_138.v[0] = fVar11 * fVar8 + local_148.v[0];
+  local_138.v[1] = fVar12 * fVar8 + local_148.v[1];
+  local_138.v[2] = fVar13 * fVar8 + local_148.v[2];
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_1c0,1,0);
   HavokPhysics_IgnoreBodies::Reset((HavokPhysics_IgnoreBodies *)local_1c0);
   PhysicsQuery_AddEntityChainToIgnoreList
-            (pcVar8->clientNum,(HavokPhysics_IgnoreBodies *)local_1c0,true,true,false,true,true);
-  pdVar5 = DCONST_DVARFLT_mount_indicator_sphereradius;
-  PVar1 = pcVar8->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
-  bVar6 = true;
+            (pcVar6->clientNum,(HavokPhysics_IgnoreBodies *)local_1c0,true,true,false,true,true);
+  pdVar3 = DCONST_DVARFLT_mount_indicator_sphereradius;
+  worldId = pcVar6->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  bVar4 = true;
   if (DCONST_DVARFLT_mount_indicator_sphereradius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_indicator_sphereradius);
-  fVar13 = (pdVar5->current).value;
-  fVar15 = 0.0;
-  if (0.0 < fVar13) {
-    local_128.v[0] = fVar16 * fVar13 + local_148.v[0];
-    local_128.v[1] = fVar17 * fVar13 + local_148.v[1];
-    local_128.v[2] = fVar18 * fVar13 + local_148.v[2];
+  fVar8 = (pdVar3->current).value;
+  fVar10 = 0.0;
+  if (0.0 < fVar8) {
+    local_128.v[0] = fVar11 * fVar8 + local_148.v[0];
+    local_128.v[1] = fVar12 * fVar8 + local_148.v[1];
+    local_128.v[2] = fVar13 * fVar8 + local_148.v[2];
     local_188._4_4_ = 0.0;
     local_188._8_4_ = 0.016;
     local_188[0xc] = false;
@@ -621,70 +622,70 @@ void __cdecl CG_ContextMount_RefineMountHintOrigin(LocalClientNum_t param_1)
     local_188._0_4_ = 0x2806933;
     local_188._16_8_ = local_1c0;
     local_154 = false;
-    phVar10 = Physics_CreateShapeSphere(&vec3_origin,fVar13,(char *)0x0,0);
-    if (phVar10 == (hknpShape *)0x0) {
+    shape = Physics_CreateShapeSphere(&vec3_origin,fVar8,(char *)0x0,0);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x14a,
                          ASSERT_TYPE_ASSERT,"( shape ) != ( nullptr )","%s != %s\n\t%p, %p");
     }
     PhysicsQuery_ImmediateShapecastClosest
-              (PVar1,phVar10,&local_128,&local_138,&quat_identity,
+              (worldId,shape,&local_128,&local_138,&quat_identity,
                (Physics_ShapecastExtendedData *)local_188,(PhysicsQuery_ShapecastHit *)&local_f8);
-    Physics_ReleaseShape(PVar1,phVar10,true);
-    if ((local_f8.fraction._0_1_ == '\0') || (local_f8.position.v[0] <= fVar15)) {
-      bVar4 = false;
+    Physics_ReleaseShape(worldId,shape,true);
+    if ((local_f8.fraction._0_1_ == '\0') || (local_f8.position.v[0] <= fVar10)) {
+      bVar2 = false;
     }
     else {
-      bVar4 = true;
-      (pcVar8->mountHint).refinedOrigin.v[0] = local_f8.position.v[1];
-      (pcVar8->mountHint).refinedOrigin.v[1] = local_f8.position.v[2];
-      (pcVar8->mountHint).refinedOrigin.v[2] = local_f8.normal.v[0];
-      bVar6 = false;
+      bVar2 = true;
+      (pcVar6->mountHint).refinedOrigin.v[0] = local_f8.position.v[1];
+      (pcVar6->mountHint).refinedOrigin.v[1] = local_f8.position.v[2];
+      (pcVar6->mountHint).refinedOrigin.v[2] = local_f8.normal.v[0];
+      bVar4 = false;
     }
-    bVar7 = Dvar_GetBool_Internal_DebugName
+    bVar5 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_mount_indicator_debug,"mount_indicator_debug");
-    if (bVar7) {
-      pvVar12 = (vec3_t *)((longlong)&local_f8.normal + 4);
-      if (!bVar4) {
-        pvVar12 = &local_128;
+    if (bVar5) {
+      center = (vec3_t *)((longlong)&local_f8.normal + 4);
+      if (!bVar2) {
+        center = &local_128;
       }
-      CG_DebugSphere(pvVar12,fVar13,&colorGreen,1,0);
+      CG_DebugSphere(center,fVar8,&colorGreen,1,0);
     }
-    if (!bVar6) goto LAB_141c16d52;
+    if (!bVar4) goto LAB_141c16d52;
   }
-  local_1c8[0] = (float)pcVar8->clientNum;
+  local_1c8[0] = (float)pcVar6->clientNum;
   PhysicsQuery_LegacyMPCGWeaponSimTrace
-            (PVar1,&local_f8,&local_148,&local_138,&bounds_origin,(int *)local_1c8,1,0,0x2806933,1,
-             (uchar *)0x0,All,false);
-  if (local_f8.fraction < auVar19._0_4_) {
-    (pcVar8->mountHint).refinedOrigin.v[0] =
+            (worldId,&local_f8,&local_148,&local_138,&bounds_origin,(int *)local_1c8,1,0,0x2806933,1
+             ,(uchar *)0x0,All,false);
+  if (local_f8.fraction < auVar14._0_4_) {
+    (pcVar6->mountHint).refinedOrigin.v[0] =
          (local_138.v[0] - local_148.v[0]) * local_f8.fraction + local_148.v[0];
-    (pcVar8->mountHint).refinedOrigin.v[1] =
+    (pcVar6->mountHint).refinedOrigin.v[1] =
          (local_138.v[1] - local_148.v[1]) * local_f8.fraction + local_148.v[1];
-    (pcVar8->mountHint).refinedOrigin.v[2] =
+    (pcVar6->mountHint).refinedOrigin.v[2] =
          (local_138.v[2] - local_148.v[2]) * local_f8.fraction + local_148.v[2];
   }
 LAB_141c16d52:
-  (pcVar8->mountHint).lastOriginUsedForRefined.v[0] = (pcVar8->mountHint).origin.v[0];
-  (pcVar8->mountHint).lastOriginUsedForRefined.v[1] = (pcVar8->mountHint).origin.v[1];
-  (pcVar8->mountHint).lastOriginUsedForRefined.v[2] = (pcVar8->mountHint).origin.v[2];
-  pdVar5 = DCONST_DVARBOOL_mount_indicator_debug;
+  (pcVar6->mountHint).lastOriginUsedForRefined.v[0] = (pcVar6->mountHint).origin.v[0];
+  (pcVar6->mountHint).lastOriginUsedForRefined.v[1] = (pcVar6->mountHint).origin.v[1];
+  (pcVar6->mountHint).lastOriginUsedForRefined.v[2] = (pcVar6->mountHint).origin.v[2];
+  pdVar3 = DCONST_DVARBOOL_mount_indicator_debug;
   if (DCONST_DVARBOOL_mount_indicator_debug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_indicator_debug);
-    if ((pdVar5->current).enabled != false) {
+    if ((pdVar3->current).enabled != false) {
       CG_DebugLine(&local_148,&local_138,&colorBlue,1,0);
     }
-    phVar11 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     local_1a0 = 0;
     if (-1 < (int)local_19c) {
-      hkMemoryAllocator::bufFree2(phVar11,local_1a8,4,local_19c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar7,local_1a8,4,local_19c & 0x3fffffff);
     }
     local_1a8 = (void *)0x0;
     local_19c = 0x80000000;
-    phVar11 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     local_1b0 = 0;
     if (-1 < (int)local_1ac) {
-      hkMemoryAllocator::bufFree2(phVar11,(void *)local_1c0._8_8_,8,local_1ac & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar7,(void *)local_1c0._8_8_,8,local_1ac & 0x3fffffff);
     }
     return;
   }
@@ -724,19 +725,19 @@ LAB_141c16d52:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_UpdateHintIcon(LocalClientNum_t param_1)
+void __cdecl CG_ContextMount_UpdateHintIcon(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  BgWeaponMap *pBVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  cg_t *pcVar6;
-  CgHandler *pCVar7;
-  ClActiveClient *pCVar8;
-  Weapon *pWVar9;
-  ContextMountType CVar10;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  cg_t *pcVar5;
+  CgHandler *handler;
+  ClActiveClient *pCVar6;
+  Weapon *weapon;
+  ContextMountType CVar7;
   undefined1 auStackY_278 [32];
   EdgeId local_238;
   ContextMountIconType local_230 [2];
@@ -749,31 +750,31 @@ void __cdecl CG_ContextMount_UpdateHintIcon(LocalClientNum_t param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_278;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   local_238.m_edgeIndex = 0;
   local_238.m_entityIndex = 0;
-  iVar1 = (pcVar6->predictedPlayerState).commandTime;
-  CG_GetLocalClientGlobals(param_1);
-  CL_Input_IsToggleAdsEnabled(param_1);
-  pdVar3 = DCONST_DVARMPBOOL_mount_enable;
+  iVar1 = (pcVar5->predictedPlayerState).commandTime;
+  CG_GetLocalClientGlobals(localClientNum);
+  CL_Input_IsToggleAdsEnabled(localClientNum);
+  pdVar2 = DCONST_DVARMPBOOL_mount_enable;
   if (DCONST_DVARMPBOOL_mount_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_enable);
-  if ((pdVar3->current).enabled == false) goto LAB_141c17d0c;
-  bVar4 = CL_Input_IsGamepadEnabled(param_1);
-  if (bVar4) {
-    iVar5 = GamerProfile_GetMountButton(param_1);
+  if ((pdVar2->current).enabled == false) goto LAB_141c17d0c;
+  bVar3 = CL_Input_IsGamepadEnabled(localClientNum);
+  if (bVar3) {
+    iVar4 = GamerProfile_GetMountButton(localClientNum);
   }
   else {
-    iVar5 = GamerProfile_GetMountButtonKBM(param_1);
+    iVar4 = GamerProfile_GetMountButtonKBM(localClientNum);
   }
-  switch(iVar5) {
+  switch(iVar4) {
   case 2:
     local_238 = (EdgeId)0x14427ed50;
-    bVar4 = true;
+    bVar3 = true;
     break;
   case 3:
     goto LAB_141c17cf1;
@@ -783,74 +784,74 @@ void __cdecl CG_ContextMount_UpdateHintIcon(LocalClientNum_t param_1)
     goto LAB_141c17cf1;
   case 6:
     local_238 = (EdgeId)0x14427ed30;
-    bVar4 = true;
+    bVar3 = true;
     break;
   case 7:
     local_238 = (EdgeId)0x14427ed30;
-    bVar4 = true;
+    bVar3 = true;
     break;
   case 8:
     goto LAB_141c17cf1;
   case 9:
     local_238 = (EdgeId)0x14427ed30;
-    bVar4 = true;
+    bVar3 = true;
     break;
   case 10:
 LAB_141c17cf1:
     local_238 = (EdgeId)0x14427ed70;
-    bVar4 = true;
+    bVar3 = true;
     break;
   default:
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar4) {
-    if (((pcVar6->mountHint).commandTime != iVar1) &&
-       (bVar4 = BG_ContextMount_IsActive(&pcVar6->predictedPlayerState), !bVar4)) {
-      if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (bVar3) {
+    if (((pcVar5->mountHint).commandTime != iVar1) &&
+       (bVar3 = BG_ContextMount_IsActive(&pcVar5->predictedPlayerState), !bVar3)) {
+      if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                            ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
       }
-      pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-      local_228 = pBVar2;
-      pCVar7 = CgHandler::getHandler(param_1);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+      local_228 = weaponMap;
+      handler = CgHandler::getHandler(localClientNum);
       local_230[0] = MOUNT_ICON_TYPE_NONE;
       local_220[0].v[0] = 0.0;
       local_220[0].v[1] = 0.0;
       local_220[0].v[2] = 0.0;
       EdgeId::Clear(&local_238);
       MountFailureResult::MountFailureResult(&local_178);
-      bVar4 = BG_ContextMount_IsValidMountState(pBVar2,&pcVar6->predictedPlayerState,&local_178);
-      CVar10 = MOUNT_TYPE_NONE;
-      if (bVar4) {
-        pCVar8 = ClActiveClient::GetClient(param_1);
+      bVar3 = BG_ContextMount_IsValidMountState(weaponMap,&pcVar5->predictedPlayerState,&local_178);
+      CVar7 = MOUNT_TYPE_NONE;
+      if (bVar3) {
+        pCVar6 = ClActiveClient::GetClient(localClientNum);
         WorldUpReferenceFrame::WorldUpReferenceFrame
-                  (&local_1a8,&pcVar6->predictedPlayerState,(BgHandler *)pCVar7);
-        pWVar9 = BG_ContextMount_GetWeapon
-                           (local_228,&pcVar6->predictedPlayerState,&pCVar8->cgameUserCmdWeapon);
+                  (&local_1a8,&pcVar5->predictedPlayerState,(BgHandler *)handler);
+        weapon = BG_ContextMount_GetWeapon
+                           (local_228,&pcVar5->predictedPlayerState,&pCVar6->cgameUserCmdWeapon);
         MountPlayerProperties::MountPlayerProperties(&local_e8);
         MountSurfaceDetailedProperties::MountSurfaceDetailedProperties(&local_208);
-        bVar4 = BG_ContextMount_FindMountEdge
-                          ((BgHandler *)pCVar7,&pcVar6->predictedPlayerState,&local_1a8.m_axis,
-                           pWVar9,&local_e8,&local_208);
-        if (bVar4) {
-          BG_ContextMount_CalcMountPoint((BgHandler *)pCVar7,&local_208.mount,local_220);
+        bVar3 = BG_ContextMount_FindMountEdge
+                          ((BgHandler *)handler,&pcVar5->predictedPlayerState,&local_1a8.m_axis,
+                           weapon,&local_e8,&local_208);
+        if (bVar3) {
+          BG_ContextMount_CalcMountPoint((BgHandler *)handler,&local_208.mount,local_220);
           local_238 = (EdgeId)local_208.mount._4_8_;
           BG_ContextMount_CalcIconType
-                    (&pcVar6->predictedPlayerState,local_228,(BgHandler *)pCVar7,
+                    (&pcVar5->predictedPlayerState,local_228,(BgHandler *)handler,
                      (ContextMountType)local_208.mount._padding_,local_220,local_230);
-          CVar10 = (ContextMountType)local_208.mount._padding_;
+          CVar7 = (ContextMountType)local_208.mount._padding_;
         }
       }
-      (pcVar6->mountHint).reticleIconType = local_230[0];
-      (pcVar6->mountHint).edgeId = local_238;
-      (pcVar6->mountHint).type = CVar10;
-      (pcVar6->mountHint).origin.v[0] = (float)local_220[0]._0_4_;
-      (pcVar6->mountHint).origin.v[2] = (float)local_220[0]._8_4_;
-      (pcVar6->mountHint).origin.v[1] = (float)local_220[0]._4_4_;
-      (pcVar6->mountHint).commandTime = iVar1;
+      (pcVar5->mountHint).reticleIconType = local_230[0];
+      (pcVar5->mountHint).edgeId = local_238;
+      (pcVar5->mountHint).type = CVar7;
+      (pcVar5->mountHint).origin.v[0] = (float)local_220[0]._0_4_;
+      (pcVar5->mountHint).origin.v[2] = (float)local_220[0]._8_4_;
+      (pcVar5->mountHint).origin.v[1] = (float)local_220[0]._4_4_;
+      (pcVar5->mountHint).commandTime = iVar1;
     }
-    if (MOUNT_TYPE_RIGHT < (pcVar6->mountHint).type) {
+    if (MOUNT_TYPE_RIGHT < (pcVar5->mountHint).type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x1bc,
                          ASSERT_TYPE_ASSERT,
@@ -858,7 +859,7 @@ LAB_141c17cf1:
                          "cgameGlob->mountHint.type doesn\'t index COUNT_MOUNT_TYPE\n\t%i not in [0, %i)"
                         );
     }
-    if (MOUNT_ICON_TYPE_LEFT < (pcVar6->mountHint).reticleIconType) {
+    if (MOUNT_ICON_TYPE_LEFT < (pcVar5->mountHint).reticleIconType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,
@@ -867,13 +868,13 @@ LAB_141c17cf1:
                          "cgameGlob->mountHint.reticleIconType doesn\'t index COUNT_MOUNT_ICON_TYPE\n\t%i not in [0, %i)"
                         );
     }
-    CG_ContextMount_RefineMountHintOrigin(param_1);
+    CG_ContextMount_RefineMountHintOrigin(localClientNum);
   }
   else {
 LAB_141c17d0c:
-    (pcVar6->mountHint).type = MOUNT_TYPE_NONE;
-    (pcVar6->mountHint).reticleIconType = MOUNT_ICON_TYPE_NONE;
-    (pcVar6->mountHint).commandTime = iVar1;
+    (pcVar5->mountHint).type = MOUNT_TYPE_NONE;
+    (pcVar5->mountHint).reticleIconType = MOUNT_ICON_TYPE_NONE;
+    (pcVar5->mountHint).commandTime = iVar1;
   }
   return;
 }
@@ -907,7 +908,7 @@ LAB_141c17d0c:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(LocalClientNum_t param_1,usercmd_s *param_2)
+CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   int iVar1;
@@ -916,11 +917,11 @@ CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(LocalClientNum_t param_1,usercm
   cg_t *pcVar4;
   bool bVar5;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  if (((((param_2->buttons >> 0x37 & 1) != 0) || ((param_2->stateFlags >> 3 & 1) != 0)) ||
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (((((cmd->buttons >> 0x37 & 1) != 0) || ((cmd->stateFlags >> 3 & 1) != 0)) ||
       ((pcVar4->predictedPlayerState).mountState.mountFraction < 1.0)) ||
-     ((param_2->forwardmove == '\0' && (param_2->rightmove == '\0')))) {
+     ((cmd->forwardmove == '\0' && (cmd->rightmove == '\0')))) {
     pcVar4->mountPullAwayStartTime = 0;
   }
   else {
@@ -970,18 +971,18 @@ CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(LocalClientNum_t param_1,usercm
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_UpdateAdsButtonPressed(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CG_ContextMount_UpdateAdsButtonPressed(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
   if ((bVar1) || ((pcVar2->predictedPlayerState).mountState.mountFraction < 1.0)) {
     pcVar2->mountAdsButtonPressed = false;
   }
-  else if (((uint)param_2->buttons >> 9 & 1) != 0) {
+  else if (((uint)cmd->buttons >> 9 & 1) != 0) {
     pcVar2->mountAdsButtonPressed = true;
     return;
   }
@@ -1023,28 +1024,28 @@ void __cdecl CG_ContextMount_UpdateAdsButtonPressed(LocalClientNum_t param_1,use
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_CalcVisibilityMode(LocalClientNum_t param_1)
+void __cdecl CG_ContextMount_CalcVisibilityMode(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
   undefined1 auVar2 [16];
   dvar_t *pdVar3;
   bool bVar4;
-  uint uVar5;
-  int iVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  int iVar9;
-  float *pfVar10;
-  vec3_t *pvVar11;
-  int iVar12;
+  uint edgeIndex;
+  int iVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  int iVar8;
+  float *pfVar9;
+  vec3_t *pvVar10;
+  int iVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_178 [32];
   float local_128;
   float fStack_124;
@@ -1068,10 +1069,10 @@ void __cdecl CG_ContextMount_CalcVisibilityMode(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_enable);
   if ((pdVar3->current).enabled != false) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
     pdVar3 = DCONST_DVARINT_mount_tuning_visibility_query_mode;
-    auVar19 = ZEXT1264(ZEXT812(0));
-    if (0.0 < (pcVar7->predictedPlayerState).mountState.mountFraction) {
+    auVar18 = ZEXT1264(ZEXT812(0));
+    if (0.0 < (pcVar6->predictedPlayerState).mountState.mountFraction) {
       if (DCONST_DVARINT_mount_tuning_visibility_query_mode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1079,50 +1080,50 @@ void __cdecl CG_ContextMount_CalcVisibilityMode(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_tuning_visibility_query_mode);
-      iVar12 = (pdVar3->current).integer;
-      if (iVar12 != 0) {
-        local_108 = iVar12;
-        if (iVar12 == 1) {
-          fVar13 = Dvar_GetFloat_Internal_DebugName
+      iVar11 = (pdVar3->current).integer;
+      if (iVar11 != 0) {
+        local_108 = iVar11;
+        if (iVar11 == 1) {
+          fVar12 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_mount_tuning_visibility_query_min_distance,
                               "mount_tuning_visibility_query_min_distance");
-          (pcVar7->refdef).view.visibilityQueryDistance = fVar13;
+          (pcVar6->refdef).view.visibilityQueryDistance = fVar12;
         }
         else {
-          if (1 < iVar12 - 2U) {
+          if (1 < iVar11 - 2U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",
                                0x219,ASSERT_TYPE_ASSERT,
                                "((mode == ContextMountVisQueryMode::OFFSET) || (mode == ContextMountVisQueryMode::VISIBILITY_OFFSET))"
                                ,"%s");
           }
-          uVar5 = EdgeId::GetEdgeIndex(&(pcVar7->predictedPlayerState).mountState.surface.id);
-          bVar4 = MapEdgeList_IsLoaded(uVar5);
+          edgeIndex = EdgeId::GetEdgeIndex(&(pcVar6->predictedPlayerState).mountState.surface.id);
+          bVar4 = MapEdgeList_IsLoaded(edgeIndex);
           if (bVar4) {
             Sys_ProfBeginNamedEvent(0xff808080,"CG_ContextMount_CalcVisibilityMode");
-            RefdefView_GetOrg(&(pcVar7->refdef).view,&local_118);
-            Edge_CalculatePoint((BgHandler *)&pcVar7->m_bgHandler,
-                                (pcVar7->predictedPlayerState).mountState.surface.id,
-                                (pcVar7->predictedPlayerState).mountState.surface.fraction,&local_f8
+            RefdefView_GetOrg(&(pcVar6->refdef).view,&local_118);
+            Edge_CalculatePoint((BgHandler *)&pcVar6->m_bgHandler,
+                                (pcVar6->predictedPlayerState).mountState.surface.id,
+                                (pcVar6->predictedPlayerState).mountState.surface.fraction,&local_f8
                                );
             Edge_CalculateVectors
-                      ((BgHandler *)&pcVar7->m_bgHandler,
-                       (pcVar7->predictedPlayerState).mountState.surface.id,
-                       (pcVar7->predictedPlayerState).mountState.surface.fraction,
-                       (ulonglong)(pcVar7->predictedPlayerState).mountState.surface.normalFaceIndex,
+                      ((BgHandler *)&pcVar6->m_bgHandler,
+                       (pcVar6->predictedPlayerState).mountState.surface.id,
+                       (pcVar6->predictedPlayerState).mountState.surface.fraction,
+                       (ulonglong)(pcVar6->predictedPlayerState).mountState.surface.normalFaceIndex,
                        &local_e8,local_c8,&local_d8);
-            fVar13 = 0.0;
-            fVar16 = 0.0;
+            fVar12 = 0.0;
             fVar15 = 0.0;
-            fVar17 = 0.0;
-            fVar18 = 0.0;
             fVar14 = 0.0;
-            if (((pcVar7->predictedPlayerState).mountState.surface.type == MOUNT_TYPE_TOP) &&
-               (fVar17 = 0.0, fVar18 = 0.0, fVar14 = 0.0,
+            fVar16 = 0.0;
+            fVar17 = 0.0;
+            fVar13 = 0.0;
+            if (((pcVar6->predictedPlayerState).mountState.surface.type == MOUNT_TYPE_TOP) &&
+               (fVar16 = 0.0, fVar17 = 0.0, fVar13 = 0.0,
                bVar4 = Dvar_GetBool_Internal_DebugName
                                  (DCONST_DVARMPBOOL_mount_tuning_visibility_query_lateral_traces,
                                   "mount_tuning_visibility_query_lateral_traces"), bVar4)) {
-              piVar1 = s_mountUmbraResultCount + (int)param_1;
+              piVar1 = s_mountUmbraResultCount + (int)localClientNum;
               if (0 < *piVar1) {
                 if (*piVar1 != 2) {
                     /* WARNING: Subroutine does not return */
@@ -1132,68 +1133,68 @@ void __cdecl CG_ContextMount_CalcVisibilityMode(LocalClientNum_t param_1)
                                      "%s == %s\n\t%i, %i");
                 }
                 Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_TRACE_MOUNT_UMBRA);
-                iVar9 = 0;
-                iVar6 = *piVar1;
-                if (0 < iVar6) {
-                  pfVar10 = s_mountUmbraResults[(int)param_1][0].start.v + 1;
+                iVar8 = 0;
+                iVar5 = *piVar1;
+                if (0 < iVar5) {
+                  pfVar9 = s_mountUmbraResults[(int)localClientNum][0].start.v + 1;
                   do {
-                    if (pfVar10[-2] != 2.8026e-45) {
+                    if (pfVar9[-2] != 2.8026e-45) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp"
                                          ,0x239,ASSERT_TYPE_ASSERT,
                                          "( result->state ) == ( WORKER_TRACE_FINISHED )",
                                          "%s == %s\n\t%i, %i");
                     }
-                    if ((*(char *)((longlong)pfVar10 + -0x1f) == '\0') &&
-                       (*(char *)(pfVar10 + -8) == '\0')) {
-                      fVar17 = pfVar10[-0x18];
-                      fVar13 = fVar13 + fVar17 * (pfVar10[2] - pfVar10[-1]);
-                      fVar16 = fVar16 + fVar17 * (pfVar10[3] - *pfVar10);
-                      fVar15 = fVar15 + fVar17 * (pfVar10[4] - pfVar10[1]);
+                    if ((*(char *)((longlong)pfVar9 + -0x1f) == '\0') &&
+                       (*(char *)(pfVar9 + -8) == '\0')) {
+                      fVar16 = pfVar9[-0x18];
+                      fVar12 = fVar12 + fVar16 * (pfVar9[2] - pfVar9[-1]);
+                      fVar15 = fVar15 + fVar16 * (pfVar9[3] - *pfVar9);
+                      fVar14 = fVar14 + fVar16 * (pfVar9[4] - pfVar9[1]);
                     }
-                    iVar9 = iVar9 + 1;
-                    pfVar10 = pfVar10 + 0x20;
-                    iVar6 = *piVar1;
-                    iVar12 = local_108;
-                  } while (iVar9 < iVar6);
+                    iVar8 = iVar8 + 1;
+                    pfVar9 = pfVar9 + 0x20;
+                    iVar5 = *piVar1;
+                    iVar11 = local_108;
+                  } while (iVar8 < iVar5);
                 }
-                fVar14 = 1.0 / (float)iVar6;
-                fVar17 = fVar13 * fVar14;
-                fVar18 = fVar16 * fVar14;
-                fVar14 = fVar15 * fVar14;
+                fVar13 = 1.0 / (float)iVar5;
+                fVar16 = fVar12 * fVar13;
+                fVar17 = fVar15 * fVar13;
+                fVar13 = fVar14 * fVar13;
               }
             }
-            fVar17 = fVar17 + local_118.v[0];
-            fVar18 = fVar18 + local_118.v[1];
-            _local_128 = CONCAT44(fVar18,fVar17);
-            fVar14 = fVar14 + local_118.v[2];
-            local_120 = fVar14;
-            fVar13 = Dvar_GetFloat_Internal_DebugName
+            fVar16 = fVar16 + local_118.v[0];
+            fVar17 = fVar17 + local_118.v[1];
+            _local_128 = CONCAT44(fVar17,fVar16);
+            fVar13 = fVar13 + local_118.v[2];
+            local_120 = fVar13;
+            fVar12 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_mount_tuning_visibility_query_min_distance,
                                 "mount_tuning_visibility_query_min_distance");
-            auVar2 = vmaxss_avx(ZEXT416((uint)(fVar13 - ((fVar18 - local_f8.v[1]) * local_e8.v[1] +
-                                                         (fVar17 - local_f8.v[0]) * local_e8.v[0] +
-                                                        (fVar14 - local_f8.v[2]) * local_e8.v[2]))),
-                                auVar19._0_16_);
-            fVar15 = auVar2._0_4_;
-            fVar13 = (fVar15 * local_e8.v[0] + fVar17) - local_118.v[0];
-            (pcVar7->refdef).view.visibilityOffset.v[0] = fVar13;
-            fVar16 = (fVar15 * local_e8.v[1] + fVar18) - local_118.v[1];
-            (pcVar7->refdef).view.visibilityOffset.v[1] = fVar16;
-            fVar15 = (fVar15 * local_e8.v[2] + fVar14) - local_118.v[2];
-            (pcVar7->refdef).view.visibilityOffset.v[2] = fVar15;
-            (pcVar7->refdef).view.visibilityQueryDistance =
-                 SQRT(fVar16 * fVar16 + fVar13 * fVar13 + fVar15 * fVar15);
-            (pcVar7->refdef).view.visibilityOffsetApplyToRefPoint = iVar12 == 2;
-            pfVar10 = &local_128;
-            for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-              *(undefined1 *)pfVar10 = 0;
-              pfVar10 = (float *)((longlong)pfVar10 + 1);
+            auVar2 = vmaxss_avx(ZEXT416((uint)(fVar12 - ((fVar17 - local_f8.v[1]) * local_e8.v[1] +
+                                                         (fVar16 - local_f8.v[0]) * local_e8.v[0] +
+                                                        (fVar13 - local_f8.v[2]) * local_e8.v[2]))),
+                                auVar18._0_16_);
+            fVar14 = auVar2._0_4_;
+            fVar12 = (fVar14 * local_e8.v[0] + fVar16) - local_118.v[0];
+            (pcVar6->refdef).view.visibilityOffset.v[0] = fVar12;
+            fVar15 = (fVar14 * local_e8.v[1] + fVar17) - local_118.v[1];
+            (pcVar6->refdef).view.visibilityOffset.v[1] = fVar15;
+            fVar14 = (fVar14 * local_e8.v[2] + fVar13) - local_118.v[2];
+            (pcVar6->refdef).view.visibilityOffset.v[2] = fVar14;
+            (pcVar6->refdef).view.visibilityQueryDistance =
+                 SQRT(fVar15 * fVar15 + fVar12 * fVar12 + fVar14 * fVar14);
+            (pcVar6->refdef).view.visibilityOffsetApplyToRefPoint = iVar11 == 2;
+            pfVar9 = &local_128;
+            for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+              *(undefined1 *)pfVar9 = 0;
+              pfVar9 = (float *)((longlong)pfVar9 + 1);
             }
-            pvVar11 = &local_118;
-            for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-              *(undefined1 *)pvVar11 = 0;
-              pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+            pvVar10 = &local_118;
+            for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+              *(undefined1 *)pvVar10 = 0;
+              pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
             }
             Sys_ProfEndNamedEvent();
           }
@@ -1266,7 +1267,7 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_Init(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t param_1)
+void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -1277,26 +1278,26 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
   bool bVar6;
   uint uVar7;
   cg_t *pcVar8;
-  CgHandler *pCVar9;
-  longlong lVar10;
-  undefined8 *puVar11;
-  vec3_t *pvVar12;
-  undefined1 auVar13 [16];
-  float fVar14;
-  undefined4 uVar15;
+  CgHandler *handler;
+  longlong lVar9;
+  undefined8 *puVar10;
+  vec3_t *pvVar11;
+  undefined1 auVar12 [16];
+  float fVar13;
+  undefined4 uVar14;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  float fVar18;
+  float fVar17;
+  undefined4 uVar18;
   undefined4 uVar19;
   undefined4 uVar20;
-  undefined4 uVar21;
+  undefined8 uVar21;
   undefined8 uVar22;
   undefined8 uVar23;
-  undefined8 uVar24;
-  uint uVar25;
+  uint uVar24;
+  undefined4 uVar25;
   undefined4 uVar26;
   undefined4 uVar27;
-  undefined4 uVar28;
   undefined1 auStackY_2e8 [32];
   vec3_t local_2a8;
   undefined8 local_298;
@@ -1317,7 +1318,7 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
   
   local_280 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp",0x272,
                        ASSERT_TYPE_ASSERT,
@@ -1326,7 +1327,7 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
                        "localClientNum doesn\'t index ARRAY_COUNT( s_mountUmbraResultCount )\n\t%i not in [0, %i)"
                       );
   }
-  s_mountUmbraResultCount[(int)param_1] = 0;
+  s_mountUmbraResultCount[(int)localClientNum] = 0;
   pdVar5 = DCONST_DVARMPBOOL_mount_tuning_visibility_query_lateral_traces;
   if (DCONST_DVARMPBOOL_mount_tuning_visibility_query_lateral_traces == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1335,8 +1336,8 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_tuning_visibility_query_lateral_traces);
   if ((pdVar5->current).enabled != false) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    uVar15 = 0;
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    uVar14 = 0;
     if ((0.0 < (pcVar8->predictedPlayerState).mountState.mountFraction) &&
        ((pcVar8->predictedPlayerState).mountState.surface.type == MOUNT_TYPE_TOP)) {
       bVar6 = EdgeId::IsValid(&(pcVar8->predictedPlayerState).mountState.surface.id);
@@ -1345,29 +1346,29 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
         bVar6 = MapEdgeList_IsLoaded(uVar7);
         if (bVar6) {
           RefdefView_GetOrg(&(pcVar8->refdef).view,&local_2a8);
-          pCVar9 = CgHandler::getHandler(param_1);
+          handler = CgHandler::getHandler(localClientNum);
           MountSurfaceProperties::Initialize
-                    (&local_110,(BgHandler *)pCVar9,
+                    (&local_110,(BgHandler *)handler,
                      &(pcVar8->predictedPlayerState).mountState.surface);
           BG_ContextMount_CalcMountVectors
-                    ((BgHandler *)pCVar9,&local_110,&local_120,&local_158,&local_130);
+                    ((BgHandler *)handler,&local_110,&local_120,&local_158,&local_130);
           fStack_13c = BG_ContextMount_CalcCameraMinDistToPlayerClip();
           uVar7 = 0;
-          uVar22 = CONCAT44(fStack_13c,fStack_13c);
-          uVar23 = CONCAT44(uVar15,uVar15);
-          uVar24._4_4_ = fStack_13c;
-          uVar24._0_4_ = uVar15;
-          uVar25 = 0x80000000;
+          uVar21 = CONCAT44(fStack_13c,fStack_13c);
+          uVar22 = CONCAT44(uVar14,uVar14);
+          uVar23._4_4_ = fStack_13c;
+          uVar23._0_4_ = uVar14;
+          uVar24 = 0x80000000;
+          uVar25 = 0;
           uVar26 = 0;
           uVar27 = 0;
-          uVar28 = 0;
-          fVar18 = 2.0;
-          uVar19 = local_2a8.v[2];
-          uVar20 = local_2a8.v[1];
-          uVar21 = local_2a8.v[0];
-          local_148 = uVar15;
-          uStack_144 = uVar15;
-          uStack_140 = uVar15;
+          fVar17 = 2.0;
+          uVar18 = local_2a8.v[2];
+          uVar19 = local_2a8.v[1];
+          uVar20 = local_2a8.v[0];
+          local_148 = uVar14;
+          uStack_144 = uVar14;
+          uStack_140 = uVar14;
           local_138 = fStack_13c;
           fStack_134 = fStack_13c;
           do {
@@ -1381,8 +1382,8 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
             Dvar_CheckFrontendServerThread
                       (DCONST_DVARFLT_mount_tuning_visibility_query_min_distance);
             fVar3 = (pdVar5->current).value *
-                    (pcVar8->predictedPlayerState).mountState.mountFraction * fVar18;
-            if (LOCAL_CLIENT_1 < param_1) {
+                    (pcVar8->predictedPlayerState).mountState.mountFraction * fVar17;
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp"
                                  ,0x2a9,ASSERT_TYPE_ASSERT,
@@ -1391,8 +1392,8 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
                                  "localClientNum doesn\'t index ARRAY_COUNT( s_mountUmbraResultCount )\n\t%i not in [0, %i)"
                                 );
             }
-            iVar1 = s_mountUmbraResultCount[(int)param_1];
-            s_mountUmbraResultCount[(int)param_1] = iVar1 + 1;
+            iVar1 = s_mountUmbraResultCount[(int)localClientNum];
+            s_mountUmbraResultCount[(int)localClientNum] = iVar1 + 1;
             if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_context_mount.cpp"
@@ -1402,26 +1403,26 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
                                  "index doesn\'t index ARRAY_COUNT( s_mountUmbraResults[localClientNum] )\n\t%i not in [0, %i)"
                                 );
             }
-            s_mountUmbraResults[(int)param_1][iVar1].state = 1;
-            auVar13._0_4_ = (uint)fVar3 ^ uVar25;
-            auVar13._4_4_ = uVar26;
-            auVar13._8_4_ = uVar27;
-            auVar13._12_4_ = uVar28;
+            s_mountUmbraResults[(int)localClientNum][iVar1].state = 1;
+            auVar12._0_4_ = (uint)fVar3 ^ uVar24;
+            auVar12._4_4_ = uVar25;
+            auVar12._8_4_ = uVar26;
+            auVar12._12_4_ = uVar27;
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar7),ZEXT416(0));
-            auVar4 = vblendvps_avx(auVar13,ZEXT416((uint)fVar3),auVar4);
-            fVar14 = auVar4._0_4_;
-            fVar3 = fVar14 * local_158.v[0] + (float)uVar21;
-            auVar17 = ZEXT464((uint)fVar3);
-            fVar2 = fVar14 * local_158.v[1] + (float)uVar20;
-            auVar16 = ZEXT464((uint)fVar2);
+            auVar4 = vblendvps_avx(auVar12,ZEXT416((uint)fVar3),auVar4);
+            fVar13 = auVar4._0_4_;
+            fVar3 = fVar13 * local_158.v[0] + (float)uVar20;
+            auVar16 = ZEXT464((uint)fVar3);
+            fVar2 = fVar13 * local_158.v[1] + (float)uVar19;
+            auVar15 = ZEXT464((uint)fVar2);
             local_298 = CONCAT44(fVar2,fVar3);
-            local_290 = fVar14 * local_158.v[2] + (float)uVar19;
-            CG_InitTraceCmd(param_1,&local_278);
+            local_290 = fVar13 * local_158.v[2] + (float)uVar18;
+            CG_InitTraceCmd(localClientNum,&local_278);
             local_278.phaseSelection = All;
             local_278.tracemask = 1;
             local_278.brushmask = 0x10011;
             local_278.start.v[2] = local_2a8.v[2];
-            auVar4 = vunpcklps_avx(auVar17._0_16_,auVar16._0_16_);
+            auVar4 = vunpcklps_avx(auVar16._0_16_,auVar15._0_16_);
             local_298 = auVar4._0_8_;
             local_278.end.v[2] = local_290;
             local_278.boundsCylinder = false;
@@ -1439,26 +1440,26 @@ void __cdecl CG_ContextMount_UmbraOffsetTrace_StartWorkers(LocalClientNum_t para
             local_278.pointTrace.priorityMap = (uchar *)0x0;
             local_278.pointTrace.extents.start.v[2] = local_2a8.v[2];
             local_278.pointTrace.extents.end.v[2] = local_290;
-            local_278.results = s_mountUmbraResults[(int)param_1] + iVar1;
+            local_278.results = s_mountUmbraResults[(int)localClientNum] + iVar1;
             local_278.end._0_8_ = local_298;
-            local_278.bounds.midPoint._0_8_ = uVar23;
-            local_278.bounds._8_8_ = uVar24;
-            local_278.bounds.halfSize._4_8_ = uVar22;
-            local_278.localClientNum = param_1;
+            local_278.bounds.midPoint._0_8_ = uVar22;
+            local_278.bounds._8_8_ = uVar23;
+            local_278.bounds.halfSize._4_8_ = uVar21;
+            local_278.localClientNum = localClientNum;
             local_278.pointTrace.extents.end._0_8_ = local_298;
             CM_CalcTraceExtents(&local_278.pointTrace.extents);
             Sys_AddWorkerCmd(WRKCMD_TRACE_MOUNT_UMBRA,&local_278);
-            puVar11 = &local_298;
-            for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-              *(undefined1 *)puVar11 = 0;
-              puVar11 = (undefined8 *)((longlong)puVar11 + 1);
+            puVar10 = &local_298;
+            for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+              *(undefined1 *)puVar10 = 0;
+              puVar10 = (undefined8 *)((longlong)puVar10 + 1);
             }
             uVar7 = uVar7 + 1;
           } while ((int)uVar7 < 2);
-          pvVar12 = &local_2a8;
-          for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-            *(undefined1 *)pvVar12 = 0;
-            pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+          pvVar11 = &local_2a8;
+          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+            *(undefined1 *)pvVar11 = 0;
+            pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
           }
         }
       }

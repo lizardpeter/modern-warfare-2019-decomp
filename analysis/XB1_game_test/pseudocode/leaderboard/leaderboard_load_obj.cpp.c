@@ -29,13 +29,13 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-LeaderboardDef * __cdecl LB_LoadDef_FastFile(char *param_1)
+LeaderboardDef * __cdecl LB_LoadDef_FastFile(char *name)
 
 {
   int iVar1;
   XAssetHeader XVar2;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LEADERBOARD,param_1,1);
+  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LEADERBOARD,name,1);
   if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
@@ -78,15 +78,15 @@ LeaderboardDef * __cdecl LB_LoadDef_FastFile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-LeaderboardDef * __cdecl LB_LoadDef(char *param_1,bool param_2)
+LeaderboardDef * __cdecl LB_LoadDef(char *name,bool isVirtualLB)
 
 {
   int iVar1;
   XAssetHeader XVar2;
   LeaderboardDef *pLVar3;
   
-  if (!param_2) {
-    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LEADERBOARD,param_1,1);
+  if (!isVirtualLB) {
+    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LEADERBOARD,name,1);
     if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
@@ -97,7 +97,7 @@ LeaderboardDef * __cdecl LB_LoadDef(char *param_1,bool param_2)
       return (LeaderboardDef *)XVar2.physicsLibrary;
     }
   }
-  pLVar3 = LB_VR_GenerateLeaderboardDef(param_1);
+  pLVar3 = LB_VR_GenerateLeaderboardDef(name);
   return pLVar3;
 }
 
@@ -131,13 +131,13 @@ LeaderboardDef * __cdecl LB_LoadDef(char *param_1,bool param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-VirtualLeaderboardDef * __cdecl LB_VR_LoadDef(char *param_1)
+VirtualLeaderboardDef * __cdecl LB_VR_LoadDef(char *name)
 
 {
   int iVar1;
   XAssetHeader XVar2;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_VIRTUAL_LEADERBOARD,param_1,1);
+  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_VIRTUAL_LEADERBOARD,name,1);
   if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
@@ -153,7 +153,7 @@ VirtualLeaderboardDef * __cdecl LB_VR_LoadDef(char *param_1)
 
 // 142420C60  LB_VR_FindSourceColumn  (leaderboard/leaderboard_load_obj.cpp:678)
 
-LbColumnDef * __cdecl LB_VR_FindSourceColumn(LeaderboardDef *param_1,int param_2,char *param_3)
+LbColumnDef * __cdecl LB_VR_FindSourceColumn(LeaderboardDef *lbDef,int id,char *name)
 
 {
   char cVar1;
@@ -165,33 +165,33 @@ LbColumnDef * __cdecl LB_VR_FindSourceColumn(LeaderboardDef *param_1,int param_2
   longlong lVar7;
   longlong lVar8;
   
-  if (param_1 == (LeaderboardDef *)0x0) {
+  if (lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
                        ,0x2a7,ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
   uVar4 = 0;
-  if (0 < param_1->columnCount) {
-    piVar3 = &param_1->columns->id;
+  if (0 < lbDef->columnCount) {
+    piVar3 = &lbDef->columns->id;
     uVar6 = uVar4;
     do {
       iVar5 = (int)uVar6;
-      if (*piVar3 == param_2) {
-        if (param_3 == (char *)0x0) goto LAB_142420daf;
-        pcVar2 = param_1->columns[iVar5].name;
+      if (*piVar3 == id) {
+        if (name == (char *)0x0) goto LAB_142420daf;
+        pcVar2 = lbDef->columns[iVar5].name;
         if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar8 = (longlong)pcVar2 - (longlong)param_3;
+        lVar8 = (longlong)pcVar2 - (longlong)name;
         lVar7 = 0x7fffffff;
         goto LAB_142420d60;
       }
       uVar6 = (ulonglong)(iVar5 + 1);
       uVar4 = uVar4 + 1;
       piVar3 = piVar3 + 0xe;
-    } while ((longlong)uVar4 < (longlong)param_1->columnCount);
+    } while ((longlong)uVar4 < (longlong)lbDef->columnCount);
   }
   return (LbColumnDef *)0x0;
   while( true ) {
@@ -204,13 +204,13 @@ LbColumnDef * __cdecl LB_VR_FindSourceColumn(LeaderboardDef *param_1,int param_2
     lVar7 = lVar7 + -1;
     if (*pcVar2 == '\0') break;
 LAB_142420d60:
-    pcVar2 = param_3 + lVar8;
-    cVar1 = *param_3;
-    param_3 = param_3 + 1;
+    pcVar2 = name + lVar8;
+    cVar1 = *name;
+    name = name + 1;
     if (lVar7 == 0) break;
   }
 LAB_142420daf:
-  return param_1->columns + iVar5;
+  return lbDef->columns + iVar5;
 }
 
 
@@ -259,7 +259,7 @@ LAB_142420daf:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-LeaderboardDef * __cdecl LB_VR_GenerateLeaderboardDef(char *param_1)
+LeaderboardDef * __cdecl LB_VR_GenerateLeaderboardDef(char *name)
 
 {
   undefined8 *puVar1;
@@ -271,14 +271,14 @@ LeaderboardDef * __cdecl LB_VR_GenerateLeaderboardDef(char *param_1)
   LbColumnDef *pLVar7;
   int iVar8;
   XAssetHeader XVar9;
-  LeaderboardDef *pLVar10;
+  LeaderboardDef *lbDef;
+  LbColumnDef *pLVar10;
   LbColumnDef *pLVar11;
-  LbColumnDef *pLVar12;
-  undefined4 uVar13;
+  undefined4 uVar12;
+  longlong lVar13;
   longlong lVar14;
-  longlong lVar15;
   
-  XVar9 = DB_FindXAssetHeader(ASSET_TYPE_VIRTUAL_LEADERBOARD,param_1,1);
+  XVar9 = DB_FindXAssetHeader(ASSET_TYPE_VIRTUAL_LEADERBOARD,name,1);
   if (XVar9.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
@@ -295,9 +295,9 @@ LeaderboardDef * __cdecl LB_VR_GenerateLeaderboardDef(char *param_1)
                        ,0x2d6,ASSERT_TYPE_ASSERT,"(vlbDef->columnCount <= ( 4 + (10) ))","%s");
   }
   pcVar3 = (XVar9.physicsAsset)->havokData;
-  pLVar10 = LB_LoadDef_FastFile(pcVar3);
-  if ((pLVar10 == (LeaderboardDef *)0x0) &&
-     (pLVar10 = LB_VR_GenerateLeaderboardDef(pcVar3), pLVar10 == (LeaderboardDef *)0x0)) {
+  lbDef = LB_LoadDef_FastFile(pcVar3);
+  if ((lbDef == (LeaderboardDef *)0x0) &&
+     (lbDef = LB_VR_GenerateLeaderboardDef(pcVar3), lbDef == (LeaderboardDef *)0x0)) {
     Com_PrintError(0x16,"Error loading Virtual LeaderboardDef %s: Invalid source leaderboard: %s\n")
     ;
     return (LeaderboardDef *)0x0;
@@ -317,107 +317,106 @@ LeaderboardDef * __cdecl LB_VR_GenerateLeaderboardDef(char *param_1)
   s_generatedVirtualLbDef.prestigeColId = -1;
   iVar8 = 0;
   s_generatedVirtualLbDef.name = (XVar9.physicsLibrary)->name;
-  s_generatedVirtualLbDef.sourceLbWidth = pLVar10->sourceLbWidth;
+  s_generatedVirtualLbDef.sourceLbWidth = lbDef->sourceLbWidth;
   s_generatedVirtualLbDef._8_8_ = (XVar9.physicsLibrary)->havokData;
   s_generatedVirtualLbDef.columnCount = *(int *)&((XVar9.physicsFXPipeline)->integrator).u;
-  s_generatedVirtualLbDef.trackTypes = pLVar10->trackTypes;
+  s_generatedVirtualLbDef.trackTypes = lbDef->trackTypes;
   s_generatedVirtualLbDef.updateType = LBUPDATE_TYPE_VIRTUAL;
   s_generatedVirtualLbDef.rankColIdX =
        (int)((XVar9.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.linearDamping;
   s_generatedVirtualLbDef.rankColIdY =
        (int)((XVar9.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.angularDamping;
   if (0 < ((XVar9.physicsDebugData)->worldMeshDebugData).numVertsItem) {
-    lVar15 = 0;
     lVar14 = 0;
+    lVar13 = 0;
     do {
       pIVar4 = ((XVar9.computeShader)->prog).derivedCS;
-      iVar2 = *(int *)((longlong)&pIVar4->_padding_ + lVar14);
+      iVar2 = *(int *)((longlong)&pIVar4->_padding_ + lVar13);
       if (iVar2 - 0xfff3U < 4) {
+        pLVar10 = LB_VR_FindSourceColumn
+                            (lbDef,*(int *)((longlong)&pIVar4->_padding_ + lVar13 + 4),(char *)0x0);
         pLVar11 = LB_VR_FindSourceColumn
-                            (pLVar10,*(int *)((longlong)&pIVar4->_padding_ + lVar14 + 4),(char *)0x0
-                            );
-        pLVar12 = LB_VR_FindSourceColumn
-                            (pLVar10,*(int *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 0x10),
+                            (lbDef,*(int *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 0x10),
                              (char *)0x0);
         pLVar7 = s_generatedVirtualLbDef.columns;
-        if ((pLVar11 == (LbColumnDef *)0x0) || (pLVar12 == (LbColumnDef *)0x0)) {
+        if ((pLVar10 == (LbColumnDef *)0x0) || (pLVar11 == (LbColumnDef *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
                              ,0x2fc,ASSERT_TYPE_ASSERT,"(xColumn && yColumn)","%s");
         }
-        uVar5 = *(undefined8 *)&pLVar11->id;
-        uVar6 = *(undefined8 *)&pLVar11->hidden;
-        pcVar3 = pLVar11->statName;
-        puVar1 = (undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar15);
-        *puVar1 = pLVar11->name;
+        uVar5 = *(undefined8 *)&pLVar10->id;
+        uVar6 = *(undefined8 *)&pLVar10->hidden;
+        pcVar3 = pLVar10->statName;
+        puVar1 = (undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar14);
+        *puVar1 = pLVar10->name;
         puVar1[1] = uVar5;
         puVar1[2] = uVar6;
         puVar1[3] = pcVar3;
-        uVar5 = *(undefined8 *)&pLVar11->agg;
-        puVar1 = (undefined8 *)((longlong)&pLVar7->type + lVar15);
-        *puVar1 = *(undefined8 *)&pLVar11->type;
+        uVar5 = *(undefined8 *)&pLVar10->agg;
+        puVar1 = (undefined8 *)((longlong)&pLVar7->type + lVar14);
+        *puVar1 = *(undefined8 *)&pLVar10->type;
         puVar1[1] = uVar5;
-        *(undefined8 *)((longlong)&pLVar7->uiCalColY + lVar15) = *(undefined8 *)&pLVar11->uiCalColY;
-        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar15) =
-             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 8);
-        *(undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar15) =
-             *(undefined8 *)((XVar9.physicsFXShape)->soundAlias + lVar14);
-        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->uiCalColX + lVar15) =
-             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 0xc);
-        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->uiCalColY + lVar15) =
-             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 0x10);
-        iVar2 = *(int *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 8);
+        *(undefined8 *)((longlong)&pLVar7->uiCalColY + lVar14) = *(undefined8 *)&pLVar10->uiCalColY;
+        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar14) =
+             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 8);
+        *(undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar14) =
+             *(undefined8 *)((XVar9.physicsFXShape)->soundAlias + lVar13);
+        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->uiCalColX + lVar14) =
+             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 0xc);
+        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->uiCalColY + lVar14) =
+             *(undefined4 *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 0x10);
+        iVar2 = *(int *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 8);
         if ((iVar2 == 0xfff3) || (iVar2 == 0xfff4)) {
-          uVar13 = 2;
+          uVar12 = 2;
         }
         else if (iVar2 == 0xfff5) {
-          uVar13 = 3;
+          uVar12 = 3;
         }
         else {
-          uVar13 = 0;
+          uVar12 = 0;
         }
-        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->precision + lVar15) = uVar13;
-        uVar13 = 0;
-        if (*(int *)((XVar9.physicsFXShape)->soundAlias + lVar14 + 8) == 0xfff3) {
-          uVar13 = 5;
+        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->precision + lVar14) = uVar12;
+        uVar12 = 0;
+        if (*(int *)((XVar9.physicsFXShape)->soundAlias + lVar13 + 8) == 0xfff3) {
+          uVar12 = 5;
         }
-        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->type + lVar15) = uVar13;
+        *(undefined4 *)((longlong)&(s_generatedVirtualLbDef.columns)->type + lVar14) = uVar12;
       }
       else {
-        pLVar11 = LB_VR_FindSourceColumn
-                            (pLVar10,iVar2,*(char **)((longlong)&pIVar4->_padding_ + lVar14));
+        pLVar10 = LB_VR_FindSourceColumn
+                            (lbDef,iVar2,*(char **)((longlong)&pIVar4->_padding_ + lVar13));
         pLVar7 = s_generatedVirtualLbDef.columns;
-        if (pLVar11 == (LbColumnDef *)0x0) {
+        if (pLVar10 == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard_load_obj.cpp"
                              ,0x308,ASSERT_TYPE_ASSERT,"(sourceColumn)","%s");
         }
-        uVar5 = *(undefined8 *)&pLVar11->id;
-        uVar6 = *(undefined8 *)&pLVar11->hidden;
-        pcVar3 = pLVar11->statName;
-        puVar1 = (undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar15);
-        *puVar1 = pLVar11->name;
+        uVar5 = *(undefined8 *)&pLVar10->id;
+        uVar6 = *(undefined8 *)&pLVar10->hidden;
+        pcVar3 = pLVar10->statName;
+        puVar1 = (undefined8 *)((longlong)&(s_generatedVirtualLbDef.columns)->name + lVar14);
+        *puVar1 = pLVar10->name;
         puVar1[1] = uVar5;
         puVar1[2] = uVar6;
         puVar1[3] = pcVar3;
-        uVar5 = *(undefined8 *)&pLVar11->agg;
-        puVar1 = (undefined8 *)((longlong)&pLVar7->type + lVar15);
-        *puVar1 = *(undefined8 *)&pLVar11->type;
+        uVar5 = *(undefined8 *)&pLVar10->agg;
+        puVar1 = (undefined8 *)((longlong)&pLVar7->type + lVar14);
+        *puVar1 = *(undefined8 *)&pLVar10->type;
         puVar1[1] = uVar5;
-        *(undefined8 *)((longlong)&pLVar7->uiCalColY + lVar15) = *(undefined8 *)&pLVar11->uiCalColY;
-        iVar2 = *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->type + lVar15);
+        *(undefined8 *)((longlong)&pLVar7->uiCalColY + lVar14) = *(undefined8 *)&pLVar10->uiCalColY;
+        iVar2 = *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->type + lVar14);
         if (iVar2 == 2) {
           s_generatedVirtualLbDef.xpColId =
-               *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar15);
+               *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar14);
         }
         else if (iVar2 == 3) {
           s_generatedVirtualLbDef.prestigeColId =
-               *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar15);
+               *(int *)((longlong)&(s_generatedVirtualLbDef.columns)->id + lVar14);
         }
       }
       iVar8 = iVar8 + 1;
-      lVar14 = lVar14 + 0x18;
-      lVar15 = lVar15 + 0x38;
+      lVar13 = lVar13 + 0x18;
+      lVar14 = lVar14 + 0x38;
     } while (iVar8 < ((XVar9.physicsDebugData)->worldMeshDebugData).numVertsItem);
   }
   return &s_generatedVirtualLbDef;

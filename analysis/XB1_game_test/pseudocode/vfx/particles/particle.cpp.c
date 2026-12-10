@@ -200,45 +200,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_CopyParticleData(ParticleData *param_1,ParticleData *param_2)
+void __cdecl
+Particle_CopyParticleData(ParticleData *pParticleDataFrom,ParticleData *pParticleDataTo)
 
 {
   bool bVar1;
   
-  if (param_2 == (ParticleData *)0x0) {
+  if (pParticleDataTo == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(pParticleDataTo)","%s");
   }
-  if (param_1 == (ParticleData *)0x0) {
+  if (pParticleDataFrom == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(pParticleDataFrom)","%s");
   }
-  if (param_2 == param_1) {
+  if (pParticleDataTo == pParticleDataFrom) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(pParticleDataTo != pParticleDataFrom)","%s");
   }
-  if (param_2->m_pParticleData == (uchar *)0x0) {
+  if (pParticleDataTo->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(pParticleDataTo->GetParticleData())","%s");
   }
-  if (param_1->m_pParticleData == (uchar *)0x0) {
+  if (pParticleDataFrom->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(pParticleDataFrom->GetParticleData())","%s");
   }
-  bVar1 = Particle_DataIsCompatible(param_1,param_2);
+  bVar1 = Particle_DataIsCompatible(pParticleDataFrom,pParticleDataTo);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x44,
                        ASSERT_TYPE_ASSERT,
                        "(Particle_DataIsCompatible( pParticleDataFrom, pParticleDataTo ))","%s");
   }
-  memcpy(param_2->m_pParticleData,param_1->m_pParticleData,
-         (ulonglong)((uint)param_2->m_particleSize * param_2->m_particleCountMax));
+  memcpy(pParticleDataTo->m_pParticleData,pParticleDataFrom->m_pParticleData,
+         (ulonglong)((uint)pParticleDataTo->m_particleSize * pParticleDataTo->m_particleCountMax));
   return;
 }
 
@@ -265,7 +266,9 @@ void __cdecl Particle_CopyParticleData(ParticleData *param_1,ParticleData *param
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,uint param_4)
+Particle_CopyParticle
+          (ParticleData *pParticleDataFrom,uint indexFrom,ParticleData *pParticleDataTo,uint indexTo
+          )
 
 {
   uint uVar1;
@@ -274,30 +277,30 @@ Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,u
   uchar *_Src;
   uchar *_Dst;
   ulonglong _Size;
-  ParticleDataId PVar4;
+  ParticleDataId dataField;
   ParticleDataInfo local_38;
   
-  if (param_1 == (ParticleData *)0x0) {
+  if (pParticleDataFrom == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(pParticleDataFrom)","%s");
   }
-  if (param_1->m_pParticleData == (uchar *)0x0) {
+  if (pParticleDataFrom->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(pParticleDataFrom->GetParticleData())","%s");
   }
-  if (param_3 == (ParticleData *)0x0) {
+  if (pParticleDataTo == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(pParticleDataTo)","%s");
   }
-  if (param_3->m_pParticleData == (uchar *)0x0) {
+  if (pParticleDataTo->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(pParticleDataTo->GetParticleData())","%s");
   }
-  if (param_1->m_particleCountMax <= param_2) {
+  if (pParticleDataFrom->m_particleCountMax <= indexFrom) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x52,
                        ASSERT_TYPE_ASSERT,
@@ -306,7 +309,7 @@ Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,u
                        "indexFrom doesn\'t index pParticleDataFrom->GetParticleCountMax()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3->m_particleCountMax <= param_4) {
+  if (pParticleDataTo->m_particleCountMax <= indexTo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x53,
                        ASSERT_TYPE_ASSERT,
@@ -315,45 +318,45 @@ Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,u
                        "indexTo doesn\'t index pParticleDataTo->GetParticleCountMax()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = Particle_DataIsCompatible(param_1,param_3);
+  bVar2 = Particle_DataIsCompatible(pParticleDataFrom,pParticleDataTo);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x55,
                        ASSERT_TYPE_ASSERT,
                        "(Particle_DataIsCompatible( pParticleDataFrom, pParticleDataTo ))","%s");
   }
-  PVar4 = PARTICLE_DATA_POSITION;
+  dataField = PARTICLE_DATA_POSITION;
   while( true ) {
-    if (param_1->m_dataFlags == USE_NONE) {
+    if (pParticleDataFrom->m_dataFlags == USE_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
     }
-    if (param_3->m_dataFlags == USE_NONE) {
+    if (pParticleDataTo->m_dataFlags == USE_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
     }
-    if ((param_1->m_particleDataOffsets[(int)PVar4] != -1) !=
-        (param_3->m_particleDataOffsets[(int)PVar4] != -1)) {
+    if ((pParticleDataFrom->m_particleDataOffsets[(int)dataField] != -1) !=
+        (pParticleDataTo->m_particleDataOffsets[(int)dataField] != -1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x5b,
                          ASSERT_TYPE_ASSERT,
                          "(pParticleDataFrom->HasParticleDataArray( particleId ) == pParticleDataTo->HasParticleDataArray( particleId ))"
                          ,"%s");
     }
-    if (param_1->m_dataFlags == USE_NONE) break;
-    if (param_1->m_particleDataOffsets[(int)PVar4] != -1) {
-      if (param_3->m_dataFlags == USE_NONE) {
+    if (pParticleDataFrom->m_dataFlags == USE_NONE) break;
+    if (pParticleDataFrom->m_particleDataOffsets[(int)dataField] != -1) {
+      if (pParticleDataTo->m_dataFlags == USE_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf
                            ,ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
       }
-      if (param_3->m_particleDataOffsets[(int)PVar4] != -1) {
-        pPVar3 = GetParticleDataInfo(&local_38,PVar4);
+      if (pParticleDataTo->m_particleDataOffsets[(int)dataField] != -1) {
+        pPVar3 = GetParticleDataInfo(&local_38,dataField);
         uVar1 = *(uint *)&pPVar3->byteCount;
-        _Src = ParticleData::GetParticleDataArrayIndex(param_1,PVar4,param_2);
-        _Dst = ParticleData::GetParticleDataArrayIndex(param_3,PVar4,param_4);
+        _Src = ParticleData::GetParticleDataArrayIndex(pParticleDataFrom,dataField,indexFrom);
+        _Dst = ParticleData::GetParticleDataArrayIndex(pParticleDataTo,dataField,indexTo);
         if ((short)uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",99
@@ -375,8 +378,8 @@ Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,u
         memcpy(_Dst,_Src,_Size);
       }
     }
-    PVar4 = PVar4 + PARTICLE_DATA_VELOCITY;
-    if (PARTICLE_DATA_SHADER_PARAMS < PVar4) {
+    dataField = dataField + PARTICLE_DATA_VELOCITY;
+    if (PARTICLE_DATA_SHADER_PARAMS < dataField) {
       return;
     }
   }
@@ -407,17 +410,18 @@ Particle_CopyParticle(ParticleData *param_1,uint param_2,ParticleData *param_3,u
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl Particle_DataIsCompatible(ParticleData *param_1,ParticleData *param_2)
+bool __cdecl Particle_DataIsCompatible(ParticleData *particleData0,ParticleData *particleData1)
 
 {
   short *psVar1;
   uint uVar2;
   
-  if ((param_1->m_particleSize == param_2->m_particleSize) &&
-     (param_1->m_particleCountMax == param_2->m_particleCountMax)) {
+  if ((particleData0->m_particleSize == particleData1->m_particleSize) &&
+     (particleData0->m_particleCountMax == particleData1->m_particleCountMax)) {
     uVar2 = 0;
-    psVar1 = param_2->m_particleDataOffsets;
-    while (*(short *)(((longlong)param_1 - (longlong)param_2) + (longlong)psVar1) == *psVar1) {
+    psVar1 = particleData1->m_particleDataOffsets;
+    while (*(short *)(((longlong)particleData0 - (longlong)particleData1) + (longlong)psVar1) ==
+           *psVar1) {
       uVar2 = uVar2 + 1;
       psVar1 = psVar1 + 1;
       if (0x1b < uVar2) {
@@ -431,13 +435,13 @@ bool __cdecl Particle_DataIsCompatible(ParticleData *param_1,ParticleData *param
 
 // 1427909B0  Particle_GetOffsetPadding  (vfx/particles/particle.cpp:134)
 
-uint __cdecl Particle_GetOffsetPadding(uint param_1,uint param_2)
+uint __cdecl Particle_GetOffsetPadding(uint offset,uint byteCount)
 
 {
   uint uVar1;
   
-  if (((param_2 & 0xf) == 0) && ((param_1 & 0xf) != 0)) {
-    uVar1 = (param_1 | 0xf) - param_1;
+  if (((byteCount & 0xf) == 0) && ((offset & 0xf) != 0)) {
+    uVar1 = (offset | 0xf) - offset;
     if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0x8e,
@@ -451,7 +455,7 @@ uint __cdecl Particle_GetOffsetPadding(uint param_1,uint param_2)
 
 // 142790A40  Particle_GetSingleParticleSize  (vfx/particles/particle.cpp:153)
 
-uint __cdecl Particle_GetSingleParticleSize(ParticleDataFlags param_1)
+uint __cdecl Particle_GetSingleParticleSize(ParticleDataFlags dataFlags)
 
 {
   undefined4 uVar1;
@@ -479,7 +483,7 @@ uint __cdecl Particle_GetSingleParticleSize(ParticleDataFlags param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xa1,
                          ASSERT_TYPE_ASSERT,"(info.id == particleId)","%s");
     }
-    if ((uVar2 & param_1) != USE_NONE) {
+    if ((uVar2 & dataFlags) != USE_NONE) {
       if (((*(uint *)&pPVar3->byteCount & 0xf) == 0) && ((uVar8 & 0xf) != 0)) {
         uVar4 = (uVar8 | 0xf) - uVar8;
         iVar5 = uVar4 + 1;
@@ -515,18 +519,19 @@ uint __cdecl Particle_GetSingleParticleSize(ParticleDataFlags param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar * __cdecl Particle_AllocateBlock(LocalClientNum_t param_1,uint param_2,uint param_3)
+uchar * __cdecl
+Particle_AllocateBlock(LocalClientNum_t localClientNum,uint particleSize,uint particleCount)
 
 {
   uchar *puVar1;
   
-  if (param_3 == 0) {
+  if (particleCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(particleCount > 0)","%s");
   }
   puVar1 = ParticleManager::ParticleSystemAllocAndClear
-                     (param_1,(ulonglong)((param_3 + 3 & 0xfffffffc) * param_2));
+                     (localClientNum,(ulonglong)((particleCount + 3 & 0xfffffffc) * particleSize));
   if (puVar1 == (uchar *)0x0) {
     Com_PrintError(0x15,
                    "Could not allocate %d Particles. Please increase PARTICLE_SYSTEM_POOL_SIZE.\n");
@@ -540,28 +545,29 @@ uchar * __cdecl Particle_AllocateBlock(LocalClientNum_t param_1,uint param_2,uin
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Particle_ReleaseBlock(LocalClientNum_t param_1,uchar *param_2)
+void __cdecl Particle_ReleaseBlock(LocalClientNum_t localClientNum,uchar *pParticleData)
 
 {
   bool bVar1;
   
-  if (param_2 == (uchar *)0x0) {
+  if (pParticleData == (uchar *)0x0) {
     return;
   }
-  if (param_2 == (uchar *)0x0) {
+  if (pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc68,ASSERT_TYPE_ASSERT,"(memptr)","%s");
   }
   bVar1 = BlockMemMan_PointerInRange
-                    (param_2,(BlockMemoryPool *)&s_bucketAllocator[(int)param_1].customData);
+                    (pParticleData,
+                     (BlockMemoryPool *)&s_bucketAllocator[(int)localClientNum].customData);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc6b,ASSERT_TYPE_ASSERT,
                        "(ParticleSystemPointerInRange( localClientNum, memptr ))","%s");
   }
-  BucketAllocator_Free(param_2,s_bucketAllocator + (int)param_1);
+  BucketAllocator_Free(pParticleData,s_bucketAllocator + (int)localClientNum);
   return;
 }
 
@@ -587,7 +593,7 @@ void __cdecl Particle_ReleaseBlock(LocalClientNum_t param_1,uchar *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __thiscall ParticleData::HasParticleDataArray(ParticleData *this,ParticleDataId param_1)
+bool __thiscall ParticleData::HasParticleDataArray(ParticleData *this,ParticleDataId dataField)
 
 {
   if (this->m_dataFlags == USE_NONE) {
@@ -595,7 +601,7 @@ bool __thiscall ParticleData::HasParticleDataArray(ParticleData *this,ParticleDa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
   }
-  return this->m_particleDataOffsets[(int)param_1] != -1;
+  return this->m_particleDataOffsets[(int)dataField] != -1;
 }
 
 
@@ -620,7 +626,7 @@ bool __thiscall ParticleData::HasParticleDataArray(ParticleData *this,ParticleDa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-uchar * __thiscall ParticleData::GetParticleDataArray(ParticleData *this,ParticleDataId param_1)
+uchar * __thiscall ParticleData::GetParticleDataArray(ParticleData *this,ParticleDataId dataField)
 
 {
   uint uVar1;
@@ -640,7 +646,7 @@ uchar * __thiscall ParticleData::GetParticleDataArray(ParticleData *this,Particl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
   }
-  if ((param_1 == PARTICLE_DATA_INVALID) || (0x1c < (int)param_1)) {
+  if ((dataField == PARTICLE_DATA_INVALID) || (0x1c < (int)dataField)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xda,
                        ASSERT_TYPE_ASSERT,
@@ -652,26 +658,26 @@ uchar * __thiscall ParticleData::GetParticleDataArray(ParticleData *this,Particl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
   }
-  if (this->m_particleDataOffsets[(int)param_1] == -1) {
+  if (this->m_particleDataOffsets[(int)dataField] == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(HasParticleDataArray( dataField ))","%s");
   }
-  if (this->m_particleDataOffsets[(int)param_1] < 0) {
+  if (this->m_particleDataOffsets[(int)dataField] < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(m_particleDataOffsets[dataField] >= 0)","%s");
   }
   uVar1 = this->m_particleCountMax;
   if (this->m_pParticleData + this->m_particleSize * uVar1 <
-      this->m_pParticleData + (int)this->m_particleDataOffsets[(int)param_1] * uVar1 + uVar1) {
+      this->m_pParticleData + (int)this->m_particleDataOffsets[(int)dataField] * uVar1 + uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,
                        "(( dataArray + GetParticleCountMax() ) <= ( m_pParticleData + GetAllocSize() ))"
                        ,"%s");
   }
-  return this->m_pParticleData + (int)this->m_particleDataOffsets[(int)param_1] * uVar1;
+  return this->m_pParticleData + (int)this->m_particleDataOffsets[(int)dataField] * uVar1;
 }
 
 
@@ -697,7 +703,7 @@ uchar * __thiscall ParticleData::GetParticleDataArray(ParticleData *this,Particl
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 uchar * __thiscall
-ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId param_1,uint param_2)
+ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId dataField,uint index)
 
 {
   uchar *puVar1;
@@ -705,8 +711,8 @@ ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId param_
   short sVar3;
   ParticleDataInfo local_18;
   
-  puVar1 = GetParticleDataArray(this,param_1);
-  pPVar2 = GetParticleDataInfo(&local_18,param_1);
+  puVar1 = GetParticleDataArray(this,dataField);
+  pPVar2 = GetParticleDataInfo(&local_18,dataField);
   sVar3 = (short)*(undefined4 *)&pPVar2->byteCount;
   if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -718,7 +724,7 @@ ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (this->m_particleCountMax <= param_2) {
+  if (this->m_particleCountMax <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xec,
                        ASSERT_TYPE_ASSERT,
@@ -726,13 +732,13 @@ ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId param_
                        "index doesn\'t index GetParticleCountMax()\n\t%i not in [0, %i)");
   }
   if (this->m_pParticleData + (uint)this->m_particleSize * this->m_particleCountMax <=
-      puVar1 + (int)sVar3 * param_2) {
+      puVar1 + (int)sVar3 * index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(dataArray < ( m_pParticleData + GetAllocSize() ))","%s")
     ;
   }
-  return puVar1 + (int)sVar3 * param_2;
+  return puVar1 + (int)sVar3 * index;
 }
 
 
@@ -758,37 +764,38 @@ ParticleData::GetParticleDataArrayIndex(ParticleData *this,ParticleDataId param_
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleData::ClearNextFreeElems(ParticleData *this,uint param_1,ParticleDataFlags param_2)
+ParticleData::ClearNextFreeElems
+          (ParticleData *this,uint newParticlesCount,ParticleDataFlags preserveMask)
 
 {
   undefined4 uVar1;
   undefined4 uVar2;
   ParticleDataInfo *pPVar3;
   uchar *_Dst;
-  ParticleDataId PVar4;
+  ParticleDataId dataField;
   short local_40;
   ParticleDataInfo local_38;
   
-  if (param_1 == 0) {
+  if (newParticlesCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(newParticlesCount > 0)","%s");
   }
-  if (param_1 != 0) {
-    PVar4 = PARTICLE_DATA_POSITION;
+  if (newParticlesCount != 0) {
+    dataField = PARTICLE_DATA_POSITION;
     do {
       if (this->m_dataFlags == USE_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",0xcf
                            ,ASSERT_TYPE_ASSERT,"(m_dataFlags != ParticleDataFlags::USE_NONE)","%s");
       }
-      if (this->m_particleDataOffsets[(int)PVar4] != -1) {
-        pPVar3 = GetParticleDataInfo(&local_38,PVar4);
+      if (this->m_particleDataOffsets[(int)dataField] != -1) {
+        pPVar3 = GetParticleDataInfo(&local_38,dataField);
         uVar1 = pPVar3->flag;
         uVar2 = *(undefined4 *)&pPVar3->byteCount;
-        if ((param_2 & uVar1) == USE_NONE) {
-          _Dst = GetParticleDataArrayIndex(this,PVar4,this->m_particleCountRunning);
-          if (this->m_particleCountMax < this->m_particleCountRunning + param_1) {
+        if ((preserveMask & uVar1) == USE_NONE) {
+          _Dst = GetParticleDataArrayIndex(this,dataField,this->m_particleCountRunning);
+          if (this->m_particleCountMax < this->m_particleCountRunning + newParticlesCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.cpp",
                                0x107,ASSERT_TYPE_ASSERT,
@@ -796,11 +803,11 @@ ParticleData::ClearNextFreeElems(ParticleData *this,uint param_1,ParticleDataFla
                                ,"%s");
           }
           local_40 = (short)uVar2;
-          memset(_Dst,0,(ulonglong)((int)local_40 * param_1));
+          memset(_Dst,0,(ulonglong)((int)local_40 * newParticlesCount));
         }
       }
-      PVar4 = PVar4 + PARTICLE_DATA_VELOCITY;
-    } while (PVar4 < PARTICLE_DATA_FIELD_COUNT);
+      dataField = dataField + PARTICLE_DATA_VELOCITY;
+    } while (dataField < PARTICLE_DATA_FIELD_COUNT);
   }
   return;
 }
@@ -1075,11 +1082,11 @@ void __thiscall ParticleData::BuildParticleOffsetTable(ParticleData *this)
 
 // 14278EE80  truncate_cast<short,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-short __cdecl truncate_cast<short,unsigned___int64>(ulong64 param_1)
+short __cdecl truncate_cast<short,unsigned___int64>(ulong64 val)
 
 {
-  if ((param_1 < 0x8000000000000000) && (param_1 + 0x8000 < 0x10000)) {
-    return (short)param_1;
+  if ((val < 0x8000000000000000) && (val + 0x8000 < 0x10000)) {
+    return (short)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,

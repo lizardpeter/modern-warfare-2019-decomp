@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BG_WorldStreaming_Init(bool param_1)
+void __cdecl BG_WorldStreaming_Init(bool isGameServer)
 
 {
   uint uVar1;
@@ -30,7 +30,7 @@ void __cdecl BG_WorldStreaming_Init(bool param_1)
   int iVar4;
   
   pdVar2 = DCONST_DVARBOOL_com_worldStreamingForceEnable;
-  if (!param_1) {
+  if (!isGameServer) {
     s_worldStreamingEnabled = false;
     return;
   }
@@ -95,10 +95,10 @@ bool __cdecl BG_WorldStreaming_IsEnabled(void)
 // 140391420  BG_WorldStreaming_GetStreamManualViewTypeForWorldViewType  (bgame/bg_world_streaming.cpp:117)
 
 StreamManualViewType __cdecl
-BG_WorldStreaming_GetStreamManualViewTypeForWorldViewType(BgWorldStreamingViewType param_1)
+BG_WorldStreaming_GetStreamManualViewTypeForWorldViewType(BgWorldStreamingViewType viewType)
 
 {
-  if (SCRIPT1 < param_1) {
+  if (SCRIPT1 < viewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_streaming.cpp",0x76,
                        ASSERT_TYPE_ASSERT,
@@ -106,13 +106,13 @@ BG_WorldStreaming_GetStreamManualViewTypeForWorldViewType(BgWorldStreamingViewTy
                        "viewType doesn\'t index BgWorldStreamingViewType::COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == SERVER_CODE) {
+  if (viewType == SERVER_CODE) {
     return SERVER_CODE;
   }
-  if (param_1 == SCRIPT0) {
+  if (viewType == SCRIPT0) {
     return SCRIPT0;
   }
-  if (param_1 != SCRIPT1) {
+  if (viewType != SCRIPT1) {
     return COUNT;
   }
   return SCRIPT1;
@@ -121,10 +121,10 @@ BG_WorldStreaming_GetStreamManualViewTypeForWorldViewType(BgWorldStreamingViewTy
 
 // 1403913B0  BG_WorldStreaming_GetNameForViewType  (bgame/bg_world_streaming.cpp:132)
 
-char * __cdecl BG_WorldStreaming_GetNameForViewType(BgWorldStreamingViewType param_1)
+char * __cdecl BG_WorldStreaming_GetNameForViewType(BgWorldStreamingViewType type)
 
 {
-  if (SCRIPT1 < param_1) {
+  if (SCRIPT1 < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_streaming.cpp",0x86,
                        ASSERT_TYPE_ASSERT,
@@ -133,16 +133,16 @@ char * __cdecl BG_WorldStreaming_GetNameForViewType(BgWorldStreamingViewType par
                        "viewTypeIndex doesn\'t index ARRAY_COUNT( STREAMING_VIEW_TYPE_NAMES )\n\t%i not in [0, %i)"
                       );
   }
-  return STREAMING_VIEW_TYPE_NAMES[param_1];
+  return STREAMING_VIEW_TYPE_NAMES[type];
 }
 
 
 // 140391340  BG_WorldStreaming_GetNameForViewMode  (bgame/bg_world_streaming.cpp:140)
 
-char * __cdecl BG_WorldStreaming_GetNameForViewMode(BgWorldStreamingViewMode param_1)
+char * __cdecl BG_WorldStreaming_GetNameForViewMode(BgWorldStreamingViewMode mode)
 
 {
-  if (PARACHUTE_FALL < param_1) {
+  if (PARACHUTE_FALL < mode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_streaming.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,
@@ -151,44 +151,46 @@ char * __cdecl BG_WorldStreaming_GetNameForViewMode(BgWorldStreamingViewMode par
                        "viewModeIndex doesn\'t index ARRAY_COUNT( STREAMING_VIEW_MODE_NAMES )\n\t%i not in [0, %i)"
                       );
   }
-  return STREAMING_VIEW_MODE_NAMES[param_1];
+  return STREAMING_VIEW_MODE_NAMES[mode];
 }
 
 
 // 140391090  BG_WorldStreaming_DecodeViewType  (bgame/bg_world_streaming.cpp:148)
 
-bool __cdecl BG_WorldStreaming_DecodeViewType(long64 param_1,BgWorldStreamingViewType *param_2)
+bool __cdecl
+BG_WorldStreaming_DecodeViewType(long64 encodedViewType,BgWorldStreamingViewType *outViewType)
 
 {
-  if (param_1 == 0) {
-    *param_2 = SERVER_CODE;
+  if (encodedViewType == 0) {
+    *outViewType = SERVER_CODE;
     return true;
   }
-  if (param_1 != 1) {
-    if (param_1 != 2) {
+  if (encodedViewType != 1) {
+    if (encodedViewType != 2) {
       Com_PrintWarning(0x19,
                        "BG_WorldStreaming decoding unexpected value (%d) for ClientManualViewType, ignoring.\n"
                       );
       return false;
     }
-    *param_2 = SCRIPT1;
+    *outViewType = SCRIPT1;
     return true;
   }
-  *param_2 = SCRIPT0;
+  *outViewType = SCRIPT0;
   return true;
 }
 
 
 // 1403912C0  BG_WorldStreaming_EncodeViewType  (bgame/bg_world_streaming.cpp:170)
 
-bool __cdecl BG_WorldStreaming_EncodeViewType(BgWorldStreamingViewType *param_1,long64 *param_2)
+bool __cdecl
+BG_WorldStreaming_EncodeViewType(BgWorldStreamingViewType *viewType,long64 *outEncodedViewType)
 
 {
   BgWorldStreamingViewType BVar1;
   
-  BVar1 = *param_1;
+  BVar1 = *viewType;
   if (BVar1 == SERVER_CODE) {
-    *param_2 = 0;
+    *outEncodedViewType = 0;
     return true;
   }
   if (BVar1 != SCRIPT0) {
@@ -198,21 +200,22 @@ bool __cdecl BG_WorldStreaming_EncodeViewType(BgWorldStreamingViewType *param_1,
                       );
       return false;
     }
-    *param_2 = 2;
+    *outEncodedViewType = 2;
     return true;
   }
-  *param_2 = 1;
+  *outEncodedViewType = 1;
   return true;
 }
 
 
 // 140391050  BG_WorldStreaming_DecodeViewMode  (bgame/bg_world_streaming.cpp:192)
 
-bool __cdecl BG_WorldStreaming_DecodeViewMode(long64 param_1,BgWorldStreamingViewMode *param_2)
+bool __cdecl
+BG_WorldStreaming_DecodeViewMode(long64 encodedViewMode,BgWorldStreamingViewMode *outViewMode)
 
 {
-  if ((ulonglong)param_1 < 3) {
-    *param_2 = (BgWorldStreamingViewMode)param_1;
+  if ((ulonglong)encodedViewMode < 3) {
+    *outViewMode = (BgWorldStreamingViewMode)encodedViewMode;
     return true;
   }
   Com_PrintWarning(0x19,
@@ -224,11 +227,12 @@ bool __cdecl BG_WorldStreaming_DecodeViewMode(long64 param_1,BgWorldStreamingVie
 
 // 140391280  BG_WorldStreaming_EncodeViewMode  (bgame/bg_world_streaming.cpp:205)
 
-bool __cdecl BG_WorldStreaming_EncodeViewMode(BgWorldStreamingViewMode param_1,long64 *param_2)
+bool __cdecl
+BG_WorldStreaming_EncodeViewMode(BgWorldStreamingViewMode viewMode,long64 *outEncodedViewMode)
 
 {
-  if (param_1 < COUNT) {
-    *param_2 = (ulonglong)param_1;
+  if (viewMode < COUNT) {
+    *outEncodedViewMode = (ulonglong)viewMode;
     return true;
   }
   Com_PrintWarning(0x19,
@@ -242,27 +246,27 @@ bool __cdecl BG_WorldStreaming_EncodeViewMode(BgWorldStreamingViewMode param_1,l
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_WorldStreaming_EncodeVelocity(msg_t *param_1,vec3_t *param_2)
+void __cdecl BG_WorldStreaming_EncodeVelocity(msg_t *msg,vec3_t *velocity)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float value;
+  float value_00;
+  float value_01;
+  float max;
   
-  fVar7 = 2048.0;
-  fVar4 = I_fclamp(param_2->v[0],-2048.0,2048.0);
-  fVar5 = I_fclamp(param_2->v[1],-2048.0,fVar7);
-  fVar6 = I_fclamp(param_2->v[2],-3072.0,3072.0);
-  iVar1 = MSG_PackSignedFloat(fVar4,fVar7,9);
-  iVar2 = MSG_PackSignedFloat(fVar5,fVar7,9);
-  iVar3 = MSG_PackSignedFloat(fVar6,3072.0,9);
-  MSG_WriteBits(param_1,(longlong)iVar1,9);
-  MSG_WriteBits(param_1,(longlong)iVar2,9);
-  MSG_WriteBits(param_1,(longlong)iVar3,9);
+  max = 2048.0;
+  value = I_fclamp(velocity->v[0],-2048.0,2048.0);
+  value_00 = I_fclamp(velocity->v[1],-2048.0,max);
+  value_01 = I_fclamp(velocity->v[2],-3072.0,3072.0);
+  iVar1 = MSG_PackSignedFloat(value,max,9);
+  iVar2 = MSG_PackSignedFloat(value_00,max,9);
+  iVar3 = MSG_PackSignedFloat(value_01,3072.0,9);
+  MSG_WriteBits(msg,(longlong)iVar1,9);
+  MSG_WriteBits(msg,(longlong)iVar2,9);
+  MSG_WriteBits(msg,(longlong)iVar3,9);
   return;
 }
 
@@ -271,7 +275,7 @@ void __cdecl BG_WorldStreaming_EncodeVelocity(msg_t *param_1,vec3_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_WorldStreaming_DecodeVelocity(msg_t *param_1,vec3_t *param_2)
+void __cdecl BG_WorldStreaming_DecodeVelocity(msg_t *msg,vec3_t *outVelocity)
 
 {
   long64 lVar1;
@@ -279,15 +283,15 @@ void __cdecl BG_WorldStreaming_DecodeVelocity(msg_t *param_1,vec3_t *param_2)
   long64 lVar3;
   float fVar4;
   
-  lVar1 = MSG_ReadBits(param_1,9);
-  lVar2 = MSG_ReadBits(param_1,9);
-  lVar3 = MSG_ReadBits(param_1,9);
+  lVar1 = MSG_ReadBits(msg,9);
+  lVar2 = MSG_ReadBits(msg,9);
+  lVar3 = MSG_ReadBits(msg,9);
   fVar4 = MSG_UnpackSignedFloat((int)lVar1,2048.0,9);
-  param_2->v[0] = fVar4;
+  outVelocity->v[0] = fVar4;
   fVar4 = MSG_UnpackSignedFloat((int)lVar2,2048.0,9);
-  param_2->v[1] = fVar4;
+  outVelocity->v[1] = fVar4;
   fVar4 = MSG_UnpackSignedFloat((int)lVar3,3072.0,9);
-  param_2->v[2] = fVar4;
+  outVelocity->v[2] = fVar4;
   return;
 }
 

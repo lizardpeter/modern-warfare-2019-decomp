@@ -59,7 +59,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AlwaysloadedFlagType __cdecl DB_GetAlwaysloadedFlagSetTypeForStreamingInfo(StreamingInfo *param_1)
+AlwaysloadedFlagType __cdecl
+DB_GetAlwaysloadedFlagSetTypeForStreamingInfo(StreamingInfo *streamingInfo)
 
 {
   dvar_t *pdVar1;

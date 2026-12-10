@@ -5,8 +5,8 @@
 
 void __cdecl
 hkaSkeletonUtils::transformLocalPoseToWorldPose
-          (int param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4,
-          hkQsTransformf *param_5)
+          (int numTransforms,short *parentIndices,hkQsTransformf *worldFromModel,
+          hkQsTransformf *poseLocal,hkQsTransformf *poseWorldOut)
 
 {
   float *pfVar1;
@@ -35,14 +35,14 @@ hkaSkeletonUtils::transformLocalPoseToWorldPose
   undefined1 auVar24 [16];
   
   _Var9 = g_vectorfConstants[0x15];
-  if (0 < param_1) {
-    phVar12 = &param_4->m_rotation;
+  if (0 < numTransforms) {
+    phVar12 = &poseLocal->m_rotation;
     lVar11 = 0;
-    lVar13 = (longlong)param_5 - (longlong)param_4;
+    lVar13 = (longlong)poseWorldOut - (longlong)poseLocal;
     do {
-      phVar10 = param_3;
-      if (param_2[lVar11] != -1) {
-        phVar10 = param_5 + param_2[lVar11];
+      phVar10 = worldFromModel;
+      if (parentIndices[lVar11] != -1) {
+        phVar10 = poseWorldOut + parentIndices[lVar11];
       }
       auVar4 = *(undefined1 (*) [16])(phVar10->m_rotation).m_vec.m_quad.m128_f32;
       auVar5 = *(undefined1 (*) [16])
@@ -125,7 +125,7 @@ hkaSkeletonUtils::transformLocalPoseToWorldPose
       pfVar1[3] = fVar8 * fVar17;
       phVar12 = phVar12 + 3;
       lVar11 = lVar11 + 1;
-    } while (lVar11 < param_1);
+    } while (lVar11 < numTransforms);
   }
   return;
 }
@@ -136,7 +136,8 @@ hkaSkeletonUtils::transformLocalPoseToWorldPose
 
 void __cdecl
 hkaSkeletonUtils::transformLocalBoneToModelBone
-          (int param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4)
+          (int boneIndex,short *parentIndices,hkQsTransformf *poseLocal,hkQsTransformf *boneModelOut
+          )
 
 {
   hkVector4f *phVar1;
@@ -164,24 +165,24 @@ hkaSkeletonUtils::transformLocalBoneToModelBone
   float fVar23;
   float fVar24;
   
-  auVar20 = *(undefined1 (*) [16])param_3[param_1].m_translation.m_quad.m128_f32;
-  *(undefined1 (*) [16])(param_4->m_translation).m_quad.m128_f32 = auVar20;
-  uVar7 = param_3[param_1].m_rotation.m_vec.m_quad.m128_u64[1];
-  (param_4->m_rotation).m_vec.m_quad.m128_u64[0] =
-       param_3[param_1].m_rotation.m_vec.m_quad.m128_u64[0];
-  (param_4->m_rotation).m_vec.m_quad.m128_u64[1] = uVar7;
-  phVar1 = &param_3[param_1].m_scale;
+  auVar20 = *(undefined1 (*) [16])poseLocal[boneIndex].m_translation.m_quad.m128_f32;
+  *(undefined1 (*) [16])(boneModelOut->m_translation).m_quad.m128_f32 = auVar20;
+  uVar7 = poseLocal[boneIndex].m_rotation.m_vec.m_quad.m128_u64[1];
+  (boneModelOut->m_rotation).m_vec.m_quad.m128_u64[0] =
+       poseLocal[boneIndex].m_rotation.m_vec.m_quad.m128_u64[0];
+  (boneModelOut->m_rotation).m_vec.m_quad.m128_u64[1] = uVar7;
+  phVar1 = &poseLocal[boneIndex].m_scale;
   fVar21 = (phVar1->m_quad).m128_f32[0];
   fVar22 = (phVar1->m_quad).m128_f32[1];
   fVar23 = (phVar1->m_quad).m128_f32[2];
   fVar24 = (phVar1->m_quad).m128_f32[3];
-  (param_4->m_scale).m_quad.m128_f32[0] = fVar21;
-  (param_4->m_scale).m_quad.m128_f32[1] = fVar22;
-  (param_4->m_scale).m_quad.m128_f32[2] = fVar23;
-  (param_4->m_scale).m_quad.m128_f32[3] = fVar24;
-  for (sVar3 = param_2[param_1]; -1 < sVar3; sVar3 = param_2[(int)sVar3]) {
+  (boneModelOut->m_scale).m_quad.m128_f32[0] = fVar21;
+  (boneModelOut->m_scale).m_quad.m128_f32[1] = fVar22;
+  (boneModelOut->m_scale).m_quad.m128_f32[2] = fVar23;
+  (boneModelOut->m_scale).m_quad.m128_f32[3] = fVar24;
+  for (sVar3 = parentIndices[boneIndex]; -1 < sVar3; sVar3 = parentIndices[(int)sVar3]) {
     auVar5 = vshufps_avx(auVar20,auVar20,0xc9);
-    phVar8 = param_3 + (int)sVar3;
+    phVar8 = poseLocal + (int)sVar3;
     auVar2 = *(undefined1 (*) [16])(phVar8->m_rotation).m_vec.m_quad.m128_f32;
     auVar15._0_4_ = auVar5._0_4_ * auVar2._0_4_;
     auVar15._4_4_ = auVar5._4_4_ * auVar2._4_4_;
@@ -214,11 +215,11 @@ hkaSkeletonUtils::transformLocalBoneToModelBone
     auVar20._4_4_ = fVar12 + fVar12 + (phVar8->m_translation).m_quad.m128_f32[1];
     auVar20._8_4_ = fVar13 + fVar13 + (phVar8->m_translation).m_quad.m128_f32[2];
     auVar20._12_4_ = fVar14 + fVar14 + (phVar8->m_translation).m_quad.m128_f32[3];
-    *(undefined1 (*) [16])(param_4->m_translation).m_quad.m128_f32 = auVar20;
+    *(undefined1 (*) [16])(boneModelOut->m_translation).m_quad.m128_f32 = auVar20;
     auVar2 = *(undefined1 (*) [16])(phVar8->m_rotation).m_vec.m_quad.m128_f32;
-    auVar5 = *(undefined1 (*) [16])(param_4->m_rotation).m_vec.m_quad.m128_f32;
+    auVar5 = *(undefined1 (*) [16])(boneModelOut->m_rotation).m_vec.m_quad.m128_f32;
     fVar9 = (phVar8->m_rotation).m_vec.m_quad.m128_f32[3];
-    fVar12 = (param_4->m_rotation).m_vec.m_quad.m128_f32[3];
+    fVar12 = (boneModelOut->m_rotation).m_vec.m_quad.m128_f32[3];
     auVar6 = vshufps_avx(auVar2,auVar2,0xc9);
     auVar19._0_4_ = auVar6._0_4_ * auVar5._0_4_;
     auVar19._4_4_ = auVar6._4_4_ * auVar5._4_4_;
@@ -242,15 +243,15 @@ hkaSkeletonUtils::transformLocalBoneToModelBone
     auVar17._8_4_ = auVar6._8_4_ + auVar5._8_4_ * fVar9 + auVar2._8_4_ * fVar12;
     auVar17._12_4_ = auVar6._12_4_ + auVar5._12_4_ * fVar9 + auVar2._12_4_ * fVar12;
     _Var4 = (__m128)vblendps_avx(auVar17,auVar10,8);
-    (param_4->m_rotation).m_vec.m_quad = _Var4;
+    (boneModelOut->m_rotation).m_vec.m_quad = _Var4;
     fVar21 = fVar21 * (phVar8->m_scale).m_quad.m128_f32[0];
     fVar22 = fVar22 * (phVar8->m_scale).m_quad.m128_f32[1];
     fVar23 = fVar23 * (phVar8->m_scale).m_quad.m128_f32[2];
     fVar24 = fVar24 * (phVar8->m_scale).m_quad.m128_f32[3];
-    (param_4->m_scale).m_quad.m128_f32[0] = fVar21;
-    (param_4->m_scale).m_quad.m128_f32[1] = fVar22;
-    (param_4->m_scale).m_quad.m128_f32[2] = fVar23;
-    (param_4->m_scale).m_quad.m128_f32[3] = fVar24;
+    (boneModelOut->m_scale).m_quad.m128_f32[0] = fVar21;
+    (boneModelOut->m_scale).m_quad.m128_f32[1] = fVar22;
+    (boneModelOut->m_scale).m_quad.m128_f32[2] = fVar23;
+    (boneModelOut->m_scale).m_quad.m128_f32[3] = fVar24;
   }
   return;
 }
@@ -260,11 +261,13 @@ hkaSkeletonUtils::transformLocalBoneToModelBone
 
 void __cdecl
 hkaSkeletonUtils::transformLocalPoseToModelPose
-          (int param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4)
+          (int numTransforms,short *parentIndices,hkQsTransformf *poseLocal,
+          hkQsTransformf *poseModelOut)
 
 {
   transformLocalPoseToWorldPose
-            (param_1,param_2,(hkQsTransformf *)hkQsTransformf_identityStorage,param_3,param_4);
+            (numTransforms,parentIndices,(hkQsTransformf *)hkQsTransformf_identityStorage,poseLocal,
+             poseModelOut);
   return;
 }
 
@@ -278,8 +281,8 @@ hkaSkeletonUtils::transformLocalPoseToModelPose
 
 void __cdecl
 hkaSkeletonUtils::transformWorldPoseToLocalPose
-          (int param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4,
-          hkQsTransformf *param_5)
+          (int numTransforms,short *parentIndices,hkQsTransformf *worldFromModel,
+          hkQsTransformf *poseWorld,hkQsTransformf *poseLocalOut)
 
 {
   float *pfVar1;
@@ -290,138 +293,138 @@ hkaSkeletonUtils::transformWorldPoseToLocalPose
   float fVar6;
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  hkQsTransformf *phVar9;
-  longlong lVar10;
-  hkQuaternionf *phVar11;
-  longlong lVar12;
-  float fVar13;
+  hkQsTransformf *direction;
+  longlong lVar9;
+  hkQuaternionf *phVar10;
+  longlong lVar11;
+  float fVar12;
+  float fVar16;
   float fVar17;
+  undefined1 auVar13 [16];
   float fVar18;
   undefined1 auVar14 [16];
-  float fVar19;
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
   undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
   undefined1 auStack_128 [32];
   longlong local_108;
   __m128 local_f8 [3];
   ulonglong local_c8;
   
-  if (0 < param_1) {
+  if (0 < numTransforms) {
     local_c8 = __security_cookie ^ (ulonglong)auStack_128;
-    lVar10 = 0;
-    lVar12 = (longlong)param_5 - (longlong)param_4;
-    phVar11 = &param_4->m_rotation;
-    local_108 = (longlong)param_1;
+    lVar9 = 0;
+    lVar11 = (longlong)poseLocalOut - (longlong)poseWorld;
+    phVar10 = &poseWorld->m_rotation;
+    local_108 = (longlong)numTransforms;
     auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-    auVar29 = ZEXT1264(ZEXT812(0));
+    auVar28 = ZEXT1264(ZEXT812(0));
     auVar8 = vpshufd_avx(auVar7,0);
-    auVar27 = ZEXT1664(auVar8);
+    auVar26 = ZEXT1664(auVar8);
     auVar7 = vpshufd_avx(auVar7,0x40);
-    auVar28 = ZEXT1664(auVar7);
+    auVar27 = ZEXT1664(auVar7);
     do {
-      phVar9 = param_3;
-      if (param_2[lVar10] != -1) {
-        phVar9 = param_4 + param_2[lVar10];
+      direction = worldFromModel;
+      if (parentIndices[lVar9] != -1) {
+        direction = poseWorld + parentIndices[lVar9];
       }
       hkVector4f::setRotatedInverseDir
-                ((hkVector4f *)local_f8,&phVar9->m_rotation,&phVar9->m_translation);
-      auVar26._0_4_ = (float)(auVar28._0_4_ ^ (phVar9->m_rotation).m_vec.m_quad.m128_u32[0]);
-      auVar26._4_4_ = (float)(auVar28._4_4_ ^ (phVar9->m_rotation).m_vec.m_quad.m128_u32[1]);
-      auVar26._8_4_ = (float)(auVar28._8_4_ ^ (phVar9->m_rotation).m_vec.m_quad.m128_u32[2]);
-      auVar26._12_4_ = (float)(auVar28._12_4_ ^ (phVar9->m_rotation).m_vec.m_quad.m128_u32[3]);
+                ((hkVector4f *)local_f8,&direction->m_rotation,&direction->m_translation);
+      auVar25._0_4_ = (float)(auVar27._0_4_ ^ (direction->m_rotation).m_vec.m_quad.m128_u32[0]);
+      auVar25._4_4_ = (float)(auVar27._4_4_ ^ (direction->m_rotation).m_vec.m_quad.m128_u32[1]);
+      auVar25._8_4_ = (float)(auVar27._8_4_ ^ (direction->m_rotation).m_vec.m_quad.m128_u32[2]);
+      auVar25._12_4_ = (float)(auVar27._12_4_ ^ (direction->m_rotation).m_vec.m_quad.m128_u32[3]);
       auVar7 = *(undefined1 (*) [16])
-                (((hkQsTransformf *)(phVar11 + -1))->m_translation).m_quad.m128_f32;
-      auVar8 = vrcpps_avx((undefined1  [16])(phVar9->m_scale).m_quad);
-      auVar20._0_4_ = auVar8._0_4_ * (phVar9->m_scale).m_quad.m128_f32[0];
-      auVar20._4_4_ = auVar8._4_4_ * (phVar9->m_scale).m_quad.m128_f32[1];
-      auVar20._8_4_ = auVar8._8_4_ * (phVar9->m_scale).m_quad.m128_f32[2];
-      auVar20._12_4_ = auVar8._12_4_ * (phVar9->m_scale).m_quad.m128_f32[3];
-      auVar15 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar20);
-      auVar22._0_4_ = auVar15._0_4_ * auVar8._0_4_;
-      auVar22._4_4_ = auVar15._4_4_ * auVar8._4_4_;
-      auVar22._8_4_ = auVar15._8_4_ * auVar8._8_4_;
-      auVar22._12_4_ = auVar15._12_4_ * auVar8._12_4_;
-      auVar8 = vblendps_avx(auVar22,auVar29._0_16_,8);
-      auVar15 = vshufps_avx(auVar7,auVar7,0xc9);
-      auVar23._0_4_ = auVar15._0_4_ * auVar26._0_4_;
-      auVar23._4_4_ = auVar15._4_4_ * auVar26._4_4_;
-      auVar23._8_4_ = auVar15._8_4_ * auVar26._8_4_;
-      auVar23._12_4_ = auVar15._12_4_ * auVar26._12_4_;
-      auVar20 = vshufps_avx(auVar26,auVar26,0xff);
-      auVar16 = vshufps_avx(auVar26,auVar26,0xc9);
-      auVar21._0_4_ = auVar7._0_4_ * auVar16._0_4_;
-      auVar21._4_4_ = auVar7._4_4_ * auVar16._4_4_;
-      auVar21._8_4_ = auVar7._8_4_ * auVar16._8_4_;
-      auVar21._12_4_ = auVar7._12_4_ * auVar16._12_4_;
-      auVar21 = vsubps_avx(auVar23,auVar21);
-      auVar15 = vdpps_avx(auVar26,auVar7,0x7f);
-      fVar3 = auVar20._0_4_;
-      auVar14._0_4_ = fVar3 * fVar3;
-      fVar4 = auVar20._4_4_;
-      auVar14._4_4_ = fVar4 * fVar4;
-      fVar5 = auVar20._8_4_;
-      auVar14._8_4_ = fVar5 * fVar5;
-      fVar6 = auVar20._12_4_;
-      auVar14._12_4_ = fVar6 * fVar6;
-      auVar14 = vsubps_avx(auVar14,(undefined1  [16])g_vectorfConstants[0x15]);
-      auVar20 = vshufps_avx(auVar21,auVar21,0xc9);
-      fVar2 = (phVar11->m_vec).m_quad.m128_f32[3];
-      fVar13 = auVar14._0_4_ * auVar7._0_4_ + auVar15._0_4_ * auVar26._0_4_ + auVar20._0_4_ * fVar3;
-      fVar17 = auVar14._4_4_ * auVar7._4_4_ + auVar15._4_4_ * auVar26._4_4_ + auVar20._4_4_ * fVar4;
-      fVar18 = auVar14._8_4_ * auVar7._8_4_ + auVar15._8_4_ * auVar26._8_4_ + auVar20._8_4_ * fVar5;
-      fVar19 = auVar14._12_4_ * auVar7._12_4_ + auVar15._12_4_ * auVar26._12_4_ +
-               auVar20._12_4_ * fVar6;
-      auVar7 = *(undefined1 (*) [16])(phVar11->m_vec).m_quad.m128_f32;
-      pfVar1 = (float *)(lVar12 + -0x10 + (longlong)phVar11);
-      *pfVar1 = fVar13 + fVar13 + (float)(auVar27._0_4_ ^ local_f8[0].m128_u32[0]);
-      pfVar1[1] = fVar17 + fVar17 + (float)(auVar27._4_4_ ^ local_f8[0].m128_u32[1]);
-      pfVar1[2] = fVar18 + fVar18 + (float)(auVar27._8_4_ ^ local_f8[0].m128_u32[2]);
-      pfVar1[3] = fVar19 + fVar19 + (float)(auVar27._12_4_ ^ local_f8[0].m128_u32[3]);
-      auVar15 = vshufps_avx(auVar7,auVar7,0xc9);
-      auVar24._0_4_ = auVar15._0_4_ * auVar26._0_4_;
-      auVar24._4_4_ = auVar15._4_4_ * auVar26._4_4_;
-      auVar24._8_4_ = auVar15._8_4_ * auVar26._8_4_;
-      auVar24._12_4_ = auVar15._12_4_ * auVar26._12_4_;
-      auVar15._0_4_ = auVar16._0_4_ * auVar7._0_4_;
-      auVar15._4_4_ = auVar16._4_4_ * auVar7._4_4_;
-      auVar15._8_4_ = auVar16._8_4_ * auVar7._8_4_;
-      auVar15._12_4_ = auVar16._12_4_ * auVar7._12_4_;
-      auVar20 = vsubps_avx(auVar24,auVar15);
-      auVar16._0_4_ = fVar2 * fVar3;
-      auVar16._4_4_ = fVar2 * fVar4;
-      auVar16._8_4_ = fVar2 * fVar5;
-      auVar16._12_4_ = fVar2 * fVar6;
-      auVar15 = vdpps_avx(auVar26,auVar7,0x7f);
-      auVar16 = vsubps_avx(auVar16,auVar15);
-      auVar15 = vshufps_avx(auVar20,auVar20,0xc9);
-      auVar25._0_4_ = auVar15._0_4_ + auVar7._0_4_ * fVar3 + auVar26._0_4_ * fVar2;
-      auVar25._4_4_ = auVar15._4_4_ + auVar7._4_4_ * fVar4 + auVar26._4_4_ * fVar2;
-      auVar25._8_4_ = auVar15._8_4_ + auVar7._8_4_ * fVar5 + auVar26._8_4_ * fVar2;
-      auVar25._12_4_ = auVar15._12_4_ + auVar7._12_4_ * fVar6 + auVar26._12_4_ * fVar2;
-      fVar2 = phVar11[1].m_vec.m_quad.m128_f32[0];
-      fVar3 = phVar11[1].m_vec.m_quad.m128_f32[1];
-      fVar4 = phVar11[1].m_vec.m_quad.m128_f32[2];
-      fVar5 = phVar11[1].m_vec.m_quad.m128_f32[3];
-      auVar7 = vblendps_avx(auVar25,auVar16,8);
-      *(undefined1 (*) [16])(lVar12 + (longlong)phVar11) = auVar7;
-      pfVar1 = (float *)(lVar12 + 0x10 + (longlong)phVar11);
+                (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad.m128_f32;
+      auVar8 = vrcpps_avx((undefined1  [16])(direction->m_scale).m_quad);
+      auVar19._0_4_ = auVar8._0_4_ * (direction->m_scale).m_quad.m128_f32[0];
+      auVar19._4_4_ = auVar8._4_4_ * (direction->m_scale).m_quad.m128_f32[1];
+      auVar19._8_4_ = auVar8._8_4_ * (direction->m_scale).m_quad.m128_f32[2];
+      auVar19._12_4_ = auVar8._12_4_ * (direction->m_scale).m_quad.m128_f32[3];
+      auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar19);
+      auVar21._0_4_ = auVar14._0_4_ * auVar8._0_4_;
+      auVar21._4_4_ = auVar14._4_4_ * auVar8._4_4_;
+      auVar21._8_4_ = auVar14._8_4_ * auVar8._8_4_;
+      auVar21._12_4_ = auVar14._12_4_ * auVar8._12_4_;
+      auVar8 = vblendps_avx(auVar21,auVar28._0_16_,8);
+      auVar14 = vshufps_avx(auVar7,auVar7,0xc9);
+      auVar22._0_4_ = auVar14._0_4_ * auVar25._0_4_;
+      auVar22._4_4_ = auVar14._4_4_ * auVar25._4_4_;
+      auVar22._8_4_ = auVar14._8_4_ * auVar25._8_4_;
+      auVar22._12_4_ = auVar14._12_4_ * auVar25._12_4_;
+      auVar19 = vshufps_avx(auVar25,auVar25,0xff);
+      auVar15 = vshufps_avx(auVar25,auVar25,0xc9);
+      auVar20._0_4_ = auVar7._0_4_ * auVar15._0_4_;
+      auVar20._4_4_ = auVar7._4_4_ * auVar15._4_4_;
+      auVar20._8_4_ = auVar7._8_4_ * auVar15._8_4_;
+      auVar20._12_4_ = auVar7._12_4_ * auVar15._12_4_;
+      auVar20 = vsubps_avx(auVar22,auVar20);
+      auVar14 = vdpps_avx(auVar25,auVar7,0x7f);
+      fVar3 = auVar19._0_4_;
+      auVar13._0_4_ = fVar3 * fVar3;
+      fVar4 = auVar19._4_4_;
+      auVar13._4_4_ = fVar4 * fVar4;
+      fVar5 = auVar19._8_4_;
+      auVar13._8_4_ = fVar5 * fVar5;
+      fVar6 = auVar19._12_4_;
+      auVar13._12_4_ = fVar6 * fVar6;
+      auVar13 = vsubps_avx(auVar13,(undefined1  [16])g_vectorfConstants[0x15]);
+      auVar19 = vshufps_avx(auVar20,auVar20,0xc9);
+      fVar2 = (phVar10->m_vec).m_quad.m128_f32[3];
+      fVar12 = auVar13._0_4_ * auVar7._0_4_ + auVar14._0_4_ * auVar25._0_4_ + auVar19._0_4_ * fVar3;
+      fVar16 = auVar13._4_4_ * auVar7._4_4_ + auVar14._4_4_ * auVar25._4_4_ + auVar19._4_4_ * fVar4;
+      fVar17 = auVar13._8_4_ * auVar7._8_4_ + auVar14._8_4_ * auVar25._8_4_ + auVar19._8_4_ * fVar5;
+      fVar18 = auVar13._12_4_ * auVar7._12_4_ + auVar14._12_4_ * auVar25._12_4_ +
+               auVar19._12_4_ * fVar6;
+      auVar7 = *(undefined1 (*) [16])(phVar10->m_vec).m_quad.m128_f32;
+      pfVar1 = (float *)(lVar11 + -0x10 + (longlong)phVar10);
+      *pfVar1 = fVar12 + fVar12 + (float)(auVar26._0_4_ ^ local_f8[0].m128_u32[0]);
+      pfVar1[1] = fVar16 + fVar16 + (float)(auVar26._4_4_ ^ local_f8[0].m128_u32[1]);
+      pfVar1[2] = fVar17 + fVar17 + (float)(auVar26._8_4_ ^ local_f8[0].m128_u32[2]);
+      pfVar1[3] = fVar18 + fVar18 + (float)(auVar26._12_4_ ^ local_f8[0].m128_u32[3]);
+      auVar14 = vshufps_avx(auVar7,auVar7,0xc9);
+      auVar23._0_4_ = auVar14._0_4_ * auVar25._0_4_;
+      auVar23._4_4_ = auVar14._4_4_ * auVar25._4_4_;
+      auVar23._8_4_ = auVar14._8_4_ * auVar25._8_4_;
+      auVar23._12_4_ = auVar14._12_4_ * auVar25._12_4_;
+      auVar14._0_4_ = auVar15._0_4_ * auVar7._0_4_;
+      auVar14._4_4_ = auVar15._4_4_ * auVar7._4_4_;
+      auVar14._8_4_ = auVar15._8_4_ * auVar7._8_4_;
+      auVar14._12_4_ = auVar15._12_4_ * auVar7._12_4_;
+      auVar19 = vsubps_avx(auVar23,auVar14);
+      auVar15._0_4_ = fVar2 * fVar3;
+      auVar15._4_4_ = fVar2 * fVar4;
+      auVar15._8_4_ = fVar2 * fVar5;
+      auVar15._12_4_ = fVar2 * fVar6;
+      auVar14 = vdpps_avx(auVar25,auVar7,0x7f);
+      auVar15 = vsubps_avx(auVar15,auVar14);
+      auVar14 = vshufps_avx(auVar19,auVar19,0xc9);
+      auVar24._0_4_ = auVar14._0_4_ + auVar7._0_4_ * fVar3 + auVar25._0_4_ * fVar2;
+      auVar24._4_4_ = auVar14._4_4_ + auVar7._4_4_ * fVar4 + auVar25._4_4_ * fVar2;
+      auVar24._8_4_ = auVar14._8_4_ + auVar7._8_4_ * fVar5 + auVar25._8_4_ * fVar2;
+      auVar24._12_4_ = auVar14._12_4_ + auVar7._12_4_ * fVar6 + auVar25._12_4_ * fVar2;
+      fVar2 = phVar10[1].m_vec.m_quad.m128_f32[0];
+      fVar3 = phVar10[1].m_vec.m_quad.m128_f32[1];
+      fVar4 = phVar10[1].m_vec.m_quad.m128_f32[2];
+      fVar5 = phVar10[1].m_vec.m_quad.m128_f32[3];
+      auVar7 = vblendps_avx(auVar24,auVar15,8);
+      *(undefined1 (*) [16])(lVar11 + (longlong)phVar10) = auVar7;
+      pfVar1 = (float *)(lVar11 + 0x10 + (longlong)phVar10);
       *pfVar1 = auVar8._0_4_ * fVar2;
       pfVar1[1] = auVar8._4_4_ * fVar3;
       pfVar1[2] = auVar8._8_4_ * fVar4;
       pfVar1[3] = auVar8._12_4_ * fVar5;
-      phVar11 = phVar11 + 3;
-      lVar10 = lVar10 + 1;
-    } while (lVar10 < local_108);
+      phVar10 = phVar10 + 3;
+      lVar9 = lVar9 + 1;
+    } while (lVar9 < local_108);
   }
   return;
 }
@@ -431,11 +434,13 @@ hkaSkeletonUtils::transformWorldPoseToLocalPose
 
 void __cdecl
 hkaSkeletonUtils::transformModelPoseToLocalPose
-          (int param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4)
+          (int numTransforms,short *parentIndices,hkQsTransformf *poseModel,
+          hkQsTransformf *poseLocalOut)
 
 {
   transformWorldPoseToLocalPose
-            (param_1,param_2,(hkQsTransformf *)hkQsTransformf_identityStorage,param_3,param_4);
+            (numTransforms,parentIndices,(hkQsTransformf *)hkQsTransformf_identityStorage,poseModel,
+             poseLocalOut);
   return;
 }
 
@@ -445,7 +450,8 @@ hkaSkeletonUtils::transformModelPoseToLocalPose
 
 void __cdecl
 hkaSkeletonUtils::transformModelPoseToWorldPose
-          (int param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4)
+          (int numTransforms,hkQsTransformf *worldFromModel,hkQsTransformf *poseModel,
+          hkQsTransformf *poseWorldOut)
 
 {
   hkQuaternionf *phVar1;
@@ -485,13 +491,13 @@ hkaSkeletonUtils::transformModelPoseToWorldPose
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   
-  lVar25 = (longlong)param_1;
-  if (0 < param_1) {
-    auVar4 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-    fVar16 = (param_2->m_translation).m_quad.m128_f32[0];
-    fVar17 = (param_2->m_translation).m_quad.m128_f32[1];
-    fVar18 = (param_2->m_translation).m_quad.m128_f32[2];
-    fVar19 = (param_2->m_translation).m_quad.m128_f32[3];
+  lVar25 = (longlong)numTransforms;
+  if (0 < numTransforms) {
+    auVar4 = *(undefined1 (*) [16])(worldFromModel->m_rotation).m_vec.m_quad.m128_f32;
+    fVar16 = (worldFromModel->m_translation).m_quad.m128_f32[0];
+    fVar17 = (worldFromModel->m_translation).m_quad.m128_f32[1];
+    fVar18 = (worldFromModel->m_translation).m_quad.m128_f32[2];
+    fVar19 = (worldFromModel->m_translation).m_quad.m128_f32[3];
     auVar14 = vshufps_avx(auVar4,auVar4,0xff);
     fVar6 = auVar14._0_4_;
     auVar26._0_4_ = fVar6 * fVar6;
@@ -502,13 +508,13 @@ hkaSkeletonUtils::transformModelPoseToWorldPose
     fVar12 = auVar14._12_4_;
     auVar26._12_4_ = fVar12 * fVar12;
     auVar15 = vsubps_avx(auVar26,(undefined1  [16])g_vectorfConstants[0x15]);
-    fVar20 = (param_2->m_scale).m_quad.m128_f32[0];
-    fVar21 = (param_2->m_scale).m_quad.m128_f32[1];
-    fVar22 = (param_2->m_scale).m_quad.m128_f32[2];
-    fVar23 = (param_2->m_scale).m_quad.m128_f32[3];
+    fVar20 = (worldFromModel->m_scale).m_quad.m128_f32[0];
+    fVar21 = (worldFromModel->m_scale).m_quad.m128_f32[1];
+    fVar22 = (worldFromModel->m_scale).m_quad.m128_f32[2];
+    fVar23 = (worldFromModel->m_scale).m_quad.m128_f32[3];
     auVar14 = vshufps_avx(auVar4,auVar4,0xc9);
     auVar26 = vshufps_avx(auVar4,auVar4,0xc9);
-    phVar24 = &param_3->m_rotation;
+    phVar24 = &poseModel->m_rotation;
     do {
       auVar27 = *(undefined1 (*) [16])
                  (((hkQsTransformf *)(phVar24 + -1))->m_translation).m_quad.m128_f32;
@@ -535,7 +541,7 @@ hkaSkeletonUtils::transformModelPoseToWorldPose
       fVar31 = auVar30._4_4_ * fVar9 + auVar27._4_4_ * auVar15._4_4_ + auVar28._4_4_ * fVar8;
       fVar32 = auVar30._8_4_ * fVar11 + auVar27._8_4_ * auVar15._8_4_ + auVar28._8_4_ * fVar10;
       fVar33 = auVar30._12_4_ * fVar13 + auVar27._12_4_ * auVar15._12_4_ + auVar28._12_4_ * fVar12;
-      pfVar2 = (float *)((longlong)param_4 + (-0x40 - (longlong)param_3) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseWorldOut + (-0x40 - (longlong)poseModel) + (longlong)phVar1);
       *pfVar2 = fVar29 + fVar29 + fVar16;
       pfVar2[1] = fVar31 + fVar31 + fVar17;
       pfVar2[2] = fVar32 + fVar32 + fVar18;
@@ -566,9 +572,9 @@ hkaSkeletonUtils::transformModelPoseToWorldPose
       fVar9 = phVar24[1].m_vec.m_quad.m128_f32[2];
       fVar11 = phVar24[1].m_vec.m_quad.m128_f32[3];
       auVar27 = vblendps_avx(auVar36,auVar28,8);
-      *(undefined1 (*) [16])((longlong)param_4 + (-0x30 - (longlong)param_3) + (longlong)phVar1) =
-           auVar27;
-      pfVar2 = (float *)((longlong)param_4 + (-0x20 - (longlong)param_3) + (longlong)phVar1);
+      *(undefined1 (*) [16])
+       ((longlong)poseWorldOut + (-0x30 - (longlong)poseModel) + (longlong)phVar1) = auVar27;
+      pfVar2 = (float *)((longlong)poseWorldOut + (-0x20 - (longlong)poseModel) + (longlong)phVar1);
       *pfVar2 = fVar20 * fVar3;
       pfVar2[1] = fVar21 * fVar7;
       pfVar2[2] = fVar22 * fVar9;
@@ -590,7 +596,8 @@ hkaSkeletonUtils::transformModelPoseToWorldPose
 
 void __cdecl
 hkaSkeletonUtils::transformWorldPoseToModelPose
-          (int param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4)
+          (int numTransforms,hkQsTransformf *worldFromModel,hkQsTransformf *poseWorld,
+          hkQsTransformf *poseModelOut)
 
 {
   hkQuaternionf *phVar1;
@@ -625,31 +632,35 @@ hkaSkeletonUtils::transformWorldPoseToModelPose
   __m128 local_d8 [3];
   ulonglong local_a8;
   
-  if (0 < param_1) {
+  if (0 < numTransforms) {
     local_a8 = __security_cookie ^ (ulonglong)auStack_f8;
     auVar8 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
     auVar28 = ZEXT1264(ZEXT812(0));
-    lVar10 = (longlong)param_1;
+    lVar10 = (longlong)numTransforms;
     auVar9 = vpshufd_avx(auVar8,0);
     auVar26 = ZEXT1664(auVar9);
     auVar8 = vpshufd_avx(auVar8,0x40);
     auVar27 = ZEXT1664(auVar8);
-    phVar11 = &param_3->m_rotation;
+    phVar11 = &poseWorld->m_rotation;
     do {
       hkVector4f::setRotatedInverseDir
-                ((hkVector4f *)local_d8,&param_2->m_rotation,&param_2->m_translation);
-      auVar25._0_4_ = (float)(auVar27._0_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[0]);
-      auVar25._4_4_ = (float)(auVar27._4_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[1]);
-      auVar25._8_4_ = (float)(auVar27._8_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[2]);
-      auVar25._12_4_ = (float)(auVar27._12_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[3]);
+                ((hkVector4f *)local_d8,&worldFromModel->m_rotation,&worldFromModel->m_translation);
+      auVar25._0_4_ = (float)(auVar27._0_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[0])
+      ;
+      auVar25._4_4_ = (float)(auVar27._4_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[1])
+      ;
+      auVar25._8_4_ = (float)(auVar27._8_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[2])
+      ;
+      auVar25._12_4_ =
+           (float)(auVar27._12_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[3]);
       auVar8 = *(undefined1 (*) [16])
                 (((hkQsTransformf *)(phVar11 + -1))->m_translation).m_quad.m128_f32;
       phVar1 = phVar11 + 3;
-      auVar9 = vrcpps_avx((undefined1  [16])(param_2->m_scale).m_quad);
-      auVar19._0_4_ = auVar9._0_4_ * (param_2->m_scale).m_quad.m128_f32[0];
-      auVar19._4_4_ = auVar9._4_4_ * (param_2->m_scale).m_quad.m128_f32[1];
-      auVar19._8_4_ = auVar9._8_4_ * (param_2->m_scale).m_quad.m128_f32[2];
-      auVar19._12_4_ = auVar9._12_4_ * (param_2->m_scale).m_quad.m128_f32[3];
+      auVar9 = vrcpps_avx((undefined1  [16])(worldFromModel->m_scale).m_quad);
+      auVar19._0_4_ = auVar9._0_4_ * (worldFromModel->m_scale).m_quad.m128_f32[0];
+      auVar19._4_4_ = auVar9._4_4_ * (worldFromModel->m_scale).m_quad.m128_f32[1];
+      auVar19._8_4_ = auVar9._8_4_ * (worldFromModel->m_scale).m_quad.m128_f32[2];
+      auVar19._12_4_ = auVar9._12_4_ * (worldFromModel->m_scale).m_quad.m128_f32[3];
       auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar19);
       auVar21._0_4_ = auVar14._0_4_ * auVar9._0_4_;
       auVar21._4_4_ = auVar14._4_4_ * auVar9._4_4_;
@@ -686,7 +697,7 @@ hkaSkeletonUtils::transformWorldPoseToModelPose
       fVar18 = auVar13._12_4_ * auVar8._12_4_ + auVar14._12_4_ * auVar25._12_4_ +
                auVar19._12_4_ * fVar7;
       auVar8 = *(undefined1 (*) [16])(phVar11->m_vec).m_quad.m128_f32;
-      pfVar2 = (float *)((longlong)param_4 + (-0x40 - (longlong)param_3) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseModelOut + (-0x40 - (longlong)poseWorld) + (longlong)phVar1);
       *pfVar2 = fVar12 + fVar12 + (float)(auVar26._0_4_ ^ local_d8[0].m128_u32[0]);
       pfVar2[1] = fVar16 + fVar16 + (float)(auVar26._4_4_ ^ local_d8[0].m128_u32[1]);
       pfVar2[2] = fVar17 + fVar17 + (float)(auVar26._8_4_ ^ local_d8[0].m128_u32[2]);
@@ -717,9 +728,9 @@ hkaSkeletonUtils::transformWorldPoseToModelPose
       fVar5 = phVar11[1].m_vec.m_quad.m128_f32[2];
       fVar6 = phVar11[1].m_vec.m_quad.m128_f32[3];
       auVar8 = vblendps_avx(auVar24,auVar15,8);
-      *(undefined1 (*) [16])((longlong)param_4 + (-0x30 - (longlong)param_3) + (longlong)phVar1) =
-           auVar8;
-      pfVar2 = (float *)((longlong)param_4 + (-0x20 - (longlong)param_3) + (longlong)phVar1);
+      *(undefined1 (*) [16])
+       ((longlong)poseModelOut + (-0x30 - (longlong)poseWorld) + (longlong)phVar1) = auVar8;
+      pfVar2 = (float *)((longlong)poseModelOut + (-0x20 - (longlong)poseWorld) + (longlong)phVar1);
       *pfVar2 = auVar9._0_4_ * fVar3;
       pfVar2[1] = auVar9._4_4_ * fVar4;
       pfVar2[2] = auVar9._8_4_ * fVar5;
@@ -735,7 +746,8 @@ hkaSkeletonUtils::transformWorldPoseToModelPose
 // 1439E4460  enforceSkeletonConstraintsLocalSpace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:87)
 
 void __cdecl
-hkaSkeletonUtils::enforceSkeletonConstraintsLocalSpace(hkaSkeleton *param_1,hkQsTransformf *param_2)
+hkaSkeletonUtils::enforceSkeletonConstraintsLocalSpace
+          (hkaSkeleton *skeleton,hkQsTransformf *poseInOut)
 
 {
   undefined8 *puVar1;
@@ -745,15 +757,15 @@ hkaSkeletonUtils::enforceSkeletonConstraintsLocalSpace(hkaSkeleton *param_1,hkQs
   longlong lVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar6 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar6) {
     lVar4 = 0;
     lVar5 = lVar4;
     do {
-      if (*(char *)(*(longlong *)&param_1->m_bones + 8 + lVar5) != '\0') {
-        puVar1 = (undefined8 *)(lVar4 + *(longlong *)&param_1->m_referencePose);
+      if (*(char *)(*(longlong *)&skeleton->m_bones + 8 + lVar5) != '\0') {
+        puVar1 = (undefined8 *)(lVar4 + *(longlong *)&skeleton->m_referencePose);
         uVar3 = puVar1[1];
-        puVar2 = (undefined8 *)((longlong)&(param_2->m_translation).m_quad + lVar4);
+        puVar2 = (undefined8 *)((longlong)&(poseInOut->m_translation).m_quad + lVar4);
         *puVar2 = *puVar1;
         puVar2[1] = uVar3;
       }
@@ -770,7 +782,7 @@ hkaSkeletonUtils::enforceSkeletonConstraintsLocalSpace(hkaSkeleton *param_1,hkQs
 
 void __cdecl
 hkaSkeletonUtils::enforcePoseConstraintsLocalSpace
-          (hkaSkeleton *param_1,hkQsTransformf *param_2,hkQsTransformf *param_3)
+          (hkaSkeleton *skeleton,hkQsTransformf *constraintsLocal,hkQsTransformf *poseInOut)
 
 {
   ulong64 *puVar1;
@@ -779,19 +791,19 @@ hkaSkeletonUtils::enforcePoseConstraintsLocalSpace
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar5 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar5) {
     lVar4 = 0;
-    lVar3 = (longlong)param_2 - (longlong)param_3;
+    lVar3 = (longlong)constraintsLocal - (longlong)poseInOut;
     do {
-      if (*(char *)(*(longlong *)&param_1->m_bones + 8 + lVar4) != '\0') {
-        puVar1 = (ulong64 *)(lVar3 + (longlong)param_3);
+      if (*(char *)(*(longlong *)&skeleton->m_bones + 8 + lVar4) != '\0') {
+        puVar1 = (ulong64 *)(lVar3 + (longlong)poseInOut);
         uVar2 = puVar1[1];
-        (param_3->m_translation).m_quad.m128_u64[0] = *puVar1;
-        (param_3->m_translation).m_quad.m128_u64[1] = uVar2;
+        (poseInOut->m_translation).m_quad.m128_u64[0] = *puVar1;
+        (poseInOut->m_translation).m_quad.m128_u64[1] = uVar2;
       }
       lVar4 = lVar4 + 0x10;
-      param_3 = param_3 + 1;
+      poseInOut = poseInOut + 1;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
   }
@@ -803,7 +815,8 @@ hkaSkeletonUtils::enforcePoseConstraintsLocalSpace
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __cdecl
-hkaSkeletonUtils::enforceSkeletonConstraintsModelSpace(hkaSkeleton *param_1,hkQsTransformf *param_2)
+hkaSkeletonUtils::enforceSkeletonConstraintsModelSpace
+          (hkaSkeleton *skeleton,hkQsTransformf *poseModelInOut)
 
 {
   undefined1 auVar1 [16];
@@ -826,22 +839,22 @@ hkaSkeletonUtils::enforceSkeletonConstraintsModelSpace(hkaSkeleton *param_1,hkQs
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   
-  lVar8 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar8 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar8) {
     lVar10 = 0;
-    phVar9 = param_2;
+    phVar9 = poseModelInOut;
     lVar11 = lVar10;
     do {
-      if (*(char *)(*(longlong *)&param_1->m_bones + 8 + lVar11) != '\0') {
-        lVar6 = *(longlong *)&param_1->m_referencePose - (longlong)param_2;
-        sVar3 = *(short *)(*(longlong *)&param_1->m_parentIndices + lVar10 * 2);
+      if (*(char *)(*(longlong *)&skeleton->m_bones + 8 + lVar11) != '\0') {
+        lVar6 = *(longlong *)&skeleton->m_referencePose - (longlong)poseModelInOut;
+        sVar3 = *(short *)(*(longlong *)&skeleton->m_parentIndices + lVar10 * 2);
         if (sVar3 == -1) {
           _Var14 = *(__m128 *)(lVar6 + (longlong)phVar9);
         }
         else {
           auVar1 = *(undefined1 (*) [16])(lVar6 + (longlong)phVar9);
           auVar4 = vshufps_avx(auVar1,auVar1,0xc9);
-          phVar7 = param_2 + sVar3;
+          phVar7 = poseModelInOut + sVar3;
           auVar2 = *(undefined1 (*) [16])(phVar7->m_rotation).m_vec.m_quad.m128_f32;
           auVar19._0_4_ = auVar4._0_4_ * auVar2._0_4_;
           auVar19._4_4_ = auVar4._4_4_ * auVar2._4_4_;
@@ -902,7 +915,7 @@ hkaSkeletonUtils::enforceSkeletonConstraintsModelSpace(hkaSkeleton *param_1,hkQs
 
 void __cdecl
 hkaSkeletonUtils::enforcePoseConstraintsModelSpace
-          (hkaSkeleton *param_1,hkQsTransformf *param_2,hkQsTransformf *param_3)
+          (hkaSkeleton *skeleton,hkQsTransformf *constraintsLocal,hkQsTransformf *poseModelInOut)
 
 {
   undefined1 auVar1 [16];
@@ -926,23 +939,24 @@ hkaSkeletonUtils::enforcePoseConstraintsModelSpace
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  lVar11 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar11 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar11) {
     lVar12 = 0;
-    phVar9 = param_3;
+    phVar9 = poseModelInOut;
     lVar13 = lVar12;
     do {
-      if (*(char *)(*(longlong *)&param_1->m_bones + 8 + lVar13) != '\0') {
-        sVar3 = *(short *)(*(longlong *)&param_1->m_parentIndices + lVar12 * 2);
+      if (*(char *)(*(longlong *)&skeleton->m_bones + 8 + lVar13) != '\0') {
+        sVar3 = *(short *)(*(longlong *)&skeleton->m_parentIndices + lVar12 * 2);
         if (sVar3 == -1) {
           (phVar9->m_translation).m_quad =
-               *(__m128 *)(((longlong)param_2 - (longlong)param_3) + (longlong)phVar9);
+               *(__m128 *)
+                (((longlong)constraintsLocal - (longlong)poseModelInOut) + (longlong)phVar9);
         }
         else {
           auVar1 = *(undefined1 (*) [16])
-                    (((longlong)param_2 - (longlong)param_3) + (longlong)phVar9);
+                    (((longlong)constraintsLocal - (longlong)poseModelInOut) + (longlong)phVar9);
           auVar7 = vshufps_avx(auVar1,auVar1,0xc9);
-          phVar10 = param_3 + sVar3;
+          phVar10 = poseModelInOut + sVar3;
           auVar2 = *(undefined1 (*) [16])(phVar10->m_rotation).m_vec.m_quad.m128_f32;
           auVar20._0_4_ = auVar7._0_4_ * auVar2._0_4_;
           auVar20._4_4_ = auVar7._4_4_ * auVar2._4_4_;
@@ -995,21 +1009,21 @@ hkaSkeletonUtils::enforcePoseConstraintsModelSpace
 
 // 1439E5B20  lockTranslations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:172)
 
-void __cdecl hkaSkeletonUtils::lockTranslations(hkaSkeleton *param_1,hkBool param_2)
+void __cdecl hkaSkeletonUtils::lockTranslations(hkaSkeleton *skeleton,hkBool exceptRoots)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar3 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar3) {
     lVar1 = 0;
     lVar2 = lVar1;
     do {
-      if ((0 < *(short *)(*(longlong *)&param_1->m_parentIndices + lVar1 * 2)) ||
-         (param_2.m_bool == '\0')) {
-        *(undefined1 *)(*(longlong *)&param_1->m_bones + 8 + lVar2) = 1;
+      if ((0 < *(short *)(*(longlong *)&skeleton->m_parentIndices + lVar1 * 2)) ||
+         (exceptRoots.m_bool == '\0')) {
+        *(undefined1 *)(*(longlong *)&skeleton->m_bones + 8 + lVar2) = 1;
       }
       lVar1 = lVar1 + 1;
       lVar2 = lVar2 + 0x10;
@@ -1025,23 +1039,23 @@ void __cdecl hkaSkeletonUtils::lockTranslations(hkaSkeleton *param_1,hkBool para
 
 hkBool __cdecl
 hkaSkeletonUtils::getBoneChain
-          (hkaSkeleton *param_1,short param_2,short param_3,
-          hkArray<short,hkContainerHeapAllocator> *param_4)
+          (hkaSkeleton *skeleton,short startBone,short endBone,
+          hkArray<short,hkContainerHeapAllocator> *bonesOut)
 
 {
   void *pvVar1;
-  uint uVar2;
-  hkThreadLocalData<hkMemoryRouter_*> dwTlsIndex;
-  hkMemoryRouter *phVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  void *pvVar6;
-  uint uVar7;
+  uint numElem;
+  hkThreadLocalData<hkMemoryRouter_*> idx;
+  hkMemoryRouter *phVar2;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
+  void *pvVar5;
+  uint uVar6;
   undefined6 in_register_00000012;
-  byte bVar8;
-  longlong lVar9;
-  ushort uVar10;
-  longlong lVar11;
+  byte bVar7;
+  longlong lVar8;
+  ushort uVar9;
+  longlong lVar10;
   longlong *in_stack_00000028;
   void *local_38;
   uint local_30;
@@ -1049,112 +1063,112 @@ hkaSkeletonUtils::getBoneChain
   void *local_28;
   uint local_20;
   
-  lVar9 = 0;
-  uVar10 = (ushort)param_4;
-  if ((short)uVar10 < param_3) {
-    *(undefined1 *)&param_1->_padding_ = 0;
+  lVar8 = 0;
+  uVar9 = (ushort)bonesOut;
+  if ((short)uVar9 < endBone) {
+    *(undefined1 *)&skeleton->_padding_ = 0;
     *(undefined4 *)(in_stack_00000028 + 1) = 0;
   }
   else {
-    uVar5 = *(uint *)(CONCAT62(in_register_00000012,param_2) + 0x38);
+    uVar4 = *(uint *)(CONCAT62(in_register_00000012,startBone) + 0x38);
     local_38 = (void *)0x0;
     local_30 = 0;
-    local_20 = uVar5;
-    if (uVar5 == 0) {
+    local_20 = uVar4;
+    if (uVar4 == 0) {
       local_38 = (void *)0x0;
     }
     else {
-      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar3 == (hkMemoryRouter *)0x0) {
-        phVar3 = hkMemoryRouter::s_fallbackRouter;
+      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar2 == (hkMemoryRouter *)0x0) {
+        phVar2 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar7 = uVar5 * 2 + 0x7f & 0xffffff80;
-      pvVar1 = (phVar3->m_stack).m_cur;
-      pvVar6 = (void *)((longlong)(int)uVar7 + (longlong)pvVar1);
-      if (((phVar3->m_stack).m_slabSize < (int)uVar7) || ((phVar3->m_stack).m_end < pvVar6)) {
-        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar7);
+      uVar6 = uVar4 * 2 + 0x7f & 0xffffff80;
+      pvVar1 = (phVar2->m_stack).m_cur;
+      pvVar5 = (void *)((longlong)(int)uVar6 + (longlong)pvVar1);
+      if (((phVar2->m_stack).m_slabSize < (int)uVar6) || ((phVar2->m_stack).m_end < pvVar5)) {
+        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar6);
       }
       else {
-        (phVar3->m_stack).m_cur = pvVar6;
+        (phVar2->m_stack).m_cur = pvVar5;
         local_38 = pvVar1;
       }
     }
-    local_2c = uVar5 | 0x80000000;
+    local_2c = uVar4 | 0x80000000;
     local_28 = local_38;
-    if (-1 < (short)uVar10) {
+    if (-1 < (short)uVar9) {
       do {
-        if (uVar10 == param_3) break;
-        phVar4 = hkMemHeapAllocator();
+        if (uVar9 == endBone) break;
+        phVar3 = hkMemHeapAllocator();
         if (local_30 == (local_2c & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,&local_38,2);
+          hkArrayUtil::_reserveMore(phVar3,&local_38,2);
         }
-        *(ushort *)((longlong)local_38 + (longlong)(int)local_30 * 2) = uVar10;
+        *(ushort *)((longlong)local_38 + (longlong)(int)local_30 * 2) = uVar9;
         local_30 = local_30 + 1;
-        uVar10 = *(ushort *)
-                  (*(longlong *)(CONCAT62(in_register_00000012,param_2) + 0x20) +
-                  (longlong)(short)uVar10 * 2);
-      } while (uVar10 < 0x8000);
+        uVar9 = *(ushort *)
+                 (*(longlong *)(CONCAT62(in_register_00000012,startBone) + 0x20) +
+                 (longlong)(short)uVar9 * 2);
+      } while (uVar9 < 0x8000);
     }
-    bVar8 = (byte)(uVar10 >> 0xf) ^ 1;
-    if (bVar8 != 0) {
-      phVar4 = hkMemHeapAllocator();
+    bVar7 = (byte)(uVar9 >> 0xf) ^ 1;
+    if (bVar7 != 0) {
+      phVar3 = hkMemHeapAllocator();
       if (local_30 == (local_2c & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,&local_38,2);
+        hkArrayUtil::_reserveMore(phVar3,&local_38,2);
       }
-      *(short *)((longlong)local_38 + (longlong)(int)local_30 * 2) = param_3;
-      uVar7 = local_30 + 1;
-      local_30 = uVar7;
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)((longlong)in_stack_00000028 + 0xc) & 0x3fffffff;
-      if ((int)uVar5 < (int)uVar7) {
-        uVar5 = uVar5 * 2;
-        if (0x3ffffffe < uVar5) {
-          uVar5 = 0x3ffffffe;
+      *(short *)((longlong)local_38 + (longlong)(int)local_30 * 2) = endBone;
+      uVar6 = local_30 + 1;
+      local_30 = uVar6;
+      phVar3 = hkMemHeapAllocator();
+      uVar4 = *(uint *)((longlong)in_stack_00000028 + 0xc) & 0x3fffffff;
+      if ((int)uVar4 < (int)uVar6) {
+        uVar4 = uVar4 * 2;
+        if (0x3ffffffe < uVar4) {
+          uVar4 = 0x3ffffffe;
         }
-        uVar2 = uVar7;
-        if ((int)uVar7 < (int)uVar5) {
-          uVar2 = uVar5;
+        numElem = uVar6;
+        if ((int)uVar6 < (int)uVar4) {
+          numElem = uVar4;
         }
-        hkArrayUtil::_reserve(phVar4,in_stack_00000028,uVar2,2);
+        hkArrayUtil::_reserve(phVar3,in_stack_00000028,numElem,2);
       }
-      *(uint *)(in_stack_00000028 + 1) = uVar7;
-      if (0 < (int)uVar7) {
-        lVar11 = (longlong)(int)uVar7 * 2;
+      *(uint *)(in_stack_00000028 + 1) = uVar6;
+      if (0 < (int)uVar6) {
+        lVar10 = (longlong)(int)uVar6 * 2;
         do {
-          lVar11 = lVar11 + -2;
-          *(undefined2 *)(*in_stack_00000028 + lVar9 * 2) =
-               *(undefined2 *)(lVar11 + (longlong)local_38);
-          lVar9 = lVar9 + 1;
-        } while (lVar9 < (int)uVar7);
+          lVar10 = lVar10 + -2;
+          *(undefined2 *)(*in_stack_00000028 + lVar8 * 2) =
+               *(undefined2 *)(lVar10 + (longlong)local_38);
+          lVar8 = lVar8 + 1;
+        } while (lVar8 < (int)uVar6);
       }
     }
-    uVar5 = local_20;
+    uVar4 = local_20;
     pvVar1 = local_28;
-    dwTlsIndex.m_slotID = hkMemoryRouter::s_memoryRouter.m_slotID;
+    idx.m_slotID = hkMemoryRouter::s_memoryRouter.m_slotID;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    *(byte *)&param_1->_padding_ = bVar8;
-    phVar3 = TlsGetValue(dwTlsIndex.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    *(byte *)&skeleton->_padding_ = bVar7;
+    phVar2 = TlsGetValue(idx.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar5 = uVar5 * 2 + 0x7f & 0xffffff80;
-    if ((((phVar3->m_stack).m_slabSize < (int)uVar5) ||
-        ((void *)((longlong)(int)uVar5 + (longlong)pvVar1) != (phVar3->m_stack).m_cur)) ||
-       ((phVar3->m_stack).m_firstNonLifoEnd == pvVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar1,uVar5);
+    uVar4 = uVar4 * 2 + 0x7f & 0xffffff80;
+    if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
+        ((void *)((longlong)(int)uVar4 + (longlong)pvVar1) != (phVar2->m_stack).m_cur)) ||
+       ((phVar2->m_stack).m_firstNonLifoEnd == pvVar1)) {
+      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,pvVar1,uVar4);
     }
     else {
-      (phVar3->m_stack).m_cur = pvVar1;
+      (phVar2->m_stack).m_cur = pvVar1;
     }
-    phVar4 = hkMemHeapAllocator();
+    phVar3 = hkMemHeapAllocator();
     local_30 = 0;
     if (-1 < (int)local_2c) {
-      hkMemoryAllocator::bufFree2(phVar4,local_38,2,local_2c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar3,local_38,2,local_2c & 0x3fffffff);
     }
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)skeleton;
 }
 
 
@@ -1164,30 +1178,30 @@ hkaSkeletonUtils::getBoneChain
 
 hkBool __cdecl
 hkaSkeletonUtils::getBoneChainWithinPartition
-          (hkaSkeleton *param_1,short param_2,short param_3,
-          hkArray<short,hkContainerHeapAllocator> *param_4)
+          (hkaSkeleton *skeleton,short startBone,short endBone,
+          hkArray<short,hkContainerHeapAllocator> *bonesOut)
 
 {
   short *psVar1;
   short sVar2;
   void *pvVar3;
-  uint uVar4;
-  hkThreadLocalData<hkMemoryRouter_*> dwTlsIndex;
-  int iVar5;
-  hkMemoryRouter *phVar6;
-  hkMemoryAllocator *phVar7;
-  int iVar8;
-  uint uVar9;
-  void *pvVar10;
-  uint uVar11;
+  uint numElem;
+  hkThreadLocalData<hkMemoryRouter_*> idx;
+  int iVar4;
+  hkMemoryRouter *phVar5;
+  hkMemoryAllocator *phVar6;
+  int iVar7;
+  uint uVar8;
+  void *pvVar9;
+  uint uVar10;
   undefined6 in_register_00000012;
-  longlong lVar12;
-  byte bVar13;
-  short *psVar14;
-  ulonglong uVar15;
-  ushort uVar16;
-  ulonglong uVar17;
-  longlong lVar18;
+  longlong lVar11;
+  byte bVar12;
+  short *psVar13;
+  ulonglong uVar14;
+  ushort uVar15;
+  ulonglong uVar16;
+  longlong lVar17;
   longlong *in_stack_00000028;
   void *local_38;
   uint local_30;
@@ -1195,155 +1209,155 @@ hkaSkeletonUtils::getBoneChainWithinPartition
   void *local_28;
   uint local_20;
   
-  lVar12 = CONCAT62(in_register_00000012,param_2);
-  uVar15 = 0;
-  uVar16 = (ushort)param_4;
-  if ((short)uVar16 < param_3) {
-    *(undefined1 *)&param_1->_padding_ = 0;
+  lVar11 = CONCAT62(in_register_00000012,startBone);
+  uVar14 = 0;
+  uVar15 = (ushort)bonesOut;
+  if ((short)uVar15 < endBone) {
+    *(undefined1 *)&skeleton->_padding_ = 0;
     *(undefined4 *)(in_stack_00000028 + 1) = 0;
   }
   else {
-    uVar9 = *(uint *)(lVar12 + 0x38);
+    uVar8 = *(uint *)(lVar11 + 0x38);
     local_38 = (void *)0x0;
     local_30 = 0;
-    local_20 = uVar9;
-    if (uVar9 == 0) {
+    local_20 = uVar8;
+    if (uVar8 == 0) {
       local_38 = (void *)0x0;
     }
     else {
-      phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar6 == (hkMemoryRouter *)0x0) {
-        phVar6 = hkMemoryRouter::s_fallbackRouter;
+      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar5 == (hkMemoryRouter *)0x0) {
+        phVar5 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar11 = uVar9 * 2 + 0x7f & 0xffffff80;
-      pvVar3 = (phVar6->m_stack).m_cur;
-      pvVar10 = (void *)((longlong)(int)uVar11 + (longlong)pvVar3);
-      if (((phVar6->m_stack).m_slabSize < (int)uVar11) || ((phVar6->m_stack).m_end < pvVar10)) {
-        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar6->m_stack,uVar11);
+      uVar10 = uVar8 * 2 + 0x7f & 0xffffff80;
+      pvVar3 = (phVar5->m_stack).m_cur;
+      pvVar9 = (void *)((longlong)(int)uVar10 + (longlong)pvVar3);
+      if (((phVar5->m_stack).m_slabSize < (int)uVar10) || ((phVar5->m_stack).m_end < pvVar9)) {
+        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar10);
       }
       else {
-        (phVar6->m_stack).m_cur = pvVar10;
+        (phVar5->m_stack).m_cur = pvVar9;
         local_38 = pvVar3;
       }
     }
-    lVar18 = (longlong)*(int *)(lVar12 + 0x88);
-    local_2c = uVar9 | 0x80000000;
-    iVar5 = -1;
+    lVar17 = (longlong)*(int *)(lVar11 + 0x88);
+    local_2c = uVar8 | 0x80000000;
+    iVar4 = -1;
     local_28 = local_38;
-    if (0 < lVar18) {
-      psVar14 = (short *)(*(longlong *)(lVar12 + 0x80) + 8);
-      uVar17 = uVar15;
-      iVar8 = -1;
+    if (0 < lVar17) {
+      psVar13 = (short *)(*(longlong *)(lVar11 + 0x80) + 8);
+      uVar16 = uVar14;
+      iVar7 = -1;
       do {
-        sVar2 = *psVar14;
-        psVar1 = psVar14 + 1;
-        psVar14 = psVar14 + 8;
-        iVar5 = (int)uVar17;
-        if ((int)(short)uVar16 < (int)sVar2 || (int)*psVar1 + (int)sVar2 <= (int)(short)uVar16) {
-          iVar5 = iVar8;
+        sVar2 = *psVar13;
+        psVar1 = psVar13 + 1;
+        psVar13 = psVar13 + 8;
+        iVar4 = (int)uVar16;
+        if ((int)(short)uVar15 < (int)sVar2 || (int)*psVar1 + (int)sVar2 <= (int)(short)uVar15) {
+          iVar4 = iVar7;
         }
-        uVar17 = (ulonglong)((int)uVar17 + 1);
-        lVar18 = lVar18 + -1;
-        iVar8 = iVar5;
-      } while (lVar18 != 0);
+        uVar16 = (ulonglong)((int)uVar16 + 1);
+        lVar17 = lVar17 + -1;
+        iVar7 = iVar4;
+      } while (lVar17 != 0);
     }
-    if (-1 < (short)uVar16) {
+    if (-1 < (short)uVar15) {
       do {
-        if (uVar16 == param_3) break;
-        if (((longlong)iVar5 != -1) &&
-           (lVar18 = (longlong)iVar5 * 0x10 + *(longlong *)(lVar12 + 0x80),
-           iVar8 = (int)*(short *)(lVar18 + 8),
-           (short)uVar16 < iVar8 || *(short *)(lVar18 + 10) + iVar8 <= (int)(short)uVar16)) {
-          uVar16 = 0xffff;
+        if (uVar15 == endBone) break;
+        if (((longlong)iVar4 != -1) &&
+           (lVar17 = (longlong)iVar4 * 0x10 + *(longlong *)(lVar11 + 0x80),
+           iVar7 = (int)*(short *)(lVar17 + 8),
+           (short)uVar15 < iVar7 || *(short *)(lVar17 + 10) + iVar7 <= (int)(short)uVar15)) {
+          uVar15 = 0xffff;
           break;
         }
-        phVar7 = hkMemHeapAllocator();
+        phVar6 = hkMemHeapAllocator();
         if (local_30 == (local_2c & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar7,&local_38,2);
+          hkArrayUtil::_reserveMore(phVar6,&local_38,2);
         }
-        *(ushort *)((longlong)local_38 + (longlong)(int)local_30 * 2) = uVar16;
+        *(ushort *)((longlong)local_38 + (longlong)(int)local_30 * 2) = uVar15;
         local_30 = local_30 + 1;
-        uVar16 = *(ushort *)(*(longlong *)(lVar12 + 0x20) + (longlong)(short)uVar16 * 2);
-      } while (uVar16 < 0x8000);
+        uVar15 = *(ushort *)(*(longlong *)(lVar11 + 0x20) + (longlong)(short)uVar15 * 2);
+      } while (uVar15 < 0x8000);
     }
-    bVar13 = (byte)(uVar16 >> 0xf) ^ 1;
-    if (bVar13 != 0) {
-      phVar7 = hkMemHeapAllocator();
+    bVar12 = (byte)(uVar15 >> 0xf) ^ 1;
+    if (bVar12 != 0) {
+      phVar6 = hkMemHeapAllocator();
       if (local_30 == (local_2c & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&local_38,2);
+        hkArrayUtil::_reserveMore(phVar6,&local_38,2);
       }
-      *(short *)((longlong)local_38 + (longlong)(int)local_30 * 2) = param_3;
-      uVar11 = local_30 + 1;
-      local_30 = uVar11;
-      phVar7 = hkMemHeapAllocator();
-      uVar9 = *(uint *)((longlong)in_stack_00000028 + 0xc) & 0x3fffffff;
-      if ((int)uVar9 < (int)uVar11) {
-        uVar9 = uVar9 * 2;
-        if (0x3ffffffe < uVar9) {
-          uVar9 = 0x3ffffffe;
+      *(short *)((longlong)local_38 + (longlong)(int)local_30 * 2) = endBone;
+      uVar10 = local_30 + 1;
+      local_30 = uVar10;
+      phVar6 = hkMemHeapAllocator();
+      uVar8 = *(uint *)((longlong)in_stack_00000028 + 0xc) & 0x3fffffff;
+      if ((int)uVar8 < (int)uVar10) {
+        uVar8 = uVar8 * 2;
+        if (0x3ffffffe < uVar8) {
+          uVar8 = 0x3ffffffe;
         }
-        uVar4 = uVar11;
-        if ((int)uVar11 < (int)uVar9) {
-          uVar4 = uVar9;
+        numElem = uVar10;
+        if ((int)uVar10 < (int)uVar8) {
+          numElem = uVar8;
         }
-        hkArrayUtil::_reserve(phVar7,in_stack_00000028,uVar4,2);
+        hkArrayUtil::_reserve(phVar6,in_stack_00000028,numElem,2);
       }
-      *(uint *)(in_stack_00000028 + 1) = uVar11;
-      if (0 < (int)uVar11) {
-        lVar12 = (longlong)(int)uVar11 * 2;
+      *(uint *)(in_stack_00000028 + 1) = uVar10;
+      if (0 < (int)uVar10) {
+        lVar11 = (longlong)(int)uVar10 * 2;
         do {
-          lVar12 = lVar12 + -2;
-          *(undefined2 *)(*in_stack_00000028 + uVar15 * 2) =
-               *(undefined2 *)(lVar12 + (longlong)local_38);
-          uVar15 = uVar15 + 1;
-        } while ((longlong)uVar15 < (longlong)(int)uVar11);
+          lVar11 = lVar11 + -2;
+          *(undefined2 *)(*in_stack_00000028 + uVar14 * 2) =
+               *(undefined2 *)(lVar11 + (longlong)local_38);
+          uVar14 = uVar14 + 1;
+        } while ((longlong)uVar14 < (longlong)(int)uVar10);
       }
     }
-    uVar9 = local_20;
+    uVar8 = local_20;
     pvVar3 = local_28;
-    dwTlsIndex.m_slotID = hkMemoryRouter::s_memoryRouter.m_slotID;
+    idx.m_slotID = hkMemoryRouter::s_memoryRouter.m_slotID;
     if (local_28 == local_38) {
       local_30 = 0;
     }
-    *(byte *)&param_1->_padding_ = bVar13;
-    phVar6 = TlsGetValue(dwTlsIndex.m_slotID);
-    if (phVar6 == (hkMemoryRouter *)0x0) {
-      phVar6 = hkMemoryRouter::s_fallbackRouter;
+    *(byte *)&skeleton->_padding_ = bVar12;
+    phVar5 = TlsGetValue(idx.m_slotID);
+    if (phVar5 == (hkMemoryRouter *)0x0) {
+      phVar5 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar9 = uVar9 * 2 + 0x7f & 0xffffff80;
-    if ((((phVar6->m_stack).m_slabSize < (int)uVar9) ||
-        ((void *)((longlong)(int)uVar9 + (longlong)pvVar3) != (phVar6->m_stack).m_cur)) ||
-       ((phVar6->m_stack).m_firstNonLifoEnd == pvVar3)) {
-      hkLifoAllocator::slowBlockFree(&phVar6->m_stack,pvVar3,uVar9);
+    uVar8 = uVar8 * 2 + 0x7f & 0xffffff80;
+    if ((((phVar5->m_stack).m_slabSize < (int)uVar8) ||
+        ((void *)((longlong)(int)uVar8 + (longlong)pvVar3) != (phVar5->m_stack).m_cur)) ||
+       ((phVar5->m_stack).m_firstNonLifoEnd == pvVar3)) {
+      hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pvVar3,uVar8);
     }
     else {
-      (phVar6->m_stack).m_cur = pvVar3;
+      (phVar5->m_stack).m_cur = pvVar3;
     }
-    phVar7 = hkMemHeapAllocator();
+    phVar6 = hkMemHeapAllocator();
     local_30 = 0;
     if (-1 < (int)local_2c) {
-      hkMemoryAllocator::bufFree2(phVar7,local_38,2,local_2c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar6,local_38,2,local_2c & 0x3fffffff);
     }
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)skeleton;
 }
 
 
 // 1439E5DA0  op_and  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/bitfield/hkbitfield.inl:244)
 
-uint __cdecl hkBitFieldImpl::op_and(uint param_1,uint param_2)
+uint __cdecl hkBitFieldImpl::op_and(uint a,uint b)
 
 {
-  return param_1 & param_2;
+  return a & b;
 }
 
 
 // 1439E5DB0  op_or  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/bitfield/hkbitfield.inl:246)
 
-uint __cdecl hkBitFieldImpl::op_or(uint param_1,uint param_2)
+uint __cdecl hkBitFieldImpl::op_or(uint a,uint b)
 
 {
-  return param_1 | param_2;
+  return a | b;
 }
 
 
@@ -1351,7 +1365,7 @@ uint __cdecl hkBitFieldImpl::op_or(uint param_1,uint param_2)
 
 short __cdecl
 hkaSkeletonUtils::findBoneWithName
-          (hkaSkeleton *param_1,char *param_2,_func___cdecl_int_char_ptr_char_ptr *param_3)
+          (hkaSkeleton *skeleton,char *name,_func___cdecl_int_char_ptr_char_ptr *compare)
 
 {
   int iVar1;
@@ -1359,17 +1373,17 @@ hkaSkeletonUtils::findBoneWithName
   short sVar3;
   code *pcVar4;
   
-  iVar1 = *(int *)&(param_1->m_bones).field_0x8;
+  iVar1 = *(int *)&(skeleton->m_bones).field_0x8;
   pcVar4 = hkString::strCasecmp;
-  if (param_3 != (_func___cdecl_int_char_ptr_char_ptr *)0x0) {
-    pcVar4 = param_3;
+  if (compare != (_func___cdecl_int_char_ptr_char_ptr *)0x0) {
+    pcVar4 = compare;
   }
   sVar3 = 0;
   if (0 < iVar1) {
     do {
-      iVar2 = (*pcVar4)(param_2,(char *)(*(ulonglong *)
-                                          (*(longlong *)&param_1->m_bones + (longlong)sVar3 * 0x10)
-                                        & 0xfffffffffffffffe));
+      iVar2 = (*pcVar4)(name,(char *)(*(ulonglong *)
+                                       (*(longlong *)&skeleton->m_bones + (longlong)sVar3 * 0x10) &
+                                     0xfffffffffffffffe));
       if (iVar2 == 0) {
         return sVar3;
       }
@@ -1382,18 +1396,18 @@ hkaSkeletonUtils::findBoneWithName
 
 // 1439E6900  unlockTranslations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:309)
 
-void __cdecl hkaSkeletonUtils::unlockTranslations(hkaSkeleton *param_1)
+void __cdecl hkaSkeletonUtils::unlockTranslations(hkaSkeleton *skeleton)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)*(int *)&(param_1->m_bones).field_0x8;
+  lVar2 = (longlong)*(int *)&(skeleton->m_bones).field_0x8;
   if (0 < lVar2) {
     lVar1 = 0;
     do {
       lVar1 = lVar1 + 0x10;
-      *(undefined1 *)(*(longlong *)&param_1->m_bones + -8 + lVar1) = 0;
+      *(undefined1 *)(*(longlong *)&skeleton->m_bones + -8 + lVar1) = 0;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -1407,128 +1421,128 @@ void __cdecl hkaSkeletonUtils::unlockTranslations(hkaSkeleton *param_1)
 
 void __cdecl
 hkaSkeletonUtils::getDescendants
-          (hkaSkeleton *param_1,short param_2,hkArray<short,hkContainerHeapAllocator> *param_3,
-          bool param_4)
+          (hkaSkeleton *skeleton,short startBone,hkArray<short,hkContainerHeapAllocator> *bonesOut,
+          bool includeStart)
 
 {
   short sVar1;
-  void *pvVar2;
-  hkMemoryRouter *phVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  void *pvVar6;
-  short sVar7;
-  undefined1 *puVar8;
+  void *p;
+  hkMemoryRouter *phVar2;
+  hkMemoryAllocator *phVar3;
+  longlong lVar4;
+  void *pvVar5;
+  short sVar6;
+  undefined1 *puVar7;
+  uint uVar8;
+  uint numElem;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
   void *local_38;
   uint local_30;
   uint local_2c;
   void *local_28;
   uint local_20;
   
-  uVar11 = *(uint *)&(param_1->m_bones).field_0x8;
+  uVar9 = *(uint *)&(skeleton->m_bones).field_0x8;
   local_38 = (void *)0x0;
   local_30 = 0;
-  local_20 = uVar11;
-  if (uVar11 == 0) {
+  local_20 = uVar9;
+  if (uVar9 == 0) {
     local_28 = (void *)0x0;
-    uVar9 = 0;
+    uVar8 = 0;
   }
   else {
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar9 = uVar11 + 0x7f & 0xffffff80;
-    local_28 = (phVar3->m_stack).m_cur;
-    if (((phVar3->m_stack).m_slabSize < (int)uVar9) ||
-       ((phVar3->m_stack).m_end < (void *)((longlong)(int)uVar9 + (longlong)local_28))) {
-      local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar9);
-      uVar9 = *(uint *)&(param_1->m_bones).field_0x8;
+    uVar8 = uVar9 + 0x7f & 0xffffff80;
+    local_28 = (phVar2->m_stack).m_cur;
+    if (((phVar2->m_stack).m_slabSize < (int)uVar8) ||
+       ((phVar2->m_stack).m_end < (void *)((longlong)(int)uVar8 + (longlong)local_28))) {
+      local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar8);
+      uVar8 = *(uint *)&(skeleton->m_bones).field_0x8;
     }
     else {
-      (phVar3->m_stack).m_cur = (void *)((longlong)(int)uVar9 + (longlong)local_28);
-      uVar9 = *(uint *)&(param_1->m_bones).field_0x8;
+      (phVar2->m_stack).m_cur = (void *)((longlong)(int)uVar8 + (longlong)local_28);
+      uVar8 = *(uint *)&(skeleton->m_bones).field_0x8;
     }
   }
-  local_2c = uVar11 | 0x80000000;
+  local_2c = uVar9 | 0x80000000;
   local_38 = local_28;
-  phVar4 = hkMemHeapAllocator();
-  if ((int)(local_2c & 0x3fffffff) < (int)uVar9) {
-    uVar11 = (local_2c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar11) {
-      uVar11 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  if ((int)(local_2c & 0x3fffffff) < (int)uVar8) {
+    uVar9 = (local_2c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar9) {
+      uVar9 = 0x3ffffffe;
     }
-    uVar10 = uVar9;
-    if ((int)uVar9 < (int)uVar11) {
-      uVar10 = uVar11;
+    numElem = uVar8;
+    if ((int)uVar8 < (int)uVar9) {
+      numElem = uVar9;
     }
-    hkArrayUtil::_reserve(phVar4,&local_38,uVar10,1);
+    hkArrayUtil::_reserve(phVar3,&local_38,numElem,1);
   }
-  puVar8 = (undefined1 *)((longlong)(int)local_30 + (longlong)local_38);
-  lVar5 = (longlong)(int)(uVar9 - local_30);
-  if (0 < (int)(uVar9 - local_30)) {
-    for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *puVar8 = 0;
-      puVar8 = puVar8 + 1;
+  puVar7 = (undefined1 *)((longlong)(int)local_30 + (longlong)local_38);
+  lVar4 = (longlong)(int)(uVar8 - local_30);
+  if (0 < (int)(uVar8 - local_30)) {
+    for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar7 = 0;
+      puVar7 = puVar7 + 1;
     }
   }
-  local_30 = uVar9;
-  if (param_4) {
-    phVar4 = hkMemHeapAllocator();
-    uVar11 = *(uint *)&param_3->field_0x8;
-    if (uVar11 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,param_3,2);
-      uVar11 = *(uint *)&param_3->field_0x8;
+  local_30 = uVar8;
+  if (includeStart) {
+    phVar3 = hkMemHeapAllocator();
+    uVar9 = *(uint *)&bonesOut->field_0x8;
+    if (uVar9 == (*(uint *)&bonesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar3,bonesOut,2);
+      uVar9 = *(uint *)&bonesOut->field_0x8;
     }
-    *(short *)(*(longlong *)param_3 + (longlong)(int)uVar11 * 2) = param_2;
-    *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+    *(short *)(*(longlong *)bonesOut + (longlong)(int)uVar9 * 2) = startBone;
+    *(int *)&bonesOut->field_0x8 = *(int *)&bonesOut->field_0x8 + 1;
   }
-  sVar7 = param_2 + 1;
-  *(undefined1 *)((longlong)param_2 + (longlong)local_38) = 1;
-  pvVar6 = local_38;
-  if ((int)sVar7 < *(int *)&(param_1->m_bones).field_0x8) {
+  sVar6 = startBone + 1;
+  *(undefined1 *)((longlong)startBone + (longlong)local_38) = 1;
+  pvVar5 = local_38;
+  if ((int)sVar6 < *(int *)&(skeleton->m_bones).field_0x8) {
     do {
-      sVar1 = *(short *)(*(longlong *)&param_1->m_parentIndices + (longlong)sVar7 * 2);
-      if ((sVar1 != -1) && (*(char *)((longlong)sVar1 + (longlong)pvVar6) != '\0')) {
-        *(undefined1 *)((longlong)sVar7 + (longlong)pvVar6) = 1;
-        phVar4 = hkMemHeapAllocator();
-        uVar11 = *(uint *)&param_3->field_0x8;
-        if (uVar11 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,param_3,2);
-          uVar11 = *(uint *)&param_3->field_0x8;
+      sVar1 = *(short *)(*(longlong *)&skeleton->m_parentIndices + (longlong)sVar6 * 2);
+      if ((sVar1 != -1) && (*(char *)((longlong)sVar1 + (longlong)pvVar5) != '\0')) {
+        *(undefined1 *)((longlong)sVar6 + (longlong)pvVar5) = 1;
+        phVar3 = hkMemHeapAllocator();
+        uVar9 = *(uint *)&bonesOut->field_0x8;
+        if (uVar9 == (*(uint *)&bonesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar3,bonesOut,2);
+          uVar9 = *(uint *)&bonesOut->field_0x8;
         }
-        *(short *)(*(longlong *)param_3 + (longlong)(int)uVar11 * 2) = sVar7;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
-        pvVar6 = local_38;
+        *(short *)(*(longlong *)bonesOut + (longlong)(int)uVar9 * 2) = sVar6;
+        *(int *)&bonesOut->field_0x8 = *(int *)&bonesOut->field_0x8 + 1;
+        pvVar5 = local_38;
       }
-      sVar7 = sVar7 + 1;
-    } while ((int)sVar7 < *(int *)&(param_1->m_bones).field_0x8);
+      sVar6 = sVar6 + 1;
+    } while ((int)sVar6 < *(int *)&(skeleton->m_bones).field_0x8);
   }
-  uVar11 = local_20;
-  pvVar2 = local_28;
-  if (local_28 == pvVar6) {
+  uVar9 = local_20;
+  p = local_28;
+  if (local_28 == pvVar5) {
     local_30 = 0;
   }
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar11 = uVar11 + 0x7f & 0xffffff80;
-  if ((((phVar3->m_stack).m_slabSize < (int)uVar11) ||
-      ((void *)((longlong)(int)uVar11 + (longlong)pvVar2) != (phVar3->m_stack).m_cur)) ||
-     ((phVar3->m_stack).m_firstNonLifoEnd == pvVar2)) {
-    hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar2,uVar11);
+  uVar9 = uVar9 + 0x7f & 0xffffff80;
+  if ((((phVar2->m_stack).m_slabSize < (int)uVar9) ||
+      ((void *)((longlong)(int)uVar9 + (longlong)p) != (phVar2->m_stack).m_cur)) ||
+     ((phVar2->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar2->m_stack,p,uVar9);
   }
   else {
-    (phVar3->m_stack).m_cur = pvVar2;
+    (phVar2->m_stack).m_cur = p;
   }
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   local_30 = 0;
   if (-1 < (int)local_2c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_38,1,local_2c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_38,1,local_2c & 0x3fffffff);
   }
   return;
 }
@@ -1538,24 +1552,24 @@ hkaSkeletonUtils::getDescendants
 
 void __cdecl
 hkaSkeletonUtils::getAncestors
-          (hkaSkeleton *param_1,short param_2,hkArray<short,hkContainerHeapAllocator> *param_3)
+          (hkaSkeleton *skeleton,short startBone,hkArray<short,hkContainerHeapAllocator> *bonesOut)
 
 {
   short sVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  for (sVar1 = *(short *)(*(longlong *)&param_1->m_parentIndices + (longlong)param_2 * 2);
-      sVar1 != -1; sVar1 = *(short *)(*(longlong *)&param_1->m_parentIndices + (longlong)sVar1 * 2))
-  {
-    phVar2 = hkMemHeapAllocator();
-    uVar3 = *(uint *)&param_3->field_0x8;
-    if (uVar3 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar2,param_3,2);
-      uVar3 = *(uint *)&param_3->field_0x8;
+  for (sVar1 = *(short *)(*(longlong *)&skeleton->m_parentIndices + (longlong)startBone * 2);
+      sVar1 != -1; sVar1 = *(short *)(*(longlong *)&skeleton->m_parentIndices + (longlong)sVar1 * 2)
+      ) {
+    mem = hkMemHeapAllocator();
+    uVar2 = *(uint *)&bonesOut->field_0x8;
+    if (uVar2 == (*(uint *)&bonesOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,bonesOut,2);
+      uVar2 = *(uint *)&bonesOut->field_0x8;
     }
-    *(short *)(*(longlong *)param_3 + (longlong)(int)uVar3 * 2) = sVar1;
-    *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+    *(short *)(*(longlong *)bonesOut + (longlong)(int)uVar2 * 2) = sVar1;
+    *(int *)&bonesOut->field_0x8 = *(int *)&bonesOut->field_0x8 + 1;
   }
   return;
 }
@@ -1563,31 +1577,31 @@ hkaSkeletonUtils::getAncestors
 
 // 1439E51A0  getDistance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:357)
 
-int __cdecl hkaSkeletonUtils::getDistance(hkaSkeleton *param_1,short param_2,short param_3)
+int __cdecl hkaSkeletonUtils::getDistance(hkaSkeleton *skeleton,short bone1,short bone2)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_2 == param_3) {
+  if (bone1 == bone2) {
     return 0;
   }
   sVar2 = 1;
-  sVar1 = param_3;
-  if (param_3 < param_2) {
-    sVar1 = param_2;
+  sVar1 = bone2;
+  if (bone2 < bone1) {
+    sVar1 = bone1;
   }
-  if (sVar1 == param_2) {
-    param_2 = param_3;
+  if (sVar1 == bone1) {
+    bone1 = bone2;
   }
-  sVar1 = *(short *)(*(longlong *)&param_1->m_parentIndices + (longlong)sVar1 * 2);
+  sVar1 = *(short *)(*(longlong *)&skeleton->m_parentIndices + (longlong)sVar1 * 2);
   while( true ) {
     if (sVar1 == -1) {
       return -1;
     }
-    if (param_2 == sVar1) break;
+    if (bone1 == sVar1) break;
     sVar2 = sVar2 + 1;
-    sVar1 = *(short *)(*(longlong *)&param_1->m_parentIndices + (longlong)sVar1 * 2);
+    sVar1 = *(short *)(*(longlong *)&skeleton->m_parentIndices + (longlong)sVar1 * 2);
   }
   return (int)sVar2;
 }
@@ -1596,7 +1610,7 @@ int __cdecl hkaSkeletonUtils::getDistance(hkaSkeleton *param_1,short param_2,sho
 // 1439E5B70  markDescendants  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:383)
 
 void __cdecl
-hkaSkeletonUtils::markDescendants(hkaSkeleton *param_1,int param_2,bool *param_3,bool param_4)
+hkaSkeletonUtils::markDescendants(hkaSkeleton *skeleton,int startBone,bool *out,bool includeStart)
 
 {
   short sVar1;
@@ -1605,21 +1619,21 @@ hkaSkeletonUtils::markDescendants(hkaSkeleton *param_1,int param_2,bool *param_3
   int iVar4;
   bool *pbVar5;
   
-  if (0 < param_2) {
-    pbVar5 = param_3;
-    for (lVar3 = (longlong)param_2; lVar3 != 0; lVar3 = lVar3 + -1) {
+  if (0 < startBone) {
+    pbVar5 = out;
+    for (lVar3 = (longlong)startBone; lVar3 != 0; lVar3 = lVar3 + -1) {
       *pbVar5 = false;
       pbVar5 = pbVar5 + 1;
     }
   }
-  iVar4 = param_2 + 1;
-  param_3[param_2] = true;
-  if (iVar4 < *(int *)&(param_1->m_bones).field_0x8) {
-    pbVar5 = param_3 + iVar4;
+  iVar4 = startBone + 1;
+  out[startBone] = true;
+  if (iVar4 < *(int *)&(skeleton->m_bones).field_0x8) {
+    pbVar5 = out + iVar4;
     lVar3 = (longlong)iVar4 * 2;
     do {
-      sVar1 = *(short *)(lVar3 + *(longlong *)&param_1->m_parentIndices);
-      if ((sVar1 < 0) || (param_3[sVar1] == false)) {
+      sVar1 = *(short *)(lVar3 + *(longlong *)&skeleton->m_parentIndices);
+      if ((sVar1 < 0) || (out[sVar1] == false)) {
         bVar2 = false;
       }
       else {
@@ -1629,11 +1643,11 @@ hkaSkeletonUtils::markDescendants(hkaSkeleton *param_1,int param_2,bool *param_3
       iVar4 = iVar4 + 1;
       pbVar5 = pbVar5 + 1;
       lVar3 = lVar3 + 2;
-    } while (iVar4 < *(int *)&(param_1->m_bones).field_0x8);
-    param_3[param_2] = param_4;
+    } while (iVar4 < *(int *)&(skeleton->m_bones).field_0x8);
+    out[startBone] = includeStart;
     return;
   }
-  param_3[param_2] = param_4;
+  out[startBone] = includeStart;
   return;
 }
 
@@ -1643,128 +1657,129 @@ hkaSkeletonUtils::markDescendants(hkaSkeleton *param_1,int param_2,bool *param_3
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __cdecl
-hkaSkeletonUtils::getLeaves(hkaSkeleton *param_1,hkArray<short,hkContainerHeapAllocator> *param_2)
+hkaSkeletonUtils::getLeaves
+          (hkaSkeleton *skeleton,hkArray<short,hkContainerHeapAllocator> *leavesOut)
 
 {
-  void *pvVar1;
-  hkMemoryRouter *phVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  void *pvVar7;
-  short sVar8;
-  undefined1 *puVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  uint uVar12;
+  void *p;
+  hkMemoryRouter *phVar1;
+  hkMemoryAllocator *phVar2;
+  uint uVar3;
+  longlong lVar4;
+  void *pvVar6;
+  short sVar7;
+  undefined1 *puVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  uint numElem;
   void *local_28;
   uint local_20;
   uint local_1c;
   void *local_18;
   uint local_10;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
-  uVar4 = *(uint *)&(param_1->m_bones).field_0x8;
-  uVar6 = 0;
+  uVar3 = *(uint *)&(skeleton->m_bones).field_0x8;
+  uVar5 = 0;
   local_28 = (void *)0x0;
   local_20 = 0;
-  local_10 = uVar4;
-  if (uVar4 == 0) {
+  local_10 = uVar3;
+  if (uVar3 == 0) {
     local_18 = (void *)0x0;
-    uVar11 = 0;
+    uVar10 = 0;
   }
   else {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar11 = uVar4 + 0x7f & 0xffffff80;
-    local_18 = (phVar2->m_stack).m_cur;
-    if (((phVar2->m_stack).m_slabSize < (int)uVar11) ||
-       ((phVar2->m_stack).m_end < (void *)((longlong)(int)uVar11 + (longlong)local_18))) {
-      local_18 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar11);
-      uVar11 = *(uint *)&(param_1->m_bones).field_0x8;
+    uVar10 = uVar3 + 0x7f & 0xffffff80;
+    local_18 = (phVar1->m_stack).m_cur;
+    if (((phVar1->m_stack).m_slabSize < (int)uVar10) ||
+       ((phVar1->m_stack).m_end < (void *)((longlong)(int)uVar10 + (longlong)local_18))) {
+      local_18 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar10);
+      uVar10 = *(uint *)&(skeleton->m_bones).field_0x8;
     }
     else {
-      (phVar2->m_stack).m_cur = (void *)((longlong)(int)uVar11 + (longlong)local_18);
-      uVar11 = *(uint *)&(param_1->m_bones).field_0x8;
+      (phVar1->m_stack).m_cur = (void *)((longlong)(int)uVar10 + (longlong)local_18);
+      uVar10 = *(uint *)&(skeleton->m_bones).field_0x8;
     }
   }
-  local_1c = uVar4 | 0x80000000;
+  local_1c = uVar3 | 0x80000000;
   local_28 = local_18;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(local_1c & 0x3fffffff) < (int)uVar11) {
-    uVar4 = (local_1c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  phVar2 = hkMemHeapAllocator();
+  if ((int)(local_1c & 0x3fffffff) < (int)uVar10) {
+    uVar3 = (local_1c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar12 = uVar11;
-    if ((int)uVar11 < (int)uVar4) {
-      uVar12 = uVar4;
+    numElem = uVar10;
+    if ((int)uVar10 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar3,&local_28,uVar12,1);
+    hkArrayUtil::_reserve(phVar2,&local_28,numElem,1);
   }
-  puVar9 = (undefined1 *)((longlong)local_28 + (longlong)(int)local_20);
-  lVar5 = (longlong)(int)(uVar11 - local_20);
-  if (0 < (int)(uVar11 - local_20)) {
-    for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *puVar9 = 0;
-      puVar9 = puVar9 + 1;
+  puVar8 = (undefined1 *)((longlong)local_28 + (longlong)(int)local_20);
+  lVar4 = (longlong)(int)(uVar10 - local_20);
+  if (0 < (int)(uVar10 - local_20)) {
+    for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar8 = 0;
+      puVar8 = puVar8 + 1;
     }
   }
-  uVar10 = uVar6;
-  if (0 < *(int *)&(param_1->m_parentIndices).field_0x8) {
+  uVar9 = uVar5;
+  if (0 < *(int *)&(skeleton->m_parentIndices).field_0x8) {
     do {
-      sVar8 = *(short *)(uVar10 + *(longlong *)&param_1->m_parentIndices);
-      if (sVar8 != -1) {
-        *(undefined1 *)((longlong)sVar8 + (longlong)local_28) = 1;
+      sVar7 = *(short *)(uVar9 + *(longlong *)&skeleton->m_parentIndices);
+      if (sVar7 != -1) {
+        *(undefined1 *)((longlong)sVar7 + (longlong)local_28) = 1;
       }
-      uVar4 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar4;
-      uVar10 = uVar10 + 2;
-    } while ((int)uVar4 < *(int *)&(param_1->m_parentIndices).field_0x8);
+      uVar3 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar3;
+      uVar9 = uVar9 + 2;
+    } while ((int)uVar3 < *(int *)&(skeleton->m_parentIndices).field_0x8);
   }
-  sVar8 = 0;
-  pvVar7 = local_28;
-  local_20 = uVar11;
-  if (0 < *(int *)&(param_1->m_bones).field_0x8) {
+  sVar7 = 0;
+  pvVar6 = local_28;
+  local_20 = uVar10;
+  if (0 < *(int *)&(skeleton->m_bones).field_0x8) {
     do {
-      if (*(char *)((longlong)sVar8 + (longlong)pvVar7) == '\0') {
-        phVar3 = hkMemHeapAllocator();
-        uVar4 = *(uint *)&param_2->field_0x8;
-        if (uVar4 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar3,param_2,2);
-          uVar4 = *(uint *)&param_2->field_0x8;
+      if (*(char *)((longlong)sVar7 + (longlong)pvVar6) == '\0') {
+        phVar2 = hkMemHeapAllocator();
+        uVar3 = *(uint *)&leavesOut->field_0x8;
+        if (uVar3 == (*(uint *)&leavesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar2,leavesOut,2);
+          uVar3 = *(uint *)&leavesOut->field_0x8;
         }
-        *(short *)(*(longlong *)param_2 + (longlong)(int)uVar4 * 2) = sVar8;
-        *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-        pvVar7 = local_28;
+        *(short *)(*(longlong *)leavesOut + (longlong)(int)uVar3 * 2) = sVar7;
+        *(int *)&leavesOut->field_0x8 = *(int *)&leavesOut->field_0x8 + 1;
+        pvVar6 = local_28;
       }
-      sVar8 = sVar8 + 1;
-    } while ((int)sVar8 < *(int *)&(param_1->m_bones).field_0x8);
+      sVar7 = sVar7 + 1;
+    } while ((int)sVar7 < *(int *)&(skeleton->m_bones).field_0x8);
   }
-  uVar4 = local_10;
-  pvVar1 = local_18;
-  if (local_18 == pvVar7) {
+  uVar3 = local_10;
+  p = local_18;
+  if (local_18 == pvVar6) {
     local_20 = 0;
   }
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar4 = uVar4 + 0x7f & 0xffffff80;
-  if ((((phVar2->m_stack).m_slabSize < (int)uVar4) ||
-      ((void *)((longlong)(int)uVar4 + (longlong)pvVar1) != (phVar2->m_stack).m_cur)) ||
-     ((phVar2->m_stack).m_firstNonLifoEnd == pvVar1)) {
-    hkLifoAllocator::slowBlockFree(&phVar2->m_stack,pvVar1,uVar4);
+  uVar3 = uVar3 + 0x7f & 0xffffff80;
+  if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+      ((void *)((longlong)(int)uVar3 + (longlong)p) != (phVar1->m_stack).m_cur)) ||
+     ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar3);
   }
   else {
-    (phVar2->m_stack).m_cur = pvVar1;
+    (phVar1->m_stack).m_cur = p;
   }
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_20 = 0;
   if (-1 < (int)local_1c) {
-    hkMemoryAllocator::bufFree2(phVar3,local_28,1,local_1c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_28,1,local_1c & 0x3fffffff);
   }
   return;
 }
@@ -1776,8 +1791,8 @@ hkaSkeletonUtils::getLeaves(hkaSkeleton *param_1,hkArray<short,hkContainerHeapAl
 
 void __cdecl
 hkaSkeletonUtils::blendPoses
-          (uint param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,float *param_4,
-          hkQsTransformf *param_5)
+          (uint numBones,hkQsTransformf *poseA,hkQsTransformf *poseB,float *weights,
+          hkQsTransformf *poseOut)
 
 {
   hkQuaternionf *phVar1;
@@ -1795,40 +1810,40 @@ hkaSkeletonUtils::blendPoses
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  if (param_1 != 0) {
-    uVar9 = (ulonglong)param_1;
-    phVar10 = &param_2->m_rotation;
+  if (numBones != 0) {
+    uVar9 = (ulonglong)numBones;
+    phVar10 = &poseA->m_rotation;
     do {
       auVar11 = vsubps_avx(*(undefined1 (*) [16])
-                            ((longlong)param_3 + (-0x10 - (longlong)param_2) + (longlong)phVar10),
+                            ((longlong)poseB + (-0x10 - (longlong)poseA) + (longlong)phVar10),
                            (undefined1  [16])
                            (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad);
       auVar5 = *(undefined1 (*) [16])(phVar10->m_vec).m_quad.m128_f32;
       phVar1 = phVar10 + 3;
-      fVar4 = *param_4;
-      param_4 = param_4 + 1;
+      fVar4 = *weights;
+      weights = weights + 1;
       fVar6 = (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad.m128_f32[1];
       fVar7 = (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad.m128_f32[2];
       fVar8 = (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad.m128_f32[3];
-      pfVar2 = (float *)((longlong)param_5 + (-0x40 - (longlong)param_2) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseOut + (-0x40 - (longlong)poseA) + (longlong)phVar1);
       *pfVar2 = auVar11._0_4_ * fVar4 +
                 (((hkQsTransformf *)(phVar10 + -1))->m_translation).m_quad.m128_f32[0];
       pfVar2[1] = auVar11._4_4_ * fVar4 + fVar6;
       pfVar2[2] = auVar11._8_4_ * fVar4 + fVar7;
       pfVar2[3] = auVar11._12_4_ * fVar4 + fVar8;
       auVar11 = vdpps_avx(auVar5,*(undefined1 (*) [16])
-                                  ((longlong)param_3 + (-0x30 - (longlong)param_2) +
-                                  (longlong)phVar1),0xff);
+                                  ((longlong)poseB + (-0x30 - (longlong)poseA) + (longlong)phVar1),
+                          0xff);
       auVar11 = vpsrld_avx(auVar11,0x1f);
       auVar11 = vpslld_avx(auVar11,0x1f);
-      puVar3 = (uint *)((longlong)param_3 + (-0x30 - (longlong)param_2) + (longlong)phVar1);
+      puVar3 = (uint *)((longlong)poseB + (-0x30 - (longlong)poseA) + (longlong)phVar1);
       auVar12._0_4_ = auVar11._0_4_ ^ *puVar3;
       auVar12._4_4_ = auVar11._4_4_ ^ puVar3[1];
       auVar12._8_4_ = auVar11._8_4_ ^ puVar3[2];
       auVar12._12_4_ = auVar11._12_4_ ^ puVar3[3];
       auVar11 = vsubps_avx(auVar12,auVar5);
       auVar12 = vsubps_avx(*(undefined1 (*) [16])
-                            ((longlong)param_3 + (-0x20 - (longlong)param_2) + (longlong)phVar1),
+                            ((longlong)poseB + (-0x20 - (longlong)poseA) + (longlong)phVar1),
                            (undefined1  [16])*(__m128 *)(phVar10 + 1));
       auVar14._0_4_ = auVar11._0_4_ * fVar4 + auVar5._0_4_;
       auVar14._4_4_ = auVar11._4_4_ * fVar4 + auVar5._4_4_;
@@ -1837,7 +1852,7 @@ hkaSkeletonUtils::blendPoses
       fVar6 = phVar10[1].m_vec.m_quad.m128_f32[1];
       fVar7 = phVar10[1].m_vec.m_quad.m128_f32[2];
       fVar8 = phVar10[1].m_vec.m_quad.m128_f32[3];
-      pfVar2 = (float *)((longlong)param_5 + (-0x20 - (longlong)param_2) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseOut + (-0x20 - (longlong)poseA) + (longlong)phVar1);
       *pfVar2 = auVar12._0_4_ * fVar4 + phVar10[1].m_vec.m_quad.m128_f32[0];
       pfVar2[1] = auVar12._4_4_ * fVar4 + fVar6;
       pfVar2[2] = auVar12._8_4_ * fVar4 + fVar7;
@@ -1859,7 +1874,7 @@ hkaSkeletonUtils::blendPoses
       auVar13._8_4_ = auVar11._8_4_ * fVar7 * (float)0x3f000000 * auVar14._8_4_;
       auVar13._12_4_ = auVar11._12_4_ * fVar8 * (float)0x3f000000 * auVar14._12_4_;
       auVar5 = vblendvps_avx(auVar13,(undefined1  [16])g_vectorfConstants[0x23],auVar5);
-      *(undefined1 (*) [16])((longlong)param_5 + (-0x30 - (longlong)param_2) + (longlong)phVar1) =
+      *(undefined1 (*) [16])((longlong)poseOut + (-0x30 - (longlong)poseA) + (longlong)phVar1) =
            auVar5;
       uVar9 = uVar9 - 1;
       phVar10 = phVar1;
@@ -1875,8 +1890,8 @@ hkaSkeletonUtils::blendPoses
 
 void __cdecl
 hkaSkeletonUtils::blendPoses
-          (uint param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,float param_4,
-          hkQsTransformf *param_5)
+          (uint numBones,hkQsTransformf *poseA,hkQsTransformf *poseB,float weight,
+          hkQsTransformf *poseOut)
 
 {
   hkQuaternionf *phVar1;
@@ -1898,16 +1913,16 @@ hkaSkeletonUtils::blendPoses
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  if (param_1 != 0) {
+  if (numBones != 0) {
     auVar15._4_8_ = SUB128(ZEXT812(0),4);
-    auVar15._0_4_ = param_4;
+    auVar15._0_4_ = weight;
     auVar15._12_4_ = 0;
     auVar15 = vshufps_avx(auVar15,auVar15,0);
-    uVar13 = (ulonglong)param_1;
-    phVar12 = &param_2->m_rotation;
+    uVar13 = (ulonglong)numBones;
+    phVar12 = &poseA->m_rotation;
     do {
       auVar14 = vsubps_avx(*(undefined1 (*) [16])
-                            ((longlong)param_3 + (-0x10 - (longlong)param_2) + (longlong)phVar12),
+                            ((longlong)poseB + (-0x10 - (longlong)poseA) + (longlong)phVar12),
                            (undefined1  [16])
                            (((hkQsTransformf *)(phVar12 + -1))->m_translation).m_quad);
       auVar4 = *(undefined1 (*) [16])(phVar12->m_vec).m_quad.m128_f32;
@@ -1919,25 +1934,25 @@ hkaSkeletonUtils::blendPoses
       fVar9 = (((hkQsTransformf *)(phVar12 + -1))->m_translation).m_quad.m128_f32[1];
       fVar10 = (((hkQsTransformf *)(phVar12 + -1))->m_translation).m_quad.m128_f32[2];
       fVar11 = (((hkQsTransformf *)(phVar12 + -1))->m_translation).m_quad.m128_f32[3];
-      pfVar2 = (float *)((longlong)param_5 + (-0x40 - (longlong)param_2) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseOut + (-0x40 - (longlong)poseA) + (longlong)phVar1);
       *pfVar2 = auVar14._0_4_ * fVar5 +
                 (((hkQsTransformf *)(phVar12 + -1))->m_translation).m_quad.m128_f32[0];
       pfVar2[1] = auVar14._4_4_ * fVar6 + fVar9;
       pfVar2[2] = auVar14._8_4_ * fVar7 + fVar10;
       pfVar2[3] = auVar14._12_4_ * fVar8 + fVar11;
       auVar14 = vdpps_avx(auVar4,*(undefined1 (*) [16])
-                                  ((longlong)param_3 + (-0x30 - (longlong)param_2) +
-                                  (longlong)phVar1),0xff);
+                                  ((longlong)poseB + (-0x30 - (longlong)poseA) + (longlong)phVar1),
+                          0xff);
       auVar14 = vpsrld_avx(auVar14,0x1f);
       auVar14 = vpslld_avx(auVar14,0x1f);
-      puVar3 = (uint *)((longlong)param_3 + (-0x30 - (longlong)param_2) + (longlong)phVar1);
+      puVar3 = (uint *)((longlong)poseB + (-0x30 - (longlong)poseA) + (longlong)phVar1);
       auVar16._0_4_ = auVar14._0_4_ ^ *puVar3;
       auVar16._4_4_ = auVar14._4_4_ ^ puVar3[1];
       auVar16._8_4_ = auVar14._8_4_ ^ puVar3[2];
       auVar16._12_4_ = auVar14._12_4_ ^ puVar3[3];
       auVar14 = vsubps_avx(auVar16,auVar4);
       auVar16 = vsubps_avx(*(undefined1 (*) [16])
-                            ((longlong)param_3 + (-0x20 - (longlong)param_2) + (longlong)phVar1),
+                            ((longlong)poseB + (-0x20 - (longlong)poseA) + (longlong)phVar1),
                            (undefined1  [16])*(__m128 *)(phVar12 + 1));
       auVar18._0_4_ = auVar14._0_4_ * fVar5 + auVar4._0_4_;
       auVar18._4_4_ = auVar14._4_4_ * fVar6 + auVar4._4_4_;
@@ -1946,7 +1961,7 @@ hkaSkeletonUtils::blendPoses
       fVar9 = phVar12[1].m_vec.m_quad.m128_f32[1];
       fVar10 = phVar12[1].m_vec.m_quad.m128_f32[2];
       fVar11 = phVar12[1].m_vec.m_quad.m128_f32[3];
-      pfVar2 = (float *)((longlong)param_5 + (-0x20 - (longlong)param_2) + (longlong)phVar1);
+      pfVar2 = (float *)((longlong)poseOut + (-0x20 - (longlong)poseA) + (longlong)phVar1);
       *pfVar2 = auVar16._0_4_ * fVar5 + phVar12[1].m_vec.m_quad.m128_f32[0];
       pfVar2[1] = auVar16._4_4_ * fVar6 + fVar9;
       pfVar2[2] = auVar16._8_4_ * fVar7 + fVar10;
@@ -1968,7 +1983,7 @@ hkaSkeletonUtils::blendPoses
       auVar17._8_4_ = auVar14._8_4_ * fVar7 * (float)0x3f000000 * auVar18._8_4_;
       auVar17._12_4_ = auVar14._12_4_ * fVar8 * (float)0x3f000000 * auVar18._12_4_;
       auVar4 = vblendvps_avx(auVar17,(undefined1  [16])g_vectorfConstants[0x23],auVar4);
-      *(undefined1 (*) [16])((longlong)param_5 + (-0x30 - (longlong)param_2) + (longlong)phVar1) =
+      *(undefined1 (*) [16])((longlong)poseOut + (-0x30 - (longlong)poseA) + (longlong)phVar1) =
            auVar4;
       uVar13 = uVar13 - 1;
       phVar12 = phVar1;
@@ -1984,8 +1999,8 @@ hkaSkeletonUtils::blendPoses
 
 void __cdecl
 hkaSkeletonUtils::blendPosesNoAlias
-          (uint param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,float *param_4,
-          hkQsTransformf *param_5)
+          (uint numBones,hkQsTransformf *poseA,hkQsTransformf *poseB,float *weights,
+          hkQsTransformf *poseOut)
 
 {
   hkQuaternionf *phVar1;
@@ -2014,19 +2029,19 @@ hkaSkeletonUtils::blendPosesNoAlias
   _Var15 = g_vectorfConstants[0x26];
   _Var14 = g_vectorfConstants[0x23];
   auVar13 = hkMath::hkSse_floatThree;
-  if (param_1 != 0) {
-    lVar17 = (longlong)param_3 - (longlong)param_2;
-    uVar16 = (ulonglong)param_1;
-    phVar18 = &param_2->m_rotation;
+  if (numBones != 0) {
+    lVar17 = (longlong)poseB - (longlong)poseA;
+    uVar16 = (ulonglong)numBones;
+    phVar18 = &poseA->m_rotation;
     do {
       auVar5 = *(undefined1 (*) [16])(phVar18->m_vec).m_quad.m128_f32;
-      fVar4 = *param_4;
+      fVar4 = *weights;
       auVar21 = vsubps_avx(*(undefined1 (*) [16])(lVar17 + -0x10 + (longlong)phVar18),
                            (undefined1  [16])
                            (((hkQsTransformf *)(phVar18 + -1))->m_translation).m_quad);
       auVar19 = vdpps_avx(auVar5,*(undefined1 (*) [16])(lVar17 + (longlong)phVar18),0xff);
       phVar1 = phVar18 + 3;
-      param_4 = param_4 + 1;
+      weights = weights + 1;
       fVar6 = (((hkQsTransformf *)(phVar18 + -1))->m_translation).m_quad.m128_f32[1];
       fVar7 = (((hkQsTransformf *)(phVar18 + -1))->m_translation).m_quad.m128_f32[2];
       fVar8 = (((hkQsTransformf *)(phVar18 + -1))->m_translation).m_quad.m128_f32[3];
@@ -2044,7 +2059,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar22._4_4_ = auVar19._4_4_ * fVar4 + auVar5._4_4_;
       auVar22._8_4_ = auVar19._8_4_ * fVar4 + auVar5._8_4_;
       auVar22._12_4_ = auVar19._12_4_ * fVar4 + auVar5._12_4_;
-      pfVar3 = (float *)((longlong)param_5 + (-0x40 - (longlong)param_2) + (longlong)phVar1);
+      pfVar3 = (float *)((longlong)poseOut + (-0x40 - (longlong)poseA) + (longlong)phVar1);
       *pfVar3 = auVar21._0_4_ * fVar4 +
                 (((hkQsTransformf *)(phVar18 + -1))->m_translation).m_quad.m128_f32[0];
       pfVar3[1] = auVar21._4_4_ * fVar4 + fVar6;
@@ -2063,7 +2078,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar19._4_4_ = auVar5._4_4_ * fVar7 * fVar7;
       auVar19._8_4_ = auVar5._8_4_ * fVar8 * fVar8;
       auVar19._12_4_ = auVar5._12_4_ * fVar9 * fVar9;
-      pfVar3 = (float *)((longlong)param_5 + (-0x20 - (longlong)param_2) + (longlong)phVar1);
+      pfVar3 = (float *)((longlong)poseOut + (-0x20 - (longlong)poseA) + (longlong)phVar1);
       *pfVar3 = auVar20._0_4_ * fVar4 + phVar18[1].m_vec.m_quad.m128_f32[0];
       pfVar3[1] = auVar20._4_4_ * fVar4 + fVar10;
       pfVar3[2] = auVar20._8_4_ * fVar4 + fVar11;
@@ -2075,7 +2090,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar21._12_4_ = auVar19._12_4_ * fVar9 * (float)0x3f000000 * auVar22._12_4_;
       auVar5 = vcmpps_avx(auVar5,(undefined1  [16])_Var15,1);
       auVar5 = vblendvps_avx(auVar21,(undefined1  [16])_Var14,auVar5);
-      *(undefined1 (*) [16])((longlong)param_5 + (-0x30 - (longlong)param_2) + (longlong)phVar1) =
+      *(undefined1 (*) [16])((longlong)poseOut + (-0x30 - (longlong)poseA) + (longlong)phVar1) =
            auVar5;
       uVar16 = uVar16 - 1;
       phVar18 = phVar1;
@@ -2091,8 +2106,8 @@ hkaSkeletonUtils::blendPosesNoAlias
 
 void __cdecl
 hkaSkeletonUtils::blendPosesNoAlias
-          (uint param_1,hkQsTransformf *param_2,hkQsTransformf *param_3,float param_4,
-          hkQsTransformf *param_5)
+          (uint numBones,hkQsTransformf *poseA,hkQsTransformf *poseB,float weight,
+          hkQsTransformf *poseOut)
 
 {
   hkQuaternionf *phVar1;
@@ -2125,14 +2140,14 @@ hkaSkeletonUtils::blendPosesNoAlias
   _Var18 = g_vectorfConstants[0x26];
   _Var17 = g_vectorfConstants[0x23];
   auVar16 = hkMath::hkSse_floatThree;
-  if (param_1 != 0) {
-    lVar21 = (longlong)param_3 - (longlong)param_2;
-    uVar20 = (ulonglong)param_1;
+  if (numBones != 0) {
+    lVar21 = (longlong)poseB - (longlong)poseA;
+    uVar20 = (ulonglong)numBones;
     auVar23._4_8_ = SUB128(ZEXT812(0),4);
-    auVar23._0_4_ = param_4;
+    auVar23._0_4_ = weight;
     auVar23._12_4_ = 0;
     auVar23 = vshufps_avx(auVar23,auVar23,0);
-    phVar19 = &param_2->m_rotation;
+    phVar19 = &poseA->m_rotation;
     do {
       auVar4 = *(undefined1 (*) [16])(phVar19->m_vec).m_quad.m128_f32;
       auVar25 = vsubps_avx(*(undefined1 (*) [16])(lVar21 + -0x10 + (longlong)phVar19),
@@ -2161,7 +2176,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar26._4_4_ = auVar22._4_4_ * fVar7 + auVar4._4_4_;
       auVar26._8_4_ = auVar22._8_4_ * fVar9 + auVar4._8_4_;
       auVar26._12_4_ = auVar22._12_4_ * fVar11 + auVar4._12_4_;
-      pfVar3 = (float *)((longlong)param_5 + (-0x40 - (longlong)param_2) + (longlong)phVar1);
+      pfVar3 = (float *)((longlong)poseOut + (-0x40 - (longlong)poseA) + (longlong)phVar1);
       *pfVar3 = auVar25._0_4_ * fVar5 +
                 (((hkQsTransformf *)(phVar19 + -1))->m_translation).m_quad.m128_f32[0];
       pfVar3[1] = auVar25._4_4_ * fVar7 + fVar6;
@@ -2180,7 +2195,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar22._4_4_ = auVar4._4_4_ * fVar8 * fVar8;
       auVar22._8_4_ = auVar4._8_4_ * fVar10 * fVar10;
       auVar22._12_4_ = auVar4._12_4_ * fVar12 * fVar12;
-      pfVar3 = (float *)((longlong)param_5 + (-0x20 - (longlong)param_2) + (longlong)phVar1);
+      pfVar3 = (float *)((longlong)poseOut + (-0x20 - (longlong)poseA) + (longlong)phVar1);
       *pfVar3 = auVar24._0_4_ * fVar5 + phVar19[1].m_vec.m_quad.m128_f32[0];
       pfVar3[1] = auVar24._4_4_ * fVar7 + fVar13;
       pfVar3[2] = auVar24._8_4_ * fVar9 + fVar14;
@@ -2192,7 +2207,7 @@ hkaSkeletonUtils::blendPosesNoAlias
       auVar25._12_4_ = auVar22._12_4_ * fVar12 * (float)0x3f000000 * auVar26._12_4_;
       auVar4 = vcmpps_avx(auVar4,(undefined1  [16])_Var18,1);
       auVar4 = vblendvps_avx(auVar25,(undefined1  [16])_Var17,auVar4);
-      *(undefined1 (*) [16])((longlong)param_5 + (-0x30 - (longlong)param_2) + (longlong)phVar1) =
+      *(undefined1 (*) [16])((longlong)poseOut + (-0x30 - (longlong)poseA) + (longlong)phVar1) =
            auVar4;
       uVar20 = uVar20 - 1;
       phVar19 = phVar1;
@@ -2208,8 +2223,8 @@ hkaSkeletonUtils::blendPosesNoAlias
 
 void __cdecl
 hkaSkeletonUtils::blendPartialPoses
-          (uint param_1,short *param_2,hkQsTransformf *param_3,hkQsTransformf *param_4,float param_5
-          ,hkQsTransformf *param_6)
+          (uint numBones,short *bones,hkQsTransformf *poseA,hkQsTransformf *poseB,float weight,
+          hkQsTransformf *poseOut)
 
 {
   hkQsTransformf *phVar1;
@@ -2230,48 +2245,48 @@ hkaSkeletonUtils::blendPartialPoses
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  if (param_1 != 0) {
-    uVar13 = (ulonglong)param_1;
+  if (numBones != 0) {
+    uVar13 = (ulonglong)numBones;
     do {
-      sVar6 = *param_2;
-      param_2 = param_2 + 1;
-      auVar12 = vsubps_avx((undefined1  [16])param_4[sVar6].m_translation.m_quad,
-                           (undefined1  [16])param_3[sVar6].m_translation.m_quad);
-      phVar1 = param_3 + sVar6;
+      sVar6 = *bones;
+      bones = bones + 1;
+      auVar12 = vsubps_avx((undefined1  [16])poseB[sVar6].m_translation.m_quad,
+                           (undefined1  [16])poseA[sVar6].m_translation.m_quad);
+      phVar1 = poseA + sVar6;
       fVar8 = (phVar1->m_translation).m_quad.m128_f32[1];
       fVar9 = (phVar1->m_translation).m_quad.m128_f32[2];
       fVar10 = (phVar1->m_translation).m_quad.m128_f32[3];
-      phVar2 = param_6 + sVar6;
+      phVar2 = poseOut + sVar6;
       (phVar2->m_translation).m_quad.m128_f32[0] =
-           auVar12._0_4_ * param_5 + (phVar1->m_translation).m_quad.m128_f32[0];
-      (phVar2->m_translation).m_quad.m128_f32[1] = auVar12._4_4_ * param_5 + fVar8;
-      (phVar2->m_translation).m_quad.m128_f32[2] = auVar12._8_4_ * param_5 + fVar9;
-      (phVar2->m_translation).m_quad.m128_f32[3] = auVar12._12_4_ * param_5 + fVar10;
-      auVar12 = *(undefined1 (*) [16])param_3[sVar6].m_rotation.m_vec.m_quad.m128_f32;
-      auVar14 = vdpps_avx(auVar12,(undefined1  [16])param_4[sVar6].m_rotation.m_vec.m_quad,0xff);
+           auVar12._0_4_ * weight + (phVar1->m_translation).m_quad.m128_f32[0];
+      (phVar2->m_translation).m_quad.m128_f32[1] = auVar12._4_4_ * weight + fVar8;
+      (phVar2->m_translation).m_quad.m128_f32[2] = auVar12._8_4_ * weight + fVar9;
+      (phVar2->m_translation).m_quad.m128_f32[3] = auVar12._12_4_ * weight + fVar10;
+      auVar12 = *(undefined1 (*) [16])poseA[sVar6].m_rotation.m_vec.m_quad.m128_f32;
+      auVar14 = vdpps_avx(auVar12,(undefined1  [16])poseB[sVar6].m_rotation.m_vec.m_quad,0xff);
       auVar14 = vpsrld_avx(auVar14,0x1f);
       auVar14 = vpslld_avx(auVar14,0x1f);
-      phVar3 = &param_4[sVar6].m_rotation;
+      phVar3 = &poseB[sVar6].m_rotation;
       auVar15._0_4_ = auVar14._0_4_ ^ (phVar3->m_vec).m_quad.m128_u32[0];
       auVar15._4_4_ = auVar14._4_4_ ^ (phVar3->m_vec).m_quad.m128_u32[1];
       auVar15._8_4_ = auVar14._8_4_ ^ (phVar3->m_vec).m_quad.m128_u32[2];
       auVar15._12_4_ = auVar14._12_4_ ^ (phVar3->m_vec).m_quad.m128_u32[3];
       auVar14 = vsubps_avx(auVar15,auVar12);
-      auVar15 = vsubps_avx((undefined1  [16])param_4[sVar6].m_scale.m_quad,
-                           (undefined1  [16])param_3[sVar6].m_scale.m_quad);
-      auVar17._0_4_ = auVar14._0_4_ * param_5 + auVar12._0_4_;
-      auVar17._4_4_ = auVar14._4_4_ * param_5 + auVar12._4_4_;
-      auVar17._8_4_ = auVar14._8_4_ * param_5 + auVar12._8_4_;
-      auVar17._12_4_ = auVar14._12_4_ * param_5 + auVar12._12_4_;
-      phVar4 = &param_3[sVar6].m_scale;
+      auVar15 = vsubps_avx((undefined1  [16])poseB[sVar6].m_scale.m_quad,
+                           (undefined1  [16])poseA[sVar6].m_scale.m_quad);
+      auVar17._0_4_ = auVar14._0_4_ * weight + auVar12._0_4_;
+      auVar17._4_4_ = auVar14._4_4_ * weight + auVar12._4_4_;
+      auVar17._8_4_ = auVar14._8_4_ * weight + auVar12._8_4_;
+      auVar17._12_4_ = auVar14._12_4_ * weight + auVar12._12_4_;
+      phVar4 = &poseA[sVar6].m_scale;
       fVar8 = (phVar4->m_quad).m128_f32[1];
       fVar9 = (phVar4->m_quad).m128_f32[2];
       fVar10 = (phVar4->m_quad).m128_f32[3];
-      phVar5 = &param_6[sVar6].m_scale;
-      (phVar5->m_quad).m128_f32[0] = auVar15._0_4_ * param_5 + (phVar4->m_quad).m128_f32[0];
-      (phVar5->m_quad).m128_f32[1] = auVar15._4_4_ * param_5 + fVar8;
-      (phVar5->m_quad).m128_f32[2] = auVar15._8_4_ * param_5 + fVar9;
-      (phVar5->m_quad).m128_f32[3] = auVar15._12_4_ * param_5 + fVar10;
+      phVar5 = &poseOut[sVar6].m_scale;
+      (phVar5->m_quad).m128_f32[0] = auVar15._0_4_ * weight + (phVar4->m_quad).m128_f32[0];
+      (phVar5->m_quad).m128_f32[1] = auVar15._4_4_ * weight + fVar8;
+      (phVar5->m_quad).m128_f32[2] = auVar15._8_4_ * weight + fVar9;
+      (phVar5->m_quad).m128_f32[3] = auVar15._12_4_ * weight + fVar10;
       auVar12 = vdpps_avx(auVar17,auVar17,0xff);
       auVar14 = vrsqrtps_avx(auVar12);
       fVar8 = auVar14._0_4_;
@@ -2289,7 +2304,7 @@ hkaSkeletonUtils::blendPartialPoses
       auVar16._8_4_ = auVar14._8_4_ * fVar10 * (float)0x3f000000 * auVar17._8_4_;
       auVar16._12_4_ = auVar14._12_4_ * fVar11 * (float)0x3f000000 * auVar17._12_4_;
       _Var7.m128_f32 = (float  [4])vblendvps_avx(auVar16,g_vectorfConstants[0x23].m128_f32,auVar12);
-      param_6[sVar6].m_rotation.m_vec.m_quad = _Var7;
+      poseOut[sVar6].m_rotation.m_vec.m_quad = _Var7;
       uVar13 = uVar13 - 1;
     } while (uVar13 != 0);
   }
@@ -2302,7 +2317,7 @@ hkaSkeletonUtils::blendPartialPoses
 
 void __cdecl
 hkaSkeletonUtils::getModelSpaceScale
-          (hkaSkeleton *param_1,hkQsTransformf *param_2,int param_3,hkVector4f *param_4)
+          (hkaSkeleton *skeleton,hkQsTransformf *poseLocal,int boneId,hkVector4f *scaleOut)
 
 {
   hkVector4f *phVar1;
@@ -2311,20 +2326,20 @@ hkaSkeletonUtils::getModelSpaceScale
   __m128 _Var4;
   
   _Var4 = g_vectorfConstants[6];
-  if (param_3 != -1) {
+  if (boneId != -1) {
     _Var3 = g_vectorfConstants[6];
     do {
-      lVar2 = (longlong)param_3;
-      param_3 = (int)*(short *)(*(longlong *)&param_1->m_parentIndices + lVar2 * 2);
-      phVar1 = &param_2[lVar2].m_scale;
+      lVar2 = (longlong)boneId;
+      boneId = (int)*(short *)(*(longlong *)&skeleton->m_parentIndices + lVar2 * 2);
+      phVar1 = &poseLocal[lVar2].m_scale;
       _Var4._0_4_ = _Var3.m128_f32[0] * (phVar1->m_quad).m128_f32[0];
       _Var4._4_4_ = _Var3.m128_f32[1] * (phVar1->m_quad).m128_f32[1];
       _Var4._8_4_ = _Var3.m128_f32[2] * (phVar1->m_quad).m128_f32[2];
       _Var4._12_4_ = _Var3.m128_f32[3] * (phVar1->m_quad).m128_f32[3];
       _Var3 = _Var4;
-    } while (param_3 != -1);
+    } while (boneId != -1);
   }
-  param_4->m_quad = _Var4;
+  scaleOut->m_quad = _Var4;
   return;
 }
 
@@ -2332,7 +2347,7 @@ hkaSkeletonUtils::getModelSpaceScale
 // 1439E5C20  normalizeRotations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/skeleton/hkaskeletonutils.cpp:549)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __cdecl hkaSkeletonUtils::normalizeRotations(hkQsTransformf *param_1,int param_2)
+void __cdecl hkaSkeletonUtils::normalizeRotations(hkQsTransformf *transformsInOut,int numTransforms)
 
 {
   undefined1 auVar1 [16];
@@ -2353,18 +2368,18 @@ void __cdecl hkaSkeletonUtils::normalizeRotations(hkQsTransformf *param_1,int pa
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  uVar14 = param_2 >> 0x1f & 3;
-  uVar10 = param_2 + uVar14;
+  uVar14 = numTransforms >> 0x1f & 3;
+  uVar10 = numTransforms + uVar14;
   uVar14 = (uVar10 & 3) - uVar14;
   uVar10 = (int)uVar10 >> 2;
   uVar13 = (ulonglong)uVar14;
   if (uVar10 != 0) {
     uVar11 = (ulonglong)uVar10;
     do {
-      auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-      _Var2 = param_1[3].m_rotation.m_vec.m_quad;
-      _Var3 = param_1[1].m_rotation.m_vec.m_quad;
-      _Var4 = param_1[2].m_rotation.m_vec.m_quad;
+      auVar1 = *(undefined1 (*) [16])(transformsInOut->m_rotation).m_vec.m_quad.m128_f32;
+      _Var2 = transformsInOut[3].m_rotation.m_vec.m_quad;
+      _Var3 = transformsInOut[1].m_rotation.m_vec.m_quad;
+      _Var4 = transformsInOut[2].m_rotation.m_vec.m_quad;
       auVar15 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0xf2);
       auVar17 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xf4);
       auVar16 = vdpps_avx(auVar1,auVar1,0xf1);
@@ -2385,43 +2400,43 @@ void __cdecl hkaSkeletonUtils::normalizeRotations(hkQsTransformf *param_1,int pa
       auVar17._8_4_ = auVar15._8_4_ * fVar8 * (float)0x3f000000;
       auVar17._12_4_ = auVar15._12_4_ * fVar9 * (float)0x3f000000;
       auVar15 = vshufps_avx(auVar17,auVar17,0);
-      (param_1->m_rotation).m_vec.m_quad.m128_f32[0] = auVar15._0_4_ * auVar1._0_4_;
-      (param_1->m_rotation).m_vec.m_quad.m128_f32[1] = auVar15._4_4_ * auVar1._4_4_;
-      (param_1->m_rotation).m_vec.m_quad.m128_f32[2] = auVar15._8_4_ * auVar1._8_4_;
-      (param_1->m_rotation).m_vec.m_quad.m128_f32[3] = auVar15._12_4_ * auVar1._12_4_;
+      (transformsInOut->m_rotation).m_vec.m_quad.m128_f32[0] = auVar15._0_4_ * auVar1._0_4_;
+      (transformsInOut->m_rotation).m_vec.m_quad.m128_f32[1] = auVar15._4_4_ * auVar1._4_4_;
+      (transformsInOut->m_rotation).m_vec.m_quad.m128_f32[2] = auVar15._8_4_ * auVar1._8_4_;
+      (transformsInOut->m_rotation).m_vec.m_quad.m128_f32[3] = auVar15._12_4_ * auVar1._12_4_;
       auVar1 = vshufps_avx(auVar17,auVar17,0x55);
-      fVar6 = param_1[1].m_rotation.m_vec.m_quad.m128_f32[1];
-      fVar7 = param_1[1].m_rotation.m_vec.m_quad.m128_f32[2];
-      fVar8 = param_1[1].m_rotation.m_vec.m_quad.m128_f32[3];
-      param_1[1].m_rotation.m_vec.m_quad.m128_f32[0] =
-           auVar1._0_4_ * param_1[1].m_rotation.m_vec.m_quad.m128_f32[0];
-      param_1[1].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
-      param_1[1].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
-      param_1[1].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
+      fVar6 = transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[1];
+      fVar7 = transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[2];
+      fVar8 = transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[3];
+      transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[0] =
+           auVar1._0_4_ * transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[0];
+      transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
+      transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
+      transformsInOut[1].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
       auVar1 = vshufps_avx(auVar17,auVar17,0xaa);
-      fVar6 = param_1[2].m_rotation.m_vec.m_quad.m128_f32[1];
-      fVar7 = param_1[2].m_rotation.m_vec.m_quad.m128_f32[2];
-      fVar8 = param_1[2].m_rotation.m_vec.m_quad.m128_f32[3];
-      param_1[2].m_rotation.m_vec.m_quad.m128_f32[0] =
-           auVar1._0_4_ * param_1[2].m_rotation.m_vec.m_quad.m128_f32[0];
-      param_1[2].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
-      param_1[2].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
-      param_1[2].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
+      fVar6 = transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[1];
+      fVar7 = transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[2];
+      fVar8 = transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[3];
+      transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[0] =
+           auVar1._0_4_ * transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[0];
+      transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
+      transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
+      transformsInOut[2].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
       auVar1 = vshufps_avx(auVar17,auVar17,0xff);
-      fVar6 = param_1[3].m_rotation.m_vec.m_quad.m128_f32[1];
-      fVar7 = param_1[3].m_rotation.m_vec.m_quad.m128_f32[2];
-      fVar8 = param_1[3].m_rotation.m_vec.m_quad.m128_f32[3];
-      param_1[3].m_rotation.m_vec.m_quad.m128_f32[0] =
-           auVar1._0_4_ * param_1[3].m_rotation.m_vec.m_quad.m128_f32[0];
-      param_1[3].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
-      param_1[3].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
-      param_1[3].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
-      param_1 = param_1 + 4;
+      fVar6 = transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[1];
+      fVar7 = transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[2];
+      fVar8 = transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[3];
+      transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[0] =
+           auVar1._0_4_ * transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[0];
+      transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[1] = auVar1._4_4_ * fVar6;
+      transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[2] = auVar1._8_4_ * fVar7;
+      transformsInOut[3].m_rotation.m_vec.m_quad.m128_f32[3] = auVar1._12_4_ * fVar8;
+      transformsInOut = transformsInOut + 4;
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
   if (uVar14 != 0) {
-    phVar12 = &param_1->m_rotation;
+    phVar12 = &transformsInOut->m_rotation;
     do {
       auVar1 = *(undefined1 (*) [16])(phVar12->m_vec).m_quad.m128_f32;
       auVar15 = vdpps_avx(auVar1,auVar1,0xff);
@@ -2456,8 +2471,8 @@ void __cdecl hkaSkeletonUtils::normalizeRotations(hkQsTransformf *param_1,int pa
 
 void __cdecl
 hkaSkeletonUtils::calcAabb
-          (uint param_1,hkQsTransformf *param_2,short *param_3,hkQsTransformf *param_4,
-          hkAabb *param_5)
+          (uint numBones,hkQsTransformf *poseLocal,short *parentIndices,
+          hkQsTransformf *worldFromModel,hkAabb *aabbOut)
 
 {
   __m128 _Var1;
@@ -2478,42 +2493,42 @@ hkaSkeletonUtils::calcAabb
   uVar5 = g_vectorfConstants[0x24].m128_u32[1];
   uVar7 = g_vectorfConstants[0x24].m128_u32[2];
   uVar8 = g_vectorfConstants[0x24].m128_u32[3];
-  (param_5->m_min).m_quad = g_vectorfConstants[0x24];
-  (param_5->m_max).m_quad.m128_u32[0] = uVar6 ^ auVar3._0_4_;
-  (param_5->m_max).m_quad.m128_u32[1] = uVar5 ^ auVar3._4_4_;
-  (param_5->m_max).m_quad.m128_u32[2] = uVar7 ^ auVar3._8_4_;
-  (param_5->m_max).m_quad.m128_u32[3] = uVar8 ^ auVar3._12_4_;
+  (aabbOut->m_min).m_quad = g_vectorfConstants[0x24];
+  (aabbOut->m_max).m_quad.m128_u32[0] = uVar6 ^ auVar3._0_4_;
+  (aabbOut->m_max).m_quad.m128_u32[1] = uVar5 ^ auVar3._4_4_;
+  (aabbOut->m_max).m_quad.m128_u32[2] = uVar7 ^ auVar3._8_4_;
+  (aabbOut->m_max).m_quad.m128_u32[3] = uVar8 ^ auVar3._12_4_;
   local_18 = (hkQsTransformf *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
   phVar4 = hkMemHeapAllocator();
-  if ((int)(local_c & 0x3fffffff) < (int)param_1) {
+  if ((int)(local_c & 0x3fffffff) < (int)numBones) {
     uVar6 = (local_c & 0x3fffffff) * 2;
     if (0x3ffffffe < uVar6) {
       uVar6 = 0x3ffffffe;
     }
-    uVar5 = param_1;
-    if ((int)param_1 < (int)uVar6) {
+    uVar5 = numBones;
+    if ((int)numBones < (int)uVar6) {
       uVar5 = uVar6;
     }
     hkArrayUtil::_reserve(phVar4,&local_18,uVar5,0x30);
   }
-  local_10 = param_1;
-  transformLocalPoseToWorldPose(param_1,param_3,param_4,param_2,local_18);
-  if (param_1 != 0) {
-    _Var1 = (param_5->m_max).m_quad;
+  local_10 = numBones;
+  transformLocalPoseToWorldPose(numBones,parentIndices,worldFromModel,poseLocal,local_18);
+  if (numBones != 0) {
+    _Var1 = (aabbOut->m_max).m_quad;
     uVar6 = 0;
     do {
       uVar5 = uVar6 + 1;
       _Var2.m128_f32 =
-           (float  [4])vminps_avx((param_5->m_min).m_quad,local_18[(int)uVar6].m_translation.m_quad)
+           (float  [4])vminps_avx((aabbOut->m_min).m_quad,local_18[(int)uVar6].m_translation.m_quad)
       ;
-      (param_5->m_min).m_quad = _Var2;
+      (aabbOut->m_min).m_quad = _Var2;
       _Var1.m128_f32 =
            (float  [4])vmaxps_avx(_Var1.m128_f32,local_18[(int)uVar6].m_translation.m_quad);
-      (param_5->m_max).m_quad = _Var1;
+      (aabbOut->m_max).m_quad = _Var1;
       uVar6 = uVar5;
-    } while (uVar5 < param_1);
+    } while (uVar5 < numBones);
   }
   phVar4 = hkMemHeapAllocator();
   local_10 = 0;
@@ -2581,7 +2596,7 @@ hkInplaceBitField<256>::hkInplaceBitField<256>(hkInplaceBitField<256> *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkBool __cdecl hkaSkeletonUtils::hasValidPartitions(hkaSkeleton *param_1)
+hkBool __cdecl hkaSkeletonUtils::hasValidPartitions(hkaSkeleton *skeleton)
 
 {
   uint *puVar1;
@@ -2618,10 +2633,10 @@ hkBool __cdecl hkaSkeletonUtils::hasValidPartitions(hkaSkeleton *param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStack_118;
   if (*(int *)(in_RDX + 0x88) == 0) {
-    *(undefined1 *)&param_1->_padding_ = 1;
+    *(undefined1 *)&skeleton->_padding_ = 1;
   }
   else {
-    local_f8 = param_1;
+    local_f8 = skeleton;
     hkInplaceBitField<256>::hkInplaceBitField<256>((hkInplaceBitField<256> *)&local_80);
     hkInplaceBitField<256>::hkInplaceBitField<256>((hkInplaceBitField<256> *)&local_b8);
     hkInplaceBitField<256>::hkInplaceBitField<256>(&local_f0);
@@ -2667,7 +2682,7 @@ hkBool __cdecl hkaSkeletonUtils::hasValidPartitions(hkaSkeleton *param_1)
           hkArrayUtil::_reserve(phVar5,&local_f0,uVar16,4);
         }
         hkArrayBase<unsigned_int>::copy<unsigned_int>((uint *)local_f0._0_8_,puVar6,uVar16);
-        param_1 = local_f8;
+        skeleton = local_f8;
         auVar4 = vpminsd_avx(ZEXT416(local_b0),ZEXT416(uVar16));
         iVar8 = auVar4._0_4_ - iVar19;
         local_f0._8_4_ = uVar16;
@@ -2742,7 +2757,7 @@ hkBool __cdecl hkaSkeletonUtils::hasValidPartitions(hkaSkeleton *param_1)
         uVar18 = uVar18 + 0x10;
       } while ((int)uVar16 < *(int *)(in_RDX + 0x88));
     }
-    param_1 = local_f8;
+    skeleton = local_f8;
     iVar19 = 0;
     iVar8 = 0;
     uVar16 = ~(-1 << ((char)local_50 - 1U & 0x1f)) * 2 | 1;
@@ -2778,6 +2793,6 @@ LAB_1439e5904:
       hkMemoryAllocator::bufFree2(phVar5,local_80,4,local_74 & 0x3fffffff);
     }
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)skeleton;
 }
 

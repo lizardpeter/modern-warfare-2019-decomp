@@ -16,35 +16,35 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140CE3090  G_SaveMemory_InitializeLoad  (game/g_savememory.cpp:54)
 
-void __cdecl G_SaveMemory_InitializeLoad(SaveGame *param_1)
+void __cdecl G_SaveMemory_InitializeLoad(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  param_1->saveState = LOADING;
+  save->saveState = LOADING;
   return;
 }
 
 
 // 140CE3C40  SaveMemory_LoadRead  (game/g_savememory.cpp:61)
 
-void __cdecl SaveMemory_LoadRead(void *param_1,int param_2,SaveGame *param_3)
+void __cdecl SaveMemory_LoadRead(void *buffer,int size,SaveGame *save)
 
 {
-  if (param_3 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_3->saveState != LOADING) {
+  if (save->saveState != LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"( save->saveState == LOADING )","%s");
   }
-  MemFile_ReadData(&param_3->memFile,(longlong)param_2,param_1);
+  MemFile_ReadData(&save->memFile,(longlong)size,buffer);
   return;
 }
 
@@ -60,10 +60,10 @@ BuildType __cdecl SaveMemory_GetBuildType(void)
 
 // 140CE3C30  SaveMemory_IsFromSameBuild  (game/g_savememory.cpp:88)
 
-bool __cdecl SaveMemory_IsFromSameBuild(SaveHeader *param_1)
+bool __cdecl SaveMemory_IsFromSameBuild(SaveHeader *header)
 
 {
-  return param_1->buildType == BUILDTYPE_DEVELOPMENT;
+  return header->buildType == BUILDTYPE_DEVELOPMENT;
 }
 
 
@@ -78,8 +78,8 @@ bool __cdecl SaveMemory_IsFromSameBuild(SaveHeader *param_1)
 
 void __cdecl
 G_SaveMemory_CreateHeaderCommon
-          (char *param_1,char *param_2,char *param_3,int param_4,bool param_5,SaveType param_6,
-          int param_7,SaveHeader *param_8,MemoryFile *param_9)
+          (char *cleanUserName,char *description,char *screenshot,int checksum,bool demoPlayback,
+          SaveType saveType,int saveId,SaveHeader *header,MemoryFile *memFile)
 
 {
   ulonglong uVar1;
@@ -89,63 +89,63 @@ G_SaveMemory_CreateHeaderCommon
   uint uVar5;
   char *pcVar6;
   ulong64 uVar7;
-  scrContext_t *psVar8;
+  scrContext_t *scrContext;
   
-  if (param_1 == (char *)0x0) {
+  if (cleanUserName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"( cleanUserName )","%s");
   }
-  memset(param_8,0,0x380);
-  param_8->saveType = param_6;
-  param_8->demoPlayback = param_5;
-  param_8->saveId = param_7;
-  param_8->saveVersion = 0x141;
+  memset(header,0,0x380);
+  header->saveType = saveType;
+  header->demoPlayback = demoPlayback;
+  header->saveId = saveId;
+  header->saveVersion = 0x141;
   GVar2 = Com_GameMode_GetActiveGameMode();
-  param_8->gameModeType = GVar2;
-  param_8->buildType = BUILDTYPE_DEVELOPMENT;
+  header->gameModeType = GVar2;
+  header->buildType = BUILDTYPE_DEVELOPMENT;
   pcVar6 = SV_Game_GetMapName();
-  Core_strcpy(param_8->mapName,0x40,pcVar6);
+  Core_strcpy(header->mapName,0x40,pcVar6);
   pcVar6 = getBuildNumber();
-  Core_strcpy(param_8->buildNumber,0x80,pcVar6);
-  param_8->gameCheckSum = param_4;
+  Core_strcpy(header->buildNumber,0x80,pcVar6);
+  header->gameCheckSum = checksum;
   Sys_ProfBeginNamedEvent(0xff,"SaveMemory_Checksum");
-  uVar7 = CoD_XXH64(param_9->buffer,param_9->bufferSize,0);
-  param_8->saveCheckSum = (uint)(uVar7 >> 0x20) ^ (uint)uVar7;
+  uVar7 = CoD_XXH64(memFile->buffer,memFile->bufferSize,0);
+  header->saveCheckSum = (uint)(uVar7 >> 0x20) ^ (uint)uVar7;
   Sys_ProfEndNamedEvent();
   iVar4 = NetConstStrings_GetChecksum();
-  param_8->ncsChecksum = iVar4;
+  header->ncsChecksum = iVar4;
   uVar5 = BG_Omnvar_GetDataChecksum();
-  param_8->omnvarChecksum = uVar5;
-  psVar8 = ScriptContext_Server();
-  Scr_GetChecksum(psVar8,param_8->scrCheckSum);
-  if (param_3 == (char *)0x0) {
-    param_8->screenShotName[0] = '\0';
+  header->omnvarChecksum = uVar5;
+  scrContext = ScriptContext_Server();
+  Scr_GetChecksum(scrContext,header->scrCheckSum);
+  if (screenshot == (char *)0x0) {
+    header->screenShotName[0] = '\0';
   }
   else {
-    Core_strcpy(param_8->screenShotName,0x40,param_3);
+    Core_strcpy(header->screenShotName,0x40,screenshot);
   }
-  Core_strcpy(param_8->filename,0x40,param_1);
-  if (param_2 == (char *)0x0) {
-    param_8->description[0] = '\0';
+  Core_strcpy(header->filename,0x40,cleanUserName);
+  if (description == (char *)0x0) {
+    header->description[0] = '\0';
   }
   else {
-    Core_strcpy_truncate_or_fill_zero(param_8->description,0x100,param_2);
+    Core_strcpy_truncate_or_fill_zero(header->description,0x100,description);
   }
-  Com_RealTime(0,&param_8->time);
-  uVar7 = MemFile_CopySegments(param_9,0,(void *)0x0);
+  Com_RealTime(0,&header->time);
+  uVar7 = MemFile_CopySegments(memFile,0,(void *)0x0);
   iVar4 = truncate_cast<int,unsigned___int64>(uVar7);
-  param_8->bodySize = iVar4;
-  uVar1 = param_9->bufferSize;
+  header->bodySize = iVar4;
+  uVar1 = memFile->bufferSize;
   if ((uVar1 < 0x8000000000000000) && (uVar1 + 0x80000000 < 0x100000000)) {
-    if (param_8->bodySize != (int)uVar1) {
+    if (header->bodySize != (int)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x93,
                          ASSERT_TYPE_ASSERT,
                          "(header->bodySize == truncate_cast<int>( memFile->bufferSize ))","%s");
     }
     bVar3 = SV_Game_IsSplitscreen();
-    param_8->splitscreen = bVar3;
+    header->splitscreen = bVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -156,19 +156,19 @@ G_SaveMemory_CreateHeaderCommon
 
 // 140CE3700  G_SaveMemory_ValidateHeaderCommon  (game/g_savememory.cpp:154)
 
-bool __cdecl G_SaveMemory_ValidateHeaderCommon(SaveHeader *param_1)
+bool __cdecl G_SaveMemory_ValidateHeaderCommon(SaveHeader *header)
 
 {
   GameModeType GVar1;
   
-  if (param_1 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  if ((param_1->saveVersion == 0x141) && (param_1->buildType == BUILDTYPE_DEVELOPMENT)) {
+  if ((header->saveVersion == 0x141) && (header->buildType == BUILDTYPE_DEVELOPMENT)) {
     GVar1 = Com_GameMode_GetActiveGameMode();
-    if (param_1->gameModeType != GVar1) {
+    if (header->gameModeType != GVar1) {
       Com_GameMode_GetActiveGameMode();
       Com_Printf(0xf,"Bad save game mode %d, expecting %d\n");
       return false;
@@ -184,7 +184,7 @@ bool __cdecl G_SaveMemory_ValidateHeaderCommon(SaveHeader *param_1)
 
 MemCardFileHandle __cdecl
 G_SaveMemory_ReadLoadFromDeviceCommon
-          (char *param_1,int param_2,uchar *param_3,SaveHeader *param_4,int param_5)
+          (char *filename,int checksum,uchar *buffer,SaveHeader *header,int saveBufferSize)
 
 {
   GameModeType GVar1;
@@ -195,19 +195,19 @@ G_SaveMemory_ReadLoadFromDeviceCommon
   MemCardFileHandle local_res20;
   
   Com_Printf(10,"Opening save filename: \"%s\"\n");
-  lVar4 = OpenDevice(param_1,&local_res20);
+  lVar4 = OpenDevice(filename,&local_res20);
   if (lVar4 < 0) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fG_LoadGame: savegame \'%s\' not found");
   }
-  lVar4 = ReadFromDevice(param_4,0x380,local_res20);
+  lVar4 = ReadFromDevice(header,0x380,local_res20);
   if (lVar4 != 0x380) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fG_LoadGame: bad read\n");
   }
-  if ((param_4->saveVersion != 0x141) || (param_4->buildType != BUILDTYPE_DEVELOPMENT)) {
+  if ((header->saveVersion != 0x141) || (header->buildType != BUILDTYPE_DEVELOPMENT)) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
@@ -215,43 +215,43 @@ G_SaveMemory_ReadLoadFromDeviceCommon
                );
   }
   GVar1 = Com_GameMode_GetActiveGameMode();
-  if (param_4->gameModeType != GVar1) {
+  if (header->gameModeType != GVar1) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     Com_GameMode_GetActiveGameMode();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
                 "\x1fG_LoadGame: savegame \'%s\' is wrong game mode (%i, should be %i)\n%s");
   }
-  if ((param_4->screenShotSize != 0) &&
-     (uVar5 = ReadFromDevice((void *)0x0,(ulonglong)param_4->screenShotSize,local_res20),
-     uVar5 != param_4->screenShotSize)) {
+  if ((header->screenShotSize != 0) &&
+     (uVar5 = ReadFromDevice((void *)0x0,(ulonglong)header->screenShotSize,local_res20),
+     uVar5 != header->screenShotSize)) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fG_LoadGame: bad screen shot skip\n");
   }
-  iVar2 = param_4->bodySize;
-  if (param_5 < iVar2) {
+  iVar2 = header->bodySize;
+  if (saveBufferSize < iVar2) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
                 "\x1fG_LoadGame: savegame \'%s\' is larger (%d bytes) than the maximum allowed loadable save file ( %d bytes)"
                );
-    iVar2 = param_4->bodySize;
+    iVar2 = header->bodySize;
   }
-  lVar4 = ReadFromDevice(param_3,(longlong)iVar2,local_res20);
-  if ((int)lVar4 != param_4->bodySize) {
+  lVar4 = ReadFromDevice(buffer,(longlong)iVar2,local_res20);
+  if ((int)lVar4 != header->bodySize) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fG_LoadGame: bad read\n");
   }
-  if (param_4->gameCheckSum != param_2) {
+  if (header->gameCheckSum != checksum) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
                 "\x1fG_LoadGame: the bsp file has changed since the game was saved\n%s\n");
   }
   iVar2 = NetConstStrings_GetChecksum();
-  if (param_4->ncsChecksum != iVar2) {
+  if (header->ncsChecksum != iVar2) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
@@ -259,7 +259,7 @@ G_SaveMemory_ReadLoadFromDeviceCommon
                );
   }
   uVar3 = BG_Omnvar_GetDataChecksum();
-  if (param_4->omnvarChecksum != uVar3) {
+  if (header->omnvarChecksum != uVar3) {
     CloseDevice(local_res20);
     MemCard_PopUseDevDrive();
     G_SaveError(SAVE_ERROR_CANNOT_LOAD,
@@ -273,46 +273,46 @@ G_SaveMemory_ReadLoadFromDeviceCommon
 
 // 140CE2910  Core_strcpy_truncate_or_fill_zero<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:347)
 
-bool __cdecl Core_strcpy_truncate_or_fill_zero<256>(char (*param_1) [256],char *param_2)
+bool __cdecl Core_strcpy_truncate_or_fill_zero<256>(char (*dest) [256],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate_or_fill_zero(*param_1,0x100,param_2);
+  bVar1 = Core_strcpy_truncate_or_fill_zero(*dest,0x100,src);
   return bVar1;
 }
 
 
 // 140CE3B80  SaveMemory_ComputeChecksum  (game/g_savememory.cpp:624)
 
-uint __cdecl SaveMemory_ComputeChecksum(uchar *param_1,ulong64 param_2)
+uint __cdecl SaveMemory_ComputeChecksum(uchar *data,ulong64 len)
 
 {
   ulong64 uVar1;
   
-  uVar1 = CoD_XXH64(param_1,param_2,0);
+  uVar1 = CoD_XXH64(data,len,0);
   return (uint)uVar1 ^ (uint)(uVar1 >> 0x20);
 }
 
 
 // 140CE3AA0  SaveMemory_CalculateChecksum  (game/g_savememory.cpp:638)
 
-int __cdecl SaveMemory_CalculateChecksum(SaveGame *param_1)
+int __cdecl SaveMemory_CalculateChecksum(SaveGame *save)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if ((param_1->memFile).buffer == (uchar *)0x0) {
+  if ((save->memFile).buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(save->memFile.buffer)","%s");
   }
-  uVar1 = CoD_XXH64((param_1->memFile).buffer,(longlong)(param_1->header).bodySize,0);
+  uVar1 = CoD_XXH64((save->memFile).buffer,(longlong)(save->header).bodySize,0);
   return (uint)uVar1 ^ (uint)(uVar1 >> 0x20);
 }
 
@@ -320,86 +320,88 @@ int __cdecl SaveMemory_CalculateChecksum(SaveGame *param_1)
 // 140CE3110  G_SaveMemory_InitializeLoadFromBuffer  (game/g_savememory.cpp:646)
 
 void __cdecl
-G_SaveMemory_InitializeLoadFromBuffer(SaveGame *param_1,uchar *param_2,ulong64 param_3,bool param_4)
+G_SaveMemory_InitializeLoadFromBuffer
+          (SaveGame *save,uchar *buffer,ulong64 length,bool runtimeCompress)
 
 {
   uchar *puVar1;
   int iVar2;
   ulong64 uVar3;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  memset(param_1,0,0x480);
+  memset(save,0,0x480);
   MemFile_InitForReading
-            (&param_1->memFile,param_3,param_2,param_4,StreamModeSource_InitializeLoadFromBuffer);
-  iVar2 = truncate_cast<int,unsigned___int64>(param_3);
-  puVar1 = (param_1->memFile).buffer;
-  (param_1->header).bodySize = iVar2;
+            (&save->memFile,length,buffer,runtimeCompress,StreamModeSource_InitializeLoadFromBuffer)
+  ;
+  iVar2 = truncate_cast<int,unsigned___int64>(length);
+  puVar1 = (save->memFile).buffer;
+  (save->header).bodySize = iVar2;
   if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(save->memFile.buffer)","%s");
   }
-  uVar3 = CoD_XXH64((param_1->memFile).buffer,(longlong)(param_1->header).bodySize,0);
-  param_1->saveState = LOADING;
-  (param_1->header).saveCheckSum = (uint)(uVar3 >> 0x20) ^ (uint)uVar3;
+  uVar3 = CoD_XXH64((save->memFile).buffer,(longlong)(save->header).bodySize,0);
+  save->saveState = LOADING;
+  (save->header).saveCheckSum = (uint)(uVar3 >> 0x20) ^ (uint)uVar3;
   return;
 }
 
 
 // 140CE3BB0  SaveMemory_GetMemoryFile  (game/g_savememory.cpp:657)
 
-MemoryFile * __cdecl SaveMemory_GetMemoryFile(SaveGame *param_1)
+MemoryFile * __cdecl SaveMemory_GetMemoryFile(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  return &param_1->memFile;
+  return &save->memFile;
 }
 
 
 // 140CE3D30  SaveMemory_WriteSaveToDeviceInternal  (game/g_savememory.cpp:665)
 
-int __cdecl SaveMemory_WriteSaveToDeviceInternal(SaveGame *param_1)
+int __cdecl SaveMemory_WriteSaveToDeviceInternal(SaveGame *save)
 
 {
   ulonglong uVar1;
   int iVar2;
-  char *pcVar3;
+  char *fmt;
   
-  uVar1 = (param_1->memFile).bufferSize;
+  uVar1 = (save->memFile).bufferSize;
   if ((0x7fffffffffffffff < uVar1) || (0xffffffff < uVar1 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if ((int)uVar1 != (param_1->header).bodySize) {
+  if ((int)uVar1 != (save->header).bodySize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x2a0,
                        ASSERT_TYPE_ASSERT,
                        "(truncate_cast<int>( save->memFile.bufferSize ) == save->header.bodySize)",
                        "%s");
   }
-  if ((param_1->memFile).buffer == (uchar *)0x0) {
+  if ((save->memFile).buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x2a1,
                        ASSERT_TYPE_ASSERT,"(save->memFile.buffer)","%s");
   }
   Com_Printf(10,"Writing savegame \"%s\" to file \"%s\".\n");
   Sys_Milliseconds();
-  iVar2 = WriteSaveToDevice(param_1);
+  iVar2 = WriteSaveToDevice(save);
   Sys_Milliseconds();
-  pcVar3 = "Error writing savegame \"%s\".  Time spent writing: %i ms\n";
+  fmt = "Error writing savegame \"%s\".  Time spent writing: %i ms\n";
   if (iVar2 == 0) {
-    pcVar3 = "Done writing savegame \"%s\".  Time to write: %i ms\n";
+    fmt = "Done writing savegame \"%s\".  Time to write: %i ms\n";
   }
-  Com_Printf(10,pcVar3);
+  Com_Printf(10,fmt);
   return iVar2;
 }
 
@@ -453,7 +455,7 @@ bool __cdecl G_SaveMemory_CheckSaveComplete(void)
 
 /* WARNING: Removing unreachable block (ram,0x000140ce29f7) */
 
-bool __cdecl G_SaveMemory_CheckSaveExistTaskComplete(bool *param_1)
+bool __cdecl G_SaveMemory_CheckSaveExistTaskComplete(bool *outSaveExists)
 
 {
   long lVar1;
@@ -465,16 +467,16 @@ bool __cdecl G_SaveMemory_CheckSaveExistTaskComplete(bool *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (bool *)0x0) {
+  if (outSaveExists == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,"(outSaveExists)","%s");
   }
   if (s_saveExistsTaskState != 2) {
-    *param_1 = false;
+    *outSaveExists = false;
     return false;
   }
-  *param_1 = s_saveExistsLastResult;
+  *outSaveExists = s_saveExistsLastResult;
   lVar1 = s_saveExistsTaskState;
   LOCK();
   s_saveExistsTaskState = 0;
@@ -551,13 +553,13 @@ void __cdecl G_SaveMemory_WaitForSaveTasksToComplete(void)
 /* WARNING: Removing unreachable block (ram,0x000140ce2c46) */
 /* WARNING: Removing unreachable block (ram,0x000140ce2bab) */
 
-void __cdecl G_SaveMemory_CheckTasksThread(uint param_1)
+void __cdecl G_SaveMemory_CheckTasksThread(uint threadContext)
 
 {
   long lVar1;
   bool bVar2;
   
-  if (param_1 != 0xf) {
+  if (threadContext != 0xf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_savememory.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_SAVE_TASKS )",

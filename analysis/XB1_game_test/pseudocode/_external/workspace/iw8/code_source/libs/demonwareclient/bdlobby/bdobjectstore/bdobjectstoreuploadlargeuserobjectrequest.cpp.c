@@ -33,8 +33,8 @@ bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectReq
 
 bdObjectStoreUploadLargeUserObjectRequest * __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectRequest
-          (bdObjectStoreUploadLargeUserObjectRequest *this,char *param_1,
-          bdObjectStoreObject *param_2)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,char *context,bdObjectStoreObject *object
+          )
 
 {
   int in_R9D;
@@ -53,11 +53,11 @@ bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectReq
    ((this->m_object).m_metadata.m_context +
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -8) = &_vftable__for__bdReferencable__;
   bdObjectStoreObject::bdObjectStoreObject(&this->m_object);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&param_2->m_metadata);
-  (this->m_object).m_contentPtr = param_2->m_contentPtr;
-  (this->m_object).m_contentSize = param_2->m_contentSize;
-  (this->m_object).m_downloadInterceptor = param_2->m_downloadInterceptor;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&object->m_metadata);
+  (this->m_object).m_contentPtr = object->m_contentPtr;
+  (this->m_object).m_contentSize = object->m_contentSize;
+  (this->m_object).m_downloadInterceptor = object->m_downloadInterceptor;
   return this;
 }
 
@@ -66,8 +66,8 @@ bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectReq
 
 bdObjectStoreUploadLargeUserObjectRequest * __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectRequest
-          (bdObjectStoreUploadLargeUserObjectRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObject *param_3)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,char *client,char *context,
+          bdObjectStoreObject *object)
 
 {
   int in_stack_00000028;
@@ -86,11 +86,11 @@ bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectReq
    ((this->m_object).m_metadata.m_context +
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -8) = &_vftable__for__bdReferencable__;
   bdObjectStoreObject::bdObjectStoreObject(&this->m_object);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_2);
-  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&param_3->m_metadata);
-  (this->m_object).m_contentPtr = param_3->m_contentPtr;
-  (this->m_object).m_contentSize = param_3->m_contentSize;
-  (this->m_object).m_downloadInterceptor = param_3->m_downloadInterceptor;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&object->m_metadata);
+  (this->m_object).m_contentPtr = object->m_contentPtr;
+  (this->m_object).m_contentSize = object->m_contentSize;
+  (this->m_object).m_downloadInterceptor = object->m_downloadInterceptor;
   return this;
 }
 
@@ -99,15 +99,15 @@ bdObjectStoreUploadLargeUserObjectRequest::bdObjectStoreUploadLargeUserObjectReq
 
 void __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::init
-          (bdObjectStoreUploadLargeUserObjectRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObject *param_3)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,char *client,char *context,
+          bdObjectStoreObject *object)
 
 {
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_2);
-  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&param_3->m_metadata);
-  (this->m_object).m_contentPtr = param_3->m_contentPtr;
-  (this->m_object).m_contentSize = param_3->m_contentSize;
-  (this->m_object).m_downloadInterceptor = param_3->m_downloadInterceptor;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&object->m_metadata);
+  (this->m_object).m_contentPtr = object->m_contentPtr;
+  (this->m_object).m_contentSize = object->m_contentSize;
+  (this->m_object).m_downloadInterceptor = object->m_downloadInterceptor;
   return;
 }
 
@@ -116,15 +116,15 @@ bdObjectStoreUploadLargeUserObjectRequest::init
 
 void __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::init
-          (bdObjectStoreUploadLargeUserObjectRequest *this,char *param_1,
-          bdObjectStoreObject *param_2)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,char *context,bdObjectStoreObject *object
+          )
 
 {
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&param_2->m_metadata);
-  (this->m_object).m_contentPtr = param_2->m_contentPtr;
-  (this->m_object).m_contentSize = param_2->m_contentSize;
-  (this->m_object).m_downloadInterceptor = param_2->m_downloadInterceptor;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&object->m_metadata);
+  (this->m_object).m_contentPtr = object->m_contentPtr;
+  (this->m_object).m_contentSize = object->m_contentSize;
+  (this->m_object).m_downloadInterceptor = object->m_downloadInterceptor;
   return;
 }
 
@@ -145,7 +145,7 @@ bdObjectStoreUploadLargeUserObjectRequest::reset(bdObjectStoreUploadLargeUserObj
 
 bool __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::deserialize
-          (bdObjectStoreUploadLargeUserObjectRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -165,16 +165,16 @@ bdObjectStoreUploadLargeUserObjectRequest::deserialize
 
 bool __thiscall
 bdObjectStoreUploadLargeUserObjectRequest::serializeWithLobbyService
-          (bdObjectStoreUploadLargeUserObjectRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreUploadLargeUserObjectRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   longlong lVar1;
   bool bVar2;
-  char *pcVar3;
-  ulonglong uVar4;
-  bdObjectStoreMetadata *pbVar6;
-  size_t sVar7;
+  char *client;
+  ulonglong uVar3;
+  bdObjectStoreMetadata *pbVar5;
+  size_t sVar6;
   undefined1 auStackY_2598 [32];
   undefined1 local_2558 [116];
   undefined1 local_24e4 [4100];
@@ -184,18 +184,18 @@ bdObjectStoreUploadLargeUserObjectRequest::serializeWithLobbyService
   char local_438 [1024];
   ulonglong local_38;
   undefined8 uStack_30;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   uStack_30 = 0x1436e4142;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2598;
-  pcVar3 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,lobbyService);
   bdObjectStoreRequestBase::buildUserUploadSessionURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,local_438,0x400,pcVar3,
+            ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,local_438,0x400,client,
              (char *)((longlong)&this[-1].m_object.m_downloadInterceptor + 4));
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,"POST",0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,"POST",0x10);
   if (bVar2) {
-    bVar2 = bdStructBufferSerializer::writeString(param_1,2,local_438,0x400);
+    bVar2 = bdStructBufferSerializer::writeString(serializer,2,local_438,0x400);
     if (!bVar2) goto LAB_1436e41de;
     bVar2 = true;
   }
@@ -207,48 +207,48 @@ LAB_1436e41de:
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while ("Content-Type"[lVar1] != '\0');
-  sVar7 = 99;
-  if (uVar4 < 99) {
-    sVar7 = uVar4;
+  sVar6 = 99;
+  if (uVar3 < 99) {
+    sVar6 = uVar3;
   }
-  memcpy(local_2558 + 0x10,"Content-Type",sVar7);
-  local_2558[sVar7 + 0x10] = 0;
+  memcpy(local_2558 + 0x10,"Content-Type",sVar6);
+  local_2558[sVar6 + 0x10] = 0;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while ("application/octet-stream"[lVar1] != '\0');
-  sVar7 = 0xfff;
-  if (uVar4 < 0xfff) {
-    sVar7 = uVar4;
+  sVar6 = 0xfff;
+  if (uVar3 < 0xfff) {
+    sVar6 = uVar3;
   }
-  memcpy(local_24e4,"application/octet-stream",sVar7);
-  local_24e4[sVar7] = 0;
+  memcpy(local_24e4,"application/octet-stream",sVar6);
+  local_24e4[sVar6] = 0;
   bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader((bdObjectStoreHTTPHeader *)local_14c8);
   if (bVar2) {
-    pbVar6 = bdObjectStoreObject::getMetadata((bdObjectStoreObject *)&this->field_0x10);
+    pbVar5 = bdObjectStoreObject::getMetadata((bdObjectStoreObject *)&this->field_0x10);
     bVar2 = bdObjectStoreMetadata::serializeToHTTPHeader
-                      (pbVar6,(bdObjectStoreHTTPHeader *)local_14c8);
+                      (pbVar5,(bdObjectStoreHTTPHeader *)local_14c8);
     if (bVar2) {
-      pbVar6 = bdObjectStoreObject::getMetadata((bdObjectStoreObject *)&this->field_0x10);
+      pbVar5 = bdObjectStoreObject::getMetadata((bdObjectStoreObject *)&this->field_0x10);
       bVar2 = bdObjectStoreMetadata::serializeToHTTPHeader
-                        (pbVar6,(bdObjectStoreHTTPHeader *)local_14c8);
+                        (pbVar5,(bdObjectStoreHTTPHeader *)local_14c8);
       if (bVar2) {
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,4,(bdStructBufferSerializable *)local_2558);
+                          (serializer,4,(bdStructBufferSerializable *)local_2558);
         if (bVar2) {
           bVar2 = bdStructBufferSerializer::writeObject
-                            (param_1,4,(bdStructBufferSerializable *)local_14c8);
+                            (serializer,4,(bdStructBufferSerializable *)local_14c8);
           if (bVar2) {
             bVar2 = true;
             goto LAB_1436e4346;

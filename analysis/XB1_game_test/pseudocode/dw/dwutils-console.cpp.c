@@ -3,19 +3,19 @@
 // 140C50B20  dwResetLogonAttempts  (dw/dwutils-console.cpp:31)
 // global g_disableLSGReconnect 1509e4290 HighGlobal bool (1)
 
-void __cdecl dwResetLogonAttempts(int param_1)
+void __cdecl dwResetLogonAttempts(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils-console.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   dwLogonHSM_xb3::ClearConnectInterval
-            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130));
+            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130));
   dwLogonHSM_xb3::ClearLogonAttemptCount
-            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130));
+            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130));
   g_disableLSGReconnect = false;
   return;
 }
@@ -37,32 +37,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140C50A20  dwGetNumLogonAttempts  (dw/dwutils-console.cpp:41)
 
-int __cdecl dwGetNumLogonAttempts(int param_1)
+int __cdecl dwGetNumLogonAttempts(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils-console.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return *(int *)(&DAT_1515de04c + (longlong)param_1 * 0x130);
+  return *(int *)(&DAT_1515de04c + (longlong)controllerIndex * 0x130);
 }
 
 
 // 140C50AA0  dwLobbyPump  (dw/dwutils-console.cpp:49)
 
-void __cdecl dwLobbyPump(int param_1)
+void __cdecl dwLobbyPump(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils-console.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   dwLogonHSM_xb3::CheckForDemonwareDisconnect
-            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130));
+            ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130));
   return;
 }
 

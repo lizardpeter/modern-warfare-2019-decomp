@@ -2,14 +2,14 @@
 
 // 1437BBCD0  mp_init_copy  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_init_copy.c:20)
 
-int __cdecl mp_init_copy(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_init_copy(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   
-  iVar1 = mp_init_size(param_1,param_2->used);
-  if ((iVar1 == 0) && (iVar1 = mp_copy(param_2,param_1), iVar1 != 0)) {
-    mp_clear(param_1);
+  iVar1 = mp_init_size(a,b->used);
+  if ((iVar1 == 0) && (iVar1 = mp_copy(b,a), iVar1 != 0)) {
+    mp_clear(a);
   }
   return iVar1;
 }

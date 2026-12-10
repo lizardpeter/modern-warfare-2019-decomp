@@ -15,17 +15,17 @@ VarCoerce * __thiscall hkReflect::VarCoerce::VarCoerce(VarCoerce *this)
 
 // 142C13E60  disallow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:22)
 
-void __thiscall hkReflect::VarCoerce::disallow(VarCoerce *this,Kind param_1,Kind param_2)
+void __thiscall hkReflect::VarCoerce::disallow(VarCoerce *this,Kind dst,Kind src)
 
 {
-  this->m_conversions[(int)param_1][(int)param_2] = (_func___cdecl_bool_Var_ptr_Var_ptr *)0x0;
+  this->m_conversions[(int)dst][(int)src] = (_func___cdecl_bool_Var_ptr_Var_ptr *)0x0;
   return;
 }
 
 
 // 142C13DA0  copy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:27)
 
-bool __thiscall hkReflect::VarCoerce::copy(VarCoerce *this,Var *param_1,Var *param_2)
+bool __thiscall hkReflect::VarCoerce::copy(VarCoerce *this,Var *dst,Var *src)
 
 {
   _func___cdecl_bool_Var_ptr_Var_ptr *p_Var1;
@@ -34,13 +34,13 @@ bool __thiscall hkReflect::VarCoerce::copy(VarCoerce *this,Var *param_1,Var *par
   uint uVar4;
   uint uVar5;
   
-  puVar3 = Type::addressGlobal((param_2->m_type).m_type,FORMAT);
+  puVar3 = Type::addressGlobal((src->m_type).m_type,FORMAT);
   uVar4 = 0;
   uVar5 = uVar4;
   if (puVar3 != (ulong64 *)0x0) {
     uVar5 = (uint)*puVar3;
   }
-  puVar3 = Type::addressGlobal((param_1->m_type).m_type,FORMAT);
+  puVar3 = Type::addressGlobal((dst->m_type).m_type,FORMAT);
   if (puVar3 != (ulong64 *)0x0) {
     uVar4 = (uint)*puVar3;
   }
@@ -49,7 +49,7 @@ bool __thiscall hkReflect::VarCoerce::copy(VarCoerce *this,Var *param_1,Var *par
     bVar2 = false;
   }
   else {
-    bVar2 = (*p_Var1)(param_1,param_2);
+    bVar2 = (*p_Var1)(dst,src);
   }
   return bVar2;
 }
@@ -57,7 +57,7 @@ bool __thiscall hkReflect::VarCoerce::copy(VarCoerce *this,Var *param_1,Var *par
 
 // 142C13B50  boolFromBool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:40)
 
-bool __cdecl hkReflect::VarCoerce::boolFromBool(BoolVar *param_1,BoolVar *param_2)
+bool __cdecl hkReflect::VarCoerce::boolFromBool(BoolVar *dst,BoolVar *src)
 
 {
   longlong *plVar1;
@@ -66,21 +66,19 @@ bool __cdecl hkReflect::VarCoerce::boolFromBool(BoolVar *param_1,BoolVar *param_
   undefined1 local_res18 [16];
   
   local_res8[0] = 0;
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res18,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,local_res8
-            );
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar1,local_res18,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res8);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-             local_res8[0]);
+            (plVar1,local_res10,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,local_res8[0]);
   return -1 < local_res10[0];
 }
 
 
 // 142C13C80  boolFromInt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:46)
 
-bool __cdecl hkReflect::VarCoerce::boolFromInt(BoolVar *param_1,IntVar *param_2)
+bool __cdecl hkReflect::VarCoerce::boolFromInt(BoolVar *dst,IntVar *src)
 
 {
   longlong *plVar1;
@@ -90,22 +88,20 @@ bool __cdecl hkReflect::VarCoerce::boolFromInt(BoolVar *param_1,IntVar *param_2)
   undefined1 local_10;
   
   local_18 = 0;
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   local_10 = 0;
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,&local_18)
-  ;
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar1,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,&local_18);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-             local_18 != 0);
+            (plVar1,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,local_18 != 0);
   return -1 < local_res8[0];
 }
 
 
 // 142C13BD0  boolFromFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:52)
 
-bool __cdecl hkReflect::VarCoerce::boolFromFloat(BoolVar *param_1,FloatVar *param_2)
+bool __cdecl hkReflect::VarCoerce::boolFromFloat(BoolVar *dst,FloatVar *src)
 
 {
   longlong *plVar1;
@@ -114,15 +110,14 @@ bool __cdecl hkReflect::VarCoerce::boolFromFloat(BoolVar *param_1,FloatVar *para
   undefined1 local_res10 [8];
   double local_res18 [2];
   
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   dVar2 = 0.0;
   local_res18[0] = 0.0;
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             local_res18);
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar1,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res18);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
+            (plVar1,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,
              local_res18[0] != dVar2);
   return -1 < local_res8[0];
 }
@@ -130,7 +125,7 @@ bool __cdecl hkReflect::VarCoerce::boolFromFloat(BoolVar *param_1,FloatVar *para
 
 // 142C13D10  boolFromString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:58)
 
-bool __cdecl hkReflect::VarCoerce::boolFromString(BoolVar *param_1,StringVar *param_2)
+bool __cdecl hkReflect::VarCoerce::boolFromString(BoolVar *dst,StringVar *src)
 
 {
   bool bVar1;
@@ -140,21 +135,20 @@ bool __cdecl hkReflect::VarCoerce::boolFromString(BoolVar *param_1,StringVar *pa
   StringValue local_res18 [2];
   
   local_res18[0].m_value = (char *)0x0;
-  plVar2 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar2 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar2 + 0x38))
-            (plVar2,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             local_res18);
+            (plVar2,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res18);
   bVar1 = StringValue::operator!=(local_res18,(char *)0x0);
-  plVar2 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar2 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar2 + 0x30))
-            (plVar2,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,bVar1);
+            (plVar2,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,bVar1);
   return -1 < local_res8[0];
 }
 
 
 // 142C14150  intFromBool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:65)
 
-bool __cdecl hkReflect::VarCoerce::intFromBool(IntVar *param_1,BoolVar *param_2)
+bool __cdecl hkReflect::VarCoerce::intFromBool(IntVar *dst,BoolVar *src)
 
 {
   longlong *plVar1;
@@ -165,23 +159,21 @@ bool __cdecl hkReflect::VarCoerce::intFromBool(IntVar *param_1,BoolVar *param_2)
   ulonglong uStack_10;
   
   local_res8[0] = '\0';
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res18,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,local_res8
-            );
+            (plVar1,local_res18,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res8);
   local_18 = (ulonglong)(local_res8[0] != '\0');
   uStack_10 = uStack_10 & 0xffffffffffffff00;
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,&local_18)
-  ;
+            (plVar1,local_res10,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,&local_18);
   return -1 < local_res10[0];
 }
 
 
 // 142C14310  intFromInt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:71)
 
-bool __cdecl hkReflect::VarCoerce::intFromInt(IntVar *param_1,IntVar *param_2)
+bool __cdecl hkReflect::VarCoerce::intFromInt(IntVar *dst,IntVar *src)
 
 {
   longlong *plVar1;
@@ -194,23 +186,22 @@ bool __cdecl hkReflect::VarCoerce::intFromInt(IntVar *param_1,IntVar *param_2)
   undefined8 uStack_10;
   
   local_28 = 0;
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   uStack_20 = 0;
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,&local_28)
-  ;
+            (plVar1,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,&local_28);
   uStack_10 = CONCAT71(uStack_1f,uStack_20);
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   local_18 = local_28;
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,&local_18);
+            (plVar1,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,&local_18);
   return -1 < local_res8[0];
 }
 
 
 // 142C14200  intFromFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:77)
 
-bool __cdecl hkReflect::VarCoerce::intFromFloat(IntVar *param_1,FloatVar *param_2)
+bool __cdecl hkReflect::VarCoerce::intFromFloat(IntVar *dst,FloatVar *src)
 
 {
   longlong *plVar1;
@@ -223,12 +214,11 @@ bool __cdecl hkReflect::VarCoerce::intFromFloat(IntVar *param_1,FloatVar *param_
   bool bStack_20;
   undefined7 uStack_1f;
   
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   dVar4 = 0.0;
   local_res10[0] = 0.0;
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,&local_res8,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             local_res10);
+            (plVar1,&local_res8,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res10);
   auVar3._8_8_ = 0;
   auVar3._0_8_ = local_res10[0];
   auVar3 = vpsllq_avx(auVar3,1);
@@ -242,17 +232,16 @@ bool __cdecl hkReflect::VarCoerce::intFromFloat(IntVar *param_1,FloatVar *param_
   }
   local_28 = (longlong)dVar2 + local_28;
   _bStack_20 = CONCAT71(uStack_1f,local_res10[0] < dVar4);
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,&local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,&local_28)
-  ;
+            (plVar1,&local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,&local_28);
   return -1 < local_res8._0_4_;
 }
 
 
 // 142C143B0  intFromString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:85)
 
-bool __cdecl hkReflect::VarCoerce::intFromString(IntVar *param_1,StringVar *param_2)
+bool __cdecl hkReflect::VarCoerce::intFromString(IntVar *dst,StringVar *src)
 
 {
   bool bVar1;
@@ -265,12 +254,11 @@ bool __cdecl hkReflect::VarCoerce::intFromString(IntVar *param_1,StringVar *para
   ulonglong uStack_10;
   
   local_res20 = (char *)0x0;
-  plVar3 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar3 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar3 + 0x38))
-            (plVar3,local_res18,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             &local_res20);
+            (plVar3,local_res18,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,&local_res20);
   if (local_res20 != (char *)0x0) {
-    bVar1 = IntType::isSigned(*(IntType **)&param_1->field_0x8);
+    bVar1 = IntType::isSigned(*(IntType **)&dst->field_0x8);
     if (bVar1) {
       uVar2 = hkString::atoll(local_res20,0);
       local_18 = uVar2;
@@ -283,10 +271,9 @@ bool __cdecl hkReflect::VarCoerce::intFromString(IntVar *param_1,StringVar *para
       local_18 = hkString::atoull(local_res20,0);
       uStack_10 = uStack_10 & 0xffffffffffffff00;
     }
-    plVar3 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+    plVar3 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
     (**(code **)(*plVar3 + 0x30))
-              (plVar3,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-               &local_18);
+              (plVar3,local_res10,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,&local_18);
     return -1 < local_res10[0];
   }
   return false;
@@ -295,7 +282,7 @@ bool __cdecl hkReflect::VarCoerce::intFromString(IntVar *param_1,StringVar *para
 
 // 142C13E80  floatFromBool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:103)
 
-bool __cdecl hkReflect::VarCoerce::floatFromBool(FloatVar *param_1,BoolVar *param_2)
+bool __cdecl hkReflect::VarCoerce::floatFromBool(FloatVar *dst,BoolVar *src)
 
 {
   longlong *plVar1;
@@ -304,13 +291,12 @@ bool __cdecl hkReflect::VarCoerce::floatFromBool(FloatVar *param_1,BoolVar *para
   undefined1 local_res18 [16];
   
   local_res8[0] = '\0';
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res18,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,local_res8
-            );
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar1,local_res18,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res8);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
+            (plVar1,local_res10,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,
              (double)(local_res8[0] != '\0'));
   return -1 < local_res10[0];
 }
@@ -318,7 +304,7 @@ bool __cdecl hkReflect::VarCoerce::floatFromBool(FloatVar *param_1,BoolVar *para
 
 // 142C13FA0  floatFromInt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:109)
 
-bool __cdecl hkReflect::VarCoerce::floatFromInt(FloatVar *param_1,IntVar *param_2)
+bool __cdecl hkReflect::VarCoerce::floatFromInt(FloatVar *dst,IntVar *src)
 
 {
   longlong *plVar1;
@@ -328,10 +314,10 @@ bool __cdecl hkReflect::VarCoerce::floatFromInt(FloatVar *param_1,IntVar *param_
   char local_10;
   
   local_18 = 0;
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   local_10 = '\0';
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res8,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,&local_18);
+            (plVar1,local_res8,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,&local_18);
   dVar2 = (double)local_18;
   if (local_18 < 0) {
     dVar2 = dVar2 + 1.8446744073709552e+19;
@@ -339,16 +325,16 @@ bool __cdecl hkReflect::VarCoerce::floatFromInt(FloatVar *param_1,IntVar *param_
   if (local_10 != '\0') {
     dVar2 = -dVar2;
   }
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,dVar2);
+            (plVar1,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,dVar2);
   return -1 < local_res8[0];
 }
 
 
 // 142C13F10  floatFromFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:121)
 
-bool __cdecl hkReflect::VarCoerce::floatFromFloat(FloatVar *param_1,FloatVar *param_2)
+bool __cdecl hkReflect::VarCoerce::floatFromFloat(FloatVar *dst,FloatVar *src)
 
 {
   longlong *plVar1;
@@ -356,22 +342,20 @@ bool __cdecl hkReflect::VarCoerce::floatFromFloat(FloatVar *param_1,FloatVar *pa
   undefined1 local_res10 [8];
   undefined8 local_res18 [2];
   
-  plVar1 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar1 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   local_res18[0] = 0;
   (**(code **)(*plVar1 + 0x38))
-            (plVar1,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             local_res18);
-  plVar1 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+            (plVar1,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,local_res18);
+  plVar1 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar1 + 0x30))
-            (plVar1,local_res8,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-             local_res18[0]);
+            (plVar1,local_res8,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,local_res18[0]);
   return -1 < local_res8[0];
 }
 
 
 // 142C14060  floatFromString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkvarcoerce.cpp:127)
 
-bool __cdecl hkReflect::VarCoerce::floatFromString(FloatVar *param_1,StringVar *param_2)
+bool __cdecl hkReflect::VarCoerce::floatFromString(FloatVar *dst,StringVar *src)
 
 {
   char *pcVar1;
@@ -384,10 +368,9 @@ bool __cdecl hkReflect::VarCoerce::floatFromString(FloatVar *param_1,StringVar *
   hkStringView local_18;
   
   local_res18 = (char *)0x0;
-  plVar4 = (longlong *)(*(ulonglong *)&param_2->field_0x10 & 0xfffffffffffffffe);
+  plVar4 = (longlong *)(*(ulonglong *)&src->field_0x10 & 0xfffffffffffffffe);
   (**(code **)(*plVar4 + 0x38))
-            (plVar4,local_res10,*(undefined8 *)param_2,*(undefined8 *)&param_2->field_0x8,
-             &local_res18);
+            (plVar4,local_res10,*(undefined8 *)src,*(undefined8 *)&src->field_0x8,&local_res18);
   pcVar1 = local_res18;
   if (local_res18 != (char *)0x0) {
     local_18.m_begin = local_res18;
@@ -396,10 +379,9 @@ bool __cdecl hkReflect::VarCoerce::floatFromString(FloatVar *param_1,StringVar *
     local_18.m_end = pcVar1 + iVar2;
     hVar3 = hkFloatParseUtil::parseFloat(&local_18,&local_res20);
     if (-1 < hVar3.m_code) {
-      plVar4 = (longlong *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe);
+      plVar4 = (longlong *)(*(ulonglong *)&dst->field_0x10 & 0xfffffffffffffffe);
       (**(code **)(*plVar4 + 0x30))
-                (plVar4,local_res10,*(undefined8 *)param_1,*(undefined8 *)&param_1->field_0x8,
-                 local_res20);
+                (plVar4,local_res10,*(undefined8 *)dst,*(undefined8 *)&dst->field_0x8,local_res20);
       return -1 < local_res10[0];
     }
   }

@@ -2,7 +2,7 @@
 
 // 14379E240  find_cipher  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_find_cipher.c:22)
 
-int __cdecl find_cipher(char *param_1)
+int __cdecl find_cipher(char *name)
 
 {
   char cVar1;
@@ -17,7 +17,7 @@ int __cdecl find_cipher(char *param_1)
   do {
     pcVar3 = plVar6->name;
     if (pcVar3 != (char *)0x0) {
-      lVar4 = (longlong)param_1 - (longlong)pcVar3;
+      lVar4 = (longlong)name - (longlong)pcVar3;
       do {
         cVar1 = *pcVar3;
         cVar2 = pcVar3[lVar4];

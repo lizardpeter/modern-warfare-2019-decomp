@@ -44,18 +44,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
+characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *cgGlobals,int characterIndex)
 
 {
   char cVar1;
   characterInfo_t *pcVar2;
   
-  cVar1 = (**(code **)(*(longlong *)param_1 + 0x50))();
+  cVar1 = (**(code **)(*(longlong *)cgGlobals + 0x50))();
   if (cVar1 == '\0') {
-    pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)param_1,param_2);
+    pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)cgGlobals,characterIndex);
     return pcVar2;
   }
-  if (param_1[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)param_2) {
+  if (cgGlobals[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0x13
                        ,ASSERT_TYPE_ASSERT,
@@ -65,7 +65,8 @@ characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
                       );
   }
   return (characterInfo_t *)
-         ((longlong)param_2 * 0x39c8 + (longlong)param_1[1].predictedPlayerState.rxvOmnvars[0x3e]);
+         ((longlong)characterIndex * 0x39c8 +
+         (longlong)cgGlobals[1].predictedPlayerState.rxvOmnvars[0x3e]);
 }
 
 
@@ -102,159 +103,164 @@ characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
 
 bool __cdecl
 CG_CalloutMarkerPing_GetWorldOrigin
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3,
-          vec3_t *param_4)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum,
+          vec3_t *outWorldOrigin)
 
 {
   ushort uVar1;
   short sVar2;
-  uint uVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  uchar uVar6;
-  CalloutMarkerPingType CVar7;
-  cg_t *pcVar8;
-  ObjectiveSettings *pOVar9;
-  ScriptableInstanceContextSecure *pSVar10;
-  centity_t *pcVar11;
-  short sVar12;
+  uint scriptableIndex;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  uchar objectiveIndex;
+  CalloutMarkerPingType CVar5;
+  cg_t *pcVar6;
+  ObjectiveSettings *pOVar7;
+  ScriptableInstanceContextSecure *pSVar8;
+  centity_t *pose;
+  short sVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
   float fVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_d8 [32];
   uint local_98 [2];
   tmat33_t<vec3_t> local_90;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_3) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping_inline.h",
                        0x28,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == CONST_CALLOUT_POOL_ID_REQUEST) {
-    if ((param_2->origin).owner == 0) {
-      sVar12 = -1;
+  if (pool == CONST_CALLOUT_POOL_ID_REQUEST) {
+    if ((view->origin).owner == 0) {
+      sVar9 = -1;
     }
     else {
-      sVar12 = (param_2->origin).owner - 1;
+      sVar9 = (view->origin).owner - 1;
     }
-    sVar2 = (param_2->origin).x;
+    sVar2 = (view->origin).x;
 LAB_1403c2d40:
-    fVar13 = (float)(int)sVar2;
+    fVar10 = (float)(int)sVar2;
   }
   else {
-    if (param_1 == CONST_CALLOUT_POOL_ID_VEHICLE) {
+    if (pool == CONST_CALLOUT_POOL_ID_VEHICLE) {
 LAB_1403c2d04:
-      sVar12 = (param_2->origin).x;
+      sVar9 = (view->origin).x;
     }
     else {
-      if (2 < (byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1)) {
-        if (param_1 == CONST_CALLOUT_POOL_ID_WORLD) {
-          pcVar8 = CG_GetLocalClientGlobals(param_3);
-          uVar1 = (param_2->origin).x;
+      if (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1)) {
+        if (pool == CONST_CALLOUT_POOL_ID_WORLD) {
+          pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+          uVar1 = (view->origin).x;
           if (uVar1 < 0x20) {
-            param_4->v[0] = (pcVar8->predictedPlayerState).objectives[(short)uVar1].origin[0].v[0];
-            param_4->v[1] = (pcVar8->predictedPlayerState).objectives[(short)uVar1].origin[0].v[1];
-            fVar13 = (pcVar8->predictedPlayerState).objectives[(short)uVar1].origin[0].v[2];
-            param_4->v[2] = fVar13;
-            if (((pcVar8->predictedPlayerState).objectives[(short)uVar1].state - OBJST_INVISIBLE &
+            outWorldOrigin->v[0] =
+                 (pcVar6->predictedPlayerState).objectives[(short)uVar1].origin[0].v[0];
+            outWorldOrigin->v[1] =
+                 (pcVar6->predictedPlayerState).objectives[(short)uVar1].origin[0].v[1];
+            fVar10 = (pcVar6->predictedPlayerState).objectives[(short)uVar1].origin[0].v[2];
+            outWorldOrigin->v[2] = fVar10;
+            if (((pcVar6->predictedPlayerState).objectives[(short)uVar1].state - OBJST_INVISIBLE &
                 0xfd) == 0) {
               return true;
             }
-            fVar13 = fVar13 + 72.0;
+            fVar10 = fVar10 + 72.0;
             goto LAB_1403c2e2c;
           }
           goto LAB_1403c2d7f;
         }
-        if ((byte)(param_1 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-          uVar3 = (param_2->scriptable).index;
-          bVar5 = ScriptableCl_GetInstanceInUse(param_3,uVar3);
-          if (!bVar5) goto LAB_1403c2d7f;
-          bVar5 = ScriptableCl_ObjectiveActiveForInstance(param_3,uVar3);
-          if (bVar5) {
-            uVar6 = ScriptableCl_ObjectiveGetForInstance(param_3,uVar3);
-            pOVar9 = ScriptableCl_ObjectiveGet(param_3,uVar6,param_4);
-            if ((pOVar9 != (ObjectiveSettings *)0x0) &&
-               ((pOVar9->state - OBJST_INVISIBLE & 0xfd) == 0)) {
-              param_4->v[2] = (float)pOVar9->zOffset + param_4->v[2];
+        if ((byte)(pool - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
+          scriptableIndex = (view->scriptable).index;
+          bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+          if (!bVar4) goto LAB_1403c2d7f;
+          bVar4 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
+          if (bVar4) {
+            objectiveIndex = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+            pOVar7 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,outWorldOrigin);
+            if ((pOVar7 != (ObjectiveSettings *)0x0) &&
+               ((pOVar7->state - OBJST_INVISIBLE & 0xfd) == 0)) {
+              outWorldOrigin->v[2] = (float)pOVar7->zOffset + outWorldOrigin->v[2];
               return true;
             }
           }
-          CVar7 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
-          if ((FULTON < CVar7) || ((0x4f4000U >> (CVar7 & (TABLET|KIOSK)) & 1) == 0)) {
+          CVar5 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
+          if ((FULTON < CVar5) || ((0x4f4000U >> (CVar5 & (TABLET|KIOSK)) & 1) == 0)) {
             local_98[0] = 0;
-            bVar5 = ScriptableCl_IsScriptableUsable(param_3,uVar3,local_98);
-            if (bVar5) {
-              ScriptableCl_GetPartUsePosition(param_3,uVar3,local_98[0],param_4);
-              auVar14 = SUB6416(ZEXT464(0x42000000),0);
+            bVar4 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,local_98);
+            if (bVar4) {
+              ScriptableCl_GetPartUsePosition
+                        (localClientNum,scriptableIndex,local_98[0],outWorldOrigin);
+              auVar11 = SUB6416(ZEXT464(0x42000000),0);
             }
             else {
-              pSVar10 = ScriptableCl_GetInstanceCommonContext(param_3,uVar3);
-              ScriptableInstanceContextSecure::GetOrigin(pSVar10,uVar3,param_4);
-              auVar14 = SUB6416(ZEXT464(0x42900000),0);
+              pSVar8 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+              ScriptableInstanceContextSecure::GetOrigin(pSVar8,scriptableIndex,outWorldOrigin);
+              auVar11 = SUB6416(ZEXT464(0x42900000),0);
             }
-            auVar4 = vpcmpeqd_avx(ZEXT116(CVar7 - DOOR < 2),SUB6416(ZEXT464(0),0));
-            auVar14 = vblendvps_avx(SUB6416(ZEXT464(0x42400000),0),auVar14,auVar4);
-            param_4->v[2] = auVar14._0_4_ + param_4->v[2];
+            auVar3 = vpcmpeqd_avx(ZEXT116(CVar5 - DOOR < 2),SUB6416(ZEXT464(0),0));
+            auVar11 = vblendvps_avx(SUB6416(ZEXT464(0x42400000),0),auVar11,auVar3);
+            outWorldOrigin->v[2] = auVar11._0_4_ + outWorldOrigin->v[2];
             return true;
           }
-          pSVar10 = ScriptableCl_GetInstanceCommonContext(param_3,uVar3);
-          ScriptableInstanceContextSecure::GetOrigin(pSVar10,uVar3,param_4);
-          fVar13 = CG_CalloutMarkerPing_GetZOffset(param_1,param_2,param_3);
-          fVar13 = fVar13 + param_4->v[2];
+          pSVar8 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+          ScriptableInstanceContextSecure::GetOrigin(pSVar8,scriptableIndex,outWorldOrigin);
+          fVar10 = CG_CalloutMarkerPing_GetZOffset(pool,view,localClientNum);
+          fVar10 = fVar10 + outWorldOrigin->v[2];
         }
         else {
-          if (CONST_CALLOUT_POOL_ID_DANGER_3 < param_1) {
+          if (CONST_CALLOUT_POOL_ID_DANGER_3 < pool) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping_inline.h"
                                ,0x60,ASSERT_TYPE_ASSERT,
                                "(BG_CalloutMarkerPingPoolUsesOrigin( pool ))","%s");
           }
-          param_4->v[0] = (float)(int)(param_2->origin).x * 2.0;
-          param_4->v[1] = (float)(int)(param_2->origin).y * 2.0;
-          if ((param_2->origin).z == -0x3039) {
-            fVar13 = 60.0;
+          outWorldOrigin->v[0] = (float)(int)(view->origin).x * 2.0;
+          outWorldOrigin->v[1] = (float)(int)(view->origin).y * 2.0;
+          if ((view->origin).z == -0x3039) {
+            fVar10 = 60.0;
           }
           else {
-            fVar13 = (float)(int)(param_2->origin).z;
+            fVar10 = (float)(int)(view->origin).z;
           }
         }
         goto LAB_1403c2e2c;
       }
-      if ((param_1 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-         ((byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) goto LAB_1403c2d04;
-      sVar12 = 0x7ff;
+      if ((pool == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+         ((byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) goto LAB_1403c2d04;
+      sVar9 = 0x7ff;
     }
-    if ((param_1 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-       ((byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-      sVar2 = (param_2->origin).y;
+    if ((pool == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+       ((byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
+      sVar2 = (view->origin).y;
       goto LAB_1403c2d40;
     }
-    fVar13 = 0.0;
+    fVar10 = 0.0;
   }
-  pcVar11 = CG_GetEntity(param_3,(int)sVar12);
-  if ((((pcVar11->flags & 1) == 0) && (bVar5 = BG_IsVehicleEntity(&pcVar11->nextState), !bVar5)) &&
-     (bVar5 = BG_IsCharacterEntity(&pcVar11->nextState), !bVar5)) {
+  pose = CG_GetEntity(localClientNum,(int)sVar9);
+  if ((((pose->flags & 1) == 0) && (bVar4 = BG_IsVehicleEntity(&pose->nextState), !bVar4)) &&
+     (bVar4 = BG_IsCharacterEntity(&pose->nextState), !bVar4)) {
 LAB_1403c2d7f:
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+    *(undefined8 *)outWorldOrigin = 0;
+    outWorldOrigin->v[2] = 0.0;
     return false;
   }
-  CG_GetPoseOrigin(&pcVar11->pose,param_4);
-  fVar15 = (float)(int)(param_2->entity).xOffset;
-  fVar16 = (float)(int)(param_2->entity).yOffset;
-  AnglesToAxis(&(pcVar11->pose).angles,&local_90);
-  fVar13 = fVar13 + param_4->v[2];
-  param_4->v[0] =
-       (fVar15 * (float)local_90._0_4_ + fVar16 * (float)local_90._12_4_) * 4.0 + param_4->v[0];
-  param_4->v[1] =
-       (fVar15 * (float)local_90._4_4_ + fVar16 * (float)local_90._16_4_) * 4.0 + param_4->v[1];
+  CG_GetPoseOrigin(&pose->pose,outWorldOrigin);
+  fVar12 = (float)(int)(view->entity).xOffset;
+  fVar13 = (float)(int)(view->entity).yOffset;
+  AnglesToAxis(&(pose->pose).angles,&local_90);
+  fVar10 = fVar10 + outWorldOrigin->v[2];
+  outWorldOrigin->v[0] =
+       (fVar12 * (float)local_90._0_4_ + fVar13 * (float)local_90._12_4_) * 4.0 +
+       outWorldOrigin->v[0];
+  outWorldOrigin->v[1] =
+       (fVar12 * (float)local_90._4_4_ + fVar13 * (float)local_90._16_4_) * 4.0 +
+       outWorldOrigin->v[1];
 LAB_1403c2e2c:
-  param_4->v[2] = fVar13;
+  outWorldOrigin->v[2] = fVar10;
   return true;
 }
 
@@ -294,35 +300,35 @@ LAB_1403c2e2c:
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl CG_CalcEyePoint(LocalClientNum_t param_1,int param_2,vec3_t *param_3)
+void __cdecl CG_CalcEyePoint(LocalClientNum_t localClientNum,int entityNum,vec3_t *outEyePos)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char cVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  centity_t *pcVar6;
-  CgStatic *pCVar7;
+  uint characterIndex;
+  bool bVar1;
+  char cVar2;
+  int iVar3;
+  cg_t *pcVar4;
+  centity_t *pose;
+  CgStatic *pCVar5;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar8;
-  SuitDef *pSVar9;
-  float fVar10;
+  characterInfo_t *pcVar6;
+  SuitDef *suitDef;
+  float fVar7;
   
-  pcVar5 = CG_GetLocalClientGlobalsForEnt(param_2);
-  if (pcVar5 != (cg_t *)0x0) {
-    RefdefView_GetOrg(&(pcVar5->refdef).view,param_3);
+  pcVar4 = CG_GetLocalClientGlobalsForEnt(entityNum);
+  if (pcVar4 != (cg_t *)0x0) {
+    RefdefView_GetOrg(&(pcVar4->refdef).view,outEyePos);
     return;
   }
-  pcVar6 = CG_GetEntity(param_1,param_2);
-  CG_GetPoseOrigin(&pcVar6->pose,param_3);
-  if (((pcVar6->flags & 1) != 0) && (bVar2 = BG_IsCharacterEntity(&pcVar6->nextState), bVar2)) {
+  pose = CG_GetEntity(localClientNum,entityNum);
+  CG_GetPoseOrigin(&pose->pose,outEyePos);
+  if (((pose->flags & 1) != 0) && (bVar1 = BG_IsCharacterEntity(&pose->nextState), bVar1)) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(pcVar6->nextState).clientNum) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(pose->nextState).clientNum) {
       if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_inline.h",0x46,
@@ -336,25 +342,26 @@ void __cdecl CG_CalcEyePoint(LocalClientNum_t param_1,int param_2,vec3_t *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    pCVar7 = CgStatic::GetLocalClientStatics(param_1);
-    if (pCVar7 == (CgStatic *)0x0) {
+    pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
+    if (pCVar5 == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_inline.h",0x48,
                          ASSERT_TYPE_ASSERT,"(cgameStatic)","%s");
     }
-    uVar1 = (pcVar6->nextState).clientNum;
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar7->m_localClientNum);
+    characterIndex = (pose->nextState).clientNum;
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar5->m_localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar3 == '\0') {
-      pcVar8 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+    cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar2 == '\0') {
+      pcVar6 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -363,44 +370,44 @@ void __cdecl CG_CalcEyePoint(LocalClientNum_t param_1,int param_2,vec3_t *param_
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar8 = (characterInfo_t *)
-               ((longlong)(int)uVar1 * 0x39c8 +
+      pcVar6 = (characterInfo_t *)
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if ((pcVar8 == (characterInfo_t *)0x0) || (pcVar8->infoValid == 0)) {
-      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar6->nextState).lerp,ACTIVE,4);
-      if (bVar2) {
-        param_3->v[2] = param_3->v[2] + 11.0;
+    if ((pcVar6 == (characterInfo_t *)0x0) || (pcVar6->infoValid == 0)) {
+      bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,4);
+      if (bVar1) {
+        outEyePos->v[2] = outEyePos->v[2] + 11.0;
         return;
       }
-      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar6->nextState).lerp,ACTIVE,3);
-      if (bVar2) {
-        fVar10 = param_3->v[2] + 40.0;
+      bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,3);
+      if (bVar1) {
+        fVar7 = outEyePos->v[2] + 40.0;
       }
       else {
-        fVar10 = param_3->v[2] + 60.0;
+        fVar7 = outEyePos->v[2] + 60.0;
       }
     }
     else {
-      pSVar9 = BG_GetSuitDef(pcVar8->suitIndex);
-      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar6->nextState).lerp,ACTIVE,4);
-      if (!bVar2) {
-        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(pcVar6->nextState).lerp,ACTIVE,3);
-        if (bVar2) {
-          param_3->v[2] = (float)pSVar9->viewheight_crouch + param_3->v[2];
+      suitDef = BG_GetSuitDef(pcVar6->suitIndex);
+      bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,4);
+      if (!bVar1) {
+        bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,3);
+        if (bVar1) {
+          outEyePos->v[2] = (float)suitDef->viewheight_crouch + outEyePos->v[2];
           return;
         }
-        param_3->v[2] = (float)pSVar9->viewheight_stand + param_3->v[2];
+        outEyePos->v[2] = (float)suitDef->viewheight_stand + outEyePos->v[2];
         return;
       }
-      iVar4 = BG_Suit_GetProneViewHeight(pSVar9);
-      fVar10 = (float)iVar4 + param_3->v[2];
+      iVar3 = BG_Suit_GetProneViewHeight(suitDef);
+      fVar7 = (float)iVar3 + outEyePos->v[2];
     }
-    param_3->v[2] = fVar10;
+    outEyePos->v[2] = fVar7;
   }
   return;
 }
@@ -410,15 +417,15 @@ void __cdecl CG_CalcEyePoint(LocalClientNum_t param_1,int param_2,vec3_t *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgWeaponMap * __cdecl CgWeaponMap::GetInstance(LocalClientNum_t param_1)
+CgWeaponMap * __cdecl CgWeaponMap::GetInstance(LocalClientNum_t localClientNum)
 
 {
-  if (ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  return ms_instance[(int)param_1];
+  return ms_instance[(int)localClientNum];
 }
 
 
@@ -428,7 +435,7 @@ CgWeaponMap * __cdecl CgWeaponMap::GetInstance(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgStatic * __cdecl CgStatic::GetLocalClientStatics(LocalClientNum_t param_1)
+CgStatic * __cdecl CgStatic::GetLocalClientStatics(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -438,21 +445,21 @@ CgStatic * __cdecl CgStatic::GetLocalClientStatics(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  return ms_cgameStaticsArray[(int)param_1];
+  return ms_cgameStaticsArray[(int)localClientNum];
 }
 
 
@@ -476,11 +483,11 @@ CgStatic * __cdecl CgStatic::GetLocalClientStatics(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ScriptableInstanceContextSecure * __cdecl
-ScriptableCl_GetInstanceCommonContext(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetInstanceCommonContext(LocalClientNum_t localClientNum,uint scriptableId)
 
 {
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableId) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -490,7 +497,7 @@ ScriptableCl_GetInstanceCommonContext(LocalClientNum_t param_1,uint param_2)
                        "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x72,ASSERT_TYPE_ASSERT,
@@ -499,13 +506,14 @@ ScriptableCl_GetInstanceCommonContext(LocalClientNum_t param_1,uint param_2)
                        "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                       );
   }
-  if (g_scriptableCl_instanceContexts[(int)param_1] == (ScriptableInstanceClientContext *)0x0) {
+  if (g_scriptableCl_instanceContexts[(int)localClientNum] == (ScriptableInstanceClientContext *)0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x73,ASSERT_TYPE_ASSERT,"(g_scriptableCl_instanceContexts[localClientNum])",
                        "%s");
   }
-  return &g_scriptableCl_instanceContexts[(int)param_1][param_2].commonContext;
+  return &g_scriptableCl_instanceContexts[(int)localClientNum][scriptableId].commonContext;
 }
 
 
@@ -532,12 +540,12 @@ int __cdecl ComCharacterLimits::GetCharacterMaxCount(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-ClConnectionMP * __cdecl ClConnectionMP::GetClientConnectionMP(LocalClientNum_t param_1)
+ClConnectionMP * __cdecl ClConnectionMP::GetClientConnectionMP(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x94,
                        ASSERT_TYPE_ASSERT,
@@ -551,12 +559,12 @@ ClConnectionMP * __cdecl ClConnectionMP::GetClientConnectionMP(LocalClientNum_t 
                        ASSERT_TYPE_ASSERT,
                        "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x96,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  return (ClConnectionMP *)ClConnection::ms_connections[(int)param_1];
+  return (ClConnectionMP *)ClConnection::ms_connections[(int)localClientNum];
 }
 
 
@@ -564,26 +572,26 @@ ClConnectionMP * __cdecl ClConnectionMP::GetClientConnectionMP(LocalClientNum_t 
 
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-CalloutMarkerPingPool __cdecl BG_CalloutMarkerPing_ViewIndexToPool(uchar param_1)
+CalloutMarkerPingPool __cdecl BG_CalloutMarkerPing_ViewIndexToPool(uchar viewIndex)
 
 {
   uint uVar1;
   
-  if (0x33 < param_1) {
+  if (0x33 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h",
                        0xaf,ASSERT_TYPE_ASSERT,"(unsigned)( viewIndex ) < (unsigned)( 13 * 4 )",
                        "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < param_1 / 0xd) {
+  if (3 < viewIndex / 0xd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h",
                        0xb2,ASSERT_TYPE_ASSERT,"(unsigned)( teammateIndex ) < (unsigned)( 4 )",
                        "teammateIndex doesn\'t index CALLOUT_MARKER_PING_MAX_TEAM_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (uint)param_1 + (param_1 / 0xd) * -0xd;
+  uVar1 = (uint)viewIndex + (viewIndex / 0xd) * -0xd;
   if (0xc < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h",
@@ -599,11 +607,11 @@ CalloutMarkerPingPool __cdecl BG_CalloutMarkerPing_ViewIndexToPool(uchar param_1
 
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-bool __cdecl BG_CalloutMarkerPingPoolUsesEnt(CalloutMarkerPingPool param_1)
+bool __cdecl BG_CalloutMarkerPingPoolUsesEnt(CalloutMarkerPingPool pool)
 
 {
-  if ((param_1 != CONST_CALLOUT_POOL_ID_VEHICLE) &&
-     (2 < (byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1))) {
+  if ((pool != CONST_CALLOUT_POOL_ID_VEHICLE) && (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1))
+     ) {
     return false;
   }
   return true;
@@ -642,10 +650,10 @@ bool __cdecl BG_CalloutMarkerPingPoolUsesEnt(CalloutMarkerPingPool param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-CgGlobalsMP * __cdecl CgGlobalsMP::GetLocalClientGlobals(LocalClientNum_t param_1)
+CgGlobalsMP * __cdecl CgGlobalsMP::GetLocalClientGlobals(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -659,7 +667,7 @@ CgGlobalsMP * __cdecl CgGlobalsMP::GetLocalClientGlobals(LocalClientNum_t param_
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  return (CgGlobalsMP *)cg_t::ms_cgArray[(int)param_1];
+  return (CgGlobalsMP *)cg_t::ms_cgArray[(int)localClientNum];
 }
 
 
@@ -754,7 +762,7 @@ bool __cdecl CG_CalloutMarkerPing_SystemActive(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t localClientNum)
 
 {
   CG_CalloutMarkerPingData *pCVar1;
@@ -766,36 +774,37 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
   uint local_res8 [2];
   
   pSVar5 = (ScriptableDef *)0x0;
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex = 0x7ff;
   lVar6 = 0x35;
-  s_calloutMarkerPingData[(int)param_1].pingLookAtViewIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex = 0xffffffff;
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = -1;
-  s_calloutMarkerPingData[(int)param_1].squadMateCount = 0;
-  s_calloutMarkerPingData[(int)param_1].squadMateAliveCount = 0;
-  s_calloutMarkerPingData[(int)param_1].predicted.view = (CalloutMarkerPingView)0x0;
-  pCVar1 = s_calloutMarkerPingData + (int)param_1;
+  s_calloutMarkerPingData[(int)localClientNum].pingLookAtViewIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex = 0xffffffff;
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex = -1;
+  s_calloutMarkerPingData[(int)localClientNum].squadMateCount = 0;
+  s_calloutMarkerPingData[(int)localClientNum].squadMateAliveCount = 0;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view = (CalloutMarkerPingView)0x0;
+  pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
   (pCVar1->predicted).pool = CONST_CALLOUT_POOL_ID_NAVIGATION;
   (pCVar1->predicted).feedbackViewIndex = '\0';
   *(undefined2 *)&(pCVar1->predicted).field_0xa = 0;
   (pCVar1->predicted).createdTime = 0;
-  s_calloutMarkerPingData[(int)param_1].predicted.sentToServerTime = 0;
-  s_calloutMarkerPingData[(int)param_1].predicted.sentToServerSequence = 0;
-  *(undefined8 *)&s_calloutMarkerPingData[(int)param_1].predicted.isTentative = 0;
-  *(undefined8 *)((longlong)&s_calloutMarkerPingData[(int)param_1].predictedPrev.view + 4) = 0;
-  s_calloutMarkerPingData[(int)param_1].predictedPrev.createdTime = 0;
-  s_calloutMarkerPingData[(int)param_1].predictedPrev.sentToServerTime = 0;
-  pCVar1 = s_calloutMarkerPingData + (int)param_1;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerTime = 0;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerSequence = 0;
+  *(undefined8 *)&s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative = 0;
+  *(undefined8 *)((longlong)&s_calloutMarkerPingData[(int)localClientNum].predictedPrev.view + 4) =
+       0;
+  s_calloutMarkerPingData[(int)localClientNum].predictedPrev.createdTime = 0;
+  s_calloutMarkerPingData[(int)localClientNum].predictedPrev.sentToServerTime = 0;
+  pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
   (pCVar1->predictedPrev).sentToServerSequence = 0;
   (pCVar1->predictedPrev).isTentative = false;
   (pCVar1->predictedPrev).isDoubleTap = false;
   (pCVar1->predictedPrev).isMarkedForDeletion = false;
   (pCVar1->predictedPrev).sentToServer = false;
-  pbVar3 = &s_calloutMarkerPingData[(int)param_1].markers[0].newsFeedPending;
-  s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].lastPredictedViewIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].lastPredictedPool = CONST_CALLOUT_POOL_INVALID;
+  pbVar3 = &s_calloutMarkerPingData[(int)localClientNum].markers[0].newsFeedPending;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].lastPredictedViewIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].lastPredictedPool = CONST_CALLOUT_POOL_INVALID;
   do {
     ((CG_CalloutMarkerPingView *)(pbVar3 + -4))->lastTimeChangedFeedback = 0;
     *pbVar3 = false;
@@ -819,7 +828,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_fulton_mp = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_equip_fulton_mp = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -834,7 +843,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_military_ammo_restock = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_military_ammo_restock = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -849,7 +858,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_propaneJar = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_equip_gascan_propaneJar = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -864,7 +873,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_neurotoxinJar = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_equip_gascan_neurotoxinJar = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -879,7 +888,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_killstreak_CUAV = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_killstreak_CUAV = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -894,7 +903,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_cargotrain = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_cargotrain = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -909,7 +918,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_cargotrain_engine = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_cargotrain_engine = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     pSVar4 = pSVar5;
     if (bVar2) {
@@ -925,7 +934,7 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_br_train_locomotive = pSVar4;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_br_train_locomotive = pSVar4;
     bVar2 = NetConstStrings_AreStringsLoaded();
     if (bVar2) {
       bVar2 = NetConstStrings_GetIndexFromName
@@ -940,13 +949,13 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
                       );
       }
     }
-    s_calloutMarkerPingData[(int)param_1].scriptableDef_br_train_flatbed = pSVar5;
+    s_calloutMarkerPingData[(int)localClientNum].scriptableDef_br_train_flatbed = pSVar5;
     NetConstStrings_GetIndexPlusOneFromName
               (NETCONSTSTRINGTYPE_XMODEL,"offhand_wm_container_gas_tank_01",
-               &s_calloutMarkerPingData[(int)param_1].xmodelIndexForPropaneJar);
+               &s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForPropaneJar);
     NetConstStrings_GetIndexPlusOneFromName
               (NETCONSTSTRINGTYPE_XMODEL,"offhand_wm_container_gas_tank_02",
-               &s_calloutMarkerPingData[(int)param_1].xmodelIndexForNeurotoxinJar);
+               &s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForNeurotoxinJar);
   }
   return;
 }
@@ -962,25 +971,27 @@ void __cdecl CG_CalloutMarkerPing_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Cbuf_AddText(LocalClientNum_t param_1,char *param_2)
+void __cdecl Cbuf_AddText(LocalClientNum_t localClientNum,char *text)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  if (s_cmd_textArray + (int)param_1 == (CmdText *)0x0) {
+  if (s_cmd_textArray + (int)localClientNum == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                        ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CBUF);
-  iVar1 = strlen_noncrt(param_2);
-  if (s_cmd_textArray[(int)param_1].cmdsize + iVar1 < s_cmd_textArray[(int)param_1].maxsize) {
-    memcpy_noncrt(s_cmd_textArray[(int)param_1].data + s_cmd_textArray[(int)param_1].cmdsize,param_2
-                  ,(longlong)(iVar1 + 1));
-    s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar1;
-    psVar2 = ScriptContext_Server();
-    Scr_MonitorCommand(psVar2,param_2);
+  iVar1 = strlen_noncrt(text);
+  if (s_cmd_textArray[(int)localClientNum].cmdsize + iVar1 <
+      s_cmd_textArray[(int)localClientNum].maxsize) {
+    memcpy_noncrt(s_cmd_textArray[(int)localClientNum].data +
+                  s_cmd_textArray[(int)localClientNum].cmdsize,text,(longlong)(iVar1 + 1));
+    s_cmd_textArray[(int)localClientNum].cmdsize =
+         s_cmd_textArray[(int)localClientNum].cmdsize + iVar1;
+    scrContext = ScriptContext_Server();
+    Scr_MonitorCommand(scrContext,text);
   }
   else {
     Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -1008,7 +1019,7 @@ void __cdecl Cbuf_AddText(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_IsInPrematch(LocalClientNum_t param_1)
+bool __cdecl CG_CalloutMarkerPing_IsInPrematch(LocalClientNum_t localClientNum)
 
 {
   GameModeType GVar1;
@@ -1018,8 +1029,8 @@ bool __cdecl CG_CalloutMarkerPing_IsInPrematch(LocalClientNum_t param_1)
   
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != CP) {
-    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    pOVar3 = CG_Omnvar_GetData(param_1,pCVar2->m_omnvarIndexScriptableLootHide);
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pOVar3 = CG_Omnvar_GetData(localClientNum,pCVar2->m_omnvarIndexScriptableLootHide);
     pOVar4 = BG_Omnvar_GetDef(pCVar2->m_omnvarIndexScriptableLootHide);
     if (pOVar4 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1046,32 +1057,32 @@ bool __cdecl CG_CalloutMarkerPing_IsInPrematch(LocalClientNum_t param_1)
 
 // 1403CA780  CG_GetPoseOrigin  (cgame/cg_pose.h:378)
 
-void __cdecl CG_GetPoseOrigin(cpose_t *param_1,vec3_t *param_2)
+void __cdecl CG_GetPoseOrigin(cpose_t *pose,vec3_t *outOrigin)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var3;
   
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var3 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-  (*p_Var3)((vec4_t *)&(param_1->origin).origin,param_2);
-  if (param_1->isPosePrecise != '\0') {
-    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[0]));
-    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[1]));
-    param_2->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
-    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[2]));
-    param_2->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
-    param_2->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
+  p_Var3 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+  (*p_Var3)((vec4_t *)&(pose->origin).origin,outOrigin);
+  if (pose->isPosePrecise != '\0') {
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[0]));
+    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[1]));
+    outOrigin->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[2]));
+    outOrigin->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
+    outOrigin->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
   }
   return;
 }
@@ -1084,7 +1095,7 @@ void __cdecl CG_GetPoseOrigin(cpose_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-CgVehicleSystem * __cdecl CgVehicleSystem::GetVehicleSystem(LocalClientNum_t param_1)
+CgVehicleSystem * __cdecl CgVehicleSystem::GetVehicleSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -1094,20 +1105,20 @@ CgVehicleSystem * __cdecl CgVehicleSystem::GetVehicleSystem(LocalClientNum_t par
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+  if (ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                        ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n");
   }
-  return ms_vehicleSystemArray[(int)param_1];
+  return ms_vehicleSystemArray[(int)localClientNum];
 }
 
 
@@ -1119,13 +1130,13 @@ CgVehicleSystem * __cdecl CgVehicleSystem::GetVehicleSystem(LocalClientNum_t par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_IsEntityAlive(LocalClientNum_t param_1,short param_2)
+bool __cdecl CG_CalloutMarkerPing_IsEntityAlive(LocalClientNum_t localClientNum,short entNum)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   
-  pcVar2 = CG_GetEntity(param_1,(int)param_2);
+  pcVar2 = CG_GetEntity(localClientNum,(int)entNum);
   if ((pcVar2->flags & 1) != 0) {
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(&(pcVar2->nextState).lerp,ACTIVE,0x11);
@@ -1159,28 +1170,28 @@ bool __cdecl CG_CalloutMarkerPing_IsEntityAlive(LocalClientNum_t param_1,short p
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 CompassVehicleMedia * __cdecl
-CG_CalloutMarkerPing_GetVehicleMedia(LocalClientNum_t param_1,short param_2)
+CG_CalloutMarkerPing_GetVehicleMedia(LocalClientNum_t localClientNum,short entNum)
 
 {
   bool bVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar3;
+  VehicleClient *pVVar2;
   
-  if (1 < (ushort)(param_2 - 0x7feU)) {
-    pcVar2 = CG_GetEntity(param_1,(int)param_2);
-    if (pcVar2 != (centity_t *)0x0) {
-      bVar1 = BG_IsVehicleEntity(&pcVar2->nextState);
+  if (1 < (ushort)(entNum - 0x7feU)) {
+    cent = CG_GetEntity(localClientNum,(int)entNum);
+    if (cent != (centity_t *)0x0) {
+      bVar1 = BG_IsVehicleEntity(&cent->nextState);
       if (bVar1) {
-        this = CgVehicleSystem::GetVehicleSystem(param_1);
+        this = CgVehicleSystem::GetVehicleSystem(localClientNum);
         if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                              ,0x1f7,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
         }
-        pVVar3 = CgVehicleSystem::GetClientSafeConst(this,pcVar2);
-        if (pVVar3 != (VehicleClient *)0x0) {
-          if (0x7f < (uint)pVVar3->defIndex) {
+        pVVar2 = CgVehicleSystem::GetClientSafeConst(this,cent);
+        if (pVVar2 != (VehicleClient *)0x0) {
+          if (0x7f < (uint)pVVar2->defIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                ,0x1fe,ASSERT_TYPE_ASSERT,
@@ -1188,7 +1199,7 @@ CG_CalloutMarkerPing_GetVehicleMedia(LocalClientNum_t param_1,short param_2)
                                "vehicleClient->defIndex doesn\'t index MAX_VEHICLE_DEF_GAME_CACHE\n\t%i not in [0, %i)"
                               );
           }
-          return cgMedia.compass.vehicleMediaArray + pVVar3->defIndex;
+          return cgMedia.compass.vehicleMediaArray + pVVar2->defIndex;
         }
       }
     }
@@ -1208,7 +1219,7 @@ CG_CalloutMarkerPing_GetVehicleMedia(LocalClientNum_t param_1,short param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-CgCompassSystemMP * __cdecl CgCompassSystemMP::GetCompassSystemMP(LocalClientNum_t param_1)
+CgCompassSystemMP * __cdecl CgCompassSystemMP::GetCompassSystemMP(LocalClientNum_t localClientNum)
 
 {
   if (CgCompassSystem::ms_allocatedType != MP) {
@@ -1218,20 +1229,20 @@ CgCompassSystemMP * __cdecl CgCompassSystemMP::GetCompassSystemMP(LocalClientNum
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -1243,18 +1254,18 @@ CgCompassSystemMP * __cdecl CgCompassSystemMP::GetCompassSystemMP(LocalClientNum
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 GfxImage * __cdecl
-CG_CalloutMarkerPing_GetIconForNetConstString(LocalClientNum_t param_1,uint param_2)
+CG_CalloutMarkerPing_GetIconForNetConstString(LocalClientNum_t localClientNum,uint ncsIndex)
 
 {
   bool bVar1;
   GfxImage *pGVar2;
   char *local_res18 [2];
   
-  if (param_2 != 0) {
+  if (ncsIndex != 0) {
     bVar1 = NetConstStrings_AreStringsLoaded();
     if (bVar1) {
       bVar1 = NetConstStrings_GetNameFromIndexPlusOne
-                        (NETCONSTSTRINGTYPE_OBJECTIVEICON,param_2,local_res18);
+                        (NETCONSTSTRINGTYPE_OBJECTIVEICON,ncsIndex,local_res18);
       if (bVar1) {
         pGVar2 = Image_Register(local_res18[0],IMAGE_TRACK_HUD);
         return pGVar2;
@@ -1273,7 +1284,7 @@ CG_CalloutMarkerPing_GetIconForNetConstString(LocalClientNum_t param_1,uint para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-CgCompassSystem * __cdecl CgCompassSystem::GetCompassSystem(LocalClientNum_t param_1)
+CgCompassSystem * __cdecl CgCompassSystem::GetCompassSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -1283,20 +1294,20 @@ CgCompassSystem * __cdecl CgCompassSystem::GetCompassSystem(LocalClientNum_t par
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x240,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x241,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return ms_compassSystemArray[(int)param_1];
+  return ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -1329,7 +1340,8 @@ CgCompassSystem * __cdecl CgCompassSystem::GetCompassSystem(LocalClientNum_t par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 GfxImage * __cdecl
-CG_CalloutMarkerPing_GetIconForVehicle(LocalClientNum_t param_1,short param_2,CompassType param_3)
+CG_CalloutMarkerPing_GetIconForVehicle
+          (LocalClientNum_t localClientNum,short entNum,CompassType compassType)
 
 {
   objectiveState_t oVar1;
@@ -1341,20 +1353,20 @@ CG_CalloutMarkerPing_GetIconForVehicle(LocalClientNum_t param_1,short param_2,Co
   longlong lVar7;
   bool bVar8;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar6 = 0;
   lVar7 = 0;
   pOVar3 = (pcVar2->predictedPlayerState).objectives;
   do {
-    if (pOVar3->entNum[0] == (int)param_2) {
+    if (pOVar3->entNum[0] == (int)entNum) {
       if (iVar6 != -1) {
-        pcVar2 = CG_GetLocalClientGlobals(param_1);
-        bVar8 = (param_3 & ~COMPASS_TYPE_TACMAP) == COMPASS_TYPE_PARTIAL;
+        pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+        bVar8 = (compassType & ~COMPASS_TYPE_TACMAP) == COMPASS_TYPE_PARTIAL;
         oVar1 = (pcVar2->predictedPlayerState).objectives[iVar6].state;
         if ((((oVar1 == OBJST_ACTIVE) || (oVar1 == OBJST_CURRENT)) && (bVar8)) ||
            (((oVar1 - OBJST_INVISIBLE & 0xfd) == 0 && (!bVar8)))) {
           pGVar4 = CG_CalloutMarkerPing_GetIconForNetConstString
-                             (param_1,(pcVar2->predictedPlayerState).objectives[iVar6].icon);
+                             (localClientNum,(pcVar2->predictedPlayerState).objectives[iVar6].icon);
           return pGVar4;
         }
       }
@@ -1364,7 +1376,7 @@ CG_CalloutMarkerPing_GetIconForVehicle(LocalClientNum_t param_1,short param_2,Co
     lVar7 = lVar7 + 1;
     pOVar3 = pOVar3 + 1;
   } while (lVar7 < 0x20);
-  pCVar5 = CG_CalloutMarkerPing_GetVehicleMedia(param_1,param_2);
+  pCVar5 = CG_CalloutMarkerPing_GetVehicleMedia(localClientNum,entNum);
   pGVar4 = cgMedia.compass.calloutMarkerPing_Vehicle;
   if ((pCVar5 != (CompassVehicleMedia *)0x0) && (pCVar5->pingIcon != (Material *)0x0)) {
     pGVar4 = pCVar5->pingIcon->textureTable->image;
@@ -1382,7 +1394,7 @@ CG_CalloutMarkerPing_GetIconForVehicle(LocalClientNum_t param_1,short param_2,Co
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CgCompassSystemBR * __cdecl
-CgCompassSystem::GetCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t param_1)
+CgCompassSystem::GetCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != MP) {
@@ -1392,20 +1404,20 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t para
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemBR *)ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemBR *)ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -1421,7 +1433,7 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CgCompassSystemMP * __cdecl
-CgCompassSystem::GetCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t param_1)
+CgCompassSystem::GetCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != MP) {
@@ -1431,20 +1443,20 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t para
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemMP *)ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemMP *)ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -1472,19 +1484,19 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t para
 
 GfxImage * __cdecl
 CG_CalloutMarkerPing_GetIconForGascan_Entity
-          (LocalClientNum_t param_1,int param_2,CompassType param_3)
+          (LocalClientNum_t localClientNum,int entNum,CompassType compassType)
 
 {
   uint uVar1;
   centity_t *pcVar2;
   
-  pcVar2 = CG_GetEntity(param_1,param_2);
+  pcVar2 = CG_GetEntity(localClientNum,entNum);
   if ((pcVar2 != (centity_t *)0x0) && ((pcVar2->flags & 1) != 0)) {
     uVar1 = (pcVar2->nextState).lerp.u.anonymous.data[1];
-    if (uVar1 == s_calloutMarkerPingData[(int)param_1].xmodelIndexForPropaneJar) {
+    if (uVar1 == s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForPropaneJar) {
       return cgMedia.compass.calloutMarkerPing_PropaneJar;
     }
-    if (uVar1 == s_calloutMarkerPingData[(int)param_1].xmodelIndexForNeurotoxinJar) {
+    if (uVar1 == s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForNeurotoxinJar) {
       return cgMedia.compass.calloutMarkerPing_NeurotoxinJar;
     }
   }
@@ -1514,19 +1526,21 @@ CG_CalloutMarkerPing_GetIconForGascan_Entity
 
 GfxImage * __cdecl
 CG_CalloutMarkerPing_GetIconForGascan_Scriptable
-          (LocalClientNum_t param_1,int param_2,CompassType param_3)
+          (LocalClientNum_t localClientNum,int index,CompassType compassType)
 
 {
   ScriptableDef *pSVar1;
   ScriptableInstanceContextSecure *pSVar2;
   
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,index);
   pSVar1 = pSVar2->def;
   if (pSVar1 != (ScriptableDef *)0x0) {
-    if (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_propaneJar) {
+    if (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_equip_gascan_propaneJar
+       ) {
       return cgMedia.compass.calloutMarkerPing_PropaneJar;
     }
-    if (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_neurotoxinJar) {
+    if (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].
+                  scriptableDef_equip_gascan_neurotoxinJar) {
       return cgMedia.compass.calloutMarkerPing_NeurotoxinJar;
     }
   }
@@ -1555,95 +1569,97 @@ CG_CalloutMarkerPing_GetIconForGascan_Scriptable
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 GfxImage * __cdecl
-CG_CalloutMarkerPing_GetIconForScriptable(LocalClientNum_t param_1,uint param_2,CompassType param_3)
+CG_CalloutMarkerPing_GetIconForScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex,CompassType compassType)
 
 {
   objectiveState_t oVar1;
   ushort uVar2;
-  GfxPixelFormat GVar3;
-  bool bVar4;
-  uchar uVar5;
-  GfxImage *pGVar6;
-  BG_SpawnGroup_Loot_ItemDef *pBVar7;
-  GfxImage *pGVar8;
-  ScriptableInstanceContextSecure *pSVar9;
+  GfxPixelFormat index;
+  bool bVar3;
+  uchar objectiveIndex;
+  GfxImage *pGVar4;
+  BG_SpawnGroup_Loot_ItemDef *itemDef;
+  GfxImage *pGVar5;
+  ScriptableInstanceContextSecure *pSVar6;
   BgWeaponMap *this;
-  Weapon *pWVar10;
-  WeaponCompleteDef *pWVar11;
-  longlong lVar12;
-  BgWeaponHandle BVar13;
-  GfxImage *pGVar14;
-  vec3_t *pvVar15;
+  Weapon *r_weapon;
+  WeaponCompleteDef *pWVar7;
+  longlong lVar8;
+  BgWeaponHandle handle;
+  GfxImage *pGVar9;
+  vec3_t *pvVar10;
   char *local_res20;
   vec3_t local_30 [2];
   
-  pGVar14 = (GfxImage *)0x0;
-  bVar4 = ScriptableCl_ObjectiveActiveForInstance(param_1,param_2);
-  pGVar6 = pGVar14;
-  if (bVar4) {
-    uVar5 = ScriptableCl_ObjectiveGetForInstance(param_1,param_2);
-    pGVar6 = (GfxImage *)ScriptableCl_ObjectiveGet(param_1,uVar5,local_30);
-    if (pGVar6 == (GfxImage *)0x0) {
+  pGVar9 = (GfxImage *)0x0;
+  bVar3 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
+  pGVar4 = pGVar9;
+  if (bVar3) {
+    objectiveIndex = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+    pGVar4 = (GfxImage *)ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,local_30);
+    if (pGVar4 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x2e8,ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (((((byte)(*(ObjectiveFlags *)&pGVar6->name >> 0xd) & 1) == 0) &&
-        (((oVar1 = *(objectiveState_t *)((longlong)&pGVar6->name + 2), oVar1 == OBJST_ACTIVE ||
-          (oVar1 == OBJST_CURRENT)) && ((param_3 & ~COMPASS_TYPE_TACMAP) == COMPASS_TYPE_PARTIAL))))
-       || ((pGVar6->format == GFX_PF_INVALID || (*(bool *)&pGVar6->packedAtlasData == false)))) {
-      pvVar15 = local_30;
-      for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-        *(undefined1 *)pvVar15 = 0;
-        pvVar15 = (vec3_t *)((longlong)pvVar15 + 1);
+    if (((((byte)(*(ObjectiveFlags *)&pGVar4->name >> 0xd) & 1) == 0) &&
+        (((oVar1 = *(objectiveState_t *)((longlong)&pGVar4->name + 2), oVar1 == OBJST_ACTIVE ||
+          (oVar1 == OBJST_CURRENT)) &&
+         ((compassType & ~COMPASS_TYPE_TACMAP) == COMPASS_TYPE_PARTIAL)))) ||
+       ((pGVar4->format == GFX_PF_INVALID || (*(bool *)&pGVar4->packedAtlasData == false)))) {
+      pvVar10 = local_30;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar10 = 0;
+        pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
       }
       return (GfxImage *)0x0;
     }
-    pvVar15 = local_30;
-    for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-      *(undefined1 *)pvVar15 = 0;
-      pvVar15 = (vec3_t *)((longlong)pvVar15 + 1);
+    pvVar10 = local_30;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar10 = 0;
+      pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
     }
   }
-  pBVar7 = ScriptableCl_GetLootItemDef(param_1,param_2);
-  if (pBVar7 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-    pGVar8 = cgMedia.compass.calloutMarkerPing_Loot_Generic;
-    if (((pGVar6 != (GfxImage *)0x0) &&
-        (GVar3 = pGVar6->format, pGVar8 = pGVar14, GVar3 != GFX_PF_INVALID)) &&
-       ((bVar4 = NetConstStrings_AreStringsLoaded(), bVar4 &&
-        (bVar4 = NetConstStrings_GetNameFromIndexPlusOne
-                           (NETCONSTSTRINGTYPE_OBJECTIVEICON,GVar3,&local_res20), bVar4)))) {
-      pGVar8 = Image_Register(local_res20,IMAGE_TRACK_HUD);
+  itemDef = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
+  if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+    pGVar5 = cgMedia.compass.calloutMarkerPing_Loot_Generic;
+    if (((pGVar4 != (GfxImage *)0x0) &&
+        (index = pGVar4->format, pGVar5 = pGVar9, index != GFX_PF_INVALID)) &&
+       ((bVar3 = NetConstStrings_AreStringsLoaded(), bVar3 &&
+        (bVar3 = NetConstStrings_GetNameFromIndexPlusOne
+                           (NETCONSTSTRINGTYPE_OBJECTIVEICON,index,&local_res20), bVar3)))) {
+      pGVar5 = Image_Register(local_res20,IMAGE_TRACK_HUD);
     }
   }
   else {
-    bVar4 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(pBVar7);
-    if (bVar4) {
-      pSVar9 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-      uVar2 = pSVar9->extraPayload;
-      this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      BVar13.m_mapEntryId._2_2_ = 0;
-      BVar13.m_mapEntryId._0_2_ = uVar2;
-      pWVar10 = BgWeaponMap::GetWeapon(this,BVar13);
-      pWVar11 = BG_WeaponCompleteDef(pWVar10,false);
-      if (pWVar11->killIconMat != (Material *)0x0) {
-        return pWVar11->killIconMat->textureTable->image;
+    bVar3 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(itemDef);
+    if (bVar3) {
+      pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+      uVar2 = pSVar6->extraPayload;
+      this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      handle.m_mapEntryId._2_2_ = 0;
+      handle.m_mapEntryId._0_2_ = uVar2;
+      r_weapon = BgWeaponMap::GetWeapon(this,handle);
+      pWVar7 = BG_WeaponCompleteDef(r_weapon,false);
+      if (pWVar7->killIconMat != (Material *)0x0) {
+        return pWVar7->killIconMat->textureTable->image;
       }
     }
-    pGVar8 = pBVar7->icon;
-    if (pBVar7->icon == (GfxImage *)0x0) {
-      if (pGVar6 == (GfxImage *)0x0) {
+    pGVar5 = itemDef->icon;
+    if (itemDef->icon == (GfxImage *)0x0) {
+      if (pGVar4 == (GfxImage *)0x0) {
         Com_PrintWarning(0xd,
                          "CG_CalloutMarkerPing_GetIconForScriptable: Loot item %s does not have an icon.\n"
                         );
-        pGVar8 = cgMedia.compass.calloutMarkerPing_Loot_Generic;
+        pGVar5 = cgMedia.compass.calloutMarkerPing_Loot_Generic;
       }
       else {
-        pGVar8 = CG_CalloutMarkerPing_GetIconForNetConstString(param_1,pGVar6->format);
+        pGVar5 = CG_CalloutMarkerPing_GetIconForNetConstString(localClientNum,pGVar4->format);
       }
     }
   }
-  return pGVar8;
+  return pGVar5;
 }
 
 
@@ -1665,11 +1681,11 @@ CG_CalloutMarkerPing_GetIconForScriptable(LocalClientNum_t param_1,uint param_2,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-GfxImage * __cdecl CG_CalloutMarkerPing_GetIconForRequest(uchar param_1)
+GfxImage * __cdecl CG_CalloutMarkerPing_GetIconForRequest(uchar inventorySlot)
 
 {
-  if (param_1 < 10) {
-    switch(param_1) {
+  if (inventorySlot < 10) {
+    switch(inventorySlot) {
     case '\0':
       return cgMedia.compass.calloutMarkerPing_SlotPlunder;
     case '\x01':
@@ -1726,28 +1742,29 @@ GfxImage * __cdecl CG_CalloutMarkerPing_GetIconForRequest(uchar param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_GetColorForLoot(LocalClientNum_t param_1,uint param_2,vec4_t *param_3)
+CG_CalloutMarkerPing_GetColorForLoot
+          (LocalClientNum_t localClientNum,uint scriptableIndex,vec4_t *out_color)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   BG_SpawnGroup_Loot_ItemDef *pBVar3;
   
-  pBVar3 = ScriptableCl_GetLootItemDef(param_1,param_2);
+  pBVar3 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
   if (pBVar3 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-    uVar2 = ScriptableCl_GetLootItemRarityColor(param_1,(uint)pBVar3->rarity);
+    uVar2 = ScriptableCl_GetLootItemRarityColor(localClientNum,(uint)pBVar3->rarity);
     auVar1 = vpmovzxbd_avx(ZEXT416(uVar2));
     auVar1 = vcvtdq2ps_avx(auVar1);
-    param_3->v[0] = auVar1._0_4_ * 0.003921569;
-    param_3->v[1] = auVar1._4_4_ * 0.003921569;
-    param_3->v[2] = auVar1._8_4_ * 0.003921569;
-    param_3->v[3] = auVar1._12_4_ * 0.003921569;
+    out_color->v[0] = auVar1._0_4_ * 0.003921569;
+    out_color->v[1] = auVar1._4_4_ * 0.003921569;
+    out_color->v[2] = auVar1._8_4_ * 0.003921569;
+    out_color->v[3] = auVar1._12_4_ * 0.003921569;
     return;
   }
-  param_3->v[0] = 1.0;
-  param_3->v[1] = 1.0;
-  param_3->v[2] = 1.0;
-  param_3->v[3] = 1.0;
+  out_color->v[0] = 1.0;
+  out_color->v[1] = 1.0;
+  out_color->v[2] = 1.0;
+  out_color->v[3] = 1.0;
   return;
 }
 
@@ -1757,11 +1774,11 @@ CG_CalloutMarkerPing_GetColorForLoot(LocalClientNum_t param_1,uint param_2,vec4_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-float __cdecl CG_CalloutMarkerPing_GetAspectRatioForIcon(GfxImage *param_1)
+float __cdecl CG_CalloutMarkerPing_GetAspectRatioForIcon(GfxImage *icon)
 
 {
-  if ((param_1 != (GfxImage *)0x0) && (param_1->height != 0)) {
-    return (float)param_1->width / (float)param_1->height;
+  if ((icon != (GfxImage *)0x0) && (icon->height != 0)) {
+    return (float)icon->width / (float)icon->height;
   }
   return 1.0;
 }
@@ -1787,68 +1804,69 @@ float __cdecl CG_CalloutMarkerPing_GetAspectRatioForIcon(GfxImage *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-CG_CalloutMarkerPing_GetAspectRatioForScriptable(LocalClientNum_t param_1,uint param_2)
+CG_CalloutMarkerPing_GetAspectRatioForScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ushort uVar1;
   bool bVar2;
-  uchar uVar3;
-  ObjectiveSettings *pOVar4;
-  GfxImage *pGVar5;
-  BG_SpawnGroup_Loot_ItemDef *pBVar6;
-  ScriptableInstanceContextSecure *pSVar7;
+  uchar objectiveIndex;
+  ObjectiveSettings *pOVar3;
+  GfxImage *pGVar4;
+  BG_SpawnGroup_Loot_ItemDef *itemDef;
+  ScriptableInstanceContextSecure *pSVar5;
   BgWeaponMap *this;
-  Weapon *pWVar8;
-  longlong lVar9;
-  BgWeaponHandle BVar10;
-  vec3_t *pvVar11;
-  float fVar12;
+  Weapon *r_weapon;
+  longlong lVar6;
+  BgWeaponHandle handle;
+  vec3_t *pvVar7;
+  float fVar8;
   char *local_res18 [2];
   vec3_t local_20 [2];
   
-  bVar2 = ScriptableCl_ObjectiveActiveForInstance(param_1,param_2);
+  bVar2 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
   if (!bVar2) {
-    pBVar6 = ScriptableCl_GetLootItemDef(param_1,param_2);
-    if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      bVar2 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(pBVar6);
+    itemDef = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
+    if (itemDef != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+      bVar2 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(itemDef);
       if (bVar2) {
-        pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-        uVar1 = pSVar7->extraPayload;
-        this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        BVar10.m_mapEntryId._2_2_ = 0;
-        BVar10.m_mapEntryId._0_2_ = uVar1;
-        pWVar8 = BgWeaponMap::GetWeapon(this,BVar10);
-        BG_WeaponCompleteDef(pWVar8,false);
+        pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+        uVar1 = pSVar5->extraPayload;
+        this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        handle.m_mapEntryId._2_2_ = 0;
+        handle.m_mapEntryId._0_2_ = uVar1;
+        r_weapon = BgWeaponMap::GetWeapon(this,handle);
+        BG_WeaponCompleteDef(r_weapon,false);
       }
-      pGVar5 = pBVar6->icon;
-      if ((pGVar5 != (GfxImage *)0x0) && (pGVar5->height != 0)) {
-        return (float)pGVar5->width / (float)pGVar5->height;
+      pGVar4 = itemDef->icon;
+      if ((pGVar4 != (GfxImage *)0x0) && (pGVar4->height != 0)) {
+        return (float)pGVar4->width / (float)pGVar4->height;
       }
     }
     return 1.0;
   }
-  uVar3 = ScriptableCl_ObjectiveGetForInstance(param_1,param_2);
-  pOVar4 = ScriptableCl_ObjectiveGet(param_1,uVar3,local_20);
-  if (pOVar4 != (ObjectiveSettings *)0x0) {
+  objectiveIndex = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+  pOVar3 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,local_20);
+  if (pOVar3 != (ObjectiveSettings *)0x0) {
     bVar2 = NetConstStrings_AreStringsLoaded();
     if (bVar2) {
       bVar2 = NetConstStrings_GetNameFromIndexPlusOne
-                        (NETCONSTSTRINGTYPE_OBJECTIVEICON,pOVar4->icon,local_res18);
+                        (NETCONSTSTRINGTYPE_OBJECTIVEICON,pOVar3->icon,local_res18);
       if (bVar2) {
-        pGVar5 = Image_Register(local_res18[0],IMAGE_TRACK_HUD);
-        fVar12 = CG_CalloutMarkerPing_GetAspectRatioForIcon(pGVar5);
+        pGVar4 = Image_Register(local_res18[0],IMAGE_TRACK_HUD);
+        fVar8 = CG_CalloutMarkerPing_GetAspectRatioForIcon(pGVar4);
         goto LAB_1403c0283;
       }
     }
   }
-  fVar12 = 1.0;
+  fVar8 = 1.0;
 LAB_1403c0283:
-  pvVar11 = local_20;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar11 = 0;
-    pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
+  pvVar7 = local_20;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
   }
-  return fVar12;
+  return fVar8;
 }
 
 
@@ -1873,7 +1891,7 @@ LAB_1403c0283:
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
 CalloutMarkerPingType __cdecl
-CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t param_1,uint param_2)
+CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableDef *pSVar1;
@@ -1888,28 +1906,31 @@ CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t param_1,uint param_2)
   vec3_t *pvVar10;
   vec3_t local_30 [2];
   
-  pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   pSVar1 = pSVar5->def;
   if (pSVar1 != (ScriptableDef *)0x0) {
-    if (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_fulton_mp) {
+    if (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_equip_fulton_mp) {
       return FULTON;
     }
-    if (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_military_ammo_restock) {
+    if (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_military_ammo_restock)
+    {
       return AMMO_RESTOCK;
     }
-    if ((pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_propaneJar) ||
-       (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_equip_gascan_neurotoxinJar)) {
+    if ((pSVar1 == s_calloutMarkerPingData[(int)localClientNum].
+                   scriptableDef_equip_gascan_propaneJar) ||
+       (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].
+                  scriptableDef_equip_gascan_neurotoxinJar)) {
       return GASCAN_SCRIPTABLE;
     }
-    if (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_killstreak_CUAV) {
+    if (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_killstreak_CUAV) {
       return CUAV;
     }
     if ((pSVar1->flags & 0x180000U) != 0) {
       return DOOR;
     }
-    pBVar6 = ScriptableCl_GetLootItemDef(param_1,param_2);
+    pBVar6 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
     if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      pBVar7 = ScriptableCl_GetLootTable(param_1);
+      pBVar7 = ScriptableCl_GetLootTable(localClientNum);
       uVar4 = pBVar6->type;
       if (uVar4 == pBVar7->itemTypeIndexTablet) {
         return TABLET;
@@ -1921,21 +1942,21 @@ CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t param_1,uint param_2)
         return ATTRACTION;
       }
       if (uVar4 == pBVar7->itemTypeIndexCache) {
-        bVar2 = ScriptableCl_IsScriptableUsable(param_1,param_2,(uint *)0x0);
+        bVar2 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,(uint *)0x0);
         if (!bVar2) {
           return OPEN_CACHE;
         }
-        SVar3 = ScriptableCl_GetLinkType(param_1,param_2);
+        SVar3 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
         if (SVar3 == SCRIPTABLE_LINK_ENTITY) {
           return INVALID;
         }
       }
       return LOOT;
     }
-    bVar2 = ScriptableCl_ObjectiveActiveForInstance(param_1,param_2);
+    bVar2 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
     if (bVar2) {
-      uVar4 = ScriptableCl_ObjectiveGetForInstance(param_1,param_2);
-      pOVar8 = ScriptableCl_ObjectiveGet(param_1,uVar4,local_30);
+      uVar4 = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+      pOVar8 = ScriptableCl_ObjectiveGet(localClientNum,uVar4,local_30);
       if ((pOVar8 != (ObjectiveSettings *)0x0) &&
          ((pOVar8->state == OBJST_ACTIVE || (pOVar8->state == OBJST_CURRENT)))) {
         pvVar10 = local_30;
@@ -1951,10 +1972,11 @@ CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t param_1,uint param_2)
         pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
       }
     }
-    if ((((pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_cargotrain) ||
-         (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_cargotrain_engine)) ||
-        (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_br_train_locomotive)) ||
-       (pSVar1 == s_calloutMarkerPingData[(int)param_1].scriptableDef_br_train_flatbed)) {
+    if ((((pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_cargotrain) ||
+         (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_cargotrain_engine))
+        || (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].scriptableDef_br_train_locomotive
+           )) || (pSVar1 == s_calloutMarkerPingData[(int)localClientNum].
+                            scriptableDef_br_train_flatbed)) {
       return NAVIGATION_ENT;
     }
   }
@@ -1996,7 +2018,7 @@ CG_CalloutMarkerPing_ClassifyScriptable(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
 CalloutMarkerPingType __cdecl
-CG_CalloutMarkerPing_ClassifyEntity(LocalClientNum_t param_1,short param_2)
+CG_CalloutMarkerPing_ClassifyEntity(LocalClientNum_t localClientNum,short entNum)
 
 {
   short sVar1;
@@ -2009,72 +2031,73 @@ CG_CalloutMarkerPing_ClassifyEntity(LocalClientNum_t param_1,short param_2)
   char cVar8;
   CalloutMarkerPingType CVar9;
   int iVar10;
-  centity_t *pcVar11;
-  cg_t *pcVar12;
+  centity_t *cent;
+  cg_t *pcVar11;
+  characterInfo_t *pcVar12;
   characterInfo_t *pcVar13;
-  characterInfo_t *pcVar14;
   undefined7 extraout_var;
-  BgWeaponMap *pBVar15;
-  Weapon *pWVar16;
-  WeaponCompleteDef *pWVar17;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponCompleteDef *pWVar14;
   uint local_res10 [2];
   
-  if (1 < (ushort)(param_2 - 0x7feU)) {
-    pcVar11 = CG_GetEntity(param_1,(int)param_2);
-    if ((pcVar11 != (centity_t *)0x0) && ((pcVar11->flags & 1) != 0)) {
-      if ((ushort)((pcVar11->nextState).eType - ET_ITEM) < 2) {
-        pcVar12 = CG_GetLocalClientGlobals(param_1);
-        pcVar13 = CG_GetCharacterInfo(pcVar12,(pcVar12->predictedPlayerState).clientNum);
-        if (((((pcVar13 == (characterInfo_t *)0x0) ||
-              (sVar1 = (pcVar11->nextState).otherEntityNum, sVar1 == 0x7ff)) ||
-             (cVar8 = (**(code **)(*(longlong *)pcVar12 + 0x48))(pcVar12,(int)sVar1), cVar8 == '\0')
-             ) || ((pcVar14 = CG_GetCharacterInfo(pcVar12,(int)(pcVar11->nextState).otherEntityNum),
-                   pcVar14 == (characterInfo_t *)0x0 || (pcVar14->infoValid == 0)))) ||
-           (iVar10._0_1_ = pcVar13->team, iVar10._1_1_ = pcVar13->field_0xd,
-           iVar10._2_2_ = pcVar13->_padding_, iVar5._0_1_ = pcVar14->team,
-           iVar5._1_1_ = pcVar14->field_0xd, iVar5._2_2_ = pcVar14->_padding_, iVar5 != iVar10)) {
+  if (1 < (ushort)(entNum - 0x7feU)) {
+    cent = CG_GetEntity(localClientNum,(int)entNum);
+    if ((cent != (centity_t *)0x0) && ((cent->flags & 1) != 0)) {
+      if ((ushort)((cent->nextState).eType - ET_ITEM) < 2) {
+        pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+        pcVar12 = CG_GetCharacterInfo(pcVar11,(pcVar11->predictedPlayerState).clientNum);
+        if (((((pcVar12 == (characterInfo_t *)0x0) ||
+              (sVar1 = (cent->nextState).otherEntityNum, sVar1 == 0x7ff)) ||
+             (cVar8 = (**(code **)(*(longlong *)pcVar11 + 0x48))(pcVar11,(int)sVar1), cVar8 == '\0')
+             ) || ((pcVar13 = CG_GetCharacterInfo(pcVar11,(int)(cent->nextState).otherEntityNum),
+                   pcVar13 == (characterInfo_t *)0x0 || (pcVar13->infoValid == 0)))) ||
+           (iVar10._0_1_ = pcVar12->team, iVar10._1_1_ = pcVar12->field_0xd,
+           iVar10._2_2_ = pcVar12->_padding_, iVar5._0_1_ = pcVar13->team,
+           iVar5._1_1_ = pcVar13->field_0xd, iVar5._2_2_ = pcVar13->_padding_, iVar5 != iVar10)) {
           return LETHAL;
         }
-        pBVar15 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        if (pBVar15 == (BgWeaponMap *)0x0) {
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                              ,0x428,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        pWVar16 = BG_GetWeaponForEntity(pBVar15,&pcVar11->nextState);
-        if (((pWVar16->weaponIdx != 0) &&
-            (pWVar17 = BG_WeaponCompleteDef(pWVar16,false), pWVar17 != (WeaponCompleteDef *)0x0)) &&
-           (((iVar10 = I_strcmp(pWVar17->szInternalName,"support_box_mp"), iVar10 == 0 ||
-             (((iVar10 = I_strcmp(pWVar17->szInternalName,"armor_box_mp"), iVar10 == 0 ||
-               (iVar10 = I_strcmp(pWVar17->szInternalName,"iw8_armor_marker_cp"), iVar10 == 0)) ||
-              (iVar10 = I_strcmp(pWVar17->szInternalName,"iw8_ammo_marker_cp"), iVar10 == 0)))) ||
-            (iVar10 = I_strcmp(pWVar17->szInternalName,"iw8_health_marker_cp"), iVar10 == 0)))) {
+        r_weapon = BG_GetWeaponForEntity(weaponMap,&cent->nextState);
+        if (((r_weapon->weaponIdx != 0) &&
+            (pWVar14 = BG_WeaponCompleteDef(r_weapon,false), pWVar14 != (WeaponCompleteDef *)0x0))
+           && (((iVar10 = I_strcmp(pWVar14->szInternalName,"support_box_mp"), iVar10 == 0 ||
+                (((iVar10 = I_strcmp(pWVar14->szInternalName,"armor_box_mp"), iVar10 == 0 ||
+                  (iVar10 = I_strcmp(pWVar14->szInternalName,"iw8_armor_marker_cp"), iVar10 == 0))
+                 || (iVar10 = I_strcmp(pWVar14->szInternalName,"iw8_ammo_marker_cp"), iVar10 == 0)))
+                ) || (iVar10 = I_strcmp(pWVar14->szInternalName,"iw8_health_marker_cp"), iVar10 == 0
+                     )))) {
           return SUPPLY_BOX;
         }
       }
       else {
-        bVar6 = BG_IsCharacterEntity(&pcVar11->nextState);
+        bVar6 = BG_IsCharacterEntity(&cent->nextState);
         if (bVar6) {
-          pcVar12 = CG_GetLocalClientGlobals(param_1);
-          pcVar13 = CG_GetCharacterInfo(pcVar12,(pcVar12->predictedPlayerState).clientNum);
-          pcVar14 = CG_GetCharacterInfo(pcVar12,(pcVar11->nextState).clientNum);
-          if (((pcVar13 != (characterInfo_t *)0x0) && (pcVar14 != (characterInfo_t *)0x0)) &&
-             (iVar2._0_1_ = pcVar13->team, iVar2._1_1_ = pcVar13->field_0xd,
-             iVar2._2_2_ = pcVar13->_padding_, iVar3._0_1_ = pcVar14->team,
-             iVar3._1_1_ = pcVar14->field_0xd, iVar3._2_2_ = pcVar14->_padding_, iVar3 != iVar2)) {
+          pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+          pcVar12 = CG_GetCharacterInfo(pcVar11,(pcVar11->predictedPlayerState).clientNum);
+          pcVar13 = CG_GetCharacterInfo(pcVar11,(cent->nextState).clientNum);
+          if (((pcVar12 != (characterInfo_t *)0x0) && (pcVar13 != (characterInfo_t *)0x0)) &&
+             (iVar2._0_1_ = pcVar12->team, iVar2._1_1_ = pcVar12->field_0xd,
+             iVar2._2_2_ = pcVar12->_padding_, iVar3._0_1_ = pcVar13->team,
+             iVar3._1_1_ = pcVar13->field_0xd, iVar3._2_2_ = pcVar13->_padding_, iVar3 != iVar2)) {
             return ENEMY;
           }
         }
         else {
-          bVar6 = BG_IsVehicleEntity(&pcVar11->nextState);
+          bVar6 = BG_IsVehicleEntity(&cent->nextState);
           if (bVar6) {
             return ENTITIES_BEGIN;
           }
-          bVar6 = ScriptableCl_GetIndexForEntity(param_1,pcVar11,local_res10);
+          bVar6 = ScriptableCl_GetIndexForEntity(localClientNum,cent,local_res10);
           if (bVar6) {
-            CVar9 = CG_CalloutMarkerPing_ClassifyScriptable(param_1,local_res10[0]);
+            CVar9 = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum,local_res10[0]);
             if (CVar9 == CUAV) {
-              tVar7 = GetCUAVFriendliness(param_1,(int)param_2);
+              tVar7 = GetCUAVFriendliness(localClientNum,(int)entNum);
               if ((int)CONCAT71(extraout_var,tVar7) != 2) {
                 return CUAV;
               }
@@ -2084,10 +2107,11 @@ CG_CalloutMarkerPing_ClassifyEntity(LocalClientNum_t param_1,short param_2)
               return CVar9;
             }
           }
-          if (((pcVar11->nextState).eType == ET_SCRIPTMOVER) &&
-             ((uVar4 = (pcVar11->nextState).lerp.u.anonymous.data[1],
-              uVar4 == s_calloutMarkerPingData[(int)param_1].xmodelIndexForPropaneJar ||
-              (uVar4 == s_calloutMarkerPingData[(int)param_1].xmodelIndexForNeurotoxinJar)))) {
+          if (((cent->nextState).eType == ET_SCRIPTMOVER) &&
+             ((uVar4 = (cent->nextState).lerp.u.anonymous.data[1],
+              uVar4 == s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForPropaneJar ||
+              (uVar4 == s_calloutMarkerPingData[(int)localClientNum].xmodelIndexForNeurotoxinJar))))
+          {
             return GASCAN_ENTITY;
           }
         }
@@ -2106,32 +2130,32 @@ CG_CalloutMarkerPing_ClassifyEntity(LocalClientNum_t param_1,short param_2)
 
 CalloutMarkerPingType __cdecl
 CG_CalloutMarkerPing_ClassifyPing
-          (LocalClientNum_t param_1,CalloutMarkerPingPool param_2,CalloutMarkerPingView *param_3)
+          (LocalClientNum_t localClientNum,CalloutMarkerPingPool pool,CalloutMarkerPingView *view)
 
 {
   CalloutMarkerPingType CVar1;
   
-  if (param_2 == CONST_CALLOUT_POOL_ID_NAVIGATION) {
+  if (pool == CONST_CALLOUT_POOL_ID_NAVIGATION) {
     return NAVIGATION;
   }
-  if ((byte)(param_2 - CONST_CALLOUT_POOL_ID_DANGER_1) < 3) {
+  if ((byte)(pool - CONST_CALLOUT_POOL_ID_DANGER_1) < 3) {
     return DANGER;
   }
-  if (param_2 == CONST_CALLOUT_POOL_ID_WORLD) {
+  if (pool == CONST_CALLOUT_POOL_ID_WORLD) {
     return GSC_OBJECTIVE;
   }
-  if (param_2 == CONST_CALLOUT_POOL_ID_REQUEST) {
+  if (pool == CONST_CALLOUT_POOL_ID_REQUEST) {
     return REQUEST;
   }
-  if (param_2 == CONST_CALLOUT_POOL_ID_VEHICLE) {
+  if (pool == CONST_CALLOUT_POOL_ID_VEHICLE) {
     return ENTITIES_BEGIN;
   }
-  if ((byte)(param_2 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-    CVar1 = CG_CalloutMarkerPing_ClassifyScriptable(param_1,(param_3->scriptable).index);
+  if ((byte)(pool - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
+    CVar1 = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum,(view->scriptable).index);
     return CVar1;
   }
-  if ((byte)(param_2 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3) {
-    CVar1 = CG_CalloutMarkerPing_ClassifyEntity(param_1,(param_3->origin).x);
+  if ((byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3) {
+    CVar1 = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,(view->origin).x);
     return CVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -2157,7 +2181,7 @@ CG_CalloutMarkerPing_ClassifyPing
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TypeCanBeTraceHit(CalloutMarkerPingType param_1)
+bool __cdecl CG_CalloutMarkerPing_TypeCanBeTraceHit(CalloutMarkerPingType type)
 
 {
   GameTypeQuick_t GVar1;
@@ -2165,16 +2189,16 @@ bool __cdecl CG_CalloutMarkerPing_TypeCanBeTraceHit(CalloutMarkerPingType param_
   
   GVar1 = ClStatic::GetActiveGameTypeQuick(&cls);
   if (GVar1 == BR) {
-    if (param_1 < (FULTON|INVALID)) goto LAB_1403c8635;
+    if (type < (FULTON|INVALID)) goto LAB_1403c8635;
   }
-  else if (((param_1 - NAVIGATION & 0xfffffff6) == 0) && (param_1 != GASCAN_ENTITY)) {
+  else if (((type - NAVIGATION & 0xfffffff6) == 0) && (type != GASCAN_ENTITY)) {
 LAB_1403c8635:
                     /* WARNING: Could not recover jumptable at 0x0001403c8649. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     uVar2 = (*(code *)(switchD_14300e9b1::caseD_2.e_magic +
-                      *(uint *)(&DAT_1403c86fc + (longlong)(int)param_1 * 4)))
+                      *(uint *)(&DAT_1403c86fc + (longlong)(int)type * 4)))
                       (switchD_14300e9b1::caseD_2.e_magic +
-                       *(uint *)(&DAT_1403c86fc + (longlong)(int)param_1 * 4));
+                       *(uint *)(&DAT_1403c86fc + (longlong)(int)type * 4));
     return (bool)uVar2;
   }
   return false;
@@ -2198,7 +2222,7 @@ LAB_1403c8635:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TypeCanBeTacMapHit(CalloutMarkerPingType param_1)
+bool __cdecl CG_CalloutMarkerPing_TypeCanBeTacMapHit(CalloutMarkerPingType type)
 
 {
   GameTypeQuick_t GVar1;
@@ -2206,16 +2230,16 @@ bool __cdecl CG_CalloutMarkerPing_TypeCanBeTacMapHit(CalloutMarkerPingType param
   
   GVar1 = ClStatic::GetActiveGameTypeQuick(&cls);
   if (GVar1 == BR) {
-    if (param_1 < (FULTON|INVALID)) goto LAB_1403c84d5;
+    if (type < (FULTON|INVALID)) goto LAB_1403c84d5;
   }
-  else if (((param_1 - NAVIGATION & 0xfffffff6) == 0) && (param_1 != GASCAN_ENTITY)) {
+  else if (((type - NAVIGATION & 0xfffffff6) == 0) && (type != GASCAN_ENTITY)) {
 LAB_1403c84d5:
                     /* WARNING: Could not recover jumptable at 0x0001403c84e9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     uVar2 = (*(code *)(switchD_14300e9b1::caseD_2.e_magic +
-                      *(uint *)(&LAB_1403c8554 + (longlong)(int)param_1 * 4)))
+                      *(uint *)(&LAB_1403c8554 + (longlong)(int)type * 4)))
                       (switchD_14300e9b1::caseD_2.e_magic +
-                       *(uint *)(&LAB_1403c8554 + (longlong)(int)param_1 * 4));
+                       *(uint *)(&LAB_1403c8554 + (longlong)(int)type * 4));
     return (bool)uVar2;
   }
   return false;
@@ -2227,10 +2251,10 @@ LAB_1403c84d5:
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-CalloutMarkerPingPool __cdecl CG_CalloutMarkerPing_TypeGetPoolID(CalloutMarkerPingType param_1)
+CalloutMarkerPingPool __cdecl CG_CalloutMarkerPing_TypeGetPoolID(CalloutMarkerPingType type)
 
 {
-  switch(param_1) {
+  switch(type) {
   default:
     return CONST_CALLOUT_POOL_INVALID;
   case NAVIGATION:
@@ -2298,67 +2322,68 @@ CalloutMarkerPingPool __cdecl CG_CalloutMarkerPing_TypeGetPoolID(CalloutMarkerPi
 
 float __cdecl
 CG_CalloutMarkerPing_GetZOffset
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum)
 
 {
   ObjectiveView *pOVar1;
   short sVar2;
-  uchar uVar3;
-  CalloutMarkerPingType CVar4;
-  cg_t *pcVar5;
-  ObjectiveSettings *pOVar6;
+  uchar objectiveIndex;
+  CalloutMarkerPingType CVar3;
+  cg_t *pcVar4;
+  ObjectiveSettings *pOVar5;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (param_1 == CONST_CALLOUT_POOL_ID_REQUEST) {
-    sVar2 = (param_2->origin).x;
+  if (pool == CONST_CALLOUT_POOL_ID_REQUEST) {
+    sVar2 = (view->origin).x;
   }
   else {
-    if (param_1 != CONST_CALLOUT_POOL_ID_VEHICLE) {
-      if (2 < (byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1)) {
-        if (param_1 < CONST_CALLOUT_POOL_ID_ENTITY_1) {
+    if (pool != CONST_CALLOUT_POOL_ID_VEHICLE) {
+      if (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1)) {
+        if (pool < CONST_CALLOUT_POOL_ID_ENTITY_1) {
           return 60.0;
         }
-        CVar4 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
-        if (CVar4 - DOOR < 2) {
+        CVar3 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
+        if (CVar3 - DOOR < 2) {
           return 48.0;
         }
-        if ((CVar4 - LOOT & 0xfffffffd) == 0) {
+        if ((CVar3 - LOOT & 0xfffffffd) == 0) {
           return 32.0;
         }
-        if (CVar4 - SCRIPTABLE_OBJECTIVE < 2) {
-          uVar3 = ScriptableCl_ObjectiveGetForInstance(param_3,(param_2->scriptable).index);
-          pOVar6 = ScriptableCl_ObjectiveGet(param_3,uVar3,&local_28);
-          if ((pOVar6 != (ObjectiveSettings *)0x0) &&
-             ((pOVar6->state - OBJST_INVISIBLE & 0xfd) == 0)) {
-            return (float)pOVar6->zOffset;
+        if (CVar3 - SCRIPTABLE_OBJECTIVE < 2) {
+          objectiveIndex =
+               ScriptableCl_ObjectiveGetForInstance(localClientNum,(view->scriptable).index);
+          pOVar5 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,&local_28);
+          if ((pOVar5 != (ObjectiveSettings *)0x0) &&
+             ((pOVar5->state - OBJST_INVISIBLE & 0xfd) == 0)) {
+            return (float)pOVar5->zOffset;
           }
         }
-        else if (CVar4 == GSC_OBJECTIVE) {
-          pcVar5 = CG_GetLocalClientGlobals(param_3);
-          pOVar1 = (pcVar5->predictedPlayerState).objectives + (param_2->origin).x;
+        else if (CVar3 == GSC_OBJECTIVE) {
+          pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+          pOVar1 = (pcVar4->predictedPlayerState).objectives + (view->origin).x;
           if ((pOVar1 != (ObjectiveView *)0x0) && ((pOVar1->state - OBJST_INVISIBLE & 0xfd) == 0)) {
             return (float)pOVar1->zOffset;
           }
         }
         else {
-          if (CVar4 == GASCAN_SCRIPTABLE) {
+          if (CVar3 == GASCAN_SCRIPTABLE) {
             return 32.0;
           }
-          if (CVar4 != FULTON) {
+          if (CVar3 != FULTON) {
             return 0.0;
           }
         }
         return 72.0;
       }
-      if ((param_1 != CONST_CALLOUT_POOL_ID_VEHICLE) &&
-         (2 < (byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1))) {
+      if ((pool != CONST_CALLOUT_POOL_ID_VEHICLE) &&
+         (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1))) {
         return 0.0;
       }
     }
-    sVar2 = (param_2->origin).y;
+    sVar2 = (view->origin).y;
   }
   return (float)(int)sVar2;
 }
@@ -2370,46 +2395,47 @@ CG_CalloutMarkerPing_GetZOffset
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 char * __cdecl
-CG_CalloutMarkerPing_GetObjectiveStringForScriptable(LocalClientNum_t param_1,uint param_2)
+CG_CalloutMarkerPing_GetObjectiveStringForScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
-  uchar uVar2;
-  ObjectiveSettings *pOVar3;
-  ClConfigStrings *pCVar4;
-  longlong lVar5;
-  int iVar6;
-  vec3_t *pvVar7;
-  char *pcVar8;
+  uchar objectiveIndex;
+  ObjectiveSettings *pOVar2;
+  ClConfigStrings *pCVar3;
+  longlong lVar4;
+  int line;
+  vec3_t *pvVar5;
+  char *pcVar6;
   vec3_t local_20 [2];
   
-  bVar1 = ScriptableCl_ObjectiveActiveForInstance(param_1,param_2);
+  bVar1 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
   if (!bVar1) {
     return (char *)0x0;
   }
-  uVar2 = ScriptableCl_ObjectiveGetForInstance(param_1,param_2);
-  pOVar3 = ScriptableCl_ObjectiveGet(param_1,uVar2,local_20);
-  if (pOVar3 == (ObjectiveSettings *)0x0) {
-    pcVar8 = "(obj)";
-    iVar6 = 0x5e5;
+  objectiveIndex = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+  pOVar2 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,local_20);
+  if (pOVar2 == (ObjectiveSettings *)0x0) {
+    pcVar6 = "(obj)";
+    line = 0x5e5;
   }
   else {
-    pCVar4 = ClConfigStrings::GetClConfigStrings();
-    if (pCVar4 != (ClConfigStrings *)0x0) {
-      pcVar8 = (char *)(**(code **)*pCVar4)(pCVar4,pOVar3->description);
-      pvVar7 = local_20;
-      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
+    pCVar3 = ClConfigStrings::GetClConfigStrings();
+    if (pCVar3 != (ClConfigStrings *)0x0) {
+      pcVar6 = (char *)(**(code **)*pCVar3)(pCVar3,pOVar2->description);
+      pvVar5 = local_20;
+      for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+        *(undefined1 *)pvVar5 = 0;
+        pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
       }
-      return pcVar8;
+      return pcVar6;
     }
-    pcVar8 = "(cs)";
-    iVar6 = 0x5e9;
+    pcVar6 = "(cs)";
+    line = 0x5e9;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",iVar6,
-                     ASSERT_TYPE_ASSERT,pcVar8,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",line,
+                     ASSERT_TYPE_ASSERT,pcVar6,"%s");
 }
 
 
@@ -2443,8 +2469,9 @@ CG_CalloutMarkerPing_GetObjectiveStringForScriptable(LocalClientNum_t param_1,ui
 
 bool __cdecl
 CG_CalloutMarkerPing_CheckMarkerChanged
-          (LocalClientNum_t param_1,int param_2,uchar param_3,CalloutMarkerPingView *param_4,
-          CalloutMarkerPingView *param_5,bool param_6)
+          (LocalClientNum_t localClientNum,int clientNum,uchar viewIndex,
+          CalloutMarkerPingView *pingViewPrev,CalloutMarkerPingView *pingViewNext,bool clientChanged
+          )
 
 {
   bool bVar1;
@@ -2454,59 +2481,59 @@ CG_CalloutMarkerPing_CheckMarkerChanged
   longlong lVar5;
   ulonglong uVar6;
   
-  lVar5 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar5 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x5fb
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x33 < param_3) {
+  if (0x33 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x5fc
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( viewIndex ) < (unsigned)( 13 * 4 )",
                        "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (CalloutMarkerPingView *)0x0) {
+  if (pingViewPrev == (CalloutMarkerPingView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x5fd
                        ,ASSERT_TYPE_ASSERT,"(pingViewPrev)","%s");
   }
-  if (param_5 != (CalloutMarkerPingView *)0x0) {
-    uVar6 = (ulonglong)param_3;
+  if (pingViewNext != (CalloutMarkerPingView *)0x0) {
+    uVar6 = (ulonglong)viewIndex;
     *(undefined1 *)(lVar5 * 0x420 + 0x148c110ac + uVar6 * 0x10) = 0;
     s_calloutMarkerPingData[lVar5].markers[uVar6].newsFeedPendingFeedbackBits = 0;
-    if (*param_4 == *param_5) {
+    if (*pingViewPrev == *pingViewNext) {
       bVar2 = false;
     }
     else {
-      if ((param_5->origin).owner != '\0') {
-        if ((((param_4->origin).x == (param_5->origin).x) &&
-            ((param_4->origin).y == (param_5->origin).y)) &&
-           ((param_4->origin).z == (param_5->origin).z)) {
+      if ((pingViewNext->origin).owner != '\0') {
+        if ((((pingViewPrev->origin).x == (pingViewNext->origin).x) &&
+            ((pingViewPrev->origin).y == (pingViewNext->origin).y)) &&
+           ((pingViewPrev->origin).z == (pingViewNext->origin).z)) {
           bVar2 = false;
         }
         else {
           bVar2 = true;
         }
-        if (((param_4->origin).feedback == '\0') ||
-           ((param_4->origin).feedback == (param_5->origin).feedback)) {
+        if (((pingViewPrev->origin).feedback == '\0') ||
+           ((pingViewPrev->origin).feedback == (pingViewNext->origin).feedback)) {
           bVar1 = false;
         }
         else {
           bVar1 = true;
-          pcVar4 = CG_GetLocalClientGlobals(param_1);
+          pcVar4 = CG_GetLocalClientGlobals(localClientNum);
           *(int *)(lVar5 * 0x420 + 0x148c110a8 + uVar6 * 0x10) = pcVar4->time;
         }
-        if (((!param_6) && (bVar3 = CG_View_IsKillCamView(param_1), !bVar3)) &&
-           ((pcVar4 = CG_GetLocalClientGlobals(param_1),
+        if (((!clientChanged) && (bVar3 = CG_View_IsKillCamView(localClientNum), !bVar3)) &&
+           ((pcVar4 = CG_GetLocalClientGlobals(localClientNum),
             (pcVar4->predictedPlayerState).deltaTime == 0 &&
             ((s_calloutMarkerPingData[lVar5].markers[uVar6].newsFeedPending = true, !bVar2 &&
              (bVar1)))))) {
           s_calloutMarkerPingData[lVar5].markers[uVar6].newsFeedPendingFeedbackBits =
-               (uint)((param_5->origin).feedback ^ (param_4->origin).feedback);
+               (uint)((pingViewNext->origin).feedback ^ (pingViewPrev->origin).feedback);
         }
       }
       bVar2 = true;
@@ -2555,7 +2582,7 @@ CG_CalloutMarkerPing_CheckMarkerChanged
 
 void __cdecl
 CG_CalloutMarkerPing_UpdateNewsFeedSingle
-          (LocalClientNum_t param_1,uchar param_2,CalloutMarkerPingView *param_3)
+          (LocalClientNum_t localClientNum,uchar viewIndex,CalloutMarkerPingView *view)
 
 {
   uint uVar1;
@@ -2565,18 +2592,18 @@ CG_CalloutMarkerPing_UpdateNewsFeedSingle
   cg_t *pcVar4;
   CompassVehicleMedia *pCVar5;
   BG_SpawnGroup_Loot_ItemDef *pBVar6;
-  GfxImage *pGVar7;
-  short sVar8;
-  longlong lVar9;
-  int *piVar10;
-  GfxImage *pGVar11;
-  longlong lVar12;
-  vec3_t *pvVar13;
-  int iVar14;
+  GfxImage *iconParam;
+  short entNum;
+  longlong lVar7;
+  int *piVar8;
+  GfxImage *pGVar9;
+  longlong lVar10;
+  vec3_t *pvVar11;
+  int iVar12;
+  int messageType;
+  uint uVar13;
+  SndAliasList *pSVar14;
   int iVar15;
-  uint uVar16;
-  SndAliasList *pSVar17;
-  int iVar18;
   LocalClientNum_t local_res8 [2];
   CalloutMarkerPingPool local_res10;
   CalloutMarkerPingView *local_res18;
@@ -2587,201 +2614,202 @@ CG_CalloutMarkerPing_UpdateNewsFeedSingle
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
-  uVar16 = 2;
-  local_res8[0] = param_1;
-  local_res18 = param_3;
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar13 = 2;
+  local_res8[0] = localClientNum;
+  local_res18 = view;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x627
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x33 < param_2) {
+  if (0x33 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x628
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( viewIndex ) < (unsigned)( 13 * 4 )",
                        "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = CG_View_IsKillCamView(param_1);
+  bVar2 = CG_View_IsKillCamView(localClientNum);
   if ((bVar2) ||
-     (pcVar4 = CG_GetLocalClientGlobals(param_1), (pcVar4->predictedPlayerState).deltaTime != 0)) {
+     (pcVar4 = CG_GetLocalClientGlobals(localClientNum),
+     (pcVar4->predictedPlayerState).deltaTime != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x629
                        ,ASSERT_TYPE_ASSERT,
                        "(CG_CalloutMarkerPing_CanViewMessages( localClientNum ))","%s");
   }
-  local_res10 = BG_CalloutMarkerPing_ViewIndexToPool(param_2);
-  CVar3 = CG_CalloutMarkerPing_ClassifyPing(local_res8[0],local_res10,param_3);
-  iVar15 = 0;
+  local_res10 = BG_CalloutMarkerPing_ViewIndexToPool(viewIndex);
+  CVar3 = CG_CalloutMarkerPing_ClassifyPing(local_res8[0],local_res10,view);
+  messageType = 0;
   local_70 = (char *)0x0;
-  pGVar7 = (GfxImage *)0x0;
-  pGVar11 = (GfxImage *)0x0;
-  iVar18 = 0;
-  iVar14 = 0;
+  iconParam = (GfxImage *)0x0;
+  pGVar9 = (GfxImage *)0x0;
+  iVar15 = 0;
+  iVar12 = 0;
   local_res20 = 0;
   local_78 = 1;
-  pSVar17 = (SndAliasList *)0x0;
+  pSVar14 = (SndAliasList *)0x0;
   switch(CVar3) {
   case NAVIGATION:
   case NAVIGATION_ENT:
-    iVar15 = 1;
+    messageType = 1;
   case GSC_OBJECTIVE:
-    pGVar7 = pGVar11;
-    pSVar17 = cgMedia.calloutMarkerPingLocation;
-    iVar18 = iVar14;
+    iconParam = pGVar9;
+    pSVar14 = cgMedia.calloutMarkerPingLocation;
+    iVar15 = iVar12;
     break;
   case DANGER:
     goto switchD_1403c89d7_caseD_3;
   case REQUEST:
-    iVar15 = 10;
-    pGVar7 = CG_CalloutMarkerPing_GetIconForRequest((param_3->request).inventorySlot);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
-    iVar18 = iVar14;
+    messageType = 10;
+    iconParam = CG_CalloutMarkerPing_GetIconForRequest((view->request).inventorySlot);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
+    iVar15 = iVar12;
     break;
   case ENTITIES_BEGIN:
-    iVar15 = 5;
-    pCVar5 = CG_CalloutMarkerPing_GetVehicleMedia(local_res8[0],(param_3->origin).x);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
+    messageType = 5;
+    pCVar5 = CG_CalloutMarkerPing_GetVehicleMedia(local_res8[0],(view->origin).x);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
     if ((pCVar5 != (CompassVehicleMedia *)0x0) &&
        (local_70 = pCVar5->displayName, local_70 != (char *)0x0)) {
-      lVar9 = -1;
+      lVar7 = -1;
       do {
-        lVar9 = lVar9 + 1;
-      } while (local_70[lVar9] != '\0');
-      pGVar7 = pGVar11;
-      iVar18 = iVar14;
-      if ((int)lVar9 != 0) break;
+        lVar7 = lVar7 + 1;
+      } while (local_70[lVar7] != '\0');
+      iconParam = pGVar9;
+      iVar15 = iVar12;
+      if ((int)lVar7 != 0) break;
     }
     local_70 = "";
-    pGVar7 = pGVar11;
-    iVar18 = iVar14;
+    iconParam = pGVar9;
+    iVar15 = iVar12;
     break;
   case LETHAL:
     goto switchD_1403c89d7_caseD_7;
   case SUPPLY_BOX:
   case AMMO_RESTOCK:
   case FULTON:
-    pSVar17 = cgMedia.calloutMarkerPingItem;
-    iVar15 = 0;
+    pSVar14 = cgMedia.calloutMarkerPingItem;
+    messageType = 0;
     break;
   case ENEMY:
-    iVar15 = 3;
+    messageType = 3;
     goto switchD_1403c89d7_caseD_7;
   case GASCAN_ENTITY:
-    iVar15 = 4;
-    pGVar7 = CG_CalloutMarkerPing_GetIconForGascan_Entity
-                       (local_res8[0],(int)(param_3->origin).x,COMPASS_TYPE_PARTIAL);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
-    iVar18 = iVar14;
+    messageType = 4;
+    iconParam = CG_CalloutMarkerPing_GetIconForGascan_Entity
+                          (local_res8[0],(int)(view->origin).x,COMPASS_TYPE_PARTIAL);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
+    iVar15 = iVar12;
     break;
   case CUAV:
-    pGVar7 = cgMedia.compass.calloutMarkerPing_CUAV;
+    iconParam = cgMedia.compass.calloutMarkerPing_CUAV;
 switchD_1403c89d7_caseD_3:
-    iVar15 = 4;
+    messageType = 4;
     goto switchD_1403c89d7_caseD_7;
   case LOOT:
   case TABLET:
-    pBVar6 = ScriptableCl_GetLootItemDef(local_res8[0],(param_3->scriptable).index);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
-    local_res20 = iVar18;
+    pBVar6 = ScriptableCl_GetLootItemDef(local_res8[0],(view->scriptable).index);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
+    local_res20 = iVar15;
     if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
       local_res20 = pBVar6->row;
-      iVar18 = local_res20;
+      iVar15 = local_res20;
     }
     goto LAB_1403c8aa6;
   case KIOSK:
-    pBVar6 = ScriptableCl_GetLootItemDef(local_res8[0],(param_3->scriptable).index);
+    pBVar6 = ScriptableCl_GetLootItemDef(local_res8[0],(view->scriptable).index);
     if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      iVar18 = pBVar6->row;
+      iVar15 = pBVar6->row;
     }
-    if ((param_3->origin).owner == 0) {
-      sVar8 = -1;
+    if ((view->origin).owner == 0) {
+      entNum = -1;
     }
     else {
-      sVar8 = (param_3->origin).owner - 1;
+      entNum = (view->origin).owner - 1;
     }
-    local_res20 = iVar18;
-    bVar2 = CG_CalloutMarkerPing_IsEntityAlive(local_res8[0],sVar8);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
+    local_res20 = iVar15;
+    bVar2 = CG_CalloutMarkerPing_IsEntityAlive(local_res8[0],entNum);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
     if (!bVar2) {
-      pSVar17 = cgMedia.calloutMarkerPingRevive;
+      pSVar14 = cgMedia.calloutMarkerPingRevive;
     }
 LAB_1403c8aa6:
-    iVar15 = 2;
+    messageType = 2;
     break;
   case GASCAN_SCRIPTABLE:
-    iVar15 = 4;
-    pGVar7 = CG_CalloutMarkerPing_GetIconForGascan_Scriptable
-                       (local_res8[0],(param_3->scriptable).index,COMPASS_TYPE_PARTIAL);
-    pSVar17 = cgMedia.calloutMarkerPingItem;
-    iVar18 = iVar14;
+    messageType = 4;
+    iconParam = CG_CalloutMarkerPing_GetIconForGascan_Scriptable
+                          (local_res8[0],(view->scriptable).index,COMPASS_TYPE_PARTIAL);
+    pSVar14 = cgMedia.calloutMarkerPingItem;
+    iVar15 = iVar12;
     break;
   case SCRIPTABLE_OBJECTIVE:
-    iVar15 = 0xb;
+    messageType = 0xb;
     goto LAB_1403c8b69;
   case ATTRACTION:
-    iVar15 = 1;
+    messageType = 1;
 LAB_1403c8b69:
     local_70 = CG_CalloutMarkerPing_GetObjectiveStringForScriptable
-                         (local_res8[0],(param_3->scriptable).index);
-    pSVar17 = cgMedia.calloutMarkerPingLocation;
-    iVar18 = iVar14;
+                         (local_res8[0],(view->scriptable).index);
+    pSVar14 = cgMedia.calloutMarkerPingLocation;
+    iVar15 = iVar12;
     break;
   case DOOR:
   case OPEN_CACHE:
-    iVar15 = 9;
+    messageType = 9;
 switchD_1403c89d7_caseD_7:
-    pSVar17 = cgMedia.calloutMarkerPingEnemy;
+    pSVar14 = cgMedia.calloutMarkerPingEnemy;
   }
-  iVar14 = -1;
-  if ((param_3->origin).owner != 0) {
-    iVar14 = (param_3->origin).owner - 1;
+  iVar12 = -1;
+  if ((view->origin).owner != 0) {
+    iVar12 = (view->origin).owner - 1;
   }
-  if (iVar15 != 0) {
-    uVar1 = s_calloutMarkerPingData[(int)local_res8[0]].markers[param_2].newsFeedPendingFeedbackBits
-    ;
+  if (messageType != 0) {
+    uVar1 = s_calloutMarkerPingData[(int)local_res8[0]].markers[viewIndex].
+            newsFeedPendingFeedbackBits;
     if (uVar1 == 0) {
-      if ((local_70 == (char *)0x0) && (pGVar7 == (GfxImage *)0x0)) {
-        LUI_BrSquadMessage(local_res8,iVar15,iVar14,iVar18,LUI_luaVM);
+      if ((local_70 == (char *)0x0) && (iconParam == (GfxImage *)0x0)) {
+        LUI_BrSquadMessage(local_res8,messageType,iVar12,iVar15,LUI_luaVM);
       }
       else {
-        LUI_BrSquadMessageCustom(local_res8,iVar15,local_70,pGVar7,iVar14,LUI_luaVM);
+        LUI_BrSquadMessageCustom(local_res8,messageType,local_70,iconParam,iVar12,LUI_luaVM);
       }
     }
     else {
       CG_CalloutMarkerPing_UpdateSquad(local_res8[0]);
       do {
-        if (((uVar1 & uVar16) != 0) && (((param_3->origin).feedback & (byte)uVar16) != 0)) {
-          lVar12 = (longlong)(int)local_res8[0];
+        if (((uVar1 & uVar13) != 0) && (((view->origin).feedback & (byte)uVar13) != 0)) {
+          lVar10 = (longlong)(int)local_res8[0];
           local_60._0_8_ = CgStatic::GetLocalClientStatics(local_res8[0]);
-          lVar9 = 0;
-          piVar10 = s_calloutMarkerPingData[lVar12].squadMates;
+          lVar7 = 0;
+          piVar8 = s_calloutMarkerPingData[lVar10].squadMates;
           do {
-            iVar18 = *piVar10;
-            lVar12 = (**(code **)(*(longlong *)local_60._0_8_ + 0xd0))(local_60._0_8_,iVar18);
-            param_3 = local_res18;
-            if ((*(uint *)(lVar12 + 0x78) & 7) == local_78) {
-              if (iVar18 != -1) {
+            iVar15 = *piVar8;
+            lVar10 = (**(code **)(*(longlong *)local_60._0_8_ + 0xd0))(local_60._0_8_,iVar15);
+            view = local_res18;
+            if ((*(uint *)(lVar10 + 0x78) & 7) == local_78) {
+              if (iVar15 != -1) {
                 LUI_BrPingAckMessage
-                          (local_res8,iVar18,iVar14,iVar15,local_res20,local_70,(GfxImage *)0x0,
-                           LUI_luaVM);
-                param_3 = local_res18;
-                pSVar17 = cgMedia.calloutMarkerPingConfirm;
+                          (local_res8,iVar15,iVar12,messageType,local_res20,local_70,(GfxImage *)0x0
+                           ,LUI_luaVM);
+                view = local_res18;
+                pSVar14 = cgMedia.calloutMarkerPingConfirm;
               }
               break;
             }
-            lVar9 = lVar9 + 1;
-            piVar10 = piVar10 + 1;
-          } while (lVar9 < 4);
+            lVar7 = lVar7 + 1;
+            piVar8 = piVar8 + 1;
+          } while (lVar7 < 4);
         }
         local_78 = local_78 + 1;
-        uVar16 = uVar16 << 1 | (uint)((int)uVar16 < 0);
+        uVar13 = uVar13 << 1 | (uint)((int)uVar13 < 0);
       } while ((int)local_78 < 5);
     }
   }
-  if (pSVar17 != (SndAliasList *)0x0) {
+  if (pSVar14 != (SndAliasList *)0x0) {
     if (CgSoundSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb3,
@@ -2805,20 +2833,20 @@ switchD_1403c89d7_caseD_7:
     this = CgSoundSystem::ms_soundSystemArray[(int)local_res8[0]];
     if ((local_res10 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
        ((byte)(local_res10 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-      iVar14 = (int)(param_3->origin).x;
+      iVar12 = (int)(view->origin).x;
     }
     else if ((byte)(local_res10 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-      uVar16 = (param_3->scriptable).index;
-      ScriptableCl_GetInstanceOrigin(local_res8[0],uVar16,&local_60);
-      CgSoundSystem::PlaySoundAlias(this,uVar16 + 0x15c3,&local_60,pSVar17);
-      pvVar13 = &local_60;
-      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-        *(undefined1 *)pvVar13 = 0;
-        pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+      uVar13 = (view->scriptable).index;
+      ScriptableCl_GetInstanceOrigin(local_res8[0],uVar13,&local_60);
+      CgSoundSystem::PlaySoundAlias(this,uVar13 + 0x15c3,&local_60,pSVar14);
+      pvVar11 = &local_60;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
       }
       return;
     }
-    CgSoundSystem::PlayEntitySoundAlias(this,iVar14,pSVar17);
+    CgSoundSystem::PlayEntitySoundAlias(this,iVar12,pSVar14);
   }
   return;
 }
@@ -2858,29 +2886,29 @@ switchD_1403c89d7_caseD_7:
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_UpdatePingLookAt(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_UpdatePingLookAt(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
-  playerState_s *ppVar3;
-  bool bVar4;
-  CalloutMarkerPingType CVar5;
-  cg_t *pcVar6;
-  CalloutMarkerPingView *pCVar7;
-  CalloutMarkerPingPool CVar8;
-  uint uVar9;
-  byte bVar10;
-  byte bVar11;
+  playerState_s *ps;
+  bool bVar3;
+  CalloutMarkerPingType CVar4;
+  cg_t *pcVar5;
+  CalloutMarkerPingView *view;
+  CalloutMarkerPingPool pool;
+  uint uVar6;
+  byte viewIndex;
+  byte bVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
   float fVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
+  float fVar14;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_138 [32];
   playerState_s *local_f8;
   CG_CalloutMarkerPingData *local_f0;
@@ -2892,62 +2920,62 @@ void __cdecl CG_CalloutMarkerPing_UpdatePingLookAt(LocalClientNum_t param_1)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x70a
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  local_f8 = &pcVar6->predictedPlayerState;
-  local_f0 = s_calloutMarkerPingData + (int)param_1;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  RefdefView_GetOrg(&(pcVar6->refdef).view,&local_c8);
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  ppVar3 = local_f8;
-  auVar20 = ZEXT464(0x80000000);
-  auVar19 = ZEXT464(0x3f800000);
-  local_d8.v[0] = (float)*(undefined4 *)&(pcVar6->refdef).view.axis;
-  local_d8.v[1] = *(float *)((longlong)&(pcVar6->refdef).view.axis + 4);
-  local_d8.v[2] = *(float *)((longlong)&(pcVar6->refdef).view.axis + 8);
-  bVar10 = 0;
-  bVar11 = 0x35;
-  fVar17 = 0.0;
-  fVar18 = 0.0;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  local_f8 = &pcVar5->predictedPlayerState;
+  local_f0 = s_calloutMarkerPingData + (int)localClientNum;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  RefdefView_GetOrg(&(pcVar5->refdef).view,&local_c8);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  ps = local_f8;
+  auVar16 = ZEXT464(0x80000000);
+  auVar15 = ZEXT464(0x3f800000);
+  local_d8.v[0] = (float)*(undefined4 *)&(pcVar5->refdef).view.axis;
+  local_d8.v[1] = *(float *)((longlong)&(pcVar5->refdef).view.axis + 4);
+  local_d8.v[2] = *(float *)((longlong)&(pcVar5->refdef).view.axis + 8);
+  viewIndex = 0;
+  bVar7 = 0x35;
+  fVar13 = 0.0;
+  fVar14 = 0.0;
   do {
-    if (3 < bVar10 / 0xd) {
+    if (3 < viewIndex / 0xd) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
                          ,0xb2,ASSERT_TYPE_ASSERT,"(unsigned)( teammateIndex ) < (unsigned)( 4 )",
                          "teammateIndex doesn\'t index CALLOUT_MARKER_PING_MAX_TEAM_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    uVar9 = (uint)bVar10 + (bVar10 / 0xd) * -0xd;
-    if (0xc < uVar9) {
+    uVar6 = (uint)viewIndex + (viewIndex / 0xd) * -0xd;
+    if (0xc < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
                          ,0xb5,ASSERT_TYPE_ASSERT,"(unsigned)( poolIndex ) < (unsigned)( 13 )",
                          "poolIndex doesn\'t index CALLOUT_MARKER_PING_LOCAL_PLAYER_POOL_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    pCVar7 = CG_CalloutMarkerPing_GetView(param_1,bVar10,ppVar3);
-    if ((pCVar7->origin).owner != '\0') {
-      CVar8 = (CalloutMarkerPingPool)uVar9;
-      bVar4 = CG_CalloutMarkerPing_GetWorldOrigin(CVar8,pCVar7,param_1,&local_e8);
-      if ((bVar4) &&
-         (CVar5 = CG_CalloutMarkerPing_ClassifyPing(param_1,CVar8,pCVar7),
-         pdVar2 = DCONST_DVARFLT_calloutmarkerping_lookat_ping_icon_dot, CVar5 != ENEMY)) {
-        fVar16 = local_e8.v[0] - local_c8.v[0];
-        fVar12 = local_e8.v[1] - local_c8.v[1];
-        fVar13 = local_e8.v[2] - local_c8.v[2];
-        auVar14 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar16 * fVar16 + fVar13 * fVar13));
-        auVar1 = vcmpss_avx(auVar14,auVar20._0_16_,2);
-        auVar1 = vblendvps_avx(auVar14,auVar19._0_16_,auVar1);
-        fVar15 = auVar19._0_4_ / auVar1._0_4_;
-        fVar16 = fVar15 * fVar12 * local_d8.v[1] + fVar15 * fVar16 * local_d8.v[0] +
-                 fVar15 * fVar13 * local_d8.v[2];
-        if (fVar18 <= fVar16) {
+    view = CG_CalloutMarkerPing_GetView(localClientNum,viewIndex,ps);
+    if ((view->origin).owner != '\0') {
+      pool = (CalloutMarkerPingPool)uVar6;
+      bVar3 = CG_CalloutMarkerPing_GetWorldOrigin(pool,view,localClientNum,&local_e8);
+      if ((bVar3) &&
+         (CVar4 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view),
+         pdVar2 = DCONST_DVARFLT_calloutmarkerping_lookat_ping_icon_dot, CVar4 != ENEMY)) {
+        fVar12 = local_e8.v[0] - local_c8.v[0];
+        fVar8 = local_e8.v[1] - local_c8.v[1];
+        fVar9 = local_e8.v[2] - local_c8.v[2];
+        auVar10 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar12 * fVar12 + fVar9 * fVar9));
+        auVar1 = vcmpss_avx(auVar10,auVar16._0_16_,2);
+        auVar1 = vblendvps_avx(auVar10,auVar15._0_16_,auVar1);
+        fVar11 = auVar15._0_4_ / auVar1._0_4_;
+        fVar12 = fVar11 * fVar8 * local_d8.v[1] + fVar11 * fVar12 * local_d8.v[0] +
+                 fVar11 * fVar9 * local_d8.v[2];
+        if (fVar14 <= fVar12) {
           if (DCONST_DVARFLT_calloutmarkerping_lookat_ping_icon_dot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2955,35 +2983,35 @@ void __cdecl CG_CalloutMarkerPing_UpdatePingLookAt(LocalClientNum_t param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_lookat_ping_icon_dot);
-          if ((pdVar2->current).value <= fVar16) {
+          if ((pdVar2->current).value <= fVar12) {
 LAB_1403c9448:
-            fVar18 = fVar16;
-            bVar11 = bVar10;
+            fVar14 = fVar12;
+            bVar7 = viewIndex;
           }
           else {
-            fVar12 = CG_CalloutMarkerPing_GetZOffset(CVar8,pCVar7,param_1);
-            if (fVar17 < fVar12) {
-              fVar13 = Dvar_GetFloat_Internal_DebugName
-                                 (DCONST_DVARFLT_calloutmarkerping_lookat_ping_beam_dist,
-                                  "calloutmarkerping_lookat_ping_beam_dist");
-              local_b8.v[0] = fVar13 + local_e8.v[0];
-              local_b8.v[1] = fVar13 + local_e8.v[1];
-              local_b8.v[2] = fVar13 + local_e8.v[2];
-              local_a8.v[0] = local_e8.v[0] - fVar13;
-              local_a8.v[1] = local_e8.v[1] - fVar13;
-              local_a8.v[2] = local_e8.v[2] - (fVar13 + fVar12);
-              local_f8 = (playerState_s *)CONCAT44(local_f8._4_4_,fVar17);
-              bVar4 = IntersectRayAABB(&local_c8,&local_d8,&local_a8,&local_b8,(float *)&local_f8);
-              if (bVar4) goto LAB_1403c9448;
+            fVar8 = CG_CalloutMarkerPing_GetZOffset(pool,view,localClientNum);
+            if (fVar13 < fVar8) {
+              fVar9 = Dvar_GetFloat_Internal_DebugName
+                                (DCONST_DVARFLT_calloutmarkerping_lookat_ping_beam_dist,
+                                 "calloutmarkerping_lookat_ping_beam_dist");
+              local_b8.v[0] = fVar9 + local_e8.v[0];
+              local_b8.v[1] = fVar9 + local_e8.v[1];
+              local_b8.v[2] = fVar9 + local_e8.v[2];
+              local_a8.v[0] = local_e8.v[0] - fVar9;
+              local_a8.v[1] = local_e8.v[1] - fVar9;
+              local_a8.v[2] = local_e8.v[2] - (fVar9 + fVar8);
+              local_f8 = (playerState_s *)CONCAT44(local_f8._4_4_,fVar13);
+              bVar3 = IntersectRayAABB(&local_c8,&local_d8,&local_a8,&local_b8,(float *)&local_f8);
+              if (bVar3) goto LAB_1403c9448;
             }
           }
         }
       }
     }
-    bVar10 = bVar10 + 1;
-    if (0x33 < bVar10) {
-      if (local_f0->pingLookAtViewIndex != bVar11) {
-        local_f0->pingLookAtViewIndex = bVar11;
+    viewIndex = viewIndex + 1;
+    if (0x33 < viewIndex) {
+      if (local_f0->pingLookAtViewIndex != bVar7) {
+        local_f0->pingLookAtViewIndex = bVar7;
         local_f0->dirty = true;
       }
       return;
@@ -3022,114 +3050,115 @@ LAB_1403c9448:
 
 bool __cdecl
 CG_CalloutMarkerPing_CheckChanged
-          (LocalClientNum_t param_1,playerState_s *param_2,playerState_s *param_3)
+          (LocalClientNum_t localClientNum,playerState_s *prevSnapPS,playerState_s *nextSnapPS)
 
 {
   uint *puVar1;
+  int clientNum;
   int iVar2;
   int iVar3;
-  int iVar4;
-  bool bVar5;
-  cg_t *pcVar6;
-  CalloutMarkerPingView *pCVar7;
-  longlong lVar8;
-  byte bVar9;
-  CalloutMarkerPingPool CVar10;
-  longlong lVar11;
-  bool bVar12;
+  bool bVar4;
+  cg_t *pcVar5;
+  CalloutMarkerPingView *pCVar6;
+  longlong lVar7;
+  byte bVar8;
+  CalloutMarkerPingPool CVar9;
+  longlong lVar10;
+  bool bVar11;
   
-  lVar11 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar10 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7a7
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (prevSnapPS == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7a8
                        ,ASSERT_TYPE_ASSERT,"(prevSnapPS)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (nextSnapPS == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7a9
                        ,ASSERT_TYPE_ASSERT,"(nextSnapPS)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pCVar7 = param_2->calloutMarkerPings;
-  iVar2 = (pcVar6->predictedPlayerState).clientNum;
-  iVar3 = param_2->clientNum;
-  iVar4 = param_3->clientNum;
-  bVar9 = 0;
-  bVar12 = false;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar6 = prevSnapPS->calloutMarkerPings;
+  clientNum = (pcVar5->predictedPlayerState).clientNum;
+  iVar2 = prevSnapPS->clientNum;
+  iVar3 = nextSnapPS->clientNum;
+  bVar8 = 0;
+  bVar11 = false;
   do {
-    bVar5 = CG_CalloutMarkerPing_CheckMarkerChanged
-                      (param_1,iVar2,bVar9,pCVar7,
+    bVar4 = CG_CalloutMarkerPing_CheckMarkerChanged
+                      (localClientNum,clientNum,bVar8,pCVar6,
                        (CalloutMarkerPingView *)
-                       (((longlong)param_3 - (longlong)param_2) + (longlong)pCVar7),iVar4 != iVar3);
-    bVar12 = (bool)(bVar12 | bVar5);
-    bVar9 = bVar9 + 1;
-    pCVar7 = pCVar7 + 1;
-  } while (bVar9 < 0x34);
-  if (bVar12 != false) {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    if (s_calloutMarkerPingData[lVar11].predicted.view.origin.owner == '\0') {
-      CVar10 = s_calloutMarkerPingData[lVar11].lastPredictedPool;
-      if (CVar10 == CONST_CALLOUT_POOL_INVALID) goto LAB_1403be65f;
-      lVar8 = 0x148c11064;
+                       (((longlong)nextSnapPS - (longlong)prevSnapPS) + (longlong)pCVar6),
+                       iVar3 != iVar2);
+    bVar11 = (bool)(bVar11 | bVar4);
+    bVar8 = bVar8 + 1;
+    pCVar6 = pCVar6 + 1;
+  } while (bVar8 < 0x34);
+  if (bVar11 != false) {
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    if (s_calloutMarkerPingData[lVar10].predicted.view.origin.owner == '\0') {
+      CVar9 = s_calloutMarkerPingData[lVar10].lastPredictedPool;
+      if (CVar9 == CONST_CALLOUT_POOL_INVALID) goto LAB_1403be65f;
+      lVar7 = 0x148c11064;
     }
     else {
-      CVar10 = s_calloutMarkerPingData[lVar11].predicted.pool;
-      lVar8 = 0x148c11070;
+      CVar9 = s_calloutMarkerPingData[lVar10].predicted.pool;
+      lVar7 = 0x148c11070;
     }
-    puVar1 = (uint *)(lVar8 + lVar11 * 0x420);
-    if (CVar10 != CONST_CALLOUT_POOL_INVALID) {
+    puVar1 = (uint *)(lVar7 + lVar10 * 0x420);
+    if (CVar9 != CONST_CALLOUT_POOL_INVALID) {
       if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x797,ASSERT_TYPE_ASSERT,"(predictedView)","%s");
       }
-      bVar9 = 0;
+      bVar8 = 0;
       do {
-        pCVar7 = CG_CalloutMarkerPing_GetView(param_1,bVar9,&pcVar6->predictedPlayerState);
-        if ((CVar10 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-           ((byte)(CVar10 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
+        pCVar6 = CG_CalloutMarkerPing_GetView(localClientNum,bVar8,&pcVar5->predictedPlayerState);
+        if ((CVar9 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+           ((byte)(CVar9 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
 LAB_1403be63e:
-          if (*(uchar *)((longlong)puVar1 + 6) == (pCVar7->origin).owner) {
-            bVar5 = (short)*puVar1 == (pCVar7->origin).x;
+          if (*(uchar *)((longlong)puVar1 + 6) == (pCVar6->origin).owner) {
+            bVar4 = (short)*puVar1 == (pCVar6->origin).x;
 LAB_1403be64d:
-            if (bVar5) {
-              s_calloutMarkerPingData[lVar11].lastPredictedViewIndex = bVar9;
+            if (bVar4) {
+              s_calloutMarkerPingData[lVar10].lastPredictedViewIndex = bVar8;
               break;
             }
           }
         }
-        else if ((byte)(CVar10 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-          if (*(uchar *)((longlong)puVar1 + 6) == (pCVar7->origin).owner) {
-            bVar5 = *puVar1 == (pCVar7->scriptable).index;
+        else if ((byte)(CVar9 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
+          if (*(uchar *)((longlong)puVar1 + 6) == (pCVar6->origin).owner) {
+            bVar4 = *puVar1 == (pCVar6->scriptable).index;
             goto LAB_1403be64d;
           }
         }
         else {
-          if (CVar10 == CONST_CALLOUT_POOL_ID_WORLD) goto LAB_1403be63e;
-          if ((((CVar10 < CONST_CALLOUT_POOL_ID_ENTITY_1) &&
-               (*(uchar *)((longlong)puVar1 + 6) == (pCVar7->origin).owner)) &&
-              ((short)*puVar1 == (pCVar7->origin).x)) &&
-             (*(short *)((longlong)puVar1 + 2) == (pCVar7->origin).y)) {
-            bVar5 = (short)puVar1[1] == (pCVar7->origin).z;
+          if (CVar9 == CONST_CALLOUT_POOL_ID_WORLD) goto LAB_1403be63e;
+          if ((((CVar9 < CONST_CALLOUT_POOL_ID_ENTITY_1) &&
+               (*(uchar *)((longlong)puVar1 + 6) == (pCVar6->origin).owner)) &&
+              ((short)*puVar1 == (pCVar6->origin).x)) &&
+             (*(short *)((longlong)puVar1 + 2) == (pCVar6->origin).y)) {
+            bVar4 = (short)puVar1[1] == (pCVar6->origin).z;
             goto LAB_1403be64d;
           }
         }
-        bVar9 = bVar9 + 1;
-      } while (bVar9 < 0xd);
+        bVar8 = bVar8 + 1;
+      } while (bVar8 < 0xd);
     }
   }
 LAB_1403be65f:
-  if (s_calloutMarkerPingData[lVar11].dirty != false) {
-    bVar12 = true;
+  if (s_calloutMarkerPingData[lVar10].dirty != false) {
+    bVar11 = true;
   }
-  return bVar12;
+  return bVar11;
 }
 
 
@@ -3152,10 +3181,10 @@ LAB_1403be65f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_MarkDataConsumed(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_MarkDataConsumed(LocalClientNum_t localClientNum)
 
 {
-  s_calloutMarkerPingData[(int)param_1].dirty = false;
+  s_calloutMarkerPingData[(int)localClientNum].dirty = false;
   return;
 }
 
@@ -3179,17 +3208,17 @@ void __cdecl CG_CalloutMarkerPing_MarkDataConsumed(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CG_CalloutMarkerPing_GetLastTimeChanged(LocalClientNum_t param_1,uchar param_2)
+int __cdecl CG_CalloutMarkerPing_GetLastTimeChanged(LocalClientNum_t localClientNum,uchar viewIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7d2
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x34 < param_2) {
+  if (0x34 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7d3
                        ,ASSERT_TYPE_ASSERT,
@@ -3198,7 +3227,7 @@ int __cdecl CG_CalloutMarkerPing_GetLastTimeChanged(LocalClientNum_t param_1,uch
                        "viewIndex doesn\'t index CG_CALLOUTMARKERPING_VIEW_INDEX_MAX\n\t%i not in [0, %i)"
                       );
   }
-  return s_calloutMarkerPingData[(int)param_1].markers[param_2].lastTimeChangedFeedback;
+  return s_calloutMarkerPingData[(int)localClientNum].markers[viewIndex].lastTimeChangedFeedback;
 }
 
 
@@ -3221,17 +3250,17 @@ int __cdecl CG_CalloutMarkerPing_GetLastTimeChanged(LocalClientNum_t param_1,uch
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl CG_CalloutMarkerPing_GetLookAtIndex(LocalClientNum_t param_1)
+uchar __cdecl CG_CalloutMarkerPing_GetLookAtIndex(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7db
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_calloutMarkerPingData[(int)param_1].pingLookAtViewIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].pingLookAtViewIndex;
 }
 
 
@@ -3255,19 +3284,19 @@ uchar __cdecl CG_CalloutMarkerPing_GetLookAtIndex(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CalloutMarkerPingPool __cdecl
-CG_CalloutMarkerPing_ViewIndexToPool(LocalClientNum_t param_1,uchar param_2)
+CG_CalloutMarkerPing_ViewIndexToPool(LocalClientNum_t localClientNum,uchar viewIndex)
 
 {
   CalloutMarkerPingPool CVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7e3
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x34 < param_2) {
+  if (0x34 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7e4
                        ,ASSERT_TYPE_ASSERT,
@@ -3276,10 +3305,10 @@ CG_CalloutMarkerPing_ViewIndexToPool(LocalClientNum_t param_1,uchar param_2)
                        "viewIndex doesn\'t index CG_CALLOUTMARKERPING_VIEW_INDEX_MAX\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == '4') {
-    return s_calloutMarkerPingData[(int)param_1].predicted.pool;
+  if (viewIndex == '4') {
+    return s_calloutMarkerPingData[(int)localClientNum].predicted.pool;
   }
-  CVar1 = BG_CalloutMarkerPing_ViewIndexToPool(param_2);
+  CVar1 = BG_CalloutMarkerPing_ViewIndexToPool(viewIndex);
   return CVar1;
 }
 
@@ -3307,17 +3336,17 @@ CG_CalloutMarkerPing_ViewIndexToPool(LocalClientNum_t param_1,uchar param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CalloutMarkerPingView * __cdecl
-CG_CalloutMarkerPing_GetView(LocalClientNum_t param_1,uchar param_2,playerState_s *param_3)
+CG_CalloutMarkerPing_GetView(LocalClientNum_t localClientNum,uchar viewIndex,playerState_s *ps)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7f2
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x34 < param_2) {
+  if (0x34 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7f3
                        ,ASSERT_TYPE_ASSERT,
@@ -3326,15 +3355,15 @@ CG_CalloutMarkerPing_GetView(LocalClientNum_t param_1,uchar param_2,playerState_
                        "viewIndex doesn\'t index CG_CALLOUTMARKERPING_VIEW_INDEX_MAX\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0x7f4
                        ,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == '4') {
-    return &s_calloutMarkerPingData[(int)param_1].predicted.view;
+  if (viewIndex == '4') {
+    return &s_calloutMarkerPingData[(int)localClientNum].predicted.view;
   }
-  return param_3->calloutMarkerPings + param_2;
+  return ps->calloutMarkerPings + viewIndex;
 }
 
 
@@ -3375,45 +3404,45 @@ CG_CalloutMarkerPing_GetView(LocalClientNum_t param_1,uchar param_2,playerState_
 
 GfxImage * __cdecl
 CG_CalloutMarkerPing_GetIcon
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3,
-          CompassType param_4)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum,
+          CompassType compassType)
 
 {
   ushort uVar1;
-  uint uVar2;
-  bool bVar3;
-  CalloutMarkerPingType CVar4;
-  cg_t *pcVar5;
-  BgWeaponMap *pBVar6;
-  Weapon *pWVar7;
-  centity_t *pcVar8;
-  GfxImage *pGVar9;
-  int iVar10;
+  uint index;
+  bool bVar2;
+  CalloutMarkerPingType CVar3;
+  cg_t *pcVar4;
+  BgWeaponMap *pBVar5;
+  Weapon *pWVar6;
+  centity_t *pcVar7;
+  GfxImage *pGVar8;
+  int clientNum;
   char *pcStackX_10;
   
-  if ((param_2->origin).owner == 0) {
-    iVar10 = -1;
+  if ((view->origin).owner == 0) {
+    clientNum = -1;
   }
   else {
-    iVar10 = (param_2->origin).owner - 1;
+    clientNum = (view->origin).owner - 1;
   }
-  CVar4 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
-  switch(CVar4) {
+  CVar3 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
+  switch(CVar3) {
   default:
     goto switchD_1403c159a_caseD_0;
   case NAVIGATION:
   case NAVIGATION_ENT:
-    bVar3 = Game_IsClientNumSquadLeader(iVar10);
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Navigation;
-    if (bVar3) {
-      pGVar9 = cgMedia.compass.calloutMarkerPing_Navigation_Leader;
+    bVar2 = Game_IsClientNumSquadLeader(clientNum);
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Navigation;
+    if (bVar2) {
+      pGVar8 = cgMedia.compass.calloutMarkerPing_Navigation_Leader;
     }
     break;
   case DANGER:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Danger;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Danger;
     break;
   case GSC_OBJECTIVE:
-    uVar1 = (param_2->origin).x;
+    uVar1 = (view->origin).x;
     if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -3423,76 +3452,77 @@ CG_CalloutMarkerPing_GetIcon
                         );
     }
     if (uVar1 < 0x20) {
-      pcVar5 = CG_GetLocalClientGlobals(param_3);
-      uVar2 = (pcVar5->predictedPlayerState).objectives[(short)uVar1].icon;
-      if (((uVar2 != 0) && (bVar3 = NetConstStrings_AreStringsLoaded(), bVar3)) &&
-         (bVar3 = NetConstStrings_GetNameFromIndexPlusOne
-                            (NETCONSTSTRINGTYPE_OBJECTIVEICON,uVar2,&pcStackX_10), bVar3)) {
-        pGVar9 = Image_Register(pcStackX_10,IMAGE_TRACK_HUD);
-        return pGVar9;
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+      index = (pcVar4->predictedPlayerState).objectives[(short)uVar1].icon;
+      if (((index != 0) && (bVar2 = NetConstStrings_AreStringsLoaded(), bVar2)) &&
+         (bVar2 = NetConstStrings_GetNameFromIndexPlusOne
+                            (NETCONSTSTRINGTYPE_OBJECTIVEICON,index,&pcStackX_10), bVar2)) {
+        pGVar8 = Image_Register(pcStackX_10,IMAGE_TRACK_HUD);
+        return pGVar8;
       }
     }
     goto switchD_1403c159a_caseD_0;
   case REQUEST:
-    pGVar9 = CG_CalloutMarkerPing_GetIconForRequest((param_2->request).inventorySlot);
+    pGVar8 = CG_CalloutMarkerPing_GetIconForRequest((view->request).inventorySlot);
     break;
   case ENTITIES_BEGIN:
-    pGVar9 = CG_CalloutMarkerPing_GetIconForVehicle(param_3,(param_2->origin).x,param_4);
+    pGVar8 = CG_CalloutMarkerPing_GetIconForVehicle(localClientNum,(view->origin).x,compassType);
     break;
   case LETHAL:
-    pcVar8 = CG_GetEntity(param_3,(int)(param_2->origin).x);
-    if (((pcVar8 != (centity_t *)0x0) && ((pcVar8->flags & 1) != 0)) &&
-       ((ushort)((pcVar8->nextState).eType - ET_ITEM) < 2)) {
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_3);
-      if (pBVar6 == (BgWeaponMap *)0x0) {
+    pcVar7 = CG_GetEntity(localClientNum,(int)(view->origin).x);
+    if (((pcVar7 != (centity_t *)0x0) && ((pcVar7->flags & 1) != 0)) &&
+       ((ushort)((pcVar7->nextState).eType - ET_ITEM) < 2)) {
+      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      if (pBVar5 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x2ab,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      pWVar7 = BG_GetWeaponForEntity(pBVar6,&pcVar8->nextState);
-      if ((pWVar7->weaponIdx != 0) &&
-         (pGVar9 = BG_HudIcon(pWVar7,(pcVar8->nextState).inAltWeaponMode), pGVar9 != (GfxImage *)0x0
+      pWVar6 = BG_GetWeaponForEntity(pBVar5,&pcVar7->nextState);
+      if ((pWVar6->weaponIdx != 0) &&
+         (pGVar8 = BG_HudIcon(pWVar6,(pcVar7->nextState).inAltWeaponMode), pGVar8 != (GfxImage *)0x0
          )) {
-        return pGVar9;
+        return pGVar8;
       }
 LAB_1403c1761:
       return (cgMedia.grenadeIconFrag)->textureTable->image;
     }
     goto switchD_1403c159a_caseD_0;
   case SUPPLY_BOX:
-    pcVar8 = CG_GetEntity(param_3,(int)(param_2->origin).x);
-    if (((pcVar8 != (centity_t *)0x0) && ((pcVar8->flags & 1) != 0)) &&
-       ((ushort)((pcVar8->nextState).eType - ET_ITEM) < 2)) {
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_3);
-      if (pBVar6 == (BgWeaponMap *)0x0) {
+    pcVar7 = CG_GetEntity(localClientNum,(int)(view->origin).x);
+    if (((pcVar7 != (centity_t *)0x0) && ((pcVar7->flags & 1) != 0)) &&
+       ((ushort)((pcVar7->nextState).eType - ET_ITEM) < 2)) {
+      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      if (pBVar5 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x2ce,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      pWVar7 = BG_GetWeaponForEntity(pBVar6,&pcVar8->nextState);
-      if (pWVar7->weaponIdx != 0) {
-        pGVar9 = BG_HudIcon(pWVar7,(pcVar8->nextState).inAltWeaponMode);
-        if (pGVar9 != (GfxImage *)0x0) {
-          return pGVar9;
+      pWVar6 = BG_GetWeaponForEntity(pBVar5,&pcVar7->nextState);
+      if (pWVar6->weaponIdx != 0) {
+        pGVar8 = BG_HudIcon(pWVar6,(pcVar7->nextState).inAltWeaponMode);
+        if (pGVar8 != (GfxImage *)0x0) {
+          return pGVar8;
         }
         return (cgMedia.grenadeIconFrag)->textureTable->image;
       }
       goto LAB_1403c1761;
     }
 switchD_1403c159a_caseD_0:
-    pGVar9 = (GfxImage *)0x0;
+    pGVar8 = (GfxImage *)0x0;
     break;
   case AMMO_RESTOCK:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Ammo;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Ammo;
     break;
   case ENEMY:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Enemy;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Enemy;
     break;
   case GASCAN_ENTITY:
-    pGVar9 = CG_CalloutMarkerPing_GetIconForGascan_Entity(param_3,(int)(param_2->origin).x,param_4);
+    pGVar8 = CG_CalloutMarkerPing_GetIconForGascan_Entity
+                       (localClientNum,(int)(view->origin).x,compassType);
     break;
   case CUAV:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_CUAV;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_CUAV;
     break;
   case LOOT:
   case TABLET:
@@ -3500,31 +3530,32 @@ switchD_1403c159a_caseD_0:
   case ATTRACTION:
     goto switchD_1403c159a_caseD_e;
   case KIOSK:
-    pcVar8 = CG_GetEntity(param_3,(int)(short)iVar10);
-    if ((((pcVar8->flags & 1) == 0) ||
-        (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                 ::TestFlagInternal(&(pcVar8->nextState).lerp,ACTIVE,0x11), bVar3)) &&
-       (bVar3 = Dvar_GetBool_Internal_DebugName
+    pcVar7 = CG_GetEntity(localClientNum,(int)(short)clientNum);
+    if ((((pcVar7->flags & 1) == 0) ||
+        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                 ::TestFlagInternal(&(pcVar7->nextState).lerp,ACTIVE,0x11), bVar2)) &&
+       (bVar2 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_calloutmarkerping_buybackEnabled,
-                           "calloutmarkerping_buybackEnabled"), bVar3)) {
+                           "calloutmarkerping_buybackEnabled"), bVar2)) {
       return cgMedia.compass.calloutMarkerPing_PlunderBuyback;
     }
     goto switchD_1403c159a_caseD_e;
   case GASCAN_SCRIPTABLE:
-    pGVar9 = CG_CalloutMarkerPing_GetIconForGascan_Scriptable
-                       (param_3,(param_2->scriptable).index,param_4);
+    pGVar8 = CG_CalloutMarkerPing_GetIconForGascan_Scriptable
+                       (localClientNum,(view->scriptable).index,compassType);
     break;
   case DOOR:
   case OPEN_CACHE:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Caution;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Caution;
     break;
   case FULTON:
-    pGVar9 = cgMedia.compass.calloutMarkerPing_Plunder;
+    pGVar8 = cgMedia.compass.calloutMarkerPing_Plunder;
   }
-  return pGVar9;
+  return pGVar8;
 switchD_1403c159a_caseD_e:
-  pGVar9 = CG_CalloutMarkerPing_GetIconForScriptable(param_3,(param_2->scriptable).index,param_4);
-  return pGVar9;
+  pGVar8 = CG_CalloutMarkerPing_GetIconForScriptable
+                     (localClientNum,(view->scriptable).index,compassType);
+  return pGVar8;
 }
 
 
@@ -3538,26 +3569,26 @@ switchD_1403c159a_caseD_e:
 
 float __cdecl
 CG_CalloutMarkerPing_GetAspectRatio
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   CalloutMarkerPingType CVar2;
-  GfxImage *pGVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
+  GfxImage *icon;
+  float fVar3;
+  undefined1 auVar4 [64];
   undefined1 extraout_var [60];
   
-  CVar2 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
+  CVar2 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
   switch(CVar2) {
   default:
     return 1.0;
   case ENTITIES_BEGIN:
-    pGVar3 = CG_CalloutMarkerPing_GetIconForVehicle(param_3,(param_2->origin).x,COMPASS_TYPE_TACMAP)
-    ;
-    auVar5._0_4_ = CG_CalloutMarkerPing_GetAspectRatioForIcon(pGVar3);
-    auVar5._4_60_ = extraout_var;
-    auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3f800000),0),auVar5._0_16_,1);
+    icon = CG_CalloutMarkerPing_GetIconForVehicle
+                     (localClientNum,(view->origin).x,COMPASS_TYPE_TACMAP);
+    auVar4._0_4_ = CG_CalloutMarkerPing_GetAspectRatioForIcon(icon);
+    auVar4._4_60_ = extraout_var;
+    auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3f800000),0),auVar4._0_16_,1);
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x40000000),0),auVar1);
     return auVar1._0_4_;
   case LOOT:
@@ -3565,8 +3596,9 @@ CG_CalloutMarkerPing_GetAspectRatio
   case TABLET:
   case SCRIPTABLE_OBJECTIVE:
   case ATTRACTION:
-    fVar4 = CG_CalloutMarkerPing_GetAspectRatioForScriptable(param_3,(param_2->scriptable).index);
-    return fVar4;
+    fVar3 = CG_CalloutMarkerPing_GetAspectRatioForScriptable
+                      (localClientNum,(view->scriptable).index);
+    return fVar3;
   }
 }
 
@@ -3579,12 +3611,12 @@ CG_CalloutMarkerPing_GetAspectRatio
 
 bool __cdecl
 CG_CalloutMarkerPing_HasOvalBackgroundOnMap
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum)
 
 {
   CalloutMarkerPingType CVar1;
   
-  CVar1 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
+  CVar1 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
   switch(CVar1) {
   case IGNORE_PING:
   case INVALID:
@@ -3613,12 +3645,12 @@ CG_CalloutMarkerPing_HasOvalBackgroundOnMap
 
 CalloutMarkerPingBackgroundType __cdecl
 CG_CalloutMarkerPing_GetBackgroundType
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum)
 
 {
   CalloutMarkerPingType CVar1;
   
-  CVar1 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
+  CVar1 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
   switch(CVar1) {
   default:
     return CONST_CALLOUT_BACKGROUND_TYPE_NONE;
@@ -3686,7 +3718,7 @@ CG_CalloutMarkerPing_GetBackgroundType
 
 team_t __cdecl
 CG_CalloutMarkerPing_GetFriendliness
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -3703,18 +3735,18 @@ CG_CalloutMarkerPing_GetFriendliness
   characterInfo_t *pcVar12;
   CgGlobalsMP *pCVar13;
   characterInfo_t *pcVar14;
-  uint uVar15;
+  uint characterIndex;
   
-  if (((param_1 == CONST_CALLOUT_POOL_ID_ENTITY_1) || (param_1 == CONST_CALLOUT_POOL_ID_ENTITY_2))
-     || (param_1 == CONST_CALLOUT_POOL_ID_ENTITY_3)) {
-    if ((param_1 != CONST_CALLOUT_POOL_ID_VEHICLE) &&
-       (2 < (byte)(param_1 - CONST_CALLOUT_POOL_ID_ENTITY_1))) {
+  if (((pool == CONST_CALLOUT_POOL_ID_ENTITY_1) || (pool == CONST_CALLOUT_POOL_ID_ENTITY_2)) ||
+     (pool == CONST_CALLOUT_POOL_ID_ENTITY_3)) {
+    if ((pool != CONST_CALLOUT_POOL_ID_VEHICLE) &&
+       (2 < (byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1))) {
       return TEAM_BAD;
     }
-    if ((param_2->origin).x == 0x7ff) {
+    if ((view->origin).x == 0x7ff) {
       return TEAM_BAD;
     }
-    pcVar8 = CG_GetEntity(param_3,(int)(param_2->origin).x);
+    pcVar8 = CG_GetEntity(localClientNum,(int)(view->origin).x);
     if (pcVar8 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
@@ -3726,11 +3758,11 @@ CG_CalloutMarkerPing_GetFriendliness
     if ((pcVar8->nextState).eType != ET_MISSILE) {
       return TEAM_BAD;
     }
-    pCVar13 = CgGlobalsMP::GetLocalClientGlobals(param_3);
-    pCVar10 = CgStatic::GetLocalClientStatics(param_3);
-    uVar15 = (uint)(pcVar8->nextState).otherEntityNum;
+    pCVar13 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pCVar10 = CgStatic::GetLocalClientStatics(localClientNum);
+    characterIndex = (uint)(pcVar8->nextState).otherEntityNum;
     uVar7 = ComCharacterLimits::GetCharacterMaxCount();
-    if (uVar7 <= uVar15) {
+    if (uVar7 <= characterIndex) {
       return TEAM_AXIS;
     }
     pcVar12 = CgStatic::GetCharacterInfo(pCVar10,*(int *)((longlong)&pCVar13->_padding_ + 4));
@@ -3745,7 +3777,7 @@ CG_CalloutMarkerPing_GetFriendliness
     if (iVar6 == 0) {
       return TEAM_AXIS;
     }
-    pcVar14 = CgStatic::GetCharacterInfo(pCVar10,uVar15);
+    pcVar14 = CgStatic::GetCharacterInfo(pCVar10,characterIndex);
     if (pcVar14 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -3760,15 +3792,15 @@ CG_CalloutMarkerPing_GetFriendliness
     bVar5 = iVar3 == iVar2;
   }
   else {
-    if (((param_1 != CONST_CALLOUT_POOL_ID_VEHICLE) || ((param_2->origin).x == 0x7ff)) ||
-       (pcVar8 = CG_GetEntity(param_3,(int)(param_2->origin).x), (pcVar8->flags & 1) == 0)) {
+    if (((pool != CONST_CALLOUT_POOL_ID_VEHICLE) || ((view->origin).x == 0x7ff)) ||
+       (pcVar8 = CG_GetEntity(localClientNum,(int)(view->origin).x), (pcVar8->flags & 1) == 0)) {
       return TEAM_BAD;
     }
     bVar5 = BG_IsVehicleEntity(&pcVar8->nextState);
     if (!bVar5) {
       return TEAM_BAD;
     }
-    pCVar9 = CgVehicleSystem::GetVehicleSystem(param_3);
+    pCVar9 = CgVehicleSystem::GetVehicleSystem(localClientNum);
     if (pCVar9 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -3779,8 +3811,8 @@ CG_CalloutMarkerPing_GetFriendliness
     if (iVar6 == 0) {
       return TEAM_BAD;
     }
-    pCVar10 = CgStatic::GetLocalClientStatics(param_3);
-    pcVar11 = CG_GetLocalClientGlobals(param_3);
+    pCVar10 = CgStatic::GetLocalClientStatics(localClientNum);
+    pcVar11 = CG_GetLocalClientGlobals(localClientNum);
     pcVar12 = CgStatic::GetCharacterInfo(pCVar10,pcVar11->clientNum);
     if (pcVar12 == (characterInfo_t *)0x0) {
       return tVar4;
@@ -3837,7 +3869,7 @@ CG_CalloutMarkerPing_GetFriendliness
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-team_t __cdecl GetCUAVFriendliness(LocalClientNum_t param_1,uint param_2)
+team_t __cdecl GetCUAVFriendliness(LocalClientNum_t m_localClientNum,uint entNum)
 
 {
   int iVar1;
@@ -3853,9 +3885,9 @@ team_t __cdecl GetCUAVFriendliness(LocalClientNum_t param_1,uint param_2)
   int *piVar11;
   longlong lVar12;
   
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pCVar3 = CgStatic::GetLocalClientStatics(param_1);
-  pCVar4 = CgCompassSystemMP::GetCompassSystemMP(param_1);
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(m_localClientNum);
+  pCVar3 = CgStatic::GetLocalClientStatics(m_localClientNum);
+  pCVar4 = CgCompassSystemMP::GetCompassSystemMP(m_localClientNum);
   iVar10 = *(int *)((longlong)&pCVar2->_padding_ + 4);
   pcVar5 = CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
   if (pcVar5 == (cg_t *)0x0) {
@@ -3885,14 +3917,14 @@ team_t __cdecl GetCUAVFriendliness(LocalClientNum_t param_1,uint param_2)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= m_localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)m_localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -3906,9 +3938,9 @@ team_t __cdecl GetCUAVFriendliness(LocalClientNum_t param_1,uint param_2)
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[*piVar9].nextState.
-          clientLinkInfo.parentId - 1 == param_2) {
-        pcVar7 = CG_GetEntity(param_1,iVar10);
+      if (CgEntitySystem::ms_entitySystemArray[(int)m_localClientNum]->m_entities[*piVar9].nextState
+          .clientLinkInfo.parentId - 1 == entNum) {
+        pcVar7 = CG_GetEntity(m_localClientNum,iVar10);
         pcVar5 = CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
         if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3978,7 +4010,7 @@ team_t __cdecl GetCUAVFriendliness(LocalClientNum_t param_1,uint param_2)
 
 void __cdecl
 CG_CalloutMarkerPing_GetColorForAllyOrSelf
-          (LocalClientNum_t param_1,int param_2,int param_3,vec4_t *param_4)
+          (LocalClientNum_t localClientNum,int myClientNum,int ownerClientNum,vec4_t *out_color)
 
 {
   bool bVar1;
@@ -3989,31 +4021,31 @@ CG_CalloutMarkerPing_GetColorForAllyOrSelf
   undefined8 uVar6;
   undefined8 uVar7;
   
-  if (param_2 == param_3) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    pCVar3 = CgCompassSystem::GetCompassSystem(param_1);
-    (**(code **)(pCVar3->_padding_ + 0x68))(pCVar3,param_4,pcVar2);
+  if (myClientNum == ownerClientNum) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar3 = CgCompassSystem::GetCompassSystem(localClientNum);
+    (**(code **)(pCVar3->_padding_ + 0x68))(pCVar3,out_color,pcVar2);
     bVar1 = CG_GameInterface_PlayingArena();
     if ((!bVar1) && (bVar1 = CG_GameInterface_PlayingGroundWar(), !bVar1)) {
       return;
     }
-    pCVar4 = CgStatic::GetLocalClientStatics(param_1);
-    piVar5 = (int *)(**(code **)(pCVar4->_padding_ + 0xd8))(pCVar4,param_2);
+    pCVar4 = CgStatic::GetLocalClientStatics(localClientNum);
+    piVar5 = (int *)(**(code **)(pCVar4->_padding_ + 0xd8))(pCVar4,myClientNum);
     if (piVar5 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x9b9,ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
     }
     if ((*(byte *)(piVar5 + 0x1e) & 7) != 0) {
-      LUI_CoD_GameMP_GetBrColorForClientNum(*piVar5,param_4);
+      LUI_CoD_GameMP_GetBrColorForClientNum(*piVar5,out_color);
     }
   }
   else {
-    pCVar3 = CgCompassSystem::GetCompassSystem(param_1);
-    pCVar4 = CgStatic::GetLocalClientStatics(param_1);
-    uVar6 = (**(code **)(pCVar4->_padding_ + 0xd0))(pCVar4,param_2);
-    uVar7 = (**(code **)(pCVar4->_padding_ + 0xd0))(pCVar4,param_3);
-    (**(code **)(pCVar3->_padding_ + 0x60))(pCVar3,uVar6,uVar7,param_4);
+    pCVar3 = CgCompassSystem::GetCompassSystem(localClientNum);
+    pCVar4 = CgStatic::GetLocalClientStatics(localClientNum);
+    uVar6 = (**(code **)(pCVar4->_padding_ + 0xd0))(pCVar4,myClientNum);
+    uVar7 = (**(code **)(pCVar4->_padding_ + 0xd0))(pCVar4,ownerClientNum);
+    (**(code **)(pCVar3->_padding_ + 0x60))(pCVar3,uVar6,uVar7,out_color);
   }
   return;
 }
@@ -4050,33 +4082,33 @@ CG_CalloutMarkerPing_GetColorForAllyOrSelf
 
 void __cdecl
 CG_CalloutMarkerPing_GetColor
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,LocalClientNum_t param_3,
-          vec4_t *param_4)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,LocalClientNum_t localClientNum,
+          vec4_t *out_color)
 
 {
-  int iVar1;
-  team_t tVar2;
-  CalloutMarkerPingType CVar3;
-  cg_t *pcVar4;
+  int myClientNum;
+  team_t tVar1;
+  CalloutMarkerPingType CVar2;
+  cg_t *pcVar3;
   undefined7 extraout_var;
-  vec4_t *pvVar5;
-  int iVar6;
+  vec4_t *pvVar4;
+  int ownerClientNum;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_3);
-  iVar1 = (pcVar4->predictedPlayerState).clientNum;
-  if ((param_2->origin).owner == 0) {
-    iVar6 = -1;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  myClientNum = (pcVar3->predictedPlayerState).clientNum;
+  if ((view->origin).owner == 0) {
+    ownerClientNum = -1;
   }
   else {
-    iVar6 = (param_2->origin).owner - 1;
+    ownerClientNum = (view->origin).owner - 1;
   }
-  CVar3 = CG_CalloutMarkerPing_ClassifyPing(param_3,param_1,param_2);
-  switch(CVar3) {
+  CVar2 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,pool,view);
+  switch(CVar2) {
   case IGNORE_PING:
-    param_4->v[0] = 1.0;
-    param_4->v[1] = 1.0;
-    param_4->v[2] = 1.0;
-    param_4->v[3] = 1.0;
+    out_color->v[0] = 1.0;
+    out_color->v[1] = 1.0;
+    out_color->v[2] = 1.0;
+    out_color->v[3] = 1.0;
   case INVALID:
   case DANGER:
   case GSC_OBJECTIVE:
@@ -4087,41 +4119,41 @@ CG_CalloutMarkerPing_GetColor
   case DOOR:
   case OPEN_CACHE:
   case FULTON:
-    param_4->v[0] = 1.0;
-    param_4->v[1] = 1.0;
-    param_4->v[2] = 1.0;
+    out_color->v[0] = 1.0;
+    out_color->v[1] = 1.0;
+    out_color->v[2] = 1.0;
     goto LAB_1403c0551;
   case NAVIGATION:
   case REQUEST:
   case NAVIGATION_ENT:
   case ATTRACTION:
-    CG_CalloutMarkerPing_GetColorForAllyOrSelf(param_3,iVar1,iVar6,param_4);
+    CG_CalloutMarkerPing_GetColorForAllyOrSelf(localClientNum,myClientNum,ownerClientNum,out_color);
     break;
   case ENTITIES_BEGIN:
-    tVar2 = CG_CalloutMarkerPing_GetFriendliness(param_1,param_2,param_3);
-    pvVar5 = &colorWhite;
-    if ((int)CONCAT71(extraout_var,tVar2) == 1) {
-      pvVar5 = &colorRed;
+    tVar1 = CG_CalloutMarkerPing_GetFriendliness(pool,view,localClientNum);
+    pvVar4 = &colorWhite;
+    if ((int)CONCAT71(extraout_var,tVar1) == 1) {
+      pvVar4 = &colorRed;
     }
-    param_4->v[0] = pvVar5->v[0];
-    param_4->v[1] = pvVar5->v[1];
-    param_4->v[2] = pvVar5->v[2];
-    param_4->v[3] = pvVar5->v[3];
+    out_color->v[0] = pvVar4->v[0];
+    out_color->v[1] = pvVar4->v[1];
+    out_color->v[2] = pvVar4->v[2];
+    out_color->v[3] = pvVar4->v[3];
     break;
   case LETHAL:
   case GASCAN_ENTITY:
   case CUAV:
   case GASCAN_SCRIPTABLE:
-    param_4->v[0] = 1.0;
-    param_4->v[1] = 0.0;
-    param_4->v[2] = 0.0;
+    out_color->v[0] = 1.0;
+    out_color->v[1] = 0.0;
+    out_color->v[2] = 0.0;
 LAB_1403c0551:
-    param_4->v[3] = 1.0;
+    out_color->v[3] = 1.0;
     break;
   case LOOT:
   case KIOSK:
   case TABLET:
-    CG_CalloutMarkerPing_GetColorForLoot(param_3,(param_2->scriptable).index,param_4);
+    CG_CalloutMarkerPing_GetColorForLoot(localClientNum,(view->scriptable).index,out_color);
   }
   return;
 }
@@ -4133,15 +4165,15 @@ LAB_1403c0551:
 
 bool __cdecl
 CG_CalloutMarkerPing_GetTeammateConfirmed
-          (CalloutMarkerPingPool param_1,CalloutMarkerPingView *param_2,int param_3)
+          (CalloutMarkerPingPool pool,CalloutMarkerPingView *view,int teammateIndex)
 
 {
-  if (4 < param_3) {
+  if (4 < teammateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xa33
                        ,ASSERT_TYPE_ASSERT,"(teammateIndex <= 4)","%s");
   }
-  return ((param_2->origin).feedback & (byte)(1 << ((byte)param_3 & 0x1f))) != 0;
+  return ((view->origin).feedback & (byte)(1 << ((byte)teammateIndex & 0x1f))) != 0;
 }
 
 
@@ -4149,15 +4181,15 @@ CG_CalloutMarkerPing_GetTeammateConfirmed
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_CalloutMarkerPing_GetTeammateIndex(LocalClientNum_t param_1,int param_2)
+int __cdecl CG_CalloutMarkerPing_GetTeammateIndex(LocalClientNum_t localClientNum,int clientNum)
 
 {
   CgStatic *pCVar1;
   longlong lVar2;
   uint uVar3;
   
-  pCVar1 = CgStatic::GetLocalClientStatics(param_1);
-  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,param_2);
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
+  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
   uVar3 = *(uint *)(lVar2 + 0x78) & 7;
   if (4 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4187,10 +4219,11 @@ int __cdecl CG_CalloutMarkerPing_GetTeammateIndex(LocalClientNum_t param_1,int p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtEntity(LocalClientNum_t param_1,short param_2)
+bool __cdecl
+CG_CalloutMarkerPing_TacmapIsLookingAtEntity(LocalClientNum_t localClientNum,short entityIndex)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex == param_2;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex == entityIndex;
 }
 
 
@@ -4213,10 +4246,13 @@ bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtEntity(LocalClientNum_t param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtScriptable(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CG_CalloutMarkerPing_TacmapIsLookingAtScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex == param_2;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex ==
+         scriptableIndex;
 }
 
 
@@ -4239,10 +4275,11 @@ bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtScriptable(LocalClientNum_t p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtObjective(LocalClientNum_t param_1,int param_2)
+bool __cdecl
+CG_CalloutMarkerPing_TacmapIsLookingAtObjective(LocalClientNum_t localClientNum,int objectiveIndex)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex == param_2;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex == objectiveIndex;
 }
 
 
@@ -4265,10 +4302,11 @@ bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtObjective(LocalClientNum_t pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtPing(LocalClientNum_t param_1,uchar param_2)
+bool __cdecl
+CG_CalloutMarkerPing_TacmapIsLookingAtPing(LocalClientNum_t localClientNum,uchar pingIndex)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex == param_2;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex == pingIndex;
 }
 
 
@@ -4291,10 +4329,10 @@ bool __cdecl CG_CalloutMarkerPing_TacmapIsLookingAtPing(LocalClientNum_t param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-short __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtEntity(LocalClientNum_t param_1)
+short __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtEntity(LocalClientNum_t localClientNum)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex;
 }
 
 
@@ -4317,10 +4355,10 @@ short __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtEntity(LocalClientNum_t par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtScriptable(LocalClientNum_t param_1)
+uint __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtScriptable(LocalClientNum_t localClientNum)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex;
 }
 
 
@@ -4343,10 +4381,10 @@ uint __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtScriptable(LocalClientNum_t 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtObjective(LocalClientNum_t param_1)
+int __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtObjective(LocalClientNum_t localClientNum)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex;
 }
 
 
@@ -4369,10 +4407,10 @@ int __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtObjective(LocalClientNum_t pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtPing(LocalClientNum_t param_1)
+uchar __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtPing(LocalClientNum_t localClientNum)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex;
 }
 
 
@@ -4406,7 +4444,7 @@ uchar __cdecl CG_CalloutMarkerPing_TacmapGetLookingAtPing(LocalClientNum_t param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_CalloutMarkerPing_GetTacmapLookAtScale(LocalClientNum_t param_1)
+float __cdecl CG_CalloutMarkerPing_GetTacmapLookAtScale(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -4415,7 +4453,7 @@ float __cdecl CG_CalloutMarkerPing_GetTacmapLookAtScale(LocalClientNum_t param_1
   float fVar4;
   float fVar5;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARFLT_scr_calloutmarkerping_iconpulse_basis;
   if (DCONST_DVARFLT_scr_calloutmarkerping_iconpulse_basis == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4450,13 +4488,13 @@ float __cdecl CG_CalloutMarkerPing_GetTacmapLookAtScale(LocalClientNum_t param_1
 
 ObjectiveIconSize __cdecl
 CG_CalloutMarkerPing_GetTacmapIconSize
-          (LocalClientNum_t param_1,CalloutMarkerPingPool param_2,CalloutMarkerPingView *param_3)
+          (LocalClientNum_t localClientNum,CalloutMarkerPingPool pool,CalloutMarkerPingView *view)
 
 {
   ObjectiveIconSize OVar1;
   
   OVar1 = OBJ_ICON_SIZE_REGULAR;
-  if ((byte)(param_2 - CONST_CALLOUT_POOL_ID_DANGER_1) < 3) {
+  if ((byte)(pool - CONST_CALLOUT_POOL_ID_DANGER_1) < 3) {
     OVar1 = OBJ_ICON_SIZE_SMALL;
   }
   return OVar1;
@@ -4496,7 +4534,7 @@ CG_CalloutMarkerPing_GetTacmapIconSize
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -4510,15 +4548,15 @@ void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t param_1)
   longlong lVar8;
   characterInfo_t *pcVar9;
   centity_t *pcVar10;
-  uint uVar11;
-  longlong lVar12;
+  uint characterIndex;
+  longlong lVar11;
   
-  lVar12 = (longlong)(int)param_1;
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
-  uVar11 = 0;
-  s_calloutMarkerPingData[lVar12].squadMateCount = 0;
-  s_calloutMarkerPingData[lVar12].squadMateAliveCount = 0;
-  pCVar5 = CgStatic::GetLocalClientStatics(param_1);
+  lVar11 = (longlong)(int)localClientNum;
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
+  characterIndex = 0;
+  s_calloutMarkerPingData[lVar11].squadMateCount = 0;
+  s_calloutMarkerPingData[lVar11].squadMateAliveCount = 0;
+  pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
   lVar6 = (**(code **)(pCVar5->_padding_ + 0xd0))(pCVar5,*(undefined4 *)&this->field_0x6458);
   pcVar7 = CG_GetCharacterInfo((cg_t *)this,*(int *)&this->field_0x6458);
   while( true ) {
@@ -4527,15 +4565,15 @@ void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)uVar11) break;
-    lVar8 = (**(code **)(pCVar5->_padding_ + 0xd0))(pCVar5,uVar11);
+    if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)characterIndex) break;
+    lVar8 = (**(code **)(pCVar5->_padding_ + 0xd0))(pCVar5,characterIndex);
     cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
     if (cVar3 == '\0') {
-      pcVar9 = CgGlobalsSP::GetCharacterInfo(this,uVar11);
+      pcVar9 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar11)
-      {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -4545,31 +4583,31 @@ void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t param_1)
                           );
       }
       pcVar9 = (characterInfo_t *)
-               ((longlong)(int)uVar11 * 0x39c8 +
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
     if ((*(int *)(lVar8 + 0xa0) == *(int *)(lVar6 + 0xa0)) &&
        (iVar1._0_1_ = pcVar7->team, iVar1._1_1_ = pcVar7->field_0xd, iVar1._2_2_ = pcVar7->_padding_
        , iVar2._0_1_ = pcVar9->team, iVar2._1_1_ = pcVar9->field_0xd,
        iVar2._2_2_ = pcVar9->_padding_, iVar2 == iVar1)) {
-      *(uint *)(lVar12 * 0x420 + 0x148c113f8 +
-               (longlong)s_calloutMarkerPingData[lVar12].squadMateCount * 4) = uVar11;
-      s_calloutMarkerPingData[lVar12].squadMateCount =
-           s_calloutMarkerPingData[lVar12].squadMateCount + 1;
-      pcVar10 = CG_GetEntity(param_1,(int)(short)uVar11);
+      *(uint *)(lVar11 * 0x420 + 0x148c113f8 +
+               (longlong)s_calloutMarkerPingData[lVar11].squadMateCount * 4) = characterIndex;
+      s_calloutMarkerPingData[lVar11].squadMateCount =
+           s_calloutMarkerPingData[lVar11].squadMateCount + 1;
+      pcVar10 = CG_GetEntity(localClientNum,(int)(short)characterIndex);
       if ((pcVar10->flags & 1) != 0) {
         bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(&(pcVar10->nextState).lerp,ACTIVE,0x11);
         if (!bVar4) {
-          bVar4 = CG_Players_IsPlayerInGulag(param_1,uVar11);
+          bVar4 = CG_Players_IsPlayerInGulag(localClientNum,characterIndex);
           if (!bVar4) {
-            s_calloutMarkerPingData[lVar12].squadMateAliveCount =
-                 s_calloutMarkerPingData[lVar12].squadMateAliveCount + 1;
+            s_calloutMarkerPingData[lVar11].squadMateAliveCount =
+                 s_calloutMarkerPingData[lVar11].squadMateAliveCount + 1;
           }
         }
       }
     }
-    uVar11 = uVar11 + 1;
+    characterIndex = characterIndex + 1;
   }
   return;
 }
@@ -4603,7 +4641,8 @@ void __cdecl CG_CalloutMarkerPing_UpdateSquad(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 CalloutMarkerPingInventorySlot __cdecl
-CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(LocalClientNum_t param_1,int param_2)
+CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory
+          (LocalClientNum_t localClientNum,int clientNum)
 
 {
   longlong lVar1;
@@ -4612,7 +4651,7 @@ CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(LocalClientNum_t param_
   uint uVar4;
   int iVar5;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar5 = 0;
   while( true ) {
     uVar4 = iVar5 * 0xd + 0xc;
@@ -4625,7 +4664,7 @@ CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(LocalClientNum_t param_
     }
     lVar1 = (ulonglong)(uVar4 & 0xff) * 8;
     bVar2 = *(byte *)((longlong)(pcVar3->predictedPlayerState).calloutMarkerPings + lVar1 + 6);
-    if ((bVar2 != 0) && (bVar2 - 1 == param_2)) break;
+    if ((bVar2 != 0) && (bVar2 - 1 == clientNum)) break;
     iVar5 = iVar5 + 1;
     if (3 < iVar5) {
       return Count;
@@ -4657,21 +4696,23 @@ CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(LocalClientNum_t param_
 
 uchar __cdecl
 CG_CalloutMarkerPing_CheckPrevPredictedForTarget
-          (LocalClientNum_t param_1,int param_2,uint param_3,int param_4)
+          (LocalClientNum_t localClientNum,int targetEntNum,uint scriptableIndex,
+          int targetGSCObjectiveIndex)
 
 {
   CalloutMarkerPingPool CVar1;
   CG_CalloutMarkerPingPredicted *pCVar2;
   
-  pCVar2 = &s_calloutMarkerPingData[(int)param_1].predictedPrev;
-  if ((s_calloutMarkerPingData[(int)param_1].predictedPrev.view.origin.owner != '\0') &&
-     (((((CVar1 = s_calloutMarkerPingData[(int)param_1].predictedPrev.pool,
+  pCVar2 = &s_calloutMarkerPingData[(int)localClientNum].predictedPrev;
+  if ((s_calloutMarkerPingData[(int)localClientNum].predictedPrev.view.origin.owner != '\0') &&
+     (((((CVar1 = s_calloutMarkerPingData[(int)localClientNum].predictedPrev.pool,
          CVar1 == CONST_CALLOUT_POOL_ID_VEHICLE ||
-         ((byte)(CVar1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (1 < param_2 - 0x7feU)) &&
-       ((pCVar2->view).origin.x == param_2)) ||
+         ((byte)(CVar1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (1 < targetEntNum - 0x7feU)) &&
+       ((pCVar2->view).origin.x == targetEntNum)) ||
       ((((byte)(CVar1 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3 &&
-        ((pCVar2->view).scriptable.index == param_3)) ||
-       ((CVar1 == CONST_CALLOUT_POOL_ID_WORLD && ((pCVar2->view).origin.x == param_4)))))))) {
+        ((pCVar2->view).scriptable.index == scriptableIndex)) ||
+       ((CVar1 == CONST_CALLOUT_POOL_ID_WORLD &&
+        ((pCVar2->view).origin.x == targetGSCObjectiveIndex)))))))) {
     return '4';
   }
   return '5';
@@ -4708,7 +4749,8 @@ CG_CalloutMarkerPing_CheckPrevPredictedForTarget
 
 uchar __cdecl
 CG_CalloutMarkerPing_CheckSquadPingsForTarget
-          (LocalClientNum_t param_1,int param_2,uint param_3,int param_4)
+          (LocalClientNum_t localClientNum,int targetEntNum,uint scriptableIndex,
+          int targetGSCObjectiveIndex)
 
 {
   CalloutMarkerPingPool CVar1;
@@ -4718,23 +4760,24 @@ CG_CalloutMarkerPing_CheckSquadPingsForTarget
   CG_CalloutMarkerPingPredicted *pCVar5;
   uint uVar6;
   
-  pCVar5 = &s_calloutMarkerPingData[(int)param_1].predicted;
-  if ((s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') &&
-     (((((CVar1 = s_calloutMarkerPingData[(int)param_1].predicted.pool,
+  pCVar5 = &s_calloutMarkerPingData[(int)localClientNum].predicted;
+  if ((s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') &&
+     (((((CVar1 = s_calloutMarkerPingData[(int)localClientNum].predicted.pool,
          CVar1 == CONST_CALLOUT_POOL_ID_VEHICLE ||
-         ((byte)(CVar1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (1 < param_2 - 0x7feU)) &&
-       ((pCVar5->view).origin.x == param_2)) ||
+         ((byte)(CVar1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) && (1 < targetEntNum - 0x7feU)) &&
+       ((pCVar5->view).origin.x == targetEntNum)) ||
       ((((byte)(CVar1 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3 &&
-        ((pCVar5->view).scriptable.index == param_3)) ||
-       ((CVar1 == CONST_CALLOUT_POOL_ID_WORLD && ((pCVar5->view).origin.x == param_4)))))))) {
+        ((pCVar5->view).scriptable.index == scriptableIndex)) ||
+       ((CVar1 == CONST_CALLOUT_POOL_ID_WORLD &&
+        ((pCVar5->view).origin.x == targetGSCObjectiveIndex)))))))) {
     return '4';
   }
   uVar6 = 0;
 LAB_1403beca4:
-  if (param_2 - 0x7feU < 2) {
-    if (param_3 == 0xffffffff) {
-      if (param_4 != -1) {
-        pcVar2 = CG_GetLocalClientGlobals(param_1);
+  if (targetEntNum - 0x7feU < 2) {
+    if (scriptableIndex == 0xffffffff) {
+      if (targetGSCObjectiveIndex != -1) {
+        pcVar2 = CG_GetLocalClientGlobals(localClientNum);
         uVar3 = uVar6 * 0xd + 7;
         if (0x33 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4746,8 +4789,8 @@ LAB_1403beca4:
         }
         if ((*(char *)((longlong)(pcVar2->predictedPlayerState).calloutMarkerPings +
                       (ulonglong)(uVar3 & 0xff) * 8 + 6) != '\0') &&
-           ((pcVar2->predictedPlayerState).calloutMarkerPings[uVar3 & 0xff].origin.x == param_4))
-        goto LAB_1403bef0e;
+           ((pcVar2->predictedPlayerState).calloutMarkerPings[uVar3 & 0xff].origin.x ==
+            targetGSCObjectiveIndex)) goto LAB_1403bef0e;
       }
     }
     else {
@@ -4758,7 +4801,7 @@ LAB_1403beca4:
                            "teammateIndex doesn\'t index CALLOUT_MARKER_PING_MAX_TEAM_SIZE\n\t%i not in [0, %i)"
                           );
       }
-      pcVar2 = CG_GetLocalClientGlobals(param_1);
+      pcVar2 = CG_GetLocalClientGlobals(localClientNum);
       lVar4 = 0;
       do {
         uVar3 = (uint)s_scriptablePools[lVar4] + uVar6 * 0xd;
@@ -4773,7 +4816,7 @@ LAB_1403beca4:
         if ((*(char *)((longlong)(pcVar2->predictedPlayerState).calloutMarkerPings +
                       (ulonglong)(uVar3 & 0xff) * 8 + 6) != '\0') &&
            ((pcVar2->predictedPlayerState).calloutMarkerPings[uVar3 & 0xff].scriptable.index ==
-            param_3)) goto LAB_1403bed81;
+            scriptableIndex)) goto LAB_1403bed81;
         lVar4 = lVar4 + 1;
       } while (lVar4 < 3);
     }
@@ -4786,7 +4829,7 @@ LAB_1403beca4:
                          "teammateIndex doesn\'t index CALLOUT_MARKER_PING_MAX_TEAM_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     lVar4 = 0;
     do {
       uVar3 = (uint)s_entityPools[lVar4] + uVar6 * 0xd;
@@ -4800,7 +4843,7 @@ LAB_1403beca4:
       }
       if ((*(char *)((longlong)(pcVar2->predictedPlayerState).calloutMarkerPings +
                     (ulonglong)(uVar3 & 0xff) * 8 + 6) != '\0') &&
-         ((pcVar2->predictedPlayerState).calloutMarkerPings[uVar3 & 0xff].origin.x == param_2))
+         ((pcVar2->predictedPlayerState).calloutMarkerPings[uVar3 & 0xff].origin.x == targetEntNum))
       goto LAB_1403bed81;
       lVar4 = lVar4 + 1;
     } while (lVar4 < 4);
@@ -4850,30 +4893,30 @@ LAB_1403beedc:
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 
 uchar __cdecl
-CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(LocalClientNum_t param_1,int param_2)
+CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(LocalClientNum_t localClientNum,int clientNum)
 
 {
   uint uVar1;
-  CalloutMarkerPingView *pCVar2;
-  byte bVar3;
-  bool bVar4;
-  int iVar5;
-  CalloutMarkerPingType CVar6;
-  centity_t *pcVar7;
-  cg_t *pcVar8;
-  int iVar9;
-  longlong lVar10;
+  CalloutMarkerPingView *view;
+  byte bVar2;
+  bool bVar3;
+  int iVar4;
+  CalloutMarkerPingType CVar5;
+  centity_t *pcVar6;
+  cg_t *pcVar7;
+  int iVar8;
+  longlong lVar9;
   
-  pcVar7 = CG_GetEntity(param_1,(int)(short)param_2);
-  if (((pcVar7->flags & 1) == 0) ||
-     (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar7->nextState).lerp,ACTIVE,0x11), bVar4)) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    iVar9 = 0;
+  pcVar6 = CG_GetEntity(localClientNum,(int)(short)clientNum);
+  if (((pcVar6->flags & 1) == 0) ||
+     (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(pcVar6->nextState).lerp,ACTIVE,0x11), bVar3)) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    iVar8 = 0;
     do {
-      lVar10 = 0;
+      lVar9 = 0;
       do {
-        uVar1 = iVar9 * 0xd + (uint)s_scriptablePools[lVar10];
+        uVar1 = iVar8 * 0xd + (uint)s_scriptablePools[lVar9];
         if (0x33 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_calloutmarkerping_mp.h"
@@ -4882,23 +4925,23 @@ CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(LocalClientNum_t param_1,i
                              "viewIndex doesn\'t index CALLOUT_MARKER_PING_PLAYER_WHOLE_TEAM_POOL_SIZE\n\t%i not in [0, %i)"
                             );
         }
-        pCVar2 = (pcVar8->predictedPlayerState).calloutMarkerPings + ((ulonglong)uVar1 & 0xff);
-        bVar3 = (pCVar2->origin).owner;
-        if (bVar3 == 0) {
-          iVar5 = -1;
+        view = (pcVar7->predictedPlayerState).calloutMarkerPings + ((ulonglong)uVar1 & 0xff);
+        bVar2 = (view->origin).owner;
+        if (bVar2 == 0) {
+          iVar4 = -1;
         }
         else {
-          iVar5 = bVar3 - 1;
+          iVar4 = bVar2 - 1;
         }
-        if ((iVar5 == param_2) &&
-           (CVar6 = CG_CalloutMarkerPing_ClassifyPing(param_1,s_scriptablePools[lVar10],pCVar2),
-           CVar6 == KIOSK)) {
+        if ((iVar4 == clientNum) &&
+           (CVar5 = CG_CalloutMarkerPing_ClassifyPing(localClientNum,s_scriptablePools[lVar9],view),
+           CVar5 == KIOSK)) {
           return (uchar)uVar1;
         }
-        lVar10 = lVar10 + 1;
-      } while (lVar10 < 3);
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < 4);
+        lVar9 = lVar9 + 1;
+      } while (lVar9 < 3);
+      iVar8 = iVar8 + 1;
+    } while (iVar8 < 4);
   }
   return '5';
 }
@@ -4915,19 +4958,19 @@ CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(LocalClientNum_t param_1,i
 
 void __cdecl
 CG_CalloutMarkerPing_DebugTraceLine
-          (vec3_t *param_1,vec3_t *param_2,HavokPhysics_CollisionQueryResult *param_3)
+          (vec3_t *traceStart,vec3_t *traceEnd,HavokPhysics_CollisionQueryResult *result)
 
 {
-  int iVar1;
+  int duration;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  vec4_t *pvVar5;
+  bool bVar3;
+  vec4_t *color;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
-  pdVar2 = DCONST_DVARBOOL_calloutmarkerping_debug_trace;
+  pdVar1 = DCONST_DVARBOOL_calloutmarkerping_debug_trace;
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
   if (DCONST_DVARBOOL_calloutmarkerping_debug_trace == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4935,25 +4978,25 @@ CG_CalloutMarkerPing_DebugTraceLine
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_debug_trace);
-  pdVar3 = DCONST_DVARINT_calloutmarkerping_debug_trace_duration;
-  if ((pdVar2->current).enabled != false) {
+  pdVar2 = DCONST_DVARINT_calloutmarkerping_debug_trace_duration;
+  if ((pdVar1->current).enabled != false) {
     if (DCONST_DVARINT_calloutmarkerping_debug_trace_duration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_calloutmarkerping_debug_trace_duration);
-    iVar1 = (pdVar3->current).integer;
-    bVar4 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-    if (bVar4) {
-      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(param_3,0,&local_48);
-      pvVar5 = &colorGreen;
-      param_2 = &local_48;
+    duration = (pdVar2->current).integer;
+    bVar3 = HavokPhysics_CollisionQueryResult::HasHit(result);
+    if (bVar3) {
+      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(result,0,&local_48);
+      color = &colorGreen;
+      traceEnd = &local_48;
     }
     else {
-      pvVar5 = &colorRed;
+      color = &colorRed;
     }
-    CG_DebugLine(param_1,param_2,pvVar5,0,iVar1);
+    CG_DebugLine(traceStart,traceEnd,color,0,duration);
   }
   return;
 }
@@ -4990,20 +5033,21 @@ CG_CalloutMarkerPing_DebugTraceLine
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_GetTacmapWorldPos(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3)
+CG_CalloutMarkerPing_GetTacmapWorldPos
+          (LocalClientNum_t localClientNum,vec3_t *outPosition,vec3_t *outDirection)
 
 {
   dvar_t *pdVar1;
-  cg_t *pcVar2;
+  cg_t *cgameGlob;
   undefined1 auStackY_68 [32];
   vec2_t local_28;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  CG_CompassFullToWorld(pcVar2,&pcVar2->locationSelectorCursor,&local_28);
-  param_2->v[0] = local_28.v[0];
-  param_2->v[1] = local_28.v[1];
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  CG_CompassFullToWorld(cgameGlob,&cgameGlob->locationSelectorCursor,&local_28);
+  outPosition->v[0] = local_28.v[0];
+  outPosition->v[1] = local_28.v[1];
   pdVar1 = DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height;
   if (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5011,9 +5055,9 @@ CG_CalloutMarkerPing_GetTacmapWorldPos(LocalClientNum_t param_1,vec3_t *param_2,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height);
-  param_2->v[2] = (float)(pdVar1->current).integer;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = -1.0;
+  outPosition->v[2] = (float)(pdVar1->current).integer;
+  *(undefined8 *)outDirection = 0;
+  outDirection->v[2] = -1.0;
   return;
 }
 
@@ -5046,7 +5090,7 @@ CG_CalloutMarkerPing_GetTacmapWorldPos(LocalClientNum_t param_1,vec3_t *param_2,
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 
-short __cdecl CG_CalloutMarkerPing_GetEntityZOffset(LocalClientNum_t param_1,short param_2)
+short __cdecl CG_CalloutMarkerPing_GetEntityZOffset(LocalClientNum_t localClientNum,short entNum)
 
 {
   bool bVar1;
@@ -5060,21 +5104,21 @@ short __cdecl CG_CalloutMarkerPing_GetEntityZOffset(LocalClientNum_t param_1,sho
   int iVar9;
   ulonglong uVar10;
   
-  pcVar4 = CG_GetEntity(param_1,(int)param_2);
+  pcVar4 = CG_GetEntity(localClientNum,(int)entNum);
   if ((pcVar4->flags & 1) == 0) {
     return 0;
   }
   bVar1 = BG_IsVehicleEntity(&pcVar4->nextState);
   if (bVar1) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
     uVar8 = 0;
     pOVar6 = (pcVar5->predictedPlayerState).objectives;
     uVar10 = uVar8;
     do {
       iVar9 = (int)uVar10;
-      if (pOVar6->entNum[0] == (int)param_2) {
+      if (pOVar6->entNum[0] == (int)entNum) {
         if (iVar9 != -1) {
-          pcVar5 = CG_GetLocalClientGlobals(param_1);
+          pcVar5 = CG_GetLocalClientGlobals(localClientNum);
           return (short)(int)(float)(pcVar5->predictedPlayerState).objectives[iVar9].zOffset;
         }
         break;
@@ -5083,13 +5127,13 @@ short __cdecl CG_CalloutMarkerPing_GetEntityZOffset(LocalClientNum_t param_1,sho
       uVar8 = uVar8 + 1;
       pOVar6 = pOVar6 + 1;
     } while ((longlong)uVar8 < 0x20);
-    pCVar7 = CG_CalloutMarkerPing_GetVehicleMedia(param_1,param_2);
+    pCVar7 = CG_CalloutMarkerPing_GetVehicleMedia(localClientNum,entNum);
     if (pCVar7 != (CompassVehicleMedia *)0x0) {
       return (short)(int)pCVar7->pingZOffset;
     }
     return 0;
   }
-  CVar3 = CG_CalloutMarkerPing_ClassifyEntity(param_1,param_2);
+  CVar3 = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,entNum);
   if (CVar3 == ENEMY) {
     return 0x52;
   }
@@ -5128,24 +5172,25 @@ LAB_1403c1172:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_InitTraceSightIgnoreList(LocalClientNum_t param_1,short *param_2,int *param_3)
+CG_CalloutMarkerPing_InitTraceSightIgnoreList
+          (LocalClientNum_t localClientNum,short *ignoreEnts,int *numIgnoreEnts)
 
 {
   centity_t *pcVar1;
   
-  if (param_2 == (short *)0x0) {
+  if (ignoreEnts == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xc64
                        ,ASSERT_TYPE_ASSERT,"(ignoreEnts)","%s");
   }
-  if (*param_3 < 0) {
+  if (*numIgnoreEnts < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xc65
                        ,ASSERT_TYPE_ASSERT,"( numIgnoreEnts ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  pcVar1 = CG_GetTurretEntity(param_1);
+  pcVar1 = CG_GetTurretEntity(localClientNum);
   if ((pcVar1 != (centity_t *)0x0) && ((pcVar1->flags & 1) != 0)) {
-    if (3 < (uint)*param_3) {
+    if (3 < (uint)*numIgnoreEnts) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0xc6a,ASSERT_TYPE_ASSERT,
@@ -5154,8 +5199,8 @@ CG_CalloutMarkerPing_InitTraceSightIgnoreList(LocalClientNum_t param_1,short *pa
                          "numIgnoreEnts doesn\'t index TRACE_SIGHT_IGNORE_ENTS_ARRAY_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    param_2[*param_3] = (pcVar1->nextState).number;
-    *param_3 = *param_3 + 1;
+    ignoreEnts[*numIgnoreEnts] = (pcVar1->nextState).number;
+    *numIgnoreEnts = *numIgnoreEnts + 1;
   }
   return;
 }
@@ -5171,8 +5216,8 @@ CG_CalloutMarkerPing_InitTraceSightIgnoreList(LocalClientNum_t param_1,short *pa
 
 PingTraceSightResult __cdecl
 CG_CalloutMarkerPing_TraceSight
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,short param_4,uint param_5,
-          int param_6,short *param_7)
+          (LocalClientNum_t localClientNum,vec3_t *traceStart,vec3_t *traceEnd,short entNum,
+          uint scriptableIndex,int numIgnoreEnts,short *ignoreEnts)
 
 {
   dvar_t *pdVar1;
@@ -5182,7 +5227,7 @@ CG_CalloutMarkerPing_TraceSight
   HavokPhysics_CollisionQueryResult *this;
   hkMemoryAllocator *phVar5;
   int iVar6;
-  Physics_WorldId PVar7;
+  Physics_WorldId worldId;
   PingTraceSightResult local_98;
   Physics_RaycastExtendedData local_90;
   undefined1 local_68 [16];
@@ -5195,7 +5240,7 @@ CG_CalloutMarkerPing_TraceSight
   
   pdVar1 = DVARBOOL_calloutmarkerping_sightTraceContentsFix;
   local_30 = 0xfffffffffffffffe;
-  PVar7 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   local_90.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_90.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_90.collisionBuffer = 0.0;
@@ -5214,35 +5259,35 @@ CG_CalloutMarkerPing_TraceSight
     local_90.contents = 0x80b001;
   }
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_68,param_6,0);
-  if ((param_7 != (short *)0x0) && (0 < param_6)) {
+            ((HavokPhysics_IgnoreBodies *)local_68,numIgnoreEnts,0);
+  if ((ignoreEnts != (short *)0x0) && (0 < numIgnoreEnts)) {
     iVar6 = 0;
     do {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_68,iVar6,(int)*param_7,true,true,true,true,true)
-      ;
+                ((HavokPhysics_IgnoreBodies *)local_68,iVar6,(int)*ignoreEnts,true,true,true,true,
+                 true);
       iVar6 = iVar6 + 1;
-      param_7 = param_7 + 1;
-    } while (iVar6 < param_6);
+      ignoreEnts = ignoreEnts + 1;
+    } while (iVar6 < numIgnoreEnts);
     local_90.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_68;
   }
-  this = PhysicsQuery_GetClosestResult(PVar7);
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xc95
                        ,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(PVar7,param_2,param_3,&local_90,this);
-  CG_CalloutMarkerPing_DebugTraceLine(param_2,param_3,this);
+  Physics_Raycast(worldId,traceStart,traceEnd,&local_90,this);
+  CG_CalloutMarkerPing_DebugTraceLine(traceStart,traceEnd,this);
   bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
   if (bVar2) {
     uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this,0);
-    uVar3 = Physics_GetRef(PVar7,uVar3);
+    uVar3 = Physics_GetRef(worldId,uVar3);
     PVar4 = Physics_GetRefSystem(uVar3);
     if (PVar4 == Physics_RefSystem_Scriptable) {
       local_98 = (PingTraceSightResult)(CONCAT44(uVar3,0x100) & 0x3fffffffffffff);
-      if ((param_5 != 0xffffffff) && ((uVar3 & 0x3fffff) == param_5)) {
+      if ((scriptableIndex != 0xffffffff) && ((uVar3 & 0x3fffff) == scriptableIndex)) {
         local_98.canSee = true;
       }
     }
@@ -5254,9 +5299,9 @@ CG_CalloutMarkerPing_TraceSight
       local_98.hitIsEntity = true;
       local_98._3_1_ = 0;
       local_98.field3_0x4.scriptableNum._2_2_ = 0;
-      if (1 < (ushort)(param_4 - 0x7feU)) {
+      if (1 < (ushort)(entNum - 0x7feU)) {
         local_98._1_5_ = local_98._1_5_;
-        local_98.canSee = iVar6 == param_4;
+        local_98.canSee = iVar6 == entNum;
         local_98.field3_0x4.scriptableNum._2_2_ = 0;
       }
     }
@@ -5295,20 +5340,22 @@ CG_CalloutMarkerPing_TraceSight
 
 bool __cdecl
 CG_CalloutMarkerPing_ShouldIgnoreAndRetraceSight
-          (LocalClientNum_t param_1,short param_2,CalloutMarkerPingType param_3,
-          PingTraceSightResult *param_4,int param_5)
+          (LocalClientNum_t localClientNum,short entNum,CalloutMarkerPingType type,
+          PingTraceSightResult *traceSightResult,int numIgnoreEnts)
 
 {
   centity_t *pcVar1;
   
-  if ((((((uint)param_5 < 4) && (param_4->canSee == false)) && (param_4->hit != false)) &&
-      ((param_4->hitIsEntity != false &&
-       (pcVar1 = CG_GetEntity(param_1,(int)(param_4->field3_0x4).entNum), (pcVar1->flags & 1) != 0))
-      )) && ((param_3 == ENTITIES_BEGIN && ((pcVar1->nextState).eType == ET_TURRET)))) {
-    for (pcVar1 = CG_Entity_GetLinkToParent(param_1,pcVar1);
+  if ((((((uint)numIgnoreEnts < 4) && (traceSightResult->canSee == false)) &&
+       (traceSightResult->hit != false)) &&
+      ((traceSightResult->hitIsEntity != false &&
+       (pcVar1 = CG_GetEntity(localClientNum,(int)(traceSightResult->field3_0x4).entNum),
+       (pcVar1->flags & 1) != 0)))) &&
+     ((type == ENTITIES_BEGIN && ((pcVar1->nextState).eType == ET_TURRET)))) {
+    for (pcVar1 = CG_Entity_GetLinkToParent(localClientNum,pcVar1);
         (pcVar1 != (centity_t *)0x0 && ((pcVar1->flags & 1) != 0));
-        pcVar1 = CG_Entity_GetLinkToParent(param_1,pcVar1)) {
-      if ((pcVar1->nextState).number == param_2) {
+        pcVar1 = CG_Entity_GetLinkToParent(localClientNum,pcVar1)) {
+      if ((pcVar1->nextState).number == entNum) {
         return true;
       }
     }
@@ -5333,23 +5380,23 @@ CG_CalloutMarkerPing_ShouldIgnoreAndRetraceSight
 
 bool __cdecl
 CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec3_t *param_5,
-          CalloutMarkerPingType *param_6,short *param_7)
+          (LocalClientNum_t localClientNum,vec3_t *traceStart,vec3_t *traceDir,float traceDistance,
+          vec3_t *outPosition,CalloutMarkerPingType *outPingType,short *outEntityNum)
 
 {
   bool bVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  int iVar5;
-  Physics_RefSystem PVar6;
-  CalloutMarkerPingType CVar7;
-  centity_t *pcVar8;
+  int ref;
+  Physics_RefSystem PVar5;
+  CalloutMarkerPingType CVar6;
+  centity_t *pcVar7;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar9;
-  ushort uVar10;
-  uint uVar11;
-  Physics_WorldId PVar12;
+  hkMemoryAllocator *phVar8;
+  ushort entNum;
+  uint hitId;
+  Physics_WorldId worldId;
   undefined1 auStackY_128 [32];
   Physics_RaycastExtendedData local_b8;
   undefined1 local_90 [16];
@@ -5364,11 +5411,11 @@ CG_CalloutMarkerPing_TraceSolidForNavOrDanger
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_50.v[0] = param_4 * param_3->v[0] + param_2->v[0];
-  local_50.v[1] = param_4 * param_3->v[1] + param_2->v[1];
-  local_50.v[2] = param_4 * param_3->v[2] + param_2->v[2];
-  PVar12 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  uVar11 = 0;
+  local_50.v[0] = traceDistance * traceDir->v[0] + traceStart->v[0];
+  local_50.v[1] = traceDistance * traceDir->v[1] + traceStart->v[1];
+  local_50.v[2] = traceDistance * traceDir->v[2] + traceStart->v[2];
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  hitId = 0;
   local_b8.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_b8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_b8.collisionBuffer = 0.0;
@@ -5378,76 +5425,76 @@ CG_CalloutMarkerPing_TraceSolidForNavOrDanger
   local_b8.disableBackFacingTriangleHits = true;
   local_b8.contents = 0x2001;
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_90,1,0);
-  pcVar8 = CG_GetTurretEntity(param_1);
-  if ((pcVar8 != (centity_t *)0x0) && ((pcVar8->flags & 1) != 0)) {
+  pcVar7 = CG_GetTurretEntity(localClientNum);
+  if ((pcVar7 != (centity_t *)0x0) && ((pcVar7->flags & 1) != 0)) {
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_90,0,(int)(pcVar8->nextState).number,true,true,
+              ((HavokPhysics_IgnoreBodies *)local_90,0,(int)(pcVar7->nextState).number,true,true,
                true,true,true);
     local_b8.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_90;
   }
-  this = PhysicsQuery_GetClosestResult(PVar12);
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this != (HavokPhysics_CollisionQueryResult *)0x0) {
     HavokPhysics_CollisionQueryResult::Reset(this,true);
     bVar2 = false;
-    Physics_Raycast(PVar12,param_2,&local_50,&local_b8,this);
+    Physics_Raycast(worldId,traceStart,&local_50,&local_b8,this);
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
     if (bVar1) {
       uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
       bVar2 = false;
       if (uVar3 != 0) {
         do {
-          uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this,uVar11);
-          iVar5 = Physics_GetRef(PVar12,uVar4);
-          PVar6 = Physics_GetRefSystem(iVar5);
-          if ((PVar6 - Physics_RefSystem_GEntities & 0xfffffffd) == 0) {
-            uVar4 = Physics_GetEntityNum(iVar5);
+          uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this,hitId);
+          ref = Physics_GetRef(worldId,uVar4);
+          PVar5 = Physics_GetRefSystem(ref);
+          if ((PVar5 - Physics_RefSystem_GEntities & 0xfffffffd) == 0) {
+            uVar4 = Physics_GetEntityNum(ref);
             if (((int)uVar4 < 0) || (0xffff < uVar4)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar10 = (ushort)uVar4;
-            if (uVar10 == 0x7ff) {
+            entNum = (ushort)uVar4;
+            if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                  ,0xd1e,ASSERT_TYPE_ASSERT,"(entNum != ENTITYNUM_NONE)","%s");
             }
-            if (uVar10 < 0x7fe) {
-              CVar7 = CG_CalloutMarkerPing_ClassifyEntity(param_1,uVar10);
-              if (CVar7 == IGNORE_PING) {
+            if (entNum < 0x7fe) {
+              CVar6 = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,entNum);
+              if (CVar6 == IGNORE_PING) {
                 bVar2 = true;
               }
               else {
                 bVar2 = false;
-                *param_6 = CVar7;
-                *param_7 = uVar10;
+                *outPingType = CVar6;
+                *outEntityNum = entNum;
               }
             }
           }
-          uVar11 = uVar11 + 1;
-        } while (uVar11 < uVar3);
+          hitId = hitId + 1;
+        } while (hitId < uVar3);
       }
-      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,param_5);
+      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,outPosition);
     }
-    CG_CalloutMarkerPing_DebugTraceLine(param_2,&local_50,this);
+    CG_CalloutMarkerPing_DebugTraceLine(traceStart,&local_50,this);
     if (bVar2) {
       bVar2 = false;
     }
     else {
       bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
     }
-    phVar9 = hkMemHeapAllocator();
+    phVar8 = hkMemHeapAllocator();
     local_70 = 0;
     if (-1 < (int)local_6c) {
-      hkMemoryAllocator::bufFree2(phVar9,local_78,4,local_6c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar8,local_78,4,local_6c & 0x3fffffff);
     }
     local_78 = (void *)0x0;
     local_6c = 0x80000000;
-    phVar9 = hkMemHeapAllocator();
+    phVar8 = hkMemHeapAllocator();
     local_80 = 0;
     if (-1 < (int)local_7c) {
-      hkMemoryAllocator::bufFree2(phVar9,(void *)local_90._8_8_,8,local_7c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar8,(void *)local_90._8_8_,8,local_7c & 0x3fffffff);
     }
     return bVar2;
   }
@@ -5497,7 +5544,7 @@ CG_CalloutMarkerPing_TraceSolidForNavOrDanger
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -5507,31 +5554,31 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
   dvar_t *pdVar5;
   undefined8 uVar6;
   bool bVar7;
-  CalloutMarkerPingPool CVar8;
-  GameTypeQuick_t GVar9;
-  char cVar10;
-  bool bVar11;
-  CompassType CVar12;
-  uint uVar13;
-  CalloutMarkerPingType CVar14;
+  CalloutMarkerPingPool pool;
+  GameTypeQuick_t GVar8;
+  char cVar9;
+  bool bVar10;
+  CompassType CVar11;
+  uint uVar12;
+  CalloutMarkerPingType type;
   CgCompassSystemMP *this;
-  cg_t *pcVar15;
-  CalloutMarkerPingView *pCVar16;
-  ObjectiveSettings *pOVar17;
-  CgVehicleSystem *pCVar18;
-  centity_t *pcVar19;
-  longlong lVar20;
-  byte bVar21;
-  int iVar22;
-  int *piVar23;
-  byte bVar24;
-  ObjectiveBackground *pOVar25;
-  vec3_t *pvVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  undefined4 uVar30;
-  undefined4 uVar31;
+  cg_t *pcVar13;
+  CalloutMarkerPingView *view;
+  ObjectiveSettings *pOVar14;
+  CgVehicleSystem *pCVar15;
+  centity_t *pose;
+  longlong lVar16;
+  byte objectiveIndex;
+  int iVar17;
+  int *piVar18;
+  byte bVar19;
+  ObjectiveBackground *pOVar20;
+  vec3_t *pvVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
+  undefined4 uVar25;
+  undefined4 uVar26;
   undefined1 auStackY_108 [32];
   GfxImage *local_b0;
   vec3_t local_a8;
@@ -5539,16 +5586,16 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex = 0xffffffff;
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = -1;
-  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex = 0xffffffff;
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex = -1;
+  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex = 0x7ff;
   bVar7 = CG_GameInterface_PlayingBR();
   if (bVar7) {
-    this = CgCompassSystemMP::GetCompassSystemMP(param_1);
-    CVar12 = CgCompassSystem::GetCurrentCompassType((CgCompassSystem *)this);
-    if (CVar12 == COMPASS_TYPE_TACMAP) {
-      pcVar15 = CG_GetLocalClientGlobals(param_1);
+    this = CgCompassSystemMP::GetCompassSystemMP(localClientNum);
+    CVar11 = CgCompassSystem::GetCurrentCompassType((CgCompassSystem *)this);
+    if (CVar11 == COMPASS_TYPE_TACMAP) {
+      pcVar13 = CG_GetLocalClientGlobals(localClientNum);
       pdVar5 = DCONST_DVARINT_bg_counterUAVStrengthLevelShowFriendlyOnly;
       if (DCONST_DVARINT_bg_counterUAVStrengthLevelShowFriendlyOnly == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5557,21 +5604,21 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_counterUAVStrengthLevelShowFriendlyOnly);
-      if (((pdVar5->current).integer < (int)(pcVar15->predictedPlayerState).radarStrength) &&
-         (fVar29 = (pcVar15->compassMapWorldSize).v[0], 0.0 < fVar29)) {
-        fVar27 = CgCompassSystem::GetCurrentCompassZoomLevel((CgCompassSystem *)this);
-        fVar29 = 1.0 / fVar29;
-        fVar28 = Dvar_GetFloat_Internal_DebugName
+      if (((pdVar5->current).integer < (int)(pcVar13->predictedPlayerState).radarStrength) &&
+         (fVar24 = (pcVar13->compassMapWorldSize).v[0], 0.0 < fVar24)) {
+        fVar22 = CgCompassSystem::GetCurrentCompassZoomLevel((CgCompassSystem *)this);
+        fVar24 = 1.0 / fVar24;
+        fVar23 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_radius,
                             "calloutmarkerping_trace_tacmap_radius");
-        fVar28 = fVar28 * fVar27;
-        CG_CalloutMarkerPing_GetTacmapWorldPos(param_1,&local_a8,&local_98);
-        bVar24 = 0;
-        uVar30 = local_a8.v[1];
-        uVar31 = local_a8.v[0];
-        local_98._0_8_ = &pcVar15->predictedPlayerState;
+        fVar23 = fVar23 * fVar22;
+        CG_CalloutMarkerPing_GetTacmapWorldPos(localClientNum,&local_a8,&local_98);
+        bVar19 = 0;
+        uVar25 = local_a8.v[1];
+        uVar26 = local_a8.v[0];
+        local_98._0_8_ = &pcVar13->predictedPlayerState;
         do {
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                ,0x7e3,ASSERT_TYPE_ASSERT,
@@ -5579,7 +5626,7 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (0x34 < bVar24) {
+          if (0x34 < bVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                ,0x7e4,ASSERT_TYPE_ASSERT,
@@ -5588,89 +5635,91 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
                                "viewIndex doesn\'t index CG_CALLOUTMARKERPING_VIEW_INDEX_MAX\n\t%i not in [0, %i)"
                               );
           }
-          if (bVar24 == 0x34) {
-            CVar8 = s_calloutMarkerPingData[(int)param_1].predicted.pool;
+          if (bVar19 == 0x34) {
+            pool = s_calloutMarkerPingData[(int)localClientNum].predicted.pool;
           }
           else {
-            CVar8 = BG_CalloutMarkerPing_ViewIndexToPool(bVar24);
+            pool = BG_CalloutMarkerPing_ViewIndexToPool(bVar19);
           }
-          pCVar16 = CG_CalloutMarkerPing_GetView(param_1,bVar24,&pcVar15->predictedPlayerState);
-          if ((pCVar16->origin).owner != '\0') {
-            CG_CalloutMarkerPing_GetWorldOrigin(CVar8,pCVar16,param_1,&local_a8);
-            fVar27 = SQRT((local_a8.v[1] - (float)uVar30) * (local_a8.v[1] - (float)uVar30) +
-                          (local_a8.v[0] - (float)uVar31) * (local_a8.v[0] - (float)uVar31)) *
-                     fVar29;
-            if (fVar27 < fVar28) {
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex = 0xffffffff;
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = -1;
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[0] = local_a8.v[0];
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[1] = local_a8.v[1];
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[2] = local_a8.v[2];
-              s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = bVar24;
-              fVar28 = fVar27;
-              if ((CVar8 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
-                 ((byte)(CVar8 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-                s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = (pCVar16->origin).x
-                ;
+          view = CG_CalloutMarkerPing_GetView(localClientNum,bVar19,&pcVar13->predictedPlayerState);
+          if ((view->origin).owner != '\0') {
+            CG_CalloutMarkerPing_GetWorldOrigin(pool,view,localClientNum,&local_a8);
+            fVar22 = SQRT((local_a8.v[1] - (float)uVar25) * (local_a8.v[1] - (float)uVar25) +
+                          (local_a8.v[0] - (float)uVar26) * (local_a8.v[0] - (float)uVar26)) *
+                     fVar24;
+            if (fVar22 < fVar23) {
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex = 0xffffffff
+              ;
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex = -1;
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex = 0x7ff;
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[0] = local_a8.v[0];
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[1] = local_a8.v[1];
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[2] = local_a8.v[2];
+              s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = bVar19;
+              fVar23 = fVar22;
+              if ((pool == CONST_CALLOUT_POOL_ID_VEHICLE) ||
+                 ((byte)(pool - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
+                s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex =
+                     (view->origin).x;
               }
-              else if ((byte)(CVar8 - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
-                s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex =
-                     (pCVar16->scriptable).index;
+              else if ((byte)(pool - CONST_CALLOUT_POOL_ID_LOOT_1) < 3) {
+                s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex =
+                     (view->scriptable).index;
               }
-              else if (CVar8 == CONST_CALLOUT_POOL_ID_WORLD) {
-                s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex =
-                     (int)(pCVar16->origin).x;
+              else if (pool == CONST_CALLOUT_POOL_ID_WORLD) {
+                s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex =
+                     (int)(view->origin).x;
               }
             }
           }
-          bVar24 = bVar24 + 1;
-        } while (bVar24 < 0x35);
-        if (s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex == '5') {
-          GVar9 = ClStatic::GetActiveGameTypeQuick(&cls);
-          if ((GVar9 == BR) &&
+          bVar19 = bVar19 + 1;
+        } while (bVar19 < 0x35);
+        if (s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex == '5') {
+          GVar8 = ClStatic::GetActiveGameTypeQuick(&cls);
+          if ((GVar8 == BR) &&
              (bVar7 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_calloutmarkerping_tacmap_hit_objectives,
                                  "calloutmarkerping_tacmap_hit_objectives"), bVar7)) {
-            iVar22 = 0;
-            pOVar25 = &(pcVar15->predictedPlayerState).objectives[0].background;
+            iVar17 = 0;
+            pOVar20 = &(pcVar13->predictedPlayerState).objectives[0].background;
             do {
-              if (((((*(ObjectiveFlags *)(pOVar25 + -2) & SHOW_PROGRESS) == NONE) &&
-                   (((ObjectiveView *)(pOVar25 + -0x9e))->entNum[0] == 0x7ff)) &&
-                  (cVar10 = (**(code **)(this->_padding_ + 0xb8))(this,2), cVar10 == '\0')) &&
-                 ((cVar10 = (**(code **)(this->_padding_ + 200))(this,2), cVar10 == '\0' &&
+              if (((((*(ObjectiveFlags *)(pOVar20 + -2) & SHOW_PROGRESS) == NONE) &&
+                   (((ObjectiveView *)(pOVar20 + -0x9e))->entNum[0] == 0x7ff)) &&
+                  (cVar9 = (**(code **)(this->_padding_ + 0xb8))(this,2), cVar9 == '\0')) &&
+                 ((cVar9 = (**(code **)(this->_padding_ + 200))(this,2), cVar9 == '\0' &&
                   (bVar7 = CgCompassSystemMP::GetObjectiveShouldRender
-                                     (this,pOVar25[1],*(ObjectiveFlags *)(pOVar25 + -2),false,
-                                      *(uint *)(pOVar25 + -0xe),&local_b0), bVar7)))) {
-                if (((ObjectiveView *)(pOVar25 + -0x9e))->entNum[0] != 0x7ff) {
+                                     (this,pOVar20[1],*(ObjectiveFlags *)(pOVar20 + -2),false,
+                                      *(uint *)(pOVar20 + -0xe),&local_b0), bVar7)))) {
+                if (((ObjectiveView *)(pOVar20 + -0x9e))->entNum[0] != 0x7ff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                      ,0xc4f,ASSERT_TYPE_ASSERT,"(obj->entNum[0] == ENTITYNUM_NONE)",
                                      "%s");
                 }
-                fVar27 = ((vec3_t *)(pOVar25 + -0x7e))->v[0];
-                fVar1 = *(float *)(pOVar25 + -0x7a);
-                fVar2 = *(float *)(pOVar25 + -0x76);
-                fVar3 = fVar27 - (float)uVar31;
-                fVar4 = fVar1 - (float)uVar30;
-                fVar3 = SQRT(fVar4 * fVar4 + fVar3 * fVar3) * fVar29;
-                if (fVar3 < fVar28) {
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = '5';
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex = 0xffffffff;
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[0] = fVar27;
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[1] = fVar1;
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[2] = fVar2;
-                  s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = iVar22;
-                  fVar28 = fVar3;
+                fVar22 = ((vec3_t *)(pOVar20 + -0x7e))->v[0];
+                fVar1 = *(float *)(pOVar20 + -0x7a);
+                fVar2 = *(float *)(pOVar20 + -0x76);
+                fVar3 = fVar22 - (float)uVar26;
+                fVar4 = fVar1 - (float)uVar25;
+                fVar3 = SQRT(fVar4 * fVar4 + fVar3 * fVar3) * fVar24;
+                if (fVar3 < fVar23) {
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = '5';
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex =
+                       0xffffffff;
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex = 0x7ff;
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[0] = fVar22;
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[1] = fVar1;
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[2] = fVar2;
+                  s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex = iVar17;
+                  fVar23 = fVar3;
                 }
               }
-              iVar22 = iVar22 + 1;
-              pOVar25 = pOVar25 + 0xac;
-            } while (iVar22 < 0x20);
+              iVar17 = iVar17 + 1;
+              pOVar20 = pOVar20 + 0xac;
+            } while (iVar17 < 0x20);
           }
-          if (s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex == -1) {
-            bVar7 = CG_CalloutMarkerPing_IsInPrematch(param_1);
+          if (s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex == -1) {
+            bVar7 = CG_CalloutMarkerPing_IsInPrematch(localClientNum);
             pdVar5 = DCONST_DVARBOOL_calloutmarkerping_tacmap_hit_tablets;
             if (!bVar7) {
               if (DCONST_DVARBOOL_calloutmarkerping_tacmap_hit_tablets == (dvar_t *)0x0) {
@@ -5684,45 +5733,49 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
                  (bVar7 = Dvar_GetBool_Internal_DebugName
                                     (DCONST_DVARBOOL_calloutmarkerping_tacmap_hit_kiosks,
                                      "calloutmarkerping_tacmap_hit_kiosks"), bVar7)) {
-                bVar24 = ScriptableCl_ObjectiveCount(param_1);
-                bVar21 = 0;
-                if (bVar24 != 0) {
+                bVar19 = ScriptableCl_ObjectiveCount(localClientNum);
+                objectiveIndex = 0;
+                if (bVar19 != 0) {
                   do {
-                    pOVar17 = ScriptableCl_ObjectiveGet(param_1,bVar21,&local_a8);
-                    if (((pOVar17 != (ObjectiveSettings *)0x0) &&
-                        (((pOVar17->state == OBJST_ACTIVE || (pOVar17->state == OBJST_CURRENT)) &&
-                         (cVar10 = (**(code **)(this->_padding_ + 0xb8))(this,2), cVar10 == '\0'))))
-                       && (cVar10 = (**(code **)(this->_padding_ + 200))(this,2), cVar10 == '\0')) {
-                      uVar13 = ScriptableCl_ObjectiveGetInstanceIndex(param_1,bVar21);
-                      CVar14 = CG_CalloutMarkerPing_ClassifyScriptable(param_1,uVar13);
-                      bVar7 = CG_CalloutMarkerPing_TypeCanBeTacMapHit(CVar14);
+                    pOVar14 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,&local_a8);
+                    if (((pOVar14 != (ObjectiveSettings *)0x0) &&
+                        (((pOVar14->state == OBJST_ACTIVE || (pOVar14->state == OBJST_CURRENT)) &&
+                         (cVar9 = (**(code **)(this->_padding_ + 0xb8))(this,2), cVar9 == '\0'))))
+                       && (cVar9 = (**(code **)(this->_padding_ + 200))(this,2), cVar9 == '\0')) {
+                      uVar12 = ScriptableCl_ObjectiveGetInstanceIndex(localClientNum,objectiveIndex)
+                      ;
+                      type = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum,uVar12);
+                      bVar7 = CG_CalloutMarkerPing_TypeCanBeTacMapHit(type);
                       if ((bVar7) &&
-                         (fVar27 = SQRT((local_a8.v[1] - (float)uVar30) *
-                                        (local_a8.v[1] - (float)uVar30) +
-                                        (local_a8.v[0] - (float)uVar31) *
-                                        (local_a8.v[0] - (float)uVar31)) * fVar29, fVar27 < fVar28))
+                         (fVar22 = SQRT((local_a8.v[1] - (float)uVar25) *
+                                        (local_a8.v[1] - (float)uVar25) +
+                                        (local_a8.v[0] - (float)uVar26) *
+                                        (local_a8.v[0] - (float)uVar26)) * fVar24, fVar22 < fVar23))
                       {
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = '5';
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = -1;
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[0] =
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = '5';
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex =
+                             -1;
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex =
+                             0x7ff;
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[0] =
                              local_a8.v[0];
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[1] =
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[1] =
                              local_a8.v[1];
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[2] =
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[2] =
                              local_a8.v[2];
-                        s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex = uVar13;
-                        fVar28 = fVar27;
+                        s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex =
+                             uVar12;
+                        fVar23 = fVar22;
                       }
                     }
-                    bVar21 = bVar21 + 1;
-                  } while (bVar21 < bVar24);
+                    objectiveIndex = objectiveIndex + 1;
+                  } while (objectiveIndex < bVar19);
                 }
               }
             }
-            uVar13 = 0;
-            if (((s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex == 0xffffffff)
-                && (GVar9 = ClStatic::GetActiveGameTypeQuick(&cls), GVar9 == BR)) &&
+            uVar12 = 0;
+            if (((s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex ==
+                  0xffffffff) && (GVar8 = ClStatic::GetActiveGameTypeQuick(&cls), GVar8 == BR)) &&
                (bVar7 = Dvar_GetBool_Internal_DebugName
                                   (DCONST_DVARBOOL_calloutmarkerping_tacmap_hit_vehicles,
                                    "calloutmarkerping_tacmap_hit_vehicles"), bVar7)) {
@@ -5735,21 +5788,22 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
               else {
                 bVar7 = true;
               }
-              pCVar18 = CgVehicleSystem::GetVehicleSystem(param_1);
+              pCVar15 = CgVehicleSystem::GetVehicleSystem(localClientNum);
               uVar6 = local_98._0_8_;
-              piVar23 = &pCVar18->m_vehicleClients[0].entIndex;
+              piVar18 = &pCVar15->m_vehicleClients[0].entIndex;
               do {
-                if (0x7f < uVar13) {
+                if (0x7f < uVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",
                                      0x1f6,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( vehIndex ) < (unsigned)( (1 << 7) )",
                                      "vehIndex doesn\'t index MAX_VEHICLES\n\t%i not in [0, %i)");
                 }
-                bVar11 = CG_Vehicle_IsClientValid(param_1,(VehicleClient *)(piVar23 + -0x14));
-                if ((bVar11) && ((piVar23[5] & 0x20000U) == 0)) {
+                bVar10 = CG_Vehicle_IsClientValid(localClientNum,(VehicleClient *)(piVar18 + -0x14))
+                ;
+                if ((bVar10) && ((piVar18[5] & 0x20000U) == 0)) {
                   if (bVar7) {
-                    if (0x7f < uVar13) {
+                    if (0x7f < uVar12) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                          ,0x101,ASSERT_TYPE_ASSERT,
@@ -5757,49 +5811,49 @@ void __cdecl CG_CalloutMarkerPing_UpdateTacmapLookAt(LocalClientNum_t param_1)
                                          "pos < impl()->getBitCount()\n\t%i, %i");
                     }
                     if ((*(uint *)(&((VehicleBits *)(uVar6 + 0x11e4))->field_0x0 +
-                                  (ulonglong)(uVar13 >> 5) * 4) &
-                        0x80000000U >> ((byte)uVar13 & 0x1f)) != 0) goto LAB_1403ca1ee;
+                                  (ulonglong)(uVar12 >> 5) * 4) &
+                        0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) goto LAB_1403ca1ee;
                   }
-                  pcVar19 = CG_GetEntity(param_1,*piVar23);
-                  if ((pcVar19->flags & 1) == 0) {
+                  pose = CG_GetEntity(localClientNum,*piVar18);
+                  if ((pose->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                        ,0xe5a,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
                   }
-                  cVar10 = (**(code **)(this->_padding_ + 0xc0))(this,2);
-                  if ((cVar10 == '\0') &&
-                     (cVar10 = (**(code **)(this->_padding_ + 0xd0))(this,2), cVar10 == '\0')) {
-                    CG_GetPoseOrigin(&pcVar19->pose,&local_98);
-                    fVar27 = SQRT((local_98.v[1] - (float)uVar30) * (local_98.v[1] - (float)uVar30)
-                                  + (local_98.v[0] - (float)uVar31) *
-                                    (local_98.v[0] - (float)uVar31)) * fVar29;
-                    if (fVar27 < fVar28) {
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex = '5';
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex =
+                  cVar9 = (**(code **)(this->_padding_ + 0xc0))(this,2);
+                  if ((cVar9 == '\0') &&
+                     (cVar9 = (**(code **)(this->_padding_ + 0xd0))(this,2), cVar9 == '\0')) {
+                    CG_GetPoseOrigin(&pose->pose,&local_98);
+                    fVar22 = SQRT((local_98.v[1] - (float)uVar25) * (local_98.v[1] - (float)uVar25)
+                                  + (local_98.v[0] - (float)uVar26) *
+                                    (local_98.v[0] - (float)uVar26)) * fVar24;
+                    if (fVar22 < fVar23) {
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex = '5';
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex =
                            0xffffffff;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex = -1;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex = 0x7ff;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[0] = local_98.v[0]
-                      ;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[1] = local_98.v[1]
-                      ;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.origin.v[2] = local_98.v[2]
-                      ;
-                      s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex =
-                           (short)*piVar23;
-                      fVar28 = fVar27;
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex = -1;
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex = 0x7ff;
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[0] =
+                           local_98.v[0];
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[1] =
+                           local_98.v[1];
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.origin.v[2] =
+                           local_98.v[2];
+                      s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex =
+                           (short)*piVar18;
+                      fVar23 = fVar22;
                     }
-                    pvVar26 = &local_98;
-                    for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-                      *(undefined1 *)pvVar26 = 0;
-                      pvVar26 = (vec3_t *)((longlong)&(pvVar26->_s_1).x + 1);
+                    pvVar21 = &local_98;
+                    for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+                      *(undefined1 *)pvVar21 = 0;
+                      pvVar21 = (vec3_t *)((longlong)&(pvVar21->_s_1).x + 1);
                     }
                   }
                 }
 LAB_1403ca1ee:
-                uVar13 = uVar13 + 1;
-                piVar23 = piVar23 + 0x93;
-              } while ((int)uVar13 < 0x80);
+                uVar12 = uVar12 + 1;
+                piVar18 = piVar18 + 0x93;
+              } while ((int)uVar12 < 0x80);
             }
           }
         }
@@ -5817,8 +5871,8 @@ LAB_1403ca1ee:
 
 bool __cdecl
 CG_CalloutMarkerPing_TargetIsWithinViewSphere
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5,float param_6
-          )
+          (vec3_t *viewPos,vec3_t *viewDir,vec3_t *targetPos,float traceDistance,float traceRadius,
+          float radiusExtension)
 
 {
   float fVar1;
@@ -5828,11 +5882,11 @@ CG_CalloutMarkerPing_TargetIsWithinViewSphere
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  local_38.v[0] = param_4 * param_2->v[0] + param_1->v[0];
-  fVar2 = param_5 + param_6;
-  local_38.v[1] = param_4 * param_2->v[1] + param_1->v[1];
-  local_38.v[2] = param_4 * param_2->v[2] + param_1->v[2];
-  fVar1 = PointToLineSegmentDistSq(param_3,param_1,&local_38);
+  local_38.v[0] = traceDistance * viewDir->v[0] + viewPos->v[0];
+  fVar2 = traceRadius + radiusExtension;
+  local_38.v[1] = traceDistance * viewDir->v[1] + viewPos->v[1];
+  local_38.v[2] = traceDistance * viewDir->v[2] + viewPos->v[2];
+  fVar1 = PointToLineSegmentDistSq(targetPos,viewPos,&local_38);
   return fVar1 <= fVar2 * fVar2;
 }
 
@@ -5854,15 +5908,15 @@ CG_CalloutMarkerPing_TargetIsWithinViewSphere
 
 float __cdecl
 CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
-          (LocalClientNum_t param_1,short param_2)
+          (LocalClientNum_t localClientNum,short entNum)
 
 {
-  Physics_WorldId PVar1;
-  undefined1 auVar2 [16];
-  uint uVar3;
-  hknpBodyId hVar4;
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  uint bodyIdx;
+  hknpBodyId hVar2;
   undefined4 extraout_var;
-  centity_t *pcVar5;
+  centity_t *pcVar3;
   undefined1 auStackY_88 [32];
   undefined1 local_48 [8];
   vec3_t local_40;
@@ -5870,23 +5924,23 @@ CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xe8b
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7fd < (ushort)param_2) {
+  if (0x7fd < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",0xe8c
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( entNum ) < (unsigned)( ENTITYNUM_ORDINARY_END )",
                        "entNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)");
   }
-  PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  uVar3 = CG_PhysicsObject_GetInstance(PVar1,(int)param_2,param_1);
-  if (uVar3 != 0xffffffff) {
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  bodyIdx = CG_PhysicsObject_GetInstance(worldId,(int)entNum,localClientNum);
+  if (bodyIdx != 0xffffffff) {
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -5894,14 +5948,14 @@ CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
                          "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                         );
     }
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6a,ASSERT_TYPE_ASSERT,
                          "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                          "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i");
     }
-    if ((g_physicsClientWorldsCreated == 0) && (param_1 * 3 < 6)) {
+    if ((g_physicsClientWorldsCreated == 0) && (localClientNum * 3 < 6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6c,ASSERT_TYPE_ASSERT,
@@ -5910,7 +5964,7 @@ CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
                          "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                         );
     }
-    if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+    if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x6d,ASSERT_TYPE_ASSERT,
@@ -5919,20 +5973,20 @@ CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
                          "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                         );
     }
-    hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_48,PVar1,uVar3);
-    if ((*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex) & 0xffffff) != 0xffffff) {
+    hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_48,worldId,bodyIdx);
+    if ((*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex) & 0xffffff) != 0xffffff) {
       Physics_GetRigidBodyAABB
-                (PVar1,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),&local_40,&local_30,
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),&local_40,&local_30,
                  true);
       return SQRT(((local_40.v[1] - local_30.v[1]) * (local_40.v[1] - local_30.v[1]) +
                    (local_40.v[0] - local_30.v[0]) * (local_40.v[0] - local_30.v[0]) +
                   (local_40.v[2] - local_30.v[2]) * (local_40.v[2] - local_30.v[2])) * 0.25);
     }
   }
-  pcVar5 = CG_GetEntity(param_1,(int)param_2);
-  auVar2 = vpcmpeqd_avx(ZEXT416((uint)(int)(short)(pcVar5->nextState).eType),ZEXT416(0xe));
-  auVar2 = vblendvps_avx(ZEXT416(0),ZEXT416((uint)VEHICLE_OFFSET),auVar2);
-  return auVar2._0_4_;
+  pcVar3 = CG_GetEntity(localClientNum,(int)entNum);
+  auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(short)(pcVar3->nextState).eType),ZEXT416(0xe));
+  auVar1 = vblendvps_avx(ZEXT416(0),ZEXT416((uint)VEHICLE_OFFSET),auVar1);
+  return auVar1._0_4_;
 }
 
 
@@ -5973,8 +6027,9 @@ CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
 
 float __cdecl
 CG_CalloutMarkerPing_ScoreEntity
-          (LocalClientNum_t param_1,bool param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6,float param_7,short param_8,CalloutMarkerPingType param_9)
+          (LocalClientNum_t localClientNum,bool usingAABBCollection,float bestScore,
+          vec3_t *traceStart,vec3_t *traceDir,float traceDistance,float traceRadius,short entNum,
+          CalloutMarkerPingType type)
 
 {
   undefined1 auVar1 [16];
@@ -5984,17 +6039,17 @@ CG_CalloutMarkerPing_ScoreEntity
   short sVar5;
   CalloutMarkerPingType CVar6;
   centity_t *pcVar7;
-  cg_t *pcVar8;
-  characterInfo_t *pcVar9;
-  PingTraceSightResult PVar10;
-  int iVar11;
-  longlong lVar12;
-  int iVar13;
-  uint uVar14;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar8;
+  PingTraceSightResult PVar9;
+  int iVar10;
+  longlong lVar11;
+  int entityIndex;
+  uint uVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
   float fVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
-  float fVar18;
+  float fVar16;
   undefined1 auStackY_e8 [32];
   PingTraceSightResult PStack_a8;
   vec3_t local_a0;
@@ -6002,18 +6057,18 @@ CG_CalloutMarkerPing_ScoreEntity
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar4 = CG_CalloutMarkerPing_TypeCanBeTraceHit(param_9);
+  bVar4 = CG_CalloutMarkerPing_TypeCanBeTraceHit(type);
   if (bVar4) {
-    iVar13 = (int)param_8;
-    pcVar7 = CG_GetEntity(param_1,iVar13);
+    entityIndex = (int)entNum;
+    pcVar7 = CG_GetEntity(localClientNum,entityIndex);
     if ((pcVar7->flags & 1) != 0) {
       CG_GetPoseOrigin(&pcVar7->pose,&local_a0);
-      CVar6 = CG_CalloutMarkerPing_ClassifyEntity(param_1,param_8);
+      CVar6 = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,entNum);
       switch(CVar6) {
       default:
         goto switchD_1403c6d5d_caseD_0;
       case ENTITIES_BEGIN:
-        sVar5 = CG_CalloutMarkerPing_GetEntityZOffset(param_1,param_8);
+        sVar5 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,entNum);
         local_a0.v[2] = (float)(int)sVar5 * 0.5 + local_a0.v[2];
         break;
       case LETHAL:
@@ -6025,18 +6080,18 @@ CG_CalloutMarkerPing_ScoreEntity
       case GASCAN_SCRIPTABLE:
         break;
       case ENEMY:
-        CG_CalcEyePoint(param_1,iVar13,&local_a0);
+        CG_CalcEyePoint(localClientNum,entityIndex,&local_a0);
       }
       pdVar3 = DCONST_DVARFLT_calloutmarkerping_trace_entity_mindot;
-      fVar18 = local_a0.v[1] - param_4->v[1];
-      fVar15 = local_a0.v[0] - param_4->v[0];
-      fVar2 = local_a0.v[2] - param_4->v[2];
-      auVar16 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar15 * fVar15 + fVar2 * fVar2));
-      auVar1 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar17 = 1.0 / auVar1._0_4_;
-      fVar18 = fVar18 * fVar17 * param_5->v[1] + fVar15 * fVar17 * param_5->v[0] +
-               fVar2 * fVar17 * param_5->v[2];
+      fVar16 = local_a0.v[1] - traceStart->v[1];
+      fVar13 = local_a0.v[0] - traceStart->v[0];
+      fVar2 = local_a0.v[2] - traceStart->v[2];
+      auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar13 * fVar13 + fVar2 * fVar2));
+      auVar1 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar15 = 1.0 / auVar1._0_4_;
+      fVar16 = fVar16 * fVar15 * traceDir->v[1] + fVar13 * fVar15 * traceDir->v[0] +
+               fVar2 * fVar15 * traceDir->v[2];
       if (DCONST_DVARFLT_calloutmarkerping_trace_entity_mindot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6044,49 +6099,51 @@ CG_CalloutMarkerPing_ScoreEntity
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_trace_entity_mindot);
-      if ((pdVar3->current).value <= fVar18) {
-        if (param_2) {
-          fVar15 = CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck(param_1,param_8)
-          ;
+      if ((pdVar3->current).value <= fVar16) {
+        if (usingAABBCollection) {
+          fVar13 = CG_CalloutMarkerPing_GetEntityOffsetForPointLineSegmentDistCheck
+                             (localClientNum,entNum);
           bVar4 = CG_CalloutMarkerPing_TargetIsWithinViewSphere
-                            (param_4,param_5,&local_a0,param_6,param_7,fVar15);
+                            (traceStart,traceDir,&local_a0,traceDistance,traceRadius,fVar13);
           if (!bVar4) {
             return 0.0;
           }
         }
-        if (param_9 == ENEMY) {
-          fVar15 = Dvar_GetFloat_Internal_DebugName
+        if (type == ENEMY) {
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_calloutmarkerping_trace_enemy_bias,
                               "calloutmarkerping_trace_enemy_bias");
-          fVar18 = fVar15 + fVar18;
+          fVar16 = fVar13 + fVar16;
         }
-        else if (param_9 == ENTITIES_BEGIN) {
-          pcVar8 = CG_GetLocalClientGlobals(param_1);
-          pcVar9 = CG_GetCharacterInfo(pcVar8,pcVar8->clientNum);
-          if (0 < pcVar9->linkedEntNum) {
-            pcVar7 = CG_GetEntity(param_1,pcVar9->linkedEntNum + -1);
-            iVar11 = 0x7ff;
+        else if (type == ENTITIES_BEGIN) {
+          cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+          pcVar8 = CG_GetCharacterInfo(cgGlobals,cgGlobals->clientNum);
+          if (0 < pcVar8->linkedEntNum) {
+            pcVar7 = CG_GetEntity(localClientNum,pcVar8->linkedEntNum + -1);
+            iVar10 = 0x7ff;
             if ((pcVar7 != (centity_t *)0x0) &&
-               (uVar14 = (pcVar7->nextState).clientLinkInfo.parentId, uVar14 != 0)) {
-              iVar11 = uVar14 - 1;
+               (uVar12 = (pcVar7->nextState).clientLinkInfo.parentId, uVar12 != 0)) {
+              iVar10 = uVar12 - 1;
             }
-            if (iVar11 == iVar13) {
+            if (iVar10 == entityIndex) {
               return 0.0;
             }
           }
         }
-        if (param_3 <= fVar18) {
+        if (bestScore <= fVar16) {
           PStack_a8 = (PingTraceSightResult)((ulonglong)PStack_a8.field3_0x4.scriptableNum << 0x20);
-          CG_CalloutMarkerPing_InitTraceSightIgnoreList(param_1,asStack_90,(int *)&PStack_a8);
-          uVar14 = PStack_a8._0_4_;
+          CG_CalloutMarkerPing_InitTraceSightIgnoreList(localClientNum,asStack_90,(int *)&PStack_a8)
+          ;
+          uVar12 = PStack_a8._0_4_;
           while( true ) {
-            PVar10 = CG_CalloutMarkerPing_TraceSight
-                               (param_1,param_4,&local_a0,param_8,0xffffffff,uVar14,asStack_90);
-            PStack_a8 = PVar10;
+            PVar9 = CG_CalloutMarkerPing_TraceSight
+                              (localClientNum,traceStart,&local_a0,entNum,0xffffffff,uVar12,
+                               asStack_90);
+            PStack_a8 = PVar9;
             bVar4 = CG_CalloutMarkerPing_ShouldIgnoreAndRetraceSight
-                              (param_1,param_8,param_9,&PStack_a8,uVar14);
+                              (localClientNum,entNum,type,&PStack_a8,uVar12);
             if (!bVar4) break;
-            if (3 < uVar14) {
+            if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp"
                                  ,0xf0d,ASSERT_TYPE_ASSERT,
@@ -6095,12 +6152,12 @@ CG_CalloutMarkerPing_ScoreEntity
                                  "numIgnoreEnts doesn\'t index TRACE_SIGHT_IGNORE_ENTS_ARRAY_SIZE\n\t%i not in [0, %i)"
                                 );
             }
-            lVar12 = (longlong)(int)uVar14;
-            uVar14 = uVar14 + 1;
-            asStack_90[lVar12] = PStack_a8.field3_0x4.entNum;
+            lVar11 = (longlong)(int)uVar12;
+            uVar12 = uVar12 + 1;
+            asStack_90[lVar11] = PStack_a8.field3_0x4.entNum;
           }
-          if (PVar10.canSee != false) {
-            return fVar18;
+          if (PVar9.canSee != false) {
+            return fVar16;
           }
         }
       }
@@ -6136,8 +6193,9 @@ switchD_1403c6d5d_caseD_0:
 
 float __cdecl
 CG_CalloutMarkerPing_ScoreScriptable
-          (LocalClientNum_t param_1,bool param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6,float param_7,uint param_8,CalloutMarkerPingType param_9)
+          (LocalClientNum_t localClientNum,bool usingAABBCollection,float bestScore,
+          vec3_t *traceStart,vec3_t *traceDir,float traceDistance,float traceRadius,
+          uint scriptableIndex,CalloutMarkerPingType type)
 
 {
   undefined1 auVar1 [16];
@@ -6148,11 +6206,11 @@ CG_CalloutMarkerPing_ScoreScriptable
   ScriptableInstanceContextSecure *pSVar6;
   PingTraceSightResult PVar7;
   longlong lVar8;
-  short sVar9;
+  short entNum;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
+  undefined1 auVar11 [16];
+  float fVar12;
   undefined1 auStackY_d8 [32];
   PingTraceSightResult local_98;
   vec3_t local_90;
@@ -6160,95 +6218,98 @@ CG_CalloutMarkerPing_ScoreScriptable
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  bVar3 = CG_CalloutMarkerPing_IsInPrematch(param_1);
-  if ((bVar3) && (param_9 != GASCAN_SCRIPTABLE)) {
+  bVar3 = CG_CalloutMarkerPing_IsInPrematch(localClientNum);
+  if ((bVar3) && (type != GASCAN_SCRIPTABLE)) {
     return 0.0;
   }
-  bVar3 = CG_CalloutMarkerPing_TypeCanBeTraceHit(param_9);
+  bVar3 = CG_CalloutMarkerPing_TypeCanBeTraceHit(type);
   if (!bVar3) {
     return 0.0;
   }
-  bVar3 = ScriptableCl_GetInstanceInUse(param_1,param_8);
+  bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar3) {
     return 0.0;
   }
-  pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_8);
+  pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar6->def == (ScriptableDef *)0x0) {
     return 0.0;
   }
-  if ((param_9 == DOOR) && (bVar3 = ScriptableCl_GetInstanceInUse(param_1,param_8), bVar3)) {
-    pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_8);
-    fVar10 = AngleDelta((pSVar6->anglesInitial).v[1],(pSVar6->angles).v[1]);
-    if (ABS(fVar10) < 0.01) {
+  if ((type == DOOR) &&
+     (bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex), bVar3)) {
+    pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    fVar9 = AngleDelta((pSVar6->anglesInitial).v[1],(pSVar6->angles).v[1]);
+    if (ABS(fVar9) < 0.01) {
       return 0.0;
     }
   }
-  bVar3 = ScriptableCl_IsLootWeaponWithInvalidHandleIndex(param_1,param_8);
+  bVar3 = ScriptableCl_IsLootWeaponWithInvalidHandleIndex(localClientNum,scriptableIndex);
   if (bVar3) {
     return 0.0;
   }
   local_98 = (PingTraceSightResult)((ulonglong)local_98.field3_0x4.scriptableNum << 0x20);
-  bVar3 = ScriptableCl_IsScriptableUsable(param_1,param_8,(uint *)&local_98);
+  bVar3 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,(uint *)&local_98);
   if (bVar3) {
-    ScriptableCl_GetPartUsePosition(param_1,param_8,local_98._0_4_,&local_90);
+    ScriptableCl_GetPartUsePosition(localClientNum,scriptableIndex,local_98._0_4_,&local_90);
   }
   else {
-    pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_8);
-    ScriptableInstanceContextSecure::GetOrigin(pSVar6,param_8,&local_90);
+    pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    ScriptableInstanceContextSecure::GetOrigin(pSVar6,scriptableIndex,&local_90);
     local_90.v[2] = local_90.v[2] + 32.0;
   }
-  fVar10 = local_90.v[2] - param_4->v[2];
-  fVar11 = local_90.v[0] - param_4->v[0];
-  fVar2 = local_90.v[1] - param_4->v[1];
-  auVar12 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar11 * fVar11 + fVar10 * fVar10));
-  auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  fVar13 = 1.0 / auVar1._0_4_;
-  fVar10 = fVar2 * fVar13 * param_5->v[1] + fVar11 * fVar13 * param_5->v[0] +
-           fVar10 * fVar13 * param_5->v[2];
-  fVar11 = Dvar_GetFloat_Internal_DebugName
+  fVar9 = local_90.v[2] - traceStart->v[2];
+  fVar10 = local_90.v[0] - traceStart->v[0];
+  fVar2 = local_90.v[1] - traceStart->v[1];
+  auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar10 * fVar10 + fVar9 * fVar9));
+  auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar12 = 1.0 / auVar1._0_4_;
+  fVar9 = fVar2 * fVar12 * traceDir->v[1] + fVar10 * fVar12 * traceDir->v[0] +
+          fVar9 * fVar12 * traceDir->v[2];
+  fVar10 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_calloutmarkerping_trace_entity_mindot,
                       "calloutmarkerping_trace_entity_mindot");
-  if (fVar10 < fVar11) {
+  if (fVar9 < fVar10) {
     return 0.0;
   }
-  if (fVar10 < param_3) {
+  if (fVar9 < bestScore) {
     return 0.0;
   }
-  if (((param_9 - LOOT & 0xfffffffc) == 0) && (param_9 != KIOSK)) {
-    bVar3 = ScriptableCl_IsScriptableUsable(param_1,param_8,(uint *)0x0);
+  if (((type - LOOT & 0xfffffffc) == 0) && (type != KIOSK)) {
+    bVar3 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,(uint *)0x0);
     if (!bVar3) {
       return 0.0;
     }
   }
-  else if (!param_2) goto LAB_1403c7417;
-  local_80.v[0] = param_6 * param_5->v[0] + param_4->v[0];
-  local_80.v[1] = param_6 * param_5->v[1] + param_4->v[1];
-  local_80.v[2] = param_6 * param_5->v[2] + param_4->v[2];
-  fVar11 = PointToLineSegmentDistSq(&local_90,param_4,&local_80);
-  if (param_7 * param_7 < fVar11) {
+  else if (!usingAABBCollection) goto LAB_1403c7417;
+  local_80.v[0] = traceDistance * traceDir->v[0] + traceStart->v[0];
+  local_80.v[1] = traceDistance * traceDir->v[1] + traceStart->v[1];
+  local_80.v[2] = traceDistance * traceDir->v[2] + traceStart->v[2];
+  fVar10 = PointToLineSegmentDistSq(&local_90,traceStart,&local_80);
+  if (traceRadius * traceRadius < fVar10) {
     return 0.0;
   }
 LAB_1403c7417:
-  sVar9 = 0x7ff;
-  SVar4 = ScriptableCl_GetLinkType(param_1,param_8);
+  entNum = 0x7ff;
+  SVar4 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
   if (SVar4 == SCRIPTABLE_LINK_ENTITY) {
-    uVar5 = ScriptableCl_GetLinkObject(param_1,param_8);
-    sVar9 = (short)uVar5;
+    uVar5 = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+    entNum = (short)uVar5;
   }
   local_98 = (PingTraceSightResult)((ulonglong)local_98 & 0xffffffff00000000);
-  CG_CalloutMarkerPing_InitTraceSightIgnoreList(param_1,(short *)&local_80,(int *)&local_98);
+  CG_CalloutMarkerPing_InitTraceSightIgnoreList(localClientNum,(short *)&local_80,(int *)&local_98);
   uVar5 = local_98._0_4_;
   while( true ) {
     PVar7 = CG_CalloutMarkerPing_TraceSight
-                      (param_1,param_4,&local_90,sVar9,param_8,uVar5,(short *)&local_80);
+                      (localClientNum,traceStart,&local_90,entNum,scriptableIndex,uVar5,
+                       (short *)&local_80);
     local_98 = PVar7;
-    bVar3 = CG_CalloutMarkerPing_ShouldIgnoreAndRetraceSight(param_1,sVar9,param_9,&local_98,uVar5);
+    bVar3 = CG_CalloutMarkerPing_ShouldIgnoreAndRetraceSight
+                      (localClientNum,entNum,type,&local_98,uVar5);
     if (!bVar3) {
       if (PVar7.canSee == false) {
         return 0.0;
       }
-      return fVar10;
+      return fVar9;
     }
     if (3 < uVar5) break;
     lVar8 = (longlong)(int)uVar5;
@@ -6294,64 +6355,64 @@ LAB_1403c7417:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_SendToServer(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_Predicted_SendToServer(LocalClientNum_t localClientNum)
 
 {
   CalloutMarkerPingPool CVar1;
   cg_t *pcVar2;
   ClConnectionMP *pCVar3;
   longlong lVar4;
-  char *pcVar5;
+  char *text;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
     Com_PrintWarning(0xd,"CG_CalloutMarkerPing_SendPredictedToServer: Not connected to a server\n");
     return;
   }
-  if (s_calloutMarkerPingData[(int)param_1].predicted.sentToServer != false) {
+  if (s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServer != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1000,ASSERT_TYPE_ASSERT,"(!markerData.predicted.sentToServer)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pCVar3 = ClConnectionMP::GetClientConnectionMP(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar3 = ClConnectionMP::GetClientConnectionMP(localClientNum);
   lVar4 = (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
-  s_calloutMarkerPingData[(int)param_1].predicted.isTentative = false;
-  s_calloutMarkerPingData[(int)param_1].predicted.sentToServer = true;
-  s_calloutMarkerPingData[(int)param_1].predicted.sentToServerTime = pcVar2->time;
-  s_calloutMarkerPingData[(int)param_1].predicted.sentToServerSequence = *(int *)(lVar4 + 8);
-  if (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex == '5') {
-    if (s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner == '\0') {
+  s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative = false;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServer = true;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerTime = pcVar2->time;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerSequence = *(int *)(lVar4 + 8);
+  if (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex == '5') {
+    if (s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x1011,ASSERT_TYPE_ASSERT,"(BG_CalloutMarkerPing_GetIsActive( view ))","%s"
                         );
     }
-    CVar1 = s_calloutMarkerPingData[(int)param_1].predicted.pool;
+    CVar1 = s_calloutMarkerPingData[(int)localClientNum].predicted.pool;
     if ((CVar1 == CONST_CALLOUT_POOL_ID_VEHICLE) ||
        ((byte)(CVar1 - CONST_CALLOUT_POOL_ID_ENTITY_1) < 3)) {
-      pcVar5 = va("cmd %s %d %i %i %i %i\n");
+      text = va("cmd %s %d %i %i %i %i\n");
       goto LAB_1403c67c2;
     }
     if (2 < (byte)(CVar1 - CONST_CALLOUT_POOL_ID_LOOT_1)) {
       if (CVar1 == CONST_CALLOUT_POOL_ID_WORLD) {
-        pcVar5 = va("cmd %s %d %i\n");
+        text = va("cmd %s %d %i\n");
       }
       else {
-        pcVar5 = va("cmd %s %d %i %i %i\n");
+        text = va("cmd %s %d %i %i %i\n");
       }
       goto LAB_1403c67c2;
     }
   }
-  pcVar5 = va("cmd %s %d %i\n");
+  text = va("cmd %s %d %i\n");
 LAB_1403c67c2:
-  Cbuf_AddText(param_1,pcVar5);
+  Cbuf_AddText(localClientNum,text);
   return;
 }
 
@@ -6386,7 +6447,7 @@ LAB_1403c67c2:
 
 void __cdecl
 CG_CalloutMarkerPing_Predicted_CreateViewCommon
-          (LocalClientNum_t param_1,CalloutMarkerPingPool param_2)
+          (LocalClientNum_t localClientNum,CalloutMarkerPingPool pool)
 
 {
   CG_CalloutMarkerPingData *pCVar1;
@@ -6395,22 +6456,22 @@ CG_CalloutMarkerPing_Predicted_CreateViewCommon
   CgStatic *pCVar4;
   longlong lVar5;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  s_calloutMarkerPingData[(int)param_1].predicted.pool = CONST_CALLOUT_POOL_INVALID;
-  s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].predicted.createdTime = 0;
-  pCVar1 = s_calloutMarkerPingData + (int)param_1;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  s_calloutMarkerPingData[(int)localClientNum].predicted.pool = CONST_CALLOUT_POOL_INVALID;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime = 0;
+  pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
   (pCVar1->predicted).sentToServerSequence = 0;
   (pCVar1->predicted).isTentative = false;
   (pCVar1->predicted).isDoubleTap = false;
   (pCVar1->predicted).isMarkedForDeletion = false;
   (pCVar1->predicted).sentToServer = false;
-  s_calloutMarkerPingData[(int)param_1].predicted.view = (CalloutMarkerPingView)0x0;
-  s_calloutMarkerPingData[(int)param_1].predicted.createdTime = pcVar3->time;
-  s_calloutMarkerPingData[(int)param_1].predicted.pool = param_2;
-  s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner =
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view = (CalloutMarkerPingView)0x0;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime = pcVar3->time;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.pool = pool;
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner =
        (char)pcVar3->clientNum + '\x01';
-  pCVar4 = CgStatic::GetLocalClientStatics(param_1);
+  pCVar4 = CgStatic::GetLocalClientStatics(localClientNum);
   lVar5 = (**(code **)(pCVar4->_padding_ + 0xd8))(pCVar4);
   if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -6418,9 +6479,9 @@ CG_CalloutMarkerPing_Predicted_CreateViewCommon
                        0x104f,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
   }
   iVar2 = UnpackValue(*(uint *)(lVar5 + 0x78),0,3);
-  s_calloutMarkerPingData[(int)param_1].predicted.view.origin.feedback =
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.feedback =
        '\x01' << ((byte)iVar2 & 0x1f);
-  s_calloutMarkerPingData[(int)param_1].dirty = true;
+  s_calloutMarkerPingData[(int)localClientNum].dirty = true;
   return;
 }
 
@@ -6446,18 +6507,18 @@ CG_CalloutMarkerPing_Predicted_CreateViewCommon
 
 void __cdecl
 CG_CalloutMarkerPing_Predicted_CreateAtScriptable
-          (LocalClientNum_t param_1,uint param_2,bool param_3)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,bool isTentative)
 
 {
-  if (param_2 == 0xffffffff) {
+  if (scriptableIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1059,ASSERT_TYPE_ASSERT,
                        "(scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX)","%s");
   }
-  CG_CalloutMarkerPing_Predicted_CreateViewCommon(param_1,CONST_CALLOUT_POOL_ID_LOOT_1);
-  s_calloutMarkerPingData[(int)param_1].predicted.view.scriptable.index = param_2;
-  *(bool *)((longlong)(int)param_1 * 0x420 + 0x148c11088) = param_3;
+  CG_CalloutMarkerPing_Predicted_CreateViewCommon(localClientNum,CONST_CALLOUT_POOL_ID_LOOT_1);
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view.scriptable.index = scriptableIndex;
+  *(bool *)((longlong)(int)localClientNum * 0x420 + 0x148c11088) = isTentative;
   return;
 }
 
@@ -6483,37 +6544,37 @@ CG_CalloutMarkerPing_Predicted_CreateAtScriptable
 
 void __cdecl
 CG_CalloutMarkerPing_Predicted_CreateAtEntity
-          (LocalClientNum_t param_1,CalloutMarkerPingPool param_2,short param_3,schar param_4,
-          schar param_5,short param_6,bool param_7)
+          (LocalClientNum_t localClientNum,CalloutMarkerPingPool pool,short entNum,schar xOffset,
+          schar yOffset,short zOffset,bool isTentative)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
-  if (param_3 == 0x7ff) {
+  lVar2 = (longlong)(int)localClientNum;
+  if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1063,ASSERT_TYPE_ASSERT,"(entNum != ENTITYNUM_NONE)","%s");
   }
-  if (param_2 == CONST_CALLOUT_POOL_INVALID) {
+  if (pool == CONST_CALLOUT_POOL_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1064,ASSERT_TYPE_ASSERT,
                        "(pool != CalloutMarkerPingPool::CONST_CALLOUT_POOL_INVALID)","%s");
   }
-  bVar1 = BG_CalloutMarkerPingPoolUsesEnt(param_2);
+  bVar1 = BG_CalloutMarkerPingPoolUsesEnt(pool);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1065,ASSERT_TYPE_ASSERT,"(BG_CalloutMarkerPingPoolUsesEnt( pool ))","%s");
   }
-  CG_CalloutMarkerPing_Predicted_CreateViewCommon(param_1,param_2);
-  s_calloutMarkerPingData[lVar2].predicted.view.entity.yOffset = param_5;
-  s_calloutMarkerPingData[lVar2].predicted.view.origin.y = param_6;
-  s_calloutMarkerPingData[lVar2].predicted.view.origin.x = param_3;
-  s_calloutMarkerPingData[lVar2].predicted.view.entity.xOffset = param_4;
-  *(bool *)(lVar2 * 0x420 + 0x148c11088) = param_7;
+  CG_CalloutMarkerPing_Predicted_CreateViewCommon(localClientNum,pool);
+  s_calloutMarkerPingData[lVar2].predicted.view.entity.yOffset = yOffset;
+  s_calloutMarkerPingData[lVar2].predicted.view.origin.y = zOffset;
+  s_calloutMarkerPingData[lVar2].predicted.view.origin.x = entNum;
+  s_calloutMarkerPingData[lVar2].predicted.view.entity.xOffset = xOffset;
+  *(bool *)(lVar2 * 0x420 + 0x148c11088) = isTentative;
   return;
 }
 
@@ -6539,10 +6600,10 @@ CG_CalloutMarkerPing_Predicted_CreateAtEntity
 
 void __cdecl
 CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective
-          (LocalClientNum_t param_1,int param_2,bool param_3)
+          (LocalClientNum_t localClientNum,int gscObjectiveIndex,bool isTentative)
 
 {
-  if (0x1f < (uint)param_2) {
+  if (0x1f < (uint)gscObjectiveIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1078,ASSERT_TYPE_ASSERT,
@@ -6550,9 +6611,9 @@ CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective
                        "gscObjectiveIndex doesn\'t index MAX_OBJECTIVES_PER_PLAYER\n\t%i not in [0, %i)"
                       );
   }
-  CG_CalloutMarkerPing_Predicted_CreateViewCommon(param_1,CONST_CALLOUT_POOL_ID_WORLD);
-  s_calloutMarkerPingData[(int)param_1].predicted.view.origin.x = (short)param_2;
-  *(bool *)((longlong)(int)param_1 * 0x420 + 0x148c11088) = param_3;
+  CG_CalloutMarkerPing_Predicted_CreateViewCommon(localClientNum,CONST_CALLOUT_POOL_ID_WORLD);
+  s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.x = (short)gscObjectiveIndex;
+  *(bool *)((longlong)(int)localClientNum * 0x420 + 0x148c11088) = isTentative;
   return;
 }
 
@@ -6578,51 +6639,52 @@ CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective
 
 void __cdecl
 CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-          (LocalClientNum_t param_1,CalloutMarkerPingPool param_2,vec3_t *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,CalloutMarkerPingPool pool,vec3_t *origin,
+          bool isTentative)
 
 {
   int iVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
-  if (param_2 == CONST_CALLOUT_POOL_INVALID) {
+  lVar2 = (longlong)(int)localClientNum;
+  if (pool == CONST_CALLOUT_POOL_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1082,ASSERT_TYPE_ASSERT,
                        "(pool != CalloutMarkerPingPool::CONST_CALLOUT_POOL_INVALID)","%s");
   }
-  if (CONST_CALLOUT_POOL_ID_DANGER_3 < param_2) {
+  if (CONST_CALLOUT_POOL_ID_DANGER_3 < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1083,ASSERT_TYPE_ASSERT,"(BG_CalloutMarkerPingPoolUsesOrigin( pool ))","%s"
                       );
   }
-  CG_CalloutMarkerPing_Predicted_CreateViewCommon(param_1,param_2);
-  iVar1 = (int)(param_3->v[0] * 0.5);
-  if (0x7fff < (int)(param_3->v[0] * 0.5)) {
+  CG_CalloutMarkerPing_Predicted_CreateViewCommon(localClientNum,pool);
+  iVar1 = (int)(origin->v[0] * 0.5);
+  if (0x7fff < (int)(origin->v[0] * 0.5)) {
     iVar1 = 0x7fff;
   }
   if (iVar1 < -0x8000) {
     iVar1 = 0x8000;
   }
   s_calloutMarkerPingData[lVar2].predicted.view.origin.x = (short)iVar1;
-  iVar1 = (int)(param_3->v[1] * 0.5);
-  if (0x7fff < (int)(param_3->v[1] * 0.5)) {
+  iVar1 = (int)(origin->v[1] * 0.5);
+  if (0x7fff < (int)(origin->v[1] * 0.5)) {
     iVar1 = 0x7fff;
   }
   if (iVar1 < -0x8000) {
     iVar1 = 0x8000;
   }
   s_calloutMarkerPingData[lVar2].predicted.view.origin.y = (short)iVar1;
-  iVar1 = (int)param_3->v[2];
-  if (0x7fff < (int)param_3->v[2]) {
+  iVar1 = (int)origin->v[2];
+  if (0x7fff < (int)origin->v[2]) {
     iVar1 = 0x7fff;
   }
   if (iVar1 < -0x8000) {
     iVar1 = 0x8000;
   }
   s_calloutMarkerPingData[lVar2].predicted.view.origin.z = (short)iVar1;
-  *(bool *)(lVar2 * 0x420 + 0x148c11088) = param_4;
+  *(bool *)(lVar2 * 0x420 + 0x148c11088) = isTentative;
   return;
 }
 
@@ -6647,19 +6709,20 @@ CG_CalloutMarkerPing_Predicted_CreateAtOrigin
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_Predicted_CreateFeedback(LocalClientNum_t param_1,uchar param_2,bool param_3)
+CG_CalloutMarkerPing_Predicted_CreateFeedback
+          (LocalClientNum_t localClientNum,uchar viewIndex,bool isTentative)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)(int)param_1;
-  if (param_2 == '5') {
+  lVar1 = (longlong)(int)localClientNum;
+  if (viewIndex == '5') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x108d,ASSERT_TYPE_ASSERT,
                        "(viewIndex != CG_CALLOUTMARKERPING_VIEW_INDEX_INVALID)","%s");
   }
-  s_calloutMarkerPingData[lVar1].predicted.feedbackViewIndex = param_2;
+  s_calloutMarkerPingData[lVar1].predicted.feedbackViewIndex = viewIndex;
   s_calloutMarkerPingData[lVar1].predicted.createdTime = 0;
   s_calloutMarkerPingData[lVar1].predicted.isMarkedForDeletion = false;
   s_calloutMarkerPingData[lVar1].predicted.sentToServer = false;
@@ -6669,7 +6732,7 @@ CG_CalloutMarkerPing_Predicted_CreateFeedback(LocalClientNum_t param_1,uchar par
   s_calloutMarkerPingData[lVar1].predicted.view.origin.owner = '\0';
   s_calloutMarkerPingData[lVar1].predicted.view.scriptable.index = 0;
   s_calloutMarkerPingData[lVar1].predicted.view.origin.z = 0;
-  *(bool *)(lVar1 * 0x420 + 0x148c11088) = param_3;
+  *(bool *)(lVar1 * 0x420 + 0x148c11088) = isTentative;
   return;
 }
 
@@ -6693,38 +6756,38 @@ CG_CalloutMarkerPing_Predicted_CreateFeedback(LocalClientNum_t param_1,uchar par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_Commit(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_Predicted_Commit(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   CG_CalloutMarkerPingData *pCVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1098,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((((s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') ||
-       (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex != '5')) &&
-      (s_calloutMarkerPingData[(int)param_1].predicted.isTentative != false)) &&
-     (bVar1 = s_calloutMarkerPingData[(int)param_1].predicted.isDoubleTap,
-     s_calloutMarkerPingData[(int)param_1].predicted.isTentative = false, bVar1 != false)) {
-    if (s_calloutMarkerPingData[(int)param_1].predicted.isMarkedForDeletion != false) {
-      s_calloutMarkerPingData[(int)param_1].predicted.pool = CONST_CALLOUT_POOL_INVALID;
-      s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex = '5';
-      s_calloutMarkerPingData[(int)param_1].predicted.createdTime = 0;
-      pCVar2 = s_calloutMarkerPingData + (int)param_1;
+  if ((((s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') ||
+       (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex != '5')) &&
+      (s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative != false)) &&
+     (bVar1 = s_calloutMarkerPingData[(int)localClientNum].predicted.isDoubleTap,
+     s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative = false, bVar1 != false)) {
+    if (s_calloutMarkerPingData[(int)localClientNum].predicted.isMarkedForDeletion != false) {
+      s_calloutMarkerPingData[(int)localClientNum].predicted.pool = CONST_CALLOUT_POOL_INVALID;
+      s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex = '5';
+      s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime = 0;
+      pCVar2 = s_calloutMarkerPingData + (int)localClientNum;
       (pCVar2->predicted).sentToServerSequence = 0;
       (pCVar2->predicted).isTentative = false;
       (pCVar2->predicted).isDoubleTap = false;
       (pCVar2->predicted).isMarkedForDeletion = false;
       (pCVar2->predicted).sentToServer = false;
-      s_calloutMarkerPingData[(int)param_1].predicted.view = (CalloutMarkerPingView)0x0;
+      s_calloutMarkerPingData[(int)localClientNum].predicted.view = (CalloutMarkerPingView)0x0;
       return;
     }
-    CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+    CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
     return;
   }
   return;
@@ -6750,32 +6813,32 @@ void __cdecl CG_CalloutMarkerPing_Predicted_Commit(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_Cancel(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_Predicted_Cancel(LocalClientNum_t localClientNum)
 
 {
   CG_CalloutMarkerPingData *pCVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x10ba,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') ||
-      (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex != '5')) &&
-     (s_calloutMarkerPingData[(int)param_1].predicted.isTentative != false)) {
-    s_calloutMarkerPingData[(int)param_1].predicted.pool = CONST_CALLOUT_POOL_INVALID;
-    s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex = '5';
-    s_calloutMarkerPingData[(int)param_1].predicted.createdTime = 0;
-    pCVar1 = s_calloutMarkerPingData + (int)param_1;
+  if (((s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') ||
+      (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex != '5')) &&
+     (s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative != false)) {
+    s_calloutMarkerPingData[(int)localClientNum].predicted.pool = CONST_CALLOUT_POOL_INVALID;
+    s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex = '5';
+    s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime = 0;
+    pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
     (pCVar1->predicted).sentToServerSequence = 0;
     (pCVar1->predicted).isTentative = false;
     (pCVar1->predicted).isDoubleTap = false;
     (pCVar1->predicted).isMarkedForDeletion = false;
     (pCVar1->predicted).sentToServer = false;
-    s_calloutMarkerPingData[(int)param_1].predicted.view = (CalloutMarkerPingView)0x0;
-    s_calloutMarkerPingData[(int)param_1].dirty = true;
+    s_calloutMarkerPingData[(int)localClientNum].predicted.view = (CalloutMarkerPingView)0x0;
+    s_calloutMarkerPingData[(int)localClientNum].dirty = true;
   }
   return;
 }
@@ -6801,22 +6864,23 @@ void __cdecl CG_CalloutMarkerPing_Predicted_Cancel(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_FinalizeDoubleTap(LocalClientNum_t param_1,bool param_2,bool param_3)
+CG_CalloutMarkerPing_FinalizeDoubleTap
+          (LocalClientNum_t localClientNum,bool isTentativeAction,bool shouldDelete)
 
 {
   CG_CalloutMarkerPingData *pCVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar2 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x10d1,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (isTentativeAction) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0xfdc,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -6825,9 +6889,9 @@ CG_CalloutMarkerPing_FinalizeDoubleTap(LocalClientNum_t param_1,bool param_2,boo
     }
     s_calloutMarkerPingData[lVar2].predicted.isTentative = true;
     s_calloutMarkerPingData[lVar2].predicted.isDoubleTap = true;
-    *(bool *)(lVar2 * 0x420 + 0x148c1108a) = param_3;
+    *(bool *)(lVar2 * 0x420 + 0x148c1108a) = shouldDelete;
   }
-  else if (param_3) {
+  else if (shouldDelete) {
     s_calloutMarkerPingData[lVar2].predicted.createdTime = 0;
     pCVar1 = s_calloutMarkerPingData + lVar2;
     (pCVar1->predicted).sentToServerSequence = 0;
@@ -6840,7 +6904,7 @@ CG_CalloutMarkerPing_FinalizeDoubleTap(LocalClientNum_t param_1,bool param_2,boo
     s_calloutMarkerPingData[lVar2].predicted.view = (CalloutMarkerPingView)0x0;
   }
   else {
-    CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+    CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
   }
   return;
 }
@@ -6879,22 +6943,23 @@ CG_CalloutMarkerPing_FinalizeDoubleTap(LocalClientNum_t param_1,bool param_2,boo
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress_TacMap(LocalClientNum_t param_1)
+void __cdecl
+CG_CalloutMarkerPing_Predicted_HandleButtonPress_TacMap(LocalClientNum_t localClientNum)
 
 {
-  uchar uVar1;
-  uint uVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  CalloutMarkerPingPool CVar6;
-  short sVar7;
-  short sVar8;
-  CalloutMarkerPingType CVar9;
-  cg_t *pcVar10;
-  centity_t *pcVar11;
-  float fVar12;
-  float fVar13;
+  uchar viewIndex;
+  uint scriptableIndex;
+  int gscObjectiveIndex;
+  dvar_t *pdVar1;
+  bool bVar2;
+  CalloutMarkerPingPool pool;
+  short sVar3;
+  short sVar4;
+  CalloutMarkerPingType type;
+  cg_t *pcVar5;
+  centity_t *pose;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_108 [32];
   short local_c8 [2];
   CalloutMarkerPingType local_c4;
@@ -6906,119 +6971,122 @@ void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress_TacMap(LocalClient
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') {
+  if (s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') {
     return;
   }
-  if (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex != '5') {
+  if (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex != '5') {
     return;
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  pdVar4 = DCONST_DVARINT_calloutmarkerping_prediction_debounce_time;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar1 = DCONST_DVARINT_calloutmarkerping_prediction_debounce_time;
   if (DCONST_DVARINT_calloutmarkerping_prediction_debounce_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_calloutmarkerping_prediction_debounce_time);
-  if (pcVar10->time <
-      s_calloutMarkerPingData[(int)param_1].predicted.sentToServerTime + (pdVar4->current).integer)
-  {
+  if (pcVar5->time <
+      s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerTime +
+      (pdVar1->current).integer) {
     return;
   }
-  bVar5 = CG_GameInterface_PlayingBR();
-  if (!bVar5) {
+  bVar2 = CG_GameInterface_PlayingBR();
+  if (!bVar2) {
     return;
   }
-  CG_CalloutMarkerPing_UpdateSquad(param_1);
-  if (s_calloutMarkerPingData[(int)param_1].squadMateAliveCount == 0) {
+  CG_CalloutMarkerPing_UpdateSquad(localClientNum);
+  if (s_calloutMarkerPingData[(int)localClientNum].squadMateAliveCount == 0) {
     return;
   }
-  uVar1 = s_calloutMarkerPingData[(int)param_1].tacmapLookAt.pingIndex;
-  if (uVar1 == '4') {
+  viewIndex = s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.pingIndex;
+  if (viewIndex == '4') {
     return;
   }
-  if (uVar1 != '5') {
-    CG_CalloutMarkerPing_Predicted_CreateFeedback(param_1,uVar1,false);
-    CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+  if (viewIndex != '5') {
+    CG_CalloutMarkerPing_Predicted_CreateFeedback(localClientNum,viewIndex,false);
+    CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
     return;
   }
-  uVar2 = s_calloutMarkerPingData[(int)param_1].tacmapLookAt.scriptableIndex;
-  if (uVar2 != 0xffffffff) {
-    CG_CalloutMarkerPing_Predicted_CreateAtScriptable(param_1,uVar2,false);
-    CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+  scriptableIndex = s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.scriptableIndex;
+  if (scriptableIndex != 0xffffffff) {
+    CG_CalloutMarkerPing_Predicted_CreateAtScriptable(localClientNum,scriptableIndex,false);
+    CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
     return;
   }
-  sVar7 = s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex;
-  if (sVar7 != 0x7ff) {
-    CVar9 = CG_CalloutMarkerPing_ClassifyEntity(param_1,sVar7);
-    if (1 < (int)CVar9) {
-      sVar7 = CG_CalloutMarkerPing_GetEntityZOffset
-                        (param_1,s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex);
-      CVar6 = CG_CalloutMarkerPing_TypeGetPoolID(CVar9);
+  sVar3 = s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex;
+  if (sVar3 != 0x7ff) {
+    type = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,sVar3);
+    if (1 < (int)type) {
+      sVar3 = CG_CalloutMarkerPing_GetEntityZOffset
+                        (localClientNum,
+                         s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex);
+      pool = CG_CalloutMarkerPing_TypeGetPoolID(type);
       CG_CalloutMarkerPing_Predicted_CreateAtEntity
-                (param_1,CVar6,s_calloutMarkerPingData[(int)param_1].tacmapLookAt.entityIndex,'\0',
-                 '\0',sVar7,false);
-      CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+                (localClientNum,pool,
+                 s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.entityIndex,'\0','\0',
+                 sVar3,false);
+      CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1113,ASSERT_TYPE_ASSERT,"(type > CalloutMarkerPingType::INVALID)","%s");
   }
-  iVar3 = s_calloutMarkerPingData[(int)param_1].tacmapLookAt.objectiveIndex;
-  if (iVar3 != -1) {
-    CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective(param_1,iVar3,false);
-    CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+  gscObjectiveIndex = s_calloutMarkerPingData[(int)localClientNum].tacmapLookAt.objectiveIndex;
+  if (gscObjectiveIndex != -1) {
+    CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective(localClientNum,gscObjectiveIndex,false);
+    CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
     return;
   }
-  CG_CalloutMarkerPing_GetTacmapWorldPos(param_1,&local_b0,&local_90);
-  fVar12 = Dvar_GetFloat_Internal_DebugName
-                     (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height,
-                      "calloutmarkerping_trace_tacmap_height");
-  fVar13 = 2.0;
+  CG_CalloutMarkerPing_GetTacmapWorldPos(localClientNum,&local_b0,&local_90);
+  fVar6 = Dvar_GetFloat_Internal_DebugName
+                    (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height,
+                     "calloutmarkerping_trace_tacmap_height");
+  fVar7 = 2.0;
   local_c4 = INVALID;
-  bVar5 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-                    (param_1,&local_b0,&local_90,fVar12 * 2.0,&local_c0,&local_c4,local_c8);
-  if (bVar5) {
+  bVar2 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
+                    (localClientNum,&local_b0,&local_90,fVar6 * 2.0,&local_c0,&local_c4,local_c8);
+  if (bVar2) {
     local_c8[0] = 0x7ff;
-    fVar12 = Dvar_GetFloat_Internal_DebugName
-                       (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height,
-                        "calloutmarkerping_trace_tacmap_height");
+    fVar6 = Dvar_GetFloat_Internal_DebugName
+                      (DCONST_DVARFLT_calloutmarkerping_trace_tacmap_height,
+                       "calloutmarkerping_trace_tacmap_height");
     local_c4 = NAVIGATION;
-    bVar5 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-                      (param_1,&local_b0,&local_90,fVar12 * fVar13,&local_c0,&local_c4,local_c8);
-    sVar7 = local_c8[0];
-    if ((bVar5) && (local_c4 == NAVIGATION_ENT)) {
-      pcVar11 = CG_GetEntity(param_1,(int)local_c8[0]);
-      CG_GetPoseOrigin(&pcVar11->pose,&local_a0);
-      fVar12 = local_c0.v[0] - local_a0.v[0];
-      fVar13 = local_c0.v[1] - local_a0.v[1];
-      AnglesToAxis(&(pcVar11->pose).angles,&local_80);
-      sVar8 = CG_CalloutMarkerPing_GetEntityZOffset(param_1,sVar7);
-      if (sVar7 != 0x7ff) {
+    bVar2 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
+                      (localClientNum,&local_b0,&local_90,fVar6 * fVar7,&local_c0,&local_c4,local_c8
+                      );
+    sVar3 = local_c8[0];
+    if ((bVar2) && (local_c4 == NAVIGATION_ENT)) {
+      pose = CG_GetEntity(localClientNum,(int)local_c8[0]);
+      CG_GetPoseOrigin(&pose->pose,&local_a0);
+      fVar6 = local_c0.v[0] - local_a0.v[0];
+      fVar7 = local_c0.v[1] - local_a0.v[1];
+      AnglesToAxis(&(pose->pose).angles,&local_80);
+      sVar4 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,sVar3);
+      if (sVar3 != 0x7ff) {
         CG_CalloutMarkerPing_Predicted_CreateAtEntity
-                  (param_1,CONST_CALLOUT_POOL_ID_ENTITY_1,sVar7,
-                   (schar)(int)((fVar13 * (float)local_80._4_4_ + fVar12 * (float)local_80._0_4_) *
+                  (localClientNum,CONST_CALLOUT_POOL_ID_ENTITY_1,sVar3,
+                   (schar)(int)((fVar7 * (float)local_80._4_4_ + fVar6 * (float)local_80._0_4_) *
                                0.25),
-                   (schar)(int)((fVar12 * (float)local_80._12_4_ + fVar13 * (float)local_80._16_4_)
-                               * 0.25),sVar8 + (short)(int)(local_c0.v[2] - local_a0.v[2]),false);
+                   (schar)(int)((fVar6 * (float)local_80._12_4_ + fVar7 * (float)local_80._16_4_) *
+                               0.25),sVar4 + (short)(int)(local_c0.v[2] - local_a0.v[2]),false);
         goto LAB_1403c641c;
       }
     }
     local_c0.v[2] = local_c0.v[2] + 60.0;
     CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-              (param_1,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_c0,false);
+              (localClientNum,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_c0,false);
   }
   else {
     local_c0.v[0] = local_b0.v[0];
     local_c0.v[2] = 0.0;
     local_c0.v[1] = local_b0.v[1];
     CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-              (param_1,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_c0,false);
-    s_calloutMarkerPingData[(int)param_1].predicted.view.origin.z = -0x4d2;
+              (localClientNum,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_c0,false);
+    s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.z = -0x4d2;
   }
 LAB_1403c641c:
-  CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+  CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
   return;
 }
 
@@ -7050,13 +7118,13 @@ LAB_1403c641c:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_CalloutMarkerPing_CanPing(LocalClientNum_t param_1,bool param_2)
+bool __cdecl CG_CalloutMarkerPing_CanPing(LocalClientNum_t localClientNum,bool isTentativeAction)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x114c,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -7065,15 +7133,15 @@ bool __cdecl CG_CalloutMarkerPing_CanPing(LocalClientNum_t param_1,bool param_2)
   }
   bVar1 = CG_CalloutMarkerPing_SystemActive();
   if (bVar1) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x1154,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    bVar1 = CG_Players_IsPlayerInGulag(param_1,pcVar2->clientNum);
+    bVar1 = CG_Players_IsPlayerInGulag(localClientNum,pcVar2->clientNum);
     if (!bVar1) {
-      bVar1 = CG_Players_IsPlayerInGulag(param_1,(pcVar2->predictedPlayerState).clientNum);
+      bVar1 = CG_Players_IsPlayerInGulag(localClientNum,(pcVar2->predictedPlayerState).clientNum);
       if ((!bVar1) && ((pcVar2->predictedPlayerState).pm_type != 6)) {
         return true;
       }
@@ -7119,7 +7187,8 @@ bool __cdecl CG_CalloutMarkerPing_CanPing(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param_1,bool param_2)
+CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate
+          (LocalClientNum_t localClientNum,bool isTentativeAction)
 
 {
   float fVar1;
@@ -7128,17 +7197,17 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
   bool bVar4;
   byte bVar5;
   uint uVar6;
-  uint uVar7;
-  CalloutMarkerPingType CVar8;
-  OmnvarDef *pOVar9;
-  OmnvarData *pOVar10;
-  cg_t *pcVar11;
-  byte bVar12;
-  float fVar13;
-  float fVar14;
+  uint scriptableIndex;
+  CalloutMarkerPingType CVar7;
+  OmnvarDef *pOVar8;
+  OmnvarData *pOVar9;
+  cg_t *pcVar10;
+  byte objectiveIndex;
+  float fVar11;
+  float fVar12;
+  undefined4 uVar13;
+  undefined4 uVar14;
   undefined4 uVar15;
-  undefined4 uVar16;
-  undefined4 uVar17;
   undefined1 auStackY_108 [32];
   bool local_b8 [4];
   float local_b4;
@@ -7147,35 +7216,35 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x116b,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner == '\0') &&
-      (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex == '5')) &&
+  if (((s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner == '\0') &&
+      (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex == '5')) &&
      (uVar6 = BG_Omnvar_GetIndexByName("ui_lower_message"), uVar6 != 0xffffffff)) {
-    pOVar9 = BG_Omnvar_GetDef(uVar6);
-    pOVar10 = CG_Omnvar_GetData(param_1,uVar6);
+    pOVar8 = BG_Omnvar_GetDef(uVar6);
+    pOVar9 = CG_Omnvar_GetData(localClientNum,uVar6);
     pdVar3 = DVARBOOL_calloutmarkerping_buybackEnabled;
-    if (pOVar9 == (OmnvarDef *)0x0) {
+    if (pOVar8 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xce,
                          ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if (pOVar10 == (OmnvarData *)0x0) {
+    if (pOVar9 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    if (pOVar9->type != OMNVAR_TYPE_INT) {
+    if (pOVar8->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                          ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
     }
-    if (pOVar9->minvalue + (pOVar10->current).integer == 0x4b) {
+    if (pOVar8->minvalue + (pOVar9->current).integer == 0x4b) {
       if (DVARBOOL_calloutmarkerping_buybackEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7185,8 +7254,8 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
       Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_buybackEnabled);
       if ((pdVar3->current).enabled != false) {
         bVar2 = false;
-        fVar13 = 0.0;
-        fVar14 = 0.0;
+        fVar11 = 0.0;
+        fVar12 = 0.0;
         bVar4 = CG_GameInterface_PlayingBR();
         if (bVar4) {
           if (CgCompassSystem::ms_allocatedType != MP) {
@@ -7197,7 +7266,7 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
                                "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                               );
           }
-          if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                                ASSERT_TYPE_ASSERT,
@@ -7205,7 +7274,8 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+          if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0)
+          {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                                ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
@@ -7214,47 +7284,49 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
           }
           bVar4 = CgCompassSystemBR::GetDangerCircleInfo
                             ((CgCompassSystemBR *)
-                             CgCompassSystem::ms_compassSystemArray[(int)param_1],&local_a0,
+                             CgCompassSystem::ms_compassSystemArray[(int)localClientNum],&local_a0,
                              &local_b4,local_b8);
           if (bVar4) {
             if (local_b8[0] != false) {
-              fVar13 = Dvar_GetFloat_Internal_DebugName
+              fVar11 = Dvar_GetFloat_Internal_DebugName
                                  (DVARFLT_compass_buyback_circle_moving_radius_pct,
                                   "compass_buyback_circle_moving_radius_pct");
-              local_b4 = local_b4 * fVar13;
+              local_b4 = local_b4 * fVar11;
             }
-            fVar13 = local_b4 * local_b4;
+            fVar11 = local_b4 * local_b4;
             bVar2 = true;
           }
         }
-        pcVar11 = CG_GetLocalClientGlobals(param_1);
-        RefdefView_GetOrg(&(pcVar11->refdef).view,&local_b0);
+        pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+        RefdefView_GetOrg(&(pcVar10->refdef).view,&local_b0);
         uVar6 = 0xffffffff;
-        bVar5 = ScriptableCl_ObjectiveCount(param_1);
-        bVar12 = 0;
-        uVar15 = local_b0.v[2];
-        uVar16 = local_b0.v[1];
-        uVar17 = local_b0.v[0];
+        bVar5 = ScriptableCl_ObjectiveCount(localClientNum);
+        objectiveIndex = 0;
+        uVar13 = local_b0.v[2];
+        uVar14 = local_b0.v[1];
+        uVar15 = local_b0.v[0];
         if (bVar5 != 0) {
           do {
-            uVar7 = ScriptableCl_ObjectiveGetInstanceIndex(param_1,bVar12);
-            if ((((uVar7 != 0xffffffff) &&
-                 (CVar8 = CG_CalloutMarkerPing_ClassifyScriptable(param_1,uVar7), CVar8 == KIOSK))
-                && ((ScriptableCl_GetInstanceOrigin(param_1,uVar7,&local_b0), !bVar2 ||
-                    ((local_a0.v[1] - local_b0.v[1]) * (local_a0.v[1] - local_b0.v[1]) +
-                     (local_a0.v[0] - local_b0.v[0]) * (local_a0.v[0] - local_b0.v[0]) <= fVar13))))
-               && ((fVar1 = ((float)uVar16 - local_b0.v[1]) * ((float)uVar16 - local_b0.v[1]) +
-                            ((float)uVar17 - local_b0.v[0]) * ((float)uVar17 - local_b0.v[0]) +
-                            ((float)uVar15 - local_b0.v[2]) * ((float)uVar15 - local_b0.v[2]),
-                   uVar6 == 0xffffffff || (fVar1 < fVar14)))) {
-              uVar6 = uVar7;
-              fVar14 = fVar1;
+            scriptableIndex = ScriptableCl_ObjectiveGetInstanceIndex(localClientNum,objectiveIndex);
+            if ((((scriptableIndex != 0xffffffff) &&
+                 (CVar7 = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum,scriptableIndex),
+                 CVar7 == KIOSK)) &&
+                ((ScriptableCl_GetInstanceOrigin(localClientNum,scriptableIndex,&local_b0), !bVar2
+                 || ((local_a0.v[1] - local_b0.v[1]) * (local_a0.v[1] - local_b0.v[1]) +
+                     (local_a0.v[0] - local_b0.v[0]) * (local_a0.v[0] - local_b0.v[0]) <= fVar11))))
+               && ((fVar1 = ((float)uVar14 - local_b0.v[1]) * ((float)uVar14 - local_b0.v[1]) +
+                            ((float)uVar15 - local_b0.v[0]) * ((float)uVar15 - local_b0.v[0]) +
+                            ((float)uVar13 - local_b0.v[2]) * ((float)uVar13 - local_b0.v[2]),
+                   uVar6 == 0xffffffff || (fVar1 < fVar12)))) {
+              uVar6 = scriptableIndex;
+              fVar12 = fVar1;
             }
-            bVar12 = bVar12 + 1;
-          } while (bVar12 < bVar5);
+            objectiveIndex = objectiveIndex + 1;
+          } while (objectiveIndex < bVar5);
           if (uVar6 != 0xffffffff) {
-            CG_CalloutMarkerPing_Predicted_CreateAtScriptable(param_1,uVar6,param_2);
-            CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+            CG_CalloutMarkerPing_Predicted_CreateAtScriptable
+                      (localClientNum,uVar6,isTentativeAction);
+            CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
           }
         }
       }
@@ -7302,39 +7374,39 @@ CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(LocalClientNum_t param
 
 void __cdecl
 CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
-          (LocalClientNum_t param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,int param_4,
-          float param_5,float param_6,CalloutMarkerPingScore *param_7)
+          (LocalClientNum_t localClientNum,vec3_t *viewPos,tmat33_t<vec3_t> *viewAxis,int contents,
+          float traceDistance,float traceRadius,CalloutMarkerPingScore *outPingScore)
 
 {
-  ushort uVar1;
-  undefined1 auVar2 [16];
+  ushort entNum;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  LocalClientNum_t LVar5;
-  bool bVar6;
-  byte bVar7;
-  GameTypeQuick_t GVar8;
-  CalloutMarkerPingType CVar9;
-  uint uVar10;
-  centity_t *pcVar11;
-  ObjectiveSettings *pOVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  float *pfVar15;
-  uint uVar16;
-  byte bVar17;
-  int iVar18;
+  LocalClientNum_t localClientNum_00;
+  bool bVar4;
+  byte bVar5;
+  GameTypeQuick_t GVar6;
+  CalloutMarkerPingType CVar7;
+  uint scriptableIndex;
+  centity_t *cent;
+  ObjectiveSettings *pOVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  float *pfVar11;
+  uint activeIndex;
+  byte objectiveIndex;
+  int iVar12;
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
+  float fVar16;
+  undefined1 in_ZMM7 [64];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
   float fVar19;
   float fVar20;
-  undefined1 auVar21 [16];
-  float fVar22;
-  undefined1 in_ZMM7 [64];
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
+  undefined1 auVar21 [64];
+  undefined1 auVar22 [64];
   undefined1 auStackY_31e8 [32];
   uint local_3188;
   LocalClientNum_t local_3184;
@@ -7366,9 +7438,9 @@ CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
   local_3170.countMax = 0x800;
   local_3180.count = 0;
   local_3180.countMax = 0x800;
-  local_3184 = param_1;
-  local_3160 = CG_GetLocalClientGlobals(param_1);
-  pdVar3 = DCONST_DVARFLT_calloutmarkerping_lookat_objective_icon_dot;
+  local_3184 = localClientNum;
+  local_3160 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar2 = DCONST_DVARFLT_calloutmarkerping_lookat_objective_icon_dot;
   if (local_3160 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -7380,19 +7452,19 @@ CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_lookat_objective_icon_dot);
-  fVar22 = -param_6;
-  local_3158.v[0] = fVar22 * *(float *)param_3 + param_2->v[0];
-  fVar19 = (float)(pdVar3->current).integer;
-  local_3158.v[1] = fVar22 * (param_3->_s_1).row0.v[1] + param_2->v[1];
-  local_3158.v[2] = fVar22 * (param_3->_s_1).row0.v[2] + param_2->v[2];
-  local_3128.v[0] = param_5 * 0.5 + param_6;
-  auVar24 = ZEXT1264(ZEXT812(0));
+  fVar16 = -traceRadius;
+  local_3158.v[0] = fVar16 * *(float *)viewAxis + viewPos->v[0];
+  fVar13 = (float)(pdVar2->current).integer;
+  local_3158.v[1] = fVar16 * (viewAxis->_s_1).row0.v[1] + viewPos->v[1];
+  local_3158.v[2] = fVar16 * (viewAxis->_s_1).row0.v[2] + viewPos->v[2];
+  local_3128.v[0] = traceDistance * 0.5 + traceRadius;
+  auVar18 = ZEXT1264(ZEXT812(0));
   local_3128.v[1] = 0.0;
   local_3128.v[2] = 0.0;
-  local_3118 = param_6;
-  local_3114 = param_6;
+  local_3118 = traceRadius;
+  local_3114 = traceRadius;
   local_311c = local_3128.v[0];
-  Bounds_Transform((Bounds *)&local_3128._s_1,&local_3158,param_3,(Bounds *)&local_3110._s_1);
+  Bounds_Transform((Bounds *)&local_3128._s_1,&local_3158,viewAxis,(Bounds *)&local_3110._s_1);
   local_3138.v[0] = local_3110.v[0] - local_3104;
   local_3148.v[0] = local_3110.v[0] + local_3104;
   local_3138.v[1] = local_3110.v[1] - local_3100;
@@ -7400,83 +7472,84 @@ CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
   local_3148.v[1] = local_3110.v[1] + local_3100;
   local_3148.v[2] = local_3110.v[2] + local_30fc;
   PhysicsQuery_ImmediateAABBBroadphaseQuery
-            (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_3138,&local_3148,param_4,1,
+            (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_3138,&local_3148,contents,1,
              &(local_3160->predictedPlayerState).clientNum,&local_3170,&local_3180,true);
-  uVar14 = 0;
+  uVar10 = 0;
   if (local_3180.count != 0) {
     do {
-      uVar13 = local_3180.ids[uVar14];
-      CVar9 = CG_CalloutMarkerPing_ClassifyScriptable(param_1,uVar13);
-      if ((1 < (int)CVar9) &&
-         (fVar22 = CG_CalloutMarkerPing_ScoreScriptable
-                             (param_1,true,param_7->bestScore,param_2,param_3->m,param_5,param_6,
-                              uVar13,CVar9), param_7->bestScore < fVar22)) {
-        param_7->bestScore = fVar22;
-        param_7->bestScriptable = uVar13;
-        param_7->bestEntNum = 0x7ff;
-        param_7->bestType = CVar9;
+      uVar9 = local_3180.ids[uVar10];
+      CVar7 = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum,uVar9);
+      if ((1 < (int)CVar7) &&
+         (fVar16 = CG_CalloutMarkerPing_ScoreScriptable
+                             (localClientNum,true,outPingScore->bestScore,viewPos,viewAxis->m,
+                              traceDistance,traceRadius,uVar9,CVar7),
+         outPingScore->bestScore < fVar16)) {
+        outPingScore->bestScore = fVar16;
+        outPingScore->bestScriptable = uVar9;
+        outPingScore->bestEntNum = 0x7ff;
+        outPingScore->bestType = CVar7;
       }
-      uVar13 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar13;
-    } while (uVar13 < local_3180.count);
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+    } while (uVar9 < local_3180.count);
   }
   local_68 = in_ZMM7._0_16_;
-  uVar14 = 0;
+  uVar10 = 0;
   if (local_3170.count != 0) {
     do {
-      uVar1 = local_3170.ids[uVar14];
-      if (uVar1 == 0x7ff) {
+      entNum = local_3170.ids[uVar10];
+      if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x1272,ASSERT_TYPE_ASSERT,"(entNum != ENTITYNUM_NONE)","%s");
       }
-      if ((uVar1 < 0x7fe) &&
-         (CVar9 = CG_CalloutMarkerPing_ClassifyEntity(param_1,uVar1), 1 < (int)CVar9)) {
-        if ((int)CVar9 < 0xe) {
-          fVar22 = CG_CalloutMarkerPing_ScoreEntity
-                             (param_1,true,param_7->bestScore,param_2,param_3->m,param_5,param_6,
-                              uVar1,CVar9);
-          if (param_7->bestScore < fVar22) {
-            param_7->bestScore = fVar22;
-            param_7->bestScriptable = 0xffffffff;
-            param_7->bestEntNum = uVar1;
-            param_7->bestType = CVar9;
+      if ((entNum < 0x7fe) &&
+         (CVar7 = CG_CalloutMarkerPing_ClassifyEntity(localClientNum,entNum), 1 < (int)CVar7)) {
+        if ((int)CVar7 < 0xe) {
+          fVar16 = CG_CalloutMarkerPing_ScoreEntity
+                             (localClientNum,true,outPingScore->bestScore,viewPos,viewAxis->m,
+                              traceDistance,traceRadius,entNum,CVar7);
+          if (outPingScore->bestScore < fVar16) {
+            outPingScore->bestScore = fVar16;
+            outPingScore->bestScriptable = 0xffffffff;
+            outPingScore->bestEntNum = entNum;
+            outPingScore->bestType = CVar7;
           }
         }
         else {
-          pcVar11 = CG_GetEntity(param_1,(int)(short)uVar1);
-          bVar6 = ScriptableCl_GetIndexForEntity(param_1,pcVar11,&local_3188);
-          if ((bVar6) &&
-             (fVar22 = CG_CalloutMarkerPing_ScoreScriptable
-                                 (param_1,true,param_7->bestScore,param_2,param_3->m,param_5,param_6
-                                  ,local_3188,CVar9), param_7->bestScore < fVar22)) {
-            param_7->bestScriptable = local_3188;
-            param_7->bestScore = fVar22;
-            param_7->bestEntNum = 0x7ff;
-            param_7->bestType = CVar9;
+          cent = CG_GetEntity(localClientNum,(int)(short)entNum);
+          bVar4 = ScriptableCl_GetIndexForEntity(localClientNum,cent,&local_3188);
+          if ((bVar4) &&
+             (fVar16 = CG_CalloutMarkerPing_ScoreScriptable
+                                 (localClientNum,true,outPingScore->bestScore,viewPos,viewAxis->m,
+                                  traceDistance,traceRadius,local_3188,CVar7),
+             outPingScore->bestScore < fVar16)) {
+            outPingScore->bestScriptable = local_3188;
+            outPingScore->bestScore = fVar16;
+            outPingScore->bestEntNum = 0x7ff;
+            outPingScore->bestType = CVar7;
           }
         }
       }
       local_68 = in_ZMM7._0_16_;
-      uVar13 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar13;
-    } while (uVar13 < local_3170.count);
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+    } while (uVar9 < local_3170.count);
   }
-  bVar6 = CG_CalloutMarkerPing_IsInPrematch(param_1);
-  auVar28 = ZEXT464(0x80000000);
-  auVar27 = ZEXT464(0x3f800000);
-  if (!bVar6) {
-    bVar7 = ScriptableCl_ObjectiveCount(param_1);
-    bVar17 = 0;
-    if (bVar7 != 0) {
+  bVar4 = CG_CalloutMarkerPing_IsInPrematch(localClientNum);
+  auVar22 = ZEXT464(0x80000000);
+  auVar21 = ZEXT464(0x3f800000);
+  if (!bVar4) {
+    bVar5 = ScriptableCl_ObjectiveCount(localClientNum);
+    objectiveIndex = 0;
+    if (bVar5 != 0) {
       do {
-        pOVar12 = ScriptableCl_ObjectiveGet(param_1,bVar17,&local_3158);
-        if (((pOVar12 == (ObjectiveSettings *)0x0) ||
-            ((pOVar12->state - OBJST_INVISIBLE & 0xfd) != 0)) ||
-           (GVar8 = ClStatic::GetActiveGameTypeQuick(&cls),
-           pdVar3 = DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives, GVar8 != BR)) {
+        pOVar8 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,&local_3158);
+        if (((pOVar8 == (ObjectiveSettings *)0x0) || ((pOVar8->state - OBJST_INVISIBLE & 0xfd) != 0)
+            ) || (GVar6 = ClStatic::GetActiveGameTypeQuick(&cls),
+                 pdVar2 = DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives, GVar6 != BR)) {
 LAB_1403c4378:
-          fVar22 = auVar24._0_4_;
+          fVar16 = auVar18._0_4_;
         }
         else {
           if (DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives == (dvar_t *)0x0) {
@@ -7486,22 +7559,22 @@ LAB_1403c4378:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives);
-          pdVar4 = DVARFLT_lui_objective_fadeEnd;
-          if ((pdVar3->current).enabled == false) goto LAB_1403c4378;
-          fVar22 = local_3158.v[0] - param_2->v[0];
-          auVar2 = vcvtdq2ps_avx(ZEXT416((uint)pOVar12->zOffset));
-          local_3158.v[2] = auVar2._0_4_ + local_3158.v[2];
-          fVar26 = local_3158.v[2] - param_2->v[2];
-          fVar25 = local_3158.v[1] - param_2->v[1];
-          auVar21 = ZEXT416((uint)SQRT(fVar25 * fVar25 + fVar22 * fVar22 + fVar26 * fVar26));
-          auVar23 = ZEXT1664(auVar21);
-          auVar2 = vcmpss_avx(auVar21,auVar28._0_16_,2);
-          auVar2 = vblendvps_avx(auVar21,auVar27._0_16_,auVar2);
-          fVar20 = auVar27._0_4_ / auVar2._0_4_;
-          fVar22 = fVar22 * fVar20;
-          fVar25 = fVar25 * fVar20;
-          fVar26 = fVar26 * fVar20;
-          if (pOVar12->alwaysShowInWorld == false) {
+          pdVar3 = DVARFLT_lui_objective_fadeEnd;
+          if ((pdVar2->current).enabled == false) goto LAB_1403c4378;
+          fVar16 = local_3158.v[0] - viewPos->v[0];
+          auVar1 = vcvtdq2ps_avx(ZEXT416((uint)pOVar8->zOffset));
+          local_3158.v[2] = auVar1._0_4_ + local_3158.v[2];
+          fVar20 = local_3158.v[2] - viewPos->v[2];
+          fVar19 = local_3158.v[1] - viewPos->v[1];
+          auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar20 * fVar20));
+          auVar17 = ZEXT1664(auVar15);
+          auVar1 = vcmpss_avx(auVar15,auVar22._0_16_,2);
+          auVar1 = vblendvps_avx(auVar15,auVar21._0_16_,auVar1);
+          fVar14 = auVar21._0_4_ / auVar1._0_4_;
+          fVar16 = fVar16 * fVar14;
+          fVar19 = fVar19 * fVar14;
+          fVar20 = fVar20 * fVar14;
+          if (pOVar8->alwaysShowInWorld == false) {
             if (DVARFLT_lui_objective_fadeEnd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7509,31 +7582,31 @@ LAB_1403c4378:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_lui_objective_fadeEnd);
-            if ((pdVar4->current).value < auVar23._0_4_) goto LAB_1403c4378;
+            if ((pdVar3->current).value < auVar17._0_4_) goto LAB_1403c4378;
           }
-          fVar22 = fVar25 * (param_3->_s_1).row0.v[1] + fVar22 * *(float *)param_3 +
-                   fVar26 * (param_3->_s_1).row0.v[2];
+          fVar16 = fVar19 * (viewAxis->_s_1).row0.v[1] + fVar16 * *(float *)viewAxis +
+                   fVar20 * (viewAxis->_s_1).row0.v[2];
         }
-        if ((param_7->bestScore < fVar22) && (fVar19 < fVar22)) {
-          param_7->bestType = SCRIPTABLE_OBJECTIVE;
-          param_7->bestScore = fVar22;
-          uVar13 = ScriptableCl_ObjectiveGetInstanceIndex(param_1,bVar17);
-          param_7->bestScriptable = uVar13;
-          param_7->bestEntNum = 0x7ff;
-          param_7->bestGSCObjective = -1;
+        if ((outPingScore->bestScore < fVar16) && (fVar13 < fVar16)) {
+          outPingScore->bestType = SCRIPTABLE_OBJECTIVE;
+          outPingScore->bestScore = fVar16;
+          uVar9 = ScriptableCl_ObjectiveGetInstanceIndex(localClientNum,objectiveIndex);
+          outPingScore->bestScriptable = uVar9;
+          outPingScore->bestEntNum = 0x7ff;
+          outPingScore->bestGSCObjective = -1;
         }
-        bVar17 = bVar17 + 1;
-      } while (bVar17 < bVar7);
+        objectiveIndex = objectiveIndex + 1;
+      } while (objectiveIndex < bVar5);
     }
   }
-  iVar18 = 0;
-  pfVar15 = (local_3160->predictedPlayerState).objectives[0].origin[0].v + 2;
+  iVar12 = 0;
+  pfVar11 = (local_3160->predictedPlayerState).objectives[0].origin[0].v + 2;
   do {
-    if ((pfVar15 + -10 == (float *)0x0) ||
-       (GVar8 = ClStatic::GetActiveGameTypeQuick(&cls),
-       pdVar3 = DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives, GVar8 != BR)) {
+    if ((pfVar11 + -10 == (float *)0x0) ||
+       (GVar6 = ClStatic::GetActiveGameTypeQuick(&cls),
+       pdVar2 = DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives, GVar6 != BR)) {
 LAB_1403c44f4:
-      fVar22 = auVar24._0_4_;
+      fVar16 = auVar18._0_4_;
     }
     else {
       if (DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives == (dvar_t *)0x0) {
@@ -7543,48 +7616,51 @@ LAB_1403c44f4:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_trace_hit_objectives);
-      if (((((pdVar3->current).enabled == false) ||
-           ((*(char *)((longlong)pfVar15 + 0x77) - 2U & 0xfd) != 0)) ||
-          (((uint)pfVar15[0x1d] & 0x80) != 0)) || (pfVar15[-10] != 2.86846e-42)) goto LAB_1403c44f4;
-      fVar22 = pfVar15[-2] - param_2->v[0];
-      fVar25 = pfVar15[-1] - param_2->v[1];
-      fVar26 = *pfVar15 - param_2->v[2];
-      auVar21 = ZEXT416((uint)SQRT(fVar25 * fVar25 + fVar22 * fVar22 + fVar26 * fVar26));
-      auVar2 = vcmpss_avx(auVar21,auVar28._0_16_,2);
-      auVar2 = vblendvps_avx(auVar21,auVar27._0_16_,auVar2);
-      fVar20 = auVar27._0_4_ / auVar2._0_4_;
-      fVar22 = fVar25 * fVar20 * (param_3->_s_1).row0.v[1] + fVar22 * fVar20 * *(float *)param_3 +
-               fVar26 * fVar20 * (param_3->_s_1).row0.v[2];
+      if (((((pdVar2->current).enabled == false) ||
+           ((*(char *)((longlong)pfVar11 + 0x77) - 2U & 0xfd) != 0)) ||
+          (((uint)pfVar11[0x1d] & 0x80) != 0)) || (pfVar11[-10] != 2.86846e-42)) goto LAB_1403c44f4;
+      fVar16 = pfVar11[-2] - viewPos->v[0];
+      fVar19 = pfVar11[-1] - viewPos->v[1];
+      fVar20 = *pfVar11 - viewPos->v[2];
+      auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar20 * fVar20));
+      auVar1 = vcmpss_avx(auVar15,auVar22._0_16_,2);
+      auVar1 = vblendvps_avx(auVar15,auVar21._0_16_,auVar1);
+      fVar14 = auVar21._0_4_ / auVar1._0_4_;
+      fVar16 = fVar19 * fVar14 * (viewAxis->_s_1).row0.v[1] + fVar16 * fVar14 * *(float *)viewAxis +
+               fVar20 * fVar14 * (viewAxis->_s_1).row0.v[2];
     }
-    LVar5 = local_3184;
-    if ((param_7->bestScore < fVar22) && (fVar19 < fVar22)) {
-      param_7->bestType = GSC_OBJECTIVE;
-      param_7->bestEntNum = 0x7ff;
-      param_7->bestScore = fVar22;
-      param_7->bestScriptable = 0xffffffff;
-      param_7->bestGSCObjective = iVar18;
+    localClientNum_00 = local_3184;
+    if ((outPingScore->bestScore < fVar16) && (fVar13 < fVar16)) {
+      outPingScore->bestType = GSC_OBJECTIVE;
+      outPingScore->bestEntNum = 0x7ff;
+      outPingScore->bestScore = fVar16;
+      outPingScore->bestScriptable = 0xffffffff;
+      outPingScore->bestGSCObjective = iVar12;
     }
-    iVar18 = iVar18 + 1;
-    pfVar15 = pfVar15 + 0x2b;
-    if (0x1f < iVar18) {
-      bVar6 = CG_CalloutMarkerPing_IsInPrematch(local_3184);
-      if ((!bVar6) && (uVar13 = ScriptableCl_Spatial_ActiveList_GetCount(LVar5), uVar13 != 0)) {
-        uVar16 = 0;
+    iVar12 = iVar12 + 1;
+    pfVar11 = pfVar11 + 0x2b;
+    if (0x1f < iVar12) {
+      bVar4 = CG_CalloutMarkerPing_IsInPrematch(local_3184);
+      if ((!bVar4) &&
+         (uVar9 = ScriptableCl_Spatial_ActiveList_GetCount(localClientNum_00), uVar9 != 0)) {
+        activeIndex = 0;
         do {
-          uVar10 = ScriptableCl_Spatial_ActiveList_GetAtIndex(LVar5,uVar16);
-          CVar9 = CG_CalloutMarkerPing_ClassifyScriptable(LVar5,uVar10);
-          if ((((CVar9 - LOOT & 0xfffffffc) == 0) && (CVar9 != KIOSK)) &&
-             (fVar19 = CG_CalloutMarkerPing_ScoreScriptable
-                                 (LVar5,true,param_7->bestScore,param_2,param_3->m,param_5,param_6,
-                                  uVar10,CVar9), param_7->bestScore < fVar19)) {
-            param_7->bestScriptable = uVar10;
-            param_7->bestEntNum = 0x7ff;
-            param_7->bestScore = fVar19;
-            param_7->bestType = CVar9;
-            param_7->bestGSCObjective = -1;
+          scriptableIndex =
+               ScriptableCl_Spatial_ActiveList_GetAtIndex(localClientNum_00,activeIndex);
+          CVar7 = CG_CalloutMarkerPing_ClassifyScriptable(localClientNum_00,scriptableIndex);
+          if ((((CVar7 - LOOT & 0xfffffffc) == 0) && (CVar7 != KIOSK)) &&
+             (fVar13 = CG_CalloutMarkerPing_ScoreScriptable
+                                 (localClientNum_00,true,outPingScore->bestScore,viewPos,viewAxis->m
+                                  ,traceDistance,traceRadius,scriptableIndex,CVar7),
+             outPingScore->bestScore < fVar13)) {
+            outPingScore->bestScriptable = scriptableIndex;
+            outPingScore->bestEntNum = 0x7ff;
+            outPingScore->bestScore = fVar13;
+            outPingScore->bestType = CVar7;
+            outPingScore->bestGSCObjective = -1;
           }
-          uVar16 = uVar16 + 1;
-        } while (uVar16 < uVar13);
+          activeIndex = activeIndex + 1;
+        } while (activeIndex < uVar9);
       }
       return;
     }
@@ -7603,15 +7679,15 @@ LAB_1403c44f4:
 
 void __cdecl
 CG_CalloutMarkerPing_PickContextualTarget
-          (LocalClientNum_t param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,
-          CalloutMarkerPingScore *param_4)
+          (LocalClientNum_t localClientNum,vec3_t *viewPos,tmat33_t<vec3_t> *viewAxis,
+          CalloutMarkerPingScore *outPingScore)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  int iVar3;
-  float fVar4;
-  float fVar5;
+  int contents;
+  float traceDistance;
+  float traceRadius;
   
   pdVar1 = DCONST_DVARFLT_calloutmarkerping_trace_entity_distance;
   if (DCONST_DVARFLT_calloutmarkerping_trace_entity_distance == (dvar_t *)0x0) {
@@ -7621,7 +7697,7 @@ CG_CalloutMarkerPing_PickContextualTarget
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_trace_entity_distance);
   pdVar2 = DCONST_DVARFLT_calloutmarkerping_trace_entity_radius;
-  fVar4 = (pdVar1->current).value;
+  traceDistance = (pdVar1->current).value;
   if (DCONST_DVARFLT_calloutmarkerping_trace_entity_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7629,7 +7705,7 @@ CG_CalloutMarkerPing_PickContextualTarget
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_calloutmarkerping_trace_entity_radius);
   pdVar1 = DVARBOOL_calloutmarkerping_enableLongRangeEnemyPing;
-  fVar5 = (pdVar2->current).value;
+  traceRadius = (pdVar2->current).value;
   if (DVARBOOL_calloutmarkerping_enableLongRangeEnemyPing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7637,11 +7713,11 @@ CG_CalloutMarkerPing_PickContextualTarget
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_enableLongRangeEnemyPing);
   if ((pdVar1->current).enabled == false) {
-    iVar3 = 0x2804180;
+    contents = 0x2804180;
   }
   else {
     CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
-              (param_1,param_2,param_3,0x4180,fVar4,fVar5,param_4);
+              (localClientNum,viewPos,viewAxis,0x4180,traceDistance,traceRadius,outPingScore);
     pdVar1 = DVARFLT_calloutmarkerping_longRangeEnemyPing;
     if (DVARFLT_calloutmarkerping_longRangeEnemyPing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7649,11 +7725,11 @@ CG_CalloutMarkerPing_PickContextualTarget
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_calloutmarkerping_longRangeEnemyPing);
-    fVar4 = (pdVar1->current).value;
-    iVar3 = 0x2800000;
+    traceDistance = (pdVar1->current).value;
+    contents = 0x2800000;
   }
   CG_CalloutMarkerPing_PickContextualTarget_CollectAndScore
-            (param_1,param_2,param_3,iVar3,fVar4,fVar5,param_4);
+            (localClientNum,viewPos,viewAxis,contents,traceDistance,traceRadius,outPingScore);
   return;
 }
 
@@ -7691,28 +7767,30 @@ CG_CalloutMarkerPing_PickContextualTarget
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingType": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress(LocalClientNum_t param_1,bool param_2)
+void __cdecl
+CG_CalloutMarkerPing_Predicted_HandleButtonPress
+          (LocalClientNum_t localClientNum,bool isTentativeAction)
 
 {
   bool bVar1;
-  uchar uVar2;
-  CalloutMarkerPingPool CVar3;
-  short sVar4;
-  CompassType CVar5;
-  CalloutMarkerPingType CVar6;
-  cg_t *pcVar7;
+  uchar viewIndex;
+  CalloutMarkerPingPool pool;
+  short sVar2;
+  CompassType CVar3;
+  CalloutMarkerPingType CVar4;
+  cg_t *pcVar5;
   CgCompassSystem *this;
-  cg_t *pcVar8;
-  centity_t *pcVar9;
-  schar sVar10;
-  uint uVar11;
-  undefined2 uVar12;
-  schar sVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  cg_t *pcVar6;
+  centity_t *pcVar7;
+  schar yOffset;
+  uint scriptableIndex;
+  undefined2 entNum;
+  schar xOffset;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_148 [32];
   CalloutMarkerPingType local_108;
   float local_104;
@@ -7726,95 +7804,97 @@ void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress(LocalClientNum_t p
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_148;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar7 == (cg_t *)0x0) {
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x12df,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar1 = CG_CalloutMarkerPing_CanPing(param_1,param_2);
+  bVar1 = CG_CalloutMarkerPing_CanPing(localClientNum,isTentativeAction);
   if (!bVar1) {
     return;
   }
-  this = CgCompassSystem::GetCompassSystem(param_1);
-  CVar5 = CgCompassSystem::GetCurrentCompassType(this);
-  if (CVar5 == COMPASS_TYPE_TACMAP) {
-    CG_CalloutMarkerPing_Predicted_HandleButtonPress_TacMap(param_1);
+  this = CgCompassSystem::GetCompassSystem(localClientNum);
+  CVar3 = CgCompassSystem::GetCurrentCompassType(this);
+  if (CVar3 == COMPASS_TYPE_TACMAP) {
+    CG_CalloutMarkerPing_Predicted_HandleButtonPress_TacMap(localClientNum);
     return;
   }
-  if (((pcVar7->predictedPlayerState).pm_type == 5) ||
+  if (((pcVar5->predictedPlayerState).pm_type == 5) ||
      (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar7->predictedPlayerState).otherFlags,
+              ::TestFlagInternal(&(pcVar5->predictedPlayerState).otherFlags,
                                  GameModeFlagValues::ms_mpValue,0x21), bVar1)) {
-    CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(param_1,param_2);
+    CG_CalloutMarkerPing_Predicted_HandleButtonPress_Spectate(localClientNum,isTentativeAction);
     return;
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  RefdefView_GetOrg(&(pcVar8->refdef).view,&local_c8);
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  local_a8.v[0] = (float)*(undefined4 *)&(pcVar8->refdef).view.axis;
-  local_a8.v[1] = *(float *)((longlong)&(pcVar8->refdef).view.axis + 4);
-  local_a8.v[2] = *(float *)((longlong)&(pcVar8->refdef).view.axis + 8);
-  if (s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') {
-    if (LOCAL_CLIENT_1 < param_1) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  RefdefView_GetOrg(&(pcVar6->refdef).view,&local_c8);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  local_a8.v[0] = (float)*(undefined4 *)&(pcVar6->refdef).view.axis;
+  local_a8.v[1] = *(float *)((longlong)&(pcVar6->refdef).view.axis + 4);
+  local_a8.v[2] = *(float *)((longlong)&(pcVar6->refdef).view.axis + 8);
+  if (s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x11c5,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (s_calloutMarkerPingData[(int)param_1].predicted.sentToServer != false) {
+    if (s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServer != false) {
       return;
     }
-    CVar6 = CG_CalloutMarkerPing_ClassifyPing
-                      (param_1,s_calloutMarkerPingData[(int)param_1].predicted.pool,
-                       &s_calloutMarkerPingData[(int)param_1].predicted.view);
-    if (CVar6 != ENEMY) {
-      if (CVar6 == NAVIGATION) {
-        s_calloutMarkerPingData[(int)param_1].predicted.pool = CONST_CALLOUT_POOL_ID_DANGER_1;
-        s_calloutMarkerPingData[(int)param_1].dirty = true;
-        CG_CalloutMarkerPing_FinalizeDoubleTap(param_1,param_2,false);
+    CVar4 = CG_CalloutMarkerPing_ClassifyPing
+                      (localClientNum,s_calloutMarkerPingData[(int)localClientNum].predicted.pool,
+                       &s_calloutMarkerPingData[(int)localClientNum].predicted.view);
+    if (CVar4 != ENEMY) {
+      if (CVar4 == NAVIGATION) {
+        s_calloutMarkerPingData[(int)localClientNum].predicted.pool = CONST_CALLOUT_POOL_ID_DANGER_1
+        ;
+        s_calloutMarkerPingData[(int)localClientNum].dirty = true;
+        CG_CalloutMarkerPing_FinalizeDoubleTap(localClientNum,isTentativeAction,false);
         return;
       }
       local_104 = 1.4013e-45;
       bVar1 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-                        (param_1,&local_c8,&local_a8,3000.0,(vec3_t *)local_b8,
+                        (localClientNum,&local_c8,&local_a8,3000.0,(vec3_t *)local_b8,
                          (CalloutMarkerPingType *)&local_104,(short *)&local_108);
       if (!bVar1) {
-        CG_CalloutMarkerPing_FinalizeDoubleTap(param_1,param_2,true);
+        CG_CalloutMarkerPing_FinalizeDoubleTap(localClientNum,isTentativeAction,true);
         return;
       }
       local_b8._8_4_ = (float)local_b8._8_4_ + 60.0;
       CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-                (param_1,CONST_CALLOUT_POOL_ID_DANGER_1,(vec3_t *)local_b8,true);
+                (localClientNum,CONST_CALLOUT_POOL_ID_DANGER_1,(vec3_t *)local_b8,true);
     }
-    CG_CalloutMarkerPing_FinalizeDoubleTap(param_1,param_2,false);
+    CG_CalloutMarkerPing_FinalizeDoubleTap(localClientNum,isTentativeAction,false);
     return;
   }
-  if (s_calloutMarkerPingData[(int)param_1].pingLookAtViewIndex != '5') {
+  if (s_calloutMarkerPingData[(int)localClientNum].pingLookAtViewIndex != '5') {
     CG_CalloutMarkerPing_Predicted_CreateFeedback
-              (param_1,s_calloutMarkerPingData[(int)param_1].pingLookAtViewIndex,param_2);
+              (localClientNum,s_calloutMarkerPingData[(int)localClientNum].pingLookAtViewIndex,
+               isTentativeAction);
     return;
   }
-  fVar17 = 0.0;
+  fVar11 = 0.0;
   local_100.bestEntNum = 0x7ff;
   local_100.bestType = INVALID;
   local_100.bestScore = 0.0;
   local_100.bestScriptable = 0xffffffff;
   local_100.bestGSCObjective = -1;
   CG_CalloutMarkerPing_PickContextualTarget
-            (param_1,&local_c8,&(pcVar7->refdef).view.axis,&local_100);
-  uVar12 = local_100.bestEntNum;
-  uVar11 = local_100.bestScriptable;
-  uVar2 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
-                    (param_1,(int)local_100.bestEntNum,local_100.bestScriptable,-1);
-  CVar6 = local_100.bestType;
-  if (1 < (byte)(uVar2 - 0x34)) {
-    CG_CalloutMarkerPing_Predicted_CreateFeedback(param_1,uVar2,param_2);
+            (localClientNum,&local_c8,&(pcVar5->refdef).view.axis,&local_100);
+  entNum = local_100.bestEntNum;
+  scriptableIndex = local_100.bestScriptable;
+  viewIndex = CG_CalloutMarkerPing_CheckSquadPingsForTarget
+                        (localClientNum,(int)local_100.bestEntNum,local_100.bestScriptable,-1);
+  CVar4 = local_100.bestType;
+  if (1 < (byte)(viewIndex - 0x34)) {
+    CG_CalloutMarkerPing_Predicted_CreateFeedback(localClientNum,viewIndex,isTentativeAction);
     return;
   }
-  fVar18 = 0.25;
-  if (uVar12 != 0x7ff) {
+  fVar12 = 0.25;
+  if (entNum != 0x7ff) {
     if (7 < local_100.bestType - ENTITIES_BEGIN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -7822,56 +7902,58 @@ void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress(LocalClientNum_t p
                          "(( pingScore.bestType < CalloutMarkerPingType::SCRIPTABLES_BEGIN ) && ( pingScore.bestType >= CalloutMarkerPingType::ENTITIES_BEGIN ))"
                          ,"%s");
     }
-    CVar3 = CG_CalloutMarkerPing_TypeGetPoolID(local_100.bestType);
-    sVar4 = CG_CalloutMarkerPing_GetEntityZOffset(param_1,uVar12);
-    if (CVar6 != NAVIGATION_ENT) {
-      sVar13 = '\0';
-      sVar10 = '\0';
+    pool = CG_CalloutMarkerPing_TypeGetPoolID(local_100.bestType);
+    sVar2 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,entNum);
+    if (CVar4 != NAVIGATION_ENT) {
+      xOffset = '\0';
+      yOffset = '\0';
       goto LAB_1403c5543;
     }
-    fVar14 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_calloutmarkerping_trace_solid_distance,
-                        "calloutmarkerping_trace_solid_distance");
+    fVar8 = Dvar_GetFloat_Internal_DebugName
+                      (DVARFLT_calloutmarkerping_trace_solid_distance,
+                       "calloutmarkerping_trace_solid_distance");
     local_108 = NAVIGATION;
     bVar1 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-                      (param_1,&local_c8,&local_a8,fVar14 + local_c8.v[2],(vec3_t *)local_b8,
+                      (localClientNum,&local_c8,&local_a8,fVar8 + local_c8.v[2],(vec3_t *)local_b8,
                        &local_108,&local_100.bestEntNum);
-    uVar12 = local_100.bestEntNum;
+    entNum = local_100.bestEntNum;
     if ((bVar1) && (local_108 == NAVIGATION_ENT)) {
-      pcVar9 = CG_GetEntity(param_1,(int)local_100.bestEntNum);
-      CG_GetPoseOrigin(&pcVar9->pose,&local_d8);
-      fVar16 = (float)local_b8._0_4_ - local_d8.v[0];
-      fVar15 = (float)local_b8._4_4_ - local_d8.v[1];
-      AnglesToAxis(&(pcVar9->pose).angles,&local_98);
-      fVar14 = (fVar15 * (float)local_98._4_4_ + fVar16 * (float)local_98._0_4_) * fVar18;
-      fVar16 = (fVar15 * (float)local_98._16_4_ + fVar16 * (float)local_98._12_4_) * fVar18;
-      sVar4 = CG_CalloutMarkerPing_GetEntityZOffset(param_1,uVar12);
-      sVar4 = sVar4 + (short)(int)((float)local_b8._8_4_ - local_d8.v[2]);
-      if (uVar12 != 0x7ff) {
-        sVar13 = (schar)(int)fVar14;
-        sVar10 = (schar)(int)fVar16;
+      pcVar7 = CG_GetEntity(localClientNum,(int)local_100.bestEntNum);
+      CG_GetPoseOrigin(&pcVar7->pose,&local_d8);
+      fVar10 = (float)local_b8._0_4_ - local_d8.v[0];
+      fVar9 = (float)local_b8._4_4_ - local_d8.v[1];
+      AnglesToAxis(&(pcVar7->pose).angles,&local_98);
+      fVar8 = (fVar9 * (float)local_98._4_4_ + fVar10 * (float)local_98._0_4_) * fVar12;
+      fVar10 = (fVar9 * (float)local_98._16_4_ + fVar10 * (float)local_98._12_4_) * fVar12;
+      sVar2 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,entNum);
+      sVar2 = sVar2 + (short)(int)((float)local_b8._8_4_ - local_d8.v[2]);
+      if (entNum != 0x7ff) {
+        xOffset = (schar)(int)fVar8;
+        yOffset = (schar)(int)fVar10;
         goto LAB_1403c5543;
       }
     }
-    uVar11 = local_100.bestScriptable;
+    scriptableIndex = local_100.bestScriptable;
   }
-  if (uVar11 != 0xffffffff) {
-    CG_CalloutMarkerPing_Predicted_CreateAtScriptable(param_1,uVar11,param_2);
+  if (scriptableIndex != 0xffffffff) {
+    CG_CalloutMarkerPing_Predicted_CreateAtScriptable
+              (localClientNum,scriptableIndex,isTentativeAction);
     return;
   }
   if (local_100.bestGSCObjective != -1) {
-    CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective(param_1,local_100.bestGSCObjective,param_2);
+    CG_CalloutMarkerPing_Predicted_CreateAtGSCObjective
+              (localClientNum,local_100.bestGSCObjective,isTentativeAction);
     return;
   }
-  fVar14 = Dvar_GetFloat_Internal_DebugName
-                     (DVARFLT_calloutmarkerping_trace_solid_distance,
-                      "calloutmarkerping_trace_solid_distance");
+  fVar8 = Dvar_GetFloat_Internal_DebugName
+                    (DVARFLT_calloutmarkerping_trace_solid_distance,
+                     "calloutmarkerping_trace_solid_distance");
   local_104 = 2.8026e-45;
   bVar1 = CG_CalloutMarkerPing_TraceSolidForNavOrDanger
-                    (param_1,&local_c8,&local_a8,fVar14 + local_c8.v[2],&local_e8,
+                    (localClientNum,&local_c8,&local_a8,fVar8 + local_c8.v[2],&local_e8,
                      (CalloutMarkerPingType *)&local_104,(short *)&local_108);
   if (!bVar1) {
-    if (local_c8.v[2] <= fVar17) {
+    if (local_c8.v[2] <= fVar11) {
       return;
     }
     bVar1 = CG_GameInterface_PlayingBR();
@@ -7898,10 +7980,10 @@ void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress(LocalClientNum_t p
     }
     local_e8.v[0] = local_d8.v[0];
     local_e8.v[1] = local_d8.v[1];
-    local_e8.v[2] = fVar17;
+    local_e8.v[2] = fVar11;
     CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-              (param_1,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_e8,false);
-    s_calloutMarkerPingData[(int)param_1].predicted.view.origin.z = -0x3039;
+              (localClientNum,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_e8,false);
+    s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.z = -0x3039;
     return;
   }
   if (local_104 != 1.82169e-44) {
@@ -7910,26 +7992,27 @@ void __cdecl CG_CalloutMarkerPing_Predicted_HandleButtonPress(LocalClientNum_t p
     }
     local_e8.v[2] = local_e8.v[2] + 60.0;
     CG_CalloutMarkerPing_Predicted_CreateAtOrigin
-              (param_1,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_e8,param_2);
+              (localClientNum,CONST_CALLOUT_POOL_ID_NAVIGATION,&local_e8,isTentativeAction);
     return;
   }
-  CVar3 = CG_CalloutMarkerPing_TypeGetPoolID(NAVIGATION_ENT);
+  pool = CG_CalloutMarkerPing_TypeGetPoolID(NAVIGATION_ENT);
   Dvar_GetFloat_Internal_DebugName
             (DVARFLT_calloutmarkerping_trace_solid_distance,"calloutmarkerping_trace_solid_distance"
             );
-  uVar12 = (undefined2)local_108;
-  pcVar9 = CG_GetEntity(param_1,(int)(short)(undefined2)local_108);
-  CG_GetPoseOrigin(&pcVar9->pose,&local_d8);
-  fVar17 = local_e8.v[0] - local_d8.v[0];
-  fVar14 = local_e8.v[1] - local_d8.v[1];
-  AnglesToAxis(&(pcVar9->pose).angles,&local_98);
-  sVar4 = CG_CalloutMarkerPing_GetEntityZOffset(param_1,uVar12);
-  sVar13 = (schar)(int)((fVar14 * (float)local_98._4_4_ + fVar17 * (float)local_98._0_4_) * fVar18);
-  sVar4 = sVar4 + (short)(int)(local_e8.v[2] - local_d8.v[2]);
-  sVar10 = (schar)(int)((fVar14 * (float)local_98._16_4_ + fVar17 * (float)local_98._12_4_) * fVar18
-                       );
+  entNum = (undefined2)local_108;
+  pcVar7 = CG_GetEntity(localClientNum,(int)(short)(undefined2)local_108);
+  CG_GetPoseOrigin(&pcVar7->pose,&local_d8);
+  fVar11 = local_e8.v[0] - local_d8.v[0];
+  fVar8 = local_e8.v[1] - local_d8.v[1];
+  AnglesToAxis(&(pcVar7->pose).angles,&local_98);
+  sVar2 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,entNum);
+  xOffset = (schar)(int)((fVar8 * (float)local_98._4_4_ + fVar11 * (float)local_98._0_4_) * fVar12);
+  sVar2 = sVar2 + (short)(int)(local_e8.v[2] - local_d8.v[2]);
+  yOffset = (schar)(int)((fVar8 * (float)local_98._16_4_ + fVar11 * (float)local_98._12_4_) * fVar12
+                        );
 LAB_1403c5543:
-  CG_CalloutMarkerPing_Predicted_CreateAtEntity(param_1,CVar3,uVar12,sVar13,sVar10,sVar4,param_2);
+  CG_CalloutMarkerPing_Predicted_CreateAtEntity
+            (localClientNum,pool,entNum,xOffset,yOffset,sVar2,isTentativeAction);
   return;
 }
 
@@ -7953,11 +8036,11 @@ LAB_1403c5543:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_ResetLastPredicted(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_ResetLastPredicted(LocalClientNum_t localClientNum)
 
 {
-  s_calloutMarkerPingData[(int)param_1].lastPredictedViewIndex = '5';
-  s_calloutMarkerPingData[(int)param_1].lastPredictedPool = CONST_CALLOUT_POOL_INVALID;
+  s_calloutMarkerPingData[(int)localClientNum].lastPredictedViewIndex = '5';
+  s_calloutMarkerPingData[(int)localClientNum].lastPredictedPool = CONST_CALLOUT_POOL_INVALID;
   return;
 }
 
@@ -7981,10 +8064,10 @@ void __cdecl CG_CalloutMarkerPing_ResetLastPredicted(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl CG_CalloutMarkerPing_GetLastPredictedViewIndex(LocalClientNum_t param_1)
+uchar __cdecl CG_CalloutMarkerPing_GetLastPredictedViewIndex(LocalClientNum_t localClientNum)
 
 {
-  return s_calloutMarkerPingData[(int)param_1].lastPredictedViewIndex;
+  return s_calloutMarkerPingData[(int)localClientNum].lastPredictedViewIndex;
 }
 
 
@@ -8019,7 +8102,7 @@ uchar __cdecl CG_CalloutMarkerPing_GetLastPredictedViewIndex(LocalClientNum_t pa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_Predicted_Update(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_Predicted_Update(LocalClientNum_t localClientNum)
 
 {
   CG_CalloutMarkerPingData *pCVar1;
@@ -8035,11 +8118,11 @@ void __cdecl CG_CalloutMarkerPing_Predicted_Update(LocalClientNum_t param_1)
   dvar_t *pdVar11;
   int iVar12;
   cg_t *pcVar13;
-  CalloutMarkerPingView *pCVar14;
-  ClConnectionMP *pCVar15;
-  longlong lVar16;
-  bool *pbVar17;
-  byte bVar18;
+  CalloutMarkerPingView *view;
+  ClConnectionMP *pCVar14;
+  longlong lVar15;
+  bool *pbVar16;
+  byte viewIndex;
   
   pdVar11 = DCONST_DVARBOOL_calloutmarkerping_use_prediction;
   if (DCONST_DVARBOOL_calloutmarkerping_use_prediction == (dvar_t *)0x0) {
@@ -8049,88 +8132,89 @@ void __cdecl CG_CalloutMarkerPing_Predicted_Update(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_use_prediction);
   if ((pdVar11->current).enabled != false) {
-    pCVar1 = s_calloutMarkerPingData + (int)param_1;
+    pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
     CVar2 = (pCVar1->predicted).pool;
     uVar3 = (pCVar1->predicted).feedbackViewIndex;
     uVar4 = *(undefined2 *)&(pCVar1->predicted).field_0xa;
     iVar12 = (pCVar1->predicted).createdTime;
-    iVar5 = s_calloutMarkerPingData[(int)param_1].predicted.sentToServerTime;
-    iVar6 = s_calloutMarkerPingData[(int)param_1].predicted.sentToServerSequence;
-    pCVar1 = s_calloutMarkerPingData + (int)param_1;
+    iVar5 = s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerTime;
+    iVar6 = s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerSequence;
+    pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
     bVar7 = (pCVar1->predicted).isTentative;
     bVar8 = (pCVar1->predicted).isDoubleTap;
     bVar9 = (pCVar1->predicted).isMarkedForDeletion;
     bVar10 = (pCVar1->predicted).sentToServer;
-    s_calloutMarkerPingData[(int)param_1].predictedPrev.view =
-         s_calloutMarkerPingData[(int)param_1].predicted.view;
-    pCVar1 = s_calloutMarkerPingData + (int)param_1;
+    s_calloutMarkerPingData[(int)localClientNum].predictedPrev.view =
+         s_calloutMarkerPingData[(int)localClientNum].predicted.view;
+    pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
     (pCVar1->predictedPrev).pool = CVar2;
     (pCVar1->predictedPrev).feedbackViewIndex = uVar3;
     *(undefined2 *)&(pCVar1->predictedPrev).field_0xa = uVar4;
     (pCVar1->predictedPrev).createdTime = iVar12;
-    s_calloutMarkerPingData[(int)param_1].predictedPrev.sentToServerTime = iVar5;
-    s_calloutMarkerPingData[(int)param_1].predictedPrev.sentToServerSequence = iVar6;
-    pCVar1 = s_calloutMarkerPingData + (int)param_1;
+    s_calloutMarkerPingData[(int)localClientNum].predictedPrev.sentToServerTime = iVar5;
+    s_calloutMarkerPingData[(int)localClientNum].predictedPrev.sentToServerSequence = iVar6;
+    pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
     (pCVar1->predictedPrev).isTentative = bVar7;
     (pCVar1->predictedPrev).isDoubleTap = bVar8;
     (pCVar1->predictedPrev).isMarkedForDeletion = bVar9;
     (pCVar1->predictedPrev).sentToServer = bVar10;
-    CG_CalloutMarkerPing_UpdatePingLookAt(param_1);
-    CG_CalloutMarkerPing_UpdateTacmapLookAt(param_1);
-    if (LOCAL_CLIENT_1 < param_1) {
+    CG_CalloutMarkerPing_UpdatePingLookAt(localClientNum);
+    CG_CalloutMarkerPing_UpdateTacmapLookAt(localClientNum);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x6f4,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pcVar13 = CG_GetLocalClientGlobals(param_1);
-    bVar18 = 0;
-    pbVar17 = &s_calloutMarkerPingData[(int)param_1].markers[0].newsFeedPending;
+    pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+    viewIndex = 0;
+    pbVar16 = &s_calloutMarkerPingData[(int)localClientNum].markers[0].newsFeedPending;
     do {
-      if (*pbVar17 != false) {
-        pCVar14 = CG_CalloutMarkerPing_GetView(param_1,bVar18,&pcVar13->predictedPlayerState);
-        CG_CalloutMarkerPing_UpdateNewsFeedSingle(param_1,bVar18,pCVar14);
-        *pbVar17 = false;
-        *(int *)(pbVar17 + 4) = 0;
+      if (*pbVar16 != false) {
+        view = CG_CalloutMarkerPing_GetView(localClientNum,viewIndex,&pcVar13->predictedPlayerState)
+        ;
+        CG_CalloutMarkerPing_UpdateNewsFeedSingle(localClientNum,viewIndex,view);
+        *pbVar16 = false;
+        *(int *)(pbVar16 + 4) = 0;
       }
-      bVar18 = bVar18 + 1;
-      pbVar17 = pbVar17 + 0x10;
-    } while (bVar18 < 0x34);
-    if ((s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') ||
-       (s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex != '5')) {
-      if (s_calloutMarkerPingData[(int)param_1].predicted.sentToServer == false) {
-        if (s_calloutMarkerPingData[(int)param_1].predicted.isTentative == false) {
-          pcVar13 = CG_GetLocalClientGlobals(param_1);
+      viewIndex = viewIndex + 1;
+      pbVar16 = pbVar16 + 0x10;
+    } while (viewIndex < 0x34);
+    if ((s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') ||
+       (s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex != '5')) {
+      if (s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServer == false) {
+        if (s_calloutMarkerPingData[(int)localClientNum].predicted.isTentative == false) {
+          pcVar13 = CG_GetLocalClientGlobals(localClientNum);
           iVar12 = Dvar_GetInt_Internal_DebugName
                              (DCONST_DVARINT_calloutmarkerping_double_tap_time,
                               "calloutmarkerping_double_tap_time");
-          if (s_calloutMarkerPingData[(int)param_1].predicted.createdTime + iVar12 < pcVar13->time)
-          {
-            CG_CalloutMarkerPing_Predicted_SendToServer(param_1);
+          if (s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime + iVar12 <
+              pcVar13->time) {
+            CG_CalloutMarkerPing_Predicted_SendToServer(localClientNum);
           }
         }
       }
       else {
-        pCVar15 = ClConnectionMP::GetClientConnectionMP(param_1);
-        lVar16 = (**(code **)(pCVar15->_padding_ + 8))(pCVar15);
-        if (s_calloutMarkerPingData[(int)param_1].predicted.sentToServerSequence <
-            *(int *)(lVar16 + 0x10)) {
-          s_calloutMarkerPingData[(int)param_1].lastPredictedPool =
-               s_calloutMarkerPingData[(int)param_1].predicted.pool;
-          s_calloutMarkerPingData[(int)param_1].lastPredictedView =
-               s_calloutMarkerPingData[(int)param_1].predicted.view;
-          s_calloutMarkerPingData[(int)param_1].predicted.createdTime = 0;
-          pCVar1 = s_calloutMarkerPingData + (int)param_1;
+        pCVar14 = ClConnectionMP::GetClientConnectionMP(localClientNum);
+        lVar15 = (**(code **)(pCVar14->_padding_ + 8))(pCVar14);
+        if (s_calloutMarkerPingData[(int)localClientNum].predicted.sentToServerSequence <
+            *(int *)(lVar15 + 0x10)) {
+          s_calloutMarkerPingData[(int)localClientNum].lastPredictedPool =
+               s_calloutMarkerPingData[(int)localClientNum].predicted.pool;
+          s_calloutMarkerPingData[(int)localClientNum].lastPredictedView =
+               s_calloutMarkerPingData[(int)localClientNum].predicted.view;
+          s_calloutMarkerPingData[(int)localClientNum].predicted.createdTime = 0;
+          pCVar1 = s_calloutMarkerPingData + (int)localClientNum;
           (pCVar1->predicted).sentToServerSequence = 0;
           (pCVar1->predicted).isTentative = false;
           (pCVar1->predicted).isDoubleTap = false;
           (pCVar1->predicted).isMarkedForDeletion = false;
           (pCVar1->predicted).sentToServer = false;
-          s_calloutMarkerPingData[(int)param_1].predicted.pool = CONST_CALLOUT_POOL_INVALID;
-          s_calloutMarkerPingData[(int)param_1].predicted.feedbackViewIndex = '5';
-          s_calloutMarkerPingData[(int)param_1].predicted.view = (CalloutMarkerPingView)0x0;
-          s_calloutMarkerPingData[(int)param_1].dirty = true;
+          s_calloutMarkerPingData[(int)localClientNum].predicted.pool = CONST_CALLOUT_POOL_INVALID;
+          s_calloutMarkerPingData[(int)localClientNum].predicted.feedbackViewIndex = '5';
+          s_calloutMarkerPingData[(int)localClientNum].predicted.view = (CalloutMarkerPingView)0x0;
+          s_calloutMarkerPingData[(int)localClientNum].dirty = true;
         }
       }
     }
@@ -8166,21 +8250,21 @@ void __cdecl CG_CalloutMarkerPing_Predicted_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_OnBeginDrawActiveFrame(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_OnBeginDrawActiveFrame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
   cg_t *pcVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x13d3,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -8228,14 +8312,15 @@ void __cdecl CG_CalloutMarkerPing_OnBeginDrawActiveFrame(LocalClientNum_t param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_CalloutMarkerPing_QueueMarkAction(LocalClientNum_t param_1,bool param_2,bool param_3)
+CG_CalloutMarkerPing_QueueMarkAction
+          (LocalClientNum_t localClientNum,bool isTentative,bool queueForNextFrame)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x13e7,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -8252,15 +8337,15 @@ CG_CalloutMarkerPing_QueueMarkAction(LocalClientNum_t param_1,bool param_2,bool 
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_use_prediction);
     if ((pdVar1->current).enabled != false) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       if (pcVar3 != (cg_t *)0x0) {
-        if (param_3) {
+        if (queueForNextFrame) {
           (pcVar3->calloutMarkerInfo).executeMarkNextFrame = true;
         }
         else {
           (pcVar3->calloutMarkerInfo).executeMarkThisFrame = true;
         }
-        (pcVar3->calloutMarkerInfo).isTentative = param_2;
+        (pcVar3->calloutMarkerInfo).isTentative = isTentative;
       }
     }
   }
@@ -8297,20 +8382,20 @@ CG_CalloutMarkerPing_QueueMarkAction(LocalClientNum_t param_1,bool param_2,bool 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_ExecuteQueuedMarkAction(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_ExecuteQueuedMarkAction(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1408,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
@@ -8319,9 +8404,9 @@ void __cdecl CG_CalloutMarkerPing_ExecuteQueuedMarkAction(LocalClientNum_t param
   if ((pcVar2->calloutMarkerInfo).executeMarkThisFrame != false) {
     Sys_ProfBeginNamedEvent(0xffee82ee,"CG_CalloutMarkerPing_ExecuteQueuedMarkAction");
     CG_CalloutMarkerPing_Predicted_HandleButtonPress
-              (param_1,(pcVar2->calloutMarkerInfo).isTentative);
-    if (s_calloutMarkerPingData[(int)param_1].predicted.view.origin.owner != '\0') {
-      bVar1 = LUI_BeginEvent(param_1,"callout_marker_pings_update",LUI_luaVM);
+              (localClientNum,(pcVar2->calloutMarkerInfo).isTentative);
+    if (s_calloutMarkerPingData[(int)localClientNum].predicted.view.origin.owner != '\0') {
+      bVar1 = LUI_BeginEvent(localClientNum,"callout_marker_pings_update",LUI_luaVM);
       if (bVar1) {
         LUI_EndEvent(LUI_luaVM);
       }
@@ -8342,45 +8427,45 @@ void __cdecl CG_CalloutMarkerPing_ExecuteQueuedMarkAction(LocalClientNum_t param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_ExecuteContextualPingWorkerThread(void *param_1)
+void __cdecl CG_CalloutMarkerPing_ExecuteContextualPingWorkerThread(void *cmdInfo)
 
 {
-  LocalClientNum_t LVar1;
-  CalloutMarkerPingType CVar2;
-  uint uVar3;
-  uchar uVar4;
-  CalloutMarkerPingPool CVar5;
-  short sVar6;
-  centity_t *pcVar7;
+  LocalClientNum_t localClientNum;
+  CalloutMarkerPingType type;
+  uint uVar1;
+  uchar uVar2;
+  CalloutMarkerPingPool CVar3;
+  short sVar4;
+  centity_t *pcVar5;
   CalloutMarkerPingScore local_40 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"CG_CalloutMarkerPing_ExecuteContextualPingWorkerThread");
-  LVar1 = *(LocalClientNum_t *)((longlong)param_1 + 0x30);
+  localClientNum = *(LocalClientNum_t *)((longlong)cmdInfo + 0x30);
   local_40[0].bestScore = 0.0;
   local_40[0].bestEntNum = 0x7ff;
   local_40[0].bestType = INVALID;
   local_40[0].bestScriptable = 0xffffffff;
   local_40[0].bestGSCObjective = -1;
   CG_CalloutMarkerPing_PickContextualTarget
-            (LVar1,param_1,(tmat33_t<vec3_t> *)((longlong)param_1 + 0xc),local_40);
-  sVar6 = local_40[0].bestEntNum;
-  s_contextualPingTargets[(int)LVar1].type = None;
-  uVar3 = local_40[0].bestScriptable;
-  uVar4 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
-                    (LVar1,(int)local_40[0].bestEntNum,local_40[0].bestScriptable,-1);
-  CVar2 = local_40[0].bestType;
-  if ((byte)(uVar4 - 0x34) < 2) {
-    if (sVar6 == 0x7ff) {
-      if (uVar3 == 0xffffffff) {
+            (localClientNum,cmdInfo,(tmat33_t<vec3_t> *)((longlong)cmdInfo + 0xc),local_40);
+  sVar4 = local_40[0].bestEntNum;
+  s_contextualPingTargets[(int)localClientNum].type = None;
+  uVar1 = local_40[0].bestScriptable;
+  uVar2 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
+                    (localClientNum,(int)local_40[0].bestEntNum,local_40[0].bestScriptable,-1);
+  type = local_40[0].bestType;
+  if ((byte)(uVar2 - 0x34) < 2) {
+    if (sVar4 == 0x7ff) {
+      if (uVar1 == 0xffffffff) {
         if (local_40[0].bestGSCObjective != 0xffffffff) {
-          s_contextualPingTargets[(int)LVar1].type = ObjectiveGSCIndex;
-          s_contextualPingTargets[(int)LVar1].data.scriptable.scriptableIndex =
+          s_contextualPingTargets[(int)localClientNum].type = ObjectiveGSCIndex;
+          s_contextualPingTargets[(int)localClientNum].data.scriptable.scriptableIndex =
                local_40[0].bestGSCObjective;
         }
       }
       else {
-        s_contextualPingTargets[(int)LVar1].type = Scriptable;
-        *(uint *)&s_contextualPingTargets[(int)LVar1].data = uVar3;
+        s_contextualPingTargets[(int)localClientNum].type = Scriptable;
+        *(uint *)&s_contextualPingTargets[(int)localClientNum].data = uVar1;
       }
     }
     else {
@@ -8391,19 +8476,19 @@ void __cdecl CG_CalloutMarkerPing_ExecuteContextualPingWorkerThread(void *param_
                            "(( pingScore.bestType < CalloutMarkerPingType::SCRIPTABLES_BEGIN ) && ( pingScore.bestType >= CalloutMarkerPingType::ENTITIES_BEGIN ))"
                            ,"%s");
       }
-      pcVar7 = CG_GetEntity(LVar1,(int)sVar6);
-      if (pcVar7 == (centity_t *)0x0) {
+      pcVar5 = CG_GetEntity(localClientNum,(int)sVar4);
+      if (pcVar5 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x143f,ASSERT_TYPE_ASSERT,"(ent)","%s");
       }
-      if (((pcVar7->flags & 1) != 0) && ((pcVar7->nextState).eType != ET_PLAYER)) {
-        s_contextualPingTargets[(int)LVar1].type = Entity;
-        s_contextualPingTargets[(int)LVar1].data.entity.entNum = sVar6;
-        CVar5 = CG_CalloutMarkerPing_TypeGetPoolID(CVar2);
-        s_contextualPingTargets[(int)LVar1].data.entity.pool = CVar5;
-        sVar6 = CG_CalloutMarkerPing_GetEntityZOffset(LVar1,sVar6);
-        s_contextualPingTargets[(int)LVar1].data.entity.zOffset = sVar6;
+      if (((pcVar5->flags & 1) != 0) && ((pcVar5->nextState).eType != ET_PLAYER)) {
+        s_contextualPingTargets[(int)localClientNum].type = Entity;
+        s_contextualPingTargets[(int)localClientNum].data.entity.entNum = sVar4;
+        CVar3 = CG_CalloutMarkerPing_TypeGetPoolID(type);
+        s_contextualPingTargets[(int)localClientNum].data.entity.pool = CVar3;
+        sVar4 = CG_CalloutMarkerPing_GetEntityZOffset(localClientNum,sVar4);
+        s_contextualPingTargets[(int)localClientNum].data.entity.zOffset = sVar4;
       }
     }
   }
@@ -8444,7 +8529,7 @@ void __cdecl CG_CalloutMarkerPing_ExecuteContextualPingWorkerThread(void *param_
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -8464,7 +8549,7 @@ void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x145b,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x145c,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -8472,7 +8557,7 @@ void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum
                       );
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_CalloutMarkerPing_StartContextualPingWorkerThread");
-  s_contextualPingTargets[(int)param_1].type = None;
+  s_contextualPingTargets[(int)localClientNum].type = None;
   pdVar1 = DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled;
   if (DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8481,16 +8566,16 @@ void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = CG_CalloutMarkerPing_CanPing(param_1,false);
-    if ((bVar2) && (s_calloutMarkerPingData[(int)param_1].pingLookAtViewIndex == '5')) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+    bVar2 = CG_CalloutMarkerPing_CanPing(localClientNum,false);
+    if ((bVar2) && (s_calloutMarkerPingData[(int)localClientNum].pingLookAtViewIndex == '5')) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                            0x1475,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      local_20 = param_1;
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
+      local_20 = localClientNum;
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
       RefdefView_GetOrg(&(pcVar4->refdef).view,&local_50);
       MatrixCopy33(&(pcVar3->refdef).view.axis,&local_44);
       Sys_AddWorkerCmd(WRKCMD_CONTEXTUAL_PING,&local_50);
@@ -8506,7 +8591,7 @@ void __cdecl CG_CalloutMarkerPing_StartContextualPingWorkerThread(LocalClientNum
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_WaitForContextualPingWorkerThread(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_WaitForContextualPingWorkerThread(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -8517,7 +8602,7 @@ void __cdecl CG_CalloutMarkerPing_WaitForContextualPingWorkerThread(LocalClientN
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1481,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1482,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -8537,17 +8622,17 @@ void __cdecl CG_CalloutMarkerPing_WaitForContextualPingWorkerThread(LocalClientN
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
 ContextualPingTarget * __cdecl
-CG_CalloutMarkerPing_GetContextualPingTarget(LocalClientNum_t param_1)
+CG_CalloutMarkerPing_GetContextualPingTarget(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x148e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_contextualPingTargets + (int)param_1;
+  return s_contextualPingTargets + (int)localClientNum;
 }
 
 
@@ -8571,17 +8656,17 @@ CG_CalloutMarkerPing_GetContextualPingTarget(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CG_CalloutMarkerPingData * __cdecl
-CG_CalloutMarkerPing_GetContextualPingData(LocalClientNum_t param_1)
+CG_CalloutMarkerPing_GetContextualPingData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x1495,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_calloutMarkerPingData + (int)param_1;
+  return s_calloutMarkerPingData + (int)localClientNum;
 }
 
 
@@ -8617,48 +8702,50 @@ CG_CalloutMarkerPing_GetContextualPingData(LocalClientNum_t param_1)
 
 bool __cdecl
 CG_CalloutMarkerPing_GetDrawPos
-          (LocalClientNum_t param_1,ContextualPingTarget *param_2,vec3_t *param_3)
+          (LocalClientNum_t localClientNum,ContextualPingTarget *contextualPingTarget,
+          vec3_t *outDrawPos)
 
 {
   float fVar1;
   ushort uVar2;
   ContextualPingTargetType CVar3;
   uint uVar4;
-  uint uVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  cpose_t *pcVar8;
+  uint handle;
+  bool bVar5;
+  cg_t *pcVar6;
+  cpose_t *pcVar7;
   
-  if ((param_2->type == None) || (param_2->type == Count)) {
+  if ((contextualPingTarget->type == None) || (contextualPingTarget->type == Count)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                        0x149c,ASSERT_TYPE_ASSERT,
                        "((contextualPingTarget.type != ContextualPingTargetType::None) && (contextualPingTarget.type != ContextualPingTargetType::Count))"
                        ,"%s");
   }
-  CVar3 = param_2->type;
+  CVar3 = contextualPingTarget->type;
   if (CVar3 == Entity) {
-    uVar2 = (param_2->data).entity.entNum;
+    uVar2 = (contextualPingTarget->data).entity.entNum;
     if ((uVar2 < 0x7fe) &&
-       (pcVar8 = CG_GetPose(param_1,(int)(short)uVar2), pcVar8 != (cpose_t *)0x0)) {
-      CG_GetPoseOrigin(pcVar8,param_3);
-      param_3->v[2] =
-           (float)(int)(param_2->data).entity.zOffset + param_3->v[2] + ENTITY_DRAW_Z_OFFSET;
+       (pcVar7 = CG_GetPose(localClientNum,(int)(short)uVar2), pcVar7 != (cpose_t *)0x0)) {
+      CG_GetPoseOrigin(pcVar7,outDrawPos);
+      outDrawPos->v[2] =
+           (float)(int)(contextualPingTarget->data).entity.zOffset + outDrawPos->v[2] +
+           ENTITY_DRAW_Z_OFFSET;
       return true;
     }
-    bVar6 = false;
+    bVar5 = false;
   }
   else if ((CVar3 == Scriptable) || (CVar3 == ObjectiveScriptable)) {
-    uVar4 = (param_2->data).scriptable.scriptableIndex;
+    uVar4 = (contextualPingTarget->data).scriptable.scriptableIndex;
     if (uVar4 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_calloutmarkerping.cpp",
                          0x14b7,ASSERT_TYPE_ASSERT,
                          "(scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX)","%s");
     }
-    ScriptableCl_GetInstanceOrigin(param_1,uVar4,param_3);
-    param_3->v[2] = SCRIPTABLE_DRAW_Z_OFFSET + param_3->v[2];
-    bVar6 = true;
+    ScriptableCl_GetInstanceOrigin(localClientNum,uVar4,outDrawPos);
+    outDrawPos->v[2] = SCRIPTABLE_DRAW_Z_OFFSET + outDrawPos->v[2];
+    bVar5 = true;
   }
   else {
     if (CVar3 != ObjectiveGSCIndex) {
@@ -8667,23 +8754,24 @@ CG_CalloutMarkerPing_GetDrawPos
                          0x14d2,ASSERT_TYPE_ASSERT,"",
                          "CG_CalloutMarkerPing_GetDrawPos: Unhandled ping target type: %d");
     }
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
-    uVar4 = (param_2->data).scriptable.scriptableIndex;
-    uVar5 = (pcVar7->predictedPlayerState).objectives[(int)uVar4].entNum[0];
-    if ((uVar5 < 0x7fe) && (pcVar8 = CG_GetPose(param_1,uVar5), pcVar8 != (cpose_t *)0x0)) {
-      CG_GetPoseOrigin(pcVar8,param_3);
-      param_3->v[2] =
-           (float)(pcVar7->predictedPlayerState).objectives[(int)uVar4].zOffset + param_3->v[2];
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    uVar4 = (contextualPingTarget->data).scriptable.scriptableIndex;
+    handle = (pcVar6->predictedPlayerState).objectives[(int)uVar4].entNum[0];
+    if ((handle < 0x7fe) && (pcVar7 = CG_GetPose(localClientNum,handle), pcVar7 != (cpose_t *)0x0))
+    {
+      CG_GetPoseOrigin(pcVar7,outDrawPos);
+      outDrawPos->v[2] =
+           (float)(pcVar6->predictedPlayerState).objectives[(int)uVar4].zOffset + outDrawPos->v[2];
       return true;
     }
-    param_3->v[0] = (pcVar7->predictedPlayerState).objectives[(int)uVar4].origin[0].v[0];
-    param_3->v[1] = (pcVar7->predictedPlayerState).objectives[(int)uVar4].origin[0].v[1];
-    bVar6 = true;
-    fVar1 = (pcVar7->predictedPlayerState).objectives[(int)uVar4].origin[0].v[2];
-    param_3->v[2] = fVar1;
-    param_3->v[2] = (float)(pcVar7->predictedPlayerState).objectives[(int)uVar4].zOffset + fVar1;
+    outDrawPos->v[0] = (pcVar6->predictedPlayerState).objectives[(int)uVar4].origin[0].v[0];
+    outDrawPos->v[1] = (pcVar6->predictedPlayerState).objectives[(int)uVar4].origin[0].v[1];
+    bVar5 = true;
+    fVar1 = (pcVar6->predictedPlayerState).objectives[(int)uVar4].origin[0].v[2];
+    outDrawPos->v[2] = fVar1;
+    outDrawPos->v[2] = (float)(pcVar6->predictedPlayerState).objectives[(int)uVar4].zOffset + fVar1;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -8697,7 +8785,7 @@ CG_CalloutMarkerPing_GetDrawPos
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-void __cdecl CG_CalloutMarkerPing_DebugDraw(LocalClientNum_t param_1)
+void __cdecl CG_CalloutMarkerPing_DebugDraw(LocalClientNum_t localClientNum)
 
 {
   ContextualPingTargetType CVar1;
@@ -8705,7 +8793,7 @@ void __cdecl CG_CalloutMarkerPing_DebugDraw(LocalClientNum_t param_1)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  char *pcVar6;
+  char *fmt;
   undefined1 auStackY_468 [32];
   vec3_t local_428;
   char local_418 [1024];
@@ -8732,24 +8820,24 @@ void __cdecl CG_CalloutMarkerPing_DebugDraw(LocalClientNum_t param_1)
   if ((pdVar3->current).enabled == false) {
     return;
   }
-  if (s_contextualPingTargets[(int)param_1].type == None) {
+  if (s_contextualPingTargets[(int)localClientNum].type == None) {
     return;
   }
-  bVar4 = CG_CalloutMarkerPing_GetDrawPos(param_1,s_contextualPingTargets + (int)param_1,&local_428)
-  ;
+  bVar4 = CG_CalloutMarkerPing_GetDrawPos
+                    (localClientNum,s_contextualPingTargets + (int)localClientNum,&local_428);
   if (!bVar4) {
     return;
   }
   iVar5 = Com_sprintf(local_418,0x400,"Ping Type: %s");
-  CVar1 = s_contextualPingTargets[(int)param_1].type;
+  CVar1 = s_contextualPingTargets[(int)localClientNum].type;
   if (CVar1 == Entity) {
-    pcVar6 = " Entity: %d";
+    fmt = " Entity: %d";
   }
   else {
     if (1 < CVar1 - Scriptable) goto LAB_1403bf937;
-    pcVar6 = " Scriptable: %u";
+    fmt = " Scriptable: %u";
   }
-  Com_sprintf(local_418 + iVar5,(longlong)(0x400 - iVar5),pcVar6);
+  Com_sprintf(local_418 + iVar5,(longlong)(0x400 - iVar5),fmt);
 LAB_1403bf937:
   CL_AddDebugStringCentered(&local_428,&colorOrange,TEXT_SCALE,local_418,0,0);
   return;

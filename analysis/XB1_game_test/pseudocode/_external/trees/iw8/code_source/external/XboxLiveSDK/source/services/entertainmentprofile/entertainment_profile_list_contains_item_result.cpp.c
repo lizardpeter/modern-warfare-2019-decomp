@@ -52,9 +52,9 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   void *pvVar6;
   ulonglong uVar7;
-  ulong64 uVar8;
-  undefined8 uVar9;
-  _Align_type<double,16> *p_Var10;
+  ulong64 size;
+  undefined8 uVar8;
+  _Align_type<double,16> *p_Var9;
   undefined1 auStackY_1b8 [32];
   value local_188;
   undefined1 local_180 [8];
@@ -338,9 +338,9 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
   uStack_f8 = 0;
   uStack_f0 = 0xf;
   local_108[0] = 0;
-  uVar9 = CONCAT44(local_168._4_4_,local_168._Myval);
+  uVar8 = CONCAT44(local_168._4_4_,local_168._Myval);
   local_158.m_isContained = local_a8.m_isContained;
-  p_Var10 = (_Align_type<double,16> *)local_168._Mycat;
+  p_Var9 = (_Align_type<double,16> *)local_168._Mycat;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             (&local_158.m_providerId,&local_a8.m_providerId);
@@ -370,8 +370,8 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
   local_158.m_provider._16_8_ = 0;
   local_158.m_provider._24_8_ = 7;
   local_158.m_provider._0_2_ = 0;
-  *(undefined8 *)&__return_storage_ptr__->m_errorCode = uVar9;
-  (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)p_Var10;
+  *(undefined8 *)&__return_storage_ptr__->m_errorCode = uVar8;
+  (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)p_Var9;
   *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
        CONCAT62(local_108._2_6_,CONCAT11(local_108[1],local_108[0]));
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = local_108._8_8_;
@@ -382,18 +382,18 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
   local_108[0] = 0;
   ~entertainment_profile_list_contains_item_result(&local_158);
   if (0xf < uStack_f0) {
-    uVar8 = uStack_f0 + 1;
+    size = uStack_f0 + 1;
     pvVar1 = (void *)CONCAT62(local_108._2_6_,CONCAT11(local_108[1],local_108[0]));
     pvVar6 = pvVar1;
-    if (0xfff < uVar8) {
-      uVar8 = uStack_f0 + 0x28;
+    if (0xfff < size) {
+      size = uStack_f0 + 0x28;
       pvVar6 = *(void **)((longlong)pvVar1 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(pvVar6,size);
   }
   uStack_f8 = 0;
   uStack_f0 = 0xf;
@@ -418,8 +418,8 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
 ::
 xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>
           (xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>
-           *this,entertainment_profile_list_contains_item_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+           *this,entertainment_profile_list_contains_item_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -430,72 +430,72 @@ xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_li
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  (this->m_payload).m_isContained = param_1->m_isContained;
+  (this->m_payload).m_isContained = payload->m_isContained;
   *(undefined8 *)&(this->m_payload).m_providerId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_providerId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_providerId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_providerId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_providerId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_providerId = *(undefined8 *)&param_1->m_providerId;
+  uVar4 = *(undefined8 *)&(payload->m_providerId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_providerId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_providerId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_providerId = *(undefined8 *)&payload->m_providerId;
   *(undefined8 *)&(this->m_payload).m_providerId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_providerId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_providerId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_providerId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_providerId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_providerId = 0;
+  *(undefined8 *)&(payload->m_providerId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_providerId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_providerId = 0;
   *(undefined8 *)&(this->m_payload).m_provider.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_provider.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_provider).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_provider).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_provider).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_provider = *(undefined8 *)&param_1->m_provider;
+  uVar4 = *(undefined8 *)&(payload->m_provider).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_provider).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_provider).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_provider = *(undefined8 *)&payload->m_provider;
   *(undefined8 *)&(this->m_payload).m_provider.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_provider.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_provider.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_provider).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_provider).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_provider = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_provider).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_provider).field_0x18 = 7;
+  *(undefined2 *)&payload->m_provider = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   entertainment_profile::entertainment_profile_list_contains_item_result::
-  ~entertainment_profile_list_contains_item_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ~entertainment_profile_list_contains_item_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

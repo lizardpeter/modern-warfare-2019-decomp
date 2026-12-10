@@ -13,8 +13,9 @@
 
 void __thiscall
 hkpRagdollDrawer::drawConstraint
-          (hkpRagdollDrawer *this,hkpRagdollConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpRagdollDrawer *this,hkpRagdollConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   longlong *this_00;
@@ -23,20 +24,20 @@ hkpRagdollDrawer::drawConstraint
   hkDebugDisplayHandler *phVar2;
   hkMemoryAllocator *phVar3;
   uint uVar4;
-  longlong *plVar5;
-  uint uVar6;
+  longlong *a;
+  uint numElem;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar16 [16];
   undefined1 auStackY_168 [32];
   hkpRagdollDrawer *local_128;
   longlong *local_120;
@@ -57,160 +58,161 @@ hkpRagdollDrawer::drawConstraint
   hkVector4f local_98;
   __m128 local_88;
   ulonglong local_78;
-  undefined1 auVar19 [64];
+  undefined1 auVar17 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_168;
   this_01 = &this->_padding_;
-  local_f0 = param_4;
+  local_f0 = displayHandler;
   local_128 = this;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)this_01,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)this_01,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   this_00 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_00,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)this_00,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->_padding_,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  plVar5 = &local_128->_padding_;
+            ((hkVector4f *)&this->_padding_,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  a = &local_128->_padding_;
   hkVector4f::setRotatedDir
-            (&local_c8,(hkMatrix3Impl<float> *)plVar5,
+            (&local_c8,(hkMatrix3Impl<float> *)a,
              (hkVector4f *)
-             (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-             (ulonglong)(param_1->m_atoms).m_twistLimit.m_twistAxis * 0x10));
-  auVar18._0_12_ = ZEXT812(0);
-  auVar18._12_4_ = 0;
-  auVar19 = ZEXT1664(auVar18);
+             (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+             (ulonglong)(constraintData->m_atoms).m_twistLimit.m_twistAxis * 0x10));
+  auVar16._0_12_ = ZEXT812(0);
+  auVar16._12_4_ = 0;
+  auVar17 = ZEXT1664(auVar16);
+  auVar5 = *(undefined1 (*) [16])
+            (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+            (ulonglong)(constraintData->m_atoms).m_planesLimit.m_refAxisInB * 0x10);
   auVar7 = *(undefined1 (*) [16])
-            (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-            (ulonglong)(param_1->m_atoms).m_planesLimit.m_refAxisInB * 0x10);
-  auVar9 = *(undefined1 (*) [16])
-            (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-            (ulonglong)(param_1->m_atoms).m_planesLimit.m_twistAxisInA * 0x10);
-  auVar8 = vshufps_avx(auVar9,auVar9,0xc9);
-  auVar12._0_4_ = auVar8._0_4_ * auVar7._0_4_;
-  auVar12._4_4_ = auVar8._4_4_ * auVar7._4_4_;
-  auVar12._8_4_ = auVar8._8_4_ * auVar7._8_4_;
-  auVar12._12_4_ = auVar8._12_4_ * auVar7._12_4_;
-  auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
-  auVar8._0_4_ = auVar7._0_4_ * auVar9._0_4_;
-  auVar8._4_4_ = auVar7._4_4_ * auVar9._4_4_;
-  auVar8._8_4_ = auVar7._8_4_ * auVar9._8_4_;
-  auVar8._12_4_ = auVar7._12_4_ * auVar9._12_4_;
-  auVar7 = vsubps_avx(auVar8,auVar12);
-  auVar8 = vshufps_avx(auVar7,auVar7,0xc9);
-  auVar7 = vdpps_avx(auVar8,auVar8,0x7f);
-  auVar9 = vrsqrtps_avx(auVar7);
-  fVar14 = auVar9._0_4_;
-  fVar15 = auVar9._4_4_;
-  fVar16 = auVar9._8_4_;
-  fVar17 = auVar9._12_4_;
-  auVar9._0_4_ = fVar14 * auVar7._0_4_ * fVar14;
-  auVar9._4_4_ = fVar15 * auVar7._4_4_ * fVar15;
-  auVar9._8_4_ = fVar16 * auVar7._8_4_ * fVar16;
-  auVar9._12_4_ = fVar17 * auVar7._12_4_ * fVar17;
-  auVar7 = vcmpps_avx(auVar7,auVar18,2);
-  auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
+            (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+            (ulonglong)(constraintData->m_atoms).m_planesLimit.m_twistAxisInA * 0x10);
+  auVar6 = vshufps_avx(auVar7,auVar7,0xc9);
+  auVar10._0_4_ = auVar6._0_4_ * auVar5._0_4_;
+  auVar10._4_4_ = auVar6._4_4_ * auVar5._4_4_;
+  auVar10._8_4_ = auVar6._8_4_ * auVar5._8_4_;
+  auVar10._12_4_ = auVar6._12_4_ * auVar5._12_4_;
+  auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
+  auVar6._0_4_ = auVar5._0_4_ * auVar7._0_4_;
+  auVar6._4_4_ = auVar5._4_4_ * auVar7._4_4_;
+  auVar6._8_4_ = auVar5._8_4_ * auVar7._8_4_;
+  auVar6._12_4_ = auVar5._12_4_ * auVar7._12_4_;
+  auVar5 = vsubps_avx(auVar6,auVar10);
+  auVar6 = vshufps_avx(auVar5,auVar5,0xc9);
+  auVar5 = vdpps_avx(auVar6,auVar6,0x7f);
+  auVar7 = vrsqrtps_avx(auVar5);
+  fVar12 = auVar7._0_4_;
+  fVar13 = auVar7._4_4_;
+  fVar14 = auVar7._8_4_;
+  fVar15 = auVar7._12_4_;
+  auVar7._0_4_ = fVar12 * auVar5._0_4_ * fVar12;
+  auVar7._4_4_ = fVar13 * auVar5._4_4_ * fVar13;
+  auVar7._8_4_ = fVar14 * auVar5._8_4_ * fVar14;
+  auVar7._12_4_ = fVar15 * auVar5._12_4_ * fVar15;
+  auVar5 = vcmpps_avx(auVar5,auVar16,2);
+  auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
   local_d8.m128_f32[0] =
-       (float)(~auVar7._0_4_ & (uint)(auVar9._0_4_ * fVar14 * (float)0x3f000000)) * auVar8._0_4_;
+       (float)(~auVar5._0_4_ & (uint)(auVar7._0_4_ * fVar12 * (float)0x3f000000)) * auVar6._0_4_;
   local_d8.m128_f32[1] =
-       (float)(~auVar7._4_4_ & (uint)(auVar9._4_4_ * fVar15 * (float)0x3f000000)) * auVar8._4_4_;
+       (float)(~auVar5._4_4_ & (uint)(auVar7._4_4_ * fVar13 * (float)0x3f000000)) * auVar6._4_4_;
   local_d8.m128_f32[2] =
-       (float)(~auVar7._8_4_ & (uint)(auVar9._8_4_ * fVar16 * (float)0x3f000000)) * auVar8._8_4_;
+       (float)(~auVar5._8_4_ & (uint)(auVar7._8_4_ * fVar14 * (float)0x3f000000)) * auVar6._8_4_;
   local_d8.m128_f32[3] =
-       (float)(~auVar7._12_4_ & (uint)(auVar9._12_4_ * fVar17 * (float)0x3f000000)) * auVar8._12_4_;
+       (float)(~auVar5._12_4_ & (uint)(auVar7._12_4_ * fVar15 * (float)0x3f000000)) * auVar6._12_4_;
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_d8,(hkMatrix3Impl<float> *)plVar5,(hkVector4f *)&local_d8);
+            ((hkVector4f *)&local_d8,(hkMatrix3Impl<float> *)a,(hkVector4f *)&local_d8);
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_e8,(hkMatrix3Impl<float> *)plVar5,
+            ((hkVector4f *)&local_e8,(hkMatrix3Impl<float> *)a,
              (hkVector4f *)
-             (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-             (ulonglong)(param_1->m_atoms).m_planesLimit.m_refAxisInB * 0x10));
+             (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+             (ulonglong)(constraintData->m_atoms).m_planesLimit.m_refAxisInB * 0x10));
   phVar1 = local_128;
+  auVar5 = *(undefined1 (*) [16])
+            (&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
+            (ulonglong)(constraintData->m_atoms).m_planesLimit.m_twistAxisInA * 0x10);
   auVar7 = *(undefined1 (*) [16])
-            (&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
-            (ulonglong)(param_1->m_atoms).m_planesLimit.m_twistAxisInA * 0x10);
-  auVar9 = *(undefined1 (*) [16])
-            (&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
-            (ulonglong)(param_1->m_atoms).m_planesLimit.m_refAxisInB * 0x10);
-  auVar8 = vshufps_avx(auVar9,auVar9,0xc9);
-  auVar13._0_4_ = auVar8._0_4_ * auVar7._0_4_;
-  auVar13._4_4_ = auVar8._4_4_ * auVar7._4_4_;
-  auVar13._8_4_ = auVar8._8_4_ * auVar7._8_4_;
-  auVar13._12_4_ = auVar8._12_4_ * auVar7._12_4_;
-  auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
-  auVar10._0_4_ = auVar7._0_4_ * auVar9._0_4_;
-  auVar10._4_4_ = auVar7._4_4_ * auVar9._4_4_;
-  auVar10._8_4_ = auVar7._8_4_ * auVar9._8_4_;
-  auVar10._12_4_ = auVar7._12_4_ * auVar9._12_4_;
-  auVar7 = vsubps_avx(auVar10,auVar13);
-  auVar8 = vshufps_avx(auVar7,auVar7,0xc9);
-  auVar7 = vdpps_avx(auVar8,auVar8,0x7f);
-  auVar9 = vrsqrtps_avx(auVar7);
-  fVar14 = auVar9._0_4_;
-  fVar15 = auVar9._4_4_;
-  fVar16 = auVar9._8_4_;
-  fVar17 = auVar9._12_4_;
-  auVar11._0_4_ = fVar14 * auVar7._0_4_ * fVar14;
-  auVar11._4_4_ = fVar15 * auVar7._4_4_ * fVar15;
-  auVar11._8_4_ = fVar16 * auVar7._8_4_ * fVar16;
-  auVar11._12_4_ = fVar17 * auVar7._12_4_ * fVar17;
-  auVar7 = vcmpps_avx(auVar7,auVar19._0_16_,2);
-  auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar11);
+            (&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
+            (ulonglong)(constraintData->m_atoms).m_planesLimit.m_refAxisInB * 0x10);
+  auVar6 = vshufps_avx(auVar7,auVar7,0xc9);
+  auVar11._0_4_ = auVar6._0_4_ * auVar5._0_4_;
+  auVar11._4_4_ = auVar6._4_4_ * auVar5._4_4_;
+  auVar11._8_4_ = auVar6._8_4_ * auVar5._8_4_;
+  auVar11._12_4_ = auVar6._12_4_ * auVar5._12_4_;
+  auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
+  auVar8._0_4_ = auVar5._0_4_ * auVar7._0_4_;
+  auVar8._4_4_ = auVar5._4_4_ * auVar7._4_4_;
+  auVar8._8_4_ = auVar5._8_4_ * auVar7._8_4_;
+  auVar8._12_4_ = auVar5._12_4_ * auVar7._12_4_;
+  auVar5 = vsubps_avx(auVar8,auVar11);
+  auVar6 = vshufps_avx(auVar5,auVar5,0xc9);
+  auVar5 = vdpps_avx(auVar6,auVar6,0x7f);
+  auVar7 = vrsqrtps_avx(auVar5);
+  fVar12 = auVar7._0_4_;
+  fVar13 = auVar7._4_4_;
+  fVar14 = auVar7._8_4_;
+  fVar15 = auVar7._12_4_;
+  auVar9._0_4_ = fVar12 * auVar5._0_4_ * fVar12;
+  auVar9._4_4_ = fVar13 * auVar5._4_4_ * fVar13;
+  auVar9._8_4_ = fVar14 * auVar5._8_4_ * fVar14;
+  auVar9._12_4_ = fVar15 * auVar5._12_4_ * fVar15;
+  auVar5 = vcmpps_avx(auVar5,auVar17._0_16_,2);
+  auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
   local_b8.m128_f32[0] =
-       (float)(~auVar7._0_4_ & (uint)(auVar9._0_4_ * fVar14 * (float)0x3f000000)) * auVar8._0_4_;
+       (float)(~auVar5._0_4_ & (uint)(auVar7._0_4_ * fVar12 * (float)0x3f000000)) * auVar6._0_4_;
   local_b8.m128_f32[1] =
-       (float)(~auVar7._4_4_ & (uint)(auVar9._4_4_ * fVar15 * (float)0x3f000000)) * auVar8._4_4_;
+       (float)(~auVar5._4_4_ & (uint)(auVar7._4_4_ * fVar13 * (float)0x3f000000)) * auVar6._4_4_;
   local_b8.m128_f32[2] =
-       (float)(~auVar7._8_4_ & (uint)(auVar9._8_4_ * fVar16 * (float)0x3f000000)) * auVar8._8_4_;
+       (float)(~auVar5._8_4_ & (uint)(auVar7._8_4_ * fVar14 * (float)0x3f000000)) * auVar6._8_4_;
   local_b8.m128_f32[3] =
-       (float)(~auVar7._12_4_ & (uint)(auVar9._12_4_ * fVar17 * (float)0x3f000000)) * auVar8._12_4_;
+       (float)(~auVar5._12_4_ & (uint)(auVar7._12_4_ * fVar15 * (float)0x3f000000)) * auVar6._12_4_;
   hkVector4f::setRotatedDir
             (&local_a8,(hkMatrix3Impl<float> *)&local_128->_padding_,(hkVector4f *)&local_b8);
   hkVector4f::setRotatedDir
             (&local_98,(hkMatrix3Impl<float> *)&phVar1->_padding_,
              (hkVector4f *)
-             (&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
-             (ulonglong)(param_1->m_atoms).m_twistLimit.m_twistAxis * 0x10));
+             (&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x0 +
+             (ulonglong)(constraintData->m_atoms).m_twistLimit.m_twistAxis * 0x10));
   hkpPrimitiveDrawer::displayArrow
             ((hkpPrimitiveDrawer *)this_01,(hkVector4f *)this_00,&local_c8,(hkVector4f *)&local_d8,
              0xff008000,
              *(float *)((longlong)&phVar1->_padding_ + 4) *
-             *(float *)((longlong)&phVar1->_padding_ + 4),param_5,param_6);
+             *(float *)((longlong)&phVar1->_padding_ + 4),id,tag);
   hkpPrimitiveDrawer::displayArrow
             ((hkpPrimitiveDrawer *)this_01,(hkVector4f *)&this->_padding_,&local_98,&local_a8,
              0xffffff00,
              *(float *)((longlong)&phVar1->_padding_ + 4) *
-             *(float *)((longlong)&phVar1->_padding_ + 4),param_5,param_6);
+             *(float *)((longlong)&phVar1->_padding_ + 4),id,tag);
   hkDisplayCone::setParameters
-            (&phVar1->m_twistCone,(param_1->m_atoms).m_coneLimit.m_maxAngle,
+            (&phVar1->m_twistCone,(constraintData->m_atoms).m_coneLimit.m_maxAngle,
              *(float *)((longlong)&phVar1->_padding_ + 4) * *(float *)&phVar1->_padding_,
              (int)phVar1->_padding_,&local_c8,(hkVector4f *)this_00);
-  auVar7 = ZEXT416((uint)(*(float *)((longlong)&phVar1->_padding_ + 4) *
+  auVar5 = ZEXT416((uint)(*(float *)((longlong)&phVar1->_padding_ + 4) *
                          *(float *)((longlong)&phVar1->_padding_ + 4)));
-  auVar7 = vshufps_avx(auVar7,auVar7,0);
-  local_88 = (__m128)vblendps_avx(auVar7,auVar19._0_16_,8);
+  auVar5 = vshufps_avx(auVar5,auVar5,0);
+  local_88 = (__m128)vblendps_avx(auVar5,auVar17._0_16_,8);
   hkDisplayPlane::setParameters
             (&phVar1->m_plane,(hkVector4f *)&local_e8,(hkVector4f *)&local_d8,(hkVector4f *)this_00,
              (hkVector4f *)&local_88);
-  fVar14 = (param_1->m_atoms).m_planesLimit.m_minAngle;
-  fVar15 = (param_1->m_atoms).m_planesLimit.m_maxAngle;
-  fVar16 = 1.5707964;
-  local_128._0_4_ = fVar15;
+  fVar12 = (constraintData->m_atoms).m_planesLimit.m_minAngle;
+  fVar13 = (constraintData->m_atoms).m_planesLimit.m_maxAngle;
+  fVar14 = 1.5707964;
+  local_128._0_4_ = fVar13;
   hkDisplayCone::setParameters
-            (&phVar1->m_planeCone1,1.5707964 - ABS(fVar15),
+            (&phVar1->m_planeCone1,1.5707964 - ABS(fVar13),
              *(float *)((longlong)&phVar1->_padding_ + 4) * *(float *)&phVar1->_padding_,
              (int)phVar1->_padding_,(hkVector4f *)&local_e8,(hkVector4f *)this_00);
-  auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  auVar7 = vpshufd_avx(auVar7,0);
-  local_e8.m128_u32[0] = auVar7._0_4_ ^ local_e8.m128_u32[0];
-  local_e8.m128_u32[1] = auVar7._4_4_ ^ local_e8.m128_u32[1];
-  local_e8.m128_u32[2] = auVar7._8_4_ ^ local_e8.m128_u32[2];
-  local_e8.m128_u32[3] = auVar7._12_4_ ^ local_e8.m128_u32[3];
-  local_128 = (hkpRagdollDrawer *)CONCAT44(local_128._4_4_,fVar14);
+  auVar5 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+  auVar5 = vpshufd_avx(auVar5,0);
+  local_e8.m128_u32[0] = auVar5._0_4_ ^ local_e8.m128_u32[0];
+  local_e8.m128_u32[1] = auVar5._4_4_ ^ local_e8.m128_u32[1];
+  local_e8.m128_u32[2] = auVar5._8_4_ ^ local_e8.m128_u32[2];
+  local_e8.m128_u32[3] = auVar5._12_4_ ^ local_e8.m128_u32[3];
+  local_128 = (hkpRagdollDrawer *)CONCAT44(local_128._4_4_,fVar12);
   hkDisplayCone::setParameters
-            (&phVar1->m_planeCone2,fVar16 - ABS(fVar14),
+            (&phVar1->m_planeCone2,fVar14 - ABS(fVar12),
              *(float *)((longlong)&phVar1->_padding_ + 4) * *(float *)&phVar1->_padding_,
              (int)phVar1->_padding_,(hkVector4f *)&local_e8,(hkVector4f *)this_00);
   local_f4 = 0x80000000;
@@ -238,11 +240,11 @@ hkpRagdollDrawer::drawConstraint
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    uVar6 = 2;
+    numElem = 2;
     if (2 < uVar4) {
-      uVar6 = uVar4;
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&local_120,uVar6,8);
+    hkArrayUtil::_reserve(phVar3,&local_120,numElem,8);
   }
   phVar2 = local_f0;
   local_118 = 2;
@@ -250,9 +252,9 @@ hkpRagdollDrawer::drawConstraint
   *local_120 = (longlong)&phVar1->m_planeCone1;
   local_120[1] = (longlong)&phVar1->m_planeCone2;
   *local_110 = (longlong)&phVar1->m_plane;
-  (**(code **)(*(longlong *)local_f0 + 0x100))(local_f0,&local_128,param_5,&local_100);
-  (**(code **)(*(longlong *)phVar2 + 0x100))(phVar2,&local_128,param_5,&local_120);
-  (**(code **)(*(longlong *)phVar2 + 0x100))(phVar2,&local_128,param_5,&local_110);
+  (**(code **)(*(longlong *)local_f0 + 0x100))(local_f0,&local_128,id,&local_100);
+  (**(code **)(*(longlong *)phVar2 + 0x100))(phVar2,&local_128,id,&local_120);
+  (**(code **)(*(longlong *)phVar2 + 0x100))(phVar2,&local_128,id,&local_110);
   phVar3 = hkMemHeapAllocator();
   local_108 = 0;
   if (-1 < (int)local_104) {

@@ -6,7 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_resampler_private_IIR_FIR(void *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_private_IIR_FIR(void *SS,short *out,short *in,int inLen)
 
 {
   short *psVar1;
@@ -15,15 +15,15 @@ void __cdecl silk_resampler_private_IIR_FIR(void *param_1,short *param_2,short *
   int iVar4;
   ulonglong uVar5;
   longlong lVar6;
-  int iVar7;
+  int len;
+  undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  short sVar10;
-  int iVar11;
-  ulonglong uVar12;
+  short sVar9;
+  int iVar10;
+  ulonglong uVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  int iVar15;
+  int iVar14;
   undefined8 auStack_70 [5];
   undefined4 local_48;
   undefined4 local_44;
@@ -31,72 +31,72 @@ void __cdecl silk_resampler_private_IIR_FIR(void *param_1,short *param_2,short *
   ulonglong local_38 [2];
   
   local_38[0] = __security_cookie ^ (ulonglong)&local_48;
-  uVar5 = (longlong)(*(int *)((longlong)param_1 + 0x10c) * 2 + 8) * 2;
-  uVar12 = uVar5 + 0xf;
-  if (uVar12 <= uVar5) {
-    uVar12 = 0xffffffffffffff0;
+  uVar5 = (longlong)(*(int *)((longlong)SS + 0x10c) * 2 + 8) * 2;
+  uVar11 = uVar5 + 0xf;
+  if (uVar11 <= uVar5) {
+    uVar11 = 0xffffffffffffff0;
   }
   auStack_70[0] = 0x143520dea;
-  uVar8 = *(undefined8 *)((longlong)param_1 + 0x20);
-  lVar6 = -(uVar12 & 0xfffffffffffffff0);
+  uVar7 = *(undefined8 *)((longlong)SS + 0x20);
+  lVar6 = -(uVar11 & 0xfffffffffffffff0);
   puVar3 = (undefined8 *)((longlong)&local_48 + lVar6);
-  local_48 = param_4;
-  local_40 = param_1;
-  *puVar3 = *(undefined8 *)((longlong)param_1 + 0x18);
-  *(undefined8 *)((longlong)local_38 + lVar6 + -8) = uVar8;
-  iVar4 = *(int *)((longlong)param_1 + 0x110);
+  local_48 = inLen;
+  local_40 = SS;
+  *puVar3 = *(undefined8 *)((longlong)SS + 0x18);
+  *(undefined8 *)((longlong)local_38 + lVar6 + -8) = uVar7;
+  iVar4 = *(int *)((longlong)SS + 0x110);
   while( true ) {
-    iVar7 = param_4;
-    if (*(int *)((longlong)param_1 + 0x10c) <= param_4) {
-      iVar7 = *(int *)((longlong)param_1 + 0x10c);
+    len = inLen;
+    if (*(int *)((longlong)SS + 0x10c) <= inLen) {
+      len = *(int *)((longlong)SS + 0x10c);
     }
-    local_44 = iVar7;
+    local_44 = len;
     *(undefined8 *)((longlong)auStack_70 + lVar6) = 0x143520e26;
-    silk_resampler_private_up2_HQ(param_1,(short *)((longlong)local_38 + lVar6),param_3,iVar7);
-    param_1 = local_40;
-    iVar15 = 0;
-    iVar11 = iVar7;
-    if (0 < iVar7 * 0x20000) {
+    silk_resampler_private_up2_HQ(SS,(short *)((longlong)local_38 + lVar6),in,len);
+    SS = local_40;
+    iVar14 = 0;
+    iVar10 = len;
+    if (0 < len * 0x20000) {
       do {
-        psVar1 = (short *)((longlong)puVar3 + ((longlong)iVar15 >> 0x10) * 2);
-        lVar14 = (longlong)(((longlong)iVar15 & 0xffffU) * 0xc) >> 0x10;
-        lVar13 = 0xb - lVar14;
-        iVar11 = ((int)silk_resampler_frac_FIR_12[lVar13][1] * (int)psVar1[6] +
-                  (int)silk_resampler_frac_FIR_12[lVar13][0] * (int)psVar1[7] +
-                  (int)silk_resampler_frac_FIR_12[lVar13][2] * (int)psVar1[5] +
-                  (int)silk_resampler_frac_FIR_12[lVar13][3] * (int)psVar1[4] +
-                  (int)silk_resampler_frac_FIR_12[lVar14][3] * (int)psVar1[3] +
-                  (int)silk_resampler_frac_FIR_12[lVar14][2] * (int)psVar1[2] +
-                  (int)silk_resampler_frac_FIR_12[lVar14][1] * (int)psVar1[1] +
-                  (int)silk_resampler_frac_FIR_12[lVar14][0] * (int)*psVar1 >> 0xe) + 1 >> 1;
-        if (iVar11 < 0x8000) {
-          sVar10 = (short)iVar11;
-          if (iVar11 < -0x8000) {
-            sVar10 = -0x8000;
+        psVar1 = (short *)((longlong)puVar3 + ((longlong)iVar14 >> 0x10) * 2);
+        lVar13 = (longlong)(((longlong)iVar14 & 0xffffU) * 0xc) >> 0x10;
+        lVar12 = 0xb - lVar13;
+        iVar10 = ((int)silk_resampler_frac_FIR_12[lVar12][1] * (int)psVar1[6] +
+                  (int)silk_resampler_frac_FIR_12[lVar12][0] * (int)psVar1[7] +
+                  (int)silk_resampler_frac_FIR_12[lVar12][2] * (int)psVar1[5] +
+                  (int)silk_resampler_frac_FIR_12[lVar12][3] * (int)psVar1[4] +
+                  (int)silk_resampler_frac_FIR_12[lVar13][3] * (int)psVar1[3] +
+                  (int)silk_resampler_frac_FIR_12[lVar13][2] * (int)psVar1[2] +
+                  (int)silk_resampler_frac_FIR_12[lVar13][1] * (int)psVar1[1] +
+                  (int)silk_resampler_frac_FIR_12[lVar13][0] * (int)*psVar1 >> 0xe) + 1 >> 1;
+        if (iVar10 < 0x8000) {
+          sVar9 = (short)iVar10;
+          if (iVar10 < -0x8000) {
+            sVar9 = -0x8000;
           }
         }
         else {
-          sVar10 = 0x7fff;
+          sVar9 = 0x7fff;
         }
-        *param_2 = sVar10;
-        iVar15 = iVar15 + iVar4;
-        param_2 = param_2 + 1;
-        param_4 = local_48;
-        iVar11 = local_44;
-      } while (iVar15 < iVar7 * 0x20000);
+        *out = sVar9;
+        iVar14 = iVar14 + iVar4;
+        out = out + 1;
+        inLen = local_48;
+        iVar10 = local_44;
+      } while (iVar14 < len * 0x20000);
     }
-    param_4 = param_4 - iVar11;
-    local_48 = param_4;
-    param_3 = param_3 + iVar11;
-    puVar2 = (undefined8 *)((longlong)(iVar11 * 2) * 2 + (longlong)puVar3);
-    uVar8 = *puVar2;
-    uVar9 = puVar2[1];
-    if (param_4 < 1) break;
-    *puVar3 = uVar8;
-    *(undefined8 *)((longlong)local_38 + lVar6 + -8) = uVar9;
+    inLen = inLen - iVar10;
+    local_48 = inLen;
+    in = in + iVar10;
+    puVar2 = (undefined8 *)((longlong)(iVar10 * 2) * 2 + (longlong)puVar3);
+    uVar7 = *puVar2;
+    uVar8 = puVar2[1];
+    if (inLen < 1) break;
+    *puVar3 = uVar7;
+    *(undefined8 *)((longlong)local_38 + lVar6 + -8) = uVar8;
   }
-  *(undefined8 *)(local_40 + 6) = uVar8;
-  *(undefined8 *)(local_40 + 8) = uVar9;
+  *(undefined8 *)(local_40 + 6) = uVar7;
+  *(undefined8 *)(local_40 + 8) = uVar8;
   *(undefined8 *)((longlong)auStack_70 + lVar6) = 0x143520f6a;
   return;
 }

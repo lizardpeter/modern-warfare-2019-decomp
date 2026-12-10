@@ -5,119 +5,121 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_decode_pulses(ec_ctx *param_1,short *param_2,int param_3,int param_4,int param_5)
+void __cdecl
+silk_decode_pulses(ec_ctx *psRangeDec,short *pulses,int signalType,int quantOffsetType,
+                  int frame_length)
 
 {
-  short *psVar1;
-  uint uVar2;
+  short *pulses0;
+  uint uVar1;
+  int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  short sVar7;
+  uint uVar5;
+  short sVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  uint *puVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  ulonglong uVar14;
+  longlong lVar9;
+  uint *puVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  ulonglong uVar13;
   undefined1 auStackY_148 [32];
   uint local_f8 [20];
   uint auStack_a8 [20];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar6 = param_5 >> 4;
-  uVar2 = uVar6 + 1;
-  if (param_5 <= (int)(uVar6 * 0x10)) {
-    uVar2 = uVar6;
+  uVar5 = frame_length >> 4;
+  uVar1 = uVar5 + 1;
+  if (frame_length <= (int)(uVar5 * 0x10)) {
+    uVar1 = uVar5;
   }
-  uVar9 = (ulonglong)uVar2;
-  iVar3 = ec_dec_icdf(param_1,silk_rate_levels_iCDF[(longlong)param_3 >> 1],8);
-  uVar14 = 0;
-  uVar12 = uVar14;
-  if (0 < (int)uVar2) {
+  uVar8 = (ulonglong)uVar1;
+  iVar2 = ec_dec_icdf(psRangeDec,silk_rate_levels_iCDF[(longlong)signalType >> 1],8);
+  uVar13 = 0;
+  uVar11 = uVar13;
+  if (0 < (int)uVar1) {
     do {
-      *(undefined4 *)((longlong)auStack_a8 + uVar12) = 0;
-      iVar4 = ec_dec_icdf(param_1,silk_pulses_per_block_iCDF[iVar3],8);
-      *(int *)((longlong)local_f8 + uVar12) = iVar4;
-      uVar8 = uVar14;
-      if (iVar4 == 0x11) {
+      *(undefined4 *)((longlong)auStack_a8 + uVar11) = 0;
+      iVar3 = ec_dec_icdf(psRangeDec,silk_pulses_per_block_iCDF[iVar2],8);
+      *(int *)((longlong)local_f8 + uVar11) = iVar3;
+      uVar7 = uVar13;
+      if (iVar3 == 0x11) {
         do {
-          uVar6 = (int)uVar8 + 1;
-          iVar4 = ec_dec_icdf(param_1,silk_pulses_per_block_iCDF[9] + (uVar6 == 10),8);
-          *(int *)((longlong)local_f8 + uVar12) = iVar4;
-          uVar8 = (ulonglong)uVar6;
-        } while (iVar4 == 0x11);
-        *(uint *)((longlong)auStack_a8 + uVar12) = uVar6;
+          uVar5 = (int)uVar7 + 1;
+          iVar3 = ec_dec_icdf(psRangeDec,silk_pulses_per_block_iCDF[9] + (uVar5 == 10),8);
+          *(int *)((longlong)local_f8 + uVar11) = iVar3;
+          uVar7 = (ulonglong)uVar5;
+        } while (iVar3 == 0x11);
+        *(uint *)((longlong)auStack_a8 + uVar11) = uVar5;
       }
-      uVar9 = uVar9 - 1;
-      uVar12 = uVar12 + 4;
-    } while (uVar9 != 0);
+      uVar8 = uVar8 - 1;
+      uVar11 = uVar11 + 4;
+    } while (uVar8 != 0);
   }
-  if (0 < (int)uVar2) {
-    puVar11 = local_f8;
-    uVar12 = uVar14;
+  if (0 < (int)uVar1) {
+    puVar10 = local_f8;
+    uVar11 = uVar13;
     do {
-      psVar1 = param_2 + ((int)(short)uVar12 << 4);
-      if ((int)*puVar11 < 1) {
-        psVar1[0] = 0;
-        psVar1[1] = 0;
-        psVar1[2] = 0;
-        psVar1[3] = 0;
-        psVar1[4] = 0;
-        psVar1[5] = 0;
-        psVar1[6] = 0;
-        psVar1[7] = 0;
-        psVar1[8] = 0;
-        psVar1[9] = 0;
-        psVar1[10] = 0;
-        psVar1[0xb] = 0;
-        psVar1[0xc] = 0;
-        psVar1[0xd] = 0;
-        psVar1[0xe] = 0;
-        psVar1[0xf] = 0;
+      pulses0 = pulses + ((int)(short)uVar11 << 4);
+      if ((int)*puVar10 < 1) {
+        pulses0[0] = 0;
+        pulses0[1] = 0;
+        pulses0[2] = 0;
+        pulses0[3] = 0;
+        pulses0[4] = 0;
+        pulses0[5] = 0;
+        pulses0[6] = 0;
+        pulses0[7] = 0;
+        pulses0[8] = 0;
+        pulses0[9] = 0;
+        pulses0[10] = 0;
+        pulses0[0xb] = 0;
+        pulses0[0xc] = 0;
+        pulses0[0xd] = 0;
+        pulses0[0xe] = 0;
+        pulses0[0xf] = 0;
       }
       else {
-        silk_shell_decoder(psVar1,param_1,*puVar11);
+        silk_shell_decoder(pulses0,psRangeDec,*puVar10);
       }
-      uVar6 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar6;
-      puVar11 = puVar11 + 1;
-    } while ((int)uVar6 < (int)uVar2);
-    if (0 < (int)uVar2) {
-      lVar13 = 0;
+      uVar5 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar5;
+      puVar10 = puVar10 + 1;
+    } while ((int)uVar5 < (int)uVar1);
+    if (0 < (int)uVar1) {
+      lVar12 = 0;
       do {
-        uVar6 = *(uint *)((longlong)auStack_a8 + lVar13);
-        if (0 < (int)uVar6) {
-          iVar3 = (int)(short)uVar14 << 4;
-          lVar10 = 0;
+        uVar5 = *(uint *)((longlong)auStack_a8 + lVar12);
+        if (0 < (int)uVar5) {
+          iVar2 = (int)(short)uVar13 << 4;
+          lVar9 = 0;
           do {
-            sVar7 = param_2[iVar3 + lVar10];
-            iVar4 = (int)sVar7;
-            uVar12 = (ulonglong)uVar6;
-            if (0 < (int)uVar6) {
+            sVar6 = pulses[iVar2 + lVar9];
+            iVar3 = (int)sVar6;
+            uVar11 = (ulonglong)uVar5;
+            if (0 < (int)uVar5) {
               do {
-                iVar5 = ec_dec_icdf(param_1,"x",8);
-                iVar4 = iVar5 + iVar4 * 2;
-                sVar7 = (short)iVar4;
-                uVar12 = uVar12 - 1;
-              } while (uVar12 != 0);
+                iVar4 = ec_dec_icdf(psRangeDec,"x",8);
+                iVar3 = iVar4 + iVar3 * 2;
+                sVar6 = (short)iVar3;
+                uVar11 = uVar11 - 1;
+              } while (uVar11 != 0);
             }
-            param_2[iVar3 + lVar10] = sVar7;
-            lVar10 = lVar10 + 1;
-          } while (lVar10 < 0x10);
-          *(uint *)((longlong)local_f8 + lVar13) =
-               *(uint *)((longlong)local_f8 + lVar13) | uVar6 << 5;
+            pulses[iVar2 + lVar9] = sVar6;
+            lVar9 = lVar9 + 1;
+          } while (lVar9 < 0x10);
+          *(uint *)((longlong)local_f8 + lVar12) =
+               *(uint *)((longlong)local_f8 + lVar12) | uVar5 << 5;
         }
-        uVar6 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar6;
-        lVar13 = lVar13 + 4;
-      } while ((int)uVar6 < (int)uVar2);
+        uVar5 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar5;
+        lVar12 = lVar12 + 4;
+      } while ((int)uVar5 < (int)uVar1);
     }
   }
-  silk_decode_signs(param_1,param_2,param_5,param_3,param_4,(int *)local_f8);
+  silk_decode_signs(psRangeDec,pulses,frame_length,signalType,quantOffsetType,(int *)local_f8);
   return;
 }
 

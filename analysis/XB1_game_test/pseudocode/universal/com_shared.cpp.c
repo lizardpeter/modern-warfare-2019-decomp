@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
+bool __cdecl Com_Filter(char *filter,char *name,int casesensitive)
 
 {
   byte *pbVar1;
@@ -24,22 +24,22 @@ bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_448;
-  bVar4 = *param_1;
+  bVar4 = *filter;
   do {
     if (bVar4 == 0) {
       return true;
     }
     if (bVar4 == 0x2a) {
-      bVar4 = param_1[1];
-      param_1 = param_1 + 1;
+      bVar4 = filter[1];
+      filter = filter + 1;
       uVar7 = 0;
       if (bVar4 != 0) {
         do {
           if ((bVar4 == 0x2a) || (bVar4 == 0x3f)) break;
-          param_1 = param_1 + 1;
+          filter = filter + 1;
           local_428[uVar7] = bVar4;
           uVar7 = uVar7 + 1;
-          bVar4 = *param_1;
+          bVar4 = *filter;
         } while (bVar4 != 0);
         if (0x3ff < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -48,11 +48,11 @@ bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
       }
       local_428[uVar7] = 0;
       if (local_428[0] != 0) {
-        if (param_3 == 0) {
-          pcVar5 = I_stristr(param_2,(char *)local_428);
+        if (casesensitive == 0) {
+          pcVar5 = I_stristr(name,(char *)local_428);
         }
         else {
-          pcVar5 = strstr(param_2,(char *)local_428);
+          pcVar5 = strstr(name,(char *)local_428);
         }
         if (pcVar5 == (char *)0x0) {
           return false;
@@ -63,32 +63,32 @@ bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
           lVar3 = lVar6 + 1;
           lVar6 = lVar10;
         } while (local_428[lVar3] != 0);
-        param_2 = pcVar5 + lVar10;
+        name = pcVar5 + lVar10;
       }
     }
     else {
       if (bVar4 != 0x3f) {
         if (bVar4 == 0x5b) {
-          pbVar1 = (byte *)(param_1 + 1);
+          pbVar1 = (byte *)(filter + 1);
           if (*pbVar1 == 0x5b) {
-            param_1 = param_1 + 1;
+            filter = filter + 1;
             goto LAB_141830bff;
           }
-          param_1 = param_1 + 1;
+          filter = filter + 1;
           bVar11 = false;
           if (*pbVar1 == 0) {
             return false;
           }
           do {
             if (bVar11) goto LAB_141830b98;
-            bVar4 = *param_1;
-            if ((bVar4 == 0x5d) && (param_1[1] != 0x5d)) {
+            bVar4 = *filter;
+            if ((bVar4 == 0x5d) && (filter[1] != 0x5d)) {
               return false;
             }
-            if (((param_1[1] == 0x2d) && (bVar2 = param_1[2], bVar2 != 0)) &&
-               ((bVar2 != 0x5d || (param_1[3] == 0x5d)))) {
-              bVar9 = *param_2;
-              if (param_3 == 0) {
+            if (((filter[1] == 0x2d) && (bVar2 = filter[2], bVar2 != 0)) &&
+               ((bVar2 != 0x5d || (filter[3] == 0x5d)))) {
+              bVar9 = *name;
+              if (casesensitive == 0) {
                 bVar8 = bVar4 & 0xdf;
                 if (0x19 < (int)(char)bVar4 - 0x61U) {
                   bVar8 = bVar4;
@@ -119,8 +119,8 @@ bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
               lVar6 = 3;
             }
             else {
-              if (param_3 == 0) {
-                bVar2 = *param_2;
+              if (casesensitive == 0) {
+                bVar2 = *name;
                 bVar9 = bVar4 & 0xdf;
                 if (0x19 < (int)(char)bVar4 - 0x61U) {
                   bVar9 = bVar4;
@@ -133,26 +133,26 @@ bool __cdecl Com_Filter(char *param_1,char *param_2,int param_3)
                   bVar11 = true;
                 }
               }
-              else if (bVar4 == *param_2) {
+              else if (bVar4 == *name) {
                 bVar11 = true;
               }
               lVar6 = 1;
             }
 LAB_141830b83:
-            param_1 = param_1 + lVar6;
-          } while (*param_1 != 0);
+            filter = filter + lVar6;
+          } while (*filter != 0);
           if (!bVar11) {
             return false;
           }
 LAB_141830b98:
-          bVar4 = *param_1;
-          for (; (bVar4 != 0 && ((bVar4 != 0x5d || (param_1[1] == 0x5d)))); param_1 = param_1 + 1) {
-            bVar4 = param_1[1];
+          bVar4 = *filter;
+          for (; (bVar4 != 0 && ((bVar4 != 0x5d || (filter[1] == 0x5d)))); filter = filter + 1) {
+            bVar4 = filter[1];
           }
         }
         else {
-          if (param_3 == 0) {
-            bVar2 = *param_2;
+          if (casesensitive == 0) {
+            bVar2 = *name;
             bVar9 = bVar4 & 0xdf;
             if (0x19 < (int)(char)bVar4 - 0x61U) {
               bVar9 = bVar4;
@@ -164,18 +164,18 @@ LAB_141830b98:
             bVar11 = bVar9 == bVar4;
           }
           else {
-            bVar11 = bVar4 == *param_2;
+            bVar11 = bVar4 == *name;
           }
           if (!bVar11) {
             return false;
           }
         }
       }
-      param_1 = param_1 + 1;
-      param_2 = param_2 + 1;
+      filter = filter + 1;
+      name = name + 1;
     }
 LAB_141830bff:
-    bVar4 = *param_1;
+    bVar4 = *filter;
   } while( true );
 }
 
@@ -185,73 +185,73 @@ LAB_141830bff:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_FilterPath(char *param_1,char *param_2,int param_3)
+bool __cdecl Com_FilterPath(char *filter,char *name,int casesensitive)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
+  char *filter_00;
+  ulonglong uVar3;
   ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  uint uVar6;
   undefined1 auStack_b8 [32];
   char local_98 [64];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  uVar4 = 0;
-  uVar6 = uVar4;
-  uVar5 = uVar4;
+  uVar3 = 0;
+  uVar5 = uVar3;
+  uVar4 = uVar3;
   do {
-    uVar7 = (uint)uVar5;
-    cVar1 = (local_98 + uVar6)[(longlong)param_1 - (longlong)local_98];
+    uVar6 = (uint)uVar4;
+    cVar1 = (local_98 + uVar5)[(longlong)filter - (longlong)local_98];
     if (cVar1 == '\0') break;
     if ((cVar1 == '\\') || (cVar1 == ':')) {
       cVar1 = '/';
     }
-    uVar7 = uVar7 + 1;
-    uVar5 = (ulonglong)uVar7;
-    local_98[uVar6] = cVar1;
     uVar6 = uVar6 + 1;
-  } while ((longlong)uVar6 < 0x3f);
-  if ((ulonglong)(longlong)(int)uVar7 < 0x40) {
-    local_98[(int)uVar7] = '\0';
-    uVar6 = uVar4;
-    uVar5 = uVar4;
+    uVar4 = (ulonglong)uVar6;
+    local_98[uVar5] = cVar1;
+    uVar5 = uVar5 + 1;
+  } while ((longlong)uVar5 < 0x3f);
+  if ((ulonglong)(longlong)(int)uVar6 < 0x40) {
+    local_98[(int)uVar6] = '\0';
+    uVar5 = uVar3;
+    uVar4 = uVar3;
     do {
-      uVar7 = (uint)uVar5;
-      cVar1 = (local_58 + uVar6)[(longlong)param_2 - (longlong)local_58];
+      uVar6 = (uint)uVar4;
+      cVar1 = (local_58 + uVar5)[(longlong)name - (longlong)local_58];
       if (cVar1 == '\0') break;
       if ((cVar1 == '\\') || (cVar1 == ':')) {
         cVar1 = '/';
       }
-      uVar7 = uVar7 + 1;
-      uVar5 = (ulonglong)uVar7;
-      local_58[uVar6] = cVar1;
       uVar6 = uVar6 + 1;
-    } while ((longlong)uVar6 < 0x3f);
-    if ((ulonglong)(longlong)(int)uVar7 < 0x40) {
-      local_58[(int)uVar7] = '\0';
-      pcVar3 = local_98;
-      uVar6 = uVar4;
+      uVar4 = (ulonglong)uVar6;
+      local_58[uVar5] = cVar1;
+      uVar5 = uVar5 + 1;
+    } while ((longlong)uVar5 < 0x3f);
+    if ((ulonglong)(longlong)(int)uVar6 < 0x40) {
+      local_58[(int)uVar6] = '\0';
+      filter_00 = local_98;
+      uVar5 = uVar3;
       do {
-        if (local_98[uVar4] == '\0') break;
-        if (local_98[uVar4] == ';') {
-          if (0x3f < uVar4) goto LAB_141830e3d;
-          local_98[uVar4] = '\0';
-          bVar2 = Com_Filter(pcVar3,local_58,param_3);
+        if (local_98[uVar3] == '\0') break;
+        if (local_98[uVar3] == ';') {
+          if (0x3f < uVar3) goto LAB_141830e3d;
+          local_98[uVar3] = '\0';
+          bVar2 = Com_Filter(filter_00,local_58,casesensitive);
           if (bVar2) {
             return true;
           }
-          pcVar3 = local_98 + (longlong)(int)uVar6 + 1;
+          filter_00 = local_98 + (longlong)(int)uVar5 + 1;
         }
-        uVar7 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar7;
-        uVar4 = uVar4 + 1;
-      } while ((int)uVar7 < 0x3f);
-      bVar2 = Com_Filter(pcVar3,local_58,param_3);
+        uVar6 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar6;
+        uVar3 = uVar3 + 1;
+      } while ((int)uVar6 < 0x3f);
+      bVar2 = Com_Filter(filter_00,local_58,casesensitive);
       return bVar2;
     }
   }
@@ -263,30 +263,30 @@ LAB_141830e3d:
 
 // 141830F20  Com_RealTime  (universal/com_shared.cpp:226)
 
-int __cdecl Com_RealTime(int param_1,qtime_s *param_2)
+int __cdecl Com_RealTime(int baseTime,qtime_s *qtime)
 
 {
   tm *ptVar1;
   ulonglong local_res10 [3];
   
-  if (param_1 == 0) {
+  if (baseTime == 0) {
     local_res10[0] = _time64((__time64_t *)0x0);
   }
   else {
-    local_res10[0] = (ulonglong)param_1;
+    local_res10[0] = (ulonglong)baseTime;
   }
-  if (param_2 != (qtime_s *)0x0) {
+  if (qtime != (qtime_s *)0x0) {
     ptVar1 = _localtime64((__time64_t *)local_res10);
     if (ptVar1 != (tm *)0x0) {
-      param_2->tm_sec = ptVar1->tm_sec;
-      param_2->tm_min = ptVar1->tm_min;
-      param_2->tm_hour = ptVar1->tm_hour;
-      param_2->tm_mday = ptVar1->tm_mday;
-      param_2->tm_mon = ptVar1->tm_mon;
-      param_2->tm_year = ptVar1->tm_year;
-      param_2->tm_wday = ptVar1->tm_wday;
-      param_2->tm_yday = ptVar1->tm_yday;
-      param_2->tm_isdst = ptVar1->tm_isdst;
+      qtime->tm_sec = ptVar1->tm_sec;
+      qtime->tm_min = ptVar1->tm_min;
+      qtime->tm_hour = ptVar1->tm_hour;
+      qtime->tm_mday = ptVar1->tm_mday;
+      qtime->tm_mon = ptVar1->tm_mon;
+      qtime->tm_year = ptVar1->tm_year;
+      qtime->tm_wday = ptVar1->tm_wday;
+      qtime->tm_yday = ptVar1->tm_yday;
+      qtime->tm_isdst = ptVar1->tm_isdst;
     }
     local_res10[0] = local_res10[0] & 0xffffffff;
   }
@@ -296,30 +296,30 @@ int __cdecl Com_RealTime(int param_1,qtime_s *param_2)
 
 // 141830FC0  Com_RealTimeGMT  (universal/com_shared.cpp:237)
 
-int __cdecl Com_RealTimeGMT(int param_1,qtime_s *param_2)
+int __cdecl Com_RealTimeGMT(int baseTime,qtime_s *qtime)
 
 {
   tm *ptVar1;
   ulonglong local_res10 [3];
   
-  if (param_1 == 0) {
+  if (baseTime == 0) {
     local_res10[0] = _time64((__time64_t *)0x0);
   }
   else {
-    local_res10[0] = (ulonglong)param_1;
+    local_res10[0] = (ulonglong)baseTime;
   }
-  if (param_2 != (qtime_s *)0x0) {
+  if (qtime != (qtime_s *)0x0) {
     ptVar1 = _gmtime64((__time64_t *)local_res10);
     if (ptVar1 != (tm *)0x0) {
-      param_2->tm_sec = ptVar1->tm_sec;
-      param_2->tm_min = ptVar1->tm_min;
-      param_2->tm_hour = ptVar1->tm_hour;
-      param_2->tm_mday = ptVar1->tm_mday;
-      param_2->tm_mon = ptVar1->tm_mon;
-      param_2->tm_year = ptVar1->tm_year;
-      param_2->tm_wday = ptVar1->tm_wday;
-      param_2->tm_yday = ptVar1->tm_yday;
-      param_2->tm_isdst = ptVar1->tm_isdst;
+      qtime->tm_sec = ptVar1->tm_sec;
+      qtime->tm_min = ptVar1->tm_min;
+      qtime->tm_hour = ptVar1->tm_hour;
+      qtime->tm_mday = ptVar1->tm_mday;
+      qtime->tm_mon = ptVar1->tm_mon;
+      qtime->tm_year = ptVar1->tm_year;
+      qtime->tm_wday = ptVar1->tm_wday;
+      qtime->tm_yday = ptVar1->tm_yday;
+      qtime->tm_isdst = ptVar1->tm_isdst;
     }
     local_res10[0] = local_res10[0] & 0xffffffff;
   }
@@ -329,7 +329,7 @@ int __cdecl Com_RealTimeGMT(int param_1,qtime_s *param_2)
 
 // 141830E90  Com_LocalTimeFromUTC  (universal/com_shared.cpp:248)
 
-tm * __cdecl Com_LocalTimeFromUTC(int param_1)
+tm * __cdecl Com_LocalTimeFromUTC(int utcTime)
 
 {
   tm *ptVar1;
@@ -342,7 +342,7 @@ tm * __cdecl Com_LocalTimeFromUTC(int param_1)
   ptVar1 = _gmtime64(&local_res10);
   _Time1 = _mktime64(ptVar1);
   dVar2 = _difftime64(_Time1,local_res10);
-  local_res18[0] = (longlong)param_1;
+  local_res18[0] = (longlong)utcTime;
   ptVar1 = _gmtime64(local_res18);
   ptVar1->tm_sec = ptVar1->tm_sec - (int)dVar2;
   _mktime64(ptVar1);

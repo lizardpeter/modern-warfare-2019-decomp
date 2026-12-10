@@ -65,14 +65,14 @@ void __cdecl _dynamic_initializer_for__s_objectIDs__(void)
 
 uint __thiscall
 OnlineStorageDownloadInterceptor::handleDownload
-          (OnlineStorageDownloadInterceptor *this,void *param_1,uint param_2)
+          (OnlineStorageDownloadInterceptor *this,void *data,uint dataSize)
 
 {
   uint uVar1;
   
-  uVar1 = (*this->m_callback)(param_1,param_2,this->m_bytesDownloaded,this->m_fileSize,
-                              this->m_fileID);
-  this->m_bytesDownloaded = this->m_bytesDownloaded + param_2;
+  uVar1 = (*this->m_callback)(data,dataSize,this->m_bytesDownloaded,this->m_fileSize,this->m_fileID)
+  ;
+  this->m_bytesDownloaded = this->m_bytesDownloaded + dataSize;
   return uVar1;
 }
 
@@ -666,7 +666,7 @@ int __thiscall OnlineStorage::CountTasksInProgress(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __thiscall OnlineStorage::GetClientId(OnlineStorage *this,int param_1)
+char * __thiscall OnlineStorage::GetClientId(OnlineStorage *this,int controllerIndex)
 
 {
   DWServicesAccess *this_00;
@@ -805,7 +805,7 @@ void __thiscall OnlineStorage::Frame(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::ControllerFrame(OnlineStorage *this,int param_1)
+void __thiscall OnlineStorage::ControllerFrame(OnlineStorage *this,int controllerIndex)
 
 {
   return;
@@ -817,7 +817,7 @@ void __thiscall OnlineStorage::ControllerFrame(OnlineStorage *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineStorage::OnSignedIn(OnlineStorage *this,int param_1,GenericSignInState param_2)
+OnlineStorage::OnSignedIn(OnlineStorage *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -829,7 +829,7 @@ OnlineStorage::OnSignedIn(OnlineStorage *this,int param_1,GenericSignInState par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineStorage::OnSignedOut(OnlineStorage *this,int param_1,GenericSignOutState param_2)
+OnlineStorage::OnSignedOut(OnlineStorage *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   OnlineStorageTaskStatus *pOVar1;
@@ -838,52 +838,52 @@ OnlineStorage::OnSignedOut(OnlineStorage *this,int param_1,GenericSignOutState p
   uVar2 = 0;
   pOVar1 = &this->m_taskQueue[1].status;
   do {
-    if ((*(int *)(pOVar1 + -0x6b8) == param_1) && (pOVar1[-0x6b0] != '\x02')) {
+    if ((*(int *)(pOVar1 + -0x6b8) == controllerIndex) && (pOVar1[-0x6b0] != '\x02')) {
       pOVar1[-0x6b0] = '\0';
     }
-    if ((*(int *)(pOVar1 + -8) == param_1) && (*pOVar1 != IN_PROGRESS)) {
+    if ((*(int *)(pOVar1 + -8) == controllerIndex) && (*pOVar1 != IN_PROGRESS)) {
       *pOVar1 = FREE;
     }
-    if ((*(int *)(pOVar1 + 0x6a8) == param_1) && (pOVar1[0x6b0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x6a8) == controllerIndex) && (pOVar1[0x6b0] != '\x02')) {
       pOVar1[0x6b0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0xd58) == param_1) && (pOVar1[0xd60] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0xd58) == controllerIndex) && (pOVar1[0xd60] != '\x02')) {
       pOVar1[0xd60] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x1408) == param_1) && (pOVar1[0x1410] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x1408) == controllerIndex) && (pOVar1[0x1410] != '\x02')) {
       pOVar1[0x1410] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x1ab8) == param_1) && (pOVar1[0x1ac0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x1ab8) == controllerIndex) && (pOVar1[0x1ac0] != '\x02')) {
       pOVar1[0x1ac0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2168) == param_1) && (pOVar1[0x2170] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2168) == controllerIndex) && (pOVar1[0x2170] != '\x02')) {
       pOVar1[0x2170] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2818) == param_1) && (pOVar1[0x2820] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2818) == controllerIndex) && (pOVar1[0x2820] != '\x02')) {
       pOVar1[0x2820] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2ec8) == param_1) && (pOVar1[0x2ed0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2ec8) == controllerIndex) && (pOVar1[0x2ed0] != '\x02')) {
       pOVar1[0x2ed0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x3578) == param_1) && (pOVar1[0x3580] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x3578) == controllerIndex) && (pOVar1[0x3580] != '\x02')) {
       pOVar1[0x3580] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x3c28) == param_1) && (pOVar1[0x3c30] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x3c28) == controllerIndex) && (pOVar1[0x3c30] != '\x02')) {
       pOVar1[0x3c30] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x42d8) == param_1) && (pOVar1[0x42e0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x42d8) == controllerIndex) && (pOVar1[0x42e0] != '\x02')) {
       pOVar1[0x42e0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x4988) == param_1) && (pOVar1[0x4990] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x4988) == controllerIndex) && (pOVar1[0x4990] != '\x02')) {
       pOVar1[0x4990] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x5038) == param_1) && (pOVar1[0x5040] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x5038) == controllerIndex) && (pOVar1[0x5040] != '\x02')) {
       pOVar1[0x5040] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x56e8) == param_1) && (pOVar1[0x56f0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x56e8) == controllerIndex) && (pOVar1[0x56f0] != '\x02')) {
       pOVar1[0x56f0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x5d98) == param_1) && (pOVar1[0x5da0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x5d98) == controllerIndex) && (pOVar1[0x5da0] != '\x02')) {
       pOVar1[0x5da0] = '\0';
     }
     uVar2 = uVar2 + 0x10;
@@ -897,7 +897,7 @@ OnlineStorage::OnSignedOut(OnlineStorage *this,int param_1,GenericSignOutState p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::OnDisconnect(OnlineStorage *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineStorage::OnDisconnect(OnlineStorage *this,ONLINE_DISCONNECT reason)
 
 {
   char *pcVar1;
@@ -1240,7 +1240,7 @@ void __thiscall OnlineStorage::OnDisconnect(OnlineStorage *this,ONLINE_DISCONNEC
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::RegisterLuaFunctions(OnlineStorage *this,lua_State *param_1)
+void __thiscall OnlineStorage::RegisterLuaFunctions(OnlineStorage *this,lua_State *luaVM)
 
 {
   return;
@@ -1251,7 +1251,7 @@ void __thiscall OnlineStorage::RegisterLuaFunctions(OnlineStorage *this,lua_Stat
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::OutputCurrentState(OnlineStorage *this,int param_1)
+void __thiscall OnlineStorage::OutputCurrentState(OnlineStorage *this,int controllerIndex)
 
 {
   return;
@@ -1262,17 +1262,17 @@ void __thiscall OnlineStorage::OutputCurrentState(OnlineStorage *this,int param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnTaskComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnTaskComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   char *pcVar1;
   void *pvVar2;
   undefined1 auVar3 [16];
-  char *pcVar4;
-  longlong lVar5;
-  ulonglong uVar6;
+  char *fmt;
+  longlong lVar4;
+  ulonglong uVar5;
   
-  pvVar2 = param_1->m_appData;
+  pvVar2 = pTask->m_appData;
   if (pvVar2 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x117,
@@ -1280,13 +1280,13 @@ void __cdecl OnTaskComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
   }
   pcVar1 = (char *)((longlong)pvVar2 + 0x68c);
   if (*pcVar1 == '\x02') {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar4 = "OnlineStorage: task successful: transaction id = %llu\n";
-    if (param_2 != TASKSTATE_SUCCESS) {
-      pcVar4 = "OnlineStorage: task failed: transaction id = %llu\n";
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    fmt = "OnlineStorage: task successful: transaction id = %llu\n";
+    if (taskState != TASKSTATE_SUCCESS) {
+      fmt = "OnlineStorage: task failed: transaction id = %llu\n";
     }
-    Com_Printf(0x19,pcVar4);
-    *pcVar1 = (param_2 != TASKSTATE_SUCCESS) + '\x03';
+    Com_Printf(0x19,fmt);
+    *pcVar1 = (taskState != TASKSTATE_SUCCESS) + '\x03';
     if (*(code **)((longlong)pvVar2 + 0x78) != (code *)0x0) {
       (**(code **)((longlong)pvVar2 + 0x78))(pvVar2);
     }
@@ -1296,21 +1296,21 @@ void __cdecl OnTaskComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
                      "OnlineStorage: task completed, but the task is in state %d, so ignoring it.\n"
                     );
   }
-  uVar6 = (longlong)pvVar2 - 0x147cd3f50;
-  if ((longlong)uVar6 < 0) {
+  uVar5 = (longlong)pvVar2 - 0x147cd3f50;
+  if ((longlong)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(offset >= 0)","%s");
   }
-  if (0x6aff < uVar6) {
+  if (0x6aff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(offset < sizeof( m_taskQueue ))","%s");
   }
   auVar3._8_8_ = 0;
-  auVar3._0_8_ = uVar6;
-  lVar5 = SUB168(ZEXT816(0x323e34a2b10bf66f) * auVar3,8);
-  if (uVar6 != ((uVar6 - lVar5 >> 1) + lVar5 >> 10) * 0x6b0) {
+  auVar3._0_8_ = uVar5;
+  lVar4 = SUB168(ZEXT816(0x323e34a2b10bf66f) * auVar3,8);
+  if (uVar5 != ((uVar5 - lVar4 >> 1) + lVar4 >> 10) * 0x6b0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(offset % sizeof( m_taskQueue[0] ) == 0)","%s");
@@ -1672,7 +1672,8 @@ void __thiscall OnlineStorage::RemoveAllTasks(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::RemoveInactiveTasksForController(OnlineStorage *this,int param_1)
+void __thiscall
+OnlineStorage::RemoveInactiveTasksForController(OnlineStorage *this,int controllerIndex)
 
 {
   OnlineStorageTaskStatus *pOVar1;
@@ -1681,52 +1682,52 @@ void __thiscall OnlineStorage::RemoveInactiveTasksForController(OnlineStorage *t
   uVar2 = 0;
   pOVar1 = &this->m_taskQueue[1].status;
   do {
-    if ((*(int *)(pOVar1 + -0x6b8) == param_1) && (pOVar1[-0x6b0] != '\x02')) {
+    if ((*(int *)(pOVar1 + -0x6b8) == controllerIndex) && (pOVar1[-0x6b0] != '\x02')) {
       pOVar1[-0x6b0] = '\0';
     }
-    if ((*(int *)(pOVar1 + -8) == param_1) && (*pOVar1 != IN_PROGRESS)) {
+    if ((*(int *)(pOVar1 + -8) == controllerIndex) && (*pOVar1 != IN_PROGRESS)) {
       *pOVar1 = FREE;
     }
-    if ((*(int *)(pOVar1 + 0x6a8) == param_1) && (pOVar1[0x6b0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x6a8) == controllerIndex) && (pOVar1[0x6b0] != '\x02')) {
       pOVar1[0x6b0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0xd58) == param_1) && (pOVar1[0xd60] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0xd58) == controllerIndex) && (pOVar1[0xd60] != '\x02')) {
       pOVar1[0xd60] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x1408) == param_1) && (pOVar1[0x1410] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x1408) == controllerIndex) && (pOVar1[0x1410] != '\x02')) {
       pOVar1[0x1410] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x1ab8) == param_1) && (pOVar1[0x1ac0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x1ab8) == controllerIndex) && (pOVar1[0x1ac0] != '\x02')) {
       pOVar1[0x1ac0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2168) == param_1) && (pOVar1[0x2170] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2168) == controllerIndex) && (pOVar1[0x2170] != '\x02')) {
       pOVar1[0x2170] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2818) == param_1) && (pOVar1[0x2820] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2818) == controllerIndex) && (pOVar1[0x2820] != '\x02')) {
       pOVar1[0x2820] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x2ec8) == param_1) && (pOVar1[0x2ed0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x2ec8) == controllerIndex) && (pOVar1[0x2ed0] != '\x02')) {
       pOVar1[0x2ed0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x3578) == param_1) && (pOVar1[0x3580] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x3578) == controllerIndex) && (pOVar1[0x3580] != '\x02')) {
       pOVar1[0x3580] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x3c28) == param_1) && (pOVar1[0x3c30] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x3c28) == controllerIndex) && (pOVar1[0x3c30] != '\x02')) {
       pOVar1[0x3c30] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x42d8) == param_1) && (pOVar1[0x42e0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x42d8) == controllerIndex) && (pOVar1[0x42e0] != '\x02')) {
       pOVar1[0x42e0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x4988) == param_1) && (pOVar1[0x4990] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x4988) == controllerIndex) && (pOVar1[0x4990] != '\x02')) {
       pOVar1[0x4990] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x5038) == param_1) && (pOVar1[0x5040] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x5038) == controllerIndex) && (pOVar1[0x5040] != '\x02')) {
       pOVar1[0x5040] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x56e8) == param_1) && (pOVar1[0x56f0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x56e8) == controllerIndex) && (pOVar1[0x56f0] != '\x02')) {
       pOVar1[0x56f0] = '\0';
     }
-    if ((*(int *)(pOVar1 + 0x5d98) == param_1) && (pOVar1[0x5da0] != '\x02')) {
+    if ((*(int *)(pOVar1 + 0x5d98) == controllerIndex) && (pOVar1[0x5da0] != '\x02')) {
       pOVar1[0x5da0] = '\0';
     }
     uVar2 = uVar2 + 0x10;
@@ -1763,7 +1764,7 @@ int __thiscall OnlineStorage::FindEmptyTaskSlot(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineStorage::EnqueueTask(OnlineStorage *this,OnlineStorageTask *param_1)
+bool __thiscall OnlineStorage::EnqueueTask(OnlineStorage *this,OnlineStorageTask *newTask)
 
 {
   OnlineStorageTask *this_00;
@@ -1778,12 +1779,12 @@ bool __thiscall OnlineStorage::EnqueueTask(OnlineStorage *this,OnlineStorageTask
         return false;
       }
       this_00 = this->m_taskQueue + (int)uVar1;
-      OnlineStorageTask::operator=(this_00,param_1);
+      OnlineStorageTask::operator=(this_00,newTask);
       this->m_taskQueue[(int)uVar1].taskCreateRequest.m_appData = this_00;
       this->m_taskQueue[(int)uVar1].taskCreateRequest.m_onCompletionCallback = OnTaskComplete;
-      (this_00->taskCreateRequest).m_controllerIndex = param_1->controllerIndex;
-      if (param_1->timeoutSec != 0) {
-        this->m_taskQueue[(int)uVar1].taskCreateRequest.m_timeoutInSeconds = param_1->timeoutSec;
+      (this_00->taskCreateRequest).m_controllerIndex = newTask->controllerIndex;
+      if (newTask->timeoutSec != 0) {
+        this->m_taskQueue[(int)uVar1].taskCreateRequest.m_timeoutInSeconds = newTask->timeoutSec;
       }
       this->m_taskQueue[(int)uVar1].status = PENDING;
       return true;
@@ -1799,14 +1800,14 @@ bool __thiscall OnlineStorage::EnqueueTask(OnlineStorage *this,OnlineStorageTask
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::FreeTask(OnlineStorage *this,OnlineStorageTask *param_1)
+void __thiscall OnlineStorage::FreeTask(OnlineStorage *this,OnlineStorageTask *task)
 
 {
   undefined1 auVar1 [16];
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (longlong)param_1 + (-0x40 - (longlong)this);
+  uVar3 = (longlong)task + (-0x40 - (longlong)this);
   if ((longlong)uVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x17b,
@@ -1825,12 +1826,12 @@ void __thiscall OnlineStorage::FreeTask(OnlineStorage *this,OnlineStorageTask *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(offset % sizeof( m_taskQueue[0] ) == 0)","%s");
   }
-  if (param_1->status == FREE) {
+  if (task->status == FREE) {
     Com_PrintWarning(0x19,
                      "OnlineStorage: freeing task that is already free.  This will do nothing.  This may happen in signout situations.\n"
                     );
   }
-  param_1->status = FREE;
+  task->status = FREE;
   return;
 }
 
@@ -1889,12 +1890,12 @@ uchar * __thiscall OnlineStorage::AllocateFileResultBuffer(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::FreeFileResultBuffer(OnlineStorage *this,uchar *param_1)
+void __thiscall OnlineStorage::FreeFileResultBuffer(OnlineStorage *this,uchar *buffer)
 
 {
   uchar *puVar1;
   
-  puVar1 = param_1 + (-0x6b40 - (longlong)this);
+  puVar1 = buffer + (-0x6b40 - (longlong)this);
   if ((longlong)puVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x1a4,
@@ -1910,7 +1911,7 @@ void __thiscall OnlineStorage::FreeFileResultBuffer(OnlineStorage *this,uchar *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(offset % sizeof( m_fileResultBuffer[0] ) == 0)","%s");
   }
-  param_1[0x8000] = '\0';
+  buffer[0x8000] = '\0';
   return;
 }
 
@@ -1944,7 +1945,7 @@ char * __thiscall OnlineStorage::GetCurrentPlatformString(OnlineStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __thiscall OnlineStorage::GetStateCount(OnlineStorage *this,OnlineStorageTaskStatus param_1)
+uint __thiscall OnlineStorage::GetStateCount(OnlineStorage *this,OnlineStorageTaskStatus status)
 
 {
   uint uVar1;
@@ -1957,67 +1958,67 @@ uint __thiscall OnlineStorage::GetStateCount(OnlineStorage *this,OnlineStorageTa
   pOVar2 = &this->m_taskQueue[2].status;
   do {
     uVar1 = uVar3 + 1;
-    if (pOVar2[-0xd60] != param_1) {
+    if (pOVar2[-0xd60] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[-0x6b0] != param_1) {
+    if (pOVar2[-0x6b0] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (*pOVar2 != param_1) {
+    if (*pOVar2 != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x6b0] != param_1) {
+    if (pOVar2[0x6b0] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0xd60] != param_1) {
+    if (pOVar2[0xd60] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x1410] != param_1) {
+    if (pOVar2[0x1410] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0x1ac0] != param_1) {
+    if (pOVar2[0x1ac0] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x2170] != param_1) {
+    if (pOVar2[0x2170] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0x2820] != param_1) {
+    if (pOVar2[0x2820] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x2ed0] != param_1) {
+    if (pOVar2[0x2ed0] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0x3580] != param_1) {
+    if (pOVar2[0x3580] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x3c30] != param_1) {
+    if (pOVar2[0x3c30] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0x42e0] != param_1) {
+    if (pOVar2[0x42e0] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x4990] != param_1) {
+    if (pOVar2[0x4990] != status) {
       uVar3 = uVar1;
     }
     uVar1 = uVar3 + 1;
-    if (pOVar2[0x5040] != param_1) {
+    if (pOVar2[0x5040] != status) {
       uVar1 = uVar3;
     }
     uVar3 = uVar1 + 1;
-    if (pOVar2[0x56f0] != param_1) {
+    if (pOVar2[0x56f0] != status) {
       uVar3 = uVar1;
     }
     uVar4 = uVar4 + 0x10;
@@ -2120,10 +2121,10 @@ int __thiscall OnlineStorage::FindHighestPriorityPendingTaskSlot(OnlineStorage *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 char * __thiscall
-OnlineStorage::GetPlatformStringFromPlatform(OnlineStorage *this,OnlineStoragePlatform param_1)
+OnlineStorage::GetPlatformStringFromPlatform(OnlineStorage *this,OnlineStoragePlatform platform)
 
 {
-  switch(param_1) {
+  switch(platform) {
   case PLATFORM_XBL:
     return "xbl";
   case PLATFORM_PSN:
@@ -2150,15 +2151,16 @@ OnlineStorage::GetPlatformStringFromPlatform(OnlineStorage *this,OnlineStoragePl
 
 void __thiscall
 OnlineStorage::GenerateUserString
-          (OnlineStorage *this,XUID param_1,OnlineStoragePlatform param_2,char *param_3,int param_4)
+          (OnlineStorage *this,XUID xuid,OnlineStoragePlatform platform,char *outBuff,
+          int outBuffLength)
 
 {
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   XUID::ToString(&local_res10);
-  GetPlatformStringFromPlatform(this,param_2);
-  Com_sprintf_truncate(param_3,(longlong)param_4,"%s-%s");
+  GetPlatformStringFromPlatform(this,platform);
+  Com_sprintf_truncate(outBuff,(longlong)outBuffLength,"%s-%s");
   return;
 }
 
@@ -2174,7 +2176,7 @@ OnlineStorage::GenerateUserString
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask *param_1)
+void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask *task)
 
 {
   OnlineStorageTaskFileEntry *pOVar1;
@@ -2238,8 +2240,8 @@ void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask
   local_1eb0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f08;
   local_1ec0 = this;
-  if (param_1->destination == USER_STORAGE) {
-    OVar2 = param_1->operation;
+  if (task->destination == USER_STORAGE) {
+    OVar2 = task->operation;
     if (OVar2 == UPLOAD) {
       pDVar14 = DWServicesAccess::GetInstance();
       pcVar15 = DWServicesAccess::GetClientID(pDVar14);
@@ -2247,21 +2249,21 @@ void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask
       bdObjectStoreUploadUserObjectsVectorizedRequest
                 ((bdObjectStoreUploadUserObjectsVectorizedRequest *)local_1e38,pcVar15,
                  s_userStorageContextString);
-      if (param_1->uploadUserStorageResponse ==
-          (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
+      if (task->uploadUserStorageResponse == (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0
+         ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(task->uploadUserStorageResponse)","%s");
       }
-      if (param_1->fileEntryCount == 0) {
+      if (task->fileEntryCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x21b,
                            ASSERT_TYPE_ASSERT,"(task->fileEntryCount > 0)","%s");
       }
       uVar18 = 0;
-      if (param_1->fileEntryCount != 0) {
+      if (task->fileEntryCount != 0) {
         do {
-          pOVar1 = param_1->fileEntries + uVar18;
+          pOVar1 = task->fileEntries + uVar18;
           OVar3 = pOVar1->platform;
           local_1ec8.m_id = (pOVar1->xuid).m_id;
           XUID::ToString(&local_1ec8);
@@ -2297,25 +2299,25 @@ void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask
           bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(local_1be8 + 0xd8));
           uVar21 = (int)uVar18 + 1;
           uVar18 = (ulonglong)uVar21;
-        } while (uVar21 < param_1->fileEntryCount);
+        } while (uVar21 < task->fileEntryCount);
       }
-      if (param_1->validateUpload != false) {
+      if (task->validateUpload != false) {
         bdObjectStoreUploadUserObjectsVectorizedRequest::includeInResponse
                   ((bdObjectStoreUploadUserObjectsVectorizedRequest *)local_1e38,
                    BD_OBJECTSTORE_EXTRA_VALIDATION_TOKEN);
       }
       iVar13 = dwUploadUserObjectsVectorized
-                         (&param_1->taskCreateRequest,
+                         (&task->taskCreateRequest,
                           (bdObjectStoreUploadUserObjectsVectorizedRequest *)local_1e38,
-                          param_1->uploadUserStorageResponse);
+                          task->uploadUserStorageResponse);
       if (iVar13 == 0) {
-        param_1->status = FAILURE;
-        if (param_1->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
-          (*param_1->onTaskCompleteCallback)(param_1);
+        task->status = FAILURE;
+        if (task->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
+          (*task->onTaskCompleteCallback)(task);
         }
       }
       else {
-        param_1->status = IN_PROGRESS;
+        task->status = IN_PROGRESS;
       }
       if (local_1df8._4_4_ != 0) {
         pbVar19 = &(pbStack_1e00->m_metadata).m_tags;
@@ -2343,22 +2345,22 @@ void __thiscall OnlineStorage::ExecuteTask(OnlineStorage *this,OnlineStorageTask
       local_88[0].m_data = (bdObjectStoreCacheAwareObjectID *)0x0;
       local_88[0].m_capacity = 0;
       local_88[0].m_size = 0;
-      if (param_1->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
+      if (task->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x24e,
                            ASSERT_TYPE_ASSERT,"(task->getUserStorageResponse)","%s");
       }
-      if (param_1->fileEntryCount == 0) {
+      if (task->fileEntryCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x24f,
                            ASSERT_TYPE_ASSERT,"(task->fileEntryCount > 0)","%s");
       }
       local_1ec8.m_id = local_1ec8.m_id & 0xffffffff00000000;
       pbVar16 = (bdObjectStoreCacheAwareObjectID *)0x0;
-      if (param_1->fileEntryCount != 0) {
+      if (task->fileEntryCount != 0) {
         do {
           iVar13 = (int)pbVar16;
-          pOVar1 = param_1->fileEntries + (longlong)pbVar16;
+          pOVar1 = task->fileEntries + (longlong)pbVar16;
           OVar3 = pOVar1->platform;
           local_1eb8.m_id = (pOVar1->xuid).m_id;
           XUID::ToString(&local_1eb8);
@@ -2509,7 +2511,7 @@ LAB_140e4251d:
           uVar21 = iVar13 + 1;
           pbVar16 = (bdObjectStoreCacheAwareObjectID *)(ulonglong)uVar21;
           local_1ec8.m_id._0_4_ = uVar21;
-        } while (uVar21 < param_1->fileEntryCount);
+        } while (uVar21 < task->fileEntryCount);
       }
       pDVar14 = DWServicesAccess::GetInstance();
       pcVar15 = DWServicesAccess::GetClientID(pDVar14);
@@ -2517,17 +2519,17 @@ LAB_140e4251d:
                 ((bdObjectStoreGetUserObjectsVectorizedRequest *)local_1ea8,pcVar15,
                  s_userStorageContextString,local_88);
       iVar13 = dwGetUserObjectsVectorized
-                         (&param_1->taskCreateRequest,
+                         (&task->taskCreateRequest,
                           (bdObjectStoreGetUserObjectsVectorizedRequest *)local_1ea8,
-                          param_1->getUserStorageResponse);
+                          task->getUserStorageResponse);
       if (iVar13 == 0) {
-        param_1->status = FAILURE;
-        if (param_1->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
-          (*param_1->onTaskCompleteCallback)(param_1);
+        task->status = FAILURE;
+        if (task->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
+          (*task->onTaskCompleteCallback)(task);
         }
       }
       else {
-        param_1->status = IN_PROGRESS;
+        task->status = IN_PROGRESS;
       }
       bdArray<bdObjectStoreCacheAwareObjectID>::~bdArray<bdObjectStoreCacheAwareObjectID>
                 ((bdArray<bdObjectStoreCacheAwareObjectID> *)local_1e70);
@@ -2570,24 +2572,24 @@ LAB_140e4251d:
       pcVar15 = DWServicesAccess::GetClientID(pDVar14);
       bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCategoryRequest
                 ((bdObjectStoreListUserObjectsByCategoryRequest *)local_1be8,pcVar15,
-                 s_userStorageContextString,(bdStructUserAccountID *)local_1e38,param_1->category,
-                 0x1e,(char *)0x0);
+                 s_userStorageContextString,(bdStructUserAccountID *)local_1e38,task->category,0x1e,
+                 (char *)0x0);
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)auStack_1df0);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbStack_1e00);
       bdReferencable::~bdReferencable((bdReferencable *)auStack_1df0);
       iVar13 = dwListUserObjectsByCategory
-                         (&param_1->taskCreateRequest,
+                         (&task->taskCreateRequest,
                           (bdObjectStoreListUserObjectsByCategoryRequest *)local_1be8,
-                          param_1->listUserStorageResponse);
+                          task->listUserStorageResponse);
       if (iVar13 == 0) {
-        param_1->status = FAILURE;
-        if (param_1->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
-          (*param_1->onTaskCompleteCallback)(param_1);
+        task->status = FAILURE;
+        if (task->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
+          (*task->onTaskCompleteCallback)(task);
         }
       }
       else {
-        param_1->status = IN_PROGRESS;
+        task->status = IN_PROGRESS;
       }
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)local_1978);
@@ -2603,7 +2605,7 @@ LAB_140e4251d:
     }
   }
   else {
-    if (param_1->destination != PUBLISHER_STORAGE) {
+    if (task->destination != PUBLISHER_STORAGE) {
       pcVar15 = "OnlineStorage: Unknown storage destination %d";
       iVar13 = 0x2eb;
 LAB_140e42c84:
@@ -2611,7 +2613,7 @@ LAB_140e42c84:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",iVar13,
                          ASSERT_TYPE_ASSERT,"",pcVar15);
     }
-    OVar2 = param_1->operation;
+    OVar2 = task->operation;
     if (OVar2 == UPLOAD) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x28f,
@@ -2619,24 +2621,24 @@ LAB_140e42c84:
                          "OnlineStorage: The game should never upload to publisher storage.\n");
     }
     if (OVar2 == DOWNLOAD) {
-      if (param_1->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+      if (task->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x293,
                            ASSERT_TYPE_ASSERT,"(task->getPublisherStorageResponse)","%s");
       }
-      if (param_1->fileEntryCount == 0) {
+      if (task->fileEntryCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x294,
                            ASSERT_TYPE_ASSERT,"(task->fileEntryCount > 0)","%s");
       }
       uVar21 = 0;
-      if (param_1->fileEntryCount != 0) {
+      if (task->fileEntryCount != 0) {
         do {
           bdObjectStoreObjectID::setOwner(s_objectIDs + uVar21,"infinityward",PUBLISHER_OWNER_TYPE);
           bdObjectStoreObjectID::setObjectName
-                    (s_objectIDs + uVar21,param_1->fileEntries[uVar21].fileName);
+                    (s_objectIDs + uVar21,task->fileEntries[uVar21].fileName);
           uVar21 = uVar21 + 1;
-        } while (uVar21 < param_1->fileEntryCount);
+        } while (uVar21 < task->fileEntryCount);
       }
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x6ec) < DAT_14b6a6d74) &&
@@ -2646,14 +2648,13 @@ LAB_140e42c84:
         atexit(`OnlineStorage::ExecuteTask'::__l111::_dynamic_atexit_destructor_for__getRequest__);
         _Init_thread_footer(&DAT_14b6a6d74);
       }
-      uVar21 = param_1->fileEntryCount;
+      uVar21 = task->fileEntryCount;
       pDVar14 = DWServicesAccess::GetInstance();
       pcVar15 = DWServicesAccess::GetClientID(pDVar14);
       bdObjectStoreGetPublisherObjectsRequest::init
                 (&getRequest,pcVar15,s_contextString,s_objectIDs,uVar21);
       iVar13 = dwGetPublisherObjects
-                         (&param_1->taskCreateRequest,&getRequest,
-                          param_1->getPublisherStorageResponse);
+                         (&task->taskCreateRequest,&getRequest,task->getPublisherStorageResponse);
     }
     else {
       if (OVar2 != GET_INFO) {
@@ -2663,20 +2664,19 @@ LAB_140e42c84:
           bdObjectStoreListPublisherObjectsByCategoryRequest::
           bdObjectStoreListPublisherObjectsByCategoryRequest
                     ((bdObjectStoreListPublisherObjectsByCategoryRequest *)local_1e38,pcVar15,
-                     s_contextString,"infinityward",param_1->category,0x32,(char *)0x0);
+                     s_contextString,"infinityward",task->category,0x32,(char *)0x0);
           iVar13 = dwListPublisherObjectsByCategory
-                             (&param_1->taskCreateRequest,
+                             (&task->taskCreateRequest,
                               (bdObjectStoreListPublisherObjectsByCategoryRequest *)local_1e38,
-                              param_1->listPublisherStorageResponse);
+                              task->listPublisherStorageResponse);
           if (iVar13 == 0) {
-            param_1->status = FAILURE;
-            if (param_1->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0)
-            {
-              (*param_1->onTaskCompleteCallback)(param_1);
+            task->status = FAILURE;
+            if (task->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
+              (*task->onTaskCompleteCallback)(task);
             }
           }
           else {
-            param_1->status = IN_PROGRESS;
+            task->status = IN_PROGRESS;
           }
           bdRESTRequest::~bdRESTRequest((bdRESTRequest *)local_1c58);
           bdStructBufferSerializable::~bdStructBufferSerializable(local_1c58);
@@ -2689,25 +2689,25 @@ LAB_140e42c84:
         iVar13 = 0x2e6;
         goto LAB_140e42c84;
       }
-      if (param_1->getPublisherStorageMetadatasResponse ==
+      if (task->getPublisherStorageMetadatasResponse ==
           (bdObjectStoreGetPublisherObjectMetadatasResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x2b2,
                            ASSERT_TYPE_ASSERT,"(task->getPublisherStorageMetadatasResponse)","%s");
       }
-      if (param_1->fileEntryCount == 0) {
+      if (task->fileEntryCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_storage.cpp",0x2b3,
                            ASSERT_TYPE_ASSERT,"(task->fileEntryCount > 0)","%s");
       }
       uVar21 = 0;
-      if (param_1->fileEntryCount != 0) {
+      if (task->fileEntryCount != 0) {
         do {
           bdObjectStoreObjectID::setOwner(s_objectIDs + uVar21,"infinityward",PUBLISHER_OWNER_TYPE);
           bdObjectStoreObjectID::setObjectName
-                    (s_objectIDs + uVar21,param_1->fileEntries[uVar21].fileName);
+                    (s_objectIDs + uVar21,task->fileEntries[uVar21].fileName);
           uVar21 = uVar21 + 1;
-        } while (uVar21 < param_1->fileEntryCount);
+        } while (uVar21 < task->fileEntryCount);
       }
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x6ec) < DAT_14b6a6eb4) &&
@@ -2717,25 +2717,25 @@ LAB_140e42c84:
         atexit(`OnlineStorage::ExecuteTask'[::L]::_dynamic_atexit_destructor_for__getRequest__);
         _Init_thread_footer(&DAT_14b6a6eb4);
       }
-      uVar21 = param_1->fileEntryCount;
+      uVar21 = task->fileEntryCount;
       pDVar14 = DWServicesAccess::GetInstance();
       pcVar15 = DWServicesAccess::GetClientID(pDVar14);
       bdObjectStoreGetPublisherObjectsRequest::init
                 ((bdObjectStoreGetPublisherObjectsRequest *)&DAT_14b6a6d80,pcVar15,s_contextString,
                  s_objectIDs,uVar21);
       iVar13 = dwGetPublisherObjectMetadatas
-                         (&param_1->taskCreateRequest,
+                         (&task->taskCreateRequest,
                           (bdObjectStoreGetPublisherObjectsRequest *)&DAT_14b6a6d80,
-                          param_1->getPublisherStorageMetadatasResponse);
+                          task->getPublisherStorageMetadatasResponse);
     }
     if (iVar13 == 0) {
-      param_1->status = FAILURE;
-      if (param_1->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
-        (*param_1->onTaskCompleteCallback)(param_1);
+      task->status = FAILURE;
+      if (task->onTaskCompleteCallback != (_func___cdecl_void_OnlineStorageTask_ptr *)0x0) {
+        (*task->onTaskCompleteCallback)(task);
       }
     }
     else {
-      param_1->status = IN_PROGRESS;
+      task->status = IN_PROGRESS;
     }
   }
   return;
@@ -2778,7 +2778,7 @@ void __thiscall bdObjectStoreMetadata::~bdObjectStoreMetadata(bdObjectStoreMetad
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 OnlineStorageTask * __thiscall
-OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *param_1)
+OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *__that)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
@@ -2791,12 +2791,12 @@ OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *param_1)
   longlong lVar8;
   char *pcVar9;
   
-  (this->taskCreateRequest).m_controllerIndex = (param_1->taskCreateRequest).m_controllerIndex;
-  (this->taskCreateRequest).m_appTaskType = (param_1->taskCreateRequest).m_appTaskType;
-  (this->taskCreateRequest).m_appData = (param_1->taskCreateRequest).m_appData;
+  (this->taskCreateRequest).m_controllerIndex = (__that->taskCreateRequest).m_controllerIndex;
+  (this->taskCreateRequest).m_appTaskType = (__that->taskCreateRequest).m_appTaskType;
+  (this->taskCreateRequest).m_appData = (__that->taskCreateRequest).m_appData;
   (this->taskCreateRequest).m_appSecondaryCallback =
-       (param_1->taskCreateRequest).m_appSecondaryCallback;
-  pIVar4 = (param_1->taskCreateRequest).m_asyncInfo;
+       (__that->taskCreateRequest).m_appSecondaryCallback;
+  pIVar4 = (__that->taskCreateRequest).m_asyncInfo;
   pIVar6 = (this->taskCreateRequest).m_asyncInfo;
   if (pIVar4 != pIVar6) {
     if (pIVar4 != (IAsyncInfo *)0x0) {
@@ -2808,7 +2808,7 @@ OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *param_1)
     }
     (this->taskCreateRequest).m_asyncInfo = pIVar4;
   }
-  pbVar1 = &(param_1->taskCreateRequest).m_remoteDemonwareTask;
+  pbVar1 = &(__that->taskCreateRequest).m_remoteDemonwareTask;
   pbVar2 = &(this->taskCreateRequest).m_remoteDemonwareTask;
   if (pbVar1 != pbVar2) {
     if (pbVar2->m_ptr != (bdRemoteTask *)0x0) {
@@ -2831,23 +2831,23 @@ OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *param_1)
   }
   pcVar9 = this->fileEntries[0].fileName + 1;
   (this->taskCreateRequest).m_onCompletionCallback =
-       (param_1->taskCreateRequest).m_onCompletionCallback;
-  lVar8 = (longlong)param_1 - (longlong)this;
-  (this->taskCreateRequest).m_onUpdateCallback = (param_1->taskCreateRequest).m_onUpdateCallback;
+       (__that->taskCreateRequest).m_onCompletionCallback;
+  lVar8 = (longlong)__that - (longlong)this;
+  (this->taskCreateRequest).m_onUpdateCallback = (__that->taskCreateRequest).m_onUpdateCallback;
   lVar7 = 0x10;
   (this->taskCreateRequest).m_cancelTaskOnSignoutEvent =
-       (param_1->taskCreateRequest).m_cancelTaskOnSignoutEvent;
-  (this->taskCreateRequest).m_timeoutInSeconds = (param_1->taskCreateRequest).m_timeoutInSeconds;
-  this->operation = param_1->operation;
-  this->destination = param_1->destination;
-  this->priority = param_1->priority;
-  this->uploadUserStorageResponse = param_1->uploadUserStorageResponse;
-  this->getUserStorageResponse = param_1->getUserStorageResponse;
-  this->getPublisherStorageResponse = param_1->getPublisherStorageResponse;
-  this->getPublisherStorageMetadatasResponse = param_1->getPublisherStorageMetadatasResponse;
-  this->listPublisherStorageResponse = param_1->listPublisherStorageResponse;
-  this->listUserStorageResponse = param_1->listUserStorageResponse;
-  this->onTaskCompleteCallback = param_1->onTaskCompleteCallback;
+       (__that->taskCreateRequest).m_cancelTaskOnSignoutEvent;
+  (this->taskCreateRequest).m_timeoutInSeconds = (__that->taskCreateRequest).m_timeoutInSeconds;
+  this->operation = __that->operation;
+  this->destination = __that->destination;
+  this->priority = __that->priority;
+  this->uploadUserStorageResponse = __that->uploadUserStorageResponse;
+  this->getUserStorageResponse = __that->getUserStorageResponse;
+  this->getPublisherStorageResponse = __that->getPublisherStorageResponse;
+  this->getPublisherStorageMetadatasResponse = __that->getPublisherStorageMetadatasResponse;
+  this->listPublisherStorageResponse = __that->listPublisherStorageResponse;
+  this->listUserStorageResponse = __that->listUserStorageResponse;
+  this->onTaskCompleteCallback = __that->onTaskCompleteCallback;
   do {
     ((OnlineStorageTaskFileEntry *)(pcVar9 + -1))->fileName[0] = pcVar9[lVar8 + -1];
     *pcVar9 = pcVar9[lVar8];
@@ -2920,43 +2920,43 @@ OnlineStorageTask::operator=(OnlineStorageTask *this,OnlineStorageTask *param_1)
     pcVar9 = pcVar9 + 0x60;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
-  this->fileEntryCount = param_1->fileEntryCount;
-  this->controllerIndex = param_1->controllerIndex;
-  this->timeoutSec = param_1->timeoutSec;
-  this->status = param_1->status;
-  this->category[0] = param_1->category[0];
-  this->category[1] = param_1->category[1];
-  this->category[2] = param_1->category[2];
-  this->category[3] = param_1->category[3];
-  this->category[4] = param_1->category[4];
-  this->category[5] = param_1->category[5];
-  this->category[6] = param_1->category[6];
-  this->category[7] = param_1->category[7];
-  this->category[8] = param_1->category[8];
-  this->category[9] = param_1->category[9];
-  this->category[10] = param_1->category[10];
-  this->category[0xb] = param_1->category[0xb];
-  this->category[0xc] = param_1->category[0xc];
-  this->category[0xd] = param_1->category[0xd];
-  this->category[0xe] = param_1->category[0xe];
-  this->category[0xf] = param_1->category[0xf];
-  this->category[0x10] = param_1->category[0x10];
-  this->category[0x11] = param_1->category[0x11];
-  this->category[0x12] = param_1->category[0x12];
-  this->category[0x13] = param_1->category[0x13];
-  this->category[0x14] = param_1->category[0x14];
-  this->category[0x15] = param_1->category[0x15];
-  this->category[0x16] = param_1->category[0x16];
-  this->category[0x17] = param_1->category[0x17];
-  this->category[0x18] = param_1->category[0x18];
-  this->category[0x19] = param_1->category[0x19];
-  this->category[0x1a] = param_1->category[0x1a];
-  this->category[0x1b] = param_1->category[0x1b];
-  this->category[0x1c] = param_1->category[0x1c];
-  this->category[0x1d] = param_1->category[0x1d];
-  this->category[0x1e] = param_1->category[0x1e];
-  this->category[0x1f] = param_1->category[0x1f];
-  this->validateUpload = param_1->validateUpload;
+  this->fileEntryCount = __that->fileEntryCount;
+  this->controllerIndex = __that->controllerIndex;
+  this->timeoutSec = __that->timeoutSec;
+  this->status = __that->status;
+  this->category[0] = __that->category[0];
+  this->category[1] = __that->category[1];
+  this->category[2] = __that->category[2];
+  this->category[3] = __that->category[3];
+  this->category[4] = __that->category[4];
+  this->category[5] = __that->category[5];
+  this->category[6] = __that->category[6];
+  this->category[7] = __that->category[7];
+  this->category[8] = __that->category[8];
+  this->category[9] = __that->category[9];
+  this->category[10] = __that->category[10];
+  this->category[0xb] = __that->category[0xb];
+  this->category[0xc] = __that->category[0xc];
+  this->category[0xd] = __that->category[0xd];
+  this->category[0xe] = __that->category[0xe];
+  this->category[0xf] = __that->category[0xf];
+  this->category[0x10] = __that->category[0x10];
+  this->category[0x11] = __that->category[0x11];
+  this->category[0x12] = __that->category[0x12];
+  this->category[0x13] = __that->category[0x13];
+  this->category[0x14] = __that->category[0x14];
+  this->category[0x15] = __that->category[0x15];
+  this->category[0x16] = __that->category[0x16];
+  this->category[0x17] = __that->category[0x17];
+  this->category[0x18] = __that->category[0x18];
+  this->category[0x19] = __that->category[0x19];
+  this->category[0x1a] = __that->category[0x1a];
+  this->category[0x1b] = __that->category[0x1b];
+  this->category[0x1c] = __that->category[0x1c];
+  this->category[0x1d] = __that->category[0x1d];
+  this->category[0x1e] = __that->category[0x1e];
+  this->category[0x1f] = __that->category[0x1f];
+  this->validateUpload = __that->validateUpload;
   return this;
 }
 
@@ -3024,27 +3024,27 @@ bdObjectStoreUploadUserObjectsVectorizedRequest::_vbase_destructor_
 
 {
   uint uVar1;
-  bdObjectStoreObject *pbVar2;
-  bdArray<bdObjectStoreTag> *pbVar3;
-  ulonglong uVar4;
+  bdObjectStoreObject *p;
+  bdArray<bdObjectStoreTag> *pbVar2;
+  ulonglong uVar3;
   
   uVar1 = (this->m_objects).m_size;
-  pbVar2 = (this->m_objects).m_data;
+  p = (this->m_objects).m_data;
   if (uVar1 != 0) {
-    pbVar3 = &(pbVar2->m_metadata).m_tags;
-    uVar4 = (ulonglong)uVar1;
+    pbVar2 = &(p->m_metadata).m_tags;
+    uVar3 = (ulonglong)uVar1;
     do {
-      bdMemory::deallocate(pbVar3->m_data);
-      pbVar3->m_data = (bdObjectStoreTag *)0x0;
-      pbVar3->m_capacity = 0;
-      pbVar3->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar3 + -0xc9));
-      pbVar3 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar3 + 0xdb) + 8);
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
-    pbVar2 = (this->m_objects).m_data;
+      bdMemory::deallocate(pbVar2->m_data);
+      pbVar2->m_data = (bdObjectStoreTag *)0x0;
+      pbVar2->m_capacity = 0;
+      pbVar2->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
+      pbVar2 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar2 + 0xdb) + 8);
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
+    p = (this->m_objects).m_data;
   }
-  bdMemory::deallocate(pbVar2);
+  bdMemory::deallocate(p);
   (this->m_objects).m_data = (bdObjectStoreObject *)0x0;
   (this->m_objects).m_capacity = 0;
   (this->m_objects).m_size = 0;

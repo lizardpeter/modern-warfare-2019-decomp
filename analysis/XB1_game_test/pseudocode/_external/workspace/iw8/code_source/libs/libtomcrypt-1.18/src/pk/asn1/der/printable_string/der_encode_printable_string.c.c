@@ -2,7 +2,7 @@
 
 // 1437B6330  der_encode_printable_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/printable_string/der_encode_printable_string.c:28)
 
-int __cdecl der_encode_printable_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_printable_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uchar uVar1;
@@ -13,56 +13,56 @@ int __cdecl der_encode_printable_string(uchar *param_1,ulong param_2,uchar *para
   ulonglong uVar6;
   uint local_18 [4];
   
-  uVar4 = (ulonglong)param_2;
-  iVar2 = der_length_printable_string(param_1,param_2,local_18);
+  uVar4 = (ulonglong)inlen;
+  iVar2 = der_length_printable_string(in,inlen,local_18);
   if (iVar2 == 0) {
-    if (*param_4 < local_18[0]) {
-      *param_4 = local_18[0];
+    if (*outlen < local_18[0]) {
+      *outlen = local_18[0];
       iVar2 = 6;
     }
     else {
-      *param_3 = '\x13';
-      uVar3 = (uchar)param_2;
-      if (param_2 < 0x80) {
-        param_3[1] = uVar3;
+      *out = '\x13';
+      uVar3 = (uchar)inlen;
+      if (inlen < 0x80) {
+        out[1] = uVar3;
         uVar6 = 2;
       }
-      else if (param_2 < 0x100) {
-        param_3[1] = 0x81;
+      else if (inlen < 0x100) {
+        out[1] = 0x81;
         uVar6 = 3;
-        param_3[2] = uVar3;
+        out[2] = uVar3;
       }
       else {
-        uVar1 = (uchar)(param_2 >> 8);
-        if (param_2 < 0x10000) {
-          param_3[1] = 0x82;
+        uVar1 = (uchar)(inlen >> 8);
+        if (inlen < 0x10000) {
+          out[1] = 0x82;
           uVar6 = 4;
-          param_3[2] = uVar1;
-          param_3[3] = uVar3;
+          out[2] = uVar1;
+          out[3] = uVar3;
         }
         else {
-          if (0xffffff < param_2) {
+          if (0xffffff < inlen) {
             return 0x10;
           }
-          param_3[1] = 0x83;
+          out[1] = 0x83;
           uVar6 = 5;
-          param_3[2] = (uchar)(param_2 >> 0x10);
-          param_3[3] = uVar1;
-          param_3[4] = uVar3;
+          out[2] = (uchar)(inlen >> 0x10);
+          out[3] = uVar1;
+          out[4] = uVar3;
         }
       }
       uVar5 = (uint)uVar6;
-      if (param_2 != 0) {
+      if (inlen != 0) {
         do {
-          iVar2 = der_printable_char_encode((uint)*param_1);
-          param_1 = param_1 + 1;
+          iVar2 = der_printable_char_encode((uint)*in);
+          in = in + 1;
           uVar5 = (int)uVar6 + 1;
-          param_3[uVar6] = (uchar)iVar2;
+          out[uVar6] = (uchar)iVar2;
           uVar4 = uVar4 - 1;
           uVar6 = (ulonglong)uVar5;
         } while (uVar4 != 0);
       }
-      *param_4 = uVar5;
+      *outlen = uVar5;
       iVar2 = 0;
     }
   }

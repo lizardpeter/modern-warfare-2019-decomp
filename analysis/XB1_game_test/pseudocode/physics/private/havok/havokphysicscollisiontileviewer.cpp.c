@@ -4,7 +4,7 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokPhysicsCollisionTileViewer::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokPhysicsCollisionTileViewer::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -18,11 +18,11 @@ void __cdecl HavokPhysicsCollisionTileViewer::operator_delete(void *param_1,ulon
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   hVar1 = *phVar2->m_heap;
-  uVar3 = (uint)param_2;
-  if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-    uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+  uVar3 = (uint)nbytes;
+  if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+    uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
   }
-  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   return;
 }
 
@@ -30,11 +30,11 @@ void __cdecl HavokPhysicsCollisionTileViewer::operator_delete(void *param_1,ulon
 // 141B80820  registerViewer  (physics/private/havok/havokphysicscollisiontileviewer.cpp:24)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl HavokPhysicsCollisionTileViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl HavokPhysicsCollisionTileViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"IW Collision Tile Draw",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"IW Collision Tile Draw",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -55,7 +55,7 @@ int __thiscall HavokPhysicsCollisionTileViewer::getProcessTag(HavokPhysicsCollis
 
 hkProcess * __cdecl
 HavokPhysicsCollisionTileViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -75,8 +75,8 @@ HavokPhysicsCollisionTileViewer::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68,in_R8,in_R9,uVar4);
   phVar3 = (hknpViewer *)0x0;
   if (phVar2 != (hknpViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpViewer::hknpViewer(phVar2,&local_18);
     phVar2->_padding_ = (longlong)&_vftable__for__hkReferencedObject__;
     phVar2->_padding_ = (longlong)&_vftable__for__hkProcess__;
@@ -109,13 +109,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 HavokPhysicsCollisionTileViewer * __thiscall
 HavokPhysicsCollisionTileViewer::HavokPhysicsCollisionTileViewer
           (HavokPhysicsCollisionTileViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = &_vftable__for__hkReferencedObject__;
   *(undefined ***)&this->field_0x18 = &_vftable__for__hkProcess__;
@@ -145,7 +145,7 @@ HavokPhysicsCollisionTileViewer::~HavokPhysicsCollisionTileViewer
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-HavokPhysicsCollisionTileViewer::step(HavokPhysicsCollisionTileViewer *this,float param_1)
+HavokPhysicsCollisionTileViewer::step(HavokPhysicsCollisionTileViewer *this,float deltaTime)
 
 {
   undefined1 auVar1 [16];

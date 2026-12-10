@@ -20,21 +20,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 char ** __cdecl
 CG_CustomizationMP_GetClientLatchedModelBuf
-          (LocalClientNum_t param_1,CustomizationModelType param_2,uint param_3)
+          (LocalClientNum_t localClientNum,CustomizationModelType customizationType,uint clientIndex
+          )
 
 {
   uint uVar1;
   undefined7 in_register_00000011;
   
-  uVar1 = (uint)CONCAT71(in_register_00000011,param_2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar1 = (uint)CONCAT71(in_register_00000011,customizationType);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x5c,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < param_3) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x5e,ASSERT_TYPE_ASSERT,
@@ -52,7 +53,7 @@ CG_CustomizationMP_GetClientLatchedModelBuf
                        "customizationType doesn\'t index ARRAY_COUNT( s_customizationData[localClientNum].itemLatch[clientIndex].latchedItems )\n\t%i not in [0, %i)"
                       );
   }
-  return s_customizationData[(int)param_1].itemLatch[param_3].latchedItems + (int)uVar1;
+  return s_customizationData[(int)localClientNum].itemLatch[clientIndex].latchedItems + (int)uVar1;
 }
 
 
@@ -62,18 +63,18 @@ CG_CustomizationMP_GetClientLatchedModelBuf
 
 void __cdecl
 CG_CustomizationMP_SetClientHasLatchedCustomization
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelSetType param_3,int param_4,
-          int param_5)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelSetType setType,
+          int setHasModelLatch,int isDefault)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x67,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < param_2) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x69,ASSERT_TYPE_ASSERT,
@@ -82,7 +83,7 @@ CG_CustomizationMP_SetClientHasLatchedCustomization
                        "clientIndex doesn\'t index ARRAY_COUNT( s_customizationData[localClientNum].itemLatch )\n\t%i not in [0, %i)"
                       );
   }
-  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < param_3) {
+  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < setType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x6a,ASSERT_TYPE_ASSERT,
@@ -91,8 +92,10 @@ CG_CustomizationMP_SetClientHasLatchedCustomization
                        "setType doesn\'t index s_customizationData[localClientNum].itemLatch[clientIndex].hasItemLatch\n\t%i not in [0, %i)"
                       );
   }
-  s_customizationData[(int)param_1].itemLatch[param_2].hasItemLatch[(int)param_3] = param_4;
-  s_customizationData[(int)param_1].itemLatch[param_2].isDefault[(int)param_3] = param_5;
+  s_customizationData[(int)localClientNum].itemLatch[clientIndex].hasItemLatch[(int)setType] =
+       setHasModelLatch;
+  s_customizationData[(int)localClientNum].itemLatch[clientIndex].isDefault[(int)setType] =
+       isDefault;
   return;
 }
 
@@ -103,17 +106,17 @@ CG_CustomizationMP_SetClientHasLatchedCustomization
 
 int __cdecl
 CG_CustomizationMP_GetClientHasLatchedModel
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelSetType param_3)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelSetType setType)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x74,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < param_2) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x76,ASSERT_TYPE_ASSERT,
@@ -122,7 +125,7 @@ CG_CustomizationMP_GetClientHasLatchedModel
                        "clientIndex doesn\'t index ARRAY_COUNT( s_customizationData[localClientNum].itemLatch )\n\t%i not in [0, %i)"
                       );
   }
-  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < param_3) {
+  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < setType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x77,ASSERT_TYPE_ASSERT,
@@ -131,7 +134,7 @@ CG_CustomizationMP_GetClientHasLatchedModel
                        "setType doesn\'t index s_customizationData[localClientNum].itemLatch[clientIndex].hasItemLatch\n\t%i not in [0, %i)"
                       );
   }
-  return s_customizationData[(int)param_1].itemLatch[param_2].hasItemLatch[(int)param_3];
+  return s_customizationData[(int)localClientNum].itemLatch[clientIndex].hasItemLatch[(int)setType];
 }
 
 
@@ -141,17 +144,17 @@ CG_CustomizationMP_GetClientHasLatchedModel
 
 int __cdecl
 CG_CustomizationMP_GetClientLatchIsDefaultModel
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelSetType param_3)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelSetType setType)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x7f,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < param_2) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x81,ASSERT_TYPE_ASSERT,
@@ -160,7 +163,7 @@ CG_CustomizationMP_GetClientLatchIsDefaultModel
                        "clientIndex doesn\'t index ARRAY_COUNT( s_customizationData[localClientNum].itemLatch )\n\t%i not in [0, %i)"
                       );
   }
-  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < param_3) {
+  if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < setType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x82,ASSERT_TYPE_ASSERT,
@@ -169,7 +172,7 @@ CG_CustomizationMP_GetClientLatchIsDefaultModel
                        "setType doesn\'t index s_customizationData[localClientNum].itemLatch[clientIndex].isDefault\n\t%i not in [0, %i)"
                       );
   }
-  return s_customizationData[(int)param_1].itemLatch[param_2].isDefault[(int)param_3];
+  return s_customizationData[(int)localClientNum].itemLatch[clientIndex].isDefault[(int)setType];
 }
 
 
@@ -179,27 +182,29 @@ CG_CustomizationMP_GetClientLatchIsDefaultModel
 
 void __cdecl
 CG_CustomizationMP_ResetCustomizationLatchForClientModelSetType
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelSetType param_3)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelSetType setType)
 
 {
   char **ppcVar1;
   
-  if (param_3 == CUSTOMIZATION_WORLD_MODEL_SET_TYPE) {
-    ppcVar1 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,CUSTOMIZATION_TYPE_BODY,param_2);
+  if (setType == CUSTOMIZATION_WORLD_MODEL_SET_TYPE) {
+    ppcVar1 = CG_CustomizationMP_GetClientLatchedModelBuf
+                        (localClientNum,CUSTOMIZATION_TYPE_BODY,clientIndex);
     *ppcVar1 = "";
-    ppcVar1 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,CUSTOMIZATION_TYPE_HEAD,param_2);
+    ppcVar1 = CG_CustomizationMP_GetClientLatchedModelBuf
+                        (localClientNum,CUSTOMIZATION_TYPE_HEAD,clientIndex);
   }
   else {
-    if (param_3 != CUSTOMIZATION_VIEW_MODEL_SET_TYPE) {
+    if (setType != CUSTOMIZATION_VIEW_MODEL_SET_TYPE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x9b,ASSERT_TYPE_ASSERT,"","Unknown customization model set type");
     }
     ppcVar1 = CG_CustomizationMP_GetClientLatchedModelBuf
-                        (param_1,CUSTOMIZATION_TYPE_VIEWHANDS,param_2);
+                        (localClientNum,CUSTOMIZATION_TYPE_VIEWHANDS,clientIndex);
   }
   *ppcVar1 = "";
-  CG_CustomizationMP_SetClientHasLatchedCustomization(param_1,param_2,param_3,0,0);
+  CG_CustomizationMP_SetClientHasLatchedCustomization(localClientNum,clientIndex,setType,0,0);
   return;
 }
 
@@ -208,7 +213,7 @@ CG_CustomizationMP_ResetCustomizationLatchForClientModelSetType
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationMP_ClearModelCustomizationLatch(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationMP_ClearModelCustomizationLatch(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -216,7 +221,7 @@ void __cdecl CG_CustomizationMP_ClearModelCustomizationLatch(LocalClientNum_t pa
   char **ppcVar3;
   uint uVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0xb8,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -224,12 +229,12 @@ void __cdecl CG_CustomizationMP_ClearModelCustomizationLatch(LocalClientNum_t pa
                       );
   }
   Com_Printf(0xe,"[%i] CG_CustomizationMP: Clearing all model latching information.\n");
-  ppcVar2 = (char **)(s_customizationData + (int)param_1);
+  ppcVar2 = (char **)(s_customizationData + (int)localClientNum);
   uVar4 = 0;
   do {
     ppcVar3 = ppcVar2;
     uVar1 = 0;
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0xbf,ASSERT_TYPE_ASSERT,
@@ -281,39 +286,39 @@ void __cdecl CG_CustomizationMP_ClearModelCustomizationLatch(LocalClientNum_t pa
 
 int __cdecl
 CG_CustomizationMP_GenerateActiveModel
-          (LocalClientNum_t param_1,char **param_2,clientInfo_t *param_3,characterInfo_t *param_4,
-          CustomizationModelType param_5,int param_6)
+          (LocalClientNum_t localClientNum,char **latchedModelName,clientInfo_t *clientInfo,
+          characterInfo_t *characterInfo,CustomizationModelType customizationType,int forceDefault)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
   ulonglong uVar4;
-  ClientCustomizationInfo *pCVar5;
-  longlong lVar6;
+  ClientCustomizationInfo *customization;
+  longlong lVar5;
   
-  lVar6 = (longlong)(int)param_1;
-  if (param_3 == (clientInfo_t *)0x0) {
+  lVar5 = (longlong)(int)localClientNum;
+  if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x10e,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
   }
-  if (param_4 == (characterInfo_t *)0x0) {
+  if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x10f,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  if (*param_2 == (char *)0x0) {
+  if (*latchedModelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x110,ASSERT_TYPE_ASSERT,"(latchedModelName)","%s");
   }
-  pCVar5 = &param_3->customization;
-  if (param_6 == 0) {
-    pcVar3 = BG_Customization_GetModelNameForCustomization(param_5,pCVar5);
+  customization = &clientInfo->customization;
+  if (forceDefault == 0) {
+    pcVar3 = BG_Customization_GetModelNameForCustomization(customizationType,customization);
     bVar1 = CL_TransientsMP_IsXModelNameLoaded(pcVar3);
     if (bVar1) {
-      *param_2 = pcVar3;
+      *latchedModelName = pcVar3;
       uVar4 = 0xffffffffffffffff;
       do {
         uVar4 = uVar4 + 1;
@@ -329,13 +334,13 @@ CG_CustomizationMP_GenerateActiveModel
                         );
     }
   }
-  if (pCVar5 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0xee,ASSERT_TYPE_ASSERT,"(customization)","%s");
   }
-  if (*param_2 != (char *)0x0) {
-    pcVar3 = BG_Customization_GetDefaultModelNameForCustomization(param_5,pCVar5);
+  if (*latchedModelName != (char *)0x0) {
+    pcVar3 = BG_Customization_GetDefaultModelNameForCustomization(customizationType,customization);
     if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
@@ -344,26 +349,26 @@ CG_CustomizationMP_GenerateActiveModel
     bVar1 = CL_TransientsMP_IsTransientAsset(pcVar3,ASSET_TYPE_XMODEL);
     iVar2 = Sys_Milliseconds();
     if (bVar1) {
-      if (2000 < iVar2 - *(int *)(&DAT_148c553e8 + lVar6 * 0xc)) {
-        *(int *)(&DAT_148c553e8 + lVar6 * 0xc) = iVar2;
+      if (2000 < iVar2 - *(int *)(&DAT_148c553e8 + lVar5 * 0xc)) {
+        *(int *)(&DAT_148c553e8 + lVar5 * 0xc) = iVar2;
         Com_PrintError(0xe,
                        "[%i] CG_CustomizationMP: Trying to override model to default, but \'%s\' a transient model! Not using any model.\n"
                       );
       }
       pcVar3 = "";
     }
-    else if (2000 < iVar2 - *(int *)(&DAT_148c553ec + lVar6 * 0xc)) {
-      *(int *)(&DAT_148c553ec + lVar6 * 0xc) = iVar2;
+    else if (2000 < iVar2 - *(int *)(&DAT_148c553ec + lVar5 * 0xc)) {
+      *(int *)(&DAT_148c553ec + lVar5 * 0xc) = iVar2;
       Com_Printf(0xe,
                  "[%i] CG_CustomizationMP: Couldn\'t find any loaded model, using default model \'%s\'.\n"
                 );
     }
-    *param_2 = pcVar3;
+    *latchedModelName = pcVar3;
     if (*pcVar3 != '\0') {
       uVar4 = 0xffffffffffffffff;
       do {
         uVar4 = uVar4 + 1;
-      } while ((*param_2)[uVar4] != '\0');
+      } while ((*latchedModelName)[uVar4] != '\0');
       if (uVar4 < 0x51) {
         return 1;
       }
@@ -389,16 +394,16 @@ CG_CustomizationMP_GenerateActiveModel
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          ushort param_1)
+          ushort pageIndex)
 
 {
-  if (0x20 < param_1) {
+  if (0x20 < pageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x125,ASSERT_TYPE_ASSERT,"(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )"
                        ,"pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_pages + param_1;
+  return this->m_pages + pageIndex;
 }
 
 
@@ -409,39 +414,39 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPag
 void __cdecl CG_CustomizationMP_DevLatchModels(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  uint uVar3;
-  CustomizationModelSetType CVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  uint clientIndex;
+  CustomizationModelSetType setType;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar2 = Cmd_Argc();
-  CVar4 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
-  if (iVar2 < 2) {
-    uVar3 = 0;
+  localClientNum = Cmd_LocalClientNum();
+  iVar1 = Cmd_Argc();
+  setType = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+  if (iVar1 < 2) {
+    clientIndex = 0;
   }
   else {
-    uVar3 = Cmd_ArgInt(1);
-    CVar4 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+    clientIndex = Cmd_ArgInt(1);
+    setType = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
   }
   do {
-    iVar2 = CG_CustomizationMP_GetClientLatchIsDefaultModel(LVar1,uVar3,CVar4);
-    CG_CustomizationMP_SetClientHasLatchedCustomization(LVar1,uVar3,CVar4,1,iVar2);
-    CVar4 = CVar4 + CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
-  } while (CVar4 < CUSTOMIZATION_MODEL_SET_TYPE_COUNT);
+    iVar1 = CG_CustomizationMP_GetClientLatchIsDefaultModel(localClientNum,clientIndex,setType);
+    CG_CustomizationMP_SetClientHasLatchedCustomization(localClientNum,clientIndex,setType,1,iVar1);
+    setType = setType + CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
+  } while (setType < CUSTOMIZATION_MODEL_SET_TYPE_COUNT);
   return;
 }
 
 
 // 140408620  CG_CustomizationMP_GetTypeName  (cgame_mp/cg_customization_mp.cpp:317)
 
-char * __cdecl CG_CustomizationMP_GetTypeName(CustomizationModelType param_1)
+char * __cdecl CG_CustomizationMP_GetTypeName(CustomizationModelType customizationType)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,customizationType);
   if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
@@ -461,12 +466,13 @@ char * __cdecl CG_CustomizationMP_GetTypeName(CustomizationModelType param_1)
 
 int __cdecl
 CG_CustomizationMP_IsModelValid
-          (LocalClientNum_t param_1,CustomizationModelType param_2,char *param_3)
+          (LocalClientNum_t localClientNum,CustomizationModelType customizationType,
+          char *desiredModelName)
 
 {
   bool bVar1;
   
-  bVar1 = CL_TransientsMP_IsXModelNameLoaded(param_3);
+  bVar1 = CL_TransientsMP_IsXModelNameLoaded(desiredModelName);
   return (int)bVar1;
 }
 
@@ -489,33 +495,33 @@ CG_CustomizationMP_IsModelValid
 
 char * __cdecl
 CG_CustomizationMP_GetActiveModel
-          (LocalClientNum_t param_1,clientInfo_t *param_2,characterInfo_t *param_3,
-          CustomizationModelType param_4,bool *param_5)
+          (LocalClientNum_t localClientNum,clientInfo_t *clientInfo,characterInfo_t *characterInfo,
+          CustomizationModelType customizationType,bool *outIsModelLoaded)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char **ppcVar4;
-  ulonglong uVar5;
-  char **ppcVar6;
-  CustomizationModelSetType CVar7;
-  uint uVar8;
+  char **latchedModelName;
+  ulonglong uVar4;
+  char **latchedModelName_00;
+  CustomizationModelSetType setType;
+  uint uVar5;
   undefined7 in_register_00000089;
-  CustomizationModelSetType CVar9;
+  CustomizationModelSetType setType_00;
   
-  uVar8 = (uint)CONCAT71(in_register_00000089,param_4);
-  if (param_2 == (clientInfo_t *)0x0) {
+  uVar5 = (uint)CONCAT71(in_register_00000089,customizationType);
+  if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x151,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x152,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  if (param_5 == (bool *)0x0) {
+  if (outIsModelLoaded == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x153,ASSERT_TYPE_ASSERT,"(outIsModelLoaded)","%s");
@@ -526,36 +532,39 @@ CG_CustomizationMP_GetActiveModel
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x154,ASSERT_TYPE_ASSERT,"(BG_Customization_IsEnabled())","%s");
   }
-  CVar7 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
-  *param_5 = true;
-  CVar9 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
-  if (uVar8 == 0) {
-    iVar2 = BG_Customization_IsFullbodyModel(param_3->model);
+  setType = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+  *outIsModelLoaded = true;
+  setType_00 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+  if (uVar5 == 0) {
+    iVar2 = BG_Customization_IsFullbodyModel(characterInfo->model);
     if (iVar2 != 0) {
       return "";
     }
   }
   else {
-    if ((int)uVar8 < 0) {
+    if ((int)uVar5 < 0) {
 LAB_1404079be:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x54,ASSERT_TYPE_ASSERT,"","Unknown customizationType");
     }
-    if (1 < (int)uVar8) {
-      if (uVar8 != 2) goto LAB_1404079be;
-      CVar9 = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
+    if (1 < (int)uVar5) {
+      if (uVar5 != 2) goto LAB_1404079be;
+      setType_00 = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
     }
   }
-  ppcVar4 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,param_4,param_3->entityNum);
-  if (*ppcVar4 == (char *)0x0) {
+  latchedModelName =
+       CG_CustomizationMP_GetClientLatchedModelBuf
+                 (localClientNum,customizationType,characterInfo->entityNum);
+  if (*latchedModelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x162,ASSERT_TYPE_ASSERT,"( ( latchedModelName != nullptr ) )",
                        "( latchedModelName ) = %p");
   }
-  if (**ppcVar4 != '\0') {
-    iVar2 = CG_CustomizationMP_GetClientHasLatchedModel(param_1,param_3->entityNum,CVar9);
+  if (**latchedModelName != '\0') {
+    iVar2 = CG_CustomizationMP_GetClientHasLatchedModel
+                      (localClientNum,characterInfo->entityNum,setType_00);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
@@ -563,11 +572,11 @@ LAB_1404079be:
                          "(CG_CustomizationMP_GetClientHasLatchedModel( localClientNum, characterInfo->entityNum, modelSetType ))"
                          ,"%s\n\tLatched model set but we arent tracking it correctly");
     }
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while ((*ppcVar4)[uVar5] != '\0');
-    if (0x50 < uVar5) {
+      uVar4 = uVar4 + 1;
+    } while ((*latchedModelName)[uVar4] != '\0');
+    if (0x50 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x167,ASSERT_TYPE_ASSERT,
@@ -575,19 +584,20 @@ LAB_1404079be:
                          "%s\n\tLatched model name is too long, possible nonterminated string or buffer overflow"
                         );
     }
-    bVar1 = CL_TransientsMP_IsXModelNameLoaded(*ppcVar4);
+    bVar1 = CL_TransientsMP_IsXModelNameLoaded(*latchedModelName);
     if (bVar1) {
-      if (((int)uVar8 < 0) ||
-         ((1 < (int)uVar8 && (CVar7 = CUSTOMIZATION_VIEW_MODEL_SET_TYPE, uVar8 != 2)))) {
+      if (((int)uVar5 < 0) ||
+         ((1 < (int)uVar5 && (setType = CUSTOMIZATION_VIEW_MODEL_SET_TYPE, uVar5 != 2)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
                            ,0x54,ASSERT_TYPE_ASSERT,"","Unknown customizationType");
       }
-      iVar2 = CG_CustomizationMP_GetClientLatchIsDefaultModel(param_1,param_3->entityNum,CVar7);
-      *param_5 = iVar2 == 0;
+      iVar2 = CG_CustomizationMP_GetClientLatchIsDefaultModel
+                        (localClientNum,characterInfo->entityNum,setType);
+      *outIsModelLoaded = iVar2 == 0;
       goto LAB_140407d94;
     }
-    if (2 < uVar8) {
+    if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x13e,ASSERT_TYPE_ASSERT,
@@ -600,38 +610,44 @@ LAB_1404079be:
                "[%i] CL_StreamSync: Customization_ValidateModel: (%s) Client %i latched model \'%s\' is not valid anymore.\n"
               );
     CG_CustomizationMP_ResetCustomizationLatchForClientModelSetType
-              (param_1,param_2->clientNum,CVar9);
+              (localClientNum,clientInfo->clientNum,setType_00);
   }
-  iVar2 = CG_CustomizationMP_GenerateActiveModel(param_1,ppcVar4,param_2,param_3,param_4,0);
-  if (**ppcVar4 == '\0') {
+  iVar2 = CG_CustomizationMP_GenerateActiveModel
+                    (localClientNum,latchedModelName,clientInfo,characterInfo,customizationType,0);
+  if (**latchedModelName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x174,ASSERT_TYPE_ASSERT,"(latchedModelName[0] != \'\\0\')","%s");
   }
-  if ((iVar2 != 0) && (*param_5 = false, CVar9 == CUSTOMIZATION_WORLD_MODEL_SET_TYPE)) {
-    ppcVar6 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,uVar8 != 1,param_3->entityNum);
-    if (*ppcVar6 == (char *)0x0) {
+  if ((iVar2 != 0) && (*outIsModelLoaded = false, setType_00 == CUSTOMIZATION_WORLD_MODEL_SET_TYPE))
+  {
+    latchedModelName_00 =
+         CG_CustomizationMP_GetClientLatchedModelBuf
+                   (localClientNum,uVar5 != 1,characterInfo->entityNum);
+    if (*latchedModelName_00 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x180,ASSERT_TYPE_ASSERT,"(otherLatchedModelName)","%s");
     }
     iVar3 = Sys_Milliseconds();
-    if (2000 < iVar3 - *(int *)(&DAT_148c553f0 + (longlong)(int)param_1 * 0xc)) {
-      *(int *)(&DAT_148c553f0 + (longlong)(int)param_1 * 0xc) = iVar3;
+    if (2000 < iVar3 - *(int *)(&DAT_148c553f0 + (longlong)(int)localClientNum * 0xc)) {
+      *(int *)(&DAT_148c553f0 + (longlong)(int)localClientNum * 0xc) = iVar3;
       Com_Printf(0xe,
                  "[%i] CL_StreamSync: Customization_ValidateModel: Client %i uses default %s model, overriding %s to default (from \'%s\').\n"
                 );
     }
-    CG_CustomizationMP_GenerateActiveModel(param_1,ppcVar6,param_2,param_3,uVar8 != 1,1);
-    if (**ppcVar6 == '\0') {
+    CG_CustomizationMP_GenerateActiveModel
+              (localClientNum,latchedModelName_00,clientInfo,characterInfo,uVar5 != 1,1);
+    if (**latchedModelName_00 == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x188,ASSERT_TYPE_ASSERT,"(otherLatchedModelName[0] != \'\\0\')","%s");
     }
   }
-  CG_CustomizationMP_SetClientHasLatchedCustomization(param_1,param_3->entityNum,CVar9,1,iVar2);
+  CG_CustomizationMP_SetClientHasLatchedCustomization
+            (localClientNum,characterInfo->entityNum,setType_00,1,iVar2);
 LAB_140407d94:
-  return *ppcVar4;
+  return *latchedModelName;
 }
 
 
@@ -654,40 +670,41 @@ LAB_140407d94:
 
 char * __cdecl
 CG_CustomizationMP_GetClientModelFromServerIndex
-          (LocalClientNum_t param_1,clientInfo_t *param_2,characterInfo_t *param_3,
-          CustomizationModelType param_4,uint param_5,bool *param_6,bool *param_7)
+          (LocalClientNum_t localClientNum,clientInfo_t *clientInfo,characterInfo_t *characterInfo,
+          CustomizationModelType customizationType,uint modelIndex,bool *outIsModelLoaded,
+          bool *outIsCustomModel)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  ClConfigStrings *pCVar4;
+  char *name;
+  ClConfigStrings *pCVar3;
   
-  if (param_2 == (clientInfo_t *)0x0) {
+  if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x192,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x193,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  if (param_6 == (bool *)0x0) {
+  if (outIsModelLoaded == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x194,ASSERT_TYPE_ASSERT,"(outIsModelLoaded)","%s");
   }
-  if (param_7 != (bool *)0x0) {
-    *param_6 = true;
-    *param_7 = false;
-    if (param_5 == 0) {
-      pcVar3 = "";
+  if (outIsCustomModel != (bool *)0x0) {
+    *outIsModelLoaded = true;
+    *outIsCustomModel = false;
+    if (modelIndex == 0) {
+      name = "";
     }
     else {
-      pCVar4 = ClConfigStrings::GetClConfigStrings();
-      pcVar3 = (char *)(**(code **)((longlong)*pCVar4 + 0x10))(pCVar4,param_5);
-      bVar1 = CL_TransientsMP_IsTransientAsset(pcVar3,ASSET_TYPE_XMODEL);
+      pCVar3 = ClConfigStrings::GetClConfigStrings();
+      name = (char *)(**(code **)((longlong)*pCVar3 + 0x10))(pCVar3,modelIndex);
+      bVar1 = CL_TransientsMP_IsTransientAsset(name,ASSET_TYPE_XMODEL);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
@@ -696,18 +713,20 @@ CG_CustomizationMP_GetClientModelFromServerIndex
                            "%s\n\tServer should not specify transient models, only the default custom model"
                           );
       }
-      if (((*pcVar3 != '\0') && (iVar2 = BG_Customization_IsEnabled(), iVar2 != 0)) &&
-         (iVar2 = BG_Customization_IsCustomizationModel(param_4,pcVar3), iVar2 != 0)) {
-        pcVar3 = CG_CustomizationMP_GetActiveModel(param_1,param_2,param_3,param_4,param_6);
-        if (pcVar3 == (char *)0x0) {
+      if (((*name != '\0') && (iVar2 = BG_Customization_IsEnabled(), iVar2 != 0)) &&
+         (iVar2 = BG_Customization_IsCustomizationModel(customizationType,name), iVar2 != 0)) {
+        name = CG_CustomizationMP_GetActiveModel
+                         (localClientNum,clientInfo,characterInfo,customizationType,outIsModelLoaded
+                         );
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
                              ,0x1b0,ASSERT_TYPE_ASSERT,"(clientModelName)","%s");
         }
-        *param_7 = true;
+        *outIsCustomModel = true;
       }
     }
-    return pcVar3;
+    return name;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",0x195
@@ -719,21 +738,22 @@ CG_CustomizationMP_GetClientModelFromServerIndex
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_CustomizationMP_HasAnyLatchedCustomization(LocalClientNum_t param_1,uint param_2)
+int __cdecl
+CG_CustomizationMP_HasAnyLatchedCustomization(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   uint uVar1;
   
   uVar1 = 0;
   while( true ) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x74,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (199 < param_2) {
+    if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                          0x76,ASSERT_TYPE_ASSERT,
@@ -751,7 +771,8 @@ int __cdecl CG_CustomizationMP_HasAnyLatchedCustomization(LocalClientNum_t param
                          "setType doesn\'t index s_customizationData[localClientNum].itemLatch[clientIndex].hasItemLatch\n\t%i not in [0, %i)"
                         );
     }
-    if (s_customizationData[(int)param_1].itemLatch[param_2].hasItemLatch[(int)uVar1] != 0) break;
+    if (s_customizationData[(int)localClientNum].itemLatch[clientIndex].hasItemLatch[(int)uVar1] !=
+        0) break;
     uVar1 = uVar1 + 1;
     if (1 < uVar1) {
       return 0;
@@ -767,23 +788,24 @@ int __cdecl CG_CustomizationMP_HasAnyLatchedCustomization(LocalClientNum_t param
 
 int __cdecl
 CG_CustomizationMP_HasLatchedCustomization
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelType param_3)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelType customizationType
+          )
 
 {
   int iVar1;
-  CustomizationModelSetType CVar2;
+  CustomizationModelSetType setType;
   undefined7 in_register_00000081;
   
-  iVar1 = (int)CONCAT71(in_register_00000081,param_3);
+  iVar1 = (int)CONCAT71(in_register_00000081,customizationType);
   if (-1 < iVar1) {
     if (iVar1 < 2) {
-      CVar2 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+      setType = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
     }
     else {
       if (iVar1 != 2) goto LAB_140408837;
-      CVar2 = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
+      setType = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
     }
-    iVar1 = CG_CustomizationMP_GetClientHasLatchedModel(param_1,param_2,CVar2);
+    iVar1 = CG_CustomizationMP_GetClientHasLatchedModel(localClientNum,clientIndex,setType);
     return iVar1;
   }
 LAB_140408837:
@@ -799,23 +821,24 @@ LAB_140408837:
 
 int __cdecl
 CG_CustomizationMP_IsLatchedToDefaultCustomization
-          (LocalClientNum_t param_1,uint param_2,CustomizationModelType param_3)
+          (LocalClientNum_t localClientNum,uint clientIndex,CustomizationModelType customizationType
+          )
 
 {
   int iVar1;
-  CustomizationModelSetType CVar2;
+  CustomizationModelSetType setType;
   undefined7 in_register_00000081;
   
-  iVar1 = (int)CONCAT71(in_register_00000081,param_3);
+  iVar1 = (int)CONCAT71(in_register_00000081,customizationType);
   if (-1 < iVar1) {
     if (iVar1 < 2) {
-      CVar2 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
+      setType = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
     }
     else {
       if (iVar1 != 2) goto LAB_140408a07;
-      CVar2 = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
+      setType = CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
     }
-    iVar1 = CG_CustomizationMP_GetClientLatchIsDefaultModel(param_1,param_2,CVar2);
+    iVar1 = CG_CustomizationMP_GetClientLatchIsDefaultModel(localClientNum,clientIndex,setType);
     return iVar1;
   }
 LAB_140408a07:
@@ -830,7 +853,7 @@ LAB_140408a07:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationMP_ResetAllCustomizationLatch(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationMP_ResetAllCustomizationLatch(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -845,7 +868,7 @@ void __cdecl CG_CustomizationMP_ResetAllCustomizationLatch(LocalClientNum_t para
   if ((pdVar1->current).enabled != false) {
     Com_Printf(0xe,"[%i] CG_CustomizationMP: Resetting customization latch for all clients.\n");
   }
-  CG_CustomizationMP_ClearModelCustomizationLatch(param_1);
+  CG_CustomizationMP_ClearModelCustomizationLatch(localClientNum);
   return;
 }
 
@@ -856,7 +879,8 @@ void __cdecl CG_CustomizationMP_ResetAllCustomizationLatch(LocalClientNum_t para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_CustomizationMP_ResetCustomizationLatchForClient(LocalClientNum_t param_1,uint param_2)
+CG_CustomizationMP_ResetCustomizationLatchForClient
+          (LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   dvar_t *pdVar1;
@@ -866,7 +890,7 @@ CG_CustomizationMP_ResetCustomizationLatchForClient(LocalClientNum_t param_1,uin
   uint uVar5;
   
   CVar4 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
-  while (iVar2 = CG_CustomizationMP_GetClientHasLatchedModel(param_1,param_2,CVar4),
+  while (iVar2 = CG_CustomizationMP_GetClientHasLatchedModel(localClientNum,clientIndex,CVar4),
         pdVar1 = DCONST_DVARBOOL_cg_customization_devVerbose, iVar2 == 0) {
     CVar4 = CVar4 + CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
     if (CUSTOMIZATION_VIEW_MODEL_SET_TYPE < CVar4) {
@@ -881,13 +905,13 @@ CG_CustomizationMP_ResetCustomizationLatchForClient(LocalClientNum_t param_1,uin
     uVar5 = 0;
     do {
       ppcVar3 = CG_CustomizationMP_GetClientLatchedModelBuf
-                          (param_1,(CustomizationModelType)uVar5,param_2);
+                          (localClientNum,(CustomizationModelType)uVar5,clientIndex);
       uVar5 = uVar5 + 1;
       *ppcVar3 = "";
     } while (uVar5 < 3);
     CVar4 = CUSTOMIZATION_WORLD_MODEL_SET_TYPE;
     do {
-      CG_CustomizationMP_SetClientHasLatchedCustomization(param_1,param_2,CVar4,0,0);
+      CG_CustomizationMP_SetClientHasLatchedCustomization(localClientNum,clientIndex,CVar4,0,0);
       CVar4 = CVar4 + CUSTOMIZATION_VIEW_MODEL_SET_TYPE;
     } while (CVar4 < CUSTOMIZATION_MODEL_SET_TYPE_COUNT);
     return;
@@ -904,7 +928,8 @@ CG_CustomizationMP_ResetCustomizationLatchForClient(LocalClientNum_t param_1,uin
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_CustomizationMP_ResetViewhandsCustomizationLatchForClient(LocalClientNum_t param_1,uint param_2)
+CG_CustomizationMP_ResetViewhandsCustomizationLatchForClient
+          (LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   dvar_t *pdVar1;
@@ -912,7 +937,7 @@ CG_CustomizationMP_ResetViewhandsCustomizationLatchForClient(LocalClientNum_t pa
   char **ppcVar3;
   
   iVar2 = CG_CustomizationMP_GetClientHasLatchedModel
-                    (param_1,param_2,CUSTOMIZATION_VIEW_MODEL_SET_TYPE);
+                    (localClientNum,clientIndex,CUSTOMIZATION_VIEW_MODEL_SET_TYPE);
   pdVar1 = DCONST_DVARBOOL_cg_customization_devVerbose;
   if (iVar2 != 0) {
     if (DCONST_DVARBOOL_cg_customization_devVerbose == (dvar_t *)0x0) {
@@ -925,10 +950,10 @@ CG_CustomizationMP_ResetViewhandsCustomizationLatchForClient(LocalClientNum_t pa
       Com_Printf(0xe,"[%i] CG_CustomizationMP: Resetting viewhands latch for client %d\n");
     }
     ppcVar3 = CG_CustomizationMP_GetClientLatchedModelBuf
-                        (param_1,CUSTOMIZATION_TYPE_VIEWHANDS,param_2);
+                        (localClientNum,CUSTOMIZATION_TYPE_VIEWHANDS,clientIndex);
     *ppcVar3 = "";
     CG_CustomizationMP_SetClientHasLatchedCustomization
-              (param_1,param_2,CUSTOMIZATION_VIEW_MODEL_SET_TYPE,0,0);
+              (localClientNum,clientIndex,CUSTOMIZATION_VIEW_MODEL_SET_TYPE,0,0);
   }
   return;
 }
@@ -968,125 +993,125 @@ CG_CustomizationMP_ResetViewhandsCustomizationLatchForClient(LocalClientNum_t pa
 
 void __cdecl
 CG_CustomizationMP_ResetCustomizationLatchForCharactersInDistanceCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,CgStatic *param_2,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *param_3,
-          CgDistanceCacheMpRing param_4)
+          (LocalClientNum_t localClientNum,CgStatic *cgStatic,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
+  uint clientIndex;
+  LocalClientNum_t LVar1;
   CgGlobalsSP *this;
-  char cVar3;
-  bool bVar4;
-  int iVar5;
+  char cVar2;
+  bool bVar3;
+  int iVar4;
+  Page *pPVar5;
   Page *pPVar6;
-  Page *pPVar7;
-  longlong lVar8;
-  characterInfo_t *pcVar9;
-  bool *pbVar10;
-  char *pcVar11;
-  char **ppcVar12;
+  longlong lVar7;
+  characterInfo_t *pcVar8;
+  bool *pbVar9;
+  char *pcVar10;
+  char **ppcVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  ushort uVar16;
-  byte bVar17;
-  float fVar18;
+  ulonglong uVar14;
+  ushort pageIndex;
+  byte bVar15;
+  float fVar16;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x231,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (CgStatic *)0x0) {
+  if (cgStatic == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x232,ASSERT_TYPE_ASSERT,"( ( cgStatic != nullptr ) )","( cgStatic ) = %p");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x233,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (CG_DISTANCE_CACHE_RING_4 < param_4) {
+  if (CG_DISTANCE_CACHE_RING_4 < ring) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",
                        0x234,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ring ) < (unsigned)( CG_DISTANCE_CACHE_RING_COUNT )",
                        "ring doesn\'t index CG_DISTANCE_CACHE_RING_COUNT\n\t%i not in [0, %i)");
   }
-  fVar18 = CG_CustomizationMP_GetMaxLatchDistanceSqFromDvar();
-  if (param_4 < CG_DISTANCE_CACHE_RING_COUNT) {
-    bVar17 = 0;
-    uVar16 = param_3->m_linkPageIndices[param_4];
+  fVar16 = CG_CustomizationMP_GetMaxLatchDistanceSqFromDvar();
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    bVar15 = 0;
+    pageIndex = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar16 = 0x21;
-    bVar17 = 0;
+    pageIndex = 0x21;
+    bVar15 = 0;
   }
 LAB_140406bd5:
   do {
     while( true ) {
       do {
-        if (uVar16 == 0x21) {
+        if (pageIndex == 0x21) {
           return;
         }
-        pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                           (param_3,uVar16);
-        if (bVar17 < (pPVar6->field0_0x0).meta.keyCount) {
-          uVar15 = (ulonglong)bVar17;
-          bVar17 = bVar17 + 1;
-          pPVar7 = (Page *)&pPVar6->keys[uVar15 - 1].distanceSq;
+        pPVar5 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                           (distanceCache,pageIndex);
+        if (bVar15 < (pPVar5->field0_0x0).meta.keyCount) {
+          uVar14 = (ulonglong)bVar15;
+          bVar15 = bVar15 + 1;
+          pPVar6 = (Page *)&pPVar5->keys[uVar14 - 1].distanceSq;
         }
         else {
-          if ((pPVar6->field0_0x0).meta.nextPageIndex == uVar16) {
+          if ((pPVar5->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                                ,0x82,ASSERT_TYPE_ASSERT,
                                "( page.meta.nextPageIndex ) != ( m_pageIndex )","%s != %s\n\t%i, %i"
                               );
           }
-          uVar16 = (pPVar6->field0_0x0).meta.nextPageIndex;
-          if (0x20 < uVar16) {
+          pageIndex = (pPVar5->field0_0x0).meta.nextPageIndex;
+          if (0x20 < pageIndex) {
             return;
           }
-          pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                             (param_3,uVar16);
-          if ((pPVar6->field0_0x0).meta.keyCount == '\0') {
+          pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                             (distanceCache,pageIndex);
+          if ((pPVar5->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                                ,0x8b,ASSERT_TYPE_ASSERT,
                                "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                                "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
           }
-          bVar17 = 1;
+          bVar15 = 1;
         }
-        if (pPVar7->keys == (CgDistanceCacheMpKey *)0x0) {
+        if (pPVar6->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
         }
-        uVar1 = pPVar7->keys[0].index;
-        if (199 < uVar1) {
+        clientIndex = pPVar6->keys[0].index;
+        if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
                              ,0x23c,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( 200 )",
                              "entnum doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
         }
-      } while (pPVar7->keys[0].distanceSq <= fVar18);
-      lVar8 = (**(code **)(param_2->_padding_ + 0xd0))(param_2,uVar1);
-      if (lVar8 == 0) {
+      } while (pPVar6->keys[0].distanceSq <= fVar16);
+      lVar7 = (**(code **)(cgStatic->_padding_ + 0xd0))(cgStatic,clientIndex);
+      if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
                            ,0x243,ASSERT_TYPE_ASSERT,"( ( clientInfo != nullptr ) )",
                            "( clientInfo ) = %p");
       }
-      LVar2 = param_2->m_localClientNum;
-      if ((uint)cg_t::ms_allocatedCount <= LVar2) {
+      LVar1 = cgStatic->m_localClientNum;
+      if ((uint)cg_t::ms_allocatedCount <= LVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                            ASSERT_TYPE_ASSERT,
@@ -1094,7 +1119,7 @@ LAB_140406bd5:
                            "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                           );
       }
-      if (cg_t::ms_cgArray[(int)LVar2] == (cg_t *)0x0) {
+      if (cg_t::ms_cgArray[(int)LVar1] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                            ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -1109,19 +1134,19 @@ LAB_140406bd5:
                            "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                           );
       }
-      this = (CgGlobalsSP *)cg_t::ms_cgArray[(int)LVar2];
+      this = (CgGlobalsSP *)cg_t::ms_cgArray[(int)LVar1];
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
-      if (cVar3 == '\0') {
-        pcVar9 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+      cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
+      if (cVar2 == '\0') {
+        pcVar8 = CgGlobalsSP::GetCharacterInfo(this,clientIndex);
       }
       else {
-        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1)
-        {
+        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+            clientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -1130,56 +1155,58 @@ LAB_140406bd5:
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar9 = (characterInfo_t *)
-                 ((longlong)(int)uVar1 * 0x39c8 +
+        pcVar8 = (characterInfo_t *)
+                 ((longlong)(int)clientIndex * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      uVar14 = 0;
-      if (pcVar9 == (characterInfo_t *)0x0) {
+      uVar13 = 0;
+      if (pcVar8 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp"
                            ,0x246,ASSERT_TYPE_ASSERT,"( ( characterInfo != nullptr ) )",
                            "( characterInfo ) = %p");
       }
-      if (pcVar9->isCustomizationModel != false) break;
-      pbVar10 = pcVar9->isCustomizationAttachModel;
-      uVar13 = uVar14;
+      if (pcVar8->isCustomizationModel != false) break;
+      pbVar9 = pcVar8->isCustomizationAttachModel;
+      uVar12 = uVar13;
       do {
-        if (*pbVar10 != false) goto LAB_140406fa3;
-        uVar13 = uVar13 + 1;
-        pbVar10 = pbVar10 + 1;
-      } while (uVar13 < 9);
+        if (*pbVar9 != false) goto LAB_140406fa3;
+        uVar12 = uVar12 + 1;
+        pbVar9 = pbVar9 + 1;
+      } while (uVar12 < 9);
     }
 LAB_140406fa3:
-    iVar5 = CG_CustomizationMP_GetClientLatchIsDefaultModel
-                      (param_1,uVar1,CUSTOMIZATION_WORLD_MODEL_SET_TYPE);
-  } while (iVar5 == 0);
-  if (pcVar9->isCustomizationModel != false) goto code_r0x000140406fc1;
+    iVar4 = CG_CustomizationMP_GetClientLatchIsDefaultModel
+                      (localClientNum,clientIndex,CUSTOMIZATION_WORLD_MODEL_SET_TYPE);
+  } while (iVar4 == 0);
+  if (pcVar8->isCustomizationModel != false) goto code_r0x000140406fc1;
   goto LAB_140406fe2;
 code_r0x000140406fc1:
-  pcVar11 = BG_Customization_GetModelNameForCustomization
-                      (CUSTOMIZATION_TYPE_BODY,(ClientCustomizationInfo *)(lVar8 + 0xa4));
-  bVar4 = CL_TransientsMP_IsXModelNameLoaded(pcVar11);
-  if (bVar4) {
+  pcVar10 = BG_Customization_GetModelNameForCustomization
+                      (CUSTOMIZATION_TYPE_BODY,(ClientCustomizationInfo *)(lVar7 + 0xa4));
+  bVar3 = CL_TransientsMP_IsXModelNameLoaded(pcVar10);
+  if (bVar3) {
 LAB_140406fe2:
-    pbVar10 = pcVar9->isCustomizationAttachModel;
+    pbVar9 = pcVar8->isCustomizationAttachModel;
     do {
-      if (*pbVar10 != false) {
-        pcVar11 = BG_Customization_GetModelNameForCustomization
-                            (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(lVar8 + 0xa4));
-        bVar4 = CL_TransientsMP_IsXModelNameLoaded(pcVar11);
-        if (!bVar4) goto LAB_140406bd5;
+      if (*pbVar9 != false) {
+        pcVar10 = BG_Customization_GetModelNameForCustomization
+                            (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(lVar7 + 0xa4));
+        bVar3 = CL_TransientsMP_IsXModelNameLoaded(pcVar10);
+        if (!bVar3) goto LAB_140406bd5;
         break;
       }
-      uVar14 = uVar14 + 1;
-      pbVar10 = pbVar10 + 1;
-    } while (uVar14 < 9);
-    ppcVar12 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,CUSTOMIZATION_TYPE_BODY,uVar1);
-    *ppcVar12 = "";
-    ppcVar12 = CG_CustomizationMP_GetClientLatchedModelBuf(param_1,CUSTOMIZATION_TYPE_HEAD,uVar1);
-    *ppcVar12 = "";
+      uVar13 = uVar13 + 1;
+      pbVar9 = pbVar9 + 1;
+    } while (uVar13 < 9);
+    ppcVar11 = CG_CustomizationMP_GetClientLatchedModelBuf
+                         (localClientNum,CUSTOMIZATION_TYPE_BODY,clientIndex);
+    *ppcVar11 = "";
+    ppcVar11 = CG_CustomizationMP_GetClientLatchedModelBuf
+                         (localClientNum,CUSTOMIZATION_TYPE_HEAD,clientIndex);
+    *ppcVar11 = "";
     CG_CustomizationMP_SetClientHasLatchedCustomization
-              (param_1,uVar1,CUSTOMIZATION_WORLD_MODEL_SET_TYPE,0,0);
+              (localClientNum,clientIndex,CUSTOMIZATION_WORLD_MODEL_SET_TYPE,0,0);
   }
   goto LAB_140406bd5;
 }
@@ -1191,12 +1218,13 @@ LAB_140406fe2:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationMP_ResetCustomizationLatchForFarCharacters(LocalClientNum_t param_1)
+void __cdecl
+CG_CustomizationMP_ResetCustomizationLatchForFarCharacters(LocalClientNum_t localClientNum)
 
 {
-  CgStatic *pCVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar2;
-  CgDistanceCacheMpRing CVar3;
+  CgStatic *cgStatic;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar1;
+  CgDistanceCacheMpRing ring;
   
   Sys_ProfBeginNamedEvent(0xff808080,"CG_CustomizationMP_ResetCustomizationLatchForFarCharacters");
   if (CgStatic::ms_allocatedType == NONE) {
@@ -1206,36 +1234,36 @@ void __cdecl CG_CustomizationMP_ResetCustomizationLatchForFarCharacters(LocalCli
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  pCVar1 = CgStatic::ms_cgameStaticsArray[(int)param_1];
-  CVar3 = CG_DISTANCE_CACHE_RING_0;
-  if (pCVar1 == (CgStatic *)0x0) {
+  cgStatic = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+  ring = CG_DISTANCE_CACHE_RING_0;
+  if (cgStatic == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_mp.cpp",600
                        ,ASSERT_TYPE_ASSERT,"( ( cgStatic != nullptr ) )","( cgStatic ) = %p");
   }
   do {
-    pOVar2 = CG_DistanceCacheMP_GetFriendlyPlayerCache(param_1);
+    pOVar1 = CG_DistanceCacheMP_GetFriendlyPlayerCache(localClientNum);
     CG_CustomizationMP_ResetCustomizationLatchForCharactersInDistanceCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-              (param_1,pCVar1,pOVar2,CVar3);
-    pOVar2 = CG_DistanceCacheMP_GetEnemyPlayerCache(param_1);
+              (localClientNum,cgStatic,pOVar1,ring);
+    pOVar1 = CG_DistanceCacheMP_GetEnemyPlayerCache(localClientNum);
     CG_CustomizationMP_ResetCustomizationLatchForCharactersInDistanceCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-              (param_1,pCVar1,pOVar2,CVar3);
-    CVar3 = CVar3 + CG_DISTANCE_CACHE_RING_1;
-  } while (CVar3 < CG_DISTANCE_CACHE_RING_COUNT);
+              (localClientNum,cgStatic,pOVar1,ring);
+    ring = ring + CG_DISTANCE_CACHE_RING_1;
+  } while (ring < CG_DISTANCE_CACHE_RING_COUNT);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1271,7 +1299,7 @@ void __cdecl CG_CustomizationMP_Init(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   bVar2 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
   if (!bVar2) {
@@ -1285,12 +1313,12 @@ void __cdecl CG_CustomizationMP_Init(void)
   Cmd_AddCommandInternal
             ("cg_customization_devLatchModels",CG_CustomizationMP_DevLatchModels,
              (cmd_function_s *)&DAT_148c55408);
-  LVar3 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CG_CustomizationMP_ClearModelCustomizationLatch(LVar3);
+    CG_CustomizationMP_ClearModelCustomizationLatch(localClientNum);
     pdVar1 = DCONST_DVARFLT_cg_customizationMP_latchMaxDistance;
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
-  } while ((int)LVar3 < 2);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   if (DCONST_DVARFLT_cg_customizationMP_latchMaxDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,

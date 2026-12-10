@@ -61,8 +61,7 @@ hkResult __thiscall hkVisualDebuggerReporter::Output::flush(Output *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-DeferredOutputFwd::outputText
-          (DeferredOutputFwd *this,ulong64 param_1,Enum param_2,char *param_3,int param_4)
+DeferredOutputFwd::outputText(DeferredOutputFwd *this,ulong64 id,Enum level,char *text,int tag)
 
 {
   hkStringPtr *phVar1;
@@ -82,7 +81,7 @@ DeferredOutputFwd::outputText
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_478;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  iVar8 = (int)param_3;
+  iVar8 = (int)text;
   if ((int)this->m_maxStackTraceLevel < iVar8) {
     phVar4 = hkMemHeapAllocator();
     uVar5 = *(uint *)&(this->m_outputQueueStorage).field_0x8;
@@ -93,7 +92,7 @@ DeferredOutputFwd::outputText
     lVar7 = *(longlong *)&this->m_outputQueueStorage;
     phVar1 = (hkStringPtr *)(lVar7 + (longlong)(int)uVar5 * 8);
     if (phVar1 != (hkStringPtr *)0x0) {
-      hkStringPtr::hkStringPtr(phVar1,(char *)CONCAT44(in_stack_0000002c,param_4));
+      hkStringPtr::hkStringPtr(phVar1,(char *)CONCAT44(in_stack_0000002c,tag));
       uVar5 = *(uint *)&(this->m_outputQueueStorage).field_0x8;
       lVar7 = *(longlong *)&this->m_outputQueueStorage;
     }
@@ -109,7 +108,7 @@ DeferredOutputFwd::outputText
     if (puVar6 != (undefined8 *)0x0) {
       puVar6[2] = uVar2 & 0xfffffffffffffffe;
       *(undefined4 *)((longlong)puVar6 + 0x1c) = 0xffffffff;
-      *puVar6 = CONCAT44(in_register_00000084,param_2);
+      *puVar6 = CONCAT44(in_register_00000084,level);
       *(int *)(puVar6 + 1) = iVar8;
       *(undefined4 *)(puVar6 + 3) = in_stack_00000030;
       uVar5 = *(uint *)&(this->m_outputQueue).field_0x8;
@@ -125,7 +124,7 @@ DeferredOutputFwd::outputText
     lVar7 = *(longlong *)&this->m_outputQueueStorage;
     phVar1 = (hkStringPtr *)(lVar7 + (longlong)(int)uVar5 * 8);
     if (phVar1 != (hkStringPtr *)0x0) {
-      hkStringPtr::hkStringPtr(phVar1,(char *)CONCAT44(in_stack_0000002c,param_4));
+      hkStringPtr::hkStringPtr(phVar1,(char *)CONCAT44(in_stack_0000002c,tag));
       uVar5 = *(uint *)&(this->m_outputQueueStorage).field_0x8;
       lVar7 = *(longlong *)&this->m_outputQueueStorage;
     }
@@ -147,7 +146,7 @@ DeferredOutputFwd::outputText
     puVar6 = (undefined8 *)((longlong)(int)uVar5 * 0x20 + *(longlong *)&this->m_outputQueue);
     if (puVar6 != (undefined8 *)0x0) {
       *(undefined4 *)(puVar6 + 3) = in_stack_00000030;
-      *puVar6 = CONCAT44(in_register_00000084,param_2);
+      *puVar6 = CONCAT44(in_register_00000084,level);
       *(int *)(puVar6 + 1) = iVar8;
       puVar6[2] = uVar2 & 0xfffffffffffffffe;
       *(int *)((longlong)puVar6 + 0x1c) = iVar3;
@@ -155,9 +154,9 @@ DeferredOutputFwd::outputText
     }
   }
   *(uint *)&(this->m_outputQueue).field_0x8 = uVar5 + 1;
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)id = 0;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)id;
 }
 
 
@@ -253,11 +252,10 @@ hkResult __thiscall DeferredOutputFwd::flush(DeferredOutputFwd *this)
 
 // 142C40B60  <lambda_invoker_cdecl>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebuggerreporting.cpp:98)
 
-void __cdecl
-<lambda_8b4dc587922d47f0340ded9eb5dd1eb2>::<lambda_invoker_cdecl>(char *param_1,void *param_2)
+void __cdecl <lambda_8b4dc587922d47f0340ded9eb5dd1eb2>::<lambda_invoker_cdecl>(char *s,void *handle)
 
 {
-  hkStringBuf::append(param_2,param_1,-1);
+  hkStringBuf::append(handle,s,-1);
   return;
 }
 
@@ -267,12 +265,12 @@ void __cdecl
 /* WARNING: Enum "Message": Some values do not have unique names */
 
 ErrorReporter * __thiscall
-hkVisualDebuggerReporter::ErrorReporter::ErrorReporter(ErrorReporter *this,Output *param_1)
+hkVisualDebuggerReporter::ErrorReporter::ErrorReporter(ErrorReporter *this,Output *output)
 
 {
   hkDefaultError::hkDefaultError
             ((hkDefaultError *)this,(_func___cdecl_void_char_ptr_void_ptr *)0x0,(void *)0x0);
-  this->m_output = param_1;
+  this->m_output = output;
   this->_padding_ = (longlong)vftable;
   this->m_reportDisabledMessages = 1;
   hkDefaultError::enableAll((hkDefaultError *)this);
@@ -286,8 +284,7 @@ hkVisualDebuggerReporter::ErrorReporter::ErrorReporter(ErrorReporter *this,Outpu
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-hkBool __thiscall
-hkVisualDebuggerReporter::ErrorReporter::isEnabled(ErrorReporter *this,int param_1)
+hkBool __thiscall hkVisualDebuggerReporter::ErrorReporter::isEnabled(ErrorReporter *this,int id)
 
 {
   hkBool hVar1;
@@ -313,9 +310,9 @@ LAB_142c41bdb:
     }
     uVar2 = 1;
   }
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = uVar2;
+  *(undefined1 *)CONCAT44(in_register_00000014,id) = uVar2;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)id;
 }
 
 
@@ -346,11 +343,11 @@ hkVisualDebuggerReporter::ErrorReporter::getMinimumMessageLevel(ErrorReporter *t
 // 142C420B0  reportDisabledMessages  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebuggerreporting.cpp:169)
 
 void __thiscall
-hkVisualDebuggerReporter::ErrorReporter::reportDisabledMessages(ErrorReporter *this,uint param_1)
+hkVisualDebuggerReporter::ErrorReporter::reportDisabledMessages(ErrorReporter *this,uint on)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
-  this->m_reportDisabledMessages = param_1;
+  this->m_reportDisabledMessages = on;
                     /* WARNING: Could not recover jumptable at 0x000142c420e7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
@@ -382,7 +379,7 @@ hkVisualDebuggerReporter::ErrorReporter::isReportingDisabledMessages(ErrorReport
 
 void __thiscall
 hkVisualDebuggerReporter::ErrorReporter::showMessage
-          (ErrorReporter *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5)
+          (ErrorReporter *this,Message msg,int id,char *desc,char *file,int line)
 
 {
   Enum EVar1;
@@ -393,17 +390,16 @@ hkVisualDebuggerReporter::ErrorReporter::showMessage
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  EVar1 = getMessageLogLevel(param_1);
+  EVar1 = getMessageLogLevel(msg);
   if (EVar1 != Disabled) {
     local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
     local_d8.m_string._padding_._4_4_ = 0x80000080;
     local_d8.m_string._padding_._0_4_ = 1;
     local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    hkDefaultError::formMessage
-              ((hkDefaultError *)this,param_1,param_2,param_3,param_4,param_5,&local_d8);
+    hkDefaultError::formMessage((hkDefaultError *)this,msg,id,desc,file,line,&local_d8);
     if ((int)local_d8.m_string._padding_ != 1) {
-      (**(code **)(*(longlong *)hkError::singleton + 0x28))(hkError::singleton,local_e8,param_2);
-      (**(code **)*this->m_output)(this->m_output,local_e4,(longlong)param_2,EVar1);
+      (**(code **)(*(longlong *)hkError::singleton + 0x28))(hkError::singleton,local_e8,id);
+      (**(code **)*this->m_output)(this->m_output,local_e4,(longlong)id,EVar1);
     }
     local_d8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_d8.m_string._padding_._4_4_) {
@@ -421,14 +417,14 @@ hkVisualDebuggerReporter::ErrorReporter::showMessage
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-Enum __cdecl hkVisualDebuggerReporter::ErrorReporter::getMessageLogLevel(Message param_1)
+Enum __cdecl hkVisualDebuggerReporter::ErrorReporter::getMessageLogLevel(Message msg)
 
 {
-  if (param_1 == MESSAGE_ALL) {
+  if (msg == MESSAGE_ALL) {
     return Info;
   }
-  if (param_1 != MESSAGE_WARNING) {
-    return (Enum)(param_1 - MESSAGE_ASSERT < 3);
+  if (msg != MESSAGE_WARNING) {
+    return (Enum)(msg - MESSAGE_ASSERT < 3);
   }
   return Warning;
 }
@@ -437,11 +433,11 @@ Enum __cdecl hkVisualDebuggerReporter::ErrorReporter::getMessageLogLevel(Message
 // 142C40F50  LogReporter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebuggerreporting.cpp:235)
 
 LogReporter * __thiscall
-hkVisualDebuggerReporter::LogReporter::LogReporter(LogReporter *this,Output *param_1)
+hkVisualDebuggerReporter::LogReporter::LogReporter(LogReporter *this,Output *output)
 
 {
   hkLog::TextOutput::TextOutput((TextOutput *)this,Warning);
-  this->m_output = param_1;
+  this->m_output = output;
   this->_padding_ = (longlong)vftable;
   return this;
 }
@@ -452,7 +448,7 @@ hkVisualDebuggerReporter::LogReporter::LogReporter(LogReporter *this,Output *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Action __thiscall hkVisualDebuggerReporter::LogReporter::put(LogReporter *this,Message *param_1)
+Action __thiscall hkVisualDebuggerReporter::LogReporter::put(LogReporter *this,Message *msg)
 
 {
   bool bVar1;
@@ -464,16 +460,16 @@ Action __thiscall hkVisualDebuggerReporter::LogReporter::put(LogReporter *this,M
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  if (((int)param_1->m_level <= (int)this->_padding_) && (param_1->m_level != Disabled)) {
+  if (((int)msg->m_level <= (int)this->_padding_) && (msg->m_level != Disabled)) {
     local_a8.m_string._padding_ = (longlong)&local_a8.m_string.m_storage;
     local_a8.m_string._padding_._4_4_ = 0x80000080;
     local_a8.m_string._padding_._0_4_ = 1;
     local_a8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    bVar1 = hkLog::TextOutput::getMessageText((TextOutput *)this,param_1,&local_a8);
+    bVar1 = hkLog::TextOutput::getMessageText((TextOutput *)this,msg,&local_a8);
     if (bVar1) {
       local_c0 = 0;
       local_c8 = (UninitializedStorage<char,128> *)local_a8.m_string._padding_;
-      (**(code **)*this->m_output)(this->m_output,local_b8,param_1->m_id,param_1->m_level);
+      (**(code **)*this->m_output)(this->m_output,local_b8,msg->m_id,msg->m_level);
     }
     local_a8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -494,7 +490,7 @@ Action __thiscall hkVisualDebuggerReporter::LogReporter::put(LogReporter *this,M
 
 hkVisualDebuggerReporter * __thiscall
 hkVisualDebuggerReporter::hkVisualDebuggerReporter
-          (hkVisualDebuggerReporter *this,hkServerTextHandler *param_1)
+          (hkVisualDebuggerReporter *this,hkServerTextHandler *handler)
 
 {
   hkMemoryRouter *phVar1;
@@ -524,7 +520,7 @@ hkVisualDebuggerReporter::hkVisualDebuggerReporter
     *(undefined4 *)((longlong)&pEVar2->_padding_ + 4) = 0x80000000;
     pEVar2->_padding_ = (longlong)phVar3;
     pEVar2->_padding_ = -1;
-    pEVar2->_padding_ = (longlong)&param_1->_padding_;
+    pEVar2->_padding_ = (longlong)&handler->_padding_;
     *(undefined4 *)&pEVar2->_padding_ = 1;
     pEVar2->_padding_ = 0;
     *(undefined4 *)&pEVar2->_padding_ = 0;
@@ -594,14 +590,14 @@ void __thiscall hkVisualDebuggerReporter::~hkVisualDebuggerReporter(hkVisualDebu
 // 142C42100  setMaximumStackTraceLevel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebuggerreporting.cpp:283)
 
 void __thiscall
-hkVisualDebuggerReporter::setMaximumStackTraceLevel(hkVisualDebuggerReporter *this,Enum param_1)
+hkVisualDebuggerReporter::setMaximumStackTraceLevel(hkVisualDebuggerReporter *this,Enum lvl)
 
 {
   DeferredOutputFwd *pDVar1;
   
   pDVar1 = this->m_deferredOutputFwd;
   EnterCriticalSection((LPCRITICAL_SECTION)&pDVar1->m_criticalSection);
-  pDVar1->m_maxStackTraceLevel = param_1;
+  pDVar1->m_maxStackTraceLevel = lvl;
                     /* WARNING: Could not recover jumptable at 0x000142c42135. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&pDVar1->m_criticalSection);
@@ -644,8 +640,7 @@ void __thiscall hkVisualDebuggerReporter::flush(hkVisualDebuggerReporter *this)
 void __thiscall
 hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,int,void,void,void>_>
 ::_emplaceBack<unsigned___int64_&,enum_hkLog::Level::Enum_&,char_const_*,int_&,int_&>
-          (void *this,hkMemoryAllocator *param_1,ulong64 *param_2,Enum *param_3,char **param_4,
-          int *param_5,int *param_6)
+          (void *this,hkMemoryAllocator *alloc,ulong64 *t1,Enum *t2,char **t3,int *t4,int *t5)
 
 {
   uint uVar1;
@@ -653,16 +648,16 @@ hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,in
   
   uVar1 = *(uint *)((longlong)this + 8);
   if (uVar1 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x20);
+    hkArrayUtil::_reserveMore(alloc,this,0x20);
     uVar1 = *(uint *)((longlong)this + 8);
   }
   puVar2 = (ulong64 *)((longlong)(int)uVar1 * 0x20 + *(longlong *)this);
   if (puVar2 != (ulong64 *)0x0) {
-    *puVar2 = *param_2;
-    *(Enum *)(puVar2 + 1) = *param_3;
-    puVar2[2] = (ulong64)*param_4;
-    *(int *)(puVar2 + 3) = *param_5;
-    *(int *)((longlong)puVar2 + 0x1c) = *param_6;
+    *puVar2 = *t1;
+    *(Enum *)(puVar2 + 1) = *t2;
+    puVar2[2] = (ulong64)*t3;
+    *(int *)(puVar2 + 3) = *t4;
+    *(int *)((longlong)puVar2 + 0x1c) = *t5;
     *(int *)((longlong)this + 8) = *(int *)((longlong)this + 8) + 1;
     return;
   }
@@ -676,8 +671,7 @@ hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,in
 void __thiscall
 hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,int,void,void,void>_>
 ::_emplaceBack<unsigned___int64_&,enum_hkLog::Level::Enum_&,char_const_*,int_&,int>
-          (void *this,hkMemoryAllocator *param_1,ulong64 *param_2,Enum *param_3,char **param_4,
-          int *param_5,int *param_6)
+          (void *this,hkMemoryAllocator *alloc,ulong64 *t1,Enum *t2,char **t3,int *t4,int *t5)
 
 {
   uint uVar1;
@@ -685,16 +679,16 @@ hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,in
   
   uVar1 = *(uint *)((longlong)this + 8);
   if (uVar1 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x20);
+    hkArrayUtil::_reserveMore(alloc,this,0x20);
     uVar1 = *(uint *)((longlong)this + 8);
   }
   puVar2 = (ulong64 *)((longlong)(int)uVar1 * 0x20 + *(longlong *)this);
   if (puVar2 != (ulong64 *)0x0) {
-    *puVar2 = *param_2;
-    *(Enum *)(puVar2 + 1) = *param_3;
-    puVar2[2] = (ulong64)*param_4;
-    *(int *)(puVar2 + 3) = *param_5;
-    *(int *)((longlong)puVar2 + 0x1c) = *param_6;
+    *puVar2 = *t1;
+    *(Enum *)(puVar2 + 1) = *t2;
+    puVar2[2] = (ulong64)*t3;
+    *(int *)(puVar2 + 3) = *t4;
+    *(int *)((longlong)puVar2 + 0x1c) = *t5;
     *(int *)((longlong)this + 8) = *(int *)((longlong)this + 8) + 1;
     return;
   }
@@ -708,34 +702,34 @@ hkArrayBase<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,in
 hkTuple<unsigned___int64,hkLog::Level::Enum,char_const_*,int,int,void,void,void> * __thiscall
 hkArray<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,int,void,void,void>,hkContainerHeapAllocator>
 ::emplaceBack<unsigned___int64_&,enum_hkLog::Level::Enum_&,char_const_*,int_&,int_&>
-          (void *this,ulong64 *param_1,Enum *param_2,char **param_3,int *param_4,int *param_5)
+          (void *this,ulong64 *t1,Enum *t2,char **t3,int *t4,int *t5)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
-  ulong64 *puVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  uint uVar1;
+  ulong64 *puVar2;
+  longlong lVar3;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)((longlong)this + 8);
-  if (uVar2 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,this,0x20);
-    uVar2 = *(uint *)((longlong)this + 8);
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)((longlong)this + 8);
+  if (uVar1 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar1 = *(uint *)((longlong)this + 8);
   }
-  lVar4 = *(longlong *)this;
-  puVar3 = (ulong64 *)((longlong)(int)uVar2 * 0x20 + lVar4);
-  if (puVar3 != (ulong64 *)0x0) {
-    *puVar3 = *param_1;
-    *(Enum *)(puVar3 + 1) = *param_2;
-    puVar3[2] = (ulong64)*param_3;
-    *(int *)(puVar3 + 3) = *param_4;
-    *(int *)((longlong)puVar3 + 0x1c) = *param_5;
-    uVar2 = *(uint *)((longlong)this + 8);
-    lVar4 = *(longlong *)this;
+  lVar3 = *(longlong *)this;
+  puVar2 = (ulong64 *)((longlong)(int)uVar1 * 0x20 + lVar3);
+  if (puVar2 != (ulong64 *)0x0) {
+    *puVar2 = *t1;
+    *(Enum *)(puVar2 + 1) = *t2;
+    puVar2[2] = (ulong64)*t3;
+    *(int *)(puVar2 + 3) = *t4;
+    *(int *)((longlong)puVar2 + 0x1c) = *t5;
+    uVar1 = *(uint *)((longlong)this + 8);
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)((longlong)this + 8) = uVar2 + 1;
+  *(uint *)((longlong)this + 8) = uVar1 + 1;
   return (hkTuple<unsigned___int64,hkLog::Level::Enum,char_const_*,int,int,void,void,void> *)
-         ((longlong)(int)uVar2 * 0x20 + lVar4);
+         ((longlong)(int)uVar1 * 0x20 + lVar3);
 }
 
 
@@ -744,34 +738,34 @@ hkArray<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,int,vo
 hkTuple<unsigned___int64,hkLog::Level::Enum,char_const_*,int,int,void,void,void> * __thiscall
 hkArray<hkTuple<unsigned___int64,enum_hkLog::Level::Enum,char_const_*,int,int,void,void,void>,hkContainerHeapAllocator>
 ::emplaceBack<unsigned___int64_&,enum_hkLog::Level::Enum_&,char_const_*,int_&,int>
-          (void *this,ulong64 *param_1,Enum *param_2,char **param_3,int *param_4,int *param_5)
+          (void *this,ulong64 *t1,Enum *t2,char **t3,int *t4,int *t5)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
-  ulong64 *puVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  uint uVar1;
+  ulong64 *puVar2;
+  longlong lVar3;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)((longlong)this + 8);
-  if (uVar2 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,this,0x20);
-    uVar2 = *(uint *)((longlong)this + 8);
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)((longlong)this + 8);
+  if (uVar1 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar1 = *(uint *)((longlong)this + 8);
   }
-  lVar4 = *(longlong *)this;
-  puVar3 = (ulong64 *)((longlong)(int)uVar2 * 0x20 + lVar4);
-  if (puVar3 != (ulong64 *)0x0) {
-    *puVar3 = *param_1;
-    *(Enum *)(puVar3 + 1) = *param_2;
-    puVar3[2] = (ulong64)*param_3;
-    *(int *)(puVar3 + 3) = *param_4;
-    *(int *)((longlong)puVar3 + 0x1c) = *param_5;
-    uVar2 = *(uint *)((longlong)this + 8);
-    lVar4 = *(longlong *)this;
+  lVar3 = *(longlong *)this;
+  puVar2 = (ulong64 *)((longlong)(int)uVar1 * 0x20 + lVar3);
+  if (puVar2 != (ulong64 *)0x0) {
+    *puVar2 = *t1;
+    *(Enum *)(puVar2 + 1) = *t2;
+    puVar2[2] = (ulong64)*t3;
+    *(int *)(puVar2 + 3) = *t4;
+    *(int *)((longlong)puVar2 + 0x1c) = *t5;
+    uVar1 = *(uint *)((longlong)this + 8);
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)((longlong)this + 8) = uVar2 + 1;
+  *(uint *)((longlong)this + 8) = uVar1 + 1;
   return (hkTuple<unsigned___int64,hkLog::Level::Enum,char_const_*,int,int,void,void,void> *)
-         ((longlong)(int)uVar2 * 0x20 + lVar4);
+         ((longlong)(int)uVar1 * 0x20 + lVar3);
 }
 
 

@@ -22,29 +22,28 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl DebugDrawSuppression(ai_scripted_t *param_1)
+void __cdecl DebugDrawSuppression(ai_scripted_t *self)
 
 {
   int *piVar1;
   longlong lVar2;
-  vec2_t *pvVar3;
-  vec4_t *pvVar4;
-  float fVar5;
+  vec2_t *normal;
+  vec4_t *color;
+  float size;
   
-  piVar1 = &param_1->Suppressant[0].movementOnly;
-  fVar5 = 100.0;
-  pvVar3 = (vec2_t *)&param_1->Suppressant[0].clipPlane;
+  piVar1 = &self->Suppressant[0].movementOnly;
+  size = 100.0;
+  normal = (vec2_t *)&self->Suppressant[0].clipPlane;
   lVar2 = 4;
   do {
     if (((ai_suppression_t *)(piVar1 + -7))->iTime != 0) {
-      pvVar4 = &colorRed;
+      color = &colorRed;
       if (*piVar1 != 0) {
-        pvVar4 = &colorCyan;
+        color = &colorCyan;
       }
-      G_DebugPlane(pvVar3,(float)piVar1[-1],(vec3_t *)(param_1->_padding_ + 0x130),pvVar4,fVar5,0,0)
-      ;
+      G_DebugPlane(normal,(float)piVar1[-1],(vec3_t *)(self->_padding_ + 0x130),color,size,0,0);
     }
-    pvVar3 = pvVar3 + 4;
+    normal = normal + 4;
     piVar1 = piVar1 + 8;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -199,21 +198,21 @@ pathnode_t * __thiscall AIScriptedInterface::SuppressedCornerNode(AIScriptedInte
 
 void __thiscall
 AIScriptedInterface::BulletWhizbyNotify
-          (AIScriptedInterface *this,sentient_s *param_1,vec3_t *param_2)
+          (AIScriptedInterface *this,sentient_s *pSuppressor,vec3_t *vClosest)
 
 {
   longlong lVar1;
   float fVar2;
   char cVar3;
-  scrContext_t *psVar4;
-  float fVar5;
+  scrContext_t *scrContext;
+  float fVar4;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSuppressor == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(pSuppressor)","%s");
@@ -221,22 +220,22 @@ AIScriptedInterface::BulletWhizbyNotify
   cVar3 = (**(code **)(this->_padding_ + 0x3f8))(this);
   if (cVar3 == '\0') {
     lVar1 = this->m_pAI->_padding_;
-    fVar5 = param_2->v[1] - *(float *)(lVar1 + 0x134);
-    fVar2 = param_2->v[0] - *(float *)(lVar1 + 0x130);
-    fVar5 = SQRT(fVar5 * fVar5 + fVar2 * fVar2);
-    psVar4 = ScriptContext_Server();
-    Scr_AddFloat(psVar4,fVar5);
-    GScr_AddEntity(param_1->ent);
+    fVar4 = vClosest->v[1] - *(float *)(lVar1 + 0x134);
+    fVar2 = vClosest->v[0] - *(float *)(lVar1 + 0x130);
+    fVar4 = SQRT(fVar4 * fVar4 + fVar2 * fVar2);
+    scrContext = ScriptContext_Server();
+    Scr_AddFloat(scrContext,fVar4);
+    GScr_AddEntity(pSuppressor->ent);
     GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.bulletwhizby,2);
-    Scr_MakeArray(psVar4);
-    GScr_AddEntity(param_1->ent);
-    Scr_AddArray(psVar4);
-    Scr_AddFloat(psVar4,fVar5);
-    Scr_AddArray(psVar4);
-    Scr_AddConstString(psVar4,scr_const.bulletwhizby);
+    Scr_MakeArray(scrContext);
+    GScr_AddEntity(pSuppressor->ent);
+    Scr_AddArray(scrContext);
+    Scr_AddFloat(scrContext,fVar4);
+    Scr_AddArray(scrContext);
+    Scr_AddConstString(scrContext,scr_const.bulletwhizby);
     GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.ai_notify,2);
-    if ((*(int *)&param_1->eTeam == 0) ||
-       (*(int *)&param_1->eTeam != *(int *)(this->m_pAI->_padding_ + 0x10))) {
+    if ((*(int *)&pSuppressor->eTeam == 0) ||
+       (*(int *)&pSuppressor->eTeam != *(int *)(this->m_pAI->_padding_ + 0x10))) {
       UpdateWhizbyAnim(this);
     }
   }
@@ -249,7 +248,8 @@ AIScriptedInterface::BulletWhizbyNotify
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AIScriptedInterface::GetCornerSuppressionPlane(pathnode_t *param_1,vec3_t *param_2)
+void __cdecl
+AIScriptedInterface::GetCornerSuppressionPlane(pathnode_t *suppressedNode,vec3_t *outClipPlane)
 
 {
   undefined1 auStackY_58 [32];
@@ -258,24 +258,24 @@ void __cdecl AIScriptedInterface::GetCornerSuppressionPlane(pathnode_t *param_1,
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (suppressedNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(suppressedNode)","%s");
   }
-  pathnode_t::GetForward(param_1,&local_28);
-  if ((param_1->constant).type == 7) {
-    param_2->v[0] = -local_28.v[1];
+  pathnode_t::GetForward(suppressedNode,&local_28);
+  if ((suppressedNode->constant).type == 7) {
+    outClipPlane->v[0] = -local_28.v[1];
   }
   else {
     local_28.v[0] = -local_28.v[0];
-    param_2->v[0] = local_28.v[1];
+    outClipPlane->v[0] = local_28.v[1];
   }
-  param_2->v[1] = local_28.v[0];
-  pathnode_t::GetPos(param_1,&local_20);
-  param_2->v[2] =
-       (param_2->v[1] * 32.0 + local_20.v[1]) * param_2->v[1] +
-       (param_2->v[0] * 32.0 + local_20.v[0]) * param_2->v[0];
+  outClipPlane->v[1] = local_28.v[0];
+  pathnode_t::GetPos(suppressedNode,&local_20);
+  outClipPlane->v[2] =
+       (outClipPlane->v[1] * 32.0 + local_20.v[1]) * outClipPlane->v[1] +
+       (outClipPlane->v[0] * 32.0 + local_20.v[0]) * outClipPlane->v[0];
   return;
 }
 
@@ -320,27 +320,27 @@ void __cdecl AIScriptedInterface::GetCornerSuppressionPlane(pathnode_t *param_1,
 
 void __thiscall
 AIScriptedInterface::AddFriendlySuppressionLine
-          (AIScriptedInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (AIScriptedInterface *this,sentient_s *pSuppressor,vec3_t *vStart,vec3_t *vEnd,
+          vec3_t *vClosest)
 
 {
   gentity_s *pgVar1;
   undefined1 auVar2 [16];
   float fVar3;
   float fVar4;
-  vec2_t vVar5;
-  dvar_t *pdVar6;
-  longlong lVar7;
-  char cVar8;
-  bool bVar9;
+  vec2_t planeNormal;
+  dvar_t *pdVar5;
+  longlong lVar6;
+  char cVar7;
+  bool bVar8;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  ai_scripted_t *paVar12;
-  longlong lVar13;
-  int iVar14;
-  longlong lVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  ai_scripted_t *paVar11;
+  longlong lVar12;
+  int iVar13;
+  longlong lVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
   undefined1 auStackY_128 [32];
   AIWrapper local_e8;
   float local_98;
@@ -348,14 +348,14 @@ AIScriptedInterface::AddFriendlySuppressionLine
   vec3_t local_88;
   ulonglong local_78;
   
-  pdVar6 = DVARINT_ai_friendlyFireBlockDuration;
+  pdVar5 = DVARINT_ai_friendlyFireBlockDuration;
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSuppressor == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(pSuppressor)","%s");
@@ -366,14 +366,14 @@ AIScriptedInterface::AddFriendlySuppressionLine
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_friendlyFireBlockDuration);
-  if ((pdVar6->current).integer == 0) {
+  if ((pdVar5->current).integer == 0) {
     return;
   }
-  AIWrapper::AIWrapper(&local_e8,param_1->ent);
+  AIWrapper::AIWrapper(&local_e8,pSuppressor->ent);
   if (local_e8.m_pAI == (AIScriptedInterface *)0x0) {
-    BulletWhizbyNotify(this,param_1,param_4);
-    paVar12 = this->m_pAI;
-    if ((paVar12->suppression).ignorePlayerSuppressionLines != false) {
+    BulletWhizbyNotify(this,pSuppressor,vClosest);
+    paVar11 = this->m_pAI;
+    if ((paVar11->suppression).ignorePlayerSuppressionLines != false) {
       return;
     }
   }
@@ -381,9 +381,9 @@ AIScriptedInterface::AddFriendlySuppressionLine
     if ((this->m_pAI->suppression).ignoreSuppression != 0) {
       return;
     }
-    cVar8 = (**(code **)((local_e8.m_pAI)->_padding_ + 0x428))();
-    pdVar6 = DVARFLT_ai_friendlySuppressionDist;
-    if (cVar8 != '\0') {
+    cVar7 = (**(code **)((local_e8.m_pAI)->_padding_ + 0x428))();
+    pdVar5 = DVARFLT_ai_friendlySuppressionDist;
+    if (cVar7 != '\0') {
       return;
     }
     if (DVARFLT_ai_friendlySuppressionDist == (dvar_t *)0x0) {
@@ -392,65 +392,65 @@ AIScriptedInterface::AddFriendlySuppressionLine
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_ai_friendlySuppressionDist);
-    pgVar1 = param_1->ent;
-    paVar12 = this->m_pAI;
-    lVar15 = paVar12->_padding_;
-    fVar16 = (pgVar1->r).currentOrigin.v[0] - *(float *)(lVar15 + 0x130);
-    fVar3 = (pgVar1->r).currentOrigin.v[1] - *(float *)(lVar15 + 0x134);
-    fVar4 = (pgVar1->r).currentOrigin.v[2] - *(float *)(lVar15 + 0x138);
-    if ((pdVar6->current).value * (pdVar6->current).value <
-        fVar3 * fVar3 + fVar16 * fVar16 + fVar4 * fVar4) {
+    pgVar1 = pSuppressor->ent;
+    paVar11 = this->m_pAI;
+    lVar14 = paVar11->_padding_;
+    fVar15 = (pgVar1->r).currentOrigin.v[0] - *(float *)(lVar14 + 0x130);
+    fVar3 = (pgVar1->r).currentOrigin.v[1] - *(float *)(lVar14 + 0x134);
+    fVar4 = (pgVar1->r).currentOrigin.v[2] - *(float *)(lVar14 + 0x138);
+    if ((pdVar5->current).value * (pdVar5->current).value <
+        fVar3 * fVar3 + fVar15 * fVar15 + fVar4 * fVar4) {
       return;
     }
   }
-  fStack_94 = param_3->v[0] - param_2->v[0];
-  local_98 = param_2->v[1] - param_3->v[1];
-  auVar17 = ZEXT416((uint)SQRT(fStack_94 * fStack_94 + local_98 * local_98));
-  auVar2 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar17,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar16 = 1.0 / auVar2._0_4_;
-  local_98 = local_98 * fVar16;
-  fStack_94 = fStack_94 * fVar16;
-  fVar16 = local_98 * param_2->v[0] + fStack_94 * param_2->v[1];
-  if (fVar16 < fStack_94 * *(float *)(paVar12->_padding_ + 0x134) +
-               local_98 * *(float *)(paVar12->_padding_ + 0x130)) {
+  fStack_94 = vEnd->v[0] - vStart->v[0];
+  local_98 = vStart->v[1] - vEnd->v[1];
+  auVar16 = ZEXT416((uint)SQRT(fStack_94 * fStack_94 + local_98 * local_98));
+  auVar2 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar15 = 1.0 / auVar2._0_4_;
+  local_98 = local_98 * fVar15;
+  fStack_94 = fStack_94 * fVar15;
+  fVar15 = local_98 * vStart->v[0] + fStack_94 * vStart->v[1];
+  if (fVar15 < fStack_94 * *(float *)(paVar11->_padding_ + 0x134) +
+               local_98 * *(float *)(paVar11->_padding_ + 0x130)) {
     local_98 = -local_98;
     fStack_94 = -fStack_94;
-    fVar16 = -fVar16;
+    fVar15 = -fVar15;
   }
-  iVar10 = 0;
-  iVar14 = 0;
-  lVar15 = 0;
-  lVar13 = 0;
+  iVar9 = 0;
+  iVar13 = 0;
+  lVar14 = 0;
+  lVar12 = 0;
   do {
-    iVar11 = iVar14;
-    if (paVar12->Suppressant[lVar13].pSuppressor == param_1) break;
-    lVar7 = lVar13;
-    if (paVar12->Suppressant[lVar15].iTime <= paVar12->Suppressant[lVar13].iTime) {
-      iVar11 = iVar10;
-      lVar7 = lVar15;
+    iVar10 = iVar13;
+    if (paVar11->Suppressant[lVar12].pSuppressor == pSuppressor) break;
+    lVar6 = lVar12;
+    if (paVar11->Suppressant[lVar14].iTime <= paVar11->Suppressant[lVar12].iTime) {
+      iVar10 = iVar9;
+      lVar6 = lVar14;
     }
-    lVar15 = lVar7;
-    iVar10 = iVar11;
-    iVar14 = iVar14 + 1;
-    lVar13 = lVar13 + 1;
-    iVar11 = iVar10;
-  } while (iVar14 < 4);
-  this->m_pAI->Suppressant[iVar11].iTime = level.time;
-  this->m_pAI->Suppressant[iVar11].pSuppressor = param_1;
-  paVar12 = this->m_pAI;
-  paVar12->Suppressant[iVar11].clipPlane.v[0] = local_98;
-  paVar12->Suppressant[iVar11].clipPlane.v[1] = fStack_94;
-  paVar12->Suppressant[iVar11].clipPlane.v[2] = fVar16;
-  this->m_pAI->Suppressant[iVar11].movementOnly = 1;
+    lVar14 = lVar6;
+    iVar9 = iVar10;
+    iVar13 = iVar13 + 1;
+    lVar12 = lVar12 + 1;
+    iVar10 = iVar9;
+  } while (iVar13 < 4);
+  this->m_pAI->Suppressant[iVar10].iTime = ::level.time;
+  this->m_pAI->Suppressant[iVar10].pSuppressor = pSuppressor;
+  paVar11 = this->m_pAI;
+  paVar11->Suppressant[iVar10].clipPlane.v[0] = local_98;
+  paVar11->Suppressant[iVar10].clipPlane.v[1] = fStack_94;
+  paVar11->Suppressant[iVar10].clipPlane.v[2] = fVar15;
+  this->m_pAI->Suppressant[iVar10].movementOnly = 1;
   if ((((this->m_pAI->eState[this->m_pAI->stateLevel] == AIS_BEHAVE) &&
-       (bVar9 = AICommonInterface::HasPath((AICommonInterface *)this), bVar9)) &&
+       (bVar8 = AICommonInterface::HasPath((AICommonInterface *)this), bVar8)) &&
       (ProjectPointOntoVector
-                 ((vec3_t *)(this->m_pAI->_padding_ + 0x130),param_2,param_3,&local_88,(float *)0x0)
-      , lVar15 = this->m_pAI->_padding_, fVar3 = local_88.v[1] - *(float *)(lVar15 + 0x134),
-      fVar4 = local_88.v[0] - *(float *)(lVar15 + 0x130), 576.0 < fVar3 * fVar3 + fVar4 * fVar4)) &&
-     (vVar5.v[1] = fStack_94, vVar5.v[0] = local_98, bVar9 = DoesPathCrossPlane(this,vVar5,fVar16),
-     bVar9)) {
+                 ((vec3_t *)(this->m_pAI->_padding_ + 0x130),vStart,vEnd,&local_88,(float *)0x0),
+      lVar14 = this->m_pAI->_padding_, fVar3 = local_88.v[1] - *(float *)(lVar14 + 0x134),
+      fVar4 = local_88.v[0] - *(float *)(lVar14 + 0x130), 576.0 < fVar3 * fVar3 + fVar4 * fVar4)) &&
+     (planeNormal.v[1] = fStack_94, planeNormal.v[0] = local_98,
+     bVar8 = DoesPathCrossPlane(this,planeNormal,fVar15), bVar8)) {
     if (this->m_pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x104,
@@ -464,18 +464,16 @@ AIScriptedInterface::AddFriendlySuppressionLine
 
 // 140C8C580  testBit  (qcommon/bitarray.h:256)
 
-bool __thiscall
-bitarray_base<bitarray<224>_>::testBit(bitarray_base<bitarray<224>_> *this,uint param_1)
+bool __thiscall bitarray_base<bitarray<224>_>::testBit(bitarray_base<bitarray<224>_> *this,uint pos)
 
 {
-  if (0xdf < param_1) {
+  if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
@@ -518,29 +516,29 @@ bitarray_base<bitarray<224>_>::testBit(bitarray_base<bitarray<224>_> *this,uint 
 
 void __thiscall
 AIScriptedInterface::AddEnemySuppressionLine
-          (AIScriptedInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (AIScriptedInterface *this,sentient_s *pSuppressor,vec3_t *vStart,vec3_t *vEnd,
+          vec3_t *vClosest)
 
 {
-  uint uVar1;
-  pathnode_t *this_00;
-  ai_scripted_t *paVar2;
-  undefined1 auVar3 [16];
+  uint pos;
+  pathnode_t *node;
+  ai_scripted_t *paVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
-  float fVar5;
-  longlong lVar6;
-  bool bVar7;
-  bitarray_base<bitarray<224>_> *this_01;
+  longlong lVar5;
+  bool bVar6;
+  bitarray_base<bitarray<224>_> *this_00;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
+  int iVar9;
   int iVar10;
   int iVar11;
-  int iVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined4 uVar15;
-  undefined1 auVar16 [64];
-  undefined4 uVar17;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined4 uVar14;
+  undefined1 auVar15 [64];
+  undefined4 uVar16;
   undefined1 auStackY_a8 [32];
   vec2_t local_78;
   vec2_t local_70;
@@ -553,16 +551,16 @@ AIScriptedInterface::AddEnemySuppressionLine
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSuppressor == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"(pSuppressor)","%s");
   }
-  auVar16 = ZEXT464(0x3f800000);
-  auVar3 = vminss_avx(ZEXT416((uint)((this->m_pAI->suppression).suppressionMeter + 0.15)),
-                      auVar16._0_16_);
-  (this->m_pAI->suppression).suppressionMeter = auVar3._0_4_;
-  BulletWhizbyNotify(this,param_1,param_4);
+  auVar15 = ZEXT464(0x3f800000);
+  auVar2 = vminss_avx(ZEXT416((uint)((this->m_pAI->suppression).suppressionMeter + 0.15)),
+                      auVar15._0_16_);
+  (this->m_pAI->suppression).suppressionMeter = auVar2._0_4_;
+  BulletWhizbyNotify(this,pSuppressor,vClosest);
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x60,
@@ -573,78 +571,78 @@ AIScriptedInterface::AddEnemySuppressionLine
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  bVar7 = AICommonInterface::NearClaimNode((AICommonInterface *)this,64.0);
-  if (bVar7) {
-    lVar8 = this->m_pAI->_padding_;
-    this_00 = *(pathnode_t **)(lVar8 + 0x70);
-    if (((this_00->constant).type - 6 < 2) && (this_00 != (pathnode_t *)0x0)) {
-      uVar1 = *(uint *)(lVar8 + 0x10);
-      bVar7 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-      if (bVar7) {
-        this_01 = (bitarray_base<bitarray<224>_> *)Com_TeamsSP_GetAllCombatTeamFlags();
+  bVar6 = AICommonInterface::NearClaimNode((AICommonInterface *)this,64.0);
+  if (bVar6) {
+    lVar7 = this->m_pAI->_padding_;
+    node = *(pathnode_t **)(lVar7 + 0x70);
+    if (((node->constant).type - 6 < 2) && (node != (pathnode_t *)0x0)) {
+      pos = *(uint *)(lVar7 + 0x10);
+      bVar6 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+      if (bVar6) {
+        this_00 = (bitarray_base<bitarray<224>_> *)Com_TeamsSP_GetAllCombatTeamFlags();
       }
       else {
-        this_01 = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetAllTeamFlags();
+        this_00 = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetAllTeamFlags();
       }
-      bVar7 = bitarray_base<bitarray<224>_>::testBit(this_01,uVar1);
-      if (bVar7) {
-        Path_ActorMarkNodeDangerous(this_00,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10));
+      bVar6 = bitarray_base<bitarray<224>_>::testBit(this_00,pos);
+      if (bVar6) {
+        Path_ActorMarkNodeDangerous(node,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10));
       }
-      pathnode_t::GetForward(this_00,&local_70);
-      fVar4 = param_2->v[0] - param_3->v[0];
-      fVar5 = param_2->v[1] - param_3->v[1];
-      auVar14 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4));
-      auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar14,auVar16._0_16_,auVar3);
-      fVar13 = auVar16._0_4_ / auVar3._0_4_;
-      if (0.5 <= fVar5 * fVar13 * local_70.v[1] + fVar4 * fVar13 * local_70.v[0]) {
-        pathnode_t::GetForward(this_00,&local_78);
-        if ((this_00->constant).type == 7) {
-          uVar15 = -local_78.v[1];
-          uVar17 = local_78.v[0];
+      pathnode_t::GetForward(node,&local_70);
+      fVar3 = vStart->v[0] - vEnd->v[0];
+      fVar4 = vStart->v[1] - vEnd->v[1];
+      auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3));
+      auVar2 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar13,auVar15._0_16_,auVar2);
+      fVar12 = auVar15._0_4_ / auVar2._0_4_;
+      if (0.5 <= fVar4 * fVar12 * local_70.v[1] + fVar3 * fVar12 * local_70.v[0]) {
+        pathnode_t::GetForward(node,&local_78);
+        if ((node->constant).type == 7) {
+          uVar14 = -local_78.v[1];
+          uVar16 = local_78.v[0];
         }
         else {
-          uVar17 = -local_78.v[0];
-          uVar15 = local_78.v[1];
+          uVar16 = -local_78.v[0];
+          uVar14 = local_78.v[1];
         }
-        pathnode_t::GetPos(this_00,&local_68);
-        paVar2 = this->m_pAI;
-        iVar11 = 0;
+        pathnode_t::GetPos(node,&local_68);
+        paVar1 = this->m_pAI;
         iVar10 = 0;
+        iVar9 = 0;
+        lVar7 = 0;
         lVar8 = 0;
-        lVar9 = 0;
         do {
-          iVar12 = iVar10;
-          if (paVar2->Suppressant[lVar9].movementOnly == 0) break;
-          lVar6 = lVar9;
-          if (paVar2->Suppressant[lVar8].iTime <= paVar2->Suppressant[lVar9].iTime) {
-            iVar12 = iVar11;
-            lVar6 = lVar8;
+          iVar11 = iVar9;
+          if (paVar1->Suppressant[lVar8].movementOnly == 0) break;
+          lVar5 = lVar8;
+          if (paVar1->Suppressant[lVar7].iTime <= paVar1->Suppressant[lVar8].iTime) {
+            iVar11 = iVar10;
+            lVar5 = lVar7;
           }
-          lVar8 = lVar6;
-          iVar11 = iVar12;
-          iVar10 = iVar10 + 1;
-          lVar9 = lVar9 + 1;
-          iVar12 = iVar11;
-        } while (iVar10 < 4);
-        paVar2->Suppressant[iVar12].iTime = level.time;
-        this->m_pAI->Suppressant[iVar12].pSuppressor = param_1;
-        paVar2 = this->m_pAI;
-        paVar2->Suppressant[iVar12].clipPlane.v[1] = (float)uVar17;
-        paVar2->Suppressant[iVar12].clipPlane.v[0] = (float)uVar15;
-        paVar2->Suppressant[iVar12].clipPlane.v[2] =
-             ((float)uVar17 * 32.0 + local_68.v[1]) * (float)uVar17 +
-             ((float)uVar15 * 32.0 + local_68.v[0]) * (float)uVar15;
+          lVar7 = lVar5;
+          iVar10 = iVar11;
+          iVar9 = iVar9 + 1;
+          lVar8 = lVar8 + 1;
+          iVar11 = iVar10;
+        } while (iVar9 < 4);
+        paVar1->Suppressant[iVar11].iTime = ::level.time;
+        this->m_pAI->Suppressant[iVar11].pSuppressor = pSuppressor;
+        paVar1 = this->m_pAI;
+        paVar1->Suppressant[iVar11].clipPlane.v[1] = (float)uVar16;
+        paVar1->Suppressant[iVar11].clipPlane.v[0] = (float)uVar14;
+        paVar1->Suppressant[iVar11].clipPlane.v[2] =
+             ((float)uVar16 * 32.0 + local_68.v[1]) * (float)uVar16 +
+             ((float)uVar14 * 32.0 + local_68.v[0]) * (float)uVar14;
         if ((this->m_pAI->suppression).ignoreSuppression == 0) {
-          this->m_pAI->Suppressant[iVar12].movementOnly = 0;
+          this->m_pAI->Suppressant[iVar11].movementOnly = 0;
           if ((this->m_pAI->suppression).suppressionStartTime == 0) {
-            (this->m_pAI->suppression).suppressionStartTime = level.time;
+            (this->m_pAI->suppression).suppressionStartTime = ::level.time;
           }
-          GScr_AddEntity(param_1->ent);
+          GScr_AddEntity(pSuppressor->ent);
           GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.suppression,1);
         }
         else {
-          BulletWhizbyNotify(this,param_1,param_4);
+          BulletWhizbyNotify(this,pSuppressor,vClosest);
         }
       }
     }
@@ -677,15 +675,15 @@ AIScriptedInterface::AddEnemySuppressionLine
 
 void __thiscall
 AIScriptedInterface::AddSuppressionLine
-          (AIScriptedInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (AIScriptedInterface *this,sentient_s *pSuppressor,vec3_t *vStart,vec3_t *vEnd,
+          vec3_t *vClosest)
 
 {
-  if (*(int *)(this->m_pAI->_padding_ + 0x10) == *(int *)&param_1->eTeam) {
-    AddFriendlySuppressionLine(this,param_1,param_2,param_3,param_4);
+  if (*(int *)(this->m_pAI->_padding_ + 0x10) == *(int *)&pSuppressor->eTeam) {
+    AddFriendlySuppressionLine(this,pSuppressor,vStart,vEnd,vClosest);
     return;
   }
-  AddEnemySuppressionLine(this,param_1,param_2,param_3,param_4);
+  AddEnemySuppressionLine(this,pSuppressor,vStart,vEnd,vClosest);
   return;
 }
 
@@ -718,32 +716,33 @@ AIScriptedInterface::AddSuppressionLine
 
 bool __thiscall
 AIScriptedInterface::CalcSuppressSpot
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,int param_3,vec3_t *param_4)
+          (AIScriptedInterface *this,vec3_t *shootFromPos,vec3_t *curEnemyPos,
+          int numGoodTracesOverride,vec3_t *outShootPos)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   bool bVar3;
   int iVar4;
-  HavokPhysics_CollisionQueryResult *this_00;
+  HavokPhysics_CollisionQueryResult *result;
   hkMemoryAllocator *phVar5;
   ai_scripted_t *paVar6;
   int iVar7;
-  bool bVar8;
-  int iVar9;
+  bool bIgnoreFoliage;
+  int iVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  undefined4 uVar17;
+  undefined4 uVar16;
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
   undefined1 auStackY_1b8 [32];
   Physics_RaycastExtendedData local_168;
   undefined1 local_140 [16];
@@ -761,20 +760,20 @@ AIScriptedInterface::CalcSuppressSpot
   
   local_108 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_100.v[0] = param_2->v[0];
-  local_100.v[1] = param_2->v[1];
-  local_100.v[2] = param_2->v[2];
+  local_100.v[0] = curEnemyPos->v[0];
+  local_100.v[1] = curEnemyPos->v[1];
+  local_100.v[2] = curEnemyPos->v[2];
   if (*(char *)((longlong)&this->m_pAI->_padding_ + 7) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sight.lastEnemySightPosValid)","%s");
   }
   paVar6 = this->m_pAI;
-  fVar21 = param_2->v[0] - *(float *)&paVar6->_padding_;
-  fVar10 = param_2->v[1] - *(float *)((longlong)&paVar6->_padding_ + 4);
-  if (225.0 < fVar10 * fVar10 + fVar21 * fVar21) {
-    this_00 = Physics_AllocateCollisionQueryResult
-                        (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
+  fVar20 = curEnemyPos->v[0] - *(float *)&paVar6->_padding_;
+  fVar9 = curEnemyPos->v[1] - *(float *)((longlong)&paVar6->_padding_ + 4);
+  if (225.0 < fVar9 * fVar9 + fVar20 * fVar20) {
+    result = Physics_AllocateCollisionQueryResult
+                       (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_140,0,0)
     ;
     local_168.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
@@ -785,13 +784,13 @@ AIScriptedInterface::CalcSuppressSpot
     local_168.disableBackFacingTriangleHits = true;
     local_168.contents = 0x802921;
     local_168.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_140;
-    Physics_Raycast(PHYSICS_WORLD_ID_FIRST,(vec3_t *)&this->m_pAI->_padding_,param_2,&local_168,
-                    this_00);
-    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this_00);
+    Physics_Raycast(PHYSICS_WORLD_ID_FIRST,(vec3_t *)&this->m_pAI->_padding_,curEnemyPos,&local_168,
+                    result);
+    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(result);
     if (bVar2) {
-      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this_00,0,&local_100);
+      HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(result,0,&local_100);
     }
-    Physics_FreeCollisionQueryResult(this_00);
+    Physics_FreeCollisionQueryResult(result);
     phVar5 = hkMemHeapAllocator();
     local_120 = 0;
     if (-1 < (int)local_11c) {
@@ -806,25 +805,25 @@ AIScriptedInterface::CalcSuppressSpot
     }
     paVar6 = this->m_pAI;
   }
-  fVar14 = *(float *)&paVar6->_padding_ - local_100.v[0];
-  fVar21 = *(float *)((longlong)&paVar6->_padding_ + 4);
-  fVar15 = fVar21 - local_100.v[1];
-  fVar16 = *(float *)&paVar6->_padding_ - local_100.v[2];
-  fVar20 = *(float *)&paVar6->_padding_ - param_1->v[0];
-  fVar21 = fVar21 - param_1->v[1];
-  fVar22 = *(float *)&paVar6->_padding_ - param_1->v[2];
-  auVar12 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar22 * fVar22));
-  auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  fVar10 = 1.0 / auVar1._0_4_;
-  fVar20 = fVar20 * fVar10;
-  fVar21 = fVar21 * fVar10;
-  fVar22 = fVar22 * fVar10;
-  fVar13 = -(fVar21 * fVar15 + fVar20 * fVar14 + fVar22 * fVar16);
-  fVar10 = fVar13 * fVar20 + fVar14;
-  fVar18 = fVar13 * fVar21 + fVar15;
-  fVar13 = fVar13 * fVar22 + fVar16;
-  iVar4 = (int)(SQRT(fVar18 * fVar18 + fVar10 * fVar10 + fVar13 * fVar13) * 0.05);
+  fVar13 = *(float *)&paVar6->_padding_ - local_100.v[0];
+  fVar20 = *(float *)((longlong)&paVar6->_padding_ + 4);
+  fVar14 = fVar20 - local_100.v[1];
+  fVar15 = *(float *)&paVar6->_padding_ - local_100.v[2];
+  fVar19 = *(float *)&paVar6->_padding_ - shootFromPos->v[0];
+  fVar20 = fVar20 - shootFromPos->v[1];
+  fVar21 = *(float *)&paVar6->_padding_ - shootFromPos->v[2];
+  auVar11 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar19 * fVar19 + fVar21 * fVar21));
+  auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar9 = 1.0 / auVar1._0_4_;
+  fVar19 = fVar19 * fVar9;
+  fVar20 = fVar20 * fVar9;
+  fVar21 = fVar21 * fVar9;
+  fVar12 = -(fVar20 * fVar14 + fVar19 * fVar13 + fVar21 * fVar15);
+  fVar9 = fVar12 * fVar19 + fVar13;
+  fVar17 = fVar12 * fVar20 + fVar14;
+  fVar12 = fVar12 * fVar21 + fVar15;
+  iVar4 = (int)(SQRT(fVar17 * fVar17 + fVar9 * fVar9 + fVar12 * fVar12) * 0.05);
   if (4 < iVar4) {
     iVar4 = 4;
   }
@@ -832,66 +831,68 @@ AIScriptedInterface::CalcSuppressSpot
     iVar4 = 1;
   }
   auVar1 = vcvtdq2ps_avx(ZEXT416(iVar4 + 1));
-  fVar10 = 1.0 / auVar1._0_4_;
-  fVar14 = fVar14 * fVar10;
-  fVar15 = fVar15 * fVar10;
-  fVar16 = fVar16 * fVar10;
+  fVar9 = 1.0 / auVar1._0_4_;
+  fVar13 = fVar13 * fVar9;
+  fVar14 = fVar14 * fVar9;
+  fVar15 = fVar15 * fVar9;
   auVar1 = vunpcklps_avx(ZEXT416((uint)local_100.v[0]),ZEXT416((uint)local_100.v[1]));
   local_100._0_8_ = auVar1._0_8_;
   local_e8 = local_100.v[2];
   bVar2 = false;
-  bVar8 = false;
+  bIgnoreFoliage = false;
   iVar7 = 0;
-  iVar9 = 0;
-  fVar10 = (float)(iVar4 + 3);
-  if (0 < (int)fVar10) {
-    fVar19 = 0.001;
-    uVar17 = fVar10;
-    fVar18 = fVar10;
-    fVar13 = fVar10;
+  iVar8 = 0;
+  fVar9 = (float)(iVar4 + 3);
+  if (0 < (int)fVar9) {
+    fVar18 = 0.001;
+    uVar16 = fVar9;
+    fVar17 = fVar9;
+    fVar12 = fVar9;
     _local_f0 = local_100._0_8_;
     do {
-      bVar3 = SightTracePassed(this,param_1,(vec3_t *)&local_f0,0x7ff,0x7ff,true,bVar8,false);
-      if (iVar9 == iVar4) {
-        fVar11 = -(fVar15 * fVar21 + fVar14 * fVar20 + fVar22 * fVar16);
-        fVar14 = fVar14 + fVar20 * fVar11;
-        fVar15 = fVar15 + fVar21 * fVar11;
-        fVar16 = fVar16 + fVar22 * fVar11;
+      bVar3 = SightTracePassed(this,shootFromPos,(vec3_t *)&local_f0,0x7ff,0x7ff,true,bIgnoreFoliage
+                               ,false);
+      if (iVar8 == iVar4) {
+        fVar10 = -(fVar14 * fVar20 + fVar13 * fVar19 + fVar21 * fVar15);
+        fVar13 = fVar13 + fVar19 * fVar10;
+        fVar14 = fVar14 + fVar20 * fVar10;
+        fVar15 = fVar15 + fVar21 * fVar10;
       }
       if (bVar3) {
         iVar7 = iVar7 + 1;
         bVar2 = true;
-        if (iVar9 == 0) {
-          param_4->v[0] = local_f0;
-          param_4->v[1] = fStack_ec;
-          param_4->v[2] = (float)local_e8;
+        if (iVar8 == 0) {
+          outShootPos->v[0] = local_f0;
+          outShootPos->v[1] = fStack_ec;
+          outShootPos->v[2] = (float)local_e8;
           return true;
         }
         if ((1 < iVar7) ||
-           ((uVar17 = local_e8, fVar18 = fStack_ec, fVar13 = local_f0, -1 < iVar7 &&
-            (param_3 <= iVar7)))) {
-          param_4->v[0] = local_f0;
-          param_4->v[1] = fStack_ec;
-          param_4->v[2] = (float)local_e8;
+           ((uVar16 = local_e8, fVar17 = fStack_ec, fVar12 = local_f0, -1 < iVar7 &&
+            (numGoodTracesOverride <= iVar7)))) {
+          outShootPos->v[0] = local_f0;
+          outShootPos->v[1] = fStack_ec;
+          outShootPos->v[2] = (float)local_e8;
           return true;
         }
       }
       else {
-        if ((fVar14 * fVar14 + fVar15 * fVar15 + fVar16 * fVar16 < fVar19) && (bVar8 != false)) {
+        if ((fVar13 * fVar13 + fVar14 * fVar14 + fVar15 * fVar15 < fVar18) &&
+           (bIgnoreFoliage != false)) {
           return false;
         }
         iVar7 = 0;
       }
-      bVar8 = true;
-      fStack_ec = fStack_ec + fVar15;
-      local_f0 = local_f0 + fVar14;
-      local_e8 = (float)local_e8 + fVar16;
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < (int)fVar10);
+      bIgnoreFoliage = true;
+      fStack_ec = fStack_ec + fVar14;
+      local_f0 = local_f0 + fVar13;
+      local_e8 = (float)local_e8 + fVar15;
+      iVar8 = iVar8 + 1;
+    } while (iVar8 < (int)fVar9);
     if (bVar2) {
-      param_4->v[0] = fVar13;
-      param_4->v[1] = fVar18;
-      param_4->v[2] = (float)uVar17;
+      outShootPos->v[0] = fVar12;
+      outShootPos->v[1] = fVar17;
+      outShootPos->v[2] = (float)uVar16;
       return true;
     }
   }
@@ -983,7 +984,7 @@ void __thiscall AIScriptedInterface::DecaySuppressionLines(AIScriptedInterface *
     iVar7 = *(int *)((longlong)&paVar6->Suppressant[0].iTime + lVar8);
     iVar9 = 0;
     if (0 < iVar7) {
-      iVar7 = level.time - iVar7;
+      iVar7 = ::level.time - iVar7;
       if (*(int *)((longlong)&paVar6->Suppressant[0].movementOnly + lVar8) == 0) {
         if ((paVar6->suppression).ignoreSuppression == 0) {
           iVar9 = (paVar6->suppression).suppressionDuration;
@@ -1091,7 +1092,7 @@ void __thiscall AIScriptedInterface::DecaySuppressionLines(AIScriptedInterface *
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::DissociateSuppressor(AIScriptedInterface *this,sentient_s *param_1)
+AIScriptedInterface::DissociateSuppressor(AIScriptedInterface *this,sentient_s *pSuppressor)
 
 {
   int *piVar1;
@@ -1105,7 +1106,7 @@ AIScriptedInterface::DissociateSuppressor(AIScriptedInterface *this,sentient_s *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x21f,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSuppressor == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"(pSuppressor)","%s");
@@ -1116,7 +1117,7 @@ AIScriptedInterface::DissociateSuppressor(AIScriptedInterface *this,sentient_s *
   do {
     paVar3 = this->m_pAI;
     piVar1 = (int *)((longlong)&paVar3->Suppressant[0].iTime + lVar5);
-    if (*(sentient_s **)((longlong)&paVar3->Suppressant[0].pSuppressor + lVar5) == param_1) {
+    if (*(sentient_s **)((longlong)&paVar3->Suppressant[0].pSuppressor + lVar5) == pSuppressor) {
       if (piVar1 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp",
@@ -1195,9 +1196,9 @@ void __thiscall AIScriptedInterface::ClearAllSuppressionFromEnemySentient(AIScri
   longlong lVar9;
   longlong lVar10;
   bitarray<224> *pbVar11;
-  gentity_s *pgVar12;
-  ai_agent_t *paVar13;
-  float fVar14;
+  gentity_s *entity;
+  ai_agent_t *pAI;
+  float fVar12;
   undefined1 auStackY_108 [32];
   AIActorInterface local_b8;
   AIActorInterface local_98;
@@ -1209,7 +1210,7 @@ void __thiscall AIScriptedInterface::ClearAllSuppressionFromEnemySentient(AIScri
   plVar8 = (longlong *)(**(code **)(this->_padding_ + 0x2f0))();
   lVar9 = (**(code **)(this->_padding_ + 0x78))(this);
   lVar10 = (**(code **)(this->_padding_ + 0x78))(this);
-  if (level.teammode == TEAMMODE_FFA) {
+  if (::level.teammode == TEAMMODE_FFA) {
     bVar5 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     bVar6 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar6) {
@@ -1229,45 +1230,45 @@ void __thiscall AIScriptedInterface::ClearAllSuppressionFromEnemySentient(AIScri
   else {
     Com_Teams_GetEnemyTeamFlags(&local_68,(team_t)*(undefined4 *)(lVar10 + 0x10));
   }
-  pgVar12 = (gentity_s *)(**(code **)*plVar8)(plVar8);
-  if (pgVar12 != (gentity_s *)0x0) {
-    fVar14 = 0.0;
+  entity = (gentity_s *)(**(code **)*plVar8)(plVar8);
+  if (entity != (gentity_s *)0x0) {
+    fVar12 = 0.0;
     do {
       AIActorInterface::AIActorInterface(&local_b8);
       AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_98);
       local_98._padding_ = (longlong)&AINewAgentInterface::_vftable_;
       local_78 = (AIActorInterface *)0x0;
-      if (pgVar12 == (gentity_s *)0x0) {
+      if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f,
                            ASSERT_TYPE_ASSERT,"( ent )","%s");
       }
-      if ((pgVar12->agent == (gagent_s *)0x0) ||
-         (iVar7 = SV_Agent_IsScripted((int)(pgVar12->s).number), iVar7 == 0)) {
-        if (pgVar12->actor != (actor_s *)0x0) {
-          if (pgVar12->actor->_padding_ == 0) {
+      if ((entity->agent == (gagent_s *)0x0) ||
+         (iVar7 = SV_Agent_IsScripted((int)(entity->s).number), iVar7 == 0)) {
+        if (entity->actor != (actor_s *)0x0) {
+          if (entity->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                                ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
           }
-          AIActorInterface::SetActor(&local_b8,pgVar12->actor);
+          AIActorInterface::SetActor(&local_b8,entity->actor);
           local_78 = &local_b8;
         }
         if (local_78 != (AIActorInterface *)0x0) goto LAB_140c8b0e0;
       }
       else {
-        paVar13 = AIAgentInterface::GetScriptedAgentInfo(pgVar12);
-        if (paVar13 == (ai_agent_t *)0x0) {
+        pAI = AIAgentInterface::GetScriptedAgentInfo(entity);
+        if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                              ASSERT_TYPE_ASSERT,"( pInfo )","%s");
         }
-        if (paVar13->_padding_ == 0) {
+        if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                              ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
         }
-        AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_98,paVar13);
+        AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_98,pAI);
         local_78 = &local_98;
 LAB_140c8b0e0:
         pAVar4 = local_78;
@@ -1291,7 +1292,7 @@ LAB_140c8b0e0:
                                0x279,ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
           }
           lVar10 = pAVar4->_padding_;
-          if ((fVar14 < *(float *)(lVar10 + 0x53c)) || (0 < *(int *)(lVar10 + 0x538))) {
+          if ((fVar12 < *(float *)(lVar10 + 0x53c)) || (0 < *(int *)(lVar10 + 0x538))) {
             if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_suppression.cpp"
@@ -1337,8 +1338,8 @@ LAB_140c8b300:
           }
         }
       }
-      pgVar12 = (gentity_s *)(**(code **)(*plVar8 + 8))(plVar8);
-    } while (pgVar12 != (gentity_s *)0x0);
+      entity = (gentity_s *)(**(code **)(*plVar8 + 8))(plVar8);
+    } while (entity != (gentity_s *)0x0);
   }
   return;
 }
@@ -1528,7 +1529,7 @@ int __thiscall AIScriptedInterface::IsSuppressionWaiting(AIScriptedInterface *th
     lVar3 = 0;
     do {
       if ((((ai_suppression_t *)(piVar2 + -7))->iTime != 0) && (*piVar2 == 0)) {
-        if (level.time - ((ai_suppression_t *)(piVar2 + -7))->iTime <
+        if (::level.time - ((ai_suppression_t *)(piVar2 + -7))->iTime <
             (paVar1->suppression).suppressionWait) {
           return 1;
         }
@@ -1564,7 +1565,7 @@ int __thiscall AIScriptedInterface::IsSuppressionWaiting(AIScriptedInterface *th
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __thiscall
-AIScriptedInterface::GetSuppressionPlanes(AIScriptedInterface *this,PathBlockPlanes *param_1)
+AIScriptedInterface::GetSuppressionPlanes(AIScriptedInterface *this,PathBlockPlanes *blockPlanes)
 
 {
   ai_scripted_t *paVar1;
@@ -1580,36 +1581,39 @@ AIScriptedInterface::GetSuppressionPlanes(AIScriptedInterface *this,PathBlockPla
   paVar1 = this->m_pAI;
   bVar4 = paVar1->Suppressant[0].iTime != 0;
   if (bVar4) {
-    param_1->vNormal[0].v[0] = paVar1->Suppressant[0].clipPlane.v[0];
-    param_1->vNormal[0].v[1] = paVar1->Suppressant[0].clipPlane.v[1];
-    param_1->fDist[0] = this->m_pAI->Suppressant[0].clipPlane.v[2];
+    blockPlanes->vNormal[0].v[0] = paVar1->Suppressant[0].clipPlane.v[0];
+    blockPlanes->vNormal[0].v[1] = paVar1->Suppressant[0].clipPlane.v[1];
+    blockPlanes->fDist[0] = this->m_pAI->Suppressant[0].clipPlane.v[2];
     paVar1 = this->m_pAI;
   }
   uVar2 = (uint)bVar4;
   uVar3 = (ulonglong)bVar4;
   if (paVar1->Suppressant[1].iTime != 0) {
     uVar2 = uVar2 + 1;
-    param_1->vNormal[uVar3].v[0] = paVar1->Suppressant[1].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + uVar3 * 8 + 4) = paVar1->Suppressant[1].clipPlane.v[1];
-    param_1->fDist[uVar3] = this->m_pAI->Suppressant[1].clipPlane.v[2];
+    blockPlanes->vNormal[uVar3].v[0] = paVar1->Suppressant[1].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + uVar3 * 8 + 4) =
+         paVar1->Suppressant[1].clipPlane.v[1];
+    blockPlanes->fDist[uVar3] = this->m_pAI->Suppressant[1].clipPlane.v[2];
     uVar3 = uVar3 + 1;
     paVar1 = this->m_pAI;
   }
   if (paVar1->Suppressant[2].iTime != 0) {
     uVar2 = uVar2 + 1;
-    param_1->vNormal[uVar3].v[0] = paVar1->Suppressant[2].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + uVar3 * 8 + 4) = paVar1->Suppressant[2].clipPlane.v[1];
-    param_1->fDist[uVar3] = this->m_pAI->Suppressant[2].clipPlane.v[2];
+    blockPlanes->vNormal[uVar3].v[0] = paVar1->Suppressant[2].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + uVar3 * 8 + 4) =
+         paVar1->Suppressant[2].clipPlane.v[1];
+    blockPlanes->fDist[uVar3] = this->m_pAI->Suppressant[2].clipPlane.v[2];
     uVar3 = uVar3 + 1;
     paVar1 = this->m_pAI;
   }
   if (paVar1->Suppressant[3].iTime != 0) {
     uVar2 = uVar2 + 1;
-    param_1->vNormal[uVar3].v[0] = paVar1->Suppressant[3].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + uVar3 * 8 + 4) = paVar1->Suppressant[3].clipPlane.v[1];
-    param_1->fDist[uVar3] = this->m_pAI->Suppressant[3].clipPlane.v[2];
+    blockPlanes->vNormal[uVar3].v[0] = paVar1->Suppressant[3].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + uVar3 * 8 + 4) =
+         paVar1->Suppressant[3].clipPlane.v[1];
+    blockPlanes->fDist[uVar3] = this->m_pAI->Suppressant[3].clipPlane.v[2];
   }
-  param_1->iPlaneCount = uVar2;
+  blockPlanes->iPlaneCount = uVar2;
   return uVar2;
 }
 
@@ -1638,7 +1642,7 @@ AIScriptedInterface::GetSuppressionPlanes(AIScriptedInterface *this,PathBlockPla
 
 int __thiscall
 AIScriptedInterface::GetMoveOnlySuppressionPlanes
-          (AIScriptedInterface *this,PathBlockPlanes *param_1)
+          (AIScriptedInterface *this,PathBlockPlanes *blockPlanes)
 
 {
   ai_scripted_t *paVar1;
@@ -1656,35 +1660,38 @@ AIScriptedInterface::GetMoveOnlySuppressionPlanes
   if ((paVar1->Suppressant[0].iTime != 0) && (iVar2 = 0, paVar1->Suppressant[0].movementOnly != 0))
   {
     lVar3 = 1;
-    param_1->vNormal[0].v[0] = paVar1->Suppressant[0].clipPlane.v[0];
+    blockPlanes->vNormal[0].v[0] = paVar1->Suppressant[0].clipPlane.v[0];
     iVar2 = 1;
-    param_1->vNormal[0].v[1] = paVar1->Suppressant[0].clipPlane.v[1];
-    param_1->fDist[0] = this->m_pAI->Suppressant[0].clipPlane.v[2];
+    blockPlanes->vNormal[0].v[1] = paVar1->Suppressant[0].clipPlane.v[1];
+    blockPlanes->fDist[0] = this->m_pAI->Suppressant[0].clipPlane.v[2];
     paVar1 = this->m_pAI;
   }
   if ((paVar1->Suppressant[1].iTime != 0) && (paVar1->Suppressant[1].movementOnly != 0)) {
     iVar2 = iVar2 + 1;
-    param_1->vNormal[lVar3].v[0] = paVar1->Suppressant[1].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + lVar3 * 8 + 4) = paVar1->Suppressant[1].clipPlane.v[1];
-    param_1->fDist[lVar3] = this->m_pAI->Suppressant[1].clipPlane.v[2];
+    blockPlanes->vNormal[lVar3].v[0] = paVar1->Suppressant[1].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + lVar3 * 8 + 4) =
+         paVar1->Suppressant[1].clipPlane.v[1];
+    blockPlanes->fDist[lVar3] = this->m_pAI->Suppressant[1].clipPlane.v[2];
     lVar3 = lVar3 + 1;
     paVar1 = this->m_pAI;
   }
   if ((paVar1->Suppressant[2].iTime != 0) && (paVar1->Suppressant[2].movementOnly != 0)) {
     iVar2 = iVar2 + 1;
-    param_1->vNormal[lVar3].v[0] = paVar1->Suppressant[2].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + lVar3 * 8 + 4) = paVar1->Suppressant[2].clipPlane.v[1];
-    param_1->fDist[lVar3] = this->m_pAI->Suppressant[2].clipPlane.v[2];
+    blockPlanes->vNormal[lVar3].v[0] = paVar1->Suppressant[2].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + lVar3 * 8 + 4) =
+         paVar1->Suppressant[2].clipPlane.v[1];
+    blockPlanes->fDist[lVar3] = this->m_pAI->Suppressant[2].clipPlane.v[2];
     lVar3 = lVar3 + 1;
     paVar1 = this->m_pAI;
   }
   if ((paVar1->Suppressant[3].iTime != 0) && (paVar1->Suppressant[3].movementOnly != 0)) {
     iVar2 = iVar2 + 1;
-    param_1->vNormal[lVar3].v[0] = paVar1->Suppressant[3].clipPlane.v[0];
-    *(float *)((longlong)param_1->vNormal + lVar3 * 8 + 4) = paVar1->Suppressant[3].clipPlane.v[1];
-    param_1->fDist[lVar3] = this->m_pAI->Suppressant[3].clipPlane.v[2];
+    blockPlanes->vNormal[lVar3].v[0] = paVar1->Suppressant[3].clipPlane.v[0];
+    *(float *)((longlong)blockPlanes->vNormal + lVar3 * 8 + 4) =
+         paVar1->Suppressant[3].clipPlane.v[1];
+    blockPlanes->fDist[lVar3] = this->m_pAI->Suppressant[3].clipPlane.v[2];
   }
-  param_1->iPlaneCount = iVar2;
+  blockPlanes->iPlaneCount = iVar2;
   return iVar2;
 }
 

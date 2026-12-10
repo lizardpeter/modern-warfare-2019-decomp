@@ -116,14 +116,14 @@ void __thiscall CrankcaseAudio::Buffer::Push(Buffer *this)
 
 // 1434D4C50  Write  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/inc/core/revbuffer.h:81)
 
-void __thiscall CrankcaseAudio::Buffer::Write(Buffer *this,int param_1,float param_2)
+void __thiscall CrankcaseAudio::Buffer::Write(Buffer *this,int channel,float value)
 
 {
   int iVar1;
   
-  iVar1 = this->WriteIndex[param_1];
-  this->WriteIndex[param_1] = iVar1 + 1;
-  this->pBuffer[this->Channels * iVar1 + param_1] = param_2;
+  iVar1 = this->WriteIndex[channel];
+  this->WriteIndex[channel] = iVar1 + 1;
+  this->pBuffer[this->Channels * iVar1 + channel] = value;
   return;
 }
 
@@ -151,66 +151,66 @@ void __thiscall CrankcaseAudio::Buffer::Reset(Buffer *this)
 
 // 1434D4AC0  MergeWrite  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/inc/core/revbuffer.h:96)
 
-void __thiscall CrankcaseAudio::Buffer::MergeWrite(Buffer *this,int param_1,float param_2)
+void __thiscall CrankcaseAudio::Buffer::MergeWrite(Buffer *this,int channel,float value)
 
 {
   int iVar1;
   
-  iVar1 = this->WriteIndex[param_1];
-  this->WriteIndex[param_1] = iVar1 + 1;
-  iVar1 = this->Channels * iVar1 + param_1;
-  this->pBuffer[iVar1] = param_2 + this->pBuffer[iVar1];
+  iVar1 = this->WriteIndex[channel];
+  this->WriteIndex[channel] = iVar1 + 1;
+  iVar1 = this->Channels * iVar1 + channel;
+  this->pBuffer[iVar1] = value + this->pBuffer[iVar1];
   return;
 }
 
 
 // 1434D4800  Clear  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:99)
 
-void __thiscall CrankcaseAudio::Buffer::Clear(Buffer *this,int param_1)
+void __thiscall CrankcaseAudio::Buffer::Clear(Buffer *this,int size)
 
 {
-  if (param_1 == -1) {
-    param_1 = this->SizeOfOneChannelInFloats;
+  if (size == -1) {
+    size = this->SizeOfOneChannelInFloats;
   }
-  memset(this->pBuffer,0,(longlong)(this->Channels * param_1) << 2);
+  memset(this->pBuffer,0,(longlong)(this->Channels * size) << 2);
   return;
 }
 
 
 // 1434D4B30  Peek  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/inc/core/revbuffer.h:111)
 
-float __thiscall CrankcaseAudio::Buffer::Peek(Buffer *this,int param_1)
+float __thiscall CrankcaseAudio::Buffer::Peek(Buffer *this,int channel)
 
 {
-  return this->pBuffer[this->WriteIndex[param_1] * this->Channels + param_1];
+  return this->pBuffer[this->WriteIndex[channel] * this->Channels + channel];
 }
 
 
 // 1434D4BC0  Read  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:118)
 
-float __thiscall CrankcaseAudio::Buffer::Read(Buffer *this,int param_1)
+float __thiscall CrankcaseAudio::Buffer::Read(Buffer *this,int channel)
 
 {
   float fVar1;
   
-  fVar1 = this->pBuffer[this->Channels * this->WriteIndex[param_1] + param_1];
-  this->WriteIndex[param_1] = this->WriteIndex[param_1] + 1;
+  fVar1 = this->pBuffer[this->Channels * this->WriteIndex[channel] + channel];
+  this->WriteIndex[channel] = this->WriteIndex[channel] + 1;
   return fVar1;
 }
 
 
 // 1434D4BF0  Read  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:127)
 
-float __thiscall CrankcaseAudio::Buffer::Read(Buffer *this,int param_1,int param_2)
+float __thiscall CrankcaseAudio::Buffer::Read(Buffer *this,int channel,int index)
 
 {
-  return this->pBuffer[this->Channels * param_2 + param_1];
+  return this->pBuffer[this->Channels * index + channel];
 }
 
 
 // 1434D48E0  Merge  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:137)
 
-void __thiscall CrankcaseAudio::Buffer::Merge(Buffer *this,Buffer *param_1,int param_2)
+void __thiscall CrankcaseAudio::Buffer::Merge(Buffer *this,Buffer *otherBuffer,int count)
 
 {
   float fVar1;
@@ -226,46 +226,46 @@ void __thiscall CrankcaseAudio::Buffer::Merge(Buffer *this,Buffer *param_1,int p
     piVar6 = this->WriteIndex;
     do {
       iVar3 = 0;
-      if (3 < param_2) {
+      if (3 < count) {
         iVar4 = 2;
         do {
-          iVar2 = param_1->Channels * iVar3;
+          iVar2 = otherBuffer->Channels * iVar3;
           iVar3 = iVar3 + 4;
-          fVar1 = param_1->pBuffer[iVar2 + iVar5];
+          fVar1 = otherBuffer->pBuffer[iVar2 + iVar5];
           iVar2 = *piVar6;
           *piVar6 = iVar2 + 1;
           iVar2 = iVar2 * this->Channels + iVar5;
           this->pBuffer[iVar2] = fVar1 + this->pBuffer[iVar2];
-          fVar1 = param_1->pBuffer[(iVar4 + -1) * param_1->Channels + iVar5];
+          fVar1 = otherBuffer->pBuffer[(iVar4 + -1) * otherBuffer->Channels + iVar5];
           iVar2 = *piVar6;
           *piVar6 = iVar2 + 1;
           iVar2 = iVar2 * this->Channels + iVar5;
           this->pBuffer[iVar2] = fVar1 + this->pBuffer[iVar2];
-          fVar1 = param_1->pBuffer[iVar4 * param_1->Channels + iVar5];
+          fVar1 = otherBuffer->pBuffer[iVar4 * otherBuffer->Channels + iVar5];
           iVar2 = *piVar6;
           *piVar6 = iVar2 + 1;
           iVar2 = iVar2 * this->Channels + iVar5;
           this->pBuffer[iVar2] = fVar1 + this->pBuffer[iVar2];
           iVar2 = iVar4 + 1;
           iVar4 = iVar4 + 4;
-          fVar1 = param_1->pBuffer[iVar2 * param_1->Channels + iVar5];
+          fVar1 = otherBuffer->pBuffer[iVar2 * otherBuffer->Channels + iVar5];
           iVar2 = *piVar6;
           *piVar6 = iVar2 + 1;
           iVar2 = iVar2 * this->Channels + iVar5;
           this->pBuffer[iVar2] = fVar1 + this->pBuffer[iVar2];
-        } while (iVar3 < param_2 + -3);
+        } while (iVar3 < count + -3);
         iVar4 = this->Channels;
       }
-      if (iVar3 < param_2) {
+      if (iVar3 < count) {
         do {
-          iVar4 = param_1->Channels * iVar3;
+          iVar4 = otherBuffer->Channels * iVar3;
           iVar3 = iVar3 + 1;
-          fVar1 = param_1->pBuffer[iVar4 + iVar5];
+          fVar1 = otherBuffer->pBuffer[iVar4 + iVar5];
           iVar4 = *piVar6;
           *piVar6 = iVar4 + 1;
           iVar4 = iVar4 * this->Channels + iVar5;
           this->pBuffer[iVar4] = fVar1 + this->pBuffer[iVar4];
-        } while (iVar3 < param_2);
+        } while (iVar3 < count);
         iVar4 = this->Channels;
       }
       iVar5 = iVar5 + 1;
@@ -278,7 +278,8 @@ void __thiscall CrankcaseAudio::Buffer::Merge(Buffer *this,Buffer *param_1,int p
 
 // 1434D4870  Init  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:151)
 
-void __thiscall CrankcaseAudio::Buffer::Init(Buffer *this,int param_1,float *param_2,int param_3)
+void __thiscall
+CrankcaseAudio::Buffer::Init(Buffer *this,int channels,float *_pBuffer,int sizeOfBufferInFloats)
 
 {
   this->WriteIndex[0] = 0;
@@ -290,9 +291,9 @@ void __thiscall CrankcaseAudio::Buffer::Init(Buffer *this,int param_1,float *par
   this->WriteIndex[6] = 0;
   this->WriteIndex[7] = 0;
   this->Marker = -1;
-  this->pBuffer = param_2;
-  this->SizeOfOneChannelInFloats = param_3 / param_1;
-  this->Channels = param_1;
+  this->pBuffer = _pBuffer;
+  this->SizeOfOneChannelInFloats = sizeOfBufferInFloats / channels;
+  this->Channels = channels;
   return;
 }
 
@@ -300,7 +301,8 @@ void __thiscall CrankcaseAudio::Buffer::Init(Buffer *this,int param_1,float *par
 // 1434D46E0  Buffer  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:159)
 
 Buffer * __thiscall
-CrankcaseAudio::Buffer::Buffer(Buffer *this,Buffer *param_1,int param_2,int param_3)
+CrankcaseAudio::Buffer::Buffer
+          (Buffer *this,Buffer *other,int offsetInFloats,int sizeOfBufferInFloats)
 
 {
   int iVar1;
@@ -317,17 +319,17 @@ CrankcaseAudio::Buffer::Buffer(Buffer *this,Buffer *param_1,int param_2,int para
   this->SizeOfOneChannelInFloats = 0;
   this->Channels = 0;
   this->Marker = -1;
-  iVar1 = param_1->Channels;
+  iVar1 = other->Channels;
   this->Channels = iVar1;
-  this->SizeOfOneChannelInFloats = param_3 / iVar1;
-  this->pBuffer = param_1->pBuffer + param_2;
+  this->SizeOfOneChannelInFloats = sizeOfBufferInFloats / iVar1;
+  this->pBuffer = other->pBuffer + offsetInFloats;
   return this;
 }
 
 
 // 1434D4B00  MoveWritePointer  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbuffer.cpp:194)
 
-void __thiscall CrankcaseAudio::Buffer::MoveWritePointer(Buffer *this,int param_1)
+void __thiscall CrankcaseAudio::Buffer::MoveWritePointer(Buffer *this,int offset)
 
 {
   int iVar1;
@@ -339,7 +341,7 @@ void __thiscall CrankcaseAudio::Buffer::MoveWritePointer(Buffer *this,int param_
   iVar3 = 0;
   if (0 < this->Channels) {
     do {
-      *piVar2 = iVar1 + param_1;
+      *piVar2 = iVar1 + offset;
       piVar2 = piVar2 + 1;
       iVar3 = iVar3 + 1;
     } while (iVar3 < this->Channels);
@@ -350,28 +352,28 @@ void __thiscall CrankcaseAudio::Buffer::MoveWritePointer(Buffer *this,int param_
 
 // 1434D4770  operator=  (line unknown)
 
-Buffer * __thiscall CrankcaseAudio::Buffer::operator=(Buffer *this,Buffer *param_1)
+Buffer * __thiscall CrankcaseAudio::Buffer::operator=(Buffer *this,Buffer *__that)
 
 {
-  this->pBuffer = param_1->pBuffer;
-  this->WriteIndex[0] = param_1->WriteIndex[0];
-  this->WriteIndex[1] = param_1->WriteIndex[1];
-  this->WriteIndex[2] = param_1->WriteIndex[2];
-  this->WriteIndex[3] = param_1->WriteIndex[3];
-  this->WriteIndex[4] = param_1->WriteIndex[4];
-  this->WriteIndex[5] = param_1->WriteIndex[5];
-  this->WriteIndex[6] = param_1->WriteIndex[6];
-  this->WriteIndex[7] = param_1->WriteIndex[7];
-  this->SizeOfOneChannelInFloats = param_1->SizeOfOneChannelInFloats;
-  this->Channels = param_1->Channels;
-  this->Marker = param_1->Marker;
+  this->pBuffer = __that->pBuffer;
+  this->WriteIndex[0] = __that->WriteIndex[0];
+  this->WriteIndex[1] = __that->WriteIndex[1];
+  this->WriteIndex[2] = __that->WriteIndex[2];
+  this->WriteIndex[3] = __that->WriteIndex[3];
+  this->WriteIndex[4] = __that->WriteIndex[4];
+  this->WriteIndex[5] = __that->WriteIndex[5];
+  this->WriteIndex[6] = __that->WriteIndex[6];
+  this->WriteIndex[7] = __that->WriteIndex[7];
+  this->SizeOfOneChannelInFloats = __that->SizeOfOneChannelInFloats;
+  this->Channels = __that->Channels;
+  this->Marker = __that->Marker;
   return this;
 }
 
 
 // 1434D47D0  operator=  (line unknown)
 
-Buffer * __thiscall CrankcaseAudio::Buffer::operator=(Buffer *this,Buffer *param_1)
+Buffer * __thiscall CrankcaseAudio::Buffer::operator=(Buffer *this,Buffer *__that)
 
 {
   undefined8 uVar1;
@@ -381,20 +383,20 @@ Buffer * __thiscall CrankcaseAudio::Buffer::operator=(Buffer *this,Buffer *param
   int iVar5;
   undefined4 uVar6;
   
-  uVar1 = *(undefined8 *)param_1->WriteIndex;
-  uVar2 = *(undefined8 *)(param_1->WriteIndex + 2);
-  uVar3 = *(undefined8 *)(param_1->WriteIndex + 4);
-  this->pBuffer = param_1->pBuffer;
+  uVar1 = *(undefined8 *)__that->WriteIndex;
+  uVar2 = *(undefined8 *)(__that->WriteIndex + 2);
+  uVar3 = *(undefined8 *)(__that->WriteIndex + 4);
+  this->pBuffer = __that->pBuffer;
   *(undefined8 *)this->WriteIndex = uVar1;
   *(undefined8 *)(this->WriteIndex + 2) = uVar2;
   *(undefined8 *)(this->WriteIndex + 4) = uVar3;
-  iVar4 = param_1->SizeOfOneChannelInFloats;
-  iVar5 = param_1->Channels;
-  *(undefined8 *)(this->WriteIndex + 6) = *(undefined8 *)(param_1->WriteIndex + 6);
+  iVar4 = __that->SizeOfOneChannelInFloats;
+  iVar5 = __that->Channels;
+  *(undefined8 *)(this->WriteIndex + 6) = *(undefined8 *)(__that->WriteIndex + 6);
   this->SizeOfOneChannelInFloats = iVar4;
   this->Channels = iVar5;
-  uVar6 = *(undefined4 *)&param_1->field_0x34;
-  this->Marker = param_1->Marker;
+  uVar6 = *(undefined4 *)&__that->field_0x34;
+  this->Marker = __that->Marker;
   *(undefined4 *)&this->field_0x34 = uVar6;
   return this;
 }

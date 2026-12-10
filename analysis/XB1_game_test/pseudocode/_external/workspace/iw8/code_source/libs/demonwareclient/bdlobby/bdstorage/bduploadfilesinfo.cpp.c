@@ -18,21 +18,21 @@ bdUploadFilesInfo * __thiscall bdUploadFilesInfo::bdUploadFilesInfo(bdUploadFile
 
 bdUploadFilesInfo * __thiscall
 bdUploadFilesInfo::bdUploadFilesInfo
-          (bdUploadFilesInfo *this,char *param_1,void *param_2,uint param_3,uint param_4,
-          bdVisibility param_5)
+          (bdUploadFilesInfo *this,char *fileName,void *fileData,uint fileSize,uint version,
+          bdVisibility visibility)
 
 {
   void *pvVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  bdFileData::bdFileData(&this->m_fileData,param_2,param_3);
-  this->m_version = param_4;
-  this->m_visibility = param_5;
+  bdFileData::bdFileData(&this->m_fileData,fileData,fileSize);
+  this->m_version = version;
+  this->m_visibility = visibility;
   memset(this->m_fileName,0,0x80);
-  if (param_1 != (char *)0x0) {
-    pvVar1 = memchr(param_1,0,0x7f);
-    if ((pvVar1 == (void *)0x0) || ((ulonglong)((longlong)pvVar1 - (longlong)param_1) < 0x80)) {
-      bdStrlcpy(this->m_fileName,param_1,0x80);
+  if (fileName != (char *)0x0) {
+    pvVar1 = memchr(fileName,0,0x7f);
+    if ((pvVar1 == (void *)0x0) || ((ulonglong)((longlong)pvVar1 - (longlong)fileName) < 0x80)) {
+      bdStrlcpy(this->m_fileName,fileName,0x80);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdStorage/bdUploadFilesInfo",

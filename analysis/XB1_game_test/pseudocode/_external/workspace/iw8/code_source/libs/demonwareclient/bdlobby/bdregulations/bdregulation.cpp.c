@@ -51,18 +51,18 @@ void __thiscall bdRegulation::reset(bdRegulation *this)
 
 // 143690850  serializeToJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdregulation.cpp:30)
 
-bool __thiscall bdRegulation::serializeToJSON(bdRegulation *this,bdJSONSerializer *param_1)
+bool __thiscall bdRegulation::serializeToJSON(bdRegulation *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(json);
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeString(param_1,"name",this->m_name);
+    bVar1 = bdJSONSerializer::writeString(json,"name",this->m_name);
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeUInt64(param_1,"version",this->m_version,false);
+      bVar1 = bdJSONSerializer::writeUInt64(json,"version",this->m_version,false);
       if (bVar1) {
-        bVar1 = bdJSONSerializer::writeEndObject(param_1);
+        bVar1 = bdJSONSerializer::writeEndObject(json);
         if (bVar1) {
           return true;
         }
@@ -75,18 +75,18 @@ bool __thiscall bdRegulation::serializeToJSON(bdRegulation *this,bdJSONSerialize
 
 // 143690790  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdregulation.cpp:38)
 
-bool __thiscall bdRegulation::deserializeFromJSON(bdRegulation *this,bdJSONDeserializer *param_1)
+bool __thiscall bdRegulation::deserializeFromJSON(bdRegulation *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  bVar1 = param_1->m_type == BD_JSON_OBJECT;
+  bVar1 = json->m_type == BD_JSON_OBJECT;
   if (!bVar1) {
     return bVar1;
   }
-  bVar1 = bdJSONDeserializer::getString(param_1,"name",this->m_name,10);
+  bVar1 = bdJSONDeserializer::getString(json,"name",this->m_name,10);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getUInt64(param_1,"version",&this->m_version);
+    bVar1 = bdJSONDeserializer::getUInt64(json,"version",&this->m_version);
     if (bVar1) {
       return true;
     }

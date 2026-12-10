@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_MemDumpPrintf(char *param_1)
+void __cdecl Com_MemDumpPrintf(char *str)
 
 {
   char local_res10 [24];
@@ -28,7 +28,7 @@ void __cdecl Com_MemDumpPrintf(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  Com_vsprintf_truncate(local_418,0x400,0x400,param_1,local_res10);
+  Com_vsprintf_truncate(local_418,0x400,0x400,str,local_res10);
   Com_PrintNoFormat(0,local_418);
   return;
 }
@@ -36,7 +36,7 @@ void __cdecl Com_MemDumpPrintf(char *param_1)
 
 // 14182BA80  Com_MemDumpStatsLine  (universal/com_memory.cpp:62)
 
-void __cdecl Com_MemDumpStatsLine(char *param_1,ulong64 param_2)
+void __cdecl Com_MemDumpStatsLine(char *name,ulong64 size)
 
 {
   Com_MemDumpPrintf("%-34.34s %-10.3f\n");
@@ -151,13 +151,13 @@ void __cdecl Com_Meminfo_f(void)
 void __cdecl Mem_HunkUser_MemoryInfo_f(void)
 
 {
-  HunkUser *pHVar1;
-  bool bVar2;
-  threadId_t tVar3;
-  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar4;
+  HunkUser *user;
+  bool bVar1;
+  threadId_t tVar2;
+  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar3;
   
-  tVar3 = Sys_GetCurrentThreadId();
-  if (s_hunkUserTrackLock.writeThreadId == tVar3) {
+  tVar2 = Sys_GetCurrentThreadId();
+  if (s_hunkUserTrackLock.writeThreadId == tVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -172,44 +172,44 @@ void __cdecl Mem_HunkUser_MemoryInfo_f(void)
   }
   if (s_hunkUserTrack._1024_8_ != 0) {
     Com_Printf(0x10,"\n\nHunk Users: %zu\n");
-    pfVar4 = &s_hunkUserTrack;
+    pfVar3 = &s_hunkUserTrack;
     if ((s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0) {
       do {
-        pHVar1 = *(HunkUser **)pfVar4;
-        Mem_HunkUser_CheckIsValid(pHVar1);
-        if ((HunkUser *)pHVar1->reserveEnd < pHVar1) {
+        user = *(HunkUser **)pfVar3;
+        Mem_HunkUser_CheckIsValid(user);
+        if ((HunkUser *)user->reserveEnd < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19c,
                              ASSERT_TYPE_ASSERT,
                              "(user.reserveEnd >= reinterpret_cast<uintptr_t>( &user ))","%s");
         }
-        if ((HunkUser *)pHVar1->commitEnd < pHVar1) {
+        if ((HunkUser *)user->commitEnd < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19d,
                              ASSERT_TYPE_ASSERT,
                              "(user.commitEnd >= reinterpret_cast<uintptr_t>( &user ))","%s");
         }
-        if ((HunkUser *)pHVar1->pos < pHVar1) {
+        if ((HunkUser *)user->pos < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19e,
                              ASSERT_TYPE_ASSERT,"(user.pos >= reinterpret_cast<uintptr_t>( &user ))"
                              ,"%s");
         }
         Com_Printf(0x10,"\t%7zu/%7zu KB committed : 0x%p : %s\n");
-        pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                  *)&pfVar4->field_0x8;
-      } while (pfVar4 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+        pfVar3 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                  *)&pfVar3->field_0x8;
+      } while (pfVar3 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                           *)(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8));
     }
     Com_Printf(0x10,"\nTotal committed: %7zu/%7zu KB\n\n");
-    bVar2 = Sys_IsMainThread();
-    if ((bVar2) && (pfVar4 = &s_hunkUserTrack, (s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0)
+    bVar1 = Sys_IsMainThread();
+    if ((bVar1) && (pfVar3 = &s_hunkUserTrack, (s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0)
        ) {
       do {
-        IWMem_DumpAllocatorProfile(*(IWMemID *)(*(longlong *)pfVar4 + 0x30));
-        pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                  *)&pfVar4->field_0x8;
-      } while (pfVar4 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+        IWMem_DumpAllocatorProfile(*(IWMemID *)(*(longlong *)pfVar3 + 0x30));
+        pfVar3 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                  *)&pfVar3->field_0x8;
+      } while (pfVar3 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                           *)(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8));
     }
   }
@@ -246,7 +246,7 @@ void __cdecl Com_MemDumpInit(void)
 
 // 14182BBE0  DebugWipe  (universal/com_memory.cpp:200)
 
-void __cdecl DebugWipe(void *param_1,ulong64 param_2)
+void __cdecl DebugWipe(void *mem,ulong64 size)
 
 {
   undefined1 *puVar1;
@@ -258,31 +258,31 @@ void __cdecl DebugWipe(void *param_1,ulong64 param_2)
   ulonglong uVar7;
   
   uVar6 = 0;
-  uVar3 = (ulonglong)((uint)param_1 & 3);
+  uVar3 = (ulonglong)((uint)mem & 3);
   uVar7 = uVar6;
-  if ((((ulonglong)param_1 & 3) != 0) && (uVar2 = 4 - uVar3, uVar7 = param_2, uVar2 < param_2)) {
+  if ((((ulonglong)mem & 3) != 0) && (uVar2 = 4 - uVar3, uVar7 = size, uVar2 < size)) {
     uVar7 = uVar2;
   }
   uVar2 = uVar6;
   if (uVar7 != 0) {
     do {
       uVar4 = (ulonglong)((int)uVar2 + 1);
-      *(undefined1 *)param_1 = *(undefined1 *)((longlong)&g_DebugWipe_magic + uVar2 + uVar3);
-      param_1 = (void *)((longlong)param_1 + 1);
+      *(undefined1 *)mem = *(undefined1 *)((longlong)&g_DebugWipe_magic + uVar2 + uVar3);
+      mem = (void *)((longlong)mem + 1);
       uVar2 = uVar4;
     } while (uVar4 != uVar7);
   }
-  uVar7 = param_2 - uVar7;
+  uVar7 = size - uVar7;
   uVar2 = uVar7 & 0xfffffffc;
-  puVar5 = (undefined4 *)(uVar2 + (longlong)param_1);
+  puVar5 = (undefined4 *)(uVar2 + (longlong)mem);
   uVar3 = uVar2 + 3 >> 2;
-  if (puVar5 < param_1) {
+  if (puVar5 < mem) {
     uVar3 = uVar6;
   }
   if (uVar3 != 0) {
     for (; uVar3 != 0; uVar3 = uVar3 - 1) {
-      *(undefined4 *)param_1 = 0x7fbadfad;
-      param_1 = (undefined4 *)((longlong)param_1 + 4);
+      *(undefined4 *)mem = 0x7fbadfad;
+      mem = (undefined4 *)((longlong)mem + 4);
     }
   }
   if (uVar7 != uVar2) {

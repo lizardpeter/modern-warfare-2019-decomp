@@ -5,8 +5,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uint __cdecl
-hkcdTriangleUtil::isDegenerate
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkSimdFloat32 *param_4)
+hkcdTriangleUtil::isDegenerate(hkVector4f *a,hkVector4f *b,hkVector4f *c,hkSimdFloat32 *tolerance)
 
 {
   undefined1 auVar1 [16];
@@ -26,16 +25,16 @@ hkcdTriangleUtil::isDegenerate
   float fStack_74;
   float fStack_70;
   
-  auVar1 = *(undefined1 (*) [16])(param_4->m_real).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(tolerance->m_real).m128_f32;
   if (auVar1._0_4_ < 0.0) {
     uVar8 = 0;
   }
   else {
-    _Var2 = param_1->m_quad;
-    _Var3 = param_2->m_quad;
+    _Var2 = a->m_quad;
+    _Var3 = b->m_quad;
     auVar7 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var3);
     auVar13 = vshufps_avx(auVar7,auVar7,0xc9);
-    _Var4 = param_3->m_quad;
+    _Var4 = c->m_quad;
     auVar9 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var4);
     auVar11._0_4_ = auVar13._0_4_ * auVar9._0_4_;
     auVar11._4_4_ = auVar13._4_4_ * auVar9._4_4_;
@@ -98,8 +97,7 @@ hkcdTriangleUtil::isDegenerate
 
 void __cdecl
 hkcdTriangleUtil::calcBarycentricCoordinates
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          hkVector4f *param_5)
+          (hkVector4f *vP,hkVector4f *vA,hkVector4f *vB,hkVector4f *vC,hkVector4f *result)
 
 {
   __m128 _Var1;
@@ -134,10 +132,10 @@ hkcdTriangleUtil::calcBarycentricCoordinates
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)local_e8;
-  _Var1 = param_2->m_quad;
-  _Var2 = param_1->m_quad;
-  _Var3 = param_3->m_quad;
-  _Var4 = param_4->m_quad;
+  _Var1 = vA->m_quad;
+  _Var2 = vP->m_quad;
+  _Var3 = vB->m_quad;
+  _Var4 = vC->m_quad;
   auVar23 = vsubps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var2);
   auVar24 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var2);
   auVar16 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var2);
@@ -251,7 +249,7 @@ hkcdTriangleUtil::calcBarycentricCoordinates
                                            (longlong)
                                            hkVector4Comparison_maskToFirstIndexElseNeg1[uVar15 & 7]
                                            * 0x10),auVar13);
-    param_5->m_quad = _Var1;
+    result->m_quad = _Var1;
   }
   else {
     auVar13 = vrcpps_avx(auVar14);
@@ -260,10 +258,10 @@ hkcdTriangleUtil::calcBarycentricCoordinates
     auVar16._8_4_ = auVar14._8_4_ * auVar13._8_4_;
     auVar16._12_4_ = auVar14._12_4_ * auVar13._12_4_;
     auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar16);
-    (param_5->m_quad).m128_f32[0] = auVar14._0_4_ * auVar13._0_4_ * auVar25._0_4_;
-    (param_5->m_quad).m128_f32[1] = auVar14._4_4_ * auVar13._4_4_ * auVar25._4_4_;
-    (param_5->m_quad).m128_f32[2] = auVar14._8_4_ * auVar13._8_4_ * auVar25._8_4_;
-    (param_5->m_quad).m128_f32[3] = auVar14._12_4_ * auVar13._12_4_ * auVar25._12_4_;
+    (result->m_quad).m128_f32[0] = auVar14._0_4_ * auVar13._0_4_ * auVar25._0_4_;
+    (result->m_quad).m128_f32[1] = auVar14._4_4_ * auVar13._4_4_ * auVar25._4_4_;
+    (result->m_quad).m128_f32[2] = auVar14._8_4_ * auVar13._8_4_ * auVar25._8_4_;
+    (result->m_quad).m128_f32[3] = auVar14._12_4_ * auVar13._12_4_ * auVar25._12_4_;
   }
   return;
 }
@@ -273,8 +271,7 @@ hkcdTriangleUtil::calcBarycentricCoordinates
 
 void __cdecl
 hkcdTriangleUtil::calcBarycentricCoordinatesDeprecated
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          hkVector4f *param_5)
+          (hkVector4f *pos,hkVector4f *t0,hkVector4f *t1,hkVector4f *t2,hkVector4f *result)
 
 {
   __m128 _Var1;
@@ -291,9 +288,9 @@ hkcdTriangleUtil::calcBarycentricCoordinatesDeprecated
   float fVar12;
   float fVar13;
   
-  _Var1 = param_3->m_quad;
-  _Var2 = param_4->m_quad;
-  auVar6 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var1);
+  _Var1 = t1->m_quad;
+  _Var2 = t2->m_quad;
+  auVar6 = vsubps_avx((undefined1  [16])t0->m_quad,(undefined1  [16])_Var1);
   auVar7 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var1);
   auVar3 = vdpps_avx(auVar6,auVar6,0x7f);
   auVar4 = vdpps_avx(auVar7,auVar7,0x7f);
@@ -304,38 +301,38 @@ hkcdTriangleUtil::calcBarycentricCoordinatesDeprecated
   fVar8 = fVar9 * fVar12 - fVar13 * fVar13;
   fVar10 = 0.0;
   if (fVar8 <= 0.0) {
-    auVar4 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var2);
+    auVar4 = vsubps_avx((undefined1  [16])t0->m_quad,(undefined1  [16])_Var2);
     auVar3 = vdpps_avx(auVar4,auVar4,0x7f);
     fVar8 = auVar3._0_4_;
     if (fVar12 < fVar9) {
       if (fVar9 <= fVar8) {
-        auVar3 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])_Var2);
+        auVar3 = vsubps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])_Var2);
         auVar3 = vdpps_avx(auVar3,auVar4,0x7f);
         fVar10 = auVar3._0_4_ / fVar8;
         fVar9 = 1.0 - fVar10;
-        (param_5->m_quad).m128_f32[1] = 0.0;
+        (result->m_quad).m128_f32[1] = 0.0;
         goto LAB_142dcdf14;
       }
-      auVar3 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])_Var1);
+      auVar3 = vsubps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])_Var1);
       auVar3 = vdpps_avx(auVar3,auVar7,0x7f);
       fVar9 = auVar3._0_4_ / fVar9;
       fVar8 = 1.0 - fVar9;
     }
     else {
       if (fVar12 <= fVar8) {
-        (param_5->m_quad).m128_f32[1] = 0.0;
+        (result->m_quad).m128_f32[1] = 0.0;
         if (fVar8 <= 0.0) {
           fVar9 = 0.0;
         }
         else {
-          auVar3 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_4->m_quad);
+          auVar3 = vsubps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])t2->m_quad);
           auVar3 = vdpps_avx(auVar3,auVar4,0x7f);
           fVar10 = auVar3._0_4_ / fVar8;
           fVar9 = 1.0 - fVar10;
         }
         goto LAB_142dcdf14;
       }
-      auVar3 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])_Var1);
+      auVar3 = vsubps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])_Var1);
       auVar3 = vdpps_avx(auVar3,auVar6,0x7f);
       fVar10 = auVar3._0_4_ / fVar12;
       fVar8 = 1.0 - fVar10;
@@ -343,7 +340,7 @@ hkcdTriangleUtil::calcBarycentricCoordinatesDeprecated
     }
   }
   else {
-    auVar4 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])param_1->m_quad);
+    auVar4 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])pos->m_quad);
     auVar3 = vdpps_avx(auVar4,auVar6,0x7f);
     fVar11 = 1.0 / fVar8;
     auVar4 = vdpps_avx(auVar4,auVar7,0x7f);
@@ -353,10 +350,10 @@ hkcdTriangleUtil::calcBarycentricCoordinatesDeprecated
     fVar9 = fVar9 * fVar11;
     fVar10 = fVar10 * fVar11;
   }
-  (param_5->m_quad).m128_f32[1] = fVar8;
+  (result->m_quad).m128_f32[1] = fVar8;
 LAB_142dcdf14:
-  (param_5->m_quad).m128_f32[0] = fVar10;
-  (param_5->m_quad).m128_f32[2] = fVar9;
+  (result->m_quad).m128_f32[0] = fVar10;
+  (result->m_quad).m128_f32[2] = fVar9;
   return;
 }
 
@@ -371,8 +368,8 @@ LAB_142dcdf14:
 
 int __cdecl
 hkcdTriangleUtil::clipWithPlane
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          hkSimdFloat32 *param_5,hkVector4f *param_6)
+          (hkVector4f *a,hkVector4f *b,hkVector4f *c,hkVector4f *plane,hkSimdFloat32 *tolerance,
+          hkVector4f *edgesOut)
 
 {
   __m128 _Var1;
@@ -412,10 +409,10 @@ hkcdTriangleUtil::clipWithPlane
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)&local_a8;
-  _Var1 = param_4->m_quad;
-  afVar2 = *(float (*) [4])(param_1->m_quad).m128_f32;
-  local_88 = param_3->m_quad;
-  local_98 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  _Var1 = plane->m_quad;
+  afVar2 = *(float (*) [4])(a->m_quad).m128_f32;
+  local_88 = c->m_quad;
+  local_98 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
   auVar13 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])local_88,0x7f);
   fVar3 = auVar14._0_4_;
@@ -442,7 +439,7 @@ hkcdTriangleUtil::clipWithPlane
   auVar13._0_8_ = auVar14._0_8_ & 0x7fffffff7fffffff;
   auVar13._8_4_ = auVar14._8_4_ & 0x7fffffff;
   auVar13._12_4_ = auVar14._12_4_ & 0x7fffffff;
-  auVar13 = vcmpps_avx(auVar13,(undefined1  [16])param_5->m_real,1);
+  auVar13 = vcmpps_avx(auVar13,(undefined1  [16])tolerance->m_real,1);
   auVar17._0_4_ = ~auVar13._0_4_ & auVar14._0_4_;
   auVar17._4_4_ = ~auVar13._4_4_ & auVar14._4_4_;
   auVar17._8_4_ = ~auVar13._8_4_ & auVar14._8_4_;
@@ -455,22 +452,22 @@ hkcdTriangleUtil::clipWithPlane
   uVar10 = (((uVar12 & 1) * 2 | uVar10 & 1) * 3 + ((int)uVar10 >> 1 & 1U | uVar12 & 2)) * 3 +
            (((int)uVar10 >> 1 & 2U | uVar12 & 4) >> 1);
   if (uVar10 == 0) {
-    *(float (*) [4])(param_6->m_quad).m128_f32 = afVar2;
-    uVar7 = (param_2->m_quad).m128_u64[1];
-    param_6[1].m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
-    param_6[1].m_quad.m128_u64[1] = uVar7;
-    uVar7 = (param_2->m_quad).m128_u64[1];
-    param_6[2].m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
-    param_6[2].m_quad.m128_u64[1] = uVar7;
-    uVar7 = (param_3->m_quad).m128_u64[1];
-    param_6[3].m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
-    param_6[3].m_quad.m128_u64[1] = uVar7;
-    uVar7 = (param_3->m_quad).m128_u64[1];
-    param_6[4].m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
-    param_6[4].m_quad.m128_u64[1] = uVar7;
-    uVar7 = (param_1->m_quad).m128_u64[1];
-    param_6[5].m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
-    param_6[5].m_quad.m128_u64[1] = uVar7;
+    *(float (*) [4])(edgesOut->m_quad).m128_f32 = afVar2;
+    uVar7 = (b->m_quad).m128_u64[1];
+    edgesOut[1].m_quad.m128_u64[0] = (b->m_quad).m128_u64[0];
+    edgesOut[1].m_quad.m128_u64[1] = uVar7;
+    uVar7 = (b->m_quad).m128_u64[1];
+    edgesOut[2].m_quad.m128_u64[0] = (b->m_quad).m128_u64[0];
+    edgesOut[2].m_quad.m128_u64[1] = uVar7;
+    uVar7 = (c->m_quad).m128_u64[1];
+    edgesOut[3].m_quad.m128_u64[0] = (c->m_quad).m128_u64[0];
+    edgesOut[3].m_quad.m128_u64[1] = uVar7;
+    uVar7 = (c->m_quad).m128_u64[1];
+    edgesOut[4].m_quad.m128_u64[0] = (c->m_quad).m128_u64[0];
+    edgesOut[4].m_quad.m128_u64[1] = uVar7;
+    uVar7 = (a->m_quad).m128_u64[1];
+    edgesOut[5].m_quad.m128_u64[0] = (a->m_quad).m128_u64[0];
+    edgesOut[5].m_quad.m128_u64[1] = uVar7;
     iVar8 = 3;
   }
   else if ((uVar10 == 0xd) || (uVar10 == 0x1a)) {
@@ -518,11 +515,11 @@ hkcdTriangleUtil::clipWithPlane
     fStack_4c = auVar13._12_4_ * auVar14._12_4_ + local_98._12_4_;
     uVar7 = *(ulong64 *)((longlong)&local_a8 + uVar9 + 8);
     iVar8 = 1;
-    (param_6->m_quad).m128_u64[0] = *(ulong64 *)((longlong)&local_a8 + uVar9);
-    (param_6->m_quad).m128_u64[1] = uVar7;
+    (edgesOut->m_quad).m128_u64[0] = *(ulong64 *)((longlong)&local_a8 + uVar9);
+    (edgesOut->m_quad).m128_u64[1] = uVar7;
     uVar7 = *(ulong64 *)((longlong)&local_a8 + uVar11 * 0x10 + 8);
-    param_6[1].m_quad.m128_u64[0] = (&local_a8)[uVar11].m128_u64[0];
-    param_6[1].m_quad.m128_u64[1] = uVar7;
+    edgesOut[1].m_quad.m128_u64[0] = (&local_a8)[uVar11].m128_u64[0];
+    edgesOut[1].m_quad.m128_u64[1] = uVar7;
   }
   return iVar8;
 }
@@ -533,8 +530,7 @@ hkcdTriangleUtil::clipWithPlane
 
 uint __cdecl
 hkcdTriangleUtil::checkForFlatConvexQuad
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          float param_5)
+          (hkVector4f *a,hkVector4f *b,hkVector4f *c,hkVector4f *d,float tolerance)
 
 {
   __m128 _Var1;
@@ -557,10 +553,10 @@ hkcdTriangleUtil::checkForFlatConvexQuad
   float fVar18;
   undefined1 auVar19 [16];
   
-  _Var1 = param_3->m_quad;
-  _Var2 = param_4->m_quad;
-  _Var3 = param_1->m_quad;
-  auVar14 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var3);
+  _Var1 = c->m_quad;
+  _Var2 = d->m_quad;
+  _Var3 = a->m_quad;
+  auVar14 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])_Var3);
   auVar4 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var3);
   auVar8 = vshufps_avx(auVar14,auVar14,0xc9);
   auVar9._0_4_ = auVar8._0_4_ * auVar4._0_4_;
@@ -599,7 +595,7 @@ hkcdTriangleUtil::checkForFlatConvexQuad
        (float)(~auVar12._12_4_ & (uint)(auVar15._12_4_ * fVar18 * (float)0x3f000000));
   auVar12 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var2);
   auVar12 = vdpps_avx(auVar12,auVar13,0x7f);
-  if (ABS(auVar12._0_4_) <= param_5) {
+  if (ABS(auVar12._0_4_) <= tolerance) {
     auVar15 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var3);
     auVar12 = vshufps_avx(auVar4,auVar4,0xc9);
     auVar10._0_4_ = auVar12._0_4_ * auVar15._0_4_;
@@ -626,7 +622,7 @@ hkcdTriangleUtil::checkForFlatConvexQuad
       auVar8._12_4_ = auVar9._12_4_ * auVar14._12_4_;
       auVar8 = vsubps_avx(auVar8,auVar11);
       auVar12 = vshufps_avx(auVar4,auVar4,0xc9);
-      auVar9 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var1);
+      auVar9 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])_Var1);
       auVar6 = vshufps_avx(auVar9,auVar9,0xc9);
       auVar15._0_4_ = auVar6._0_4_ * auVar4._0_4_;
       auVar15._4_4_ = auVar6._4_4_ * auVar4._4_4_;

@@ -2,7 +2,7 @@
 
 // 14276E540  SND_RvDelayInit  (snd/com_snd_radverb.cpp:41)
 
-void __cdecl SND_RvDelayInit(snd_rv_state_simd *param_1,uint param_2)
+void __cdecl SND_RvDelayInit(snd_rv_state_simd *state,uint values)
 
 {
   int iVar1;
@@ -31,7 +31,7 @@ void __cdecl SND_RvDelayInit(snd_rv_state_simd *param_1,uint param_2)
   int iVar24;
   bool bVar25;
   
-  bVar25 = param_2 == 0;
+  bVar25 = values == 0;
   iVar1 = 0x59f;
   if (bVar25) {
     iVar1 = 0x95;
@@ -117,152 +117,152 @@ void __cdecl SND_RvDelayInit(snd_rv_state_simd *param_1,uint param_2)
     iVar17 = 0x2ef;
   }
   iVar12 = 0x443;
-  if (param_2 == 0) {
+  if (values == 0) {
     iVar12 = 0x241;
   }
   iVar11 = 0x38f;
-  if (param_2 == 0) {
+  if (values == 0) {
     iVar11 = 0x1a5;
   }
   iVar10 = 0x24b;
-  if (param_2 == 0) {
+  if (values == 0) {
     iVar10 = 0x3ad;
   }
-  param_1->earlyReflectionDelayBase[0][0] = iVar10;
-  param_1->earlyReflectionDelayBase[0][1] = iVar1;
-  param_1->earlyReflectionDelayBase[0][2] = iVar2;
-  param_1->earlyReflectionDelayBase[0][3] = iVar3;
-  param_1->earlyReflectionDelayBase[1][0] = iVar4;
-  param_1->earlyReflectionDelayBase[1][1] = iVar5;
-  param_1->earlyReflectionDelayBase[1][2] = iVar11;
-  param_1->earlyReflectionDelayBase[1][3] = iVar12;
-  param_1->earlyReflectionDelayBase[2][0] = iVar17;
-  param_1->earlyReflectionDelayBase[2][1] = iVar18;
-  param_1->earlyReflectionDelayBase[2][2] = iVar19;
-  param_1->earlyReflectionDelayBase[2][3] = iVar20;
-  param_1->earlyReflectionDelayBase[3][0] = iVar13;
-  param_1->earlyReflectionDelayBase[3][1] = iVar16;
-  param_1->earlyReflectionDelayBase[3][2] = iVar15;
-  param_1->earlyReflectionDelayBase[3][3] = iVar14;
-  param_1->lateReflectionDelayBase[0][0] = iVar23;
-  param_1->lateReflectionDelayBase[0][1] = iVar24;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 0) + 8) = 0;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 0) + 0xc) = 0;
-  param_1->lateReflectionDelayBase[1][0] = iVar21;
-  param_1->lateReflectionDelayBase[1][1] = iVar22;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 1) + 8) = 0;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 1) + 0xc) = 0;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 2) + 0) = 0;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 2) + 4) = 0;
-  param_1->lateReflectionDelayBase[2][2] = iVar9;
-  param_1->lateReflectionDelayBase[2][3] = iVar8;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 3) + 0) = 0;
-  *(int *)((longlong)(param_1->lateReflectionDelayBase + 3) + 4) = 0;
-  param_1->lateReflectionDelayBase[3][2] = iVar7;
-  param_1->lateReflectionDelayBase[3][3] = iVar6;
+  state->earlyReflectionDelayBase[0][0] = iVar10;
+  state->earlyReflectionDelayBase[0][1] = iVar1;
+  state->earlyReflectionDelayBase[0][2] = iVar2;
+  state->earlyReflectionDelayBase[0][3] = iVar3;
+  state->earlyReflectionDelayBase[1][0] = iVar4;
+  state->earlyReflectionDelayBase[1][1] = iVar5;
+  state->earlyReflectionDelayBase[1][2] = iVar11;
+  state->earlyReflectionDelayBase[1][3] = iVar12;
+  state->earlyReflectionDelayBase[2][0] = iVar17;
+  state->earlyReflectionDelayBase[2][1] = iVar18;
+  state->earlyReflectionDelayBase[2][2] = iVar19;
+  state->earlyReflectionDelayBase[2][3] = iVar20;
+  state->earlyReflectionDelayBase[3][0] = iVar13;
+  state->earlyReflectionDelayBase[3][1] = iVar16;
+  state->earlyReflectionDelayBase[3][2] = iVar15;
+  state->earlyReflectionDelayBase[3][3] = iVar14;
+  state->lateReflectionDelayBase[0][0] = iVar23;
+  state->lateReflectionDelayBase[0][1] = iVar24;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 0) + 8) = 0;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 0) + 0xc) = 0;
+  state->lateReflectionDelayBase[1][0] = iVar21;
+  state->lateReflectionDelayBase[1][1] = iVar22;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 1) + 8) = 0;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 1) + 0xc) = 0;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 2) + 0) = 0;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 2) + 4) = 0;
+  state->lateReflectionDelayBase[2][2] = iVar9;
+  state->lateReflectionDelayBase[2][3] = iVar8;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 3) + 0) = 0;
+  *(int *)((longlong)(state->lateReflectionDelayBase + 3) + 4) = 0;
+  state->lateReflectionDelayBase[3][2] = iVar7;
+  state->lateReflectionDelayBase[3][3] = iVar6;
   return;
 }
 
 
 // 14276F720  SND_RvParamsDefault  (snd/com_snd_radverb.cpp:119)
 
-void __cdecl SND_RvParamsDefault(snd_rv_params *param_1)
+void __cdecl SND_RvParamsDefault(snd_rv_params *params)
 
 {
-  param_1->fade = false;
-  param_1->earlyLpf = 0.0;
-  param_1->lateLpf = 0.0;
-  param_1->inputLpf = 0.0;
-  param_1->dampLpf = 0.0;
-  param_1->fadeTimeStamp = 0;
-  param_1->earlySize = 1.0;
-  param_1->lateSize = 1.0;
-  param_1->diffusion = 0.5;
-  param_1->delayMatrix = 0;
-  param_1->wallReflect = 0.5;
-  param_1->dryGain = 0.0;
-  param_1->earlyTime = 0.8;
-  param_1->lateTime = 0.8;
-  param_1->earlyGain = 1.0;
-  param_1->lateGain = 1.0;
-  param_1->lateGainProx = 1.0;
-  param_1->returnGain = 1.0;
-  param_1->frameRate = 48000.0;
-  param_1->rearLevel = 1.0;
+  params->fade = false;
+  params->earlyLpf = 0.0;
+  params->lateLpf = 0.0;
+  params->inputLpf = 0.0;
+  params->dampLpf = 0.0;
+  params->fadeTimeStamp = 0;
+  params->earlySize = 1.0;
+  params->lateSize = 1.0;
+  params->diffusion = 0.5;
+  params->delayMatrix = 0;
+  params->wallReflect = 0.5;
+  params->dryGain = 0.0;
+  params->earlyTime = 0.8;
+  params->lateTime = 0.8;
+  params->earlyGain = 1.0;
+  params->lateGain = 1.0;
+  params->lateGainProx = 1.0;
+  params->returnGain = 1.0;
+  params->frameRate = 48000.0;
+  params->rearLevel = 1.0;
   return;
 }
 
 
 // 14276F9E0  SND_RvValidateRange  (snd/com_snd_radverb.cpp:144)
 
-float __cdecl SND_RvValidateRange(float param_1,float param_2,float param_3)
+float __cdecl SND_RvValidateRange(float value,float min,float max)
 
 {
   float fVar1;
   
-  if (((uint)param_1 & 0x7f800000) == 0x7f800000) {
+  if (((uint)value & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( value ))","%s");
   }
-  if (param_1 < param_2) {
+  if (value < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"( ( value >= min ) )","( value ) = %g");
   }
-  if (param_3 < param_1) {
+  if (max < value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"( ( value <= max ) )","( value ) = %g");
   }
-  fVar1 = I_fclamp(param_1,param_2,param_3);
+  fVar1 = I_fclamp(value,min,max);
   return fVar1;
 }
 
 
 // 14276F7A0  SND_RvParamsValidate  (snd/com_snd_radverb.cpp:153)
 
-void __cdecl SND_RvParamsValidate(snd_rv_params *param_1)
+void __cdecl SND_RvParamsValidate(snd_rv_params *params)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
+  float max;
+  float max_00;
   
-  fVar3 = 1.0;
-  fVar1 = SND_RvValidateRange(param_1->earlyTime,0.0,1.0);
-  param_1->earlyTime = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->lateTime,0.0,fVar3);
-  fVar2 = 4.0;
-  param_1->lateTime = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->earlyGain,0.0,4.0);
-  param_1->earlyGain = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->lateGain,0.0,fVar2);
-  param_1->lateGain = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->lateGainProx,0.0,fVar2);
-  param_1->lateGainProx = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->returnGain,0.0,fVar2);
-  param_1->returnGain = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->earlyLpf,0.0,fVar3);
-  param_1->earlyLpf = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->lateLpf,0.0,fVar3);
-  param_1->lateLpf = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->inputLpf,0.0,fVar3);
-  param_1->inputLpf = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->dampLpf,0.0,fVar3);
-  param_1->dampLpf = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->wallReflect,0.0,fVar3);
-  param_1->wallReflect = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->dryGain,0.0,fVar3);
-  param_1->dryGain = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->earlySize,0.1,16.0);
-  param_1->earlySize = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->lateSize,0.1,16.0);
-  param_1->lateSize = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->diffusion,0.0,fVar3);
-  param_1->diffusion = fVar1;
-  fVar1 = SND_RvValidateRange(param_1->rearLevel,0.0,fVar3);
-  param_1->rearLevel = fVar1;
+  max_00 = 1.0;
+  fVar1 = SND_RvValidateRange(params->earlyTime,0.0,1.0);
+  params->earlyTime = fVar1;
+  fVar1 = SND_RvValidateRange(params->lateTime,0.0,max_00);
+  max = 4.0;
+  params->lateTime = fVar1;
+  fVar1 = SND_RvValidateRange(params->earlyGain,0.0,4.0);
+  params->earlyGain = fVar1;
+  fVar1 = SND_RvValidateRange(params->lateGain,0.0,max);
+  params->lateGain = fVar1;
+  fVar1 = SND_RvValidateRange(params->lateGainProx,0.0,max);
+  params->lateGainProx = fVar1;
+  fVar1 = SND_RvValidateRange(params->returnGain,0.0,max);
+  params->returnGain = fVar1;
+  fVar1 = SND_RvValidateRange(params->earlyLpf,0.0,max_00);
+  params->earlyLpf = fVar1;
+  fVar1 = SND_RvValidateRange(params->lateLpf,0.0,max_00);
+  params->lateLpf = fVar1;
+  fVar1 = SND_RvValidateRange(params->inputLpf,0.0,max_00);
+  params->inputLpf = fVar1;
+  fVar1 = SND_RvValidateRange(params->dampLpf,0.0,max_00);
+  params->dampLpf = fVar1;
+  fVar1 = SND_RvValidateRange(params->wallReflect,0.0,max_00);
+  params->wallReflect = fVar1;
+  fVar1 = SND_RvValidateRange(params->dryGain,0.0,max_00);
+  params->dryGain = fVar1;
+  fVar1 = SND_RvValidateRange(params->earlySize,0.1,16.0);
+  params->earlySize = fVar1;
+  fVar1 = SND_RvValidateRange(params->lateSize,0.1,16.0);
+  params->lateSize = fVar1;
+  fVar1 = SND_RvValidateRange(params->diffusion,0.0,max_00);
+  params->diffusion = fVar1;
+  fVar1 = SND_RvValidateRange(params->rearLevel,0.0,max_00);
+  params->rearLevel = fVar1;
   return;
 }
 
@@ -272,7 +272,7 @@ void __cdecl SND_RvParamsValidate(snd_rv_params *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_UpdateRvState(snd_rv_params *param_1,snd_rv_state_simd *param_2)
+void __cdecl SND_UpdateRvState(snd_rv_params *params,snd_rv_state_simd *state)
 
 {
   float fVar1;
@@ -300,38 +300,38 @@ void __cdecl SND_UpdateRvState(snd_rv_params *param_1,snd_rv_state_simd *param_2
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_c8;
   Sys_ProfBeginNamedEvent(0xff00ff,"SND_UpdateRvState");
-  (param_2->params).frameRate = param_1->frameRate;
-  if (param_1->frameRate <= 1000.0) {
+  (state->params).frameRate = params->frameRate;
+  if (params->frameRate <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(params->frameRate > 1000.0f)","%s");
   }
-  if (100000.0 <= param_1->frameRate) {
+  if (100000.0 <= params->frameRate) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(params->frameRate < 100000.0f)","%s");
   }
-  (param_2->params).earlyTime = param_1->earlyTime;
-  (param_2->params).lateTime = param_1->lateTime;
-  (param_2->params).earlyGain = param_1->earlyGain;
-  fVar1 = param_1->lateGain;
-  (param_2->params).lateGain = fVar1;
-  (param_2->params).lateGainProx = fVar1 * param_1->lateGainProx;
-  (param_2->params).returnGain = param_1->returnGain;
-  (param_2->params).earlyLpf = param_1->earlyLpf;
-  (param_2->params).lateLpf = param_1->lateLpf;
-  (param_2->params).inputLpf = param_1->inputLpf;
-  (param_2->params).dampLpf = param_1->dampLpf;
-  (param_2->params).wallReflect = param_1->wallReflect;
-  (param_2->params).dryGain = param_1->dryGain;
-  (param_2->params).diffusion = param_1->diffusion;
-  (param_2->params).earlySize = param_1->earlySize;
-  (param_2->params).lateSize = param_1->lateSize;
-  (param_2->params).rearLevel = param_1->rearLevel;
-  uVar8 = param_1->delayMatrix;
-  (param_2->params).delayMatrix = uVar8;
-  SND_RvDelayInit(param_2,uVar8);
-  auVar14 = ZEXT464((uint)((param_2->params).diffusion * 1.5707964));
+  (state->params).earlyTime = params->earlyTime;
+  (state->params).lateTime = params->lateTime;
+  (state->params).earlyGain = params->earlyGain;
+  fVar1 = params->lateGain;
+  (state->params).lateGain = fVar1;
+  (state->params).lateGainProx = fVar1 * params->lateGainProx;
+  (state->params).returnGain = params->returnGain;
+  (state->params).earlyLpf = params->earlyLpf;
+  (state->params).lateLpf = params->lateLpf;
+  (state->params).inputLpf = params->inputLpf;
+  (state->params).dampLpf = params->dampLpf;
+  (state->params).wallReflect = params->wallReflect;
+  (state->params).dryGain = params->dryGain;
+  (state->params).diffusion = params->diffusion;
+  (state->params).earlySize = params->earlySize;
+  (state->params).lateSize = params->lateSize;
+  (state->params).rearLevel = params->rearLevel;
+  uVar8 = params->delayMatrix;
+  (state->params).delayMatrix = uVar8;
+  SND_RvDelayInit(state,uVar8);
+  auVar14 = ZEXT464((uint)((state->params).diffusion * 1.5707964));
   __libm_sse2_sincosf_();
   auVar13 = auVar14._0_16_;
   auVar6 = vshufps_avx(auVar13,auVar13,1);
@@ -364,14 +364,14 @@ void __cdecl SND_UpdateRvState(snd_rv_params *param_1,snd_rv_state_simd *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( db ))","%s");
   }
-  param_2->lateReflectionCoefs[0].v = _Var2;
-  param_2->lateReflectionCoefs[1].v = fVar3.v;
-  param_2->lateReflectionCoefs[2].v = fVar4.v;
-  param_2->lateReflectionCoefs[3].v = fVar5.v;
+  state->lateReflectionCoefs[0].v = _Var2;
+  state->lateReflectionCoefs[1].v = fVar3.v;
+  state->lateReflectionCoefs[2].v = fVar4.v;
+  state->lateReflectionCoefs[3].v = fVar5.v;
   uVar8 = 0;
   puVar11 = local_90;
   do {
-    auVar16 = vmaxss_avx(ZEXT416((uint)(((param_2->params).wallReflect - 1.0) * (float)uVar8 *
+    auVar16 = vmaxss_avx(ZEXT416((uint)(((state->params).wallReflect - 1.0) * (float)uVar8 *
                                         0.35355338 + 0.70710677)),ZEXT816(0) << 0x20);
     *puVar11 = auVar16._0_4_;
     if ((auVar16._0_4_ & 0x7f800000) == 0x7f800000) {
@@ -394,18 +394,18 @@ void __cdecl SND_UpdateRvState(snd_rv_params *param_1,snd_rv_state_simd *param_2
   fVar3.v = (__m128)vinsertps_avx(auVar17,ZEXT416(local_90[2]),0x30);
   fVar4.v = (__m128)vinsertps_avx(auVar18,ZEXT416(local_90[3]),0x30);
   fVar5.v = (__m128)vinsertps_avx(auVar19,ZEXT416(local_90[0]),0x30);
-  param_2->earlyReflectionCoefs[0].v = _Var2;
-  param_2->earlyReflectionCoefs[1].v = fVar3.v;
-  param_2->earlyReflectionCoefs[2].v = fVar4.v;
-  param_2->earlyReflectionCoefs[3].v = fVar5.v;
-  paiVar9 = param_2->earlyReflectionDelays;
+  state->earlyReflectionCoefs[0].v = _Var2;
+  state->earlyReflectionCoefs[1].v = fVar3.v;
+  state->earlyReflectionCoefs[2].v = fVar4.v;
+  state->earlyReflectionCoefs[3].v = fVar5.v;
+  paiVar9 = state->earlyReflectionDelays;
   lVar10 = 4;
   do {
     lVar12 = 4;
     do {
-      iVar7 = (int)((float)paiVar9[0x15][0] * param_1->earlySize);
+      iVar7 = (int)((float)paiVar9[0x15][0] * params->earlySize);
       (*paiVar9)[0] = iVar7;
-      paiVar9[8][0] = (int)((float)paiVar9[0x19][0] * param_1->lateSize);
+      paiVar9[8][0] = (int)((float)paiVar9[0x19][0] * params->lateSize);
       if (0x7fff < iVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0x100,
@@ -432,7 +432,7 @@ void __cdecl SND_UpdateRvState(snd_rv_params *param_1,snd_rv_state_simd *param_2
 
 // 14276F170  SND_RvFrameParam  (snd/com_snd_radverb.cpp:368)
 
-void __cdecl SND_RvFrameParam(snd_rv_params *param_1,snd_rv_state_simd *param_2,float *param_3)
+void __cdecl SND_RvFrameParam(snd_rv_params *params,snd_rv_state_simd *state,float *panMatrix)
 
 {
   undefined8 uVar1;
@@ -441,110 +441,110 @@ void __cdecl SND_RvFrameParam(snd_rv_params *param_1,snd_rv_state_simd *param_2,
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
+  float max;
   
-  fVar7 = 1.0;
+  max = 1.0;
   fVar6 = 0.0;
-  fVar4 = SND_RvValidateRange(param_1->earlyTime,0.0,1.0);
-  param_1->earlyTime = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->lateTime,0.0,fVar7);
+  fVar4 = SND_RvValidateRange(params->earlyTime,0.0,1.0);
+  params->earlyTime = fVar4;
+  fVar4 = SND_RvValidateRange(params->lateTime,0.0,max);
   fVar5 = 4.0;
-  param_1->lateTime = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->earlyGain,0.0,4.0);
-  param_1->earlyGain = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->lateGain,0.0,fVar5);
-  param_1->lateGain = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->lateGainProx,0.0,fVar5);
-  param_1->lateGainProx = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->returnGain,0.0,fVar5);
-  param_1->returnGain = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->earlyLpf,0.0,fVar7);
-  param_1->earlyLpf = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->lateLpf,0.0,fVar7);
-  param_1->lateLpf = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->inputLpf,0.0,fVar7);
-  param_1->inputLpf = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->dampLpf,0.0,fVar7);
-  param_1->dampLpf = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->wallReflect,0.0,fVar7);
-  param_1->wallReflect = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->dryGain,0.0,fVar7);
-  param_1->dryGain = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->earlySize,0.1,16.0);
-  param_1->earlySize = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->lateSize,0.1,16.0);
-  param_1->lateSize = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->diffusion,0.0,fVar7);
-  param_1->diffusion = fVar4;
-  fVar4 = SND_RvValidateRange(param_1->rearLevel,0.0,fVar7);
-  param_1->rearLevel = fVar4;
-  if (param_2->fadeTimeStamp != param_1->fadeTimeStamp) {
-    param_2->fadeTimeStamp = param_1->fadeTimeStamp;
-    if (param_1->fade == false) {
-      memset(param_2->prevPan,0,0x100);
-      param_2->fadeVol = 1.0;
-      param_2->fadeRate = 0.0;
-      SND_UpdateRvState(param_1,param_2);
-      param_2->isCurrent = true;
+  params->lateTime = fVar4;
+  fVar4 = SND_RvValidateRange(params->earlyGain,0.0,4.0);
+  params->earlyGain = fVar4;
+  fVar4 = SND_RvValidateRange(params->lateGain,0.0,fVar5);
+  params->lateGain = fVar4;
+  fVar4 = SND_RvValidateRange(params->lateGainProx,0.0,fVar5);
+  params->lateGainProx = fVar4;
+  fVar4 = SND_RvValidateRange(params->returnGain,0.0,fVar5);
+  params->returnGain = fVar4;
+  fVar4 = SND_RvValidateRange(params->earlyLpf,0.0,max);
+  params->earlyLpf = fVar4;
+  fVar4 = SND_RvValidateRange(params->lateLpf,0.0,max);
+  params->lateLpf = fVar4;
+  fVar4 = SND_RvValidateRange(params->inputLpf,0.0,max);
+  params->inputLpf = fVar4;
+  fVar4 = SND_RvValidateRange(params->dampLpf,0.0,max);
+  params->dampLpf = fVar4;
+  fVar4 = SND_RvValidateRange(params->wallReflect,0.0,max);
+  params->wallReflect = fVar4;
+  fVar4 = SND_RvValidateRange(params->dryGain,0.0,max);
+  params->dryGain = fVar4;
+  fVar4 = SND_RvValidateRange(params->earlySize,0.1,16.0);
+  params->earlySize = fVar4;
+  fVar4 = SND_RvValidateRange(params->lateSize,0.1,16.0);
+  params->lateSize = fVar4;
+  fVar4 = SND_RvValidateRange(params->diffusion,0.0,max);
+  params->diffusion = fVar4;
+  fVar4 = SND_RvValidateRange(params->rearLevel,0.0,max);
+  params->rearLevel = fVar4;
+  if (state->fadeTimeStamp != params->fadeTimeStamp) {
+    state->fadeTimeStamp = params->fadeTimeStamp;
+    if (params->fade == false) {
+      memset(state->prevPan,0,0x100);
+      state->fadeVol = 1.0;
+      state->fadeRate = 0.0;
+      SND_UpdateRvState(params,state);
+      state->isCurrent = true;
     }
     else {
-      param_2->fadeRate = -2048.0 / param_1->frameRate;
-      param_2->isCurrent = false;
+      state->fadeRate = -2048.0 / params->frameRate;
+      state->isCurrent = false;
     }
   }
-  fVar4 = param_2->fadeRate;
+  fVar4 = state->fadeRate;
   if (fVar4 != fVar6) {
-    fVar5 = param_2->fadeVol;
+    fVar5 = state->fadeVol;
     if (fVar5 == fVar6) {
-      SND_UpdateRvState(param_1,param_2);
-      fVar5 = param_2->fadeVol;
-      fVar4 = param_2->fadeRate;
-      param_2->isCurrent = true;
+      SND_UpdateRvState(params,state);
+      fVar5 = state->fadeVol;
+      fVar4 = state->fadeRate;
+      state->isCurrent = true;
     }
     fVar5 = fVar4 + fVar5;
-    param_2->fadeVol = fVar5;
+    state->fadeVol = fVar5;
     if (fVar6 <= fVar5) {
-      if (fVar7 <= fVar5) {
-        param_2->fadeVol = 1.0;
-        param_2->fadeRate = 0.0;
+      if (max <= fVar5) {
+        state->fadeVol = 1.0;
+        state->fadeRate = 0.0;
       }
     }
     else {
-      param_2->fadeRate = -fVar4;
-      param_2->fadeVol = 0.0;
+      state->fadeRate = -fVar4;
+      state->fadeVol = 0.0;
     }
   }
-  if (param_2->isCurrent != false) {
+  if (state->isCurrent != false) {
     lVar3 = 2;
-    pfVar2 = param_2->newPan;
+    pfVar2 = state->newPan;
     do {
-      uVar1 = *(undefined8 *)(param_3 + 2);
-      *(undefined8 *)pfVar2 = *(undefined8 *)param_3;
+      uVar1 = *(undefined8 *)(panMatrix + 2);
+      *(undefined8 *)pfVar2 = *(undefined8 *)panMatrix;
       *(undefined8 *)(pfVar2 + 2) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 6);
-      *(undefined8 *)(pfVar2 + 4) = *(undefined8 *)(param_3 + 4);
+      uVar1 = *(undefined8 *)(panMatrix + 6);
+      *(undefined8 *)(pfVar2 + 4) = *(undefined8 *)(panMatrix + 4);
       *(undefined8 *)(pfVar2 + 6) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 10);
-      *(undefined8 *)(pfVar2 + 8) = *(undefined8 *)(param_3 + 8);
+      uVar1 = *(undefined8 *)(panMatrix + 10);
+      *(undefined8 *)(pfVar2 + 8) = *(undefined8 *)(panMatrix + 8);
       *(undefined8 *)(pfVar2 + 10) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 0xe);
-      *(undefined8 *)(pfVar2 + 0xc) = *(undefined8 *)(param_3 + 0xc);
+      uVar1 = *(undefined8 *)(panMatrix + 0xe);
+      *(undefined8 *)(pfVar2 + 0xc) = *(undefined8 *)(panMatrix + 0xc);
       *(undefined8 *)(pfVar2 + 0xe) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 0x12);
-      *(undefined8 *)(pfVar2 + 0x10) = *(undefined8 *)(param_3 + 0x10);
+      uVar1 = *(undefined8 *)(panMatrix + 0x12);
+      *(undefined8 *)(pfVar2 + 0x10) = *(undefined8 *)(panMatrix + 0x10);
       *(undefined8 *)(pfVar2 + 0x12) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 0x16);
-      *(undefined8 *)(pfVar2 + 0x14) = *(undefined8 *)(param_3 + 0x14);
+      uVar1 = *(undefined8 *)(panMatrix + 0x16);
+      *(undefined8 *)(pfVar2 + 0x14) = *(undefined8 *)(panMatrix + 0x14);
       *(undefined8 *)(pfVar2 + 0x16) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 0x1a);
-      *(undefined8 *)(pfVar2 + 0x18) = *(undefined8 *)(param_3 + 0x18);
+      uVar1 = *(undefined8 *)(panMatrix + 0x1a);
+      *(undefined8 *)(pfVar2 + 0x18) = *(undefined8 *)(panMatrix + 0x18);
       *(undefined8 *)(pfVar2 + 0x1a) = uVar1;
-      uVar1 = *(undefined8 *)(param_3 + 0x1e);
-      *(undefined8 *)(pfVar2 + 0x1c) = *(undefined8 *)(param_3 + 0x1c);
+      uVar1 = *(undefined8 *)(panMatrix + 0x1e);
+      *(undefined8 *)(pfVar2 + 0x1c) = *(undefined8 *)(panMatrix + 0x1c);
       *(undefined8 *)(pfVar2 + 0x1e) = uVar1;
       lVar3 = lVar3 + -1;
       pfVar2 = pfVar2 + 0x20;
-      param_3 = param_3 + 0x20;
+      panMatrix = panMatrix + 0x20;
     } while (lVar3 != 0);
   }
   return;
@@ -553,41 +553,41 @@ void __cdecl SND_RvFrameParam(snd_rv_params *param_1,snd_rv_state_simd *param_2,
 
 // 14276F5B0  SND_RvInit  (snd/com_snd_radverb.cpp:419)
 
-void __cdecl SND_RvInit(snd_rv_state_simd *param_1,float *param_2)
+void __cdecl SND_RvInit(snd_rv_state_simd *state,float *delayLine)
 
 {
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)state & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_radverb.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(reinterpret_cast< uintptr_t >( state ) % 16 == 0)","%s")
     ;
   }
-  memset(param_1,0,0x140);
-  memset(&(param_1->params).fade,0,0xdc);
-  memset(&param_1->isCurrent,0,600);
-  param_1->delayLine = param_2;
-  memset(param_2,0,0x80000);
-  (param_1->params).fade = false;
-  (param_1->params).earlySize = 1.0;
-  (param_1->params).lateSize = 1.0;
-  (param_1->params).diffusion = 0.5;
-  (param_1->params).delayMatrix = 0;
-  (param_1->params).wallReflect = 0.5;
-  (param_1->params).dryGain = 0.0;
-  (param_1->params).earlyTime = 0.8;
-  (param_1->params).lateTime = 0.8;
-  (param_1->params).earlyGain = 1.0;
-  (param_1->params).earlyLpf = 0.0;
-  (param_1->params).lateLpf = 0.0;
-  (param_1->params).lateGain = 1.0;
-  (param_1->params).lateGainProx = 1.0;
-  (param_1->params).returnGain = 1.0;
-  (param_1->params).inputLpf = 0.0;
-  (param_1->params).dampLpf = 0.0;
-  (param_1->params).frameRate = 48000.0;
-  (param_1->params).rearLevel = 1.0;
-  (param_1->params).fadeTimeStamp = 0;
-  SND_UpdateRvState(&param_1->params,param_1);
+  memset(state,0,0x140);
+  memset(&(state->params).fade,0,0xdc);
+  memset(&state->isCurrent,0,600);
+  state->delayLine = delayLine;
+  memset(delayLine,0,0x80000);
+  (state->params).fade = false;
+  (state->params).earlySize = 1.0;
+  (state->params).lateSize = 1.0;
+  (state->params).diffusion = 0.5;
+  (state->params).delayMatrix = 0;
+  (state->params).wallReflect = 0.5;
+  (state->params).dryGain = 0.0;
+  (state->params).earlyTime = 0.8;
+  (state->params).lateTime = 0.8;
+  (state->params).earlyGain = 1.0;
+  (state->params).earlyLpf = 0.0;
+  (state->params).lateLpf = 0.0;
+  (state->params).lateGain = 1.0;
+  (state->params).lateGainProx = 1.0;
+  (state->params).returnGain = 1.0;
+  (state->params).inputLpf = 0.0;
+  (state->params).dampLpf = 0.0;
+  (state->params).frameRate = 48000.0;
+  (state->params).rearLevel = 1.0;
+  (state->params).fadeTimeStamp = 0;
+  SND_UpdateRvState(&state->params,state);
   return;
 }
 
@@ -601,8 +601,8 @@ void __cdecl SND_RvInit(snd_rv_state_simd *param_1,float *param_2)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float *param_4,
-           float *param_5,float *param_6,float *param_7,float *param_8)
+SND_RvFrame(snd_rv_params *params,snd_rv_state_simd *state,uint count,float *inLF,float *inRF,
+           float *inLS,float *inRS,float *newPan)
 
 {
   float fVar1;
@@ -723,8 +723,8 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_258;
   Sys_ProfBeginNamedEvent(0xff00ff,"SND_RvFrame");
-  SND_RvFrameParam(param_1,param_2,param_8);
-  pfVar28 = &param_2->earlyLpfState;
+  SND_RvFrameParam(params,state,newPan);
+  pfVar28 = &state->earlyLpfState;
   lVar30 = 4;
   while( true ) {
     if ((pfVar28[-1].v.m128_u32[0] & 0x7f800000) == 0x7f800000) {
@@ -752,72 +752,72 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
     pfVar28 = (float4 *)((longlong)&pfVar28->v + 4);
     lVar30 = lVar30 + -1;
     if (lVar30 == 0) {
-      fVar1 = (param_2->params).inputLpf;
+      fVar1 = (state->params).inputLpf;
       auVar59._4_4_ = fVar1;
       auVar59._0_4_ = fVar1;
       auVar59._8_4_ = fVar1;
       auVar59._12_4_ = fVar1;
-      fVar2 = (param_2->params).lateLpf;
+      fVar2 = (state->params).lateLpf;
       auVar60._4_4_ = fVar2;
       auVar60._0_4_ = fVar2;
       auVar60._8_4_ = fVar2;
       auVar60._12_4_ = fVar2;
-      fVar3 = (param_2->params).earlyLpf;
+      fVar3 = (state->params).earlyLpf;
       auVar61._4_4_ = fVar3;
       auVar61._0_4_ = fVar3;
       auVar61._8_4_ = fVar3;
       auVar61._12_4_ = fVar3;
-      fVar4 = (param_2->params).dampLpf;
+      fVar4 = (state->params).dampLpf;
       auVar62._4_4_ = fVar4;
       auVar62._0_4_ = fVar4;
       auVar62._8_4_ = fVar4;
       auVar62._12_4_ = fVar4;
-      uVar36 = (ulonglong)param_3;
-      pfVar16 = param_2->delayLine;
-      uVar34 = param_2->delayIndex;
-      fVar5 = (param_2->params).dryGain;
-      fVar6 = (param_2->params).earlyGain;
-      fVar7 = (param_2->params).returnGain;
-      fVar8 = (param_2->params).lateGainProx;
-      auVar63 = *(undefined1 (*) [16])(param_2->dampLpfState).v.m128_f32;
+      uVar36 = (ulonglong)count;
+      pfVar16 = state->delayLine;
+      uVar34 = state->delayIndex;
+      fVar5 = (state->params).dryGain;
+      fVar6 = (state->params).earlyGain;
+      fVar7 = (state->params).returnGain;
+      fVar8 = (state->params).lateGainProx;
+      auVar63 = *(undefined1 (*) [16])(state->dampLpfState).v.m128_f32;
       auVar17 = vsubps_avx((undefined1  [16])g_one.v,auVar59);
       auVar60 = vsubps_avx((undefined1  [16])g_one.v,auVar60);
-      fVar9 = (param_2->params).earlyTime;
+      fVar9 = (state->params).earlyTime;
       auVar61 = vsubps_avx((undefined1  [16])g_one.v,auVar61);
-      fVar10 = (param_2->params).lateTime;
+      fVar10 = (state->params).lateTime;
       auVar62 = vsubps_avx((undefined1  [16])g_one.v,auVar62);
-      local_1c8 = *(undefined8 *)&(param_2->lateLpfState).v;
-      uStack_1c0 = *(undefined8 *)((longlong)&(param_2->lateLpfState).v + 8);
-      auVar38 = ZEXT416((uint)(param_2->params).rearLevel);
+      local_1c8 = *(undefined8 *)&(state->lateLpfState).v;
+      uStack_1c0 = *(undefined8 *)((longlong)&(state->lateLpfState).v + 8);
+      auVar38 = ZEXT416((uint)(state->params).rearLevel);
       auVar59 = vinsertps_avx(___xmm_3f800000000000003f80000000000000,auVar38,0);
       auVar59 = vinsertps_avx(auVar59,auVar38,0x20);
-      local_208 = *(undefined8 *)&(param_2->earlyLpfState).v;
-      uStack_200 = *(undefined8 *)((longlong)&(param_2->earlyLpfState).v + 8);
-      local_1d8 = *(undefined8 *)&(param_2->inputLpfState).v;
-      uStack_1d0 = *(undefined8 *)((longlong)&(param_2->inputLpfState).v + 8);
-      if (param_3 != 0) {
-        local_1e8 = param_2->earlyReflectionCoefs[0].v.m128_f32[0];
-        fStack_1e4 = param_2->earlyReflectionCoefs[0].v.m128_f32[1];
-        uVar26 = *(undefined8 *)&param_2->earlyReflectionCoefs[0].v;
-        fVar18 = param_2->earlyReflectionCoefs[0].v.m128_f32[2];
-        fVar19 = param_2->earlyReflectionCoefs[0].v.m128_f32[3];
-        local_1f8 = param_2->earlyReflectionCoefs[1].v.m128_f32[0];
-        fStack_1f4 = param_2->earlyReflectionCoefs[1].v.m128_f32[1];
-        uVar27 = *(undefined8 *)&param_2->earlyReflectionCoefs[1].v;
-        fVar20 = param_2->earlyReflectionCoefs[1].v.m128_f32[2];
-        fVar21 = param_2->earlyReflectionCoefs[1].v.m128_f32[3];
-        fVar22 = param_2->earlyReflectionCoefs[2].v.m128_f32[0];
-        fVar23 = param_2->earlyReflectionCoefs[2].v.m128_f32[1];
-        fVar24 = param_2->earlyReflectionCoefs[2].v.m128_f32[2];
-        fVar25 = param_2->earlyReflectionCoefs[2].v.m128_f32[3];
-        lVar30 = (longlong)param_6 - (longlong)param_5;
-        lVar11 = (longlong)param_7 - (longlong)param_5;
-        lVar35 = (longlong)param_4 - (longlong)param_5;
+      local_208 = *(undefined8 *)&(state->earlyLpfState).v;
+      uStack_200 = *(undefined8 *)((longlong)&(state->earlyLpfState).v + 8);
+      local_1d8 = *(undefined8 *)&(state->inputLpfState).v;
+      uStack_1d0 = *(undefined8 *)((longlong)&(state->inputLpfState).v + 8);
+      if (count != 0) {
+        local_1e8 = state->earlyReflectionCoefs[0].v.m128_f32[0];
+        fStack_1e4 = state->earlyReflectionCoefs[0].v.m128_f32[1];
+        uVar26 = *(undefined8 *)&state->earlyReflectionCoefs[0].v;
+        fVar18 = state->earlyReflectionCoefs[0].v.m128_f32[2];
+        fVar19 = state->earlyReflectionCoefs[0].v.m128_f32[3];
+        local_1f8 = state->earlyReflectionCoefs[1].v.m128_f32[0];
+        fStack_1f4 = state->earlyReflectionCoefs[1].v.m128_f32[1];
+        uVar27 = *(undefined8 *)&state->earlyReflectionCoefs[1].v;
+        fVar20 = state->earlyReflectionCoefs[1].v.m128_f32[2];
+        fVar21 = state->earlyReflectionCoefs[1].v.m128_f32[3];
+        fVar22 = state->earlyReflectionCoefs[2].v.m128_f32[0];
+        fVar23 = state->earlyReflectionCoefs[2].v.m128_f32[1];
+        fVar24 = state->earlyReflectionCoefs[2].v.m128_f32[2];
+        fVar25 = state->earlyReflectionCoefs[2].v.m128_f32[3];
+        lVar30 = (longlong)inLS - (longlong)inRF;
+        lVar11 = (longlong)inRS - (longlong)inRF;
+        lVar35 = (longlong)inLF - (longlong)inRF;
         uVar33 = uVar34;
         do {
           lVar31 = 4;
           lVar29 = 0;
-          piVar32 = param_2->earlyReflectionDelays[0] + 2;
+          piVar32 = state->earlyReflectionDelays[0] + 2;
           do {
             auVar38 = vinsertps_avx(ZEXT416((uint)pfVar16[uVar33 - (*(int (*) [4])(piVar32 + -2))[0]
                                                           & 0x7fff]),
@@ -862,10 +862,10 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
           auVar45._8_4_ = fVar24 * fStack_140;
           auVar45._12_4_ = fVar25 * fStack_13c;
           auVar43 = vhaddps_avx(auVar45,auVar45);
-          auVar46._0_4_ = local_138 * param_2->earlyReflectionCoefs[3].v.m128_f32[0];
-          auVar46._4_4_ = fStack_134 * param_2->earlyReflectionCoefs[3].v.m128_f32[1];
-          auVar46._8_4_ = fStack_130 * param_2->earlyReflectionCoefs[3].v.m128_f32[2];
-          auVar46._12_4_ = fStack_12c * param_2->earlyReflectionCoefs[3].v.m128_f32[3];
+          auVar46._0_4_ = local_138 * state->earlyReflectionCoefs[3].v.m128_f32[0];
+          auVar46._4_4_ = fStack_134 * state->earlyReflectionCoefs[3].v.m128_f32[1];
+          auVar46._8_4_ = fStack_130 * state->earlyReflectionCoefs[3].v.m128_f32[2];
+          auVar46._12_4_ = fStack_12c * state->earlyReflectionCoefs[3].v.m128_f32[3];
           auVar44 = vhaddps_avx(auVar46,auVar46);
           auVar38 = vhaddps_avx(auVar38,auVar38);
           auVar39 = vhaddps_avx(auVar39,auVar39);
@@ -880,25 +880,25 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
           fVar42 = fVar3 * uStack_200._4_4_ + auVar38._12_4_ * auVar61._12_4_ * fVar9;
           local_208 = CONCAT44(fVar40,fVar37);
           uStack_200 = CONCAT44(fVar42,fVar41);
-          auVar38._0_4_ = local_128 * param_2->lateReflectionCoefs[0].v.m128_f32[0];
-          auVar38._4_4_ = fStack_124 * param_2->lateReflectionCoefs[0].v.m128_f32[1];
-          auVar38._8_4_ = fStack_120 * param_2->lateReflectionCoefs[0].v.m128_f32[2];
-          auVar38._12_4_ = fStack_11c * param_2->lateReflectionCoefs[0].v.m128_f32[3];
+          auVar38._0_4_ = local_128 * state->lateReflectionCoefs[0].v.m128_f32[0];
+          auVar38._4_4_ = fStack_124 * state->lateReflectionCoefs[0].v.m128_f32[1];
+          auVar38._8_4_ = fStack_120 * state->lateReflectionCoefs[0].v.m128_f32[2];
+          auVar38._12_4_ = fStack_11c * state->lateReflectionCoefs[0].v.m128_f32[3];
           auVar38 = vhaddps_avx(auVar38,auVar38);
-          auVar47._0_4_ = local_118 * param_2->lateReflectionCoefs[1].v.m128_f32[0];
-          auVar47._4_4_ = fStack_114 * param_2->lateReflectionCoefs[1].v.m128_f32[1];
-          auVar47._8_4_ = fStack_110 * param_2->lateReflectionCoefs[1].v.m128_f32[2];
-          auVar47._12_4_ = fStack_10c * param_2->lateReflectionCoefs[1].v.m128_f32[3];
-          auVar39._0_4_ = param_2->lateReflectionCoefs[2].v.m128_f32[0] * local_108;
-          auVar39._4_4_ = param_2->lateReflectionCoefs[2].v.m128_f32[1] * fStack_104;
-          auVar39._8_4_ = param_2->lateReflectionCoefs[2].v.m128_f32[2] * fStack_100;
-          auVar39._12_4_ = param_2->lateReflectionCoefs[2].v.m128_f32[3] * fStack_fc;
+          auVar47._0_4_ = local_118 * state->lateReflectionCoefs[1].v.m128_f32[0];
+          auVar47._4_4_ = fStack_114 * state->lateReflectionCoefs[1].v.m128_f32[1];
+          auVar47._8_4_ = fStack_110 * state->lateReflectionCoefs[1].v.m128_f32[2];
+          auVar47._12_4_ = fStack_10c * state->lateReflectionCoefs[1].v.m128_f32[3];
+          auVar39._0_4_ = state->lateReflectionCoefs[2].v.m128_f32[0] * local_108;
+          auVar39._4_4_ = state->lateReflectionCoefs[2].v.m128_f32[1] * fStack_104;
+          auVar39._8_4_ = state->lateReflectionCoefs[2].v.m128_f32[2] * fStack_100;
+          auVar39._12_4_ = state->lateReflectionCoefs[2].v.m128_f32[3] * fStack_fc;
           auVar39 = vhaddps_avx(auVar39,auVar39);
           auVar43 = vhaddps_avx(auVar47,auVar47);
-          auVar48._0_4_ = param_2->lateReflectionCoefs[3].v.m128_f32[0] * local_f8;
-          auVar48._4_4_ = param_2->lateReflectionCoefs[3].v.m128_f32[1] * fStack_f4;
-          auVar48._8_4_ = param_2->lateReflectionCoefs[3].v.m128_f32[2] * fStack_f0;
-          auVar48._12_4_ = param_2->lateReflectionCoefs[3].v.m128_f32[3] * fStack_ec;
+          auVar48._0_4_ = state->lateReflectionCoefs[3].v.m128_f32[0] * local_f8;
+          auVar48._4_4_ = state->lateReflectionCoefs[3].v.m128_f32[1] * fStack_f4;
+          auVar48._8_4_ = state->lateReflectionCoefs[3].v.m128_f32[2] * fStack_f0;
+          auVar48._12_4_ = state->lateReflectionCoefs[3].v.m128_f32[3] * fStack_ec;
           auVar44 = vhaddps_avx(auVar48,auVar48);
           auVar38 = vhaddps_avx(auVar38,auVar38);
           auVar43 = vhaddps_avx(auVar43,auVar43);
@@ -920,10 +920,10 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
           fVar50 = (auVar38._4_4_ * -1.0 + auVar39._4_4_) * 0.70710677;
           fVar51 = (auVar38._8_4_ * -1.0 + auVar39._8_4_) * 0.70710677;
           fVar52 = (auVar38._12_4_ * 1.0 + auVar39._12_4_) * 0.70710677;
-          auVar38 = vinsertps_avx(ZEXT416(*(uint *)((longlong)param_5 + lVar35)),
-                                  ZEXT416(*(uint *)(lVar11 + (longlong)param_5)),0x10);
-          auVar38 = vinsertps_avx(auVar38,ZEXT416((uint)*param_5),0x20);
-          auVar38 = vinsertps_avx(auVar38,ZEXT416(*(uint *)(lVar30 + (longlong)param_5)),0x30);
+          auVar38 = vinsertps_avx(ZEXT416(*(uint *)((longlong)inRF + lVar35)),
+                                  ZEXT416(*(uint *)(lVar11 + (longlong)inRF)),0x10);
+          auVar38 = vinsertps_avx(auVar38,ZEXT416((uint)*inRF),0x20);
+          auVar38 = vinsertps_avx(auVar38,ZEXT416(*(uint *)(lVar30 + (longlong)inRF)),0x30);
           local_198 = auVar17._0_4_;
           fStack_194 = auVar17._4_4_;
           fStack_190 = auVar17._8_4_;
@@ -957,14 +957,14 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
           auVar57._12_4_ =
                (fVar6 * fVar42 + fVar52 * fVar8 + fVar56 * fVar5) * auVar59._12_4_ * fVar7;
           uVar34 = uVar33 + 1 & 0x7fff;
-          *(float *)(lVar30 + (longlong)param_5) = auVar57._0_4_;
+          *(float *)(lVar30 + (longlong)inRF) = auVar57._0_4_;
           fVar37 = (float)vextractps_avx(auVar57,1);
-          *param_5 = fVar37;
+          *inRF = fVar37;
           uVar15 = vextractps_avx(auVar57,2);
-          *(undefined4 *)(lVar11 + (longlong)param_5) = uVar15;
+          *(undefined4 *)(lVar11 + (longlong)inRF) = uVar15;
           uVar15 = vextractps_avx(auVar57,3);
-          *(undefined4 *)((longlong)param_5 + lVar35) = uVar15;
-          param_5 = param_5 + 1;
+          *(undefined4 *)((longlong)inRF + lVar35) = uVar15;
+          inRF = inRF + 1;
           pfVar16[(int)uVar33] = auVar58._0_4_;
           fVar37 = (float)vextractps_avx(auVar58,1);
           pfVar16[(longlong)(int)uVar33 + 0x8000] = fVar37;
@@ -980,14 +980,14 @@ SND_RvFrame(snd_rv_params *param_1,snd_rv_state_simd *param_2,uint param_3,float
           uVar33 = uVar34;
         } while (uVar36 != 0);
       }
-      *(undefined8 *)&(param_2->inputLpfState).v = local_1d8;
-      *(undefined8 *)((longlong)&(param_2->inputLpfState).v + 8) = uStack_1d0;
-      *(undefined8 *)&(param_2->earlyLpfState).v = local_208;
-      *(undefined8 *)((longlong)&(param_2->earlyLpfState).v + 8) = uStack_200;
-      param_2->delayIndex = uVar34;
-      *(undefined8 *)&(param_2->lateLpfState).v = local_1c8;
-      *(undefined8 *)((longlong)&(param_2->lateLpfState).v + 8) = uStack_1c0;
-      *(undefined1 (*) [16])(param_2->dampLpfState).v.m128_f32 = auVar63;
+      *(undefined8 *)&(state->inputLpfState).v = local_1d8;
+      *(undefined8 *)((longlong)&(state->inputLpfState).v + 8) = uStack_1d0;
+      *(undefined8 *)&(state->earlyLpfState).v = local_208;
+      *(undefined8 *)((longlong)&(state->earlyLpfState).v + 8) = uStack_200;
+      state->delayIndex = uVar34;
+      *(undefined8 *)&(state->lateLpfState).v = local_1c8;
+      *(undefined8 *)((longlong)&(state->lateLpfState).v + 8) = uStack_1c0;
+      *(undefined1 (*) [16])(state->dampLpfState).v.m128_f32 = auVar63;
       Sys_ProfEndNamedEvent();
       return;
     }

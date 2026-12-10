@@ -2,7 +2,8 @@
 
 // 1436968C0  formatPath<char_[20]>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.inl:14)
 
-bool __thiscall bdRESTURI::formatPath<char_[20]>(bdRESTURI *this,char *param_1,char (*param_2) [20])
+bool __thiscall
+bdRESTURI::formatPath<char_[20]>(bdRESTURI *this,char *formatString,char (*arg0) [20])
 
 {
   bool bVar1;
@@ -14,9 +15,9 @@ bool __thiscall bdRESTURI::formatPath<char_[20]>(bdRESTURI *this,char *param_1,c
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_10 = param_1;
+  local_10 = formatString;
   appendNextBlock(this,&local_10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_10);
@@ -44,8 +45,8 @@ bool __thiscall bdRESTURI::formatPath<char_[20]>(bdRESTURI *this,char *param_1,c
 bdObjectStoreListPublisherObjectsByCategoryRequest * __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::
 bdObjectStoreListPublisherObjectsByCategoryRequest
-          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *param_1,char *param_2,
-          char *param_3,uint param_4,char *param_5)
+          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *context,char *publisher,
+          char *category,uint limit,char *pageToken)
 
 {
   int in_stack_00000038;
@@ -64,7 +65,7 @@ bdObjectStoreListPublisherObjectsByCategoryRequest
   *(undefined ***)
    (this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x1d8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
-  init(this,param_1,param_2,param_3,param_4,param_5);
+  init(this,context,publisher,category,limit,pageToken);
   return this;
 }
 
@@ -74,8 +75,8 @@ bdObjectStoreListPublisherObjectsByCategoryRequest
 bdObjectStoreListPublisherObjectsByCategoryRequest * __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::
 bdObjectStoreListPublisherObjectsByCategoryRequest
-          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *param_1,char *param_2,
-          char *param_3,char *param_4,uint param_5,char *param_6)
+          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *client,char *context,
+          char *publisher,char *category,uint limit,char *pageToken)
 
 {
   int in_stack_00000040;
@@ -94,7 +95,7 @@ bdObjectStoreListPublisherObjectsByCategoryRequest
   *(undefined ***)
    (this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x1d8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
-  init(this,param_2,param_3,param_4,param_5,param_6);
+  init(this,context,publisher,category,limit,pageToken);
   return this;
 }
 
@@ -104,8 +105,8 @@ bdObjectStoreListPublisherObjectsByCategoryRequest
 bool __thiscall
 bdRESTURI::
 formatPath<char_[20],bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char (*param_2) [20],bdDummyArg *param_3,
-          bdDummyArg *param_4,bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char (*arg0) [20],bdDummyArg *arg1,bdDummyArg *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -113,17 +114,17 @@ formatPath<char_[20],bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDu
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_3);
+  operator<<(this,arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_4);
+  operator<<(this,arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -142,18 +143,18 @@ formatPath<char_[20],bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDu
 
 void __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::init
-          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *param_1,char *param_2,
-          char *param_3,uint param_4,char *param_5)
+          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,char *context,char *publisher,
+          char *category,uint limit,char *pageToken)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  pvVar1 = memchr(param_2,0,0x14);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  pvVar1 = memchr(publisher,0,0x14);
   uVar2 = 0x14;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_2;
+    uVar2 = (longlong)pvVar1 - (longlong)publisher;
   }
   bdHandleAssert(uVar2 < 0x14,
                  "(bdStrnlen(publisher, BD_OBJECTSTORE_MAX_PUBLISHER_LENGTH) < BD_OBJECTSTORE_MAX_PUBLISHER_LENGTH)"
@@ -161,10 +162,10 @@ bdObjectStoreListPublisherObjectsByCategoryRequest::init
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorelistpublisherobjectsbycategoryrequest.cpp"
                  ,"bdObjectStoreListPublisherObjectsByCategoryRequest::init",0x2b,
                  "Publisher is too long. Max length is %d");
-  pvVar1 = memchr(param_3,0,0x41);
+  pvVar1 = memchr(category,0,0x41);
   uVar2 = 0x41;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_3;
+    uVar2 = (longlong)pvVar1 - (longlong)category;
   }
   bdHandleAssert(uVar2 < 0x41,
                  "(bdStrnlen(category, BD_OBJECTSTORE_MAX_CATEGORY_LENGTH) < BD_OBJECTSTORE_MAX_CATEGORY_LENGTH)"
@@ -172,11 +173,11 @@ bdObjectStoreListPublisherObjectsByCategoryRequest::init
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorelistpublisherobjectsbycategoryrequest.cpp"
                  ,"bdObjectStoreListPublisherObjectsByCategoryRequest::init",0x2d,
                  "Category is too long. Max length is %d");
-  bdStrlcpy(this->m_publisher,param_2,0x14);
-  bdStrlcpy(this->m_category,param_3,0x41);
-  bdObjectStorePaginatedRequestBase::setPageToken((bdObjectStorePaginatedRequestBase *)this,param_5)
-  ;
-  bdObjectStorePaginatedRequestBase::setLimit((bdObjectStorePaginatedRequestBase *)this,param_4);
+  bdStrlcpy(this->m_publisher,publisher,0x14);
+  bdStrlcpy(this->m_category,category,0x41);
+  bdObjectStorePaginatedRequestBase::setPageToken
+            ((bdObjectStorePaginatedRequestBase *)this,pageToken);
+  bdObjectStorePaginatedRequestBase::setLimit((bdObjectStorePaginatedRequestBase *)this,limit);
   return;
 }
 
@@ -199,7 +200,7 @@ bdObjectStoreListPublisherObjectsByCategoryRequest::reset
 bool __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::deserialize
           (bdObjectStoreListPublisherObjectsByCategoryRequest *this,
-          bdStructBufferDeserializer *param_1)
+          bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -219,35 +220,35 @@ bdObjectStoreListPublisherObjectsByCategoryRequest::deserialize
 bool __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::serializeWithLobbyService
           (bdObjectStoreListPublisherObjectsByCategoryRequest *this,
-          bdStructBufferSerializer *param_1,bdLobbyService *param_2)
+          bdStructBufferSerializer *serializer,bdLobbyService *lobbyService)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char *pcVar3;
+  uint limit;
+  bool bVar1;
+  char *client;
   undefined1 auStackY_4a8 [32];
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  bVar2 = bdObjectStorePaginatedRequestBase::hasPageToken
+  bVar1 = bdObjectStorePaginatedRequestBase::hasPageToken
                     ((bdObjectStorePaginatedRequestBase *)&this[-1].field_0x80);
-  uVar1 = *(uint *)&this[-1].field_0xa0;
-  pcVar3 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].field_0x80,param_2);
-  if (bVar2) {
+  limit = *(uint *)&this[-1].field_0xa0;
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].field_0x80,lobbyService);
+  if (bVar1) {
     bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
               ((bdObjectStoreRequestBase *)&this[-1].field_0x80,local_448,0x400,&this->field_0x59,
-               pcVar3,&this[-1].field_0x8c,&this->field_0x18,uVar1,&this[-1].field_0xa4);
+               client,&this[-1].field_0x8c,&this->field_0x18,limit,&this[-1].field_0xa4);
   }
   else {
     bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
               ((bdObjectStoreRequestBase *)&this[-1].field_0x80,local_448,0x400,&this->field_0x59,
-               pcVar3,&this[-1].field_0x8c,&this->field_0x18,uVar1);
+               client,&this[-1].field_0x8c,&this->field_0x18,limit);
   }
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
-  if ((bVar2) && (bVar2 = bdStructBufferSerializer::writeString(param_1,2,local_448,0x400), bVar2))
-  {
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferSerializer::writeString(serializer,2,local_448,0x400), bVar1)) {
     return true;
   }
   return false;
@@ -261,73 +262,73 @@ bdObjectStoreListPublisherObjectsByCategoryRequest::serializeWithLobbyService
 
 bool __thiscall
 bdObjectStoreListPublisherObjectsByCategoryRequest::restSerializeRequest
-          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,bdRESTRequestBuilder *param_1)
+          (bdObjectStoreListPublisherObjectsByCategoryRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
   bool bVar2;
   bdLobbyService *this_00;
   bdAuthInfo *pbVar3;
-  char *pcVar4;
+  char *serviceName;
   bdRESTHeaders *this_01;
-  bdRESTURI *pbVar5;
+  bdRESTURI *pbVar4;
   bdDummyArg local_res8 [8];
   bdDummyArg local_res18 [8];
   bdDummyArg local_res20 [8];
   bdDummyArg local_28 [8];
   char *local_20;
   
-  this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_00 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar3 = bdLobbyService::getAuthInfo(this_00);
-  bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET);
+  bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET);
   if (bVar1) {
-    pcVar4 = bdObjectStoreRequestBase::getBaseRestUrl
-                       ((bdObjectStoreRequestBase *)&this[-1].field_0x70);
-    bVar1 = bdRESTRequestBuilder::setServiceName(param_1,pcVar4);
+    serviceName = bdObjectStoreRequestBase::getBaseRestUrl
+                            ((bdObjectStoreRequestBase *)&this[-1].field_0x70);
+    bVar1 = bdRESTRequestBuilder::setServiceName(builder,serviceName);
     if (bVar1) {
       bVar1 = bdRESTRequestBuilder::setResourceName
-                        (param_1,"ObjectsResourcePublishers","get_metadata");
+                        (builder,"ObjectsResourcePublishers","get_metadata");
       if (bVar1) {
-        this_01 = bdRESTRequestBuilder::headers(param_1);
+        this_01 = bdRESTRequestBuilder::headers(builder);
         bVar1 = bdRESTHeaders::setFieldAccept(this_01,BD_MIME_JSON);
         if (bVar1) {
-          pbVar5 = bdRESTRequestBuilder::uri(param_1);
+          pbVar4 = bdRESTRequestBuilder::uri(builder);
           local_20 = "/v2/core/publishers/{publisher}/objects/";
-          pbVar5->m_path[0] = '\0';
-          pbVar5->m_pathLength = 0;
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bdRESTURI::operator<<(pbVar5,&this->field_0x49);
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bdRESTURI::operator<<(pbVar5,local_res8);
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bdRESTURI::operator<<(pbVar5,local_res18);
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bdRESTURI::operator<<(pbVar5,local_res20);
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bdRESTURI::operator<<(pbVar5,local_28);
-          bdRESTURI::appendNextBlock(pbVar5,&local_20);
-          bVar1 = bdRESTURI::isOK(pbVar5);
+          pbVar4->m_path[0] = '\0';
+          pbVar4->m_pathLength = 0;
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bdRESTURI::operator<<(pbVar4,&this->field_0x49);
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bdRESTURI::operator<<(pbVar4,local_res8);
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bdRESTURI::operator<<(pbVar4,local_res18);
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bdRESTURI::operator<<(pbVar4,local_res20);
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bdRESTURI::operator<<(pbVar4,local_28);
+          bdRESTURI::appendNextBlock(pbVar4,&local_20);
+          bVar1 = bdRESTURI::isOK(pbVar4);
           if (!bVar1) {
             bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.inl"
                          ,"bdRESTURI::formatPath",0x38,
                          "Formatted URI would have been too long. Max is %d");
-            pbVar5->m_path[0] = '\0';
-            pbVar5->m_pathLength = 0;
+            pbVar4->m_path[0] = '\0';
+            pbVar4->m_pathLength = 0;
           }
-          bVar1 = bdRESTURI::isOK(pbVar5);
+          bVar1 = bdRESTURI::isOK(pbVar4);
           if (bVar1) {
-            pbVar5 = bdRESTRequestBuilder::uri(param_1);
-            bVar1 = bdRESTURI::addQueryParam(pbVar5,"client",pbVar3->m_clientID);
+            pbVar4 = bdRESTRequestBuilder::uri(builder);
+            bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar3->m_clientID);
             if (bVar1) {
-              pbVar5 = bdRESTRequestBuilder::uri(param_1);
-              bVar1 = bdRESTURI::addQueryParam(pbVar5,"context",&this[-1].field_0x7c);
+              pbVar4 = bdRESTRequestBuilder::uri(builder);
+              bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",&this[-1].field_0x7c);
               if (bVar1) {
-                pbVar5 = bdRESTRequestBuilder::uri(param_1);
-                bVar1 = bdRESTURI::addQueryParam(pbVar5,"category",&this->field_0x8);
+                pbVar4 = bdRESTRequestBuilder::uri(builder);
+                bVar1 = bdRESTURI::addQueryParam(pbVar4,"category",&this->field_0x8);
                 if (bVar1) {
-                  pbVar5 = bdRESTRequestBuilder::uri(param_1);
-                  bVar1 = bdRESTURI::addQueryParam(pbVar5,"limit",*(uint *)&this[-1].field_0x90);
+                  pbVar4 = bdRESTRequestBuilder::uri(builder);
+                  bVar1 = bdRESTURI::addQueryParam(pbVar4,"limit",*(uint *)&this[-1].field_0x90);
                   if (bVar1) {
                     bVar1 = true;
                     goto LAB_143697372;
@@ -348,8 +349,8 @@ LAB_143697372:
     return bVar1;
   }
   if (bVar1 != false) {
-    pbVar5 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::addQueryParam(pbVar5,"pageToken",&this[-1].field_0x94);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::addQueryParam(pbVar4,"pageToken",&this[-1].field_0x94);
     if (bVar1) {
       return true;
     }

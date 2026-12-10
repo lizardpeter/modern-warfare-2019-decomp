@@ -42,8 +42,7 @@ void __thiscall bdPreCopyResult::~bdPreCopyResult(bdPreCopyResult *this)
 
 // 1436D9FF0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdprecopyresult.cpp:23)
 
-bool __thiscall
-bdPreCopyResult::deserialize(bdPreCopyResult *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdPreCopyResult::deserialize(bdPreCopyResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -58,20 +57,19 @@ bdPreCopyResult::deserialize(bdPreCopyResult *this,bdReference<bdByteBuffer> par
   this->m_destination[0] = '\0';
   this->m_fileSize = 0;
   pcVar3 = (code *)**(undefined8 **)&this->m_source;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   cVar5 = (*pcVar3)(&this->m_source,&local_res8,local_res8,pcVar3,0xfffffffffffffffe);
   if (cVar5 != '\0') {
     bVar6 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_destination,0x400);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_destination,0x400);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileSize)
-      ;
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileSize);
       if (bVar6) {
         bVar6 = true;
         goto LAB_1436da07f;
@@ -80,18 +78,18 @@ bdPreCopyResult::deserialize(bdPreCopyResult *this,bdReference<bdByteBuffer> par
   }
   bVar6 = false;
 LAB_1436da07f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;

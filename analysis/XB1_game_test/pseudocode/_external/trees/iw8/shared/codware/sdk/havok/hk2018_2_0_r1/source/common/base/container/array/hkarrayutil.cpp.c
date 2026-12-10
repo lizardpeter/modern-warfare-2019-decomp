@@ -2,8 +2,7 @@
 
 // 142AFD690  _reserve  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarrayutil.cpp:17)
 
-hkResult __cdecl
-hkArrayUtil::_reserve(hkMemoryAllocator *param_1,void *param_2,int param_3,int param_4)
+hkResult __cdecl hkArrayUtil::_reserve(hkMemoryAllocator *mem,void *array,int numElem,int sizeElem)
 
 {
   uint uVar1;
@@ -14,40 +13,40 @@ hkArrayUtil::_reserve(hkMemoryAllocator *param_1,void *param_2,int param_3,int p
   int local_res20;
   
   iVar2 = 0;
-  local_res10[0] = (int)((longlong)param_3 * (longlong)param_4);
-  local_res18 = param_3;
-  local_res20 = param_4;
-  if ((param_3 < 0) || (0x7fffffff < (ulonglong)((longlong)param_3 * (longlong)param_4))) {
+  local_res10[0] = (int)((longlong)numElem * (longlong)sizeElem);
+  local_res18 = numElem;
+  local_res20 = sizeElem;
+  if ((numElem < 0) || (0x7fffffff < (ulonglong)((longlong)numElem * (longlong)sizeElem))) {
     hkErrorFwd::messageFatalError
               (0x1bd2a77e,"Container\\Array\\hkArrayUtil.cpp",0x17,"Array size overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  uVar1 = *(uint *)((longlong)param_2 + 0xc);
+  uVar1 = *(uint *)((longlong)array + 0xc);
   if ((local_res18 < (int)(uVar1 & 0x3fffffff)) || (0x3fffffff < local_res18)) {
     hkErrorFwd::messageFatalError
               (0x65816502,"Container\\Array\\hkArrayUtil.cpp",0x1e,"Invalid numElem {}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-    uVar1 = *(uint *)((longlong)param_2 + 0xc);
+    uVar1 = *(uint *)((longlong)array + 0xc);
   }
   if ((int)uVar1 < 0) {
-    _Dst = (void *)(**(code **)((longlong)*param_1 + 0x18))(param_1,local_res10);
+    _Dst = (void *)(**(code **)((longlong)*mem + 0x18))(mem,local_res10);
     if (_Dst != (void *)0x0) {
-      memcpy(_Dst,*(void **)param_2,(longlong)(*(int *)((longlong)param_2 + 8) * local_res20));
+      memcpy(_Dst,*(void **)array,(longlong)(*(int *)((longlong)array + 8) * local_res20));
     }
   }
   else {
-    _Dst = (void *)(**(code **)((longlong)*param_1 + 0x28))
-                             (param_1,*(undefined8 *)param_2,(uVar1 & 0x3fffffff) * local_res20,
+    _Dst = (void *)(**(code **)((longlong)*mem + 0x28))
+                             (mem,*(undefined8 *)array,(uVar1 & 0x3fffffff) * local_res20,
                               local_res10);
   }
-  *(void **)param_2 = _Dst;
+  *(void **)array = _Dst;
   if (_Dst == (void *)0x0) {
     local_res10[0] = 0;
   }
   else {
     local_res10[0] = local_res10[0] / local_res20;
   }
-  *(int *)((longlong)param_2 + 0xc) = local_res10[0];
+  *(int *)((longlong)array + 0xc) = local_res10[0];
   if (_Dst == (void *)0x0) {
     iVar2 = -0x7ffbfe00;
   }
@@ -57,42 +56,42 @@ hkArrayUtil::_reserve(hkMemoryAllocator *param_1,void *param_2,int param_3,int p
 
 // 142AFD840  _reserveMore  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarrayutil.cpp:58)
 
-void __cdecl hkArrayUtil::_reserveMore(hkMemoryAllocator *param_1,void *param_2,int param_3)
+void __cdecl hkArrayUtil::_reserveMore(hkMemoryAllocator *mem,void *array,int sizeElem)
 
 {
   void *_Dst;
   int iVar1;
   int local_res20 [2];
   
-  if (*(int *)((longlong)param_2 + 8) == 0) {
+  if (*(int *)((longlong)array + 8) == 0) {
     iVar1 = 1;
   }
   else {
-    iVar1 = *(int *)((longlong)param_2 + 8) * 2;
+    iVar1 = *(int *)((longlong)array + 8) * 2;
   }
   if (0x3fffffff < iVar1) {
     hkErrorFwd::messageFatalError
               (0x25c61715,"Container\\Array\\hkArrayUtil.cpp",0x42,"Invalid numElem {}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
   }
-  local_res20[0] = (int)((longlong)iVar1 * (longlong)param_3);
-  if ((iVar1 < 0) || (0x7fffffff < (ulonglong)((longlong)iVar1 * (longlong)param_3))) {
+  local_res20[0] = (int)((longlong)iVar1 * (longlong)sizeElem);
+  if ((iVar1 < 0) || (0x7fffffff < (ulonglong)((longlong)iVar1 * (longlong)sizeElem))) {
     hkErrorFwd::messageFatalError
               (0x55e93b75,"Container\\Array\\hkArrayUtil.cpp",0x48,"Array size overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  if ((int)*(uint *)((longlong)param_2 + 0xc) < 0) {
-    _Dst = (void *)(**(code **)((longlong)*param_1 + 0x18))(param_1,local_res20);
-    memcpy(_Dst,*(void **)param_2,(longlong)(param_3 * *(int *)((longlong)param_2 + 8)));
+  if ((int)*(uint *)((longlong)array + 0xc) < 0) {
+    _Dst = (void *)(**(code **)((longlong)*mem + 0x18))(mem,local_res20);
+    memcpy(_Dst,*(void **)array,(longlong)(sizeElem * *(int *)((longlong)array + 8)));
   }
   else {
-    _Dst = (void *)(**(code **)((longlong)*param_1 + 0x28))
-                             (param_1,*(undefined8 *)param_2,
-                              (*(uint *)((longlong)param_2 + 0xc) & 0x3fffffff) * param_3,
-                              local_res20);
+    _Dst = (void *)(**(code **)((longlong)*mem + 0x28))
+                             (mem,*(undefined8 *)array,
+                              (*(uint *)((longlong)array + 0xc) & 0x3fffffff) * sizeElem,local_res20
+                             );
   }
-  *(void **)param_2 = _Dst;
-  *(int *)((longlong)param_2 + 0xc) = local_res20[0] / param_3;
+  *(void **)array = _Dst;
+  *(int *)((longlong)array + 0xc) = local_res20[0] / sizeElem;
   return;
 }
 
@@ -100,35 +99,35 @@ void __cdecl hkArrayUtil::_reserveMore(hkMemoryAllocator *param_1,void *param_2,
 // 142AFD550  _reduce  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarrayutil.cpp:93)
 
 void __cdecl
-hkArrayUtil::_reduce(hkMemoryAllocator *param_1,void *param_2,int param_3,char *param_4,int param_5)
+hkArrayUtil::_reduce
+          (hkMemoryAllocator *mem,void *array,int sizeElem,char *inplaceMem,int requestedCapacity)
 
 {
   uint uVar1;
   undefined8 uVar2;
   int local_res10 [2];
   
-  if (0x3fffffff < param_5) {
+  if (0x3fffffff < requestedCapacity) {
     hkErrorFwd::messageFatalError
               (0x159079fc,"Container\\Array\\hkArrayUtil.cpp",0x61,"Invalid requestedCapacity {}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
   }
-  if ((param_4 == (char *)0x0) || (param_5 <= *(int *)((longlong)param_2 + 8))) {
-    local_res10[0] = param_3 * param_5;
-    uVar2 = (**(code **)((longlong)*param_1 + 0x28))
-                      (param_1,*(undefined8 *)param_2,*(int *)((longlong)param_2 + 0xc) * param_3,
+  if ((inplaceMem == (char *)0x0) || (requestedCapacity <= *(int *)((longlong)array + 8))) {
+    local_res10[0] = sizeElem * requestedCapacity;
+    uVar2 = (**(code **)((longlong)*mem + 0x28))
+                      (mem,*(undefined8 *)array,*(int *)((longlong)array + 0xc) * sizeElem,
                        local_res10);
-    *(undefined8 *)param_2 = uVar2;
-    uVar1 = local_res10[0] / param_3;
+    *(undefined8 *)array = uVar2;
+    uVar1 = local_res10[0] / sizeElem;
   }
   else {
-    memcpy(param_4,*(void **)param_2,(longlong)(*(int *)((longlong)param_2 + 8) * param_3));
-    (**(code **)((longlong)*param_1 + 0x20))
-              (param_1,*(undefined8 *)param_2,
-               (*(uint *)((longlong)param_2 + 0xc) & 0x3fffffff) * param_3);
-    uVar1 = param_5 | 0x80000000;
-    *(char **)param_2 = param_4;
+    memcpy(inplaceMem,*(void **)array,(longlong)(*(int *)((longlong)array + 8) * sizeElem));
+    (**(code **)((longlong)*mem + 0x20))
+              (mem,*(undefined8 *)array,(*(uint *)((longlong)array + 0xc) & 0x3fffffff) * sizeElem);
+    uVar1 = requestedCapacity | 0x80000000;
+    *(char **)array = inplaceMem;
   }
-  *(uint *)((longlong)param_2 + 0xc) = uVar1;
+  *(uint *)((longlong)array + 0xc) = uVar1;
   return;
 }
 

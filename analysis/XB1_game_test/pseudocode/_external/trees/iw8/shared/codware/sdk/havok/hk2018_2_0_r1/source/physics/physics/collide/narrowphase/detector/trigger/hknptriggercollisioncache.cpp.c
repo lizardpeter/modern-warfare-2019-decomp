@@ -6,29 +6,29 @@
 
 void __cdecl
 hknpBroadphaseTriggerCollisionCache::construct
-          (hknpWorld *param_1,hknpBody *param_2,hknpBody *param_3,hknpLodCollisionInfo param_4,
-          hknpCollisionCacheWriter *param_5)
+          (hknpWorld *world,hknpBody *bodyA,hknpBody *bodyB,hknpLodCollisionInfo lodInfo,
+          hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   uint *puVar1;
   
-  if (*(int *)&param_5->field_0x18 + 0x10 < 0xee1) {
-    puVar1 = (uint *)(*(longlong *)&param_5->field_0x10 + 0x20 +
-                     (longlong)*(int *)&param_5->field_0x18);
+  if (*(int *)&cacheWriterInOut->field_0x18 + 0x10 < 0xee1) {
+    puVar1 = (uint *)(*(longlong *)&cacheWriterInOut->field_0x10 + 0x20 +
+                     (longlong)*(int *)&cacheWriterInOut->field_0x18);
   }
   else {
-    puVar1 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_5);
+    puVar1 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)cacheWriterInOut);
   }
   puVar1[2] = 0x101;
   *(undefined2 *)(puVar1 + 3) = 0;
   *(undefined1 *)((longlong)puVar1 + 0xf) = 8;
-  puVar1[1] = (param_2->m_id).m_serialAndIndex;
-  *puVar1 = (param_3->m_id).m_serialAndIndex;
-  *(uchar *)((longlong)puVar1 + 0xe) = param_4.m_data;
+  puVar1[1] = (bodyA->m_id).m_serialAndIndex;
+  *puVar1 = (bodyB->m_id).m_serialAndIndex;
+  *(uchar *)((longlong)puVar1 + 0xe) = lodInfo.m_data;
   *(undefined2 *)((longlong)puVar1 + 10) = 0x8000;
   *(undefined1 *)((longlong)puVar1 + 0xf) = 0;
-  *(int *)&param_5->field_0x18 = *(int *)&param_5->field_0x18 + 0x10;
-  *(int *)&param_5->field_0x1c = *(int *)&param_5->field_0x1c + 1;
+  *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x10;
+  *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
   return;
 }
 

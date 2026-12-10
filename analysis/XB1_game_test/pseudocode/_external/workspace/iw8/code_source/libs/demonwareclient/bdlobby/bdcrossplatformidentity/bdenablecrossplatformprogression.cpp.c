@@ -6,17 +6,16 @@
 
 bdEnableCrossplatformProgression * __thiscall
 bdEnableCrossplatformProgression::bdEnableCrossplatformProgression
-          (bdEnableCrossplatformProgression *this,bdLoginResult *param_1,char *param_2,char *param_3
-          )
+          (bdEnableCrossplatformProgression *this,bdLoginResult *result,char *email,char *password)
 
 {
   this->m_taskStatus = READY;
   this->m_cppEnableMode = LOGIN_AND_LINK;
   this->m_loginAndLinkTask = (bdLoginAndLink *)0x0;
   this->m_upgradeAnonymousToFull = (bdUpgradeAnonymousToFull *)0x0;
-  this->m_loginResult = param_1;
-  bdStrlcpy(this->m_email,param_2,0x100);
-  bdStrlcpy(this->m_password,param_3,0x65);
+  this->m_loginResult = result;
+  bdStrlcpy(this->m_email,email,0x100);
+  bdStrlcpy(this->m_password,password,0x65);
   return this;
 }
 
@@ -27,15 +26,16 @@ bdEnableCrossplatformProgression::bdEnableCrossplatformProgression
 
 bdEnableCrossplatformProgression * __thiscall
 bdEnableCrossplatformProgression::bdEnableCrossplatformProgression
-          (bdEnableCrossplatformProgression *this,bdLoginResult *param_1,bdUnoAccountInfo *param_2)
+          (bdEnableCrossplatformProgression *this,bdLoginResult *result,bdUnoAccountInfo *unoAccInfo
+          )
 
 {
   this->m_cppEnableMode = UPGRADE_AND_NOTIFY;
   this->m_taskStatus = READY;
   this->m_loginAndLinkTask = (bdLoginAndLink *)0x0;
   this->m_upgradeAnonymousToFull = (bdUpgradeAnonymousToFull *)0x0;
-  this->m_loginResult = param_1;
-  this->m_unoAccountInfo = param_2;
+  this->m_loginResult = result;
+  this->m_unoAccountInfo = unoAccInfo;
   return this;
 }
 
@@ -50,85 +50,85 @@ bdEnableCrossplatformProgression::~bdEnableCrossplatformProgression
 
 {
   longlong *plVar1;
-  bdLoginAndLink *pbVar2;
-  bdRemoteTask *pbVar3;
-  bdUpgradeAnonymousToFull *pbVar4;
-  longlong lVar5;
+  bdLoginAndLink *p;
+  bdRemoteTask *pbVar2;
+  bdUpgradeAnonymousToFull *p_00;
+  longlong lVar3;
   undefined8 in_R8;
   undefined8 in_R9;
   
-  pbVar2 = this->m_loginAndLinkTask;
-  if (pbVar2 != (bdLoginAndLink *)0x0) {
-    pbVar3 = (pbVar2->m_linkAccountTask).m_ptr;
-    if (pbVar3 != (bdRemoteTask *)0x0) {
+  p = this->m_loginAndLinkTask;
+  if (p != (bdLoginAndLink *)0x0) {
+    pbVar2 = (p->m_linkAccountTask).m_ptr;
+    if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar3 = (pbVar2->m_linkAccountTask).m_ptr;
-        if (pbVar3 != (bdRemoteTask *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,0xfffffffffffffffe);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p->m_linkAccountTask).m_ptr;
+        if (pbVar2 != (bdRemoteTask *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,0xfffffffffffffffe);
         }
-        (pbVar2->m_linkAccountTask).m_ptr = (bdRemoteTask *)0x0;
+        (p->m_linkAccountTask).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    pbVar3 = (pbVar2->m_authenticateUserTask).m_ptr;
-    if (pbVar3 != (bdRemoteTask *)0x0) {
+    pbVar2 = (p->m_authenticateUserTask).m_ptr;
+    if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar3 = (pbVar2->m_authenticateUserTask).m_ptr;
-        if (pbVar3 != (bdRemoteTask *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p->m_authenticateUserTask).m_ptr;
+        if (pbVar2 != (bdRemoteTask *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1);
         }
-        (pbVar2->m_authenticateUserTask).m_ptr = (bdRemoteTask *)0x0;
+        (p->m_authenticateUserTask).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar2->m_authResponse);
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar2->m_linkResponse);
-    bdMemory::deallocate(pbVar2);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p->m_authResponse);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p->m_linkResponse);
+    bdMemory::deallocate(p);
   }
-  pbVar4 = this->m_upgradeAnonymousToFull;
-  if (pbVar4 != (bdUpgradeAnonymousToFull *)0x0) {
-    pbVar3 = (pbVar4->m_upgradeUmbrellaTask).m_ptr;
-    if (pbVar3 != (bdRemoteTask *)0x0) {
+  p_00 = this->m_upgradeAnonymousToFull;
+  if (p_00 != (bdUpgradeAnonymousToFull *)0x0) {
+    pbVar2 = (p_00->m_upgradeUmbrellaTask).m_ptr;
+    if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar3 = (pbVar4->m_upgradeUmbrellaTask).m_ptr;
-        if (pbVar3 != (bdRemoteTask *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p_00->m_upgradeUmbrellaTask).m_ptr;
+        if (pbVar2 != (bdRemoteTask *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1);
         }
-        (pbVar4->m_upgradeUmbrellaTask).m_ptr = (bdRemoteTask *)0x0;
+        (p_00->m_upgradeUmbrellaTask).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    pbVar3 = (pbVar4->m_upgradeUnoTask).m_ptr;
-    if (pbVar3 != (bdRemoteTask *)0x0) {
+    pbVar2 = (p_00->m_upgradeUnoTask).m_ptr;
+    if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar3 = (pbVar4->m_upgradeUnoTask).m_ptr;
-        if (pbVar3 != (bdRemoteTask *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p_00->m_upgradeUnoTask).m_ptr;
+        if (pbVar2 != (bdRemoteTask *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1);
         }
-        (pbVar4->m_upgradeUnoTask).m_ptr = (bdRemoteTask *)0x0;
+        (p_00->m_upgradeUnoTask).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar4->m_umbrellaResponse);
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar4->m_unoResponse);
-    bdUnoAccountInfo::~bdUnoAccountInfo(&pbVar4->m_unoAccountInfo);
-    bdMemory::deallocate(pbVar4);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p_00->m_umbrellaResponse);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p_00->m_unoResponse);
+    bdUnoAccountInfo::~bdUnoAccountInfo(&p_00->m_unoAccountInfo);
+    bdMemory::deallocate(p_00);
   }
   return;
 }
@@ -136,20 +136,20 @@ bdEnableCrossplatformProgression::~bdEnableCrossplatformProgression
 
 // 1435B5580  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonymoustofull.h:33)
 
-void __cdecl bdUpgradeAnonymousToFull::operator_delete(void *param_1)
+void __cdecl bdUpgradeAnonymousToFull::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435B5560  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdloginandlink.h:36)
 
-void __cdecl bdLoginAndLink::operator_delete(void *param_1)
+void __cdecl bdLoginAndLink::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -240,16 +240,16 @@ char * __thiscall
 bdEnableCrossplatformProgression::getStatusMessage(bdEnableCrossplatformProgression *this)
 
 {
-  char *_Dst;
+  char *dst;
   longlong lVar1;
-  char *pcVar2;
-  ulonglong uVar3;
+  char *src;
+  ulonglong uVar2;
   size_t _Size;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  _Dst = this->m_statusMessage;
+  dst = this->m_statusMessage;
   if (this->m_cppEnableMode == LOGIN_AND_LINK) {
-    pcVar2 = bdLoginAndLink::getStatusMessage(this->m_loginAndLinkTask);
+    src = bdLoginAndLink::getStatusMessage(this->m_loginAndLinkTask);
   }
   else {
     if (this->m_cppEnableMode != UPGRADE_AND_NOTIFY) {
@@ -260,27 +260,27 @@ bdEnableCrossplatformProgression::getStatusMessage(bdEnableCrossplatformProgress
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
-      uVar4 = 0xffffffffffffffff;
+      uVar3 = 0xffffffffffffffff;
       do {
-        uVar3 = uVar4 + 1;
-        lVar1 = uVar4 + 1;
-        uVar4 = uVar3;
+        uVar2 = uVar3 + 1;
+        lVar1 = uVar3 + 1;
+        uVar3 = uVar2;
       } while ("Unknown enable cpp mode"[lVar1] != '\0');
-      if (_Dst != (char *)0x0) {
+      if (dst != (char *)0x0) {
         _Size = 0x3ff;
-        if (uVar3 < 0x3ff) {
-          _Size = uVar3;
+        if (uVar2 < 0x3ff) {
+          _Size = uVar2;
         }
-        memcpy(_Dst,"Unknown enable cpp mode",_Size);
-        _Dst[_Size] = '\0';
+        memcpy(dst,"Unknown enable cpp mode",_Size);
+        dst[_Size] = '\0';
       }
       this->m_taskStatus = FAILED;
-      return _Dst;
+      return dst;
     }
-    pcVar2 = bdUpgradeAnonymousToFull::getStatusMessage(this->m_upgradeAnonymousToFull);
+    src = bdUpgradeAnonymousToFull::getStatusMessage(this->m_upgradeAnonymousToFull);
   }
-  bdStrlcpy(_Dst,pcVar2,0x400);
-  return _Dst;
+  bdStrlcpy(dst,src,0x400);
+  return dst;
 }
 
 
@@ -290,10 +290,10 @@ bdEnableCrossplatformProgression::getStatusMessage(bdEnableCrossplatformProgress
 
 void __thiscall
 bdEnableCrossplatformProgression::setStatusMessage
-          (bdEnableCrossplatformProgression *this,char *param_1)
+          (bdEnableCrossplatformProgression *this,char *message)
 
 {
-  bdStrlcpy(this->m_statusMessage,param_1,0x400);
+  bdStrlcpy(this->m_statusMessage,message,0x400);
   return;
 }
 

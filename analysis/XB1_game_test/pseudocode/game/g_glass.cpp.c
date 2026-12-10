@@ -37,32 +37,32 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl G_InitGlass(char *param_1)
+void __cdecl G_InitGlass(char *mapName)
 
 {
-  scr_string_t *psVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  XAssetHeader XVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  scr_string_t *to;
+  scr_string_t sVar1;
+  char *givenName;
+  XAssetHeader XVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  pcVar3 = Com_GetCompileBSPFilename(param_1);
-  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_GLASSWORLD,pcVar3,1);
-  if (XVar4.physicsLibrary == (PhysicsLibrary *)&glassWorld) {
+  givenName = Com_GetCompileBSPFilename(mapName);
+  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_GLASSWORLD,givenName,1);
+  if (XVar2.physicsLibrary == (PhysicsLibrary *)&glassWorld) {
     g_glassData = glassWorld.g_glassData;
     memset((glassWorld.g_glassData)->glassPieces,0,
            (ulonglong)(glassWorld.g_glassData)->pieceCount * 0xc);
-    uVar6 = 0;
+    uVar4 = 0;
     if (g_glassData->glassNameCount != 0) {
       do {
-        psVar1 = &g_glassData->glassNames[uVar6].name;
-        Scr_SetString(psVar1,0);
-        sVar2 = Scr_NewString(g_glassData->glassNames[uVar6].nameStr);
-        *psVar1 = sVar2;
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-      } while (uVar5 < g_glassData->glassNameCount);
+        to = &g_glassData->glassNames[uVar4].name;
+        Scr_SetString(to,0);
+        sVar1 = Scr_NewString(g_glassData->glassNames[uVar4].nameStr);
+        *to = sVar1;
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+      } while (uVar3 < g_glassData->glassNameCount);
     }
     return;
   }
@@ -143,13 +143,13 @@ void __cdecl G_ResetGlass(void)
 // ptradd PTRSUB 14c931c30 24 1
 // ptradd PTRSUB 14c931c30 24 1
 
-ushort * __cdecl G_Glass_GetIndicesFromName(scr_string_t param_1,uint *param_2)
+ushort * __cdecl G_Glass_GetIndicesFromName(scr_string_t name,uint *count)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_2 == (uint *)0x0) {
+  if (count == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_glass.cpp",99,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
@@ -157,15 +157,15 @@ ushort * __cdecl G_Glass_GetIndicesFromName(scr_string_t param_1,uint *param_2)
   uVar2 = 0;
   if (g_glassData->glassNameCount != 0) {
     do {
-      if (g_glassData->glassNames[uVar2].name == param_1) {
-        *param_2 = (uint)g_glassData->glassNames[uVar2].pieceCount;
+      if (g_glassData->glassNames[uVar2].name == name) {
+        *count = (uint)g_glassData->glassNames[uVar2].pieceCount;
         return g_glassData->glassNames[uVar2].pieceIndices;
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < g_glassData->glassNameCount);
   }
-  *param_2 = 0;
+  *count = 0;
   return (ushort *)0x0;
 }
 
@@ -174,23 +174,23 @@ ushort * __cdecl G_Glass_GetIndicesFromName(scr_string_t param_1,uint *param_2)
 // global g_glassData 14c931c30 HighGlobal G_GlassData * (8)
 // ptradd PTRSUB 14c931c30 8 1
 
-bool __cdecl G_Glass_IsIndexValid(uint param_1)
+bool __cdecl G_Glass_IsIndexValid(uint index)
 
 {
-  return param_1 < g_glassData->pieceCount;
+  return index < g_glassData->pieceCount;
 }
 
 
 // 141296DD0  G_Glass_GetPieceOrigin  (game/g_glass.cpp:121)
 
-void __cdecl G_Glass_GetPieceOrigin(uint param_1,vec3_t *param_2)
+void __cdecl G_Glass_GetPieceOrigin(uint index,vec3_t *outOrigin)
 
 {
-  FxGlassSystem *pFVar1;
+  FxGlassSystem *glassSys;
   uint local_res18 [4];
   
-  pFVar1 = Glass_GetSystemForInitialPiece(param_1,local_res18);
-  Glass_GetInitialPieceCenter(pFVar1,local_res18[0],param_2);
+  glassSys = Glass_GetSystemForInitialPiece(index,local_res18);
+  Glass_GetInitialPieceCenter(glassSys,local_res18[0],outOrigin);
   return;
 }
 
@@ -200,17 +200,17 @@ void __cdecl G_Glass_GetPieceOrigin(uint param_1,vec3_t *param_2)
 // ptradd PTRSUB 14c931c30 8 1
 // ptradd PTRSUB 14c931c30 0 1
 
-G_GlassPiece * __cdecl G_GlassPieceFromIndex(uint param_1)
+G_GlassPiece * __cdecl G_GlassPieceFromIndex(uint pieceIndex)
 
 {
-  if (g_glassData->pieceCount <= param_1) {
+  if (g_glassData->pieceCount <= pieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_glass.cpp",0x86,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pieceIndex ) < (unsigned)( g_glassData->pieceCount )",
                        "pieceIndex doesn\'t index g_glassData->pieceCount\n\t%i not in [0, %i)");
   }
-  return g_glassData->glassPieces + param_1;
+  return g_glassData->glassPieces + pieceIndex;
 }
 
 
@@ -218,7 +218,7 @@ G_GlassPiece * __cdecl G_GlassPieceFromIndex(uint param_1)
 // global DVARINT_glass_damageToDestroy 14a6271b0 HighGlobal dvar_t * (8)
 // global DVARINT_glass_damageToWeaken 14a6271a8 HighGlobal dvar_t * (8)
 
-GlassPieceState __cdecl G_Glass_GetPieceState(uint param_1)
+GlassPieceState __cdecl G_Glass_GetPieceState(uint pieceIndex)
 
 {
   dvar_t *pdVar1;
@@ -226,7 +226,7 @@ GlassPieceState __cdecl G_Glass_GetPieceState(uint param_1)
   GlassPieceState GVar3;
   G_GlassPiece *pGVar4;
   
-  pGVar4 = G_GlassPieceFromIndex(param_1);
+  pGVar4 = G_GlassPieceFromIndex(pieceIndex);
   pdVar2 = DVARINT_glass_damageToDestroy;
   if (pGVar4->damageTaken == 0xffff) {
     return GLASS_DELETED;
@@ -258,22 +258,22 @@ GlassPieceState __cdecl G_Glass_GetPieceState(uint param_1)
 // global g_glassData 14c931c30 HighGlobal G_GlassData * (8)
 // ptradd PTRSUB 14c931c30 8 1
 
-bool __cdecl G_Glass_IsPieceSolid(uint param_1)
+bool __cdecl G_Glass_IsPieceSolid(uint pieceIndex)
 
 {
   GlassPieceState GVar1;
   
-  if (g_glassData->pieceCount <= param_1) {
+  if (g_glassData->pieceCount <= pieceIndex) {
     return false;
   }
-  GVar1 = G_Glass_GetPieceState(param_1);
+  GVar1 = G_Glass_GetPieceState(pieceIndex);
   return (int)GVar1 < 2;
 }
 
 
 // 141298460  PackFloat  (game/g_glass.cpp:174)
 
-uchar __cdecl PackFloat(float param_1)
+uchar __cdecl PackFloat(float x)
 
 {
   float fVar1;
@@ -281,7 +281,7 @@ uchar __cdecl PackFloat(float param_1)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(param_1 * 0.123046875 + 32.0)),1);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(x * 0.123046875 + 32.0)),1);
   fVar1 = auVar2._0_4_;
   if (64.0 <= fVar1) {
     return '?';
@@ -330,16 +330,17 @@ uchar __cdecl PackFloat(float param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_Glass_PieceStateChanged(uint param_1,GlassPieceState param_2,vec3_t *param_3,vec3_t *param_4)
+G_Glass_PieceStateChanged
+          (uint pieceIndex,GlassPieceState oldState,vec3_t *damagePos,vec3_t *damageDir)
 
 {
   uchar uVar1;
   GlassPieceState GVar2;
   G_GlassPiece *pGVar3;
-  FxGlassSystem *pFVar4;
-  scrContext_t *psVar5;
-  int iVar6;
-  float fVar7;
+  FxGlassSystem *glassSys;
+  scrContext_t *scrContext;
+  int iVar4;
+  float fVar5;
   undefined1 auStack_a8 [32];
   uint local_88 [2];
   vec3_t local_80;
@@ -347,60 +348,60 @@ G_Glass_PieceStateChanged(uint param_1,GlassPieceState param_2,vec3_t *param_3,v
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  pGVar3 = G_GlassPieceFromIndex(param_1);
+  pGVar3 = G_GlassPieceFromIndex(pieceIndex);
   pGVar3->lastStateChangeTime = level.time;
-  GVar2 = G_Glass_GetPieceState(param_1);
+  GVar2 = G_Glass_GetPieceState(pieceIndex);
   if (GVar2 == GLASS_DAMAGED) {
-    fVar7 = G_random();
-    if (0.3 <= fVar7) {
-      if (0.7 <= fVar7) {
+    fVar5 = G_random();
+    if (0.3 <= fVar5) {
+      if (0.7 <= fVar5) {
         pGVar3->collapseTime = 0;
       }
       else {
-        fVar7 = G_random();
-        iVar6 = 60000 - (int)(fVar7 * -540000.0);
+        fVar5 = G_random();
+        iVar4 = 60000 - (int)(fVar5 * -540000.0);
         pGVar3->collapseTime =
-             ((short)(iVar6 / 100) + (short)(iVar6 >> 0x1f)) -
-             (short)((longlong)iVar6 * 0x51eb851f >> 0x3f);
+             ((short)(iVar4 / 100) + (short)(iVar4 >> 0x1f)) -
+             (short)((longlong)iVar4 * 0x51eb851f >> 0x3f);
       }
     }
     else {
-      fVar7 = G_random();
-      iVar6 = 3000 - (int)(fVar7 * -57000.0);
+      fVar5 = G_random();
+      iVar4 = 3000 - (int)(fVar5 * -57000.0);
       pGVar3->collapseTime =
-           ((short)(iVar6 / 100) + (short)(iVar6 >> 0x1f)) -
-           (short)((longlong)iVar6 * 0x51eb851f >> 0x3f);
+           ((short)(iVar4 / 100) + (short)(iVar4 >> 0x1f)) -
+           (short)((longlong)iVar4 * 0x51eb851f >> 0x3f);
     }
   }
   else if (GVar2 == GLASS_DESTROYED) {
-    if (param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-        param_4->v[2] * param_4->v[2] <= 0.0) {
+    if (damageDir->v[0] * damageDir->v[0] + damageDir->v[1] * damageDir->v[1] +
+        damageDir->v[2] * damageDir->v[2] <= 0.0) {
       pGVar3->impactDir = 0xff;
       pGVar3->impactPos[0] = '\0';
       pGVar3->impactPos[1] = '\0';
     }
     else {
-      uVar1 = DirToByte(param_4);
+      uVar1 = DirToByte(damageDir);
       pGVar3->impactDir = uVar1;
-      pFVar4 = Glass_GetSystemForInitialPiece(param_1,local_88);
-      Glass_GetInitialPieceCenter(pFVar4,local_88[0],&local_80);
-      Glass_GetInitialPieceAxis(pFVar4,local_88[0],&local_70);
-      fVar7 = (param_3->v[1] - local_80.v[1]) * (float)local_70._16_4_ +
-              (param_3->v[0] - local_80.v[0]) * (float)local_70._12_4_ +
-              (param_3->v[2] - local_80.v[2]) * (float)local_70._20_4_;
-      uVar1 = PackFloat((param_3->v[1] - local_80.v[1]) * (float)local_70._4_4_ +
-                        (param_3->v[0] - local_80.v[0]) * (float)local_70._0_4_ +
-                        (param_3->v[2] - local_80.v[2]) * (float)local_70._8_4_);
+      glassSys = Glass_GetSystemForInitialPiece(pieceIndex,local_88);
+      Glass_GetInitialPieceCenter(glassSys,local_88[0],&local_80);
+      Glass_GetInitialPieceAxis(glassSys,local_88[0],&local_70);
+      fVar5 = (damagePos->v[1] - local_80.v[1]) * (float)local_70._16_4_ +
+              (damagePos->v[0] - local_80.v[0]) * (float)local_70._12_4_ +
+              (damagePos->v[2] - local_80.v[2]) * (float)local_70._20_4_;
+      uVar1 = PackFloat((damagePos->v[1] - local_80.v[1]) * (float)local_70._4_4_ +
+                        (damagePos->v[0] - local_80.v[0]) * (float)local_70._0_4_ +
+                        (damagePos->v[2] - local_80.v[2]) * (float)local_70._8_4_);
       pGVar3->impactPos[0] = uVar1;
-      uVar1 = PackFloat(fVar7);
+      uVar1 = PackFloat(fVar5);
       pGVar3->impactPos[1] = uVar1;
     }
-    Nav_DestroyObstacleByGlass(param_1);
+    Nav_DestroyObstacleByGlass(pieceIndex);
   }
-  if (((int)param_2 < 2) && (1 < (int)GVar2)) {
-    psVar5 = ScriptContext_Server();
-    Scr_AddInt(psVar5,param_1);
-    Scr_NotifyLevel(psVar5,scr_const.glass_destroyed,1);
+  if (((int)oldState < 2) && (1 < (int)GVar2)) {
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,pieceIndex);
+    Scr_NotifyLevel(scrContext,scr_const.glass_destroyed,1);
   }
   return;
 }
@@ -408,24 +409,24 @@ G_Glass_PieceStateChanged(uint param_1,GlassPieceState param_2,vec3_t *param_3,v
 
 // 141296A80  G_Glass_DamagePiece  (game/g_glass.cpp:259)
 
-void __cdecl G_Glass_DamagePiece(uint param_1,int param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl G_Glass_DamagePiece(uint pieceIndex,int damage,vec3_t *damagePos,vec3_t *damageDir)
 
 {
+  GlassPieceState oldState;
   GlassPieceState GVar1;
-  GlassPieceState GVar2;
-  G_GlassPiece *pGVar3;
-  uint uVar4;
+  G_GlassPiece *pGVar2;
+  uint uVar3;
   
-  GVar1 = G_Glass_GetPieceState(param_1);
-  pGVar3 = G_GlassPieceFromIndex(param_1);
-  uVar4 = (uint)pGVar3->damageTaken + param_2;
-  if (0xfffe < uVar4) {
-    uVar4 = 0xfffe;
+  oldState = G_Glass_GetPieceState(pieceIndex);
+  pGVar2 = G_GlassPieceFromIndex(pieceIndex);
+  uVar3 = (uint)pGVar2->damageTaken + damage;
+  if (0xfffe < uVar3) {
+    uVar3 = 0xfffe;
   }
-  pGVar3->damageTaken = (ushort)uVar4;
-  GVar2 = G_Glass_GetPieceState(param_1);
-  if (GVar2 != GVar1) {
-    G_Glass_PieceStateChanged(param_1,GVar1,param_3,param_4);
+  pGVar2->damageTaken = (ushort)uVar3;
+  GVar1 = G_Glass_GetPieceState(pieceIndex);
+  if (GVar1 != oldState) {
+    G_Glass_PieceStateChanged(pieceIndex,oldState,damagePos,damageDir);
   }
   return;
 }
@@ -434,16 +435,16 @@ void __cdecl G_Glass_DamagePiece(uint param_1,int param_2,vec3_t *param_3,vec3_t
 // 141296BF0  G_Glass_DestroyPiece  (game/g_glass.cpp:279)
 // global DVARINT_glass_damageToDestroy 14a6271b0 HighGlobal dvar_t * (8)
 
-void __cdecl G_Glass_DestroyPiece(uint param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_Glass_DestroyPiece(uint pieceIndex,vec3_t *damagePos,vec3_t *damageDir)
 
 {
   dvar_t *pdVar1;
-  GlassPieceState GVar2;
-  G_GlassPiece *pGVar3;
+  GlassPieceState oldState;
+  G_GlassPiece *pGVar2;
   
-  GVar2 = G_Glass_GetPieceState(param_1);
-  if ((int)GVar2 < 2) {
-    pGVar3 = G_GlassPieceFromIndex(param_1);
+  oldState = G_Glass_GetPieceState(pieceIndex);
+  if ((int)oldState < 2) {
+    pGVar2 = G_GlassPieceFromIndex(pieceIndex);
     pdVar1 = DVARINT_glass_damageToDestroy;
     if (DVARINT_glass_damageToDestroy == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -451,8 +452,8 @@ void __cdecl G_Glass_DestroyPiece(uint param_1,vec3_t *param_2,vec3_t *param_3)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_glass_damageToDestroy);
-    pGVar3->damageTaken = *(ushort *)&pdVar1->current;
-    G_Glass_PieceStateChanged(param_1,GVar2,param_2,param_3);
+    pGVar2->damageTaken = *(ushort *)&pdVar1->current;
+    G_Glass_PieceStateChanged(pieceIndex,oldState,damagePos,damageDir);
   }
   return;
 }
@@ -460,22 +461,22 @@ void __cdecl G_Glass_DestroyPiece(uint param_1,vec3_t *param_2,vec3_t *param_3)
 
 // 141296B20  G_Glass_DeletePiece  (game/g_glass.cpp:295)
 
-void __cdecl G_Glass_DeletePiece(uint param_1)
+void __cdecl G_Glass_DeletePiece(uint pieceIndex)
 
 {
-  GlassPieceState GVar1;
-  G_GlassPiece *pGVar2;
+  GlassPieceState oldState;
+  G_GlassPiece *pGVar1;
   
-  GVar1 = G_Glass_GetPieceState(param_1);
-  if ((int)GVar1 < 3) {
-    pGVar2 = G_GlassPieceFromIndex(param_1);
-    if (pGVar2->damageTaken == 0xffff) {
+  oldState = G_Glass_GetPieceState(pieceIndex);
+  if ((int)oldState < 3) {
+    pGVar1 = G_GlassPieceFromIndex(pieceIndex);
+    if (pGVar1->damageTaken == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_glass.cpp",0x130,
                          ASSERT_TYPE_ASSERT,"(piece->damageTaken < 0xffff)","%s");
     }
-    pGVar2->damageTaken = 0xffff;
-    G_Glass_PieceStateChanged(param_1,GVar1,&vec3_origin,&vec3_origin);
+    pGVar1->damageTaken = 0xffff;
+    G_Glass_PieceStateChanged(pieceIndex,oldState,&vec3_origin,&vec3_origin);
   }
   return;
 }
@@ -492,7 +493,8 @@ void __cdecl G_Glass_DeletePiece(uint param_1)
 
 void __cdecl
 G_Glass_RadiusDamage
-          (vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,float param_5,float param_6)
+          (vec3_t *origin,float radius,float coneAngleCos,vec3_t *coneDirection,float innerDamage,
+          float outerDamage)
 
 {
   undefined1 auVar1 [16];
@@ -500,17 +502,17 @@ G_Glass_RadiusDamage
   bool bVar3;
   GlassPieceState GVar4;
   GlassPieceState GVar5;
-  FxGlassSystem *pFVar6;
-  G_GlassPiece *pGVar7;
-  uint uVar8;
-  uint uVar9;
-  int iVar10;
-  float fVar11;
+  FxGlassSystem *glassSys;
+  G_GlassPiece *pGVar6;
+  uint uVar7;
+  uint initialPieceIndex;
+  int iVar8;
+  float fVar9;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_1238 [32];
   uint local_11e0 [2];
   vec3_t local_11d8;
@@ -523,21 +525,21 @@ G_Glass_RadiusDamage
   byte *local_10c8;
   ulonglong local_c0;
   
-  auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_2;
+  auVar10._4_60_ = in_register_00001244;
+  auVar10._0_4_ = radius;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_1238;
-  auVar12 = ZEXT1664(auVar12._0_16_);
+  auVar10 = ZEXT1664(auVar10._0_16_);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_Glass_RadiusDamage");
-  auVar1 = vminss_avx(auVar12._0_16_,ZEXT416(0x43800000));
-  auVar12 = ZEXT1664(auVar1);
-  local_11b8._0_8_ = *(undefined8 *)param_1;
+  auVar1 = vminss_avx(auVar10._0_16_,ZEXT416(0x43800000));
+  auVar10 = ZEXT1664(auVar1);
+  local_11b8._0_8_ = *(undefined8 *)origin;
   local_11a0._192_8_ = 0;
   local_11a0._200_4_ = 0;
   local_11a0._208_8_ = 0;
   local_10c8 = (byte *)0x0;
-  local_11b8.v[2] = param_1->v[2];
+  local_11b8.v[2] = origin->v[2];
   local_11ac = auVar1._0_4_;
-  fVar15 = local_11ac * local_11ac;
+  fVar13 = local_11ac * local_11ac;
   local_11a8 = local_11ac;
   local_11a4 = local_11ac;
   SpatialPartition_Tree_AABBIterator::Init
@@ -546,7 +548,7 @@ G_Glass_RadiusDamage
   bVar3 = SpatialPartition_Tree_AABBIterator::Advance
                     ((SpatialPartition_Tree_AABBIterator *)local_11a0);
   if (bVar3) {
-    fVar14 = 1.0;
+    fVar12 = 1.0;
     do {
       if (local_11a0._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -570,7 +572,7 @@ G_Glass_RadiusDamage
                              ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                              "%s");
         }
-        uVar9 = *(uint *)(local_10c8 + (local_11a0._192_8_ & 0xffffffff) * 4 + 4);
+        initialPieceIndex = *(uint *)(local_10c8 + (local_11a0._192_8_ & 0xffffffff) * 4 + 4);
       }
       else {
         if (*(uint *)(local_11a0._208_8_ + 0x14) <= (uint)local_11a0._200_4_) {
@@ -579,30 +581,32 @@ G_Glass_RadiusDamage
                              ,0x1a,ASSERT_TYPE_ASSERT,
                              "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
         }
-        uVar9 = *(uint *)(*(longlong *)(local_11a0._208_8_ + 8) +
-                         (ulonglong)(uint)local_11a0._200_4_ * 4);
+        initialPieceIndex =
+             *(uint *)(*(longlong *)(local_11a0._208_8_ + 8) +
+                      (ulonglong)(uint)local_11a0._200_4_ * 4);
       }
-      pFVar6 = Glass_GetSystemForInitialPiece(uVar9,local_11e0);
-      if ((pFVar6 != (FxGlassSystem *)0x0) && (local_11e0[0] < pFVar6->initPieceCount)) {
-        Glass_GetInitialPieceCenter(pFVar6,local_11e0[0],&local_11c8);
-        local_11d8.v[0] = local_11c8.v[0] - param_1->v[0];
-        local_11d8.v[1] = local_11c8.v[1] - param_1->v[1];
-        local_11d8.v[2] = local_11c8.v[2] - param_1->v[2];
-        fVar11 = local_11d8.v[1] * local_11d8.v[1] + local_11d8.v[0] * local_11d8.v[0] +
-                 local_11d8.v[2] * local_11d8.v[2];
-        auVar13 = ZEXT464((uint)fVar11);
-        if ((fVar11 < fVar15) &&
-           (GVar4 = G_Glass_GetPieceState(uVar9), pdVar2 = DVARFLT_glass_radiusDamageMultiplier,
-           (int)GVar4 < 2)) {
-          fVar11 = fVar14 / SQRT(auVar13._0_4_);
-          local_11d8.v[0] = fVar11 * local_11d8.v[0];
-          local_11d8.v[1] = fVar11 * local_11d8.v[1];
-          local_11d8.v[2] = fVar11 * local_11d8.v[2];
-          if ((param_4 == (vec3_t *)0x0) ||
-             (param_3 <=
-              local_11d8.v[1] * param_4->v[1] + local_11d8.v[0] * param_4->v[0] +
-              local_11d8.v[2] * param_4->v[2])) {
-            fVar11 = (SQRT(auVar13._0_4_) / auVar12._0_4_) * (param_6 - param_5) + param_5;
+      glassSys = Glass_GetSystemForInitialPiece(initialPieceIndex,local_11e0);
+      if ((glassSys != (FxGlassSystem *)0x0) && (local_11e0[0] < glassSys->initPieceCount)) {
+        Glass_GetInitialPieceCenter(glassSys,local_11e0[0],&local_11c8);
+        local_11d8.v[0] = local_11c8.v[0] - origin->v[0];
+        local_11d8.v[1] = local_11c8.v[1] - origin->v[1];
+        local_11d8.v[2] = local_11c8.v[2] - origin->v[2];
+        fVar9 = local_11d8.v[1] * local_11d8.v[1] + local_11d8.v[0] * local_11d8.v[0] +
+                local_11d8.v[2] * local_11d8.v[2];
+        auVar11 = ZEXT464((uint)fVar9);
+        if ((fVar9 < fVar13) &&
+           (GVar4 = G_Glass_GetPieceState(initialPieceIndex),
+           pdVar2 = DVARFLT_glass_radiusDamageMultiplier, (int)GVar4 < 2)) {
+          fVar9 = fVar12 / SQRT(auVar11._0_4_);
+          local_11d8.v[0] = fVar9 * local_11d8.v[0];
+          local_11d8.v[1] = fVar9 * local_11d8.v[1];
+          local_11d8.v[2] = fVar9 * local_11d8.v[2];
+          if ((coneDirection == (vec3_t *)0x0) ||
+             (coneAngleCos <=
+              local_11d8.v[1] * coneDirection->v[1] + local_11d8.v[0] * coneDirection->v[0] +
+              local_11d8.v[2] * coneDirection->v[2])) {
+            fVar9 = (SQRT(auVar11._0_4_) / auVar10._0_4_) * (outerDamage - innerDamage) +
+                    innerDamage;
             if (DVARFLT_glass_radiusDamageMultiplier == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -610,18 +614,18 @@ G_Glass_RadiusDamage
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_glass_radiusDamageMultiplier);
-            iVar10 = (int)(fVar11 * (pdVar2->current).value);
-            if (iVar10 != 0) {
-              GVar4 = G_Glass_GetPieceState(uVar9);
-              pGVar7 = G_GlassPieceFromIndex(uVar9);
-              uVar8 = (uint)pGVar7->damageTaken + iVar10;
-              if (0xfffe < uVar8) {
-                uVar8 = 0xfffe;
+            iVar8 = (int)(fVar9 * (pdVar2->current).value);
+            if (iVar8 != 0) {
+              GVar4 = G_Glass_GetPieceState(initialPieceIndex);
+              pGVar6 = G_GlassPieceFromIndex(initialPieceIndex);
+              uVar7 = (uint)pGVar6->damageTaken + iVar8;
+              if (0xfffe < uVar7) {
+                uVar7 = 0xfffe;
               }
-              pGVar7->damageTaken = (ushort)uVar8;
-              GVar5 = G_Glass_GetPieceState(uVar9);
+              pGVar6->damageTaken = (ushort)uVar7;
+              GVar5 = G_Glass_GetPieceState(initialPieceIndex);
               if (GVar5 != GVar4) {
-                G_Glass_PieceStateChanged(uVar9,GVar4,&local_11c8,&local_11d8);
+                G_Glass_PieceStateChanged(initialPieceIndex,GVar4,&local_11c8,&local_11d8);
               }
             }
           }
@@ -703,14 +707,14 @@ void __cdecl G_Glass_Update(void)
 // 141297890  G_Glass_TempDestroyPiece  (game/g_glass.cpp:432)
 // global DVARINT_glass_damageToDestroy 14a6271b0 HighGlobal dvar_t * (8)
 
-ushort __cdecl G_Glass_TempDestroyPiece(uint param_1)
+ushort __cdecl G_Glass_TempDestroyPiece(uint pieceIndex)
 
 {
   ushort uVar1;
   dvar_t *pdVar2;
   G_GlassPiece *pGVar3;
   
-  pGVar3 = G_GlassPieceFromIndex(param_1);
+  pGVar3 = G_GlassPieceFromIndex(pieceIndex);
   pdVar2 = DVARINT_glass_damageToDestroy;
   uVar1 = pGVar3->damageTaken;
   if (DVARINT_glass_damageToDestroy == (dvar_t *)0x0) {
@@ -726,13 +730,13 @@ ushort __cdecl G_Glass_TempDestroyPiece(uint param_1)
 
 // 141297870  G_Glass_RestorePiece  (game/g_glass.cpp:445)
 
-void __cdecl G_Glass_RestorePiece(uint param_1,ushort param_2)
+void __cdecl G_Glass_RestorePiece(uint pieceIndex,ushort damageTaken)
 
 {
   G_GlassPiece *pGVar1;
   
-  pGVar1 = G_GlassPieceFromIndex(param_1);
-  pGVar1->damageTaken = param_2;
+  pGVar1 = G_GlassPieceFromIndex(pieceIndex);
+  pGVar1->damageTaken = damageTaken;
   return;
 }
 
@@ -741,21 +745,21 @@ void __cdecl G_Glass_RestorePiece(uint param_1,ushort param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl G_Glass_WriteEndOfGlassMarker(msg_t *param_1)
+void __cdecl G_Glass_WriteEndOfGlassMarker(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 1)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 1)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar1 >> 3)] =
-         param_1->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->data[(uint)((int)uVar1 >> 3)] =
+         msg->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
+    msg->bit = msg->bit + 1;
+    msg->cursize = msg->bit + 7 >> 3;
   }
   return;
 }
@@ -765,22 +769,22 @@ void __cdecl G_Glass_WriteEndOfGlassMarker(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl G_Glass_WriteImpactInfo(msg_t *param_1,G_GlassPiece *param_2,int param_3)
+void __cdecl G_Glass_WriteImpactInfo(msg_t *msg,G_GlassPiece *piece,int time)
 
 {
-  if (param_2->lastStateChangeTime + 1000 < param_3) {
-    param_2->impactDir = 0xff;
-    MSG_WriteBit0(param_1);
+  if (piece->lastStateChangeTime + 1000 < time) {
+    piece->impactDir = 0xff;
+    MSG_WriteBit0(msg);
     return;
   }
-  if (param_2->impactDir == 0xff) {
-    MSG_WriteBit0(param_1);
+  if (piece->impactDir == 0xff) {
+    MSG_WriteBit0(msg);
     return;
   }
-  MSG_WriteBit1(param_1);
-  MSG_WriteByte(param_1,(ulonglong)param_2->impactDir);
-  MSG_WriteBits(param_1,(ulonglong)param_2->impactPos[0],6);
-  MSG_WriteBits(param_1,(ulonglong)param_2->impactPos[1],6);
+  MSG_WriteBit1(msg);
+  MSG_WriteByte(msg,(ulonglong)piece->impactDir);
+  MSG_WriteBits(msg,(ulonglong)piece->impactPos[0],6);
+  MSG_WriteBits(msg,(ulonglong)piece->impactPos[1],6);
   return;
 }
 
@@ -826,7 +830,7 @@ void __cdecl G_Glass_WriteImpactInfo(msg_t *param_1,G_GlassPiece *param_2,int pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param_3)
+void __cdecl G_Glass_WriteChanges(SnapshotInfo *snapInfo,msg_t *msg,int sinceTime)
 
 {
   G_GlassPiece *pGVar1;
@@ -834,19 +838,19 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
   int iVar3;
   int iVar4;
   uint uVar5;
-  uint uVar6;
+  uint pieceIndex;
+  ulonglong value;
+  ulonglong value_00;
+  ulonglong uVar6;
+  int numPieces;
   ulonglong uVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  int iVar10;
-  ulonglong uVar11;
   
   iVar4 = level.time;
-  uVar7 = 0;
+  value = 0;
   if (g_glassData->pieceCount != 0) {
-    uVar8 = uVar7;
-    uVar9 = uVar7;
-    uVar11 = uVar7;
+    value_00 = value;
+    uVar6 = value;
+    uVar7 = value;
     if (g_glassData->pieceCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_glass.cpp",0x86,
@@ -855,21 +859,21 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
                          "pieceIndex doesn\'t index g_glassData->pieceCount\n\t%i not in [0, %i)");
     }
     do {
-      uVar5 = (uint)uVar9;
-      if ((param_3 <= g_glassData->glassPieces[uVar9].lastStateChangeTime) &&
+      uVar5 = (uint)uVar6;
+      if ((sinceTime <= g_glassData->glassPieces[uVar6].lastStateChangeTime) &&
          (GVar2 = G_Glass_GetPieceState(uVar5), GVar2 != GLASS_UNDAMAGED)) {
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        uVar8 = (ulonglong)(uVar5 + 1);
+        uVar7 = (ulonglong)((int)uVar7 + 1);
+        value_00 = (ulonglong)(uVar5 + 1);
       }
-      iVar10 = (int)uVar11;
-      uVar9 = (ulonglong)(uVar5 + 1);
+      numPieces = (int)uVar7;
+      uVar6 = (ulonglong)(uVar5 + 1);
     } while (uVar5 + 1 < g_glassData->pieceCount);
-    if (iVar10 != 0) {
-      iVar3 = MSG_GetUsedBitCount(param_2);
-      MSG_WriteBit1(param_2);
-      uVar5 = (uint)uVar8;
-      if ((uint)((iVar10 * 9 + 9) * 2) < uVar5 * 2 + 0x10) {
-        MSG_WriteBit1(param_2);
+    if (numPieces != 0) {
+      iVar3 = MSG_GetUsedBitCount(msg);
+      MSG_WriteBit1(msg);
+      uVar5 = (uint)value_00;
+      if ((uint)((numPieces * 9 + 9) * 2) < uVar5 * 2 + 0x10) {
+        MSG_WriteBit1(msg);
         if (g_glassData->pieceCount != 0) {
           if (g_glassData->pieceCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -880,9 +884,9 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
                               );
           }
           do {
-            uVar5 = (uint)uVar7;
+            uVar5 = (uint)value;
             pGVar1 = g_glassData->glassPieces;
-            if (param_3 <= pGVar1[uVar7].lastStateChangeTime) {
+            if (sinceTime <= pGVar1[value].lastStateChangeTime) {
               GVar2 = G_Glass_GetPieceState(uVar5);
               if (GVar2 != GLASS_UNDAMAGED) {
                 if (0xfdef < uVar5) {
@@ -893,28 +897,28 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
                                      "pieceIndex doesn\'t index MAX_MAP_GLASS_PIECES\n\t%i not in [0, %i)"
                                     );
                 }
-                MSG_WriteBits(param_2,uVar7,0x10);
-                MSG_WriteBits(param_2,(longlong)(int)GVar2,2);
+                MSG_WriteBits(msg,value,0x10);
+                MSG_WriteBits(msg,(longlong)(int)GVar2,2);
                 if (GVar2 == GLASS_DESTROYED) {
-                  G_Glass_WriteImpactInfo(param_2,pGVar1 + uVar7,iVar4);
+                  G_Glass_WriteImpactInfo(msg,pGVar1 + value,iVar4);
                 }
               }
             }
-            uVar7 = (ulonglong)(uVar5 + 1);
+            value = (ulonglong)(uVar5 + 1);
           } while (uVar5 + 1 < g_glassData->pieceCount);
         }
-        MSG_WriteBits(param_2,0xfdf0,0x10);
+        MSG_WriteBits(msg,0xfdf0,0x10);
       }
       else {
-        MSG_WriteBit0(param_2);
-        MSG_WriteBits(param_2,uVar8,0x10);
+        MSG_WriteBit0(msg);
+        MSG_WriteBits(msg,value_00,0x10);
         if (uVar5 != 0) {
           do {
-            uVar6 = (uint)uVar7;
-            GVar2 = G_Glass_GetPieceState(uVar6);
-            MSG_WriteBits(param_2,(longlong)(int)GVar2,2);
+            pieceIndex = (uint)value;
+            GVar2 = G_Glass_GetPieceState(pieceIndex);
+            MSG_WriteBits(msg,(longlong)(int)GVar2,2);
             if (GVar2 == GLASS_DESTROYED) {
-              if (g_glassData->pieceCount <= uVar6) {
+              if (g_glassData->pieceCount <= pieceIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_glass.cpp",0x86,
                                    ASSERT_TYPE_ASSERT,
@@ -923,18 +927,18 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
                                    "pieceIndex doesn\'t index g_glassData->pieceCount\n\t%i not in [0, %i)"
                                   );
               }
-              G_Glass_WriteImpactInfo(param_2,g_glassData->glassPieces + uVar7,iVar4);
+              G_Glass_WriteImpactInfo(msg,g_glassData->glassPieces + value,iVar4);
             }
-            uVar7 = (ulonglong)(uVar6 + 1);
-          } while (uVar6 + 1 < uVar5);
+            value = (ulonglong)(pieceIndex + 1);
+          } while (pieceIndex + 1 < uVar5);
         }
       }
-      iVar4 = MSG_GetUsedBitCount(param_2);
-      SV_BandwidthProfile_AddGlassToSnapshot(param_1,iVar10,iVar4 - iVar3);
+      iVar4 = MSG_GetUsedBitCount(msg);
+      SV_BandwidthProfile_AddGlassToSnapshot(snapInfo,numPieces,iVar4 - iVar3);
       return;
     }
   }
-  MSG_WriteBit0(param_2);
+  MSG_WriteBit0(msg);
   return;
 }
 
@@ -944,7 +948,7 @@ void __cdecl G_Glass_WriteChanges(SnapshotInfo *param_1,msg_t *param_2,int param
 // ptradd PTRSUB 14c931c30 8 1
 // ptradd PTRSUB 14c931c30 0 1
 
-void __cdecl G_SaveGlass(MemoryFile *param_1)
+void __cdecl G_SaveGlass(MemoryFile *memFile)
 
 {
   if (g_glassData == (G_GlassData *)0x0) {
@@ -953,7 +957,7 @@ void __cdecl G_SaveGlass(MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"(g_glassData)","%s");
   }
   if (g_glassData->pieceCount != 0) {
-    MemFile_WriteData(param_1,(ulonglong)g_glassData->pieceCount * 0xc,g_glassData->glassPieces);
+    MemFile_WriteData(memFile,(ulonglong)g_glassData->pieceCount * 0xc,g_glassData->glassPieces);
     return;
   }
   return;
@@ -965,7 +969,7 @@ void __cdecl G_SaveGlass(MemoryFile *param_1)
 // ptradd PTRSUB 14c931c30 8 1
 // ptradd PTRSUB 14c931c30 0 1
 
-void __cdecl G_LoadGlass(MemoryFile *param_1)
+void __cdecl G_LoadGlass(MemoryFile *memFile)
 
 {
   if (g_glassData == (G_GlassData *)0x0) {
@@ -974,7 +978,7 @@ void __cdecl G_LoadGlass(MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"(g_glassData)","%s");
   }
   if (g_glassData->pieceCount != 0) {
-    MemFile_ReadData(param_1,(ulonglong)g_glassData->pieceCount * 0xc,g_glassData->glassPieces);
+    MemFile_ReadData(memFile,(ulonglong)g_glassData->pieceCount * 0xc,g_glassData->glassPieces);
     return;
   }
   return;
@@ -987,7 +991,7 @@ void __cdecl G_LoadGlass(MemoryFile *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl G_PhysBreakGlass(vec3_t *param_1,vec3_t *param_2)
+void __cdecl G_PhysBreakGlass(vec3_t *origin,vec3_t *normal)
 
 {
   bool bVar1;
@@ -1001,12 +1005,12 @@ void __cdecl G_PhysBreakGlass(vec3_t *param_1,vec3_t *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_c8.v[0] = param_1->v[0] + param_2->v[0];
-  local_b8.v[0] = param_1->v[0] - param_2->v[0];
-  local_c8.v[1] = param_1->v[1] + param_2->v[1];
-  local_c8.v[2] = param_1->v[2] + param_2->v[2];
-  local_b8.v[1] = param_1->v[1] - param_2->v[1];
-  local_b8.v[2] = param_1->v[2] - param_2->v[2];
+  local_c8.v[0] = origin->v[0] + normal->v[0];
+  local_b8.v[0] = origin->v[0] - normal->v[0];
+  local_c8.v[1] = origin->v[1] + normal->v[1];
+  local_c8.v[2] = origin->v[2] + normal->v[2];
+  local_b8.v[1] = origin->v[1] - normal->v[1];
+  local_b8.v[2] = origin->v[2] - normal->v[2];
   G_Main_TraceCapsule(&local_88,&local_c8,&local_b8,&bounds_origin,0x7ff,0x10);
   if (local_88.fraction != 1.0) {
     bVar1 = Com_IsSurfaceTypeBreakableGlass(local_88.surfaceFlags);
@@ -1015,9 +1019,9 @@ void __cdecl G_PhysBreakGlass(vec3_t *param_1,vec3_t *param_2)
       if (0x7fd < uVar2) {
         uVar2 = Trace_GetGlassHitId(&local_88);
         if (uVar2 != 0) {
-          local_a8.v[1] = -param_2->v[1];
-          local_a8.v[0] = -param_2->v[0];
-          local_a8.v[2] = -param_2->v[2];
+          local_a8.v[1] = -normal->v[1];
+          local_a8.v[0] = -normal->v[0];
+          local_a8.v[2] = -normal->v[2];
           local_98.v[0] = (local_b8.v[0] - local_c8.v[0]) * local_88.fraction + local_c8.v[0];
           local_98.v[1] = (local_b8.v[1] - local_c8.v[1]) * local_88.fraction + local_c8.v[1];
           local_98.v[2] = (local_b8.v[2] - local_c8.v[2]) * local_88.fraction + local_c8.v[2];

@@ -20,7 +20,7 @@ bdCookie * __thiscall bdCookie::bdCookie(bdCookie *this)
 // global m_instance 1564c4da8 HighGlobal bdTrulyRandomImpl * (8)
 
 bdCookie * __thiscall
-bdCookie::bdCookie(bdCookie *this,uint param_1,uint param_2,uint param_3,uint param_4)
+bdCookie::bdCookie(bdCookie *this,uint localTag,uint peerTag,uint localTieTag,uint peerTieTag)
 
 {
   bool bVar1;
@@ -30,10 +30,10 @@ bdCookie::bdCookie(bdCookie *this,uint param_1,uint param_2,uint param_3,uint pa
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_localTag = param_1;
-  this->m_peerTag = param_2;
-  this->m_localTieTag = param_3;
-  this->m_peerTieTag = param_4;
+  this->m_localTag = localTag;
+  this->m_peerTag = peerTag;
+  this->m_localTieTag = localTieTag;
+  this->m_peerTieTag = peerTieTag;
   if (m_secretInitialized != false) {
     return this;
   }
@@ -109,7 +109,7 @@ uint __thiscall bdCookie::getPeerTieTag(bdCookie *this)
 
 // 143A8C530  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookie.cpp:68)
 
-uint __thiscall bdCookie::serialize(bdCookie *this,uchar *param_1,uint param_2)
+uint __thiscall bdCookie::serialize(bdCookie *this,uchar *data,uint size)
 
 {
   bool bVar1;
@@ -118,7 +118,7 @@ uint __thiscall bdCookie::serialize(bdCookie *this,uchar *param_1,uint param_2)
   bdHMacSHA1 local_30;
   
   uVar2 = 0x18;
-  if ((param_2 < 0x18) && (param_1 != (uchar *)0x0)) {
+  if ((size < 0x18) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -127,23 +127,23 @@ uint __thiscall bdCookie::serialize(bdCookie *this,uchar *param_1,uint param_2)
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8c5b3:
-    if (param_2 < 0x18) goto LAB_143a8c5b7;
+    if (size < 0x18) goto LAB_143a8c5b7;
   }
   else {
-    if (0x17 < param_2) {
-      param_1[0x14] = '\0';
-      param_1[0x15] = '\0';
-      param_1[0x16] = '\0';
-      param_1[0x17] = '\0';
+    if (0x17 < size) {
+      data[0x14] = '\0';
+      data[0x15] = '\0';
+      data[0x16] = '\0';
+      data[0x17] = '\0';
       goto LAB_143a8c5b3;
     }
 LAB_143a8c5b7:
-    if (param_1 != (uchar *)0x0) goto LAB_143a8c74b;
+    if (data != (uchar *)0x0) goto LAB_143a8c74b;
   }
   uVar2 = 0x1c;
-  if ((param_2 < 0x1c) && (param_1 != (uchar *)0x0)) {
+  if ((size < 0x1c) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -152,20 +152,20 @@ LAB_143a8c5b7:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8c616:
-    if (param_2 < 0x1c) goto LAB_143a8c61a;
+    if (size < 0x1c) goto LAB_143a8c61a;
   }
   else {
-    if (0x1b < param_2) {
-      *(uint *)(param_1 + 0x18) = this->m_localTag;
+    if (0x1b < size) {
+      *(uint *)(data + 0x18) = this->m_localTag;
       goto LAB_143a8c616;
     }
 LAB_143a8c61a:
-    if (param_1 != (uchar *)0x0) goto LAB_143a8c74b;
+    if (data != (uchar *)0x0) goto LAB_143a8c74b;
   }
   uVar2 = 0x20;
-  if ((param_2 < 0x20) && (param_1 != (uchar *)0x0)) {
+  if ((size < 0x20) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -174,20 +174,20 @@ LAB_143a8c61a:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8c679:
-    if (param_2 < 0x20) goto LAB_143a8c67d;
+    if (size < 0x20) goto LAB_143a8c67d;
   }
   else {
-    if (0x1f < param_2) {
-      *(uint *)(param_1 + 0x1c) = this->m_peerTag;
+    if (0x1f < size) {
+      *(uint *)(data + 0x1c) = this->m_peerTag;
       goto LAB_143a8c679;
     }
 LAB_143a8c67d:
-    if (param_1 != (uchar *)0x0) goto LAB_143a8c74b;
+    if (data != (uchar *)0x0) goto LAB_143a8c74b;
   }
   uVar2 = 0x24;
-  if ((param_2 < 0x24) && (param_1 != (uchar *)0x0)) {
+  if ((size < 0x24) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -196,20 +196,20 @@ LAB_143a8c67d:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8c6dc:
-    if (param_2 < 0x24) goto LAB_143a8c6e0;
+    if (size < 0x24) goto LAB_143a8c6e0;
   }
   else {
-    if (0x23 < param_2) {
-      *(uint *)(param_1 + 0x20) = this->m_peerTieTag;
+    if (0x23 < size) {
+      *(uint *)(data + 0x20) = this->m_peerTieTag;
       goto LAB_143a8c6dc;
     }
 LAB_143a8c6e0:
-    if (param_1 != (uchar *)0x0) goto LAB_143a8c74b;
+    if (data != (uchar *)0x0) goto LAB_143a8c74b;
   }
   uVar2 = 0x28;
-  if ((param_2 < 0x28) && (param_1 != (uchar *)0x0)) {
+  if ((size < 0x28) && (data != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -218,17 +218,17 @@ LAB_143a8c6e0:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if ((param_1 != (uchar *)0x0) && (0x27 < param_2)) {
-    *(uint *)(param_1 + 0x24) = this->m_localTieTag;
+  if ((data != (uchar *)0x0) && (0x27 < size)) {
+    *(uint *)(data + 0x24) = this->m_localTieTag;
   }
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
     return 0x28;
   }
 LAB_143a8c74b:
   bdHMacSHA1::bdHMacSHA1(&local_30,m_secret,0x14);
-  bdHMacSHA1::process(&local_30,param_1 + 0x14,uVar2 - 0x14);
+  bdHMacSHA1::process(&local_30,data + 0x14,uVar2 - 0x14);
   local_res10[0] = 0x14;
-  bdHMacSHA1::getData(&local_30,param_1,local_res10);
+  bdHMacSHA1::getData(&local_30,data,local_res10);
   bdHMacSHA1::~bdHMacSHA1(&local_30);
   return uVar2;
 }
@@ -239,7 +239,7 @@ LAB_143a8c74b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdCookie::deserialize(bdCookie *this,uchar *param_1,uint param_2,uint *param_3)
+bool __thiscall bdCookie::deserialize(bdCookie *this,uchar *data,uint size,uint *offset)
 
 {
   bool bVar1;
@@ -256,8 +256,8 @@ bool __thiscall bdCookie::deserialize(bdCookie *this,uchar *param_1,uint param_2
   local_68 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   bVar1 = false;
-  uVar2 = *param_3;
-  if (param_2 - uVar2 < 0x15) {
+  uVar2 = *offset;
+  if (size - uVar2 < 0x15) {
     return false;
   }
   bdHMacSHA1::bdHMacSHA1(&local_80,m_secret,0x14);
@@ -276,12 +276,12 @@ bool __thiscall bdCookie::deserialize(bdCookie *this,uchar *param_1,uint param_2
   bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  bdHMacSHA1::process(&local_80,param_1 + (ulonglong)uVar2 + 0x14,0x14);
+  bdHMacSHA1::process(&local_80,data + (ulonglong)uVar2 + 0x14,0x14);
   local_88[1] = 0x14;
   bdHMacSHA1::getData(&local_80,(uchar *)&local_60,local_88 + 1);
-  if (((*(longlong *)(param_1 + uVar2) != local_60) ||
-      (*(longlong *)(param_1 + (ulonglong)uVar2 + 8) != local_58)) ||
-     (*(int *)(param_1 + (ulonglong)uVar2 + 0x10) != local_50)) {
+  if (((*(longlong *)(data + uVar2) != local_60) ||
+      (*(longlong *)(data + (ulonglong)uVar2 + 8) != local_58)) ||
+     (*(int *)(data + (ulonglong)uVar2 + 0x10) != local_50)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/packet",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdpacket\\bdcookie.cpp"
                  ,"bdCookie::deserialize",0x85,"cookie failed HMac test.");
@@ -289,29 +289,28 @@ bool __thiscall bdCookie::deserialize(bdCookie *this,uchar *param_1,uint param_2
   }
   uVar2 = uVar2 + 0x18;
   local_88[0] = uVar2;
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8c187:
-    if ((uVar2 <= param_2) || (param_1 == (uchar *)0x0)) goto LAB_143a8c194;
+    if ((uVar2 <= size) || (data == (uchar *)0x0)) goto LAB_143a8c194;
   }
   else {
-    if (param_2 < uVar2) {
+    if (size < uVar2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
       goto LAB_143a8c187;
     }
 LAB_143a8c194:
-    bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                      (param_1,param_2,uVar2,local_88,&this->m_localTag);
+    bVar1 = bdBytePacker::removeBasicType<unsigned_int>(data,size,uVar2,local_88,&this->m_localTag);
     if (((bVar1) &&
         ((bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                            (param_1,param_2,local_88[0],local_88,&this->m_peerTag), bVar1 &&
+                            (data,size,local_88[0],local_88,&this->m_peerTag), bVar1 &&
          (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                            (param_1,param_2,local_88[0],local_88,&this->m_peerTieTag), bVar1)))) &&
+                            (data,size,local_88[0],local_88,&this->m_peerTieTag), bVar1)))) &&
        (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                          (param_1,param_2,local_88[0],local_88,&this->m_localTieTag), bVar1)) {
+                          (data,size,local_88[0],local_88,&this->m_localTieTag), bVar1)) {
       bVar1 = true;
-      *param_3 = local_88[0];
+      *offset = local_88[0];
       goto LAB_143a8c267;
     }
   }

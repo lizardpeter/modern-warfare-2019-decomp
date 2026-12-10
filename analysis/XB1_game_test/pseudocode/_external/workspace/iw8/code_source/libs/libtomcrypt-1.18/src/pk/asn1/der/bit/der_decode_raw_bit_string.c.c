@@ -2,7 +2,7 @@
 
 // 1437B2DE0  der_decode_raw_bit_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/bit/der_decode_raw_bit_string.c:32)
 
-int __cdecl der_decode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_decode_raw_bit_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -14,15 +14,15 @@ int __cdecl der_decode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_
   uint uVar7;
   uint uVar8;
   
-  if (param_2 < 4) {
+  if (inlen < 4) {
     return 0x10;
   }
-  if ((*param_1 & 0x1f) == 3) {
+  if ((*in & 0x1f) == 3) {
     uVar3 = 0;
-    uVar6 = param_1[1] & 0x7f;
+    uVar6 = in[1] & 0x7f;
     uVar1 = 2;
     uVar4 = uVar6;
-    if ((char)param_1[1] < '\0') {
+    if ((char)in[1] < '\0') {
       if (1 < uVar6 - 1) {
         return 7;
       }
@@ -30,15 +30,15 @@ int __cdecl der_decode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_
       do {
         uVar2 = (ulonglong)uVar1;
         uVar1 = uVar1 + 1;
-        uVar4 = uVar4 << 8 | (uint)param_1[uVar2];
+        uVar4 = uVar4 << 8 | (uint)in[uVar2];
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    if ((uVar4 != 0) && (uVar4 + uVar1 <= param_2)) {
+    if ((uVar4 != 0) && (uVar4 + uVar1 <= inlen)) {
       uVar6 = uVar1 + 1;
-      uVar4 = (uVar4 * 8 - (param_1[uVar1] & 7)) - 8;
-      if (*param_4 < uVar4) {
-        *param_4 = uVar4;
+      uVar4 = (uVar4 * 8 - (in[uVar1] & 7)) - 8;
+      if (*outlen < uVar4) {
+        *outlen = uVar4;
         return 6;
       }
       uVar2 = uVar3;
@@ -46,14 +46,14 @@ int __cdecl der_decode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_
         do {
           uVar8 = (uint)uVar2 & 7;
           uVar1 = (uint)(byte)(7 - ((byte)uVar2 & 7));
-          if ((param_1[uVar6] & (byte)(1 << (7U - (char)uVar8 & 0x1f))) == 0) {
-            bVar5 = param_3[uVar3 >> 3] & ~(byte)(1 << (uVar1 & 0x1f));
+          if ((in[uVar6] & (byte)(1 << (7U - (char)uVar8 & 0x1f))) == 0) {
+            bVar5 = out[uVar3 >> 3] & ~(byte)(1 << (uVar1 & 0x1f));
           }
           else {
-            bVar5 = param_3[uVar3 >> 3] | (byte)(1 << (uVar1 & 0x1f));
+            bVar5 = out[uVar3 >> 3] | (byte)(1 << (uVar1 & 0x1f));
           }
           uVar7 = (uint)uVar2 + 1;
-          param_3[uVar3 >> 3] = bVar5;
+          out[uVar3 >> 3] = bVar5;
           uVar3 = uVar3 + 1;
           uVar1 = uVar6 + 1;
           if (uVar8 != 7) {
@@ -63,7 +63,7 @@ int __cdecl der_decode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_
           uVar2 = (ulonglong)uVar7;
         } while (uVar7 < uVar4);
       }
-      *param_4 = uVar4;
+      *outlen = uVar4;
       return 0;
     }
   }

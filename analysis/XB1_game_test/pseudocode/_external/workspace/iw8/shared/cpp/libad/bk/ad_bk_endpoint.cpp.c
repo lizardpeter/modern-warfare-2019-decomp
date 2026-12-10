@@ -5,24 +5,24 @@
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointInit(AD_Endpoint *param_1,AD_Endpoint_Platform *param_2)
+void __cdecl AD_EndpointInit(AD_Endpoint *endpoint,AD_Endpoint_Platform *platformData)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",9,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_2 == (AD_Endpoint_Platform *)0x0) {
+  if (platformData == (AD_Endpoint_Platform *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",10,
                        ASSERT_TYPE_ASSERT,"platformData != nullptr","platformData != nullptr");
   }
-  param_1->active = false;
-  param_1->pendingAction = None;
-  param_1->flaggedForReOpen = false;
-  param_1->currentUserInfo = AD_InvalidUser;
-  param_1->platformData = param_2;
+  endpoint->active = false;
+  endpoint->pendingAction = None;
+  endpoint->flaggedForReOpen = false;
+  endpoint->currentUserInfo = AD_InvalidUser;
+  endpoint->platformData = platformData;
   return;
 }
 
@@ -32,19 +32,19 @@ void __cdecl AD_EndpointInit(AD_Endpoint *param_1,AD_Endpoint_Platform *param_2)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointDestroy(AD_Endpoint *param_1)
+void __cdecl AD_EndpointDestroy(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  AD_EndpointClose_Platform(param_1);
-  param_1->currentUserInfo = AD_InvalidUser;
-  param_1->active = false;
-  param_1->pendingAction = None;
-  AD_EndpointDestroy_Platform(param_1);
+  AD_EndpointClose_Platform(endpoint);
+  endpoint->currentUserInfo = AD_InvalidUser;
+  endpoint->active = false;
+  endpoint->pendingAction = None;
+  AD_EndpointDestroy_Platform(endpoint);
   return;
 }
 
@@ -53,17 +53,17 @@ void __cdecl AD_EndpointDestroy(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointConfigure(AD_Endpoint *param_1,AD_EndpointConfig *param_2)
+void __cdecl AD_EndpointConfigure(AD_Endpoint *endpoint,AD_EndpointConfig *config)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  param_1->flow = param_2->flow;
-  param_1->role = param_2->role;
-  AD_EndpointConfigure_Platform(param_1,param_2);
+  endpoint->flow = config->flow;
+  endpoint->role = config->role;
+  AD_EndpointConfigure_Platform(endpoint,config);
   return;
 }
 
@@ -73,18 +73,18 @@ void __cdecl AD_EndpointConfigure(AD_Endpoint *param_1,AD_EndpointConfig *param_
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointClose(AD_Endpoint *param_1)
+void __cdecl AD_EndpointClose(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  AD_EndpointClose_Platform(param_1);
-  param_1->currentUserInfo = AD_InvalidUser;
-  param_1->active = false;
-  param_1->pendingAction = None;
+  AD_EndpointClose_Platform(endpoint);
+  endpoint->currentUserInfo = AD_InvalidUser;
+  endpoint->active = false;
+  endpoint->pendingAction = None;
   return;
 }
 
@@ -93,15 +93,15 @@ void __cdecl AD_EndpointClose(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsOpenPending(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointIsOpenPending(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  return param_1->pendingAction == Open;
+  return endpoint->pendingAction == Open;
 }
 
 
@@ -109,15 +109,15 @@ bool __cdecl AD_EndpointIsOpenPending(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsClosePending(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointIsClosePending(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if ((param_1->pendingAction != Close) && (param_1->pendingAction != ReOpen)) {
+  if ((endpoint->pendingAction != Close) && (endpoint->pendingAction != ReOpen)) {
     return false;
   }
   return true;
@@ -128,15 +128,15 @@ bool __cdecl AD_EndpointIsClosePending(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsActive(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointIsActive(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  return param_1->active;
+  return endpoint->active;
 }
 
 
@@ -144,15 +144,15 @@ bool __cdecl AD_EndpointIsActive(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsForUser(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointIsForUser(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  return param_1->role == Communications;
+  return endpoint->role == Communications;
 }
 
 
@@ -160,21 +160,21 @@ bool __cdecl AD_EndpointIsForUser(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsBoundToUser(AD_Endpoint *param_1,AD_UserInfo *param_2)
+bool __cdecl AD_EndpointIsBoundToUser(AD_Endpoint *endpoint,AD_UserInfo *userInfo)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_2 == (AD_UserInfo *)0x0) {
+  if (userInfo == (AD_UserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"userInfo != nullptr","userInfo != nullptr");
   }
-  if (((param_1->currentUserInfo).userId == param_2->userId) &&
-     ((param_1->currentUserInfo).platformId == param_2->platformId)) {
+  if (((endpoint->currentUserInfo).userId == userInfo->userId) &&
+     ((endpoint->currentUserInfo).platformId == userInfo->platformId)) {
     return true;
   }
   return false;
@@ -185,30 +185,30 @@ bool __cdecl AD_EndpointIsBoundToUser(AD_Endpoint *param_1,AD_UserInfo *param_2)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointScheduleOpen(AD_Endpoint *param_1,AD_UserInfo *param_2)
+void __cdecl AD_EndpointScheduleOpen(AD_Endpoint *endpoint,AD_UserInfo *userInfo)
 
 {
   PendingAction PVar1;
   ulong64 uVar2;
   undefined4 uVar3;
   
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_2 != (AD_UserInfo *)0x0) {
-    PVar1 = param_1->pendingAction;
+  if (userInfo != (AD_UserInfo *)0x0) {
+    PVar1 = endpoint->pendingAction;
     while (PVar1 != None) {
       AD_Sleep(1);
-      PVar1 = param_1->pendingAction;
+      PVar1 = endpoint->pendingAction;
     }
-    uVar3 = *(undefined4 *)&param_2->field_0x4;
-    uVar2 = param_2->platformId;
-    (param_1->pendingUserInfo).userId = param_2->userId;
-    *(undefined4 *)&(param_1->pendingUserInfo).field_0x4 = uVar3;
-    (param_1->pendingUserInfo).platformId = uVar2;
-    param_1->pendingAction = Open;
+    uVar3 = *(undefined4 *)&userInfo->field_0x4;
+    uVar2 = userInfo->platformId;
+    (endpoint->pendingUserInfo).userId = userInfo->userId;
+    *(undefined4 *)&(endpoint->pendingUserInfo).field_0x4 = uVar3;
+    (endpoint->pendingUserInfo).platformId = uVar2;
+    endpoint->pendingAction = Open;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -221,15 +221,15 @@ void __cdecl AD_EndpointScheduleOpen(AD_Endpoint *param_1,AD_UserInfo *param_2)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointScheduleReOpen(AD_Endpoint *param_1)
+void __cdecl AD_EndpointScheduleReOpen(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  param_1->flaggedForReOpen = true;
+  endpoint->flaggedForReOpen = true;
   return;
 }
 
@@ -238,15 +238,15 @@ void __cdecl AD_EndpointScheduleReOpen(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointIsScheduledForReOpen(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointIsScheduledForReOpen(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  return param_1->flaggedForReOpen;
+  return endpoint->flaggedForReOpen;
 }
 
 
@@ -254,22 +254,22 @@ bool __cdecl AD_EndpointIsScheduledForReOpen(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointScheduleClose(AD_Endpoint *param_1)
+void __cdecl AD_EndpointScheduleClose(AD_Endpoint *endpoint)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_1->pendingAction != None) {
+  if (endpoint->pendingAction != None) {
     do {
       AD_Sleep(1);
-    } while (param_1->pendingAction != None);
-    param_1->pendingAction = Close;
+    } while (endpoint->pendingAction != None);
+    endpoint->pendingAction = Close;
     return;
   }
-  param_1->pendingAction = Close;
+  endpoint->pendingAction = Close;
   return;
 }
 
@@ -279,49 +279,49 @@ void __cdecl AD_EndpointScheduleClose(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointProcessPendingActions(AD_Endpoint *param_1)
+void __cdecl AD_EndpointProcessPendingActions(AD_Endpoint *endpoint)
 
 {
   ulong64 uVar1;
   undefined4 uVar2;
   bool bVar3;
   
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_1->pendingAction == Open) {
-    uVar2 = *(undefined4 *)&(param_1->pendingUserInfo).field_0x4;
-    uVar1 = (param_1->pendingUserInfo).platformId;
-    (param_1->currentUserInfo).userId = (param_1->pendingUserInfo).userId;
-    *(undefined4 *)&(param_1->currentUserInfo).field_0x4 = uVar2;
-    (param_1->currentUserInfo).platformId = uVar1;
-    bVar3 = AD_EndpointOpen_Platform(param_1);
-    param_1->active = bVar3;
+  if (endpoint->pendingAction == Open) {
+    uVar2 = *(undefined4 *)&(endpoint->pendingUserInfo).field_0x4;
+    uVar1 = (endpoint->pendingUserInfo).platformId;
+    (endpoint->currentUserInfo).userId = (endpoint->pendingUserInfo).userId;
+    *(undefined4 *)&(endpoint->currentUserInfo).field_0x4 = uVar2;
+    (endpoint->currentUserInfo).platformId = uVar1;
+    bVar3 = AD_EndpointOpen_Platform(endpoint);
+    endpoint->active = bVar3;
     if (!bVar3) {
-      param_1->currentUserInfo = AD_InvalidUser;
+      endpoint->currentUserInfo = AD_InvalidUser;
     }
-    param_1->pendingAction = None;
+    endpoint->pendingAction = None;
     return;
   }
-  if (param_1->pendingAction == Close) {
-    AD_EndpointClose(param_1);
+  if (endpoint->pendingAction == Close) {
+    AD_EndpointClose(endpoint);
     return;
   }
-  if (param_1->pendingAction == ReOpen) {
-    AD_EndpointClose_Platform(param_1);
-    uVar2 = *(undefined4 *)&(param_1->pendingUserInfo).field_0x4;
-    uVar1 = (param_1->pendingUserInfo).platformId;
-    (param_1->currentUserInfo).userId = (param_1->pendingUserInfo).userId;
-    *(undefined4 *)&(param_1->currentUserInfo).field_0x4 = uVar2;
-    (param_1->currentUserInfo).platformId = uVar1;
-    bVar3 = AD_EndpointOpen_Platform(param_1);
-    param_1->active = bVar3;
+  if (endpoint->pendingAction == ReOpen) {
+    AD_EndpointClose_Platform(endpoint);
+    uVar2 = *(undefined4 *)&(endpoint->pendingUserInfo).field_0x4;
+    uVar1 = (endpoint->pendingUserInfo).platformId;
+    (endpoint->currentUserInfo).userId = (endpoint->pendingUserInfo).userId;
+    *(undefined4 *)&(endpoint->currentUserInfo).field_0x4 = uVar2;
+    (endpoint->currentUserInfo).platformId = uVar1;
+    bVar3 = AD_EndpointOpen_Platform(endpoint);
+    endpoint->active = bVar3;
     if (!bVar3) {
-      param_1->currentUserInfo = AD_InvalidUser;
+      endpoint->currentUserInfo = AD_InvalidUser;
     }
-    param_1->pendingAction = None;
+    endpoint->pendingAction = None;
   }
   return;
 }
@@ -331,23 +331,23 @@ void __cdecl AD_EndpointProcessPendingActions(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-float * __cdecl AD_EndpointGetBuffer(AD_Endpoint *param_1)
+float * __cdecl AD_EndpointGetBuffer(AD_Endpoint *endpoint)
 
 {
   float *pfVar1;
   
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
   }
-  if (param_1->active == false) {
+  if (endpoint->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"AD_EndpointIsActive( endpoint )",
                        "AD_EndpointIsActive( endpoint )");
   }
-  pfVar1 = AD_EndpointGetBuffer_Platform(param_1);
+  pfVar1 = AD_EndpointGetBuffer_Platform(endpoint);
   return pfVar1;
 }
 

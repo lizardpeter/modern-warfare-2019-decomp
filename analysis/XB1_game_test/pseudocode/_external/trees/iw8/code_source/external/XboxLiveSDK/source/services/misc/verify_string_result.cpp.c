@@ -17,8 +17,9 @@ xbox::services::system::verify_string_result::verify_string_result(verify_string
 
 verify_string_result * __thiscall
 xbox::services::system::verify_string_result::verify_string_result
-          (verify_string_result *this,verify_string_result_code param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (verify_string_result *this,verify_string_result_code resultCode,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *firstOffendingSubstring)
 
 {
   void *pvVar1;
@@ -26,40 +27,40 @@ xbox::services::system::verify_string_result::verify_string_result
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
-  this->m_resultCode = param_1;
+  this->m_resultCode = resultCode;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x10 = 0;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_firstOffendingSubstring = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&firstOffendingSubstring->field_0x8;
+  uVar4 = *(undefined8 *)&firstOffendingSubstring->field_0x10;
+  uVar5 = *(undefined8 *)&firstOffendingSubstring->field_0x18;
+  *(undefined8 *)&this->m_firstOffendingSubstring = *(undefined8 *)firstOffendingSubstring;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  *(undefined8 *)&firstOffendingSubstring->field_0x10 = 0;
+  *(undefined8 *)&firstOffendingSubstring->field_0x18 = 7;
+  *(undefined2 *)firstOffendingSubstring = 0;
+  if (7 < *(ulonglong *)&firstOffendingSubstring->field_0x18) {
+    pvVar1 = *(void **)firstOffendingSubstring;
+    lVar2 = *(ulonglong *)&firstOffendingSubstring->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&firstOffendingSubstring->field_0x10 = 0;
+  *(undefined8 *)&firstOffendingSubstring->field_0x18 = 7;
+  *(undefined2 *)firstOffendingSubstring = 0;
   return this;
 }
 
@@ -105,10 +106,10 @@ xbox::services::system::verify_string_result::_Deserialize
   void *pvVar8;
   void *pvVar9;
   ulonglong uVar10;
-  ulong64 uVar11;
-  ulonglong uVar12;
-  undefined8 *****pppppuVar13;
-  ulonglong uVar14;
+  ulong64 size;
+  ulonglong uVar11;
+  undefined8 *****pppppuVar12;
+  ulonglong uVar13;
   undefined1 auStackY_168 [32];
   error_code local_138;
   xbox_live_result<xbox::services::system::verify_string_result> *local_128;
@@ -254,27 +255,27 @@ xbox::services::system::verify_string_result::_Deserialize
     local_e0._16_8_ = 0;
     local_e0._24_8_ = 0xf;
     local_e0._0_1_ = 0;
-    pppppuVar13 = &local_98;
+    pppppuVar12 = &local_98;
     if (7 < uStack_80) {
-      pppppuVar13 = (undefined8 *****)local_98;
+      pppppuVar12 = (undefined8 *****)local_98;
     }
-    uVar14 = local_138._0_8_;
+    uVar13 = local_138._0_8_;
     peVar6 = local_138._Mycat;
     local_120._0_4_ = vVar5;
     if (uStack_88 < 8) {
-      local_118 = *pppppuVar13;
-      pppuStack_110 = pppppuVar13[1];
+      local_118 = *pppppuVar12;
+      pppuStack_110 = pppppuVar12[1];
       uStack_100 = 7;
     }
     else {
-      uVar12 = uStack_88 | 7;
-      if (0x7ffffffffffffffe < uVar12) {
-        uVar12 = 0x7ffffffffffffffe;
+      uVar11 = uStack_88 | 7;
+      if (0x7ffffffffffffffe < uVar11) {
+        uVar11 = 0x7ffffffffffffffe;
       }
       local_118 = (undefined8 ***)
-                  std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_118,uVar12 + 1);
-      memcpy(local_118,pppppuVar13,uVar10 * 2 + 2);
-      uStack_100 = uVar12;
+                  std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_118,uVar11 + 1);
+      memcpy(local_118,pppppuVar12,uVar10 * 2 + 2);
+      uStack_100 = uVar11;
     }
     (__return_storage_ptr__->m_payload).m_resultCode = (verify_string_result_code)local_128;
     *(undefined8 ****)&(__return_storage_ptr__->m_payload).m_firstOffendingSubstring = local_118;
@@ -287,7 +288,7 @@ xbox::services::system::verify_string_result::_Deserialize
     uStack_108 = 0;
     uStack_100 = 7;
     local_118 = (undefined8 ***)((ulonglong)local_118 & 0xffffffffffff0000);
-    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar14;
+    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar13;
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar6;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT62(local_e0._2_6_,CONCAT11(local_e0._1_1_,local_e0._0_1_));
@@ -299,18 +300,18 @@ xbox::services::system::verify_string_result::_Deserialize
     local_e0._0_1_ = 0;
     ~verify_string_result((verify_string_result *)local_120);
     if (0xf < (ulonglong)local_e0._24_8_) {
-      uVar11 = local_e0._24_8_ + 1;
+      size = local_e0._24_8_ + 1;
       pvVar8 = (void *)CONCAT62(local_e0._2_6_,CONCAT11(local_e0._1_1_,local_e0._0_1_));
       pvVar9 = pvVar8;
-      if (0xfff < uVar11) {
-        uVar11 = local_e0._24_8_ + 0x28;
+      if (0xfff < size) {
+        size = local_e0._24_8_ + 0x28;
         pvVar9 = *(void **)((longlong)pvVar8 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar8 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar11);
+      ::operator_delete(pvVar9,size);
     }
     local_e0._16_8_ = 0;
     local_e0._24_8_ = 0xf;
@@ -318,16 +319,16 @@ xbox::services::system::verify_string_result::_Deserialize
     if (7 < uVar3) {
       lVar1 = uVar3 * 2;
       uVar10 = lVar1 + 2;
-      pppppuVar13 = (undefined8 *****)ppppuVar2;
+      pppppuVar12 = (undefined8 *****)ppppuVar2;
       if (0xfff < uVar10) {
         uVar10 = lVar1 + 0x29;
-        pppppuVar13 = (undefined8 *****)ppppuVar2[-1];
-        if (0x1f < (ulonglong)((longlong)ppppuVar2 + (-8 - (longlong)pppppuVar13))) {
+        pppppuVar12 = (undefined8 *****)ppppuVar2[-1];
+        if (0x1f < (ulonglong)((longlong)ppppuVar2 + (-8 - (longlong)pppppuVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pppppuVar13,uVar10);
+      ::operator_delete(pppppuVar12,uVar10);
     }
   }
   return __return_storage_ptr__;

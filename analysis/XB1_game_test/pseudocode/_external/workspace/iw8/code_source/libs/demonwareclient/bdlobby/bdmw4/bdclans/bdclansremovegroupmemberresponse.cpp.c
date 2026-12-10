@@ -26,7 +26,7 @@ bdClansRemoveGroupMemberResponse::bdClansRemoveGroupMemberResponse
 
 bool __thiscall
 bdClansRemoveGroupMemberResponse::serialize
-          (bdClansRemoveGroupMemberResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansRemoveGroupMemberResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -40,7 +40,7 @@ bdClansRemoveGroupMemberResponse::serialize
 
 bool __thiscall
 bdClansRemoveGroupMemberResponse::deserialize
-          (bdClansRemoveGroupMemberResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansRemoveGroupMemberResponse *this,bdStructBufferDeserializer *__formal)
 
 {
   return true;

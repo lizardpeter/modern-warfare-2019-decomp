@@ -10,8 +10,9 @@
 
 void __thiscall
 hkpLimitedHingeDrawer::drawConstraint
-          (hkpLimitedHingeDrawer *this,hkpLimitedHingeConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpLimitedHingeDrawer *this,hkpLimitedHingeConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   longlong *this_00;
@@ -28,7 +29,7 @@ hkpLimitedHingeDrawer::drawConstraint
   float fVar10;
   undefined1 auVar11 [16];
   float fVar12;
-  float fVar13;
+  float green;
   undefined1 auStackY_138 [32];
   float local_f8 [4];
   undefined1 local_e8 [8];
@@ -42,19 +43,20 @@ hkpLimitedHingeDrawer::drawConstraint
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_138;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   this_00 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_00,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)this_00,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   this_01 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_01,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_atoms).m_transforms.m_transformB.m_rotation;
+            ((hkVector4f *)this_01,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  auVar3 = *(undefined1 (*) [16])&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation;
   fVar6 = *(float *)((longlong)&this->_padding_ + 4);
   fVar5 = *(float *)((longlong)&this->_padding_ + 4);
   fVar7 = *(float *)((longlong)&this->_padding_ + 4);
@@ -64,8 +66,8 @@ hkpLimitedHingeDrawer::drawConstraint
   auVar1 = vshufps_avx(auVar3,auVar3,0);
   auVar4 = vshufps_avx(auVar3,auVar3,0x55);
   auVar11 = vshufps_avx(auVar3,auVar3,0xaa);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20
-  ;
+  auVar3 = *(undefined1 (*) [16])
+            &(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20;
   local_c8.m128_f32[0] =
        auVar1._0_4_ * *(float *)&this->_padding_ + auVar4._0_4_ * *(float *)&this->_padding_ +
        auVar11._0_4_ * *(float *)&this->_padding_;
@@ -85,7 +87,7 @@ hkpLimitedHingeDrawer::drawConstraint
        auVar1._8_4_ * *(float *)&this->_padding_ + auVar4._8_4_ * *(float *)&this->_padding_ +
        auVar3._8_4_ * *(float *)&this->_padding_;
   local_b8.m128_f32[3] = auVar1._12_4_ * fVar5 + auVar4._12_4_ * fVar8 + auVar3._12_4_ * fVar10;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,0,this_01);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,0,this_01);
   fVar6 = *(float *)((longlong)&this->_padding_ + 4) * *(float *)&this->_padding_;
   fVar12 = 0.75;
   fVar10 = 1.0;
@@ -101,10 +103,10 @@ hkpLimitedHingeDrawer::drawConstraint
   local_e8._0_4_ = auVar3._0_4_ * local_c8.m128_f32[0] + *(float *)this_00;
   fStack_e0 = auVar3._8_4_ * local_c8.m128_f32[2] + *(float *)&this->_padding_;
   fStack_dc = auVar3._12_4_ * local_c8.m128_f32[3] + *(float *)((longlong)&this->_padding_ + 4);
-  fVar13 = 0.5;
+  green = 0.5;
   hkColor::rgbFromFloats(0.0,0.5,1.0,1.0);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_e8);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_atoms).m_transforms.m_transformA.m_rotation;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_e8);
+  auVar3 = *(undefined1 (*) [16])&(constraintData->m_atoms).m_transforms.m_transformA.m_rotation;
   auVar1 = vshufps_avx(auVar3,auVar3,0x55);
   auVar4 = vshufps_avx(auVar3,auVar3,0);
   auVar3 = vshufps_avx(auVar3,auVar3,0xaa);
@@ -131,11 +133,11 @@ hkpLimitedHingeDrawer::drawConstraint
   local_e8._0_4_ = auVar3._0_4_ * fVar5 + *(float *)this_01;
   fStack_e0 = auVar3._8_4_ * fVar8 + *(float *)&this->_padding_;
   fStack_dc = auVar3._12_4_ * fVar9 + *(float *)((longlong)&this->_padding_ + 4);
-  hkColor::rgbFromFloats(0.0,fVar13,fVar10,fVar10);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_e8);
-  if ((param_1->m_atoms).m_angLimit.m_isEnabled != '\0') {
-    fVar6 = (param_1->m_atoms).m_angLimit.m_maxAngle;
-    fVar5 = (param_1->m_atoms).m_angLimit.m_minAngle;
+  hkColor::rgbFromFloats(0.0,green,fVar10,fVar10);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_e8);
+  if ((constraintData->m_atoms).m_angLimit.m_isEnabled != '\0') {
+    fVar6 = (constraintData->m_atoms).m_angLimit.m_maxAngle;
+    fVar5 = (constraintData->m_atoms).m_angLimit.m_minAngle;
     if (fVar6 - fVar5 < 1e+14) {
       hkDisplaySemiCircle::setParameters
                 (&this->m_angularLimit,
@@ -150,7 +152,7 @@ hkpLimitedHingeDrawer::drawConstraint
       }
       fStack_e0 = 1.4013e-45;
       *(hkDisplaySemiCircle **)local_e8 = &this->m_angularLimit;
-      (**(code **)(*(longlong *)param_4 + 0x100))(param_4,local_f8,param_5,local_e8);
+      (**(code **)(*(longlong *)displayHandler + 0x100))(displayHandler,local_f8,id,local_e8);
       phVar2 = hkMemHeapAllocator();
       fStack_e0 = 0.0;
       if (-1 < (int)fStack_dc) {
@@ -160,15 +162,15 @@ hkpLimitedHingeDrawer::drawConstraint
   }
   local_d8 = (undefined1  [8])this->_padding_;
   unique0x0000d608 = this->_padding_;
-  local_f8[0] = *(float *)((longlong)&this->_padding_ + 4) * *(float *)&this->_padding_ * fVar13;
+  local_f8[0] = *(float *)((longlong)&this->_padding_ + 4) * *(float *)&this->_padding_ * green;
   auVar3 = vshufps_avx(ZEXT416((uint)local_f8[0]),ZEXT416((uint)local_f8[0]),0);
   local_e8._0_4_ = auVar3._0_4_ * local_b8.m128_f32[0] + SUB84(local_d8,0);
   local_e8._4_4_ = auVar3._4_4_ * local_b8.m128_f32[1] + (float)((ulonglong)local_d8 >> 0x20);
   fStack_e0 = auVar3._8_4_ * local_b8.m128_f32[2] + (float)unique0x0000d608;
   fStack_dc = auVar3._12_4_ * local_b8.m128_f32[3] + (float)((ulonglong)unique0x0000d608 >> 0x20);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_d8);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20
-  ;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_d8);
+  auVar3 = *(undefined1 (*) [16])
+            &(constraintData->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20;
   local_d8 = (undefined1  [8])this->_padding_;
   unique0x10000b95 = this->_padding_;
   auVar1 = vshufps_avx(auVar3,auVar3,0x55);
@@ -212,7 +214,7 @@ hkpLimitedHingeDrawer::drawConstraint
               auVar11._8_4_ * auVar1._8_4_ + *(float *)&this->_padding_;
   fStack_dc = (float)(~auVar3._12_4_ & (uint)(auVar4._12_4_ * fVar8 * (float)0x3f000000)) *
               auVar11._12_4_ * auVar1._12_4_ + *(float *)((longlong)&this->_padding_ + 4);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_d8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_d8);
   return;
 }
 

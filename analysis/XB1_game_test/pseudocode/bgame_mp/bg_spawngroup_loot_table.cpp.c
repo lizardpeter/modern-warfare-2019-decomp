@@ -31,22 +31,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl BG_SpawnGroup_Loot_FindTypeIndex(BG_SpawnGroup_Loot_Table *param_1,char *param_2)
+uchar __cdecl BG_SpawnGroup_Loot_FindTypeIndex(BG_SpawnGroup_Loot_Table *lootTable,char *typeName)
 
 {
   int iVar1;
   byte bVar2;
   ulonglong uVar3;
   
-  if (((param_2 != (char *)0x0) && (*param_2 != '\0')) && (uVar3 = 1, 1 < param_1->itemTypeCount)) {
+  if (((typeName != (char *)0x0) && (*typeName != '\0')) &&
+     (uVar3 = 1, 1 < lootTable->itemTypeCount)) {
     do {
-      iVar1 = I_strncmp(param_2,param_1->itemTypes[uVar3],0x7fffffff);
+      iVar1 = I_strncmp(typeName,lootTable->itemTypes[uVar3],0x7fffffff);
       if (iVar1 == 0) {
         return (uchar)uVar3;
       }
       bVar2 = (uchar)uVar3 + 1;
       uVar3 = (ulonglong)bVar2;
-    } while (bVar2 < param_1->itemTypeCount);
+    } while (bVar2 < lootTable->itemTypeCount);
   }
   return '\0';
 }
@@ -69,7 +70,8 @@ uchar __cdecl BG_SpawnGroup_Loot_FindTypeIndex(BG_SpawnGroup_Loot_Table *param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl BG_SpawnGroup_Loot_FindOrAddTypeIndex(BG_SpawnGroup_Loot_Table *param_1,char *param_2)
+uchar __cdecl
+BG_SpawnGroup_Loot_FindOrAddTypeIndex(BG_SpawnGroup_Loot_Table *lootTable,char *typeName)
 
 {
   char *pcVar1;
@@ -81,14 +83,14 @@ uchar __cdecl BG_SpawnGroup_Loot_FindOrAddTypeIndex(BG_SpawnGroup_Loot_Table *pa
   uchar uVar7;
   longlong lVar8;
   
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
+  if ((typeName == (char *)0x0) || (*typeName == '\0')) {
     return '\0';
   }
   uVar5 = 1;
-  if (1 < param_1->itemTypeCount) {
+  if (1 < lootTable->itemTypeCount) {
     do {
       uVar7 = (uchar)uVar5;
-      iVar4 = I_strncmp(param_2,param_1->itemTypes[uVar5],0x7fffffff);
+      iVar4 = I_strncmp(typeName,lootTable->itemTypes[uVar5],0x7fffffff);
       if (iVar4 == 0) {
         if (uVar7 != '\0') {
           return uVar7;
@@ -96,62 +98,62 @@ uchar __cdecl BG_SpawnGroup_Loot_FindOrAddTypeIndex(BG_SpawnGroup_Loot_Table *pa
         break;
       }
       uVar5 = (ulonglong)(byte)(uVar7 + 1);
-    } while ((byte)(uVar7 + 1) < param_1->itemTypeCount);
+    } while ((byte)(uVar7 + 1) < lootTable->itemTypeCount);
   }
-  bVar2 = param_1->itemTypeCount;
+  bVar2 = lootTable->itemTypeCount;
   if (0x31 < bVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce6fc0);
     return '\0';
   }
-  pcVar6 = param_2;
+  pcVar6 = typeName;
   lVar8 = 0x7fffffff;
   do {
-    pcVar1 = pcVar6 + ((longlong)"cache" - (longlong)param_2);
+    pcVar1 = pcVar6 + ((longlong)"cache" - (longlong)typeName);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar8 == 0) break;
     if (*pcVar1 != cVar3) {
-      pcVar6 = param_2;
+      pcVar6 = typeName;
       lVar8 = 0x7fffffff;
       goto LAB_1403ad067;
     }
     lVar8 = lVar8 + -1;
   } while (*pcVar1 != '\0');
-  param_1->itemTypeIndexCache = bVar2;
+  lootTable->itemTypeIndexCache = bVar2;
   goto LAB_1403ad00a;
   while( true ) {
     if (*pcVar1 != cVar3) {
-      pcVar6 = param_2;
+      pcVar6 = typeName;
       lVar8 = 0x7fffffff;
       goto LAB_1403ad0a4;
     }
     lVar8 = lVar8 + -1;
     if (*pcVar1 == '\0') break;
 LAB_1403ad067:
-    pcVar1 = pcVar6 + ((longlong)"kiosk" - (longlong)param_2);
+    pcVar1 = pcVar6 + ((longlong)"kiosk" - (longlong)typeName);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar8 == 0) break;
   }
-  param_1->itemTypeIndexKiosk = bVar2;
+  lootTable->itemTypeIndexKiosk = bVar2;
   goto LAB_1403ad00a;
 LAB_1403ad0c5:
-  param_1->itemTypeIndexTablet = bVar2;
+  lootTable->itemTypeIndexTablet = bVar2;
   goto LAB_1403ad00a;
   while( true ) {
     if (*pcVar1 != cVar3) goto LAB_1403ad00a;
     lVar8 = lVar8 + -1;
     if (*pcVar1 == '\0') break;
 LAB_1403ad161:
-    pcVar1 = pcVar6 + ((longlong)"weapon" - (longlong)param_2);
+    pcVar1 = pcVar6 + ((longlong)"weapon" - (longlong)typeName);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar8 == 0) break;
   }
-  param_1->itemTypeIndexWeapon = param_1->itemTypeCount;
+  lootTable->itemTypeIndexWeapon = lootTable->itemTypeCount;
   goto LAB_1403ad00a;
 LAB_1403ad0a4:
-  pcVar1 = pcVar6 + ((longlong)"tablet" - (longlong)param_2);
+  pcVar1 = pcVar6 + ((longlong)"tablet" - (longlong)typeName);
   cVar3 = *pcVar6;
   pcVar6 = pcVar6 + 1;
   if (lVar8 == 0) goto LAB_1403ad0c5;
@@ -163,32 +165,32 @@ LAB_1403ad0a4:
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
-  } while (param_2[uVar5] != '\0');
-  iVar4 = I_strnicmp("dropkit",param_2,uVar5 & 0xffffffff);
+  } while (typeName[uVar5] != '\0');
+  iVar4 = I_strnicmp("dropkit",typeName,uVar5 & 0xffffffff);
   if (iVar4 == 0) {
-    param_1->itemTypeIndexDropkit = param_1->itemTypeCount;
+    lootTable->itemTypeIndexDropkit = lootTable->itemTypeCount;
     goto LAB_1403ad00a;
   }
-  pcVar6 = param_2;
+  pcVar6 = typeName;
   lVar8 = 0x7fffffff;
   do {
-    pcVar1 = pcVar6 + ((longlong)"attraction" - (longlong)param_2);
+    pcVar1 = pcVar6 + ((longlong)"attraction" - (longlong)typeName);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar8 == 0) break;
     if (*pcVar1 != cVar3) {
-      pcVar6 = param_2;
+      pcVar6 = typeName;
       lVar8 = 0x7fffffff;
       goto LAB_1403ad161;
     }
     lVar8 = lVar8 + -1;
   } while (*pcVar1 != '\0');
-  param_1->itemTypeIndexAttraction = param_1->itemTypeCount;
+  lootTable->itemTypeIndexAttraction = lootTable->itemTypeCount;
 LAB_1403ad00a:
-  param_1->itemTypes[param_1->itemTypeCount] = param_2;
-  param_1->itemTypesDisabled[param_1->itemTypeCount] = false;
-  uVar7 = param_1->itemTypeCount;
-  param_1->itemTypeCount = uVar7 + '\x01';
+  lootTable->itemTypes[lootTable->itemTypeCount] = typeName;
+  lootTable->itemTypesDisabled[lootTable->itemTypeCount] = false;
+  uVar7 = lootTable->itemTypeCount;
+  lootTable->itemTypeCount = uVar7 + '\x01';
   return uVar7;
 }
 
@@ -211,21 +213,22 @@ LAB_1403ad00a:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-ScriptableDef * __cdecl BG_SpawnGroup_Loot_FindScriptableDefByName(char *param_1)
+ScriptableDef * __cdecl BG_SpawnGroup_Loot_FindScriptableDefByName(char *scriptableDefName)
 
 {
   bool bVar1;
   ScriptableDef *pSVar2;
   uint local_res8 [8];
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((scriptableDefName == (char *)0x0) || (*scriptableDefName == '\0')) {
     Com_PrintError(0,
                    "[SPAWNGROUP_LOOT] empty scriptableDefName passed into BG_SpawnGroup_Loot_FindScriptableDefByName.\n"
                   );
     pSVar2 = (ScriptableDef *)0x0;
   }
   else {
-    bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_SCRIPTABLEDEF,param_1,local_res8);
+    bVar1 = NetConstStrings_GetIndexFromName
+                      (NETCONSTSTRINGTYPE_SCRIPTABLEDEF,scriptableDefName,local_res8);
     if (!bVar1) {
       Com_PrintError(0,
                      "[SPAWNGROUP_LOOT] \'%s\' is not a valid scriptable def. Please make sure it is included as precache_scriptable in zone_source.\n"
@@ -246,7 +249,7 @@ ScriptableDef * __cdecl BG_SpawnGroup_Loot_FindScriptableDefByName(char *param_1
 
 // 1403B1C10  I_strnicmp  (<external>/workspace/iw8/shared/codware/core/core_string.h:209)
 
-int __cdecl I_strnicmp(char *param_1,char *param_2,ulong64 param_3)
+int __cdecl I_strnicmp(char *s0,char *s1,ulong64 n)
 
 {
   byte bVar1;
@@ -255,19 +258,19 @@ int __cdecl I_strnicmp(char *param_1,char *param_2,ulong64 param_3)
   uint uVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar5 = (longlong)param_1 - (longlong)param_2;
+  if (s1 != (char *)0x0) {
+    lVar5 = (longlong)s0 - (longlong)s1;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = s1[lVar5];
       uVar3 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
-      if (param_3 == 0) {
+      bVar2 = *s1;
+      s1 = s1 + 1;
+      if (n == 0) {
         return 0;
       }
       if ((uint)bVar1 != (uint)bVar2) {
@@ -286,7 +289,7 @@ int __cdecl I_strnicmp(char *param_1,char *param_2,ulong64 param_3)
           return 1;
         }
       }
-      param_3 = param_3 - 1;
+      n = n - 1;
       if (uVar3 == 0) {
         return 0;
       }
@@ -316,35 +319,36 @@ int __cdecl I_strnicmp(char *param_1,char *param_2,ulong64 param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uchar __cdecl
-BG_SpawnGroup_Loot_FindItemDefIndexByName(BG_SpawnGroup_Loot_Table *param_1,char *param_2)
+BG_SpawnGroup_Loot_FindItemDefIndexByName
+          (BG_SpawnGroup_Loot_Table *lootTable,char *scriptableDefName)
 
 {
   byte bVar1;
   ScriptableDef *pSVar2;
   ulonglong uVar3;
   
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0xe9,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    pSVar2 = BG_SpawnGroup_Loot_FindScriptableDefByName(param_2);
+  if (scriptableDefName != (char *)0x0) {
+    pSVar2 = BG_SpawnGroup_Loot_FindScriptableDefByName(scriptableDefName);
     if (pSVar2 != (ScriptableDef *)0x0) {
-      if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+      if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                            ,0xda,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
       }
       uVar3 = 1;
-      if (1 < param_1->itemDefCount) {
+      if (1 < lootTable->itemDefCount) {
         do {
-          if (param_1->itemDefs[uVar3].scriptableDef == pSVar2) {
+          if (lootTable->itemDefs[uVar3].scriptableDef == pSVar2) {
             return (uchar)uVar3;
           }
           bVar1 = (uchar)uVar3 + 1;
           uVar3 = (ulonglong)bVar1;
-        } while (bVar1 < param_1->itemDefCount);
+        } while (bVar1 < lootTable->itemDefCount);
       }
     }
     return '\0';
@@ -374,25 +378,25 @@ BG_SpawnGroup_Loot_FindItemDefIndexByName(BG_SpawnGroup_Loot_Table *param_1,char
 
 uchar __cdecl
 BG_SpawnGroup_Loot_GetItemDefIndex
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot_ItemDef *param_2)
+          (BG_SpawnGroup_Loot_Table *lootTable,BG_SpawnGroup_Loot_ItemDef *itemDef)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0xf6,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
-  if (param_2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0xf7,ASSERT_TYPE_ASSERT,"(itemDef)","%s");
   }
-  if (param_2 <= param_1->itemDefs) {
+  if (itemDef <= lootTable->itemDefs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,"(itemDef > lootTable->itemDefs)","%s");
   }
-  return (uchar)((ulonglong)((longlong)param_2 + (-0x1d8 - (longlong)param_1)) >> 8);
+  return (uchar)((ulonglong)((longlong)itemDef + (-0x1d8 - (longlong)lootTable)) >> 8);
 }
 
 
@@ -414,20 +418,21 @@ BG_SpawnGroup_Loot_GetItemDefIndex
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-BG_SpawnGroup_Loot_FindItemDef(BG_SpawnGroup_Loot_Table *param_1,char *param_2,bool param_3)
+BG_SpawnGroup_Loot_FindItemDef
+          (BG_SpawnGroup_Loot_Table *lootTable,char *itemName,bool allowEmptyName)
 
 {
   byte bVar1;
   
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
-    bVar1 = BG_SpawnGroup_Loot_FindItemDefIndexByName(param_1,param_2);
+  if ((itemName != (char *)0x0) && (*itemName != '\0')) {
+    bVar1 = BG_SpawnGroup_Loot_FindItemDefIndexByName(lootTable,itemName);
     if (bVar1 == 0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7360);
       return (BG_SpawnGroup_Loot_ItemDef *)0x0;
     }
-    return param_1->itemDefs + bVar1;
+    return lootTable->itemDefs + bVar1;
   }
-  if (!param_3) {
+  if (!allowEmptyName) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7310);
   }
   return (BG_SpawnGroup_Loot_ItemDef *)0x0;
@@ -451,22 +456,22 @@ BG_SpawnGroup_Loot_FindItemDef(BG_SpawnGroup_Loot_Table *param_1,char *param_2,b
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl BG_SpawnGroup_Loot_FindSetIndex(BG_SpawnGroup_Loot_Table *param_1,char *param_2)
+uchar __cdecl BG_SpawnGroup_Loot_FindSetIndex(BG_SpawnGroup_Loot_Table *lootTable,char *name)
 
 {
   int iVar1;
   byte bVar2;
   ulonglong uVar3;
   
-  if (((param_2 != (char *)0x0) && (*param_2 != '\0')) && (uVar3 = 1, 1 < param_1->setCount)) {
+  if (((name != (char *)0x0) && (*name != '\0')) && (uVar3 = 1, 1 < lootTable->setCount)) {
     do {
-      iVar1 = I_strncmp(param_2,param_1->sets[uVar3].name,0x7fffffff);
+      iVar1 = I_strncmp(name,lootTable->sets[uVar3].name,0x7fffffff);
       if (iVar1 == 0) {
         return (uchar)uVar3;
       }
       bVar2 = (uchar)uVar3 + 1;
       uVar3 = (ulonglong)bVar2;
-    } while (bVar2 < param_1->setCount);
+    } while (bVar2 < lootTable->setCount);
   }
   return '\0';
 }
@@ -474,10 +479,10 @@ uchar __cdecl BG_SpawnGroup_Loot_FindSetIndex(BG_SpawnGroup_Loot_Table *param_1,
 
 // 1403B1BF0  I_strempty  (<external>/workspace/iw8/shared/codware/core/core_string.h:287)
 
-bool __cdecl I_strempty(char *param_1)
+bool __cdecl I_strempty(char *s)
 
 {
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((s != (char *)0x0) && (*s != '\0')) {
     return false;
   }
   return true;
@@ -501,38 +506,38 @@ bool __cdecl I_strempty(char *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl BG_SpawnGroup_Loot_FindOrAddSet(BG_SpawnGroup_Loot_Table *param_1,char *param_2)
+uchar __cdecl BG_SpawnGroup_Loot_FindOrAddSet(BG_SpawnGroup_Loot_Table *lootTable,char *name)
 
 {
-  byte bVar1;
-  int iVar2;
-  uchar uVar3;
-  ulonglong uVar4;
+  byte setIndex;
+  int iVar1;
+  uchar uVar2;
+  ulonglong uVar3;
   
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
+  if ((name == (char *)0x0) || (*name == '\0')) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce73c0);
     return '\0';
   }
-  uVar4 = 1;
-  if (1 < param_1->setCount) {
+  uVar3 = 1;
+  if (1 < lootTable->setCount) {
     do {
-      uVar3 = (uchar)uVar4;
-      iVar2 = I_strncmp(param_2,param_1->sets[uVar4].name,0x7fffffff);
-      if (iVar2 == 0) {
-        if (uVar3 != '\0') {
-          return uVar3;
+      uVar2 = (uchar)uVar3;
+      iVar1 = I_strncmp(name,lootTable->sets[uVar3].name,0x7fffffff);
+      if (iVar1 == 0) {
+        if (uVar2 != '\0') {
+          return uVar2;
         }
         break;
       }
-      uVar4 = (ulonglong)(byte)(uVar3 + 1);
-    } while ((byte)(uVar3 + 1) < param_1->setCount);
+      uVar3 = (ulonglong)(byte)(uVar2 + 1);
+    } while ((byte)(uVar2 + 1) < lootTable->setCount);
   }
-  bVar1 = param_1->setCount;
-  if (bVar1 < 0x1e) {
-    BG_SpawnGroup_Loot_ParseSet(param_1,param_2,param_1->sets + bVar1,bVar1,(char *)0x0);
-    uVar3 = param_1->setCount;
-    param_1->setCount = uVar3 + '\x01';
-    return uVar3;
+  setIndex = lootTable->setCount;
+  if (setIndex < 0x1e) {
+    BG_SpawnGroup_Loot_ParseSet(lootTable,name,lootTable->sets + setIndex,setIndex,(char *)0x0);
+    uVar2 = lootTable->setCount;
+    lootTable->setCount = uVar2 + '\x01';
+    return uVar2;
   }
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7410);
   return '\0';
@@ -559,8 +564,8 @@ uchar __cdecl BG_SpawnGroup_Loot_FindOrAddSet(BG_SpawnGroup_Loot_Table *param_1,
 
 void __cdecl
 BG_SpawnGroup_Loot_Set_AddItem
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot_Set *param_2,
-          BG_SpawnGroup_Loot_ItemDef *param_3,ushort param_4,bool param_5)
+          (BG_SpawnGroup_Loot_Table *lootTable,BG_SpawnGroup_Loot_Set *set,
+          BG_SpawnGroup_Loot_ItemDef *itemDef,ushort itemChance,bool allowOverrideInSet)
 
 {
   ushort uVar1;
@@ -569,43 +574,43 @@ BG_SpawnGroup_Loot_Set_AddItem
   BG_SpawnGroup_Loot_SetItem *pBVar4;
   
   pdVar2 = DCONST_DVARBOOL_bg_spawngroup_loot_warnOnRarityChanceAdd;
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x153,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
-  if (param_2 == (BG_SpawnGroup_Loot_Set *)0x0) {
+  if (set == (BG_SpawnGroup_Loot_Set *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x154,ASSERT_TYPE_ASSERT,"(set)","%s");
   }
-  if (param_3 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x155,ASSERT_TYPE_ASSERT,"(itemDef)","%s");
   }
-  if (param_3->disabled == false) {
-    if (param_2 == (BG_SpawnGroup_Loot_Set *)0x0) {
+  if (itemDef->disabled == false) {
+    if (set == (BG_SpawnGroup_Loot_Set *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                          ,0x143,ASSERT_TYPE_ASSERT,"(set)","%s");
     }
-    uVar1 = param_2->itemCount;
+    uVar1 = set->itemCount;
     iVar3 = 0;
     if (uVar1 != 0) {
-      pBVar4 = param_2->items;
+      pBVar4 = set->items;
       do {
-        if (pBVar4->def == param_3) {
+        if (pBVar4->def == itemDef) {
           if (iVar3 != -1) {
-            if (param_2->inheritance == (char *)0x0) {
+            if (set->inheritance == (char *)0x0) {
               return;
             }
-            if (!param_5) {
+            if (!allowOverrideInSet) {
               return;
             }
-            param_2->chanceTotal = param_2->chanceTotal - (uint)param_2->items[iVar3].chance;
-            param_2->items[iVar3].chance = param_4;
-            param_2->chanceTotal = param_2->chanceTotal + (uint)param_4;
+            set->chanceTotal = set->chanceTotal - (uint)set->items[iVar3].chance;
+            set->items[iVar3].chance = itemChance;
+            set->chanceTotal = set->chanceTotal + (uint)itemChance;
             return;
           }
           break;
@@ -615,7 +620,7 @@ BG_SpawnGroup_Loot_Set_AddItem
       } while (iVar3 < (int)(uint)uVar1);
     }
     if (uVar1 < 200) {
-      if (!param_5) {
+      if (!allowOverrideInSet) {
         if (DCONST_DVARBOOL_bg_spawngroup_loot_warnOnRarityChanceAdd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -627,10 +632,10 @@ BG_SpawnGroup_Loot_Set_AddItem
           Com_Printf(0x1d,"[SPAWNGROUP_LOOT] Rarity chance adding item %s to set %s\n");
         }
       }
-      param_2->items[param_2->itemCount].def = param_3;
-      param_2->items[param_2->itemCount].chance = param_4;
-      param_2->chanceTotal = param_2->chanceTotal + (uint)param_2->items[param_2->itemCount].chance;
-      param_2->itemCount = param_2->itemCount + 1;
+      set->items[set->itemCount].def = itemDef;
+      set->items[set->itemCount].chance = itemChance;
+      set->chanceTotal = set->chanceTotal + (uint)set->items[set->itemCount].chance;
+      set->itemCount = set->itemCount + 1;
     }
     else {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7490);
@@ -657,19 +662,18 @@ BG_SpawnGroup_Loot_Set_AddItem
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl
-BG_SpawnGroup_Loot_ParseSpawnLocationChance(char *param_1,BG_SpawnGroup_Loot_Set *param_2)
+uint __cdecl BG_SpawnGroup_Loot_ParseSpawnLocationChance(char *value,BG_SpawnGroup_Loot_Set *set)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x18e,ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  uVar1 = atoi(param_1);
-  if (param_2->chanceLocationMax < uVar1) {
+  uVar1 = atoi(value);
+  if (set->chanceLocationMax < uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7630);
   }
   return uVar1;
@@ -693,17 +697,17 @@ BG_SpawnGroup_Loot_ParseSpawnLocationChance(char *param_1,BG_SpawnGroup_Loot_Set
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_SpawnGroup_Loot_ParseItemTypeChance(char *param_1,BG_SpawnGroup_Loot_Set *param_2)
+uint __cdecl BG_SpawnGroup_Loot_ParseItemTypeChance(char *value,BG_SpawnGroup_Loot_Set *set)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  uVar1 = atoi(param_1);
+  uVar1 = atoi(value);
   if (10000 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
@@ -733,17 +737,17 @@ uint __cdecl BG_SpawnGroup_Loot_ParseItemTypeChance(char *param_1,BG_SpawnGroup_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ushort __cdecl BG_SpawnGroup_Loot_ParseItemChance(char *param_1,BG_SpawnGroup_Loot_Set *param_2)
+ushort __cdecl BG_SpawnGroup_Loot_ParseItemChance(char *value,BG_SpawnGroup_Loot_Set *set)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x1a9,ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  uVar1 = atoi(param_1);
+  uVar1 = atoi(value);
   if (10000 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
@@ -781,8 +785,8 @@ ushort __cdecl BG_SpawnGroup_Loot_ParseItemChance(char *param_1,BG_SpawnGroup_Lo
 
 void __cdecl
 BG_SpawnGroup_Loot_ParseSet
-          (BG_SpawnGroup_Loot_Table *param_1,char *param_2,BG_SpawnGroup_Loot_Set *param_3,
-          uchar param_4,char *param_5)
+          (BG_SpawnGroup_Loot_Table *lootTable,char *setName,BG_SpawnGroup_Loot_Set *set,
+          uchar setIndex,char *setInheritanceChild)
 
 {
   uint *puVar1;
@@ -806,7 +810,7 @@ BG_SpawnGroup_Loot_ParseSet
   char *pcVar19;
   uint uVar20;
   ulonglong uVar21;
-  int iVar22;
+  int row;
   undefined1 auStackY_4c8 [32];
   StringTable *local_488;
   int local_480;
@@ -818,20 +822,20 @@ BG_SpawnGroup_Loot_ParseSet
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  local_468 = param_5;
-  local_478 = param_1;
-  if (param_3 == (BG_SpawnGroup_Loot_Set *)0x0) {
+  local_468 = setInheritanceChild;
+  local_478 = lootTable;
+  if (set == (BG_SpawnGroup_Loot_Set *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x1cb,ASSERT_TYPE_ASSERT,"(set)","%s");
   }
-  memset(param_3,0,0x11a0);
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
-    param_3->name = "";
+  memset(set,0,0x11a0);
+  if ((setName == (char *)0x0) || (*setName == '\0')) {
+    set->name = "";
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7890);
   }
   else {
-    StringTable_GetAsset(param_2,&local_488);
+    StringTable_GetAsset(setName,&local_488);
     if (local_488 == (StringTable *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce78f0);
     }
@@ -841,17 +845,17 @@ BG_SpawnGroup_Loot_ParseSet
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7958);
       }
       else {
-        param_3->name = param_2;
+        set->name = setName;
         lVar15 = 3;
-        param_3->inheritance = (char *)0x0;
-        param_3->index = param_4;
-        param_3->chancePoint = 100;
-        param_3->chanceCluster = 100;
-        param_3->chanceClusterSolo = 100;
-        param_3->chanceLootCache = 100;
-        param_3->chanceLocationMax = 100;
-        param_3->typeChanceTotal = 0;
-        puVar10 = param_3->typeChances;
+        set->inheritance = (char *)0x0;
+        set->index = setIndex;
+        set->chancePoint = 100;
+        set->chanceCluster = 100;
+        set->chanceClusterSolo = 100;
+        set->chanceLootCache = 100;
+        set->chanceLocationMax = 100;
+        set->typeChanceTotal = 0;
+        puVar10 = set->typeChances;
         do {
           puVar10[0] = 0;
           puVar10[1] = 0;
@@ -893,18 +897,18 @@ BG_SpawnGroup_Loot_ParseSet
           if (*pcVar13 != cVar5) goto LAB_1403aedfe;
           lVar15 = lVar15 + -1;
         } while (*pcVar13 != '\0');
-        BG_SpawnGroup_Loot_ParseSet(local_478,pcVar12,param_3,param_4,param_2);
-        param_3->name = param_2;
-        param_3->inheritance = pcVar12;
+        BG_SpawnGroup_Loot_ParseSet(local_478,pcVar12,set,setIndex,setName);
+        set->name = setName;
+        set->inheritance = pcVar12;
 LAB_1403aedfe:
         local_480 = 0;
         if (0 < local_470) {
 LAB_1403aee11:
-          iVar22 = local_480;
+          row = local_480;
           pcVar11 = "chance";
           pcVar12 = StringTable_GetColumnValueForRow(local_488,local_480,0);
-          pcVar19 = StringTable_GetColumnValueForRow(local_488,iVar22,1);
-          pcVar13 = StringTable_GetColumnValueForRow(local_488,iVar22,2);
+          pcVar19 = StringTable_GetColumnValueForRow(local_488,row,1);
+          pcVar13 = StringTable_GetColumnValueForRow(local_488,row,2);
           pBVar4 = local_478;
           if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -929,7 +933,7 @@ LAB_1403aee11:
             }
             lVar15 = lVar15 + -1;
           } while (*pcVar2 != '\0');
-          pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,local_47c);
+          pcVar11 = StringTable_GetColumnValueForRow(local_488,row,local_47c);
           pBVar4 = local_478;
           if ((pcVar11 == (char *)0x0) || (*pcVar11 == '\0')) {
             pcVar11 = pcVar13;
@@ -958,18 +962,18 @@ LAB_1403aee11:
             }
             lVar15 = lVar15 + -1;
           } while (*pcVar13 != '\0');
-          uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,param_3);
-          param_3->chancePoint = uVar7;
+          uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,set);
+          set->chancePoint = uVar7;
           goto LAB_1403aef76;
         }
 LAB_1403aef89:
         pBVar4 = local_478;
-        if (((param_3->flags & 8) != 0) && (bVar18 = 0, local_478->itemDefCount != '\0')) {
+        if (((set->flags & 8) != 0) && (bVar18 = 0, local_478->itemDefCount != '\0')) {
           do {
             pBVar14 = pBVar4->itemDefs + bVar18;
-            uVar6 = param_3->rarityChances[pBVar14->rarity][pBVar14->type];
+            uVar6 = set->rarityChances[pBVar14->rarity][pBVar14->type];
             if (uVar6 != 0) {
-              BG_SpawnGroup_Loot_Set_AddItem(pBVar4,param_3,pBVar14,uVar6,false);
+              BG_SpawnGroup_Loot_Set_AddItem(pBVar4,set,pBVar14,uVar6,false);
             }
             bVar18 = bVar18 + 1;
           } while (bVar18 < pBVar4->itemDefCount);
@@ -983,7 +987,7 @@ LAB_1403aef89:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_spawngroup_loot_override_chance_point);
         if ((pdVar3->current).integer != 0xffffffff) {
-          param_3->chancePoint = (pdVar3->current).integer;
+          set->chancePoint = (pdVar3->current).integer;
         }
         pdVar3 = DCONST_DVARINT_bg_spawngroup_loot_override_chance_cluster;
         if (DCONST_DVARINT_bg_spawngroup_loot_override_chance_cluster == (dvar_t *)0x0) {
@@ -994,7 +998,7 @@ LAB_1403aef89:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_spawngroup_loot_override_chance_cluster);
         if ((pdVar3->current).integer != 0xffffffff) {
-          param_3->chanceCluster = (pdVar3->current).integer;
+          set->chanceCluster = (pdVar3->current).integer;
         }
         pdVar3 = DCONST_DVARINT_bg_spawngroup_loot_override_chance_clusterSolo;
         if (DCONST_DVARINT_bg_spawngroup_loot_override_chance_clusterSolo == (dvar_t *)0x0) {
@@ -1006,7 +1010,7 @@ LAB_1403aef89:
         Dvar_CheckFrontendServerThread
                   (DCONST_DVARINT_bg_spawngroup_loot_override_chance_clusterSolo);
         if ((pdVar3->current).integer != 0xffffffff) {
-          param_3->chanceClusterSolo = (pdVar3->current).integer;
+          set->chanceClusterSolo = (pdVar3->current).integer;
         }
         pdVar3 = DCONST_DVARINT_bg_spawngroup_loot_override_chance_cache;
         if (DCONST_DVARINT_bg_spawngroup_loot_override_chance_cache == (dvar_t *)0x0) {
@@ -1017,7 +1021,7 @@ LAB_1403aef89:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_spawngroup_loot_override_chance_cache);
         if ((pdVar3->current).integer != 0xffffffff) {
-          param_3->chanceLootCache = (pdVar3->current).integer;
+          set->chanceLootCache = (pdVar3->current).integer;
         }
       }
     }
@@ -1059,8 +1063,8 @@ LAB_1403af216:
       }
       lVar15 = lVar15 + -1;
     } while (*pcVar2 != '\0');
-    pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,local_47c);
-    uVar6 = BG_SpawnGroup_Loot_ParseItemChance(pcVar11,param_3);
+    pcVar11 = StringTable_GetColumnValueForRow(local_488,row,local_47c);
+    uVar6 = BG_SpawnGroup_Loot_ParseItemChance(pcVar11,set);
     pBVar4 = local_478;
     pBVar14 = BG_SpawnGroup_Loot_FindItemDef(local_478,pcVar19,false);
     if (pBVar14 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
@@ -1069,8 +1073,8 @@ LAB_1403af216:
       ;
       goto LAB_1403afedd;
     }
-    BG_SpawnGroup_Loot_Set_AddItem(pBVar4,param_3,pBVar14,uVar6,true);
-    iVar22 = local_480;
+    BG_SpawnGroup_Loot_Set_AddItem(pBVar4,set,pBVar14,uVar6,true);
+    row = local_480;
   }
   else {
     iVar8 = I_strncmp(pcVar19,local_468,0x7fffffff);
@@ -1099,7 +1103,7 @@ LAB_1403af343:
     pcVar11 = pcVar11 + 1;
     if (lVar15 == 0) break;
   }
-  if (param_3->reqCount < 10) {
+  if (set->reqCount < 10) {
     pBVar14 = BG_SpawnGroup_Loot_FindItemDef(local_478,pcVar19,true);
     if (pBVar14 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
       bVar18 = BG_SpawnGroup_Loot_FindTypeIndex(pBVar4,pcVar13);
@@ -1112,26 +1116,26 @@ LAB_1403af343:
     else {
       bVar18 = 0;
     }
-    iVar22 = local_480;
+    row = local_480;
     pcVar11 = StringTable_GetColumnValueForRow(local_488,local_480,6);
     iVar8 = atoi(pcVar11);
-    pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,7);
+    pcVar11 = StringTable_GetColumnValueForRow(local_488,row,7);
     iVar9 = atoi(pcVar11);
-    param_3->reqs[param_3->reqCount].def = pBVar14;
-    param_3->reqs[param_3->reqCount].type = bVar18;
-    param_3->reqs[param_3->reqCount].rarityMin = (ushort)iVar8;
-    param_3->reqs[param_3->reqCount].rarityMax = (ushort)iVar9;
-    pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,5);
+    set->reqs[set->reqCount].def = pBVar14;
+    set->reqs[set->reqCount].type = bVar18;
+    set->reqs[set->reqCount].rarityMin = (ushort)iVar8;
+    set->reqs[set->reqCount].rarityMax = (ushort)iVar9;
+    pcVar11 = StringTable_GetColumnValueForRow(local_488,row,5);
     iVar8 = atoi(pcVar11);
-    param_3->reqs[param_3->reqCount].chance = (ushort)iVar8;
-    pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,3);
+    set->reqs[set->reqCount].chance = (ushort)iVar8;
+    pcVar11 = StringTable_GetColumnValueForRow(local_488,row,3);
     iVar8 = atoi(pcVar11);
-    param_3->reqs[param_3->reqCount].min = (ushort)iVar8;
-    pcVar11 = StringTable_GetColumnValueForRow(local_488,iVar22,4);
+    set->reqs[set->reqCount].min = (ushort)iVar8;
+    pcVar11 = StringTable_GetColumnValueForRow(local_488,row,4);
     iVar8 = atoi(pcVar11);
-    param_3->reqs[param_3->reqCount].max = (ushort)iVar8;
-    param_3->reqs[param_3->reqCount].num = 0;
-    param_3->reqCount = param_3->reqCount + 1;
+    set->reqs[set->reqCount].max = (ushort)iVar8;
+    set->reqs[set->reqCount].num = 0;
+    set->reqCount = set->reqCount + 1;
   }
   else {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7ae0);
@@ -1173,10 +1177,10 @@ LAB_1403af440:
   } while (*pcVar12 != '\0');
   iVar8 = atoi(pcVar13);
   if (iVar8 == 0) {
-    param_3->flags = '\0';
+    set->flags = '\0';
   }
   else {
-    param_3->flags = param_3->flags | 1;
+    set->flags = set->flags | 1;
   }
   goto LAB_1403aef76;
   while( true ) {
@@ -1230,21 +1234,21 @@ LAB_1403affab:
   if (8 < uVar7) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7810);
   }
-  pcVar12 = StringTable_GetColumnValueForRow(local_488,iVar22,local_47c);
+  pcVar12 = StringTable_GetColumnValueForRow(local_488,row,local_47c);
   if ((pcVar12 == (char *)0x0) || (*pcVar12 == '\0')) {
     pcVar12 = pcVar13;
   }
-  uVar6 = BG_SpawnGroup_Loot_ParseItemChance(pcVar12,param_3);
+  uVar6 = BG_SpawnGroup_Loot_ParseItemChance(pcVar12,set);
   if (pcVar11 == local_458) {
     uVar16 = 1;
     if (1 < local_478->itemTypeCount) {
       do {
         bVar18 = (char)uVar16 + 1;
-        param_3->rarityChances[uVar7][uVar16] = uVar6;
+        set->rarityChances[uVar7][uVar16] = uVar6;
         uVar16 = (ulonglong)bVar18;
       } while (bVar18 < local_478->itemTypeCount);
     }
-    param_3->flags = param_3->flags | 8;
+    set->flags = set->flags | 8;
   }
   else {
     bVar18 = BG_SpawnGroup_Loot_FindTypeIndex(local_478,pcVar11);
@@ -1256,8 +1260,8 @@ LAB_1403afedd:
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar11);
       return;
     }
-    param_3->rarityChances[uVar7][bVar18] = uVar6;
-    param_3->flags = param_3->flags | 8;
+    set->rarityChances[uVar7][bVar18] = uVar6;
+    set->flags = set->flags | 8;
   }
   goto LAB_1403aef76;
   while( true ) {
@@ -1279,8 +1283,8 @@ LAB_1403af8e0:
     pcVar12 = pcVar12 + 1;
     if (lVar15 == 0) break;
   }
-  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,param_3);
-  param_3->chanceCluster = uVar7;
+  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,set);
+  set->chanceCluster = uVar7;
   goto LAB_1403aef76;
   while( true ) {
     if (*pcVar13 != cVar5) {
@@ -1301,8 +1305,8 @@ LAB_1403af980:
     pcVar12 = pcVar12 + 1;
     if (lVar15 == 0) break;
   }
-  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,param_3);
-  param_3->chanceClusterSolo = uVar7;
+  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,set);
+  set->chanceClusterSolo = uVar7;
   goto LAB_1403aef76;
   while( true ) {
     if (*pcVar13 != cVar5) {
@@ -1323,8 +1327,8 @@ LAB_1403afa20:
     pcVar12 = pcVar12 + 1;
     if (lVar15 == 0) break;
   }
-  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,param_3);
-  param_3->chanceLootCache = uVar7;
+  uVar7 = BG_SpawnGroup_Loot_ParseSpawnLocationChance(pcVar11,set);
+  set->chanceLootCache = uVar7;
   goto LAB_1403aef76;
   while( true ) {
     if (*pcVar13 != cVar5) {
@@ -1354,7 +1358,7 @@ LAB_1403afaa4:
   if (10000 < uVar7) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce75b0);
   }
-  param_3->chanceLocationMax = uVar7;
+  set->chanceLocationMax = uVar7;
   goto LAB_1403aef76;
   while( true ) {
     if (*pcVar13 != cVar5) {
@@ -1365,13 +1369,13 @@ LAB_1403afaa4:
                            ,0x22e,ASSERT_TYPE_ASSERT,"(type >= 0 && type < 50)","%s");
       }
       if (pBVar4->itemTypesDisabled[bVar18] == false) {
-        param_3->typeChanceTotal = param_3->typeChanceTotal - param_3->typeChances[bVar18];
-        uVar7 = BG_SpawnGroup_Loot_ParseItemTypeChance(pcVar11,param_3);
-        param_3->typeChances[bVar18] = uVar7;
-        param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
+        set->typeChanceTotal = set->typeChanceTotal - set->typeChances[bVar18];
+        uVar7 = BG_SpawnGroup_Loot_ParseItemTypeChance(pcVar11,set);
+        set->typeChances[bVar18] = uVar7;
+        set->typeChanceTotal = set->typeChanceTotal + uVar7;
       }
-      param_3->flags = param_3->flags | 2;
-      iVar22 = local_480;
+      set->flags = set->flags | 2;
+      row = local_480;
       goto LAB_1403aef76;
     }
     lVar15 = lVar15 + -1;
@@ -1382,110 +1386,110 @@ LAB_1403afb94:
     pcVar12 = pcVar12 + 1;
     if (lVar15 == 0) break;
   }
-  uVar7 = BG_SpawnGroup_Loot_ParseItemTypeChance(pcVar11,param_3);
-  param_3->typeChanceTotal = 0;
-  param_3->typeChances[0] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[1] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[2] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[3] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[4] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[5] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[6] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[7] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[8] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[9] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[10] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0xb] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0xc] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0xd] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0xe] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0xf] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x10] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x11] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x12] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x13] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x14] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x15] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x16] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x17] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x18] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x19] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1a] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1b] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1c] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1d] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1e] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x1f] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x20] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x21] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x22] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x23] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x24] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x25] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x26] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x27] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x28] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x29] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2a] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2b] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2c] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2d] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2e] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x2f] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x30] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
-  param_3->typeChances[0x31] = uVar7;
-  param_3->typeChanceTotal = param_3->typeChanceTotal + uVar7;
+  uVar7 = BG_SpawnGroup_Loot_ParseItemTypeChance(pcVar11,set);
+  set->typeChanceTotal = 0;
+  set->typeChances[0] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[1] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[2] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[3] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[4] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[5] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[6] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[7] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[8] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[9] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[10] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0xb] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0xc] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0xd] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0xe] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0xf] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x10] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x11] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x12] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x13] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x14] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x15] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x16] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x17] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x18] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x19] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1a] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1b] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1c] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1d] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1e] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x1f] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x20] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x21] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x22] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x23] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x24] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x25] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x26] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x27] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x28] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x29] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2a] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2b] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2c] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2d] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2e] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x2f] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x30] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
+  set->typeChances[0x31] = uVar7;
+  set->typeChanceTotal = set->typeChanceTotal + uVar7;
 LAB_1403aef76:
-  local_480 = iVar22 + 1;
+  local_480 = row + 1;
   if (local_470 <= local_480) goto LAB_1403aef89;
   goto LAB_1403aee11;
 }
@@ -1512,7 +1516,7 @@ LAB_1403aef76:
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 bool __cdecl
-BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *param_1,StringTable *param_2,int param_3)
+BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *lootTable,StringTable *table,int row)
 
 {
   uint *puVar1;
@@ -1526,11 +1530,11 @@ BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *param_1,StringTable *p
   char *pcVar9;
   ScriptableDef *pSVar10;
   char *pcVar11;
-  char *pcVar12;
-  GfxImage *pGVar13;
-  uchar uVar14;
+  char *str;
+  GfxImage *pGVar12;
+  uchar uVar13;
+  bool bVar14;
   bool bVar15;
-  bool bVar16;
   undefined1 auStackY_138 [32];
   ushort local_e8;
   char *local_e0;
@@ -1540,62 +1544,62 @@ BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *param_1,StringTable *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  if ((param_1 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_2 == (StringTable *)0x0)) {
+  if ((lootTable == (BG_SpawnGroup_Loot_Table *)0x0) || (table == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x2fb,ASSERT_TYPE_ASSERT,"(lootTable && table)","%s");
   }
-  if (param_2->rowCount <= param_3) {
+  if (table->rowCount <= row) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x2fc,ASSERT_TYPE_ASSERT,"( row ) < ( table->rowCount )","%s < %s\n\t%i, %i"
                       );
   }
-  if (param_1->itemDefCount < 200) {
-    pcVar9 = StringTable_GetColumnValueForRow(param_2,param_3,1);
+  if (lootTable->itemDefCount < 200) {
+    pcVar9 = StringTable_GetColumnValueForRow(table,row,1);
     pSVar10 = BG_SpawnGroup_Loot_FindScriptableDefByName(pcVar9);
     if (pSVar10 != (ScriptableDef *)0x0) {
       uVar8 = pSVar10->flags;
-      bVar15 = (uVar8 >> 1 & 1) != 0;
-      if (!bVar15) {
+      bVar14 = (uVar8 >> 1 & 1) != 0;
+      if (!bVar14) {
         Com_PrintError(0,
                        "[SPAWNGROUP_LOOT] scriptable def \'%s\' in table \'%s\' has no server instance, so it can\'t be loot\n"
                       );
         uVar8 = pSVar10->flags;
       }
-      bVar16 = (uVar8 >> 2 & 1) != 0;
-      if (!bVar16) {
+      bVar15 = (uVar8 >> 2 & 1) != 0;
+      if (!bVar15) {
         Com_PrintError(0,
                        "[SPAWNGROUP_LOOT] scriptable def \'%s\' in table \'%s\' is not server controlled, so it can\'t be loot\n"
                       );
       }
-      bVar16 = bVar16 && bVar15;
-      local_d0 = StringTable_GetColumnValueForRow(param_2,param_3,2);
+      bVar15 = bVar15 && bVar14;
+      local_d0 = StringTable_GetColumnValueForRow(table,row,2);
       iVar7 = I_strnicmp(local_d0,"dropkit",7);
       if ((iVar7 != 0) && (1 < pSVar10->partCount)) {
         Com_PrintError(0,
                        "[SPAWNGROUP_LOOT] scriptable def \'%s\' in table \'%s\' has more than the maximum part count (%u > %u).\n"
                       );
-        bVar16 = false;
+        bVar15 = false;
       }
-      param_1->itemDefs[param_1->itemDefCount].activeAttachmentCount = '\0';
-      pcVar11 = StringTable_GetColumnValueForRow(param_2,param_3,10);
+      lootTable->itemDefs[lootTable->itemDefCount].activeAttachmentCount = '\0';
+      pcVar11 = StringTable_GetColumnValueForRow(table,row,10);
       if ((pcVar11 != (char *)0x0) && (*pcVar11 != '\0')) {
         Core_strcpy(local_c8,0x80,pcVar11);
         local_e0 = (char *)0x0;
         pcVar11 = I_strtok_r(local_c8,"+",&local_e0);
         while (pcVar11 != (char *)0x0) {
-          puVar3 = &param_1->itemDefs[param_1->itemDefCount].activeAttachmentCount;
+          puVar3 = &lootTable->itemDefs[lootTable->itemDefCount].activeAttachmentCount;
           *puVar3 = *puVar3 + '\x01';
           pcVar11 = I_strtok_r((char *)0x0,"+",&local_e0);
         }
       }
-      if (bVar16) {
+      if (bVar15) {
         local_e8 = 0;
         local_e0 = (char *)((ulonglong)local_e0 & 0xffffffff00000000);
-        pcVar11 = StringTable_GetColumnValueForRow(param_2,param_3,3);
-        pcVar12 = StringTable_GetColumnValueForRow(param_2,param_3,4);
-        local_d8 = (uint *)StringTable_GetColumnValueForRow(param_2,param_3,0xb);
+        pcVar11 = StringTable_GetColumnValueForRow(table,row,3);
+        str = StringTable_GetColumnValueForRow(table,row,4);
+        local_d8 = (uint *)StringTable_GetColumnValueForRow(table,row,0xb);
         if ((pcVar11 != (char *)0x0) && (*pcVar11 != '\0')) {
           uVar8 = I_atoui(pcVar11);
           local_e8 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
@@ -1607,99 +1611,99 @@ BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *param_1,StringTable *p
                               );
           }
         }
-        if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
-          uVar8 = I_atoui(pcVar12);
+        if ((str != (char *)0x0) && (*str != '\0')) {
+          uVar8 = I_atoui(str);
           local_e0 = (char *)CONCAT44(local_e0._4_4_,uVar8);
         }
-        bVar4 = param_1->itemDefCount;
-        bVar6 = BG_SpawnGroup_Loot_FindOrAddTypeIndex(param_1,local_d0);
+        bVar4 = lootTable->itemDefCount;
+        bVar6 = BG_SpawnGroup_Loot_FindOrAddTypeIndex(lootTable,local_d0);
         if (0x31 < bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                              ,0x33e,ASSERT_TYPE_ASSERT,"(type >= 0 && type < 50)","%s");
         }
-        param_1->itemDefs[bVar4].rarity = local_e8;
-        param_1->itemDefs[bVar4].startQuantity = (uint)local_e0;
-        param_1->itemDefs[bVar4].scriptableDefParm = (uint)local_e0;
-        puVar1 = &param_1->itemDefs[bVar4].objective.icon;
+        lootTable->itemDefs[bVar4].rarity = local_e8;
+        lootTable->itemDefs[bVar4].startQuantity = (uint)local_e0;
+        lootTable->itemDefs[bVar4].scriptableDefParm = (uint)local_e0;
+        puVar1 = &lootTable->itemDefs[bVar4].objective.icon;
         *puVar1 = 0;
-        param_1->itemDefs[bVar4].pickupString = (char *)0x0;
-        param_1->itemDefs[bVar4].weaponFullString = (char *)local_d8;
-        param_1->itemDefs[bVar4].weaponIndex = 0;
-        param_1->itemDefs[bVar4].dependCount = 0;
-        param_1->itemDefs[bVar4].objectiveState = '\0';
-        param_1->itemDefs[bVar4].objectiveStateMax = '\0';
-        param_1->itemDefs[bVar4].disabled = false;
-        param_1->itemDefs[bVar4].cacheTypeIndex = '\0';
-        param_1->itemDefs[bVar4].name = pcVar9;
-        param_1->itemDefs[bVar4].type = bVar6;
-        param_1->itemDefs[bVar4].scriptableDef = pSVar10;
-        param_1->itemDefs[bVar4].row = param_3;
+        lootTable->itemDefs[bVar4].pickupString = (char *)0x0;
+        lootTable->itemDefs[bVar4].weaponFullString = (char *)local_d8;
+        lootTable->itemDefs[bVar4].weaponIndex = 0;
+        lootTable->itemDefs[bVar4].dependCount = 0;
+        lootTable->itemDefs[bVar4].objectiveState = '\0';
+        lootTable->itemDefs[bVar4].objectiveStateMax = '\0';
+        lootTable->itemDefs[bVar4].disabled = false;
+        lootTable->itemDefs[bVar4].cacheTypeIndex = '\0';
+        lootTable->itemDefs[bVar4].name = pcVar9;
+        lootTable->itemDefs[bVar4].type = bVar6;
+        lootTable->itemDefs[bVar4].scriptableDef = pSVar10;
+        lootTable->itemDefs[bVar4].row = row;
         local_d8 = puVar1;
-        pcVar9 = StringTable_GetColumnValueForRow(param_2,param_3,0x12);
+        pcVar9 = StringTable_GetColumnValueForRow(table,row,0x12);
         iVar7 = atoi(pcVar9);
-        param_1->itemDefs[bVar4].maxStackSize = iVar7;
-        pcVar9 = StringTable_GetColumnValueForRow(param_2,param_3,0xe);
+        lootTable->itemDefs[bVar4].maxStackSize = iVar7;
+        pcVar9 = StringTable_GetColumnValueForRow(table,row,0xe);
         if ((pcVar9 == (char *)0x0) || (*pcVar9 == '\0')) {
-          pGVar13 = (GfxImage *)0x0;
+          pGVar12 = (GfxImage *)0x0;
         }
         else {
-          pGVar13 = Image_Register(pcVar9,IMAGE_TRACK_HUD);
+          pGVar12 = Image_Register(pcVar9,IMAGE_TRACK_HUD);
         }
-        param_1->itemDefs[bVar4].icon = pGVar13;
-        pcVar9 = StringTable_GetColumnValueForRow(param_2,param_3,0x14);
+        lootTable->itemDefs[bVar4].icon = pGVar12;
+        pcVar9 = StringTable_GetColumnValueForRow(table,row,0x14);
         if ((pcVar9 != (char *)0x0) && (*pcVar9 != '\0')) {
-          param_1->itemDefs[bVar4].objective.state = OBJST_ACTIVE;
-          param_1->itemDefs[bVar4].objective.flags = MINIMAP_HIDE_WHEN_CLIPPED;
-          param_1->itemDefs[bVar4].objective.cached = true;
-          param_1->itemDefs[bVar4].objective.zOffset = 0;
-          param_1->itemDefs[bVar4].objective.label = 0;
-          param_1->itemDefs[bVar4].objective.description = 0;
-          pcVar11 = StringTable_GetColumnValueForRow(param_2,param_3,0x1f);
+          lootTable->itemDefs[bVar4].objective.state = OBJST_ACTIVE;
+          lootTable->itemDefs[bVar4].objective.flags = MINIMAP_HIDE_WHEN_CLIPPED;
+          lootTable->itemDefs[bVar4].objective.cached = true;
+          lootTable->itemDefs[bVar4].objective.zOffset = 0;
+          lootTable->itemDefs[bVar4].objective.label = 0;
+          lootTable->itemDefs[bVar4].objective.description = 0;
+          pcVar11 = StringTable_GetColumnValueForRow(table,row,0x1f);
           iVar7 = atoi(pcVar11);
-          param_1->itemDefs[bVar4].objective.alwaysShowInWorld = iVar7 != 0;
-          pcVar11 = StringTable_GetColumnValueForRow(param_2,param_3,0x20);
+          lootTable->itemDefs[bVar4].objective.alwaysShowInWorld = iVar7 != 0;
+          pcVar11 = StringTable_GetColumnValueForRow(table,row,0x20);
           iVar7 = atoi(pcVar11);
-          param_1->itemDefs[bVar4].objective.alwaysSnapToScreenEdge = iVar7 != 0;
-          if (bVar6 == param_1->itemTypeIndexTablet) {
-            param_1->itemDefs[bVar4].objective.background = MISSION;
-            param_1->itemDefs[bVar4].objectiveState = '\0';
-            param_1->itemDefs[bVar4].objectiveStateMax = '\0';
+          lootTable->itemDefs[bVar4].objective.alwaysSnapToScreenEdge = iVar7 != 0;
+          if (bVar6 == lootTable->itemTypeIndexTablet) {
+            lootTable->itemDefs[bVar4].objective.background = MISSION;
+            lootTable->itemDefs[bVar4].objectiveState = '\0';
+            lootTable->itemDefs[bVar4].objectiveStateMax = '\0';
           }
-          else if (bVar6 == param_1->itemTypeIndexAttraction) {
-            param_1->itemDefs[bVar4].objective.background = NONE;
-            param_1->itemDefs[bVar4].objectiveState = '\0';
-            param_1->itemDefs[bVar4].objectiveStateMax = '\0';
-            pOVar2 = &param_1->itemDefs[bVar4].objective;
+          else if (bVar6 == lootTable->itemTypeIndexAttraction) {
+            lootTable->itemDefs[bVar4].objective.background = NONE;
+            lootTable->itemDefs[bVar4].objectiveState = '\0';
+            lootTable->itemDefs[bVar4].objectiveStateMax = '\0';
+            pOVar2 = &lootTable->itemDefs[bVar4].objective;
             pOVar2->flags =
                  pOVar2->flags |
                  (MINIMAP_SPECIAL_OBJECTIVE_DISPLAY|MINIMAP_HIDE_ELEVATION|MINIMAP_ROTATE);
           }
           else {
-            param_1->itemDefs[bVar4].objective.background = POI;
-            uVar5 = param_1->itemTypeIndexKiosk;
-            param_1->itemDefs[bVar4].objectiveState = '\x01';
-            uVar14 = '\x01';
-            if (param_1->itemDefs[bVar4].type == uVar5) {
-              uVar14 = '\x03';
+            lootTable->itemDefs[bVar4].objective.background = POI;
+            uVar5 = lootTable->itemTypeIndexKiosk;
+            lootTable->itemDefs[bVar4].objectiveState = '\x01';
+            uVar13 = '\x01';
+            if (lootTable->itemDefs[bVar4].type == uVar5) {
+              uVar13 = '\x03';
             }
-            param_1->itemDefs[bVar4].objectiveStateMax = uVar14;
+            lootTable->itemDefs[bVar4].objectiveStateMax = uVar13;
           }
-          bVar15 = NetConstStrings_GetIndexPlusOneFromName
+          bVar14 = NetConstStrings_GetIndexPlusOneFromName
                              (NETCONSTSTRINGTYPE_OBJECTIVEICON,pcVar9,local_d8);
-          if (!bVar15) {
+          if (!bVar14) {
             Com_PrintError(0,
                            "[SPAWNGROUP_LOOT] scriptable def \'%s\' in table \'%s\' has objective icon %s that is not precached.\n"
                           );
           }
         }
-        param_1->itemDefCount = param_1->itemDefCount + '\x01';
+        lootTable->itemDefCount = lootTable->itemDefCount + '\x01';
         return true;
       }
     }
   }
   else {
-    StringTable_GetColumnValueForRow(param_2,param_3,1);
+    StringTable_GetColumnValueForRow(table,row,1);
     Com_PrintError(0,
                    "[SPAWNGROUP_LOOT] exceeded SPAWNGROUP_LOOT_MAX_ITEM_DEFS when adding item \'%s\' in table \'%s\'\n"
                   );
@@ -1732,7 +1736,7 @@ BG_SpawnGroup_Loot_ParseItemDef(BG_SpawnGroup_Loot_Table *param_1,StringTable *p
 
 void __cdecl
 BG_SpawnGroup_Loot_ParseZoneToSetMapping
-          (BG_SpawnGroup_Loot_Table *param_1,StringTable *param_2,int param_3)
+          (BG_SpawnGroup_Loot_Table *lootTable,StringTable *table,int row)
 
 {
   char *pcVar1;
@@ -1743,89 +1747,89 @@ BG_SpawnGroup_Loot_ParseZoneToSetMapping
   uchar uVar6;
   bool bVar7;
   scr_string_t sVar8;
+  char *str;
+  char *name;
+  char *name_00;
+  char *s;
   char *pcVar9;
-  char *pcVar10;
-  char *pcVar11;
-  char *pcVar12;
-  char *pcVar13;
-  uchar *puVar14;
-  int iVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
-  longlong lVar20;
+  uchar *puVar10;
+  int iVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  longlong lVar16;
   
-  if ((param_1 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_2 == (StringTable *)0x0)) {
+  if ((lootTable == (BG_SpawnGroup_Loot_Table *)0x0) || (table == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x39f,ASSERT_TYPE_ASSERT,"(lootTable && table)","%s");
   }
-  if (param_2->rowCount <= param_3) {
+  if (table->rowCount <= row) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3a0,ASSERT_TYPE_ASSERT,"(row < table->rowCount)","%s");
   }
-  pcVar9 = StringTable_GetColumnValueForRow(param_2,param_3,1);
-  if (pcVar9 == (char *)0x0) {
+  str = StringTable_GetColumnValueForRow(table,row,1);
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3a3,ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  pcVar10 = StringTable_GetColumnValueForRow(param_2,param_3,2);
-  if (pcVar10 == (char *)0x0) {
+  name = StringTable_GetColumnValueForRow(table,row,2);
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3a6,ASSERT_TYPE_ASSERT,"(setName)","%s");
   }
-  pcVar11 = StringTable_GetColumnValueForRow(param_2,param_3,3);
-  if (pcVar11 == (char *)0x0) {
+  name_00 = StringTable_GetColumnValueForRow(table,row,3);
+  if (name_00 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3a9,ASSERT_TYPE_ASSERT,"(cacheSetName)","%s");
   }
-  pcVar12 = StringTable_GetColumnValueForRow(param_2,param_3,4);
-  if (pcVar12 == (char *)0x0) {
+  s = StringTable_GetColumnValueForRow(table,row,4);
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3ac,ASSERT_TYPE_ASSERT,"(cacheFixedString)","%s");
   }
-  uVar17 = 0;
-  if (*pcVar9 != '\0') {
-    pcVar13 = "global";
-    lVar20 = 7;
+  uVar13 = 0;
+  if (*str != '\0') {
+    pcVar9 = "global";
+    lVar16 = 7;
     do {
-      pcVar1 = pcVar9 + -0x143ce66b8 + (longlong)pcVar13;
-      cVar2 = *pcVar13;
-      pcVar13 = pcVar13 + 1;
-      if (lVar20 == 0) break;
+      pcVar1 = str + -0x143ce66b8 + (longlong)pcVar9;
+      cVar2 = *pcVar9;
+      pcVar9 = pcVar9 + 1;
+      if (lVar16 == 0) break;
       if (*pcVar1 != cVar2) {
-        sVar8 = SL_FindLowercaseString(pcVar9);
+        sVar8 = SL_FindLowercaseString(str);
         if (sVar8 == 0) {
           return;
         }
         goto LAB_1403b14cf;
       }
-      lVar20 = lVar20 + -1;
+      lVar16 = lVar16 + -1;
     } while (*pcVar1 != '\0');
   }
   sVar8 = 0;
 LAB_1403b14cf:
-  uVar5 = BG_SpawnGroup_Loot_FindOrAddSet(param_1,pcVar10);
-  uVar6 = BG_SpawnGroup_Loot_FindOrAddSet(param_1,pcVar11);
-  bVar3 = param_1->cacheSetCount;
-  iVar15 = 1;
+  uVar5 = BG_SpawnGroup_Loot_FindOrAddSet(lootTable,name);
+  uVar6 = BG_SpawnGroup_Loot_FindOrAddSet(lootTable,name_00);
+  bVar3 = lootTable->cacheSetCount;
+  iVar11 = 1;
   if (1 < bVar3) {
-    puVar14 = param_1->cacheSets;
+    puVar10 = lootTable->cacheSets;
     do {
-      puVar14 = puVar14 + 1;
-      if (*puVar14 == uVar6) goto LAB_1403b156b;
-      iVar15 = iVar15 + 1;
-    } while (iVar15 < (int)(uint)bVar3);
+      puVar10 = puVar10 + 1;
+      if (*puVar10 == uVar6) goto LAB_1403b156b;
+      iVar11 = iVar11 + 1;
+    } while (iVar11 < (int)(uint)bVar3);
   }
   if (bVar3 < 100) {
-    param_1->cacheSets[bVar3] = uVar6;
-    param_1->cacheSetCount = param_1->cacheSetCount + '\x01';
+    lootTable->cacheSets[bVar3] = uVar6;
+    lootTable->cacheSetCount = lootTable->cacheSetCount + '\x01';
   }
   else {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8180);
@@ -1833,41 +1837,41 @@ LAB_1403b14cf:
 LAB_1403b156b:
   pMVar4 = cm.mapEnts;
   if (sVar8 == 0) {
-    if (param_1->setForZoneDefault != '\0') {
+    if (lootTable->setForZoneDefault != '\0') {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8220);
     }
-    param_1->setForZoneDefault = uVar5;
-    param_1->cacheSetForZoneDefault = uVar6;
+    lootTable->setForZoneDefault = uVar5;
+    lootTable->cacheSetForZoneDefault = uVar6;
   }
   else {
-    uVar18 = uVar17;
-    uVar19 = uVar17;
+    uVar14 = uVar13;
+    uVar15 = uVar13;
     if (((cm.mapEnts)->spawnGroupLoot).zoneCount != 0) {
       do {
-        if (55999 < (longlong)uVar18) {
+        if (55999 < (longlong)uVar14) {
           return;
         }
-        if (*(scr_string_t *)((longlong)&((pMVar4->spawnGroupLoot).zones)->name + uVar18) == sVar8)
+        if (*(scr_string_t *)((longlong)&((pMVar4->spawnGroupLoot).zones)->name + uVar14) == sVar8)
         {
-          if (param_1->setForZone[uVar19] != '\0') {
+          if (lootTable->setForZone[uVar15] != '\0') {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8290);
           }
-          param_1->setForZone[uVar19] = uVar5;
-          param_1->cacheSetForZone[uVar19] = uVar6;
-          bVar7 = I_strempty(pcVar12);
-          if ((bVar7) || (*pcVar12 != '1')) {
+          lootTable->setForZone[uVar15] = uVar5;
+          lootTable->cacheSetForZone[uVar15] = uVar6;
+          bVar7 = I_strempty(s);
+          if ((bVar7) || (*s != '1')) {
             bVar7 = false;
           }
           else {
             bVar7 = true;
           }
-          param_1->cacheFixedForZone[uVar19] = bVar7;
+          lootTable->cacheFixedForZone[uVar15] = bVar7;
         }
-        uVar16 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar16;
-        uVar18 = uVar18 + 0x38;
-        uVar19 = uVar19 + 1;
-      } while ((int)uVar16 < (int)(uint)(pMVar4->spawnGroupLoot).zoneCount);
+        uVar12 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar12;
+        uVar14 = uVar14 + 0x38;
+        uVar15 = uVar15 + 1;
+      } while ((int)uVar12 < (int)(uint)(pMVar4->spawnGroupLoot).zoneCount);
     }
   }
   return;
@@ -1892,41 +1896,41 @@ LAB_1403b156b:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-BG_SpawnGroup_Loot_ParseDepends(BG_SpawnGroup_Loot_Table *param_1,StringTable *param_2,int param_3)
+BG_SpawnGroup_Loot_ParseDepends(BG_SpawnGroup_Loot_Table *lootTable,StringTable *table,int row)
 
 {
   BG_SpawnGroup_Loot_ItemDef *pBVar1;
   byte bVar2;
   int iVar3;
   char *pcVar4;
-  char *pcVar5;
+  char *itemName;
   char *_Str;
-  BG_SpawnGroup_Loot_ItemDef *pBVar6;
+  BG_SpawnGroup_Loot_ItemDef *pBVar5;
   
-  if ((param_1 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_2 == (StringTable *)0x0)) {
+  if ((lootTable == (BG_SpawnGroup_Loot_Table *)0x0) || (table == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3f5,ASSERT_TYPE_ASSERT,"(lootTable && table)","%s");
   }
-  if (param_2->rowCount <= param_3) {
+  if (table->rowCount <= row) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3f6,ASSERT_TYPE_ASSERT,"(row < table->rowCount)","%s");
   }
-  pcVar4 = StringTable_GetColumnValueForRow(param_2,param_3,1);
+  pcVar4 = StringTable_GetColumnValueForRow(table,row,1);
   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3f9,ASSERT_TYPE_ASSERT,"(baseItemName)","%s");
   }
-  pcVar5 = StringTable_GetColumnValueForRow(param_2,param_3,2);
-  if (pcVar5 == (char *)0x0) {
+  itemName = StringTable_GetColumnValueForRow(table,row,2);
+  if (itemName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3fc,ASSERT_TYPE_ASSERT,"(dependItemName)","%s");
   }
-  _Str = StringTable_GetColumnValueForRow(param_2,param_3,3);
-  if (pcVar5 == (char *)0x0) {
+  _Str = StringTable_GetColumnValueForRow(table,row,3);
+  if (itemName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x3ff,ASSERT_TYPE_ASSERT,"(dependItemName)","%s");
@@ -1935,20 +1939,20 @@ BG_SpawnGroup_Loot_ParseDepends(BG_SpawnGroup_Loot_Table *param_1,StringTable *p
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7310);
   }
   else {
-    bVar2 = BG_SpawnGroup_Loot_FindItemDefIndexByName(param_1,pcVar4);
+    bVar2 = BG_SpawnGroup_Loot_FindItemDefIndexByName(lootTable,pcVar4);
     if (bVar2 == 0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7360);
     }
     else {
-      pBVar1 = param_1->itemDefs + bVar2;
+      pBVar1 = lootTable->itemDefs + bVar2;
       if (pBVar1 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-        pBVar6 = BG_SpawnGroup_Loot_FindItemDef(param_1,pcVar5,false);
-        if (pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+        pBVar5 = BG_SpawnGroup_Loot_FindItemDef(lootTable,itemName,false);
+        if (pBVar5 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
           if (9 < pBVar1->dependCount) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8460);
             return;
           }
-          pBVar1->depends[pBVar1->dependCount].def = pBVar6;
+          pBVar1->depends[pBVar1->dependCount].def = pBVar5;
           iVar3 = atoi(_Str);
           pBVar1->depends[pBVar1->dependCount].chance = (ushort)iVar3;
           pBVar1->dependCount = pBVar1->dependCount + 1;
@@ -1972,19 +1976,19 @@ LAB_1403ad95c:
 
 // 1403AE880  BG_SpawnGroup_Loot_ParseRarityDefColor  (bgame_mp/bg_spawngroup_loot_table.cpp:1067)
 
-uint __cdecl BG_SpawnGroup_Loot_ParseRarityDefColor(StringTable *param_1,int param_2,int param_3)
+uint __cdecl BG_SpawnGroup_Loot_ParseRarityDefColor(StringTable *table,int row,int col)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *str;
   
-  pcVar2 = StringTable_GetColumnValueForRow(param_1,param_2,param_3);
-  if (pcVar2 == (char *)0x0) {
+  str = StringTable_GetColumnValueForRow(table,row,col);
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x42d,ASSERT_TYPE_ASSERT,"(rarityColorRStr)","%s");
   }
-  uVar1 = I_atoui(pcVar2);
+  uVar1 = I_atoui(str);
   if (0xff < uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8530);
     uVar1 = 0;
@@ -2011,8 +2015,7 @@ uint __cdecl BG_SpawnGroup_Loot_ParseRarityDefColor(StringTable *param_1,int par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-BG_SpawnGroup_Loot_ParseRarityDef
-          (BG_SpawnGroup_Loot_Table *param_1,StringTable *param_2,int param_3)
+BG_SpawnGroup_Loot_ParseRarityDef(BG_SpawnGroup_Loot_Table *lootTable,StringTable *table,int row)
 
 {
   BG_SpawnGroup_Loot_Rarity *pBVar1;
@@ -2022,17 +2025,17 @@ BG_SpawnGroup_Loot_ParseRarityDef
   uint uVar5;
   char *pcVar6;
   
-  if ((param_1 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_2 == (StringTable *)0x0)) {
+  if ((lootTable == (BG_SpawnGroup_Loot_Table *)0x0) || (table == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x43a,ASSERT_TYPE_ASSERT,"(lootTable && table)","%s");
   }
-  if (param_2->rowCount <= param_3) {
+  if (table->rowCount <= row) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x43b,ASSERT_TYPE_ASSERT,"(row < table->rowCount)","%s");
   }
-  pcVar6 = StringTable_GetColumnValueForRow(param_2,param_3,1);
+  pcVar6 = StringTable_GetColumnValueForRow(table,row,1);
   if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
@@ -2040,34 +2043,34 @@ BG_SpawnGroup_Loot_ParseRarityDef
   }
   uVar2 = I_atoui(pcVar6);
   if (uVar2 < 8) {
-    pBVar1 = param_1->rarities + uVar2;
-    uVar2 = BG_SpawnGroup_Loot_ParseRarityDefColor(param_2,param_3,2);
-    uVar3 = BG_SpawnGroup_Loot_ParseRarityDefColor(param_2,param_3,3);
-    uVar4 = BG_SpawnGroup_Loot_ParseRarityDefColor(param_2,param_3,4);
-    uVar5 = BG_SpawnGroup_Loot_ParseRarityDefColor(param_2,param_3,5);
+    pBVar1 = lootTable->rarities + uVar2;
+    uVar2 = BG_SpawnGroup_Loot_ParseRarityDefColor(table,row,2);
+    uVar3 = BG_SpawnGroup_Loot_ParseRarityDefColor(table,row,3);
+    uVar4 = BG_SpawnGroup_Loot_ParseRarityDefColor(table,row,4);
+    uVar5 = BG_SpawnGroup_Loot_ParseRarityDefColor(table,row,5);
     pBVar1->colors = ((uVar5 << 8 | uVar4) << 8 | uVar3) << 8 | uVar2;
-    pcVar6 = StringTable_GetColumnValueForRow(param_2,param_3,6);
+    pcVar6 = StringTable_GetColumnValueForRow(table,row,6);
     if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
       (pBVar1->beamFX).m_particleSystemDef = (ParticleSystemDef *)0x0;
     }
     else {
       FX_LoadEffect(pcVar6,&pBVar1->beamFX);
     }
-    pcVar6 = StringTable_GetColumnValueForRow(param_2,param_3,7);
+    pcVar6 = StringTable_GetColumnValueForRow(table,row,7);
     if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
       (pBVar1->trailFX).m_particleSystemDef = (ParticleSystemDef *)0x0;
     }
     else {
       FX_LoadEffect(pcVar6,&pBVar1->trailFX);
     }
-    pcVar6 = StringTable_GetColumnValueForRow(param_2,param_3,8);
+    pcVar6 = StringTable_GetColumnValueForRow(table,row,8);
     if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
       (pBVar1->beamStopFX).m_particleSystemDef = (ParticleSystemDef *)0x0;
     }
     else {
       FX_LoadEffect(pcVar6,&pBVar1->beamStopFX);
     }
-    pcVar6 = StringTable_GetColumnValueForRow(param_2,param_3,9);
+    pcVar6 = StringTable_GetColumnValueForRow(table,row,9);
     if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
       (pBVar1->trailStopFX).m_particleSystemDef = (ParticleSystemDef *)0x0;
     }
@@ -2084,17 +2087,17 @@ BG_SpawnGroup_Loot_ParseRarityDef
 
 // 1403ACA70  BG_SpawnGroup_Loot_AllocateCacheType  (bgame_mp/bg_spawngroup_loot_table.cpp:1111)
 
-uchar __cdecl BG_SpawnGroup_Loot_AllocateCacheType(BG_SpawnGroup_Loot_Caches *param_1)
+uchar __cdecl BG_SpawnGroup_Loot_AllocateCacheType(BG_SpawnGroup_Loot_Caches *cacheBuffer)
 
 {
   byte bVar1;
   
-  if (param_1 == (BG_SpawnGroup_Loot_Caches *)0x0) {
+  if (cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x458,ASSERT_TYPE_ASSERT,"(cacheBuffer)","%s");
   }
-  if (0x31 < param_1->cacheTypeCount) {
+  if (0x31 < cacheBuffer->cacheTypeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x459,ASSERT_TYPE_ASSERT,
@@ -2102,17 +2105,17 @@ uchar __cdecl BG_SpawnGroup_Loot_AllocateCacheType(BG_SpawnGroup_Loot_Caches *pa
                        "cacheBuffer->cacheTypeCount doesn\'t index SPAWNGROUP_LOOT_MAX_CACHE_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = param_1->cacheTypeCount;
+  bVar1 = cacheBuffer->cacheTypeCount;
   if (0x31 < bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce8730);
     return '\0';
   }
-  param_1->cacheTypeCount = bVar1 + 1;
-  param_1->cacheTypes[bVar1].cacheSetCount = '\0';
-  param_1->cacheTypes[bVar1].itemDefIndex = '\0';
-  param_1->cacheTypes[bVar1].scriptPoolFirst = 0;
-  param_1->cacheTypes[bVar1].scriptPoolCount = 0;
-  param_1->cacheTypes[bVar1].scriptPoolName = (char *)0x0;
+  cacheBuffer->cacheTypeCount = bVar1 + 1;
+  cacheBuffer->cacheTypes[bVar1].cacheSetCount = '\0';
+  cacheBuffer->cacheTypes[bVar1].itemDefIndex = '\0';
+  cacheBuffer->cacheTypes[bVar1].scriptPoolFirst = 0;
+  cacheBuffer->cacheTypes[bVar1].scriptPoolCount = 0;
+  cacheBuffer->cacheTypes[bVar1].scriptPoolName = (char *)0x0;
   return bVar1;
 }
 
@@ -2136,44 +2139,44 @@ uchar __cdecl BG_SpawnGroup_Loot_AllocateCacheType(BG_SpawnGroup_Loot_Caches *pa
 
 void __cdecl
 BG_SpawnGroup_Loot_ParseItemCacheSets
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot_CacheType *param_2,
-          StringTable *param_3,int param_4,int param_5)
+          (BG_SpawnGroup_Loot_Table *lootTable,BG_SpawnGroup_Loot_CacheType *cacheType,
+          StringTable *table,int row,int col)
 
 {
   uchar *puVar1;
   byte bVar2;
-  char *pcVar3;
-  ushort uVar4;
+  char *name;
+  ushort uVar3;
   
-  if ((param_1 != (BG_SpawnGroup_Loot_Table *)0x0) && (param_3 != (StringTable *)0x0)) {
-    uVar4 = 0;
+  if ((lootTable != (BG_SpawnGroup_Loot_Table *)0x0) && (table != (StringTable *)0x0)) {
+    uVar3 = 0;
     do {
-      pcVar3 = StringTable_GetColumnValueForRow(param_3,param_4,(uint)uVar4 + param_5);
-      if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
-        if (uVar4 == 0) {
+      name = StringTable_GetColumnValueForRow(table,row,(uint)uVar3 + col);
+      if ((name == (char *)0x0) || (*name == '\0')) {
+        if (uVar3 == 0) {
           Com_PrintWarning(0x1d,
                            "[SPAWNGROUP_LOOT] Warning - table \'%s\' row %d specifies an empty cacheSet\n"
                           );
         }
       }
       else {
-        bVar2 = BG_SpawnGroup_Loot_FindOrAddSet(param_1,pcVar3);
+        bVar2 = BG_SpawnGroup_Loot_FindOrAddSet(lootTable,name);
         if (bVar2 != 0) {
-          if (param_1->setCount <= bVar2) {
+          if (lootTable->setCount <= bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                                ,0x483,ASSERT_TYPE_ASSERT,
                                "(unsigned)( setIndex ) < (unsigned)( lootTable->setCount )",
                                "setIndex doesn\'t index lootTable->setCount\n\t%i not in [0, %i)");
           }
-          puVar1 = &param_1->sets[bVar2].flags;
+          puVar1 = &lootTable->sets[bVar2].flags;
           *puVar1 = *puVar1 | 4;
-          param_2->cacheSets[param_2->cacheSetCount] = bVar2;
-          param_2->cacheSetCount = param_2->cacheSetCount + '\x01';
+          cacheType->cacheSets[cacheType->cacheSetCount] = bVar2;
+          cacheType->cacheSetCount = cacheType->cacheSetCount + '\x01';
         }
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 3);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 3);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2201,8 +2204,8 @@ BG_SpawnGroup_Loot_ParseItemCacheSets
 
 void __cdecl
 BG_SpawnGroup_Loot_ParseScriptCache
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot_Caches *param_2,StringTable *param_3
-          ,int param_4)
+          (BG_SpawnGroup_Loot_Table *lootTable,BG_SpawnGroup_Loot_Caches *cacheBuffer,
+          StringTable *zoneMapTable,int row)
 
 {
   uchar *puVar1;
@@ -2212,45 +2215,45 @@ BG_SpawnGroup_Loot_ParseScriptCache
   char *pcVar5;
   char *pcVar6;
   
-  pcVar5 = StringTable_GetColumnValueForRow(param_3,param_4,1);
+  pcVar5 = StringTable_GetColumnValueForRow(zoneMapTable,row,1);
   if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
     Com_PrintWarning(0x1d,
                      "[SPAWNGROUP_LOOT] Warning - zone map \'%s\' row %d specifies an empty scriptCacheName\n"
                     );
   }
   else {
-    pcVar6 = StringTable_GetColumnValueForRow(param_3,param_4,2);
+    pcVar6 = StringTable_GetColumnValueForRow(zoneMapTable,row,2);
     if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
       Com_PrintWarning(0x1d,
                        "[SPAWNGROUP_LOOT] Warning - zone map \'%s\' row %d specifies an empty cacheSetName\n"
                       );
     }
     else {
-      bVar2 = BG_SpawnGroup_Loot_FindOrAddSet(param_1,pcVar6);
+      bVar2 = BG_SpawnGroup_Loot_FindOrAddSet(lootTable,pcVar6);
       if (bVar2 == 0) {
         pcVar5 = 
         "[SPAWNGROUP_LOOT] Warning - zone map \'%s\' row %d failed to find or create a scriptCache set %s\n"
         ;
       }
       else {
-        if (param_1->setCount <= bVar2) {
+        if (lootTable->setCount <= bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                              ,0x4c4,ASSERT_TYPE_ASSERT,
                              "(unsigned)( setIndex ) < (unsigned)( lootTable->setCount )",
                              "setIndex doesn\'t index lootTable->setCount\n\t%i not in [0, %i)");
         }
-        puVar1 = &param_1->sets[bVar2].flags;
+        puVar1 = &lootTable->sets[bVar2].flags;
         *puVar1 = *puVar1 | 4;
-        pcVar6 = StringTable_GetColumnValueForRow(param_3,param_4,3);
+        pcVar6 = StringTable_GetColumnValueForRow(zoneMapTable,row,3);
         if ((pcVar6 != (char *)0x0) && (*pcVar6 != '\0')) {
           iVar4 = atoi(pcVar6);
           if ((ushort)iVar4 != 0) {
-            bVar3 = BG_SpawnGroup_Loot_AllocateCacheType(param_2);
-            param_2->cacheTypes[bVar3].scriptPoolCount = (ushort)iVar4;
-            param_2->cacheTypes[bVar3].scriptPoolName = pcVar5;
-            param_2->cacheTypes[bVar3].cacheSetCount = '\x01';
-            param_2->cacheTypes[bVar3].cacheSets[0] = bVar2;
+            bVar3 = BG_SpawnGroup_Loot_AllocateCacheType(cacheBuffer);
+            cacheBuffer->cacheTypes[bVar3].scriptPoolCount = (ushort)iVar4;
+            cacheBuffer->cacheTypes[bVar3].scriptPoolName = pcVar5;
+            cacheBuffer->cacheTypes[bVar3].cacheSetCount = '\x01';
+            cacheBuffer->cacheTypes[bVar3].cacheSets[0] = bVar2;
             return;
           }
         }
@@ -2284,83 +2287,83 @@ BG_SpawnGroup_Loot_ParseScriptCache
 
 bool __cdecl
 BG_SpawnGroup_Loot_ParseTable
-          (BG_SpawnGroup_Loot_Table *param_1,StringTable *param_2,StringTable *param_3,char *param_4
-          ,BG_SpawnGroup_Loot_Caches *param_5)
+          (BG_SpawnGroup_Loot_Table *lootTable,StringTable *table,StringTable *zoneMapTable,
+          char *filter,BG_SpawnGroup_Loot_Caches *cacheBuffer)
 
 {
   char *pcVar1;
   BG_SpawnGroup_Loot_ItemDef *pBVar2;
-  BG_SpawnGroup_Loot_CacheType *pBVar3;
-  char cVar4;
+  BG_SpawnGroup_Loot_CacheType *cacheType;
+  char cVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
+  byte bVar6;
   byte bVar7;
-  byte bVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  uchar *puVar11;
-  uchar uVar12;
-  char *pcVar13;
-  uint uVar14;
-  longlong lVar15;
-  ulonglong uVar16;
-  int iVar17;
+  char *pcVar8;
+  ulonglong uVar9;
+  uchar *puVar10;
+  uchar uVar11;
+  char *pcVar12;
+  uint uVar13;
+  longlong lVar14;
+  ulonglong uVar15;
+  int iVar16;
   char *local_res20;
   
-  local_res20 = param_4;
-  if ((param_1 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_2 == (StringTable *)0x0)) {
+  local_res20 = filter;
+  if ((lootTable == (BG_SpawnGroup_Loot_Table *)0x0) || (table == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x4e2,ASSERT_TYPE_ASSERT,"(lootTable && table)","%s");
   }
-  if ((param_3 == (StringTable *)0x0) || (param_4 == (char *)0x0)) {
+  if ((zoneMapTable == (StringTable *)0x0) || (filter == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x4e3,ASSERT_TYPE_ASSERT,"(zoneMapTable && filter)","%s");
   }
-  param_1->table = param_2;
-  param_1->itemTypeCount = '\x01';
-  param_1->itemTypeIndexCache = 0xff;
-  param_1->itemDefCount = '\x01';
-  param_1->setCount = '\x01';
-  param_1->setForZoneDefault = '\0';
-  param_1->cacheSetCount = '\x01';
-  param_1->cacheSetForZoneDefault = '\0';
-  param_1->weaponMapCopied = false;
-  memset(param_1->setForZone,0,1000);
-  if (param_5 != (BG_SpawnGroup_Loot_Caches *)0x0) {
-    param_5->cacheCount = 0;
-    param_5->cacheTypeCount = '\x01';
+  lootTable->table = table;
+  lootTable->itemTypeCount = '\x01';
+  lootTable->itemTypeIndexCache = 0xff;
+  lootTable->itemDefCount = '\x01';
+  lootTable->setCount = '\x01';
+  lootTable->setForZoneDefault = '\0';
+  lootTable->cacheSetCount = '\x01';
+  lootTable->cacheSetForZoneDefault = '\0';
+  lootTable->weaponMapCopied = false;
+  memset(lootTable->setForZone,0,1000);
+  if (cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) {
+    cacheBuffer->cacheCount = 0;
+    cacheBuffer->cacheTypeCount = '\x01';
   }
-  bVar5 = true;
-  iVar17 = 0;
-  if (0 < param_2->rowCount) {
+  bVar4 = true;
+  iVar16 = 0;
+  if (0 < table->rowCount) {
     do {
-      pcVar13 = "item";
-      pcVar9 = StringTable_GetColumnValueForRow(param_2,iVar17,0);
-      if (pcVar9 == (char *)0x0) {
+      pcVar12 = "item";
+      pcVar8 = StringTable_GetColumnValueForRow(table,iVar16,0);
+      if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 5;
+      lVar14 = 5;
       do {
-        pcVar1 = pcVar13 + (longlong)(pcVar9 + -0x143cc77c4);
-        cVar4 = *pcVar13;
-        pcVar13 = pcVar13 + 1;
-        if (lVar15 == 0) break;
-        if (*pcVar1 != cVar4) goto LAB_1403b0775;
-        lVar15 = lVar15 + -1;
+        pcVar1 = pcVar12 + (longlong)(pcVar8 + -0x143cc77c4);
+        cVar3 = *pcVar12;
+        pcVar12 = pcVar12 + 1;
+        if (lVar14 == 0) break;
+        if (*pcVar1 != cVar3) goto LAB_1403b0775;
+        lVar14 = lVar14 + -1;
       } while (*pcVar1 != '\0');
-      bVar6 = BG_SpawnGroup_Loot_ParseItemDef(param_1,param_2,iVar17);
-      if (!bVar6) {
-        bVar5 = false;
+      bVar5 = BG_SpawnGroup_Loot_ParseItemDef(lootTable,table,iVar16);
+      if (!bVar5) {
+        bVar4 = false;
       }
 LAB_1403b0775:
-      iVar17 = iVar17 + 1;
-    } while (iVar17 < param_2->rowCount);
-    if (!bVar5) {
-      pcVar9 = 
+      iVar16 = iVar16 + 1;
+    } while (iVar16 < table->rowCount);
+    if (!bVar4) {
+      pcVar8 = 
       "\x1f(DEV ERROR %u) \x1f[SPAWNGROUP_LOOT] Errors parsing item defs from \'%s\', see console";
       goto LAB_1403b1000;
     }
@@ -2368,230 +2371,230 @@ LAB_1403b0775:
   if ((local_res20 != (char *)0x0) && (*local_res20 != '\0')) {
 LAB_1403b07bf:
     do {
-      pcVar9 = Com_Parse(&local_res20);
-      if ((pcVar9 == (char *)0x0) || (*pcVar9 == '\0')) break;
-      uVar16 = 1;
-      if (1 < param_1->itemTypeCount) {
+      pcVar8 = Com_Parse(&local_res20);
+      if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) break;
+      uVar15 = 1;
+      if (1 < lootTable->itemTypeCount) {
         do {
-          uVar12 = (uchar)uVar16;
-          iVar17 = I_strncmp(pcVar9,param_1->itemTypes[uVar16],0x7fffffff);
-          if (iVar17 == 0) {
-            if (uVar12 != '\0') {
-              uVar10 = 1;
-              param_1->itemTypesDisabled[uVar16] = true;
-              if (1 < param_1->itemDefCount) {
+          uVar11 = (uchar)uVar15;
+          iVar16 = I_strncmp(pcVar8,lootTable->itemTypes[uVar15],0x7fffffff);
+          if (iVar16 == 0) {
+            if (uVar11 != '\0') {
+              uVar9 = 1;
+              lootTable->itemTypesDisabled[uVar15] = true;
+              if (1 < lootTable->itemDefCount) {
                 do {
-                  if (param_1->itemDefs[uVar10].type == uVar12) {
-                    param_1->itemDefs[uVar10].disabled = true;
+                  if (lootTable->itemDefs[uVar9].type == uVar11) {
+                    lootTable->itemDefs[uVar9].disabled = true;
                   }
-                  bVar7 = (char)uVar10 + 1;
-                  uVar10 = (ulonglong)bVar7;
-                } while (bVar7 < param_1->itemDefCount);
+                  bVar6 = (char)uVar9 + 1;
+                  uVar9 = (ulonglong)bVar6;
+                } while (bVar6 < lootTable->itemDefCount);
               }
               goto LAB_1403b07bf;
             }
             break;
           }
-          uVar16 = (ulonglong)(byte)(uVar12 + 1);
-        } while ((byte)(uVar12 + 1) < param_1->itemTypeCount);
+          uVar15 = (ulonglong)(byte)(uVar11 + 1);
+        } while ((byte)(uVar11 + 1) < lootTable->itemTypeCount);
       }
-      bVar7 = BG_SpawnGroup_Loot_FindItemDefIndexByName(param_1,pcVar9);
-      if (bVar7 != 0) {
-        param_1->itemDefs[bVar7].disabled = true;
+      bVar6 = BG_SpawnGroup_Loot_FindItemDefIndexByName(lootTable,pcVar8);
+      if (bVar6 != 0) {
+        lootTable->itemDefs[bVar6].disabled = true;
       }
     } while( true );
   }
-  uVar14 = 0;
-  if (param_1->itemDefCount != 0) {
-    puVar11 = &param_1->itemDefs[0].type;
-    uVar16 = (ulonglong)param_1->itemDefCount;
-    uVar14 = 0;
+  uVar13 = 0;
+  if (lootTable->itemDefCount != 0) {
+    puVar10 = &lootTable->itemDefs[0].type;
+    uVar15 = (ulonglong)lootTable->itemDefCount;
+    uVar13 = 0;
     do {
-      if ((bool)puVar11[0x1d] == false) {
-        uVar14 = uVar14 | 1 << (*puVar11 & 0x1f);
+      if ((bool)puVar10[0x1d] == false) {
+        uVar13 = uVar13 | 1 << (*puVar10 & 0x1f);
       }
-      puVar11 = puVar11 + 0x100;
-      uVar16 = uVar16 - 1;
-    } while (uVar16 != 0);
+      puVar10 = puVar10 + 0x100;
+      uVar15 = uVar15 - 1;
+    } while (uVar15 != 0);
   }
-  bVar7 = 0;
-  if (param_1->itemTypeCount != '\0') {
+  bVar6 = 0;
+  if (lootTable->itemTypeCount != '\0') {
     do {
-      if ((param_1->itemTypesDisabled[bVar7] == false) && ((uVar14 >> (bVar7 & 0x1f) & 1) == 0)) {
+      if ((lootTable->itemTypesDisabled[bVar6] == false) && ((uVar13 >> (bVar6 & 0x1f) & 1) == 0)) {
         Com_PrintWarning(0x1d,
                          "[SPAWNGROUP_LOOT] Disabling type %s because no active items of that type were found\n"
                         );
-        param_1->itemTypesDisabled[bVar7] = true;
+        lootTable->itemTypesDisabled[bVar6] = true;
       }
-      bVar7 = bVar7 + 1;
-    } while (bVar7 < param_1->itemTypeCount);
+      bVar6 = bVar6 + 1;
+    } while (bVar6 < lootTable->itemTypeCount);
   }
-  iVar17 = 0;
-  if (0 < param_2->rowCount) {
+  iVar16 = 0;
+  if (0 < table->rowCount) {
     do {
-      pcVar13 = StringTable_GetColumnValueForRow(param_2,iVar17,0);
-      pcVar9 = "depends";
-      if (pcVar13 == (char *)0x0) {
+      pcVar12 = StringTable_GetColumnValueForRow(table,iVar16,0);
+      pcVar8 = "depends";
+      if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 8;
+      lVar14 = 8;
       do {
-        pcVar1 = pcVar13 + -0x143ce8cc8 + (longlong)pcVar9;
-        cVar4 = *pcVar9;
-        pcVar9 = pcVar9 + 1;
-        if (lVar15 == 0) break;
-        if (*pcVar1 != cVar4) goto LAB_1403b09ad;
-        lVar15 = lVar15 + -1;
+        pcVar1 = pcVar12 + -0x143ce8cc8 + (longlong)pcVar8;
+        cVar3 = *pcVar8;
+        pcVar8 = pcVar8 + 1;
+        if (lVar14 == 0) break;
+        if (*pcVar1 != cVar3) goto LAB_1403b09ad;
+        lVar14 = lVar14 + -1;
       } while (*pcVar1 != '\0');
-      BG_SpawnGroup_Loot_ParseDepends(param_1,param_2,iVar17);
+      BG_SpawnGroup_Loot_ParseDepends(lootTable,table,iVar16);
 LAB_1403b09ad:
-      pcVar9 = "raritydef";
-      if (pcVar13 == (char *)0x0) {
+      pcVar8 = "raritydef";
+      if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 10;
+      lVar14 = 10;
       do {
-        pcVar1 = pcVar13 + -0x143ce8cd8 + (longlong)pcVar9;
-        cVar4 = *pcVar9;
-        pcVar9 = pcVar9 + 1;
-        if (lVar15 == 0) break;
-        if (*pcVar1 != cVar4) goto LAB_1403b0a2d;
-        lVar15 = lVar15 + -1;
+        pcVar1 = pcVar12 + -0x143ce8cd8 + (longlong)pcVar8;
+        cVar3 = *pcVar8;
+        pcVar8 = pcVar8 + 1;
+        if (lVar14 == 0) break;
+        if (*pcVar1 != cVar3) goto LAB_1403b0a2d;
+        lVar14 = lVar14 + -1;
       } while (*pcVar1 != '\0');
-      BG_SpawnGroup_Loot_ParseRarityDef(param_1,param_2,iVar17);
+      BG_SpawnGroup_Loot_ParseRarityDef(lootTable,table,iVar16);
 LAB_1403b0a2d:
-      iVar17 = iVar17 + 1;
-    } while (iVar17 < param_2->rowCount);
+      iVar16 = iVar16 + 1;
+    } while (iVar16 < table->rowCount);
   }
-  iVar17 = 0;
-  bVar5 = false;
-  if (0 < param_3->rowCount) {
+  iVar16 = 0;
+  bVar4 = false;
+  if (0 < zoneMapTable->rowCount) {
 LAB_1403b0a5a:
-    pcVar9 = "zone";
-    pcVar13 = StringTable_GetColumnValueForRow(param_3,iVar17,0);
-    if (pcVar13 == (char *)0x0) {
+    pcVar8 = "zone";
+    pcVar12 = StringTable_GetColumnValueForRow(zoneMapTable,iVar16,0);
+    if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar15 = 5;
+    lVar14 = 5;
     do {
-      pcVar1 = pcVar13 + -0x143ce8ce4 + (longlong)pcVar9;
-      cVar4 = *pcVar9;
-      pcVar9 = pcVar9 + 1;
-      if (lVar15 == 0) break;
-      if (*pcVar1 != cVar4) {
-        pcVar9 = "set";
-        if (pcVar13 == (char *)0x0) {
+      pcVar1 = pcVar12 + -0x143ce8ce4 + (longlong)pcVar8;
+      cVar3 = *pcVar8;
+      pcVar8 = pcVar8 + 1;
+      if (lVar14 == 0) break;
+      if (*pcVar1 != cVar3) {
+        pcVar8 = "set";
+        if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar15 = 4;
+        lVar14 = 4;
         goto LAB_1403b0ba0;
       }
-      lVar15 = lVar15 + -1;
+      lVar14 = lVar14 + -1;
     } while (*pcVar1 != '\0');
-    BG_SpawnGroup_Loot_ParseZoneToSetMapping(param_1,param_3,iVar17);
-    bVar5 = true;
+    BG_SpawnGroup_Loot_ParseZoneToSetMapping(lootTable,zoneMapTable,iVar16);
+    bVar4 = true;
     goto LAB_1403b0af8;
   }
 LAB_1403b0fd8:
-  if (param_2 == param_3) {
-    pcVar9 = 
+  if (table == zoneMapTable) {
+    pcVar8 = 
     "\x1f(DEV ERROR %u) \x1f[SPAWNGROUP_LOOT] There are no zones in \'%s\', perhaps you need to specify zone map on the command line \'+set loot_table_zones <name>\'\n"
     ;
   }
   else {
-    pcVar9 = 
+    pcVar8 = 
     "\x1f(DEV ERROR %u) \x1f[SPAWNGROUP_LOOT] The zone map table \'%s\' has no zones in it\n";
   }
 LAB_1403b1000:
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar9);
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar8);
   return false;
   while( true ) {
-    if (*pcVar1 != cVar4) {
-      if (param_5 == (BG_SpawnGroup_Loot_Caches *)0x0) goto LAB_1403b0af8;
-      pcVar9 = "itemCache";
-      if (pcVar13 == (char *)0x0) {
+    if (*pcVar1 != cVar3) {
+      if (cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) goto LAB_1403b0af8;
+      pcVar8 = "itemCache";
+      if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 10;
+      lVar14 = 10;
       goto LAB_1403b0ca0;
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
     if (*pcVar1 == '\0') break;
 LAB_1403b0ba0:
-    pcVar1 = pcVar9 + (longlong)(pcVar13 + -0x143ce5ad0);
-    cVar4 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar15 == 0) break;
+    pcVar1 = pcVar8 + (longlong)(pcVar12 + -0x143ce5ad0);
+    cVar3 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar14 == 0) break;
   }
-  pcVar9 = StringTable_GetColumnValueForRow(param_3,iVar17,1);
-  bVar7 = BG_SpawnGroup_Loot_FindOrAddSet(param_1,pcVar9);
-  if (param_1->setCount <= bVar7) {
+  pcVar8 = StringTable_GetColumnValueForRow(zoneMapTable,iVar16,1);
+  bVar6 = BG_SpawnGroup_Loot_FindOrAddSet(lootTable,pcVar8);
+  if (lootTable->setCount <= bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x55b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( setIndex ) < (unsigned)( lootTable->setCount )",
                        "setIndex doesn\'t index lootTable->setCount\n\t%i not in [0, %i)");
   }
-  puVar11 = &param_1->sets[bVar7].flags;
-  *puVar11 = *puVar11 | 4;
+  puVar10 = &lootTable->sets[bVar6].flags;
+  *puVar10 = *puVar10 | 4;
   goto LAB_1403b0af8;
   while( true ) {
-    if (*pcVar1 != cVar4) {
-      pcVar9 = "scriptCache";
-      if (pcVar13 == (char *)0x0) {
+    if (*pcVar1 != cVar3) {
+      pcVar8 = "scriptCache";
+      if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 0xc;
+      lVar14 = 0xc;
       goto LAB_1403b0d76;
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
     if (*pcVar1 == '\0') break;
 LAB_1403b0ca0:
-    pcVar1 = pcVar9 + (longlong)(pcVar13 + -0x143ce8cf0);
-    cVar4 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar15 == 0) break;
+    pcVar1 = pcVar8 + (longlong)(pcVar12 + -0x143ce8cf0);
+    cVar3 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar14 == 0) break;
   }
-  pcVar9 = StringTable_GetColumnValueForRow(param_3,iVar17,1);
-  if ((pcVar9 == (char *)0x0) || (*pcVar9 == '\0')) {
+  pcVar8 = StringTable_GetColumnValueForRow(zoneMapTable,iVar16,1);
+  if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) {
     Com_PrintWarning(0x1d,
                      "[SPAWNGROUP_LOOT] Warning - zone map \'%s\' row %d specifies an empty item name for an itemCache\n"
                     );
   }
   else {
-    bVar7 = BG_SpawnGroup_Loot_FindItemDefIndexByName(param_1,pcVar9);
-    if (bVar7 == 0) {
+    bVar6 = BG_SpawnGroup_Loot_FindItemDefIndexByName(lootTable,pcVar8);
+    if (bVar6 == 0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce7360);
     }
     else {
-      pBVar2 = param_1->itemDefs + bVar7;
+      pBVar2 = lootTable->itemDefs + bVar6;
       if (pBVar2 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
         if (pBVar2->disabled == false) {
-          bVar7 = BG_SpawnGroup_Loot_AllocateCacheType(param_5);
-          pBVar2->cacheTypeIndex = bVar7;
-          pBVar3 = param_5->cacheTypes + bVar7;
-          if (pBVar2 <= param_1->itemDefs) {
+          bVar6 = BG_SpawnGroup_Loot_AllocateCacheType(cacheBuffer);
+          pBVar2->cacheTypeIndex = bVar6;
+          cacheType = cacheBuffer->cacheTypes + bVar6;
+          if (pBVar2 <= lootTable->itemDefs) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                                ,0xf8,ASSERT_TYPE_ASSERT,"(itemDef > lootTable->itemDefs)","%s");
           }
-          pBVar3->itemDefIndex =
-               (uchar)((ulonglong)((longlong)pBVar2 + (-0x1d8 - (longlong)param_1)) >> 8);
-          BG_SpawnGroup_Loot_ParseItemCacheSets(param_1,pBVar3,param_3,iVar17,2);
-          if (param_1->itemTypeIndexCache == pBVar2->type) {
-            pBVar3->scriptPoolCount = 100;
+          cacheType->itemDefIndex =
+               (uchar)((ulonglong)((longlong)pBVar2 + (-0x1d8 - (longlong)lootTable)) >> 8);
+          BG_SpawnGroup_Loot_ParseItemCacheSets(lootTable,cacheType,zoneMapTable,iVar16,2);
+          if (lootTable->itemTypeIndexCache == pBVar2->type) {
+            cacheType->scriptPoolCount = 100;
           }
         }
         goto LAB_1403b0af8;
@@ -2603,63 +2606,63 @@ LAB_1403b0ca0:
   }
   goto LAB_1403b0af8;
   while( true ) {
-    if (*pcVar1 != cVar4) goto LAB_1403b0af8;
-    lVar15 = lVar15 + -1;
+    if (*pcVar1 != cVar3) goto LAB_1403b0af8;
+    lVar14 = lVar14 + -1;
     if (*pcVar1 == '\0') break;
 LAB_1403b0d76:
-    pcVar1 = pcVar9 + (longlong)(pcVar13 + -0x143ce8d00);
-    cVar4 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar15 == 0) break;
+    pcVar1 = pcVar8 + (longlong)(pcVar12 + -0x143ce8d00);
+    cVar3 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar14 == 0) break;
   }
-  BG_SpawnGroup_Loot_ParseScriptCache(param_1,param_5,param_3,iVar17);
+  BG_SpawnGroup_Loot_ParseScriptCache(lootTable,cacheBuffer,zoneMapTable,iVar16);
 LAB_1403b0af8:
-  iVar17 = iVar17 + 1;
-  if (param_3->rowCount <= iVar17) goto code_r0x0001403b0b0c;
+  iVar16 = iVar16 + 1;
+  if (zoneMapTable->rowCount <= iVar16) goto code_r0x0001403b0b0c;
   goto LAB_1403b0a5a;
 code_r0x0001403b0b0c:
-  if (bVar5) {
-    if (param_1->setForZoneDefault != '\0') {
-      if ((param_5 != (BG_SpawnGroup_Loot_Caches *)0x0) &&
-         (bVar7 = 0, param_1->itemDefCount != '\0')) {
+  if (bVar4) {
+    if (lootTable->setForZoneDefault != '\0') {
+      if ((cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
+         (bVar6 = 0, lootTable->itemDefCount != '\0')) {
         do {
-          if ((param_1->itemDefs[bVar7].disabled == false) &&
-             (((param_1->itemDefs[bVar7].cacheTypeIndex == '\0' &&
-               (pcVar9 = StringTable_GetColumnValueForRow(param_2,param_1->itemDefs[bVar7].row,0x15)
-               , pcVar9 != (char *)0x0)) && (*pcVar9 != '\0')))) {
-            bVar8 = BG_SpawnGroup_Loot_AllocateCacheType(param_5);
-            param_1->itemDefs[bVar7].cacheTypeIndex = bVar8;
-            param_5->cacheTypes[bVar8].itemDefIndex = bVar7;
+          if ((lootTable->itemDefs[bVar6].disabled == false) &&
+             (((lootTable->itemDefs[bVar6].cacheTypeIndex == '\0' &&
+               (pcVar8 = StringTable_GetColumnValueForRow(table,lootTable->itemDefs[bVar6].row,0x15)
+               , pcVar8 != (char *)0x0)) && (*pcVar8 != '\0')))) {
+            bVar7 = BG_SpawnGroup_Loot_AllocateCacheType(cacheBuffer);
+            lootTable->itemDefs[bVar6].cacheTypeIndex = bVar7;
+            cacheBuffer->cacheTypes[bVar7].itemDefIndex = bVar6;
             BG_SpawnGroup_Loot_ParseItemCacheSets
-                      (param_1,param_5->cacheTypes + bVar8,param_2,param_1->itemDefs[bVar7].row,0x15
-                      );
+                      (lootTable,cacheBuffer->cacheTypes + bVar7,table,
+                       lootTable->itemDefs[bVar6].row,0x15);
           }
-          bVar7 = bVar7 + 1;
-        } while (bVar7 < param_1->itemDefCount);
+          bVar6 = bVar6 + 1;
+        } while (bVar6 < lootTable->itemDefCount);
       }
       BG_SpawnGroup_Loot_SetBrAmmoData
-                (param_1,BR_SHOTGUN_AMMO,
+                (lootTable,BR_SHOTGUN_AMMO,
                  "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
                 );
       BG_SpawnGroup_Loot_SetBrAmmoData
-                (param_1,BR_SNIPER_AMMO,
+                (lootTable,BR_SNIPER_AMMO,
                  "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
                 );
       BG_SpawnGroup_Loot_SetBrAmmoData
-                (param_1,BR_AR_LMG_AMMO,
+                (lootTable,BR_AR_LMG_AMMO,
                  "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
                 );
       BG_SpawnGroup_Loot_SetBrAmmoData
-                (param_1,BR_PISTOL_SMG_AMMO,
+                (lootTable,BR_PISTOL_SMG_AMMO,
                  "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
                 );
       BG_SpawnGroup_Loot_SetBrAmmoData
-                (param_1,BR_ROCKET_AMMO,
+                (lootTable,BR_ROCKET_AMMO,
                  "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
                 );
       return true;
     }
-    pcVar9 = "\x1f(DEV ERROR %u) \x1f[SPAWNGROUP_LOOT] There are no global zones in table \'%s\'\n";
+    pcVar8 = "\x1f(DEV ERROR %u) \x1f[SPAWNGROUP_LOOT] There are no global zones in table \'%s\'\n";
     goto LAB_1403b1000;
   }
   goto LAB_1403b0fd8;
@@ -2683,15 +2686,15 @@ code_r0x0001403b0b0c:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_SpawnGroup_Loot_IsCustomWeaponItemDef(BG_SpawnGroup_Loot_ItemDef *param_1)
+bool __cdecl BG_SpawnGroup_Loot_IsCustomWeaponItemDef(BG_SpawnGroup_Loot_ItemDef *itemDef)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x59e,ASSERT_TYPE_ASSERT,"(itemDef)","%s");
   }
-  return param_1->rarity == 5;
+  return itemDef->rarity == 5;
 }
 
 
@@ -2712,32 +2715,32 @@ bool __cdecl BG_SpawnGroup_Loot_IsCustomWeaponItemDef(BG_SpawnGroup_Loot_ItemDef
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_InitBrAmmo(BG_SpawnGroup_Loot_Table *param_1)
+void __cdecl BG_SpawnGroup_Loot_InitBrAmmo(BG_SpawnGroup_Loot_Table *lootTable)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x5ab,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
   BG_SpawnGroup_Loot_SetBrAmmoData
-            (param_1,BR_SHOTGUN_AMMO,
+            (lootTable,BR_SHOTGUN_AMMO,
              "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
             );
   BG_SpawnGroup_Loot_SetBrAmmoData
-            (param_1,BR_SNIPER_AMMO,
+            (lootTable,BR_SNIPER_AMMO,
              "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
             );
   BG_SpawnGroup_Loot_SetBrAmmoData
-            (param_1,BR_AR_LMG_AMMO,
+            (lootTable,BR_AR_LMG_AMMO,
              "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
             );
   BG_SpawnGroup_Loot_SetBrAmmoData
-            (param_1,BR_PISTOL_SMG_AMMO,
+            (lootTable,BR_PISTOL_SMG_AMMO,
              "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
             );
   BG_SpawnGroup_Loot_SetBrAmmoData
-            (param_1,BR_ROCKET_AMMO,
+            (lootTable,BR_ROCKET_AMMO,
              "[BG_WEAPONS_SETUP] unable to find item \'%s\' in loot table for BR. Setting max ammo to 0.\n"
             );
   return;
@@ -2763,28 +2766,28 @@ void __cdecl BG_SpawnGroup_Loot_InitBrAmmo(BG_SpawnGroup_Loot_Table *param_1)
 
 void __cdecl
 BG_SpawnGroup_Loot_SetBrAmmoData
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_AmmoTypes param_2,char *param_3)
+          (BG_SpawnGroup_Loot_Table *lootTable,BG_SpawnGroup_AmmoTypes ammoType,char *errMsg)
 
 {
   byte bVar1;
   
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x5ba,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (errMsg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot_table.cpp"
                        ,0x5bb,ASSERT_TYPE_ASSERT,"(errMsg)","%s");
   }
-  bVar1 = BG_SpawnGroup_Loot_FindItemDefIndexByName(param_1,s_brAmmoDataRefs[(int)param_2]);
+  bVar1 = BG_SpawnGroup_Loot_FindItemDefIndexByName(lootTable,s_brAmmoDataRefs[(int)ammoType]);
   if (bVar1 == 0) {
-    Com_Printf(1,param_3);
-    param_1->ammoMaximums[(int)param_2] = 0;
+    Com_Printf(1,errMsg);
+    lootTable->ammoMaximums[(int)ammoType] = 0;
   }
   else {
-    param_1->ammoMaximums[(int)param_2] = param_1->itemDefs[bVar1].maxStackSize;
+    lootTable->ammoMaximums[(int)ammoType] = lootTable->itemDefs[bVar1].maxStackSize;
   }
   return;
 }

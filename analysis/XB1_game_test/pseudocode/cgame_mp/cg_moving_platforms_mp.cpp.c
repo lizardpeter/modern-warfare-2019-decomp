@@ -17,10 +17,10 @@ CGMovingPlatformsMP * __thiscall CGMovingPlatformsMP::CGMovingPlatformsMP(CGMovi
 
 void __thiscall
 CGMovingPlatformsMP::GetPlayerBounds
-          (CGMovingPlatformsMP *this,LocalClientNum_t param_1,Bounds *param_2)
+          (CGMovingPlatformsMP *this,LocalClientNum_t localClientNum,Bounds *bounds)
 
 {
-  CG_PredictMP_GetPlayerBounds(param_1,param_2);
+  CG_PredictMP_GetPlayerBounds(localClientNum,bounds);
   return;
 }
 
@@ -54,7 +54,7 @@ void __cdecl CGMovingPlatformsMP::FreeMovingPlatformSystem(void)
 // global ms_instance 15132f320 HighGlobal CGMovingPlatforms * (8)
 // global ms_allocatedType 15132f328 HighGlobal GameModeType (1)
 
-void __cdecl CGMovingPlatformsMP::AllocateMovingPlatformSystem(HunkUser *param_1)
+void __cdecl CGMovingPlatformsMP::AllocateMovingPlatformSystem(HunkUser *hunkUser)
 
 {
   CGMovingPlatforms *pCVar1;
@@ -65,7 +65,7 @@ void __cdecl CGMovingPlatformsMP::AllocateMovingPlatformSystem(HunkUser *param_1
                        ,0x7f,ASSERT_TYPE_ASSERT,"(ms_instance == 0)","%s");
   }
   CGMovingPlatforms::ms_instance =
-       Mem_HunkUser_AllocInternal(param_1,8,8,"CGMovingPlatforms::AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,8,8,"CGMovingPlatforms::AllocateMemory");
   *CGMovingPlatforms::ms_instance = (CGMovingPlatforms)0x0;
   pCVar1 = CGMovingPlatforms::ms_instance;
   CGMovingPlatforms::CGMovingPlatforms(CGMovingPlatforms::ms_instance);
@@ -125,7 +125,7 @@ void __cdecl CGMovingPlatformsMP::ClearMovingPlatformSystem(void)
 // global ms_instance 15132f320 HighGlobal CGMovingPlatforms * (8)
 // global ms_allocatedType 15132f328 HighGlobal GameModeType (1)
 
-void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsMP>(HunkUser *param_1)
+void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsMP>(HunkUser *hunkUser)
 
 {
   CGMovingPlatforms *pCVar1;
@@ -135,7 +135,7 @@ void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsMP>(HunkUser *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.h"
                        ,0x7f,ASSERT_TYPE_ASSERT,"(ms_instance == 0)","%s");
   }
-  ms_instance = Mem_HunkUser_AllocInternal(param_1,8,8,"CGMovingPlatforms::AllocateMemory");
+  ms_instance = Mem_HunkUser_AllocInternal(hunkUser,8,8,"CGMovingPlatforms::AllocateMemory");
   *ms_instance = (CGMovingPlatforms)0x0;
   pCVar1 = ms_instance;
   CGMovingPlatforms(ms_instance);

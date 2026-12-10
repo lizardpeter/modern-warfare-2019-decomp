@@ -36,13 +36,13 @@ void __cdecl R_RuntimeCompression_Shutdown(void)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_RuntimeCompression_ExecuteMipgenComputeCmd(ComputeCmdBufState *param_1,MipGenComputeCmd *param_2)
+R_RuntimeCompression_ExecuteMipgenComputeCmd(ComputeCmdBufState *cmdBufState,MipGenComputeCmd *cmd)
 
 {
   Sys_ProfBeginNamedEvent(0xff4169e1,"Mipgen compute");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Mipgen compute");
-  R_RuntimeCompression_GenerateMips(param_1,param_2->srcTexture,param_2->mipCount,param_2->width);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"Mipgen compute");
+  R_RuntimeCompression_GenerateMips(cmdBufState,cmd->srcTexture,cmd->mipCount,cmd->width);
+  R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -67,13 +67,13 @@ R_RuntimeCompression_ExecuteMipgenComputeCmd(ComputeCmdBufState *param_1,MipGenC
 
 void __cdecl
 R_RuntimeCompression_ExecuteCompressionComputeCmd
-          (ComputeCmdBufState *param_1,RuntimeCompressionComputeCmd *param_2)
+          (ComputeCmdBufState *cmdBufState,RuntimeCompressionComputeCmd *cmd)
 
 {
   Sys_ProfBeginNamedEvent(0xff4169e1,"Runtime compression compute");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Runtime compression compute");
-  R_RuntimeCompression_Compress(param_1,param_2);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"Runtime compression compute");
+  R_RuntimeCompression_Compress(cmdBufState,cmd);
+  R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -99,21 +99,21 @@ R_RuntimeCompression_ExecuteCompressionComputeCmd
 
 void __cdecl
 R_RuntimeCompression_ExecuteCompressionComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
-  RuntimeCompressionComputeCmd *pRVar1;
+  RuntimeCompressionComputeCmd *input;
   
   do {
-    pRVar1 = R_GetComputeCmdData(param_2,param_4);
+    input = R_GetComputeCmdData(list,header);
     Sys_ProfBeginNamedEvent(0xff4169e1,"Runtime compression compute");
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Runtime compression compute");
-    R_RuntimeCompression_Compress(param_1,pRVar1);
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+    R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"Runtime compression compute");
+    R_RuntimeCompression_Compress(cmdBufState,input);
+    R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
     Sys_ProfEndNamedEvent();
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -138,23 +138,23 @@ R_RuntimeCompression_ExecuteCompressionComputeCmds
 
 void __cdecl
 R_RuntimeCompression_ExecuteMipgenComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
   undefined8 *puVar1;
   
   do {
-    puVar1 = R_GetComputeCmdData(param_2,param_4);
+    puVar1 = R_GetComputeCmdData(list,header);
     Sys_ProfBeginNamedEvent(0xff4169e1,"Mipgen compute");
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Mipgen compute");
+    R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"Mipgen compute");
     R_RuntimeCompression_GenerateMips
-              (param_1,(GfxTexture *)*puVar1,*(uint *)(puVar1 + 1),*(uint *)((longlong)puVar1 + 0xc)
-              );
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+              (cmdBufState,(GfxTexture *)*puVar1,*(uint *)(puVar1 + 1),
+               *(uint *)((longlong)puVar1 + 0xc));
+    R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
     Sys_ProfEndNamedEvent();
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -163,8 +163,7 @@ R_RuntimeCompression_ExecuteMipgenComputeCmds
 
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl
-R_AddCompressionComputeCmd(ComputeCmdList *param_1,RuntimeCompressionComputeCmd *param_2)
+bool __cdecl R_AddCompressionComputeCmd(ComputeCmdList *list,RuntimeCompressionComputeCmd *inCmd)
 
 {
   void *pvVar1;
@@ -172,23 +171,23 @@ R_AddCompressionComputeCmd(ComputeCmdList *param_1,RuntimeCompressionComputeCmd 
   undefined8 uVar3;
   GfxTexture *pGVar4;
   bool bVar5;
-  undefined8 *puVar6;
+  undefined8 *data;
   
-  puVar6 = R_AllocComputeCmdData(param_1,0x30);
-  if (puVar6 == (undefined8 *)0x0) {
+  data = R_AllocComputeCmdData(list,0x30);
+  if (data == (undefined8 *)0x0) {
     return false;
   }
-  uVar2 = *(undefined8 *)&param_2->width;
-  uVar3 = *(undefined8 *)&param_2->format;
-  pGVar4 = param_2->dstTextureArray;
-  *puVar6 = param_2->srcTexture;
-  puVar6[1] = uVar2;
-  puVar6[2] = uVar3;
-  puVar6[3] = pGVar4;
-  pvVar1 = param_2->dstPixelMem;
-  puVar6[4] = *(undefined8 *)&param_2->dstArraySlice;
-  puVar6[5] = pvVar1;
-  bVar5 = R_AddComputeCmd(param_1,COMPUTECMD_COMPRESS_TEXTURE,puVar6);
+  uVar2 = *(undefined8 *)&inCmd->width;
+  uVar3 = *(undefined8 *)&inCmd->format;
+  pGVar4 = inCmd->dstTextureArray;
+  *data = inCmd->srcTexture;
+  data[1] = uVar2;
+  data[2] = uVar3;
+  data[3] = pGVar4;
+  pvVar1 = inCmd->dstPixelMem;
+  data[4] = *(undefined8 *)&inCmd->dstArraySlice;
+  data[5] = pvVar1;
+  bVar5 = R_AddComputeCmd(list,COMPUTECMD_COMPRESS_TEXTURE,data);
   return bVar5;
 }
 
@@ -197,21 +196,21 @@ R_AddCompressionComputeCmd(ComputeCmdList *param_1,RuntimeCompressionComputeCmd 
 
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl R_AddMipGenComputeCmd(ComputeCmdList *param_1,MipGenComputeCmd *param_2)
+bool __cdecl R_AddMipGenComputeCmd(ComputeCmdList *list,MipGenComputeCmd *inCmd)
 
 {
   undefined8 uVar1;
   bool bVar2;
-  undefined8 *puVar3;
+  undefined8 *data;
   
-  puVar3 = R_AllocComputeCmdData(param_1,0x10);
-  if (puVar3 == (undefined8 *)0x0) {
+  data = R_AllocComputeCmdData(list,0x10);
+  if (data == (undefined8 *)0x0) {
     return false;
   }
-  uVar1 = *(undefined8 *)&param_2->mipCount;
-  *puVar3 = param_2->srcTexture;
-  puVar3[1] = uVar1;
-  bVar2 = R_AddComputeCmd(param_1,COMPUTECMD_GENERATE_MIPS,puVar3);
+  uVar1 = *(undefined8 *)&inCmd->mipCount;
+  *data = inCmd->srcTexture;
+  data[1] = uVar1;
+  bVar2 = R_AddComputeCmd(list,COMPUTECMD_GENERATE_MIPS,data);
   return bVar2;
 }
 
@@ -242,9 +241,10 @@ bool __cdecl R_AddMipGenComputeCmd(ComputeCmdList *param_1,MipGenComputeCmd *par
 
 void __cdecl
 R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
-          (RuntimeCompressionComputeCmd *param_1,CompressorConfig *param_2,GfxTexture *param_3,
-          GfxTexture *param_4,GfxTexture *param_5,GfxShaderTextureRWView (*param_6) [12],
-          uint param_7,uint param_8)
+          (RuntimeCompressionComputeCmd *input,CompressorConfig *config,
+          GfxTexture *outIntermediateTexture,GfxTexture *outIntermediate2x2Texture,
+          GfxTexture *outIntermediate1x1Texture,GfxShaderTextureRWView (*outUavs) [12],uint numMips,
+          uint numIntermediateMips)
 
 {
   uint uVar1;
@@ -255,13 +255,13 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
   GfxTexture *pGVar6;
   int iVar7;
   XG_TILE_MODE XVar8;
-  long lVar9;
-  GfxTexture *pGVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  GfxShaderTextureRWView *pGVar14;
-  bool bVar15;
+  long hr;
+  GfxTexture *pGVar9;
+  longlong lVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  GfxShaderTextureRWView *pGVar13;
+  bool bVar14;
   undefined1 auStackY_1e8 [32];
   XGTextureAddressComputer *local_198;
   uint local_190;
@@ -300,65 +300,65 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_118 = param_5;
-  local_128 = param_6;
-  local_190 = param_7;
-  local_180 = param_3;
-  local_178 = param_2;
-  local_130 = param_1;
-  local_120 = param_4;
-  pGVar10 = R_Texture_GetNull();
-  uVar3 = *(undefined8 *)&pGVar10->shaderView;
-  uVar4 = *(undefined8 *)&(pGVar10->shaderView).field_0x8;
-  uVar5 = *(undefined8 *)&pGVar10->shaderRWView;
-  param_3->field0_0x0 = pGVar10->field0_0x0;
-  *(undefined8 *)&param_3->shaderView = uVar3;
-  *(undefined8 *)&(param_3->shaderView).field_0x8 = uVar4;
-  *(undefined8 *)&param_3->shaderRWView = uVar5;
-  uVar3 = *(undefined8 *)&(pGVar10->shaderRWView).field_0x10;
-  *(undefined8 *)&(param_3->shaderRWView).field_0x8 =
-       *(undefined8 *)&(pGVar10->shaderRWView).field_0x8;
-  *(undefined8 *)&(param_3->shaderRWView).field_0x10 = uVar3;
-  pGVar10 = R_Texture_GetNull();
-  uVar3 = *(undefined8 *)&pGVar10->shaderView;
-  uVar4 = *(undefined8 *)&(pGVar10->shaderView).field_0x8;
-  uVar5 = *(undefined8 *)&pGVar10->shaderRWView;
-  param_4->field0_0x0 = pGVar10->field0_0x0;
-  *(undefined8 *)&param_4->shaderView = uVar3;
-  *(undefined8 *)&(param_4->shaderView).field_0x8 = uVar4;
-  *(undefined8 *)&param_4->shaderRWView = uVar5;
-  uVar3 = *(undefined8 *)&(pGVar10->shaderRWView).field_0x10;
-  *(undefined8 *)&(param_4->shaderRWView).field_0x8 =
-       *(undefined8 *)&(pGVar10->shaderRWView).field_0x8;
-  *(undefined8 *)&(param_4->shaderRWView).field_0x10 = uVar3;
-  pGVar10 = R_Texture_GetNull();
-  uVar3 = *(undefined8 *)&pGVar10->shaderView;
-  uVar4 = *(undefined8 *)&(pGVar10->shaderView).field_0x8;
-  uVar5 = *(undefined8 *)&pGVar10->shaderRWView;
-  param_5->field0_0x0 = pGVar10->field0_0x0;
-  *(undefined8 *)&param_5->shaderView = uVar3;
-  *(undefined8 *)&(param_5->shaderView).field_0x8 = uVar4;
-  *(undefined8 *)&param_5->shaderRWView = uVar5;
-  uVar3 = *(undefined8 *)&(pGVar10->shaderRWView).field_0x10;
+  local_118 = outIntermediate1x1Texture;
+  local_128 = outUavs;
+  local_190 = numMips;
+  local_180 = outIntermediateTexture;
+  local_178 = config;
+  local_130 = input;
+  local_120 = outIntermediate2x2Texture;
+  pGVar9 = R_Texture_GetNull();
+  uVar3 = *(undefined8 *)&pGVar9->shaderView;
+  uVar4 = *(undefined8 *)&(pGVar9->shaderView).field_0x8;
+  uVar5 = *(undefined8 *)&pGVar9->shaderRWView;
+  outIntermediateTexture->field0_0x0 = pGVar9->field0_0x0;
+  *(undefined8 *)&outIntermediateTexture->shaderView = uVar3;
+  *(undefined8 *)&(outIntermediateTexture->shaderView).field_0x8 = uVar4;
+  *(undefined8 *)&outIntermediateTexture->shaderRWView = uVar5;
+  uVar3 = *(undefined8 *)&(pGVar9->shaderRWView).field_0x10;
+  *(undefined8 *)&(outIntermediateTexture->shaderRWView).field_0x8 =
+       *(undefined8 *)&(pGVar9->shaderRWView).field_0x8;
+  *(undefined8 *)&(outIntermediateTexture->shaderRWView).field_0x10 = uVar3;
+  pGVar9 = R_Texture_GetNull();
+  uVar3 = *(undefined8 *)&pGVar9->shaderView;
+  uVar4 = *(undefined8 *)&(pGVar9->shaderView).field_0x8;
+  uVar5 = *(undefined8 *)&pGVar9->shaderRWView;
+  outIntermediate2x2Texture->field0_0x0 = pGVar9->field0_0x0;
+  *(undefined8 *)&outIntermediate2x2Texture->shaderView = uVar3;
+  *(undefined8 *)&(outIntermediate2x2Texture->shaderView).field_0x8 = uVar4;
+  *(undefined8 *)&outIntermediate2x2Texture->shaderRWView = uVar5;
+  uVar3 = *(undefined8 *)&(pGVar9->shaderRWView).field_0x10;
+  *(undefined8 *)&(outIntermediate2x2Texture->shaderRWView).field_0x8 =
+       *(undefined8 *)&(pGVar9->shaderRWView).field_0x8;
+  *(undefined8 *)&(outIntermediate2x2Texture->shaderRWView).field_0x10 = uVar3;
+  pGVar9 = R_Texture_GetNull();
+  uVar3 = *(undefined8 *)&pGVar9->shaderView;
+  uVar4 = *(undefined8 *)&(pGVar9->shaderView).field_0x8;
+  uVar5 = *(undefined8 *)&pGVar9->shaderRWView;
+  outIntermediate1x1Texture->field0_0x0 = pGVar9->field0_0x0;
+  *(undefined8 *)&outIntermediate1x1Texture->shaderView = uVar3;
+  *(undefined8 *)&(outIntermediate1x1Texture->shaderView).field_0x8 = uVar4;
+  *(undefined8 *)&outIntermediate1x1Texture->shaderRWView = uVar5;
+  uVar3 = *(undefined8 *)&(pGVar9->shaderRWView).field_0x10;
   local_108 = 3;
-  *(undefined8 *)&(param_5->shaderRWView).field_0x8 =
-       *(undefined8 *)&(pGVar10->shaderRWView).field_0x8;
-  *(undefined8 *)&(param_5->shaderRWView).field_0x10 = uVar3;
+  *(undefined8 *)&(outIntermediate1x1Texture->shaderRWView).field_0x8 =
+       *(undefined8 *)&(pGVar9->shaderRWView).field_0x8;
+  *(undefined8 *)&(outIntermediate1x1Texture->shaderRWView).field_0x10 = uVar3;
   uStack_104 = 0;
   uStack_100 = 0;
   uStack_fc = 0;
   local_d8 = 0;
-  uStack_f8 = (ulonglong)(param_1->width >> 2);
-  uStack_f0 = param_1->width >> 2;
+  uStack_f8 = (ulonglong)(input->width >> 2);
+  uStack_f0 = input->width >> 2;
   local_e8 = (undefined1  [16])0x0;
-  uStack_ec = (undefined2)param_1->dstArraySliceCount;
-  if (0xffff < param_1->dstArraySliceCount) {
+  uStack_ec = (undefined2)input->dstArraySliceCount;
+  if (0xffff < input->dstArraySliceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uStack_ea = (undefined2)param_8;
-  if (0xffff < param_8) {
+  uStack_ea = (undefined2)numIntermediateMips;
+  if (0xffff < numIntermediateMips) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -371,43 +371,43 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
   local_e8._12_4_ = 0x108;
   local_d8 = CONCAT44(local_d8._4_4_,4);
   iVar7 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_1->dstPixelMem,&local_108,0x8c3);
+                    (g_dx.d3d12device,input->dstPixelMem,&local_108,0x8c3);
   if (iVar7 < 0) {
     R_ErrorDescription(iVar7);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
   PIXSetDebugName(local_188,"compression_texture");
-  (param_3->field0_0x0).basemap = (ID3D12Resource *)local_188;
-  uVar13 = 0;
+  (outIntermediateTexture->field0_0x0).basemap = (ID3D12Resource *)local_188;
+  uVar12 = 0;
   local_160.Format = local_e8._0_4_;
-  local_160.field2_0x8.Buffer.NumElements = param_1->dstArraySliceCount;
+  local_160.field2_0x8.Buffer.NumElements = input->dstArraySliceCount;
   local_160.field2_0x8.Buffer.FirstElement = 0;
   local_160.field2_0x8._28_4_ = 0;
   local_160.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2DARRAY;
   local_160.field2_0x8._12_16_ = (undefined1  [16])0x0;
-  pGVar14 = *param_6;
-  pGVar10 = local_180;
-  if (param_8 != 0) {
+  pGVar13 = *outUavs;
+  pGVar9 = local_180;
+  if (numIntermediateMips != 0) {
     do {
-      local_160.field2_0x8.Texture1DArray.MipSlice = uVar13;
-      if (0xb < uVar13) {
+      local_160.field2_0x8.Texture1DArray.MipSlice = uVar12;
+      if (0xb < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp"
                            ,0x105,ASSERT_TYPE_ASSERT,
                            "(unsigned)( mipIndex ) < (unsigned)( ( sizeof( *array_counter( outUavs ) ) + 0 ) )"
                            ,"mipIndex doesn\'t index ARRAY_COUNT( outUavs )\n\t%i not in [0, %i)");
       }
-      pIVar2 = (pGVar10->field0_0x0).basemap;
+      pIVar2 = (pGVar9->field0_0x0).basemap;
       while( true ) {
-        pGVar10 = local_180;
+        pGVar9 = local_180;
         uVar1 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
-        bVar15 = g_descriptorPools.shaderViewPool.lock == 0;
-        if (bVar15) {
+        bVar14 = g_descriptorPools.shaderViewPool.lock == 0;
+        if (bVar14) {
           g_descriptorPools.shaderViewPool.lock = 1;
         }
         UNLOCK();
-        if (bVar15) break;
+        if (bVar14) break;
         Sys_Sleep(0);
       }
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -415,9 +415,9 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar12 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar12];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar12] = 0;
+      uVar11 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar11];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar11] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
@@ -429,50 +429,50 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
                   (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                   ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
       (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,pIVar2,0,&local_160);
-      *(uint *)&pGVar14->field_0x10 = uVar1;
-      *(uint *)&pGVar14->field_0x14 = uVar13;
-      *(ID3D12Resource **)pGVar14 = pIVar2;
-      uVar13 = uVar13 + 1;
-      *(undefined8 *)&pGVar14->field_0x8 = 0;
-      param_6 = local_128;
-      pGVar14 = pGVar14 + 1;
-      param_1 = local_130;
-      param_7 = local_190;
-    } while (uVar13 < param_8);
+      *(uint *)&pGVar13->field_0x10 = uVar1;
+      *(uint *)&pGVar13->field_0x14 = uVar12;
+      *(ID3D12Resource **)pGVar13 = pIVar2;
+      uVar12 = uVar12 + 1;
+      *(undefined8 *)&pGVar13->field_0x8 = 0;
+      outUavs = local_128;
+      pGVar13 = pGVar13 + 1;
+      input = local_130;
+      numMips = local_190;
+    } while (uVar12 < numIntermediateMips);
   }
-  if (param_1->compressAllMips != false) {
-    if (param_7 < 2) {
+  if (input->compressAllMips != false) {
+    if (numMips < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                          0x10b,ASSERT_TYPE_ASSERT,"( numMips ) >= ( 2 )","%s >= %s\n\t%u, %u");
     }
-    uVar13 = param_7 - 2;
-    if (param_8 != uVar13) {
+    uVar12 = numMips - 2;
+    if (numIntermediateMips != uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                          0x10c,ASSERT_TYPE_ASSERT,"( numIntermediateMips ) == ( numMips - 2 )",
                          "%s == %s\n\t%u, %u");
     }
-    local_d0._4_4_ = param_1->width;
+    local_d0._4_4_ = input->width;
     local_d0._28_4_ = XG_USAGE_DEFAULT;
     local_d0._36_16_ = (undefined1  [16])0x0;
     local_9c._0_4_ = XG_TILE_MODE_COMP_DEPTH_0;
     local_9c._4_4_ = 0;
     local_d0._0_4_ = local_d0._4_4_;
     local_d0._16_4_ = local_178->compressedPixelFormat;
-    local_d0._12_4_ = param_1->dstArraySliceCount;
+    local_d0._12_4_ = input->dstArraySliceCount;
     local_d0._32_4_ = 8;
     local_d0._20_4_ = 1;
     local_d0._24_4_ = 0;
-    local_d0._8_4_ = param_7;
+    local_d0._8_4_ = numMips;
     XVar8 = XGComputeOptimalTileMode
                       (XG_RESOURCE_DIMENSION_TEXTURE2D,local_178->compressedPixelFormat,
-                       local_d0._4_4_,local_d0._4_4_,param_1->dstArraySliceCount,1,8,0);
+                       local_d0._4_4_,local_d0._4_4_,input->dstArraySliceCount,1,8,0);
     local_9c._0_4_ = XVar8;
     local_198 = (XGTextureAddressComputer *)0x0;
-    lVar9 = XGCreateTexture2DComputer((XG_TEXTURE2D_DESC *)local_d0,&local_198);
-    if (lVar9 < 0) {
-      R_ErrorDescription(lVar9);
+    hr = XGCreateTexture2DComputer((XG_TEXTURE2D_DESC *)local_d0,&local_198);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x14437c2a0);
     }
     local_90 = CONCAT44(uStack_104,local_108);
@@ -483,20 +483,20 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
     uStack_80 = 1;
     _uStack_78 = CONCAT44((int)(CONCAT26(uStack_ea,CONCAT24(uStack_ec,uStack_f0)) >> 0x20),1);
     _uStack_78 = CONCAT26(1,_uStack_78);
-    lVar11 = (**(code **)((longlong)*local_198 + 0x28))(local_198,0,uVar13);
+    lVar10 = (**(code **)((longlong)*local_198 + 0x28))(local_198,0,uVar12);
     iVar7 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,lVar11 + (longlong)param_1->dstPixelMem,&local_90,0x8c3);
+                      (g_dx.d3d12device,lVar10 + (longlong)input->dstPixelMem,&local_90,0x8c3);
     if (iVar7 < 0) {
       R_ErrorDescription(iVar7);
       Sys_Error((ObfuscateErrorText)0x14436df60);
     }
     PIXSetDebugName(local_170,"compression_texture_2x2mip");
-    pGVar10 = local_120;
-    uVar1 = param_7 - 1;
+    pGVar9 = local_120;
+    uVar1 = numMips - 1;
     (local_120->field0_0x0).basemap = (ID3D12Resource *)local_170;
-    lVar11 = (**(code **)((longlong)*local_198 + 0x28))(local_198,0,uVar1);
+    lVar10 = (**(code **)((longlong)*local_198 + 0x28))(local_198,0,uVar1);
     iVar7 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,lVar11 + (longlong)param_1->dstPixelMem,&local_90,0x8c3);
+                      (g_dx.d3d12device,lVar10 + (longlong)input->dstPixelMem,&local_90,0x8c3);
     if (iVar7 < 0) {
       R_ErrorDescription(iVar7);
       Sys_Error((ObfuscateErrorText)0x14436df60);
@@ -507,7 +507,7 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
     (**(code **)((longlong)*local_198 + 8))();
     local_160.field2_0x8.Buffer.FirstElement =
          local_160.field2_0x8.Buffer.FirstElement & 0xffffffff00000000;
-    if (0xb < uVar13) {
+    if (0xb < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                          0x12e,ASSERT_TYPE_ASSERT,
@@ -515,8 +515,8 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
                          ,"numMips - 2 doesn\'t index ARRAY_COUNT( outUavs )\n\t%i not in [0, %i)");
     }
     R_HW_CreateUnorderedAccessView
-              ((pGVar10->field0_0x0).basemap,0xffffffff,&local_160,
-               (GfxShaderRWView *)(*param_6 + uVar13));
+              ((pGVar9->field0_0x0).basemap,0xffffffff,&local_160,
+               (GfxShaderRWView *)(*outUavs + uVar12));
     if (0xb < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
@@ -526,7 +526,7 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
     }
     R_HW_CreateUnorderedAccessView
               ((pGVar6->field0_0x0).basemap,0xffffffff,&local_160,
-               (GfxShaderRWView *)(*param_6 + uVar1));
+               (GfxShaderRWView *)(*outUavs + uVar1));
   }
   return;
 }
@@ -552,8 +552,8 @@ R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
 
 void __cdecl
 R_HW_CreateUnorderedAccessView
-          (ID3D12Resource *param_1,uint param_2,D3D12_UNORDERED_ACCESS_VIEW_DESC *param_3,
-          GfxShaderRWView *param_4)
+          (ID3D12Resource *resource,uint subresourceToTransition,
+          D3D12_UNORDERED_ACCESS_VIEW_DESC *viewDesc,GfxShaderRWView *outRWView)
 
 {
   uint uVar1;
@@ -584,15 +584,15 @@ R_HW_CreateUnorderedAccessView
   g_descriptorPools.shaderViewPool.lock = 0;
   UNLOCK();
   (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))
-            (g_dx.d3d12device,param_1,0,param_3,
+            (g_dx.d3d12device,resource,0,viewDesc,
              (ulonglong)
              ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
              (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
              ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr);
-  param_4->rwView = uVar1;
-  param_4->rwResource = param_1;
-  param_4->rwCounterResource = (ID3D12Resource *)0x0;
-  param_4->rwSubresourceToTransition = param_2;
+  outRWView->rwView = uVar1;
+  outRWView->rwResource = resource;
+  outRWView->rwCounterResource = (ID3D12Resource *)0x0;
+  outRWView->rwSubresourceToTransition = subresourceToTransition;
   return;
 }
 
@@ -616,7 +616,7 @@ R_HW_CreateUnorderedAccessView
 
 void __cdecl
 R_RuntimeCompression_CreateSourceMipViews
-          (uint param_1,GfxTexture *param_2,GfxShaderTextureView (*param_3) [12])
+          (uint mipCount,GfxTexture *srcTexture,GfxShaderTextureView (*outMipViews) [12])
 
 {
   ID3D12Resource *pIVar1;
@@ -630,18 +630,18 @@ R_RuntimeCompression_CreateSourceMipViews
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (GfxTexture *)0x0) {
+  if (srcTexture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                        0x18d,ASSERT_TYPE_ASSERT,"(srcTexture)","%s");
   }
-  (**(code **)(*(longlong *)(param_2->field0_0x0).basemap + 0x50))
-            ((param_2->field0_0x0).basemap,local_78);
+  (**(code **)(*(longlong *)(srcTexture->field0_0x0).basemap + 0x50))
+            ((srcTexture->field0_0x0).basemap,local_78);
   R_D3D_MakeNonTypelessFormat(local_58);
   uVar4 = 0;
-  if (param_1 != 0) {
+  if (mipCount != 0) {
     do {
-      pIVar1 = (param_2->field0_0x0).basemap;
+      pIVar1 = (srcTexture->field0_0x0).basemap;
       while( true ) {
         uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
@@ -667,12 +667,12 @@ R_RuntimeCompression_CreateSourceMipViews
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))(g_dx.d3d12device,pIVar1);
-      *(undefined4 *)&(*param_3)[0].field_0xc = 0;
+      *(undefined4 *)&(*outMipViews)[0].field_0xc = 0;
       uVar4 = uVar4 + 1;
-      *(uint *)&(*param_3)[0].field_0x8 = uVar2;
-      *(ID3D12Resource **)param_3 = pIVar1;
-      param_3 = (GfxShaderTextureView (*) [12])((longlong)param_3 + 0x10);
-    } while (uVar4 < param_1);
+      *(uint *)&(*outMipViews)[0].field_0x8 = uVar2;
+      *(ID3D12Resource **)outMipViews = pIVar1;
+      outMipViews = (GfxShaderTextureView (*) [12])((longlong)outMipViews + 0x10);
+    } while (uVar4 < mipCount);
   }
   return;
 }
@@ -697,7 +697,7 @@ R_RuntimeCompression_CreateSourceMipViews
 
 void __cdecl
 R_RuntimeCompression_CreateSourceMipRWViews
-          (uint param_1,GfxTexture *param_2,GfxShaderTextureRWView (*param_3) [12])
+          (uint mipCount,GfxTexture *srcTexture,GfxShaderTextureRWView (*outMipRWViews) [12])
 
 {
   ID3D12Resource *pIVar1;
@@ -714,20 +714,20 @@ R_RuntimeCompression_CreateSourceMipRWViews
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (GfxTexture *)0x0) {
+  if (srcTexture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                        0x1a7,ASSERT_TYPE_ASSERT,"(srcTexture)","%s");
   }
-  (**(code **)(*(longlong *)(param_2->field0_0x0).basemap + 0x50))
-            ((param_2->field0_0x0).basemap,local_78);
+  (**(code **)(*(longlong *)(srcTexture->field0_0x0).basemap + 0x50))
+            ((srcTexture->field0_0x0).basemap,local_78);
   local_a0[0] = R_D3D_MakeNonTypelessFormat(local_58);
   uVar4 = 0;
   local_a0[1] = 4;
   local_94 = 0;
-  if (param_1 != 0) {
+  if (mipCount != 0) {
     do {
-      pIVar1 = (param_2->field0_0x0).basemap;
+      pIVar1 = (srcTexture->field0_0x0).basemap;
       local_98 = uVar4;
       while( true ) {
         uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
@@ -754,13 +754,13 @@ R_RuntimeCompression_CreateSourceMipRWViews
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,pIVar1,0,local_a0);
-      *(uint *)&(*param_3)[0].field_0x14 = uVar4;
+      *(uint *)&(*outMipRWViews)[0].field_0x14 = uVar4;
       uVar4 = uVar4 + 1;
-      *(uint *)&(*param_3)[0].field_0x10 = uVar2;
-      *(ID3D12Resource **)param_3 = pIVar1;
-      *(undefined8 *)&(*param_3)[0].field_0x8 = 0;
-      param_3 = (GfxShaderTextureRWView (*) [12])((longlong)param_3 + 0x18);
-    } while (uVar4 < param_1);
+      *(uint *)&(*outMipRWViews)[0].field_0x10 = uVar2;
+      *(ID3D12Resource **)outMipRWViews = pIVar1;
+      *(undefined8 *)&(*outMipRWViews)[0].field_0x8 = 0;
+      outMipRWViews = (GfxShaderTextureRWView (*) [12])((longlong)outMipRWViews + 0x18);
+    } while (uVar4 < mipCount);
   }
   return;
 }
@@ -785,7 +785,7 @@ R_RuntimeCompression_CreateSourceMipRWViews
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComputeCmd *param_2)
+R_RuntimeCompression_Compress(ComputeCmdBufState *cmdBufState,RuntimeCompressionComputeCmd *input)
 
 {
   BlockCompressorFormat BVar1;
@@ -817,33 +817,33 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
   GfxShaderTextureRWView local_58;
   
   local_58._0_8_ = __security_cookie ^ (ulonglong)auStackY_388;
-  if (param_2->width < 0x11) {
+  if (input->width < 0x11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                        0x21f,ASSERT_TYPE_ASSERT,"(input->width > 16)","%s");
   }
-  if (0x800 < param_2->width) {
+  if (0x800 < input->width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                        0x220,ASSERT_TYPE_ASSERT,"(input->width <= MAX_COMPRESSED_TEXTURE_WIDTH)",
                        "%s");
   }
-  uVar3 = R_Texture_GetLevelCount(param_2->srcTexture);
-  uVar4 = R_Texture_GetLevelCount(param_2->dstTextureArray);
-  if (param_2->compressAllMips != false) {
-    if (param_2->width == 0) {
+  uVar3 = R_Texture_GetLevelCount(input->srcTexture);
+  uVar4 = R_Texture_GetLevelCount(input->dstTextureArray);
+  if (input->compressAllMips != false) {
+    if (input->width == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                          ASSERT_TYPE_ASSERT,"(value > 0)","%s");
     }
-    if (uVar3 != 0x20U - LZCOUNT(param_2->width)) {
+    if (uVar3 != 0x20U - LZCOUNT(input->width)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                          0x225,ASSERT_TYPE_ASSERT,
                          "(!input->compressAllMips || ( srcMipCount == I_log2Floor( input->width ) + 1 ))"
                          ,"%s");
     }
-    if ((param_2->compressAllMips != false) && (uVar4 != uVar3)) {
+    if ((input->compressAllMips != false) && (uVar4 != uVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_runtime_compression.cpp",
                          0x226,ASSERT_TYPE_ASSERT,
@@ -860,16 +860,15 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
     R_AssignNullShaderTextureView((GfxShaderTextureView *)pGVar7);
     pGVar7 = (GfxShaderTextureRWView *)&pGVar7->field_0x10;
   } while (pGVar7 != &local_58);
-  BVar1 = param_2->format;
-  if ((s_compressorConfigs[BVar1].compressTwoMips == false) || (param_2->compressAllMips == false))
-  {
+  BVar1 = input->format;
+  if ((s_compressorConfigs[BVar1].compressTwoMips == false) || (input->compressAllMips == false)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   uVar6 = 1;
-  if (param_2->compressAllMips == false) {
+  if (input->compressAllMips == false) {
     uVar4 = 1;
   }
   else {
@@ -877,9 +876,9 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
     uVar6 = uVar3;
   }
   R_RuntimeCompression_CreateSourceMipViews
-            (uVar6,param_2->srcTexture,(GfxShaderTextureView (*) [12])local_118);
+            (uVar6,input->srcTexture,(GfxShaderTextureView (*) [12])local_118);
   R_RuntimeCompression_CreateIntermediateTexturesAndMipUavs
-            (param_2,s_compressorConfigs + BVar1,&local_2f0,&local_2c0,&local_290,&local_238,uVar6,
+            (input,s_compressorConfigs + BVar1,&local_2f0,&local_2c0,&local_290,&local_238,uVar6,
              uVar4);
   R_AssignNullShaderTextureRWView(&local_308);
   if (bVar2) {
@@ -888,33 +887,33 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
   else {
     ppCVar5 = s_compressorConfigs[BVar1].compressOneMipShader;
   }
-  R_SetComputeShader(param_1,*ppCVar5);
+  R_SetComputeShader(cmdBufState,*ppCVar5);
   uVar3 = 0;
   if (uVar4 != 0) {
     fVar9 = 1.0;
     do {
       uVar8 = (ulonglong)uVar3;
-      uVar6 = param_2->width >> ((byte)uVar3 & 0x1f);
+      uVar6 = input->width >> ((byte)uVar3 & 0x1f);
       if ((uVar6 == 0x10) && (s_compressorConfigs[BVar1].hasTailMipShader != false)) {
         local_260 = local_238 + uVar8;
         local_258 = local_238 + (uVar3 + 1);
         local_250 = local_238 + (uVar3 + 2);
         local_248 = local_238 + (uVar3 + 3);
         local_240 = local_238 + (uVar3 + 4);
-        R_SetComputeTextureRWViews(param_1,0,5,&local_260);
+        R_SetComputeTextureRWViews(cmdBufState,0,5,&local_260);
         local_340 = (GfxShaderTextureView *)(&local_118[0].field_0x0 + uVar8 * 0x10);
-        R_SetComputeTextureViews(param_1,0,1,&local_340);
-        R_SetComputeShader(param_1,*s_compressorConfigs[BVar1].compressTailMipsShader);
-        R_Dispatch(param_1,1,1,1);
+        R_SetComputeTextureViews(cmdBufState,0,1,&local_340);
+        R_SetComputeShader(cmdBufState,*s_compressorConfigs[BVar1].compressTailMipsShader);
+        R_Dispatch(cmdBufState,1,1,1);
         break;
       }
       if ((bVar2) && (uVar6 < 0x200)) {
         bVar2 = false;
-        R_SetComputeShader(param_1,*s_compressorConfigs[BVar1].compressOneMipShader);
+        R_SetComputeShader(cmdBufState,*s_compressorConfigs[BVar1].compressOneMipShader);
       }
-      local_318 = param_2->dstArraySlice;
+      local_318 = input->dstArraySlice;
       local_328[0] = fVar9 / (float)uVar6;
-      R_UploadAndSetComputeConstants(param_1,0,local_328,0x20,(void *)0x0);
+      R_UploadAndSetComputeConstants(cmdBufState,0,local_328,0x20,(void *)0x0);
       local_338 = local_238 + uVar8;
       if (bVar2) {
         local_330 = local_238 + (uVar3 + 1);
@@ -922,14 +921,14 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
       else {
         local_330 = &local_308;
       }
-      R_SetComputeTextureRWViews(param_1,0,2,&local_338);
+      R_SetComputeTextureRWViews(cmdBufState,0,2,&local_338);
       local_340 = (GfxShaderTextureView *)(&local_118[0].field_0x0 + uVar8 * 0x10);
-      R_SetComputeTextureViews(param_1,0,1,&local_340);
+      R_SetComputeTextureViews(cmdBufState,0,1,&local_340);
       uVar6 = (uVar6 >> 2) >> bVar2 + 3;
       if (uVar6 == 0) {
         uVar6 = 1;
       }
-      R_Dispatch(param_1,uVar6,uVar6,1);
+      R_Dispatch(cmdBufState,uVar6,uVar6,1);
       uVar3 = uVar3 + bVar2 + 1;
     } while (uVar3 < uVar4);
   }
@@ -982,16 +981,16 @@ R_RuntimeCompression_Compress(ComputeCmdBufState *param_1,RuntimeCompressionComp
 
 void __cdecl
 R_RuntimeCompression_GenerateMips
-          (ComputeCmdBufState *param_1,GfxTexture *param_2,uint param_3,uint param_4)
+          (ComputeCmdBufState *cmdBufState,GfxTexture *srcTexture,uint mipCount,uint width)
 
 {
-  ComputeShader *pCVar1;
-  uint uVar2;
+  ComputeShader *computeShader;
+  uint xCount;
+  uint uVar1;
+  GfxShaderTextureRWView *pGVar2;
+  GfxShaderTextureRWView *shaderRWView;
   uint uVar3;
-  GfxShaderTextureRWView *pGVar4;
-  GfxShaderTextureRWView *pGVar5;
-  uint uVar6;
-  float fVar7;
+  float fVar4;
   undefined1 auStackY_278 [32];
   float local_248 [2];
   GfxShaderTextureRWView *local_240;
@@ -1001,71 +1000,72 @@ R_RuntimeCompression_GenerateMips
   GfxShaderTextureRWView local_58;
   
   local_58._0_8_ = __security_cookie ^ (ulonglong)auStackY_278;
-  if (param_4 == 0) {
+  if (width == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  if (param_3 <= 0x20U - LZCOUNT(param_4)) {
-    pGVar4 = local_238;
+  if (mipCount <= 0x20U - LZCOUNT(width)) {
+    pGVar2 = local_238;
     do {
-      R_AssignNullShaderTextureView((GfxShaderTextureView *)pGVar4);
-      pGVar4 = (GfxShaderTextureRWView *)&pGVar4->field_0x10;
-    } while (pGVar4 != &local_178);
-    pGVar4 = &local_178;
+      R_AssignNullShaderTextureView((GfxShaderTextureView *)pGVar2);
+      pGVar2 = (GfxShaderTextureRWView *)&pGVar2->field_0x10;
+    } while (pGVar2 != &local_178);
+    pGVar2 = &local_178;
     do {
-      R_AssignNullShaderTextureRWView(pGVar4);
-      pGVar4 = pGVar4 + 1;
-    } while (pGVar4 != &local_58);
+      R_AssignNullShaderTextureRWView(pGVar2);
+      pGVar2 = pGVar2 + 1;
+    } while (pGVar2 != &local_58);
     R_RuntimeCompression_CreateSourceMipViews
-              (param_3,param_2,(GfxShaderTextureView (*) [12])local_238);
+              (mipCount,srcTexture,(GfxShaderTextureView (*) [12])local_238);
     R_RuntimeCompression_CreateSourceMipRWViews
-              (param_3,param_2,(GfxShaderTextureRWView (*) [12])&local_178);
-    pCVar1 = rgp.RuntimeCompression_GenerateMip_ComputeShader;
-    uVar6 = 1;
-    if (1 < param_3) {
-      pGVar5 = local_160;
-      pGVar4 = local_238;
-      fVar7 = 1.0;
+              (mipCount,srcTexture,(GfxShaderTextureRWView (*) [12])&local_178);
+    computeShader = rgp.RuntimeCompression_GenerateMip_ComputeShader;
+    uVar3 = 1;
+    if (1 < mipCount) {
+      shaderRWView = local_160;
+      pGVar2 = local_238;
+      fVar4 = 1.0;
       do {
-        uVar3 = param_4 >> ((byte)uVar6 & 0x1f);
-        R_SetComputeShader(param_1,pCVar1);
-        local_248[0] = fVar7 / (float)uVar3;
-        R_UploadAndSetComputeConstants(param_1,0,local_248,4,(void *)0x0);
+        uVar1 = width >> ((byte)uVar3 & 0x1f);
+        R_SetComputeShader(cmdBufState,computeShader);
+        local_248[0] = fVar4 / (float)uVar1;
+        R_UploadAndSetComputeConstants(cmdBufState,0,local_248,4,(void *)0x0);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar5,0xffffffff,
+                  ((CmdBufState *)cmdBufState,shaderRWView,0xffffffff,
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                    D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)param_1);
-        local_240 = pGVar5;
-        R_SetComputeTextureRWViews(param_1,0,1,&local_240);
-        local_240 = pGVar4;
-        R_SetComputeTextureViews(param_1,0,1,(GfxShaderTextureView **)&local_240);
-        uVar3 = uVar3 >> 3;
-        uVar2 = 1;
-        if (1 < uVar3) {
-          uVar2 = uVar3;
+        R_FlushResourceTransitions((CmdBufState *)cmdBufState);
+        local_240 = shaderRWView;
+        R_SetComputeTextureRWViews(cmdBufState,0,1,&local_240);
+        local_240 = pGVar2;
+        R_SetComputeTextureViews(cmdBufState,0,1,(GfxShaderTextureView **)&local_240);
+        uVar1 = uVar1 >> 3;
+        xCount = 1;
+        if (1 < uVar1) {
+          xCount = uVar1;
         }
-        R_Dispatch(param_1,uVar2,uVar2,1);
+        R_Dispatch(cmdBufState,xCount,xCount,1);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                  ((CmdBufState *)cmdBufState,shaderRWView,0xffffffff,
+                   D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)param_1);
-        uVar6 = uVar6 + 1;
-        pGVar5 = pGVar5 + 1;
-        pGVar4 = (GfxShaderTextureRWView *)&pGVar4->field_0x10;
-      } while (uVar6 < param_3);
+        R_FlushResourceTransitions((CmdBufState *)cmdBufState);
+        uVar3 = uVar3 + 1;
+        shaderRWView = shaderRWView + 1;
+        pGVar2 = (GfxShaderTextureRWView *)&pGVar2->field_0x10;
+      } while (uVar3 < mipCount);
     }
-    pGVar4 = local_238;
+    pGVar2 = local_238;
     do {
-      R_ReleaseShaderTextureView((GfxShaderTextureView *)pGVar4);
-      pGVar4 = (GfxShaderTextureRWView *)&pGVar4->field_0x10;
-    } while (pGVar4 != &local_178);
-    pGVar4 = &local_178;
+      R_ReleaseShaderTextureView((GfxShaderTextureView *)pGVar2);
+      pGVar2 = (GfxShaderTextureRWView *)&pGVar2->field_0x10;
+    } while (pGVar2 != &local_178);
+    pGVar2 = &local_178;
     do {
-      R_ReleaseShaderTextureRWView(pGVar4);
-      pGVar4 = pGVar4 + 1;
-    } while (pGVar4 != &local_58);
+      R_ReleaseShaderTextureRWView(pGVar2);
+      pGVar2 = pGVar2 + 1;
+    } while (pGVar2 != &local_58);
     return;
   }
                     /* WARNING: Subroutine does not return */

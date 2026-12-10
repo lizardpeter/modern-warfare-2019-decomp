@@ -47,7 +47,7 @@ void __cdecl Voice_RegisterDvars(void)
 
 {
   float fVar1;
-  float fVar2;
+  float max;
   
   Dvar_BeginPermanentRegistration();
   DVARBOOL_voice_mic_mute = Dvar_RegisterBool("NMOLNNPOST",false,0,"Mute the microphone");
@@ -77,17 +77,17 @@ void __cdecl Voice_RegisterDvars(void)
        Dvar_RegisterFloat("SKKNQTSPT",60.0,0.0,fVar1,0,
                           "Microphone amount of continuous mute time before we switch to normal voice threshold"
                          );
-  fVar2 = 5.0;
+  max = 5.0;
   DVARFLT_voice_mic_postLoudAggressiveTime =
        Dvar_RegisterFloat("MPRRTSLLNL",5.0,0.0,fVar1,0,
                           "After loud talking detected, use aggressive voice threshold for this long to prevent possible audio feedback (seconds)"
                          );
   DVARFLT_voice_mic_outTime =
-       Dvar_RegisterFloat("OMONSMLKMN",1.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("OMONSMLKMN",1.0,0.0,max,0,
                           "Microphone voice amount of silence before we cut the mic (after normal talking)"
                          );
   DVARFLT_voice_mic_outTimeLoud =
-       Dvar_RegisterFloat("NLNMRQRSP",0.5,0.0,fVar2,0,
+       Dvar_RegisterFloat("NLNMRQRSP",0.5,0.0,max,0,
                           "Microphone voice amount of silence before we cut the mic (after loud talking)"
                          );
   DVARFLT_voice_mic_scaler =
@@ -186,20 +186,20 @@ bool __cdecl Voice_ChatRestricted(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   LocalClientNum_t local_res8 [8];
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res8);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
     if (bVar1) {
-      bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar2);
+      bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex);
       if (!bVar1) {
         return true;
       }
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
@@ -210,21 +210,21 @@ bool __cdecl Voice_ChatRestricted(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Voice_FindUser(PartyData *param_1,XUID param_2)
+int __cdecl Voice_FindUser(PartyData *party,XUID xuid)
 
 {
   bool bVar1;
-  int iVar2;
+  int clientNum;
   
-  if (param_1 != (PartyData *)0x0) {
-    iVar2 = Party_FindMemberByXUID(param_1,param_2);
-    if (iVar2 != -1) {
-      bVar1 = Party_IsRegisteredForVoice(param_1,iVar2);
+  if (party != (PartyData *)0x0) {
+    clientNum = Party_FindMemberByXUID(party,xuid);
+    if (clientNum != -1) {
+      bVar1 = Party_IsRegisteredForVoice(party,clientNum);
       if (!bVar1) {
-        iVar2 = -1;
+        clientNum = -1;
       }
     }
-    return iVar2;
+    return clientNum;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x107,
@@ -238,21 +238,21 @@ int __cdecl Voice_FindUser(PartyData *param_1,XUID param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-LocalTalkerInfo * __cdecl Voice_LocalTalkerInfoForClientNum(PartyData *param_1,int param_2)
+LocalTalkerInfo * __cdecl Voice_LocalTalkerInfoForClientNum(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   int iVar2;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,clientNum);
   if (bVar1) {
-    Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+    Party_GetXuid((PartyData *)&local_res8,(int)party);
   }
   else {
     XUID::NullXUID();
@@ -274,7 +274,7 @@ LocalTalkerInfo * __cdecl Voice_LocalTalkerInfoForClientNum(PartyData *param_1,i
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_CheckXHVSync(PartyData *param_1)
+void __cdecl Voice_CheckXHVSync(PartyData *party)
 
 {
   return;
@@ -287,7 +287,7 @@ void __cdecl Voice_CheckXHVSync(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_DisableLocalMics(PartyData *param_1)
+void __cdecl Voice_DisableLocalMics(PartyData *party)
 
 {
   longlong lVar1;
@@ -297,7 +297,7 @@ void __cdecl Voice_DisableLocalMics(PartyData *param_1)
   iVar2 = 0;
   lVar3 = 0;
   do {
-    lVar1 = (int)param_1->partyId + lVar3;
+    lVar1 = (int)party->partyId + lVar3;
     if (s_localTalkerInfo[0].enabled[lVar1] != false) {
       s_localTalkerInfo[0].enabled[lVar1] = false;
       Com_Printf(0x19,"Disabling local mic (controller %i) for party %s\n");
@@ -315,24 +315,24 @@ void __cdecl Voice_DisableLocalMics(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_EnableMicIfAllowed(PartyData *param_1,int param_2)
+void __cdecl Voice_EnableMicIfAllowed(PartyData *party,int localControllerIndex)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   LocalClientNum_t local_res10 [2];
   
-  if (s_localTalkerInfo[param_2].enabled[(int)param_1->partyId] != false) {
-    s_localTalkerInfo[param_2].enabled[(int)param_1->partyId] = false;
+  if (s_localTalkerInfo[localControllerIndex].enabled[(int)party->partyId] != false) {
+    s_localTalkerInfo[localControllerIndex].enabled[(int)party->partyId] = false;
     Com_Printf(0x19,"Disabling local mic (controller %i) for party %s\n");
   }
-  iVar2 = 0;
-  while ((bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res10), !bVar1 ||
-         (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar2), bVar1))) {
-    iVar2 = iVar2 + 1;
-    if (7 < iVar2) {
-      if (s_localTalkerInfo[param_2].enabled[(int)param_1->partyId] == false) {
-        s_localTalkerInfo[param_2].enabled[(int)param_1->partyId] = true;
+  controllerIndex = 0;
+  while ((bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10), !bVar1 ||
+         (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex), bVar1))) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
+      if (s_localTalkerInfo[localControllerIndex].enabled[(int)party->partyId] == false) {
+        s_localTalkerInfo[localControllerIndex].enabled[(int)party->partyId] = true;
         Com_Printf(0x19,"Enabling local mic ( controller %i) for party %s\n");
       }
       return;
@@ -344,10 +344,10 @@ void __cdecl Voice_EnableMicIfAllowed(PartyData *param_1,int param_2)
 
 // 1428218E0  Voice_SetIsMicrophoneAttached  (voice/voice.cpp:392)
 
-void __cdecl Voice_SetIsMicrophoneAttached(int param_1,bool param_2)
+void __cdecl Voice_SetIsMicrophoneAttached(int localControllerIndex,bool attached)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x189,
                        ASSERT_TYPE_ASSERT,
@@ -356,7 +356,7 @@ void __cdecl Voice_SetIsMicrophoneAttached(int param_1,bool param_2)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_localTalkerInfo )\n\t%i not in [0, %i)"
                       );
   }
-  *(bool *)((longlong)param_1 * 0xc + 0x156439018) = param_2;
+  *(bool *)((longlong)localControllerIndex * 0xc + 0x156439018) = attached;
   return;
 }
 
@@ -367,15 +367,15 @@ void __cdecl Voice_SetIsMicrophoneAttached(int param_1,bool param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_AllocateLocalTalkerInfo(PartyData *param_1,int param_2)
+bool __cdecl Voice_AllocateLocalTalkerInfo(PartyData *party,int clientNum)
 
 {
   bool bVar1;
-  uint uVar2;
-  LocalClientNum_t LVar3;
-  LocalTalkerInfo *pLVar4;
-  XUID XVar5;
-  uint uVar6;
+  uint controllerIndex;
+  LocalClientNum_t localClientNum;
+  LocalTalkerInfo *pLVar2;
+  XUID XVar3;
+  uint decoderIndex;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -383,51 +383,51 @@ bool __cdecl Voice_AllocateLocalTalkerInfo(PartyData *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pLVar4 = Voice_LocalTalkerInfoForClientNum(param_1,param_2);
-  if (pLVar4 == (LocalTalkerInfo *)0x0) {
+  pLVar2 = Voice_LocalTalkerInfoForClientNum(party,clientNum);
+  if (pLVar2 == (LocalTalkerInfo *)0x0) {
     return false;
   }
-  if (pLVar4->allocated != false) {
+  if (pLVar2->allocated != false) {
     return true;
   }
-  XVar5 = Party_GetXuid((PartyData *)&stack0x00000018,(int)param_1);
+  XVar3 = Party_GetXuid((PartyData *)&stack0x00000018,(int)party);
                     /* WARNING: Load size is inaccurate */
-  uVar2 = Live_GetPortForLocalXUID((XUID)*XVar5.m_id);
-  if (uVar2 == 0xffffffff) {
+  controllerIndex = Live_GetPortForLocalXUID((XUID)*XVar3.m_id);
+  if (controllerIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(localControllerIndex != (-1))","%s");
   }
-  LVar3 = CL_Mgr_GetClientFromController(uVar2);
-  if (LVar3 == LOCAL_CLIENT_INVALID) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  if (localClientNum == LOCAL_CLIENT_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(localClientNum != LOCAL_CLIENT_INVALID)","%s");
   }
-  bVar1 = VoiceEncode_CreateEncoder(uVar2,LVar3);
+  bVar1 = VoiceEncode_CreateEncoder(controllerIndex,localClientNum);
   if (bVar1) {
     Com_Printf(0x19,"Voice_AllocateLocalTalkerInfo for party %s controller %d\n");
-    if (7 < uVar2) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x1aa,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( voiceBus ) < (unsigned)( SND_VOICE_BUS_COUNT )",
                          "voiceBus doesn\'t index SND_VOICE_BUS_COUNT\n\t%i not in [0, %i)");
     }
-    uVar6 = 0;
+    decoderIndex = 0;
     do {
-      bVar1 = VoiceDecode_AddOutputBus(uVar6,uVar2);
+      bVar1 = VoiceDecode_AddOutputBus(decoderIndex,controllerIndex);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x1b2,
                            ASSERT_TYPE_ASSERT,"(ret)","%s");
       }
-      uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < 5);
-    VoiceDecode_FutzCreate(uVar2);
+      decoderIndex = decoderIndex + 1;
+    } while ((int)decoderIndex < 5);
+    VoiceDecode_FutzCreate(controllerIndex);
     bVar1 = true;
-    pLVar4->voipOutSequenceId = 0;
-    pLVar4->allocated = true;
+    pLVar2->voipOutSequenceId = 0;
+    pLVar2->allocated = true;
   }
   else {
     Com_PrintError(0x19,"Error creating voice encoder for local controller %d.\n");
@@ -446,7 +446,7 @@ bool __cdecl Voice_AllocateLocalTalkerInfo(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_RegisterRemotePlayer(PartyData *param_1,int param_2,int param_3)
+bool __cdecl Voice_RegisterRemotePlayer(PartyData *party,int localControllerIndex,int clientNum)
 
 {
   bool bVar1;
@@ -456,27 +456,27 @@ bool __cdecl Voice_RegisterRemotePlayer(PartyData *param_1,int param_2,int param
   MuteStrategy MVar5;
   LocalTalkerInfo *pLVar6;
   XUID XVar7;
-  ulong64 uVar8;
-  int iVar9;
+  ulong64 platformId;
+  int controllerIndex;
   undefined1 local_48 [16];
   
   if (!s_voiceSystemInitialized) {
     Com_PrintWarning(0x19,"Voice_Init has not been called.\n");
     return false;
   }
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsRegisteredForVoice(param_1,param_3);
+  bVar1 = Party_IsRegisteredForVoice(party,clientNum);
   if (bVar1) {
     Com_Printf(0x19,
                "Skipping VOICE registration for clientNum %i because player is already registered.\n"
               );
     return false;
   }
-  iVar4 = (int)param_1;
+  iVar4 = (int)party;
   Party_GetXuid((PartyData *)local_48,iVar4);
   bVar1 = XUID::IsValid((XUID *)local_48);
   if (!bVar1) {
@@ -489,15 +489,15 @@ bool __cdecl Voice_RegisterRemotePlayer(PartyData *param_1,int param_2,int param
   if (bVar1) {
     return false;
   }
-  iVar3 = Voice_FindUser(param_1,(XUID)local_48._0_8_);
-  if (iVar3 == param_3) {
+  iVar3 = Voice_FindUser(party,(XUID)local_48._0_8_);
+  if (iVar3 == clientNum) {
     XUID::ToDevString((XUID *)local_48);
     Com_Printf(0x19,
                "Went to add xuid %s in voice clientNum %i, but they\'re already in that clientNum");
     return true;
   }
   if (-1 < iVar3) {
-    Voice_FindUser(param_1,(XUID)local_48._0_8_);
+    Voice_FindUser(party,(XUID)local_48._0_8_);
     XUID::ToDevString((XUID *)local_48);
     Com_Printf(0x19,
                "Went to add xuid %s in voice clientNum %i, but they appear to be registered with voice already in clientNum %i\n"
@@ -519,7 +519,7 @@ bool __cdecl Voice_RegisterRemotePlayer(PartyData *param_1,int param_2,int param
     if (bVar1) break;
     Sys_Sleep(1);
   }
-  pLVar6 = Voice_LocalTalkerInfoForClientNum(param_1,param_3);
+  pLVar6 = Voice_LocalTalkerInfoForClientNum(party,clientNum);
   if (pLVar6 != (LocalTalkerInfo *)0x0) {
     pLVar6->microphoneAttached = false;
   }
@@ -527,36 +527,38 @@ bool __cdecl Voice_RegisterRemotePlayer(PartyData *param_1,int param_2,int param
   Com_Printf(0x19,"[%s] Registering XUID %s with voice at clientNum %i\n");
   bVar1 = Live_XUIDIsLocalPlayer((XUID)local_48._0_8_);
   if ((bVar1) &&
-     (((param_1 != &g_partyData || (iVar3 = Party_InParty(&g_partyData), iVar3 != 0)) ||
+     (((party != &g_partyData || (iVar3 = Party_InParty(&g_partyData), iVar3 != 0)) ||
       (bVar1 = Live_IsDevmapping(), bVar1)))) {
     iVar3 = Live_GetPortForLocalXUID((XUID)local_48._0_8_);
-    if (s_localTalkerInfo[iVar3].enabled[(int)param_1->partyId] != false) {
-      s_localTalkerInfo[iVar3].enabled[(int)param_1->partyId] = false;
+    if (s_localTalkerInfo[iVar3].enabled[(int)party->partyId] != false) {
+      s_localTalkerInfo[iVar3].enabled[(int)party->partyId] = false;
       Com_Printf(0x19,"Disabling local mic (controller %i) for party %s\n");
     }
-    iVar9 = 0;
+    controllerIndex = 0;
     do {
-      bVar1 = CL_Mgr_IsControllerMappedToClient(iVar9,(LocalClientNum_t *)&stack0x00000020);
-      if ((bVar1) && (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar9), !bVar1))
+      bVar1 = CL_Mgr_IsControllerMappedToClient
+                        (controllerIndex,(LocalClientNum_t *)&stack0x00000020);
+      if ((bVar1) &&
+         (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex), !bVar1))
       goto LAB_14282156c;
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < 8);
-    if (s_localTalkerInfo[iVar3].enabled[(int)param_1->partyId] == false) {
-      s_localTalkerInfo[iVar3].enabled[(int)param_1->partyId] = true;
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
+    if (s_localTalkerInfo[iVar3].enabled[(int)party->partyId] == false) {
+      s_localTalkerInfo[iVar3].enabled[(int)party->partyId] = true;
       Com_Printf(0x19,"Enabling local mic ( controller %i) for party %s\n");
     }
   }
 LAB_14282156c:
-  iVar3 = Party_IsMemberLocalPlayer(param_1,param_3);
-  if ((iVar3 != 0) && (bVar1 = Voice_AllocateLocalTalkerInfo(param_1,param_3), !bVar1)) {
+  iVar3 = Party_IsMemberLocalPlayer(party,clientNum);
+  if ((iVar3 != 0) && (bVar1 = Voice_AllocateLocalTalkerInfo(party,clientNum), !bVar1)) {
     XUID::ToDevString((XUID *)local_48);
     Com_PrintError(0x19,
                    "Voice_AllocateLocalTalkerInfo failed to register local player %s in clientNum %d\n"
                   );
   }
-  bVar1 = Party_IsRegisteredForVoice(param_1,param_3);
+  bVar1 = Party_IsRegisteredForVoice(party,clientNum);
   if (bVar1) {
-    if (param_1->partyMembers[param_3].voiceRegistered != false) {
+    if (party->partyMembers[clientNum].voiceRegistered != false) {
       XVar7 = Party_GetXuid((PartyData *)(local_48 + 8),iVar4);
       XUID::ToDevString((XUID *)XVar7.m_id);
     }
@@ -569,7 +571,7 @@ LAB_14282156c:
                        "%s\n\tTrying to add %s in clientNum %i, but XUID %s is already there, and XUID %s is in the party clientNum"
                       );
   }
-  Party_RegisterVoice(param_1,param_3);
+  Party_RegisterVoice(party,clientNum);
   if (s_voiceRegistrationLock == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x24a,
@@ -580,7 +582,7 @@ LAB_14282156c:
   if (iVar4 == 0) {
     bVar1 = Live_XUIDIsLocalPlayer((XUID)local_48._0_8_);
     if (!bVar1) {
-      MVar5 = CL_GetMuteStrategy(param_2);
+      MVar5 = CL_GetMuteStrategy(localControllerIndex);
       if (MVar5 == MuteStrategyMuteAll) {
         bVar1 = true;
         goto LAB_14282172e;
@@ -593,7 +595,7 @@ LAB_14282156c:
         }
       }
       else if ((MVar5 == MuteStrategyMuteAllButFriends) &&
-              (bVar1 = Live_IsClientAFriendOfAnyLocalPlayer(param_1,param_3), !bVar1)) {
+              (bVar1 = Live_IsClientAFriendOfAnyLocalPlayer(party,clientNum), !bVar1)) {
         bVar1 = true;
         goto LAB_14282172e;
       }
@@ -604,11 +606,11 @@ LAB_14282156c:
     bVar1 = true;
   }
 LAB_14282172e:
-  Party_SetMuted(param_1,param_3,bVar1);
-  CVar2 = Party_GetMemberPlatform(param_1,param_3);
+  Party_SetMuted(party,clientNum,bVar1);
+  CVar2 = Party_GetMemberPlatform(party,clientNum);
   if (CVar2 == PLATFORM_XB3) {
-    uVar8 = Party_GetPlatformId(param_1,param_3);
-    RegisterXB3RemoteVoiceUser(param_1,param_2,uVar8);
+    platformId = Party_GetPlatformId(party,clientNum);
+    RegisterXB3RemoteVoiceUser(party,localControllerIndex,platformId);
   }
   return true;
 }
@@ -620,34 +622,34 @@ LAB_14282172e:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_CleanupOnUserSignout(int param_1)
+void __cdecl Voice_CleanupOnUserSignout(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
-  XUID XVar4;
-  int iVar5;
+  PartyData *party;
+  XUID XVar3;
+  int clientNum;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x285,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedIn(param_1);
+  bVar1 = Live_IsUserSignedIn(controllerIndex);
   if (bVar1) {
-    pPVar3 = Lobby_GetPartyData();
-    iVar5 = 0;
+    party = Lobby_GetPartyData();
+    clientNum = 0;
     do {
-      bVar1 = Party_IsRegisteredForVoice(&g_partyData,iVar5);
+      bVar1 = Party_IsRegisteredForVoice(&g_partyData,clientNum);
       if (bVar1) {
-        XVar4 = Party_GetXuid((PartyData *)&stack0x00000010,0x4bc2bee0);
+        XVar3 = Party_GetXuid((PartyData *)&stack0x00000010,0x4bc2bee0);
                     /* WARNING: Load size is inaccurate */
-        iVar2 = Live_GetPortForLocalXUID((XUID)*XVar4.m_id);
-        if (iVar2 == param_1) {
-          Voice_UnregisterRemotePlayer(&g_partyData,iVar5);
-          bVar1 = Party_IsRegisteredForVoice(&g_partyData,iVar5);
+        iVar2 = Live_GetPortForLocalXUID((XUID)*XVar3.m_id);
+        if (iVar2 == controllerIndex) {
+          Voice_UnregisterRemotePlayer(&g_partyData,clientNum);
+          bVar1 = Party_IsRegisteredForVoice(&g_partyData,clientNum);
           if (bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x295,
@@ -656,14 +658,14 @@ void __cdecl Voice_CleanupOnUserSignout(int param_1)
           }
         }
       }
-      bVar1 = Party_IsRegisteredForVoice(pPVar3,iVar5);
+      bVar1 = Party_IsRegisteredForVoice(party,clientNum);
       if (bVar1) {
-        XVar4 = Party_GetXuid((PartyData *)&stack0x00000018,(int)pPVar3);
+        XVar3 = Party_GetXuid((PartyData *)&stack0x00000018,(int)party);
                     /* WARNING: Load size is inaccurate */
-        iVar2 = Live_GetPortForLocalXUID((XUID)*XVar4.m_id);
-        if (iVar2 == param_1) {
-          Voice_UnregisterRemotePlayer(pPVar3,iVar5);
-          bVar1 = Party_IsRegisteredForVoice(pPVar3,iVar5);
+        iVar2 = Live_GetPortForLocalXUID((XUID)*XVar3.m_id);
+        if (iVar2 == controllerIndex) {
+          Voice_UnregisterRemotePlayer(party,clientNum);
+          bVar1 = Party_IsRegisteredForVoice(party,clientNum);
           if (bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x2a0,
@@ -672,8 +674,8 @@ void __cdecl Voice_CleanupOnUserSignout(int param_1)
           }
         }
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 200);
+      clientNum = clientNum + 1;
+    } while (clientNum < 200);
   }
   return;
 }
@@ -688,27 +690,27 @@ void __cdecl Voice_CleanupOnUserSignout(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_UnregisterRemotePlayer(PartyData *param_1,int param_2)
+bool __cdecl Voice_UnregisterRemotePlayer(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   ClientPlatform CVar2;
+  uint voiceBus;
   uint uVar3;
-  uint uVar4;
-  LocalTalkerInfo *pLVar5;
-  XUID XVar6;
-  ulong64 uVar7;
-  byte bVar8;
-  XB3RemoteVoiceUser *pXVar9;
-  uint uVar10;
+  LocalTalkerInfo *pLVar4;
+  XUID XVar5;
+  ulong64 uVar6;
+  byte bVar7;
+  XB3RemoteVoiceUser *pXVar8;
+  uint decoderIndex;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x2aa,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsRegisteredForVoice(param_1,param_2);
+  bVar1 = Party_IsRegisteredForVoice(party,clientNum);
   if (!bVar1) {
     return false;
   }
@@ -728,34 +730,34 @@ bool __cdecl Voice_UnregisterRemotePlayer(PartyData *param_1,int param_2)
     if (bVar1) break;
     Sys_Sleep(1);
   }
-  bVar1 = Session_IsValid(param_1->session);
+  bVar1 = Session_IsValid(party->session);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",700,
                        ASSERT_TYPE_ASSERT,"(Session_IsValid( party->session ))","%s");
   }
-  Party_UnRegisterVoice(param_1,param_2);
-  pLVar5 = Voice_LocalTalkerInfoForClientNum(param_1,param_2);
-  uVar4 = 0;
-  if ((pLVar5 != (LocalTalkerInfo *)0x0) && (pLVar5->allocated != false)) {
-    Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+  Party_UnRegisterVoice(party,clientNum);
+  pLVar4 = Voice_LocalTalkerInfoForClientNum(party,clientNum);
+  uVar3 = 0;
+  if ((pLVar4 != (LocalTalkerInfo *)0x0) && (pLVar4->allocated != false)) {
+    Party_GetXuid((PartyData *)&local_res8,(int)party);
     bVar1 = Party_IsRegisteredForVoiceInAnyParty(local_res8);
     if (bVar1) {
       XUID::ToDevString(&local_res8);
       Com_Printf(0x19,"%s skipping for %s since still registered for voice in a party\n");
     }
     else {
-      XVar6 = Party_GetXuid((PartyData *)&stack0x00000018,(int)param_1);
+      XVar5 = Party_GetXuid((PartyData *)&stack0x00000018,(int)party);
                     /* WARNING: Load size is inaccurate */
-      uVar3 = Live_GetPortForLocalXUID((XUID)*XVar6.m_id);
-      if (uVar3 == 0xffffffff) {
+      voiceBus = Live_GetPortForLocalXUID((XUID)*XVar5.m_id);
+      if (voiceBus == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x1d4,
                            ASSERT_TYPE_ASSERT,"(localControllerIndex != (-1))","%s");
       }
       Com_Printf(0x19,"Voice_DeAllocateLocalTalkerInfo for party %s controller %d\n");
-      uVar10 = uVar4;
-      if (7 < uVar3) {
+      decoderIndex = uVar3;
+      if (7 < voiceBus) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x1d9,
                            ASSERT_TYPE_ASSERT,
@@ -763,32 +765,32 @@ bool __cdecl Voice_UnregisterRemotePlayer(PartyData *param_1,int param_2)
                            "voiceBus doesn\'t index SND_VOICE_BUS_COUNT\n\t%i not in [0, %i)");
       }
       do {
-        bVar1 = VoiceDecode_RemoveOutputBus(uVar10,uVar3);
+        bVar1 = VoiceDecode_RemoveOutputBus(decoderIndex,voiceBus);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x1e1,
                              ASSERT_TYPE_ASSERT,"(ret)","%s");
         }
-        uVar10 = uVar10 + 1;
-      } while ((int)uVar10 < 5);
-      VoiceDecode_FutzDelete(uVar3);
-      VoiceEncode_FreeEncoder(uVar3);
-      pLVar5->allocated = false;
+        decoderIndex = decoderIndex + 1;
+      } while ((int)decoderIndex < 5);
+      VoiceDecode_FutzDelete(voiceBus);
+      VoiceEncode_FreeEncoder(voiceBus);
+      pLVar4->allocated = false;
     }
   }
-  if (s_remoteTalkerDecoderInfo[0].clientNum == param_2) {
+  if (s_remoteTalkerDecoderInfo[0].clientNum == clientNum) {
     s_remoteTalkerDecoderInfo[0].clientNum = -1;
   }
-  if (s_remoteTalkerDecoderInfo[1].clientNum == param_2) {
+  if (s_remoteTalkerDecoderInfo[1].clientNum == clientNum) {
     s_remoteTalkerDecoderInfo[1].clientNum = -1;
   }
-  if (s_remoteTalkerDecoderInfo[2].clientNum == param_2) {
+  if (s_remoteTalkerDecoderInfo[2].clientNum == clientNum) {
     s_remoteTalkerDecoderInfo[2].clientNum = -1;
   }
-  if (s_remoteTalkerDecoderInfo[3].clientNum == param_2) {
+  if (s_remoteTalkerDecoderInfo[3].clientNum == clientNum) {
     s_remoteTalkerDecoderInfo[3].clientNum = -1;
   }
-  if (s_remoteTalkerDecoderInfo[4].clientNum == param_2) {
+  if (s_remoteTalkerDecoderInfo[4].clientNum == clientNum) {
     s_remoteTalkerDecoderInfo[4].clientNum = -1;
   }
   if (s_voiceRegistrationLock == 0) {
@@ -797,27 +799,27 @@ bool __cdecl Voice_UnregisterRemotePlayer(PartyData *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(s_voiceRegistrationLock != 0)","%s");
   }
   s_voiceRegistrationLock = 0;
-  CVar2 = Party_GetMemberPlatform(param_1,param_2);
+  CVar2 = Party_GetMemberPlatform(party,clientNum);
   if (CVar2 == PLATFORM_XB3) {
-    uVar7 = Party_GetPlatformId(param_1,param_2);
-    if (uVar7 == 0) {
+    uVar6 = Party_GetPlatformId(party,clientNum);
+    if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x5a3,
                          ASSERT_TYPE_ASSERT,"(platformId != 0)","%s");
     }
-    pXVar9 = s_xb3RemoteVoiceUsers;
-    while (pXVar9->platformId != uVar7) {
-      uVar4 = uVar4 + 1;
-      pXVar9 = pXVar9 + 1;
-      if (199 < uVar4) {
+    pXVar8 = s_xb3RemoteVoiceUsers;
+    while (pXVar8->platformId != uVar6) {
+      uVar3 = uVar3 + 1;
+      pXVar8 = pXVar8 + 1;
+      if (199 < uVar3) {
         return true;
       }
     }
-    bVar8 = pXVar9->activePartyBits & ~(byte)(1 << (param_1->partyId & 0x1f));
-    pXVar9->activePartyBits = bVar8;
-    if (bVar8 == 0) {
-      pXVar9->isGloballyMuted = false;
-      pXVar9->platformId = 0;
+    bVar7 = pXVar8->activePartyBits & ~(byte)(1 << (party->partyId & 0x1f));
+    pXVar8->activePartyBits = bVar7;
+    if (bVar7 == 0) {
+      pXVar8->isGloballyMuted = false;
+      pXVar8->platformId = 0;
     }
   }
   return true;
@@ -830,46 +832,46 @@ bool __cdecl Voice_UnregisterRemotePlayer(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_ClearRemoteTalkers(PartyData *param_1)
+void __cdecl Voice_ClearRemoteTalkers(PartyData *party)
 
 {
   bool bVar1;
   longlong lVar2;
-  int iVar3;
+  int clientNum;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  uint uVar5;
+  ulonglong uVar6;
   
-  if (param_1 != (PartyData *)0x0) {
-    uVar5 = 0;
-    uVar4 = uVar5;
+  if (party != (PartyData *)0x0) {
+    uVar4 = 0;
+    uVar3 = uVar4;
     do {
-      iVar3 = (int)uVar4;
-      bVar1 = Party_IsRegisteredForVoice(param_1,iVar3);
+      clientNum = (int)uVar3;
+      bVar1 = Party_IsRegisteredForVoice(party,clientNum);
       if (bVar1) {
-        Voice_UnregisterRemotePlayer(param_1,iVar3);
+        Voice_UnregisterRemotePlayer(party,clientNum);
       }
-      bVar1 = Party_IsRegisteredForVoice(param_1,iVar3);
+      bVar1 = Party_IsRegisteredForVoice(party,clientNum);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x2e9,
                            ASSERT_TYPE_ASSERT,"(!Party_IsRegisteredForVoice( party, clientNum ))",
                            "%s");
       }
-      uVar4 = (ulonglong)(iVar3 + 1U);
-      uVar7 = uVar5;
-    } while ((int)(iVar3 + 1U) < 200);
+      uVar3 = (ulonglong)(clientNum + 1U);
+      uVar6 = uVar4;
+    } while ((int)(clientNum + 1U) < 200);
     do {
-      lVar2 = (longlong)(int)param_1->partyId + uVar5;
+      lVar2 = (longlong)(int)party->partyId + uVar4;
       if (s_localTalkerInfo[0].enabled[lVar2] != false) {
         s_localTalkerInfo[0].enabled[lVar2] = false;
         Com_Printf(0x19,"Disabling local mic (controller %i) for party %s\n");
       }
-      uVar6 = (int)uVar7 + 1;
-      uVar5 = uVar5 + 0xc;
-      uVar7 = (ulonglong)uVar6;
-    } while ((int)uVar6 < 8);
+      uVar5 = (int)uVar6 + 1;
+      uVar4 = uVar4 + 0xc;
+      uVar6 = (ulonglong)uVar5;
+    } while ((int)uVar5 < 8);
   }
   return;
 }
@@ -881,26 +883,26 @@ void __cdecl Voice_ClearRemoteTalkers(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Voice_GetRegisteredPlayerList(PartyData *param_1,XUID *param_2)
+int __cdecl Voice_GetRegisteredPlayerList(PartyData *party,XUID *playerList)
 
 {
   bool bVar1;
-  XUID XVar2;
-  int iVar3;
-  int iVar4;
+  XUID xuid;
+  int clientNum;
+  int iVar2;
   
-  iVar4 = 0;
-  iVar3 = 0;
+  iVar2 = 0;
+  clientNum = 0;
   do {
-    bVar1 = Party_IsRegisteredForVoice(param_1,iVar3);
+    bVar1 = Party_IsRegisteredForVoice(party,clientNum);
     if (bVar1) {
-      XVar2 = Party_GetXuid((PartyData *)&stack0x00000018,(int)param_1);
-      XUID::operator=(param_2 + iVar4,(XUID *)XVar2.m_id);
-      iVar4 = iVar4 + 1;
+      xuid = Party_GetXuid((PartyData *)&stack0x00000018,(int)party);
+      XUID::operator=(playerList + iVar2,(XUID *)xuid.m_id);
+      iVar2 = iVar2 + 1;
     }
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 200);
-  return iVar4;
+    clientNum = clientNum + 1;
+  } while (clientNum < 200);
+  return iVar2;
 }
 
 
@@ -910,35 +912,35 @@ int __cdecl Voice_GetRegisteredPlayerList(PartyData *param_1,XUID *param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Voice_GetRegisteredPlayerCount(PartyData *param_1)
+int __cdecl Voice_GetRegisteredPlayerCount(PartyData *party)
 
 {
   bool bVar1;
+  int clientNum;
   int iVar2;
-  int iVar3;
   
-  iVar3 = 0;
-  if (param_1 == (PartyData *)0x0) {
+  iVar2 = 0;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar2 = 0;
+  clientNum = 0;
   do {
-    bVar1 = Party_IsRegisteredForVoice(param_1,iVar2);
+    bVar1 = Party_IsRegisteredForVoice(party,clientNum);
     if (bVar1) {
-      iVar3 = iVar3 + 1;
+      iVar2 = iVar2 + 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 200);
-  return iVar3;
+    clientNum = clientNum + 1;
+  } while (clientNum < 200);
+  return iVar2;
 }
 
 
 // 142820980  Voice_PickRemoteTalkerDecoder  (voice/voice.cpp:800)
 // global DVARBOOL_voice_debug 156438fd8 HighGlobal dvar_t * (8)
 
-uint __cdecl Voice_PickRemoteTalkerDecoder(int param_1)
+uint __cdecl Voice_PickRemoteTalkerDecoder(int clientNum)
 
 {
   int *piVar1;
@@ -964,7 +966,7 @@ uint __cdecl Voice_PickRemoteTalkerDecoder(int param_1)
   uVar13 = 0;
   pRVar11 = s_remoteTalkerDecoderInfo;
   do {
-    if (pRVar11->clientNum == param_1) {
+    if (pRVar11->clientNum == clientNum) {
       return uVar13;
     }
     uVar13 = uVar13 + 1;
@@ -1051,75 +1053,75 @@ uint __cdecl Voice_PickRemoteTalkerDecoder(int param_1)
 
 int __cdecl
 Voice_IncomingVoiceData
-          (PartyData *param_1,int param_2,uchar *param_3,int param_4,LocalClientNum_t param_5)
+          (PartyData *party,int clientNum,uchar *data,int size,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClientPlatform CVar2;
-  uint uVar3;
+  uint decoderIndex;
   XUID this;
-  ulong64 uVar4;
-  XB3RemoteVoiceUser *pXVar5;
-  byte bVar6;
-  int iVar7;
-  uint uVar8;
+  ulong64 uVar3;
+  XB3RemoteVoiceUser *pXVar4;
+  byte bVar5;
+  int iVar6;
+  uint frameGaps;
   
-  if (param_2 < 0) {
+  if (clientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x352,
                        ASSERT_TYPE_ASSERT,"(clientNum >= 0)","%s");
   }
-  if (199 < param_2) {
+  if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x353,
                        ASSERT_TYPE_ASSERT,"(clientNum < 200)","%s");
   }
-  bVar1 = Party_IsRegisteredForVoice(param_1,param_2);
+  bVar1 = Party_IsRegisteredForVoice(party,clientNum);
   if (!bVar1) {
     Com_Printf(0x19,
                "Received voice data from player %i, but we don\'t have a XUID for that player\n");
     return 0;
   }
-  this = Party_GetXuid((PartyData *)&stack0xffffffffffffffc8,(int)param_1);
+  this = Party_GetXuid((PartyData *)&stack0xffffffffffffffc8,(int)party);
   bVar1 = XUID::IsNull((XUID *)this.m_id);
   if (bVar1) {
     Com_Printf(0x19,"not playing voice data from live-unregistered player\n");
     return 0;
   }
-  iVar7 = 0;
+  iVar6 = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerMappedToClient(iVar7,(LocalClientNum_t *)&stack0x00000010);
-    if ((bVar1) && (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar7), !bVar1))
+    bVar1 = CL_Mgr_IsControllerMappedToClient(iVar6,(LocalClientNum_t *)&stack0x00000010);
+    if ((bVar1) && (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar6), !bVar1))
     goto LAB_14281fd26;
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 8);
+    iVar6 = iVar6 + 1;
+  } while (iVar6 < 8);
   bVar1 = MLG_IsCoDCasterEnabled();
-  if (((!bVar1) || (bVar1 = MLG_IsLocalPlayerMLGSpectator(param_5), !bVar1)) ||
-     (bVar1 = MLG_ShouldAcceptVoiceDataFromClient(param_5,param_2), bVar1)) {
-    CVar2 = Party_GetMemberPlatform(param_1,param_2);
+  if (((!bVar1) || (bVar1 = MLG_IsLocalPlayerMLGSpectator(localClientNum), !bVar1)) ||
+     (bVar1 = MLG_ShouldAcceptVoiceDataFromClient(localClientNum,clientNum), bVar1)) {
+    CVar2 = Party_GetMemberPlatform(party,clientNum);
     if (CVar2 == PLATFORM_XB3) {
-      uVar4 = Party_GetPlatformId(param_1,param_2);
-      pXVar5 = GetXB3RemoteVoiceUser(uVar4);
-      if (pXVar5 == (XB3RemoteVoiceUser *)0x0) {
-        uVar4 = Party_GetPlatformId(param_1,param_2);
-        iVar7 = CL_Mgr_GetControllerFromClient(param_5);
-        RegisterXB3RemoteVoiceUser(param_1,iVar7,uVar4);
+      uVar3 = Party_GetPlatformId(party,clientNum);
+      pXVar4 = GetXB3RemoteVoiceUser(uVar3);
+      if (pXVar4 == (XB3RemoteVoiceUser *)0x0) {
+        uVar3 = Party_GetPlatformId(party,clientNum);
+        iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
+        RegisterXB3RemoteVoiceUser(party,iVar6,uVar3);
       }
     }
-    uVar3 = Voice_PickRemoteTalkerDecoder(param_2);
-    if (4 < uVar3) {
+    decoderIndex = Voice_PickRemoteTalkerDecoder(clientNum);
+    if (4 < decoderIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x381,
                          ASSERT_TYPE_ASSERT,"(unsigned)( decoderIndex ) < (unsigned)( 5 )",
                          "decoderIndex doesn\'t index MAX_VOICE_DECODERS\n\t%i not in [0, %i)");
     }
-    if (s_remoteTalkerDecoderInfo[uVar3].clientNum == param_2) {
-      bVar6 = (param_3[1] - s_remoteTalkerDecoderInfo[uVar3].lastInputFrameSeq) - 1;
-      uVar8 = (uint)bVar6;
-      if (bVar6 != 0) {
-        if (uVar8 < 10) {
-          iVar7 = Sys_Milliseconds();
-          if (iVar7 - s_remoteTalkerDecoderInfo[uVar3].lastCaughtTalking < 0x961) {
+    if (s_remoteTalkerDecoderInfo[decoderIndex].clientNum == clientNum) {
+      bVar5 = (data[1] - s_remoteTalkerDecoderInfo[decoderIndex].lastInputFrameSeq) - 1;
+      frameGaps = (uint)bVar5;
+      if (bVar5 != 0) {
+        if (frameGaps < 10) {
+          iVar6 = Sys_Milliseconds();
+          if (iVar6 - s_remoteTalkerDecoderInfo[decoderIndex].lastCaughtTalking < 0x961) {
             Com_Printf(0x19,
                        "Encountered %d frame gaps for voice decoder %d, clientNum %d. (packet seq %d, last %d)\n"
                       );
@@ -1128,49 +1130,49 @@ Voice_IncomingVoiceData
             Com_Printf(0x19,
                        "Resetting voice decoder %d for clientNum %d due to large packet age difference\n"
                       );
-            uVar8 = 0;
-            VoiceDecode_ResetDecoder(uVar3);
+            frameGaps = 0;
+            VoiceDecode_ResetDecoder(decoderIndex);
           }
         }
         else {
           Com_Printf(0x19,
                      "Resetting voice decoder %d for clientNum %d due to too many lost frames %d\n")
           ;
-          uVar8 = 0;
-          VoiceDecode_ResetDecoder(uVar3);
+          frameGaps = 0;
+          VoiceDecode_ResetDecoder(decoderIndex);
         }
       }
     }
     else {
-      uVar8 = 0;
-      VoiceDecode_ResetDecoder(uVar3);
+      frameGaps = 0;
+      VoiceDecode_ResetDecoder(decoderIndex);
       bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_voice_debug,"voice_debug");
       if (bVar1) {
         Com_Printf(0x19,"Voice decoder %d is being reallocated to clientNum %d\n");
       }
-      s_remoteTalkerDecoderInfo[uVar3].clientNum = param_2;
+      s_remoteTalkerDecoderInfo[decoderIndex].clientNum = clientNum;
     }
-    s_remoteTalkerDecoderInfo[uVar3].lastInputFrameSeq = param_3[1];
-    if (param_4 < 3) {
+    s_remoteTalkerDecoderInfo[decoderIndex].lastInputFrameSeq = data[1];
+    if (size < 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x3bb,
                          ASSERT_TYPE_ASSERT,"(size > NUM_BYTES_NON_VOIP_DATA_HEADER)","%s");
     }
-    bVar1 = VoiceDecode_SubmitRemoteVoiceData(uVar3,param_3 + 2,param_4 - 2,uVar8);
+    bVar1 = VoiceDecode_SubmitRemoteVoiceData(decoderIndex,data + 2,size - 2,frameGaps);
     if (bVar1) {
-      iVar7 = Sys_Milliseconds();
-      s_remoteTalkerDecoderInfo[uVar3].lastCaughtTalking = iVar7;
+      iVar6 = Sys_Milliseconds();
+      s_remoteTalkerDecoderInfo[decoderIndex].lastCaughtTalking = iVar6;
     }
     else {
       Com_Printf(0x19,"Error when submitting voice chat data for clientNum %d.\n");
-      param_4 = 0;
+      size = 0;
     }
   }
   else {
 LAB_14281fd26:
-    param_4 = 0;
+    size = 0;
   }
-  return param_4;
+  return size;
 }
 
 
@@ -1185,7 +1187,7 @@ LAB_14281fd26:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-Voice_GetLocalVoiceData(PartyData *param_1,LocalClientNum_t param_2,ClientVoicePacket_s *param_3)
+Voice_GetLocalVoiceData(PartyData *party,LocalClientNum_t clientNum,ClientVoicePacket_s *voiceData)
 
 {
   LocalTalkerInfo *pLVar1;
@@ -1193,46 +1195,45 @@ Voice_GetLocalVoiceData(PartyData *param_1,LocalClientNum_t param_2,ClientVoiceP
   bool bVar3;
   int iVar4;
   int iVar5;
-  ulong64 uVar6;
+  ulong64 platformId;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint uVar9;
+  uint uVar8;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x3cb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_3 == (ClientVoicePacket_s *)0x0) {
+  if (voiceData == (ClientVoicePacket_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,"(voiceData)","%s");
   }
-  iVar7 = 0;
+  iVar6 = 0;
   do {
-    bVar3 = CL_Mgr_IsControllerMappedToClient(iVar7,(LocalClientNum_t *)&local_res8);
-    if ((bVar3) && (bVar3 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar7), !bVar3)) {
+    bVar3 = CL_Mgr_IsControllerMappedToClient(iVar6,(LocalClientNum_t *)&local_res8);
+    if ((bVar3) && (bVar3 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar6), !bVar3)) {
       return 0;
     }
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 8);
-  iVar7 = CL_Mgr_GetControllerFromClient(param_2);
-  bVar3 = Live_IsSignedIn(iVar7);
+    iVar6 = iVar6 + 1;
+  } while (iVar6 < 8);
+  iVar6 = CL_Mgr_GetControllerFromClient(clientNum);
+  bVar3 = Live_IsSignedIn(iVar6);
   if (bVar3) {
-    uVar6 = Live_GetPlatformUserId(iVar7);
-    if (param_1 == (PartyData *)0x0) {
+    platformId = Live_GetPlatformUserId(iVar6);
+    if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(party)","%s");
     }
-    iVar4 = Party_FindMemberByPlatformId(param_1,uVar6);
-    if ((((iVar4 == -1) || (bVar3 = Party_IsRegisteredForVoice(param_1,iVar4), bVar3)) &&
-        (-1 < iVar4)) &&
-       ((pLVar1 = s_localTalkerInfo + iVar7, pLVar1->enabled[(int)param_1->partyId] != false &&
-        (bVar3 = CL_Mgr_IsClientActive(param_2), bVar3)))) {
+    iVar4 = Party_FindMemberByPlatformId(party,platformId);
+    if ((((iVar4 == -1) || (bVar3 = Party_IsRegisteredForVoice(party,iVar4), bVar3)) && (-1 < iVar4)
+        ) && ((pLVar1 = s_localTalkerInfo + iVar6, pLVar1->enabled[(int)party->partyId] != false &&
+              (bVar3 = CL_Mgr_IsClientActive(clientNum), bVar3)))) {
       Profile_Begin(0x1eb);
-      iVar4 = VoiceEncode_ReadLocalVoiceData(iVar7,param_3->data + 2,0x7e);
+      iVar4 = VoiceEncode_ReadLocalVoiceData(iVar6,voiceData->data + 2,0x7e);
       if (0x7e < iVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x3f3,
@@ -1244,24 +1245,24 @@ Voice_GetLocalVoiceData(PartyData *param_1,LocalClientNum_t param_2,ClientVoiceP
         Com_Printf(0x19,"Largest voice packet size is %d\n");
       }
       if (iVar4 == 0) {
-        uVar9 = 0;
+        uVar8 = 0;
       }
       else {
-        uVar9 = iVar4 + 2;
-        if (0x80 < (int)uVar9) {
+        uVar8 = iVar4 + 2;
+        if (0x80 < (int)uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x403,
                              ASSERT_TYPE_ASSERT,"(bytesWritten <= 128)","%s");
         }
       }
-      if (((int)uVar9 < 0) || (0xff < uVar9)) {
+      if (((int)uVar8 < 0) || (0xff < uVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_3->data[0] = (uchar)uVar9;
-      param_3->dataSize = uVar9;
-      if (uVar9 != 0) {
+      voiceData->data[0] = (uchar)uVar8;
+      voiceData->dataSize = uVar8;
+      if (uVar8 != 0) {
         iVar4 = 0;
         do {
           bVar3 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)&local_res8);
@@ -1273,25 +1274,25 @@ Voice_GetLocalVoiceData(PartyData *param_1,LocalClientNum_t param_2,ClientVoiceP
           iVar4 = iVar4 + 1;
         } while (iVar4 < 8);
         iVar4 = 0;
-        iVar8 = 0;
+        iVar7 = 0;
         do {
-          Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+          Party_GetXuid((PartyData *)&local_res8,(int)party);
           iVar5 = Live_GetPortForLocalXUID(local_res8);
-          if ((iVar7 != iVar5) && (bVar3 = Voice_IsMemberTalking(param_1,iVar8), bVar3)) {
+          if ((iVar6 != iVar5) && (bVar3 = Voice_IsMemberTalking(party,iVar7), bVar3)) {
             iVar4 = iVar4 + 1;
           }
-          iVar8 = iVar8 + 1;
-        } while (iVar8 < 200);
+          iVar7 = iVar7 + 1;
+        } while (iVar7 < 200);
 LAB_14281f74f:
-        iVar8 = Dvar_GetInt_Internal_DebugName
+        iVar7 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_voice_maxTalkersTransmitThreshhold,
                            "voice_maxTalkersTransmitThreshhold");
-        if (iVar4 < iVar8) {
+        if (iVar4 < iVar7) {
           iVar4 = Sys_Milliseconds();
           pLVar1->voipOutSequenceId = pLVar1->voipOutSequenceId + 1;
           uVar2 = pLVar1->voipOutSequenceId;
-          s_localTalkerInfo[iVar7].lastCaughtTalking = iVar4;
-          param_3->data[1] = (uchar)uVar2;
+          s_localTalkerInfo[iVar6].lastCaughtTalking = iVar4;
+          voiceData->data[1] = (uchar)uVar2;
         }
         else {
           bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_voice_debug,"voice_debug");
@@ -1303,21 +1304,21 @@ LAB_14281f74f:
                        "Num talkers has exceeded voice_maxTalkersTransmitThreshhold (%d). Dropping voice packet for local talker %d\n"
                       );
           }
-          uVar9 = 0;
-          param_3->dataSize = 0;
+          uVar8 = 0;
+          voiceData->dataSize = 0;
           bVar3 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_voice_updateTalkStatusWhenMaxTalkersThreshholdExceeded,
                              "voice_updateTalkStatusWhenMaxTalkersThreshholdExceeded");
           if (bVar3) {
             iVar4 = Sys_Milliseconds();
-            s_localTalkerInfo[iVar7].lastCaughtTalking = iVar4;
+            s_localTalkerInfo[iVar6].lastCaughtTalking = iVar4;
             Profile_EndInternal((double *)0x0);
             return 0;
           }
         }
       }
       Profile_EndInternal((double *)0x0);
-      return uVar9;
+      return uVar8;
     }
   }
   return 0;
@@ -1330,7 +1331,7 @@ LAB_14281f74f:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsMemberTalking(PartyData *param_1,int param_2)
+bool __cdecl Voice_IsMemberTalking(PartyData *party,int memberIndex)
 
 {
   bool bVar1;
@@ -1343,12 +1344,12 @@ bool __cdecl Voice_IsMemberTalking(PartyData *param_1,int param_2)
   XUID local_res8;
   LocalClientNum_t local_res10 [2];
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,"(party != nullptr)","%s");
   }
-  if ((uint)param_2 < 200) {
+  if ((uint)memberIndex < 200) {
     uVar7 = 0;
     uVar5 = uVar7;
     while( true ) {
@@ -1358,9 +1359,9 @@ bool __cdecl Voice_IsMemberTalking(PartyData *param_1,int param_2)
       break;
       uVar5 = (ulonglong)(iVar2 + 1U);
       if (7 < (int)(iVar2 + 1U)) {
-        bVar1 = Party_IsMemberPresent(param_1,param_2);
-        if ((bVar1) && (bVar1 = Party_IsRegisteredForVoice(param_1,param_2), bVar1)) {
-          Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+        bVar1 = Party_IsMemberPresent(party,memberIndex);
+        if ((bVar1) && (bVar1 = Party_IsRegisteredForVoice(party,memberIndex), bVar1)) {
+          Party_GetXuid((PartyData *)&local_res8,(int)party);
           iVar2 = Live_GetPortForLocalXUID(local_res8);
           if (iVar2 != -1) {
             iVar2 = s_localTalkerInfo[iVar2].lastCaughtTalking;
@@ -1369,7 +1370,7 @@ bool __cdecl Voice_IsMemberTalking(PartyData *param_1,int param_2)
           }
           pRVar4 = s_remoteTalkerDecoderInfo;
           do {
-            if (pRVar4->clientNum == param_2) {
+            if (pRVar4->clientNum == memberIndex) {
               if ((int)uVar7 == 0x7fffffff) {
                 return false;
               }
@@ -1400,7 +1401,7 @@ bool __cdecl Voice_IsMemberTalking(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsXuidTalking(PartyData *param_1,XUID param_2)
+bool __cdecl Voice_IsXuidTalking(PartyData *party,XUID xuid)
 
 {
   bool bVar1;
@@ -1412,11 +1413,11 @@ bool __cdecl Voice_IsXuidTalking(PartyData *param_1,XUID param_2)
          (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar2), bVar1))) {
     iVar2 = iVar2 + 1;
     if (7 < iVar2) {
-      iVar2 = Voice_FindUser(param_1,param_2);
+      iVar2 = Voice_FindUser(party,xuid);
       if (iVar2 < 0) {
         return false;
       }
-      bVar1 = Voice_IsMemberTalking(param_1,iVar2);
+      bVar1 = Voice_IsMemberTalking(party,iVar2);
       return bVar1;
     }
   }
@@ -1430,7 +1431,7 @@ bool __cdecl Voice_IsXuidTalking(PartyData *param_1,XUID param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsLocalClientTalking(PartyData *param_1,LocalClientNum_t param_2)
+bool __cdecl Voice_IsLocalClientTalking(PartyData *party,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1439,7 +1440,7 @@ bool __cdecl Voice_IsLocalClientTalking(PartyData *param_1,LocalClientNum_t para
   LocalClientNum_t local_res18 [2];
   undefined1 local_res20 [8];
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_2);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = Live_IsSignedIn(iVar2);
   if (!bVar1) {
     return false;
@@ -1452,11 +1453,11 @@ bool __cdecl Voice_IsLocalClientTalking(PartyData *param_1,LocalClientNum_t para
          (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar2), bVar1))) {
     iVar2 = iVar2 + 1;
     if (7 < iVar2) {
-      iVar2 = Voice_FindUser(param_1,XVar3);
+      iVar2 = Voice_FindUser(party,XVar3);
       if (iVar2 < 0) {
         return false;
       }
-      bVar1 = Voice_IsMemberTalking(param_1,iVar2);
+      bVar1 = Voice_IsMemberTalking(party,iVar2);
       return bVar1;
     }
   }
@@ -1470,7 +1471,7 @@ bool __cdecl Voice_IsLocalClientTalking(PartyData *param_1,LocalClientNum_t para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Voice_GetTalkingCount(PartyData *param_1,int param_2)
+int __cdecl Voice_GetTalkingCount(PartyData *party,int localControllerIndex)
 
 {
   bool bVar1;
@@ -1487,9 +1488,10 @@ int __cdecl Voice_GetTalkingCount(PartyData *param_1,int param_2)
     if (7 < iVar3) {
       iVar3 = 0;
       do {
-        Party_GetXuid((PartyData *)&local_res18,(int)param_1);
+        Party_GetXuid((PartyData *)&local_res18,(int)party);
         iVar2 = Live_GetPortForLocalXUID(local_res18);
-        if ((param_2 != iVar2) && (bVar1 = Voice_IsMemberTalking(param_1,iVar3), bVar1)) {
+        if ((localControllerIndex != iVar2) && (bVar1 = Voice_IsMemberTalking(party,iVar3), bVar1))
+        {
           iVar4 = iVar4 + 1;
         }
         iVar3 = iVar3 + 1;
@@ -1505,23 +1507,23 @@ int __cdecl Voice_GetTalkingCount(PartyData *param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsHeadsetPresent(int param_1)
+bool __cdecl Voice_IsHeadsetPresent(int localControllerIndex)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   LocalClientNum_t local_res10 [6];
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(localControllerIndex);
   if (!bVar1) {
     return false;
   }
-  iVar2 = 0;
-  while ((bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res10), !bVar1 ||
-         (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar2), bVar1))) {
-    iVar2 = iVar2 + 1;
-    if (7 < iVar2) {
-      return s_localTalkerInfo[param_1].microphoneAttached;
+  controllerIndex = 0;
+  while ((bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10), !bVar1 ||
+         (bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex), bVar1))) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
+      return s_localTalkerInfo[localControllerIndex].microphoneAttached;
     }
   }
   return false;
@@ -1556,14 +1558,14 @@ void __cdecl Voice_Frame(void)
 
 {
   dvar_t *pdVar1;
-  dvar_t *pdVar2;
-  byte bVar3;
-  bool bVar4;
-  byte *pbVar5;
-  SndFutz *pSVar6;
-  byte bVar7;
-  int iVar8;
-  uint uVar9;
+  dvar_t *dvar;
+  byte bVar2;
+  bool bVar3;
+  byte *pbVar4;
+  SndFutz *futzDef;
+  byte bVar5;
+  int iVar6;
+  uint id;
   
   pdVar1 = DVARBOOL_cl_voice;
   if (s_voiceSystemInitialized) {
@@ -1573,15 +1575,15 @@ void __cdecl Voice_Frame(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_voice);
-    bVar4 = (pdVar1->current).enabled;
-    if (bVar4 != s_voiceSystemEnabled) {
-      s_voiceSystemEnabled = bVar4;
-      SD_OutputEnableUserSystems(bVar4);
-      iVar8 = 0;
+    bVar3 = (pdVar1->current).enabled;
+    if (bVar3 != s_voiceSystemEnabled) {
+      s_voiceSystemEnabled = bVar3;
+      SD_OutputEnableUserSystems(bVar3);
+      iVar6 = 0;
       do {
-        VoiceEncode_FlushEncoder(iVar8);
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < 8);
+        VoiceEncode_FlushEncoder(iVar6);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < 8);
     }
     pdVar1 = DVARINT_snd_voicefutz;
     if (DVARINT_snd_voicefutz == (dvar_t *)0x0) {
@@ -1590,34 +1592,34 @@ void __cdecl Voice_Frame(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_snd_voicefutz);
-    pdVar2 = DVARINT_snd_voicefutz;
-    iVar8 = (pdVar1->current).integer;
+    dvar = DVARINT_snd_voicefutz;
+    iVar6 = (pdVar1->current).integer;
     if (DVARINT_snd_voicefutz == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x303,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_snd_voicefutz);
-    pbVar5 = (byte *)Dvar_EnumToString(pdVar2);
-    uVar9 = 0;
-    if ((pbVar5 != (byte *)0x0) && (bVar3 = *pbVar5, uVar9 = 0, bVar3 != 0)) {
-      uVar9 = 0x1505;
+    pbVar4 = (byte *)Dvar_EnumToString(dvar);
+    id = 0;
+    if ((pbVar4 != (byte *)0x0) && (bVar2 = *pbVar4, id = 0, bVar2 != 0)) {
+      id = 0x1505;
       do {
-        pbVar5 = pbVar5 + 1;
-        bVar7 = bVar3 | 0x20;
-        if (0x19 < (int)(char)bVar3 - 0x41U) {
-          bVar7 = bVar3;
+        pbVar4 = pbVar4 + 1;
+        bVar5 = bVar2 | 0x20;
+        if (0x19 < (int)(char)bVar2 - 0x41U) {
+          bVar5 = bVar2;
         }
-        uVar9 = uVar9 * 0x1003f + (int)(char)bVar7;
-        bVar3 = *pbVar5;
-      } while (bVar3 != 0);
-      if (uVar9 == 0) {
-        uVar9 = 1;
+        id = id * 0x1003f + (int)(char)bVar5;
+        bVar2 = *pbVar4;
+      } while (bVar2 != 0);
+      if (id == 0) {
+        id = 1;
       }
     }
-    pSVar6 = SND_GetFutzById(uVar9);
-    if ((pSVar6 != (SndFutz *)0x0) && (bVar4 = VoiceDecode_FutzUpdateParam(pSVar6), bVar4)) {
-      s_currentFutzIndex = iVar8;
+    futzDef = SND_GetFutzById(id);
+    if ((futzDef != (SndFutz *)0x0) && (bVar3 = VoiceDecode_FutzUpdateParam(futzDef), bVar3)) {
+      s_currentFutzIndex = iVar6;
     }
     pdVar1 = DVARFLT_voice_output_scaler;
     if (DVARFLT_voice_output_scaler == (dvar_t *)0x0) {
@@ -1638,7 +1640,7 @@ void __cdecl Voice_Frame(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsMemberMuted(PartyData *param_1,int param_2,int param_3)
+bool __cdecl Voice_IsMemberMuted(PartyData *party,int localControllerIndex,int memberIndex)
 
 {
   ClientPlatform CVar1;
@@ -1650,11 +1652,11 @@ bool __cdecl Voice_IsMemberMuted(PartyData *param_1,int param_2,int param_3)
   uint uVar7;
   XUID local_res20;
   
-  iVar4 = Party_IsMemberIndexDataAvailable(param_1,param_3);
+  iVar4 = Party_IsMemberIndexDataAvailable(party,memberIndex);
   if (iVar4 != 0) {
-    CVar1 = Party_GetMemberPlatform(param_1,param_3);
+    CVar1 = Party_GetMemberPlatform(party,memberIndex);
     CVar2 = GetClientPlatform();
-    uVar5 = Party_GetPlatformId(param_1,param_3);
+    uVar5 = Party_GetPlatformId(party,memberIndex);
     if (uVar5 != 0) {
       uVar7 = 0;
       pXVar6 = s_xb3RemoteVoiceUsers;
@@ -1673,24 +1675,25 @@ bool __cdecl Voice_IsMemberMuted(PartyData *param_1,int param_2,int param_3)
     bVar3 = false;
 LAB_142820355:
     if (CVar1 == CVar2) {
-      uVar5 = Party_GetPlatformId(param_1,param_3);
+      uVar5 = Party_GetPlatformId(party,memberIndex);
       if (bVar3) {
         return true;
       }
-      bVar3 = XB3_Privacy_GetPrivacySettingsForUser(param_2,uVar5,PERMISSION_COMMUNICATION);
+      bVar3 = XB3_Privacy_GetPrivacySettingsForUser
+                        (localControllerIndex,uVar5,PERMISSION_COMMUNICATION);
     }
     else {
-      Party_GetXuid((PartyData *)&local_res20,(int)param_1);
+      Party_GetXuid((PartyData *)&local_res20,(int)party);
       if (bVar3) {
         return true;
       }
-      bVar3 = XB3_Privacy_CanCommunicateWithCrossplayUser(param_2,local_res20);
+      bVar3 = XB3_Privacy_CanCommunicateWithCrossplayUser(localControllerIndex,local_res20);
     }
     if (bVar3 == false) {
       return true;
     }
   }
-  bVar3 = Party_IsMuted(param_1,param_3);
+  bVar3 = Party_IsMuted(party,memberIndex);
   if (bVar3) {
     return true;
   }
@@ -1704,7 +1707,7 @@ LAB_142820355:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Voice_IsMemberUnmutable(PartyData *param_1,int param_2,int param_3)
+bool __cdecl Voice_IsMemberUnmutable(PartyData *party,int localControllerIndex,int memberIndex)
 
 {
   int iVar1;
@@ -1712,8 +1715,8 @@ bool __cdecl Voice_IsMemberUnmutable(PartyData *param_1,int param_2,int param_3)
   XB3RemoteVoiceUser *pXVar3;
   uint uVar4;
   
-  iVar1 = Party_IsMemberIndexDataAvailable(param_1,param_3);
-  if ((iVar1 != 0) && (uVar2 = Party_GetPlatformId(param_1,param_3), uVar2 != 0)) {
+  iVar1 = Party_IsMemberIndexDataAvailable(party,memberIndex);
+  if ((iVar1 != 0) && (uVar2 = Party_GetPlatformId(party,memberIndex), uVar2 != 0)) {
     uVar4 = 0;
     pXVar3 = s_xb3RemoteVoiceUsers;
     do {
@@ -1737,21 +1740,21 @@ bool __cdecl Voice_IsMemberUnmutable(PartyData *param_1,int param_2,int param_3)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_MuteMember(PartyData *param_1,int param_2)
+void __cdecl Voice_MuteMember(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   XUID local_res8;
   
-  Party_SetMuted(param_1,param_2,true);
-  if (param_1 == (PartyData *)0x0) {
+  Party_SetMuted(party,clientNum,true);
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,clientNum);
   if (bVar1) {
-    Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+    Party_GetXuid((PartyData *)&local_res8,(int)party);
   }
   else {
     XUID::NullXUID();
@@ -1773,21 +1776,21 @@ void __cdecl Voice_MuteMember(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_UnmuteMember(PartyData *param_1,int param_2)
+void __cdecl Voice_UnmuteMember(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   XUID local_res8;
   
-  Party_SetMuted(param_1,param_2,false);
-  if (param_1 == (PartyData *)0x0) {
+  Party_SetMuted(party,clientNum,false);
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,clientNum);
   if (bVar1) {
-    Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+    Party_GetXuid((PartyData *)&local_res8,(int)party);
   }
   else {
     XUID::NullXUID();
@@ -1805,7 +1808,7 @@ void __cdecl Voice_UnmuteMember(PartyData *param_1,int param_2)
 
 // 142822020  Voice_Update  (voice/voice.cpp:1332)
 
-void __cdecl Voice_Update(int param_1)
+void __cdecl Voice_Update(int controllerIndex)
 
 {
   return;
@@ -1814,7 +1817,7 @@ void __cdecl Voice_Update(int param_1)
 
 // 142822030  Voice_UpdateVoiceThreshold  (voice/voice.cpp:1338)
 
-void __cdecl Voice_UpdateVoiceThreshold(float param_1)
+void __cdecl Voice_UpdateVoiceThreshold(float deltaTime)
 
 {
   return;
@@ -1830,41 +1833,41 @@ float __cdecl Voice_GetVoiceLevel(void)
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  int iVar3;
-  bool *pbVar4;
-  int iVar5;
-  undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
+  int controllerIndex;
+  bool *pbVar3;
+  int controllerIndex_00;
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [64];
   LocalClientNum_t local_res8 [2];
   undefined1 extraout_var [60];
   
-  pbVar4 = &s_localTalkerInfo[0].microphoneAttached;
-  auVar7 = ZEXT1264(ZEXT812(0));
-  iVar5 = 0;
+  pbVar3 = &s_localTalkerInfo[0].microphoneAttached;
+  auVar5 = ZEXT1264(ZEXT812(0));
+  controllerIndex_00 = 0;
   do {
-    bVar2 = Live_IsSignedIn(iVar5);
+    bVar2 = Live_IsSignedIn(controllerIndex_00);
     if (bVar2) {
-      iVar3 = 0;
+      controllerIndex = 0;
       do {
-        bVar2 = CL_Mgr_IsControllerMappedToClient(iVar3,local_res8);
+        bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
         if (bVar2) {
-          bVar2 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar3);
+          bVar2 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex);
           if (!bVar2) goto LAB_14281fb81;
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < 8);
-      if (*pbVar4 != false) {
-        auVar6._0_4_ = VoiceEncode_GetLocalVoiceRms(iVar5);
-        auVar6._4_60_ = extraout_var;
-        auVar1 = vmaxss_avx(auVar6._0_16_,auVar7._0_16_);
-        auVar7 = ZEXT1664(auVar1);
+        controllerIndex = controllerIndex + 1;
+      } while (controllerIndex < 8);
+      if (*pbVar3 != false) {
+        auVar4._0_4_ = VoiceEncode_GetLocalVoiceRms(controllerIndex_00);
+        auVar4._4_60_ = extraout_var;
+        auVar1 = vmaxss_avx(auVar4._0_16_,auVar5._0_16_);
+        auVar5 = ZEXT1664(auVar1);
       }
     }
 LAB_14281fb81:
-    iVar5 = iVar5 + 1;
-    pbVar4 = pbVar4 + 0xc;
-    if (7 < iVar5) {
-      return auVar7._0_4_;
+    controllerIndex_00 = controllerIndex_00 + 1;
+    pbVar3 = pbVar3 + 0xc;
+    if (7 < controllerIndex_00) {
+      return auVar5._0_4_;
     }
   } while( true );
 }
@@ -1894,7 +1897,7 @@ void __cdecl Voice_PlaybackStop(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_SetAllFriendFlags(PartyData *param_1)
+void __cdecl Voice_SetAllFriendFlags(PartyData *party)
 
 {
   return;
@@ -1903,17 +1906,17 @@ void __cdecl Voice_SetAllFriendFlags(PartyData *param_1)
 
 // 14281E1A0  GetXB3RemoteVoiceUser  (voice/voice.cpp:1382)
 
-XB3RemoteVoiceUser * __cdecl GetXB3RemoteVoiceUser(ulong64 param_1)
+XB3RemoteVoiceUser * __cdecl GetXB3RemoteVoiceUser(ulong64 platformId)
 
 {
   XB3RemoteVoiceUser *pXVar1;
   uint uVar2;
   
-  if (param_1 != 0) {
+  if (platformId != 0) {
     uVar2 = 0;
     pXVar1 = s_xb3RemoteVoiceUsers;
     do {
-      if (pXVar1->platformId == param_1) {
+      if (pXVar1->platformId == platformId) {
         return pXVar1;
       }
       uVar2 = uVar2 + 1;
@@ -1930,7 +1933,7 @@ XB3RemoteVoiceUser * __cdecl GetXB3RemoteVoiceUser(ulong64 param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RegisterXB3RemoteVoiceUser(PartyData *param_1,int param_2,ulong64 param_3)
+void __cdecl RegisterXB3RemoteVoiceUser(PartyData *party,int controllerIndex,ulong64 platformId)
 
 {
   uint uVar1;
@@ -1939,14 +1942,14 @@ void __cdecl RegisterXB3RemoteVoiceUser(PartyData *param_1,int param_2,ulong64 p
   XB3RemoteVoiceUser *pXVar5;
   XB3RemoteVoiceUser *pXVar2;
   
-  if (7 < (uint)param_2) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice.cpp",0x57b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 != (PartyData *)0x0) {
-    if (param_3 == 0) {
+  if (party != (PartyData *)0x0) {
+    if (platformId == 0) {
       Com_PrintError(0xe,
                      "%s: Unable to register XB3 user because platformid is 0 or party is null\n");
       return;
@@ -1955,17 +1958,17 @@ void __cdecl RegisterXB3RemoteVoiceUser(PartyData *param_1,int param_2,ulong64 p
     pXVar3 = s_xb3RemoteVoiceUsers;
     pXVar4 = pXVar2;
     while ((pXVar5 = pXVar3, pXVar3->activePartyBits == 0 ||
-           (pXVar5 = pXVar4, pXVar3->platformId != param_3))) {
+           (pXVar5 = pXVar4, pXVar3->platformId != platformId))) {
       uVar1 = (int)pXVar2 + 1;
       pXVar2 = (XB3RemoteVoiceUser *)(ulonglong)uVar1;
       pXVar3 = pXVar3 + 1;
       pXVar4 = pXVar5;
       if (199 < uVar1) {
         if (pXVar5 != (XB3RemoteVoiceUser *)0x0) {
-          pXVar5->platformId = param_3;
+          pXVar5->platformId = platformId;
           pXVar5->isGloballyMuted = false;
-          pXVar5->activePartyBits = '\x01' << ((byte)param_1->partyId & 0x1f);
-          XB3_Privacy_BeginFetchMuteList(param_2);
+          pXVar5->activePartyBits = '\x01' << ((byte)party->partyId & 0x1f);
+          XB3_Privacy_BeginFetchMuteList(controllerIndex);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1973,7 +1976,7 @@ void __cdecl RegisterXB3RemoteVoiceUser(PartyData *param_1,int param_2,ulong64 p
                            ASSERT_TYPE_ASSERT,"(vacantRemoteUser)","%s");
       }
     }
-    pXVar3->activePartyBits = pXVar3->activePartyBits | (byte)(1 << (param_1->partyId & 0x1f));
+    pXVar3->activePartyBits = pXVar3->activePartyBits | (byte)(1 << (party->partyId & 0x1f));
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2003,16 +2006,16 @@ void __cdecl Voice_ClearXB3MuteList(void)
 
 // 142822040  Voice_XB3MutePlayer  (voice/voice.cpp:1468)
 
-void __cdecl Voice_XB3MutePlayer(ulong64 param_1)
+void __cdecl Voice_XB3MutePlayer(ulong64 platformId)
 
 {
   XB3RemoteVoiceUser *pXVar1;
   uint uVar2;
   
-  if (param_1 != 0) {
+  if (platformId != 0) {
     uVar2 = 0;
     pXVar1 = s_xb3RemoteVoiceUsers;
-    while (pXVar1->platformId != param_1) {
+    while (pXVar1->platformId != platformId) {
       uVar2 = uVar2 + 1;
       pXVar1 = pXVar1 + 1;
       if (199 < uVar2) {
@@ -2027,17 +2030,17 @@ void __cdecl Voice_XB3MutePlayer(ulong64 param_1)
 
 // 1428206A0  Voice_IsXB3GloballyMuted  (voice/voice.cpp:1479)
 
-bool __cdecl Voice_IsXB3GloballyMuted(ulong64 param_1)
+bool __cdecl Voice_IsXB3GloballyMuted(ulong64 platformId)
 
 {
   XB3RemoteVoiceUser *pXVar1;
   uint uVar2;
   
-  if (param_1 != 0) {
+  if (platformId != 0) {
     uVar2 = 0;
     pXVar1 = s_xb3RemoteVoiceUsers;
     do {
-      if (pXVar1->platformId == param_1) {
+      if (pXVar1->platformId == platformId) {
         return pXVar1->isGloballyMuted;
       }
       uVar2 = uVar2 + 1;
@@ -2066,82 +2069,82 @@ bool __cdecl Voice_IsXB3GloballyMuted(ulong64 param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Voice_DrawDebug(LocalClientNum_t param_1)
+void __cdecl Voice_DrawDebug(LocalClientNum_t localClientNum)
 
 {
   GfxFont *pGVar1;
   int iVar2;
   int iVar3;
-  uint uVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  char *pcVar9;
+  uint decoderIndex;
+  ScreenPlacement *scrPlace;
+  float fVar4;
+  float xScale;
+  float x;
+  char *pcVar5;
   
   pGVar1 = cls.smallDevFont;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar5 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
         iVar2 = 0x7f;
-        pcVar9 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        pcVar5 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
         iVar2 = 0x82;
-        pcVar9 = "Unsupported activeScreenPlacementMode";
+        pcVar5 = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar9);
+                         ASSERT_TYPE_ASSERT,"",pcVar5);
     }
-    pSVar5 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  fVar8 = (pSVar5->virtualViewableMin).v[0];
-  fVar6 = (pSVar5->virtualViewableMin).v[1];
-  pcVar9 = va("Largest packet: %d bytes");
-  fVar7 = 0.55;
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,0.55,0.55,pcVar9,&colorWhite,5,pGVar1);
-  fVar6 = fVar6 + (float)iVar2;
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,"Encode time",&colorWhite,5,
+  x = (scrPlace->virtualViewableMin).v[0];
+  fVar4 = (scrPlace->virtualViewableMin).v[1];
+  pcVar5 = va("Largest packet: %d bytes");
+  xScale = 0.55;
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,0.55,0.55,pcVar5,&colorWhite,5,pGVar1);
+  fVar4 = fVar4 + (float)iVar2;
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,"Encode time",&colorWhite,5,
                            cls.smallDevFont);
   pGVar1 = cls.smallDevFont;
-  fVar6 = fVar6 + (float)iVar2;
+  fVar4 = fVar4 + (float)iVar2;
   VoiceEncode_GetAverageEncodeTime();
-  pcVar9 = va("  Avg: %lluus");
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,pcVar9,&colorWhite,5,pGVar1);
+  pcVar5 = va("  Avg: %lluus");
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,pcVar5,&colorWhite,5,pGVar1);
   pGVar1 = cls.smallDevFont;
-  fVar6 = fVar6 + (float)iVar2;
+  fVar4 = fVar4 + (float)iVar2;
   VoiceEncode_GetMaxEncodeTime();
-  pcVar9 = va("  Max: %lluus");
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,pcVar9,&colorWhite,5,pGVar1);
-  fVar6 = (float)iVar2 + fVar6 + 10.0;
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,"Local Talkers",&colorWhite,5,
+  pcVar5 = va("  Max: %lluus");
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,pcVar5,&colorWhite,5,pGVar1);
+  fVar4 = (float)iVar2 + fVar4 + 10.0;
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,"Local Talkers",&colorWhite,5,
                            cls.smallDevFont);
-  uVar4 = 0;
-  fVar6 = fVar6 + (float)iVar2;
+  decoderIndex = 0;
+  fVar4 = fVar4 + (float)iVar2;
   iVar2 = 0;
   do {
     pGVar1 = cls.smallDevFont;
     VoiceEncode_GetLocalVoiceBufferUsage(iVar2);
-    pcVar9 = va("  %d) Allocated: %s, Packet count: %d");
-    iVar3 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,pcVar9,&colorWhite,5,pGVar1);
+    pcVar5 = va("  %d) Allocated: %s, Packet count: %d");
+    iVar3 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,pcVar5,&colorWhite,5,pGVar1);
     iVar2 = iVar2 + 1;
-    fVar6 = fVar6 + (float)iVar3;
+    fVar4 = fVar4 + (float)iVar3;
   } while (iVar2 < 8);
-  iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,"Remote Talkers",&colorWhite,5,
+  iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,"Remote Talkers",&colorWhite,5,
                            cls.smallDevFont);
-  fVar6 = fVar6 + (float)iVar2;
+  fVar4 = fVar4 + (float)iVar2;
   do {
     pGVar1 = cls.smallDevFont;
-    VoiceDecode_GetLocalVoiceBufferUsage(uVar4);
-    pcVar9 = va("  %d) packet count: %d");
-    iVar2 = CG_DrawDevString(pSVar5,fVar8,fVar6,fVar7,fVar7,pcVar9,&colorWhite,5,pGVar1);
-    uVar4 = uVar4 + 1;
-    fVar6 = fVar6 + (float)iVar2;
-  } while ((int)uVar4 < 5);
+    VoiceDecode_GetLocalVoiceBufferUsage(decoderIndex);
+    pcVar5 = va("  %d) packet count: %d");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar4,xScale,xScale,pcVar5,&colorWhite,5,pGVar1);
+    decoderIndex = decoderIndex + 1;
+    fVar4 = fVar4 + (float)iVar2;
+  } while ((int)decoderIndex < 5);
   return;
 }
 

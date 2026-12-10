@@ -26,24 +26,24 @@ void __cdecl _dynamic_initializer_for__s_modifiedLinkWeights__(void)
 
 // 140D604E0  Nav_SetLinkDatToDefault  (game/nav_link.cpp:61)
 
-void __cdecl Nav_SetLinkDatToDefault(LinkDat *param_1)
+void __cdecl Nav_SetLinkDatToDefault(LinkDat *pLinkDat)
 
 {
-  if (param_1 == (LinkDat *)0x0) {
+  if (pLinkDat == (LinkDat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"( pLinkDat )","%s");
   }
-  param_1->m_layerMask = 0xffffffff;
-  param_1->m_userData = 0;
-  param_1->m_type = CUSTOM_LINK;
-  param_1->m_bidirectional = false;
-  param_1->m_stopToUseLink = false;
-  param_1->m_penaltyMult = 1.0;
-  param_1->m_maxSnapDist = 1.0;
-  param_1->m_mayUseDist = 6.0;
-  param_1->m_mustUseDist = 0.0;
-  (param_1->m_flowTune).m_maxSimultaneous = 1;
+  pLinkDat->m_layerMask = 0xffffffff;
+  pLinkDat->m_userData = 0;
+  pLinkDat->m_type = CUSTOM_LINK;
+  pLinkDat->m_bidirectional = false;
+  pLinkDat->m_stopToUseLink = false;
+  pLinkDat->m_penaltyMult = 1.0;
+  pLinkDat->m_maxSnapDist = 1.0;
+  pLinkDat->m_mayUseDist = 6.0;
+  pLinkDat->m_mustUseDist = 0.0;
+  (pLinkDat->m_flowTune).m_maxSimultaneous = 1;
   return;
 }
 
@@ -53,17 +53,17 @@ void __cdecl Nav_SetLinkDatToDefault(LinkDat *param_1)
 // global s_NavLinkUniquifier 14ad9eef8 HighGlobal uint (4)
 
 nav_link_s * __cdecl
-Nav_CreateLink(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,scr_string_t param_4,int param_5
-              ,LinkDat *param_6)
+Nav_CreateLink(nav_space_s *pSpace,vec3_t *start,vec3_t *end,scr_string_t name,int id,
+              LinkDat *linkDat)
 
 {
-  nav_link_s *this;
-  LinkHandle *pLVar1;
+  nav_link_s *pLink;
+  LinkHandle *rhs;
   Vector3 local_40;
   Vector3 local_30;
   LinkHandle local_20;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -74,32 +74,32 @@ Nav_CreateLink(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,scr_string_t
                        ASSERT_TYPE_ASSERT,"",
                        "exceeded max number of links (%d). (arbitrary limit. see code to raise.)");
   }
-  local_30.m_x = param_2->v[0];
-  local_30.m_y = param_2->v[1];
-  local_30.m_z = param_2->v[2];
-  local_40.m_x = param_3->v[0];
-  local_40.m_y = param_3->v[1];
-  local_40.m_z = param_3->v[2];
-  this = Nav_AllocLink();
-  if (this == (nav_link_s *)0x0) {
+  local_30.m_x = start->v[0];
+  local_30.m_y = start->v[1];
+  local_30.m_z = start->v[2];
+  local_40.m_x = end->v[0];
+  local_40.m_y = end->v[1];
+  local_40.m_z = end->v[2];
+  pLink = Nav_AllocLink();
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( pLink )","%s");
   }
-  pLVar1 = bfx::CreateLink(&local_20,&param_1->hSpace,&local_30,&local_40,param_6);
-  bfx::LinkHandle::operator=(&this->hLink,pLVar1);
+  rhs = bfx::CreateLink(&local_20,&pSpace->hSpace,&local_30,&local_40,linkDat);
+  bfx::LinkHandle::operator=(&pLink->hLink,rhs);
   bfx::LinkHandle::~LinkHandle(&local_20);
-  Scr_SetString(&this->name,param_4);
-  if (param_5 < 0) {
-    param_5 = s_NavLinkUniquifier;
+  Scr_SetString(&pLink->name,name);
+  if (id < 0) {
+    id = s_NavLinkUniquifier;
     s_NavLinkUniquifier = s_NavLinkUniquifier + 1;
   }
-  this->id = param_5;
-  this->pNext = (nav_link_s *)0x0;
-  this->pPrev = (nav_link_s *)0x0;
-  Nav_AddLinkToSpace(param_1,this);
-  Nav_ClearCachedData(param_1);
-  return this;
+  pLink->id = id;
+  pLink->pNext = (nav_link_s *)0x0;
+  pLink->pPrev = (nav_link_s *)0x0;
+  Nav_AddLinkToSpace(pSpace,pLink);
+  Nav_ClearCachedData(pSpace);
+  return pLink;
 }
 
 
@@ -108,17 +108,17 @@ Nav_CreateLink(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,scr_string_t
 // global s_NavLinkUniquifier 14ad9eef8 HighGlobal uint (4)
 
 nav_link_s * __cdecl
-Nav_CreateLinkStrip(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-                   vec3_t *param_5,scr_string_t param_6,int param_7,LinkDat *param_8)
+Nav_CreateLinkStrip(nav_space_s *pSpace,vec3_t *startPt1,vec3_t *startPt2,vec3_t *endPt1,
+                   vec3_t *endPt2,scr_string_t name,int id,LinkDat *linkData)
 
 {
-  nav_link_s *this;
-  LinkHandle *pLVar1;
+  nav_link_s *pLink;
+  LinkHandle *rhs;
   LinkHandle local_50;
   LineSegment local_40;
   LineSegment local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -129,38 +129,38 @@ Nav_CreateLinkStrip(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
                        ASSERT_TYPE_ASSERT,"",
                        "exceeded max number of links (%d). (arbitrary limit. see code to raise.)");
   }
-  local_28.m_v0.m_x = param_2->v[0];
-  local_28.m_v0.m_y = param_2->v[1];
-  local_28.m_v0.m_z = param_2->v[2];
-  local_28.m_v1.m_x = param_3->v[0];
-  local_28.m_v1.m_y = param_3->v[1];
-  local_28.m_v1.m_z = param_3->v[2];
-  local_40.m_v0.m_x = param_4->v[0];
-  local_40.m_v0.m_y = param_4->v[1];
-  local_40.m_v0.m_z = param_4->v[2];
-  local_40.m_v1.m_x = param_5->v[0];
-  local_40.m_v1.m_y = param_5->v[1];
-  local_40.m_v1.m_z = param_5->v[2];
-  this = Nav_AllocLink();
-  if (this == (nav_link_s *)0x0) {
+  local_28.m_v0.m_x = startPt1->v[0];
+  local_28.m_v0.m_y = startPt1->v[1];
+  local_28.m_v0.m_z = startPt1->v[2];
+  local_28.m_v1.m_x = startPt2->v[0];
+  local_28.m_v1.m_y = startPt2->v[1];
+  local_28.m_v1.m_z = startPt2->v[2];
+  local_40.m_v0.m_x = endPt1->v[0];
+  local_40.m_v0.m_y = endPt1->v[1];
+  local_40.m_v0.m_z = endPt1->v[2];
+  local_40.m_v1.m_x = endPt2->v[0];
+  local_40.m_v1.m_y = endPt2->v[1];
+  local_40.m_v1.m_z = endPt2->v[2];
+  pLink = Nav_AllocLink();
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"( pLink )","%s");
   }
-  pLVar1 = bfx::CreateLinkStrip(&local_50,&param_1->hSpace,&local_28,&local_40,param_8);
-  bfx::LinkHandle::operator=(&this->hLink,pLVar1);
+  rhs = bfx::CreateLinkStrip(&local_50,&pSpace->hSpace,&local_28,&local_40,linkData);
+  bfx::LinkHandle::operator=(&pLink->hLink,rhs);
   bfx::LinkHandle::~LinkHandle(&local_50);
-  Scr_SetString(&this->name,param_6);
-  if (param_7 < 0) {
-    param_7 = s_NavLinkUniquifier;
+  Scr_SetString(&pLink->name,name);
+  if (id < 0) {
+    id = s_NavLinkUniquifier;
     s_NavLinkUniquifier = s_NavLinkUniquifier + 1;
   }
-  this->id = param_7;
-  this->pNext = (nav_link_s *)0x0;
-  this->pPrev = (nav_link_s *)0x0;
-  Nav_AddLinkToSpace(param_1,this);
-  Nav_ClearCachedData(param_1);
-  return this;
+  pLink->id = id;
+  pLink->pNext = (nav_link_s *)0x0;
+  pLink->pPrev = (nav_link_s *)0x0;
+  Nav_AddLinkToSpace(pSpace,pLink);
+  Nav_ClearCachedData(pSpace);
+  return pLink;
 }
 
 
@@ -177,7 +177,7 @@ void __cdecl Nav_RemoveInvalidLinkWeights(void)
   undefined4 *puVar5;
   fixed_vector<ModifiedLinkWeight,64,0> *pfVar6;
   fixed_vector<ModifiedLinkWeight,64,0> *this;
-  LinkHandle *this_00;
+  LinkHandle *rhs;
   
   this = &s_modifiedLinkWeights;
   if (s_modifiedLinkWeights._1792_8_ * 0x1c != 0) {
@@ -224,10 +224,10 @@ void __cdecl Nav_RemoveInvalidLinkWeights(void)
                  (&s_modifiedLinkWeights.field_0x0 + ((longlong)puVar4 / 0x1c) * 0x1c);
         }
         bfx::LinkHandle::~LinkHandle((LinkHandle *)this);
-        this_00 = (LinkHandle *)&this->field_0x1c;
+        rhs = (LinkHandle *)&this->field_0x1c;
         pfVar6 = (fixed_vector<ModifiedLinkWeight,64,0> *)
                  (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c);
-        if ((fixed_vector<ModifiedLinkWeight,64,0> *)this_00 == this) {
+        if ((fixed_vector<ModifiedLinkWeight,64,0> *)rhs == this) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
@@ -237,22 +237,22 @@ void __cdecl Nav_RemoveInvalidLinkWeights(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        if (pfVar6 < this_00) {
+        if (pfVar6 < rhs) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
         }
-        if (this_00 < pfVar6) {
+        if (rhs < pfVar6) {
           puVar5 = (undefined4 *)&this->field_0x14;
           do {
-            bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar5 + -5),this_00);
+            bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar5 + -5),rhs);
             puVar5[-1] = puVar5[6];
             *puVar5 = puVar5[7];
             puVar5[1] = puVar5[8];
-            bfx::LinkHandle::~LinkHandle(this_00);
-            this_00 = (LinkHandle *)((longlong)&this_00[1].m_pSpace + 4);
+            bfx::LinkHandle::~LinkHandle(rhs);
+            rhs = (LinkHandle *)((longlong)&rhs[1].m_pSpace + 4);
             puVar5 = puVar5 + 7;
-          } while (this_00 < pfVar6);
+          } while (rhs < pfVar6);
         }
         s_modifiedLinkWeights._1792_8_ = s_modifiedLinkWeights._1792_8_ + -1;
       }
@@ -265,29 +265,29 @@ void __cdecl Nav_RemoveInvalidLinkWeights(void)
 
 // 140D5E3F0  Nav_DestroyLink  (game/nav_link.cpp:166)
 
-void __cdecl Nav_DestroyLink(nav_link_s *param_1)
+void __cdecl Nav_DestroyLink(nav_link_s *pLink)
 
 {
-  nav_space_s *pnVar1;
+  nav_space_s *pSpace;
   
-  if (param_1 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( pLink )","%s");
   }
-  bfx::DestroyLink(&param_1->hLink);
-  bfx::LinkHandle::Release(&param_1->hLink);
-  if (param_1->pSpace == (nav_space_s *)0x0) {
+  bfx::DestroyLink(&pLink->hLink);
+  bfx::LinkHandle::Release(&pLink->hLink);
+  if (pLink->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"( pLink->pSpace )","%s");
   }
-  pnVar1 = param_1->pSpace;
-  Nav_RemoveLinkFromSpace(pnVar1,param_1);
-  param_1->pSpace = (nav_space_s *)0x0;
-  Scr_SetString(&param_1->name,0);
-  Nav_FreeLink(param_1);
-  Nav_ClearCachedData(pnVar1);
+  pSpace = pLink->pSpace;
+  Nav_RemoveLinkFromSpace(pSpace,pLink);
+  pLink->pSpace = (nav_space_s *)0x0;
+  Scr_SetString(&pLink->name,0);
+  Nav_FreeLink(pLink);
+  Nav_ClearCachedData(pSpace);
   Nav_RemoveInvalidLinkWeights();
   return;
 }
@@ -296,41 +296,41 @@ void __cdecl Nav_DestroyLink(nav_link_s *param_1)
 // 140D5E500  Nav_DestroyLinkByName  (game/nav_link.cpp:190)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-void __cdecl Nav_DestroyLinkByName(scr_string_t param_1)
+void __cdecl Nav_DestroyLinkByName(scr_string_t linkName)
 
 {
-  nav_link_s *this;
+  nav_link_s *pLink;
   short sVar1;
-  nav_space_s *pnVar2;
-  int iVar3;
+  nav_space_s *pSpace;
+  int iVar2;
   
-  iVar3 = (int)g_NavData.linkPoolInfo.firstUsed;
-  if (-1 < iVar3) {
+  iVar2 = (int)g_NavData.linkPoolInfo.firstUsed;
+  if (-1 < iVar2) {
     do {
-      sVar1 = g_NavData.links[iVar3].nextIdx;
-      if (g_NavData.links[iVar3].name == param_1) {
-        this = g_NavData.links + iVar3;
-        if (this == (nav_link_s *)0x0) {
+      sVar1 = g_NavData.links[iVar2].nextIdx;
+      if (g_NavData.links[iVar2].name == linkName) {
+        pLink = g_NavData.links + iVar2;
+        if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xa7,
                              ASSERT_TYPE_ASSERT,"( pLink )","%s");
         }
-        bfx::DestroyLink(&this->hLink);
-        bfx::LinkHandle::Release(&this->hLink);
-        if (g_NavData.links[iVar3].pSpace == (nav_space_s *)0x0) {
+        bfx::DestroyLink(&pLink->hLink);
+        bfx::LinkHandle::Release(&pLink->hLink);
+        if (g_NavData.links[iVar2].pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xac,
                              ASSERT_TYPE_ASSERT,"( pLink->pSpace )","%s");
         }
-        pnVar2 = g_NavData.links[iVar3].pSpace;
-        Nav_RemoveLinkFromSpace(pnVar2,this);
-        g_NavData.links[iVar3].pSpace = (nav_space_s *)0x0;
-        Scr_SetString(&g_NavData.links[iVar3].name,0);
-        Nav_FreeLink(this);
-        Nav_ClearCachedData(pnVar2);
+        pSpace = g_NavData.links[iVar2].pSpace;
+        Nav_RemoveLinkFromSpace(pSpace,pLink);
+        g_NavData.links[iVar2].pSpace = (nav_space_s *)0x0;
+        Scr_SetString(&g_NavData.links[iVar2].name,0);
+        Nav_FreeLink(pLink);
+        Nav_ClearCachedData(pSpace);
         Nav_RemoveInvalidLinkWeights();
       }
-      iVar3 = (int)sVar1;
+      iVar2 = (int)sVar1;
     } while (-1 < sVar1);
   }
   return;
@@ -340,53 +340,53 @@ void __cdecl Nav_DestroyLinkByName(scr_string_t param_1)
 // 140D5E6B0  Nav_DestroyLinkByNode  (game/nav_link.cpp:209)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-void __cdecl Nav_DestroyLinkByNode(pathnode_t *param_1)
+void __cdecl Nav_DestroyLinkByNode(pathnode_t *node)
 
 {
-  nav_link_s *this;
-  ushort uVar1;
-  short sVar2;
-  bool bVar3;
+  nav_link_s *pLink;
+  ushort index;
+  short sVar1;
+  bool bVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  LinkDat *pLVar6;
-  pathnode_t *ppVar7;
+  LinkDat *pLVar5;
+  pathnode_t *ppVar6;
   LinkDat local_68;
   
-  iVar4 = (int)g_NavData.linkPoolInfo.firstUsed;
-  if (-1 < iVar4) {
+  iVar3 = (int)g_NavData.linkPoolInfo.firstUsed;
+  if (-1 < iVar3) {
     do {
-      this = g_NavData.links + iVar4;
-      if (this == (nav_link_s *)0x0) {
+      pLink = g_NavData.links + iVar3;
+      if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2bd,
                            ASSERT_TYPE_ASSERT,"( phLink )","%s");
       }
-      bVar3 = bfx::LinkHandle::IsValid(&this->hLink);
-      if (bVar3) {
-        pLVar6 = bfx::LinkHandle::GetLinkDat(&this->hLink,&local_68);
-        uVar1 = (ushort)pLVar6->m_userData;
-        if (uVar1 == 0xffff) goto LAB_140d5e7ac;
-        iVar5 = Path_NodeCount();
-        if (iVar5 <= (int)(uint)uVar1) {
+      bVar2 = bfx::LinkHandle::IsValid(&pLink->hLink);
+      if (bVar2) {
+        pLVar5 = bfx::LinkHandle::GetLinkDat(&pLink->hLink,&local_68);
+        index = (ushort)pLVar5->m_userData;
+        if (index == 0xffff) goto LAB_140d5e7ac;
+        iVar4 = Path_NodeCount();
+        if (iVar4 <= (int)(uint)index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x102,
                              ASSERT_TYPE_ASSERT,
                              "( ( pathNodeIndex == 0xffff || pathNodeIndex < Path_NodeCount() ) )",
                              "( pathNodeIndex ) = %i");
         }
-        ppVar7 = Path_ConvertIndexToNode(uVar1);
+        ppVar6 = Path_ConvertIndexToNode(index);
       }
       else {
 LAB_140d5e7ac:
-        ppVar7 = (pathnode_t *)0x0;
+        ppVar6 = (pathnode_t *)0x0;
       }
-      sVar2 = g_NavData.links[iVar4].nextIdx;
-      if (ppVar7 == param_1) {
-        Nav_DestroyLink(this);
+      sVar1 = g_NavData.links[iVar3].nextIdx;
+      if (ppVar6 == node) {
+        Nav_DestroyLink(pLink);
       }
-      iVar4 = (int)sVar2;
-    } while (-1 < sVar2);
+      iVar3 = (int)sVar1;
+    } while (-1 < sVar1);
   }
   return;
 }
@@ -394,14 +394,14 @@ LAB_140d5e7ac:
 
 // 140D5DAF0  Nav_ConstructLinkUserData  (game/nav_link.cpp:244)
 
-ulong64 __cdecl Nav_ConstructLinkUserData(ushort param_1,ushort param_2)
+ulong64 __cdecl Nav_ConstructLinkUserData(ushort startPathNodeIndex,ushort endPathNodeIndex)
 
 {
   int iVar1;
   
-  if (param_1 != 0xffff) {
+  if (startPathNodeIndex != 0xffff) {
     iVar1 = Path_NodeCount();
-    if (iVar1 <= (int)(uint)param_1) {
+    if (iVar1 <= (int)(uint)startPathNodeIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xf5,
                          ASSERT_TYPE_ASSERT,
@@ -409,9 +409,9 @@ ulong64 __cdecl Nav_ConstructLinkUserData(ushort param_1,ushort param_2)
                          ,"( startPathNodeIndex ) = %i");
     }
   }
-  if (param_2 != 0xffff) {
+  if (endPathNodeIndex != 0xffff) {
     iVar1 = Path_NodeCount();
-    if (iVar1 <= (int)(uint)param_2) {
+    if (iVar1 <= (int)(uint)endPathNodeIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0xf6,
                          ASSERT_TYPE_ASSERT,
@@ -419,46 +419,46 @@ ulong64 __cdecl Nav_ConstructLinkUserData(ushort param_1,ushort param_2)
                          ,"( endPathNodeIndex ) = %i");
     }
   }
-  return (ulonglong)param_2 << 0x20 | (ulonglong)param_1;
+  return (ulonglong)endPathNodeIndex << 0x20 | (ulonglong)startPathNodeIndex;
 }
 
 
 // 140D5D350  GetStartNodeFromUserData  (game/nav_link.cpp:256)
 
-ushort __cdecl GetStartNodeFromUserData(ulong64 param_1)
+ushort __cdecl GetStartNodeFromUserData(ulong64 userData)
 
 {
   int iVar1;
   
-  if ((ushort)param_1 == 0xffff) {
+  if ((ushort)userData == 0xffff) {
     return 0xffff;
   }
   iVar1 = Path_NodeCount();
-  if (iVar1 <= (int)((uint)param_1 & 0xffff)) {
+  if (iVar1 <= (int)((uint)userData & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x102,
                        ASSERT_TYPE_ASSERT,
                        "( ( pathNodeIndex == 0xffff || pathNodeIndex < Path_NodeCount() ) )",
                        "( pathNodeIndex ) = %i");
   }
-  return (ushort)param_1;
+  return (ushort)userData;
 }
 
 
 // 140D5D2C0  GetEndNodeFromUserData  (game/nav_link.cpp:263)
 
-ushort __cdecl GetEndNodeFromUserData(ulong64 param_1)
+ushort __cdecl GetEndNodeFromUserData(ulong64 userData)
 
 {
   int iVar1;
   ushort uVar2;
   
-  uVar2 = (ushort)(param_1 >> 0x20);
+  uVar2 = (ushort)(userData >> 0x20);
   if (uVar2 == 0xffff) {
     return 0xffff;
   }
   iVar1 = Path_NodeCount();
-  if (iVar1 <= (int)((uint)(param_1 >> 0x20) & 0xffff)) {
+  if (iVar1 <= (int)((uint)(userData >> 0x20) & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x109,
                        ASSERT_TYPE_ASSERT,
@@ -617,36 +617,36 @@ void __cdecl Nav_SetupNavLinks(void)
 
 {
   scr_string_t sVar1;
-  vec3_t *pvVar2;
-  pathlink_s *ppVar3;
-  bool bVar4;
+  vec3_t *targetPos;
+  pathlink_s *ppVar2;
+  bool bVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
+  ushort uVar8;
   ushort uVar9;
   ushort uVar10;
-  ushort uVar11;
-  uint uVar12;
+  uint uVar11;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  char *pcVar15;
+  char *pcVar14;
+  pathnode_t *ppVar15;
   pathnode_t *ppVar16;
-  pathnode_t *ppVar17;
-  longlong lVar18;
-  SpaceHandle SVar19;
-  gentity_s *pgVar20;
-  nav_space_s *pnVar21;
-  nav_link_s *this;
-  LinkHandle *pLVar22;
-  uchar *puVar23;
-  ulonglong uVar24;
-  uint uVar25;
+  longlong lVar17;
+  SpaceHandle SVar18;
+  gentity_s *pEnt;
+  nav_space_s *pnVar19;
+  nav_link_s *pLink;
+  LinkHandle *rhs;
+  uchar *puVar20;
+  ulonglong uVar21;
+  uint uVar22;
+  float probeDistance;
+  float fVar24;
+  float fVar25;
+  float fVar26;
   float fVar27;
-  float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
   undefined1 auStackY_218 [32];
   ushort local_1d6;
   int local_1d4;
@@ -670,7 +670,7 @@ void __cdecl Nav_SetupNavLinks(void)
   vec3_t local_e8;
   PathSpec local_d8;
   ulonglong local_88;
-  ulonglong uVar26;
+  ulonglong uVar23;
   
   local_160 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_218;
@@ -678,11 +678,11 @@ void __cdecl Nav_SetupNavLinks(void)
   local_1c8._24_4_ = 0xffffffff;
   bfx::GetScale();
   bfx::GetScale();
-  fVar31 = 0.0;
+  fVar27 = 0.0;
   local_198 = 0.0;
-  bVar4 = g_NavData.numLinkData < 1;
-  bVar7 = Nav_MeshLoaded();
-  if (!bVar7) {
+  bVar3 = g_NavData.numLinkData < 1;
+  bVar6 = Nav_MeshLoaded();
+  if (!bVar6) {
     return;
   }
   local_1c8._0_4_ = 0xffffffff;
@@ -692,66 +692,66 @@ void __cdecl Nav_SetupNavLinks(void)
   local_1c8._28_16_ = ___xmm_0000000040c000003f8000003f800000;
   local_1c8._8_8_ = 0;
   local_19c = 1;
-  if (bVar4) goto LAB_140d60820;
-  bVar7 = Com_GameMode_SupportsFeature(BOTS);
-  if (bVar7) {
-    pcVar15 = Nav_GetMapName();
-    bVar7 = Com_IsCpMap(pcVar15);
-    if (bVar7) goto LAB_140d6067b;
-    bVar7 = true;
+  if (bVar3) goto LAB_140d60820;
+  bVar6 = Com_GameMode_SupportsFeature(BOTS);
+  if (bVar6) {
+    pcVar14 = Nav_GetMapName();
+    bVar6 = Com_IsCpMap(pcVar14);
+    if (bVar6) goto LAB_140d6067b;
+    bVar6 = true;
   }
   else {
 LAB_140d6067b:
-    bVar7 = false;
+    bVar6 = false;
   }
   local_1d4 = 0;
   if (0 < g_NavData.numLinkData) {
     local_190 = g_NavData.linkCreationData;
-    fVar30 = 3.0;
-    fVar27 = 256.0;
-    fVar29 = 1.0;
-    fVar28 = 1024.0;
+    fVar26 = 3.0;
+    probeDistance = 256.0;
+    fVar25 = 1.0;
+    fVar24 = 1024.0;
 LAB_140d606d5:
-    pvVar2 = (vec3_t *)*local_190;
-    uVar25 = *(uint *)(pvVar2 + 5);
-    if (uVar25 == 0) {
-      vtos(pvVar2 + 2);
-      vtos(pvVar2);
-      pcVar15 = 
+    targetPos = (vec3_t *)*local_190;
+    uVar22 = *(uint *)(targetPos + 5);
+    if (uVar22 == 0) {
+      vtos(targetPos + 2);
+      vtos(targetPos);
+      pcVar14 = 
       "Attempting to create nav link that nobody can use! Start node pos: %s, end node pos: %s. Skipping creation of link.\n"
       ;
 LAB_140d607d6:
-      Com_PrintError(0x12,pcVar15);
+      Com_PrintError(0x12,pcVar14);
     }
     else {
-      bVar8 = Com_GameMode_SupportsFeature(BOTS);
-      if ((bVar8) && ((uVar25 & 1) != 0)) {
-        pcVar15 = SL_ConvertToString((scr_string_t)pvVar2[4].v[0]);
-        uVar12 = Bot_AnimscriptToLinkMask(pcVar15);
-        uVar25 = uVar25 | uVar12;
+      bVar7 = Com_GameMode_SupportsFeature(BOTS);
+      if ((bVar7) && ((uVar22 & 1) != 0)) {
+        pcVar14 = SL_ConvertToString((scr_string_t)targetPos[4].v[0]);
+        uVar11 = Bot_AnimscriptToLinkMask(pcVar14);
+        uVar22 = uVar22 | uVar11;
       }
-      bVar8 = LOSPrecomputeSystem::IsSystemEnabled(&g_losPrecomputeData);
-      if ((bVar8) || (((uint)pvVar2[5].v[0] & 0x800) == 0)) {
-        local_1c8[0x10] = *(bool *)((longlong)pvVar2 + 0x44);
-        local_1c8._24_4_ = uVar25;
-        local_1c8._20_4_ = uVar25;
-        if (bVar7) {
-          local_1c8._28_4_ = fVar30 * *(float *)((longlong)pvVar2 + 0x40);
+      bVar7 = LOSPrecomputeSystem::IsSystemEnabled(&g_losPrecomputeData);
+      if ((bVar7) || (((uint)targetPos[5].v[0] & 0x800) == 0)) {
+        local_1c8[0x10] = *(bool *)((longlong)targetPos + 0x44);
+        local_1c8._24_4_ = uVar22;
+        local_1c8._20_4_ = uVar22;
+        if (bVar6) {
+          local_1c8._28_4_ = fVar26 * *(float *)((longlong)targetPos + 0x40);
           local_19c = 1;
         }
         else {
-          local_1c8._28_4_ = *(float *)((longlong)pvVar2 + 0x40);
+          local_1c8._28_4_ = *(float *)((longlong)targetPos + 0x40);
         }
-        sVar1 = *(scr_string_t *)((longlong)pvVar2 + 0x34);
-        uVar9 = 0;
-        iVar13 = Path_NodeCount();
-        if (0 < iVar13) {
+        sVar1 = *(scr_string_t *)((longlong)targetPos + 0x34);
+        uVar8 = 0;
+        iVar12 = Path_NodeCount();
+        if (0 < iVar12) {
           do {
-            bVar8 = Path_NodeValid(uVar9);
-            if ((bVar8) && (pathData.nodes[uVar9].constant.target == sVar1)) {
-              if (uVar9 != 0xffff) {
-                uVar25 = Path_NodeCount();
-                if (uVar25 <= uVar9) {
+            bVar7 = Path_NodeValid(uVar8);
+            if ((bVar7) && (pathData.nodes[uVar8].constant.target == sVar1)) {
+              if (uVar8 != 0xffff) {
+                uVar22 = Path_NodeCount();
+                if (uVar22 <= uVar8) {
                   Path_NodeCount();
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",
@@ -761,11 +761,11 @@ LAB_140d607d6:
                                      "beginNodeIndex doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)"
                                     );
                 }
-                ppVar17 = Path_ConvertIndexToNode(uVar9);
-                if ((ushort)((ppVar17->constant).type - 0x1d) < 2) {
-                  pcVar15 = Nav_GetMapName();
-                  bVar8 = Com_IsCpMap(pcVar15);
-                  if (!bVar8) {
+                ppVar16 = Path_ConvertIndexToNode(uVar8);
+                if ((ushort)((ppVar16->constant).type - 0x1d) < 2) {
+                  pcVar14 = Nav_GetMapName();
+                  bVar7 = Com_IsCpMap(pcVar14);
+                  if (!bVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",
                                        0x172,ASSERT_TYPE_ASSERT,
@@ -773,36 +773,36 @@ LAB_140d607d6:
                   }
                   goto LAB_140d607e6;
                 }
-                if ((ppVar17->constant).animscript == 0) {
-                  vtos(pvVar2);
+                if ((ppVar16->constant).animscript == 0) {
+                  vtos(targetPos);
                   Com_PrintError(0x12,
                                  "Pathnode %d (%s) at pos %s has no animscript specified. Skipping creation of link.\n"
                                 );
                   goto LAB_140d607e6;
                 }
-                if ((ppVar17->constant).field11_0x3c.error != PNERR_NONE) {
-                  vtos(pvVar2);
+                if ((ppVar16->constant).field11_0x3c.error != PNERR_NONE) {
+                  vtos(targetPos);
                   Com_PrintError(0x12,
                                  "Pathnode %d (%s) at pos %s has an error. Skipping creation of link.\n"
                                 );
                   goto LAB_140d607e6;
                 }
-                lVar18 = 0;
-                uVar10 = (ppVar17->constant).totalLinkCount;
-                if (uVar10 == 0) goto LAB_140d60ab1;
-                ppVar3 = (ppVar17->constant).Links;
-                puVar23 = &ppVar3->negotiationLink;
+                lVar17 = 0;
+                uVar9 = (ppVar16->constant).totalLinkCount;
+                if (uVar9 == 0) goto LAB_140d60ab1;
+                ppVar2 = (ppVar16->constant).Links;
+                puVar20 = &ppVar2->negotiationLink;
                 goto LAB_140d60aa0;
               }
               break;
             }
-            uVar9 = uVar9 + 1;
-            iVar13 = Path_NodeCount();
-          } while ((int)(uint)uVar9 < iVar13);
+            uVar8 = uVar8 + 1;
+            iVar12 = Path_NodeCount();
+          } while ((int)(uint)uVar8 < iVar12);
         }
-        vtos(pvVar2);
-        SL_ConvertToString(*(scr_string_t *)((longlong)pvVar2 + 0x34));
-        pcVar15 = 
+        vtos(targetPos);
+        SL_ConvertToString(*(scr_string_t *)((longlong)targetPos + 0x34));
+        pcVar14 = 
         "Unable to find negotiation begin node with target \'%s\'. Expected at position %s. Skipping creation of link.\n"
         ;
         goto LAB_140d607d6;
@@ -811,46 +811,46 @@ LAB_140d607d6:
     goto LAB_140d607e6;
   }
 LAB_140d60820:
-  iVar13 = Path_FixedNodeCount();
+  iVar12 = Path_FixedNodeCount();
   local_1d6 = 0;
-  if (0 < iVar13) {
+  if (0 < iVar12) {
     do {
-      uVar24 = 0;
-      ppVar17 = pathData.nodes + local_1d6;
-      uVar9 = (ppVar17->constant).type;
-      iVar14 = Path_IsNodeTraversalBegin(ppVar17);
-      if (((ushort)(uVar9 - 0x1d) < 2) || ((bVar4 && (iVar14 == 1)))) {
-        if (((ppVar17->constant).target == 0) && (1 < (ushort)((ppVar17->constant).type - 0x1d))) {
+      uVar21 = 0;
+      ppVar16 = pathData.nodes + local_1d6;
+      uVar8 = (ppVar16->constant).type;
+      iVar13 = Path_IsNodeTraversalBegin(ppVar16);
+      if (((ushort)(uVar8 - 0x1d) < 2) || ((bVar3 && (iVar13 == 1)))) {
+        if (((ppVar16->constant).target == 0) && (1 < (ushort)((ppVar16->constant).type - 0x1d))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x1fc,
                              ASSERT_TYPE_ASSERT,
                              "(pNode->constant.target != ( static_cast< scr_string_t >( 0 ) ) || Path_IsJumpNode( pNode ))"
                              ,"%s");
         }
-        uVar26 = uVar24;
-        if ((ppVar17->constant).totalLinkCount != 0) {
+        uVar23 = uVar21;
+        if ((ppVar16->constant).totalLinkCount != 0) {
           do {
-            ppVar3 = (ppVar17->constant).Links;
-            if (ppVar3->ubBadPlaceCount[uVar24 - 2] != '\0') {
-              ppVar16 = Path_ConvertIndexToNode(*(ushort *)(ppVar3->ubBadPlaceCount + (uVar24 - 5)))
+            ppVar2 = (ppVar16->constant).Links;
+            if (ppVar2->ubBadPlaceCount[uVar21 - 2] != '\0') {
+              ppVar15 = Path_ConvertIndexToNode(*(ushort *)(ppVar2->ubBadPlaceCount + (uVar21 - 5)))
               ;
-              if (((ppVar17->constant).target != (ppVar16->constant).targetname) &&
-                 (1 < (ushort)((ppVar17->constant).type - 0x1d))) {
+              if (((ppVar16->constant).target != (ppVar15->constant).targetname) &&
+                 (1 < (ushort)((ppVar16->constant).type - 0x1d))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x207,
                                    ASSERT_TYPE_ASSERT,
                                    "(pNode->constant.target == pLinkedNode->constant.targetname || Path_IsJumpNode( pNode ))"
                                    ,"%s");
               }
-              if ((ppVar17->constant).animscript == 0) {
+              if ((ppVar16->constant).animscript == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x208,
                                    ASSERT_TYPE_ASSERT,
                                    "(pNode->constant.animscript != ( static_cast< scr_string_t >( 0 ) ))"
                                    ,"%s");
               }
-              if (((ushort)((ppVar17->constant).type - 0x1d) < 2) ||
-                 (iVar14 = Path_IsWallRunNode(ppVar17), iVar14 != 0)) {
+              if (((ushort)((ppVar16->constant).type - 0x1d) < 2) ||
+                 (iVar13 = Path_IsWallRunNode(ppVar16), iVar13 != 0)) {
                 local_1c8._20_4_ = 4;
                 local_1c8._24_4_ = 4;
               }
@@ -858,49 +858,49 @@ LAB_140d60820:
                 local_1c8._20_4_ = 0x7ff;
                 local_1c8._24_4_ = 0x7ff;
               }
-              pathnode_t::GetPos(ppVar17,&local_f8);
-              pathnode_t::GetPos(ppVar16,&local_e8);
-              uVar9 = Path_ConvertNodeToIndex(ppVar17);
-              uVar10 = Path_ConvertNodeToIndex(ppVar16);
-              local_1c8._8_8_ = Nav_ConstructLinkUserData(uVar9,uVar10);
-              uVar11 = (ushort)local_1c8._8_8_;
-              if ((uVar11 != 0xffff) &&
-                 (uVar25 = (uint)local_1c8._8_8_, iVar14 = Path_NodeCount(),
-                 iVar14 <= (int)(uVar25 & 0xffff))) {
+              pathnode_t::GetPos(ppVar16,&local_f8);
+              pathnode_t::GetPos(ppVar15,&local_e8);
+              uVar8 = Path_ConvertNodeToIndex(ppVar16);
+              uVar9 = Path_ConvertNodeToIndex(ppVar15);
+              local_1c8._8_8_ = Nav_ConstructLinkUserData(uVar8,uVar9);
+              uVar10 = (ushort)local_1c8._8_8_;
+              if ((uVar10 != 0xffff) &&
+                 (uVar22 = (uint)local_1c8._8_8_, iVar13 = Path_NodeCount(),
+                 iVar13 <= (int)(uVar22 & 0xffff))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x102,
                                    ASSERT_TYPE_ASSERT,
                                    "( ( pathNodeIndex == 0xffff || pathNodeIndex < Path_NodeCount() ) )"
                                    ,"( pathNodeIndex ) = %i");
               }
-              if (uVar9 != uVar11) {
+              if (uVar8 != uVar10) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x21d,
                                    ASSERT_TYPE_ASSERT,
                                    "( startNode == GetStartNodeFromUserData( linkDat.m_userData ) )"
                                    ,"%s");
               }
-              uVar9 = SUB82(local_1c8._8_8_,4);
-              if ((uVar9 != 0xffff) &&
-                 (uVar25 = SUB84(local_1c8._8_8_,4), iVar14 = Path_NodeCount(),
-                 iVar14 <= (int)(uVar25 & 0xffff))) {
+              uVar8 = SUB82(local_1c8._8_8_,4);
+              if ((uVar8 != 0xffff) &&
+                 (uVar22 = SUB84(local_1c8._8_8_,4), iVar13 = Path_NodeCount(),
+                 iVar13 <= (int)(uVar22 & 0xffff))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x109,
                                    ASSERT_TYPE_ASSERT,
                                    "( ( pathNodeIndex == 0xffff || pathNodeIndex < Path_NodeCount() ) )"
                                    ,"( pathNodeIndex ) = %i");
               }
-              if (uVar10 != uVar9) {
+              if (uVar9 != uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x21e,
                                    ASSERT_TYPE_ASSERT,
                                    "( endNode == GetEndNodeFromUserData( linkDat.m_userData ) )",
                                    "%s");
               }
-              pgVar20 = pathnode_t::GetParent(ppVar17);
-              if (((pgVar20 == (gentity_s *)0x0) ||
-                  (pnVar21 = Nav_GetSpaceByEntity(pgVar20), pnVar21 == (nav_space_s *)0x0)) &&
-                 (pnVar21 = Nav_GetDefaultSpace(), pnVar21 == (nav_space_s *)0x0)) {
+              pEnt = pathnode_t::GetParent(ppVar16);
+              if (((pEnt == (gentity_s *)0x0) ||
+                  (pnVar19 = Nav_GetSpaceByEntity(pEnt), pnVar19 == (nav_space_s *)0x0)) &&
+                 (pnVar19 = Nav_GetDefaultSpace(), pnVar19 == (nav_space_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x22b,
                                    ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -916,61 +916,61 @@ LAB_140d60820:
               local_148.v[2] = local_f8.v[2];
               local_138._0_8_ = local_e8._0_8_;
               local_138.v[2] = local_e8.v[2];
-              this = Nav_AllocLink();
-              if (this == (nav_link_s *)0x0) {
+              pLink = Nav_AllocLink();
+              if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x5e,
                                    ASSERT_TYPE_ASSERT,"( pLink )","%s");
               }
-              pLVar22 = bfx::CreateLink((LinkHandle *)&local_108._s_1,&pnVar21->hSpace,
-                                        (Vector3 *)&local_148._s_1,(Vector3 *)&local_138._s_1,
-                                        (LinkDat *)local_1c8);
-              bfx::LinkHandle::operator=(&this->hLink,pLVar22);
+              rhs = bfx::CreateLink((LinkHandle *)&local_108._s_1,&pnVar19->hSpace,
+                                    (Vector3 *)&local_148._s_1,(Vector3 *)&local_138._s_1,
+                                    (LinkDat *)local_1c8);
+              bfx::LinkHandle::operator=(&pLink->hLink,rhs);
               bfx::LinkHandle::~LinkHandle((LinkHandle *)&local_108._s_1);
-              Scr_SetString(&this->name,0);
-              uVar25 = s_NavLinkUniquifier + 1;
-              this->id = s_NavLinkUniquifier;
-              s_NavLinkUniquifier = uVar25;
-              this->pNext = (nav_link_s *)0x0;
-              this->pPrev = (nav_link_s *)0x0;
-              Nav_AddLinkToSpace(pnVar21,this);
-              Nav_ClearCachedData(pnVar21);
+              Scr_SetString(&pLink->name,0);
+              uVar22 = s_NavLinkUniquifier + 1;
+              pLink->id = s_NavLinkUniquifier;
+              s_NavLinkUniquifier = uVar22;
+              pLink->pNext = (nav_link_s *)0x0;
+              pLink->pPrev = (nav_link_s *)0x0;
+              Nav_AddLinkToSpace(pnVar19,pLink);
+              Nav_ClearCachedData(pnVar19);
             }
-            uVar25 = (int)uVar26 + 1;
-            uVar26 = (ulonglong)uVar25;
-            uVar24 = uVar24 + 0xc;
-          } while ((int)uVar25 < (int)(uint)(ppVar17->constant).totalLinkCount);
+            uVar22 = (int)uVar23 + 1;
+            uVar23 = (ulonglong)uVar22;
+            uVar21 = uVar21 + 0xc;
+          } while ((int)uVar22 < (int)(uint)(ppVar16->constant).totalLinkCount);
         }
       }
       local_1d6 = local_1d6 + 1;
-    } while ((int)(uint)local_1d6 < iVar13);
+    } while ((int)(uint)local_1d6 < iVar12);
   }
   Nav_InitModifiedLinkWeights();
                     /* WARNING: Read-only address (ram,0x000143e414a0) is written */
   return;
   while( true ) {
-    lVar18 = lVar18 + 1;
-    puVar23 = puVar23 + 0xc;
-    if ((longlong)(ulonglong)uVar10 <= lVar18) break;
+    lVar17 = lVar17 + 1;
+    puVar20 = puVar20 + 0xc;
+    if ((longlong)(ulonglong)uVar9 <= lVar17) break;
 LAB_140d60aa0:
-    if (*puVar23 != '\0') {
-      ppVar16 = Path_ConvertIndexToNode(ppVar3[lVar18].nodeNum);
-      if (ppVar16 != (pathnode_t *)0x0) {
-        if ((ppVar17->constant).target != (ppVar16->constant).targetname) {
+    if (*puVar20 != '\0') {
+      ppVar15 = Path_ConvertIndexToNode(ppVar2[lVar17].nodeNum);
+      if (ppVar15 != (pathnode_t *)0x0) {
+        if ((ppVar16->constant).target != (ppVar15->constant).targetname) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x193,
                              ASSERT_TYPE_ASSERT,
                              "( pBeginNode->constant.target == pEndNode->constant.targetname )","%s"
                             );
         }
-        if ((ppVar16->constant).field11_0x3c.error == PNERR_NONE) {
-          uVar10 = Path_ConvertNodeToIndex(ppVar16);
-          local_1c8._8_8_ = Nav_ConstructLinkUserData(uVar9,uVar10);
-          iVar13 = Nav_GetEntNumForTargetName(*(scr_string_t *)((longlong)pvVar2 + 0x38));
-          pnVar21 = Nav_GetSpaceByEntNum(iVar13);
-          if (pnVar21 == (nav_space_s *)0x0) {
-            vtos(pvVar2);
-            SL_ConvertToString(*(scr_string_t *)((longlong)pvVar2 + 0x38));
+        if ((ppVar15->constant).field11_0x3c.error == PNERR_NONE) {
+          uVar9 = Path_ConvertNodeToIndex(ppVar15);
+          local_1c8._8_8_ = Nav_ConstructLinkUserData(uVar8,uVar9);
+          iVar12 = Nav_GetEntNumForTargetName(*(scr_string_t *)((longlong)targetPos + 0x38));
+          pnVar19 = Nav_GetSpaceByEntNum(iVar12);
+          if (pnVar19 == (nav_space_s *)0x0) {
+            vtos(targetPos);
+            SL_ConvertToString(*(scr_string_t *)((longlong)targetPos + 0x38));
             Com_PrintError(0x12,
                            "Unable to find parent space %s for traversal start node %d at position %s. Skipping creation of link.\n"
                           );
@@ -982,79 +982,84 @@ LAB_140d60aa0:
             local_d8.m_areaPenaltyFlags = 0xffffffff;
             local_d8.m_linkUsageFlags = 0xffffffff;
             local_d8.m_usePathSharingPenalty = false;
-            local_d8.m_pathSharingPenalty = fVar31;
-            local_d8.m_maxPathSharingPenalty = fVar31;
-            local_d8.m_maxSearchDist = fVar31;
+            local_d8.m_pathSharingPenalty = fVar27;
+            local_d8.m_maxPathSharingPenalty = fVar27;
+            local_d8.m_maxSearchDist = fVar27;
             bfx::PenaltyTable::PenaltyTable(&local_d8.m_penaltyTable);
             local_d8.m_snapMode = SNAP_CLOSEST;
             local_d8._4_8_ = local_d8._4_8_ & 0xffffffff00000000;
-            Nav_GetSpaceUp(pnVar21,&local_138);
+            Nav_GetSpaceUp(pnVar19,&local_138);
             Nav_GetClosestVerticalPos
-                      (pvVar2,&local_138,0,&pnVar21->hSpace,&local_d8,&local_148,(AreaHandle *)0x0);
-            Nav_GetClosestVerticalPos
-                      (pvVar2 + 1,&local_138,0,&pnVar21->hSpace,&local_d8,&local_108,
+                      (targetPos,&local_138,0,&pnVar19->hSpace,&local_d8,&local_148,
                        (AreaHandle *)0x0);
             Nav_GetClosestVerticalPos
-                      (pvVar2 + 2,&local_138,0,&pnVar21->hSpace,&local_d8,&local_118,
+                      (targetPos + 1,&local_138,0,&pnVar19->hSpace,&local_d8,&local_108,
                        (AreaHandle *)0x0);
-            local_168 = pvVar2 + 3;
             Nav_GetClosestVerticalPos
-                      (local_168,&local_138,0,&pnVar21->hSpace,&local_d8,&local_128,
+                      (targetPos + 2,&local_138,0,&pnVar19->hSpace,&local_d8,&local_118,
                        (AreaHandle *)0x0);
-            fVar5 = pvVar2->v[0] - local_148.v[0];
-            if (fVar27 < (pvVar2->v[1] - local_148.v[1]) * (pvVar2->v[1] - local_148.v[1]) +
-                         fVar5 * fVar5) {
-              local_158.v[1] = pvVar2->v[1];
-              local_158.v[2] = fVar29 + pvVar2->v[2];
-              local_158.v[0] = pvVar2->v[0];
-              SVar19.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_188,&pnVar21->hSpace);
-              Nav_TryFindPointOnMeshBelowPoint(SVar19,0,&local_158,fVar27,&local_148);
+            local_168 = targetPos + 3;
+            Nav_GetClosestVerticalPos
+                      (local_168,&local_138,0,&pnVar19->hSpace,&local_d8,&local_128,
+                       (AreaHandle *)0x0);
+            fVar4 = targetPos->v[0] - local_148.v[0];
+            if (probeDistance <
+                (targetPos->v[1] - local_148.v[1]) * (targetPos->v[1] - local_148.v[1]) +
+                fVar4 * fVar4) {
+              local_158.v[1] = targetPos->v[1];
+              local_158.v[2] = fVar25 + targetPos->v[2];
+              local_158.v[0] = targetPos->v[0];
+              SVar18.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_188,&pnVar19->hSpace);
+              Nav_TryFindPointOnMeshBelowPoint(SVar18,0,&local_158,probeDistance,&local_148);
             }
-            fVar5 = pvVar2[1].v[0] - local_108.v[0];
-            fVar6 = *(float *)((longlong)pvVar2 + 0x10) - local_108.v[1];
-            if (fVar27 < fVar6 * fVar6 + fVar5 * fVar5) {
-              local_158.v[1] = *(float *)((longlong)pvVar2 + 0x10);
-              local_158.v[2] = fVar29 + *(float *)((longlong)pvVar2 + 0x14);
-              local_158.v[0] = pvVar2[1].v[0];
-              SVar19.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_180,&pnVar21->hSpace);
-              Nav_TryFindPointOnMeshBelowPoint(SVar19,0,&local_158,fVar27,&local_108);
+            fVar4 = targetPos[1].v[0] - local_108.v[0];
+            fVar5 = *(float *)((longlong)targetPos + 0x10) - local_108.v[1];
+            if (probeDistance < fVar5 * fVar5 + fVar4 * fVar4) {
+              local_158.v[1] = *(float *)((longlong)targetPos + 0x10);
+              local_158.v[2] = fVar25 + *(float *)((longlong)targetPos + 0x14);
+              local_158.v[0] = targetPos[1].v[0];
+              SVar18.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_180,&pnVar19->hSpace);
+              Nav_TryFindPointOnMeshBelowPoint(SVar18,0,&local_158,probeDistance,&local_108);
             }
-            fVar5 = pvVar2[2].v[0] - local_118.v[0];
-            fVar6 = *(float *)((longlong)pvVar2 + 0x1c) - local_118.v[1];
-            if (fVar27 < fVar6 * fVar6 + fVar5 * fVar5) {
-              local_158.v[1] = *(float *)((longlong)pvVar2 + 0x1c);
-              local_158.v[2] = fVar29 + *(float *)((longlong)pvVar2 + 0x20);
-              local_158.v[0] = pvVar2[2].v[0];
-              SVar19.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_178,&pnVar21->hSpace);
-              Nav_TryFindPointOnMeshBelowPoint(SVar19,0,&local_158,fVar27,&local_118);
+            fVar4 = targetPos[2].v[0] - local_118.v[0];
+            fVar5 = *(float *)((longlong)targetPos + 0x1c) - local_118.v[1];
+            if (probeDistance < fVar5 * fVar5 + fVar4 * fVar4) {
+              local_158.v[1] = *(float *)((longlong)targetPos + 0x1c);
+              local_158.v[2] = fVar25 + *(float *)((longlong)targetPos + 0x20);
+              local_158.v[0] = targetPos[2].v[0];
+              SVar18.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_178,&pnVar19->hSpace);
+              Nav_TryFindPointOnMeshBelowPoint(SVar18,0,&local_158,probeDistance,&local_118);
             }
-            fVar5 = pvVar2[3].v[0] - local_128.v[0];
-            fVar6 = *(float *)((longlong)pvVar2 + 0x28) - local_128.v[1];
-            if (fVar27 < fVar6 * fVar6 + fVar5 * fVar5) {
-              local_158.v[1] = *(float *)((longlong)pvVar2 + 0x28);
-              local_158.v[2] = fVar29 + *(float *)((longlong)pvVar2 + 0x2c);
-              local_158.v[0] = pvVar2[3].v[0];
-              SVar19.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_170,&pnVar21->hSpace);
-              Nav_TryFindPointOnMeshBelowPoint(SVar19,0,&local_158,fVar27,&local_128);
+            fVar4 = targetPos[3].v[0] - local_128.v[0];
+            fVar5 = *(float *)((longlong)targetPos + 0x28) - local_128.v[1];
+            if (probeDistance < fVar5 * fVar5 + fVar4 * fVar4) {
+              local_158.v[1] = *(float *)((longlong)targetPos + 0x28);
+              local_158.v[2] = fVar25 + *(float *)((longlong)targetPos + 0x2c);
+              local_158.v[0] = targetPos[3].v[0];
+              SVar18.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_170,&pnVar19->hSpace);
+              Nav_TryFindPointOnMeshBelowPoint(SVar18,0,&local_158,probeDistance,&local_128);
             }
-            bVar8 = Com_GameMode_SupportsFeature(NAV_LINK_OFFMESH_CULLING);
-            if (bVar8) {
-              if ((fVar28 < (pvVar2->v[1] - local_148.v[1]) * (pvVar2->v[1] - local_148.v[1]) +
-                            (pvVar2->v[0] - local_148.v[0]) * (pvVar2->v[0] - local_148.v[0])) ||
-                 (fVar5 = *(float *)((longlong)pvVar2 + 0x10) - local_108.v[1],
-                 fVar28 < fVar5 * fVar5 +
-                          (pvVar2[1].v[0] - local_108.v[0]) * (pvVar2[1].v[0] - local_108.v[0]))) {
-                vtos(pvVar2);
+            bVar7 = Com_GameMode_SupportsFeature(NAV_LINK_OFFMESH_CULLING);
+            if (bVar7) {
+              if ((fVar24 < (targetPos->v[1] - local_148.v[1]) * (targetPos->v[1] - local_148.v[1])
+                            + (targetPos->v[0] - local_148.v[0]) *
+                              (targetPos->v[0] - local_148.v[0])) ||
+                 (fVar4 = *(float *)((longlong)targetPos + 0x10) - local_108.v[1],
+                 fVar24 < fVar4 * fVar4 +
+                          (targetPos[1].v[0] - local_108.v[0]) *
+                          (targetPos[1].v[0] - local_108.v[0]))) {
+                vtos(targetPos);
               }
               else {
-                fVar5 = *(float *)((longlong)pvVar2 + 0x1c) - local_118.v[1];
-                if ((fVar5 * fVar5 +
-                     (pvVar2[2].v[0] - local_118.v[0]) * (pvVar2[2].v[0] - local_118.v[0]) <= fVar28
-                    ) && ((local_168->v[1] - local_128.v[1]) * (local_168->v[1] - local_128.v[1]) +
-                          (local_168->v[0] - local_128.v[0]) * (local_168->v[0] - local_128.v[0]) <=
-                          fVar28)) goto LAB_140d60fa3;
-                vtos(pvVar2 + 2);
-                Path_ConvertNodeToIndex(ppVar16);
+                fVar4 = *(float *)((longlong)targetPos + 0x1c) - local_118.v[1];
+                if ((fVar4 * fVar4 +
+                     (targetPos[2].v[0] - local_118.v[0]) * (targetPos[2].v[0] - local_118.v[0]) <=
+                     fVar24) &&
+                   ((local_168->v[1] - local_128.v[1]) * (local_168->v[1] - local_128.v[1]) +
+                    (local_168->v[0] - local_128.v[0]) * (local_168->v[0] - local_128.v[0]) <=
+                    fVar24)) goto LAB_140d60fa3;
+                vtos(targetPos + 2);
+                Path_ConvertNodeToIndex(ppVar15);
               }
               Com_PrintError(0x12,
                              "Pathnode %d (%s) at pos %s is too far off the navmesh. Skipping creation of link.\n"
@@ -1062,14 +1067,14 @@ LAB_140d60aa0:
             }
             else {
 LAB_140d60fa3:
-              Nav_CreateLinkStrip(pnVar21,&local_148,&local_108,&local_118,&local_128,0,-1,
+              Nav_CreateLinkStrip(pnVar19,&local_148,&local_108,&local_118,&local_128,0,-1,
                                   (LinkDat *)local_1c8);
             }
           }
         }
         else {
-          vtos(pvVar2 + 2);
-          Path_ConvertNodeToIndex(ppVar16);
+          vtos(targetPos + 2);
+          Path_ConvertNodeToIndex(ppVar15);
           Com_PrintError(0x12,
                          "Pathnode %d (%s) at pos %s has an error. Skipping creation of link.\n");
         }
@@ -1079,8 +1084,8 @@ LAB_140d60fa3:
     }
   }
 LAB_140d60ab1:
-  vtos(pvVar2);
-  vtos(pvVar2 + 2);
+  vtos(targetPos);
+  vtos(targetPos + 2);
   Com_PrintError(0x12,
                  "Unable to find negotiation end node. Expected at position %s, with start node %d at position %s. Skipping creation of link.\n"
                 );
@@ -1114,15 +1119,15 @@ void __cdecl Nav_DestroyAllLinks(void)
 
 // 140D5F980  Nav_MoveLinkToSpace  (game/nav_link.cpp:584)
 
-void __cdecl Nav_MoveLinkToSpace(nav_link_s *param_1,nav_space_s *param_2)
+void __cdecl Nav_MoveLinkToSpace(nav_link_s *pLink,nav_space_s *pNewSpace)
 
 {
   undefined8 uVar1;
   undefined4 uVar2;
   undefined4 uVar3;
   LinkDat *pLVar4;
-  LinkHandle *pLVar5;
-  float fVar6;
+  LinkHandle *rhs;
+  float fVar5;
   LinkDat local_c8;
   undefined8 local_90;
   LinkHandle local_88;
@@ -1139,30 +1144,30 @@ void __cdecl Nav_MoveLinkToSpace(nav_link_s *param_1,nav_space_s *param_2)
   local_c8.m_forwardLinkUsageFlags = 0xffffffff;
   local_c8.m_backwardLinkUsageFlags = 0xffffffff;
   local_c8.m_penaltyMult = 1.0;
-  fVar6 = bfx::GetScale();
-  local_c8.m_maxSnapDist = fVar6 * 4.0;
-  fVar6 = bfx::GetScale();
-  local_c8.m_mayUseDist = fVar6;
+  fVar5 = bfx::GetScale();
+  local_c8.m_maxSnapDist = fVar5 * 4.0;
+  fVar5 = bfx::GetScale();
+  local_c8.m_mayUseDist = fVar5;
   local_c8.m_mustUseDist = 0.0;
   local_c8.m_flowTune.m_maxSimultaneous = 0;
   local_c8.m_flowTune.m_delayBeforeNextUser = 0.0;
-  if (param_1 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"( pLink )","%s");
   }
-  if (param_1->pSpace == (nav_space_s *)0x0) {
+  if (pLink->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"( pLink->pSpace )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"( pNewSpace )","%s");
   }
-  if (param_1->pSpace != param_2) {
-    pLVar4 = bfx::LinkHandle::GetLinkDat(&param_1->hLink,&local_48);
+  if (pLink->pSpace != pNewSpace) {
+    pLVar4 = bfx::LinkHandle::GetLinkDat(&pLink->hLink,&local_48);
     local_c8.m_layerMask = pLVar4->m_layerMask;
     local_c8.m_type = pLVar4->m_type;
     local_c8.m_userData = pLVar4->m_userData;
@@ -1182,13 +1187,13 @@ void __cdecl Nav_MoveLinkToSpace(nav_link_s *param_1,nav_space_s *param_2)
     local_c8.m_forwardLinkUsageFlags = uVar1._4_4_;
     local_c8.m_backwardLinkUsageFlags = uVar2;
     local_c8.m_penaltyMult = (float)uVar3;
-    bfx::LinkHandle::GetLinkEnds(&param_1->hLink,&local_60,&local_78);
-    Nav_RemoveLinkFromSpace(param_1->pSpace,param_1);
-    bfx::DestroyLink(&param_1->hLink);
-    pLVar5 = bfx::CreateLinkStrip(&local_88,&param_2->hSpace,&local_60,&local_78,&local_c8);
-    bfx::LinkHandle::operator=(&param_1->hLink,pLVar5);
+    bfx::LinkHandle::GetLinkEnds(&pLink->hLink,&local_60,&local_78);
+    Nav_RemoveLinkFromSpace(pLink->pSpace,pLink);
+    bfx::DestroyLink(&pLink->hLink);
+    rhs = bfx::CreateLinkStrip(&local_88,&pNewSpace->hSpace,&local_60,&local_78,&local_c8);
+    bfx::LinkHandle::operator=(&pLink->hLink,rhs);
     bfx::LinkHandle::~LinkHandle(&local_88);
-    Nav_AddLinkToSpace(param_2,param_1);
+    Nav_AddLinkToSpace(pNewSpace,pLink);
   }
   return;
 }
@@ -1200,12 +1205,12 @@ void __cdecl Nav_MoveLinkToSpace(nav_link_s *param_1,nav_space_s *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_ClearLinksFromSpace(nav_space_s *param_1,bool param_2,nav_space_s *param_3)
+void __cdecl Nav_ClearLinksFromSpace(nav_space_s *pSpace,bool bDeleteAll,nav_space_s *pNewSpace)
 
 {
-  nav_link_s *this;
+  nav_link_s *pLink;
   bool bVar1;
-  nav_space_s *pnVar2;
+  nav_space_s *pNewSpace_00;
   undefined1 auStackY_b8 [32];
   LineSegment local_88;
   LineSegment local_70;
@@ -1213,62 +1218,62 @@ void __cdecl Nav_ClearLinksFromSpace(nav_space_s *param_1,bool param_2,nav_space
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  this = (param_1->linkList).pNext;
+  pLink = (pSpace->linkList).pNext;
   do {
-    if (this == &param_1->linkList) {
+    if (pLink == &pSpace->linkList) {
       return;
     }
-    if (this == (nav_link_s *)0x0) {
+    if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x26a,
                          ASSERT_TYPE_ASSERT,"(pLink)","%s");
     }
-    if (this->pSpace != param_1) {
+    if (pLink->pSpace != pSpace) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x26b,
                          ASSERT_TYPE_ASSERT,"(pLink->pSpace == pSpace)","%s");
     }
-    if (param_2) {
-      Nav_DestroyLink(this);
+    if (bDeleteAll) {
+      Nav_DestroyLink(pLink);
     }
     else {
-      pnVar2 = param_3;
-      if (param_3 == (nav_space_s *)0x0) {
-        bVar1 = bfx::LinkHandle::IsValid(&this->hLink);
+      pNewSpace_00 = pNewSpace;
+      if (pNewSpace == (nav_space_s *)0x0) {
+        bVar1 = bfx::LinkHandle::IsValid(&pLink->hLink);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x27f,
                              ASSERT_TYPE_ASSERT,"( pLink->hLink.IsValid() )","%s");
         }
-        bfx::LinkHandle::GetLinkEnds(&this->hLink,&local_88,&local_70);
+        bfx::LinkHandle::GetLinkEnds(&pLink->hLink,&local_88,&local_70);
         local_58.v[0] = local_88.m_v0.m_x;
         local_58.v[2] = local_88.m_v0.m_z;
         local_58.v[1] = local_88.m_v0.m_y;
-        pnVar2 = Nav_FindMostLikelySpace(&local_58,NAV_LAYER_DOG,(nav_space_s *)0x0);
+        pNewSpace_00 = Nav_FindMostLikelySpace(&local_58,NAV_LAYER_DOG,(nav_space_s *)0x0);
       }
-      if (pnVar2 == (nav_space_s *)0x0) {
+      if (pNewSpace_00 == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x288,
                            ASSERT_TYPE_ASSERT,"( pSpaceToAddTo )","%s");
       }
-      Nav_MoveLinkToSpace(this,pnVar2);
+      Nav_MoveLinkToSpace(pLink,pNewSpace_00);
     }
-    this = (param_1->linkList).pNext;
+    pLink = (pSpace->linkList).pNext;
   } while( true );
 }
 
 
 // 140D623C0  Path_IsWallRunNode  (game/pathnode.h:653)
 
-int __cdecl Path_IsWallRunNode(pathnode_t *param_1)
+int __cdecl Path_IsWallRunNode(pathnode_t *node)
 
 {
-  if (((ushort)((param_1->constant).type - 0x1d) < 2) && ((param_1->constant).target != 0)) {
+  if (((ushort)((node->constant).type - 0x1d) < 2) && ((node->constant).target != 0)) {
     return 1;
   }
   return 0;
@@ -1282,15 +1287,15 @@ int __cdecl Path_IsWallRunNode(pathnode_t *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_TransferLinksToSpace(nav_space_s *param_1)
+void __cdecl Nav_TransferLinksToSpace(nav_space_s *pNewSpace)
 
 {
   short sVar1;
   int iVar2;
   uint uVar3;
   nav_space_s *pnVar4;
-  AINavLayer AVar5;
-  nav_link_s *this;
+  AINavLayer layer;
+  nav_link_s *pLink;
   undefined1 auStackY_d8 [32];
   LineSegment local_98;
   LineSegment local_80;
@@ -1299,7 +1304,7 @@ void __cdecl Nav_TransferLinksToSpace(nav_space_s *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"( pNewSpace )","%s");
@@ -1307,29 +1312,29 @@ void __cdecl Nav_TransferLinksToSpace(nav_space_s *param_1)
   iVar2 = (int)g_NavData.linkPoolInfo.firstUsed;
   if (-1 < iVar2) {
     do {
-      this = g_NavData.links + iVar2;
-      if (g_NavData.links[iVar2].pSpace != param_1) {
-        bfx::LinkHandle::GetLinkEnds(&this->hLink,&local_98,&local_80);
+      pLink = g_NavData.links + iVar2;
+      if (g_NavData.links[iVar2].pSpace != pNewSpace) {
+        bfx::LinkHandle::GetLinkEnds(&pLink->hLink,&local_98,&local_80);
         local_30.v[0] = local_98.m_v0.m_x;
         local_30.v[2] = local_98.m_v0.m_z;
         local_30.v[1] = local_98.m_v0.m_y;
-        bfx::LinkHandle::GetLinkDat(&this->hLink,&local_68);
-        AVar5 = NAV_LAYER_DOG;
+        bfx::LinkHandle::GetLinkDat(&pLink->hLink,&local_68);
+        layer = NAV_LAYER_DOG;
         uVar3 = 1;
         do {
           if ((local_68.m_layerMask & uVar3) != 0) break;
-          AVar5 = AVar5 + NAV_LAYER_SUPERSLASHER;
+          layer = layer + NAV_LAYER_SUPERSLASHER;
           uVar3 = uVar3 << 1 | (uint)((int)uVar3 < 0);
-        } while ((int)AVar5 < 3);
-        if (NAV_LAYER_TANK_MED < AVar5) {
+        } while ((int)layer < 3);
+        if (NAV_LAYER_TANK_MED < layer) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2ae,
                              ASSERT_TYPE_ASSERT,"(unsigned)( layer ) < (unsigned)( NAV_NUM_LAYERS )"
                              ,"layer doesn\'t index NAV_NUM_LAYERS\n\t%i not in [0, %i)");
         }
-        pnVar4 = Nav_FindMostLikelySpace(&local_30,AVar5,(nav_space_s *)0x0);
-        if (pnVar4 == param_1) {
-          Nav_MoveLinkToSpace(this,param_1);
+        pnVar4 = Nav_FindMostLikelySpace(&local_30,layer,(nav_space_s *)0x0);
+        if (pnVar4 == pNewSpace) {
+          Nav_MoveLinkToSpace(pLink,pNewSpace);
         }
       }
       sVar1 = g_NavData.links[iVar2].nextIdx;
@@ -1342,27 +1347,27 @@ void __cdecl Nav_TransferLinksToSpace(nav_space_s *param_1)
 
 // 140D5EFA0  Nav_GetStartNodeFromLink  (game/nav_link.cpp:700)
 
-pathnode_t * __cdecl Nav_GetStartNodeFromLink(LinkHandle *param_1)
+pathnode_t * __cdecl Nav_GetStartNodeFromLink(LinkHandle *phLink)
 
 {
   bool bVar1;
-  ushort uVar2;
-  LinkDat *pLVar3;
-  pathnode_t *ppVar4;
+  ushort index;
+  LinkDat *pLVar2;
+  pathnode_t *ppVar3;
   LinkDat local_48;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
   }
-  bVar1 = bfx::LinkHandle::IsValid(param_1);
+  bVar1 = bfx::LinkHandle::IsValid(phLink);
   if (bVar1) {
-    pLVar3 = bfx::LinkHandle::GetLinkDat(param_1,&local_48);
-    uVar2 = GetStartNodeFromUserData(pLVar3->m_userData);
-    if (uVar2 != 0xffff) {
-      ppVar4 = Path_ConvertIndexToNode(uVar2);
-      return ppVar4;
+    pLVar2 = bfx::LinkHandle::GetLinkDat(phLink,&local_48);
+    index = GetStartNodeFromUserData(pLVar2->m_userData);
+    if (index != 0xffff) {
+      ppVar3 = Path_ConvertIndexToNode(index);
+      return ppVar3;
     }
   }
   return (pathnode_t *)0x0;
@@ -1371,7 +1376,7 @@ pathnode_t * __cdecl Nav_GetStartNodeFromLink(LinkHandle *param_1)
 
 // 140D5E870  Nav_GetEndNodeFromLink  (game/nav_link.cpp:718)
 
-pathnode_t * __cdecl Nav_GetEndNodeFromLink(LinkHandle *param_1)
+pathnode_t * __cdecl Nav_GetEndNodeFromLink(LinkHandle *phLink)
 
 {
   pathlink_s *ppVar1;
@@ -1384,21 +1389,21 @@ pathnode_t * __cdecl Nav_GetEndNodeFromLink(LinkHandle *param_1)
   ulonglong uVar8;
   LinkDat local_48;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2cf,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
   }
-  bVar2 = bfx::LinkHandle::IsValid(param_1);
+  bVar2 = bfx::LinkHandle::IsValid(phLink);
   if (bVar2) {
-    pLVar4 = bfx::LinkHandle::GetLinkDat(param_1,&local_48);
+    pLVar4 = bfx::LinkHandle::GetLinkDat(phLink,&local_48);
     uVar3 = GetEndNodeFromUserData(pLVar4->m_userData);
     if (uVar3 != 0xffff) {
 LAB_140d5e98d:
       ppVar5 = Path_ConvertIndexToNode(uVar3);
       return ppVar5;
     }
-    ppVar5 = Nav_GetStartNodeFromLink(param_1);
+    ppVar5 = Nav_GetStartNodeFromLink(phLink);
     if (ppVar5 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2de,
@@ -1430,56 +1435,56 @@ LAB_140d5e98d:
 
 // 140D5F050  Nav_GetStartPosFromLink  (game/nav_link.cpp:755)
 
-void __cdecl Nav_GetStartPosFromLink(LinkHandle *param_1,vec3_t *param_2)
+void __cdecl Nav_GetStartPosFromLink(LinkHandle *phLink,vec3_t *outStartPos)
 
 {
   bool bVar1;
   LineSegment local_38;
   LineSegment local_20;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
   }
-  bVar1 = bfx::LinkHandle::IsValid(param_1);
+  bVar1 = bfx::LinkHandle::IsValid(phLink);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"( phLink->IsValid() )","%s");
   }
-  bfx::LinkHandle::GetLinkEnds(param_1,&local_20,&local_38);
-  param_2->v[0] = local_38.m_v0.m_x;
-  param_2->v[2] = local_38.m_v0.m_z;
-  param_2->v[1] = local_38.m_v0.m_y;
+  bfx::LinkHandle::GetLinkEnds(phLink,&local_20,&local_38);
+  outStartPos->v[0] = local_38.m_v0.m_x;
+  outStartPos->v[2] = local_38.m_v0.m_z;
+  outStartPos->v[1] = local_38.m_v0.m_y;
   return;
 }
 
 
 // 140D5E9E0  Nav_GetEndPosFromLink  (game/nav_link.cpp:766)
 
-void __cdecl Nav_GetEndPosFromLink(LinkHandle *param_1,vec3_t *param_2)
+void __cdecl Nav_GetEndPosFromLink(LinkHandle *phLink,vec3_t *outEndPos)
 
 {
   bool bVar1;
   LineSegment local_38;
   LineSegment local_20;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
   }
-  bVar1 = bfx::LinkHandle::IsValid(param_1);
+  bVar1 = bfx::LinkHandle::IsValid(phLink);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"( phLink->IsValid() )","%s");
   }
-  bfx::LinkHandle::GetLinkEnds(param_1,&local_20,&local_38);
-  param_2->v[0] = local_38.m_v0.m_x;
-  param_2->v[2] = local_38.m_v0.m_z;
-  param_2->v[1] = local_38.m_v0.m_y;
+  bfx::LinkHandle::GetLinkEnds(phLink,&local_20,&local_38);
+  outEndPos->v[0] = local_38.m_v0.m_x;
+  outEndPos->v[2] = local_38.m_v0.m_z;
+  outEndPos->v[1] = local_38.m_v0.m_y;
   return;
 }
 
@@ -1487,14 +1492,14 @@ void __cdecl Nav_GetEndPosFromLink(LinkHandle *param_1,vec3_t *param_2)
 // 140D5EEC0  Nav_GetNameOfLink  (game/nav_link.cpp:777)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-scr_string_t __cdecl Nav_GetNameOfLink(LinkHandle *param_1)
+scr_string_t __cdecl Nav_GetNameOfLink(LinkHandle *phLink)
 
 {
   short sVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
@@ -1502,7 +1507,7 @@ scr_string_t __cdecl Nav_GetNameOfLink(LinkHandle *param_1)
   iVar3 = (int)g_NavData.linkPoolInfo.firstUsed;
   if (-1 < iVar3) {
     do {
-      bVar2 = bfx::LinkHandle::operator==(&g_NavData.links[iVar3].hLink,param_1);
+      bVar2 = bfx::LinkHandle::operator==(&g_NavData.links[iVar3].hLink,phLink);
       if (bVar2) {
         return g_NavData.links[iVar3].name;
       }
@@ -1517,13 +1522,13 @@ scr_string_t __cdecl Nav_GetNameOfLink(LinkHandle *param_1)
 // 140D5EBE0  Nav_GetLinkByName  (game/nav_link.cpp:796)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-bool __cdecl Nav_GetLinkByName(scr_string_t param_1,LinkHandle *param_2)
+bool __cdecl Nav_GetLinkByName(scr_string_t linkName,LinkHandle *phLink)
 
 {
   short sVar1;
   int iVar2;
   
-  if (param_2 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
@@ -1531,15 +1536,15 @@ bool __cdecl Nav_GetLinkByName(scr_string_t param_1,LinkHandle *param_2)
   iVar2 = (int)g_NavData.linkPoolInfo.firstUsed;
   if (-1 < iVar2) {
     do {
-      if (g_NavData.links[iVar2].name == param_1) {
-        bfx::LinkHandle::operator=(param_2,&g_NavData.links[iVar2].hLink);
+      if (g_NavData.links[iVar2].name == linkName) {
+        bfx::LinkHandle::operator=(phLink,&g_NavData.links[iVar2].hLink);
         return true;
       }
       sVar1 = g_NavData.links[iVar2].nextIdx;
       iVar2 = (int)sVar1;
     } while (-1 < sVar1);
   }
-  bfx::LinkHandle::Release(param_2);
+  bfx::LinkHandle::Release(phLink);
   return false;
 }
 
@@ -1547,14 +1552,14 @@ bool __cdecl Nav_GetLinkByName(scr_string_t param_1,LinkHandle *param_2)
 // 140D5ECC0  Nav_GetLinkID  (game/nav_link.cpp:818)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-int __cdecl Nav_GetLinkID(LinkHandle *param_1)
+int __cdecl Nav_GetLinkID(LinkHandle *phLink)
 
 {
   short sVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"( phLink )","%s");
@@ -1562,7 +1567,7 @@ int __cdecl Nav_GetLinkID(LinkHandle *param_1)
   iVar3 = (int)g_NavData.linkPoolInfo.firstUsed;
   if (-1 < iVar3) {
     do {
-      bVar2 = bfx::LinkHandle::operator==(&g_NavData.links[iVar3].hLink,param_1);
+      bVar2 = bfx::LinkHandle::operator==(&g_NavData.links[iVar3].hLink,phLink);
       if (bVar2) {
         return g_NavData.links[iVar3].id;
       }
@@ -1577,14 +1582,14 @@ int __cdecl Nav_GetLinkID(LinkHandle *param_1)
 // 140D5EB00  Nav_GetLinkByID  (game/nav_link.cpp:833)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-bool __cdecl Nav_GetLinkByID(int param_1,LinkHandle *param_2)
+bool __cdecl Nav_GetLinkByID(int ID,LinkHandle *phLink)
 
 {
   short sVar1;
   int iVar2;
   
-  if (param_1 != -1) {
-    if (param_2 == (LinkHandle *)0x0) {
+  if (ID != -1) {
+    if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x344,
                          ASSERT_TYPE_ASSERT,"( phLink )","%s");
@@ -1592,8 +1597,8 @@ bool __cdecl Nav_GetLinkByID(int param_1,LinkHandle *param_2)
     iVar2 = (int)g_NavData.linkPoolInfo.firstUsed;
     if (-1 < iVar2) {
       do {
-        if (g_NavData.links[iVar2].id == param_1) {
-          bfx::LinkHandle::operator=(param_2,&g_NavData.links[iVar2].hLink);
+        if (g_NavData.links[iVar2].id == ID) {
+          bfx::LinkHandle::operator=(phLink,&g_NavData.links[iVar2].hLink);
           return true;
         }
         sVar1 = g_NavData.links[iVar2].nextIdx;
@@ -1601,7 +1606,7 @@ bool __cdecl Nav_GetLinkByID(int param_1,LinkHandle *param_2)
       } while (-1 < sVar1);
     }
   }
-  bfx::LinkHandle::Release(param_2);
+  bfx::LinkHandle::Release(phLink);
   return false;
 }
 
@@ -1647,8 +1652,8 @@ void __cdecl Nav_UpdateLinkWeights(void)
   bool bVar3;
   int iVar4;
   longlong lVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
+  float max;
+  undefined1 auVar6 [64];
   LinkHandle local_a0;
   float local_90;
   undefined4 local_8c;
@@ -1658,8 +1663,8 @@ void __cdecl Nav_UpdateLinkWeights(void)
   lVar5 = (longlong)level.time;
   if ((lVar5 != s_modifiedLinkWeightsLastUpdatedTime) &&
      (s_modifiedLinkWeightsLastUpdatedTime = lVar5, s_modifiedLinkWeights._1792_8_ != 0)) {
-    fVar6 = 15.0;
-    auVar7 = ZEXT464(0x3dcccccd);
+    max = 15.0;
+    auVar6 = ZEXT464(0x3dcccccd);
     do {
       if (0x3f < s_modifiedLinkWeights._1792_8_ - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1689,7 +1694,7 @@ void __cdecl Nav_UpdateLinkWeights(void)
       local_88 = *(undefined4 *)((longlong)&s_modifiedLinkWeights + lVar5 + 0x18);
       bfx::LinkHandle::GetLinkDat(&local_a0,&local_80);
       local_80.m_penaltyMult = local_80.m_penaltyMult - local_90;
-      local_80.m_penaltyMult = I_fclamp(local_80.m_penaltyMult,auVar7._0_4_,fVar6);
+      local_80.m_penaltyMult = I_fclamp(local_80.m_penaltyMult,auVar6._0_4_,max);
       bfx::LinkHandle::SetLinkDat(&local_a0,&local_80);
       if (s_modifiedLinkWeights._1792_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1759,12 +1764,12 @@ void __cdecl Nav_UpdateLinkWeights(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float param_3,int param_4)
+void __cdecl Nav_ModifyLinkWeightForTime(int entNum,LinkHandle *phLink,float weight,int timeMs)
 
 {
   fixed_vector<ModifiedLinkWeight,64,0> *pfVar1;
   fixed_vector<ModifiedLinkWeight,64,0> *pfVar2;
-  fixed_vector<ModifiedLinkWeight,64,0> *this;
+  fixed_vector<ModifiedLinkWeight,64,0> *rhs;
   short sVar3;
   undefined1 auVar4 [16];
   dvar_t *pdVar5;
@@ -1773,14 +1778,14 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
   undefined1 *puVar8;
   longlong lVar9;
   undefined4 *puVar10;
-  fixed_vector<ModifiedLinkWeight,64,0> *this_00;
+  fixed_vector<ModifiedLinkWeight,64,0> *this;
   undefined4 *puVar11;
   undefined1 local_70 [20];
   int local_5c;
   int local_58;
   LinkDat local_50;
   
-  if (param_2 == (LinkHandle *)0x0) {
+  if (phLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x375,
                        ASSERT_TYPE_ASSERT,"(phLink)","%s");
@@ -1792,36 +1797,36 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
               );
   }
   else {
-    bfx::LinkHandle::GetLinkDat(param_2,&local_50);
-    local_50.m_penaltyMult = param_3 + local_50.m_penaltyMult;
+    bfx::LinkHandle::GetLinkDat(phLink,&local_50);
+    local_50.m_penaltyMult = weight + local_50.m_penaltyMult;
     local_50.m_penaltyMult = I_fclamp(local_50.m_penaltyMult,0.1,15.0);
-    bfx::LinkHandle::SetLinkDat(param_2,&local_50);
+    bfx::LinkHandle::SetLinkDat(phLink,&local_50);
     bfx::LinkHandle::LinkHandle((LinkHandle *)local_70);
-    local_5c = level.time + param_4;
-    bfx::LinkHandle::operator=((LinkHandle *)local_70,param_2);
-    this_00 = (fixed_vector<ModifiedLinkWeight,64,0> *)
-              (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c);
-    if (this_00 != &s_modifiedLinkWeights) {
+    local_5c = level.time + timeMs;
+    bfx::LinkHandle::operator=((LinkHandle *)local_70,phLink);
+    this = (fixed_vector<ModifiedLinkWeight,64,0> *)
+           (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c);
+    if (this != &s_modifiedLinkWeights) {
       do {
-        if (local_5c <= *(int *)&this_00[-1].field_0x700) break;
-        this_00 = (fixed_vector<ModifiedLinkWeight,64,0> *)&this_00[-1].field_0x6ec;
-      } while (this_00 != &s_modifiedLinkWeights);
+        if (local_5c <= *(int *)&this[-1].field_0x700) break;
+        this = (fixed_vector<ModifiedLinkWeight,64,0> *)&this[-1].field_0x6ec;
+      } while (this != &s_modifiedLinkWeights);
     }
-    local_70._16_4_ = param_3;
-    local_58 = param_1;
+    local_70._16_4_ = weight;
+    local_58 = entNum;
     if (s_modifiedLinkWeights._1792_8_ == 0x40) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
                          ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
     }
-    if ((this_00 < &s_modifiedLinkWeights) ||
+    if ((this < &s_modifiedLinkWeights) ||
        ((fixed_vector<ModifiedLinkWeight,64,0> *)
-        (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c) < this_00)) {
+        (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c) < this)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                          ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
     }
-    puVar8 = &this_00[-0x2f0dee].field_0x260;
+    puVar8 = &this[-0x2f0dee].field_0x260;
     auVar4._8_8_ = 0;
     auVar4._0_8_ = puVar8;
     lVar9 = SUB168(ZEXT816(0x2492492492492493) * auVar4,8);
@@ -1833,7 +1838,7 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
                          "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                          ,"%s");
     }
-    if ((this_00 <= (fixed_vector<ModifiedLinkWeight,64,0> *)local_70) &&
+    if ((this <= (fixed_vector<ModifiedLinkWeight,64,0> *)local_70) &&
        (local_70 < &s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x120,
@@ -1842,9 +1847,9 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
     }
     lVar9 = s_modifiedLinkWeights._1792_8_ * 0x1c;
     pfVar1 = (fixed_vector<ModifiedLinkWeight,64,0> *)(&s_modifiedLinkWeights.field_0x0 + lVar9);
-    if (this_00 != pfVar1) {
+    if (this != pfVar1) {
       pfVar2 = (fixed_vector<ModifiedLinkWeight,64,0> *)(&s_modifiedLinkWeights.field_0x1c + lVar9);
-      if (this_00 == pfVar2) {
+      if (this == pfVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dc
                            ,ASSERT_TYPE_ASSERT,"( first != result )","%s");
@@ -1854,32 +1859,32 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dd
                            ,ASSERT_TYPE_ASSERT,"( last != result )","%s");
       }
-      if (pfVar1 < this_00) {
+      if (pfVar1 < this) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1df
                            ,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
       }
-      if (this_00 < pfVar1) {
+      if (this < pfVar1) {
         puVar10 = (undefined4 *)(&s_modifiedLinkWeights.field_0x30 + lVar9);
         puVar11 = (undefined4 *)(&s_modifiedLinkWeights.field_0x14 + lVar9);
         do {
-          this = (fixed_vector<ModifiedLinkWeight,64,0> *)
-                 ((longlong)puVar10 + (longlong)pfVar1 + (-0x30 - (longlong)pfVar2));
-          bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar10 + -0xc),(LinkHandle *)this);
+          rhs = (fixed_vector<ModifiedLinkWeight,64,0> *)
+                ((longlong)puVar10 + (longlong)pfVar1 + (-0x30 - (longlong)pfVar2));
+          bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar10 + -0xc),(LinkHandle *)rhs);
           puVar10[-8] = puVar11[-8];
           puVar10[-7] = puVar11[-7];
           puVar10[-6] = puVar11[-6];
-          bfx::LinkHandle::~LinkHandle((LinkHandle *)this);
+          bfx::LinkHandle::~LinkHandle((LinkHandle *)rhs);
           puVar10 = puVar10 + -7;
           puVar11 = puVar11 + -7;
-        } while (this_00 < this);
+        } while (this < rhs);
       }
     }
     s_modifiedLinkWeights._1792_8_ = s_modifiedLinkWeights._1792_8_ + 1;
-    bfx::LinkHandle::LinkHandle((LinkHandle *)this_00,(LinkHandle *)local_70);
-    *(undefined4 *)&this_00->field_0x10 = local_70._16_4_;
-    *(int *)&this_00->field_0x14 = local_5c;
-    *(int *)&this_00->field_0x18 = local_58;
+    bfx::LinkHandle::LinkHandle((LinkHandle *)this,(LinkHandle *)local_70);
+    *(undefined4 *)&this->field_0x10 = local_70._16_4_;
+    *(int *)&this->field_0x14 = local_5c;
+    *(int *)&this->field_0x18 = local_58;
     pdVar5 = DCONST_DVARBOOL_ai_debugLinkWeights;
     if (DCONST_DVARBOOL_ai_debugLinkWeights == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1908,7 +1913,7 @@ void __cdecl Nav_ModifyLinkWeightForTime(int param_1,LinkHandle *param_2,float p
 // 140D5D3E0  Nav_ClearLinkWeightsForEnt  (game/nav_link.cpp:922)
 // global s_modifiedLinkWeights 14ad9f610 HighGlobal undefined8 (8)
 
-void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
+void __cdecl Nav_ClearLinkWeightsForEnt(int entNum)
 
 {
   undefined1 auVar1 [16];
@@ -1918,7 +1923,7 @@ void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
   undefined4 *puVar5;
   fixed_vector<ModifiedLinkWeight,64,0> *pfVar6;
   fixed_vector<ModifiedLinkWeight,64,0> *this;
-  LinkHandle *this_00;
+  LinkHandle *rhs;
   undefined1 auVar7 [64];
   undefined1 auVar8 [64];
   LinkDat local_88;
@@ -1928,7 +1933,7 @@ void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
     auVar7 = ZEXT464(0x41700000);
     auVar8 = ZEXT464(0x3dcccccd);
     do {
-      if (*(int *)&this->field_0x18 == param_1) {
+      if (*(int *)&this->field_0x18 == entNum) {
         bVar2 = bfx::LinkHandle::IsValid((LinkHandle *)this);
         if (bVar2) {
           bfx::LinkHandle::GetLinkDat((LinkHandle *)this,&local_88);
@@ -1973,10 +1978,10 @@ void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
                  (&s_modifiedLinkWeights.field_0x0 + ((longlong)puVar4 / 0x1c) * 0x1c);
         }
         bfx::LinkHandle::~LinkHandle((LinkHandle *)this);
-        this_00 = (LinkHandle *)&this->field_0x1c;
+        rhs = (LinkHandle *)&this->field_0x1c;
         pfVar6 = (fixed_vector<ModifiedLinkWeight,64,0> *)
                  (&s_modifiedLinkWeights.field_0x0 + s_modifiedLinkWeights._1792_8_ * 0x1c);
-        if ((fixed_vector<ModifiedLinkWeight,64,0> *)this_00 == this) {
+        if ((fixed_vector<ModifiedLinkWeight,64,0> *)rhs == this) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
@@ -1986,22 +1991,22 @@ void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        if (pfVar6 < this_00) {
+        if (pfVar6 < rhs) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
         }
-        if (this_00 < pfVar6) {
+        if (rhs < pfVar6) {
           puVar5 = (undefined4 *)&this->field_0x14;
           do {
-            bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar5 + -5),this_00);
+            bfx::LinkHandle::LinkHandle((LinkHandle *)(puVar5 + -5),rhs);
             puVar5[-1] = puVar5[6];
             *puVar5 = puVar5[7];
             puVar5[1] = puVar5[8];
-            bfx::LinkHandle::~LinkHandle(this_00);
-            this_00 = (LinkHandle *)((longlong)&this_00[1].m_pSpace + 4);
+            bfx::LinkHandle::~LinkHandle(rhs);
+            rhs = (LinkHandle *)((longlong)&rhs[1].m_pSpace + 4);
             puVar5 = puVar5 + 7;
-          } while (this_00 < pfVar6);
+          } while (rhs < pfVar6);
         }
         s_modifiedLinkWeights._1792_8_ = s_modifiedLinkWeights._1792_8_ + -1;
       }
@@ -2019,7 +2024,7 @@ void __cdecl Nav_ClearLinkWeightsForEnt(int param_1)
 // global s_modifiedLinkWeights 14ad9f610 HighGlobal undefined4 (4)
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 
-void __cdecl Nav_WriteModifiedLinkWeights(MemoryFile *param_1)
+void __cdecl Nav_WriteModifiedLinkWeights(MemoryFile *memFile)
 
 {
   short sVar1;
@@ -2037,7 +2042,7 @@ void __cdecl Nav_WriteModifiedLinkWeights(MemoryFile *param_1)
   ulonglong uVar8;
   
   local_res10[0] = s_modifiedLinkWeights._1792_4_;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   uVar5 = 0;
   uVar4 = CONCAT44(s_modifiedLinkWeights._1796_4_,s_modifiedLinkWeights._1792_4_);
   if (uVar4 != 0) {
@@ -2075,12 +2080,12 @@ LAB_140d62214:
       iVar3 = g_NavData.links[iVar3].id;
       if (iVar3 == -1) goto LAB_140d62214;
       local_res10[0] = iVar3;
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteFloat(param_1,local_40);
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteFloat(memFile,local_40);
       local_res10[0] = local_3c;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       local_res10[0] = local_38;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       bfx::LinkHandle::~LinkHandle(&local_50);
       uVar7 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar7;
@@ -2097,7 +2102,7 @@ LAB_140d62214:
 // global g_NavData 14ba9bcd2 HighGlobal short (2)
 // global s_modifiedLinkWeights 14ad9f610 HighGlobal undefined8 (8)
 
-void __cdecl Nav_ReadModifiedLinkWeights(MemoryFile *param_1)
+void __cdecl Nav_ReadModifiedLinkWeights(MemoryFile *memFile)
 
 {
   short sVar1;
@@ -2112,12 +2117,12 @@ void __cdecl Nav_ReadModifiedLinkWeights(MemoryFile *param_1)
   undefined4 local_4c;
   undefined4 local_48;
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (0 < (int)local_res10[0]) {
     uVar4 = (ulonglong)local_res10[0];
     do {
       bfx::LinkHandle::LinkHandle(&local_60);
-      MemFile_ReadData(param_1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       if ((local_res10[0] == 0xffffffff) ||
          (iVar2 = (int)g_NavData.linkPoolInfo.firstUsed, iVar2 < 0)) {
 LAB_140d5ff7f:
@@ -2133,10 +2138,10 @@ LAB_140d5ff7f:
         if (sVar1 < 0) goto LAB_140d5ff7f;
       }
       bfx::LinkHandle::operator=(&local_60,&g_NavData.links[iVar2].hLink);
-      local_50 = MemFile_ReadFloat(param_1);
-      MemFile_ReadData(param_1,4,local_res18);
+      local_50 = MemFile_ReadFloat(memFile);
+      MemFile_ReadData(memFile,4,local_res18);
       local_4c = local_res18[0];
-      MemFile_ReadData(param_1,4,local_res20);
+      MemFile_ReadData(memFile,4,local_res20);
       local_48 = local_res20[0];
       if (0x3f < (ulonglong)s_modifiedLinkWeights._1792_8_) {
                     /* WARNING: Subroutine does not return */
@@ -2163,15 +2168,15 @@ LAB_140d5ff7f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_WriteLink(MemoryFile *param_1,nav_link_s *param_2)
+void __cdecl Nav_WriteLink(MemoryFile *memFile,nav_link_s *pLink)
 
 {
   undefined8 uVar1;
   undefined4 uVar2;
   undefined4 uVar3;
-  char *pcVar4;
-  LinkDat *pLVar5;
-  float fVar6;
+  char *string;
+  LinkDat *pLVar4;
+  float fVar5;
   undefined1 auStackY_128 [32];
   undefined1 local_f8 [8];
   int local_f0 [2];
@@ -2203,66 +2208,66 @@ void __cdecl Nav_WriteLink(MemoryFile *param_1,nav_link_s *param_2)
   uStack_d8 = 1;
   uStack_d4 = 0xffffffff;
   uStack_d0 = 0xffffffff;
-  fVar6 = bfx::GetScale();
-  local_c8 = CONCAT44(local_c8._4_4_,fVar6 * 4.0);
-  fVar6 = bfx::GetScale();
-  local_c8 = CONCAT44(fVar6,(undefined4)local_c8);
+  fVar5 = bfx::GetScale();
+  local_c8 = CONCAT44(local_c8._4_4_,fVar5 * 4.0);
+  fVar5 = bfx::GetScale();
+  local_c8 = CONCAT44(fVar5,(undefined4)local_c8);
   uStack_c0 = 0;
   local_b8 = 0.0;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x3e9,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"( pLink )","%s");
   }
-  local_f8[0] = bfx::LinkHandle::IsEnabled(&param_2->hLink);
-  MemFile_WriteData(param_1,1,local_f8);
-  bfx::LinkHandle::GetLinkEnds(&param_2->hLink,&local_b0,&local_98);
+  local_f8[0] = bfx::LinkHandle::IsEnabled(&pLink->hLink);
+  MemFile_WriteData(memFile,1,local_f8);
+  bfx::LinkHandle::GetLinkEnds(&pLink->hLink,&local_b0,&local_98);
   local_48 = local_b0.m_v0.m_x;
   local_44 = local_b0.m_v0.m_y;
   local_40 = local_b0.m_v0.m_z;
   local_38 = local_b0.m_v1.m_x;
   local_34 = local_b0.m_v1.m_y;
   local_30 = local_b0.m_v1.m_z;
-  MemFile_WriteData(param_1,0xc,&local_48);
-  MemFile_WriteData(param_1,0xc,&local_38);
+  MemFile_WriteData(memFile,0xc,&local_48);
+  MemFile_WriteData(memFile,0xc,&local_38);
   local_48 = local_98.m_v0.m_x;
   local_44 = local_98.m_v0.m_y;
   local_40 = local_98.m_v0.m_z;
   local_38 = local_98.m_v1.m_x;
   local_34 = local_98.m_v1.m_y;
   local_30 = local_98.m_v1.m_z;
-  MemFile_WriteData(param_1,0xc,&local_48);
-  MemFile_WriteData(param_1,0xc,&local_38);
-  pcVar4 = SL_ConvertToString(param_2->name);
-  MemFile_WriteCString(param_1,pcVar4);
-  local_f0[0] = Nav_GetLinkID(&param_2->hLink);
-  MemFile_WriteData(param_1,4,local_f0);
-  pLVar5 = bfx::LinkHandle::GetLinkDat(&param_2->hLink,&local_80);
-  local_e8._0_4_ = pLVar5->m_layerMask;
-  local_e8._4_4_ = pLVar5->m_type;
-  uStack_e0 = pLVar5->m_userData;
-  uVar1._0_1_ = pLVar5->m_bidirectional;
-  uVar1._1_1_ = pLVar5->m_stopToUseLink;
-  uVar1._2_2_ = *(undefined2 *)&pLVar5->field_0x12;
-  uVar1._4_4_ = pLVar5->m_forwardLinkUsageFlags;
-  uVar2 = pLVar5->m_backwardLinkUsageFlags;
-  uVar3 = pLVar5->m_penaltyMult;
+  MemFile_WriteData(memFile,0xc,&local_48);
+  MemFile_WriteData(memFile,0xc,&local_38);
+  string = SL_ConvertToString(pLink->name);
+  MemFile_WriteCString(memFile,string);
+  local_f0[0] = Nav_GetLinkID(&pLink->hLink);
+  MemFile_WriteData(memFile,4,local_f0);
+  pLVar4 = bfx::LinkHandle::GetLinkDat(&pLink->hLink,&local_80);
+  local_e8._0_4_ = pLVar4->m_layerMask;
+  local_e8._4_4_ = pLVar4->m_type;
+  uStack_e0 = pLVar4->m_userData;
+  uVar1._0_1_ = pLVar4->m_bidirectional;
+  uVar1._1_1_ = pLVar4->m_stopToUseLink;
+  uVar1._2_2_ = *(undefined2 *)&pLVar4->field_0x12;
+  uVar1._4_4_ = pLVar4->m_forwardLinkUsageFlags;
+  uVar2 = pLVar4->m_backwardLinkUsageFlags;
+  uVar3 = pLVar4->m_penaltyMult;
   uStack_d8 = (undefined2)uVar1;
-  local_c8._0_4_ = pLVar5->m_maxSnapDist;
-  local_c8._4_4_ = pLVar5->m_mayUseDist;
-  uStack_c0._0_4_ = pLVar5->m_mustUseDist;
-  uStack_c0._4_4_ = (pLVar5->m_flowTune).m_maxSimultaneous;
-  local_b8 = (pLVar5->m_flowTune).m_delayBeforeNextUser;
+  local_c8._0_4_ = pLVar4->m_maxSnapDist;
+  local_c8._4_4_ = pLVar4->m_mayUseDist;
+  uStack_c0._0_4_ = pLVar4->m_mustUseDist;
+  uStack_c0._4_4_ = (pLVar4->m_flowTune).m_maxSimultaneous;
+  local_b8 = (pLVar4->m_flowTune).m_delayBeforeNextUser;
   uStack_d6 = uVar1._2_2_;
   uStack_d4 = uVar1._4_4_;
   uStack_d0 = uVar2;
   uStack_cc = uVar3;
-  MemFile_WriteData(param_1,0x34,&local_e8);
+  MemFile_WriteData(memFile,0x34,&local_e8);
   return;
 }
 
@@ -2272,11 +2277,11 @@ void __cdecl Nav_WriteLink(MemoryFile *param_1,nav_link_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_ReadLink(MemoryFile *param_1,nav_space_s *param_2)
+void __cdecl Nav_ReadLink(MemoryFile *memFile,nav_space_s *pSpace)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t name;
+  char *str;
   nav_link_s *this;
   undefined1 auStackY_e8 [32];
   bool local_a8 [4];
@@ -2289,7 +2294,7 @@ void __cdecl Nav_ReadLink(MemoryFile *param_1,nav_space_s *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  sVar1 = 0;
+  name = 0;
   local_a0.m_layerMask = 0xffffffff;
   local_a0.m_penaltyMult = 1.0;
   local_a0.m_type = JUMP_LINK;
@@ -2304,40 +2309,40 @@ void __cdecl Nav_ReadLink(MemoryFile *param_1,nav_space_s *param_2)
   local_a0.m_flowTune.m_maxSimultaneous = 0;
   local_a0.m_mustUseDist = 0.0;
   local_a0.m_flowTune.m_delayBeforeNextUser = 0.0;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_link.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  MemFile_ReadData(param_1,1,local_a8);
-  local_38.v[0] = MemFile_ReadFloat(param_1);
-  local_38.v[1] = MemFile_ReadFloat(param_1);
-  local_38.v[2] = MemFile_ReadFloat(param_1);
-  local_48.v[0] = MemFile_ReadFloat(param_1);
-  local_48.v[1] = MemFile_ReadFloat(param_1);
-  local_48.v[2] = MemFile_ReadFloat(param_1);
-  local_58.v[0] = MemFile_ReadFloat(param_1);
-  local_58.v[1] = MemFile_ReadFloat(param_1);
-  local_58.v[2] = MemFile_ReadFloat(param_1);
-  local_68.v[0] = MemFile_ReadFloat(param_1);
-  local_68.v[1] = MemFile_ReadFloat(param_1);
-  local_68.v[2] = MemFile_ReadFloat(param_1);
-  pcVar2 = MemFile_ReadCString(param_1);
-  if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
-    sVar1 = SL_GetString(pcVar2,0);
+  MemFile_ReadData(memFile,1,local_a8);
+  local_38.v[0] = MemFile_ReadFloat(memFile);
+  local_38.v[1] = MemFile_ReadFloat(memFile);
+  local_38.v[2] = MemFile_ReadFloat(memFile);
+  local_48.v[0] = MemFile_ReadFloat(memFile);
+  local_48.v[1] = MemFile_ReadFloat(memFile);
+  local_48.v[2] = MemFile_ReadFloat(memFile);
+  local_58.v[0] = MemFile_ReadFloat(memFile);
+  local_58.v[1] = MemFile_ReadFloat(memFile);
+  local_58.v[2] = MemFile_ReadFloat(memFile);
+  local_68.v[0] = MemFile_ReadFloat(memFile);
+  local_68.v[1] = MemFile_ReadFloat(memFile);
+  local_68.v[2] = MemFile_ReadFloat(memFile);
+  str = MemFile_ReadCString(memFile);
+  if ((str != (char *)0x0) && (*str != '\0')) {
+    name = SL_GetString(str,0);
   }
-  MemFile_ReadData(param_1,4,&local_a4);
-  MemFile_ReadData(param_1,0x34,&local_a0);
-  this = Nav_CreateLinkStrip(param_2,&local_38,&local_48,&local_58,&local_68,sVar1,local_a4,
-                             &local_a0);
+  MemFile_ReadData(memFile,4,&local_a4);
+  MemFile_ReadData(memFile,0x34,&local_a0);
+  this = Nav_CreateLinkStrip(pSpace,&local_38,&local_48,&local_58,&local_68,name,local_a4,&local_a0)
+  ;
   bfx::LinkHandle::Enable(&this->hLink,local_a8[0]);
-  if (sVar1 != 0) {
-    SL_RemoveRefToString(sVar1);
+  if (name != 0) {
+    SL_RemoveRefToString(name);
   }
   return;
 }
@@ -2352,11 +2357,11 @@ void __cdecl Nav_ReadLink(MemoryFile *param_1,nav_space_s *param_2)
 void __cdecl Nav_DebugLinkWeights(void)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
-  uint uVar3;
-  undefined4 *puVar5;
-  float fVar6;
+  char *text;
+  ulonglong uVar1;
+  uint uVar2;
+  undefined4 *puVar4;
+  float scale;
   undefined1 auStackY_108 [32];
   LinkHandle local_d8;
   undefined4 local_c8;
@@ -2368,44 +2373,44 @@ void __cdecl Nav_DebugLinkWeights(void)
   LinkDat local_80;
   vec3_t local_48;
   ulonglong local_38;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   local_a0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar2 = 0;
+  uVar1 = 0;
   if (s_modifiedLinkWeights._1792_8_ != 0) {
-    puVar5 = (undefined4 *)&s_modifiedLinkWeights.field_0x14;
-    fVar6 = 1.5;
-    uVar4 = uVar2;
+    puVar4 = (undefined4 *)&s_modifiedLinkWeights.field_0x14;
+    scale = 1.5;
+    uVar3 = uVar1;
     do {
       bfx::LinkHandle::LinkHandle(&local_d8);
-      if ((ulonglong)s_modifiedLinkWeights._1792_8_ <= uVar2) {
+      if ((ulonglong)s_modifiedLinkWeights._1792_8_ <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xf3,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if (0x3f < uVar2) {
+      if (0x3f < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      bfx::LinkHandle::operator=(&local_d8,(LinkHandle *)(puVar5 + -5));
-      local_c8 = puVar5[-1];
-      local_c4 = *puVar5;
-      local_c0 = puVar5[1];
+      bfx::LinkHandle::operator=(&local_d8,(LinkHandle *)(puVar4 + -5));
+      local_c8 = puVar4[-1];
+      local_c4 = *puVar4;
+      local_c0 = puVar4[1];
       bfx::LinkHandle::GetLinkEnds(&local_d8,&local_b8,&local_98);
       bfx::LinkHandle::GetLinkDat(&local_d8,&local_80);
       local_48.v[0] = local_b8.m_v0.m_x;
       local_48.v[1] = local_b8.m_v0.m_y;
       local_48.v[2] = local_b8.m_v0.m_z;
-      pcVar1 = va("%f");
-      G_Main_AddDebugString(&local_48,&colorYellow,fVar6,pcVar1);
+      text = va("%f");
+      G_Main_AddDebugString(&local_48,&colorYellow,scale,text);
       bfx::LinkHandle::~LinkHandle(&local_d8);
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-      uVar2 = uVar2 + 1;
-      puVar5 = puVar5 + 7;
-    } while ((ulonglong)(longlong)(int)uVar3 < (ulonglong)s_modifiedLinkWeights._1792_8_);
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      uVar1 = uVar1 + 1;
+      puVar4 = puVar4 + 7;
+    } while ((ulonglong)(longlong)(int)uVar2 < (ulonglong)s_modifiedLinkWeights._1792_8_);
   }
   return;
 }

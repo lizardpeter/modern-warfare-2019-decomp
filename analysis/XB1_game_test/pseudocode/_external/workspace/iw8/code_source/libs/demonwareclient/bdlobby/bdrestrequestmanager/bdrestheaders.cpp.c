@@ -21,16 +21,16 @@ bdRESTHeaders * __thiscall bdRESTHeaders::bdRESTHeaders(bdRESTHeaders *this)
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTHeaders::addField(bdRESTHeaders *this,char *param_1,char *param_2)
+bool __thiscall bdRESTHeaders::addField(bdRESTHeaders *this,char *key,char *value)
 
 {
-  char *pcVar1;
-  int iVar2;
-  bool bVar3;
-  void *pvVar4;
-  char cVar5;
+  char *dst;
+  int iVar1;
+  bool bVar2;
+  void *pvVar3;
+  char cVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   ulong64 local_res8;
   
   bdHandleAssert(this->m_headerDataLength < 0x2800,
@@ -51,12 +51,12 @@ bool __thiscall bdRESTHeaders::addField(bdRESTHeaders *this,char *param_1,char *
                  "Failed to add new field. Too many fields in use. Max is %d");
     this->m_ok = false;
   }
-  if (param_1 == (char *)0x0) {
+  if (key == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                  ,"bdRESTHeaders::addField",0x27,"Failed to add new field. Key must not be null.");
     this->m_ok = false;
-    uVar7 = 0;
+    uVar6 = 0;
 LAB_1436afeaf:
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
@@ -65,51 +65,49 @@ LAB_1436afee7:
     this->m_ok = false;
   }
   else {
-    pvVar4 = memchr(param_1,0,0x40);
-    uVar7 = 0x40;
-    if (pvVar4 != (void *)0x0) {
-      uVar7 = (longlong)pvVar4 - (longlong)param_1;
+    pvVar3 = memchr(key,0,0x40);
+    uVar6 = 0x40;
+    if (pvVar3 != (void *)0x0) {
+      uVar6 = (longlong)pvVar3 - (longlong)key;
     }
-    if (0x3f < uVar7) {
+    if (0x3f < uVar6) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                    ,"bdRESTHeaders::addField",0x30,
                    "Failed to add new field. Key too long. Max length is %d");
       goto LAB_1436afee7;
     }
-    if (uVar7 == 0) goto LAB_1436afeaf;
+    if (uVar6 == 0) goto LAB_1436afeaf;
   }
   local_res8 = 0;
-  if ((param_1 != (char *)0x0) &&
-     (bVar3 = bdRESTInternal::isTcharString(param_1,&local_res8), !bVar3)) {
+  if ((key != (char *)0x0) && (bVar2 = bdRESTInternal::isTcharString(key,&local_res8), !bVar2)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                  ,"bdRESTHeaders::addField",0x3c,
                  "Key [%s] contains invalid character \'%c\' [%d] at position [%d]");
     this->m_ok = false;
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                  ,"bdRESTHeaders::addField",0x42,"Failed to add new field. Value must not be null.")
     ;
     this->m_ok = false;
 LAB_1436affbc:
-    cVar5 = '\0';
-    uVar6 = 0;
+    cVar4 = '\0';
+    uVar5 = 0;
   }
   else {
-    cVar5 = this->m_ok;
-    if ((bool)cVar5 == false) goto LAB_1436affbc;
-    pvVar4 = memchr(param_2,0,0x1000);
-    uVar6 = 0x1000;
-    if (pvVar4 != (void *)0x0) {
-      uVar6 = (longlong)pvVar4 - (longlong)param_2;
+    cVar4 = this->m_ok;
+    if ((bool)cVar4 == false) goto LAB_1436affbc;
+    pvVar3 = memchr(value,0,0x1000);
+    uVar5 = 0x1000;
+    if (pvVar3 != (void *)0x0) {
+      uVar5 = (longlong)pvVar3 - (longlong)value;
     }
   }
-  if (uVar6 < 0x1000) {
-    if ((cVar5 == '\0') ||
-       (bVar3 = bdRESTInternal::isFieldContentString(param_2,&local_res8), bVar3))
+  if (uVar5 < 0x1000) {
+    if ((cVar4 == '\0') || (bVar2 = bdRESTInternal::isFieldContentString(value,&local_res8), bVar2))
     goto LAB_1436b00aa;
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
@@ -124,7 +122,7 @@ LAB_1436affbc:
   }
   this->m_ok = false;
 LAB_1436b00aa:
-  if (0x2800 - this->m_headerDataLength < (int)uVar6 + 2 + (int)uVar7) {
+  if (0x2800 - this->m_headerDataLength < (int)uVar5 + 2 + (int)uVar6) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                  ,"bdRESTHeaders::addField",0x5b,
@@ -133,14 +131,14 @@ LAB_1436b00aa:
     this->m_ok = false;
   }
   else if (this->m_ok != false) {
-    iVar2 = this->m_fieldCount;
-    pcVar1 = this->m_headerData + this->m_headerDataLength;
-    this->m_fieldCount = iVar2 + 1;
-    bdStrlcpy(pcVar1,param_1,uVar7 + 1);
-    this->m_fields[iVar2].m_key = pcVar1;
-    bdStrlcpy(pcVar1 + uVar7 + 1,param_2,uVar6 + 1);
-    this->m_fields[iVar2].m_value = pcVar1 + uVar7 + 1;
-    this->m_headerDataLength = this->m_headerDataLength + (int)uVar6 + 2 + (int)uVar7;
+    iVar1 = this->m_fieldCount;
+    dst = this->m_headerData + this->m_headerDataLength;
+    this->m_fieldCount = iVar1 + 1;
+    bdStrlcpy(dst,key,uVar6 + 1);
+    this->m_fields[iVar1].m_key = dst;
+    bdStrlcpy(dst + uVar6 + 1,value,uVar5 + 1);
+    this->m_fields[iVar1].m_value = dst + uVar6 + 1;
+    this->m_headerDataLength = this->m_headerDataLength + (int)uVar5 + 2 + (int)uVar6;
     bdHandleAssert(this->m_headerDataLength < 0x2800,
                    "m_headerDataLength < bdArrayLength(m_headerData)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
@@ -155,7 +153,7 @@ LAB_1436b00aa:
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *param_1,uint param_2)
+bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *accepts,uint count)
 
 {
   bool *pbVar1;
@@ -168,7 +166,7 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *pa
   bdMimeType *pbVar8;
   
   pbVar1 = &this->m_ok;
-  if (param_2 < 4) {
+  if (count < 4) {
     cVar3 = *pbVar1;
   }
   else {
@@ -177,14 +175,14 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *pa
                  ,"bdRESTHeaders::setFieldAccept",0x7e,"count [%u] > BD_MIME_TYPE_COUNT [%u]");
     cVar3 = '\0';
     *pbVar1 = false;
-    param_2 = 3;
+    count = 3;
   }
   uVar4 = 0;
   uVar6 = uVar4;
   if (cVar3 != '\0') {
     do {
-      if (param_2 <= (uint)uVar6) break;
-      bVar2 = bdRESTInternal::mimeTypeIsValid(param_1[uVar6]);
+      if (count <= (uint)uVar6) break;
+      bVar2 = bdRESTInternal::mimeTypeIsValid(accepts[uVar6]);
       if (bVar2) {
         cVar3 = *pbVar1;
       }
@@ -197,12 +195,12 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *pa
       }
       uVar6 = (ulonglong)((uint)uVar6 + 1);
     } while (cVar3 != '\0');
-    while ((cVar3 != '\0' && (uVar7 = (uint)uVar4, uVar5 = uVar7, uVar7 < param_2))) {
+    while ((cVar3 != '\0' && (uVar7 = (uint)uVar4, uVar5 = uVar7, uVar7 < count))) {
       while (cVar3 != '\0') {
         uVar5 = uVar5 + 1;
-        if (param_2 <= uVar5) break;
-        if (param_1[uVar4] == param_1[uVar5]) {
-          bdRESTInternal::mimeTypeEnumToString(param_1[uVar4]);
+        if (count <= uVar5) break;
+        if (accepts[uVar4] == accepts[uVar5]) {
+          bdRESTInternal::mimeTypeEnumToString(accepts[uVar4]);
           bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestheaders.cpp"
                        ,"bdRESTHeaders::setFieldAccept",0x94,
@@ -217,11 +215,11 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *pa
       uVar4 = (ulonglong)(uVar7 + 1);
     }
   }
-  if ((cVar3 != '\0') && (this->m_acceptTypesCount = param_2, param_2 != 0)) {
-    uVar4 = (ulonglong)param_2;
-    pbVar8 = param_1;
+  if ((cVar3 != '\0') && (this->m_acceptTypesCount = count, count != 0)) {
+    uVar4 = (ulonglong)count;
+    pbVar8 = accepts;
     do {
-      *(bdMimeType *)((longlong)pbVar8 + (longlong)this + (0x2a0c - (longlong)param_1)) = *pbVar8;
+      *(bdMimeType *)((longlong)pbVar8 + (longlong)this + (0x2a0c - (longlong)accepts)) = *pbVar8;
       pbVar8 = pbVar8 + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
@@ -235,13 +233,13 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType *pa
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType param_1)
+bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType accept0)
 
 {
   bool bVar1;
   bdMimeType local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = accept0;
   bVar1 = setFieldAccept(this,local_res10,1);
   return bVar1;
 }
@@ -252,15 +250,15 @@ bool __thiscall bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType par
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType param_1,bdMimeType param_2)
+bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType accept0,bdMimeType accept1)
 
 {
   bool bVar1;
   bdMimeType local_res20;
   bdMimeType local_res24;
   
-  local_res20 = param_1;
-  local_res24 = param_2;
+  local_res20 = accept0;
+  local_res24 = accept1;
   bVar1 = setFieldAccept(this,&local_res20,2);
   return bVar1;
 }
@@ -274,7 +272,7 @@ bdRESTHeaders::setFieldAccept(bdRESTHeaders *this,bdMimeType param_1,bdMimeType 
 
 bool __thiscall
 bdRESTHeaders::setFieldAccept
-          (bdRESTHeaders *this,bdMimeType param_1,bdMimeType param_2,bdMimeType param_3)
+          (bdRESTHeaders *this,bdMimeType accept0,bdMimeType accept1,bdMimeType accept2)
 
 {
   bool bVar1;
@@ -285,9 +283,9 @@ bdRESTHeaders::setFieldAccept
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28 = param_1;
-  local_24 = param_2;
-  local_20 = param_3;
+  local_28 = accept0;
+  local_24 = accept1;
+  local_20 = accept2;
   bVar1 = setFieldAccept(this,&local_28,3);
   return bVar1;
 }
@@ -299,7 +297,7 @@ bdRESTHeaders::setFieldAccept
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTHeaders::addToFieldAccept(bdRESTHeaders *this,bdMimeType param_1)
+bool __thiscall bdRESTHeaders::addToFieldAccept(bdRESTHeaders *this,bdMimeType accept)
 
 {
   char cVar1;
@@ -323,7 +321,7 @@ bool __thiscall bdRESTHeaders::addToFieldAccept(bdRESTHeaders *this,bdMimeType p
     if (2 < uVar7) goto LAB_1436b03be;
   }
   uVar7 = (uint)uVar4;
-  local_48[uVar4] = param_1;
+  local_48[uVar4] = accept;
 LAB_1436b03be:
   uVar7 = uVar7 + 1;
   if (uVar7 < 4) {
@@ -388,14 +386,14 @@ LAB_1436b03be:
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTHeaders::setFieldContentType(bdRESTHeaders *this,bdMimeType param_1)
+bool __thiscall bdRESTHeaders::setFieldContentType(bdRESTHeaders *this,bdMimeType contentType)
 
 {
   bool bVar1;
   
-  bVar1 = bdRESTInternal::mimeTypeIsValid(param_1);
+  bVar1 = bdRESTInternal::mimeTypeIsValid(contentType);
   if (bVar1) {
-    this->m_contentType = param_1;
+    this->m_contentType = contentType;
     return this->m_ok;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdRESTHeaders",
@@ -410,11 +408,11 @@ bool __thiscall bdRESTHeaders::setFieldContentType(bdRESTHeaders *this,bdMimeTyp
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bdMimeType __thiscall bdRESTHeaders::getAcceptType(bdRESTHeaders *this,uint param_1)
+bdMimeType __thiscall bdRESTHeaders::getAcceptType(bdRESTHeaders *this,uint index)
 
 {
-  if (param_1 < this->m_acceptTypesCount) {
-    return this->m_acceptTypes[param_1];
+  if (index < this->m_acceptTypesCount) {
+    return this->m_acceptTypes[index];
   }
   return BD_MIME_INVALID;
 }
@@ -476,7 +474,7 @@ uint __thiscall bdRESTHeaders::getAcceptTypesCount(bdRESTHeaders *this)
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-char * __thiscall bdRESTHeaders::findValue(bdRESTHeaders *this,char *param_1,uint param_2)
+char * __thiscall bdRESTHeaders::findValue(bdRESTHeaders *this,char *key,uint index)
 
 {
   int iVar1;
@@ -489,15 +487,15 @@ char * __thiscall bdRESTHeaders::findValue(bdRESTHeaders *this,char *param_1,uin
   pcVar4 = pcVar3;
   if (pbVar2 != this->m_fields + this->m_fieldCount) {
     do {
-      if (param_1 == (char *)0x0) {
+      if (key == (char *)0x0) {
         return pcVar4;
       }
       if (pcVar4 != (char *)0x0) {
         return pcVar4;
       }
-      iVar1 = _strnicmp(param_1,pbVar2->m_key,0x3f);
+      iVar1 = _strnicmp(key,pbVar2->m_key,0x3f);
       if (iVar1 == 0) {
-        if ((uint)pcVar3 == param_2) {
+        if ((uint)pcVar3 == index) {
           pcVar4 = pbVar2->m_value;
         }
         else {

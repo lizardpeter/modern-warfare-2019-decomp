@@ -4,55 +4,55 @@
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::Init
-          (RampLoopPlayerState *this,PtrWrapper<CrankcaseAudio::RampFileHeader> param_1,
-          void *param_2,int param_3,float param_4,LoopCrossfadeStyle param_5)
+          (RampLoopPlayerState *this,PtrWrapper<CrankcaseAudio::RampFileHeader> _ramp,
+          void *pFileHead,int Channels,float crossfadeDuration,LoopCrossfadeStyle crossfadeStyle)
 
 {
   uint uVar1;
   PtrWrapper<CrankcaseAudio::SampleBank> PVar2;
-  PtrWrapper<CrankcaseAudio::SampleFile> PVar3;
-  longlong lVar4;
-  float *pfVar5;
+  PtrWrapper<CrankcaseAudio::SampleFile> _pSampleFile;
+  longlong lVar3;
+  float *pfVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   undefined2 uStackX_a;
   
-  lVar6 = 0;
-  this->crossfadeStyle = param_5;
-  this->ramp = param_1;
-  this->pFileHead = param_2;
-  lVar7 = lVar6;
-  if ((ulonglong)param_1 >> 0x20 != 0) {
-    lVar7 = ((ulonglong)param_1 >> 0x20) + (longlong)param_2;
+  lVar5 = 0;
+  this->crossfadeStyle = crossfadeStyle;
+  this->ramp = _ramp;
+  this->pFileHead = pFileHead;
+  lVar6 = lVar5;
+  if ((ulonglong)_ramp >> 0x20 != 0) {
+    lVar6 = ((ulonglong)_ramp >> 0x20) + (longlong)pFileHead;
   }
-  lVar4 = lVar6;
-  if (*(uint *)(lVar7 + 0x1c) != 0) {
-    lVar4 = (longlong)param_2 + (ulonglong)*(uint *)(lVar7 + 0x1c);
+  lVar3 = lVar5;
+  if (*(uint *)(lVar6 + 0x1c) != 0) {
+    lVar3 = (longlong)pFileHead + (ulonglong)*(uint *)(lVar6 + 0x1c);
   }
-  if (*(int *)(lVar4 + 0x10) == 0) {
+  if (*(int *)(lVar3 + 0x10) == 0) {
     this->enabled = false;
     return;
   }
-  pfVar5 = &this->LoopPlayers[0].CrossfadeDuration;
-  lVar7 = 3;
+  pfVar4 = &this->LoopPlayers[0].CrossfadeDuration;
+  lVar6 = 3;
   this->enabled = true;
   do {
     uVar1 = (this->ramp).DataOffset;
-    lVar4 = lVar6;
+    lVar3 = lVar5;
     if (uVar1 != 0) {
-      lVar4 = (longlong)param_2 + (ulonglong)uVar1;
+      lVar3 = (longlong)pFileHead + (ulonglong)uVar1;
     }
-    PVar2 = *(PtrWrapper<CrankcaseAudio::SampleBank> *)(lVar4 + 0x18);
-    PVar3._2_2_ = uStackX_a;
-    PVar3.EndianStatus = 1;
-    PVar3.DataOffset = 0;
-    SamplePlayer::Init((SamplePlayer *)(pfVar5 + -0x4f),PVar3,param_2,param_3,true);
-    *pfVar5 = param_4;
-    *(PtrWrapper<CrankcaseAudio::SampleBank> *)(pfVar5 + 6) = PVar2;
-    pfVar5[-3] = 0.0;
-    pfVar5 = pfVar5 + 0x58;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    PVar2 = *(PtrWrapper<CrankcaseAudio::SampleBank> *)(lVar3 + 0x18);
+    _pSampleFile._2_2_ = uStackX_a;
+    _pSampleFile.EndianStatus = 1;
+    _pSampleFile.DataOffset = 0;
+    SamplePlayer::Init((SamplePlayer *)(pfVar4 + -0x4f),_pSampleFile,pFileHead,Channels,true);
+    *pfVar4 = crossfadeDuration;
+    *(PtrWrapper<CrankcaseAudio::SampleBank> *)(pfVar4 + 6) = PVar2;
+    pfVar4[-3] = 0.0;
+    pfVar4 = pfVar4 + 0x58;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   return;
 }
 
@@ -61,8 +61,8 @@ CrankcaseAudio::RampLoopPlayerState::Init
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::SwapIfNeeded
-          (RampLoopPlayerState *this,PtrWrapper<CrankcaseAudio::SampleFile> param_1,
-          PtrWrapper<CrankcaseAudio::SampleFile> param_2)
+          (RampLoopPlayerState *this,PtrWrapper<CrankcaseAudio::SampleFile> sampleLeft,
+          PtrWrapper<CrankcaseAudio::SampleFile> sampleRight)
 
 {
   longlong lVar1;
@@ -90,8 +90,8 @@ CrankcaseAudio::RampLoopPlayerState::SwapIfNeeded
     uVar10 = uVar7;
   }
   uVar7 = uVar14;
-  if ((ulonglong)param_2 >> 0x20 != 0) {
-    uVar7 = (ulonglong)param_2 >> 0x20;
+  if ((ulonglong)sampleRight >> 0x20 != 0) {
+    uVar7 = (ulonglong)sampleRight >> 0x20;
   }
   if (uVar10 != uVar7) {
     uVar7 = *(ulonglong *)((longlong)&this->LoopPlayers[2]._padding_ + 4) >> 0x20;
@@ -99,8 +99,8 @@ CrankcaseAudio::RampLoopPlayerState::SwapIfNeeded
     if (uVar7 != 0) {
       uVar10 = uVar7;
     }
-    if ((ulonglong)param_1 >> 0x20 != 0) {
-      uVar14 = (ulonglong)param_1 >> 0x20;
+    if ((ulonglong)sampleLeft >> 0x20 != 0) {
+      uVar14 = (ulonglong)sampleLeft >> 0x20;
     }
     if (uVar10 != uVar14) {
       return;
@@ -289,17 +289,18 @@ CrankcaseAudio::RampLoopPlayerState::SwapIfNeeded
 
 // 1434E72A0  Rebase  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:96)
 
-void __thiscall CrankcaseAudio::RampLoopPlayerState::Rebase(RampLoopPlayerState *this,void *param_1)
+void __thiscall
+CrankcaseAudio::RampLoopPlayerState::Rebase(RampLoopPlayerState *this,void *pFileHead)
 
 {
   SamplePlayer *this_00;
   longlong lVar1;
   
-  this->pFileHead = param_1;
+  this->pFileHead = pFileHead;
   this_00 = (SamplePlayer *)this->LoopPlayers;
   lVar1 = 3;
   do {
-    SamplePlayer::Rebase(this_00,param_1);
+    SamplePlayer::Rebase(this_00,pFileHead);
     this_00 = (SamplePlayer *)(this_00[1].mDecoder.SampleBuffer + 10);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
@@ -318,7 +319,8 @@ void __thiscall CrankcaseAudio::RampLoopPlayerState::DebugPrint(RampLoopPlayerSt
 
 // 1434E4960  FindMatch  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:112)
 
-int __thiscall CrankcaseAudio::RampLoopPlayerState::FindMatch(RampLoopPlayerState *this,int param_1)
+int __thiscall
+CrankcaseAudio::RampLoopPlayerState::FindMatch(RampLoopPlayerState *this,int sampleIndex)
 
 {
   int *piVar1;
@@ -329,7 +331,7 @@ int __thiscall CrankcaseAudio::RampLoopPlayerState::FindMatch(RampLoopPlayerStat
   piVar1 = &this->LoopPlayers[0].SampleIndex;
   uVar3 = uVar2;
   do {
-    if (*piVar1 == param_1) {
+    if (*piVar1 == sampleIndex) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -343,12 +345,13 @@ int __thiscall CrankcaseAudio::RampLoopPlayerState::FindMatch(RampLoopPlayerStat
 // 1434E74A0  SetCrossfadeDuration  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:122)
 
 void __thiscall
-CrankcaseAudio::RampLoopPlayerState::SetCrossfadeDuration(RampLoopPlayerState *this,float param_1)
+CrankcaseAudio::RampLoopPlayerState::SetCrossfadeDuration
+          (RampLoopPlayerState *this,float crossFadeduration)
 
 {
-  this->LoopPlayers[0].CrossfadeDuration = param_1;
-  this->LoopPlayers[1].CrossfadeDuration = param_1;
-  this->LoopPlayers[2].CrossfadeDuration = param_1;
+  this->LoopPlayers[0].CrossfadeDuration = crossFadeduration;
+  this->LoopPlayers[1].CrossfadeDuration = crossFadeduration;
+  this->LoopPlayers[2].CrossfadeDuration = crossFadeduration;
   return;
 }
 
@@ -357,7 +360,7 @@ CrankcaseAudio::RampLoopPlayerState::SetCrossfadeDuration(RampLoopPlayerState *t
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::UpdateState3Layer
-          (RampLoopPlayerState *this,float param_1,float param_2)
+          (RampLoopPlayerState *this,float centreFrequency,float targetNumberOfSamples)
 
 {
   int iVar1;
@@ -416,9 +419,9 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState3Layer
       iVar4 = (int)uVar5;
       if (uVar11 == 0) {
         fVar12 = *(float *)(uVar7 + 0x10);
-        if (param_1 <= fVar12) {
-          SetLoopState(this,LeftLoopCurrent,0.75,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,0.25,param_2,iVar4 + 1);
+        if (centreFrequency <= fVar12) {
+          SetLoopState(this,LeftLoopCurrent,0.75,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 2));
           this->LoopPlayers[2].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[2].StartGrain = 0;
@@ -429,10 +432,10 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState3Layer
           return;
         }
         fVar14 = (*(float *)(uVar9 + 0x10) - fVar12) * 0.5 + fVar12;
-        if (param_1 <= fVar14) {
-          fVar13 = ((param_1 - fVar12) / fVar14) * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.75 - fVar13,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,fVar13 + 0.25,param_2,iVar4 + 1);
+        if (centreFrequency <= fVar14) {
+          fVar13 = ((centreFrequency - fVar12) / fVar14) * 0.25;
+          SetLoopState(this,LeftLoopCurrent,0.75 - fVar13,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13 + 0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 2));
           this->LoopPlayers[2].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[2].StartGrain = 0;
@@ -445,7 +448,7 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState3Layer
       }
       if (iVar4 == *(int *)(uVar6 + 0x10) + -2) {
         fVar12 = *(float *)(uVar9 + 0x10);
-        if (fVar12 < param_1) {
+        if (fVar12 < centreFrequency) {
           SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
           this->LoopPlayers[0].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[0].StartGrain = 0;
@@ -453,47 +456,47 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState3Layer
           this->LoopPlayers[0].SampleIndex = -1;
           this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          SetLoopState(this,CentreLoopCurrent,0.25,param_2,iVar4);
+          SetLoopState(this,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4);
           fVar12 = 0.75;
           iVar4 = iVar4 + 1;
           goto LAB_1434e8629;
         }
         fVar14 = *(float *)(uVar7 + 0x10);
         fVar15 = (fVar12 - fVar14) * 0.5 + fVar14;
-        if ((fVar15 <= param_1) && (param_1 <= fVar12)) {
+        if ((fVar15 <= centreFrequency) && (centreFrequency <= fVar12)) {
           SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
-          fVar12 = ((param_1 - fVar14) / fVar15) * 0.25;
+          fVar12 = ((centreFrequency - fVar14) / fVar15) * 0.25;
           this->LoopPlayers[0].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[0].StartGrain = 0;
           this->LoopPlayers[0].Ratio = 0.0;
           this->LoopPlayers[0].SampleIndex = -1;
           this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          SetLoopState(this,CentreLoopCurrent,fVar13 - fVar12,param_2,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13 - fVar12,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar12 = fVar12 + fVar13;
           goto LAB_1434e8629;
         }
       }
       fVar12 = *(float *)(uVar7 + 0x10);
-      if ((fVar12 < param_1) && (param_1 <= *(float *)(uVar9 + 0x10))) {
-        fVar12 = (param_1 - fVar12) / (*(float *)(uVar9 + 0x10) - fVar12);
+      if ((fVar12 < centreFrequency) && (centreFrequency <= *(float *)(uVar9 + 0x10))) {
+        fVar12 = (centreFrequency - fVar12) / (*(float *)(uVar9 + 0x10) - fVar12);
         if (0.5 <= fVar12) {
           fVar12 = (fVar12 - 0.5) * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.5 - fVar12,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,fVar13,param_2,iVar4 + 1);
+          SetLoopState(this,LeftLoopCurrent,0.5 - fVar12,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13,targetNumberOfSamples,iVar4 + 1);
           iVar4 = iVar4 + 2;
         }
         else {
           fVar14 = 0.25;
           fVar12 = fVar12 * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.25 - fVar12,param_2,iVar4 + -1);
-          SetLoopState(this,CentreLoopCurrent,fVar13,param_2,iVar4);
+          SetLoopState(this,LeftLoopCurrent,0.25 - fVar12,targetNumberOfSamples,iVar4 + -1);
+          SetLoopState(this,CentreLoopCurrent,fVar13,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar12 = fVar12 + fVar14;
         }
 LAB_1434e8629:
-        SetLoopState(this,RightLoopCurrent,fVar12,param_2,iVar4);
+        SetLoopState(this,RightLoopCurrent,fVar12,targetNumberOfSamples,iVar4);
         return;
       }
       uVar5 = (ulonglong)(iVar4 + 1);
@@ -508,7 +511,7 @@ LAB_1434e8629:
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
-          (RampLoopPlayerState *this,float param_1,float param_2)
+          (RampLoopPlayerState *this,float centreFrequency,float targetNumberOfSamples)
 
 {
   int iVar1;
@@ -519,14 +522,14 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
   ulonglong uVar6;
   ulonglong uVar7;
   ulonglong uVar8;
-  int iVar9;
+  int sampleIndex;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
+  float fVar11;
   float fVar12;
-  float fVar13;
   
   SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 1));
-  uVar11 = 0;
+  uVar10 = 0;
   this->LoopPlayers[1].SampleIndex = -1;
   this->LoopPlayers[1].TargetNumberOfSamples = 0.0;
   this->LoopPlayers[1].StartGrain = 0;
@@ -534,43 +537,43 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
   this->LoopPlayers[1].NumberOfSamplesInGrain = 0.0;
   this->LoopPlayers[1].FadeState = eRampLoopPlayStatePlaying;
   uVar2 = (this->ramp).DataOffset;
-  uVar8 = uVar11;
+  uVar8 = uVar10;
   if (uVar2 != 0) {
     uVar8 = (ulonglong)uVar2 + (longlong)this->pFileHead;
   }
-  uVar4 = uVar11;
+  uVar4 = uVar10;
   if (*(uint *)(uVar8 + 0x1c) != 0) {
     uVar4 = (ulonglong)*(uint *)(uVar8 + 0x1c) + (longlong)this->pFileHead;
   }
   iVar1 = *(int *)(uVar4 + 0x10) + -1;
   if (0 < iVar1) {
     uVar2 = *(uint *)(uVar4 + 0x18);
-    uVar8 = uVar11;
-    uVar10 = uVar11;
+    uVar8 = uVar10;
+    uVar9 = uVar10;
     do {
-      uVar5 = uVar11;
-      uVar7 = uVar11;
+      uVar5 = uVar10;
+      uVar7 = uVar10;
       if (uVar2 != 0) {
         uVar5 = (longlong)this->pFileHead + (ulonglong)uVar2;
         uVar7 = (ulonglong)uVar2;
       }
       uVar3 = *(uint *)(uVar5 + 4 + uVar8 * 8);
-      uVar5 = uVar11;
+      uVar5 = uVar10;
       if (uVar3 != 0) {
         uVar5 = (ulonglong)uVar3 + (longlong)this->pFileHead;
       }
-      uVar6 = uVar11;
+      uVar6 = uVar10;
       if (uVar2 != 0) {
         uVar6 = (longlong)this->pFileHead + uVar7;
       }
       uVar3 = *(uint *)(uVar6 + 0xc + uVar8 * 8);
-      uVar7 = uVar11;
+      uVar7 = uVar10;
       if (uVar3 != 0) {
         uVar7 = (ulonglong)uVar3 + (longlong)this->pFileHead;
       }
-      iVar9 = (int)uVar10;
-      if ((uVar8 == 0) && (param_1 <= *(float *)(uVar5 + 0x10))) {
-        SetLoopState(this,LeftLoopCurrent,1.0,param_2,iVar9);
+      sampleIndex = (int)uVar9;
+      if ((uVar8 == 0) && (centreFrequency <= *(float *)(uVar5 + 0x10))) {
+        SetLoopState(this,LeftLoopCurrent,1.0,targetNumberOfSamples,sampleIndex);
         SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 2));
         this->LoopPlayers[2].TargetNumberOfSamples = 0.0;
         this->LoopPlayers[2].StartGrain = 0;
@@ -580,7 +583,8 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
         this->LoopPlayers[2].FadeState = eRampLoopPlayStatePlaying;
         return;
       }
-      if ((iVar9 == *(int *)(uVar4 + 0x10) + -2) && (*(float *)(uVar7 + 0x10) < param_1)) {
+      if ((sampleIndex == *(int *)(uVar4 + 0x10) + -2) &&
+         (*(float *)(uVar7 + 0x10) < centreFrequency)) {
         SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
         this->LoopPlayers[0].TargetNumberOfSamples = 0.0;
         this->LoopPlayers[0].StartGrain = 0;
@@ -588,18 +592,18 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
         this->LoopPlayers[0].SampleIndex = -1;
         this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
         this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-        SetLoopState(this,RightLoopCurrent,1.0,param_2,iVar9 + 1);
+        SetLoopState(this,RightLoopCurrent,1.0,targetNumberOfSamples,sampleIndex + 1);
         return;
       }
-      fVar12 = *(float *)(uVar5 + 0x10);
-      if ((fVar12 < param_1) && (param_1 <= *(float *)(uVar7 + 0x10))) {
-        fVar12 = (param_1 - fVar12) / (*(float *)(uVar7 + 0x10) - fVar12);
-        if (fVar12 < 0.5) {
-          fVar12 = Curve::Convert(fVar12 * 2.0,CURVE_TYPE_3RD);
-          fVar13 = 1.0;
-          fVar12 = 1.0 - fVar12;
-          SetLoopState(this,LeftLoopCurrent,fVar12,param_2,iVar9);
-          SetLoopState(this,RightLoopCurrent,fVar13 - fVar12,param_2,iVar9 + 1);
+      fVar11 = *(float *)(uVar5 + 0x10);
+      if ((fVar11 < centreFrequency) && (centreFrequency <= *(float *)(uVar7 + 0x10))) {
+        fVar11 = (centreFrequency - fVar11) / (*(float *)(uVar7 + 0x10) - fVar11);
+        if (fVar11 < 0.5) {
+          fVar11 = Curve::Convert(fVar11 * 2.0,CURVE_TYPE_3RD);
+          fVar12 = 1.0;
+          fVar11 = 1.0 - fVar11;
+          SetLoopState(this,LeftLoopCurrent,fVar11,targetNumberOfSamples,sampleIndex);
+          SetLoopState(this,RightLoopCurrent,fVar12 - fVar11,targetNumberOfSamples,sampleIndex + 1);
           return;
         }
         SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
@@ -609,10 +613,10 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
         this->LoopPlayers[0].SampleIndex = -1;
         this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
         this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-        SetLoopState(this,RightLoopCurrent,1.0,param_2,iVar9 + 1);
+        SetLoopState(this,RightLoopCurrent,1.0,targetNumberOfSamples,sampleIndex + 1);
         return;
       }
-      uVar10 = (ulonglong)(iVar9 + 1);
+      uVar9 = (ulonglong)(sampleIndex + 1);
       uVar8 = uVar8 + 1;
     } while ((longlong)uVar8 < (longlong)iVar1);
   }
@@ -624,7 +628,7 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState2Layer
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::UpdateState
-          (RampLoopPlayerState *this,float param_1,float param_2)
+          (RampLoopPlayerState *this,float centreFrequency,float targetNumberOfSamples)
 
 {
   int iVar1;
@@ -686,9 +690,9 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState
       iVar4 = (int)uVar5;
       if (uVar11 == 0) {
         fVar12 = *(float *)(uVar7 + 0x10);
-        if (param_1 <= fVar12) {
-          SetLoopState(this,LeftLoopCurrent,0.75,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,0.25,param_2,iVar4 + 1);
+        if (centreFrequency <= fVar12) {
+          SetLoopState(this,LeftLoopCurrent,0.75,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 2));
           this->LoopPlayers[2].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[2].StartGrain = 0;
@@ -699,10 +703,10 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState
           return;
         }
         fVar14 = (*(float *)(uVar9 + 0x10) - fVar12) * 0.5 + fVar12;
-        if (param_1 <= fVar14) {
-          fVar13 = ((param_1 - fVar12) / fVar14) * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.75 - fVar13,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,fVar13 + 0.25,param_2,iVar4 + 1);
+        if (centreFrequency <= fVar14) {
+          fVar13 = ((centreFrequency - fVar12) / fVar14) * 0.25;
+          SetLoopState(this,LeftLoopCurrent,0.75 - fVar13,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13 + 0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)(this->LoopPlayers + 2));
           this->LoopPlayers[2].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[2].StartGrain = 0;
@@ -715,7 +719,7 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState
       }
       if (iVar4 == *(int *)(uVar6 + 0x10) + -2) {
         fVar12 = *(float *)(uVar9 + 0x10);
-        if (fVar12 < param_1) {
+        if (fVar12 < centreFrequency) {
           SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
           this->LoopPlayers[0].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[0].StartGrain = 0;
@@ -723,47 +727,47 @@ CrankcaseAudio::RampLoopPlayerState::UpdateState
           this->LoopPlayers[0].SampleIndex = -1;
           this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          SetLoopState(this,CentreLoopCurrent,0.25,param_2,iVar4);
+          SetLoopState(this,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4);
           fVar12 = 0.75;
           iVar4 = iVar4 + 1;
           goto LAB_1434e8629;
         }
         fVar14 = *(float *)(uVar7 + 0x10);
         fVar15 = (fVar12 - fVar14) * 0.5 + fVar14;
-        if ((fVar15 <= param_1) && (param_1 <= fVar12)) {
+        if ((fVar15 <= centreFrequency) && (centreFrequency <= fVar12)) {
           SamplePlayer::Stop((SamplePlayer *)this->LoopPlayers);
-          fVar12 = ((param_1 - fVar14) / fVar15) * 0.25;
+          fVar12 = ((centreFrequency - fVar14) / fVar15) * 0.25;
           this->LoopPlayers[0].TargetNumberOfSamples = 0.0;
           this->LoopPlayers[0].StartGrain = 0;
           this->LoopPlayers[0].Ratio = 0.0;
           this->LoopPlayers[0].SampleIndex = -1;
           this->LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           this->LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          SetLoopState(this,CentreLoopCurrent,fVar13 - fVar12,param_2,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13 - fVar12,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar12 = fVar12 + fVar13;
           goto LAB_1434e8629;
         }
       }
       fVar12 = *(float *)(uVar7 + 0x10);
-      if ((fVar12 < param_1) && (param_1 <= *(float *)(uVar9 + 0x10))) {
-        fVar12 = (param_1 - fVar12) / (*(float *)(uVar9 + 0x10) - fVar12);
+      if ((fVar12 < centreFrequency) && (centreFrequency <= *(float *)(uVar9 + 0x10))) {
+        fVar12 = (centreFrequency - fVar12) / (*(float *)(uVar9 + 0x10) - fVar12);
         if (0.5 <= fVar12) {
           fVar12 = (fVar12 - 0.5) * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.5 - fVar12,param_2,iVar4);
-          SetLoopState(this,CentreLoopCurrent,fVar13,param_2,iVar4 + 1);
+          SetLoopState(this,LeftLoopCurrent,0.5 - fVar12,targetNumberOfSamples,iVar4);
+          SetLoopState(this,CentreLoopCurrent,fVar13,targetNumberOfSamples,iVar4 + 1);
           iVar4 = iVar4 + 2;
         }
         else {
           fVar14 = 0.25;
           fVar12 = fVar12 * 0.25;
-          SetLoopState(this,LeftLoopCurrent,0.25 - fVar12,param_2,iVar4 + -1);
-          SetLoopState(this,CentreLoopCurrent,fVar13,param_2,iVar4);
+          SetLoopState(this,LeftLoopCurrent,0.25 - fVar12,targetNumberOfSamples,iVar4 + -1);
+          SetLoopState(this,CentreLoopCurrent,fVar13,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar12 = fVar12 + fVar14;
         }
 LAB_1434e8629:
-        SetLoopState(this,RightLoopCurrent,fVar12,param_2,iVar4);
+        SetLoopState(this,RightLoopCurrent,fVar12,targetNumberOfSamples,iVar4);
         return;
       }
       uVar5 = (ulonglong)(iVar4 + 1);
@@ -778,7 +782,8 @@ LAB_1434e8629:
 
 void __thiscall
 CrankcaseAudio::RampLoopPlayerState::SetLoopState
-          (RampLoopPlayerState *this,LoopLocation param_1,float param_2,float param_3,int param_4)
+          (RampLoopPlayerState *this,LoopLocation index,float ratio,float targetNumberOfSamples,
+          int sampleIndex)
 
 {
   SamplePlayer *this_00;
@@ -790,8 +795,8 @@ CrankcaseAudio::RampLoopPlayerState::SetLoopState
   longlong lVar6;
   int iVar7;
   
-  this_00 = (SamplePlayer *)(this->LoopPlayers + (int)param_1);
-  if (param_4 == -1) {
+  this_00 = (SamplePlayer *)(this->LoopPlayers + (int)index);
+  if (sampleIndex == -1) {
     SamplePlayer::Stop(this_00);
     this_00[1].mDecoder.SampleBuffer[6] = -NAN;
     this_00[1].mDecoder.SampleBuffer[0] = 0.0;
@@ -801,12 +806,12 @@ CrankcaseAudio::RampLoopPlayerState::SetLoopState
     this_00[1].mDecoder.SampleBuffer[5] = 0.0;
     return;
   }
-  if (this_00[1].mDecoder.SampleBuffer[6] != (float)param_4) {
+  if (this_00[1].mDecoder.SampleBuffer[6] != (float)sampleIndex) {
     lVar6 = 0;
     iVar5 = 0;
-    iVar7 = param_1 + ((int)param_1 / 3 + ((int)param_1 >> 0x1f) +
-                      (int)(((longlong)(int)param_1 / 3 + ((longlong)(int)param_1 >> 0x3f) &
-                            0xffffffffU) >> 0x1f)) * -3;
+    iVar7 = index + ((int)index / 3 + ((int)index >> 0x1f) +
+                    (int)(((longlong)(int)index / 3 + ((longlong)(int)index >> 0x3f) & 0xffffffffU)
+                         >> 0x1f)) * -3;
     if ((int)this->LoopPlayers[iVar7]._padding_ == 1) {
       iVar5 = this->LoopPlayers[iVar7].StartGrain;
     }
@@ -819,7 +824,7 @@ CrankcaseAudio::RampLoopPlayerState::SetLoopState
     if (*(uint *)(lVar3 + 0x18) != 0) {
       lVar4 = (ulonglong)*(uint *)(lVar3 + 0x18) + (longlong)this_00->pFileHead;
     }
-    PVar2 = *(PtrWrapper<CrankcaseAudio::SampleFile> *)(lVar4 + (longlong)param_4 * 8);
+    PVar2 = *(PtrWrapper<CrankcaseAudio::SampleFile> *)(lVar4 + (longlong)sampleIndex * 8);
     lVar3 = lVar6;
     if ((ulonglong)PVar2 >> 0x20 != 0) {
       lVar3 = (longlong)this_00->pFileHead + ((ulonglong)PVar2 >> 0x20);
@@ -829,8 +834,8 @@ CrankcaseAudio::RampLoopPlayerState::SetLoopState
     this_00[1].mDecoder.SampleBuffer[2] = (float)(iVar5 % iVar7);
     this_00->CurrentSample = 0.0;
     this_00->CurrentVolume = 0.0;
-    this_00[1].mDecoder.SampleBuffer[3] = param_2;
-    this_00[1].mDecoder.SampleBuffer[0] = param_3;
+    this_00[1].mDecoder.SampleBuffer[3] = ratio;
+    this_00[1].mDecoder.SampleBuffer[0] = targetNumberOfSamples;
     lVar3 = lVar6;
     if (PVar2.DataOffset != 0) {
       lVar6 = (ulonglong)PVar2.DataOffset + (longlong)this_00->pFileHead;
@@ -838,11 +843,11 @@ CrankcaseAudio::RampLoopPlayerState::SetLoopState
     }
     this_00[1].mDecoder.SampleBuffer[4] = (float)(*(int *)(lVar3 + 0x20) / *(int *)(lVar6 + 0x14));
     this_00->State = eSamplePlayerState_Playing;
-    this_00[1].mDecoder.SampleBuffer[6] = (float)param_4;
+    this_00[1].mDecoder.SampleBuffer[6] = (float)sampleIndex;
     return;
   }
-  this_00[1].mDecoder.SampleBuffer[3] = param_2;
-  this_00[1].mDecoder.SampleBuffer[0] = param_3;
+  this_00[1].mDecoder.SampleBuffer[3] = ratio;
+  this_00[1].mDecoder.SampleBuffer[0] = targetNumberOfSamples;
   return;
 }
 
@@ -870,19 +875,19 @@ void __thiscall CrankcaseAudio::RampLoopPlayerState::Reset(RampLoopPlayerState *
 
 void __thiscall
 CrankcaseAudio::LoopPlayer::Init
-          (LoopPlayer *this,int param_1,float param_2,PtrWrapper<CrankcaseAudio::SampleBank> param_3
-          ,void *param_4)
+          (LoopPlayer *this,int channels,float numberOfCrossfadeSamples,
+          PtrWrapper<CrankcaseAudio::SampleBank> pSampleBank,void *pFileHead)
 
 {
-  PtrWrapper<CrankcaseAudio::SampleFile> PVar1;
+  PtrWrapper<CrankcaseAudio::SampleFile> _pSampleFile;
   undefined2 uStackX_a;
   
-  PVar1._2_2_ = uStackX_a;
-  PVar1.EndianStatus = 1;
-  PVar1.DataOffset = 0;
-  SamplePlayer::Init((SamplePlayer *)this,PVar1,param_4,param_1,true);
-  this->CrossfadeDuration = param_2;
-  this->pSampleBank = param_3;
+  _pSampleFile._2_2_ = uStackX_a;
+  _pSampleFile.EndianStatus = 1;
+  _pSampleFile.DataOffset = 0;
+  SamplePlayer::Init((SamplePlayer *)this,_pSampleFile,pFileHead,channels,true);
+  this->CrossfadeDuration = numberOfCrossfadeSamples;
+  this->pSampleBank = pSampleBank;
   *(undefined4 *)&this->_padding_ = 0;
   return;
 }
@@ -892,7 +897,8 @@ CrankcaseAudio::LoopPlayer::Init
 
 void __thiscall
 CrankcaseAudio::LoopPlayer::StartLoop
-          (LoopPlayer *this,int param_1,float param_2,float param_3,int param_4)
+          (LoopPlayer *this,int sampleIndex,float ratio,float targetNumberOfSamples,
+          int startGrainIndex)
 
 {
   int iVar1;
@@ -913,7 +919,7 @@ CrankcaseAudio::LoopPlayer::StartLoop
   if (*(uint *)(lVar4 + 0x18) != 0) {
     lVar5 = (ulonglong)*(uint *)(lVar4 + 0x18) + this->_padding_;
   }
-  uVar3 = *(ulonglong *)(lVar5 + (longlong)param_1 * 8);
+  uVar3 = *(ulonglong *)(lVar5 + (longlong)sampleIndex * 8);
   lVar4 = lVar6;
   if (uVar3 >> 0x20 != 0) {
     lVar4 = this->_padding_ + (uVar3 >> 0x20);
@@ -921,10 +927,10 @@ CrankcaseAudio::LoopPlayer::StartLoop
   iVar1 = *(int *)(lVar4 + 0x14);
   *(ulonglong *)((longlong)&this->_padding_ + 4) = uVar3;
   uVar7 = (uint)(uVar3 >> 0x20);
-  this->StartGrain = param_4 % iVar1;
+  this->StartGrain = startGrainIndex % iVar1;
   *(undefined8 *)((longlong)&this->_padding_ + 4) = 0;
-  this->Ratio = param_2;
-  this->TargetNumberOfSamples = param_3;
+  this->Ratio = ratio;
+  this->TargetNumberOfSamples = targetNumberOfSamples;
   lVar4 = lVar6;
   if (uVar7 != 0) {
     lVar6 = (ulonglong)uVar7 + this->_padding_;
@@ -932,7 +938,7 @@ CrankcaseAudio::LoopPlayer::StartLoop
   }
   iVar1 = *(int *)(lVar4 + 0x20);
   iVar2 = *(int *)(lVar6 + 0x14);
-  this->SampleIndex = param_1;
+  this->SampleIndex = sampleIndex;
   this->NumberOfSamplesInGrain = (float)(iVar1 / iVar2);
   *(undefined4 *)&this->_padding_ = 1;
   return;
@@ -942,20 +948,20 @@ CrankcaseAudio::LoopPlayer::StartLoop
 // 1434E4420  ConvertPitchedToUnpitched  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:403)
 
 float __thiscall
-CrankcaseAudio::LoopPlayer::ConvertPitchedToUnpitched(LoopPlayer *this,float param_1)
+CrankcaseAudio::LoopPlayer::ConvertPitchedToUnpitched(LoopPlayer *this,float pitchedSampleCount)
 
 {
-  return (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * param_1;
+  return (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * pitchedSampleCount;
 }
 
 
 // 1434E4450  ConvertUnpitchedToPitched  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:409)
 
 float __thiscall
-CrankcaseAudio::LoopPlayer::ConvertUnpitchedToPitched(LoopPlayer *this,float param_1)
+CrankcaseAudio::LoopPlayer::ConvertUnpitchedToPitched(LoopPlayer *this,float unPitchedSampleCount)
 
 {
-  return (param_1 * this->TargetNumberOfSamples) / this->NumberOfSamplesInGrain;
+  return (unPitchedSampleCount * this->TargetNumberOfSamples) / this->NumberOfSamplesInGrain;
 }
 
 
@@ -1025,22 +1031,22 @@ void __thiscall CrankcaseAudio::LoopPlayer::PostCrossfadeSetup(LoopPlayer *this)
 // 1434E74C0  SetLoopState  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:472)
 
 void __thiscall
-CrankcaseAudio::LoopPlayer::SetLoopState(LoopPlayer *this,float param_1,float param_2)
+CrankcaseAudio::LoopPlayer::SetLoopState(LoopPlayer *this,float ratio,float targetNumberOfSamples)
 
 {
-  this->Ratio = param_1;
-  this->TargetNumberOfSamples = param_2;
+  this->Ratio = ratio;
+  this->TargetNumberOfSamples = targetNumberOfSamples;
   return;
 }
 
 
 // 1434E65D0  MigrateSettings  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:478)
 
-void __thiscall CrankcaseAudio::LoopPlayer::MigrateSettings(LoopPlayer *this,LoopPlayer *param_1)
+void __thiscall CrankcaseAudio::LoopPlayer::MigrateSettings(LoopPlayer *this,LoopPlayer *otherLoop)
 
 {
-  this->StartGrain = param_1->StartGrain;
-  param_1->Ratio = this->Ratio;
+  this->StartGrain = otherLoop->StartGrain;
+  otherLoop->Ratio = this->Ratio;
   return;
 }
 
@@ -1048,7 +1054,8 @@ void __thiscall CrankcaseAudio::LoopPlayer::MigrateSettings(LoopPlayer *this,Loo
 // 1434E4B40  GetReadUntilCrossfade  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:485)
 
 void __thiscall
-CrankcaseAudio::LoopPlayer::GetReadUntilCrossfade(LoopPlayer *this,int param_1,ReadAction *param_2)
+CrankcaseAudio::LoopPlayer::GetReadUntilCrossfade
+          (LoopPlayer *this,int maxPlayable,ReadAction *readAction)
 
 {
   float fVar1;
@@ -1056,11 +1063,11 @@ CrankcaseAudio::LoopPlayer::GetReadUntilCrossfade(LoopPlayer *this,int param_1,R
   undefined1 auVar3 [16];
   undefined1 auVar4 [64];
   
-  param_2->StartVolume = *(float *)&this->_padding_;
-  param_2->EndVolume = this->Ratio;
-  param_2->pSampleFile = *(PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)&this->_padding_ + 4)
-  ;
-  param_2->BufferWriteIndex = 0;
+  readAction->StartVolume = *(float *)&this->_padding_;
+  readAction->EndVolume = this->Ratio;
+  readAction->pSampleFile =
+       *(PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)&this->_padding_ + 4);
+  readAction->BufferWriteIndex = 0;
   fVar2 = (this->TargetNumberOfSamples - this->CrossfadeDuration) -
           *(float *)((longlong)&this->_padding_ + 4);
   auVar4 = ZEXT464((uint)fVar2);
@@ -1075,20 +1082,21 @@ CrankcaseAudio::LoopPlayer::GetReadUntilCrossfade(LoopPlayer *this,int param_1,R
     auVar3 = vroundss_avx(auVar3,auVar4._0_16_,2);
     fVar2 = auVar3._0_4_;
   }
-  (param_2->NumberToRead).iVal = (int)auVar4._0_4_;
-  (param_2->NumberToRead).fVal = fVar2;
-  if (param_1 <= (int)auVar4._0_4_) {
-    (param_2->NumberToRead).fVal = (float)param_1;
-    (param_2->NumberToRead).iVal = param_1;
-    param_2->wasCapped = true;
+  (readAction->NumberToRead).iVal = (int)auVar4._0_4_;
+  (readAction->NumberToRead).fVal = fVar2;
+  if (maxPlayable <= (int)auVar4._0_4_) {
+    (readAction->NumberToRead).fVal = (float)maxPlayable;
+    (readAction->NumberToRead).iVal = maxPlayable;
+    readAction->wasCapped = true;
   }
   fVar1 = ((float)this->StartGrain * this->TargetNumberOfSamples +
           *(float *)((longlong)&this->_padding_ + 4)) *
           (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples);
   *(float *)&this->_padding_ = this->Ratio;
-  fVar2 = (param_2->NumberToRead).fVal;
-  param_2->StartSample = fVar1;
-  param_2->EndSample = (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * fVar2 + fVar1;
+  fVar2 = (readAction->NumberToRead).fVal;
+  readAction->StartSample = fVar1;
+  readAction->EndSample =
+       (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * fVar2 + fVar1;
   *(float *)((longlong)&this->_padding_ + 4) = fVar2 + *(float *)((longlong)&this->_padding_ + 4);
   return;
 }
@@ -1098,7 +1106,7 @@ CrankcaseAudio::LoopPlayer::GetReadUntilCrossfade(LoopPlayer *this,int param_1,R
 
 void __thiscall
 CrankcaseAudio::LoopPlayer::GetReadUntilEndOfGrain
-          (LoopPlayer *this,int param_1,ReadAction *param_2,float param_3)
+          (LoopPlayer *this,int maxPlayable,ReadAction *action,float currentCrossfadeLocation)
 
 {
   float fVar1;
@@ -1107,10 +1115,10 @@ CrankcaseAudio::LoopPlayer::GetReadUntilEndOfGrain
   undefined1 auVar4 [64];
   
   if (this->FadeState != eRampLoopPlayStateQueuedToPlay) {
-    param_2->StartVolume = *(float *)&this->_padding_;
-    param_2->pSampleFile =
+    action->StartVolume = *(float *)&this->_padding_;
+    action->pSampleFile =
          *(PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)&this->_padding_ + 4);
-    param_2->BufferWriteIndex = 0;
+    action->BufferWriteIndex = 0;
     fVar1 = this->TargetNumberOfSamples - *(float *)((longlong)&this->_padding_ + 4);
     auVar4 = ZEXT464((uint)fVar1);
     fVar1 = fmodf(fVar1,1.0);
@@ -1124,13 +1132,13 @@ CrankcaseAudio::LoopPlayer::GetReadUntilEndOfGrain
       auVar2 = vroundss_avx(auVar2,auVar4._0_16_,2);
       fVar1 = auVar2._0_4_;
     }
-    (param_2->NumberToRead).iVal = (int)auVar4._0_4_;
-    (param_2->NumberToRead).fVal = fVar1;
-    if (param_1 < (int)auVar4._0_4_) {
-      param_2->wasCapped = true;
-      fVar1 = (float)param_1;
-      (param_2->NumberToRead).fVal = fVar1;
-      (param_2->NumberToRead).iVal = param_1;
+    (action->NumberToRead).iVal = (int)auVar4._0_4_;
+    (action->NumberToRead).fVal = fVar1;
+    if (maxPlayable < (int)auVar4._0_4_) {
+      action->wasCapped = true;
+      fVar1 = (float)maxPlayable;
+      (action->NumberToRead).fVal = fVar1;
+      (action->NumberToRead).iVal = maxPlayable;
     }
     if (this->FadeState == eRampLoopPlayStateFadingOut) {
       fVar3 = 0.0;
@@ -1138,17 +1146,17 @@ CrankcaseAudio::LoopPlayer::GetReadUntilEndOfGrain
     else {
       fVar3 = this->Ratio;
     }
-    fVar1 = (fVar1 / (this->CrossfadeDuration - param_3)) * (fVar3 - param_2->StartVolume) +
-            param_2->StartVolume;
-    param_2->EndVolume = fVar1;
+    fVar1 = (fVar1 / (this->CrossfadeDuration - currentCrossfadeLocation)) *
+            (fVar3 - action->StartVolume) + action->StartVolume;
+    action->EndVolume = fVar1;
     *(float *)&this->_padding_ = fVar1;
     auVar2 = vcvtdq2ps_avx(ZEXT416((uint)this->StartGrain));
-    fVar1 = (param_2->NumberToRead).fVal;
+    fVar1 = (action->NumberToRead).fVal;
     fVar3 = (auVar2._0_4_ * this->TargetNumberOfSamples + *(float *)((longlong)&this->_padding_ + 4)
             ) * (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples);
-    param_2->StartSample = fVar3;
-    param_2->EndSample =
-         (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * fVar1 + fVar3;
+    action->StartSample = fVar3;
+    action->EndSample = (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * fVar1 + fVar3
+    ;
     *(float *)((longlong)&this->_padding_ + 4) = fVar1 + *(float *)((longlong)&this->_padding_ + 4);
   }
   return;
@@ -1200,9 +1208,9 @@ void __thiscall CrankcaseAudio::RampLoopPlayerState::PostCrossfadeSetup(RampLoop
 
 void __thiscall
 CrankcaseAudio::RampPlayer::Init
-          (RampPlayer *this,PtrWrapper<CrankcaseAudio::RampFileHeader> param_1,
-          PtrWrapper<CrankcaseAudio::GrainHeader> param_2,void *param_3,int param_4,float param_5,
-          float param_6,GranularModelControlData *param_7)
+          (RampPlayer *this,PtrWrapper<CrankcaseAudio::RampFileHeader> _ramp,
+          PtrWrapper<CrankcaseAudio::GrainHeader> _pStartGrain,void *pFileHead,int Channels,
+          float SampleRate,float CrossfadeDuration,GranularModelControlData *pControlData)
 
 {
   RampLoopPlayerState *this_00;
@@ -1210,108 +1218,108 @@ CrankcaseAudio::RampPlayer::Init
   uint uVar2;
   PtrWrapper<CrankcaseAudio::GrainFileHeader> PVar3;
   PtrWrapper<CrankcaseAudio::SampleBank> PVar4;
-  PtrWrapper<CrankcaseAudio::SampleFile> PVar5;
+  PtrWrapper<CrankcaseAudio::SampleFile> _pSampleFile;
+  ushort *puVar5;
   ushort *puVar6;
-  ushort *puVar7;
-  float *pfVar8;
-  ushort *puVar9;
-  longlong lVar10;
+  float *pfVar7;
+  ushort *puVar8;
+  longlong lVar9;
   
-  puVar9 = (ushort *)0x0;
-  lVar10 = 0;
-  this->ramp = param_1;
-  if ((ulonglong)param_1 >> 0x20 != 0) {
-    lVar10 = (longlong)param_3 + ((ulonglong)param_1 >> 0x20);
+  puVar8 = (ushort *)0x0;
+  lVar9 = 0;
+  this->ramp = _ramp;
+  if ((ulonglong)_ramp >> 0x20 != 0) {
+    lVar9 = (longlong)pFileHead + ((ulonglong)_ramp >> 0x20);
   }
-  puVar6 = puVar9;
-  if (*(uint *)(lVar10 + 0x24) != 0) {
-    puVar6 = (ushort *)((longlong)param_3 + (ulonglong)*(uint *)(lVar10 + 0x24));
+  puVar5 = puVar8;
+  if (*(uint *)(lVar9 + 0x24) != 0) {
+    puVar5 = (ushort *)((longlong)pFileHead + (ulonglong)*(uint *)(lVar9 + 0x24));
   }
-  fVar1 = *(float *)(puVar6 + 0x14);
+  fVar1 = *(float *)(puVar5 + 0x14);
   this->SampleRate = fVar1;
-  this->CrossfadeDuration = param_6;
-  this->ControlData = param_7;
-  this->Channels = param_4;
+  this->CrossfadeDuration = CrossfadeDuration;
+  this->ControlData = pControlData;
+  this->Channels = Channels;
   uVar2 = (this->ramp).DataOffset;
-  puVar6 = puVar9;
+  puVar5 = puVar8;
   if (uVar2 != 0) {
-    puVar6 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar5 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
-  PVar3 = *(PtrWrapper<CrankcaseAudio::GrainFileHeader> *)(puVar6 + 0x10);
-  (this->grainPlayerState).pCurrentGrain = param_2;
+  PVar3 = *(PtrWrapper<CrankcaseAudio::GrainFileHeader> *)(puVar5 + 0x10);
+  (this->grainPlayerState).pCurrentGrain = _pStartGrain;
   (this->grainPlayerState).pGrainData = PVar3;
-  (this->grainPlayerState).pFileHead = param_3;
-  (this->grainPlayerState).CrossfadeDuration = param_6;
-  puVar6 = puVar9;
-  if ((ulonglong)param_2 >> 0x20 != 0) {
-    puVar6 = (ushort *)(((ulonglong)param_2 >> 0x20) + (longlong)param_3);
+  (this->grainPlayerState).pFileHead = pFileHead;
+  (this->grainPlayerState).CrossfadeDuration = CrossfadeDuration;
+  puVar5 = puVar8;
+  if ((ulonglong)_pStartGrain >> 0x20 != 0) {
+    puVar5 = (ushort *)(((ulonglong)_pStartGrain >> 0x20) + (longlong)pFileHead);
   }
-  (this->grainPlayerState).NumberOfSamplesInGrain = (float)puVar6[1];
+  (this->grainPlayerState).NumberOfSamplesInGrain = (float)puVar5[1];
   (this->grainPlayerState).SampleRate = fVar1;
-  (this->grainPlayerState).mpControlData = param_7;
-  (this->grainPlayerState).Channels = param_4;
+  (this->grainPlayerState).mpControlData = pControlData;
+  (this->grainPlayerState).Channels = Channels;
   uVar2 = (this->grainPlayerState).pCurrentGrain.DataOffset;
-  puVar6 = puVar9;
+  puVar5 = puVar8;
   if (uVar2 != 0) {
-    puVar6 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar5 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
-  (this->grainPlayerState).CentreIndex = (uint)*puVar6;
+  (this->grainPlayerState).CentreIndex = (uint)*puVar5;
   uVar2 = (this->grainPlayerState).pCurrentGrain.DataOffset;
-  puVar6 = puVar9;
+  puVar5 = puVar8;
   if (uVar2 != 0) {
-    puVar6 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar5 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
-  (this->grainPlayerState).GrainIndex = (uint)*puVar6;
+  (this->grainPlayerState).GrainIndex = (uint)*puVar5;
   uVar2 = (this->grainPlayerState).pCurrentGrain.DataOffset;
-  puVar6 = puVar9;
+  puVar5 = puVar8;
   if (uVar2 != 0) {
-    puVar6 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar5 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
-  (this->grainPlayerState).TargetNumberOfSamples = (float)puVar6[1];
+  (this->grainPlayerState).TargetNumberOfSamples = (float)puVar5[1];
   uVar2 = (this->grainPlayerState).pCurrentGrain.DataOffset;
-  puVar6 = puVar9;
+  puVar5 = puVar8;
   if (uVar2 != 0) {
-    puVar6 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar5 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
-  fVar1 = *(float *)(puVar6 + 2);
+  fVar1 = *(float *)(puVar5 + 2);
   (this->grainPlayerState).CentreFrequency = fVar1;
   (this->grainPlayerState).PreviousFrequency = fVar1;
   this_00 = &this->rampLoopPlayerState;
-  (this->rampLoopPlayerState).crossfadeStyle = param_7->LoopCrossfadeStyle;
-  (this->rampLoopPlayerState).ramp = param_1;
-  (this->rampLoopPlayerState).pFileHead = param_3;
-  puVar6 = puVar9;
-  if (param_1.DataOffset != 0) {
-    puVar6 = (ushort *)(((ulonglong)param_1 >> 0x20) + (longlong)param_3);
+  (this->rampLoopPlayerState).crossfadeStyle = pControlData->LoopCrossfadeStyle;
+  (this->rampLoopPlayerState).ramp = _ramp;
+  (this->rampLoopPlayerState).pFileHead = pFileHead;
+  puVar5 = puVar8;
+  if (_ramp.DataOffset != 0) {
+    puVar5 = (ushort *)(((ulonglong)_ramp >> 0x20) + (longlong)pFileHead);
   }
-  puVar7 = puVar9;
-  if (*(uint *)(puVar6 + 0xe) != 0) {
-    puVar7 = (ushort *)((longlong)param_3 + (ulonglong)*(uint *)(puVar6 + 0xe));
+  puVar6 = puVar8;
+  if (*(uint *)(puVar5 + 0xe) != 0) {
+    puVar6 = (ushort *)((longlong)pFileHead + (ulonglong)*(uint *)(puVar5 + 0xe));
   }
-  if (*(int *)(puVar7 + 8) == 0) {
+  if (*(int *)(puVar6 + 8) == 0) {
     this_00->enabled = false;
   }
   else {
-    pfVar8 = &(this->rampLoopPlayerState).LoopPlayers[0].CrossfadeDuration;
+    pfVar7 = &(this->rampLoopPlayerState).LoopPlayers[0].CrossfadeDuration;
     this_00->enabled = true;
-    lVar10 = 3;
+    lVar9 = 3;
     do {
       uVar2 = (this->rampLoopPlayerState).ramp.DataOffset;
-      puVar6 = puVar9;
+      puVar5 = puVar8;
       if (uVar2 != 0) {
-        puVar6 = (ushort *)((longlong)param_3 + (ulonglong)uVar2);
+        puVar5 = (ushort *)((longlong)pFileHead + (ulonglong)uVar2);
       }
-      PVar4 = *(PtrWrapper<CrankcaseAudio::SampleBank> *)(puVar6 + 0xc);
-      PVar5._2_2_ = param_7._2_2_;
-      PVar5.EndianStatus = 1;
-      PVar5.DataOffset = 0;
-      SamplePlayer::Init((SamplePlayer *)(pfVar8 + -0x4f),PVar5,param_3,param_4,true);
-      *pfVar8 = param_6;
-      *(PtrWrapper<CrankcaseAudio::SampleBank> *)(pfVar8 + 6) = PVar4;
-      pfVar8[-3] = 0.0;
-      pfVar8 = pfVar8 + 0x58;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      PVar4 = *(PtrWrapper<CrankcaseAudio::SampleBank> *)(puVar5 + 0xc);
+      _pSampleFile._2_2_ = pControlData._2_2_;
+      _pSampleFile.EndianStatus = 1;
+      _pSampleFile.DataOffset = 0;
+      SamplePlayer::Init((SamplePlayer *)(pfVar7 + -0x4f),_pSampleFile,pFileHead,Channels,true);
+      *pfVar7 = CrossfadeDuration;
+      *(PtrWrapper<CrankcaseAudio::SampleBank> *)(pfVar7 + 6) = PVar4;
+      pfVar7[-3] = 0.0;
+      pfVar7 = pfVar7 + 0x58;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
   }
   if (this_00->enabled != false) {
     RampLoopPlayerState::UpdateState3Layer
@@ -1326,18 +1334,18 @@ CrankcaseAudio::RampPlayer::Init
 
 void __thiscall
 CrankcaseAudio::RampPlayer::SetControlData
-          (RampPlayer *this,GranularModelControlData *param_1,float param_2)
+          (RampPlayer *this,GranularModelControlData *pControlData,float CrossfadeDuration)
 
 {
-  this->CrossfadeDuration = param_2;
-  if (param_1 != (GranularModelControlData *)0x0) {
-    (this->grainPlayerState).CrossfadeDuration = param_2;
-    this->ControlData = param_1;
-    (this->grainPlayerState).mpControlData = param_1;
-    (this->rampLoopPlayerState).LoopPlayers[0].CrossfadeDuration = param_2;
-    (this->rampLoopPlayerState).LoopPlayers[1].CrossfadeDuration = param_2;
-    (this->rampLoopPlayerState).LoopPlayers[2].CrossfadeDuration = param_2;
-    (this->rampLoopPlayerState).crossfadeStyle = param_1->LoopCrossfadeStyle;
+  this->CrossfadeDuration = CrossfadeDuration;
+  if (pControlData != (GranularModelControlData *)0x0) {
+    (this->grainPlayerState).CrossfadeDuration = CrossfadeDuration;
+    this->ControlData = pControlData;
+    (this->grainPlayerState).mpControlData = pControlData;
+    (this->rampLoopPlayerState).LoopPlayers[0].CrossfadeDuration = CrossfadeDuration;
+    (this->rampLoopPlayerState).LoopPlayers[1].CrossfadeDuration = CrossfadeDuration;
+    (this->rampLoopPlayerState).LoopPlayers[2].CrossfadeDuration = CrossfadeDuration;
+    (this->rampLoopPlayerState).crossfadeStyle = pControlData->LoopCrossfadeStyle;
   }
   return;
 }
@@ -1347,7 +1355,8 @@ CrankcaseAudio::RampPlayer::SetControlData
 
 void __thiscall
 CrankcaseAudio::RampPlayer::Shift
-          (RampPlayer *this,int param_1,WalkState param_2,int param_3,float param_4,float param_5)
+          (RampPlayer *this,int centre,WalkState walkState,int width,float centreFrequency,
+          float targetNumberOfSamples)
 
 {
   RampLoopPlayerState *this_00;
@@ -1371,10 +1380,10 @@ CrankcaseAudio::RampPlayer::Shift
   undefined8 in_stack_00000008;
   PtrWrapper<CrankcaseAudio::GrainHeader> PVar18;
   
-  (this->grainPlayerState).CentreIndex = param_1;
-  iVar1 = -param_3;
-  if (param_2 == eUp) {
-    iVar1 = param_3;
+  (this->grainPlayerState).CentreIndex = centre;
+  iVar1 = -width;
+  if (walkState == eUp) {
+    iVar1 = width;
   }
   lVar11 = 0;
   (this->grainPlayerState).PreviousOffset = iVar1;
@@ -1384,15 +1393,15 @@ CrankcaseAudio::RampPlayer::Shift
     lVar5 = (ulonglong)uVar2 + (longlong)(this->grainPlayerState).pFileHead;
   }
   iVar4 = (this->grainPlayerState).PreviousOffset;
-  iVar1 = iVar4 + param_1;
+  iVar1 = iVar4 + centre;
   if ((*(int *)(lVar5 + 0x14) + -1 < iVar1) || (iVar1 < 1)) {
     (this->grainPlayerState).PreviousOffset = 0;
     iVar4 = 0;
   }
   fVar15 = (this->grainPlayerState).CentreFrequency;
-  (this->grainPlayerState).TargetNumberOfSamples = param_5;
-  (this->grainPlayerState).CentreFrequency = param_4;
-  (this->grainPlayerState).GrainIndex = iVar4 + param_1;
+  (this->grainPlayerState).TargetNumberOfSamples = targetNumberOfSamples;
+  (this->grainPlayerState).CentreFrequency = centreFrequency;
+  (this->grainPlayerState).GrainIndex = iVar4 + centre;
   (this->grainPlayerState).PreviousFrequency = fVar15;
   uVar2 = (this->grainPlayerState).pGrainData.DataOffset;
   lVar5 = lVar11;
@@ -1400,7 +1409,7 @@ CrankcaseAudio::RampPlayer::Shift
     lVar5 = (ulonglong)uVar2 + (longlong)(this->grainPlayerState).pFileHead;
   }
   PVar18._0_4_ = (undefined4)CONCAT62((int6)((ulonglong)in_stack_00000008 >> 0x10),1);
-  PVar18.DataOffset = *(int *)(lVar5 + 0x54) + (iVar4 + param_1) * 0xc;
+  PVar18.DataOffset = *(int *)(lVar5 + 0x54) + (iVar4 + centre) * 0xc;
   (this->grainPlayerState).pCurrentGrain = PVar18;
   uVar2 = (this->grainPlayerState).pCurrentGrain.DataOffset;
   if (uVar2 != 0) {
@@ -1451,9 +1460,11 @@ CrankcaseAudio::RampPlayer::Shift
       iVar4 = (int)uVar6;
       if (uVar13 == 0) {
         fVar14 = *(float *)(uVar8 + 0x10);
-        if (param_4 <= fVar14) {
-          RampLoopPlayerState::SetLoopState(this_00,LeftLoopCurrent,0.75,param_5,iVar4);
-          RampLoopPlayerState::SetLoopState(this_00,CentreLoopCurrent,0.25,param_5,iVar4 + 1);
+        if (centreFrequency <= fVar14) {
+          RampLoopPlayerState::SetLoopState
+                    (this_00,LeftLoopCurrent,0.75,targetNumberOfSamples,iVar4);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)((this->rampLoopPlayerState).LoopPlayers + 2));
           (this->rampLoopPlayerState).LoopPlayers[2].TargetNumberOfSamples = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[2].StartGrain = 0;
@@ -1464,11 +1475,12 @@ CrankcaseAudio::RampPlayer::Shift
           return;
         }
         fVar16 = (*(float *)(uVar10 + 0x10) - fVar14) * 0.5 + fVar14;
-        if (param_4 <= fVar16) {
-          fVar15 = ((param_4 - fVar14) / fVar16) * 0.25;
-          RampLoopPlayerState::SetLoopState(this_00,LeftLoopCurrent,0.75 - fVar15,param_5,iVar4);
+        if (centreFrequency <= fVar16) {
+          fVar15 = ((centreFrequency - fVar14) / fVar16) * 0.25;
           RampLoopPlayerState::SetLoopState
-                    (this_00,CentreLoopCurrent,fVar15 + 0.25,param_5,iVar4 + 1);
+                    (this_00,LeftLoopCurrent,0.75 - fVar15,targetNumberOfSamples,iVar4);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,fVar15 + 0.25,targetNumberOfSamples,iVar4 + 1);
           SamplePlayer::Stop((SamplePlayer *)((this->rampLoopPlayerState).LoopPlayers + 2));
           (this->rampLoopPlayerState).LoopPlayers[2].TargetNumberOfSamples = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[2].StartGrain = 0;
@@ -1481,7 +1493,7 @@ CrankcaseAudio::RampPlayer::Shift
       }
       if (iVar4 == *(int *)(uVar7 + 0x10) + -2) {
         fVar14 = *(float *)(uVar10 + 0x10);
-        if (fVar14 < param_4) {
+        if (fVar14 < centreFrequency) {
           SamplePlayer::Stop((SamplePlayer *)(this->rampLoopPlayerState).LoopPlayers);
           (this->rampLoopPlayerState).LoopPlayers[0].TargetNumberOfSamples = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[0].StartGrain = 0;
@@ -1489,49 +1501,54 @@ CrankcaseAudio::RampPlayer::Shift
           (this->rampLoopPlayerState).LoopPlayers[0].SampleIndex = -1;
           (this->rampLoopPlayerState).LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          RampLoopPlayerState::SetLoopState(this_00,CentreLoopCurrent,0.25,param_5,iVar4);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,0.25,targetNumberOfSamples,iVar4);
           fVar14 = 0.75;
           iVar4 = iVar4 + 1;
           goto LAB_1434e8629;
         }
         fVar16 = *(float *)(uVar8 + 0x10);
         fVar17 = (fVar14 - fVar16) * 0.5 + fVar16;
-        if ((fVar17 <= param_4) && (param_4 <= fVar14)) {
+        if ((fVar17 <= centreFrequency) && (centreFrequency <= fVar14)) {
           SamplePlayer::Stop((SamplePlayer *)(this->rampLoopPlayerState).LoopPlayers);
-          fVar14 = ((param_4 - fVar16) / fVar17) * 0.25;
+          fVar14 = ((centreFrequency - fVar16) / fVar17) * 0.25;
           (this->rampLoopPlayerState).LoopPlayers[0].TargetNumberOfSamples = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[0].StartGrain = 0;
           (this->rampLoopPlayerState).LoopPlayers[0].Ratio = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[0].SampleIndex = -1;
           (this->rampLoopPlayerState).LoopPlayers[0].NumberOfSamplesInGrain = 0.0;
           (this->rampLoopPlayerState).LoopPlayers[0].FadeState = eRampLoopPlayStatePlaying;
-          RampLoopPlayerState::SetLoopState(this_00,CentreLoopCurrent,fVar15 - fVar14,param_5,iVar4)
-          ;
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,fVar15 - fVar14,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar14 = fVar14 + fVar15;
           goto LAB_1434e8629;
         }
       }
       fVar14 = *(float *)(uVar8 + 0x10);
-      if ((fVar14 < param_4) && (param_4 <= *(float *)(uVar10 + 0x10))) {
-        fVar14 = (param_4 - fVar14) / (*(float *)(uVar10 + 0x10) - fVar14);
+      if ((fVar14 < centreFrequency) && (centreFrequency <= *(float *)(uVar10 + 0x10))) {
+        fVar14 = (centreFrequency - fVar14) / (*(float *)(uVar10 + 0x10) - fVar14);
         if (0.5 <= fVar14) {
           fVar14 = (fVar14 - 0.5) * 0.25;
-          RampLoopPlayerState::SetLoopState(this_00,LeftLoopCurrent,0.5 - fVar14,param_5,iVar4);
-          RampLoopPlayerState::SetLoopState(this_00,CentreLoopCurrent,fVar15,param_5,iVar4 + 1);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,LeftLoopCurrent,0.5 - fVar14,targetNumberOfSamples,iVar4);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,fVar15,targetNumberOfSamples,iVar4 + 1);
           iVar4 = iVar4 + 2;
         }
         else {
           fVar16 = 0.25;
           fVar14 = fVar14 * 0.25;
           RampLoopPlayerState::SetLoopState
-                    (this_00,LeftLoopCurrent,0.25 - fVar14,param_5,iVar4 + -1);
-          RampLoopPlayerState::SetLoopState(this_00,CentreLoopCurrent,fVar15,param_5,iVar4);
+                    (this_00,LeftLoopCurrent,0.25 - fVar14,targetNumberOfSamples,iVar4 + -1);
+          RampLoopPlayerState::SetLoopState
+                    (this_00,CentreLoopCurrent,fVar15,targetNumberOfSamples,iVar4);
           iVar4 = iVar4 + 1;
           fVar14 = fVar14 + fVar16;
         }
 LAB_1434e8629:
-        RampLoopPlayerState::SetLoopState(this_00,RightLoopCurrent,fVar14,param_5,iVar4);
+        RampLoopPlayerState::SetLoopState
+                  (this_00,RightLoopCurrent,fVar14,targetNumberOfSamples,iVar4);
         return;
       }
       uVar6 = (ulonglong)(iVar4 + 1);
@@ -1545,7 +1562,8 @@ LAB_1434e8629:
 // 1434E6780  PlayAbjacentGrain  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:634)
 
 void __thiscall
-CrankcaseAudio::RampPlayer::PlayAbjacentGrain(RampPlayer *this,float param_1,float param_2)
+CrankcaseAudio::RampPlayer::PlayAbjacentGrain
+          (RampPlayer *this,float centreFrequency,float targetNumberOfSamples)
 
 {
   uint uVar1;
@@ -1565,9 +1583,9 @@ CrankcaseAudio::RampPlayer::PlayAbjacentGrain(RampPlayer *this,float param_1,flo
   undefined2 uStackX_a;
   
   auVar9._4_60_ = in_register_00001284;
-  auVar9._0_4_ = param_2;
+  auVar9._0_4_ = targetNumberOfSamples;
   auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_1;
+  auVar11._0_4_ = centreFrequency;
   uVar1 = (this->grainPlayerState).pGrainData.DataOffset;
   lVar8 = 0;
   auVar12 = ZEXT1664(auVar11._0_16_);
@@ -1638,20 +1656,21 @@ LAB_1434e67f9:
 // 1434E7300  Rebase  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:642)
 
 void __thiscall
-CrankcaseAudio::RampPlayer::Rebase(RampPlayer *this,void *param_1,GranularModelControlData *param_2)
+CrankcaseAudio::RampPlayer::Rebase
+          (RampPlayer *this,void *pFileHead,GranularModelControlData *pControlData)
 
 {
   SamplePlayer *this_00;
   longlong lVar1;
   
-  this->ControlData = param_2;
+  this->ControlData = pControlData;
   this_00 = (SamplePlayer *)(this->rampLoopPlayerState).LoopPlayers;
-  (this->grainPlayerState).pFileHead = param_1;
-  (this->grainPlayerState).mpControlData = param_2;
+  (this->grainPlayerState).pFileHead = pFileHead;
+  (this->grainPlayerState).mpControlData = pControlData;
   lVar1 = 3;
-  (this->rampLoopPlayerState).pFileHead = param_1;
+  (this->rampLoopPlayerState).pFileHead = pFileHead;
   do {
-    SamplePlayer::Rebase(this_00,param_1);
+    SamplePlayer::Rebase(this_00,pFileHead);
     this_00 = (SamplePlayer *)(this_00[1].mDecoder.SampleBuffer + 10);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
@@ -1686,7 +1705,8 @@ void __thiscall CrankcaseAudio::RampPlayer::Reset(RampPlayer *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __thiscall
-CrankcaseAudio::RampPlayer::UpdateRampWetDryMix(RampPlayer *this,float param_1,float param_2)
+CrankcaseAudio::RampPlayer::UpdateRampWetDryMix
+          (RampPlayer *this,float previousFrequency,float currentFrequency)
 
 {
   int *piVar1;
@@ -1702,7 +1722,7 @@ CrankcaseAudio::RampPlayer::UpdateRampWetDryMix(RampPlayer *this,float param_1,f
   ulonglong local_28;
   
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = previousFrequency;
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   auVar3 = vmaxss_avx(auVar6._0_16_,SUB6416(ZEXT464(0x3f800000),0));
   if ((this->rampLoopPlayerState).enabled == false) {
@@ -1713,8 +1733,8 @@ CrankcaseAudio::RampPlayer::UpdateRampWetDryMix(RampPlayer *this,float param_1,f
   local_48.Min[1] = pGVar2->RampVsLoopMinWetDry;
   local_48.Min[0] = 0.0;
   local_48.Max[0] = 1.0;
-  fVar5 = (ABS(param_2 - auVar3._0_4_) / auVar3._0_4_) * pGVar2->RampVsLoopSensitivity * Sensitivity
-  ;
+  fVar5 = (ABS(currentFrequency - auVar3._0_4_) / auVar3._0_4_) * pGVar2->RampVsLoopSensitivity *
+          Sensitivity;
   local_38.mData.Min[0] = 0.0;
   local_38.mData.Min[1] = 0.0;
   local_38.mData.Max[0] = 0.0;
@@ -2402,7 +2422,8 @@ void __thiscall CrankcaseAudio::RampPlayer::PostCrossfadeSetup(RampPlayer *this)
 
 // 1434E6E20  PreCrossfadeSetup  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:756)
 
-void __thiscall CrankcaseAudio::RampPlayer::PreCrossfadeSetup(RampPlayer *this,RampPlayer *param_1)
+void __thiscall
+CrankcaseAudio::RampPlayer::PreCrossfadeSetup(RampPlayer *this,RampPlayer *currentPlayer)
 
 {
   ushort uVar1;
@@ -2440,7 +2461,7 @@ void __thiscall CrankcaseAudio::RampPlayer::PreCrossfadeSetup(RampPlayer *this,R
   (this->grainPlayerState).CurrentSample =
        (this->grainPlayerState).TargetNumberOfSamples - (this->grainPlayerState).CrossfadeDuration;
   if ((int)(this->rampLoopPlayerState).LoopPlayers[0]._padding_ == 1) {
-    piVar5 = &(param_1->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
+    piVar5 = &(currentPlayer->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
     do {
       if (*piVar5 == (this->rampLoopPlayerState).LoopPlayers[0].SampleIndex) goto LAB_1434e6f17;
@@ -2457,14 +2478,14 @@ LAB_1434e6f17:
     }
     else {
       (this->rampLoopPlayerState).LoopPlayers[0].StartGrain =
-           (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].StartGrain;
-      (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].Ratio =
+           (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].StartGrain;
+      (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].Ratio =
            (this->rampLoopPlayerState).LoopPlayers[0].Ratio;
       (this->rampLoopPlayerState).LoopPlayers[0].FadeState = eRampLoopPlayStateQueuedToPlay;
     }
   }
   if ((int)(this->rampLoopPlayerState).LoopPlayers[1]._padding_ == 1) {
-    piVar5 = &(param_1->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
+    piVar5 = &(currentPlayer->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
     do {
       if (*piVar5 == (this->rampLoopPlayerState).LoopPlayers[1].SampleIndex) goto LAB_1434e6fb7;
@@ -2481,14 +2502,14 @@ LAB_1434e6fb7:
     }
     else {
       (this->rampLoopPlayerState).LoopPlayers[1].StartGrain =
-           (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].StartGrain;
-      (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].Ratio =
+           (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].StartGrain;
+      (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar4].Ratio =
            (this->rampLoopPlayerState).LoopPlayers[1].Ratio;
       (this->rampLoopPlayerState).LoopPlayers[1].FadeState = eRampLoopPlayStateQueuedToPlay;
     }
   }
   if ((int)(this->rampLoopPlayerState).LoopPlayers[2]._padding_ == 1) {
-    piVar5 = &(param_1->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
+    piVar5 = &(currentPlayer->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
     do {
       puVar7 = puVar4;
@@ -2505,18 +2526,18 @@ LAB_1434e6fb7:
     }
     else {
       (this->rampLoopPlayerState).LoopPlayers[2].StartGrain =
-           (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar7].StartGrain;
-      (param_1->rampLoopPlayerState).LoopPlayers[(longlong)puVar7].Ratio =
+           (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar7].StartGrain;
+      (currentPlayer->rampLoopPlayerState).LoopPlayers[(longlong)puVar7].Ratio =
            (this->rampLoopPlayerState).LoopPlayers[2].Ratio;
       (this->rampLoopPlayerState).LoopPlayers[2].FadeState = eRampLoopPlayStateQueuedToPlay;
     }
   }
-  if ((int)(param_1->rampLoopPlayerState).LoopPlayers[0]._padding_ == 1) {
+  if ((int)(currentPlayer->rampLoopPlayerState).LoopPlayers[0]._padding_ == 1) {
     piVar5 = &(this->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
     puVar7 = puVar6;
     do {
-      if (*piVar5 == (param_1->rampLoopPlayerState).LoopPlayers[0].SampleIndex) {
+      if (*piVar5 == (currentPlayer->rampLoopPlayerState).LoopPlayers[0].SampleIndex) {
         if ((int)puVar7 != -1) goto LAB_1434e70f8;
         break;
       }
@@ -2524,15 +2545,15 @@ LAB_1434e6fb7:
       puVar4 = (ushort *)((longlong)puVar4 + 1);
       piVar5 = piVar5 + 0x58;
     } while ((longlong)puVar4 < 3);
-    (param_1->rampLoopPlayerState).LoopPlayers[0].FadeState = eRampLoopPlayStateFadingOut;
+    (currentPlayer->rampLoopPlayerState).LoopPlayers[0].FadeState = eRampLoopPlayStateFadingOut;
   }
 LAB_1434e70f8:
-  if ((int)(param_1->rampLoopPlayerState).LoopPlayers[1]._padding_ == 1) {
+  if ((int)(currentPlayer->rampLoopPlayerState).LoopPlayers[1]._padding_ == 1) {
     piVar5 = &(this->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
     puVar7 = puVar6;
     do {
-      if (*piVar5 == (param_1->rampLoopPlayerState).LoopPlayers[1].SampleIndex) {
+      if (*piVar5 == (currentPlayer->rampLoopPlayerState).LoopPlayers[1].SampleIndex) {
         if ((int)puVar7 != -1) goto LAB_1434e7148;
         break;
       }
@@ -2540,23 +2561,23 @@ LAB_1434e70f8:
       puVar4 = (ushort *)((longlong)puVar4 + 1);
       piVar5 = piVar5 + 0x58;
     } while ((longlong)puVar4 < 3);
-    (param_1->rampLoopPlayerState).LoopPlayers[1].FadeState = eRampLoopPlayStateFadingOut;
+    (currentPlayer->rampLoopPlayerState).LoopPlayers[1].FadeState = eRampLoopPlayStateFadingOut;
   }
 LAB_1434e7148:
-  if ((int)(param_1->rampLoopPlayerState).LoopPlayers[2]._padding_ == 1) {
+  if ((int)(currentPlayer->rampLoopPlayerState).LoopPlayers[2]._padding_ == 1) {
     piVar5 = &(this->rampLoopPlayerState).LoopPlayers[0].SampleIndex;
     puVar4 = puVar6;
-    while (*piVar5 != (param_1->rampLoopPlayerState).LoopPlayers[2].SampleIndex) {
+    while (*piVar5 != (currentPlayer->rampLoopPlayerState).LoopPlayers[2].SampleIndex) {
       puVar4 = (ushort *)(ulonglong)((int)puVar4 + 1);
       puVar6 = (ushort *)((longlong)puVar6 + 1);
       piVar5 = piVar5 + 0x58;
       if (2 < (longlong)puVar6) {
-        (param_1->rampLoopPlayerState).LoopPlayers[2].FadeState = eRampLoopPlayStateFadingOut;
+        (currentPlayer->rampLoopPlayerState).LoopPlayers[2].FadeState = eRampLoopPlayStateFadingOut;
         return;
       }
     }
     if ((int)puVar4 == -1) {
-      (param_1->rampLoopPlayerState).LoopPlayers[2].FadeState = eRampLoopPlayStateFadingOut;
+      (currentPlayer->rampLoopPlayerState).LoopPlayers[2].FadeState = eRampLoopPlayStateFadingOut;
     }
   }
   return;
@@ -2618,9 +2639,9 @@ CrankcaseAudio::GrainPlayerState::GrainPlayerState(GrainPlayerState *this)
 
 void __thiscall
 CrankcaseAudio::GrainPlayerState::Init
-          (GrainPlayerState *this,PtrWrapper<CrankcaseAudio::GrainHeader> param_1,
-          PtrWrapper<CrankcaseAudio::GrainFileHeader> param_2,void *param_3,int param_4,
-          float param_5,float param_6,GranularModelControlData *param_7)
+          (GrainPlayerState *this,PtrWrapper<CrankcaseAudio::GrainHeader> _pStartGrain,
+          PtrWrapper<CrankcaseAudio::GrainFileHeader> _pGrainData,void *pFileHead,int Channels,
+          float SampleRate,float CrossfadeDuration,GranularModelControlData *pControlData)
 
 {
   float fVar1;
@@ -2629,40 +2650,40 @@ CrankcaseAudio::GrainPlayerState::Init
   ushort *puVar4;
   ushort *puVar5;
   
-  this->CrossfadeDuration = param_6;
-  this->pGrainData = param_2;
-  this->pCurrentGrain = param_1;
-  this->pFileHead = param_3;
+  this->CrossfadeDuration = CrossfadeDuration;
+  this->pGrainData = _pGrainData;
+  this->pCurrentGrain = _pStartGrain;
+  this->pFileHead = pFileHead;
   puVar5 = (ushort *)0x0;
   lVar3 = 0;
-  if ((ulonglong)param_1 >> 0x20 != 0) {
-    lVar3 = ((ulonglong)param_1 >> 0x20) + (longlong)param_3;
+  if ((ulonglong)_pStartGrain >> 0x20 != 0) {
+    lVar3 = ((ulonglong)_pStartGrain >> 0x20) + (longlong)pFileHead;
   }
   this->NumberOfSamplesInGrain = (float)*(ushort *)(lVar3 + 2);
-  this->mpControlData = param_7;
-  this->SampleRate = param_5;
-  this->Channels = param_4;
+  this->mpControlData = pControlData;
+  this->SampleRate = SampleRate;
+  this->Channels = Channels;
   uVar2 = (this->pCurrentGrain).DataOffset;
   puVar4 = puVar5;
   if (uVar2 != 0) {
-    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
   this->CentreIndex = (uint)*puVar4;
   uVar2 = (this->pCurrentGrain).DataOffset;
   puVar4 = puVar5;
   if (uVar2 != 0) {
-    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
   this->GrainIndex = (uint)*puVar4;
   uVar2 = (this->pCurrentGrain).DataOffset;
   puVar4 = puVar5;
   if (uVar2 != 0) {
-    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)param_3);
+    puVar4 = (ushort *)((ulonglong)uVar2 + (longlong)pFileHead);
   }
   this->TargetNumberOfSamples = (float)puVar4[1];
   uVar2 = (this->pCurrentGrain).DataOffset;
   if (uVar2 != 0) {
-    puVar5 = (ushort *)((longlong)param_3 + (ulonglong)uVar2);
+    puVar5 = (ushort *)((longlong)pFileHead + (ulonglong)uVar2);
   }
   fVar1 = *(float *)(puVar5 + 2);
   this->CentreFrequency = fVar1;
@@ -2917,20 +2938,22 @@ CrankcaseAudio::GrainPlayerState::GetReadUntilCrossfade
 // 1434E4400  ConvertPitchedToUnpitched  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:977)
 
 float __thiscall
-CrankcaseAudio::GrainPlayerState::ConvertPitchedToUnpitched(GrainPlayerState *this,float param_1)
+CrankcaseAudio::GrainPlayerState::ConvertPitchedToUnpitched
+          (GrainPlayerState *this,float pitchedSampleCount)
 
 {
-  return (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * param_1;
+  return (this->NumberOfSamplesInGrain / this->TargetNumberOfSamples) * pitchedSampleCount;
 }
 
 
 // 1434E4440  ConvertUnpitchedToPitched  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:983)
 
 float __thiscall
-CrankcaseAudio::GrainPlayerState::ConvertUnpitchedToPitched(GrainPlayerState *this,float param_1)
+CrankcaseAudio::GrainPlayerState::ConvertUnpitchedToPitched
+          (GrainPlayerState *this,float unPitchedSampleCount)
 
 {
-  return (param_1 * this->TargetNumberOfSamples) / this->NumberOfSamplesInGrain;
+  return (unPitchedSampleCount * this->TargetNumberOfSamples) / this->NumberOfSamplesInGrain;
 }
 
 
@@ -2938,11 +2961,11 @@ CrankcaseAudio::GrainPlayerState::ConvertUnpitchedToPitched(GrainPlayerState *th
 
 void __thiscall
 CrankcaseAudio::GrainPlayerState::Rebase
-          (GrainPlayerState *this,void *param_1,GranularModelControlData *param_2)
+          (GrainPlayerState *this,void *pFileHead,GranularModelControlData *pControlData)
 
 {
-  this->pFileHead = param_1;
-  this->mpControlData = param_2;
+  this->pFileHead = pFileHead;
+  this->mpControlData = pControlData;
   return;
 }
 
@@ -2951,8 +2974,8 @@ CrankcaseAudio::GrainPlayerState::Rebase
 
 void __thiscall
 CrankcaseAudio::GrainPlayerState::Shift
-          (GrainPlayerState *this,int param_1,WalkState param_2,int param_3,float param_4,
-          float param_5)
+          (GrainPlayerState *this,int centre,WalkState walkState,int width,float centreFrequency,
+          float targetNumberOfSamples)
 
 {
   uint uVar1;
@@ -2963,10 +2986,10 @@ CrankcaseAudio::GrainPlayerState::Shift
   longlong lVar6;
   undefined2 uStackX_a;
   
-  this->CentreIndex = param_1;
-  iVar5 = -param_3;
-  if (param_2 == eUp) {
-    iVar5 = param_3;
+  this->CentreIndex = centre;
+  iVar5 = -width;
+  if (walkState == eUp) {
+    iVar5 = width;
   }
   lVar6 = 0;
   this->PreviousOffset = iVar5;
@@ -2975,15 +2998,15 @@ CrankcaseAudio::GrainPlayerState::Shift
   if (uVar1 != 0) {
     lVar4 = (ulonglong)uVar1 + (longlong)this->pFileHead;
   }
-  if ((*(int *)(lVar4 + 0x14) + -1 < iVar5 + param_1) || (iVar5 + param_1 < 1)) {
+  if ((*(int *)(lVar4 + 0x14) + -1 < iVar5 + centre) || (iVar5 + centre < 1)) {
     this->PreviousOffset = 0;
     iVar5 = 0;
   }
   fVar2 = this->CentreFrequency;
-  this->TargetNumberOfSamples = param_5;
-  this->CentreFrequency = param_4;
+  this->TargetNumberOfSamples = targetNumberOfSamples;
+  this->CentreFrequency = centreFrequency;
   this->PreviousFrequency = fVar2;
-  this->GrainIndex = iVar5 + param_1;
+  this->GrainIndex = iVar5 + centre;
   uVar1 = (this->pGrainData).DataOffset;
   lVar4 = lVar6;
   if (uVar1 != 0) {
@@ -2991,7 +3014,7 @@ CrankcaseAudio::GrainPlayerState::Shift
   }
   PVar3._2_2_ = uStackX_a;
   PVar3.EndianStatus = 1;
-  PVar3.DataOffset = *(int *)(lVar4 + 0x54) + (iVar5 + param_1) * 0xc;
+  PVar3.DataOffset = *(int *)(lVar4 + 0x54) + (iVar5 + centre) * 0xc;
   this->pCurrentGrain = PVar3;
   uVar1 = (this->pCurrentGrain).DataOffset;
   if (uVar1 != 0) {
@@ -3006,7 +3029,7 @@ CrankcaseAudio::GrainPlayerState::Shift
 
 void __thiscall
 CrankcaseAudio::GrainPlayerState::PlayAbjacentGrain
-          (GrainPlayerState *this,float param_1,float param_2)
+          (GrainPlayerState *this,float centreFrequency,float targetNumberOfSamples)
 
 {
   ushort uVar1;
@@ -3027,9 +3050,9 @@ CrankcaseAudio::GrainPlayerState::PlayAbjacentGrain
   undefined2 uStackX_a;
   
   auVar10._4_60_ = in_register_00001284;
-  auVar10._0_4_ = param_2;
+  auVar10._0_4_ = targetNumberOfSamples;
   auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_1;
+  auVar12._0_4_ = centreFrequency;
   uVar2 = (this->pGrainData).DataOffset;
   lVar9 = 0;
   auVar13 = ZEXT1664(auVar12._0_16_);
@@ -3114,10 +3137,10 @@ void __thiscall CrankcaseAudio::GrainPlayerState::DebugPrint(GrainPlayerState *t
 
 void __thiscall
 CrankcaseAudio::GrainPlayerState::SetControlData
-          (GrainPlayerState *this,GranularModelControlData *param_1)
+          (GrainPlayerState *this,GranularModelControlData *pControlData)
 
 {
-  this->mpControlData = param_1;
+  this->mpControlData = pControlData;
   return;
 }
 
@@ -3125,10 +3148,11 @@ CrankcaseAudio::GrainPlayerState::SetControlData
 // 1434E7490  SetCrossfadeDuration  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revgrainplayer.cpp:1118)
 
 void __thiscall
-CrankcaseAudio::GrainPlayerState::SetCrossfadeDuration(GrainPlayerState *this,float param_1)
+CrankcaseAudio::GrainPlayerState::SetCrossfadeDuration
+          (GrainPlayerState *this,float crossfadeDuration)
 
 {
-  this->CrossfadeDuration = param_1;
+  this->CrossfadeDuration = crossfadeDuration;
   return;
 }
 
@@ -3171,7 +3195,7 @@ void __thiscall CrankcaseAudio::RampReadAction::DebugPrint(RampReadAction *this)
 
 PtrWrapper<CrankcaseAudio::GrainHeader> __cdecl
 CrankcaseAudio::BinarySearchForGrainDecel
-          (float param_1,int param_2,GrainFileHeader *param_3,void *param_4)
+          (float Frequency,int grainWidth,GrainFileHeader *pGrainData,void *pFileHead)
 
 {
   uint uVar1;
@@ -3185,10 +3209,10 @@ CrankcaseAudio::BinarySearchForGrainDecel
   float in_XMM1_Da;
   longlong in_stack_00000028;
   
-  iVar7 = (int)param_3 + 1;
-  iVar6 = (*(int *)((longlong)param_4 + 0x14) - (int)param_3) + -1;
+  iVar7 = (int)pGrainData + 1;
+  iVar6 = (*(int *)((longlong)pFileHead + 0x14) - (int)pGrainData) + -1;
   if (iVar7 <= iVar6) {
-    iVar5 = *(int *)((longlong)param_4 + 0x54);
+    iVar5 = *(int *)((longlong)pFileHead + 0x54);
     do {
       iVar3 = (iVar6 + iVar7) / 2;
       uVar1 = iVar5 + iVar3 * 0xc;
@@ -3221,7 +3245,7 @@ CrankcaseAudio::BinarySearchForGrainDecel
       }
     } while (iVar7 <= iVar6);
   }
-  iVar5 = *(int *)((longlong)param_4 + 0x54) + iVar6 * 0xc;
+  iVar5 = *(int *)((longlong)pFileHead + 0x54) + iVar6 * 0xc;
 LAB_1434e43a0:
   *(int *)((longlong)in_RCX + 4) = iVar5;
 LAB_1434e43a3:
@@ -3234,7 +3258,7 @@ LAB_1434e43a3:
 
 PtrWrapper<CrankcaseAudio::GrainHeader> __cdecl
 CrankcaseAudio::BinarySearchForGrainAccel
-          (float param_1,int param_2,GrainFileHeader *param_3,void *param_4)
+          (float freq,int grainWidth,GrainFileHeader *pGrainData,void *pFileHead)
 
 {
   uint uVar1;
@@ -3246,12 +3270,12 @@ CrankcaseAudio::BinarySearchForGrainAccel
   float in_XMM1_Da;
   longlong in_stack_00000028;
   
-  iVar5 = (int)param_3 + 1;
-  iVar4 = (*(int *)((longlong)param_4 + 0x14) - (int)param_3) + -1;
+  iVar5 = (int)pGrainData + 1;
+  iVar4 = (*(int *)((longlong)pFileHead + 0x14) - (int)pGrainData) + -1;
   if (iVar5 <= iVar4) {
     do {
       iVar2 = (iVar4 + iVar5) / 2;
-      uVar1 = *(int *)((longlong)param_4 + 0x54) + iVar2 * 0xc;
+      uVar1 = *(int *)((longlong)pFileHead + 0x54) + iVar2 * 0xc;
       if (uVar1 == 0) {
         lVar3 = 0;
       }
@@ -3263,7 +3287,7 @@ CrankcaseAudio::BinarySearchForGrainAccel
       }
       else {
         if (iVar2 == iVar4) {
-          iVar5 = *(int *)((longlong)param_4 + 0x54) + iVar4 * 0xc;
+          iVar5 = *(int *)((longlong)pFileHead + 0x54) + iVar4 * 0xc;
           goto LAB_1434e42ad;
         }
         if (uVar1 + 0xc == 0) {
@@ -3280,7 +3304,7 @@ CrankcaseAudio::BinarySearchForGrainAccel
       }
     } while (iVar5 <= iVar4);
   }
-  iVar5 = *(int *)((longlong)param_4 + 0x54) + iVar5 * 0xc;
+  iVar5 = *(int *)((longlong)pFileHead + 0x54) + iVar5 * 0xc;
 LAB_1434e42ad:
   *(int *)((longlong)in_RCX + 4) = iVar5;
 LAB_1434e42b0:
@@ -3293,7 +3317,7 @@ LAB_1434e42b0:
 
 PtrWrapper<CrankcaseAudio::GrainHeader> __cdecl
 CrankcaseAudio::BinarySearchForGrain
-          (float param_1,int param_2,GrainFileHeader *param_3,void *param_4)
+          (float Frequency,int grainWidth,GrainFileHeader *pData,void *pFileHead)
 
 {
   uint uVar1;
@@ -3307,12 +3331,12 @@ CrankcaseAudio::BinarySearchForGrain
   float in_XMM1_Da;
   longlong in_stack_00000028;
   
-  iVar7 = (int)param_3 + 1;
-  iVar6 = (*(int *)((longlong)param_4 + 0x14) - (int)param_3) + -1;
-  if (*(int *)((longlong)param_4 + 0x18) == 0) {
+  iVar7 = (int)pData + 1;
+  iVar6 = (*(int *)((longlong)pFileHead + 0x14) - (int)pData) + -1;
+  if (*(int *)((longlong)pFileHead + 0x18) == 0) {
     iVar3 = iVar7;
     if (iVar7 <= iVar6) {
-      iVar2 = *(int *)((longlong)param_4 + 0x54);
+      iVar2 = *(int *)((longlong)pFileHead + 0x54);
       do {
         iVar3 = (iVar6 + iVar7) / 2;
         uVar5 = iVar2 + iVar3 * 0xc;
@@ -3347,7 +3371,7 @@ CrankcaseAudio::BinarySearchForGrain
   else {
     iVar3 = iVar6;
     if (iVar7 <= iVar6) {
-      iVar2 = *(int *)((longlong)param_4 + 0x54);
+      iVar2 = *(int *)((longlong)pFileHead + 0x54);
       do {
         iVar3 = (iVar7 + iVar6) / 2;
         uVar5 = iVar2 + iVar3 * 0xc;
@@ -3381,7 +3405,7 @@ CrankcaseAudio::BinarySearchForGrain
     }
   }
   *(undefined2 *)in_RCX = 1;
-  uVar5 = *(int *)((longlong)param_4 + 0x54) + iVar3 * 0xc;
+  uVar5 = *(int *)((longlong)pFileHead + 0x54) + iVar3 * 0xc;
 LAB_1434e418d:
   *(uint *)((longlong)in_RCX + 4) = uVar5;
   return in_RCX;

@@ -63,7 +63,7 @@ void __cdecl _dynamic_initializer_for__s_doorMap__(void)
 // 140A30FC0  G_Door_ScriptableIsDoor  (game/g_door.cpp:49)
 // global DVARBOOL_bg_doorEnableEnhanced 14bb31d28 HighGlobal dvar_t * (8)
 
-bool __cdecl G_Door_ScriptableIsDoor(uint param_1)
+bool __cdecl G_Door_ScriptableIsDoor(uint scriptableIndex)
 
 {
   dvar_t *pdVar1;
@@ -77,7 +77,7 @@ bool __cdecl G_Door_ScriptableIsDoor(uint param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
   if ((pdVar1->current).enabled != false) {
-    pSVar2 = ScriptableSv_GetInstanceCommonContext(param_1);
+    pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     if (*(longlong *)pSVar2 != 0) {
       return (*(uint *)(*(longlong *)pSVar2 + 0x10) & 0x180000) != 0;
     }
@@ -93,133 +93,133 @@ bool __cdecl G_Door_ScriptableIsDoor(uint param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl G_Door_ShowHint(playerState_s *param_1,uint param_2)
+bool __cdecl G_Door_ShowHint(playerState_s *ps,uint scriptableIndex)
 
 {
-  uint uVar1;
-  DoorMoveType DVar2;
-  longlong lVar3;
+  uint scriptableIndex_00;
+  DoorMoveType DVar1;
+  longlong lVar2;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ScriptableInstanceContext *pSVar8;
+  ScriptableInstanceContext *pSVar7;
+  undefined8 *puVar8;
   undefined8 *puVar9;
-  undefined8 *puVar10;
-  int *piVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  DoorState *pDVar14;
+  int *piVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  DoorState *pDVar13;
   
-  pSVar8 = ScriptableSv_GetInstanceCommonContext(param_2);
-  lVar3 = *(longlong *)pSVar8;
-  if (lVar3 == 0) {
+  pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  lVar2 = *(longlong *)pSVar7;
+  if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"( candidateDef )","%s");
   }
-  uVar12 = 0;
-  pDVar14 = param_1->doorState;
-  bVar7 = false;
-  uVar13 = (ulonglong)param_2 % 0x301;
+  uVar11 = 0;
+  pDVar13 = ps->doorState;
+  bVar6 = false;
+  uVar12 = (ulonglong)scriptableIndex % 0x301;
   do {
-    uVar1 = pDVar14->index;
-    if (uVar1 == param_2) {
-      DVar2 = pDVar14->moveType;
-      if ((DVar2 - DOOR_MOVE_USE_RIGHT < 5) || (DVar2 == DOOR_MOVE_COMPLETE)) {
+    scriptableIndex_00 = pDVar13->index;
+    if (scriptableIndex_00 == scriptableIndex) {
+      DVar1 = pDVar13->moveType;
+      if ((DVar1 - DOOR_MOVE_USE_RIGHT < 5) || (DVar1 == DOOR_MOVE_COMPLETE)) {
+        bVar3 = true;
+      }
+      else {
+        bVar3 = false;
+      }
+      if ((DVar1 - DOOR_MOVE_BASH_RIGHT < 2) || (DVar1 == DOOR_MOVE_COMPLETE)) {
         bVar4 = true;
       }
       else {
         bVar4 = false;
       }
-      if ((DVar2 - DOOR_MOVE_BASH_RIGHT < 2) || (DVar2 == DOOR_MOVE_COMPLETE)) {
+      if (((DVar1 - DOOR_MOVE_PEEK_RIGHT & 0xfffffffc) == 0) && (DVar1 != DOOR_MOVE_PUSHING_BLOCKED)
+         ) {
         bVar5 = true;
       }
       else {
         bVar5 = false;
       }
-      if (((DVar2 - DOOR_MOVE_PEEK_RIGHT & 0xfffffffc) == 0) && (DVar2 != DOOR_MOVE_PUSHING_BLOCKED)
-         ) {
+      if (((!bVar3) && (!bVar4)) && (!bVar5)) {
         bVar6 = true;
       }
-      else {
-        bVar6 = false;
-      }
-      if (((!bVar4) && (!bVar5)) && (!bVar6)) {
-        bVar7 = true;
-      }
     }
-    if (0x300 < uVar13) {
+    if (0x300 < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    for (puVar9 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar13 * 8);
-        puVar9 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar13 * 8);
-        puVar9 = (undefined8 *)*puVar9) {
-      if (puVar9 == (undefined8 *)0x0) {
+    for (puVar8 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar12 * 8);
+        puVar8 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar12 * 8);
+        puVar8 = (undefined8 *)*puVar8) {
+      if (puVar8 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(uint *)(puVar9 + 1) == param_2) {
-        puVar10 = puVar9;
-        if (puVar9 != (undefined8 *)0x0) goto LAB_140a318d0;
+      if (*(uint *)(puVar8 + 1) == scriptableIndex) {
+        puVar9 = puVar8;
+        if (puVar8 != (undefined8 *)0x0) goto LAB_140a318d0;
         goto LAB_140a318ce;
       }
     }
-    puVar10 = (undefined8 *)0x0;
-LAB_140a318ce:
     puVar9 = (undefined8 *)0x0;
+LAB_140a318ce:
+    puVar8 = (undefined8 *)0x0;
 LAB_140a318d0:
-    if (puVar10 != (undefined8 *)0x0) {
-      piVar11 = (int *)((longlong)puVar9 + 0xc);
-      if (puVar9 == (undefined8 *)0x0) {
-        piVar11 = (int *)&DAT_00000004;
+    if (puVar9 != (undefined8 *)0x0) {
+      piVar10 = (int *)((longlong)puVar8 + 0xc);
+      if (puVar8 == (undefined8 *)0x0) {
+        piVar10 = (int *)&DAT_00000004;
       }
-      if (*piVar11 != -1) {
-        if (puVar9 == (undefined8 *)0x0) {
+      if (*piVar10 != -1) {
+        if (puVar8 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                              ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*piVar11 != param_1->clientNum) goto LAB_140a31997;
+        if (*piVar10 != ps->clientNum) goto LAB_140a31997;
       }
     }
-    if (((*(uint *)(lVar3 + 0x10) >> 0x14 & 1) != 0) &&
-       ((uVar1 == 0xffffffff ||
-        (pSVar8 = ScriptableSv_GetInstanceCommonContext(uVar1),
-        (*(uint *)(*(longlong *)pSVar8 + 0x10) >> 0x14 & 1) == 0)))) goto LAB_140a31997;
-    uVar12 = uVar12 + 1;
-    pDVar14 = pDVar14 + 1;
-  } while (uVar12 < 2);
-  if (bVar7) {
-    bVar7 = true;
+    if (((*(uint *)(lVar2 + 0x10) >> 0x14 & 1) != 0) &&
+       ((scriptableIndex_00 == 0xffffffff ||
+        (pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex_00),
+        (*(uint *)(*(longlong *)pSVar7 + 0x10) >> 0x14 & 1) == 0)))) goto LAB_140a31997;
+    uVar11 = uVar11 + 1;
+    pDVar13 = pDVar13 + 1;
+  } while (uVar11 < 2);
+  if (bVar6) {
+    bVar6 = true;
   }
   else {
 LAB_140a31997:
-    bVar7 = false;
+    bVar6 = false;
   }
-  return bVar7;
+  return bVar6;
 }
 
 
 // 140A2EAA0  G_Door_GetDeltaAngle  (game/g_door.cpp:120)
 
-float __cdecl G_Door_GetDeltaAngle(uint param_1)
+float __cdecl G_Door_GetDeltaAngle(uint scriptableIndex)
 
 {
   bool bVar1;
   ScriptableInstanceContext *pSVar2;
   float fVar3;
   
-  bVar1 = G_Door_ScriptableIsDoor(param_1);
+  bVar1 = G_Door_ScriptableIsDoor(scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(G_Door_ScriptableIsDoor( scriptableIndex ))","%s");
   }
-  pSVar2 = ScriptableSv_GetInstanceCommonContext(param_1);
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   fVar3 = AngleDelta(*(float *)&pSVar2->field_0x30,*(float *)&pSVar2->field_0x18);
   return fVar3;
 }
@@ -244,7 +244,7 @@ float __cdecl G_Door_GetDeltaAngle(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *param_3)
+bool __cdecl G_Door_GetOverrideHint(playerState_s *ps,uint scriptableIndex,uint *stringIndex)
 
 {
   code *pcVar1;
@@ -256,7 +256,7 @@ bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *pa
   float fVar7;
   
   pGVar2 = GConfigStrings::ms_gConfigStrings;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -266,7 +266,7 @@ bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  pgVar5 = G_GetGEntity(param_1->clientNum);
+  pgVar5 = G_GetGEntity(ps->clientNum);
   if (pGVar2 == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x88,
@@ -274,7 +274,7 @@ bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *pa
   }
   if (pgVar5 != (gentity_s *)0x0) {
     if (((uint)pgVar5->client->buttons >> 9 & 1) != 0) {
-      pSVar6 = ScriptableSv_GetInstanceCommonContext(param_2);
+      pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       fVar7 = AngleDelta(*(float *)&pSVar6->field_0x30,*(float *)&pSVar6->field_0x18);
       pdVar3 = DCONST_DVARSTR_bg_doorPeekHintName;
       if (ABS(fVar7) < 0.01) {
@@ -282,7 +282,7 @@ bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *pa
         if (DCONST_DVARSTR_bg_doorPeekHintName != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DCONST_DVARSTR_bg_doorPeekHintName);
           uVar4 = (*pcVar1)(pGVar2,(pdVar3->current).integer64);
-          *param_3 = uVar4;
+          *stringIndex = uVar4;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -301,13 +301,13 @@ bool __cdecl G_Door_GetOverrideHint(playerState_s *param_1,uint param_2,uint *pa
 
 // 140A2FE40  G_Door_IsClosed  (game/g_door.cpp:157)
 
-bool __cdecl G_Door_IsClosed(uint param_1)
+bool __cdecl G_Door_IsClosed(uint scriptableIndex)
 
 {
   ScriptableInstanceContext *pSVar1;
   float fVar2;
   
-  pSVar1 = ScriptableSv_GetInstanceCommonContext(param_1);
+  pSVar1 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   fVar2 = AngleDelta(*(float *)&pSVar1->field_0x18,*(float *)&pSVar1->field_0x30);
   return ABS(fVar2) < 0.01;
 }
@@ -317,13 +317,13 @@ bool __cdecl G_Door_IsClosed(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000140a2ee82) */
 
-int __cdecl G_Door_GetOwner(uint param_1)
+int __cdecl G_Door_GetOwner(uint scriptableIndex)
 
 {
   ulonglong uVar1;
   undefined8 *puVar2;
   
-  uVar1 = (ulonglong)param_1 + ((ulonglong)param_1 / 0x301) * -0x301;
+  uVar1 = (ulonglong)scriptableIndex + ((ulonglong)scriptableIndex / 0x301) * -0x301;
   if (0x300 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
@@ -337,7 +337,7 @@ int __cdecl G_Door_GetOwner(uint param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)(puVar2 + 1) == param_1) goto LAB_140a2ee60;
+    if (*(uint *)(puVar2 + 1) == scriptableIndex) goto LAB_140a2ee60;
   }
   puVar2 = (undefined8 *)0x0;
 LAB_140a2ee60:
@@ -355,7 +355,7 @@ LAB_140a2ee60:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Door_ProcessUseList(UsableList *param_1,playerState_s *param_2)
+void __cdecl G_Door_ProcessUseList(UsableList *usableList,playerState_s *ps)
 
 {
   ushort *puVar1;
@@ -363,22 +363,22 @@ void __cdecl G_Door_ProcessUseList(UsableList *param_1,playerState_s *param_2)
   uint uVar3;
   uint uVar4;
   
-  puVar1 = &param_1->itemCount;
+  puVar1 = &usableList->itemCount;
   uVar4 = 0;
   do {
     if (*puVar1 <= uVar4) {
       return;
     }
-    if (param_1->items[0].ref.useClass == USE_CLASS_SCRIPTABLE) {
-      uVar3 = UsableRef_GetCursorHintEntIndex((UsableRef *)param_1);
+    if (usableList->items[0].ref.useClass == USE_CLASS_SCRIPTABLE) {
+      uVar3 = UsableRef_GetCursorHintEntIndex((UsableRef *)usableList);
       bVar2 = G_Door_ScriptableIsDoor(uVar3);
       if (bVar2) {
-        uVar3 = UsableRef_GetCursorHintEntIndex((UsableRef *)param_1);
-        G_Door_Assign(param_2,uVar3);
+        uVar3 = UsableRef_GetCursorHintEntIndex((UsableRef *)usableList);
+        G_Door_Assign(ps,uVar3);
       }
     }
     uVar4 = uVar4 + 1;
-    param_1 = (UsableList *)(param_1->items + 1);
+    usableList = (UsableList *)(usableList->items + 1);
   } while (uVar4 < 2);
   return;
 }
@@ -396,30 +396,30 @@ void __cdecl G_Door_ProcessUseList(UsableList *param_1,playerState_s *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Door_Assign(playerState_s *param_1,uint param_2)
+void __cdecl G_Door_Assign(playerState_s *ps,uint candidateIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  undefined8 *puVar3;
+  uint scriptableIndex;
+  undefined8 *puVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
+  ScriptableInstanceContext *pSVar10;
   ScriptableInstanceContext *pSVar11;
-  ScriptableInstanceContext *pSVar12;
-  int *piVar13;
-  DoorState *pDVar14;
-  undefined8 *puVar15;
-  uint uVar16;
+  int *piVar12;
+  DoorState *pDVar13;
+  undefined8 *puVar14;
+  uint uVar15;
+  DoorState *pDVar16;
   DoorState *pDVar17;
-  DoorState *pDVar18;
-  ulonglong uVar19;
+  ulonglong uVar18;
+  float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_f8 [32];
   undefined4 local_b0;
   ScopedCriticalSection local_98;
@@ -431,81 +431,81 @@ void __cdecl G_Door_Assign(playerState_s *param_1,uint param_2)
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
   Sys_ProfBeginNamedEvent(0xff808080,"G_Door_Assign");
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar9 = G_Door_ScriptableIsDoor(param_2);
-  if ((!bVar9) || (6 < param_1->pm_type)) goto LAB_140a2e41b;
-  iVar1 = (param_1->vehicleState).entity;
+  bVar8 = G_Door_ScriptableIsDoor(candidateIndex);
+  if ((!bVar8) || (6 < ps->pm_type)) goto LAB_140a2e41b;
+  iVar1 = (ps->vehicleState).entity;
   if ((iVar1 == 0x7ff) || (iVar1 == 0)) {
-    bVar9 = false;
+    bVar8 = false;
   }
   else {
-    bVar9 = true;
+    bVar8 = true;
   }
-  bVar10 = G_Door_HasValidVehicle(param_1);
-  if ((bVar9) && (!bVar10)) goto LAB_140a2e41b;
-  BG_Door_GetPlayerOrigin(param_1,&local_88);
-  pSVar11 = ScriptableSv_GetInstanceCommonContext(param_2);
-  fVar20 = *(float *)&pSVar11->field_0x20 - local_88.v[0];
-  fVar21 = *(float *)&pSVar11->field_0x24 - local_88.v[1];
-  fVar4 = *(float *)&pSVar11->field_0x28 - local_88.v[2];
-  fVar20 = fVar21 * fVar21 + fVar20 * fVar20 + fVar4 * fVar4;
-  if (DOOR_RELEASE_DIST * DOOR_RELEASE_DIST < fVar20) goto LAB_140a2e41b;
-  uVar16 = 0;
-  pDVar14 = param_1->doorState;
-  fVar21 = 3.4028235e+38;
-  pDVar17 = (DoorState *)0x0;
+  bVar9 = G_Door_HasValidVehicle(ps);
+  if ((bVar8) && (!bVar9)) goto LAB_140a2e41b;
+  BG_Door_GetPlayerOrigin(ps,&local_88);
+  pSVar10 = ScriptableSv_GetInstanceCommonContext(candidateIndex);
+  fVar19 = *(float *)&pSVar10->field_0x20 - local_88.v[0];
+  fVar20 = *(float *)&pSVar10->field_0x24 - local_88.v[1];
+  fVar3 = *(float *)&pSVar10->field_0x28 - local_88.v[2];
+  fVar19 = fVar20 * fVar20 + fVar19 * fVar19 + fVar3 * fVar3;
+  if (DOOR_RELEASE_DIST * DOOR_RELEASE_DIST < fVar19) goto LAB_140a2e41b;
+  uVar15 = 0;
+  pDVar13 = ps->doorState;
+  fVar20 = 3.4028235e+38;
+  pDVar16 = (DoorState *)0x0;
   do {
-    uVar2 = pDVar14->index;
-    fVar4 = fVar21;
-    if (uVar2 == 0xffffffff) {
+    scriptableIndex = pDVar13->index;
+    fVar3 = fVar20;
+    if (scriptableIndex == 0xffffffff) {
 LAB_140a2e040:
-      fVar20 = fVar4;
-      pDVar18 = pDVar14;
+      fVar19 = fVar3;
+      pDVar17 = pDVar13;
     }
     else {
-      pDVar18 = pDVar14;
-      if (uVar2 == param_2) break;
-      pDVar18 = pDVar17;
-      if (2 < pDVar14->moveType - DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
-        pSVar12 = ScriptableSv_GetInstanceCommonContext(uVar2);
-        fVar4 = *(float *)&pSVar12->field_0x8 - local_88.v[0];
-        fVar5 = *(float *)&pSVar12->field_0xc - local_88.v[1];
-        fVar6 = *(float *)&pSVar12->field_0x10 - local_88.v[2];
-        fVar4 = fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
-        if (fVar20 < fVar4) goto LAB_140a2e040;
+      pDVar17 = pDVar13;
+      if (scriptableIndex == candidateIndex) break;
+      pDVar17 = pDVar16;
+      if (2 < pDVar13->moveType - DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
+        pSVar11 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        fVar3 = *(float *)&pSVar11->field_0x8 - local_88.v[0];
+        fVar4 = *(float *)&pSVar11->field_0xc - local_88.v[1];
+        fVar5 = *(float *)&pSVar11->field_0x10 - local_88.v[2];
+        fVar3 = fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5;
+        if (fVar19 < fVar3) goto LAB_140a2e040;
       }
     }
-    uVar16 = uVar16 + 1;
-    pDVar14 = pDVar14 + 1;
-    pDVar17 = pDVar18;
-  } while (uVar16 < 2);
-  if (pDVar18 == (DoorState *)0x0) goto LAB_140a2e41b;
-  uVar16 = pDVar18->index;
-  if (param_2 != uVar16) {
-    if (uVar16 != 0xffffffff) {
-      pDVar18->moveType = DOOR_MOVE_RELEASE;
-      if (0x300 < (ulonglong)uVar16 % 0x301) {
+    uVar15 = uVar15 + 1;
+    pDVar13 = pDVar13 + 1;
+    pDVar16 = pDVar17;
+  } while (uVar15 < 2);
+  if (pDVar17 == (DoorState *)0x0) goto LAB_140a2e41b;
+  uVar15 = pDVar17->index;
+  if (candidateIndex != uVar15) {
+    if (uVar15 != 0xffffffff) {
+      pDVar17->moveType = DOOR_MOVE_RELEASE;
+      if (0x300 < (ulonglong)uVar15 % 0x301) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      for (puVar15 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)uVar16 % 0x301) * 8);
-          puVar15 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)uVar16 % 0x301) * 8);
-          puVar15 = (undefined8 *)*puVar15) {
-        if (puVar15 == (undefined8 *)0x0) {
+      for (puVar14 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)uVar15 % 0x301) * 8);
+          puVar14 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)uVar15 % 0x301) * 8);
+          puVar14 = (undefined8 *)*puVar14) {
+        if (puVar14 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)(puVar15 + 1) == pDVar18->index) goto LAB_140a2e132;
+        if (*(uint *)(puVar14 + 1) == pDVar17->index) goto LAB_140a2e132;
       }
-      puVar15 = (undefined8 *)0x0;
+      puVar14 = (undefined8 *)0x0;
 LAB_140a2e132:
-      if (puVar15 == (undefined8 *)0x0) {
+      if (puVar14 == (undefined8 *)0x0) {
         Com_PrintWarning(0x22,
                          "WARNING: G_Door_Assign - Door ownership not found for door %d, client %d.  Notify JFutch with details. \n"
                         );
@@ -513,50 +513,50 @@ LAB_140a2e132:
       goto LAB_140a2e41b;
     }
     ScopedCriticalSection::ScopedCriticalSection(&local_98,CRITSECT_G_DOORS,SCOPED_CRITSECT_NORMAL);
-    uVar7 = s_doorMap._9600_8_;
+    uVar6 = s_doorMap._9600_8_;
     if (s_doorMap._15760_8_ != 0) {
-      uVar19 = (ulonglong)param_2 % 0x301;
-      if (0x300 < uVar19) {
+      uVar18 = (ulonglong)candidateIndex % 0x301;
+      if (0x300 < uVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      for (puVar15 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar19 * 8);
-          puVar15 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar19 * 8);
-          puVar15 = (undefined8 *)*puVar15) {
-        if (puVar15 == (undefined8 *)0x0) {
+      for (puVar14 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar18 * 8);
+          puVar14 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar18 * 8);
+          puVar14 = (undefined8 *)*puVar14) {
+        if (puVar14 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)(puVar15 + 1) == param_2) {
-          if (0x300 < uVar19) {
+        if (*(uint *)(puVar14 + 1) == candidateIndex) {
+          if (0x300 < uVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          puVar15 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar19 * 8);
+          puVar14 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar18 * 8);
           goto joined_r0x000140a2e4a6;
         }
       }
     }
     uStack_74 = 0xffffffff;
     uStack_70 = 1;
-    uVar19 = (ulonglong)param_2 % 0x301;
-    local_78 = param_2;
-    if (0x300 < uVar19) {
+    uVar18 = (ulonglong)candidateIndex % 0x301;
+    local_78 = candidateIndex;
+    if (0x300 < uVar18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar15 = (undefined8 *)(&s_doorMap.field_0x2588 + uVar19 * 8);
-    for (puVar3 = (undefined8 *)*puVar15; puVar3 != puVar15; puVar3 = (undefined8 *)*puVar3) {
-      if (puVar3 == (undefined8 *)0x0) {
+    puVar14 = (undefined8 *)(&s_doorMap.field_0x2588 + uVar18 * 8);
+    for (puVar2 = (undefined8 *)*puVar14; puVar2 != puVar14; puVar2 = (undefined8 *)*puVar2) {
+      if (puVar2 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(uint *)(puVar3 + 1) == param_2) goto LAB_140a2e3fa;
+      if (*(uint *)(puVar2 + 1) == candidateIndex) goto LAB_140a2e3fa;
     }
     if (s_doorMap._9600_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -570,46 +570,46 @@ LAB_140a2e132:
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    uVar8 = *(undefined8 *)s_doorMap._9600_8_;
+    uVar7 = *(undefined8 *)s_doorMap._9600_8_;
     *(undefined8 *)s_doorMap._9600_8_ = 0;
-    s_doorMap._9600_8_ = uVar8;
-    *(ulonglong *)(uVar7 + 8) = CONCAT44(0xffffffff,param_2);
-    *(ulonglong *)(uVar7 + 0x10) = CONCAT44(local_b0,1);
-    *(undefined8 *)uVar7 = *puVar15;
-    *puVar15 = uVar7;
+    s_doorMap._9600_8_ = uVar7;
+    *(ulonglong *)(uVar6 + 8) = CONCAT44(0xffffffff,candidateIndex);
+    *(ulonglong *)(uVar6 + 0x10) = CONCAT44(local_b0,1);
+    *(undefined8 *)uVar6 = *puVar14;
+    *puVar14 = uVar6;
     s_doorMap._15760_8_ = s_doorMap._15760_8_ + 1;
     goto LAB_140a2e3fa;
   }
   goto LAB_140a2e40c;
 joined_r0x000140a2e4a6:
-  if (puVar15 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar19 * 8)) goto LAB_140a2e4e2;
-  if (puVar15 == (undefined8 *)0x0) {
+  if (puVar14 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar18 * 8)) goto LAB_140a2e4e2;
+  if (puVar14 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(uint *)(puVar15 + 1) == param_2) goto LAB_140a2e4e4;
-  puVar15 = (undefined8 *)*puVar15;
+  if (*(uint *)(puVar14 + 1) == candidateIndex) goto LAB_140a2e4e4;
+  puVar14 = (undefined8 *)*puVar14;
   goto joined_r0x000140a2e4a6;
 LAB_140a2e4e2:
-  puVar15 = (undefined8 *)0x0;
+  puVar14 = (undefined8 *)0x0;
 LAB_140a2e4e4:
-  if (puVar15 == (undefined8 *)0x0) {
+  if (puVar14 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                        ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  piVar13 = (int *)(puVar15 + 2);
-  if (puVar15 == (undefined8 *)0x0) {
-    piVar13 = (int *)&DAT_00000008;
+  piVar12 = (int *)(puVar14 + 2);
+  if (puVar14 == (undefined8 *)0x0) {
+    piVar12 = (int *)&DAT_00000008;
   }
-  *piVar13 = *piVar13 + 1;
+  *piVar12 = *piVar12 + 1;
 LAB_140a2e3fa:
-  pDVar18->moveType = DOOR_MOVE_INVALID;
+  pDVar17->moveType = DOOR_MOVE_INVALID;
   ScopedCriticalSection::~ScopedCriticalSection(&local_98);
 LAB_140a2e40c:
-  pDVar18->angle = *(float *)&pSVar11->field_0x30;
-  pDVar18->index = param_2;
+  pDVar17->angle = *(float *)&pSVar10->field_0x30;
+  pDVar17->index = candidateIndex;
 LAB_140a2e41b:
   Sys_ProfEndNamedEvent();
   return;
@@ -689,46 +689,46 @@ ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,DoorOwnerData>_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Door_Interact(gclient_s *param_1,uint param_2,uint param_3)
+void __cdecl G_Door_Interact(gclient_s *client,uint scriptableIndex,uint scriptablePartIndex)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  bool bVar3;
-  undefined1 auVar4 [16];
+  uint scriptableIndex_00;
+  longlong lVar1;
+  bool bVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  ScriptableInstanceContext *pSVar9;
-  GHandler *pGVar10;
-  GWeaponMap *pGVar11;
-  int *piVar12;
-  entity_event_t eVar13;
-  ulonglong uVar14;
-  undefined8 *puVar15;
-  uint uVar16;
-  DoorMoveType DVar17;
-  uint uVar18;
-  DoorState *pDVar19;
+  dvar_t *pdVar6;
+  bool bVar7;
+  ScriptableInstanceContext *pSVar8;
+  GHandler *pGVar9;
+  GWeaponMap *weaponMap;
+  int *piVar10;
+  entity_event_t newEvent;
+  ulonglong uVar11;
+  undefined8 *puVar12;
+  uint uVar13;
+  DoorMoveType DVar14;
+  uint uVar15;
+  DoorState *pDVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  uint uVar28;
-  float fVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
+  uint uVar25;
+  float fVar26;
+  float fVar27;
+  undefined1 auVar28 [64];
   uint local_104;
   longlong local_100;
   ScopedCriticalSection local_e8 [11];
   
-  pdVar7 = DVARBOOL_bg_doorEnableEnhanced;
-  if (param_1 == (gclient_s *)0x0) {
+  pdVar6 = DVARBOOL_bg_doorEnableEnhanced;
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
@@ -739,99 +739,99 @@ void __cdecl G_Door_Interact(gclient_s *param_1,uint param_2,uint param_3)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
-  if ((pdVar7->current).enabled != false) {
-    pSVar9 = ScriptableSv_GetInstanceCommonContext(param_2);
-    lVar2 = *(longlong *)pSVar9;
-    if (lVar2 == 0) {
+  if ((pdVar6->current).enabled != false) {
+    pSVar8 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    lVar1 = *(longlong *)pSVar8;
+    if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x141,
                          ASSERT_TYPE_ASSERT,"( def )","%s");
     }
-    uVar18 = *(uint *)(lVar2 + 0x10) >> 0x14;
-    bVar8 = true;
-    bVar6 = true;
-    bVar3 = false;
-    uVar16 = 0;
-    pDVar19 = (param_1->ps).doorState;
-    uVar28 = 0x7fffffff;
-    fVar29 = 0.01;
+    uVar15 = *(uint *)(lVar1 + 0x10) >> 0x14;
+    bVar7 = true;
+    bVar5 = true;
+    bVar2 = false;
+    uVar13 = 0;
+    pDVar16 = (client->ps).doorState;
+    uVar25 = 0x7fffffff;
+    fVar26 = 0.01;
     do {
-      uVar1 = pDVar19->index;
-      if (uVar1 == param_2) {
-        bVar3 = true;
+      scriptableIndex_00 = pDVar16->index;
+      if (scriptableIndex_00 == scriptableIndex) {
+        bVar2 = true;
       }
-      if ((uVar18 & 1) != 0) {
-        if (uVar1 == 0xffffffff) {
+      if ((uVar15 & 1) != 0) {
+        if (scriptableIndex_00 == 0xffffffff) {
           return;
         }
-        if ((*(uint *)(lVar2 + 0x10) >> 0x14 & 1) == 0) {
+        if ((*(uint *)(lVar1 + 0x10) >> 0x14 & 1) == 0) {
           return;
         }
-        pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar1);
-        fVar20 = AngleDelta(*(float *)&pSVar9->field_0x18,*(float *)&pSVar9->field_0x30);
-        bVar6 = bVar8;
-        if (fVar29 <= (float)((uint)fVar20 & uVar28)) {
-          bVar6 = false;
-          bVar8 = bVar6;
+        pSVar8 = ScriptableSv_GetInstanceCommonContext(scriptableIndex_00);
+        fVar17 = AngleDelta(*(float *)&pSVar8->field_0x18,*(float *)&pSVar8->field_0x30);
+        bVar5 = bVar7;
+        if (fVar26 <= (float)((uint)fVar17 & uVar25)) {
+          bVar5 = false;
+          bVar7 = bVar5;
         }
       }
-      uVar16 = uVar16 + 1;
-      pDVar19 = pDVar19 + 1;
-    } while (uVar16 < 2);
-    if (bVar3) {
+      uVar13 = uVar13 + 1;
+      pDVar16 = pDVar16 + 1;
+    } while (uVar13 < 2);
+    if (bVar2) {
       ScopedCriticalSection::ScopedCriticalSection(local_e8,CRITSECT_G_DOORS,SCOPED_CRITSECT_NORMAL)
       ;
       local_104 = 0;
       local_100 = 0;
-      auVar31 = ZEXT464(0x3f800000);
-      fVar30 = 0.0;
-      fVar20 = 90.0;
+      auVar28 = ZEXT464(0x3f800000);
+      fVar27 = 0.0;
+      fVar17 = 90.0;
 LAB_140a2f61e:
-      if (((uVar18 & 1) != 0) || ((param_1->ps).doorState[local_100].index == param_2)) {
-        uVar14 = (ulonglong)(param_1->ps).doorState[local_100].index % 0x301;
-        if (0x300 < uVar14) {
+      if (((uVar15 & 1) != 0) || ((client->ps).doorState[local_100].index == scriptableIndex)) {
+        uVar11 = (ulonglong)(client->ps).doorState[local_100].index % 0x301;
+        if (0x300 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        for (puVar15 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar14 * 8);
-            puVar15 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar14 * 8);
-            puVar15 = (undefined8 *)*puVar15) {
-          if (puVar15 == (undefined8 *)0x0) {
+        for (puVar12 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar11 * 8);
+            puVar12 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar11 * 8);
+            puVar12 = (undefined8 *)*puVar12) {
+          if (puVar12 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          uVar16 = (param_1->ps).doorState[local_100].index;
-          if (*(uint *)(puVar15 + 1) == uVar16) {
-            DVar17 = (param_1->ps).doorState[local_100].moveType;
-            if ((DVar17 - DOOR_MOVE_USE_RIGHT < 5) || (DVar17 == DOOR_MOVE_COMPLETE)) {
-              bVar3 = true;
+          uVar13 = (client->ps).doorState[local_100].index;
+          if (*(uint *)(puVar12 + 1) == uVar13) {
+            DVar14 = (client->ps).doorState[local_100].moveType;
+            if ((DVar14 - DOOR_MOVE_USE_RIGHT < 5) || (DVar14 == DOOR_MOVE_COMPLETE)) {
+              bVar2 = true;
             }
             else {
-              bVar3 = false;
+              bVar2 = false;
             }
-            if ((DVar17 - DOOR_MOVE_BASH_RIGHT < 2) || (DVar17 == DOOR_MOVE_COMPLETE)) {
-              bVar8 = true;
-            }
-            else {
-              bVar8 = false;
-            }
-            if (((DVar17 - DOOR_MOVE_PEEK_RIGHT & 0xfffffffc) == 0) &&
-               (DVar17 != DOOR_MOVE_PUSHING_BLOCKED)) {
-              bVar5 = true;
+            if ((DVar14 - DOOR_MOVE_BASH_RIGHT < 2) || (DVar14 == DOOR_MOVE_COMPLETE)) {
+              bVar7 = true;
             }
             else {
-              bVar5 = false;
+              bVar7 = false;
             }
-            if (((bVar3) || (bVar8)) || (bVar5)) goto LAB_140a2fbc7;
-            uVar14 = (ulonglong)uVar16 % 0x301;
-            if (0x300 < uVar14) {
+            if (((DVar14 - DOOR_MOVE_PEEK_RIGHT & 0xfffffffc) == 0) &&
+               (DVar14 != DOOR_MOVE_PUSHING_BLOCKED)) {
+              bVar4 = true;
+            }
+            else {
+              bVar4 = false;
+            }
+            if (((bVar2) || (bVar7)) || (bVar4)) goto LAB_140a2fbc7;
+            uVar11 = (ulonglong)uVar13 % 0x301;
+            if (0x300 < uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                  ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            puVar15 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar14 * 8);
+            puVar12 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar11 * 8);
             goto joined_r0x000140a2f7e8;
           }
         }
@@ -844,124 +844,124 @@ LAB_140a2f61e:
   }
   return;
 joined_r0x000140a2f7e8:
-  if (puVar15 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar14 * 8)) goto LAB_140a2f839;
-  if (puVar15 == (undefined8 *)0x0) {
+  if (puVar12 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar11 * 8)) goto LAB_140a2f839;
+  if (puVar12 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(uint *)(puVar15 + 1) == (param_1->ps).doorState[local_100].index) goto LAB_140a2f83d;
-  puVar15 = (undefined8 *)*puVar15;
+  if (*(uint *)(puVar12 + 1) == (client->ps).doorState[local_100].index) goto LAB_140a2f83d;
+  puVar12 = (undefined8 *)*puVar12;
   goto joined_r0x000140a2f7e8;
 LAB_140a2f839:
-  puVar15 = (undefined8 *)0x0;
+  puVar12 = (undefined8 *)0x0;
 LAB_140a2f83d:
-  if ((puVar15 != (undefined8 *)0x0) && (*(int *)((longlong)puVar15 + 0xc) != -1)) {
-    if (puVar15 == (undefined8 *)0x0) {
+  if ((puVar12 != (undefined8 *)0x0) && (*(int *)((longlong)puVar12 + 0xc) != -1)) {
+    if (puVar12 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                          ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)((longlong)puVar15 + 0xc) != (param_1->ps).clientNum) goto LAB_140a2fbac;
+    if (*(int *)((longlong)puVar12 + 0xc) != (client->ps).clientNum) goto LAB_140a2fbac;
   }
-  pSVar9 = ScriptableSv_GetInstanceCommonContext((param_1->ps).doorState[local_100].index);
-  fVar23 = *(float *)&pSVar9->field_0x8;
-  fVar24 = *(float *)&pSVar9->field_0xc;
-  fVar22 = *(float *)&pSVar9->field_0x10;
-  auVar27 = ZEXT464((uint)*(float *)&pSVar9->field_0x30);
-  auVar26 = ZEXT464((uint)*(float *)&pSVar9->field_0x18);
-  fVar21 = AngleDelta(*(float *)&pSVar9->field_0x18,*(float *)&pSVar9->field_0x30);
-  bVar3 = fVar29 <= (float)((uint)fVar21 & uVar28);
-  if ((((uVar18 & 1) != 0) && (!bVar3)) && (!bVar6)) goto LAB_140a2fbac;
-  fVar23 = (param_1->ps).origin.v[0] - fVar23;
-  fVar24 = (param_1->ps).origin.v[1] - fVar24;
-  fVar22 = (param_1->ps).origin.v[2] - fVar22;
-  auVar25 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar23 * fVar23 + fVar22 * fVar22));
-  auVar4 = vcmpss_avx(auVar25,ZEXT416(0x80000000),2);
-  auVar4 = vblendvps_avx(auVar25,auVar31._0_16_,auVar4);
-  fVar22 = auVar31._0_4_ / auVar4._0_4_;
-  fVar23 = atan2f(fVar24 * fVar22,fVar23 * fVar22);
-  fVar23 = fVar23 * 57.295776;
-  fVar24 = AngleDelta(auVar27._0_4_,auVar26._0_4_);
-  uVar16 = (uint)param_1->buttons >> 9;
-  if (bVar3) {
-    DVar17 = (fVar24 < fVar30) + DOOR_MOVE_USE_RIGHT;
-    pGVar10 = GHandler::getHandler();
-    bVar8 = BG_Door_BlockedByVehicle
-                      ((param_1->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar10,
-                       auVar26._0_4_,false);
-    if (bVar8) goto LAB_140a2fbc7;
+  pSVar8 = ScriptableSv_GetInstanceCommonContext((client->ps).doorState[local_100].index);
+  fVar20 = *(float *)&pSVar8->field_0x8;
+  fVar21 = *(float *)&pSVar8->field_0xc;
+  fVar19 = *(float *)&pSVar8->field_0x10;
+  auVar24 = ZEXT464((uint)*(float *)&pSVar8->field_0x30);
+  auVar23 = ZEXT464((uint)*(float *)&pSVar8->field_0x18);
+  fVar18 = AngleDelta(*(float *)&pSVar8->field_0x18,*(float *)&pSVar8->field_0x30);
+  bVar2 = fVar26 <= (float)((uint)fVar18 & uVar25);
+  if ((((uVar15 & 1) != 0) && (!bVar2)) && (!bVar5)) goto LAB_140a2fbac;
+  fVar20 = (client->ps).origin.v[0] - fVar20;
+  fVar21 = (client->ps).origin.v[1] - fVar21;
+  fVar19 = (client->ps).origin.v[2] - fVar19;
+  auVar22 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar19 * fVar19));
+  auVar3 = vcmpss_avx(auVar22,ZEXT416(0x80000000),2);
+  auVar3 = vblendvps_avx(auVar22,auVar28._0_16_,auVar3);
+  fVar19 = auVar28._0_4_ / auVar3._0_4_;
+  fVar20 = atan2f(fVar21 * fVar19,fVar20 * fVar19);
+  fVar20 = fVar20 * 57.295776;
+  fVar21 = AngleDelta(auVar24._0_4_,auVar23._0_4_);
+  uVar13 = (uint)client->buttons >> 9;
+  if (bVar2) {
+    DVar14 = (fVar21 < fVar27) + DOOR_MOVE_USE_RIGHT;
+    pGVar9 = GHandler::getHandler();
+    bVar7 = BG_Door_BlockedByVehicle
+                      ((client->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar9,
+                       auVar23._0_4_,false);
+    if (bVar7) goto LAB_140a2fbc7;
 LAB_140a2fabf:
-    if (DVar17 != DOOR_MOVE_PEEK_RIGHT) {
+    if (DVar14 != DOOR_MOVE_PEEK_RIGHT) {
 LAB_140a2fac4:
-      if (DVar17 != DOOR_MOVE_PEEK_LEFT) goto LAB_140a2fac9;
+      if (DVar14 != DOOR_MOVE_PEEK_LEFT) goto LAB_140a2fac9;
     }
-    pGVar11 = GWeaponMap::GetInstance();
-    uVar16 = (param_1->ps).doorState[local_100].index;
-    eVar13 = EV_DOOR_PEEK;
+    weaponMap = GWeaponMap::GetInstance();
+    uVar13 = (client->ps).doorState[local_100].index;
+    newEvent = EV_DOOR_PEEK;
   }
   else {
-    fVar23 = AngleDelta(fVar23,auVar27._0_4_);
-    if (fVar30 <= fVar23) {
-      DVar17 = DOOR_MOVE_USE_RIGHT;
-      if ((uVar16 & 1) != 0) {
-        DVar17 = DOOR_MOVE_PEEK_RIGHT;
+    fVar20 = AngleDelta(fVar20,auVar24._0_4_);
+    if (fVar27 <= fVar20) {
+      DVar14 = DOOR_MOVE_USE_RIGHT;
+      if ((uVar13 & 1) != 0) {
+        DVar14 = DOOR_MOVE_PEEK_RIGHT;
       }
     }
     else {
-      DVar17 = (uint)((byte)uVar16 & 1) * 8 + DOOR_MOVE_USE_LEFT;
+      DVar14 = (uint)((byte)uVar13 & 1) * 8 + DOOR_MOVE_USE_LEFT;
     }
-    if ((DVar17 - DOOR_MOVE_USE_LEFT & 0xfffffff7) == 0) {
-      pGVar10 = GHandler::getHandler();
-      bVar8 = BG_Door_BlockedByVehicle
-                        ((param_1->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar10,
-                         auVar26._0_4_ + fVar20,false);
-      if ((!bVar8) || (DVar17 != DOOR_MOVE_USE_LEFT)) goto LAB_140a2fabf;
-      pGVar10 = GHandler::getHandler();
-      bVar8 = BG_Door_BlockedByVehicle
-                        ((param_1->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar10,
-                         auVar26._0_4_ - fVar20,false);
-      if (bVar8) goto LAB_140a2fbc7;
-      DVar17 = DOOR_MOVE_USE_RIGHT;
+    if ((DVar14 - DOOR_MOVE_USE_LEFT & 0xfffffff7) == 0) {
+      pGVar9 = GHandler::getHandler();
+      bVar7 = BG_Door_BlockedByVehicle
+                        ((client->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar9,
+                         auVar23._0_4_ + fVar17,false);
+      if ((!bVar7) || (DVar14 != DOOR_MOVE_USE_LEFT)) goto LAB_140a2fabf;
+      pGVar9 = GHandler::getHandler();
+      bVar7 = BG_Door_BlockedByVehicle
+                        ((client->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar9,
+                         auVar23._0_4_ - fVar17,false);
+      if (bVar7) goto LAB_140a2fbc7;
+      DVar14 = DOOR_MOVE_USE_RIGHT;
     }
     else {
-      if ((DVar17 - DOOR_MOVE_USE_RIGHT & 0xfffffff7) != 0) goto LAB_140a2fac4;
-      pGVar10 = GHandler::getHandler();
-      bVar8 = BG_Door_BlockedByVehicle
-                        ((param_1->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar10,
-                         auVar26._0_4_ - fVar20,false);
-      if ((!bVar8) || (DVar17 != DOOR_MOVE_USE_RIGHT)) goto LAB_140a2fabf;
-      pGVar10 = GHandler::getHandler();
-      bVar8 = BG_Door_BlockedByVehicle
-                        ((param_1->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar10,
-                         auVar26._0_4_ + fVar20,false);
-      if (bVar8) goto LAB_140a2fbc7;
-      DVar17 = DOOR_MOVE_USE_LEFT;
+      if ((DVar14 - DOOR_MOVE_USE_RIGHT & 0xfffffff7) != 0) goto LAB_140a2fac4;
+      pGVar9 = GHandler::getHandler();
+      bVar7 = BG_Door_BlockedByVehicle
+                        ((client->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar9,
+                         auVar23._0_4_ - fVar17,false);
+      if ((!bVar7) || (DVar14 != DOOR_MOVE_USE_RIGHT)) goto LAB_140a2fabf;
+      pGVar9 = GHandler::getHandler();
+      bVar7 = BG_Door_BlockedByVehicle
+                        ((client->ps).doorState[local_100].index,0x7ff,(BgHandler *)pGVar9,
+                         auVar23._0_4_ + fVar17,false);
+      if (bVar7) goto LAB_140a2fbc7;
+      DVar14 = DOOR_MOVE_USE_LEFT;
     }
 LAB_140a2fac9:
-    pGVar11 = GWeaponMap::GetInstance();
-    uVar16 = (param_1->ps).doorState[local_100].index;
-    if (bVar3) {
-      eVar13 = EV_DOOR_CLOSE;
+    weaponMap = GWeaponMap::GetInstance();
+    uVar13 = (client->ps).doorState[local_100].index;
+    if (bVar2) {
+      newEvent = EV_DOOR_CLOSE;
     }
     else {
-      eVar13 = EV_DOOR_OPEN;
+      newEvent = EV_DOOR_OPEN;
     }
   }
   BG_AddUnPredictableEventToPlayerstate
-            (eVar13,uVar16,level.time,(BgWeaponMap *)pGVar11,&param_1->ps);
-  (param_1->ps).doorState[local_100].moveType = DVar17;
-  (param_1->ps).doorState[local_100].moveTime = level.time;
-  if (puVar15 == (undefined8 *)0x0) {
+            (newEvent,uVar13,level.time,(BgWeaponMap *)weaponMap,&client->ps);
+  (client->ps).doorState[local_100].moveType = DVar14;
+  (client->ps).doorState[local_100].moveTime = level.time;
+  if (puVar12 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                        ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  piVar12 = (int *)((longlong)puVar15 + 0xc);
-  if (puVar15 == (undefined8 *)0x0) {
-    piVar12 = (int *)&DAT_00000004;
+  piVar10 = (int *)((longlong)puVar12 + 0xc);
+  if (puVar12 == (undefined8 *)0x0) {
+    piVar10 = (int *)&DAT_00000004;
   }
-  *piVar12 = (param_1->ps).clientNum;
+  *piVar10 = (client->ps).clientNum;
 LAB_140a2fbac:
   local_104 = local_104 + 1;
   local_100 = local_100 + 1;
@@ -1005,104 +1005,104 @@ LAB_140a2fbc7:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Door_MoveReliably(uint param_1,DoorMoveType param_2)
+void __cdecl G_Door_MoveReliably(uint scriptableIndex,DoorMoveType doorMoveType)
 
 {
   undefined8 *puVar1;
-  int iVar2;
-  ScriptableInstanceContext *pSVar3;
-  gentity_s *pgVar4;
-  ScriptablePartDef *pSVar5;
-  DoorState *pDVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  undefined8 *puVar9;
-  undefined8 *puVar10;
-  bool bVar11;
-  float fVar12;
+  int entityIndex;
+  ScriptableInstanceContext *pSVar2;
+  gentity_s *pgVar3;
+  ScriptablePartDef *partDef;
+  DoorState *pDVar4;
+  uint newState;
+  ulonglong uVar5;
+  undefined8 *puVar6;
+  undefined8 *puVar7;
+  bool bVar8;
+  float fVar9;
   ScriptableEventParams local_58;
   
-  if (2 < param_2 - DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
+  if (2 < doorMoveType - DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(BG_Door_IsMovingReliably( doorMoveType ))","%s");
   }
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(param_1);
-  fVar12 = AngleDelta(*(float *)&pSVar3->field_0x30,*(float *)&pSVar3->field_0x18);
-  if (param_2 == DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
-    bVar11 = fVar12 < -89.99;
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  fVar9 = AngleDelta(*(float *)&pSVar2->field_0x30,*(float *)&pSVar2->field_0x18);
+  if (doorMoveType == DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
+    bVar8 = fVar9 < -89.99;
   }
   else {
-    if (param_2 == DOOR_MOVE_OPEN_LEFT_RELIABLE) {
-      if (89.99 < fVar12) {
+    if (doorMoveType == DOOR_MOVE_OPEN_LEFT_RELIABLE) {
+      if (89.99 < fVar9) {
         return;
       }
       goto LAB_140a2ff42;
     }
-    if (param_2 != DOOR_MOVE_CLOSE_RELIABLE) goto LAB_140a2ff42;
-    bVar11 = ABS(fVar12) < 0.01;
+    if (doorMoveType != DOOR_MOVE_CLOSE_RELIABLE) goto LAB_140a2ff42;
+    bVar8 = ABS(fVar9) < 0.01;
   }
-  if (bVar11) {
+  if (bVar8) {
     return;
   }
 LAB_140a2ff42:
-  uVar8 = (ulonglong)param_1 % 0x301;
-  if (0x300 < uVar8) {
+  uVar5 = (ulonglong)scriptableIndex % 0x301;
+  if (0x300 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  puVar10 = (undefined8 *)0x0;
-  for (puVar1 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar8 * 8); puVar9 = puVar10,
-      puVar1 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar8 * 8); puVar1 = (undefined8 *)*puVar1)
+  puVar7 = (undefined8 *)0x0;
+  for (puVar1 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar5 * 8); puVar6 = puVar7,
+      puVar1 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar5 * 8); puVar1 = (undefined8 *)*puVar1)
   {
     if (puVar1 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    puVar9 = puVar1;
-    if (*(uint *)(puVar1 + 1) == param_1) break;
+    puVar6 = puVar1;
+    if (*(uint *)(puVar1 + 1) == scriptableIndex) break;
   }
-  if (puVar9 != (undefined8 *)0x0) {
-    if (*(int *)((longlong)puVar9 + 0xc) == -1) {
-      iVar2 = G_Door_NearestAssignedClientNum(param_1);
+  if (puVar6 != (undefined8 *)0x0) {
+    if (*(int *)((longlong)puVar6 + 0xc) == -1) {
+      entityIndex = G_Door_NearestAssignedClientNum(scriptableIndex);
     }
     else {
-      if (puVar9 == (undefined8 *)0x0) {
+      if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                            ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      iVar2 = *(int *)((longlong)puVar9 + 0xc);
+      entityIndex = *(int *)((longlong)puVar6 + 0xc);
     }
-    if (iVar2 != -1) {
-      pgVar4 = G_GetGEntity(iVar2);
-      pDVar6 = (pgVar4->client->ps).doorState;
+    if (entityIndex != -1) {
+      pgVar3 = G_GetGEntity(entityIndex);
+      pDVar4 = (pgVar3->client->ps).doorState;
       do {
-        if (pDVar6->index == param_1) {
-          pDVar6->moveType = param_2;
-          pDVar6->moveTime = level.time;
+        if (pDVar4->index == scriptableIndex) {
+          pDVar4->moveType = doorMoveType;
+          pDVar4->moveTime = level.time;
           return;
         }
-        puVar10 = (undefined8 *)((longlong)puVar10 + 1);
-        pDVar6 = pDVar6 + 1;
-      } while ((longlong)puVar10 < 2);
+        puVar7 = (undefined8 *)((longlong)puVar7 + 1);
+        pDVar4 = pDVar4 + 1;
+      } while ((longlong)puVar7 < 2);
     }
   }
-  pSVar5 = ScriptableSv_GetPartScriptedDefFromName(param_1,scr_const.door,true);
-  if (pSVar5 != (ScriptablePartDef *)0x0) {
-    ScriptableSv_InitEventParams(&local_58,param_1,pSVar5);
-    if (param_2 == DOOR_MOVE_OPEN_LEFT_RELIABLE) {
-      uVar7 = 4;
+  partDef = ScriptableSv_GetPartScriptedDefFromName(scriptableIndex,scr_const.door,true);
+  if (partDef != (ScriptablePartDef *)0x0) {
+    ScriptableSv_InitEventParams(&local_58,scriptableIndex,partDef);
+    if (doorMoveType == DOOR_MOVE_OPEN_LEFT_RELIABLE) {
+      newState = 4;
     }
-    else if (param_2 == DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
-      uVar7 = 8;
+    else if (doorMoveType == DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
+      newState = 8;
     }
     else {
-      uVar7 = 0;
+      newState = 0;
     }
-    ScriptableBg_ChangePartState(&local_58,uVar7,true);
+    ScriptableBg_ChangePartState(&local_58,newState,true);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1113,45 +1113,45 @@ LAB_140a2ff42:
 
 // 140A30590  G_Door_OpenReliablyFromPosition  (game/g_door.cpp:615)
 
-void __cdecl G_Door_OpenReliablyFromPosition(uint param_1,vec3_t *param_2)
+void __cdecl G_Door_OpenReliablyFromPosition(uint scriptableIndex,vec3_t *position)
 
 {
   undefined1 auVar1 [16];
   ScriptableInstanceContext *pSVar2;
-  DoorMoveType DVar3;
+  DoorMoveType doorMoveType;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  float fVar8;
+  undefined1 auVar6 [16];
+  float fVar7;
   
-  pSVar2 = ScriptableSv_GetInstanceCommonContext(param_1);
-  fVar8 = param_2->v[1] - *(float *)&pSVar2->field_0xc;
-  fVar4 = param_2->v[0] - *(float *)&pSVar2->field_0x8;
-  fVar6 = param_2->v[2] - *(float *)&pSVar2->field_0x10;
-  fVar5 = *(float *)&pSVar2->field_0x18;
-  auVar7 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar4 * fVar4 + fVar6 * fVar6));
-  auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  fVar6 = 1.0 / auVar1._0_4_;
-  fVar4 = fVar4 * fVar6;
-  fVar8 = fVar8 * fVar6;
-  fVar6 = AngleDelta(*(float *)&pSVar2->field_0x30,fVar5);
-  fVar4 = atan2f(fVar8,fVar4);
-  fVar5 = AngleDelta(fVar5,fVar4 * 57.295776);
-  if (fVar5 <= 0.0) {
-    DVar3 = DOOR_MOVE_OPEN_RIGHT_RELIABLE;
-    if (fVar6 < -89.99) {
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  fVar7 = position->v[1] - *(float *)&pSVar2->field_0xc;
+  fVar3 = position->v[0] - *(float *)&pSVar2->field_0x8;
+  fVar5 = position->v[2] - *(float *)&pSVar2->field_0x10;
+  fVar4 = *(float *)&pSVar2->field_0x18;
+  auVar6 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar3 * fVar3 + fVar5 * fVar5));
+  auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar5 = 1.0 / auVar1._0_4_;
+  fVar3 = fVar3 * fVar5;
+  fVar7 = fVar7 * fVar5;
+  fVar5 = AngleDelta(*(float *)&pSVar2->field_0x30,fVar4);
+  fVar3 = atan2f(fVar7,fVar3);
+  fVar4 = AngleDelta(fVar4,fVar3 * 57.295776);
+  if (fVar4 <= 0.0) {
+    doorMoveType = DOOR_MOVE_OPEN_RIGHT_RELIABLE;
+    if (fVar5 < -89.99) {
       return;
     }
   }
   else {
-    DVar3 = DOOR_MOVE_OPEN_LEFT_RELIABLE;
-    if (89.99 < fVar6) {
+    doorMoveType = DOOR_MOVE_OPEN_LEFT_RELIABLE;
+    if (89.99 < fVar5) {
       return;
     }
   }
-  G_Door_MoveReliably(param_1,DVar3);
+  G_Door_MoveReliably(scriptableIndex,doorMoveType);
   return;
 }
 
@@ -1161,18 +1161,18 @@ void __cdecl G_Door_OpenReliablyFromPosition(uint param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_Door_SetScriptableAngle(uint param_1,float param_2)
+void __cdecl G_Door_SetScriptableAngle(uint scriptableIndex,float targetAngle)
 
 {
-  ScriptableInstanceContext *pSVar1;
+  ScriptableInstanceContext *r_context;
   undefined1 auStack_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  pSVar1 = ScriptableSv_GetInstanceCommonContext(param_1);
-  BG_Door_CalcDoorAngles((vec3_t *)&pSVar1->field_0x14,param_2,&local_38);
-  ScriptableSv_SetPose(param_1,pSVar1,(vec3_t *)&pSVar1->field_0x8,&local_38,true);
+  r_context = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  BG_Door_CalcDoorAngles((vec3_t *)&r_context->field_0x14,targetAngle,&local_38);
+  ScriptableSv_SetPose(scriptableIndex,r_context,(vec3_t *)&r_context->field_0x8,&local_38,true);
   return;
 }
 
@@ -1190,7 +1190,7 @@ void __cdecl G_Door_SetScriptableAngle(uint param_1,float param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Door_GetPMoveData(pmove_t *param_1)
+void __cdecl G_Door_GetPMoveData(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
@@ -1216,18 +1216,18 @@ LAB_140a2f11b:
     Sys_ProfEndNamedEvent();
     return;
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pbVar8 = param_1->doorSettle;
+  pbVar8 = pm->doorSettle;
   pDVar6 = ppVar1->doorState;
   lVar9 = 2;
 LAB_140a2f025:
@@ -1315,7 +1315,7 @@ LAB_140a2f10a:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Door_SetOwnership(playerState_s *param_1)
+void __cdecl G_Door_SetOwnership(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -1327,7 +1327,7 @@ void __cdecl G_Door_SetOwnership(playerState_s *param_1)
   uint uVar7;
   
   pdVar1 = DVARBOOL_bg_doorEnableEnhanced;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x2d3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1338,8 +1338,8 @@ void __cdecl G_Door_SetOwnership(playerState_s *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
-  if (((pdVar1->current).enabled != false) && (param_1->pm_type < 7)) {
-    pDVar5 = param_1->doorState;
+  if (((pdVar1->current).enabled != false) && (ps->pm_type < 7)) {
+    pDVar5 = ps->doorState;
     uVar7 = 0;
     do {
       if (pDVar5->index != 0xffffffff) {
@@ -1383,8 +1383,8 @@ LAB_140a31230:
           piVar2 = (int *)&DAT_00000004;
         }
         if (((pDVar5->moveType != DOOR_MOVE_INVALID) && (pDVar5->moveType != DOOR_MOVE_RELEASE)) &&
-           ((*piVar2 == -1 || (*piVar2 == param_1->clientNum)))) {
-          *piVar2 = param_1->clientNum;
+           ((*piVar2 == -1 || (*piVar2 == ps->clientNum)))) {
+          *piVar2 = ps->clientNum;
         }
       }
       uVar7 = uVar7 + 1;
@@ -1425,60 +1425,60 @@ LAB_140a31230:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_Door_SettleScriptableState(uint param_1)
+void __cdecl G_Door_SettleScriptableState(uint scriptableIndex)
 
 {
   ushort uVar1;
   ScriptableStateDef *pSVar2;
   ScriptableEventDef *pSVar3;
-  ScriptablePartDef *pSVar4;
-  ScriptableInstanceContext *pSVar5;
-  ScriptablePartRuntime *pSVar6;
-  Scriptable_EventMove_Data *pSVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
+  ScriptablePartDef *partDef;
+  ScriptableInstanceContext *context;
+  ScriptablePartRuntime *pSVar4;
+  Scriptable_EventMove_Data *pSVar5;
+  uint uVar6;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   uint local_res8 [2];
   ScriptableEventParams local_88 [2];
   
-  if (param_1 == 0xffffffff) {
+  if (scriptableIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x302,
                        ASSERT_TYPE_ASSERT,"(scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX)",
                        "%s");
   }
-  pSVar4 = ScriptableSv_GetPartScriptedDefFromName(param_1,scr_const.door,true);
-  if (pSVar4 != (ScriptablePartDef *)0x0) {
-    pSVar5 = ScriptableSv_GetInstanceCommonContext(param_1);
-    auVar11 = ZEXT464(*(uint *)&pSVar5->field_0x18);
-    fVar10 = *(float *)&pSVar5->field_0x30;
-    pSVar6 = ScriptableSv_GetPartRuntime(param_1,pSVar4);
-    if (((pSVar6->stateId != 0) || (fVar9 = AngleDelta(fVar10,auVar11._0_4_), 0.01 < ABS(fVar9))) &&
-       (uVar1 = pSVar6->stateId, uVar1 != 0x10)) {
+  partDef = ScriptableSv_GetPartScriptedDefFromName(scriptableIndex,scr_const.door,true);
+  if (partDef != (ScriptablePartDef *)0x0) {
+    context = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    auVar9 = ZEXT464(*(uint *)&context->field_0x18);
+    fVar8 = *(float *)&context->field_0x30;
+    pSVar4 = ScriptableSv_GetPartRuntime(scriptableIndex,partDef);
+    if (((pSVar4->stateId != 0) || (fVar7 = AngleDelta(fVar8,auVar9._0_4_), 0.01 < ABS(fVar7))) &&
+       (uVar1 = pSVar4->stateId, uVar1 != 0x10)) {
       if ((ushort)(uVar1 - 0xb) < 2) {
-        uVar8 = 0;
-        pSVar2 = pSVar4->states;
+        uVar6 = 0;
+        pSVar2 = partDef->states;
         if (pSVar2[uVar1].base.numEvents != 0) {
-          fVar9 = -1000.0;
+          fVar7 = -1000.0;
           do {
             pSVar3 = pSVar2[uVar1].base.events;
-            if ((pSVar3[uVar8].type == Scriptable_EventType_Move) &&
-               (pSVar7 = ScriptableSv_StateEventMoveGetData(pSVar5,&pSVar3[uVar8].data.move),
+            if ((pSVar3[uVar6].type == Scriptable_EventType_Move) &&
+               (pSVar5 = ScriptableSv_StateEventMoveGetData(context,&pSVar3[uVar6].data.move),
                level.time <
-               pSVar7->startTime - (int)(fVar9 * pSVar3[uVar8].data.animation.playbackRateMin))) {
+               pSVar5->startTime - (int)(fVar7 * pSVar3[uVar6].data.animation.playbackRateMin))) {
               return;
             }
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < pSVar2[uVar1].base.numEvents);
+            uVar6 = uVar6 + 1;
+          } while (uVar6 < pSVar2[uVar1].base.numEvents);
         }
       }
-      fVar9 = BG_Door_NearestAngle(pSVar4,fVar10,auVar11._0_4_,local_res8);
-      if ((pSVar6->stateId != local_res8[0]) ||
-         (fVar9 = AngleDelta(fVar10,fVar9 + auVar11._0_4_), 0.01 < ABS(fVar9))) {
-        fVar10 = AngleDelta(fVar10,*(float *)&pSVar5->field_0x18);
-        *(float *)&pSVar5->field_0x30 = fVar10 + *(float *)&pSVar5->field_0x18;
-        ScriptableSv_InitEventParams(local_88,param_1,pSVar4);
+      fVar7 = BG_Door_NearestAngle(partDef,fVar8,auVar9._0_4_,local_res8);
+      if ((pSVar4->stateId != local_res8[0]) ||
+         (fVar7 = AngleDelta(fVar8,fVar7 + auVar9._0_4_), 0.01 < ABS(fVar7))) {
+        fVar8 = AngleDelta(fVar8,*(float *)&context->field_0x18);
+        *(float *)&context->field_0x30 = fVar8 + *(float *)&context->field_0x18;
+        ScriptableSv_InitEventParams(local_88,scriptableIndex,partDef);
         ScriptableBg_ExecutePartChange(local_88,local_res8[0],true);
       }
     }
@@ -1509,7 +1509,7 @@ void __cdecl G_Door_SettleScriptableState(uint param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Door_UpdateClientInfo(gclient_s *param_1)
+void __cdecl G_Door_UpdateClientInfo(gclient_s *client)
 
 {
   bool bVar1;
@@ -1532,7 +1532,7 @@ void __cdecl G_Door_UpdateClientInfo(gclient_s *param_1)
   undefined4 local_68;
   
   pdVar7 = DVARBOOL_bg_doorEnableEnhanced;
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x340,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
@@ -1543,12 +1543,12 @@ void __cdecl G_Door_UpdateClientInfo(gclient_s *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
-  pDVar16 = (param_1->sess).cs.doorState;
+  pDVar16 = (client->sess).cs.doorState;
   bVar1 = (pdVar7->current).enabled;
-  pDVar17 = (param_1->ps).doorState;
+  pDVar17 = (client->ps).doorState;
   lVar15 = 2;
   do {
-    if ((((int)(param_1->sess).sessionState < 2) && (bVar1 != false)) &&
+    if ((((int)(client->sess).sessionState < 2) && (bVar1 != false)) &&
        (pDVar17->index != 0xffffffff)) {
       uVar12 = (ulonglong)pDVar17->index % 0x301;
       if (0x300 < uVar12) {
@@ -1575,7 +1575,7 @@ LAB_140a31c46:
       puVar10 = (undefined8 *)0x0;
 LAB_140a31c49:
       if (puVar13 == (undefined8 *)0x0) {
-        if ((param_1->ps).clientNum == (param_1->sess).cs.clientIndex) {
+        if ((client->ps).clientNum == (client->sess).cs.clientIndex) {
           pDVar16->index = pDVar17->index;
           pDVar16->owner = pDVar17->moveType != DOOR_MOVE_INVALID;
           Sys_EnterCriticalSection(CRITSECT_G_DOORS);
@@ -1633,7 +1633,7 @@ LAB_140a31e59:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorCrashBadState);
         if ((pdVar7->current).enabled != false) {
-          (param_1->ps).clientNum = _DAT_00000000;
+          (client->ps).clientNum = _DAT_00000000;
         }
       }
       else {
@@ -1645,23 +1645,22 @@ LAB_140a31e59:
         pSVar11 = ScriptableSv_GetInstanceCommonContext(uVar3);
         pDVar16->angle = *(float *)&pSVar11->field_0x30;
         pDVar16->index = uVar3;
-        pDVar16->owner = *piVar14 == (param_1->ps).clientNum;
-        iVar4 = (param_1->ps).vehicleState.entity;
+        pDVar16->owner = *piVar14 == (client->ps).clientNum;
+        iVar4 = (client->ps).vehicleState.entity;
         if ((iVar4 == 0x7ff) || (iVar4 == 0)) {
           bVar5 = false;
         }
         else {
           bVar5 = true;
         }
-        bVar9 = G_Door_HasValidVehicle(&param_1->ps);
+        bVar9 = G_Door_HasValidVehicle(&client->ps);
         DVar2 = pDVar17->moveType;
-        if (((DVar2 == DOOR_MOVE_RELEASE) || (4 < (param_1->ps).pm_type)) || ((bVar5 && (!bVar9))))
-        {
+        if (((DVar2 == DOOR_MOVE_RELEASE) || (4 < (client->ps).pm_type)) || ((bVar5 && (!bVar9)))) {
           pDVar16->index = 0xffffffff;
           pDVar16->owner = false;
         }
         else if (((DVar2 == DOOR_MOVE_COMPLETE) || (DVar2 == DOOR_MOVE_INVALID)) &&
-                (pDVar17->moveType = DOOR_MOVE_INVALID, (param_1->ps).clientNum == *piVar14)) {
+                (pDVar17->moveType = DOOR_MOVE_INVALID, (client->ps).clientNum == *piVar14)) {
           *piVar14 = -1;
         }
         if (pDVar16->index == 0) goto LAB_140a31fd6;
@@ -1712,35 +1711,35 @@ LAB_140a31fd6:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl G_Door_UpdateScriptable(gclient_s *param_1)
+void __cdecl G_Door_UpdateScriptable(gclient_s *client)
 
 {
-  uint uVar1;
-  ScriptableInstanceServerContext *pSVar2;
-  ScriptablePartDef *pSVar3;
-  ScriptableInstanceContext *pSVar4;
-  DoorState *pDVar5;
-  longlong lVar6;
+  uint scriptableIndex;
+  ScriptableInstanceServerContext *pSVar1;
+  ScriptablePartDef *partDef;
+  ScriptableInstanceContext *pSVar2;
+  DoorState *pDVar3;
+  longlong lVar4;
+  float fVar5;
+  uint uVar6;
   float fVar7;
-  uint uVar8;
-  float fVar9;
   ScriptableEventParams local_78 [2];
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  uVar8 = 0x7fffffff;
-  fVar9 = 0.01;
-  pDVar5 = (param_1->ps).doorState;
-  lVar6 = 2;
+  uVar6 = 0x7fffffff;
+  fVar7 = 0.01;
+  pDVar3 = (client->ps).doorState;
+  lVar4 = 2;
   do {
-    uVar1 = pDVar5->index;
-    if ((uVar1 == 0xffffffff) || (pDVar5->moveType == DOOR_MOVE_INVALID)) {
-      if (uVar1 - 1 < 0xfffffffe) {
-        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar1);
-        pDVar5->angle = *(float *)&pSVar4->field_0x30;
+    scriptableIndex = pDVar3->index;
+    if ((scriptableIndex == 0xffffffff) || (pDVar3->moveType == DOOR_MOVE_INVALID)) {
+      if (scriptableIndex - 1 < 0xfffffffe) {
+        pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        pDVar3->angle = *(float *)&pSVar2->field_0x30;
       }
     }
     else {
@@ -1750,8 +1749,8 @@ void __cdecl G_Door_UpdateScriptable(gclient_s *param_1)
                            ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
       }
       ScriptableCommon_AssertCountsInitialized();
-      pSVar2 = g_scriptableSv_instanceContexts;
-      if (g_scriptableWorldCounts.serverInstanceCount <= uVar1) {
+      pSVar1 = g_scriptableSv_instanceContexts;
+      if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -1761,20 +1760,20 @@ void __cdecl G_Door_UpdateScriptable(gclient_s *param_1)
                            "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      pSVar3 = ScriptableSv_GetPartScriptedDefFromName(pDVar5->index,scr_const.door,true);
-      if (pSVar3 == (ScriptablePartDef *)0x0) {
+      partDef = ScriptableSv_GetPartScriptedDefFromName(pDVar3->index,scr_const.door,true);
+      if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x3b9,
                            ASSERT_TYPE_ASSERT,"(partDef)","%s");
       }
-      ScriptableSv_InitEventParams(local_78,pDVar5->index,pSVar3);
-      fVar7 = AngleDelta(*(float *)&pSVar2[uVar1].commonContext.field_0x18,pDVar5->angle);
-      ScriptableBg_ChangePartState(local_78,((float)((uint)fVar7 & uVar8) < fVar9) + 0xd,true);
-      G_Door_SetScriptableAngle(pDVar5->index,pDVar5->angle);
+      ScriptableSv_InitEventParams(local_78,pDVar3->index,partDef);
+      fVar5 = AngleDelta(*(float *)&pSVar1[scriptableIndex].commonContext.field_0x18,pDVar3->angle);
+      ScriptableBg_ChangePartState(local_78,((float)((uint)fVar5 & uVar6) < fVar7) + 0xd,true);
+      G_Door_SetScriptableAngle(pDVar3->index,pDVar3->angle);
     }
-    pDVar5 = pDVar5 + 1;
-    lVar6 = lVar6 + -1;
-    if (lVar6 == 0) {
+    pDVar3 = pDVar3 + 1;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
       return;
     }
   } while( true );
@@ -1814,175 +1813,176 @@ void __cdecl G_Door_UpdateScriptable(gclient_s *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_Door_ProcessDamageEvent(ScriptableDamageEvent *param_1)
+void __cdecl G_Door_ProcessDamageEvent(ScriptableDamageEvent *damageEvent)
 
 {
-  gclient_s *pgVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  int iVar4;
+  gclient_s *ps;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  int entityIndex;
   ScriptableInstanceContextSecure *this;
-  ScriptablePartDef *pSVar5;
-  ScriptablePartRuntime *pSVar6;
-  gentity_s *pgVar7;
-  GWeaponMap *pGVar8;
+  ScriptablePartDef *partDef;
+  ScriptablePartRuntime *pSVar3;
+  gentity_s *pgVar4;
+  GWeaponMap *weaponMap;
+  uint newState;
+  ulonglong uVar5;
+  undefined8 *puVar6;
+  DoorState *pDVar7;
+  int *piVar8;
   uint uVar9;
-  ulonglong uVar10;
-  undefined8 *puVar11;
-  DoorState *pDVar12;
-  int *piVar13;
-  uint uVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
   undefined1 auStackY_d8 [32];
   ScriptableEventParams local_98;
   vec3_t local_70;
   ulonglong local_60;
-  undefined1 auVar19 [64];
+  undefined1 auVar14 [64];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (0x10 < (uint)param_1->mod) {
+  if (0x10 < (uint)damageEvent->mod) {
     return;
   }
-  if ((0x100b0U >> (param_1->mod & 0x1fU) & 1) == 0) {
+  if ((0x100b0U >> (damageEvent->mod & 0x1fU) & 1) == 0) {
     return;
   }
-  fVar15 = (param_1->start).v[0];
-  fVar16 = (param_1->start).v[1];
+  fVar10 = (damageEvent->start).v[0];
+  fVar11 = (damageEvent->start).v[1];
   this = (ScriptableInstanceContextSecure *)
-         ScriptableSv_GetInstanceCommonContext(param_1->scriptableIndex);
-  ScriptableInstanceContextSecure::GetOrigin(this,param_1->scriptableIndex,&local_70);
-  pdVar3 = DCONST_DVARFLT_bg_doorDamageRadiusMultiplier;
-  fVar15 = fVar15 - local_70.v[0];
-  fVar16 = fVar16 - local_70.v[1];
-  auVar18 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar15 * fVar15));
-  auVar19 = ZEXT1664(auVar18);
-  auVar2 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar18,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar17 = 1.0 / auVar2._0_4_;
-  fVar15 = fVar15 * fVar17;
-  fVar16 = fVar16 * fVar17;
+         ScriptableSv_GetInstanceCommonContext(damageEvent->scriptableIndex);
+  ScriptableInstanceContextSecure::GetOrigin(this,damageEvent->scriptableIndex,&local_70);
+  pdVar2 = DCONST_DVARFLT_bg_doorDamageRadiusMultiplier;
+  fVar10 = fVar10 - local_70.v[0];
+  fVar11 = fVar11 - local_70.v[1];
+  auVar13 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10));
+  auVar14 = ZEXT1664(auVar13);
+  auVar1 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar12 = 1.0 / auVar1._0_4_;
+  fVar10 = fVar10 * fVar12;
+  fVar11 = fVar11 * fVar12;
   if (DCONST_DVARFLT_bg_doorDamageRadiusMultiplier == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_doorDamageRadiusMultiplier);
-  if (param_1->explosionRadius * (pdVar3->current).value < auVar19._0_4_) {
+  if (damageEvent->explosionRadius * (pdVar2->current).value < auVar14._0_4_) {
     return;
   }
-  pSVar5 = ScriptableSv_GetPartScriptedDefFromName(param_1->scriptableIndex,scr_const.door,true);
-  if (pSVar5 == (ScriptablePartDef *)0x0) {
+  partDef = ScriptableSv_GetPartScriptedDefFromName
+                      (damageEvent->scriptableIndex,scr_const.door,true);
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x3f0,
                        ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
-  pSVar6 = ScriptableSv_GetPartRuntime(param_1->scriptableIndex,pSVar5);
-  if (pSVar6 == (ScriptablePartRuntime *)0x0) {
+  pSVar3 = ScriptableSv_GetPartRuntime(damageEvent->scriptableIndex,partDef);
+  if (pSVar3 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,"(runtime)","%s");
   }
-  if (pSVar6->stateId == 0x10) {
+  if (pSVar3->stateId == 0x10) {
     return;
   }
-  uVar14 = 0;
-  fVar15 = atan2f(fVar16,fVar15);
-  fVar15 = AngleDelta((this->angles).v[1],fVar15 * 57.295776);
-  fVar16 = AngleDelta((this->angles).v[1],(this->anglesInitial).v[1]);
-  if (0.0 <= fVar15) {
-    if (90.0 <= fVar16) {
+  uVar9 = 0;
+  fVar10 = atan2f(fVar11,fVar10);
+  fVar10 = AngleDelta((this->angles).v[1],fVar10 * 57.295776);
+  fVar11 = AngleDelta((this->angles).v[1],(this->anglesInitial).v[1]);
+  if (0.0 <= fVar10) {
+    if (90.0 <= fVar11) {
       return;
     }
   }
   else {
-    uVar14 = 1;
-    if (fVar16 <= -90.0) {
+    uVar9 = 1;
+    if (fVar11 <= -90.0) {
       return;
     }
   }
-  uVar10 = (ulonglong)param_1->scriptableIndex % 0x301;
-  if (0x300 < uVar10) {
+  uVar5 = (ulonglong)damageEvent->scriptableIndex % 0x301;
+  if (0x300 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x50,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  for (puVar11 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar10 * 8);
-      puVar11 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar10 * 8);
-      puVar11 = (undefined8 *)*puVar11) {
-    if (puVar11 == (undefined8 *)0x0) {
+  for (puVar6 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar5 * 8);
+      puVar6 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar5 * 8); puVar6 = (undefined8 *)*puVar6)
+  {
+    if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)(puVar11 + 1) == param_1->scriptableIndex) {
-      uVar10 = (ulonglong)param_1->scriptableIndex % 0x301;
-      if (0x300 < uVar10) {
+    if (*(uint *)(puVar6 + 1) == damageEvent->scriptableIndex) {
+      uVar5 = (ulonglong)damageEvent->scriptableIndex % 0x301;
+      if (0x300 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      puVar11 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar10 * 8);
+      puVar6 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar5 * 8);
       goto joined_r0x000140a30aec;
     }
   }
   goto LAB_140a309f2;
 joined_r0x000140a30aec:
-  if (puVar11 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar10 * 8)) goto LAB_140a30b2b;
-  if (puVar11 == (undefined8 *)0x0) {
+  if (puVar6 == (undefined8 *)(&s_doorMap.field_0x2588 + uVar5 * 8)) goto LAB_140a30b2b;
+  if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(uint *)(puVar11 + 1) == param_1->scriptableIndex) goto LAB_140a30b2d;
-  puVar11 = (undefined8 *)*puVar11;
+  if (*(uint *)(puVar6 + 1) == damageEvent->scriptableIndex) goto LAB_140a30b2d;
+  puVar6 = (undefined8 *)*puVar6;
   goto joined_r0x000140a30aec;
 LAB_140a30b2b:
-  puVar11 = (undefined8 *)0x0;
+  puVar6 = (undefined8 *)0x0;
 LAB_140a30b2d:
-  if (puVar11 == (undefined8 *)0x0) {
+  if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                        ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  piVar13 = (int *)((longlong)puVar11 + 0xc);
-  if (puVar11 == (undefined8 *)0x0) {
-    piVar13 = (int *)&DAT_00000004;
+  piVar8 = (int *)((longlong)puVar6 + 0xc);
+  if (puVar6 == (undefined8 *)0x0) {
+    piVar8 = (int *)&DAT_00000004;
   }
-  if (*piVar13 != -1) {
-    if (puVar11 == (undefined8 *)0x0) {
+  if (*piVar8 != -1) {
+    if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                          ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    pgVar7 = G_GetGEntity(*piVar13);
-    if ((pgVar7 != (gentity_s *)0x0) && (pgVar7->health != 0)) {
-      if (puVar11 == (undefined8 *)0x0) {
+    pgVar4 = G_GetGEntity(*piVar8);
+    if ((pgVar4 != (gentity_s *)0x0) && (pgVar4->health != 0)) {
+      if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                            ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      iVar4 = *piVar13;
-      if (iVar4 != -1) goto LAB_140a30bf8;
+      entityIndex = *piVar8;
+      if (entityIndex != -1) goto LAB_140a30bf8;
     }
   }
-  iVar4 = G_Door_NearestAssignedClientNum(param_1->scriptableIndex);
-  if (iVar4 != -1) {
+  entityIndex = G_Door_NearestAssignedClientNum(damageEvent->scriptableIndex);
+  if (entityIndex != -1) {
 LAB_140a30bf8:
-    pgVar7 = G_GetGEntity(iVar4);
-    pgVar1 = pgVar7->client;
-    pDVar12 = (pgVar1->ps).doorState;
-    if ((pDVar12->index == param_1->scriptableIndex) ||
-       (pDVar12 = (pgVar1->ps).doorState + 1, pDVar12->index == param_1->scriptableIndex)) {
-      if ((1 < pDVar12->moveType - DOOR_MOVE_BASH_RIGHT) &&
-         (pDVar12->moveType != DOOR_MOVE_COMPLETE)) {
-        pGVar8 = GWeaponMap::GetInstance();
+    pgVar4 = G_GetGEntity(entityIndex);
+    ps = pgVar4->client;
+    pDVar7 = (ps->ps).doorState;
+    if ((pDVar7->index == damageEvent->scriptableIndex) ||
+       (pDVar7 = (ps->ps).doorState + 1, pDVar7->index == damageEvent->scriptableIndex)) {
+      if ((1 < pDVar7->moveType - DOOR_MOVE_BASH_RIGHT) && (pDVar7->moveType != DOOR_MOVE_COMPLETE))
+      {
+        weaponMap = GWeaponMap::GetInstance();
         BG_AddUnPredictableEventToPlayerstate
-                  (EV_DOOR_EXPLODE,pDVar12->index,level.time,(BgWeaponMap *)pGVar8,&pgVar1->ps);
-        pDVar12->moveType = (uVar14 ^ 1) + DOOR_MOVE_BASH_RIGHT;
-        pDVar12->moveTime = level.time;
+                  (EV_DOOR_EXPLODE,pDVar7->index,level.time,(BgWeaponMap *)weaponMap,&ps->ps);
+        pDVar7->moveType = (uVar9 ^ 1) + DOOR_MOVE_BASH_RIGHT;
+        pDVar7->moveTime = level.time;
       }
     }
     else {
@@ -1993,12 +1993,12 @@ LAB_140a30bf8:
     return;
   }
 LAB_140a309f2:
-  ScriptableSv_InitEventParams(&local_98,param_1->scriptableIndex,pSVar5);
-  uVar9 = 0xc;
-  if ((char)uVar14 == '\0') {
-    uVar9 = 0xb;
+  ScriptableSv_InitEventParams(&local_98,damageEvent->scriptableIndex,partDef);
+  newState = 0xc;
+  if ((char)uVar9 == '\0') {
+    newState = 0xb;
   }
-  ScriptableBg_ChangePartState(&local_98,uVar9,true);
+  ScriptableBg_ChangePartState(&local_98,newState,true);
   return;
 }
 
@@ -2092,23 +2092,23 @@ void __cdecl G_Door_UpdateOwnerMap(void)
   undefined8 uVar8;
   bool bVar9;
   gentity_s *pgVar10;
-  VehicleDef *pVVar11;
-  int *piVar12;
-  undefined1 *puVar13;
-  char *pcVar14;
-  undefined4 *puVar15;
-  uint *puVar16;
-  ScriptableInstanceContext *pSVar17;
-  int iVar18;
-  ulonglong uVar19;
-  undefined8 *puVar20;
-  uint uVar21;
-  uint *puVar22;
-  gentity_s *pgVar23;
-  undefined8 *puVar24;
-  ulonglong uVar25;
-  float fVar26;
-  float fVar27;
+  VehicleDef *vehicleDef;
+  int *piVar11;
+  undefined1 *puVar12;
+  char *pcVar13;
+  undefined4 *puVar14;
+  uint *puVar15;
+  ScriptableInstanceContext *pSVar16;
+  int iVar17;
+  ulonglong uVar18;
+  undefined8 *puVar19;
+  uint uVar20;
+  uint *puVar21;
+  gentity_s *pgVar22;
+  undefined8 *puVar23;
+  ulonglong uVar24;
+  float targetAngle;
+  float fVar25;
   undefined1 auStackY_418 [32];
   uint local_3d8;
   uint local_3d4;
@@ -2121,10 +2121,10 @@ void __cdecl G_Door_UpdateOwnerMap(void)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_418;
-  puVar20 = (undefined8 *)&s_doorMap.field_0x2588;
+  puVar19 = (undefined8 *)&s_doorMap.field_0x2588;
   do {
-    puVar24 = (undefined8 *)*puVar20;
-    while (puVar6 = puVar24, puVar6 != puVar20) {
+    puVar23 = (undefined8 *)*puVar19;
+    while (puVar6 = puVar23, puVar6 != puVar19) {
       if (puVar6 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
@@ -2135,29 +2135,29 @@ void __cdecl G_Door_UpdateOwnerMap(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x5d,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar24 = (undefined8 *)*puVar6;
+      puVar23 = (undefined8 *)*puVar6;
       *puVar6 = s_doorMap._9600_8_;
       s_doorMap._9600_8_ = puVar6;
     }
-    *puVar20 = puVar20;
-    puVar20 = puVar20 + 1;
-  } while (puVar20 != (undefined8 *)&s_doorMap.field_0x3d90);
+    *puVar19 = puVar19;
+    puVar19 = puVar19 + 1;
+  } while (puVar19 != (undefined8 *)&s_doorMap.field_0x3d90);
   s_doorMap._15760_8_ = 0;
   local_3d8 = 0;
   local_3d0 = 0;
   if (0 < level.maxclients) {
-    fVar27 = 90.0;
+    fVar25 = 90.0;
     local_3c8 = 0;
-    iVar18 = level.maxclients;
+    iVar17 = level.maxclients;
     do {
-      uVar19 = 0;
-      pgVar23 = g_entities + local_3c8;
-      if ((pgVar23 != (gentity_s *)0x0) && (pgVar2 = pgVar23->client, pgVar2 != (gclient_s *)0x0)) {
+      uVar18 = 0;
+      pgVar22 = g_entities + local_3c8;
+      if ((pgVar22 != (gentity_s *)0x0) && (pgVar2 = pgVar22->client, pgVar2 != (gclient_s *)0x0)) {
         local_3d4 = 0;
-        uVar25 = uVar19;
+        uVar24 = uVar18;
         do {
-          uVar21 = (uint)uVar19;
-          if ((pgVar2->ps).doorState[uVar25].index != 0xffffffff) {
+          uVar20 = (uint)uVar18;
+          if ((pgVar2->ps).doorState[uVar24].index != 0xffffffff) {
             if (0x7ff < local_3d8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -2177,32 +2177,32 @@ void __cdecl G_Door_UpdateOwnerMap(void)
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if ((g_entityIsInUse[local_3c8] != '\0') || ((pgVar2->ps).doorState[uVar25].index != 0))
+            if ((g_entityIsInUse[local_3c8] != '\0') || ((pgVar2->ps).doorState[uVar24].index != 0))
             {
-              iVar18 = (pgVar2->ps).vehicleState.entity;
-              if ((iVar18 == 0x7ff) || (iVar18 == 0)) {
+              iVar17 = (pgVar2->ps).vehicleState.entity;
+              if ((iVar17 == 0x7ff) || (iVar17 == 0)) {
                 bVar4 = false;
               }
               else {
                 bVar4 = true;
               }
-              if ((((iVar18 == 0x7ff) || (iVar18 == 0)) ||
-                  (pgVar10 = G_GetGEntity(iVar18), pgVar10 == (gentity_s *)0x0)) ||
+              if ((((iVar17 == 0x7ff) || (iVar17 == 0)) ||
+                  (pgVar10 = G_GetGEntity(iVar17), pgVar10 == (gentity_s *)0x0)) ||
                  ((pgVar10->vehicle == (Vehicle *)0x0 ||
-                  (pVVar11 = G_Vehicle_GetServerDef(pgVar10->vehicle->defIndex),
-                  pVVar11 == (VehicleDef *)0x0)))) {
+                  (vehicleDef = G_Vehicle_GetServerDef(pgVar10->vehicle->defIndex),
+                  vehicleDef == (VehicleDef *)0x0)))) {
                 bVar9 = false;
               }
               else {
-                bVar9 = BG_Door_ValidVehicle(pVVar11);
+                bVar9 = BG_Door_ValidVehicle(vehicleDef);
               }
               uVar7 = s_doorMap._9600_8_;
-              DVar1 = (pgVar2->ps).doorState[uVar25].moveType;
+              DVar1 = (pgVar2->ps).doorState[uVar24].moveType;
               bVar3 = 2 < DVar1 - DOOR_MOVE_OPEN_RIGHT_RELIABLE;
-              if ((pgVar23->client->sess).connected == CON_DISCONNECTED) {
+              if ((pgVar22->client->sess).connected == CON_DISCONNECTED) {
                 bVar5 = true;
               }
-              else if ((pgVar23->client->sess).sessionState == SESS_STATE_PLAYING) {
+              else if ((pgVar22->client->sess).sessionState == SESS_STATE_PLAYING) {
                 if (DVar1 == DOOR_MOVE_RELEASE) {
                   bVar5 = true;
                 }
@@ -2222,53 +2222,53 @@ void __cdecl G_Door_UpdateOwnerMap(void)
               else {
                 bVar5 = true;
               }
-              uVar19 = (ulonglong)(pgVar2->ps).doorState[uVar25].index % 0x301;
-              if (0x300 < uVar19) {
+              uVar18 = (ulonglong)(pgVar2->ps).doorState[uVar24].index % 0x301;
+              if (0x300 < uVar18) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                    ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
               }
-              for (puVar20 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar19 * 8);
-                  puVar20 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar19 * 8);
-                  puVar20 = (undefined8 *)*puVar20) {
-                if (puVar20 == (undefined8 *)0x0) {
+              for (puVar19 = *(undefined8 **)(&s_doorMap.field_0x2588 + uVar18 * 8);
+                  puVar19 != (undefined8 *)(&s_doorMap.field_0x2588 + uVar18 * 8);
+                  puVar19 = (undefined8 *)*puVar19) {
+                if (puVar19 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                      ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
-                if (*(uint *)(puVar20 + 1) == (pgVar2->ps).doorState[uVar25].index)
+                if (*(uint *)(puVar19 + 1) == (pgVar2->ps).doorState[uVar24].index)
                 goto LAB_140a3258a;
               }
-              puVar20 = (undefined8 *)0x0;
+              puVar19 = (undefined8 *)0x0;
 LAB_140a3258a:
-              if (puVar20 == (undefined8 *)0x0) {
+              if (puVar19 == (undefined8 *)0x0) {
                 local_3b0 = -1;
                 if (bVar5) {
                   local_3a8 = CONCAT31(local_3a8._1_3_,1);
                 }
                 else {
-                  if ((pgVar2->ps).doorState[uVar25].moveType != DOOR_MOVE_INVALID) {
+                  if ((pgVar2->ps).doorState[uVar24].moveType != DOOR_MOVE_INVALID) {
                     local_3b0 = (pgVar2->ps).clientNum;
                   }
                   local_3a8 = (uint)local_3a8._1_3_ << 8;
                 }
-                uVar21 = (pgVar2->ps).doorState[uVar25].index;
-                local_368[local_3d0] = uVar21;
+                uVar20 = (pgVar2->ps).doorState[uVar24].index;
+                local_368[local_3d0] = uVar20;
                 local_3d0 = local_3d0 + 1;
-                if (0x300 < (ulonglong)uVar21 % 0x301) {
+                if (0x300 < (ulonglong)uVar20 % 0x301) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                      ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
                 }
-                puVar20 = (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)uVar21 % 0x301) * 8);
-                for (puVar24 = (undefined8 *)*puVar20; puVar24 != puVar20;
-                    puVar24 = (undefined8 *)*puVar24) {
-                  if (puVar24 == (undefined8 *)0x0) {
+                puVar19 = (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)uVar20 % 0x301) * 8);
+                for (puVar23 = (undefined8 *)*puVar19; puVar23 != puVar19;
+                    puVar23 = (undefined8 *)*puVar23) {
+                  if (puVar23 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                        ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                   }
-                  if (*(uint *)(puVar24 + 1) == uVar21) goto LAB_140a327aa;
+                  if (*(uint *)(puVar23 + 1) == uVar20) goto LAB_140a327aa;
                 }
                 if (s_doorMap._9600_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2286,126 +2286,126 @@ LAB_140a3258a:
                 uVar8 = *(undefined8 *)s_doorMap._9600_8_;
                 *(undefined8 *)s_doorMap._9600_8_ = 0;
                 s_doorMap._9600_8_ = uVar8;
-                *(ulonglong *)(uVar7 + 8) = CONCAT44(local_3b0,uVar21);
+                *(ulonglong *)(uVar7 + 8) = CONCAT44(local_3b0,uVar20);
                 *(ulonglong *)(uVar7 + 0x10) = CONCAT44(local_3a8,uStack_3ac);
-                *(undefined8 *)uVar7 = *puVar20;
-                *puVar20 = uVar7;
+                *(undefined8 *)uVar7 = *puVar19;
+                *puVar19 = uVar7;
                 s_doorMap._15760_8_ = s_doorMap._15760_8_ + 1;
 LAB_140a327aa:
-                uVar21 = local_3d4;
+                uVar20 = local_3d4;
                 if (bVar5) {
 LAB_140a32a86:
                   if (!bVar3) {
-                    pSVar17 = ScriptableSv_GetInstanceCommonContext
-                                        ((pgVar2->ps).doorState[uVar25].index);
-                    DVar1 = (pgVar2->ps).doorState[uVar25].moveType;
-                    fVar26 = *(float *)&pSVar17->field_0x18;
+                    pSVar16 = ScriptableSv_GetInstanceCommonContext
+                                        ((pgVar2->ps).doorState[uVar24].index);
+                    DVar1 = (pgVar2->ps).doorState[uVar24].moveType;
+                    targetAngle = *(float *)&pSVar16->field_0x18;
                     if (DVar1 == DOOR_MOVE_OPEN_LEFT_RELIABLE) {
-                      fVar26 = fVar26 + fVar27;
+                      targetAngle = targetAngle + fVar25;
                     }
                     else if (DVar1 == DOOR_MOVE_OPEN_RIGHT_RELIABLE) {
-                      fVar26 = fVar26 - fVar27;
+                      targetAngle = targetAngle - fVar25;
                     }
-                    G_Door_SetScriptableAngle((pgVar2->ps).doorState[uVar25].index,fVar26);
+                    G_Door_SetScriptableAngle((pgVar2->ps).doorState[uVar24].index,targetAngle);
                   }
-                  if ((pgVar23->client->sess).sessionState != SESS_STATE_SPECTATOR) {
-                    (pgVar2->ps).doorState[uVar25].index = 0xffffffff;
-                    (pgVar2->ps).doorState[uVar25].moveType = DOOR_MOVE_INVALID;
+                  if ((pgVar22->client->sess).sessionState != SESS_STATE_SPECTATOR) {
+                    (pgVar2->ps).doorState[uVar24].index = 0xffffffff;
+                    (pgVar2->ps).doorState[uVar24].moveType = DOOR_MOVE_INVALID;
                   }
                 }
               }
               else {
                 if (bVar5) goto LAB_140a32a86;
-                if ((pgVar2->ps).doorState[uVar25].moveType != DOOR_MOVE_INVALID) {
-                  piVar12 = (int *)((longlong)puVar20 + 0xc);
-                  if (puVar20 == (undefined8 *)0x0) {
-                    piVar12 = (int *)&DAT_00000004;
+                if ((pgVar2->ps).doorState[uVar24].moveType != DOOR_MOVE_INVALID) {
+                  piVar11 = (int *)((longlong)puVar19 + 0xc);
+                  if (puVar19 == (undefined8 *)0x0) {
+                    piVar11 = (int *)&DAT_00000004;
                   }
-                  *piVar12 = (pgVar2->ps).clientNum;
+                  *piVar11 = (pgVar2->ps).clientNum;
                 }
-                if (puVar20 == (undefined8 *)0x0) {
+                if (puVar19 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                      ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
-                puVar13 = (undefined1 *)((longlong)puVar20 + 0x14);
-                if (puVar20 == (undefined8 *)0x0) {
-                  puVar13 = &DAT_0000000c;
+                puVar12 = (undefined1 *)((longlong)puVar19 + 0x14);
+                if (puVar19 == (undefined8 *)0x0) {
+                  puVar12 = &DAT_0000000c;
                 }
-                *puVar13 = 0;
+                *puVar12 = 0;
               }
             }
           }
-          local_3d4 = uVar21 + 1;
-          uVar19 = (ulonglong)local_3d4;
-          uVar25 = uVar25 + 1;
-          iVar18 = level.maxclients;
+          local_3d4 = uVar20 + 1;
+          uVar18 = (ulonglong)local_3d4;
+          uVar24 = uVar24 + 1;
+          iVar17 = level.maxclients;
         } while (local_3d4 < 2);
       }
       local_3d8 = local_3d8 + 1;
       local_3c8 = local_3c8 + 1;
-    } while ((int)local_3d8 < iVar18);
+    } while ((int)local_3d8 < iVar17);
     if (local_3d0 != 0) {
-      puVar22 = local_368;
-      uVar19 = (ulonglong)local_3d0;
+      puVar21 = local_368;
+      uVar18 = (ulonglong)local_3d0;
       do {
-        if (0x300 < (ulonglong)*puVar22 % 0x301) {
+        if (0x300 < (ulonglong)*puVar21 % 0x301) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        for (puVar20 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)*puVar22 % 0x301) * 8)
-            ; puVar20 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)*puVar22 % 0x301) * 8)
-            ; puVar20 = (undefined8 *)*puVar20) {
-          if (puVar20 == (undefined8 *)0x0) {
+        for (puVar19 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)*puVar21 % 0x301) * 8)
+            ; puVar19 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)*puVar21 % 0x301) * 8)
+            ; puVar19 = (undefined8 *)*puVar19) {
+          if (puVar19 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(uint *)(puVar20 + 1) == *puVar22) {
-            puVar24 = puVar20;
-            if (puVar20 != (undefined8 *)0x0) goto LAB_140a32980;
+          if (*(uint *)(puVar19 + 1) == *puVar21) {
+            puVar23 = puVar19;
+            if (puVar19 != (undefined8 *)0x0) goto LAB_140a32980;
             goto LAB_140a3297d;
           }
         }
-        puVar20 = (undefined8 *)0x0;
+        puVar19 = (undefined8 *)0x0;
 LAB_140a3297d:
-        puVar24 = (undefined8 *)0x0;
+        puVar23 = (undefined8 *)0x0;
 LAB_140a32980:
-        if (puVar20 == (undefined8 *)0x0) {
+        if (puVar19 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                              ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pcVar14 = (char *)((longlong)puVar24 + 0x14);
-        if (puVar24 == (undefined8 *)0x0) {
-          pcVar14 = &DAT_0000000c;
+        pcVar13 = (char *)((longlong)puVar23 + 0x14);
+        if (puVar23 == (undefined8 *)0x0) {
+          pcVar13 = &DAT_0000000c;
         }
-        if (*pcVar14 != '\0') {
-          if (puVar24 == (undefined8 *)0x0) {
+        if (*pcVar13 != '\0') {
+          if (puVar23 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          puVar15 = (undefined4 *)((longlong)puVar24 + 0xc);
-          if (puVar24 == (undefined8 *)0x0) {
-            puVar15 = (undefined4 *)&DAT_00000004;
+          puVar14 = (undefined4 *)((longlong)puVar23 + 0xc);
+          if (puVar23 == (undefined8 *)0x0) {
+            puVar14 = (undefined4 *)&DAT_00000004;
           }
-          *puVar15 = 0xffffffff;
-          if (puVar24 == (undefined8 *)0x0) {
+          *puVar14 = 0xffffffff;
+          if (puVar23 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          puVar16 = (uint *)(puVar24 + 1);
-          if (puVar24 == (undefined8 *)0x0) {
-            puVar16 = (uint *)0x0;
+          puVar15 = (uint *)(puVar23 + 1);
+          if (puVar23 == (undefined8 *)0x0) {
+            puVar15 = (uint *)0x0;
           }
-          G_Door_SettleScriptableState(*puVar16);
+          G_Door_SettleScriptableState(*puVar15);
         }
-        puVar22 = puVar22 + 1;
-        uVar19 = uVar19 - 1;
-      } while (uVar19 != 0);
+        puVar21 = puVar21 + 1;
+        uVar18 = uVar18 - 1;
+      } while (uVar18 != 0);
     }
   }
   return;
@@ -2442,101 +2442,101 @@ LAB_140a32980:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_Door_Freeze(bool param_1,uint param_2)
+void __cdecl G_Door_Freeze(bool freeze,uint scriptableIndex)
 
 {
   undefined8 *puVar1;
   gclient_s *pgVar2;
   bool bVar3;
   int iVar4;
-  ScriptablePartDef *pSVar5;
-  ScriptablePartRuntime *pSVar6;
-  gentity_s *pgVar7;
-  ScriptableInstanceContext *pSVar8;
-  int iVar9;
-  undefined8 *puVar10;
-  undefined8 *puVar11;
-  float fVar12;
+  ScriptablePartDef *partDef;
+  ScriptablePartRuntime *pSVar5;
+  gentity_s *pgVar6;
+  ScriptableInstanceContext *pSVar7;
+  int entityIndex;
+  undefined8 *puVar8;
+  undefined8 *puVar9;
+  float fVar10;
   uint local_res8 [2];
   ScriptableEventParams local_58;
   
-  if (param_2 == 0xffffffff) {
+  if (scriptableIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x4f8,
                        ASSERT_TYPE_ASSERT,"(scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX)",
                        "%s");
   }
-  bVar3 = G_Door_ScriptableIsDoor(param_2);
+  bVar3 = G_Door_ScriptableIsDoor(scriptableIndex);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x4f9,
                        ASSERT_TYPE_ASSERT,"(G_Door_ScriptableIsDoor( scriptableIndex ))","%s");
   }
-  pSVar5 = ScriptableSv_GetPartScriptedDefFromName(param_2,scr_const.door,true);
-  if (pSVar5 == (ScriptablePartDef *)0x0) {
+  partDef = ScriptableSv_GetPartScriptedDefFromName(scriptableIndex,scr_const.door,true);
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x4fc,
                        ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
-  ScriptableSv_InitEventParams(&local_58,param_2,pSVar5);
-  if (0x300 < (ulonglong)param_2 % 0x301) {
+  ScriptableSv_InitEventParams(&local_58,scriptableIndex,partDef);
+  if (0x300 < (ulonglong)scriptableIndex % 0x301) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  puVar11 = (undefined8 *)0x0;
-  for (puVar1 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)param_2 % 0x301) * 8);
-      puVar10 = puVar11,
-      puVar1 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)param_2 % 0x301) * 8);
+  puVar9 = (undefined8 *)0x0;
+  for (puVar1 = *(undefined8 **)(&s_doorMap.field_0x2588 + ((ulonglong)scriptableIndex % 0x301) * 8)
+      ; puVar8 = puVar9,
+      puVar1 != (undefined8 *)(&s_doorMap.field_0x2588 + ((ulonglong)scriptableIndex % 0x301) * 8);
       puVar1 = (undefined8 *)*puVar1) {
     if (puVar1 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    puVar10 = puVar1;
-    if (*(uint *)(puVar1 + 1) == param_2) break;
+    puVar8 = puVar1;
+    if (*(uint *)(puVar1 + 1) == scriptableIndex) break;
   }
-  pSVar6 = ScriptableSv_GetPartRuntime(param_2,pSVar5);
-  if (pSVar6 == (ScriptablePartRuntime *)0x0) {
+  pSVar5 = ScriptableSv_GetPartRuntime(scriptableIndex,partDef);
+  if (pSVar5 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_door.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"(runtime)","%s");
   }
-  if (param_1) {
-    if (((pSVar6->stateId != 0x10) &&
-        (ScriptableBg_ExecutePartChange(&local_58,0x10,true), puVar10 != (undefined8 *)0x0)) &&
+  if (freeze) {
+    if (((pSVar5->stateId != 0x10) &&
+        (ScriptableBg_ExecutePartChange(&local_58,0x10,true), puVar8 != (undefined8 *)0x0)) &&
        (0 < level.maxclients)) {
       do {
-        iVar9 = (int)puVar11;
-        iVar4 = G_IsEntityInUse(iVar9);
+        entityIndex = (int)puVar9;
+        iVar4 = G_IsEntityInUse(entityIndex);
         if (iVar4 != 0) {
-          pgVar7 = G_GetGEntity(iVar9);
-          pgVar2 = pgVar7->client;
-          if ((pgVar2->ps).doorState[0].index == param_2) {
+          pgVar6 = G_GetGEntity(entityIndex);
+          pgVar2 = pgVar6->client;
+          if ((pgVar2->ps).doorState[0].index == scriptableIndex) {
             (pgVar2->ps).doorState[0].index = 0xffffffff;
             (pgVar2->ps).doorState[0].moveType = DOOR_MOVE_INVALID;
           }
-          if ((pgVar2->ps).doorState[1].index == param_2) {
+          if ((pgVar2->ps).doorState[1].index == scriptableIndex) {
             (pgVar2->ps).doorState[1].index = 0xffffffff;
             (pgVar2->ps).doorState[1].moveType = DOOR_MOVE_INVALID;
           }
         }
-        puVar11 = (undefined8 *)(ulonglong)(iVar9 + 1U);
-      } while ((int)(iVar9 + 1U) < level.maxclients);
+        puVar9 = (undefined8 *)(ulonglong)(entityIndex + 1U);
+      } while ((int)(entityIndex + 1U) < level.maxclients);
       return;
     }
   }
   else {
-    pSVar8 = ScriptableSv_GetInstanceCommonContext(param_2);
-    if (puVar10 == (undefined8 *)0x0) {
+    pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    if (puVar8 == (undefined8 *)0x0) {
       BG_Door_NearestAngle
-                (pSVar5,*(float *)&pSVar8->field_0x30,*(float *)&pSVar8->field_0x18,local_res8);
+                (partDef,*(float *)&pSVar7->field_0x30,*(float *)&pSVar7->field_0x18,local_res8);
     }
     else {
-      fVar12 = AngleDelta(*(float *)&pSVar8->field_0x18,*(float *)&pSVar8->field_0x30);
+      fVar10 = AngleDelta(*(float *)&pSVar7->field_0x18,*(float *)&pSVar7->field_0x30);
       local_res8[0] = 0xe;
-      if (0.01 <= ABS(fVar12)) {
+      if (0.01 <= ABS(fVar10)) {
         local_res8[0] = 0xd;
       }
     }
@@ -2574,22 +2574,22 @@ void __cdecl G_Door_Freeze(bool param_1,uint param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl G_Door_HasValidVehicle(playerState_s *param_1)
+bool __cdecl G_Door_HasValidVehicle(playerState_s *ps)
 
 {
-  int iVar1;
-  bool bVar2;
-  gentity_s *pgVar3;
-  VehicleDef *pVVar4;
+  int entityIndex;
+  bool bVar1;
+  gentity_s *pgVar2;
+  VehicleDef *vehicleDef;
   
-  iVar1 = (param_1->vehicleState).entity;
-  if ((iVar1 != 0x7ff) && (iVar1 != 0)) {
-    pgVar3 = G_GetGEntity(iVar1);
-    if ((pgVar3 != (gentity_s *)0x0) && (pgVar3->vehicle != (Vehicle *)0x0)) {
-      pVVar4 = G_Vehicle_GetServerDef(pgVar3->vehicle->defIndex);
-      if (pVVar4 != (VehicleDef *)0x0) {
-        bVar2 = BG_Door_ValidVehicle(pVVar4);
-        return bVar2;
+  entityIndex = (ps->vehicleState).entity;
+  if ((entityIndex != 0x7ff) && (entityIndex != 0)) {
+    pgVar2 = G_GetGEntity(entityIndex);
+    if ((pgVar2 != (gentity_s *)0x0) && (pgVar2->vehicle != (Vehicle *)0x0)) {
+      vehicleDef = G_Vehicle_GetServerDef(pgVar2->vehicle->defIndex);
+      if (vehicleDef != (VehicleDef *)0x0) {
+        bVar1 = BG_Door_ValidVehicle(vehicleDef);
+        return bVar1;
       }
     }
   }
@@ -2635,7 +2635,7 @@ bool __cdecl G_Door_HasValidVehicle(playerState_s *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl G_Door_NearestAssignedClientNum(uint param_1)
+int __cdecl G_Door_NearestAssignedClientNum(uint scriptableIndex)
 
 {
   longlong lVar1;
@@ -2653,8 +2653,8 @@ int __cdecl G_Door_NearestAssignedClientNum(uint param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
-  ScriptableInstanceContextSecure::GetOrigin(this,param_1,&local_58);
+  this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,&local_58);
   fVar9 = 3.4028235e+38;
   uVar5 = 0;
   uVar6 = 0xffffffff;
@@ -2695,7 +2695,7 @@ int __cdecl G_Door_NearestAssignedClientNum(uint param_1)
         }
         lVar1 = *(longlong *)((longlong)(&g_entities->flags + -10) + lVar8);
         if (*(int *)((longlong)(&g_entities->flags + 3) + lVar8) != 0) {
-          if ((*(uint *)(lVar1 + 0x3fc) == param_1) &&
+          if ((*(uint *)(lVar1 + 0x3fc) == scriptableIndex) &&
              (fVar2 = *(float *)(lVar1 + 0x30) - local_58.v[0],
              fVar3 = *(float *)(lVar1 + 0x34) - local_58.v[1],
              fVar4 = *(float *)(lVar1 + 0x38) - local_58.v[2],
@@ -2703,7 +2703,7 @@ int __cdecl G_Door_NearestAssignedClientNum(uint param_1)
             fVar9 = fVar2;
             uVar6 = uVar5;
           }
-          if ((*(uint *)(lVar1 + 0x40c) == param_1) &&
+          if ((*(uint *)(lVar1 + 0x40c) == scriptableIndex) &&
              (fVar2 = *(float *)(lVar1 + 0x30) - local_58.v[0],
              fVar3 = *(float *)(lVar1 + 0x34) - local_58.v[1],
              fVar4 = *(float *)(lVar1 + 0x38) - local_58.v[2],
@@ -2740,7 +2740,7 @@ int __cdecl G_Door_NearestAssignedClientNum(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Door_MoveCompleteEvent(uint param_1)
+void __cdecl G_Door_MoveCompleteEvent(uint scriptableIndex)
 
 {
   longlong lVar1;
@@ -2751,9 +2751,9 @@ void __cdecl G_Door_MoveCompleteEvent(uint param_1)
   ScriptableInstanceContext *pSVar6;
   float fVar7;
   
-  pSVar4 = ScriptableSv_GetInstanceCommonContext(param_1);
-  pSVar5 = ScriptableSv_GetInstanceCollisionContext(param_1);
-  pSVar6 = ScriptableSv_GetInstanceCommonContext(param_1);
+  pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pSVar5 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+  pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   lVar1 = *(longlong *)pSVar6;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2781,7 +2781,7 @@ void __cdecl G_Door_MoveCompleteEvent(uint param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_doorNavObstacleAngle);
     if ((pdVar2->current).value <= fVar7) {
-      uVar3 = ScriptableSv_CreateModelNavObstacle(param_1);
+      uVar3 = ScriptableSv_CreateModelNavObstacle(scriptableIndex);
       pSVar5->navmeshObstacleId = uVar3;
     }
   }

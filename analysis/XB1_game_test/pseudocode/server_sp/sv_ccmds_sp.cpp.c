@@ -56,7 +56,7 @@ SvGameGlobalsSP * __cdecl SvGameGlobalsSP::GetSvGameGlobalsSP(void)
 // 1426CB7A0  SV_CmdsSP_SetDifficultyDvars  (server_sp/sv_ccmds_sp.cpp:119)
 // global DVARINT_g_gameskill 155063188 HighGlobal dvar_t * (8)
 
-void __cdecl SV_CmdsSP_SetDifficultyDvars(int param_1)
+void __cdecl SV_CmdsSP_SetDifficultyDvars(int difficultyLevel)
 
 {
   bool bVar1;
@@ -69,7 +69,7 @@ void __cdecl SV_CmdsSP_SetDifficultyDvars(int param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::DIFFICULTY_SETTINGS ) )"
                        ,"%s");
   }
-  if (5 < (uint)param_1) {
+  if (5 < (uint)difficultyLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,
@@ -78,7 +78,7 @@ void __cdecl SV_CmdsSP_SetDifficultyDvars(int param_1)
                        "difficultyLevel not in [DIFFICULTY_EASY, DIFFICULTY_YOLO]\n\t%i not in [%i, %i]"
                       );
   }
-  Dvar_SetInt_Internal(DVARINT_g_gameskill,param_1);
+  Dvar_SetInt_Internal(DVARINT_g_gameskill,difficultyLevel);
   return;
 }
 
@@ -86,10 +86,10 @@ void __cdecl SV_CmdsSP_SetDifficultyDvars(int param_1)
 // 1426CB870  SV_CmdsSP_SetSpecialistModeDvar  (server_sp/sv_ccmds_sp.cpp:128)
 // global DVARBOOL_g_specialistMode 155063190 HighGlobal dvar_t * (8)
 
-void __cdecl SV_CmdsSP_SetSpecialistModeDvar(bool param_1)
+void __cdecl SV_CmdsSP_SetSpecialistModeDvar(bool specialistMode)
 
 {
-  Dvar_SetBool_Internal(DVARBOOL_g_specialistMode,param_1);
+  Dvar_SetBool_Internal(DVARBOOL_g_specialistMode,specialistMode);
   return;
 }
 
@@ -97,10 +97,10 @@ void __cdecl SV_CmdsSP_SetSpecialistModeDvar(bool param_1)
 // 1426CB890  SV_CmdsSP_SetYoloModeDvar  (server_sp/sv_ccmds_sp.cpp:134)
 // global DVARBOOL_g_yoloMode 155063198 HighGlobal dvar_t * (8)
 
-void __cdecl SV_CmdsSP_SetYoloModeDvar(bool param_1)
+void __cdecl SV_CmdsSP_SetYoloModeDvar(bool yoloMode)
 
 {
-  Dvar_SetBool_Internal(DVARBOOL_g_yoloMode,param_1);
+  Dvar_SetBool_Internal(DVARBOOL_g_yoloMode,yoloMode);
   return;
 }
 
@@ -204,19 +204,19 @@ void __cdecl SV_CmdSP_Map_f(void)
 {
   byte bVar1;
   byte bVar2;
+  bool value;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  dvar_t *pdVar10;
-  char cVar11;
-  uint uVar12;
-  int iVar13;
-  byte *pbVar14;
-  longlong lVar15;
+  dvar_t *pdVar9;
+  char cVar10;
+  uint uVar11;
+  int iVar12;
+  byte *pbVar13;
+  longlong lVar14;
   undefined1 auStackY_4e8 [32];
   undefined1 local_480 [896];
   char local_100 [64];
@@ -228,83 +228,83 @@ void __cdecl SV_CmdSP_Map_f(void)
   local_78 = __security_cookie ^ (ulonglong)auStackY_4e8;
   OnlineMatchId::ResetMatchId();
   Sys_ProfBeginNamedEvent(0xffffffff,"SV_CmdSP_Map_f");
-  uVar12 = 0;
+  uVar11 = 0;
   SV_Cmd_ArgvBuffer(1,local_100,0x40);
   I_strlwr(local_100);
-  pcVar8 = strstr(local_100,"dvarstring");
-  if (pcVar8 != (char *)0x0) {
-    cVar11 = *pcVar8;
-    while ((cVar11 != '\0' && (cVar11 != '('))) {
-      pcVar8 = pcVar8 + 1;
-      cVar11 = *pcVar8;
+  pcVar7 = strstr(local_100,"dvarstring");
+  if (pcVar7 != (char *)0x0) {
+    cVar10 = *pcVar7;
+    while ((cVar10 != '\0' && (cVar10 != '('))) {
+      pcVar7 = pcVar7 + 1;
+      cVar10 = *pcVar7;
     }
-    pcVar9 = pcVar8 + 1;
-    if (cVar11 != '(') {
-      pcVar9 = pcVar8;
+    pcVar8 = pcVar7 + 1;
+    if (cVar10 != '(') {
+      pcVar8 = pcVar7;
     }
-    iVar13 = 0;
-    cVar11 = *pcVar9;
-    if (cVar11 != '\0') {
-      lVar15 = -(longlong)pcVar9;
-      iVar13 = 0;
+    iVar12 = 0;
+    cVar10 = *pcVar8;
+    if (cVar10 != '\0') {
+      lVar14 = -(longlong)pcVar8;
+      iVar12 = 0;
       do {
-        if (cVar11 == ')') break;
-        pcVar9[(longlong)(local_100 + lVar15)] = cVar11;
-        iVar13 = iVar13 + 1;
-        pcVar9 = pcVar9 + 1;
-        cVar11 = *pcVar9;
-      } while (cVar11 != '\0');
+        if (cVar10 == ')') break;
+        pcVar8[(longlong)(local_100 + lVar14)] = cVar10;
+        iVar12 = iVar12 + 1;
+        pcVar8 = pcVar8 + 1;
+        cVar10 = *pcVar8;
+      } while (cVar10 != '\0');
     }
-    local_100[iVar13] = '\0';
-    if (((1 < iVar13) && (pdVar10 = Dvar_FindVarByName(local_100), pdVar10 != (dvar_t *)0x0)) &&
-       ((pdVar10->current).string != (char *)0x0)) {
-      Core_strcpy(local_100,0x40,(pdVar10->current).string);
+    local_100[iVar12] = '\0';
+    if (((1 < iVar12) && (pdVar9 = Dvar_FindVarByName(local_100), pdVar9 != (dvar_t *)0x0)) &&
+       ((pdVar9->current).string != (char *)0x0)) {
+      Core_strcpy(local_100,0x40,(pdVar9->current).string);
     }
   }
-  bVar3 = I_EndsWith(local_100,".svg");
-  if (bVar3) {
+  value = I_EndsWith(local_100,".svg");
+  if (value) {
     Core_strcpy(local_c0,0x40,local_100);
-    bVar4 = G_SaveMemorySP_ReadHeader(local_c0,(SaveHeader *)local_480);
-    if (bVar4) {
+    bVar3 = G_SaveMemorySP_ReadHeader(local_c0,(SaveHeader *)local_480);
+    if (bVar3) {
       Core_strcpy(local_100,0x40,local_480 + 0x48);
-      iVar13 = strcmp(local_480 + 0x148,"Start Level Save");
-      uVar12 = (uint)(iVar13 != 0);
+      iVar12 = strcmp(local_480 + 0x148,"Start Level Save");
+      uVar11 = (uint)(iVar12 != 0);
       SV_TransientsSP_SetSavegameTransientState((bitarray<32> *)(local_480 + 0x294));
     }
     else {
       G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fUnable to extract map string name from save game.\n");
     }
   }
-  bVar4 = SV_Cmds_CheckMapCmdValid(local_100);
-  if (bVar4) {
+  bVar3 = SV_Cmds_CheckMapCmdValid(local_100);
+  if (bVar3) {
     Com_FrontEndScene_ShutdownAndDisable();
     R_BeginRemoteScreenUpdate();
-    uVar6 = DB_Zones_GetInUseFlags();
-    if ((uVar6 >> 8 & 1) != 0) {
+    uVar5 = DB_Zones_GetInUseFlags();
+    if ((uVar5 >> 8 & 1) != 0) {
       DB_BeginSPHotLoad();
       SND_SetIgnorePauseFlag(true);
     }
     SI_SuspendInstall();
-    uVar7 = DB_Zones_GetInUseFlags();
-    uVar7 = uVar7 & 0x600000;
-    if ((uVar7 == 0) || (bVar4 = SV_PreloadSP_IsPreloadingNonTransientZones(), bVar4)) {
-      bVar4 = false;
+    uVar6 = DB_Zones_GetInUseFlags();
+    uVar6 = uVar6 & 0x600000;
+    if ((uVar6 == 0) || (bVar3 = SV_PreloadSP_IsPreloadingNonTransientZones(), bVar3)) {
+      bVar3 = false;
     }
     else {
-      bVar4 = true;
+      bVar3 = true;
     }
-    if (((uVar7 != 0) && (bVar5 = SV_PreloadSP_HadStartedPreloadingZone(local_100), bVar5)) ||
-       (bVar4)) {
-      bVar4 = SV_PreloadSP_HaveFastfilesFinishedLoading();
-      if (!bVar4) {
+    if (((uVar6 != 0) && (bVar4 = SV_PreloadSP_HadStartedPreloadingZone(local_100), bVar4)) ||
+       (bVar3)) {
+      bVar3 = SV_PreloadSP_HaveFastfilesFinishedLoading();
+      if (!bVar3) {
         Com_Error_impl(ERR_SCRIPT,(ObfuscateErrorText)0x1444d3ba0);
         SV_PreloadSP_DumpDBPreloadZoneNames();
         Com_PrintError(0x18,
                        "Preloads queued weren\'t complete by the time of changelevel into \'%s\'. Stalling...\n"
                       );
         CL_PreloadSP_SyncLoads();
-        bVar4 = SV_PreloadSP_HaveFastfilesFinishedLoading();
-        if (!bVar4) {
+        bVar3 = SV_PreloadSP_HaveFastfilesFinishedLoading();
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",
                              0x113,ASSERT_TYPE_ASSERT,
@@ -312,19 +312,19 @@ void __cdecl SV_CmdSP_Map_f(void)
         }
       }
     }
-    else if (uVar7 != 0) {
+    else if (uVar6 != 0) {
       SV_PreloadSP_DumpDBPreloadZoneNames();
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d3d10);
     }
     CL_PreloadSP_NewMapLoad();
     DB_CancelLoadFastfilesByZoneFlags(0x4000);
     SV_TransientsSP_ShutdownLevel();
-    bVar4 = Sys_IsDatabaseReady();
-    if (!bVar4) {
+    bVar3 = Sys_IsDatabaseReady();
+    if (!bVar3) {
       Com_Printf(0,"SV_Map_f: Blocking for DB thread to complete...\n");
       Sys_SyncDatabase();
-      bVar4 = Sys_IsDatabaseReady();
-      if (!bVar4) {
+      bVar3 = Sys_IsDatabaseReady();
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0xef,
                            ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseReady())","%s");
@@ -332,49 +332,49 @@ void __cdecl SV_CmdSP_Map_f(void)
       Com_Printf(0,"SV_Map_f: DB thread has completed.\n");
     }
     Com_MapLoadErrors_Reset(false);
-    iVar13 = Party_InParty(&g_partyData);
-    if (iVar13 != 0) {
+    iVar12 = Party_InParty(&g_partyData);
+    if (iVar12 != 0) {
       Party_StopParty(&g_partyData);
     }
-    Dvar_SetBool_Internal(DVARBOOL_com_loadingSavegame,bVar3);
+    Dvar_SetBool_Internal(DVARBOOL_com_loadingSavegame,value);
     Dvar_SetBool_Internal(com_cheats,true);
     FS_ConvertPath(local_100);
-    SV_InitSP_SpawnServer(local_100,(uint)bVar3,uVar12,0,(bool)((byte)(uVar6 >> 8) & 1));
+    SV_InitSP_SpawnServer(local_100,(uint)value,uVar11,0,(bool)((byte)(uVar5 >> 8) & 1));
     Com_MapLoadErrors_AppendFileOpenLoadErrors();
     Com_MapLoadErrors_Finalize(local_100);
     R_EndRemoteScreenUpdate();
-    if ((uVar6 & 0x100) != 0) {
+    if ((uVar5 & 0x100) != 0) {
       DB_EndSPHotLoad();
     }
   }
   else {
-    pcVar8 = SV_Cmd_Argv(0);
-    pbVar14 = &s_sp;
-    if (pcVar8 == (char *)0x0) {
+    pcVar7 = SV_Cmd_Argv(0);
+    pbVar13 = &s_sp;
+    if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar15 = 2;
+    lVar14 = 2;
     do {
-      bVar1 = (pcVar8 + -0x143ed9728)[(longlong)pbVar14];
-      uVar12 = (uint)bVar1;
-      bVar2 = *pbVar14;
-      pbVar14 = pbVar14 + 1;
-      if (lVar15 == 0) break;
+      bVar1 = (pcVar7 + -0x143ed9728)[(longlong)pbVar13];
+      uVar11 = (uint)bVar1;
+      bVar2 = *pbVar13;
+      pbVar13 = pbVar13 + 1;
+      if (lVar14 == 0) break;
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar12 = bVar1 + 0x20;
+        uVar11 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar12 = (uint)bVar1;
+          uVar11 = (uint)bVar1;
         }
-        uVar6 = bVar2 + 0x20;
+        uVar5 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar6 = (uint)bVar2;
+          uVar5 = (uint)bVar2;
         }
-        if (uVar12 != uVar6) goto LAB_1426ca68d;
+        if (uVar11 != uVar5) goto LAB_1426ca68d;
       }
-      lVar15 = lVar15 + -1;
-    } while (uVar12 != 0);
+      lVar14 = lVar14 + -1;
+    } while (uVar11 != 0);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d3e80);
 LAB_1426ca68d:
     Com_SetLocalizedErrorMessage
@@ -390,10 +390,10 @@ LAB_1426ca68d:
 void __thiscall SvGameModeAppSP::DevmapCmd(SvGameModeAppSP *this)
 
 {
-  GameModeType GVar1;
+  GameModeType gameMode;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  CL_Mgr_InitialiseDevClients(GVar1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  CL_Mgr_InitialiseDevClients(gameMode);
   SV_CmdSP_Map_f();
   return;
 }
@@ -411,7 +411,7 @@ void __thiscall SvGameModeAppSP::DevmapDediCmd(SvGameModeAppSP *this)
 
 // 1426CAA40  DevJoinCmd  (server_sp/sv_ccmds_sp.cpp:551)
 
-void __thiscall SvGameModeAppSP::DevJoinCmd(SvGameModeAppSP *this,char *param_1)
+void __thiscall SvGameModeAppSP::DevJoinCmd(SvGameModeAppSP *this,char *hostname)
 
 {
   Com_PrintWarning(0x19,"%s does nothing in SP.\n");
@@ -451,18 +451,18 @@ void __cdecl SV_CmdsSP_ClearLoadGame(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
+void __cdecl SV_CmdsSP_MapRestart(int savegame,int loadScripts)
 
 {
   bool bVar1;
-  CLPauseReason CVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  SvGameGlobalsSP *pSVar5;
+  CLPauseReason pauseReason;
+  LocalClientNum_t LVar2;
+  int iVar3;
+  SvGameGlobalsSP *pSVar4;
   int local_res8 [2];
   SaveGame *local_res18;
   
-  local_res8[0] = param_1;
+  local_res8[0] = savegame;
   DB_MyChanges_Reload();
   Com_SyncThreads();
   SV_GameSP_CancelAndSyncTransients(true);
@@ -478,7 +478,7 @@ void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
                        ,"( g_serverThreadOwnership ) = %i");
   }
   g_serverThreadOwnership = g_serverThreadOwnership + 1;
-  CVar2 = CL_Pause_GetPauseReason();
+  pauseReason = CL_Pause_GetPauseReason();
   sv_save_filename[0] = '\0';
   s_svCmdsSP_mapRestart = 0;
   s_svCmdsSP_loadScripts = 0;
@@ -488,27 +488,27 @@ void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
     *(undefined4 *)
      (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c) =
          0xffffedff;
-    if (param_2 != 0) {
-      LVar3 = CL_GetOnlyLocalClientNum();
-      Con_Close(LVar3);
+    if (loadScripts != 0) {
+      LVar2 = CL_GetOnlyLocalClientNum();
+      Con_Close(LVar2);
     }
     CL_ShutdownDebugData();
     SV_SaveSP_ClearPendingSaves();
     Com_ResetSlowMotion();
-    bVar1 = param_2 != 0;
+    bVar1 = loadScripts != 0;
     CL_CGameSP_CleanupBeforeServerShutdown(bVar1);
-    LVar3 = CL_GetOnlyLocalClientNum();
-    FX_WaitKillAllEffects(LVar3,false);
+    LVar2 = CL_GetOnlyLocalClientNum();
+    FX_WaitKillAllEffects(LVar2,false);
     Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_STREAM_UPDATE_DYNAMIC_MODELS);
-    SV_GameSP_RestartGameProgs_Shutdown(param_2);
+    SV_GameSP_RestartGameProgs_Shutdown(loadScripts);
     CL_CGameSP_Restart_Shutdown(bVar1);
     if (s_svCmdsSP_loadZone[0] != '\0') {
       Core_strcpy(g_debugZoneName,0x40,s_svCmdsSP_loadZone);
       DB_UpdateDebugZone();
     }
     SV_InitSP_UpdateNetConstStrings();
-    iVar4 = Sys_Milliseconds();
-    SV_GameSP_RestartGameProgs_Init(iVar4,local_res8,&local_res18,param_2);
+    iVar3 = Sys_Milliseconds();
+    SV_GameSP_RestartGameProgs_Init(iVar3,local_res8,&local_res18,loadScripts);
     CL_CGameSP_Restart_Init(bVar1,local_res8[0] != 0);
     R_Cinematic_ClearSaveLoad();
     SV_GameSP_CheckLoadLevel(local_res18);
@@ -526,28 +526,28 @@ void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"( ms_gSaveMemory )","%s");
     }
     GSaveMemorySP::ResetGlobalBufferPointers((GSaveMemorySP *)GSaveMemory::ms_gSaveMemory);
-    pSVar5 = SvGameGlobalsSP::GetSvGameGlobalsSP();
-    if (((local_res8[0] == 0) && (param_2 != 0)) || (pSVar5->saveProcessedOnInit != 0)) {
+    pSVar4 = SvGameGlobalsSP::GetSvGameGlobalsSP();
+    if (((local_res8[0] == 0) && (loadScripts != 0)) || (pSVar4->saveProcessedOnInit != 0)) {
       SV_SaveSP_ClearPendingSaves();
       SV_SaveSP_AddPendingSave("map_restart","Start Level Save","",SAVE_TYPE_AUTOSAVE,2,true);
       SV_SaveSP_ProcessPendingSaves();
     }
     CL_CGameSP_SetActive();
-    iVar4 = G_MainSP_IsDemoSaveGame();
-    if (iVar4 != 0) {
+    iVar3 = G_MainSP_IsDemoSaveGame();
+    if (iVar3 != 0) {
       Com_SyncThreads();
       SV_MainSP_DemoSetAnimTime();
       SV_MainSP_RunFrame(SV_FRAME_DO_ALL,0);
     }
-    iVar4 = G_MainSP_IsDemoSaveGame();
-    if (iVar4 != 0) {
+    iVar3 = G_MainSP_IsDemoSaveGame();
+    if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x2e0,
                          ASSERT_TYPE_ASSERT,"(!G_MainSP_IsDemoSaveGame())","%s");
     }
     SV_Main_RestrictClientAllowedDvarFlags(false);
     Com_ResetFrametime();
-    CL_Pause_SetPauseReason(CVar2);
+    CL_Pause_SetPauseReason(pauseReason);
     R_Cinematic_PlayFromSave();
     LOCK();
     UNLOCK();
@@ -568,10 +568,10 @@ void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
     Com_Printf(0xf,"Game is not running.\n");
     Dvar_SetBoolByName("NMMPTOSMKQ",false);
     LOCK();
-    iVar4 = g_serverThreadOwnership + -1;
+    iVar3 = g_serverThreadOwnership + -1;
     UNLOCK();
     bVar1 = g_serverThreadOwnership != 1;
-    g_serverThreadOwnership = iVar4;
+    g_serverThreadOwnership = iVar3;
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x274,
@@ -590,77 +590,77 @@ void __cdecl SV_CmdsSP_MapRestart(int param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SV_CmdsSP_CheckForSaveGame(char *param_1,char *param_2)
+bool __cdecl SV_CmdsSP_CheckForSaveGame(char *mapname,char *filename)
 
 {
   char cVar1;
   bool bVar2;
   SvGameGlobalsSP *pSVar3;
-  SaveGame *pSVar4;
-  SaveHeader *pSVar5;
-  char *pcVar6;
-  longlong lVar7;
+  SaveGame *save;
+  SaveHeader *pSVar4;
+  char *pcVar5;
+  longlong lVar6;
   undefined1 auStackY_458 [32];
   SaveHeader local_400;
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_458;
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  pcVar6 = sv_save_filename;
+  pcVar5 = sv_save_filename;
   do {
-    sv_save_filename[0] = *pcVar6;
-    (param_2 + -0x155046460)[(longlong)pcVar6] = sv_save_filename[0];
-    pcVar6 = pcVar6 + 1;
+    sv_save_filename[0] = *pcVar5;
+    (filename + -0x155046460)[(longlong)pcVar5] = sv_save_filename[0];
+    pcVar5 = pcVar5 + 1;
   } while (sv_save_filename[0] != '\0');
   bVar2 = Com_IsAnyLocalServerRunning();
   if (bVar2) {
     pSVar3 = SvGameGlobalsSP::GetSvGameGlobalsSP();
     bVar2 = G_SaveMemorySP_IsCommittedSaveAvailable
-                      (param_2,*(int *)((longlong)&pSVar3->_padding_ + 4));
+                      (filename,*(int *)((longlong)&pSVar3->_padding_ + 4));
     if (bVar2) {
-      pSVar4 = G_SaveMemorySP_GetSaveHandle(SAVE_LAST_COMMITTED);
-      if (pSVar4 == (SaveGame *)0x0) {
+      save = G_SaveMemorySP_GetSaveHandle(SAVE_LAST_COMMITTED);
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x313,
                            ASSERT_TYPE_ASSERT,"(lastCommittedSave)","%s");
       }
-      pSVar5 = G_SaveMemorySP_GetHeader(pSVar4);
-      if (pSVar5 == (SaveHeader *)0x0) {
+      pSVar4 = G_SaveMemorySP_GetHeader(save);
+      if (pSVar4 == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_ccmds_sp.cpp",0x315,
                            ASSERT_TYPE_ASSERT,"(lastCommittedHeader)","%s");
       }
-      pcVar6 = pSVar5->mapName;
-      lVar7 = (longlong)param_1 - (longlong)pcVar6;
+      pcVar5 = pSVar4->mapName;
+      lVar6 = (longlong)mapname - (longlong)pcVar5;
       do {
-        cVar1 = *pcVar6;
-        pcVar6[lVar7] = cVar1;
-        pcVar6 = pcVar6 + 1;
+        cVar1 = *pcVar5;
+        pcVar5[lVar6] = cVar1;
+        pcVar5 = pcVar5 + 1;
       } while (cVar1 != '\0');
       goto LAB_1426cad9d;
     }
   }
-  bVar2 = G_SaveMemorySP_ReadHeader(param_2,&local_400);
+  bVar2 = G_SaveMemorySP_ReadHeader(filename,&local_400);
   if (!bVar2) {
     return bVar2;
   }
-  pcVar6 = local_400.mapName;
+  pcVar5 = local_400.mapName;
   do {
-    cVar1 = *pcVar6;
-    pcVar6[(longlong)param_1 - (longlong)local_400.mapName] = cVar1;
-    pcVar6 = pcVar6 + 1;
+    cVar1 = *pcVar5;
+    pcVar5[(longlong)mapname - (longlong)local_400.mapName] = cVar1;
+    pcVar5 = pcVar5 + 1;
   } while (cVar1 != '\0');
 LAB_1426cad9d:
-  G_SaveSP_SetPendingLoadName(param_2);
+  G_SaveSP_SetPendingLoadName(filename);
   return true;
 }
 
@@ -693,11 +693,11 @@ int __cdecl SV_CmdsSP_CheckLoadGame(void)
   bool bVar4;
   int iVar5;
   byte *pbVar6;
-  scrContext_t *psVar7;
-  uint uVar8;
-  char *pcVar9;
-  uint uVar10;
-  longlong lVar11;
+  scrContext_t *scrContext;
+  uint uVar7;
+  char *pcVar8;
+  uint uVar9;
+  longlong lVar10;
   undefined1 auStackY_188 [32];
   char local_158 [64];
   byte local_118 [256];
@@ -719,43 +719,43 @@ int __cdecl SV_CmdsSP_CheckLoadGame(void)
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
       lVar3 = -(longlong)pbVar6;
-      lVar11 = 0x7fffffff;
+      lVar10 = 0x7fffffff;
       do {
         bVar1 = pbVar6[(longlong)(local_118 + lVar3)];
-        uVar10 = (uint)bVar1;
+        uVar9 = (uint)bVar1;
         bVar2 = *pbVar6;
         pbVar6 = pbVar6 + 1;
-        if (lVar11 == 0) break;
+        if (lVar10 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar10 = bVar1 + 0x20;
+          uVar9 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar10 = (uint)bVar1;
+            uVar9 = (uint)bVar1;
           }
-          uVar8 = bVar2 + 0x20;
+          uVar7 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar8 = (uint)bVar2;
+            uVar7 = (uint)bVar2;
           }
-          if (uVar10 != uVar8) goto LAB_1426caf9e;
+          if (uVar9 != uVar7) goto LAB_1426caf9e;
         }
-        lVar11 = lVar11 + -1;
-      } while (uVar10 != 0);
+        lVar10 = lVar10 + -1;
+      } while (uVar9 != 0);
       SV_CmdsSP_MapRestart(1,s_svCmdsSP_loadScripts);
     }
     else {
 LAB_1426caf9e:
-      pcVar9 = "devmap %s\n";
+      pcVar8 = "devmap %s\n";
       if ((com_cheats->current).enabled == false) {
-        pcVar9 = "map %s\n";
+        pcVar8 = "map %s\n";
       }
-      pcVar9 = va(pcVar9);
+      pcVar8 = va(pcVar8);
       Sys_EnterCriticalSection(CRITSECT_CBUF);
-      iVar5 = strlen_noncrt(pcVar9);
+      iVar5 = strlen_noncrt(pcVar8);
       if (s_cmd_textArray[0].cmdsize + iVar5 < s_cmd_textArray[0].maxsize) {
-        memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,pcVar9,
+        memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,pcVar8,
                       (longlong)(iVar5 + 1));
         s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar5;
-        psVar7 = ScriptContext_Server();
-        Scr_MonitorCommand(psVar7,pcVar9);
+        scrContext = ScriptContext_Server();
+        Scr_MonitorCommand(scrContext,pcVar8);
         Sys_LeaveCriticalSection(CRITSECT_CBUF);
       }
       else {
@@ -775,11 +775,11 @@ LAB_1426caf9e:
 // global s_svCmdsSP_mapRestart 1550464a0 HighGlobal int (4)
 // global s_svCmdsSP_loadScripts unique:100000b9 HighGlobal int (4)
 
-void __cdecl SV_CmdsSP_RequestMapRestart(int param_1)
+void __cdecl SV_CmdsSP_RequestMapRestart(int loadScripts)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *src;
   
   bVar1 = Com_IsAnyLocalServerStarting();
   if (bVar1) {
@@ -790,11 +790,11 @@ void __cdecl SV_CmdsSP_RequestMapRestart(int param_1)
   }
   SND_FadeAllSounds(0.0,0);
   s_svCmdsSP_mapRestart = 1;
-  if (param_1 != 0) {
-    pcVar2 = Cmd_Argv(1);
-    Core_strcpy_truncate(s_svCmdsSP_loadZone,0x40,pcVar2);
+  if (loadScripts != 0) {
+    src = Cmd_Argv(1);
+    Core_strcpy_truncate(s_svCmdsSP_loadZone,0x40,src);
   }
-  s_svCmdsSP_loadScripts = param_1;
+  s_svCmdsSP_loadScripts = loadScripts;
   bVar1 = Com_IsAnyLocalServerRunning();
   if (!bVar1) {
     SV_CmdsSP_CheckLoadGame();
@@ -888,15 +888,15 @@ void __cdecl SV_CmdsSP_LoadGame_f(void)
   char *pcVar7;
   uint uVar8;
   char *pcVar9;
-  ulong64 uVar10;
-  uint uVar12;
-  byte *pbVar13;
-  longlong lVar14;
+  ulong64 val;
+  uint uVar11;
+  byte *pbVar12;
+  longlong lVar13;
   undefined1 auStackY_88 [32];
   undefined8 local_60;
   char local_58 [64];
   ulonglong local_18;
-  ulong64 uVar11;
+  ulong64 uVar10;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
   pcVar7 = SV_Cmd_Argv(1);
@@ -905,24 +905,24 @@ void __cdecl SV_CmdsSP_LoadGame_f(void)
   }
   else {
     pcVar9 = "save";
-    lVar14 = 4;
+    lVar13 = 4;
     do {
       pcVar1 = pcVar7 + -0x143d8da60 + (longlong)pcVar9;
       cVar2 = *pcVar9;
       pcVar9 = pcVar9 + 1;
-      if (lVar14 == 0) break;
+      if (lVar13 == 0) break;
       if (*pcVar1 != cVar2) goto LAB_1426c971d;
-      lVar14 = lVar14 + -1;
+      lVar13 = lVar13 + -1;
     } while (*pcVar1 != '\0');
     if ((pcVar7[4] == '/') || (pcVar7[4] == '\\')) {
       Core_strcpy_truncate(local_58,0x40,pcVar7);
-      uVar11 = 0xffffffffffffffff;
+      uVar10 = 0xffffffffffffffff;
       do {
-        uVar10 = uVar11 + 1;
-        lVar14 = uVar11 + 1;
-        uVar11 = uVar10;
-      } while (local_58[lVar14] != '\0');
-      iVar6 = truncate_cast<int,unsigned___int64>(uVar10);
+        val = uVar10 + 1;
+        lVar13 = uVar10 + 1;
+        uVar10 = val;
+      } while (local_58[lVar13] != '\0');
+      iVar6 = truncate_cast<int,unsigned___int64>(val);
     }
     else {
 LAB_1426c971d:
@@ -937,33 +937,33 @@ LAB_1426c9848:
       I_strcat(local_58,0x40,".svg");
     }
     else {
-      pbVar13 = &s__svg;
+      pbVar12 = &s__svg;
       if (local_58 + (longlong)iVar6 + -4 == (char *)0x0) {
         local_60 = "s0";
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar14 = 0x7fffffff;
+      lVar13 = 0x7fffffff;
       do {
-        bVar3 = pbVar13[(longlong)(&stack0xfffffffebbf2b148 + iVar6)];
-        uVar12 = (uint)bVar3;
-        bVar4 = *pbVar13;
-        pbVar13 = pbVar13 + 1;
-        if (lVar14 == 0) break;
+        bVar3 = pbVar12[(longlong)(&stack0xfffffffebbf2b148 + iVar6)];
+        uVar11 = (uint)bVar3;
+        bVar4 = *pbVar12;
+        pbVar12 = pbVar12 + 1;
+        if (lVar13 == 0) break;
         if ((uint)bVar3 != (uint)bVar4) {
-          uVar12 = bVar3 + 0x20;
+          uVar11 = bVar3 + 0x20;
           if (0x19 < bVar3 - 0x41) {
-            uVar12 = (uint)bVar3;
+            uVar11 = (uint)bVar3;
           }
           uVar8 = bVar4 + 0x20;
           if (0x19 < bVar4 - 0x41) {
             uVar8 = (uint)bVar4;
           }
-          if (uVar12 != uVar8) goto LAB_1426c9848;
+          if (uVar11 != uVar8) goto LAB_1426c9848;
         }
-        lVar14 = lVar14 + -1;
-      } while (uVar12 != 0);
+        lVar13 = lVar13 + -1;
+      } while (uVar11 != 0);
     }
     for (pcVar7 = strchr(local_58,0x5c); pcVar7 != (char *)0x0; pcVar7 = strchr(pcVar7,0x5c)) {
       *pcVar7 = '/';
@@ -993,7 +993,7 @@ LAB_1426c9848:
 // global DEFAULT_SAVE_NAME 147ed3150 HighGlobal char * (8)
 // global sv_save_filename unique:10000176 HighGlobal char (1)
 
-void __cdecl SV_LoadGameContinue(int param_1,int param_2,char *param_3)
+void __cdecl SV_LoadGameContinue(int loadScripts,int missionfailed,char *overrideFilename)
 
 {
   bool bVar1;
@@ -1010,13 +1010,13 @@ void __cdecl SV_LoadGameContinue(int param_1,int param_2,char *param_3)
   }
   SND_FadeAllSounds(0.0,0);
   s_svCmdsSP_mapRestart = 0;
-  s_svCmdsSP_loadScripts = param_1;
+  s_svCmdsSP_loadScripts = loadScripts;
   MemCard_SetUseDevSaveArea(false);
-  if ((param_3 == (char *)0x0) || (*param_3 == '\0')) {
+  if ((overrideFilename == (char *)0x0) || (*overrideFilename == '\0')) {
     Core_strcpy(sv_save_filename,0x40,DEFAULT_SAVE_NAME);
   }
   else {
-    Core_strcpy_truncate(sv_save_filename,0x40,param_3);
+    Core_strcpy_truncate(sv_save_filename,0x40,overrideFilename);
   }
   bVar1 = Com_IsAnyLocalServerRunning();
   if (bVar1) {
@@ -1030,7 +1030,7 @@ void __cdecl SV_LoadGameContinue(int param_1,int param_2,char *param_3)
     s_svCmdsSP_mapRestart = 0;
     s_svCmdsSP_loadScripts = 0;
     sv_save_filename[0] = bVar1;
-    if (param_2 != 0) {
+    if (missionfailed != 0) {
       SV_CmdsSP_RequestMapRestart(0);
       return;
     }
@@ -1054,12 +1054,12 @@ void __cdecl SV_LoadGameContinue_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *overrideFilename;
   
   iVar1 = SV_Cmd_Argc();
   if (1 < iVar1) {
-    pcVar2 = SV_Cmd_Argv(1);
-    SV_LoadGameContinue(0,0,pcVar2);
+    overrideFilename = SV_Cmd_Argv(1);
+    SV_LoadGameContinue(0,0,overrideFilename);
     return;
   }
   SV_LoadGameContinue(0,0,(char *)0x0);
@@ -1167,12 +1167,12 @@ void __cdecl SV_CmdsSP_ScriptLoadGameContinue_f(void)
 void __cdecl SV_ScriptProfile_f(void)
 
 {
-  scrContext_t *psVar1;
-  float fVar2;
+  scrContext_t *scrContext;
+  float minTime;
   
-  psVar1 = ScriptContext_Server();
-  fVar2 = SV_Cmd_ArgFloat(1);
-  Scr_DoProfile(psVar1,fVar2);
+  scrContext = ScriptContext_Server();
+  minTime = SV_Cmd_ArgFloat(1);
+  Scr_DoProfile(scrContext,minTime);
   return;
 }
 
@@ -1189,12 +1189,12 @@ void __cdecl SV_ScriptProfile_f(void)
 void __cdecl SV_ScriptBuiltin_f(void)
 
 {
-  scrContext_t *psVar1;
-  float fVar2;
+  scrContext_t *scrContext;
+  float minTime;
   
-  psVar1 = ScriptContext_Server();
-  fVar2 = SV_Cmd_ArgFloat(1);
-  Scr_DoProfileBuiltin(psVar1,fVar2);
+  scrContext = ScriptContext_Server();
+  minTime = SV_Cmd_ArgFloat(1);
+  Scr_DoProfileBuiltin(scrContext,minTime);
   return;
 }
 
@@ -1211,10 +1211,10 @@ void __cdecl SV_ScriptBuiltin_f(void)
 void __cdecl SV_ScriptProfileReset_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ScriptProfileTimesReset(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ScriptProfileTimesReset(scrContext);
   return;
 }
 
@@ -1231,10 +1231,10 @@ void __cdecl SV_ScriptProfileReset_f(void)
 void __cdecl SV_ScriptProfileFile_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_PrintScriptProfileTimesForScriptFile(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_PrintScriptProfileTimesForScriptFile(scrContext);
   return;
 }
 
@@ -1262,10 +1262,10 @@ void __cdecl SV_ScriptProfilePrintUsageReport_f(void)
 void __cdecl SV_ScriptProfilePrintUsageReportToBlackbox_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ScriptProfilePrintUsageReportToBlackBox(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext);
   return;
 }
 
@@ -1282,10 +1282,10 @@ void __cdecl SV_ScriptProfilePrintUsageReportToBlackbox_f(void)
 void __cdecl SV_ScriptProfileResetUsageReport_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ScriptProfileResetUsageReport(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ScriptProfileResetUsageReport(scrContext);
   return;
 }
 
@@ -1303,8 +1303,8 @@ void __cdecl Scr_PrintScriptFunctionNames_f(void)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
+  scrContext_t *scrContext;
+  char *scriptFileName;
   
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 2) {
@@ -1313,9 +1313,9 @@ void __cdecl Scr_PrintScriptFunctionNames_f(void)
               );
     return;
   }
-  psVar2 = ScriptContext_Server();
-  pcVar3 = SV_Cmd_Argv(1);
-  Scr_PrintScriptFunctionNames(psVar2,pcVar3);
+  scrContext = ScriptContext_Server();
+  scriptFileName = SV_Cmd_Argv(1);
+  Scr_PrintScriptFunctionNames(scrContext,scriptFileName);
   return;
 }
 
@@ -1409,11 +1409,11 @@ void __cdecl SV_SaveGameLastCommit_f(void)
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  int iVar3;
+  int controllerIndex;
   
   LVar2 = CL_GetOnlyLocalClientNum();
-  iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
-  GamerProfile_UpdateProfileAndSaveIfNeeded(iVar3);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LVar2);
+  GamerProfile_UpdateProfileAndSaveIfNeeded(controllerIndex);
   bVar1 = G_SaveMemorySP_WaitForWritesToComplete(0);
   LVar2 = CL_GetOnlyLocalClientNum();
   if (!bVar1) {
@@ -1432,7 +1432,7 @@ void __cdecl SV_SaveGameWriteLastCommittedSave_f(void)
 {
   bool bVar1;
   GSaveMemorySP *pGVar2;
-  SaveGame *pSVar3;
+  SaveGame *save;
   
   bVar1 = Com_IsAnyLocalServerRunning();
   if (!bVar1) {
@@ -1441,12 +1441,12 @@ void __cdecl SV_SaveGameWriteLastCommittedSave_f(void)
                        ASSERT_TYPE_ASSERT,"(Com_IsAnyLocalServerRunning())","%s");
   }
   pGVar2 = GSaveMemorySP::GetSaveMemorySP();
-  pSVar3 = pGVar2->committedGameSave;
+  save = pGVar2->committedGameSave;
   if ((pGVar2->committedGameSave->header).saveType != SAVE_TYPE_AUTOSAVE) {
-    pSVar3 = (SaveGame *)0x0;
+    save = (SaveGame *)0x0;
   }
-  if (pSVar3 != (SaveGame *)0x0) {
-    SaveMemory_WriteSaveToDeviceInternal(pSVar3);
+  if (save != (SaveGame *)0x0) {
+    SaveMemory_WriteSaveToDeviceInternal(save);
     return;
   }
   return;
@@ -1460,21 +1460,21 @@ void __cdecl SV_SaveGameWriteLastCommittedSave_f(void)
 void __cdecl SV_DumpProgressionData_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  DDLContext *pDVar3;
-  char *pcVar4;
-  int iVar5;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
+  DDLContext *buffer;
+  char *fileName;
+  int iVar1;
   
-  LVar1 = CL_GetOnlyLocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  iVar5 = 0;
+  clientNum = CL_GetOnlyLocalClientNum();
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+  iVar1 = 0;
   do {
-    pDVar3 = GamerProfile_GetDDLContext(iVar2,SP_PROGRESSION);
-    pcVar4 = va("DDL_DumpProfileDDLType%d.txt");
-    Com_DDL_WriteAsText(pDVar3,pcVar4,"");
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 3);
+    buffer = GamerProfile_GetDDLContext(controllerIndex,SP_PROGRESSION);
+    fileName = va("DDL_DumpProfileDDLType%d.txt");
+    Com_DDL_WriteAsText(buffer,fileName,"");
+    iVar1 = iVar1 + 1;
+  } while (iVar1 < 3);
   return;
 }
 

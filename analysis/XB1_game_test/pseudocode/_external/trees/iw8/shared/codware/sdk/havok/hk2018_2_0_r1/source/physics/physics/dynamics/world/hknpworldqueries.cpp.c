@@ -6,7 +6,7 @@
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::castRay(hknpWorld *this,hknpRayCastQuery *param_1,hknpCollisionQueryCollector *param_2)
+hknpWorld::castRay(hknpWorld *this,hknpRayCastQuery *query,hknpCollisionQueryCollector *collector)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -17,7 +17,7 @@ hknpWorld::castRay(hknpWorld *this,hknpRayCastQuery *param_1,hknpCollisionQueryC
     hkMonitorStream::timerBegin(this_00,"TtWorldCastRay");
   }
   phVar1 = (this->m_blockStreamAllocator).m_ptr;
-  (**(code **)(*(longlong *)phVar1 + 0x80))(phVar1,param_1,param_2,0);
+  (**(code **)(*(longlong *)phVar1 + 0x80))(phVar1,query,collector,0);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
@@ -32,8 +32,8 @@ hknpWorld::castRay(hknpWorld *this,hknpRayCastQuery *param_1,hknpCollisionQueryC
 
 void __thiscall
 hknpWorld::castShape
-          (hknpWorld *this,hknpShapeCastQuery *param_1,hkRotationImpl<float> *param_2,
-          hknpCollisionQueryCollector *param_3,hknpCollisionQueryCollector *param_4)
+          (hknpWorld *this,hknpShapeCastQuery *query,hkRotationImpl<float> *queryShapeOrientation,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -45,8 +45,9 @@ hknpWorld::castShape
   }
   phVar1 = (this->m_blockStreamAllocator).m_ptr;
   (**(code **)(*(longlong *)phVar1 + 0x88))
-            (phVar1,param_1,param_2,(this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0]
-             ,param_3,param_4,0);
+            (phVar1,query,queryShapeOrientation,
+             (this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0],collector,
+             startCollector,0);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
@@ -60,7 +61,7 @@ hknpWorld::castShape
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::queryPoint(hknpWorld *this,hknpPointQuery *param_1,hknpCollisionQueryCollector *param_2)
+hknpWorld::queryPoint(hknpWorld *this,hknpPointQuery *query,hknpCollisionQueryCollector *collector)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -72,7 +73,7 @@ hknpWorld::queryPoint(hknpWorld *this,hknpPointQuery *param_1,hknpCollisionQuery
   }
   phVar1 = (this->m_blockStreamAllocator).m_ptr;
   (**(code **)(*(longlong *)phVar1 + 0x90))
-            (phVar1,param_1,(this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0],param_2
+            (phVar1,query,(this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0],collector
             );
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -88,7 +89,7 @@ hknpWorld::queryPoint(hknpWorld *this,hknpPointQuery *param_1,hknpCollisionQuery
 
 AabbQuery * __thiscall
 hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
-          (AabbQuery *this,hknpAabbQuery *param_1,hkAabb24_16_24_Codec *param_2)
+          (AabbQuery *this,hknpAabbQuery *aabbQuery,hkAabb24_16_24_Codec *aabbCodec)
 
 {
   __m128i _Var1;
@@ -108,36 +109,36 @@ hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
   (this->m_filterData).m_materialId = (hknpMaterialId)0xffff;
   (this->m_filterData).m_collisionFilterInfo = 0;
   (this->m_filterData).m_userData = 0;
-  fVar6 = (param_2->m_bitOffset24).m_quad.m128_f32[0];
-  fVar7 = (param_2->m_bitOffset24).m_quad.m128_f32[1];
-  fVar8 = (param_2->m_bitOffset24).m_quad.m128_f32[2];
-  fVar9 = (param_2->m_bitOffset24).m_quad.m128_f32[3];
-  _Var1 = (param_2->m_packPermuteMask).m_quad;
-  _Var2 = (param_2->m_aabb24_16_24_iMax).m_quad;
+  fVar6 = (aabbCodec->m_bitOffset24).m_quad.m128_f32[0];
+  fVar7 = (aabbCodec->m_bitOffset24).m_quad.m128_f32[1];
+  fVar8 = (aabbCodec->m_bitOffset24).m_quad.m128_f32[2];
+  fVar9 = (aabbCodec->m_bitOffset24).m_quad.m128_f32[3];
+  _Var1 = (aabbCodec->m_packPermuteMask).m_quad;
+  _Var2 = (aabbCodec->m_aabb24_16_24_iMax).m_quad;
   auVar13._0_4_ =
-       (fVar6 + (param_1->m_aabb).m_min.m_quad.m128_f32[0]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[0];
+       (fVar6 + (aabbQuery->m_aabb).m_min.m_quad.m128_f32[0]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[0];
   auVar13._4_4_ =
-       (fVar7 + (param_1->m_aabb).m_min.m_quad.m128_f32[1]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[1];
+       (fVar7 + (aabbQuery->m_aabb).m_min.m_quad.m128_f32[1]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[1];
   auVar13._8_4_ =
-       (fVar8 + (param_1->m_aabb).m_min.m_quad.m128_f32[2]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[2];
+       (fVar8 + (aabbQuery->m_aabb).m_min.m_quad.m128_f32[2]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[2];
   auVar13._12_4_ =
-       (fVar9 + (param_1->m_aabb).m_min.m_quad.m128_f32[3]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[3];
+       (fVar9 + (aabbQuery->m_aabb).m_min.m_quad.m128_f32[3]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[3];
   auVar12._0_4_ =
-       (fVar6 + (param_1->m_aabb).m_max.m_quad.m128_f32[0]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[0];
+       (fVar6 + (aabbQuery->m_aabb).m_max.m_quad.m128_f32[0]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[0];
   auVar12._4_4_ =
-       (fVar7 + (param_1->m_aabb).m_max.m_quad.m128_f32[1]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[1];
+       (fVar7 + (aabbQuery->m_aabb).m_max.m_quad.m128_f32[1]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[1];
   auVar12._8_4_ =
-       (fVar8 + (param_1->m_aabb).m_max.m_quad.m128_f32[2]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[2];
+       (fVar8 + (aabbQuery->m_aabb).m_max.m_quad.m128_f32[2]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[2];
   auVar12._12_4_ =
-       (fVar9 + (param_1->m_aabb).m_max.m_quad.m128_f32[3]) *
-       (param_2->m_bitScale24).m_quad.m128_f32[3];
+       (fVar9 + (aabbQuery->m_aabb).m_max.m_quad.m128_f32[3]) *
+       (aabbCodec->m_bitScale24).m_quad.m128_f32[3];
   auVar4 = vcmpps_avx(_two31,auVar13,2);
   auVar5 = vcmpps_avx(_two31,auVar12,2);
   auVar10._0_4_ = (int)auVar13._0_4_;
@@ -156,11 +157,11 @@ hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
   auVar4 = vpshufb_avx(auVar4,(undefined1  [16])_Var1);
   hVar3 = (hkAabb24_16_24)vblendps_avx(auVar4,auVar10,3);
   this->m_aabb = hVar3;
-  this->m_broadPhaseFilterMask = *(uchar *)((longlong)&param_1->_padding_ + 4);
-  this->m_collisionFilter = (hknpCollisionFilter *)param_1->_padding_;
-  (this->m_filterData).m_materialId = *(hknpMaterialId *)&param_1->_padding_;
-  (this->m_filterData).m_collisionFilterInfo = *(uint *)((longlong)&param_1->_padding_ + 4);
-  (this->m_filterData).m_userData = param_1->_padding_;
+  this->m_broadPhaseFilterMask = *(uchar *)((longlong)&aabbQuery->_padding_ + 4);
+  this->m_collisionFilter = (hknpCollisionFilter *)aabbQuery->_padding_;
+  (this->m_filterData).m_materialId = *(hknpMaterialId *)&aabbQuery->_padding_;
+  (this->m_filterData).m_collisionFilterInfo = *(uint *)((longlong)&aabbQuery->_padding_ + 4);
+  (this->m_filterData).m_userData = aabbQuery->_padding_;
   return this;
 }
 
@@ -172,8 +173,8 @@ hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
 
 void __thiscall
 hknpWorld::getClosestPoints
-          (hknpWorld *this,hknpClosestPointsQuery *param_1,hkTransformf *param_2,
-          hknpCollisionQueryCollector *param_3)
+          (hknpWorld *this,hknpClosestPointsQuery *query,hkTransformf *queryShapeTransform,
+          hknpCollisionQueryCollector *collector)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -185,8 +186,8 @@ hknpWorld::getClosestPoints
   }
   phVar1 = (this->m_blockStreamAllocator).m_ptr;
   (**(code **)(*(longlong *)phVar1 + 0x98))
-            (phVar1,param_1,param_2,(this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0]
-             ,param_3);
+            (phVar1,query,queryShapeTransform,
+             (this->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i64[0],collector);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
@@ -198,18 +199,18 @@ hknpWorld::getClosestPoints
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setShapeTagCodec(hknpWorld *this,hknpShapeTagCodec *param_1)
+void __thiscall hknpWorld::setShapeTagCodec(hknpWorld *this,hknpShapeTagCodec *shapeTagCodec)
 
 {
-  if ((param_1 != (hknpShapeTagCodec *)0x0) ||
-     (param_1 = *(hknpShapeTagCodec **)&(this->m_dirtyQualities).field_0x8,
-     param_1 != (hknpShapeTagCodec *)0x0)) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if ((shapeTagCodec != (hknpShapeTagCodec *)0x0) ||
+     (shapeTagCodec = *(hknpShapeTagCodec **)&(this->m_dirtyQualities).field_0x8,
+     shapeTagCodec != (hknpShapeTagCodec *)0x0)) {
+    hkReferencedObject::addReference((hkReferencedObject *)shapeTagCodec);
   }
   if (*(hkReferencedObject **)&this->m_dirtyQualities != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(*(hkReferencedObject **)&this->m_dirtyQualities);
   }
-  *(hknpShapeTagCodec **)&this->m_dirtyQualities = param_1;
+  *(hknpShapeTagCodec **)&this->m_dirtyQualities = shapeTagCodec;
   return;
 }
 
@@ -223,8 +224,8 @@ void __thiscall hknpWorld::setShapeTagCodec(hknpWorld *this,hknpShapeTagCodec *p
 
 void __thiscall
 hknpWorld::queryAabb
-          (hknpWorld *this,hknpAabbQuery *param_1,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_2)
+          (hknpWorld *this,hknpAabbQuery *query,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -241,13 +242,13 @@ hknpWorld::queryAabb
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtWorldQueryAabb");
   }
-  bVar2 = hkAabb::isValid(&param_1->m_aabb);
+  bVar2 = hkAabb::isValid(&query->m_aabb);
   if (bVar2) {
     hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
-              (&local_268,param_1,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
+              (&local_268,query,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
     local_268.m_bodies = *(hknpBody **)&this->field_0x18;
     phVar1 = (this->m_blockStreamAllocator).m_ptr;
-    (**(code **)(*(longlong *)phVar1 + 0x70))(phVar1,&local_268,param_2);
+    (**(code **)(*(longlong *)phVar1 + 0x70))(phVar1,&local_268,hitsOut);
   }
   else {
     hkErrStream::hkErrStream((hkErrStream *)&local_288,local_228,0x200);
@@ -271,8 +272,8 @@ hknpWorld::queryAabb
 
 void __thiscall
 hknpWorld::queryAabbNmp
-          (hknpWorld *this,hknpAabbQuery *param_1,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_2,hkAabb *param_3)
+          (hknpWorld *this,hknpAabbQuery *query,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut,hkAabb *nmpOut)
 
 {
   hkBlockStreamAllocator *phVar1;
@@ -295,24 +296,24 @@ hknpWorld::queryAabbNmp
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtWorldQueryAabb");
   }
-  bVar3 = hkAabb::isValid(&param_1->m_aabb);
+  bVar3 = hkAabb::isValid(&query->m_aabb);
   if (bVar3) {
     hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
-              (&local_2a8,param_1,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
+              (&local_2a8,query,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
     local_2a8.m_bodies = *(hknpBody **)&this->field_0x18;
-    uVar2 = (param_1->m_aabb).m_min.m_quad.m128_u64[1];
-    (param_3->m_min).m_quad.m128_u64[0] = (param_1->m_aabb).m_min.m_quad.m128_u64[0];
-    (param_3->m_min).m_quad.m128_u64[1] = uVar2;
-    uVar2 = (param_1->m_aabb).m_max.m_quad.m128_u64[1];
-    (param_3->m_max).m_quad.m128_u64[0] = (param_1->m_aabb).m_max.m_quad.m128_u64[0];
-    (param_3->m_max).m_quad.m128_u64[1] = uVar2;
+    uVar2 = (query->m_aabb).m_min.m_quad.m128_u64[1];
+    (nmpOut->m_min).m_quad.m128_u64[0] = (query->m_aabb).m_min.m_quad.m128_u64[0];
+    (nmpOut->m_min).m_quad.m128_u64[1] = uVar2;
+    uVar2 = (query->m_aabb).m_max.m_quad.m128_u64[1];
+    (nmpOut->m_max).m_quad.m128_u64[0] = (query->m_aabb).m_max.m_quad.m128_u64[0];
+    (nmpOut->m_max).m_quad.m128_u64[1] = uVar2;
     phVar1 = (this->m_blockStreamAllocator).m_ptr;
-    local_268 = (param_1->m_aabb).m_min.m_quad.m128_u64[0];
-    uStack_260 = (param_1->m_aabb).m_min.m_quad.m128_u64[1];
-    uStack_258 = (param_1->m_aabb).m_max.m_quad.m128_u64[0];
-    uStack_250 = (param_1->m_aabb).m_max.m_quad.m128_u64[1];
-    local_2d8 = param_2;
-    (**(code **)(*(longlong *)phVar1 + 0x78))(phVar1,&local_2a8,&local_268,param_3);
+    local_268 = (query->m_aabb).m_min.m_quad.m128_u64[0];
+    uStack_260 = (query->m_aabb).m_min.m_quad.m128_u64[1];
+    uStack_258 = (query->m_aabb).m_max.m_quad.m128_u64[0];
+    uStack_250 = (query->m_aabb).m_max.m_quad.m128_u64[1];
+    local_2d8 = hitsOut;
+    (**(code **)(*(longlong *)phVar1 + 0x78))(phVar1,&local_2a8,&local_268,nmpOut);
   }
   else {
     hkErrStream::hkErrStream((hkErrStream *)&local_2c8,local_248,0x200);
@@ -335,7 +336,7 @@ hknpWorld::queryAabbNmp
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCollector *param_2)
+hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *query,hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -419,7 +420,7 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
   if (phVar9 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar9,"TtWorldQueryAabb");
   }
-  local_888._padding_ = (longlong)&param_1->m_aabb;
+  local_888._padding_ = (longlong)&query->m_aabb;
   bVar8 = hkAabb::isValid((hkAabb *)local_888._padding_);
   if (bVar8) {
     local_6e8 = local_6d8;
@@ -427,24 +428,24 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
     local_6e0 = 0;
     local_6dc = 0x80000100;
     hknpBroadPhase::AabbQuery::AabbQuery<hkAabb24_16_24_Codec>
-              (&local_7d8,param_1,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
+              (&local_7d8,query,(hkAabb24_16_24_Codec *)&this->m_spaceSplitter);
     local_7d8.m_bodies = *(hknpBody **)&this->field_0x18;
     phVar2 = (this->m_blockStreamAllocator).m_ptr;
     (**(code **)(*(longlong *)phVar2 + 0x70))(phVar2,&local_7d8,&local_6e8);
     lVar7 = local_888._padding_;
-    local_718 = param_1->_padding_;
-    lStack_710 = param_1->_padding_;
-    _Stack_708 = (param_1->m_aabb).m_min.m_quad;
+    local_718 = query->_padding_;
+    lStack_710 = query->_padding_;
+    _Stack_708 = (query->m_aabb).m_min.m_quad;
     lVar11 = (longlong)local_6e0;
     uVar20 = 0x3f8000003f800000;
     uVar21 = 0x3f8000003f800000;
     local_860 = (undefined1  [16])0x0;
-    local_738 = (longlong *)param_1->_padding_;
-    lStack_730 = param_1->_padding_;
-    lStack_728 = param_1->_padding_;
-    lStack_720 = param_1->_padding_;
-    local_6f8 = (param_1->m_aabb).m_max.m_quad;
-    local_8a8 = (param_2->m_hints).m_storage;
+    local_738 = (longlong *)query->_padding_;
+    lStack_730 = query->_padding_;
+    lStack_728 = query->_padding_;
+    lStack_720 = query->_padding_;
+    local_6f8 = (query->m_aabb).m_max.m_quad;
+    local_8a8 = (collector->m_hints).m_storage;
     uVar19 = 0;
     local_850 = (hkReferencedObject *)0x0;
     local_844 = 1;
@@ -453,7 +454,7 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
     local_828 = 0;
     local_808 = 0;
     local_804 = 0;
-    (param_2->m_hints).m_storage = local_8a8 | 8;
+    (collector->m_hints).m_storage = local_8a8 | 8;
     local_7e8._0_12_ = ZEXT812(0);
     local_7e8._12_4_ = 0;
     auVar22 = ZEXT1664(local_7e8);
@@ -466,7 +467,7 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
     if (0 < lVar11) {
       do {
         phVar9 = local_868;
-        if ((param_2->m_earlyOut).m_bool != '\0') break;
+        if ((collector->m_earlyOut).m_bool != '\0') break;
         auVar1 = *(undefined1 (*) [16])(((hkVector4f *)(lVar7 + 0x10))->m_quad).m128_f32;
         auVar12 = vsubps_avx(auVar1,(undefined1  [16])((hkVector4f *)lVar7)->m_quad);
         auVar18._0_4_ = auVar12._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
@@ -559,7 +560,7 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
           local_8c0 = local_838;
           local_8b0 = 0;
           local_8c8 = &local_898;
-          local_8b8 = param_2;
+          local_8b8 = collector;
           (**(code **)(*plVar3 + 200))(plVar3,local_860,&local_738,local_798);
         }
         else {
@@ -579,7 +580,7 @@ hknpWorld::queryAabb(hknpWorld *this,hknpAabbQuery *param_1,hknpCollisionQueryCo
         phVar9 = local_868;
       } while (lVar10 < lVar11);
     }
-    (param_2->m_hints).m_storage = local_8a8;
+    (collector->m_hints).m_storage = local_8a8;
     if (local_844 == 0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_860._8_8_);
       hkReferencedObject::removeReference(local_850);

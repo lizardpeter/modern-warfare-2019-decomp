@@ -15,7 +15,7 @@ bdAddrHandleRefWrapper::bdAddrHandleRefWrapper(bdAddrHandleRefWrapper *this)
 
 bdAddrHandleRefWrapper * __thiscall
 bdAddrHandleRefWrapper::bdAddrHandleRefWrapper
-          (bdAddrHandleRefWrapper *this,bdReference<bdAddrHandle> param_1)
+          (bdAddrHandleRefWrapper *this,bdReference<bdAddrHandle> handle)
 
 {
   int *piVar1;
@@ -23,25 +23,25 @@ bdAddrHandleRefWrapper::bdAddrHandleRefWrapper
   bdAddrHandle *pbVar3;
   undefined8 *puVar4;
   
-  pbVar3 = (bdAddrHandle *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdAddrHandle *)(handle.m_ptr)->_padding_;
   (this->m_handle).m_ptr = pbVar3;
   if (pbVar3 != (bdAddrHandle *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((handle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((handle.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(handle.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (handle.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -51,18 +51,18 @@ bdAddrHandleRefWrapper::bdAddrHandleRefWrapper
 // 143A93160  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandlerefwrapper.cpp:23)
 
 bool __thiscall
-bdAddrHandleRefWrapper::operator==(bdAddrHandleRefWrapper *this,bdAddrHandleRefWrapper *param_1)
+bdAddrHandleRefWrapper::operator==(bdAddrHandleRefWrapper *this,bdAddrHandleRefWrapper *other)
 
 {
   bdAddrHandle *this_00;
-  bdAddrHandle *pbVar1;
-  bool bVar2;
+  bdAddrHandle *other_00;
+  bool bVar1;
   
   this_00 = (this->m_handle).m_ptr;
   if ((this_00 != (bdAddrHandle *)0x0) &&
-     (pbVar1 = (param_1->m_handle).m_ptr, pbVar1 != (bdAddrHandle *)0x0)) {
-    bVar2 = bdAddrHandle::operator==(this_00,pbVar1);
-    return bVar2;
+     (other_00 = (other->m_handle).m_ptr, other_00 != (bdAddrHandle *)0x0)) {
+    bVar1 = bdAddrHandle::operator==(this_00,other_00);
+    return bVar1;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdAddrHandle",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddrhandlerefwrapper.cpp"
@@ -74,13 +74,13 @@ bdAddrHandleRefWrapper::operator==(bdAddrHandleRefWrapper *this,bdAddrHandleRefW
 // 143A93200  getHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandlerefwrapper.cpp:39)
 
 uint __thiscall
-bdAddrHandleRefWrapper::getHash(bdAddrHandleRefWrapper *this,bdAddrHandleRefWrapper *param_1)
+bdAddrHandleRefWrapper::getHash(bdAddrHandleRefWrapper *this,bdAddrHandleRefWrapper *addr)
 
 {
   uint uVar1;
   bdEndpointHashingClass local_res10 [24];
   
-  uVar1 = bdEndpointHashingClass::getHash(local_res10,&((param_1->m_handle).m_ptr)->m_endpoint);
+  uVar1 = bdEndpointHashingClass::getHash(local_res10,&((addr->m_handle).m_ptr)->m_endpoint);
   return uVar1;
 }
 

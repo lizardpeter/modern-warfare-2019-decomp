@@ -26,11 +26,11 @@ bdTeamShowcaseGetShowcasedFilesRequest::bdTeamShowcaseGetShowcasedFilesRequest
 
 void __thiscall
 bdTeamShowcaseGetShowcasedFilesRequest::init
-          (bdTeamShowcaseGetShowcasedFilesRequest *this,ulong64 param_1,ushort param_2)
+          (bdTeamShowcaseGetShowcasedFilesRequest *this,ulong64 teamID,ushort fileTypeTag)
 
 {
-  this->m_teamID = param_1;
-  this->m_fileTypeTag = param_2;
+  this->m_teamID = teamID;
+  this->m_fileTypeTag = fileTypeTag;
   return;
 }
 
@@ -39,14 +39,14 @@ bdTeamShowcaseGetShowcasedFilesRequest::init
 
 bool __thiscall
 bdTeamShowcaseGetShowcasedFilesRequest::serialize
-          (bdTeamShowcaseGetShowcasedFilesRequest *this,bdStructBufferSerializer *param_1)
+          (bdTeamShowcaseGetShowcasedFilesRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,1,this->m_teamID);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,1,this->m_teamID);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,2,this->m_fileTypeTag);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,2,this->m_fileTypeTag);
     if (bVar1) {
       return true;
     }
@@ -59,7 +59,7 @@ bdTeamShowcaseGetShowcasedFilesRequest::serialize
 
 bool __thiscall
 bdTeamShowcaseGetShowcasedFilesRequest::deserialize
-          (bdTeamShowcaseGetShowcasedFilesRequest *this,bdStructBufferDeserializer *param_1)
+          (bdTeamShowcaseGetShowcasedFilesRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -95,10 +95,10 @@ bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::bdTeamShowcaseGetTeamIDsByShowc
 
 void __thiscall
 bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::init
-          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,bdFileID *param_1)
+          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,bdFileID *fileID)
 
 {
-  this->m_fileID = param_1;
+  this->m_fileID = fileID;
   return;
 }
 
@@ -107,12 +107,13 @@ bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::init
 
 bool __thiscall
 bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::serialize
-          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,bdStructBufferSerializer *param_1)
+          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,
+          bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,1,this->m_fileID->m_fileID);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,1,this->m_fileID->m_fileID);
   return bVar1;
 }
 
@@ -121,8 +122,8 @@ bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::serialize
 
 bool __thiscall
 bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest::deserialize
-          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,bdStructBufferDeserializer *param_1
-          )
+          (bdTeamShowcaseGetTeamIDsByShowcasedFilesRequest *this,
+          bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

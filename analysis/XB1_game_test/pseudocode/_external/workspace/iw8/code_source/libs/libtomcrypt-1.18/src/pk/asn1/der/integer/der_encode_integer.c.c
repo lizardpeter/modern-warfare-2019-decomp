@@ -10,7 +10,7 @@
 // global ltc_mp 1566746c8 HighGlobal _func___cdecl_int_void_ptr_void_ptr_void_ptr * (8)
 // global ltc_mp 156674640 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl der_encode_integer(void *param_1,uchar *param_2,ulong *param_3)
+int __cdecl der_encode_integer(void *num,uchar *out,ulong *outlen)
 
 {
   bool bVar1;
@@ -27,57 +27,57 @@ int __cdecl der_encode_integer(void *param_1,uchar *param_2,ulong *param_3)
   uint local_res20 [2];
   void *local_28 [2];
   
-  iVar3 = der_length_integer(param_1,local_res20);
+  iVar3 = der_length_integer(num,local_res20);
   if (iVar3 == 0) {
-    if (*param_3 < local_res20[0]) {
-      *param_3 = local_res20[0];
+    if (*outlen < local_res20[0]) {
+      *outlen = local_res20[0];
       return 6;
     }
-    iVar3 = (*ltc_mp.compare_d)(param_1,0);
+    iVar3 = (*ltc_mp.compare_d)(num,0);
     if (iVar3 == -1) {
       bVar1 = false;
-      uVar4 = (*ltc_mp.count_bits)(param_1);
+      uVar4 = (*ltc_mp.count_bits)(num);
       uVar4 = (uVar4 - (uVar4 & 7)) + 8 >> 3;
-      iVar3 = (*ltc_mp.count_lsb_bits)(param_1);
-      iVar7 = (*ltc_mp.count_bits)(param_1);
-      if ((iVar3 + 1 == iVar7) && (uVar6 = (*ltc_mp.count_bits)(param_1), (uVar6 & 7) == 0)) {
+      iVar3 = (*ltc_mp.count_lsb_bits)(num);
+      iVar7 = (*ltc_mp.count_bits)(num);
+      if ((iVar3 + 1 == iVar7) && (uVar6 = (*ltc_mp.count_bits)(num), (uVar6 & 7) == 0)) {
         uVar4 = uVar4 - 1;
       }
     }
     else {
-      uVar4 = (*ltc_mp.count_bits)(param_1);
-      if (((uVar4 & 7) == 0) || (iVar3 = (*ltc_mp.compare_d)(param_1,0), iVar3 == 0)) {
+      uVar4 = (*ltc_mp.count_bits)(num);
+      if (((uVar4 & 7) == 0) || (iVar3 = (*ltc_mp.compare_d)(num,0), iVar3 == 0)) {
         bVar1 = true;
-        uVar5 = (*ltc_mp.unsigned_size)(param_1);
+        uVar5 = (*ltc_mp.unsigned_size)(num);
         uVar4 = uVar5 + 1;
       }
       else {
         bVar1 = false;
-        uVar4 = (*ltc_mp.unsigned_size)(param_1);
+        uVar4 = (*ltc_mp.unsigned_size)(num);
       }
     }
-    *param_2 = '\x02';
-    puVar9 = param_2 + 1;
+    *out = '\x02';
+    puVar9 = out + 1;
     if (0x7f < uVar4) {
       if (uVar4 < 0x100) {
         *puVar9 = 0x81;
-        puVar9 = param_2 + 2;
+        puVar9 = out + 2;
       }
       else {
         uVar2 = (uchar)(uVar4 >> 8);
         if (uVar4 < 0x10000) {
           *puVar9 = 0x82;
-          param_2[2] = uVar2;
-          puVar9 = param_2 + 3;
+          out[2] = uVar2;
+          puVar9 = out + 3;
         }
         else {
           if (0xffffff < uVar4) {
             return 0x10;
           }
           *puVar9 = 0x83;
-          param_2[2] = (uchar)(uVar4 >> 0x10);
-          param_2[3] = uVar2;
-          puVar9 = param_2 + 4;
+          out[2] = (uchar)(uVar4 >> 0x10);
+          out[3] = uVar2;
+          puVar9 = out + 4;
         }
       }
     }
@@ -87,36 +87,35 @@ int __cdecl der_encode_integer(void *param_1,uchar *param_2,ulong *param_3)
       *puVar10 = '\0';
       puVar10 = puVar9 + 2;
     }
-    iVar3 = (*ltc_mp.compare_d)(param_1,0);
+    iVar3 = (*ltc_mp.compare_d)(num,0);
     if (iVar3 == 1) {
-      iVar3 = (*ltc_mp.unsigned_write)(param_1,puVar10);
+      iVar3 = (*ltc_mp.unsigned_write)(num,puVar10);
       if (iVar3 != 0) {
         return iVar3;
       }
     }
     else {
-      iVar3 = (*ltc_mp.compare_d)(param_1,0);
+      iVar3 = (*ltc_mp.compare_d)(num,0);
       if (iVar3 != 0) {
         iVar3 = (*ltc_mp.init)(local_28);
         if (iVar3 == 0) {
-          uVar4 = (*ltc_mp.count_bits)(param_1);
+          uVar4 = (*ltc_mp.count_bits)(num);
           iVar11 = uVar4 - (uVar4 & 7);
           iVar3 = iVar11 + 8;
-          iVar7 = (*ltc_mp.count_lsb_bits)(param_1);
-          iVar8 = (*ltc_mp.count_bits)(param_1);
-          if ((iVar7 + 1 == iVar8) && (uVar4 = (*ltc_mp.count_bits)(param_1), (uVar4 & 7) == 0)) {
+          iVar7 = (*ltc_mp.count_lsb_bits)(num);
+          iVar8 = (*ltc_mp.count_bits)(num);
+          if ((iVar7 + 1 == iVar8) && (uVar4 = (*ltc_mp.count_bits)(num), (uVar4 & 7) == 0)) {
             iVar3 = iVar11;
           }
           iVar3 = (*ltc_mp.twoexpt)(local_28[0],iVar3);
-          if ((iVar3 == 0) && (iVar3 = (*ltc_mp.add)(local_28[0],param_1,local_28[0]), iVar3 == 0))
-          {
+          if ((iVar3 == 0) && (iVar3 = (*ltc_mp.add)(local_28[0],num,local_28[0]), iVar3 == 0)) {
             iVar3 = (*ltc_mp.unsigned_write)(local_28[0],puVar10);
             if (iVar3 != 0) {
               (*ltc_mp.deinit)(local_28[0]);
               return iVar3;
             }
             (*ltc_mp.deinit)(local_28[0]);
-            *param_3 = local_res20[0];
+            *outlen = local_res20[0];
             return 0;
           }
           (*ltc_mp.deinit)(local_28[0]);
@@ -124,7 +123,7 @@ int __cdecl der_encode_integer(void *param_1,uchar *param_2,ulong *param_3)
         return 0xd;
       }
     }
-    *param_3 = local_res20[0];
+    *outlen = local_res20[0];
     iVar3 = 0;
   }
   return iVar3;

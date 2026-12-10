@@ -2,7 +2,7 @@
 
 // 1437A64B0  tiger_compress  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/tiger.c:615)
 
-int __cdecl tiger_compress(Hash_state *param_1,uchar *param_2)
+int __cdecl tiger_compress(Hash_state *md,uchar *buf)
 
 {
   void *pvVar1;
@@ -19,49 +19,48 @@ int __cdecl tiger_compress(Hash_state *param_1,uchar *param_2)
   ulonglong uVar12;
   ulonglong uVar13;
   
-  pvVar1 = param_1->data;
-  uVar9 = (param_1->sha512).state[1] ^ *(ulonglong *)param_2;
-  uVar5 = *(ulonglong *)(param_2 + 0x38);
+  pvVar1 = md->data;
+  uVar9 = (md->sha512).state[1] ^ *(ulonglong *)buf;
+  uVar5 = *(ulonglong *)(buf + 0x38);
   uVar6 = (longlong)pvVar1 -
           (table[(uVar9 >> 0x30 & 0xff) + 0x300] ^ table[(uVar9 >> 0x20 & 0xff) + 0x200] ^
-           table[(uVar9 >> 0x10 & 0xff) + 0x100] ^ table[uVar9 & 0xff]) ^
-          *(ulonglong *)(param_2 + 8);
+           table[(uVar9 >> 0x10 & 0xff) + 0x100] ^ table[uVar9 & 0xff]) ^ *(ulonglong *)(buf + 8);
   uVar3 = ((table[(uVar9 >> 0x28 & 0xff) + 0x100] ^ table[(uVar9 >> 0x18 & 0xff) + 0x200] ^
-            table[(uVar9 >> 8 & 0xff) + 0x300] ^ table[uVar9 >> 0x38]) + (param_1->sha512).state[0])
-          * 5 - (table[(uVar6 >> 0x30 & 0xff) + 0x300] ^ table[(uVar6 >> 0x20 & 0xff) + 0x200] ^
-                 table[(uVar6 >> 0x10 & 0xff) + 0x100] ^ table[uVar6 & 0xff]) ^
-          *(ulonglong *)(param_2 + 0x10);
+            table[(uVar9 >> 8 & 0xff) + 0x300] ^ table[uVar9 >> 0x38]) + (md->sha512).state[0]) * 5
+          - (table[(uVar6 >> 0x30 & 0xff) + 0x300] ^ table[(uVar6 >> 0x20 & 0xff) + 0x200] ^
+             table[(uVar6 >> 0x10 & 0xff) + 0x100] ^ table[uVar6 & 0xff]) ^
+          *(ulonglong *)(buf + 0x10);
   uVar9 = (uVar9 + (table[(uVar6 >> 0x28 & 0xff) + 0x100] ^ table[(uVar6 >> 0x18 & 0xff) + 0x200] ^
                     table[(uVar6 >> 8 & 0xff) + 0x300] ^ table[uVar6 >> 0x38])) * 5 -
           (table[(uVar3 >> 0x30 & 0xff) + 0x300] ^ table[(uVar3 >> 0x20 & 0xff) + 0x200] ^
-           table[(uVar3 >> 0x10 & 0xff) + 0x100] ^ table[uVar3 & 0xff]) ^
-          *(ulonglong *)(param_2 + 0x18);
+           table[(uVar3 >> 0x10 & 0xff) + 0x100] ^ table[uVar3 & 0xff]) ^ *(ulonglong *)(buf + 0x18)
+  ;
   uVar6 = (uVar6 + (table[(uVar3 >> 0x28 & 0xff) + 0x100] ^ table[(uVar3 >> 0x18 & 0xff) + 0x200] ^
                     table[(uVar3 >> 8 & 0xff) + 0x300] ^ table[uVar3 >> 0x38])) * 5 -
           (table[(uVar9 >> 0x30 & 0xff) + 0x300] ^ table[(uVar9 >> 0x20 & 0xff) + 0x200] ^
-           table[(uVar9 >> 0x10 & 0xff) + 0x100] ^ table[uVar9 & 0xff]) ^
-          *(ulonglong *)(param_2 + 0x20);
+           table[(uVar9 >> 0x10 & 0xff) + 0x100] ^ table[uVar9 & 0xff]) ^ *(ulonglong *)(buf + 0x20)
+  ;
   uVar10 = (uVar3 + (table[(uVar9 >> 0x28 & 0xff) + 0x100] ^ table[(uVar9 >> 0x18 & 0xff) + 0x200] ^
                      table[(uVar9 >> 8 & 0xff) + 0x300] ^ table[uVar9 >> 0x38])) * 5 -
            (table[(uVar6 >> 0x30 & 0xff) + 0x300] ^ table[(uVar6 >> 0x20 & 0xff) + 0x200] ^
             table[(uVar6 >> 0x10 & 0xff) + 0x100] ^ table[uVar6 & 0xff]) ^
-           *(ulonglong *)(param_2 + 0x28);
+           *(ulonglong *)(buf + 0x28);
   uVar7 = (uVar9 + (table[(uVar6 >> 0x28 & 0xff) + 0x100] ^ table[(uVar6 >> 0x18 & 0xff) + 0x200] ^
                     table[(uVar6 >> 8 & 0xff) + 0x300] ^ table[uVar6 >> 0x38])) * 5 -
           (table[(uVar10 >> 0x30 & 0xff) + 0x300] ^ table[(uVar10 >> 0x20 & 0xff) + 0x200] ^
            table[(uVar10 >> 0x10 & 0xff) + 0x100] ^ table[uVar10 & 0xff]) ^
-          *(ulonglong *)(param_2 + 0x30);
+          *(ulonglong *)(buf + 0x30);
   uVar11 = (uVar6 + (table[(uVar10 >> 0x28 & 0xff) + 0x100] ^ table[(uVar10 >> 0x18 & 0xff) + 0x200]
                      ^ table[(uVar10 >> 8 & 0xff) + 0x300] ^ table[uVar10 >> 0x38])) * 5 -
            (table[(uVar7 >> 0x30 & 0xff) + 0x300] ^ table[(uVar7 >> 0x20 & 0xff) + 0x200] ^
             table[(uVar7 >> 0x10 & 0xff) + 0x100] ^ table[uVar7 & 0xff]) ^ uVar5;
-  uVar2 = *(ulonglong *)param_2 - (uVar5 ^ 0xa5a5a5a5a5a5a5a5);
-  uVar8 = uVar2 ^ *(ulonglong *)(param_2 + 8);
-  uVar9 = *(ulonglong *)(param_2 + 0x10) + uVar8;
-  uVar13 = *(ulonglong *)(param_2 + 0x18) - (~uVar8 << 0x13 ^ uVar9);
-  uVar4 = *(ulonglong *)(param_2 + 0x20) ^ uVar13;
-  uVar3 = *(ulonglong *)(param_2 + 0x28) + uVar4;
-  uVar6 = *(ulonglong *)(param_2 + 0x30) - (~uVar4 >> 0x17 ^ uVar3);
+  uVar2 = *(ulonglong *)buf - (uVar5 ^ 0xa5a5a5a5a5a5a5a5);
+  uVar8 = uVar2 ^ *(ulonglong *)(buf + 8);
+  uVar9 = *(ulonglong *)(buf + 0x10) + uVar8;
+  uVar13 = *(ulonglong *)(buf + 0x18) - (~uVar8 << 0x13 ^ uVar9);
+  uVar4 = *(ulonglong *)(buf + 0x20) ^ uVar13;
+  uVar3 = *(ulonglong *)(buf + 0x28) + uVar4;
+  uVar6 = *(ulonglong *)(buf + 0x30) - (~uVar4 >> 0x17 ^ uVar3);
   uVar5 = uVar5 ^ uVar6;
   uVar2 = uVar2 + uVar5;
   uVar8 = uVar8 - (~uVar5 << 0x13 ^ uVar2);
@@ -154,35 +153,35 @@ int __cdecl tiger_compress(Hash_state *param_1,uchar *param_2)
   uVar3 = table[(uVar2 >> 0x18 & 0xff) + 0x200];
   uVar6 = table[(uVar2 >> 8 & 0xff) + 0x300];
   uVar5 = table[uVar2 >> 0x38];
-  (param_1->sha512).state[1] =
-       (param_1->sha512).state[1] +
+  (md->sha512).state[1] =
+       (md->sha512).state[1] +
        ((uVar4 + (table[(uVar7 >> 0x28 & 0xff) + 0x100] ^ table[(uVar7 >> 0x18 & 0xff) + 0x200] ^
                   table[(uVar7 >> 8 & 0xff) + 0x300] ^ table[uVar7 >> 0x38])) * 9 -
        (table[(uVar2 >> 0x30 & 0xff) + 0x300] ^ table[(uVar2 >> 0x20 & 0xff) + 0x200] ^
         table[(uVar2 >> 0x10 & 0xff) + 0x100] ^ table[uVar2 & 0xff]));
-  (param_1->sha512).state[0] = uVar2 - (param_1->sha512).state[0];
-  (param_1->sha512).length = (ulonglong)pvVar1 ^ (uVar7 + (uVar9 ^ uVar3 ^ uVar6 ^ uVar5)) * 9;
+  (md->sha512).state[0] = uVar2 - (md->sha512).state[0];
+  (md->sha512).length = (ulonglong)pvVar1 ^ (uVar7 + (uVar9 ^ uVar3 ^ uVar6 ^ uVar5)) * 9;
   return 0;
 }
 
 
 // 1437A6210  tiger_init  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/tiger.c:657)
 
-int __cdecl tiger_init(Hash_state *param_1)
+int __cdecl tiger_init(Hash_state *md)
 
 {
-  param_1->data = (void *)0x123456789abcdef;
-  (param_1->sha512).state[0] = 0xfedcba9876543210;
-  (param_1->sha512).state[1] = 0xf096a5b4c3b2e187;
-  (param_1->sha256).state[6] = 0;
-  (param_1->sha512).state[2] = 0;
+  md->data = (void *)0x123456789abcdef;
+  (md->sha512).state[0] = 0xfedcba9876543210;
+  (md->sha512).state[1] = 0xf096a5b4c3b2e187;
+  (md->sha256).state[6] = 0;
+  (md->sha512).state[2] = 0;
   return 0;
 }
 
 
 // 1437A6250  tiger_process  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/tiger.c:674)
 
-int __cdecl tiger_process(Hash_state *param_1,uchar *param_2,ulong param_3)
+int __cdecl tiger_process(Hash_state *md,uchar *in,ulong inlen)
 
 {
   uint uVar1;
@@ -191,24 +190,24 @@ int __cdecl tiger_process(Hash_state *param_1,uchar *param_2,ulong param_3)
   uint uVar4;
   ulonglong uVar5;
   
-  uVar5 = (ulonglong)param_3;
-  if (0x40 < (param_1->sha256).state[6]) {
+  uVar5 = (ulonglong)inlen;
+  if (0x40 < (md->sha256).state[6]) {
     return 0x10;
   }
-  if ((param_1->sha512).state[2] <= uVar5 + (param_1->sha512).state[2]) {
+  if ((md->sha512).state[2] <= uVar5 + (md->sha512).state[2]) {
     do {
-      if (param_3 == 0) {
+      if (inlen == 0) {
         return 0;
       }
-      uVar1 = (param_1->sha256).state[6];
+      uVar1 = (md->sha256).state[6];
       uVar4 = (uint)uVar5;
       if ((uVar1 == 0) && (0x3f < uVar4)) {
-        iVar2 = tiger_compress(param_1,param_2);
+        iVar2 = tiger_compress(md,in);
         if (iVar2 != 0) {
           return iVar2;
         }
-        (param_1->sha512).state[2] = (param_1->sha512).state[2] + 0x200;
-        param_2 = param_2 + 0x40;
+        (md->sha512).state[2] = (md->sha512).state[2] + 0x200;
+        in = in + 0x40;
         uVar5 = (ulonglong)(uVar4 - 0x40);
       }
       else {
@@ -216,20 +215,20 @@ int __cdecl tiger_process(Hash_state *param_1,uchar *param_2,ulong param_3)
         if (0x40 - uVar1 <= uVar4) {
           uVar3 = 0x40 - uVar1;
         }
-        memcpy((void *)((ulonglong)uVar1 + 0x24 + (longlong)param_1),param_2,(ulonglong)uVar3);
-        (param_1->sha256).state[6] = (param_1->sha256).state[6] + uVar3;
-        param_2 = param_2 + uVar3;
+        memcpy((void *)((ulonglong)uVar1 + 0x24 + (longlong)md),in,(ulonglong)uVar3);
+        (md->sha256).state[6] = (md->sha256).state[6] + uVar3;
+        in = in + uVar3;
         uVar5 = (ulonglong)(uVar4 - uVar3);
-        if ((param_1->sha256).state[6] == 0x40) {
-          iVar2 = tiger_compress(param_1,(param_1->sha1).buf + 4);
+        if ((md->sha256).state[6] == 0x40) {
+          iVar2 = tiger_compress(md,(md->sha1).buf + 4);
           if (iVar2 != 0) {
             return iVar2;
           }
-          (param_1->sha512).state[2] = (param_1->sha512).state[2] + 0x200;
-          (param_1->sha256).state[6] = 0;
+          (md->sha512).state[2] = (md->sha512).state[2] + 0x200;
+          (md->sha256).state[6] = 0;
         }
       }
-      param_3 = (ulong)uVar5;
+      inlen = (ulong)uVar5;
     } while( true );
   }
   return 0x19;
@@ -238,41 +237,41 @@ int __cdecl tiger_process(Hash_state *param_1,uchar *param_2,ulong param_3)
 
 // 1437A63A0  tiger_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/tiger.c:683)
 
-int __cdecl tiger_done(Hash_state *param_1,uchar *param_2)
+int __cdecl tiger_done(Hash_state *md,uchar *out)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1->sha256).state[6];
+  uVar1 = (md->sha256).state[6];
   if (0x3f < uVar1) {
     return 0x10;
   }
-  (param_1->sha512).state[2] = (param_1->sha512).state[2] + (ulonglong)(uVar1 * 8);
-  param_1->dummy[(ulonglong)uVar1 + 0x24] = '\x01';
-  (param_1->sha256).state[6] = (param_1->sha256).state[6] + 1;
-  uVar1 = (param_1->sha256).state[6];
+  (md->sha512).state[2] = (md->sha512).state[2] + (ulonglong)(uVar1 * 8);
+  md->dummy[(ulonglong)uVar1 + 0x24] = '\x01';
+  (md->sha256).state[6] = (md->sha256).state[6] + 1;
+  uVar1 = (md->sha256).state[6];
   if (uVar1 < 0x39) {
     if (0x37 < uVar1) goto LAB_1437a6431;
   }
   else {
     while (uVar1 < 0x40) {
-      param_1->dummy[(ulonglong)uVar1 + 0x24] = '\0';
-      (param_1->sha256).state[6] = (param_1->sha256).state[6] + 1;
-      uVar1 = (param_1->sha256).state[6];
+      md->dummy[(ulonglong)uVar1 + 0x24] = '\0';
+      (md->sha256).state[6] = (md->sha256).state[6] + 1;
+      uVar1 = (md->sha256).state[6];
     }
-    tiger_compress(param_1,(param_1->sha1).buf + 4);
-    (param_1->sha256).state[6] = 0;
+    tiger_compress(md,(md->sha1).buf + 4);
+    (md->sha256).state[6] = 0;
   }
   do {
-    param_1->dummy[(ulonglong)(param_1->sha256).state[6] + 0x24] = '\0';
-    (param_1->sha256).state[6] = (param_1->sha256).state[6] + 1;
-  } while ((param_1->sha256).state[6] < 0x38);
+    md->dummy[(ulonglong)(md->sha256).state[6] + 0x24] = '\0';
+    (md->sha256).state[6] = (md->sha256).state[6] + 1;
+  } while ((md->sha256).state[6] < 0x38);
 LAB_1437a6431:
-  *(ulong64 *)(param_1->dummy + 0x5c) = (param_1->sha512).state[2];
-  tiger_compress(param_1,(param_1->sha1).buf + 4);
-  *(ulong64 *)param_2 = (param_1->sha512).length;
-  *(ulong64 *)(param_2 + 8) = (param_1->sha512).state[0];
-  *(ulong64 *)(param_2 + 0x10) = (param_1->sha512).state[1];
+  *(ulong64 *)(md->dummy + 0x5c) = (md->sha512).state[2];
+  tiger_compress(md,(md->sha1).buf + 4);
+  *(ulong64 *)out = (md->sha512).length;
+  *(ulong64 *)(out + 8) = (md->sha512).state[0];
+  *(ulong64 *)(out + 0x10) = (md->sha512).state[1];
   return 0;
 }
 

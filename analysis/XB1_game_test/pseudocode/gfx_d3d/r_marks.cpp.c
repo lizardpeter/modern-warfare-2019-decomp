@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 R_ChopWorldPolyBehindPlane
-          (int param_1,FxWorldMarkPoint *param_2,FxWorldMarkPoint *param_3,vec4_t *param_4)
+          (int inPointCount,FxWorldMarkPoint *inPoints,FxWorldMarkPoint *outPoints,vec4_t *plane)
 
 {
   float fVar1;
@@ -48,8 +48,8 @@ R_ChopWorldPolyBehindPlane
   ulonglong uVar14;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar12 = (longlong)param_1;
-  if (9 < param_1) {
+  lVar12 = (longlong)inPointCount;
+  if (9 < inPointCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"( ( inPointCount <= 3 + 6 ) )","( inPointCount ) = %i");
@@ -63,11 +63,11 @@ R_ChopWorldPolyBehindPlane
   local_e8[2] = 0;
   uVar6 = uVar9;
   if (3 < lVar12) {
-    fVar15 = param_4->v[1];
-    fVar1 = param_4->v[0];
-    fVar2 = param_4->v[3];
-    fVar3 = param_4->v[2];
-    pfVar7 = param_2[1].xyz.v + 2;
+    fVar15 = plane->v[1];
+    fVar1 = plane->v[0];
+    fVar2 = plane->v[3];
+    fVar3 = plane->v[2];
+    pfVar7 = inPoints[1].xyz.v + 2;
     iVar11 = (int)(lVar12 - 4U >> 2) * 4 + 4;
     do {
       fVar4 = (fVar1 * pfVar7[-8] + fVar15 * pfVar7[-7] + fVar3 * pfVar7[-6]) - fVar2;
@@ -155,12 +155,12 @@ R_ChopWorldPolyBehindPlane
     } while ((longlong)uVar6 < lVar12 + -3);
   }
   if ((longlong)uVar6 < lVar12) {
-    fVar15 = param_4->v[1];
-    fVar1 = param_4->v[0];
-    fVar2 = param_4->v[2];
-    fVar3 = param_4->v[3];
-    pfVar7 = param_2[uVar6].xyz.v + 2;
-    iVar11 = iVar11 + (param_1 - (int)uVar6);
+    fVar15 = plane->v[1];
+    fVar1 = plane->v[0];
+    fVar2 = plane->v[2];
+    fVar3 = plane->v[3];
+    pfVar7 = inPoints[uVar6].xyz.v + 2;
+    iVar11 = iVar11 + (inPointCount - (int)uVar6);
     do {
       fVar4 = (fVar1 * pfVar7[-2] + fVar15 * pfVar7[-1] + fVar2 * *pfVar7) - fVar3;
       local_b0[uVar6] = fVar4;
@@ -192,11 +192,11 @@ R_ChopWorldPolyBehindPlane
     iVar8 = 0;
   }
   else if (local_e8[1] == 0) {
-    memmove(param_3,param_2,lVar12 * 0x18);
-    iVar8 = param_1;
+    memmove(outPoints,inPoints,lVar12 * 0x18);
+    iVar8 = inPointCount;
   }
-  else if (0 < param_1) {
-    pfVar7 = (param_2->vertWeights).v + 2;
+  else if (0 < inPointCount) {
+    pfVar7 = (inPoints->vertWeights).v + 2;
     uVar6 = uVar9;
     uVar14 = uVar9;
     do {
@@ -208,11 +208,11 @@ R_ChopWorldPolyBehindPlane
                              ASSERT_TYPE_ASSERT,"( ( outPointCount < 3 + 6 ) )",
                              "( outPointCount ) = %i");
         }
-        *(undefined1 (*) [16])param_3 = *(undefined1 (*) [16])(pfVar7 + -5);
-        *(undefined8 *)((longlong)&param_3->vertWeights + 4) = *(undefined8 *)(pfVar7 + -1);
+        *(undefined1 (*) [16])outPoints = *(undefined1 (*) [16])(pfVar7 + -5);
+        *(undefined8 *)((longlong)&outPoints->vertWeights + 4) = *(undefined8 *)(pfVar7 + -1);
 LAB_1422db6f2:
         uVar9 = (ulonglong)(iVar8 + 1);
-        param_3 = param_3 + 1;
+        outPoints = outPoints + 1;
       }
       else {
         if (*(int *)((longlong)local_d8 + uVar6) == 0) {
@@ -222,10 +222,10 @@ LAB_1422db6f2:
                                ASSERT_TYPE_ASSERT,"( ( outPointCount < 3 + 6 ) )",
                                "( outPointCount ) = %i");
           }
-          *(undefined1 (*) [16])param_3 = *(undefined1 (*) [16])(pfVar7 + -5);
+          *(undefined1 (*) [16])outPoints = *(undefined1 (*) [16])(pfVar7 + -5);
           uVar9 = (ulonglong)(iVar8 + 1);
-          *(undefined8 *)((longlong)&param_3->vertWeights + 4) = *(undefined8 *)(pfVar7 + -1);
-          param_3 = param_3 + 1;
+          *(undefined8 *)((longlong)&outPoints->vertWeights + 4) = *(undefined8 *)(pfVar7 + -1);
+          outPoints = outPoints + 1;
         }
         iVar8 = (int)uVar9;
         iVar11 = *(int *)((longlong)local_d8 + uVar6 + 4);
@@ -245,17 +245,17 @@ LAB_1422db6f2:
                                "( ( dists[pointIndex] != dists[pointIndex + 1] ) )",
                                "( dists[pointIndex] ) = %g");
           }
-          iVar11 = ((int)uVar14 + 1) % param_1;
+          iVar11 = ((int)uVar14 + 1) % inPointCount;
           fVar15 = fVar15 / (fVar15 - fVar1);
-          (param_3->xyz).v[0] = (param_2[iVar11].xyz.v[0] - pfVar7[-5]) * fVar15 + pfVar7[-5];
-          (param_3->xyz).v[1] = (param_2[iVar11].xyz.v[1] - pfVar7[-4]) * fVar15 + pfVar7[-4];
-          (param_3->xyz).v[2] = (param_2[iVar11].xyz.v[2] - pfVar7[-3]) * fVar15 + pfVar7[-3];
-          (param_3->vertWeights).v[0] =
-               (param_2[iVar11].vertWeights.v[0] - pfVar7[-2]) * fVar15 + pfVar7[-2];
-          *(float *)((longlong)&param_3->vertWeights + 4) =
-               (param_2[iVar11].vertWeights.v[1] - pfVar7[-1]) * fVar15 + pfVar7[-1];
-          (param_3->vertWeights).v[2] =
-               (param_2[iVar11].vertWeights.v[2] - *pfVar7) * fVar15 + *pfVar7;
+          (outPoints->xyz).v[0] = (inPoints[iVar11].xyz.v[0] - pfVar7[-5]) * fVar15 + pfVar7[-5];
+          (outPoints->xyz).v[1] = (inPoints[iVar11].xyz.v[1] - pfVar7[-4]) * fVar15 + pfVar7[-4];
+          (outPoints->xyz).v[2] = (inPoints[iVar11].xyz.v[2] - pfVar7[-3]) * fVar15 + pfVar7[-3];
+          (outPoints->vertWeights).v[0] =
+               (inPoints[iVar11].vertWeights.v[0] - pfVar7[-2]) * fVar15 + pfVar7[-2];
+          *(float *)((longlong)&outPoints->vertWeights + 4) =
+               (inPoints[iVar11].vertWeights.v[1] - pfVar7[-1]) * fVar15 + pfVar7[-1];
+          (outPoints->vertWeights).v[2] =
+               (inPoints[iVar11].vertWeights.v[2] - *pfVar7) * fVar15 + *pfVar7;
           goto LAB_1422db6f2;
         }
       }
@@ -264,7 +264,7 @@ LAB_1422db6f2:
       uVar14 = (ulonglong)uVar13;
       uVar6 = uVar6 + 4;
       pfVar7 = pfVar7 + 6;
-    } while ((int)uVar13 < param_1);
+    } while ((int)uVar13 < inPointCount);
   }
   return iVar8;
 }
@@ -290,16 +290,17 @@ LAB_1422db6f2:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_AllowMarks(int param_1,void *param_2)
+int __cdecl R_AllowMarks(int surfIndex,void *markMaterialAsVoid)
 
 {
-  return (byte)~(byte)((((rgp.world)->surfaces).surfaces[param_1].material)->surfaceFlags >> 5) & 1;
+  return (byte)~(byte)((((rgp.world)->surfaces).surfaces[surfIndex].material)->surfaceFlags >> 5) &
+         1;
 }
 
 
 // 1422DB150  R_AllowSmodelMarks  (gfx_d3d/r_marks.cpp:147)
 
-int __cdecl R_AllowSmodelMarks(int param_1,void *param_2)
+int __cdecl R_AllowSmodelMarks(int smodelIndex,void *unusedContext)
 
 {
   return 1;
@@ -308,8 +309,7 @@ int __cdecl R_AllowSmodelMarks(int param_1,void *param_2)
 
 // 1422DB8D0  R_GetMarkFragmentClipPlanes  (gfx_d3d/r_marks.cpp:153)
 
-void __cdecl
-R_GetMarkFragmentClipPlanes(Sphere *param_1,tmat33_t<vec3_t> *param_2,vec4_t (*param_3) [6])
+void __cdecl R_GetMarkFragmentClipPlanes(Sphere *sphere,tmat33_t<vec3_t> *axis,vec4_t (*planes) [6])
 
 {
   float fVar1;
@@ -319,7 +319,7 @@ R_GetMarkFragmentClipPlanes(Sphere *param_1,tmat33_t<vec3_t> *param_2,vec4_t (*p
   float *pfVar5;
   
   uVar4 = 0;
-  pfVar5 = (param_2->_s_1).row0.v + 2;
+  pfVar5 = (axis->_s_1).row0.v + 2;
   while( true ) {
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -329,25 +329,25 @@ R_GetMarkFragmentClipPlanes(Sphere *param_1,tmat33_t<vec3_t> *param_2,vec4_t (*p
                          "idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
     }
     fVar1 = pfVar5[-2];
-    *(float *)param_3 = fVar1;
+    *(float *)planes = fVar1;
     fVar2 = pfVar5[-1];
-    *(float *)((longlong)param_3 + 4) = fVar2;
+    *(float *)((longlong)planes + 4) = fVar2;
     fVar3 = *pfVar5;
-    *(float *)((longlong)param_3 + 8) = fVar3;
-    *(float *)((longlong)param_3 + 0xc) =
-         (fVar2 * (param_1->origin).v[1] + fVar1 * (param_1->origin).v[0] +
-         fVar3 * (param_1->origin).v[2]) - param_1->radius;
+    *(float *)((longlong)planes + 8) = fVar3;
+    *(float *)((longlong)planes + 0xc) =
+         (fVar2 * (sphere->origin).v[1] + fVar1 * (sphere->origin).v[0] +
+         fVar3 * (sphere->origin).v[2]) - sphere->radius;
     if (2 < uVar4) break;
     fVar1 = pfVar5[-2];
-    ((vec4_t *)((longlong)param_3 + 0x10))->v[0] = -fVar1;
+    ((vec4_t *)((longlong)planes + 0x10))->v[0] = -fVar1;
     fVar2 = pfVar5[-1];
-    *(float *)((longlong)param_3 + 0x14) = -fVar2;
+    *(float *)((longlong)planes + 0x14) = -fVar2;
     fVar3 = *pfVar5;
-    *(float *)((longlong)param_3 + 0x18) = -fVar3;
-    *(float *)((longlong)param_3 + 0x1c) =
-         (-fVar2 * (param_1->origin).v[1] + -fVar1 * (param_1->origin).v[0] +
-         -fVar3 * (param_1->origin).v[2]) - param_1->radius;
-    param_3 = (vec4_t (*) [6])((longlong)param_3 + 0x20);
+    *(float *)((longlong)planes + 0x18) = -fVar3;
+    *(float *)((longlong)planes + 0x1c) =
+         (-fVar2 * (sphere->origin).v[1] + -fVar1 * (sphere->origin).v[0] +
+         -fVar3 * (sphere->origin).v[2]) - sphere->radius;
+    planes = (vec4_t (*) [6])((longlong)planes + 0x20);
     uVar4 = uVar4 + 1;
     pfVar5 = pfVar5 + 3;
     if (2 < (int)uVar4) {
@@ -396,8 +396,8 @@ R_GetMarkFragmentClipPlanes(Sphere *param_1,tmat33_t<vec3_t> *param_2,vec4_t (*p
 
 bool __cdecl
 R_MarkFragments_BrushSurface
-          (MarkInfo *param_1,GfxMarkContext *param_2,vec4_t *param_3,vec3_t *param_4,
-          GfxSurface *param_5)
+          (MarkInfo *markInfo,GfxMarkContext *markContext,vec4_t *clipPlanes,vec3_t *markDir,
+          GfxSurface *surface)
 
 {
   ushort uVar1;
@@ -408,19 +408,19 @@ R_MarkFragments_BrushSurface
   float fVar6;
   float fVar7;
   float fVar8;
-  int iVar9;
+  int inPointCount;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  float *pfVar14;
-  ushort *puVar15;
-  uint uVar16;
-  ushort *puVar17;
-  uint uVar18;
-  int iVar19;
+  longlong lVar12;
+  float *pfVar13;
+  ushort *puVar14;
+  uint uVar15;
+  ushort *puVar16;
+  uint uVar17;
+  int iVar18;
+  float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_2b8 [32];
   undefined1 local_258 [432];
   ulonglong local_a8;
@@ -431,7 +431,7 @@ R_MarkFragments_BrushSurface
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  uVar1 = param_5->transientZone;
+  uVar1 = surface->transientZone;
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf,
@@ -445,7 +445,7 @@ R_MarkFragments_BrushSurface
   }
   if (((frontEndDataOut->transientVisibility).array[uVar1 >> 5] &
       0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
-    if ((frontEndDataOut->transientDrawContext).zoneCount <= (uint)param_5->transientZone) {
+    if ((frontEndDataOut->transientDrawContext).zoneCount <= (uint)surface->transientZone) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x2a,
                          ASSERT_TYPE_ASSERT,
@@ -454,113 +454,114 @@ R_MarkFragments_BrushSurface
                          "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                         );
     }
-    pGVar3 = (frontEndDataOut->transientDrawContext).drawVertsPtr[param_5->transientZone];
+    pGVar3 = (frontEndDataOut->transientDrawContext).drawVertsPtr[surface->transientZone];
     if (pGVar3 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0xe8,
                          ASSERT_TYPE_ASSERT,"(worldDrawVerts)","%s");
     }
-    uVar1 = (param_5->tris).triCount;
-    uVar2 = (param_5->tris).posOffset;
+    uVar1 = (surface->tris).triCount;
+    uVar2 = (surface->tris).posOffset;
     puVar4 = pGVar3->posData;
-    if (pGVar3->indexCount < (uint)uVar1 + (uint)uVar1 * 2 + (param_5->tris).baseIndex) {
+    if (pGVar3->indexCount < (uint)uVar1 + (uint)uVar1 * 2 + (surface->tris).baseIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0xeb,
                          ASSERT_TYPE_ASSERT,
                          "( triSurf->baseIndex + 3 * triSurf->triCount ) <= ( worldDrawVerts->indexCount )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    iVar19 = 0;
-    puVar15 = pGVar3->indices + (param_5->tris).baseIndex;
-    if ((param_5->tris).triCount != 0) {
-      fVar20 = 0.0076;
-      fVar21 = 0.0;
+    iVar18 = 0;
+    puVar14 = pGVar3->indices + (surface->tris).baseIndex;
+    if ((surface->tris).triCount != 0) {
+      fVar19 = 0.0076;
+      fVar20 = 0.0;
       do {
-        uVar16 = 0;
-        uVar10 = (ulonglong)puVar15[2];
-        uVar11 = (ulonglong)puVar15[1];
-        uVar12 = (ulonglong)*puVar15;
-        fVar6 = (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2 + 4) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4)) -
-                (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2 + 8) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8));
-        fVar7 = (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2 + 8) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8)) -
-                (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2));
-        fVar8 = (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2)) -
-                (*(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2)) *
-                (*(float *)(puVar4 + uVar12 * 0xc + (ulonglong)uVar2 + 4) -
-                *(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4));
-        fVar5 = fVar7 * param_4->v[1] + fVar6 * param_4->v[0] + fVar8 * param_4->v[2];
-        if ((fVar21 <= fVar5) &&
-           ((fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8) * fVar20 <= fVar5 * fVar5)) {
-          pfVar14 = (((FxWorldMarkPoint *)local_258)->xyz).v + 2;
-          puVar17 = puVar15;
-          uVar18 = uVar16;
+        uVar15 = 0;
+        uVar9 = (ulonglong)puVar14[2];
+        uVar10 = (ulonglong)puVar14[1];
+        uVar11 = (ulonglong)*puVar14;
+        fVar6 = (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 8) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4)) -
+                (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 4) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8));
+        fVar7 = (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 8) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8)) -
+                (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 8) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2));
+        fVar8 = (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 4) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2)) -
+                (*(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2)) *
+                (*(float *)(puVar4 + uVar11 * 0xc + (ulonglong)uVar2 + 4) -
+                *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4));
+        fVar5 = fVar7 * markDir->v[1] + fVar6 * markDir->v[0] + fVar8 * markDir->v[2];
+        if ((fVar20 <= fVar5) &&
+           ((fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8) * fVar19 <= fVar5 * fVar5)) {
+          pfVar13 = (((FxWorldMarkPoint *)local_258)->xyz).v + 2;
+          puVar16 = puVar14;
+          uVar17 = uVar15;
           do {
-            uVar10 = (ulonglong)*puVar17;
-            pfVar14[-2] = *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2);
-            pfVar14[-1] = *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 4);
-            *pfVar14 = *(float *)(puVar4 + uVar10 * 0xc + (ulonglong)uVar2 + 8);
-            pfVar14[1] = 0.0;
-            pfVar14[2] = 0.0;
-            pfVar14[3] = 0.0;
-            if (2 < uVar18) {
+            uVar9 = (ulonglong)*puVar16;
+            pfVar13[-2] = *(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2);
+            pfVar13[-1] = *(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 4);
+            *pfVar13 = *(float *)(puVar4 + uVar9 * 0xc + (ulonglong)uVar2 + 8);
+            pfVar13[1] = 0.0;
+            pfVar13[2] = 0.0;
+            pfVar13[3] = 0.0;
+            if (2 < uVar17) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            lVar13 = (longlong)(int)uVar18;
-            puVar17 = puVar17 + 1;
-            uVar18 = uVar18 + 1;
-            pfVar14[lVar13 + 1] = 1.0;
-            pfVar14 = pfVar14 + 6;
-          } while (uVar18 < 3);
-          iVar9 = 3;
-          uVar18 = uVar16;
+            lVar12 = (longlong)(int)uVar17;
+            puVar16 = puVar16 + 1;
+            uVar17 = uVar17 + 1;
+            pfVar13[lVar12 + 1] = 1.0;
+            pfVar13 = pfVar13 + 6;
+          } while (uVar17 < 3);
+          inPointCount = 3;
+          uVar17 = uVar15;
           do {
-            lVar13 = 0;
-            if (uVar16 == 0) {
-              lVar13 = 0xd8;
+            lVar12 = 0;
+            if (uVar15 == 0) {
+              lVar12 = 0xd8;
             }
-            iVar9 = R_ChopWorldPolyBehindPlane
-                              (iVar9,(FxWorldMarkPoint *)local_258 + (longlong)(int)uVar16 * 9,
-                               (FxWorldMarkPoint *)
-                               ((longlong)&((FxWorldMarkPoint *)local_258)->xyz + lVar13),
-                               param_3 + (int)uVar18);
-            if (iVar9 == 0) goto LAB_1422dc820;
-            if (9 < iVar9) {
+            inPointCount = R_ChopWorldPolyBehindPlane
+                                     (inPointCount,
+                                      (FxWorldMarkPoint *)local_258 + (longlong)(int)uVar15 * 9,
+                                      (FxWorldMarkPoint *)
+                                      ((longlong)&((FxWorldMarkPoint *)local_258)->xyz + lVar12),
+                                      clipPlanes + (int)uVar17);
+            if (inPointCount == 0) goto LAB_1422dc820;
+            if (9 < inPointCount) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0xfd,
                                  ASSERT_TYPE_ASSERT,"( ( fragmentPointCount <= 3 + 6 ) )",
                                  "( fragmentPointCount ) = %i");
             }
-            uVar16 = uVar16 ^ 1;
-            uVar18 = uVar18 + 1;
-          } while ((int)uVar18 < 6);
-          if (3 < iVar9) {
+            uVar15 = uVar15 ^ 1;
+            uVar17 = uVar17 + 1;
+          } while ((int)uVar17 < 6);
+          if (3 < inPointCount) {
             return true;
           }
         }
 LAB_1422dc820:
-        iVar19 = iVar19 + 1;
-        puVar15 = puVar15 + 3;
-      } while (iVar19 < (int)(uint)(param_5->tris).triCount);
+        iVar18 = iVar18 + 1;
+        puVar14 = puVar14 + 3;
+      } while (iVar18 < (int)(uint)(surface->tris).triCount);
     }
   }
   return false;
@@ -590,32 +591,32 @@ LAB_1422dc820:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_Glass(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_Glass(MarkInfo *markInfo)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
-  uchar auVar2 [2];
+  tmat33_t<vec3_t> *normal;
+  uchar auVar1 [2];
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  bool bVar10;
-  ulonglong uVar11;
-  Material *pMVar12;
+  bool bVar9;
+  ulonglong uVar10;
+  Material *pMVar11;
+  ulonglong uVar12;
   ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  int iVar17;
-  float *pfVar18;
-  ushort *puVar19;
-  uint uVar20;
-  int iVar21;
-  float fVar22;
-  float fVar23;
+  longlong lVar15;
+  int inPointCount;
+  float *pfVar16;
+  ushort *puVar17;
+  uint uVar18;
+  int iVar19;
+  float fVar20;
+  float fVar21;
   undefined1 auStackY_1088 [32];
   uint local_1048;
   uint local_1044;
@@ -631,21 +632,21 @@ bool __cdecl R_MarkFragments_Glass(MarkInfo *param_1)
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1088;
   local_1038.modelType = '\x06';
-  bVar10 = FX_GlassPiecesInSphere(&param_1->collInfo->sphere,local_e8,0x20,local_1040);
-  if (bVar10) {
-    uVar11 = 0;
+  bVar9 = FX_GlassPiecesInSphere(&markInfo->collInfo->sphere,local_e8,0x20,local_1040);
+  if (bVar9) {
+    uVar10 = 0;
     local_1044 = 0;
     if (local_1040[0] != 0) {
-      fVar22 = 0.0076;
-      fVar23 = 0.0;
+      fVar20 = 0.0076;
+      fVar21 = 0.0;
       do {
-        auVar2 = *(uchar (*) [2])(local_e8 + uVar11);
-        pMVar12 = FX_GlassPieceMaterial((uint)(ushort)auVar2);
-        if ((~(byte)(pMVar12->surfaceFlags >> 5) & 1) != 0) {
-          ptVar1 = &param_1->axis;
-          bVar10 = FX_GlassTrisInPiece((uint)(ushort)auVar2,ptVar1->m,local_e68,0x40,
-                                       (vec3_t *)local_ce8,0x100,&local_1048,local_1030);
-          if (!bVar10) goto LAB_1422de6c5;
+        auVar1 = *(uchar (*) [2])(local_e8 + uVar10);
+        pMVar11 = FX_GlassPieceMaterial((uint)(ushort)auVar1);
+        if ((~(byte)(pMVar11->surfaceFlags >> 5) & 1) != 0) {
+          normal = &markInfo->axis;
+          bVar9 = FX_GlassTrisInPiece((uint)(ushort)auVar1,normal->m,local_e68,0x40,
+                                      (vec3_t *)local_ce8,0x100,&local_1048,local_1030);
+          if (!bVar9) goto LAB_1422de6c5;
           if (0x40 < local_1048) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x17e,
@@ -660,104 +661,105 @@ bool __cdecl R_MarkFragments_Glass(MarkInfo *param_1)
                                "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_GLASS)",
                                "%s");
           }
-          uVar11 = 0;
-          local_1038.typeSpecificIndex._0_2_ = auVar2;
+          uVar10 = 0;
+          local_1038.typeSpecificIndex._0_2_ = auVar1;
           if (local_1048 != 0) {
             do {
-              uVar13 = (ulonglong)local_e68[uVar11].indices[2];
-              puVar19 = local_e68[uVar11].indices;
-              uVar14 = (ulonglong)local_e68[uVar11].indices[1];
-              uVar15 = (ulonglong)*puVar19;
-              fVar3 = *(float *)(local_ce8 + uVar15 * 0xc) - *(float *)(local_ce8 + uVar14 * 0xc);
-              fVar4 = afStack_ce0[uVar15 * 3 + -1] - afStack_ce0[uVar14 * 3 + -1];
-              fVar5 = afStack_ce0[uVar15 * 3] - afStack_ce0[uVar14 * 3];
-              fVar6 = *(float *)(local_ce8 + uVar13 * 0xc) - *(float *)(local_ce8 + uVar14 * 0xc);
-              fVar7 = afStack_ce0[uVar13 * 3 + -1] - afStack_ce0[uVar14 * 3 + -1];
-              fVar8 = afStack_ce0[uVar13 * 3] - afStack_ce0[uVar14 * 3];
-              fVar9 = fVar8 * fVar4 - fVar7 * fVar5;
-              fVar5 = fVar6 * fVar5 - fVar8 * fVar3;
-              fVar4 = fVar7 * fVar3 - fVar6 * fVar4;
-              fVar3 = fVar5 * *(float *)((longlong)&param_1->axis + 4) + fVar9 * *(float *)ptVar1 +
-                      fVar4 * *(float *)((longlong)&param_1->axis + 8);
-              if ((fVar23 <= fVar3) &&
-                 ((fVar5 * fVar5 + fVar9 * fVar9 + fVar4 * fVar4) * fVar22 <= fVar3 * fVar3)) {
-                uVar20 = 0;
-                pfVar18 = (float *)((longlong)local_1018[0].xyz.v + 8);
+              uVar12 = (ulonglong)local_e68[uVar10].indices[2];
+              puVar17 = local_e68[uVar10].indices;
+              uVar13 = (ulonglong)local_e68[uVar10].indices[1];
+              uVar14 = (ulonglong)*puVar17;
+              fVar2 = *(float *)(local_ce8 + uVar14 * 0xc) - *(float *)(local_ce8 + uVar13 * 0xc);
+              fVar3 = afStack_ce0[uVar14 * 3 + -1] - afStack_ce0[uVar13 * 3 + -1];
+              fVar4 = afStack_ce0[uVar14 * 3] - afStack_ce0[uVar13 * 3];
+              fVar5 = *(float *)(local_ce8 + uVar12 * 0xc) - *(float *)(local_ce8 + uVar13 * 0xc);
+              fVar6 = afStack_ce0[uVar12 * 3 + -1] - afStack_ce0[uVar13 * 3 + -1];
+              fVar7 = afStack_ce0[uVar12 * 3] - afStack_ce0[uVar13 * 3];
+              fVar8 = fVar7 * fVar3 - fVar6 * fVar4;
+              fVar4 = fVar5 * fVar4 - fVar7 * fVar2;
+              fVar3 = fVar6 * fVar2 - fVar5 * fVar3;
+              fVar2 = fVar4 * *(float *)((longlong)&markInfo->axis + 4) + fVar8 * *(float *)normal +
+                      fVar3 * *(float *)((longlong)&markInfo->axis + 8);
+              if ((fVar21 <= fVar2) &&
+                 ((fVar4 * fVar4 + fVar8 * fVar8 + fVar3 * fVar3) * fVar20 <= fVar2 * fVar2)) {
+                uVar18 = 0;
+                pfVar16 = (float *)((longlong)local_1018[0].xyz.v + 8);
                 do {
-                  uVar13 = (ulonglong)*puVar19;
-                  pfVar18[-2] = *(float *)(local_ce8 + uVar13 * 0xc);
-                  pfVar18[-1] = afStack_ce0[uVar13 * 3 + -1];
-                  *pfVar18 = afStack_ce0[uVar13 * 3];
-                  pfVar18[1] = 0.0;
-                  pfVar18[2] = 0.0;
-                  pfVar18[3] = 0.0;
-                  if (2 < uVar20) {
+                  uVar12 = (ulonglong)*puVar17;
+                  pfVar16[-2] = *(float *)(local_ce8 + uVar12 * 0xc);
+                  pfVar16[-1] = afStack_ce0[uVar12 * 3 + -1];
+                  *pfVar16 = afStack_ce0[uVar12 * 3];
+                  pfVar16[1] = 0.0;
+                  pfVar16[2] = 0.0;
+                  pfVar16[3] = 0.0;
+                  if (2 < uVar18) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h"
                                        ,0x35,ASSERT_TYPE_SANITY,
                                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                        ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
                   }
-                  lVar16 = (longlong)(int)uVar20;
-                  puVar19 = puVar19 + 1;
-                  uVar20 = uVar20 + 1;
-                  pfVar18[lVar16 + 1] = 1.0;
-                  pfVar18 = pfVar18 + 6;
-                } while (uVar20 < 3);
-                uVar20 = 0;
-                iVar21 = 0;
-                iVar17 = 3;
+                  lVar15 = (longlong)(int)uVar18;
+                  puVar17 = puVar17 + 1;
+                  uVar18 = uVar18 + 1;
+                  pfVar16[lVar15 + 1] = 1.0;
+                  pfVar16 = pfVar16 + 6;
+                } while (uVar18 < 3);
+                uVar18 = 0;
+                iVar19 = 0;
+                inPointCount = 3;
                 while( true ) {
-                  lVar16 = 0;
-                  if (uVar20 == 0) {
-                    lVar16 = 0xd8;
+                  lVar15 = 0;
+                  if (uVar18 == 0) {
+                    lVar15 = 0xd8;
                   }
-                  iVar17 = R_ChopWorldPolyBehindPlane
-                                     (iVar17,local_1018 + (longlong)(int)uVar20 * 9,
-                                      (FxWorldMarkPoint *)((longlong)&local_1018[0].xyz + lVar16),
-                                      param_1->planes + iVar21);
-                  if (iVar17 == 0) break;
-                  if (9 < iVar17) {
+                  inPointCount = R_ChopWorldPolyBehindPlane
+                                           (inPointCount,local_1018 + (longlong)(int)uVar18 * 9,
+                                            (FxWorldMarkPoint *)
+                                            ((longlong)&local_1018[0].xyz + lVar15),
+                                            markInfo->planes + iVar19);
+                  if (inPointCount == 0) break;
+                  if (9 < inPointCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",
                                        0x196,ASSERT_TYPE_ASSERT,
                                        "( ( fragmentPointCount <= 3 + 6 ) )",
                                        "( fragmentPointCount ) = %i");
                   }
-                  uVar20 = uVar20 ^ 1;
-                  iVar21 = iVar21 + 1;
-                  if (5 < iVar21) {
-                    if (iVar17 < 3) {
+                  uVar18 = uVar18 ^ 1;
+                  iVar19 = iVar19 + 1;
+                  if (5 < iVar19) {
+                    if (inPointCount < 3) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp"
                                          ,0x19e,ASSERT_TYPE_ASSERT,"( ( fragmentPointCount >= 3 ) )"
                                          ,"( fragmentPointCount ) = %i");
                     }
-                    (*param_1->callback)
-                              (param_1->callbackContext,&local_1038,
-                               &(param_1->collInfo->sphere).origin,(param_1->axis).m + 1,
-                               (param_1->axis).m + 2,ptVar1->m,false,false);
+                    (*markInfo->callback)
+                              (markInfo->callbackContext,&local_1038,
+                               &(markInfo->collInfo->sphere).origin,(markInfo->axis).m + 1,
+                               (markInfo->axis).m + 2,normal->m,false,false);
                     goto LAB_1422de69d;
                   }
                 }
               }
-              uVar20 = (int)uVar11 + 1;
-              uVar11 = (ulonglong)uVar20;
-            } while (uVar20 < local_1048);
+              uVar18 = (int)uVar10 + 1;
+              uVar10 = (ulonglong)uVar18;
+            } while (uVar18 < local_1048);
           }
         }
 LAB_1422de69d:
         local_1044 = local_1044 + 1;
-        uVar11 = (ulonglong)local_1044;
+        uVar10 = (ulonglong)local_1044;
       } while (local_1044 < local_1040[0]);
     }
-    bVar10 = true;
+    bVar9 = true;
   }
   else {
 LAB_1422de6c5:
-    bVar10 = false;
+    bVar9 = false;
   }
-  return bVar10;
+  return bVar9;
 }
 
 
@@ -784,26 +786,26 @@ LAB_1422de6c5:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_EntBrushes(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_EntBrushes(MarkInfo *markInfo)
 
 {
   vec3_t *pvVar1;
   uint uVar2;
-  cpose_t *pcVar3;
-  longlong lVar4;
-  undefined1 auVar5 [16];
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
+  cpose_t *pose;
+  longlong lVar3;
+  undefined1 auVar4 [16];
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
-  bool bVar10;
-  longlong lVar11;
-  cpose_t **ppcVar12;
+  vec3_t *pvVar8;
+  bool bVar9;
+  longlong lVar10;
+  cpose_t **ppcVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  double dVar16;
-  uint uVar17;
+  double dVar15;
+  uint uVar16;
   undefined1 auStackY_178 [32];
   longlong local_138;
   tmat33_t<vec3_t> local_130;
@@ -818,145 +820,145 @@ bool __cdecl R_MarkFragments_EntBrushes(MarkInfo *param_1)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_138 = (longlong)param_1->sceneBModelCollidedCount;
+  local_138 = (longlong)markInfo->sceneBModelCollidedCount;
   if (local_138 != 0) {
-    ppcVar12 = &param_1->sceneBModelsCollided[0].pose;
-    dVar16 = 0.000244140625;
-    uVar17 = 0x80000000;
+    ppcVar11 = &markInfo->sceneBModelsCollided[0].pose;
+    dVar15 = 0.000244140625;
+    uVar16 = 0x80000000;
     do {
-      pcVar3 = *ppcVar12;
-      local_d0.typeSpecificIndex.modelIndex = (uchar  [2])*(undefined2 *)(ppcVar12 + 1);
+      pose = *ppcVar11;
+      local_d0.typeSpecificIndex.modelIndex = (uchar  [2])*(undefined2 *)(ppcVar11 + 1);
       local_d0.modelType = '\x03';
-      if (pcVar3 == (cpose_t *)0x0) {
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      local_c8.v[0] = (pcVar3->angles).v[0];
-      local_c8.v[1] = (pcVar3->angles).v[1];
-      local_c8.v[2] = (pcVar3->angles).v[2];
+      local_c8.v[0] = (pose->angles).v[0];
+      local_c8.v[1] = (pose->angles).v[1];
+      local_c8.v[2] = (pose->angles).v[2];
       AnglesToAxis(&local_c8,&local_130);
-      if (pcVar3 == (cpose_t *)0x0) {
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if ((pcVar3->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var6 = ObfuscateGetFunctionPointer_origin((pcVar3->origin).Get_origin,pcVar3);
-      (*p_Var6)(&(pcVar3->origin).origin.origin,&local_10c);
-      if (pcVar3->isPosePrecise != '\0') {
-        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[0]));
-        local_10c.v[0] = (float)(auVar5._0_8_ * dVar16);
-        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[1]));
-        local_10c.v[1] = (float)(auVar5._0_8_ * dVar16);
-        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[2]));
-        local_10c.v[2] = (float)(auVar5._0_8_ * dVar16);
+      p_Var5 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+      (*p_Var5)(&(pose->origin).origin.origin,&local_10c);
+      if (pose->isPosePrecise != '\0') {
+        auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[0]));
+        local_10c.v[0] = (float)(auVar4._0_8_ * dVar15);
+        auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[1]));
+        local_10c.v[1] = (float)(auVar4._0_8_ * dVar15);
+        auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_10c.v[2]));
+        local_10c.v[2] = (float)(auVar4._0_8_ * dVar15);
       }
-      uVar2 = ((MarkInfoCollidedBModel *)(ppcVar12 + -1))->brushModel->startSurfIndex;
-      lVar7 = (longlong)(int)uVar2;
-      lVar11 = (longlong)
-               (int)(((MarkInfoCollidedBModel *)(ppcVar12 + -1))->brushModel->surfaceCount + uVar2);
-      bVar10 = false;
-      if (lVar7 != lVar11) {
-        lVar8 = lVar7 * 0x28;
+      uVar2 = ((MarkInfoCollidedBModel *)(ppcVar11 + -1))->brushModel->startSurfIndex;
+      lVar6 = (longlong)(int)uVar2;
+      lVar10 = (longlong)
+               (int)(((MarkInfoCollidedBModel *)(ppcVar11 + -1))->brushModel->surfaceCount + uVar2);
+      bVar9 = false;
+      if (lVar6 != lVar10) {
+        lVar7 = lVar6 * 0x28;
         do {
-          lVar4 = *(longlong *)((longlong)&(((rgp.world)->surfaces).surfaces)->material + lVar8);
-          if ((~(byte)(*(uint *)(lVar4 + 0xc) >> 5) & 1) != 0) {
-            if (lVar4 == 0) {
+          lVar3 = *(longlong *)((longlong)&(((rgp.world)->surfaces).surfaces)->material + lVar7);
+          if ((~(byte)(*(uint *)(lVar3 + 0xc) >> 5) & 1) != 0) {
+            if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x286,ASSERT_TYPE_ASSERT,"(material)","%s");
             }
-            if (*(longlong *)(lVar4 + 0x40) == 0) {
+            if (*(longlong *)(lVar3 + 0x40) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x287,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
             }
-            if ((*(byte *)(*(longlong *)(lVar4 + 0x40) + 8) >> 5 & 1) == 0) {
-              bVar10 = true;
+            if ((*(byte *)(*(longlong *)(lVar3 + 0x40) + 8) >> 5 & 1) == 0) {
+              bVar9 = true;
               break;
             }
           }
-          lVar7 = lVar7 + 1;
-          lVar8 = lVar8 + 0x28;
-          bVar10 = false;
-        } while (lVar7 != lVar11);
+          lVar6 = lVar6 + 1;
+          lVar7 = lVar7 + 0x28;
+          bVar9 = false;
+        } while (lVar6 != lVar10);
       }
-      pvVar9 = (vec3_t *)((longlong)&param_1->axis + 0x18);
+      pvVar8 = (vec3_t *)((longlong)&markInfo->axis + 0x18);
       MatrixTranspose(&local_130,(tmat33_t<vec3_t> *)&local_b8);
-      fVar15 = (float)((uint)local_10c.v[0] ^ uVar17);
-      fVar14 = (float)((uint)local_10c.v[1] ^ uVar17);
-      fVar13 = (float)((uint)local_10c.v[2] ^ uVar17);
+      fVar14 = (float)((uint)local_10c.v[0] ^ uVar16);
+      fVar13 = (float)((uint)local_10c.v[1] ^ uVar16);
+      fVar12 = (float)((uint)local_10c.v[2] ^ uVar16);
       local_b8._36_4_ =
-           fVar15 * (float)local_b8._0_4_ + fVar14 * (float)local_b8._12_4_ +
-           fVar13 * (float)local_b8._24_4_;
+           fVar14 * (float)local_b8._0_4_ + fVar13 * (float)local_b8._12_4_ +
+           fVar12 * (float)local_b8._24_4_;
       local_b8._40_4_ =
-           fVar15 * (float)local_b8._4_4_ + fVar14 * (float)local_b8._16_4_ +
-           fVar13 * (float)local_b8._28_4_;
+           fVar14 * (float)local_b8._4_4_ + fVar13 * (float)local_b8._16_4_ +
+           fVar12 * (float)local_b8._28_4_;
       local_b8._44_4_ =
-           fVar15 * (float)local_b8._8_4_ + fVar14 * (float)local_b8._20_4_ +
-           fVar13 * (float)local_b8._32_4_;
-      MatrixTransformVector43(&(param_1->collInfo->sphere).origin,&local_b8,&local_78);
-      pvVar1 = (vec3_t *)((longlong)&param_1->axis + 0xc);
+           fVar14 * (float)local_b8._8_4_ + fVar13 * (float)local_b8._20_4_ +
+           fVar12 * (float)local_b8._32_4_;
+      MatrixTransformVector43(&(markInfo->collInfo->sphere).origin,&local_b8,&local_78);
+      pvVar1 = (vec3_t *)((longlong)&markInfo->axis + 0xc);
       if (pvVar1 == &local_e0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x44f,
                            ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
       }
-      fVar13 = *(float *)((longlong)&param_1->axis + 0x10);
-      fVar14 = pvVar1->v[0];
-      fVar15 = *(float *)((longlong)&param_1->axis + 0x14);
+      fVar12 = *(float *)((longlong)&markInfo->axis + 0x10);
+      fVar13 = pvVar1->v[0];
+      fVar14 = *(float *)((longlong)&markInfo->axis + 0x14);
       local_e0.v[0] =
-           fVar14 * (float)local_130._0_4_ + fVar13 * (float)local_130._4_4_ +
-           fVar15 * (float)local_130._8_4_;
+           fVar13 * (float)local_130._0_4_ + fVar12 * (float)local_130._4_4_ +
+           fVar14 * (float)local_130._8_4_;
       local_e0.v[1] =
-           fVar14 * (float)local_130._12_4_ + fVar13 * (float)local_130._16_4_ +
-           fVar15 * (float)local_130._20_4_;
+           fVar13 * (float)local_130._12_4_ + fVar12 * (float)local_130._16_4_ +
+           fVar14 * (float)local_130._20_4_;
       local_e0.v[2] =
-           fVar14 * (float)local_130._24_4_ + fVar13 * (float)local_130._28_4_ +
-           fVar15 * (float)local_130._32_4_;
-      if (pvVar9 == &local_f0) {
+           fVar13 * (float)local_130._24_4_ + fVar12 * (float)local_130._28_4_ +
+           fVar14 * (float)local_130._32_4_;
+      if (pvVar8 == &local_f0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x44f,
                            ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
       }
-      fVar13 = *(float *)((longlong)&param_1->axis + 0x1c);
-      fVar14 = pvVar9->v[0];
-      fVar15 = *(float *)((longlong)&param_1->axis + 0x20);
+      fVar12 = *(float *)((longlong)&markInfo->axis + 0x1c);
+      fVar13 = pvVar8->v[0];
+      fVar14 = *(float *)((longlong)&markInfo->axis + 0x20);
       local_f0.v[0] =
-           fVar14 * (float)local_130._0_4_ + fVar13 * (float)local_130._4_4_ +
-           fVar15 * (float)local_130._8_4_;
+           fVar13 * (float)local_130._0_4_ + fVar12 * (float)local_130._4_4_ +
+           fVar14 * (float)local_130._8_4_;
       local_f0.v[1] =
-           fVar14 * (float)local_130._12_4_ + fVar13 * (float)local_130._16_4_ +
-           fVar15 * (float)local_130._20_4_;
+           fVar13 * (float)local_130._12_4_ + fVar12 * (float)local_130._16_4_ +
+           fVar14 * (float)local_130._20_4_;
       local_f0.v[2] =
-           fVar14 * (float)local_130._24_4_ + fVar13 * (float)local_130._28_4_ +
-           fVar15 * (float)local_130._32_4_;
-      if ((vec3_t *)&param_1->axis == &local_100) {
+           fVar13 * (float)local_130._24_4_ + fVar12 * (float)local_130._28_4_ +
+           fVar14 * (float)local_130._32_4_;
+      if ((vec3_t *)&markInfo->axis == &local_100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x44f,
                            ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
       }
-      fVar13 = *(float *)((longlong)&param_1->axis + 4);
-      fVar14 = *(float *)&param_1->axis;
-      fVar15 = *(float *)((longlong)&param_1->axis + 8);
+      fVar12 = *(float *)((longlong)&markInfo->axis + 4);
+      fVar13 = *(float *)&markInfo->axis;
+      fVar14 = *(float *)((longlong)&markInfo->axis + 8);
       local_100.v[0] =
-           fVar14 * (float)local_130._0_4_ + fVar13 * (float)local_130._4_4_ +
-           fVar15 * (float)local_130._8_4_;
+           fVar13 * (float)local_130._0_4_ + fVar12 * (float)local_130._4_4_ +
+           fVar14 * (float)local_130._8_4_;
       local_100.v[1] =
-           fVar14 * (float)local_130._12_4_ + fVar13 * (float)local_130._16_4_ +
-           fVar15 * (float)local_130._20_4_;
+           fVar13 * (float)local_130._12_4_ + fVar12 * (float)local_130._16_4_ +
+           fVar14 * (float)local_130._20_4_;
       local_100.v[2] =
-           fVar14 * (float)local_130._24_4_ + fVar13 * (float)local_130._28_4_ +
-           fVar15 * (float)local_130._32_4_;
-      (*param_1->callback)
-                (param_1->callbackContext,&local_d0,&local_78,&local_e0,&local_f0,&local_100,bVar10,
+           fVar13 * (float)local_130._24_4_ + fVar12 * (float)local_130._28_4_ +
+           fVar14 * (float)local_130._32_4_;
+      (*markInfo->callback)
+                (markInfo->callbackContext,&local_d0,&local_78,&local_e0,&local_f0,&local_100,bVar9,
                  false);
-      ppcVar12 = ppcVar12 + 3;
+      ppcVar11 = ppcVar11 + 3;
       local_138 = local_138 + -1;
     } while (local_138 != 0);
   }
@@ -986,7 +988,7 @@ bool __cdecl R_MarkFragments_EntBrushes(MarkInfo *param_1)
 
 bool __cdecl
 R_MarkFragments_TransformMarkToModelSpace
-          (MarkInfo *param_1,DObjAnimMat *param_2,DObjAnimMat *param_3)
+          (MarkInfo *markInfo,DObjAnimMat *poseBone,DObjAnimMat *baseBone)
 
 {
   R_CollInfo *pRVar1;
@@ -1015,16 +1017,16 @@ R_MarkFragments_TransformMarkToModelSpace
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_258;
   Profile_Begin(0xf0);
-  local_c8.v[0] = (param_2->quat).v[0];
-  local_c8.v[1] = (param_2->quat).v[1];
-  local_c8.v[2] = (param_2->quat).v[2];
-  local_c8.v[3] = (param_2->quat).v[3];
-  fStack_ac = param_2->transWeight;
-  fStack_b4 = (param_2->trans).v[1] + (param_1->viewOffset).v[1];
-  fStack_b8 = (param_2->trans).v[0] + (param_1->viewOffset).v[0];
-  fStack_b0 = (param_2->trans).v[2] + (param_1->viewOffset).v[2];
+  local_c8.v[0] = (poseBone->quat).v[0];
+  local_c8.v[1] = (poseBone->quat).v[1];
+  local_c8.v[2] = (poseBone->quat).v[2];
+  local_c8.v[3] = (poseBone->quat).v[3];
+  fStack_ac = poseBone->transWeight;
+  fStack_b4 = (poseBone->trans).v[1] + (markInfo->viewOffset).v[1];
+  fStack_b8 = (poseBone->trans).v[0] + (markInfo->viewOffset).v[0];
+  fStack_b0 = (poseBone->trans).v[2] + (markInfo->viewOffset).v[2];
   LocalConvertQuatToSkelMat((DObjAnimMat *)&local_c8._s_1,(DObjSkelMat *)&local_218._s_1);
-  LocalConvertQuatToInverseSkelMat(param_3,(DObjSkelMat *)&local_1d8._s_1);
+  LocalConvertQuatToInverseSkelMat(baseBone,(DObjSkelMat *)&local_1d8._s_1);
   local_188._0_4_ = local_218._0_4_;
   local_188._4_4_ = local_218._4_4_;
   local_188._8_4_ = local_218._8_4_;
@@ -1050,7 +1052,7 @@ R_MarkFragments_TransformMarkToModelSpace
   local_158._40_4_ = local_1a4;
   local_158._44_4_ = local_1a0;
   MatrixMultiply43(&local_158,&local_188,&local_a8);
-  LocalConvertQuatToSkelMat(param_3,(DObjSkelMat *)&local_218._s_1);
+  LocalConvertQuatToSkelMat(baseBone,(DObjSkelMat *)&local_218._s_1);
   LocalConvertQuatToInverseSkelMat((DObjAnimMat *)&local_c8._s_1,(DObjSkelMat *)&local_1d8._s_1);
   local_f8._4_4_ = local_1d8._4_4_;
   local_f8._0_4_ = local_1d8._0_4_;
@@ -1077,32 +1079,32 @@ R_MarkFragments_TransformMarkToModelSpace
   local_128._44_4_ = local_1e0;
   local_128._40_4_ = local_1e4;
   MatrixMultiply43(&local_f8,&local_128,&local_78);
-  pRVar1 = param_1->collInfo;
+  pRVar1 = markInfo->collInfo;
   local_198.v[0] = (pRVar1->sphere).origin.v[0];
   local_198.v[1] = (pRVar1->sphere).origin.v[1];
   local_198.v[2] = (pRVar1->sphere).origin.v[2];
-  MatrixTransformVector43(&local_198,&local_78,&param_1->localOrigin);
-  if ((((*(uint *)&param_1->axis & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 4) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 8) & 0x7f800000) == 0x7f800000)) {
+  MatrixTransformVector43(&local_198,&local_78,&markInfo->localOrigin);
+  if ((((*(uint *)&markInfo->axis & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 4) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 8) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x224,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[0] )[0] ) && !IS_NAN( ( markInfo->axis[0] )[1] ) && !IS_NAN( ( markInfo->axis[0] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x225,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[1] )[0] ) && !IS_NAN( ( markInfo->axis[1] )[1] ) && !IS_NAN( ( markInfo->axis[1] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x226,
                        ASSERT_TYPE_SANITY,
@@ -1110,26 +1112,26 @@ R_MarkFragments_TransformMarkToModelSpace
                        ,"%s");
   }
   MatrixTransposeTransformVector
-            ((param_1->axis).m + 1,(tmat33_t<vec3_t> *)&local_a8,&param_1->localTexCoordAxisX);
+            ((markInfo->axis).m + 1,(tmat33_t<vec3_t> *)&local_a8,&markInfo->localTexCoordAxisX);
   MatrixTransposeTransformVector
-            ((param_1->axis).m + 2,(tmat33_t<vec3_t> *)&local_a8,&param_1->localTexCoordAxisY);
+            ((markInfo->axis).m + 2,(tmat33_t<vec3_t> *)&local_a8,&markInfo->localTexCoordAxisY);
   MatrixTransposeTransformVector
-            ((param_1->axis).m,(tmat33_t<vec3_t> *)&local_a8,&param_1->localTexCoordAxisZ);
-  if (((((uint)(param_1->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
+            ((markInfo->axis).m,(tmat33_t<vec3_t> *)&local_a8,&markInfo->localTexCoordAxisZ);
+  if (((((uint)(markInfo->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(markInfo->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(markInfo->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x22c,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->localTexCoordAxisX )[0] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[1] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->localTexCoordAxisY).v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)(param_1->localTexCoordAxisY).v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->localTexCoordAxisY).v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)(param_1->localTexCoordAxisZ).v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_1->localTexCoordAxisZ).v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)(param_1->localTexCoordAxisZ).v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)(markInfo->localTexCoordAxisY).v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)(markInfo->localTexCoordAxisY).v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(markInfo->localTexCoordAxisY).v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)(markInfo->localTexCoordAxisZ).v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(markInfo->localTexCoordAxisZ).v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)(markInfo->localTexCoordAxisZ).v[2] & 0x7f800000) != 0x7f800000)) {
       Profile_EndInternal((double *)0x0);
       return true;
     }
@@ -1167,7 +1169,8 @@ R_MarkFragments_TransformMarkToModelSpace
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *param_1,DObjAnimMat *param_2)
+bool __cdecl
+R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *markInfo,DObjAnimMat *baseBone)
 
 {
   undefined1 auStackY_118 [32];
@@ -1184,12 +1187,12 @@ bool __cdecl R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *param_1,D
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
   Profile_Begin(0xf0);
-  if (param_1->boltOffsetValid == false) {
+  if (markInfo->boltOffsetValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x23e,
                        ASSERT_TYPE_SANITY,"( markInfo->boltOffsetValid )","%s");
   }
-  LocalConvertQuatToInverseSkelMat(param_2,(DObjSkelMat *)&local_d8._s_1);
+  LocalConvertQuatToInverseSkelMat(baseBone,(DObjSkelMat *)&local_d8._s_1);
   local_98._0_4_ = local_d8._0_4_;
   local_98._4_4_ = local_d8._4_4_;
   local_98._8_4_ = local_d8._8_4_;
@@ -1202,7 +1205,7 @@ bool __cdecl R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *param_1,D
   local_74 = local_a8;
   local_70 = local_a4;
   local_6c = local_a0;
-  LocalConvertQuatToSkelMat(param_2,(DObjSkelMat *)&local_d8._s_1);
+  LocalConvertQuatToSkelMat(baseBone,(DObjSkelMat *)&local_d8._s_1);
   local_68._0_4_ = local_d8._0_4_;
   local_68._4_4_ = local_d8._4_4_;
   local_68._8_4_ = local_d8._8_4_;
@@ -1215,46 +1218,46 @@ bool __cdecl R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *param_1,D
   local_68._36_4_ = local_a8;
   local_68._40_4_ = local_a4;
   local_68._44_4_ = local_a0;
-  MatrixTransformVector43(&param_1->boltOffsetPos,&local_68,&param_1->localOrigin);
-  if ((((*(uint *)&param_1->axis & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 4) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 8) & 0x7f800000) == 0x7f800000)) {
+  MatrixTransformVector43(&markInfo->boltOffsetPos,&local_68,&markInfo->localOrigin);
+  if ((((*(uint *)&markInfo->axis & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 4) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 8) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x247,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[0] )[0] ) && !IS_NAN( ( markInfo->axis[0] )[1] ) && !IS_NAN( ( markInfo->axis[0] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x248,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[1] )[0] ) && !IS_NAN( ( markInfo->axis[1] )[1] ) && !IS_NAN( ( markInfo->axis[1] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0x18) & 0x7f800000) != 0x7f800000) &&
-      ((*(uint *)((longlong)&param_1->axis + 0x1c) & 0x7f800000) != 0x7f800000)) &&
-     ((*(uint *)((longlong)&param_1->axis + 0x20) & 0x7f800000) != 0x7f800000)) {
-    MatrixTransposeTransformVector((param_1->axis).m + 1,&local_98,&param_1->localTexCoordAxisX);
-    MatrixTransposeTransformVector((param_1->axis).m + 2,&local_98,&param_1->localTexCoordAxisY);
-    MatrixTransposeTransformVector((param_1->axis).m,&local_98,&param_1->localTexCoordAxisZ);
-    if (((((uint)(param_1->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_1->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_1->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0x18) & 0x7f800000) != 0x7f800000) &&
+      ((*(uint *)((longlong)&markInfo->axis + 0x1c) & 0x7f800000) != 0x7f800000)) &&
+     ((*(uint *)((longlong)&markInfo->axis + 0x20) & 0x7f800000) != 0x7f800000)) {
+    MatrixTransposeTransformVector((markInfo->axis).m + 1,&local_98,&markInfo->localTexCoordAxisX);
+    MatrixTransposeTransformVector((markInfo->axis).m + 2,&local_98,&markInfo->localTexCoordAxisY);
+    MatrixTransposeTransformVector((markInfo->axis).m,&local_98,&markInfo->localTexCoordAxisZ);
+    if (((((uint)(markInfo->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(markInfo->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(markInfo->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x24f,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( markInfo->localTexCoordAxisX )[0] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[1] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[2] ) )"
                          ,"%s");
     }
-    if (((((uint)(param_1->localTexCoordAxisY).v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_1->localTexCoordAxisY).v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)(param_1->localTexCoordAxisY).v[2] & 0x7f800000) != 0x7f800000)) {
-      if (((((uint)(param_1->localTexCoordAxisZ).v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)(param_1->localTexCoordAxisZ).v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)(param_1->localTexCoordAxisZ).v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)(markInfo->localTexCoordAxisY).v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(markInfo->localTexCoordAxisY).v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)(markInfo->localTexCoordAxisY).v[2] & 0x7f800000) != 0x7f800000)) {
+      if (((((uint)(markInfo->localTexCoordAxisZ).v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)(markInfo->localTexCoordAxisZ).v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)(markInfo->localTexCoordAxisZ).v[2] & 0x7f800000) != 0x7f800000)) {
         Profile_EndInternal((double *)0x0);
         return true;
       }
@@ -1300,8 +1303,8 @@ bool __cdecl R_MarkFragments_TransformMarkToModelSpaceBolted(MarkInfo *param_1,D
 
 void __cdecl
 R_MarkFragments_AnimatedXModel
-          (MarkInfo *param_1,XModel *param_2,uint param_3,DObjAnimMat *param_4,uchar param_5,
-          GfxMarkContext *param_6)
+          (MarkInfo *markInfo,XModel *model,uint modelLod,DObjAnimMat *poseBone,uchar modelBoneIndex
+          ,GfxMarkContext *markContext)
 
 {
   float *pfVar1;
@@ -1325,40 +1328,40 @@ R_MarkFragments_AnimatedXModel
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_e0 = param_6;
-  local_e8 = param_1;
+  local_e0 = markContext;
+  local_e8 = markInfo;
   Profile_Begin(0xef);
-  if (param_2 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar5 = XModelGetLodInfo(param_2,param_3);
+  pXVar5 = XModelGetLodInfo(model,modelLod);
   if (pXVar5->surfs != (XSurface *)0x0) {
     bVar3 = Stream_MeshIsSafeToUse(pXVar5->modelSurfsStaging);
     if (bVar3) {
-      iVar4 = XModelGetSurfaces(param_2,&local_f8,param_3);
-      if (param_2 == (XModel *)0x0) {
+      iVar4 = XModelGetSurfaces(model,&local_f8,modelLod);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x9e,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pDVar2 = param_2->baseMat;
-      local_f0 = XModelGetSkins(param_2,param_3);
+      pDVar2 = model->baseMat;
+      local_f0 = XModelGetSkins(model,modelLod);
       GVar6.lmapIndex._1_1_ = 0;
-      GVar6.boneIndex = param_5;
-      param_6->field2_0x2 = GVar6;
-      if (param_1->boltOffsetValid == false) {
-        R_MarkFragments_TransformMarkToModelSpace(param_1,param_4,pDVar2 + param_5);
+      GVar6.boneIndex = modelBoneIndex;
+      markContext->field2_0x2 = GVar6;
+      if (markInfo->boltOffsetValid == false) {
+        R_MarkFragments_TransformMarkToModelSpace(markInfo,poseBone,pDVar2 + modelBoneIndex);
       }
       else {
-        R_MarkFragments_TransformMarkToModelSpaceBolted(param_1,pDVar2 + param_5);
+        R_MarkFragments_TransformMarkToModelSpaceBolted(markInfo,pDVar2 + modelBoneIndex);
       }
       bVar3 = false;
       bVar8 = false;
-      Bounds_ForOBB((Bounds *)&local_d8._s_1,&param_1->localOrigin,&(param_1->markSize).xyz,
-                    &param_1->localTexCoordAxisX,&param_1->localTexCoordAxisY,
-                    &param_1->localTexCoordAxisZ);
+      Bounds_ForOBB((Bounds *)&local_d8._s_1,&markInfo->localOrigin,&(markInfo->markSize).xyz,
+                    &markInfo->localTexCoordAxisX,&markInfo->localTexCoordAxisY,
+                    &markInfo->localTexCoordAxisZ);
       if (iVar4 != 0) {
         lVar7 = 0;
         lVar9 = lVar7;
@@ -1408,20 +1411,20 @@ R_MarkFragments_AnimatedXModel
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_IsOpaque(Material *param_1)
+bool __cdecl Material_IsOpaque(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x286,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x287,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  return (bool)((byte)param_1->techniqueSet->flags >> 5 & 1);
+  return (bool)((byte)material->techniqueSet->flags >> 5 & 1);
 }
 
 
@@ -1447,7 +1450,7 @@ bool __cdecl Material_IsOpaque(Material *param_1)
 
 void __cdecl
 R_MarkFragments_GatherBoneInfo
-          (DObj *param_1,cpose_t *param_2,uchar param_3,MarkFragments_BoneInfo *param_4)
+          (DObj *dobj,cpose_t *pose,uchar markBoneIndex,MarkFragments_BoneInfo *outInfo)
 
 {
   DObjAnimMat *pDVar1;
@@ -1482,12 +1485,12 @@ R_MarkFragments_GatherBoneInfo
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_b0 = param_1;
-  local_a0 = param_2;
+  local_b0 = dobj;
+  local_a0 = pose;
   Profile_Begin(0xee);
   uVar19 = 0;
-  param_4->numBones = 0;
-  local_b4 = DObjGetNumModels(param_1);
+  outInfo->numBones = 0;
+  local_b4 = DObjGetNumModels(dobj);
   uVar16 = uVar19;
   uVar20 = uVar19;
   if (local_b4 == 0) {
@@ -1496,7 +1499,7 @@ LAB_1422de019:
     return;
   }
 LAB_1422ddb1a:
-  pXVar13 = DObjGetModel(param_1,(int)uVar20);
+  pXVar13 = DObjGetModel(dobj,(int)uVar20);
   uVar9 = XModelGetBestUsableLod(pXVar13,0,false);
   if (6 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -1519,9 +1522,9 @@ LAB_1422ddb1a:
                          "%s\n\tModel not usable: %s lod %u");
     }
     uVar9 = (uint)pXVar13->numBones + iVar12;
-    if ((int)(uint)param_3 < (int)uVar9) {
-      if ((int)(uint)param_3 < iVar12) goto LAB_1422de019;
-      bVar7 = truncate_cast<unsigned_char,int>((uint)param_3 - iVar12);
+    if ((int)(uint)markBoneIndex < (int)uVar9) {
+      if ((int)(uint)markBoneIndex < iVar12) goto LAB_1422de019;
+      bVar7 = truncate_cast<unsigned_char,int>((uint)markBoneIndex - iVar12);
       pDVar18 = local_b0;
       if (pXVar13->numBones <= bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1560,14 +1563,14 @@ LAB_1422ddf51:
         uVar20 = (ulonglong)(iVar12 + 1U);
         uVar16 = (ulonglong)(uVar21 + pXVar13->numBones);
         if (iVar12 + 1U == local_b4) {
-          uVar11 = param_4->numBones;
+          uVar11 = outInfo->numBones;
 LAB_1422ddf69:
           pDVar18 = local_b0;
           if (uVar11 != 0) {
             pDVar15 = CG_Pose_CalcDObjPoseForMark(local_a0,local_b0,&local_98);
             if (pDVar15 == (DObjAnimMat *)0x0) {
               DObjUnlock(pDVar18);
-              param_4->numBones = 0;
+              outInfo->numBones = 0;
               goto LAB_1422de019;
             }
             iVar12 = DObjSkelAreBonesUpToDate(pDVar18,&local_98);
@@ -1578,20 +1581,20 @@ LAB_1422ddf69:
                                  "(boneMtxList == 0 || DObjSkelAreBonesUpToDate( dobj, &queryPartBits ))"
                                  ,"%s");
             }
-            if (param_4->numBones != 0) {
+            if (outInfo->numBones != 0) {
               do {
                 uVar9 = (int)uVar19 + 1;
-                pDVar1 = pDVar15 + param_4->dobjBoneIndex[uVar19];
+                pDVar1 = pDVar15 + outInfo->dobjBoneIndex[uVar19];
                 uVar3 = *(undefined8 *)((longlong)&pDVar1->quat + 8);
                 uVar4 = *(undefined8 *)&pDVar1->trans;
                 uVar5 = *(undefined8 *)((longlong)&pDVar1->trans + 8);
-                pDVar2 = param_4->poseBone + uVar19;
+                pDVar2 = outInfo->poseBone + uVar19;
                 *(undefined8 *)&pDVar2->quat = *(undefined8 *)&pDVar1->quat;
                 *(undefined8 *)((longlong)&pDVar2->quat + 8) = uVar3;
                 *(undefined8 *)&pDVar2->trans = uVar4;
                 *(undefined8 *)((longlong)&pDVar2->trans + 8) = uVar5;
                 uVar19 = (ulonglong)uVar9;
-              } while (uVar9 < param_4->numBones);
+              } while (uVar9 < outInfo->numBones);
             }
           }
           DObjUnlock(pDVar18);
@@ -1611,7 +1614,7 @@ LAB_1422ddf69:
       if ((*(uint *)(&local_78.field_0x0 + (ulonglong)(local_b8[0] >> 5) * 4) &
           0x80000000U >> (local_b8[0] & 0x1f)) != 0) goto LAB_1422ddf51;
       uVar8 = truncate_cast<unsigned_char,int>(local_b8[0] - uVar21);
-      if (0x1f < param_4->numBones) {
+      if (0x1f < outInfo->numBones) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x30f,
                            ASSERT_TYPE_ASSERT,
@@ -1620,18 +1623,18 @@ LAB_1422ddf69:
                            "outInfo.numBones doesn\'t index MarkFragments_BoneInfo::MAX_BONES\n\t%i not in [0, %i)"
                           );
       }
-      uVar11 = param_4->numBones;
+      uVar11 = outInfo->numBones;
       if (uVar11 != 0x20) {
-        param_4->submodelIndex[uVar11] = iVar12;
-        param_4->modelBoneIndex[param_4->numBones] = uVar8;
-        param_4->dobjBoneIndex[param_4->numBones] = local_b8[0];
+        outInfo->submodelIndex[uVar11] = iVar12;
+        outInfo->modelBoneIndex[outInfo->numBones] = uVar8;
+        outInfo->dobjBoneIndex[outInfo->numBones] = local_b8[0];
         if (0xff < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        param_4->submodelLod[param_4->numBones] = (uchar)uVar9;
-        param_4->numBones = param_4->numBones + 1;
+        outInfo->submodelLod[outInfo->numBones] = (uchar)uVar9;
+        outInfo->numBones = outInfo->numBones + 1;
         *(uint *)(&local_98.field_0x0 + (ulonglong)(local_b8[0] >> 5) * 4) =
              *(uint *)(&local_98.field_0x0 + (ulonglong)(local_b8[0] >> 5) * 4) |
              0x80000000U >> (local_b8[0] & 0x1f);
@@ -1645,7 +1648,7 @@ LAB_1422ddf69:
     uVar9 = iVar12 + (uint)pXVar13->numBones;
   }
   uVar21 = (int)uVar20 + 1;
-  param_1 = local_b0;
+  dobj = local_b0;
   uVar16 = (ulonglong)uVar9;
   uVar20 = (ulonglong)uVar21;
   if (uVar21 == local_b4) goto LAB_1422de019;
@@ -1674,16 +1677,16 @@ LAB_1422ddf69:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_SceneDObjs(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_SceneDObjs(MarkInfo *markInfo)
 
 {
-  uchar uVar1;
-  uchar auVar2 [2];
-  DObj *pDVar3;
-  XModel *pXVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  cpose_t **ppcVar7;
+  uchar markBoneIndex;
+  uchar auVar1 [2];
+  DObj *dobj;
+  XModel *model;
+  uint uVar2;
+  ulonglong uVar3;
+  cpose_t **ppcVar4;
   undefined1 auStackY_578 [32];
   int local_544;
   GfxMarkContext local_538 [2];
@@ -1692,51 +1695,51 @@ bool __cdecl R_MarkFragments_SceneDObjs(MarkInfo *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_578;
   Profile_Begin(0xed);
-  if (1 < param_1->sceneDObjCollidedCount) {
+  if (1 < markInfo->sceneDObjCollidedCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"( ( markInfo->sceneDObjCollidedCount <= 1 ) )",
                        "( markInfo->sceneDObjCollidedCount ) = %i");
   }
-  uVar1 = param_1->markBoneIndex;
+  markBoneIndex = markInfo->markBoneIndex;
   local_544 = 0;
-  if (param_1->sceneDObjCollidedCount != 0) {
-    ppcVar7 = &param_1->sceneDObjsCollided[0].pose;
+  if (markInfo->sceneDObjCollidedCount != 0) {
+    ppcVar4 = &markInfo->sceneDObjsCollided[0].pose;
     do {
-      pDVar3 = ((MarkInfoCollidedDObj *)(ppcVar7 + -1))->dObj;
-      auVar2 = *(uchar (*) [2])(ppcVar7 + 1);
-      R_MarkFragments_GatherBoneInfo(pDVar3,*ppcVar7,uVar1,&local_528);
-      uVar6 = 0;
+      dobj = ((MarkInfoCollidedDObj *)(ppcVar4 + -1))->dObj;
+      auVar1 = *(uchar (*) [2])(ppcVar4 + 1);
+      R_MarkFragments_GatherBoneInfo(dobj,*ppcVar4,markBoneIndex,&local_528);
+      uVar3 = 0;
       if (local_528.numBones != 0) {
         do {
-          uVar5 = local_528.submodelIndex[uVar6];
-          pXVar4 = DObjGetModel(pDVar3,uVar5);
-          if (0x1f < (int)uVar5) {
+          uVar2 = local_528.submodelIndex[uVar3];
+          model = DObjGetModel(dobj,uVar2);
+          if (0x1f < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7f5,
                                ASSERT_TYPE_ASSERT,
                                "(dobjModelIndex <= MARK_ENTMODEL_MASK_DOBJMODELINDEX)","%s");
           }
-          local_538[0].field1_0x1.surfIndex = (uchar)uVar5;
+          local_538[0].field1_0x1.surfIndex = (uchar)uVar2;
           local_538[0].modelType = '\x04';
-          if (uVar5 != (uVar5 & 0x1f)) {
+          if (uVar2 != (uVar2 & 0x1f)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7f9,
                                ASSERT_TYPE_ASSERT,
                                "( ( dobjModelIndex == FX_GetMarkContext_DObjModelIndex( context ) ) )"
                                ,"( dobjModelIndex ) = %i");
           }
-          local_538[0].typeSpecificIndex._0_2_ = auVar2;
+          local_538[0].typeSpecificIndex._0_2_ = auVar1;
           R_MarkFragments_AnimatedXModel
-                    (param_1,pXVar4,(uint)local_528.submodelLod[uVar6],local_528.poseBone + uVar6,
-                     local_528.modelBoneIndex[uVar6],local_538);
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < local_528.numBones);
+                    (markInfo,model,(uint)local_528.submodelLod[uVar3],local_528.poseBone + uVar3,
+                     local_528.modelBoneIndex[uVar3],local_538);
+          uVar2 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar2;
+        } while (uVar2 < local_528.numBones);
       }
       local_544 = local_544 + 1;
-      ppcVar7 = ppcVar7 + 3;
-    } while (local_544 != param_1->sceneDObjCollidedCount);
+      ppcVar4 = ppcVar4 + 3;
+    } while (local_544 != markInfo->sceneDObjCollidedCount);
   }
   Profile_EndInternal((double *)0x0);
   return true;
@@ -1763,16 +1766,16 @@ bool __cdecl R_MarkFragments_SceneDObjs(MarkInfo *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *markInfo)
 
 {
-  uchar uVar1;
+  uchar markBoneIndex;
+  uint uVar1;
+  DObj *dobj;
+  XModel *model;
   uint uVar2;
-  DObj *pDVar3;
-  XModel *pXVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  MarkInfoCollidedDObj *pMVar7;
+  ulonglong uVar3;
+  MarkInfoCollidedDObj *pMVar4;
   undefined1 auStackY_578 [32];
   int local_544;
   GfxMarkContext local_530;
@@ -1781,26 +1784,26 @@ bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_578;
   Profile_Begin(0xed);
-  uVar1 = param_1->markBoneIndex;
+  markBoneIndex = markInfo->markBoneIndex;
   local_544 = 0;
-  if (param_1->viewmodelDObjsCollidedCount != 0) {
-    pMVar7 = param_1->viewmodelDObjsCollided;
+  if (markInfo->viewmodelDObjsCollidedCount != 0) {
+    pMVar4 = markInfo->viewmodelDObjsCollided;
     do {
-      pDVar3 = pMVar7->dObj;
-      R_MarkFragments_GatherBoneInfo(pDVar3,pMVar7->pose,uVar1,&local_528);
-      uVar6 = 0;
+      dobj = pMVar4->dObj;
+      R_MarkFragments_GatherBoneInfo(dobj,pMVar4->pose,markBoneIndex,&local_528);
+      uVar3 = 0;
       if (local_528.numBones != 0) {
         do {
-          uVar5 = local_528.submodelIndex[uVar6];
-          pXVar4 = DObjGetModel(pDVar3,uVar5);
-          uVar2 = param_1->viewmodelClientIndex;
-          if (0x1f < (int)uVar5) {
+          uVar2 = local_528.submodelIndex[uVar3];
+          model = DObjGetModel(dobj,uVar2);
+          uVar1 = markInfo->viewmodelClientIndex;
+          if (0x1f < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x803,
                                ASSERT_TYPE_ASSERT,
                                "(dobjModelIndex <= MARK_ENTMODEL_MASK_DOBJMODELINDEX)","%s");
           }
-          if (3 < (int)uVar2) {
+          if (3 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x804,
                                ASSERT_TYPE_ASSERT,
@@ -1808,8 +1811,8 @@ bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
                                ,"( viewmodelClientIndex ) = %i");
           }
           local_530.modelType = '\x04';
-          local_530.field1_0x1.surfIndex = ((byte)uVar2 | 0xfc) << 5 | (byte)uVar5;
-          if (uVar5 != (uVar5 & 0x1f)) {
+          local_530.field1_0x1.surfIndex = ((byte)uVar1 | 0xfc) << 5 | (byte)uVar2;
+          if (uVar2 != (uVar2 & 0x1f)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x80b,
                                ASSERT_TYPE_ASSERT,
@@ -1822,7 +1825,7 @@ bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
                                ASSERT_TYPE_ASSERT,"(FX_GetMarkContext_DObjIsViewmodel( context ))",
                                "%s");
           }
-          if (uVar2 != (local_530.field1_0x1.surfIndex >> 5 & 3)) {
+          if (uVar1 != (local_530.field1_0x1.surfIndex >> 5 & 3)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x80c,
                                ASSERT_TYPE_ASSERT,
@@ -1830,15 +1833,15 @@ bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
                                ,"( viewmodelClientIndex ) = %i");
           }
           R_MarkFragments_AnimatedXModel
-                    (param_1,pXVar4,(uint)local_528.submodelLod[uVar6],local_528.poseBone + uVar6,
-                     local_528.modelBoneIndex[uVar6],&local_530);
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < local_528.numBones);
+                    (markInfo,model,(uint)local_528.submodelLod[uVar3],local_528.poseBone + uVar3,
+                     local_528.modelBoneIndex[uVar3],&local_530);
+          uVar2 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar2;
+        } while (uVar2 < local_528.numBones);
       }
       local_544 = local_544 + 1;
-      pMVar7 = pMVar7 + 1;
-    } while (local_544 != param_1->viewmodelDObjsCollidedCount);
+      pMVar4 = pMVar4 + 1;
+    } while (local_544 != markInfo->viewmodelDObjsCollidedCount);
   }
   Profile_EndInternal((double *)0x0);
   return true;
@@ -1867,8 +1870,8 @@ bool __cdecl R_MarkFragments_ViewmodelDObjs(MarkInfo *param_1)
 
 void __cdecl
 R_MarkFragments_DynEnt
-          (MarkInfo *param_1,XModel *param_2,uint param_3,GfxPlacement *param_4,
-          GfxMarkContext *param_5)
+          (MarkInfo *markInfo,XModel *model,uint modelLod,GfxPlacement *poseBone,
+          GfxMarkContext *markContext)
 
 {
   float *pfVar1;
@@ -1889,16 +1892,16 @@ R_MarkFragments_DynEnt
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_f8 = param_5;
-  local_100 = param_1;
-  local_d8._0_8_ = param_4;
+  local_f8 = markContext;
+  local_100 = markInfo;
+  local_d8._0_8_ = poseBone;
   Profile_Begin(0xef);
-  if (param_2 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar5 = XModelGetLodInfo(param_2,param_3);
+  pXVar5 = XModelGetLodInfo(model,modelLod);
   if ((pXVar5->surfs == (XSurface *)0x0) ||
      (bVar3 = Stream_MeshIsSafeToUse(pXVar5->modelSurfsStaging), !bVar3)) {
                     /* WARNING: Subroutine does not return */
@@ -1906,79 +1909,80 @@ R_MarkFragments_DynEnt
                        ASSERT_TYPE_ASSERT,"(XModelIsLodUsable( model, modelLod ))",
                        "%s\n\tModel not usable: %s lod %u");
   }
-  iVar4 = XModelGetSurfaces(param_2,&local_110,param_3);
-  local_108 = XModelGetSkins(param_2,param_3);
-  uVar2 = *(uint *)&param_1->axis;
+  iVar4 = XModelGetSurfaces(model,&local_110,modelLod);
+  local_108 = XModelGetSkins(model,modelLod);
+  uVar2 = *(uint *)&markInfo->axis;
   lVar6 = 0;
-  (param_5->field2_0x2).lmapIndex = 0;
+  (markContext->field2_0x2).lmapIndex = 0;
   if (((uVar2 & 0x7f800000) == 0x7f800000) ||
-     (((*(uint *)((longlong)&param_1->axis + 4) & 0x7f800000) == 0x7f800000 ||
-      ((*(uint *)((longlong)&param_1->axis + 8) & 0x7f800000) == 0x7f800000)))) {
+     (((*(uint *)((longlong)&markInfo->axis + 4) & 0x7f800000) == 0x7f800000 ||
+      ((*(uint *)((longlong)&markInfo->axis + 8) & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3b1,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[0] )[0] ) && !IS_NAN( ( markInfo->axis[0] )[1] ) && !IS_NAN( ( markInfo->axis[0] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3b2,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[1] )[0] ) && !IS_NAN( ( markInfo->axis[1] )[1] ) && !IS_NAN( ( markInfo->axis[1] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&param_1->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&param_1->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&param_1->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&markInfo->axis + 0x18) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&markInfo->axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&markInfo->axis + 0x20) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3b3,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->axis[2] )[0] ) && !IS_NAN( ( markInfo->axis[2] )[1] ) && !IS_NAN( ( markInfo->axis[2] )[2] ) )"
                        ,"%s");
   }
-  if (param_1->boltOffsetValid == false) {
+  if (markInfo->boltOffsetValid == false) {
     QuatTrans_Inverse((vec4_t *)local_d8._0_8_,&((vec4_t *)(local_d8._0_8_ + 0x10))->xyz,
                       (vec4_t *)local_f0,&local_d8);
     QuatTrans_TransformPoint
-              ((vec4_t *)local_f0,&local_d8,&(param_1->collInfo->sphere).origin,
-               &param_1->localOrigin);
-    QuatTransform((vec4_t *)local_f0,(param_1->axis).m + 1,&param_1->localTexCoordAxisX);
-    QuatTransform((vec4_t *)local_f0,(param_1->axis).m + 2,&param_1->localTexCoordAxisY);
-    QuatTransform((vec4_t *)local_f0,(param_1->axis).m,&param_1->localTexCoordAxisZ);
+              ((vec4_t *)local_f0,&local_d8,&(markInfo->collInfo->sphere).origin,
+               &markInfo->localOrigin);
+    QuatTransform((vec4_t *)local_f0,(markInfo->axis).m + 1,&markInfo->localTexCoordAxisX);
+    QuatTransform((vec4_t *)local_f0,(markInfo->axis).m + 2,&markInfo->localTexCoordAxisY);
+    QuatTransform((vec4_t *)local_f0,(markInfo->axis).m,&markInfo->localTexCoordAxisZ);
   }
   else {
-    *(undefined8 *)&param_1->localOrigin = *(undefined8 *)&param_1->boltOffsetPos;
-    (param_1->localOrigin).v[2] = (param_1->boltOffsetPos).v[2];
-    *(undefined8 *)&param_1->localTexCoordAxisX = *(undefined8 *)((longlong)&param_1->axis + 0xc);
-    (param_1->localTexCoordAxisX).v[2] = *(float *)((longlong)&param_1->axis + 0x14);
-    *(undefined8 *)&param_1->localTexCoordAxisY = *(undefined8 *)((longlong)&param_1->axis + 0x18);
-    (param_1->localTexCoordAxisY).v[2] = *(float *)((longlong)&param_1->axis + 0x20);
-    *(undefined8 *)&param_1->localTexCoordAxisZ = *(undefined8 *)&param_1->axis;
-    (param_1->localTexCoordAxisZ).v[2] = *(float *)((longlong)&param_1->axis + 8);
+    *(undefined8 *)&markInfo->localOrigin = *(undefined8 *)&markInfo->boltOffsetPos;
+    (markInfo->localOrigin).v[2] = (markInfo->boltOffsetPos).v[2];
+    *(undefined8 *)&markInfo->localTexCoordAxisX = *(undefined8 *)((longlong)&markInfo->axis + 0xc);
+    (markInfo->localTexCoordAxisX).v[2] = *(float *)((longlong)&markInfo->axis + 0x14);
+    *(undefined8 *)&markInfo->localTexCoordAxisY = *(undefined8 *)((longlong)&markInfo->axis + 0x18)
+    ;
+    (markInfo->localTexCoordAxisY).v[2] = *(float *)((longlong)&markInfo->axis + 0x20);
+    *(undefined8 *)&markInfo->localTexCoordAxisZ = *(undefined8 *)&markInfo->axis;
+    (markInfo->localTexCoordAxisZ).v[2] = *(float *)((longlong)&markInfo->axis + 8);
   }
-  if (((((uint)(param_1->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(markInfo->localTexCoordAxisX).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(markInfo->localTexCoordAxisX).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(markInfo->localTexCoordAxisX).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3c9,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->localTexCoordAxisX )[0] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[1] ) && !IS_NAN( ( markInfo->localTexCoordAxisX )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->localTexCoordAxisY).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->localTexCoordAxisY).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->localTexCoordAxisY).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(markInfo->localTexCoordAxisY).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(markInfo->localTexCoordAxisY).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(markInfo->localTexCoordAxisY).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3ca,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( markInfo->localTexCoordAxisY )[0] ) && !IS_NAN( ( markInfo->localTexCoordAxisY )[1] ) && !IS_NAN( ( markInfo->localTexCoordAxisY )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->localTexCoordAxisZ).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->localTexCoordAxisZ).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->localTexCoordAxisZ).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(markInfo->localTexCoordAxisZ).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(markInfo->localTexCoordAxisZ).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(markInfo->localTexCoordAxisZ).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3cb,
                        ASSERT_TYPE_SANITY,
@@ -1987,9 +1991,9 @@ R_MarkFragments_DynEnt
   }
   bVar3 = false;
   bVar7 = false;
-  Bounds_ForOBB((Bounds *)local_f0,&param_1->localOrigin,&(param_1->markSize).xyz,
-                &param_1->localTexCoordAxisX,&param_1->localTexCoordAxisY,
-                &param_1->localTexCoordAxisZ);
+  Bounds_ForOBB((Bounds *)local_f0,&markInfo->localOrigin,&(markInfo->markSize).xyz,
+                &markInfo->localTexCoordAxisX,&markInfo->localTexCoordAxisY,
+                &markInfo->localTexCoordAxisZ);
   lVar8 = lVar6;
   if ((longlong)iVar4 != 0) {
     do {
@@ -2044,44 +2048,44 @@ R_MarkFragments_DynEnt
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *markInfo)
 
 {
-  ushort uVar1;
-  LocalClientNum_t LVar2;
-  XModel *pXVar3;
-  DynEntityList *pDVar4;
-  DynEntityPose *pDVar5;
-  uint uVar6;
-  DynEntityDef *pDVar7;
-  int iVar8;
-  <unnamed_type_typeSpecificIndex> *p<Var9;
+  ushort clientId;
+  LocalClientNum_t LVar1;
+  XModel *model;
+  DynEntityList *pDVar2;
+  DynEntityPose *pDVar3;
+  uint uVar4;
+  DynEntityDef *pDVar5;
+  int iVar6;
+  <unnamed_type_typeSpecificIndex> *p<Var7;
   undefined1 auStackY_88 [32];
   GfxMarkContext local_40;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (1 < (uint)param_1->dynEntsCollidedCount) {
+  if (1 < (uint)markInfo->dynEntsCollidedCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x3f8,
                        ASSERT_TYPE_ASSERT,
                        "( ( markInfo->dynEntsCollidedCount <= ( sizeof( *array_counter( markInfo->dynEntsCollided ) ) + 0 ) ) )"
                        ,"( markInfo->dynEntsCollidedCount ) = %i");
   }
-  iVar8 = 0;
-  if (param_1->dynEntsCollidedCount != 0) {
-    p<Var9 = (<unnamed_type_typeSpecificIndex> *)param_1->dynEntsCollided;
+  iVar6 = 0;
+  if (markInfo->dynEntsCollidedCount != 0) {
+    p<Var7 = (<unnamed_type_typeSpecificIndex> *)markInfo->dynEntsCollided;
     do {
-      local_40.typeSpecificIndex = (<unnamed_type_typeSpecificIndex>)p<Var9->dynEntId;
-      uVar6 = local_40.typeSpecificIndex.dynEntId & 0x7ffff;
+      local_40.typeSpecificIndex = (<unnamed_type_typeSpecificIndex>)p<Var7->dynEntId;
+      uVar4 = local_40.typeSpecificIndex.dynEntId & 0x7ffff;
       local_40.modelType = '\x05';
-      pDVar4 = DynEnt_GetDynEntityList((DynEntityListId)((uint)local_40.typeSpecificIndex >> 0x13));
-      if (pDVar4 == (DynEntityList *)0x0) {
+      pDVar2 = DynEnt_GetDynEntityList((DynEntityListId)((uint)local_40.typeSpecificIndex >> 0x13));
+      if (pDVar2 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                            ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
       }
-      if (pDVar4->dynEntCount[0] <= uVar6) {
+      if (pDVar2->dynEntCount[0] <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                            ASSERT_TYPE_ASSERT,
@@ -2089,23 +2093,23 @@ bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *param_1)
                            "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                           );
       }
-      pDVar7 = pDVar4->dynEntDefList[0] + uVar6;
-      if (pDVar7 == (DynEntityDef *)0x0) {
+      pDVar5 = pDVar2->dynEntDefList[0] + uVar4;
+      if (pDVar5 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x402,
                            ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
       }
-      if (3 < (byte)(pDVar7->type - DYNENT_TYPE_CLUTTER)) {
+      if (3 < (byte)(pDVar5->type - DYNENT_TYPE_CLUTTER)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x403,
                            ASSERT_TYPE_ASSERT,
                            "(dynEntDef->type == DYNENT_TYPE_SCRIPTABLEINST || dynEntDef->type == DYNENT_TYPE_SCRIPTABLEPHYSICS || dynEntDef->type == DYNENT_TYPE_CLUTTER || dynEntDef->type == DYNENT_TYPE_CLUTTER_NOSHADOW)"
                            ,"%s");
       }
-      LVar2 = param_1->localClientNum;
-      uVar1 = pDVar7->clientId[(int)LVar2];
-      if (uVar1 != 0xffff) {
-        if (LOCAL_CLIENT_1 < LVar2) {
+      LVar1 = markInfo->localClientNum;
+      clientId = pDVar5->clientId[(int)LVar1];
+      if (clientId != 0xffff) {
+        if (LOCAL_CLIENT_1 < LVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x142,ASSERT_TYPE_ASSERT,
@@ -2113,7 +2117,7 @@ bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[(int)LVar2][0] <= uVar1) {
+        if (g_dynEntClientEntsAllocCount[(int)LVar1][0] <= clientId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -2122,35 +2126,36 @@ bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[(int)LVar2][0] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[(int)LVar1][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        if (g_dynEntClientLists[(int)LVar2][0] + uVar1 == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[(int)LVar1][0] + clientId == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x40c,
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
-        pXVar3 = g_dynEntClientLists[(int)LVar2][0][uVar1].activeModel;
-        if (pXVar3 != (XModel *)0x0) {
-          uVar6 = XModelGetBestUsableLod(pXVar3,0,false);
-          if (6 < uVar6) {
+        model = g_dynEntClientLists[(int)LVar1][0][clientId].activeModel;
+        if (model != (XModel *)0x0) {
+          uVar4 = XModelGetBestUsableLod(model,0,false);
+          if (6 < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x415,
                                ASSERT_TYPE_ASSERT,"(modelLod <= XMODEL_LOD_CULLED_OUT)",
                                "%s\n\t%s %u");
           }
-          if (uVar6 < 6) {
-            pDVar5 = DynEnt_GetPoseFromClientId(param_1->localClientNum,uVar1,DYNENT_BASIS_MODEL);
-            R_MarkFragments_DynEnt(param_1,pXVar3,uVar6,&pDVar5->pose,&local_40);
+          if (uVar4 < 6) {
+            pDVar3 = DynEnt_GetPoseFromClientId
+                               (markInfo->localClientNum,clientId,DYNENT_BASIS_MODEL);
+            R_MarkFragments_DynEnt(markInfo,model,uVar4,&pDVar3->pose,&local_40);
           }
         }
       }
-      iVar8 = iVar8 + 1;
-      p<Var9 = p<Var9 + 1;
-    } while (iVar8 != param_1->dynEntsCollidedCount);
+      iVar6 = iVar6 + 1;
+      p<Var7 = p<Var7 + 1;
+    } while (iVar6 != markInfo->dynEntsCollidedCount);
   }
   return true;
 }
@@ -2180,71 +2185,71 @@ bool __cdecl R_MarkFragments_SceneDynEnts(MarkInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_StaticModels(MarkInfo *param_1)
+bool __cdecl R_MarkFragments_StaticModels(MarkInfo *markInfo)
 
 {
-  XModel *pXVar1;
-  bool bVar2;
-  uint uVar3;
-  XModelLodInfo *pXVar4;
-  ulonglong uVar5;
-  ushort uVar6;
-  ushort *puVar7;
-  int iVar8;
+  XModel *model;
+  bool bVar1;
+  uint lod;
+  XModelLodInfo *pXVar2;
+  ulonglong uVar3;
+  ushort uVar4;
+  ushort *puVar5;
+  int iVar6;
   undefined1 auStackY_88 [32];
   GfxMarkContext local_40;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1->staticModelOrWorldBrushAdded == false) {
-    iVar8 = 0;
+  if (markInfo->staticModelOrWorldBrushAdded == false) {
+    iVar6 = 0;
     local_40.modelType = '\x02';
     local_40.field1_0x1 = (GfxMarkContext_u_1)0x0;
-    if (param_1->smodelCollidedCount != 0) {
-      puVar7 = param_1->smodelsCollided;
+    if (markInfo->smodelCollidedCount != 0) {
+      puVar5 = markInfo->smodelsCollided;
       do {
-        local_40.typeSpecificIndex.modelIndex = (uchar  [2])*puVar7;
-        pXVar1 = ((rgp.world)->smodels).models
-                 [((rgp.world)->smodels).collections[(ushort)local_40.typeSpecificIndex.modelIndex].
-                  smodelIndex].model;
+        local_40.typeSpecificIndex.modelIndex = (uchar  [2])*puVar5;
+        model = ((rgp.world)->smodels).models
+                [((rgp.world)->smodels).collections[(ushort)local_40.typeSpecificIndex.modelIndex].
+                 smodelIndex].model;
         local_40.field2_0x2.lmapIndex = 0x1fe;
-        uVar3 = XModelGetBestUsableLod(pXVar1,0,false);
-        if (6 < uVar3) {
+        lod = XModelGetBestUsableLod(model,0,false);
+        if (6 < lod) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x44f,
                              ASSERT_TYPE_ASSERT,"(modelLod <= XMODEL_LOD_CULLED_OUT)","%s\n\t%s %u")
           ;
         }
-        if (uVar3 < 6) {
-          if (pXVar1 == (XModel *)0x0) {
+        if (lod < 6) {
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                                ASSERT_TYPE_ASSERT,"(model)","%s");
           }
-          pXVar4 = XModelGetLodInfo(pXVar1,uVar3);
-          if ((pXVar4->surfs == (XSurface *)0x0) ||
-             (bVar2 = Stream_MeshIsSafeToUse(pXVar4->modelSurfsStaging), !bVar2)) {
+          pXVar2 = XModelGetLodInfo(model,lod);
+          if ((pXVar2->surfs == (XSurface *)0x0) ||
+             (bVar1 = Stream_MeshIsSafeToUse(pXVar2->modelSurfsStaging), !bVar1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x456,
                                ASSERT_TYPE_ASSERT,"(XModelIsLodUsable( xmodel, modelLod ))",
                                "%s\n\tModel not usable: %s lod %u");
           }
-          if (pXVar1 == (XModel *)0x0) {
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x128,
                                ASSERT_TYPE_ASSERT,"(model)","%s");
           }
-          pXVar4 = XModelGetLodInfo(pXVar1,uVar3);
-          if (pXVar4 == (XModelLodInfo *)0x0) {
+          pXVar2 = XModelGetLodInfo(model,lod);
+          if (pXVar2 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",300,
                                ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
           }
-          if (pXVar4->numsurfs == 0) {
-            uVar6 = 0;
+          if (pXVar2->numsurfs == 0) {
+            uVar4 = 0;
           }
           else {
-            if (pXVar1->numsurfs <= pXVar4->surfIndex) {
+            if (model->numsurfs <= pXVar2->surfIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x12f
                                  ,ASSERT_TYPE_ASSERT,
@@ -2252,34 +2257,34 @@ bool __cdecl R_MarkFragments_StaticModels(MarkInfo *param_1)
                                  "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                                 );
             }
-            if ((uint)pXVar1->numsurfs < (uint)pXVar4->surfIndex + (uint)pXVar4->numsurfs) {
+            if ((uint)model->numsurfs < (uint)pXVar2->surfIndex + (uint)pXVar2->numsurfs) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x130
                                  ,ASSERT_TYPE_ASSERT,
                                  "(lodInfo->surfIndex + lodInfo->numsurfs <= model->numsurfs)","%s")
               ;
             }
-            if (pXVar4->surfs == (XSurface *)0x0) {
+            if (pXVar2->surfs == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x136
                                  ,ASSERT_TYPE_ASSERT,"(lodInfo->surfs)",
                                  "%s\n\tModel missing surfs : %s,%u. Perhaps you need to check XModelIsLodUsable()?"
                                 );
             }
-            if (pXVar4->modelSurfsStaging == (XModelSurfs *)0x0) {
+            if (pXVar2->modelSurfsStaging == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x137
                                  ,ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s");
             }
-            uVar6 = pXVar4->numsurfs;
+            uVar4 = pXVar2->numsurfs;
           }
-          if (pXVar1 == (XModel *)0x0) {
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x101,
                                ASSERT_TYPE_ASSERT,"(model)","%s");
           }
-          pXVar4 = XModelGetLodInfo(pXVar1,uVar3);
-          if (pXVar1->numsurfs <= pXVar4->surfIndex) {
+          pXVar2 = XModelGetLodInfo(model,lod);
+          if (model->numsurfs <= pXVar2->surfIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                                ASSERT_TYPE_ASSERT,
@@ -2287,26 +2292,26 @@ bool __cdecl R_MarkFragments_StaticModels(MarkInfo *param_1)
                                "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                               );
           }
-          uVar5 = 0;
-          if ((ulonglong)uVar6 != 0) {
+          uVar3 = 0;
+          if ((ulonglong)uVar4 != 0) {
             do {
-              if (0x100 < (longlong)uVar5) break;
-              if ((~(byte)(pXVar1->materialHandles[pXVar4->surfIndex + uVar5]->surfaceFlags >> 5) &
-                  1) != 0) {
-                (*param_1->callback)
-                          (param_1->callbackContext,&local_40,&(param_1->collInfo->sphere).origin,
-                           (param_1->axis).m + 1,(param_1->axis).m + 2,(param_1->axis).m,false,false
-                          );
-                param_1->staticModelOrWorldBrushAdded = true;
+              if (0x100 < (longlong)uVar3) break;
+              if ((~(byte)(model->materialHandles[pXVar2->surfIndex + uVar3]->surfaceFlags >> 5) & 1
+                  ) != 0) {
+                (*markInfo->callback)
+                          (markInfo->callbackContext,&local_40,&(markInfo->collInfo->sphere).origin,
+                           (markInfo->axis).m + 1,(markInfo->axis).m + 2,(markInfo->axis).m,false,
+                           false);
+                markInfo->staticModelOrWorldBrushAdded = true;
                 return true;
               }
-              uVar5 = uVar5 + 1;
-            } while (uVar5 != uVar6);
+              uVar3 = uVar3 + 1;
+            } while (uVar3 != uVar4);
           }
         }
-        iVar8 = iVar8 + 1;
-        puVar7 = puVar7 + 1;
-      } while (iVar8 != param_1->smodelCollidedCount);
+        iVar6 = iVar6 + 1;
+        puVar5 = puVar5 + 1;
+      } while (iVar6 != markInfo->smodelCollidedCount);
     }
   }
   return true;
@@ -2318,8 +2323,8 @@ bool __cdecl R_MarkFragments_StaticModels(MarkInfo *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Bounds_ForOBB(Bounds *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-             vec3_t *param_6)
+Bounds_ForOBB(Bounds *bounds,vec3_t *center,vec3_t *halfSize,vec3_t *xAxis,vec3_t *yAxis,
+             vec3_t *zAxis)
 
 {
   float fVar1;
@@ -2336,27 +2341,27 @@ Bounds_ForOBB(Bounds *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,ve
   undefined1 local_28 [16];
   
   auVar11._4_8_ = local_28._4_8_;
-  auVar11._0_4_ = param_4->v[0];
+  auVar11._0_4_ = xAxis->v[0];
   auVar11._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)param_4->v[1]),0x10);
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)xAxis->v[1]),0x10);
+  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)xAxis->v[2]),0x20);
   auVar9._4_8_ = auVar11._4_8_;
-  auVar9._0_4_ = param_5->v[0];
+  auVar9._0_4_ = yAxis->v[0];
   auVar9._12_4_ = 0;
-  auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_5->v[1]),0x10);
-  auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_5->v[2]),0x20);
+  auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)yAxis->v[1]),0x10);
+  auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)yAxis->v[2]),0x20);
   auVar10._4_8_ = auVar9._4_8_;
-  auVar10._0_4_ = param_6->v[0];
+  auVar10._0_4_ = zAxis->v[0];
   auVar10._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_6->v[1]),0x10);
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_6->v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)zAxis->v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)zAxis->v[2]),0x20);
   uVar4 = g_negativeZero.v._0_4_;
   uVar5 = g_negativeZero.v._4_4_;
   uVar6 = g_negativeZero.v._8_4_;
   uVar7 = g_negativeZero.v._12_4_;
-  fVar1 = param_3->v[0];
-  fVar2 = param_3->v[1];
-  fVar3 = param_3->v[2];
+  fVar1 = halfSize->v[0];
+  fVar2 = halfSize->v[1];
+  fVar3 = halfSize->v[2];
   auVar8._0_4_ = fVar3 * (float)(~uVar4 & auVar10._0_4_) +
                  fVar2 * (float)(~uVar4 & auVar9._0_4_) + fVar1 * (float)(~uVar4 & auVar11._0_4_);
   auVar8._4_4_ = fVar3 * (float)(~uVar5 & auVar10._4_4_) +
@@ -2366,14 +2371,14 @@ Bounds_ForOBB(Bounds *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,ve
   auVar8._12_4_ =
        fVar3 * (float)(~uVar7 & auVar10._12_4_) +
        fVar2 * (float)(~uVar7 & auVar9._12_4_) + fVar1 * (float)(~uVar7 & auVar11._12_4_);
-  (param_1->halfSize).v[0] = auVar8._0_4_;
+  (bounds->halfSize).v[0] = auVar8._0_4_;
   fVar1 = (float)vextractps_avx(auVar8,1);
-  (param_1->halfSize).v[1] = fVar1;
+  (bounds->halfSize).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar8,2);
-  (param_1->halfSize).v[2] = fVar1;
-  (param_1->midPoint).v[0] = param_2->v[0];
-  (param_1->midPoint).v[1] = param_2->v[1];
-  (param_1->midPoint).v[2] = param_2->v[2];
+  (bounds->halfSize).v[2] = fVar1;
+  (bounds->midPoint).v[0] = center->v[0];
+  (bounds->midPoint).v[1] = center->v[1];
+  (bounds->midPoint).v[2] = center->v[2];
   return;
 }
 
@@ -2399,8 +2404,9 @@ Bounds_ForOBB(Bounds *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,ve
 
 void __cdecl
 R_MarkFragments_Begin
-          (MarkInfo *param_1,MarkFragmentsAgainstEnum param_2,tmat33_t<vec3_t> *param_3,
-          vec3_t *param_4,Material *param_5,Material *param_6,bool param_7,bool param_8,int param_9)
+          (MarkInfo *markInfo,MarkFragmentsAgainstEnum markAgainst,tmat33_t<vec3_t> *axis,
+          vec3_t *viewOffset,Material *material,Material *displacementMaterial,
+          bool markGivenModelsOnly,bool markDynEnt,int viewmodelClientIndex)
 
 {
   float fVar1;
@@ -2412,18 +2418,18 @@ R_MarkFragments_Begin
   vec4_t *pvVar7;
   float *pfVar8;
   
-  AxisCopy(param_3,&param_1->axis);
-  pvVar7 = param_1->planes;
-  (param_1->viewOffset).v[0] = param_4->v[0];
+  AxisCopy(axis,&markInfo->axis);
+  pvVar7 = markInfo->planes;
+  (markInfo->viewOffset).v[0] = viewOffset->v[0];
   uVar5 = 0;
-  (param_1->viewOffset).v[1] = param_4->v[1];
-  pfVar8 = (float *)((longlong)&param_1->axis + 8);
+  (markInfo->viewOffset).v[1] = viewOffset->v[1];
+  pfVar8 = (float *)((longlong)&markInfo->axis + 8);
   uVar6 = 0;
-  (param_1->viewOffset).v[2] = param_4->v[2];
-  pRVar4 = param_1->collInfo;
-  param_1->material = param_5;
-  param_1->viewmodelClientIndex = param_9;
-  param_1->markAgainst = param_2;
+  (markInfo->viewOffset).v[2] = viewOffset->v[2];
+  pRVar4 = markInfo->collInfo;
+  markInfo->material = material;
+  markInfo->viewmodelClientIndex = viewmodelClientIndex;
+  markInfo->markAgainst = markAgainst;
   while( true ) {
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -2454,25 +2460,25 @@ R_MarkFragments_Begin
     uVar6 = uVar6 + 1;
     pfVar8 = pfVar8 + 3;
     if (2 < (int)uVar6) {
-      if (param_2 == MARK_FRAGMENTS_AGAINST_BRUSHES) {
-        param_1->sceneBModelCollidedCount = 0;
+      if (markAgainst == MARK_FRAGMENTS_AGAINST_BRUSHES) {
+        markInfo->sceneBModelCollidedCount = 0;
       }
       else {
-        if (param_2 != MARK_FRAGMENTS_AGAINST_MODELS) {
+        if (markAgainst != MARK_FRAGMENTS_AGAINST_MODELS) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x495,
                              ASSERT_TYPE_ASSERT,"(markAgainst == MARK_FRAGMENTS_AGAINST_MODELS)",
                              "%s");
         }
-        param_1->sceneDObjCollidedCount = 0;
-        param_1->viewmodelDObjsCollidedCount = 0;
-        param_1->dynEntsCollidedCount = 0;
-        if (!param_7) {
+        markInfo->sceneDObjCollidedCount = 0;
+        markInfo->viewmodelDObjsCollidedCount = 0;
+        markInfo->dynEntsCollidedCount = 0;
+        if (!markGivenModelsOnly) {
           uVar5 = R_SphereStaticModels
-                            (param_1->collInfo,R_AllowSmodelMarks,(void *)0x0,
-                             param_1->smodelsCollided,0x20);
+                            (markInfo->collInfo,R_AllowSmodelMarks,(void *)0x0,
+                             markInfo->smodelsCollided,0x20);
         }
-        param_1->smodelCollidedCount = uVar5;
+        markInfo->smodelCollidedCount = uVar5;
         if (uVar5 == 0x20) {
           R_WarnOncePerFrame(R_WARN_MARK_SMODEL_COLLIDED_LIMIT);
         }
@@ -2506,20 +2512,19 @@ R_MarkFragments_Begin
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl
-R_MarkFragments_AddDObj(MarkInfo *param_1,DObj *param_2,cpose_t *param_3,ushort param_4)
+bool __cdecl R_MarkFragments_AddDObj(MarkInfo *markInfo,DObj *dObj,cpose_t *pose,ushort entityIndex)
 
 {
   int iVar1;
   
-  iVar1 = param_1->sceneDObjCollidedCount;
+  iVar1 = markInfo->sceneDObjCollidedCount;
   if (iVar1 == 0x20) {
     return false;
   }
-  param_1->sceneDObjsCollided[iVar1].dObj = param_2;
-  param_1->sceneDObjsCollided[iVar1].pose = param_3;
-  param_1->sceneDObjsCollided[iVar1].entnum = param_4;
-  param_1->sceneDObjCollidedCount = param_1->sceneDObjCollidedCount + 1;
+  markInfo->sceneDObjsCollided[iVar1].dObj = dObj;
+  markInfo->sceneDObjsCollided[iVar1].pose = pose;
+  markInfo->sceneDObjsCollided[iVar1].entnum = entityIndex;
+  markInfo->sceneDObjCollidedCount = markInfo->sceneDObjCollidedCount + 1;
   return true;
 }
 
@@ -2542,19 +2547,19 @@ R_MarkFragments_AddDObj(MarkInfo *param_1,DObj *param_2,cpose_t *param_3,ushort 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_AddViewModelDObj(MarkInfo *param_1,DObj *param_2,cpose_t *param_3)
+bool __cdecl R_MarkFragments_AddViewModelDObj(MarkInfo *markInfo,DObj *dObj,cpose_t *pose)
 
 {
   int iVar1;
   
-  iVar1 = param_1->viewmodelDObjsCollidedCount;
+  iVar1 = markInfo->viewmodelDObjsCollidedCount;
   if (iVar1 == 1) {
     return false;
   }
-  param_1->viewmodelDObjsCollided[iVar1].dObj = param_2;
-  param_1->viewmodelDObjsCollided[iVar1].entnum = 0;
-  param_1->viewmodelDObjsCollided[iVar1].pose = param_3;
-  param_1->viewmodelDObjsCollidedCount = param_1->viewmodelDObjsCollidedCount + 1;
+  markInfo->viewmodelDObjsCollided[iVar1].dObj = dObj;
+  markInfo->viewmodelDObjsCollided[iVar1].entnum = 0;
+  markInfo->viewmodelDObjsCollided[iVar1].pose = pose;
+  markInfo->viewmodelDObjsCollidedCount = markInfo->viewmodelDObjsCollidedCount + 1;
   return true;
 }
 
@@ -2578,19 +2583,20 @@ bool __cdecl R_MarkFragments_AddViewModelDObj(MarkInfo *param_1,DObj *param_2,cp
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-R_MarkFragments_AddBModel(MarkInfo *param_1,GfxBrushModel *param_2,cpose_t *param_3,ushort param_4)
+R_MarkFragments_AddBModel
+          (MarkInfo *markInfo,GfxBrushModel *brushModel,cpose_t *pose,ushort entityIndex)
 
 {
   int iVar1;
   
-  iVar1 = param_1->sceneBModelCollidedCount;
+  iVar1 = markInfo->sceneBModelCollidedCount;
   if (iVar1 == 0x20) {
     return false;
   }
-  param_1->sceneBModelsCollided[iVar1].brushModel = param_2;
-  param_1->sceneBModelsCollided[iVar1].pose = param_3;
-  param_1->sceneBModelsCollided[iVar1].entnum = param_4;
-  param_1->sceneBModelCollidedCount = param_1->sceneBModelCollidedCount + 1;
+  markInfo->sceneBModelsCollided[iVar1].brushModel = brushModel;
+  markInfo->sceneBModelsCollided[iVar1].pose = pose;
+  markInfo->sceneBModelsCollided[iVar1].entnum = entityIndex;
+  markInfo->sceneBModelCollidedCount = markInfo->sceneBModelCollidedCount + 1;
   return true;
 }
 
@@ -2613,14 +2619,14 @@ R_MarkFragments_AddBModel(MarkInfo *param_1,GfxBrushModel *param_2,cpose_t *para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_MarkFragments_AddDynEnt(MarkInfo *param_1,uint param_2)
+bool __cdecl R_MarkFragments_AddDynEnt(MarkInfo *markInfo,uint dynEntityId)
 
 {
-  if (param_1->dynEntsCollidedCount == 1) {
+  if (markInfo->dynEntsCollidedCount == 1) {
     return false;
   }
-  param_1->dynEntsCollided[param_1->dynEntsCollidedCount].dynEntId = param_2;
-  param_1->dynEntsCollidedCount = param_1->dynEntsCollidedCount + 1;
+  markInfo->dynEntsCollided[markInfo->dynEntsCollidedCount].dynEntId = dynEntityId;
+  markInfo->dynEntsCollidedCount = markInfo->dynEntsCollidedCount + 1;
   return true;
 }
 
@@ -2647,15 +2653,15 @@ bool __cdecl R_MarkFragments_AddDynEnt(MarkInfo *param_1,uint param_2)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-R_MarkFragments_Go(MarkInfo *param_1,
+R_MarkFragments_Go(MarkInfo *markInfo,
                   _func___cdecl_void_void_ptr_GfxMarkContext_ptr_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_bool_bool
-                  *param_2,void *param_3)
+                  *callback,void *callbackContext)
 
 {
-  GfxSurface *pGVar1;
-  bool bVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  GfxSurface *surface;
+  bool bVar1;
+  uint uVar2;
+  ulonglong uVar3;
   undefined1 auStackY_888 [32];
   uint local_848 [2];
   GfxSurface **local_840;
@@ -2664,58 +2670,59 @@ R_MarkFragments_Go(MarkInfo *param_1,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_888;
-  if (param_1->material == (Material *)0x0) {
+  if (markInfo->material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x4eb,
                        ASSERT_TYPE_ASSERT,"(markInfo->material)","%s");
   }
-  param_1->callback = param_2;
-  param_1->callbackContext = param_3;
-  if (param_1->markAgainst == MARK_FRAGMENTS_AGAINST_BRUSHES) {
-    if (param_1->staticModelOrWorldBrushAdded == false) {
+  markInfo->callback = callback;
+  markInfo->callbackContext = callbackContext;
+  if (markInfo->markAgainst == MARK_FRAGMENTS_AGAINST_BRUSHES) {
+    if (markInfo->staticModelOrWorldBrushAdded == false) {
       local_838[0].modelType = '\0';
-      uVar4 = 0;
+      uVar3 = 0;
       local_840 = local_828;
       local_838[0].typeSpecificIndex._0_1_ = '\0';
       local_838[0].typeSpecificIndex._1_1_ = '\0';
-      bVar2 = R_SphereSurfaces(param_1->collInfo,
+      bVar1 = R_SphereSurfaces(markInfo->collInfo,
                                (_func___cdecl_int_int_void_ptr **)&PTR_R_AllowMarks_147fff960,
-                               param_1->material,&local_840,0x100,local_848,1);
-      if (bVar2) {
+                               markInfo->material,&local_840,0x100,local_848,1);
+      if (bVar1) {
         R_WarnOncePerFrame(R_WARN_MARK_WORLD_BRUSH_LIMIT);
       }
       if (local_848[0] != 0) {
         do {
-          pGVar1 = local_828[uVar4];
-          bVar2 = R_MarkFragments_BrushSurface
-                            (param_1,local_838,param_1->planes,(param_1->axis).m,pGVar1);
-          if (bVar2) {
-            bVar2 = Material_IsOpaque(pGVar1->material);
-            (*param_1->callback)
-                      (param_1->callbackContext,local_838,&(param_1->collInfo->sphere).origin,
-                       (param_1->axis).m + 1,(param_1->axis).m + 2,(param_1->axis).m,!bVar2,false);
-            param_1->staticModelOrWorldBrushAdded = true;
+          surface = local_828[uVar3];
+          bVar1 = R_MarkFragments_BrushSurface
+                            (markInfo,local_838,markInfo->planes,(markInfo->axis).m,surface);
+          if (bVar1) {
+            bVar1 = Material_IsOpaque(surface->material);
+            (*markInfo->callback)
+                      (markInfo->callbackContext,local_838,&(markInfo->collInfo->sphere).origin,
+                       (markInfo->axis).m + 1,(markInfo->axis).m + 2,(markInfo->axis).m,!bVar1,false
+                      );
+            markInfo->staticModelOrWorldBrushAdded = true;
             break;
           }
-          uVar3 = (int)uVar4 + 1;
-          uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < local_848[0]);
+          uVar2 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar2;
+        } while (uVar2 < local_848[0]);
       }
     }
-    R_MarkFragments_EntBrushes(param_1);
+    R_MarkFragments_EntBrushes(markInfo);
   }
   else {
-    if (param_1->markAgainst != MARK_FRAGMENTS_AGAINST_MODELS) {
+    if (markInfo->markAgainst != MARK_FRAGMENTS_AGAINST_MODELS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_marks.cpp",0x4f9,
                          ASSERT_TYPE_ASSERT,
                          "(markInfo->markAgainst == MARK_FRAGMENTS_AGAINST_MODELS)","%s");
     }
-    bVar2 = R_MarkFragments_StaticModels(param_1);
-    if ((((bVar2) && (bVar2 = R_MarkFragments_SceneDObjs(param_1), bVar2)) &&
-        (bVar2 = R_MarkFragments_ViewmodelDObjs(param_1), bVar2)) &&
-       (bVar2 = R_MarkFragments_Glass(param_1), bVar2)) {
-      R_MarkFragments_SceneDynEnts(param_1);
+    bVar1 = R_MarkFragments_StaticModels(markInfo);
+    if ((((bVar1) && (bVar1 = R_MarkFragments_SceneDObjs(markInfo), bVar1)) &&
+        (bVar1 = R_MarkFragments_ViewmodelDObjs(markInfo), bVar1)) &&
+       (bVar1 = R_MarkFragments_Glass(markInfo), bVar1)) {
+      R_MarkFragments_SceneDynEnts(markInfo);
     }
   }
   return;

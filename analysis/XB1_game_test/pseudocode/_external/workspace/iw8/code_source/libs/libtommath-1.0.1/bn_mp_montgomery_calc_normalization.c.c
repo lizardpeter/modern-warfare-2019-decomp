@@ -2,20 +2,20 @@
 
 // 1437B8AC0  mp_montgomery_calc_normalization  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_montgomery_calc_normalization.c:25)
 
-int __cdecl mp_montgomery_calc_normalization(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_montgomery_calc_normalization(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = mp_count_bits(param_2);
+  iVar1 = mp_count_bits(b);
   iVar1 = iVar1 % 0x1c;
-  if (param_2->used < 2) {
+  if (b->used < 2) {
     iVar1 = 1;
-    mp_set(param_1,1);
+    mp_set(a,1);
   }
   else {
-    iVar2 = mp_2expt(param_1,param_2->used * 0x1c + -0x1d + iVar1);
+    iVar2 = mp_2expt(a,b->used * 0x1c + -0x1d + iVar1);
     if (iVar2 != 0) {
       return iVar2;
     }
@@ -25,10 +25,10 @@ int __cdecl mp_montgomery_calc_normalization(mp_int *param_1,mp_int *param_2)
     if (0x1b < iVar1) {
       return 0;
     }
-    iVar2 = mp_mul_2(param_1,param_1);
+    iVar2 = mp_mul_2(a,a);
     if (iVar2 != 0) break;
-    iVar2 = mp_cmp_mag(param_1,param_2);
-    if ((iVar2 != -1) && (iVar2 = s_mp_sub(param_1,param_2,param_1), iVar2 != 0)) {
+    iVar2 = mp_cmp_mag(a,b);
+    if ((iVar2 != -1) && (iVar2 = s_mp_sub(a,b,a), iVar2 != 0)) {
       return iVar2;
     }
     iVar1 = iVar1 + 1;

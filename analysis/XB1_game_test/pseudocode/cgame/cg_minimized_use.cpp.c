@@ -75,7 +75,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarget *param_3)
+CG_GetMinimizedUseTargets
+          (LocalClientNum_t localClientNum,int *outCount,MinimizedUseTarget *outTargets)
 
 {
   int iVar1;
@@ -83,9 +84,9 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
   undefined1 auVar3 [16];
   bool bVar4;
   OmnvarData *pOVar5;
-  uint uVar6;
-  uint *puVar7;
-  undefined1 auVar8 [64];
+  uint scriptableIndex;
+  uint *puVar6;
+  undefined1 auVar7 [64];
   
   bVar4 = Com_GameMode_SupportsFeature(UI_MINIMIZED_CURSOR_HINTS);
   if (!bVar4) {
@@ -95,35 +96,35 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::UI_MINIMIZED_CURSOR_HINTS ))"
                        ,"%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (outCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_minimized_use.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(outCount)","%s");
   }
-  if (param_3 == (MinimizedUseTarget *)0x0) {
+  if (outTargets == (MinimizedUseTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_minimized_use.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(outTargets)","%s");
   }
-  *param_2 = 0;
-  puVar7 = s_omnvarIndices[0] + 1;
-  auVar8 = ZEXT1264(ZEXT812(0));
+  *outCount = 0;
+  puVar6 = s_omnvarIndices[0] + 1;
+  auVar7 = ZEXT1264(ZEXT812(0));
   do {
-    pOVar5 = CG_Omnvar_GetData(param_1,(*(uint (*) [3])(puVar7 + -1))[0]);
-    iVar1 = *param_2;
+    pOVar5 = CG_Omnvar_GetData(localClientNum,(*(uint (*) [3])(puVar6 + -1))[0]);
+    iVar1 = *outCount;
     uVar2 = (pOVar5->current).unsignedInteger;
-    uVar6 = uVar2 & 0x3fffff;
-    param_3[iVar1].usableData = (uchar)(uVar2 >> 0x16);
-    param_3[iVar1].usableIndex = uVar6;
-    param_3[iVar1].usableClass = (UsableClass)(uVar2 >> 0x1e);
+    scriptableIndex = uVar2 & 0x3fffff;
+    outTargets[iVar1].usableData = (uchar)(uVar2 >> 0x16);
+    outTargets[iVar1].usableIndex = scriptableIndex;
+    outTargets[iVar1].usableClass = (UsableClass)(uVar2 >> 0x1e);
     if (uVar2 >> 0x1e == 0) {
-      if (0x7ff < uVar6) {
+      if (0x7ff < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_minimized_use.cpp",0x41,
                            ASSERT_TYPE_ASSERT,"( curTarget.usableIndex ) < ( ( 2048 ) )",
                            "%s < %s\n\t%i, %i");
       }
-      uVar2 = param_3[iVar1].usableIndex;
+      uVar2 = outTargets[iVar1].usableIndex;
       if (uVar2 != 0x7ff) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -132,7 +133,7 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -140,7 +141,7 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -154,7 +155,7 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        bVar4 = (bool)((byte)CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities
+        bVar4 = (bool)((byte)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities
                              [(int)uVar2].flags & 1);
         goto LAB_141d1756f;
       }
@@ -165,24 +166,25 @@ CG_GetMinimizedUseTargets(LocalClientNum_t param_1,int *param_2,MinimizedUseTarg
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_minimized_use.cpp",0x58,
                            ASSERT_TYPE_ASSERT,"","Unexpected usable class %i");
       }
-      bVar4 = ScriptableCl_GetInstanceInUse(param_1,uVar6);
+      bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
       if (bVar4) {
         bVar4 = ScriptableCl_GetPartIsUsable
-                          (param_1,param_3[iVar1].usableIndex,(uint)param_3[iVar1].usableData);
+                          (localClientNum,outTargets[iVar1].usableIndex,
+                           (uint)outTargets[iVar1].usableData);
 LAB_141d1756f:
         if (bVar4 != false) {
-          pOVar5 = CG_Omnvar_GetData(param_1,*puVar7);
-          uVar2 = puVar7[1];
-          param_3[iVar1].boneIndex = (uint)pOVar5->current;
-          pOVar5 = CG_Omnvar_GetData(param_1,uVar2);
-          auVar3 = vmaxss_avx(ZEXT416((pOVar5->current).unsignedInteger),auVar8._0_16_);
-          param_3[iVar1].displayDistance = auVar3._0_4_;
-          *param_2 = *param_2 + 1;
+          pOVar5 = CG_Omnvar_GetData(localClientNum,*puVar6);
+          uVar2 = puVar6[1];
+          outTargets[iVar1].boneIndex = (uint)pOVar5->current;
+          pOVar5 = CG_Omnvar_GetData(localClientNum,uVar2);
+          auVar3 = vmaxss_avx(ZEXT416((pOVar5->current).unsignedInteger),auVar7._0_16_);
+          outTargets[iVar1].displayDistance = auVar3._0_4_;
+          *outCount = *outCount + 1;
         }
       }
     }
-    puVar7 = puVar7 + 3;
-    if (0x151156a83 < (longlong)puVar7) {
+    puVar6 = puVar6 + 3;
+    if (0x151156a83 < (longlong)puVar6) {
       return;
     }
   } while( true );

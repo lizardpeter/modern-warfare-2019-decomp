@@ -10,10 +10,10 @@ int __cdecl GetLobbyMemberCount(void)
 
 {
   uint uVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Lobby_GetPartyData();
-  uVar1 = Party_CountUIVisibleMembers(pPVar2);
+  party = Lobby_GetPartyData();
+  uVar1 = Party_CountUIVisibleMembers(party);
   return uVar1;
 }
 
@@ -24,17 +24,18 @@ int __cdecl GetLobbyMemberCount(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-XUID __cdecl GetLobbyMemberXuid(LocalClientNum_t param_1,int param_2)
+XUID __cdecl GetLobbyMemberXuid(LocalClientNum_t localClientNum,int slot)
 
 {
-  int iVar1;
-  PartyData *pPVar2;
+  int slot_00;
+  PartyData *pPVar1;
   undefined4 in_register_0000000c;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_2);
-  pPVar2 = Lobby_GetPartyData();
-  PartyUI_GetMemberXuid((PartyData *)CONCAT44(in_register_0000000c,param_1),(int)pPVar2,iVar1);
-  return (XUID)(ulong64)CONCAT44(in_register_0000000c,param_1);
+  slot_00 = CL_Mgr_GetControllerFromClient(slot);
+  pPVar1 = Lobby_GetPartyData();
+  PartyUI_GetMemberXuid
+            ((PartyData *)CONCAT44(in_register_0000000c,localClientNum),(int)pPVar1,slot_00);
+  return (XUID)(ulong64)CONCAT44(in_register_0000000c,localClientNum);
 }
 
 

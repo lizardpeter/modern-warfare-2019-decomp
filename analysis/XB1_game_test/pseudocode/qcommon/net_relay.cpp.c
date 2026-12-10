@@ -17,10 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1413ECF70  NetRelay  (qcommon/net_relay.cpp:41)
 // global s_instance 14cfc61f0 HighGlobal NetRelay * (8)
 
-NetRelay * __thiscall NetRelay::NetRelay(NetRelay *this,NetInit *param_1)
+NetRelay * __thiscall NetRelay::NetRelay(NetRelay *this,NetInit *init)
 
 {
-  this->m_init = param_1;
+  this->m_init = init;
   this->_padding_ = (longlong)&_vftable_;
   this->m_registered = false;
   this->m_connectState = IDLE;
@@ -88,7 +88,7 @@ void __thiscall NetRelay::Start(NetRelay *this)
 {
   bool bVar1;
   int iVar2;
-  bdRelayAuthToken *pbVar3;
+  bdRelayAuthToken *relayAuthToken;
   
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (bVar1) {
@@ -101,8 +101,8 @@ void __thiscall NetRelay::Start(NetRelay *this)
         Com_Printf(0x19,"[NET] Starting relay connect\n");
         this->m_connectState = CONNECTING;
         NET_EnterCriticalSection();
-        pbVar3 = Online_DcQos_GetRelayAuthToken();
-        dwRelayStart(pbVar3,(dwNetRelayListener *)this);
+        relayAuthToken = Online_DcQos_GetRelayAuthToken();
+        dwRelayStart(relayAuthToken,(dwNetRelayListener *)this);
         NET_ExitCriticalSection();
         return;
       }
@@ -136,7 +136,7 @@ void __thiscall NetRelay::Stop(NetRelay *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall NetRelay::Reset(NetRelay *this,NetConfig *param_1)
+void __thiscall NetRelay::Reset(NetRelay *this,NetConfig *config)
 
 {
   bdClientAuthToken *pbVar1;
@@ -174,7 +174,7 @@ void __thiscall NetRelay::Reset(NetRelay *this,NetConfig *param_1)
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x68));
   this->m_authTokenState = NONE;
   this->m_authTokenExpiry = 0;
-  this->m_config = param_1;
+  this->m_config = config;
   local_c8.refreshDelay = (dvar_t *)0x0;
   local_c8.backoffDelay = DVARINT_dedi_relay_backoff_delay;
   local_c8.maxBackoffDelay = DVARINT_dedi_relay_max_backoff_delay;
@@ -199,10 +199,10 @@ void __thiscall NetRelay::Frame(NetRelay *this)
   ConnectState CVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  bdRelayAuthToken *pbVar5;
-  ulong64 uVar6;
-  PartyData *pPVar7;
+  char *src;
+  bdRelayAuthToken *pbVar4;
+  ulong64 uVar5;
+  PartyData *party;
   
   CVar1 = this->m_connectState;
   if (CVar1 == IDLE) {
@@ -235,8 +235,8 @@ void __thiscall NetRelay::Frame(NetRelay *this)
             Com_Printf(0x19,"[NET] Starting relay connect\n");
             this->m_connectState = CONNECTING;
             NET_EnterCriticalSection();
-            pbVar5 = Online_DcQos_GetRelayAuthToken();
-            dwRelayStart(pbVar5,(dwNetRelayListener *)this);
+            pbVar4 = Online_DcQos_GetRelayAuthToken();
+            dwRelayStart(pbVar4,(dwNetRelayListener *)this);
             NET_ExitCriticalSection();
             return;
           }
@@ -260,9 +260,9 @@ void __thiscall NetRelay::Frame(NetRelay *this)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_relay.cpp",0x119,
                              ASSERT_TYPE_ASSERT,"(IsQosReady())","%s");
         }
-        pbVar5 = Online_DcQos_GetRelayAuthToken();
-        uVar6 = bdRelayAuthToken::getRelayID(pbVar5);
-        if (this->m_id == uVar6) {
+        pbVar4 = Online_DcQos_GetRelayAuthToken();
+        uVar5 = bdRelayAuthToken::getRelayID(pbVar4);
+        if (this->m_id == uVar5) {
           return;
         }
         bVar2 = OnlineMatchmakerOmniscient::IsMatchmaking(&OnlineMatchmakerOmniscient::ms_instance);
@@ -274,8 +274,8 @@ void __thiscall NetRelay::Frame(NetRelay *this)
         if (bVar2) {
           return;
         }
-        pPVar7 = Lobby_GetPartyData();
-        if ((pPVar7->inParty != 0) && (iVar3 = Party_IsServerDedicated(pPVar7), iVar3 != 0)) {
+        party = Lobby_GetPartyData();
+        if ((party->inParty != 0) && (iVar3 = Party_IsServerDedicated(party), iVar3 != 0)) {
           return;
         }
         bVar2 = Dvar_GetBool_Internal_DebugName
@@ -292,11 +292,11 @@ void __thiscall NetRelay::Frame(NetRelay *this)
         NET_EnterCriticalSection();
         dwRelayDisconnectExcess();
         NET_ExitCriticalSection();
-        pcVar4 = Online_DcQos_GetRelayDatacenterBase64();
-        Core_strcpy(this->m_datacenter,0x59,pcVar4);
-        pbVar5 = Online_DcQos_GetRelayAuthToken();
-        uVar6 = bdRelayAuthToken::getRelayID(pbVar5);
-        this->m_id = uVar6;
+        src = Online_DcQos_GetRelayDatacenterBase64();
+        Core_strcpy(this->m_datacenter,0x59,src);
+        pbVar4 = Online_DcQos_GetRelayAuthToken();
+        uVar5 = bdRelayAuthToken::getRelayID(pbVar4);
+        this->m_id = uVar5;
         this->m_connectState = CONNECTED;
         return;
       }
@@ -374,7 +374,7 @@ char * __thiscall NetRelay::GetDatacenter(NetRelay *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_2)
+void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *destString,int maxLength)
 
 {
   int iVar1;
@@ -384,9 +384,9 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
   bdSocketRouter *pbVar5;
   bdReference<bdCommonAddr> *pbVar6;
   bdAddr *this_00;
-  char *pcVar7;
-  longlong lVar8;
-  float fVar9;
+  char *src;
+  longlong lVar7;
+  float fVar8;
   undefined1 auStack_b8 [32];
   int local_98;
   int local_90;
@@ -396,7 +396,7 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
   
   local_30 = __security_cookie ^ (ulonglong)auStack_b8;
   if (((net_relay_enabled->current).enabled == false) || (this->m_config->relayDisabled != false)) {
-    I_strcat_truncate(param_1,(longlong)param_2,"UDP Relay Disabled\n");
+    I_strcat_truncate(destString,(longlong)maxLength,"UDP Relay Disabled\n");
   }
   else {
     bVar3 = NET_IsLocalAddressResolved();
@@ -404,8 +404,8 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
       iVar4 = Sys_Milliseconds();
       iVar1 = this->m_authTokenExpiry;
       pbVar5 = dwGetSocketRouter();
-      fVar9 = (float)(**(code **)(pbVar5->_padding_ + 0x58))(pbVar5);
-      local_90 = (int)(fVar9 * 1000.0);
+      fVar8 = (float)(**(code **)(pbVar5->_padding_ + 0x58))(pbVar5);
+      local_90 = (int)(fVar8 * 1000.0);
       local_88[0] = '\0';
       local_88[1] = '\0';
       local_88[2] = '\0';
@@ -414,7 +414,7 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
       local_88[5] = '\0';
       local_88[6] = '\0';
       local_88[7] = '\0';
-      lVar8 = -1;
+      lVar7 = -1;
       local_88[8] = '\0';
       local_88[9] = '\0';
       local_88[10] = '\0';
@@ -472,17 +472,17 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
       local_88[0x3e] = '\0';
       local_88[0x3f] = '\0';
       do {
-        lVar8 = lVar8 + 1;
-      } while (this->m_datacenter[lVar8] != '\0');
-      bdBase64::decode(this->m_datacenter,(uint)lVar8,local_88,0x40);
+        lVar7 = lVar7 + 1;
+      } while (this->m_datacenter[lVar7] != '\0');
+      bdBase64::decode(this->m_datacenter,(uint)lVar7,local_88,0x40);
       pbVar6 = NET_GetLocalCommonAddr();
       pbVar2 = pbVar6->m_ptr;
       this_00 = bdRelayJoinData::getRelayAddr(&pbVar2->m_joinData);
       bdAddr::toString(this_00,local_48,0x16);
       bdRelayJoinData::getRelayID(&pbVar2->m_joinData);
       local_98 = (iVar1 - iVar4 / 1000) / 0x3c;
-      pcVar7 = va("\nUDP Relay: %s, id: %zu, %s, %imin, %ims");
-      I_strcat_truncate(param_1,(longlong)param_2,pcVar7);
+      src = ::va("\nUDP Relay: %s, id: %zu, %s, %imin, %ims");
+      I_strcat_truncate(destString,(longlong)maxLength,src);
     }
   }
   return;
@@ -496,17 +496,17 @@ void __thiscall NetRelay::GetRetailDebug(NetRelay *this,char *param_1,int param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl NetRelay::AuthTokenFetchedCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl NetRelay::AuthTokenFetchedCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   NetRelay *pNVar1;
+  uint titleID;
   uint uVar2;
-  uint uVar3;
-  int iVar4;
-  bdLobbyErrorCode bVar5;
+  int iVar3;
+  bdLobbyErrorCode code;
   DWServicesAccess *this;
   bdSocketRouter *this_00;
-  ulong64 uVar6;
+  ulong64 userID;
   undefined1 auStack_98 [32];
   XUID local_78 [2];
   char local_68 [64];
@@ -514,19 +514,19 @@ void __cdecl NetRelay::AuthTokenFetchedCallback(GenericTask *param_1,eTaskManage
   
   pNVar1 = ::s_instance;
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[NET] Fetch relay auth token complete (transaction %zu)\n");
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Live_GetXuid((int)local_78);
     this = DWServicesAccess::GetInstance();
-    uVar2 = DWServicesAccess::GetTitleID(this);
-    uVar3 = bdClientAuthToken::getExpiryDelta(&(pNVar1->m_authToken).m_result);
+    titleID = DWServicesAccess::GetTitleID(this);
+    uVar2 = bdClientAuthToken::getExpiryDelta(&(pNVar1->m_authToken).m_result);
     this_00 = dwGetSocketRouter();
-    uVar6 = XUID::GetUniversalId(local_78);
-    bdSocketRouter::setClientAuthToken(this_00,&(pNVar1->m_authToken).m_result,uVar2,uVar6);
+    userID = XUID::GetUniversalId(local_78);
+    bdSocketRouter::setClientAuthToken(this_00,&(pNVar1->m_authToken).m_result,titleID,userID);
     pNVar1->m_authTokenState = FETCHED;
-    iVar4 = Sys_Milliseconds();
-    pNVar1->m_authTokenExpiry = iVar4 / 1000 + uVar3;
+    iVar3 = Sys_Milliseconds();
+    pNVar1->m_authTokenExpiry = iVar3 / 1000 + uVar2;
   }
   else {
     local_68[0] = '\0';
@@ -593,8 +593,8 @@ void __cdecl NetRelay::AuthTokenFetchedCallback(GenericTask *param_1,eTaskManage
     local_68[0x3d] = '\0';
     local_68[0x3e] = '\0';
     local_68[0x3f] = '\0';
-    bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    dwLobbyErrorCodeToString(bVar5,local_68,0x40);
+    code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
     Com_PrintError(0x19,"[NET] Failed to fetch auth token: %s\n");
     pNVar1->m_authTokenState = FAILED;
   }
@@ -610,16 +610,16 @@ void __cdecl NetRelay::AuthTokenFetchedCallback(GenericTask *param_1,eTaskManage
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl NetRelay::FenceCallback(int param_1,bool param_2)
+void __cdecl NetRelay::FenceCallback(int controllerIndex,bool value)
 
 {
   bool bVar1;
   int iVar2;
   
   if ((((net_relay_enabled->current).enabled != false) &&
-      (::s_instance->m_config->relayDisabled == false)) && (param_2)) {
+      (::s_instance->m_config->relayDisabled == false)) && (value)) {
     iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    if (iVar2 == param_1) {
+    if (iVar2 == controllerIndex) {
       bVar1 = dwRelayIsStarting();
       if (!bVar1) {
         bVar1 = dwRelayIsStarted();
@@ -672,7 +672,7 @@ bool __thiscall NetRelay::ShouldShutdownMatchmaking(NetRelay *this)
   int iVar2;
   bdRelayAuthToken *this_00;
   ulong64 uVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
   bVar1 = Online_DcQos_IsResultReady(DCQOS_RESULT_RELAY);
   if ((!bVar1) || (bVar1 = Online_DcQos_IsRequested(), bVar1)) {
@@ -686,8 +686,8 @@ bool __thiscall NetRelay::ShouldShutdownMatchmaking(NetRelay *this)
      ((bVar1 = OnlineMatchmakerOmniscient::IsMatchmaking(&OnlineMatchmakerOmniscient::ms_instance),
       bVar1 && (bVar1 = OnlineMatchmakerOmniscient::IsShuttingDown
                                   (&OnlineMatchmakerOmniscient::ms_instance), !bVar1)))) {
-    pPVar4 = Lobby_GetPartyData();
-    if ((pPVar4->inParty != 0) && (iVar2 = Party_IsServerDedicated(pPVar4), iVar2 != 0)) {
+    party = Lobby_GetPartyData();
+    if ((party->inParty != 0) && (iVar2 = Party_IsServerDedicated(party), iVar2 != 0)) {
       return false;
     }
     bVar1 = Dvar_GetBool_Internal_DebugName
@@ -765,10 +765,10 @@ LAB_1413ee25f:
 
 // 1413ECF60  Core_strcpy<89>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<89>(char (*param_1) [89],char *param_2)
+void __cdecl Core_strcpy<89>(char (*dest) [89],char *src)
 
 {
-  Core_strcpy(*param_1,0x59,param_2);
+  Core_strcpy(*dest,0x59,src);
   return;
 }
 
@@ -809,7 +809,7 @@ void __thiscall NetRelay::RelayConnected(NetRelay *this)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall NetRelay::RelayDisconnected(NetRelay *this,DWNetError param_1)
+void __thiscall NetRelay::RelayDisconnected(NetRelay *this,DWNetError error)
 
 {
   bool bVar1;
@@ -824,7 +824,7 @@ void __thiscall NetRelay::RelayDisconnected(NetRelay *this,DWNetError param_1)
   memset(this->m_datacenter,0,0x59);
   RetryTimer::Start(&this->m_retryTimer,MODE_BACKOFF);
   this->m_connectState = IDLE;
-  if (((param_1 == DW_NET_ERROR_RELAY_DISCONNECTED) && (bVar1 = Com_FrontEnd_IsInFrontEnd(), bVar1))
+  if (((error == DW_NET_ERROR_RELAY_DISCONNECTED) && (bVar1 = Com_FrontEnd_IsInFrontEnd(), bVar1))
      && (iVar2 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo), iVar2 == 0)) {
     return;
   }
@@ -837,7 +837,7 @@ void __thiscall NetRelay::RelayDisconnected(NetRelay *this,DWNetError param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall NetRelay::FetchAuthToken(NetRelay *this,int param_1)
+void __thiscall NetRelay::FetchAuthToken(NetRelay *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -871,9 +871,9 @@ void __thiscall NetRelay::FetchAuthToken(NetRelay *this,int param_1)
   local_70.m_task = (GenericTask *)0x0;
   Com_Printf(0x19,"[NET] Fetching client auth token\n");
   local_30 = AuthTokenFetchedCallback;
-  local_58._0_4_ = param_1;
+  local_58._0_4_ = controllerIndex;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,param_1);
+  this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,controllerIndex);
   bVar6 = DWAsyncMatchMaking::getRelayClientAuthToken
                     (this_01,(bdClientAuthTokenResult *)&local_res8);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
@@ -951,35 +951,35 @@ LAB_1413ed485:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-NetRelay::FetchAuthTokenCompleted(NetRelay *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+NetRelay::FetchAuthTokenCompleted(NetRelay *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
+  uint titleID;
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  bdLobbyErrorCode bVar4;
+  int iVar2;
+  bdLobbyErrorCode code;
   DWServicesAccess *this_00;
   bdSocketRouter *this_01;
-  ulong64 uVar5;
+  ulong64 userID;
   undefined1 auStack_98 [32];
   XUID local_78 [2];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[NET] Fetch relay auth token complete (transaction %zu)\n");
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Live_GetXuid((int)local_78);
     this_00 = DWServicesAccess::GetInstance();
-    uVar1 = DWServicesAccess::GetTitleID(this_00);
-    uVar2 = bdClientAuthToken::getExpiryDelta(&(this->m_authToken).m_result);
+    titleID = DWServicesAccess::GetTitleID(this_00);
+    uVar1 = bdClientAuthToken::getExpiryDelta(&(this->m_authToken).m_result);
     this_01 = dwGetSocketRouter();
-    uVar5 = XUID::GetUniversalId(local_78);
-    bdSocketRouter::setClientAuthToken(this_01,&(this->m_authToken).m_result,uVar1,uVar5);
+    userID = XUID::GetUniversalId(local_78);
+    bdSocketRouter::setClientAuthToken(this_01,&(this->m_authToken).m_result,titleID,userID);
     this->m_authTokenState = FETCHED;
-    iVar3 = Sys_Milliseconds();
-    this->m_authTokenExpiry = iVar3 / 1000 + uVar2;
+    iVar2 = Sys_Milliseconds();
+    this->m_authTokenExpiry = iVar2 / 1000 + uVar1;
   }
   else {
     local_68[0] = '\0';
@@ -1046,8 +1046,8 @@ NetRelay::FetchAuthTokenCompleted(NetRelay *this,GenericTask *param_1,eTaskManag
     local_68[0x3d] = '\0';
     local_68[0x3e] = '\0';
     local_68[0x3f] = '\0';
-    bVar4 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    dwLobbyErrorCodeToString(bVar4,local_68,0x40);
+    code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
     Com_PrintError(0x19,"[NET] Failed to fetch auth token: %s\n");
     this->m_authTokenState = FAILED;
   }
@@ -1058,10 +1058,10 @@ NetRelay::FetchAuthTokenCompleted(NetRelay *this,GenericTask *param_1,eTaskManag
 // 1413ED000  NetRelayOverride  (qcommon/net_relay.cpp:424)
 
 NetRelayOverride * __thiscall
-NetRelayOverride::NetRelayOverride(NetRelayOverride *this,NetRelay *param_1)
+NetRelayOverride::NetRelayOverride(NetRelayOverride *this,NetRelay *relay)
 
 {
-  this->m_relay = param_1;
+  this->m_relay = relay;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -1076,8 +1076,8 @@ NetRelayOverride::NetRelayOverride(NetRelayOverride *this,NetRelay *param_1)
 
 bool __thiscall
 NetRelayOverride::shouldUseRelay
-          (NetRelayOverride *this,bdReference<bdCommonAddr> param_1,
-          bdReference<bdCommonAddr> param_2,bool param_3)
+          (NetRelayOverride *this,bdReference<bdCommonAddr> local,bdReference<bdCommonAddr> remote,
+          bool initialResult)
 
 {
   int *piVar1;
@@ -1088,19 +1088,19 @@ NetRelayOverride::shouldUseRelay
   
   if (((net_relay_enabled->current).enabled != false) &&
      (this->m_relay->m_config->relayDisabled == false)) {
-    iVar2 = *(int *)((param_2.m_ptr)->_padding_ + 0x3b4);
+    iVar2 = *(int *)((remote.m_ptr)->_padding_ + 0x3b4);
     if (iVar2 != 0) {
       if (iVar2 == 1) {
 LAB_1413ee6d5:
         bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                  ((bdReference<bdCommonAddr> *)param_1.m_ptr);
+                  ((bdReference<bdCommonAddr> *)local.m_ptr);
         bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                  ((bdReference<bdCommonAddr> *)param_2.m_ptr);
+                  ((bdReference<bdCommonAddr> *)remote.m_ptr);
         return false;
       }
-      if (param_3) {
+      if (initialResult) {
         this_00 = bdRelayJoinData::getRelayAddr
-                            ((bdRelayJoinData *)((param_2.m_ptr)->_padding_ + 0x3b8));
+                            ((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
         bVar4 = bdAddr::isValid(this_00);
         if ((!bVar4) && ((net_relay_direct_fallback_enabled->current).enabled != false))
         goto LAB_1413ee6d5;
@@ -1112,38 +1112,38 @@ LAB_1413ee6d5:
         if (bVar4) goto LAB_1413ee6d5;
       }
       bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                ((bdReference<bdCommonAddr> *)param_1.m_ptr);
+                ((bdReference<bdCommonAddr> *)local.m_ptr);
       bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                ((bdReference<bdCommonAddr> *)param_2.m_ptr);
-      return param_3;
+                ((bdReference<bdCommonAddr> *)remote.m_ptr);
+      return initialResult;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((local.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(local.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
-        (**(code **)*puVar3)(puVar3,1,param_2.m_ptr,param_3,0xfffffffffffffffe);
+        (**(code **)*puVar3)(puVar3,1,remote.m_ptr,initialResult,0xfffffffffffffffe);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (local.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return false;
@@ -1156,8 +1156,8 @@ LAB_1413ee6d5:
 
 bool __thiscall
 NetRelayOverride::shouldUseRelayIfNatTravFails
-          (NetRelayOverride *this,bdReference<bdCommonAddr> param_1,
-          bdReference<bdCommonAddr> param_2,bool param_3)
+          (NetRelayOverride *this,bdReference<bdCommonAddr> local,bdReference<bdCommonAddr> remote,
+          bool initialResult)
 
 {
   int *piVar1;
@@ -1173,79 +1173,79 @@ NetRelayOverride::shouldUseRelayIfNatTravFails
   
   local_28[1] = 0xfffffffffffffffe;
   pcVar4 = *(code **)(this->_padding_ + 8);
-  local_res8 = (param_2.m_ptr)->_padding_;
+  local_res8 = (remote.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_28[0] = (param_1.m_ptr)->_padding_;
+  local_28[0] = (local.m_ptr)->_padding_;
   if (local_28[0] != 0) {
     LOCK();
     *(int *)(local_28[0] + 8) = *(int *)(local_28[0] + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
-  local_res18 = param_2.m_ptr;
+  local_res10 = local.m_ptr;
+  local_res18 = remote.m_ptr;
   cVar6 = (*pcVar4)(this,local_28,&local_res8);
   if (cVar6 == '\0') {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((local.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar5 = (undefined8 *)(local.m_ptr)->_padding_;
         if (puVar5 != (undefined8 *)0x0) {
           (**(code **)*puVar5)(puVar5,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (local.m_ptr)->_padding_ = 0;
       }
     }
-    if ((param_2.m_ptr)->_padding_ != 0) {
+    if ((remote.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar5 = (undefined8 *)(param_2.m_ptr)->_padding_;
+        puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
         if (puVar5 != (undefined8 *)0x0) {
           (**(code **)*puVar5)(puVar5,1);
         }
-        (param_2.m_ptr)->_padding_ = 0;
+        (remote.m_ptr)->_padding_ = 0;
       }
     }
     return false;
   }
   bVar3 = (net_relay_nat_fallback_enabled->current).enabled;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((local.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(local.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (local.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return bVar3;
@@ -1256,7 +1256,7 @@ NetRelayOverride::shouldUseRelayIfNatTravFails
 // global net_relay_enabled 14f90d8e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f90d8e0 40 1
 
-void __thiscall NetRelayOverride::handleMigrate(NetRelayOverride *this,bdAddr *param_1)
+void __thiscall NetRelayOverride::handleMigrate(NetRelayOverride *this,bdAddr *relayAddr)
 
 {
   if (((net_relay_enabled->current).enabled != false) &&

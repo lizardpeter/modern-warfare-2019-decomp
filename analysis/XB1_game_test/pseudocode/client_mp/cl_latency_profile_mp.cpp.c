@@ -21,14 +21,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 // global s_clientNetQualitySummary 148cbc7d0 HighGlobal ulong64 (8)
 
-void __cdecl CL_LatencyProfileMP_Init(bool param_1)
+void __cdecl CL_LatencyProfileMP_Init(bool isStartingGame)
 
 {
   dvar_t *pdVar1;
   longlong lVar2;
   
   pdVar1 = DVARBOOL_client_latency_profile_log_enabled;
-  if (param_1) {
+  if (isStartingGame) {
     if (DVARBOOL_client_latency_profile_log_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -43,7 +43,7 @@ void __cdecl CL_LatencyProfileMP_Init(bool param_1)
   s_clLatencyProfEnabled = false;
 LAB_14044264f:
   pdVar1 = DVARBOOL_client_latency_summary_enabled;
-  if (param_1) {
+  if (isStartingGame) {
     if (DVARBOOL_client_latency_summary_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -90,14 +90,14 @@ LAB_14044264f:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_LatencyProfileMP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CL_LatencyProfileMP_Shutdown(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
-  ulong64 uVar2;
-  int iVar3;
-  bool bVar4;
-  int iVar5;
+  ulong64 value;
+  int value_00;
+  bool bVar2;
+  int value_01;
   undefined1 auStackY_11b8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
@@ -107,65 +107,65 @@ void __cdecl CL_LatencyProfileMP_Shutdown(LocalClientNum_t param_1)
   uStack_10 = 0x14044289c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_11b8;
   if (s_clLatencyDlogSummaryEnabled) {
-    if ((uint)cl_maxLocalClients <= param_1) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa6,ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                          "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
     }
-    bVar4 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
-    if (!bVar4) {
+    bVar2 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa7,ASSERT_TYPE_ASSERT,
                          "(BG_GameInterface_GameModeIsMP( ms_activeClientType ))","%s");
     }
-    if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+    if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa8,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
     }
-    pCVar1 = ClActiveClient::ms_activeClients[(int)param_1];
+    pCVar1 = ClActiveClient::ms_activeClients[(int)localClientNum];
     Com_Printf(0xf,"Ending Client Latency Profile Session\n");
-    iVar3 = cls.m_serverFrameDuration;
-    uVar2 = s_clientNetQualitySummary.startTimestamp;
+    value_00 = cls.m_serverFrameDuration;
+    value = s_clientNetQualitySummary.startTimestamp;
     if (cls.m_serverFrameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x13c,
                          ASSERT_TYPE_ASSERT,"(m_serverFrameDuration)",
                          "%s\n\tMust be called after client has received game state");
     }
-    iVar5 = cls.realtime - *(int *)pCVar1[4].cmds[0x35].remoteControlMove;
-    bVar4 = DLog_IsActive();
-    if (bVar4) {
-      bVar4 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
-      if (bVar4) {
-        bVar4 = DLog_IsActive();
-        if (bVar4) {
-          bVar4 = DLog_BeginEvent(&local_1178,"dlog_event_client_latency_session");
+    value_01 = cls.realtime - *(int *)pCVar1[4].cmds[0x35].remoteControlMove;
+    bVar2 = DLog_IsActive();
+    if (bVar2) {
+      bVar2 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
+      if (bVar2) {
+        bVar2 = DLog_IsActive();
+        if (bVar2) {
+          bVar2 = DLog_BeginEvent(&local_1178,"dlog_event_client_latency_session");
           local_1178.autoEndEvent = true;
-          if (bVar4) {
-            bVar4 = DLog_String(&local_1178,"status","end",false);
-            if (bVar4) {
-              bVar4 = DLog_UInt64(&local_1178,"session_start_timestamp_sec",uVar2);
-              if (bVar4) {
-                bVar4 = DLog_UInt32(&local_1178,"expected_frame_time",iVar3);
-                if (bVar4) {
-                  bVar4 = DLog_Int32(&local_1178,"total_game_time",iVar5);
-                  if (bVar4) {
-                    bVar4 = DLog_UInt32Array(&local_1178,"client_latency_histogram",
+          if (bVar2) {
+            bVar2 = DLog_String(&local_1178,"status","end",false);
+            if (bVar2) {
+              bVar2 = DLog_UInt64(&local_1178,"session_start_timestamp_sec",value);
+              if (bVar2) {
+                bVar2 = DLog_UInt32(&local_1178,"expected_frame_time",value_00);
+                if (bVar2) {
+                  bVar2 = DLog_Int32(&local_1178,"total_game_time",value_01);
+                  if (bVar2) {
+                    bVar2 = DLog_UInt32Array(&local_1178,"client_latency_histogram",
                                              s_clientNetQualitySummary.clientLatencyHistogramValues,
                                              0x100);
-                    if (bVar4) {
-                      bVar4 = DLog_UInt32Array(&local_1178,"client_extrapolation_event_histogram",
+                    if (bVar2) {
+                      bVar2 = DLog_UInt32Array(&local_1178,"client_extrapolation_event_histogram",
                                                s_clientNetQualitySummary.
                                                clientExtrapolationHistogramValues,0x2a);
-                      if (bVar4) {
-                        bVar4 = DLog_UInt32Array(&local_1178,"client_interpolation_event_histogram",
+                      if (bVar2) {
+                        bVar2 = DLog_UInt32Array(&local_1178,"client_interpolation_event_histogram",
                                                  s_clientNetQualitySummary.
                                                  clientInterpolationHistogramValues,0x3d);
-                        if (bVar4) {
+                        if (bVar2) {
                           DLog_RecordContext(&local_1178);
                         }
                       }
@@ -178,24 +178,24 @@ void __cdecl CL_LatencyProfileMP_Shutdown(LocalClientNum_t param_1)
         }
       }
     }
-    bVar4 = DLog_IsActive();
-    if (bVar4) {
-      bVar4 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
-      if (bVar4) {
-        bVar4 = DLog_IsActive();
-        if (bVar4) {
-          bVar4 = DLog_BeginEvent(&local_1178,"dlog_event_client_time_correction_summary");
+    bVar2 = DLog_IsActive();
+    if (bVar2) {
+      bVar2 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
+      if (bVar2) {
+        bVar2 = DLog_IsActive();
+        if (bVar2) {
+          bVar2 = DLog_BeginEvent(&local_1178,"dlog_event_client_time_correction_summary");
           local_1178.autoEndEvent = true;
-          if (bVar4) {
-            bVar4 = DLog_UInt32Array(&local_1178,"client_time_correction_magnitude_histogram",
+          if (bVar2) {
+            bVar2 = DLog_UInt32Array(&local_1178,"client_time_correction_magnitude_histogram",
                                      s_clientNetQualitySummary.
                                      clientTimeCorrectionMagnitudeHistogramValues,0x15);
-            if (bVar4) {
-              bVar4 = DLog_UInt32Array(&local_1178,
+            if (bVar2) {
+              bVar2 = DLog_UInt32Array(&local_1178,
                                        "client_time_correction_error_magnitude_histogram",
                                        s_clientNetQualitySummary.
                                        clientTimeCorrectionErrorMagnitudeHistogramValues,0x15);
-              if (bVar4) {
+              if (bVar2) {
                 DLog_RecordContext(&local_1178);
               }
             }
@@ -217,32 +217,32 @@ void __cdecl CL_LatencyProfileMP_Shutdown(LocalClientNum_t param_1)
 
 void __cdecl
 CL_LatencyProfileMP_RecordLatencyEvent
-          (LocalClientNum_t param_1,ClientLatencyProfileMetrics *param_2)
+          (LocalClientNum_t localClientNum,ClientLatencyProfileMetrics *metrics)
 
 {
-  int iVar1;
+  int controllerIndex;
   OnlineTimeSeriesLog *this;
-  ulong64 uVar2;
-  char *pcVar3;
-  longlong lVar4;
-  char **ppcVar5;
+  ulong64 measurementHandle;
+  char *valueName;
+  longlong lVar1;
+  char **ppcVar2;
   
   if (s_clLatencyProfEnabled) {
     this = OnlineTimeSeriesLog::Get();
-    uVar2 = OnlineTimeSeriesLog::BeginMeasurement(this,"client_latency");
-    if (uVar2 != 0xffffffff) {
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-      pcVar3 = CL_GetUsernameForLocalClient(iVar1);
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar2,"name",pcVar3);
-      ppcVar5 = CL_LATENCY_PROFILE_METRIC;
-      lVar4 = 5;
+    measurementHandle = OnlineTimeSeriesLog::BeginMeasurement(this,"client_latency");
+    if (measurementHandle != 0xffffffff) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      valueName = CL_GetUsernameForLocalClient(controllerIndex);
+      OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"name",valueName);
+      ppcVar2 = CL_LATENCY_PROFILE_METRIC;
+      lVar1 = 5;
       do {
-        OnlineTimeSeriesLog::AddFieldValue(this,uVar2,*ppcVar5,param_2->value[0]);
-        param_2 = (ClientLatencyProfileMetrics *)((longlong)param_2 + 4);
-        ppcVar5 = ppcVar5 + 1;
-        lVar4 = lVar4 + -1;
-      } while (lVar4 != 0);
-      OnlineTimeSeriesLog::EndMeasurement(this,uVar2);
+        OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,*ppcVar2,metrics->value[0]);
+        metrics = (ClientLatencyProfileMetrics *)((longlong)metrics + 4);
+        ppcVar2 = ppcVar2 + 1;
+        lVar1 = lVar1 + -1;
+      } while (lVar1 != 0);
+      OnlineTimeSeriesLog::EndMeasurement(this,measurementHandle);
     }
   }
   return;
@@ -252,12 +252,12 @@ CL_LatencyProfileMP_RecordLatencyEvent
 // 140442D60  CL_LatencyProfileMP_UpdateClientLatencyHistogram  (client_mp/cl_latency_profile_mp.cpp:173)
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 
-void __cdecl CL_LatencyProfileMP_UpdateClientLatencyHistogram(uint param_1)
+void __cdecl CL_LatencyProfileMP_UpdateClientLatencyHistogram(uint roundTripLatency)
 
 {
-  if ((s_clLatencyDlogSummaryEnabled) && (param_1 != 0)) {
+  if ((s_clLatencyDlogSummaryEnabled) && (roundTripLatency != 0)) {
     DLog_Histogram_AddValue
-              (param_1,s_clientNetQualitySummary.clientLatencyHistogramValues,
+              (roundTripLatency,s_clientNetQualitySummary.clientLatencyHistogramValues,
                &s_clLatencyHistogramDesc);
     return;
   }
@@ -268,12 +268,12 @@ void __cdecl CL_LatencyProfileMP_UpdateClientLatencyHistogram(uint param_1)
 // 140442D00  CL_LatencyProfileMP_UpdateClientExtrapolationHistogram  (client_mp/cl_latency_profile_mp.cpp:185)
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 
-void __cdecl CL_LatencyProfileMP_UpdateClientExtrapolationHistogram(uint param_1)
+void __cdecl CL_LatencyProfileMP_UpdateClientExtrapolationHistogram(uint extrapLength)
 
 {
   if (s_clLatencyDlogSummaryEnabled) {
     DLog_Histogram_AddValue
-              (param_1,s_clientNetQualitySummary.clientExtrapolationHistogramValues,
+              (extrapLength,s_clientNetQualitySummary.clientExtrapolationHistogramValues,
                &s_clExtrapolationHistogramDesc);
     return;
   }
@@ -284,12 +284,12 @@ void __cdecl CL_LatencyProfileMP_UpdateClientExtrapolationHistogram(uint param_1
 // 140442D30  CL_LatencyProfileMP_UpdateClientInterpolationHistogram  (client_mp/cl_latency_profile_mp.cpp:197)
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 
-void __cdecl CL_LatencyProfileMP_UpdateClientInterpolationHistogram(uint param_1)
+void __cdecl CL_LatencyProfileMP_UpdateClientInterpolationHistogram(uint interpolationLength)
 
 {
   if (s_clLatencyDlogSummaryEnabled) {
     DLog_Histogram_AddValue
-              (param_1,s_clientNetQualitySummary.clientInterpolationHistogramValues,
+              (interpolationLength,s_clientNetQualitySummary.clientInterpolationHistogramValues,
                &s_clInterpolationHistogramDesc);
     return;
   }
@@ -300,12 +300,14 @@ void __cdecl CL_LatencyProfileMP_UpdateClientInterpolationHistogram(uint param_1
 // 140442DC0  CL_LatencyProfileMP_UpdateClientTimeCorrectionMagnitudeHistogram  (client_mp/cl_latency_profile_mp.cpp:209)
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 
-void __cdecl CL_LatencyProfileMP_UpdateClientTimeCorrectionMagnitudeHistogram(uint param_1)
+void __cdecl
+CL_LatencyProfileMP_UpdateClientTimeCorrectionMagnitudeHistogram(uint timeCorrectionMagnitude)
 
 {
   if (s_clLatencyDlogSummaryEnabled) {
     DLog_Histogram_AddValue
-              (param_1,s_clientNetQualitySummary.clientTimeCorrectionMagnitudeHistogramValues,
+              (timeCorrectionMagnitude,
+               s_clientNetQualitySummary.clientTimeCorrectionMagnitudeHistogramValues,
                &s_clTimeCorrectionMagnitudeHistogramDesc);
     return;
   }
@@ -316,12 +318,15 @@ void __cdecl CL_LatencyProfileMP_UpdateClientTimeCorrectionMagnitudeHistogram(ui
 // 140442D90  CL_LatencyProfileMP_UpdateClientTimeCorrectionErrorMagnitudeHistogram  (client_mp/cl_latency_profile_mp.cpp:221)
 // global s_clLatencyDlogSummaryEnabled 148cbce31 HighGlobal bool (1)
 
-void __cdecl CL_LatencyProfileMP_UpdateClientTimeCorrectionErrorMagnitudeHistogram(uint param_1)
+void __cdecl
+CL_LatencyProfileMP_UpdateClientTimeCorrectionErrorMagnitudeHistogram
+          (uint timeCorrectionErrorMagnitude)
 
 {
   if (s_clLatencyDlogSummaryEnabled) {
     DLog_Histogram_AddValue
-              (param_1,s_clientNetQualitySummary.clientTimeCorrectionErrorMagnitudeHistogramValues,
+              (timeCorrectionErrorMagnitude,
+               s_clientNetQualitySummary.clientTimeCorrectionErrorMagnitudeHistogramValues,
                &s_clTimeCorrectionMagnitudeHistogramDesc);
     return;
   }
@@ -337,8 +342,8 @@ void __cdecl CL_LatencyProfileMP_UpdateClientTimeCorrectionErrorMagnitudeHistogr
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uint *param_4,ulong64 param_5,char *param_6,
-          uint *param_7,ulong64 param_8)
+          (ulong64 userId,char *name,char *<args_0>,uint *<args_1>,ulong64 <args_2>,char *<args_3>,
+          uint *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
@@ -351,14 +356,14 @@ DLog_RecordEvent<4096,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,
   uStack_38 = 0x140441e63;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(&local_11a8,param_3,param_4,(int)param_5);
-      if (((bVar1) && (bVar1 = DLog_UInt32Array(&local_11a8,param_6,param_7,(int)param_8), bVar1))
-         && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
+      bVar1 = DLog_UInt32Array(&local_11a8,<args_0>,<args_1>,(int)<args_2>);
+      if (((bVar1) && (bVar1 = DLog_UInt32Array(&local_11a8,<args_3>,<args_4>,(int)<args_5>), bVar1)
+          ) && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
         return true;
       }
     }
@@ -375,10 +380,10 @@ DLog_RecordEvent<4096,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,ulong64 param_6,
-          char *param_7,uint param_8,char *param_9,int param_10,char *param_11,uint *param_12,
-          ulong64 param_13,char *param_14,uint *param_15,ulong64 param_16,char *param_17,
-          uint *param_18,ulong64 param_19)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,ulong64 <args_3>,
+          char *<args_4>,uint <args_5>,char *<args_6>,int <args_7>,char *<args_8>,uint *<args_9>,
+          ulong64 <args_10>,char *<args_11>,uint *<args_12>,ulong64 <args_13>,char *<args_14>,
+          uint *<args_15>,ulong64 <args_16>)
 
 {
   bool bVar1;
@@ -395,26 +400,26 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned___int64,ch
   
   uStack_48 = 0x140441fa7;
   local_58 = __security_cookie ^ (ulonglong)auStack_1208;
-  local_11e0 = param_11;
-  local_11e8 = param_12;
-  local_11d0 = param_14;
-  local_11d8 = param_15;
-  local_11c8 = param_18;
+  local_11e0 = <args_8>;
+  local_11e8 = <args_9>;
+  local_11d0 = <args_11>;
+  local_11d8 = <args_12>;
+  local_11c8 = <args_15>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11b8,param_5,param_6), bVar1 &&
-        (bVar1 = DLog_UInt32(&local_11b8,param_7,param_8), bVar1)))) {
-      bVar1 = DLog_Int32(&local_11b8,param_9,param_10);
+    if (((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11b8,<args_2>,<args_3>), bVar1 &&
+        (bVar1 = DLog_UInt32(&local_11b8,<args_4>,<args_5>), bVar1)))) {
+      bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(&local_11b8,local_11e0,local_11e8,(int)param_13);
+        bVar1 = DLog_UInt32Array(&local_11b8,local_11e0,local_11e8,(int)<args_10>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(&local_11b8,local_11d0,local_11d8,(int)param_16);
+          bVar1 = DLog_UInt32Array(&local_11b8,local_11d0,local_11d8,(int)<args_13>);
           if (((bVar1) &&
-              (bVar1 = DLog_UInt32Array(&local_11b8,param_17,local_11c8,(int)param_19), bVar1)) &&
+              (bVar1 = DLog_UInt32Array(&local_11b8,<args_14>,local_11c8,(int)<args_16>), bVar1)) &&
              (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
             return true;
           }
@@ -434,8 +439,8 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned___int64,ch
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uint *param_4,ulong64 param_5,char *param_6,
-          uint *param_7,ulong64 param_8)
+          (ulong64 userId,char *name,char *<args_0>,uint *<args_1>,ulong64 <args_2>,char *<args_3>,
+          uint *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
@@ -448,14 +453,14 @@ DLog_RecordEvent<char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsig
   uStack_38 = 0x140442223;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(&local_11a8,param_3,param_4,(int)param_5);
-      if (((bVar1) && (bVar1 = DLog_UInt32Array(&local_11a8,param_6,param_7,(int)param_8), bVar1))
-         && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
+      bVar1 = DLog_UInt32Array(&local_11a8,<args_0>,<args_1>,(int)<args_2>);
+      if (((bVar1) && (bVar1 = DLog_UInt32Array(&local_11a8,<args_3>,<args_4>,(int)<args_5>), bVar1)
+          ) && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
         return true;
       }
     }
@@ -472,10 +477,10 @@ DLog_RecordEvent<char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsig
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,ulong64 param_6,
-          char *param_7,uint param_8,char *param_9,int param_10,char *param_11,uint *param_12,
-          ulong64 param_13,char *param_14,uint *param_15,ulong64 param_16,char *param_17,
-          uint *param_18,ulong64 param_19)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,ulong64 <args_3>,
+          char *<args_4>,uint <args_5>,char *<args_6>,int <args_7>,char *<args_8>,uint *<args_9>,
+          ulong64 <args_10>,char *<args_11>,uint *<args_12>,ulong64 <args_13>,char *<args_14>,
+          uint *<args_15>,ulong64 <args_16>)
 
 {
   bool bVar1;
@@ -492,26 +497,26 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned___int64,char_co
   
   uStack_48 = 0x140442367;
   local_58 = __security_cookie ^ (ulonglong)auStack_1208;
-  local_11e0 = param_11;
-  local_11e8 = param_12;
-  local_11d0 = param_14;
-  local_11d8 = param_15;
-  local_11c8 = param_18;
+  local_11e0 = <args_8>;
+  local_11e8 = <args_9>;
+  local_11d0 = <args_11>;
+  local_11d8 = <args_12>;
+  local_11c8 = <args_15>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11b8,param_5,param_6), bVar1 &&
-        (bVar1 = DLog_UInt32(&local_11b8,param_7,param_8), bVar1)))) {
-      bVar1 = DLog_Int32(&local_11b8,param_9,param_10);
+    if (((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11b8,<args_2>,<args_3>), bVar1 &&
+        (bVar1 = DLog_UInt32(&local_11b8,<args_4>,<args_5>), bVar1)))) {
+      bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(&local_11b8,local_11e0,local_11e8,(int)param_13);
+        bVar1 = DLog_UInt32Array(&local_11b8,local_11e0,local_11e8,(int)<args_10>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(&local_11b8,local_11d0,local_11d8,(int)param_16);
+          bVar1 = DLog_UInt32Array(&local_11b8,local_11d0,local_11d8,(int)<args_13>);
           if (((bVar1) &&
-              (bVar1 = DLog_UInt32Array(&local_11b8,param_17,local_11c8,(int)param_19), bVar1)) &&
+              (bVar1 = DLog_UInt32Array(&local_11b8,<args_14>,local_11c8,(int)<args_16>), bVar1)) &&
              (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
             return true;
           }
@@ -525,13 +530,12 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned___int64,char_co
 
 // 1404418F0  DLog_Columns<unsigned_int_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:509)
 
-bool __cdecl
-DLog_Columns<unsigned_int_*>(DLogContext *param_1,char *param_2,uint *param_3,ulong64 param_4)
+bool __cdecl DLog_Columns<unsigned_int_*>(DLogContext *context,char *name,uint *value,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt32Array(context,name,value,(int)count);
   return bVar1;
 }
 
@@ -540,15 +544,15 @@ DLog_Columns<unsigned_int_*>(DLogContext *param_1,char *param_2,uint *param_3,ul
 
 bool __cdecl
 DLog_Columns<unsigned_int_*,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uint *param_3,ulong64 param_4,char *param_5,
-          uint *param_6,ulong64 param_7)
+          (DLogContext *context,char *name,uint *value,ulong64 count,char *<args_0>,uint *<args_1>,
+          ulong64 <args_2>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt32Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt32Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt32Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
       return true;
     }
@@ -561,17 +565,17 @@ DLog_Columns<unsigned_int_*,char_const_*,unsigned_int_*,unsigned___int64>
 
 bool __cdecl
 DLog_Columns<unsigned_int_*,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uint *param_3,ulong64 param_4,char *param_5,
-          uint *param_6,ulong64 param_7,char *param_8,uint *param_9,ulong64 param_10)
+          (DLogContext *context,char *name,uint *value,ulong64 count,char *<args_0>,uint *<args_1>,
+          ulong64 <args_2>,char *<args_3>,uint *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt32Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt32Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt32Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(param_1,param_8,param_9,(int)param_10);
+      bVar1 = DLog_UInt32Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
         return true;
       }
@@ -585,20 +589,20 @@ DLog_Columns<unsigned_int_*,char_const_*,unsigned_int_*,unsigned___int64,char_co
 
 bool __cdecl
 DLog_Columns<int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,uint *param_5,
-          ulong64 param_6,char *param_7,uint *param_8,ulong64 param_9,char *param_10,uint *param_11,
-          ulong64 param_12)
+          (DLogContext *context,char *name,int value,char *<args_0>,uint *<args_1>,ulong64 <args_2>,
+          char *<args_3>,uint *<args_4>,ulong64 <args_5>,char *<args_6>,uint *<args_7>,
+          ulong64 <args_8>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32Array(param_1,param_4,param_5,(int)param_6);
+    bVar1 = DLog_UInt32Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(param_1,param_7,param_8,(int)param_9);
+      bVar1 = DLog_UInt32Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(param_1,param_10,param_11,(int)param_12);
+        bVar1 = DLog_UInt32Array(context,<args_6>,<args_7>,(int)<args_8>);
         if (bVar1) {
           return true;
         }
@@ -613,22 +617,22 @@ DLog_Columns<int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsig
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,int param_5,char *param_6,
-          uint *param_7,ulong64 param_8,char *param_9,uint *param_10,ulong64 param_11,char *param_12
-          ,uint *param_13,ulong64 param_14)
+          (DLogContext *context,char *name,uint value,char *<args_0>,int <args_1>,char *<args_2>,
+          uint *<args_3>,ulong64 <args_4>,char *<args_5>,uint *<args_6>,ulong64 <args_7>,
+          char *<args_8>,uint *<args_9>,ulong64 <args_10>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(param_1,param_6,param_7,(int)param_8);
+      bVar1 = DLog_UInt32Array(context,<args_2>,<args_3>,(int)<args_4>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(param_1,param_9,param_10,(int)param_11);
+        bVar1 = DLog_UInt32Array(context,<args_5>,<args_6>,(int)<args_7>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(param_1,param_12,param_13,(int)param_14);
+          bVar1 = DLog_UInt32Array(context,<args_8>,<args_9>,(int)<args_10>);
           if (bVar1) {
             return true;
           }
@@ -644,27 +648,27 @@ DLog_Columns<unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned_
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ulong64 param_5,
-          char *param_6,uint param_7,char *param_8,int param_9,char *param_10,uint *param_11,
-          ulong64 param_12,char *param_13,uint *param_14,ulong64 param_15,char *param_16,
-          uint *param_17,ulong64 param_18)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,uint <args_3>,char *<args_4>,int <args_5>,char *<args_6>,uint *<args_7>,
+          ulong64 <args_8>,char *<args_9>,uint *<args_10>,ulong64 <args_11>,char *<args_12>,
+          uint *<args_13>,ulong64 <args_14>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(param_1,param_10,param_11,(int)param_12);
+          bVar1 = DLog_UInt32Array(context,<args_6>,<args_7>,(int)<args_8>);
           if (bVar1) {
-            bVar1 = DLog_UInt32Array(param_1,param_13,param_14,(int)param_15);
+            bVar1 = DLog_UInt32Array(context,<args_9>,<args_10>,(int)<args_11>);
             if (bVar1) {
-              bVar1 = DLog_UInt32Array(param_1,param_16,param_17,(int)param_18);
+              bVar1 = DLog_UInt32Array(context,<args_12>,<args_13>,(int)<args_14>);
               if (bVar1) {
                 return true;
               }
@@ -682,24 +686,24 @@ DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned_in
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,uint param_5,
-          char *param_6,int param_7,char *param_8,uint *param_9,ulong64 param_10,char *param_11,
-          uint *param_12,ulong64 param_13,char *param_14,uint *param_15,ulong64 param_16)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uint <args_1>,char *<args_2>
+          ,int <args_3>,char *<args_4>,uint *<args_5>,ulong64 <args_6>,char *<args_7>,uint *<args_8>
+          ,ulong64 <args_9>,char *<args_10>,uint *<args_11>,ulong64 <args_12>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(param_1,param_8,param_9,(int)param_10);
+        bVar1 = DLog_UInt32Array(context,<args_4>,<args_5>,(int)<args_6>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(param_1,param_11,param_12,(int)param_13);
+          bVar1 = DLog_UInt32Array(context,<args_7>,<args_8>,(int)<args_9>);
           if (bVar1) {
-            bVar1 = DLog_UInt32Array(param_1,param_14,param_15,(int)param_16);
+            bVar1 = DLog_UInt32Array(context,<args_10>,<args_11>,(int)<args_12>);
             if (bVar1) {
               return true;
             }
@@ -716,25 +720,25 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_co
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,uint *param_4,ulong64 param_5,
-          char *param_6,uint *param_7,ulong64 param_8)
+          (DLogContext *context,char *name,char *<args_0>,uint *<args_1>,ulong64 <args_2>,
+          char *<args_3>,uint *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
     if (bVar1) {
-      bVar1 = DLog_UInt32Array(param_1,param_3,param_4,(int)param_5);
-      if ((bVar1) && (bVar1 = DLog_UInt32Array(param_1,param_6,param_7,(int)param_8), bVar1)) {
+      bVar1 = DLog_UInt32Array(context,<args_0>,<args_1>,(int)<args_2>);
+      if ((bVar1) && (bVar1 = DLog_UInt32Array(context,<args_3>,<args_4>,(int)<args_5>), bVar1)) {
         return true;
       }
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -744,28 +748,28 @@ DLog_Event<char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_in
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,int,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64,char_const_*,unsigned_int_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          ulong64 param_6,char *param_7,uint param_8,char *param_9,int param_10,char *param_11,
-          uint *param_12,ulong64 param_13,char *param_14,uint *param_15,ulong64 param_16,
-          char *param_17,uint *param_18,ulong64 param_19)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          uint *<args_9>,ulong64 <args_10>,char *<args_11>,uint *<args_12>,ulong64 <args_13>,
+          char *<args_14>,uint *<args_15>,ulong64 <args_16>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_UInt64(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_UInt32(param_1,param_7,param_8), bVar1)) {
-      bVar1 = DLog_Int32(param_1,param_9,param_10);
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_UInt32(context,<args_4>,<args_5>), bVar1)) {
+      bVar1 = DLog_Int32(context,<args_6>,<args_7>);
       if (bVar1) {
-        bVar1 = DLog_UInt32Array(param_1,param_11,param_12,(int)param_13);
+        bVar1 = DLog_UInt32Array(context,<args_8>,<args_9>,(int)<args_10>);
         if (bVar1) {
-          bVar1 = DLog_UInt32Array(param_1,param_14,param_15,(int)param_16);
-          if ((bVar1) && (bVar1 = DLog_UInt32Array(param_1,param_17,param_18,(int)param_19), bVar1))
-          {
+          bVar1 = DLog_UInt32Array(context,<args_11>,<args_12>,(int)<args_13>);
+          if ((bVar1) &&
+             (bVar1 = DLog_UInt32Array(context,<args_14>,<args_15>,(int)<args_16>), bVar1)) {
             return true;
           }
         }
@@ -773,7 +777,7 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

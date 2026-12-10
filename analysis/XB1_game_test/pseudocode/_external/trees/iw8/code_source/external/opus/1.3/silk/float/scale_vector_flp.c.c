@@ -2,7 +2,7 @@
 
 // 143539020  silk_scale_vector_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/scale_vector_flp.c:40)
 
-void __cdecl silk_scale_vector_FLP(float *param_1,float param_2,int param_3)
+void __cdecl silk_scale_vector_FLP(float *data1,float gain,int dataSize)
 
 {
   undefined1 auVar1 [16];
@@ -21,14 +21,14 @@ void __cdecl silk_scale_vector_FLP(float *param_1,float param_2,int param_3)
   float fVar13;
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = gain;
   auVar1 = vshufps_avx(auVar1,auVar1,0);
   iVar8 = 0;
   auVar2 = vshufps_avx(auVar1,auVar1,0);
   fVar9 = auVar1._0_4_;
-  if ((param_3 & 0xfffcU) != 0) {
-    pfVar4 = param_1 + 2;
-    lVar3 = ((ulonglong)(param_3 & 0xfffcU) - 1 >> 2) + 1;
+  if ((dataSize & 0xfffcU) != 0) {
+    pfVar4 = data1 + 2;
+    lVar3 = ((ulonglong)(dataSize & 0xfffcU) - 1 >> 2) + 1;
     iVar8 = (int)lVar3 * 4;
     do {
       pfVar4[-2] = fVar9 * pfVar4[-2];
@@ -39,13 +39,13 @@ void __cdecl silk_scale_vector_FLP(float *param_1,float param_2,int param_3)
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
   }
-  if ((iVar8 < param_3) && (0xf < (uint)(param_3 - iVar8))) {
+  if ((iVar8 < dataSize) && (0xf < (uint)(dataSize - iVar8))) {
     lVar3 = (longlong)iVar8;
-    uVar5 = param_3 - iVar8 & 0x8000000f;
+    uVar5 = dataSize - iVar8 & 0x8000000f;
     if ((int)uVar5 < 0) {
       uVar5 = (uVar5 - 1 | 0xfffffff0) + 1;
     }
-    pfVar4 = param_1 + lVar3 + 8;
+    pfVar4 = data1 + lVar3 + 8;
     do {
       fVar10 = auVar2._0_4_;
       fVar11 = auVar2._4_4_;
@@ -70,13 +70,13 @@ void __cdecl silk_scale_vector_FLP(float *param_1,float param_2,int param_3)
       pfVar4[6] = fVar12 * pfVar4[6];
       pfVar4[7] = fVar13 * pfVar4[7];
       pfVar4 = pfVar4 + 0x10;
-    } while (lVar3 < (int)(param_3 - uVar5));
+    } while (lVar3 < (int)(dataSize - uVar5));
   }
   lVar3 = (longlong)iVar8;
-  lVar7 = (longlong)param_3;
+  lVar7 = (longlong)dataSize;
   if (lVar3 < lVar7) {
     if (3 < lVar7 - lVar3) {
-      pfVar4 = param_1 + lVar3 + 2;
+      pfVar4 = data1 + lVar3 + 2;
       lVar6 = ((lVar7 - lVar3) - 4U >> 2) + 1;
       lVar3 = lVar3 + lVar6 * 4;
       do {
@@ -89,7 +89,7 @@ void __cdecl silk_scale_vector_FLP(float *param_1,float param_2,int param_3)
       } while (lVar6 != 0);
     }
     for (; lVar3 < lVar7; lVar3 = lVar3 + 1) {
-      param_1[lVar3] = fVar9 * param_1[lVar3];
+      data1[lVar3] = fVar9 * data1[lVar3];
     }
   }
   return;

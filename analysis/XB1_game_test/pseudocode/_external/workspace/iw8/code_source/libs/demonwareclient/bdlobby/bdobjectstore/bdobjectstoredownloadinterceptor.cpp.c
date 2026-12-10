@@ -19,15 +19,15 @@ bdObjectStoreDownloadInterceptor::bdObjectStoreDownloadInterceptor
 
 bdObjectStoreDownloadInterceptor * __thiscall
 bdObjectStoreDownloadInterceptor::bdObjectStoreDownloadInterceptor
-          (bdObjectStoreDownloadInterceptor *this,uchar *param_1,ulong64 param_2)
+          (bdObjectStoreDownloadInterceptor *this,uchar *data,ulong64 contentSize)
 
 {
   bdDownloadInterceptor::bdDownloadInterceptor((bdDownloadInterceptor *)this);
-  this->m_data = param_1;
+  this->m_data = data;
   this->_padding_ = (longlong)&_vftable_;
   this->m_metadata = (bdObjectStoreMetadata *)0x0;
   this->m_totalBytesReceived = 0;
-  this->m_contentSize = param_2;
+  this->m_contentSize = contentSize;
   return this;
 }
 
@@ -49,10 +49,10 @@ bdObjectStoreDownloadInterceptor::~bdObjectStoreDownloadInterceptor
 
 void __thiscall
 bdObjectStoreDownloadInterceptor::setMetadata
-          (bdObjectStoreDownloadInterceptor *this,bdObjectStoreMetadata *param_1)
+          (bdObjectStoreDownloadInterceptor *this,bdObjectStoreMetadata *metadata)
 
 {
-  this->m_metadata = param_1;
+  this->m_metadata = metadata;
   return;
 }
 
@@ -61,12 +61,12 @@ bdObjectStoreDownloadInterceptor::setMetadata
 
 void __thiscall
 bdObjectStoreDownloadInterceptor::setData
-          (bdObjectStoreDownloadInterceptor *this,uchar *param_1,ulong64 param_2)
+          (bdObjectStoreDownloadInterceptor *this,uchar *data,ulong64 contentSize)
 
 {
   this->m_totalBytesReceived = 0;
-  this->m_data = param_1;
-  this->m_contentSize = param_2;
+  this->m_data = data;
+  this->m_contentSize = contentSize;
   return;
 }
 
@@ -75,13 +75,13 @@ bdObjectStoreDownloadInterceptor::setData
 
 uint __thiscall
 bdObjectStoreDownloadInterceptor::handleDownload
-          (bdObjectStoreDownloadInterceptor *this,void *param_1,uint param_2)
+          (bdObjectStoreDownloadInterceptor *this,void *data,uint dataSize)
 
 {
-  if ((ulonglong)(this->m_totalBytesReceived + param_2) <= this->m_contentSize) {
-    memcpy(this->m_data + this->m_totalBytesReceived,param_1,(ulonglong)param_2);
-    this->m_totalBytesReceived = this->m_totalBytesReceived + param_2;
-    return param_2;
+  if ((ulonglong)(this->m_totalBytesReceived + dataSize) <= this->m_contentSize) {
+    memcpy(this->m_data + this->m_totalBytesReceived,data,(ulonglong)dataSize);
+    this->m_totalBytesReceived = this->m_totalBytesReceived + dataSize;
+    return dataSize;
   }
   return 0;
 }

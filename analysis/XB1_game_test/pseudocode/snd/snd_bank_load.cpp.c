@@ -16,17 +16,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14274DBB0  SND_CloseAssetBank  (snd/snd_bank_load.cpp:45)
 
-void __cdecl SND_CloseAssetBank(SndAssetBankLoad *param_1)
+void __cdecl SND_CloseAssetBank(SndAssetBankLoad *bank)
 
 {
-  if (param_1 == (SndAssetBankLoad *)0x0) {
+  if (bank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(bank)","%s");
   }
-  if (param_1->fileHandle != INVALID) {
-    FileStream_CloseFile(param_1->fileHandle);
-    param_1->indicesLoaded = false;
+  if (bank->fileHandle != INVALID) {
+    FileStream_CloseFile(bank->fileHandle);
+    bank->indicesLoaded = false;
   }
   return;
 }
@@ -34,12 +34,12 @@ void __cdecl SND_CloseAssetBank(SndAssetBankLoad *param_1)
 
 // 14274C490  SND_BankFileExists  (snd/snd_bank_load.cpp:57)
 
-bool __cdecl SND_BankFileExists(char *param_1)
+bool __cdecl SND_BankFileExists(char *filename)
 
 {
   bool bVar1;
   
-  bVar1 = FileStream_Exists(SF_ZONE,param_1);
+  bVar1 = FileStream_Exists(SF_ZONE,filename);
   return bVar1;
 }
 
@@ -48,8 +48,8 @@ bool __cdecl SND_BankFileExists(char *param_1)
 
 void __cdecl
 SND_GetRuntimeAssetBankFileName
-          (bool param_1,bool param_2,char *param_3,char *param_4,char *param_5,int param_6,
-          char *param_7)
+          (bool stream,bool isPatch,char *zone,char *language,char *languagePrefix,int length,
+          char *path)
 
 {
   char cVar1;
@@ -58,40 +58,40 @@ SND_GetRuntimeAssetBankFileName
   int iVar4;
   longlong lVar5;
   
-  if (param_3 == (char *)0x0) {
+  if (zone == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(zone)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (language == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(language)","%s");
   }
-  if (param_6 < 5) {
+  if (length < 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(length > 4)","%s");
   }
-  if (param_7 == (char *)0x0) {
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  if ((param_2) && (!param_1)) {
+  if ((isPatch) && (!stream)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(!isPatch || stream)","%s");
   }
   pcVar3 = "all";
-  if (param_4 == (char *)0x0) {
+  if (language == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 0x7fffffff;
   while( true ) {
-    cVar1 = (param_4 + -0x143e15248)[(longlong)pcVar3];
+    cVar1 = (language + -0x143e15248)[(longlong)pcVar3];
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) break;
@@ -106,13 +106,13 @@ SND_GetRuntimeAssetBankFileName
     if (cVar1 == '\0') goto code_r0x00014274e26f;
   }
 LAB_14274e2c9:
-  Com_sprintf(param_7,(longlong)param_6,"%s%s%s");
+  Com_sprintf(path,(longlong)length,"%s%s%s");
   return;
 code_r0x00014274e26f:
   iVar4 = 0;
 LAB_14274e27b:
   if (iVar4 != 0) {
-    Com_sprintf(param_7,(longlong)param_6,"%s\\%s_%s%s%s");
+    Com_sprintf(path,(longlong)length,"%s\\%s_%s%s%s");
     return;
   }
   goto LAB_14274e2c9;
@@ -125,8 +125,7 @@ LAB_14274e27b:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_AssetBankFindEntry
-          (uint param_1,SndAssetBankEntry **param_2,FileStreamFileID *param_3,bool param_4)
+SND_AssetBankFindEntry(uint id,SndAssetBankEntry **entry,FileStreamFileID *fid,bool streamed)
 
 {
   SndBankInfo *pSVar1;
@@ -138,13 +137,13 @@ SND_AssetBankFindEntry
   do {
     pSVar1 = g_sb.bankStack[799 - uVar3];
     if ((pSVar1->bank != (SndBank *)0x0) && (pSVar1->bankActive != false)) {
-      if (param_4) {
+      if (streamed) {
         if (((pSVar1->load).streamAssetPatchBank.indicesLoaded != false) &&
            (bVar2 = SND_AssetBankFindEntry
-                              (param_1,(pSVar1->load).streamAssetPatchBank.entries,
-                               (pSVar1->load).streamAssetPatchBank.entryCount,param_2), bVar2)) {
-          if (param_3 != (FileStreamFileID *)0x0) {
-            *param_3 = (pSVar1->load).streamAssetPatchBank.fileHandle;
+                              (id,(pSVar1->load).streamAssetPatchBank.entries,
+                               (pSVar1->load).streamAssetPatchBank.entryCount,entry), bVar2)) {
+          if (fid != (FileStreamFileID *)0x0) {
+            *fid = (pSVar1->load).streamAssetPatchBank.fileHandle;
             Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
             return true;
           }
@@ -154,10 +153,10 @@ LAB_14274c0d6:
         }
         if (((pSVar1->load).streamAssetBank.indicesLoaded != false) &&
            (bVar2 = SND_AssetBankFindEntry
-                              (param_1,(pSVar1->load).streamAssetBank.entries,
-                               (pSVar1->load).streamAssetBank.entryCount,param_2), bVar2)) {
-          if (param_3 != (FileStreamFileID *)0x0) {
-            *param_3 = (pSVar1->load).streamAssetBank.fileHandle;
+                              (id,(pSVar1->load).streamAssetBank.entries,
+                               (pSVar1->load).streamAssetBank.entryCount,entry), bVar2)) {
+          if (fid != (FileStreamFileID *)0x0) {
+            *fid = (pSVar1->load).streamAssetBank.fileHandle;
             Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
             return true;
           }
@@ -166,18 +165,18 @@ LAB_14274c0d6:
       }
       else if (((pSVar1->load).loadAssetBank.indicesLoaded != false) &&
               (bVar2 = SND_AssetBankFindEntry
-                                 (param_1,(pSVar1->load).loadAssetBank.entries,
-                                  (pSVar1->load).loadAssetBank.entryCount,param_2), bVar2)) {
-        if (param_3 != (FileStreamFileID *)0x0) {
-          *param_3 = (pSVar1->load).loadAssetBank.fileHandle;
+                                 (id,(pSVar1->load).loadAssetBank.entries,
+                                  (pSVar1->load).loadAssetBank.entryCount,entry), bVar2)) {
+        if (fid != (FileStreamFileID *)0x0) {
+          *fid = (pSVar1->load).loadAssetBank.fileHandle;
         }
         goto LAB_14274c0d6;
       }
     }
     uVar3 = uVar3 + 1;
     if (799 < uVar3) {
-      if (param_3 != (FileStreamFileID *)0x0) {
-        *param_3 = INVALID;
+      if (fid != (FileStreamFileID *)0x0) {
+        *fid = INVALID;
       }
       Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
       return false;
@@ -191,8 +190,7 @@ LAB_14274c0d6:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl
-SND_AssetBankFindStreamed(uint param_1,SndAssetBankEntry **param_2,FileStreamFileID *param_3)
+bool __cdecl SND_AssetBankFindStreamed(uint id,SndAssetBankEntry **entry,FileStreamFileID *fid)
 
 {
   SndBankInfo *pSVar1;
@@ -206,11 +204,11 @@ SND_AssetBankFindStreamed(uint param_1,SndAssetBankEntry **param_2,FileStreamFil
     if ((pSVar1->bank != (SndBank *)0x0) && (pSVar1->bankActive != false)) {
       if ((pSVar1->load).streamAssetPatchBank.indicesLoaded != false) {
         bVar2 = SND_AssetBankFindEntry
-                          (param_1,(pSVar1->load).streamAssetPatchBank.entries,
-                           (pSVar1->load).streamAssetPatchBank.entryCount,param_2);
+                          (id,(pSVar1->load).streamAssetPatchBank.entries,
+                           (pSVar1->load).streamAssetPatchBank.entryCount,entry);
         if (bVar2) {
-          if (param_3 != (FileStreamFileID *)0x0) {
-            *param_3 = (pSVar1->load).streamAssetPatchBank.fileHandle;
+          if (fid != (FileStreamFileID *)0x0) {
+            *fid = (pSVar1->load).streamAssetPatchBank.fileHandle;
           }
           bVar2 = true;
           goto LAB_14274c3f1;
@@ -218,11 +216,11 @@ SND_AssetBankFindStreamed(uint param_1,SndAssetBankEntry **param_2,FileStreamFil
       }
       if ((pSVar1->load).streamAssetBank.indicesLoaded != false) {
         bVar2 = SND_AssetBankFindEntry
-                          (param_1,(pSVar1->load).streamAssetBank.entries,
-                           (pSVar1->load).streamAssetBank.entryCount,param_2);
+                          (id,(pSVar1->load).streamAssetBank.entries,
+                           (pSVar1->load).streamAssetBank.entryCount,entry);
         if (bVar2) {
-          if (param_3 != (FileStreamFileID *)0x0) {
-            *param_3 = (pSVar1->load).streamAssetBank.fileHandle;
+          if (fid != (FileStreamFileID *)0x0) {
+            *fid = (pSVar1->load).streamAssetBank.fileHandle;
           }
           bVar2 = true;
           goto LAB_14274c3f1;
@@ -231,8 +229,8 @@ SND_AssetBankFindStreamed(uint param_1,SndAssetBankEntry **param_2,FileStreamFil
     }
     uVar3 = uVar3 + 1;
   } while (uVar3 < 800);
-  if (param_3 != (FileStreamFileID *)0x0) {
-    *param_3 = INVALID;
+  if (fid != (FileStreamFileID *)0x0) {
+    *fid = INVALID;
   }
   bVar2 = false;
 LAB_14274c3f1:
@@ -246,58 +244,57 @@ LAB_14274c3f1:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl
-SND_AssetBankFindLoaded(uint param_1,SndAssetBankEntry **param_2,void **param_3,uint *param_4)
+bool __cdecl SND_AssetBankFindLoaded(uint id,SndAssetBankEntry **entry,void **data,uint *size)
 
 {
   SndBankInfo *pSVar1;
   bool bVar2;
-  int iVar3;
-  int *piVar4;
-  uint uVar5;
-  char *pcVar6;
+  int line;
+  int *piVar3;
+  uint uVar4;
+  char *expr;
   
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  uVar5 = 0;
-  while ((((pSVar1 = g_sb.bankStack[799 - uVar5], pSVar1->bank == (SndBank *)0x0 ||
+  uVar4 = 0;
+  while ((((pSVar1 = g_sb.bankStack[799 - uVar4], pSVar1->bank == (SndBank *)0x0 ||
            (pSVar1->bankActive == false)) || ((pSVar1->load).state != SND_BANK_STATE_READY_TO_USE))
          || (bVar2 = SND_AssetBankFindEntry
-                               (param_1,(pSVar1->load).loadAssetBank.entries,
-                                (pSVar1->load).loadAssetBank.entryCount,param_2), !bVar2))) {
-    uVar5 = uVar5 + 1;
-    if (799 < uVar5) {
+                               (id,(pSVar1->load).loadAssetBank.entries,
+                                (pSVar1->load).loadAssetBank.entryCount,entry), !bVar2))) {
+    uVar4 = uVar4 + 1;
+    if (799 < uVar4) {
       Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
       return false;
     }
   }
-  if ((*param_2)->offset == 0xffffffff) {
+  if ((*entry)->offset == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"((*entry)->offset != 0xFFFFFFFF)","%s");
   }
-  if (param_3 == (void **)0x0) {
+  if (data == (void **)0x0) {
 LAB_14274c2c3:
     Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
     return true;
   }
-  piVar4 = (int *)((pSVar1->load).loadedData + (*param_2)->offset);
-  *param_3 = piVar4;
-  if (param_4 != (uint *)0x0) {
-    *param_4 = (*param_2)->size;
-    piVar4 = *param_3;
+  piVar3 = (int *)((pSVar1->load).loadedData + (*entry)->offset);
+  *data = piVar3;
+  if (size != (uint *)0x0) {
+    *size = (*entry)->size;
+    piVar3 = *data;
   }
-  if (*piVar4 == 0x33333333) {
-    iVar3 = 0xcc;
-    pcVar6 = "(x != 0x33333333)";
+  if (*piVar3 == 0x33333333) {
+    line = 0xcc;
+    expr = "(x != 0x33333333)";
   }
   else {
-    if (*piVar4 != 0x44444444) goto LAB_14274c2c3;
-    iVar3 = 0xcd;
-    pcVar6 = "(x != 0x44444444)";
+    if (*piVar3 != 0x44444444) goto LAB_14274c2c3;
+    line = 0xcd;
+    expr = "(x != 0x44444444)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -346,13 +343,13 @@ float __cdecl SND_GetLoadProgress(void)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_HasLoadingBanks(bool param_1)
+bool __cdecl SND_HasLoadingBanks(bool codePostGfxOnly)
 
 {
   bool bVar1;
   
   bVar1 = SND_Active();
-  if (((bVar1) && (cls.quit == 0)) && ((!param_1 || (g_snd.codePostGfxReady == false)))) {
+  if (((bVar1) && (cls.quit == 0)) && ((!codePostGfxOnly || (g_snd.codePostGfxReady == false)))) {
     return g_snd.bankUpdateStatus == false;
   }
   return false;
@@ -363,7 +360,7 @@ bool __cdecl SND_HasLoadingBanks(bool param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_BankLoadUpdate(SndBank *param_1)
+void __cdecl SNDL_BankLoadUpdate(SndBank *bank)
 
 {
   return;
@@ -383,7 +380,7 @@ void __cdecl SNDL_BankLoadUpdate(SndBank *param_1)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SND_UnloadAssetBank(int param_1)
+void __cdecl SND_UnloadAssetBank(int bankIndex)
 
 {
   char cVar1;
@@ -392,7 +389,7 @@ void __cdecl SND_UnloadAssetBank(int param_1)
   SndBank *pSVar4;
   uchar *puVar5;
   
-  pSVar3 = g_sb.bankStack[param_1];
+  pSVar3 = g_sb.bankStack[bankIndex];
   if (g_sb.bankCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x10e,
@@ -451,7 +448,7 @@ void __cdecl SND_UnloadAssetBank(int param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_IsBankAssetInUse(SndBankInfo *param_1,SndAlias *param_2,SndAssetBankEntry *param_3)
+bool __cdecl SND_IsBankAssetInUse(SndBankInfo *info,SndAlias *alias,SndAssetBankEntry *entry)
 
 {
   SndAliasList *pSVar1;
@@ -461,25 +458,25 @@ bool __cdecl SND_IsBankAssetInUse(SndBankInfo *param_1,SndAlias *param_2,SndAsse
   SndAlias *pSVar5;
   
   pSVar3 = (SndAlias *)0x0;
-  pSVar1 = param_1->bank->alias;
+  pSVar1 = info->bank->alias;
   if (pSVar1 == (SndAliasList *)0x0) {
     pSVar5 = (SndAlias *)0x0;
   }
   else {
-    pSVar4 = pSVar1 + (param_1->bank->aliasCount - 1);
+    pSVar4 = pSVar1 + (info->bank->aliasCount - 1);
     pSVar5 = pSVar1->head;
     if (pSVar4 != (SndAliasList *)0x0) {
       pSVar3 = pSVar4->head + (pSVar4->count + -1);
     }
   }
-  if ((((param_2 == (SndAlias *)0x0) || (param_2 < pSVar5)) || (pSVar3 < param_2)) &&
-     (((pSVar2 = (param_1->load).streamAssetBank.entries, param_3 < pSVar2 ||
-       (pSVar2 + (param_1->load).streamAssetBank.entryCount <= param_3)) &&
-      ((pSVar2 = (param_1->load).loadAssetBank.entries, param_3 < pSVar2 ||
-       (pSVar2 + (param_1->load).loadAssetBank.entryCount <= param_3)))))) {
-    pSVar2 = (param_1->load).streamAssetPatchBank.entries;
-    if (pSVar2 <= param_3) {
-      return param_3 < pSVar2 + (param_1->load).streamAssetPatchBank.entryCount;
+  if ((((alias == (SndAlias *)0x0) || (alias < pSVar5)) || (pSVar3 < alias)) &&
+     (((pSVar2 = (info->load).streamAssetBank.entries, entry < pSVar2 ||
+       (pSVar2 + (info->load).streamAssetBank.entryCount <= entry)) &&
+      ((pSVar2 = (info->load).loadAssetBank.entries, entry < pSVar2 ||
+       (pSVar2 + (info->load).loadAssetBank.entryCount <= entry)))))) {
+    pSVar2 = (info->load).streamAssetPatchBank.entries;
+    if (pSVar2 <= entry) {
+      return entry < pSVar2 + (info->load).streamAssetPatchBank.entryCount;
     }
     return false;
   }
@@ -494,7 +491,7 @@ bool __cdecl SND_IsBankAssetInUse(SndBankInfo *param_1,SndAlias *param_2,SndAsse
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SND_IsBankInUse(SndBankInfo *param_1)
+bool __cdecl SND_IsBankInUse(SndBankInfo *info)
 
 {
   SndAliasList *pSVar1;
@@ -505,31 +502,31 @@ bool __cdecl SND_IsBankInUse(SndBankInfo *param_1)
   sd_source *psVar6;
   SndAlias **ppSVar7;
   bool bVar8;
-  int iVar9;
+  int index;
   
   bVar8 = false;
-  if (param_1 == (SndBankInfo *)0x0) {
+  if (info == (SndBankInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1->bank == (SndBank *)0x0) {
+  if (info->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(info->bank)","%s");
   }
-  if (param_1->bankActive == false) {
+  if (info->bankActive == false) {
     return false;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  iVar9 = 0;
+  index = 0;
   ppSVar3 = &g_snd.virtualLoops[0].aliasList;
   uVar4 = 0;
   do {
     if (((SndVirtualLoop *)(ppSVar3 + -1))->handle != -1) {
-      pSVar1 = param_1->bank->alias;
-      if ((pSVar1 <= *ppSVar3) && (*ppSVar3 < pSVar1 + param_1->bank->aliasCount)) {
+      pSVar1 = info->bank->alias;
+      if ((pSVar1 <= *ppSVar3) && (*ppSVar3 < pSVar1 + info->bank->aliasCount)) {
         bVar8 = true;
         goto LAB_14274ead8;
       }
@@ -539,33 +536,32 @@ bool __cdecl SND_IsBankInUse(SndBankInfo *param_1)
   } while (uVar4 < 0xc6);
   ppSVar5 = &g_snd.voices[0].assetEntry;
   do {
-    bVar2 = SND_IsVoiceFree(iVar9);
+    bVar2 = SND_IsVoiceFree(index);
     if (!bVar2) {
       if (*ppSVar5 == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x1e7,
                            ASSERT_TYPE_ASSERT,"(g_snd.voices[i].assetEntry)","%s");
       }
-      bVar2 = SND_IsBankAssetInUse(param_1,(SndAlias *)ppSVar5[-1],*ppSVar5);
+      bVar2 = SND_IsBankAssetInUse(info,(SndAlias *)ppSVar5[-1],*ppSVar5);
       if (bVar2) goto LAB_14274eacb;
     }
-    iVar9 = iVar9 + 1;
+    index = index + 1;
     ppSVar5 = ppSVar5 + 0xf6;
-  } while (iVar9 < 99);
+  } while (index < 99);
   psVar6 = &g_sd.voicePool[0].source;
   do {
     if ((*(int *)((longlong)(psVar6 + -1) + 0x38) != 0) &&
-       (bVar2 = SND_IsBankAssetInUse(param_1,psVar6->alias,psVar6->entry), bVar2))
-    goto LAB_14274eacb;
+       (bVar2 = SND_IsBankAssetInUse(info,psVar6->alias,psVar6->entry), bVar2)) goto LAB_14274eacb;
     psVar6 = (sd_source *)((longlong)(psVar6 + 0xc) + 8);
   } while ((longlong)psVar6 < 0x1551ab3c0);
   ppSVar7 = &g_sd.futzSource[0].in.alias;
   do {
-    bVar2 = SND_IsBankAssetInUse(param_1,*ppSVar7,((sd_source *)(ppSVar7 + -10))->entry);
+    bVar2 = SND_IsBankAssetInUse(info,*ppSVar7,((sd_source *)(ppSVar7 + -10))->entry);
     if (((bVar2) ||
-        (bVar2 = SND_IsBankAssetInUse(param_1,ppSVar7[0xb],(SndAssetBankEntry *)ppSVar7[1]), bVar2))
-       || (bVar2 = SND_IsBankAssetInUse(param_1,ppSVar7[0x16],(SndAssetBankEntry *)ppSVar7[0xc]),
-          bVar2)) goto LAB_14274eacb;
+        (bVar2 = SND_IsBankAssetInUse(info,ppSVar7[0xb],(SndAssetBankEntry *)ppSVar7[1]), bVar2)) ||
+       (bVar2 = SND_IsBankAssetInUse(info,ppSVar7[0x16],(SndAssetBankEntry *)ppSVar7[0xc]), bVar2))
+    goto LAB_14274eacb;
     ppSVar7 = ppSVar7 + 0x22;
   } while ((longlong)ppSVar7 < 0x15595a920);
 LAB_14274ead8:
@@ -585,7 +581,7 @@ LAB_14274eacb:
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SND_StopBankSounds_Internal(SndBankInfo *param_1)
+bool __cdecl SND_StopBankSounds_Internal(SndBankInfo *info)
 
 {
   SndAliasList *pSVar1;
@@ -595,37 +591,37 @@ bool __cdecl SND_StopBankSounds_Internal(SndBankInfo *param_1)
   sd_source *psVar5;
   SndAlias **ppSVar6;
   bool bVar7;
-  uint uVar8;
-  SndAssetBankEntry **ppSVar9;
+  uint voicePoolIndex;
+  SndAssetBankEntry **ppSVar8;
   
   bVar7 = false;
-  if (param_1 == (SndBankInfo *)0x0) {
+  if (info == (SndBankInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1->bank == (SndBank *)0x0) {
+  if (info->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,"(info->bank)","%s");
   }
-  if (param_1->bankActive == false) {
+  if (info->bankActive == false) {
     return false;
   }
-  param_1->bankActive = false;
-  SND_SubmixStopAllByBank(param_1->bank->ducks,param_1->bank->duckCount);
-  uVar8 = 0;
-  ppSVar9 = &g_snd.voices[0].assetEntry;
-  uVar4 = uVar8;
+  info->bankActive = false;
+  SND_SubmixStopAllByBank(info->bank->ducks,info->bank->duckCount);
+  voicePoolIndex = 0;
+  ppSVar8 = &g_snd.voices[0].assetEntry;
+  uVar4 = voicePoolIndex;
   do {
     bVar2 = SND_IsVoiceFree(uVar4);
     if (!bVar2) {
-      if (*ppSVar9 == (SndAssetBankEntry *)0x0) {
+      if (*ppSVar8 == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x252,
                            ASSERT_TYPE_ASSERT,"(g_snd.voices[i].assetEntry)","%s");
       }
-      bVar2 = SND_IsBankAssetInUse(param_1,(SndAlias *)ppSVar9[-1],*ppSVar9);
+      bVar2 = SND_IsBankAssetInUse(info,(SndAlias *)ppSVar8[-1],*ppSVar8);
       if (bVar2) {
         bVar7 = true;
         SD_InvalidateStreamBuffers(uVar4);
@@ -634,15 +630,14 @@ bool __cdecl SND_StopBankSounds_Internal(SndBankInfo *param_1)
       }
     }
     uVar4 = uVar4 + 1;
-    ppSVar9 = ppSVar9 + 0xf6;
+    ppSVar8 = ppSVar8 + 0xf6;
   } while ((int)uVar4 < 99);
   pSVar3 = g_snd.virtualLoops;
-  uVar4 = uVar8;
+  uVar4 = voicePoolIndex;
   do {
     if (pSVar3->handle != -1) {
-      pSVar1 = param_1->bank->alias;
-      if ((pSVar1 <= pSVar3->aliasList) && (pSVar3->aliasList < pSVar1 + param_1->bank->aliasCount))
-      {
+      pSVar1 = info->bank->alias;
+      if ((pSVar1 <= pSVar3->aliasList) && (pSVar3->aliasList < pSVar1 + info->bank->aliasCount)) {
         pSVar3->handle = -1;
       }
     }
@@ -652,33 +647,33 @@ bool __cdecl SND_StopBankSounds_Internal(SndBankInfo *param_1)
   psVar5 = &g_sd.voicePool[0].source;
   do {
     if (*(int *)((longlong)(psVar5 + -1) + 0x38) != 0) {
-      bVar2 = SND_IsBankAssetInUse(param_1,psVar5->alias,psVar5->entry);
+      bVar2 = SND_IsBankAssetInUse(info,psVar5->alias,psVar5->entry);
       if (bVar2) {
         bVar7 = true;
-        SD_StopHeldAutoSimVoice(uVar8);
+        SD_StopHeldAutoSimVoice(voicePoolIndex);
       }
     }
-    uVar8 = uVar8 + 1;
+    voicePoolIndex = voicePoolIndex + 1;
     psVar5 = (sd_source *)((longlong)(psVar5 + 0xc) + 8);
-  } while ((int)uVar8 < 0xc6);
+  } while ((int)voicePoolIndex < 0xc6);
   ppSVar6 = &g_sd.futzSource[0].in.alias;
   do {
-    bVar2 = SND_IsBankAssetInUse(param_1,*ppSVar6,((sd_source *)(ppSVar6 + -10))->entry);
+    bVar2 = SND_IsBankAssetInUse(info,*ppSVar6,((sd_source *)(ppSVar6 + -10))->entry);
     if (bVar2) {
 LAB_14274f67e:
       bVar7 = true;
       VoiceDecode_FutzDelete(*(int *)(ppSVar6 + 0x17));
     }
     else {
-      bVar2 = SND_IsBankAssetInUse(param_1,ppSVar6[0xb],(SndAssetBankEntry *)ppSVar6[1]);
+      bVar2 = SND_IsBankAssetInUse(info,ppSVar6[0xb],(SndAssetBankEntry *)ppSVar6[1]);
       if (bVar2) goto LAB_14274f67e;
-      bVar2 = SND_IsBankAssetInUse(param_1,ppSVar6[0x16],(SndAssetBankEntry *)ppSVar6[0xc]);
+      bVar2 = SND_IsBankAssetInUse(info,ppSVar6[0x16],(SndAssetBankEntry *)ppSVar6[0xc]);
       if (bVar2) goto LAB_14274f67e;
     }
     ppSVar6 = ppSVar6 + 0x22;
     if (0x15595a91f < (longlong)ppSVar6) {
-      if ((bVar7 != false) && (param_1->mixerStopTime == 0)) {
-        param_1->mixerStopTime = g_sd.buffersSubmitted;
+      if ((bVar7 != false) && (info->mixerStopTime == 0)) {
+        info->mixerStopTime = g_sd.buffersSubmitted;
       }
       return bVar7;
     }
@@ -691,14 +686,14 @@ LAB_14274f67e:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl SND_StopBankSoundsWithBankInfo(SndBankInfo *param_1)
+bool __cdecl SND_StopBankSoundsWithBankInfo(SndBankInfo *info)
 
 {
   bool bVar1;
   
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  bVar1 = SND_StopBankSounds_Internal(param_1);
+  bVar1 = SND_StopBankSounds_Internal(info);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
   return bVar1;
@@ -713,7 +708,7 @@ bool __cdecl SND_StopBankSoundsWithBankInfo(SndBankInfo *param_1)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SND_StopBankSounds(SndBank *param_1)
+bool __cdecl SND_StopBankSounds(SndBank *bank)
 
 {
   SndAliasList *pSVar1;
@@ -721,75 +716,75 @@ bool __cdecl SND_StopBankSounds(SndBank *param_1)
   SndBankInfo **ppSVar3;
   uint uVar4;
   SndVirtualLoop *pSVar6;
-  int iVar7;
-  sd_source *psVar8;
-  SndAlias **ppSVar9;
-  bool bVar10;
-  SndBankInfo *pSVar11;
-  SndBankInfo *pSVar12;
-  SndAssetBankEntry **ppSVar13;
+  int index;
+  sd_source *psVar7;
+  SndAlias **ppSVar8;
+  bool bVar9;
+  SndBankInfo *pSVar10;
+  SndBankInfo *info;
+  SndAssetBankEntry **ppSVar11;
   SndBankInfo *pSVar5;
   
-  if (param_1 == (SndBank *)0x0) {
+  if (bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(bank)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  pSVar11 = (SndBankInfo *)0x0;
+  pSVar10 = (SndBankInfo *)0x0;
   ppSVar3 = g_sb.bankStack;
-  pSVar5 = pSVar11;
+  pSVar5 = pSVar10;
   do {
-    pSVar12 = *ppSVar3;
-    if ((*ppSVar3)->bank == param_1) break;
+    info = *ppSVar3;
+    if ((*ppSVar3)->bank == bank) break;
     uVar4 = (int)pSVar5 + 1;
     pSVar5 = (SndBankInfo *)(ulonglong)uVar4;
     ppSVar3 = ppSVar3 + 1;
-    pSVar12 = pSVar11;
+    info = pSVar10;
   } while (uVar4 < 800);
-  bVar10 = false;
-  if (pSVar12 != (SndBankInfo *)0x0) {
-    if (pSVar12->bank == (SndBank *)0x0) {
+  bVar9 = false;
+  if (info != (SndBankInfo *)0x0) {
+    if (info->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x22c,
                          ASSERT_TYPE_ASSERT,"(info->bank)","%s");
     }
-    if (pSVar12->bankActive == false) {
-      bVar10 = false;
+    if (info->bankActive == false) {
+      bVar9 = false;
     }
     else {
-      pSVar12->bankActive = false;
-      SND_SubmixStopAllByBank(pSVar12->bank->ducks,pSVar12->bank->duckCount);
-      ppSVar13 = &g_snd.voices[0].assetEntry;
-      pSVar5 = pSVar11;
+      info->bankActive = false;
+      SND_SubmixStopAllByBank(info->bank->ducks,info->bank->duckCount);
+      ppSVar11 = &g_snd.voices[0].assetEntry;
+      pSVar5 = pSVar10;
       do {
-        iVar7 = (int)pSVar5;
-        bVar2 = SND_IsVoiceFree(iVar7);
+        index = (int)pSVar5;
+        bVar2 = SND_IsVoiceFree(index);
         if (!bVar2) {
-          if (*ppSVar13 == (SndAssetBankEntry *)0x0) {
+          if (*ppSVar11 == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x252,
                                ASSERT_TYPE_ASSERT,"(g_snd.voices[i].assetEntry)","%s");
           }
-          bVar2 = SND_IsBankAssetInUse(pSVar12,(SndAlias *)ppSVar13[-1],*ppSVar13);
+          bVar2 = SND_IsBankAssetInUse(info,(SndAlias *)ppSVar11[-1],*ppSVar11);
           if (bVar2) {
-            bVar10 = true;
-            SD_InvalidateStreamBuffers(iVar7);
-            SD_ClearAutoSim(iVar7);
-            SND_StopVoice(iVar7);
+            bVar9 = true;
+            SD_InvalidateStreamBuffers(index);
+            SD_ClearAutoSim(index);
+            SND_StopVoice(index);
           }
         }
-        pSVar5 = (SndBankInfo *)(ulonglong)(iVar7 + 1U);
-        ppSVar13 = ppSVar13 + 0xf6;
-      } while ((int)(iVar7 + 1U) < 99);
+        pSVar5 = (SndBankInfo *)(ulonglong)(index + 1U);
+        ppSVar11 = ppSVar11 + 0xf6;
+      } while ((int)(index + 1U) < 99);
       pSVar6 = g_snd.virtualLoops;
-      pSVar5 = pSVar11;
+      pSVar5 = pSVar10;
       do {
         if (pSVar6->handle != -1) {
-          pSVar1 = pSVar12->bank->alias;
-          if ((pSVar1 <= pSVar6->aliasList) &&
-             (pSVar6->aliasList < pSVar1 + pSVar12->bank->aliasCount)) {
+          pSVar1 = info->bank->alias;
+          if ((pSVar1 <= pSVar6->aliasList) && (pSVar6->aliasList < pSVar1 + info->bank->aliasCount)
+             ) {
             pSVar6->handle = -1;
           }
         }
@@ -797,38 +792,37 @@ bool __cdecl SND_StopBankSounds(SndBank *param_1)
         pSVar5 = (SndBankInfo *)(ulonglong)uVar4;
         pSVar6 = pSVar6 + 1;
       } while (uVar4 < 0xc6);
-      psVar8 = &g_sd.voicePool[0].source;
+      psVar7 = &g_sd.voicePool[0].source;
       do {
-        if ((*(int *)((longlong)(psVar8 + -1) + 0x38) != 0) &&
-           (bVar2 = SND_IsBankAssetInUse(pSVar12,psVar8->alias,psVar8->entry), bVar2)) {
-          bVar10 = true;
-          SD_StopHeldAutoSimVoice((int)pSVar11);
+        if ((*(int *)((longlong)(psVar7 + -1) + 0x38) != 0) &&
+           (bVar2 = SND_IsBankAssetInUse(info,psVar7->alias,psVar7->entry), bVar2)) {
+          bVar9 = true;
+          SD_StopHeldAutoSimVoice((int)pSVar10);
         }
-        uVar4 = (int)pSVar11 + 1;
-        pSVar11 = (SndBankInfo *)(ulonglong)uVar4;
-        psVar8 = (sd_source *)((longlong)(psVar8 + 0xc) + 8);
+        uVar4 = (int)pSVar10 + 1;
+        pSVar10 = (SndBankInfo *)(ulonglong)uVar4;
+        psVar7 = (sd_source *)((longlong)(psVar7 + 0xc) + 8);
       } while ((int)uVar4 < 0xc6);
-      ppSVar9 = &g_sd.futzSource[0].in.alias;
+      ppSVar8 = &g_sd.futzSource[0].in.alias;
       do {
-        bVar2 = SND_IsBankAssetInUse(pSVar12,*ppSVar9,((sd_source *)(ppSVar9 + -10))->entry);
+        bVar2 = SND_IsBankAssetInUse(info,*ppSVar8,((sd_source *)(ppSVar8 + -10))->entry);
         if (((bVar2) ||
-            (bVar2 = SND_IsBankAssetInUse(pSVar12,ppSVar9[0xb],(SndAssetBankEntry *)ppSVar9[1]),
-            bVar2)) ||
-           (bVar2 = SND_IsBankAssetInUse(pSVar12,ppSVar9[0x16],(SndAssetBankEntry *)ppSVar9[0xc]),
-           bVar2)) {
-          bVar10 = true;
-          VoiceDecode_FutzDelete(*(int *)(ppSVar9 + 0x17));
+            (bVar2 = SND_IsBankAssetInUse(info,ppSVar8[0xb],(SndAssetBankEntry *)ppSVar8[1]), bVar2)
+            ) || (bVar2 = SND_IsBankAssetInUse(info,ppSVar8[0x16],(SndAssetBankEntry *)ppSVar8[0xc])
+                 , bVar2)) {
+          bVar9 = true;
+          VoiceDecode_FutzDelete(*(int *)(ppSVar8 + 0x17));
         }
-        ppSVar9 = ppSVar9 + 0x22;
-      } while ((longlong)ppSVar9 < 0x15595a920);
-      if ((bVar10 != false) && (pSVar12->mixerStopTime == 0)) {
-        pSVar12->mixerStopTime = g_sd.buffersSubmitted;
+        ppSVar8 = ppSVar8 + 0x22;
+      } while ((longlong)ppSVar8 < 0x15595a920);
+      if ((bVar9 != false) && (info->mixerStopTime == 0)) {
+        info->mixerStopTime = g_sd.buffersSubmitted;
       }
     }
   }
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
-  return bVar10;
+  return bVar9;
 }
 
 
@@ -839,33 +833,33 @@ bool __cdecl SND_StopBankSounds(SndBank *param_1)
 
 void __cdecl
 SND_BankReadCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *inBank)
 
 {
-  if (param_4 == (void *)0x0) {
+  if (inBank == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(bankLoad)","%s");
   }
-  if (*(longlong *)((longlong)param_4 + 0x358) != 0) {
-    switch(param_2) {
+  if (*(longlong *)((longlong)inBank + 0x358) != 0) {
+    switch(result) {
     case QUEUED:
     case INPROGRESS:
     case READFAILED:
       Com_PrintError(9,"SOUND: Sound read failed with status %d for %s\n");
-      *(undefined1 *)((longlong)param_4 + 0x37e) = 1;
+      *(undefined1 *)((longlong)inBank + 0x37e) = 1;
       break;
     case CANCELLING:
     case CANCELLED:
       Com_Printf(9,"SOUND: Sound read cancelled for %s\n");
-      *(undefined1 *)((longlong)param_4 + 0x37f) = 1;
+      *(undefined1 *)((longlong)inBank + 0x37f) = 1;
       break;
     default:
       Com_Printf(9,"SOUND: Sound read completed with status %d for %s\n");
       break;
     case ENDOFFILE:
     case FINISHED:
-      *(undefined1 *)((longlong)param_4 + 0x37d) = 0;
+      *(undefined1 *)((longlong)inBank + 0x37d) = 0;
     }
     if (g_sb.bankMagic != 0x12233445) {
                     /* WARNING: Subroutine does not return */
@@ -887,43 +881,42 @@ SND_BankReadCallback
 
 bool __cdecl
 SND_Bank_AddStreamReadRequest
-          (SndBankLoad *param_1,FileStreamFileID param_2,long64 param_3,ulong64 param_4,
-          uchar *param_5)
+          (SndBankLoad *load,FileStreamFileID fileHandle,long64 offset,ulong64 readSize,uchar *data)
 
 {
   bool bVar1;
   
-  if (param_1 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_1->pendingIo != false) {
+  if (load->pendingIo != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"(!load->pendingIo)","%s");
   }
-  if (param_1->ioError != false) {
+  if (load->ioError != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(!load->ioError)","%s");
   }
-  if (param_2 == INVALID) {
+  if (fileHandle == INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(fileHandle != FileStreamFileID::INVALID)","%s");
   }
-  param_1->ioError = false;
-  param_1->ioCancelled = false;
-  param_1->pendingIo = true;
+  load->ioError = false;
+  load->ioCancelled = false;
+  load->pendingIo = true;
   bVar1 = FileStream_AddRequest
-                    (param_2,param_3,param_4,param_5,1000,NORMAL,SND_BankReadCallback,param_1,
-                     &param_1->streamRequestId,FILE_STREAM_TRACK_SOUND);
+                    (fileHandle,offset,readSize,data,1000,NORMAL,SND_BankReadCallback,load,
+                     &load->streamRequestId,FILE_STREAM_TRACK_SOUND);
   if (bVar1) {
     if (g_sb.bankMagic != 0x12233445) {
                     /* WARNING: Subroutine does not return */
@@ -938,7 +931,7 @@ SND_Bank_AddStreamReadRequest
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x312,
                          ASSERT_TYPE_ASSERT,"(g_sb.bankMagic == 0x12233445)","%s");
     }
-    param_1->pendingIo = false;
+    load->pendingIo = false;
     bVar1 = false;
   }
   return bVar1;
@@ -950,47 +943,46 @@ SND_Bank_AddStreamReadRequest
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_StartHeaderRead(bool param_1,SndAssetBankLoad *param_2,SndBankLoad *param_3,
-                   SndAssetBankHeader *param_4)
+SND_StartHeaderRead(bool streamed,SndAssetBankLoad *assetBank,SndBankLoad *load,
+                   SndAssetBankHeader *header)
 
 {
   bool bVar1;
-  FileStreamFileID FVar2;
-  long64 lVar3;
+  FileStreamFileID handle;
+  long64 lVar2;
   
-  if (param_2 == (SndAssetBankLoad *)0x0) {
+  if (assetBank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",799,
                        ASSERT_TYPE_ASSERT,"(assetBank)","%s");
   }
-  if (param_3 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",800,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if (param_4 == (SndAssetBankHeader *)0x0) {
+  if (header == (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  if (param_1) {
-    if (param_2->filename[0] != '\0') {
-      FVar2 = FileStream_OpenFile(SF_ZONE,param_2->filename,9);
-      param_2->fileHandle = FVar2;
-      if (FVar2 != INVALID) {
-        lVar3 = FileStream_Easy_FileSize(FVar2);
-        if (lVar3 == 0x1000) {
-          memset(param_4,0,0x2b0);
-          FileStream_CloseFile(param_2->fileHandle);
-          param_2->fileHandle = INVALID;
+  if (streamed) {
+    if (assetBank->filename[0] != '\0') {
+      handle = FileStream_OpenFile(SF_ZONE,assetBank->filename,9);
+      assetBank->fileHandle = handle;
+      if (handle != INVALID) {
+        lVar2 = FileStream_Easy_FileSize(handle);
+        if (lVar2 == 0x1000) {
+          memset(header,0,0x2b0);
+          FileStream_CloseFile(assetBank->fileHandle);
+          assetBank->fileHandle = INVALID;
           return true;
         }
-        DebugWipe(param_4,0x2b0);
-        bVar1 = SND_Bank_AddStreamReadRequest(param_3,param_2->fileHandle,0,0x2b0,(uchar *)param_4);
+        DebugWipe(header,0x2b0);
+        bVar1 = SND_Bank_AddStreamReadRequest(load,assetBank->fileHandle,0,0x2b0,(uchar *)header);
         while (!bVar1) {
           Sys_Sleep(1);
-          bVar1 = SND_Bank_AddStreamReadRequest
-                            (param_3,param_2->fileHandle,0,0x2b0,(uchar *)param_4);
+          bVar1 = SND_Bank_AddStreamReadRequest(load,assetBank->fileHandle,0,0x2b0,(uchar *)header);
         }
         return true;
       }
@@ -1011,32 +1003,32 @@ SND_StartHeaderRead(bool param_1,SndAssetBankLoad *param_2,SndBankLoad *param_3,
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_HeaderCheck(SndBank *param_1,SndAssetBankLoad *param_2,SndAssetBankHeader *param_3,bool param_4)
+SND_HeaderCheck(SndBank *bank,SndAssetBankLoad *assetBank,SndAssetBankHeader *header,bool stream)
 
 {
   bool bVar1;
-  long64 lVar2;
+  long64 size;
   
-  if (param_2 == (SndAssetBankLoad *)0x0) {
+  if (assetBank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"(assetBank)","%s");
   }
-  if (param_3 != (SndAssetBankHeader *)0x0) {
+  if (header != (SndAssetBankHeader *)0x0) {
     if (g_sb.bankMagic != 0x12233445) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x350,
                          ASSERT_TYPE_ASSERT,"(g_sb.bankMagic == 0x12233445)","%s");
     }
-    if (param_2->filename[0] != '\0') {
-      SND_AssetBankHeaderSwap(param_3);
-      if (param_4) {
-        lVar2 = FileStream_Easy_FileSize(param_2->fileHandle);
+    if (assetBank->filename[0] != '\0') {
+      SND_AssetBankHeaderSwap(header);
+      if (stream) {
+        size = FileStream_Easy_FileSize(assetBank->fileHandle);
       }
       else {
-        lVar2 = 0;
+        size = 0;
       }
-      bVar1 = SND_AssetBankValidateHeader(param_2->filename,param_3,lVar2,(uchar *)0x0);
+      bVar1 = SND_AssetBankValidateHeader(assetBank->filename,header,size,(uchar *)0x0);
       if (!bVar1) {
         Com_PrintError(9,
                        "SOUND ERROR: invalid header for sound bank \"%s\", sound data not loaded\n")
@@ -1057,21 +1049,21 @@ SND_HeaderCheck(SndBank *param_1,SndAssetBankLoad *param_2,SndAssetBankHeader *p
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankLoadDealloc(SndBankLoad *param_1)
+void __cdecl SND_BankLoadDealloc(SndBankLoad *load)
 
 {
   FileStreamFileID FVar1;
   longlong lVar2;
   char *pcVar3;
   
-  if (param_1 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x36c,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  param_1->state = SND_BANK_STATE_ERROR;
-  if (param_1->streamHeader != (SndAssetBankHeader *)0x0) {
-    pcVar3 = param_1->streamHeader[-0x7c8723].dependencies + 0xc0;
+  load->state = SND_BANK_STATE_ERROR;
+  if (load->streamHeader != (SndAssetBankHeader *)0x0) {
+    pcVar3 = load->streamHeader[-0x7c8723].dependencies + 0xc0;
     lVar2 = (longlong)pcVar3 / 0x56 + ((longlong)pcVar3 >> 0x3f);
     if (0x157f < (longlong)pcVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1080,17 +1072,17 @@ void __cdecl SND_BankLoadDealloc(SndBankLoad *param_1)
     }
     g_sb.streamHeadersInUse =
          g_sb.streamHeadersInUse & ~(1 << ((int)(lVar2 >> 3) - (int)(lVar2 >> 0x3f) & 0x1fU));
-    param_1->streamHeader = (SndAssetBankHeader *)0x0;
+    load->streamHeader = (SndAssetBankHeader *)0x0;
   }
-  FVar1 = (param_1->streamAssetPatchBank).fileHandle;
+  FVar1 = (load->streamAssetPatchBank).fileHandle;
   if (FVar1 != INVALID) {
     FileStream_CloseFile(FVar1);
-    (param_1->streamAssetPatchBank).fileHandle = INVALID;
+    (load->streamAssetPatchBank).fileHandle = INVALID;
   }
-  FVar1 = (param_1->streamAssetBank).fileHandle;
+  FVar1 = (load->streamAssetBank).fileHandle;
   if (FVar1 != INVALID) {
     FileStream_CloseFile(FVar1);
-    (param_1->streamAssetBank).fileHandle = INVALID;
+    (load->streamAssetBank).fileHandle = INVALID;
   }
   SND_BankLoadedNotify();
   return;
@@ -1101,10 +1093,10 @@ void __cdecl SND_BankLoadDealloc(SndBankLoad *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankLoadError(SndBankLoad *param_1)
+void __cdecl SND_BankLoadError(SndBankLoad *load)
 
 {
-  SND_BankLoadDealloc(param_1);
+  SND_BankLoadDealloc(load);
   Com_PrintError(9,"ERROR: sound bank failed to load %s\n");
   return;
 }
@@ -1115,51 +1107,51 @@ void __cdecl SND_BankLoadError(SndBankLoad *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_InitToc(SndBankLoad *param_1,SndAssetBankLoad *param_2,SndAssetBankHeader *param_3,bool param_4,
-           uchar *param_5)
+SND_InitToc(SndBankLoad *load,SndAssetBankLoad *assetBank,SndAssetBankHeader *header,bool streamed,
+           uchar *memory)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (param_1 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if (param_2 == (SndAssetBankLoad *)0x0) {
+  if (assetBank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(assetBank)","%s");
   }
-  if (param_3 == (SndAssetBankHeader *)0x0) {
+  if (header == (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (memory == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(memory)","%s");
   }
   bVar2 = false;
-  param_2->entries = (SndAssetBankEntry *)0x0;
-  param_2->entryCount = 0;
-  if (((!param_4) || (param_2->filename[0] != '\0')) && (param_3->entryCount != 0)) {
-    param_2->entries = (SndAssetBankEntry *)param_5;
-    if (param_5 == (uchar *)0x0) {
+  assetBank->entries = (SndAssetBankEntry *)0x0;
+  assetBank->entryCount = 0;
+  if (((!streamed) || (assetBank->filename[0] != '\0')) && (header->entryCount != 0)) {
+    assetBank->entries = (SndAssetBankEntry *)memory;
+    if (memory == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3b2,
                          ASSERT_TYPE_ASSERT,"(assetBank->entries)","%s");
     }
-    uVar1 = param_3->entryCount;
-    param_2->entryCount = uVar1;
+    uVar1 = header->entryCount;
+    assetBank->entryCount = uVar1;
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3b5,
                          ASSERT_TYPE_ASSERT,"(assetBank->entryCount)","%s");
     }
-    param_2->indicesAllocated = true;
+    assetBank->indicesAllocated = true;
     bVar2 = true;
   }
   return bVar2;
@@ -1171,40 +1163,40 @@ SND_InitToc(SndBankLoad *param_1,SndAssetBankLoad *param_2,SndAssetBankHeader *p
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_StartTocRead(SndBankLoad *param_1,SndAssetBankLoad *param_2,SndAssetBankHeader *param_3,
-                bool param_4,uchar *param_5,ulong64 param_6)
+SND_StartTocRead(SndBankLoad *load,SndAssetBankLoad *assetBank,SndAssetBankHeader *header,
+                bool streamed,uchar *memory,ulong64 readSize)
 
 {
-  if (param_1 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3bf,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if (param_2 == (SndAssetBankLoad *)0x0) {
+  if (assetBank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3c0,
                        ASSERT_TYPE_ASSERT,"(assetBank)","%s");
   }
-  if (param_3 == (SndAssetBankHeader *)0x0) {
+  if (header == (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3c1,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (memory == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"(memory)","%s");
   }
-  if (!param_4) {
+  if (!streamed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(streamed)",
                        "%s\n\tSND_StartTocRead() should only be used for streamed banks when STREAM_SOUND_BANKS is enabled."
                       );
   }
-  DebugWipe(param_2->entries,param_6);
+  DebugWipe(assetBank->entries,readSize);
   SND_Bank_AddStreamReadRequest
-            (param_1,param_2->fileHandle,param_3->entryOffset,param_6,(uchar *)param_2->entries);
+            (load,assetBank->fileHandle,header->entryOffset,readSize,(uchar *)assetBank->entries);
   return true;
 }
 
@@ -1213,7 +1205,7 @@ SND_StartTocRead(SndBankLoad *param_1,SndAssetBankLoad *param_2,SndAssetBankHead
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_TocCheck(SndBank *param_1,SndAssetBankLoad *param_2,long64 param_3)
+bool __cdecl SND_TocCheck(SndBank *bank,SndAssetBankLoad *assetBank,long64 fileSize)
 
 {
   bool bVar1;
@@ -1221,29 +1213,29 @@ bool __cdecl SND_TocCheck(SndBank *param_1,SndAssetBankLoad *param_2,long64 para
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_2 == (SndAssetBankLoad *)0x0) {
+  if (assetBank == (SndAssetBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(assetBank)","%s");
   }
-  if (param_2->filename[0] != '\0') {
+  if (assetBank->filename[0] != '\0') {
     uVar4 = 0;
     uVar2 = 0;
-    if (param_2->entryCount != 0) {
+    if (assetBank->entryCount != 0) {
       do {
-        SND_AssetBankEntrySwap(param_2->entries + uVar4);
-        bVar1 = SND_AssetBankValidateEntry(param_2->filename,param_3,param_2->entries + uVar4);
+        SND_AssetBankEntrySwap(assetBank->entries + uVar4);
+        bVar1 = SND_AssetBankValidateEntry(assetBank->filename,fileSize,assetBank->entries + uVar4);
         if (!bVar1) {
           Com_PrintError(9,"SOUND ERROR: invalid entry in sound bank %s\n");
           return false;
         }
-        uVar2 = param_2->entryCount;
+        uVar2 = assetBank->entryCount;
         uVar3 = (int)uVar4 + 1;
         uVar4 = (ulonglong)uVar3;
       } while (uVar3 < uVar2);
     }
-    qsort(param_2->entries,(ulonglong)uVar2,0x2c,SND_EntryCompare);
-    param_2->indicesLoaded = true;
+    qsort(assetBank->entries,(ulonglong)uVar2,0x2c,SND_EntryCompare);
+    assetBank->indicesLoaded = true;
     return true;
   }
   return true;
@@ -1256,7 +1248,7 @@ bool __cdecl SND_TocCheck(SndBank *param_1,SndAssetBankLoad *param_2,long64 para
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BankLoadUpdateState(SndBankLoad *param_1,SndBankInfo *param_2)
+void __cdecl SND_BankLoadUpdateState(SndBankLoad *load,SndBankInfo *bankInfo)
 
 {
   SndBank *pSVar1;
@@ -1270,49 +1262,49 @@ void __cdecl SND_BankLoadUpdateState(SndBankLoad *param_1,SndBankInfo *param_2)
   uchar *puVar9;
   longlong lVar10;
   
-  if (param_1 == (SndBankLoad *)0x0) {
+  if (load == (SndBankLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3f6,
                        ASSERT_TYPE_ASSERT,"(load)","%s");
   }
-  if ((byte)(param_1->state - SND_BANK_STATE_READY_TO_USE) < 2) {
-    if ((byte)(param_1->state - SND_BANK_STATE_UNLOADED) < 3) {
+  if ((byte)(load->state - SND_BANK_STATE_READY_TO_USE) < 2) {
+    if ((byte)(load->state - SND_BANK_STATE_UNLOADED) < 3) {
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(SND_IsStableLoadState( load ))","%s");
   }
-  if (param_1->ioError != false) {
-    SND_BankLoadDealloc(param_1);
+  if (load->ioError != false) {
+    SND_BankLoadDealloc(load);
     Com_PrintError(9,"ERROR: sound bank failed to load %s\n");
     return;
   }
-  if (param_1->ioCancelled != false) {
-    SND_BankLoadDealloc(param_1);
+  if (load->ioCancelled != false) {
+    SND_BankLoadDealloc(load);
     return;
   }
-  pSVar1 = param_1->bank;
+  pSVar1 = load->bank;
   if (pSVar1 == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,"(bank)","%s");
   }
-  switch(param_1->state) {
+  switch(load->state) {
   case SND_BANK_STATE_NEW:
     Com_Printf(9,"SOUND: Starting load of soundbank: %s\n");
-    pSVar1 = param_1->bank;
-    (param_1->streamAssetBank).indicesLoaded = false;
-    (param_1->streamAssetBank).indicesAllocated = false;
-    (param_1->streamAssetPatchBank).indicesLoaded = false;
-    (param_1->streamAssetPatchBank).indicesAllocated = false;
-    (param_1->streamAssetBank).fileHandle = INVALID;
-    (param_1->loadAssetBank).fileHandle = INVALID;
-    (param_1->streamAssetPatchBank).fileHandle = INVALID;
+    pSVar1 = load->bank;
+    (load->streamAssetBank).indicesLoaded = false;
+    (load->streamAssetBank).indicesAllocated = false;
+    (load->streamAssetPatchBank).indicesLoaded = false;
+    (load->streamAssetPatchBank).indicesAllocated = false;
+    (load->streamAssetBank).fileHandle = INVALID;
+    (load->loadAssetBank).fileHandle = INVALID;
+    (load->streamAssetPatchBank).fileHandle = INVALID;
     SND_GetRuntimeAssetBankFileName
               (true,true,pSVar1->zone,pSVar1->soundLanguage,pSVar1->gameLanguage,0x100,
-               (param_1->streamAssetPatchBank).filename);
-    bVar5 = FileStream_Exists(SF_ZONE,(param_1->streamAssetPatchBank).filename);
+               (load->streamAssetPatchBank).filename);
+    bVar5 = FileStream_Exists(SF_ZONE,(load->streamAssetPatchBank).filename);
     pdVar3 = DCONST_DVARBOOL_snd_loadPatchBanks;
     if (bVar5) {
       if (DCONST_DVARBOOL_snd_loadPatchBanks == (dvar_t *)0x0) {
@@ -1329,10 +1321,10 @@ void __cdecl SND_BankLoadUpdateState(SndBankLoad *param_1,SndBankInfo *param_2)
 LAB_14274cbb4:
       SVar4 = SND_BANK_STATE_STREAM_PATCH_READY;
     }
-    param_1->state = SVar4;
+    load->state = SVar4;
     break;
   case SND_BANK_STATE_READ_PATCH_HEADER:
-    if (param_1->streamHeader != (SndAssetBankHeader *)0x0) {
+    if (load->streamHeader != (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(load->streamHeader == nullptr)","%s");
@@ -1342,32 +1334,31 @@ LAB_14274cbb4:
       uVar7 = uVar7 + 1;
     }
     if (uVar7 < 8) {
-      param_1->streamHeader = (SndAssetBankHeader *)((ulonglong)uVar7 * 0x2b0 + 0x14eab2d08);
+      load->streamHeader = (SndAssetBankHeader *)((ulonglong)uVar7 * 0x2b0 + 0x14eab2d08);
       g_sb.streamHeadersInUse = g_sb.streamHeadersInUse | 1 << ((byte)uVar7 & 0x1f);
-      bVar5 = SND_StartHeaderRead(true,&param_1->streamAssetPatchBank,param_1,param_1->streamHeader)
-      ;
+      bVar5 = SND_StartHeaderRead(true,&load->streamAssetPatchBank,load,load->streamHeader);
       if (bVar5) {
-        param_1->state = SND_BANK_STATE_STREAM_PATCH_HEADER;
+        load->state = SND_BANK_STATE_STREAM_PATCH_HEADER;
       }
       else {
 LAB_14274d18e:
-        SND_BankLoadError(param_1);
+        SND_BankLoadError(load);
       }
     }
     break;
   case SND_BANK_STATE_STREAM_PATCH_HEADER:
-    if (param_1->streamHeader == (SndAssetBankHeader *)0x0) {
+    if (load->streamHeader == (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x479,
                          ASSERT_TYPE_ASSERT,"(load->streamHeader)","%s");
     }
-    pSVar2 = param_1->streamHeader;
-    param_1->fileSize = pSVar2->fileSize;
-    if (param_1->pendingIo == false) {
+    pSVar2 = load->streamHeader;
+    load->fileSize = pSVar2->fileSize;
+    if (load->pendingIo == false) {
       uVar7 = AlignUp<unsigned_int>(pSVar2->entryCount * pSVar2->entrySize,0x1000);
       if (uVar7 == 0) {
-        pcVar8 = param_1->streamHeader[-0x7c8723].dependencies + 0xc0;
-        param_1->state = SND_BANK_STATE_STREAM_PATCH_READY;
+        pcVar8 = load->streamHeader[-0x7c8723].dependencies + 0xc0;
+        load->state = SND_BANK_STATE_STREAM_PATCH_READY;
         lVar10 = (longlong)pcVar8 / 0x56 + ((longlong)pcVar8 >> 0x3f);
         uVar7 = (int)(lVar10 >> 3) - (int)(lVar10 >> 0x3f);
         if (0x157f < (longlong)pcVar8) {
@@ -1377,31 +1368,31 @@ LAB_14274d18e:
         }
       }
       else {
-        if (param_1->streamPatchToc != (uchar *)0x0) {
+        if (load->streamPatchToc != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x48f,
                              ASSERT_TYPE_ASSERT,"(!load->streamPatchToc)","%s");
         }
         pcVar8 = va("bank      %s");
         puVar9 = SD_Alloc(pcVar8,uVar7,0x1000);
-        param_1->streamPatchToc = puVar9;
+        load->streamPatchToc = puVar9;
         if (puVar9 == (uchar *)0x0) {
 LAB_14274d16d:
           Com_PrintError(9,"Failed to allocate %d bytes for sound bank %s");
           goto LAB_14274d18e;
         }
-        bVar5 = SND_HeaderCheck(pSVar1,&param_1->streamAssetPatchBank,param_1->streamHeader,true);
+        bVar5 = SND_HeaderCheck(pSVar1,&load->streamAssetPatchBank,load->streamHeader,true);
         if (!bVar5) goto LAB_14274d18e;
-        bVar5 = SND_InitToc(param_1,&param_1->streamAssetPatchBank,param_1->streamHeader,true,
-                            param_1->streamPatchToc);
+        bVar5 = SND_InitToc(load,&load->streamAssetPatchBank,load->streamHeader,true,
+                            load->streamPatchToc);
         if (bVar5) {
-          SND_StartTocRead(param_1,&param_1->streamAssetPatchBank,param_1->streamHeader,true,
-                           param_1->streamPatchToc,(longlong)(int)uVar7);
+          SND_StartTocRead(load,&load->streamAssetPatchBank,load->streamHeader,true,
+                           load->streamPatchToc,(longlong)(int)uVar7);
         }
-        if (param_1->state != SND_BANK_STATE_ERROR) {
-          param_1->state = SND_BANK_STATE_STREAM_PATCH_TOC;
+        if (load->state != SND_BANK_STATE_ERROR) {
+          load->state = SND_BANK_STATE_STREAM_PATCH_TOC;
         }
-        pcVar8 = param_1->streamHeader[-0x7c8723].dependencies + 0xc0;
+        pcVar8 = load->streamHeader[-0x7c8723].dependencies + 0xc0;
         lVar10 = (longlong)pcVar8 / 0x56 + ((longlong)pcVar8 >> 0x3f);
         uVar7 = (int)(lVar10 >> 3) - (int)(lVar10 >> 0x3f);
         if (0x157f < (longlong)pcVar8) {
@@ -1412,25 +1403,25 @@ LAB_14274d16d:
       }
 LAB_14274d268:
       g_sb.streamHeadersInUse = g_sb.streamHeadersInUse & ~(1 << (uVar7 & 0x1f));
-      param_1->streamHeader = (SndAssetBankHeader *)0x0;
+      load->streamHeader = (SndAssetBankHeader *)0x0;
     }
     break;
   case SND_BANK_STATE_STREAM_PATCH_TOC:
-    if (param_1->pendingIo == false) {
-      bVar5 = SND_TocCheck(pSVar1,&param_1->streamAssetPatchBank,param_1->fileSize);
+    if (load->pendingIo == false) {
+      bVar5 = SND_TocCheck(pSVar1,&load->streamAssetPatchBank,load->fileSize);
       if (!bVar5) goto LAB_14274d18e;
-      param_1->state = SND_BANK_STATE_STREAM_PATCH_READY;
+      load->state = SND_BANK_STATE_STREAM_PATCH_READY;
     }
     break;
   case SND_BANK_STATE_STREAM_PATCH_READY:
-    pSVar1 = param_1->bank;
+    pSVar1 = load->bank;
     SND_GetRuntimeAssetBankFileName
               (true,false,pSVar1->zone,pSVar1->soundLanguage,pSVar1->gameLanguage,0x100,
-               (param_1->streamAssetBank).filename);
-    param_1->state = SND_BANK_STATE_READ_STREAM_HEADER;
+               (load->streamAssetBank).filename);
+    load->state = SND_BANK_STATE_READ_STREAM_HEADER;
     break;
   case SND_BANK_STATE_READ_STREAM_HEADER:
-    if (param_1->streamHeader != (SndAssetBankHeader *)0x0) {
+    if (load->streamHeader != (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x4d5,
                          ASSERT_TYPE_ASSERT,"(load->streamHeader == nullptr)","%s");
@@ -1440,33 +1431,33 @@ LAB_14274d268:
       uVar7 = uVar7 + 1;
     }
     if (uVar7 < 8) {
-      param_1->streamHeader = (SndAssetBankHeader *)((ulonglong)uVar7 * 0x2b0 + 0x14eab2d08);
+      load->streamHeader = (SndAssetBankHeader *)((ulonglong)uVar7 * 0x2b0 + 0x14eab2d08);
       g_sb.streamHeadersInUse = g_sb.streamHeadersInUse | 1 << ((byte)uVar7 & 0x1f);
-      bVar5 = SND_StartHeaderRead(true,&param_1->streamAssetBank,param_1,param_1->streamHeader);
+      bVar5 = SND_StartHeaderRead(true,&load->streamAssetBank,load,load->streamHeader);
       if (!bVar5) goto LAB_14274d18e;
-      param_1->state = SND_BANK_STATE_STREAM_HEADER;
+      load->state = SND_BANK_STATE_STREAM_HEADER;
     }
     break;
   case SND_BANK_STATE_STREAM_HEADER:
-    if (param_1->pendingIo == false) {
-      if (param_1->streamHeader == (SndAssetBankHeader *)0x0) {
+    if (load->pendingIo == false) {
+      if (load->streamHeader == (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x4ee,
                            ASSERT_TYPE_ASSERT,"(load->streamHeader)","%s");
       }
-      pSVar2 = param_1->streamHeader;
-      param_1->fileSize = pSVar2->fileSize;
+      pSVar2 = load->streamHeader;
+      load->fileSize = pSVar2->fileSize;
       uVar7 = AlignUp<unsigned_int>(pSVar2->entryCount * pSVar2->entrySize,0x1000);
       if (uVar7 == 0) {
-        if (((param_1->bank->streamInfo).loadedStreamKey)->dataSize == 0) {
+        if (((load->bank->streamInfo).loadedStreamKey)->dataSize == 0) {
           Com_Printf(9,"SOUND: Finished loading soundbank: %s (empty bank)\n");
           SVar4 = SND_BANK_STATE_READY_TO_USE;
         }
         else {
           SVar4 = SND_BANK_STATE_STREAM_READY;
         }
-        param_1->state = SVar4;
-        pcVar8 = param_1->streamHeader[-0x7c8723].dependencies + 0xc0;
+        load->state = SVar4;
+        pcVar8 = load->streamHeader[-0x7c8723].dependencies + 0xc0;
         lVar10 = (longlong)pcVar8 / 0x56 + ((longlong)pcVar8 >> 0x3f);
         uVar7 = (int)(lVar10 >> 3) - (int)(lVar10 >> 0x3f);
         if (0x157f < (longlong)pcVar8) {
@@ -1476,27 +1467,26 @@ LAB_14274d268:
         }
       }
       else {
-        if (param_1->streamToc != (uchar *)0x0) {
+        if (load->streamToc != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x50b,
                              ASSERT_TYPE_ASSERT,"(!load->streamToc)","%s");
         }
         pcVar8 = va("bank      %s");
         puVar9 = SD_Alloc(pcVar8,uVar7,0x1000);
-        param_1->streamToc = puVar9;
+        load->streamToc = puVar9;
         if (puVar9 == (uchar *)0x0) goto LAB_14274d16d;
-        bVar5 = SND_HeaderCheck(pSVar1,&param_1->streamAssetBank,param_1->streamHeader,true);
+        bVar5 = SND_HeaderCheck(pSVar1,&load->streamAssetBank,load->streamHeader,true);
         if (!bVar5) goto LAB_14274d18e;
-        bVar5 = SND_InitToc(param_1,&param_1->streamAssetBank,param_1->streamHeader,true,
-                            param_1->streamToc);
+        bVar5 = SND_InitToc(load,&load->streamAssetBank,load->streamHeader,true,load->streamToc);
         if (bVar5) {
-          SND_StartTocRead(param_1,&param_1->streamAssetBank,param_1->streamHeader,true,
-                           param_1->streamToc,(longlong)(int)uVar7);
+          SND_StartTocRead(load,&load->streamAssetBank,load->streamHeader,true,load->streamToc,
+                           (longlong)(int)uVar7);
         }
-        if (param_1->state != SND_BANK_STATE_ERROR) {
-          param_1->state = SND_BANK_STATE_STREAM_TOC;
+        if (load->state != SND_BANK_STATE_ERROR) {
+          load->state = SND_BANK_STATE_STREAM_TOC;
         }
-        pcVar8 = param_1->streamHeader[-0x7c8723].dependencies + 0xc0;
+        pcVar8 = load->streamHeader[-0x7c8723].dependencies + 0xc0;
         lVar10 = (longlong)pcVar8 / 0x56 + ((longlong)pcVar8 >> 0x3f);
         uVar7 = (int)(lVar10 >> 3) - (int)(lVar10 >> 0x3f);
         if (0x157f < (longlong)pcVar8) {
@@ -1509,37 +1499,38 @@ LAB_14274d268:
     }
     break;
   case SND_BANK_STATE_STREAM_TOC:
-    if (param_1->pendingIo == false) {
-      bVar5 = SND_TocCheck(pSVar1,&param_1->streamAssetBank,param_1->fileSize);
+    if (load->pendingIo == false) {
+      bVar5 = SND_TocCheck(pSVar1,&load->streamAssetBank,load->fileSize);
       if (!bVar5) goto LAB_14274d18e;
-      param_1->state = SND_BANK_STATE_STREAM_READY;
+      load->state = SND_BANK_STATE_STREAM_READY;
     }
     break;
   case SND_BANK_STATE_STREAM_READY:
-    if (param_1->streamHeader != (SndAssetBankHeader *)0x0) {
+    if (load->streamHeader != (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x541,
                          ASSERT_TYPE_ASSERT,"(load->streamHeader == nullptr)","%s");
     }
-    if (((param_2->bank->streamInfo).alwaysLoaded == false) && (param_2->streamIsActive == false)) {
-      if ((param_1->loadAssetBank).indicesLoaded != false) {
+    if (((bankInfo->bank->streamInfo).alwaysLoaded == false) && (bankInfo->streamIsActive == false))
+    {
+      if ((load->loadAssetBank).indicesLoaded != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x54e,
                            ASSERT_TYPE_ASSERT,"(!load->loadAssetBank.indicesLoaded)","%s");
       }
-      param_1->state = SND_BANK_STATE_UNLOADED;
+      load->state = SND_BANK_STATE_UNLOADED;
     }
     else {
-      if ((param_1->loadAssetBank).indicesLoaded == false) break;
-      param_1->state = SND_BANK_STATE_READY_TO_USE;
-      param_2->bankActive = param_2->bankPreloading == false;
+      if ((load->loadAssetBank).indicesLoaded == false) break;
+      load->state = SND_BANK_STATE_READY_TO_USE;
+      bankInfo->bankActive = bankInfo->bankPreloading == false;
     }
     SND_BankLoadedNotify();
     break;
   case SND_BANK_STATE_UNLOADED:
     break;
   case SND_BANK_STATE_READY_TO_USE:
-    if (param_1->streamHeader != (SndAssetBankHeader *)0x0) {
+    if (load->streamHeader != (SndAssetBankHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x60b,
                          ASSERT_TYPE_ASSERT,"(load->streamHeader == nullptr)","%s");
@@ -1574,12 +1565,12 @@ switchD_14274caca_default:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl SND_LoadSoundsWait(bool param_1)
+void __cdecl SND_LoadSoundsWait(bool codePostGfxOnly)
 
 {
   bool bVar1;
   
-  if (param_1) {
+  if (codePostGfxOnly) {
     g_snd.codePostGfxReady = false;
   }
   bVar1 = SND_Active();
@@ -1588,8 +1579,8 @@ void __cdecl SND_LoadSoundsWait(bool param_1)
       g_sb.loadGate = false;
       SND_UpdateWait();
       bVar1 = SND_Active();
-      if ((((!bVar1) || (cls.quit != 0)) || ((param_1 && (g_snd.codePostGfxReady != false)))) ||
-         (g_snd.bankUpdateStatus != false)) break;
+      if ((((!bVar1) || (cls.quit != 0)) || ((codePostGfxOnly && (g_snd.codePostGfxReady != false)))
+          ) || (g_snd.bankUpdateStatus != false)) break;
       Sys_Sleep(1);
     }
   }
@@ -1619,16 +1610,16 @@ bool __cdecl SND_BankLoadUpdate(void)
   SndBankState SVar4;
   SndBankState SVar5;
   longlong lVar6;
-  SndBankInfo *pSVar7;
-  bool bVar8;
+  SndBankInfo *bankInfo;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  char *pcVar11;
+  char *pcVar10;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
-  longlong *plVar16;
+  longlong *plVar15;
   undefined1 auStackY_1978 [32];
   longlong local_1938 [800];
   ulonglong local_38;
@@ -1639,78 +1630,78 @@ bool __cdecl SND_BankLoadUpdate(void)
   }
   if (g_sb.loadGate) {
 LAB_14274c8ac:
-    bVar8 = false;
+    bVar7 = false;
   }
   else {
     Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
     memcpy(local_1938,g_sb.bankStack,0x1900);
     Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
-    iVar15 = 0;
-    plVar16 = local_1938;
-    lVar13 = 800;
-    bVar8 = true;
     iVar14 = 0;
+    plVar15 = local_1938;
+    lVar12 = 800;
+    bVar7 = true;
+    iVar13 = 0;
     do {
-      lVar6 = *(longlong *)*plVar16;
+      lVar6 = *(longlong *)*plVar15;
       if (lVar6 != 0) {
         lVar6 = *(longlong *)(lVar6 + 8);
-        pcVar11 = "code_post_gfx";
+        pcVar10 = "code_post_gfx";
         if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar12 = 0x7fffffff;
+        lVar11 = 0x7fffffff;
         do {
-          bVar1 = pcVar11[lVar6 + -0x143d626c0];
-          uVar9 = (uint)bVar1;
-          bVar2 = *pcVar11;
-          pcVar11 = pcVar11 + 1;
-          if (lVar12 == 0) break;
+          bVar1 = pcVar10[lVar6 + -0x143d626c0];
+          uVar8 = (uint)bVar1;
+          bVar2 = *pcVar10;
+          pcVar10 = pcVar10 + 1;
+          if (lVar11 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar9 = bVar1 + 0x20;
+            uVar8 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar9 = (uint)bVar1;
+              uVar8 = (uint)bVar1;
             }
-            uVar10 = bVar2 + 0x20;
+            uVar9 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar10 = (uint)bVar2;
+              uVar9 = (uint)bVar2;
             }
-            if (uVar9 != uVar10) goto LAB_14274c81f;
+            if (uVar8 != uVar9) goto LAB_14274c81f;
           }
-          lVar12 = lVar12 + -1;
-        } while (uVar9 != 0);
-        cVar3 = *(char *)(*plVar16 + 0x38c);
-        iVar15 = iVar15 + 1;
+          lVar11 = lVar11 + -1;
+        } while (uVar8 != 0);
+        cVar3 = *(char *)(*plVar15 + 0x38c);
+        iVar14 = iVar14 + 1;
         if (cVar3 == '\n' || cVar3 == '\v') {
-          iVar14 = iVar14 + 1;
+          iVar13 = iVar13 + 1;
         }
       }
 LAB_14274c81f:
-      plVar16 = plVar16 + 1;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
-    plVar16 = local_1938;
-    if (iVar15 == iVar14) {
+      plVar15 = plVar15 + 1;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
+    plVar15 = local_1938;
+    if (iVar14 == iVar13) {
       g_snd.codePostGfxReady = (bool)1;
     }
-    iVar14 = 0;
+    iVar13 = 0;
     do {
-      pSVar7 = (SndBankInfo *)*plVar16;
-      if (pSVar7->bank != (SndBank *)0x0) {
-        SVar4 = (pSVar7->load).state;
-        SND_BankLoadUpdateState(&pSVar7->load,pSVar7);
-        SVar5 = (pSVar7->load).state;
+      bankInfo = (SndBankInfo *)*plVar15;
+      if (bankInfo->bank != (SndBank *)0x0) {
+        SVar4 = (bankInfo->load).state;
+        SND_BankLoadUpdateState(&bankInfo->load,bankInfo);
+        SVar5 = (bankInfo->load).state;
         if (SVar4 != SVar5) goto LAB_14274c8ac;
         if (2 < (byte)(SVar5 - SND_BANK_STATE_UNLOADED)) {
-          bVar8 = false;
+          bVar7 = false;
         }
       }
-      iVar14 = iVar14 + 1;
-      plVar16 = plVar16 + 1;
-    } while (iVar14 < 800);
+      iVar13 = iVar13 + 1;
+      plVar15 = plVar15 + 1;
+    } while (iVar13 < 800);
   }
-  return bVar8;
+  return bVar7;
 }
 
 
@@ -1720,7 +1711,7 @@ LAB_14274c81f:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_GetPlaybackTime(char *param_1)
+int __cdecl SND_GetPlaybackTime(char *name)
 
 {
   int iVar1;
@@ -1733,48 +1724,48 @@ int __cdecl SND_GetPlaybackTime(char *param_1)
   byte bVar8;
   longlong lVar9;
   uint uVar10;
-  char *pcVar11;
-  uint uVar12;
-  longlong lVar13;
-  int iVar14;
-  uint uVar15;
+  char *expr;
+  uint uVar11;
+  longlong lVar12;
+  int iVar13;
+  uint uVar14;
   SndAssetBankEntry *local_res18;
   
-  iVar14 = -1;
-  if ((param_1 != (char *)0x0) && (bVar4 = *param_1, bVar4 != 0)) {
-    uVar12 = 0x1505;
+  iVar13 = -1;
+  if ((name != (char *)0x0) && (bVar4 = *name, bVar4 != 0)) {
+    uVar11 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar8 = bVar4 | 0x20;
       if (0x19 < (int)(char)bVar4 - 0x41U) {
         bVar8 = bVar4;
       }
-      uVar12 = uVar12 * 0x1003f + (int)(char)bVar8;
-      bVar4 = *param_1;
+      uVar11 = uVar11 * 0x1003f + (int)(char)bVar8;
+      bVar4 = *name;
     } while (bVar4 != 0);
-    if (uVar12 == 0) {
-      uVar12 = 1;
+    if (uVar11 == 0) {
+      uVar11 = 1;
     }
-    pSVar7 = SND_BankAliasLookup(uVar12);
+    pSVar7 = SND_BankAliasLookup(uVar11);
     if (pSVar7 != (SndAliasList *)0x0) {
       if (0x3f < (uint)pSVar7->count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x686,
                            ASSERT_TYPE_ASSERT,"(list->count < MAX_VARIANTS)","%s");
       }
-      uVar12 = 0x40;
+      uVar11 = 0x40;
       if ((uint)pSVar7->count < 0x40) {
-        uVar12 = pSVar7->count;
+        uVar11 = pSVar7->count;
       }
-      uVar15 = 0;
-      if (uVar12 != 0) {
-        lVar13 = 0;
+      uVar14 = 0;
+      if (uVar11 != 0) {
+        lVar12 = 0;
         do {
-          if (0x3f < uVar15) {
-            return iVar14;
+          if (0x3f < uVar14) {
+            return iVar13;
           }
-          lVar9 = (longlong)&pSVar7->head->aliasName + lVar13;
-          iVar3 = iVar14;
+          lVar9 = (longlong)&pSVar7->head->aliasName + lVar12;
+          iVar3 = iVar13;
           if (lVar9 != 0) {
             uVar6 = *(uint *)(lVar9 + 0x28);
             local_res18 = (SndAssetBankEntry *)0x0;
@@ -1807,8 +1798,8 @@ LAB_14274ddf5:
             if (bVar5) {
               uVar6 = SND_AssetBankGetLengthMs(local_res18);
               iVar3 = uVar6 + 500;
-              if ((int)(uVar6 + 500) <= iVar14) {
-                iVar3 = iVar14;
+              if ((int)(uVar6 + 500) <= iVar13) {
+                iVar3 = iVar13;
               }
             }
             else {
@@ -1831,20 +1822,20 @@ LAB_14274ddf5:
                   }
                   iVar1 = *(int *)((pSVar2->load).loadedData + local_res18->offset);
                   if (iVar1 == 0x33333333) {
-                    iVar14 = 0xcc;
-                    pcVar11 = "(x != 0x33333333)";
+                    iVar13 = 0xcc;
+                    expr = "(x != 0x33333333)";
                   }
                   else {
                     if (iVar1 != 0x44444444) {
                       bVar5 = true;
                       goto LAB_14274de94;
                     }
-                    iVar14 = 0xcd;
-                    pcVar11 = "(x != 0x44444444)";
+                    iVar13 = 0xcd;
+                    expr = "(x != 0x44444444)";
                   }
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",
-                                     iVar14,ASSERT_TYPE_ASSERT,pcVar11,"%s");
+                                     iVar13,ASSERT_TYPE_ASSERT,expr,"%s");
                 }
                 uVar10 = uVar10 + 1;
               } while (uVar10 < 800);
@@ -1853,20 +1844,20 @@ LAB_14274de94:
               Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
               if (bVar5) {
                 uVar6 = SND_AssetBankGetLengthMs(local_res18);
-                if (iVar14 < (int)(uVar6 + 0xfa)) {
+                if (iVar13 < (int)(uVar6 + 0xfa)) {
                   iVar3 = uVar6 + 0xfa;
                 }
               }
             }
           }
-          iVar14 = iVar3;
-          uVar15 = uVar15 + 1;
-          lVar13 = lVar13 + 0xe8;
-        } while (uVar15 < uVar12);
+          iVar13 = iVar3;
+          uVar14 = uVar14 + 1;
+          lVar12 = lVar12 + 0xe8;
+        } while (uVar14 < uVar11);
       }
     }
   }
-  return iVar14;
+  return iVar13;
 }
 
 
@@ -1875,7 +1866,7 @@ LAB_14274de94:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_VerifyStreamKeyNotUsedInBankStack(StreamKey *param_1)
+void __cdecl SNDL_VerifyStreamKeyNotUsedInBankStack(StreamKey *streamKey)
 
 {
   SndBank *pSVar1;
@@ -1892,7 +1883,7 @@ void __cdecl SNDL_VerifyStreamKeyNotUsedInBankStack(StreamKey *param_1)
                          ASSERT_TYPE_ASSERT,"(bankInfo)","%s");
     }
     pSVar1 = (*ppSVar3)->bank;
-    if ((pSVar1 != (SndBank *)0x0) && ((pSVar1->streamInfo).loadedStreamKey == param_1)) break;
+    if ((pSVar1 != (SndBank *)0x0) && ((pSVar1->streamInfo).loadedStreamKey == streamKey)) break;
     ppSVar3 = ppSVar3 + 1;
     lVar2 = lVar2 + -1;
     if (lVar2 == 0) {
@@ -1912,66 +1903,67 @@ void __cdecl SNDL_VerifyStreamKeyNotUsedInBankStack(StreamKey *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014274b997) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_LoadBank(StreamKey *param_1)
+void __cdecl SNDL_LoadBank(StreamKey *streamKey)
 
 {
-  SndAssetBankLoad *pSVar1;
-  longlong *plVar2;
-  longlong lVar3;
-  SndAssetBankHeader *pSVar4;
-  long *plVar5;
+  SndAssetBankLoad *assetBank;
+  longlong *plVar1;
+  longlong lVar2;
+  SndAssetBankHeader *header;
+  long *plVar3;
   
-  plVar2 = (param_1->field3_0x30).behaviorUserPtr;
-  if (plVar2 == (longlong *)0x0) {
+  plVar1 = (streamKey->field3_0x30).behaviorUserPtr;
+  if (plVar1 == (longlong *)0x0) {
     Com_PrintWarning(9,"SNDL_LoadBank(): %s has no associated SndBankInfo\n");
-    SNDL_VerifyStreamKeyNotUsedInBankStack(param_1);
+    SNDL_VerifyStreamKeyNotUsedInBankStack(streamKey);
   }
   else {
-    if (*plVar2 == 0) {
+    if (*plVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x6cf,
                          ASSERT_TYPE_ASSERT,"(bankInfo->bank)","%s");
     }
-    if ((char)plVar2[0x72] != '\0') {
+    if ((char)plVar1[0x72] != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x6d0,
                          ASSERT_TYPE_ASSERT,"(!bankInfo->bankActive)","%s");
     }
-    if (*(StreamKey **)(*plVar2 + 0x1f0) != param_1) {
+    if (*(StreamKey **)(*plVar1 + 0x1f0) != streamKey) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x6d1,
                          ASSERT_TYPE_ASSERT,
                          "(bankInfo->bank->streamInfo.loadedStreamKey == streamKey)","%s");
     }
-    if ((param_1->flags & 2) == 0) {
-      pSVar4 = (SndAssetBankHeader *)Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+    if ((streamKey->flags & 2) == 0) {
+      header = (SndAssetBankHeader *)
+               Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
     }
     else {
-      pSVar4 = (SndAssetBankHeader *)(param_1->data).residentData;
+      header = (SndAssetBankHeader *)(streamKey->data).residentData;
     }
-    lVar3 = *plVar2;
-    pSVar1 = (SndAssetBankLoad *)(plVar2 + 0x27);
+    lVar2 = *plVar1;
+    assetBank = (SndAssetBankLoad *)(plVar1 + 0x27);
     SND_GetRuntimeAssetBankFileName
-              (false,false,*(char **)(lVar3 + 8),*(char **)(lVar3 + 0x18),*(char **)(lVar3 + 0x10),
-               0x100,(char *)pSVar1);
-    SND_HeaderCheck((SndBank *)*plVar2,pSVar1,pSVar4,false);
-    SND_InitToc((SndBankLoad *)(plVar2 + 2),pSVar1,pSVar4,false,
-                pSVar4->checksumChecksum + pSVar4->entryOffset + -0x38);
-    SND_TocCheck((SndBank *)*plVar2,pSVar1,pSVar4->fileSize);
-    plVar2[0x6e] = (longlong)pSVar4;
-    *(undefined4 *)((longlong)plVar2 + 0x244) = 0xfeffffff;
-    plVar5 = &s_streamKeyLoadedSize;
-    if (*(char *)(*plVar2 + 0x1f8) == '\0') {
-      plVar5 = &s_streamKeyLoadedTransientSize;
+              (false,false,*(char **)(lVar2 + 8),*(char **)(lVar2 + 0x18),*(char **)(lVar2 + 0x10),
+               0x100,(char *)assetBank);
+    SND_HeaderCheck((SndBank *)*plVar1,assetBank,header,false);
+    SND_InitToc((SndBankLoad *)(plVar1 + 2),assetBank,header,false,
+                header->checksumChecksum + header->entryOffset + -0x38);
+    SND_TocCheck((SndBank *)*plVar1,assetBank,header->fileSize);
+    plVar1[0x6e] = (longlong)header;
+    *(undefined4 *)((longlong)plVar1 + 0x244) = 0xfeffffff;
+    plVar3 = &s_streamKeyLoadedSize;
+    if (*(char *)(*plVar1 + 0x1f8) == '\0') {
+      plVar3 = &s_streamKeyLoadedTransientSize;
     }
     LOCK();
-    *plVar5 = *plVar5 + param_1->dataSize;
+    *plVar3 = *plVar3 + streamKey->dataSize;
     UNLOCK();
-    if (*(char *)((longlong)plVar2 + 0x38c) == '\t') {
-      if ((*(char *)(*plVar2 + 0x1f8) != '\0') && (*(char *)((longlong)plVar2 + 0x391) == '\0')) {
-        *(undefined1 *)(plVar2 + 0x72) = 1;
+    if (*(char *)((longlong)plVar1 + 0x38c) == '\t') {
+      if ((*(char *)(*plVar1 + 0x1f8) != '\0') && (*(char *)((longlong)plVar1 + 0x391) == '\0')) {
+        *(undefined1 *)(plVar1 + 0x72) = 1;
       }
-      *(undefined1 *)((longlong)plVar2 + 0x38c) = 10;
+      *(undefined1 *)((longlong)plVar1 + 0x38c) = 10;
       return;
     }
   }
@@ -1987,84 +1979,84 @@ void __cdecl SNDL_LoadBank(StreamKey *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_UnloadBank(StreamKey *param_1)
+void __cdecl SNDL_UnloadBank(StreamKey *streamKey)
 
 {
   bool bVar1;
   FileStreamFileID FVar2;
-  SndBankInfo *pSVar3;
-  SndAssetBankHeader *pSVar4;
-  bool bVar5;
-  longlong lVar6;
-  long *plVar7;
-  char *pcVar8;
+  SndBankInfo *info;
+  SndAssetBankHeader *pSVar3;
+  bool bVar4;
+  longlong lVar5;
+  long *plVar6;
+  char *pcVar7;
   
-  pSVar3 = (param_1->field3_0x30).behaviorUserPtr;
-  if (pSVar3 != (SndBankInfo *)0x0) {
-    if (pSVar3->bank == (SndBank *)0x0) {
+  info = (streamKey->field3_0x30).behaviorUserPtr;
+  if (info != (SndBankInfo *)0x0) {
+    if (info->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x70e,
                          ASSERT_TYPE_ASSERT,"(bankInfo->bank)","%s");
     }
-    if ((pSVar3->bank->streamInfo).loadedStreamKey != param_1) {
+    if ((info->bank->streamInfo).loadedStreamKey != streamKey) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x70f,
                          ASSERT_TYPE_ASSERT,
                          "(bankInfo->bank->streamInfo.loadedStreamKey == streamKey)","%s");
     }
-    if ((pSVar3->load).loadAssetBank.indicesLoaded != false) {
+    if ((info->load).loadAssetBank.indicesLoaded != false) {
       Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
       Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
       Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
       Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-      bVar5 = SND_StopBankSounds_Internal(pSVar3);
+      bVar4 = SND_StopBankSounds_Internal(info);
       Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
       Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
-      if ((bVar5) || (g_sd.buffersSubmitted <= pSVar3->mixerStopTime + 2)) {
-        bVar5 = true;
+      if ((bVar4) || (g_sd.buffersSubmitted <= info->mixerStopTime + 2)) {
+        bVar4 = true;
       }
       else {
-        bVar5 = false;
+        bVar4 = false;
       }
-      bVar1 = pSVar3->bankActive;
-      (pSVar3->load).state = SND_BANK_STATE_UNLOADED;
+      bVar1 = info->bankActive;
+      (info->load).state = SND_BANK_STATE_UNLOADED;
       if (bVar1 != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x71a,
                            ASSERT_TYPE_ASSERT,"(!bankInfo->bankActive)","%s");
       }
-      FVar2 = (pSVar3->load).loadAssetBank.fileHandle;
-      (pSVar3->load).loadAssetBank.indicesLoaded = false;
-      (pSVar3->load).loadAssetBank.indicesAllocated = false;
+      FVar2 = (info->load).loadAssetBank.fileHandle;
+      (info->load).loadAssetBank.indicesLoaded = false;
+      (info->load).loadAssetBank.indicesAllocated = false;
       if (FVar2 != INVALID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x71d,
                            ASSERT_TYPE_ASSERT,
                            "(assetBankLoad->fileHandle == FileStreamFileID::INVALID)","%s");
       }
-      plVar7 = &s_streamKeyLoadedSize;
-      if ((pSVar3->bank->streamInfo).alwaysLoaded == false) {
-        plVar7 = &s_streamKeyLoadedTransientSize;
+      plVar6 = &s_streamKeyLoadedSize;
+      if ((info->bank->streamInfo).alwaysLoaded == false) {
+        plVar6 = &s_streamKeyLoadedTransientSize;
       }
       LOCK();
-      *plVar7 = *plVar7 - param_1->dataSize;
+      *plVar6 = *plVar6 - streamKey->dataSize;
       UNLOCK();
-      pSVar4 = (pSVar3->load).streamHeader;
-      if (pSVar4 != (SndAssetBankHeader *)0x0) {
-        pcVar8 = pSVar4[-0x7c8723].dependencies + 0xc0;
-        lVar6 = (longlong)pcVar8 / 0x56 + ((longlong)pcVar8 >> 0x3f);
-        if (0x157f < (longlong)pcVar8) {
+      pSVar3 = (info->load).streamHeader;
+      if (pSVar3 != (SndAssetBankHeader *)0x0) {
+        pcVar7 = pSVar3[-0x7c8723].dependencies + 0xc0;
+        lVar5 = (longlong)pcVar7 / 0x56 + ((longlong)pcVar7 >> 0x3f);
+        if (0x157f < (longlong)pcVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x72e,
                              ASSERT_TYPE_ASSERT,"(poolIndex < 8)","%s");
         }
         g_sb.streamHeadersInUse =
-             g_sb.streamHeadersInUse & ~(1 << ((int)(lVar6 >> 3) - (int)(lVar6 >> 0x3f) & 0x1fU));
-        (pSVar3->load).streamHeader = (SndAssetBankHeader *)0x0;
+             g_sb.streamHeadersInUse & ~(1 << ((int)(lVar5 >> 3) - (int)(lVar5 >> 0x3f) & 0x1fU));
+        (info->load).streamHeader = (SndAssetBankHeader *)0x0;
       }
       Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
       Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
-      if (bVar5) {
+      if (bVar4) {
         SD_Sync();
       }
     }
@@ -2079,62 +2071,62 @@ void __cdecl SNDL_UnloadBank(StreamKey *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_FixupBankPointers(StreamKey *param_1)
+void __cdecl SNDL_FixupBankPointers(StreamKey *streamKey)
 
 {
-  SndBankInfo *pSVar1;
-  SndAssetBankEntry *pSVar2;
-  uchar *puVar3;
-  bool bVar4;
-  uchar *puVar5;
+  SndBankInfo *info;
+  SndAssetBankEntry *pSVar1;
+  uchar *puVar2;
+  bool bVar3;
+  uchar *puVar4;
   
-  pSVar1 = (param_1->field3_0x30).behaviorUserPtr;
-  if (pSVar1 == (SndBankInfo *)0x0) {
+  info = (streamKey->field3_0x30).behaviorUserPtr;
+  if (info == (SndBankInfo *)0x0) {
     Com_PrintWarning(9,"SNDL_FixupBankPointers(): %s has no associated SndBankInfo\n");
-    SNDL_VerifyStreamKeyNotUsedInBankStack(param_1);
+    SNDL_VerifyStreamKeyNotUsedInBankStack(streamKey);
     return;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_UPDATE);
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  bVar4 = SND_StopBankSounds_Internal(pSVar1);
+  bVar3 = SND_StopBankSounds_Internal(info);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
   Sys_LeaveCriticalSection(CRITSECT_SOUND_UPDATE);
-  if ((bVar4) || (g_sd.buffersSubmitted <= pSVar1->mixerStopTime + 2)) {
+  if ((bVar3) || (g_sd.buffersSubmitted <= info->mixerStopTime + 2)) {
     SD_Sync();
   }
-  if ((param_1->flags & 2) == 0) {
-    puVar5 = Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+  if ((streamKey->flags & 2) == 0) {
+    puVar4 = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
   }
   else {
-    puVar5 = (param_1->data).residentData;
+    puVar4 = (streamKey->data).residentData;
   }
-  bVar4 = SND_IsBankInUse(pSVar1);
-  if (bVar4) {
+  bVar3 = SND_IsBankInUse(info);
+  if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x74d,
                        ASSERT_TYPE_ASSERT,"(!SND_IsBankInUse( bankInfo ))","%s");
   }
-  if (pSVar1->bank == (SndBank *)0x0) {
+  if (info->bank == (SndBank *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(bankInfo->bank)","%s");
   }
-  if (puVar5 == (uchar *)0x0) {
+  if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,"(bankData)","%s");
   }
-  if ((pSVar1->bank->streamInfo).loadedStreamKey != param_1) {
+  if ((info->bank->streamInfo).loadedStreamKey != streamKey) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_bank_load.cpp",0x750,
                        ASSERT_TYPE_ASSERT,
                        "(bankInfo->bank->streamInfo.loadedStreamKey == streamKey)","%s");
   }
-  pSVar2 = (pSVar1->load).loadAssetBank.entries;
-  puVar3 = (pSVar1->load).loadedData;
-  (pSVar1->load).loadedData = puVar5;
-  (pSVar1->load).loadAssetBank.entries =
-       (SndAssetBankEntry *)(puVar5 + ((longlong)pSVar2 - (longlong)puVar3));
+  pSVar1 = (info->load).loadAssetBank.entries;
+  puVar2 = (info->load).loadedData;
+  (info->load).loadedData = puVar4;
+  (info->load).loadAssetBank.entries =
+       (SndAssetBankEntry *)(puVar4 + ((longlong)pSVar1 - (longlong)puVar2));
   return;
 }
 

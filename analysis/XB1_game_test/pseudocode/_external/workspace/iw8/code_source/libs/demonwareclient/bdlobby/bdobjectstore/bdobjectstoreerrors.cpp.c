@@ -9,26 +9,26 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyErrorCode __cdecl bdObjectStoreErrors::getLobbyErrorCodeFromErrorName(char *param_1)
+bdLobbyErrorCode __cdecl bdObjectStoreErrors::getLobbyErrorCodeFromErrorName(char *errorName)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(notFoundError,param_1,100);
+  iVar1 = strncmp(notFoundError,errorName,100);
   if (iVar1 == 0) {
     return BD_OBJECTSTORE_PROXY_OBJECT_NOT_FOUND;
   }
-  iVar1 = strncmp(aclErrorName,param_1,100);
+  iVar1 = strncmp(aclErrorName,errorName,100);
   if (iVar1 != 0) {
-    iVar1 = strncmp(objectTooBigForRemainingSizeWindow,param_1,100);
+    iVar1 = strncmp(objectTooBigForRemainingSizeWindow,errorName,100);
     if (iVar1 == 0) {
       return BD_OBJECTSTORE_PROXY_OBJECT_TOO_BIG_FOR_REMAINING_SIZE_WINDOW_SPACE_ERROR;
     }
-    iVar1 = strncmp(objectTooBigForSizeWindow,param_1,100);
+    iVar1 = strncmp(objectTooBigForSizeWindow,errorName,100);
     if (iVar1 == 0) {
       return BD_OBJECTSTORE_PROXY_OBJECT_TOO_BIG_FOR_SIZE_WINDOW_ERROR;
     }
-    iVar1 = strncmp(subjectNotPermitted,param_1,100);
+    iVar1 = strncmp(subjectNotPermitted,errorName,100);
     if (iVar1 != 0) {
       return BD_OBJECTSTORE_PROXY_SERVICE_UNAVAILABLE;
     }

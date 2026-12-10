@@ -4,19 +4,20 @@
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-DWOnlineStatus __cdecl dwGetLogOnStatus(int param_1)
+DWOnlineStatus __cdecl dwGetLogOnStatus(int controllerIndex)
 
 {
   bool bVar1;
   
   bVar1 = dwLogOnHSM_base::HSM_IsInState
-                    ((dwLogOnHSM_base *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130),
+                    ((dwLogOnHSM_base *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130),
                      st_user_authenticated);
   if (bVar1) {
     return DW_LIVE_CONNECTED;
   }
   bVar1 = dwLogOnHSM_base::HSM_IsInState
-                    ((dwLogOnHSM_base *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130),st_offline);
+                    ((dwLogOnHSM_base *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130),
+                     st_offline);
   return (DWOnlineStatus)!bVar1;
 }
 
@@ -40,26 +41,27 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl dwLogOn_Init(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   dwLogonHSM_xb3 *this;
   
-  iVar1 = 0;
+  controllerIndex = 0;
   this = (dwLogonHSM_xb3 *)&g_dwLogonHSMs;
   do {
-    dwLogonHSM_xb3::Initialize(this,iVar1);
-    iVar1 = iVar1 + 1;
+    dwLogonHSM_xb3::Initialize(this,controllerIndex);
+    controllerIndex = controllerIndex + 1;
     this = this + 1;
-  } while (iVar1 < 8);
+  } while (controllerIndex < 8);
   return;
 }
 
 
 // 141FAC220  dwLogOnStart  (dw/dwlogon-xb3.cpp:60)
 
-void __cdecl dwLogOnStart(int param_1)
+void __cdecl dwLogOnStart(int controllerIndex)
 
 {
-  dwLogonHSM_xb3::LogOnStart((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130));
+  dwLogonHSM_xb3::LogOnStart((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130))
+  ;
   return;
 }
 

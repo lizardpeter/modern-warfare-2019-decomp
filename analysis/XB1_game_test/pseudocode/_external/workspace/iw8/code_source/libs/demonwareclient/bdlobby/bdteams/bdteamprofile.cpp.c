@@ -42,7 +42,7 @@ void __thiscall bdTeamProfile::~bdTeamProfile(bdTeamProfile *this)
 
 // 1435CF320  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamprofile.cpp:24)
 
-bool __thiscall bdTeamProfile::serialize(bdTeamProfile *this,bdByteBuffer *param_1)
+bool __thiscall bdTeamProfile::serialize(bdTeamProfile *this,bdByteBuffer *__formal)
 
 {
   return true;
@@ -51,7 +51,7 @@ bool __thiscall bdTeamProfile::serialize(bdTeamProfile *this,bdByteBuffer *param
 
 // 1435CF290  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamprofile.cpp:31)
 
-bool __thiscall bdTeamProfile::deserialize(bdTeamProfile *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdTeamProfile::deserialize(bdTeamProfile *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -63,19 +63,19 @@ bool __thiscall bdTeamProfile::deserialize(bdTeamProfile *this,bdReference<bdByt
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_teamID);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_teamID);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

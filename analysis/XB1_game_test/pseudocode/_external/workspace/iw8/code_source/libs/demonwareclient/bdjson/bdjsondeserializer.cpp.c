@@ -18,7 +18,7 @@ bdJSONDeserializer * __thiscall bdJSONDeserializer::bdJSONDeserializer(bdJSONDes
 // 143572A00  bdJSONDeserializer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:34)
 
 bdJSONDeserializer * __thiscall
-bdJSONDeserializer::bdJSONDeserializer(bdJSONDeserializer *this,char *param_1)
+bdJSONDeserializer::bdJSONDeserializer(bdJSONDeserializer *this,char *buffer)
 
 {
   bool bVar1;
@@ -28,7 +28,7 @@ bdJSONDeserializer::bdJSONDeserializer(bdJSONDeserializer *this,char *param_1)
   this->m_end = (char *)0x0;
   this->m_isFloatingPoint = false;
   this->m_count = 0;
-  bVar1 = parse(param_1,this);
+  bVar1 = parse(buffer,this);
   this->m_parsed = bVar1;
   return this;
 }
@@ -47,12 +47,12 @@ void __thiscall bdJSONDeserializer::~bdJSONDeserializer(bdJSONDeserializer *this
 
 // 143575A20  parse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:45)
 
-bool __thiscall bdJSONDeserializer::parse(bdJSONDeserializer *this,char *param_1)
+bool __thiscall bdJSONDeserializer::parse(bdJSONDeserializer *this,char *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = parse(param_1,this);
+  bVar1 = parse(buffer,this);
   this->m_parsed = bVar1;
   return bVar1;
 }
@@ -60,7 +60,7 @@ bool __thiscall bdJSONDeserializer::parse(bdJSONDeserializer *this,char *param_1
 
 // 143573050  getBoolean  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:54)
 
-bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,char *param_1,bool *param_2)
+bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,char *key,bool *value)
 
 {
   bool bVar1;
@@ -73,9 +73,9 @@ bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,char *pa
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getBoolean((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getBoolean((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -86,7 +86,7 @@ bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,char *pa
 
 // 1435732B0  getByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:62)
 
-bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,char *param_1,schar *param_2)
+bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,char *key,schar *value)
 
 {
   bool bVar1;
@@ -99,9 +99,9 @@ bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,char *para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getByte8((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getByte8((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -112,7 +112,7 @@ bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,char *para
 
 // 143575210  getUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:70)
 
-bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,char *param_1,uchar *param_2)
+bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,char *key,uchar *value)
 
 {
   bool bVar1;
@@ -125,9 +125,9 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,char *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getUByte8((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUByte8((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -138,7 +138,7 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,char *par
 
 // 143574360  getInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:78)
 
-bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,char *param_1,short *param_2)
+bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,char *key,short *value)
 
 {
   bool bVar1;
@@ -151,9 +151,9 @@ bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,char *para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getInt16((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt16((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -164,8 +164,7 @@ bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,char *para
 
 // 143575460  getUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:86)
 
-bool __thiscall
-bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,char *param_1,ushort *param_2)
+bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,char *key,ushort *value)
 
 {
   bool bVar1;
@@ -178,9 +177,9 @@ bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,char *param_1,ushort *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getUInt16((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt16((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -191,7 +190,7 @@ bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,char *param_1,ushort *par
 
 // 143574590  getInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:94)
 
-bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,char *param_1,int *param_2)
+bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,char *key,int *value)
 
 {
   bool bVar1;
@@ -204,9 +203,9 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,char *para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getInt32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -217,7 +216,7 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,char *para
 
 // 143575690  getUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:102)
 
-bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,char *param_1,uint *param_2)
+bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,char *key,uint *value)
 
 {
   bool bVar1;
@@ -230,9 +229,9 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,char *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getUInt32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -243,7 +242,7 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,char *par
 
 // 1435747C0  getInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:110)
 
-bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,char *param_1,long64 *param_2)
+bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,char *key,long64 *value)
 
 {
   bool bVar1;
@@ -256,9 +255,9 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,char *para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getInt64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -269,8 +268,7 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,char *para
 
 // 1435758C0  getUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:118)
 
-bool __thiscall
-bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,char *param_1,ulong64 *param_2)
+bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,char *key,ulong64 *value)
 
 {
   bool bVar1;
@@ -283,9 +281,9 @@ bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,char *param_1,ulong64 *pa
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getUInt64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -296,8 +294,7 @@ bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,char *param_1,ulong64 *pa
 
 // 143573ED0  getFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:126)
 
-bool __thiscall
-bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,char *param_1,float *param_2)
+bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,char *key,float *value)
 
 {
   bool bVar1;
@@ -310,9 +307,9 @@ bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,char *param_1,float *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getFloat32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getFloat32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -323,8 +320,7 @@ bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,char *param_1,float *par
 
 // 143574100  getFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:134)
 
-bool __thiscall
-bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,char *param_1,double *param_2)
+bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,char *key,double *value)
 
 {
   bool bVar1;
@@ -337,9 +333,9 @@ bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,char *param_1,double *pa
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getFloat64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getFloat64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -351,7 +347,7 @@ bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,char *param_1,double *pa
 // 143574FB0  getString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:143)
 
 bool __thiscall
-bdJSONDeserializer::getString(bdJSONDeserializer *this,char *param_1,char *param_2,uint param_3)
+bdJSONDeserializer::getString(bdJSONDeserializer *this,char *key,char *value,uint size)
 
 {
   bool bVar1;
@@ -364,9 +360,9 @@ bdJSONDeserializer::getString(bdJSONDeserializer *this,char *param_1,char *param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
-    bVar1 = getString((bdJSONDeserializer *)local_30,param_2,param_3);
+    bVar1 = getString((bdJSONDeserializer *)local_30,value,size);
     if (bVar1) {
       return true;
     }
@@ -377,7 +373,7 @@ bdJSONDeserializer::getString(bdJSONDeserializer *this,char *param_1,char *param
 
 // 143574A00  getNull  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:150)
 
-bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,char *param_1)
+bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,char *key)
 
 {
   bool bVar1;
@@ -390,7 +386,7 @@ bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,char *param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if ((bVar1) && (local_30._0_4_ == BD_JSON_NULL)) {
     return true;
   }
@@ -401,7 +397,7 @@ bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,char *param
 // 143572DE0  getArray  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:158)
 
 bool __thiscall
-bdJSONDeserializer::getArray(bdJSONDeserializer *this,char *param_1,bdJSONDeserializer *param_2)
+bdJSONDeserializer::getArray(bdJSONDeserializer *this,char *key,bdJSONDeserializer *value)
 
 {
   bool bVar1;
@@ -416,16 +412,16 @@ bdJSONDeserializer::getArray(bdJSONDeserializer *this,char *param_1,bdJSONDeseri
   uStack_18._0_1_ = false;
   uStack_18._1_1_ = false;
   uStack_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
     if (local_30._0_4_ == BD_JSON_ARRAY) {
-      *(ulonglong *)param_2 = CONCAT44(local_30._4_4_,4);
-      param_2->m_ptr = (char *)local_30._8_8_;
-      param_2->m_end = pcStack_20;
-      param_2->m_isFloatingPoint = (bool)(char)uStack_18;
-      param_2->m_parsed = (bool)SUB21(uStack_18,1);
-      *(undefined2 *)&param_2->field_0x1a = uStack_16;
-      param_2->m_count = uStack_14;
+      *(ulonglong *)value = CONCAT44(local_30._4_4_,4);
+      value->m_ptr = (char *)local_30._8_8_;
+      value->m_end = pcStack_20;
+      value->m_isFloatingPoint = (bool)(char)uStack_18;
+      value->m_parsed = (bool)SUB21(uStack_18,1);
+      *(undefined2 *)&value->field_0x1a = uStack_16;
+      value->m_count = uStack_14;
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -440,7 +436,7 @@ bdJSONDeserializer::getArray(bdJSONDeserializer *this,char *param_1,bdJSONDeseri
 // 143574C60  getObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:166)
 
 bool __thiscall
-bdJSONDeserializer::getObject(bdJSONDeserializer *this,char *param_1,bdJSONDeserializer *param_2)
+bdJSONDeserializer::getObject(bdJSONDeserializer *this,char *key,bdJSONDeserializer *value)
 
 {
   bool bVar1;
@@ -455,16 +451,16 @@ bdJSONDeserializer::getObject(bdJSONDeserializer *this,char *param_1,bdJSONDeser
   uStack_18._0_1_ = false;
   uStack_18._1_1_ = false;
   uStack_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,true);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,true);
   if (bVar1) {
     if (local_30._0_4_ == BD_JSON_OBJECT) {
-      *(ulonglong *)param_2 = CONCAT44(local_30._4_4_,5);
-      param_2->m_ptr = (char *)local_30._8_8_;
-      param_2->m_end = pcStack_20;
-      param_2->m_isFloatingPoint = (bool)(char)uStack_18;
-      param_2->m_parsed = (bool)SUB21(uStack_18,1);
-      *(undefined2 *)&param_2->field_0x1a = uStack_16;
-      param_2->m_count = uStack_14;
+      *(ulonglong *)value = CONCAT44(local_30._4_4_,5);
+      value->m_ptr = (char *)local_30._8_8_;
+      value->m_end = pcStack_20;
+      value->m_isFloatingPoint = (bool)(char)uStack_18;
+      value->m_parsed = (bool)SUB21(uStack_18,1);
+      *(undefined2 *)&value->field_0x1a = uStack_16;
+      value->m_count = uStack_14;
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -478,7 +474,7 @@ bdJSONDeserializer::getObject(bdJSONDeserializer *this,char *param_1,bdJSONDeser
 
 // 143572FE0  getBoolean  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:176)
 
-bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,uint param_1,bool *param_2)
+bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,uint index,bool *value)
 
 {
   bool bVar1;
@@ -491,9 +487,9 @@ bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,uint par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getBoolean((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getBoolean((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -504,7 +500,7 @@ bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,uint par
 
 // 143573240  getByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:184)
 
-bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,uint param_1,schar *param_2)
+bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,uint index,schar *value)
 
 {
   bool bVar1;
@@ -517,9 +513,9 @@ bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,uint param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getByte8((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getByte8((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -530,7 +526,7 @@ bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,uint param
 
 // 1435751A0  getUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:192)
 
-bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uint param_1,uchar *param_2)
+bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uint index,uchar *value)
 
 {
   bool bVar1;
@@ -543,9 +539,9 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uint para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getUByte8((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUByte8((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -556,7 +552,7 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uint para
 
 // 1435742F0  getInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:200)
 
-bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,uint param_1,short *param_2)
+bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,uint index,short *value)
 
 {
   bool bVar1;
@@ -569,9 +565,9 @@ bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,uint param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getInt16((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt16((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -582,7 +578,7 @@ bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,uint param
 
 // 1435753F0  getUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:208)
 
-bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,uint param_1,ushort *param_2)
+bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,uint index,ushort *value)
 
 {
   bool bVar1;
@@ -595,9 +591,9 @@ bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,uint para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getUInt16((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt16((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -608,7 +604,7 @@ bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,uint para
 
 // 143574520  getInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:216)
 
-bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,uint param_1,int *param_2)
+bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,uint index,int *value)
 
 {
   bool bVar1;
@@ -621,9 +617,9 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,uint param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getInt32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -634,21 +630,21 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,uint param
 
 // 143575D80  skipWhitespace  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.h:216)
 
-char * __cdecl bdJSONUtility::skipWhitespace(char *param_1)
+char * __cdecl bdJSONUtility::skipWhitespace(char *ptr)
 
 {
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (ptr != (char *)0x0) {
+    while (((byte)*ptr < 0x21 && ((0x100002600U >> ((longlong)*ptr & 0x3fU) & 1) != 0))) {
+      ptr = ptr + 1;
     }
   }
-  return (char *)(byte *)param_1;
+  return (char *)(byte *)ptr;
 }
 
 
 // 143575620  getUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:224)
 
-bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint param_1,uint *param_2)
+bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint index,uint *value)
 
 {
   bool bVar1;
@@ -661,9 +657,9 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint para
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getUInt32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -674,7 +670,7 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint para
 
 // 143574750  getInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:232)
 
-bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,uint param_1,long64 *param_2)
+bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,uint index,long64 *value)
 
 {
   bool bVar1;
@@ -687,9 +683,9 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,uint param
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getInt64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getInt64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -700,8 +696,7 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,uint param
 
 // 143575850  getUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:240)
 
-bool __thiscall
-bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,uint param_1,ulong64 *param_2)
+bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,uint index,ulong64 *value)
 
 {
   bool bVar1;
@@ -714,9 +709,9 @@ bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,uint param_1,ulong64 *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getUInt64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getUInt64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -727,7 +722,7 @@ bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,uint param_1,ulong64 *par
 
 // 143573E60  getFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:248)
 
-bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,uint param_1,float *param_2)
+bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,uint index,float *value)
 
 {
   bool bVar1;
@@ -740,9 +735,9 @@ bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,uint par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getFloat32((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getFloat32((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -753,8 +748,7 @@ bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,uint par
 
 // 143574090  getFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:256)
 
-bool __thiscall
-bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,uint param_1,double *param_2)
+bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,uint index,double *value)
 
 {
   bool bVar1;
@@ -767,9 +761,9 @@ bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,uint param_1,double *par
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getFloat64((bdJSONDeserializer *)local_30,param_2);
+    bVar1 = getFloat64((bdJSONDeserializer *)local_30,value);
     if (bVar1) {
       return true;
     }
@@ -781,7 +775,7 @@ bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,uint param_1,double *par
 // 143574D40  getString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:265)
 
 bool __thiscall
-bdJSONDeserializer::getString(bdJSONDeserializer *this,uint param_1,char *param_2,uint param_3)
+bdJSONDeserializer::getString(bdJSONDeserializer *this,uint index,char *value,uint size)
 
 {
   bool bVar1;
@@ -794,9 +788,9 @@ bdJSONDeserializer::getString(bdJSONDeserializer *this,uint param_1,char *param_
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
-    bVar1 = getString((bdJSONDeserializer *)local_30,param_2,param_3);
+    bVar1 = getString((bdJSONDeserializer *)local_30,value,size);
     if (bVar1) {
       return true;
     }
@@ -807,7 +801,7 @@ bdJSONDeserializer::getString(bdJSONDeserializer *this,uint param_1,char *param_
 
 // 1435749A0  getNull  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:272)
 
-bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,uint param_1)
+bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,uint index)
 
 {
   bool bVar1;
@@ -820,7 +814,7 @@ bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,uint param_
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if ((bVar1) && (local_30._0_4_ == BD_JSON_NULL)) {
     return true;
   }
@@ -831,7 +825,7 @@ bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this,uint param_
 // 143574B80  getObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:280)
 
 bool __thiscall
-bdJSONDeserializer::getObject(bdJSONDeserializer *this,uint param_1,bdJSONDeserializer *param_2)
+bdJSONDeserializer::getObject(bdJSONDeserializer *this,uint index,bdJSONDeserializer *value)
 
 {
   bool bVar1;
@@ -846,16 +840,16 @@ bdJSONDeserializer::getObject(bdJSONDeserializer *this,uint param_1,bdJSONDeseri
   uStack_18._0_1_ = false;
   uStack_18._1_1_ = false;
   uStack_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
     if (local_30._0_4_ == BD_JSON_OBJECT) {
-      *(ulonglong *)param_2 = CONCAT44(local_30._4_4_,5);
-      param_2->m_ptr = (char *)local_30._8_8_;
-      param_2->m_end = pcStack_20;
-      param_2->m_isFloatingPoint = (bool)(char)uStack_18;
-      param_2->m_parsed = (bool)SUB21(uStack_18,1);
-      *(undefined2 *)&param_2->field_0x1a = uStack_16;
-      param_2->m_count = uStack_14;
+      *(ulonglong *)value = CONCAT44(local_30._4_4_,5);
+      value->m_ptr = (char *)local_30._8_8_;
+      value->m_end = pcStack_20;
+      value->m_isFloatingPoint = (bool)(char)uStack_18;
+      value->m_parsed = (bool)SUB21(uStack_18,1);
+      *(undefined2 *)&value->field_0x1a = uStack_16;
+      value->m_count = uStack_14;
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -870,7 +864,7 @@ bdJSONDeserializer::getObject(bdJSONDeserializer *this,uint param_1,bdJSONDeseri
 // 143572D00  getArray  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:288)
 
 bool __thiscall
-bdJSONDeserializer::getArray(bdJSONDeserializer *this,uint param_1,bdJSONDeserializer *param_2)
+bdJSONDeserializer::getArray(bdJSONDeserializer *this,uint index,bdJSONDeserializer *value)
 
 {
   bool bVar1;
@@ -885,16 +879,16 @@ bdJSONDeserializer::getArray(bdJSONDeserializer *this,uint param_1,bdJSONDeseria
   uStack_18._0_1_ = false;
   uStack_18._1_1_ = false;
   uStack_14 = 0;
-  bVar1 = getElementByIndex(this,param_1,(bdJSONDeserializer *)local_30);
+  bVar1 = getElementByIndex(this,index,(bdJSONDeserializer *)local_30);
   if (bVar1) {
     if (local_30._0_4_ == BD_JSON_ARRAY) {
-      *(ulonglong *)param_2 = CONCAT44(local_30._4_4_,4);
-      param_2->m_ptr = (char *)local_30._8_8_;
-      param_2->m_end = pcStack_20;
-      param_2->m_isFloatingPoint = (bool)(char)uStack_18;
-      param_2->m_parsed = (bool)SUB21(uStack_18,1);
-      *(undefined2 *)&param_2->field_0x1a = uStack_16;
-      param_2->m_count = uStack_14;
+      *(ulonglong *)value = CONCAT44(local_30._4_4_,4);
+      value->m_ptr = (char *)local_30._8_8_;
+      value->m_end = pcStack_20;
+      value->m_isFloatingPoint = (bool)(char)uStack_18;
+      value->m_parsed = (bool)SUB21(uStack_18,1);
+      *(undefined2 *)&value->field_0x1a = uStack_16;
+      value->m_count = uStack_14;
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -908,7 +902,7 @@ bdJSONDeserializer::getArray(bdJSONDeserializer *this,uint param_1,bdJSONDeseria
 
 // 143571A20  getNumeric<signed_char>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<signed_char>(bdJSONDeserializer *this,schar *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<signed_char>(bdJSONDeserializer *this,schar *value)
 
 {
   bool bVar1;
@@ -946,7 +940,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<signed_char>(bdJSONDeserializer *
 LAB_143571af5:
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdByte8");
   if (bVar1) {
-    *param_1 = sVar4;
+    *value = sVar4;
     return true;
   }
   return false;
@@ -955,8 +949,7 @@ LAB_143571af5:
 
 // 143571B90  getNumeric<unsigned_char>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall
-bdJSONDeserializer::getNumeric<unsigned_char>(bdJSONDeserializer *this,uchar *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<unsigned_char>(bdJSONDeserializer *this,uchar *value)
 
 {
   bool bVar1;
@@ -989,7 +982,7 @@ bdJSONDeserializer::getNumeric<unsigned_char>(bdJSONDeserializer *this,uchar *pa
   }
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUByte8");
   if (bVar1) {
-    *param_1 = uVar4;
+    *value = uVar4;
     return true;
   }
   return false;
@@ -998,7 +991,7 @@ bdJSONDeserializer::getNumeric<unsigned_char>(bdJSONDeserializer *this,uchar *pa
 
 // 143571CF0  getNumeric<short>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<short>(bdJSONDeserializer *this,short *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<short>(bdJSONDeserializer *this,short *value)
 
 {
   bool bVar1;
@@ -1036,7 +1029,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<short>(bdJSONDeserializer *this,s
 LAB_143571dc9:
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdInt16");
   if (bVar1) {
-    *param_1 = sVar4;
+    *value = sVar4;
     return true;
   }
   return false;
@@ -1046,7 +1039,7 @@ LAB_143571dc9:
 // 143571E60  getNumeric<unsigned_short>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
 bool __thiscall
-bdJSONDeserializer::getNumeric<unsigned_short>(bdJSONDeserializer *this,ushort *param_1)
+bdJSONDeserializer::getNumeric<unsigned_short>(bdJSONDeserializer *this,ushort *value)
 
 {
   bool bVar1;
@@ -1079,7 +1072,7 @@ bdJSONDeserializer::getNumeric<unsigned_short>(bdJSONDeserializer *this,ushort *
   }
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUInt16");
   if (bVar1) {
-    *param_1 = uVar4;
+    *value = uVar4;
     return true;
   }
   return false;
@@ -1088,7 +1081,7 @@ bdJSONDeserializer::getNumeric<unsigned_short>(bdJSONDeserializer *this,ushort *
 
 // 143571FC0  getNumeric<int>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<int>(bdJSONDeserializer *this,int *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<int>(bdJSONDeserializer *this,int *value)
 
 {
   bool bVar1;
@@ -1114,7 +1107,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<int>(bdJSONDeserializer *this,int
   lVar2 = strtol(_Str,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdInt32");
   if (bVar1) {
-    *param_1 = lVar2;
+    *value = lVar2;
     return true;
   }
   return false;
@@ -1123,7 +1116,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<int>(bdJSONDeserializer *this,int
 
 // 143572100  getNumeric<unsigned_int>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<unsigned_int>(bdJSONDeserializer *this,uint *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<unsigned_int>(bdJSONDeserializer *this,uint *value)
 
 {
   bool bVar1;
@@ -1149,7 +1142,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<unsigned_int>(bdJSONDeserializer 
   uVar2 = strtoul(_Str,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUInt32");
   if (bVar1) {
-    *param_1 = uVar2;
+    *value = uVar2;
     return true;
   }
   return false;
@@ -1158,7 +1151,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<unsigned_int>(bdJSONDeserializer 
 
 // 143572240  getNumeric<float>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<float>(bdJSONDeserializer *this,float *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<float>(bdJSONDeserializer *this,float *value)
 
 {
   bool bVar1;
@@ -1186,7 +1179,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<float>(bdJSONDeserializer *this,f
   fVar4 = (float)dVar3;
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdFloat32");
   if (bVar1) {
-    *param_1 = fVar4;
+    *value = fVar4;
     return true;
   }
   return false;
@@ -1195,7 +1188,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<float>(bdJSONDeserializer *this,f
 
 // 143572380  getNumeric<double>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<double>(bdJSONDeserializer *this,double *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<double>(bdJSONDeserializer *this,double *value)
 
 {
   bool bVar1;
@@ -1221,7 +1214,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<double>(bdJSONDeserializer *this,
   dVar3 = strtod(_Str,&local_res8);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdFloat64");
   if (bVar1) {
-    *param_1 = dVar3;
+    *value = dVar3;
     return true;
   }
   return false;
@@ -1230,7 +1223,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<double>(bdJSONDeserializer *this,
 
 // 1435724C0  getNumeric<__int64>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
-bool __thiscall bdJSONDeserializer::getNumeric<__int64>(bdJSONDeserializer *this,long64 *param_1)
+bool __thiscall bdJSONDeserializer::getNumeric<__int64>(bdJSONDeserializer *this,long64 *value)
 
 {
   bool bVar1;
@@ -1256,7 +1249,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<__int64>(bdJSONDeserializer *this
   lVar3 = _strtoi64(_String,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_String,local_res8,"bdInt64");
   if (bVar1) {
-    *param_1 = lVar3;
+    *value = lVar3;
     return true;
   }
   return false;
@@ -1266,7 +1259,7 @@ bool __thiscall bdJSONDeserializer::getNumeric<__int64>(bdJSONDeserializer *this
 // 143572600  getNumeric<unsigned___int64>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:300)
 
 bool __thiscall
-bdJSONDeserializer::getNumeric<unsigned___int64>(bdJSONDeserializer *this,ulong64 *param_1)
+bdJSONDeserializer::getNumeric<unsigned___int64>(bdJSONDeserializer *this,ulong64 *value)
 
 {
   bool bVar1;
@@ -1292,7 +1285,7 @@ bdJSONDeserializer::getNumeric<unsigned___int64>(bdJSONDeserializer *this,ulong6
   uVar3 = _strtoui64(_String,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_String,local_res8,"bdUInt64");
   if (bVar1) {
-    *param_1 = uVar3;
+    *value = uVar3;
     return true;
   }
   return false;
@@ -1301,7 +1294,7 @@ bdJSONDeserializer::getNumeric<unsigned___int64>(bdJSONDeserializer *this,ulong6
 
 // 1435730D0  getByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:323)
 
-bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,schar *param_1)
+bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,schar *value)
 
 {
   bool bVar1;
@@ -1339,7 +1332,7 @@ bool __thiscall bdJSONDeserializer::getByte8(bdJSONDeserializer *this,schar *par
 LAB_1435731a5:
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdByte8");
   if (bVar1) {
-    *param_1 = sVar4;
+    *value = sVar4;
     return true;
   }
   return false;
@@ -1348,7 +1341,7 @@ LAB_1435731a5:
 
 // 143575040  getUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:328)
 
-bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uchar *param_1)
+bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uchar *value)
 
 {
   bool bVar1;
@@ -1381,7 +1374,7 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uchar *pa
   }
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUByte8");
   if (bVar1) {
-    *param_1 = uVar4;
+    *value = uVar4;
     return true;
   }
   return false;
@@ -1390,7 +1383,7 @@ bool __thiscall bdJSONDeserializer::getUByte8(bdJSONDeserializer *this,uchar *pa
 
 // 143574180  getInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:333)
 
-bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,short *param_1)
+bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,short *value)
 
 {
   bool bVar1;
@@ -1428,7 +1421,7 @@ bool __thiscall bdJSONDeserializer::getInt16(bdJSONDeserializer *this,short *par
 LAB_143574259:
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdInt16");
   if (bVar1) {
-    *param_1 = sVar4;
+    *value = sVar4;
     return true;
   }
   return false;
@@ -1437,7 +1430,7 @@ LAB_143574259:
 
 // 143575290  getUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:338)
 
-bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,ushort *param_1)
+bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,ushort *value)
 
 {
   bool bVar1;
@@ -1470,7 +1463,7 @@ bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,ushort *p
   }
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUInt16");
   if (bVar1) {
-    *param_1 = uVar4;
+    *value = uVar4;
     return true;
   }
   return false;
@@ -1479,7 +1472,7 @@ bool __thiscall bdJSONDeserializer::getUInt16(bdJSONDeserializer *this,ushort *p
 
 // 1435743E0  getInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:343)
 
-bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,int *param_1)
+bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,int *value)
 
 {
   bool bVar1;
@@ -1505,7 +1498,7 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,int *param
   lVar2 = strtol(_Str,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdInt32");
   if (bVar1) {
-    *param_1 = lVar2;
+    *value = lVar2;
     return true;
   }
   return false;
@@ -1514,7 +1507,7 @@ bool __thiscall bdJSONDeserializer::getInt32(bdJSONDeserializer *this,int *param
 
 // 1435754E0  getUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:348)
 
-bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint *param_1)
+bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint *value)
 
 {
   bool bVar1;
@@ -1540,7 +1533,7 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint *par
   uVar2 = strtoul(_Str,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdUInt32");
   if (bVar1) {
-    *param_1 = uVar2;
+    *value = uVar2;
     return true;
   }
   return false;
@@ -1549,7 +1542,7 @@ bool __thiscall bdJSONDeserializer::getUInt32(bdJSONDeserializer *this,uint *par
 
 // 143574610  getInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:353)
 
-bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,long64 *param_1)
+bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,long64 *value)
 
 {
   bool bVar1;
@@ -1575,7 +1568,7 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,long64 *pa
   lVar3 = _strtoi64(_String,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_String,local_res8,"bdInt64");
   if (bVar1) {
-    *param_1 = lVar3;
+    *value = lVar3;
     return true;
   }
   return false;
@@ -1584,7 +1577,7 @@ bool __thiscall bdJSONDeserializer::getInt64(bdJSONDeserializer *this,long64 *pa
 
 // 143575710  getUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:358)
 
-bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,ulong64 *param_1)
+bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,ulong64 *value)
 
 {
   bool bVar1;
@@ -1610,7 +1603,7 @@ bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,ulong64 *
   uVar3 = _strtoui64(_String,&local_res8,10);
   bVar1 = checkStringToNumericValueError(this,_String,local_res8,"bdUInt64");
   if (bVar1) {
-    *param_1 = uVar3;
+    *value = uVar3;
     return true;
   }
   return false;
@@ -1619,7 +1612,7 @@ bool __thiscall bdJSONDeserializer::getUInt64(bdJSONDeserializer *this,ulong64 *
 
 // 143573D20  getFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:363)
 
-bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,float *param_1)
+bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,float *value)
 
 {
   bool bVar1;
@@ -1647,7 +1640,7 @@ bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,float *p
   fVar4 = (float)dVar3;
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdFloat32");
   if (bVar1) {
-    *param_1 = fVar4;
+    *value = fVar4;
     return true;
   }
   return false;
@@ -1656,7 +1649,7 @@ bool __thiscall bdJSONDeserializer::getFloat32(bdJSONDeserializer *this,float *p
 
 // 143573F50  getFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:368)
 
-bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,double *param_1)
+bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,double *value)
 
 {
   bool bVar1;
@@ -1682,7 +1675,7 @@ bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,double *
   dVar3 = strtod(_Str,&local_res8);
   bVar1 = checkStringToNumericValueError(this,_Str,local_res8,"bdFloat64");
   if (bVar1) {
-    *param_1 = dVar3;
+    *value = dVar3;
     return true;
   }
   return false;
@@ -1691,46 +1684,46 @@ bool __thiscall bdJSONDeserializer::getFloat64(bdJSONDeserializer *this,double *
 
 // 143572EC0  getBoolean  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:373)
 
-bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,bool *param_1)
+bool __thiscall bdJSONDeserializer::getBoolean(bdJSONDeserializer *this,bool *value)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_type == BD_JSON_BOOLEAN) {
     iVar1 = strncmp(this->m_ptr,"true",4);
     if (iVar1 == 0) {
-      *param_1 = true;
+      *value = true;
       return true;
     }
     iVar1 = strncmp(this->m_ptr,"false",5);
     if (iVar1 == 0) {
-      *param_1 = false;
+      *value = false;
       return true;
     }
-    pcVar3 = "Error: JSON Boolean text malformed [%s]";
-    uVar2 = 0x185;
+    format = "Error: JSON Boolean text malformed [%s]";
+    line = 0x185;
   }
   else {
-    pcVar3 = "Error: Unexpected JSON type[%s], expected Boolean";
-    uVar2 = 0x18a;
+    format = "Error: Unexpected JSON type[%s], expected Boolean";
+    line = 0x18a;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
-               ,"bdJSONDeserializer::getBoolean",uVar2,pcVar3);
+               ,"bdJSONDeserializer::getBoolean",line,format);
   return false;
 }
 
 
 // 143574DD0  getString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:401)
 
-bool __thiscall bdJSONDeserializer::getString(bdJSONDeserializer *this,char *param_1,uint param_2)
+bool __thiscall bdJSONDeserializer::getString(bdJSONDeserializer *this,char *value,uint size)
 
 {
   int iVar1;
   char *pcVar2;
-  uint uVar3;
+  uint inputSz;
   
   if (this->m_type != BD_JSON_STRING) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -1740,16 +1733,16 @@ bool __thiscall bdJSONDeserializer::getString(bdJSONDeserializer *this,char *par
     return false;
   }
   pcVar2 = bdJSONUtility::skipString(this->m_ptr);
-  uVar3 = (int)pcVar2 + (-2 - *(int *)&this->m_ptr);
-  iVar1 = bdJSONUtility::deescapeString(this->m_ptr + 1,uVar3,(char *)0x0,0);
+  inputSz = (int)pcVar2 + (-2 - *(int *)&this->m_ptr);
+  iVar1 = bdJSONUtility::deescapeString(this->m_ptr + 1,inputSz,(char *)0x0,0);
   if (iVar1 == -1) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
                  ,"bdJSONDeserializer::getString",0x1a6,"Error: invalid escaped UTF-8 string");
   }
   else {
-    if (iVar1 < (int)param_2) {
-      bdJSONUtility::deescapeString(this->m_ptr + 1,uVar3,param_1,param_2);
+    if (iVar1 < (int)size) {
+      bdJSONUtility::deescapeString(this->m_ptr + 1,inputSz,value,size);
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -1763,8 +1756,7 @@ bool __thiscall bdJSONDeserializer::getString(bdJSONDeserializer *this,char *par
 
 // 143572B60  convertToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:436)
 
-bool __thiscall
-bdJSONDeserializer::convertToString(bdJSONDeserializer *this,char *param_1,uint param_2)
+bool __thiscall bdJSONDeserializer::convertToString(bdJSONDeserializer *this,char *value,uint size)
 
 {
   bool bVar1;
@@ -1772,7 +1764,7 @@ bdJSONDeserializer::convertToString(bdJSONDeserializer *this,char *param_1,uint 
   float local_res8 [2];
   
   if (this->m_type == BD_JSON_STRING) {
-    bVar1 = getString(this,param_1,param_2);
+    bVar1 = getString(this,value,size);
     return bVar1;
   }
   if (this->m_type == BD_JSON_NUMBER) {
@@ -1780,14 +1772,14 @@ bdJSONDeserializer::convertToString(bdJSONDeserializer *this,char *param_1,uint 
       bVar2 = getInt32(this,(int *)local_res8);
       bVar1 = false;
       if (bVar2) {
-        bdSnprintf(param_1,(ulonglong)param_2,"%d");
+        bdSnprintf(value,(ulonglong)size,"%d");
         return true;
       }
     }
     else {
       bVar1 = getFloat32(this,local_res8);
       if (bVar1) {
-        bdSnprintf(param_1,(ulonglong)param_2,"%f");
+        bdSnprintf(value,(ulonglong)size,"%f");
       }
     }
     return bVar1;
@@ -1814,7 +1806,7 @@ bool __thiscall bdJSONDeserializer::getNull(bdJSONDeserializer *this)
 
 // 143572C70  getArray  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:494)
 
-bool __thiscall bdJSONDeserializer::getArray(bdJSONDeserializer *this,bdJSONDeserializer *param_1)
+bool __thiscall bdJSONDeserializer::getArray(bdJSONDeserializer *this,bdJSONDeserializer *value)
 
 {
   char *pcVar1;
@@ -1833,14 +1825,14 @@ bool __thiscall bdJSONDeserializer::getArray(bdJSONDeserializer *this,bdJSONDese
     bVar5 = this->m_parsed;
     uVar6 = *(undefined2 *)&this->field_0x1a;
     uVar7 = this->m_count;
-    param_1->m_type = this->m_type;
-    *(undefined4 *)&param_1->field_0x4 = uVar3;
-    param_1->m_ptr = pcVar1;
-    param_1->m_end = pcVar2;
-    param_1->m_isFloatingPoint = bVar4;
-    param_1->m_parsed = bVar5;
-    *(undefined2 *)&param_1->field_0x1a = uVar6;
-    param_1->m_count = uVar7;
+    value->m_type = this->m_type;
+    *(undefined4 *)&value->field_0x4 = uVar3;
+    value->m_ptr = pcVar1;
+    value->m_end = pcVar2;
+    value->m_isFloatingPoint = bVar4;
+    value->m_parsed = bVar5;
+    *(undefined2 *)&value->field_0x1a = uVar6;
+    value->m_count = uVar7;
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -1853,7 +1845,7 @@ bool __thiscall bdJSONDeserializer::getArray(bdJSONDeserializer *this,bdJSONDese
 
 // 143574AF0  getObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:509)
 
-bool __thiscall bdJSONDeserializer::getObject(bdJSONDeserializer *this,bdJSONDeserializer *param_1)
+bool __thiscall bdJSONDeserializer::getObject(bdJSONDeserializer *this,bdJSONDeserializer *value)
 
 {
   char *pcVar1;
@@ -1872,14 +1864,14 @@ bool __thiscall bdJSONDeserializer::getObject(bdJSONDeserializer *this,bdJSONDes
     bVar5 = this->m_parsed;
     uVar6 = *(undefined2 *)&this->field_0x1a;
     uVar7 = this->m_count;
-    param_1->m_type = this->m_type;
-    *(undefined4 *)&param_1->field_0x4 = uVar3;
-    param_1->m_ptr = pcVar1;
-    param_1->m_end = pcVar2;
-    param_1->m_isFloatingPoint = bVar4;
-    param_1->m_parsed = bVar5;
-    *(undefined2 *)&param_1->field_0x1a = uVar6;
-    param_1->m_count = uVar7;
+    value->m_type = this->m_type;
+    *(undefined4 *)&value->field_0x4 = uVar3;
+    value->m_ptr = pcVar1;
+    value->m_end = pcVar2;
+    value->m_isFloatingPoint = bVar4;
+    value->m_parsed = bVar5;
+    *(undefined2 *)&value->field_0x1a = uVar6;
+    value->m_count = uVar7;
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
@@ -1968,7 +1960,7 @@ bool __thiscall bdJSONDeserializer::isArray(bdJSONDeserializer *this)
 
 bool __thiscall
 bdJSONDeserializer::getFieldByKey
-          (bdJSONDeserializer *this,char *param_1,bdJSONDeserializer *param_2,bool param_3)
+          (bdJSONDeserializer *this,char *key,bdJSONDeserializer *value,bool logErrors)
 
 {
   bool bVar1;
@@ -1978,7 +1970,7 @@ bdJSONDeserializer::getFieldByKey
   char *pcVar4;
   ulonglong _MaxCount;
   undefined1 auStackY_1a8 [32];
-  uint uVar5;
+  uint line;
   char local_158 [256];
   ulonglong local_58;
   
@@ -1992,10 +1984,10 @@ bdJSONDeserializer::getFieldByKey
   }
   local_158[0] = '\"';
   bVar1 = true;
-  iVar2 = bdJSONUtility::escapeString(param_1,local_158 + 1,0xfd,::BD_JSON_CONFIG.m_utf8Replace);
+  iVar2 = bdJSONUtility::escapeString(key,local_158 + 1,0xfd,::BD_JSON_CONFIG.m_utf8Replace);
   if (iVar2 == -1) {
     pcVar4 = "Error: Cannot escape key[%s], invalid UTF-8 detected";
-    uVar5 = 0x272;
+    line = 0x272;
   }
   else {
     if (0xff < iVar2 + 2U) {
@@ -2023,12 +2015,12 @@ bdJSONDeserializer::getFieldByKey
         if (iVar2 == 0) {
           pcVar4 = bdJSONUtility::skipWhitespace(pcVar4);
           _Str1 = (byte *)bdJSONUtility::skipSeparator(pcVar4,':');
-          bVar1 = parse((char *)_Str1,param_2);
+          bVar1 = parse((char *)_Str1,value);
           pbVar3 = (byte *)this->m_end;
           break;
         }
         pcVar4 = bdJSONUtility::skipSeparator(pcVar4,':');
-        pcVar4 = bdJSONUtility::skipValue(pcVar4,param_3);
+        pcVar4 = bdJSONUtility::skipValue(pcVar4,logErrors);
         _Str1 = (byte *)bdJSONUtility::skipSeparator(pcVar4,',');
         if (_Str1 != (byte *)0x0) {
           while ((*_Str1 < 0x21 && ((0x100002600U >> ((longlong)(char)*_Str1 & 0x3fU) & 1) != 0))) {
@@ -2041,15 +2033,15 @@ bdJSONDeserializer::getFieldByKey
         return bVar1;
       }
     }
-    if (!param_3) {
+    if (!logErrors) {
       return false;
     }
     pcVar4 = "Error: Cannot get field for key[%s]";
-    uVar5 = 0x264;
+    line = 0x264;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
-               ,"bdJSONDeserializer::getFieldByKey",uVar5,pcVar4);
+               ,"bdJSONDeserializer::getFieldByKey",line,pcVar4);
   return false;
 }
 
@@ -2058,8 +2050,7 @@ bdJSONDeserializer::getFieldByKey
 
 bool __thiscall
 bdJSONDeserializer::getFieldByIndex
-          (bdJSONDeserializer *this,uint param_1,char *param_2,uint param_3,
-          bdJSONDeserializer *param_4)
+          (bdJSONDeserializer *this,uint index,char *key,uint size,bdJSONDeserializer *value)
 
 {
   uint uVar1;
@@ -2077,20 +2068,20 @@ bdJSONDeserializer::getFieldByIndex
     bStack_18 = false;
     bStack_17 = false;
     uStack_14 = 0;
-    getChild(this,(bdJSONDeserializer *)local_30,param_2,param_3);
+    getChild(this,(bdJSONDeserializer *)local_30,key,size);
     while (bStack_17 != false) {
-      if (uVar1 == param_1) {
-        *(ulonglong *)param_4 = CONCAT44(local_30._4_4_,local_30._0_4_);
-        param_4->m_ptr = (char *)auStack_28._0_8_;
-        param_4->m_end = (char *)auStack_28._8_8_;
-        param_4->m_isFloatingPoint = bStack_18;
-        param_4->m_parsed = bStack_17;
-        *(undefined2 *)&param_4->field_0x1a = uStack_16;
-        param_4->m_count = uStack_14;
+      if (uVar1 == index) {
+        *(ulonglong *)value = CONCAT44(local_30._4_4_,local_30._0_4_);
+        value->m_ptr = (char *)auStack_28._0_8_;
+        value->m_end = (char *)auStack_28._8_8_;
+        value->m_isFloatingPoint = bStack_18;
+        value->m_parsed = bStack_17;
+        *(undefined2 *)&value->field_0x1a = uStack_16;
+        value->m_count = uStack_14;
         return true;
       }
       uVar1 = uVar1 + 1;
-      getNext((bdJSONDeserializer *)local_30,(bdJSONDeserializer *)local_30,param_2,param_3);
+      getNext((bdJSONDeserializer *)local_30,(bdJSONDeserializer *)local_30,key,size);
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
@@ -2109,7 +2100,7 @@ bdJSONDeserializer::getFieldByIndex
 
 // 143575940  hasKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:672)
 
-bool __thiscall bdJSONDeserializer::hasKey(bdJSONDeserializer *this,char *param_1)
+bool __thiscall bdJSONDeserializer::hasKey(bdJSONDeserializer *this,char *key)
 
 {
   bool bVar1;
@@ -2122,7 +2113,7 @@ bool __thiscall bdJSONDeserializer::hasKey(bdJSONDeserializer *this,char *param_
   local_18._0_1_ = false;
   local_18._1_1_ = false;
   local_14 = 0;
-  bVar1 = getFieldByKey(this,param_1,(bdJSONDeserializer *)local_30,false);
+  bVar1 = getFieldByKey(this,key,(bdJSONDeserializer *)local_30,false);
   return bVar1;
 }
 
@@ -2130,8 +2121,7 @@ bool __thiscall bdJSONDeserializer::hasKey(bdJSONDeserializer *this,char *param_
 // 143573540  getElementByIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:679)
 
 bool __thiscall
-bdJSONDeserializer::getElementByIndex
-          (bdJSONDeserializer *this,uint param_1,bdJSONDeserializer *param_2)
+bdJSONDeserializer::getElementByIndex(bdJSONDeserializer *this,uint index,bdJSONDeserializer *value)
 
 {
   bool bVar1;
@@ -2154,14 +2144,14 @@ bdJSONDeserializer::getElementByIndex
     local_60.m_count = 0;
     getChild(this,&local_60,(char *)0x0,0);
     while (local_60.m_parsed != false) {
-      if (uVar3 == param_1) {
-        *(ulonglong *)param_2 = CONCAT44(local_60._4_4_,local_60.m_type);
-        param_2->m_ptr = local_60.m_ptr;
-        param_2->m_end = local_60.m_end;
-        param_2->m_isFloatingPoint = local_60.m_isFloatingPoint;
-        param_2->m_parsed = local_60.m_parsed;
-        *(undefined2 *)&param_2->field_0x1a = local_60._26_2_;
-        param_2->m_count = local_60.m_count;
+      if (uVar3 == index) {
+        *(ulonglong *)value = CONCAT44(local_60._4_4_,local_60.m_type);
+        value->m_ptr = local_60.m_ptr;
+        value->m_end = local_60.m_end;
+        value->m_isFloatingPoint = local_60.m_isFloatingPoint;
+        value->m_parsed = local_60.m_parsed;
+        *(undefined2 *)&value->field_0x1a = local_60._26_2_;
+        value->m_count = local_60.m_count;
         return true;
       }
       uVar3 = uVar3 + 1;
@@ -2221,26 +2211,25 @@ bdJSONDeserializer::getElementByIndex
 // 143573330  getChild  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:711)
 
 bool __thiscall
-bdJSONDeserializer::getChild
-          (bdJSONDeserializer *this,bdJSONDeserializer *param_1,char *param_2,uint param_3)
+bdJSONDeserializer::getChild(bdJSONDeserializer *this,bdJSONDeserializer *value,char *key,uint size)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *pcVar2;
   undefined1 local_30 [16];
   char *pcStack_20;
   undefined2 local_18;
   uint local_14;
   
-  param_1->m_parsed = false;
+  value->m_parsed = false;
   if (this->m_type == BD_JSON_ARRAY) {
     if (this->m_count != 0) {
-      bVar1 = parse(this->m_ptr + 1,param_1);
+      bVar1 = parse(this->m_ptr + 1,value);
       return bVar1;
     }
-    pcVar3 = "Error: Cannot getChild() of Empty Array";
-    uVar2 = 0x2d2;
+    pcVar2 = "Error: Cannot getChild() of Empty Array";
+    line = 0x2d2;
   }
   else {
     if (this->m_type != BD_JSON_OBJECT) {
@@ -2257,25 +2246,24 @@ bdJSONDeserializer::getChild
       local_18._1_1_ = false;
       local_14 = 0;
       bVar1 = parse(this->m_ptr + 1,(bdJSONDeserializer *)local_30);
-      if ((local_30._0_4_ == BD_JSON_STRING) && (param_2 != (char *)0x0)) {
-        if ((!bVar1) || (bVar1 = getString((bdJSONDeserializer *)local_30,param_2,param_3), !bVar1))
-        {
+      if ((local_30._0_4_ == BD_JSON_STRING) && (key != (char *)0x0)) {
+        if ((!bVar1) || (bVar1 = getString((bdJSONDeserializer *)local_30,key,size), !bVar1)) {
           return false;
         }
       }
       else if (!bVar1) {
         return bVar1;
       }
-      pcVar3 = bdJSONUtility::skipSeparator(pcStack_20,':');
-      bVar1 = parse(pcVar3,param_1);
+      pcVar2 = bdJSONUtility::skipSeparator(pcStack_20,':');
+      bVar1 = parse(pcVar2,value);
       return bVar1;
     }
-    pcVar3 = "Error: Cannot getChild() of Empty Object";
-    uVar2 = 0x2e7;
+    pcVar2 = "Error: Cannot getChild() of Empty Object";
+    line = 0x2e7;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
-               ,"bdJSONDeserializer::getChild",uVar2,pcVar3);
+               ,"bdJSONDeserializer::getChild",line,pcVar2);
   return false;
 }
 
@@ -2283,8 +2271,7 @@ bdJSONDeserializer::getChild
 // 143574840  getNext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:756)
 
 bool __thiscall
-bdJSONDeserializer::getNext
-          (bdJSONDeserializer *this,bdJSONDeserializer *param_1,char *param_2,uint param_3)
+bdJSONDeserializer::getNext(bdJSONDeserializer *this,bdJSONDeserializer *value,char *key,uint size)
 
 {
   bool bVar1;
@@ -2295,7 +2282,7 @@ bdJSONDeserializer::getNext
   undefined2 uStack_16;
   uint uStack_14;
   
-  param_1->m_parsed = false;
+  value->m_parsed = false;
   pbVar2 = (byte *)this->m_end;
   if (pbVar2 != (byte *)0x0) {
     while ((*pbVar2 < 0x21 && ((0x100002600U >> ((longlong)(char)*pbVar2 & 0x3fU) & 1) != 0))) {
@@ -2317,20 +2304,20 @@ bdJSONDeserializer::getNext
         }
       }
       if (*pbVar2 == 0x3a) {
-        if (param_2 != (char *)0x0) {
-          getString((bdJSONDeserializer *)local_30,param_2,param_3);
+        if (key != (char *)0x0) {
+          getString((bdJSONDeserializer *)local_30,key,size);
         }
         bVar1 = parse((char *)(pbVar2 + 1),(bdJSONDeserializer *)local_30);
       }
     }
     if (bVar1 != false) {
-      *(ulonglong *)param_1 = CONCAT44(local_30._4_4_,local_30._0_4_);
-      param_1->m_ptr = (char *)local_30._8_8_;
-      param_1->m_end = (char *)pbStack_20;
-      param_1->m_isFloatingPoint = (bool)(char)uStack_18;
-      param_1->m_parsed = (bool)SUB21(uStack_18,1);
-      *(undefined2 *)&param_1->field_0x1a = uStack_16;
-      param_1->m_count = uStack_14;
+      *(ulonglong *)value = CONCAT44(local_30._4_4_,local_30._0_4_);
+      value->m_ptr = (char *)local_30._8_8_;
+      value->m_end = (char *)pbStack_20;
+      value->m_isFloatingPoint = (bool)(char)uStack_18;
+      value->m_parsed = (bool)SUB21(uStack_18,1);
+      *(undefined2 *)&value->field_0x1a = uStack_16;
+      value->m_count = uStack_14;
     }
   }
   else {
@@ -2344,16 +2331,16 @@ bdJSONDeserializer::getNext
 
 bool __thiscall
 bdJSONDeserializer::checkStringToNumericValueError
-          (bdJSONDeserializer *this,char *param_1,char *param_2,char *param_3)
+          (bdJSONDeserializer *this,char *ptr,char *endptr,char *typeName)
 
 {
   int *piVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
-  if (param_2 == param_1) {
-    pcVar3 = "Error: Unable to read %s from[%s]";
-    uVar2 = 0x31b;
+  if (endptr == ptr) {
+    format = "Error: Unable to read %s from[%s]";
+    line = 0x31b;
   }
   else {
     piVar1 = _errno();
@@ -2362,51 +2349,51 @@ bdJSONDeserializer::checkStringToNumericValueError
     }
     piVar1 = _errno();
     *piVar1 = 0;
-    pcVar3 = "Error: Value out of range for %s from[%s]";
-    uVar2 = 0x321;
+    format = "Error: Value out of range for %s from[%s]";
+    line = 0x321;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
-               ,"bdJSONDeserializer::checkStringToNumericValueError",uVar2,pcVar3);
+               ,"bdJSONDeserializer::checkStringToNumericValueError",line,format);
   return false;
 }
 
 
 // 143575A60  parse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:808)
 
-bool __cdecl bdJSONDeserializer::parse(char *param_1,bdJSONDeserializer *param_2)
+bool __cdecl bdJSONDeserializer::parse(char *pos,bdJSONDeserializer *value)
 
 {
   byte bVar1;
   bool bVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *pcVar3;
   
   bVar2 = false;
-  if (param_1 == (char *)0x0) {
+  if (pos == (char *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
                  ,"bdJSONDeserializer::parse",0x36e,"Error: No data found");
     goto LAB_143575c3c;
   }
   while( true ) {
-    bVar1 = *param_1;
+    bVar1 = *pos;
     if ((0x20 < bVar1) || ((0x100002600U >> ((ulonglong)bVar1 & 0x3f) & 1) == 0)) break;
-    param_1 = param_1 + 1;
+    pos = pos + 1;
   }
   switch(bVar1) {
   case 0x22:
-    param_2->m_type = BD_JSON_STRING;
-    param_2->m_ptr = param_1;
-    pcVar4 = bdJSONUtility::skipString(param_1);
+    value->m_type = BD_JSON_STRING;
+    value->m_ptr = pos;
+    pcVar3 = bdJSONUtility::skipString(pos);
     goto LAB_143575b7d;
   default:
-    pcVar4 = "Error: Invalid JSON token[%c] found";
-    uVar3 = 0x368;
+    pcVar3 = "Error: Invalid JSON token[%c] found";
+    line = 0x368;
 LAB_143575bd0:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONDeserializer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsondeserializer.cpp"
-                 ,"bdJSONDeserializer::parse",uVar3,pcVar4);
+                 ,"bdJSONDeserializer::parse",line,pcVar3);
     break;
   case 0x2d:
   case 0x30:
@@ -2419,59 +2406,58 @@ LAB_143575bd0:
   case 0x37:
   case 0x38:
   case 0x39:
-    param_2->m_type = BD_JSON_NUMBER;
-    param_2->m_ptr = param_1;
-    pcVar4 = bdJSONUtility::skipNumber(param_1,&param_2->m_isFloatingPoint);
-    param_2->m_end = pcVar4;
+    value->m_type = BD_JSON_NUMBER;
+    value->m_ptr = pos;
+    pcVar3 = bdJSONUtility::skipNumber(pos,&value->m_isFloatingPoint);
+    value->m_end = pcVar3;
     bVar2 = true;
-    param_2->m_count = 1;
+    value->m_count = 1;
     break;
   case 0x5b:
-    param_2->m_type = BD_JSON_ARRAY;
-    param_2->m_ptr = param_1;
-    pcVar4 = bdJSONUtility::skipArray(param_1,&param_2->m_count);
-    param_2->m_end = pcVar4;
+    value->m_type = BD_JSON_ARRAY;
+    value->m_ptr = pos;
+    pcVar3 = bdJSONUtility::skipArray(pos,&value->m_count);
+    value->m_end = pcVar3;
     bVar2 = true;
-    param_2->m_isFloatingPoint = false;
+    value->m_isFloatingPoint = false;
     break;
   case 0x66:
   case 0x6e:
   case 0x74:
-    if ((*(int *)param_1 == 0x65757274) || ((*(int *)param_1 == 0x736c6166 && (param_1[4] == 'e'))))
-    {
-      param_2->m_type = BD_JSON_BOOLEAN;
+    if ((*(int *)pos == 0x65757274) || ((*(int *)pos == 0x736c6166 && (pos[4] == 'e')))) {
+      value->m_type = BD_JSON_BOOLEAN;
     }
     else {
-      if (*(int *)param_1 != 0x6c6c756e) {
-        pcVar4 = "Error: Encounterd invalid JSON literal[%s]";
-        uVar3 = 0x364;
+      if (*(int *)pos != 0x6c6c756e) {
+        pcVar3 = "Error: Encounterd invalid JSON literal[%s]";
+        line = 0x364;
         goto LAB_143575bd0;
       }
-      param_2->m_type = BD_JSON_NULL;
+      value->m_type = BD_JSON_NULL;
     }
-    param_2->m_ptr = param_1;
-    pcVar4 = bdJSONUtility::skipLiteral(param_1);
+    value->m_ptr = pos;
+    pcVar3 = bdJSONUtility::skipLiteral(pos);
 LAB_143575b7d:
-    param_2->m_isFloatingPoint = false;
+    value->m_isFloatingPoint = false;
     bVar2 = true;
-    param_2->m_end = pcVar4;
-    param_2->m_count = 1;
+    value->m_end = pcVar3;
+    value->m_count = 1;
     break;
   case 0x7b:
-    param_2->m_type = BD_JSON_OBJECT;
-    param_2->m_ptr = param_1;
-    pcVar4 = bdJSONUtility::skipObject(param_1,&param_2->m_count);
-    param_2->m_end = pcVar4;
+    value->m_type = BD_JSON_OBJECT;
+    value->m_ptr = pos;
+    pcVar3 = bdJSONUtility::skipObject(pos,&value->m_count);
+    value->m_end = pcVar3;
     bVar2 = true;
-    param_2->m_isFloatingPoint = false;
+    value->m_isFloatingPoint = false;
   }
 LAB_143575c3c:
-  param_2->m_parsed = bVar2;
+  value->m_parsed = bVar2;
   if (bVar2 == false) {
-    param_2->m_type = BD_JSON_NULL;
-    param_2->m_ptr = (char *)0x0;
-    param_2->m_end = (char *)0x0;
-    param_2->m_isFloatingPoint = false;
+    value->m_type = BD_JSON_NULL;
+    value->m_ptr = (char *)0x0;
+    value->m_end = (char *)0x0;
+    value->m_isFloatingPoint = false;
   }
   return bVar2;
 }
@@ -2480,13 +2466,13 @@ LAB_143575c3c:
 // 1435727E0  strToNumber<signed_char>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:897)
 
 schar __thiscall
-bdJSONDeserializer::strToNumber<signed_char>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<signed_char>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   long lVar1;
   int *piVar2;
   
-  lVar1 = strtol(param_1,param_2,10);
+  lVar1 = strtol(ptr,endptr,10);
   if (0x7f < lVar1) {
     piVar2 = _errno();
     *piVar2 = 0x22;
@@ -2513,14 +2499,13 @@ char * __thiscall bdJSONDeserializer::getTypename<signed_char>(bdJSONDeserialize
 // 143572850  strToNumber<unsigned_char>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:906)
 
 uchar __thiscall
-bdJSONDeserializer::strToNumber<unsigned_char>
-          (bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<unsigned_char>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   ulong uVar1;
   int *piVar2;
   
-  uVar1 = strtoul(param_1,param_2,10);
+  uVar1 = strtoul(ptr,endptr,10);
   if (0xff < uVar1) {
     piVar2 = _errno();
     *piVar2 = 0x22;
@@ -2542,14 +2527,14 @@ char * __thiscall bdJSONDeserializer::getTypename<unsigned_char>(bdJSONDeseriali
 // 1435728A0  strToNumber<short>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:915)
 
 short __thiscall
-bdJSONDeserializer::strToNumber<short>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<short>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   uint uVar1;
   int *piVar2;
   uint uVar3;
   
-  uVar1 = strtol(param_1,param_2,10);
+  uVar1 = strtol(ptr,endptr,10);
   uVar3 = 0x7fff;
   if ((0x7fff < (int)uVar1) || (uVar3 = 0xffff8000, (int)uVar1 < -0x8000)) {
     piVar2 = _errno();
@@ -2572,14 +2557,13 @@ char * __thiscall bdJSONDeserializer::getTypename<short>(bdJSONDeserializer *thi
 // 143572900  strToNumber<unsigned_short>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:936)
 
 ushort __thiscall
-bdJSONDeserializer::strToNumber<unsigned_short>
-          (bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<unsigned_short>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   ulong uVar1;
   int *piVar2;
   
-  uVar1 = strtoul(param_1,param_2,10);
+  uVar1 = strtoul(ptr,endptr,10);
   if (0xffff < uVar1) {
     piVar2 = _errno();
     *piVar2 = 0x22;
@@ -2601,14 +2585,14 @@ char * __thiscall bdJSONDeserializer::getTypename<unsigned_short>(bdJSONDeserial
 // 143572950  strToNumber<int>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:952)
 
 int __thiscall
-bdJSONDeserializer::strToNumber<int>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<int>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   long lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014357295f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = strtol(param_1,param_2,10);
+  lVar1 = strtol(ptr,endptr,10);
   return lVar1;
 }
 
@@ -2625,14 +2609,14 @@ char * __thiscall bdJSONDeserializer::getTypename<int>(bdJSONDeserializer *this)
 // 143572970  strToNumber<unsigned_int>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:961)
 
 uint __thiscall
-bdJSONDeserializer::strToNumber<unsigned_int>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<unsigned_int>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   ulong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014357297f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = strtoul(param_1,param_2,10);
+  uVar1 = strtoul(ptr,endptr,10);
   return uVar1;
 }
 
@@ -2649,14 +2633,14 @@ char * __thiscall bdJSONDeserializer::getTypename<unsigned_int>(bdJSONDeserializ
 // 1435729C0  strToNumber<__int64>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:970)
 
 long64 __thiscall
-bdJSONDeserializer::strToNumber<__int64>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<__int64>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   longlong lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001435729cf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = _strtoi64(param_1,param_2,10);
+  lVar1 = _strtoi64(ptr,endptr,10);
   return lVar1;
 }
 
@@ -2673,15 +2657,14 @@ char * __thiscall bdJSONDeserializer::getTypename<__int64>(bdJSONDeserializer *t
 // 1435729E0  strToNumber<unsigned___int64>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:979)
 
 ulong64 __thiscall
-bdJSONDeserializer::strToNumber<unsigned___int64>
-          (bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<unsigned___int64>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   ulonglong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001435729ef. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = _strtoui64(param_1,param_2,10);
+  uVar1 = _strtoui64(ptr,endptr,10);
   return uVar1;
 }
 
@@ -2698,12 +2681,12 @@ char * __thiscall bdJSONDeserializer::getTypename<unsigned___int64>(bdJSONDeseri
 // 143572990  strToNumber<float>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:988)
 
 float __thiscall
-bdJSONDeserializer::strToNumber<float>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<float>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   double dVar1;
   
-  dVar1 = strtod(param_1,param_2);
+  dVar1 = strtod(ptr,endptr);
   return (float)dVar1;
 }
 
@@ -2720,14 +2703,14 @@ char * __thiscall bdJSONDeserializer::getTypename<float>(bdJSONDeserializer *thi
 // 1435729B0  strToNumber<double>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsondeserializer.cpp:997)
 
 double __thiscall
-bdJSONDeserializer::strToNumber<double>(bdJSONDeserializer *this,char *param_1,char **param_2)
+bdJSONDeserializer::strToNumber<double>(bdJSONDeserializer *this,char *ptr,char **endptr)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001435729b6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = strtod(param_1,param_2);
+  dVar1 = strtod(ptr,endptr);
   return dVar1;
 }
 

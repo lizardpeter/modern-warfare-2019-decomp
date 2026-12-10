@@ -15,42 +15,42 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_Open__(voi
 
 // 142638050  LUI_LuaCall_LUILeaderboardsPackage_Open  (lui_mp/lui_cod_leaderboards.cpp:29)
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Open(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Open(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *name;
+  char *leaderboardFilter;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
+    luaL_error(luaVM,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
+    luaL_error(luaVM,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
+    luaL_error(luaVM,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
   }
-  iVar1 = lua_type(param_1,3);
+  iVar1 = lua_type(luaVM,3);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
+    luaL_error(luaVM,"USAGE: Leaderboards.Open( file, duration, isVirtual )");
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  iVar1 = lua_toboolean(param_1,3);
-  LB_OpenLeaderboardExt(pcVar2,pcVar3,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  name = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  leaderboardFilter = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  iVar1 = lua_toboolean(luaVM,3);
+  LB_OpenLeaderboardExt(name,leaderboardFilter,iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -87,17 +87,17 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_Clear__(vo
 
 // 142637AD0  LUI_LuaCall_LUILeaderboardsPackage_Clear  (lui_mp/lui_cod_leaderboards.cpp:52)
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Clear(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Clear(lua_State *luaVM)
 
 {
   int iVar1;
   
   LB_ClearLeaderboard();
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -123,17 +123,17 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_GetNumRows
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetNumRows(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetNumRows(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushinteger(param_1,(longlong)(int)lbGlob.leaderboard.userStats.displayableRows);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)(int)lbGlob.leaderboard.userStats.displayableRows);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -161,68 +161,68 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_GetRowData
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetRowData(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetRowData(lua_State *luaVM)
 
 {
   LeaderboardDef *pLVar1;
   bool bVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  char *pcVar5;
-  longlong lVar6;
-  int iVar7;
-  LbColumnDef *pLVar8;
-  double dVar9;
+  LocalClientNum_t localClientNum;
+  char *pcVar4;
+  longlong lVar5;
+  int iVar6;
+  LbColumnDef *lbColDef;
+  double dVar7;
   XUID local_res10;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
   }
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(luaVM,2);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetRowData( controllerIndex, rowIndex )");
   }
-  dVar9 = lua_tonumber(param_1,1);
-  LVar4 = CL_Mgr_GetClientFromController((int)dVar9);
-  iVar3 = lui_tointeger32(param_1,2);
+  dVar7 = lua_tonumber(luaVM,1);
+  localClientNum = CL_Mgr_GetClientFromController((int)dVar7);
+  iVar3 = lui_tointeger32(luaVM,2);
   pLVar1 = lbGlob.leaderboard.lbDef;
   if (lbGlob.leaderboard.lbDef != (LeaderboardDef *)0x0) {
-    lua_createtable(param_1,0,0);
-    iVar7 = 0;
+    lua_createtable(luaVM,0,0);
+    iVar6 = 0;
     if (0 < pLVar1->columnCount) {
-      lVar6 = 0;
+      lVar5 = 0;
       do {
-        pLVar8 = (LbColumnDef *)((longlong)&pLVar1->columns->name + lVar6);
-        pcVar5 = LB_FeederItemText_Platform(LVar4,iVar3,pLVar8);
-        if (pcVar5 != (char *)0x0) {
-          LUI_SetTableString(pLVar8->name,pcVar5,param_1);
+        lbColDef = (LbColumnDef *)((longlong)&pLVar1->columns->name + lVar5);
+        pcVar4 = LB_FeederItemText_Platform(localClientNum,iVar3,lbColDef);
+        if (pcVar4 != (char *)0x0) {
+          LUI_SetTableString(lbColDef->name,pcVar4,luaVM);
         }
-        iVar7 = iVar7 + 1;
-        lVar6 = lVar6 + 0x38;
-      } while (iVar7 < pLVar1->columnCount);
+        iVar6 = iVar6 + 1;
+        lVar5 = lVar5 + 0x38;
+      } while (iVar6 < pLVar1->columnCount);
     }
-    LUI_SetTableBool("isMyPlayer",lbGlob.leaderboard.userRow == iVar3,param_1);
+    LUI_SetTableBool("isMyPlayer",lbGlob.leaderboard.userRow == iVar3,luaVM);
     XUID::XUID(&local_res10);
-    bVar2 = LB_GetUserForRow((int)dVar9,iVar3,&local_res10);
+    bVar2 = LB_GetUserForRow((int)dVar7,iVar3,&local_res10);
     if (bVar2) {
-      pcVar5 = XUID::ToString(&local_res10);
-      LUI_SetTableString("xuid",pcVar5,param_1);
+      pcVar4 = XUID::ToString(&local_res10);
+      LUI_SetTableString("xuid",pcVar4,luaVM);
     }
-    iVar3 = lua_gettop(param_1);
+    iVar3 = lua_gettop(luaVM);
     if (0 < iVar3) {
       return 1;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -252,29 +252,29 @@ _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_AddVisiblePlayersToPlay
 // 142637A10  LUI_LuaCall_LUILeaderboardsPackage_AddVisiblePlayersToPlayercardDownloadCache  (lui_mp/lui_cod_leaderboards.cpp:131)
 
 int __cdecl
-LUI_LuaCall_LUILeaderboardsPackage_AddVisiblePlayersToPlayercardDownloadCache(lua_State *param_1)
+LUI_LuaCall_LUILeaderboardsPackage_AddVisiblePlayersToPlayercardDownloadCache(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetRowData( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetRowData( controllerIndex )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetRowData( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetRowData( controllerIndex )");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   LB_AddVisibleRowsToPlayerCardCache((int)dVar2);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -301,57 +301,57 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_GetPlayerR
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetPlayerRowData(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetPlayerRowData(lua_State *luaVM)
 
 {
   LeaderboardDef *pLVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
-  longlong lVar5;
-  LbColumnDef *pLVar6;
-  double dVar7;
+  LocalClientNum_t localClientNum;
+  char *value;
+  longlong lVar3;
+  LbColumnDef *lbColDef;
+  double dVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetPlayerRowData( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetPlayerRowData( controllerIndex )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetPlayerRowData( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetPlayerRowData( controllerIndex )");
   }
-  dVar7 = lua_tonumber(param_1,1);
-  LVar3 = CL_Mgr_GetClientFromController((int)dVar7);
+  dVar4 = lua_tonumber(luaVM,1);
+  localClientNum = CL_Mgr_GetClientFromController((int)dVar4);
   pLVar1 = lbGlob.leaderboard.lbDef;
   if (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_leaderboards.cpp",0xa0
                        ,ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   iVar2 = 0;
   if (0 < pLVar1->columnCount) {
-    lVar5 = 0;
+    lVar3 = 0;
     do {
-      pLVar6 = (LbColumnDef *)((longlong)&pLVar1->columns->name + lVar5);
-      pcVar4 = LB_FeederItemText_Player(LVar3,pLVar6);
-      if (pcVar4 != (char *)0x0) {
-        LUI_SetTableString(pLVar6->name,pcVar4,param_1);
+      lbColDef = (LbColumnDef *)((longlong)&pLVar1->columns->name + lVar3);
+      value = LB_FeederItemText_Player(localClientNum,lbColDef);
+      if (value != (char *)0x0) {
+        LUI_SetTableString(lbColDef->name,value,luaVM);
       }
       iVar2 = iVar2 + 1;
-      lVar5 = lVar5 + 0x38;
+      lVar3 = lVar3 + 0x38;
     } while (iVar2 < pLVar1->columnCount);
   }
-  LUI_SetTableBool("isMyPlayer",true,param_1);
-  iVar2 = lua_gettop(param_1);
+  LUI_SetTableBool("isMyPlayer",true,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -375,30 +375,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_GetPlayerR
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetPlayerRowIndex(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_GetPlayerRowIndex(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Leaderboards.GetPlayerRowIndex()");
+    luaL_error(luaVM,"USAGE: Leaderboards.GetPlayerRowIndex()");
   }
   bVar3 = -1 < lbGlob.leaderboard.userRow;
   if (bVar3) {
-    lua_pushinteger(param_1,(longlong)lbGlob.leaderboard.userRow);
+    lua_pushinteger(luaVM,(longlong)lbGlob.leaderboard.userRow);
   }
   uVar2 = (uint)bVar3;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar2 <= iVar1) {
     return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -423,78 +423,78 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUILeaderboardsPackage_Scroll__(v
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Scroll(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Scroll(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  uint uVar7;
-  bool bVar8;
-  double dVar9;
+  LocalClientNum_t localClientNum;
+  int from;
+  int to;
+  int iVar3;
+  uint uVar4;
+  bool bVar5;
+  double dVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Leaderboards.Scroll( controllerIndex, filter, fromRow, toRow, isPlatformOnly )"
               );
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Leaderboards.Scroll( controllerIndex, filter, fromRow, toRow, isPlatformOnly )"
               );
   }
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,4);
+    iVar2 = lua_isnumber(luaVM,4);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "USAGE: Leaderboards.Scroll( controllerIndex, filter, fromRow, toRow, isPlatformOnly )"
                 );
     }
-    iVar2 = lua_type(param_1,5);
+    iVar2 = lua_type(luaVM,5);
     if (iVar2 == 1) {
-      bVar8 = lbGlob.leaderboard.isUpdating == false;
-      if (bVar8) {
-        dVar9 = lua_tonumber(param_1,1);
-        LVar3 = CL_Mgr_GetClientFromController((int)dVar9);
-        iVar2 = lui_tointeger32(param_1,2);
-        iVar4 = lui_tointeger32(param_1,3);
-        iVar5 = lui_tointeger32(param_1,4);
-        iVar6 = lua_toboolean(param_1,5);
-        bVar1 = LB_UpdateLeaderboard(LVar3,iVar2,iVar4,iVar5,iVar6 != 0);
-        lua_pushboolean(param_1,(uint)bVar1);
+      bVar5 = lbGlob.leaderboard.isUpdating == false;
+      if (bVar5) {
+        dVar6 = lua_tonumber(luaVM,1);
+        localClientNum = CL_Mgr_GetClientFromController((int)dVar6);
+        iVar2 = lui_tointeger32(luaVM,2);
+        from = lui_tointeger32(luaVM,3);
+        to = lui_tointeger32(luaVM,4);
+        iVar3 = lua_toboolean(luaVM,5);
+        bVar1 = LB_UpdateLeaderboard(localClientNum,iVar2,from,to,iVar3 != 0);
+        lua_pushboolean(luaVM,(uint)bVar1);
       }
-      uVar7 = (uint)bVar8;
-      iVar2 = lua_gettop(param_1);
-      if ((int)uVar7 <= iVar2) {
-        return uVar7;
+      uVar4 = (uint)bVar5;
+      iVar2 = lua_gettop(luaVM);
+      if ((int)uVar4 <= iVar2) {
+        return uVar4;
       }
-      lua_gettop(param_1);
+      lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                 );
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Leaderboards.Scroll( controllerIndex, filter, fromRow, toRow, isPlatformOnly )"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Leaderboards.Scroll( controllerIndex, filter, fromRow, toRow, isPlatformOnly )"
             );
 }
@@ -503,30 +503,30 @@ int __cdecl LUI_LuaCall_LUILeaderboardsPackage_Scroll(lua_State *param_1)
 // 1426378A0  LUI_CoD_RegisterLeaderboardsFunctions  (lui_mp/lui_cod_leaderboards.cpp:239)
 // global list 154c3c7d8 HighGlobal LUIMethod<LUILeaderboardsPackage> * (8)
 
-void __cdecl LUI_CoD_RegisterLeaderboardsFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterLeaderboardsFunctions(lua_State *luaVM)
 
 {
   LUIMethod<LUILeaderboardsPackage> *pLVar1;
   int iVar2;
   
-  lua_getfield(param_1,-0x2712,"Leaderboards");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,-0x2712,"Leaderboards");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
-    lua_createtable(param_1,0,0);
-    lua_setfield(param_1,-0x2712,"Leaderboards");
-    lua_getfield(param_1,-0x2712,"Leaderboards");
+    lua_settop(luaVM,-2);
+    lua_createtable(luaVM,0,0);
+    lua_setfield(luaVM,-0x2712,"Leaderboards");
+    lua_getfield(luaVM,-0x2712,"Leaderboards");
   }
-  iVar2 = lua_type(param_1,-1);
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 5) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     for (pLVar1 = LUIMethod<LUILeaderboardsPackage>::list;
         pLVar1 != (LUIMethod<LUILeaderboardsPackage> *)0x0; pLVar1 = pLVar1->next) {
-      lua_pushstring(param_1,pLVar1->name);
-      lua_pushcclosure(param_1,pLVar1->func,0);
-      lua_settable(param_1,iVar2);
+      lua_pushstring(luaVM,pLVar1->name);
+      lua_pushcclosure(luaVM,pLVar1->func,0);
+      lua_settable(luaVM,iVar2);
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return;
   }
                     /* WARNING: Subroutine does not return */

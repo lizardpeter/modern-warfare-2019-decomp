@@ -2,10 +2,10 @@
 
 // 1437B4850  _char_to_int  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/generalizedtime/der_decode_generalizedtime.c:20)
 
-int __cdecl _char_to_int(uchar param_1)
+int __cdecl _char_to_int(uchar x)
 
 {
-  switch(param_1) {
+  switch(x) {
   case '0':
     return 0;
   case '1':
@@ -37,7 +37,7 @@ int __cdecl _char_to_int(uchar param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_generalizedtime *param_3)
+int __cdecl der_decode_generalizedtime(uchar *in,ulong *inlen,ltc_generalizedtime *out)
 
 {
   uint uVar1;
@@ -69,13 +69,13 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  if (((1 < *param_2) && (bVar2 = param_1[1], bVar2 < 0x20)) && (bVar2 + 2 <= *param_2)) {
+  if (((1 < *inlen) && (bVar2 = in[1], bVar2 < 0x20)) && (bVar2 + 2 <= *inlen)) {
     uVar7 = 0;
     uVar6 = 0;
     uVar9 = uVar7;
     if (bVar2 != 0) {
       do {
-        iVar3 = der_ia5_value_decode((uint)param_1[(int)uVar9 + 2]);
+        iVar3 = der_ia5_value_decode((uint)in[(int)uVar9 + 2]);
         if (0x2f < iVar3 - 0x2bU) {
           return 7;
         }
@@ -85,9 +85,9 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
         uVar6 = (int)uVar9 + 1;
         (&local_58)[uVar9] = (byte)iVar3;
         uVar9 = (ulonglong)uVar6;
-      } while (uVar6 < param_1[1]);
+      } while (uVar6 < in[1]);
     }
-    *param_2 = uVar6 + 2;
+    *inlen = uVar6 + 2;
     if (0xe < uVar6) {
       iVar3 = _char_to_int(local_58);
       iVar3 = iVar3 * 5;
@@ -97,40 +97,40 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
       iVar3 = (iVar4 + iVar3 * 2) * 5;
       iVar4 = _char_to_int(local_55);
       uVar6 = iVar4 + iVar3 * 2;
-      param_3->YYYY = uVar6;
+      out->YYYY = uVar6;
       if (uVar6 < 10000) {
         iVar3 = _char_to_int(local_54);
         iVar3 = iVar3 * 5;
         iVar4 = _char_to_int(local_53);
         uVar6 = iVar4 + iVar3 * 2;
-        param_3->MM = uVar6;
+        out->MM = uVar6;
         if (uVar6 < 0xd) {
           iVar3 = _char_to_int(local_52);
           iVar3 = iVar3 * 5;
           iVar4 = _char_to_int(local_51);
           uVar6 = iVar4 + iVar3 * 2;
-          param_3->DD = uVar6;
+          out->DD = uVar6;
           if (uVar6 < 0x20) {
             iVar3 = _char_to_int(local_50);
             iVar3 = iVar3 * 5;
             iVar4 = _char_to_int(local_4f);
             uVar6 = iVar4 + iVar3 * 2;
-            param_3->hh = uVar6;
+            out->hh = uVar6;
             if (uVar6 < 0x18) {
               iVar3 = _char_to_int(local_4e);
               iVar3 = iVar3 * 5;
               iVar4 = _char_to_int(local_4d);
               uVar6 = iVar4 + iVar3 * 2;
-              param_3->mm = uVar6;
+              out->mm = uVar6;
               if (uVar6 < 0x3c) {
                 iVar3 = _char_to_int(local_4c);
                 iVar3 = iVar3 * 5;
                 iVar4 = _char_to_int(local_4b);
                 uVar6 = iVar4 + iVar3 * 2;
-                param_3->ss = uVar6;
+                out->ss = uVar6;
                 if (uVar6 < 0x3c) {
                   uVar9 = 0xe;
-                  param_3->fs = 0;
+                  out->fs = 0;
                   if (local_4a != 'Z') {
                     if (local_4a == '.') {
                       uVar5 = (ulonglong)uStack_49;
@@ -145,7 +145,7 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
                         }
                         iVar3 = _char_to_int((byte)uVar5);
                         uVar1 = iVar3 + uVar6 * 10;
-                        param_3->fs = uVar1;
+                        out->fs = uVar1;
                         if (uVar1 < uVar6) {
                           return 0x13;
                         }
@@ -161,11 +161,11 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
                         return 7;
                       }
                       uVar7 = (ulonglong)((int)uVar9 + 1);
-                      param_3->off_dir = (uint)(bVar2 != 0x2b);
+                      out->off_dir = (uint)(bVar2 != 0x2b);
                       iVar3 = _char_to_int((&local_58)[(int)uVar9 + 2]);
                       iVar4 = _char_to_int((&local_58)[uVar7]);
                       uVar6 = iVar3 + iVar4 * 10;
-                      param_3->off_hh = uVar6;
+                      out->off_hh = uVar6;
                       if (0x17 < uVar6) {
                         return 7;
                       }
@@ -173,7 +173,7 @@ int __cdecl der_decode_generalizedtime(uchar *param_1,ulong *param_2,ltc_general
                       iVar3 = _char_to_int((&local_58)[(int)uVar7 + 3]);
                       iVar4 = _char_to_int((&local_58)[uVar9]);
                       uVar6 = iVar3 + iVar4 * 10;
-                      param_3->off_mm = uVar6;
+                      out->off_mm = uVar6;
                       if (0x3b < uVar6) {
                         return 7;
                       }

@@ -2,29 +2,29 @@
 
 // 1436B8940  bdPagingToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdpagingtoken.cpp:15)
 
-bdPagingToken * __thiscall bdPagingToken::bdPagingToken(bdPagingToken *this,uint param_1)
+bdPagingToken * __thiscall bdPagingToken::bdPagingToken(bdPagingToken *this,uint numResultsPerPage)
 
 {
   bdTaskResultProcessor::bdTaskResultProcessor((bdTaskResultProcessor *)this);
   this->_padding_ = (longlong)&_vftable_;
   this->m_status = BD_NOT_STARTED;
   bdSecurityID::bdSecurityID(&this->m_sessionID);
-  this->m_numResultsPerPage = param_1;
+  this->m_numResultsPerPage = numResultsPerPage;
   return this;
 }
 
 
 // 1436B88C0  bdPagingToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdpagingtoken.cpp:19)
 
-bdPagingToken * __thiscall bdPagingToken::bdPagingToken(bdPagingToken *this,bdPagingToken *param_1)
+bdPagingToken * __thiscall bdPagingToken::bdPagingToken(bdPagingToken *this,bdPagingToken *other)
 
 {
   bdTaskResultProcessor::bdTaskResultProcessor((bdTaskResultProcessor *)this);
   this->_padding_ = (longlong)&_vftable_;
   bdSecurityID::bdSecurityID(&this->m_sessionID);
-  *(undefined8 *)(this->m_sessionID).ab = *(undefined8 *)(param_1->m_sessionID).ab;
-  this->m_status = param_1->m_status;
-  this->m_numResultsPerPage = param_1->m_numResultsPerPage;
+  *(undefined8 *)(this->m_sessionID).ab = *(undefined8 *)(other->m_sessionID).ab;
+  this->m_status = other->m_status;
+  this->m_numResultsPerPage = other->m_numResultsPerPage;
   return this;
 }
 
@@ -73,7 +73,8 @@ bdSecurityID * __thiscall bdPagingToken::getSessionID(bdPagingToken *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdPagingToken::processResult(bdPagingToken *this,bdTaskResult *param_1,uint param_2)
+bool __thiscall
+bdPagingToken::processResult(bdPagingToken *this,bdTaskResult *lastResultSet,uint numResults)
 
 {
   bool bVar1;
@@ -89,16 +90,16 @@ bool __thiscall bdPagingToken::processResult(bdPagingToken *this,bdTaskResult *p
     bVar1 = false;
   }
   else {
-    if ((param_2 < this->m_numResultsPerPage) ||
+    if ((numResults < this->m_numResultsPerPage) ||
        (bVar2 = BD_IN_PROGRESS, this->m_numResultsPerPage == 0)) {
       bVar2 = BD_FINISHED;
     }
     this->m_status = bVar2;
-    if (param_2 != 0) {
-      iVar3 = (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    if (numResults != 0) {
+      iVar3 = (**(code **)(*(longlong *)lastResultSet + 8))(lastResultSet);
       pbVar4 = bdSecurityID::bdSecurityID
-                         (&local_28,(bdSecurityID *)(&param_1[1].field_0x0 + iVar3 * (param_2 - 1)))
-      ;
+                         (&local_28,
+                          (bdSecurityID *)(&lastResultSet[1].field_0x0 + iVar3 * (numResults - 1)));
       *(undefined8 *)(this->m_sessionID).ab = *(undefined8 *)pbVar4->ab;
       bdSecurityID::~bdSecurityID(&local_28);
     }

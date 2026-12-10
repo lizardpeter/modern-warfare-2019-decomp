@@ -32,19 +32,19 @@ void __cdecl StaticOnPublisherVariablesFetched(void)
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
-  int iVar3;
+  char *tag;
+  int iVar2;
   
   pdVar1 = DVARINT_oer_sendErrorDataRequestId;
-  iVar3 = 0;
+  iVar2 = 0;
   if (DVARINT_oer_sendErrorDataRequestId != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_oer_sendErrorDataRequestId);
-    iVar3 = (pdVar1->current).integer;
+    iVar2 = (pdVar1->current).integer;
   }
-  if (iVar3 != Online_ErrorReporting::s_instance.m_lastSendErrorDataRequestId) {
-    pcVar2 = va("OnPubVar[%d->%d]");
-    Online_ErrorReporting::SendErrorData(&Online_ErrorReporting::s_instance,pcVar2,false);
-    Online_ErrorReporting::s_instance.m_lastSendErrorDataRequestId = iVar3;
+  if (iVar2 != Online_ErrorReporting::s_instance.m_lastSendErrorDataRequestId) {
+    tag = va("OnPubVar[%d->%d]");
+    Online_ErrorReporting::SendErrorData(&Online_ErrorReporting::s_instance,tag,false);
+    Online_ErrorReporting::s_instance.m_lastSendErrorDataRequestId = iVar2;
   }
   return;
 }
@@ -230,7 +230,8 @@ void __thiscall Online_ErrorReporting::Frame(Online_ErrorReporting *this)
 
 // 140DF6990  ControllerFrame  (online/online_errorreporting.cpp:114)
 
-void __thiscall Online_ErrorReporting::ControllerFrame(Online_ErrorReporting *this,int param_1)
+void __thiscall
+Online_ErrorReporting::ControllerFrame(Online_ErrorReporting *this,int controllerIndex)
 
 {
   return;
@@ -241,7 +242,7 @@ void __thiscall Online_ErrorReporting::ControllerFrame(Online_ErrorReporting *th
 
 void __thiscall
 Online_ErrorReporting::OnSignedIn
-          (Online_ErrorReporting *this,int param_1,GenericSignInState param_2)
+          (Online_ErrorReporting *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -252,7 +253,7 @@ Online_ErrorReporting::OnSignedIn
 
 void __thiscall
 Online_ErrorReporting::OnSignedOut
-          (Online_ErrorReporting *this,int param_1,GenericSignOutState param_2)
+          (Online_ErrorReporting *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -262,7 +263,7 @@ Online_ErrorReporting::OnSignedOut
 // 140DF69C0  OnDisconnect  (online/online_errorreporting.cpp:128)
 
 void __thiscall
-Online_ErrorReporting::OnDisconnect(Online_ErrorReporting *this,ONLINE_DISCONNECT param_1)
+Online_ErrorReporting::OnDisconnect(Online_ErrorReporting *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -272,7 +273,7 @@ Online_ErrorReporting::OnDisconnect(Online_ErrorReporting *this,ONLINE_DISCONNEC
 // 140DF69D0  RegisterLuaFunctions  (online/online_errorreporting.cpp:134)
 
 void __thiscall
-Online_ErrorReporting::RegisterLuaFunctions(Online_ErrorReporting *this,lua_State *param_1)
+Online_ErrorReporting::RegisterLuaFunctions(Online_ErrorReporting *this,lua_State *luaVM)
 
 {
   return;
@@ -283,10 +284,10 @@ Online_ErrorReporting::RegisterLuaFunctions(Online_ErrorReporting *this,lua_Stat
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_DEFAULT_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_DEFAULT_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_DEFAULT,param_1,param_2);
+  ReportErrorInternal(this,CAT_DEFAULT,errorCode,contextString);
   return;
 }
 
@@ -295,10 +296,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_DCACHE_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_DCACHE_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_DCACHE,param_1,param_2);
+  ReportErrorInternal(this,CAT_DCACHE,errorCode,contextString);
   return;
 }
 
@@ -307,10 +308,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_DCACHE_IO_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_DCACHE_IO_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_DCACHE_IO,param_1,param_2);
+  ReportErrorInternal(this,CAT_DCACHE_IO,errorCode,contextString);
   return;
 }
 
@@ -319,10 +320,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_CCS_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_CCS_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_CCS,param_1,param_2);
+  ReportErrorInternal(this,CAT_CCS,errorCode,contextString);
   return;
 }
 
@@ -331,10 +332,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_PATCHER_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_PATCHER_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_PATCHER,param_1,param_2);
+  ReportErrorInternal(this,CAT_PATCHER,errorCode,contextString);
   return;
 }
 
@@ -343,10 +344,11 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_CONTENT_STORAGE_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_CONTENT_STORAGE_t errorCode,
+          char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_CONTENT_STORAGE,param_1,param_2);
+  ReportErrorInternal(this,CAT_CONTENT_STORAGE,errorCode,contextString);
   return;
 }
 
@@ -355,10 +357,11 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_CCS_IOSTREAMS_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_CCS_IOSTREAMS_t errorCode,
+          char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_CCS_IOSTREAMS,param_1,param_2);
+  ReportErrorInternal(this,CAT_CCS_IOSTREAMS,errorCode,contextString);
   return;
 }
 
@@ -367,10 +370,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_COMMERCE_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_COMMERCE_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_COMMERCE,param_1,param_2);
+  ReportErrorInternal(this,CAT_COMMERCE,errorCode,contextString);
   return;
 }
 
@@ -379,10 +382,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_ANTICHEAT_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_ANTICHEAT_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_ANTICHEAT,param_1,param_2);
+  ReportErrorInternal(this,CAT_ANTICHEAT,errorCode,contextString);
   return;
 }
 
@@ -391,10 +394,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_SESSIONS_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_SESSIONS_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_SESSIONS,param_1,param_2);
+  ReportErrorInternal(this,CAT_SESSIONS,errorCode,contextString);
   return;
 }
 
@@ -403,10 +406,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_PLATFORM_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_PLATFORM_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_PLATFORM,param_1,param_2);
+  ReportErrorInternal(this,CAT_PLATFORM,errorCode,contextString);
   return;
 }
 
@@ -415,10 +418,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_PARTY,param_1,param_2);
+  ReportErrorInternal(this,CAT_PARTY,errorCode,contextString);
   return;
 }
 
@@ -427,10 +430,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_INVITE_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_INVITE_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_INVITE,param_1,param_2);
+  ReportErrorInternal(this,CAT_INVITE,errorCode,contextString);
   return;
 }
 
@@ -439,10 +442,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_DEMONWARE_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_DEMONWARE_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_DEMONWARE,param_1,param_2);
+  ReportErrorInternal(this,CAT_DEMONWARE,errorCode,contextString);
   return;
 }
 
@@ -451,10 +454,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_GROUPS_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_GROUPS_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_GROUPS,param_1,param_2);
+  ReportErrorInternal(this,CAT_GROUPS,errorCode,contextString);
   return;
 }
 
@@ -463,10 +466,11 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_NON_REPORTED_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_NON_REPORTED_t errorCode,char *contextString
+          )
 
 {
-  ReportErrorInternal(this,CAT_NON_REPORTED,param_1,param_2);
+  ReportErrorInternal(this,CAT_NON_REPORTED,errorCode,contextString);
   return;
 }
 
@@ -475,10 +479,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_MATCHMAKING_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_MATCHMAKING_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_MATCHMAKING,param_1,param_2);
+  ReportErrorInternal(this,CAT_MATCHMAKING,errorCode,contextString);
   return;
 }
 
@@ -487,10 +491,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_SYSTEM_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_SYSTEM_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_SYSTEM,param_1,param_2);
+  ReportErrorInternal(this,CAT_SYSTEM,errorCode,contextString);
   return;
 }
 
@@ -499,10 +503,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_GAME_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_GAME_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_GAME,param_1,param_2);
+  ReportErrorInternal(this,CAT_GAME,errorCode,contextString);
   return;
 }
 
@@ -511,10 +515,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_JOIN_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_JOIN_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_PARTY_JOIN,param_1,param_2);
+  ReportErrorInternal(this,CAT_PARTY_JOIN,errorCode,contextString);
   return;
 }
 
@@ -523,10 +527,11 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_ANALYTICS_STREAMER_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_ANALYTICS_STREAMER_t errorCode,
+          char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_ANALYTICS_STREAMER,param_1,param_2);
+  ReportErrorInternal(this,CAT_ANALYTICS_STREAMER,errorCode,contextString);
   return;
 }
 
@@ -535,10 +540,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_INVITE2_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_INVITE2_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_INVITE2,param_1,param_2);
+  ReportErrorInternal(this,CAT_INVITE2,errorCode,contextString);
   return;
 }
 
@@ -547,10 +552,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_TOURNAMENT_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_TOURNAMENT_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_TOURNAMENT,param_1,param_2);
+  ReportErrorInternal(this,CAT_TOURNAMENT,errorCode,contextString);
   return;
 }
 
@@ -569,21 +574,22 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,OnlineErrorCategory_t param_1,ulong64 param_2,char *param_3)
+          (Online_ErrorReporting *this,OnlineErrorCategory_t category,ulong64 errorCode,
+          char *contextString)
 
 {
   uchar *puVar1;
   byte bVar2;
   dvar_t *pdVar3;
   int iVar4;
-  errorParm_t eVar5;
+  errorParm_t code;
   OnlineTimeSeriesLog *this_00;
-  ulong64 uVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulong64 uVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  ulong64 uVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulong64 uVar8;
+  ulonglong uVar9;
+  ulong64 uVar10;
   undefined1 auStackY_5a8 [32];
   char acStack_558 [256];
   char acStack_458 [1024];
@@ -591,20 +597,20 @@ Online_ErrorReporting::ReportError
   
   uStack_58 = __security_cookie ^ (ulonglong)auStackY_5a8;
   Sys_LockWrite(&this->m_errorBitsMemLock);
-  this->m_errorBits[param_1] = this->m_errorBits[param_1] | param_2;
+  this->m_errorBits[category] = this->m_errorBits[category] | errorCode;
   Sys_UnlockWrite(&this->m_errorBitsMemLock);
-  uVar9 = 0;
-  eVar5 = ERR_FATAL;
   uVar8 = 0;
-  uVar10 = uVar9;
-  if ((param_2 & 1) == 0) {
+  code = ERR_FATAL;
+  uVar7 = 0;
+  uVar9 = uVar8;
+  if ((errorCode & 1) == 0) {
     do {
-      uVar8 = (uint)uVar10;
-      if (0x40 < (int)uVar8) break;
-      uVar8 = uVar8 + 1;
-      uVar10 = (ulonglong)uVar8;
-    } while ((param_2 >> ((byte)uVar8 & 0x3f) & 1) == 0);
-    if (0x3f < uVar8) {
+      uVar7 = (uint)uVar9;
+      if (0x40 < (int)uVar7) break;
+      uVar7 = uVar7 + 1;
+      uVar9 = (ulonglong)uVar7;
+    } while ((errorCode >> ((byte)uVar7 & 0x3f) & 1) == 0);
+    if (0x3f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_errorreporting.cpp",
                          0x19c,ASSERT_TYPE_ASSERT,
@@ -617,11 +623,11 @@ Online_ErrorReporting::ReportError
   Com_sprintf(acStack_558,0x100,"oer.%llu_%d.count");
   this_00 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventUInt(this_00,acStack_558,1);
-  OER_ErrorCodeToString(param_1,param_2);
+  OER_ErrorCodeToString(category,errorCode);
   Com_sprintf(acStack_458,0x400,"oer: Detected error %s\n");
   OnlineSystem::DebugLog((OnlineSystem *)this,acStack_458);
   Sys_LockRead(&this->m_errorCodesSendCounterMemLock);
-  puVar1 = this->m_errorCodesSendCounter[param_1] + (int)uVar8;
+  puVar1 = this->m_errorCodesSendCounter[category] + (int)uVar7;
   bVar2 = *puVar1;
   Sys_UnlockRead(&this->m_errorCodesSendCounterMemLock);
   iVar4 = 0x10;
@@ -632,51 +638,51 @@ Online_ErrorReporting::ReportError
     Sys_LockWrite(&this->m_errorCodesSendCounterMemLock);
     *puVar1 = *puVar1 + 1;
     Sys_UnlockWrite(&this->m_errorCodesSendCounterMemLock);
-    if (param_3 == (char *)0x0) {
-      param_3 = "";
+    if (contextString == (char *)0x0) {
+      contextString = "";
     }
-    SendErrorContextData(this,param_1,(longlong)(int)uVar8,param_3);
+    SendErrorContextData(this,category,(longlong)(int)uVar7,contextString);
   }
   else {
     Com_sprintf(acStack_458,0x400,"oer: Error code limit exceeded, category %zu errorcode %zu\n");
     OnlineSystem::DebugLog((OnlineSystem *)this,acStack_458);
   }
   pdVar3 = DVARUINT64_oer_diag_category;
-  if ((param_1 != CAT_DEFAULT) || ((param_2 & 0xc0000) == 0)) {
-    uVar11 = uVar9;
+  if ((category != CAT_DEFAULT) || ((errorCode & 0xc0000) == 0)) {
+    uVar10 = uVar8;
     if (DVARUINT64_oer_diag_category != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_diag_category);
-      uVar11 = (pdVar3->current).unsignedInt64;
+      uVar10 = (pdVar3->current).unsignedInt64;
     }
     pdVar3 = DVARUINT64_oer_diag_errorbits;
-    uVar6 = uVar9;
+    uVar5 = uVar8;
     if (DVARUINT64_oer_diag_errorbits != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_diag_errorbits);
-      uVar6 = (pdVar3->current).unsignedInt64;
+      uVar5 = (pdVar3->current).unsignedInt64;
     }
-    uVar10 = 1L << ((byte)param_1 & 0x3f);
-    if (((uVar11 & uVar10) != 0) && ((uVar6 & param_2) != 0)) {
-      pcVar7 = va("%llu_%d (%llu, %llu)");
-      SendErrorData(&s_instance,pcVar7,false);
+    uVar9 = 1L << ((byte)category & 0x3f);
+    if (((uVar10 & uVar9) != 0) && ((uVar5 & errorCode) != 0)) {
+      pcVar6 = ::va("%llu_%d (%llu, %llu)");
+      SendErrorData(&s_instance,pcVar6,false);
     }
     pdVar3 = DVARUINT64_oer_fatal_category;
-    uVar11 = uVar9;
+    uVar10 = uVar8;
     if (DVARUINT64_oer_fatal_category != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_fatal_category);
-      uVar11 = (pdVar3->current).unsignedInt64;
+      uVar10 = (pdVar3->current).unsignedInt64;
     }
     pdVar3 = DVARUINT64_oer_fatal_errorbits;
     if (DVARUINT64_oer_fatal_errorbits != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_fatal_errorbits);
-      uVar9 = (pdVar3->current).unsignedInt64;
+      uVar8 = (pdVar3->current).unsignedInt64;
     }
-    if (((uVar11 & uVar10) != 0) && ((uVar9 & param_2) != 0)) {
+    if (((uVar10 & uVar9) != 0) && ((uVar8 & errorCode) != 0)) {
       if (DVARINT_oer_fatal_errortype != (dvar_t *)0x0) {
-        eVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_oer_fatal_errortype,"oer_fatal_errortype");
+        code = Dvar_GetInt_Internal_DebugName(DVARINT_oer_fatal_errortype,"oer_fatal_errortype");
       }
-      pcVar7 = va("%llu_%d(%llu, %llu): %d ");
-      ReportErrorInternal(&s_instance,CAT_DEFAULT,0x80000,pcVar7);
-      Com_Error_impl(eVar5,(ObfuscateErrorText)0x143e6f218);
+      pcVar6 = ::va("%llu_%d(%llu, %llu): %d ");
+      ReportErrorInternal(&s_instance,CAT_DEFAULT,0x80000,pcVar6);
+      Com_Error_impl(code,(ObfuscateErrorText)0x143e6f218);
     }
   }
   return;
@@ -687,10 +693,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_JOIN2_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_PARTY_JOIN2_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_PARTY_JOIN2,param_1,param_2);
+  ReportErrorInternal(this,CAT_PARTY_JOIN2,errorCode,contextString);
   return;
 }
 
@@ -699,10 +705,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_SESSIONS2_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_SESSIONS2_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_SESSIONS2,param_1,param_2);
+  ReportErrorInternal(this,CAT_SESSIONS2,errorCode,contextString);
   return;
 }
 
@@ -711,10 +717,10 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportError
-          (Online_ErrorReporting *this,Online_Error_CAT_CROSSLAUNCH_t param_1,char *param_2)
+          (Online_ErrorReporting *this,Online_Error_CAT_CROSSLAUNCH_t errorCode,char *contextString)
 
 {
-  ReportErrorInternal(this,CAT_CROSSLAUNCH,param_1,param_2);
+  ReportErrorInternal(this,CAT_CROSSLAUNCH,errorCode,contextString);
   return;
 }
 
@@ -733,21 +739,22 @@ Online_ErrorReporting::ReportError
 
 void __thiscall
 Online_ErrorReporting::ReportErrorInternal
-          (Online_ErrorReporting *this,OnlineErrorCategory_t param_1,ulong64 param_2,char *param_3)
+          (Online_ErrorReporting *this,OnlineErrorCategory_t category,ulong64 errorCode,
+          char *contextString)
 
 {
   uchar *puVar1;
   byte bVar2;
   dvar_t *pdVar3;
   int iVar4;
-  errorParm_t eVar5;
+  errorParm_t code;
   OnlineTimeSeriesLog *this_00;
-  ulong64 uVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulong64 uVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  ulong64 uVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulong64 uVar8;
+  ulonglong uVar9;
+  ulong64 uVar10;
   undefined1 auStackY_5a8 [32];
   char local_558 [256];
   char local_458 [1024];
@@ -755,20 +762,20 @@ Online_ErrorReporting::ReportErrorInternal
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_5a8;
   Sys_LockWrite(&this->m_errorBitsMemLock);
-  this->m_errorBits[param_1] = this->m_errorBits[param_1] | param_2;
+  this->m_errorBits[category] = this->m_errorBits[category] | errorCode;
   Sys_UnlockWrite(&this->m_errorBitsMemLock);
-  uVar9 = 0;
-  eVar5 = ERR_FATAL;
   uVar8 = 0;
-  uVar10 = uVar9;
-  if ((param_2 & 1) == 0) {
+  code = ERR_FATAL;
+  uVar7 = 0;
+  uVar9 = uVar8;
+  if ((errorCode & 1) == 0) {
     do {
-      uVar8 = (uint)uVar10;
-      if (0x40 < (int)uVar8) break;
-      uVar8 = uVar8 + 1;
-      uVar10 = (ulonglong)uVar8;
-    } while ((param_2 >> ((byte)uVar8 & 0x3f) & 1) == 0);
-    if (0x3f < uVar8) {
+      uVar7 = (uint)uVar9;
+      if (0x40 < (int)uVar7) break;
+      uVar7 = uVar7 + 1;
+      uVar9 = (ulonglong)uVar7;
+    } while ((errorCode >> ((byte)uVar7 & 0x3f) & 1) == 0);
+    if (0x3f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_errorreporting.cpp",
                          0x19c,ASSERT_TYPE_ASSERT,
@@ -781,11 +788,11 @@ Online_ErrorReporting::ReportErrorInternal
   Com_sprintf(local_558,0x100,"oer.%llu_%d.count");
   this_00 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventUInt(this_00,local_558,1);
-  OER_ErrorCodeToString(param_1,param_2);
+  OER_ErrorCodeToString(category,errorCode);
   Com_sprintf(local_458,0x400,"oer: Detected error %s\n");
   OnlineSystem::DebugLog((OnlineSystem *)this,local_458);
   Sys_LockRead(&this->m_errorCodesSendCounterMemLock);
-  puVar1 = this->m_errorCodesSendCounter[param_1] + (int)uVar8;
+  puVar1 = this->m_errorCodesSendCounter[category] + (int)uVar7;
   bVar2 = *puVar1;
   Sys_UnlockRead(&this->m_errorCodesSendCounterMemLock);
   iVar4 = 0x10;
@@ -796,51 +803,51 @@ Online_ErrorReporting::ReportErrorInternal
     Sys_LockWrite(&this->m_errorCodesSendCounterMemLock);
     *puVar1 = *puVar1 + 1;
     Sys_UnlockWrite(&this->m_errorCodesSendCounterMemLock);
-    if (param_3 == (char *)0x0) {
-      param_3 = "";
+    if (contextString == (char *)0x0) {
+      contextString = "";
     }
-    SendErrorContextData(this,param_1,(longlong)(int)uVar8,param_3);
+    SendErrorContextData(this,category,(longlong)(int)uVar7,contextString);
   }
   else {
     Com_sprintf(local_458,0x400,"oer: Error code limit exceeded, category %zu errorcode %zu\n");
     OnlineSystem::DebugLog((OnlineSystem *)this,local_458);
   }
   pdVar3 = DVARUINT64_oer_diag_category;
-  if ((param_1 != CAT_DEFAULT) || ((param_2 & 0xc0000) == 0)) {
-    uVar11 = uVar9;
+  if ((category != CAT_DEFAULT) || ((errorCode & 0xc0000) == 0)) {
+    uVar10 = uVar8;
     if (DVARUINT64_oer_diag_category != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_diag_category);
-      uVar11 = (pdVar3->current).unsignedInt64;
+      uVar10 = (pdVar3->current).unsignedInt64;
     }
     pdVar3 = DVARUINT64_oer_diag_errorbits;
-    uVar6 = uVar9;
+    uVar5 = uVar8;
     if (DVARUINT64_oer_diag_errorbits != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_diag_errorbits);
-      uVar6 = (pdVar3->current).unsignedInt64;
+      uVar5 = (pdVar3->current).unsignedInt64;
     }
-    uVar10 = 1L << ((byte)param_1 & 0x3f);
-    if (((uVar11 & uVar10) != 0) && ((uVar6 & param_2) != 0)) {
-      pcVar7 = va("%llu_%d (%llu, %llu)");
-      SendErrorData(&s_instance,pcVar7,false);
+    uVar9 = 1L << ((byte)category & 0x3f);
+    if (((uVar10 & uVar9) != 0) && ((uVar5 & errorCode) != 0)) {
+      pcVar6 = ::va("%llu_%d (%llu, %llu)");
+      SendErrorData(&s_instance,pcVar6,false);
     }
     pdVar3 = DVARUINT64_oer_fatal_category;
-    uVar11 = uVar9;
+    uVar10 = uVar8;
     if (DVARUINT64_oer_fatal_category != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_fatal_category);
-      uVar11 = (pdVar3->current).unsignedInt64;
+      uVar10 = (pdVar3->current).unsignedInt64;
     }
     pdVar3 = DVARUINT64_oer_fatal_errorbits;
     if (DVARUINT64_oer_fatal_errorbits != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARUINT64_oer_fatal_errorbits);
-      uVar9 = (pdVar3->current).unsignedInt64;
+      uVar8 = (pdVar3->current).unsignedInt64;
     }
-    if (((uVar11 & uVar10) != 0) && ((uVar9 & param_2) != 0)) {
+    if (((uVar10 & uVar9) != 0) && ((uVar8 & errorCode) != 0)) {
       if (DVARINT_oer_fatal_errortype != (dvar_t *)0x0) {
-        eVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_oer_fatal_errortype,"oer_fatal_errortype");
+        code = Dvar_GetInt_Internal_DebugName(DVARINT_oer_fatal_errortype,"oer_fatal_errortype");
       }
-      pcVar7 = va("%llu_%d(%llu, %llu): %d ");
-      ReportErrorInternal(&s_instance,CAT_DEFAULT,0x80000,pcVar7);
-      Com_Error_impl(eVar5,(ObfuscateErrorText)0x143e6f218);
+      pcVar6 = ::va("%llu_%d(%llu, %llu): %d ");
+      ReportErrorInternal(&s_instance,CAT_DEFAULT,0x80000,pcVar6);
+      Com_Error_impl(code,(ObfuscateErrorText)0x143e6f218);
     }
   }
   return;
@@ -849,17 +856,18 @@ Online_ErrorReporting::ReportErrorInternal
 
 // 140DF6D20  ErrorCodeToIndex  (online/online_errorreporting.cpp:400)
 
-int __thiscall Online_ErrorReporting::ErrorCodeToIndex(Online_ErrorReporting *this,ulong64 param_1)
+int __thiscall
+Online_ErrorReporting::ErrorCodeToIndex(Online_ErrorReporting *this,ulong64 errorCode)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if ((param_1 & 1) == 0) {
+  if ((errorCode & 1) == 0) {
     do {
       if (0x40 < (int)uVar1) break;
       uVar1 = uVar1 + 1;
-    } while ((param_1 >> ((byte)uVar1 & 0x3f) & 1) == 0);
+    } while ((errorCode >> ((byte)uVar1 & 0x3f) & 1) == 0);
     if (0x3f < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_errorreporting.cpp",
@@ -918,7 +926,7 @@ void __thiscall Online_ErrorReporting::ClearErrorBits(Online_ErrorReporting *thi
 // 140DF6DC0  MakeErrorBitsCopy  (online/online_errorreporting.cpp:445)
 
 void __thiscall
-Online_ErrorReporting::MakeErrorBitsCopy(Online_ErrorReporting *this,ulong64 *param_1)
+Online_ErrorReporting::MakeErrorBitsCopy(Online_ErrorReporting *this,ulong64 *outErrorBits)
 
 {
   uint uVar1;
@@ -926,10 +934,10 @@ Online_ErrorReporting::MakeErrorBitsCopy(Online_ErrorReporting *this,ulong64 *pa
   
   Sys_LockRead(&this->m_errorBitsMemLock);
   uVar1 = 0;
-  puVar2 = param_1;
+  puVar2 = outErrorBits;
   do {
     uVar1 = uVar1 + 1;
-    *puVar2 = *(ulong64 *)((longlong)this + (0x40 - (longlong)param_1) + (longlong)puVar2);
+    *puVar2 = *(ulong64 *)((longlong)this + (0x40 - (longlong)outErrorBits) + (longlong)puVar2);
     puVar2 = puVar2 + 1;
   } while (uVar1 < 0x1a);
   Sys_UnlockRead(&this->m_errorBitsMemLock);
@@ -943,71 +951,71 @@ Online_ErrorReporting::MakeErrorBitsCopy(Online_ErrorReporting *this,ulong64 *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-Online_ErrorReporting::SendErrorData(Online_ErrorReporting *this,char *param_1,bool param_2)
+Online_ErrorReporting::SendErrorData(Online_ErrorReporting *this,char *tag,bool forceSend)
 
 {
-  FastCriticalSection *pFVar1;
-  bool bVar2;
-  char *pcVar3;
-  ulong64 *puVar4;
+  FastCriticalSection *critSect;
+  bool bVar1;
+  char *pcVar2;
+  ulong64 *puVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  bool bVar7;
-  ulonglong *puVar8;
+  bool bVar6;
+  ulonglong *puVar7;
   undefined1 auStack_528 [32];
   ulonglong local_508 [26];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_528;
-  bVar7 = false;
-  pFVar1 = &this->m_errorBitsMemLock;
-  uVar6 = 0;
-  if (!param_2) {
-    bVar2 = false;
-    Sys_LockRead(pFVar1);
-    puVar4 = this->m_errorBits;
-    uVar5 = uVar6;
+  bVar6 = false;
+  critSect = &this->m_errorBitsMemLock;
+  uVar5 = 0;
+  if (!forceSend) {
+    bVar1 = false;
+    Sys_LockRead(critSect);
+    puVar3 = this->m_errorBits;
+    uVar4 = uVar5;
     do {
-      if (*puVar4 != 0) {
-        bVar2 = true;
+      if (*puVar3 != 0) {
+        bVar1 = true;
         break;
       }
-      uVar5 = uVar5 + 1;
-      puVar4 = puVar4 + 1;
-    } while (uVar5 < 0x1a);
-    Sys_UnlockRead(pFVar1);
-    if (!bVar2) {
+      uVar4 = uVar4 + 1;
+      puVar3 = puVar3 + 1;
+    } while (uVar4 < 0x1a);
+    Sys_UnlockRead(critSect);
+    if (!bVar1) {
       return false;
     }
   }
-  Sys_LockRead(pFVar1);
-  puVar8 = local_508;
-  uVar5 = uVar6;
+  Sys_LockRead(critSect);
+  puVar7 = local_508;
+  uVar4 = uVar5;
   do {
-    uVar5 = uVar5 + 1;
-    *puVar8 = *(ulonglong *)((longlong)this + (0x40 - (longlong)local_508) + (longlong)puVar8);
-    puVar8 = puVar8 + 1;
-  } while (uVar5 < 0x1a);
-  Sys_UnlockRead(pFVar1);
+    uVar4 = uVar4 + 1;
+    *puVar7 = *(ulonglong *)((longlong)this + (0x40 - (longlong)local_508) + (longlong)puVar7);
+    puVar7 = puVar7 + 1;
+  } while (uVar4 < 0x1a);
+  Sys_UnlockRead(critSect);
   local_508[0] = local_508[0] & 0xfffffffffffbffff;
   memset(local_438,0,0x400);
-  pcVar3 = va("%s: ");
-  I_strcat_truncate(local_438,0x400,pcVar3);
-  puVar8 = local_508;
+  pcVar2 = ::va("%s: ");
+  I_strcat_truncate(local_438,0x400,pcVar2);
+  puVar7 = local_508;
   do {
-    if (*puVar8 != 0) {
-      pcVar3 = va("%d:%llu, ");
-      I_strcat_truncate(local_438,0x400,pcVar3);
-      bVar7 = true;
+    if (*puVar7 != 0) {
+      pcVar2 = ::va("%d:%llu, ");
+      I_strcat_truncate(local_438,0x400,pcVar2);
+      bVar6 = true;
     }
-    uVar6 = uVar6 + 1;
-    puVar8 = puVar8 + 1;
-  } while (uVar6 < 0x1a);
-  if ((bVar7 != false) || (param_2)) {
+    uVar5 = uVar5 + 1;
+    puVar7 = puVar7 + 1;
+  } while (uVar5 < 0x1a);
+  if ((bVar6 != false) || (forceSend)) {
     ReportErrorInternal(&s_instance,CAT_DEFAULT,0x40000,local_438);
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -1019,7 +1027,8 @@ Online_ErrorReporting::SendErrorData(Online_ErrorReporting *this,char *param_1,b
 
 void __thiscall
 Online_ErrorReporting::SendErrorContextData
-          (Online_ErrorReporting *this,OnlineErrorCategory_t param_1,ulong64 param_2,char *param_3)
+          (Online_ErrorReporting *this,OnlineErrorCategory_t category,ulong64 errorCode,
+          char *errorContextString)
 
 {
   bool bVar1;
@@ -1040,11 +1049,11 @@ Online_ErrorReporting::SendErrorContextData
         bVar1 = DLog_BeginEvent(&local_1188,"online_error_reports_detailed");
         local_1188.autoEndEvent = true;
         if (bVar1) {
-          bVar1 = DLog_UInt64(&local_1188,"category",param_1);
+          bVar1 = DLog_UInt64(&local_1188,"category",category);
           if (bVar1) {
-            bVar1 = DLog_UInt64(&local_1188,"error_code",param_2);
+            bVar1 = DLog_UInt64(&local_1188,"error_code",errorCode);
             if (bVar1) {
-              bVar1 = DLog_String(&local_1188,"context",param_3,false);
+              bVar1 = DLog_String(&local_1188,"context",errorContextString,false);
               if (bVar1) {
                 DLog_RecordContext(&local_1188);
               }
@@ -1091,19 +1100,19 @@ void __thiscall Online_ErrorReporting::OnPublisherVariablesFetched(Online_ErrorR
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
-  int iVar3;
+  char *tag;
+  int iVar2;
   
   pdVar1 = DVARINT_oer_sendErrorDataRequestId;
-  iVar3 = 0;
+  iVar2 = 0;
   if (DVARINT_oer_sendErrorDataRequestId != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_oer_sendErrorDataRequestId);
-    iVar3 = (pdVar1->current).integer;
+    iVar2 = (pdVar1->current).integer;
   }
-  if (iVar3 != this->m_lastSendErrorDataRequestId) {
-    pcVar2 = va("OnPubVar[%d->%d]");
-    SendErrorData(this,pcVar2,false);
-    this->m_lastSendErrorDataRequestId = iVar3;
+  if (iVar2 != this->m_lastSendErrorDataRequestId) {
+    tag = ::va("OnPubVar[%d->%d]");
+    SendErrorData(this,tag,false);
+    this->m_lastSendErrorDataRequestId = iVar2;
   }
   return;
 }
@@ -1133,7 +1142,8 @@ void __thiscall Online_ErrorReporting::DumpAllErrors(Online_ErrorReporting *this
 
 // 140DF69E0  OutputCurrentState  (online/online_errorreporting.cpp:559)
 
-void __thiscall Online_ErrorReporting::OutputCurrentState(Online_ErrorReporting *this,int param_1)
+void __thiscall
+Online_ErrorReporting::OutputCurrentState(Online_ErrorReporting *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"ONLINE ERROR REPORTING SYSTEM DUMP START controllerIndex %d\n");
@@ -1149,13 +1159,14 @@ void __thiscall Online_ErrorReporting::OutputCurrentState(Online_ErrorReporting 
 
 /* WARNING: Removing unreachable block (ram,0x000140df7218) */
 
-void __cdecl OnlineError_SetSystemStartupError(Online_Error_CAT_SYSTEM_t param_1,char *param_2)
+void __cdecl
+OnlineError_SetSystemStartupError(Online_Error_CAT_SYSTEM_t errorCode,char *contextString)
 
 {
   char *pcVar1;
   bool bVar2;
   
-  if (param_1 == 0) {
+  if (errorCode == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_errorreporting.cpp",
                        0x239,ASSERT_TYPE_ASSERT,"(static_cast<uint64_t>( code ) != 0)",
@@ -1174,15 +1185,15 @@ void __cdecl OnlineError_SetSystemStartupError(Online_Error_CAT_SYSTEM_t param_1
                   );
     return;
   }
-  pcVar1 = strchr(param_2,10);
+  pcVar1 = strchr(contextString,10);
   if (pcVar1 != (char *)0x0) {
     Com_PrintError(0x10,"OnlineError: Startup error text cannot have an end of line \\n character\n"
                   );
     return;
   }
   g_launchData.reportErrorCat = 0x11;
-  g_launchData.reportErrorCode = param_1;
-  Core_strcpy(g_launchData.reportErrorText,0x100,param_2);
+  g_launchData.reportErrorCode = errorCode;
+  Core_strcpy(g_launchData.reportErrorText,0x100,contextString);
   return;
 }
 
@@ -1197,18 +1208,18 @@ void __cdecl OnlineError_ReportSystemStartupError(void)
 
 {
   uint uVar1;
-  ulong64 uVar2;
-  bool bVar3;
+  ulong64 errorCode;
+  bool bVar2;
   
-  bVar3 = Sys_IsMainThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_errorreporting.cpp",
                        0x25c,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if ((Online_ErrorReporting::s_instance._padding_._4_1_ != '\0') &&
-     (bVar3 = BB_IsInitializedAndActive(), uVar2 = g_launchData.reportErrorCode,
-     uVar1 = g_launchData.reportErrorCat, bVar3)) {
+     (bVar2 = BB_IsInitializedAndActive(), errorCode = g_launchData.reportErrorCode,
+     uVar1 = g_launchData.reportErrorCat, bVar2)) {
     if (s_onlineError_startupErrorPosted != false) {
       return;
     }
@@ -1216,7 +1227,7 @@ void __cdecl OnlineError_ReportSystemStartupError(void)
     if (g_launchData.reportErrorCode != 0) {
       Com_Printf(0x10,"OnlineError: Reporting startup error %zu::%zu with text \'%s\'\n");
       Online_ErrorReporting::ReportErrorInternal
-                (&Online_ErrorReporting::s_instance,(ulonglong)uVar1,uVar2,
+                (&Online_ErrorReporting::s_instance,(ulonglong)uVar1,errorCode,
                  g_launchData.reportErrorText);
     }
     g_launchData.reportErrorCat = 0;
@@ -1241,7 +1252,7 @@ void __cdecl OnlineError_ReportError_f(void)
 {
   int iVar1;
   int iVar2;
-  OnlineErrorCategory_t OVar3;
+  OnlineErrorCategory_t category;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
@@ -1250,25 +1261,25 @@ void __cdecl OnlineError_ReportError_f(void)
               );
   }
   iVar1 = Cmd_ArgInt(1);
-  OVar3 = CAT_DCACHE_IO;
+  category = CAT_DCACHE_IO;
   iVar2 = Cmd_ArgInt(2);
   Com_Printf(0x19,"online error reporting: Reporting bit %d for category %d. \n");
   if (iVar1 == 1) {
-    OVar3 = CAT_DCACHE;
+    category = CAT_DCACHE;
   }
   else if (iVar1 != 2) {
     if (iVar1 == 3) {
-      OVar3 = CAT_CCS;
+      category = CAT_CCS;
     }
     else if (iVar1 == 4) {
-      OVar3 = CAT_PATCHER;
+      category = CAT_PATCHER;
     }
     else {
-      OVar3 = CAT_DEFAULT;
+      category = CAT_DEFAULT;
     }
   }
   Online_ErrorReporting::ReportErrorInternal
-            (&Online_ErrorReporting::s_instance,OVar3,1L << ((byte)iVar2 & 0x3f),(char *)0x0);
+            (&Online_ErrorReporting::s_instance,category,1L << ((byte)iVar2 & 0x3f),(char *)0x0);
   return;
 }
 
@@ -1311,21 +1322,22 @@ void __cdecl OnlineError_SendData_f(void)
 void __cdecl OnlineError_SpamErrors_f(void)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
-  OnlineErrorCategory_t OVar3;
+  char *contextString;
+  ulonglong uVar1;
+  OnlineErrorCategory_t category;
   
-  OVar3 = CAT_DEFAULT;
+  category = CAT_DEFAULT;
   do {
-    uVar2 = 0;
+    uVar1 = 0;
     do {
-      pcVar1 = va("SpamErrors:%llu_%llu");
+      contextString = va("SpamErrors:%llu_%llu");
       Online_ErrorReporting::ReportErrorInternal
-                (&Online_ErrorReporting::s_instance,OVar3,1L << ((byte)uVar2 & 0x3f),pcVar1);
-      uVar2 = uVar2 + 1;
-    } while (uVar2 < 10);
-    OVar3 = OVar3 + CAT_DCACHE;
-  } while (OVar3 < CAT_COUNT);
+                (&Online_ErrorReporting::s_instance,category,1L << ((byte)uVar1 & 0x3f),
+                 contextString);
+      uVar1 = uVar1 + 1;
+    } while (uVar1 < 10);
+    category = category + CAT_DCACHE;
+  } while (category < CAT_COUNT);
   return;
 }
 

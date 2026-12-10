@@ -4,13 +4,13 @@
 
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-char * __cdecl R_GetDrawListTypeName(GfxDrawListType param_1)
+char * __cdecl R_GetDrawListTypeName(GfxDrawListType drawListType)
 
 {
-  if (param_1 == DRAWLIST_BACKEND_COUNT) {
+  if (drawListType == DRAWLIST_BACKEND_COUNT) {
     return "UNKNOWN";
   }
-  if (DRAWLIST_PREPASS_EID_ONLY_STENCIL < param_1) {
+  if (DRAWLIST_PREPASS_EID_ONLY_STENCIL < drawListType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlisttype.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,
@@ -19,6 +19,6 @@ char * __cdecl R_GetDrawListTypeName(GfxDrawListType param_1)
                        "drawListType doesn\'t index ARRAY_COUNT( s_drawListTypeNames )\n\t%i not in [0, %i)"
                       );
   }
-  return s_drawListTypeNames[(int)param_1];
+  return s_drawListTypeNames[(int)drawListType];
 }
 

@@ -20,8 +20,7 @@ void __thiscall BgVehiclePhysicsRevSound::Reset(BgVehiclePhysicsRevSound *this)
 // 1403555A0  hkPerlinNoise2d  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/algorithm/noise/hkperlinnoise2d.h:21)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-hkPerlinNoise2d * __thiscall
-hkPerlinNoise2d::hkPerlinNoise2d(hkPerlinNoise2d *this,int param_1,int param_2)
+hkPerlinNoise2d * __thiscall hkPerlinNoise2d::hkPerlinNoise2d(hkPerlinNoise2d *this,int seed,int N)
 
 {
   float fVar1;
@@ -30,7 +29,7 @@ hkPerlinNoise2d::hkPerlinNoise2d(hkPerlinNoise2d *this,int param_1,int param_2)
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = &_vftable_;
-  local_res20.m_seed = param_1 + 2;
+  local_res20.m_seed = seed + 2;
   (this->m_frequency).m_real.m128_i32[0] = 0x3c75c28f;
   (this->m_frequency).m_real.m128_i32[1] = 0x3c75c28f;
   (this->m_frequency).m_real.m128_i32[2] = 0x3c75c28f;
@@ -42,14 +41,14 @@ hkPerlinNoise2d::hkPerlinNoise2d(hkPerlinNoise2d *this,int param_1,int param_2)
   (this->m_amplitude).m_real = g_vectorfConstants[6];
   (this->m_coverage).m_real = g_vectorfConstants[0x17];
   this->m_octaves = 8;
-  this->m_N = param_2;
+  this->m_N = N;
   local_res20.m_current = local_res20.m_seed;
   fVar1 = hkPseudoRandomGenerator::getRandReal01(&local_res20);
-  this->m_r1 = (int)(fVar1 * 9000.0 + 1000.0) + param_1 * 10;
+  this->m_r1 = (int)(fVar1 * 9000.0 + 1000.0) + seed * 10;
   fVar1 = hkPseudoRandomGenerator::getRandReal01(&local_res20);
-  this->m_r2 = (int)(fVar1 * 900000.0 + 100000.0) + param_1 * 1000;
+  this->m_r2 = (int)(fVar1 * 900000.0 + 100000.0) + seed * 1000;
   fVar1 = hkPseudoRandomGenerator::getRandReal01(&local_res20);
-  this->m_r3 = (int)(fVar1 * 9e+08 + 1e+08) + param_1 * 1000000;
+  this->m_r3 = (int)(fVar1 * 9e+08 + 1e+08) + seed * 1000000;
   return this;
 }
 
@@ -77,7 +76,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,ComputeInfo *param_2)
+BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float deltaTime,ComputeInfo *info)
 
 {
   uint uVar1;
@@ -90,38 +89,37 @@ BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,Co
   float fVar8;
   float fVar9;
   undefined1 extraout_var [60];
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
+  float val;
+  float max;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_8d8 [32];
   char local_888 [1024];
   char local_488 [1024];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_8d8;
-  if (param_2->setup->gearCount < 1) {
+  if (info->setup->gearCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_audio.cpp",
                        0x30,ASSERT_TYPE_ASSERT,"( info.setup->gearCount > 0 )",
                        "Needs at least 1 gear");
   }
-  fVar11 = 1.0;
-  this->m_time = param_1 + this->m_time;
-  fVar10 = (param_2->avgSpinSpeed * 9.549296) / param_2->maxSpinSpeedRPM;
-  fVar6 = I_fclamp(fVar10,0.0,1.0);
-  fVar8 = param_2->normalSpeed;
-  fVar9 = (fVar11 - fVar6) * (fVar11 - fVar6);
-  fVar7 = I_fclamp(fVar11 - fVar8 * fVar8 * fVar8 * 512.0,0.0,fVar11);
-  fVar8 = param_2->normalSpeed;
-  fVar6 = param_2->setup->rpmMax;
-  auVar12 = ZEXT464((uint)fVar6);
-  bVar4 = param_2->inclination <= param_2->setup->inclinedThreshold;
-  fVar9 = (fVar11 - fVar9 * fVar9 * fVar9) * fVar7 + (fVar11 - fVar7) * fVar10;
-  auVar13 = ZEXT464((uint)fVar9);
-  if (param_2->m_applyInterpolation != false) {
-    fVar8 = (fVar11 - normalSpeedLerpValue) * fVar8 + normalSpeedLerpValue * this->m_prevNormalSpeed
-    ;
+  max = 1.0;
+  this->m_time = deltaTime + this->m_time;
+  val = (info->avgSpinSpeed * 9.549296) / info->maxSpinSpeedRPM;
+  fVar6 = I_fclamp(val,0.0,1.0);
+  fVar8 = info->normalSpeed;
+  fVar9 = (max - fVar6) * (max - fVar6);
+  fVar7 = I_fclamp(max - fVar8 * fVar8 * fVar8 * 512.0,0.0,max);
+  fVar8 = info->normalSpeed;
+  fVar6 = info->setup->rpmMax;
+  auVar10 = ZEXT464((uint)fVar6);
+  bVar4 = info->inclination <= info->setup->inclinedThreshold;
+  fVar9 = (max - fVar9 * fVar9 * fVar9) * fVar7 + (max - fVar7) * val;
+  auVar11 = ZEXT464((uint)fVar9);
+  if (info->m_applyInterpolation != false) {
+    fVar8 = (max - normalSpeedLerpValue) * fVar8 + normalSpeedLerpValue * this->m_prevNormalSpeed;
   }
   this->m_prevNormalSpeed = fVar8;
   if (((uint)fVar8 & 0x7f800000) == 0x7f800000) {
@@ -130,19 +128,19 @@ BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,Co
                        0x7a,ASSERT_TYPE_SANITY,"( !IS_NAN( m_prevNormalSpeed ) )","%s");
   }
   fVar7 = 0.0;
-  if (-0.001 <= param_2->forwardSpeed) {
+  if (-0.001 <= info->forwardSpeed) {
     if (bVar4) {
-      if ((param_2->isInAir == false) && (0.001 <= param_2->gasInput)) {
-        this->m_gear = (int)((float)param_2->setup->gearCount * fVar8 + fVar11);
+      if ((info->isInAir == false) && (0.001 <= info->gasInput)) {
+        this->m_gear = (int)((float)info->setup->gearCount * fVar8 + max);
       }
-      iVar5 = I_clamp(this->m_gear,1,param_2->setup->gearCount);
-      fVar9 = auVar13._0_4_;
-      fVar6 = auVar12._0_4_;
+      iVar5 = I_clamp(this->m_gear,1,info->setup->gearCount);
+      fVar9 = auVar11._0_4_;
+      fVar6 = auVar10._0_4_;
       this->m_gear = iVar5;
     }
-    fVar7 = fVar8 - (float)(this->m_gear + -1) / (float)param_2->setup->gearCount;
+    fVar7 = fVar8 - (float)(this->m_gear + -1) / (float)info->setup->gearCount;
   }
-  else if ((param_2->isInAir == false) && (bVar4)) {
+  else if ((info->isInAir == false) && (bVar4)) {
     this->m_gear = -1;
   }
   fVar8 = I_fclamp(fVar9,0.0,fVar6);
@@ -153,14 +151,14 @@ BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,Co
                        0x3f,ASSERT_TYPE_SANITY,"( !IS_NAN( rpmBase ) )","%s");
   }
   fVar6 = this->m_rpmSpeed;
-  if ((fVar6 <= fVar8) || (param_2->m_applyInterpolation != false)) {
-    fVar9 = param_2->setup->rpmSpeedEmaSamples / param_1;
+  if ((fVar6 <= fVar8) || (info->m_applyInterpolation != false)) {
+    fVar9 = info->setup->rpmSpeedEmaSamples / deltaTime;
   }
   else {
     fVar9 = 0.0;
   }
-  if (fVar11 < fVar9) {
-    fVar8 = (fVar6 - (fVar11 / fVar9) * fVar6) + (fVar11 / fVar9) * fVar8;
+  if (max < fVar9) {
+    fVar8 = (fVar6 - (max / fVar9) * fVar6) + (max / fVar9) * fVar8;
   }
   this->m_rpmSpeed = fVar8;
   if (((uint)fVar8 & 0x7f800000) == 0x7f800000) {
@@ -168,19 +166,19 @@ BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,Co
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_audio.cpp",
                        0x47,ASSERT_TYPE_SANITY,"( !IS_NAN( m_rpmSpeed ) )","%s");
   }
-  fVar8 = ABS(param_2->gasInput) * param_2->avgSkidRatio * param_2->setup->skidSndContrib;
-  auVar2 = vpcmpeqd_avx(ZEXT116(param_2->isInAir),ZEXT416(0));
+  fVar8 = ABS(info->gasInput) * info->avgSkidRatio * info->setup->skidSndContrib;
+  auVar2 = vpcmpeqd_avx(ZEXT116(info->isInAir),ZEXT416(0));
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f666666),0),SUB6416(ZEXT464(0x3f333333),0),auVar2);
-  auVar12 = ZEXT1664(auVar2);
-  fVar6 = I_fclamp(this->m_rpmSpeed,0.0,param_2->setup->rpmMax);
-  this->m_rpm = fVar6 + auVar12._0_4_ * fVar8;
-  auVar12._0_4_ = I_fclamp(param_2->inclination,0.0,fVar11);
-  auVar12._4_60_ = extraout_var;
-  auVar12 = ZEXT1664(auVar12._0_16_);
-  fVar8 = I_fclamp(param_2->setup->rpmScale * this->m_rpm,0.0,param_2->setup->rpmMax);
-  fVar6 = (float)cbrtf(auVar12._0_8_);
-  this->m_rpm = fVar8 + fVar6 * param_2->setup->inclContrib;
-  fVar8 = ComputeSoundVariance(this,param_2);
+  auVar10 = ZEXT1664(auVar2);
+  fVar6 = I_fclamp(this->m_rpmSpeed,0.0,info->setup->rpmMax);
+  this->m_rpm = fVar6 + auVar10._0_4_ * fVar8;
+  auVar10._0_4_ = I_fclamp(info->inclination,0.0,max);
+  auVar10._4_60_ = extraout_var;
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  fVar8 = I_fclamp(info->setup->rpmScale * this->m_rpm,0.0,info->setup->rpmMax);
+  fVar6 = (float)cbrtf(auVar10._0_8_);
+  this->m_rpm = fVar8 + fVar6 * info->setup->inclContrib;
+  fVar8 = ComputeSoundVariance(this,info);
   this->m_rpm = fVar8 + this->m_rpm;
   pdVar3 = DVARBOOL_voice_debug;
   if (((uint)this->m_throttle & 0x7f800000) == 0x7f800000) {
@@ -235,7 +233,7 @@ BgVehiclePhysicsRevSound::Update(BgVehiclePhysicsRevSound *this,float param_1,Co
 // global audioMPHDecLerpValue 14503f130 HighGlobal float (4)
 // global audioMPHIncLerpValue 14503f12c HighGlobal float (4)
 
-void __thiscall BgVehiclePhysicsRevSound::SetMph(BgVehiclePhysicsRevSound *this,float param_1)
+void __thiscall BgVehiclePhysicsRevSound::SetMph(BgVehiclePhysicsRevSound *this,float mph)
 
 {
   float fVar1;
@@ -244,11 +242,11 @@ void __thiscall BgVehiclePhysicsRevSound::SetMph(BgVehiclePhysicsRevSound *this,
   undefined1 auVar3 [64];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = mph;
   auVar2 = vcmpss_avx(ZEXT416((uint)this->m_mph),auVar3._0_16_,1);
   auVar2 = vblendvps_avx(ZEXT416((uint)audioMPHDecLerpValue),ZEXT416((uint)audioMPHIncLerpValue),
                          auVar2);
-  fVar1 = (1.0 - auVar2._0_4_) * param_1 + this->m_mph * auVar2._0_4_;
+  fVar1 = (1.0 - auVar2._0_4_) * mph + this->m_mph * auVar2._0_4_;
   this->m_mph = fVar1;
   if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -263,16 +261,16 @@ void __thiscall BgVehiclePhysicsRevSound::SetMph(BgVehiclePhysicsRevSound *this,
 // global normalSpeedLerpValue 14503f134 HighGlobal float (4)
 
 float __thiscall
-BgVehiclePhysicsRevSound::ComputeGearRPMDelta(BgVehiclePhysicsRevSound *this,ComputeInfo *param_1)
+BgVehiclePhysicsRevSound::ComputeGearRPMDelta(BgVehiclePhysicsRevSound *this,ComputeInfo *info)
 
 {
   bool bVar1;
   int iVar2;
   float fVar3;
   
-  fVar3 = param_1->normalSpeed;
-  bVar1 = param_1->inclination <= param_1->setup->inclinedThreshold;
-  if (param_1->m_applyInterpolation != false) {
+  fVar3 = info->normalSpeed;
+  bVar1 = info->inclination <= info->setup->inclinedThreshold;
+  if (info->m_applyInterpolation != false) {
     fVar3 = (1.0 - normalSpeedLerpValue) * fVar3 + normalSpeedLerpValue * this->m_prevNormalSpeed;
   }
   this->m_prevNormalSpeed = fVar3;
@@ -281,19 +279,19 @@ BgVehiclePhysicsRevSound::ComputeGearRPMDelta(BgVehiclePhysicsRevSound *this,Com
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_audio.cpp",
                        0x7a,ASSERT_TYPE_SANITY,"( !IS_NAN( m_prevNormalSpeed ) )","%s");
   }
-  if (-0.001 <= param_1->forwardSpeed) {
+  if (-0.001 <= info->forwardSpeed) {
     if (bVar1) {
-      if ((param_1->isInAir == false) && (0.001 <= param_1->gasInput)) {
-        this->m_gear = (int)((float)param_1->setup->gearCount * fVar3 + 1.0);
+      if ((info->isInAir == false) && (0.001 <= info->gasInput)) {
+        this->m_gear = (int)((float)info->setup->gearCount * fVar3 + 1.0);
       }
-      iVar2 = I_clamp(this->m_gear,1,param_1->setup->gearCount);
+      iVar2 = I_clamp(this->m_gear,1,info->setup->gearCount);
       this->m_gear = iVar2;
     }
-    fVar3 = fVar3 - (float)(this->m_gear + -1) / (float)param_1->setup->gearCount;
+    fVar3 = fVar3 - (float)(this->m_gear + -1) / (float)info->setup->gearCount;
   }
   else {
     fVar3 = 0.0;
-    if ((param_1->isInAir == false) && (bVar1)) {
+    if ((info->isInAir == false) && (bVar1)) {
       this->m_gear = -1;
     }
   }
@@ -323,54 +321,54 @@ BgVehiclePhysicsRevSound::ComputeGearRPMDelta(BgVehiclePhysicsRevSound *this,Com
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 float __thiscall
-BgVehiclePhysicsRevSound::ComputeSoundVariance(BgVehiclePhysicsRevSound *this,ComputeInfo *param_1)
+BgVehiclePhysicsRevSound::ComputeSoundVariance(BgVehiclePhysicsRevSound *this,ComputeInfo *info)
 
 {
   VehiclePhysicsRevModifier *pVVar1;
   ulonglong uVar2;
   undefined1 auVar3 [16];
   int iVar4;
-  int iVar5;
-  int iVar6;
+  int gridSize;
+  int y;
+  float fVar5;
+  undefined1 auVar6 [64];
   float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
   
   auVar3 = vmaxss_avx(ZEXT416((uint)(cm.broadphaseMax.v[1] - cm.broadphaseMin.v[1])),
                       ZEXT416((uint)(cm.broadphaseMax.v[0] - cm.broadphaseMin.v[0])));
-  iVar5 = (int)auVar3._0_4_;
-  if (iVar5 < 1) {
+  gridSize = (int)auVar3._0_4_;
+  if (gridSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_audio.cpp",
                        0xa0,ASSERT_TYPE_ASSERT,"(maxExtentComp > 0)","%s");
   }
   iVar4 = (int)(this->m_time * 1000.0);
-  uVar2 = (longlong)iVar4 / (longlong)iVar5;
-  iVar4 = iVar4 % iVar5;
-  if (iVar5 < 1) {
+  uVar2 = (longlong)iVar4 / (longlong)gridSize;
+  iVar4 = iVar4 % gridSize;
+  if (gridSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x284,ASSERT_TYPE_ASSERT,"(gridSide > 0)",
                        "%s\n\tPhysics: Trying to get Perlin Noise 2D with an invalid Grid Side");
   }
-  if ((iVar4 < 0) || (iVar5 <= iVar4)) {
+  if ((iVar4 < 0) || (gridSize <= iVar4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x285,ASSERT_TYPE_ASSERT,"(x >= 0 && x < gridSide)",
                        "%s\n\tPhysics: Trying to get Perlin Noise 2D out of bounds for X. It must be 0..GridSide-1"
                       );
   }
-  iVar6 = (int)((longlong)((ulonglong)(uint)((int)uVar2 >> 0x1f) << 0x20 | uVar2 & 0xffffffff) %
-               (longlong)iVar5);
-  if ((-1 < iVar6) && (iVar6 < iVar5)) {
-    fVar7 = HavokPhysics_GetPerlinNoise2dValue(0xd,iVar5,iVar4,iVar6);
-    pVVar1 = param_1->setup;
-    fVar9 = ABS(param_1->gasInput);
-    auVar8 = ZEXT464((uint)(pVVar1->sinewaveFreq * this->m_time));
+  y = (int)((longlong)((ulonglong)(uint)((int)uVar2 >> 0x1f) << 0x20 | uVar2 & 0xffffffff) %
+           (longlong)gridSize);
+  if ((-1 < y) && (y < gridSize)) {
+    fVar5 = HavokPhysics_GetPerlinNoise2dValue(0xd,gridSize,iVar4,y);
+    pVVar1 = info->setup;
+    fVar7 = ABS(info->gasInput);
+    auVar6 = ZEXT464((uint)(pVVar1->sinewaveFreq * this->m_time));
     __libm_sse2_sincosf_();
-    auVar3 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
-    return -(ABS((auVar3._0_4_ + 0.9) * (auVar8._0_4_ - 0.9) * fVar9 * pVVar1->sinewaveAmpl) +
-            ABS((fVar7 - 1.0) * pVVar1->noiseAmpl * fVar9));
+    auVar3 = vshufps_avx(auVar6._0_16_,auVar6._0_16_,1);
+    return -(ABS((auVar3._0_4_ + 0.9) * (auVar6._0_4_ - 0.9) * fVar7 * pVVar1->sinewaveAmpl) +
+            ABS((fVar5 - 1.0) * pVVar1->noiseAmpl * fVar7));
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -387,7 +385,7 @@ BgVehiclePhysicsRevSound::ComputeSoundVariance(BgVehiclePhysicsRevSound *this,Co
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl HavokPhysics_GetPerlinNoise2dValue(int param_1,int param_2,int param_3,int param_4)
+float __cdecl HavokPhysics_GetPerlinNoise2dValue(int seed,int gridSize,int x,int y)
 
 {
   ulong64 uVar1;
@@ -556,14 +554,14 @@ float __cdecl HavokPhysics_GetPerlinNoise2dValue(int param_1,int param_2,int par
   
   local_188 = 0xfffffffffffffffe;
   local_c8 = __security_cookie ^ (ulonglong)auStack_2e8;
-  p_Var4 = (__m128 *)(ulonglong)(uint)param_1;
-  hkPerlinNoise2d::hkPerlinNoise2d(&local_148,param_1,param_2);
+  p_Var4 = (__m128 *)(ulonglong)(uint)seed;
+  hkPerlinNoise2d::hkPerlinNoise2d(&local_148,seed,gridSize);
   auVar107 = ZEXT1264(ZEXT812(0));
-  auVar10._0_4_ = (float)param_3;
+  auVar10._0_4_ = (float)x;
   auVar10._4_8_ = SUB128(ZEXT812(0),4);
   auVar10._12_4_ = 0;
   _local_278 = vshufps_avx(auVar10,auVar10,0);
-  auVar47._0_4_ = (float)param_4;
+  auVar47._0_4_ = (float)y;
   auVar47._4_8_ = SUB128(ZEXT812(0),4);
   auVar47._12_4_ = 0;
   _local_298 = vshufps_avx(auVar47,auVar47,0);

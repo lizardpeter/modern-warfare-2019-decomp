@@ -23,19 +23,19 @@
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineAddCalloutMarkerEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineAddCalloutMarkerEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
-  scrContext_t *psVar5;
+  char *str;
+  scrContext_t *scrContext;
   uint local_res8 [2];
   
   iVar2 = Sys_Milliseconds();
   pdVar1 = DVARINT_ATClient_CalloutMarkerCooldown;
-  iVar3 = s_markerCreationTime[(int)param_1];
+  iVar3 = s_markerCreationTime[(int)localClientNum];
   if (DVARINT_ATClient_CalloutMarkerCooldown == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -48,27 +48,29 @@ void __cdecl ATClient_StateMachineAddCalloutMarkerEnter(LocalClientNum_t param_1
       Com_PrintError(0xe,"Failed to find NCS entry for dpad_mark_location\n");
     }
     else {
-      pcVar4 = va("cmd lui %i %i %i\n");
-      if (s_cmd_textArray + (int)param_1 == (CmdText *)0x0) {
+      str = va("cmd lui %i %i %i\n");
+      if (s_cmd_textArray + (int)localClientNum == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                            ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
       }
       Sys_EnterCriticalSection(CRITSECT_CBUF);
-      iVar3 = strlen_noncrt(pcVar4);
-      if (s_cmd_textArray[(int)param_1].cmdsize + iVar3 < s_cmd_textArray[(int)param_1].maxsize) {
-        memcpy_noncrt(s_cmd_textArray[(int)param_1].data + s_cmd_textArray[(int)param_1].cmdsize,
-                      pcVar4,(longlong)(iVar3 + 1));
-        s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar3;
-        psVar5 = ScriptContext_Server();
-        Scr_MonitorCommand(psVar5,pcVar4);
+      iVar3 = strlen_noncrt(str);
+      if (s_cmd_textArray[(int)localClientNum].cmdsize + iVar3 <
+          s_cmd_textArray[(int)localClientNum].maxsize) {
+        memcpy_noncrt(s_cmd_textArray[(int)localClientNum].data +
+                      s_cmd_textArray[(int)localClientNum].cmdsize,str,(longlong)(iVar3 + 1));
+        s_cmd_textArray[(int)localClientNum].cmdsize =
+             s_cmd_textArray[(int)localClientNum].cmdsize + iVar3;
+        scrContext = ScriptContext_Server();
+        Scr_MonitorCommand(scrContext,str);
       }
       else {
         Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
       }
       Sys_LeaveCriticalSection(CRITSECT_CBUF);
       iVar3 = Sys_Milliseconds();
-      s_markerCreationTime[(int)param_1] = iVar3;
+      s_markerCreationTime[(int)localClientNum] = iVar3;
     }
   }
   return;
@@ -93,14 +95,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineAddCalloutMarkerTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineAddCalloutMarkerTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   int iVar1;
   
   iVar1 = Sys_Milliseconds();
-  if (999 < iVar1 - s_markerCreationTime[(int)param_1]) {
-    *param_2 = 0;
+  if (999 < iVar1 - s_markerCreationTime[(int)localClientNum]) {
+    *outNewState = 0;
     return true;
   }
   return false;

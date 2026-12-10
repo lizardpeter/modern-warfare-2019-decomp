@@ -2,14 +2,14 @@
 
 // 1437BEA50  mp_reduce_setup  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_reduce_setup.c:22)
 
-int __cdecl mp_reduce_setup(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_reduce_setup(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   
-  iVar1 = mp_2expt(param_1,param_2->used * 0x38);
+  iVar1 = mp_2expt(a,b->used * 0x38);
   if (iVar1 == 0) {
-    iVar1 = mp_div(param_1,param_2,param_1,(mp_int *)0x0);
+    iVar1 = mp_div(a,b,a,(mp_int *)0x0);
   }
   return iVar1;
 }

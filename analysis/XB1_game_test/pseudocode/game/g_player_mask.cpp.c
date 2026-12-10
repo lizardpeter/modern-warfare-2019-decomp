@@ -8,7 +8,7 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *param_1,playerState_s *param_2,team_t *param_3)
+bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *mask,playerState_s *ps,team_t *overrideTeam)
 
 {
   PlayerMaskMode PVar1;
@@ -20,21 +20,21 @@ bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *param_1,playerState_s *para
   bool bVar6;
   undefined4 local_res8 [2];
   
-  if (param_1 == (PlayerMask *)0x0) {
+  if (mask == (PlayerMask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_player_mask.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"( mask )","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_player_mask.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  PVar1 = param_1->mode;
+  PVar1 = mask->mode;
   bVar6 = true;
   if (PVar1 == BINARY) {
     uVar5 = 0;
-    pPVar4 = param_1;
+    pPVar4 = mask;
     do {
       if (*(int *)&pPVar4->mask != 0) {
         bVar6 = false;
@@ -46,20 +46,20 @@ bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *param_1,playerState_s *para
     bVar6 = true;
   }
   else if (PVar1 == CLIENT) {
-    uVar5 = param_2->clientNum;
+    uVar5 = ps->clientNum;
     if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    bVar6 = (*(uint *)(&(param_1->mask).field_0x0 + (ulonglong)(uVar5 >> 5) * 4) &
+    bVar6 = (*(uint *)(&(mask->mask).field_0x0 + (ulonglong)(uVar5 >> 5) * 4) &
             0x80000000U >> ((byte)uVar5 & 0x1f)) != 0;
   }
   else if (PVar1 == TEAM) {
-    if (param_3 == (team_t *)0x0) {
+    if (overrideTeam == (team_t *)0x0) {
       this = GHandler::getHandler();
-      iVar3 = GHandler::GetPlayerTeam(this,param_2->clientNum,(team_t *)local_res8);
+      iVar3 = GHandler::GetPlayerTeam(this,ps->clientNum,(team_t *)local_res8);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_player_mask.cpp",0x1f,
@@ -69,7 +69,7 @@ bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *param_1,playerState_s *para
       }
     }
     else {
-      local_res8[0] = *(undefined4 *)param_3;
+      local_res8[0] = *(undefined4 *)overrideTeam;
     }
     if ((TEAM_HUNDRED_NINETY_TWO|TEAM_SIXTY_THREE) < (uint)local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -77,12 +77,12 @@ bool __cdecl G_PlayerMask_IsPlayerInMask(PlayerMask *param_1,playerState_s *para
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    bVar6 = (*(uint *)(&(param_1->mask).field_0x0 + (ulonglong)((uint)local_res8[0] >> 5) * 4) &
+    bVar6 = (*(uint *)(&(mask->mask).field_0x0 + (ulonglong)((uint)local_res8[0] >> 5) * 4) &
             0x80000000U >> ((byte)local_res8[0] & 0x1f)) != 0;
   }
 LAB_140a4d9ff:
   bVar2 = (bool)(bVar6 ^ 1);
-  if (param_1->invert == false) {
+  if (mask->invert == false) {
     bVar2 = bVar6;
   }
   return bVar2;
@@ -105,96 +105,96 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A4D600  G_PlayerMask_AddAll  (game/g_player_mask.cpp:45)
 
-void __cdecl G_PlayerMask_AddAll(PlayerMask *param_1)
+void __cdecl G_PlayerMask_AddAll(PlayerMask *mask)
 
 {
-  param_1->mode = BINARY;
-  *(undefined8 *)&param_1->mask = 0;
-  *(undefined8 *)&(param_1->mask).field_0x8 = 0;
-  *(undefined8 *)&(param_1->mask).field_0x10 = 0;
-  *(undefined8 *)&(param_1->mask).field_0x18 = 0;
+  mask->mode = BINARY;
+  *(undefined8 *)&mask->mask = 0;
+  *(undefined8 *)&(mask->mask).field_0x8 = 0;
+  *(undefined8 *)&(mask->mask).field_0x10 = 0;
+  *(undefined8 *)&(mask->mask).field_0x18 = 0;
   return;
 }
 
 
 // 140A4DAB0  G_PlayerMask_RemoveAll  (game/g_player_mask.cpp:52)
 
-void __cdecl G_PlayerMask_RemoveAll(PlayerMask *param_1)
+void __cdecl G_PlayerMask_RemoveAll(PlayerMask *mask)
 
 {
-  param_1->mode = BINARY;
-  *(undefined8 *)&(param_1->mask).field_0x4 = 0;
-  *(undefined8 *)&(param_1->mask).field_0xc = 0;
-  *(undefined8 *)&(param_1->mask).field_0x14 = 0;
-  *(undefined4 *)&(param_1->mask).field_0x1c = 0;
-  *(undefined4 *)&param_1->mask = 0x40000000;
+  mask->mode = BINARY;
+  *(undefined8 *)&(mask->mask).field_0x4 = 0;
+  *(undefined8 *)&(mask->mask).field_0xc = 0;
+  *(undefined8 *)&(mask->mask).field_0x14 = 0;
+  *(undefined4 *)&(mask->mask).field_0x1c = 0;
+  *(undefined4 *)&mask->mask = 0x40000000;
   return;
 }
 
 
 // 140A4D620  G_PlayerMask_AddClient  (game/g_player_mask.cpp:59)
 
-void __cdecl G_PlayerMask_AddClient(PlayerMask *param_1,int param_2)
+void __cdecl G_PlayerMask_AddClient(PlayerMask *mask,int clientNum)
 
 {
   uint *puVar1;
   
-  if (0xf7 < (uint)param_2) {
+  if (0xf7 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_player_mask.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"clientNum doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
   }
-  if (param_1->mode != CLIENT) {
-    param_1->mode = CLIENT;
-    *(undefined8 *)&param_1->mask = 0;
-    *(undefined8 *)&(param_1->mask).field_0x8 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x10 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x18 = 0;
+  if (mask->mode != CLIENT) {
+    mask->mode = CLIENT;
+    *(undefined8 *)&mask->mask = 0;
+    *(undefined8 *)&(mask->mask).field_0x8 = 0;
+    *(undefined8 *)&(mask->mask).field_0x10 = 0;
+    *(undefined8 *)&(mask->mask).field_0x18 = 0;
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(param_1->mask).field_0x0 + (ulonglong)((uint)param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_2 & 0x1f);
+  puVar1 = (uint *)(&(mask->mask).field_0x0 + (ulonglong)((uint)clientNum >> 5) * 4);
+  *puVar1 = *puVar1 | 0x80000000U >> ((byte)clientNum & 0x1f);
   return;
 }
 
 
 // 140A4DAE0  G_PlayerMask_RemoveClient  (game/g_player_mask.cpp:72)
 
-void __cdecl G_PlayerMask_RemoveClient(PlayerMask *param_1,int param_2)
+void __cdecl G_PlayerMask_RemoveClient(PlayerMask *mask,int clientNum)
 
 {
   uint *puVar1;
   
-  if (0xf7 < (uint)param_2) {
+  if (0xf7 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_player_mask.cpp",0x49,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"clientNum doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
   }
-  if (param_1->mode != CLIENT) {
-    param_1->mode = CLIENT;
-    *(undefined8 *)&param_1->mask = 0;
-    *(undefined8 *)&(param_1->mask).field_0x8 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x10 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x18 = 0;
+  if (mask->mode != CLIENT) {
+    mask->mode = CLIENT;
+    *(undefined8 *)&mask->mask = 0;
+    *(undefined8 *)&(mask->mask).field_0x8 = 0;
+    *(undefined8 *)&(mask->mask).field_0x10 = 0;
+    *(undefined8 *)&(mask->mask).field_0x18 = 0;
     return;
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(param_1->mask).field_0x0 + (ulonglong)((uint)param_2 >> 5) * 4);
-  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_2 & 0x1f));
+  puVar1 = (uint *)(&(mask->mask).field_0x0 + (ulonglong)((uint)clientNum >> 5) * 4);
+  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)clientNum & 0x1f));
   return;
 }
 
@@ -203,28 +203,28 @@ void __cdecl G_PlayerMask_RemoveClient(PlayerMask *param_1,int param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_PlayerMask_AddTeam(PlayerMask *param_1,team_t param_2)
+void __cdecl G_PlayerMask_AddTeam(PlayerMask *mask,team_t team)
 
 {
   uint *puVar1;
   undefined7 in_register_00000011;
   
-  if (param_1->mode != TEAM) {
-    param_1->mode = TEAM;
-    *(undefined8 *)&param_1->mask = 0;
-    *(undefined8 *)&(param_1->mask).field_0x8 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x10 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x18 = 0;
+  if (mask->mode != TEAM) {
+    mask->mode = TEAM;
+    *(undefined8 *)&mask->mask = 0;
+    *(undefined8 *)&(mask->mask).field_0x8 = 0;
+    *(undefined8 *)&(mask->mask).field_0x10 = 0;
+    *(undefined8 *)&(mask->mask).field_0x18 = 0;
   }
-  if (0xff < (uint)CONCAT71(in_register_00000011,param_2)) {
+  if (0xff < (uint)CONCAT71(in_register_00000011,team)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(param_1->mask).field_0x0 +
-                   ((CONCAT71(in_register_00000011,param_2) & 0xffffffff) >> 5) * 4);
-  *puVar1 = *puVar1 | 0x80000000U >> (param_2 & TEAM_THIRTY_ONE);
+  puVar1 = (uint *)(&(mask->mask).field_0x0 +
+                   ((CONCAT71(in_register_00000011,team) & 0xffffffff) >> 5) * 4);
+  *puVar1 = *puVar1 | 0x80000000U >> (team & TEAM_THIRTY_ONE);
   return;
 }
 
@@ -233,39 +233,39 @@ void __cdecl G_PlayerMask_AddTeam(PlayerMask *param_1,team_t param_2)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_PlayerMask_RemoveTeam(PlayerMask *param_1,team_t param_2)
+void __cdecl G_PlayerMask_RemoveTeam(PlayerMask *mask,team_t team)
 
 {
   uint *puVar1;
   undefined7 in_register_00000011;
   
-  if (param_1->mode != TEAM) {
-    param_1->mode = TEAM;
-    *(undefined8 *)&param_1->mask = 0;
-    *(undefined8 *)&(param_1->mask).field_0x8 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x10 = 0;
-    *(undefined8 *)&(param_1->mask).field_0x18 = 0;
+  if (mask->mode != TEAM) {
+    mask->mode = TEAM;
+    *(undefined8 *)&mask->mask = 0;
+    *(undefined8 *)&(mask->mask).field_0x8 = 0;
+    *(undefined8 *)&(mask->mask).field_0x10 = 0;
+    *(undefined8 *)&(mask->mask).field_0x18 = 0;
     return;
   }
-  if (0xff < (uint)CONCAT71(in_register_00000011,param_2)) {
+  if (0xff < (uint)CONCAT71(in_register_00000011,team)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (uint *)(&(param_1->mask).field_0x0 +
-                   ((CONCAT71(in_register_00000011,param_2) & 0xffffffff) >> 5) * 4);
-  *puVar1 = *puVar1 & ~(0x80000000U >> (param_2 & TEAM_THIRTY_ONE));
+  puVar1 = (uint *)(&(mask->mask).field_0x0 +
+                   ((CONCAT71(in_register_00000011,team) & 0xffffffff) >> 5) * 4);
+  *puVar1 = *puVar1 & ~(0x80000000U >> (team & TEAM_THIRTY_ONE));
   return;
 }
 
 
 // 140A4DD10  G_PlayerMask_SetInverted  (game/g_player_mask.cpp:113)
 
-void __cdecl G_PlayerMask_SetInverted(PlayerMask *param_1,bool param_2)
+void __cdecl G_PlayerMask_SetInverted(PlayerMask *mask,bool inverted)
 
 {
-  param_1->invert = param_2;
+  mask->invert = inverted;
   return;
 }
 

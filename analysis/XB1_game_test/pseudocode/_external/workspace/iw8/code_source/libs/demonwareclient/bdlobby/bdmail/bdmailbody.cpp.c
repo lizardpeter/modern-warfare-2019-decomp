@@ -25,7 +25,7 @@ bdMailBody * __thiscall bdMailBody::bdMailBody(bdMailBody *this)
 
 // 1436A05C0  bdMailBody  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmail/bdmailbody.cpp:25)
 
-bdMailBody * __thiscall bdMailBody::bdMailBody(bdMailBody *this,void *param_1,uint param_2)
+bdMailBody * __thiscall bdMailBody::bdMailBody(bdMailBody *this,void *mailBody,uint size)
 
 {
   int in_R9D;
@@ -39,8 +39,8 @@ bdMailBody * __thiscall bdMailBody::bdMailBody(bdMailBody *this,void *param_1,ui
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_mailBody = param_1;
-  this->m_size = param_2;
+  this->m_mailBody = mailBody;
+  this->m_size = size;
   this->m_mailID = 0;
   return this;
 }
@@ -61,7 +61,7 @@ void __thiscall bdMailBody::~bdMailBody(bdMailBody *this)
 
 // 1436A0830  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmail/bdmailbody.cpp:33)
 
-bool __thiscall bdMailBody::deserialize(bdMailBody *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdMailBody::deserialize(bdMailBody *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -72,10 +72,10 @@ bool __thiscall bdMailBody::deserialize(bdMailBody *this,bdReference<bdByteBuffe
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_mailID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_mailID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_mailBody,&this->m_size);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_mailBody,&this->m_size);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436a0878;
@@ -83,18 +83,18 @@ bool __thiscall bdMailBody::deserialize(bdMailBody *this,bdReference<bdByteBuffe
   }
   bVar4 = false;
 LAB_1436a0878:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

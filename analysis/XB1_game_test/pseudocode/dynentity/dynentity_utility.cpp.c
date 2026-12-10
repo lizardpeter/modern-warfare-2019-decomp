@@ -34,49 +34,52 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
 uchar __cdecl
-DynEnt_GetBoneIdx(LocalClientNum_t param_1,uint param_2,scr_string_t param_3,char *param_4)
+DynEnt_GetBoneIdx(LocalClientNum_t localClientNum,uint dynEntId,scr_string_t boneName,
+                 char *debugName)
 
 {
-  XModel *pXVar1;
-  int iVar2;
-  DynEntityDef *pDVar3;
+  XModel *model;
+  int iVar1;
+  DynEntityDef *pDVar2;
   uchar local_res8 [8];
   
-  pDVar3 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
-  if (pDVar3 == (DynEntityDef *)0x0) {
+  pDVar2 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+  if (pDVar2 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x14e,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (pDVar3->clientId[(int)param_1] == 0xffff) {
+  if (pDVar2->clientId[(int)localClientNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x14f,
                        ASSERT_TYPE_ASSERT,"(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (pDVar3->clientId[(int)param_1] < g_dynEntClientEntsAllocCount[(int)param_1][0]) {
-    if (g_dynEntClientLists[(int)param_1][0] == (DynEntityClient *)0x0) {
+  if (pDVar2->clientId[(int)localClientNum] < g_dynEntClientEntsAllocCount[(int)localClientNum][0])
+  {
+    if (g_dynEntClientLists[(int)localClientNum][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
     }
-    if (g_dynEntClientLists[(int)param_1][0] + pDVar3->clientId[(int)param_1] !=
+    if (g_dynEntClientLists[(int)localClientNum][0] + pDVar2->clientId[(int)localClientNum] !=
         (DynEntityClient *)0x0) {
       local_res8[0] = 0xfe;
-      pXVar1 = g_dynEntClientLists[(int)param_1][0][pDVar3->clientId[(int)param_1]].activeModel;
-      if (pXVar1 == (XModel *)0x0) {
+      model = g_dynEntClientLists[(int)localClientNum][0][pDVar2->clientId[(int)localClientNum]].
+              activeModel;
+      if (model == (XModel *)0x0) {
         local_res8[0] = 0xfe;
       }
       else {
-        iVar2 = XModelGetBoneIndex(pXVar1,param_3,0,local_res8);
-        if (iVar2 == 0) {
-          SL_ConvertToString(param_3);
+        iVar1 = XModelGetBoneIndex(model,boneName,0,local_res8);
+        if (iVar1 == 0) {
+          SL_ConvertToString(boneName);
           Com_PrintWarning(0x1d,
                            "Dynent system can\'t find bone %s in model %s associated with asset %s")
           ;
@@ -120,41 +123,43 @@ DynEnt_GetBoneIdx(LocalClientNum_t param_1,uint param_2,scr_string_t param_3,cha
 
 void __cdecl
 DynEnt_GetBoneTransform
-          (LocalClientNum_t param_1,uint param_2,uchar param_3,vec3_t *param_4,vec4_t *param_5)
+          (LocalClientNum_t localClientNum,uint dynEntId,uchar boneIdx,vec3_t *outPosition,
+          vec4_t *outOrientationAsQuat)
 
 {
   DynEntityDef *pDVar1;
   DynEntityPose *pDVar2;
   
-  if (param_3 == 0xff) {
+  if (boneIdx == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x40
                        ,ASSERT_TYPE_ASSERT,"(boneIdx != 255)","%s");
   }
-  pDVar1 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
+  pDVar1 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar1 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xc3,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (pDVar1->clientId[(int)param_1] == 0xffff) {
+  if (pDVar1->clientId[(int)localClientNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xc4,
                        ASSERT_TYPE_ASSERT,"(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntPoseLists[(int)param_1][0] == (DynEntityPose *)0x0) {
+  if (g_dynEntPoseLists[(int)localClientNum][0] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xba,
                        ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][0] <= pDVar1->clientId[(int)param_1]) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][0] <= pDVar1->clientId[(int)localClientNum])
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xbb,
                        ASSERT_TYPE_ASSERT,
@@ -163,27 +168,27 @@ DynEnt_GetBoneTransform
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  pDVar2 = g_dynEntPoseLists[(int)param_1][0] + pDVar1->clientId[(int)param_1];
+  pDVar2 = g_dynEntPoseLists[(int)localClientNum][0] + pDVar1->clientId[(int)localClientNum];
   if (pDVar2 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x44
                        ,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
   }
-  if (pDVar2->numParts <= param_3) {
+  if (pDVar2->numParts <= boneIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x45
                        ,ASSERT_TYPE_ASSERT,"(boneIdx < dynEntPose->numParts)","%s");
   }
-  if (pDVar2->numParts <= param_3) {
+  if (pDVar2->numParts <= boneIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xec,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localPoseIdx ) < (unsigned)( pose->numParts )",
                        "localPoseIdx doesn\'t index pose->numParts\n\t%i not in [0, %i)");
   }
-  if (param_3 != '\0') {
-    if (g_dynEntExtraPosePartsAllocCount[(int)param_1] <=
-        (pDVar2->posePart1FirstIndex - 1) + (uint)param_3) {
+  if (boneIdx != '\0') {
+    if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] <=
+        (pDVar2->posePart1FirstIndex - 1) + (uint)boneIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xf2,
                          ASSERT_TYPE_ASSERT,
@@ -193,21 +198,21 @@ DynEnt_GetBoneTransform
                         );
     }
     pDVar2 = (DynEntityPose *)
-             (g_dynEntPoseExtraParts[(int)param_1] +
-             ((pDVar2->posePart1FirstIndex - 1) + (uint)param_3));
+             (g_dynEntPoseExtraParts[(int)localClientNum] +
+             ((pDVar2->posePart1FirstIndex - 1) + (uint)boneIdx));
   }
   if (pDVar2 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x49
                        ,ASSERT_TYPE_ASSERT,"(posePart)","%s");
   }
-  param_4->v[0] = (pDVar2->posePart0).origin.v[0];
-  param_4->v[1] = (pDVar2->posePart0).origin.v[1];
-  param_4->v[2] = (pDVar2->posePart0).origin.v[2];
-  param_5->v[0] = (pDVar2->posePart0).quat.v[0];
-  param_5->v[1] = (pDVar2->posePart0).quat.v[1];
-  param_5->v[2] = (pDVar2->posePart0).quat.v[2];
-  param_5->v[3] = (pDVar2->posePart0).quat.v[3];
+  outPosition->v[0] = (pDVar2->posePart0).origin.v[0];
+  outPosition->v[1] = (pDVar2->posePart0).origin.v[1];
+  outPosition->v[2] = (pDVar2->posePart0).origin.v[2];
+  outOrientationAsQuat->v[0] = (pDVar2->posePart0).quat.v[0];
+  outOrientationAsQuat->v[1] = (pDVar2->posePart0).quat.v[1];
+  outOrientationAsQuat->v[2] = (pDVar2->posePart0).quat.v[2];
+  outOrientationAsQuat->v[3] = (pDVar2->posePart0).quat.v[3];
   return;
 }
 
@@ -222,13 +227,13 @@ DynEnt_GetBoneTransform
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-centity_t * __cdecl DynEnt_GetAnchorEntity(LocalClientNum_t param_1,uint param_2)
+centity_t * __cdecl DynEnt_GetAnchorEntity(LocalClientNum_t localClientNum,uint anchorIndex)
 
 {
   uint uVar1;
   
   uVar1 = CM_ClientAnchorCount();
-  if (uVar1 <= param_2) {
+  if (uVar1 <= anchorIndex) {
     CM_ClientAnchorCount();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x57
@@ -236,7 +241,7 @@ centity_t * __cdecl DynEnt_GetAnchorEntity(LocalClientNum_t param_1,uint param_2
                        "(unsigned)( anchorIndex ) < (unsigned)( CM_ClientAnchorCount() )",
                        "anchorIndex doesn\'t index CM_ClientAnchorCount()\n\t%i not in [0, %i)");
   }
-  uVar1 = CM_GetAnchorEntNum(param_2);
+  uVar1 = CM_GetAnchorEntNum(anchorIndex);
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.cpp",0x5b
@@ -251,14 +256,14 @@ centity_t * __cdecl DynEnt_GetAnchorEntity(LocalClientNum_t param_1,uint param_2
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -270,6 +275,6 @@ centity_t * __cdecl DynEnt_GetAnchorEntity(LocalClientNum_t param_1,uint param_2
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  return CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar1;
+  return CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + (int)uVar1;
 }
 

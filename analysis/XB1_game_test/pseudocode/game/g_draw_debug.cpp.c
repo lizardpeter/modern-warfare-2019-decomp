@@ -31,16 +31,16 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_DrawDebug_PlayerVignettePrint(gentity_s *param_1,char *param_2,uint param_3)
+void __cdecl G_DrawDebug_PlayerVignettePrint(gentity_s *playerEnt,char *uniqueString,uint flags)
 
 {
   EntityTagInfo *pEVar1;
   gentity_s *pgVar2;
   bool bVar3;
-  playerState_s *ppVar4;
-  XModel *pXVar5;
-  char *pcVar6;
-  char *pcVar7;
+  playerState_s *ps;
+  XModel *pXVar4;
+  char *tagName;
+  char *modelName;
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -48,12 +48,12 @@ void __cdecl G_DrawDebug_PlayerVignettePrint(gentity_s *param_1,char *param_2,ui
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar3 = BG_DrawDebug_PlayerVignetteActive(param_3);
+  bVar3 = BG_DrawDebug_PlayerVignetteActive(flags);
   if (bVar3) {
-    ppVar4 = G_GetEntityPlayerStateConst(param_1);
-    pEVar1 = param_1->tagInfo;
-    pcVar6 = "notag";
-    pcVar7 = "nomodel";
+    ps = G_GetEntityPlayerStateConst(playerEnt);
+    pEVar1 = playerEnt->tagInfo;
+    tagName = "notag";
+    modelName = "nomodel";
     local_88.v[0] = 0.0;
     local_88.v[1] = 0.0;
     local_88.v[2] = 0.0;
@@ -64,25 +64,25 @@ void __cdecl G_DrawDebug_PlayerVignettePrint(gentity_s *param_1,char *param_2,ui
     if ((pEVar1 != (EntityTagInfo *)0x0) &&
        (pgVar2 = pEVar1->parent, bVar3 = false, pgVar2 != (gentity_s *)0x0)) {
       if (pEVar1->name != 0) {
-        pcVar6 = SL_ConvertToString(pEVar1->name);
+        tagName = SL_ConvertToString(pEVar1->name);
       }
-      pXVar5 = G_Utils_GetModel((uint)pgVar2->model);
-      if (pXVar5 != (XModel *)0x0) {
-        pcVar7 = pXVar5->name;
+      pXVar4 = G_Utils_GetModel((uint)pgVar2->model);
+      if (pXVar4 != (XModel *)0x0) {
+        modelName = pXVar4->name;
       }
-      G_CalcTagParentAxis(param_1,&local_78);
+      G_CalcTagParentAxis(playerEnt,&local_78);
       AxisToAngles((tmat33_t<vec3_t> *)&local_78,&local_88);
       local_98.v[0] = (float)local_78._36_4_;
       local_98.v[2] = (float)local_78._44_4_;
       local_98.v[1] = (float)local_78._40_4_;
       bVar3 = true;
     }
-    if (((param_3 & 4) != 0) && (0.001 < ABS((ppVar4->linkAngles).v[2]))) {
-      param_3 = param_3 | 2;
-      param_2 = "unlinking player with linked roll value";
+    if (((flags & 4) != 0) && (0.001 < ABS((ps->linkAngles).v[2]))) {
+      flags = flags | 2;
+      uniqueString = "unlinking player with linked roll value";
     }
     BG_DrawDebug_PlayerVignettePrint
-              (ppVar4,0,param_2,param_3,bVar3,level.time,pcVar7,pcVar6,&local_98,&local_88);
+              (ps,0,uniqueString,flags,bVar3,level.time,modelName,tagName,&local_98,&local_88);
   }
   return;
 }
@@ -133,7 +133,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *param_1,tmat43_t<vec3_t> *param_2)
+void __cdecl
+G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *playerEnt,tmat43_t<vec3_t> *parentAxis)
 
 {
   EntityTagInfo *pEVar1;
@@ -141,10 +142,10 @@ void __cdecl G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *param_1,tmat43_t<
   bool bVar3;
   playerState_s *ppVar4;
   XModel *pXVar5;
-  char *pcVar6;
-  char *pcVar7;
-  float fVar8;
-  float fVar9;
+  char *tagName;
+  char *modelName;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -154,25 +155,25 @@ void __cdecl G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *param_1,tmat43_t<
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
   bVar3 = BG_DrawDebug_PlayerVignetteActive(0);
-  if (((bVar3) && (param_1->tagInfo != (EntityTagInfo *)0x0)) &&
-     (param_1->tagInfo->blendToParent == false)) {
-    AxisToAngles((tmat33_t<vec3_t> *)param_2,&local_78);
-    ppVar4 = G_GetEntityPlayerStateConst(param_1);
+  if (((bVar3) && (playerEnt->tagInfo != (EntityTagInfo *)0x0)) &&
+     (playerEnt->tagInfo->blendToParent == false)) {
+    AxisToAngles((tmat33_t<vec3_t> *)parentAxis,&local_78);
+    ppVar4 = G_GetEntityPlayerStateConst(playerEnt);
     if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_draw_debug.cpp",0x58,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    fVar8 = AngleDelta((ppVar4->viewangles).v[0],local_78.v[0]);
-    fVar9 = AngleDelta((ppVar4->viewangles).v[1],local_78.v[1]);
-    if ((0.001 < ABS(fVar8)) || (0.001 < ABS(fVar9))) {
+    fVar6 = AngleDelta((ppVar4->viewangles).v[0],local_78.v[0]);
+    fVar7 = AngleDelta((ppVar4->viewangles).v[1],local_78.v[1]);
+    if ((0.001 < ABS(fVar6)) || (0.001 < ABS(fVar7))) {
       bVar3 = BG_DrawDebug_PlayerVignetteActive(2);
       if (bVar3) {
-        ppVar4 = G_GetEntityPlayerStateConst(param_1);
-        pEVar1 = param_1->tagInfo;
-        pcVar6 = "notag";
+        ppVar4 = G_GetEntityPlayerStateConst(playerEnt);
+        pEVar1 = playerEnt->tagInfo;
+        tagName = "notag";
         bVar3 = false;
-        pcVar7 = "nomodel";
+        modelName = "nomodel";
         local_88.v[0] = 0.0;
         local_88.v[1] = 0.0;
         local_88.v[2] = 0.0;
@@ -182,13 +183,13 @@ void __cdecl G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *param_1,tmat43_t<
         if ((pEVar1 != (EntityTagInfo *)0x0) &&
            (pgVar2 = pEVar1->parent, pgVar2 != (gentity_s *)0x0)) {
           if (pEVar1->name != 0) {
-            pcVar6 = SL_ConvertToString(pEVar1->name);
+            tagName = SL_ConvertToString(pEVar1->name);
           }
           pXVar5 = G_Utils_GetModel((uint)pgVar2->model);
           if (pXVar5 != (XModel *)0x0) {
-            pcVar7 = pXVar5->name;
+            modelName = pXVar5->name;
           }
-          G_CalcTagParentAxis(param_1,&local_68);
+          G_CalcTagParentAxis(playerEnt,&local_68);
           AxisToAngles((tmat33_t<vec3_t> *)&local_68,&local_88);
           local_98.v[0] = (float)local_68._36_4_;
           local_98.v[2] = (float)local_68._44_4_;
@@ -196,8 +197,8 @@ void __cdecl G_DrawDebug_PlayerVignettePrint_Linkto(gentity_s *param_1,tmat43_t<
           bVar3 = true;
         }
         BG_DrawDebug_PlayerVignettePrint
-                  (ppVar4,0,"View angles do not match link bone",2,bVar3,level.time,pcVar7,pcVar6,
-                   &local_98,&local_88);
+                  (ppVar4,0,"View angles do not match link bone",2,bVar3,level.time,modelName,
+                   tagName,&local_98,&local_88);
       }
     }
   }

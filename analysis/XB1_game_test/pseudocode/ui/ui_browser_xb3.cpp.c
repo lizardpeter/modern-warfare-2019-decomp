@@ -12,19 +12,19 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
-              _func___cdecl_void_LocalClientNum_t_bool *param_5)
+UI_ShowBrowser(int controllerIndex,char *startURL,char *endURL,UI_BROWSER_TYPE browserType,
+              _func___cdecl_void_LocalClientNum_t_bool *browserCallback)
 
 {
   int iVar1;
   long lVar2;
-  String *pSVar3;
-  Uri *pUVar4;
-  User *pUVar5;
-  LauncherOptions *pLVar6;
-  AsyncOperationCompletedHandler<bool> *pAVar7;
+  String *__param0;
+  Uri *pUVar3;
+  User *pUVar4;
+  LauncherOptions *pLVar5;
+  AsyncOperationCompletedHandler<bool> *pAVar6;
+  longlong *plVar7;
   longlong *plVar8;
-  longlong *plVar9;
   undefined1 auStackY_10c8 [32];
   <lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b> local_1098 [8];
   AsyncOperationCompletedHandler<bool> *local_1090;
@@ -53,47 +53,47 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
                        ASSERT_TYPE_ASSERT,"(!s_browserState.active)","%s");
   }
   s_browserState.active = true;
-  s_browserState.callback = param_5;
-  s_browserState.owningController = param_1;
-  s_browserState.startURL = param_2;
-  s_browserState.endURL = param_3;
-  mbstowcs(local_1038,param_2,0x800);
-  plVar9 = (longlong *)0x0;
+  s_browserState.callback = browserCallback;
+  s_browserState.owningController = controllerIndex;
+  s_browserState.startURL = startURL;
+  s_browserState.endURL = endURL;
+  mbstowcs(local_1038,startURL,0x800);
+  plVar8 = (longlong *)0x0;
   local_1090 = (AsyncOperationCompletedHandler<bool> *)0x0;
   local_1068 = (String *)0x0;
-  pSVar3 = Platform::String::String((String *)0x0,local_1038);
-  local_1068 = pSVar3;
-  pUVar4 = Windows::Foundation::Uri::Uri((Uri *)0x0,pSVar3);
+  __param0 = Platform::String::String((String *)0x0,local_1038);
+  local_1068 = __param0;
+  pUVar3 = Windows::Foundation::Uri::Uri((Uri *)0x0,__param0);
   local_1068 = (String *)0x0;
-  local_1058 = pUVar4;
-  __Platform_WindowsDeleteString(pSVar3);
+  local_1058 = pUVar3;
+  __Platform_WindowsDeleteString(__param0);
   local_1068 = (String *)0x0;
-  pUVar5 = GetUserFromControllerIndex(param_1);
+  pUVar4 = GetUserFromControllerIndex(controllerIndex);
   local_1088 = (longlong *)0x0;
-  local_1050 = pUVar5;
-  if (pUVar5 == (User *)0x0) {
+  local_1050 = pUVar4;
+  if (pUVar4 == (User *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_browser_xb3.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(user != nullptr)","%s");
   }
-  iVar1 = (**(code **)(*(longlong *)pUVar5 + 0x58))(pUVar5,local_1098);
+  iVar1 = (**(code **)(*(longlong *)pUVar4 + 0x58))(pUVar4,local_1098);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if (local_1098[0].bSuccess != false) {
-    iVar1 = (**(code **)(*(longlong *)pUVar5 + 0x50))(pUVar5,local_1098);
+    iVar1 = (**(code **)(*(longlong *)pUVar4 + 0x50))(pUVar4,local_1098);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
     }
     if (local_1098[0].bSuccess == false) {
       local_1090 = (AsyncOperationCompletedHandler<bool> *)0x0;
-      pLVar6 = Windows::System::LauncherOptions::LauncherOptions((LauncherOptions *)0x0);
+      pLVar5 = Windows::System::LauncherOptions::LauncherOptions((LauncherOptions *)0x0);
       local_1088 = (longlong *)0x0;
-      local_1048 = pLVar6;
-      if (param_4 == UI_BROWSER_FULLSCREEN) {
-        iVar1 = (**(code **)(*(longlong *)pLVar6 + 0x38))(pLVar6,pUVar5);
+      local_1048 = pLVar5;
+      if (browserType == UI_BROWSER_FULLSCREEN) {
+        iVar1 = (**(code **)(*(longlong *)pLVar5 + 0x38))(pLVar5,pUVar4);
         if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
@@ -117,8 +117,8 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
           __abi_WinRTraiseException(lVar2);
         }
         local_1088 = (longlong *)0x0;
-        iVar1 = (**(code **)(*local_1070 + 0x38))(local_1070,pUVar4,pLVar6);
-        plVar8 = local_1088;
+        iVar1 = (**(code **)(*local_1070 + 0x38))(local_1070,pUVar3,pLVar5);
+        plVar7 = local_1088;
         if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
@@ -133,15 +133,15 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
         if (local_1070 != (longlong *)0x0) {
           (**(code **)(*local_1070 + 0x10))();
         }
-        local_1090 = (AsyncOperationCompletedHandler<bool> *)plVar8;
-        if (plVar8 != (longlong *)0x0) {
-          (**(code **)(*plVar8 + 8))(plVar8);
-          local_1068 = (String *)plVar8;
-          plVar9 = plVar8;
+        local_1090 = (AsyncOperationCompletedHandler<bool> *)plVar7;
+        if (plVar7 != (longlong *)0x0) {
+          (**(code **)(*plVar7 + 8))(plVar7);
+          local_1068 = (String *)plVar7;
+          plVar8 = plVar7;
         }
       }
       else {
-        if (param_4 != UI_BROWSER_DIALOG) {
+        if (browserType != UI_BROWSER_DIALOG) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_browser_xb3.cpp",0x2f,
                              ASSERT_TYPE_ASSERT,"","No browserType provided\n");
@@ -165,8 +165,8 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
           __abi_WinRTraiseException(lVar2);
         }
         local_1070 = (longlong *)0x0;
-        iVar1 = (**(code **)(*local_1088 + 0x40))(local_1088,pUVar4,pUVar5);
-        plVar8 = local_1070;
+        iVar1 = (**(code **)(*local_1088 + 0x40))(local_1088,pUVar3,pUVar4);
+        plVar7 = local_1070;
         if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
@@ -181,31 +181,31 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
         if (local_1088 != (longlong *)0x0) {
           (**(code **)(*local_1088 + 0x10))();
         }
-        local_1090 = (AsyncOperationCompletedHandler<bool> *)plVar8;
-        if (plVar8 != (longlong *)0x0) {
-          (**(code **)(*plVar8 + 8))(plVar8);
-          local_1068 = (String *)plVar8;
-          plVar9 = plVar8;
+        local_1090 = (AsyncOperationCompletedHandler<bool> *)plVar7;
+        if (plVar7 != (longlong *)0x0) {
+          (**(code **)(*plVar7 + 8))(plVar7);
+          local_1068 = (String *)plVar7;
+          plVar8 = plVar7;
         }
       }
-      if (plVar8 != (longlong *)0x0) {
-        (**(code **)(*plVar8 + 0x10))(plVar8);
+      if (plVar7 != (longlong *)0x0) {
+        (**(code **)(*plVar7 + 0x10))(plVar7);
       }
       local_1090 = Platform::Details::Heap::Allocate(0x18,0x130);
-      pAVar7 = Windows::Foundation::AsyncOperationCompletedHandler<bool>::
+      pAVar6 = Windows::Foundation::AsyncOperationCompletedHandler<bool>::
                AsyncOperationCompletedHandler<bool><<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>_>
                          (local_1090,local_1098[0],Any,false);
-      local_1090 = pAVar7;
-      iVar1 = (**(code **)(*plVar9 + 0x30))(plVar9,pAVar7);
+      local_1090 = pAVar6;
+      iVar1 = (**(code **)(*plVar8 + 0x30))(plVar8,pAVar6);
       if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar1);
       }
-      if (pAVar7 != (AsyncOperationCompletedHandler<bool> *)0x0) {
-        (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
+      if (pAVar6 != (AsyncOperationCompletedHandler<bool> *)0x0) {
+        (**(code **)(pAVar6->_padding_ + 0x10))(pAVar6);
       }
-      if (pLVar6 != (LauncherOptions *)0x0) {
-        (**(code **)(*(longlong *)pLVar6 + 0x10))(pLVar6);
+      if (pLVar5 != (LauncherOptions *)0x0) {
+        (**(code **)(*(longlong *)pLVar5 + 0x10))(pLVar5);
       }
       goto LAB_14277f824;
     }
@@ -213,14 +213,14 @@ UI_ShowBrowser(int param_1,char *param_2,char *param_3,UI_BROWSER_TYPE param_4,
   UI_ExecuteBrowserCallback(false);
   UI_BrowserStateClear();
 LAB_14277f824:
-  if (pUVar5 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
-  }
-  if (plVar9 != (longlong *)0x0) {
-    (**(code **)(*plVar9 + 0x10))(plVar9);
-  }
-  if (pUVar4 != (Uri *)0x0) {
+  if (pUVar4 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
+  }
+  if (plVar8 != (longlong *)0x0) {
+    (**(code **)(*plVar8 + 0x10))(plVar8);
+  }
+  if (pUVar3 != (Uri *)0x0) {
+    (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
   }
   return;
 }
@@ -244,7 +244,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_BrowserUpdate(LocalClientNum_t param_1)
+void __cdecl UI_BrowserUpdate(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -255,13 +255,13 @@ void __cdecl UI_BrowserUpdate(LocalClientNum_t param_1)
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<bool>_>
-          (AsyncOperationCompletedHandler<bool> *param_1)
+          (AsyncOperationCompletedHandler<bool> *__objArg)
 
 {
-  if (param_1 != (AsyncOperationCompletedHandler<bool> *)0x0) {
+  if (__objArg != (AsyncOperationCompletedHandler<bool> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014277eeb8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -273,10 +273,10 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>,void,Windows::Foundation::IAsyncOperation<bool>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<bool> *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<bool> *<__args_0>,AsyncStatus <__args_1>)
 
 {
-  if (param_2 != Completed) {
+  if (<__args_1> != Completed) {
     UI_ExecuteBrowserCallback(false);
     UI_BrowserStateClear();
     return;
@@ -292,7 +292,8 @@ AsyncOperationCompletedHandler<bool> * __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::
 AsyncOperationCompletedHandler<bool><<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>_>
           (AsyncOperationCompletedHandler<bool> *this,
-          <lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b> param_1,CallbackContext param_2,bool param_3)
+          <lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -301,7 +302,8 @@ AsyncOperationCompletedHandler<bool><<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>_>
   this->_padding_ = (longlong)&_vftable__for____abi_IUnknown__;
   this->_padding_ = (longlong)&_vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -312,7 +314,7 @@ AsyncOperationCompletedHandler<bool><<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>_>
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>,void,Windows::Foundation::IAsyncOperation<bool>_^,enum_Windows::Foundation::AsyncStatus>
                   ::_vftable_;
-    *(bool *)((this->__capture).smallCapture + 1) = param_1.bSuccess;
+    *(bool *)((this->__capture).smallCapture + 1) = __param0.bSuccess;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -326,9 +328,9 @@ Windows::System::LauncherOptions::LauncherOptions(LauncherOptions *this)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  LauncherOptions *pLVar4;
+  long __hrArg;
+  int iVar2;
+  LauncherOptions *pLVar3;
   longlong *local_res10;
   longlong *local_res18;
   LauncherOptions *local_res20;
@@ -346,16 +348,16 @@ Windows::System::LauncherOptions::LauncherOptions(LauncherOptions *this)
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.System.LauncherOptions",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.System.LauncherOptions",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -363,49 +365,49 @@ Windows::System::LauncherOptions::LauncherOptions(LauncherOptions *this)
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (LauncherOptions *)0x0;
-    pLVar4 = (LauncherOptions *)0x0;
+    pLVar3 = (LauncherOptions *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVLauncherOptions_System_Windows__,&local_res20),
-       iVar3 == 0)) {
-      pLVar4 = local_res20;
+       iVar2 == 0)) {
+      pLVar3 = local_res20;
     }
-    if (pLVar4 != (LauncherOptions *)0x0) {
-      (**(code **)(*(longlong *)pLVar4 + 8))(pLVar4);
-      (**(code **)(*(longlong *)pLVar4 + 0x10))(pLVar4);
+    if (pLVar3 != (LauncherOptions *)0x0) {
+      (**(code **)(*(longlong *)pLVar3 + 8))(pLVar3);
+      (**(code **)(*(longlong *)pLVar3 + 0x10))(pLVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pLVar4 != (LauncherOptions *)0x0) {
-      (**(code **)(*(longlong *)pLVar4 + 8))(pLVar4);
-      (**(code **)(*(longlong *)pLVar4 + 0x10))(pLVar4);
+    if (pLVar3 != (LauncherOptions *)0x0) {
+      (**(code **)(*(longlong *)pLVar3 + 8))(pLVar3);
+      (**(code **)(*(longlong *)pLVar3 + 0x10))(pLVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pLVar4;
+    return pLVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
 // 14277F040  Uri  (line unknown)
 
-Uri * __thiscall Windows::Foundation::Uri::Uri(Uri *this,String *param_1)
+Uri * __thiscall Windows::Foundation::Uri::Uri(Uri *this,String *__param0)
 
 {
   Uri *pUVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   undefined8 in_R9;
   Uri *local_res18;
   longlong *local_res20;
-  undefined8 uVar4;
+  undefined8 uVar2;
   Guid local_20;
   
-  uVar4 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   local_20.__a = 0x44a9796f;
   local_20.__b = 0x723e;
   local_20.__c = 0x4fdf;
@@ -418,15 +420,16 @@ Uri * __thiscall Windows::Foundation::Uri::Uri(Uri *this,String *param_1)
   local_20.__j = 0xc0;
   local_20.__k = 0x84;
   local_res20 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Foundation.Uri",&local_20,&local_res20);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Foundation.Uri",&local_20,&local_res20);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res18 = (Uri *)0x0;
-  iVar3 = (**(code **)(*local_res20 + 0x30))(local_res20,param_1,&local_res18,in_R9,uVar4);
+  __hrArg_00 = (**(code **)(*local_res20 + 0x30))(local_res20,__param0,&local_res18,in_R9,uVar2);
   pUVar1 = local_res18;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res18 != (Uri *)0x0) {
       (**(code **)(*(longlong *)local_res18 + 8))();
     }
@@ -440,7 +443,7 @@ Uri * __thiscall Windows::Foundation::Uri::Uri(Uri *this,String *param_1)
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -464,18 +467,19 @@ __abi_FunctorCapture<<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>,void,Windows::Fou
 
 Uri * __thiscall
 Windows::Foundation::IUriRuntimeClassFactory::CreateUri
-          (IUriRuntimeClassFactory *this,String *param_1)
+          (IUriRuntimeClassFactory *this,String *__param0)
 
 {
   Uri *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   Uri *local_res8 [4];
   
   local_res8[0] = (Uri *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Uri *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -485,7 +489,7 @@ Windows::Foundation::IUriRuntimeClassFactory::CreateUri
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -493,11 +497,11 @@ Windows::Foundation::IUriRuntimeClassFactory::CreateUri
 
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::Invoke
-          (AsyncOperationCompletedHandler<bool> *this,IAsyncOperation<bool> *param_1,
-          AsyncStatus param_2)
+          (AsyncOperationCompletedHandler<bool> *this,IAsyncOperation<bool> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == &_vftable__for____abi_IUnknown__) {
                     /* WARNING: Could not recover jumptable at 0x00014277f231. Too many branches */
@@ -505,10 +509,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -518,17 +522,17 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::Invoke
 
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncOperation<bool> *param_1,AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncOperation<bool> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -539,15 +543,15 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_IDelegate::Invo
 
 IAsyncOperation<bool> * __thiscall
 Windows::System::ILauncherStatics::LaunchUriAsync
-          (ILauncherStatics *this,Uri *param_1,LauncherOptions *param_2)
+          (ILauncherStatics *this,Uri *__param0,LauncherOptions *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x38))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x38))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<bool> *)0x0;
 }
@@ -560,15 +564,15 @@ Windows::System::ILauncherStatics::LaunchUriAsync
 
 IAsyncOperation<bool> * __thiscall
 Windows::Xbox::UI::ISystemUIStatics5::TrySnapOther
-          (ISystemUIStatics5 *this,Uri *param_1,IUser *param_2)
+          (ISystemUIStatics5 *this,Uri *__param0,IUser *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x40))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x40))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<bool> *)0x0;
 }
@@ -641,7 +645,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_AddRef_adjustor
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetIids
-          (AsyncOperationCompletedHandler<bool> *this,ulong *param_1,Guid **param_2)
+          (AsyncOperationCompletedHandler<bool> *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -661,7 +665,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetIids
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -708,13 +712,13 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetIids_adjusto
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetRuntimeClassName
-          (AsyncOperationCompletedHandler<bool> *this,HSTRING__ **param_1)
+          (AsyncOperationCompletedHandler<bool> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Boolean>",0x3c,param_1);
+                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Boolean>",0x3c,__param0);
   return lVar1;
 }
 
@@ -762,10 +766,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetRuntimeClass
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetTrustLevel
-          (AsyncOperationCompletedHandler<bool> *this,__abi_TrustLevel *param_1)
+          (AsyncOperationCompletedHandler<bool> *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -812,7 +816,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_GetTrustLevel_a
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_QueryInterface
-          (AsyncOperationCompletedHandler<bool> *this,Guid *param_1,void **param_2)
+          (AsyncOperationCompletedHandler<bool> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -831,32 +835,32 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xc1d3d1a2 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5a5fae17)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x33425d4b &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x6577bb78)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xc1d3d1a2 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5a5fae17)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x33425d4b &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x6577bb78)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -872,7 +876,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -1005,20 +1009,20 @@ Windows::Foundation::AsyncOperationCompletedHandler<bool>::__abi_Release_adjusto
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler__N___abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler__N_Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation__N_34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<bool> *param_1,AsyncStatus param_2)
+          (void *this,IAsyncOperation<bool> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::AsyncOperationCompletedHandler<bool>::_vftable__for____abi_IUnknown__) {
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -1030,15 +1034,15 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler__N___abi_IDelegate___
 bool __thiscall Windows::Xbox::System::IUser::IsGuest::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x50))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x50))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1046,33 +1050,33 @@ bool __thiscall Windows::Xbox::System::IUser::IsGuest::get(void *this)
 
 void __thiscall
 Windows::Foundation::IAsyncOperation<bool>::Completed::set
-          (void *this,AsyncOperationCompletedHandler<bool> *param_1)
+          (void *this,AsyncOperationCompletedHandler<bool> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 14277FE80  set  (line unknown)
 
-void __thiscall Windows::System::ILauncherContext::Context::set(void *this,Object *param_1)
+void __thiscall Windows::System::ILauncherContext::Context::set(void *this,Object *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

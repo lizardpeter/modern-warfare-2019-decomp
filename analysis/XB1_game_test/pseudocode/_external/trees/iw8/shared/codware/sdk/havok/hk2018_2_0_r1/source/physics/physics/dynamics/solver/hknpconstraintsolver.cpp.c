@@ -4,8 +4,8 @@
 
 void __thiscall
 hknpSolverStep::init
-          (hknpSolverStep *this,hknpSolverInfo *param_1,int param_2,int param_3,
-          hkMonitorStream *param_4)
+          (hknpSolverStep *this,hknpSolverInfo *solverInfo,int iStep,int iMicroStep,
+          hkMonitorStream *monitorStream)
 
 {
   float fVar1;
@@ -16,9 +16,9 @@ hknpSolverStep::init
   uint uVar6;
   undefined1 auVar7 [16];
   
-  this->m_currentStep = param_2;
-  fVar1 = (param_1->m_integrateVelocityFactor).m_quad.m128_f32[0];
-  auVar7._0_4_ = (float)param_2;
+  this->m_currentStep = iStep;
+  fVar1 = (solverInfo->m_integrateVelocityFactor).m_quad.m128_f32[0];
+  auVar7._0_4_ = (float)iStep;
   auVar7._4_8_ = SUB128(ZEXT812(0),4);
   auVar7._12_4_ = 0;
   auVar7 = vshufps_avx(auVar7,auVar7,0);
@@ -30,17 +30,17 @@ hknpSolverStep::init
   (this->m_intregratePositionFactor).m_real.m128_f32[1] = fVar1 * auVar7._4_4_ + fVar2;
   (this->m_intregratePositionFactor).m_real.m128_f32[2] = fVar1 * auVar7._8_4_ + fVar3;
   (this->m_intregratePositionFactor).m_real.m128_f32[3] = fVar1 * auVar7._12_4_ + fVar4;
-  if ((param_2 != 0) || (uVar5 = 1, param_3 != 0)) {
+  if ((iStep != 0) || (uVar5 = 1, iMicroStep != 0)) {
     uVar5 = 0;
   }
   this->m_flags = uVar5;
   uVar6 = 0;
-  if ((param_2 == param_1->m_numSteps + -1) && (uVar6 = 0, param_3 == param_1->m_numMicroSteps + -1)
-     ) {
+  if ((iStep == solverInfo->m_numSteps + -1) &&
+     (uVar6 = 0, iMicroStep == solverInfo->m_numMicroSteps + -1)) {
     uVar6 = 2;
   }
   this->m_flags = uVar6 | uVar5;
-  this->m_monitorStream = param_4;
+  this->m_monitorStream = monitorStream;
   return;
 }
 
@@ -49,21 +49,21 @@ hknpSolverStep::init
 
 hknpCsJacRange * __thiscall
 hknpConstraintSolver::solveJacobians
-          (hknpConstraintSolver *this,hknpSimulationThreadContext *param_1,
-          hknpSolverStepInfo *param_2,hknpSolverStep *param_3,Writer *param_4,
-          hknpCsJacRange *param_5,hknpSolverVelocity *param_6,hknpSolverVelocity *param_7,
-          hknpIdxRange *param_8,hknpIdxRange *param_9)
+          (hknpConstraintSolver *this,hknpSimulationThreadContext *tl,hknpSolverStepInfo *stepInfo,
+          hknpSolverStep *solverStep,Writer *solverTempsWriter,hknpCsJacRange *jacRange,
+          hknpSolverVelocity *solverVelA,hknpSolverVelocity *solverVelB,hknpIdxRange *motionEntryA,
+          hknpIdxRange *motionEntryB)
 
 {
   uchar *puVar1;
   
-  puVar1 = &param_5->m_solverId;
+  puVar1 = &jacRange->m_solverId;
   do {
-    param_5 = *(hknpCsJacRange **)&param_5->field_0x10;
-    if (param_5 == (hknpCsJacRange *)0x0) {
-      return param_5;
+    jacRange = *(hknpCsJacRange **)&jacRange->field_0x10;
+    if (jacRange == (hknpCsJacRange *)0x0) {
+      return jacRange;
     }
-  } while (param_5->m_solverId == *puVar1);
-  return param_5;
+  } while (jacRange->m_solverId == *puVar1);
+  return jacRange;
 }
 

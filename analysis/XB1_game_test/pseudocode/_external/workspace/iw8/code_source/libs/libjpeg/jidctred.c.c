@@ -5,8 +5,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short *param_3,
-             uchar **param_4,uint param_5)
+jpeg_idct_4x4(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,short *coef_block,
+             uchar **output_buf,uint output_col)
 
 {
   uchar *puVar1;
@@ -40,10 +40,10 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
   int local_3c;
   
   puVar12 = local_98;
-  puVar1 = param_1->sample_range_limit;
+  puVar1 = cinfo->sample_range_limit;
   iVar11 = 8;
-  piVar13 = param_2->dct_table;
-  psVar2 = param_3 + 0x10;
+  piVar13 = compptr->dct_table;
+  psVar2 = coef_block + 0x10;
   do {
     if (iVar11 != 4) {
       if (((((psVar2[-8] == 0) && (*psVar2 == 0)) && (psVar2[8] == 0)) &&
@@ -106,8 +106,8 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
     puVar12 = puVar12 + 2;
     iVar11 = iVar11 + -2;
   } while (0 < iVar11);
-  uVar10 = (ulonglong)param_5;
-  puVar9 = *param_4 + uVar10;
+  uVar10 = (ulonglong)output_col;
+  puVar9 = *output_buf + uVar10;
   if (((local_b8[1] == 0) && (local_b8[2] == 0)) &&
      (((local_b8[3] == 0 && ((local_a4 == 0 && (local_a0 == 0)))) && (local_9c == 0)))) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_b8[0] + 0x10) >> 5) & 0x3ff) +
@@ -136,7 +136,7 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
                    + 0x80];
   }
   puVar9[2] = uVar3;
-  puVar9 = param_4[1] + uVar10;
+  puVar9 = output_buf[1] + uVar10;
   if ((((local_98[1] == 0) && (local_98[2] == 0)) && (local_98[3] == 0)) &&
      (((local_84 == 0 && (local_80 == 0)) && (local_7c == 0)))) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_98[0] + 0x10) >> 5) & 0x3ff) +
@@ -165,7 +165,7 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
                        ((uint)((longlong)((ulonglong)(uint)(iVar5 - iVar8) + 0x40000) >> 0x13) &
                        0x3ff) + 0x80];
   }
-  puVar9 = param_4[2] + uVar10;
+  puVar9 = output_buf[2] + uVar10;
   if (((local_78[1] == 0) && (local_78[2] == 0)) &&
      ((local_78[3] == 0 && (((local_64 == 0 && (local_60 == 0)) && (local_5c == 0)))))) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_78[0] + 0x10) >> 5) & 0x3ff) +
@@ -194,7 +194,7 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
                        ((uint)((longlong)((ulonglong)(uint)(iVar5 - iVar8) + 0x40000) >> 0x13) &
                        0x3ff) + 0x80];
   }
-  puVar9 = param_4[3] + uVar10;
+  puVar9 = output_buf[3] + uVar10;
   if ((((local_58[1] == 0) && (local_58[2] == 0)) &&
       ((local_58[3] == 0 && ((local_44 == 0 && (local_40 == 0)))))) && (local_3c == 0)) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_58[0] + 0x10) >> 5) & 0x3ff) +
@@ -232,8 +232,8 @@ jpeg_idct_4x4(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-jpeg_idct_2x2(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short *param_3,
-             uchar **param_4,uint param_5)
+jpeg_idct_2x2(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,short *coef_block,
+             uchar **output_buf,uint output_col)
 
 {
   uchar *puVar1;
@@ -252,12 +252,12 @@ jpeg_idct_2x2(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
   uint local_48 [7];
   int local_2c;
   
-  puVar1 = param_1->sample_range_limit;
-  psVar2 = param_3 + 0x18;
+  puVar1 = cinfo->sample_range_limit;
+  psVar2 = coef_block + 0x18;
   puVar10 = local_68 + 1;
-  piVar5 = param_2->dct_table;
+  piVar5 = compptr->dct_table;
   iVar11 = 8;
-  uVar6 = (ulonglong)param_5;
+  uVar6 = (ulonglong)output_col;
   do {
     if (((iVar11 - 2U & 0xfffffff9) != 0) || (iVar11 == 8)) {
       if ((psVar2[-0x10] == 0) && (((*psVar2 == 0 && (psVar2[0x10] == 0)) && (psVar2[0x20] == 0))))
@@ -328,7 +328,7 @@ jpeg_idct_2x2(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
     puVar10 = puVar10 + 4;
     iVar11 = iVar11 + -4;
   } while (0 < iVar11);
-  puVar8 = *param_4;
+  puVar8 = *output_buf;
   if ((((local_68[1] == 0) && (local_68[3] == 0)) && (local_68[5] == 0)) && (local_4c == 0)) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_68[0] + 0x10) >> 5) & 0x3ff) +
                    0x80];
@@ -346,7 +346,7 @@ jpeg_idct_2x2(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
                    & 0x3ff) + 0x80];
   }
   puVar8[uVar6 + 1] = uVar3;
-  puVar8 = param_4[1] + uVar6;
+  puVar8 = output_buf[1] + uVar6;
   if (((local_48[1] == 0) && (local_48[3] == 0)) && ((local_48[5] == 0 && (local_2c == 0)))) {
     uVar3 = puVar1[(ulonglong)((uint)((longlong)((ulonglong)local_48[0] + 0x10) >> 5) & 0x3ff) +
                    0x80];
@@ -370,15 +370,15 @@ jpeg_idct_2x2(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short
 // 14387A8B0  jpeg_idct_1x1  (<external>/workspace/iw8/code_source/libs/libjpeg/jidctred.c:382)
 
 void __cdecl
-jpeg_idct_1x1(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short *param_3,
-             uchar **param_4,uint param_5)
+jpeg_idct_1x1(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,short *coef_block,
+             uchar **output_buf,uint output_col)
 
 {
-  (*param_4)[param_5] =
-       param_1->sample_range_limit
+  (*output_buf)[output_col] =
+       cinfo->sample_range_limit
        [(ulonglong)
-        ((uint)((longlong)((ulonglong)(uint)(*(int *)param_2->dct_table * (int)*param_3) + 4) >> 3)
-        & 0x3ff) + 0x80];
+        ((uint)((longlong)((ulonglong)(uint)(*(int *)compptr->dct_table * (int)*coef_block) + 4) >>
+               3) & 0x3ff) + 0x80];
   return;
 }
 

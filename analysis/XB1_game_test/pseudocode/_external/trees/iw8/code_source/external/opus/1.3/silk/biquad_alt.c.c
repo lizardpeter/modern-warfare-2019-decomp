@@ -2,9 +2,7 @@
 
 // 14352B050  silk_biquad_alt_stride1  (<external>/trees/iw8/code_source/external/opus/1.3/silk/biquad_alt.c:50)
 
-void __cdecl
-silk_biquad_alt_stride1
-          (short *param_1,int *param_2,int *param_3,int *param_4,short *param_5,int param_6)
+void __cdecl silk_biquad_alt_stride1(short *in,int *B_Q28,int *A_Q28,int *S,short *out,int len)
 
 {
   int iVar1;
@@ -17,23 +15,23 @@ silk_biquad_alt_stride1
   longlong lVar8;
   longlong lVar9;
   
-  iVar1 = *param_3;
-  iVar2 = param_3[1];
-  lVar9 = (longlong)param_6;
+  iVar1 = *A_Q28;
+  iVar2 = A_Q28[1];
+  lVar9 = (longlong)len;
   if (0 < lVar9) {
-    lVar6 = (longlong)param_1 - (longlong)param_5;
+    lVar6 = (longlong)in - (longlong)out;
     do {
-      lVar8 = (longlong)*(short *)(lVar6 + (longlong)param_5);
-      iVar7 = *param_4 * 4 + (int)((ulonglong)(*param_2 * lVar8) >> 0x10) * 4;
+      lVar8 = (longlong)*(short *)(lVar6 + (longlong)out);
+      iVar7 = *S * 4 + (int)((ulonglong)(*B_Q28 * lVar8) >> 0x10) * 4;
       lVar5 = (longlong)iVar7;
       iVar4 = (((int)((ulonglong)(-iVar1 & 0x3fff) * lVar5 >> 0x10) >> 0xd) + 1 >> 1) +
-              (int)((ulonglong)((short)(-iVar1 >> 0xe) * lVar5) >> 0x10) + param_4[1];
-      *param_4 = iVar4;
-      *param_4 = (int)((ulonglong)(param_2[1] * lVar8) >> 0x10) + iVar4;
+              (int)((ulonglong)((short)(-iVar1 >> 0xe) * lVar5) >> 0x10) + S[1];
+      *S = iVar4;
+      *S = (int)((ulonglong)(B_Q28[1] * lVar8) >> 0x10) + iVar4;
       iVar4 = (((int)((ulonglong)(-iVar2 & 0x3fff) * lVar5 >> 0x10) >> 0xd) + 1 >> 1) +
               (int)((ulonglong)((short)(-iVar2 >> 0xe) * lVar5) >> 0x10);
-      param_4[1] = iVar4;
-      param_4[1] = (int)((ulonglong)(param_2[2] * lVar8) >> 0x10) + iVar4;
+      S[1] = iVar4;
+      S[1] = (int)((ulonglong)(B_Q28[2] * lVar8) >> 0x10) + iVar4;
       iVar4 = iVar7 + 0x3fff >> 0xe;
       if (iVar4 < 0x8000) {
         sVar3 = (short)iVar4;
@@ -44,8 +42,8 @@ silk_biquad_alt_stride1
       else {
         sVar3 = 0x7fff;
       }
-      *param_5 = sVar3;
-      param_5 = param_5 + 1;
+      *out = sVar3;
+      out = out + 1;
       lVar9 = lVar9 + -1;
     } while (lVar9 != 0);
   }
@@ -55,9 +53,7 @@ silk_biquad_alt_stride1
 
 // 14352B1F0  silk_biquad_alt_stride2_c  (<external>/trees/iw8/code_source/external/opus/1.3/silk/biquad_alt.c:87)
 
-void __cdecl
-silk_biquad_alt_stride2_c
-          (short *param_1,int *param_2,int *param_3,int *param_4,short *param_5,int param_6)
+void __cdecl silk_biquad_alt_stride2_c(short *in,int *B_Q28,int *A_Q28,int *S,short *out,int len)
 
 {
   ulonglong uVar1;
@@ -74,37 +70,35 @@ silk_biquad_alt_stride2_c
   ulonglong uVar12;
   longlong lVar13;
   
-  lVar6 = (longlong)param_6;
+  lVar6 = (longlong)len;
   if (0 < lVar6) {
-    psVar4 = param_1 + 1;
-    lVar13 = (longlong)(short)(-*param_3 >> 0xe);
-    uVar1 = (ulonglong)(-param_3[1] & 0x3fff);
-    lVar2 = (longlong)(short)(-param_3[1] >> 0xe);
-    uVar12 = (ulonglong)(-*param_3 & 0x3fff);
+    psVar4 = in + 1;
+    lVar13 = (longlong)(short)(-*A_Q28 >> 0xe);
+    uVar1 = (ulonglong)(-A_Q28[1] & 0x3fff);
+    lVar2 = (longlong)(short)(-A_Q28[1] >> 0xe);
+    uVar12 = (ulonglong)(-*A_Q28 & 0x3fff);
     do {
-      iVar11 = *param_4 * 4 +
-               (int)((ulonglong)((longlong)psVar4[-1] * (longlong)*param_2) >> 0x10) * 4;
+      iVar11 = *S * 4 + (int)((ulonglong)((longlong)psVar4[-1] * (longlong)*B_Q28) >> 0x10) * 4;
       lVar8 = (longlong)iVar11;
-      iVar5 = param_4[2] * 4 +
-              (int)((ulonglong)((longlong)*psVar4 * (longlong)*param_2) >> 0x10) * 4;
+      iVar5 = S[2] * 4 + (int)((ulonglong)((longlong)*psVar4 * (longlong)*B_Q28) >> 0x10) * 4;
       lVar9 = (longlong)iVar5;
       iVar7 = (((int)(uVar12 * lVar8 >> 0x10) >> 0xd) + 1 >> 1) +
-              (int)((ulonglong)(lVar13 * lVar8) >> 0x10) + param_4[1];
-      *param_4 = iVar7;
+              (int)((ulonglong)(lVar13 * lVar8) >> 0x10) + S[1];
+      *S = iVar7;
       iVar3 = (((int)(uVar12 * lVar9 >> 0x10) >> 0xd) + 1 >> 1) +
-              (int)((ulonglong)(lVar9 * lVar13) >> 0x10) + param_4[3];
-      param_4[2] = iVar3;
-      *param_4 = (int)((ulonglong)((longlong)param_2[1] * (longlong)psVar4[-1]) >> 0x10) + iVar7;
-      param_4[2] = (int)((ulonglong)((longlong)param_2[1] * (longlong)*psVar4) >> 0x10) + iVar3;
+              (int)((ulonglong)(lVar9 * lVar13) >> 0x10) + S[3];
+      S[2] = iVar3;
+      *S = (int)((ulonglong)((longlong)B_Q28[1] * (longlong)psVar4[-1]) >> 0x10) + iVar7;
+      S[2] = (int)((ulonglong)((longlong)B_Q28[1] * (longlong)*psVar4) >> 0x10) + iVar3;
       iVar3 = (int)((ulonglong)(lVar2 * lVar9) >> 0x10) +
               (((int)(uVar1 * lVar9 >> 0x10) >> 0xd) + 1 >> 1);
-      param_4[3] = iVar3;
+      S[3] = iVar3;
       iVar7 = (((int)(uVar1 * lVar8 >> 0x10) >> 0xd) + 1 >> 1) +
               (int)((ulonglong)(lVar8 * lVar2) >> 0x10);
-      param_4[1] = iVar7;
-      param_4[1] = (int)((ulonglong)((longlong)param_2[2] * (longlong)psVar4[-1]) >> 0x10) + iVar7;
+      S[1] = iVar7;
+      S[1] = (int)((ulonglong)((longlong)B_Q28[2] * (longlong)psVar4[-1]) >> 0x10) + iVar7;
       iVar7 = iVar11 + 0x3fff >> 0xe;
-      param_4[3] = (int)((ulonglong)((longlong)param_2[2] * (longlong)*psVar4) >> 0x10) + iVar3;
+      S[3] = (int)((ulonglong)((longlong)B_Q28[2] * (longlong)*psVar4) >> 0x10) + iVar3;
       if (iVar7 < 0x8000) {
         uVar10 = (undefined2)iVar7;
         if (iVar7 < -0x8000) {
@@ -114,7 +108,7 @@ silk_biquad_alt_stride2_c
       else {
         uVar10 = 0x7fff;
       }
-      *(undefined2 *)(((longlong)param_5 - (longlong)param_1) + -2 + (longlong)psVar4) = uVar10;
+      *(undefined2 *)(((longlong)out - (longlong)in) + -2 + (longlong)psVar4) = uVar10;
       iVar3 = iVar5 + 0x3fff >> 0xe;
       if (iVar3 < 0x8000) {
         uVar10 = (undefined2)iVar3;
@@ -125,7 +119,7 @@ silk_biquad_alt_stride2_c
       else {
         uVar10 = 0x7fff;
       }
-      *(undefined2 *)(((longlong)param_5 - (longlong)param_1) + (longlong)psVar4) = uVar10;
+      *(undefined2 *)(((longlong)out - (longlong)in) + (longlong)psVar4) = uVar10;
       psVar4 = psVar4 + 2;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);

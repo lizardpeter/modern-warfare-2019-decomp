@@ -7,7 +7,8 @@
 
 bdRewardGameEvent * __thiscall
 bdRewardGameEvent::bdRewardGameEvent
-          (bdRewardGameEvent *this,char *param_1,ulong64 param_2,bdRewardGameEventTimeStamp param_3)
+          (bdRewardGameEvent *this,char *eventName,ulong64 value,
+          bdRewardGameEventTimeStamp timeStamp)
 
 {
   ulong64 uVar1;
@@ -30,7 +31,7 @@ bdRewardGameEvent::bdRewardGameEvent
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_eventName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  (this->m_timeStamp).m_timeStamp = param_3.m_timeStamp;
+  (this->m_timeStamp).m_timeStamp = timeStamp.m_timeStamp;
   _eh_vector_vbase_constructor_iterator_
             (this->m_values,0x40,10,bdRewardGameEventValue::bdRewardGameEventValue,
              bdRewardGameEventValue::_vbase_destructor_);
@@ -41,7 +42,7 @@ bdRewardGameEvent::bdRewardGameEvent
   local_78._0_8_ = &bdRewardGameEventValue::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(local_68 + (longlong)*(int *)(local_78._8_8_ + 4) + -8) =
        &bdRewardGameEventValue::_vftable__for__bdReferencable__;
-  local_50 = param_2;
+  local_50 = value;
   uVar1 = bdStrlcpy(local_68,"value",0x14);
   if (0x13 < uVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdReward/bdRewardGameEvent",
@@ -49,7 +50,7 @@ bdRewardGameEvent::bdRewardGameEvent
                  ,"bdRewardGameEventValue::setKey",0xb6,"key [%s] is too long");
   }
   setEventValues(this,(bdRewardGameEventValue *)local_78,1);
-  setEventName(this,param_1);
+  setEventName(this,eventName);
   _eh_vector_destructor_iterator_(local_78,0x40,1,bdRewardGameEventValue::_vbase_destructor_);
   return this;
 }
@@ -59,8 +60,8 @@ bdRewardGameEvent::bdRewardGameEvent
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdRewardGameEventValue_[10]>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdRewardGameEventValue (*param_3) [10])
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdRewardGameEventValue (*objects) [10])
 
 {
   bool bVar1;
@@ -69,20 +70,20 @@ bdStructBufferSerializer::writeObjectArray<bdRewardGameEventValue_[10]>
   
   uVar3 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1436ece1e:
         bVar1 = false;
       }
       else {
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(*param_3 + uVar3));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(*objects + uVar3));
         if (!bVar1) goto LAB_1436ece1e;
         bVar1 = true;
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -94,7 +95,7 @@ LAB_1436ece1e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdRewardGameEvent * __thiscall
-bdRewardGameEvent::bdRewardGameEvent(bdRewardGameEvent *this,char *param_1,ulong64 param_2)
+bdRewardGameEvent::bdRewardGameEvent(bdRewardGameEvent *this,char *eventName,ulong64 value)
 
 {
   long64 lVar1;
@@ -130,7 +131,7 @@ bdRewardGameEvent::bdRewardGameEvent(bdRewardGameEvent *this,char *param_1,ulong
   local_78._0_8_ = &bdRewardGameEventValue::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(local_68 + (longlong)*(int *)(local_78._8_8_ + 4) + -8) =
        &bdRewardGameEventValue::_vftable__for__bdReferencable__;
-  local_50 = param_2;
+  local_50 = value;
   uVar2 = bdStrlcpy(local_68,"value",0x14);
   if (0x13 < uVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdReward/bdRewardGameEvent",
@@ -138,7 +139,7 @@ bdRewardGameEvent::bdRewardGameEvent(bdRewardGameEvent *this,char *param_1,ulong
                  ,"bdRewardGameEventValue::setKey",0xb6,"key [%s] is too long");
   }
   setEventValues(this,(bdRewardGameEventValue *)local_78,1);
-  setEventName(this,param_1);
+  setEventName(this,eventName);
   _eh_vector_destructor_iterator_(local_78,0x40,1,bdRewardGameEventValue::_vbase_destructor_);
   return this;
 }
@@ -148,7 +149,7 @@ bdRewardGameEvent::bdRewardGameEvent(bdRewardGameEvent *this,char *param_1,ulong
 
 bdRewardGameEvent * __thiscall
 bdRewardGameEvent::bdRewardGameEvent
-          (bdRewardGameEvent *this,char *param_1,bdRewardGameEventValue *param_2,uint param_3)
+          (bdRewardGameEvent *this,char *eventName,bdRewardGameEventValue *values,uint numValues)
 
 {
   long64 lVar1;
@@ -168,8 +169,8 @@ bdRewardGameEvent::bdRewardGameEvent
   _eh_vector_vbase_constructor_iterator_
             (this->m_values,0x40,10,bdRewardGameEventValue::bdRewardGameEventValue,
              bdRewardGameEventValue::_vbase_destructor_);
-  setEventValues(this,param_2,param_3);
-  setEventName(this,param_1);
+  setEventValues(this,values,numValues);
+  setEventName(this,eventName);
   return this;
 }
 
@@ -178,8 +179,8 @@ bdRewardGameEvent::bdRewardGameEvent
 
 bdRewardGameEvent * __thiscall
 bdRewardGameEvent::bdRewardGameEvent
-          (bdRewardGameEvent *this,char *param_1,bdRewardGameEventValue *param_2,uint param_3,
-          bdRewardGameEventTimeStamp param_4)
+          (bdRewardGameEvent *this,char *eventName,bdRewardGameEventValue *values,uint numValues,
+          bdRewardGameEventTimeStamp timeStamp)
 
 {
   int in_stack_00000030;
@@ -193,12 +194,12 @@ bdRewardGameEvent::bdRewardGameEvent
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_eventName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  (this->m_timeStamp).m_timeStamp = param_4.m_timeStamp;
+  (this->m_timeStamp).m_timeStamp = timeStamp.m_timeStamp;
   _eh_vector_vbase_constructor_iterator_
             (this->m_values,0x40,10,bdRewardGameEventValue::bdRewardGameEventValue,
              bdRewardGameEventValue::_vbase_destructor_);
-  setEventValues(this,param_2,param_3);
-  setEventName(this,param_1);
+  setEventValues(this,values,numValues);
+  setEventName(this,eventName);
   return this;
 }
 
@@ -267,69 +268,69 @@ bdRewardGameEvent * __thiscall bdRewardGameEvent::bdRewardGameEvent(bdRewardGame
 
 void __thiscall
 bdRewardGameEvent::setEventValues
-          (bdRewardGameEvent *this,bdRewardGameEventValue *param_1,uint param_2)
+          (bdRewardGameEvent *this,bdRewardGameEventValue *values,uint numValues)
 
 {
   char *pcVar1;
   ulonglong uVar2;
   
-  bdHandleAssert(param_2 < 0xb,"numValues <= BD_REWARD_GAME_EVENT_MAX_NUM_VALUES",
+  bdHandleAssert(numValues < 0xb,"numValues <= BD_REWARD_GAME_EVENT_MAX_NUM_VALUES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardgameevent.cpp"
                  ,"bdRewardGameEvent::setEventValues",0x40,
                  "Cannot call setEventValues with numValues > %d");
-  if (param_2 != 0) {
+  if (numValues != 0) {
     pcVar1 = this->m_values[0].m_key;
-    uVar2 = (ulonglong)param_2;
+    uVar2 = (ulonglong)numValues;
     do {
       bdReferencable::operator=
                 ((bdReferencable *)
                  (pcVar1 + (longlong)*(int *)(*(longlong *)(pcVar1 + -8) + 4) + -8),
                  (bdReferencable *)
-                 (pcVar1 + (longlong)param_1 +
+                 (pcVar1 + (longlong)values +
                            ((longlong)
                             *(int *)(*(longlong *)
-                                      (pcVar1 + (longlong)param_1 + (-0x88 - (longlong)this)) + 4) -
+                                      (pcVar1 + (longlong)values + (-0x88 - (longlong)this)) + 4) -
                            (longlong)this) + -0x88));
-      *pcVar1 = pcVar1[(longlong)param_1 + (-0x80 - (longlong)this)];
-      pcVar1[1] = pcVar1[(longlong)param_1 + (-0x7f - (longlong)this)];
-      pcVar1[2] = pcVar1[(longlong)param_1 + (-0x7e - (longlong)this)];
-      pcVar1[3] = pcVar1[(longlong)param_1 + (-0x7d - (longlong)this)];
-      pcVar1[4] = pcVar1[(longlong)param_1 + (-0x7c - (longlong)this)];
-      pcVar1[5] = pcVar1[(longlong)param_1 + (-0x7b - (longlong)this)];
-      pcVar1[6] = pcVar1[(longlong)param_1 + (-0x7a - (longlong)this)];
-      pcVar1[7] = pcVar1[(longlong)param_1 + (-0x79 - (longlong)this)];
-      pcVar1[8] = pcVar1[(longlong)param_1 + (-0x78 - (longlong)this)];
-      pcVar1[9] = pcVar1[(longlong)param_1 + (-0x77 - (longlong)this)];
-      pcVar1[10] = pcVar1[(longlong)param_1 + (-0x76 - (longlong)this)];
-      pcVar1[0xb] = pcVar1[(longlong)param_1 + (-0x75 - (longlong)this)];
-      pcVar1[0xc] = pcVar1[(longlong)param_1 + (-0x74 - (longlong)this)];
-      pcVar1[0xd] = pcVar1[(longlong)param_1 + (-0x73 - (longlong)this)];
-      pcVar1[0xe] = pcVar1[(longlong)param_1 + (-0x72 - (longlong)this)];
-      pcVar1[0xf] = pcVar1[(longlong)param_1 + (-0x71 - (longlong)this)];
-      pcVar1[0x10] = pcVar1[(longlong)param_1 + (-0x70 - (longlong)this)];
-      pcVar1[0x11] = pcVar1[(longlong)param_1 + (-0x6f - (longlong)this)];
-      pcVar1[0x12] = pcVar1[(longlong)param_1 + (-0x6e - (longlong)this)];
-      pcVar1[0x13] = pcVar1[(longlong)param_1 + (-0x6d - (longlong)this)];
+      *pcVar1 = pcVar1[(longlong)values + (-0x80 - (longlong)this)];
+      pcVar1[1] = pcVar1[(longlong)values + (-0x7f - (longlong)this)];
+      pcVar1[2] = pcVar1[(longlong)values + (-0x7e - (longlong)this)];
+      pcVar1[3] = pcVar1[(longlong)values + (-0x7d - (longlong)this)];
+      pcVar1[4] = pcVar1[(longlong)values + (-0x7c - (longlong)this)];
+      pcVar1[5] = pcVar1[(longlong)values + (-0x7b - (longlong)this)];
+      pcVar1[6] = pcVar1[(longlong)values + (-0x7a - (longlong)this)];
+      pcVar1[7] = pcVar1[(longlong)values + (-0x79 - (longlong)this)];
+      pcVar1[8] = pcVar1[(longlong)values + (-0x78 - (longlong)this)];
+      pcVar1[9] = pcVar1[(longlong)values + (-0x77 - (longlong)this)];
+      pcVar1[10] = pcVar1[(longlong)values + (-0x76 - (longlong)this)];
+      pcVar1[0xb] = pcVar1[(longlong)values + (-0x75 - (longlong)this)];
+      pcVar1[0xc] = pcVar1[(longlong)values + (-0x74 - (longlong)this)];
+      pcVar1[0xd] = pcVar1[(longlong)values + (-0x73 - (longlong)this)];
+      pcVar1[0xe] = pcVar1[(longlong)values + (-0x72 - (longlong)this)];
+      pcVar1[0xf] = pcVar1[(longlong)values + (-0x71 - (longlong)this)];
+      pcVar1[0x10] = pcVar1[(longlong)values + (-0x70 - (longlong)this)];
+      pcVar1[0x11] = pcVar1[(longlong)values + (-0x6f - (longlong)this)];
+      pcVar1[0x12] = pcVar1[(longlong)values + (-0x6e - (longlong)this)];
+      pcVar1[0x13] = pcVar1[(longlong)values + (-0x6d - (longlong)this)];
       *(ulong64 *)(pcVar1 + 0x18) =
-           *(ulong64 *)(pcVar1 + (longlong)param_1 + (-0x68 - (longlong)this));
+           *(ulong64 *)(pcVar1 + (longlong)values + (-0x68 - (longlong)this));
       pcVar1 = pcVar1 + 0x40;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
-  this->m_numValues = param_2;
+  this->m_numValues = numValues;
   return;
 }
 
 
 // 1436EE3E0  setEventName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:73)
 
-ulong64 __thiscall bdRewardGameEvent::setEventName(bdRewardGameEvent *this,char *param_1)
+ulong64 __thiscall bdRewardGameEvent::setEventName(bdRewardGameEvent *this,char *eventName)
 
 {
   ulong64 uVar1;
   
-  if (param_1 != (char *)0x0) {
-    uVar1 = bdStrlcpy(this->m_eventName,param_1,100);
+  if (eventName != (char *)0x0) {
+    uVar1 = bdStrlcpy(this->m_eventName,eventName,100);
     if (99 < uVar1) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdReward/bdRewardGameEvent",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardgameevent.cpp"
@@ -347,20 +348,20 @@ ulong64 __thiscall bdRewardGameEvent::setEventName(bdRewardGameEvent *this,char 
 // 1436EE4E0  setEventTimeStamp  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:92)
 
 void __thiscall
-bdRewardGameEvent::setEventTimeStamp(bdRewardGameEvent *this,bdRewardGameEventTimeStamp param_1)
+bdRewardGameEvent::setEventTimeStamp(bdRewardGameEvent *this,bdRewardGameEventTimeStamp timeStamp)
 
 {
-  (this->m_timeStamp).m_timeStamp = param_1.m_timeStamp;
+  (this->m_timeStamp).m_timeStamp = timeStamp.m_timeStamp;
   return;
 }
 
 
 // 1436EE4F0  setEventTimeStamp  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:97)
 
-void __thiscall bdRewardGameEvent::setEventTimeStamp(bdRewardGameEvent *this,ulong64 param_1)
+void __thiscall bdRewardGameEvent::setEventTimeStamp(bdRewardGameEvent *this,ulong64 timeStamp)
 
 {
-  (this->m_timeStamp).m_timeStamp = param_1;
+  (this->m_timeStamp).m_timeStamp = timeStamp;
   return;
 }
 
@@ -389,10 +390,10 @@ bdRewardGameEventTimeStamp __thiscall bdRewardGameEvent::getEventTimeStamp(bdRew
 // 1436EE180  getEventValues  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:112)
 
 uint __thiscall
-bdRewardGameEvent::getEventValues(bdRewardGameEvent *this,bdRewardGameEventValue **param_1)
+bdRewardGameEvent::getEventValues(bdRewardGameEvent *this,bdRewardGameEventValue **outValues)
 
 {
-  *param_1 = this->m_values;
+  *outValues = this->m_values;
   return this->m_numValues;
 }
 
@@ -417,7 +418,7 @@ void __thiscall bdRewardGameEvent::~bdRewardGameEvent(bdRewardGameEvent *this)
 // 1436EE1D0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:122)
 
 bool __thiscall
-bdRewardGameEvent::serialize(bdRewardGameEvent *this,bdStructBufferSerializer *param_1)
+bdRewardGameEvent::serialize(bdRewardGameEvent *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -425,9 +426,9 @@ bdRewardGameEvent::serialize(bdRewardGameEvent *this,bdStructBufferSerializer *p
   uint uVar3;
   ulonglong uVar4;
   
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,this->m_eventName,100);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,this->m_eventName,100);
   if ((!bVar2) ||
-     (bVar2 = bdStructBufferSerializer::writeInt64(param_1,3,(this->m_timeStamp).m_timeStamp),
+     (bVar2 = bdStructBufferSerializer::writeInt64(serializer,3,(this->m_timeStamp).m_timeStamp),
      !bVar2)) {
     return false;
   }
@@ -438,7 +439,7 @@ bdRewardGameEvent::serialize(bdRewardGameEvent *this,bdStructBufferSerializer *p
     do {
       if ((bVar2) &&
          (bVar2 = bdStructBufferSerializer::writeObject
-                            (param_1,4,(bdStructBufferSerializable *)(this->m_values + uVar4)),
+                            (serializer,4,(bdStructBufferSerializable *)(this->m_values + uVar4)),
          bVar2)) {
         bVar2 = true;
       }
@@ -483,10 +484,11 @@ bdRewardGameEventTimeStamp::~bdRewardGameEventTimeStamp(bdRewardGameEventTimeSta
 // 1436EE7F0  setUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:140)
 
 void __thiscall
-bdRewardGameEventTimeStamp::setUInt64(bdRewardGameEventTimeStamp *this,ulong64 param_1)
+bdRewardGameEventTimeStamp::setUInt64
+          (bdRewardGameEventTimeStamp *this,ulong64 timeStampMilliseconds)
 
 {
-  this->m_timeStamp = param_1;
+  this->m_timeStamp = timeStampMilliseconds;
   return;
 }
 
@@ -532,8 +534,7 @@ bdRewardGameEventValue::bdRewardGameEventValue(bdRewardGameEventValue *this)
 // 1436ED8D0  bdRewardGameEventValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:157)
 
 bdRewardGameEventValue * __thiscall
-bdRewardGameEventValue::bdRewardGameEventValue
-          (bdRewardGameEventValue *this,char *param_1,ulong64 param_2)
+bdRewardGameEventValue::bdRewardGameEventValue(bdRewardGameEventValue *this,char *key,ulong64 value)
 
 {
   int in_R9D;
@@ -547,8 +548,8 @@ bdRewardGameEventValue::bdRewardGameEventValue
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_key + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_value = param_2;
-  setKey(this,param_1);
+  this->m_value = value;
+  setKey(this,key);
   return this;
 }
 
@@ -556,14 +557,14 @@ bdRewardGameEventValue::bdRewardGameEventValue
 // 1436EE2A0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:162)
 
 bool __thiscall
-bdRewardGameEventValue::serialize(bdRewardGameEventValue *this,bdStructBufferSerializer *param_1)
+bdRewardGameEventValue::serialize(bdRewardGameEventValue *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_key,0x14);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_key,0x14);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_value);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_value);
     if (bVar1) {
       return true;
     }
@@ -574,25 +575,24 @@ bdRewardGameEventValue::serialize(bdRewardGameEventValue *this,bdStructBufferSer
 
 // 1436EE3D0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:169)
 
-void __thiscall
-bdRewardGameEventValue::set(bdRewardGameEventValue *this,char *param_1,ulong64 param_2)
+void __thiscall bdRewardGameEventValue::set(bdRewardGameEventValue *this,char *key,ulong64 value)
 
 {
-  this->m_value = param_2;
-  setKey(this,param_1);
+  this->m_value = value;
+  setKey(this,key);
   return;
 }
 
 
 // 1436EE6F0  setKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardgameevent.cpp:175)
 
-ulong64 __thiscall bdRewardGameEventValue::setKey(bdRewardGameEventValue *this,char *param_1)
+ulong64 __thiscall bdRewardGameEventValue::setKey(bdRewardGameEventValue *this,char *key)
 
 {
   ulong64 uVar1;
   
-  if (param_1 != (char *)0x0) {
-    uVar1 = bdStrlcpy(this->m_key,param_1,0x14);
+  if (key != (char *)0x0) {
+    uVar1 = bdStrlcpy(this->m_key,key,0x14);
     if (0x13 < uVar1) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdReward/bdRewardGameEvent",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardgameevent.cpp"
@@ -646,8 +646,8 @@ void __thiscall bdRewardGameEventValue::~bdRewardGameEventValue(bdRewardGameEven
 
 bdRewardUserGameEventsList * __thiscall
 bdRewardUserGameEventsList::bdRewardUserGameEventsList
-          (bdRewardUserGameEventsList *this,bdUserAccountID *param_1,uint param_2,
-          bdRewardGameEvent **param_3)
+          (bdRewardUserGameEventsList *this,bdUserAccountID *user,uint numEvents,
+          bdRewardGameEvent **eventsList)
 
 {
   int in_stack_00000028;
@@ -667,16 +667,16 @@ bdRewardUserGameEventsList::bdRewardUserGameEventsList
   }
   local_48 = (uint)(in_stack_00000028 != 0);
   local_38 = this;
-  local_30 = param_1;
+  local_30 = user;
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_events = param_3;
-  this->m_numEvents = param_2;
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,param_1);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  this->m_events = eventsList;
+  this->m_numEvents = numEvents;
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,user);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return this;
 }
 
@@ -688,7 +688,7 @@ bdRewardUserGameEventsList::bdRewardUserGameEventsList
 
 bdRewardUserGameEventsList * __thiscall
 bdRewardUserGameEventsList::bdRewardUserGameEventsList
-          (bdRewardUserGameEventsList *this,bdUserAccountID *param_1)
+          (bdRewardUserGameEventsList *this,bdUserAccountID *user)
 
 {
   int in_R8D;
@@ -708,16 +708,16 @@ bdRewardUserGameEventsList::bdRewardUserGameEventsList
   }
   local_38 = (uint)(in_R8D != 0);
   local_28 = this;
-  local_20 = param_1;
+  local_20 = user;
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
   this->m_events = (bdRewardGameEvent **)0x0;
   this->m_numEvents = 0;
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,param_1);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,user);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return this;
 }
 
@@ -731,7 +731,7 @@ bdRewardUserGameEventsList * __thiscall
 bdRewardUserGameEventsList::bdRewardUserGameEventsList(bdRewardUserGameEventsList *this)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *other;
   int in_EDX;
   undefined1 auStack_a8 [32];
   uint local_88;
@@ -755,8 +755,8 @@ bdRewardUserGameEventsList::bdRewardUserGameEventsList(bdRewardUserGameEventsLis
        &_vftable__for__bdReferencable__;
   this->m_events = (bdRewardGameEvent **)0x0;
   this->m_numEvents = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_68);
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,pbVar1);
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_68);
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
   return this;
@@ -787,7 +787,7 @@ bdRewardUserGameEventsList::~bdRewardUserGameEventsList(bdRewardUserGameEventsLi
 
 bool __thiscall
 bdRewardUserGameEventsList::serialize
-          (bdRewardUserGameEventsList *this,bdStructBufferSerializer *param_1)
+          (bdRewardUserGameEventsList *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
@@ -795,7 +795,7 @@ bdRewardUserGameEventsList::serialize
   ulonglong uVar3;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x38);
+                    (serializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x38);
   if (!bVar1) {
     return false;
   }
@@ -806,7 +806,7 @@ bdRewardUserGameEventsList::serialize
     do {
       if ((bVar1) &&
          (bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,2,
+                            (serializer,2,
                              *(bdStructBufferSerializable **)((longlong)this->m_events + lVar2)),
          bVar1)) {
         bVar1 = true;
@@ -829,11 +829,11 @@ bdRewardUserGameEventsList::serialize
 
 void __thiscall
 bdRewardUserGameEventsList::setEventsList
-          (bdRewardUserGameEventsList *this,uint param_1,bdRewardGameEvent **param_2)
+          (bdRewardUserGameEventsList *this,uint numEvents,bdRewardGameEvent **eventsList)
 
 {
-  this->m_numEvents = param_1;
-  this->m_events = param_2;
+  this->m_numEvents = numEvents;
+  this->m_events = eventsList;
   return;
 }
 
@@ -844,7 +844,7 @@ bdRewardUserGameEventsList::setEventsList
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdRewardUserGameEventsList::setUser(bdRewardUserGameEventsList *this,bdUserAccountID *param_1)
+bdRewardUserGameEventsList::setUser(bdRewardUserGameEventsList *this,bdUserAccountID *user)
 
 {
   undefined1 auStack_a8 [32];
@@ -856,8 +856,8 @@ bdRewardUserGameEventsList::setUser(bdRewardUserGameEventsList *this,bdUserAccou
   
   local_88 = 0xfffffffffffffffe;
   local_30._24_8_ = __security_cookie ^ (ulonglong)auStack_a8;
-  local_80 = param_1;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,param_1);
+  local_80 = user;
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,user);
   bdUserAccountID::operator=((bdUserAccountID *)&this->m_user,(bdUserAccountID *)local_78);
   bdReferencable::operator=
             ((bdReferencable *)
@@ -867,8 +867,8 @@ bdRewardUserGameEventsList::setUser(bdRewardUserGameEventsList *this,bdUserAccou
             ((bdStructBufferSerializable *)(local_38 + 8));
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_78 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_38 + 8));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return;
 }
 

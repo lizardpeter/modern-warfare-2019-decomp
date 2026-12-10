@@ -17,10 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140263C90  BG_Camera_GetDef  (bgame/bg_camera.cpp:50)
 // global s_bgCameraDefsInitialized 148a5d550 HighGlobal bool (1)
 
-CameraDef * __cdecl BG_Camera_GetDef(int param_1)
+CameraDef * __cdecl BG_Camera_GetDef(int cameraIndex)
 
 {
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)cameraIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x33,
                        ASSERT_TYPE_ASSERT,
@@ -34,13 +34,13 @@ CameraDef * __cdecl BG_Camera_GetDef(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(s_bgCameraDefsInitialized)","%s");
   }
-  if (s_bgCameraDefs[param_1] == (CameraDef *)0x0) {
+  if (s_bgCameraDefs[cameraIndex] == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(s_bgCameraDefs[cameraIndex])","%s");
   }
-  if (((param_1 != 0) && (param_1 < 0x100)) && (param_1 - 1U < 0xfa)) {
-    return s_bgCameraDefs[param_1];
+  if (((cameraIndex != 0) && (cameraIndex < 0x100)) && (cameraIndex - 1U < 0xfa)) {
+    return s_bgCameraDefs[cameraIndex];
   }
   return (CameraDef *)0x0;
 }
@@ -60,7 +60,7 @@ uint __cdecl BG_Camera_GetSkydiveOrbitDefIndex(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl BG_Camera_GetDefIndex(char *param_1,uint *param_2)
+bool __cdecl BG_Camera_GetDefIndex(char *cameraName,uint *outIndex)
 
 {
   char *pcVar1;
@@ -70,31 +70,31 @@ bool __cdecl BG_Camera_GetDefIndex(char *param_1,uint *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((cameraName == (char *)0x0) || (*cameraName == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(cameraName && *cameraName)","%s");
   }
-  bVar3 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_CAMERA,param_1,param_2);
+  bVar3 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_CAMERA,cameraName,outIndex);
   if (!bVar3) {
     Com_PrintError(1,"BG_Camera_GetDefIndex: Unknown camera definition \'%s\'\n");
-    *param_2 = 0;
+    *outIndex = 0;
     return false;
   }
-  if (0xf9 < *param_2) {
+  if (0xf9 < *outIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"( outIndex < CameraType_Def_Count() )",
                        "Max. no. of camera defs reached. We allow for max %d");
   }
-  if (s_bgCameraDefs[*param_2] == (CameraDef *)0x0) {
+  if (s_bgCameraDefs[*outIndex] == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"( s_bgCameraDefs[outIndex] != nullptr )",
                        "Camera def is null");
   }
-  pcVar4 = s_bgCameraDefs[*param_2]->name;
-  if (param_1 == (char *)0x0) {
+  pcVar4 = s_bgCameraDefs[*outIndex]->name;
+  if (cameraName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -104,7 +104,7 @@ bool __cdecl BG_Camera_GetDefIndex(char *param_1,uint *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar5 = (longlong)param_1 - (longlong)pcVar4;
+  lVar5 = (longlong)cameraName - (longlong)pcVar4;
   lVar6 = 0x7fffffff;
   while( true ) {
     pcVar1 = pcVar4 + lVar5;
@@ -132,36 +132,36 @@ bool __cdecl BG_Camera_GetDefIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
-CameraType __cdecl BG_Camera_GetTypeForDefPtr(CameraDef *param_1)
+CameraType __cdecl BG_Camera_GetTypeForDefPtr(CameraDef *def)
 
 {
   bool bVar1;
-  CameraType CVar2;
-  ulonglong uVar3;
+  CameraType ct;
+  ulonglong uVar2;
   
-  if ((s_bgCameraDefsInitialized) && (param_1 != (CameraDef *)0x0)) {
-    uVar3 = 0;
+  if ((s_bgCameraDefsInitialized) && (def != (CameraDef *)0x0)) {
+    uVar2 = 0;
     do {
-      if (s_bgCameraDefs[uVar3] == param_1) {
-        CVar2 = (CameraType)uVar3;
-        if (0xf9 < CVar2) {
+      if (s_bgCameraDefs[uVar2] == def) {
+        ct = (CameraType)uVar2;
+        if (0xf9 < ct) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x69,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( CameraType_Def_Count() )",
                              "index doesn\'t index CameraType_Def_Count()\n\t%i not in [0, %i)");
         }
-        bVar1 = CameraType_Is_Def(CVar2);
+        bVar1 = CameraType_Is_Def(ct);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x6a,
                              ASSERT_TYPE_ASSERT,"(CameraType_Is_Def( static_cast<uint>( index ) ))",
                              "%s");
         }
-        return CVar2;
+        return ct;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 0x100);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < 0x100);
   }
   return CAMERA_INVALID;
 }
@@ -170,36 +170,36 @@ CameraType __cdecl BG_Camera_GetTypeForDefPtr(CameraDef *param_1)
 // 140264250  BG_Camera_LoadCache_Callback  (bgame/bg_camera.cpp:117)
 // global s_bgSkydiveCameraIndex unique:100000b5 HighGlobal uint (4)
 
-void __cdecl BG_Camera_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_Camera_LoadCache_Callback(uint cameraIndex,char *cameraName)
 
 {
   int iVar1;
   CameraDef *pCVar2;
   
   pCVar2 = (CameraDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (cameraName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(cameraName)","%s");
   }
-  if ((param_1 != 0) && ((0xff < (int)param_1 || (0xf9 < param_1 - 1)))) {
+  if ((cameraIndex != 0) && ((0xff < (int)cameraIndex || (0xf9 < cameraIndex - 1)))) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9fe10);
   }
-  if (*param_2 != '\0') {
-    pCVar2 = Camera_Register(param_2);
+  if (*cameraName != '\0') {
+    pCVar2 = Camera_Register(cameraName);
   }
-  iVar1 = I_strcmp(param_2,"skydive_orbit");
+  iVar1 = I_strcmp(cameraName,"skydive_orbit");
   if (iVar1 == 0) {
-    s_bgSkydiveCameraIndex = param_1;
+    s_bgSkydiveCameraIndex = cameraIndex;
   }
-  s_bgCameraDefs[param_1] = pCVar2;
+  s_bgCameraDefs[cameraIndex] = pCVar2;
   return;
 }
 
 
 // 1402643A0  BG_Camera_Validate_Callback  (bgame/bg_camera.cpp:142)
 
-void __cdecl BG_Camera_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_Camera_Validate_Callback(uint cameraIndex,char *cameraName)
 
 {
   byte bVar1;
@@ -209,36 +209,36 @@ void __cdecl BG_Camera_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (cameraName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(cameraName)","%s");
   }
-  if (0xf9 < param_1) {
+  if (0xf9 < cameraIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x90,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cameraIndex ) < (unsigned)( CameraType_Def_Count() )",
                        "cameraIndex doesn\'t index CameraType_Def_Count()\n\t%i not in [0, %i)");
   }
-  if (s_bgCameraDefs[param_1] == (CameraDef *)0x0) {
+  if (s_bgCameraDefs[cameraIndex] == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(s_bgCameraDefs[cameraIndex])","%s");
   }
-  if (s_bgCameraDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_bgCameraDefs[cameraIndex]->name != (char *)0x0) {
+    if (cameraName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_bgCameraDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_bgCameraDefs[cameraIndex]->name - (longlong)cameraName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = cameraName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *cameraName;
+      cameraName = cameraName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -274,10 +274,10 @@ void __cdecl BG_Camera_Validate_Callback(uint param_1,char *param_2)
 // 1402641C0  BG_Camera_Init  (bgame/bg_camera.cpp:153)
 // global s_bgCameraDefsInitialized 148a5d550 HighGlobal bool (1)
 
-void __cdecl BG_Camera_Init(bool param_1)
+void __cdecl BG_Camera_Init(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForAllCameraStrings(BG_Camera_LoadCache_Callback);
     s_bgCameraDefsInitialized = true;
     return;
@@ -325,7 +325,7 @@ void __cdecl BG_Camera_MyChanges(void)
 
 // 140265740  I_strcmp  (<external>/workspace/iw8/shared/codware/core/core_string.h:203)
 
-int __cdecl I_strcmp(char *param_1,char *param_2)
+int __cdecl I_strcmp(char *s0,char *s1)
 
 {
   char cVar1;
@@ -333,18 +333,18 @@ int __cdecl I_strcmp(char *param_1,char *param_2)
   longlong lVar3;
   longlong lVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar3 = (longlong)param_1 - (longlong)param_2;
+  if (s1 != (char *)0x0) {
+    lVar3 = (longlong)s0 - (longlong)s1;
     lVar4 = 0x7fffffff;
     while( true ) {
-      cVar1 = param_2[lVar3];
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      cVar1 = s1[lVar3];
+      cVar2 = *s1;
+      s1 = s1 + 1;
       if (lVar4 == 0) {
         return 0;
       }
@@ -417,7 +417,7 @@ int __cdecl I_strcmp(char *param_1,char *param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 bool __thiscall
-BGTurretVehicleCamConfig::Init(BGTurretVehicleCamConfig *this,BGTurretVehicleCamInfo *param_1)
+BGTurretVehicleCamConfig::Init(BGTurretVehicleCamConfig *this,BGTurretVehicleCamInfo *camInfo)
 
 {
   VehiclePhysicsGameProfile VVar1;
@@ -430,12 +430,12 @@ BGTurretVehicleCamConfig::Init(BGTurretVehicleCamConfig *this,BGTurretVehicleCam
   pdVar5 = DCONST_DVARFLT_bg_wheelsonCamTraceLen;
   pdVar4 = DCONST_DVARFLT_bg_vindiaCamTraceLen;
   pdVar3 = DCONST_DVARFLT_bg_bradleyCamTraceLen;
-  if (param_1->vehDef == (VehicleDef *)0x0) {
+  if (camInfo->vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(camInfo.vehDef)","%s");
   }
-  pVVar2 = param_1->vehDef;
+  pVVar2 = camInfo->vehDef;
   if (pVVar2->type == VEH_CAR) {
     if ((pVVar2->vehiclePhysicsDef).physics_animProfile == VEH_ANIMPROFILE_VINDIA) {
       if (DCONST_DVARFLT_bg_vindiaCamTraceLen == (dvar_t *)0x0) {
@@ -465,7 +465,7 @@ BGTurretVehicleCamConfig::Init(BGTurretVehicleCamConfig *this,BGTurretVehicleCam
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vindiaCamRange);
       this->back = (float)(pdVar3->current).integer;
       pdVar3 = DCONST_DVARFLT_bg_vindiaCamHorizOffset;
-      if (param_1->inKillcam == false) {
+      if (camInfo->inKillcam == false) {
         if (DCONST_DVARFLT_bg_vindiaCamHorizOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -566,7 +566,7 @@ joined_r0x000140266192:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_bradleyCamRange);
       this->back = (float)(pdVar3->current).integer;
-      if (param_1->inKillcam == false) {
+      if (camInfo->inKillcam == false) {
         fVar6 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_bradleyCamHorizOffset,"bg_bradleyCamHorizOffset");
       }
@@ -651,7 +651,7 @@ joined_r0x000140266192:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_wheelsonCamRange);
       this->back = (float)(pdVar3->current).integer;
-      if (param_1->inKillcam == false) {
+      if (camInfo->inKillcam == false) {
         fVar6 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_wheelsonCamHorizOffset,"bg_wheelsonCamHorizOffset");
       }
@@ -734,7 +734,8 @@ joined_r0x000140266192:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-BG_EyeOffsetForRemoteTurretVehicle(BGTurretVehicleCamInfo *param_1,vec3_t *param_2,vec3_t *param_3)
+BG_EyeOffsetForRemoteTurretVehicle
+          (BGTurretVehicleCamInfo *camInfo,vec3_t *outEyePos,vec3_t *outFocusPoint)
 
 {
   float fVar1;
@@ -743,49 +744,49 @@ BG_EyeOffsetForRemoteTurretVehicle(BGTurretVehicleCamInfo *param_1,vec3_t *param
   bool bVar4;
   BGTurretVehicleCamConfig local_48;
   
-  if (param_1->vehDef == (VehicleDef *)0x0) {
+  if (camInfo->vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(camInfo.vehDef)","%s");
   }
-  if ((param_1->vehDef->vehiclePhysicsDef).physicsEnabled == 0) {
+  if ((camInfo->vehDef->vehiclePhysicsDef).physicsEnabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(camInfo.vehDef->vehiclePhysicsDef.physicsEnabled)","%s")
     ;
   }
-  bVar4 = BGTurretVehicleCamConfig::Init(&local_48,param_1);
+  bVar4 = BGTurretVehicleCamConfig::Init(&local_48,camInfo);
   if (bVar4) {
-    param_3->v[0] = local_48.traceLen * *(float *)&param_1->eyeView + (param_1->eyePos).v[0];
-    param_3->v[1] =
-         local_48.traceLen * *(float *)((longlong)&param_1->eyeView + 4) + (param_1->eyePos).v[1];
-    param_3->v[2] =
-         local_48.traceLen * *(float *)((longlong)&param_1->eyeView + 8) + (param_1->eyePos).v[2];
-    fVar1 = *(float *)((longlong)&param_1->eyeView + 8);
-    fVar2 = *(float *)((longlong)&param_1->eyeView + 4);
-    fVar3 = (param_1->eyePos).v[0] - local_48.back * *(float *)&param_1->eyeView;
-    param_2->v[0] = fVar3;
-    fVar2 = (param_1->eyePos).v[1] - local_48.back * fVar2;
-    param_2->v[1] = fVar2;
-    fVar1 = (param_1->eyePos).v[2] - local_48.back * fVar1;
-    param_2->v[2] = fVar1;
-    fVar3 = local_48.height * *(float *)((longlong)&param_1->eyeView + 0x18) + fVar3;
-    param_2->v[0] = fVar3;
-    fVar2 = local_48.height * *(float *)((longlong)&param_1->eyeView + 0x1c) + fVar2;
-    param_2->v[1] = fVar2;
-    fVar1 = local_48.height * *(float *)((longlong)&param_1->eyeView + 0x20) + fVar1;
-    param_2->v[2] = fVar1;
-    param_2->v[0] = local_48.horizOffset * *(float *)((longlong)&param_1->eyeView + 0xc) + fVar3;
-    param_2->v[1] = local_48.horizOffset * *(float *)((longlong)&param_1->eyeView + 0x10) + fVar2;
-    param_2->v[2] = local_48.horizOffset * *(float *)((longlong)&param_1->eyeView + 0x14) + fVar1;
+    outFocusPoint->v[0] = local_48.traceLen * *(float *)&camInfo->eyeView + (camInfo->eyePos).v[0];
+    outFocusPoint->v[1] =
+         local_48.traceLen * *(float *)((longlong)&camInfo->eyeView + 4) + (camInfo->eyePos).v[1];
+    outFocusPoint->v[2] =
+         local_48.traceLen * *(float *)((longlong)&camInfo->eyeView + 8) + (camInfo->eyePos).v[2];
+    fVar1 = *(float *)((longlong)&camInfo->eyeView + 8);
+    fVar2 = *(float *)((longlong)&camInfo->eyeView + 4);
+    fVar3 = (camInfo->eyePos).v[0] - local_48.back * *(float *)&camInfo->eyeView;
+    outEyePos->v[0] = fVar3;
+    fVar2 = (camInfo->eyePos).v[1] - local_48.back * fVar2;
+    outEyePos->v[1] = fVar2;
+    fVar1 = (camInfo->eyePos).v[2] - local_48.back * fVar1;
+    outEyePos->v[2] = fVar1;
+    fVar3 = local_48.height * *(float *)((longlong)&camInfo->eyeView + 0x18) + fVar3;
+    outEyePos->v[0] = fVar3;
+    fVar2 = local_48.height * *(float *)((longlong)&camInfo->eyeView + 0x1c) + fVar2;
+    outEyePos->v[1] = fVar2;
+    fVar1 = local_48.height * *(float *)((longlong)&camInfo->eyeView + 0x20) + fVar1;
+    outEyePos->v[2] = fVar1;
+    outEyePos->v[0] = local_48.horizOffset * *(float *)((longlong)&camInfo->eyeView + 0xc) + fVar3;
+    outEyePos->v[1] = local_48.horizOffset * *(float *)((longlong)&camInfo->eyeView + 0x10) + fVar2;
+    outEyePos->v[2] = local_48.horizOffset * *(float *)((longlong)&camInfo->eyeView + 0x14) + fVar1;
     return;
   }
-  param_3->v[0] = *(float *)&param_1->eyeView + (param_1->eyePos).v[0];
-  param_3->v[1] = (param_1->eyePos).v[1] + *(float *)((longlong)&param_1->eyeView + 4);
-  param_3->v[2] = (param_1->eyePos).v[2] + *(float *)((longlong)&param_1->eyeView + 8);
-  param_2->v[0] = (param_1->eyePos).v[0];
-  param_2->v[1] = (param_1->eyePos).v[1];
-  param_2->v[2] = (param_1->eyePos).v[2];
+  outFocusPoint->v[0] = *(float *)&camInfo->eyeView + (camInfo->eyePos).v[0];
+  outFocusPoint->v[1] = (camInfo->eyePos).v[1] + *(float *)((longlong)&camInfo->eyeView + 4);
+  outFocusPoint->v[2] = (camInfo->eyePos).v[2] + *(float *)((longlong)&camInfo->eyeView + 8);
+  outEyePos->v[0] = (camInfo->eyePos).v[0];
+  outEyePos->v[1] = (camInfo->eyePos).v[1];
+  outEyePos->v[2] = (camInfo->eyePos).v[2];
   return;
 }
 
@@ -809,22 +810,22 @@ float __cdecl BG_Camera_VehicleCameraShapeRadius(void)
 
 bool __cdecl
 BG_Camera_VehicleCameraShapeCast
-          (Physics_WorldId param_1,int *param_2,int param_3,int param_4,vec3_t *param_5,
-          vec3_t *param_6,float *param_7)
+          (Physics_WorldId worldId,int *ignoreEntities,int ignoreEntCount,int contentsMask,
+          vec3_t *start,vec3_t *end,float *outRawFrac)
 
 {
   bool bVar1;
   entityType_s eVar2;
   short sVar3;
   Physics_RefSystem PVar4;
-  uint uVar5;
+  uint bodyId;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar6;
-  entityType_s *peVar7;
-  longlong lVar8;
+  hkMemoryAllocator *phVar5;
+  entityType_s *peVar6;
+  longlong lVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  float fVar11;
+  float fVar10;
   undefined1 local_a8 [16];
   undefined4 local_98;
   uint local_94;
@@ -837,19 +838,19 @@ BG_Camera_VehicleCameraShapeCast
   undefined8 local_38;
   
   local_38 = 0xfffffffffffffffe;
-  iVar9 = 0;
-  if (param_2 != (int *)0x0) {
-    iVar9 = param_3;
+  iVar8 = 0;
+  if (ignoreEntities != (int *)0x0) {
+    iVar8 = ignoreEntCount;
   }
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_a8,iVar9,0);
-  iVar10 = 0;
-  if (param_2 != (int *)0x0) {
-    for (lVar8 = 0; lVar8 < iVar9; lVar8 = lVar8 + 1) {
+            ((HavokPhysics_IgnoreBodies *)local_a8,iVar8,0);
+  iVar9 = 0;
+  if (ignoreEntities != (int *)0x0) {
+    for (lVar7 = 0; lVar7 < iVar8; lVar7 = lVar7 + 1) {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_a8,iVar10,param_2[lVar8],true,true,true,false,
-                 true);
-      iVar10 = iVar10 + 1;
+                ((HavokPhysics_IgnoreBodies *)local_a8,iVar9,ignoreEntities[lVar7],true,true,true,
+                 false,true);
+      iVar9 = iVar9 + 1;
     }
   }
   local_70._4_4_ = 0.0;
@@ -860,61 +861,61 @@ BG_Camera_VehicleCameraShapeCast
   local_40 = All;
   local_3c = false;
   local_70._16_8_ = local_a8;
-  local_70._0_4_ = param_4;
+  local_70._0_4_ = contentsMask;
   if (s_sphereShapeCam == (hknpShape *)0x0) {
     s_sphereShapeCam = Physics_CreateShapeSphere(&vec3_origin,20.0,s_sphereShapeBuffer,0x1b0);
   }
-  this = PhysicsQuery_GetClosestResult(param_1);
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(castResult)","%s");
   }
-  iVar9 = 4;
+  iVar8 = 4;
   while( true ) {
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_Shapecast(param_1,s_sphereShapeCam,param_5,param_6,&quat_identity,
+    Physics_Shapecast(worldId,s_sphereShapeCam,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_70,this,
                       (HavokPhysics_CollisionQueryResult *)0x0);
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
     if (!bVar1) break;
-    fVar11 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(this,0);
-    *param_7 = fVar11;
-    iVar10 = HavokPhysics_CollisionQueryResult::GetShapecastHitRef(this,0);
-    PVar4 = Physics_GetRefSystem(iVar10);
-    eVar2 = Physics_GetRefEntityType(param_1,PVar4,iVar10);
-    peVar7 = IGNORE_ETYPES;
+    fVar10 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(this,0);
+    *outRawFrac = fVar10;
+    iVar9 = HavokPhysics_CollisionQueryResult::GetShapecastHitRef(this,0);
+    PVar4 = Physics_GetRefSystem(iVar9);
+    eVar2 = Physics_GetRefEntityType(worldId,PVar4,iVar9);
+    peVar6 = IGNORE_ETYPES;
     do {
-      if (*peVar7 == eVar2) goto LAB_140264b22;
-      peVar7 = peVar7 + 1;
-    } while ((longlong)peVar7 < 0x143ca0430);
-    uVar5 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this,0);
-    if (uVar5 == 0xffffff) goto LAB_140264b5d;
-    PVar4 = Physics_GetRefSystem(iVar10);
-    sVar3 = Physics_GetRefEntityType(param_1,PVar4,iVar10);
-    if ((sVar3 != 6) || (bVar1 = Physics_IsRigidBodyKeyframed(param_1,uVar5), !bVar1))
+      if (*peVar6 == eVar2) goto LAB_140264b22;
+      peVar6 = peVar6 + 1;
+    } while ((longlong)peVar6 < 0x143ca0430);
+    bodyId = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this,0);
+    if (bodyId == 0xffffff) goto LAB_140264b5d;
+    PVar4 = Physics_GetRefSystem(iVar9);
+    sVar3 = Physics_GetRefEntityType(worldId,PVar4,iVar9);
+    if ((sVar3 != 6) || (bVar1 = Physics_IsRigidBodyKeyframed(worldId,bodyId), !bVar1))
     goto LAB_140264b5d;
 LAB_140264b22:
-    iVar10 = Physics_GetEntityNum(iVar10);
+    iVar9 = Physics_GetEntityNum(iVar9);
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_a8,iVar10,true,true,true,false,true);
-    iVar9 = iVar9 + -1;
-    if (iVar9 < 1) goto LAB_140264b5d;
+              ((HavokPhysics_IgnoreBodies *)local_a8,iVar9,true,true,true,false,true);
+    iVar8 = iVar8 + -1;
+    if (iVar8 < 1) goto LAB_140264b5d;
   }
-  *param_7 = 1.0;
+  *outRawFrac = 1.0;
 LAB_140264b5d:
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_88 = 0;
   if (-1 < (int)local_84) {
-    hkMemoryAllocator::bufFree2(phVar6,local_90,4,local_84 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_90,4,local_84 & 0x3fffffff);
   }
   local_90 = (void *)0x0;
   local_84 = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_98 = 0;
   if (-1 < (int)local_94) {
-    hkMemoryAllocator::bufFree2(phVar6,(void *)local_a8._8_8_,8,local_94 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,(void *)local_a8._8_8_,8,local_94 & 0x3fffffff);
   }
   return bVar1;
 }
@@ -928,15 +929,15 @@ LAB_140264b5d:
 
 bool __cdecl
 BG_Camera_VehicleCameraRayCast
-          (Physics_WorldId param_1,int *param_2,int param_3,int param_4,vec3_t *param_5,
-          vec3_t *param_6,float *param_7)
+          (Physics_WorldId worldId,int *ignoreEntities,int ignoreEntCount,int contentsMask,
+          vec3_t *start,vec3_t *end,float *outRawFrac)
 
 {
   bool bVar1;
   HavokPhysics_CollisionQueryResult *this;
   hkMemoryAllocator *phVar2;
-  int iVar3;
-  float fVar4;
+  int index;
+  float fVar3;
   Physics_RaycastExtendedData local_80;
   undefined1 local_58 [16];
   undefined4 local_48;
@@ -945,7 +946,7 @@ BG_Camera_VehicleCameraRayCast
   undefined4 local_38;
   uint local_34;
   
-  if ((param_2 == (int *)0x0) || (param_3 < 1)) {
+  if ((ignoreEntities == (int *)0x0) || (ignoreEntCount < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"( ignoreEntities && ignoreEntCount > 0 )",
@@ -953,15 +954,16 @@ BG_Camera_VehicleCameraRayCast
                       );
   }
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_58,param_3,0);
-  iVar3 = 0;
-  if (0 < param_3) {
+            ((HavokPhysics_IgnoreBodies *)local_58,ignoreEntCount,0);
+  index = 0;
+  if (0 < ignoreEntCount) {
     do {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_58,iVar3,*param_2,true,true,true,false,true);
-      iVar3 = iVar3 + 1;
-      param_2 = param_2 + 1;
-    } while (iVar3 < param_3);
+                ((HavokPhysics_IgnoreBodies *)local_58,index,*ignoreEntities,true,true,true,false,
+                 true);
+      index = index + 1;
+      ignoreEntities = ignoreEntities + 1;
+    } while (index < ignoreEntCount);
   }
   local_80.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_80.collisionBuffer = 0.0;
@@ -970,23 +972,23 @@ BG_Camera_VehicleCameraRayCast
   local_80.collectInsideHits = false;
   local_80.disableBackFacingTriangleHits = true;
   local_80.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_58;
-  local_80.contents = param_4;
-  this = PhysicsQuery_GetClosestResult(param_1);
+  local_80.contents = contentsMask;
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(castResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(param_1,param_5,param_6,&local_80,this);
+  Physics_Raycast(worldId,start,end,&local_80,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   if (bVar1) {
-    fVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
+    fVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
   }
   else {
-    fVar4 = 1.0;
+    fVar3 = 1.0;
   }
-  *param_7 = fVar4;
+  *outRawFrac = fVar3;
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   phVar2 = hkMemHeapAllocator();
   local_38 = 0;
@@ -1030,8 +1032,8 @@ BG_Camera_VehicleCameraRayCast
 
 void __cdecl
 BG_Camera_VehicleTurret
-          (BGTurretVehicleCamInfo *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4
-          ,float param_5)
+          (BGTurretVehicleCamInfo *camInfo,vec3_t *outEyePos,tmat33_t<vec3_t> *outAxis,
+          vec3_t *outFocusPos,float dt)
 
 {
   undefined1 auVar1 [16];
@@ -1063,37 +1065,40 @@ BG_Camera_VehicleTurret
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  AnglesToAxis(&param_1->vehEntAngles,&local_d8);
-  bVar4 = BGTurretVehicleCamConfig::Init(&local_160,param_1);
+  AnglesToAxis(&camInfo->vehEntAngles,&local_d8);
+  bVar4 = BGTurretVehicleCamConfig::Init(&local_160,camInfo);
   if (bVar4) {
     if (local_160.pitchContrib <= 0.001) {
-      local_108._0_8_ = *(undefined8 *)&param_1->eyeView;
-      local_108.v[2] = *(float *)((longlong)&param_1->eyeView + 8);
+      local_108._0_8_ = *(undefined8 *)&camInfo->eyeView;
+      local_108.v[2] = *(float *)((longlong)&camInfo->eyeView + 8);
     }
     else {
-      AxisToAngles(&param_1->eyeView,&local_138);
-      fVar8 = (param_1->vehEntAngles).v[0] * 0.0027777778;
+      AxisToAngles(&camInfo->eyeView,&local_138);
+      fVar8 = (camInfo->vehEntAngles).v[0] * 0.0027777778;
       auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 + 0.5)),1);
       local_138.v[0] = (fVar8 - auVar1._0_4_) * 360.0 * local_160.pitchContrib + local_138.v[0];
       AngleVectors(&local_138,&local_108,(vec3_t *)0x0,(vec3_t *)0x0);
     }
-    BG_EyeOffsetForRemoteTurretVehicle(param_1,param_2,&local_118);
-    local_164 = param_1->vehEntNum;
+    BG_EyeOffsetForRemoteTurretVehicle(camInfo,outEyePos,&local_118);
+    local_164 = camInfo->vehEntNum;
     auVar13 = ZEXT464(0x3f800000);
-    local_f8.v[0] = (param_1->eyePos).v[0] - *(float *)&param_1->eyeView * 20.0;
-    local_f8.v[1] = (param_1->eyePos).v[1] - *(float *)((longlong)&param_1->eyeView + 4) * 20.0;
-    local_f8.v[2] = (param_1->eyePos).v[2] - *(float *)((longlong)&param_1->eyeView + 8) * 20.0;
+    local_f8.v[0] = (camInfo->eyePos).v[0] - *(float *)&camInfo->eyeView * 20.0;
+    local_f8.v[1] = (camInfo->eyePos).v[1] - *(float *)((longlong)&camInfo->eyeView + 4) * 20.0;
+    local_f8.v[2] = (camInfo->eyePos).v[2] - *(float *)((longlong)&camInfo->eyeView + 8) * 20.0;
     local_168 = 1.0;
     BG_Camera_VehicleCameraShapeCast
-              (param_1->worldId,&local_164,1,param_1->traceMask,&local_f8,param_2,&local_168);
-    param_2->v[0] = (param_2->v[0] - (param_1->eyePos).v[0]) * local_168 + (param_1->eyePos).v[0];
-    param_2->v[1] = (param_2->v[1] - (param_1->eyePos).v[1]) * local_168 + (param_1->eyePos).v[1];
-    param_2->v[2] = (param_2->v[2] - (param_1->eyePos).v[2]) * local_168 + (param_1->eyePos).v[2];
+              (camInfo->worldId,&local_164,1,camInfo->traceMask,&local_f8,outEyePos,&local_168);
+    outEyePos->v[0] =
+         (outEyePos->v[0] - (camInfo->eyePos).v[0]) * local_168 + (camInfo->eyePos).v[0];
+    outEyePos->v[1] =
+         (outEyePos->v[1] - (camInfo->eyePos).v[1]) * local_168 + (camInfo->eyePos).v[1];
+    outEyePos->v[2] =
+         (outEyePos->v[2] - (camInfo->eyePos).v[2]) * local_168 + (camInfo->eyePos).v[2];
     AxisTranspose(&local_d8,&local_b0);
     pdVar3 = DCONST_DVARBOOL_bg_vehTurretElevLocal;
-    fVar8 = param_2->v[0] - (param_1->eyePos).v[0];
-    fVar6 = param_2->v[1] - (param_1->eyePos).v[1];
-    fVar2 = param_2->v[2] - (param_1->eyePos).v[2];
+    fVar8 = outEyePos->v[0] - (camInfo->eyePos).v[0];
+    fVar6 = outEyePos->v[1] - (camInfo->eyePos).v[1];
+    fVar2 = outEyePos->v[2] - (camInfo->eyePos).v[2];
     auVar14 = ZEXT464(0x80000000);
     auVar10 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar8 * fVar8 + fVar2 * fVar2));
     auVar12 = ZEXT1664(auVar10);
@@ -1143,40 +1148,40 @@ BG_Camera_VehicleTurret
       uVar9 = local_128.v[1];
       uVar5 = local_128.v[0];
     }
-    fVar6 = (float)uVar5 * fVar8 + (param_1->eyePos).v[0];
-    param_2->v[0] = fVar6;
-    fVar2 = (float)uVar9 * fVar8 + (param_1->eyePos).v[1];
-    param_2->v[1] = fVar2;
-    fVar8 = (float)uVar11 * fVar8 + (param_1->eyePos).v[2];
-    param_2->v[2] = fVar8;
-    fVar2 = fVar2 - (param_1->eyePos).v[1];
-    fVar6 = fVar6 - (param_1->eyePos).v[0];
-    fVar8 = fVar8 - (param_1->eyePos).v[2];
+    fVar6 = (float)uVar5 * fVar8 + (camInfo->eyePos).v[0];
+    outEyePos->v[0] = fVar6;
+    fVar2 = (float)uVar9 * fVar8 + (camInfo->eyePos).v[1];
+    outEyePos->v[1] = fVar2;
+    fVar8 = (float)uVar11 * fVar8 + (camInfo->eyePos).v[2];
+    outEyePos->v[2] = fVar8;
+    fVar2 = fVar2 - (camInfo->eyePos).v[1];
+    fVar6 = fVar6 - (camInfo->eyePos).v[0];
+    fVar8 = fVar8 - (camInfo->eyePos).v[2];
     if (fVar6 * fVar6 + fVar2 * fVar2 + fVar8 * fVar8 <
         local_160.radiusClose * local_160.radiusClose) {
-      fVar2 = local_160.radiusHeight * *(float *)((longlong)&param_1->eyeView + 0x18) +
-              (param_1->eyePos).v[0];
-      param_2->v[0] = fVar2;
-      fVar7 = local_160.radiusHeight * *(float *)((longlong)&param_1->eyeView + 0x1c) +
-              (param_1->eyePos).v[1];
-      param_2->v[1] = fVar7;
-      fVar8 = *(float *)((longlong)&param_1->eyeView + 0x20);
-      fVar6 = (param_1->eyePos).v[2];
-      param_2->v[0] = local_160.radiusBack * local_108.v[0] + fVar2;
-      param_2->v[1] = local_160.radiusBack * local_108.v[1] + fVar7;
-      param_2->v[2] = local_160.radiusBack * local_108.v[2] + local_160.radiusHeight * fVar8 + fVar6
-      ;
+      fVar2 = local_160.radiusHeight * *(float *)((longlong)&camInfo->eyeView + 0x18) +
+              (camInfo->eyePos).v[0];
+      outEyePos->v[0] = fVar2;
+      fVar7 = local_160.radiusHeight * *(float *)((longlong)&camInfo->eyeView + 0x1c) +
+              (camInfo->eyePos).v[1];
+      outEyePos->v[1] = fVar7;
+      fVar8 = *(float *)((longlong)&camInfo->eyeView + 0x20);
+      fVar6 = (camInfo->eyePos).v[2];
+      outEyePos->v[0] = local_160.radiusBack * local_108.v[0] + fVar2;
+      outEyePos->v[1] = local_160.radiusBack * local_108.v[1] + fVar7;
+      outEyePos->v[2] =
+           local_160.radiusBack * local_108.v[2] + local_160.radiusHeight * fVar8 + fVar6;
     }
     BG_Camera_VehicleCameraRayCast
-              (param_1->worldId,&local_164,1,0xa91,param_2,&local_118,&local_168);
-    fVar8 = param_2->v[1];
-    fVar6 = param_2->v[2];
-    local_118.v[0] = (local_118.v[0] - param_2->v[0]) * local_168 + param_2->v[0];
+              (camInfo->worldId,&local_164,1,0xa91,outEyePos,&local_118,&local_168);
+    fVar8 = outEyePos->v[1];
+    fVar6 = outEyePos->v[2];
+    local_118.v[0] = (local_118.v[0] - outEyePos->v[0]) * local_168 + outEyePos->v[0];
     local_118.v[1] = (local_118.v[1] - fVar8) * local_168 + fVar8;
     local_118.v[2] = (local_118.v[2] - fVar6) * local_168 + fVar6;
     fVar6 = local_118.v[2] - fVar6;
     fVar8 = local_118.v[1] - fVar8;
-    fVar2 = local_118.v[0] - param_2->v[0];
+    fVar2 = local_118.v[0] - outEyePos->v[0];
     auVar10 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar2 * fVar2 + fVar6 * fVar6));
     auVar1 = vcmpss_avx(auVar10,auVar14._0_16_,2);
     auVar1 = vblendvps_avx(auVar10,auVar13._0_16_,auVar1);
@@ -1184,27 +1189,27 @@ BG_Camera_VehicleTurret
     local_e8.v[0] = fVar7 * fVar2;
     local_e8.v[2] = fVar7 * fVar6;
     local_e8.v[1] = fVar7 * fVar8;
-    BG_AxisFromForward(&local_e8,identityMatrix33.m + 2,param_3);
+    BG_AxisFromForward(&local_e8,identityMatrix33.m + 2,outAxis);
     if (0.001 < local_160.rollContrib) {
-      AxisToAngles(param_3,&local_138);
-      local_138.v[2] = ((param_1->vehEntAngles).v[2] - local_138.v[2]) * local_160.rollContrib;
-      AnglesToAxis(&local_138,param_3);
+      AxisToAngles(outAxis,&local_138);
+      local_138.v[2] = ((camInfo->vehEntAngles).v[2] - local_138.v[2]) * local_160.rollContrib;
+      AnglesToAxis(&local_138,outAxis);
     }
-    if (param_4 != (vec3_t *)0x0) {
-      param_4->v[0] = local_118.v[0];
-      param_4->v[2] = local_118.v[2];
-      param_4->v[1] = local_118.v[1];
+    if (outFocusPos != (vec3_t *)0x0) {
+      outFocusPos->v[0] = local_118.v[0];
+      outFocusPos->v[2] = local_118.v[2];
+      outFocusPos->v[1] = local_118.v[1];
     }
   }
   else {
-    param_2->v[0] = (param_1->eyePos).v[0];
-    param_2->v[1] = (param_1->eyePos).v[1];
-    param_2->v[2] = (param_1->eyePos).v[2];
-    MatrixCopy33(&param_1->eyeView,param_3);
-    if (param_4 != (vec3_t *)0x0) {
-      param_4->v[0] = (param_1->eyePos).v[0] + *(float *)&param_1->eyeView;
-      param_4->v[1] = (param_1->eyePos).v[1] + *(float *)((longlong)&param_1->eyeView + 4);
-      param_4->v[2] = (param_1->eyePos).v[2] + *(float *)((longlong)&param_1->eyeView + 8);
+    outEyePos->v[0] = (camInfo->eyePos).v[0];
+    outEyePos->v[1] = (camInfo->eyePos).v[1];
+    outEyePos->v[2] = (camInfo->eyePos).v[2];
+    MatrixCopy33(&camInfo->eyeView,outAxis);
+    if (outFocusPos != (vec3_t *)0x0) {
+      outFocusPos->v[0] = (camInfo->eyePos).v[0] + *(float *)&camInfo->eyeView;
+      outFocusPos->v[1] = (camInfo->eyePos).v[1] + *(float *)((longlong)&camInfo->eyeView + 4);
+      outFocusPos->v[2] = (camInfo->eyePos).v[2] + *(float *)((longlong)&camInfo->eyeView + 8);
     }
   }
   return;
@@ -1236,8 +1241,8 @@ BG_Camera_VehicleTurret
 
 void __cdecl
 BG_Camera_AdjustEyePosForRemoteTurretVehicle
-          (VehicleDef *param_1,vec3_t *param_2,int param_3,vec3_t *param_4,playerState_s *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (VehicleDef *vehDef,vec3_t *vehEntAngles,int vehEntNum,vec3_t *eyePos,playerState_s *ps,
+          vec3_t *outPos,vec3_t *inOutForward)
 
 {
   undefined1 auStackY_108 [32];
@@ -1247,33 +1252,33 @@ BG_Camera_AdjustEyePosForRemoteTurretVehicle
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_5 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camera.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  param_6->v[0] = param_4->v[0];
-  param_6->v[1] = param_4->v[1];
-  param_6->v[2] = param_4->v[2];
-  if (((param_1->type == VEH_TREADED) &&
-      ((param_1->vehiclePhysicsDef).physics_gameProfile < VEH_GAMEPROFILE_JEEP)) ||
-     ((param_1->type == VEH_CAR &&
-      ((param_1->vehiclePhysicsDef).physics_animProfile == VEH_ANIMPROFILE_VINDIA)))) {
-    local_d8.eyePos._0_8_ = *(undefined8 *)param_4;
-    local_d8.eyePos.v[2] = param_4->v[2];
-    BG_AxisFromForward(param_7,identityMatrix33.m + 2,&local_d8.eyeView);
-    local_d8.vehEntAngles._0_8_ = *(undefined8 *)param_2;
-    local_d8.vehEntAngles.v[2] = param_2->v[2];
+  outPos->v[0] = eyePos->v[0];
+  outPos->v[1] = eyePos->v[1];
+  outPos->v[2] = eyePos->v[2];
+  if (((vehDef->type == VEH_TREADED) &&
+      ((vehDef->vehiclePhysicsDef).physics_gameProfile < VEH_GAMEPROFILE_JEEP)) ||
+     ((vehDef->type == VEH_CAR &&
+      ((vehDef->vehiclePhysicsDef).physics_animProfile == VEH_ANIMPROFILE_VINDIA)))) {
+    local_d8.eyePos._0_8_ = *(undefined8 *)eyePos;
+    local_d8.eyePos.v[2] = eyePos->v[2];
+    BG_AxisFromForward(inOutForward,identityMatrix33.m + 2,&local_d8.eyeView);
+    local_d8.vehEntAngles._0_8_ = *(undefined8 *)vehEntAngles;
+    local_d8.vehEntAngles.v[2] = vehEntAngles->v[2];
     local_d8.inKillcam = false;
-    local_d8.ps = param_5;
+    local_d8.ps = ps;
     local_d8.traceMask = 0xa91;
     local_d8.worldId = PHYSICS_WORLD_ID_FIRST;
-    local_d8.vehDef = param_1;
-    local_d8.vehEntNum = param_3;
-    BG_Camera_VehicleTurret(&local_d8,param_6,&local_78,&local_50,0.0);
-    param_7->v[0] = (float)local_78._0_4_;
-    param_7->v[2] = (float)local_78._8_4_;
-    param_7->v[1] = (float)local_78._4_4_;
+    local_d8.vehDef = vehDef;
+    local_d8.vehEntNum = vehEntNum;
+    BG_Camera_VehicleTurret(&local_d8,outPos,&local_78,&local_50,0.0);
+    inOutForward->v[0] = (float)local_78._0_4_;
+    inOutForward->v[2] = (float)local_78._8_4_;
+    inOutForward->v[1] = (float)local_78._4_4_;
   }
   return;
 }
@@ -1286,7 +1291,7 @@ BG_Camera_AdjustEyePosForRemoteTurretVehicle
 
 void __cdecl
 BG_Camera_AxisFromEyeFocus
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4)
+          (vec3_t *eyePos,vec3_t *focusPoint,vec3_t *vehUp,tmat33_t<vec3_t> *outAxis)
 
 {
   bool bVar1;
@@ -1296,22 +1301,22 @@ BG_Camera_AxisFromEyeFocus
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_38.v[0] = param_2->v[0] - param_1->v[0];
-  local_38.v[1] = param_2->v[1] - param_1->v[1];
-  local_38.v[2] = param_2->v[2] - param_1->v[2];
+  local_38.v[0] = focusPoint->v[0] - eyePos->v[0];
+  local_38.v[1] = focusPoint->v[1] - eyePos->v[1];
+  local_38.v[2] = focusPoint->v[2] - eyePos->v[2];
   local_28[0] = 0.0;
   local_28[1] = 0.0;
   local_28[2] = 0.0;
   bVar1 = VecNCompareCustomEpsilon(local_38.v,local_28,0.001,3);
   if (bVar1) {
-    *(undefined8 *)param_4 = 0x3f800000;
-    *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 8) = 0;
-    *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 4) = 0x3f800000;
-    *(undefined8 *)(param_4->m + 2) = 0;
-    (param_4->_s_1).row2.v[2] = 1.0;
+    *(undefined8 *)outAxis = 0x3f800000;
+    *(undefined8 *)((longlong)&(outAxis->_s_1).row0 + 8) = 0;
+    *(undefined8 *)((longlong)&(outAxis->_s_1).row1 + 4) = 0x3f800000;
+    *(undefined8 *)(outAxis->m + 2) = 0;
+    (outAxis->_s_1).row2.v[2] = 1.0;
   }
   else {
-    BG_AxisFromForward(&local_38,param_3,param_4);
+    BG_AxisFromForward(&local_38,vehUp,outAxis);
   }
   return;
 }
@@ -1319,10 +1324,10 @@ BG_Camera_AxisFromEyeFocus
 
 // 140265710  CameraType_Is_Def  (bgame/bg_common_db.h:730)
 
-bool __cdecl CameraType_Is_Def(uint param_1)
+bool __cdecl CameraType_Is_Def(uint ct)
 
 {
-  if (((param_1 != 0) && ((int)param_1 < 0x100)) && (param_1 - 1 < 0xfa)) {
+  if (((ct != 0) && ((int)ct < 0x100)) && (ct - 1 < 0xfa)) {
     return true;
   }
   return false;

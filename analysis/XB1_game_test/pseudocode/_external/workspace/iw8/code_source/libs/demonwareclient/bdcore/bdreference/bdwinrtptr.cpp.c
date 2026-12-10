@@ -14,14 +14,14 @@ bdWinRTPtr * __thiscall bdWinRTPtr::bdWinRTPtr(bdWinRTPtr *this)
 
 // 14358C000  bdWinRTPtr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdwinrtptr.cpp:18)
 
-bdWinRTPtr * __thiscall bdWinRTPtr::bdWinRTPtr(bdWinRTPtr *this,IUnknown *param_1)
+bdWinRTPtr * __thiscall bdWinRTPtr::bdWinRTPtr(bdWinRTPtr *this,IUnknown *ptr)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_ptr = param_1;
-  if (param_1 != (IUnknown *)0x0) {
-    (**(code **)((longlong)*param_1 + 8))(param_1);
+  this->m_ptr = ptr;
+  if (ptr != (IUnknown *)0x0) {
+    (**(code **)((longlong)*ptr + 8))(ptr);
   }
   return this;
 }

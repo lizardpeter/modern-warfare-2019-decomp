@@ -2,7 +2,7 @@
 
 // 1438AEC58  _guard_check_icall_nop  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/misc/guard_support.c:78)
 
-void __cdecl _guard_check_icall_nop(ulong64 param_1)
+void __cdecl _guard_check_icall_nop(ulong64 Target)
 
 {
   return;
@@ -29,18 +29,18 @@ int __cdecl _guard_rf_checks_enforced(void)
 
 // 1438AEC5C  ReadNoFence64  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/winnt.h:7712)
 
-long64 __cdecl ReadNoFence64(long64 *param_1)
+long64 __cdecl ReadNoFence64(long64 *Source)
 
 {
-  return *param_1;
+  return *Source;
 }
 
 
 // 1438AEC60  ReadPointerNoFence  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/winnt.h:8333)
 
-void * __cdecl ReadPointerNoFence(void **param_1)
+void * __cdecl ReadPointerNoFence(void **Source)
 
 {
-  return *param_1;
+  return *Source;
 }
 

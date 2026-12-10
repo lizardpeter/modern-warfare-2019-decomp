@@ -3,11 +3,11 @@
 // 143A90750  bdSequenceNumberStore  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumberstore.cpp:18)
 
 bdSequenceNumberStore * __thiscall
-bdSequenceNumberStore::bdSequenceNumberStore(bdSequenceNumberStore *this,bdSequenceNumber *param_1)
+bdSequenceNumberStore::bdSequenceNumberStore(bdSequenceNumberStore *this,bdSequenceNumber *inital)
 
 {
   this->m_bitmap = 0;
-  (this->m_lastSeq).m_seqNum = param_1->m_seqNum;
+  (this->m_lastSeq).m_seqNum = inital->m_seqNum;
   return this;
 }
 
@@ -15,23 +15,23 @@ bdSequenceNumberStore::bdSequenceNumberStore(bdSequenceNumberStore *this,bdSeque
 // 143A90770  check  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumberstore.cpp:22)
 
 bdSequenceStatus __thiscall
-bdSequenceNumberStore::check(bdSequenceNumberStore *this,bdSequenceNumber *param_1)
+bdSequenceNumberStore::check(bdSequenceNumberStore *this,bdSequenceNumber *thisSeq)
 
 {
   bool bVar1;
   uint uVar2;
   bdSequenceNumber local_res8 [2];
   
-  bVar1 = bdSequenceNumber::operator>(param_1,&this->m_lastSeq);
+  bVar1 = bdSequenceNumber::operator>(thisSeq,&this->m_lastSeq);
   if (bVar1) {
-    bdSequenceNumber::operator-(param_1,local_res8);
+    bdSequenceNumber::operator-(thisSeq,local_res8);
     uVar2 = bdSequenceNumber::getValue(local_res8);
     if (uVar2 < 0x20) {
       this->m_bitmap = this->m_bitmap << ((byte)uVar2 & 0x1f) | 1;
-      (this->m_lastSeq).m_seqNum = param_1->m_seqNum;
+      (this->m_lastSeq).m_seqNum = thisSeq->m_seqNum;
       return BD_SN_VALID_LARGER;
     }
-    (this->m_lastSeq).m_seqNum = param_1->m_seqNum;
+    (this->m_lastSeq).m_seqNum = thisSeq->m_seqNum;
     this->m_bitmap = 1;
     return BD_SN_VALID_MUCH_LARGER;
   }
@@ -61,11 +61,11 @@ bdSequenceNumberStore::getLastSequenceNumber(bdSequenceNumberStore *this)
 
 // 143A908C0  reset  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumberstore.cpp:80)
 
-void __thiscall bdSequenceNumberStore::reset(bdSequenceNumberStore *this,bdSequenceNumber *param_1)
+void __thiscall bdSequenceNumberStore::reset(bdSequenceNumberStore *this,bdSequenceNumber *inital)
 
 {
   this->m_bitmap = 0;
-  (this->m_lastSeq).m_seqNum = param_1->m_seqNum;
+  (this->m_lastSeq).m_seqNum = inital->m_seqNum;
   return;
 }
 

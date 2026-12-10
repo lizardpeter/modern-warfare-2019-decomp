@@ -3,7 +3,7 @@
 // 142A6D6C0  GetPenaltyForObstacleAndArea<bfx::SearchSpec>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerinlines.h:20)
 // global g_calcAreaPenaltyCallback 1564a4dc8 HighGlobal _func___cdecl_uint_CbkArea_ptr * (8)
 
-uint __cdecl bfx::GetPenaltyForObstacleAndArea<bfx::SearchSpec>(Area *param_1,SearchSpec *param_2)
+uint __cdecl bfx::GetPenaltyForObstacleAndArea<bfx::SearchSpec>(Area *pArea,SearchSpec *spec)
 
 {
   uint uVar1;
@@ -12,26 +12,25 @@ uint __cdecl bfx::GetPenaltyForObstacleAndArea<bfx::SearchSpec>(Area *param_1,Se
   CbkArea local_res18 [2];
   
   if (g_calcAreaPenaltyCallback != (_func___cdecl_uint_CbkArea_ptr *)0x0) {
-    local_res18[0].m_pArea = param_1;
+    local_res18[0].m_pArea = pArea;
     uVar2 = (*g_calcAreaPenaltyCallback)(local_res18);
     if (uVar2 == 0) {
       return 1;
     }
     return uVar2;
   }
-  uVar2 = (param_1->m_flags).m_flags2;
+  uVar2 = (pArea->m_flags).m_flags2;
   if ((uVar2 & 0xe0000) != 0) {
-    uVar1 = (param_1->m_flags).m_flags4 & param_2->m_obstacleBlockageFlags;
-    if (param_2->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+    uVar1 = (pArea->m_flags).m_flags4 & spec->m_obstacleBlockageFlags;
+    if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
       bVar3 = uVar1 != 0;
     }
     else {
-      bVar3 = uVar1 == param_2->m_obstacleBlockageFlags;
+      bVar3 = uVar1 == spec->m_obstacleBlockageFlags;
     }
-    if ((bVar3) || (((param_1->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
+    if ((bVar3) || (((pArea->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
       if (((uVar2 & 0xe00000) == 0) ||
-         ((param_1->m_usageFlags != 0 &&
-          ((param_2->m_areaPenaltyFlags & param_1->m_usageFlags) == 0)))) {
+         ((pArea->m_usageFlags != 0 && ((spec->m_areaPenaltyFlags & pArea->m_usageFlags) == 0)))) {
         uVar1 = uVar2 >> 0x10 & 0xf;
       }
       else {
@@ -45,18 +44,17 @@ uint __cdecl bfx::GetPenaltyForObstacleAndArea<bfx::SearchSpec>(Area *param_1,Se
     }
   }
   if (((uVar2 & 0xe00000) == 0) ||
-     ((param_1->m_usageFlags != 0 && ((param_2->m_areaPenaltyFlags & param_1->m_usageFlags) == 0))))
-  {
+     ((pArea->m_usageFlags != 0 && ((spec->m_areaPenaltyFlags & pArea->m_usageFlags) == 0)))) {
     uVar1 = 1;
   }
   else {
     uVar1 = uVar2 >> 0x14 & 0xf;
   }
 LAB_142a6d776:
-  if ((param_2->m_penaltyTable).m_mode == PENALTY_MODE_DISABLED) {
+  if ((spec->m_penaltyTable).m_mode == PENALTY_MODE_DISABLED) {
     return uVar1;
   }
-  uVar2 = CalcPenaltyFromTable(param_1->m_usageFlags,&param_2->m_penaltyTable);
+  uVar2 = CalcPenaltyFromTable(pArea->m_usageFlags,&spec->m_penaltyTable);
   if (uVar1 < uVar2) {
     uVar1 = uVar2;
   }
@@ -67,7 +65,7 @@ LAB_142a6d776:
 // 142A6DF40  SearchSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:45)
 
 SearchSpec * __thiscall
-bfx::SearchSpec::SearchSpec(SearchSpec *this,PathSpec *param_1,float param_2)
+bfx::SearchSpec::SearchSpec(SearchSpec *this,PathSpec *pathSpec,float fixedPointCostScale)
 
 {
   undefined8 uVar1;
@@ -78,24 +76,24 @@ bfx::SearchSpec::SearchSpec(SearchSpec *this,PathSpec *param_1,float param_2)
   char cVar6;
   char cVar7;
   
-  this->m_obstacleMode = param_1->m_obstacleMode;
-  this->m_obstacleBlockageFlags = param_1->m_obstacleBlockageFlags;
-  this->m_areaUsageFlags = param_1->m_areaUsageFlags;
-  this->m_areaPenaltyFlags = param_1->m_areaPenaltyFlags;
-  this->m_linkUsageFlags = param_1->m_linkUsageFlags;
-  this->m_usePathSharingPenalty = param_1->m_usePathSharingPenalty;
-  this->m_pathSharingPenaltyFixedPoint = (uint)(longlong)(param_1->m_pathSharingPenalty * 100.0);
+  this->m_obstacleMode = pathSpec->m_obstacleMode;
+  this->m_obstacleBlockageFlags = pathSpec->m_obstacleBlockageFlags;
+  this->m_areaUsageFlags = pathSpec->m_areaUsageFlags;
+  this->m_areaPenaltyFlags = pathSpec->m_areaPenaltyFlags;
+  this->m_linkUsageFlags = pathSpec->m_linkUsageFlags;
+  this->m_usePathSharingPenalty = pathSpec->m_usePathSharingPenalty;
+  this->m_pathSharingPenaltyFixedPoint = (uint)(longlong)(pathSpec->m_pathSharingPenalty * 100.0);
   this->m_maxPathSharingPenaltyFixedPoint =
-       (uint)(longlong)(param_1->m_maxPathSharingPenalty * 100.0);
-  this->m_fixedPointCostScale = param_2;
-  cVar4 = (param_1->m_penaltyTable).m_perFlagPenalties[0];
-  cVar5 = (param_1->m_penaltyTable).m_perFlagPenalties[1];
-  cVar6 = (param_1->m_penaltyTable).m_perFlagPenalties[2];
-  cVar7 = (param_1->m_penaltyTable).m_perFlagPenalties[3];
-  uVar1 = *(undefined8 *)((param_1->m_penaltyTable).m_perFlagPenalties + 4);
-  uVar2 = *(undefined8 *)((param_1->m_penaltyTable).m_perFlagPenalties + 0xc);
-  uVar3 = *(undefined8 *)((param_1->m_penaltyTable).m_perFlagPenalties + 0x14);
-  (this->m_penaltyTable).m_mode = (param_1->m_penaltyTable).m_mode;
+       (uint)(longlong)(pathSpec->m_maxPathSharingPenalty * 100.0);
+  this->m_fixedPointCostScale = fixedPointCostScale;
+  cVar4 = (pathSpec->m_penaltyTable).m_perFlagPenalties[0];
+  cVar5 = (pathSpec->m_penaltyTable).m_perFlagPenalties[1];
+  cVar6 = (pathSpec->m_penaltyTable).m_perFlagPenalties[2];
+  cVar7 = (pathSpec->m_penaltyTable).m_perFlagPenalties[3];
+  uVar1 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 4);
+  uVar2 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0xc);
+  uVar3 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x14);
+  (this->m_penaltyTable).m_mode = (pathSpec->m_penaltyTable).m_mode;
   (this->m_penaltyTable).m_perFlagPenalties[0] = cVar4;
   (this->m_penaltyTable).m_perFlagPenalties[1] = cVar5;
   (this->m_penaltyTable).m_perFlagPenalties[2] = cVar6;
@@ -104,7 +102,7 @@ bfx::SearchSpec::SearchSpec(SearchSpec *this,PathSpec *param_1,float param_2)
   *(undefined8 *)((this->m_penaltyTable).m_perFlagPenalties + 0xc) = uVar2;
   *(undefined8 *)((this->m_penaltyTable).m_perFlagPenalties + 0x14) = uVar3;
   *(undefined8 *)((this->m_penaltyTable).m_perFlagPenalties + 0x1c) =
-       *(undefined8 *)((param_1->m_penaltyTable).m_perFlagPenalties + 0x1c);
+       *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x1c);
   return this;
 }
 
@@ -140,7 +138,7 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 BinaryHeap<bfx::Area_*,unsigned_int> * __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BinaryHeap<bfx::Area_*,unsigned_int>
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,int param_1)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,int initialHeapSize)
 
 {
   int *piVar1;
@@ -156,12 +154,13 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BinaryHeap<bfx::Area_*,unsigned_int>
   (this->m_data).m_size = 0;
   (this->m_data).m_cap = 0;
   (this->m_data).m_flags = bVar3;
-  if (param_1 < 1) {
+  if (initialHeapSize < 1) {
 LAB_142a6ddd3:
     iVar5 = 1;
   }
   else {
-    Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&this->m_data,param_1);
+    Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap
+              (&this->m_data,initialHeapSize);
     iVar2 = (this->m_data).m_size;
     iVar5 = (this->m_data).m_cap;
     if (iVar5 != iVar2) goto LAB_142a6dde4;
@@ -186,9 +185,10 @@ LAB_142a6dde4:
 
 CoreSearchData * __thiscall
 bfx::CoreSearchData::CoreSearchData
-          (CoreSearchData *this,Area *param_1,Vec3 *param_2,Area *param_3,Vec3 *param_4,
-          PathSpec *param_5,uint param_6,float param_7,bool param_8,bool param_9,uint param_10,
-          bool param_11)
+          (CoreSearchData *this,Area *pStartArea,Vec3 *startPos,Area *pGoalArea,Vec3 *goalPos,
+          PathSpec *pathSpec,uint curSearchIndex,float fixedPointCostScale,
+          bool usePrecomputedEdgeCosts,bool useImprovedPenaltySearch,uint maxScaledPathCost,
+          bool useHeuristic)
 
 {
   float fVar1;
@@ -200,36 +200,36 @@ bfx::CoreSearchData::CoreSearchData
   char cVar7;
   char cVar8;
   
-  this->m_pStartArea = param_1;
-  fVar1 = param_2->m_y;
-  (this->m_startPos).m_x = param_2->m_x;
+  this->m_pStartArea = pStartArea;
+  fVar1 = startPos->m_y;
+  (this->m_startPos).m_x = startPos->m_x;
   (this->m_startPos).m_y = fVar1;
-  (this->m_startPos).m_z = param_2->m_z;
-  this->m_pGoalArea = param_3;
-  fVar1 = param_4->m_y;
-  (this->m_goalPos).m_x = param_4->m_x;
+  (this->m_startPos).m_z = startPos->m_z;
+  this->m_pGoalArea = pGoalArea;
+  fVar1 = goalPos->m_y;
+  (this->m_goalPos).m_x = goalPos->m_x;
   (this->m_goalPos).m_y = fVar1;
-  (this->m_goalPos).m_z = param_4->m_z;
-  this->m_curSearchIndex = param_6;
-  (this->m_searchSpec).m_obstacleMode = param_5->m_obstacleMode;
-  (this->m_searchSpec).m_obstacleBlockageFlags = param_5->m_obstacleBlockageFlags;
-  (this->m_searchSpec).m_areaUsageFlags = param_5->m_areaUsageFlags;
-  (this->m_searchSpec).m_areaPenaltyFlags = param_5->m_areaPenaltyFlags;
-  (this->m_searchSpec).m_linkUsageFlags = param_5->m_linkUsageFlags;
-  (this->m_searchSpec).m_usePathSharingPenalty = param_5->m_usePathSharingPenalty;
+  (this->m_goalPos).m_z = goalPos->m_z;
+  this->m_curSearchIndex = curSearchIndex;
+  (this->m_searchSpec).m_obstacleMode = pathSpec->m_obstacleMode;
+  (this->m_searchSpec).m_obstacleBlockageFlags = pathSpec->m_obstacleBlockageFlags;
+  (this->m_searchSpec).m_areaUsageFlags = pathSpec->m_areaUsageFlags;
+  (this->m_searchSpec).m_areaPenaltyFlags = pathSpec->m_areaPenaltyFlags;
+  (this->m_searchSpec).m_linkUsageFlags = pathSpec->m_linkUsageFlags;
+  (this->m_searchSpec).m_usePathSharingPenalty = pathSpec->m_usePathSharingPenalty;
   (this->m_searchSpec).m_pathSharingPenaltyFixedPoint =
-       (uint)(longlong)(param_5->m_pathSharingPenalty * 100.0);
-  fVar1 = param_5->m_maxPathSharingPenalty;
-  (this->m_searchSpec).m_fixedPointCostScale = param_7;
+       (uint)(longlong)(pathSpec->m_pathSharingPenalty * 100.0);
+  fVar1 = pathSpec->m_maxPathSharingPenalty;
+  (this->m_searchSpec).m_fixedPointCostScale = fixedPointCostScale;
   (this->m_searchSpec).m_maxPathSharingPenaltyFixedPoint = (uint)(longlong)(fVar1 * 100.0);
-  cVar5 = (param_5->m_penaltyTable).m_perFlagPenalties[0];
-  cVar6 = (param_5->m_penaltyTable).m_perFlagPenalties[1];
-  cVar7 = (param_5->m_penaltyTable).m_perFlagPenalties[2];
-  cVar8 = (param_5->m_penaltyTable).m_perFlagPenalties[3];
-  uVar2 = *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 4);
-  uVar3 = *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0xc);
-  uVar4 = *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x14);
-  (this->m_searchSpec).m_penaltyTable.m_mode = (param_5->m_penaltyTable).m_mode;
+  cVar5 = (pathSpec->m_penaltyTable).m_perFlagPenalties[0];
+  cVar6 = (pathSpec->m_penaltyTable).m_perFlagPenalties[1];
+  cVar7 = (pathSpec->m_penaltyTable).m_perFlagPenalties[2];
+  cVar8 = (pathSpec->m_penaltyTable).m_perFlagPenalties[3];
+  uVar2 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 4);
+  uVar3 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0xc);
+  uVar4 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x14);
+  (this->m_searchSpec).m_penaltyTable.m_mode = (pathSpec->m_penaltyTable).m_mode;
   (this->m_searchSpec).m_penaltyTable.m_perFlagPenalties[0] = cVar5;
   (this->m_searchSpec).m_penaltyTable.m_perFlagPenalties[1] = cVar6;
   (this->m_searchSpec).m_penaltyTable.m_perFlagPenalties[2] = cVar7;
@@ -238,14 +238,14 @@ bfx::CoreSearchData::CoreSearchData
   *(undefined8 *)((this->m_searchSpec).m_penaltyTable.m_perFlagPenalties + 0xc) = uVar3;
   *(undefined8 *)((this->m_searchSpec).m_penaltyTable.m_perFlagPenalties + 0x14) = uVar4;
   *(undefined8 *)((this->m_searchSpec).m_penaltyTable.m_perFlagPenalties + 0x1c) =
-       *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x1c);
-  this->m_maxScaledPathCost = param_10;
-  this->m_useHeuristic = param_11;
-  if (param_9) {
+       *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x1c);
+  this->m_maxScaledPathCost = maxScaledPathCost;
+  this->m_useHeuristic = useHeuristic;
+  if (useImprovedPenaltySearch) {
     this->m_costCalcMode = CCM_IMPROVED_PENALTY;
     return this;
   }
-  this->m_costCalcMode = param_8 ^ CCM_SIMPLE_CALC;
+  this->m_costCalcMode = usePrecomputedEdgeCosts ^ CCM_SIMPLE_CALC;
   return this;
 }
 
@@ -254,7 +254,7 @@ bfx::CoreSearchData::CoreSearchData
 
 uint __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::GetSmallerChild
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint parent)
 
 {
   uint uVar1;
@@ -262,7 +262,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::GetSmallerChild
   uint uVar3;
   uint uVar4;
   
-  uVar3 = param_1 * 2;
+  uVar3 = parent * 2;
   uVar1 = (this->m_data).m_size;
   if (uVar3 < uVar1) {
     uVar4 = uVar3;
@@ -281,7 +281,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::GetSmallerChild
 
 void __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleUp
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint child)
 
 {
   Node *pNVar1;
@@ -295,20 +295,20 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleUp
   undefined4 uVar9;
   
   while( true ) {
-    uVar5 = param_1 >> 1;
+    uVar5 = child >> 1;
     if (uVar5 == 0) {
       return;
     }
     pNVar3 = (this->m_data).m_data;
-    if (pNVar3[uVar5].m_priority <= pNVar3[(int)param_1].m_priority) break;
-    pNVar1 = pNVar3 + (int)param_1;
+    if (pNVar3[uVar5].m_priority <= pNVar3[(int)child].m_priority) break;
+    pNVar1 = pNVar3 + (int)child;
     pAVar4 = pNVar1->m_elem;
     uVar8 = pNVar1->m_priority;
     uVar9 = *(undefined4 *)&pNVar1->field_0xc;
     pNVar1 = pNVar3 + uVar5;
     uVar6 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = uVar6;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -316,7 +316,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleUp
     pNVar3->m_elem = pAVar4;
     pNVar3->m_priority = uVar8;
     *(undefined4 *)&pNVar3->field_0xc = uVar9;
-    param_1 = uVar5;
+    child = uVar5;
   }
   return;
 }
@@ -326,8 +326,8 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleUp
 
 uint __cdecl
 bfx::GetCostBetweenNodesInline<1>
-          (EdgeCursor *param_1,Vec3 *param_2,Vec3 *param_3,Area *param_4,SearchSpec *param_5,
-          HalfLink *param_6,uint param_7)
+          (EdgeCursor *pEdgeCC,Vec3 *areaPos,Vec3 *adjAreaPos,Area *pAdjArea,SearchSpec *searchSpec,
+          HalfLink *pLink,uint penaltyForObstacleAndArea)
 
 {
   HalfLink *pHVar1;
@@ -346,40 +346,41 @@ bfx::GetCostBetweenNodesInline<1>
   undefined1 auVar14 [64];
   Vec3 local_c8 [14];
   
-  if (param_6 == (HalfLink *)0x0) {
+  if (pLink == (HalfLink *)0x0) {
     pLVar4 = (LinkBase *)0x0;
   }
   else {
-    pLVar4 = param_6->m_pLinkBase;
+    pLVar4 = pLink->m_pLinkBase;
   }
   if (pLVar4 == (LinkBase *)0x0) {
-    GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
-    fVar6 = param_3->m_x - param_2->m_x;
-    fVar5 = param_3->m_y - param_2->m_y;
-    fVar10 = param_3->m_z - param_2->m_z;
-    fVar6 = SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar10 * fVar10) * (float)param_7;
-    if (param_5->m_usePathSharingPenalty != false) {
-      fVar5 = (float)param_5->m_pathSharingPenaltyFixedPoint * 0.01 *
-              (float)((param_4->m_flags).m_flags2 & 0x3ff);
-      if (param_5->m_maxPathSharingPenaltyFixedPoint != 0) {
-        fVar10 = (float)param_5->m_maxPathSharingPenaltyFixedPoint * 0.01;
+    GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAdjArea,searchSpec);
+    fVar6 = adjAreaPos->m_x - areaPos->m_x;
+    fVar5 = adjAreaPos->m_y - areaPos->m_y;
+    fVar10 = adjAreaPos->m_z - areaPos->m_z;
+    fVar6 = SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar10 * fVar10) * (float)penaltyForObstacleAndArea
+    ;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      fVar5 = (float)searchSpec->m_pathSharingPenaltyFixedPoint * 0.01 *
+              (float)((pAdjArea->m_flags).m_flags2 & 0x3ff);
+      if (searchSpec->m_maxPathSharingPenaltyFixedPoint != 0) {
+        fVar10 = (float)searchSpec->m_maxPathSharingPenaltyFixedPoint * 0.01;
         auVar2 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar10 - fVar5)),2);
         auVar2 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar5),auVar2);
         fVar5 = auVar2._0_4_;
       }
       fVar6 = fVar6 * (fVar5 + 1.0);
     }
-    fVar6 = fVar6 * param_5->m_fixedPointCostScale;
+    fVar6 = fVar6 * searchSpec->m_fixedPointCostScale;
   }
   else {
-    pHVar1 = param_6->m_pTwin;
-    GetClosestPtOnLineSeg(local_c8,&param_6->m_startSeg,param_2);
-    fVar6 = (param_6->m_startSeg).m_v0.m_x;
-    fVar5 = (param_6->m_startSeg).m_v0.m_y;
-    fVar10 = (param_6->m_startSeg).m_v0.m_z;
-    fVar13 = (param_6->m_startSeg).m_v1.m_x - fVar6;
-    fVar7 = (param_6->m_startSeg).m_v1.m_y - fVar5;
-    fVar12 = (param_6->m_startSeg).m_v1.m_z - fVar10;
+    pHVar1 = pLink->m_pTwin;
+    GetClosestPtOnLineSeg(local_c8,&pLink->m_startSeg,areaPos);
+    fVar6 = (pLink->m_startSeg).m_v0.m_x;
+    fVar5 = (pLink->m_startSeg).m_v0.m_y;
+    fVar10 = (pLink->m_startSeg).m_v0.m_z;
+    fVar13 = (pLink->m_startSeg).m_v1.m_x - fVar6;
+    fVar7 = (pLink->m_startSeg).m_v1.m_y - fVar5;
+    fVar12 = (pLink->m_startSeg).m_v1.m_z - fVar10;
     fVar13 = fVar7 * fVar7 + fVar13 * fVar13 + fVar12 * fVar12;
     auVar14 = ZEXT1264(ZEXT812(0));
     if (fVar13 <= 1.0842022e-19) {
@@ -395,26 +396,28 @@ bfx::GetCostBetweenNodesInline<1>
             (pHVar1->m_startSeg).m_v0.m_x;
     fVar10 = ((pHVar1->m_startSeg).m_v1.m_y - (pHVar1->m_startSeg).m_v0.m_y) * fVar6 +
              (pHVar1->m_startSeg).m_v0.m_y;
-    fVar13 = param_2->m_x - local_c8[0].m_x;
+    fVar13 = areaPos->m_x - local_c8[0].m_x;
     fVar6 = ((pHVar1->m_startSeg).m_v1.m_z - (pHVar1->m_startSeg).m_v0.m_z) * fVar6 +
             (pHVar1->m_startSeg).m_v0.m_z;
     fVar7 = fVar5 - local_c8[0].m_x;
-    fVar12 = param_2->m_z - local_c8[0].m_z;
-    fVar11 = param_2->m_y - local_c8[0].m_y;
+    fVar12 = areaPos->m_z - local_c8[0].m_z;
+    fVar11 = areaPos->m_y - local_c8[0].m_y;
     fVar8 = fVar10 - local_c8[0].m_y;
-    fVar5 = param_3->m_x - fVar5;
+    fVar5 = adjAreaPos->m_x - fVar5;
     fVar9 = fVar6 - local_c8[0].m_z;
-    fVar6 = param_3->m_z - fVar6;
-    fVar10 = param_3->m_y - fVar10;
-    uVar3 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
+    fVar6 = adjAreaPos->m_z - fVar6;
+    fVar10 = adjAreaPos->m_y - fVar10;
+    uVar3 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAdjArea,searchSpec);
     fVar6 = (SQRT(fVar7 * fVar7 + fVar8 * fVar8 + fVar9 * fVar9) * (pLVar4->m_linkDat).m_penaltyMult
-             + SQRT(fVar13 * fVar13 + fVar11 * fVar11 + fVar12 * fVar12) * (float)param_7 +
+             + SQRT(fVar13 * fVar13 + fVar11 * fVar11 + fVar12 * fVar12) *
+               (float)penaltyForObstacleAndArea +
             SQRT(fVar5 * fVar5 + fVar10 * fVar10 + fVar6 * fVar6) * (float)uVar3) *
-            param_5->m_fixedPointCostScale;
-    if (param_5->m_usePathSharingPenalty != false) {
-      fVar5 = (float)pLVar4->m_usageCount * (float)param_5->m_pathSharingPenaltyFixedPoint * 0.04;
-      if (param_5->m_maxPathSharingPenaltyFixedPoint != 0) {
-        fVar10 = (float)param_5->m_maxPathSharingPenaltyFixedPoint * 0.01;
+            searchSpec->m_fixedPointCostScale;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      fVar5 = (float)pLVar4->m_usageCount * (float)searchSpec->m_pathSharingPenaltyFixedPoint * 0.04
+      ;
+      if (searchSpec->m_maxPathSharingPenaltyFixedPoint != 0) {
+        fVar10 = (float)searchSpec->m_maxPathSharingPenaltyFixedPoint * 0.01;
         auVar2 = vcmpss_avx(auVar14._0_16_,ZEXT416((uint)(fVar10 - fVar5)),2);
         auVar2 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar5),auVar2);
         fVar5 = auVar2._0_4_;
@@ -430,8 +433,8 @@ bfx::GetCostBetweenNodesInline<1>
 
 uint __cdecl
 bfx::GetCostBetweenNodesInline<2>
-          (EdgeCursor *param_1,Vec3 *param_2,Vec3 *param_3,Area *param_4,SearchSpec *param_5,
-          HalfLink *param_6,uint param_7)
+          (EdgeCursor *pEdgeCC,Vec3 *areaPos,Vec3 *adjAreaPos,Area *pAdjArea,SearchSpec *searchSpec,
+          HalfLink *pLink,uint penaltyForObstacleAndArea)
 
 {
   char *pcVar1;
@@ -457,25 +460,26 @@ bfx::GetCostBetweenNodesInline<2>
   float fStack_dc;
   Vec3 local_d0 [15];
   
-  if (param_6 == (HalfLink *)0x0) {
+  if (pLink == (HalfLink *)0x0) {
     pLVar8 = (LinkBase *)0x0;
   }
   else {
-    pLVar8 = param_6->m_pLinkBase;
+    pLVar8 = pLink->m_pLinkBase;
   }
   if (pLVar8 == (LinkBase *)0x0) {
-    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
+    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAdjArea,searchSpec);
     auVar18._0_12_ = ZEXT812(0);
     auVar18._12_4_ = 0;
-    if (uVar6 == param_7) {
-      fVar12 = param_3->m_x - param_2->m_x;
-      fVar13 = param_3->m_y - param_2->m_y;
-      fVar10 = param_3->m_z - param_2->m_z;
-      fVar12 = SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar10 * fVar10) * (float)param_7;
+    if (uVar6 == penaltyForObstacleAndArea) {
+      fVar12 = adjAreaPos->m_x - areaPos->m_x;
+      fVar13 = adjAreaPos->m_y - areaPos->m_y;
+      fVar10 = adjAreaPos->m_z - areaPos->m_z;
+      fVar12 = SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar10 * fVar10) *
+               (float)penaltyForObstacleAndArea;
     }
     else {
-      pAVar3 = param_1->m_pArea;
-      iVar2 = param_1->m_i;
+      pAVar3 = pEdgeCC->m_pArea;
+      iVar2 = pEdgeCC->m_i;
       pcVar1 = (&pAVar3[1].m_dynAreaData)[(longlong)iVar2 * 4].m_data;
       fVar12 = *(float *)(&pAVar3[1].m_pFirstLink + (longlong)iVar2 * 4);
       local_e0 = SUB84(pcVar1,0);
@@ -487,24 +491,24 @@ bfx::GetCostBetweenNodesInline<2>
       local_d0[0].m_x = local_d0[0].m_x - local_e0;
       fVar13 = *(float *)(&pAVar3[1].m_pFirstLink + lVar7 * 4) - fVar12;
       local_d0[0].m_y = local_d0[0].m_y - fStack_dc;
-      if (uVar6 < param_7) {
-        fVar10 = param_2->m_z;
-        auVar5 = vmaxss_avx(ZEXT416((uint)(((param_2->m_y - fStack_dc) * local_d0[0].m_y +
-                                            (param_2->m_x - local_e0) * local_d0[0].m_x +
+      if (uVar6 < penaltyForObstacleAndArea) {
+        fVar10 = areaPos->m_z;
+        auVar5 = vmaxss_avx(ZEXT416((uint)(((areaPos->m_y - fStack_dc) * local_d0[0].m_y +
+                                            (areaPos->m_x - local_e0) * local_d0[0].m_x +
                                            (fVar10 - fVar12) * fVar13) /
                                           (local_d0[0].m_y * local_d0[0].m_y +
                                            local_d0[0].m_x * local_d0[0].m_x + fVar13 * fVar13 +
                                           1.0842022e-19))),auVar18);
         auVar5 = vminss_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0));
         fVar9 = auVar5._0_4_;
-        fVar15 = param_3->m_y;
-        fVar17 = param_3->m_z;
-        fVar11 = param_3->m_x;
+        fVar15 = adjAreaPos->m_y;
+        fVar17 = adjAreaPos->m_z;
+        fVar11 = adjAreaPos->m_x;
       }
       else {
-        fVar15 = param_3->m_y;
-        fVar11 = param_3->m_x;
-        fVar17 = param_3->m_z;
+        fVar15 = adjAreaPos->m_y;
+        fVar11 = adjAreaPos->m_x;
+        fVar17 = adjAreaPos->m_z;
         auVar5 = vmaxss_avx(ZEXT416((uint)(((fVar15 - fStack_dc) * local_d0[0].m_y +
                                             (fVar11 - local_e0) * local_d0[0].m_x +
                                            (fVar17 - fVar12) * fVar13) /
@@ -513,42 +517,43 @@ bfx::GetCostBetweenNodesInline<2>
                                           1.0842022e-19))),auVar18);
         auVar5 = vminss_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0));
         fVar9 = auVar5._0_4_;
-        fVar10 = param_2->m_z;
+        fVar10 = areaPos->m_z;
       }
       local_e0 = local_d0[0].m_x * fVar9 + local_e0;
       fVar12 = fVar13 * fVar9 + fVar12;
       fStack_dc = local_d0[0].m_y * fVar9 + fStack_dc;
-      fVar13 = fStack_dc - param_2->m_y;
+      fVar13 = fStack_dc - areaPos->m_y;
       fVar10 = fVar12 - fVar10;
       fStack_dc = fStack_dc - fVar15;
       fVar11 = local_e0 - fVar11;
       fVar12 = fVar12 - fVar17;
-      local_e0 = local_e0 - param_2->m_x;
+      local_e0 = local_e0 - areaPos->m_x;
       fVar12 = SQRT(fStack_dc * fStack_dc + fVar11 * fVar11 + fVar12 * fVar12) * (float)uVar6 +
-               SQRT(fVar13 * fVar13 + local_e0 * local_e0 + fVar10 * fVar10) * (float)param_7;
+               SQRT(fVar13 * fVar13 + local_e0 * local_e0 + fVar10 * fVar10) *
+               (float)penaltyForObstacleAndArea;
     }
-    if (param_5->m_usePathSharingPenalty != false) {
-      fVar13 = (float)param_5->m_pathSharingPenaltyFixedPoint * 0.01 *
-               (float)((param_4->m_flags).m_flags2 & 0x3ff);
-      if (param_5->m_maxPathSharingPenaltyFixedPoint != 0) {
-        fVar10 = (float)param_5->m_maxPathSharingPenaltyFixedPoint * 0.01;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      fVar13 = (float)searchSpec->m_pathSharingPenaltyFixedPoint * 0.01 *
+               (float)((pAdjArea->m_flags).m_flags2 & 0x3ff);
+      if (searchSpec->m_maxPathSharingPenaltyFixedPoint != 0) {
+        fVar10 = (float)searchSpec->m_maxPathSharingPenaltyFixedPoint * 0.01;
         auVar18 = vcmpss_avx(auVar18,ZEXT416((uint)(fVar10 - fVar13)),2);
         auVar18 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar13),auVar18);
         fVar13 = auVar18._0_4_;
       }
       fVar12 = fVar12 * (fVar13 + 1.0);
     }
-    fVar12 = fVar12 * param_5->m_fixedPointCostScale;
+    fVar12 = fVar12 * searchSpec->m_fixedPointCostScale;
   }
   else {
-    pHVar4 = param_6->m_pTwin;
-    GetClosestPtOnLineSeg(local_d0,&param_6->m_startSeg,param_2);
-    fVar12 = (param_6->m_startSeg).m_v0.m_x;
-    fVar13 = (param_6->m_startSeg).m_v0.m_y;
-    fVar10 = (param_6->m_startSeg).m_v0.m_z;
-    fVar15 = (param_6->m_startSeg).m_v1.m_x - fVar12;
-    fVar17 = (param_6->m_startSeg).m_v1.m_y - fVar13;
-    fVar11 = (param_6->m_startSeg).m_v1.m_z - fVar10;
+    pHVar4 = pLink->m_pTwin;
+    GetClosestPtOnLineSeg(local_d0,&pLink->m_startSeg,areaPos);
+    fVar12 = (pLink->m_startSeg).m_v0.m_x;
+    fVar13 = (pLink->m_startSeg).m_v0.m_y;
+    fVar10 = (pLink->m_startSeg).m_v0.m_z;
+    fVar15 = (pLink->m_startSeg).m_v1.m_x - fVar12;
+    fVar17 = (pLink->m_startSeg).m_v1.m_y - fVar13;
+    fVar11 = (pLink->m_startSeg).m_v1.m_z - fVar10;
     fVar15 = fVar17 * fVar17 + fVar15 * fVar15 + fVar11 * fVar11;
     auVar19 = ZEXT1264(ZEXT812(0));
     if (fVar15 <= 1.0842022e-19) {
@@ -564,27 +569,29 @@ bfx::GetCostBetweenNodesInline<2>
              (pHVar4->m_startSeg).m_v0.m_x;
     fVar10 = ((pHVar4->m_startSeg).m_v1.m_y - (pHVar4->m_startSeg).m_v0.m_y) * fVar12 +
              (pHVar4->m_startSeg).m_v0.m_y;
-    fVar15 = param_2->m_x - local_d0[0].m_x;
+    fVar15 = areaPos->m_x - local_d0[0].m_x;
     fVar12 = ((pHVar4->m_startSeg).m_v1.m_z - (pHVar4->m_startSeg).m_v0.m_z) * fVar12 +
              (pHVar4->m_startSeg).m_v0.m_z;
     fVar17 = fVar13 - local_d0[0].m_x;
-    fVar11 = param_2->m_z - local_d0[0].m_z;
-    fVar9 = param_2->m_y - local_d0[0].m_y;
+    fVar11 = areaPos->m_z - local_d0[0].m_z;
+    fVar9 = areaPos->m_y - local_d0[0].m_y;
     fVar14 = fVar10 - local_d0[0].m_y;
-    fVar13 = param_3->m_x - fVar13;
+    fVar13 = adjAreaPos->m_x - fVar13;
     fVar16 = fVar12 - local_d0[0].m_z;
-    fVar12 = param_3->m_z - fVar12;
-    fVar10 = param_3->m_y - fVar10;
-    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
+    fVar12 = adjAreaPos->m_z - fVar12;
+    fVar10 = adjAreaPos->m_y - fVar10;
+    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAdjArea,searchSpec);
     fVar12 = (SQRT(fVar17 * fVar17 + fVar14 * fVar14 + fVar16 * fVar16) *
               (pLVar8->m_linkDat).m_penaltyMult +
-              SQRT(fVar15 * fVar15 + fVar9 * fVar9 + fVar11 * fVar11) * (float)param_7 +
+              SQRT(fVar15 * fVar15 + fVar9 * fVar9 + fVar11 * fVar11) *
+              (float)penaltyForObstacleAndArea +
              SQRT(fVar10 * fVar10 + fVar13 * fVar13 + fVar12 * fVar12) * (float)uVar6) *
-             param_5->m_fixedPointCostScale;
-    if (param_5->m_usePathSharingPenalty != false) {
-      fVar13 = (float)pLVar8->m_usageCount * (float)param_5->m_pathSharingPenaltyFixedPoint * 0.04;
-      if (param_5->m_maxPathSharingPenaltyFixedPoint != 0) {
-        fVar10 = (float)param_5->m_maxPathSharingPenaltyFixedPoint * 0.01;
+             searchSpec->m_fixedPointCostScale;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      fVar13 = (float)pLVar8->m_usageCount * (float)searchSpec->m_pathSharingPenaltyFixedPoint *
+               0.04;
+      if (searchSpec->m_maxPathSharingPenaltyFixedPoint != 0) {
+        fVar10 = (float)searchSpec->m_maxPathSharingPenaltyFixedPoint * 0.01;
         auVar18 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)(fVar10 - fVar13)),2);
         auVar18 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar13),auVar18);
         fVar13 = auVar18._0_4_;
@@ -600,8 +607,8 @@ bfx::GetCostBetweenNodesInline<2>
 
 uint __cdecl
 bfx::GetCostBetweenNodesInline<0>
-          (EdgeCursor *param_1,Vec3 *param_2,Vec3 *param_3,Area *param_4,SearchSpec *param_5,
-          HalfLink *param_6,uint param_7)
+          (EdgeCursor *pEdgeCC,Vec3 *areaPos,Vec3 *adjAreaPos,Area *pAdjArea,SearchSpec *searchSpec,
+          HalfLink *pLink,uint penaltyForObstacleAndArea)
 
 {
   uint uVar1;
@@ -623,39 +630,39 @@ bfx::GetCostBetweenNodesInline<0>
   undefined1 auVar17 [64];
   Vec3 local_c8 [14];
   
-  if (param_6 == (HalfLink *)0x0) {
+  if (pLink == (HalfLink *)0x0) {
     pLVar7 = (LinkBase *)0x0;
   }
   else {
-    pLVar7 = param_6->m_pLinkBase;
+    pLVar7 = pLink->m_pLinkBase;
   }
   if (pLVar7 == (LinkBase *)0x0) {
-    if (param_1->m_pArea == (Area *)0x0) {
+    if (pEdgeCC->m_pArea == (Area *)0x0) {
       ppAVar4 = (Area **)&DAT_00000018;
     }
     else {
-      ppAVar4 = &param_1->m_pArea[1].m_pSearchParent + (longlong)param_1->m_i * 4;
+      ppAVar4 = &pEdgeCC->m_pArea[1].m_pSearchParent + (longlong)pEdgeCC->m_i * 4;
     }
     uVar6 = *(uint *)ppAVar4;
-    if (param_5->m_usePathSharingPenalty != false) {
-      uVar1 = param_5->m_maxPathSharingPenaltyFixedPoint;
-      uVar5 = ((param_4->m_flags).m_flags2 & 0x3ff) * param_5->m_pathSharingPenaltyFixedPoint;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      uVar1 = searchSpec->m_maxPathSharingPenaltyFixedPoint;
+      uVar5 = ((pAdjArea->m_flags).m_flags2 & 0x3ff) * searchSpec->m_pathSharingPenaltyFixedPoint;
       if ((uVar1 != 0) && (uVar1 < uVar5)) {
         uVar5 = uVar1;
       }
       uVar6 = ((uVar5 + 100) * uVar6) / 100;
     }
-    uVar6 = uVar6 * param_7;
+    uVar6 = uVar6 * penaltyForObstacleAndArea;
   }
   else {
-    pHVar2 = param_6->m_pTwin;
-    GetClosestPtOnLineSeg(local_c8,&param_6->m_startSeg,param_2);
-    fVar9 = (param_6->m_startSeg).m_v0.m_x;
-    fVar8 = (param_6->m_startSeg).m_v0.m_y;
-    fVar13 = (param_6->m_startSeg).m_v0.m_z;
-    fVar16 = (param_6->m_startSeg).m_v1.m_x - fVar9;
-    fVar10 = (param_6->m_startSeg).m_v1.m_y - fVar8;
-    fVar15 = (param_6->m_startSeg).m_v1.m_z - fVar13;
+    pHVar2 = pLink->m_pTwin;
+    GetClosestPtOnLineSeg(local_c8,&pLink->m_startSeg,areaPos);
+    fVar9 = (pLink->m_startSeg).m_v0.m_x;
+    fVar8 = (pLink->m_startSeg).m_v0.m_y;
+    fVar13 = (pLink->m_startSeg).m_v0.m_z;
+    fVar16 = (pLink->m_startSeg).m_v1.m_x - fVar9;
+    fVar10 = (pLink->m_startSeg).m_v1.m_y - fVar8;
+    fVar15 = (pLink->m_startSeg).m_v1.m_z - fVar13;
     fVar16 = fVar16 * fVar16 + fVar10 * fVar10 + fVar15 * fVar15;
     auVar17 = ZEXT1264(ZEXT812(0));
     if (fVar16 <= 1.0842022e-19) {
@@ -671,27 +678,29 @@ bfx::GetCostBetweenNodesInline<0>
             (pHVar2->m_startSeg).m_v0.m_x;
     fVar13 = ((pHVar2->m_startSeg).m_v1.m_y - (pHVar2->m_startSeg).m_v0.m_y) * fVar9 +
              (pHVar2->m_startSeg).m_v0.m_y;
-    fVar16 = param_2->m_x - local_c8[0].m_x;
+    fVar16 = areaPos->m_x - local_c8[0].m_x;
     fVar9 = ((pHVar2->m_startSeg).m_v1.m_z - (pHVar2->m_startSeg).m_v0.m_z) * fVar9 +
             (pHVar2->m_startSeg).m_v0.m_z;
     fVar10 = fVar8 - local_c8[0].m_x;
-    fVar15 = param_2->m_z - local_c8[0].m_z;
-    fVar14 = param_2->m_y - local_c8[0].m_y;
+    fVar15 = areaPos->m_z - local_c8[0].m_z;
+    fVar14 = areaPos->m_y - local_c8[0].m_y;
     fVar11 = fVar13 - local_c8[0].m_y;
-    fVar8 = param_3->m_x - fVar8;
+    fVar8 = adjAreaPos->m_x - fVar8;
     fVar12 = fVar9 - local_c8[0].m_z;
-    fVar9 = param_3->m_z - fVar9;
-    fVar13 = param_3->m_y - fVar13;
-    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
+    fVar9 = adjAreaPos->m_z - fVar9;
+    fVar13 = adjAreaPos->m_y - fVar13;
+    uVar6 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAdjArea,searchSpec);
     fVar9 = (SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar12 * fVar12) *
              (pLVar7->m_linkDat).m_penaltyMult +
-             SQRT(fVar16 * fVar16 + fVar14 * fVar14 + fVar15 * fVar15) * (float)param_7 +
+             SQRT(fVar16 * fVar16 + fVar14 * fVar14 + fVar15 * fVar15) *
+             (float)penaltyForObstacleAndArea +
             SQRT(fVar8 * fVar8 + fVar13 * fVar13 + fVar9 * fVar9) * (float)uVar6) *
-            param_5->m_fixedPointCostScale;
-    if (param_5->m_usePathSharingPenalty != false) {
-      fVar8 = (float)pLVar7->m_usageCount * (float)param_5->m_pathSharingPenaltyFixedPoint * 0.04;
-      if (param_5->m_maxPathSharingPenaltyFixedPoint != 0) {
-        fVar13 = (float)param_5->m_maxPathSharingPenaltyFixedPoint * 0.01;
+            searchSpec->m_fixedPointCostScale;
+    if (searchSpec->m_usePathSharingPenalty != false) {
+      fVar8 = (float)pLVar7->m_usageCount * (float)searchSpec->m_pathSharingPenaltyFixedPoint * 0.04
+      ;
+      if (searchSpec->m_maxPathSharingPenaltyFixedPoint != 0) {
+        fVar13 = (float)searchSpec->m_maxPathSharingPenaltyFixedPoint * 0.01;
         auVar3 = vcmpss_avx(auVar17._0_16_,ZEXT416((uint)(fVar13 - fVar8)),2);
         auVar3 = vblendvps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar8),auVar3);
         fVar8 = auVar3._0_4_;
@@ -708,7 +717,7 @@ bfx::GetCostBetweenNodesInline<0>
 
 void __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleDown
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,uint parent)
 
 {
   Node *pNVar1;
@@ -724,7 +733,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleDown
   
   while( true ) {
     uVar3 = (this->m_data).m_size;
-    uVar5 = param_1 * 2;
+    uVar5 = parent * 2;
     uVar10 = uVar5 + 1;
     if (uVar3 <= uVar5) {
       return;
@@ -737,17 +746,17 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleDown
     }
     if (uVar9 == 0xffffffff) break;
     pNVar4 = (this->m_data).m_data;
-    if (pNVar4[(int)param_1].m_priority < pNVar4[(int)uVar9].m_priority) {
+    if (pNVar4[(int)parent].m_priority < pNVar4[(int)uVar9].m_priority) {
       return;
     }
     pNVar1 = pNVar4 + (int)uVar9;
     uVar3 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pAVar6 = pNVar2->m_elem;
     uVar5 = pNVar2->m_priority;
     uVar8 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = uVar3;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -755,7 +764,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::BubbleDown
     pNVar4->m_elem = pAVar6;
     pNVar4->m_priority = uVar5;
     *(undefined4 *)&pNVar4->field_0xc = uVar8;
-    param_1 = uVar9;
+    parent = uVar9;
   }
   return;
 }
@@ -793,7 +802,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::PopBest(BinaryHeap<bfx::Area_*,unsign
 
 void __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Insert
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *param_1,uint param_2)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *elem,uint priority)
 
 {
   int *piVar1;
@@ -823,8 +832,8 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Insert
   }
   pNVar12 = (this->m_data).m_data + iVar13;
   if (pNVar12 != (Node *)0x0) {
-    pNVar12->m_elem = param_1;
-    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_c,param_2);
+    pNVar12->m_elem = elem;
+    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_c,priority);
   }
   piVar1 = &(this->m_data).m_size;
   *piVar1 = *piVar1 + 1;
@@ -859,7 +868,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Insert
 
 // 142A6DD70  Swap<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(Node *param_1,Node *param_2)
+void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(Node *a,Node *b)
 
 {
   Area *pAVar1;
@@ -868,17 +877,17 @@ void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(Node *pa
   uint uVar4;
   undefined4 uVar5;
   
-  uVar2 = param_2->m_priority;
-  uVar3 = *(undefined4 *)&param_2->field_0xc;
-  pAVar1 = param_1->m_elem;
-  uVar4 = param_1->m_priority;
-  uVar5 = *(undefined4 *)&param_1->field_0xc;
-  param_1->m_elem = param_2->m_elem;
-  param_1->m_priority = uVar2;
-  *(undefined4 *)&param_1->field_0xc = uVar3;
-  param_2->m_elem = pAVar1;
-  param_2->m_priority = uVar4;
-  *(undefined4 *)&param_2->field_0xc = uVar5;
+  uVar2 = b->m_priority;
+  uVar3 = *(undefined4 *)&b->field_0xc;
+  pAVar1 = a->m_elem;
+  uVar4 = a->m_priority;
+  uVar5 = *(undefined4 *)&a->field_0xc;
+  a->m_elem = b->m_elem;
+  a->m_priority = uVar2;
+  *(undefined4 *)&a->field_0xc = uVar3;
+  b->m_elem = pAVar1;
+  b->m_priority = uVar4;
+  *(undefined4 *)&b->field_0xc = uVar5;
   return;
 }
 
@@ -887,7 +896,7 @@ void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(Node *pa
 
 Node * __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Find
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *param_1)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *elem)
 
 {
   int iVar1;
@@ -905,7 +914,7 @@ LAB_142a6eb1e:
     do {
       pNVar2 = pNVar2 + 1;
       if (pNVar3 <= pNVar2) goto LAB_142a6eb1e;
-    } while (pNVar2->m_elem != param_1);
+    } while (pNVar2->m_elem != elem);
   }
   return pNVar2;
 }
@@ -915,7 +924,7 @@ LAB_142a6eb1e:
 
 void __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Node *param_1,uint param_2)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Node *node,uint priority)
 
 {
   Node *pNVar1;
@@ -932,11 +941,11 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
   int iVar12;
   ulonglong uVar13;
   
-  param_1->m_priority = param_2;
+  node->m_priority = priority;
   pNVar4 = (this->m_data).m_data;
-  uVar13 = (longlong)param_1 - (longlong)pNVar4 >> 4;
-  if (((uint)uVar13 < 2) || (uVar9 = uVar13 >> 1 & 0x7fffffff, pNVar4[uVar9].m_priority <= param_2))
-  {
+  uVar13 = (longlong)node - (longlong)pNVar4 >> 4;
+  if (((uint)uVar13 < 2) || (uVar9 = uVar13 >> 1 & 0x7fffffff, pNVar4[uVar9].m_priority <= priority)
+     ) {
     uVar3 = (this->m_data).m_size;
     uVar5 = (uint)uVar13 * 2;
     uVar10 = uVar5 + 1;
@@ -946,7 +955,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
          (uVar11 = uVar10, pNVar4[(int)uVar5].m_priority < pNVar4[(int)uVar10].m_priority)) {
         uVar11 = uVar5;
       }
-      if ((uVar11 != 0xffffffff) && (pNVar4[(int)uVar11].m_priority < param_2)) {
+      if ((uVar11 != 0xffffffff) && (pNVar4[(int)uVar11].m_priority < priority)) {
         while( true ) {
           uVar3 = (this->m_data).m_size;
           iVar12 = (int)uVar13;
@@ -1022,7 +1031,7 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
 
 void __thiscall
 bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
-          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *param_1,uint param_2)
+          (BinaryHeap<bfx::Area_*,unsigned_int> *this,Area *elem,uint priority)
 
 {
   int iVar1;
@@ -1036,8 +1045,8 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
     pNVar2 = pNVar2 + 1;
     if (pNVar2 < pNVar3) {
       do {
-        if (pNVar2->m_elem == param_1) {
-          Update(this,pNVar2,param_2);
+        if (pNVar2->m_elem == elem) {
+          Update(this,pNVar2,priority);
           return;
         }
         pNVar2 = pNVar2 + 1;
@@ -1053,24 +1062,30 @@ bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Update
 
 uint __cdecl
 bfx::GetCostBetweenNodes
-          (EdgeCursor *param_1,Vec3 *param_2,Vec3 *param_3,Area *param_4,SearchSpec *param_5,
-          HalfLink *param_6,CostCalcMode param_7,uint param_8)
+          (EdgeCursor *pEdgeCC,Vec3 *areaPos,Vec3 *adjAreaPos,Area *pAdjArea,SearchSpec *searchSpec,
+          HalfLink *pLink,CostCalcMode costCalcMode,uint penaltyForObstacleAndArea)
 
 {
   uint uVar1;
   
-  if (param_7 == CCM_PRECOMPUTED_EDGE_COSTS) {
-    uVar1 = GetCostBetweenNodesInline<0>(param_1,param_2,param_3,param_4,param_5,param_6,param_8);
+  if (costCalcMode == CCM_PRECOMPUTED_EDGE_COSTS) {
+    uVar1 = GetCostBetweenNodesInline<0>
+                      (pEdgeCC,areaPos,adjAreaPos,pAdjArea,searchSpec,pLink,
+                       penaltyForObstacleAndArea);
     return uVar1;
   }
-  if (param_7 != CCM_SIMPLE_CALC) {
-    if (param_7 != CCM_IMPROVED_PENALTY) {
+  if (costCalcMode != CCM_SIMPLE_CALC) {
+    if (costCalcMode != CCM_IMPROVED_PENALTY) {
       return 0;
     }
-    uVar1 = GetCostBetweenNodesInline<2>(param_1,param_2,param_3,param_4,param_5,param_6,param_8);
+    uVar1 = GetCostBetweenNodesInline<2>
+                      (pEdgeCC,areaPos,adjAreaPos,pAdjArea,searchSpec,pLink,
+                       penaltyForObstacleAndArea);
     return uVar1;
   }
-  uVar1 = GetCostBetweenNodesInline<1>(param_1,param_2,param_3,param_4,param_5,param_6,param_8);
+  uVar1 = GetCostBetweenNodesInline<1>
+                    (pEdgeCC,areaPos,adjAreaPos,pAdjArea,searchSpec,pLink,penaltyForObstacleAndArea)
+  ;
   return uVar1;
 }
 
@@ -1078,243 +1093,243 @@ bfx::GetCostBetweenNodes
 // 142A6B290  ExpandNode<1>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:236)
 
 void __cdecl
-bfx::ExpandNode<1>(Area *param_1,Vec3 *param_2,CoreSearchData *param_3,
-                  BinaryHeap<bfx::Area_*,unsigned_int> *param_4,
-                  TableOfSearchData<bfx::AreaSearchData> *param_5)
+bfx::ExpandNode<1>(Area *pArea,Vec3 *areaPos,CoreSearchData *coreSearchData,
+                  BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+                  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
-  SearchSpec *pSVar1;
-  undefined1 *puVar2;
-  bool bVar3;
+  SearchSpec *spec;
+  undefined1 *puVar1;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  BlockageMode BVar6;
-  CoreSearchData *pCVar7;
-  HalfLink *pHVar8;
-  Node *pNVar9;
+  BlockageMode BVar5;
+  CoreSearchData *pCVar6;
+  HalfLink *pLink;
+  Node *pNVar7;
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  bool bVar13;
+  bool bVar11;
+  uint penaltyForObstacleAndArea;
+  uint uVar12;
+  int iVar13;
   uint uVar14;
-  uint uVar15;
+  int iVar15;
   int iVar16;
-  uint uVar17;
-  int iVar18;
-  int iVar19;
-  Node *pNVar20;
-  CostCalcMode CVar21;
-  CoreSearchData *pCVar22;
-  bool bVar23;
-  bool bVar24;
-  float fVar25;
+  Node *pNVar17;
+  CostCalcMode CVar18;
+  CoreSearchData *pCVar19;
+  bool bVar20;
+  bool bVar21;
+  float fVar22;
   EdgeCursor local_58 [2];
   
-  uVar4 = param_3->m_curSearchIndex;
-  pSVar1 = &param_3->m_searchSpec;
-  uVar14 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_1,pSVar1);
-  uVar15 = (param_1->m_flags).m_flags1;
-  fVar25 = (param_3->m_searchSpec).m_fixedPointCostScale;
-  uVar5 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-  if ((uVar15 >> 0x1d & 1) != 0) {
-    uVar17 = (param_1->m_flags).m_flags4 & uVar5;
-    if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-      bVar23 = uVar17 != 0;
+  uVar3 = coreSearchData->m_curSearchIndex;
+  spec = &coreSearchData->m_searchSpec;
+  penaltyForObstacleAndArea = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pArea,spec);
+  uVar12 = (pArea->m_flags).m_flags1;
+  fVar22 = (coreSearchData->m_searchSpec).m_fixedPointCostScale;
+  uVar4 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+  if ((uVar12 >> 0x1d & 1) != 0) {
+    uVar14 = (pArea->m_flags).m_flags4 & uVar4;
+    if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+      bVar20 = uVar14 != 0;
     }
     else {
-      bVar23 = uVar17 == uVar5;
+      bVar20 = uVar14 == uVar4;
     }
-    if (bVar23) {
-      bVar23 = true;
+    if (bVar20) {
+      bVar20 = true;
       goto LAB_142a6b30a;
     }
   }
-  bVar23 = false;
+  bVar20 = false;
 LAB_142a6b30a:
-  if ((param_1->m_usageFlags == 0) ||
-     (((param_3->m_searchSpec).m_areaUsageFlags & param_1->m_usageFlags) != 0)) {
-    bVar13 = false;
+  if ((pArea->m_usageFlags == 0) ||
+     (((coreSearchData->m_searchSpec).m_areaUsageFlags & pArea->m_usageFlags) != 0)) {
+    bVar11 = false;
   }
   else {
-    bVar13 = true;
+    bVar11 = true;
   }
-  uVar5 = param_1->m_searchCost;
-  bVar3 = param_3->m_useHeuristic;
+  uVar4 = pArea->m_searchCost;
+  bVar2 = coreSearchData->m_useHeuristic;
   local_58[0].m_i = 0;
-  local_58[0].m_pArea = param_1;
-  if ((uVar15 & 0x7f) != 0) {
+  local_58[0].m_pArea = pArea;
+  if ((uVar12 & 0x7f) != 0) {
     do {
-      iVar19 = local_58[0].m_i;
-      pCVar7 = (CoreSearchData *)(&param_1[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
-      if ((pCVar7 != (CoreSearchData *)0x0) &&
-         (((BVar6 = (pCVar7->m_searchSpec).m_obstacleMode, BVar6 == BLOCKED_IF_ANY_MATCH ||
-           (((param_3->m_searchSpec).m_areaUsageFlags & BVar6) != BLOCKED_IF_ANY_MATCH)) || (bVar13)
-          ))) {
-        uVar15 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-        if ((((AreaFlags *)&(pCVar7->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1)
+      iVar16 = local_58[0].m_i;
+      pCVar6 = (CoreSearchData *)(&pArea[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
+      if ((pCVar6 != (CoreSearchData *)0x0) &&
+         (((BVar5 = (pCVar6->m_searchSpec).m_obstacleMode, BVar5 == BLOCKED_IF_ANY_MATCH ||
+           (((coreSearchData->m_searchSpec).m_areaUsageFlags & BVar5) != BLOCKED_IF_ANY_MATCH)) ||
+          (bVar11)))) {
+        uVar12 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+        if ((((AreaFlags *)&(pCVar6->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1)
             != 0) {
-          uVar17 = (pCVar7->m_searchSpec).m_linkUsageFlags & uVar15;
-          if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-            bVar24 = uVar17 != 0;
+          uVar14 = (pCVar6->m_searchSpec).m_linkUsageFlags & uVar12;
+          if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+            bVar21 = uVar14 != 0;
           }
           else {
-            bVar24 = uVar17 == uVar15;
+            bVar21 = uVar14 == uVar12;
           }
-          if ((bVar24) && (!bVar23)) goto LAB_142a6b52d;
+          if ((bVar21) && (!bVar20)) goto LAB_142a6b52d;
         }
-        pCVar22 = param_3;
-        if (pCVar7 != (CoreSearchData *)param_3->m_pGoalArea) {
-          pCVar22 = pCVar7;
+        pCVar19 = coreSearchData;
+        if (pCVar6 != (CoreSearchData *)coreSearchData->m_pGoalArea) {
+          pCVar19 = pCVar6;
         }
-        uVar15 = GetCostBetweenNodesInline<1>
-                           (local_58,param_2,&pCVar22->m_goalPos,(Area *)pCVar7,pSVar1,
-                            (HalfLink *)0x0,uVar14);
-        CVar21 = uVar15 + uVar5;
-        if (CVar21 <= param_3->m_maxScaledPathCost) {
-          if ((ushort)(pCVar7->m_searchSpec).m_areaPenaltyFlags == uVar4) {
-            if (CVar21 < pCVar7->m_costCalcMode) {
-              if (bVar3 == false) {
-                iVar18 = 0;
+        uVar12 = GetCostBetweenNodesInline<1>
+                           (local_58,areaPos,&pCVar19->m_goalPos,(Area *)pCVar6,spec,(HalfLink *)0x0
+                            ,penaltyForObstacleAndArea);
+        CVar18 = uVar12 + uVar4;
+        if (CVar18 <= coreSearchData->m_maxScaledPathCost) {
+          if ((ushort)(pCVar6->m_searchSpec).m_areaPenaltyFlags == uVar3) {
+            if (CVar18 < pCVar6->m_costCalcMode) {
+              if (bVar2 == false) {
+                iVar15 = 0;
               }
               else {
-                fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-                fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-                fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-                iVar16 = (int)(longlong)
-                              (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-                iVar18 = iVar16 + -1;
-                if (iVar16 == 0) {
-                  iVar18 = 0;
+                fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+                fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+                fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+                iVar13 = (int)(longlong)
+                              (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+                iVar15 = iVar13 + -1;
+                if (iVar13 == 0) {
+                  iVar15 = 0;
                 }
               }
-              pCVar7->m_costCalcMode = CVar21;
-              pCVar7->m_pGoalArea = param_1;
-              iVar16 = (param_4->m_data).m_size;
-              if (1 < iVar16) {
-                pNVar9 = (param_4->m_data).m_data;
-                pNVar20 = pNVar9 + iVar16;
+              pCVar6->m_costCalcMode = CVar18;
+              pCVar6->m_pGoalArea = pArea;
+              iVar13 = (openList->m_data).m_size;
+              if (1 < iVar13) {
+                pNVar7 = (openList->m_data).m_data;
+                pNVar17 = pNVar7 + iVar13;
                 do {
-                  pNVar9 = pNVar9 + 1;
-                  if (pNVar20 <= pNVar9) goto LAB_142a6b52d;
-                } while ((CoreSearchData *)pNVar9->m_elem != pCVar7);
-                BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar9,iVar18 + CVar21);
+                  pNVar7 = pNVar7 + 1;
+                  if (pNVar17 <= pNVar7) goto LAB_142a6b52d;
+                } while ((CoreSearchData *)pNVar7->m_elem != pCVar6);
+                BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar7,iVar15 + CVar18);
               }
             }
           }
           else {
-            if (bVar3 == false) {
-              iVar18 = 0;
+            if (bVar2 == false) {
+              iVar15 = 0;
             }
             else {
-              fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-              fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-              fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-              iVar16 = (int)(longlong)
-                            (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-              iVar18 = iVar16 + -1;
-              if (iVar16 == 0) {
-                iVar18 = 0;
+              fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar13 = (int)(longlong)
+                            (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+              iVar15 = iVar13 + -1;
+              if (iVar13 == 0) {
+                iVar15 = 0;
               }
             }
-            pCVar7->m_costCalcMode = CVar21;
-            pCVar7->m_pGoalArea = param_1;
-            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,(Area *)pCVar7,iVar18 + CVar21);
-            *(short *)&(pCVar7->m_searchSpec).m_areaPenaltyFlags = (short)uVar4;
+            pCVar6->m_costCalcMode = CVar18;
+            pCVar6->m_pGoalArea = pArea;
+            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,(Area *)pCVar6,iVar15 + CVar18);
+            *(short *)&(pCVar6->m_searchSpec).m_areaPenaltyFlags = (short)uVar3;
           }
         }
       }
 LAB_142a6b52d:
-      local_58[0].m_i = iVar19 + 1;
-    } while (local_58[0].m_i < (int)((param_1->m_flags).m_flags1 & 0x7f));
+      local_58[0].m_i = iVar16 + 1;
+    } while (local_58[0].m_i < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
-  pHVar8 = param_1->m_pFirstLink;
+  pLink = pArea->m_pFirstLink;
   do {
-    if (pHVar8 == (HalfLink *)0x0) {
+    if (pLink == (HalfLink *)0x0) {
       return;
     }
-    if ((((pHVar8->m_clientEnabled) &&
-         (!pHVar8->m_disabledReverseLink && !pHVar8->m_disabledSingleAreaLink)) &&
-        ((((param_3->m_searchSpec).m_linkUsageFlags & pHVar8->m_linkUsageFlags) != 0 &&
-         ((pHVar8->m_pTwin != (HalfLink *)0x0 &&
-          (pCVar7 = (CoreSearchData *)pHVar8->m_pTwin->m_pArea, pCVar7 != (CoreSearchData *)0x0)))))
-        ) && ((BVar6 = (pCVar7->m_searchSpec).m_obstacleMode, BVar6 == BLOCKED_IF_ANY_MATCH ||
-              ((((param_3->m_searchSpec).m_areaUsageFlags & BVar6) != BLOCKED_IF_ANY_MATCH ||
-               (bVar13)))))) {
-      uVar15 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-      if ((((AreaFlags *)&(pCVar7->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1) !=
+    if ((((pLink->m_clientEnabled) &&
+         (!pLink->m_disabledReverseLink && !pLink->m_disabledSingleAreaLink)) &&
+        ((((coreSearchData->m_searchSpec).m_linkUsageFlags & pLink->m_linkUsageFlags) != 0 &&
+         ((pLink->m_pTwin != (HalfLink *)0x0 &&
+          (pCVar6 = (CoreSearchData *)pLink->m_pTwin->m_pArea, pCVar6 != (CoreSearchData *)0x0))))))
+       && ((BVar5 = (pCVar6->m_searchSpec).m_obstacleMode, BVar5 == BLOCKED_IF_ANY_MATCH ||
+           ((((coreSearchData->m_searchSpec).m_areaUsageFlags & BVar5) != BLOCKED_IF_ANY_MATCH ||
+            (bVar11)))))) {
+      uVar12 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+      if ((((AreaFlags *)&(pCVar6->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1) !=
           0) {
-        uVar17 = (pCVar7->m_searchSpec).m_linkUsageFlags & uVar15;
-        if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-          bVar24 = uVar17 != 0;
+        uVar14 = (pCVar6->m_searchSpec).m_linkUsageFlags & uVar12;
+        if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+          bVar21 = uVar14 != 0;
         }
         else {
-          bVar24 = uVar17 == uVar15;
+          bVar21 = uVar14 == uVar12;
         }
-        if ((bVar24) && (!bVar23)) goto LAB_142a6b749;
+        if ((bVar21) && (!bVar20)) goto LAB_142a6b749;
       }
-      pCVar22 = param_3;
-      if (pCVar7 != (CoreSearchData *)param_3->m_pGoalArea) {
-        pCVar22 = pCVar7;
+      pCVar19 = coreSearchData;
+      if (pCVar6 != (CoreSearchData *)coreSearchData->m_pGoalArea) {
+        pCVar19 = pCVar6;
       }
-      uVar15 = GetCostBetweenNodesInline<1>
-                         ((EdgeCursor *)0x0,param_2,&pCVar22->m_goalPos,(Area *)pCVar7,pSVar1,pHVar8
-                          ,uVar14);
-      CVar21 = uVar15 + uVar5;
-      if (CVar21 <= param_3->m_maxScaledPathCost) {
-        if ((ushort)(pCVar7->m_searchSpec).m_areaPenaltyFlags == uVar4) {
-          if (CVar21 < pCVar7->m_costCalcMode) {
-            if (bVar3 == false) {
-              iVar19 = 0;
+      uVar12 = GetCostBetweenNodesInline<1>
+                         ((EdgeCursor *)0x0,areaPos,&pCVar19->m_goalPos,(Area *)pCVar6,spec,pLink,
+                          penaltyForObstacleAndArea);
+      CVar18 = uVar12 + uVar4;
+      if (CVar18 <= coreSearchData->m_maxScaledPathCost) {
+        if ((ushort)(pCVar6->m_searchSpec).m_areaPenaltyFlags == uVar3) {
+          if (CVar18 < pCVar6->m_costCalcMode) {
+            if (bVar2 == false) {
+              iVar16 = 0;
             }
             else {
-              fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-              fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-              fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-              iVar18 = (int)(longlong)
-                            (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-              iVar19 = iVar18 + -1;
-              if (iVar18 == 0) {
-                iVar19 = 0;
+              fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar15 = (int)(longlong)
+                            (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+              iVar16 = iVar15 + -1;
+              if (iVar15 == 0) {
+                iVar16 = 0;
               }
             }
-            pCVar7->m_costCalcMode = CVar21;
-            pCVar7->m_pGoalArea = param_1;
-            iVar18 = (param_4->m_data).m_size;
-            if (1 < iVar18) {
-              pNVar9 = (param_4->m_data).m_data;
-              pNVar20 = pNVar9 + iVar18;
+            pCVar6->m_costCalcMode = CVar18;
+            pCVar6->m_pGoalArea = pArea;
+            iVar15 = (openList->m_data).m_size;
+            if (1 < iVar15) {
+              pNVar7 = (openList->m_data).m_data;
+              pNVar17 = pNVar7 + iVar15;
               do {
-                pNVar9 = pNVar9 + 1;
-                if (pNVar20 <= pNVar9) goto LAB_142a6b749;
-              } while ((CoreSearchData *)pNVar9->m_elem != pCVar7);
-              BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar9,iVar19 + CVar21);
+                pNVar7 = pNVar7 + 1;
+                if (pNVar17 <= pNVar7) goto LAB_142a6b749;
+              } while ((CoreSearchData *)pNVar7->m_elem != pCVar6);
+              BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar7,iVar16 + CVar18);
             }
           }
         }
         else {
-          if (bVar3 == false) {
-            iVar19 = 0;
+          if (bVar2 == false) {
+            iVar16 = 0;
           }
           else {
-            fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-            fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-            fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-            iVar18 = (int)(longlong)
-                          (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-            iVar19 = iVar18 + -1;
-            if (iVar18 == 0) {
-              iVar19 = 0;
+            fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+            fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+            fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+            iVar15 = (int)(longlong)(SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22)
+            ;
+            iVar16 = iVar15 + -1;
+            if (iVar15 == 0) {
+              iVar16 = 0;
             }
           }
-          pCVar7->m_costCalcMode = CVar21;
-          pCVar7->m_pGoalArea = param_1;
-          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,(Area *)pCVar7,iVar19 + CVar21);
-          *(short *)&(pCVar7->m_searchSpec).m_areaPenaltyFlags = (short)uVar4;
+          pCVar6->m_costCalcMode = CVar18;
+          pCVar6->m_pGoalArea = pArea;
+          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,(Area *)pCVar6,iVar16 + CVar18);
+          *(short *)&(pCVar6->m_searchSpec).m_areaPenaltyFlags = (short)uVar3;
         }
       }
     }
 LAB_142a6b749:
-    pHVar8 = pHVar8->m_pNext;
+    pLink = pLink->m_pNext;
   } while( true );
 }
 
@@ -1322,243 +1337,243 @@ LAB_142a6b749:
 // 142A6B8C0  ExpandNode<2>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:236)
 
 void __cdecl
-bfx::ExpandNode<2>(Area *param_1,Vec3 *param_2,CoreSearchData *param_3,
-                  BinaryHeap<bfx::Area_*,unsigned_int> *param_4,
-                  TableOfSearchData<bfx::AreaSearchData> *param_5)
+bfx::ExpandNode<2>(Area *pArea,Vec3 *areaPos,CoreSearchData *coreSearchData,
+                  BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+                  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
-  SearchSpec *pSVar1;
-  undefined1 *puVar2;
-  bool bVar3;
+  SearchSpec *spec;
+  undefined1 *puVar1;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  BlockageMode BVar6;
-  CoreSearchData *pCVar7;
-  HalfLink *pHVar8;
-  Node *pNVar9;
+  BlockageMode BVar5;
+  CoreSearchData *pCVar6;
+  HalfLink *pLink;
+  Node *pNVar7;
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  bool bVar13;
+  bool bVar11;
+  uint penaltyForObstacleAndArea;
+  uint uVar12;
+  int iVar13;
   uint uVar14;
-  uint uVar15;
+  int iVar15;
   int iVar16;
-  uint uVar17;
-  int iVar18;
-  int iVar19;
-  Node *pNVar20;
-  CostCalcMode CVar21;
-  CoreSearchData *pCVar22;
-  bool bVar23;
-  bool bVar24;
-  float fVar25;
+  Node *pNVar17;
+  CostCalcMode CVar18;
+  CoreSearchData *pCVar19;
+  bool bVar20;
+  bool bVar21;
+  float fVar22;
   EdgeCursor local_58 [2];
   
-  uVar4 = param_3->m_curSearchIndex;
-  pSVar1 = &param_3->m_searchSpec;
-  uVar14 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_1,pSVar1);
-  uVar15 = (param_1->m_flags).m_flags1;
-  fVar25 = (param_3->m_searchSpec).m_fixedPointCostScale;
-  uVar5 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-  if ((uVar15 >> 0x1d & 1) != 0) {
-    uVar17 = (param_1->m_flags).m_flags4 & uVar5;
-    if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-      bVar23 = uVar17 != 0;
+  uVar3 = coreSearchData->m_curSearchIndex;
+  spec = &coreSearchData->m_searchSpec;
+  penaltyForObstacleAndArea = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pArea,spec);
+  uVar12 = (pArea->m_flags).m_flags1;
+  fVar22 = (coreSearchData->m_searchSpec).m_fixedPointCostScale;
+  uVar4 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+  if ((uVar12 >> 0x1d & 1) != 0) {
+    uVar14 = (pArea->m_flags).m_flags4 & uVar4;
+    if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+      bVar20 = uVar14 != 0;
     }
     else {
-      bVar23 = uVar17 == uVar5;
+      bVar20 = uVar14 == uVar4;
     }
-    if (bVar23) {
-      bVar23 = true;
+    if (bVar20) {
+      bVar20 = true;
       goto LAB_142a6b93a;
     }
   }
-  bVar23 = false;
+  bVar20 = false;
 LAB_142a6b93a:
-  if ((param_1->m_usageFlags == 0) ||
-     (((param_3->m_searchSpec).m_areaUsageFlags & param_1->m_usageFlags) != 0)) {
-    bVar13 = false;
+  if ((pArea->m_usageFlags == 0) ||
+     (((coreSearchData->m_searchSpec).m_areaUsageFlags & pArea->m_usageFlags) != 0)) {
+    bVar11 = false;
   }
   else {
-    bVar13 = true;
+    bVar11 = true;
   }
-  uVar5 = param_1->m_searchCost;
-  bVar3 = param_3->m_useHeuristic;
+  uVar4 = pArea->m_searchCost;
+  bVar2 = coreSearchData->m_useHeuristic;
   local_58[0].m_i = 0;
-  local_58[0].m_pArea = param_1;
-  if ((uVar15 & 0x7f) != 0) {
+  local_58[0].m_pArea = pArea;
+  if ((uVar12 & 0x7f) != 0) {
     do {
-      iVar19 = local_58[0].m_i;
-      pCVar7 = (CoreSearchData *)(&param_1[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
-      if ((pCVar7 != (CoreSearchData *)0x0) &&
-         (((BVar6 = (pCVar7->m_searchSpec).m_obstacleMode, BVar6 == BLOCKED_IF_ANY_MATCH ||
-           (((param_3->m_searchSpec).m_areaUsageFlags & BVar6) != BLOCKED_IF_ANY_MATCH)) || (bVar13)
-          ))) {
-        uVar15 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-        if ((((AreaFlags *)&(pCVar7->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1)
+      iVar16 = local_58[0].m_i;
+      pCVar6 = (CoreSearchData *)(&pArea[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
+      if ((pCVar6 != (CoreSearchData *)0x0) &&
+         (((BVar5 = (pCVar6->m_searchSpec).m_obstacleMode, BVar5 == BLOCKED_IF_ANY_MATCH ||
+           (((coreSearchData->m_searchSpec).m_areaUsageFlags & BVar5) != BLOCKED_IF_ANY_MATCH)) ||
+          (bVar11)))) {
+        uVar12 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+        if ((((AreaFlags *)&(pCVar6->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1)
             != 0) {
-          uVar17 = (pCVar7->m_searchSpec).m_linkUsageFlags & uVar15;
-          if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-            bVar24 = uVar17 != 0;
+          uVar14 = (pCVar6->m_searchSpec).m_linkUsageFlags & uVar12;
+          if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+            bVar21 = uVar14 != 0;
           }
           else {
-            bVar24 = uVar17 == uVar15;
+            bVar21 = uVar14 == uVar12;
           }
-          if ((bVar24) && (!bVar23)) goto LAB_142a6bb5d;
+          if ((bVar21) && (!bVar20)) goto LAB_142a6bb5d;
         }
-        pCVar22 = param_3;
-        if (pCVar7 != (CoreSearchData *)param_3->m_pGoalArea) {
-          pCVar22 = pCVar7;
+        pCVar19 = coreSearchData;
+        if (pCVar6 != (CoreSearchData *)coreSearchData->m_pGoalArea) {
+          pCVar19 = pCVar6;
         }
-        uVar15 = GetCostBetweenNodesInline<2>
-                           (local_58,param_2,&pCVar22->m_goalPos,(Area *)pCVar7,pSVar1,
-                            (HalfLink *)0x0,uVar14);
-        CVar21 = uVar15 + uVar5;
-        if (CVar21 <= param_3->m_maxScaledPathCost) {
-          if ((ushort)(pCVar7->m_searchSpec).m_areaPenaltyFlags == uVar4) {
-            if (CVar21 < pCVar7->m_costCalcMode) {
-              if (bVar3 == false) {
-                iVar18 = 0;
+        uVar12 = GetCostBetweenNodesInline<2>
+                           (local_58,areaPos,&pCVar19->m_goalPos,(Area *)pCVar6,spec,(HalfLink *)0x0
+                            ,penaltyForObstacleAndArea);
+        CVar18 = uVar12 + uVar4;
+        if (CVar18 <= coreSearchData->m_maxScaledPathCost) {
+          if ((ushort)(pCVar6->m_searchSpec).m_areaPenaltyFlags == uVar3) {
+            if (CVar18 < pCVar6->m_costCalcMode) {
+              if (bVar2 == false) {
+                iVar15 = 0;
               }
               else {
-                fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-                fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-                fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-                iVar16 = (int)(longlong)
-                              (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-                iVar18 = iVar16 + -1;
-                if (iVar16 == 0) {
-                  iVar18 = 0;
+                fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+                fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+                fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+                iVar13 = (int)(longlong)
+                              (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+                iVar15 = iVar13 + -1;
+                if (iVar13 == 0) {
+                  iVar15 = 0;
                 }
               }
-              pCVar7->m_costCalcMode = CVar21;
-              pCVar7->m_pGoalArea = param_1;
-              iVar16 = (param_4->m_data).m_size;
-              if (1 < iVar16) {
-                pNVar9 = (param_4->m_data).m_data;
-                pNVar20 = pNVar9 + iVar16;
+              pCVar6->m_costCalcMode = CVar18;
+              pCVar6->m_pGoalArea = pArea;
+              iVar13 = (openList->m_data).m_size;
+              if (1 < iVar13) {
+                pNVar7 = (openList->m_data).m_data;
+                pNVar17 = pNVar7 + iVar13;
                 do {
-                  pNVar9 = pNVar9 + 1;
-                  if (pNVar20 <= pNVar9) goto LAB_142a6bb5d;
-                } while ((CoreSearchData *)pNVar9->m_elem != pCVar7);
-                BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar9,iVar18 + CVar21);
+                  pNVar7 = pNVar7 + 1;
+                  if (pNVar17 <= pNVar7) goto LAB_142a6bb5d;
+                } while ((CoreSearchData *)pNVar7->m_elem != pCVar6);
+                BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar7,iVar15 + CVar18);
               }
             }
           }
           else {
-            if (bVar3 == false) {
-              iVar18 = 0;
+            if (bVar2 == false) {
+              iVar15 = 0;
             }
             else {
-              fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-              fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-              fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-              iVar16 = (int)(longlong)
-                            (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-              iVar18 = iVar16 + -1;
-              if (iVar16 == 0) {
-                iVar18 = 0;
+              fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar13 = (int)(longlong)
+                            (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+              iVar15 = iVar13 + -1;
+              if (iVar13 == 0) {
+                iVar15 = 0;
               }
             }
-            pCVar7->m_costCalcMode = CVar21;
-            pCVar7->m_pGoalArea = param_1;
-            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,(Area *)pCVar7,iVar18 + CVar21);
-            *(short *)&(pCVar7->m_searchSpec).m_areaPenaltyFlags = (short)uVar4;
+            pCVar6->m_costCalcMode = CVar18;
+            pCVar6->m_pGoalArea = pArea;
+            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,(Area *)pCVar6,iVar15 + CVar18);
+            *(short *)&(pCVar6->m_searchSpec).m_areaPenaltyFlags = (short)uVar3;
           }
         }
       }
 LAB_142a6bb5d:
-      local_58[0].m_i = iVar19 + 1;
-    } while (local_58[0].m_i < (int)((param_1->m_flags).m_flags1 & 0x7f));
+      local_58[0].m_i = iVar16 + 1;
+    } while (local_58[0].m_i < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
-  pHVar8 = param_1->m_pFirstLink;
+  pLink = pArea->m_pFirstLink;
   do {
-    if (pHVar8 == (HalfLink *)0x0) {
+    if (pLink == (HalfLink *)0x0) {
       return;
     }
-    if ((((pHVar8->m_clientEnabled) &&
-         (!pHVar8->m_disabledReverseLink && !pHVar8->m_disabledSingleAreaLink)) &&
-        ((((param_3->m_searchSpec).m_linkUsageFlags & pHVar8->m_linkUsageFlags) != 0 &&
-         ((pHVar8->m_pTwin != (HalfLink *)0x0 &&
-          (pCVar7 = (CoreSearchData *)pHVar8->m_pTwin->m_pArea, pCVar7 != (CoreSearchData *)0x0)))))
-        ) && ((BVar6 = (pCVar7->m_searchSpec).m_obstacleMode, BVar6 == BLOCKED_IF_ANY_MATCH ||
-              ((((param_3->m_searchSpec).m_areaUsageFlags & BVar6) != BLOCKED_IF_ANY_MATCH ||
-               (bVar13)))))) {
-      uVar15 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-      if ((((AreaFlags *)&(pCVar7->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1) !=
+    if ((((pLink->m_clientEnabled) &&
+         (!pLink->m_disabledReverseLink && !pLink->m_disabledSingleAreaLink)) &&
+        ((((coreSearchData->m_searchSpec).m_linkUsageFlags & pLink->m_linkUsageFlags) != 0 &&
+         ((pLink->m_pTwin != (HalfLink *)0x0 &&
+          (pCVar6 = (CoreSearchData *)pLink->m_pTwin->m_pArea, pCVar6 != (CoreSearchData *)0x0))))))
+       && ((BVar5 = (pCVar6->m_searchSpec).m_obstacleMode, BVar5 == BLOCKED_IF_ANY_MATCH ||
+           ((((coreSearchData->m_searchSpec).m_areaUsageFlags & BVar5) != BLOCKED_IF_ANY_MATCH ||
+            (bVar11)))))) {
+      uVar12 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+      if ((((AreaFlags *)&(pCVar6->m_searchSpec).m_obstacleBlockageFlags)->m_flags1 >> 0x1d & 1) !=
           0) {
-        uVar17 = (pCVar7->m_searchSpec).m_linkUsageFlags & uVar15;
-        if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-          bVar24 = uVar17 != 0;
+        uVar14 = (pCVar6->m_searchSpec).m_linkUsageFlags & uVar12;
+        if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+          bVar21 = uVar14 != 0;
         }
         else {
-          bVar24 = uVar17 == uVar15;
+          bVar21 = uVar14 == uVar12;
         }
-        if ((bVar24) && (!bVar23)) goto LAB_142a6bd79;
+        if ((bVar21) && (!bVar20)) goto LAB_142a6bd79;
       }
-      pCVar22 = param_3;
-      if (pCVar7 != (CoreSearchData *)param_3->m_pGoalArea) {
-        pCVar22 = pCVar7;
+      pCVar19 = coreSearchData;
+      if (pCVar6 != (CoreSearchData *)coreSearchData->m_pGoalArea) {
+        pCVar19 = pCVar6;
       }
-      uVar15 = GetCostBetweenNodesInline<2>
-                         ((EdgeCursor *)0x0,param_2,&pCVar22->m_goalPos,(Area *)pCVar7,pSVar1,pHVar8
-                          ,uVar14);
-      CVar21 = uVar15 + uVar5;
-      if (CVar21 <= param_3->m_maxScaledPathCost) {
-        if ((ushort)(pCVar7->m_searchSpec).m_areaPenaltyFlags == uVar4) {
-          if (CVar21 < pCVar7->m_costCalcMode) {
-            if (bVar3 == false) {
-              iVar19 = 0;
+      uVar12 = GetCostBetweenNodesInline<2>
+                         ((EdgeCursor *)0x0,areaPos,&pCVar19->m_goalPos,(Area *)pCVar6,spec,pLink,
+                          penaltyForObstacleAndArea);
+      CVar18 = uVar12 + uVar4;
+      if (CVar18 <= coreSearchData->m_maxScaledPathCost) {
+        if ((ushort)(pCVar6->m_searchSpec).m_areaPenaltyFlags == uVar3) {
+          if (CVar18 < pCVar6->m_costCalcMode) {
+            if (bVar2 == false) {
+              iVar16 = 0;
             }
             else {
-              fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-              fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-              fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-              iVar18 = (int)(longlong)
-                            (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-              iVar19 = iVar18 + -1;
-              if (iVar18 == 0) {
-                iVar19 = 0;
+              fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar15 = (int)(longlong)
+                            (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22);
+              iVar16 = iVar15 + -1;
+              if (iVar15 == 0) {
+                iVar16 = 0;
               }
             }
-            pCVar7->m_costCalcMode = CVar21;
-            pCVar7->m_pGoalArea = param_1;
-            iVar18 = (param_4->m_data).m_size;
-            if (1 < iVar18) {
-              pNVar9 = (param_4->m_data).m_data;
-              pNVar20 = pNVar9 + iVar18;
+            pCVar6->m_costCalcMode = CVar18;
+            pCVar6->m_pGoalArea = pArea;
+            iVar15 = (openList->m_data).m_size;
+            if (1 < iVar15) {
+              pNVar7 = (openList->m_data).m_data;
+              pNVar17 = pNVar7 + iVar15;
               do {
-                pNVar9 = pNVar9 + 1;
-                if (pNVar20 <= pNVar9) goto LAB_142a6bd79;
-              } while ((CoreSearchData *)pNVar9->m_elem != pCVar7);
-              BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar9,iVar19 + CVar21);
+                pNVar7 = pNVar7 + 1;
+                if (pNVar17 <= pNVar7) goto LAB_142a6bd79;
+              } while ((CoreSearchData *)pNVar7->m_elem != pCVar6);
+              BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar7,iVar16 + CVar18);
             }
           }
         }
         else {
-          if (bVar3 == false) {
-            iVar19 = 0;
+          if (bVar2 == false) {
+            iVar16 = 0;
           }
           else {
-            fVar10 = (pCVar22->m_goalPos).m_x - (param_3->m_goalPos).m_x;
-            fVar11 = (pCVar22->m_goalPos).m_y - (param_3->m_goalPos).m_y;
-            fVar12 = (pCVar22->m_goalPos).m_z - (param_3->m_goalPos).m_z;
-            iVar18 = (int)(longlong)
-                          (SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12) * fVar25);
-            iVar19 = iVar18 + -1;
-            if (iVar18 == 0) {
-              iVar19 = 0;
+            fVar8 = (pCVar19->m_goalPos).m_x - (coreSearchData->m_goalPos).m_x;
+            fVar9 = (pCVar19->m_goalPos).m_y - (coreSearchData->m_goalPos).m_y;
+            fVar10 = (pCVar19->m_goalPos).m_z - (coreSearchData->m_goalPos).m_z;
+            iVar15 = (int)(longlong)(SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * fVar22)
+            ;
+            iVar16 = iVar15 + -1;
+            if (iVar15 == 0) {
+              iVar16 = 0;
             }
           }
-          pCVar7->m_costCalcMode = CVar21;
-          pCVar7->m_pGoalArea = param_1;
-          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,(Area *)pCVar7,iVar19 + CVar21);
-          *(short *)&(pCVar7->m_searchSpec).m_areaPenaltyFlags = (short)uVar4;
+          pCVar6->m_costCalcMode = CVar18;
+          pCVar6->m_pGoalArea = pArea;
+          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,(Area *)pCVar6,iVar16 + CVar18);
+          *(short *)&(pCVar6->m_searchSpec).m_areaPenaltyFlags = (short)uVar3;
         }
       }
     }
 LAB_142a6bd79:
-    pHVar8 = pHVar8->m_pNext;
+    pLink = pLink->m_pNext;
   } while( true );
 }
 
@@ -1566,227 +1581,229 @@ LAB_142a6bd79:
 // 142A6BF00  ExpandNode<0>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:236)
 
 void __cdecl
-bfx::ExpandNode<0>(Area *param_1,Vec3 *param_2,CoreSearchData *param_3,
-                  BinaryHeap<bfx::Area_*,unsigned_int> *param_4,
-                  TableOfSearchData<bfx::AreaSearchData> *param_5)
+bfx::ExpandNode<0>(Area *pArea,Vec3 *areaPos,CoreSearchData *coreSearchData,
+                  BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+                  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
-  SearchSpec *pSVar1;
-  undefined1 *puVar2;
-  bool bVar3;
+  SearchSpec *spec;
+  undefined1 *puVar1;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  Area *pAVar6;
-  HalfLink *pHVar7;
-  Node *pNVar8;
+  Area *pAVar5;
+  HalfLink *pLink;
+  Node *pNVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  bool bVar12;
+  bool bVar10;
+  uint penaltyForObstacleAndArea;
+  uint uVar11;
+  int iVar12;
   uint uVar13;
-  uint uVar14;
+  int iVar14;
   int iVar15;
-  uint uVar16;
-  int iVar17;
-  int iVar18;
-  Node *pNVar19;
-  bool bVar20;
-  bool bVar21;
-  float fVar22;
+  Node *pNVar16;
+  bool bVar17;
+  bool bVar18;
+  float fVar19;
   EdgeCursor local_58 [2];
   
-  uVar4 = param_3->m_curSearchIndex;
-  pSVar1 = &param_3->m_searchSpec;
-  uVar13 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_1,pSVar1);
-  uVar14 = (param_1->m_flags).m_flags1;
-  fVar22 = (param_3->m_searchSpec).m_fixedPointCostScale;
-  uVar5 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-  if ((uVar14 >> 0x1d & 1) != 0) {
-    uVar16 = (param_1->m_flags).m_flags4 & uVar5;
-    if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-      bVar20 = uVar16 != 0;
+  uVar3 = coreSearchData->m_curSearchIndex;
+  spec = &coreSearchData->m_searchSpec;
+  penaltyForObstacleAndArea = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pArea,spec);
+  uVar11 = (pArea->m_flags).m_flags1;
+  fVar19 = (coreSearchData->m_searchSpec).m_fixedPointCostScale;
+  uVar4 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+  if ((uVar11 >> 0x1d & 1) != 0) {
+    uVar13 = (pArea->m_flags).m_flags4 & uVar4;
+    if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+      bVar17 = uVar13 != 0;
     }
     else {
-      bVar20 = uVar16 == uVar5;
+      bVar17 = uVar13 == uVar4;
     }
-    if (bVar20) {
-      bVar20 = true;
+    if (bVar17) {
+      bVar17 = true;
       goto LAB_142a6bf7a;
     }
   }
-  bVar20 = false;
+  bVar17 = false;
 LAB_142a6bf7a:
-  if ((param_1->m_usageFlags == 0) ||
-     (((param_3->m_searchSpec).m_areaUsageFlags & param_1->m_usageFlags) != 0)) {
-    bVar12 = false;
+  if ((pArea->m_usageFlags == 0) ||
+     (((coreSearchData->m_searchSpec).m_areaUsageFlags & pArea->m_usageFlags) != 0)) {
+    bVar10 = false;
   }
   else {
-    bVar12 = true;
+    bVar10 = true;
   }
-  uVar5 = param_1->m_searchCost;
-  bVar3 = param_3->m_useHeuristic;
+  uVar4 = pArea->m_searchCost;
+  bVar2 = coreSearchData->m_useHeuristic;
   local_58[0].m_i = 0;
-  local_58[0].m_pArea = param_1;
-  if ((uVar14 & 0x7f) != 0) {
+  local_58[0].m_pArea = pArea;
+  if ((uVar11 & 0x7f) != 0) {
     do {
-      iVar18 = local_58[0].m_i;
-      pAVar6 = (Area *)(&param_1[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
-      if ((pAVar6 != (Area *)0x0) &&
-         (((pAVar6->m_usageFlags == 0 ||
-           (((param_3->m_searchSpec).m_areaUsageFlags & pAVar6->m_usageFlags) != 0)) || (bVar12))))
-      {
-        uVar14 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-        if (((pAVar6->m_flags).m_flags1 >> 0x1d & 1) != 0) {
-          uVar16 = (pAVar6->m_flags).m_flags4 & uVar14;
-          if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-            bVar21 = uVar16 != 0;
+      iVar15 = local_58[0].m_i;
+      pAVar5 = (Area *)(&pArea[1].m_pProxy)[(longlong)local_58[0].m_i * 4];
+      if ((pAVar5 != (Area *)0x0) &&
+         (((pAVar5->m_usageFlags == 0 ||
+           (((coreSearchData->m_searchSpec).m_areaUsageFlags & pAVar5->m_usageFlags) != 0)) ||
+          (bVar10)))) {
+        uVar11 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+        if (((pAVar5->m_flags).m_flags1 >> 0x1d & 1) != 0) {
+          uVar13 = (pAVar5->m_flags).m_flags4 & uVar11;
+          if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+            bVar18 = uVar13 != 0;
           }
           else {
-            bVar21 = uVar16 == uVar14;
+            bVar18 = uVar13 == uVar11;
           }
-          if ((bVar21) && (!bVar20)) goto LAB_142a6c183;
+          if ((bVar18) && (!bVar17)) goto LAB_142a6c183;
         }
-        uVar14 = GetCostBetweenNodesInline<0>
-                           (local_58,param_2,&pAVar6->m_pos,pAVar6,pSVar1,(HalfLink *)0x0,uVar13);
-        uVar14 = uVar14 + uVar5;
-        if (uVar14 <= param_3->m_maxScaledPathCost) {
-          if ((ushort)(pAVar6->m_flags).m_flags3 == uVar4) {
-            if (uVar14 < pAVar6->m_searchCost) {
-              if (bVar3 == false) {
-                iVar17 = 0;
+        uVar11 = GetCostBetweenNodesInline<0>
+                           (local_58,areaPos,&pAVar5->m_pos,pAVar5,spec,(HalfLink *)0x0,
+                            penaltyForObstacleAndArea);
+        uVar11 = uVar11 + uVar4;
+        if (uVar11 <= coreSearchData->m_maxScaledPathCost) {
+          if ((ushort)(pAVar5->m_flags).m_flags3 == uVar3) {
+            if (uVar11 < pAVar5->m_searchCost) {
+              if (bVar2 == false) {
+                iVar14 = 0;
               }
               else {
-                fVar9 = (pAVar6->m_pos).m_x - (param_3->m_goalPos).m_x;
-                fVar10 = (pAVar6->m_pos).m_y - (param_3->m_goalPos).m_y;
-                fVar11 = (pAVar6->m_pos).m_z - (param_3->m_goalPos).m_z;
-                iVar15 = (int)(longlong)
-                              (SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) * fVar22);
-                iVar17 = iVar15 + -1;
-                if (iVar15 == 0) {
-                  iVar17 = 0;
+                fVar7 = (pAVar5->m_pos).m_x - (coreSearchData->m_goalPos).m_x;
+                fVar8 = (pAVar5->m_pos).m_y - (coreSearchData->m_goalPos).m_y;
+                fVar9 = (pAVar5->m_pos).m_z - (coreSearchData->m_goalPos).m_z;
+                iVar12 = (int)(longlong)
+                              (SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) * fVar19);
+                iVar14 = iVar12 + -1;
+                if (iVar12 == 0) {
+                  iVar14 = 0;
                 }
               }
-              pAVar6->m_searchCost = uVar14;
-              pAVar6->m_pSearchParent = param_1;
-              iVar15 = (param_4->m_data).m_size;
-              if (1 < iVar15) {
-                pNVar8 = (param_4->m_data).m_data;
-                pNVar19 = pNVar8 + iVar15;
+              pAVar5->m_searchCost = uVar11;
+              pAVar5->m_pSearchParent = pArea;
+              iVar12 = (openList->m_data).m_size;
+              if (1 < iVar12) {
+                pNVar6 = (openList->m_data).m_data;
+                pNVar16 = pNVar6 + iVar12;
                 do {
-                  pNVar8 = pNVar8 + 1;
-                  if (pNVar19 <= pNVar8) goto LAB_142a6c183;
-                } while (pNVar8->m_elem != pAVar6);
-                BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar8,iVar17 + uVar14);
+                  pNVar6 = pNVar6 + 1;
+                  if (pNVar16 <= pNVar6) goto LAB_142a6c183;
+                } while (pNVar6->m_elem != pAVar5);
+                BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar6,iVar14 + uVar11);
               }
             }
           }
           else {
-            if (bVar3 == false) {
-              iVar17 = 0;
+            if (bVar2 == false) {
+              iVar14 = 0;
             }
             else {
-              fVar9 = (pAVar6->m_pos).m_x - (param_3->m_goalPos).m_x;
-              fVar10 = (pAVar6->m_pos).m_y - (param_3->m_goalPos).m_y;
-              fVar11 = (pAVar6->m_pos).m_z - (param_3->m_goalPos).m_z;
-              iVar15 = (int)(longlong)
-                            (SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) * fVar22);
-              iVar17 = iVar15 + -1;
-              if (iVar15 == 0) {
-                iVar17 = 0;
+              fVar7 = (pAVar5->m_pos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar8 = (pAVar5->m_pos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar9 = (pAVar5->m_pos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar12 = (int)(longlong)(SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) * fVar19)
+              ;
+              iVar14 = iVar12 + -1;
+              if (iVar12 == 0) {
+                iVar14 = 0;
               }
             }
-            pAVar6->m_searchCost = uVar14;
-            pAVar6->m_pSearchParent = param_1;
-            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,pAVar6,iVar17 + uVar14);
-            *(short *)&(pAVar6->m_flags).m_flags3 = (short)uVar4;
+            pAVar5->m_searchCost = uVar11;
+            pAVar5->m_pSearchParent = pArea;
+            BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,pAVar5,iVar14 + uVar11);
+            *(short *)&(pAVar5->m_flags).m_flags3 = (short)uVar3;
           }
         }
       }
 LAB_142a6c183:
-      local_58[0].m_i = iVar18 + 1;
-    } while (local_58[0].m_i < (int)((param_1->m_flags).m_flags1 & 0x7f));
+      local_58[0].m_i = iVar15 + 1;
+    } while (local_58[0].m_i < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
-  pHVar7 = param_1->m_pFirstLink;
+  pLink = pArea->m_pFirstLink;
   do {
-    if (pHVar7 == (HalfLink *)0x0) {
+    if (pLink == (HalfLink *)0x0) {
       return;
     }
-    if ((((pHVar7->m_clientEnabled) &&
-         (!pHVar7->m_disabledReverseLink && !pHVar7->m_disabledSingleAreaLink)) &&
-        ((((param_3->m_searchSpec).m_linkUsageFlags & pHVar7->m_linkUsageFlags) != 0 &&
-         ((pHVar7->m_pTwin != (HalfLink *)0x0 &&
-          (pAVar6 = pHVar7->m_pTwin->m_pArea, pAVar6 != (Area *)0x0)))))) &&
-       ((pAVar6->m_usageFlags == 0 ||
-        ((((param_3->m_searchSpec).m_areaUsageFlags & pAVar6->m_usageFlags) != 0 || (bVar12)))))) {
-      uVar14 = (param_3->m_searchSpec).m_obstacleBlockageFlags;
-      if (((pAVar6->m_flags).m_flags1 >> 0x1d & 1) != 0) {
-        uVar16 = (pAVar6->m_flags).m_flags4 & uVar14;
-        if (pSVar1->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-          bVar21 = uVar16 != 0;
+    if ((((pLink->m_clientEnabled) &&
+         (!pLink->m_disabledReverseLink && !pLink->m_disabledSingleAreaLink)) &&
+        ((((coreSearchData->m_searchSpec).m_linkUsageFlags & pLink->m_linkUsageFlags) != 0 &&
+         ((pLink->m_pTwin != (HalfLink *)0x0 &&
+          (pAVar5 = pLink->m_pTwin->m_pArea, pAVar5 != (Area *)0x0)))))) &&
+       ((pAVar5->m_usageFlags == 0 ||
+        ((((coreSearchData->m_searchSpec).m_areaUsageFlags & pAVar5->m_usageFlags) != 0 || (bVar10))
+        )))) {
+      uVar11 = (coreSearchData->m_searchSpec).m_obstacleBlockageFlags;
+      if (((pAVar5->m_flags).m_flags1 >> 0x1d & 1) != 0) {
+        uVar13 = (pAVar5->m_flags).m_flags4 & uVar11;
+        if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+          bVar18 = uVar13 != 0;
         }
         else {
-          bVar21 = uVar16 == uVar14;
+          bVar18 = uVar13 == uVar11;
         }
-        if ((bVar21) && (!bVar20)) goto LAB_142a6c398;
+        if ((bVar18) && (!bVar17)) goto LAB_142a6c398;
       }
-      uVar14 = GetCostBetweenNodesInline<0>
-                         ((EdgeCursor *)0x0,param_2,&pAVar6->m_pos,pAVar6,pSVar1,pHVar7,uVar13);
-      uVar14 = uVar14 + uVar5;
-      if (uVar14 <= param_3->m_maxScaledPathCost) {
-        if ((ushort)(pAVar6->m_flags).m_flags3 == uVar4) {
-          if (uVar14 < pAVar6->m_searchCost) {
-            if (bVar3 == false) {
-              iVar18 = 0;
+      uVar11 = GetCostBetweenNodesInline<0>
+                         ((EdgeCursor *)0x0,areaPos,&pAVar5->m_pos,pAVar5,spec,pLink,
+                          penaltyForObstacleAndArea);
+      uVar11 = uVar11 + uVar4;
+      if (uVar11 <= coreSearchData->m_maxScaledPathCost) {
+        if ((ushort)(pAVar5->m_flags).m_flags3 == uVar3) {
+          if (uVar11 < pAVar5->m_searchCost) {
+            if (bVar2 == false) {
+              iVar15 = 0;
             }
             else {
-              fVar9 = (pAVar6->m_pos).m_x - (param_3->m_goalPos).m_x;
-              fVar10 = (pAVar6->m_pos).m_y - (param_3->m_goalPos).m_y;
-              fVar11 = (pAVar6->m_pos).m_z - (param_3->m_goalPos).m_z;
-              iVar17 = (int)(longlong)
-                            (SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) * fVar22);
-              iVar18 = iVar17 + -1;
-              if (iVar17 == 0) {
-                iVar18 = 0;
+              fVar7 = (pAVar5->m_pos).m_x - (coreSearchData->m_goalPos).m_x;
+              fVar8 = (pAVar5->m_pos).m_y - (coreSearchData->m_goalPos).m_y;
+              fVar9 = (pAVar5->m_pos).m_z - (coreSearchData->m_goalPos).m_z;
+              iVar14 = (int)(longlong)(SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) * fVar19)
+              ;
+              iVar15 = iVar14 + -1;
+              if (iVar14 == 0) {
+                iVar15 = 0;
               }
             }
-            pAVar6->m_searchCost = uVar14;
-            pAVar6->m_pSearchParent = param_1;
-            iVar17 = (param_4->m_data).m_size;
-            if (1 < iVar17) {
-              pNVar8 = (param_4->m_data).m_data;
-              pNVar19 = pNVar8 + iVar17;
+            pAVar5->m_searchCost = uVar11;
+            pAVar5->m_pSearchParent = pArea;
+            iVar14 = (openList->m_data).m_size;
+            if (1 < iVar14) {
+              pNVar6 = (openList->m_data).m_data;
+              pNVar16 = pNVar6 + iVar14;
               do {
-                pNVar8 = pNVar8 + 1;
-                if (pNVar19 <= pNVar8) goto LAB_142a6c398;
-              } while (pNVar8->m_elem != pAVar6);
-              BinaryHeap<bfx::Area_*,unsigned_int>::Update(param_4,pNVar8,iVar18 + uVar14);
+                pNVar6 = pNVar6 + 1;
+                if (pNVar16 <= pNVar6) goto LAB_142a6c398;
+              } while (pNVar6->m_elem != pAVar5);
+              BinaryHeap<bfx::Area_*,unsigned_int>::Update(openList,pNVar6,iVar15 + uVar11);
             }
           }
         }
         else {
-          if (bVar3 == false) {
-            iVar18 = 0;
+          if (bVar2 == false) {
+            iVar15 = 0;
           }
           else {
-            fVar9 = (pAVar6->m_pos).m_x - (param_3->m_goalPos).m_x;
-            fVar10 = (pAVar6->m_pos).m_y - (param_3->m_goalPos).m_y;
-            fVar11 = (pAVar6->m_pos).m_z - (param_3->m_goalPos).m_z;
-            iVar17 = (int)(longlong)
-                          (SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) * fVar22);
-            iVar18 = iVar17 + -1;
-            if (iVar17 == 0) {
-              iVar18 = 0;
+            fVar7 = (pAVar5->m_pos).m_x - (coreSearchData->m_goalPos).m_x;
+            fVar8 = (pAVar5->m_pos).m_y - (coreSearchData->m_goalPos).m_y;
+            fVar9 = (pAVar5->m_pos).m_z - (coreSearchData->m_goalPos).m_z;
+            iVar14 = (int)(longlong)(SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) * fVar19);
+            iVar15 = iVar14 + -1;
+            if (iVar14 == 0) {
+              iVar15 = 0;
             }
           }
-          pAVar6->m_searchCost = uVar14;
-          pAVar6->m_pSearchParent = param_1;
-          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(param_4,pAVar6,iVar18 + uVar14);
-          *(short *)&(pAVar6->m_flags).m_flags3 = (short)uVar4;
+          pAVar5->m_searchCost = uVar11;
+          pAVar5->m_pSearchParent = pArea;
+          BinaryHeap<bfx::Area_*,unsigned_int>::Insert(openList,pAVar5,iVar15 + uVar11);
+          *(short *)&(pAVar5->m_flags).m_flags3 = (short)uVar3;
         }
       }
     }
 LAB_142a6c398:
-    pHVar7 = pHVar7->m_pNext;
+    pLink = pLink->m_pNext;
   } while( true );
 }
 
@@ -1794,8 +1811,8 @@ LAB_142a6c398:
 // 142A6E960  ExtractPath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:354)
 
 void __cdecl
-bfx::ExtractPath(Area *param_1,Area *param_2,uint param_3,
-                TableOfSearchData<bfx::AreaSearchData> *param_4,Array<bfx::Area_*> *param_5)
+bfx::ExtractPath(Area *pStartArea,Area *pGoalArea,uint curSearchIndex,
+                TableOfSearchData<bfx::AreaSearchData> *pTableOfASD,Array<bfx::Area_*> *areas)
 
 {
   int iVar1;
@@ -1804,64 +1821,64 @@ bfx::ExtractPath(Area *param_1,Area *param_2,uint param_3,
   Area **ppAVar4;
   int iVar5;
   
-  iVar3 = param_5->m_cap;
-  if (iVar3 == param_5->m_size) {
+  iVar3 = areas->m_cap;
+  if (iVar3 == areas->m_size) {
     iVar5 = iVar3 * 2;
     if (iVar3 == 0) {
       iVar5 = 1;
     }
-    Array<bfx::Area_*>::expand_cap(param_5,iVar5);
-    ppAVar4 = param_5->m_data + param_5->m_size;
+    Array<bfx::Area_*>::expand_cap(areas,iVar5);
+    ppAVar4 = areas->m_data + areas->m_size;
   }
   else {
-    ppAVar4 = param_5->m_data + param_5->m_size;
+    ppAVar4 = areas->m_data + areas->m_size;
   }
   if (ppAVar4 != (Area **)0x0) {
-    *ppAVar4 = param_2;
+    *ppAVar4 = pGoalArea;
   }
-  iVar3 = param_5->m_size + 1;
-  param_5->m_size = iVar3;
-  if ((param_1 == param_2) && (pAVar2 = param_2->m_pSearchParent, pAVar2 != (Area *)0x0)) {
-    iVar5 = param_5->m_cap;
+  iVar3 = areas->m_size + 1;
+  areas->m_size = iVar3;
+  if ((pStartArea == pGoalArea) && (pAVar2 = pGoalArea->m_pSearchParent, pAVar2 != (Area *)0x0)) {
+    iVar5 = areas->m_cap;
     if (iVar5 == iVar3) {
       iVar3 = iVar5 * 2;
       if (iVar5 == 0) {
         iVar3 = 1;
       }
-      Array<bfx::Area_*>::expand_cap(param_5,iVar3);
-      iVar3 = param_5->m_size;
+      Array<bfx::Area_*>::expand_cap(areas,iVar3);
+      iVar3 = areas->m_size;
     }
-    if (param_5->m_data + iVar3 != (Area **)0x0) {
-      param_5->m_data[iVar3] = pAVar2;
+    if (areas->m_data + iVar3 != (Area **)0x0) {
+      areas->m_data[iVar3] = pAVar2;
     }
-    param_5->m_size = param_5->m_size + 1;
-    iVar3 = param_5->m_size;
-    param_2 = pAVar2;
+    areas->m_size = areas->m_size + 1;
+    iVar3 = areas->m_size;
+    pGoalArea = pAVar2;
   }
   iVar5 = 0;
   do {
-    if (param_2 == param_1) {
+    if (pGoalArea == pStartArea) {
       return;
     }
-    param_2 = param_2->m_pSearchParent;
-    if ((ushort)(param_2->m_flags).m_flags3 != param_3) break;
-    iVar1 = param_5->m_cap;
+    pGoalArea = pGoalArea->m_pSearchParent;
+    if ((ushort)(pGoalArea->m_flags).m_flags3 != curSearchIndex) break;
+    iVar1 = areas->m_cap;
     if (iVar1 == iVar3) {
       iVar3 = iVar1 * 2;
       if (iVar1 == 0) {
         iVar3 = 1;
       }
-      Array<bfx::Area_*>::expand_cap(param_5,iVar3);
-      iVar3 = param_5->m_size;
+      Array<bfx::Area_*>::expand_cap(areas,iVar3);
+      iVar3 = areas->m_size;
     }
-    if (param_5->m_data + iVar3 != (Area **)0x0) {
-      param_5->m_data[iVar3] = param_2;
+    if (areas->m_data + iVar3 != (Area **)0x0) {
+      areas->m_data[iVar3] = pGoalArea;
     }
     iVar5 = iVar5 + 1;
-    iVar3 = param_5->m_size + 1;
-    param_5->m_size = iVar3;
+    iVar3 = areas->m_size + 1;
+    areas->m_size = iVar3;
   } while (iVar5 < 10000);
-  Array<bfx::Area_*>::clear(param_5);
+  Array<bfx::Area_*>::clear(areas);
   return;
 }
 
@@ -1873,7 +1890,7 @@ bfx::ExtractPath(Area *param_1,Area *param_2,uint param_3,
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap
-          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1884,8 +1901,8 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap
   int iVar5;
   
   pNVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pNVar4 = pNVar3;
   if (0 < this->m_size) {
@@ -1914,7 +1931,7 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar3;
   return;
 }
@@ -1924,10 +1941,10 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::shrink
-          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1936,8 +1953,8 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::shrink
 
 void __cdecl
 bfx::MarkAndCollectAreasAdjacentToGoal
-          (Area *param_1,TableOfSearchData<bfx::AreaSearchData> *param_2,Array<bfx::Area_*> *param_3
-          )
+          (Area *pGoalArea,TableOfSearchData<bfx::AreaSearchData> *pTableOfASD,
+          Array<bfx::Area_*> *adjAreasOut)
 
 {
   uint *puVar1;
@@ -1947,29 +1964,29 @@ bfx::MarkAndCollectAreasAdjacentToGoal
   int iVar5;
   
   iVar5 = 0;
-  if (((param_1->m_flags).m_flags1 & 0x7f) != 0) {
+  if (((pGoalArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
-      pAVar3 = (Area *)(&param_1[1].m_pProxy)[(longlong)iVar5 * 4];
+      pAVar3 = (Area *)(&pGoalArea[1].m_pProxy)[(longlong)iVar5 * 4];
       if (pAVar3 != (Area *)0x0) {
         puVar1 = &(pAVar3->m_flags).m_flags3;
         *puVar1 = *puVar1 | 0x40000000;
-        iVar4 = param_3->m_size;
-        iVar2 = param_3->m_cap;
+        iVar4 = adjAreasOut->m_size;
+        iVar2 = adjAreasOut->m_cap;
         if (iVar2 == iVar4) {
           iVar4 = iVar2 * 2;
           if (iVar2 == 0) {
             iVar4 = 1;
           }
-          Array<bfx::Area_*>::expand_cap(param_3,iVar4);
-          iVar4 = param_3->m_size;
+          Array<bfx::Area_*>::expand_cap(adjAreasOut,iVar4);
+          iVar4 = adjAreasOut->m_size;
         }
-        if (param_3->m_data + iVar4 != (Area **)0x0) {
-          param_3->m_data[iVar4] = pAVar3;
+        if (adjAreasOut->m_data + iVar4 != (Area **)0x0) {
+          adjAreasOut->m_data[iVar4] = pAVar3;
         }
-        param_3->m_size = param_3->m_size + 1;
+        adjAreasOut->m_size = adjAreasOut->m_size + 1;
       }
       iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)((param_1->m_flags).m_flags1 & 0x7f));
+    } while (iVar5 < (int)((pGoalArea->m_flags).m_flags1 & 0x7f));
   }
   return;
 }
@@ -1979,8 +1996,8 @@ bfx::MarkAndCollectAreasAdjacentToGoal
 
 Area * __cdecl
 bfx::SearchToNextAreaAdjacentToGoal<1>
-          (CoreSearchData *param_1,BinaryHeap<bfx::Area_*,unsigned_int> *param_2,
-          TableOfSearchData<bfx::AreaSearchData> *param_3)
+          (CoreSearchData *coreSearchData,BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+          TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
   uint uVar1;
@@ -1989,67 +2006,67 @@ bfx::SearchToNextAreaAdjacentToGoal<1>
   int iVar4;
   uint uVar5;
   Node *pNVar6;
-  Area *pAVar7;
-  Node *pNVar8;
-  uint uVar9;
-  Area *pAVar10;
+  Area *pArea;
+  Node *pNVar7;
+  uint uVar8;
+  Area *pAVar9;
+  undefined4 uVar10;
   undefined4 uVar11;
-  undefined4 uVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
   
-  iVar4 = (param_2->m_data).m_size;
+  iVar4 = (openList->m_data).m_size;
   do {
     if (iVar4 < 2) {
       return (Area *)0x0;
     }
-    pNVar6 = (param_2->m_data).m_data;
-    pAVar7 = pNVar6[1].m_elem;
-    pNVar8 = pNVar6 + (longlong)iVar4 + -1;
-    uVar14 = pNVar8->m_priority;
-    uVar11 = *(undefined4 *)&pNVar8->field_0xc;
-    pNVar6[1].m_elem = pNVar8->m_elem;
-    pNVar6[1].m_priority = uVar14;
-    *(undefined4 *)&pNVar6[1].field_0xc = uVar11;
-    piVar2 = &(param_2->m_data).m_size;
+    pNVar6 = (openList->m_data).m_data;
+    pArea = pNVar6[1].m_elem;
+    pNVar7 = pNVar6 + (longlong)iVar4 + -1;
+    uVar13 = pNVar7->m_priority;
+    uVar10 = *(undefined4 *)&pNVar7->field_0xc;
+    pNVar6[1].m_elem = pNVar7->m_elem;
+    pNVar6[1].m_priority = uVar13;
+    *(undefined4 *)&pNVar6[1].field_0xc = uVar10;
+    piVar2 = &(openList->m_data).m_size;
     *piVar2 = *piVar2 + -1;
-    uVar14 = 1;
+    uVar13 = 1;
     while( true ) {
-      uVar5 = (param_2->m_data).m_size;
-      uVar9 = uVar14 * 2;
-      uVar1 = uVar9 + 1;
-      if (uVar5 <= uVar9) break;
-      uVar13 = uVar9;
+      uVar5 = (openList->m_data).m_size;
+      uVar8 = uVar13 * 2;
+      uVar1 = uVar8 + 1;
+      if (uVar5 <= uVar8) break;
+      uVar12 = uVar8;
       if ((uVar1 != uVar5) &&
-         (pNVar8 = (param_2->m_data).m_data, uVar13 = uVar1,
-         pNVar8[(int)uVar9].m_priority < pNVar8[(int)uVar1].m_priority)) {
-        uVar13 = uVar9;
+         (pNVar7 = (openList->m_data).m_data, uVar12 = uVar1,
+         pNVar7[(int)uVar8].m_priority < pNVar7[(int)uVar1].m_priority)) {
+        uVar12 = uVar8;
       }
-      if (uVar13 == 0xffffffff) break;
-      pNVar8 = (param_2->m_data).m_data;
-      if (pNVar8[(int)uVar14].m_priority < pNVar8[(int)uVar13].m_priority) break;
-      pNVar6 = pNVar8 + (int)uVar13;
+      if (uVar12 == 0xffffffff) break;
+      pNVar7 = (openList->m_data).m_data;
+      if (pNVar7[(int)uVar13].m_priority < pNVar7[(int)uVar12].m_priority) break;
+      pNVar6 = pNVar7 + (int)uVar12;
       uVar1 = pNVar6->m_priority;
-      uVar11 = *(undefined4 *)&pNVar6->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
-      pAVar10 = pNVar3->m_elem;
+      uVar10 = *(undefined4 *)&pNVar6->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
+      pAVar9 = pNVar3->m_elem;
       uVar5 = pNVar3->m_priority;
-      uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
+      uVar11 = *(undefined4 *)&pNVar3->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
       pNVar3->m_elem = pNVar6->m_elem;
       pNVar3->m_priority = uVar1;
-      *(undefined4 *)&pNVar3->field_0xc = uVar11;
-      pNVar8 = pNVar8 + (int)uVar13;
-      pNVar8->m_elem = pAVar10;
-      pNVar8->m_priority = uVar5;
-      *(undefined4 *)&pNVar8->field_0xc = uVar12;
-      uVar14 = uVar13;
+      *(undefined4 *)&pNVar3->field_0xc = uVar10;
+      pNVar7 = pNVar7 + (int)uVar12;
+      pNVar7->m_elem = pAVar9;
+      pNVar7->m_priority = uVar5;
+      *(undefined4 *)&pNVar7->field_0xc = uVar11;
+      uVar13 = uVar12;
     }
-    if ((((pAVar7->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar7 == param_1->m_pGoalArea)) {
-      return pAVar7;
+    if ((((pArea->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pArea == coreSearchData->m_pGoalArea)) {
+      return pArea;
     }
-    ExpandNode<1>(pAVar7,&pAVar7->m_pos,param_1,param_2,param_3);
-    iVar4 = (param_2->m_data).m_size;
+    ExpandNode<1>(pArea,&pArea->m_pos,coreSearchData,openList,pTableOfASD);
+    iVar4 = (openList->m_data).m_size;
   } while( true );
 }
 
@@ -2058,8 +2075,8 @@ bfx::SearchToNextAreaAdjacentToGoal<1>
 
 Area * __cdecl
 bfx::SearchToNextAreaAdjacentToGoal<2>
-          (CoreSearchData *param_1,BinaryHeap<bfx::Area_*,unsigned_int> *param_2,
-          TableOfSearchData<bfx::AreaSearchData> *param_3)
+          (CoreSearchData *coreSearchData,BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+          TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
   uint uVar1;
@@ -2068,67 +2085,67 @@ bfx::SearchToNextAreaAdjacentToGoal<2>
   int iVar4;
   uint uVar5;
   Node *pNVar6;
-  Area *pAVar7;
-  Node *pNVar8;
-  uint uVar9;
-  Area *pAVar10;
+  Area *pArea;
+  Node *pNVar7;
+  uint uVar8;
+  Area *pAVar9;
+  undefined4 uVar10;
   undefined4 uVar11;
-  undefined4 uVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
   
-  iVar4 = (param_2->m_data).m_size;
+  iVar4 = (openList->m_data).m_size;
   do {
     if (iVar4 < 2) {
       return (Area *)0x0;
     }
-    pNVar6 = (param_2->m_data).m_data;
-    pAVar7 = pNVar6[1].m_elem;
-    pNVar8 = pNVar6 + (longlong)iVar4 + -1;
-    uVar14 = pNVar8->m_priority;
-    uVar11 = *(undefined4 *)&pNVar8->field_0xc;
-    pNVar6[1].m_elem = pNVar8->m_elem;
-    pNVar6[1].m_priority = uVar14;
-    *(undefined4 *)&pNVar6[1].field_0xc = uVar11;
-    piVar2 = &(param_2->m_data).m_size;
+    pNVar6 = (openList->m_data).m_data;
+    pArea = pNVar6[1].m_elem;
+    pNVar7 = pNVar6 + (longlong)iVar4 + -1;
+    uVar13 = pNVar7->m_priority;
+    uVar10 = *(undefined4 *)&pNVar7->field_0xc;
+    pNVar6[1].m_elem = pNVar7->m_elem;
+    pNVar6[1].m_priority = uVar13;
+    *(undefined4 *)&pNVar6[1].field_0xc = uVar10;
+    piVar2 = &(openList->m_data).m_size;
     *piVar2 = *piVar2 + -1;
-    uVar14 = 1;
+    uVar13 = 1;
     while( true ) {
-      uVar5 = (param_2->m_data).m_size;
-      uVar9 = uVar14 * 2;
-      uVar1 = uVar9 + 1;
-      if (uVar5 <= uVar9) break;
-      uVar13 = uVar9;
+      uVar5 = (openList->m_data).m_size;
+      uVar8 = uVar13 * 2;
+      uVar1 = uVar8 + 1;
+      if (uVar5 <= uVar8) break;
+      uVar12 = uVar8;
       if ((uVar1 != uVar5) &&
-         (pNVar8 = (param_2->m_data).m_data, uVar13 = uVar1,
-         pNVar8[(int)uVar9].m_priority < pNVar8[(int)uVar1].m_priority)) {
-        uVar13 = uVar9;
+         (pNVar7 = (openList->m_data).m_data, uVar12 = uVar1,
+         pNVar7[(int)uVar8].m_priority < pNVar7[(int)uVar1].m_priority)) {
+        uVar12 = uVar8;
       }
-      if (uVar13 == 0xffffffff) break;
-      pNVar8 = (param_2->m_data).m_data;
-      if (pNVar8[(int)uVar14].m_priority < pNVar8[(int)uVar13].m_priority) break;
-      pNVar6 = pNVar8 + (int)uVar13;
+      if (uVar12 == 0xffffffff) break;
+      pNVar7 = (openList->m_data).m_data;
+      if (pNVar7[(int)uVar13].m_priority < pNVar7[(int)uVar12].m_priority) break;
+      pNVar6 = pNVar7 + (int)uVar12;
       uVar1 = pNVar6->m_priority;
-      uVar11 = *(undefined4 *)&pNVar6->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
-      pAVar10 = pNVar3->m_elem;
+      uVar10 = *(undefined4 *)&pNVar6->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
+      pAVar9 = pNVar3->m_elem;
       uVar5 = pNVar3->m_priority;
-      uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
+      uVar11 = *(undefined4 *)&pNVar3->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
       pNVar3->m_elem = pNVar6->m_elem;
       pNVar3->m_priority = uVar1;
-      *(undefined4 *)&pNVar3->field_0xc = uVar11;
-      pNVar8 = pNVar8 + (int)uVar13;
-      pNVar8->m_elem = pAVar10;
-      pNVar8->m_priority = uVar5;
-      *(undefined4 *)&pNVar8->field_0xc = uVar12;
-      uVar14 = uVar13;
+      *(undefined4 *)&pNVar3->field_0xc = uVar10;
+      pNVar7 = pNVar7 + (int)uVar12;
+      pNVar7->m_elem = pAVar9;
+      pNVar7->m_priority = uVar5;
+      *(undefined4 *)&pNVar7->field_0xc = uVar11;
+      uVar13 = uVar12;
     }
-    if ((((pAVar7->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar7 == param_1->m_pGoalArea)) {
-      return pAVar7;
+    if ((((pArea->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pArea == coreSearchData->m_pGoalArea)) {
+      return pArea;
     }
-    ExpandNode<2>(pAVar7,&pAVar7->m_pos,param_1,param_2,param_3);
-    iVar4 = (param_2->m_data).m_size;
+    ExpandNode<2>(pArea,&pArea->m_pos,coreSearchData,openList,pTableOfASD);
+    iVar4 = (openList->m_data).m_size;
   } while( true );
 }
 
@@ -2137,8 +2154,8 @@ bfx::SearchToNextAreaAdjacentToGoal<2>
 
 Area * __cdecl
 bfx::SearchToNextAreaAdjacentToGoal<0>
-          (CoreSearchData *param_1,BinaryHeap<bfx::Area_*,unsigned_int> *param_2,
-          TableOfSearchData<bfx::AreaSearchData> *param_3)
+          (CoreSearchData *coreSearchData,BinaryHeap<bfx::Area_*,unsigned_int> *openList,
+          TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
   uint uVar1;
@@ -2147,67 +2164,67 @@ bfx::SearchToNextAreaAdjacentToGoal<0>
   int iVar4;
   uint uVar5;
   Node *pNVar6;
-  Area *pAVar7;
-  Node *pNVar8;
-  uint uVar9;
-  Area *pAVar10;
+  Area *pArea;
+  Node *pNVar7;
+  uint uVar8;
+  Area *pAVar9;
+  undefined4 uVar10;
   undefined4 uVar11;
-  undefined4 uVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
   
-  iVar4 = (param_2->m_data).m_size;
+  iVar4 = (openList->m_data).m_size;
   do {
     if (iVar4 < 2) {
       return (Area *)0x0;
     }
-    pNVar6 = (param_2->m_data).m_data;
-    pAVar7 = pNVar6[1].m_elem;
-    pNVar8 = pNVar6 + (longlong)iVar4 + -1;
-    uVar14 = pNVar8->m_priority;
-    uVar11 = *(undefined4 *)&pNVar8->field_0xc;
-    pNVar6[1].m_elem = pNVar8->m_elem;
-    pNVar6[1].m_priority = uVar14;
-    *(undefined4 *)&pNVar6[1].field_0xc = uVar11;
-    piVar2 = &(param_2->m_data).m_size;
+    pNVar6 = (openList->m_data).m_data;
+    pArea = pNVar6[1].m_elem;
+    pNVar7 = pNVar6 + (longlong)iVar4 + -1;
+    uVar13 = pNVar7->m_priority;
+    uVar10 = *(undefined4 *)&pNVar7->field_0xc;
+    pNVar6[1].m_elem = pNVar7->m_elem;
+    pNVar6[1].m_priority = uVar13;
+    *(undefined4 *)&pNVar6[1].field_0xc = uVar10;
+    piVar2 = &(openList->m_data).m_size;
     *piVar2 = *piVar2 + -1;
-    uVar14 = 1;
+    uVar13 = 1;
     while( true ) {
-      uVar5 = (param_2->m_data).m_size;
-      uVar9 = uVar14 * 2;
-      uVar1 = uVar9 + 1;
-      if (uVar5 <= uVar9) break;
-      uVar13 = uVar9;
+      uVar5 = (openList->m_data).m_size;
+      uVar8 = uVar13 * 2;
+      uVar1 = uVar8 + 1;
+      if (uVar5 <= uVar8) break;
+      uVar12 = uVar8;
       if ((uVar1 != uVar5) &&
-         (pNVar8 = (param_2->m_data).m_data, uVar13 = uVar1,
-         pNVar8[(int)uVar9].m_priority < pNVar8[(int)uVar1].m_priority)) {
-        uVar13 = uVar9;
+         (pNVar7 = (openList->m_data).m_data, uVar12 = uVar1,
+         pNVar7[(int)uVar8].m_priority < pNVar7[(int)uVar1].m_priority)) {
+        uVar12 = uVar8;
       }
-      if (uVar13 == 0xffffffff) break;
-      pNVar8 = (param_2->m_data).m_data;
-      if (pNVar8[(int)uVar14].m_priority < pNVar8[(int)uVar13].m_priority) break;
-      pNVar6 = pNVar8 + (int)uVar13;
+      if (uVar12 == 0xffffffff) break;
+      pNVar7 = (openList->m_data).m_data;
+      if (pNVar7[(int)uVar13].m_priority < pNVar7[(int)uVar12].m_priority) break;
+      pNVar6 = pNVar7 + (int)uVar12;
       uVar1 = pNVar6->m_priority;
-      uVar11 = *(undefined4 *)&pNVar6->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
-      pAVar10 = pNVar3->m_elem;
+      uVar10 = *(undefined4 *)&pNVar6->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
+      pAVar9 = pNVar3->m_elem;
       uVar5 = pNVar3->m_priority;
-      uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-      pNVar3 = pNVar8 + (int)uVar14;
+      uVar11 = *(undefined4 *)&pNVar3->field_0xc;
+      pNVar3 = pNVar7 + (int)uVar13;
       pNVar3->m_elem = pNVar6->m_elem;
       pNVar3->m_priority = uVar1;
-      *(undefined4 *)&pNVar3->field_0xc = uVar11;
-      pNVar8 = pNVar8 + (int)uVar13;
-      pNVar8->m_elem = pAVar10;
-      pNVar8->m_priority = uVar5;
-      *(undefined4 *)&pNVar8->field_0xc = uVar12;
-      uVar14 = uVar13;
+      *(undefined4 *)&pNVar3->field_0xc = uVar10;
+      pNVar7 = pNVar7 + (int)uVar12;
+      pNVar7->m_elem = pAVar9;
+      pNVar7->m_priority = uVar5;
+      *(undefined4 *)&pNVar7->field_0xc = uVar11;
+      uVar13 = uVar12;
     }
-    if ((((pAVar7->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar7 == param_1->m_pGoalArea)) {
-      return pAVar7;
+    if ((((pArea->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pArea == coreSearchData->m_pGoalArea)) {
+      return pArea;
     }
-    ExpandNode<0>(pAVar7,&pAVar7->m_pos,param_1,param_2,param_3);
-    iVar4 = (param_2->m_data).m_size;
+    ExpandNode<0>(pArea,&pArea->m_pos,coreSearchData,openList,pTableOfASD);
+    iVar4 = (openList->m_data).m_size;
   } while( true );
 }
 
@@ -2219,7 +2236,7 @@ bfx::SearchToNextAreaAdjacentToGoal<0>
 // ptradd PTRSUB 1564a4080 8 1
 
 void __cdecl
-bfx::CoreSearch(CoreSearchData *param_1,TableOfSearchData<bfx::AreaSearchData> *param_2)
+bfx::CoreSearch(CoreSearchData *coreSearchData,TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
   uint uVar1;
@@ -2238,56 +2255,56 @@ bfx::CoreSearch(CoreSearchData *param_1,TableOfSearchData<bfx::AreaSearchData> *
   uint uVar13;
   Area **ppAVar14;
   longlong lVar15;
-  int iVar16;
-  uint uVar17;
+  int size;
+  uint uVar16;
+  int iVar17;
   int iVar18;
-  int iVar19;
-  Area *pAVar20;
-  uint uVar21;
+  Area *pAVar19;
+  uint uVar20;
   Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> local_98;
   Array<bfx::Area_*> local_78;
   Area *local_60 [9];
   
-  pAVar20 = param_1->m_pGoalArea;
+  pAVar19 = coreSearchData->m_pGoalArea;
   local_78.m_data = local_60;
-  iVar19 = 0;
+  iVar18 = 0;
   local_78.m_flags = (byte)(undefined1)MEM_BFXPLANNER | 0x100;
   local_78.m_size = 0;
   local_78.m_cap = 8;
-  iVar18 = iVar19;
-  if (((pAVar20->m_flags).m_flags1 & 0x7f) != 0) {
+  iVar17 = iVar18;
+  if (((pAVar19->m_flags).m_flags1 & 0x7f) != 0) {
     do {
-      pAVar7 = (Area *)(&pAVar20[1].m_pProxy)[(longlong)iVar18 * 4];
+      pAVar7 = (Area *)(&pAVar19[1].m_pProxy)[(longlong)iVar17 * 4];
       if (pAVar7 != (Area *)0x0) {
         puVar2 = &(pAVar7->m_flags).m_flags3;
         *puVar2 = *puVar2 | 0x40000000;
         if (local_78.m_cap == local_78.m_size) {
-          iVar16 = local_78.m_cap * 2;
+          size = local_78.m_cap * 2;
           if (local_78.m_cap == 0) {
-            iVar16 = 1;
+            size = 1;
           }
-          Array<bfx::Area_*>::expand_cap(&local_78,iVar16);
+          Array<bfx::Area_*>::expand_cap(&local_78,size);
         }
         if (local_78.m_data + local_78.m_size != (Area **)0x0) {
           local_78.m_data[local_78.m_size] = pAVar7;
         }
         local_78.m_size = local_78.m_size + 1;
       }
-      iVar18 = iVar18 + 1;
-    } while (iVar18 < (int)((pAVar20->m_flags).m_flags1 & 0x7f));
+      iVar17 = iVar17 + 1;
+    } while (iVar17 < (int)((pAVar19->m_flags).m_flags1 & 0x7f));
   }
   local_98.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
-  pAVar7 = param_1->m_pStartArea;
+  pAVar7 = coreSearchData->m_pStartArea;
   local_98.m_data = (Node *)0x0;
   local_98.m_size = 0;
   local_98.m_cap = 0;
   Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_98,100);
   if (local_98.m_cap == local_98.m_size) {
-    iVar18 = local_98.m_cap * 2;
+    iVar17 = local_98.m_cap * 2;
     if (local_98.m_cap == 0) {
-      iVar18 = 1;
+      iVar17 = 1;
     }
-    Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_98,iVar18);
+    Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_98,iVar17);
   }
   ppAVar14 = &(local_98.m_data)->m_elem + (longlong)local_98.m_size * 2;
   if (ppAVar14 != (Area **)0x0) {
@@ -2295,67 +2312,67 @@ bfx::CoreSearch(CoreSearchData *param_1,TableOfSearchData<bfx::AreaSearchData> *
     ppAVar14[1] = (Area *)local_98._8_8_;
   }
   local_98.m_size = local_98.m_size + 1;
-  *(short *)&(pAVar7->m_flags).m_flags3 = (short)param_1->m_curSearchIndex;
+  *(short *)&(pAVar7->m_flags).m_flags3 = (short)coreSearchData->m_curSearchIndex;
   pAVar7->m_searchCost = 0;
   pAVar7->m_pSearchParent = (Area *)0x0;
-  ExpandNode<2>(pAVar7,&param_1->m_startPos,param_1,
-                (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,param_2);
-  if (pAVar20 == pAVar7) {
-    uVar13 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar7,&param_1->m_searchSpec);
-    fVar8 = (param_1->m_goalPos).m_x - (param_1->m_startPos).m_x;
-    fVar9 = (param_1->m_goalPos).m_y - (param_1->m_startPos).m_y;
-    fVar10 = (param_1->m_goalPos).m_z - (param_1->m_startPos).m_z;
+  ExpandNode<2>(pAVar7,&coreSearchData->m_startPos,coreSearchData,
+                (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pTableOfASD);
+  if (pAVar19 == pAVar7) {
+    uVar13 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar7,&coreSearchData->m_searchSpec);
+    fVar8 = (coreSearchData->m_goalPos).m_x - (coreSearchData->m_startPos).m_x;
+    fVar9 = (coreSearchData->m_goalPos).m_y - (coreSearchData->m_startPos).m_y;
+    fVar10 = (coreSearchData->m_goalPos).m_z - (coreSearchData->m_startPos).m_z;
     uVar13 = (int)(longlong)
                   (SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10) * (float)uVar13 *
-                  (param_1->m_searchSpec).m_fixedPointCostScale) + 1;
+                  (coreSearchData->m_searchSpec).m_fixedPointCostScale) + 1;
     BinaryHeap<bfx::Area_*,unsigned_int>::Insert
-              ((BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pAVar20,uVar13);
-    *(short *)&(pAVar20->m_flags).m_flags3 = (short)param_1->m_curSearchIndex;
-    pAVar20->m_searchCost = uVar13;
+              ((BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pAVar19,uVar13);
+    *(short *)&(pAVar19->m_flags).m_flags3 = (short)coreSearchData->m_curSearchIndex;
+    pAVar19->m_searchCost = uVar13;
   }
 LAB_142a6e48a:
-  CVar6 = param_1->m_costCalcMode;
+  CVar6 = coreSearchData->m_costCalcMode;
   if (CVar6 == CCM_PRECOMPUTED_EDGE_COSTS) {
     if (1 < local_98.m_size) {
       do {
         uVar13 = local_98.m_size - 1;
         local_98.m_size = uVar13;
-        pAVar20 = local_98.m_data[1].m_elem;
+        pAVar19 = local_98.m_data[1].m_elem;
         pNVar3 = local_98.m_data + (int)uVar13;
-        uVar21 = pNVar3->m_priority;
+        uVar20 = pNVar3->m_priority;
         uVar12 = *(undefined4 *)&pNVar3->field_0xc;
         local_98.m_data[1].m_elem = pNVar3->m_elem;
-        local_98.m_data[1].m_priority = uVar21;
+        local_98.m_data[1].m_priority = uVar20;
         *(undefined4 *)&local_98.m_data[1].field_0xc = uVar12;
-        uVar21 = 1;
+        uVar20 = 1;
         while( true ) {
-          uVar11 = uVar21 * 2;
+          uVar11 = uVar20 * 2;
           uVar1 = uVar11 + 1;
           if (uVar13 <= uVar11) break;
-          uVar17 = uVar11;
+          uVar16 = uVar11;
           if ((uVar1 != uVar13) &&
-             (uVar17 = uVar1,
+             (uVar16 = uVar1,
              local_98.m_data[(int)uVar11].m_priority < local_98.m_data[(int)uVar1].m_priority)) {
-            uVar17 = uVar11;
+            uVar16 = uVar11;
           }
-          if (uVar17 == 0xffffffff) break;
-          if (local_98.m_data[(int)uVar21].m_priority < local_98.m_data[(int)uVar17].m_priority)
+          if (uVar16 == 0xffffffff) break;
+          if (local_98.m_data[(int)uVar20].m_priority < local_98.m_data[(int)uVar16].m_priority)
           break;
-          pNVar3 = local_98.m_data + (int)uVar17;
+          pNVar3 = local_98.m_data + (int)uVar16;
           uVar1 = pNVar3->m_priority;
           uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-          NVar5 = local_98.m_data[(int)uVar21];
-          pNVar4 = local_98.m_data + (int)uVar21;
+          NVar5 = local_98.m_data[(int)uVar20];
+          pNVar4 = local_98.m_data + (int)uVar20;
           pNVar4->m_elem = pNVar3->m_elem;
           pNVar4->m_priority = uVar1;
           *(undefined4 *)&pNVar4->field_0xc = uVar12;
-          local_98.m_data[(int)uVar17] = NVar5;
-          uVar21 = uVar17;
+          local_98.m_data[(int)uVar16] = NVar5;
+          uVar20 = uVar16;
         }
-        if ((((pAVar20->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar20 == param_1->m_pGoalArea))
-        goto LAB_142a6e7b7;
-        ExpandNode<0>(pAVar20,&pAVar20->m_pos,param_1,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,param_2);
+        if ((((pAVar19->m_flags).m_flags3 >> 0x1e & 1) != 0) ||
+           (pAVar19 == coreSearchData->m_pGoalArea)) goto LAB_142a6e7b7;
+        ExpandNode<0>(pAVar19,&pAVar19->m_pos,coreSearchData,
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pTableOfASD);
         if (local_98.m_size < 2) break;
       } while( true );
     }
@@ -2365,42 +2382,42 @@ LAB_142a6e48a:
       do {
         uVar13 = local_98.m_size - 1;
         local_98.m_size = uVar13;
-        pAVar20 = local_98.m_data[1].m_elem;
+        pAVar19 = local_98.m_data[1].m_elem;
         pNVar3 = local_98.m_data + (int)uVar13;
-        uVar21 = pNVar3->m_priority;
+        uVar20 = pNVar3->m_priority;
         uVar12 = *(undefined4 *)&pNVar3->field_0xc;
         local_98.m_data[1].m_elem = pNVar3->m_elem;
-        local_98.m_data[1].m_priority = uVar21;
+        local_98.m_data[1].m_priority = uVar20;
         *(undefined4 *)&local_98.m_data[1].field_0xc = uVar12;
-        uVar21 = 1;
+        uVar20 = 1;
         while( true ) {
-          uVar11 = uVar21 * 2;
+          uVar11 = uVar20 * 2;
           uVar1 = uVar11 + 1;
           if (uVar13 <= uVar11) break;
-          uVar17 = uVar11;
+          uVar16 = uVar11;
           if ((uVar1 != uVar13) &&
-             (uVar17 = uVar1,
+             (uVar16 = uVar1,
              local_98.m_data[(int)uVar11].m_priority < local_98.m_data[(int)uVar1].m_priority)) {
-            uVar17 = uVar11;
+            uVar16 = uVar11;
           }
-          if (uVar17 == 0xffffffff) break;
-          if (local_98.m_data[(int)uVar21].m_priority < local_98.m_data[(int)uVar17].m_priority)
+          if (uVar16 == 0xffffffff) break;
+          if (local_98.m_data[(int)uVar20].m_priority < local_98.m_data[(int)uVar16].m_priority)
           break;
-          pNVar3 = local_98.m_data + (int)uVar17;
+          pNVar3 = local_98.m_data + (int)uVar16;
           uVar1 = pNVar3->m_priority;
           uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-          NVar5 = local_98.m_data[(int)uVar21];
-          pNVar4 = local_98.m_data + (int)uVar21;
+          NVar5 = local_98.m_data[(int)uVar20];
+          pNVar4 = local_98.m_data + (int)uVar20;
           pNVar4->m_elem = pNVar3->m_elem;
           pNVar4->m_priority = uVar1;
           *(undefined4 *)&pNVar4->field_0xc = uVar12;
-          local_98.m_data[(int)uVar17] = NVar5;
-          uVar21 = uVar17;
+          local_98.m_data[(int)uVar16] = NVar5;
+          uVar20 = uVar16;
         }
-        if ((((pAVar20->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar20 == param_1->m_pGoalArea))
-        goto LAB_142a6e7b7;
-        ExpandNode<1>(pAVar20,&pAVar20->m_pos,param_1,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,param_2);
+        if ((((pAVar19->m_flags).m_flags3 >> 0x1e & 1) != 0) ||
+           (pAVar19 == coreSearchData->m_pGoalArea)) goto LAB_142a6e7b7;
+        ExpandNode<1>(pAVar19,&pAVar19->m_pos,coreSearchData,
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pTableOfASD);
         if (local_98.m_size < 2) break;
       } while( true );
     }
@@ -2409,53 +2426,53 @@ LAB_142a6e48a:
     do {
       uVar13 = local_98.m_size - 1;
       local_98.m_size = uVar13;
-      pAVar20 = local_98.m_data[1].m_elem;
+      pAVar19 = local_98.m_data[1].m_elem;
       pNVar3 = local_98.m_data + (int)uVar13;
-      uVar21 = pNVar3->m_priority;
+      uVar20 = pNVar3->m_priority;
       uVar12 = *(undefined4 *)&pNVar3->field_0xc;
       local_98.m_data[1].m_elem = pNVar3->m_elem;
-      local_98.m_data[1].m_priority = uVar21;
+      local_98.m_data[1].m_priority = uVar20;
       *(undefined4 *)&local_98.m_data[1].field_0xc = uVar12;
-      uVar21 = 1;
+      uVar20 = 1;
       while( true ) {
-        uVar11 = uVar21 * 2;
+        uVar11 = uVar20 * 2;
         uVar1 = uVar11 + 1;
         if (uVar13 <= uVar11) break;
-        uVar17 = uVar11;
+        uVar16 = uVar11;
         if ((uVar1 != uVar13) &&
-           (uVar17 = uVar1,
+           (uVar16 = uVar1,
            local_98.m_data[(int)uVar11].m_priority < local_98.m_data[(int)uVar1].m_priority)) {
-          uVar17 = uVar11;
+          uVar16 = uVar11;
         }
-        if (uVar17 == 0xffffffff) break;
-        if (local_98.m_data[(int)uVar21].m_priority < local_98.m_data[(int)uVar17].m_priority)
+        if (uVar16 == 0xffffffff) break;
+        if (local_98.m_data[(int)uVar20].m_priority < local_98.m_data[(int)uVar16].m_priority)
         break;
-        pNVar3 = local_98.m_data + (int)uVar17;
+        pNVar3 = local_98.m_data + (int)uVar16;
         uVar1 = pNVar3->m_priority;
         uVar12 = *(undefined4 *)&pNVar3->field_0xc;
-        NVar5 = local_98.m_data[(int)uVar21];
-        pNVar4 = local_98.m_data + (int)uVar21;
+        NVar5 = local_98.m_data[(int)uVar20];
+        pNVar4 = local_98.m_data + (int)uVar20;
         pNVar4->m_elem = pNVar3->m_elem;
         pNVar4->m_priority = uVar1;
         *(undefined4 *)&pNVar4->field_0xc = uVar12;
-        local_98.m_data[(int)uVar17] = NVar5;
-        uVar21 = uVar17;
+        local_98.m_data[(int)uVar16] = NVar5;
+        uVar20 = uVar16;
       }
-      if ((((pAVar20->m_flags).m_flags3 >> 0x1e & 1) != 0) || (pAVar20 == param_1->m_pGoalArea))
-      goto LAB_142a6e7b7;
-      ExpandNode<2>(pAVar20,&pAVar20->m_pos,param_1,
-                    (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,param_2);
+      if ((((pAVar19->m_flags).m_flags3 >> 0x1e & 1) != 0) ||
+         (pAVar19 == coreSearchData->m_pGoalArea)) goto LAB_142a6e7b7;
+      ExpandNode<2>(pAVar19,&pAVar19->m_pos,coreSearchData,
+                    (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pTableOfASD);
       if (local_98.m_size < 2) break;
     } while( true );
   }
 LAB_142a6e57d:
   if (0 < local_78.m_size) {
     do {
-      lVar15 = (longlong)iVar19;
-      iVar19 = iVar19 + 1;
+      lVar15 = (longlong)iVar18;
+      iVar18 = iVar18 + 1;
       puVar2 = &(local_78.m_data[lVar15]->m_flags).m_flags3;
       *puVar2 = *puVar2 & 0xbfffffff;
-    } while (iVar19 < local_78.m_size);
+    } while (iVar18 < local_78.m_size);
   }
   Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::
   ~Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(&local_98);
@@ -2471,9 +2488,9 @@ LAB_142a6e57d:
   }
   return;
 LAB_142a6e7b7:
-  if ((pAVar20 == (Area *)0x0) || (pAVar20 == param_1->m_pGoalArea)) goto LAB_142a6e57d;
-  ExpandNode<2>(pAVar20,&pAVar20->m_pos,param_1,(BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,
-                param_2);
+  if ((pAVar19 == (Area *)0x0) || (pAVar19 == coreSearchData->m_pGoalArea)) goto LAB_142a6e57d;
+  ExpandNode<2>(pAVar19,&pAVar19->m_pos,coreSearchData,
+                (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_98,pTableOfASD);
   goto LAB_142a6e48a;
 }
 
@@ -2517,16 +2534,17 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::
 
 // 142A6F410  GetMaxScaledPathCost  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxsearch.cpp:502)
 
-uint __cdecl bfx::GetMaxScaledPathCost(float param_1,PathSpec *param_2)
+uint __cdecl bfx::GetMaxScaledPathCost(float fixedPointCostScale,PathSpec *pathSpec)
 
 {
   float fVar1;
   uint uVar2;
   
-  fVar1 = param_2->m_maxSearchDist;
+  fVar1 = pathSpec->m_maxSearchDist;
   uVar2 = 0xffffffff;
-  if (((fVar1 < 3.4028235e+38 / param_1) && (0.0 < fVar1)) && (fVar1 * param_1 < 4.2949673e+09)) {
-    uVar2 = (uint)(longlong)(fVar1 * param_1);
+  if (((fVar1 < 3.4028235e+38 / fixedPointCostScale) && (0.0 < fVar1)) &&
+     (fVar1 * fixedPointCostScale < 4.2949673e+09)) {
+    uVar2 = (uint)(longlong)(fVar1 * fixedPointCostScale);
   }
   return uVar2;
 }
@@ -2541,69 +2559,71 @@ uint __cdecl bfx::GetMaxScaledPathCost(float param_1,PathSpec *param_2)
 
 Path * __cdecl
 bfx::FindPathViaNavGraph
-          (NavLayer *param_1,Vec3 *param_2,Area *param_3,Vec3 *param_4,Area *param_5,
-          PathSpec *param_6,bool param_7)
+          (NavLayer *pNavLayer,Vec3 *startPos,Area *pStartArea,Vec3 *goalPos,Area *pGoalArea,
+          PathSpec *pathSpec,bool usePrecomputedEdgeCosts)
 
 {
   float fVar1;
   Area *pAVar2;
   MemoryManager *this;
-  uint uVar3;
-  int iVar4;
-  Planner *pPVar5;
-  TableOfSearchData<bfx::AreaSearchData> *pTVar6;
-  Path *pPVar7;
-  Path *pPVar8;
-  uint uVar9;
-  longlong lVar10;
-  float fVar11;
+  uint curSearchIndex;
+  int iVar3;
+  Planner *pPlanner;
+  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD;
+  Path *pPVar4;
+  Path *pPVar5;
+  uint maxScaledPathCost;
+  longlong lVar6;
+  float fixedPointCostScale;
   SearchIndexOb local_res18 [2];
   Array<bfx::Area_*> local_f8;
   CoreSearchData local_d8;
   
-  if ((param_3 != (Area *)0x0) && (param_5 != (Area *)0x0)) {
-    pPVar5 = NavLayer::GetPlanner(param_1);
-    SearchIndexOb::SearchIndexOb(local_res18,pPVar5);
-    uVar3 = SearchIndexOb::GetSearchIndex(local_res18);
-    uVar9 = 0xffffffff;
-    fVar1 = param_6->m_maxSearchDist;
-    fVar11 = 1000.0 / g_pCurInstance->m_pSystemParams->m_scaleDist;
-    if (((fVar1 < 3.4028235e+38 / fVar11) && (0.0 < fVar1)) && (fVar1 * fVar11 < 4.2949673e+09)) {
-      uVar9 = (uint)(longlong)(fVar1 * fVar11);
+  if ((pStartArea != (Area *)0x0) && (pGoalArea != (Area *)0x0)) {
+    pPlanner = NavLayer::GetPlanner(pNavLayer);
+    SearchIndexOb::SearchIndexOb(local_res18,pPlanner);
+    curSearchIndex = SearchIndexOb::GetSearchIndex(local_res18);
+    maxScaledPathCost = 0xffffffff;
+    fVar1 = pathSpec->m_maxSearchDist;
+    fixedPointCostScale = 1000.0 / g_pCurInstance->m_pSystemParams->m_scaleDist;
+    if (((fVar1 < 3.4028235e+38 / fixedPointCostScale) && (0.0 < fVar1)) &&
+       (fVar1 * fixedPointCostScale < 4.2949673e+09)) {
+      maxScaledPathCost = (uint)(longlong)(fVar1 * fixedPointCostScale);
     }
-    pTVar6 = PlannerInstance::GetTableOfASD(param_1->m_pPlannerInstance);
+    pTableOfASD = PlannerInstance::GetTableOfASD(pNavLayer->m_pPlannerInstance);
     CoreSearchData::CoreSearchData
-              (&local_d8,param_3,param_2,param_5,param_4,param_6,uVar3,fVar11,param_7,
-               pPVar5->m_useImprovedPenaltySearch,uVar9,true);
-    CoreSearch(&local_d8,pTVar6);
+              (&local_d8,pStartArea,startPos,pGoalArea,goalPos,pathSpec,curSearchIndex,
+               fixedPointCostScale,usePrecomputedEdgeCosts,pPlanner->m_useImprovedPenaltySearch,
+               maxScaledPathCost,true);
+    CoreSearch(&local_d8,pTableOfASD);
     local_f8.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER;
-    pPVar8 = (Path *)0x0;
+    pPVar5 = (Path *)0x0;
     local_f8.m_data = (Area **)0x0;
     local_f8.m_size = 0;
     local_f8.m_cap = 0;
-    if ((ushort)(param_5->m_flags).m_flags3 == uVar3) {
-      ExtractPath(param_3,param_5,uVar3,pTVar6,&local_f8);
+    if ((ushort)(pGoalArea->m_flags).m_flags3 == curSearchIndex) {
+      ExtractPath(pStartArea,pGoalArea,curSearchIndex,pTableOfASD,&local_f8);
       if (local_f8.m_size != 0) {
-        iVar4 = (local_f8.m_size + -2) / 2;
-        if (-1 < iVar4) {
-          pPVar7 = pPVar8;
-          lVar10 = (longlong)(local_f8.m_size + -1) * 8;
+        iVar3 = (local_f8.m_size + -2) / 2;
+        if (-1 < iVar3) {
+          pPVar4 = pPVar5;
+          lVar6 = (longlong)(local_f8.m_size + -1) * 8;
           do {
-            pAVar2 = local_f8.m_data[(longlong)pPVar7];
-            local_f8.m_data[(longlong)pPVar7] = *(Area **)(lVar10 + (longlong)local_f8.m_data);
-            pPVar7 = (Path *)((longlong)&pPVar7->_padding_ + 1);
-            *(Area **)(lVar10 + (longlong)local_f8.m_data) = pAVar2;
-            lVar10 = lVar10 + -8;
-          } while ((longlong)pPVar7 <= (longlong)iVar4);
+            pAVar2 = local_f8.m_data[(longlong)pPVar4];
+            local_f8.m_data[(longlong)pPVar4] = *(Area **)(lVar6 + (longlong)local_f8.m_data);
+            pPVar4 = (Path *)((longlong)&pPVar4->_padding_ + 1);
+            *(Area **)(lVar6 + (longlong)local_f8.m_data) = pAVar2;
+            lVar6 = lVar6 + -8;
+          } while ((longlong)pPVar4 <= (longlong)iVar3);
         }
         this = g_pCurInstance->m_pMemoryManager;
         if (this->m_debugFlags == 0) {
-          pPVar7 = (Path *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x28);
+          pPVar4 = (Path *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x28);
         }
         else {
-          pPVar7 = MemoryManager::Malloc(this,0x28,MEM_PATH,8);
+          pPVar4 = MemoryManager::Malloc(this,0x28,MEM_PATH,8);
         }
-        if (pPVar7 == (Path *)0x0) {
+        if (pPVar4 == (Path *)0x0) {
           if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
             OutOfMemoryCrash();
           }
@@ -2612,13 +2632,13 @@ bfx::FindPathViaNavGraph
           }
         }
         else {
-          pPVar8 = Path::Path(pPVar7,&local_f8);
+          pPVar5 = Path::Path(pPVar4,&local_f8);
         }
       }
     }
     Array<bfx::Area_*>::~Array<bfx::Area_*>(&local_f8);
     SearchIndexOb::~SearchIndexOb(local_res18);
-    return pPVar8;
+    return pPVar5;
   }
   return (Path *)0x0;
 }
@@ -2631,8 +2651,8 @@ bfx::FindPathViaNavGraph
 
 void __cdecl
 bfx::GetFloodFillAreas
-          (NavLayer *param_1,Area *param_2,PathSpec *param_3,int param_4,Array<bfx::Area_*> *param_5
-          )
+          (NavLayer *pNavLayer,Area *pStartArea,PathSpec *pathSpec,int maxNumAreas,
+          Array<bfx::Area_*> *floodFillAreasOut)
 
 {
   uint uVar1;
@@ -2647,13 +2667,13 @@ bfx::GetFloodFillAreas
   uint uVar10;
   undefined4 uVar11;
   uint uVar12;
+  Planner *pPlanner;
   Planner *pPVar13;
-  Planner *pPVar14;
-  TableOfSearchData<bfx::AreaSearchData> *pTVar15;
-  Node *pNVar16;
-  int iVar17;
-  int iVar18;
-  uint uVar19;
+  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD;
+  Node *pNVar14;
+  int iVar15;
+  int iVar16;
+  uint uVar17;
   SearchIndexOb local_res10 [2];
   int local_res20;
   Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> local_108;
@@ -2662,12 +2682,12 @@ bfx::GetFloodFillAreas
   undefined4 uStack_e4;
   CoreSearchData local_d8;
   
-  if (param_2 != (Area *)0x0) {
-    local_res20 = param_4;
-    pPVar13 = NavLayer::GetPlanner(param_1);
-    SearchIndexOb::SearchIndexOb(local_res10,pPVar13);
+  if (pStartArea != (Area *)0x0) {
+    local_res20 = maxNumAreas;
+    pPlanner = NavLayer::GetPlanner(pNavLayer);
+    SearchIndexOb::SearchIndexOb(local_res10,pPlanner);
     uVar12 = SearchIndexOb::GetSearchIndex(local_res10);
-    fVar3 = param_3->m_maxSearchDist;
+    fVar3 = pathSpec->m_maxSearchDist;
     local_d8.m_maxScaledPathCost = 0xffffffff;
     local_d8.m_searchSpec.m_fixedPointCostScale =
          1000.0 / g_pCurInstance->m_pSystemParams->m_scaleDist;
@@ -2676,120 +2696,120 @@ bfx::GetFloodFillAreas
       local_d8.m_maxScaledPathCost =
            (uint)(longlong)(fVar3 * local_d8.m_searchSpec.m_fixedPointCostScale);
     }
-    pPVar14 = NavLayer::GetPlanner(param_1);
-    local_d8.m_startPos.m_x = (param_2->m_pos).m_x;
-    local_d8.m_startPos.m_y = (param_2->m_pos).m_y;
+    pPVar13 = NavLayer::GetPlanner(pNavLayer);
+    local_d8.m_startPos.m_x = (pStartArea->m_pos).m_x;
+    local_d8.m_startPos.m_y = (pStartArea->m_pos).m_y;
     local_d8.m_searchSpec.m_penaltyTable._32_8_ =
-         *(undefined8 *)((param_3->m_penaltyTable).m_perFlagPenalties + 0x1c);
-    PVar4 = pPVar14->m_pathQualityLevel;
-    local_d8.m_startPos.m_z = (param_2->m_pos).m_z;
-    local_d8.m_searchSpec.m_obstacleMode = param_3->m_obstacleMode;
-    local_d8.m_searchSpec.m_obstacleBlockageFlags = param_3->m_obstacleBlockageFlags;
-    local_d8.m_searchSpec.m_areaUsageFlags = param_3->m_areaUsageFlags;
-    local_d8.m_searchSpec.m_areaPenaltyFlags = param_3->m_areaPenaltyFlags;
-    local_d8.m_searchSpec.m_linkUsageFlags = param_3->m_linkUsageFlags;
-    local_d8.m_searchSpec.m_usePathSharingPenalty = param_3->m_usePathSharingPenalty;
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x1c);
+    PVar4 = pPVar13->m_pathQualityLevel;
+    local_d8.m_startPos.m_z = (pStartArea->m_pos).m_z;
+    local_d8.m_searchSpec.m_obstacleMode = pathSpec->m_obstacleMode;
+    local_d8.m_searchSpec.m_obstacleBlockageFlags = pathSpec->m_obstacleBlockageFlags;
+    local_d8.m_searchSpec.m_areaUsageFlags = pathSpec->m_areaUsageFlags;
+    local_d8.m_searchSpec.m_areaPenaltyFlags = pathSpec->m_areaPenaltyFlags;
+    local_d8.m_searchSpec.m_linkUsageFlags = pathSpec->m_linkUsageFlags;
+    local_d8.m_searchSpec.m_usePathSharingPenalty = pathSpec->m_usePathSharingPenalty;
     local_d8.m_searchSpec.m_pathSharingPenaltyFixedPoint =
-         (uint)(longlong)(param_3->m_pathSharingPenalty * 100.0);
-    local_d8.m_searchSpec.m_penaltyTable.m_mode = (param_3->m_penaltyTable).m_mode;
+         (uint)(longlong)(pathSpec->m_pathSharingPenalty * 100.0);
+    local_d8.m_searchSpec.m_penaltyTable.m_mode = (pathSpec->m_penaltyTable).m_mode;
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties[0] =
-         (param_3->m_penaltyTable).m_perFlagPenalties[0];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[0];
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties[1] =
-         (param_3->m_penaltyTable).m_perFlagPenalties[1];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[1];
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties[2] =
-         (param_3->m_penaltyTable).m_perFlagPenalties[2];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[2];
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties[3] =
-         (param_3->m_penaltyTable).m_perFlagPenalties[3];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[3];
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties._4_8_ =
-         *(undefined8 *)((param_3->m_penaltyTable).m_perFlagPenalties + 4);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 4);
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties._12_8_ =
-         *(undefined8 *)((param_3->m_penaltyTable).m_perFlagPenalties + 0xc);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0xc);
     local_d8.m_searchSpec.m_penaltyTable.m_perFlagPenalties._20_8_ =
-         *(undefined8 *)((param_3->m_penaltyTable).m_perFlagPenalties + 0x14);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x14);
     local_d8.m_pGoalArea = (Area *)0x0;
     local_d8.m_searchSpec.m_maxPathSharingPenaltyFixedPoint =
-         (uint)(longlong)(param_3->m_maxPathSharingPenalty * 100.0);
+         (uint)(longlong)(pathSpec->m_maxPathSharingPenalty * 100.0);
     local_d8.m_useHeuristic = false;
-    if (pPVar13->m_useImprovedPenaltySearch == false) {
+    if (pPlanner->m_useImprovedPenaltySearch == false) {
       local_d8.m_costCalcMode = (CostCalcMode)(PVar4 != PATH_STANDARD_QUALITY);
     }
     else {
       local_d8.m_costCalcMode = CCM_IMPROVED_PENALTY;
     }
-    local_d8.m_pStartArea = param_2;
+    local_d8.m_pStartArea = pStartArea;
     local_d8.m_goalPos._0_8_ = local_d8.m_startPos._0_8_;
     local_d8.m_goalPos.m_z = local_d8.m_startPos.m_z;
     local_d8.m_curSearchIndex = uVar12;
-    pTVar15 = PlannerInstance::GetTableOfASD(param_1->m_pPlannerInstance);
+    pTableOfASD = PlannerInstance::GetTableOfASD(pNavLayer->m_pPlannerInstance);
     local_108.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     local_108.m_data = (Node *)0x0;
     local_108.m_size = 0;
     local_108.m_cap = 0;
     Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_108,100);
     if (local_108.m_cap == local_108.m_size) {
-      iVar17 = local_108.m_cap * 2;
+      iVar15 = local_108.m_cap * 2;
       if (local_108.m_cap == 0) {
-        iVar17 = 1;
+        iVar15 = 1;
       }
-      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_108,iVar17);
-      pNVar16 = local_108.m_data + local_108.m_size;
+      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_108,iVar15);
+      pNVar14 = local_108.m_data + local_108.m_size;
       uVar1 = local_108.m_cap;
     }
     else {
-      pNVar16 = local_108.m_data + local_108.m_size;
+      pNVar14 = local_108.m_data + local_108.m_size;
       uVar1 = local_108.m_cap;
     }
-    if (pNVar16 != (Node *)0x0) {
-      pNVar16->m_elem = local_f0;
-      *(ulonglong *)&pNVar16->m_priority = CONCAT44(uStack_e4,uStack_e8);
+    if (pNVar14 != (Node *)0x0) {
+      pNVar14->m_elem = local_f0;
+      *(ulonglong *)&pNVar14->m_priority = CONCAT44(uStack_e4,uStack_e8);
     }
     local_108.m_size = local_108.m_size + 1;
     uStack_e8 = 0;
-    local_f0 = param_2;
+    local_f0 = pStartArea;
     if (uVar1 == local_108.m_size) {
-      iVar17 = uVar1 * 2;
+      iVar15 = uVar1 * 2;
       if (uVar1 == 0) {
-        iVar17 = 1;
+        iVar15 = 1;
       }
-      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_108,iVar17);
+      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_108,iVar15);
     }
-    iVar17 = local_res20;
-    pNVar16 = local_108.m_data + local_108.m_size;
-    if (pNVar16 != (Node *)0x0) {
-      pNVar16->m_elem = local_f0;
-      *(ulonglong *)&pNVar16->m_priority = CONCAT44(uStack_e4,uStack_e8);
+    iVar15 = local_res20;
+    pNVar14 = local_108.m_data + local_108.m_size;
+    if (pNVar14 != (Node *)0x0) {
+      pNVar14->m_elem = local_f0;
+      *(ulonglong *)&pNVar14->m_priority = CONCAT44(uStack_e4,uStack_e8);
     }
     uVar1 = local_108.m_size;
     while (uVar8 = uVar1 >> 1, uVar8 != 0) {
       if (local_108.m_data[uVar8].m_priority <= local_108.m_data[(int)uVar1].m_priority) break;
-      pNVar16 = local_108.m_data + uVar8;
-      uVar19 = pNVar16->m_priority;
-      uVar9 = *(undefined4 *)&pNVar16->field_0xc;
+      pNVar14 = local_108.m_data + uVar8;
+      uVar17 = pNVar14->m_priority;
+      uVar9 = *(undefined4 *)&pNVar14->field_0xc;
       pNVar2 = local_108.m_data + (int)uVar1;
       pAVar6 = pNVar2->m_elem;
       uVar10 = pNVar2->m_priority;
       uVar11 = *(undefined4 *)&pNVar2->field_0xc;
       pNVar2 = local_108.m_data + (int)uVar1;
-      pNVar2->m_elem = pNVar16->m_elem;
-      pNVar2->m_priority = uVar19;
+      pNVar2->m_elem = pNVar14->m_elem;
+      pNVar2->m_priority = uVar17;
       *(undefined4 *)&pNVar2->field_0xc = uVar9;
-      pNVar16 = local_108.m_data + uVar8;
-      pNVar16->m_elem = pAVar6;
-      pNVar16->m_priority = uVar10;
-      *(undefined4 *)&pNVar16->field_0xc = uVar11;
+      pNVar14 = local_108.m_data + uVar8;
+      pNVar14->m_elem = pAVar6;
+      pNVar14->m_priority = uVar10;
+      *(undefined4 *)&pNVar14->field_0xc = uVar11;
       uVar1 = uVar8;
     }
-    *(short *)&(param_2->m_flags).m_flags3 = (short)uVar12;
-    param_2->m_searchCost = 0;
-    param_2->m_pSearchParent = (Area *)0x0;
+    *(short *)&(pStartArea->m_flags).m_flags3 = (short)uVar12;
+    pStartArea->m_searchCost = 0;
+    pStartArea->m_pSearchParent = (Area *)0x0;
     local_108.m_size = local_108.m_size + 1;
-    while ((1 < local_108.m_size && (param_5->m_size < iVar17))) {
+    while ((1 < local_108.m_size && (floodFillAreasOut->m_size < iVar15))) {
       pAVar6 = local_108.m_data[1].m_elem;
       local_108.m_size = local_108.m_size - 1;
-      pNVar16 = local_108.m_data + local_108.m_size;
-      uVar12 = pNVar16->m_priority;
-      uVar9 = *(undefined4 *)&pNVar16->field_0xc;
-      local_108.m_data[1].m_elem = pNVar16->m_elem;
+      pNVar14 = local_108.m_data + local_108.m_size;
+      uVar12 = pNVar14->m_priority;
+      uVar9 = *(undefined4 *)&pNVar14->field_0xc;
+      local_108.m_data[1].m_elem = pNVar14->m_elem;
       local_108.m_data[1].m_priority = uVar12;
       *(undefined4 *)&local_108.m_data[1].field_0xc = uVar9;
       uVar12 = 1;
@@ -2797,53 +2817,53 @@ bfx::GetFloodFillAreas
         uVar8 = uVar12 * 2;
         uVar1 = uVar8 + 1;
         if ((uint)local_108.m_size <= uVar8) break;
-        uVar19 = uVar8;
+        uVar17 = uVar8;
         if ((uVar1 != local_108.m_size) &&
-           (uVar19 = uVar1,
+           (uVar17 = uVar1,
            local_108.m_data[(int)uVar8].m_priority < local_108.m_data[(int)uVar1].m_priority)) {
-          uVar19 = uVar8;
+          uVar17 = uVar8;
         }
-        if (uVar19 == 0xffffffff) break;
-        if (local_108.m_data[(int)uVar12].m_priority < local_108.m_data[(int)uVar19].m_priority)
+        if (uVar17 == 0xffffffff) break;
+        if (local_108.m_data[(int)uVar12].m_priority < local_108.m_data[(int)uVar17].m_priority)
         break;
-        pNVar16 = local_108.m_data + (int)uVar19;
-        uVar1 = pNVar16->m_priority;
-        uVar9 = *(undefined4 *)&pNVar16->field_0xc;
+        pNVar14 = local_108.m_data + (int)uVar17;
+        uVar1 = pNVar14->m_priority;
+        uVar9 = *(undefined4 *)&pNVar14->field_0xc;
         pNVar2 = local_108.m_data + (int)uVar12;
         pAVar7 = pNVar2->m_elem;
         uVar8 = pNVar2->m_priority;
         uVar11 = *(undefined4 *)&pNVar2->field_0xc;
         pNVar2 = local_108.m_data + (int)uVar12;
-        pNVar2->m_elem = pNVar16->m_elem;
+        pNVar2->m_elem = pNVar14->m_elem;
         pNVar2->m_priority = uVar1;
         *(undefined4 *)&pNVar2->field_0xc = uVar9;
-        pNVar16 = local_108.m_data + (int)uVar19;
-        pNVar16->m_elem = pAVar7;
-        pNVar16->m_priority = uVar8;
-        *(undefined4 *)&pNVar16->field_0xc = uVar11;
-        uVar12 = uVar19;
+        pNVar14 = local_108.m_data + (int)uVar17;
+        pNVar14->m_elem = pAVar7;
+        pNVar14->m_priority = uVar8;
+        *(undefined4 *)&pNVar14->field_0xc = uVar11;
+        uVar12 = uVar17;
       }
-      iVar18 = param_5->m_size;
-      iVar5 = param_5->m_cap;
-      if (iVar5 == iVar18) {
-        iVar18 = iVar5 * 2;
+      iVar16 = floodFillAreasOut->m_size;
+      iVar5 = floodFillAreasOut->m_cap;
+      if (iVar5 == iVar16) {
+        iVar16 = iVar5 * 2;
         if (iVar5 == 0) {
-          iVar18 = 1;
+          iVar16 = 1;
         }
-        Array<bfx::Area_*>::expand_cap(param_5,iVar18);
-        iVar18 = param_5->m_size;
+        Array<bfx::Area_*>::expand_cap(floodFillAreasOut,iVar16);
+        iVar16 = floodFillAreasOut->m_size;
       }
-      if (param_5->m_data + iVar18 != (Area **)0x0) {
-        param_5->m_data[iVar18] = pAVar6;
+      if (floodFillAreasOut->m_data + iVar16 != (Area **)0x0) {
+        floodFillAreasOut->m_data[iVar16] = pAVar6;
       }
-      param_5->m_size = param_5->m_size + 1;
+      floodFillAreasOut->m_size = floodFillAreasOut->m_size + 1;
       if (PVar4 == PATH_STANDARD_QUALITY) {
         ExpandNode<0>(pAVar6,&pAVar6->m_pos,&local_d8,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_108,pTVar15);
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_108,pTableOfASD);
       }
       else {
         ExpandNode<1>(pAVar6,&pAVar6->m_pos,&local_d8,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_108,pTVar15);
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_108,pTableOfASD);
       }
     }
     Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::
@@ -2858,7 +2878,7 @@ bfx::GetFloodFillAreas
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::push_back
-          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,Node *param_1)
+          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,Node *val)
 
 {
   int iVar1;
@@ -2866,18 +2886,18 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::push_back
   uint uVar3;
   undefined4 uVar4;
   Node *pNVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pAVar2 = param_1->m_elem;
-    uVar3 = param_1->m_priority;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pAVar2 = val->m_elem;
+    uVar3 = val->m_priority;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
       pNVar5->m_elem = pAVar2;
@@ -2890,9 +2910,9 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::push_back
   else {
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
-      uVar3 = param_1->m_priority;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pNVar5->m_elem = param_1->m_elem;
+      uVar3 = val->m_priority;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pNVar5->m_elem = val->m_elem;
       pNVar5->m_priority = uVar3;
       *(undefined4 *)&pNVar5->field_0xc = uVar4;
     }
@@ -2909,7 +2929,7 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::push_back
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::reserve
-          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2919,9 +2939,9 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::reserve
   Node *pNVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pNVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pNVar4 = pNVar3;
@@ -2951,7 +2971,7 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pNVar3;
     return;
   }
@@ -2963,34 +2983,34 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::reserve
 
 float __cdecl
 bfx::CalcCostToGoalArea
-          (Vec3 *param_1,Area *param_2,Vec3 *param_3,Area *param_4,SearchSpec *param_5,
-          TableOfSearchData<bfx::AreaSearchData> *param_6)
+          (Vec3 *startPos,Area *pStartArea,Vec3 *goalPos,Area *pGoalArea,SearchSpec *searchSpec,
+          TableOfSearchData<bfx::AreaSearchData> *pTableOfASD)
 
 {
-  Area *pAVar1;
-  uint uVar2;
+  Area *pArea;
+  uint uVar1;
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  if (param_4 == param_2) {
-    fVar6 = param_3->m_x - param_1->m_x;
-    fVar4 = param_3->m_z - param_1->m_z;
-    fVar3 = param_3->m_y - param_1->m_y;
-    uVar2 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(param_4,param_5);
-    fVar6 = (float)uVar2 * SQRT(fVar6 * fVar6 + fVar3 * fVar3 + fVar4 * fVar4);
+  if (pGoalArea == pStartArea) {
+    fVar5 = goalPos->m_x - startPos->m_x;
+    fVar3 = goalPos->m_z - startPos->m_z;
+    fVar2 = goalPos->m_y - startPos->m_y;
+    uVar1 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pGoalArea,searchSpec);
+    fVar5 = (float)uVar1 * SQRT(fVar5 * fVar5 + fVar2 * fVar2 + fVar3 * fVar3);
   }
   else {
-    pAVar1 = param_4->m_pSearchParent;
-    fVar4 = param_3->m_y - (pAVar1->m_pos).m_y;
-    fVar6 = (float)pAVar1->m_searchCost / param_5->m_fixedPointCostScale;
-    fVar3 = param_3->m_x - (pAVar1->m_pos).m_x;
-    fVar5 = param_3->m_z - (pAVar1->m_pos).m_z;
-    uVar2 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar1,param_5);
-    fVar6 = (float)uVar2 * SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5) + fVar6;
+    pArea = pGoalArea->m_pSearchParent;
+    fVar3 = goalPos->m_y - (pArea->m_pos).m_y;
+    fVar5 = (float)pArea->m_searchCost / searchSpec->m_fixedPointCostScale;
+    fVar2 = goalPos->m_x - (pArea->m_pos).m_x;
+    fVar4 = goalPos->m_z - (pArea->m_pos).m_z;
+    uVar1 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pArea,searchSpec);
+    fVar5 = (float)uVar1 * SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4) + fVar5;
   }
-  return fVar6;
+  return fVar5;
 }
 
 
@@ -3001,8 +3021,8 @@ bfx::CalcCostToGoalArea
 
 void __cdecl
 bfx::SearchToMultipleGoals
-          (NavLayer *param_1,Vec3 *param_2,Area *param_3,PathSpec *param_4,MultiPathSpec *param_5,
-          Array<bfx::MPathGoalData> *param_6)
+          (NavLayer *pNavLayer,Vec3 *startPos,Area *pStartArea,PathSpec *pathSpec,
+          MultiPathSpec *multiPathSpec,Array<bfx::MPathGoalData> *goals)
 
 {
   uint uVar1;
@@ -3015,233 +3035,233 @@ bfx::SearchToMultipleGoals
   undefined4 uVar8;
   undefined4 uVar9;
   PathQualityLevel PVar10;
+  uint curSearchIndex;
   uint uVar11;
   uint uVar12;
-  uint uVar13;
-  Planner *pPVar14;
-  Planner *pPVar15;
-  Node *pNVar16;
-  TableOfSearchData<bfx::AreaSearchData> *pTVar17;
-  uint uVar18;
-  longlong lVar19;
-  int iVar20;
+  Planner *pPlanner;
+  Planner *pPVar13;
+  Node *pNVar14;
+  TableOfSearchData<bfx::AreaSearchData> *pTableOfASD;
+  uint uVar15;
+  longlong lVar16;
+  int iVar17;
+  int iVar18;
+  int iVar19;
+  MPathGoalData *pMVar20;
   int iVar21;
-  int iVar22;
-  MPathGoalData *pMVar23;
-  int iVar24;
-  longlong lVar25;
+  longlong lVar22;
+  float fVar23;
+  float fVar24;
+  float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
   Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node> local_140;
   PathQualityLevel local_128;
   SearchIndexOb local_120;
   undefined8 uStack_118;
   CoreSearchData local_108;
   
-  if (param_3 != (Area *)0x0) {
-    pPVar14 = NavLayer::GetPlanner(param_1);
-    SearchIndexOb::SearchIndexOb(&local_120,pPVar14);
-    uVar11 = SearchIndexOb::GetSearchIndex(&local_120);
-    fVar29 = param_4->m_maxSearchDist;
-    uVar12 = 0xffffffff;
-    fVar26 = 1000.0 / g_pCurInstance->m_pSystemParams->m_scaleDist;
-    if (((fVar29 < 3.4028235e+38 / fVar26) && (0.0 < fVar29)) && (fVar29 * fVar26 < 4.2949673e+09))
+  if (pStartArea != (Area *)0x0) {
+    pPlanner = NavLayer::GetPlanner(pNavLayer);
+    SearchIndexOb::SearchIndexOb(&local_120,pPlanner);
+    curSearchIndex = SearchIndexOb::GetSearchIndex(&local_120);
+    fVar26 = pathSpec->m_maxSearchDist;
+    uVar11 = 0xffffffff;
+    fVar23 = 1000.0 / g_pCurInstance->m_pSystemParams->m_scaleDist;
+    if (((fVar26 < 3.4028235e+38 / fVar23) && (0.0 < fVar26)) && (fVar26 * fVar23 < 4.2949673e+09))
     {
-      uVar12 = (uint)(longlong)(fVar29 * fVar26);
+      uVar11 = (uint)(longlong)(fVar26 * fVar23);
     }
-    pPVar15 = NavLayer::GetPlanner(param_1);
-    local_128 = pPVar15->m_pathQualityLevel;
+    pPVar13 = NavLayer::GetPlanner(pNavLayer);
+    local_128 = pPVar13->m_pathQualityLevel;
     local_140.m_data = (Node *)0x0;
     local_140.m_size = 0;
     local_140.m_cap = 0;
     local_140.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_140,100);
     if (local_140.m_cap == local_140.m_size) {
-      iVar21 = local_140.m_cap * 2;
+      iVar18 = local_140.m_cap * 2;
       if (local_140.m_cap == 0) {
-        iVar21 = 1;
+        iVar18 = 1;
       }
-      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_140,iVar21);
+      Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::expand_cap(&local_140,iVar18);
     }
-    pNVar16 = local_140.m_data + local_140.m_size;
-    if (pNVar16 != (Node *)0x0) {
-      pNVar16->m_elem = (Area *)local_120.m_pPlanner;
-      *(undefined8 *)&pNVar16->m_priority = uStack_118;
+    pNVar14 = local_140.m_data + local_140.m_size;
+    if (pNVar14 != (Node *)0x0) {
+      pNVar14->m_elem = (Area *)local_120.m_pPlanner;
+      *(undefined8 *)&pNVar14->m_priority = uStack_118;
     }
     local_140.m_size = local_140.m_size + 1;
-    pTVar17 = PlannerInstance::GetTableOfASD(param_1->m_pPlannerInstance);
+    pTableOfASD = PlannerInstance::GetTableOfASD(pNavLayer->m_pPlannerInstance);
     PVar10 = local_128;
-    *(short *)&(param_3->m_flags).m_flags3 = (short)uVar11;
-    iVar21 = 0;
-    iVar20 = 0;
-    param_3->m_searchCost = 0;
-    param_3->m_pSearchParent = (Area *)0x0;
+    *(short *)&(pStartArea->m_flags).m_flags3 = (short)curSearchIndex;
+    iVar18 = 0;
+    iVar17 = 0;
+    pStartArea->m_searchCost = 0;
+    pStartArea->m_pSearchParent = (Area *)0x0;
     local_108.m_searchSpec.m_penaltyTable._32_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x1c);
-    local_108.m_startPos.m_x = param_2->m_x;
-    local_108.m_startPos.m_y = param_2->m_y;
-    local_108.m_startPos.m_z = param_2->m_z;
-    local_108.m_searchSpec.m_obstacleMode = param_4->m_obstacleMode;
-    local_108.m_searchSpec.m_obstacleBlockageFlags = param_4->m_obstacleBlockageFlags;
-    local_108.m_searchSpec.m_areaUsageFlags = param_4->m_areaUsageFlags;
-    local_108.m_searchSpec.m_areaPenaltyFlags = param_4->m_areaPenaltyFlags;
-    local_108.m_searchSpec.m_linkUsageFlags = param_4->m_linkUsageFlags;
-    local_108.m_goalPos.m_x = (param_3->m_pos).m_x;
-    local_108.m_goalPos.m_y = (param_3->m_pos).m_y;
-    local_108.m_searchSpec.m_usePathSharingPenalty = param_4->m_usePathSharingPenalty;
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x1c);
+    local_108.m_startPos.m_x = startPos->m_x;
+    local_108.m_startPos.m_y = startPos->m_y;
+    local_108.m_startPos.m_z = startPos->m_z;
+    local_108.m_searchSpec.m_obstacleMode = pathSpec->m_obstacleMode;
+    local_108.m_searchSpec.m_obstacleBlockageFlags = pathSpec->m_obstacleBlockageFlags;
+    local_108.m_searchSpec.m_areaUsageFlags = pathSpec->m_areaUsageFlags;
+    local_108.m_searchSpec.m_areaPenaltyFlags = pathSpec->m_areaPenaltyFlags;
+    local_108.m_searchSpec.m_linkUsageFlags = pathSpec->m_linkUsageFlags;
+    local_108.m_goalPos.m_x = (pStartArea->m_pos).m_x;
+    local_108.m_goalPos.m_y = (pStartArea->m_pos).m_y;
+    local_108.m_searchSpec.m_usePathSharingPenalty = pathSpec->m_usePathSharingPenalty;
     local_108.m_searchSpec.m_pathSharingPenaltyFixedPoint =
-         (uint)(longlong)(param_4->m_pathSharingPenalty * 100.0);
-    local_108.m_searchSpec.m_penaltyTable.m_mode = (param_4->m_penaltyTable).m_mode;
+         (uint)(longlong)(pathSpec->m_pathSharingPenalty * 100.0);
+    local_108.m_searchSpec.m_penaltyTable.m_mode = (pathSpec->m_penaltyTable).m_mode;
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties[0] =
-         (param_4->m_penaltyTable).m_perFlagPenalties[0];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[0];
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties[1] =
-         (param_4->m_penaltyTable).m_perFlagPenalties[1];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[1];
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties[2] =
-         (param_4->m_penaltyTable).m_perFlagPenalties[2];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[2];
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties[3] =
-         (param_4->m_penaltyTable).m_perFlagPenalties[3];
+         (pathSpec->m_penaltyTable).m_perFlagPenalties[3];
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties._4_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 4);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 4);
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties._12_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0xc);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0xc);
     local_108.m_searchSpec.m_penaltyTable.m_perFlagPenalties._20_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x14);
-    local_108.m_goalPos.m_z = (param_3->m_pos).m_z;
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x14);
+    local_108.m_goalPos.m_z = (pStartArea->m_pos).m_z;
     local_108.m_pGoalArea = (Area *)0x0;
     local_108.m_searchSpec.m_maxPathSharingPenaltyFixedPoint =
-         (uint)(longlong)(param_4->m_maxPathSharingPenalty * 100.0);
+         (uint)(longlong)(pathSpec->m_maxPathSharingPenalty * 100.0);
     local_108.m_useHeuristic = false;
-    if (pPVar14->m_useImprovedPenaltySearch == false) {
+    if (pPlanner->m_useImprovedPenaltySearch == false) {
       local_108.m_costCalcMode = (CostCalcMode)(local_128 != PATH_STANDARD_QUALITY);
     }
     else {
       local_108.m_costCalcMode = CCM_IMPROVED_PENALTY;
     }
-    local_108.m_pStartArea = param_3;
-    local_108.m_curSearchIndex = uVar11;
-    local_108.m_searchSpec.m_fixedPointCostScale = fVar26;
-    local_108.m_maxScaledPathCost = uVar12;
-    ExpandNode<2>(param_3,param_2,&local_108,(BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,
-                  pTVar17);
-    iVar24 = iVar21;
-    iVar22 = iVar21;
-    if (0 < param_6->m_size) {
+    local_108.m_pStartArea = pStartArea;
+    local_108.m_curSearchIndex = curSearchIndex;
+    local_108.m_searchSpec.m_fixedPointCostScale = fVar23;
+    local_108.m_maxScaledPathCost = uVar11;
+    ExpandNode<2>(pStartArea,startPos,&local_108,(BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,
+                  pTableOfASD);
+    iVar21 = iVar18;
+    iVar19 = iVar18;
+    if (0 < goals->m_size) {
       do {
-        pAVar4 = param_6->m_data[iVar24].m_pArea;
-        uVar12 = (pAVar4->m_flags).m_flags3;
-        iVar20 = iVar22 + 1;
-        if ((uVar12 >> 0x1e & 1) != 0) {
-          iVar20 = iVar22;
+        pAVar4 = goals->m_data[iVar21].m_pArea;
+        uVar11 = (pAVar4->m_flags).m_flags3;
+        iVar17 = iVar19 + 1;
+        if ((uVar11 >> 0x1e & 1) != 0) {
+          iVar17 = iVar19;
         }
-        iVar24 = iVar24 + 1;
-        (pAVar4->m_flags).m_flags3 = uVar12 | 0x40000000;
-        iVar22 = iVar20;
-      } while (iVar24 < param_6->m_size);
+        iVar21 = iVar21 + 1;
+        (pAVar4->m_flags).m_flags3 = uVar11 | 0x40000000;
+        iVar19 = iVar17;
+      } while (iVar21 < goals->m_size);
     }
-    fVar29 = local_108.m_searchSpec.m_fixedPointCostScale;
-    while (local_108.m_searchSpec.m_fixedPointCostScale = fVar29, 1 < local_140.m_size) {
-      uVar12 = local_140.m_size - 1;
-      local_140.m_size = uVar12;
+    fVar26 = local_108.m_searchSpec.m_fixedPointCostScale;
+    while (local_108.m_searchSpec.m_fixedPointCostScale = fVar26, 1 < local_140.m_size) {
+      uVar11 = local_140.m_size - 1;
+      local_140.m_size = uVar11;
       pAVar4 = local_140.m_data[1].m_elem;
-      pNVar16 = local_140.m_data + (int)uVar12;
-      uVar13 = pNVar16->m_priority;
-      uVar8 = *(undefined4 *)&pNVar16->field_0xc;
-      local_140.m_data[1].m_elem = pNVar16->m_elem;
-      local_140.m_data[1].m_priority = uVar13;
+      pNVar14 = local_140.m_data + (int)uVar11;
+      uVar12 = pNVar14->m_priority;
+      uVar8 = *(undefined4 *)&pNVar14->field_0xc;
+      local_140.m_data[1].m_elem = pNVar14->m_elem;
+      local_140.m_data[1].m_priority = uVar12;
       *(undefined4 *)&local_140.m_data[1].field_0xc = uVar8;
-      uVar13 = 1;
+      uVar12 = 1;
       while( true ) {
-        uVar7 = uVar13 * 2;
+        uVar7 = uVar12 * 2;
         uVar1 = uVar7 + 1;
-        if (uVar12 <= uVar7) break;
-        uVar18 = uVar7;
-        if ((uVar1 != uVar12) &&
-           (uVar18 = uVar1,
+        if (uVar11 <= uVar7) break;
+        uVar15 = uVar7;
+        if ((uVar1 != uVar11) &&
+           (uVar15 = uVar1,
            local_140.m_data[(int)uVar7].m_priority < local_140.m_data[(int)uVar1].m_priority)) {
-          uVar18 = uVar7;
+          uVar15 = uVar7;
         }
-        if (uVar18 == 0xffffffff) break;
-        if (local_140.m_data[(int)uVar13].m_priority < local_140.m_data[(int)uVar18].m_priority)
+        if (uVar15 == 0xffffffff) break;
+        if (local_140.m_data[(int)uVar12].m_priority < local_140.m_data[(int)uVar15].m_priority)
         break;
-        pNVar16 = local_140.m_data + (int)uVar18;
-        uVar1 = pNVar16->m_priority;
-        uVar8 = *(undefined4 *)&pNVar16->field_0xc;
-        pNVar3 = local_140.m_data + (int)uVar13;
+        pNVar14 = local_140.m_data + (int)uVar15;
+        uVar1 = pNVar14->m_priority;
+        uVar8 = *(undefined4 *)&pNVar14->field_0xc;
+        pNVar3 = local_140.m_data + (int)uVar12;
         pAVar6 = pNVar3->m_elem;
         uVar7 = pNVar3->m_priority;
         uVar9 = *(undefined4 *)&pNVar3->field_0xc;
-        pNVar3 = local_140.m_data + (int)uVar13;
-        pNVar3->m_elem = pNVar16->m_elem;
+        pNVar3 = local_140.m_data + (int)uVar12;
+        pNVar3->m_elem = pNVar14->m_elem;
         pNVar3->m_priority = uVar1;
         *(undefined4 *)&pNVar3->field_0xc = uVar8;
-        pNVar16 = local_140.m_data + (int)uVar18;
-        pNVar16->m_elem = pAVar6;
-        pNVar16->m_priority = uVar7;
-        *(undefined4 *)&pNVar16->field_0xc = uVar9;
-        uVar13 = uVar18;
+        pNVar14 = local_140.m_data + (int)uVar15;
+        pNVar14->m_elem = pAVar6;
+        pNVar14->m_priority = uVar7;
+        *(undefined4 *)&pNVar14->field_0xc = uVar9;
+        uVar12 = uVar15;
       }
-      if ((((pAVar4->m_flags).m_flags3 >> 0x1e & 1) != 0) && (iVar21 = iVar21 + 1, iVar21 == iVar20)
+      if ((((pAVar4->m_flags).m_flags3 >> 0x1e & 1) != 0) && (iVar18 = iVar18 + 1, iVar18 == iVar17)
          ) break;
       if (PVar10 == PATH_STANDARD_QUALITY) {
         ExpandNode<0>(pAVar4,&pAVar4->m_pos,&local_108,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,pTVar17);
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,pTableOfASD);
       }
       else {
         ExpandNode<1>(pAVar4,&pAVar4->m_pos,&local_108,
-                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,pTVar17);
+                      (BinaryHeap<bfx::Area_*,unsigned_int> *)&local_140,pTableOfASD);
       }
-      fVar29 = local_108.m_searchSpec.m_fixedPointCostScale;
+      fVar26 = local_108.m_searchSpec.m_fixedPointCostScale;
     }
-    iVar21 = 0;
-    if (0 < param_6->m_size) {
+    iVar18 = 0;
+    if (0 < goals->m_size) {
       do {
-        pMVar23 = param_6->m_data + iVar21;
-        pAVar4 = pMVar23->m_pArea;
-        if ((ushort)(pAVar4->m_flags).m_flags3 == uVar11) {
-          pMVar23->m_reached = true;
-          fVar26 = (pMVar23->m_goalPos).m_x;
-          fVar27 = (pMVar23->m_goalPos).m_y;
-          if (pAVar4 == param_3) {
-            fVar26 = fVar26 - param_2->m_x;
-            fVar28 = (pMVar23->m_goalPos).m_z - param_2->m_z;
-            fVar27 = fVar27 - param_2->m_y;
-            uVar12 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar4,&local_108.m_searchSpec);
-            fVar26 = (float)uVar12 * SQRT(fVar27 * fVar27 + fVar26 * fVar26 + fVar28 * fVar28);
+        pMVar20 = goals->m_data + iVar18;
+        pAVar4 = pMVar20->m_pArea;
+        if ((ushort)(pAVar4->m_flags).m_flags3 == curSearchIndex) {
+          pMVar20->m_reached = true;
+          fVar23 = (pMVar20->m_goalPos).m_x;
+          fVar24 = (pMVar20->m_goalPos).m_y;
+          if (pAVar4 == pStartArea) {
+            fVar23 = fVar23 - startPos->m_x;
+            fVar25 = (pMVar20->m_goalPos).m_z - startPos->m_z;
+            fVar24 = fVar24 - startPos->m_y;
+            uVar11 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar4,&local_108.m_searchSpec);
+            fVar23 = (float)uVar11 * SQRT(fVar24 * fVar24 + fVar23 * fVar23 + fVar25 * fVar25);
           }
           else {
             pAVar6 = pAVar4->m_pSearchParent;
-            fVar26 = fVar26 - (pAVar6->m_pos).m_x;
-            fVar28 = (pMVar23->m_goalPos).m_z - (pAVar6->m_pos).m_z;
-            uVar12 = pAVar6->m_searchCost;
-            fVar27 = fVar27 - (pAVar6->m_pos).m_y;
-            uVar13 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar6,&local_108.m_searchSpec);
-            fVar26 = (float)uVar13 * SQRT(fVar27 * fVar27 + fVar26 * fVar26 + fVar28 * fVar28) +
-                     (float)uVar12 / fVar29;
+            fVar23 = fVar23 - (pAVar6->m_pos).m_x;
+            fVar25 = (pMVar20->m_goalPos).m_z - (pAVar6->m_pos).m_z;
+            uVar11 = pAVar6->m_searchCost;
+            fVar24 = fVar24 - (pAVar6->m_pos).m_y;
+            uVar12 = GetPenaltyForObstacleAndArea<bfx::SearchSpec>(pAVar6,&local_108.m_searchSpec);
+            fVar23 = (float)uVar12 * SQRT(fVar24 * fVar24 + fVar23 * fVar23 + fVar25 * fVar25) +
+                     (float)uVar11 / fVar26;
           }
-          pMVar23->m_approxPathCost = fVar26;
-          if (param_5->m_generatePaths != false) {
-            ExtractPath(param_3,pMVar23->m_pArea,uVar11,pTVar17,&pMVar23->m_areas);
-            iVar20 = (pMVar23->m_areas).m_size;
-            lVar25 = 0;
-            iVar24 = (iVar20 + -2) / 2;
-            if (-1 < iVar24) {
+          pMVar20->m_approxPathCost = fVar23;
+          if (multiPathSpec->m_generatePaths != false) {
+            ExtractPath(pStartArea,pMVar20->m_pArea,curSearchIndex,pTableOfASD,&pMVar20->m_areas);
+            iVar17 = (pMVar20->m_areas).m_size;
+            lVar22 = 0;
+            iVar21 = (iVar17 + -2) / 2;
+            if (-1 < iVar21) {
               do {
-                ppAVar5 = (pMVar23->m_areas).m_data;
-                lVar19 = ((longlong)iVar20 + -1) - lVar25;
-                pAVar6 = ppAVar5[lVar25];
-                ppAVar5[lVar25] = ppAVar5[lVar19];
-                lVar25 = lVar25 + 1;
-                ppAVar5[lVar19] = pAVar6;
-              } while (lVar25 <= iVar24);
+                ppAVar5 = (pMVar20->m_areas).m_data;
+                lVar16 = ((longlong)iVar17 + -1) - lVar22;
+                pAVar6 = ppAVar5[lVar22];
+                ppAVar5[lVar22] = ppAVar5[lVar16];
+                lVar22 = lVar22 + 1;
+                ppAVar5[lVar16] = pAVar6;
+              } while (lVar22 <= iVar21);
             }
           }
         }
         puVar2 = &(pAVar4->m_flags).m_flags3;
         *puVar2 = *puVar2 & 0xbfffffff;
-        iVar21 = iVar21 + 1;
-      } while (iVar21 < param_6->m_size);
+        iVar18 = iVar18 + 1;
+      } while (iVar18 < goals->m_size);
     }
     Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::
     ~Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>(&local_140);
@@ -3280,11 +3300,10 @@ bfx::Array<bfx::BinaryHeap<bfx::Area_*,unsigned_int>::Node>::FreeData
 
 // 142A6D930  IsStaticPenaltyAffected<bfx::SearchSpec>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxareas.h:819)
 
-bool __cdecl bfx::IsStaticPenaltyAffected<bfx::SearchSpec>(Area *param_1,SearchSpec *param_2)
+bool __cdecl bfx::IsStaticPenaltyAffected<bfx::SearchSpec>(Area *pArea,SearchSpec *spec)
 
 {
-  if ((param_1->m_usageFlags != 0) && ((param_2->m_areaPenaltyFlags & param_1->m_usageFlags) == 0))
-  {
+  if ((pArea->m_usageFlags != 0) && ((spec->m_areaPenaltyFlags & pArea->m_usageFlags) == 0)) {
     return false;
   }
   return true;
@@ -3293,34 +3312,34 @@ bool __cdecl bfx::IsStaticPenaltyAffected<bfx::SearchSpec>(Area *param_1,SearchS
 
 // 142A6D8C0  IsObstacleAffected<bfx::SearchSpec>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxareas.h:820)
 
-bool __cdecl bfx::IsObstacleAffected<bfx::SearchSpec>(Area *param_1,SearchSpec *param_2)
+bool __cdecl bfx::IsObstacleAffected<bfx::SearchSpec>(Area *pArea,SearchSpec *spec)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1->m_flags).m_flags4 & param_2->m_obstacleBlockageFlags;
-  if (param_2->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+  uVar1 = (pArea->m_flags).m_flags4 & spec->m_obstacleBlockageFlags;
+  if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
     return uVar1 != 0;
   }
-  return uVar1 == param_2->m_obstacleBlockageFlags;
+  return uVar1 == spec->m_obstacleBlockageFlags;
 }
 
 
 // 142A6D8F0  IsObstacleBlocked<bfx::SearchSpec>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxareas.h:821)
 
-bool __cdecl bfx::IsObstacleBlocked<bfx::SearchSpec>(Area *param_1,SearchSpec *param_2)
+bool __cdecl bfx::IsObstacleBlocked<bfx::SearchSpec>(Area *pArea,SearchSpec *spec)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (((param_1->m_flags).m_flags1 >> 0x1d & 1) != 0) {
-    uVar1 = (param_1->m_flags).m_flags4 & param_2->m_obstacleBlockageFlags;
-    if (param_2->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+  if (((pArea->m_flags).m_flags1 >> 0x1d & 1) != 0) {
+    uVar1 = (pArea->m_flags).m_flags4 & spec->m_obstacleBlockageFlags;
+    if (spec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
       bVar2 = uVar1 != 0;
     }
     else {
-      bVar2 = uVar1 == param_2->m_obstacleBlockageFlags;
+      bVar2 = uVar1 == spec->m_obstacleBlockageFlags;
     }
     if (bVar2) {
       return true;
@@ -3333,26 +3352,26 @@ bool __cdecl bfx::IsObstacleBlocked<bfx::SearchSpec>(Area *param_1,SearchSpec *p
 // 142A6D7F0  GetPenaltyForObstacleAndArea_Baseline<bfx::SearchSpec>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxareas.h:925)
 
 uint __cdecl
-bfx::GetPenaltyForObstacleAndArea_Baseline<bfx::SearchSpec>(Area *param_1,SearchSpec *param_2)
+bfx::GetPenaltyForObstacleAndArea_Baseline<bfx::SearchSpec>(Area *pArea,SearchSpec *searchSpec)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  uVar1 = (param_1->m_flags).m_flags2;
+  uVar1 = (pArea->m_flags).m_flags2;
   if ((uVar1 & 0xe0000) != 0) {
-    uVar2 = (param_1->m_flags).m_flags4 & param_2->m_obstacleBlockageFlags;
-    if (param_2->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+    uVar2 = (pArea->m_flags).m_flags4 & searchSpec->m_obstacleBlockageFlags;
+    if (searchSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
       bVar3 = uVar2 != 0;
     }
     else {
-      bVar3 = uVar2 == param_2->m_obstacleBlockageFlags;
+      bVar3 = uVar2 == searchSpec->m_obstacleBlockageFlags;
     }
-    if ((bVar3) || (((param_1->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
+    if ((bVar3) || (((pArea->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
       if (((uVar1 & 0xe00000) != 0) &&
-         ((param_1->m_usageFlags == 0 ||
-          ((param_2->m_areaPenaltyFlags & param_1->m_usageFlags) != 0)))) {
+         ((pArea->m_usageFlags == 0 || ((searchSpec->m_areaPenaltyFlags & pArea->m_usageFlags) != 0)
+          ))) {
         uVar2 = uVar1 >> 0x10;
         if (((byte)(uVar1 >> 0x10) & 0xf) < ((byte)(uVar1 >> 0x14) & 0xf)) {
           uVar2 = uVar1 >> 0x14;
@@ -3363,7 +3382,7 @@ bfx::GetPenaltyForObstacleAndArea_Baseline<bfx::SearchSpec>(Area *param_1,Search
     }
   }
   if (((uVar1 & 0xe00000) != 0) &&
-     ((param_1->m_usageFlags == 0 || ((param_2->m_areaPenaltyFlags & param_1->m_usageFlags) != 0))))
+     ((pArea->m_usageFlags == 0 || ((searchSpec->m_areaPenaltyFlags & pArea->m_usageFlags) != 0))))
   {
     return uVar1 >> 0x14 & 0xf;
   }

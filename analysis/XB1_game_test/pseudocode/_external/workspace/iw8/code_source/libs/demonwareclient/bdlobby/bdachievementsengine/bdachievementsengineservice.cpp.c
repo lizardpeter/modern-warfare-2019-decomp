@@ -35,12 +35,12 @@ bdStructFixedSizeString<4096>::bdStructFixedSizeString<4096>(bdStructFixedSizeSt
 // 1435EA1C0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<4096> * __thiscall
-bdStructFixedSizeString<4096>::operator=(bdStructFixedSizeString<4096> *this,char *param_1)
+bdStructFixedSizeString<4096>::operator=(bdStructFixedSizeString<4096> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x1001);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x1001);
   if (0x1000 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -71,7 +71,8 @@ void __cdecl `dynamic_initializer_for_'bdAchievementsEngineService::m_errorMap__
 
 bdAchievementsEngineService * __thiscall
 bdAchievementsEngineService::bdAchievementsEngineService
-          (bdAchievementsEngineService *this,bdRemoteTaskManager *param_1,bdAuthInfo *param_2)
+          (bdAchievementsEngineService *this,bdRemoteTaskManager *remoteTaskManager,
+          bdAuthInfo *authInfo)
 
 {
   bdStructFixedSizeString<4096> *_Dst;
@@ -80,8 +81,8 @@ bdAchievementsEngineService::bdAchievementsEngineService
   size_t _Size;
   ulonglong uVar3;
   
-  this->m_remoteTaskManager = param_1;
-  this->m_authInfo = param_2;
+  this->m_remoteTaskManager = remoteTaskManager;
+  this->m_authInfo = authInfo;
   bdRESTResponse::bdRESTResponse((bdRESTResponse *)&this->m_responseDummy);
   *(undefined ***)&(this->m_responseDummy).field_0x0 = &bdAchievementsEngineRestResponse::_vftable_;
   bdReportEventsResponse::bdReportEventsResponse(&this->m_reportEventsResponse);
@@ -115,7 +116,7 @@ bdAchievementsEngineService::bdAchievementsEngineService
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::reportEvents
-          (bdAchievementsEngineService *this,bdReportEventsRequest *param_1)
+          (bdAchievementsEngineService *this,bdReportEventsRequest *request)
 
 {
   bdReportEventsRequest *in_R8;
@@ -133,14 +134,14 @@ bdAchievementsEngineService::reportEvents
                  (this->m_abTestingToken).m_buffer);
     }
     bdRemoteTaskManager::startRESTTask
-              (this->m_remoteTaskManager,(bdRESTRequest *)param_1,
+              (this->m_remoteTaskManager,(bdRESTRequest *)request,
                (bdRESTResponse *)&in_R8->field_0x10);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
   }
-  startTask(this,(uchar)param_1,
+  startTask(this,(uchar)request,
             (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)in_R8 >> 8),1),
             (bdStructBufferSerializable *)in_R8);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -150,15 +151,15 @@ bdAchievementsEngineService::reportEvents
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::reportUserEvents
-          (bdAchievementsEngineService *this,bdReportUserEventsRequest *param_1,
-          bdReportUserEventsResponse *param_2)
+          (bdAchievementsEngineService *this,bdReportUserEventsRequest *request,
+          bdReportUserEventsResponse *response)
 
 {
   longlong *this_00;
   longlong in_R9;
   
   if (this->m_restRequestsEnabled != false) {
-    this_00 = &param_2->_padding_;
+    this_00 = &response->_padding_;
     bdAchievementsEngineRestRequest::setTitleID
               ((bdAchievementsEngineRestRequest *)this_00,this->m_authInfo->m_titleID);
     bdAchievementsEngineRestRequest::setClientID
@@ -174,13 +175,13 @@ bdAchievementsEngineService::reportUserEvents
                    "You cannot get the result of reporting events without a response object.");
     }
     bdRemoteTaskManager::startRESTTask
-              (this->m_remoteTaskManager,(bdRESTRequest *)param_1,(bdRESTResponse *)this_00);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+              (this->m_remoteTaskManager,(bdRESTRequest *)request,(bdRESTResponse *)this_00);
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
   }
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),2),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),2),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -195,13 +196,12 @@ char * __thiscall bdStructFixedSizeString<4096>::getBuffer(bdStructFixedSizeStri
 
 // 1435EA370  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall
-bdStructFixedSizeString<4096>::copy(bdStructFixedSizeString<4096> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<4096>::copy(bdStructFixedSizeString<4096> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x1001);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x1001);
   if (0x1000 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -222,14 +222,14 @@ bdStructFixedSizeString<4096>::copy(bdStructFixedSizeString<4096> *this,char *pa
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::getAchievementStates
-          (bdAchievementsEngineService *this,bdGetAchievementStatesRequest *param_1,
-          bdGetAchievementStatesResponse *param_2)
+          (bdAchievementsEngineService *this,bdGetAchievementStatesRequest *request,
+          bdGetAchievementStatesResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),3),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),3),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -239,14 +239,14 @@ bdAchievementsEngineService::getAchievementStates
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::getAchievementDefinitions
-          (bdAchievementsEngineService *this,bdGetAchievementDefinitionsRequest *param_1,
-          bdGetAchievementDefinitionsResponse *param_2)
+          (bdAchievementsEngineService *this,bdGetAchievementDefinitionsRequest *request,
+          bdGetAchievementDefinitionsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),4),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),4),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -256,15 +256,15 @@ bdAchievementsEngineService::getAchievementDefinitions
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::activateAchievement
-          (bdAchievementsEngineService *this,bdActivateAchievementRequest *param_1)
+          (bdAchievementsEngineService *this,bdActivateAchievementRequest *request)
 
 {
   undefined1 in_R8B;
   undefined7 in_register_00000081;
   
-  startTask(this,(uchar)param_1,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,5),
+  startTask(this,(uchar)request,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,5),
             (bdStructBufferSerializable *)CONCAT71(in_register_00000081,in_R8B));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -274,15 +274,15 @@ bdAchievementsEngineService::activateAchievement
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::deactivateAchievement
-          (bdAchievementsEngineService *this,bdDeactivateAchievementRequest *param_1)
+          (bdAchievementsEngineService *this,bdDeactivateAchievementRequest *request)
 
 {
   undefined1 in_R8B;
   undefined7 in_register_00000081;
   
-  startTask(this,(uchar)param_1,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,6),
+  startTask(this,(uchar)request,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,6),
             (bdStructBufferSerializable *)CONCAT71(in_register_00000081,in_R8B));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -292,15 +292,15 @@ bdAchievementsEngineService::deactivateAchievement
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::claimAchievement
-          (bdAchievementsEngineService *this,bdClaimAchievementRequest *param_1)
+          (bdAchievementsEngineService *this,bdClaimAchievementRequest *request)
 
 {
   undefined1 in_R8B;
   undefined7 in_register_00000081;
   
-  startTask(this,(uchar)param_1,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,7),
+  startTask(this,(uchar)request,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,7),
             (bdStructBufferSerializable *)CONCAT71(in_register_00000081,in_R8B));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -310,8 +310,8 @@ bdAchievementsEngineService::claimAchievement
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::getAchievementStatesBatch
-          (bdAchievementsEngineService *this,bdGetAchievementStatesBatchRequest *param_1,
-          bdGetAchievementStatesBatchResponse *param_2)
+          (bdAchievementsEngineService *this,bdGetAchievementStatesBatchRequest *request,
+          bdGetAchievementStatesBatchResponse *response)
 
 {
   char *pcVar1;
@@ -324,10 +324,10 @@ bdAchievementsEngineService::getAchievementStatesBatch
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementsengineservice.cpp"
                  ,"bdAchievementsEngineService::getAchievementStatesBatch",0x7a,
                  "response parameter is required for getAchievementStatesBatch");
-  startTask(this,(uchar)param_1,
+  startTask(this,(uchar)request,
             (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)pcVar1 >> 8),8),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -337,14 +337,14 @@ bdAchievementsEngineService::getAchievementStatesBatch
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::getUserState
-          (bdAchievementsEngineService *this,bdGetUserStateRequest *param_1,
-          bdGetUserStateResponse *param_2)
+          (bdAchievementsEngineService *this,bdGetUserStateRequest *request,
+          bdGetUserStateResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),9),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),9),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -354,15 +354,15 @@ bdAchievementsEngineService::getUserState
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::deleteUser
-          (bdAchievementsEngineService *this,bdDeleteUserRequest *param_1)
+          (bdAchievementsEngineService *this,bdDeleteUserRequest *request)
 
 {
   undefined1 in_R8B;
   undefined7 in_register_00000081;
   
-  startTask(this,(uchar)param_1,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,10),
+  startTask(this,(uchar)request,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,10),
             (bdStructBufferSerializable *)CONCAT71(in_register_00000081,in_R8B));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -384,10 +384,10 @@ bdAchievementsEngineService::getRestSendABTokenEnabled(bdAchievementsEngineServi
 
 void __thiscall
 bdAchievementsEngineService::setRestSendABTokenEnabled
-          (bdAchievementsEngineService *this,bool param_1)
+          (bdAchievementsEngineService *this,bool enabled)
 
 {
-  this->m_restSendABTokenEnabled = param_1;
+  this->m_restSendABTokenEnabled = enabled;
   return;
 }
 
@@ -409,10 +409,10 @@ bdAchievementsEngineService::getRestRequestsEnabled(bdAchievementsEngineService 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdAchievementsEngineService::setRestRequestsEnabled(bdAchievementsEngineService *this,bool param_1)
+bdAchievementsEngineService::setRestRequestsEnabled(bdAchievementsEngineService *this,bool enabled)
 
 {
-  this->m_restRequestsEnabled = param_1;
+  this->m_restRequestsEnabled = enabled;
   return;
 }
 
@@ -432,8 +432,8 @@ bdRESTErrorMap * __cdecl bdAchievementsEngineService::getDefaultErrorMap(void)
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::startTask
-          (bdAchievementsEngineService *this,uchar param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdAchievementsEngineService *this,uchar taskID,bdStructBufferSerializable *request,
+          bdStructBufferSerializable *response)
 
 {
   longlong *plVar1;
@@ -445,7 +445,7 @@ bdAchievementsEngineService::startTask
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,'}',(uchar)param_2,param_3,
+                    (this->m_remoteTaskManager,local_res10,'}',(uchar)request,response,
                      in_stack_00000028,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementsEngineService",
@@ -453,7 +453,7 @@ bdAchievementsEngineService::startTask
                  ,"bdAchievementsEngineService::startTask",0xb2,
                  "Failed to start bdAchievementsEngineService task: %d Error %i");
   }
-  ((bdRemoteTask *)CONCAT71(in_register_00000011,param_1))->_padding_ =
+  ((bdRemoteTask *)CONCAT71(in_register_00000011,taskID))->_padding_ =
        (longlong)local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -468,7 +468,7 @@ bdAchievementsEngineService::startTask
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
 }
 
 
@@ -478,11 +478,11 @@ bdAchievementsEngineService::startTask
 
 bdReference<bdRemoteTask> __thiscall
 bdAchievementsEngineService::startTask
-          (bdAchievementsEngineService *this,bdRESTRequest *param_1,bdRESTResponse *param_2)
+          (bdAchievementsEngineService *this,bdRESTRequest *request,bdRESTResponse *response)
 
 {
-  bdRemoteTaskManager::startRESTTask(this->m_remoteTaskManager,param_1,param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRemoteTaskManager::startRESTTask(this->m_remoteTaskManager,request,response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -491,12 +491,13 @@ bdAchievementsEngineService::startTask
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdAchievementsEngineService::setABTestingToken(bdAchievementsEngineService *this,char *param_1)
+bdAchievementsEngineService::setABTestingToken
+          (bdAchievementsEngineService *this,char *abTestingToken)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_abTestingToken).m_buffer,param_1,0x1001);
+  uVar1 = bdStrlcpy((this->m_abTestingToken).m_buffer,abTestingToken,0x1001);
   if (0x1000 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"

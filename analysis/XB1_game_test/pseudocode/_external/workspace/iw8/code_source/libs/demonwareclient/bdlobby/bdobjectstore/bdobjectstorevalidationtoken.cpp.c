@@ -22,8 +22,8 @@ bdObjectStoreValidationToken::bdObjectStoreValidationToken(bdObjectStoreValidati
 
 bool __thiscall
 bdObjectStoreValidationToken::deserialize
-          (bdObjectStoreValidationToken *this,bdJSONDeserializer *param_1,
-          bdObjectStoreObjectID *param_2)
+          (bdObjectStoreValidationToken *this,bdJSONDeserializer *json,
+          bdObjectStoreObjectID *objectID)
 
 {
   ulong64 uVar1;
@@ -47,7 +47,7 @@ bdObjectStoreValidationToken::deserialize
   
   uStack_10 = 0x14369e100;
   local_18 = __security_cookie ^ (ulonglong)auStack_5d98;
-  bVar11 = bdJSONDeserializer::getString(param_1,"validationToken",local_3578,0x3559);
+  bVar11 = bdJSONDeserializer::getString(json,"validationToken",local_3578,0x3559);
   if (bVar11) {
     memset(local_5d78,0,0x2800);
     pvVar13 = memchr(local_3578,0,0x3559);
@@ -59,16 +59,16 @@ bdObjectStoreValidationToken::deserialize
     }
     uVar12 = bdBase64::decode(local_3578,uVar12,local_5d78,0x2800);
     if (uVar12 - 1 < 0x2800) {
-      uVar5 = param_2->field_0x1;
-      sVar6 = param_2->_padding_;
-      cVar7 = param_2->m_owner[0];
-      cVar8 = param_2->m_owner[1];
-      cVar9 = param_2->m_owner[2];
-      cVar10 = param_2->m_owner[3];
-      uVar2 = *(undefined8 *)(param_2->m_owner + 4);
-      uVar3 = *(undefined8 *)(param_2->m_owner + 0xc);
-      uVar4 = *(undefined8 *)(param_2->m_owner + 0x14);
-      (this->m_objectID).m_ownerType = param_2->m_ownerType;
+      uVar5 = objectID->field_0x1;
+      sVar6 = objectID->_padding_;
+      cVar7 = objectID->m_owner[0];
+      cVar8 = objectID->m_owner[1];
+      cVar9 = objectID->m_owner[2];
+      cVar10 = objectID->m_owner[3];
+      uVar2 = *(undefined8 *)(objectID->m_owner + 4);
+      uVar3 = *(undefined8 *)(objectID->m_owner + 0xc);
+      uVar4 = *(undefined8 *)(objectID->m_owner + 0x14);
+      (this->m_objectID).m_ownerType = objectID->m_ownerType;
       (this->m_objectID).field_0x1 = uVar5;
       (this->m_objectID)._padding_ = sVar6;
       (this->m_objectID).m_owner[0] = cVar7;
@@ -78,24 +78,25 @@ bdObjectStoreValidationToken::deserialize
       *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar2;
       *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar3;
       *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar4;
-      uVar2 = *(undefined8 *)(param_2->m_objectName + 6);
-      uVar3 = *(undefined8 *)(param_2->m_objectName + 0xe);
-      uVar4 = *(undefined8 *)(param_2->m_objectName + 0x16);
-      *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(param_2->m_owner + 0x1c);
+      uVar2 = *(undefined8 *)(objectID->m_objectName + 6);
+      uVar3 = *(undefined8 *)(objectID->m_objectName + 0xe);
+      uVar4 = *(undefined8 *)(objectID->m_objectName + 0x16);
+      *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(objectID->m_owner + 0x1c)
+      ;
       *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar2;
       *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar3;
       *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar4;
-      uVar2 = *(undefined8 *)(param_2->m_objectName + 0x26);
-      uVar3 = *(undefined8 *)(param_2->m_objectName + 0x2e);
-      uVar4 = *(undefined8 *)(param_2->m_objectName + 0x36);
+      uVar2 = *(undefined8 *)(objectID->m_objectName + 0x26);
+      uVar3 = *(undefined8 *)(objectID->m_objectName + 0x2e);
+      uVar4 = *(undefined8 *)(objectID->m_objectName + 0x36);
       *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-           *(undefined8 *)(param_2->m_objectName + 0x1e);
+           *(undefined8 *)(objectID->m_objectName + 0x1e);
       *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar2;
       *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar3;
       *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar4;
-      uVar1 = param_2->m_ID;
+      uVar1 = objectID->m_ID;
       *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-           *(undefined8 *)(param_2->m_objectName + 0x3e);
+           *(undefined8 *)(objectID->m_objectName + 0x3e);
       (this->m_objectID).m_ID = uVar1;
       bdValidationTokenResult::initialize(&this->m_validationTokenResult,local_5d78,uVar12);
       return true;
@@ -112,25 +113,25 @@ bdObjectStoreValidationToken::deserialize
 
 bool __thiscall
 bdObjectStoreValidationToken::deserializeFromVectorizedEntity
-          (bdObjectStoreValidationToken *this,bdJSONDeserializer *param_1)
+          (bdObjectStoreValidationToken *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *value;
   undefined1 auStack_c8 [32];
   bdObjectStoreObjectID local_a8;
   char local_38 [32];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  bVar1 = bdJSONDeserializer::getString(param_1,"owner",local_38,0x1e);
+  bVar1 = bdJSONDeserializer::getString(json,"owner",local_38,0x1e);
   bdObjectStoreObjectID::bdObjectStoreObjectID(&local_a8);
   if (bVar1) {
-    pcVar2 = bdObjectStoreObjectID::getObjectName(&local_a8);
-    bVar1 = bdJSONDeserializer::getString(param_1,"name",pcVar2,0x41);
+    value = bdObjectStoreObjectID::getObjectName(&local_a8);
+    bVar1 = bdJSONDeserializer::getString(json,"name",value,0x41);
     if (((bVar1) &&
         (bVar1 = bdObjectStoreObjectID::setOwner(&local_a8,local_38,USER_OWNER_TYPE), bVar1)) &&
-       (bVar1 = deserialize(this,param_1,&local_a8), bVar1)) {
+       (bVar1 = deserialize(this,json,&local_a8), bVar1)) {
       return true;
     }
   }

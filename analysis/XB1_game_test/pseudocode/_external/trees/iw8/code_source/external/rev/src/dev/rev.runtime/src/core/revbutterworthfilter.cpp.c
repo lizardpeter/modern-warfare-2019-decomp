@@ -37,7 +37,7 @@ CrankcaseAudio::CFilterButterworth24db::~CFilterButterworth24db(CFilterButterwor
 
 void __thiscall
 CrankcaseAudio::CFilterButterworth24db::GetHistory
-          (CFilterButterworth24db *this,FilterHistory *param_1)
+          (CFilterButterworth24db *this,FilterHistory *outputHistory)
 
 {
   float fVar1;
@@ -47,10 +47,10 @@ CrankcaseAudio::CFilterButterworth24db::GetHistory
   fVar1 = (this->history).history2;
   fVar2 = (this->history).history3;
   fVar3 = (this->history).history4;
-  param_1->history1 = (this->history).history1;
-  param_1->history2 = fVar1;
-  param_1->history3 = fVar2;
-  param_1->history4 = fVar3;
+  outputHistory->history1 = (this->history).history1;
+  outputHistory->history2 = fVar1;
+  outputHistory->history3 = fVar2;
+  outputHistory->history4 = fVar3;
   return;
 }
 
@@ -58,17 +58,18 @@ CrankcaseAudio::CFilterButterworth24db::GetHistory
 // 1434DB3F0  Flush  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:37)
 
 void __thiscall
-CrankcaseAudio::CFilterButterworth24db::Flush(CFilterButterworth24db *this,FilterHistory *param_1)
+CrankcaseAudio::CFilterButterworth24db::Flush
+          (CFilterButterworth24db *this,FilterHistory *flushHistory)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->history2;
-  fVar2 = param_1->history3;
-  fVar3 = param_1->history4;
-  (this->history).history1 = param_1->history1;
+  fVar1 = flushHistory->history2;
+  fVar2 = flushHistory->history3;
+  fVar3 = flushHistory->history4;
+  (this->history).history1 = flushHistory->history1;
   (this->history).history2 = fVar1;
   (this->history).history3 = fVar2;
   (this->history).history4 = fVar3;
@@ -79,15 +80,15 @@ CrankcaseAudio::CFilterButterworth24db::Flush(CFilterButterworth24db *this,Filte
 // 1434DB8F0  SetSampleRate  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:43)
 
 void __thiscall
-CrankcaseAudio::CFilterButterworth24db::SetSampleRate(CFilterButterworth24db *this,float param_1)
+CrankcaseAudio::CFilterButterworth24db::SetSampleRate(CFilterButterworth24db *this,float fs)
 
 {
-  this->t1 = param_1 * 8.0 * param_1;
-  this->t0 = param_1 * 4.0 * param_1;
-  this->t2 = param_1 * 2.0;
-  this->max_cutoff = param_1 * 0.45;
-  this->t3 = 3.1415927 / param_1;
-  this->min_cutoff = param_1 * 0.01;
+  this->t1 = fs * 8.0 * fs;
+  this->t0 = fs * 4.0 * fs;
+  this->t2 = fs * 2.0;
+  this->max_cutoff = fs * 0.45;
+  this->t3 = 3.1415927 / fs;
+  this->min_cutoff = fs * 0.01;
   return;
 }
 
@@ -95,8 +96,7 @@ CrankcaseAudio::CFilterButterworth24db::SetSampleRate(CFilterButterworth24db *th
 // 1434DB4F0  Set  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:56)
 
 void __thiscall
-CrankcaseAudio::CFilterButterworth24db::Set
-          (CFilterButterworth24db *this,float param_1,float param_2)
+CrankcaseAudio::CFilterButterworth24db::Set(CFilterButterworth24db *this,float cutoff,float q)
 
 {
   float fVar1;
@@ -113,12 +113,12 @@ CrankcaseAudio::CFilterButterworth24db::Set
   undefined1 auVar7 [16];
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_2;
+  auVar8._0_4_ = q;
   auVar10._4_60_ = in_register_00001244;
-  auVar10._0_4_ = param_1;
-  if ((param_1 != this->currentCutoff) || (param_2 != this->currentQFactor)) {
+  auVar10._0_4_ = cutoff;
+  if ((cutoff != this->currentCutoff) || (q != this->currentQFactor)) {
     fVar2 = this->min_cutoff;
-    if (fVar2 <= param_1) {
+    if (fVar2 <= cutoff) {
       auVar7 = vminss_avx(ZEXT416((uint)this->max_cutoff),auVar10._0_16_);
       fVar2 = auVar7._0_4_;
     }
@@ -126,7 +126,7 @@ CrankcaseAudio::CFilterButterworth24db::Set
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
     this->currentCutoff = fVar2;
-    if (0.0 <= param_2) {
+    if (0.0 <= q) {
       auVar7 = vminss_avx(auVar8._0_16_,auVar10._0_16_);
     }
     auVar8 = ZEXT1664(auVar7);
@@ -167,24 +167,23 @@ CrankcaseAudio::CFilterMultiChannel::CFilterMultiChannel(CFilterMultiChannel *th
 // 1434DB960  SetSampleRate  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:109)
 
 void __thiscall
-CrankcaseAudio::CFilterMultiChannel::SetSampleRate
-          (CFilterMultiChannel *this,float param_1,int param_2)
+CrankcaseAudio::CFilterMultiChannel::SetSampleRate(CFilterMultiChannel *this,float fs,int channels)
 
 {
   float *pfVar1;
   longlong lVar2;
   
-  this->Channels = param_2;
-  lVar2 = (longlong)param_2;
-  if (0 < param_2) {
+  this->Channels = channels;
+  lVar2 = (longlong)channels;
+  if (0 < channels) {
     pfVar1 = &this->FilterBank[0].t2;
     do {
-      ((CFilterButterworth24db *)(pfVar1 + -2))->t0 = param_1 * 4.0 * param_1;
-      pfVar1[-1] = param_1 * 8.0 * param_1;
-      *pfVar1 = param_1 * 2.0;
-      pfVar1[1] = 3.1415927 / param_1;
-      pfVar1[0xb] = param_1 * 0.01;
-      pfVar1[0xc] = param_1 * 0.45;
+      ((CFilterButterworth24db *)(pfVar1 + -2))->t0 = fs * 4.0 * fs;
+      pfVar1[-1] = fs * 8.0 * fs;
+      *pfVar1 = fs * 2.0;
+      pfVar1[1] = 3.1415927 / fs;
+      pfVar1[0xb] = fs * 0.01;
+      pfVar1[0xc] = fs * 0.45;
       pfVar1 = pfVar1 + 0x11;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
@@ -196,7 +195,7 @@ CrankcaseAudio::CFilterMultiChannel::SetSampleRate
 // 1434DB690  Set  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:119)
 
 void __thiscall
-CrankcaseAudio::CFilterMultiChannel::Set(CFilterMultiChannel *this,float param_1,float param_2)
+CrankcaseAudio::CFilterMultiChannel::Set(CFilterMultiChannel *this,float cutoff,float q)
 
 {
   float fVar1;
@@ -220,9 +219,9 @@ CrankcaseAudio::CFilterMultiChannel::Set(CFilterMultiChannel *this,float param_1
   float fVar17;
   
   auVar12._4_60_ = in_register_00001284;
-  auVar12._0_4_ = param_2;
+  auVar12._0_4_ = q;
   auVar13._4_60_ = in_register_00001244;
-  auVar13._0_4_ = param_1;
+  auVar13._0_4_ = cutoff;
   iVar3 = 0;
   auVar12 = ZEXT1664(auVar12._0_16_);
   auVar13 = ZEXT1664(auVar13._0_16_);
@@ -275,7 +274,7 @@ CrankcaseAudio::CFilterMultiChannel::Set(CFilterMultiChannel *this,float param_1
 // 1434DB410  Run  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.cpp:127)
 
 float __thiscall
-CrankcaseAudio::CFilterMultiChannel::Run(CFilterMultiChannel *this,float param_1,int param_2)
+CrankcaseAudio::CFilterMultiChannel::Run(CFilterMultiChannel *this,float input,int channel)
 
 {
   float fVar1;
@@ -286,19 +285,19 @@ CrankcaseAudio::CFilterMultiChannel::Run(CFilterMultiChannel *this,float param_1
   float fVar6;
   float fVar7;
   
-  fVar1 = this->FilterBank[param_2].history.history1;
-  fVar2 = this->FilterBank[param_2].history.history2;
-  fVar3 = this->FilterBank[param_2].history.history3;
-  fVar4 = this->FilterBank[param_2].history.history4;
-  fVar7 = (param_1 * this->FilterBank[param_2].gain - fVar1 * this->FilterBank[param_2].coef0) -
-          fVar2 * this->FilterBank[param_2].coef1;
-  fVar5 = this->FilterBank[param_2].coef2;
-  fVar6 = this->FilterBank[param_2].coef3;
-  this->FilterBank[param_2].history.history1 = fVar7;
+  fVar1 = this->FilterBank[channel].history.history1;
+  fVar2 = this->FilterBank[channel].history.history2;
+  fVar3 = this->FilterBank[channel].history.history3;
+  fVar4 = this->FilterBank[channel].history.history4;
+  fVar7 = (input * this->FilterBank[channel].gain - fVar1 * this->FilterBank[channel].coef0) -
+          fVar2 * this->FilterBank[channel].coef1;
+  fVar5 = this->FilterBank[channel].coef2;
+  fVar6 = this->FilterBank[channel].coef3;
+  this->FilterBank[channel].history.history1 = fVar7;
   fVar2 = ((fVar1 * 2.0 + fVar7 + fVar2) - fVar3 * fVar5) - fVar4 * fVar6;
-  this->FilterBank[param_2].history.history2 = fVar1;
-  this->FilterBank[param_2].history.history4 = fVar3;
-  this->FilterBank[param_2].history.history3 = fVar2;
+  this->FilterBank[channel].history.history2 = fVar1;
+  this->FilterBank[channel].history.history4 = fVar3;
+  this->FilterBank[channel].history.history3 = fVar2;
   return fVar3 * 2.0 + fVar2 + fVar4;
 }
 

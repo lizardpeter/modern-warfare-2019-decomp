@@ -135,7 +135,7 @@ void __thiscall Online_MetPlayer::Frame(Online_MetPlayer *this)
 
 // 142682F10  OutputCurrentState  (online/online_metplayer.cpp:72)
 
-void __thiscall Online_MetPlayer::OutputCurrentState(Online_MetPlayer *this,int param_1)
+void __thiscall Online_MetPlayer::OutputCurrentState(Online_MetPlayer *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"METPLAYER DUMP START controllerIndex %d\n");
@@ -147,7 +147,7 @@ void __thiscall Online_MetPlayer::OutputCurrentState(Online_MetPlayer *this,int 
 
 // 142682F00  RegisterLuaFunctions  (online/online_metplayer.h:78)
 
-void __thiscall Online_MetPlayer::RegisterLuaFunctions(Online_MetPlayer *this,lua_State *param_1)
+void __thiscall Online_MetPlayer::RegisterLuaFunctions(Online_MetPlayer *this,lua_State *luaVM)
 
 {
   return;
@@ -202,21 +202,21 @@ bool __thiscall Online_MetPlayer::Init(Online_MetPlayer *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnRequestGamertagForRecentMetPlayersComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnRequestGamertagForRecentMetPlayersComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  uint uVar1;
-  IAsyncInfo *pIVar2;
-  String *pSVar3;
+  uint controllerIndex;
+  IAsyncInfo *pIVar1;
+  String *pSVar2;
+  longlong *plVar3;
   longlong *plVar4;
-  longlong *plVar5;
-  ulong64 uVar6;
-  bool bVar7;
-  int iVar8;
+  ulong64 platformId;
+  bool bVar5;
+  int iVar6;
   OnlineUserLists *this;
-  String *pSVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  String *pSVar7;
+  ulonglong uVar8;
+  uint uVar9;
   longlong *local_res18;
   longlong *local_res20;
   String *local_98;
@@ -232,42 +232,42 @@ OnRequestGamertagForRecentMetPlayersComplete(GenericTask *param_1,eTaskManagerTa
   longlong *local_48;
   
   local_50 = 0xfffffffffffffffe;
-  pIVar2 = param_1->m_asyncInfo;
-  uVar11 = 0;
+  pIVar1 = pTask->m_asyncInfo;
+  uVar9 = 0;
   local_80 = (longlong *)0x0;
-  if ((pIVar2 != (IAsyncInfo *)0x0) &&
-     (iVar8 = (**(code **)*pIVar2)
-                        (pIVar2,&
+  if ((pIVar1 != (IAsyncInfo *)0x0) &&
+     (iVar6 = (**(code **)*pIVar1)
+                        (pIVar1,&
                                 __uuidof__AU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVXboxUserProfile_Social_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__
-                        ), iVar8 < 0)) {
+                        ), iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar8);
+    __abi_WinRTraiseException(iVar6);
   }
-  plVar5 = local_80;
+  plVar4 = local_80;
   local_88 = local_80;
   if (local_80 != (longlong *)0x0) {
     (**(code **)(*local_80 + 8))(local_80);
-    local_88 = plVar5;
-    (**(code **)(*plVar5 + 0x10))(plVar5);
+    local_88 = plVar4;
+    (**(code **)(*plVar4 + 0x10))(plVar4);
   }
-  uVar1 = param_1->m_controllerIndex;
-  uVar10 = (ulonglong)(int)uVar1;
-  Online_MetPlayer::s_instance.m_refreshInProgress[uVar10] = 0;
-  if (7 < uVar1) {
+  controllerIndex = pTask->m_controllerIndex;
+  uVar8 = (ulonglong)(int)controllerIndex;
+  Online_MetPlayer::s_instance.m_refreshInProgress[uVar8] = 0;
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"MeetPlayer_RequestGamertagForRecentMetPlayer GetUserProfilesAsync Completed\n")
     ;
     local_res20 = (longlong *)0x0;
-    iVar8 = (**(code **)(*plVar5 + 0x40))(plVar5,&local_res20);
-    plVar4 = local_res20;
-    if (iVar8 < 0) {
+    iVar6 = (**(code **)(*plVar4 + 0x40))(plVar4,&local_res20);
+    plVar3 = local_res20;
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar8);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_res20 != (longlong *)0x0) {
       (**(code **)(*local_res20 + 8))();
@@ -275,28 +275,28 @@ OnRequestGamertagForRecentMetPlayersComplete(GenericTask *param_1,eTaskManagerTa
     if (local_res20 != (longlong *)0x0) {
       (**(code **)(*local_res20 + 0x10))();
     }
-    local_res18 = plVar4;
-    if (plVar4 != (longlong *)0x0) {
-      (**(code **)(*plVar4 + 8))(plVar4);
+    local_res18 = plVar3;
+    if (plVar3 != (longlong *)0x0) {
+      (**(code **)(*plVar3 + 8))(plVar3);
     }
-    local_48 = plVar4;
-    if (plVar4 != (longlong *)0x0) {
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+    local_48 = plVar3;
+    if (plVar3 != (longlong *)0x0) {
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
     while( true ) {
-      iVar8 = (**(code **)(*plVar4 + 0x38))(plVar4,&local_res18);
-      if (iVar8 < 0) {
+      iVar6 = (**(code **)(*plVar3 + 0x38))(plVar3,&local_res18);
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar6);
       }
-      if ((uint)local_res18 <= uVar11) break;
+      if ((uint)local_res18 <= uVar9) break;
       local_68 = (String *)0x0;
       local_98 = (String *)0x0;
-      iVar8 = (**(code **)(*plVar4 + 0x30))(plVar4,uVar11,&local_98);
-      pSVar9 = local_98;
-      if (iVar8 < 0) {
+      iVar6 = (**(code **)(*plVar3 + 0x30))(plVar3,uVar9,&local_98);
+      pSVar7 = local_98;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_98 != (String *)0x0) {
         (**(code **)(local_98->_padding_ + 8))();
@@ -304,58 +304,59 @@ OnRequestGamertagForRecentMetPlayersComplete(GenericTask *param_1,eTaskManagerTa
       if (local_98 != (String *)0x0) {
         (**(code **)(local_98->_padding_ + 0x10))();
       }
-      local_70 = pSVar9;
-      pSVar3 = (String *)0x0;
-      if (pSVar9 != (String *)0x0) {
-        (**(code **)(pSVar9->_padding_ + 8))(pSVar9);
-        local_68 = pSVar9;
-        (**(code **)(pSVar9->_padding_ + 0x10))(pSVar9);
-        pSVar3 = pSVar9;
+      local_70 = pSVar7;
+      pSVar2 = (String *)0x0;
+      if (pSVar7 != (String *)0x0) {
+        (**(code **)(pSVar7->_padding_ + 8))(pSVar7);
+        local_68 = pSVar7;
+        (**(code **)(pSVar7->_padding_ + 0x10))(pSVar7);
+        pSVar2 = pSVar7;
       }
       local_98 = (String *)0x0;
-      iVar8 = (**(code **)(pSVar3->_padding_ + 0x60))(pSVar3,&local_98);
-      if (iVar8 < 0) {
+      iVar6 = (**(code **)(pSVar2->_padding_ + 0x60))(pSVar2,&local_98);
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar6);
       }
-      pSVar9 = (String *)0x0;
+      pSVar7 = (String *)0x0;
       if ((local_98 != (String *)0x0) &&
-         (iVar8 = __Platform_WindowsDuplicateString(local_98,&local_60), pSVar9 = local_60,
-         iVar8 < 0)) {
+         (iVar6 = __Platform_WindowsDuplicateString(local_98,&local_60), pSVar7 = local_60,
+         iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar6);
       }
       __Platform_WindowsDeleteString(local_98);
-      local_70 = pSVar9;
-      ConvertPlatformStringToPlatformId(pSVar9,&local_78);
-      __Platform_WindowsDeleteString(pSVar9);
+      local_70 = pSVar7;
+      ConvertPlatformStringToPlatformId(pSVar7,&local_78);
+      __Platform_WindowsDeleteString(pSVar7);
       XUID::XUID(&local_90);
-      bVar7 = Social_GetXUIDFromPlatformID((int)uVar10,local_78,&local_90);
-      if (bVar7) {
+      bVar5 = Social_GetXUIDFromPlatformID((int)uVar8,local_78,&local_90);
+      if (bVar5) {
         this = OnlineUserLists::GetInstance();
-        uVar6 = local_78;
+        platformId = local_78;
         local_98 = (String *)0x0;
-        iVar8 = (**(code **)(pSVar3->_padding_ + 0x58))(pSVar3,&local_98);
-        if (iVar8 < 0) {
+        iVar6 = (**(code **)(pSVar2->_padding_ + 0x58))(pSVar2,&local_98);
+        if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar8);
+          __abi_WinRTraiseException(iVar6);
         }
         if (local_98 == (String *)0x0) {
-          pSVar9 = (String *)0x0;
+          pSVar7 = (String *)0x0;
         }
         else {
-          iVar8 = __Platform_WindowsDuplicateString(local_98,&local_58);
-          pSVar9 = local_58;
-          if (iVar8 < 0) {
+          iVar6 = __Platform_WindowsDuplicateString(local_98,&local_58);
+          pSVar7 = local_58;
+          if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar8);
+            __abi_WinRTraiseException(iVar6);
           }
         }
         __Platform_WindowsDeleteString(local_98);
-        local_70 = pSVar9;
-        bVar7 = OnlineUserLists::SetUserXB3Data(this,uVar1,RECENT_PLAYERS,local_90,pSVar9,uVar6);
-        __Platform_WindowsDeleteString(pSVar9);
-        if (!bVar7) goto LAB_142684703;
+        local_70 = pSVar7;
+        bVar5 = OnlineUserLists::SetUserXB3Data
+                          (this,controllerIndex,RECENT_PLAYERS,local_90,pSVar7,platformId);
+        __Platform_WindowsDeleteString(pSVar7);
+        if (!bVar5) goto LAB_142684703;
       }
       else {
 LAB_142684703:
@@ -364,19 +365,19 @@ LAB_142684703:
                    "MeetPlayer_OnRequestGamertagForRecentMetPlayersComplete: Couldnt find matching entry for xuid %s\n"
                   );
       }
-      (**(code **)(pSVar3->_padding_ + 0x10))(pSVar3);
-      uVar11 = uVar11 + 1;
-      uVar10 = (ulonglong)uVar1;
+      (**(code **)(pSVar2->_padding_ + 0x10))(pSVar2);
+      uVar9 = uVar9 + 1;
+      uVar8 = (ulonglong)controllerIndex;
     }
-    (**(code **)(*plVar4 + 0x10))(plVar4);
+    (**(code **)(*plVar3 + 0x10))(plVar3);
   }
   else {
     Com_Printf(0x19,
                "MeetPlayer_OnRequestGamertagForRecentMetPlayersComplete: GetUserProfilesAsync failed with task state %d\n"
               );
   }
-  if (plVar5 != (longlong *)0x0) {
-    (**(code **)(*plVar5 + 0x10))(plVar5);
+  if (plVar4 != (longlong *)0x0) {
+    (**(code **)(*plVar4 + 0x10))(plVar4);
   }
   return;
 }
@@ -430,7 +431,7 @@ undefined * `OnRequestGamertagForRecentMetPlayersComplete'::__l1::catch_15(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int param_1)
+Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -445,8 +446,8 @@ Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int 
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this_01;
   IVectorView<Platform::String__> *pIVar9;
   TaskManager *this_02;
+  uint index;
   uint uVar10;
-  uint uVar11;
   User *local_res18;
   String *local_res20;
   UserList *local_118;
@@ -469,21 +470,21 @@ Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int 
   TaskCreateResult local_50;
   
   local_90 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar6 = Live_IsUserSignedInToLive(param_1);
+  bVar6 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar6) {
-    uVar10 = 0;
+    index = 0;
     local_118 = (UserList *)0x0;
     this_00 = OnlineUserLists::GetInstance();
-    bVar6 = OnlineUserLists::GetUserList(this_00,param_1,RECENT_PLAYERS,&local_118);
+    bVar6 = OnlineUserLists::GetUserList(this_00,controllerIndex,RECENT_PLAYERS,&local_118);
     if (((bVar6) && (local_118->m_numUsers != 0)) &&
        (bVar6 = UserList::IsDWTaskActive(local_118), !bVar6)) {
-      pXVar8 = Live_GetUsersXboxLiveContext(param_1);
+      pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
       local_a0 = pXVar8;
       local_88 = pXVar8;
       if (pXVar8 == (XboxLiveContext *)0x0) {
@@ -506,17 +507,17 @@ Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int 
           (**(code **)(this_01->_padding_ + 8))(this_01);
           (**(code **)(this_01->_padding_ + 0x10))(this_01);
         }
-        uVar11 = uVar10;
+        uVar10 = index;
         if (local_118->m_numUsers != 0) {
           do {
             local_res18 = (User *)0x0;
-            bVar6 = UserList::GetUserByIndex(local_118,uVar10,&local_res18);
+            bVar6 = UserList::GetUserByIndex(local_118,index,&local_res18);
             if (((bVar6) && (local_res18->xb3DataSet == false)) &&
-               (bVar6 = Social_IsUserOnSamePlatform(param_1,(XUID)(local_res18->xuid).m_id), bVar6))
-            {
+               (bVar6 = Social_IsUserOnSamePlatform(controllerIndex,(XUID)(local_res18->xuid).m_id),
+               bVar6)) {
               local_res20 = (String *)0x0;
               local_b8 = GetXB3PlatformIdFromTemporaryData
-                                   (this,param_1,(XUID)(local_res18->xuid).m_id);
+                                   (this,controllerIndex,(XUID)(local_res18->xuid).m_id);
               if ((local_b8 != 0) ||
                  (bVar6 = XUID::GetPlatformIdFromXuid((XUID)(local_res18->xuid).m_id,&local_b8),
                  bVar6)) {
@@ -524,16 +525,16 @@ Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int 
                 Platform::Collections::
                 Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::Foundation
                 ::Collections::IVector<Platform::String_^>]::Append(this_01,local_res20);
-                uVar11 = uVar11 + 1;
+                uVar10 = uVar10 + 1;
               }
               __Platform_WindowsDeleteString(local_res20);
             }
-            uVar10 = uVar10 + 1;
-          } while (uVar10 < local_118->m_numUsers);
-          if (uVar11 != 0) {
-            local_a8 = this->m_refreshInProgress + param_1;
+            index = index + 1;
+          } while (index < local_118->m_numUsers);
+          if (uVar10 != 0) {
+            local_a8 = this->m_refreshInProgress + controllerIndex;
             *local_a8 = 1;
-            local_b0 = (longlong)param_1;
+            local_b0 = (longlong)controllerIndex;
             Com_Printf(0x19,
                        "Calling MeetPlayer_RequestGamertagForRecentMetPlayer for controller %d\n");
             local_110 = (IAsyncInfo *)0x0;
@@ -569,7 +570,7 @@ Online_MetPlayer::RequestGamertagForRecentMetPlayers(Online_MetPlayer *this,int 
             local_50.m_localTaskId = 0;
             local_50.m_task = (GenericTask *)0x0;
             local_f8.m_onCompletionCallback = OnRequestGamertagForRecentMetPlayersComplete;
-            local_f8.m_controllerIndex = param_1;
+            local_f8.m_controllerIndex = controllerIndex;
             pIVar9 = Platform::Collections::
                      Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
                      Foundation::Collections::IVector<Platform::String_^>]::GetView(this_01);
@@ -691,20 +692,20 @@ undefined *
 // 142682E30  ControllerFrame  (online/online_metplayer.cpp:263)
 // global DVARINT_xb3_meetplayer_gamertag_refresh_rate_ms 150a50c28 HighGlobal dvar_t * (8)
 
-void __thiscall Online_MetPlayer::ControllerFrame(Online_MetPlayer *this,int param_1)
+void __thiscall Online_MetPlayer::ControllerFrame(Online_MetPlayer *this,int controllerIndex)
 
 {
   int iVar1;
   int iVar2;
   
-  if ((this->m_needToRefresh[param_1] != 0) &&
-     (iVar1 = Sys_Milliseconds(), this->m_nextRefreshTime[param_1] < iVar1)) {
-    RequestGamertagForRecentMetPlayers(this,param_1);
+  if ((this->m_needToRefresh[controllerIndex] != 0) &&
+     (iVar1 = Sys_Milliseconds(), this->m_nextRefreshTime[controllerIndex] < iVar1)) {
+    RequestGamertagForRecentMetPlayers(this,controllerIndex);
     iVar2 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_xb3_meetplayer_gamertag_refresh_rate_ms,
                        "xb3_meetplayer_gamertag_refresh_rate_ms");
-    this->m_needToRefresh[param_1] = 0;
-    this->m_nextRefreshTime[param_1] = iVar2 + iVar1;
+    this->m_needToRefresh[controllerIndex] = 0;
+    this->m_nextRefreshTime[controllerIndex] = iVar2 + iVar1;
   }
   return;
 }
@@ -713,7 +714,8 @@ void __thiscall Online_MetPlayer::ControllerFrame(Online_MetPlayer *this,int par
 // 142682ED0  OnSignedIn  (online/online_metplayer.cpp:286)
 
 void __thiscall
-Online_MetPlayer::OnSignedIn(Online_MetPlayer *this,int param_1,GenericSignInState param_2)
+Online_MetPlayer::OnSignedIn
+          (Online_MetPlayer *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -723,7 +725,8 @@ Online_MetPlayer::OnSignedIn(Online_MetPlayer *this,int param_1,GenericSignInSta
 // 142682EE0  OnSignedOut  (online/online_metplayer.cpp:291)
 
 void __thiscall
-Online_MetPlayer::OnSignedOut(Online_MetPlayer *this,int param_1,GenericSignOutState param_2)
+Online_MetPlayer::OnSignedOut
+          (Online_MetPlayer *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -732,7 +735,7 @@ Online_MetPlayer::OnSignedOut(Online_MetPlayer *this,int param_1,GenericSignOutS
 
 // 142682EF0  OnDisconnect  (online/online_metplayer.cpp:296)
 
-void __thiscall Online_MetPlayer::OnDisconnect(Online_MetPlayer *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_MetPlayer::OnDisconnect(Online_MetPlayer *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -741,14 +744,15 @@ void __thiscall Online_MetPlayer::OnDisconnect(Online_MetPlayer *this,ONLINE_DIS
 
 // 142683530  FeederSelection  (online/online_metplayer.cpp:302)
 
-void __thiscall Online_MetPlayer::FeederSelection(Online_MetPlayer *this,int param_1,int param_2)
+void __thiscall
+Online_MetPlayer::FeederSelection(Online_MetPlayer *this,int controllerIndex,int row)
 
 {
   bool bVar1;
   OnlineUserLists *this_00;
   User *local_res20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -756,10 +760,10 @@ void __thiscall Online_MetPlayer::FeederSelection(Online_MetPlayer *this,int par
   }
   local_res20 = (User *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::GetUserByIndex(this_00,param_1,RECENT_PLAYERS,param_2,&local_res20);
+  bVar1 = OnlineUserLists::GetUserByIndex(this_00,controllerIndex,RECENT_PLAYERS,row,&local_res20);
   if (bVar1) {
-    this->m_currentIndex[param_1] = param_2;
-    XUID::operator=(this->m_currentPlayer + param_1,&local_res20->xuid);
+    this->m_currentIndex[controllerIndex] = row;
+    XUID::operator=(this->m_currentPlayer + controllerIndex,&local_res20->xuid);
   }
   return;
 }
@@ -767,38 +771,40 @@ void __thiscall Online_MetPlayer::FeederSelection(Online_MetPlayer *this,int par
 
 // 142683D40  GetPositionByXuid  (online/online_metplayer.cpp:317)
 
-int __thiscall Online_MetPlayer::GetPositionByXuid(Online_MetPlayer *this,int param_1,XUID param_2)
+int __thiscall
+Online_MetPlayer::GetPositionByXuid
+          (Online_MetPlayer *this,int controllerIndex,XUID currentPlayerXuid)
 
 {
   bool bVar1;
   OnlineUserLists *this_00;
-  uint uVar2;
-  byte bVar3;
+  uint index;
+  byte bVar2;
   XUID local_res18;
   UserList *local_res20;
   User *local_18 [2];
   
-  local_res18.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = currentPlayerXuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  uVar2 = 0;
+  index = 0;
   local_res20 = (UserList *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::GetUserList(this_00,param_1,RECENT_PLAYERS,&local_res20);
-  if ((bVar1) && (bVar3 = 0, local_res20->m_numUsers != 0)) {
+  bVar1 = OnlineUserLists::GetUserList(this_00,controllerIndex,RECENT_PLAYERS,&local_res20);
+  if ((bVar1) && (bVar2 = 0, local_res20->m_numUsers != 0)) {
     do {
       local_18[0] = (User *)0x0;
-      bVar1 = UserList::GetUserByIndex(local_res20,uVar2,local_18);
+      bVar1 = UserList::GetUserByIndex(local_res20,index,local_18);
       if ((bVar1) && (bVar1 = XUID::operator==(&local_res18,&local_18[0]->xuid), bVar1)) {
-        return (int)bVar3;
+        return (int)bVar2;
       }
-      bVar3 = bVar3 + 1;
-      uVar2 = (uint)bVar3;
-    } while ((uint)bVar3 < local_res20->m_numUsers);
+      bVar2 = bVar2 + 1;
+      index = (uint)bVar2;
+    } while ((uint)bVar2 < local_res20->m_numUsers);
   }
   return -1;
 }
@@ -814,8 +820,8 @@ Online_MetPlayer::GetPlayerInfoForUI
   bool bVar1;
   PresencePlatform PVar2;
   OnlineUserLists *this_00;
-  char *pcVar3;
-  ulong64 uVar4;
+  char *src;
+  ulong64 uVar3;
   SocialPresence *this_01;
   User *local_res10;
   
@@ -834,13 +840,13 @@ Online_MetPlayer::GetPlayerInfoForUI
     XUID::operator=(&__return_storage_ptr__->xuid,&local_res10->xuid);
     Core_strcpy(__return_storage_ptr__->gamertag,0x80,local_res10->name);
     Core_strcpy(__return_storage_ptr__->gamertagWithHash,0x40,local_res10->nameWithHash);
-    pcVar3 = GetLastMetInfoForSlot(&s_instance,param_1,param_2);
-    Core_strcpy(__return_storage_ptr__->lastMetInfo,0x80,pcVar3);
-    uVar4 = local_res10->xb3PlatformId;
-    __return_storage_ptr__->platformId = uVar4;
-    if (uVar4 == 0) {
-      uVar4 = GetXB3PlatformIdFromTemporaryData(this,param_1,(XUID)(local_res10->xuid).m_id);
-      __return_storage_ptr__->platformId = uVar4;
+    src = GetLastMetInfoForSlot(&s_instance,param_1,param_2);
+    Core_strcpy(__return_storage_ptr__->lastMetInfo,0x80,src);
+    uVar3 = local_res10->xb3PlatformId;
+    __return_storage_ptr__->platformId = uVar3;
+    if (uVar3 == 0) {
+      uVar3 = GetXB3PlatformIdFromTemporaryData(this,param_1,(XUID)(local_res10->xuid).m_id);
+      __return_storage_ptr__->platformId = uVar3;
     }
     bVar1 = Social_IsRemotePlayerOnline(param_1,(XUID)(local_res10->xuid).m_id);
     if (bVar1) {
@@ -870,17 +876,17 @@ Online_MetPlayer::GetPlayerInfoForUI
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Online_MetPlayer::RemoveFriends(Online_MetPlayer *this,int param_1)
+void __thiscall Online_MetPlayer::RemoveFriends(Online_MetPlayer *this,int controllerIndex)
 
 {
   bool bVar1;
   OnlineUserLists *pOVar2;
   Online_Friends *this_00;
-  uint uVar3;
-  User *pUVar4;
-  char *pcVar5;
-  longlong lVar6;
-  uint uVar7;
+  uint index;
+  User *pUVar3;
+  char *dest;
+  longlong lVar4;
+  uint numUsers;
   undefined1 auStackY_7d78 [32];
   User *local_7d38;
   UserList *local_7d30;
@@ -888,48 +894,50 @@ void __thiscall Online_MetPlayer::RemoveFriends(Online_MetPlayer *this,int param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_7d78;
-  if ((uint)param_1 < 8) {
+  if ((uint)controllerIndex < 8) {
     Com_Printf(0x19,"Online_MetPlayer::RemoveFriends called for controller index %d\n");
-    uVar3 = 0;
+    index = 0;
     local_7d30 = (UserList *)0x0;
     pOVar2 = OnlineUserLists::GetInstance();
-    bVar1 = OnlineUserLists::GetUserList(pOVar2,param_1,RECENT_PLAYERS,&local_7d30);
+    bVar1 = OnlineUserLists::GetUserList(pOVar2,controllerIndex,RECENT_PLAYERS,&local_7d30);
     if (bVar1) {
-      pUVar4 = local_7d28;
-      lVar6 = 200;
+      pUVar3 = local_7d28;
+      lVar4 = 200;
       do {
-        UserList::User::User(pUVar4);
-        pUVar4 = pUVar4 + 1;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
+        UserList::User::User(pUVar3);
+        pUVar3 = pUVar3 + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
       if (local_7d30->m_numUsers != 0) {
-        pcVar5 = local_7d28[0].name;
-        uVar7 = uVar3;
+        dest = local_7d28[0].name;
+        numUsers = index;
         do {
           local_7d38 = (User *)0x0;
-          bVar1 = UserList::GetUserByIndex(local_7d30,uVar3,&local_7d38);
+          bVar1 = UserList::GetUserByIndex(local_7d30,index,&local_7d38);
           if (bVar1) {
             this_00 = Online_Friends::GetInstance();
-            bVar1 = Online_Friends::IsFriendByID(this_00,param_1,(XUID)(local_7d38->xuid).m_id);
+            bVar1 = Online_Friends::IsFriendByID
+                              (this_00,controllerIndex,(XUID)(local_7d38->xuid).m_id);
             if (bVar1) {
               XUID::ToUint64(&local_7d38->xuid);
               Com_Printf(0x19,"Online_MetPlayer::RemoveFriends need to remove %llu\n");
-              pUVar4 = local_7d38;
-              XUID::operator=((XUID *)(pcVar5 + -0x10),&local_7d38->xuid);
-              *(ulong64 *)(pcVar5 + -8) = pUVar4->timeAdded;
-              Core_strcpy(pcVar5,0x40,pUVar4->name);
-              Core_strcpy(pcVar5 + 0x40,0x40,pUVar4->nameWithHash);
-              uVar7 = uVar7 + 1;
-              *(ulong64 *)(pcVar5 + 0x80) = pUVar4->xb3PlatformId;
-              pcVar5[0x88] = pUVar4->xb3DataSet;
-              pcVar5 = pcVar5 + 0xa0;
+              pUVar3 = local_7d38;
+              XUID::operator=((XUID *)(dest + -0x10),&local_7d38->xuid);
+              *(ulong64 *)(dest + -8) = pUVar3->timeAdded;
+              Core_strcpy(dest,0x40,pUVar3->name);
+              Core_strcpy(dest + 0x40,0x40,pUVar3->nameWithHash);
+              numUsers = numUsers + 1;
+              *(ulong64 *)(dest + 0x80) = pUVar3->xb3PlatformId;
+              dest[0x88] = pUVar3->xb3DataSet;
+              dest = dest + 0xa0;
             }
           }
-          uVar3 = uVar3 + 1;
-        } while (uVar3 < local_7d30->m_numUsers);
-        if (0 < (int)uVar7) {
+          index = index + 1;
+        } while (index < local_7d30->m_numUsers);
+        if (0 < (int)numUsers) {
           pOVar2 = OnlineUserLists::GetInstance();
-          OnlineUserLists::RemoveUsersFromList(pOVar2,param_1,RECENT_PLAYERS,local_7d28,uVar7);
+          OnlineUserLists::RemoveUsersFromList
+                    (pOVar2,controllerIndex,RECENT_PLAYERS,local_7d28,numUsers);
         }
       }
     }
@@ -951,7 +959,8 @@ void __thiscall Online_MetPlayer::RemoveFriends(Online_MetPlayer *this,int param
 // global DVARINT_recentplayers_update_minutes_cooldown 150a51a60 HighGlobal dvar_t * (8)
 
 bool __thiscall
-Online_MetPlayer::ShouldUpdateMember(Online_MetPlayer *this,int param_1,XUID param_2,uint param_3)
+Online_MetPlayer::ShouldUpdateMember
+          (Online_MetPlayer *this,int controllerIndex,XUID player,uint systemTime)
 
 {
   bool bVar1;
@@ -960,19 +969,20 @@ Online_MetPlayer::ShouldUpdateMember(Online_MetPlayer *this,int param_1,XUID par
   XUID local_res18 [2];
   User *local_18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
+  local_res18[0].m_id = player.m_id;
   bVar1 = XUID::IsValid(local_res18);
   if (!bVar1) {
     return false;
   }
   local_18[0] = (User *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::GetUserByXUID(this_00,param_1,RECENT_PLAYERS,local_res18[0],local_18);
+  bVar1 = OnlineUserLists::GetUserByXUID
+                    (this_00,controllerIndex,RECENT_PLAYERS,local_res18[0],local_18);
   if ((bVar1) &&
      (iVar2 = Dvar_GetInt_Internal_DebugName
                         (DVARINT_recentplayers_update_minutes_cooldown,
                          "recentplayers_update_minutes_cooldown"),
-     (ulonglong)param_3 < (ulonglong)(uint)(iVar2 * 0x3c) + local_18[0]->timeAdded)) {
+     (ulonglong)systemTime < (ulonglong)(uint)(iVar2 * 0x3c) + local_18[0]->timeAdded)) {
     return false;
   }
   return true;
@@ -986,7 +996,8 @@ Online_MetPlayer::ShouldUpdateMember(Online_MetPlayer *this,int param_1,XUID par
 
 bool __thiscall
 Online_MetPlayer::UpdateMemberXB3
-          (Online_MetPlayer *this,int param_1,XUID param_2,ulong64 param_3,char *param_4)
+          (Online_MetPlayer *this,int controllerIndex,XUID playerXuid,ulong64 platformId,
+          char *playerName)
 
 {
   undefined1 auVar1 [16];
@@ -1004,9 +1015,9 @@ Online_MetPlayer::UpdateMemberXB3
   ulonglong uVar5;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar7 = (longlong)param_1;
-  local_res18.m_id = param_2.m_id;
-  if (param_4 == (char *)0x0) {
+  lVar7 = (longlong)controllerIndex;
+  local_res18.m_id = playerXuid.m_id;
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x1c8,
                        ASSERT_TYPE_ASSERT,"(playerName)","%s");
@@ -1017,14 +1028,14 @@ Online_MetPlayer::UpdateMemberXB3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x1c9,
                        ASSERT_TYPE_ASSERT,"(playerXuid.IsValid())","%s");
   }
-  if (param_3 != 0) {
-    uVar3 = GetXB3PlatformIdFromTemporaryData(this,param_1,local_res18);
+  if (platformId != 0) {
+    uVar3 = GetXB3PlatformIdFromTemporaryData(this,controllerIndex,local_res18);
     if (uVar3 == 0) {
       XUID::operator=(&s_xb3MetPlayerTemporaryData[lVar7].users
                        [s_xb3MetPlayerTemporaryData[lVar7].nextIndex].xuid,&local_res18);
       *(ulong64 *)
        (lVar7 * 0xc88 + 0x154c7ab98 + (ulonglong)s_xb3MetPlayerTemporaryData[lVar7].nextIndex * 0x10
-       ) = param_3;
+       ) = platformId;
       uVar4 = s_xb3MetPlayerTemporaryData[lVar7].nextIndex + 1;
       uVar5 = CONCAT44(0,uVar4);
       auVar1._8_8_ = 0;
@@ -1035,7 +1046,7 @@ Online_MetPlayer::UpdateMemberXB3
     }
   }
   local_e8[0].m_id = local_res18.m_id;
-  if (param_4 == (char *)0x0) {
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(playerName)","%s");
@@ -1048,9 +1059,9 @@ Online_MetPlayer::UpdateMemberXB3
   }
   UserList::User::User(&local_d8);
   XUID::operator=(&local_d8.xuid,local_e8);
-  Core_strcpy(local_d8.name,0x40,param_4);
+  Core_strcpy(local_d8.name,0x40,playerName);
   this_00 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::AddUsersToList(this_00,param_1,RECENT_PLAYERS,&local_d8,1);
+  bVar2 = OnlineUserLists::AddUsersToList(this_00,controllerIndex,RECENT_PLAYERS,&local_d8,1);
   return bVar2;
 }
 
@@ -1061,7 +1072,8 @@ Online_MetPlayer::UpdateMemberXB3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-Online_MetPlayer::UpdateMember(Online_MetPlayer *this,int param_1,XUID param_2,char *param_3)
+Online_MetPlayer::UpdateMember
+          (Online_MetPlayer *this,int controllerIndex,XUID playerXuid,char *playerName)
 
 {
   bool bVar1;
@@ -1072,8 +1084,8 @@ Online_MetPlayer::UpdateMember(Online_MetPlayer *this,int param_1,XUID param_2,c
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_res18[0].m_id = param_2.m_id;
-  if (param_3 == (char *)0x0) {
+  local_res18[0].m_id = playerXuid.m_id;
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(playerName)","%s");
@@ -1086,16 +1098,16 @@ Online_MetPlayer::UpdateMember(Online_MetPlayer *this,int param_1,XUID param_2,c
   }
   UserList::User::User(&local_c8);
   XUID::operator=(&local_c8.xuid,local_res18);
-  Core_strcpy(local_c8.name,0x40,param_3);
+  Core_strcpy(local_c8.name,0x40,playerName);
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::AddUsersToList(this_00,param_1,RECENT_PLAYERS,&local_c8,1);
+  bVar1 = OnlineUserLists::AddUsersToList(this_00,controllerIndex,RECENT_PLAYERS,&local_c8,1);
   return bVar1;
 }
 
 
 // 1426836A0  GetCount  (online/online_metplayer.cpp:491)
 
-int __thiscall Online_MetPlayer::GetCount(Online_MetPlayer *this,int param_1)
+int __thiscall Online_MetPlayer::GetCount(Online_MetPlayer *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -1104,7 +1116,7 @@ int __thiscall Online_MetPlayer::GetCount(Online_MetPlayer *this,int param_1)
   
   local_res18[0] = (UserList *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::GetUserList(this_00,param_1,RECENT_PLAYERS,local_res18);
+  bVar1 = OnlineUserLists::GetUserList(this_00,controllerIndex,RECENT_PLAYERS,local_res18);
   if (!bVar1) {
     return 0;
   }
@@ -1116,40 +1128,43 @@ int __thiscall Online_MetPlayer::GetCount(Online_MetPlayer *this,int param_1)
 
 void __thiscall
 Online_MetPlayer::GetPresence
-          (Online_MetPlayer *this,int param_1,XUID param_2,char *param_3,ulong64 param_4)
+          (Online_MetPlayer *this,int controllerIndex,XUID playerId,char *presenceStringOut,
+          ulong64 presenceStringSize)
 
 {
   PresencePlatform PVar1;
   bool bVar2;
   SocialPresence *this_00;
-  ulong64 uVar3;
+  ulong64 targetUserId;
   
-  this_00 = Social_GetPresence(param_1,param_2);
+  this_00 = Social_GetPresence(controllerIndex,playerId);
   if (this_00 != (SocialPresence *)0x0) {
     PVar1 = SocialPresence::GetPlatform(this_00);
     if (PVar1 == PRESENCE_PLATFORM_XBOX_ONE) {
-      uVar3 = SocialPresence::GetPlatformId(this_00);
-      bVar2 = XB3_Privacy_GetPrivacySettingsForUser(param_1,uVar3,PERMISSION_PRESENCE);
+      targetUserId = SocialPresence::GetPlatformId(this_00);
+      bVar2 = XB3_Privacy_GetPrivacySettingsForUser
+                        (controllerIndex,targetUserId,PERMISSION_PRESENCE);
       if (!bVar2) goto LAB_142683ef0;
     }
-    bVar2 = XB3_Privacy_CanCommunicateWithCrossplayUser(param_1,param_2);
+    bVar2 = XB3_Privacy_CanCommunicateWithCrossplayUser(controllerIndex,playerId);
     if (bVar2) {
       PVar1 = SocialPresence::GetPlatform(this_00);
       Social_FormatPresenceStatus
                 ((int)this_00->m_context,(int)this_00->m_mapIndex,(int)this_00->m_gametype,PVar1,
-                 param_3,param_4);
+                 presenceStringOut,presenceStringSize);
       return;
     }
   }
 LAB_142683ef0:
-  *param_3 = '\0';
+  *presenceStringOut = '\0';
   return;
 }
 
 
 // 142683F40  GetStatus  (online/online_metplayer.cpp:533)
 
-char * __thiscall Online_MetPlayer::GetStatus(Online_MetPlayer *this,int param_1,int param_2)
+char * __thiscall
+Online_MetPlayer::GetStatus(Online_MetPlayer *this,int controllerIndex,int playerIndex)
 
 {
   ulonglong uVar1;
@@ -1159,7 +1174,7 @@ char * __thiscall Online_MetPlayer::GetStatus(Online_MetPlayer *this,int param_1
   char *pcVar4;
   User *local_res20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x216,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1167,7 +1182,8 @@ char * __thiscall Online_MetPlayer::GetStatus(Online_MetPlayer *this,int param_1
   }
   local_res20 = (User *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserByIndex(this_00,param_1,RECENT_PLAYERS,param_2,&local_res20);
+  bVar2 = OnlineUserLists::GetUserByIndex
+                    (this_00,controllerIndex,RECENT_PLAYERS,playerIndex,&local_res20);
   if (!bVar2) {
     return "";
   }
@@ -1202,7 +1218,7 @@ char * __thiscall Online_MetPlayer::GetStatus(Online_MetPlayer *this,int param_1
 // 142683850  GetLastMetInfoForSlot  (online/online_metplayer.cpp:566)
 
 char * __thiscall
-Online_MetPlayer::GetLastMetInfoForSlot(Online_MetPlayer *this,int param_1,int param_2)
+Online_MetPlayer::GetLastMetInfoForSlot(Online_MetPlayer *this,int controllerIndex,int slot)
 
 {
   ulonglong uVar1;
@@ -1215,10 +1231,10 @@ Online_MetPlayer::GetLastMetInfoForSlot(Online_MetPlayer *this,int param_1,int p
   
   local_res20 = (UserList *)0x0;
   pOVar3 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserList(pOVar3,param_1,RECENT_PLAYERS,&local_res20);
+  bVar2 = OnlineUserLists::GetUserList(pOVar3,controllerIndex,RECENT_PLAYERS,&local_res20);
   if ((bVar2) &&
-     (uVar5 = param_2 + this->m_currentStartPos[param_1], uVar5 < local_res20->m_numUsers)) {
-    if (7 < (uint)param_1) {
+     (uVar5 = slot + this->m_currentStartPos[controllerIndex], uVar5 < local_res20->m_numUsers)) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x216,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1226,7 +1242,7 @@ Online_MetPlayer::GetLastMetInfoForSlot(Online_MetPlayer *this,int param_1,int p
     }
     local_18[0] = (User *)0x0;
     pOVar3 = OnlineUserLists::GetInstance();
-    bVar2 = OnlineUserLists::GetUserByIndex(pOVar3,param_1,RECENT_PLAYERS,uVar5,local_18);
+    bVar2 = OnlineUserLists::GetUserByIndex(pOVar3,controllerIndex,RECENT_PLAYERS,uVar5,local_18);
     if (bVar2) {
       uVar1 = local_18[0]->timeAdded;
       if (0xffffffff < uVar1) {
@@ -1263,12 +1279,13 @@ Online_MetPlayer::GetLastMetInfoForSlot(Online_MetPlayer *this,int param_1,int p
 
 bool __thiscall
 Online_MetPlayer::IsPlayerJoinable
-          (Online_MetPlayer *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_MetPlayer *this,int controllerIndex,XUID playerId,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   
-  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin(param_1,param_3,param_4);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin(controllerIndex,errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x248,
@@ -1276,7 +1293,7 @@ Online_MetPlayer::IsPlayerJoinable
                        "(Live_HasOnlineServicesAndRequirementsToJoin( controllerIndex, errorString, devErrorString ))"
                        ,"%s");
   }
-  bVar1 = Social_IsUserJoinable(param_1,param_2,false,param_3,param_4);
+  bVar1 = Social_IsUserJoinable(controllerIndex,playerId,false,errorString,devErrorString);
   return bVar1;
 }
 
@@ -1285,38 +1302,39 @@ Online_MetPlayer::IsPlayerJoinable
 
 bool __thiscall
 Online_MetPlayer::IsPlayerInvitable
-          (Online_MetPlayer *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_MetPlayer *this,int controllerIndex,XUID playerId,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsInGamemodeToInvite(param_3,param_4);
+  bVar1 = Live_IsInGamemodeToInvite(errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x250,
                        ASSERT_TYPE_ASSERT,
                        "(Live_IsInGamemodeToInvite( errorString, devErrorString ))","%s");
   }
-  bVar1 = Social_IsUserInvitable(param_1,param_2,param_3,param_4);
+  bVar1 = Social_IsUserInvitable(controllerIndex,playerId,errorString,devErrorString);
   return bVar1;
 }
 
 
 // 142683700  GetCurrentIndexName  (online/online_metplayer.cpp:599)
 
-char * __thiscall Online_MetPlayer::GetCurrentIndexName(Online_MetPlayer *this,int param_1)
+char * __thiscall Online_MetPlayer::GetCurrentIndexName(Online_MetPlayer *this,int controllerIndex)
 
 {
-  int iVar1;
-  bool bVar2;
+  int index;
+  bool bVar1;
   OnlineUserLists *this_00;
   User *local_res8;
   
   local_res8 = (User *)0x0;
-  iVar1 = this->m_currentIndex[param_1];
+  index = this->m_currentIndex[controllerIndex];
   this_00 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserByIndex(this_00,param_1,RECENT_PLAYERS,iVar1,&local_res8);
-  if (!bVar2) {
+  bVar1 = OnlineUserLists::GetUserByIndex(this_00,controllerIndex,RECENT_PLAYERS,index,&local_res8);
+  if (!bVar1) {
     return "";
   }
   return local_res8->name;
@@ -1325,68 +1343,69 @@ char * __thiscall Online_MetPlayer::GetCurrentIndexName(Online_MetPlayer *this,i
 
 // 142683780  GetCurrentIndexXUID  (online/online_metplayer.cpp:613)
 
-XUID __thiscall Online_MetPlayer::GetCurrentIndexXUID(Online_MetPlayer *this,int param_1)
+XUID __thiscall Online_MetPlayer::GetCurrentIndexXUID(Online_MetPlayer *this,int controllerIndex)
 
 {
-  int iVar1;
-  bool bVar2;
+  int index;
+  bool bVar1;
   OnlineUserLists *this_00;
   undefined4 in_register_00000014;
-  ulong64 *puVar3;
+  ulong64 *puVar2;
   int in_R8D;
   User *local_res8;
   
-  puVar3 = (ulong64 *)CONCAT44(in_register_00000014,param_1);
+  puVar2 = (ulong64 *)CONCAT44(in_register_00000014,controllerIndex);
   local_res8 = (User *)0x0;
-  iVar1 = this->m_currentIndex[in_R8D];
+  index = this->m_currentIndex[in_R8D];
   this_00 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserByIndex(this_00,in_R8D,RECENT_PLAYERS,iVar1,&local_res8);
-  if (!bVar2) {
+  bVar1 = OnlineUserLists::GetUserByIndex(this_00,in_R8D,RECENT_PLAYERS,index,&local_res8);
+  if (!bVar1) {
     XUID::NullXUID();
-    return (XUID)(ulong64)puVar3;
+    return (XUID)(ulong64)puVar2;
   }
-  *puVar3 = (local_res8->xuid).m_id;
-  return (XUID)(ulong64)puVar3;
+  *puVar2 = (local_res8->xuid).m_id;
+  return (XUID)(ulong64)puVar2;
 }
 
 
 // 142683610  FeederStoreXUID  (online/online_metplayer.cpp:627)
 
-void __thiscall Online_MetPlayer::FeederStoreXUID(Online_MetPlayer *this,int param_1)
+void __thiscall Online_MetPlayer::FeederStoreXUID(Online_MetPlayer *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  XUID::operator=(this->m_storedPlayer + param_1,this->m_currentPlayer + param_1);
+  XUID::operator=(this->m_storedPlayer + controllerIndex,this->m_currentPlayer + controllerIndex);
   return;
 }
 
 
 // 142683440  FeederOnShowCard  (online/online_metplayer.cpp:635)
 
-void __thiscall Online_MetPlayer::FeederOnShowCard(Online_MetPlayer *this,int param_1,XUID param_2)
+void __thiscall
+Online_MetPlayer::FeederOnShowCard(Online_MetPlayer *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
   OnlineUserLists *this_00;
-  ulong64 uVar3;
+  ulong64 platformId;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   this_00 = OnlineUserLists::GetInstance();
-  uVar3 = OnlineUserLists::GetUserXB3PlatformId(this_00,param_1,RECENT_PLAYERS,param_2);
-  if ((bVar1) && (uVar3 != 0)) {
-    iVar2 = XShowGamerCardUI(param_1,uVar3);
+  platformId = OnlineUserLists::GetUserXB3PlatformId(this_00,controllerIndex,RECENT_PLAYERS,xuid);
+  if ((bVar1) && (platformId != 0)) {
+    iVar2 = XShowGamerCardUI(controllerIndex,platformId);
     if (iVar2 != 0) {
       Com_PrintError(0x19,"Microsoft error %i from XShowGamerCardUI()\n");
     }
@@ -1400,7 +1419,8 @@ void __thiscall Online_MetPlayer::FeederOnShowCard(Online_MetPlayer *this,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_MetPlayer::FeederOnShowGroups(Online_MetPlayer *this,LocalClientNum_t param_1,int param_2)
+Online_MetPlayer::FeederOnShowGroups
+          (Online_MetPlayer *this,LocalClientNum_t localClientNum,int controllerIndex)
 
 {
   return;
@@ -1410,25 +1430,25 @@ Online_MetPlayer::FeederOnShowGroups(Online_MetPlayer *this,LocalClientNum_t par
 // 142683260  FeederOnFriendRequest  (online/online_metplayer.cpp:678)
 
 void __thiscall
-Online_MetPlayer::FeederOnFriendRequest(Online_MetPlayer *this,int param_1,XUID param_2)
+Online_MetPlayer::FeederOnFriendRequest(Online_MetPlayer *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
   OnlineUserLists *this_00;
-  ulong64 uVar3;
+  ulong64 platformId;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   this_00 = OnlineUserLists::GetInstance();
-  uVar3 = OnlineUserLists::GetUserXB3PlatformId(this_00,param_1,RECENT_PLAYERS,param_2);
-  if ((bVar1) && (uVar3 != 0)) {
-    iVar2 = XShowGamerCardUI(param_1,uVar3);
+  platformId = OnlineUserLists::GetUserXB3PlatformId(this_00,controllerIndex,RECENT_PLAYERS,xuid);
+  if ((bVar1) && (platformId != 0)) {
+    iVar2 = XShowGamerCardUI(controllerIndex,platformId);
     if (iVar2 != 0) {
       Com_PrintError(0x19,"Microsoft error %i from XShowGamerCardUI()\n");
     }
@@ -1442,32 +1462,33 @@ Online_MetPlayer::FeederOnFriendRequest(Online_MetPlayer *this,int param_1,XUID 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_MetPlayer::FeederOnReportRequest(Online_MetPlayer *this,int param_1,ReportOffense param_2)
+Online_MetPlayer::FeederOnReportRequest
+          (Online_MetPlayer *this,int controllerIndex,ReportOffense offense)
 
 {
   bool bVar1;
   OnlineUserLists *this_00;
-  ulong64 uVar2;
+  ulong64 player;
   LocalClientNum_t local_res10 [2];
   User *local_res20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_metplayer.cpp",700,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar1) {
     local_res20 = (User *)0x0;
     this_00 = OnlineUserLists::GetInstance();
     bVar1 = OnlineUserLists::GetUserByXUID
-                      (this_00,param_1,RECENT_PLAYERS,(XUID)this->m_storedPlayer[param_1].m_id,
-                       &local_res20);
+                      (this_00,controllerIndex,RECENT_PLAYERS,
+                       (XUID)this->m_storedPlayer[controllerIndex].m_id,&local_res20);
     if (bVar1) {
-      uVar2 = XUID::GetUniversalId(this->m_storedPlayer + param_1);
-      LiveAntiCheat_ReportPlayer(param_1,param_2,uVar2);
-      CL_Mgr_IsControllerMappedToClient(param_1,local_res10);
+      player = XUID::GetUniversalId(this->m_storedPlayer + controllerIndex);
+      LiveAntiCheat_ReportPlayer(controllerIndex,offense,player);
+      CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
     }
   }
   return;
@@ -1476,14 +1497,15 @@ Online_MetPlayer::FeederOnReportRequest(Online_MetPlayer *this,int param_1,Repor
 
 // 142684210  IsPlatformFriend  (online/online_metplayer.cpp:722)
 
-bool __thiscall Online_MetPlayer::IsPlatformFriend(Online_MetPlayer *this,int param_1,XUID param_2)
+bool __thiscall
+Online_MetPlayer::IsPlatformFriend(Online_MetPlayer *this,int controllerIndex,XUID xuid)
 
 {
   int iVar1;
   Online_Friends *this_00;
   
   this_00 = Online_Friends::GetInstance();
-  iVar1 = Online_Friends::FindIndex(this_00,param_1,param_2);
+  iVar1 = Online_Friends::FindIndex(this_00,controllerIndex,xuid);
   return iVar1 != -1;
 }
 
@@ -1491,7 +1513,8 @@ bool __thiscall Online_MetPlayer::IsPlatformFriend(Online_MetPlayer *this,int pa
 // 142684160  GetXB3PlatformIdFromTemporaryData  (online/online_metplayer.cpp:731)
 
 ulong64 __thiscall
-Online_MetPlayer::GetXB3PlatformIdFromTemporaryData(Online_MetPlayer *this,int param_1,XUID param_2)
+Online_MetPlayer::GetXB3PlatformIdFromTemporaryData
+          (Online_MetPlayer *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -1499,29 +1522,30 @@ Online_MetPlayer::GetXB3PlatformIdFromTemporaryData(Online_MetPlayer *this,int p
   XUID local_res18;
   
   uVar2 = 0;
-  local_res18.m_id = param_2.m_id;
+  local_res18.m_id = xuid.m_id;
   while( true ) {
-    bVar1 = XUID::IsValid(&s_xb3MetPlayerTemporaryData[param_1].users[uVar2].xuid);
+    bVar1 = XUID::IsValid(&s_xb3MetPlayerTemporaryData[controllerIndex].users[uVar2].xuid);
     if (!bVar1) {
       return 0;
     }
-    bVar1 = XUID::operator==(&s_xb3MetPlayerTemporaryData[param_1].users[uVar2].xuid,&local_res18);
+    bVar1 = XUID::operator==(&s_xb3MetPlayerTemporaryData[controllerIndex].users[uVar2].xuid,
+                             &local_res18);
     if (bVar1) break;
     uVar2 = uVar2 + 1;
     if (199 < uVar2) {
       return 0;
     }
   }
-  return *(ulong64 *)((longlong)param_1 * 0xc88 + 0x154c7ab98 + (ulonglong)uVar2 * 0x10);
+  return *(ulong64 *)((longlong)controllerIndex * 0xc88 + 0x154c7ab98 + (ulonglong)uVar2 * 0x10);
 }
 
 
 // 1426843C0  MarkForGamerTagRefresh  (online/online_metplayer.cpp:751)
 
-void __thiscall Online_MetPlayer::MarkForGamerTagRefresh(Online_MetPlayer *this,int param_1)
+void __thiscall Online_MetPlayer::MarkForGamerTagRefresh(Online_MetPlayer *this,int controllerIndex)
 
 {
-  this->m_needToRefresh[param_1] = 1;
+  this->m_needToRefresh[controllerIndex] = 1;
   return;
 }
 
@@ -1573,15 +1597,16 @@ void __thiscall Online_MetPlayer::RefreshGamerTagDataReset(Online_MetPlayer *thi
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Online_MetPlayer::BlackListPlayer(Online_MetPlayer *this,int param_1,XUID param_2)
+void __thiscall
+Online_MetPlayer::BlackListPlayer(Online_MetPlayer *this,int controllerIndex,XUID player)
 
 {
   MeetPlayerBlackList *pMVar1;
-  User *pUVar2;
-  bool bVar3;
-  OnlineUserLists *pOVar4;
-  byte bVar5;
-  int iVar6;
+  User *xuid;
+  bool bVar2;
+  OnlineUserLists *pOVar3;
+  byte bVar4;
+  int iVar5;
   XUID local_res18;
   undefined1 auStackY_108 [32];
   User *local_d8 [2];
@@ -1589,42 +1614,43 @@ void __thiscall Online_MetPlayer::BlackListPlayer(Online_MetPlayer *this,int par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  iVar6 = 0;
+  iVar5 = 0;
   local_d8[0] = (User *)0x0;
-  local_res18.m_id = param_2.m_id;
-  pOVar4 = OnlineUserLists::GetInstance();
-  bVar3 = OnlineUserLists::GetUserByXUID(pOVar4,param_1,RECENT_PLAYERS,local_res18,local_d8);
-  pUVar2 = local_d8[0];
-  if (bVar3) {
+  local_res18.m_id = player.m_id;
+  pOVar3 = OnlineUserLists::GetInstance();
+  bVar2 = OnlineUserLists::GetUserByXUID(pOVar3,controllerIndex,RECENT_PLAYERS,local_res18,local_d8)
+  ;
+  xuid = local_d8[0];
+  if (bVar2) {
     XUID::XUID(&local_c8.xuid);
-    XUID::operator=(&local_c8.xuid,&pUVar2->xuid);
-    local_c8.timeAdded = pUVar2->timeAdded;
-    Core_strcpy(local_c8.name,0x40,pUVar2->name);
-    Core_strcpy(local_c8.nameWithHash,0x40,pUVar2->nameWithHash);
-    local_c8.xb3PlatformId = pUVar2->xb3PlatformId;
-    local_c8.xb3DataSet = pUVar2->xb3DataSet;
-    pOVar4 = OnlineUserLists::GetInstance();
-    OnlineUserLists::RemoveUsersFromList(pOVar4,param_1,RECENT_PLAYERS,&local_c8,1);
+    XUID::operator=(&local_c8.xuid,&xuid->xuid);
+    local_c8.timeAdded = xuid->timeAdded;
+    Core_strcpy(local_c8.name,0x40,xuid->name);
+    Core_strcpy(local_c8.nameWithHash,0x40,xuid->nameWithHash);
+    local_c8.xb3PlatformId = xuid->xb3PlatformId;
+    local_c8.xb3DataSet = xuid->xb3DataSet;
+    pOVar3 = OnlineUserLists::GetInstance();
+    OnlineUserLists::RemoveUsersFromList(pOVar3,controllerIndex,RECENT_PLAYERS,&local_c8,1);
   }
-  pMVar1 = this->m_BlackList + param_1;
-  bVar5 = 0;
-  if (this->m_BlackList[param_1].count != '\0') {
+  pMVar1 = this->m_BlackList + controllerIndex;
+  bVar4 = 0;
+  if (this->m_BlackList[controllerIndex].count != '\0') {
     do {
-      bVar3 = XUID::operator==(pMVar1->blackList + iVar6,&local_res18);
-      if (bVar3) {
+      bVar2 = XUID::operator==(pMVar1->blackList + iVar5,&local_res18);
+      if (bVar2) {
         return;
       }
-      bVar5 = pMVar1->count;
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (int)(uint)bVar5);
+      bVar4 = pMVar1->count;
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < (int)(uint)bVar4);
   }
-  if (9 < bVar5) {
+  if (9 < bVar4) {
     Com_Printf(0x19,"Meetplayer blacklist exceeded max entry count.  Max count is %i, rolling over."
               );
-    bVar5 = 0;
+    bVar4 = 0;
   }
-  pMVar1->count = bVar5 + 1;
-  XUID::operator=(pMVar1->blackList + bVar5,&local_res18);
+  pMVar1->count = bVar4 + 1;
+  XUID::operator=(pMVar1->blackList + bVar4,&local_res18);
   return;
 }
 

@@ -2,17 +2,17 @@
 
 // 1437BE180  mp_prime_is_divisible  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_prime_is_divisible.c:24)
 
-int __cdecl mp_prime_is_divisible(mp_int *param_1,int *param_2)
+int __cdecl mp_prime_is_divisible(mp_int *a,int *result)
 
 {
   int iVar1;
   uint *puVar2;
   uint local_res10 [2];
   
-  *param_2 = 0;
+  *result = 0;
   puVar2 = ltm_prime_tab;
   while( true ) {
-    iVar1 = mp_mod_d(param_1,*puVar2,local_res10);
+    iVar1 = mp_mod_d(a,*puVar2,local_res10);
     if (iVar1 != 0) {
       return iVar1;
     }
@@ -22,7 +22,7 @@ int __cdecl mp_prime_is_divisible(mp_int *param_1,int *param_2)
       return 0;
     }
   }
-  *param_2 = 1;
+  *result = 1;
   return 0;
 }
 

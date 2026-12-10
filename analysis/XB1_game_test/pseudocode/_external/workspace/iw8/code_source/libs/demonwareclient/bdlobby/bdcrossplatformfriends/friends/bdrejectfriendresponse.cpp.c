@@ -34,7 +34,7 @@ void __thiscall bdRejectFriendResponse::~bdRejectFriendResponse(bdRejectFriendRe
 
 bdHandleStatus __thiscall
 bdRejectFriendResponse::handleReplySuccess
-          (bdRejectFriendResponse *this,bdRESTResponseMessage *param_1)
+          (bdRejectFriendResponse *this,bdRESTResponseMessage *reply)
 
 {
   return BD_HANDLED_OK;

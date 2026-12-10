@@ -4,7 +4,8 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_AnimationState_UpdateNotetrack(LocalClientNum_t param_1,int param_2,char *param_3)
+void __cdecl
+CG_AnimationState_UpdateNotetrack(LocalClientNum_t localClientNum,int entityIndex,char *note)
 
 {
   return;

@@ -19,8 +19,8 @@ xbox::services::matchmaking::create_match_ticket_response::create_match_ticket_r
 create_match_ticket_response * __thiscall
 xbox::services::matchmaking::create_match_ticket_response::create_match_ticket_response
           (create_match_ticket_response *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          duration<__int64,std::ratio<1,1>_> param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *matchTicketId,
+          duration<__int64,std::ratio<1,1>_> estimatedWaitTime)
 
 {
   void *pvVar1;
@@ -28,40 +28,40 @@ xbox::services::matchmaking::create_match_ticket_response::create_match_ticket_r
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   *(undefined8 *)&(this->m_matchTicketId).field_0x10 = 0;
   *(undefined8 *)&(this->m_matchTicketId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_matchTicketId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&matchTicketId->field_0x8;
+  uVar4 = *(undefined8 *)&matchTicketId->field_0x10;
+  uVar5 = *(undefined8 *)&matchTicketId->field_0x18;
+  *(undefined8 *)&this->m_matchTicketId = *(undefined8 *)matchTicketId;
   *(undefined8 *)&(this->m_matchTicketId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_matchTicketId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_matchTicketId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  (this->m_estimatedWaitTime)._MyRep = param_2._MyRep;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  *(undefined8 *)&matchTicketId->field_0x10 = 0;
+  *(undefined8 *)&matchTicketId->field_0x18 = 7;
+  *(undefined2 *)matchTicketId = 0;
+  (this->m_estimatedWaitTime)._MyRep = estimatedWaitTime._MyRep;
+  if (7 < *(ulonglong *)&matchTicketId->field_0x18) {
+    pvVar1 = *(void **)matchTicketId;
+    lVar2 = *(ulonglong *)&matchTicketId->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&matchTicketId->field_0x10 = 0;
+  *(undefined8 *)&matchTicketId->field_0x18 = 7;
+  *(undefined2 *)matchTicketId = 0;
   return this;
 }
 
@@ -341,8 +341,8 @@ xbox_live_result<xbox::services::matchmaking::create_match_ticket_response> * __
 xbox::services::xbox_live_result<xbox::services::matchmaking::create_match_ticket_response>::
 xbox_live_result<xbox::services::matchmaking::create_match_ticket_response>
           (xbox_live_result<xbox::services::matchmaking::create_match_ticket_response> *this,
-          create_match_ticket_response *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          create_match_ticket_response *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   void *pvVar1;
@@ -355,42 +355,42 @@ xbox_live_result<xbox::services::matchmaking::create_match_ticket_response>
   undefined4 uVar8;
   void *pvVar9;
   ulonglong uVar10;
-  ulong64 uVar11;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_matchTicketId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_matchTicketId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_matchTicketId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_matchTicketId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_matchTicketId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_matchTicketId = *(undefined8 *)&param_1->m_matchTicketId;
+  uVar4 = *(undefined8 *)&(payload->m_matchTicketId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_matchTicketId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_matchTicketId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_matchTicketId = *(undefined8 *)&payload->m_matchTicketId;
   *(undefined8 *)&(this->m_payload).m_matchTicketId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_matchTicketId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_matchTicketId.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_matchTicketId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_matchTicketId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_matchTicketId = 0;
-  (this->m_payload).m_estimatedWaitTime._MyRep = (param_1->m_estimatedWaitTime)._MyRep;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_matchTicketId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_matchTicketId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_matchTicketId = 0;
+  (this->m_payload).m_estimatedWaitTime._MyRep = (payload->m_estimatedWaitTime)._MyRep;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar10 = *(ulonglong *)&(param_1->m_matchTicketId).field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar10 = *(ulonglong *)&(payload->m_matchTicketId).field_0x18;
   if (7 < uVar10) {
-    pvVar1 = *(void **)&param_1->m_matchTicketId;
+    pvVar1 = *(void **)&payload->m_matchTicketId;
     lVar2 = uVar10 * 2;
     uVar10 = lVar2 + 2;
     pvVar9 = pvVar1;
@@ -401,28 +401,28 @@ xbox_live_result<xbox::services::matchmaking::create_match_ticket_response>
     }
     ::operator_delete(pvVar9,uVar10);
   }
-  *(undefined8 *)&(param_1->m_matchTicketId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_matchTicketId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_matchTicketId = 0;
-  uVar10 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&(payload->m_matchTicketId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_matchTicketId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_matchTicketId = 0;
+  uVar10 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar10) {
-    pvVar1 = *(void **)param_3;
-    uVar11 = uVar10 + 1;
+    pvVar1 = *(void **)errorMessage;
+    size = uVar10 + 1;
     pvVar9 = pvVar1;
-    if (0xfff < uVar11) {
+    if (0xfff < size) {
       pvVar9 = *(void **)((longlong)pvVar1 + -8);
-      uVar11 = uVar10 + 0x28;
+      size = uVar10 + 0x28;
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
 LAB_143253ec4:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar9,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

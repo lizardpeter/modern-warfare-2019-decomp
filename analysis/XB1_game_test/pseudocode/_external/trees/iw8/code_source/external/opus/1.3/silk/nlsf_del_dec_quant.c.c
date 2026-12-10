@@ -9,8 +9,9 @@
 
 int __cdecl
 silk_NLSF_del_dec_quant
-          (char *param_1,short *param_2,short *param_3,uchar *param_4,short *param_5,uchar *param_6,
-          int param_7,short param_8,int param_9,short param_10)
+          (char *indices,short *x_Q10,short *w_Q5,uchar *pred_coef_Q8,short *ec_ix,
+          uchar *ec_rates_Q5,int quant_step_size_Q16,short inv_quant_step_size_Q6,int mu_Q20,
+          short order)
 
 {
   longlong lVar1;
@@ -101,34 +102,34 @@ silk_NLSF_del_dec_quant
       sVar17 = sVar23 + 0x39a;
     }
     iVar28 = iVar14 + 1;
-    aiStack_178[(longlong)iVar14 + 10] = (int)sVar24 * (int)(short)param_7 >> 0x10;
-    local_128[(longlong)iVar14 + 10] = (int)sVar17 * (int)(short)param_7 >> 0x10;
+    aiStack_178[(longlong)iVar14 + 10] = (int)sVar24 * (int)(short)quant_step_size_Q16 >> 0x10;
+    local_128[(longlong)iVar14 + 10] = (int)sVar17 * (int)(short)quant_step_size_Q16 >> 0x10;
     iVar14 = iVar28;
   } while (iVar28 < 10);
   iVar14 = 0;
   local_1d8 = 0;
   uStack_1d4 = 0;
-  iVar28 = param_10 + -1;
+  iVar28 = order + -1;
   local_208 = 1;
   local_1c8[0] = 0;
   local_d8[0] = 0;
   local_200 = 0x7fffffff;
-  local_1f8 = param_3;
+  local_1f8 = w_Q5;
   if (-1 < iVar28) {
     lVar21 = 1;
-    local_1f8 = (short *)((longlong)param_3 - (longlong)param_2);
+    local_1f8 = (short *)((longlong)w_Q5 - (longlong)x_Q10);
     lVar31 = (longlong)iVar28;
-    local_1e8 = param_2 + lVar31;
+    local_1e8 = x_Q10 + lVar31;
     do {
-      sVar17 = *(short *)(((longlong)param_5 - (longlong)param_2) + (longlong)local_1e8);
+      sVar17 = *(short *)(((longlong)ec_ix - (longlong)x_Q10) + (longlong)local_1e8);
       sVar23 = *local_1e8;
       if (0 < lVar21) {
         pcVar33 = acStack_c8 + lVar31;
-        bVar2 = param_4[lVar31];
+        bVar2 = pred_coef_Q8[lVar31];
         lVar20 = 0;
         do {
           sVar24 = (short)((int)local_d8[lVar20] * (uint)bVar2 >> 8);
-          iVar14 = (int)(short)(sVar23 - sVar24) * (int)param_8 >> 0x10;
+          iVar14 = (int)(short)(sVar23 - sVar24) * (int)inv_quant_step_size_Q6 >> 0x10;
           if (iVar14 < 10) {
             if (iVar14 < -10) {
               iVar14 = -10;
@@ -145,11 +146,11 @@ silk_NLSF_del_dec_quant
           local_d8[lVar20 + lVar21] = sVar24;
           if (iVar14 + 1 < 4) {
             if (-4 < iVar14) {
-              uVar26 = (ushort)param_6[lVar25 + 5 + (longlong)sVar17];
+              uVar26 = (ushort)ec_rates_Q5[lVar25 + 5 + (longlong)sVar17];
               goto LAB_14353b2ff;
             }
             if (iVar14 == -4) {
-              uVar26 = (ushort)param_6[(longlong)sVar17 + 1];
+              uVar26 = (ushort)ec_rates_Q5[(longlong)sVar17 + 1];
               uVar19 = 0x118;
             }
             else {
@@ -161,7 +162,7 @@ silk_NLSF_del_dec_quant
           else if (iVar14 + 1 == 4) {
             uVar26 = 0x118;
 LAB_14353b2ff:
-            uVar19 = (ushort)param_6[lVar25 + 4 + (longlong)sVar17];
+            uVar19 = (ushort)ec_rates_Q5[lVar25 + 4 + (longlong)sVar17];
           }
           else {
             sVar18 = (short)iVar14 * 0x2b;
@@ -174,11 +175,11 @@ LAB_14353b2ff:
           sVar29 = *(short *)((longlong)local_1f8 + (longlong)local_1e8);
           sVar23 = *local_1e8;
           local_1c8[lVar20] =
-               iVar15 * iVar15 * (int)sVar29 + (int)(short)uVar19 * (int)(short)param_9 + iVar14;
+               iVar15 * iVar15 * (int)sVar29 + (int)(short)uVar19 * (int)(short)mu_Q20 + iVar14;
           iVar15 = (int)(short)(sVar23 - sVar24);
           lVar25 = lVar20 + 1;
           local_1c8[lVar20 + lVar21] =
-               (int)(short)uVar26 * (int)(short)param_9 + iVar14 + iVar15 * iVar15 * (int)sVar29;
+               (int)(short)uVar26 * (int)(short)mu_Q20 + iVar14 + iVar15 * iVar15 * (int)sVar29;
           lVar20 = lVar25;
           iVar14 = local_1c8[0];
         } while (lVar25 < lVar21);
@@ -393,7 +394,7 @@ LAB_14353b2ff:
   }
   local_1f0 = local_1c8 + 2;
   local_208 = 0;
-  local_1e0 = param_4;
+  local_1e0 = pred_coef_Q8;
   do {
     iVar14 = local_1f0[2];
     iVar28 = *local_1f0;
@@ -474,9 +475,9 @@ LAB_14353b2ff:
     local_200 = iVar11;
     local_1d8 = uVar12;
   } while ((int)local_208 < 8);
-  local_1d0 = param_1;
-  if (0 < param_10) {
-    memcpy(param_1,acStack_c8 + (ulonglong)(uVar12 & 3) * 0x10,(longlong)param_10);
+  local_1d0 = indices;
+  if (0 < order) {
+    memcpy(indices,acStack_c8 + (ulonglong)(uVar12 & 3) * 0x10,(longlong)order);
   }
   *local_1d0 = *local_1d0 + (char)((int)uVar12 >> 2);
   return iVar11;

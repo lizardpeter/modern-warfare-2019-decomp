@@ -25,13 +25,13 @@ bdAuthenticateCrossPlatformUserResponse::bdAuthenticateCrossPlatformUserResponse
 
 bdHandleStatus __thiscall
 bdAuthenticateCrossPlatformUserResponse::handleReplyError
-          (bdAuthenticateCrossPlatformUserResponse *this,bdRESTResponseMessage *param_1)
+          (bdAuthenticateCrossPlatformUserResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint index;
+  bdLobbyErrorCode bVar3;
   bdJSONDeserializer local_a8;
   bdJSONDeserializer local_88;
   bdJSONDeserializer local_68;
@@ -40,11 +40,11 @@ bdAuthenticateCrossPlatformUserResponse::handleReplyError
   
   local_28 = 0xfffffffffffffffe;
   bdJSONDeserializer::bdJSONDeserializer(&local_48);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_48);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_48);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::isObject(&local_48);
     if (bVar1) {
-      bVar4 = BD_NO_ERROR;
+      bVar3 = BD_NO_ERROR;
       uVar2 = 0;
       bdJSONDeserializer::bdJSONDeserializer(&local_a8);
       bVar1 = bdJSONDeserializer::getObject(&local_48,"error",&local_a8);
@@ -59,17 +59,17 @@ bdAuthenticateCrossPlatformUserResponse::handleReplyError
           bdJSONDeserializer::getArray(&local_a8,"context",&local_88);
           bVar1 = bdJSONDeserializer::isArray(&local_88);
           if (bVar1) {
-            uVar3 = 0;
+            index = 0;
             if (local_88.m_count != 0) {
               do {
                 bdJSONDeserializer::bdJSONDeserializer(&local_68);
-                bdJSONDeserializer::getObject(&local_88,uVar3,&local_68);
+                bdJSONDeserializer::getObject(&local_88,index,&local_68);
                 if (local_68.m_type == BD_JSON_OBJECT) {
                   uVar2 = bdLoginUtils::parseSingleError(&local_68);
                 }
                 bdJSONDeserializer::~bdJSONDeserializer(&local_68);
-                uVar3 = uVar3 + 1;
-              } while (uVar3 < local_88.m_count);
+                index = index + 1;
+              } while (index < local_88.m_count);
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_88);
@@ -79,36 +79,36 @@ bdAuthenticateCrossPlatformUserResponse::handleReplyError
       if (uVar2 != 0) {
         if (uVar2 < 0x346ad) {
           if (uVar2 == 0x346ac) {
-            bVar4 = BD_UNO_INVALID_DATE_OF_BIRTH;
+            bVar3 = BD_UNO_INVALID_DATE_OF_BIRTH;
             goto LAB_1436f688c;
           }
           if (0x34008 < uVar2) {
             if (uVar2 == 0x343f0) {
-              bVar4 = BD_UNO_FIELD_INVALID;
+              bVar3 = BD_UNO_FIELD_INVALID;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x34454) {
-              bVar4 = BD_UNO_MISSING_FIELD;
+              bVar3 = BD_UNO_MISSING_FIELD;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x345e4) {
-              bVar4 = BD_UNO_INVALID_USERNAME;
+              bVar3 = BD_UNO_INVALID_USERNAME;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x34648) {
-              bVar4 = BD_UNO_INVALID_PASSWORD;
+              bVar3 = BD_UNO_INVALID_PASSWORD;
               goto LAB_1436f688c;
             }
             goto LAB_1436f697a;
           }
           if (uVar2 == 0x34008) {
-            bVar4 = BD_UNO_INVALID_DATA;
+            bVar3 = BD_UNO_INVALID_DATA;
             goto LAB_1436f688c;
           }
           if (uVar2 == 0) goto LAB_1436f688c;
           if (uVar2 != 1) {
             if (uVar2 == 0x21340) {
-              bVar4 = BD_UNO_MARKETPLACE_ERROR;
+              bVar3 = BD_UNO_MARKETPLACE_ERROR;
               goto LAB_1436f688c;
             }
             if (uVar2 == 200000) goto LAB_1436f6887;
@@ -118,37 +118,37 @@ bdAuthenticateCrossPlatformUserResponse::handleReplyError
         else {
           if (uVar2 < 0x38e8d) {
             if (uVar2 == 0x38e8c) {
-              bVar4 = BD_UNO_TOS_CONTENT_NOT_FOUND;
+              bVar3 = BD_UNO_TOS_CONTENT_NOT_FOUND;
               goto LAB_1436f688c;
             }
             if (uVar2 == 220000) {
-              bVar4 = BD_UNO_UNAUTHORIZED_ACCESS;
+              bVar3 = BD_UNO_UNAUTHORIZED_ACCESS;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x36330) {
-              bVar4 = BD_UNO_INVALID_TOKEN;
+              bVar3 = BD_UNO_INVALID_TOKEN;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x36394) {
-              bVar4 = BD_UMBRELLA_EXPIRED_TOKEN;
+              bVar3 = BD_UMBRELLA_EXPIRED_TOKEN;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x38e28) {
-              bVar4 = BD_UNO_TOS_VERSION_NOT_FOUND;
+              bVar3 = BD_UNO_TOS_VERSION_NOT_FOUND;
               goto LAB_1436f688c;
             }
           }
           else {
             if (uVar2 == 0x3ad68) {
-              bVar4 = BD_UNO_TOS_ALREADY_ACCEPTED;
+              bVar3 = BD_UNO_TOS_ALREADY_ACCEPTED;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x3b920) {
-              bVar4 = BD_UNO_EMAIL_ALREADY_EXISTS;
+              bVar3 = BD_UNO_EMAIL_ALREADY_EXISTS;
               goto LAB_1436f688c;
             }
             if (uVar2 == 0x3d860) {
-              bVar4 = BD_UNO_NO_RENAME_TOKENS;
+              bVar3 = BD_UNO_NO_RENAME_TOKENS;
               goto LAB_1436f688c;
             }
           }
@@ -159,15 +159,15 @@ LAB_1436f697a:
                        "Got unexpected code: [%u] during mapping of login error code to lobbyErrorCode in bdLoginUtils."
                       );
         }
-        bVar4 = BD_LOGIN_UNKOWN_ERROR;
+        bVar3 = BD_LOGIN_UNKOWN_ERROR;
         goto LAB_1436f688c;
       }
     }
   }
 LAB_1436f6887:
-  bVar4 = BD_UNO_ERROR;
+  bVar3 = BD_UNO_ERROR;
 LAB_1436f688c:
-  this->m_errorCode = bVar4;
+  this->m_errorCode = bVar3;
   bdJSONDeserializer::~bdJSONDeserializer(&local_48);
   return BD_HANDLED_FAIL;
 }
@@ -180,7 +180,7 @@ LAB_1436f688c:
 
 bdHandleStatus __thiscall
 bdAuthenticateCrossPlatformUserResponse::handleReplySuccess
-          (bdAuthenticateCrossPlatformUserResponse *this,bdRESTResponseMessage *param_1)
+          (bdAuthenticateCrossPlatformUserResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
@@ -189,7 +189,7 @@ bdAuthenticateCrossPlatformUserResponse::handleReplySuccess
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_30);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_30);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::hasKey(&local_30,"unoID");
     if (bVar1) {

@@ -2,13 +2,13 @@
 
 // 140AB1560  Com_sprintf<8>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<8>(char (*param_1) [8],char *param_2)
+int __cdecl Com_sprintf<8>(char (*dest) [8],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,8,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,8,fmt,local_res18);
   return iVar1;
 }
 
@@ -16,7 +16,7 @@ int __cdecl Com_sprintf<8>(char (*param_1) [8],char *param_2)
 // 140AB1CB0  Push  (universal/mpsc_queue.h:80)
 
 void __thiscall
-MPSCQueue<CssStreamOutJob,512>::Push(MPSCQueue<CssStreamOutJob,512> *this,CssStreamOutJob *param_1)
+MPSCQueue<CssStreamOutJob,512>::Push(MPSCQueue<CssStreamOutJob,512> *this,CssStreamOutJob *item)
 
 {
   long *plVar1;
@@ -36,7 +36,7 @@ MPSCQueue<CssStreamOutJob,512>::Push(MPSCQueue<CssStreamOutJob,512> *this,CssStr
   UNLOCK();
   if (uVar2 - this->m_readPtr < 0x200) {
     plVar1 = &this->m_writePtr;
-    this->m_items[uVar2 & 0x1ff].m_zoneId = param_1->m_zoneId;
+    this->m_items[uVar2 & 0x1ff].m_zoneId = item->m_zoneId;
     do {
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -62,28 +62,28 @@ MPSCQueue<CssStreamOutJob,512>::Push(MPSCQueue<CssStreamOutJob,512> *this,CssStr
 
 // 140AB48F0  R_CompressedSunShadow_GetDataSize  (gfx_d3d/r_compressed_sunshadow.cpp:98)
 
-uint __cdecl R_CompressedSunShadow_GetDataSize(void *param_1)
+uint __cdecl R_CompressedSunShadow_GetDataSize(void *compressedSunShadow)
 
 {
-  return *(uint *)param_1;
+  return *(uint *)compressedSunShadow;
 }
 
 
 // 140AB4600  R_CompressedSunShadow_GetAlgorithmId  (gfx_d3d/r_compressed_sunshadow.cpp:104)
 
-uint __cdecl R_CompressedSunShadow_GetAlgorithmId(void *param_1)
+uint __cdecl R_CompressedSunShadow_GetAlgorithmId(void *compressedSunShadow)
 
 {
-  return *(uint *)((longlong)param_1 + 4) >> 0x1d;
+  return *(uint *)((longlong)compressedSunShadow + 4) >> 0x1d;
 }
 
 
 // 140AB45E0  R_CompressedSunShadow_GetAlgorithm  (gfx_d3d/r_compressed_sunshadow.cpp:110)
 
-GfxCompressedSunShadowAlgorithm * __cdecl R_CompressedSunShadow_GetAlgorithm(uint param_1)
+GfxCompressedSunShadowAlgorithm * __cdecl R_CompressedSunShadow_GetAlgorithm(uint algorithmId)
 
 {
-  return s_csmAlgorithms + param_1;
+  return s_csmAlgorithms + algorithmId;
 }
 
 
@@ -123,11 +123,11 @@ CssStreamOutJob __thiscall MPSCQueue<CssStreamOutJob,512>::Pop(MPSCQueue<CssStre
 
 GfxCompressedSunShadowAlgorithm * __thiscall
 GfxCompressedSunShadowAlgorithm::GfxCompressedSunShadowAlgorithm
-          (GfxCompressedSunShadowAlgorithm *this,uint param_1)
+          (GfxCompressedSunShadowAlgorithm *this,uint algorithmId)
 
 {
-  this->m_id = param_1;
-  if (param_1 == 0) {
+  this->m_id = algorithmId;
+  if (algorithmId == 0) {
     this->CSM_NODE_TYPE_EMPTY = 1;
     this->CSM_NODE_TYPE_MISSING = 0;
     this->CSM_NODE_TYPE_LEAF = 3;
@@ -140,7 +140,7 @@ GfxCompressedSunShadowAlgorithm::GfxCompressedSunShadowAlgorithm
     this->CSM_HEADER_AND_ROOTS_SIZE = 0x50;
     return this;
   }
-  if (param_1 == 1) {
+  if (algorithmId == 1) {
     this->CSM_NODE_TYPE_EMPTY = 1;
     this->CSM_NODE_TYPE_MISSING = 0;
     this->CSM_NODE_TYPE_LEAF = 2;
@@ -153,7 +153,7 @@ GfxCompressedSunShadowAlgorithm::GfxCompressedSunShadowAlgorithm
     this->CSM_HEADER_AND_ROOTS_SIZE = 0x40;
     return this;
   }
-  if (param_1 == 2) {
+  if (algorithmId == 2) {
     this->CSM_NODE_TYPE_EMPTY = 1;
     this->CSM_NODE_TYPE_MISSING = 0;
     this->CSM_NODE_TYPE_LEAF = 2;
@@ -185,10 +185,10 @@ bool __thiscall MPSCQueue<CssStreamOutJob,512>::Empty(MPSCQueue<CssStreamOutJob,
 
 uint __thiscall
 GfxCompressedSunShadowAlgorithm::GetNodeSizeByType
-          (GfxCompressedSunShadowAlgorithm *this,uint param_1)
+          (GfxCompressedSunShadowAlgorithm *this,uint nodeType)
 
 {
-  return this->m_nodeSize[param_1];
+  return this->m_nodeSize[nodeType];
 }
 
 
@@ -196,10 +196,10 @@ GfxCompressedSunShadowAlgorithm::GetNodeSizeByType
 
 uint __thiscall
 GfxCompressedSunShadowAlgorithm::GetRootNodeOffset
-          (GfxCompressedSunShadowAlgorithm *this,uint param_1)
+          (GfxCompressedSunShadowAlgorithm *this,uint nodeIndex)
 
 {
-  return this->CSM_ROOT_NODE_SIZE * param_1 + 0x20;
+  return this->CSM_ROOT_NODE_SIZE * nodeIndex + 0x20;
 }
 
 
@@ -207,7 +207,8 @@ GfxCompressedSunShadowAlgorithm::GetRootNodeOffset
 
 uint __thiscall
 GfxCompressedSunShadowAlgorithm::GetChildOffsetAndType
-          (GfxCompressedSunShadowAlgorithm *this,uint param_1,uint param_2,uint *param_3)
+          (GfxCompressedSunShadowAlgorithm *this,uint childIndex,uint combinedFlagsAndOffset,
+          uint *outChildType)
 
 {
   uint uVar1;
@@ -215,9 +216,9 @@ GfxCompressedSunShadowAlgorithm::GetChildOffsetAndType
   uint uVar3;
   
   uVar1 = this->m_id;
-  uVar2 = 0xff >> ((char)param_1 * -2 + 8U & 0x1f) & param_2;
-  uVar3 = param_2 >> 8;
-  *param_3 = param_2 >> ((char)param_1 * '\x02' & 0x1fU) & 3;
+  uVar2 = 0xff >> ((char)childIndex * -2 + 8U & 0x1f) & combinedFlagsAndOffset;
+  uVar3 = combinedFlagsAndOffset >> 8;
+  *outChildType = combinedFlagsAndOffset >> ((char)childIndex * '\x02' & 0x1fU) & 3;
   if (uVar1 == 0) {
     return uVar3 + POPCOUNT(uVar2 >> 1 & 0x55 ^ uVar2) * 4;
   }
@@ -234,42 +235,42 @@ GfxCompressedSunShadowAlgorithm::GetChildOffsetAndType
 
 void __cdecl
 R_CreateGfxWrappedBuffer<GfxWrappedBuffer>
-          (GfxWrappedBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          ushort param_5,void *param_6,char *param_7)
+          (GfxWrappedBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          ushort flags,void *initialData,char *debugInfo)
 
 {
   R_CreateGfxWrappedBuffer
-            (param_1,param_2,param_3,param_4,(param_3 != 2) + GFX_DATA_FORMAT_R16_UINT,param_5,
-             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_6,param_7);
+            (buffer,bufferType,elemSize,numElems,(elemSize != 2) + GFX_DATA_FORMAT_R16_UINT,flags,
+             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,debugInfo);
   return;
 }
 
 
 // 140AB1610  R_GetWrappedBufferData<unsigned_int>  (gfx_d3d/r_buffers.h:203)
 
-uint * __cdecl R_GetWrappedBufferData<unsigned_int>(GfxWrappedBuffer *param_1)
+uint * __cdecl R_GetWrappedBufferData<unsigned_int>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140AB1AB0  I_power2Ceil  (universal/com_math.h:226)
 
-uint __cdecl I_power2Ceil(uint param_1)
+uint __cdecl I_power2Ceil(uint value)
 
 {
-  if (0x80000000 < param_1) {
+  if (0x80000000 < value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xe3,
                        ASSERT_TYPE_ASSERT,"(value <= 0x80000000u)","%s");
   }
-  if (param_1 == 0) {
+  if (value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  return 1 << (0x20U - (char)LZCOUNT(param_1 - 1) & 0x1f);
+  return 1 << (0x20U - (char)LZCOUNT(value - 1) & 0x1f);
 }
 
 
@@ -277,14 +278,14 @@ uint __cdecl I_power2Ceil(uint param_1)
 
 uint __thiscall
 GfxCompressedSunShadowAlgorithm::GetChildOffset
-          (GfxCompressedSunShadowAlgorithm *this,uint param_1,uint param_2)
+          (GfxCompressedSunShadowAlgorithm *this,uint childIndex,uint combinedFlagsAndOffset)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_2 >> 8;
-  uVar1 = 0xff >> (('\x04' - (char)param_1) * '\x02' & 0x1fU) & param_2;
+  uVar2 = combinedFlagsAndOffset >> 8;
+  uVar1 = 0xff >> (('\x04' - (char)childIndex) * '\x02' & 0x1fU) & combinedFlagsAndOffset;
   if (this->m_id == 0) {
     return POPCOUNT(uVar1 >> 1 & 0x55 ^ uVar1) * 4 + uVar2;
   }
@@ -299,7 +300,7 @@ GfxCompressedSunShadowAlgorithm::GetChildOffset
 
 vec2_t __thiscall
 GfxCompressedSunShadowAlgorithm::ReadRootDepth
-          (GfxCompressedSunShadowAlgorithm *this,uchar *param_1,uint param_2)
+          (GfxCompressedSunShadowAlgorithm *this,uchar *data,uint rootIndex)
 
 {
   uint uVar1;
@@ -307,26 +308,26 @@ GfxCompressedSunShadowAlgorithm::ReadRootDepth
   longlong lVar2;
   int in_R9D;
   
-  lVar2 = CONCAT44(in_register_00000084,param_2);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  lVar2 = CONCAT44(in_register_00000084,rootIndex);
+  data[0] = '\0';
+  data[1] = '\0';
+  data[2] = '\0';
+  data[3] = '\0';
+  data[4] = '\0';
+  data[5] = '\0';
+  data[6] = '\0';
+  data[7] = '\0';
   if (this->m_id == 0) {
     uVar1 = in_R9D * 0xc + 0x20;
-    *(undefined4 *)param_1 = *(undefined4 *)((ulonglong)uVar1 + 4 + lVar2);
-    *(undefined4 *)(param_1 + 4) = *(undefined4 *)((ulonglong)uVar1 + 8 + lVar2);
-    return (vec2_t)param_1;
+    *(undefined4 *)data = *(undefined4 *)((ulonglong)uVar1 + 4 + lVar2);
+    *(undefined4 *)(data + 4) = *(undefined4 *)((ulonglong)uVar1 + 8 + lVar2);
+    return (vec2_t)data;
   }
   if (this->m_id == 1) {
     uVar1 = *(uint *)((ulonglong)(in_R9D * 8 + 0x20) + 4 + lVar2);
-    *(float *)param_1 = (float)(uVar1 & 0xffff) * 1.5259022e-05;
-    *(float *)(param_1 + 4) = (float)(uVar1 >> 0x10) * 1.5259022e-05;
-    return (vec2_t)param_1;
+    *(float *)data = (float)(uVar1 & 0xffff) * 1.5259022e-05;
+    *(float *)(data + 4) = (float)(uVar1 >> 0x10) * 1.5259022e-05;
+    return (vec2_t)data;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp",
@@ -374,7 +375,8 @@ GfxCompressedSunShadowAlgorithm::GetShaders(GfxCompressedSunShadowAlgorithm *thi
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_CompressedSunShadow_GetViewMatrix(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl
+R_CompressedSunShadow_GetViewMatrix(vec3_t *sunDirection,tmat33_t<vec3_t> *outViewMatrix)
 
 {
   undefined1 auVar1 [16];
@@ -388,10 +390,10 @@ void __cdecl R_CompressedSunShadow_GetViewMatrix(vec3_t *param_1,tmat33_t<vec3_t
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_78;
-  local_40.v[0] = param_1->v[0];
-  local_40.v[1] = param_1->v[1];
+  local_40.v[0] = sunDirection->v[0];
+  local_40.v[1] = sunDirection->v[1];
   auVar4 = ZEXT464(0x3f800000);
-  local_40.v[2] = param_1->v[2];
+  local_40.v[2] = sunDirection->v[2];
   local_4c.v[1] = 0.0;
   if (ABS(local_40.v[2]) <= 0.9) {
     local_4c.v[0] = 0.0;
@@ -411,15 +413,15 @@ void __cdecl R_CompressedSunShadow_GetViewMatrix(vec3_t *param_1,tmat33_t<vec3_t
   local_58.v[2] = local_58.v[2] * fVar2;
   local_58.v[1] = local_58.v[1] * fVar2;
   Vec3Cross(&local_40,&local_58,&local_4c);
-  *(float *)param_2 = local_58.v[0];
-  param_2->m[1].v[0] = local_58.v[1];
-  param_2->m[2].v[0] = local_58.v[2];
-  (param_2->_s_1).row0.v[1] = local_4c.v[0];
-  (param_2->_s_1).row1.v[1] = local_4c.v[1];
-  (param_2->_s_1).row2.v[1] = local_4c.v[2];
-  (param_2->_s_1).row0.v[2] = -local_40.v[0];
-  (param_2->_s_1).row1.v[2] = -local_40.v[1];
-  (param_2->_s_1).row2.v[2] = -local_40.v[2];
+  *(float *)outViewMatrix = local_58.v[0];
+  outViewMatrix->m[1].v[0] = local_58.v[1];
+  outViewMatrix->m[2].v[0] = local_58.v[2];
+  (outViewMatrix->_s_1).row0.v[1] = local_4c.v[0];
+  (outViewMatrix->_s_1).row1.v[1] = local_4c.v[1];
+  (outViewMatrix->_s_1).row2.v[1] = local_4c.v[2];
+  (outViewMatrix->_s_1).row0.v[2] = -local_40.v[0];
+  (outViewMatrix->_s_1).row1.v[2] = -local_40.v[1];
+  (outViewMatrix->_s_1).row2.v[2] = -local_40.v[2];
   return;
 }
 
@@ -448,7 +450,7 @@ void __cdecl R_CompressedSunShadow_GetViewMatrix(vec3_t *param_1,tmat33_t<vec3_t
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_InitWorld(GfxWorld *param_1)
+void __cdecl R_CompressedSunShadow_InitWorld(GfxWorld *world)
 
 {
   uint uVar1;
@@ -459,7 +461,7 @@ void __cdecl R_CompressedSunShadow_InitWorld(GfxWorld *param_1)
   s_cssClipPlanes.m_taskState = Requested;
   s_cssClipPlanes.m_dataState = Missing;
   s_cssClipPlanes._36_4_ = 0;
-  uVar1 = (param_1->draw).compressedSunShadowParams.forestSize;
+  uVar1 = (world->draw).compressedSunShadowParams.forestSize;
   s_cssClipPlanes._16_8_ = (ulonglong)uVar1 << 0x20;
   uVar1 = uVar1 * 2 + 0x41;
   s_cssClipPlanes._8_8_ = (ulonglong)uVar1 & 0xffffffffffffffc0;
@@ -476,7 +478,7 @@ void __cdecl R_CompressedSunShadow_InitWorld(GfxWorld *param_1)
     PMem_PushAuxAllocations();
   }
   memset(s_cssClipPlanes.m_data,0,(s_cssClipPlanes._8_8_ & 0xffffffff) << 2);
-  R_InitCssLookupMatrix(param_1);
+  R_InitCssLookupMatrix(world);
   return;
 }
 
@@ -507,7 +509,7 @@ void __cdecl R_CompressedSunShadow_InitWorld(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_ShutdownWorld(GfxWorld *param_1)
+void __cdecl R_CompressedSunShadow_ShutdownWorld(GfxWorld *world)
 
 {
   undefined1 auStack_48 [32];
@@ -531,7 +533,8 @@ void __cdecl R_CompressedSunShadow_ShutdownWorld(GfxWorld *param_1)
 // 140AB5400  R_CompressedSunShadow_SetupCompression  (gfx_d3d/r_compressed_sunshadow.cpp:444)
 // global s_cssSetup 1494e2440 HighGlobal uint (4)
 
-void __cdecl R_CompressedSunShadow_SetupCompression(uint param_1,uint param_2,uint param_3)
+void __cdecl
+R_CompressedSunShadow_SetupCompression(uint resolution,uint downsampleRatio,uint maxSize)
 
 {
   uint uVar1;
@@ -540,13 +543,14 @@ void __cdecl R_CompressedSunShadow_SetupCompression(uint param_1,uint param_2,ui
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_2 == 0) {
+  if (downsampleRatio == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp",
                        0x1bd,ASSERT_TYPE_ASSERT,"(downsampleRatio >= 1)","%s");
   }
-  uVar1 = param_1 / param_2;
-  if ((s_cssSetup.m_shadowMapResolution != uVar1) || (s_cssSetup.m_downsampleRatio != param_2)) {
+  uVar1 = resolution / downsampleRatio;
+  if ((s_cssSetup.m_shadowMapResolution != uVar1) ||
+     (s_cssSetup.m_downsampleRatio != downsampleRatio)) {
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
@@ -580,9 +584,9 @@ void __cdecl R_CompressedSunShadow_SetupCompression(uint param_1,uint param_2,ui
     }
     s_cssSetup.m_shadowMapResolution = uVar1;
     s_cssSetup.m_layersCount = uVar4;
-    s_cssSetup.m_downsampleRatio = param_2;
-    if (param_3 != 0) {
-      s_cssSetup.m_compressedShadowMapMaxSize = param_3;
+    s_cssSetup.m_downsampleRatio = downsampleRatio;
+    if (maxSize != 0) {
+      s_cssSetup.m_compressedShadowMapMaxSize = maxSize;
     }
   }
   return;
@@ -592,10 +596,10 @@ void __cdecl R_CompressedSunShadow_SetupCompression(uint param_1,uint param_2,ui
 // 140AB53E0  R_CompressedSunShadow_SetCompressionAlgorithm  (gfx_d3d/r_compressed_sunshadow.cpp:478)
 // global s_cssSetup 1494e2554 HighGlobal uint (4)
 
-void __cdecl R_CompressedSunShadow_SetCompressionAlgorithm(uint param_1)
+void __cdecl R_CompressedSunShadow_SetCompressionAlgorithm(uint algorithmId)
 
 {
-  s_cssSetup.m_algorithmId = param_1;
+  s_cssSetup.m_algorithmId = algorithmId;
   return;
 }
 
@@ -758,7 +762,7 @@ GfxWrappedBuffer * __cdecl R_CompressedSunShadow_GetBuffer(void)
 
 void __cdecl
 R_CompressedSunShadow_CalcFilteringParams
-          (uint param_1,GfxSunShadowProjectionSetup *param_2,GfxBackEndData *param_3)
+          (uint shadowMapResolution,GfxSunShadowProjectionSetup *projSetup,GfxBackEndData *outData)
 
 {
   float fVar1;
@@ -786,9 +790,10 @@ R_CompressedSunShadow_CalcFilteringParams
     fVar8 = (r_sunShadowParams->current).value;
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
-    fVar10 = *(float *)((longlong)&param_3->viewInfo[param_3->viewInfoIndex].field0_0x0 + 0x130);
-    fVar13 = (float)param_3->viewInfo[param_3->viewInfoIndex].sceneViewport.width;
-    fVar4 = (float)param_1 * param_2->sampleSize[(param_3->sunShadow).opaqueCascadeCount - 1];
+    fVar10 = *(float *)((longlong)&outData->viewInfo[outData->viewInfoIndex].field0_0x0 + 0x130);
+    fVar13 = (float)outData->viewInfo[outData->viewInfoIndex].sceneViewport.width;
+    fVar4 = (float)shadowMapResolution *
+            projSetup->sampleSize[(outData->sunShadow).opaqueCascadeCount - 1];
     fVar12 = ((fVar8 - 1.0) / fVar8) * fVar4;
     auVar2 = vcmpss_avx(ZEXT416((uint)rg.compressedSunShadowFilteringFarZ),auVar7,4);
     auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x40000000),0),auVar2);
@@ -835,9 +840,9 @@ R_CompressedSunShadow_CalcFilteringParams
       fVar10 = auVar11._0_4_;
     }
   }
-  (param_3->sunShadow).csmFilteringNearZ = fVar12;
-  (param_3->sunShadow).csmFilteringFarZ = fVar10;
-  (param_3->sunShadow).csmFilteringMaxRadius = fVar8;
+  (outData->sunShadow).csmFilteringNearZ = fVar12;
+  (outData->sunShadow).csmFilteringFarZ = fVar10;
+  (outData->sunShadow).csmFilteringMaxRadius = fVar8;
   return;
 }
 
@@ -890,7 +895,7 @@ GfxShaderBufferRWView * __thiscall R_RT_BufferHandle::GetRWView(R_RT_BufferHandl
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_InitCssLookupMatrix(GfxWorld *param_1)
+void __cdecl R_InitCssLookupMatrix(GfxWorld *world)
 
 {
   float fVar1;
@@ -908,15 +913,15 @@ void __cdecl R_InitCssLookupMatrix(GfxWorld *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_178;
-  if (((((param_1 == (GfxWorld *)0x0) || ((param_1->draw).compressedSunShadowSize == 0)) ||
-       (iVar2 = *(int *)&(param_1->draw).compressedSunShadowBuffer.rwView.field_0x10, iVar2 == 3))
-      || ((iVar2 == 0 || ((param_1->draw).compressedSunShadowBuffer._padding_ == 0)))) ||
-     ((uint)(param_1->draw).compressedSunShadowBuffer._padding_ < 2)) {
+  if (((((world == (GfxWorld *)0x0) || ((world->draw).compressedSunShadowSize == 0)) ||
+       (iVar2 = *(int *)&(world->draw).compressedSunShadowBuffer.rwView.field_0x10, iVar2 == 3)) ||
+      ((iVar2 == 0 || ((world->draw).compressedSunShadowBuffer._padding_ == 0)))) ||
+     ((uint)(world->draw).compressedSunShadowBuffer._padding_ < 2)) {
     MatrixIdentity44(&s_cssLookupMatrix);
   }
   else {
-    local_158._0_8_ = *(undefined8 *)&(param_1->draw).compressedSunShadowParams.sunDirection;
-    local_158.v[2] = (param_1->draw).compressedSunShadowParams.sunDirection.v[2];
+    local_158._0_8_ = *(undefined8 *)&(world->draw).compressedSunShadowParams.sunDirection;
+    local_158.v[2] = (world->draw).compressedSunShadowParams.sunDirection.v[2];
     fVar5 = 0.0;
     fVar6 = 1.0;
     if ((((float)local_158._0_8_ == 0.0) &&
@@ -926,14 +931,14 @@ void __cdecl R_InitCssLookupMatrix(GfxWorld *param_1)
       local_158.v[2] = 1.0;
     }
     R_GetSunAxes(&local_158,&local_148);
-    fVar4 = (param_1->draw).compressedSunShadowParams.nearPlane;
-    fVar1 = (param_1->draw).compressedSunShadowParams.farPlane;
+    fVar4 = (world->draw).compressedSunShadowParams.nearPlane;
+    fVar1 = (world->draw).compressedSunShadowParams.farPlane;
     local_118._0_4_ = local_148._0_4_;
     local_118._32_4_ = local_148._8_4_;
     local_118._16_4_ = local_148._4_4_;
-    local_118._48_4_ = -(param_1->draw).compressedSunShadowParams.centerX;
+    local_118._48_4_ = -(world->draw).compressedSunShadowParams.centerX;
     local_118._20_4_ = local_148._16_4_;
-    local_118._52_4_ = -(param_1->draw).compressedSunShadowParams.centerY;
+    local_118._52_4_ = -(world->draw).compressedSunShadowParams.centerY;
     local_118._4_4_ = local_148._12_4_;
     local_118._36_4_ = local_148._20_4_;
     local_118._8_4_ = local_148._24_4_ ^ 0x80000000;
@@ -946,8 +951,8 @@ void __cdecl R_InitCssLookupMatrix(GfxWorld *param_1)
     local_98._44_8_ = 0;
     local_98._52_8_ = 0;
     local_98._0_4_ =
-         2.0 / ((float)(param_1->draw).compressedSunShadowParams.resolution *
-               (param_1->draw).compressedSunShadowParams.sampleSize);
+         2.0 / ((float)(world->draw).compressedSunShadowParams.resolution *
+               (world->draw).compressedSunShadowParams.sampleSize);
     if ((fVar4 == fVar5) && (fVar1 == fVar5)) {
       local_98._40_4_ = -1.0;
     }
@@ -1017,7 +1022,7 @@ tmat44_t<vec4_t> * __cdecl R_CompressedSunShadow_GetLookupMatrix(void)
 
 void __cdecl
 R_CompressedSunShadow_GetShaderGlobals
-          (GfxViewInfo *param_1,GfxSunShadow *param_2,vec4_t *param_3,vec4_t *param_4)
+          (GfxViewInfo *viewInfo,GfxSunShadow *sunShadow,vec4_t *outParams0,vec4_t *outParams1)
 
 {
   byte bVar1;
@@ -1051,28 +1056,28 @@ R_CompressedSunShadow_GetShaderGlobals
   }
   bVar1 = (pdVar4->current).color[0];
   auVar9 = ZEXT464(0x3f800000);
-  param_3->v[0] = (float)rg.useCompressedSunShadow;
-  param_3->v[1] = (float)frameIndex;
-  param_3->v[2] = rg.compressedSunShadowBiasScale;
+  outParams0->v[0] = (float)rg.useCompressedSunShadow;
+  outParams0->v[1] = (float)frameIndex;
+  outParams0->v[2] = rg.compressedSunShadowBiasScale;
   frameIndex = frameIndex + '\x01';
   auVar3 = vpcmpeqd_avx(ZEXT116(bVar1),ZEXT416(0));
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   auVar8 = ZEXT1664(auVar7);
   auVar3 = vblendvps_avx(auVar9._0_16_,auVar7,auVar3);
-  param_3->v[3] = auVar3._0_4_;
-  bVar5 = R_PostAAHasTemporalSupersampling((param_1->viewportFeatures).m_postAAMode);
+  outParams0->v[3] = auVar3._0_4_;
+  bVar5 = R_PostAAHasTemporalSupersampling((viewInfo->viewportFeatures).m_postAAMode);
   fVar6 = auVar8._0_4_;
   if (bVar5) {
     fVar6 = (float)rg.compressedSunShadowFiltering;
   }
-  param_4->v[0] = fVar6;
-  param_4->v[1] = param_2->csmFilteringFarZ;
-  fVar6 = param_2->csmFilteringMaxRadius;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_2->csmFilteringFarZ - param_2->csmFilteringNearZ)),
+  outParams1->v[0] = fVar6;
+  outParams1->v[1] = sunShadow->csmFilteringFarZ;
+  fVar6 = sunShadow->csmFilteringMaxRadius;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(sunShadow->csmFilteringFarZ - sunShadow->csmFilteringNearZ)),
                       auVar9._0_16_);
-  param_4->v[3] = 0.0;
-  param_4->v[2] = fVar6 / auVar3._0_4_;
+  outParams1->v[3] = 0.0;
+  outParams1->v[2] = fVar6 / auVar3._0_4_;
   return;
 }
 
@@ -1101,7 +1106,7 @@ void __cdecl R_UpdateCssClipPlanes(void)
 
 bool __cdecl
 R_CalculateCssClipPlanes
-          (float param_1,float param_2,float param_3,float param_4,float *param_5,float *param_6)
+          (float uMin,float uMax,float vMin,float vMax,float *outNearClip,float *outFarClip)
 
 {
   undefined1 auVar1 [16];
@@ -1124,30 +1129,30 @@ R_CalculateCssClipPlanes
   float fVar18;
   undefined1 auVar19 [64];
   undefined1 auVar20 [64];
+  float max;
   float fVar21;
-  float fVar22;
   uint uStack_74;
   
   bVar7.v = s_cssClipPlanes.m_forestResolution.v;
   pfVar6 = s_cssClipPlanes.m_data;
-  fVar21 = 1.0;
-  fVar22 = (float)s_cssClipPlanes.m_gridResolution;
-  fVar17 = I_fclamp(param_1,0.0,1.0);
-  fVar17 = fVar17 * fVar22;
+  max = 1.0;
+  fVar21 = (float)s_cssClipPlanes.m_gridResolution;
+  fVar17 = I_fclamp(uMin,0.0,1.0);
+  fVar17 = fVar17 * fVar21;
   uVar3 = bVar7.v[0];
-  fVar18 = I_fclamp(param_2,0.0,fVar21);
-  uVar8 = (uint)(longlong)(fVar18 * fVar22);
+  fVar18 = I_fclamp(uMax,0.0,max);
+  uVar8 = (uint)(longlong)(fVar18 * fVar21);
   uVar12 = uVar3 - 1;
   if (uVar8 < uVar3 - 1) {
     uVar12 = uVar8;
   }
-  fVar18 = I_fclamp(param_3,0.0,fVar21);
+  fVar18 = I_fclamp(vMin,0.0,max);
   uStack_74 = bVar7.v[1];
-  uVar16 = (ulonglong)(fVar18 * fVar22);
-  fVar18 = I_fclamp(param_4,0.0,fVar21);
+  uVar16 = (ulonglong)(fVar18 * fVar21);
+  fVar18 = I_fclamp(vMax,0.0,max);
   auVar20 = ZEXT464(0xff7fffff);
   auVar19 = ZEXT464(0x7f7fffff);
-  uVar10 = (uint)(longlong)(fVar18 * fVar22);
+  uVar10 = (uint)(longlong)(fVar18 * fVar21);
   uVar8 = uStack_74 - 1;
   if (uVar10 < uStack_74 - 1) {
     uVar8 = uVar10;
@@ -1199,8 +1204,8 @@ R_CalculateCssClipPlanes
     uVar10 = iVar15 + 1;
     uVar16 = (ulonglong)uVar10;
   }
-  *param_5 = auVar19._0_4_;
-  *param_6 = auVar20._0_4_;
+  *outNearClip = auVar19._0_4_;
+  *outFarClip = auVar20._0_4_;
   return bVar14;
 }
 
@@ -1230,53 +1235,53 @@ R_CalculateCssClipPlanes
 
 void __cdecl
 R_CompressedSunShadow_GetCacheEntryClipPlanes
-          (GfxSunShadow *param_1,int param_2,int param_3,float param_4,float *param_5,float *param_6
-          )
+          (GfxSunShadow *sunShadow,int gridX,int gridY,float sampleSize,float *outNearClip,
+          float *outFarClip)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
-  float fVar3;
-  GfxWorld *pGVar4;
-  bool bVar5;
-  uint uVar6;
-  byte bVar7;
-  float fVar8;
+  float vMax;
+  GfxWorld *pGVar3;
+  bool bVar4;
+  uint uVar5;
+  byte bVar6;
+  float fVar7;
   
-  pGVar4 = rgp.world;
-  bVar5 = VecNCompareCustomEpsilon
-                    ((param_1->lightDir).v,(float *)&((rgp.world)->draw).compressedSunShadowParams,
-                     0.001,3);
-  if ((bVar5) && (s_cssClipPlanes.m_dataState == Extracted)) {
-    fVar8 = 1.0 / ((float)(pGVar4->draw).compressedSunShadowParams.resolution *
-                  (pGVar4->draw).compressedSunShadowParams.sampleSize);
-    uVar6 = R_SunShadow_GetMapSize();
-    uVar6 = (uint)((float)(uVar6 >> 1) * param_4);
-    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar6 * param_2));
-    fVar1 = (auVar2._0_4_ - (pGVar4->draw).compressedSunShadowParams.centerX) * fVar8 + 0.5;
-    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar6 * param_3));
-    fVar3 = 0.5 - (auVar2._0_4_ - (pGVar4->draw).compressedSunShadowParams.centerY) * fVar8;
-    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar6));
-    fVar8 = auVar2._0_4_ * fVar8;
-    bVar5 = R_CalculateCssClipPlanes(fVar1,fVar8 + fVar1,fVar3 - fVar8,fVar3,param_5,param_6);
-    fVar1 = *param_5;
-    if ((*param_6 <= param_1->staticNearClip) ||
-       ((param_1->staticFarClip <= fVar1 || (*param_6 <= fVar1)))) {
-      bVar7 = 0;
+  pGVar3 = rgp.world;
+  bVar4 = VecNCompareCustomEpsilon
+                    ((sunShadow->lightDir).v,(float *)&((rgp.world)->draw).compressedSunShadowParams
+                     ,0.001,3);
+  if ((bVar4) && (s_cssClipPlanes.m_dataState == Extracted)) {
+    fVar7 = 1.0 / ((float)(pGVar3->draw).compressedSunShadowParams.resolution *
+                  (pGVar3->draw).compressedSunShadowParams.sampleSize);
+    uVar5 = R_SunShadow_GetMapSize();
+    uVar5 = (uint)((float)(uVar5 >> 1) * sampleSize);
+    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar5 * gridX));
+    fVar1 = (auVar2._0_4_ - (pGVar3->draw).compressedSunShadowParams.centerX) * fVar7 + 0.5;
+    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar5 * gridY));
+    vMax = 0.5 - (auVar2._0_4_ - (pGVar3->draw).compressedSunShadowParams.centerY) * fVar7;
+    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar5));
+    fVar7 = auVar2._0_4_ * fVar7;
+    bVar4 = R_CalculateCssClipPlanes(fVar1,fVar7 + fVar1,vMax - fVar7,vMax,outNearClip,outFarClip);
+    fVar1 = *outNearClip;
+    if ((*outFarClip <= sunShadow->staticNearClip) ||
+       ((sunShadow->staticFarClip <= fVar1 || (*outFarClip <= fVar1)))) {
+      bVar6 = 0;
     }
     else {
-      bVar7 = 1;
+      bVar6 = 1;
     }
-    if ((bVar5 & bVar7) != 0) {
-      auVar2 = vmaxss_avx(ZEXT416((uint)param_1->staticNearClip),ZEXT416((uint)fVar1));
-      *param_5 = auVar2._0_4_;
-      auVar2 = vminss_avx(ZEXT416((uint)param_1->staticFarClip),ZEXT416((uint)*param_6));
-      *param_6 = auVar2._0_4_;
+    if ((bVar4 & bVar6) != 0) {
+      auVar2 = vmaxss_avx(ZEXT416((uint)sunShadow->staticNearClip),ZEXT416((uint)fVar1));
+      *outNearClip = auVar2._0_4_;
+      auVar2 = vminss_avx(ZEXT416((uint)sunShadow->staticFarClip),ZEXT416((uint)*outFarClip));
+      *outFarClip = auVar2._0_4_;
       return;
     }
   }
-  *param_5 = param_1->staticNearClip;
-  *param_6 = param_1->staticFarClip;
+  *outNearClip = sunShadow->staticNearClip;
+  *outFarClip = sunShadow->staticFarClip;
   return;
 }
 
@@ -1315,7 +1320,7 @@ R_CompressedSunShadow_GetCacheEntryClipPlanes
 
 void __cdecl
 R_CompressedSunShadow_UpdateShadowBounds
-          (GfxBackEndData *param_1,uint param_2,GfxSunShadowProjectionSetup *param_3)
+          (GfxBackEndData *data,uint shadowMapResolution,GfxSunShadowProjectionSetup *projSetup)
 
 {
   GfxViewInfo *pGVar1;
@@ -1360,33 +1365,35 @@ R_CompressedSunShadow_UpdateShadowBounds
   pGVar4 = rgp.world;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1a8;
   bVar5 = VecNCompareCustomEpsilon
-                    ((param_1->sunShadow).lightDir.v,
+                    ((data->sunShadow).lightDir.v,
                      (float *)&((rgp.world)->draw).compressedSunShadowParams,0.001,3);
   if ((bVar5) && (s_cssClipPlanes.m_dataState == Extracted)) {
-    uVar6 = (param_1->sunShadow).opaqueCascadeCount - 1;
+    uVar6 = (data->sunShadow).opaqueCascadeCount - 1;
     uVar9 = (ulonglong)uVar6;
     fVar18 = 1.0 / ((float)(pGVar4->draw).compressedSunShadowParams.resolution *
                    (pGVar4->draw).compressedSunShadowParams.sampleSize);
-    fVar19 = param_3->sampleSize[uVar9];
+    fVar19 = projSetup->sampleSize[uVar9];
     uVar12 = (ulonglong)uVar6;
     if (rg.useCachedSunShadow == 0) {
-      fVar22 = ((param_3->snappedShadowOrg[uVar9].v[0] -
+      fVar22 = ((projSetup->snappedShadowOrg[uVar9].v[0] -
                 (pGVar4->draw).compressedSunShadowParams.centerX) * fVar18 + 0.5) -
-               fVar19 * param_3->shadowOrgPixelCenter[uVar9].v[0] * fVar18;
-      fVar14 = (0.5 - (*(float *)((longlong)param_3->snappedShadowOrg + uVar9 * 8 + 4) -
+               fVar19 * projSetup->shadowOrgPixelCenter[uVar9].v[0] * fVar18;
+      fVar14 = (0.5 - (*(float *)((longlong)projSetup->snappedShadowOrg + uVar9 * 8 + 4) -
                       (pGVar4->draw).compressedSunShadowParams.centerY) * fVar18) -
-               ((float)param_2 - *(float *)((longlong)param_3->shadowOrgPixelCenter + uVar9 * 8 + 4)
-               ) * fVar19 * fVar18;
-      fVar16 = (float)param_2 * fVar19 * fVar18;
+               ((float)shadowMapResolution -
+               *(float *)((longlong)projSetup->shadowOrgPixelCenter + uVar9 * 8 + 4)) * fVar19 *
+               fVar18;
+      fVar16 = (float)shadowMapResolution * fVar19 * fVar18;
       fVar18 = fVar16 + fVar14;
     }
     else {
       uVar6 = R_SunShadow_GetMapSize();
       iVar10 = (int)((float)(uVar6 >> 1) * fVar19);
-      iVar11 = (int)(param_3->snappedShadowOrg[uVar12].v[0] -
-                    fVar19 * param_3->shadowOrgPixelCenter[uVar12].v[0]);
-      iVar13 = (int)(*(float *)((longlong)param_3->snappedShadowOrg + uVar12 * 8 + 4) -
-                    fVar19 * *(float *)((longlong)param_3->shadowOrgPixelCenter + uVar12 * 8 + 4));
+      iVar11 = (int)(projSetup->snappedShadowOrg[uVar12].v[0] -
+                    fVar19 * projSetup->shadowOrgPixelCenter[uVar12].v[0]);
+      iVar13 = (int)(*(float *)((longlong)projSetup->snappedShadowOrg + uVar12 * 8 + 4) -
+                    fVar19 * *(float *)((longlong)projSetup->shadowOrgPixelCenter + uVar12 * 8 + 4))
+      ;
       if (iVar11 < 0) {
         iVar11 = -(((iVar10 - iVar11) + -1) / iVar10);
       }
@@ -1409,18 +1416,18 @@ R_CompressedSunShadow_UpdateShadowBounds
     }
     fVar23 = 0.5;
     fVar15 = 0.0;
-    (param_1->sunShadow).overlaySetup.csmScale = (fVar16 + fVar22) - fVar22;
-    (param_1->sunShadow).overlaySetup.csmUOffset = fVar22;
-    (param_1->sunShadow).overlaySetup.csmVOffset = fVar14;
+    (data->sunShadow).overlaySetup.csmScale = (fVar16 + fVar22) - fVar22;
+    (data->sunShadow).overlaySetup.csmUOffset = fVar22;
+    (data->sunShadow).overlaySetup.csmVOffset = fVar14;
     local_174 = 0.0;
     local_178 = 0.0;
     bVar5 = R_CalculateCssClipPlanes(fVar22,fVar16 + fVar22,fVar14,fVar18,&local_174,&local_178);
-    if ((((bVar5) && ((param_1->sunShadow).staticNearClip < local_178)) &&
-        (local_174 < (param_1->sunShadow).staticFarClip)) && (local_174 < local_178)) {
-      auVar2 = vmaxss_avx(ZEXT416((uint)(param_1->sunShadow).nearClip),ZEXT416((uint)local_174));
-      auVar3 = vminss_avx(ZEXT416((uint)(param_1->sunShadow).farClip),ZEXT416((uint)local_178));
-      (param_1->sunShadow).nearClip = auVar2._0_4_;
-      (param_1->sunShadow).farClip = auVar3._0_4_;
+    if ((((bVar5) && ((data->sunShadow).staticNearClip < local_178)) &&
+        (local_174 < (data->sunShadow).staticFarClip)) && (local_174 < local_178)) {
+      auVar2 = vmaxss_avx(ZEXT416((uint)(data->sunShadow).nearClip),ZEXT416((uint)local_174));
+      auVar3 = vminss_avx(ZEXT416((uint)(data->sunShadow).farClip),ZEXT416((uint)local_178));
+      (data->sunShadow).nearClip = auVar2._0_4_;
+      (data->sunShadow).farClip = auVar3._0_4_;
       if (auVar3._0_4_ <= auVar2._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp"
@@ -1428,33 +1435,32 @@ R_CompressedSunShadow_UpdateShadowBounds
                            "%s");
       }
     }
-    fVar18 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[0];
+    fVar18 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[0];
     if (((fVar15 < fVar18) &&
-        (fVar22 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[1], fVar15 < fVar22))
-       && (fVar16 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[2], fVar15 < fVar16)
-       ) {
-      fVar14 = -(param_1->sunShadow).lightDir.v[0];
-      fVar15 = -(param_1->sunShadow).lightDir.v[1];
-      fVar17 = -(param_1->sunShadow).lightDir.v[2];
+        (fVar22 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[1], fVar15 < fVar22)) &&
+       (fVar16 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[2], fVar15 < fVar16)) {
+      fVar14 = -(data->sunShadow).lightDir.v[0];
+      fVar15 = -(data->sunShadow).lightDir.v[1];
+      fVar17 = -(data->sunShadow).lightDir.v[2];
       uVar6 = 0x7fffffff;
-      local_170 = ((((fVar14 * (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[0] -
+      local_170 = ((((fVar14 * (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[0] -
                      ABS(fVar14) * fVar18) +
-                    fVar15 * (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[1]) -
+                    fVar15 * (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[1]) -
                    ABS(fVar15) * fVar22) +
-                  fVar17 * (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[2]) -
+                  fVar17 * (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[2]) -
                   ABS(fVar17) * fVar16;
-      if (local_170 < (param_1->sunShadow).nearClip) {
+      if (local_170 < (data->sunShadow).nearClip) {
         auVar21 = ZEXT464(0x7f7fffff);
-        R_CompressedSunShadow_GetViewMatrix(&(param_1->sunShadow).lightDir,&local_120);
-        fVar18 = (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[0];
-        fVar22 = (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[1];
-        fVar16 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[1];
-        fVar14 = (param_1->sunShadow).partition[uVar12].dynBounds.midPoint.v[2];
-        fVar15 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[2];
+        R_CompressedSunShadow_GetViewMatrix(&(data->sunShadow).lightDir,&local_120);
+        fVar18 = (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[0];
+        fVar22 = (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[1];
+        fVar16 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[1];
+        fVar14 = (data->sunShadow).partition[uVar12].dynBounds.midPoint.v[2];
+        fVar15 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[2];
         local_130.v[0] = (float)local_120._8_4_;
         local_130.v[2] = (float)local_120._32_4_;
         local_130.v[1] = (float)local_120._20_4_;
-        fVar17 = (param_1->sunShadow).partition[uVar12].dynBounds.halfSize.v[0];
+        fVar17 = (data->sunShadow).partition[uVar12].dynBounds.halfSize.v[0];
         local_140.v[0] = fVar18 - fVar17;
         local_140.v[1] = fVar22 - fVar16;
         local_140.v[2] = fVar14 - fVar15;
@@ -1484,16 +1490,18 @@ R_CompressedSunShadow_UpdateShadowBounds
             fVar16 = auVar2._0_4_;
             fVar18 = fVar16 * (float)local_120._12_4_ + local_160;
             fVar22 = fVar16 * (float)local_120._16_4_ + local_16c;
-            if (((float)((uint)((fVar18 + local_174) - (param_3->shadowOrg).v[0]) & uVar6) <= fVar23
-                ) && ((float)((uint)((fVar22 + local_178) - (param_3->shadowOrg).v[1]) & uVar6) <=
-                      fVar23)) {
+            if (((float)((uint)((fVar18 + local_174) - (projSetup->shadowOrg).v[0]) & uVar6) <=
+                 fVar23) &&
+               ((float)((uint)((fVar22 + local_178) - (projSetup->shadowOrg).v[1]) & uVar6) <=
+                fVar23)) {
               auVar2 = vminss_avx(ZEXT416((uint)(fVar16 * local_130.v[1] + fVar19 * local_130.v[0] +
                                                 local_130.v[2] * local_140.v[2])),auVar21._0_16_);
               auVar21 = ZEXT1664(auVar2);
             }
-            if (((float)((uint)((fVar18 + local_168) - (param_3->shadowOrg).v[0]) & uVar6) <= fVar23
-                ) && ((float)((uint)((fVar22 + local_164) - (param_3->shadowOrg).v[1]) & uVar6) <=
-                      fVar23)) {
+            if (((float)((uint)((fVar18 + local_168) - (projSetup->shadowOrg).v[0]) & uVar6) <=
+                 fVar23) &&
+               ((float)((uint)((fVar22 + local_164) - (projSetup->shadowOrg).v[1]) & uVar6) <=
+                fVar23)) {
               auVar2 = vminss_avx(ZEXT416((uint)(fVar16 * local_130.v[1] + fVar19 * local_130.v[0] +
                                                 local_130.v[2] * local_150.v[2])),auVar21._0_16_);
               auVar21 = ZEXT1664(auVar2);
@@ -1502,7 +1510,7 @@ R_CompressedSunShadow_UpdateShadowBounds
           } while (uVar8 < 2);
           uVar7 = uVar7 + 1;
         } while (uVar7 < 2);
-        pGVar1 = param_1->viewInfo;
+        pGVar1 = data->viewInfo;
         uVar6 = 0;
         fVar16 = local_170 - 1.0;
         auVar20 = ZEXT464(0xbf000000);
@@ -1532,13 +1540,13 @@ R_CompressedSunShadow_UpdateShadowBounds
           }
           uVar6 = uVar6 + 1;
         } while (uVar6 < 4);
-        auVar2 = vminss_avx(ZEXT416((uint)(param_1->sunShadow).nearClip),auVar21._0_16_);
-        (param_1->sunShadow).nearClip = auVar2._0_4_;
+        auVar2 = vminss_avx(ZEXT416((uint)(data->sunShadow).nearClip),auVar21._0_16_);
+        (data->sunShadow).nearClip = auVar2._0_4_;
       }
     }
   }
   else {
-    (param_1->sunShadow).overlaySetup.csmScale = 0.0;
+    (data->sunShadow).overlaySetup.csmScale = 0.0;
   }
   return;
 }
@@ -1588,7 +1596,8 @@ R_CompressedSunShadow_UpdateShadowBounds
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_CompressedSunShadow_ExtractClipPlanes(ComputeCmdBufState *param_1,R_RT_BufferHandle *param_2)
+R_CompressedSunShadow_ExtractClipPlanes
+          (ComputeCmdBufState *computeState,R_RT_BufferHandle *clipPlanesBuffer)
 
 {
   int iVar1;
@@ -1609,30 +1618,31 @@ R_CompressedSunShadow_ExtractClipPlanes(ComputeCmdBufState *param_1,R_RT_BufferH
   {
     uVar6 = (ulonglong)s_cssClipPlanes.m_bufferSize;
     if (s_cssClipPlanes.m_taskState == Requested) {
-      R_SetComputeShader(param_1,rgp.csmExtractClipPlanes);
+      R_SetComputeShader(computeState,rgp.csmExtractClipPlanes);
       local_res18 = (base_vec2_t<unsigned_int>)
                     &((rgp.world)->draw).compressedSunShadowBuffer._padding_;
-      R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_res18);
-      local_res18 = (base_vec2_t<unsigned_int>)R_RT_BufferHandle::GetRWView(param_2);
+      R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)&local_res18);
+      local_res18 = (base_vec2_t<unsigned_int>)R_RT_BufferHandle::GetRWView(clipPlanesBuffer);
       R_SetComputeRWViewsWithCounters
-                (param_1,0,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
-      R_Dispatch(param_1,(uint)((ulonglong)s_cssClipPlanes.m_expectedForestSize + 0x3f >> 6),1,1);
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-      pGVar4 = R_RT_BufferHandle::GetRWView(param_2);
+                (computeState,0,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
+      R_Dispatch(computeState,(uint)((ulonglong)s_cssClipPlanes.m_expectedForestSize + 0x3f >> 6),1,
+                 1);
+      R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+      pGVar4 = R_RT_BufferHandle::GetRWView(clipPlanesBuffer);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar4,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                ((CmdBufState *)computeState,pGVar4,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)clipPlanesBuffer);
       if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) == 0) {
-        R_MemCpy(param_1,s_cssClipPlanes.m_data,
+        R_MemCpy(computeState,s_cssClipPlanes.m_data,
                  *(void **)&(pRVar5->field19_0x438).m_color.m_fmaskImage.m_base.flags,uVar6 << 2,
                  true);
-        pGVar4 = R_RT_BufferHandle::GetRWView(param_2);
+        pGVar4 = R_RT_BufferHandle::GetRWView(clipPlanesBuffer);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar4,0,D3D12_RESOURCE_STATE_COPY_SOURCE,
+                  ((CmdBufState *)computeState,pGVar4,0,D3D12_RESOURCE_STATE_COPY_SOURCE,
                    D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)param_1);
+        R_FlushResourceTransitions((CmdBufState *)computeState);
         s_cssClipPlanes.m_taskState = Dispatched_Wait;
         return;
       }
@@ -1683,19 +1693,19 @@ uint __cdecl R_CompressedSunShadow_GetClipPlanesBufferSize(void)
 
 void __cdecl
 R_CompressedSunShadow_GetClipPlanesScaleBias
-          (GfxSunShadow *param_1,float param_2,float param_3,float *param_4,float *param_5)
+          (GfxSunShadow *sunShadow,float nearClip,float farClip,float *outScale,float *outBias)
 
 {
   float fVar1;
   
-  if ((param_2 == param_1->nearClip) && (param_3 == param_1->farClip)) {
-    *param_5 = 0.0;
-    *param_4 = 1.0;
+  if ((nearClip == sunShadow->nearClip) && (farClip == sunShadow->farClip)) {
+    *outBias = 0.0;
+    *outScale = 1.0;
     return;
   }
-  fVar1 = 1.0 / (param_1->farClip - param_1->nearClip);
-  *param_5 = (param_1->farClip - param_3) * fVar1;
-  *param_4 = (param_3 - param_2) * fVar1;
+  fVar1 = 1.0 / (sunShadow->farClip - sunShadow->nearClip);
+  *outBias = (sunShadow->farClip - farClip) * fVar1;
+  *outScale = (farClip - nearClip) * fVar1;
   return;
 }
 
@@ -1718,7 +1728,7 @@ void __cdecl _dynamic_initializer_for__s_cssStreaming__(void)
 // 140AB20C0  R_AllocCssMemoryBlock  (gfx_d3d/r_compressed_sunshadow.cpp:1423)
 // global s_cssStreaming 1494cfb9c HighGlobal uint (4)
 
-uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
+uint __cdecl R_AllocCssMemoryBlock(uint allocSize,ushort transientIndex,bool *outNeedCopy)
 
 {
   CssMemoryBlock *pCVar1;
@@ -1734,7 +1744,7 @@ uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
                        "(s_cssStreaming.m_defragmentationState != CssStreaming::Defragmentation_InProgress)"
                        ,"%s");
   }
-  if ((param_1 & 0x3f) != 0) {
+  if ((allocSize & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp",
                        0x592,ASSERT_TYPE_ASSERT,"(( allocSize & ( CSS_BLOCK_ALIGNMENT - 1 ) ) == 0)"
@@ -1746,10 +1756,10 @@ uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
     pCVar3 = s_cssStreaming.m_lruMemoryBlocks;
     uVar5 = uVar2;
     do {
-      if (pCVar3->m_transientIndex == param_2) {
-        if (pCVar3->m_size == param_1) {
+      if (pCVar3->m_transientIndex == transientIndex) {
+        if (pCVar3->m_size == allocSize) {
           uVar4 = pCVar3->m_offset;
-          *param_3 = false;
+          *outNeedCopy = false;
           memmove(s_cssStreaming.m_lruMemoryBlocks + uVar5,
                   s_cssStreaming.m_lruMemoryBlocks + uVar5 + 1,
                   (ulonglong)((s_cssStreaming.m_lruMemoryBlocksCount - (int)uVar5) - 1) * 0xc);
@@ -1765,12 +1775,12 @@ uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
       pCVar3 = pCVar3 + 1;
     } while (uVar4 < s_cssStreaming.m_lruMemoryBlocksCount);
   }
-  if (s_cssStreaming.m_streamedDataSize <= s_cssStreaming.m_firstFreeOffset + param_1) {
+  if (s_cssStreaming.m_streamedDataSize <= s_cssStreaming.m_firstFreeOffset + allocSize) {
     if (s_cssStreaming.m_lruMemoryBlocksCount != 0) {
       do {
-        if (param_1 <= pCVar1->m_size) {
+        if (allocSize <= pCVar1->m_size) {
           uVar4 = pCVar1->m_offset;
-          *param_3 = true;
+          *outNeedCopy = true;
           memmove(s_cssStreaming.m_lruMemoryBlocks + uVar2,
                   s_cssStreaming.m_lruMemoryBlocks + uVar2 + 1,
                   (ulonglong)((s_cssStreaming.m_lruMemoryBlocksCount - (int)uVar2) - 1) * 0xc);
@@ -1797,8 +1807,8 @@ uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
     return 0xffffffff;
   }
   uVar4 = s_cssStreaming.m_alwaysLoadedDataSize + s_cssStreaming.m_firstFreeOffset;
-  *param_3 = true;
-  s_cssStreaming.m_firstFreeOffset = s_cssStreaming.m_firstFreeOffset + param_1;
+  *outNeedCopy = true;
+  s_cssStreaming.m_firstFreeOffset = s_cssStreaming.m_firstFreeOffset + allocSize;
   return uVar4;
 }
 
@@ -1819,22 +1829,22 @@ uint __cdecl R_AllocCssMemoryBlock(uint param_1,ushort param_2,bool *param_3)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_SetCodeBuffer(GfxCmdBufSourceState *param_1,uint param_2,GfxWrappedBuffer *param_3)
+void __cdecl R_SetCodeBuffer(GfxCmdBufSourceState *source,uint codeBuffer,GfxWrappedBuffer *buffer)
 
 {
-  if (param_1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (0x33 < param_2) {
+  if (0x33 < codeBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( codeBuffer ) < (unsigned)( BUFFER_SRC_CODE_COUNT )",
                        "codeBuffer doesn\'t index BUFFER_SRC_CODE_COUNT\n\t%i not in [0, %i)");
   }
-  (param_1->input).codeBuffers[param_2] = param_3;
+  (source->input).codeBuffers[codeBuffer] = buffer;
   return;
 }
 
@@ -1874,7 +1884,7 @@ void __cdecl R_SetCodeBuffer(GfxCmdBufSourceState *param_1,uint param_2,GfxWrapp
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_RunCssUpdateForestJobs(ComputeCmdBufState *param_1)
+void __cdecl R_RunCssUpdateForestJobs(ComputeCmdBufState *computeState)
 
 {
   uint uVar1;
@@ -1988,28 +1998,28 @@ LAB_140ab8056:
       R_UpdateGfxWrappedBuffer
                 (s_cssStreaming.m_updateForestJobsBuffer + uVar15,&local_2838,uVar11 * 8 + 8);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)computeState,
                  (GfxWrappedBuffer *)s_cssStreaming.m_compressedSunShadowBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_SetComputeShader(param_1,rgp.csmStreamingUpdateForest);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      R_SetComputeShader(computeState,rgp.csmStreamingUpdateForest);
       local_2848 = (GfxShaderBufferRWView *)
                    &s_cssStreaming.m_updateForestJobsBuffer[uVar15]._padding_;
-      R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_2848);
+      R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)&local_2848);
       local_2848 = &(s_cssStreaming.m_compressedSunShadowBuffer)->rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_2848,(uint *)0x0);
-      R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-      R_Dispatch(param_1,(uint)((ulonglong)uVar11 + 0x3f >> 6),1,1);
-      R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+      R_SetComputeRWViewsWithCounters(computeState,0,1,&local_2848,(uint *)0x0);
+      R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+      R_Dispatch(computeState,(uint)((ulonglong)uVar11 + 0x3f >> 6),1,1);
+      R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)computeState,
                  (GfxWrappedBuffer *)s_cssStreaming.m_compressedSunShadowBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
     }
     s_cssStreaming.m_updateForestJobsCount = 0;
   }
@@ -2021,8 +2031,8 @@ LAB_140ab8056:
 // global s_cssStreaming 1494cfb9c HighGlobal uint (4)
 
 void __cdecl
-R_AddCssCopyDataJob(GfxCompressedSunShadowDataTemp *param_1,uint param_2,uint param_3,uint param_4,
-                   ushort param_5,ushort param_6)
+R_AddCssCopyDataJob(GfxCompressedSunShadowDataTemp *data,uint srcOffset,uint dstOffset,uint size,
+                   ushort firstUpdateForestJob,ushort updateForestJobsCount)
 
 {
   ulonglong uVar1;
@@ -2037,12 +2047,12 @@ R_AddCssCopyDataJob(GfxCompressedSunShadowDataTemp *param_1,uint param_2,uint pa
   uVar1 = (ulonglong)s_cssStreaming.m_copyDataJobsCount;
   if (s_cssStreaming.m_copyDataJobsCount < 0x200) {
     s_cssStreaming.m_copyDataJobsCount = s_cssStreaming.m_copyDataJobsCount + 1;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_firstUpdateForestJob = param_5;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_updateForestJobsCount = param_6;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_data = param_1;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_srcOffset = param_2;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_dstOffset = param_3;
-    s_cssStreaming.m_copyDataJobs[uVar1].m_size = param_4;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_firstUpdateForestJob = firstUpdateForestJob;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_updateForestJobsCount = updateForestJobsCount;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_data = data;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_srcOffset = srcOffset;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_dstOffset = dstOffset;
+    s_cssStreaming.m_copyDataJobs[uVar1].m_size = size;
   }
   else {
     Com_PrintWarning(8,"Too many CSS copy data jobs. Increase the limit (%u).");
@@ -2072,107 +2082,107 @@ R_AddCssCopyDataJob(GfxCompressedSunShadowDataTemp *param_1,uint param_2,uint pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_RunCssCopyDataJobs(ComputeCmdBufState *param_1)
+void __cdecl R_RunCssCopyDataJobs(ComputeCmdBufState *computeState)
 
 {
   ushort uVar1;
   ushort uVar2;
-  GfxWrappedRWBuffer *pGVar3;
+  GfxWrappedRWBuffer *data;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  uint *puVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  bool bVar9;
+  uint *puVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  bool bVar8;
   
+  uVar6 = 0;
   uVar7 = 0;
-  uVar8 = 0;
-  uVar5 = s_cssStreaming.m_issuedCopyDataJobsCount;
+  uVar4 = s_cssStreaming.m_issuedCopyDataJobsCount;
   if (s_cssStreaming.m_issuedCopyDataJobsCount != 0) {
     do {
-      uVar4 = s_cssStreaming.m_copyDataJobs[uVar8].m_size;
-      if ((uVar4 + 1 & 0xfffffffe) != 0) break;
-      uVar7 = uVar7 + 1;
-      if (uVar4 != 0xffffffff) {
-        uVar1 = s_cssStreaming.m_copyDataJobs[uVar8].m_updateForestJobsCount;
-        uVar5 = 0;
-        uVar2 = s_cssStreaming.m_copyDataJobs[uVar8].m_firstUpdateForestJob;
+      uVar3 = s_cssStreaming.m_copyDataJobs[uVar7].m_size;
+      if ((uVar3 + 1 & 0xfffffffe) != 0) break;
+      uVar6 = uVar6 + 1;
+      if (uVar3 != 0xffffffff) {
+        uVar1 = s_cssStreaming.m_copyDataJobs[uVar7].m_updateForestJobsCount;
+        uVar4 = 0;
+        uVar2 = s_cssStreaming.m_copyDataJobs[uVar7].m_firstUpdateForestJob;
         if (uVar1 != 0) {
           do {
             if (0x3ff < s_cssStreaming.m_updateForestJobsCount) {
               Com_PrintWarning(8,"Too many CSS update forest jobs. Increase the limit (%u).");
               break;
             }
-            uVar4 = uVar2 + uVar5;
-            uVar5 = uVar5 + 1;
+            uVar3 = uVar2 + uVar4;
+            uVar4 = uVar4 + 1;
             s_cssStreaming.m_updateForestJobs[s_cssStreaming.m_updateForestJobsCount] =
-                 s_cssStreaming.m_deferredUpdateForestJobs[uVar4 & 0x3ff];
+                 s_cssStreaming.m_deferredUpdateForestJobs[uVar3 & 0x3ff];
             s_cssStreaming.m_updateForestJobsCount = s_cssStreaming.m_updateForestJobsCount + 1;
-          } while (uVar5 < uVar1);
+          } while (uVar4 < uVar1);
         }
-        s_cssStreaming.m_copyDataJobs[uVar8].m_size = 0xffffffff;
-        uVar5 = s_cssStreaming.m_issuedCopyDataJobsCount;
+        s_cssStreaming.m_copyDataJobs[uVar7].m_size = 0xffffffff;
+        uVar4 = s_cssStreaming.m_issuedCopyDataJobsCount;
       }
-      uVar4 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar4;
-    } while (uVar4 < uVar5);
-    if (uVar7 < uVar5) {
+      uVar3 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar3;
+    } while (uVar3 < uVar4);
+    if (uVar6 < uVar4) {
       return;
     }
-    if ((uVar5 != 0) && (s_cssStreaming.m_copyDataJobsCount != uVar5)) {
-      memmove(s_cssStreaming.m_copyDataJobs,s_cssStreaming.m_copyDataJobs + uVar5,
-              (ulonglong)(s_cssStreaming.m_copyDataJobsCount - uVar5) * 0x18);
-      uVar5 = s_cssStreaming.m_issuedCopyDataJobsCount;
+    if ((uVar4 != 0) && (s_cssStreaming.m_copyDataJobsCount != uVar4)) {
+      memmove(s_cssStreaming.m_copyDataJobs,s_cssStreaming.m_copyDataJobs + uVar4,
+              (ulonglong)(s_cssStreaming.m_copyDataJobsCount - uVar4) * 0x18);
+      uVar4 = s_cssStreaming.m_issuedCopyDataJobsCount;
     }
   }
-  s_cssStreaming.m_copyDataJobsCount = s_cssStreaming.m_copyDataJobsCount - uVar5;
+  s_cssStreaming.m_copyDataJobsCount = s_cssStreaming.m_copyDataJobsCount - uVar4;
   s_cssStreaming.m_issuedCopyDataJobsCount = 0;
-  bVar9 = s_cssStreaming.m_defragmentationState != 3;
-  uVar5 = s_cssStreaming.m_copyDataJobsCount;
-  if (uVar7 == 0) {
-    if (bVar9) goto LAB_140ab7c96;
+  bVar8 = s_cssStreaming.m_defragmentationState != 3;
+  uVar4 = s_cssStreaming.m_copyDataJobsCount;
+  if (uVar6 == 0) {
+    if (bVar8) goto LAB_140ab7c96;
   }
-  else if (bVar9) {
+  else if (bVar8) {
     if (s_cssClipPlanes.m_taskState == Finished) {
       s_cssClipPlanes.m_taskState = Requested;
       *s_cssClipPlanes.m_data = 0.0;
       s_cssClipPlanes.m_data[1] = 0.0;
-      uVar5 = s_cssStreaming.m_copyDataJobsCount;
+      uVar4 = s_cssStreaming.m_copyDataJobsCount;
     }
     goto LAB_140ab7c96;
   }
-  uVar5 = 1;
+  uVar4 = 1;
   if ((int)s_cssStreaming.m_copyDataJobsCount < 1) {
-    uVar5 = s_cssStreaming.m_copyDataJobsCount;
+    uVar4 = s_cssStreaming.m_copyDataJobsCount;
   }
 LAB_140ab7c96:
-  pGVar3 = s_cssStreaming.m_compressedSunShadowBuffer;
-  uVar7 = s_cssStreaming.m_issuedCopyDataJobsCount;
-  if (uVar5 != 0) {
-    uVar8 = (ulonglong)uVar5;
-    if (bVar9) {
-      puVar6 = &s_cssStreaming.m_copyDataJobs[0].m_size;
+  data = s_cssStreaming.m_compressedSunShadowBuffer;
+  uVar6 = s_cssStreaming.m_issuedCopyDataJobsCount;
+  if (uVar4 != 0) {
+    uVar7 = (ulonglong)uVar4;
+    if (bVar8) {
+      puVar5 = &s_cssStreaming.m_copyDataJobs[0].m_size;
       do {
         RB_BackendDataCopier::CopyData
                   (&rbBackendDataCopier,2,
-                   &((CssCopyDataJob *)(puVar6 + -4))->m_data->tilesDataBuffer,puVar6[-2],
-                   (GfxWrappedBuffer *)pGVar3,puVar6[-1],*puVar6);
-        RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,2,puVar6,0);
-        puVar6 = puVar6 + 6;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+                   &((CssCopyDataJob *)(puVar5 + -4))->m_data->tilesDataBuffer,puVar5[-2],
+                   (GfxWrappedBuffer *)data,puVar5[-1],*puVar5);
+        RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,2,puVar5,0);
+        puVar5 = puVar5 + 6;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
     else {
-      puVar6 = &s_cssStreaming.m_copyDataJobs[0].m_size;
+      puVar5 = &s_cssStreaming.m_copyDataJobs[0].m_size;
       do {
         RB_BackendDataCopier::CopyDataInPlace
-                  (&rbBackendDataCopier,2,pGVar3,puVar6[-2],puVar6[-1],*puVar6);
-        RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,2,puVar6,0);
-        puVar6 = puVar6 + 6;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+                  (&rbBackendDataCopier,2,data,puVar5[-2],puVar5[-1],*puVar5);
+        RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,2,puVar5,0);
+        puVar5 = puVar5 + 6;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
-    uVar7 = uVar5;
+    uVar6 = uVar4;
     if (s_cssStreaming.m_issuedCopyDataJobsCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp"
@@ -2180,7 +2190,7 @@ LAB_140ab7c96:
                          ,"%s");
     }
   }
-  s_cssStreaming.m_issuedCopyDataJobsCount = uVar7;
+  s_cssStreaming.m_issuedCopyDataJobsCount = uVar6;
   return;
 }
 
@@ -2189,149 +2199,149 @@ LAB_140ab7c96:
 // global s_cssStreaming 1494cfb9c HighGlobal uint (4)
 // global s_cssStreaming 1494d5bac HighGlobal ushort (2)
 
-bool __cdecl R_ProcessCssStreamInJob(uint param_1)
+bool __cdecl R_ProcessCssStreamInJob(uint jobIndex)
 
 {
   ushort uVar1;
   uint uVar2;
-  GfxCompressedSunShadowDataTemp *pGVar3;
+  GfxCompressedSunShadowDataTemp *data;
+  uint *puVar3;
   uint *puVar4;
-  uint *puVar5;
-  uint uVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  uint uVar5;
+  bool bVar6;
+  ushort uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  ushort uVar12;
   ushort uVar13;
   ushort uVar14;
-  ushort uVar15;
-  uint uVar16;
+  uint uVar15;
+  ushort uVar16;
   ushort uVar17;
-  ushort uVar18;
   bool local_res8 [8];
   undefined4 local_res10;
   uint local_res18;
   
   local_res8[0] = false;
-  pGVar3 = s_cssStreaming.m_streamInJobs[param_1].m_data;
-  local_res18 = s_cssStreaming.m_streamInJobs[param_1].m_zoneId;
-  uVar2 = pGVar3->tilesDataSize;
-  uVar17 = pGVar3->zoneIndex & 0x3fff;
-  uVar13 = pGVar3->zoneIndex >> 0xe;
-  uVar9 = R_AllocCssMemoryBlock(uVar2,uVar17,local_res8);
-  if (uVar9 == 0xffffffff) {
+  data = s_cssStreaming.m_streamInJobs[jobIndex].m_data;
+  local_res18 = s_cssStreaming.m_streamInJobs[jobIndex].m_zoneId;
+  uVar2 = data->tilesDataSize;
+  uVar16 = data->zoneIndex & 0x3fff;
+  uVar12 = data->zoneIndex >> 0xe;
+  uVar8 = R_AllocCssMemoryBlock(uVar2,uVar16,local_res8);
+  if (uVar8 == 0xffffffff) {
     if (1 < s_cssStreaming.m_defragmentationState - 2) {
       Com_PrintWarning(8,"No space to stream-in CSM tree. Increase the limit (%u).");
-      s_cssStreaming.m_skippedZones[uVar13] = s_cssStreaming.m_skippedZones[uVar13] + 1;
+      s_cssStreaming.m_skippedZones[uVar12] = s_cssStreaming.m_skippedZones[uVar12] + 1;
       return true;
     }
     return false;
   }
-  uVar1 = pGVar3->tilesCount;
-  puVar4 = pGVar3->tilesOffsets;
-  puVar5 = pGVar3->tilesIndices;
-  uVar8 = 0xffff;
-  uVar18 = 0xffff;
+  uVar1 = data->tilesCount;
+  puVar3 = data->tilesOffsets;
+  puVar4 = data->tilesIndices;
+  uVar7 = 0xffff;
+  uVar17 = 0xffff;
   local_res10 = 0;
-  uVar12 = 0;
-  uVar15 = s_cssStreaming.m_treesCount;
+  uVar11 = 0;
+  uVar14 = s_cssStreaming.m_treesCount;
   if (uVar1 != 0) {
     do {
-      s_cssStreaming.m_treesCount = uVar15;
+      s_cssStreaming.m_treesCount = uVar14;
       if (0x3ff < s_cssStreaming.m_treesCount) {
         Com_PrintWarning(8,"Too many CSS streamed trees. Increase the limit (%u).");
-        uVar15 = s_cssStreaming.m_treesCount;
+        uVar14 = s_cssStreaming.m_treesCount;
         break;
       }
-      uVar10 = (ulonglong)s_cssStreaming.m_treesCount;
-      s_cssStreaming.m_trees[uVar10].m_tileIndex = puVar5[uVar12];
-      s_cssStreaming.m_trees[uVar10].m_dataOffset = puVar4[uVar12] + uVar9;
-      if (uVar8 == 0xffff) {
-        uVar8 = s_cssStreaming.m_treesCount;
+      uVar9 = (ulonglong)s_cssStreaming.m_treesCount;
+      s_cssStreaming.m_trees[uVar9].m_tileIndex = puVar4[uVar11];
+      s_cssStreaming.m_trees[uVar9].m_dataOffset = puVar3[uVar11] + uVar8;
+      if (uVar7 == 0xffff) {
+        uVar7 = s_cssStreaming.m_treesCount;
       }
-      uVar14 = (short)uVar12 + 1;
-      uVar12 = (ulonglong)uVar14;
-      uVar15 = s_cssStreaming.m_treesCount + 1;
-      uVar18 = s_cssStreaming.m_treesCount;
-    } while (uVar14 < uVar1);
-    s_cssStreaming.m_treesCount = uVar15;
-    bVar7 = local_res8[0];
-    if (uVar8 != 0xffff) {
-      uVar12 = (ulonglong)s_cssStreaming.m_zonesCount;
+      uVar13 = (short)uVar11 + 1;
+      uVar11 = (ulonglong)uVar13;
+      uVar14 = s_cssStreaming.m_treesCount + 1;
+      uVar17 = s_cssStreaming.m_treesCount;
+    } while (uVar13 < uVar1);
+    s_cssStreaming.m_treesCount = uVar14;
+    bVar6 = local_res8[0];
+    if (uVar7 != 0xffff) {
+      uVar11 = (ulonglong)s_cssStreaming.m_zonesCount;
       if (s_cssStreaming.m_zonesCount < 0x200) {
         s_cssStreaming.m_zonesCount = s_cssStreaming.m_zonesCount + 1;
-        s_cssStreaming.m_zones[uVar12].m_transientIndex = uVar17;
-        s_cssStreaming.m_zones[uVar12].m_zoneId = local_res18;
-        s_cssStreaming.m_zones[uVar12].m_lod = uVar13;
-        s_cssStreaming.m_zones[uVar12].m_offset = uVar9;
-        s_cssStreaming.m_zones[uVar12].m_size = uVar2;
-        s_cssStreaming.m_zones[uVar12].m_firstTree = uVar8;
-        s_cssStreaming.m_zones[uVar12].m_lastTree = uVar18;
-        uVar17 = uVar8;
-        uVar6 = local_res10;
+        s_cssStreaming.m_zones[uVar11].m_transientIndex = uVar16;
+        s_cssStreaming.m_zones[uVar11].m_zoneId = local_res18;
+        s_cssStreaming.m_zones[uVar11].m_lod = uVar12;
+        s_cssStreaming.m_zones[uVar11].m_offset = uVar8;
+        s_cssStreaming.m_zones[uVar11].m_size = uVar2;
+        s_cssStreaming.m_zones[uVar11].m_firstTree = uVar7;
+        s_cssStreaming.m_zones[uVar11].m_lastTree = uVar17;
+        uVar16 = uVar7;
+        uVar5 = local_res10;
         if (local_res8[0] != false) {
           uVar1 = (ushort)s_cssStreaming.m_deferredUpdateForestJobsHead;
           local_res10 = CONCAT22(local_res10._2_2_,uVar1);
-          uVar15 = (uVar18 - uVar8) + 1;
+          uVar14 = (uVar17 - uVar7) + 1;
           s_cssStreaming.m_deferredUpdateForestJobsHead =
-               uVar15 + s_cssStreaming.m_deferredUpdateForestJobsHead & 0x3ff;
-          R_AddCssCopyDataJob(pGVar3,0,uVar9,uVar2,uVar1,uVar15);
-          uVar6 = local_res10;
+               uVar14 + s_cssStreaming.m_deferredUpdateForestJobsHead & 0x3ff;
+          R_AddCssCopyDataJob(data,0,uVar8,uVar2,uVar1,uVar14);
+          uVar5 = local_res10;
         }
-        for (; uVar2 = local_res10, uVar17 <= uVar18; uVar17 = uVar17 + 1) {
-          uVar9 = s_cssStreaming.m_trees[uVar17].m_tileIndex;
-          uVar16 = s_cssStreaming.m_trees[uVar17].m_dataOffset | 0x80000000;
-          if (bVar7 == false) {
+        for (; uVar2 = local_res10, uVar16 <= uVar17; uVar16 = uVar16 + 1) {
+          uVar8 = s_cssStreaming.m_trees[uVar16].m_tileIndex;
+          uVar15 = s_cssStreaming.m_trees[uVar16].m_dataOffset | 0x80000000;
+          if (bVar6 == false) {
             if (s_cssStreaming.m_updateForestJobsCount < 0x400) {
-              uVar12 = (ulonglong)s_cssStreaming.m_updateForestJobsCount;
-              uVar10 = (ulonglong)s_cssStreaming.m_updateForestJobsCount;
+              uVar11 = (ulonglong)s_cssStreaming.m_updateForestJobsCount;
+              uVar9 = (ulonglong)s_cssStreaming.m_updateForestJobsCount;
               s_cssStreaming.m_updateForestJobsCount = s_cssStreaming.m_updateForestJobsCount + 1;
-              s_cssStreaming.m_updateForestJobs[uVar10].m_value = uVar16;
-              s_cssStreaming.m_updateForestJobs[uVar12].m_tileIndex_lod =
-                   (uint)uVar13 << 0x1e | uVar9 & 0x3fffffff;
-              local_res10 = uVar6;
+              s_cssStreaming.m_updateForestJobs[uVar9].m_value = uVar15;
+              s_cssStreaming.m_updateForestJobs[uVar11].m_tileIndex_lod =
+                   (uint)uVar12 << 0x1e | uVar8 & 0x3fffffff;
+              local_res10 = uVar5;
             }
             else {
-              local_res10 = uVar6;
+              local_res10 = uVar5;
               Com_PrintWarning(8,"Too many CSS update forest jobs. Increase the limit (%u).");
             }
           }
           else {
-            uVar11 = ((local_res10 & 0xffff) - (uint)uVar8) + (uint)uVar17 & 0x3ff;
-            s_cssStreaming.m_deferredUpdateForestJobs[uVar11].m_tileIndex_lod =
-                 (uint)uVar13 << 0x1e | uVar9 & 0x3fffffff;
-            s_cssStreaming.m_deferredUpdateForestJobs[uVar11].m_value = uVar16;
-            local_res10 = uVar6;
+            uVar10 = ((local_res10 & 0xffff) - (uint)uVar7) + (uint)uVar16 & 0x3ff;
+            s_cssStreaming.m_deferredUpdateForestJobs[uVar10].m_tileIndex_lod =
+                 (uint)uVar12 << 0x1e | uVar8 & 0x3fffffff;
+            s_cssStreaming.m_deferredUpdateForestJobs[uVar10].m_value = uVar15;
+            local_res10 = uVar5;
           }
-          uVar6 = local_res10;
+          uVar5 = local_res10;
           local_res10 = uVar2;
         }
         return true;
       }
       Com_PrintWarning(8,"Too many CSS streamed zones. Increase the limit (%u).");
-      s_cssStreaming.m_skippedZones[uVar13] = s_cssStreaming.m_skippedZones[uVar13] + 1;
-      uVar12 = (ulonglong)s_cssStreaming.m_lruMemoryBlocksCount;
+      s_cssStreaming.m_skippedZones[uVar12] = s_cssStreaming.m_skippedZones[uVar12] + 1;
+      uVar11 = (ulonglong)s_cssStreaming.m_lruMemoryBlocksCount;
       if (0x1ff < s_cssStreaming.m_lruMemoryBlocksCount) {
-        s_cssStreaming.m_treesCount = uVar8;
+        s_cssStreaming.m_treesCount = uVar7;
         return true;
       }
       s_cssStreaming.m_lruMemoryBlocksCount = s_cssStreaming.m_lruMemoryBlocksCount + 1;
-      s_cssStreaming.m_treesCount = uVar8;
-      s_cssStreaming.m_lruMemoryBlocks[uVar12].m_transientIndex = 0xffff;
-      s_cssStreaming.m_lruMemoryBlocks[uVar12].m_size = uVar2;
-      s_cssStreaming.m_lruMemoryBlocks[uVar12].m_offset = uVar9;
+      s_cssStreaming.m_treesCount = uVar7;
+      s_cssStreaming.m_lruMemoryBlocks[uVar11].m_transientIndex = 0xffff;
+      s_cssStreaming.m_lruMemoryBlocks[uVar11].m_size = uVar2;
+      s_cssStreaming.m_lruMemoryBlocks[uVar11].m_offset = uVar8;
       return true;
     }
   }
-  s_cssStreaming.m_skippedZones[uVar13] = s_cssStreaming.m_skippedZones[uVar13] + 1;
-  uVar12 = (ulonglong)s_cssStreaming.m_lruMemoryBlocksCount;
+  s_cssStreaming.m_skippedZones[uVar12] = s_cssStreaming.m_skippedZones[uVar12] + 1;
+  uVar11 = (ulonglong)s_cssStreaming.m_lruMemoryBlocksCount;
   if (s_cssStreaming.m_lruMemoryBlocksCount < 0x200) {
     s_cssStreaming.m_lruMemoryBlocksCount = s_cssStreaming.m_lruMemoryBlocksCount + 1;
-    s_cssStreaming.m_lruMemoryBlocks[uVar12].m_transientIndex = 0xffff;
-    s_cssStreaming.m_lruMemoryBlocks[uVar12].m_size = uVar2;
-    s_cssStreaming.m_lruMemoryBlocks[uVar12].m_offset = uVar9;
+    s_cssStreaming.m_lruMemoryBlocks[uVar11].m_transientIndex = 0xffff;
+    s_cssStreaming.m_lruMemoryBlocks[uVar11].m_size = uVar2;
+    s_cssStreaming.m_lruMemoryBlocks[uVar11].m_offset = uVar8;
   }
   return true;
 }
@@ -2341,7 +2351,7 @@ bool __cdecl R_ProcessCssStreamInJob(uint param_1)
 // global s_cssStreaming 1494cfb9c HighGlobal uint (4)
 // global s_cssStreaming 1494d5bac HighGlobal ushort (2)
 
-void __cdecl R_ProcessCssStreamOutJob(CssStreamOutJob *param_1)
+void __cdecl R_ProcessCssStreamOutJob(CssStreamOutJob *job)
 
 {
   ushort *puVar1;
@@ -2371,7 +2381,7 @@ void __cdecl R_ProcessCssStreamOutJob(CssStreamOutJob *param_1)
                        "(s_cssStreaming.m_defragmentationState != CssStreaming::Defragmentation_InProgress)"
                        ,"%s");
   }
-  uVar7 = param_1->m_zoneId;
+  uVar7 = job->m_zoneId;
   if (uVar7 != 0xffffffff) {
     uVar16 = 0;
     if (s_cssStreaming.m_streamInJobsCount != 0) {
@@ -2536,7 +2546,7 @@ void __cdecl R_ProcessCssStreamOutJob(CssStreamOutJob *param_1)
 /* WARNING: Removing unreachable block (ram,0x000140ab201d) */
 /* WARNING: Removing unreachable block (ram,0x000140ab1f6d) */
 
-void __cdecl R_AddCssStreamOutJob(uint param_1)
+void __cdecl R_AddCssStreamOutJob(uint zoneId)
 
 {
   int iVar1;
@@ -2558,7 +2568,7 @@ void __cdecl R_AddCssStreamOutJob(uint param_1)
   uVar4 = s_cssStreaming.m_streamOutJobs.m_allocPtr & 0x1ff;
   iVar1 = s_cssStreaming.m_streamOutJobs.m_allocPtr + 1;
   s_cssStreaming.m_streamOutJobs.m_allocPtr = s_cssStreaming.m_streamOutJobs.m_allocPtr + 1;
-  s_cssStreaming.m_streamOutJobs.m_items[uVar4].m_zoneId = param_1;
+  s_cssStreaming.m_streamOutJobs.m_items[uVar4].m_zoneId = zoneId;
   do {
     LOCK();
     bVar5 = lVar2 != s_cssStreaming.m_streamOutJobs.m_writePtr;
@@ -2594,7 +2604,7 @@ void __cdecl R_AddCssStreamOutJob(uint param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
+void __cdecl R_DefragmentCss(ComputeCmdBufState *computeState)
 
 {
   uint *puVar1;
@@ -2614,11 +2624,11 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
   ushort uVar15;
   uint uVar16;
   ushort uVar17;
-  ushort uVar18;
+  ushort firstUpdateForestJob;
+  uint uVar18;
   uint uVar19;
   uint uVar20;
-  uint uVar21;
-  ushort uVar22;
+  ushort updateForestJobsCount;
   undefined1 auStackY_2088 [32];
   uint local_2038 [3];
   uint local_202c [2045];
@@ -2647,26 +2657,26 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
         } while (uVar17 < s_cssStreaming.m_zonesCount);
       }
       qsort(local_2038,uVar14,0x10,`R_DefragmentCss'::__l8::FragmentDesc::Compare);
-      uVar21 = s_cssStreaming.m_alwaysLoadedDataSize;
+      uVar20 = s_cssStreaming.m_alwaysLoadedDataSize;
       if (uVar13 != 0) {
         puVar12 = local_2038 + 1;
         do {
           uVar13 = puVar12[-1];
-          uVar20 = puVar12[1];
+          uVar19 = puVar12[1];
           uVar10 = uVar13;
-          if (0x7fff < uVar13 - uVar21) {
-            uVar10 = uVar21;
+          if (0x7fff < uVar13 - uVar20) {
+            uVar10 = uVar20;
           }
           *puVar12 = uVar10;
-          uVar21 = uVar10 + uVar20;
+          uVar20 = uVar10 + uVar19;
           if (uVar13 != uVar10) {
             uVar17 = (ushort)puVar12[2];
             s_cssStreaming.m_zones[uVar17].m_offset = uVar10;
             puVar2 = &s_cssStreaming.m_zones[uVar17].m_lastTree;
-            uVar19 = s_cssStreaming.m_deferredUpdateForestJobsHead & 0xffff;
-            uVar22 = (*puVar2 - s_cssStreaming.m_zones[uVar17].m_firstTree) + 1;
-            uVar9 = uVar22 + s_cssStreaming.m_deferredUpdateForestJobsHead & 0x3ff;
-            uVar18 = (ushort)s_cssStreaming.m_deferredUpdateForestJobsHead;
+            uVar18 = s_cssStreaming.m_deferredUpdateForestJobsHead & 0xffff;
+            updateForestJobsCount = (*puVar2 - s_cssStreaming.m_zones[uVar17].m_firstTree) + 1;
+            uVar9 = updateForestJobsCount + s_cssStreaming.m_deferredUpdateForestJobsHead & 0x3ff;
+            firstUpdateForestJob = (ushort)s_cssStreaming.m_deferredUpdateForestJobsHead;
             uVar3 = s_cssStreaming.m_zones[uVar17].m_firstTree;
             s_cssStreaming.m_deferredUpdateForestJobsHead = uVar9;
             if (uVar3 <= *puVar2) {
@@ -2674,20 +2684,20 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
                 uVar15 = uVar3 + 1;
                 puVar1 = &s_cssStreaming.m_trees[uVar3].m_dataOffset;
                 *puVar1 = *puVar1 - (uVar13 - uVar10);
-                uVar20 = s_cssStreaming.m_trees[uVar3].m_tileIndex;
-                uVar9 = (uVar19 - s_cssStreaming.m_zones[uVar17].m_firstTree) + (uint)uVar3 & 0x3ff;
+                uVar19 = s_cssStreaming.m_trees[uVar3].m_tileIndex;
+                uVar9 = (uVar18 - s_cssStreaming.m_zones[uVar17].m_firstTree) + (uint)uVar3 & 0x3ff;
                 uVar4 = s_cssStreaming.m_zones[uVar17].m_lod;
                 s_cssStreaming.m_deferredUpdateForestJobs[uVar9].m_value =
                      s_cssStreaming.m_trees[uVar3].m_dataOffset | 0x80000000;
                 s_cssStreaming.m_deferredUpdateForestJobs[uVar9].m_tileIndex_lod =
-                     (uint)uVar4 << 0x1e | uVar20 & 0x3fffffff;
+                     (uint)uVar4 << 0x1e | uVar19 & 0x3fffffff;
                 uVar3 = uVar15;
               } while (uVar15 <= *puVar2);
               uVar13 = puVar12[-1];
-              uVar20 = puVar12[1];
+              uVar19 = puVar12[1];
             }
-            R_AddCssCopyDataJob((GfxCompressedSunShadowDataTemp *)0x0,uVar13,uVar10,uVar20,uVar18,
-                                uVar22);
+            R_AddCssCopyDataJob((GfxCompressedSunShadowDataTemp *)0x0,uVar13,uVar10,uVar19,
+                                firstUpdateForestJob,updateForestJobsCount);
           }
           puVar12 = puVar12 + 4;
           uVar14 = uVar14 - 1;
@@ -2698,27 +2708,27 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
       if (s_cssStreaming.m_copyDataJobsCount != 0) {
         uVar10 = RB_BackendDataCopier::GetCopyDataPerFrameBudget(&rbBackendDataCopier);
         uVar9 = 1;
-        uVar20 = s_cssStreaming.m_copyDataJobsCount;
+        uVar19 = s_cssStreaming.m_copyDataJobsCount;
         uVar13 = s_cssStreaming.m_copyDataJobsCount;
         if (s_cssStreaming.m_copyDataJobsCount != 1) {
           do {
-            uVar19 = s_cssStreaming.m_copyDataJobs[uVar14].m_srcOffset;
+            uVar18 = s_cssStreaming.m_copyDataJobs[uVar14].m_srcOffset;
             uVar5 = s_cssStreaming.m_copyDataJobs[uVar14].m_dstOffset;
             uVar16 = uVar9;
-            if (uVar9 < uVar20) {
+            if (uVar9 < uVar19) {
               do {
                 uVar9 = s_cssStreaming.m_copyDataJobs[uVar16].m_dstOffset;
-                if ((s_cssStreaming.m_copyDataJobs[uVar16].m_srcOffset - uVar9 != uVar19 - uVar5) ||
+                if ((s_cssStreaming.m_copyDataJobs[uVar16].m_srcOffset - uVar9 != uVar18 - uVar5) ||
                    (uVar6 = s_cssStreaming.m_copyDataJobs[uVar14].m_size,
                    uVar10 >> 1 <= s_cssStreaming.m_copyDataJobs[uVar16].m_size + uVar6)) {
                   uVar9 = (int)uVar14 + 1;
                   uVar14 = (ulonglong)uVar9;
                   if (uVar16 != uVar9) {
-                    uVar20 = s_cssStreaming.m_copyDataJobs[uVar16].m_srcOffset;
+                    uVar19 = s_cssStreaming.m_copyDataJobs[uVar16].m_srcOffset;
                     uVar9 = s_cssStreaming.m_copyDataJobs[uVar16].m_dstOffset;
                     s_cssStreaming.m_copyDataJobs[uVar14].m_data =
                          s_cssStreaming.m_copyDataJobs[uVar16].m_data;
-                    s_cssStreaming.m_copyDataJobs[uVar14].m_srcOffset = uVar20;
+                    s_cssStreaming.m_copyDataJobs[uVar14].m_srcOffset = uVar19;
                     s_cssStreaming.m_copyDataJobs[uVar14].m_dstOffset = uVar9;
                     pCVar7 = s_cssStreaming.m_copyDataJobs + uVar16;
                     uVar17 = pCVar7->m_firstUpdateForestJob;
@@ -2727,7 +2737,7 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
                     pCVar8->m_size = pCVar7->m_size;
                     pCVar8->m_firstUpdateForestJob = uVar17;
                     pCVar8->m_updateForestJobsCount = uVar3;
-                    uVar20 = s_cssStreaming.m_copyDataJobsCount;
+                    uVar19 = s_cssStreaming.m_copyDataJobsCount;
                   }
                   uVar9 = uVar16 + 1;
                   break;
@@ -2754,7 +2764,7 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
                 uVar9 = uVar16 + 1;
                 puVar2 = &s_cssStreaming.m_copyDataJobs[uVar14].m_updateForestJobsCount;
                 *puVar2 = *puVar2 + s_cssStreaming.m_copyDataJobs[uVar16].m_updateForestJobsCount;
-                uVar20 = s_cssStreaming.m_copyDataJobsCount;
+                uVar19 = s_cssStreaming.m_copyDataJobsCount;
                 uVar16 = uVar9;
               } while (uVar9 < s_cssStreaming.m_copyDataJobsCount);
             }
@@ -2767,7 +2777,7 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
                  (GfxWrappedBuffer *)s_cssStreaming.m_compressedSunShadowBuffer);
       RB_BackendDataCopier::AddInPlaceCopyBuffer
                 (&rbBackendDataCopier,2,s_cssStreaming.m_compressedSunShadowBuffer);
-      s_cssStreaming.m_firstFreeOffset = uVar21 - s_cssStreaming.m_alwaysLoadedDataSize;
+      s_cssStreaming.m_firstFreeOffset = uVar20 - s_cssStreaming.m_alwaysLoadedDataSize;
       s_cssStreaming.m_lruMemoryBlocksCount = 0;
       s_cssStreaming.m_defragmentationState = 3;
     }
@@ -2790,13 +2800,13 @@ void __cdecl R_DefragmentCss(ComputeCmdBufState *param_1)
 
 // 140AB17F0  Compare  (gfx_d3d/r_compressed_sunshadow.cpp:2189)
 
-int __cdecl `R_DefragmentCss'::__l8::FragmentDesc::Compare(void *param_1,void *param_2)
+int __cdecl `R_DefragmentCss'::__l8::FragmentDesc::Compare(void *a,void *b)
 
 {
-  if (*(uint *)param_1 < *(uint *)param_2) {
+  if (*(uint *)a < *(uint *)b) {
     return -1;
   }
-  return (int)(*(uint *)param_1 != *(uint *)param_2);
+  return (int)(*(uint *)a != *(uint *)b);
 }
 
 
@@ -2822,38 +2832,38 @@ int __cdecl `R_DefragmentCss'::__l8::FragmentDesc::Compare(void *param_1,void *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_InitStreaming(GfxWorld *param_1)
+void __cdecl R_CompressedSunShadow_InitStreaming(GfxWorld *world)
 
 {
   uint uVar1;
-  GfxWrappedBuffer *pGVar2;
-  longlong lVar3;
+  GfxWrappedBuffer *buffer;
+  longlong lVar2;
   
   memset(&s_cssStreaming,0,0x128b0);
-  uVar1 = (param_1->draw).compressedSunShadowParams.flags >> 1;
+  uVar1 = (world->draw).compressedSunShadowParams.flags >> 1;
   s_cssStreaming.m_enabled = (bool)((byte)uVar1 & 1);
   if ((uVar1 & 1) != 0) {
     s_cssStreaming.m_alwaysLoadedDataSize =
-         (uint)(byte)(param_1->draw).compressedSunShadowParams.reserved << 0x14;
+         (uint)(byte)(world->draw).compressedSunShadowParams.reserved << 0x14;
     s_cssStreaming.m_streamedDataSize =
-         (uint)*(byte *)((longlong)&(param_1->draw).compressedSunShadowParams.reserved + 1) << 0x14;
+         (uint)*(byte *)((longlong)&(world->draw).compressedSunShadowParams.reserved + 1) << 0x14;
     s_cssStreaming.m_defragmentationState = 0;
     PMem_BeginAlloc("CssStreaming_updateForestJobs",PMEM_STACK_GAME);
-    pGVar2 = s_cssStreaming.m_updateForestJobsBuffer;
-    lVar3 = 2;
+    buffer = s_cssStreaming.m_updateForestJobsBuffer;
+    lVar2 = 2;
     do {
       R_CreateGfxWrappedBuffer
-                (pGVar2,GfxWrappedBuffer_Structured,8,0x400,GFX_DATA_FORMAT_R32_UINT,10,
+                (buffer,GfxWrappedBuffer_Structured,8,0x400,GFX_DATA_FORMAT_R32_UINT,10,
                  D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                  "CssStreaming_updateForestJobs");
-      pGVar2 = pGVar2 + 1;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      buffer = buffer + 1;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     s_cssStreaming.m_forestDataCopied = false;
     s_cssStreaming.m_forestDataSize =
-         (param_1->draw).compressedSunShadowParams.forestSize * 4 + 0x5f & 0xffffffc0;
+         (world->draw).compressedSunShadowParams.forestSize * 4 + 0x5f & 0xffffffc0;
     PMem_EndAlloc("CssStreaming_updateForestJobs",PMEM_STACK_GAME);
-    s_cssStreaming.m_compressedSunShadowBuffer = &(param_1->draw).compressedSunShadowBuffer;
+    s_cssStreaming.m_compressedSunShadowBuffer = &(world->draw).compressedSunShadowBuffer;
     RB_BackendDataCopier::AddRenderableCopyDest
               (&rbBackendDataCopier,2,(GfxWrappedBuffer *)s_cssStreaming.m_compressedSunShadowBuffer
               );
@@ -2885,24 +2895,24 @@ void __cdecl R_CompressedSunShadow_InitStreaming(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_ShutdownStreaming(GfxWorld *param_1)
+void __cdecl R_CompressedSunShadow_ShutdownStreaming(GfxWorld *world)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   undefined1 auStack_48 [32];
   StreamerMemLoan local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
   if ((s_cssStreaming.m_enabled) && (s_cssStreaming.m_initialized)) {
-    pGVar1 = s_cssStreaming.m_updateForestJobsBuffer;
-    lVar2 = 2;
+    buffer = s_cssStreaming.m_updateForestJobsBuffer;
+    lVar1 = 2;
     do {
-      R_ShutdownGfxWrappedBuffer(pGVar1);
-      pGVar1 = pGVar1 + 1;
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
+      R_ShutdownGfxWrappedBuffer(buffer);
+      buffer = buffer + 1;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
     PMem_Free(&local_28,"CssStreaming_updateForestJobs",PMEM_STACK_GAME);
     StreamerMemLoan::~StreamerMemLoan(&local_28);
   }
@@ -2938,7 +2948,7 @@ void __cdecl R_CompressedSunShadow_ShutdownStreaming(GfxWorld *param_1)
 
 bool __cdecl
 R_CompressedSunShadow_StreamIn
-          (GfxCompressedSunShadowDataTemp *param_1,DB_BackendCallbackContext *param_2)
+          (GfxCompressedSunShadowDataTemp *streamingData,DB_BackendCallbackContext *context)
 
 {
   uint uVar1;
@@ -2965,12 +2975,12 @@ R_CompressedSunShadow_StreamIn
   if ((!s_cssStreaming.m_initialized) || (bVar15 = iVar8 == 1, !s_cssStreaming.m_enabled)) {
     bVar15 = true;
   }
-  CVar2 = param_2->callbackType;
+  CVar2 = context->callbackType;
   if (bVar15) {
     if (CVar2 != CALLBACK_TYPE_RELEASE) {
       return true;
     }
-    R_ShutdownGfxWrappedBuffer(&param_1->tilesDataBuffer);
+    R_ShutdownGfxWrappedBuffer(&streamingData->tilesDataBuffer);
     return true;
   }
   if (CVar2 != CALLBACK_TYPE_PROCESS) {
@@ -2983,7 +2993,7 @@ R_CompressedSunShadow_StreamIn
       pCVar9 = s_cssStreaming.m_streamInJobs;
       uVar10 = uVar12;
       do {
-        if (pCVar9->m_data == param_1) {
+        if (pCVar9->m_data == streamingData) {
           uVar13 = s_cssStreaming.m_streamInJobsCount - 1;
           if ((uint)uVar10 < uVar13) {
             uVar1 = s_cssStreaming.m_streamInJobs[uVar13].m_zoneId;
@@ -3003,11 +3013,11 @@ R_CompressedSunShadow_StreamIn
     }
     if ((s_cssStreaming.m_defragmentationState != 3) && (s_cssStreaming.m_copyDataJobsCount != 0)) {
       pCVar11 = s_cssStreaming.m_copyDataJobs;
-      while (uVar13 = (uint)uVar12, pCVar11->m_data != param_1) {
+      while (uVar13 = (uint)uVar12, pCVar11->m_data != streamingData) {
         uVar12 = (ulonglong)(uVar13 + 1);
         pCVar11 = pCVar11 + 1;
         if (s_cssStreaming.m_copyDataJobsCount <= uVar13 + 1) {
-          R_ShutdownGfxWrappedBuffer(&param_1->tilesDataBuffer);
+          R_ShutdownGfxWrappedBuffer(&streamingData->tilesDataBuffer);
           return true;
         }
       }
@@ -3033,24 +3043,25 @@ R_CompressedSunShadow_StreamIn
         }
         s_cssStreaming.m_copyDataJobsCount = s_cssStreaming.m_copyDataJobsCount - 1;
       }
-      R_AddCssStreamOutJob((param_2->zoneId).field0_0x0.m_packed);
+      R_AddCssStreamOutJob((context->zoneId).field0_0x0.m_packed);
     }
-    R_ShutdownGfxWrappedBuffer(&param_1->tilesDataBuffer);
+    R_ShutdownGfxWrappedBuffer(&streamingData->tilesDataBuffer);
     return true;
   }
-  if (param_2->userData == 0) {
+  if (context->userData == 0) {
     uVar10 = (ulonglong)s_cssStreaming.m_streamInJobsCount;
-    XVar3 = (param_2->zoneId).field0_0x0;
+    XVar3 = (context->zoneId).field0_0x0;
     if (0x1ff < s_cssStreaming.m_streamInJobsCount) {
-      s_cssStreaming.m_skippedZones[param_1->zoneIndex >> 0xe] =
-           s_cssStreaming.m_skippedZones[param_1->zoneIndex >> 0xe] + 1;
+      s_cssStreaming.m_skippedZones[streamingData->zoneIndex >> 0xe] =
+           s_cssStreaming.m_skippedZones[streamingData->zoneIndex >> 0xe] + 1;
       Com_PrintWarning(8,"Too many CSS stream-in jobs. Increase the limit (%u).");
       return true;
     }
     uVar14 = uVar12;
     if (s_cssStreaming.m_zonesCount != 0) {
       do {
-        if (s_cssStreaming.m_zones[uVar14].m_transientIndex == (param_1->zoneIndex & 0x3fff)) {
+        if (s_cssStreaming.m_zones[uVar14].m_transientIndex == (streamingData->zoneIndex & 0x3fff))
+        {
           if ((XZoneHandleUnique_u_0 *)(s_cssStreaming.m_zones + uVar14) !=
               (XZoneHandleUnique_u_0 *)0x0) {
             *(XZoneHandleUnique_u_0 *)(s_cssStreaming.m_zones + uVar14) = XVar3;
@@ -3065,23 +3076,23 @@ R_CompressedSunShadow_StreamIn
     if (s_cssStreaming.m_streamInJobsCount != 0) {
       pCVar9 = s_cssStreaming.m_streamInJobs;
       do {
-        if (pCVar9->m_data == param_1) goto LAB_140ab58f7;
+        if (pCVar9->m_data == streamingData) goto LAB_140ab58f7;
         uVar13 = (int)uVar12 + 1;
         uVar12 = (ulonglong)uVar13;
         pCVar9 = pCVar9 + 1;
       } while (uVar13 < s_cssStreaming.m_streamInJobsCount);
     }
     s_cssStreaming.m_streamInJobsCount = s_cssStreaming.m_streamInJobsCount + 1;
-    s_cssStreaming.m_streamInJobs[uVar10].m_data = param_1;
+    s_cssStreaming.m_streamInJobs[uVar10].m_data = streamingData;
     s_cssStreaming.m_streamInJobs[uVar10].m_zoneId = (uint)XVar3;
 LAB_140ab58f7:
-    param_2->userData = 1;
+    context->userData = 1;
   }
   else {
     uVar10 = uVar12;
     if (s_cssStreaming.m_streamInJobsCount != 0) {
       do {
-        if (s_cssStreaming.m_streamInJobs[uVar10].m_data == param_1) {
+        if (s_cssStreaming.m_streamInJobs[uVar10].m_data == streamingData) {
           return false;
         }
         uVar13 = (int)uVar10 + 1;
@@ -3091,7 +3102,7 @@ LAB_140ab58f7:
     if (s_cssStreaming.m_copyDataJobsCount == 0) {
       return true;
     }
-    while (s_cssStreaming.m_copyDataJobs[uVar12].m_data != param_1) {
+    while (s_cssStreaming.m_copyDataJobs[uVar12].m_data != streamingData) {
       uVar13 = (int)uVar12 + 1;
       uVar12 = (ulonglong)uVar13;
       if (s_cssStreaming.m_copyDataJobsCount <= uVar13) {
@@ -3108,13 +3119,13 @@ LAB_140ab58f7:
 // global s_cssStreaming 1494cfb90 HighGlobal bool (1)
 // ptradd PTRSUB 1526fb568 40 1
 
-void __cdecl R_CompressedSunShadow_StreamOut(XZoneHandleUnique *param_1)
+void __cdecl R_CompressedSunShadow_StreamOut(XZoneHandleUnique *zone)
 
 {
   if ((((r_compressedSunShadowStreamingDebug == (dvar_t *)0x0) ||
        ((r_compressedSunShadowStreamingDebug->current).integer != 1)) &&
       (s_cssStreaming.m_initialized)) && (s_cssStreaming.m_enabled)) {
-    R_AddCssStreamOutJob((param_1->field0_0x0).m_packed);
+    R_AddCssStreamOutJob((zone->field0_0x0).m_packed);
     return;
   }
   return;
@@ -3143,7 +3154,7 @@ void __cdecl R_CompressedSunShadow_StreamOut(XZoneHandleUnique *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *param_1)
+void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *computeState)
 
 {
   uint uVar1;
@@ -3151,7 +3162,7 @@ void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *param_1)
   uint uVar3;
   bool bVar4;
   threadId_t tVar5;
-  uint uVar6;
+  uint jobIndex;
   CssStreamOutJob local_res10 [2];
   
   if ((!s_cssStreaming.m_initialized) || (!s_cssStreaming.m_enabled)) {
@@ -3162,7 +3173,7 @@ void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *param_1)
     s_cssStreaming.m_defragmentationState = 2;
     Dvar_SetInt_Internal(r_compressedSunShadowStreamingDebug,0);
   }
-  R_DefragmentCss(param_1);
+  R_DefragmentCss(computeState);
   if (1 < s_cssStreaming.m_defragmentationState - 2) {
     if (s_cssStreaming.m_streamOutJobs.m_writePtr != s_cssStreaming.m_streamOutJobs.m_readPtr) {
       do {
@@ -3193,31 +3204,31 @@ void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *param_1)
       } while (s_cssStreaming.m_streamOutJobs.m_writePtr != s_cssStreaming.m_streamOutJobs.m_readPtr
               );
     }
-    uVar6 = 0;
+    jobIndex = 0;
     if (s_cssStreaming.m_streamInJobsCount != 0) {
       do {
         if (s_cssStreaming.m_defragmentationState - 2 < 2) break;
-        bVar4 = R_ProcessCssStreamInJob(uVar6);
+        bVar4 = R_ProcessCssStreamInJob(jobIndex);
         if (bVar4) {
           uVar1 = s_cssStreaming.m_streamInJobsCount - 1;
-          if (uVar6 < uVar1) {
+          if (jobIndex < uVar1) {
             uVar2 = s_cssStreaming.m_streamInJobs[uVar1].m_zoneId;
             uVar3 = s_cssStreaming.m_streamInJobs[uVar1].m_reserved;
-            s_cssStreaming.m_streamInJobs[uVar6].m_data =
+            s_cssStreaming.m_streamInJobs[jobIndex].m_data =
                  s_cssStreaming.m_streamInJobs[uVar1].m_data;
-            s_cssStreaming.m_streamInJobs[uVar6].m_zoneId = uVar2;
-            s_cssStreaming.m_streamInJobs[uVar6].m_reserved = uVar3;
+            s_cssStreaming.m_streamInJobs[jobIndex].m_zoneId = uVar2;
+            s_cssStreaming.m_streamInJobs[jobIndex].m_reserved = uVar3;
           }
           s_cssStreaming.m_streamInJobsCount = s_cssStreaming.m_streamInJobsCount - 1;
         }
         else {
-          uVar6 = uVar6 + 1;
+          jobIndex = jobIndex + 1;
         }
-      } while (uVar6 < s_cssStreaming.m_streamInJobsCount);
+      } while (jobIndex < s_cssStreaming.m_streamInJobsCount);
     }
   }
-  R_RunCssCopyDataJobs(param_1);
-  R_RunCssUpdateForestJobs(param_1);
+  R_RunCssCopyDataJobs(computeState);
+  R_RunCssUpdateForestJobs(computeState);
   return;
 }
 
@@ -3270,55 +3281,55 @@ void __cdecl R_CompressedSunShadow_ProcessStreaming(ComputeCmdBufState *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   ushort uVar1;
-  GfxCmdBufSourceState *pGVar2;
-  GfxCompressedSunShadowDataTemp *pGVar3;
-  GfxViewInfo *pGVar4;
-  bool bVar5;
-  GfxWorld *pGVar6;
-  GfxColor GVar7;
-  int iVar8;
-  int iVar9;
-  uint uVar10;
-  uint *puVar11;
+  GfxCmdBufSourceState *source;
+  GfxCompressedSunShadowDataTemp *pGVar2;
+  GfxViewInfo *pGVar3;
+  bool bVar4;
+  GfxWorld *pGVar5;
+  GfxColor color;
+  int iVar6;
+  int iVar7;
+  uint uVar8;
+  uint *puVar9;
+  ulonglong uVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  CssLodOverride *pCVar15;
-  GfxColor GVar16;
-  GfxColor GVar17;
-  uint uVar18;
-  int *piVar19;
-  GfxCmdBufContext *pGVar20;
-  int iVar21;
-  longlong lVar22;
-  uint uVar23;
+  CssLodOverride *pCVar13;
+  GfxColor GVar14;
+  GfxColor GVar15;
+  uint uVar16;
+  int *piVar17;
+  GfxCmdBufContext *pGVar18;
+  int iVar19;
+  longlong lVar20;
+  uint uVar21;
+  uint uVar22;
+  undefined4 uVar23;
   uint uVar24;
   undefined4 uVar25;
-  uint uVar26;
-  undefined4 uVar27;
+  GfxColor GVar26;
+  char *pcVar27;
   GfxColor GVar28;
-  char *pcVar29;
-  GfxColor GVar30;
-  undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
+  undefined1 auVar29 [16];
+  undefined1 auVar30 [16];
+  float fVar31;
+  float fVar32;
   float fVar33;
-  float fVar34;
+  undefined1 auVar34 [64];
   float fVar35;
   undefined1 auVar36 [64];
   float fVar37;
-  undefined1 auVar38 [64];
-  float fVar39;
-  float fVar40;
+  float fVar38;
+  float width;
+  undefined1 auVar39 [16];
+  undefined1 auVar40 [64];
   float fVar41;
-  undefined1 auVar42 [16];
-  undefined1 auVar43 [64];
-  float fVar44;
-  float fVar45;
-  float fVar46;
+  float y;
+  float fVar42;
   undefined1 auStackY_9a8 [32];
   GfxCmdBufContext local_938;
   GfxColor local_928;
@@ -3383,82 +3394,82 @@ void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxView
   char local_168 [128];
   ulonglong local_e8;
   
-  pGVar6 = rgp.world;
+  pGVar5 = rgp.world;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_9a8;
   local_8c8 = rgp.world;
   if (((rgp.world != (GfxWorld *)0x0) && (r_compressedSunShadowOverlay != (dvar_t *)0x0)) &&
-     (iVar8 = (r_compressedSunShadowOverlay->current).integer, iVar8 != 0)) {
+     (iVar6 = (r_compressedSunShadowOverlay->current).integer, iVar6 != 0)) {
     uVar1 = *(ushort *)((longlong)&((rgp.world)->draw).compressedSunShadowParams.reserved + 2);
-    uVar26 = (uint)uVar1;
+    uVar24 = (uint)uVar1;
     local_90c = (uint)uVar1;
     if (local_90c != 0) {
-      auVar43 = ZEXT464(0x41f00000);
-      uVar12 = (ulonglong)((rgp.world)->draw).compressedSunShadowParams.forestSize /
+      auVar40 = ZEXT464(0x41f00000);
+      uVar10 = (ulonglong)((rgp.world)->draw).compressedSunShadowParams.forestSize /
                (ulonglong)(uint)uVar1;
-      local_8e8 = (uint)uVar12;
-      fVar45 = (float)(param_2->displayViewport).height * 0.25 + 64.0;
-      fVar37 = (float)uVar12;
-      fVar35 = (float)uVar26;
-      fVar33 = fVar37 * 30.0;
-      fVar39 = fVar35 * 30.0;
-      uVar24 = local_8e8;
+      local_8e8 = (uint)uVar10;
+      y = (float)(viewInfo->displayViewport).height * 0.25 + 64.0;
+      fVar35 = (float)uVar10;
+      fVar33 = (float)uVar24;
+      fVar31 = fVar35 * 30.0;
+      fVar37 = fVar33 * 30.0;
+      uVar22 = local_8e8;
       if (local_8e8 < uVar1) {
-        uVar24 = (uint)uVar1;
+        uVar22 = (uint)uVar1;
       }
-      local_8f8 = fVar33;
-      local_8f4 = fVar39;
-      local_8e0 = param_1;
-      local_8d8 = param_2;
-      local_8ec = I_power2Ceil(uVar24);
-      pGVar2 = param_1->source;
-      uVar12 = 0;
+      local_8f8 = fVar31;
+      local_8f4 = fVar37;
+      local_8e0 = gfxContext;
+      local_8d8 = viewInfo;
+      local_8ec = I_power2Ceil(uVar22);
+      source = gfxContext->source;
+      uVar10 = 0;
       local_924.packed = 0xffffffff;
-      GVar17.packed = 0xffffffff;
+      GVar15.packed = 0xffffffff;
       local_928.packed = 0xff000000;
-      bVar5 = false;
-      fVar44 = 1.0;
-      fVar46 = 40.0;
-      fVar34 = 20.0;
-      if (iVar8 == 1) {
+      bVar4 = false;
+      fVar41 = 1.0;
+      fVar42 = 40.0;
+      fVar32 = 20.0;
+      if (iVar6 == 1) {
+        fVar33 = (1.0 / (float)local_8ec) * fVar33;
         fVar35 = (1.0 / (float)local_8ec) * fVar35;
-        fVar37 = (1.0 / (float)local_8ec) * fVar37;
-        R_SetCodeBuffer(pGVar2,0x28,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
-        R_SetCodeBuffer(pGVar2,0x29,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
-        R_SetCodeBuffer(pGVar2,0x2a,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
-        fVar40 = 0.0;
-        if ((((fVar44 != (pGVar2->input).consts[0x11].v[0]) ||
-             (*(float *)((longlong)(pGVar2->input).consts + 0x114) != 0.0)) ||
-            (*(float *)((longlong)(pGVar2->input).consts + 0x118) != 0.0)) ||
-           (*(float *)((longlong)(pGVar2->input).consts + 0x11c) != 0.0)) {
-          *(undefined8 *)((pGVar2->input).consts + 0x11) = 0x3f800000;
-          *(undefined8 *)((longlong)(pGVar2->input).consts + 0x118) = 0;
-          pGVar2->constVersions[0x11] = pGVar2->constVersions[0x11] + 1;
+        R_SetCodeBuffer(source,0x28,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
+        R_SetCodeBuffer(source,0x29,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
+        R_SetCodeBuffer(source,0x2a,(GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer);
+        fVar38 = 0.0;
+        if ((((fVar41 != (source->input).consts[0x11].v[0]) ||
+             (*(float *)((longlong)(source->input).consts + 0x114) != 0.0)) ||
+            (*(float *)((longlong)(source->input).consts + 0x118) != 0.0)) ||
+           (*(float *)((longlong)(source->input).consts + 0x11c) != 0.0)) {
+          *(undefined8 *)((source->input).consts + 0x11) = 0x3f800000;
+          *(undefined8 *)((longlong)(source->input).consts + 0x118) = 0;
+          source->constVersions[0x11] = source->constVersions[0x11] + 1;
         }
-        if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
+        if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                              ASSERT_TYPE_ASSERT,"(source)","%s");
         }
-        if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+        if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        (pGVar2->input).codeImages[4] = rgp.blackImage;
-        local_8b8.source = param_1->source;
-        local_8b8.state = param_1->state;
-        RB_DrawStretchPic(&local_8b8,rgp.shadowOverlayMaterial,auVar43._0_4_,fVar45,fVar39,fVar33,
-                          0.0,0.0,fVar35,fVar37,0xffffffff,GFX_PRIM_STATS_HUD);
-        local_8b8.source = param_1->source;
-        local_8b8.state = param_1->state;
+        (source->input).codeImages[4] = rgp.blackImage;
+        local_8b8.source = gfxContext->source;
+        local_8b8.state = gfxContext->state;
+        RB_DrawStretchPic(&local_8b8,rgp.shadowOverlayMaterial,auVar40._0_4_,y,fVar37,fVar31,0.0,0.0
+                          ,fVar33,fVar35,0xffffffff,GFX_PRIM_STATS_HUD);
+        local_8b8.source = gfxContext->source;
+        local_8b8.state = gfxContext->state;
         RB_EndTessSurfaceInternal
                   (&local_8b8,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp(2561)"
                   );
-        bVar5 = true;
+        bVar4 = true;
       }
       else {
-        if (iVar8 == 2) {
+        if (iVar6 == 2) {
           if (s_cssStreaming.m_initialized == false) {
             return;
           }
@@ -3470,29 +3481,29 @@ void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxView
             local_910 = 0xff00c000;
             local_908 = 0xff008000;
             if (s_cssStreaming.m_forestDataCopied != false) {
-              local_8f0 = (pGVar6->draw).compressedSunShadowParams.forestSize;
+              local_8f0 = (pGVar5->draw).compressedSunShadowParams.forestSize;
               if (local_8f0 != 0) {
-                piVar19 = (int *)((s_cssStreaming.m_compressedSunShadowBuffer)->_padding_ + 0x20);
+                piVar17 = (int *)((s_cssStreaming.m_compressedSunShadowBuffer)->_padding_ + 0x20);
                 do {
-                  GVar17.packed = 0xff0000ff;
-                  if ((*piVar19 != 0) && (GVar17.packed = 0xff00ffff, *piVar19 < 0)) {
-                    GVar17.packed = 0xff002000;
+                  GVar15.packed = 0xff0000ff;
+                  if ((*piVar17 != 0) && (GVar15.packed = 0xff00ffff, *piVar17 < 0)) {
+                    GVar15.packed = 0xff002000;
                   }
-                  local_8b8.source = param_1->source;
-                  local_8b8.state = param_1->state;
-                  fVar33 = auVar43._0_4_;
+                  local_8b8.source = gfxContext->source;
+                  local_8b8.state = gfxContext->state;
+                  fVar31 = auVar40._0_4_;
                   RB_DrawRect2D(&local_8b8,
-                                ((float)(uVar12 % (ulonglong)local_90c) + fVar44) * fVar33,
-                                (float)(uVar12 / local_90c) * fVar33 + fVar45,fVar33,fVar33,GVar17);
-                  uVar26 = (int)uVar12 + 1;
-                  uVar12 = (ulonglong)uVar26;
-                  piVar19 = piVar19 + 1;
-                } while (uVar26 < local_8f0);
+                                ((float)(uVar10 % (ulonglong)local_90c) + fVar41) * fVar31,
+                                (float)(uVar10 / local_90c) * fVar31 + y,fVar31,fVar31,GVar15);
+                  uVar24 = (int)uVar10 + 1;
+                  uVar10 = (ulonglong)uVar24;
+                  piVar17 = piVar17 + 1;
+                } while (uVar24 < local_8f0);
               }
             }
-            uVar27 = local_910;
-            uVar25 = local_914;
-            GVar17 = local_924;
+            uVar25 = local_910;
+            uVar23 = local_914;
+            GVar15 = local_924;
             local_8b8.source = (GfxCmdBufSourceState *)CONCAT44(local_910,local_914);
             local_8b8.state = (GfxCmdBufState *)CONCAT44(local_8b8.state._4_4_,local_908);
             local_678[0][0] = '\0';
@@ -3503,228 +3514,228 @@ void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxView
             local_678[0][5] = '\0';
             local_678[0][6] = '\0';
             local_678[0][7] = '\0';
-            iVar8 = R_TextHeight(backEnd.debugFont);
-            pGVar20 = local_8e0;
-            uVar26 = local_90c;
-            GVar7 = local_928;
-            fVar35 = 0.5;
-            fVar33 = (auVar43._0_4_ - (float)iVar8) * 0.5;
-            GVar30.packed = 0xff0000ff;
-            GVar16.packed = 0xff002000;
-            GVar28.packed = 0xff00ffff;
+            iVar6 = R_TextHeight(backEnd.debugFont);
+            pGVar18 = local_8e0;
+            uVar24 = local_90c;
+            color = local_928;
+            fVar33 = 0.5;
+            fVar31 = (auVar40._0_4_ - (float)iVar6) * 0.5;
+            GVar28.packed = 0xff0000ff;
+            GVar14.packed = 0xff002000;
+            GVar26.packed = 0xff00ffff;
             if (s_cssStreaming.m_zonesCount != 0) {
-              uVar24 = 0;
+              uVar22 = 0;
               do {
-                local_900 = (ulonglong)uVar24 * 5;
+                local_900 = (ulonglong)uVar22 * 5;
                 Com_sprintf<8>(local_678,"%d");
-                iVar9 = R_TextWidth(local_678[0],8,backEnd.debugFont,iVar8);
+                iVar7 = R_TextWidth(local_678[0],8,backEnd.debugFont,iVar6);
                 uVar1 = (&s_cssStreaming.m_zones[0].m_firstTree)[local_900 * 2];
-                uVar12 = (ulonglong)uVar1;
+                uVar10 = (ulonglong)uVar1;
                 local_928.packed._2_2_ = 0;
                 local_928.packed._0_2_ = uVar1;
-                fVar39 = (auVar43._0_4_ - (float)iVar9) * fVar35;
-                uVar18 = (uint)(&s_cssStreaming.m_zones[0].m_lastTree)[local_900 * 2];
-                lVar22 = local_900;
-                if (local_928.packed < uVar18 || uVar1 == uVar18) {
+                fVar37 = (auVar40._0_4_ - (float)iVar7) * fVar33;
+                uVar16 = (uint)(&s_cssStreaming.m_zones[0].m_lastTree)[local_900 * 2];
+                lVar20 = local_900;
+                if (local_928.packed < uVar16 || uVar1 == uVar16) {
                   do {
-                    uVar18 = s_cssStreaming.m_trees[uVar12].m_tileIndex;
-                    uVar23 = 0xffffffff;
-                    if (uVar18 < 0x400) {
-                      pCVar15 = s_cssStreaming.m_lodOverrides + uVar18;
-                      uVar10 = 0;
+                    uVar16 = s_cssStreaming.m_trees[uVar10].m_tileIndex;
+                    uVar21 = 0xffffffff;
+                    if (uVar16 < 0x400) {
+                      pCVar13 = s_cssStreaming.m_lodOverrides + uVar16;
+                      uVar8 = 0;
                       do {
-                        uVar23 = uVar10;
-                        if (pCVar15->m_value[0] != 0) break;
-                        uVar10 = uVar10 + 1;
-                        pCVar15 = (CssLodOverride *)(pCVar15->m_value + 1);
-                        uVar23 = 0xffffffff;
-                      } while (uVar10 < 3);
+                        uVar21 = uVar8;
+                        if (pCVar13->m_value[0] != 0) break;
+                        uVar8 = uVar8 + 1;
+                        pCVar13 = (CssLodOverride *)(pCVar13->m_value + 1);
+                        uVar21 = 0xffffffff;
+                      } while (uVar8 < 3);
                     }
-                    if (uVar23 == (&s_cssStreaming.m_zones[0].m_lod)[lVar22 * 2]) {
-                      fVar40 = auVar43._0_4_;
-                      fVar37 = ((float)((ulonglong)uVar18 % (ulonglong)uVar26) + fVar44) * fVar40;
-                      local_938.source = pGVar20->source;
-                      local_938.state = pGVar20->state;
-                      fVar35 = (float)((ulonglong)uVar18 / (ulonglong)uVar26) * fVar40 + fVar45;
-                      RB_DrawRect2D(&local_938,fVar37,fVar35,fVar40,fVar40,
+                    if (uVar21 == (&s_cssStreaming.m_zones[0].m_lod)[lVar20 * 2]) {
+                      fVar38 = auVar40._0_4_;
+                      fVar35 = ((float)((ulonglong)uVar16 % (ulonglong)uVar24) + fVar41) * fVar38;
+                      local_938.source = pGVar18->source;
+                      local_938.state = pGVar18->state;
+                      fVar33 = (float)((ulonglong)uVar16 / (ulonglong)uVar24) * fVar38 + y;
+                      RB_DrawRect2D(&local_938,fVar35,fVar33,fVar38,fVar38,
                                     *(GfxColor *)
-                                     ((longlong)&local_8b8.source + (ulonglong)uVar23 * 4));
-                      local_938 = *pGVar20;
-                      fVar35 = fVar35 + (auVar43._0_4_ - fVar33);
-                      auVar36 = ZEXT464((uint)(fVar37 + fVar39));
-                      RB_DrawText(&local_938,local_678[0],backEnd.debugFont,fVar37 + fVar39 + fVar44
-                                  ,fVar35 + fVar44,GVar7);
-                      local_938 = *pGVar20;
-                      RB_DrawText(&local_938,local_678[0],backEnd.debugFont,auVar36._0_4_,fVar35,
-                                  GVar17);
-                      lVar22 = local_900;
+                                     ((longlong)&local_8b8.source + (ulonglong)uVar21 * 4));
+                      local_938 = *pGVar18;
+                      fVar33 = fVar33 + (auVar40._0_4_ - fVar31);
+                      auVar34 = ZEXT464((uint)(fVar35 + fVar37));
+                      RB_DrawText(&local_938,local_678[0],backEnd.debugFont,fVar35 + fVar37 + fVar41
+                                  ,fVar33 + fVar41,color);
+                      local_938 = *pGVar18;
+                      RB_DrawText(&local_938,local_678[0],backEnd.debugFont,auVar34._0_4_,fVar33,
+                                  GVar15);
+                      lVar20 = local_900;
                     }
                     local_928.packed = local_928.packed + 1;
-                    uVar12 = (ulonglong)local_928.packed;
-                  } while (local_928.packed <= (&s_cssStreaming.m_zones[0].m_lastTree)[lVar22 * 2]);
-                  fVar35 = 0.5;
+                    uVar10 = (ulonglong)local_928.packed;
+                  } while (local_928.packed <= (&s_cssStreaming.m_zones[0].m_lastTree)[lVar20 * 2]);
+                  fVar33 = 0.5;
                 }
-                uVar24 = uVar24 + 1;
-                GVar30 = local_918;
-                GVar16 = local_920;
-                GVar28 = local_91c;
-                uVar25 = local_914;
-                uVar27 = local_910;
-                fVar39 = local_8f4;
-              } while (uVar24 < s_cssStreaming.m_zonesCount);
+                uVar22 = uVar22 + 1;
+                GVar28 = local_918;
+                GVar14 = local_920;
+                GVar26 = local_91c;
+                uVar23 = local_914;
+                uVar25 = local_910;
+                fVar37 = local_8f4;
+              } while (uVar22 < s_cssStreaming.m_zonesCount);
             }
-            pGVar20 = local_8e0;
-            uVar26 = local_90c;
+            pGVar18 = local_8e0;
+            uVar24 = local_90c;
             local_900 = (ulonglong)local_900._4_4_ << 0x20;
-            lVar22 = local_900;
+            lVar20 = local_900;
             if (s_cssStreaming.m_copyDataJobsCount != 0) {
               local_900._0_4_ = 0;
-              uVar24 = (uint)local_900;
-              uVar18 = s_cssStreaming.m_copyDataJobsCount;
-              local_900 = lVar22;
+              uVar22 = (uint)local_900;
+              uVar16 = s_cssStreaming.m_copyDataJobsCount;
+              local_900 = lVar20;
               do {
-                pGVar3 = s_cssStreaming.m_copyDataJobs[uVar24].m_data;
-                if ((pGVar3 != (GfxCompressedSunShadowDataTemp *)0x0) &&
-                   (uVar23 = 0, pGVar3->tilesCount != 0)) {
+                pGVar2 = s_cssStreaming.m_copyDataJobs[uVar22].m_data;
+                if ((pGVar2 != (GfxCompressedSunShadowDataTemp *)0x0) &&
+                   (uVar21 = 0, pGVar2->tilesCount != 0)) {
                   do {
-                    local_938 = *pGVar20;
-                    fVar33 = auVar43._0_4_;
+                    local_938 = *pGVar18;
+                    fVar31 = auVar40._0_4_;
                     RB_DrawRect2D(&local_938,
-                                  ((float)((ulonglong)pGVar3->tilesIndices[uVar23] %
-                                          (ulonglong)uVar26) + fVar44) * fVar33,
-                                  (float)((ulonglong)pGVar3->tilesIndices[uVar23] /
-                                         (ulonglong)uVar26) * fVar33 + fVar45,fVar33,fVar33,
+                                  ((float)((ulonglong)pGVar2->tilesIndices[uVar21] %
+                                          (ulonglong)uVar24) + fVar41) * fVar31,
+                                  (float)((ulonglong)pGVar2->tilesIndices[uVar21] /
+                                         (ulonglong)uVar24) * fVar31 + y,fVar31,fVar31,
                                   (GfxColor)0xff808000);
-                    uVar23 = uVar23 + 1;
-                    uVar18 = s_cssStreaming.m_copyDataJobsCount;
-                  } while (uVar23 < pGVar3->tilesCount);
+                    uVar21 = uVar21 + 1;
+                    uVar16 = s_cssStreaming.m_copyDataJobsCount;
+                  } while (uVar21 < pGVar2->tilesCount);
                 }
-                uVar24 = uVar24 + 1;
-                GVar17 = local_924;
-                GVar30 = local_918;
-                GVar16 = local_920;
-                GVar28 = local_91c;
-                uVar25 = local_914;
-                uVar27 = local_910;
-              } while (uVar24 < uVar18);
+                uVar22 = uVar22 + 1;
+                GVar15 = local_924;
+                GVar28 = local_918;
+                GVar14 = local_920;
+                GVar26 = local_91c;
+                uVar23 = local_914;
+                uVar25 = local_910;
+              } while (uVar22 < uVar16);
             }
-            local_858.array = GVar30.array;
+            local_858.array = GVar28.array;
             Com_sprintf<64>((char (*) [64])auStack_854,"Missing tile");
-            local_818 = CONCAT44(GVar28.packed,(undefined4)local_818);
+            local_818 = CONCAT44(GVar26.packed,(undefined4)local_818);
             Com_sprintf<64>((char (*) [64])local_810,"Value tile");
-            local_7d0 = GVar16;
+            local_7d0 = GVar14;
             Com_sprintf<64>((char (*) [64])local_7cc,"Always loaded data");
-            local_78c = uVar25;
+            local_78c = uVar23;
             Com_sprintf<64>(&local_788,"Streamed LOD 0");
-            local_748 = uVar27;
+            local_748 = uVar25;
             Com_sprintf<64>(&local_744,"Streamed LOD 1");
             local_704 = local_908;
             Com_sprintf<64>(&local_700,"Streamed LOD 2");
             local_6c0 = 0xff808000;
             Com_sprintf<64>((char (*) [64])local_6bc,"Copying");
-            param_1 = local_8e0;
-            fVar33 = fVar45 + 360.0;
-            pcVar29 = auStack_854;
-            fVar37 = 28.0;
-            uVar26 = 0;
-            fVar39 = fVar39 + fVar46;
-            fVar35 = fVar39 + fVar44;
-            fVar46 = fVar39 + fVar46;
+            gfxContext = local_8e0;
+            fVar31 = y + 360.0;
+            pcVar27 = auStack_854;
+            fVar35 = 28.0;
+            uVar24 = 0;
+            fVar37 = fVar37 + fVar42;
+            fVar33 = fVar37 + fVar41;
+            fVar42 = fVar37 + fVar42;
             do {
-              fVar41 = auVar43._0_4_;
-              local_938.source = param_1->source;
-              local_938.state = param_1->state;
-              fVar40 = (float)uVar26 * fVar41 + fVar33;
-              RB_DrawRect2D(&local_938,fVar39,fVar40,fVar41,fVar41,(GfxColor)0xffffffff);
-              local_938.source = param_1->source;
-              local_938.state = param_1->state;
-              RB_DrawRect2D(&local_938,fVar35,fVar40 + fVar44,fVar37,fVar37,
-                            *(GfxColor *)(pcVar29 + -4));
-              local_938 = *param_1;
-              RB_DrawText(&local_938,pcVar29,backEnd.debugFont,fVar46,fVar40 + fVar34,GVar17);
-              uVar26 = uVar26 + 1;
-              pcVar29 = pcVar29 + 0x44;
-            } while (uVar26 < 7);
-            local_938 = *param_1;
+              width = auVar40._0_4_;
+              local_938.source = gfxContext->source;
+              local_938.state = gfxContext->state;
+              fVar38 = (float)uVar24 * width + fVar31;
+              RB_DrawRect2D(&local_938,fVar37,fVar38,width,width,(GfxColor)0xffffffff);
+              local_938.source = gfxContext->source;
+              local_938.state = gfxContext->state;
+              RB_DrawRect2D(&local_938,fVar33,fVar38 + fVar41,fVar35,fVar35,
+                            *(GfxColor *)(pcVar27 + -4));
+              local_938 = *gfxContext;
+              RB_DrawText(&local_938,pcVar27,backEnd.debugFont,fVar42,fVar38 + fVar32,GVar15);
+              uVar24 = uVar24 + 1;
+              pcVar27 = pcVar27 + 0x44;
+            } while (uVar24 < 7);
+            local_938 = *gfxContext;
             RB_EndTessSurfaceInternal
                       (&local_938,
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp(2709)"
                       );
-            bVar5 = true;
-            uVar26 = local_90c;
-            fVar39 = local_8f4;
+            bVar4 = true;
+            uVar24 = local_90c;
+            fVar37 = local_8f4;
           }
         }
-        fVar46 = 40.0;
-        fVar40 = 0.0;
+        fVar42 = 40.0;
+        fVar38 = 0.0;
       }
-      uVar12 = 0;
-      uVar24 = 0;
-      fVar35 = 10.0;
-      fVar33 = local_8f8;
+      uVar10 = 0;
+      uVar22 = 0;
+      fVar33 = 10.0;
+      fVar31 = local_8f8;
       if ((s_cssStreaming.m_initialized != false) && (s_cssStreaming.m_enabled != false)) {
-        uVar14 = uVar12;
+        uVar12 = uVar10;
         if (s_cssStreaming.m_lruMemoryBlocksCount != 0) {
-          uVar13 = uVar12;
+          uVar11 = uVar10;
           if (7 < s_cssStreaming.m_lruMemoryBlocksCount) {
-            iVar21 = 2;
-            iVar8 = 0;
-            iVar9 = 0;
+            iVar19 = 2;
+            iVar6 = 0;
+            iVar7 = 0;
             do {
-              uVar23 = (int)uVar14 + 8;
-              uVar13 = (ulonglong)uVar23;
-              iVar8 = s_cssStreaming.m_lruMemoryBlocks[uVar14].m_size + iVar8;
-              uVar18 = iVar21 + 2;
-              iVar21 = iVar21 + 8;
-              iVar9 = s_cssStreaming.m_lruMemoryBlocks[uVar18].m_size + iVar9;
-              uVar14 = uVar13;
-            } while (uVar23 < (s_cssStreaming.m_lruMemoryBlocksCount & 0xfffffff8));
-            auVar31 = vpsrldq_avx(ZEXT416((uint)(iVar8 + iVar9)),8);
-            auVar32._0_4_ = iVar8 + iVar9 + auVar31._0_4_;
-            auVar32._4_4_ = auVar31._4_4_;
-            auVar32._8_4_ = auVar31._8_4_;
-            auVar32._12_4_ = auVar31._12_4_;
-            auVar31 = vpsrldq_avx(auVar32,4);
-            uVar14 = (ulonglong)(uint)(auVar32._0_4_ + auVar31._0_4_);
+              uVar21 = (int)uVar12 + 8;
+              uVar11 = (ulonglong)uVar21;
+              iVar6 = s_cssStreaming.m_lruMemoryBlocks[uVar12].m_size + iVar6;
+              uVar16 = iVar19 + 2;
+              iVar19 = iVar19 + 8;
+              iVar7 = s_cssStreaming.m_lruMemoryBlocks[uVar16].m_size + iVar7;
+              uVar12 = uVar11;
+            } while (uVar21 < (s_cssStreaming.m_lruMemoryBlocksCount & 0xfffffff8));
+            auVar29 = vpsrldq_avx(ZEXT416((uint)(iVar6 + iVar7)),8);
+            auVar30._0_4_ = iVar6 + iVar7 + auVar29._0_4_;
+            auVar30._4_4_ = auVar29._4_4_;
+            auVar30._8_4_ = auVar29._8_4_;
+            auVar30._12_4_ = auVar29._12_4_;
+            auVar29 = vpsrldq_avx(auVar30,4);
+            uVar12 = (ulonglong)(uint)(auVar30._0_4_ + auVar29._0_4_);
           }
-          if ((uint)uVar13 < s_cssStreaming.m_lruMemoryBlocksCount) {
-            puVar11 = &s_cssStreaming.m_lruMemoryBlocks[uVar13].m_size;
-            uVar13 = (ulonglong)(s_cssStreaming.m_lruMemoryBlocksCount - (uint)uVar13);
+          if ((uint)uVar11 < s_cssStreaming.m_lruMemoryBlocksCount) {
+            puVar9 = &s_cssStreaming.m_lruMemoryBlocks[uVar11].m_size;
+            uVar11 = (ulonglong)(s_cssStreaming.m_lruMemoryBlocksCount - (uint)uVar11);
             do {
-              uVar14 = (ulonglong)((int)uVar14 + *puVar11);
-              puVar11 = puVar11 + 3;
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              uVar12 = (ulonglong)((int)uVar12 + *puVar9);
+              puVar9 = puVar9 + 3;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
         }
-        local_900 = CONCAT44(local_900._4_4_,s_cssStreaming.m_firstFreeOffset - (int)uVar14);
+        local_900 = CONCAT44(local_900._4_4_,s_cssStreaming.m_firstFreeOffset - (int)uVar12);
         if (s_cssStreaming.m_zonesCount != 0) {
           if (7 < s_cssStreaming.m_zonesCount) {
-            iVar21 = 2;
-            iVar8 = 0;
-            iVar9 = 0;
-            uVar14 = uVar12;
+            iVar19 = 2;
+            iVar6 = 0;
+            iVar7 = 0;
+            uVar12 = uVar10;
             do {
-              uVar24 = (int)uVar14 + 8;
-              iVar8 = s_cssStreaming.m_zones[uVar14].m_size + iVar8;
-              uVar26 = iVar21 + 2;
-              iVar21 = iVar21 + 8;
-              iVar9 = s_cssStreaming.m_zones[uVar26].m_size + iVar9;
-              uVar14 = (ulonglong)uVar24;
-            } while (uVar24 < (s_cssStreaming.m_zonesCount & 0xfffffff8));
-            auVar32 = vpsrldq_avx(ZEXT416((uint)(iVar8 + iVar9)),8);
-            auVar31._0_4_ = iVar8 + iVar9 + auVar32._0_4_;
-            auVar31._4_4_ = auVar32._4_4_;
-            auVar31._8_4_ = auVar32._8_4_;
-            auVar31._12_4_ = auVar32._12_4_;
-            vpsrldq_avx(auVar31,4);
-            uVar26 = local_90c;
+              uVar22 = (int)uVar12 + 8;
+              iVar6 = s_cssStreaming.m_zones[uVar12].m_size + iVar6;
+              uVar24 = iVar19 + 2;
+              iVar19 = iVar19 + 8;
+              iVar7 = s_cssStreaming.m_zones[uVar24].m_size + iVar7;
+              uVar12 = (ulonglong)uVar22;
+            } while (uVar22 < (s_cssStreaming.m_zonesCount & 0xfffffff8));
+            auVar30 = vpsrldq_avx(ZEXT416((uint)(iVar6 + iVar7)),8);
+            auVar29._0_4_ = iVar6 + iVar7 + auVar30._0_4_;
+            auVar29._4_4_ = auVar30._4_4_;
+            auVar29._8_4_ = auVar30._8_4_;
+            auVar29._12_4_ = auVar30._12_4_;
+            vpsrldq_avx(auVar29,4);
+            uVar24 = local_90c;
           }
-          if (uVar24 < s_cssStreaming.m_zonesCount) {
-            uVar14 = (ulonglong)(s_cssStreaming.m_zonesCount - uVar24);
+          if (uVar22 < s_cssStreaming.m_zonesCount) {
+            uVar12 = (ulonglong)(s_cssStreaming.m_zonesCount - uVar22);
             do {
-              uVar14 = uVar14 - 1;
-            } while (uVar14 != 0);
+              uVar12 = uVar12 - 1;
+            } while (uVar12 != 0);
           }
         }
         Com_sprintf<128>(&local_668,"Linearly allocated: %u (%f)");
@@ -3738,95 +3749,95 @@ void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxView
         Com_sprintf<128>(&local_268,"Skipped zones LOD 1: %u");
         Com_sprintf<128>(&local_1e8,"Skipped zones LOD 2: %u");
         Com_sprintf<128>(&local_168,"CssStreaming size: %u kB");
-        pcVar29 = local_668;
-        fVar39 = fVar39 + fVar46;
-        uVar14 = uVar12;
+        pcVar27 = local_668;
+        fVar37 = fVar37 + fVar42;
+        uVar12 = uVar10;
         do {
-          local_938 = *param_1;
-          RB_DrawText(&local_938,pcVar29,backEnd.debugFont,fVar39,
-                      (float)uVar14 * auVar43._0_4_ + fVar45 + fVar34,GVar17);
-          uVar24 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar24;
-          pcVar29 = pcVar29 + 0x80;
-        } while (uVar24 < 0xb);
+          local_938 = *gfxContext;
+          RB_DrawText(&local_938,pcVar27,backEnd.debugFont,fVar37,
+                      (float)uVar12 * auVar40._0_4_ + y + fVar32,GVar15);
+          uVar22 = (int)uVar12 + 1;
+          uVar12 = (ulonglong)uVar22;
+          pcVar27 = pcVar27 + 0x80;
+        } while (uVar22 < 0xb);
         if (s_cssStreaming.m_defragmentationState - 2 < 2) {
-          local_938 = *param_1;
-          RB_DrawText(&local_938,"DEFRAGMENTING",backEnd.debugFont,fVar39,fVar45 + 350.0,
+          local_938 = *gfxContext;
+          RB_DrawText(&local_938,"DEFRAGMENTING",backEnd.debugFont,fVar37,y + 350.0,
                       (GfxColor)0xff0000ff);
         }
-        local_938.source = param_1->source;
-        local_938.state = param_1->state;
+        local_938.source = gfxContext->source;
+        local_938.state = gfxContext->state;
         RB_EndTessSurfaceInternal
                   (&local_938,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp(2753)"
                   );
-        fVar33 = (float)(local_8d8->displayViewport).width;
-        fVar39 = local_8f8 + fVar45 + fVar35;
-        auVar38 = ZEXT464((uint)fVar39);
-        auVar32 = vmaxss_avx(ZEXT416((uint)(fVar33 - fVar46)),auVar43._0_16_);
-        local_938.source = param_1->source;
-        local_938.state = param_1->state;
-        auVar32 = vminss_avx(auVar32,ZEXT416((uint)(fVar33 * 0.25)));
-        auVar36 = ZEXT1664(auVar32);
-        fVar33 = local_8f8;
-        RB_DrawRect2D(&local_938,auVar43._0_4_,fVar39,auVar32._0_4_,auVar43._0_4_,
+        fVar31 = (float)(local_8d8->displayViewport).width;
+        fVar37 = local_8f8 + y + fVar33;
+        auVar36 = ZEXT464((uint)fVar37);
+        auVar30 = vmaxss_avx(ZEXT416((uint)(fVar31 - fVar42)),auVar40._0_16_);
+        local_938.source = gfxContext->source;
+        local_938.state = gfxContext->state;
+        auVar30 = vminss_avx(auVar30,ZEXT416((uint)(fVar31 * 0.25)));
+        auVar34 = ZEXT1664(auVar30);
+        fVar31 = local_8f8;
+        RB_DrawRect2D(&local_938,auVar40._0_4_,fVar37,auVar30._0_4_,auVar40._0_4_,
                       (GfxColor)0xff00ff00);
-        local_938 = *param_1;
-        fVar39 = ((float)s_cssStreaming.m_firstFreeOffset / (float)s_cssStreaming.m_streamedDataSize
-                 ) * auVar36._0_4_;
-        RB_DrawRect2D(&local_938,auVar43._0_4_,auVar38._0_4_,fVar39,auVar43._0_4_,
+        local_938 = *gfxContext;
+        fVar37 = ((float)s_cssStreaming.m_firstFreeOffset / (float)s_cssStreaming.m_streamedDataSize
+                 ) * auVar34._0_4_;
+        RB_DrawRect2D(&local_938,auVar40._0_4_,auVar36._0_4_,fVar37,auVar40._0_4_,
                       (GfxColor)0xffff0000);
-        fVar37 = auVar36._0_4_;
-        auVar32 = auVar38._0_16_;
+        fVar35 = auVar34._0_4_;
+        auVar30 = auVar36._0_16_;
         if (s_cssStreaming.m_lruMemoryBlocksCount != 0) {
           do {
-            local_938 = *param_1;
+            local_938 = *gfxContext;
             RB_DrawRect2D(&local_938,
-                          ((float)(s_cssStreaming.m_lruMemoryBlocks[uVar12].m_offset -
+                          ((float)(s_cssStreaming.m_lruMemoryBlocks[uVar10].m_offset -
                                   s_cssStreaming.m_alwaysLoadedDataSize) /
-                          (float)s_cssStreaming.m_streamedDataSize) * auVar36._0_4_ + auVar43._0_4_,
-                          auVar38._0_4_,
-                          ((float)s_cssStreaming.m_lruMemoryBlocks[uVar12].m_size /
-                          (float)s_cssStreaming.m_streamedDataSize) * auVar36._0_4_,auVar43._0_4_,
+                          (float)s_cssStreaming.m_streamedDataSize) * auVar34._0_4_ + auVar40._0_4_,
+                          auVar36._0_4_,
+                          ((float)s_cssStreaming.m_lruMemoryBlocks[uVar10].m_size /
+                          (float)s_cssStreaming.m_streamedDataSize) * auVar34._0_4_,auVar40._0_4_,
                           (GfxColor)0xff0000ff);
-            fVar37 = auVar36._0_4_;
-            auVar32 = auVar38._0_16_;
-            uVar24 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar24;
-            uVar26 = local_90c;
-          } while (uVar24 < s_cssStreaming.m_lruMemoryBlocksCount);
+            fVar35 = auVar34._0_4_;
+            auVar30 = auVar36._0_16_;
+            uVar22 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar22;
+            uVar24 = local_90c;
+          } while (uVar22 < s_cssStreaming.m_lruMemoryBlocksCount);
         }
-        fVar34 = auVar43._0_4_;
-        fVar46 = auVar32._0_4_ + fVar34;
-        auVar42 = auVar43._0_16_;
-        auVar31 = vunpcklps_avx(auVar42,auVar32);
-        _local_858 = auVar31._0_8_;
-        auVar31 = vunpcklps_avx(ZEXT416((uint)(fVar37 + fVar34)),auVar32);
-        local_848 = auVar31._0_8_;
-        auVar31 = vunpcklps_avx(auVar42,ZEXT416((uint)fVar46));
-        local_840._8_8_ = auVar31._0_8_;
-        auVar31 = vunpcklps_avx(ZEXT416((uint)(fVar37 + fVar34)),ZEXT416((uint)fVar46));
-        local_830._8_8_ = auVar31._0_8_;
-        auVar31 = vunpcklps_avx(auVar42,auVar32);
-        local_818 = auVar31._0_8_;
+        fVar32 = auVar40._0_4_;
+        fVar42 = auVar30._0_4_ + fVar32;
+        auVar39 = auVar40._0_16_;
+        auVar29 = vunpcklps_avx(auVar39,auVar30);
+        _local_858 = auVar29._0_8_;
+        auVar29 = vunpcklps_avx(ZEXT416((uint)(fVar35 + fVar32)),auVar30);
+        local_848 = auVar29._0_8_;
+        auVar29 = vunpcklps_avx(auVar39,ZEXT416((uint)fVar42));
+        local_840._8_8_ = auVar29._0_8_;
+        auVar29 = vunpcklps_avx(ZEXT416((uint)(fVar35 + fVar32)),ZEXT416((uint)fVar42));
+        local_830._8_8_ = auVar29._0_8_;
+        auVar29 = vunpcklps_avx(auVar39,auVar30);
+        local_818 = auVar29._0_8_;
         auStack_854._4_4_ = 0.0;
         local_840[0] = '\0';
         local_840[1] = '\0';
         local_840[2] = '\0';
         local_840[3] = '\0';
-        auVar31 = vunpcklps_avx(auVar42,ZEXT416((uint)fVar46));
-        local_810._8_8_ = auVar31._0_8_;
-        auVar32 = vunpcklps_avx(ZEXT416((uint)(fVar39 + fVar34)),
-                                ZEXT416((uint)(auVar32._0_4_ - 15.0)));
-        local_800._8_8_ = auVar32._0_8_;
+        auVar29 = vunpcklps_avx(auVar39,ZEXT416((uint)fVar42));
+        local_810._8_8_ = auVar29._0_8_;
+        auVar30 = vunpcklps_avx(ZEXT416((uint)(fVar37 + fVar32)),
+                                ZEXT416((uint)(auVar30._0_4_ - 15.0)));
+        local_800._8_8_ = auVar30._0_8_;
         local_830[0] = '\0';
         local_830[1] = '\0';
         local_830[2] = '\0';
         local_830[3] = '\0';
-        auVar32 = vunpcklps_avx(ZEXT416((uint)(fVar39 + fVar34)),ZEXT416((uint)(fVar46 + 15.0)));
-        local_7f0._8_8_ = auVar32._0_8_;
-        local_938.source = param_1->source;
-        local_938.state = param_1->state;
+        auVar30 = vunpcklps_avx(ZEXT416((uint)(fVar37 + fVar32)),ZEXT416((uint)(fVar42 + 15.0)));
+        local_7f0._8_8_ = auVar30._0_8_;
+        local_938.source = gfxContext->source;
+        local_938.state = gfxContext->state;
         local_84c[0] = 0xff;
         local_84c[1] = 0xff;
         local_84c[2] = 0xff;
@@ -3888,69 +3899,69 @@ void __cdecl R_CompressedSunShadow_DrawOverlay(GfxCmdBufContext *param_1,GfxView
         local_7e0[2] = '\0';
         local_7e0[3] = '\0';
         RB_DrawLines2D(&local_938,10,1,(GfxPointVertex *)&local_858);
-        local_938 = *param_1;
+        local_938 = *gfxContext;
         RB_EndTessSurfaceInternal
                   (&local_938,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp(2792)"
                   );
       }
-      uVar24 = 0;
-      if (bVar5) {
+      uVar22 = 0;
+      if (bVar4) {
         local_8a8._4_8_ = 0;
-        pGVar4 = backEndData->viewInfo;
-        pGVar20 = (GfxCmdBufContext *)((longlong)&pGVar4->field0_0x0 + 0x100);
+        pGVar3 = backEndData->viewInfo;
+        pGVar18 = (GfxCmdBufContext *)((longlong)&pGVar3->field0_0x0 + 0x100);
         local_8a8._12_8_ = 0;
         local_8a8._20_8_ = 0;
         local_8a8._28_8_ = 0;
-        local_8a8._0_4_ = fVar40;
+        local_8a8._0_4_ = fVar38;
         R_CompressedSunShadow_GetViewMatrix(&(backEndData->sunShadow).lightDir,&local_8a8);
-        if (pGVar20 == &local_8b8) {
+        if (pGVar18 == &local_8b8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                              ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
         }
-        fVar39 = *(float *)((longlong)&pGVar4->field0_0x0 + 0x104);
-        fVar37 = *(float *)&pGVar20->source;
-        fVar46 = *(float *)((longlong)&pGVar4->field0_0x0 + 0x108);
-        local_938.source = param_1->source;
-        local_938.state = param_1->state;
-        fVar34 = fVar44 / ((float)(local_8c8->draw).compressedSunShadowParams.resolution *
+        fVar37 = *(float *)((longlong)&pGVar3->field0_0x0 + 0x104);
+        fVar35 = *(float *)&pGVar18->source;
+        fVar42 = *(float *)((longlong)&pGVar3->field0_0x0 + 0x108);
+        local_938.source = gfxContext->source;
+        local_938.state = gfxContext->state;
+        fVar32 = fVar41 / ((float)(local_8c8->draw).compressedSunShadowParams.resolution *
                           (local_8c8->draw).compressedSunShadowParams.sampleSize);
         RB_DrawRect2D(&local_938,
-                      (((fVar39 * (float)local_8a8._12_4_ + fVar37 * (float)local_8a8._0_4_ +
-                        fVar46 * (float)local_8a8._24_4_) -
-                       (local_8c8->draw).compressedSunShadowParams.centerX) * fVar34 + 0.5) *
-                      (float)local_8ec * auVar43._0_4_ + 25.0,
-                      ((0.5 - ((fVar37 * (float)local_8a8._4_4_ + fVar39 * (float)local_8a8._16_4_ +
-                               fVar46 * (float)local_8a8._28_4_) -
-                              (local_8c8->draw).compressedSunShadowParams.centerY) * fVar34) *
-                       (float)local_8ec * auVar43._0_4_ + fVar45) - 5.0,fVar35,fVar35,
+                      (((fVar37 * (float)local_8a8._12_4_ + fVar35 * (float)local_8a8._0_4_ +
+                        fVar42 * (float)local_8a8._24_4_) -
+                       (local_8c8->draw).compressedSunShadowParams.centerX) * fVar32 + 0.5) *
+                      (float)local_8ec * auVar40._0_4_ + 25.0,
+                      ((0.5 - ((fVar35 * (float)local_8a8._4_4_ + fVar37 * (float)local_8a8._16_4_ +
+                               fVar42 * (float)local_8a8._28_4_) -
+                              (local_8c8->draw).compressedSunShadowParams.centerY) * fVar32) *
+                       (float)local_8ec * auVar40._0_4_ + y) - 5.0,fVar33,fVar33,
                       (GfxColor)0xffff00ff);
-        local_86c = fVar33 + fVar45;
+        local_86c = fVar31 + y;
         local_874 = 0xffffffff;
         local_864 = 0xffffffff;
-        uVar18 = uVar24;
-        local_880.v[1] = fVar45;
+        uVar16 = uVar22;
+        local_880.v[1] = y;
         do {
-          local_938.source = param_1->source;
-          local_938.state = param_1->state;
-          local_880.v[0] = ((float)uVar18 + fVar44) * auVar43._0_4_;
+          local_938.source = gfxContext->source;
+          local_938.state = gfxContext->state;
+          local_880.v[0] = ((float)uVar16 + fVar41) * auVar40._0_4_;
           local_870 = local_880.v[0];
           RB_DrawLines2D(&local_938,2,1,(GfxPointVertex *)&local_880._s_1);
-          uVar23 = local_8e8;
-          uVar18 = uVar18 + 1;
-        } while (uVar18 <= uVar26);
-        local_880.v[0] = (float)auVar43._0_4_;
+          uVar21 = local_8e8;
+          uVar16 = uVar16 + 1;
+        } while (uVar16 <= uVar24);
+        local_880.v[0] = (float)auVar40._0_4_;
         local_870 = local_880.v[0] + local_8f4;
         do {
-          local_938.source = param_1->source;
-          local_938.state = param_1->state;
-          local_880.v[1] = (float)uVar24 * auVar43._0_4_ + fVar45;
+          local_938.source = gfxContext->source;
+          local_938.state = gfxContext->state;
+          local_880.v[1] = (float)uVar22 * auVar40._0_4_ + y;
           local_86c = local_880.v[1];
           RB_DrawLines2D(&local_938,2,1,(GfxPointVertex *)&local_880._s_1);
-          uVar24 = uVar24 + 1;
-        } while (uVar24 <= uVar23);
-        local_938 = *param_1;
+          uVar22 = uVar22 + 1;
+        } while (uVar22 <= uVar21);
+        local_938 = *gfxContext;
         RB_EndTessSurfaceInternal
                   (&local_938,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compressed_sunshadow.cpp(2831)"

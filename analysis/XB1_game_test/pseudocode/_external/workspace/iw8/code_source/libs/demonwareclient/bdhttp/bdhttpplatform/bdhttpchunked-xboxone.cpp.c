@@ -61,12 +61,12 @@ void __thiscall bdHTTPChunkedXboxOne::~bdHTTPChunkedXboxOne(bdHTTPChunkedXboxOne
 
 void __thiscall
 bdHTTPChunkedXboxOne::init
-          (bdHTTPChunkedXboxOne *this,bdHTTPXboxOne *param_1,int param_2,int param_3)
+          (bdHTTPChunkedXboxOne *this,bdHTTPXboxOne *http,int coreAffinity,int threadPriority)
 
 {
-  this->m_http = param_1;
-  this->m_coreAffinity = param_2;
-  this->m_threadPriority = param_3;
+  this->m_http = http;
+  this->m_coreAffinity = coreAffinity;
+  this->m_threadPriority = threadPriority;
   return;
 }
 
@@ -106,7 +106,7 @@ void __thiscall bdHTTPChunkedXboxOne::finalize(bdHTTPChunkedXboxOne *this)
 
 // 14356F690  run  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpchunked-xboxone.cpp:73)
 
-uint __thiscall bdHTTPChunkedXboxOne::run(bdHTTPChunkedXboxOne *this,void *param_1)
+uint __thiscall bdHTTPChunkedXboxOne::run(bdHTTPChunkedXboxOne *this,void *__formal)
 
 {
   BD_HTTP_STATUS BVar1;
@@ -148,7 +148,8 @@ LAB_14356f76f:
 
 uint __thiscall
 bdHTTPChunkedXboxOne::startChunkedUpload
-          (bdHTTPChunkedXboxOne *this,wchar_t *param_1,bdUploadInterceptor *param_2,uint param_3)
+          (bdHTTPChunkedXboxOne *this,wchar_t *url,bdUploadInterceptor *uploadHandler,
+          uint uploadSize)
 
 {
   bool bVar1;
@@ -156,8 +157,8 @@ bdHTTPChunkedXboxOne::startChunkedUpload
   bdThread *this_00;
   bool bVar3;
   undefined1 auStackY_8c8 [32];
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   uint local_878 [2];
   char *local_870;
   size_t local_868 [2];
@@ -168,7 +169,7 @@ bdHTTPChunkedXboxOne::startChunkedUpload
   
   local_868[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_8c8;
-  if ((param_2 == (bdUploadInterceptor *)0x0) || (param_3 != 0)) {
+  if ((uploadHandler == (bdUploadInterceptor *)0x0) || (uploadSize != 0)) {
     bVar1 = false;
   }
   else {
@@ -182,13 +183,13 @@ bdHTTPChunkedXboxOne::startChunkedUpload
   local_870 = (char *)0x0;
   memset(local_848,0,0x400);
   local_868[0] = 0;
-  uVar2 = wcstombs_s(local_868,local_848,0x400,param_1,0x3ff);
+  uVar2 = wcstombs_s(local_868,local_848,0x400,url,0x3ff);
   if (uVar2 == 0) {
     bVar1 = bdHTTPUtility::parseURL(local_848,local_448,&local_870,local_878);
     if (bVar1) {
       bVar1 = bdHTTPClient::httpPut
-                        (&this->m_httpClient,local_448,local_870,(void *)0x0,param_3,param_2,
-                         local_878[0],0,(char *)0x0);
+                        (&this->m_httpClient,local_448,local_870,(void *)0x0,uploadSize,
+                         uploadHandler,local_878[0],0,(char *)0x0);
       uVar2 = (uint)bVar1;
       if (bVar1) {
         bVar1 = this->m_threadExiting;
@@ -222,20 +223,20 @@ bdHTTPChunkedXboxOne::startChunkedUpload
   }
   else {
     if (uVar2 == 0x16) {
-      pcVar5 = "Could not convert url to char*, mbstr is NULL and sizeInBytes > 0 OR wcstr is NULL."
+      format = "Could not convert url to char*, mbstr is NULL and sizeInBytes > 0 OR wcstr is NULL."
       ;
-      uVar4 = 0x87;
+      line = 0x87;
     }
     else {
       if (uVar2 != 0x22) {
         return uVar2;
       }
-      pcVar5 = "The destination buffer is too small to contain the converted string.";
-      uVar4 = 0x8b;
+      format = "The destination buffer is too small to contain the converted string.";
+      line = 0x8b;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPChunked-XboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpchunked-xboxone.cpp"
-                 ,"bdHTTPChunkedXboxOne::startChunkedUpload",uVar4,pcVar5);
+                 ,"bdHTTPChunkedXboxOne::startChunkedUpload",line,format);
   }
   return uVar2;
 }

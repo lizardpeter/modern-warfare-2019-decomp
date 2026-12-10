@@ -47,17 +47,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A63990  GetPlayerTraceInfo  (game/g_trace.cpp:34)
 
-GPlayerTraceInfo * __cdecl GPlayerTraceInfo::GetPlayerTraceInfo(int param_1)
+GPlayerTraceInfo * __cdecl GPlayerTraceInfo::GetPlayerTraceInfo(int playerIndex)
 
 {
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)playerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x23,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( playerIndex ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"playerIndex doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
   }
-  return g_playerTraceInfo + param_1;
+  return g_playerTraceInfo + playerIndex;
 }
 
 
@@ -80,19 +80,19 @@ GPlayerTraceInfo * __cdecl GPlayerTraceInfo::GetPlayerTraceInfo(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl GPlayerTraceInfo::Init(gentity_s *param_1)
+void __cdecl GPlayerTraceInfo::Init(gentity_s *playerEnt)
 
 {
   ushort uVar1;
-  playerState_s *ppVar2;
-  GHandler *pGVar3;
+  playerState_s *ps;
+  GHandler *bgHandler;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(playerEnt)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (playerEnt->s).number;
   if (0xf7 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x23,
@@ -100,19 +100,19 @@ void __cdecl GPlayerTraceInfo::Init(gentity_s *param_1)
                        "(unsigned)( playerIndex ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"playerIndex doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)");
   }
-  ppVar2 = G_GetEntityPlayerState(param_1);
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(playerEnt);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pGVar3 = GHandler::getHandler();
+  bgHandler = GHandler::getHandler();
   BgPlayerTraceInfo::SetPlayerInfo
-            ((BgPlayerTraceInfo *)(g_playerTraceInfo + (short)uVar1),LOCAL_CLIENT_INVALID,ppVar2,
-             (BgHandler *)pGVar3);
+            ((BgPlayerTraceInfo *)(g_playerTraceInfo + (short)uVar1),LOCAL_CLIENT_INVALID,ps,
+             (BgHandler *)bgHandler);
   BgTraceBase::ResetBaseInfo
             ((BgTraceBase *)&g_playerTraceInfo[(short)uVar1]._padding_,PHYSICS_WORLD_ID_FIRST,
-             0x2014011,(int)(param_1->s).number);
+             0x2014011,(int)(playerEnt->s).number);
   return;
 }
 
@@ -143,13 +143,13 @@ void __cdecl GPlayerTraceInfo::OnLoadLevelState(void)
 {
   ushort uVar1;
   playerState_s *ppVar2;
-  GHandler *pGVar3;
-  gentity_s *pgVar4;
-  uint uVar5;
+  GHandler *bgHandler;
+  gentity_s *entity;
+  uint uVar3;
   
-  uVar5 = 0;
+  uVar3 = 0;
   do {
-    if (0x7ff < uVar5) {
+    if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -160,16 +160,16 @@ void __cdecl GPlayerTraceInfo::OnLoadLevelState(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    pgVar4 = g_entities + (int)uVar5;
-    if (pgVar4 == (gentity_s *)0x0) {
+    entity = g_entities + (int)uVar3;
+    if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x3c,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    if ((pgVar4->r).isInUse != '\0') {
-      ppVar2 = G_GetEntityPlayerState(pgVar4);
+    if ((entity->r).isInUse != '\0') {
+      ppVar2 = G_GetEntityPlayerState(entity);
       if (ppVar2 != (playerState_s *)0x0) {
-        uVar1 = (pgVar4->s).number;
+        uVar1 = (entity->s).number;
         if (0xf7 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x23,
@@ -179,23 +179,23 @@ void __cdecl GPlayerTraceInfo::OnLoadLevelState(void)
                              "playerIndex doesn\'t index MAX_CHARACTERS_STATIC\n\t%i not in [0, %i)"
                             );
         }
-        ppVar2 = G_GetEntityPlayerState(pgVar4);
+        ppVar2 = G_GetEntityPlayerState(entity);
         if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x30,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        pGVar3 = GHandler::getHandler();
+        bgHandler = GHandler::getHandler();
         BgPlayerTraceInfo::SetPlayerInfo
                   ((BgPlayerTraceInfo *)(g_playerTraceInfo + (short)uVar1),LOCAL_CLIENT_INVALID,
-                   ppVar2,(BgHandler *)pGVar3);
+                   ppVar2,(BgHandler *)bgHandler);
         BgTraceBase::ResetBaseInfo
                   ((BgTraceBase *)&g_playerTraceInfo[(short)uVar1]._padding_,PHYSICS_WORLD_ID_FIRST,
-                   0x2014011,(int)(pgVar4->s).number);
+                   0x2014011,(int)(entity->s).number);
       }
     }
-    uVar5 = uVar5 + 1;
-    if (0xf7 < uVar5) {
+    uVar3 = uVar3 + 1;
+    if (0xf7 < uVar3) {
       return;
     }
   } while( true );
@@ -258,13 +258,13 @@ void __cdecl GPlayerTraceInfo::ClearServerCages(void)
 // ptradd PTRADD 1491f5960 -1 4
 // ptradd PTRADD 1491f5960 -1 4
 
-int __cdecl G_MoverSortCompare(void *param_1,void *param_2)
+int __cdecl G_MoverSortCompare(void *f1,void *f2)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (g_antilagSortDistanceBuffer[*(int *)param_1] < g_antilagSortDistanceBuffer[*(int *)param_2]) {
+  if (g_antilagSortDistanceBuffer[*(int *)f1] < g_antilagSortDistanceBuffer[*(int *)f2]) {
     iVar1 = -1;
   }
   return iVar1;
@@ -275,21 +275,21 @@ int __cdecl G_MoverSortCompare(void *param_1,void *param_2)
 // global g_antilagSortDistanceBuffer unique:100000a3 HighGlobal float * (8)
 
 void __thiscall
-GPlayerTraceInfo::SortMoverList(GPlayerTraceInfo *this,int param_1,int *param_2,float *param_3)
+GPlayerTraceInfo::SortMoverList(GPlayerTraceInfo *this,int count,int *indexList,float *distList)
 
 {
-  if (param_2 == (int *)0x0) {
+  if (indexList == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(indexList)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (distList == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trace.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(distList)","%s");
   }
-  g_antilagSortDistanceBuffer = param_3;
-  qsort(param_2,(longlong)param_1,4,G_MoverSortCompare);
+  g_antilagSortDistanceBuffer = distList;
+  qsort(indexList,(longlong)count,4,G_MoverSortCompare);
   g_antilagSortDistanceBuffer = (float *)0x0;
   return;
 }

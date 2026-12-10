@@ -61,36 +61,35 @@ bdCrossPlatformAccount::bdCrossPlatformAccount(bdCrossPlatformAccount *this)
 // 1435C8D20  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:23)
 
 bool __thiscall
-bdCrossPlatformAccount::deserializeFromJSON
-          (bdCrossPlatformAccount *this,bdJSONDeserializer *param_1)
+bdCrossPlatformAccount::deserializeFromJSON(bdCrossPlatformAccount *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *key;
   
-  bVar1 = bdJSONDeserializer::getString(param_1,"provider",this->m_accountType,10);
+  bVar1 = bdJSONDeserializer::getString(json,"provider",this->m_accountType,10);
   if (!bVar1) {
     return false;
   }
   iVar2 = strncmp(this->m_accountType,"psn",10);
-  pcVar3 = "secondaryAccountID";
+  key = "secondaryAccountID";
   if (iVar2 != 0) {
-    pcVar3 = "accountID";
+    key = "accountID";
   }
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,pcVar3,&this->m_accountID);
+  bVar1 = bdJSONDeserializer::getUInt64(json,key,&this->m_accountID);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"username");
-    if ((!bVar1) || (bVar1 = bdJSONDeserializer::getNull(param_1,"username"), bVar1)) {
+    bVar1 = bdJSONDeserializer::hasKey(json,"username");
+    if ((!bVar1) || (bVar1 = bdJSONDeserializer::getNull(json,"username"), bVar1)) {
       this->m_userName[0] = '\0';
       bVar1 = true;
     }
     else {
-      bVar1 = bdJSONDeserializer::getString(param_1,"username",this->m_userName,0x100);
+      bVar1 = bdJSONDeserializer::getString(json,"username",this->m_userName,0x100);
     }
     if (((bVar1 != false) &&
-        (bVar1 = bdJSONDeserializer::getString(param_1,"created",this->m_created,0x15), bVar1)) &&
-       (bVar1 = bdJSONDeserializer::getString(param_1,"updated",this->m_updated,0x15), bVar1)) {
+        (bVar1 = bdJSONDeserializer::getString(json,"created",this->m_created,0x15), bVar1)) &&
+       (bVar1 = bdJSONDeserializer::getString(json,"updated",this->m_updated,0x15), bVar1)) {
       return true;
     }
     return false;
@@ -163,50 +162,51 @@ char * __thiscall bdCrossPlatformAccount::getUpdated(bdCrossPlatformAccount *thi
 
 // 1435C8F50  setAccountType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:88)
 
-void __thiscall bdCrossPlatformAccount::setAccountType(bdCrossPlatformAccount *this,char *param_1)
+void __thiscall
+bdCrossPlatformAccount::setAccountType(bdCrossPlatformAccount *this,char *accountType)
 
 {
-  bdStrlcpy(this->m_accountType,param_1,0xb);
+  bdStrlcpy(this->m_accountType,accountType,0xb);
   return;
 }
 
 
 // 1435C8F40  setAccountID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:93)
 
-void __thiscall bdCrossPlatformAccount::setAccountID(bdCrossPlatformAccount *this,ulong64 param_1)
+void __thiscall bdCrossPlatformAccount::setAccountID(bdCrossPlatformAccount *this,ulong64 accountID)
 
 {
-  this->m_accountID = param_1;
+  this->m_accountID = accountID;
   return;
 }
 
 
 // 1435C8FA0  setUserName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:98)
 
-void __thiscall bdCrossPlatformAccount::setUserName(bdCrossPlatformAccount *this,char *param_1)
+void __thiscall bdCrossPlatformAccount::setUserName(bdCrossPlatformAccount *this,char *username)
 
 {
-  bdStrlcpy(this->m_userName,param_1,0x100);
+  bdStrlcpy(this->m_userName,username,0x100);
   return;
 }
 
 
 // 1435C8F60  setCreated  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:103)
 
-void __thiscall bdCrossPlatformAccount::setCreated(bdCrossPlatformAccount *this,char *param_1)
+void __thiscall bdCrossPlatformAccount::setCreated(bdCrossPlatformAccount *this,char *created)
 
 {
-  bdStrlcpy(this->m_created,param_1,0x15);
+  bdStrlcpy(this->m_created,created,0x15);
   return;
 }
 
 
 // 1435C8F80  setUpdated  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformaccount.cpp:108)
 
-void __thiscall bdCrossPlatformAccount::setUpdated(bdCrossPlatformAccount *this,char *param_1)
+void __thiscall bdCrossPlatformAccount::setUpdated(bdCrossPlatformAccount *this,char *updated)
 
 {
-  bdStrlcpy(this->m_updated,param_1,0x15);
+  bdStrlcpy(this->m_updated,updated,0x15);
   return;
 }
 

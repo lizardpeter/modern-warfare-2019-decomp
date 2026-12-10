@@ -8,8 +8,8 @@
 // global ltc_mp unique:1000023e HighGlobal _func___cdecl_int_uchar_ptr_ulong_uchar_ptr_ulong_ptr_int_Rsa_key_ptr * (8)
 
 int __cdecl
-rsa_sign_hash_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,int param_5,
-                prng_state *param_6,int param_7,int param_8,ulong param_9,Rsa_key *param_10)
+rsa_sign_hash_ex(uchar *in,ulong inlen,uchar *out,ulong *outlen,int padding,prng_state *prng,
+                int prng_idx,int hash_idx,ulong saltlen,Rsa_key *key)
 
 {
   int iVar1;
@@ -34,41 +34,41 @@ rsa_sign_hash_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,int 
   ulong local_50;
   undefined4 local_4c;
   
-  iVar1 = param_5;
-  if (param_5 == 1) {
+  iVar1 = padding;
+  if (padding == 1) {
 LAB_1437a8653:
-    if (param_5 != 3) goto LAB_1437a866b;
+    if (padding != 3) goto LAB_1437a866b;
   }
-  else if (param_5 != 3) {
-    if (param_5 != 4) {
+  else if (padding != 3) {
+    if (padding != 4) {
       return 0x18;
     }
     goto LAB_1437a8653;
   }
-  iVar3 = prng_is_valid(param_7);
+  iVar3 = prng_is_valid(prng_idx);
   if (iVar3 != 0) {
     return iVar3;
   }
 LAB_1437a866b:
-  iVar3 = param_8;
-  lVar7 = (longlong)param_8;
-  if ((iVar1 == 4) || (iVar4 = hash_is_valid(param_8), iVar4 == 0)) {
-    pRVar2 = param_10;
-    local_114 = (*ltc_mp.count_bits)(param_10->N);
+  iVar3 = hash_idx;
+  lVar7 = (longlong)hash_idx;
+  if ((iVar1 == 4) || (iVar4 = hash_is_valid(hash_idx), iVar4 == 0)) {
+    pRVar2 = key;
+    local_114 = (*ltc_mp.count_bits)(key->N);
     uVar5 = (*ltc_mp.unsigned_size)(pRVar2->N);
-    uVar6 = *param_4;
+    uVar6 = *outlen;
     if (uVar6 < uVar5) {
-      *param_4 = uVar5;
+      *outlen = uVar5;
       iVar4 = 6;
     }
     else {
       if (iVar1 == 3) {
-        param_5 = uVar6;
-        iVar4 = pkcs_1_pss_encode(param_1,param_2,param_9,param_6,param_7,iVar3,local_114,param_3,
-                                  (ulong *)&param_5);
+        padding = uVar6;
+        iVar4 = pkcs_1_pss_encode(in,inlen,saltlen,prng,prng_idx,iVar3,local_114,out,
+                                  (ulong *)&padding);
       }
       else {
-        local_118 = param_2;
+        local_118 = inlen;
         if (iVar1 == 1) {
           local_f8 = *(int *)(&DAT_156674874 + lVar7 * 0x80);
           if (local_f8 == 0) {
@@ -86,29 +86,29 @@ LAB_1437a866b:
           local_98.used = 0;
           local_60 = 5;
           local_4c = 0;
-          local_58 = param_1;
-          local_50 = param_2;
+          local_58 = in;
+          local_50 = inlen;
           local_118 = (*ltc_mp.unsigned_size)(pRVar2->N);
-          param_1 = (*ltc_malloc)((ulong64)local_118);
-          if (param_1 == (uchar *)0x0) {
+          in = (*ltc_malloc)((ulong64)local_118);
+          if (in == (uchar *)0x0) {
             return 0xd;
           }
-          iVar3 = der_encode_sequence_ex(&local_98,2,param_1,&local_118,0xd);
+          iVar3 = der_encode_sequence_ex(&local_98,2,in,&local_118,0xd);
           if (iVar3 != 0) {
-            (*ltc_free)(param_1);
+            (*ltc_free)(in);
             return iVar3;
           }
-          uVar6 = *param_4;
+          uVar6 = *outlen;
         }
-        param_5 = uVar6;
-        iVar4 = pkcs_1_v1_5_encode(param_1,local_118,1,local_114,(prng_state *)0x0,0,param_3,
-                                   (ulong *)&param_5);
+        padding = uVar6;
+        iVar4 = pkcs_1_v1_5_encode(in,local_118,1,local_114,(prng_state *)0x0,0,out,
+                                   (ulong *)&padding);
         if (iVar1 == 1) {
-          (*ltc_free)(param_1);
+          (*ltc_free)(in);
         }
       }
       if (iVar4 == 0) {
-        iVar4 = (*ltc_mp.rsa_me)(param_3,param_5,param_3,param_4,1,pRVar2);
+        iVar4 = (*ltc_mp.rsa_me)(out,padding,out,outlen,1,pRVar2);
       }
     }
   }

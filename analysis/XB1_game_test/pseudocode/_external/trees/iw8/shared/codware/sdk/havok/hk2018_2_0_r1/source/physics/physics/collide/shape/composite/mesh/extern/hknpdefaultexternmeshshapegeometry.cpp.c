@@ -6,7 +6,7 @@
 
 hknpDefaultExternMeshShapeGeometry * __thiscall
 hknpDefaultExternMeshShapeGeometry::hknpDefaultExternMeshShapeGeometry
-          (hknpDefaultExternMeshShapeGeometry *this,hknpExternMeshShapeGeometry *param_1)
+          (hknpDefaultExternMeshShapeGeometry *this,hknpExternMeshShapeGeometry *other)
 
 {
   hkMemoryRouter *phVar1;
@@ -35,7 +35,7 @@ hknpDefaultExternMeshShapeGeometry::hknpDefaultExternMeshShapeGeometry
     *(undefined4 *)&(phVar2->m_triangles).field_0xc = 0x80000000;
     phVar3 = phVar2;
   }
-  (**(code **)(*(longlong *)param_1 + 0x88))(param_1,phVar3,0);
+  (**(code **)(*(longlong *)other + 0x88))(other,phVar3,0);
   phVar2 = (this->m_geometry).m_ptr;
   if (phVar3 != phVar2) {
     if (phVar2 != (hkGeometry *)0x0) {

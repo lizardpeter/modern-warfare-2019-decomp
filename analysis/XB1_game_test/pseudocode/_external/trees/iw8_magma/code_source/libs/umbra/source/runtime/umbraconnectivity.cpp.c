@@ -4,7 +4,7 @@
 
 ConnectTraversal<Umbra::ClusterPathNode> * __thiscall
 Umbra::ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::ClusterPathNode>
-          (ConnectTraversal<Umbra::ClusterPathNode> *this,QueryContext *param_1,int param_2)
+          (ConnectTraversal<Umbra::ClusterPathNode> *this,QueryContext *query,int numNodes)
 
 {
   uint *_Dst;
@@ -13,8 +13,8 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::Cluster
   int *piVar3;
   longlong lVar4;
   
-  this->m_numNodes = param_2;
-  this->m_stack = &param_1->m_stack;
+  this->m_numNodes = numNodes;
+  this->m_stack = &query->m_stack;
   lVar4 = 2000;
   (this->m_openSet).m_used = 0;
   pCVar2 = (this->m_openSet).m_values;
@@ -24,12 +24,12 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::Cluster
     pCVar2 = pCVar2 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  if (0xfffe < param_2) {
+  if (0xfffe < numNodes) {
     _wassert(L"numNodes < 0xFFFF",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.hpp"
              ,0x2b);
   }
-  iVar1 = (param_2 + 0x1f >> 5) * 2;
+  iVar1 = (numNodes + 0x1f >> 5) * 2;
   piVar3 = StackAlloc::allocate
                      (this->m_stack,(longlong)iVar1 * 4 + 0x10,
                       "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.hpp:44"
@@ -38,10 +38,10 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::Cluster
   *piVar3 = iVar1;
   this->m_open = _Dst;
   if (_Dst == (uint *)0x0) {
-    param_1->m_error = 2;
+    query->m_error = 2;
   }
   else {
-    this->m_closed = _Dst + ((longlong)param_2 + 0x1f >> 5);
+    this->m_closed = _Dst + ((longlong)numNodes + 0x1f >> 5);
     memset(_Dst,0,(longlong)(this->m_numNodes + 0x1f >> 5) << 3);
   }
   return this;
@@ -55,16 +55,16 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::~ConnectTraversal<Umbra::Cluste
           (ConnectTraversal<Umbra::ClusterPathNode> *this)
 
 {
-  uint *puVar1;
+  uint *ptr_;
   
   if (this->m_open != (uint *)0x0) {
-    puVar1 = this->m_open + -4;
-    if ((int)*puVar1 < 0) {
+    ptr_ = this->m_open + -4;
+    if ((int)*ptr_ < 0) {
       _wassert(L"n >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                ,0x13f);
     }
-    StackAlloc::deallocate(this->m_stack,puVar1);
+    StackAlloc::deallocate(this->m_stack,ptr_);
   }
   return;
 }
@@ -122,8 +122,8 @@ ClusterPathNode * __thiscall Umbra::ClusterPathNode::ClusterPathNode(ClusterPath
 
 bool __cdecl
 Umbra::intersectClusterLink
-          (MappedTome *param_1,Portal *param_2,Vector3 *param_3,float param_4,float *param_5,
-          float *param_6)
+          (MappedTome *tome,Portal *portal,Vector3 *point,float distance,float *confidenceInside,
+          float *confidenceOutside)
 
 {
   float fVar1;
@@ -193,11 +193,11 @@ Umbra::intersectClusterLink
   undefined1 auVar44 [64];
   
   auVar46._4_60_ = in_register_000012c4;
-  auVar46._0_4_ = param_4;
-  pIVar5 = param_1->m_tome;
-  uVar18 = param_2->link;
+  auVar46._0_4_ = distance;
+  pIVar5 = tome->m_tome;
+  uVar18 = portal->link;
   uVar3 = pIVar5->m_versionMagic;
-  fVar47 = param_4 * param_4;
+  fVar47 = distance * distance;
   auVar46 = ZEXT1664(auVar46._0_16_);
   if (0x12 < (ushort)uVar3) {
     if ((uVar18 >> 0x1b & 1) == 0) {
@@ -208,13 +208,13 @@ Umbra::intersectClusterLink
       auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)(pIVar5->m_treeMin).v[2]),0x20);
       uVar13 = (int)(uVar18 >> 0x1d) >> 1;
       uVar12 = 1 << (sbyte)uVar13 & 3;
-      uVar18 = (uint)(ushort)param_2->idx_z;
+      uVar18 = (uint)(ushort)portal->idx_z;
       *(uint *)((longlong)&local_128 + (ulonglong)uVar13 * 4) = uVar18;
       uVar15 = (ulonglong)(1 << (sbyte)uVar12 & 3);
       *(uint *)(local_118 + (ulonglong)uVar13 * 4) = uVar18;
-      uVar18 = param_2->xmn_xmx;
+      uVar18 = portal->xmn_xmx;
       *(uint *)(local_118 + (ulonglong)uVar12 * 4) = uVar18 >> 0x10;
-      uVar13 = param_2->ymn_ymx;
+      uVar13 = portal->ymn_ymx;
       *(uint *)((longlong)&local_128 + (ulonglong)uVar12 * 4) = uVar18 & 0xffff;
       *(uint *)(local_118 + uVar15 * 4) = uVar13 >> 0x10;
       *(uint *)((longlong)&local_128 + uVar15 * 4) = uVar13 & 0xffff;
@@ -282,8 +282,8 @@ Umbra::intersectClusterLink
         auVar33 = auVar36._0_16_;
         auVar43 = auVar44._0_16_;
       }
-      auVar27 = vinsertps_avx(ZEXT416((uint)param_3->v[0]),ZEXT416((uint)param_3->v[1]),0x10);
-      auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_3->v[2]),0x20);
+      auVar27 = vinsertps_avx(ZEXT416((uint)point->v[0]),ZEXT416((uint)point->v[1]),0x10);
+      auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)point->v[2]),0x20);
       auVar25._0_12_ = ZEXT812(0);
       auVar25._12_4_ = 0;
       auVar27 = vinsertps_avx(auVar27,auVar25,0x30);
@@ -298,18 +298,20 @@ Umbra::intersectClusterLink
       auVar27 = vhaddps_avx(auVar27,auVar27);
       fVar23 = auVar27._0_4_;
       if (fVar23 <= fVar47) {
-        if (param_5 == (float *)0x0) {
+        if (confidenceInside == (float *)0x0) {
           return true;
         }
-        auVar27 = vminss_avx(ZEXT416((uint)(fVar45 - SQRT(fVar23))),ZEXT416((uint)*param_5));
-        *param_5 = auVar27._0_4_;
+        auVar27 = vminss_avx(ZEXT416((uint)(fVar45 - SQRT(fVar23))),ZEXT416((uint)*confidenceInside)
+                            );
+        *confidenceInside = auVar27._0_4_;
         return true;
       }
-      if (param_6 == (float *)0x0) {
+      if (confidenceOutside == (float *)0x0) {
         return false;
       }
-      auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar23) - fVar45)),ZEXT416((uint)*param_6));
-      *param_6 = auVar27._0_4_;
+      auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar23) - fVar45)),ZEXT416((uint)*confidenceOutside))
+      ;
+      *confidenceOutside = auVar27._0_4_;
       return false;
     }
     DStack_110.m_offset = (pIVar5->m_gateVertices).m_offset;
@@ -323,23 +325,23 @@ Umbra::intersectClusterLink
     local_118._4_4_ = (undefined4)((ulonglong)pIVar5 >> 0x20);
     iStack_10c = 4;
     DataArray::getElems<float>
-              ((DataArray *)local_118,(float *)local_158,(param_2->ymn_ymx >> 0xc) + 6,4);
-    if ((param_2->link >> 0x1b & 1) == 0) {
+              ((DataArray *)local_118,(float *)local_158,(portal->ymn_ymx >> 0xc) + 6,4);
+    if ((portal->link >> 0x1b & 1) == 0) {
       _wassert(L"isUser()",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                ,0x185);
     }
     DataArray::getElems<float>
-              ((DataArray *)local_118,(float *)&local_148,(param_2->ymn_ymx >> 0xc) + 10,3);
-    if ((param_2->link >> 0x1b & 1) == 0) {
+              ((DataArray *)local_118,(float *)&local_148,(portal->ymn_ymx >> 0xc) + 10,3);
+    if ((portal->link >> 0x1b & 1) == 0) {
       _wassert(L"isUser()",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                ,0x185);
     }
-    DataArray::getElem<float>((DataArray *)local_118,local_130,(param_2->ymn_ymx >> 0xc) + 0xd);
-    fVar45 = param_3->v[1];
-    fVar1 = param_3->v[0];
-    fVar35 = param_3->v[2];
+    DataArray::getElem<float>((DataArray *)local_118,local_130,(portal->ymn_ymx >> 0xc) + 0xd);
+    fVar45 = point->v[1];
+    fVar1 = point->v[0];
+    fVar35 = point->v[2];
     fStack_14c = fVar1 * (float)local_158._0_4_ + fVar45 * (float)local_158._4_4_ +
                  fVar35 * fStack_150 + fStack_14c;
     fVar37 = (fVar1 - fStack_14c * (float)local_158._0_4_) - (float)local_148;
@@ -359,15 +361,17 @@ Umbra::intersectClusterLink
     fVar1 = fVar39 * fVar20 + (local_140 - fVar35);
     fVar23 = fVar45 * fVar45 + fVar23 * fVar23 + fVar1 * fVar1;
     if (fVar47 < fVar23) {
-      if (param_6 != (float *)0x0) {
-        auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar23) - param_4)),ZEXT416((uint)*param_6));
-        *param_6 = auVar27._0_4_;
+      if (confidenceOutside != (float *)0x0) {
+        auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar23) - distance)),
+                             ZEXT416((uint)*confidenceOutside));
+        *confidenceOutside = auVar27._0_4_;
       }
       return false;
     }
-    if (param_5 != (float *)0x0) {
-      auVar27 = vminss_avx(ZEXT416((uint)(param_4 - SQRT(fVar23))),ZEXT416((uint)*param_5));
-      *param_5 = auVar27._0_4_;
+    if (confidenceInside != (float *)0x0) {
+      auVar27 = vminss_avx(ZEXT416((uint)(distance - SQRT(fVar23))),ZEXT416((uint)*confidenceInside)
+                          );
+      *confidenceInside = auVar27._0_4_;
     }
     return true;
   }
@@ -379,13 +383,13 @@ Umbra::intersectClusterLink
     auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)(pIVar5->m_treeMin).v[2]),0x20);
     uVar13 = (int)(uVar18 >> 0x1d) >> 1;
     uVar12 = 1 << (sbyte)uVar13 & 3;
-    uVar18 = (uint)(ushort)param_2->idx_z;
+    uVar18 = (uint)(ushort)portal->idx_z;
     *(uint *)((longlong)&local_128 + (ulonglong)uVar13 * 4) = uVar18;
     uVar15 = (ulonglong)(1 << (sbyte)uVar12 & 3);
     *(uint *)(local_118 + (ulonglong)uVar13 * 4) = uVar18;
-    uVar18 = param_2->xmn_xmx;
+    uVar18 = portal->xmn_xmx;
     *(uint *)(local_118 + (ulonglong)uVar12 * 4) = uVar18 >> 0x10;
-    uVar13 = param_2->ymn_ymx;
+    uVar13 = portal->ymn_ymx;
     *(uint *)((longlong)&local_128 + (ulonglong)uVar12 * 4) = uVar18 & 0xffff;
     *(uint *)(local_118 + uVar15 * 4) = uVar13 >> 0x10;
     *(uint *)((longlong)&local_128 + uVar15 * 4) = uVar13 & 0xffff;
@@ -453,8 +457,8 @@ Umbra::intersectClusterLink
       auVar31 = auVar36._0_16_;
       auVar33 = auVar44._0_16_;
     }
-    auVar27 = vinsertps_avx(ZEXT416((uint)param_3->v[0]),ZEXT416((uint)param_3->v[1]),0x10);
-    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_3->v[2]),0x20);
+    auVar27 = vinsertps_avx(ZEXT416((uint)point->v[0]),ZEXT416((uint)point->v[1]),0x10);
+    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)point->v[2]),0x20);
     auVar24._0_12_ = ZEXT812(0);
     auVar24._12_4_ = 0;
     auVar27 = vinsertps_avx(auVar27,auVar24,0x30);
@@ -470,21 +474,21 @@ Umbra::intersectClusterLink
     fVar23 = auVar27._0_4_;
     bVar11 = fVar23 <= fVar47;
     if (bVar11) {
-      if (param_5 == (float *)0x0) {
+      if (confidenceInside == (float *)0x0) {
         return bVar11;
       }
       auVar27 = ZEXT416((uint)(fVar45 - SQRT(fVar23)));
     }
     else {
-      if (param_6 == (float *)0x0) {
+      if (confidenceOutside == (float *)0x0) {
         return bVar11;
       }
       auVar27 = ZEXT416((uint)(SQRT(fVar23) - fVar45));
-      param_5 = param_6;
+      confidenceInside = confidenceOutside;
     }
   }
   else {
-    local_130[0] = (float)param_2->ymn_ymx;
+    local_130[0] = (float)portal->ymn_ymx;
     local_138 = (uint)local_130[0] & 0xfff;
     uVar18 = (uint)local_130[0] >> 0xc;
     uVar15 = (ulonglong)uVar18;
@@ -585,9 +589,9 @@ Umbra::intersectClusterLink
     DStack_110.m_offset = *(uint *)((longlong)(&pIVar5->m_treeMin)[uVar15].v + uVar14);
     local_118._0_4_ = (undefined4)uVar2;
     local_118._4_4_ = (undefined4)((ulonglong)uVar2 >> 0x20);
-    fVar23 = param_3->v[0];
-    fVar45 = param_3->v[1];
-    fVar1 = param_3->v[2];
+    fVar23 = point->v[0];
+    fVar45 = point->v[1];
+    fVar1 = point->v[2];
     fVar35 = fVar23 * (float)local_118._0_4_ + fVar45 * (float)local_118._4_4_ +
              fVar1 * (float)DStack_110.m_offset + (float)local_128;
     fVar37 = (fVar23 - fVar35 * (float)local_118._0_4_) - (float)local_148;
@@ -607,9 +611,10 @@ Umbra::intersectClusterLink
     fVar26 = fVar35 * fVar26 + (local_140 - fVar1);
     fVar20 = fVar29 * fVar29 + fVar20 * fVar20 + fVar26 * fVar26;
     if (fVar47 < fVar20) {
-      if (param_6 != (float *)0x0) {
-        auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar20) - param_4)),ZEXT416((uint)*param_6));
-        *param_6 = auVar27._0_4_;
+      if (confidenceOutside != (float *)0x0) {
+        auVar27 = vminss_avx(ZEXT416((uint)(SQRT(fVar20) - distance)),
+                             ZEXT416((uint)*confidenceOutside));
+        *confidenceOutside = auVar27._0_4_;
       }
       return false;
     }
@@ -620,9 +625,10 @@ Umbra::intersectClusterLink
     fVar1 = fVar35 * fVar39 + (local_140 - fVar1);
     fVar23 = fVar45 * fVar45 + fVar23 * fVar23 + fVar1 * fVar1;
     if (fVar23 < fVar47) {
-      if (param_5 != (float *)0x0) {
-        auVar27 = vminss_avx(ZEXT416((uint)(param_4 - SQRT(fVar23))),ZEXT416((uint)*param_5));
-        *param_5 = auVar27._0_4_;
+      if (confidenceInside != (float *)0x0) {
+        auVar27 = vminss_avx(ZEXT416((uint)(distance - SQRT(fVar23))),
+                             ZEXT416((uint)*confidenceInside));
+        *confidenceInside = auVar27._0_4_;
       }
       return true;
     }
@@ -692,9 +698,9 @@ Umbra::intersectClusterLink
         }
         auVar27._8_8_ = 0;
         auVar27._0_8_ = *puVar19;
-        fVar37 = (float)local_128 - param_3->v[0];
-        fVar39 = local_128._4_4_ - param_3->v[1];
-        fVar20 = local_120 - param_3->v[2];
+        fVar37 = (float)local_128 - point->v[0];
+        fVar39 = local_128._4_4_ - point->v[1];
+        fVar20 = local_120 - point->v[2];
         fVar1 = (float)local_118._0_4_ - (float)local_128;
         fVar35 = (float)local_118._4_4_ - local_128._4_4_;
         fVar29 = (float)DStack_110.m_offset - local_120;
@@ -825,7 +831,7 @@ LAB_142990d16:
         auVar27 = vminss_avx(auVar27,ZEXT416((uint)local_f8));
         local_f8 = auVar27._0_4_;
         fVar23 = local_f8;
-        if ((param_5 == (float *)0x0) && (local_f8 <= fVar47)) break;
+        if ((confidenceInside == (float *)0x0) && (local_f8 <= fVar47)) break;
         lVar16 = lVar16 + 1;
         iVar17 = iVar17 + 1;
         puVar19 = (ulonglong *)((longlong)puVar19 + 0xc);
@@ -833,21 +839,21 @@ LAB_142990d16:
     }
     bVar11 = fVar23 <= fVar47;
     if (bVar11) {
-      if (param_5 == (float *)0x0) {
+      if (confidenceInside == (float *)0x0) {
         return bVar11;
       }
-      auVar27 = ZEXT416((uint)(param_4 - SQRT(fVar23)));
+      auVar27 = ZEXT416((uint)(distance - SQRT(fVar23)));
     }
     else {
-      if (param_6 == (float *)0x0) {
+      if (confidenceOutside == (float *)0x0) {
         return bVar11;
       }
-      auVar27 = ZEXT416((uint)(SQRT(fVar23) - param_4));
-      param_5 = param_6;
+      auVar27 = ZEXT416((uint)(SQRT(fVar23) - distance));
+      confidenceInside = confidenceOutside;
     }
   }
-  auVar27 = vminss_avx(auVar27,ZEXT416((uint)*param_5));
-  *param_5 = auVar27._0_4_;
+  auVar27 = vminss_avx(auVar27,ZEXT416((uint)*confidenceInside));
+  *confidenceInside = auVar27._0_4_;
                     /* WARNING: Read-only address (ram,0x000143ca7ee0) is written */
   return bVar11;
 }
@@ -857,8 +863,7 @@ LAB_142990d16:
 
 bool __thiscall
 Umbra::StaticHeap<float,Umbra::ClusterPathNode,2000>::decreaseKey
-          (StaticHeap<float,Umbra::ClusterPathNode,2000> *this,float *param_1,
-          ClusterPathNode *param_2)
+          (StaticHeap<float,Umbra::ClusterPathNode,2000> *this,float *key,ClusterPathNode *value)
 
 {
   int iVar1;
@@ -871,11 +876,11 @@ Umbra::StaticHeap<float,Umbra::ClusterPathNode,2000>::decreaseKey
     pCVar2 = this->m_values;
     lVar4 = 0;
     do {
-      if (pCVar2->index == param_2->index) {
-        if (this->m_keys[iVar1] <= *param_1) {
+      if (pCVar2->index == value->index) {
+        if (this->m_keys[iVar1] <= *key) {
           return false;
         }
-        this->m_keys[iVar1] = *param_1;
+        this->m_keys[iVar1] = *key;
         goto joined_r0x00014298cb5e;
       }
       iVar1 = iVar1 + 1;
@@ -887,12 +892,12 @@ Umbra::StaticHeap<float,Umbra::ClusterPathNode,2000>::decreaseKey
 joined_r0x00014298cb5e:
   if (iVar1 < 1) {
 LAB_14298cb95:
-    this->m_keys[iVar1] = *param_1;
-    this->m_values[iVar1] = *param_2;
+    this->m_keys[iVar1] = *key;
+    this->m_values[iVar1] = *value;
     return true;
   }
   iVar3 = iVar1 + 1 >> 1;
-  if (this->m_keys[(longlong)iVar3 + -1] <= *param_1) goto LAB_14298cb95;
+  if (this->m_keys[(longlong)iVar3 + -1] <= *key) goto LAB_14298cb95;
   this->m_keys[iVar1] = this->m_keys[(longlong)iVar3 + -1];
   this->m_values[iVar1] = this->m_values[(longlong)iVar3 + -1];
   iVar1 = iVar3 + -1;
@@ -904,7 +909,7 @@ LAB_14298cb95:
 
 bool __thiscall
 Umbra::ConnectTraversal<Umbra::ClusterPathNode>::updateNode
-          (ConnectTraversal<Umbra::ClusterPathNode> *this,ClusterPathNode param_1,float param_2)
+          (ConnectTraversal<Umbra::ClusterPathNode> *this,ClusterPathNode node,float dist)
 
 {
   float fVar1;
@@ -915,8 +920,8 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::updateNode
   longlong lVar6;
   uint uVar7;
   
-  lVar6 = (longlong)param_1.index >> 5;
-  uVar7 = 1 << ((byte)param_1.index & 0x1f);
+  lVar6 = (longlong)node.index >> 5;
+  uVar7 = 1 << ((byte)node.index & 0x1f);
   if ((this->m_closed[lVar6] & uVar7) != 0) {
     _wassert(L"!isNodeClosed(node)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp"
@@ -929,11 +934,11 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::updateNode
       lVar5 = 0;
       pCVar3 = (this->m_openSet).m_values;
       do {
-        if (pCVar3->index == param_1.index) {
-          if ((this->m_openSet).m_keys[iVar2] <= param_2) {
+        if (pCVar3->index == node.index) {
+          if ((this->m_openSet).m_keys[iVar2] <= dist) {
             return false;
           }
-          (this->m_openSet).m_keys[iVar2] = param_2;
+          (this->m_openSet).m_keys[iVar2] = dist;
           goto joined_r0x00014299283c;
         }
         iVar2 = iVar2 + 1;
@@ -953,25 +958,25 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::updateNode
   while (0 < iVar2) {
     iVar4 = iVar2 + 1 >> 1;
     fVar1 = (this->m_openSet).m_keys[(longlong)iVar4 + -1];
-    if (fVar1 <= param_2) break;
+    if (fVar1 <= dist) break;
     (this->m_openSet).m_keys[iVar2] = fVar1;
     (this->m_openSet).m_values[iVar2] = (this->m_openSet).m_values[(longlong)iVar4 + -1];
     iVar2 = iVar4 + -1;
   }
-  (this->m_openSet).m_keys[iVar2] = param_2;
-  (this->m_openSet).m_values[iVar2] = param_1;
+  (this->m_openSet).m_keys[iVar2] = dist;
+  (this->m_openSet).m_values[iVar2] = node;
   this->m_open[lVar6] = this->m_open[lVar6] | uVar7;
   return true;
 joined_r0x00014299283c:
   if (iVar2 < 1) {
 LAB_142992873:
-    (this->m_openSet).m_keys[iVar2] = param_2;
-    (this->m_openSet).m_values[iVar2] = param_1;
+    (this->m_openSet).m_keys[iVar2] = dist;
+    (this->m_openSet).m_values[iVar2] = node;
     return true;
   }
   iVar4 = iVar2 + 1 >> 1;
   fVar1 = (this->m_openSet).m_keys[(longlong)iVar4 + -1];
-  if (fVar1 <= param_2) goto LAB_142992873;
+  if (fVar1 <= dist) goto LAB_142992873;
   (this->m_openSet).m_keys[iVar2] = fVar1;
   (this->m_openSet).m_values[iVar2] = (this->m_openSet).m_values[(longlong)iVar4 + -1];
   iVar2 = iVar4 + -1;
@@ -983,7 +988,7 @@ LAB_142992873:
 
 ClusterPathNode __thiscall
 Umbra::ConnectTraversal<Umbra::ClusterPathNode>::removeFirst
-          (ConnectTraversal<Umbra::ClusterPathNode> *this,float *param_1)
+          (ConnectTraversal<Umbra::ClusterPathNode> *this,float *distance)
 
 {
   int iVar1;
@@ -1002,8 +1007,8 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::removeFirst
   
   *in_R8 = (this->m_openSet).m_keys[0];
   fVar2 = (this->m_openSet).m_values[0].modifier;
-  param_1[0] = (float)(this->m_openSet).m_values[0].index;
-  param_1[1] = fVar2;
+  distance[0] = (float)(this->m_openSet).m_values[0].index;
+  distance[1] = fVar2;
   iVar5 = (this->m_openSet).m_used;
   if (iVar5 == 0) {
     _wassert(L"getSize()",
@@ -1046,9 +1051,9 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::removeFirst
     (this->m_openSet).m_keys[iVar5] = fVar2;
     (this->m_openSet).m_values[iVar5] = CVar4;
   }
-  this->m_closed[(longlong)(int)*param_1 >> 5] =
-       this->m_closed[(longlong)(int)*param_1 >> 5] | 1 << (SUB41(*param_1,0) & 0x1f);
-  return (ClusterPathNode)param_1;
+  this->m_closed[(longlong)(int)*distance >> 5] =
+       this->m_closed[(longlong)(int)*distance >> 5] | 1 << (SUB41(*distance,0) & 0x1f);
+  return (ClusterPathNode)distance;
 }
 
 
@@ -1056,8 +1061,8 @@ Umbra::ConnectTraversal<Umbra::ClusterPathNode>::removeFirst
 
 bool __thiscall
 Umbra::DepthFirstRegionFinder::execute
-          (DepthFirstRegionFinder *this,UserList<int> *param_1,uint *param_2,int param_3,
-          Vector3 *param_4,float param_5,float *param_6)
+          (DepthFirstRegionFinder *this,UserList<int> *clustersOut,uint *clustersToFind,
+          int startCluster,Vector3 *center,float radius,float *confidenceBound)
 
 {
   int *piVar1;
@@ -1099,9 +1104,9 @@ Umbra::DepthFirstRegionFinder::execute
   undefined8 local_98;
   undefined8 uStack_90;
   
-  local_res10 = param_1;
-  local_res18 = param_2;
-  if (param_3 == -1) {
+  local_res10 = clustersOut;
+  local_res18 = clustersToFind;
+  if (startCluster == -1) {
     _wassert(L"startCluster != -1",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp"
              ,200);
@@ -1116,21 +1121,21 @@ Umbra::DepthFirstRegionFinder::execute
   local_d0.m_clusterPortalStart = (pQVar3->m_mappedTome).m_clusterPortalStart;
   local_d0.m_numClusterPortals = (pQVar3->m_mappedTome).m_numClusterPortals;
   local_d0._44_4_ = *(undefined4 *)&(pQVar3->m_mappedTome).field_0x2c;
-  uVar11 = param_3;
-  if ((local_d0.m_ctx != (TomeContext *)0x0) && (param_3 != -1)) {
-    uVar11 = local_d0.m_clusterStart + param_3;
+  uVar11 = startCluster;
+  if ((local_d0.m_ctx != (TomeContext *)0x0) && (startCluster != -1)) {
+    uVar11 = local_d0.m_clusterStart + startCluster;
   }
-  if ((param_2 == (uint *)0x0) ||
-     ((param_2[(longlong)(int)uVar11 >> 5] >> (uVar11 & 0x1f) & 1) == 0)) {
-    if (param_1 != (UserList<int> *)0x0) {
-      iVar9 = param_1->m_size;
-      iVar8 = param_1->m_capacity;
+  if ((clustersToFind == (uint *)0x0) ||
+     ((clustersToFind[(longlong)(int)uVar11 >> 5] >> (uVar11 & 0x1f) & 1) == 0)) {
+    if (clustersOut != (UserList<int> *)0x0) {
+      iVar9 = clustersOut->m_size;
+      iVar8 = clustersOut->m_capacity;
       iVar6 = iVar9;
       if (iVar9 < iVar8) {
-        param_1->m_buf[iVar9] = uVar11;
-        iVar6 = param_1->m_size;
+        clustersOut->m_buf[iVar9] = uVar11;
+        iVar6 = clustersOut->m_size;
       }
-      param_1->m_size = iVar6 + 1;
+      clustersOut->m_size = iVar6 + 1;
       if (iVar8 <= iVar9) {
 LAB_14298ccf0:
         this->m_query->m_error = 2;
@@ -1165,13 +1170,13 @@ LAB_14298ccf0:
     local_res8[0] = 3.4028235e+38;
     local_e8[0] = 3.4028235e+38;
     this->m_stack[0].tome = local_d0.m_idx;
-    this->m_stack[0].cluster = param_3;
+    this->m_stack[0].cluster = startCluster;
     local_f0 = (float *)0x0;
     local_d8 = (float *)0x0;
-    if ((param_6 != (float *)0x0) && (local_f0 = local_res8, (this->m_flags & 4) == 0)) {
+    if ((confidenceBound != (float *)0x0) && (local_f0 = local_res8, (this->m_flags & 4) == 0)) {
       local_d8 = local_e8;
     }
-    auVar20 = ZEXT464((uint)param_5);
+    auVar20 = ZEXT464((uint)radius);
     fVar23 = 0.0;
     uVar15 = uVar17;
     do {
@@ -1426,7 +1431,7 @@ LAB_14298ccf0:
               if (((this->m_visited[lVar10] & uVar19) == 0) &&
                  ((auVar20._0_4_ <= fVar23 ||
                   (bVar5 = intersectClusterLink
-                                     (&local_d0,pPVar13,param_4,auVar20._0_4_,local_f0,local_d8),
+                                     (&local_d0,pPVar13,center,auVar20._0_4_,local_f0,local_d8),
                   bVar5)))) {
                 if ((local_res18 != (uint *)0x0) && ((local_res18[lVar10] & uVar19) != 0))
                 goto LAB_14298ccfa;
@@ -1460,15 +1465,15 @@ LAB_14298ccf0:
       auVar21 = auVar22._0_16_;
       uVar15 = uVar16;
     } while (-1 < (longlong)uVar16);
-    if (param_6 != (float *)0x0) {
-      *param_6 = 3.4028235e+38;
+    if (confidenceBound != (float *)0x0) {
+      *confidenceBound = 3.4028235e+38;
       if (local_f0 != (float *)0x0) {
         auVar21 = vminss_avx(ZEXT416((uint)*local_f0),auVar21);
-        *param_6 = auVar21._0_4_;
+        *confidenceBound = auVar21._0_4_;
       }
       if (local_d8 != (float *)0x0) {
         auVar21 = vminss_avx(ZEXT416((uint)*local_d8),auVar21);
-        *param_6 = auVar21._0_4_;
+        *confidenceBound = auVar21._0_4_;
       }
     }
     bVar5 = false;
@@ -1483,8 +1488,7 @@ LAB_14298ccfa:
 
 // 14298BE50  getElem<Umbra::Vector3>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbramemoryaccess.hpp:336)
 
-void __thiscall
-Umbra::DataArray::getElem<Umbra::Vector3>(DataArray *this,Vector3 *param_1,int param_2)
+void __thiscall Umbra::DataArray::getElem<Umbra::Vector3>(DataArray *this,Vector3 *elem,int idx)
 
 {
   uint uVar1;
@@ -1500,7 +1504,7 @@ Umbra::DataArray::getElem<Umbra::Vector3>(DataArray *this,Vector3 *param_1,int p
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x152);
   }
-  if ((param_2 < 0) || ((this->m_count <= param_2 && (this->m_count != -1)))) {
+  if ((idx < 0) || ((this->m_count <= idx && (this->m_count != -1)))) {
     _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x153);
@@ -1513,9 +1517,9 @@ Umbra::DataArray::getElem<Umbra::Vector3>(DataArray *this,Vector3 *param_1,int p
              ,0x13c);
     uVar1 = (this->m_ofs).m_offset;
   }
-  *(undefined8 *)param_1->v =
-       *(undefined8 *)((longlong)pvVar2 + (longlong)param_2 * 0xc + (ulonglong)uVar1);
-  param_1->v[2] = *(float *)((longlong)pvVar2 + (longlong)param_2 * 0xc + (ulonglong)uVar1 + 8);
+  *(undefined8 *)elem->v =
+       *(undefined8 *)((longlong)pvVar2 + (longlong)idx * 0xc + (ulonglong)uVar1);
+  elem->v[2] = *(float *)((longlong)pvVar2 + (longlong)idx * 0xc + (ulonglong)uVar1 + 8);
   return;
 }
 
@@ -1524,8 +1528,8 @@ Umbra::DataArray::getElem<Umbra::Vector3>(DataArray *this,Vector3 *param_1,int p
 
 RegionFinder * __thiscall
 Umbra::RegionFinder::RegionFinder
-          (RegionFinder *this,QueryContext *param_1,int param_2,Vector3 *param_3,float param_4,
-          bool param_5)
+          (RegionFinder *this,QueryContext *q,int cluster,Vector3 *point,float limit,
+          bool skipFirstDistance)
 
 {
   uint *_Dst;
@@ -1545,19 +1549,19 @@ Umbra::RegionFinder::RegionFinder
   int local_58;
   undefined4 uStack_54;
   
-  pIVar2 = (param_1->m_state->m_mappedTome).m_tome;
+  pIVar2 = (q->m_state->m_mappedTome).m_tome;
   iVar6 = pIVar2->m_numClusters;
   uVar1 = (pIVar2->m_clusters).m_offset;
-  (this->m_clusters).m_stack = &param_1->m_stack;
-  (this->m_clusters).m_tag.m_mgr = &param_1->m_tags;
-  uVar8 = (param_1->m_tags).m_val;
+  (this->m_clusters).m_stack = &q->m_stack;
+  (this->m_clusters).m_tag.m_mgr = &q->m_tags;
+  uVar8 = (q->m_tags).m_val;
   if (0x1f < uVar8) {
     _wassert(L"m_val < 32",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
              ,0xe5);
-    uVar8 = (param_1->m_tags).m_val;
+    uVar8 = (q->m_tags).m_val;
   }
-  (param_1->m_tags).m_val = uVar8 + 1;
+  (q->m_tags).m_val = uVar8 + 1;
   (this->m_clusters).m_tag.m_value = uVar8;
   ArrayMapper::init(&this->m_clusters,0x14,0x200);
   puVar9 = (uchar *)0x0;
@@ -1581,7 +1585,7 @@ Umbra::RegionFinder::RegionFinder
   }
   (this->m_clusters).m_count = iVar6;
   (this->m_clusters).m_mem = puVar9;
-  pQVar3 = param_1->m_state;
+  pQVar3 = q->m_state;
   pTVar4 = (pQVar3->m_mappedTome).m_ctx;
   if ((pTVar4 == (TomeContext *)0x0) ||
      (local_80.m_ofs.m_offset = (pTVar4->m_extClusters).m_offset, local_80.m_ofs.m_offset == 0)) {
@@ -1595,20 +1599,20 @@ Umbra::RegionFinder::RegionFinder
     local_80.m_elemSize = 8;
     local_80.m_count = ((pQVar3->m_mappedTome).m_tome)->m_numClusters;
   }
-  ArrayMapper::ArrayMapper(&this->m_extClusters,param_1,&local_80,0x200);
-  pIVar2 = (param_1->m_state->m_mappedTome).m_tome;
+  ArrayMapper::ArrayMapper(&this->m_extClusters,q,&local_80,0x200);
+  pIVar2 = (q->m_state->m_mappedTome).m_tome;
   iVar6 = ImpTome::getNumClusterPortals(pIVar2);
   uVar1 = (pIVar2->m_clusterPortals).m_offset;
-  (this->m_clusterPortals).m_stack = &param_1->m_stack;
-  (this->m_clusterPortals).m_tag.m_mgr = &param_1->m_tags;
-  uVar8 = (param_1->m_tags).m_val;
+  (this->m_clusterPortals).m_stack = &q->m_stack;
+  (this->m_clusterPortals).m_tag.m_mgr = &q->m_tags;
+  uVar8 = (q->m_tags).m_val;
   if (0x1f < uVar8) {
     _wassert(L"m_val < 32",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
              ,0xe5);
-    uVar8 = (param_1->m_tags).m_val;
+    uVar8 = (q->m_tags).m_val;
   }
-  (param_1->m_tags).m_val = uVar8 + 1;
+  (q->m_tags).m_val = uVar8 + 1;
   (this->m_clusterPortals).m_tag.m_value = uVar8;
   ArrayMapper::init(&this->m_clusterPortals,0x10,0x200);
   if (uVar1 == 0) {
@@ -1634,7 +1638,7 @@ Umbra::RegionFinder::RegionFinder
   }
   (this->m_clusterPortals).m_count = iVar6;
   (this->m_clusterPortals).m_mem = puVar9;
-  pQVar3 = param_1->m_state;
+  pQVar3 = q->m_state;
   pTVar4 = (pQVar3->m_mappedTome).m_ctx;
   if (pTVar4 == (TomeContext *)0x0) {
     local_80.m_base = (void *)0x0;
@@ -1653,18 +1657,18 @@ Umbra::RegionFinder::RegionFinder
     local_80.m_base = local_68;
     local_80._16_8_ = CONCAT44(uStack_54,local_58);
   }
-  ArrayMapper::ArrayMapper(&this->m_extClusterPortals,param_1,&local_80,0x200);
-  this->m_query = param_1;
-  iVar6 = ImpTome::getNumClusterPortals(param_1->m_state->m_tome);
+  ArrayMapper::ArrayMapper(&this->m_extClusterPortals,q,&local_80,0x200);
+  this->m_query = q;
+  iVar6 = ImpTome::getNumClusterPortals(q->m_state->m_tome);
   ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::ClusterPathNode>
-            (&this->m_traverse,param_1,iVar6 + 1);
-  this->m_startCluster = param_2;
-  (this->m_startPoint).v[0] = param_3->v[0];
-  (this->m_startPoint).v[1] = param_3->v[1];
-  (this->m_startPoint).v[2] = param_3->v[2];
-  this->m_limit = param_4;
+            (&this->m_traverse,q,iVar6 + 1);
+  this->m_startCluster = cluster;
+  (this->m_startPoint).v[0] = point->v[0];
+  (this->m_startPoint).v[1] = point->v[1];
+  (this->m_startPoint).v[2] = point->v[2];
+  this->m_limit = limit;
   this->m_clusterBV = (uint *)0x0;
-  this->m_skipFirstDistance = param_5;
+  this->m_skipFirstDistance = skipFirstDistance;
   pQVar5 = this->m_query;
   if (pQVar5->m_error == 2) {
     pQVar5->m_error = 2;
@@ -1673,7 +1677,7 @@ Umbra::RegionFinder::RegionFinder
     this->m_startNodeIdx = (this->m_traverse).m_numNodes + -1;
     iVar6 = pQVar5->m_state->m_tome->m_numClusters + 0x1f >> 5;
     piVar7 = StackAlloc::allocate
-                       (&param_1->m_stack,(longlong)iVar6 * 4 + 0x10,
+                       (&q->m_stack,(longlong)iVar6 * 4 + 0x10,
                         "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp:354"
                        );
     *piVar7 = iVar6;
@@ -1728,8 +1732,8 @@ void __thiscall Umbra::RegionFinder::~RegionFinder(RegionFinder *this)
 
 void __thiscall
 Umbra::RegionFinder::execute
-          (RegionFinder *this,UserList<int> *param_1,UserList<float> *param_2,
-          UserList<float> *param_3,UserList<int> *param_4)
+          (RegionFinder *this,UserList<int> *clusters,UserList<float> *clusterPathDistances,
+          UserList<float> *clusterPathModifiers,UserList<int> *clusterEntryPortals)
 
 {
   int *piVar1;
@@ -1739,39 +1743,39 @@ Umbra::RegionFinder::execute
   float fVar4;
   float fVar5;
   undefined4 uVar6;
-  ClusterPathNode CVar7;
-  undefined8 uVar8;
-  float fVar9;
-  bool bVar10;
+  ClusterPathNode node;
+  undefined8 uVar7;
+  float fVar8;
+  bool bVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  uint uVar13;
-  uchar *puVar14;
-  Vector3 *pVVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  float fVar18;
-  uint uVar19;
-  float fVar20;
-  int iVar21;
-  float fVar22;
+  uint uVar12;
+  uchar *puVar13;
+  Vector3 *pVVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  float fVar17;
+  uint uVar18;
+  float fVar19;
+  int iVar20;
+  float fVar21;
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar28 [64];
-  float fVar29;
-  Portal PVar30;
-  undefined1 auVar31 [64];
-  uint uVar32;
-  undefined1 auVar33 [16];
+  undefined1 auVar27 [64];
+  float fVar28;
+  Portal PVar29;
+  undefined1 auVar30 [64];
+  uint uVar31;
+  undefined1 auVar32 [16];
   undefined1 in_ZMM9 [64];
+  undefined1 auVar34 [64];
   undefined1 auVar35 [64];
   undefined1 auVar36 [64];
   undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
   ClusterPathNode local_res8;
   UserList<int> *local_res10;
   UserList<float> *local_res18;
@@ -1808,19 +1812,19 @@ Umbra::RegionFinder::execute
   Vector3 local_f0 [10];
   undefined1 local_78 [16];
   undefined1 local_48 [16];
-  undefined1 auVar34 [64];
+  undefined1 auVar33 [64];
   
   if (this->m_startCluster == -1) {
     this->m_query->m_error = 5;
     return;
   }
-  auVar38 = ZEXT464(0x3f800000);
+  auVar37 = ZEXT464(0x3f800000);
   local_res8.modifier = 1.0;
   local_res8.index = this->m_startNodeIdx;
-  fVar29 = 0.0;
-  local_res10 = param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  fVar28 = 0.0;
+  local_res10 = clusters;
+  local_res18 = clusterPathDistances;
+  local_res20 = clusterPathModifiers;
   ConnectTraversal<Umbra::ClusterPathNode>::updateNode(&this->m_traverse,local_res8,0.0);
   pQVar2 = this->m_query->m_state;
   local_1b8._0_4_ = (pQVar2->m_mappedTome).m_idx;
@@ -1839,22 +1843,22 @@ Umbra::RegionFinder::execute
   local_78 = in_ZMM9._0_16_;
   do {
     ConnectTraversal<Umbra::ClusterPathNode>::removeFirst(&this->m_traverse,&local_138);
-    fVar9 = local_138;
+    fVar8 = local_138;
     if (local_138 == (float)this->m_startNodeIdx) {
       local_150 = *(undefined8 *)(this->m_startPoint).v;
       local_148 = (this->m_startPoint).v[2];
-      uVar19 = this->m_startCluster;
-      fVar20 = -NAN;
+      uVar18 = this->m_startCluster;
+      fVar19 = -NAN;
     }
     else {
-      iVar21 = QueryState::findTomeByClusterPortal(this->m_query->m_state,(int)local_138);
+      iVar20 = QueryState::findTomeByClusterPortal(this->m_query->m_state,(int)local_138);
       local_1ec = local_1b8._0_4_;
-      if (iVar21 != local_1b8._0_4_) {
-        QueryState::mapTome(this->m_query->m_state,(MappedTome *)local_1b8,iVar21);
-        uVar8 = local_1b8._16_8_;
+      if (iVar20 != local_1b8._0_4_) {
+        QueryState::mapTome(this->m_query->m_state,(MappedTome *)local_1b8,iVar20);
+        uVar7 = local_1b8._16_8_;
         local_208.m_count = ImpTome::getNumClusterPortals((ImpTome *)local_1b8._16_8_);
-        local_208.m_ofs.m_offset = ((DataPtr *)(uVar8 + 0x84))->m_offset;
-        local_208.m_base = (void *)uVar8;
+        local_208.m_ofs.m_offset = ((DataPtr *)(uVar7 + 0x84))->m_offset;
+        local_208.m_base = (void *)uVar7;
         local_208.m_elemSize = 0x10;
         ArrayMapper::setArray(&this->m_clusterPortals,&local_208);
         if ((TomeContext *)local_1b8._8_8_ == (TomeContext *)0x0) {
@@ -1875,48 +1879,48 @@ Umbra::RegionFinder::execute
         }
         ArrayMapper::setArray(&this->m_extClusterPortals,(DataArray *)local_188);
       }
-      if ((int)fVar9 < 0) {
+      if ((int)fVar8 < 0) {
         _wassert(L"globalIdx >= 0",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x2f8);
       }
-      fVar20 = fVar9;
+      fVar19 = fVar8;
       if ((TomeContext *)local_1b8._8_8_ != (TomeContext *)0x0) {
-        fVar20 = (float)((int)fVar9 - iStack_194);
+        fVar19 = (float)((int)fVar8 - iStack_194);
       }
-      if ((int)fVar20 < 0) {
+      if ((int)fVar19 < 0) {
         _wassert(L"globalIdx >= 0",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x2fb);
       }
-      uVar8 = local_1b8._16_8_;
+      uVar7 = local_1b8._16_8_;
       if (((DataPtr *)(local_1b8._16_8_ + 0xb4))->m_offset == 0) {
-        iVar21 = *(int *)(local_1b8._16_8_ + 0x7c);
-        if (iVar21 == 0) {
-          iVar21 = 0;
+        iVar20 = *(int *)(local_1b8._16_8_ + 0x7c);
+        if (iVar20 == 0) {
+          iVar20 = 0;
         }
         else {
-          uVar13 = ((DataPtr *)(local_1b8._16_8_ + 0x80))->m_offset;
-          if (uVar13 == 0) {
+          uVar12 = ((DataPtr *)(local_1b8._16_8_ + 0x80))->m_offset;
+          if (uVar12 == 0) {
             _wassert(L"m_base && !!m_ofs",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                      ,0x151);
           }
-          if ((iVar21 + -1 < 0) || ((iVar21 <= iVar21 + -1 && (iVar21 != -1)))) {
+          if ((iVar20 + -1 < 0) || ((iVar20 <= iVar20 + -1 && (iVar20 != -1)))) {
             _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                      ,0x153);
           }
-          if (uVar13 == 0) {
+          if (uVar12 == 0) {
             _wassert(L"m_offset",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                      ,0x13c);
           }
-          piVar1 = (int *)((longlong)(uVar8 + 0x14) +
-                          (longlong)iVar21 * 0x14 + (ulonglong)uVar13 + -0x28);
-          local_1c8 = *(int *)((longlong)(uVar8 + 0x14) +
-                              (longlong)iVar21 * 0x14 + (ulonglong)uVar13 + -0x18);
-          iVar21 = piVar1[1] + *piVar1;
+          piVar1 = (int *)((longlong)(uVar7 + 0x14) +
+                          (longlong)iVar20 * 0x14 + (ulonglong)uVar12 + -0x28);
+          local_1c8 = *(int *)((longlong)(uVar7 + 0x14) +
+                              (longlong)iVar20 * 0x14 + (ulonglong)uVar12 + -0x18);
+          iVar20 = piVar1[1] + *piVar1;
         }
       }
       else {
@@ -1926,44 +1930,44 @@ Umbra::RegionFinder::execute
         local_208.m_count = *(int *)(local_1b8._16_8_ + 0xb0) + 1;
         local_208.m_elemSize = 4;
         DataArray::getElem(&local_208,&local_res8.index,*(int *)(local_1b8._16_8_ + 0xb0));
-        iVar21 = local_res8.index;
+        iVar20 = local_res8.index;
       }
-      if ((int)fVar20 < iVar21) {
+      if ((int)fVar19 < iVar20) {
         if ((this->m_clusterPortals).m_elemSize != 0x10) {
           _wassert(L"sizeof(T) == m_elemSize",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b5);
         }
-        if (((int)fVar20 < 0) ||
-           ((iVar11 = (this->m_clusterPortals).m_count, iVar11 <= (int)fVar20 && (iVar11 != -1)))) {
+        if (((int)fVar19 < 0) ||
+           ((iVar10 = (this->m_clusterPortals).m_count, iVar10 <= (int)fVar19 && (iVar10 != -1)))) {
           _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b6);
         }
-        iVar11 = (this->m_clusterPortals).m_elemSize * (int)fVar20;
-        puVar14 = (this->m_clusterPortals).m_mem;
+        iVar10 = (this->m_clusterPortals).m_elemSize * (int)fVar19;
+        puVar13 = (this->m_clusterPortals).m_mem;
       }
       else {
-        iVar11 = ImpTome::getNumClusterPortals((ImpTome *)local_1b8._16_8_);
-        iVar11 = (int)fVar20 - iVar11;
+        iVar10 = ImpTome::getNumClusterPortals((ImpTome *)local_1b8._16_8_);
+        iVar10 = (int)fVar19 - iVar10;
         if ((this->m_extClusterPortals).m_elemSize != 0x10) {
           _wassert(L"sizeof(T) == m_elemSize",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b5);
         }
-        if ((iVar11 < 0) ||
-           ((iVar12 = (this->m_extClusterPortals).m_count, iVar12 <= iVar11 && (iVar12 != -1)))) {
+        if ((iVar10 < 0) ||
+           ((iVar11 = (this->m_extClusterPortals).m_count, iVar11 <= iVar10 && (iVar11 != -1)))) {
           _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b6);
         }
-        iVar11 = iVar11 * (this->m_extClusterPortals).m_elemSize;
-        puVar14 = (this->m_extClusterPortals).m_mem;
+        iVar10 = iVar10 * (this->m_extClusterPortals).m_elemSize;
+        puVar13 = (this->m_extClusterPortals).m_mem;
       }
-      uVar6 = ((Portal *)(puVar14 + iVar11))->link;
-      _local_1d8 = *(Portal *)(puVar14 + iVar11);
-      if ((int)fVar20 < iVar21) {
-        uVar13 = local_1b8._0_4_;
+      uVar6 = ((Portal *)(puVar13 + iVar10))->link;
+      _local_1d8 = *(Portal *)(puVar13 + iVar10);
+      if ((int)fVar19 < iVar20) {
+        uVar12 = local_1b8._0_4_;
       }
       else {
         if (((uint)uVar6 >> 0x1c & 1) != 0) {
@@ -1971,20 +1975,20 @@ Umbra::RegionFinder::execute
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                    ,0x19a);
         }
-        uVar13 = (uint)local_1d8._4_4_ >> 0x10;
-        if (0x7fe < uVar13) {
+        uVar12 = (uint)local_1d8._4_4_ >> 0x10;
+        if (0x7fe < uVar12) {
           _wassert(L"idx < 2047",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                    ,0x19c);
         }
       }
-      uVar19 = uVar6 & 0x1ffffff;
-      if (uVar13 != local_1b8._0_4_) {
-        QueryState::mapTome(this->m_query->m_state,(MappedTome *)local_1b8,uVar13);
-        uVar8 = local_1b8._16_8_;
+      uVar18 = uVar6 & 0x1ffffff;
+      if (uVar12 != local_1b8._0_4_) {
+        QueryState::mapTome(this->m_query->m_state,(MappedTome *)local_1b8,uVar12);
+        uVar7 = local_1b8._16_8_;
         local_208.m_count = ImpTome::getNumClusterPortals((ImpTome *)local_1b8._16_8_);
-        local_208.m_ofs.m_offset = ((DataPtr *)(uVar8 + 0x84))->m_offset;
-        local_208.m_base = (void *)uVar8;
+        local_208.m_ofs.m_offset = ((DataPtr *)(uVar7 + 0x84))->m_offset;
+        local_208.m_base = (void *)uVar7;
         local_208.m_elemSize = 0x10;
         ArrayMapper::setArray(&this->m_clusterPortals,&local_208);
         if ((TomeContext *)local_1b8._8_8_ == (TomeContext *)0x0) {
@@ -2011,199 +2015,199 @@ Umbra::RegionFinder::execute
         local_208.m_base = (void *)local_1b8._16_8_;
         ArrayMapper::setArray(&this->m_clusters,&local_208);
         if (((TomeContext *)local_1b8._8_8_ == (TomeContext *)0x0) ||
-           (uVar13 = ((DataPtr *)(local_1b8._8_8_ + 0x14))->m_offset, uVar13 == 0)) {
+           (uVar12 = ((DataPtr *)(local_1b8._8_8_ + 0x14))->m_offset, uVar12 == 0)) {
           local_188 = (undefined1  [8])0x0;
           uStack_180 = (TomeContext *)0x0;
           local_178 = (ulonglong)local_178._4_4_ << 0x20;
         }
         else {
           local_188 = (undefined1  [8])local_1b8._24_8_;
-          uStack_180 = (TomeContext *)CONCAT44(8,uVar13);
+          uStack_180 = (TomeContext *)CONCAT44(8,uVar12);
           local_178 = CONCAT44(local_178._4_4_,*(int *)(local_1b8._16_8_ + 0x7c));
         }
         ArrayMapper::setArray(&this->m_extClusters,(DataArray *)local_188);
       }
-      pVVar15 = ImpTome::getClusterPortalCenter
+      pVVar14 = ImpTome::getClusterPortalCenter
                           ((ImpTome *)local_1b8._16_8_,local_f0,(Portal *)local_1d8);
-      local_150 = *(undefined8 *)pVVar15->v;
-      local_148 = pVVar15->v[2];
-      param_3 = local_res20;
-      fVar20 = fVar9;
+      local_150 = *(undefined8 *)pVVar14->v;
+      local_148 = pVVar14->v[2];
+      clusterPathModifiers = local_res20;
+      fVar19 = fVar8;
     }
-    uVar17 = 0;
+    uVar16 = 0;
     local_1ec = 0;
     if ((this->m_clusters).m_elemSize != 0x14) {
       _wassert(L"sizeof(T) == m_elemSize",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                ,0x4b5);
     }
-    if (((int)uVar19 < 0) ||
-       ((iVar21 = (this->m_clusters).m_count, iVar21 <= (int)uVar19 && (iVar21 != -1)))) {
+    if (((int)uVar18 < 0) ||
+       ((iVar20 = (this->m_clusters).m_count, iVar20 <= (int)uVar18 && (iVar20 != -1)))) {
       _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                ,0x4b6);
     }
-    puVar14 = (this->m_clusters).m_mem + (int)((this->m_clusters).m_elemSize * uVar19);
-    local_108 = *(undefined8 *)puVar14;
-    uStack_100 = *(undefined8 *)(puVar14 + 8);
-    fVar18 = 0.0;
+    puVar13 = (this->m_clusters).m_mem + (int)((this->m_clusters).m_elemSize * uVar18);
+    local_108 = *(undefined8 *)puVar13;
+    uStack_100 = *(undefined8 *)(puVar13 + 8);
+    fVar17 = 0.0;
     if ((this->m_extClusters).m_count != 0) {
       if ((this->m_extClusters).m_elemSize != 8) {
         _wassert(L"sizeof(T) == m_elemSize",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x4b5);
       }
-      if (((int)uVar19 < 0) ||
-         ((iVar21 = (this->m_extClusters).m_count, iVar21 <= (int)uVar19 && (iVar21 != -1)))) {
+      if (((int)uVar18 < 0) ||
+         ((iVar20 = (this->m_extClusters).m_count, iVar20 <= (int)uVar18 && (iVar20 != -1)))) {
         _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x4b6);
       }
       local_res8 = *(ClusterPathNode *)
-                    ((this->m_extClusters).m_mem + (int)(uVar19 * (this->m_extClusters).m_elemSize))
+                    ((this->m_extClusters).m_mem + (int)(uVar18 * (this->m_extClusters).m_elemSize))
       ;
       local_1ec = local_res8.index;
-      uVar17 = (ulonglong)local_res8 & 0xffffffff;
-      fVar18 = local_res8.modifier;
+      uVar16 = (ulonglong)local_res8 & 0xffffffff;
+      fVar17 = local_res8.modifier;
     }
-    if (((TomeContext *)local_1b8._8_8_ != (TomeContext *)0x0) && (uVar19 != 0xffffffff)) {
-      uVar19 = uVar19 + local_1b8._32_4_;
+    if (((TomeContext *)local_1b8._8_8_ != (TomeContext *)0x0) && (uVar18 != 0xffffffff)) {
+      uVar18 = uVar18 + local_1b8._32_4_;
     }
     if ((local_res10 != (UserList<int> *)0x0) &&
-       (uVar16 = 1 << ((byte)uVar19 & 0x1f), uVar13 = this->m_clusterBV[(longlong)(int)uVar19 >> 5],
-       this->m_clusterBV[(longlong)(int)uVar19 >> 5] = uVar13 | uVar16, (uVar16 & uVar13) == 0)) {
-      iVar21 = local_res10->m_size;
-      iVar11 = local_res10->m_capacity;
-      iVar12 = iVar21;
-      if (iVar21 < iVar11) {
-        local_res10->m_buf[iVar21] = uVar19;
-        iVar12 = local_res10->m_size;
+       (uVar15 = 1 << ((byte)uVar18 & 0x1f), uVar12 = this->m_clusterBV[(longlong)(int)uVar18 >> 5],
+       this->m_clusterBV[(longlong)(int)uVar18 >> 5] = uVar12 | uVar15, (uVar15 & uVar12) == 0)) {
+      iVar20 = local_res10->m_size;
+      iVar10 = local_res10->m_capacity;
+      iVar11 = iVar20;
+      if (iVar20 < iVar10) {
+        local_res10->m_buf[iVar20] = uVar18;
+        iVar11 = local_res10->m_size;
       }
-      local_res10->m_size = iVar12 + 1;
-      if (iVar11 <= iVar21) {
+      local_res10->m_size = iVar11 + 1;
+      if (iVar10 <= iVar20) {
 LAB_14298e896:
         this->m_query->m_error = 2;
         return;
       }
       if (local_res18 != (UserList<float> *)0x0) {
-        iVar21 = local_res18->m_size;
-        iVar11 = local_res18->m_capacity;
-        iVar12 = iVar21;
-        if (iVar21 < iVar11) {
-          local_res18->m_buf[iVar21] = local_140;
-          iVar12 = local_res18->m_size;
+        iVar20 = local_res18->m_size;
+        iVar10 = local_res18->m_capacity;
+        iVar11 = iVar20;
+        if (iVar20 < iVar10) {
+          local_res18->m_buf[iVar20] = local_140;
+          iVar11 = local_res18->m_size;
         }
-        local_res18->m_size = iVar12 + 1;
-        if (iVar11 <= iVar21) goto LAB_14298e896;
+        local_res18->m_size = iVar11 + 1;
+        if (iVar10 <= iVar20) goto LAB_14298e896;
       }
-      if (param_3 != (UserList<float> *)0x0) {
-        iVar21 = param_3->m_size;
-        iVar11 = param_3->m_capacity;
-        iVar12 = iVar21;
-        if (iVar21 < iVar11) {
-          param_3->m_buf[iVar21] = fStack_134;
-          iVar12 = param_3->m_size;
+      if (clusterPathModifiers != (UserList<float> *)0x0) {
+        iVar20 = clusterPathModifiers->m_size;
+        iVar10 = clusterPathModifiers->m_capacity;
+        iVar11 = iVar20;
+        if (iVar20 < iVar10) {
+          clusterPathModifiers->m_buf[iVar20] = fStack_134;
+          iVar11 = clusterPathModifiers->m_size;
         }
-        param_3->m_size = iVar12 + 1;
-        if (iVar11 <= iVar21) goto LAB_14298e896;
+        clusterPathModifiers->m_size = iVar11 + 1;
+        if (iVar10 <= iVar20) goto LAB_14298e896;
       }
-      if (param_4 != (UserList<int> *)0x0) {
-        iVar21 = param_4->m_size;
-        iVar11 = param_4->m_capacity;
-        iVar12 = iVar21;
-        if (iVar21 < iVar11) {
-          param_4->m_buf[iVar21] = (int)fVar20;
-          iVar12 = param_4->m_size;
+      if (clusterEntryPortals != (UserList<int> *)0x0) {
+        iVar20 = clusterEntryPortals->m_size;
+        iVar10 = clusterEntryPortals->m_capacity;
+        iVar11 = iVar20;
+        if (iVar20 < iVar10) {
+          clusterEntryPortals->m_buf[iVar20] = (int)fVar19;
+          iVar11 = clusterEntryPortals->m_size;
         }
-        param_4->m_size = iVar12 + 1;
-        if (iVar11 <= iVar21) goto LAB_14298e896;
+        clusterEntryPortals->m_size = iVar11 + 1;
+        if (iVar10 <= iVar20) goto LAB_14298e896;
       }
     }
-    local_13c = local_108._4_4_ + (int)fVar18;
+    local_13c = local_108._4_4_ + (int)fVar17;
     if (0 < local_13c) {
-      auVar35 = ZEXT464((uint)local_148);
-      auVar36 = ZEXT464(local_150._4_4_);
-      auVar37 = ZEXT464((uint)local_150);
+      auVar34 = ZEXT464((uint)local_148);
+      auVar35 = ZEXT464(local_150._4_4_);
+      auVar36 = ZEXT464((uint)local_150);
       local_170 = -(uint)local_108;
       local_res8.index = (uint)local_108;
-      uVar13 = (uint)local_108;
-      fVar20 = fStack_134;
-      fVar18 = local_140;
+      uVar12 = (uint)local_108;
+      fVar19 = fStack_134;
+      fVar17 = local_140;
       do {
         local_1e8.link = 0;
         local_1e8.idx_z = 0;
         local_1e8.xmn_xmx = 0;
         local_1e8.ymn_ymx = 0;
-        if ((int)(local_170 + uVar13) < local_108._4_4_) {
+        if ((int)(local_170 + uVar12) < local_108._4_4_) {
           if ((this->m_clusterPortals).m_elemSize != 0x10) {
             _wassert(L"sizeof(T) == m_elemSize",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x4b5);
           }
-          if (((int)uVar13 < 0) ||
-             ((iVar21 = (this->m_clusterPortals).m_count, iVar21 <= (int)uVar13 && (iVar21 != -1))))
+          if (((int)uVar12 < 0) ||
+             ((iVar20 = (this->m_clusterPortals).m_count, iVar20 <= (int)uVar12 && (iVar20 != -1))))
           {
             _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x4b6);
           }
-          puVar14 = (this->m_clusterPortals).m_mem +
-                    (int)(uVar13 * (this->m_clusterPortals).m_elemSize);
-          local_1e8._0_8_ = *(undefined8 *)puVar14;
-          local_1e8._8_8_ = *(undefined8 *)(puVar14 + 8);
-          if ((int)uVar13 < 0) {
+          puVar13 = (this->m_clusterPortals).m_mem +
+                    (int)(uVar12 * (this->m_clusterPortals).m_elemSize);
+          local_1e8._0_8_ = *(undefined8 *)puVar13;
+          local_1e8._8_8_ = *(undefined8 *)(puVar13 + 8);
+          if ((int)uVar12 < 0) {
             _wassert(L"localIdx >= 0",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x2e7);
           }
-          local_158 = uVar13;
+          local_158 = uVar12;
           if ((TomeContext *)local_1b8._8_8_ != (TomeContext *)0x0) {
-            local_158 = iStack_194 + uVar13;
+            local_158 = iStack_194 + uVar12;
           }
         }
         else {
-          iVar21 = ((int)uVar17 - local_108._4_4_) + local_170 + uVar13;
+          iVar20 = ((int)uVar16 - local_108._4_4_) + local_170 + uVar12;
           if ((this->m_extClusterPortals).m_elemSize != 0x10) {
             _wassert(L"sizeof(T) == m_elemSize",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x4b5);
           }
-          if ((iVar21 < 0) ||
-             ((iVar11 = (this->m_extClusterPortals).m_count, iVar11 <= iVar21 && (iVar11 != -1)))) {
+          if ((iVar20 < 0) ||
+             ((iVar10 = (this->m_extClusterPortals).m_count, iVar10 <= iVar20 && (iVar10 != -1)))) {
             _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x4b6);
           }
-          uVar8 = local_1b8._16_8_;
-          puVar14 = (this->m_extClusterPortals).m_mem +
-                    iVar21 * (this->m_extClusterPortals).m_elemSize;
-          local_1e8._0_8_ = *(undefined8 *)puVar14;
-          local_1e8._8_8_ = *(undefined8 *)(puVar14 + 8);
-          fVar22 = 0.0;
+          uVar7 = local_1b8._16_8_;
+          puVar13 = (this->m_extClusterPortals).m_mem +
+                    iVar20 * (this->m_extClusterPortals).m_elemSize;
+          local_1e8._0_8_ = *(undefined8 *)puVar13;
+          local_1e8._8_8_ = *(undefined8 *)(puVar13 + 8);
+          fVar21 = 0.0;
           if (((DataPtr *)(local_1b8._16_8_ + 0xb4))->m_offset == 0) {
-            iVar11 = *(int *)(local_1b8._16_8_ + 0x7c);
-            if (iVar11 != 0) {
-              uVar13 = ((DataPtr *)(local_1b8._16_8_ + 0x80))->m_offset;
-              if (uVar13 == 0) {
+            iVar10 = *(int *)(local_1b8._16_8_ + 0x7c);
+            if (iVar10 != 0) {
+              uVar12 = ((DataPtr *)(local_1b8._16_8_ + 0x80))->m_offset;
+              if (uVar12 == 0) {
                 _wassert(L"m_base && !!m_ofs",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x151);
               }
-              if ((iVar11 + -1 < 0) || ((iVar11 <= iVar11 + -1 && (iVar11 != -1)))) {
+              if ((iVar10 + -1 < 0) || ((iVar10 <= iVar10 + -1 && (iVar10 != -1)))) {
                 _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x153);
               }
-              if (uVar13 == 0) {
+              if (uVar12 == 0) {
                 _wassert(L"m_offset",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x13c);
               }
-              local_1c8 = *(int *)((longlong)(uVar8 + 0x14) +
-                                  (longlong)iVar11 * 0x14 + (ulonglong)uVar13 + -0x18);
-              piVar1 = (int *)((longlong)(uVar8 + 0x14) +
-                              (longlong)iVar11 * 0x14 + (ulonglong)uVar13 + -0x28);
-              fVar22 = (float)(piVar1[1] + *piVar1);
+              local_1c8 = *(int *)((longlong)(uVar7 + 0x14) +
+                                  (longlong)iVar10 * 0x14 + (ulonglong)uVar12 + -0x18);
+              piVar1 = (int *)((longlong)(uVar7 + 0x14) +
+                              (longlong)iVar10 * 0x14 + (ulonglong)uVar12 + -0x28);
+              fVar21 = (float)(piVar1[1] + *piVar1);
             }
           }
           else {
@@ -2213,214 +2217,214 @@ LAB_14298e896:
             local_208.m_count = *(int *)(local_1b8._16_8_ + 0xb0) + 1;
             local_208.m_elemSize = 4;
             DataArray::getElem(&local_208,(int *)&local_1f0,*(int *)(local_1b8._16_8_ + 0xb0));
-            fVar22 = local_1f0;
+            fVar21 = local_1f0;
           }
-          uVar19 = (int)fVar22 + iVar21;
-          if ((int)uVar19 < 0) {
+          uVar18 = (int)fVar21 + iVar20;
+          if ((int)uVar18 < 0) {
             _wassert(L"localIdx >= 0",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                      ,0x2e7);
           }
           if ((TomeContext *)local_1b8._8_8_ != (TomeContext *)0x0) {
-            uVar19 = uVar19 + iStack_194;
+            uVar18 = uVar18 + iStack_194;
           }
-          uVar13 = local_res8.index;
-          local_158 = uVar19;
+          uVar12 = local_res8.index;
+          local_158 = uVar18;
         }
-        fStack_154 = fVar20;
+        fStack_154 = fVar19;
         if (((((this->m_traverse).m_closed[(longlong)(int)local_158 >> 5] >> (local_158 & 0x1f) & 1)
               == 0) && ((local_1e8.link >> 0x1c & 1) == 0)) &&
            (((local_1e8.link >> 0x1b & 1) == 0 ||
-            (bVar10 = QueryContext::isGateOpen(this->m_query,&local_1e8), bVar10)))) {
-          uVar8 = local_1b8._16_8_;
+            (bVar9 = QueryContext::isGateOpen(this->m_query,&local_1e8), bVar9)))) {
+          uVar7 = local_1b8._16_8_;
           if ((local_1e8.link >> 0x1b & 1) == 0) {
-            auVar26 = vinsertps_avx(ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x14))->v[0]),
+            auVar25 = vinsertps_avx(ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x14))->v[0]),
                                     ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x14))->v[1]),0x10
                                    );
-            auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x14))->v
+            auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x14))->v
                                                           [2]),0x20);
-            uVar19 = (int)(local_1e8.link >> 0x1d) >> 1;
-            uVar13 = 1 << (sbyte)uVar19 & 3;
-            PVar30 = (Portal)vinsertps_avx(auVar26,auVar38._0_16_,0x30);
-            auVar31 = ZEXT1664((undefined1  [16])PVar30);
-            local_118[uVar19] = (uint)(ushort)local_1e8.idx_z;
-            *(uint *)(local_128 + (ulonglong)uVar19 * 4) = (uint)(ushort)local_1e8.idx_z;
-            *(uint *)(local_128 + (ulonglong)uVar13 * 4) = local_1e8.xmn_xmx >> 0x10;
-            local_118[uVar13] = local_1e8.xmn_xmx & 0xffff;
-            uVar17 = (ulonglong)(1 << (sbyte)uVar13 & 3);
-            bVar10 = (ushort)*(uint *)local_1b8._16_8_ < 0x14;
-            *(uint *)(local_128 + uVar17 * 4) = local_1e8.ymn_ymx >> 0x10;
-            local_118[uVar17] = local_1e8.ymn_ymx & 0xffff;
-            if (bVar10) {
-              auVar26 = vinsertps_avx(ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x20))->v[0]),
+            uVar18 = (int)(local_1e8.link >> 0x1d) >> 1;
+            uVar12 = 1 << (sbyte)uVar18 & 3;
+            PVar29 = (Portal)vinsertps_avx(auVar25,auVar37._0_16_,0x30);
+            auVar30 = ZEXT1664((undefined1  [16])PVar29);
+            local_118[uVar18] = (uint)(ushort)local_1e8.idx_z;
+            *(uint *)(local_128 + (ulonglong)uVar18 * 4) = (uint)(ushort)local_1e8.idx_z;
+            *(uint *)(local_128 + (ulonglong)uVar12 * 4) = local_1e8.xmn_xmx >> 0x10;
+            local_118[uVar12] = local_1e8.xmn_xmx & 0xffff;
+            uVar16 = (ulonglong)(1 << (sbyte)uVar12 & 3);
+            bVar9 = (ushort)*(uint *)local_1b8._16_8_ < 0x14;
+            *(uint *)(local_128 + uVar16 * 4) = local_1e8.ymn_ymx >> 0x10;
+            local_118[uVar16] = local_1e8.ymn_ymx & 0xffff;
+            if (bVar9) {
+              auVar25 = vinsertps_avx(ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x20))->v[0]),
                                       ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x20))->v[1]),
                                       0x10);
-              auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x20))->
+              auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)((Vector3 *)(local_1b8._16_8_ + 0x20))->
                                                             v[2]),0x20);
-              _local_1d8 = (Portal)vinsertps_avx(auVar26,auVar38._0_16_,0x30);
-              auVar23 = vsubps_avx((undefined1  [16])_local_1d8,(undefined1  [16])PVar30);
-              auVar26._0_4_ = auVar23._0_4_ * 1.5259022e-05;
-              auVar26._4_4_ = auVar23._4_4_ * 1.5259022e-05;
-              auVar26._8_4_ = auVar23._8_4_ * 1.5259022e-05;
-              auVar26._12_4_ = auVar23._12_4_ * 1.5259022e-05;
+              _local_1d8 = (Portal)vinsertps_avx(auVar25,auVar37._0_16_,0x30);
+              auVar22 = vsubps_avx((undefined1  [16])_local_1d8,(undefined1  [16])PVar29);
+              auVar25._0_4_ = auVar22._0_4_ * 1.5259022e-05;
+              auVar25._4_4_ = auVar22._4_4_ * 1.5259022e-05;
+              auVar25._8_4_ = auVar22._8_4_ * 1.5259022e-05;
+              auVar25._12_4_ = auVar22._12_4_ * 1.5259022e-05;
             }
             else {
-              fVar29 = *(float *)(local_1b8._16_8_ + 0x168);
-              auVar25._0_12_ = ZEXT812(0);
-              auVar25._12_4_ = 0;
-              auVar26 = vinsertps_avx(auVar25,ZEXT416((uint)fVar29),0);
-              auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)fVar29),0x10);
-              auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)fVar29),0x20);
-              _local_1d8 = PVar30;
+              fVar28 = *(float *)(local_1b8._16_8_ + 0x168);
+              auVar24._0_12_ = ZEXT812(0);
+              auVar24._12_4_ = 0;
+              auVar25 = vinsertps_avx(auVar24,ZEXT416((uint)fVar28),0);
+              auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)fVar28),0x10);
+              auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)fVar28),0x20);
+              _local_1d8 = PVar29;
             }
-            uVar32 = (uint)!bVar10;
-            uVar16 = (uint)!bVar10;
-            uVar19 = (uint)!bVar10;
-            uVar13 = (uint)!bVar10;
-            auVar28 = ZEXT1664(auVar26);
-            auVar23 = vcvtdq2ps_avx(local_128);
-            auVar33._0_4_ = auVar23._0_4_ * auVar26._0_4_ + (float)PVar30.link;
-            auVar33._4_4_ = auVar23._4_4_ * auVar26._4_4_ + (float)PVar30.idx_z;
-            auVar33._8_4_ = auVar23._8_4_ * auVar26._8_4_ + (float)PVar30.xmn_xmx;
-            auVar33._12_4_ = auVar23._12_4_ * auVar26._12_4_ + (float)PVar30.ymn_ymx;
-            auVar34 = ZEXT1664(auVar33);
-            auVar23 = vpermilps_avx(auVar33,0xff);
-            local_1f0 = auVar23._0_4_;
-            if (local_1f0 != auVar38._0_4_) {
+            uVar31 = (uint)!bVar9;
+            uVar15 = (uint)!bVar9;
+            uVar18 = (uint)!bVar9;
+            uVar12 = (uint)!bVar9;
+            auVar27 = ZEXT1664(auVar25);
+            auVar22 = vcvtdq2ps_avx(local_128);
+            auVar32._0_4_ = auVar22._0_4_ * auVar25._0_4_ + (float)PVar29.link;
+            auVar32._4_4_ = auVar22._4_4_ * auVar25._4_4_ + (float)PVar29.idx_z;
+            auVar32._8_4_ = auVar22._8_4_ * auVar25._8_4_ + (float)PVar29.xmn_xmx;
+            auVar32._12_4_ = auVar22._12_4_ * auVar25._12_4_ + (float)PVar29.ymn_ymx;
+            auVar33 = ZEXT1664(auVar32);
+            auVar22 = vpermilps_avx(auVar32,0xff);
+            local_1f0 = auVar22._0_4_;
+            if (local_1f0 != auVar37._0_4_) {
               _wassert(L"getW(ret) == 1.f",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                        ,0xb7);
-              PVar30 = auVar31._0_16_;
-              auVar26 = auVar28._0_16_;
+              PVar29 = auVar30._0_16_;
+              auVar25 = auVar27._0_16_;
             }
-            auVar25 = auVar34._0_16_;
-            auVar3._0_4_ = uVar13 + local_118[0];
-            auVar3._4_4_ = uVar19 + local_118[1];
-            auVar3._8_4_ = uVar16 + local_118[2];
-            auVar3._12_4_ = uVar32 + local_118[3];
-            auVar23 = vcvtdq2ps_avx(auVar3);
-            auVar27._0_4_ = auVar23._0_4_ * auVar26._0_4_ + (float)PVar30.link;
-            auVar27._4_4_ = auVar23._4_4_ * auVar26._4_4_ + (float)PVar30.idx_z;
-            auVar27._8_4_ = auVar23._8_4_ * auVar26._8_4_ + (float)PVar30.xmn_xmx;
-            auVar27._12_4_ = auVar23._12_4_ * auVar26._12_4_ + (float)PVar30.ymn_ymx;
-            auVar31 = ZEXT1664(auVar27);
-            auVar26 = vpermilps_avx(auVar27,0xff);
-            local_1f0 = auVar26._0_4_;
-            if (local_1f0 != auVar38._0_4_) {
+            auVar24 = auVar33._0_16_;
+            auVar3._0_4_ = uVar12 + local_118[0];
+            auVar3._4_4_ = uVar18 + local_118[1];
+            auVar3._8_4_ = uVar15 + local_118[2];
+            auVar3._12_4_ = uVar31 + local_118[3];
+            auVar22 = vcvtdq2ps_avx(auVar3);
+            auVar26._0_4_ = auVar22._0_4_ * auVar25._0_4_ + (float)PVar29.link;
+            auVar26._4_4_ = auVar22._4_4_ * auVar25._4_4_ + (float)PVar29.idx_z;
+            auVar26._8_4_ = auVar22._8_4_ * auVar25._8_4_ + (float)PVar29.xmn_xmx;
+            auVar26._12_4_ = auVar22._12_4_ * auVar25._12_4_ + (float)PVar29.ymn_ymx;
+            auVar30 = ZEXT1664(auVar26);
+            auVar25 = vpermilps_avx(auVar26,0xff);
+            local_1f0 = auVar25._0_4_;
+            if (local_1f0 != auVar37._0_4_) {
               _wassert(L"getW(ret) == 1.f",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                        ,0xb7);
-              auVar25 = auVar34._0_16_;
-              auVar27 = auVar31._0_16_;
+              auVar24 = auVar33._0_16_;
+              auVar26 = auVar30._0_16_;
             }
-            fVar29 = 0.0;
-            auVar24._0_4_ = (auVar27._0_4_ + auVar25._0_4_) * 0.5;
-            auVar24._4_4_ = (auVar27._4_4_ + auVar25._4_4_) * 0.5;
-            auVar24._8_4_ = (auVar27._8_4_ + auVar25._8_4_) * 0.5;
-            auVar24._12_4_ = (auVar27._12_4_ + auVar25._12_4_) * 0.5;
-            auVar23 = vshufps_avx(auVar24,auVar24,0x55);
-            auVar26 = vshufps_avx(auVar24,auVar24,0xaa);
+            fVar28 = 0.0;
+            auVar23._0_4_ = (auVar26._0_4_ + auVar24._0_4_) * 0.5;
+            auVar23._4_4_ = (auVar26._4_4_ + auVar24._4_4_) * 0.5;
+            auVar23._8_4_ = (auVar26._8_4_ + auVar24._8_4_) * 0.5;
+            auVar23._12_4_ = (auVar26._12_4_ + auVar24._12_4_) * 0.5;
+            auVar22 = vshufps_avx(auVar23,auVar23,0x55);
+            auVar25 = vshufps_avx(auVar23,auVar23,0xaa);
             local_1d8 = ZEXT812(0);
           }
           else {
-            uVar13 = ((DataPtr *)(local_1b8._16_8_ + 0x70))->m_offset;
-            uVar17 = (ulonglong)uVar13;
-            iVar21 = *(int *)(local_1b8._16_8_ + 0x74);
-            uVar19 = local_1e8.ymn_ymx >> 0xc;
+            uVar12 = ((DataPtr *)(local_1b8._16_8_ + 0x70))->m_offset;
+            uVar16 = (ulonglong)uVar12;
+            iVar20 = *(int *)(local_1b8._16_8_ + 0x74);
+            uVar18 = local_1e8.ymn_ymx >> 0xc;
             if ((ushort)*(uint *)local_1b8._16_8_ < 0x13) {
-              if (((ImpTome *)local_1b8._16_8_ == (ImpTome *)0x0) || (uVar13 == 0)) {
+              if (((ImpTome *)local_1b8._16_8_ == (ImpTome *)0x0) || (uVar12 == 0)) {
                 _wassert(L"m_base && !!m_ofs",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x151);
               }
-              if ((iVar21 <= (int)uVar19) && (iVar21 != -1)) {
+              if ((iVar20 <= (int)uVar18) && (iVar20 != -1)) {
                 _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x153);
               }
-              if (uVar13 == 0) {
+              if (uVar12 == 0) {
                 _wassert(L"m_offset",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x13c);
               }
               local_168 = *(ulonglong *)
-                           ((longlong)((Vector3 *)(uVar8 + 0x14))[uVar19].v + (uVar17 - 0x14));
-              local_160 = *(uint *)((longlong)((Vector3 *)(uVar8 + 0x14))[(ulonglong)uVar19 - 1].v +
-                                   uVar17);
+                           ((longlong)((Vector3 *)(uVar7 + 0x14))[uVar18].v + (uVar16 - 0x14));
+              local_160 = *(uint *)((longlong)((Vector3 *)(uVar7 + 0x14))[(ulonglong)uVar18 - 1].v +
+                                   uVar16);
             }
             else {
-              if (((ImpTome *)local_1b8._16_8_ == (ImpTome *)0x0) || (uVar13 == 0)) {
+              if (((ImpTome *)local_1b8._16_8_ == (ImpTome *)0x0) || (uVar12 == 0)) {
                 _wassert(L"m_base && !!m_ofs",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x15a);
               }
-              if ((iVar21 < (int)(uVar19 + 0xd)) && (iVar21 != -1)) {
+              if ((iVar20 < (int)(uVar18 + 0xd)) && (iVar20 != -1)) {
                 _wassert(L"idx >= 0 && (idx + num <= m_count || m_count == -1)",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x15c);
               }
-              if (uVar13 == 0) {
+              if (uVar12 == 0) {
                 _wassert(L"m_offset",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x13c);
               }
               local_168 = *(ulonglong *)
-                           ((longlong)((Vector3 *)(uVar8 + 0x14))->v +
-                           (ulonglong)(uVar19 + 10) * 4 + uVar17 + -0x14);
-              local_160 = *(uint *)((longlong)((Vector3 *)(uVar8 + 0x14) + -1) +
-                                   (ulonglong)(uVar19 + 10) * 4 + uVar17);
+                           ((longlong)((Vector3 *)(uVar7 + 0x14))->v +
+                           (ulonglong)(uVar18 + 10) * 4 + uVar16 + -0x14);
+              local_160 = *(uint *)((longlong)((Vector3 *)(uVar7 + 0x14) + -1) +
+                                   (ulonglong)(uVar18 + 10) * 4 + uVar16);
             }
-            auVar23._8_8_ = 0;
-            auVar23._0_8_ = local_168;
-            auVar24 = ZEXT416((uint)local_168);
-            auVar26 = ZEXT416(local_160);
-            auVar23 = vshufps_avx(auVar23,auVar23,0x55);
+            auVar22._8_8_ = 0;
+            auVar22._0_8_ = local_168;
+            auVar23 = ZEXT416((uint)local_168);
+            auVar25 = ZEXT416(local_160);
+            auVar22 = vshufps_avx(auVar22,auVar22,0x55);
           }
-          if ((fVar9 == (float)this->m_startNodeIdx) && (this->m_skipFirstDistance != false)) {
-            auVar37 = ZEXT1664(auVar24);
+          if ((fVar8 == (float)this->m_startNodeIdx) && (this->m_skipFirstDistance != false)) {
             auVar36 = ZEXT1664(auVar23);
-            auVar35 = ZEXT1664(auVar26);
+            auVar35 = ZEXT1664(auVar22);
+            auVar34 = ZEXT1664(auVar25);
           }
           this_00 = this->m_query;
-          fVar22 = auVar23._0_4_ - auVar36._0_4_;
-          fVar4 = auVar24._0_4_ - auVar37._0_4_;
-          fVar5 = auVar26._0_4_ - auVar35._0_4_;
-          fVar22 = SQRT(fVar22 * fVar22 + fVar4 * fVar4 + fVar5 * fVar5) * fVar20 + fVar18;
-          auVar31 = ZEXT464((uint)fVar22);
+          fVar21 = auVar22._0_4_ - auVar35._0_4_;
+          fVar4 = auVar23._0_4_ - auVar36._0_4_;
+          fVar5 = auVar25._0_4_ - auVar34._0_4_;
+          fVar21 = SQRT(fVar21 * fVar21 + fVar4 * fVar4 + fVar5 * fVar5) * fVar19 + fVar17;
+          auVar30 = ZEXT464((uint)fVar21);
           if (((local_1e8.link >> 0x1b & 1) != 0) && (this_00->m_state->m_gateCosts != (float *)0x0)
              ) {
-            fVar22 = QueryContext::getGateCost(this_00,&local_1e8);
+            fVar21 = QueryContext::getGateCost(this_00,&local_1e8);
             if (this_00->m_state->m_gateCostAdd == false) {
-              if (fVar22 < auVar38._0_4_) {
+              if (fVar21 < auVar37._0_4_) {
 LAB_14298e873:
                 this_00->m_error = 3;
                 return;
               }
-              fStack_154 = fVar22 * fVar20;
-              fVar22 = auVar31._0_4_ * fVar22;
+              fStack_154 = fVar21 * fVar19;
+              fVar21 = auVar30._0_4_ * fVar21;
             }
             else {
-              if (fVar22 < fVar29) goto LAB_14298e873;
-              fVar22 = auVar31._0_4_ + fVar22;
+              if (fVar21 < fVar28) goto LAB_14298e873;
+              fVar21 = auVar30._0_4_ + fVar21;
             }
           }
-          if ((fVar22 <= this->m_limit) &&
-             (CVar7.modifier = fStack_154, CVar7.index = local_158,
-             ConnectTraversal<Umbra::ClusterPathNode>::updateNode(&this->m_traverse,CVar7,fVar22),
+          if ((fVar21 <= this->m_limit) &&
+             (node.modifier = fStack_154, node.index = local_158,
+             ConnectTraversal<Umbra::ClusterPathNode>::updateNode(&this->m_traverse,node,fVar21),
              1999 < (this->m_traverse).m_openSet.m_used)) {
             _wassert(L"!\"Open set limit reached\"",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp"
                      ,0x20f);
             goto LAB_14298e896;
           }
-          uVar13 = local_res8.index;
+          uVar12 = local_res8.index;
         }
-        uVar13 = uVar13 + 1;
-        uVar17 = (ulonglong)local_1ec;
-        local_res8.index = uVar13;
-      } while ((int)(local_170 + uVar13) < local_13c);
+        uVar12 = uVar12 + 1;
+        uVar16 = (ulonglong)local_1ec;
+        local_res8.index = uVar12;
+      } while ((int)(local_170 + uVar12) < local_13c);
     }
-    param_3 = local_res20;
+    clusterPathModifiers = local_res20;
     if ((this->m_traverse).m_openSet.m_used == 0) {
       return;
     }
@@ -2430,13 +2434,13 @@ LAB_14298e873:
 
 // 142990390  getMemoryRequirement  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraconnectivity.cpp:541)
 
-ulong64 __cdecl Umbra::PathFinder::getMemoryRequirement(ImpTome *param_1)
+ulong64 __cdecl Umbra::PathFinder::getMemoryRequirement(ImpTome *tome)
 
 {
   int iVar1;
   StatsAlloc local_18;
   
-  iVar1 = ImpTome::getNumClusterPortals(param_1);
+  iVar1 = ImpTome::getNumClusterPortals(tome);
   local_18.m_size = 0x7fffffff;
   local_18.m_current = 0;
   StatsAlloc::allocate
@@ -2465,7 +2469,7 @@ ulong64 __cdecl Umbra::PathFinder::getMemoryRequirement(ImpTome *param_1)
 
 // 14298C200  PathFinder  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraconnectivity.cpp:577)
 
-PathFinder * __thiscall Umbra::PathFinder::PathFinder(PathFinder *this,QueryContext *param_1)
+PathFinder * __thiscall Umbra::PathFinder::PathFinder(PathFinder *this,QueryContext *q)
 
 {
   short sVar1;
@@ -2473,14 +2477,14 @@ PathFinder * __thiscall Umbra::PathFinder::PathFinder(PathFinder *this,QueryCont
   int *piVar3;
   longlong lVar4;
   
-  this->_padding_ = (longlong)param_1;
-  ArrayMapper::ArrayMapper(&this->m_clusters,param_1,0x14,0x200);
-  ArrayMapper::ArrayMapper(&this->m_extClusters,param_1,8,0x200);
-  ArrayMapper::ArrayMapper(&this->m_clusterPortals,param_1,0x10,0x200);
-  ArrayMapper::ArrayMapper(&this->m_extClusterPortals,param_1,0x10,0x200);
-  iVar2 = ImpTome::getNumClusterPortals(param_1->m_state->m_tome);
+  this->_padding_ = (longlong)q;
+  ArrayMapper::ArrayMapper(&this->m_clusters,q,0x14,0x200);
+  ArrayMapper::ArrayMapper(&this->m_extClusters,q,8,0x200);
+  ArrayMapper::ArrayMapper(&this->m_clusterPortals,q,0x10,0x200);
+  ArrayMapper::ArrayMapper(&this->m_extClusterPortals,q,0x10,0x200);
+  iVar2 = ImpTome::getNumClusterPortals(q->m_state->m_tome);
   ConnectTraversal<Umbra::ClusterPathNode>::ConnectTraversal<Umbra::ClusterPathNode>
-            (&this->m_traverse,param_1,iVar2 + 2);
+            (&this->m_traverse,q,iVar2 + 2);
   iVar2 = (this->m_traverse).m_numNodes;
   if (iVar2 < 0xffff) {
     lVar4 = this->_padding_;
@@ -2510,27 +2514,27 @@ PathFinder * __thiscall Umbra::PathFinder::PathFinder(PathFinder *this,QueryCont
 void __thiscall Umbra::PathFinder::~PathFinder(PathFinder *this)
 
 {
-  ushort *puVar1;
-  uint *puVar2;
+  ushort *ptr_;
+  uint *puVar1;
   
   if (this->m_sources != (ushort *)0x0) {
-    puVar1 = this->m_sources + -8;
-    if (*(int *)puVar1 < 0) {
+    ptr_ = this->m_sources + -8;
+    if (*(int *)ptr_ < 0) {
       _wassert(L"n >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                ,0x13f);
     }
-    StackAlloc::deallocate((StackAlloc *)(this->_padding_ + 8),puVar1);
+    StackAlloc::deallocate((StackAlloc *)(this->_padding_ + 8),ptr_);
   }
-  puVar2 = (this->m_traverse).m_open;
-  if (puVar2 != (uint *)0x0) {
-    puVar2 = puVar2 + -4;
-    if ((int)*puVar2 < 0) {
+  puVar1 = (this->m_traverse).m_open;
+  if (puVar1 != (uint *)0x0) {
+    puVar1 = puVar1 + -4;
+    if ((int)*puVar1 < 0) {
       _wassert(L"n >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                ,0x13f);
     }
-    StackAlloc::deallocate((this->m_traverse).m_stack,puVar2);
+    StackAlloc::deallocate((this->m_traverse).m_stack,puVar1);
   }
   ArrayMapper::~ArrayMapper(&this->m_extClusterPortals);
   ArrayMapper::~ArrayMapper(&this->m_clusterPortals);
@@ -2582,8 +2586,7 @@ void __thiscall Umbra::PathFinder::reversePath(PathFinder *this)
 // 142991AD0  outputPath  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraconnectivity.cpp:638)
 
 void __thiscall
-Umbra::PathFinder::outputPath
-          (PathFinder *this,ImpPath *param_1,float param_2,Vector3 *param_3,Vector3 *param_4)
+Umbra::PathFinder::outputPath(PathFinder *this,ImpPath *p,float mod,Vector3 *start,Vector3 *end)
 
 {
   undefined8 *puVar1;
@@ -2623,28 +2626,28 @@ Umbra::PathFinder::outputPath
   undefined1 auVar18 [64];
   undefined1 auVar20 [64];
   
-  local_148.m_base = *(void **)param_3->v;
+  local_148.m_base = *(void **)start->v;
   uVar3 = this->m_startNodeIdx;
-  iVar13 = *(int *)&param_1->field_0xc;
-  fVar16 = param_3->v[0];
+  iVar13 = *(int *)&p->field_0xc;
+  fVar16 = start->v[0];
   auVar22 = ZEXT464((uint)fVar16);
-  fVar12 = param_3->v[1];
+  fVar12 = start->v[1];
   auVar23 = ZEXT464((uint)fVar12);
-  fVar24 = param_3->v[2];
-  local_148.m_ofs.m_offset = (uint)param_3->v[2];
+  fVar24 = start->v[2];
+  local_148.m_ofs.m_offset = (uint)start->v[2];
   fVar21 = 0.0;
   local_148.m_count = 0;
   local_148.m_elemSize = 0xffffffff;
-  if (iVar13 < *(int *)&param_1->field_0x8) {
-    puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)param_1);
+  if (iVar13 < *(int *)&p->field_0x8) {
+    puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)p);
     *puVar1 = local_148.m_base;
     puVar1[1] = CONCAT44(0xffffffff,local_148.m_ofs.m_offset);
     puVar1[2] = 0;
     puVar1[3] = 0;
-    iVar13 = *(int *)&param_1->field_0xc;
+    iVar13 = *(int *)&p->field_0xc;
   }
   iVar13 = iVar13 + 1;
-  *(int *)&param_1->field_0xc = iVar13;
+  *(int *)&p->field_0xc = iVar13;
   lVar7 = *(longlong *)this->_padding_;
   local_118._0_8_ = *(undefined8 *)(lVar7 + 0xb0);
   local_118.m_ctx = *(TomeContext **)(lVar7 + 0xb8);
@@ -2864,7 +2867,7 @@ Umbra::PathFinder::outputPath
       fVar16 = local_e8._4_4_ - auVar23._0_4_;
       fVar12 = (float)local_e8 - auVar22._0_4_;
       fVar21 = fVar21 + SQRT(fVar16 * fVar16 + fVar12 * fVar12 +
-                             (local_e0 - fVar24) * (local_e0 - fVar24)) * param_2;
+                             (local_e0 - fVar24) * (local_e0 - fVar24)) * mod;
       fVar24 = local_e0;
       if ((local_128.link >> 0x1b & 1) != 0) {
         pQVar8 = ((QueryContext *)this->_padding_)->m_state;
@@ -2878,18 +2881,18 @@ Umbra::PathFinder::outputPath
       local_148.m_elemSize = local_res8;
       auVar9 = vunpcklps_avx(auVar17,auVar19);
       local_148.m_ofs.m_offset = (uint)local_e0;
-      iVar13 = *(int *)&param_1->field_0xc;
+      iVar13 = *(int *)&p->field_0xc;
       local_148.m_base = auVar9._0_8_;
-      if (iVar13 < *(int *)&param_1->field_0x8) {
-        puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)param_1);
+      if (iVar13 < *(int *)&p->field_0x8) {
+        puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)p);
         *puVar1 = local_148.m_base;
         puVar1[1] = CONCAT44(local_res8,local_e0);
         puVar1[2] = (ulonglong)(uint)fVar21;
         puVar1[3] = 0;
-        iVar13 = *(int *)&param_1->field_0xc;
+        iVar13 = *(int *)&p->field_0xc;
       }
       iVar13 = iVar13 + 1;
-      *(int *)&param_1->field_0xc = iVar13;
+      *(int *)&p->field_0xc = iVar13;
       auVar22 = ZEXT1664(auVar17);
       fVar16 = auVar17._0_4_;
       auVar23 = ZEXT1664(auVar19);
@@ -2899,21 +2902,21 @@ Umbra::PathFinder::outputPath
       local_e8 = local_148.m_base;
     } while (local_res8 != this->m_endNodeIdx);
   }
-  fVar12 = param_4->v[1] - fVar12;
-  fVar16 = param_4->v[0] - fVar16;
-  fVar6 = param_4->v[2];
-  fVar24 = param_4->v[2] - fVar24;
-  if (*(int *)&param_1->field_0x8 <= iVar13) {
-    *(int *)&param_1->field_0xc = iVar13 + 1;
+  fVar12 = end->v[1] - fVar12;
+  fVar16 = end->v[0] - fVar16;
+  fVar6 = end->v[2];
+  fVar24 = end->v[2] - fVar24;
+  if (*(int *)&p->field_0x8 <= iVar13) {
+    *(int *)&p->field_0xc = iVar13 + 1;
     return;
   }
-  puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)param_1);
-  *puVar1 = *(undefined8 *)param_4->v;
+  puVar1 = (undefined8 *)((longlong)iVar13 * 0x20 + *(longlong *)p);
+  *puVar1 = *(undefined8 *)end->v;
   puVar1[1] = CONCAT44(0xffffffff,fVar6);
   puVar1[2] = (ulonglong)
-              (uint)(SQRT(fVar12 * fVar12 + fVar16 * fVar16 + fVar24 * fVar24) * param_2 + fVar21);
+              (uint)(SQRT(fVar12 * fVar12 + fVar16 * fVar16 + fVar24 * fVar24) * mod + fVar21);
   puVar1[3] = 0;
-  *(int *)&param_1->field_0xc = *(int *)&param_1->field_0xc + 1;
+  *(int *)&p->field_0xc = *(int *)&p->field_0xc + 1;
   return;
 }
 
@@ -2921,47 +2924,46 @@ Umbra::PathFinder::outputPath
 // 14298ED90  find  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraconnectivity.cpp:687)
 
 void __thiscall
-Umbra::PathFinder::find
-          (PathFinder *this,ImpPath *param_1,Vector3 *param_2,Vector3 *param_3,float param_4)
+Umbra::PathFinder::find(PathFinder *this,ImpPath *p,Vector3 *start,Vector3 *end,float limit)
 
 {
   int *piVar1;
   ushort uVar2;
   int iVar3;
   QueryContext *this_00;
-  ClusterPathNode CVar4;
-  ClusterPathNode CVar5;
-  ClusterPathNode CVar6;
-  undefined4 uVar7;
-  undefined4 uVar8;
-  undefined8 uVar9;
-  float fVar10;
-  bool bVar11;
-  ushort uVar12;
-  uint uVar13;
-  uint uVar14;
-  float fVar15;
-  uchar *puVar16;
-  Vector3 *pVVar17;
-  ushort *puVar18;
-  float fVar19;
-  int iVar20;
-  ushort uVar21;
-  ulonglong uVar22;
-  ulonglong uVar23;
-  int iVar24;
-  int iVar25;
-  longlong lVar26;
+  ClusterPathNode node;
+  ClusterPathNode node_00;
+  ClusterPathNode node_01;
+  undefined4 uVar4;
+  undefined4 uVar5;
+  undefined8 uVar6;
+  float fVar7;
+  bool bVar8;
+  ushort uVar9;
+  uint uVar10;
+  uint uVar11;
+  float fVar12;
+  uchar *puVar13;
+  Vector3 *pVVar14;
+  ushort *puVar15;
+  float fVar16;
+  int iVar17;
+  ushort uVar18;
+  ulonglong uVar19;
+  ulonglong uVar20;
+  int iVar21;
+  int iVar22;
+  longlong lVar23;
+  float fVar24;
+  float dist;
+  float fVar25;
+  float fVar26;
   float fVar27;
   float fVar28;
   float fVar29;
   float fVar30;
   float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
-  undefined1 auVar36 [16];
+  undefined1 auVar32 [16];
   DataArray local_1e8;
   undefined1 local_1d0 [8];
   undefined8 uStack_1c8;
@@ -2988,71 +2990,71 @@ Umbra::PathFinder::find
   undefined8 local_118;
   undefined8 uStack_110;
   Vector3 local_100 [16];
-  undefined1 auVar37 [64];
+  undefined1 auVar33 [64];
   
-  uVar13 = QueryContext::findCluster((QueryContext *)this->_padding_,param_3);
+  uVar10 = QueryContext::findCluster((QueryContext *)this->_padding_,end);
   local_13c = (((QueryContext *)this->_padding_)->m_state->m_mappedTome).m_idx;
-  local_140 = uVar13;
-  uVar14 = QueryContext::findCluster((QueryContext *)this->_padding_,param_2);
-  if ((uVar14 == 0xffffffff) || (uVar13 == 0xffffffff)) {
+  local_140 = uVar10;
+  uVar11 = QueryContext::findCluster((QueryContext *)this->_padding_,start);
+  if ((uVar11 == 0xffffffff) || (uVar10 == 0xffffffff)) {
     *(undefined4 *)(this->_padding_ + 0x34) = 5;
     return;
   }
-  lVar26 = *(longlong *)this->_padding_;
-  auVar36._0_12_ = ZEXT812(0);
-  auVar36._12_4_ = 0;
-  auVar37 = ZEXT1664(auVar36);
-  auVar36 = vcmpss_avx(ZEXT416((uint)param_4),auVar36,1);
-  auVar36 = vblendvps_avx(ZEXT416((uint)param_4),SUB6416(ZEXT464(0x7f7fffff),0),auVar36);
-  local_1b0._0_8_ = *(undefined8 *)(lVar26 + 0xb0);
-  local_1b0._8_8_ = *(longlong *)(lVar26 + 0xb8);
-  local_1b0._16_8_ = *(longlong *)(lVar26 + 0xc0);
-  local_1b0._24_8_ = *(longlong *)(lVar26 + 200);
-  unique0x0000d600 = *(undefined1 (*) [16])(lVar26 + 0xd0);
-  local_138 = uVar14;
+  lVar23 = *(longlong *)this->_padding_;
+  auVar32._0_12_ = ZEXT812(0);
+  auVar32._12_4_ = 0;
+  auVar33 = ZEXT1664(auVar32);
+  auVar32 = vcmpss_avx(ZEXT416((uint)limit),auVar32,1);
+  auVar32 = vblendvps_avx(ZEXT416((uint)limit),SUB6416(ZEXT464(0x7f7fffff),0),auVar32);
+  local_1b0._0_8_ = *(undefined8 *)(lVar23 + 0xb0);
+  local_1b0._8_8_ = *(longlong *)(lVar23 + 0xb8);
+  local_1b0._16_8_ = *(longlong *)(lVar23 + 0xc0);
+  local_1b0._24_8_ = *(longlong *)(lVar23 + 200);
+  unique0x0000d600 = *(undefined1 (*) [16])(lVar23 + 0xd0);
+  local_138 = uVar11;
   memset((this->m_traverse).m_open,0,(longlong)((this->m_traverse).m_numNodes + 0x1f >> 5) << 3);
-  fVar15 = (float)(uint)this->m_startNodeIdx;
-  CVar4.modifier = 1.0;
-  CVar4.index = (int)fVar15;
-  ConnectTraversal<Umbra::ClusterPathNode>::updateNode(&this->m_traverse,CVar4,0.0);
+  fVar12 = (float)(uint)this->m_startNodeIdx;
+  node.modifier = 1.0;
+  node.index = (int)fVar12;
+  ConnectTraversal<Umbra::ClusterPathNode>::updateNode(&this->m_traverse,node,0.0);
   this->m_sources[this->m_startNodeIdx] = 0xffff;
-  iVar25 = (this->m_traverse).m_openSet.m_used;
+  iVar22 = (this->m_traverse).m_openSet.m_used;
   do {
-    if (iVar25 == 0) {
+    if (iVar22 == 0) {
       *(undefined4 *)(this->_padding_ + 0x34) = 8;
       return;
     }
     ConnectTraversal<Umbra::ClusterPathNode>::removeFirst(&this->m_traverse,&local_148);
-    fVar10 = local_148;
-    uVar12 = this->m_endNodeIdx;
-    if (local_148 == (float)(uint)uVar12) {
-      puVar18 = this->m_sources;
-      uVar22 = (ulonglong)uVar12;
-      uVar21 = uVar12;
-      uVar2 = puVar18[uVar12];
-      if (puVar18[uVar12] != 0xffff) {
+    fVar7 = local_148;
+    uVar9 = this->m_endNodeIdx;
+    if (local_148 == (float)(uint)uVar9) {
+      puVar15 = this->m_sources;
+      uVar19 = (ulonglong)uVar9;
+      uVar18 = uVar9;
+      uVar2 = puVar15[uVar9];
+      if (puVar15[uVar9] != 0xffff) {
         do {
-          uVar21 = uVar2;
-          uVar23 = (ulonglong)uVar21;
-          uVar2 = this->m_sources[uVar23];
-          this->m_sources[uVar23] = (ushort)uVar22;
-          uVar22 = uVar23;
+          uVar18 = uVar2;
+          uVar20 = (ulonglong)uVar18;
+          uVar2 = this->m_sources[uVar20];
+          this->m_sources[uVar20] = (ushort)uVar19;
+          uVar19 = uVar20;
         } while (uVar2 != 0xffff);
-        uVar12 = this->m_endNodeIdx;
-        puVar18 = this->m_sources;
+        uVar9 = this->m_endNodeIdx;
+        puVar15 = this->m_sources;
       }
-      puVar18[uVar12] = 0xffff;
-      if (uVar21 != this->m_startNodeIdx) {
+      puVar15[uVar9] = 0xffff;
+      if (uVar18 != this->m_startNodeIdx) {
         _wassert(L"cur == m_startNodeIdx",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp"
                  ,0x275);
       }
-      outputPath(this,param_1,fStack_144,param_2,param_3);
+      outputPath(this,p,fStack_144,start,end);
       return;
     }
     if (local_148 == (float)(uint)this->m_startNodeIdx) {
-      local_178 = param_2->v[2];
-      local_180 = *(undefined8 *)param_2->v;
+      local_178 = start->v[2];
+      local_180 = *(undefined8 *)start->v;
       local_1e8.m_ofs.m_offset = ((DataPtr *)(local_1b0._16_8_ + 0x80))->m_offset;
       local_1e8.m_count = *(int *)(local_1b0._16_8_ + 0x7c);
       local_1e8.m_base = (void *)local_1b0._16_8_;
@@ -3072,10 +3074,10 @@ Umbra::PathFinder::find
         local_1c0._0_4_ = *(int *)(local_1b0._16_8_ + 0x7c);
       }
       ArrayMapper::setArray(&this->m_extClusters,(DataArray *)local_1d0);
-      uVar9 = local_1b0._16_8_;
+      uVar6 = local_1b0._16_8_;
       local_1e8.m_count = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
-      local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar9 + 0x84))->m_offset;
-      local_1e8.m_base = (void *)uVar9;
+      local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar6 + 0x84))->m_offset;
+      local_1e8.m_base = (void *)uVar6;
       local_1e8.m_elemSize = 0x10;
       ArrayMapper::setArray(&this->m_clusterPortals,&local_1e8);
       if ((TomeContext *)local_1b0._8_8_ == (TomeContext *)0x0) {
@@ -3096,14 +3098,14 @@ Umbra::PathFinder::find
       ArrayMapper::setArray(&this->m_extClusterPortals,(DataArray *)local_1d0);
     }
     else {
-      iVar25 = QueryState::findTomeByClusterPortal(*(QueryState **)this->_padding_,(int)local_148);
-      uVar8 = local_1b0._0_4_;
-      if (iVar25 != local_1b0._0_4_) {
-        QueryState::mapTome(*(QueryState **)this->_padding_,(MappedTome *)local_1b0,iVar25);
-        uVar9 = local_1b0._16_8_;
+      iVar22 = QueryState::findTomeByClusterPortal(*(QueryState **)this->_padding_,(int)local_148);
+      uVar5 = local_1b0._0_4_;
+      if (iVar22 != local_1b0._0_4_) {
+        QueryState::mapTome(*(QueryState **)this->_padding_,(MappedTome *)local_1b0,iVar22);
+        uVar6 = local_1b0._16_8_;
         local_1e8.m_count = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
-        local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar9 + 0x84))->m_offset;
-        local_1e8.m_base = (void *)uVar9;
+        local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar6 + 0x84))->m_offset;
+        local_1e8.m_base = (void *)uVar6;
         local_1e8.m_elemSize = 0x10;
         ArrayMapper::setArray(&this->m_clusterPortals,&local_1e8);
         if ((TomeContext *)local_1b0._8_8_ == (TomeContext *)0x0) {
@@ -3123,58 +3125,58 @@ Umbra::PathFinder::find
         }
         ArrayMapper::setArray(&this->m_extClusterPortals,(DataArray *)local_1d0);
       }
-      if ((int)fVar10 < 0) {
+      if ((int)fVar7 < 0) {
         _wassert(L"globalIdx >= 0",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x2f8);
       }
-      fVar19 = fVar10;
+      fVar16 = fVar7;
       if ((TomeContext *)local_1b0._8_8_ != (TomeContext *)0x0) {
-        fVar19 = (float)((int)fVar10 - iStack_18c);
+        fVar16 = (float)((int)fVar7 - iStack_18c);
       }
-      if ((int)fVar19 < 0) {
+      if ((int)fVar16 < 0) {
         _wassert(L"globalIdx >= 0",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x2fb);
       }
-      iVar25 = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
-      if ((int)fVar19 < iVar25) {
+      iVar22 = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
+      if ((int)fVar16 < iVar22) {
         if ((this->m_clusterPortals).m_elemSize != 0x10) {
           _wassert(L"sizeof(T) == m_elemSize",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b5);
         }
-        if (((int)fVar19 < 0) ||
-           ((iVar20 = (this->m_clusterPortals).m_count, iVar20 <= (int)fVar19 && (iVar20 != -1)))) {
+        if (((int)fVar16 < 0) ||
+           ((iVar17 = (this->m_clusterPortals).m_count, iVar17 <= (int)fVar16 && (iVar17 != -1)))) {
           _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b6);
         }
-        iVar20 = (this->m_clusterPortals).m_elemSize * (int)fVar19;
-        puVar16 = (this->m_clusterPortals).m_mem;
+        iVar17 = (this->m_clusterPortals).m_elemSize * (int)fVar16;
+        puVar13 = (this->m_clusterPortals).m_mem;
       }
       else {
-        iVar20 = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
-        iVar20 = (int)fVar19 - iVar20;
+        iVar17 = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
+        iVar17 = (int)fVar16 - iVar17;
         if ((this->m_extClusterPortals).m_elemSize != 0x10) {
           _wassert(L"sizeof(T) == m_elemSize",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b5);
         }
-        if ((iVar20 < 0) ||
-           ((iVar24 = (this->m_extClusterPortals).m_count, iVar24 <= iVar20 && (iVar24 != -1)))) {
+        if ((iVar17 < 0) ||
+           ((iVar21 = (this->m_extClusterPortals).m_count, iVar21 <= iVar17 && (iVar21 != -1)))) {
           _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b6);
         }
-        iVar20 = iVar20 * (this->m_extClusterPortals).m_elemSize;
-        puVar16 = (this->m_extClusterPortals).m_mem;
+        iVar17 = iVar17 * (this->m_extClusterPortals).m_elemSize;
+        puVar13 = (this->m_extClusterPortals).m_mem;
       }
-      local_1d0 = *(undefined1 (*) [8])(puVar16 + iVar20);
-      uStack_1c8 = *(TomeContext **)((longlong)(puVar16 + iVar20) + 8);
-      uVar7 = local_1d0._0_4_;
-      if ((int)fVar19 < iVar25) {
-        uVar13 = local_1b0._0_4_;
+      local_1d0 = *(undefined1 (*) [8])(puVar13 + iVar17);
+      uStack_1c8 = *(TomeContext **)((longlong)(puVar13 + iVar17) + 8);
+      uVar4 = local_1d0._0_4_;
+      if ((int)fVar16 < iVar22) {
+        uVar10 = local_1b0._0_4_;
       }
       else {
         if (((uint)local_1d0._0_4_ >> 0x1c & 1) != 0) {
@@ -3182,24 +3184,24 @@ Umbra::PathFinder::find
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                    ,0x19a);
         }
-        uVar13 = (uint)local_1d0._4_4_ >> 0x10;
-        if (0x7fe < uVar13) {
+        uVar10 = (uint)local_1d0._4_4_ >> 0x10;
+        if (0x7fe < uVar10) {
           _wassert(L"idx < 2047",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                    ,0x19c);
         }
       }
-      uVar14 = uVar7 & 0x1ffffff;
-      pVVar17 = ImpTome::getClusterPortalCenter
+      uVar11 = uVar4 & 0x1ffffff;
+      pVVar14 = ImpTome::getClusterPortalCenter
                           ((ImpTome *)local_1b0._16_8_,local_100,(Portal *)local_1d0);
-      local_180 = *(undefined8 *)pVVar17->v;
-      local_178 = pVVar17->v[2];
-      if (uVar13 != local_1b0._0_4_) {
-        QueryState::mapTome(*(QueryState **)this->_padding_,(MappedTome *)local_1b0,uVar13);
-        uVar9 = local_1b0._16_8_;
+      local_180 = *(undefined8 *)pVVar14->v;
+      local_178 = pVVar14->v[2];
+      if (uVar10 != local_1b0._0_4_) {
+        QueryState::mapTome(*(QueryState **)this->_padding_,(MappedTome *)local_1b0,uVar10);
+        uVar6 = local_1b0._16_8_;
         local_1e8.m_count = ImpTome::getNumClusterPortals((ImpTome *)local_1b0._16_8_);
-        local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar9 + 0x84))->m_offset;
-        local_1e8.m_base = (void *)uVar9;
+        local_1e8.m_ofs.m_offset = ((DataPtr *)(uVar6 + 0x84))->m_offset;
+        local_1e8.m_base = (void *)uVar6;
         local_1e8.m_elemSize = 0x10;
         ArrayMapper::setArray(&this->m_clusterPortals,&local_1e8);
         if ((TomeContext *)local_1b0._8_8_ == (TomeContext *)0x0) {
@@ -3219,181 +3221,181 @@ Umbra::PathFinder::find
         }
         ArrayMapper::setArray(&this->m_extClusterPortals,(DataArray *)local_1d0);
       }
-      if (local_1b0._0_4_ != uVar8) {
+      if (local_1b0._0_4_ != uVar5) {
         local_1e8.m_base = (void *)local_1b0._16_8_;
         local_1e8.m_elemSize = 0x14;
         local_1e8.m_ofs.m_offset = ((DataPtr *)(local_1b0._16_8_ + 0x80))->m_offset;
         local_1e8.m_count = *(int *)(local_1b0._16_8_ + 0x7c);
         ArrayMapper::setArray(&this->m_clusters,&local_1e8);
         if (((TomeContext *)local_1b0._8_8_ == (TomeContext *)0x0) ||
-           (uVar13 = ((DataPtr *)(local_1b0._8_8_ + 0x14))->m_offset, uVar13 == 0)) {
+           (uVar10 = ((DataPtr *)(local_1b0._8_8_ + 0x14))->m_offset, uVar10 == 0)) {
           local_1d0 = (undefined1  [8])0x0;
           uStack_1c8 = (TomeContext *)0x0;
           local_1c0 = (ulonglong)local_1c0._4_4_ << 0x20;
         }
         else {
           local_1d0 = (undefined1  [8])local_1b0._24_8_;
-          uStack_1c8 = (TomeContext *)CONCAT44(8,uVar13);
+          uStack_1c8 = (TomeContext *)CONCAT44(8,uVar10);
           local_1c0 = CONCAT44(local_1c0._4_4_,*(int *)(local_1b0._16_8_ + 0x7c));
         }
         ArrayMapper::setArray(&this->m_extClusters,(DataArray *)local_1d0);
       }
     }
-    if ((uVar14 == local_140) && (local_1b0._0_4_ == local_13c)) {
-      fVar19 = param_3->v[0] - (float)local_180;
-      fVar32 = param_3->v[1] - local_180._4_4_;
-      fVar33 = param_3->v[2] - local_178;
-      uVar12 = this->m_endNodeIdx;
-      fVar19 = SQRT(fVar32 * fVar32 + fVar19 * fVar19 + fVar33 * fVar33) * fStack_144 + fVar15;
+    if ((uVar11 == local_140) && (local_1b0._0_4_ == local_13c)) {
+      fVar16 = end->v[0] - (float)local_180;
+      fVar28 = end->v[1] - local_180._4_4_;
+      fVar29 = end->v[2] - local_178;
+      uVar9 = this->m_endNodeIdx;
+      fVar16 = SQRT(fVar28 * fVar28 + fVar16 * fVar16 + fVar29 * fVar29) * fStack_144 + fVar12;
       fStack_12c = fStack_144;
-      local_130 = (uint)uVar12;
-      if (fVar19 <= auVar36._0_4_) {
-        CVar6.modifier = fStack_144;
-        CVar6.index = local_130;
-        bVar11 = ConnectTraversal<Umbra::ClusterPathNode>::updateNode
-                           (&this->m_traverse,CVar6,fVar19);
-        if (bVar11) {
-          this->m_sources[uVar12] = SUB42(fVar10,0);
+      local_130 = (uint)uVar9;
+      if (fVar16 <= auVar32._0_4_) {
+        node_01.modifier = fStack_144;
+        node_01.index = local_130;
+        bVar8 = ConnectTraversal<Umbra::ClusterPathNode>::updateNode
+                          (&this->m_traverse,node_01,fVar16);
+        if (bVar8) {
+          this->m_sources[uVar9] = SUB42(fVar7,0);
         }
         if (1999 < (this->m_traverse).m_openSet.m_used) {
-          uVar14 = 0x314;
+          uVar11 = 0x314;
 LAB_14298f555:
           _wassert(L"!\"Open set limit reached\"",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraconnectivity.cpp"
-                   ,uVar14);
+                   ,uVar11);
           *(undefined4 *)(this->_padding_ + 0x34) = 2;
           return;
         }
       }
     }
     else {
-      iVar25 = 0;
+      iVar22 = 0;
       local_168 = 0;
       if ((this->m_clusters).m_elemSize != 0x14) {
         _wassert(L"sizeof(T) == m_elemSize",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x4b5);
       }
-      if (((int)uVar14 < 0) ||
-         ((iVar20 = (this->m_clusters).m_count, iVar20 <= (int)uVar14 && (iVar20 != -1)))) {
+      if (((int)uVar11 < 0) ||
+         ((iVar17 = (this->m_clusters).m_count, iVar17 <= (int)uVar11 && (iVar17 != -1)))) {
         _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                  ,0x4b6);
       }
-      puVar16 = (this->m_clusters).m_mem + (int)(uVar14 * (this->m_clusters).m_elemSize);
-      local_118 = *(undefined8 *)puVar16;
-      uStack_110 = *(undefined8 *)(puVar16 + 8);
+      puVar13 = (this->m_clusters).m_mem + (int)(uVar11 * (this->m_clusters).m_elemSize);
+      local_118 = *(undefined8 *)puVar13;
+      uStack_110 = *(undefined8 *)(puVar13 + 8);
       if ((this->m_extClusters).m_count != 0) {
         if ((this->m_extClusters).m_elemSize != 8) {
           _wassert(L"sizeof(T) == m_elemSize",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b5);
         }
-        if (((int)uVar14 < 0) ||
-           ((iVar25 = (this->m_extClusters).m_count, iVar25 <= (int)uVar14 && (iVar25 != -1)))) {
+        if (((int)uVar11 < 0) ||
+           ((iVar22 = (this->m_extClusters).m_count, iVar22 <= (int)uVar11 && (iVar22 != -1)))) {
           _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                    ,0x4b6);
         }
         local_168 = *(undefined8 *)
-                     ((this->m_extClusters).m_mem + (int)((this->m_extClusters).m_elemSize * uVar14)
+                     ((this->m_extClusters).m_mem + (int)((this->m_extClusters).m_elemSize * uVar11)
                      );
-        iVar25 = (int)local_168;
+        iVar22 = (int)local_168;
       }
-      iVar20 = (int)((ulonglong)local_168 >> 0x20) + local_118._4_4_;
-      if (0 < iVar20) {
-        iVar24 = -(uint)local_118;
-        uVar14 = (uint)local_118;
-        fVar19 = fStack_144;
-        fVar32 = fVar15;
-        fVar33 = local_178;
-        fVar34 = local_180._4_4_;
-        fVar35 = (float)local_180;
-        local_170 = iVar24;
+      iVar17 = (int)((ulonglong)local_168 >> 0x20) + local_118._4_4_;
+      if (0 < iVar17) {
+        iVar21 = -(uint)local_118;
+        uVar11 = (uint)local_118;
+        fVar16 = fStack_144;
+        fVar28 = fVar12;
+        fVar29 = local_178;
+        fVar30 = local_180._4_4_;
+        fVar31 = (float)local_180;
+        local_170 = iVar21;
         do {
           local_160.link = 0;
           local_160.idx_z = 0;
           local_160.xmn_xmx = 0;
           local_160.ymn_ymx = 0;
-          local_1b8[0] = uVar14;
-          fStack_14c = fVar19;
-          if ((int)(uVar14 + iVar24) < local_118._4_4_) {
+          local_1b8[0] = uVar11;
+          fStack_14c = fVar16;
+          if ((int)(uVar11 + iVar21) < local_118._4_4_) {
             if ((this->m_clusterPortals).m_elemSize != 0x10) {
               _wassert(L"sizeof(T) == m_elemSize",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x4b5);
             }
-            if (((int)uVar14 < 0) ||
-               ((iVar25 = (this->m_clusterPortals).m_count, iVar25 <= (int)uVar14 && (iVar25 != -1))
+            if (((int)uVar11 < 0) ||
+               ((iVar22 = (this->m_clusterPortals).m_count, iVar22 <= (int)uVar11 && (iVar22 != -1))
                )) {
               _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x4b6);
             }
-            puVar16 = (this->m_clusterPortals).m_mem +
-                      (int)(uVar14 * (this->m_clusterPortals).m_elemSize);
-            local_160._0_8_ = *(undefined8 *)puVar16;
-            local_160._8_8_ = *(undefined8 *)(puVar16 + 8);
-            if ((int)uVar14 < 0) {
+            puVar13 = (this->m_clusterPortals).m_mem +
+                      (int)(uVar11 * (this->m_clusterPortals).m_elemSize);
+            local_160._0_8_ = *(undefined8 *)puVar13;
+            local_160._8_8_ = *(undefined8 *)(puVar13 + 8);
+            if ((int)uVar11 < 0) {
               _wassert(L"localIdx >= 0",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x2e7);
             }
-            local_150 = uVar14;
+            local_150 = uVar11;
             if ((TomeContext *)local_1b0._8_8_ != (TomeContext *)0x0) {
-              local_150 = iStack_18c + uVar14;
+              local_150 = iStack_18c + uVar11;
             }
           }
           else {
-            iVar25 = ((uVar14 + iVar24) - local_118._4_4_) + iVar25;
+            iVar22 = ((uVar11 + iVar21) - local_118._4_4_) + iVar22;
             if ((this->m_extClusterPortals).m_elemSize != 0x10) {
               _wassert(L"sizeof(T) == m_elemSize",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x4b5);
             }
-            if ((iVar25 < 0) ||
-               ((iVar3 = (this->m_extClusterPortals).m_count, iVar3 <= iVar25 && (iVar3 != -1)))) {
+            if ((iVar22 < 0) ||
+               ((iVar3 = (this->m_extClusterPortals).m_count, iVar3 <= iVar22 && (iVar3 != -1)))) {
               _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x4b6);
             }
-            puVar16 = (this->m_extClusterPortals).m_mem +
-                      iVar25 * (this->m_extClusterPortals).m_elemSize;
-            local_160._0_8_ = *(undefined8 *)puVar16;
-            local_160._8_8_ = *(undefined8 *)(puVar16 + 8);
+            puVar13 = (this->m_extClusterPortals).m_mem +
+                      iVar22 * (this->m_extClusterPortals).m_elemSize;
+            local_160._0_8_ = *(undefined8 *)puVar13;
+            local_160._8_8_ = *(undefined8 *)(puVar13 + 8);
             local_1d0 = (undefined1  [8])local_1b0._16_8_;
             if (((DataPtr *)(local_1b0._16_8_ + 0xb4))->m_offset == 0) {
-              iVar24 = *(int *)(local_1b0._16_8_ + 0x7c);
-              if (iVar24 == 0) {
-                uVar13 = 0;
-                iVar24 = local_170;
+              iVar21 = *(int *)(local_1b0._16_8_ + 0x7c);
+              if (iVar21 == 0) {
+                uVar10 = 0;
+                iVar21 = local_170;
               }
               else {
-                uVar14 = ((DataPtr *)(local_1b0._16_8_ + 0x80))->m_offset;
-                if (uVar14 == 0) {
+                uVar11 = ((DataPtr *)(local_1b0._16_8_ + 0x80))->m_offset;
+                if (uVar11 == 0) {
                   _wassert(L"m_base && !!m_ofs",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                            ,0x151);
                 }
-                if ((iVar24 + -1 < 0) || ((iVar24 <= iVar24 + -1 && (iVar24 != -1)))) {
+                if ((iVar21 + -1 < 0) || ((iVar21 <= iVar21 + -1 && (iVar21 != -1)))) {
                   _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                            ,0x153);
                 }
-                if (uVar14 == 0) {
+                if (uVar11 == 0) {
                   _wassert(L"m_offset",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                            ,0x13c);
                 }
                 piVar1 = (int *)((longlong)((longlong)local_1d0 + 0x14) +
-                                (longlong)iVar24 * 0x14 + (ulonglong)uVar14 + -0x28);
+                                (longlong)iVar21 * 0x14 + (ulonglong)uVar11 + -0x28);
                 local_1c0 = CONCAT44(local_1c0._4_4_,
                                      *(undefined4 *)
                                       ((longlong)((longlong)local_1d0 + 0x14) +
-                                      (longlong)iVar24 * 0x14 + (ulonglong)uVar14 + -0x18));
-                uVar13 = piVar1[1] + *piVar1;
-                uVar14 = local_1b8[0];
-                iVar24 = local_170;
+                                      (longlong)iVar21 * 0x14 + (ulonglong)uVar11 + -0x18));
+                uVar10 = piVar1[1] + *piVar1;
+                uVar11 = local_1b8[0];
+                iVar21 = local_170;
               }
             }
             else {
@@ -3403,76 +3405,75 @@ LAB_14298f555:
               local_1e8.m_count = *(int *)(local_1b0._16_8_ + 0xb0) + 1;
               local_1e8.m_elemSize = 4;
               DataArray::getElem(&local_1e8,(int *)local_1b8,*(int *)(local_1b0._16_8_ + 0xb0));
-              uVar13 = local_1b8[0];
+              uVar10 = local_1b8[0];
             }
-            uVar13 = uVar13 + iVar25;
-            if ((int)uVar13 < 0) {
+            uVar10 = uVar10 + iVar22;
+            if ((int)uVar10 < 0) {
               _wassert(L"localIdx >= 0",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
                        ,0x2e7);
             }
-            local_150 = uVar13;
+            local_150 = uVar10;
             if ((TomeContext *)local_1b0._8_8_ != (TomeContext *)0x0) {
-              local_150 = uVar13 + iStack_18c;
+              local_150 = uVar10 + iStack_18c;
             }
           }
-          lVar26 = (longlong)(int)local_150;
-          if (((((this->m_traverse).m_closed[lVar26 >> 5] >> (local_150 & 0x1f) & 1) == 0) &&
+          lVar23 = (longlong)(int)local_150;
+          if (((((this->m_traverse).m_closed[lVar23 >> 5] >> (local_150 & 0x1f) & 1) == 0) &&
               ((local_160.link >> 0x1c & 1) == 0)) &&
              (((local_160.link >> 0x1b & 1) == 0 ||
-              (bVar11 = QueryContext::isGateOpen((QueryContext *)this->_padding_,&local_160), bVar11
-              )))) {
+              (bVar8 = QueryContext::isGateOpen((QueryContext *)this->_padding_,&local_160), bVar8))
+             )) {
             ImpTome::getClusterPortalCenter((ImpTome *)local_1b0._16_8_,&local_128,&local_160);
             this_00 = (QueryContext *)this->_padding_;
-            fVar28 = SQRT((local_128.v[1] - fVar34) * (local_128.v[1] - fVar34) +
-                          (local_128.v[0] - fVar35) * (local_128.v[0] - fVar35) +
-                          (local_128.v[2] - fVar33) * (local_128.v[2] - fVar33)) * fVar19 + fVar32;
-            fVar29 = local_128.v[0];
-            fVar30 = local_128.v[1];
-            fVar31 = local_128.v[2];
+            dist = SQRT((local_128.v[1] - fVar30) * (local_128.v[1] - fVar30) +
+                        (local_128.v[0] - fVar31) * (local_128.v[0] - fVar31) +
+                        (local_128.v[2] - fVar29) * (local_128.v[2] - fVar29)) * fVar16 + fVar28;
+            fVar25 = local_128.v[0];
+            fVar26 = local_128.v[1];
+            fVar27 = local_128.v[2];
             if (((local_160.link >> 0x1b & 1) != 0) &&
                (this_00->m_state->m_gateCosts != (float *)0x0)) {
-              fVar27 = QueryContext::getGateCost(this_00,&local_160);
+              fVar24 = QueryContext::getGateCost(this_00,&local_160);
               if (this_00->m_state->m_gateCostAdd == false) {
-                if (fVar27 < 1.0) {
+                if (fVar24 < 1.0) {
 LAB_14298fb54:
                   this_00->m_error = 3;
                   return;
                 }
-                fStack_14c = fVar27 * fVar19;
-                fVar28 = fVar28 * fVar27;
+                fStack_14c = fVar24 * fVar16;
+                dist = dist * fVar24;
               }
               else {
-                if (fVar27 < auVar37._0_4_) goto LAB_14298fb54;
-                fVar28 = fVar28 + fVar27;
+                if (fVar24 < auVar33._0_4_) goto LAB_14298fb54;
+                dist = dist + fVar24;
               }
             }
-            fVar29 = param_3->v[0] - fVar29;
-            fVar30 = param_3->v[1] - fVar30;
-            fVar31 = param_3->v[2] - fVar31;
-            if (SQRT(fVar30 * fVar30 + fVar29 * fVar29 + fVar31 * fVar31) + fVar28 <= auVar36._0_4_)
-            {
-              CVar5.modifier = fStack_14c;
-              CVar5.index = local_150;
-              bVar11 = ConnectTraversal<Umbra::ClusterPathNode>::updateNode
-                                 (&this->m_traverse,CVar5,fVar28);
-              if (bVar11) {
-                this->m_sources[lVar26] = SUB42(fVar10,0);
+            fVar25 = end->v[0] - fVar25;
+            fVar26 = end->v[1] - fVar26;
+            fVar27 = end->v[2] - fVar27;
+            if (SQRT(fVar26 * fVar26 + fVar25 * fVar25 + fVar27 * fVar27) + dist <= auVar32._0_4_) {
+              node_00.modifier = fStack_14c;
+              node_00.index = local_150;
+              bVar8 = ConnectTraversal<Umbra::ClusterPathNode>::updateNode
+                                (&this->m_traverse,node_00,dist);
+              if (bVar8) {
+                this->m_sources[lVar23] = SUB42(fVar7,0);
               }
               if (1999 < (this->m_traverse).m_openSet.m_used) {
-                uVar14 = 0x349;
+                uVar11 = 0x349;
                 goto LAB_14298f555;
               }
             }
           }
-          uVar14 = uVar14 + 1;
-          iVar25 = (int)local_168;
-          local_1b8[0] = uVar14;
-        } while ((int)(uVar14 + iVar24) < iVar20);
+          uVar11 = uVar11 + 1;
+          iVar22 = (int)local_168;
+          local_1b8[0] = uVar11;
+        } while ((int)(uVar11 + iVar21) < iVar17);
       }
     }
-    iVar25 = (this->m_traverse).m_openSet.m_used;
-    uVar14 = local_138;
+    iVar22 = (this->m_traverse).m_openSet.m_used;
+    uVar11 = local_138;
   } while( true );
 }
 
@@ -3650,24 +3651,24 @@ Umbra::ImpTome::getClusterPortalCenter
 
 ArrayMapper * __thiscall
 Umbra::ArrayMapper::ArrayMapper
-          (ArrayMapper *this,QueryContext *param_1,DataArray *param_2,ulong64 param_3)
+          (ArrayMapper *this,QueryContext *ctx,DataArray *arr,ulong64 cacheSize)
 
 {
   uint uVar1;
   
-  this->m_stack = &param_1->m_stack;
-  (this->m_tag).m_mgr = &param_1->m_tags;
-  uVar1 = (param_1->m_tags).m_val;
+  this->m_stack = &ctx->m_stack;
+  (this->m_tag).m_mgr = &ctx->m_tags;
+  uVar1 = (ctx->m_tags).m_val;
   if (0x1f < uVar1) {
     _wassert(L"m_val < 32",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraquerycontext.hpp"
              ,0xe5);
-    uVar1 = (param_1->m_tags).m_val;
+    uVar1 = (ctx->m_tags).m_val;
   }
-  (param_1->m_tags).m_val = uVar1 + 1;
+  (ctx->m_tags).m_val = uVar1 + 1;
   (this->m_tag).m_value = uVar1;
-  init(this,(longlong)param_2->m_elemSize,param_3);
-  setArray(this,param_2);
+  init(this,(longlong)arr->m_elemSize,cacheSize);
+  setArray(this,arr);
   return this;
 }
 

@@ -19,21 +19,21 @@
 
 void __cdecl
 BG_Pose_SetPlayerIKBoneTags
-          (DObj *param_1,CEntPlayerInfo *param_2,DObjPartBits *param_3,bool param_4,bool param_5)
+          (DObj *obj,CEntPlayerInfo *player,DObjPartBits *partBits,bool doLeft,bool doRight)
 
 {
-  if (param_5) {
+  if (doRight) {
     bitarray_base<bitarray<256>_>::setBit
-              ((bitarray_base<bitarray<256>_> *)param_3,(uint)param_2->IKHandBone[1]);
+              ((bitarray_base<bitarray<256>_> *)partBits,(uint)player->IKHandBone[1]);
   }
-  if (param_4) {
+  if (doLeft) {
     bitarray_base<bitarray<256>_>::setBit
-              ((bitarray_base<bitarray<256>_> *)param_3,(uint)param_2->IKHandBone[0]);
+              ((bitarray_base<bitarray<256>_> *)partBits,(uint)player->IKHandBone[0]);
   }
-  else if (!param_5) {
+  else if (!doRight) {
     return;
   }
-  DObjCompleteHierarchyBits(param_1,param_3);
+  DObjCompleteHierarchyBits(obj,partBits);
   return;
 }
 
@@ -55,16 +55,15 @@ BG_Pose_SetPlayerIKBoneTags
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl
-BG_Pose_DoPlayerControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl BG_Pose_DoPlayerControllers(CEntPlayerInfo *player,DObj *obj,DObjPartBits *partBits)
 
 {
   vec3_t *pvVar1;
   bool bVar2;
   bool bVar3;
-  vec3_t *pvVar4;
-  uchar *puVar5;
-  longlong lVar6;
+  vec3_t *angles;
+  uchar *puVar4;
+  longlong lVar5;
   
   bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar3) {
@@ -74,29 +73,29 @@ BG_Pose_DoPlayerControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_3 != (DObjPartBits *)0x0) {
-    pvVar1 = param_1->control->angles;
+  if (partBits != (DObjPartBits *)0x0) {
+    pvVar1 = player->control->angles;
     if (pvVar1 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_pose.cpp",0x24,
                          ASSERT_TYPE_ASSERT,"(control)","%s");
     }
-    puVar5 = param_1->tag;
-    lVar6 = 4;
-    pvVar4 = pvVar1;
+    puVar4 = player->tag;
+    lVar5 = 4;
+    angles = pvVar1;
     do {
-      if (*puVar5 == 0xfe) {
+      if (*puVar4 == 0xfe) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_pose.cpp",0x28,
                            ASSERT_TYPE_ASSERT,"(player->tag[i] != 254)","%s");
       }
-      DObjSetControlTagAngles(param_2,param_3,(uint)*puVar5,pvVar4);
-      pvVar4 = pvVar4 + 1;
-      puVar5 = puVar5 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
-    DObjSetLocalTag(param_2,param_3,0,pvVar1 + 5,pvVar1 + 4);
-    if ((param_1->IKHandBone[1] == 0xfe) ||
+      DObjSetControlTagAngles(obj,partBits,(uint)*puVar4,angles);
+      angles = angles + 1;
+      puVar4 = puVar4 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    DObjSetLocalTag(obj,partBits,0,pvVar1 + 5,pvVar1 + 4);
+    if ((player->IKHandBone[1] == 0xfe) ||
        (((pvVar1[7].v[0] == 0.0 && (*(float *)((longlong)pvVar1 + 0x58) == 0.0)) &&
         (*(float *)((longlong)pvVar1 + 0x5c) == 0.0)))) {
       bVar3 = false;
@@ -104,7 +103,7 @@ BG_Pose_DoPlayerControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *
     else {
       bVar3 = true;
     }
-    if ((param_1->IKHandBone[0] == 0xfe) ||
+    if ((player->IKHandBone[0] == 0xfe) ||
        (((pvVar1[6].v[0] == 0.0 && (*(float *)((longlong)pvVar1 + 0x4c) == 0.0)) &&
         (*(float *)((longlong)pvVar1 + 0x50) == 0.0)))) {
       bVar2 = false;
@@ -114,21 +113,21 @@ BG_Pose_DoPlayerControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *
     }
     if (bVar3) {
       bitarray_base<bitarray<256>_>::setBit
-                ((bitarray_base<bitarray<256>_> *)param_3,(uint)param_1->IKHandBone[1]);
+                ((bitarray_base<bitarray<256>_> *)partBits,(uint)player->IKHandBone[1]);
     }
     if (bVar2) {
       bitarray_base<bitarray<256>_>::setBit
-                ((bitarray_base<bitarray<256>_> *)param_3,(uint)param_1->IKHandBone[0]);
+                ((bitarray_base<bitarray<256>_> *)partBits,(uint)player->IKHandBone[0]);
     }
     else if (!bVar3) {
       return;
     }
-    DObjCompleteHierarchyBits(param_2,param_3);
+    DObjCompleteHierarchyBits(obj,partBits);
     if (bVar3) {
-      DObjSetLocalTag(param_2,param_3,(uint)param_1->IKHandBone[1],pvVar1 + 7,pvVar1 + 9);
+      DObjSetLocalTag(obj,partBits,(uint)player->IKHandBone[1],pvVar1 + 7,pvVar1 + 9);
     }
     if (bVar2) {
-      DObjSetLocalTag(param_2,param_3,(uint)param_1->IKHandBone[0],pvVar1 + 6,pvVar1 + 8);
+      DObjSetLocalTag(obj,partBits,(uint)player->IKHandBone[0],pvVar1 + 6,pvVar1 + 8);
     }
     return;
   }
@@ -157,46 +156,46 @@ BG_Pose_DoPlayerControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_Pose_DoDogControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl BG_Pose_DoDogControllers(CEntPlayerInfo *player,DObj *obj,DObjPartBits *partBits)
 
 {
   float fVar1;
   clientControllers_t *pcVar2;
   int iVar3;
-  DObjAnimMat *pDVar4;
+  DObjAnimMat *rotTrans;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (CEntPlayerInfo *)0x0) {
+  if (player == (CEntPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_pose.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(player)","%s");
   }
-  if (param_3 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_pose.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  pcVar2 = param_1->control;
+  pcVar2 = player->control;
   if (pcVar2 == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_pose.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(control)","%s");
   }
-  pDVar4 = DObjGetRotTransArray(param_2);
-  if (pDVar4 != (DObjAnimMat *)0x0) {
-    iVar3 = DObjSetRotTransIndex(param_2,param_3,0);
+  rotTrans = DObjGetRotTransArray(obj);
+  if (rotTrans != (DObjAnimMat *)0x0) {
+    iVar3 = DObjSetRotTransIndex(obj,partBits,0);
     if (iVar3 != 0) {
       local_38.v[0] = 0.0;
       local_38.v[1] = 0.0;
       local_38.v[2] = 0.0;
       fVar1 = (pcVar2->tag_origin_angles).v[0];
-      (pDVar4->quat).v[0] = 0.0;
-      (pDVar4->quat).v[2] = 0.0;
-      FastSinCos(fVar1 * 0.008726646,(pDVar4->quat).v + 1,(pDVar4->quat).v + 3);
-      DObjSetTrans(pDVar4,&local_38);
+      (rotTrans->quat).v[0] = 0.0;
+      (rotTrans->quat).v[2] = 0.0;
+      FastSinCos(fVar1 * 0.008726646,(rotTrans->quat).v + 1,(rotTrans->quat).v + 3);
+      DObjSetTrans(rotTrans,&local_38);
     }
   }
   return;
@@ -205,18 +204,17 @@ void __cdecl BG_Pose_DoDogControllers(CEntPlayerInfo *param_1,DObj *param_2,DObj
 
 // 1402F51E0  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<256>_>::setBit(bitarray_base<bitarray<256>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<256>_>::setBit(bitarray_base<bitarray<256>_> *this,uint pos)
 
 {
-  if (0xff < param_1) {
+  if (0xff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 

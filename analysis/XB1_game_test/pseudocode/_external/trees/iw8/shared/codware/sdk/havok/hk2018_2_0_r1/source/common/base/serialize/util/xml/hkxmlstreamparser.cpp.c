@@ -3,7 +3,7 @@
 // 142C07710  hkXmlStreamParser  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:15)
 
 hkXmlStreamParser * __thiscall
-hkXmlStreamParser::hkXmlStreamParser(hkXmlStreamParser *this,ReadBuffer *param_1)
+hkXmlStreamParser::hkXmlStreamParser(hkXmlStreamParser *this,ReadBuffer *reader)
 
 {
   hkStringMapOperations local_res8;
@@ -20,7 +20,7 @@ hkXmlStreamParser::hkXmlStreamParser(hkXmlStreamParser *this,ReadBuffer *param_1
   *(undefined8 *)&this->m_keyStorage = 0;
   *(undefined4 *)&(this->m_keyStorage).field_0x8 = 0;
   *(undefined4 *)&(this->m_keyStorage).field_0xc = 0x80000000;
-  hkXmlLexAnalyzer::hkXmlLexAnalyzer(&this->m_lex,param_1);
+  hkXmlLexAnalyzer::hkXmlLexAnalyzer(&this->m_lex,reader);
   *(undefined8 *)&this->m_lexemes = 0;
   *(undefined4 *)&(this->m_lexemes).field_0x8 = 0;
   *(undefined4 *)&(this->m_lexemes).field_0xc = 0x80000000;
@@ -122,17 +122,17 @@ void __thiscall hkXmlStreamParser::_pushLexeme(hkXmlStreamParser *this)
 
 {
   int *piVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_lexemes).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_lexemes).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_lexemes,8);
-    uVar3 = *(uint *)&(this->m_lexemes).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_lexemes).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_lexemes).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_lexemes,8);
+    uVar2 = *(uint *)&(this->m_lexemes).field_0x8;
   }
-  piVar1 = (int *)(*(longlong *)&this->m_lexemes + (longlong)(int)uVar3 * 8);
-  *(uint *)&(this->m_lexemes).field_0x8 = uVar3 + 1;
+  piVar1 = (int *)(*(longlong *)&this->m_lexemes + (longlong)(int)uVar2 * 8);
+  *(uint *)&(this->m_lexemes).field_0x8 = uVar2 + 1;
   *piVar1 = (this->m_lex).m_buffer.m_lexemeStart - (this->m_lex).m_buffer.m_bufferStart;
   piVar1[1] = (*(int *)&(this->m_lex).m_buffer.m_pos - *(int *)&(this->m_lex).m_buffer.m_buffer) -
               (this->m_lex).m_buffer.m_bufferStart;
@@ -154,10 +154,10 @@ void __thiscall hkXmlStreamParser::_extractAttributes(hkXmlStreamParser *this)
   ulonglong uVar7;
   uint uVar8;
   int iVar9;
-  char *pcVar10;
-  uint uVar11;
-  longlong lVar12;
-  int iVar13;
+  char *dst;
+  uint numElem;
+  longlong lVar10;
+  int n;
   
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::clear(&(this->m_attribMap).m_map)
   ;
@@ -183,38 +183,38 @@ void __thiscall hkXmlStreamParser::_extractAttributes(hkXmlStreamParser *this)
     if (0x3ffffffe < uVar6) {
       uVar6 = 0x3ffffffe;
     }
-    uVar11 = uVar8;
+    numElem = uVar8;
     if ((int)uVar8 < (int)uVar6) {
-      uVar11 = uVar6;
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_keyStorage,uVar11,1);
+    hkArrayUtil::_reserve(phVar5,&this->m_keyStorage,numElem,1);
   }
   *(uint *)&(this->m_keyStorage).field_0x8 = uVar8;
-  pcVar10 = *(char **)&this->m_keyStorage;
+  dst = *(char **)&this->m_keyStorage;
   if (1 < *(int *)&(this->m_lexemes).field_0x8) {
-    lVar12 = 8;
+    lVar10 = 8;
     do {
-      iVar3 = *(int *)(lVar12 + *(longlong *)&this->m_lexemes);
-      iVar13 = *(int *)(lVar12 + 4 + *(longlong *)&this->m_lexemes) - iVar3;
-      hkString::strNcpy(pcVar10,(*(int *)&this->m_keyStorage - (int)pcVar10) +
-                                *(int *)&(this->m_keyStorage).field_0x8,
+      iVar3 = *(int *)(lVar10 + *(longlong *)&this->m_lexemes);
+      n = *(int *)(lVar10 + 4 + *(longlong *)&this->m_lexemes) - iVar3;
+      hkString::strNcpy(dst,(*(int *)&this->m_keyStorage - (int)dst) +
+                            *(int *)&(this->m_keyStorage).field_0x8,
                         (char *)((longlong)(this->m_lex).m_buffer.m_bufferStart + (longlong)iVar3 +
-                                *(longlong *)&(this->m_lex).m_buffer.m_buffer),iVar13);
-      pcVar10[iVar13] = '\0';
+                                *(longlong *)&(this->m_lex).m_buffer.m_buffer),n);
+      dst[n] = '\0';
       phVar5 = hkMemHeapAllocator();
       uVar8 = *(uint *)&(this->m_keys).field_0x8;
       if (uVar8 == (*(uint *)&(this->m_keys).field_0xc & 0x3fffffff)) {
         hkArrayUtil::_reserveMore(phVar5,&this->m_keys,8);
         uVar8 = *(uint *)&(this->m_keys).field_0x8;
       }
-      *(char **)(*(longlong *)&this->m_keys + (longlong)(int)uVar8 * 8) = pcVar10;
+      *(char **)(*(longlong *)&this->m_keys + (longlong)(int)uVar8 * 8) = dst;
       puVar2 = &(this->m_keys).field_0x8;
       *(int *)puVar2 = *(int *)puVar2 + 1;
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-                (&(this->m_attribMap).m_map,(ulong64)pcVar10,(longlong)(iVar9 + 1));
+                (&(this->m_attribMap).m_map,(ulong64)dst,(longlong)(iVar9 + 1));
       iVar9 = iVar9 + 2;
-      lVar12 = lVar12 + 0x10;
-      pcVar10 = pcVar10 + (iVar13 + 1);
+      lVar10 = lVar10 + 0x10;
+      dst = dst + (n + 1);
     } while (iVar9 < *(int *)&(this->m_lexemes).field_0x8);
   }
   return;
@@ -274,7 +274,7 @@ Token __thiscall hkXmlStreamParser::advance(hkXmlStreamParser *this)
 // 142C08790  getValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:236)
 
 hkResult __thiscall
-hkXmlStreamParser::getValue(hkXmlStreamParser *this,char *param_1,hkStringView *param_2)
+hkXmlStreamParser::getValue(hkXmlStreamParser *this,char *key,hkStringView *valueOut)
 
 {
   int *piVar1;
@@ -284,26 +284,26 @@ hkXmlStreamParser::getValue(hkXmlStreamParser *this,char *param_1,hkStringView *
   longlong *in_R9;
   
   uVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                    (&(this->m_attribMap).m_map,(ulong64)param_2,0xffffffffffffffff);
+                    (&(this->m_attribMap).m_map,(ulong64)valueOut,0xffffffffffffffff);
   if ((int)uVar3 < 0) {
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
-    return (hkResult)(int)param_1;
+    key[0] = '\0';
+    key[1] = '\x02';
+    key[2] = '\x04';
+    key[3] = -0x80;
+    return (hkResult)(int)key;
   }
   lVar4 = *(longlong *)&this->m_lexemes;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
+  key[0] = '\0';
+  key[1] = '\0';
+  key[2] = '\0';
+  key[3] = '\0';
   piVar1 = (int *)(lVar4 + (longlong)(int)uVar3 * 8);
   lVar4 = (longlong)(this->m_lex).m_buffer.m_bufferStart +
           *(longlong *)&(this->m_lex).m_buffer.m_buffer;
   iVar2 = piVar1[1];
   *in_R9 = *piVar1 + lVar4;
   in_R9[1] = iVar2 + lVar4;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)key;
 }
 
 
@@ -346,7 +346,7 @@ hkXmlStreamParser::getLexeme(hkXmlStreamParser *this,hkStringView *__return_stor
 
 // 142C07AD0  _dumpAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:269)
 
-void __cdecl _dumpAttributes(hkXmlStreamParser *param_1,hkOstream *param_2)
+void __cdecl _dumpAttributes(hkXmlStreamParser *parser,hkOstream *stream)
 
 {
   hkStringView *phVar1;
@@ -357,24 +357,24 @@ void __cdecl _dumpAttributes(hkXmlStreamParser *param_1,hkOstream *param_2)
   hkStringView local_38;
   hkStringView local_28;
   
-  phVar1 = hkXmlStreamParser::getBlockName(param_1,&local_28);
+  phVar1 = hkXmlStreamParser::getBlockName(parser,&local_28);
   local_38 = *phVar1;
-  hkOstream::operator<<(param_2,&local_38);
+  hkOstream::operator<<(stream,&local_38);
   iVar3 = 0;
-  if (0 < *(int *)&(param_1->m_keys).field_0x8) {
+  if (0 < *(int *)&(parser->m_keys).field_0x8) {
     lVar4 = 0;
     do {
-      phVar1 = *(hkStringView **)(lVar4 + *(longlong *)&param_1->m_keys);
-      phVar2 = hkOstream::operator<<(param_2," ");
+      phVar1 = *(hkStringView **)(lVar4 + *(longlong *)&parser->m_keys);
+      phVar2 = hkOstream::operator<<(stream," ");
       phVar2 = hkOstream::operator<<(phVar2,(char *)phVar1);
       hkOstream::operator<<(phVar2,"=");
       local_38.m_begin = (char *)0x0;
       local_38.m_end = (char *)0x0;
-      hkXmlStreamParser::getValue(param_1,local_res8,phVar1);
-      hkOstream::operator<<(param_2,&local_38);
+      hkXmlStreamParser::getValue(parser,local_res8,phVar1);
+      hkOstream::operator<<(stream,&local_38);
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 8;
-    } while (iVar3 < *(int *)&(param_1->m_keys).field_0x8);
+    } while (iVar3 < *(int *)&(parser->m_keys).field_0x8);
   }
   return;
 }
@@ -382,7 +382,7 @@ void __cdecl _dumpAttributes(hkXmlStreamParser *param_1,hkOstream *param_2)
 
 // 142C083C0  dumpParse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:286)
 
-void __thiscall hkXmlStreamParser::dumpParse(hkXmlStreamParser *this,hkOstream *param_1)
+void __thiscall hkXmlStreamParser::dumpParse(hkXmlStreamParser *this,hkOstream *out)
 
 {
   Token TVar1;
@@ -396,24 +396,24 @@ void __thiscall hkXmlStreamParser::dumpParse(hkXmlStreamParser *this,hkOstream *
     TVar1 = advance(this);
     switch(TVar1) {
     case TOKEN_QBLOCK:
-      hkOstream::operator<<(param_1,"<?");
-      _dumpAttributes(this,param_1);
-      hkOstream::operator<<(param_1,"?>\n");
+      hkOstream::operator<<(out,"<?");
+      _dumpAttributes(this,out);
+      hkOstream::operator<<(out,"?>\n");
       break;
     case TOKEN_BLOCK_START:
     case TOKEN_BLOCK_START_END:
-      hkOstream::operator<<(param_1,"<");
-      _dumpAttributes(this,param_1);
+      hkOstream::operator<<(out,"<");
+      _dumpAttributes(this,out);
       if (TVar1 == TOKEN_BLOCK_START_END) {
-        hkOstream::operator<<(param_1,"/");
+        hkOstream::operator<<(out,"/");
       }
-      hkOstream::operator<<(param_1,">\n");
+      hkOstream::operator<<(out,">\n");
       break;
     case TOKEN_BLOCK_END:
       phVar3 = getBlockName(this,&hStack_28);
       hStack_38.m_begin = phVar3->m_begin;
       hStack_38.m_end = phVar3->m_end;
-      phVar2 = hkOstream::operator<<(param_1,"</");
+      phVar2 = hkOstream::operator<<(out,"</");
       phVar2 = hkOstream::operator<<(phVar2,&hStack_38);
       hkOstream::operator<<(phVar2,">\n");
       break;
@@ -422,7 +422,7 @@ void __thiscall hkXmlStreamParser::dumpParse(hkXmlStreamParser *this,hkOstream *
       phVar3 = getLexeme(this,&hStack_18);
       hStack_38.m_begin = phVar3->m_begin;
       hStack_38.m_end = phVar3->m_end;
-      hkOstream::operator<<(param_1,&hStack_38);
+      hkOstream::operator<<(out,&hStack_38);
       break;
     case TOKEN_ERROR:
     case TOKEN_EOF:
@@ -438,42 +438,42 @@ void __thiscall hkXmlStreamParser::dumpParse(hkXmlStreamParser *this,hkOstream *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,long64 *param_2)
+hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *subString,long64 *valueOut)
 
 {
   char cVar1;
+  char *src;
   char *pcVar2;
-  char *pcVar3;
-  long64 lVar4;
-  char *pcVar5;
+  long64 lVar3;
+  char *pcVar4;
   undefined1 auStack_58 [32];
   char local_38 [32];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (0 < *(int *)&param_1->m_end - *(int *)&param_1->m_begin) {
-    pcVar2 = param_1->m_begin;
-    pcVar3 = param_1->m_end;
-    pcVar5 = pcVar2 + 1;
-    if (*pcVar2 != '-') {
-      pcVar5 = pcVar2;
+  if (0 < *(int *)&subString->m_end - *(int *)&subString->m_begin) {
+    src = subString->m_begin;
+    pcVar2 = subString->m_end;
+    pcVar4 = src + 1;
+    if (*src != '-') {
+      pcVar4 = src;
     }
-    if (pcVar5 < pcVar3) {
-      cVar1 = *pcVar5;
+    if (pcVar4 < pcVar2) {
+      cVar1 = *pcVar4;
       while ((byte)(cVar1 - 0x30U) < 10) {
-        pcVar5 = pcVar5 + 1;
-        if (pcVar3 <= pcVar5) {
-          hkString::strNcpy(local_38,0x20,pcVar2,(int)pcVar3 - (int)pcVar2);
-          if ((ulonglong)((longlong)pcVar3 - (longlong)pcVar2) < 0x20) {
-            local_38[(longlong)pcVar3 - (longlong)pcVar2] = '\0';
-            lVar4 = hkString::atoll(local_38,0);
-            *param_2 = lVar4;
+        pcVar4 = pcVar4 + 1;
+        if (pcVar2 <= pcVar4) {
+          hkString::strNcpy(local_38,0x20,src,(int)pcVar2 - (int)src);
+          if ((ulonglong)((longlong)pcVar2 - (longlong)src) < 0x20) {
+            local_38[(longlong)pcVar2 - (longlong)src] = '\0';
+            lVar3 = hkString::atoll(local_38,0);
+            *valueOut = lVar3;
             return (hkResult)0;
           }
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        cVar1 = *pcVar5;
+        cVar1 = *pcVar4;
       }
     }
   }
@@ -486,7 +486,7 @@ hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,long64 *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,int *param_2,ulong64 *param_3)
+hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *subString,int *signOut,ulong64 *magOut)
 
 {
   char cVar1;
@@ -494,24 +494,24 @@ hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,int *param_2,
   ulong64 uVar3;
   char *pcVar4;
   ulonglong uVar5;
-  char *pcVar6;
+  char *src;
   undefined1 auStack_58 [32];
   char local_38 [32];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  *param_2 = 1;
-  if (0 < *(int *)&param_1->m_end - *(int *)&param_1->m_begin) {
-    pcVar6 = param_1->m_begin;
-    pcVar2 = param_1->m_end;
-    if (*pcVar6 == '-') {
-      pcVar6 = pcVar6 + 1;
-      *param_2 = -1;
+  *signOut = 1;
+  if (0 < *(int *)&subString->m_end - *(int *)&subString->m_begin) {
+    src = subString->m_begin;
+    pcVar2 = subString->m_end;
+    if (*src == '-') {
+      src = src + 1;
+      *signOut = -1;
     }
-    if (pcVar6 < pcVar2) {
-      uVar5 = (longlong)pcVar2 - (longlong)pcVar6;
-      pcVar4 = pcVar6;
-      if ((((longlong)uVar5 < 3) || (*pcVar6 != '0')) || ((pcVar6[1] + 0xa8U & 0xdf) != 0)) {
+    if (src < pcVar2) {
+      uVar5 = (longlong)pcVar2 - (longlong)src;
+      pcVar4 = src;
+      if ((((longlong)uVar5 < 3) || (*src != '0')) || ((src[1] + 0xa8U & 0xdf) != 0)) {
         do {
           if (9 < (byte)(*pcVar4 - 0x30U)) {
             return (hkResult)-0x7ffbfe00;
@@ -520,7 +520,7 @@ hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,int *param_2,
         } while (pcVar4 < pcVar2);
       }
       else {
-        for (pcVar4 = pcVar6 + 2; pcVar4 < pcVar2; pcVar4 = pcVar4 + 1) {
+        for (pcVar4 = src + 2; pcVar4 < pcVar2; pcVar4 = pcVar4 + 1) {
           cVar1 = *pcVar4;
           if (((9 < (byte)(cVar1 - 0x30U)) && (5 < (byte)(cVar1 + 0xbfU))) &&
              (5 < (byte)(cVar1 + 0x9fU))) {
@@ -528,14 +528,14 @@ hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,int *param_2,
           }
         }
       }
-      hkString::strNcpy(local_38,0x20,pcVar6,(int)pcVar2 - (int)pcVar6);
+      hkString::strNcpy(local_38,0x20,src,(int)pcVar2 - (int)src);
       if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
       local_38[uVar5] = '\0';
       uVar3 = hkString::atoull(local_38,0);
-      *param_3 = uVar3;
+      *magOut = uVar3;
       return (hkResult)0;
     }
   }
@@ -545,8 +545,7 @@ hkResult __cdecl hkXmlStreamParser::parseInt(hkStringView *param_1,int *param_2,
 
 // 142C085D0  getIntAttribute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:438)
 
-hkResult __thiscall
-hkXmlStreamParser::getIntAttribute(hkXmlStreamParser *this,char *param_1,int *param_2)
+hkResult __thiscall hkXmlStreamParser::getIntAttribute(hkXmlStreamParser *this,char *key,int *value)
 
 {
   hkResult hVar1;
@@ -557,28 +556,28 @@ hkXmlStreamParser::getIntAttribute(hkXmlStreamParser *this,char *param_1,int *pa
   
   local_18.m_begin = (char *)0x0;
   local_18.m_end = (char *)0x0;
-  hVar1 = getValue(this,(char *)local_28,(hkStringView *)param_2);
+  hVar1 = getValue(this,(char *)local_28,(hkStringView *)value);
   if (((-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) && (*local_18.m_begin == '\"')) &&
      (local_18.m_end[-1] == '\"')) {
     local_28[0] = 0;
     local_18.m_end = local_18.m_end + -1;
     local_18.m_begin = local_18.m_begin + 1;
     hVar1 = parseInt(&local_18,local_28);
-    *(int *)param_1 = hVar1.m_code;
+    *(int *)key = hVar1.m_code;
     *in_R9 = (undefined4)local_28[0];
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  param_1[0] = '\0';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
-  return (hkResult)(int)param_1;
+  key[0] = '\0';
+  key[1] = '\x02';
+  key[2] = '\x04';
+  key[3] = -0x80;
+  return (hkResult)(int)key;
 }
 
 
 // 142C08860  hasAttribute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:458)
 
-hkBool __thiscall hkXmlStreamParser::hasAttribute(hkXmlStreamParser *this,char *param_1)
+hkBool __thiscall hkXmlStreamParser::hasAttribute(hkXmlStreamParser *this,char *key)
 
 {
   hkResult hVar1;
@@ -587,14 +586,14 @@ hkBool __thiscall hkXmlStreamParser::hasAttribute(hkXmlStreamParser *this,char *
   char local_res10 [24];
   
   hVar1 = getValue(this,local_res10,in_R8);
-  *param_1 = (byte)((uint)*(undefined4 *)CONCAT44(extraout_var,hVar1.m_code) >> 0x1f) ^ 1;
-  return (hkBool)(char)param_1;
+  *key = (byte)((uint)*(undefined4 *)CONCAT44(extraout_var,hVar1.m_code) >> 0x1f) ^ 1;
+  return (hkBool)(char)key;
 }
 
 
 // 142C08B50  parseReal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:464)
 
-hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *param_1,float *param_2)
+hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *subString,float *valueOut)
 
 {
   char cVar1;
@@ -605,10 +604,10 @@ hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *param_1,float *param
   int iVar6;
   double local_res8;
   
-  iVar6 = *(int *)&param_1->m_end - *(int *)&param_1->m_begin;
+  iVar6 = *(int *)&subString->m_end - *(int *)&subString->m_begin;
   if (0 < iVar6) {
-    if (*param_1->m_begin != 'x') {
-      hVar2 = hkFloatParseUtil::parseFloat(param_1,param_2);
+    if (*subString->m_begin != 'x') {
+      hVar2 = hkFloatParseUtil::parseFloat(subString,valueOut);
       return (hkResult)hVar2.m_code;
     }
     dVar4 = 0.0;
@@ -617,7 +616,7 @@ hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *param_1,float *param
       if (0 < iVar6 + -1) {
         lVar5 = 0;
         do {
-          cVar1 = param_1->m_begin[lVar5 + 1];
+          cVar1 = subString->m_begin[lVar5 + 1];
           if ((byte)(cVar1 - 0x30U) < 10) {
             iVar3 = cVar1 + -0x30;
           }
@@ -636,27 +635,27 @@ hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *param_1,float *param
         } while (lVar5 < iVar6 + -1);
       }
       if (iVar6 == 9) {
-        *param_2 = local_res8._0_4_;
+        *valueOut = local_res8._0_4_;
         return (hkResult)0;
       }
       if (iVar6 == 0x11) {
         if (local_res8 == 1.797e+308) {
-          *param_2 = 3.40282e+38;
+          *valueOut = 3.40282e+38;
           return (hkResult)0;
         }
         if (local_res8 == 2.2250738585072014e-308) {
-          *param_2 = 1.1754944e-38;
+          *valueOut = 1.1754944e-38;
           return (hkResult)0;
         }
         if (local_res8 == 2.220446049250313e-16) {
-          *param_2 = 1.1920929e-07;
+          *valueOut = 1.1920929e-07;
           return (hkResult)0;
         }
         if (local_res8 == 1.8446726e+150) {
-          *param_2 = 1.8446726e+19;
+          *valueOut = 1.8446726e+19;
           return (hkResult)0;
         }
-        *param_2 = (float)local_res8;
+        *valueOut = (float)local_res8;
       }
       return (hkResult)0;
     }
@@ -668,7 +667,7 @@ hkResult __cdecl hkXmlStreamParser::parseReal(hkStringView *param_1,float *param
 // 142C086D0  getRealAttribute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:544)
 
 hkResult __thiscall
-hkXmlStreamParser::getRealAttribute(hkXmlStreamParser *this,char *param_1,float *param_2)
+hkXmlStreamParser::getRealAttribute(hkXmlStreamParser *this,char *key,float *value)
 
 {
   hkResult hVar1;
@@ -679,26 +678,26 @@ hkXmlStreamParser::getRealAttribute(hkXmlStreamParser *this,char *param_1,float 
   
   local_18.m_begin = (char *)0x0;
   local_18.m_end = (char *)0x0;
-  hVar1 = getValue(this,local_28,(hkStringView *)param_2);
+  hVar1 = getValue(this,local_28,(hkStringView *)value);
   if (((-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) && (*local_18.m_begin == '\"')) &&
      (local_18.m_end[-1] == '\"')) {
     local_18.m_end = local_18.m_end + -1;
     local_18.m_begin = local_18.m_begin + 1;
     hVar1 = parseReal(&local_18,in_R9);
-    *(int *)param_1 = hVar1.m_code;
-    return (hkResult)(int)param_1;
+    *(int *)key = hVar1.m_code;
+    return (hkResult)(int)key;
   }
-  param_1[0] = '\0';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
-  return (hkResult)(int)param_1;
+  key[0] = '\0';
+  key[1] = '\x02';
+  key[2] = '\x04';
+  key[3] = -0x80;
+  return (hkResult)(int)key;
 }
 
 
 // 142C088A0  needsDecode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkxmlstreamparser.cpp:561)
 
-hkBool __cdecl hkXmlStreamParser::needsDecode(hkStringView *param_1)
+hkBool __cdecl hkXmlStreamParser::needsDecode(hkStringView *subString)
 
 {
   char *pcVar1;
@@ -707,14 +706,14 @@ hkBool __cdecl hkXmlStreamParser::needsDecode(hkStringView *param_1)
   pcVar1 = (char *)*in_RDX;
   while( true ) {
     if ((char *)in_RDX[1] <= pcVar1) {
-      *(undefined1 *)&param_1->m_begin = 0;
-      return (hkBool)(char)param_1;
+      *(undefined1 *)&subString->m_begin = 0;
+      return (hkBool)(char)subString;
     }
     if (*pcVar1 == '&') break;
     pcVar1 = pcVar1 + 1;
   }
-  *(undefined1 *)&param_1->m_begin = 1;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&subString->m_begin = 1;
+  return (hkBool)(char)subString;
 }
 
 
@@ -723,101 +722,101 @@ hkBool __cdecl hkXmlStreamParser::needsDecode(hkStringView *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkXmlStreamParser::decodeString(hkStringView *param_1,hkStringBuf *param_2)
+hkResult __cdecl hkXmlStreamParser::decodeString(hkStringView *subString,hkStringBuf *buf)
 
 {
   char *pcVar1;
   char *pcVar2;
-  char *pcVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  char *pcVar7;
-  int iVar8;
+  char *s;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  char *pcVar6;
+  int iVar7;
   undefined1 auStack_58 [30];
   char acStack_3a [18];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  hkStringBuf::clear(param_2);
-  pcVar2 = param_1->m_end;
-  pcVar3 = param_1->m_begin;
+  hkStringBuf::clear(buf);
+  pcVar2 = subString->m_end;
+  s = subString->m_begin;
 joined_r0x000142c080d9:
   do {
     while( true ) {
-      if (pcVar2 <= pcVar3) {
+      if (pcVar2 <= s) {
         return (hkResult)0;
       }
-      iVar8 = (int)pcVar3;
-      pcVar1 = pcVar3;
-      if (*pcVar3 == '&') break;
+      iVar7 = (int)s;
+      pcVar1 = s;
+      if (*s == '&') break;
       do {
         pcVar1 = pcVar1 + 1;
         if (pcVar2 <= pcVar1) break;
       } while (*pcVar1 != '&');
-      hkStringBuf::append(param_2,pcVar3,(int)pcVar1 - iVar8);
-      pcVar3 = pcVar1;
+      hkStringBuf::append(buf,s,(int)pcVar1 - iVar7);
+      s = pcVar1;
     }
-    iVar6 = (int)pcVar2 - iVar8;
-    if ((4 < iVar6) && (iVar4 = hkString::strNcmp(pcVar3 + 1,"amp;",4), iVar4 == 0)) {
-      hkStringBuf::append(param_2,"&",1);
-      pcVar3 = pcVar3 + 5;
+    iVar5 = (int)pcVar2 - iVar7;
+    if ((4 < iVar5) && (iVar3 = hkString::strNcmp(s + 1,"amp;",4), iVar3 == 0)) {
+      hkStringBuf::append(buf,"&",1);
+      s = s + 5;
       goto joined_r0x000142c080d9;
     }
-    if (iVar6 < 4) {
+    if (iVar5 < 4) {
 LAB_142c08198:
-      if (5 < iVar6) {
-        iVar4 = hkString::strNcmp(pcVar3 + 1,"quot;",5);
-        if (iVar4 == 0) {
-          hkStringBuf::append(param_2,"\"",1);
-          pcVar3 = pcVar3 + 6;
+      if (5 < iVar5) {
+        iVar3 = hkString::strNcmp(s + 1,"quot;",5);
+        if (iVar3 == 0) {
+          hkStringBuf::append(buf,"\"",1);
+          s = s + 6;
           goto joined_r0x000142c080d9;
         }
-        iVar4 = hkString::strNcmp(pcVar3 + 1,"apos;",5);
-        if (iVar4 == 0) {
-          hkStringBuf::append(param_2,"\'",1);
-          pcVar3 = pcVar3 + 6;
+        iVar3 = hkString::strNcmp(s + 1,"apos;",5);
+        if (iVar3 == 0) {
+          hkStringBuf::append(buf,"\'",1);
+          s = s + 6;
           goto joined_r0x000142c080d9;
         }
       }
-      if ((((pcVar3[1] == '#') && (pcVar1 = pcVar3 + 2, (byte)(pcVar3[2] - 0x30U) < 10)) &&
-          (3 < iVar6)) && (pcVar7 = pcVar1, pcVar1 < pcVar2)) {
-        while ((byte)(*pcVar7 - 0x30U) < 10) {
-          pcVar7 = pcVar7 + 1;
-          if (pcVar2 <= pcVar7) {
+      if ((((s[1] == '#') && (pcVar1 = s + 2, (byte)(s[2] - 0x30U) < 10)) && (3 < iVar5)) &&
+         (pcVar6 = pcVar1, pcVar1 < pcVar2)) {
+        while ((byte)(*pcVar6 - 0x30U) < 10) {
+          pcVar6 = pcVar6 + 1;
+          if (pcVar2 <= pcVar6) {
             return (hkResult)-0x7ffbfe00;
           }
         }
-        if (((pcVar7 < pcVar2) && (*pcVar7 == ';')) && (iVar8 = (int)pcVar7 - iVar8, iVar8 < 0x11))
+        if (((pcVar6 < pcVar2) && (*pcVar6 == ';')) && (iVar7 = (int)pcVar6 - iVar7, iVar7 < 0x11))
         {
-          hkString::strNcpy(acStack_3a + 2,0x10,pcVar1,iVar8 + -2);
-          if ((char *)0xf < pcVar7 + (-2 - (longlong)pcVar3)) {
+          hkString::strNcpy(acStack_3a + 2,0x10,pcVar1,iVar7 + -2);
+          if ((char *)0xf < pcVar6 + (-2 - (longlong)s)) {
                     /* WARNING: Subroutine does not return */
             __report_rangecheckfailure();
           }
-          acStack_3a[(longlong)(pcVar7 + (-2 - (longlong)pcVar3) + 2)] = '\0';
-          uVar5 = hkString::atoi(acStack_3a + 2,0);
-          if (uVar5 < 0x100) {
-            acStack_3a[2] = (char)uVar5;
+          acStack_3a[(longlong)(pcVar6 + (-2 - (longlong)s) + 2)] = '\0';
+          uVar4 = hkString::atoi(acStack_3a + 2,0);
+          if (uVar4 < 0x100) {
+            acStack_3a[2] = (char)uVar4;
             acStack_3a[3] = 0;
-            hkStringBuf::append(param_2,acStack_3a + 2,-1);
-            pcVar3 = pcVar7 + 1;
+            hkStringBuf::append(buf,acStack_3a + 2,-1);
+            s = pcVar6 + 1;
             goto joined_r0x000142c080d9;
           }
         }
       }
       return (hkResult)-0x7ffbfe00;
     }
-    iVar4 = hkString::strNcmp(pcVar3 + 1,"lt;",3);
-    if (iVar4 == 0) {
-      hkStringBuf::append(param_2,"<",1);
-      pcVar3 = pcVar3 + 4;
+    iVar3 = hkString::strNcmp(s + 1,"lt;",3);
+    if (iVar3 == 0) {
+      hkStringBuf::append(buf,"<",1);
+      s = s + 4;
     }
     else {
-      iVar4 = hkString::strNcmp(pcVar3 + 1,"gt;",3);
-      if (iVar4 != 0) goto LAB_142c08198;
-      hkStringBuf::append(param_2,">",1);
-      pcVar3 = pcVar3 + 4;
+      iVar3 = hkString::strNcmp(s + 1,"gt;",3);
+      if (iVar3 != 0) goto LAB_142c08198;
+      hkStringBuf::append(buf,">",1);
+      s = s + 4;
     }
   } while( true );
 }

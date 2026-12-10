@@ -30,8 +30,8 @@ void __cdecl LUI_DataBinding_UpdatePlayerCard(void)
   ushort uVar3;
   int iVar4;
   PlayerCardCache PVar5;
-  char *pcVar6;
-  LocalClientNum_t LVar7;
+  char *name;
+  LocalClientNum_t localClientNum;
   undefined1 auStack_b1a8 [32];
   XUID local_b178 [2];
   PlayerProfileData local_b168;
@@ -41,16 +41,16 @@ void __cdecl LUI_DataBinding_UpdatePlayerCard(void)
   
   uStack_10 = 0x14260d07c;
   local_18 = __security_cookie ^ (ulonglong)auStack_b1a8;
-  LVar7 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_IsLocalClientActive(LVar7);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) {
-      iVar4 = CL_Mgr_GetControllerFromClient(LVar7);
+      iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar1 = Live_IsUserSignedInToDemonware(iVar4);
       if (bVar1) {
         Live_GetXuid((int)local_b178);
-        pcVar6 = Live_GetLocalClientName(iVar4);
-        bVar1 = PlayercardCache_GetPlayercard(local_b178[0],pcVar6,&local_b168);
+        name = Live_GetLocalClientName(iVar4);
+        bVar1 = PlayercardCache_GetPlayercard(local_b178[0],name,&local_b168);
         if (bVar1) {
           uVar2 = LUI_Model_GetModelForController(iVar4);
           uVar2 = LUI_Model_CreateModelFromPath
@@ -79,9 +79,9 @@ void __cdecl LUI_DataBinding_UpdatePlayerCard(void)
             Com_PlayerUtils_ColorizeClanTag
                       (local_b168.clanAbbrev,local_b168.clanTagType,local_a8,0x10,'7');
             Com_sprintf(local_a8 + 0x10,0x80,"[%s]%s");
-            pcVar6 = local_a8 + 0x10;
+            name = local_a8 + 0x10;
           }
-          LUI_Model_SetString(uVar3,pcVar6);
+          LUI_Model_SetString(uVar3,name);
           PVar5 = PlayerCardData_GetCacheLocation();
           uVar3 = LUI_Model_CreateModelFromPath(uVar2,"customEmblemEquipped");
           LUI_Model_SetBool(uVar3,false);
@@ -103,8 +103,8 @@ void __cdecl LUI_DataBinding_UpdatePlayerCard(void)
         }
       }
     }
-    LVar7 = LVar7 + LOCAL_CLIENT_1;
-  } while ((int)LVar7 < 2);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -125,10 +125,10 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_PrimaryPlayerName__(voi
 
 // 14260D340  s_LUI_DataBinding_Get_PrimaryPlayerName  (lui/lui_databinding_frontend.cpp:121)
 
-bool __cdecl s_LUI_DataBinding_Get_PrimaryPlayerName(ulong64 param_1,char *param_2)
+bool __cdecl s_LUI_DataBinding_Get_PrimaryPlayerName(ulong64 outStringSize,char *outString)
 
 {
-  Live_GetPrimaryGamertagToDisplay(param_2,(int)param_1);
+  Live_GetPrimaryGamertagToDisplay(outString,(int)outStringSize);
   return true;
 }
 
@@ -210,17 +210,17 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_buildAndServerNumbers__
 
 // 14260D400  s_LUI_DataBinding_Get_buildAndServerNumbers  (lui/lui_databinding_frontend.cpp:144)
 
-bool __cdecl s_LUI_DataBinding_Get_buildAndServerNumbers(ulong64 param_1,char *param_2)
+bool __cdecl s_LUI_DataBinding_Get_buildAndServerNumbers(ulong64 outStringSize,char *outString)
 
 {
   Online_PatchStreamer *this;
-  char *pcVar1;
+  char *src;
   
   this = Online_PatchStreamer::GetInstance();
   Online_PatchStreamer::GetPatchManifestVersion(this,CCS_PATCH);
   getBuildNumberAsInt();
-  pcVar1 = va("%s.%i [%i:%i+%i] %s");
-  Core_strcpy(param_2,param_1,pcVar1);
+  src = va("%s.%i [%i:%i+%i] %s");
+  Core_strcpy(outString,outStringSize,src);
   return true;
 }
 
@@ -229,38 +229,38 @@ bool __cdecl s_LUI_DataBinding_Get_buildAndServerNumbers(ulong64 param_1,char *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Frontend_UpdateSocialRequests(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Frontend_UpdateSocialRequests(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
   ushort uVar2;
-  int iVar3;
-  uint uVar4;
-  uint uVar5;
+  int controllerIndex;
+  uint newValue;
+  uint newValue_00;
   Online_Friends *this;
   Online_InvitationManager *this_00;
   OnlineClansManager *this_01;
   uint local_res10 [2];
   DWFriend *local_res18 [2];
   
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
   uVar1 = LUI_Model_GetGlobalModel();
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.social");
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"friendRequestCount");
   local_res10[0] = 0;
   this = Online_Friends::GetInstance();
-  Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar3,local_res18,local_res10);
+  Online_Friends::Crossplay_GetIncomingFriendRequests(this,controllerIndex,local_res18,local_res10);
   LUI_Model_SetInt(uVar2,local_res10[0]);
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"partyInvitationCount");
   this_00 = Online_InvitationManager::GetInstance();
-  uVar4 = Online_InvitationManager::GetInviteCount(this_00,INVITE_ALL);
-  LUI_Model_SetInt(uVar2,uVar4);
+  newValue = Online_InvitationManager::GetInviteCount(this_00,INVITE_ALL);
+  LUI_Model_SetInt(uVar2,newValue);
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"regimentInvitationCount");
   this_01 = OnlineClansManager::GetInstance();
-  uVar5 = OnlineClansManager::GetClanInviteCount(this_01,iVar3);
-  LUI_Model_SetInt(uVar2,uVar5);
+  newValue_00 = OnlineClansManager::GetClanInviteCount(this_01,controllerIndex);
+  LUI_Model_SetInt(uVar2,newValue_00);
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"allRequestCount");
-  LUI_Model_SetInt(uVar1,uVar5 + uVar4 + local_res10[0]);
+  LUI_Model_SetInt(uVar1,newValue_00 + newValue + local_res10[0]);
   return;
 }
 
@@ -269,14 +269,14 @@ void __cdecl LUI_DataBinding_Frontend_UpdateSocialRequests(LocalClientNum_t para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Frontend_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Frontend_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
   ushort uVar2;
-  int iVar3;
-  uint uVar4;
-  uint uVar5;
+  int controllerIndex;
+  uint newValue;
+  uint newValue_00;
   Online_Friends *this;
   Online_InvitationManager *this_00;
   OnlineClansManager *this_01;
@@ -289,24 +289,24 @@ void __cdecl LUI_DataBinding_Frontend_FrameUpdate(LocalClientNum_t param_1)
   LUIBinding::PushBool(&s_LUI_DataBinding_ShowBuildNumber);
   LUIBinding::PushString(&s_LUI_DataBinding_buildAndServerNumbers);
   LUI_DataBinding_UpdatePlayerCard();
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
   uVar1 = LUI_Model_GetGlobalModel();
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.social");
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"friendRequestCount");
   local_res10[0] = 0;
   this = Online_Friends::GetInstance();
-  Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar3,local_res18,local_res10);
+  Online_Friends::Crossplay_GetIncomingFriendRequests(this,controllerIndex,local_res18,local_res10);
   LUI_Model_SetInt(uVar2,local_res10[0]);
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"partyInvitationCount");
   this_00 = Online_InvitationManager::GetInstance();
-  uVar4 = Online_InvitationManager::GetInviteCount(this_00,INVITE_ALL);
-  LUI_Model_SetInt(uVar2,uVar4);
+  newValue = Online_InvitationManager::GetInviteCount(this_00,INVITE_ALL);
+  LUI_Model_SetInt(uVar2,newValue);
   uVar2 = LUI_Model_CreateModelFromPath(uVar1,"regimentInvitationCount");
   this_01 = OnlineClansManager::GetInstance();
-  uVar5 = OnlineClansManager::GetClanInviteCount(this_01,iVar3);
-  LUI_Model_SetInt(uVar2,uVar5);
+  newValue_00 = OnlineClansManager::GetClanInviteCount(this_01,controllerIndex);
+  LUI_Model_SetInt(uVar2,newValue_00);
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"allRequestCount");
-  LUI_Model_SetInt(uVar1,uVar5 + uVar4 + local_res10[0]);
+  LUI_Model_SetInt(uVar1,newValue_00 + newValue + local_res10[0]);
   Sys_ProfEndNamedEvent();
   return;
 }

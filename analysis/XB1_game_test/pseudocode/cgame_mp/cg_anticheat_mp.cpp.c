@@ -17,10 +17,10 @@
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __thiscall CgGlobalsMP::GetCharacterInfo(CgGlobalsMP *this,int param_1)
+characterInfo_t * __thiscall CgGlobalsMP::GetCharacterInfo(CgGlobalsMP *this,int characterIndex)
 
 {
-  if (this->m_characterInfoCount <= (uint)param_1) {
+  if (this->m_characterInfoCount <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0x13
                        ,ASSERT_TYPE_ASSERT,
@@ -29,7 +29,7 @@ characterInfo_t * __thiscall CgGlobalsMP::GetCharacterInfo(CgGlobalsMP *this,int
                        "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_characterInfo + param_1;
+  return this->m_characterInfo + characterIndex;
 }
 
 
@@ -54,13 +54,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_AntiCheatMP_CollectionEnabled(LocalClientNum_t param_1)
+bool __cdecl CG_AntiCheatMP_CollectionEnabled(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_cg_anticheat_dataCollectionEnabled;
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     if (DVARBOOL_cg_anticheat_dataCollectionEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -82,10 +82,11 @@ bool __cdecl CG_AntiCheatMP_CollectionEnabled(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgClientAntiCheatData * __cdecl CG_AntiCheatMP_GetInitializedClientData(LocalClientNum_t param_1)
+CgClientAntiCheatData * __cdecl
+CG_AntiCheatMP_GetInitializedClientData(LocalClientNum_t localClientNum)
 
 {
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,
@@ -114,10 +115,10 @@ CgClientAntiCheatData * __cdecl CG_AntiCheatMP_GetInitializedClientData(LocalCli
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgClientAntiCheatMP_RecordTargetDeltasQueue * __cdecl
-CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(LocalClientNum_t param_1)
+CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(LocalClientNum_t localClientNum)
 
 {
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x99,
                        ASSERT_TYPE_ASSERT,
@@ -146,7 +147,7 @@ CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(LocalClientNum_t localClientNum)
 
 {
   CgClientAntiCheatMP_RecordTargetDeltasQueue *pCVar1;
@@ -156,7 +157,7 @@ void __cdecl CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(LocalClientNum_
   undefined1 local_2c;
   undefined1 local_1c [20];
   
-  pCVar1 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(param_1);
+  pCVar1 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(localClientNum);
   if (((ulonglong)&pCVar1->pendingCount & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
@@ -166,7 +167,7 @@ void __cdecl CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(LocalClientNum_
   if (0 < pCVar1->pendingCount) {
     DebugWipe(&local_30,0x20);
     local_2c = 1;
-    local_30 = param_1;
+    local_30 = localClientNum;
     Sys_AddWorkerCmd(WRKCMD_CG_CLIENT_ANTICHEAT_CALCULATE_TARGET_DELTAS,&local_30);
     puVar3 = local_1c;
     for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
@@ -199,7 +200,7 @@ void __cdecl CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(LocalClientNum_
 
 void __cdecl
 CG_ClientAntiCheatMP_LogViewValues
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+          (LocalClientNum_t localClientNum,vec3_t *viewAngles,vec3_t *viewOrigin,int time)
 
 {
   long *plVar1;
@@ -219,7 +220,7 @@ CG_ClientAntiCheatMP_LogViewValues
   float local_38;
   float local_34;
   
-  bVar3 = CG_AntiCheatMP_CollectionEnabled(param_1);
+  bVar3 = CG_AntiCheatMP_CollectionEnabled(localClientNum);
   if (bVar3) {
     bVar3 = Sys_IsMainThread();
     if (!bVar3) {
@@ -235,7 +236,7 @@ CG_ClientAntiCheatMP_LogViewValues
                          "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_CG_CLIENT_ANTICHEAT_CALCULATE_TARGET_DELTAS ))"
                          ,"%s");
     }
-    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     if (pCVar4 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0xbc,
@@ -245,8 +246,8 @@ CG_ClientAntiCheatMP_LogViewValues
             TestFlagStrict((void *)((longlong)&pCVar4->_padding_ + 4),SPECTATE);
     if ((((bVar3) || (*(int *)((longlong)&pCVar4->_padding_ + 4) != (int)pCVar4->_padding_)) ||
         (*(int *)((longlong)&pCVar4->_padding_ + 4) != 0)) &&
-       (bVar3 = CG_AntiCheatMP_CollectionEnabled(param_1), bVar3)) {
-      pCVar5 = CG_AntiCheatMP_GetInitializedClientData(param_1);
+       (bVar3 = CG_AntiCheatMP_CollectionEnabled(localClientNum), bVar3)) {
+      pCVar5 = CG_AntiCheatMP_GetInitializedClientData(localClientNum);
       plVar1 = &pCVar5->deltaDeltasDebugLock;
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -289,9 +290,9 @@ CG_ClientAntiCheatMP_LogViewValues
                            "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                            ,"%s");
       }
-      CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(param_1);
+      CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(localClientNum);
     }
-    pCVar5 = CG_AntiCheatMP_GetInitializedClientData(param_1);
+    pCVar5 = CG_AntiCheatMP_GetInitializedClientData(localClientNum);
     plVar1 = &pCVar5->deltaDeltasDebugLock;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -312,12 +313,12 @@ CG_ClientAntiCheatMP_LogViewValues
                          "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 1, 0 ) == 0)"
                          ,"%s");
     }
-    local_40 = param_4 - pCVar5->lastRecordedAnglesTime;
+    local_40 = time - pCVar5->lastRecordedAnglesTime;
     if ((pCVar5->lastRecordedAnglesTime < 0) || (400 < local_40)) {
       pCVar5->nextAimTrackingRecordIsTimeJump = true;
-      pCVar5->lastRecordedAnglesTime = param_4;
-      pCVar5->lastRecordedPitch = param_2->v[0];
-      pCVar5->lastRecordedYaw = param_2->v[1];
+      pCVar5->lastRecordedAnglesTime = time;
+      pCVar5->lastRecordedPitch = viewAngles->v[0];
+      pCVar5->lastRecordedYaw = viewAngles->v[1];
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -338,7 +339,7 @@ CG_ClientAntiCheatMP_LogViewValues
                            "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                            ,"%s");
       }
-      CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(param_1);
+      CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(localClientNum);
     }
     else if (local_40 < 0x10) {
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -367,14 +368,14 @@ CG_ClientAntiCheatMP_LogViewValues
       local_4b = pCVar5->nextAimTrackingRecordIsTimeJump;
       local_48 = pCVar5->lastRecordedPitch;
       local_44 = pCVar5->lastRecordedYaw;
-      local_3c = param_3->v[0];
-      local_38 = param_3->v[1];
-      local_34 = param_3->v[2];
+      local_3c = viewOrigin->v[0];
+      local_38 = viewOrigin->v[1];
+      local_34 = viewOrigin->v[2];
       pCVar5->nextAimTrackingRecordIsTimeJump = false;
-      pCVar5->lastRecordedAnglesTime = param_4;
-      pCVar5->lastRecordedPitch = param_2->v[0];
-      pCVar5->lastRecordedYaw = param_2->v[1];
-      local_50 = param_1;
+      pCVar5->lastRecordedAnglesTime = time;
+      pCVar5->lastRecordedPitch = viewAngles->v[0];
+      pCVar5->lastRecordedYaw = viewAngles->v[1];
+      local_50 = localClientNum;
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -411,7 +412,7 @@ CG_ClientAntiCheatMP_LogViewValues
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_ResetLastRecordedViewValues(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_ResetLastRecordedViewValues(LocalClientNum_t localClientNum)
 
 {
   long *plVar1;
@@ -419,9 +420,9 @@ void __cdecl CG_ClientAntiCheatMP_ResetLastRecordedViewValues(LocalClientNum_t p
   bool bVar3;
   CgClientAntiCheatData *pCVar4;
   
-  bVar3 = CG_AntiCheatMP_CollectionEnabled(param_1);
+  bVar3 = CG_AntiCheatMP_CollectionEnabled(localClientNum);
   if (bVar3) {
-    pCVar4 = CG_AntiCheatMP_GetInitializedClientData(param_1);
+    pCVar4 = CG_AntiCheatMP_GetInitializedClientData(localClientNum);
     plVar1 = &pCVar4->deltaDeltasDebugLock;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -462,7 +463,7 @@ void __cdecl CG_ClientAntiCheatMP_ResetLastRecordedViewValues(LocalClientNum_t p
                          "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                          ,"%s");
     }
-    CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(param_1);
+    CG_ClientAntiCheatMP_LogViewValues_QueueDLogOnlyCmd(localClientNum);
   }
   return;
 }
@@ -472,22 +473,22 @@ void __cdecl CG_ClientAntiCheatMP_ResetLastRecordedViewValues(LocalClientNum_t p
 
 void __cdecl
 CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize
-          (CgClientAntiCheatMP_RecordTargetDeltasQueue *param_1)
+          (CgClientAntiCheatMP_RecordTargetDeltasQueue *r_queue)
 
 {
   int iVar1;
   long *plVar2;
   
-  if (0x1f < param_1->readIndex) {
+  if (0x1f < r_queue->readIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( r_queue.readIndex ) < (unsigned)( ( sizeof( *array_counter( r_queue.data ) ) + 0 ) )"
                        ,"r_queue.readIndex doesn\'t index r_queue.data\n\t%i not in [0, %i)");
   }
-  param_1->data[param_1->readIndex].inUse = false;
-  param_1->readIndex = param_1->readIndex + 1 & 0x1f;
-  plVar2 = &param_1->pendingCount;
+  r_queue->data[r_queue->readIndex].inUse = false;
+  r_queue->readIndex = r_queue->readIndex + 1 & 0x1f;
+  plVar2 = &r_queue->pendingCount;
   if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
@@ -516,7 +517,8 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAntiCheatData *param_2)
+CG_ClientAntiCheatMP_DLogRecordTargetDeltas
+          (LocalClientNum_t localClientNum,CgClientAntiCheatData *r_data)
 
 {
   long *plVar1;
@@ -525,19 +527,19 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
   undefined1 auVar4 [16];
   bool bVar5;
   bool bVar6;
-  CgClientAntiCheatMP_RecordTargetDeltasQueue *pCVar7;
-  ulong64 uVar8;
-  byte bVar9;
+  CgClientAntiCheatMP_RecordTargetDeltasQueue *r_queue;
+  ulong64 userId;
+  byte bVar7;
+  int iVar8;
+  ulonglong uVar9;
   int iVar10;
-  ulonglong uVar11;
-  int iVar12;
-  longlong lVar13;
-  char *pcVar14;
-  long *plVar15;
-  int iVar16;
-  uint uVar17;
-  longlong *plVar18;
-  float fVar19;
+  longlong lVar11;
+  char *fmt;
+  long *plVar12;
+  int value;
+  uint uVar13;
+  longlong *plVar14;
+  float fVar15;
   undefined1 auStackY_e28 [32];
   longlong local_de0;
   DLogContext local_da8;
@@ -547,47 +549,47 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e28;
-  pCVar7 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(param_1);
-  plVar15 = &pCVar7->singleReaderLock;
-  if (((ulonglong)plVar15 & 3) != 0) {
+  r_queue = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(localClientNum);
+  plVar12 = &r_queue->singleReaderLock;
+  if (((ulonglong)plVar12 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  iVar10 = *plVar15;
-  if (iVar10 == 0) {
-    *plVar15 = 1;
+  iVar8 = *plVar12;
+  if (iVar8 == 0) {
+    *plVar12 = 1;
   }
   UNLOCK();
-  if (iVar10 != 0) {
+  if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedCompareExchange( &r_queue.singleReaderLock, 1, 0 ) == 0)",
                        "%s");
   }
-  if (((ulonglong)&pCVar7->pendingCount & 3) != 0) {
+  if (((ulonglong)&r_queue->pendingCount & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  if (pCVar7->pendingCount == 0) {
-    if (((ulonglong)plVar15 & 3) != 0) {
+  if (r_queue->pendingCount == 0) {
+    if (((ulonglong)plVar12 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar10 = *plVar15;
-    if (iVar10 == 1) {
-      *plVar15 = 0;
+    iVar8 = *plVar12;
+    if (iVar8 == 1) {
+      *plVar12 = 0;
     }
     UNLOCK();
-    if (iVar10 == 1) {
+    if (iVar8 == 1) {
       return false;
     }
                     /* WARNING: Subroutine does not return */
@@ -596,20 +598,20 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                        "(Sys_InterlockedCompareExchange( &r_queue.singleReaderLock, 0, 1 ) == 1)",
                        "%s");
   }
-  if (0x1f < pCVar7->readIndex) {
+  if (0x1f < r_queue->readIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x122,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( r_queue.readIndex ) < (unsigned)( ( sizeof( *array_counter( r_queue.data ) ) + 0 ) )"
                        ,"r_queue.readIndex doesn\'t index r_queue.data\n\t%i not in [0, %i)");
   }
-  uVar2 = pCVar7->readIndex;
-  if (pCVar7->data[uVar2].inUse == false) {
+  uVar2 = r_queue->readIndex;
+  if (r_queue->data[uVar2].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(cmdData->inUse)","%s");
   }
-  plVar1 = &param_2->deltaDeltasDebugLock;
+  plVar1 = &r_data->deltaDeltasDebugLock;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -617,21 +619,21 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                        "( target ) = %p");
   }
   LOCK();
-  iVar10 = *plVar1;
-  if (iVar10 == 0) {
+  iVar8 = *plVar1;
+  if (iVar8 == 0) {
     *plVar1 = 1;
   }
   UNLOCK();
-  if (iVar10 != 0) {
+  if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 1, 0 ) == 0)"
                        ,"%s");
   }
-  if (param_2->nextAimTrackingIndex == 0) {
+  if (r_data->nextAimTrackingIndex == 0) {
     Com_PrintWarning(0xf,"No delta delta data. Dropping requested dlog record.\n");
-    CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(pCVar7);
+    CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(r_queue);
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -639,31 +641,31 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar10 = *plVar1;
-    if (iVar10 == 1) {
+    iVar8 = *plVar1;
+    if (iVar8 == 1) {
       *plVar1 = 0;
     }
     UNLOCK();
-    if (iVar10 != 1) {
+    if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x12e
                          ,ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                          ,"%s");
     }
-    if (((ulonglong)plVar15 & 3) != 0) {
+    if (((ulonglong)plVar12 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar10 = *plVar15;
-    if (iVar10 == 1) {
-      *plVar15 = 0;
+    iVar8 = *plVar12;
+    if (iVar8 == 1) {
+      *plVar12 = 0;
     }
     UNLOCK();
-    if (iVar10 == 1) {
+    if (iVar8 == 1) {
       return false;
     }
                     /* WARNING: Subroutine does not return */
@@ -672,11 +674,11 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                        "(Sys_InterlockedCompareExchange( &r_queue.singleReaderLock, 0, 1 ) == 1)",
                        "%s");
   }
-  if (param_2->maxClientCount <= (uint)pCVar7->data[uVar2].otherClientNum) {
+  if (r_data->maxClientCount <= (uint)r_queue->data[uVar2].otherClientNum) {
     Com_PrintWarning(0xf,
                      "ClientNum %i is beyond the delta delta max client count. Dropping requested dlog record.\n"
                     );
-    CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(pCVar7);
+    CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(r_queue);
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -684,31 +686,31 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar10 = *plVar1;
-    if (iVar10 == 1) {
+    iVar8 = *plVar1;
+    if (iVar8 == 1) {
       *plVar1 = 0;
     }
     UNLOCK();
-    if (iVar10 != 1) {
+    if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x139
                          ,ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                          ,"%s");
     }
-    if (((ulonglong)plVar15 & 3) != 0) {
+    if (((ulonglong)plVar12 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar10 = *plVar15;
-    if (iVar10 == 1) {
-      *plVar15 = 0;
+    iVar8 = *plVar12;
+    if (iVar8 == 1) {
+      *plVar12 = 0;
     }
     UNLOCK();
-    if (iVar10 != 1) {
+    if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x13a
                          ,ASSERT_TYPE_ASSERT,
@@ -718,28 +720,28 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
     return true;
   }
   Sys_ProfBeginNamedEvent(0xff008080,"CG_ClientAntiCheatMP_DLogRecordTargetDeltas");
-  uVar17 = 0x7f;
-  iVar16 = 0;
+  uVar13 = 0x7f;
+  value = 0;
   bVar5 = false;
-  iVar10 = param_2->nextAimTrackingIndex + -200;
-  iVar12 = 0;
-  if (0 < iVar10) {
-    iVar12 = iVar10;
+  iVar8 = r_data->nextAimTrackingIndex + -200;
+  iVar10 = 0;
+  if (0 < iVar8) {
+    iVar10 = iVar8;
   }
-  iVar10 = param_2->nextAimTrackingIndex + -1;
-  if (iVar12 <= iVar10) {
+  iVar8 = r_data->nextAimTrackingIndex + -1;
+  if (iVar10 <= iVar8) {
     local_de0 = 0x7f;
-    uVar17 = 0x7f;
+    uVar13 = 0x7f;
     do {
-      if ((int)uVar17 < 0) break;
-      uVar11 = (ulonglong)iVar10;
+      if ((int)uVar13 < 0) break;
+      uVar9 = (ulonglong)iVar8;
       auVar4._8_8_ = 0;
-      auVar4._0_8_ = uVar11;
-      lVar13 = SUB168(ZEXT816(0x49539e3b2d066ea3) * auVar4,8);
-      plVar18 = (longlong *)
-                (((uVar11 + ((uVar11 - lVar13 >> 1) + lVar13 >> 7) * -199) * 3 + 6) * 0x10 +
-                (longlong)param_2);
-      if (pCVar7->data[uVar2].endTime + 0xf < *(int *)((longlong)plVar18 + 0x24)) {
+      auVar4._0_8_ = uVar9;
+      lVar11 = SUB168(ZEXT816(0x49539e3b2d066ea3) * auVar4,8);
+      plVar14 = (longlong *)
+                (((uVar9 + ((uVar9 - lVar11 >> 1) + lVar11 >> 7) * -199) * 3 + 6) * 0x10 +
+                (longlong)r_data);
+      if (r_queue->data[uVar2].endTime + 0xf < *(int *)((longlong)plVar14 + 0x24)) {
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",
@@ -747,27 +749,27 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
         }
       }
       else {
-        uVar3 = pCVar7->data[uVar2].otherClientNum;
+        uVar3 = r_queue->data[uVar2].otherClientNum;
         if (0xdf < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)((longlong)plVar18 + (ulonglong)(uVar3 >> 5) * 4 + 8) &
+        if ((*(uint *)((longlong)plVar14 + (ulonglong)(uVar3 >> 5) * 4 + 8) &
             0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) {
           if (bVar5) {
-            if (*(int *)((longlong)plVar18 + 0x24) <= pCVar7->data[uVar2].endTime + -0xf) break;
+            if (*(int *)((longlong)plVar14 + 0x24) <= r_queue->data[uVar2].endTime + -0xf) break;
             bVar5 = false;
-            iVar16 = 0;
-            uVar17 = 0x7f;
+            value = 0;
+            uVar13 = 0x7f;
             local_de0 = 0x7f;
           }
         }
         else {
           bVar5 = true;
-          iVar16 = pCVar7->data[uVar2].endTime - *(int *)((longlong)plVar18 + 0x24);
-          if (0x7f < uVar17) {
+          value = r_queue->data[uVar2].endTime - *(int *)((longlong)plVar14 + 0x24);
+          if (0x7f < uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp"
                                ,0x15e,ASSERT_TYPE_ASSERT,
@@ -775,31 +777,31 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                                ,"outArrayIndex doesn\'t index deltaDeltaPitch\n\t%i not in [0, %i)")
             ;
           }
-          fVar19 = FloatFromHalf(*(ushort *)
-                                  (*plVar18 + (longlong)pCVar7->data[uVar2].otherClientNum * 4));
-          afStack_c48[local_de0] = fVar19;
-          fVar19 = FloatFromHalf(*(ushort *)
-                                  (*plVar18 + 2 + (longlong)pCVar7->data[uVar2].otherClientNum * 4))
-          ;
-          local_a48[local_de0] = fVar19;
-          uVar17 = uVar17 - 1;
+          fVar15 = FloatFromHalf(*(ushort *)
+                                  (*plVar14 + (longlong)r_queue->data[uVar2].otherClientNum * 4));
+          afStack_c48[local_de0] = fVar15;
+          fVar15 = FloatFromHalf(*(ushort *)
+                                  (*plVar14 + 2 + (longlong)r_queue->data[uVar2].otherClientNum * 4)
+                                );
+          local_a48[local_de0] = fVar15;
+          uVar13 = uVar13 - 1;
           local_de0 = local_de0 + -1;
-          if (*(char *)((longlong)plVar18 + 0x29) == '\0') {
-            if (1999 < iVar16) break;
+          if (*(char *)((longlong)plVar14 + 0x29) == '\0') {
+            if (1999 < value) break;
           }
           else {
-            if (*(int *)((longlong)plVar18 + 0x24) <= pCVar7->data[uVar2].endTime + -0xf) break;
+            if (*(int *)((longlong)plVar14 + 0x24) <= r_queue->data[uVar2].endTime + -0xf) break;
             bVar5 = false;
-            iVar16 = 0;
-            uVar17 = 0x7f;
+            value = 0;
+            uVar13 = 0x7f;
             local_de0 = 0x7f;
           }
         }
       }
-      iVar10 = iVar10 + -1;
-    } while (iVar12 <= iVar10);
+      iVar8 = iVar8 + -1;
+    } while (iVar10 <= iVar8);
   }
-  plVar15 = &pCVar7->singleReaderLock;
+  plVar12 = &r_queue->singleReaderLock;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -807,77 +809,77 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LocalClientNum_t param_1,CgClientAnt
                        "( target ) = %p");
   }
   LOCK();
-  iVar10 = *plVar1;
-  if (iVar10 == 1) {
+  iVar8 = *plVar1;
+  if (iVar8 == 1) {
     *plVar1 = 0;
   }
   UNLOCK();
-  if (iVar10 != 1) {
+  if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 0, 1 ) == 1)"
                        ,"%s");
   }
-  CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(pCVar7);
-  if (((ulonglong)plVar15 & 3) != 0) {
+  CG_ClientAntiCheatMP_DLogRecordTargetDeltas_Finalize(r_queue);
+  if (((ulonglong)plVar12 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  iVar10 = *plVar15;
-  if (iVar10 == 1) {
-    *plVar15 = 0;
+  iVar8 = *plVar12;
+  if (iVar8 == 1) {
+    *plVar12 = 0;
   }
   UNLOCK();
-  if (iVar10 != 1) {
+  if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",400,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedCompareExchange( &r_queue.singleReaderLock, 0, 1 ) == 1)",
                        "%s");
   }
-  uVar17 = uVar17 + 1;
-  if (uVar17 < 0x80) {
-    iVar10 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar8 = DLog_GetUserId(iVar10);
-    bVar5 = DLog_CreateContext(&local_da8,uVar8,local_848,0x800);
-    iVar10 = pCVar7->data[uVar2].eventNum;
+  uVar13 = uVar13 + 1;
+  if (uVar13 < 0x80) {
+    iVar8 = CL_Mgr_GetControllerFromClient(localClientNum);
+    userId = DLog_GetUserId(iVar8);
+    bVar5 = DLog_CreateContext(&local_da8,userId,local_848,0x800);
+    iVar8 = r_queue->data[uVar2].eventNum;
     bVar6 = DLog_IsActive();
     if (bVar6) {
       bVar6 = DLog_BeginEvent(&local_da8,"client_delta_delta_samples");
       local_da8.autoEndEvent = true;
-      if (((!bVar6) || (bVar6 = DLog_Int32(&local_da8,"event_index",iVar10), !bVar6)) ||
-         (bVar6 = DLog_Int32(&local_da8,"window",iVar16), !bVar6)) goto LAB_14040322e;
-      bVar6 = DLog_Float32Array(&local_da8,"delta_delta_0",afStack_c48 + (int)uVar17,0x80 - uVar17);
+      if (((!bVar6) || (bVar6 = DLog_Int32(&local_da8,"event_index",iVar8), !bVar6)) ||
+         (bVar6 = DLog_Int32(&local_da8,"window",value), !bVar6)) goto LAB_14040322e;
+      bVar6 = DLog_Float32Array(&local_da8,"delta_delta_0",afStack_c48 + (int)uVar13,0x80 - uVar13);
       if ((!bVar6) ||
-         (bVar6 = DLog_Float32Array(&local_da8,"delta_delta_1",local_a48 + (int)uVar17,0x80 - uVar17
+         (bVar6 = DLog_Float32Array(&local_da8,"delta_delta_1",local_a48 + (int)uVar13,0x80 - uVar13
                                    ), !bVar6)) goto LAB_14040322e;
-      bVar9 = 1;
+      bVar7 = 1;
     }
     else {
       local_da8.error = DLOG_ERROR_NOT_ACTIVE;
 LAB_14040322e:
-      bVar9 = 0;
+      bVar7 = 0;
     }
-    if (((bVar5 & bVar9) != 0) && (bVar5 = DLog_RecordContext(&local_da8), bVar5)) {
+    if (((bVar5 & bVar7) != 0) && (bVar5 = DLog_RecordContext(&local_da8), bVar5)) {
       Com_Printf(0xf,
                  "Sent delta delta dlog event for eventIndex %i, otherClientNum %i, and eventTime %i\n"
                 );
       goto LAB_140403350;
     }
-    pcVar14 = 
+    fmt = 
     "Failed to send delta delta dlog event for eventIndex %i, otherClientNum %i, and eventTime %i. See log for details.\n"
     ;
   }
   else {
-    pcVar14 = 
+    fmt = 
     "No delta delta data found for otherClientNum %i and eventTime %i (last recorded event time %i)\n"
     ;
   }
-  Com_PrintWarning(0xf,pcVar14);
+  Com_PrintWarning(0xf,fmt);
 LAB_140403350:
   Sys_ProfEndNamedEvent();
   return true;
@@ -908,63 +910,63 @@ LAB_140403350:
 
 void __cdecl
 CG_ClientAntiCheatMP_CalculateDeltaDeltas
-          (CgClientAntiCheatMP_LogViewValuesWorkCmd *param_1,CgGlobalsMP *param_2,
-          CgClientAntiCheatData *param_3)
+          (CgClientAntiCheatMP_LogViewValuesWorkCmd *cmd,CgGlobalsMP *cgameGlob,
+          CgClientAntiCheatData *r_data)
 
 {
   long *plVar1;
   centity_t *pcVar2;
   int iVar3;
-  uint uVar4;
-  LocalClientNum_t LVar5;
-  int iVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  uint uVar9;
-  bool bVar10;
-  ushort uVar11;
-  uint uVar12;
-  characterInfo_t *pcVar13;
-  characterInfo_t *pcVar14;
-  longlong lVar15;
-  ulonglong uVar16;
-  vec3_t *pvVar17;
-  longlong *plVar18;
+  uint characterIndex;
+  LocalClientNum_t LVar4;
+  int iVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  uint uVar8;
+  bool bVar9;
+  ushort uVar10;
+  uint pos;
+  characterInfo_t *pcVar11;
+  characterInfo_t *pcVar12;
+  longlong lVar13;
+  ulonglong uVar14;
+  vec3_t *pvVar15;
+  longlong *plVar16;
+  float fVar17;
+  float fVar18;
   float fVar19;
-  float fVar20;
+  uint uVar20;
   float fVar21;
-  uint uVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
+  float fVar22;
+  undefined1 auVar23 [16];
+  float fVar25;
+  float fVar26;
   float fVar27;
   float fVar28;
-  float fVar29;
-  float fVar30;
   longlong local_138;
   vec3_t local_110;
   vec3_t local_100;
   vec3_t local_f0 [15];
-  undefined1 auVar26 [64];
+  undefined1 auVar24 [64];
   
-  if (param_1 == (CgClientAntiCheatMP_LogViewValuesWorkCmd *)0x0) {
+  if (cmd == (CgClientAntiCheatMP_LogViewValuesWorkCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_1->dlogOnly == false) {
-    if (param_2 == (CgGlobalsMP *)0x0) {
+  if (cmd->dlogOnly == false) {
+    if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x1bb
                          ,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
     Sys_ProfBeginNamedEvent(0xff008080,"CG_ClientAntiCheatMP_CalculateDeltaDeltas");
-    if (param_1->deltaTime < 1) {
+    if (cmd->deltaTime < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x1bf
                          ,ASSERT_TYPE_ASSERT,"( cmd->deltaTime ) > ( 0 )","%s > %s\n\t%i, %i");
     }
-    plVar1 = &param_3->deltaDeltasDebugLock;
+    plVar1 = &r_data->deltaDeltasDebugLock;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -984,63 +986,63 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
                          "(Sys_InterlockedCompareExchange( &r_data.deltaDeltasDebugLock, 1, 0 ) == 0)"
                          ,"%s");
     }
-    fVar23 = 0.0027777778;
-    fVar30 = (param_3->lastRecordedPitch - param_1->prevPitch) * 0.0027777778;
-    fVar24 = 0.5;
-    auVar25._0_12_ = ZEXT812(0);
-    auVar25._12_4_ = 0;
-    auVar26 = ZEXT1664(auVar25);
-    auVar8 = vroundss_avx(auVar25,ZEXT416((uint)(fVar30 + 0.5)),1);
-    fVar27 = 360.0;
-    uVar22 = 0x7fffffff;
-    fVar29 = 1.0;
-    fVar19 = 1.0 / (float)param_1->deltaTime;
-    fVar28 = 1000.0;
-    fVar30 = ABS((fVar30 - auVar8._0_4_) * 360.0) * 1000.0 * fVar19;
-    fVar7 = (param_3->lastRecordedYaw - param_1->prevYaw) * 0.0027777778;
-    auVar8 = vroundss_avx(auVar25,ZEXT416((uint)(fVar7 + 0.5)),1);
-    fVar19 = ABS((fVar7 - auVar8._0_4_) * 360.0) * 1000.0 * fVar19;
-    uVar16 = (ulonglong)param_3->nextAimTrackingIndex;
-    auVar8._8_8_ = 0;
-    auVar8._0_8_ = uVar16;
-    lVar15 = SUB168(ZEXT816(0x49539e3b2d066ea3) * auVar8,8);
-    plVar18 = (longlong *)
-              (((uVar16 + ((uVar16 - lVar15 >> 1) + lVar15 >> 7) * -199) * 3 + 6) * 0x10 +
-              (longlong)param_3);
-    param_3->nextAimTrackingIndex = param_3->nextAimTrackingIndex + 1;
-    plVar18[1] = 0;
-    plVar18[2] = 0;
-    plVar18[3] = 0;
-    *(undefined4 *)(plVar18 + 4) = 0;
-    *(bool *)((longlong)plVar18 + 0x29) = param_1->hasTimeJump;
-    *(int *)((longlong)plVar18 + 0x24) = param_3->lastRecordedAnglesTime;
-    if ((int)param_2->_padding_ != *(int *)((longlong)&param_2->_padding_ + 4)) {
+    fVar21 = 0.0027777778;
+    fVar28 = (r_data->lastRecordedPitch - cmd->prevPitch) * 0.0027777778;
+    fVar22 = 0.5;
+    auVar23._0_12_ = ZEXT812(0);
+    auVar23._12_4_ = 0;
+    auVar24 = ZEXT1664(auVar23);
+    auVar7 = vroundss_avx(auVar23,ZEXT416((uint)(fVar28 + 0.5)),1);
+    fVar25 = 360.0;
+    uVar20 = 0x7fffffff;
+    fVar27 = 1.0;
+    fVar17 = 1.0 / (float)cmd->deltaTime;
+    fVar26 = 1000.0;
+    fVar28 = ABS((fVar28 - auVar7._0_4_) * 360.0) * 1000.0 * fVar17;
+    fVar6 = (r_data->lastRecordedYaw - cmd->prevYaw) * 0.0027777778;
+    auVar7 = vroundss_avx(auVar23,ZEXT416((uint)(fVar6 + 0.5)),1);
+    fVar17 = ABS((fVar6 - auVar7._0_4_) * 360.0) * 1000.0 * fVar17;
+    uVar14 = (ulonglong)r_data->nextAimTrackingIndex;
+    auVar7._8_8_ = 0;
+    auVar7._0_8_ = uVar14;
+    lVar13 = SUB168(ZEXT816(0x49539e3b2d066ea3) * auVar7,8);
+    plVar16 = (longlong *)
+              (((uVar14 + ((uVar14 - lVar13 >> 1) + lVar13 >> 7) * -199) * 3 + 6) * 0x10 +
+              (longlong)r_data);
+    r_data->nextAimTrackingIndex = r_data->nextAimTrackingIndex + 1;
+    plVar16[1] = 0;
+    plVar16[2] = 0;
+    plVar16[3] = 0;
+    *(undefined4 *)(plVar16 + 4) = 0;
+    *(bool *)((longlong)plVar16 + 0x29) = cmd->hasTimeJump;
+    *(int *)((longlong)plVar16 + 0x24) = r_data->lastRecordedAnglesTime;
+    if ((int)cgameGlob->_padding_ != *(int *)((longlong)&cgameGlob->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x1ce
                          ,ASSERT_TYPE_ASSERT,
                          "( cgameGlob->clientNum ) == ( cgameGlob->predictedPlayerState.clientNum )"
                          ,"%s == %s\n\t%i, %i");
     }
-    uVar4 = *(uint *)((longlong)&param_2->_padding_ + 4);
-    pcVar13 = CgGlobalsMP::GetCharacterInfo(param_2,uVar4);
-    uVar9 = ComCharacterLimits::ms_gameData.m_clientCount;
+    characterIndex = *(uint *)((longlong)&cgameGlob->_padding_ + 4);
+    pcVar11 = CgGlobalsMP::GetCharacterInfo(cgameGlob,characterIndex);
+    uVar8 = ComCharacterLimits::ms_gameData.m_clientCount;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (param_3->maxClientCount < ComCharacterLimits::ms_gameData.m_clientCount) {
+    if (r_data->maxClientCount < ComCharacterLimits::ms_gameData.m_clientCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x1d3
                          ,ASSERT_TYPE_ASSERT,"( maxClients ) <= ( r_data.maxClientCount )",
                          "%s <= %s\n\t%u, %u");
     }
-    uVar12 = 0;
+    pos = 0;
     if (ComCharacterLimits::ms_gameData.m_clientCount != 0) {
       local_138 = 0;
       do {
-        if (uVar12 != uVar4) {
-          LVar5 = param_1->localClientNum;
+        if (pos != characterIndex) {
+          LVar4 = cmd->localClientNum;
           if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1048,7 +1050,7 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= LVar5) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= LVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -1056,14 +1058,14 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)LVar5] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)LVar4] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                               );
           }
-          if (0x7ff < uVar12) {
+          if (0x7ff < pos) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                ASSERT_TYPE_ASSERT,
@@ -1071,23 +1073,23 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)LVar5]->m_entities + (int)uVar12;
+          pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)LVar4]->m_entities + (int)pos;
           if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp"
                                ,0x1dc,ASSERT_TYPE_ASSERT,"(cent)","%s");
           }
           if ((((pcVar2->flags & 1) != 0) && ((pcVar2->nextState).eType == ET_PLAYER)) &&
-             (bVar10 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                       ::TestFlagInternal(&(pcVar2->nextState).lerp,ACTIVE,0x11), !bVar10)) {
-            pcVar14 = CgGlobalsMP::GetCharacterInfo(param_2,uVar12);
-            iVar3._0_1_ = pcVar14->team;
-            iVar3._1_1_ = pcVar14->field_0xd;
-            iVar3._2_2_ = pcVar14->_padding_;
-            iVar6._0_1_ = pcVar13->team;
-            iVar6._1_1_ = pcVar13->field_0xd;
-            iVar6._2_2_ = pcVar13->_padding_;
-            if (param_2 == (CgGlobalsMP *)0xfffffffffffffff8) {
+             (bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                      ::TestFlagInternal(&(pcVar2->nextState).lerp,ACTIVE,0x11), !bVar9)) {
+            pcVar12 = CgGlobalsMP::GetCharacterInfo(cgameGlob,pos);
+            iVar3._0_1_ = pcVar12->team;
+            iVar3._1_1_ = pcVar12->field_0xd;
+            iVar3._2_2_ = pcVar12->_padding_;
+            iVar5._0_1_ = pcVar11->team;
+            iVar5._1_1_ = pcVar11->field_0xd;
+            iVar5._2_2_ = pcVar11->_padding_;
+            if (cgameGlob == (CgGlobalsMP *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                                  ASSERT_TYPE_ASSERT,"(playerState)","%s");
@@ -1097,50 +1099,50 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                                  ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
             }
-            if ((iVar6 == 0) || (iVar6 != iVar3)) {
-              CG_CalcEyePoint(param_1->localClientNum,uVar12,&local_100);
-              local_110.v[0] = local_100.v[0] - (param_1->viewOrigin).field0_0x0._s_0.x;
-              local_110.v[1] = local_100.v[1] - (param_1->viewOrigin).field0_0x0._s_0.y;
-              local_110.v[2] = local_100.v[2] - (param_1->viewOrigin).field0_0x0._s_0.z;
+            if ((iVar5 == 0) || (iVar5 != iVar3)) {
+              CG_CalcEyePoint(cmd->localClientNum,pos,&local_100);
+              local_110.v[0] = local_100.v[0] - (cmd->viewOrigin).field0_0x0._s_0.x;
+              local_110.v[1] = local_100.v[1] - (cmd->viewOrigin).field0_0x0._s_0.y;
+              local_110.v[2] = local_100.v[2] - (cmd->viewOrigin).field0_0x0._s_0.z;
               vectosignedangles(&local_110,local_f0);
-              fVar7 = ((float)local_f0[0]._0_4_ - param_1->prevPitch) * fVar23;
-              auVar8 = vroundss_avx(auVar26._0_16_,ZEXT416((uint)(fVar7 + fVar24)),1);
-              fVar20 = fVar29 / (float)param_1->deltaTime;
-              fVar21 = ((float)local_f0[0]._4_4_ - param_1->prevYaw) * fVar23;
-              auVar25 = vroundss_avx(auVar26._0_16_,ZEXT416((uint)(fVar21 + fVar24)),1);
-              fVar21 = (float)((uint)((fVar21 - auVar25._0_4_) * fVar27) & uVar22) * fVar28 * fVar20
+              fVar6 = ((float)local_f0[0]._0_4_ - cmd->prevPitch) * fVar21;
+              auVar7 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar6 + fVar22)),1);
+              fVar18 = fVar27 / (float)cmd->deltaTime;
+              fVar19 = ((float)local_f0[0]._4_4_ - cmd->prevYaw) * fVar21;
+              auVar23 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar19 + fVar22)),1);
+              fVar19 = (float)((uint)((fVar19 - auVar23._0_4_) * fVar25) & uVar20) * fVar26 * fVar18
               ;
-              uVar11 = HalfFromFloat((float)((uint)(fVar30 - (float)((uint)((fVar7 - auVar8._0_4_) *
-                                                                           fVar27) & uVar22) *
-                                                             fVar28 * fVar20) & uVar22));
-              *(ushort *)(*plVar18 + local_138) = uVar11;
-              uVar11 = HalfFromFloat((float)((uint)(fVar19 - fVar21) & uVar22));
-              *(ushort *)(*plVar18 + 2 + local_138) = uVar11;
+              uVar10 = HalfFromFloat((float)((uint)(fVar28 - (float)((uint)((fVar6 - auVar7._0_4_) *
+                                                                           fVar25) & uVar20) *
+                                                             fVar26 * fVar18) & uVar20));
+              *(ushort *)(*plVar16 + local_138) = uVar10;
+              uVar10 = HalfFromFloat((float)((uint)(fVar17 - fVar19) & uVar20));
+              *(ushort *)(*plVar16 + 2 + local_138) = uVar10;
               bitarray_base<bitarray<224>_>::setBit
-                        ((bitarray_base<bitarray<224>_> *)(plVar18 + 1),uVar12);
-              pvVar17 = local_f0;
-              for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-                *(undefined1 *)pvVar17 = 0;
-                pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+                        ((bitarray_base<bitarray<224>_> *)(plVar16 + 1),pos);
+              pvVar15 = local_f0;
+              for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+                *(undefined1 *)pvVar15 = 0;
+                pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
               }
-              pvVar17 = &local_110;
-              for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-                *(undefined1 *)pvVar17 = 0;
-                pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+              pvVar15 = &local_110;
+              for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+                *(undefined1 *)pvVar15 = 0;
+                pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
               }
-              pvVar17 = &local_100;
-              for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-                *(undefined1 *)pvVar17 = 0;
-                pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+              pvVar15 = &local_100;
+              for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+                *(undefined1 *)pvVar15 = 0;
+                pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
               }
             }
           }
         }
-        uVar12 = uVar12 + 1;
+        pos = pos + 1;
         local_138 = local_138 + 4;
-      } while (uVar12 < uVar9);
+      } while (pos < uVar8);
     }
-    *(undefined1 *)(plVar18 + 5) = 1;
+    *(undefined1 *)(plVar16 + 5) = 1;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1184,33 +1186,33 @@ CG_ClientAntiCheatMP_CalculateDeltaDeltas
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_CalculateTargetDeltasCmd(void *param_1)
+void __cdecl CG_ClientAntiCheatMP_CalculateTargetDeltasCmd(void *cmdInfo)
 
 {
-  CgGlobalsMP *pCVar1;
-  CgClientAntiCheatData *pCVar2;
+  CgGlobalsMP *cgameGlob;
+  CgClientAntiCheatData *r_data;
   
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x205,
                        ASSERT_TYPE_ASSERT,"(cmdInfo)","%s");
   }
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)param_1);
-  pCVar2 = CG_AntiCheatMP_GetInitializedClientData(*(LocalClientNum_t *)param_1);
-  CG_ClientAntiCheatMP_DLogRecordTargetDeltas(*(LocalClientNum_t *)param_1,pCVar2);
-  CG_ClientAntiCheatMP_CalculateDeltaDeltas(param_1,pCVar1,pCVar2);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)cmdInfo);
+  r_data = CG_AntiCheatMP_GetInitializedClientData(*(LocalClientNum_t *)cmdInfo);
+  CG_ClientAntiCheatMP_DLogRecordTargetDeltas(*(LocalClientNum_t *)cmdInfo,r_data);
+  CG_ClientAntiCheatMP_CalculateDeltaDeltas(cmdInfo,cgameGlob,r_data);
   return;
 }
 
 
 // 1404012A0  DLog_Columns<float_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:518)
 
-bool __cdecl DLog_Columns<float_*>(DLogContext *param_1,char *param_2,float *param_3,int param_4)
+bool __cdecl DLog_Columns<float_*>(DLogContext *context,char *name,float *value,int count)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_Float32Array(context,name,value,count);
   return bVar1;
 }
 
@@ -1219,15 +1221,15 @@ bool __cdecl DLog_Columns<float_*>(DLogContext *param_1,char *param_2,float *par
 
 bool __cdecl
 DLog_Columns<float_*,char_const_*,float_*,int>
-          (DLogContext *param_1,char *param_2,float *param_3,int param_4,char *param_5,
-          float *param_6,int param_7)
+          (DLogContext *context,char *name,float *value,int count,char *<args_0>,float *<args_1>,
+          int <args_2>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32Array(param_1,param_2,param_3,param_4);
+  bVar1 = DLog_Float32Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_Float32Array(param_1,param_5,param_6,param_7);
+    bVar1 = DLog_Float32Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
       return true;
     }
@@ -1242,7 +1244,7 @@ DLog_Columns<float_*,char_const_*,float_*,int>
 
 void __cdecl
 CG_ClientAntiCheatMP_DLogRecordTargetDeltas
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+          (LocalClientNum_t localClientNum,int otherClientNum,int eventIndex,int eventTime)
 
 {
   long *plVar1;
@@ -1252,7 +1254,7 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas
   bool bVar5;
   CgClientAntiCheatMP_RecordTargetDeltasQueue *pCVar6;
   
-  bVar5 = CG_AntiCheatMP_CollectionEnabled(param_1);
+  bVar5 = CG_AntiCheatMP_CollectionEnabled(localClientNum);
   if (bVar5) {
     bVar5 = Sys_IsMainThread();
     if (!bVar5) {
@@ -1260,7 +1262,7 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x21a
                          ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    pCVar6 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(param_1);
+    pCVar6 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(localClientNum);
     plVar1 = &pCVar6->pendingCount;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1305,9 +1307,9 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",
                            0x229,ASSERT_TYPE_ASSERT,"(!r_data.inUse)","%s");
       }
-      pCVar3->otherClientNum = param_2;
-      pCVar3->eventNum = param_3;
-      pCVar3->endTime = param_4;
+      pCVar3->otherClientNum = otherClientNum;
+      pCVar3->eventNum = eventIndex;
+      pCVar3->endTime = eventTime;
       pCVar3->inUse = true;
       pCVar6->writeIndex = pCVar6->writeIndex + 1 & 0x1f;
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -1362,14 +1364,14 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1382,17 +1384,17 @@ DLog_Columns<int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1406,19 +1408,19 @@ DLog_Columns<int,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          float *param_7,int param_8,char *param_9,float *param_10,int param_11)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          float *<args_3>,int <args_4>,char *<args_5>,float *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32Array(param_1,param_6,param_7,param_8);
+      bVar1 = DLog_Float32Array(context,<args_2>,<args_3>,<args_4>);
       if (bVar1) {
-        bVar1 = DLog_Float32Array(param_1,param_9,param_10,param_11);
+        bVar1 = DLog_Float32Array(context,<args_5>,<args_6>,<args_7>);
         if (bVar1) {
           return true;
         }
@@ -1433,17 +1435,17 @@ DLog_Columns<int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,
 
 bool __cdecl
 DLog_Columns<int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,float *param_5,int param_6,
-          char *param_7,float *param_8,int param_9)
+          (DLogContext *context,char *name,int value,char *<args_0>,float *<args_1>,int <args_2>,
+          char *<args_3>,float *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32Array(param_1,param_4,param_5,param_6);
+    bVar1 = DLog_Float32Array(context,<args_0>,<args_1>,<args_2>);
     if (bVar1) {
-      bVar1 = DLog_Float32Array(param_1,param_7,param_8,param_9);
+      bVar1 = DLog_Float32Array(context,<args_3>,<args_4>,<args_5>);
       if (bVar1) {
         return true;
       }
@@ -1457,24 +1459,24 @@ DLog_Columns<int,char_const_*,float_*,int,char_const_*,float_*,int>
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,int param_8)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_Int32(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1484,25 +1486,25 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,float *param_8,int param_9,char *param_10,float *param_11,int param_12)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,float *<args_5>,int <args_6>,char *<args_7>,float *<args_8>,int <args_9>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-       ((bVar1 = DLog_Float32Array(param_1,param_7,param_8,param_9), bVar1 &&
-        (bVar1 = DLog_Float32Array(param_1,param_10,param_11,param_12), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+       ((bVar1 = DLog_Float32Array(context,<args_4>,<args_5>,<args_6>), bVar1 &&
+        (bVar1 = DLog_Float32Array(context,<args_7>,<args_8>,<args_9>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1533,7 +1535,7 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,float_*,int,char_const
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1543,7 +1545,7 @@ void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t
   LocalClientNum_t local_res10;
   int local_res14;
   
-  bVar1 = CG_AntiCheatMP_CollectionEnabled(param_1);
+  bVar1 = CG_AntiCheatMP_CollectionEnabled(localClientNum);
   if (bVar1) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
@@ -1551,16 +1553,16 @@ void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x24c
                          ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     if (pCVar3 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x24f
                          ,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    pCVar4 = CG_AntiCheatMP_GetInitializedClientData(param_1);
+    pCVar4 = CG_AntiCheatMP_GetInitializedClientData(localClientNum);
     if ((pCVar4->enemyUnderCrosshairsTestId).id == 0xff) {
       CVar2 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                        (param_1,pCVar4->enemyUnderCrosshairsTestId,false,true,0.0,0.5,0.5);
+                        (localClientNum,pCVar4->enemyUnderCrosshairsTestId,false,true,0.0,0.5,0.5);
       pCVar4->enemyUnderCrosshairsTestId = CVar2;
     }
     else {
@@ -1568,7 +1570,7 @@ void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t
               ::TestFlagStrict((void *)((longlong)&pCVar3->_padding_ + 4),SPECTATE);
       if (((!bVar1) && (*(int *)((longlong)&pCVar3->_padding_ + 4) == (int)pCVar3->_padding_)) &&
          (*(uint *)((longlong)&pCVar3->_padding_ + 4) < 2)) {
-        local_res10 = param_1;
+        local_res10 = localClientNum;
         if (cls.frametime < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",
@@ -1612,7 +1614,7 @@ void __cdecl CG_ClientAntiCheatMP_QueueTargetThroughWallsWorker(LocalClientNum_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *param_1)
+void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *cmdInfo)
 
 {
   undefined1 *puVar1;
@@ -1642,17 +1644,17 @@ void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(cmdInfo)","%s");
   }
-  pCVar16 = CG_AntiCheatMP_GetInitializedClientData(*(LocalClientNum_t *)param_1);
+  pCVar16 = CG_AntiCheatMP_GetInitializedClientData(*(LocalClientNum_t *)cmdInfo);
   pCVar17 = CG_PlayerVisibilityMP_GetCrosshairsTestResult
-                      (*(LocalClientNum_t *)param_1,pCVar16->enemyUnderCrosshairsTestId);
+                      (*(LocalClientNum_t *)cmdInfo,pCVar16->enemyUnderCrosshairsTestId);
   if (pCVar17 == (ClientBits *)0x0) {
     pCVar16->totalCrosshairsCheckTime =
-         pCVar16->totalCrosshairsCheckTime + *(int *)((longlong)param_1 + 4);
+         pCVar16->totalCrosshairsCheckTime + *(int *)((longlong)cmdInfo + 4);
     *(undefined8 *)&pCVar16->lastCrosshairsSightedPlayers = 0;
     *(undefined8 *)&(pCVar16->lastCrosshairsSightedPlayers).field_0x8 = 0;
     *(undefined8 *)&(pCVar16->lastCrosshairsSightedPlayers).field_0x10 = 0;
@@ -1662,7 +1664,7 @@ void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *param_1)
     *(undefined8 *)&(pCVar16->lastCrosshairsUnsightedPlayers).field_0x14 = 0;
   }
   else {
-    pCVar18 = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)param_1);
+    pCVar18 = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)cmdInfo);
     if (pCVar18 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x285
@@ -1715,16 +1717,16 @@ void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *param_1)
         (*(uint *)&pCVar17->field_0x8 & local_58[2]) != 0) ||
         (*(uint *)&pCVar17->field_0x4 & local_58[1]) != 0) {
       pCVar16->crosshairsOnSightedTime =
-           pCVar16->crosshairsOnSightedTime + *(int *)((longlong)param_1 + 4);
+           pCVar16->crosshairsOnSightedTime + *(int *)((longlong)cmdInfo + 4);
     }
     if (((((((uVar15 & uVar2) != 0 || (uVar9 & uVar3) != 0) || (uVar14 & uVar4) != 0) ||
           (uVar13 & uVar5) != 0) || (uVar12 & uVar6) != 0) || (uVar11 & uVar7) != 0) ||
         (uVar10 & uVar8) != 0) {
       pCVar16->crosshairsOnUnsightedTime =
-           pCVar16->crosshairsOnUnsightedTime + *(int *)((longlong)param_1 + 4);
+           pCVar16->crosshairsOnUnsightedTime + *(int *)((longlong)cmdInfo + 4);
     }
     pCVar16->totalCrosshairsCheckTime =
-         pCVar16->totalCrosshairsCheckTime + *(int *)((longlong)param_1 + 4);
+         pCVar16->totalCrosshairsCheckTime + *(int *)((longlong)cmdInfo + 4);
     *(uint *)&(pCVar16->lastCrosshairsSightedPlayers).field_0xc = local_88;
     *(uint *)&(pCVar16->lastCrosshairsSightedPlayers).field_0x10 = local_84;
     *(uint *)&(pCVar16->lastCrosshairsSightedPlayers).field_0x14 = local_80;
@@ -1783,7 +1785,7 @@ void __cdecl CG_ClientAntiCheatMP_UpdateTargetThroughWallsCmd(void *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t localClientNum)
 
 {
   centity_t *pcVar1;
@@ -1795,7 +1797,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
   uint uVar7;
   uint uVar8;
   
-  bVar3 = CG_AntiCheatMP_CollectionEnabled(param_1);
+  bVar3 = CG_AntiCheatMP_CollectionEnabled(localClientNum);
   pdVar2 = DCONST_DVARBOOL_cg_anticheat_debugDrawTargetThroughWalls;
   if (bVar3) {
     if (DCONST_DVARBOOL_cg_anticheat_debugDrawTargetThroughWalls == (dvar_t *)0x0) {
@@ -1806,7 +1808,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_anticheat_debugDrawTargetThroughWalls);
     if ((pdVar2->current).enabled != false) {
       Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_CG_CLIENT_ANTICHEAT_DETECT_TARGET_THROUGH_WALLS);
-      pCVar4 = CG_AntiCheatMP_GetInitializedClientData(param_1);
+      pCVar4 = CG_AntiCheatMP_GetInitializedClientData(localClientNum);
       uVar6 = 0;
       uVar5 = *(uint *)&pCVar4->lastCrosshairsSightedPlayers;
       while( true ) {
@@ -1833,7 +1835,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -1841,7 +1843,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -1856,14 +1858,15 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar8;
+          pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                   (int)uVar8;
           if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp"
                                ,0x2c5,ASSERT_TYPE_ASSERT,"(cent)","%s");
           }
           if (((pcVar1->flags & 1) != 0) && ((pcVar1->nextState).eType == ET_PLAYER)) {
-            CG_DrawDebugMP_DrawBoxAroundPlayer(param_1,pcVar1,&colorGreen,0,0);
+            CG_DrawDebugMP_DrawBoxAroundPlayer(localClientNum,pcVar1,&colorGreen,0,0);
           }
         }
         uVar5 = (int)uVar6 + 1;
@@ -1897,7 +1900,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -1905,7 +1908,7 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -1920,14 +1923,15 @@ void __cdecl CG_ClientAntiCheatMP_DebugDraw(LocalClientNum_t param_1)
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar8;
+          pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                   (int)uVar8;
           if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp"
                                ,0x2d3,ASSERT_TYPE_ASSERT,"(cent)","%s");
           }
           if (((pcVar1->flags & 1) != 0) && ((pcVar1->nextState).eType == ET_PLAYER)) {
-            CG_DrawDebugMP_DrawBoxAroundPlayer(param_1,pcVar1,&colorRed,0,0);
+            CG_DrawDebugMP_DrawBoxAroundPlayer(localClientNum,pcVar1,&colorRed,0,0);
           }
         }
         uVar5 = (int)uVar6 + 1;
@@ -1957,7 +1961,8 @@ void __cdecl CG_ClientAntiCheatMP_WaitForAllWorkers(void)
 // 140401810  CG_ClientAntiCheatMP_AllocateClientMemory  (cgame_mp/cg_anticheat_mp.cpp:743)
 // global s_allocatedClientCount unique:100000d9 HighGlobal uint (4)
 
-void __cdecl CG_ClientAntiCheatMP_AllocateClientMemory(HunkUser *param_1,uint param_2,uint param_3)
+void __cdecl
+CG_ClientAntiCheatMP_AllocateClientMemory(HunkUser *hunkUser,uint maxLocalClients,uint maxClients)
 
 {
   uint uVar1;
@@ -1967,29 +1972,29 @@ void __cdecl CG_ClientAntiCheatMP_AllocateClientMemory(HunkUser *param_1,uint pa
   uint *puVar5;
   longlong lVar6;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
   }
-  s_allocatedClientCount = param_3;
-  if ((param_2 != 0) != 0) {
+  s_allocatedClientCount = maxClients;
+  if ((maxLocalClients != 0) != 0) {
     puVar5 = s_clientDeltasRawArrayCount;
     lVar6 = 0;
-    uVar4 = (ulonglong)(uint)(param_2 != 0);
+    uVar4 = (ulonglong)(uint)(maxLocalClients != 0);
     do {
       pvVar2 = Mem_HunkUser_AllocInternal
-                         (param_1,0x25f0,8,"CG_ClientAntiCheatMP_AllocateClientMemory");
+                         (hunkUser,0x25f0,8,"CG_ClientAntiCheatMP_AllocateClientMemory");
       *(void **)((longlong)s_clientAntiCheatData + lVar6) = pvVar2;
       puVar3 = Mem_HunkUser_AllocInternal
-                         (param_1,0x218,4,"CG_ClientAntiCheatMP_AllocateClientMemory");
+                         (hunkUser,0x218,4,"CG_ClientAntiCheatMP_AllocateClientMemory");
       *(undefined1 **)((longlong)s_recordTargetDeltasQueue + lVar6) = puVar3;
       *(undefined1 *)(*(longlong *)((longlong)s_clientAntiCheatData + lVar6) + 0x25e4) = 0;
       *puVar3 = 0;
       uVar1 = s_allocatedClientCount * 200;
       *puVar5 = uVar1;
       pvVar2 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)uVar1 << 2,2,
+                         (hunkUser,(ulonglong)uVar1 << 2,2,
                           "CG_ClientAntiCheatMP_AllocateClientMemory");
       *(void **)((longlong)s_clientDeltasRawArray + lVar6) = pvVar2;
       lVar6 = lVar6 + 8;
@@ -2031,7 +2036,7 @@ void __cdecl CG_ClientAntiCheatMP_FreeClientMemory(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_Init(LocalClientNum_t localClientNum)
 
 {
   CgClientAntiCheatData *apCVar1 [1];
@@ -2045,7 +2050,7 @@ void __cdecl CG_ClientAntiCheatMP_Init(LocalClientNum_t param_1)
   uVar3 = s_allocatedClientCount;
   apIVar2[0] = s_clientDeltasRawArray[0];
   apCVar1[0] = s_clientAntiCheatData[0];
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     if (s_clientAntiCheatData[0] == (CgClientAntiCheatData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x30c
@@ -2123,26 +2128,26 @@ void __cdecl CG_ClientAntiCheatMP_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_ClientAntiCheatMP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_ClientAntiCheatMP_Shutdown(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  int iVar2;
-  bool bVar3;
-  bool bVar4;
-  int iVar5;
-  CgClientAntiCheatData *pCVar6;
-  CgClientAntiCheatMP_RecordTargetDeltasQueue *pCVar7;
-  ulong64 uVar8;
-  byte bVar9;
-  uint uVar10;
+  int value;
+  int value_00;
+  bool bVar1;
+  bool bVar2;
+  int iVar3;
+  CgClientAntiCheatData *pCVar4;
+  CgClientAntiCheatMP_RecordTargetDeltasQueue *pCVar5;
+  ulong64 userId;
+  byte bVar6;
+  uint uVar7;
   undefined1 auStackY_5b8 [32];
   DLogContext local_588;
   undefined1 local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_5b8;
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
     return;
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_CG_CLIENT_ANTICHEAT_CALCULATE_TARGET_DELTAS);
@@ -2153,51 +2158,51 @@ void __cdecl CG_ClientAntiCheatMP_Shutdown(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(s_recordTargetDeltasQueue[localClientNum])","%s");
   }
   if (s_recordTargetDeltasQueue[0]->isInitialized != false) {
-    pCVar6 = CG_AntiCheatMP_GetInitializedClientData(LOCAL_CLIENT_0);
-    uVar10 = 0;
+    pCVar4 = CG_AntiCheatMP_GetInitializedClientData(LOCAL_CLIENT_0);
+    uVar7 = 0;
     do {
-      bVar3 = CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LOCAL_CLIENT_0,pCVar6);
-      if (!bVar3) break;
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < 4);
-    pCVar7 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(LOCAL_CLIENT_0);
-    if (0 < pCVar7->pendingCount) {
+      bVar1 = CG_ClientAntiCheatMP_DLogRecordTargetDeltas(LOCAL_CLIENT_0,pCVar4);
+      if (!bVar1) break;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < 4);
+    pCVar5 = CG_AntiCheatMP_GetInitializedRecordTargetDeltasQueue(LOCAL_CLIENT_0);
+    if (0 < pCVar5->pendingCount) {
       Com_PrintWarning(0xf,
                        "CG_ClientAntiCheatMP_Shutdown_FlushKillQueue: dropping remaining %i kill logs\n"
                       );
     }
   }
-  bVar3 = s_clientAntiCheatData[0] == (CgClientAntiCheatData *)0x0;
+  bVar1 = s_clientAntiCheatData[0] == (CgClientAntiCheatData *)0x0;
   s_recordTargetDeltasQueue[0]->isInitialized = false;
-  if (bVar3) {
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_anticheat_mp.cpp",0x386,
                        ASSERT_TYPE_ASSERT,"(s_clientAntiCheatData[localClientNum])","%s");
   }
   if ((s_clientAntiCheatData[0]->isInitialized == false) ||
-     (pCVar6 = CG_AntiCheatMP_GetInitializedClientData(LOCAL_CLIENT_0),
-     pCVar6->totalCrosshairsCheckTime < 1)) goto LAB_140404f96;
-  iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  uVar8 = DLog_GetUserId(iVar5);
-  bVar3 = DLog_CreateContext(&local_588,uVar8,local_428,0x400);
-  iVar5 = pCVar6->crosshairsOnUnsightedTime;
-  iVar1 = pCVar6->crosshairsOnSightedTime;
-  iVar2 = pCVar6->totalCrosshairsCheckTime;
-  bVar4 = DLog_IsActive();
-  if (bVar4) {
-    bVar4 = DLog_BeginEvent(&local_588,"client_match_target_data");
+     (pCVar4 = CG_AntiCheatMP_GetInitializedClientData(LOCAL_CLIENT_0),
+     pCVar4->totalCrosshairsCheckTime < 1)) goto LAB_140404f96;
+  iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  userId = DLog_GetUserId(iVar3);
+  bVar1 = DLog_CreateContext(&local_588,userId,local_428,0x400);
+  iVar3 = pCVar4->crosshairsOnUnsightedTime;
+  value = pCVar4->crosshairsOnSightedTime;
+  value_00 = pCVar4->totalCrosshairsCheckTime;
+  bVar2 = DLog_IsActive();
+  if (bVar2) {
+    bVar2 = DLog_BeginEvent(&local_588,"client_match_target_data");
     local_588.autoEndEvent = true;
-    if ((((!bVar4) || (bVar4 = DLog_Int32(&local_588,"target_a",iVar2), !bVar4)) ||
-        (bVar4 = DLog_Int32(&local_588,"target_s",iVar1), !bVar4)) ||
-       (bVar4 = DLog_Int32(&local_588,"target_u",iVar5), !bVar4)) goto LAB_140404ee8;
-    bVar9 = 1;
+    if ((((!bVar2) || (bVar2 = DLog_Int32(&local_588,"target_a",value_00), !bVar2)) ||
+        (bVar2 = DLog_Int32(&local_588,"target_s",value), !bVar2)) ||
+       (bVar2 = DLog_Int32(&local_588,"target_u",iVar3), !bVar2)) goto LAB_140404ee8;
+    bVar6 = 1;
   }
   else {
     local_588.error = DLOG_ERROR_NOT_ACTIVE;
 LAB_140404ee8:
-    bVar9 = 0;
+    bVar6 = 0;
   }
-  if (((bVar3 & bVar9) == 0) || (bVar3 = DLog_RecordContext(&local_588), !bVar3)) {
+  if (((bVar1 & bVar6) == 0) || (bVar1 = DLog_RecordContext(&local_588), !bVar1)) {
     Com_PrintWarning(0xf,"Failed to send client anticheat end of match data");
   }
   else {

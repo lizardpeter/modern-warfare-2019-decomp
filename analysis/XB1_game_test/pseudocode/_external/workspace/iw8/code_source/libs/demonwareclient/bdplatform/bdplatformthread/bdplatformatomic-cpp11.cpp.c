@@ -2,14 +2,14 @@
 
 // 14372CDA0  increment  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformatomic-cpp11.cpp:13)
 
-int __cdecl bdPlatformAtomic::increment(atomic<int> *param_1)
+int __cdecl bdPlatformAtomic::increment(atomic<int> *value)
 
 {
   atomic<int> aVar1;
   
   LOCK();
-  aVar1 = *param_1;
-  *param_1 = (atomic<int>)((int)*param_1 + 1);
+  aVar1 = *value;
+  *value = (atomic<int>)((int)*value + 1);
   UNLOCK();
   return (int)aVar1 + 1;
 }
@@ -17,14 +17,14 @@ int __cdecl bdPlatformAtomic::increment(atomic<int> *param_1)
 
 // 14372CD90  decrement  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformatomic-cpp11.cpp:18)
 
-int __cdecl bdPlatformAtomic::decrement(atomic<int> *param_1)
+int __cdecl bdPlatformAtomic::decrement(atomic<int> *value)
 
 {
   atomic<int> aVar1;
   
   LOCK();
-  aVar1 = *param_1;
-  *param_1 = (atomic<int>)((int)*param_1 + -1);
+  aVar1 = *value;
+  *value = (atomic<int>)((int)*value + -1);
   UNLOCK();
   return (int)aVar1 + -1;
 }
@@ -32,11 +32,11 @@ int __cdecl bdPlatformAtomic::decrement(atomic<int> *param_1)
 
 // 14372CDC0  store  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformatomic-cpp11.cpp:23)
 
-void __cdecl bdPlatformAtomic::store(atomic<int> *param_1,int param_2)
+void __cdecl bdPlatformAtomic::store(atomic<int> *target,int valueToSet)
 
 {
   LOCK();
-  *param_1 = (atomic<int>)param_2;
+  *target = (atomic<int>)valueToSet;
   UNLOCK();
   return;
 }
@@ -44,9 +44,9 @@ void __cdecl bdPlatformAtomic::store(atomic<int> *param_1,int param_2)
 
 // 14372CDB0  load  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformatomic-cpp11.cpp:28)
 
-int __cdecl bdPlatformAtomic::load(atomic<int> *param_1)
+int __cdecl bdPlatformAtomic::load(atomic<int> *value)
 
 {
-  return (int)*param_1;
+  return (int)*value;
 }
 

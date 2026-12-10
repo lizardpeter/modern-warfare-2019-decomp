@@ -56,18 +56,18 @@ void __cdecl R_Cmd_Testmonkey_Reset(void)
 void __cdecl R_Cmd_Testmonkey_Dump(void)
 
 {
-  refdef_t *prVar1;
-  bool bVar2;
-  cg_t *pcVar3;
-  bool bVar4;
+  refdef_t *in;
+  bool bVar1;
+  cg_t *pcVar2;
+  bool bVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  fileHandle_t fVar7;
-  RefdefViewOrg *pRVar8;
-  longlong lVar9;
+  fileHandle_t h;
+  RefdefViewOrg *pRVar6;
+  longlong lVar7;
+  int iVar8;
+  uint *puVar9;
   int iVar10;
-  uint *puVar11;
-  int iVar12;
   undefined1 auStackY_3a8 [32];
   uint local_310;
   uint local_30c;
@@ -83,14 +83,14 @@ void __cdecl R_Cmd_Testmonkey_Dump(void)
   
   local_2e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  if ((com_testmonkey == (dvar_t *)0x0) || (bVar2 = true, (com_testmonkey->current).integer < 2)) {
-    bVar2 = false;
+  if ((com_testmonkey == (dvar_t *)0x0) || (bVar1 = true, (com_testmonkey->current).integer < 2)) {
+    bVar1 = false;
   }
   Cmd_Argv(1);
   Com_sprintf(local_138,0x100,"screenshots/%s.json");
-  bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-  pcVar3 = cg_t::ms_cgArray[0];
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+  pcVar2 = cg_t::ms_cgArray[0];
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                        ASSERT_TYPE_ASSERT,
@@ -121,116 +121,116 @@ void __cdecl R_Cmd_Testmonkey_Dump(void)
                         );
     }
     local_2f0 = cg_t::ms_cgArray[0];
-    prVar1 = &cg_t::ms_cgArray[0]->refdef;
-    local_2f8 = prVar1;
-    fVar7 = FS_FOpenFileWrite(local_138);
-    if (fVar7.handle.handle == -1) {
+    in = &cg_t::ms_cgArray[0]->refdef;
+    local_2f8 = in;
+    h = FS_FOpenFileWrite(local_138);
+    if (h.handle.handle == -1) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1443d9fc8);
     }
     else {
-      if (pcVar3 == (cg_t *)0xffffffffffff96d0) {
+      if (pcVar2 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                            ASSERT_TYPE_ASSERT,"(refdefView)","%s");
       }
-      uVar6 = (pcVar3->refdef).view.refdefViewOrg_aab;
-      pRVar8 = &(pcVar3->refdef).view.org;
-      if (pRVar8 == (RefdefViewOrg *)0x0) {
+      uVar5 = (pcVar2->refdef).view.refdefViewOrg_aab;
+      pRVar6 = &(pcVar2->refdef).view.org;
+      if (pRVar6 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                            ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
       }
-      uVar5 = (uint)pRVar8 ^ uVar6;
-      local_310 = (uVar5 + 2) * uVar5 ^ (uint)(pRVar8->org).v[0];
-      uVar5 = (int)pcVar3 + 0x693cU ^ uVar6;
-      local_30c = (uVar5 + 2) * uVar5 ^ (uint)(pcVar3->refdef).view.org.org.v[1];
-      uVar6 = (int)pcVar3 + 0x6940U ^ uVar6;
-      local_308 = (uVar6 + 2) * uVar6 ^ (uint)(pcVar3->refdef).view.org.org.v[2];
-      FS_Printf(fVar7,"{ \"camera\": { \n");
-      FS_Printf(fVar7,"\t\"tx\": %16f, \"ty\": %16f,  \"tz\": %16f,\n");
-      FS_Printf(fVar7,"\t\"yx\": %16f, \"xy\": %16f,  \"xz\": %16f,\n");
-      FS_Printf(fVar7,"\t\"yx\": %16f, \"yy\": %16f,  \"yz\": %16f,\n");
-      FS_Printf(fVar7,"\t\"zx\": %16f, \"zy\": %16f,  \"zz\": %16f,\n");
-      FS_Printf(fVar7,"\t\"znear\": %16f,\n");
-      FS_Printf(fVar7,"\t\"tanHalfFovX\": %16f,\n");
-      FS_Printf(fVar7,"\t\"tanHalfFovY\": %16f\n");
-      FS_Printf(fVar7,"\t},\n");
+      uVar4 = (uint)pRVar6 ^ uVar5;
+      local_310 = (uVar4 + 2) * uVar4 ^ (uint)(pRVar6->org).v[0];
+      uVar4 = (int)pcVar2 + 0x693cU ^ uVar5;
+      local_30c = (uVar4 + 2) * uVar4 ^ (uint)(pcVar2->refdef).view.org.org.v[1];
+      uVar5 = (int)pcVar2 + 0x6940U ^ uVar5;
+      local_308 = (uVar5 + 2) * uVar5 ^ (uint)(pcVar2->refdef).view.org.org.v[2];
+      FS_Printf(h,"{ \"camera\": { \n");
+      FS_Printf(h,"\t\"tx\": %16f, \"ty\": %16f,  \"tz\": %16f,\n");
+      FS_Printf(h,"\t\"yx\": %16f, \"xy\": %16f,  \"xz\": %16f,\n");
+      FS_Printf(h,"\t\"yx\": %16f, \"yy\": %16f,  \"yz\": %16f,\n");
+      FS_Printf(h,"\t\"zx\": %16f, \"zy\": %16f,  \"zz\": %16f,\n");
+      FS_Printf(h,"\t\"znear\": %16f,\n");
+      FS_Printf(h,"\t\"tanHalfFovX\": %16f,\n");
+      FS_Printf(h,"\t\"tanHalfFovY\": %16f\n");
+      FS_Printf(h,"\t},\n");
       md5_init(&local_2d8);
-      md5_process(&local_2d8,(uchar *)prVar1,0x10fa0);
+      md5_process(&local_2d8,(uchar *)in,0x10fa0);
       md5_done(&local_2d8,local_148);
-      FS_Printf(fVar7,
+      FS_Printf(h,
                 "\"refdefhash\": \"%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x\", \n"
                );
       md5_init(&local_2d8);
       local_300 = &level;
       md5_process(&local_2d8,(uchar *)&level,0x73ec0);
       md5_done(&local_2d8,local_148);
-      FS_Printf(fVar7,
+      FS_Printf(h,
                 "\"levelhash\": \"%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x\", \n"
                );
-      FS_Printf(fVar7,"\"viewoffset\": { \"tx\": %16f, \"ty\": %16f,  \"tz\": %16f },\n");
-      FS_Printf(fVar7,"\"refdef\": {\n");
-      FS_Printf(fVar7,"\t\"time\": %8d,\n");
-      FS_Printf(fVar7,"\t\"frameTime\": %8d\n");
-      FS_Printf(fVar7,"\t},\n");
-      FS_Printf(fVar7,"\"level\": {\n");
-      FS_Printf(fVar7,"\t\"time\": %8d,\n");
-      FS_Printf(fVar7,"\t\"frame\": %8d\n");
-      FS_Printf(fVar7,"\t},\n");
-      FS_Printf(fVar7,"\"cgameGlob\": {\n");
-      FS_Printf(fVar7,"\t\"time\": %8d,\n");
-      FS_Printf(fVar7,"\t\"frame\": %8d,\n");
-      FS_Printf(fVar7,"\t\"frameInterpolation\": %16f\n");
-      FS_Printf(fVar7,"\t}");
-      if (bVar2) {
-        FS_Printf(fVar7,",\n");
-        FS_Printf(fVar7,"\n\n\"refdef\": [\n");
-        iVar12 = 0;
+      FS_Printf(h,"\"viewoffset\": { \"tx\": %16f, \"ty\": %16f,  \"tz\": %16f },\n");
+      FS_Printf(h,"\"refdef\": {\n");
+      FS_Printf(h,"\t\"time\": %8d,\n");
+      FS_Printf(h,"\t\"frameTime\": %8d\n");
+      FS_Printf(h,"\t},\n");
+      FS_Printf(h,"\"level\": {\n");
+      FS_Printf(h,"\t\"time\": %8d,\n");
+      FS_Printf(h,"\t\"frame\": %8d\n");
+      FS_Printf(h,"\t},\n");
+      FS_Printf(h,"\"cgameGlob\": {\n");
+      FS_Printf(h,"\t\"time\": %8d,\n");
+      FS_Printf(h,"\t\"frame\": %8d,\n");
+      FS_Printf(h,"\t\"frameInterpolation\": %16f\n");
+      FS_Printf(h,"\t}");
+      if (bVar1) {
+        FS_Printf(h,",\n");
+        FS_Printf(h,"\n\n\"refdef\": [\n");
+        iVar10 = 0;
         do {
-          FS_Printf(fVar7,"\"%08x: ");
-          iVar10 = iVar12;
-          for (lVar9 = 0; (iVar10 < 0x10fa0 && (lVar9 < 0x10)); lVar9 = lVar9 + 1) {
-            FS_Printf(fVar7,"%02x ");
-            iVar10 = iVar10 + 1;
+          FS_Printf(h,"\"%08x: ");
+          iVar8 = iVar10;
+          for (lVar7 = 0; (iVar8 < 0x10fa0 && (lVar7 < 0x10)); lVar7 = lVar7 + 1) {
+            FS_Printf(h,"%02x ");
+            iVar8 = iVar8 + 1;
           }
-          FS_Printf(fVar7,"\",\n");
-          iVar12 = iVar12 + 0x10;
-        } while (iVar12 < 0x10fa0);
-        FS_Printf(fVar7,"\"\"],\n\n\n\n\"cgameGlob\": [\n");
-        iVar12 = 0;
+          FS_Printf(h,"\",\n");
+          iVar10 = iVar10 + 0x10;
+        } while (iVar10 < 0x10fa0);
+        FS_Printf(h,"\"\"],\n\n\n\n\"cgameGlob\": [\n");
+        iVar10 = 0;
         do {
-          FS_Printf(fVar7,"\"%08x: ");
-          iVar10 = iVar12;
-          for (lVar9 = 0; (iVar10 < 0xc52b0 && (lVar9 < 0x10)); lVar9 = lVar9 + 1) {
-            FS_Printf(fVar7,"%02x ");
-            iVar10 = iVar10 + 1;
+          FS_Printf(h,"\"%08x: ");
+          iVar8 = iVar10;
+          for (lVar7 = 0; (iVar8 < 0xc52b0 && (lVar7 < 0x10)); lVar7 = lVar7 + 1) {
+            FS_Printf(h,"%02x ");
+            iVar8 = iVar8 + 1;
           }
-          FS_Printf(fVar7,"\",\n");
-          iVar12 = iVar12 + 0x10;
-        } while (iVar12 < 0xc52b0);
-        FS_Printf(fVar7,"\"\"],\n\n\n\n\"level\": [\n");
-        iVar12 = 0;
+          FS_Printf(h,"\",\n");
+          iVar10 = iVar10 + 0x10;
+        } while (iVar10 < 0xc52b0);
+        FS_Printf(h,"\"\"],\n\n\n\n\"level\": [\n");
+        iVar10 = 0;
         do {
-          FS_Printf(fVar7,"\"%08x: ");
-          iVar10 = iVar12;
-          for (lVar9 = 0; (iVar10 < 0x73ec0 && (lVar9 < 0x10)); lVar9 = lVar9 + 1) {
-            FS_Printf(fVar7,"%02x ");
-            iVar10 = iVar10 + 1;
+          FS_Printf(h,"\"%08x: ");
+          iVar8 = iVar10;
+          for (lVar7 = 0; (iVar8 < 0x73ec0 && (lVar7 < 0x10)); lVar7 = lVar7 + 1) {
+            FS_Printf(h,"%02x ");
+            iVar8 = iVar8 + 1;
           }
-          FS_Printf(fVar7,"\",\n");
-          iVar12 = iVar12 + 0x10;
+          FS_Printf(h,"\",\n");
+          iVar10 = iVar10 + 0x10;
           local_300 = (level_locals_t *)&local_300->gameOmnvars;
-        } while (iVar12 < 0x73ec0);
-        FS_Printf(fVar7,"\"\"]\n");
+        } while (iVar10 < 0x73ec0);
+        FS_Printf(h,"\"\"]\n");
       }
-      FS_Printf(fVar7,"\n}\n");
-      FS_FCloseFile(fVar7);
+      FS_Printf(h,"\n}\n");
+      FS_FCloseFile(h);
       Com_Printf(8,"Wrote %s\n");
       R_ScreenshotCommand(TGA,DEFAULT);
-      puVar11 = &local_310;
-      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-        *(undefined1 *)puVar11 = 0;
-        puVar11 = (uint *)((longlong)puVar11 + 1);
+      puVar9 = &local_310;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)puVar9 = 0;
+        puVar9 = (uint *)((longlong)puVar9 + 1);
       }
     }
     return;

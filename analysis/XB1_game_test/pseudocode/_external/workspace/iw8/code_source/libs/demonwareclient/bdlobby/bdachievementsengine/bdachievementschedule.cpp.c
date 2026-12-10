@@ -27,7 +27,7 @@ bdAchievementSchedule::bdAchievementSchedule(bdAchievementSchedule *this)
 
 bdAchievementSchedule * __thiscall
 bdAchievementSchedule::bdAchievementSchedule
-          (bdAchievementSchedule *this,bdAchievementPeriod *param_1)
+          (bdAchievementSchedule *this,bdAchievementPeriod *nextPeriod)
 
 {
   bdAchievementPeriod *this_00;
@@ -48,18 +48,18 @@ bdAchievementSchedule::bdAchievementSchedule
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_nextPeriod).m_value.field_0x20,
              (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+             (&nextPeriod->field_0x8 + *(int *)(*(longlong *)&nextPeriod->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)nextPeriod);
   *(undefined ***)this_00 = &bdAchievementPeriod::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_nextPeriod).m_value.field_0x8 + 4)) =
        &bdAchievementPeriod::_vftable__for__bdReferencable__;
-  (this->m_nextPeriod).m_value.m_start = param_1->m_start;
-  (this->m_nextPeriod).m_value.m_end = param_1->m_end;
+  (this->m_nextPeriod).m_value.m_start = nextPeriod->m_start;
+  (this->m_nextPeriod).m_value.m_end = nextPeriod->m_end;
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_start);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x20);
+            ((bdStructBufferSerializable *)&nextPeriod->m_start);
+  bdReferencable::~bdReferencable((bdReferencable *)&nextPeriod->field_0x20);
   return this;
 }
 
@@ -67,13 +67,13 @@ bdAchievementSchedule::bdAchievementSchedule
 // 1436C31E0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementschedule.cpp:24)
 
 bool __thiscall
-bdAchievementSchedule::operator==(bdAchievementSchedule *this,bdAchievementSchedule *param_1)
+bdAchievementSchedule::operator==(bdAchievementSchedule *this,bdAchievementSchedule *rhs)
 
 {
   bool bVar1;
   
   bVar1 = (this->m_nextPeriod).m_hasValue;
-  if (bVar1 != (param_1->m_nextPeriod).m_hasValue) {
+  if (bVar1 != (rhs->m_nextPeriod).m_hasValue) {
     return false;
   }
   if (bVar1 != false) {
@@ -81,12 +81,12 @@ bdAchievementSchedule::operator==(bdAchievementSchedule *this,bdAchievementSched
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
-    bdHandleAssert((param_1->m_nextPeriod).m_hasValue,"m_hasValue",
+    bdHandleAssert((rhs->m_nextPeriod).m_hasValue,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
     bVar1 = bdAchievementPeriod::operator==
-                      (&(this->m_nextPeriod).m_value,&(param_1->m_nextPeriod).m_value);
+                      (&(this->m_nextPeriod).m_value,&(rhs->m_nextPeriod).m_value);
     return bVar1;
   }
   return true;
@@ -96,13 +96,13 @@ bdAchievementSchedule::operator==(bdAchievementSchedule *this,bdAchievementSched
 // 1436C32D0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementschedule.cpp:29)
 
 bool __thiscall
-bdAchievementSchedule::operator!=(bdAchievementSchedule *this,bdAchievementSchedule *param_1)
+bdAchievementSchedule::operator!=(bdAchievementSchedule *this,bdAchievementSchedule *rhs)
 
 {
   bool bVar1;
   
   bVar1 = (this->m_nextPeriod).m_hasValue;
-  if (bVar1 != (param_1->m_nextPeriod).m_hasValue) {
+  if (bVar1 != (rhs->m_nextPeriod).m_hasValue) {
     return true;
   }
   if (bVar1 != false) {
@@ -110,12 +110,12 @@ bdAchievementSchedule::operator!=(bdAchievementSchedule *this,bdAchievementSched
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
-    bdHandleAssert((param_1->m_nextPeriod).m_hasValue,"m_hasValue",
+    bdHandleAssert((rhs->m_nextPeriod).m_hasValue,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
     bVar1 = bdAchievementPeriod::operator==
-                      (&(this->m_nextPeriod).m_value,&(param_1->m_nextPeriod).m_value);
+                      (&(this->m_nextPeriod).m_value,&(rhs->m_nextPeriod).m_value);
     return !bVar1;
   }
   return false;
@@ -147,7 +147,7 @@ bdAchievementPeriod * __thiscall bdAchievementSchedule::getNextPeriod(bdAchievem
 // 1436C3550  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementschedule.cpp:44)
 
 bool __thiscall
-bdAchievementSchedule::serialize(bdAchievementSchedule *this,bdStructBufferSerializer *param_1)
+bdAchievementSchedule::serialize(bdAchievementSchedule *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -160,7 +160,8 @@ bdAchievementSchedule::serialize(bdAchievementSchedule *this,bdStructBufferSeria
 // 1436C33F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementschedule.cpp:50)
 
 bool __thiscall
-bdAchievementSchedule::deserialize(bdAchievementSchedule *this,bdStructBufferDeserializer *param_1)
+bdAchievementSchedule::deserialize
+          (bdAchievementSchedule *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -170,10 +171,11 @@ bdAchievementSchedule::deserialize(bdAchievementSchedule *this,bdStructBufferDes
   
   (this->m_nextPeriod).m_hasValue = false;
   bdAchievementPeriod::bdAchievementPeriod((bdAchievementPeriod *)local_40);
-  bVar1 = bdStructBufferDeserializer::readObject(param_1,1,(bdStructBufferSerializable *)local_40);
+  bVar1 = bdStructBufferDeserializer::readObject
+                    (deserializer,1,(bdStructBufferSerializable *)local_40);
   if (bVar1) {
     bVar1 = true;
-    bVar2 = bdStructBufferDeserializer::getLastReadResult(param_1);
+    bVar2 = bdStructBufferDeserializer::getLastReadResult(deserializer);
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
       (this->m_nextPeriod).m_hasValue = true;
       bdReferencable::operator=
@@ -199,27 +201,27 @@ bdAchievementSchedule::deserialize(bdAchievementSchedule *this,bdStructBufferDes
 bdString __thiscall bdAchievementSchedule::toString(bdAchievementSchedule *this)
 
 {
-  bool bVar1;
-  bdString *pbVar2;
+  bool expr;
+  bdString *str;
   char *in_RDX;
   bdString local_res8;
   bdString local_res10;
   bdString local_res18;
   
-  bVar1 = (this->m_nextPeriod).m_hasValue;
-  if (bVar1 == false) {
-    pbVar2 = bdString::bdString(&local_res18,"none");
+  expr = (this->m_nextPeriod).m_hasValue;
+  if (expr == false) {
+    str = bdString::bdString(&local_res18,"none");
   }
   else {
-    bdHandleAssert(bVar1,"m_hasValue",
+    bdHandleAssert(expr,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
     bdAchievementPeriod::toString(&(this->m_nextPeriod).m_value);
-    pbVar2 = &local_res10;
+    str = &local_res10;
   }
-  bdString::bdString(&local_res8,pbVar2);
-  if (bVar1 == false) {
+  bdString::bdString(&local_res8,str);
+  if (expr == false) {
     bdString::~bdString(&local_res18);
   }
   else {
@@ -236,14 +238,14 @@ bdString __thiscall bdAchievementSchedule::toString(bdAchievementSchedule *this)
 
 bool __cdecl
 operator==<bdAchievementPeriod>
-          (bdStructOptionalObject<bdAchievementPeriod> *param_1,
-          bdStructOptionalObject<bdAchievementPeriod> *param_2)
+          (bdStructOptionalObject<bdAchievementPeriod> *lhs,
+          bdStructOptionalObject<bdAchievementPeriod> *rhs)
 
 {
   bool bVar1;
   
-  bVar1 = param_1->m_hasValue;
-  if (bVar1 != param_2->m_hasValue) {
+  bVar1 = lhs->m_hasValue;
+  if (bVar1 != rhs->m_hasValue) {
     return false;
   }
   if (bVar1 != false) {
@@ -251,11 +253,11 @@ operator==<bdAchievementPeriod>
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
-    bdHandleAssert(param_2->m_hasValue,"m_hasValue",
+    bdHandleAssert(rhs->m_hasValue,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementPeriod>::getValue",0x3c,
                    "Has no value");
-    bVar1 = bdAchievementPeriod::operator==(&param_1->m_value,&param_2->m_value);
+    bVar1 = bdAchievementPeriod::operator==(&lhs->m_value,&rhs->m_value);
     return bVar1;
   }
   return true;
@@ -266,8 +268,8 @@ operator==<bdAchievementPeriod>
 
 bool __thiscall
 bdStructBufferDeserializer::readOptionalObject<bdAchievementPeriod>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructOptionalObject<bdAchievementPeriod> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructOptionalObject<bdAchievementPeriod> *object)
 
 {
   bool bVar1;
@@ -275,21 +277,21 @@ bdStructBufferDeserializer::readOptionalObject<bdAchievementPeriod>
   undefined1 local_40 [16];
   undefined1 local_30 [40];
   
-  param_2->m_hasValue = false;
+  object->m_hasValue = false;
   bdAchievementPeriod::bdAchievementPeriod((bdAchievementPeriod *)local_40);
-  bVar1 = readObject(this,param_1,(bdStructBufferSerializable *)local_40);
+  bVar1 = readObject(this,tag,(bdStructBufferSerializable *)local_40);
   if (bVar1) {
     bVar1 = true;
     bVar2 = getLastReadResult(this);
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      param_2->m_hasValue = true;
+      object->m_hasValue = true;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (&(param_2->m_value).field_0x8 +
-                 *(int *)(*(longlong *)&(param_2->m_value).field_0x8 + 4)),
+                 (&(object->m_value).field_0x8 +
+                 *(int *)(*(longlong *)&(object->m_value).field_0x8 + 4)),
                  (bdReferencable *)(local_40 + (longlong)*(int *)(local_40._8_8_ + 4) + 8));
-      (param_2->m_value).m_start = local_30._0_8_;
-      (param_2->m_value).m_end = local_30._8_8_;
+      (object->m_value).m_start = local_30._0_8_;
+      (object->m_value).m_end = local_30._8_8_;
     }
   }
   else {

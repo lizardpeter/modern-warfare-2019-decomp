@@ -2,14 +2,14 @@
 
 // 1438E5460  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/physics/hkstepinfo.cpp:15)
 
-void __thiscall hkStepInfo::set(hkStepInfo *this,float param_1,float param_2)
+void __thiscall hkStepInfo::set(hkStepInfo *this,float startTime,float endTime)
 
 {
   float fVar1;
   
-  fVar1 = param_2 - param_1;
-  this->m_startTime = param_1;
-  this->m_endTime = param_2;
+  fVar1 = endTime - startTime;
+  this->m_startTime = startTime;
+  this->m_endTime = endTime;
   this->m_deltaTime = fVar1;
   if (fVar1 == 0.0) {
     this->m_invDeltaTime = 0.0;

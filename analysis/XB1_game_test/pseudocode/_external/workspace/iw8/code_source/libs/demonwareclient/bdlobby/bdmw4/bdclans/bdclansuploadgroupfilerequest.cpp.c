@@ -4,7 +4,7 @@
 
 bdClansUploadGroupFileRequest * __thiscall
 bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
-          (bdClansUploadGroupFileRequest *this,bdClansGroupFile *param_1)
+          (bdClansUploadGroupFileRequest *this,bdClansGroupFile *file)
 
 {
   bdClansGroupFile *this_00;
@@ -31,10 +31,10 @@ bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_file).field_0x170,
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x48));
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&file->field_0x8 + 4) + -0x48));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)file);
   *(undefined ***)this_00 = &bdClansGroupFile::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_file).field_0x8 + 4)) =
        &bdClansGroupFile::_vftable__for__bdReferencable__;
@@ -43,19 +43,19 @@ bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_file).m_group.field_0x30,
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4) + -0x38));
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&(file->m_group).field_0x8 + 4) + -0x38));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_01,(bdStructBufferSerializable *)&param_1->m_group);
+            ((bdStructBufferSerializable *)this_01,(bdStructBufferSerializable *)&file->m_group);
   *(undefined ***)this_01 = &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_01->field_0x8 + *(int *)(*(longlong *)&(this->m_file).m_group.field_0x8 + 4)) =
        &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-  (this->m_file).m_group.m_kind = (param_1->m_group).m_kind;
-  (this->m_file).m_group.m_id = (param_1->m_group).m_id;
-  (this->m_file).m_group.m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_file).m_group.m_rootID = (param_1->m_group).m_rootID;
-  pbVar2 = &param_1->m_fileName;
+  (this->m_file).m_group.m_kind = (file->m_group).m_kind;
+  (this->m_file).m_group.m_id = (file->m_group).m_id;
+  (this->m_file).m_group.m_rootKind = (file->m_group).m_rootKind;
+  (this->m_file).m_group.m_rootID = (file->m_group).m_rootID;
+  pbVar2 = &file->m_fileName;
   lVar4 = 2;
   pbVar3 = &(this->m_file).m_fileName;
   do {
@@ -87,11 +87,11 @@ bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
     lVar4 = lVar4 + -1;
     pbVar3 = (bdStructFixedSizeString<255> *)(pbVar3->m_buffer + 0x80);
   } while (lVar4 != 0);
-  (this->m_file).m_fileData = param_1->m_fileData;
-  (this->m_file).m_fileSize = param_1->m_fileSize;
-  (this->m_file).m_collisionField = param_1->m_collisionField;
-  (this->m_file).m_createdTimestamp = param_1->m_createdTimestamp;
-  (this->m_file).m_updatedTimestamp = param_1->m_updatedTimestamp;
+  (this->m_file).m_fileData = file->m_fileData;
+  (this->m_file).m_fileSize = file->m_fileSize;
+  (this->m_file).m_collisionField = file->m_collisionField;
+  (this->m_file).m_createdTimestamp = file->m_createdTimestamp;
+  (this->m_file).m_updatedTimestamp = file->m_updatedTimestamp;
   return this;
 }
 
@@ -99,8 +99,7 @@ bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
 // 14367F430  setFile  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansuploadgroupfilerequest.cpp:17)
 
 void __thiscall
-bdClansUploadGroupFileRequest::setFile
-          (bdClansUploadGroupFileRequest *this,bdClansGroupFile *param_1)
+bdClansUploadGroupFileRequest::setFile(bdClansUploadGroupFileRequest *this,bdClansGroupFile *file)
 
 {
   undefined8 uVar1;
@@ -113,21 +112,21 @@ bdClansUploadGroupFileRequest::setFile
              ((this->m_file).m_fileName.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_file).field_0x8 + 4) + -0x48),
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x48));
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&file->field_0x8 + 4) + -0x48));
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_file).m_fileName.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_file).m_group.field_0x8 + 4) + -0x38),
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4) + -0x38));
-  (this->m_file).m_group.m_kind = (param_1->m_group).m_kind;
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&(file->m_group).field_0x8 + 4) + -0x38));
+  (this->m_file).m_group.m_kind = (file->m_group).m_kind;
   lVar4 = 2;
-  (this->m_file).m_group.m_id = (param_1->m_group).m_id;
-  (this->m_file).m_group.m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_file).m_group.m_rootID = (param_1->m_group).m_rootID;
-  pbVar2 = &param_1->m_fileName;
+  (this->m_file).m_group.m_id = (file->m_group).m_id;
+  (this->m_file).m_group.m_rootKind = (file->m_group).m_rootKind;
+  (this->m_file).m_group.m_rootID = (file->m_group).m_rootID;
+  pbVar2 = &file->m_fileName;
   pbVar3 = &(this->m_file).m_fileName;
   do {
     uVar1 = *(undefined8 *)(pbVar2->m_buffer + 8);
@@ -158,11 +157,11 @@ bdClansUploadGroupFileRequest::setFile
     pbVar2 = (bdStructFixedSizeString<255> *)(pbVar2->m_buffer + 0x80);
     pbVar3 = (bdStructFixedSizeString<255> *)(pbVar3->m_buffer + 0x80);
   } while (lVar4 != 0);
-  (this->m_file).m_fileData = param_1->m_fileData;
-  (this->m_file).m_fileSize = param_1->m_fileSize;
-  (this->m_file).m_collisionField = param_1->m_collisionField;
-  (this->m_file).m_createdTimestamp = param_1->m_createdTimestamp;
-  (this->m_file).m_updatedTimestamp = param_1->m_updatedTimestamp;
+  (this->m_file).m_fileData = file->m_fileData;
+  (this->m_file).m_fileSize = file->m_fileSize;
+  (this->m_file).m_collisionField = file->m_collisionField;
+  (this->m_file).m_createdTimestamp = file->m_createdTimestamp;
+  (this->m_file).m_updatedTimestamp = file->m_updatedTimestamp;
   return;
 }
 
@@ -171,13 +170,13 @@ bdClansUploadGroupFileRequest::setFile
 
 bool __thiscall
 bdClansUploadGroupFileRequest::serialize
-          (bdClansUploadGroupFileRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansUploadGroupFileRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_file);
+                    (serializer,1,(bdStructBufferSerializable *)&this->m_file);
   return bVar1;
 }
 
@@ -186,7 +185,7 @@ bdClansUploadGroupFileRequest::serialize
 
 bool __thiscall
 bdClansUploadGroupFileRequest::deserialize
-          (bdClansUploadGroupFileRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansUploadGroupFileRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

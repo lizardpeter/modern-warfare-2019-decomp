@@ -32,7 +32,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2)
+void __cdecl XAnimProceduralBonesAddPartBits(DObj *obj,DObjPartBits *partBits)
 
 {
   uint uVar1;
@@ -40,13 +40,13 @@ void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2
   bool bVar3;
   DObjProceduralBones *pDVar4;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 != (DObjPartBits *)0x0) {
-    pDVar4 = DObjLockProceduralBones(param_1);
+  if (partBits != (DObjPartBits *)0x0) {
+    pDVar4 = DObjLockProceduralBones(obj);
     if ((pDVar4 != (DObjProceduralBones *)0x0) &&
        (bVar2 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_xanim_enableProceduralBones,"xanim_enableProceduralBones"
@@ -59,12 +59,12 @@ void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2
                             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                               *)&pDVar4->dynamicBonePartBits,
                              (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                              *)param_2), bVar3)) {
+                              *)partBits), bVar3)) {
         bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
         orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                   ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                   param_2,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)&pDVar4->physicsBoneCompletePartBits);
+                   partBits,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                             *)&pDVar4->physicsBoneCompletePartBits);
         bVar2 = true;
       }
       bVar3 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
@@ -72,13 +72,13 @@ void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2
                         ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                           *)&pDVar4->proceduralBonePartBits,
                          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                          *)param_2);
+                          *)partBits);
       if (bVar3) {
         bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
         orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                   ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                   param_2,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)&pDVar4->proceduralBoneCompletePartBits);
+                   partBits,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                             *)&pDVar4->proceduralBoneCompletePartBits);
       }
       if (((uVar1 != 0) && (!bVar2)) &&
          (bVar2 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
@@ -86,15 +86,15 @@ void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2
                             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                               *)&pDVar4->dynamicBonePartBits,
                              (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                              *)param_2), bVar2)) {
+                              *)partBits), bVar2)) {
         bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
         orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                   ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                   param_2,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)&pDVar4->physicsBoneCompletePartBits);
+                   partBits,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                             *)&pDVar4->physicsBoneCompletePartBits);
       }
     }
-    DObjUnlockProceduralBones(param_1);
+    DObjUnlockProceduralBones(obj);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -126,8 +126,8 @@ void __cdecl XAnimProceduralBonesAddPartBits(DObj *param_1,DObjPartBits *param_2
 
 void __cdecl
 XAnimSetModelBoneRotationWithAxisMask
-          (XAnimProcNodeCalcParams *param_1,XAnimProceduralBone *param_2,float4 *param_3,
-          float4 *param_4)
+          (XAnimProcNodeCalcParams *params,XAnimProceduralBone *targetBoneInfo,float4 *axisMask,
+          float4 *modelQuat)
 
 {
   float fVar1;
@@ -162,8 +162,8 @@ XAnimSetModelBoneRotationWithAxisMask
   undefined1 auVar31 [64];
   undefined1 auVar32 [16];
   undefined1 auStackY_148 [32];
-  __m128 *p_Var34;
-  float4 *pfVar35;
+  __m128 *outModelQuat;
+  float4 *outModelTranslation;
   __m128 local_108;
   __m128 local_f8;
   float4 local_e8;
@@ -173,22 +173,22 @@ XAnimSetModelBoneRotationWithAxisMask
   undefined1 auVar33 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_148;
-  pfVar35 = &local_e8;
-  p_Var34 = &local_f8;
+  outModelTranslation = &local_e8;
+  outModelQuat = &local_f8;
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2->boneIndex,
-             (float4 *)p_Var34,pfVar35);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)targetBoneInfo->boneIndex,
+             (float4 *)outModelQuat,outModelTranslation);
   auVar32._0_12_ = ZEXT812(0);
   auVar32._12_4_ = 0;
   auVar33 = ZEXT1664(auVar32);
-  auVar8 = vcmpps_avx(auVar32,(undefined1  [16])param_3->v,1);
+  auVar8 = vcmpps_avx(auVar32,(undefined1  [16])axisMask->v,1);
   uVar7 = vmovmskps_avx(auVar8);
   if ((uVar7 & 0xf) != 0) {
     auVar31 = ZEXT1664((undefined1  [16])g_unit.v);
     _Var26 = g_unit.v;
     _Var30 = g_unit.v;
-    if (param_2->parentBoneIndex != 0xff) {
-      if ((ushort)param_1->obj->numBones <= param_2->parentBoneIndex) {
+    if (targetBoneInfo->parentBoneIndex != 0xff) {
+      if ((ushort)params->obj->numBones <= targetBoneInfo->parentBoneIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                            ,0x87,ASSERT_TYPE_ASSERT,
@@ -197,11 +197,11 @@ XAnimSetModelBoneRotationWithAxisMask
                            "targetBoneInfo->parentBoneIndex doesn\'t index params->obj->numBones\n\t%i not in [0, %i)"
                           );
       }
-      pfVar35 = &local_d8;
-      p_Var34 = &local_108;
+      outModelTranslation = &local_d8;
+      outModelQuat = &local_108;
       XAnimGetLocalBoneTransform
-                (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,
-                 (uint)param_2->parentBoneIndex,(float4 *)p_Var34,pfVar35);
+                (params->animCalcInfo,params->obj,params->destBuffer,
+                 (uint)targetBoneInfo->parentBoneIndex,(float4 *)outModelQuat,outModelTranslation);
       auVar32 = auVar33._0_16_;
       _Var26 = local_108;
       _Var30 = auVar31._0_16_;
@@ -245,7 +245,7 @@ XAnimSetModelBoneRotationWithAxisMask
     fVar4 = auVar5._12_4_;
     auVar9._12_4_ = auVar17._12_4_ * fVar4;
     auVar5 = vsubps_avx(auVar9,auVar8);
-    auVar8 = *(undefined1 (*) [16])(param_4->v).m128_f32;
+    auVar8 = *(undefined1 (*) [16])(modelQuat->v).m128_f32;
     auVar10._0_4_ = auVar6._0_4_ + auVar24._0_4_ * auVar17._0_4_ + local_f8.m128_f32[0] * fVar1;
     auVar10._4_4_ = auVar6._4_4_ + auVar24._4_4_ * auVar17._4_4_ + local_f8.m128_f32[1] * fVar2;
     auVar10._8_4_ = auVar6._8_4_ + auVar24._8_4_ * auVar17._8_4_ + local_f8.m128_f32[2] * fVar3;
@@ -280,7 +280,7 @@ XAnimSetModelBoneRotationWithAxisMask
     auVar13._8_4_ = auVar11._8_4_ + auVar24._8_4_ * auVar6._8_4_ + fVar3 * auVar8._8_4_;
     auVar13._12_4_ = auVar11._12_4_ + auVar24._12_4_ * auVar6._12_4_ + fVar4 * auVar8._12_4_;
     auVar8 = vblendps_avx(auVar5,auVar13,7);
-    auVar5 = vcmpps_avx(auVar32,(undefined1  [16])param_3->v,1);
+    auVar5 = vcmpps_avx(auVar32,(undefined1  [16])axisMask->v,1);
     auVar8 = vblendvps_avx(auVar8,auVar17,auVar5);
     auVar17._0_4_ = auVar8._0_4_ * auVar8._0_4_;
     auVar17._4_4_ = auVar8._4_4_ * auVar8._4_4_;
@@ -326,8 +326,8 @@ XAnimSetModelBoneRotationWithAxisMask
     vblendps_avx(auVar32,auVar16,7);
   }
   XAnimSetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2->boneIndex,
-             (float4 *)p_Var34,pfVar35,param_1->weightScale);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)targetBoneInfo->boneIndex,
+             (float4 *)outModelQuat,outModelTranslation,params->weightScale);
   return;
 }
 
@@ -340,7 +340,7 @@ XAnimSetModelBoneRotationWithAxisMask
 
 void __cdecl
 XAnimBonePhysics_CalculateShortestRotationQuaternion
-          (float4 *param_1,float4 *param_2,float4 *param_3)
+          (float4 *fromVector,float4 *toVector,float4 *outQuat)
 
 {
   __m128 _Var1;
@@ -356,10 +356,10 @@ XAnimBonePhysics_CalculateShortestRotationQuaternion
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  auVar6._0_4_ = (param_2->v).m128_f32[0] * (param_1->v).m128_f32[0];
-  auVar6._4_4_ = (param_2->v).m128_f32[1] * (param_1->v).m128_f32[1];
-  auVar6._8_4_ = (param_2->v).m128_f32[2] * (param_1->v).m128_f32[2];
-  auVar6._12_4_ = (param_2->v).m128_f32[3] * (param_1->v).m128_f32[3];
+  auVar6._0_4_ = (toVector->v).m128_f32[0] * (fromVector->v).m128_f32[0];
+  auVar6._4_4_ = (toVector->v).m128_f32[1] * (fromVector->v).m128_f32[1];
+  auVar6._8_4_ = (toVector->v).m128_f32[2] * (fromVector->v).m128_f32[2];
+  auVar6._12_4_ = (toVector->v).m128_f32[3] * (fromVector->v).m128_f32[3];
   auVar6 = vinsertps_avx(auVar6,auVar6,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar12._0_12_ = ZEXT812(0);
@@ -373,8 +373,8 @@ XAnimBonePhysics_CalculateShortestRotationQuaternion
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector4_sse.h",0xb26,
                        ASSERT_TYPE_SANITY,"( Float4AllLe( vmin, vmax ) )","%s");
   }
-  _Var1 = param_2->v;
-  _Var2 = param_1->v;
+  _Var1 = toVector->v;
+  _Var2 = fromVector->v;
   auVar3 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xc9);
   auVar7 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xd2);
   auVar6 = vmaxps_avx(auVar8,auVar5);
@@ -420,7 +420,7 @@ XAnimBonePhysics_CalculateShortestRotationQuaternion
   auVar6 = vsqrtps_avx(auVar11);
   auVar6 = vshufps_avx(auVar8,auVar6,0xfa);
   _Var1 = (__m128)vshufps_avx(auVar8,auVar6,0x84);
-  param_3->v = _Var1;
+  outQuat->v = _Var1;
   return;
 }
 
@@ -478,8 +478,8 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimProcNodeData>(void)
 
 void __cdecl
 XAnimSetModelBoneTranslationWithAxisMaskAndOffset
-          (XAnimProcNodeCalcParams *param_1,XAnimProceduralBone *param_2,float4 *param_3,
-          float4 *param_4,float4 *param_5)
+          (XAnimProcNodeCalcParams *params,XAnimProceduralBone *targetBoneInfo,float4 *axisMask,
+          float4 *localOffset,float4 *modelTrans)
 
 {
   undefined1 auVar1 [16];
@@ -513,8 +513,8 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   undefined1 auVar29 [16];
   undefined1 auVar30 [64];
   undefined1 auStackY_118 [32];
-  __m128 *p_Var31;
-  __m128 *p_Var32;
+  __m128 *outModelQuat;
+  __m128 *outModelTranslation;
   __m128 local_d8;
   __m128 local_c8;
   __m128 local_b8;
@@ -522,31 +522,32 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_118;
-  p_Var32 = &local_b8;
-  p_Var31 = &local_a8;
+  outModelTranslation = &local_b8;
+  outModelQuat = &local_a8;
   auVar30 = ZEXT1264(ZEXT812(0));
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2->boneIndex,
-             (float4 *)p_Var31,(float4 *)p_Var32);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)targetBoneInfo->boneIndex,
+             (float4 *)outModelQuat,(float4 *)outModelTranslation);
   auVar29 = auVar30._0_16_;
-  auVar1 = vcmpps_avx(auVar29,(undefined1  [16])param_3->v,1);
+  auVar1 = vcmpps_avx(auVar29,(undefined1  [16])axisMask->v,1);
   uVar10 = vmovmskps_avx(auVar1);
   if ((uVar10 & 0xf) == 0) {
-    auVar1 = vcmpps_avx(auVar29,(undefined1  [16])param_4->v,1);
+    auVar1 = vcmpps_avx(auVar29,(undefined1  [16])localOffset->v,1);
     uVar10 = vmovmskps_avx(auVar1);
     if ((uVar10 & 0xf) == 0) goto LAB_14191356e;
   }
-  if (param_2->parentBoneIndex == 0xff) {
+  if (targetBoneInfo->parentBoneIndex == 0xff) {
     local_d8._0_12_ = ZEXT812(0);
     local_d8.m128_f32[3] = 0.0;
     local_c8 = g_unit.v;
   }
   else {
-    p_Var32 = &local_d8;
-    p_Var31 = &local_c8;
+    outModelTranslation = &local_d8;
+    outModelQuat = &local_c8;
     XAnimGetLocalBoneTransform
-              (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2->parentBoneIndex
-               ,(float4 *)p_Var31,(float4 *)p_Var32);
+              (params->animCalcInfo,params->obj,params->destBuffer,
+               (uint)targetBoneInfo->parentBoneIndex,(float4 *)outModelQuat,
+               (float4 *)outModelTranslation);
     auVar29 = auVar30._0_16_;
   }
   auVar11._0_4_ = local_c8.m128_f32[0] * -1.0;
@@ -595,7 +596,7 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   auVar28._4_4_ = auVar1._4_4_ + auVar11._4_4_ * auVar25._4_4_ + auVar15._4_4_;
   auVar28._8_4_ = auVar1._8_4_ + auVar11._8_4_ * auVar25._8_4_ + auVar15._8_4_;
   auVar28._12_4_ = auVar1._12_4_ + auVar11._12_4_ * auVar25._12_4_ + auVar15._12_4_;
-  auVar14 = vsubps_avx((undefined1  [16])param_5->v,(undefined1  [16])local_d8);
+  auVar14 = vsubps_avx((undefined1  [16])modelTrans->v,(undefined1  [16])local_d8);
   auVar1 = vshufps_avx(auVar14,auVar14,0xd2);
   auVar21._0_4_ = auVar1._0_4_ * fVar2;
   auVar21._4_4_ = auVar1._4_4_ * fVar4;
@@ -616,7 +617,7 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   auVar16._4_4_ = auVar1._4_4_ * fVar5;
   auVar16._8_4_ = auVar1._8_4_ * fVar7;
   auVar16._12_4_ = auVar1._12_4_ * fVar9;
-  auVar1 = vcmpps_avx(auVar29,(undefined1  [16])param_3->v,1);
+  auVar1 = vcmpps_avx(auVar29,(undefined1  [16])axisMask->v,1);
   auVar29 = vshufps_avx(auVar26,auVar26,0xd2);
   auVar22._0_4_ = auVar29._0_4_ * fVar2;
   auVar22._4_4_ = auVar29._4_4_ * fVar4;
@@ -624,13 +625,14 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   auVar22._12_4_ = auVar29._12_4_ * fVar8;
   auVar29 = vsubps_avx(auVar22,auVar16);
   auVar12._0_4_ =
-       auVar29._0_4_ + auVar11._0_4_ * auVar26._0_4_ + auVar14._0_4_ + (param_4->v).m128_f32[0];
+       auVar29._0_4_ + auVar11._0_4_ * auVar26._0_4_ + auVar14._0_4_ + (localOffset->v).m128_f32[0];
   auVar12._4_4_ =
-       auVar29._4_4_ + auVar11._4_4_ * auVar26._4_4_ + auVar14._4_4_ + (param_4->v).m128_f32[1];
+       auVar29._4_4_ + auVar11._4_4_ * auVar26._4_4_ + auVar14._4_4_ + (localOffset->v).m128_f32[1];
   auVar12._8_4_ =
-       auVar29._8_4_ + auVar11._8_4_ * auVar26._8_4_ + auVar14._8_4_ + (param_4->v).m128_f32[2];
+       auVar29._8_4_ + auVar11._8_4_ * auVar26._8_4_ + auVar14._8_4_ + (localOffset->v).m128_f32[2];
   auVar12._12_4_ =
-       auVar29._12_4_ + auVar11._12_4_ * auVar26._12_4_ + auVar14._12_4_ + (param_4->v).m128_f32[3];
+       auVar29._12_4_ + auVar11._12_4_ * auVar26._12_4_ + auVar14._12_4_ +
+       (localOffset->v).m128_f32[3];
   auVar1 = vblendvps_avx(auVar12,auVar28,auVar1);
   auVar29 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xd2);
   auVar14 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
@@ -663,8 +665,8 @@ XAnimSetModelBoneTranslationWithAxisMaskAndOffset
   vsubps_avx(auVar24,auVar18);
 LAB_14191356e:
   XAnimSetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2->boneIndex,
-             (float4 *)p_Var31,(float4 *)p_Var32,param_1->weightScale);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)targetBoneInfo->boneIndex,
+             (float4 *)outModelQuat,(float4 *)outModelTranslation,params->weightScale);
   return;
 }
 
@@ -691,8 +693,9 @@ LAB_14191356e:
 
 void __cdecl
 XAnimEvaluatePositionConstraint
-          (XAnimPositionConstraint *param_1,ushort *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4,XAnimConstraintTargetBone *param_5)
+          (XAnimPositionConstraint *constraint,ushort *sourceBoneIndices,
+          XAnimProcNodeCalcParams *params,DObjPartBits *partBits,
+          XAnimConstraintTargetBone *targetBoneInfo)
 
 {
   float fVar1;
@@ -728,36 +731,36 @@ XAnimEvaluatePositionConstraint
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
   auVar13._4_8_ = local_d8._4_8_;
-  auVar13._0_4_ = param_1->sourceBoneOffsets[0].v[0];
+  auVar13._0_4_ = constraint->sourceBoneOffsets[0].v[0];
   auVar13._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)param_1->sourceBoneOffsets[0].v[1]),0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)param_1->sourceBoneOffsets[0].v[2]),0x20);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)constraint->sourceBoneOffsets[0].v[1]),0x10);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)constraint->sourceBoneOffsets[0].v[2]),0x20);
   auVar15 = ZEXT1664(auVar13);
   auVar18._4_8_ = auVar13._4_8_;
-  auVar18._0_4_ = param_1->sourceBoneOffsets[1].v[0];
+  auVar18._0_4_ = constraint->sourceBoneOffsets[1].v[0];
   auVar18._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar18,ZEXT416(*(uint *)((longlong)param_1->sourceBoneOffsets + 0x10)),
-                          0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)param_1->sourceBoneOffsets + 0x14)),
-                          0x20);
+  auVar13 = vinsertps_avx(auVar18,ZEXT416(*(uint *)((longlong)constraint->sourceBoneOffsets + 0x10))
+                          ,0x10);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)constraint->sourceBoneOffsets + 0x14))
+                          ,0x20);
   auVar19 = ZEXT1664(auVar13);
   auVar20._4_8_ = auVar13._4_8_;
-  auVar20._0_4_ = (param_1->offset).v[0];
+  auVar20._0_4_ = (constraint->offset).v[0];
   auVar20._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar20,ZEXT416((uint)(param_1->offset).v[1]),0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_1->offset).v[2]),0x20);
+  auVar13 = vinsertps_avx(auVar20,ZEXT416((uint)(constraint->offset).v[1]),0x10);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(constraint->offset).v[2]),0x20);
   auVar21 = ZEXT1664(auVar13);
   auVar16._4_8_ = auVar13._4_8_;
-  auVar16._0_4_ = (param_1->axisMask).v[0];
+  auVar16._0_4_ = (constraint->axisMask).v[0];
   auVar16._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar16,ZEXT416((uint)(param_1->axisMask).v[1]),0x10);
-  local_d8 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)(param_1->axisMask).v[2]),0x20);
+  auVar13 = vinsertps_avx(auVar16,ZEXT416((uint)(constraint->axisMask).v[1]),0x10);
+  local_d8 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)(constraint->axisMask).v[2]),0x20);
   auVar17 = ZEXT1664((undefined1  [16])local_d8);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*param_2,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*sourceBoneIndices,
              (float4 *)&local_d8,(float4 *)&local_c8);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)param_2[1],
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)sourceBoneIndices[1],
              (float4 *)&local_b8,(float4 *)&local_a8);
   auVar13 = vshufps_avx((undefined1  [16])local_d8,(undefined1  [16])local_d8,0xd2);
   auVar16 = vshufps_avx((undefined1  [16])local_d8,(undefined1  [16])local_d8,0xc9);
@@ -827,7 +830,7 @@ XAnimEvaluatePositionConstraint
   auVar6._8_4_ = auVar8._8_4_ * auVar16._8_4_;
   auVar6._12_4_ = auVar8._12_4_ * auVar16._12_4_;
   auVar16 = vsubps_avx(auVar10,auVar6);
-  fVar1 = param_1->blendFraction;
+  fVar1 = constraint->blendFraction;
   auVar2._0_4_ = auVar16._0_4_ + auVar13._0_4_ * auVar12._0_4_ + auVar19._0_4_ +
                  local_a8.m128_f32[0];
   auVar2._4_4_ = auVar16._4_4_ + auVar13._4_4_ * auVar12._4_4_ + auVar19._4_4_ +
@@ -844,7 +847,7 @@ XAnimEvaluatePositionConstraint
   local_f8 = auVar21._0_16_;
   local_e8 = auVar17._0_16_;
   XAnimSetModelBoneTranslationWithAxisMaskAndOffset
-            (param_3,(XAnimProceduralBone *)param_5,(float4 *)&local_e8,(float4 *)&local_f8,
+            (params,(XAnimProceduralBone *)targetBoneInfo,(float4 *)&local_e8,(float4 *)&local_f8,
              (float4 *)&local_108);
   return;
 }
@@ -852,18 +855,17 @@ XAnimEvaluatePositionConstraint
 
 // 141913670  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<768>_>::setBit(bitarray_base<bitarray<768>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<768>_>::setBit(bitarray_base<bitarray<768>_> *this,uint pos)
 
 {
-  if (0x2ff < param_1) {
+  if (0x2ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -891,8 +893,9 @@ bitarray_base<bitarray<768>_>::setBit(bitarray_base<bitarray<768>_> *this,uint p
 
 void __cdecl
 XAnimEvaluateRotationConstraint
-          (XAnimRotationConstraint *param_1,ushort *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4,XAnimConstraintTargetBone *param_5)
+          (XAnimRotationConstraint *constraint,ushort *sourceBoneIndices,
+          XAnimProcNodeCalcParams *params,DObjPartBits *partBits,
+          XAnimConstraintTargetBone *targetBoneInfo)
 
 {
   float fVar1;
@@ -918,14 +921,14 @@ XAnimEvaluateRotationConstraint
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar1 = param_1->blendFraction;
+  fVar1 = constraint->blendFraction;
   auVar12 = ZEXT1664(CONCAT412(fVar1,CONCAT48(fVar1,CONCAT44(fVar1,fVar1))));
-  auVar13 = ZEXT1664((undefined1  [16])param_1->rotationOffsetQuat);
+  auVar13 = ZEXT1664((undefined1  [16])constraint->rotationOffsetQuat);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*param_2,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*sourceBoneIndices,
              (float4 *)&local_88,&local_78);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)param_2[1],
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)sourceBoneIndices[1],
              (float4 *)&local_98,&local_68);
   auVar3._0_4_ = local_98.m128_f32[0] * local_88.m128_f32[0];
   auVar3._4_4_ = local_98.m128_f32[1] * local_88.m128_f32[1];
@@ -985,13 +988,13 @@ XAnimEvaluateRotationConstraint
   auVar6._12_4_ = auVar4._12_4_ + auVar8._12_4_ * auVar3._12_4_ + auVar13._12_4_ * auVar9._12_4_;
   _Var2 = (__m128)vblendps_avx(auVar7,auVar6,7);
   auVar11._4_8_ = local_a8._4_8_;
-  auVar11._0_4_ = (param_1->axisMask).v[0];
+  auVar11._0_4_ = (constraint->axisMask).v[0];
   auVar11._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->axisMask).v[1]),0x10);
-  local_b8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(param_1->axisMask).v[2]),0x20);
+  auVar3 = vinsertps_avx(auVar11,ZEXT416((uint)(constraint->axisMask).v[1]),0x10);
+  local_b8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(constraint->axisMask).v[2]),0x20);
   local_a8 = _Var2;
   XAnimSetModelBoneRotationWithAxisMask
-            (param_3,(XAnimProceduralBone *)param_5,(float4 *)&local_b8,(float4 *)&local_a8);
+            (params,(XAnimProceduralBone *)targetBoneInfo,(float4 *)&local_b8,(float4 *)&local_a8);
   return;
 }
 
@@ -1003,7 +1006,7 @@ XAnimEvaluateRotationConstraint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param_3,float4 *param_4)
+CalculateShortestRotationAboutAxis(float4 *fromVector,float4 *toVector,float4 *axis,float4 *outQuat)
 
 {
   __m128 _Var1;
@@ -1019,10 +1022,10 @@ CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  auVar6._0_4_ = (param_2->v).m128_f32[0] * (param_1->v).m128_f32[0];
-  auVar6._4_4_ = (param_2->v).m128_f32[1] * (param_1->v).m128_f32[1];
-  auVar6._8_4_ = (param_2->v).m128_f32[2] * (param_1->v).m128_f32[2];
-  auVar6._12_4_ = (param_2->v).m128_f32[3] * (param_1->v).m128_f32[3];
+  auVar6._0_4_ = (toVector->v).m128_f32[0] * (fromVector->v).m128_f32[0];
+  auVar6._4_4_ = (toVector->v).m128_f32[1] * (fromVector->v).m128_f32[1];
+  auVar6._8_4_ = (toVector->v).m128_f32[2] * (fromVector->v).m128_f32[2];
+  auVar6._12_4_ = (toVector->v).m128_f32[3] * (fromVector->v).m128_f32[3];
   auVar6 = vinsertps_avx(auVar6,auVar6,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar12._0_12_ = ZEXT812(0);
@@ -1036,8 +1039,8 @@ CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector4_sse.h",0xb26,
                        ASSERT_TYPE_SANITY,"( Float4AllLe( vmin, vmax ) )","%s");
   }
-  _Var1 = param_2->v;
-  _Var2 = param_1->v;
+  _Var1 = toVector->v;
+  _Var2 = fromVector->v;
   auVar7 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xc9);
   auVar8 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xd2);
   auVar6 = vmaxps_avx(auVar3,auVar5);
@@ -1053,16 +1056,16 @@ CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param
   auVar5._8_4_ = auVar8._8_4_ * auVar6._8_4_;
   auVar5._12_4_ = auVar8._12_4_ * auVar6._12_4_;
   auVar6 = vsubps_avx(auVar11,auVar5);
-  auVar7._0_4_ = auVar6._0_4_ * (param_3->v).m128_f32[0];
-  auVar7._4_4_ = auVar6._4_4_ * (param_3->v).m128_f32[1];
-  auVar7._8_4_ = auVar6._8_4_ * (param_3->v).m128_f32[2];
-  auVar7._12_4_ = auVar6._12_4_ * (param_3->v).m128_f32[3];
+  auVar7._0_4_ = auVar6._0_4_ * (axis->v).m128_f32[0];
+  auVar7._4_4_ = auVar6._4_4_ * (axis->v).m128_f32[1];
+  auVar7._8_4_ = auVar6._8_4_ * (axis->v).m128_f32[2];
+  auVar7._12_4_ = auVar6._12_4_ * (axis->v).m128_f32[3];
   auVar6 = vinsertps_avx(auVar7,auVar7,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vcmpps_avx(auVar12,auVar6,2);
-  auVar5 = vsubps_avx(auVar12,(undefined1  [16])param_3->v);
-  auVar6 = vblendvps_avx(auVar5,(undefined1  [16])param_3->v,auVar6);
+  auVar5 = vsubps_avx(auVar12,(undefined1  [16])axis->v);
+  auVar6 = vblendvps_avx(auVar5,(undefined1  [16])axis->v,auVar6);
   auVar9._0_4_ = auVar3._0_4_ * g_oneHalf.v._0_4_;
   auVar9._4_4_ = auVar3._4_4_ * g_oneHalf.v._4_4_;
   auVar9._8_4_ = auVar3._8_4_ * g_oneHalf.v._8_4_;
@@ -1080,7 +1083,7 @@ CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param
   auVar6 = vsqrtps_avx(auVar8);
   auVar6 = vshufps_avx(auVar10,auVar6,0xfa);
   _Var1 = (__m128)vshufps_avx(auVar10,auVar6,0x84);
-  param_4->v = _Var1;
+  outQuat->v = _Var1;
   return;
 }
 
@@ -1108,8 +1111,8 @@ CalculateShortestRotationAboutAxis(float4 *param_1,float4 *param_2,float4 *param
 
 void __cdecl
 XAnimEvaluateAimConstraint
-          (XAnimAimConstraint *param_1,ushort *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4,XAnimConstraintTargetBone *param_5)
+          (XAnimAimConstraint *constraint,ushort *sourceBoneIndices,XAnimProcNodeCalcParams *params,
+          DObjPartBits *partBits,XAnimConstraintTargetBone *targetBoneInfo)
 
 {
   XAnimUpVectorType XVar1;
@@ -1171,14 +1174,14 @@ XAnimEvaluateAimConstraint
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_148;
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*param_2,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*sourceBoneIndices,
              (float4 *)&local_c8,(float4 *)&local_b8);
   auVar39._4_8_ = local_108._4_8_;
-  auVar39._0_4_ = (param_1->aimTargetLocalOffset).v[0];
+  auVar39._0_4_ = (constraint->aimTargetLocalOffset).v[0];
   auVar39._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar39,ZEXT416((uint)(param_1->aimTargetLocalOffset).v[1]),0x10);
-  local_108 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(param_1->aimTargetLocalOffset).v[2]),0x20
-                                   );
+  auVar10 = vinsertps_avx(auVar39,ZEXT416((uint)(constraint->aimTargetLocalOffset).v[1]),0x10);
+  local_108 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(constraint->aimTargetLocalOffset).v[2]),
+                                    0x20);
   auVar10 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
   auVar39 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xd2);
   auVar11 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xff);
@@ -1221,7 +1224,7 @@ XAnimEvaluateAimConstraint
                                                  auVar11._0_4_ * auVar35._0_4_ +
                                                  local_108.m128_f32[0] + local_b8.m128_f32[0]))));
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*(ushort *)param_5,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*(ushort *)targetBoneInfo,
              &local_a8,(float4 *)&local_d8);
   auVar11 = vsubps_avx(auVar38._0_16_,(undefined1  [16])local_d8);
   auVar10._0_4_ = auVar11._0_4_ * auVar11._0_4_;
@@ -1232,15 +1235,15 @@ XAnimEvaluateAimConstraint
   auVar10 = vhaddps_avx(auVar10,auVar10);
   auVar39 = vsqrtps_avx(auVar10);
   auVar28._4_8_ = local_108._4_8_;
-  auVar28._0_4_ = (param_1->localAimVector).v[0];
+  auVar28._0_4_ = (constraint->localAimVector).v[0];
   auVar28._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar28,ZEXT416((uint)(param_1->localAimVector).v[1]),0x10);
-  local_118 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(param_1->localAimVector).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar28,ZEXT416((uint)(constraint->localAimVector).v[1]),0x10);
+  local_118 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(constraint->localAimVector).v[2]),0x20);
   auVar40._4_8_ = local_118._4_8_;
-  auVar40._0_4_ = (param_1->localUpVector).v[0];
+  auVar40._0_4_ = (constraint->localUpVector).v[0];
   auVar40._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar40,ZEXT416((uint)(param_1->localUpVector).v[1]),0x10);
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_1->localUpVector).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar40,ZEXT416((uint)(constraint->localUpVector).v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(constraint->localUpVector).v[2]),0x20);
   auVar38 = ZEXT1664(auVar10);
   local_108 = (__m128)vdivps_avx(auVar11,auVar39);
   auVar45 = ZEXT1664((undefined1  [16])local_108);
@@ -1253,7 +1256,7 @@ XAnimEvaluateAimConstraint
   auVar11 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xc9);
   auVar19 = auVar38._0_16_;
   auVar20 = vshufps_avx(auVar19,auVar19,0xd2);
-  XVar1 = param_1->upVectorType;
+  XVar1 = constraint->upVectorType;
   auVar19 = vshufps_avx(auVar19,auVar19,0xc9);
   auVar29._0_4_ = auVar20._0_4_ * auVar11._0_4_;
   auVar29._4_4_ = auVar20._4_4_ * auVar11._4_4_;
@@ -1274,10 +1277,10 @@ XAnimEvaluateAimConstraint
   auVar22._8_4_ = auVar20._8_4_ * auVar10._8_4_;
   auVar22._12_4_ = auVar20._12_4_ * auVar10._12_4_;
   auVar41._4_8_ = local_108._4_8_;
-  auVar41._0_4_ = (param_1->upVector).v[0];
+  auVar41._0_4_ = (constraint->upVector).v[0];
   auVar41._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar41,ZEXT416((uint)(param_1->upVector).v[1]),0x10);
-  local_108 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(param_1->upVector).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar41,ZEXT416((uint)(constraint->upVector).v[1]),0x10);
+  local_108 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(constraint->upVector).v[2]),0x20);
   auVar42 = ZEXT1664((undefined1  [16])local_108);
   auVar10 = vshufps_avx(auVar36,auVar36,0xd2);
   auVar30._0_4_ = auVar10._0_4_ * auVar11._0_4_;
@@ -1293,7 +1296,7 @@ XAnimEvaluateAimConstraint
   if (XVar1 != XANIM_UP_VECTOR_TYPE_WORLD_SPACE) {
     if (XVar1 == XANIM_UP_VECTOR_TYPE_BONE_RELATIVE) {
       XAnimGetLocalBoneTransform
-                (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)param_2[1],
+                (params->animCalcInfo,params->obj,params->destBuffer,(uint)sourceBoneIndices[1],
                  (float4 *)&local_f8,(float4 *)&local_e8);
       _Var46 = auVar38._0_16_;
       _Var44 = auVar45._0_16_;
@@ -1339,7 +1342,7 @@ XAnimEvaluateAimConstraint
                            ,0x1ac,ASSERT_TYPE_SANITY,"","bad up vector type");
       }
       XAnimGetLocalBoneTransform
-                (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)param_2[1],
+                (params->animCalcInfo,params->obj,params->destBuffer,(uint)sourceBoneIndices[1],
                  (float4 *)&local_e8,(float4 *)&local_f8);
       _Var46 = auVar38._0_16_;
       _Var44 = auVar45._0_16_;
@@ -1428,12 +1431,12 @@ XAnimEvaluateAimConstraint
   local_e8 = (__m128)vblendps_avx(auVar10,auVar15,7);
   local_108.m128_f32[3] = 0.0;
   auVar34._4_8_ = _Var44._4_8_;
-  auVar34._0_4_ = (param_1->axisMask).v[0];
+  auVar34._0_4_ = (constraint->axisMask).v[0];
   auVar34._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar34,ZEXT416((uint)(param_1->axisMask).v[1]),0x10);
-  local_f8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(param_1->axisMask).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar34,ZEXT416((uint)(constraint->axisMask).v[1]),0x10);
+  local_f8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(constraint->axisMask).v[2]),0x20);
   XAnimSetModelBoneRotationWithAxisMask
-            (param_3,(XAnimProceduralBone *)param_5,(float4 *)&local_f8,(float4 *)&local_e8);
+            (params,(XAnimProceduralBone *)targetBoneInfo,(float4 *)&local_f8,(float4 *)&local_e8);
   return;
 }
 
@@ -1461,8 +1464,8 @@ XAnimEvaluateAimConstraint
 
 void __cdecl
 XAnimEvaluateFractionalDistance
-          (XAnimDistanceDrivenOffsetConstraint *param_1,ushort *param_2,
-          XAnimProcNodeCalcParams *param_3,float4 *param_4)
+          (XAnimDistanceDrivenOffsetConstraint *constraint,ushort *sourceBoneIndices,
+          XAnimProcNodeCalcParams *params,float4 *outFractionalDistance)
 
 {
   float fVar1;
@@ -1498,46 +1501,46 @@ XAnimEvaluateFractionalDistance
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
+  if (constraint == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x1f5,ASSERT_TYPE_ASSERT,"(constraint != 0)","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (sourceBoneIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x1f6,ASSERT_TYPE_ASSERT,"(sourceBoneIndices != 0)","%s");
   }
-  if (param_3->obj == (DObj *)0x0) {
+  if (params->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x1f7,ASSERT_TYPE_ASSERT,"(params->obj != 0)","%s");
   }
-  if (param_4 == (float4 *)0x0) {
+  if (outFractionalDistance == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x1f8,ASSERT_TYPE_ASSERT,"(outFractionalDistance != 0)","%s");
   }
   auVar19._4_8_ = local_d8._4_8_;
-  auVar19._0_4_ = param_1->sourceBoneOffsets[0].v[0];
+  auVar19._0_4_ = constraint->sourceBoneOffsets[0].v[0];
   auVar19._12_4_ = 0;
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)param_1->sourceBoneOffsets[0].v[1]),0x10);
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)param_1->sourceBoneOffsets[0].v[2]),0x20);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)constraint->sourceBoneOffsets[0].v[1]),0x10);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)constraint->sourceBoneOffsets[0].v[2]),0x20);
   auVar21 = ZEXT1664(auVar19);
   auVar22._4_8_ = auVar19._4_8_;
-  auVar22._0_4_ = param_1->sourceBoneOffsets[1].v[0];
+  auVar22._0_4_ = constraint->sourceBoneOffsets[1].v[0];
   auVar22._12_4_ = 0;
-  auVar19 = vinsertps_avx(auVar22,ZEXT416(*(uint *)((longlong)param_1->sourceBoneOffsets + 0x10)),
-                          0x10);
-  auVar19 = vinsertps_avx(auVar19,ZEXT416(*(uint *)((longlong)param_1->sourceBoneOffsets + 0x14)),
-                          0x20);
+  auVar19 = vinsertps_avx(auVar22,ZEXT416(*(uint *)((longlong)constraint->sourceBoneOffsets + 0x10))
+                          ,0x10);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416(*(uint *)((longlong)constraint->sourceBoneOffsets + 0x14))
+                          ,0x20);
   auVar23 = ZEXT1664(auVar19);
   auVar24 = ZEXT1264(ZEXT812(0));
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*param_2,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*sourceBoneIndices,
              (float4 *)&local_c8,(float4 *)&local_b8);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)param_2[1],
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)sourceBoneIndices[1],
              (float4 *)&local_a8,(float4 *)&local_98);
   auVar19 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xd2);
   auVar5 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
@@ -1607,7 +1610,7 @@ XAnimEvaluateFractionalDistance
   auVar14._8_4_ = auVar19._8_4_ * auVar6._8_4_;
   auVar14._12_4_ = auVar19._12_4_ * auVar6._12_4_;
   auVar19 = vsubps_avx(auVar14,auVar10);
-  fVar1 = param_1->distanceBias;
+  fVar1 = constraint->distanceBias;
   auVar6._0_4_ = auVar19._0_4_ + auVar5._0_4_ * auVar17._0_4_ + auVar23._0_4_ + local_98.m128_f32[0]
   ;
   auVar6._4_4_ = auVar19._4_4_ + auVar5._4_4_ * auVar17._4_4_ + auVar23._4_4_ + local_98.m128_f32[1]
@@ -1616,7 +1619,7 @@ XAnimEvaluateFractionalDistance
   ;
   auVar6._12_4_ =
        auVar19._12_4_ + auVar5._12_4_ * auVar17._12_4_ + auVar23._12_4_ + local_98.m128_f32[3];
-  fVar2 = param_1->distanceScale;
+  fVar2 = constraint->distanceScale;
   auVar19 = vsubps_avx(auVar20,auVar6);
   auVar5._0_4_ = auVar19._0_4_ * auVar19._0_4_;
   auVar5._4_4_ = auVar19._4_4_ * auVar19._4_4_;
@@ -1639,7 +1642,7 @@ XAnimEvaluateFractionalDistance
   }
   auVar19 = vmaxps_avx(auVar18,auVar24._0_16_);
   auVar15 = vminps_avx(auVar19,(undefined1  [16])g_one.v);
-  if (param_1->curveType == XANIM_CURVE_TYPE_SMOOTHSTEP) {
+  if (constraint->curveType == XANIM_CURVE_TYPE_SMOOTHSTEP) {
     auVar19 = vsubps_avx((undefined1  [16])g_one.v,auVar15);
     fVar1 = auVar15._4_4_;
     fVar2 = auVar15._8_4_;
@@ -1649,7 +1652,7 @@ XAnimEvaluateFractionalDistance
     auVar15._8_4_ = (auVar19._8_4_ + auVar19._8_4_ + g_one.v._8_4_) * fVar2 * fVar2;
     auVar15._12_4_ = (auVar19._12_4_ + auVar19._12_4_ + g_one.v._12_4_) * fVar3 * fVar3;
   }
-  *(undefined1 (*) [16])(param_4->v).m128_f32 = auVar15;
+  *(undefined1 (*) [16])(outFractionalDistance->v).m128_f32 = auVar15;
   return;
 }
 
@@ -1677,8 +1680,9 @@ XAnimEvaluateFractionalDistance
 
 void __cdecl
 XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
-          (XAnimDistanceDrivenOffsetConstraint *param_1,ushort *param_2,
-          XAnimProcNodeCalcParams *param_3,DObjPartBits *param_4,XAnimConstraintTargetBone *param_5)
+          (XAnimDistanceDrivenOffsetConstraint *constraint,ushort *sourceBoneIndices,
+          XAnimProcNodeCalcParams *params,DObjPartBits *partBits,
+          XAnimConstraintTargetBone *targetBoneInfo)
 
 {
   undefined1 auVar1 [16];
@@ -1702,60 +1706,60 @@ XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
   undefined1 auVar11 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
+  if (constraint == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x229,ASSERT_TYPE_ASSERT,"(constraint != 0)","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (sourceBoneIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x22a,ASSERT_TYPE_ASSERT,"(sourceBoneIndices != 0)","%s");
   }
-  if (param_3->obj == (DObj *)0x0) {
+  if (params->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x22b,ASSERT_TYPE_ASSERT,"(params->obj != 0)","%s");
   }
-  if (param_4 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x22c,ASSERT_TYPE_ASSERT,"(partBits != 0)","%s");
   }
-  if (param_5 == (XAnimConstraintTargetBone *)0x0) {
+  if (targetBoneInfo == (XAnimConstraintTargetBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x22d,ASSERT_TYPE_ASSERT,"(targetBoneInfo != 0)","%s");
   }
   auVar9 = ZEXT1264(ZEXT812(0));
-  XAnimEvaluateFractionalDistance(param_1,param_2,param_3,(float4 *)&local_e8);
+  XAnimEvaluateFractionalDistance(constraint,sourceBoneIndices,params,(float4 *)&local_e8);
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*(ushort *)param_5,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*(ushort *)targetBoneInfo,
              &local_98,(float4 *)&local_a8);
   local_b8 = auVar9._0_16_;
   auVar7._4_8_ = local_d8._4_8_;
-  auVar7._0_4_ = (param_1->minLocalOffset).v[0];
+  auVar7._0_4_ = (constraint->minLocalOffset).v[0];
   auVar7._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->minLocalOffset).v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->minLocalOffset).v[2]),0x20);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(constraint->minLocalOffset).v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(constraint->minLocalOffset).v[2]),0x20);
   auVar4._4_8_ = auVar7._4_8_;
-  auVar4._0_4_ = (param_1->maxLocalOffset).v[0];
+  auVar4._0_4_ = (constraint->maxLocalOffset).v[0];
   auVar4._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->maxLocalOffset).v[1]),0x10);
-  local_d8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(param_1->maxLocalOffset).v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(constraint->maxLocalOffset).v[1]),0x10);
+  local_d8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(constraint->maxLocalOffset).v[2]),0x20);
   auVar4 = vsubps_avx((undefined1  [16])local_d8,auVar7);
   auVar10._0_4_ = auVar4._0_4_ * local_e8.m128_f32[0] + auVar7._0_4_;
   auVar10._4_4_ = auVar4._4_4_ * local_e8.m128_f32[1] + auVar7._4_4_;
   auVar10._8_4_ = auVar4._8_4_ * local_e8.m128_f32[2] + auVar7._8_4_;
   auVar10._12_4_ = auVar4._12_4_ * local_e8.m128_f32[3] + auVar7._12_4_;
   auVar11 = ZEXT1664(auVar10);
-  if (*(ushort *)&param_5->field_0x2 == 0xff) {
+  if (*(ushort *)&targetBoneInfo->field_0x2 == 0xff) {
     local_c8.m128_f32 = (float  [4])vblendps_avx(g_one.v,local_b8.m128_f32,7);
   }
   else {
     XAnimGetLocalBoneTransform
-              (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,
-               (uint)*(ushort *)&param_5->field_0x2,(float4 *)&local_c8,(float4 *)&local_b8);
+              (params->animCalcInfo,params->obj,params->destBuffer,
+               (uint)*(ushort *)&targetBoneInfo->field_0x2,(float4 *)&local_c8,(float4 *)&local_b8);
     local_b8 = auVar9._0_16_;
     auVar10 = auVar11._0_16_;
   }
@@ -1798,7 +1802,7 @@ XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
        auVar7._12_4_ + auVar1._12_4_ * auVar8._12_4_ + auVar10._12_4_ + local_a8.m128_f32[3];
   local_d8 = local_b8;
   XAnimSetModelBoneTranslationWithAxisMaskAndOffset
-            (param_3,(XAnimProceduralBone *)param_5,(float4 *)&local_b8,(float4 *)&local_d8,
+            (params,(XAnimProceduralBone *)targetBoneInfo,(float4 *)&local_b8,(float4 *)&local_d8,
              (float4 *)&local_e8);
   return;
 }
@@ -1827,8 +1831,9 @@ XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
 
 void __cdecl
 XAnimEvaluateDistanceDrivenRotationOffsetConstraint
-          (XAnimDistanceDrivenOffsetConstraint *param_1,ushort *param_2,
-          XAnimProcNodeCalcParams *param_3,DObjPartBits *param_4,XAnimConstraintTargetBone *param_5)
+          (XAnimDistanceDrivenOffsetConstraint *constraint,ushort *sourceBoneIndices,
+          XAnimProcNodeCalcParams *params,DObjPartBits *partBits,
+          XAnimConstraintTargetBone *targetBoneInfo)
 
 {
   undefined1 auVar1 [16];
@@ -1841,49 +1846,49 @@ XAnimEvaluateDistanceDrivenRotationOffsetConstraint
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auStackY_d8 [32];
-  __m128 *p_Var10;
-  float4 *pfVar11;
+  __m128 *outModelQuat;
+  float4 *outModelTranslation;
   __m128 local_98;
   __m128 local_88;
   float4 local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
+  if (constraint == (XAnimDistanceDrivenOffsetConstraint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x25c,ASSERT_TYPE_ASSERT,"(constraint != 0)","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (sourceBoneIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x25d,ASSERT_TYPE_ASSERT,"(sourceBoneIndices != 0)","%s");
   }
-  if (param_3->obj == (DObj *)0x0) {
+  if (params->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x25e,ASSERT_TYPE_ASSERT,"(params->obj != 0)","%s");
   }
-  if (param_4 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x25f,ASSERT_TYPE_ASSERT,"(partBits != 0)","%s");
   }
-  if (param_5 == (XAnimConstraintTargetBone *)0x0) {
+  if (targetBoneInfo == (XAnimConstraintTargetBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x260,ASSERT_TYPE_ASSERT,"(targetBoneInfo != 0)","%s");
   }
-  XAnimEvaluateFractionalDistance(param_1,param_2,param_3,(float4 *)&local_98);
-  pfVar11 = &local_78;
-  p_Var10 = &local_88;
+  XAnimEvaluateFractionalDistance(constraint,sourceBoneIndices,params,(float4 *)&local_98);
+  outModelTranslation = &local_78;
+  outModelQuat = &local_88;
   XAnimGetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*(ushort *)param_5,
-             (float4 *)p_Var10,pfVar11);
-  auVar2._0_4_ = (param_1->minLocalOffset).v[0] * (param_1->maxLocalOffset).v[0];
-  auVar2._4_4_ = (param_1->minLocalOffset).v[1] * (param_1->maxLocalOffset).v[1];
-  auVar2._8_4_ = (param_1->minLocalOffset).v[2] * (param_1->maxLocalOffset).v[2];
-  auVar2._12_4_ = (param_1->minLocalOffset).v[3] * (param_1->maxLocalOffset).v[3];
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*(ushort *)targetBoneInfo,
+             (float4 *)outModelQuat,outModelTranslation);
+  auVar2._0_4_ = (constraint->minLocalOffset).v[0] * (constraint->maxLocalOffset).v[0];
+  auVar2._4_4_ = (constraint->minLocalOffset).v[1] * (constraint->maxLocalOffset).v[1];
+  auVar2._8_4_ = (constraint->minLocalOffset).v[2] * (constraint->maxLocalOffset).v[2];
+  auVar2._12_4_ = (constraint->minLocalOffset).v[3] * (constraint->maxLocalOffset).v[3];
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar1._4_4_ = local_98.m128_i32[1];
@@ -1892,14 +1897,17 @@ XAnimEvaluateDistanceDrivenRotationOffsetConstraint
   auVar1._12_4_ = local_98.m128_i32[3];
   auVar1 = vsubps_avx((undefined1  [16])g_one.v,auVar1);
   auVar8._0_4_ = (float)(auVar2._0_4_ & g_negativeZero.v._0_4_ | 0x3f800000) * local_98.m128_f32[0]
-                 * (param_1->maxLocalOffset).v[0] + auVar1._0_4_ * (param_1->minLocalOffset).v[0];
+                 * (constraint->maxLocalOffset).v[0] +
+                 auVar1._0_4_ * (constraint->minLocalOffset).v[0];
   auVar8._4_4_ = (float)(auVar2._4_4_ & g_negativeZero.v._4_4_ | 0x3f800000) * local_98.m128_f32[1]
-                 * (param_1->maxLocalOffset).v[1] + auVar1._4_4_ * (param_1->minLocalOffset).v[1];
+                 * (constraint->maxLocalOffset).v[1] +
+                 auVar1._4_4_ * (constraint->minLocalOffset).v[1];
   auVar8._8_4_ = (float)(auVar2._8_4_ & g_negativeZero.v._8_4_ | 0x3f800000) * local_98.m128_f32[2]
-                 * (param_1->maxLocalOffset).v[2] + auVar1._8_4_ * (param_1->minLocalOffset).v[2];
+                 * (constraint->maxLocalOffset).v[2] +
+                 auVar1._8_4_ * (constraint->minLocalOffset).v[2];
   auVar8._12_4_ =
        (float)(auVar2._12_4_ & g_negativeZero.v._12_4_ | 0x3f800000) * local_98.m128_f32[3] *
-       (param_1->maxLocalOffset).v[3] + auVar1._12_4_ * (param_1->minLocalOffset).v[3];
+       (constraint->maxLocalOffset).v[3] + auVar1._12_4_ * (constraint->minLocalOffset).v[3];
   auVar6._0_4_ = auVar8._0_4_ * auVar8._0_4_;
   auVar6._4_4_ = auVar8._4_4_ * auVar8._4_4_;
   auVar6._8_4_ = auVar8._8_4_ * auVar8._8_4_;
@@ -1942,8 +1950,8 @@ XAnimEvaluateDistanceDrivenRotationOffsetConstraint
        auVar3._12_4_ + local_88.m128_f32[3] * auVar6._12_4_ + auVar8._12_4_ * auVar2._12_4_;
   vblendps_avx(auVar1,auVar5,7);
   XAnimSetLocalBoneTransform
-            (param_3->animCalcInfo,param_3->obj,param_3->destBuffer,(uint)*(ushort *)param_5,
-             (float4 *)p_Var10,pfVar11,param_3->weightScale);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)*(ushort *)targetBoneInfo,
+             (float4 *)outModelQuat,outModelTranslation,params->weightScale);
   return;
 }
 
@@ -1965,7 +1973,7 @@ XAnimEvaluateDistanceDrivenRotationOffsetConstraint
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPartBits *param_2)
+void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *obj,DObjClientPartBits *partBits)
 
 {
   byte bVar1;
@@ -1986,31 +1994,31 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
   ulonglong uVar16;
   longlong local_res8;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x276,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (DObjClientPartBits *)0x0) {
+  if (partBits == (DObjClientPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x277,ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  pDVar15 = param_2;
+  pDVar15 = partBits;
   for (lVar11 = 0x18; lVar11 != 0; lVar11 = lVar11 + -1) {
     *(undefined4 *)pDVar15 = 0;
     pDVar15 = (DObjClientPartBits *)&pDVar15->field_0x4;
   }
-  bVar6 = DObjHasProceduralBones(param_1);
+  bVar6 = DObjHasProceduralBones(obj);
   if (bVar6) {
-    pDVar9 = DObjLockProceduralBones(param_1);
+    pDVar9 = DObjLockProceduralBones(obj);
     if ((pDVar9 != (DObjProceduralBones *)0x0) && (pDVar9->numModels != 0)) {
       uVar13 = (ulonglong)pDVar9->numModels;
       local_res8 = 0;
       do {
         pDVar3 = pDVar9->modelInfo;
         if ((&pDVar3->numConstraints)[local_res8] != '\0') {
-          pXVar10 = DObjGetModel(param_1,(uint)(&pDVar3->modelIndex)[local_res8]);
+          pXVar10 = DObjGetModel(obj,(uint)(&pDVar3->modelIndex)[local_res8]);
           if (pXVar10 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
@@ -2037,9 +2045,9 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
                                      "(boneIndex != 255 && boneIndex != 254)","%s");
                 }
                 uVar14 = uVar2 & 0x7fff;
-                uVar7 = DObjTotalNumBones(param_1);
+                uVar7 = DObjTotalNumBones(obj);
                 if (uVar7 <= uVar14) {
-                  DObjTotalNumBones(param_1);
+                  DObjTotalNumBones(obj);
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client.h",
                                      0x117,ASSERT_TYPE_ASSERT,
@@ -2048,7 +2056,7 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
                                      "boneIndex & CLIENT_BONEINDEX_MASK doesn\'t index DObjTotalNumBones( obj )\n\t%i not in [0, %i)"
                                     );
                 }
-                if (((short)uVar2 < 0) && (iVar8 = DObjNumBones(param_1), (int)uVar14 < iVar8)) {
+                if (((short)uVar2 < 0) && (iVar8 = DObjNumBones(obj), (int)uVar14 < iVar8)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client.h",
                                      0x118,ASSERT_TYPE_ASSERT,
@@ -2061,8 +2069,8 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&param_2->field_0x0 + (ulonglong)(uVar14 >> 5) * 4) =
-                     *(uint *)(&param_2->field_0x0 + (ulonglong)(uVar14 >> 5) * 4) |
+                *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar14 >> 5) * 4) =
+                     *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar14 >> 5) * 4) |
                      0x80000000U >> ((byte)uVar2 & 0x1f);
               }
               puVar12 = puVar12 + 0x58;
@@ -2074,7 +2082,7 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
         uVar13 = uVar13 - 1;
       } while (uVar13 != 0);
     }
-    DObjUnlockProceduralBones(param_1);
+    DObjUnlockProceduralBones(obj);
   }
   return;
 }
@@ -2100,120 +2108,123 @@ void __cdecl XAnimProcDebug_GetAllTargetBonesPartBits(DObj *param_1,DObjClientPa
 
 void __cdecl
 XAnimProceduralBones_EvaluateConstraints<1,1>
-          (DObj *param_1,DObjProceduralBones *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4)
+          (DObj *obj,DObjProceduralBones *dobjProceduralBones,XAnimProcNodeCalcParams *params,
+          DObjPartBits *partBits)
 
 {
-  ushort *puVar1;
-  XAnimConstraintTargetBone *pXVar2;
-  byte bVar3;
-  byte bVar4;
-  char cVar5;
-  ushort uVar6;
-  uint uVar7;
-  uint *puVar8;
-  DObjProceduralBonesModelInfo *pDVar9;
-  XAnimProceduralBones *pXVar10;
-  ushort *puVar11;
-  XAnimConstraintTargetBone *pXVar12;
-  bool bVar13;
-  XModel *pXVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  XAnimPositionConstraint *pXVar17;
-  uint uVar18;
+  ushort *sourceBoneIndices;
+  XAnimConstraintTargetBone *targetBoneInfo;
+  byte bVar1;
+  byte bVar2;
+  char cVar3;
+  ushort uVar4;
+  uint uVar5;
+  uint *puVar6;
+  DObjProceduralBonesModelInfo *pDVar7;
+  XAnimProceduralBones *pXVar8;
+  ushort *puVar9;
+  XAnimConstraintTargetBone *pXVar10;
+  bool bVar11;
+  XModel *pXVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  XAnimPositionConstraint *constraint;
+  uint uVar15;
   longlong local_48;
   ulonglong local_40;
   
-  puVar8 = param_2->postPhysicsConstraintBits;
-  if (param_2->numModels != 0) {
-    local_40 = (ulonglong)param_2->numModels;
+  puVar6 = dobjProceduralBones->postPhysicsConstraintBits;
+  if (dobjProceduralBones->numModels != 0) {
+    local_40 = (ulonglong)dobjProceduralBones->numModels;
     local_48 = 0;
     do {
-      pDVar9 = param_2->modelInfo;
-      if ((&pDVar9->numConstraints)[local_48] != '\0') {
-        pXVar14 = DObjGetModel(param_1,(uint)(&pDVar9->modelIndex)[local_48]);
-        if (pXVar14 == (XModel *)0x0) {
+      pDVar7 = dobjProceduralBones->modelInfo;
+      if ((&pDVar7->numConstraints)[local_48] != '\0') {
+        pXVar12 = DObjGetModel(obj,(uint)(&pDVar7->modelIndex)[local_48]);
+        if (pXVar12 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,700,ASSERT_TYPE_ASSERT,"(model != 0)","%s");
         }
-        pXVar10 = pXVar14->proceduralBones;
-        if (pXVar10 == (XAnimProceduralBones *)0x0) {
+        pXVar8 = pXVar12->proceduralBones;
+        if (pXVar8 == (XAnimProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,0x2bf,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
         }
-        bVar3 = (&pDVar9->firstSourceBoneIndex)[local_48];
-        uVar18 = 0;
-        puVar11 = param_2->sourceBoneIndices;
-        uVar7 = pXVar10->numConstraints;
-        bVar4 = (&pDVar9->firstTargetBoneIndex)[local_48];
-        pXVar12 = param_2->targetBoneInfo;
-        if (uVar7 != 0) {
-          pXVar17 = (XAnimPositionConstraint *)&pXVar10->constraints->u;
+        bVar1 = (&pDVar7->firstSourceBoneIndex)[local_48];
+        uVar15 = 0;
+        puVar9 = dobjProceduralBones->sourceBoneIndices;
+        uVar5 = pXVar8->numConstraints;
+        bVar2 = (&pDVar7->firstTargetBoneIndex)[local_48];
+        pXVar10 = dobjProceduralBones->targetBoneInfo;
+        if (uVar5 != 0) {
+          constraint = (XAnimPositionConstraint *)&pXVar8->constraints->u;
           do {
-            if (puVar8 == (uint *)0x0) {
+            if (puVar6 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            uVar16 = uVar18 + bVar3;
-            if ((puVar8[(longlong)(int)uVar16 >> 5] >> (uVar16 & 0x1f) & 1) != 0) {
-              puVar1 = puVar11 + (ulonglong)bVar3 * 2 + (ulonglong)(uVar18 * 2);
-              uVar15 = (ulonglong)*(byte *)((longlong)&pXVar17[-1].axisMask + 1);
-              pXVar2 = pXVar12 + bVar4 + uVar15;
-              uVar6 = *(ushort *)(pXVar12 + bVar4 + uVar15);
-              if (uVar6 != 0xff) {
-                if ((short)uVar6 < 0) {
-                  bVar13 = (bool)((byte)(*(uint *)&param_4->field_0x1c >> 1) & 1);
+            uVar14 = uVar15 + bVar1;
+            if ((puVar6[(longlong)(int)uVar14 >> 5] >> (uVar14 & 0x1f) & 1) != 0) {
+              sourceBoneIndices = puVar9 + (ulonglong)bVar1 * 2 + (ulonglong)(uVar15 * 2);
+              uVar13 = (ulonglong)*(byte *)((longlong)&constraint[-1].axisMask + 1);
+              targetBoneInfo = pXVar10 + bVar2 + uVar13;
+              uVar4 = *(ushort *)(pXVar10 + bVar2 + uVar13);
+              if (uVar4 != 0xff) {
+                if ((short)uVar4 < 0) {
+                  bVar11 = (bool)((byte)(*(uint *)&partBits->field_0x1c >> 1) & 1);
                 }
                 else {
-                  if (0xff < uVar6) {
+                  if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  bVar13 = (*(uint *)(&param_4->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) &
-                           0x80000000U >> ((byte)uVar6 & 0x1f)) != 0;
+                  bVar11 = (*(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) &
+                           0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
                 }
-                if (bVar13 != false) {
-                  cVar5 = *(char *)&pXVar17[-1].axisMask;
-                  if (cVar5 == '\0') {
-                    XAnimEvaluatePositionConstraint(pXVar17,puVar1,param_3,param_4,pXVar2);
+                if (bVar11 != false) {
+                  cVar3 = *(char *)&constraint[-1].axisMask;
+                  if (cVar3 == '\0') {
+                    XAnimEvaluatePositionConstraint
+                              (constraint,sourceBoneIndices,params,partBits,targetBoneInfo);
                   }
-                  else if (cVar5 == '\x01') {
+                  else if (cVar3 == '\x01') {
                     XAnimEvaluateRotationConstraint
-                              ((XAnimRotationConstraint *)pXVar17,puVar1,param_3,param_4,pXVar2);
+                              ((XAnimRotationConstraint *)constraint,sourceBoneIndices,params,
+                               partBits,targetBoneInfo);
                   }
-                  else if (cVar5 == '\x02') {
+                  else if (cVar3 == '\x02') {
                     XAnimEvaluateAimConstraint
-                              ((XAnimAimConstraint *)pXVar17,puVar1,param_3,param_4,pXVar2);
+                              ((XAnimAimConstraint *)constraint,sourceBoneIndices,params,partBits,
+                               targetBoneInfo);
                   }
-                  else if (cVar5 == '\x03') {
+                  else if (cVar3 == '\x03') {
                     XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
-                              ((XAnimDistanceDrivenOffsetConstraint *)pXVar17,puVar1,param_3,param_4
-                               ,pXVar2);
+                              ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                               params,partBits,targetBoneInfo);
                   }
                   else {
-                    if (cVar5 != '\x04') {
+                    if (cVar3 != '\x04') {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                                          ,0x2f3,ASSERT_TYPE_SANITY,"","bad constraint type");
                     }
                     XAnimEvaluateDistanceDrivenRotationOffsetConstraint
-                              ((XAnimDistanceDrivenOffsetConstraint *)pXVar17,puVar1,param_3,param_4
-                               ,pXVar2);
+                              ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                               params,partBits,targetBoneInfo);
                   }
                 }
               }
             }
-            uVar18 = uVar18 + 1;
-            pXVar17 = (XAnimPositionConstraint *)
-                      ((longlong)&pXVar17[1].minLocalTranslationLimit + 8);
-          } while (uVar18 < uVar7);
+            uVar15 = uVar15 + 1;
+            constraint = (XAnimPositionConstraint *)
+                         ((longlong)&constraint[1].minLocalTranslationLimit + 8);
+          } while (uVar15 < uVar5);
         }
       }
       local_48 = local_48 + 0x20;
@@ -2244,120 +2255,123 @@ XAnimProceduralBones_EvaluateConstraints<1,1>
 
 void __cdecl
 XAnimProceduralBones_EvaluateConstraints<1,0>
-          (DObj *param_1,DObjProceduralBones *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4)
+          (DObj *obj,DObjProceduralBones *dobjProceduralBones,XAnimProcNodeCalcParams *params,
+          DObjPartBits *partBits)
 
 {
-  ushort *puVar1;
-  XAnimConstraintTargetBone *pXVar2;
-  byte bVar3;
-  byte bVar4;
-  char cVar5;
-  ushort uVar6;
-  uint uVar7;
-  uint *puVar8;
-  DObjProceduralBonesModelInfo *pDVar9;
-  XAnimProceduralBones *pXVar10;
-  ushort *puVar11;
-  XAnimConstraintTargetBone *pXVar12;
-  bool bVar13;
-  XModel *pXVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  XAnimPositionConstraint *pXVar17;
-  uint uVar18;
+  ushort *sourceBoneIndices;
+  XAnimConstraintTargetBone *targetBoneInfo;
+  byte bVar1;
+  byte bVar2;
+  char cVar3;
+  ushort uVar4;
+  uint uVar5;
+  uint *puVar6;
+  DObjProceduralBonesModelInfo *pDVar7;
+  XAnimProceduralBones *pXVar8;
+  ushort *puVar9;
+  XAnimConstraintTargetBone *pXVar10;
+  bool bVar11;
+  XModel *pXVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  XAnimPositionConstraint *constraint;
+  uint uVar15;
   longlong local_48;
   ulonglong local_40;
   
-  puVar8 = param_2->postPhysicsConstraintBits;
-  if (param_2->numModels != 0) {
-    local_40 = (ulonglong)param_2->numModels;
+  puVar6 = dobjProceduralBones->postPhysicsConstraintBits;
+  if (dobjProceduralBones->numModels != 0) {
+    local_40 = (ulonglong)dobjProceduralBones->numModels;
     local_48 = 0;
     do {
-      pDVar9 = param_2->modelInfo;
-      if ((&pDVar9->numConstraints)[local_48] != '\0') {
-        pXVar14 = DObjGetModel(param_1,(uint)(&pDVar9->modelIndex)[local_48]);
-        if (pXVar14 == (XModel *)0x0) {
+      pDVar7 = dobjProceduralBones->modelInfo;
+      if ((&pDVar7->numConstraints)[local_48] != '\0') {
+        pXVar12 = DObjGetModel(obj,(uint)(&pDVar7->modelIndex)[local_48]);
+        if (pXVar12 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,700,ASSERT_TYPE_ASSERT,"(model != 0)","%s");
         }
-        pXVar10 = pXVar14->proceduralBones;
-        if (pXVar10 == (XAnimProceduralBones *)0x0) {
+        pXVar8 = pXVar12->proceduralBones;
+        if (pXVar8 == (XAnimProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,0x2bf,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
         }
-        bVar3 = (&pDVar9->firstSourceBoneIndex)[local_48];
-        uVar18 = 0;
-        puVar11 = param_2->sourceBoneIndices;
-        uVar7 = pXVar10->numConstraints;
-        bVar4 = (&pDVar9->firstTargetBoneIndex)[local_48];
-        pXVar12 = param_2->targetBoneInfo;
-        if (uVar7 != 0) {
-          pXVar17 = (XAnimPositionConstraint *)&pXVar10->constraints->u;
+        bVar1 = (&pDVar7->firstSourceBoneIndex)[local_48];
+        uVar15 = 0;
+        puVar9 = dobjProceduralBones->sourceBoneIndices;
+        uVar5 = pXVar8->numConstraints;
+        bVar2 = (&pDVar7->firstTargetBoneIndex)[local_48];
+        pXVar10 = dobjProceduralBones->targetBoneInfo;
+        if (uVar5 != 0) {
+          constraint = (XAnimPositionConstraint *)&pXVar8->constraints->u;
           do {
-            if (puVar8 == (uint *)0x0) {
+            if (puVar6 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            uVar16 = uVar18 + bVar3;
-            if ((puVar8[(longlong)(int)uVar16 >> 5] >> (uVar16 & 0x1f) & 1) == 0) {
-              puVar1 = puVar11 + (ulonglong)bVar3 * 2 + (ulonglong)(uVar18 * 2);
-              uVar15 = (ulonglong)*(byte *)((longlong)&pXVar17[-1].axisMask + 1);
-              pXVar2 = pXVar12 + bVar4 + uVar15;
-              uVar6 = *(ushort *)(pXVar12 + bVar4 + uVar15);
-              if (uVar6 != 0xff) {
-                if ((short)uVar6 < 0) {
-                  bVar13 = (bool)((byte)(*(uint *)&param_4->field_0x1c >> 1) & 1);
+            uVar14 = uVar15 + bVar1;
+            if ((puVar6[(longlong)(int)uVar14 >> 5] >> (uVar14 & 0x1f) & 1) == 0) {
+              sourceBoneIndices = puVar9 + (ulonglong)bVar1 * 2 + (ulonglong)(uVar15 * 2);
+              uVar13 = (ulonglong)*(byte *)((longlong)&constraint[-1].axisMask + 1);
+              targetBoneInfo = pXVar10 + bVar2 + uVar13;
+              uVar4 = *(ushort *)(pXVar10 + bVar2 + uVar13);
+              if (uVar4 != 0xff) {
+                if ((short)uVar4 < 0) {
+                  bVar11 = (bool)((byte)(*(uint *)&partBits->field_0x1c >> 1) & 1);
                 }
                 else {
-                  if (0xff < uVar6) {
+                  if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  bVar13 = (*(uint *)(&param_4->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) &
-                           0x80000000U >> ((byte)uVar6 & 0x1f)) != 0;
+                  bVar11 = (*(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) &
+                           0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
                 }
-                if (bVar13 != false) {
-                  cVar5 = *(char *)&pXVar17[-1].axisMask;
-                  if (cVar5 == '\0') {
-                    XAnimEvaluatePositionConstraint(pXVar17,puVar1,param_3,param_4,pXVar2);
+                if (bVar11 != false) {
+                  cVar3 = *(char *)&constraint[-1].axisMask;
+                  if (cVar3 == '\0') {
+                    XAnimEvaluatePositionConstraint
+                              (constraint,sourceBoneIndices,params,partBits,targetBoneInfo);
                   }
-                  else if (cVar5 == '\x01') {
+                  else if (cVar3 == '\x01') {
                     XAnimEvaluateRotationConstraint
-                              ((XAnimRotationConstraint *)pXVar17,puVar1,param_3,param_4,pXVar2);
+                              ((XAnimRotationConstraint *)constraint,sourceBoneIndices,params,
+                               partBits,targetBoneInfo);
                   }
-                  else if (cVar5 == '\x02') {
+                  else if (cVar3 == '\x02') {
                     XAnimEvaluateAimConstraint
-                              ((XAnimAimConstraint *)pXVar17,puVar1,param_3,param_4,pXVar2);
+                              ((XAnimAimConstraint *)constraint,sourceBoneIndices,params,partBits,
+                               targetBoneInfo);
                   }
-                  else if (cVar5 == '\x03') {
+                  else if (cVar3 == '\x03') {
                     XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
-                              ((XAnimDistanceDrivenOffsetConstraint *)pXVar17,puVar1,param_3,param_4
-                               ,pXVar2);
+                              ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                               params,partBits,targetBoneInfo);
                   }
                   else {
-                    if (cVar5 != '\x04') {
+                    if (cVar3 != '\x04') {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                                          ,0x2f3,ASSERT_TYPE_SANITY,"","bad constraint type");
                     }
                     XAnimEvaluateDistanceDrivenRotationOffsetConstraint
-                              ((XAnimDistanceDrivenOffsetConstraint *)pXVar17,puVar1,param_3,param_4
-                               ,pXVar2);
+                              ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                               params,partBits,targetBoneInfo);
                   }
                 }
               }
             }
-            uVar18 = uVar18 + 1;
-            pXVar17 = (XAnimPositionConstraint *)
-                      ((longlong)&pXVar17[1].minLocalTranslationLimit + 8);
-          } while (uVar18 < uVar7);
+            uVar15 = uVar15 + 1;
+            constraint = (XAnimPositionConstraint *)
+                         ((longlong)&constraint[1].minLocalTranslationLimit + 8);
+          } while (uVar15 < uVar5);
         }
       }
       local_48 = local_48 + 0x20;
@@ -2388,113 +2402,116 @@ XAnimProceduralBones_EvaluateConstraints<1,0>
 
 void __cdecl
 XAnimProceduralBones_EvaluateConstraints<0,0>
-          (DObj *param_1,DObjProceduralBones *param_2,XAnimProcNodeCalcParams *param_3,
-          DObjPartBits *param_4)
+          (DObj *obj,DObjProceduralBones *dobjProceduralBones,XAnimProcNodeCalcParams *params,
+          DObjPartBits *partBits)
 
 {
-  ushort *puVar1;
-  XAnimConstraintTargetBone *pXVar2;
-  byte bVar3;
-  byte bVar4;
-  char cVar5;
-  ushort uVar6;
-  uint uVar7;
-  DObjProceduralBonesModelInfo *pDVar8;
-  XAnimProceduralBones *pXVar9;
-  ushort *puVar10;
-  XAnimConstraintTargetBone *pXVar11;
-  bool bVar12;
-  XModel *pXVar13;
-  ulonglong uVar14;
-  ulonglong uVar15;
-  XAnimPositionConstraint *pXVar16;
-  uint uVar17;
+  ushort *sourceBoneIndices;
+  XAnimConstraintTargetBone *targetBoneInfo;
+  byte bVar1;
+  byte bVar2;
+  char cVar3;
+  ushort uVar4;
+  uint uVar5;
+  DObjProceduralBonesModelInfo *pDVar6;
+  XAnimProceduralBones *pXVar7;
+  ushort *puVar8;
+  XAnimConstraintTargetBone *pXVar9;
+  bool bVar10;
+  XModel *pXVar11;
+  ulonglong uVar12;
+  ulonglong uVar13;
+  XAnimPositionConstraint *constraint;
+  uint uVar14;
   longlong local_58;
   
-  if (param_2->numModels != 0) {
-    uVar15 = (ulonglong)param_2->numModels;
+  if (dobjProceduralBones->numModels != 0) {
+    uVar13 = (ulonglong)dobjProceduralBones->numModels;
     local_58 = 0;
     do {
-      pDVar8 = param_2->modelInfo;
-      if ((&pDVar8->numConstraints)[local_58] != '\0') {
-        pXVar13 = DObjGetModel(param_1,(uint)(&pDVar8->modelIndex)[local_58]);
-        if (pXVar13 == (XModel *)0x0) {
+      pDVar6 = dobjProceduralBones->modelInfo;
+      if ((&pDVar6->numConstraints)[local_58] != '\0') {
+        pXVar11 = DObjGetModel(obj,(uint)(&pDVar6->modelIndex)[local_58]);
+        if (pXVar11 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,700,ASSERT_TYPE_ASSERT,"(model != 0)","%s");
         }
-        pXVar9 = pXVar13->proceduralBones;
-        if (pXVar9 == (XAnimProceduralBones *)0x0) {
+        pXVar7 = pXVar11->proceduralBones;
+        if (pXVar7 == (XAnimProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                              ,0x2bf,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
         }
-        bVar3 = (&pDVar8->firstSourceBoneIndex)[local_58];
-        uVar17 = 0;
-        puVar10 = param_2->sourceBoneIndices;
-        uVar7 = pXVar9->numConstraints;
-        bVar4 = (&pDVar8->firstTargetBoneIndex)[local_58];
-        pXVar11 = param_2->targetBoneInfo;
-        if (uVar7 != 0) {
-          pXVar16 = (XAnimPositionConstraint *)&pXVar9->constraints->u;
+        bVar1 = (&pDVar6->firstSourceBoneIndex)[local_58];
+        uVar14 = 0;
+        puVar8 = dobjProceduralBones->sourceBoneIndices;
+        uVar5 = pXVar7->numConstraints;
+        bVar2 = (&pDVar6->firstTargetBoneIndex)[local_58];
+        pXVar9 = dobjProceduralBones->targetBoneInfo;
+        if (uVar5 != 0) {
+          constraint = (XAnimPositionConstraint *)&pXVar7->constraints->u;
           do {
-            puVar1 = puVar10 + (ulonglong)bVar3 * 2 + (ulonglong)(uVar17 * 2);
-            uVar14 = (ulonglong)*(byte *)((longlong)&pXVar16[-1].axisMask + 1);
-            pXVar2 = pXVar11 + bVar4 + uVar14;
-            uVar6 = *(ushort *)(pXVar11 + bVar4 + uVar14);
-            if (uVar6 != 0xff) {
-              if ((short)uVar6 < 0) {
-                bVar12 = (bool)((byte)(*(uint *)&param_4->field_0x1c >> 1) & 1);
+            sourceBoneIndices = puVar8 + (ulonglong)bVar1 * 2 + (ulonglong)(uVar14 * 2);
+            uVar12 = (ulonglong)*(byte *)((longlong)&constraint[-1].axisMask + 1);
+            targetBoneInfo = pXVar9 + bVar2 + uVar12;
+            uVar4 = *(ushort *)(pXVar9 + bVar2 + uVar12);
+            if (uVar4 != 0xff) {
+              if ((short)uVar4 < 0) {
+                bVar10 = (bool)((byte)(*(uint *)&partBits->field_0x1c >> 1) & 1);
               }
               else {
-                if (0xff < uVar6) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                bVar12 = (*(uint *)(&param_4->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) &
-                         0x80000000U >> ((byte)uVar6 & 0x1f)) != 0;
+                bVar10 = (*(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) &
+                         0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
               }
-              if (bVar12 != false) {
-                cVar5 = *(char *)&pXVar16[-1].axisMask;
-                if (cVar5 == '\0') {
-                  XAnimEvaluatePositionConstraint(pXVar16,puVar1,param_3,param_4,pXVar2);
+              if (bVar10 != false) {
+                cVar3 = *(char *)&constraint[-1].axisMask;
+                if (cVar3 == '\0') {
+                  XAnimEvaluatePositionConstraint
+                            (constraint,sourceBoneIndices,params,partBits,targetBoneInfo);
                 }
-                else if (cVar5 == '\x01') {
+                else if (cVar3 == '\x01') {
                   XAnimEvaluateRotationConstraint
-                            ((XAnimRotationConstraint *)pXVar16,puVar1,param_3,param_4,pXVar2);
+                            ((XAnimRotationConstraint *)constraint,sourceBoneIndices,params,partBits
+                             ,targetBoneInfo);
                 }
-                else if (cVar5 == '\x02') {
+                else if (cVar3 == '\x02') {
                   XAnimEvaluateAimConstraint
-                            ((XAnimAimConstraint *)pXVar16,puVar1,param_3,param_4,pXVar2);
+                            ((XAnimAimConstraint *)constraint,sourceBoneIndices,params,partBits,
+                             targetBoneInfo);
                 }
-                else if (cVar5 == '\x03') {
+                else if (cVar3 == '\x03') {
                   XAnimEvaluateDistanceDrivenTranslationOffsetConstraint
-                            ((XAnimDistanceDrivenOffsetConstraint *)pXVar16,puVar1,param_3,param_4,
-                             pXVar2);
+                            ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                             params,partBits,targetBoneInfo);
                 }
                 else {
-                  if (cVar5 != '\x04') {
+                  if (cVar3 != '\x04') {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                                        ,0x2f3,ASSERT_TYPE_SANITY,"","bad constraint type");
                   }
                   XAnimEvaluateDistanceDrivenRotationOffsetConstraint
-                            ((XAnimDistanceDrivenOffsetConstraint *)pXVar16,puVar1,param_3,param_4,
-                             pXVar2);
+                            ((XAnimDistanceDrivenOffsetConstraint *)constraint,sourceBoneIndices,
+                             params,partBits,targetBoneInfo);
                 }
               }
             }
-            uVar17 = uVar17 + 1;
-            pXVar16 = (XAnimPositionConstraint *)
-                      ((longlong)&pXVar16[1].minLocalTranslationLimit + 8);
-          } while (uVar17 < uVar7);
+            uVar14 = uVar14 + 1;
+            constraint = (XAnimPositionConstraint *)
+                         ((longlong)&constraint[1].minLocalTranslationLimit + 8);
+          } while (uVar14 < uVar5);
         }
       }
       local_58 = local_58 + 0x20;
-      uVar15 = uVar15 - 1;
-    } while (uVar15 != 0);
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
   }
   return;
 }
@@ -2517,44 +2534,44 @@ XAnimProceduralBones_EvaluateConstraints<0,0>
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimProdDebug_GetAllPhysicsPartBits(DObj *param_1,DObjClientPartBits *param_2)
+void __cdecl XAnimProdDebug_GetAllPhysicsPartBits(DObj *obj,DObjClientPartBits *partBits)
 
 {
   ushort uVar1;
-  uint uVar2;
-  DObjProceduralBones *pDVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  DObjClientPartBits *pDVar6;
+  uint pos;
+  DObjProceduralBones *pDVar2;
+  longlong lVar3;
+  ulonglong uVar4;
+  DObjClientPartBits *pDVar5;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x2fc,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 != (DObjClientPartBits *)0x0) {
-    pDVar6 = param_2;
-    for (lVar4 = 0x18; lVar4 != 0; lVar4 = lVar4 + -1) {
-      *(undefined4 *)pDVar6 = 0;
-      pDVar6 = (DObjClientPartBits *)&pDVar6->field_0x4;
+  if (partBits != (DObjClientPartBits *)0x0) {
+    pDVar5 = partBits;
+    for (lVar3 = 0x18; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *(undefined4 *)pDVar5 = 0;
+      pDVar5 = (DObjClientPartBits *)&pDVar5->field_0x4;
     }
-    if ((int)(param_1->proceduralBonesHandle).m_value < 0) {
-      pDVar3 = DObjLockProceduralBones(param_1);
-      if ((pDVar3 != (DObjProceduralBones *)0x0) && (1 < pDVar3->numPhysicsBones)) {
-        lVar4 = 0x108;
-        uVar5 = (ulonglong)(pDVar3->numPhysicsBones - 1);
+    if ((int)(obj->proceduralBonesHandle).m_value < 0) {
+      pDVar2 = DObjLockProceduralBones(obj);
+      if ((pDVar2 != (DObjProceduralBones *)0x0) && (1 < pDVar2->numPhysicsBones)) {
+        lVar3 = 0x108;
+        uVar4 = (ulonglong)(pDVar2->numPhysicsBones - 1);
         do {
           uVar1 = *(ushort *)
-                   ((longlong)(pDVar3->physicsBones->state).noise.translation + lVar4 + -0x70);
+                   ((longlong)(pDVar2->physicsBones->state).noise.translation + lVar3 + -0x70);
           if (uVar1 != 0xff) {
-            uVar2 = DObjGetSkelBoneIndex(param_1,(uint)uVar1);
-            bitarray_base<bitarray<768>_>::setBit((bitarray_base<bitarray<768>_> *)param_2,uVar2);
+            pos = DObjGetSkelBoneIndex(obj,(uint)uVar1);
+            bitarray_base<bitarray<768>_>::setBit((bitarray_base<bitarray<768>_> *)partBits,pos);
           }
-          lVar4 = lVar4 + 0x108;
-          uVar5 = uVar5 - 1;
-        } while (uVar5 != 0);
+          lVar3 = lVar3 + 0x108;
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
-      DObjUnlockProceduralBones(param_1);
+      DObjUnlockProceduralBones(obj);
     }
     return;
   }
@@ -2572,7 +2589,7 @@ bool __thiscall
 bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
 testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
           (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *this,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1)
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *otherBitSet)
 
 {
   undefined1 auVar1 [16];
@@ -2581,7 +2598,7 @@ testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
   
   uVar3 = 0;
   while( true ) {
-    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&param_1->field_0x0 + (ulonglong)uVar3 * 0x10));
+    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&otherBitSet->field_0x0 + (ulonglong)uVar3 * 0x10));
     if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
@@ -2620,70 +2637,70 @@ testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimEvaluateProceduralBones(XAnimProcNodeCalcParams *param_1,DObjPartBits *param_2)
+void __cdecl XAnimEvaluateProceduralBones(XAnimProcNodeCalcParams *params,DObjPartBits *partBits)
 
 {
   bool bVar1;
-  DObj *pDVar2;
+  DObj *obj;
+  bool bVar2;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
-  DObjProceduralBones *pDVar6;
+  DObjProceduralBones *dobjProceduralBones;
   
-  pDVar2 = param_1->obj;
-  pDVar6 = DObjLockProceduralBones(pDVar2);
-  if (pDVar6 != (DObjProceduralBones *)0x0) {
-    if ((pDVar6->numPhysicsBones == 0) ||
+  obj = params->obj;
+  dobjProceduralBones = DObjLockProceduralBones(obj);
+  if (dobjProceduralBones != (DObjProceduralBones *)0x0) {
+    if ((dobjProceduralBones->numPhysicsBones == 0) ||
+       (bVar2 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
+                testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                          ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                            *)&dobjProceduralBones->dynamicBonePartBits,
+                           (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                            *)partBits), !bVar2)) {
+      bVar2 = false;
+    }
+    else {
+      bVar2 = true;
+    }
+    if ((dobjProceduralBones->numConstraints == 0) ||
        (bVar3 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
                 testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                           ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)&pDVar6->dynamicBonePartBits,
+                            *)&dobjProceduralBones->proceduralBonePartBits,
                            (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)param_2), !bVar3)) {
+                            *)partBits), !bVar3)) {
       bVar3 = false;
     }
     else {
       bVar3 = true;
     }
-    if ((pDVar6->numConstraints == 0) ||
-       (bVar4 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
-                testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                          ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)&pDVar6->proceduralBonePartBits,
-                           (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                            *)param_2), !bVar4)) {
-      bVar4 = false;
-    }
-    else {
-      bVar4 = true;
-    }
-    if ((bVar3) || (bVar4)) {
-      bVar5 = Dvar_GetBool_Internal_DebugName
+    if ((bVar2) || (bVar3)) {
+      bVar4 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_xanim_enableConstraints,"xanim_enableConstraints");
-      bVar1 = pDVar6->hasPostPhysicsConstraints;
-      if ((bVar4) && (bVar5)) {
+      bVar1 = dobjProceduralBones->hasPostPhysicsConstraints;
+      if ((bVar3) && (bVar4)) {
         Sys_ProfBeginNamedEvent(0xffffffff,"XAnimEvaluateProceduralBones");
         if (bVar1 == false) {
-          XAnimProceduralBones_EvaluateConstraints<0,0>(pDVar2,pDVar6,param_1,param_2);
+          XAnimProceduralBones_EvaluateConstraints<0,0>(obj,dobjProceduralBones,params,partBits);
         }
         else {
-          XAnimProceduralBones_EvaluateConstraints<1,0>(pDVar2,pDVar6,param_1,param_2);
+          XAnimProceduralBones_EvaluateConstraints<1,0>(obj,dobjProceduralBones,params,partBits);
         }
         Sys_ProfEndNamedEvent();
       }
-      if ((bVar3) &&
-         (bVar3 = Dvar_GetBool_Internal_DebugName
-                            (DCONST_DVARBOOL_xanim_physicsEnable,"xanim_physicsEnable"), bVar3)) {
-        XAnimBonePhysicsUpdate(pDVar6,param_1);
+      if ((bVar2) &&
+         (bVar2 = Dvar_GetBool_Internal_DebugName
+                            (DCONST_DVARBOOL_xanim_physicsEnable,"xanim_physicsEnable"), bVar2)) {
+        XAnimBonePhysicsUpdate(dobjProceduralBones,params);
       }
-      if (((bVar4) && (bVar1 != false)) && (bVar5)) {
+      if (((bVar3) && (bVar1 != false)) && (bVar4)) {
         Sys_ProfBeginNamedEvent(0xffffffff,"XAnimEvaluateProceduralBonesPostPhysics");
-        XAnimProceduralBones_EvaluateConstraints<1,1>(pDVar2,pDVar6,param_1,param_2);
+        XAnimProceduralBones_EvaluateConstraints<1,1>(obj,dobjProceduralBones,params,partBits);
         Sys_ProfEndNamedEvent();
       }
     }
   }
-  DObjUnlockProceduralBones(pDVar2);
+  DObjUnlockProceduralBones(obj);
   return;
 }
 
@@ -2716,8 +2733,8 @@ void __cdecl XAnimEvaluateProceduralBones(XAnimProcNodeCalcParams *param_1,DObjP
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,
-                  float param_5,bool param_6,XAnimCalcBuffer *param_7)
+XAnimProcNode_Calc(void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+                  float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   bool bVar1;
@@ -2725,11 +2742,11 @@ XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimI
   bool bVar3;
   bool bVar4;
   bool bVar5;
-  DObjProceduralBones *pDVar6;
-  uint uVar7;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar9;
+  DObjProceduralBones *dobjProceduralBones;
+  uint uVar6;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar8;
+  undefined1 *puVar9;
   undefined1 *puVar10;
-  undefined1 *puVar11;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
@@ -2742,21 +2759,21 @@ XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimI
   undefined8 uStack_50;
   undefined8 local_48;
   undefined8 uStack_40;
-  undefined1 *puVar8;
+  undefined1 *puVar7;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
-  puVar11 = (undefined1 *)0x0;
-  puVar8 = puVar11;
-  if (param_1 != (void *)0x0) {
-    *(undefined1 *)param_1 = 1;
-    puVar8 = param_1;
+  puVar10 = (undefined1 *)0x0;
+  puVar7 = puVar10;
+  if (nodeData != (void *)0x0) {
+    *(undefined1 *)nodeData = 1;
+    puVar7 = nodeData;
   }
-  if (((param_3->proceduralBonesHandle).m_value == 0) ||
+  if (((obj->proceduralBonesHandle).m_value == 0) ||
      (bVar3 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_xanim_enableProceduralBones,"xanim_enableProceduralBones"),
      !bVar3)) {
-    if (puVar8 != (undefined1 *)0x0) {
-      *puVar8 = 0;
+    if (puVar7 != (undefined1 *)0x0) {
+      *puVar7 = 0;
     }
   }
   else {
@@ -2764,61 +2781,61 @@ XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimI
     uStack_40 = unaff_XMM6_Qb;
     local_58 = unaff_XMM7_Qa;
     uStack_50 = unaff_XMM7_Qb;
-    local_a8.bNormQuat = param_6;
-    local_a8.destBuffer = param_7;
-    local_a8.weightScale = param_5;
-    puVar8 = puVar11;
-    puVar10 = puVar11;
+    local_a8.bNormQuat = bNormQuat;
+    local_a8.destBuffer = destBuffer;
+    local_a8.weightScale = weightScale;
+    puVar7 = puVar10;
+    puVar9 = puVar10;
     do {
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(puVar10 + 0xbea0 + (longlong)param_2));
-      local_a8.animCalcInfo = param_2;
-      local_a8.obj = param_3;
-      local_a8.animInfo = param_4;
-      if (1 < (uint)puVar8) {
+      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(puVar9 + 0xbea0 + (longlong)animCalcInfo));
+      local_a8.animCalcInfo = animCalcInfo;
+      local_a8.obj = obj;
+      local_a8.animInfo = animInfo;
+      if (1 < (uint)puVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])(puVar10 + (longlong)&local_80.field_0x0) = auVar2;
-      puVar10 = puVar10 + 0x10;
-      uVar7 = (uint)puVar8 + 1;
-      puVar8 = (undefined1 *)(ulonglong)uVar7;
-    } while (uVar7 < 2);
-    pbVar9 = &local_80;
+      *(undefined1 (*) [16])(puVar9 + (longlong)&local_80.field_0x0) = auVar2;
+      puVar9 = puVar9 + 0x10;
+      uVar6 = (uint)puVar7 + 1;
+      puVar7 = (undefined1 *)(ulonglong)uVar6;
+    } while (uVar6 < 2);
+    pbVar8 = &local_80;
     do {
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])pbVar9);
-      if (1 < (uint)puVar11) {
+      auVar2 = vlddqu_avx(*(undefined1 (*) [16])pbVar8);
+      if (1 < (uint)puVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])pbVar9 = auVar2 ^ ___xmm_ffffffffffffffffffffffffffffffff;
-      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               &pbVar9->field_0x10;
-      uVar7 = (uint)puVar11 + 1;
-      puVar11 = (undefined1 *)(ulonglong)uVar7;
-    } while (uVar7 < 2);
-    pDVar6 = DObjLockProceduralBones(param_3);
-    if (pDVar6 != (DObjProceduralBones *)0x0) {
-      if ((pDVar6->numPhysicsBones == 0) ||
+      *(undefined1 (*) [16])pbVar8 = auVar2 ^ ___xmm_ffffffffffffffffffffffffffffffff;
+      pbVar8 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+               &pbVar8->field_0x10;
+      uVar6 = (uint)puVar10 + 1;
+      puVar10 = (undefined1 *)(ulonglong)uVar6;
+    } while (uVar6 < 2);
+    dobjProceduralBones = DObjLockProceduralBones(obj);
+    if (dobjProceduralBones != (DObjProceduralBones *)0x0) {
+      if ((dobjProceduralBones->numPhysicsBones == 0) ||
          (bVar3 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
                   testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                              *)&pDVar6->dynamicBonePartBits,&local_80), !bVar3)) {
+                              *)&dobjProceduralBones->dynamicBonePartBits,&local_80), !bVar3)) {
         bVar3 = false;
       }
       else {
         bVar3 = true;
       }
-      if ((pDVar6->numConstraints == 0) ||
+      if ((dobjProceduralBones->numConstraints == 0) ||
          (bVar4 = bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
                   testAnyBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                              *)&pDVar6->proceduralBonePartBits,&local_80), !bVar4)) {
+                              *)&dobjProceduralBones->proceduralBonePartBits,&local_80), !bVar4)) {
         bVar4 = false;
       }
       else {
@@ -2827,33 +2844,33 @@ XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimI
       if ((bVar3) || (bVar4)) {
         bVar5 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_xanim_enableConstraints,"xanim_enableConstraints");
-        bVar1 = pDVar6->hasPostPhysicsConstraints;
+        bVar1 = dobjProceduralBones->hasPostPhysicsConstraints;
         if ((bVar4) && (bVar5)) {
           Sys_ProfBeginNamedEvent(0xffffffff,"XAnimEvaluateProceduralBones");
           if (bVar1 == false) {
             XAnimProceduralBones_EvaluateConstraints<0,0>
-                      (param_3,pDVar6,&local_a8,(DObjPartBits *)&local_80);
+                      (obj,dobjProceduralBones,&local_a8,(DObjPartBits *)&local_80);
           }
           else {
             XAnimProceduralBones_EvaluateConstraints<1,0>
-                      (param_3,pDVar6,&local_a8,(DObjPartBits *)&local_80);
+                      (obj,dobjProceduralBones,&local_a8,(DObjPartBits *)&local_80);
           }
           Sys_ProfEndNamedEvent();
         }
         if ((bVar3) &&
            (bVar3 = Dvar_GetBool_Internal_DebugName
                               (DCONST_DVARBOOL_xanim_physicsEnable,"xanim_physicsEnable"), bVar3)) {
-          XAnimBonePhysicsUpdate(pDVar6,&local_a8);
+          XAnimBonePhysicsUpdate(dobjProceduralBones,&local_a8);
         }
         if (((bVar4) && (bVar1 != false)) && (bVar5)) {
           Sys_ProfBeginNamedEvent(0xffffffff,"XAnimEvaluateProceduralBonesPostPhysics");
           XAnimProceduralBones_EvaluateConstraints<1,1>
-                    (param_3,pDVar6,&local_a8,(DObjPartBits *)&local_80);
+                    (obj,dobjProceduralBones,&local_a8,(DObjPartBits *)&local_80);
           Sys_ProfEndNamedEvent();
         }
       }
     }
-    DObjUnlockProceduralBones(param_3);
+    DObjUnlockProceduralBones(obj);
   }
   return;
 }
@@ -2867,29 +2884,29 @@ XAnimProcNode_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimI
 
 void __cdecl
 XAnimProcNode_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   ulonglong uVar1;
-  char *pcVar2;
+  char *fmt;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x3a2,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (0 < param_5) {
-    uVar1 = (ulonglong)(uint)param_5;
+  if (0 < depth) {
+    uVar1 = (ulonglong)(uint)depth;
     do {
-      Com_sprintfPos_truncate(param_3,(longlong)param_4,param_6,"  ");
+      Com_sprintfPos_truncate(buffer,(longlong)size,inoutPos,"  ");
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
-  pcVar2 = "   ^5ON\n";
-  if (*(char *)param_1 == '\0') {
-    pcVar2 = "   ^5OFF\n";
+  fmt = "   ^5ON\n";
+  if (*(char *)nodeData == '\0') {
+    fmt = "   ^5OFF\n";
   }
-  Com_sprintfPos_truncate(param_3,(longlong)param_4,param_6,pcVar2);
+  Com_sprintfPos_truncate(buffer,(longlong)size,inoutPos,fmt);
   return;
 }
 
@@ -2899,22 +2916,22 @@ XAnimProcNode_PrintDebug
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimProcNode_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimProcNode_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  if (param_2 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x3b7,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_2->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x3b8,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if ((param_2->entries[param_3].field5_0x8.animParent.flags & 0x2000) == 0) {
+  if ((anims->entries[animIndex].field5_0x8.animParent.flags & 0x2000) == 0) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441a0ca8);
   }
   return;
@@ -2926,22 +2943,22 @@ void __cdecl XAnimProcNode_Init(void *param_1,XAnim_s *param_2,uint param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimProcNode_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimProcNode_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x3c6,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_calc.cpp"
                        ,0x3c7,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if ((param_1->entries[param_2].field5_0x8.animParent.flags & 0x2000) == 0) {
+  if ((anims->entries[animIndex].field5_0x8.animParent.flags & 0x2000) == 0) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441a0ca8);
     return false;
   }

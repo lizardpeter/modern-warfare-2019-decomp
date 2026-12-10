@@ -2,25 +2,25 @@
 
 // 1437B91A0  mp_to_unsigned_bin  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_to_unsigned_bin.c:20)
 
-int __cdecl mp_to_unsigned_bin(mp_int *param_1,uchar *param_2)
+int __cdecl mp_to_unsigned_bin(mp_int *a,uchar *b)
 
 {
   uchar *puVar1;
   int iVar2;
-  int iVar3;
+  int len;
   mp_int local_28;
   
-  iVar2 = mp_init_copy(&local_28,param_1);
+  iVar2 = mp_init_copy(&local_28,a);
   if (iVar2 == 0) {
-    iVar3 = 0;
-    puVar1 = param_2;
+    len = 0;
+    puVar1 = b;
     do {
       if (local_28.used == 0) {
-        bn_reverse(param_2,iVar3);
+        bn_reverse(b,len);
         mp_clear(&local_28);
         return 0;
       }
-      iVar3 = iVar3 + 1;
+      len = len + 1;
       *puVar1 = (uchar)*local_28.dp;
       iVar2 = mp_div_2d(&local_28,8,&local_28,(mp_int *)0x0);
       puVar1 = puVar1 + 1;

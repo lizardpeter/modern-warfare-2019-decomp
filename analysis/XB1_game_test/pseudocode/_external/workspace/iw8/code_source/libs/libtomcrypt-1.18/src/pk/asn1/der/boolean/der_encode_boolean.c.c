@@ -2,19 +2,19 @@
 
 // 1437B5690  der_encode_boolean  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/boolean/der_encode_boolean.c:28)
 
-int __cdecl der_encode_boolean(int param_1,uchar *param_2,ulong *param_3)
+int __cdecl der_encode_boolean(int in,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
   
-  uVar1 = *param_3;
-  *param_3 = 3;
+  uVar1 = *outlen;
+  *outlen = 3;
   if (uVar1 < 3) {
     return 6;
   }
-  param_2[0] = '\x01';
-  param_2[1] = '\x01';
-  param_2[2] = -(param_1 != 0);
+  out[0] = '\x01';
+  out[1] = '\x01';
+  out[2] = -(in != 0);
   return 0;
 }
 

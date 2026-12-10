@@ -2,7 +2,7 @@
 
 // 143810C80  bcwrite_ktabk  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_bcwrite.c:38)
 
-void __cdecl bcwrite_ktabk(BCWriteCtx *param_1,TValue *param_2,int param_3)
+void __cdecl bcwrite_ktabk(BCWriteCtx *ctx,TValue *o,int narrow)
 
 {
   code *pcVar1;
@@ -10,40 +10,40 @@ void __cdecl bcwrite_ktabk(BCWriteCtx *param_1,TValue *param_2,int param_3)
   byte *pbVar3;
   char *pcVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  uint sz;
+  ulonglong uVar6;
   
-  if ((uint)((int)(param_1->sb).e.ptr64 - (int)(param_1->sb).p.ptr64) < 0xb) {
-    pbVar3 = (byte *)lj_buf_more2(&param_1->sb,0xb);
+  if ((uint)((int)(ctx->sb).e.ptr64 - (int)(ctx->sb).p.ptr64) < 0xb) {
+    pbVar3 = (byte *)lj_buf_more2(&ctx->sb,0xb);
   }
   else {
-    pbVar3 = (byte *)(param_1->sb).p.ptr64;
+    pbVar3 = (byte *)(ctx->sb).p.ptr64;
   }
-  uVar5 = (int)(param_2->_s_4).it >> 0xf;
+  uVar5 = (int)(o->_s_4).it >> 0xf;
   if (uVar5 == 0xfffffffb) {
-    uVar7 = (ulonglong)param_2->_s_4 & 0x7fffffffffff;
-    uVar5 = *(uint *)(uVar7 + 0x10);
-    uVar6 = uVar5 + 5;
-    if ((uint)((int)(param_1->sb).e.ptr64 - (int)(param_1->sb).p.ptr64) < uVar6) {
-      pcVar4 = lj_buf_more2(&param_1->sb,uVar6);
+    uVar6 = (ulonglong)o->_s_4 & 0x7fffffffffff;
+    uVar5 = *(uint *)(uVar6 + 0x10);
+    sz = uVar5 + 5;
+    if ((uint)((int)(ctx->sb).e.ptr64 - (int)(ctx->sb).p.ptr64) < sz) {
+      pcVar4 = lj_buf_more2(&ctx->sb,sz);
     }
     else {
-      pcVar4 = (char *)(param_1->sb).p.ptr64;
+      pcVar4 = (char *)(ctx->sb).p.ptr64;
     }
-    pcVar4 = lj_strfmt_wuleb128(pcVar4,uVar6);
+    pcVar4 = lj_strfmt_wuleb128(pcVar4,sz);
     pbVar3 = (byte *)(pcVar4 + uVar5);
-    memcpy(pcVar4,(void *)(uVar7 + 0x18),(ulonglong)uVar5);
+    memcpy(pcVar4,(void *)(uVar6 + 0x18),(ulonglong)uVar5);
   }
   else if (uVar5 < 0xfffffff2) {
-    if ((param_3 != 0) && (uVar5 = (uint)param_2->n, param_2->n == (double)(int)uVar5)) {
+    if ((narrow != 0) && (uVar5 = (uint)o->n, o->n == (double)(int)uVar5)) {
       *pbVar3 = 3;
       pcVar4 = lj_strfmt_wuleb128((char *)(pbVar3 + 1),uVar5);
-      (param_1->sb).p.ptr64 = (ulong64)pcVar4;
+      (ctx->sb).p.ptr64 = (ulong64)pcVar4;
       return;
     }
     *pbVar3 = 4;
-    pcVar4 = lj_strfmt_wuleb128((char *)(pbVar3 + 1),(param_2->u32).lo);
-    pbVar3 = (byte *)lj_strfmt_wuleb128(pcVar4,(param_2->_s_4).it);
+    pcVar4 = lj_strfmt_wuleb128((char *)(pbVar3 + 1),(o->u32).lo);
+    pbVar3 = (byte *)lj_strfmt_wuleb128(pcVar4,(o->_s_4).it);
   }
   else {
     if ((uVar5 < 0xfffffffd) &&
@@ -54,17 +54,17 @@ void __cdecl bcwrite_ktabk(BCWriteCtx *param_1,TValue *param_2,int param_3)
       (*pcVar1)();
       return;
     }
-    *pbVar3 = ~(byte)(param_2->it64 >> 0x2f);
+    *pbVar3 = ~(byte)(o->it64 >> 0x2f);
     pbVar3 = pbVar3 + 1;
   }
-  (param_1->sb).p.ptr64 = (ulong64)pbVar3;
+  (ctx->sb).p.ptr64 = (ulong64)pbVar3;
   return;
 }
 
 
 // 143810AE0  bcwrite_ktab  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_bcwrite.c:72)
 
-void __cdecl bcwrite_ktab(BCWriteCtx *param_1,char *param_2,GCtab *param_3)
+void __cdecl bcwrite_ktab(BCWriteCtx *ctx,char *p,GCtab *t)
 
 {
   uint uVar1;
@@ -82,21 +82,21 @@ void __cdecl bcwrite_ktab(BCWriteCtx *param_1,char *param_2,GCtab *param_3)
   uint uVar13;
   ulonglong uVar14;
   
-  uVar4 = (ulonglong)param_3->asize;
+  uVar4 = (ulonglong)t->asize;
   uVar11 = 0;
   uVar13 = 0;
   uVar10 = 0;
   uVar9 = uVar11;
-  if (param_3->asize != 0) {
+  if (t->asize != 0) {
     do {
       uVar4 = uVar4 - 1;
       if ((longlong)uVar4 < 0) break;
-    } while (*(longlong *)((param_3->array).ptr64 + uVar4 * 8) == -1);
+    } while (*(longlong *)((t->array).ptr64 + uVar4 * 8) == -1);
     uVar9 = (ulonglong)((int)uVar4 + 1);
   }
-  uVar1 = param_3->hmask;
+  uVar1 = t->hmask;
   if (uVar1 == 0) goto LAB_143810b92;
-  plVar2 = (longlong *)(param_3->node).ptr64;
+  plVar2 = (longlong *)(t->node).ptr64;
   uVar4 = uVar11;
   if (uVar1 + 1 < 2) {
 LAB_143810b7c:
@@ -122,13 +122,13 @@ LAB_143810b7c:
   }
   uVar11 = (ulonglong)(uVar10 + uVar13 + uVar12);
 LAB_143810b92:
-  pcVar5 = lj_strfmt_wuleb128(param_2,(uint)uVar9);
+  pcVar5 = lj_strfmt_wuleb128(p,(uint)uVar9);
   pcVar5 = lj_strfmt_wuleb128(pcVar5,(uint)uVar11);
-  (param_1->sb).p.ptr64 = (ulong64)pcVar5;
+  (ctx->sb).p.ptr64 = (ulong64)pcVar5;
   if ((uint)uVar9 != 0) {
-    pTVar8 = (TValue *)(param_3->array).ptr64;
+    pTVar8 = (TValue *)(t->array).ptr64;
     do {
-      bcwrite_ktabk(param_1,pTVar8,1);
+      bcwrite_ktabk(ctx,pTVar8,1);
       pTVar8 = pTVar8 + 1;
       uVar9 = uVar9 - 1;
     } while (uVar9 != 0);
@@ -136,11 +136,11 @@ LAB_143810b92:
   if ((uint)uVar11 == 0) {
     return;
   }
-  pTVar8 = (TValue *)((param_3->node).ptr64 + (ulonglong)param_3->hmask * 0x18);
+  pTVar8 = (TValue *)((t->node).ptr64 + (ulonglong)t->hmask * 0x18);
   do {
     if (pTVar8->u64 != 0xffffffffffffffff) {
-      bcwrite_ktabk(param_1,pTVar8 + 1,0);
-      bcwrite_ktabk(param_1,pTVar8,1);
+      bcwrite_ktabk(ctx,pTVar8 + 1,0);
+      bcwrite_ktabk(ctx,pTVar8,1);
       uVar13 = (int)uVar11 - 1;
       uVar11 = (ulonglong)uVar13;
       if (uVar13 == 0) {
@@ -154,100 +154,100 @@ LAB_143810b92:
 
 // 1438108A0  bcwrite_kgc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_bcwrite.c:112)
 
-void __cdecl bcwrite_kgc(BCWriteCtx *param_1,GCproto *param_2)
+void __cdecl bcwrite_kgc(BCWriteCtx *ctx,GCproto *pt)
 
 {
   uchar uVar1;
-  GCtab *pGVar2;
-  code *pcVar3;
-  int iVar4;
-  char *pcVar5;
+  GCtab *t;
+  code *pcVar2;
+  int iVar3;
+  char *pcVar4;
+  uint v;
+  ulonglong uVar5;
   uint uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  undefined8 *puVar9;
+  undefined8 *puVar7;
   
-  uVar7 = (ulonglong)param_2->sizekgc;
-  puVar9 = (undefined8 *)((param_2->k).ptr64 + uVar7 * -8);
-  if (param_2->sizekgc != 0) {
+  uVar5 = (ulonglong)pt->sizekgc;
+  puVar7 = (undefined8 *)((pt->k).ptr64 + uVar5 * -8);
+  if (pt->sizekgc != 0) {
     do {
-      pGVar2 = (GCtab *)*puVar9;
-      uVar8 = 1;
-      uVar1 = pGVar2->gct;
+      t = (GCtab *)*puVar7;
+      uVar6 = 1;
+      uVar1 = t->gct;
       if (uVar1 == '\x04') {
-        uVar8 = (int)(pGVar2->array).ptr64 + 5;
-        uVar6 = uVar8;
+        uVar6 = (int)(t->array).ptr64 + 5;
+        v = uVar6;
       }
       else if (uVar1 == '\a') {
-        if (((param_2->flags & 1) == 0) &&
-           (iVar4 = CoreAssert_Handler_AssertTypeAssert
+        if (((pt->flags & 1) == 0) &&
+           (iVar3 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
-                               ,0x7c,"(pt->flags & 0x01)"), iVar4 != 0)) {
-          pcVar3 = (code *)swi(3);
-          (*pcVar3)();
+                               ,0x7c,"(pt->flags & 0x01)"), iVar3 != 0)) {
+          pcVar2 = (code *)swi(3);
+          (*pcVar2)();
           return;
         }
-        uVar6 = 0;
+        v = 0;
       }
       else {
         if ((uVar1 != '\v') &&
-           (iVar4 = CoreAssert_Handler_AssertTypeAssert
+           (iVar3 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
-                               ,0x8c,"o->gch.gct == ~(~11u)"), iVar4 != 0)) {
-          pcVar3 = (code *)swi(3);
-          (*pcVar3)();
+                               ,0x8c,"o->gch.gct == ~(~11u)"), iVar3 != 0)) {
+          pcVar2 = (code *)swi(3);
+          (*pcVar2)();
           return;
         }
-        uVar6 = 1;
-        uVar8 = 0xb;
+        v = 1;
+        uVar6 = 0xb;
       }
-      if ((uint)((int)(param_1->sb).e.ptr64 - (int)(param_1->sb).p.ptr64) < uVar8) {
-        pcVar5 = lj_buf_more2(&param_1->sb,uVar8);
+      if ((uint)((int)(ctx->sb).e.ptr64 - (int)(ctx->sb).p.ptr64) < uVar6) {
+        pcVar4 = lj_buf_more2(&ctx->sb,uVar6);
       }
       else {
-        pcVar5 = (char *)(param_1->sb).p.ptr64;
+        pcVar4 = (char *)(ctx->sb).p.ptr64;
       }
-      pcVar5 = lj_strfmt_wuleb128(pcVar5,uVar6);
-      if (uVar6 < 5) {
-        if (uVar6 != 1) goto LAB_1438109fa;
-        if ((pGVar2->gct != '\v') &&
-           (iVar4 = CoreAssert_Handler_AssertTypeAssert
+      pcVar4 = lj_strfmt_wuleb128(pcVar4,v);
+      if (v < 5) {
+        if (v != 1) goto LAB_1438109fa;
+        if ((t->gct != '\v') &&
+           (iVar3 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
-                               ,0x97,"(o)->gch.gct == ~(~11u)"), iVar4 != 0)) {
-          pcVar3 = (code *)swi(3);
-          (*pcVar3)();
+                               ,0x97,"(o)->gch.gct == ~(~11u)"), iVar3 != 0)) {
+          pcVar2 = (code *)swi(3);
+          (*pcVar2)();
           return;
         }
-        bcwrite_ktab(param_1,pcVar5,pGVar2);
+        bcwrite_ktab(ctx,pcVar4,t);
       }
       else {
-        if (pGVar2->gct != '\x04') {
-          iVar4 = CoreAssert_Handler_AssertTypeAssert
+        if (t->gct != '\x04') {
+          iVar3 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
                              ,0x95,"(o)->gch.gct == ~(~4u)");
-          if (iVar4 != 0) {
-            pcVar3 = (code *)swi(3);
-            (*pcVar3)();
+          if (iVar3 != 0) {
+            pcVar2 = (code *)swi(3);
+            (*pcVar2)();
             return;
           }
-          if ((pGVar2->gct != '\x04') &&
-             (iVar4 = CoreAssert_Handler_AssertTypeAssert
+          if ((t->gct != '\x04') &&
+             (iVar3 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
-                                 ,0x95,"(o)->gch.gct == ~(~4u)"), iVar4 != 0)) {
-            pcVar3 = (code *)swi(3);
-            (*pcVar3)();
+                                 ,0x95,"(o)->gch.gct == ~(~4u)"), iVar3 != 0)) {
+            pcVar2 = (code *)swi(3);
+            (*pcVar2)();
             return;
           }
         }
-        uVar8 = (uint)(pGVar2->array).ptr64;
-        memcpy(pcVar5,&pGVar2->gclist,(ulonglong)uVar8);
-        pcVar5 = pcVar5 + uVar8;
+        uVar6 = (uint)(t->array).ptr64;
+        memcpy(pcVar4,&t->gclist,(ulonglong)uVar6);
+        pcVar4 = pcVar4 + uVar6;
 LAB_1438109fa:
-        (param_1->sb).p.ptr64 = (ulong64)pcVar5;
+        (ctx->sb).p.ptr64 = (ulong64)pcVar4;
       }
-      puVar9 = puVar9 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      puVar7 = puVar7 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -255,7 +255,7 @@ LAB_1438109fa:
 
 // 143810E10  bcwrite_proto  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_bcwrite.c:235)
 
-void __cdecl bcwrite_proto(BCWriteCtx *param_1,GCproto *param_2)
+void __cdecl bcwrite_proto(BCWriteCtx *ctx,GCproto *pt)
 
 {
   ulong64 uVar1;
@@ -266,59 +266,59 @@ void __cdecl bcwrite_proto(BCWriteCtx *param_1,GCproto *param_2)
   uint uVar5;
   undefined8 *puVar6;
   double *pdVar7;
-  char *pcVar8;
-  ulonglong uVar9;
+  char *p;
+  ulonglong uVar8;
   size_t _Size_00;
   
   _Size_00 = 0;
-  if ((param_2->flags & 1) != 0) {
-    puVar6 = (undefined8 *)(param_2->k).ptr64;
-    for (uVar9 = (ulonglong)param_2->sizekgc; uVar9 != 0; uVar9 = uVar9 - 1) {
+  if ((pt->flags & 1) != 0) {
+    puVar6 = (undefined8 *)(pt->k).ptr64;
+    for (uVar8 = (ulonglong)pt->sizekgc; uVar8 != 0; uVar8 = uVar8 - 1) {
       puVar6 = puVar6 + -1;
       if (((GCproto *)*puVar6)->gct == '\a') {
-        bcwrite_proto(param_1,(GCproto *)*puVar6);
+        bcwrite_proto(ctx,(GCproto *)*puVar6);
       }
     }
   }
-  uVar5 = ((uint)param_2->sizeuv + param_2->sizebc * 2) * 2 + 0x23;
-  if ((uint)((int)(param_1->sb).e.ptr64 - (int)(param_1->sb).b.ptr64) < uVar5) {
-    pcVar4 = lj_buf_need2(&param_1->sb,uVar5);
+  uVar5 = ((uint)pt->sizeuv + pt->sizebc * 2) * 2 + 0x23;
+  if ((uint)((int)(ctx->sb).e.ptr64 - (int)(ctx->sb).b.ptr64) < uVar5) {
+    pcVar4 = lj_buf_need2(&ctx->sb,uVar5);
   }
   else {
-    pcVar4 = (char *)(param_1->sb).b.ptr64;
+    pcVar4 = (char *)(ctx->sb).b.ptr64;
   }
-  pcVar4[5] = param_2->flags & 7;
-  pcVar4[6] = param_2->numparams;
-  pcVar4[7] = param_2->framesize;
-  pcVar4[8] = param_2->sizeuv;
-  pcVar4 = lj_strfmt_wuleb128(pcVar4 + 9,param_2->sizekgc);
-  pcVar4 = lj_strfmt_wuleb128(pcVar4,param_2->sizekn);
-  pcVar4 = lj_strfmt_wuleb128(pcVar4,param_2->sizebc - 1);
-  if (param_1->strip == 0) {
-    uVar1 = (param_2->lineinfo).ptr64;
+  pcVar4[5] = pt->flags & 7;
+  pcVar4[6] = pt->numparams;
+  pcVar4[7] = pt->framesize;
+  pcVar4[8] = pt->sizeuv;
+  pcVar4 = lj_strfmt_wuleb128(pcVar4 + 9,pt->sizekgc);
+  pcVar4 = lj_strfmt_wuleb128(pcVar4,pt->sizekn);
+  pcVar4 = lj_strfmt_wuleb128(pcVar4,pt->sizebc - 1);
+  if (ctx->strip == 0) {
+    uVar1 = (pt->lineinfo).ptr64;
     if (uVar1 != 0) {
-      _Size_00 = (size_t)((param_2->sizept - (int)uVar1) + (int)param_2);
+      _Size_00 = (size_t)((pt->sizept - (int)uVar1) + (int)pt);
     }
     pcVar4 = lj_strfmt_wuleb128(pcVar4,(uint)_Size_00);
     if ((uint)_Size_00 != 0) {
-      pcVar4 = lj_strfmt_wuleb128(pcVar4,param_2->firstline);
-      pcVar4 = lj_strfmt_wuleb128(pcVar4,param_2->numline);
+      pcVar4 = lj_strfmt_wuleb128(pcVar4,pt->firstline);
+      pcVar4 = lj_strfmt_wuleb128(pcVar4,pt->numline);
     }
   }
-  uVar5 = param_2->sizebc * 4 - 4;
-  memcpy(pcVar4,(void *)((longlong)&param_2[1].nextgc.gcptr64 + 4),(ulonglong)uVar5);
-  _Size = (ulonglong)param_2->sizeuv * 2;
-  memcpy(pcVar4 + uVar5,(void *)(param_2->uv).ptr64,_Size);
-  (param_1->sb).p.ptr64 = (ulong64)(pcVar4 + uVar5 + _Size);
-  bcwrite_kgc(param_1,param_2);
-  uVar5 = param_2->sizekn;
-  uVar9 = (ulonglong)uVar5;
-  pdVar7 = (double *)(param_2->k).ptr64;
-  if ((uint)((int)(param_1->sb).e.ptr64 - (int)(param_1->sb).p.ptr64) < uVar5 * 10) {
-    pcVar4 = lj_buf_more2(&param_1->sb,uVar5 * 10);
+  uVar5 = pt->sizebc * 4 - 4;
+  memcpy(pcVar4,(void *)((longlong)&pt[1].nextgc.gcptr64 + 4),(ulonglong)uVar5);
+  _Size = (ulonglong)pt->sizeuv * 2;
+  memcpy(pcVar4 + uVar5,(void *)(pt->uv).ptr64,_Size);
+  (ctx->sb).p.ptr64 = (ulong64)(pcVar4 + uVar5 + _Size);
+  bcwrite_kgc(ctx,pt);
+  uVar5 = pt->sizekn;
+  uVar8 = (ulonglong)uVar5;
+  pdVar7 = (double *)(pt->k).ptr64;
+  if ((uint)((int)(ctx->sb).e.ptr64 - (int)(ctx->sb).p.ptr64) < uVar5 * 10) {
+    pcVar4 = lj_buf_more2(&ctx->sb,uVar5 * 10);
   }
   else {
-    pcVar4 = (char *)(param_1->sb).p.ptr64;
+    pcVar4 = (char *)(ctx->sb).p.ptr64;
   }
   if (uVar5 != 0) {
     do {
@@ -349,29 +349,29 @@ void __cdecl bcwrite_proto(BCWriteCtx *param_1,GCproto *param_2)
         pcVar4 = lj_strfmt_wuleb128(pcVar4,*(uint *)((longlong)pdVar7 + 4));
       }
       pdVar7 = pdVar7 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  (param_1->sb).p.ptr64 = (ulong64)pcVar4;
+  (ctx->sb).p.ptr64 = (ulong64)pcVar4;
   uVar5 = (uint)_Size_00;
   if (uVar5 != 0) {
-    if ((uint)((int)(param_1->sb).e.ptr64 - (int)pcVar4) < uVar5) {
-      pcVar4 = lj_buf_more2(&param_1->sb,uVar5);
+    if ((uint)((int)(ctx->sb).e.ptr64 - (int)pcVar4) < uVar5) {
+      pcVar4 = lj_buf_more2(&ctx->sb,uVar5);
     }
-    memcpy(pcVar4,(void *)(param_2->lineinfo).ptr64,_Size_00);
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar4 + _Size_00);
+    memcpy(pcVar4,(void *)(pt->lineinfo).ptr64,_Size_00);
+    (ctx->sb).p.ptr64 = (ulong64)(pcVar4 + _Size_00);
     pcVar4 = (char *)((ulonglong)(pcVar4 + _Size_00) & 0xffffffff);
   }
-  if (param_1->status == 0) {
-    uVar5 = ((int)pcVar4 - (int)(param_1->sb).b.ptr64) - 5;
+  if (ctx->status == 0) {
+    uVar5 = ((int)pcVar4 - (int)(ctx->sb).b.ptr64) - 5;
     iVar3 = 0x1f;
     if (uVar5 != 0) {
       for (; uVar5 >> iVar3 == 0; iVar3 = iVar3 + -1) {
       }
     }
-    pcVar8 = (char *)((ulonglong)(5 - (iVar3 * 9 + 0x48U >> 6)) + (param_1->sb).b.ptr64);
-    pcVar4 = lj_strfmt_wuleb128(pcVar8,uVar5);
-    if ((pcVar4 != (char *)((param_1->sb).b.ptr64 + 5)) &&
+    p = (char *)((ulonglong)(5 - (iVar3 * 9 + 0x48U >> 6)) + (ctx->sb).b.ptr64);
+    pcVar4 = lj_strfmt_wuleb128(p,uVar5);
+    if ((pcVar4 != (char *)((ctx->sb).b.ptr64 + 5)) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_bcwrite.c"
                            ,0x127,"p == (((char *)(void *)((&ctx->sb)->b).ptr64)) + 5"), iVar3 != 0)
@@ -380,9 +380,8 @@ void __cdecl bcwrite_proto(BCWriteCtx *param_1,GCproto *param_2)
       (*pcVar2)();
       return;
     }
-    iVar3 = (*param_1->wfunc)((lua_State *)(param_1->sb).L.ptr64,pcVar8,(ulong64)uVar5,
-                              param_1->wdata);
-    param_1->status = iVar3;
+    iVar3 = (*ctx->wfunc)((lua_State *)(ctx->sb).L.ptr64,p,(ulong64)uVar5,ctx->wdata);
+    ctx->status = iVar3;
   }
   return;
 }
@@ -390,59 +389,57 @@ void __cdecl bcwrite_proto(BCWriteCtx *param_1,GCproto *param_2)
 
 // 143810700  cpwriter  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_bcwrite.c:334)
 
-TValue * __cdecl cpwriter(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,void *param_3)
+TValue * __cdecl cpwriter(lua_State *L,_func___cdecl_int_lua_State_ptr *dummy,void *ud)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  undefined4 uVar3;
-  char *pcVar4;
-  char *pcVar5;
-  char cVar6;
-  int iVar7;
-  int iVar8;
+  uint v;
+  longlong lVar1;
+  undefined4 uVar2;
+  char *pcVar3;
+  char *p;
+  char cVar4;
+  int iVar5;
+  int iVar6;
   undefined1 local_res18 [8];
   
-  iVar7 = *(int *)((longlong)param_3 + 8);
-  iVar8 = *(int *)((longlong)param_3 + 0x10);
-  if ((uint)(iVar7 - iVar8) < 0x400) {
-    lj_buf_need2(param_3,0x400);
-    iVar7 = *(int *)((longlong)param_3 + 8);
-    iVar8 = *(int *)((longlong)param_3 + 0x10);
+  iVar5 = *(int *)((longlong)ud + 8);
+  iVar6 = *(int *)((longlong)ud + 0x10);
+  if ((uint)(iVar5 - iVar6) < 0x400) {
+    lj_buf_need2(ud,0x400);
+    iVar5 = *(int *)((longlong)ud + 8);
+    iVar6 = *(int *)((longlong)ud + 0x10);
   }
-  lVar2 = *(longlong *)(*(longlong *)((longlong)param_3 + 0x20) + 0x40);
-  uVar1 = *(uint *)(lVar2 + 0x10);
-  if ((uint)(iVar7 - iVar8) < uVar1 + 10) {
-    pcVar4 = lj_buf_need2(param_3,uVar1 + 10);
+  lVar1 = *(longlong *)(*(longlong *)((longlong)ud + 0x20) + 0x40);
+  v = *(uint *)(lVar1 + 0x10);
+  if ((uint)(iVar5 - iVar6) < v + 10) {
+    pcVar3 = lj_buf_need2(ud,v + 10);
   }
   else {
-    pcVar4 = *(char **)((longlong)param_3 + 0x10);
+    pcVar3 = *(char **)((longlong)ud + 0x10);
   }
-  builtin_strncpy(pcVar4,"\x1bLJ\x02",4);
-  cVar6 = '\b';
-  if (*(int *)((longlong)param_3 + 0x38) != 0) {
-    cVar6 = '\n';
+  builtin_strncpy(pcVar3,"\x1bLJ\x02",4);
+  cVar4 = '\b';
+  if (*(int *)((longlong)ud + 0x38) != 0) {
+    cVar4 = '\n';
   }
-  pcVar5 = pcVar4 + 5;
-  pcVar4[4] = cVar6 + (*(byte *)(*(longlong *)((longlong)param_3 + 0x20) + 0x3d) & 4);
-  if (*(int *)((longlong)param_3 + 0x38) == 0) {
-    pcVar4 = lj_strfmt_wuleb128(pcVar5,uVar1);
-    memcpy(pcVar4,(void *)(lVar2 + 0x18),(ulonglong)uVar1);
-    pcVar5 = (char *)(ulonglong)(uVar1 + (int)pcVar4);
+  p = pcVar3 + 5;
+  pcVar3[4] = cVar4 + (*(byte *)(*(longlong *)((longlong)ud + 0x20) + 0x3d) & 4);
+  if (*(int *)((longlong)ud + 0x38) == 0) {
+    pcVar3 = lj_strfmt_wuleb128(p,v);
+    memcpy(pcVar3,(void *)(lVar1 + 0x18),(ulonglong)v);
+    p = (char *)(ulonglong)(v + (int)pcVar3);
   }
-  uVar3 = (**(code **)((longlong)param_3 + 0x28))
-                    (*(undefined8 *)((longlong)param_3 + 0x18),
-                     *(undefined8 *)((longlong)param_3 + 0x10),
-                     (int)pcVar5 - *(int *)((longlong)param_3 + 0x10),
-                     *(undefined8 *)((longlong)param_3 + 0x30));
-  *(undefined4 *)((longlong)param_3 + 0x3c) = uVar3;
-  bcwrite_proto(param_3,*(GCproto **)((longlong)param_3 + 0x20));
-  if (*(int *)((longlong)param_3 + 0x3c) == 0) {
+  uVar2 = (**(code **)((longlong)ud + 0x28))
+                    (*(undefined8 *)((longlong)ud + 0x18),*(undefined8 *)((longlong)ud + 0x10),
+                     (int)p - *(int *)((longlong)ud + 0x10),*(undefined8 *)((longlong)ud + 0x30));
+  *(undefined4 *)((longlong)ud + 0x3c) = uVar2;
+  bcwrite_proto(ud,*(GCproto **)((longlong)ud + 0x20));
+  if (*(int *)((longlong)ud + 0x3c) == 0) {
     local_res18[0] = 0;
-    uVar3 = (**(code **)((longlong)param_3 + 0x28))
-                      (*(undefined8 *)((longlong)param_3 + 0x18),local_res18,1,
-                       *(undefined8 *)((longlong)param_3 + 0x30));
-    *(undefined4 *)((longlong)param_3 + 0x3c) = uVar3;
+    uVar2 = (**(code **)((longlong)ud + 0x28))
+                      (*(undefined8 *)((longlong)ud + 0x18),local_res18,1,
+                       *(undefined8 *)((longlong)ud + 0x30));
+    *(undefined4 *)((longlong)ud + 0x3c) = uVar2;
   }
   return (TValue *)0x0;
 }
@@ -454,9 +451,8 @@ TValue * __cdecl cpwriter(lua_State *param_1,_func___cdecl_int_lua_State_ptr *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-lj_bcwrite(lua_State *param_1,GCproto *param_2,
-          _func___cdecl_int_lua_State_ptr_void_ptr_ulong64_void_ptr *param_3,void *param_4,
-          int param_5)
+lj_bcwrite(lua_State *L,GCproto *pt,
+          _func___cdecl_int_lua_State_ptr_void_ptr_ulong64_void_ptr *writer,void *data,int strip)
 
 {
   ulong64 uVar1;
@@ -474,16 +470,16 @@ lj_bcwrite(lua_State *param_1,GCproto *param_2,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  local_20 = param_5;
+  local_20 = strip;
   local_1c = 0;
   local_58 = 0;
   local_50 = 0;
   local_48 = 0;
-  local_40 = param_1;
-  local_38 = param_2;
-  local_30 = param_3;
-  local_28 = param_4;
-  iVar2 = lj_vm_cpcall(param_1,0,&local_58,cpwriter);
+  local_40 = L;
+  local_38 = pt;
+  local_30 = writer;
+  local_28 = data;
+  iVar2 = lj_vm_cpcall(L,0,&local_58,cpwriter);
   if (iVar2 == 0) {
     iVar2 = local_1c;
   }

@@ -2,7 +2,7 @@
 
 // 143527760  encode_pulses  (<external>/trees/iw8/code_source/external/opus/1.3/celt/cwrs.c:458)
 
-void __cdecl encode_pulses(int *param_1,int param_2,int param_3,ec_ctx *param_4)
+void __cdecl encode_pulses(int *_y,int _n,int _k,ec_ctx *_enc)
 
 {
   uint uVar1;
@@ -14,23 +14,23 @@ void __cdecl encode_pulses(int *param_1,int param_2,int param_3,ec_ctx *param_4)
   uint *puVar7;
   int iVar8;
   int iVar9;
-  uint uVar10;
-  int iVar11;
+  uint _fl;
+  int iVar10;
   
-  iVar6 = param_2 + -1;
-  iVar11 = param_3 + 1;
-  iVar2 = iVar11;
-  if (param_2 < iVar11) {
-    iVar2 = param_2;
+  iVar6 = _n + -1;
+  iVar10 = _k + 1;
+  iVar2 = iVar10;
+  if (_n < iVar10) {
+    iVar2 = _n;
   }
-  if (iVar11 < param_2) {
-    iVar11 = param_2;
+  if (iVar10 < _n) {
+    iVar10 = _n;
   }
-  puVar7 = (uint *)(param_1 + iVar6);
+  puVar7 = (uint *)(_y + iVar6);
   uVar1 = *puVar7;
-  uVar10 = uVar1 >> 0x1f;
+  _fl = uVar1 >> 0x1f;
   iVar5 = (uVar1 ^ (int)uVar1 >> 0x1f) - ((int)uVar1 >> 0x1f);
-  iVar8 = param_2 - iVar6;
+  iVar8 = _n - iVar6;
   do {
     iVar6 = iVar6 + -1;
     puVar7 = puVar7 + -1;
@@ -44,7 +44,7 @@ void __cdecl encode_pulses(int *param_1,int param_2,int param_3,ec_ctx *param_4)
       iVar4 = iVar5;
     }
     uVar1 = *puVar7;
-    uVar10 = uVar10 + CELT_PVQ_U_ROW[iVar3][iVar4];
+    _fl = _fl + CELT_PVQ_U_ROW[iVar3][iVar4];
     iVar5 = iVar5 + ((uVar1 ^ (int)uVar1 >> 0x1f) - ((int)uVar1 >> 0x1f));
     if ((int)uVar1 < 0) {
       iVar3 = iVar8;
@@ -54,25 +54,25 @@ void __cdecl encode_pulses(int *param_1,int param_2,int param_3,ec_ctx *param_4)
       if (iVar9 <= iVar5 + 1) {
         iVar8 = iVar5;
       }
-      uVar10 = uVar10 + CELT_PVQ_U_ROW[(longlong)iVar3 + 1][(longlong)iVar8 + 1];
+      _fl = _fl + CELT_PVQ_U_ROW[(longlong)iVar3 + 1][(longlong)iVar8 + 1];
     }
     iVar8 = iVar9;
   } while (0 < iVar6);
-  iVar6 = param_3;
-  if (param_2 < param_3) {
-    iVar6 = param_2;
+  iVar6 = _k;
+  if (_n < _k) {
+    iVar6 = _n;
   }
-  if (param_3 < param_2) {
-    param_3 = param_2;
+  if (_k < _n) {
+    _k = _n;
   }
-  ec_enc_uint(param_4,uVar10,CELT_PVQ_U_ROW[iVar6][param_3] + CELT_PVQ_U_ROW[iVar2][iVar11]);
+  ec_enc_uint(_enc,_fl,CELT_PVQ_U_ROW[iVar6][_k] + CELT_PVQ_U_ROW[iVar2][iVar10]);
   return;
 }
 
 
 // 143527420  cwrsi  (<external>/trees/iw8/code_source/external/opus/1.3/celt/cwrs.c:463)
 
-float __cdecl cwrsi(int param_1,int param_2,uint param_3,int *param_4)
+float __cdecl cwrsi(int _n,int _k,uint _i,int *_y)
 
 {
   uint uVar1;
@@ -91,123 +91,122 @@ float __cdecl cwrsi(int param_1,int param_2,uint param_3,int *param_4)
   float fVar14;
   float fVar15;
   
-  uVar11 = (ulonglong)param_1;
+  uVar11 = (ulonglong)_n;
   fVar15 = 0.0;
-  if (2 < param_1) {
+  if (2 < _n) {
     lVar6 = uVar11 * 4;
     ppuVar12 = CELT_PVQ_U_ROW + uVar11;
     fVar15 = 0.0;
     do {
       iVar5 = (int)uVar11;
-      sVar9 = (short)param_2;
-      if (param_2 < iVar5) {
-        uVar1 = *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[(longlong)param_2 + 1]);
-        if ((param_3 < *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[param_2])) || (uVar1 <= param_3))
-        {
+      sVar9 = (short)_k;
+      if (_k < iVar5) {
+        uVar1 = *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[(longlong)_k + 1]);
+        if ((_i < *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[_k])) || (uVar1 <= _i)) {
           uVar7 = 0;
-          if (uVar1 <= param_3) {
+          if (uVar1 <= _i) {
             uVar7 = uVar1;
           }
           do {
-            param_2 = param_2 + -1;
-          } while (param_3 - uVar7 < *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[param_2]));
-          uVar4 = (param_3 < uVar1) - 1;
-          sVar3 = uVar4 - (short)param_2;
-          param_3 = (param_3 - uVar7) - *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[param_2]);
+            _k = _k + -1;
+          } while (_i - uVar7 < *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[_k]));
+          uVar4 = (_i < uVar1) - 1;
+          sVar3 = uVar4 - (short)_k;
+          _i = (_i - uVar7) - *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[_k]);
           goto LAB_14352754b;
         }
-        param_3 = param_3 - *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[param_2]);
+        _i = _i - *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[_k]);
         iVar8 = 0;
       }
       else {
         puVar2 = *ppuVar12;
-        uVar1 = puVar2[(longlong)param_2 + 1];
+        uVar1 = puVar2[(longlong)_k + 1];
         uVar7 = 0;
-        if (uVar1 <= param_3) {
+        if (uVar1 <= _i) {
           uVar7 = uVar1;
         }
-        uVar7 = param_3 - uVar7;
+        uVar7 = _i - uVar7;
         iVar8 = iVar5;
         if (uVar7 < *(uint *)(lVar6 + (longlong)puVar2)) {
           do {
-            param_2 = iVar8 + -1;
-            uVar10 = *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[param_2]);
-            iVar8 = param_2;
+            _k = iVar8 + -1;
+            uVar10 = *(uint *)(lVar6 + (longlong)CELT_PVQ_U_ROW[_k]);
+            iVar8 = _k;
           } while (uVar7 < uVar10);
         }
         else {
-          uVar10 = puVar2[param_2];
+          uVar10 = puVar2[_k];
           while (uVar7 < uVar10) {
-            param_2 = param_2 + -1;
-            uVar10 = puVar2[param_2];
+            _k = _k + -1;
+            uVar10 = puVar2[_k];
           }
         }
-        uVar4 = (param_3 < uVar1) - 1;
-        sVar3 = uVar4 - (short)param_2;
-        param_3 = uVar7 - uVar10;
+        uVar4 = (_i < uVar1) - 1;
+        sVar3 = uVar4 - (short)_k;
+        _i = uVar7 - uVar10;
 LAB_14352754b:
         iVar8 = (int)(short)(sVar3 + sVar9 ^ uVar4);
         fVar15 = fVar15 + (float)iVar8 * (float)iVar8;
       }
-      *param_4 = iVar8;
+      *_y = iVar8;
       uVar11 = (ulonglong)(iVar5 - 1U);
-      param_4 = param_4 + 1;
+      _y = _y + 1;
       ppuVar12 = ppuVar12 + -1;
       lVar6 = lVar6 + -4;
     } while (2 < (int)(iVar5 - 1U));
   }
-  uVar1 = param_2 * 2 + 1;
+  uVar1 = _k * 2 + 1;
   uVar7 = 0;
-  if (uVar1 <= param_3) {
+  if (uVar1 <= _i) {
     uVar7 = uVar1;
   }
-  uVar7 = param_3 - uVar7;
+  uVar7 = _i - uVar7;
   uVar10 = uVar7 + 1 >> 1;
   sVar9 = (short)uVar10;
   if (uVar10 != 0) {
     uVar7 = (uint)(ushort)((short)uVar7 + sVar9 * -2 + 1);
   }
-  uVar4 = (param_3 < uVar1) - 1;
-  iVar5 = (int)(short)((uVar4 - sVar9) + (short)param_2 ^ uVar4);
+  uVar4 = (_i < uVar1) - 1;
+  iVar5 = (int)(short)((uVar4 - sVar9) + (short)_k ^ uVar4);
   fVar13 = (float)iVar5;
-  *param_4 = iVar5;
+  *_y = iVar5;
   iVar5 = (int)(short)(sVar9 + -(short)uVar7 ^ -(short)uVar7);
   fVar14 = (float)iVar5;
-  param_4[1] = iVar5;
+  _y[1] = iVar5;
   return fVar13 * fVar13 + fVar15 + fVar14 * fVar14;
 }
 
 
 // 1435276B0  decode_pulses  (<external>/trees/iw8/code_source/external/opus/1.3/celt/cwrs.c:539)
 
-float __cdecl decode_pulses(int *param_1,int param_2,int param_3,ec_ctx *param_4)
+float __cdecl decode_pulses(int *_y,int _n,int _k,ec_ctx *_dec)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  uint uVar4;
-  int iVar5;
-  float fVar6;
+  uint _i;
+  int iVar4;
+  float fVar5;
   
-  iVar5 = param_3 + 1;
-  iVar1 = iVar5;
-  if (param_2 < iVar5) {
-    iVar1 = param_2;
+  iVar4 = _k + 1;
+  iVar1 = iVar4;
+  if (_n < iVar4) {
+    iVar1 = _n;
   }
-  if (iVar5 < param_2) {
-    iVar5 = param_2;
+  if (iVar4 < _n) {
+    iVar4 = _n;
   }
-  iVar2 = param_3;
-  if (param_2 < param_3) {
-    iVar2 = param_2;
+  iVar2 = _k;
+  if (_n < _k) {
+    iVar2 = _n;
   }
-  iVar3 = param_3;
-  if (param_3 < param_2) {
-    iVar3 = param_2;
+  iVar3 = _k;
+  if (_k < _n) {
+    iVar3 = _n;
   }
-  uVar4 = ec_dec_uint(param_4,CELT_PVQ_U_ROW[iVar2][iVar3] + CELT_PVQ_U_ROW[iVar1][iVar5]);
-  fVar6 = cwrsi(param_2,param_3,uVar4,param_1);
-  return fVar6;
+  _i = ec_dec_uint(_dec,CELT_PVQ_U_ROW[iVar2][iVar3] + CELT_PVQ_U_ROW[iVar1][iVar4]);
+  fVar5 = cwrsi(_n,_k,_i,_y);
+  return fVar5;
 }
 

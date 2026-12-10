@@ -36,7 +36,7 @@ bdChannelGetMembersResponse::bdChannelGetMembersResponse(bdChannelGetMembersResp
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdChannelMember>
-          (bdStructBufferDeserializer *this,uint param_1,bdArray<bdChannelMember> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdArray<bdChannelMember> *objects)
 
 {
   bool bVar1;
@@ -50,11 +50,11 @@ bdStructBufferDeserializer::readObjectArray<bdChannelMember>
   local_c8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_e8;
   bVar2 = true;
-  bdArray<bdChannelMember>::destruct(param_2,param_2->m_data,param_2->m_size);
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdChannelMember *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdArray<bdChannelMember>::destruct(objects,objects->m_data,objects->m_size);
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdChannelMember *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar1 = false;
   do {
     if (bVar1) {
@@ -62,14 +62,14 @@ bdStructBufferDeserializer::readObjectArray<bdChannelMember>
     }
     bdChannelMember::bdChannelMember((bdChannelMember *)local_b8);
     if ((bVar2) &&
-       (bVar2 = readObject(this,param_1,(bdStructBufferSerializable *)(local_b8 + 0x10)), bVar2)) {
+       (bVar2 = readObject(this,tag,(bdStructBufferSerializable *)(local_b8 + 0x10)), bVar2)) {
       bVar2 = true;
       bVar3 = getLastReadResult(this);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar1 = true;
       }
       else {
-        bdArray<bdChannelMember>::pushBack(param_2,(bdChannelMember *)local_b8);
+        bdArray<bdChannelMember>::pushBack(objects,(bdChannelMember *)local_b8);
       }
     }
     else {
@@ -101,7 +101,7 @@ void __thiscall bdChannelGetMembersResponse::reset(bdChannelGetMembersResponse *
 
 // 1435BEA70  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelmember.h:23)
 
-void __cdecl bdChannelMember::operator_delete(void *param_1,void *param_2)
+void __cdecl bdChannelMember::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -115,7 +115,7 @@ void __cdecl bdChannelMember::operator_delete(void *param_1,void *param_2)
 
 bool __thiscall
 bdChannelGetMembersResponse::deserialize
-          (bdChannelGetMembersResponse *this,bdStructBufferDeserializer *param_1)
+          (bdChannelGetMembersResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdArray<bdChannelMember> *this_00;
@@ -142,10 +142,10 @@ bdChannelGetMembersResponse::deserialize
     }
     bdChannelMember::bdChannelMember((bdChannelMember *)local_a8);
     bVar2 = bdStructBufferDeserializer::readObject
-                      (param_1,1,(bdStructBufferSerializable *)(local_a8 + 0x10));
+                      (deserializer,1,(bdStructBufferSerializable *)(local_a8 + 0x10));
     if (bVar2) {
       bVar2 = true;
-      bVar3 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar3 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar1 = true;
       }
@@ -180,39 +180,39 @@ void __thiscall bdArray<bdChannelMember>::~bdArray<bdChannelMember>(bdArray<bdCh
 // 1435BED20  pushBack  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:288)
 
 void __thiscall
-bdArray<bdChannelMember>::pushBack(bdArray<bdChannelMember> *this,bdChannelMember *param_1)
+bdArray<bdChannelMember>::pushBack(bdArray<bdChannelMember> *this,bdChannelMember *value)
 
 {
   bdTaskResult *this_00;
-  bdTaskResult *pbVar1;
-  undefined8 *puVar2;
-  uint uVar3;
-  bdChannelMember *pbVar4;
-  longlong lVar5;
-  undefined8 uVar6;
-  longlong lVar7;
-  uint uVar8;
-  bdChannelMember *pbVar9;
+  bdTaskResult *__formal;
+  undefined8 *puVar1;
+  uint uVar2;
+  bdChannelMember *pbVar3;
+  longlong lVar4;
+  undefined8 uVar5;
+  longlong lVar6;
+  uint n;
+  bdChannelMember *pbVar7;
   bdReferencable *this_01;
-  ulonglong uVar10;
-  uint uVar11;
+  ulonglong uVar8;
+  uint uVar9;
   
-  uVar8 = this->m_size;
-  uVar3 = this->m_capacity;
-  if (uVar8 == uVar3) {
-    uVar11 = uVar3;
-    if (uVar3 == 0) {
-      uVar11 = 1;
+  n = this->m_size;
+  uVar2 = this->m_capacity;
+  if (n == uVar2) {
+    uVar9 = uVar2;
+    if (uVar2 == 0) {
+      uVar9 = 1;
     }
-    uVar11 = uVar11 + uVar3;
-    pbVar9 = (bdChannelMember *)0x0;
-    if (uVar11 != 0) {
-      pbVar9 = bdMemory::allocate((ulonglong)uVar11 << 7);
-      pbVar4 = this->m_data;
-      uVar8 = 0;
+    uVar9 = uVar9 + uVar2;
+    pbVar7 = (bdChannelMember *)0x0;
+    if (uVar9 != 0) {
+      pbVar7 = bdMemory::allocate((ulonglong)uVar9 << 7);
+      pbVar3 = this->m_data;
+      n = 0;
       if (this->m_size != 0) {
-        this_01 = (bdReferencable *)&pbVar9->field_0x70;
-        uVar10 = (ulonglong)this->m_size;
+        this_01 = (bdReferencable *)&pbVar7->field_0x70;
+        uVar8 = (ulonglong)this->m_size;
         do {
           this_00 = (bdTaskResult *)(this_01 + -7);
           if (this_00 != (bdTaskResult *)0x0) {
@@ -220,19 +220,19 @@ bdArray<bdChannelMember>::pushBack(bdArray<bdChannelMember> *this,bdChannelMembe
                  &bdChannelMember::_vbtable__for__bdTaskResult__;
             *(undefined1 **)&this_01[-6].m_refCount =
                  &bdChannelMember::_vbtable__for__bdStructBufferSerializable__;
-            pbVar1 = (bdTaskResult *)
-                     ((longlong)pbVar4 + (-0x70 - (longlong)pbVar9) + (longlong)this_01);
+            __formal = (bdTaskResult *)
+                       ((longlong)pbVar3 + (-0x70 - (longlong)pbVar7) + (longlong)this_01);
             bdReferencable::bdReferencable
                       (this_01,(bdReferencable *)
-                               (&pbVar1->field_0x8 +
+                               (&__formal->field_0x8 +
                                *(int *)(*(longlong *)
                                          ((longlong)this_01 +
-                                         (longlong)pbVar4 + (-0x68 - (longlong)pbVar9)) + 4)));
-            bdTaskResult::bdTaskResult(this_00,pbVar1);
+                                         (longlong)pbVar3 + (-0x68 - (longlong)pbVar7)) + 4)));
+            bdTaskResult::bdTaskResult(this_00,__formal);
             bdStructBufferSerializable::bdStructBufferSerializable
                       ((bdStructBufferSerializable *)(this_01 + -6),
                        (bdStructBufferSerializable *)
-                       ((longlong)pbVar4 + (-0x60 - (longlong)pbVar9) + (longlong)this_01));
+                       ((longlong)pbVar3 + (-0x60 - (longlong)pbVar7) + (longlong)this_01));
             *(undefined ***)this_00 = &bdChannelMember::_vftable__for__bdTaskResult__;
             this_01[-6]._padding_ =
                  (longlong)&bdChannelMember::_vftable__for__bdStructBufferSerializable__;
@@ -240,48 +240,48 @@ bdArray<bdChannelMember>::pushBack(bdArray<bdChannelMember> *this,bdChannelMembe
              (&this_00->field_0x8 + *(int *)(*(longlong *)&this_01[-7].m_refCount + 4)) =
                  &bdChannelMember::_vftable__for__bdReferencable__;
             this_01[-5]._padding_ =
-                 *(longlong *)((longlong)pbVar4 + (-0x50 - (longlong)pbVar9) + (longlong)this_01);
-            puVar2 = (undefined8 *)
-                     ((longlong)pbVar4 + (-0x48 - (longlong)pbVar9) + (longlong)this_01);
-            lVar5 = puVar2[1];
-            uVar6 = puVar2[2];
-            lVar7 = puVar2[3];
-            *(undefined8 *)&this_01[-5].m_refCount = *puVar2;
-            this_01[-4]._padding_ = lVar5;
-            *(undefined8 *)&this_01[-4].m_refCount = uVar6;
-            this_01[-3]._padding_ = lVar7;
-            puVar2 = (undefined8 *)
-                     ((longlong)pbVar4 + (-0x28 - (longlong)pbVar9) + (longlong)this_01);
-            lVar5 = puVar2[1];
-            uVar6 = puVar2[2];
-            lVar7 = puVar2[3];
-            *(undefined8 *)&this_01[-3].m_refCount = *puVar2;
-            this_01[-2]._padding_ = lVar5;
-            *(undefined8 *)&this_01[-2].m_refCount = uVar6;
-            this_01[-1]._padding_ = lVar7;
+                 *(longlong *)((longlong)pbVar3 + (-0x50 - (longlong)pbVar7) + (longlong)this_01);
+            puVar1 = (undefined8 *)
+                     ((longlong)pbVar3 + (-0x48 - (longlong)pbVar7) + (longlong)this_01);
+            lVar4 = puVar1[1];
+            uVar5 = puVar1[2];
+            lVar6 = puVar1[3];
+            *(undefined8 *)&this_01[-5].m_refCount = *puVar1;
+            this_01[-4]._padding_ = lVar4;
+            *(undefined8 *)&this_01[-4].m_refCount = uVar5;
+            this_01[-3]._padding_ = lVar6;
+            puVar1 = (undefined8 *)
+                     ((longlong)pbVar3 + (-0x28 - (longlong)pbVar7) + (longlong)this_01);
+            lVar4 = puVar1[1];
+            uVar5 = puVar1[2];
+            lVar6 = puVar1[3];
+            *(undefined8 *)&this_01[-3].m_refCount = *puVar1;
+            this_01[-2]._padding_ = lVar4;
+            *(undefined8 *)&this_01[-2].m_refCount = uVar5;
+            this_01[-1]._padding_ = lVar6;
             this_01[-1].m_refCount.m_value =
-                 *(atomic<int> *)((longlong)pbVar4 + (-8 - (longlong)pbVar9) + (longlong)this_01);
+                 *(atomic<int> *)((longlong)pbVar3 + (-8 - (longlong)pbVar7) + (longlong)this_01);
           }
           this_01 = this_01 + 8;
-          uVar10 = uVar10 - 1;
-        } while (uVar10 != 0);
-        uVar8 = this->m_size;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
+        n = this->m_size;
       }
     }
-    destruct(this,this->m_data,uVar8);
+    destruct(this,this->m_data,n);
     bdMemory::deallocate(this->m_data);
-    this->m_data = pbVar9;
-    this->m_capacity = uVar11;
-    uVar8 = this->m_size;
+    this->m_data = pbVar7;
+    this->m_capacity = uVar9;
+    n = this->m_size;
   }
   else {
-    pbVar9 = this->m_data;
+    pbVar7 = this->m_data;
   }
-  if (pbVar9 + uVar8 != (bdChannelMember *)0x0) {
-    bdChannelMember::bdChannelMember(pbVar9 + uVar8,param_1);
-    uVar8 = this->m_size;
+  if (pbVar7 + n != (bdChannelMember *)0x0) {
+    bdChannelMember::bdChannelMember(pbVar7 + n,value);
+    n = this->m_size;
   }
-  this->m_size = uVar8 + 1;
+  this->m_size = n + 1;
   return;
 }
 
@@ -289,8 +289,7 @@ bdArray<bdChannelMember>::pushBack(bdArray<bdChannelMember> *this,bdChannelMembe
 // 1435BEC90  destruct  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:498)
 
 void __thiscall
-bdArray<bdChannelMember>::destruct
-          (bdArray<bdChannelMember> *this,bdChannelMember *param_1,uint param_2)
+bdArray<bdChannelMember>::destruct(bdArray<bdChannelMember> *this,bdChannelMember *src,uint n)
 
 {
   longlong lVar1;
@@ -298,14 +297,14 @@ bdArray<bdChannelMember>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(param_1->m_userName + lVar2 + -0x20) + 4);
-      (*(code *)**(undefined8 **)(param_1->m_userName + lVar1 + lVar2 + -0x20))
-                (param_1->m_userName + lVar1 + lVar4 + -0x20,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(src->m_userName + lVar2 + -0x20) + 4);
+      (*(code *)**(undefined8 **)(src->m_userName + lVar1 + lVar2 + -0x20))
+                (src->m_userName + lVar1 + lVar4 + -0x20,0);
       lVar4 = lVar4 + 0x80;
       lVar2 = lVar2 + 0x80;
       uVar3 = uVar3 - 1;
@@ -318,7 +317,7 @@ bdArray<bdChannelMember>::destruct
 // 1435BE900  bdChannelMember  (line unknown)
 
 bdChannelMember * __thiscall
-bdChannelMember::bdChannelMember(bdChannelMember *this,bdChannelMember *param_1)
+bdChannelMember::bdChannelMember(bdChannelMember *this,bdChannelMember *__that)
 
 {
   undefined8 uVar1;
@@ -332,33 +331,33 @@ bdChannelMember::bdChannelMember(bdChannelMember *this,bdChannelMember *param_1)
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x70,
                (bdReferencable *)
-               (param_1->m_userName +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x20));
+               (__that->m_userName + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x20
+               ));
   }
-  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)param_1);
+  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)__that);
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)&this->field_0x10,
-             (bdStructBufferSerializable *)&param_1->field_0x10);
+             (bdStructBufferSerializable *)&__that->field_0x10);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_userName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20)
        = &_vftable__for__bdReferencable__;
-  this->m_userID = param_1->m_userID;
-  uVar1 = *(undefined8 *)(param_1->m_userName + 8);
-  uVar2 = *(undefined8 *)(param_1->m_userName + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_userName + 0x18);
-  *(undefined8 *)this->m_userName = *(undefined8 *)param_1->m_userName;
+  this->m_userID = __that->m_userID;
+  uVar1 = *(undefined8 *)(__that->m_userName + 8);
+  uVar2 = *(undefined8 *)(__that->m_userName + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_userName + 0x18);
+  *(undefined8 *)this->m_userName = *(undefined8 *)__that->m_userName;
   *(undefined8 *)(this->m_userName + 8) = uVar1;
   *(undefined8 *)(this->m_userName + 0x10) = uVar2;
   *(undefined8 *)(this->m_userName + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_userName + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_userName + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_userName + 0x38);
-  *(undefined8 *)(this->m_userName + 0x20) = *(undefined8 *)(param_1->m_userName + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_userName + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_userName + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_userName + 0x38);
+  *(undefined8 *)(this->m_userName + 0x20) = *(undefined8 *)(__that->m_userName + 0x20);
   *(undefined8 *)(this->m_userName + 0x28) = uVar1;
   *(undefined8 *)(this->m_userName + 0x30) = uVar2;
   *(undefined8 *)(this->m_userName + 0x38) = uVar3;
-  this->m_subscribedTimestamp = param_1->m_subscribedTimestamp;
+  this->m_subscribedTimestamp = __that->m_subscribedTimestamp;
   return this;
 }
 

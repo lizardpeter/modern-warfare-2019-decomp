@@ -80,7 +80,8 @@ void __thiscall hkcdPlanarCsgOperand::~hkcdPlanarCsgOperand(hkcdPlanarCsgOperand
 
 hkcdConvexCellsTree3D * __thiscall
 hkcdPlanarCsgOperand::getOrCreateConvexCellTree
-          (hkcdPlanarCsgOperand *this,ExecutionContext *param_1,bool param_2,bool param_3)
+          (hkcdPlanarCsgOperand *this,ExecutionContext *executionCtx,bool withConnectivity,
+          bool rebuildIfConnectivityDoesntMatch)
 
 {
   hkMemoryRouter *phVar1;
@@ -89,7 +90,8 @@ hkcdPlanarCsgOperand::getOrCreateConvexCellTree
   
   phVar2 = (this->m_regions).m_ptr;
   if ((phVar2 == (hkcdConvexCellsTree3D *)0x0) ||
-     ((param_3 && (phVar2->m_buildCellConnectivity != param_2)))) {
+     ((rebuildIfConnectivityDoesntMatch && (phVar2->m_buildCellConnectivity != withConnectivity))))
+  {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -101,7 +103,7 @@ hkcdPlanarCsgOperand::getOrCreateConvexCellTree
     }
     else {
       phVar2 = hkcdConvexCellsTree3D::hkcdConvexCellsTree3D
-                         (phVar2,(((this->m_solid).m_ptr)->m_planes).m_ptr,param_2,false);
+                         (phVar2,(((this->m_solid).m_ptr)->m_planes).m_ptr,withConnectivity,false);
     }
     this_00 = (this->m_regions).m_ptr;
     if (phVar2 != this_00) {
@@ -111,7 +113,7 @@ hkcdPlanarCsgOperand::getOrCreateConvexCellTree
       (this->m_regions).m_ptr = phVar2;
       this_00 = phVar2;
     }
-    hkcdConvexCellsTree3D::buildFromSolid(this_00,param_1,(this->m_solid).m_ptr);
+    hkcdConvexCellsTree3D::buildFromSolid(this_00,executionCtx,(this->m_solid).m_ptr);
     phVar2 = (this->m_regions).m_ptr;
   }
   return phVar2;
@@ -122,7 +124,8 @@ hkcdPlanarCsgOperand::getOrCreateConvexCellTree
 
 void __thiscall
 hkcdPlanarCsgOperand::setPlanesCollection
-          (hkcdPlanarCsgOperand *this,hkcdPlanarGeometryPlanesCollection *param_1,int *param_2)
+          (hkcdPlanarCsgOperand *this,hkcdPlanarGeometryPlanesCollection *newPlanes,
+          int *planeRemapTable)
 
 {
   hkcdPlanarGeometry *this_00;
@@ -131,15 +134,15 @@ hkcdPlanarCsgOperand::setPlanesCollection
   
   this_00 = (this->m_danglingGeometry).m_ptr;
   if (this_00 != (hkcdPlanarGeometry *)0x0) {
-    hkcdPlanarGeometry::setPlanesCollection(this_00,param_1,param_2);
+    hkcdPlanarGeometry::setPlanesCollection(this_00,newPlanes,planeRemapTable);
   }
   this_01 = (this->m_solid).m_ptr;
   if (this_01 != (hkcdPlanarSolid *)0x0) {
-    hkcdPlanarSolid::setPlanesCollection(this_01,param_1,param_2,false);
+    hkcdPlanarSolid::setPlanesCollection(this_01,newPlanes,planeRemapTable,false);
   }
   this_02 = (this->m_regions).m_ptr;
   if (this_02 != (hkcdConvexCellsTree3D *)0x0) {
-    hkcdConvexCellsTree3D::setPlanesCollection(this_02,param_1,param_2);
+    hkcdConvexCellsTree3D::setPlanesCollection(this_02,newPlanes,planeRemapTable);
   }
   return;
 }
@@ -147,7 +150,7 @@ hkcdPlanarCsgOperand::setPlanesCollection
 
 // 1439CF650  shiftPlaneIds  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/planar/csg/hkcdplanarcsgoperand.cpp:92)
 
-void __thiscall hkcdPlanarCsgOperand::shiftPlaneIds(hkcdPlanarCsgOperand *this,int param_1)
+void __thiscall hkcdPlanarCsgOperand::shiftPlaneIds(hkcdPlanarCsgOperand *this,int offsetValue)
 
 {
   hkcdPlanarGeometry *this_00;
@@ -156,15 +159,15 @@ void __thiscall hkcdPlanarCsgOperand::shiftPlaneIds(hkcdPlanarCsgOperand *this,i
   
   this_00 = (this->m_danglingGeometry).m_ptr;
   if (this_00 != (hkcdPlanarGeometry *)0x0) {
-    hkcdPlanarGeometry::shiftPlaneIds(this_00,param_1);
+    hkcdPlanarGeometry::shiftPlaneIds(this_00,offsetValue);
   }
   this_01 = (this->m_solid).m_ptr;
   if (this_01 != (hkcdPlanarSolid *)0x0) {
-    hkcdPlanarSolid::shiftPlaneIds(this_01,param_1);
+    hkcdPlanarSolid::shiftPlaneIds(this_01,offsetValue);
   }
   this_02 = (this->m_regions).m_ptr;
   if (this_02 != (hkcdConvexCellsTree3D *)0x0) {
-    hkcdConvexCellsTree3D::shiftPlaneIds(this_02,param_1);
+    hkcdConvexCellsTree3D::shiftPlaneIds(this_02,offsetValue);
   }
   return;
 }
@@ -191,7 +194,7 @@ void __thiscall
 hkcdPlanarCsgOperand::remapTriangleProviderIds
           (hkcdPlanarCsgOperand *this,
           hkArray<hkcdPlanarGeometryPolygonCollection::TriangleProviderId,hkContainerHeapAllocator>
-          *param_1)
+          *triSrcIdRemap)
 
 {
   hkcdPlanarGeometry *this_00;
@@ -200,15 +203,15 @@ hkcdPlanarCsgOperand::remapTriangleProviderIds
   
   this_00 = (this->m_danglingGeometry).m_ptr;
   if (this_00 != (hkcdPlanarGeometry *)0x0) {
-    hkcdPlanarGeometry::remapTriangleProviderIds(this_00,param_1);
+    hkcdPlanarGeometry::remapTriangleProviderIds(this_00,triSrcIdRemap);
   }
   this_01 = (this->m_solid).m_ptr;
   if (this_01 != (hkcdPlanarSolid *)0x0) {
-    hkcdPlanarSolid::remapTriangleProviderIds(this_01,param_1);
+    hkcdPlanarSolid::remapTriangleProviderIds(this_01,triSrcIdRemap);
   }
   this_02 = (this->m_regions).m_ptr;
   if (this_02 != (hkcdConvexCellsTree3D *)0x0) {
-    hkcdConvexCellsTree3D::remapTriangleProviderIds(this_02,param_1);
+    hkcdConvexCellsTree3D::remapTriangleProviderIds(this_02,triSrcIdRemap);
   }
   return;
 }
@@ -252,15 +255,16 @@ hkcdPlanarCsgOperand::getPlanesCollection(hkcdPlanarCsgOperand *this)
 // 1439CF6B0  simplifyFromBoundaries  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/planar/csg/hkcdplanarcsgoperand.cpp:151)
 
 hkResult __thiscall
-hkcdPlanarCsgOperand::simplifyFromBoundaries(hkcdPlanarCsgOperand *this,ExecutionContext *param_1)
+hkcdPlanarCsgOperand::simplifyFromBoundaries
+          (hkcdPlanarCsgOperand *this,ExecutionContext *executionCtx)
 
 {
   hkcdConvexCellsTree3D *this_00;
   char cVar1;
   hkResult hVar2;
-  hkcdPlanarGeometryPlanesCollection *phVar3;
+  hkcdPlanarGeometryPlanesCollection *planesCollection;
   undefined4 extraout_var;
-  hkMemoryAllocator *phVar4;
+  hkMemoryAllocator *phVar3;
   ExecutionContext *in_R8;
   hkArray<hkHandle<unsigned_int,4294967295,hkcdNewCellsCollection::CellIdDiscriminant>,hkContainerHeapAllocator>
   local_res18;
@@ -271,9 +275,10 @@ hkcdPlanarCsgOperand::simplifyFromBoundaries(hkcdPlanarCsgOperand *this,Executio
   hkcdPlanarGeometry local_58;
   
   getOrCreateConvexCellTree(this,in_R8,true,true);
-  phVar3 = getPlanesCollection(this);
+  planesCollection = getPlanesCollection(this);
   hkcdPlanarGeometry::hkcdPlanarGeometry
-            ((hkcdPlanarGeometry *)(local_68 + 0x10),phVar3,0,(hkcdPlanarEntityDebugger *)0x0);
+            ((hkcdPlanarGeometry *)(local_68 + 0x10),planesCollection,0,
+             (hkcdPlanarEntityDebugger *)0x0);
   local_6c = 0x80000000;
   local_78 = (void *)0x0;
   local_70 = 0;
@@ -291,20 +296,20 @@ LAB_1439cf724:
                        (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
                         *)(local_68 + 0x10));
     if (*(int *)CONCAT44(extraout_var,hVar2.m_code) < 0) {
-      *(undefined4 *)param_1 = 0x80040200;
-      phVar4 = hkMemHeapAllocator();
+      *(undefined4 *)executionCtx = 0x80040200;
+      phVar3 = hkMemHeapAllocator();
       local_68._8_4_ = 0;
       if (-1 < (int)local_68._12_4_) {
-        hkMemoryAllocator::bufFree2(phVar4,(void *)local_68._0_8_,4,local_68._12_4_ & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar3,(void *)local_68._0_8_,4,local_68._12_4_ & 0x3fffffff);
       }
       local_68._0_8_ = (void *)0x0;
       local_68._12_4_ = 0x80000000;
       goto LAB_1439cf816;
     }
-    phVar4 = hkMemHeapAllocator();
+    phVar3 = hkMemHeapAllocator();
     local_68._8_4_ = 0;
     if (-1 < (int)local_68._12_4_) {
-      hkMemoryAllocator::bufFree2(phVar4,(void *)local_68._0_8_,4,local_68._12_4_ & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar3,(void *)local_68._0_8_,4,local_68._12_4_ & 0x3fffffff);
     }
   }
   else {
@@ -325,17 +330,17 @@ LAB_1439cf724:
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
   (this->m_regions).m_ptr = (hkcdConvexCellsTree3D *)0x0;
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)executionCtx = 0;
 LAB_1439cf816:
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   local_70 = 0;
   if (-1 < (int)local_6c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_78,4,local_6c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_78,4,local_6c & 0x3fffffff);
   }
   local_78 = (void *)0x0;
   local_6c = 0x80000000;
   hkcdPlanarGeometry::~hkcdPlanarGeometry((hkcdPlanarGeometry *)(local_68 + 0x10));
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)executionCtx;
 }
 
 
@@ -346,13 +351,13 @@ LAB_1439cf816:
 
 void __thiscall
 hkcdPlanarCsgOperand::buildDanglingGeometry
-          (hkcdPlanarCsgOperand *this,bool param_1,bool param_2,hkcdPlanarSolid *param_3)
+          (hkcdPlanarCsgOperand *this,bool split,bool negPart,hkcdPlanarSolid *cutoutSolid)
 
 {
   hkcdPlanarGeometry *phVar1;
   hkMemoryAllocator *phVar2;
   hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
-  *phVar3;
+  *polygonIds;
   undefined1 auStackY_e88 [32];
   less<unsigned_int> local_e38;
   undefined1 local_e30 [24];
@@ -370,7 +375,7 @@ hkcdPlanarCsgOperand::buildDanglingGeometry
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e88;
   phVar1 = (this->m_danglingGeometry).m_ptr;
-  if ((phVar1 != (hkcdPlanarGeometry *)0x0) && (param_1)) {
+  if ((phVar1 != (hkcdPlanarGeometry *)0x0) && (split)) {
     local_e00 = (uint *)0x0;
     local_df8 = 0;
     local_e10 = (void *)0x0;
@@ -399,10 +404,10 @@ hkcdPlanarCsgOperand::buildDanglingGeometry
     local_de8.m_arrays.m_numAllocated = 0;
     hkcdPlanarGeometryPrimitives::Collection<28>::clear((Collection<28> *)(local_df0 + 8));
     hkcdPlanarSolid::classifyPolygons
-              (param_3,(hkcdPlanarGeometry *)local_df0,
+              (cutoutSolid,(hkcdPlanarGeometry *)local_df0,
                (hkHandle<unsigned_int,4294967295,hkcdPlanarSolid::NodeIdDiscriminant>)(uint)phVar1,
                (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
-                *)(ulonglong)(param_3->m_rootNodeId).m_value,
+                *)(ulonglong)(cutoutSolid->m_rootNodeId).m_value,
                (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
                 *)(local_e30 + 0x10),
                (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
@@ -411,23 +416,23 @@ hkcdPlanarCsgOperand::buildDanglingGeometry
                 *)&local_e10,(ArrayMgr *)local_e30);
     hkcdPlanarSolid::ArrayMgr::~ArrayMgr((ArrayMgr *)(local_df0 + 8));
     if (-1 < (int)local_df0._0_4_) {
-      if (param_2) {
+      if (negPart) {
         if (1 < (int)local_e30._8_4_) {
           hkAlgorithm::quickSortRecursive<unsigned_int,hkAlgorithm::less<unsigned_int>_>
                     ((uint *)local_e30._0_8_,0,local_e30._8_4_ + -1,local_e38);
         }
-        phVar3 = (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
-                  *)local_e30;
+        polygonIds = (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
+                      *)local_e30;
       }
       else {
         if (1 < local_df8) {
           hkAlgorithm::quickSortRecursive<unsigned_int,hkAlgorithm::less<unsigned_int>_>
                     (local_e00,0,local_df8 + -1,local_e38);
         }
-        phVar3 = (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
-                  *)&local_e00;
+        polygonIds = (hkArray<hkHandle<unsigned_int,0,hkcdPlanarGeometryPolygonCollection::PolygonIdDiscriminant>,hkContainerHeapAllocator>
+                      *)&local_e00;
       }
-      hkcdPlanarGeometry::keepPolygons((this->m_danglingGeometry).m_ptr,phVar3);
+      hkcdPlanarGeometry::keepPolygons((this->m_danglingGeometry).m_ptr,polygonIds);
     }
     hkMemHeapAllocator();
     phVar2 = hkMemHeapAllocator();
@@ -468,7 +473,7 @@ hkcdPlanarCsgOperand::buildDanglingGeometry
 
 void __thiscall
 hkcdPlanarCsgOperand::copyData
-          (hkcdPlanarCsgOperand *this,hkcdPlanarCsgOperand *param_1,bool param_2)
+          (hkcdPlanarCsgOperand *this,hkcdPlanarCsgOperand *operandSrc,bool copyRegions)
 
 {
   hkMonitorStream *this_00;
@@ -485,7 +490,7 @@ hkcdPlanarCsgOperand::copyData
     hkMonitorStream::timerBeginList(this_00,"LtCloneOperand","StCloneSolid");
   }
   this_01 = (hkcdConvexCellsTree3D *)0x0;
-  if ((param_1->m_solid).m_ptr != (hkcdPlanarSolid *)0x0) {
+  if ((operandSrc->m_solid).m_ptr != (hkcdPlanarSolid *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -494,7 +499,7 @@ hkcdPlanarCsgOperand::copyData
     phVar3 = this_01;
     if (phVar2 != (hkcdPlanarSolid *)0x0) {
       phVar3 = (hkcdConvexCellsTree3D *)
-               hkcdPlanarSolid::hkcdPlanarSolid(phVar2,(param_1->m_solid).m_ptr);
+               hkcdPlanarSolid::hkcdPlanarSolid(phVar2,(operandSrc->m_solid).m_ptr);
     }
     if (phVar3 != (hkcdConvexCellsTree3D *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)phVar3);
@@ -510,7 +515,7 @@ hkcdPlanarCsgOperand::copyData
   if (phVar4 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerSplitList(phVar4,"StCloneRegions");
   }
-  if ((param_2) && ((param_1->m_regions).m_ptr != (hkcdConvexCellsTree3D *)0x0)) {
+  if ((copyRegions) && ((operandSrc->m_regions).m_ptr != (hkcdConvexCellsTree3D *)0x0)) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -519,7 +524,7 @@ hkcdPlanarCsgOperand::copyData
              (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x40);
     phVar3 = this_01;
     if (phVar5 != (hkcdConvexCellsTree3D *)0x0) {
-      phVar3 = hkcdConvexCellsTree3D::hkcdConvexCellsTree3D(phVar5,(param_1->m_regions).m_ptr);
+      phVar3 = hkcdConvexCellsTree3D::hkcdConvexCellsTree3D(phVar5,(operandSrc->m_regions).m_ptr);
     }
     if (phVar3 != (hkcdConvexCellsTree3D *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)phVar3);
@@ -535,7 +540,7 @@ hkcdPlanarCsgOperand::copyData
   if (phVar4 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerSplitList(phVar4,"StCloneDanglingPolys");
   }
-  if ((param_1->m_danglingGeometry).m_ptr != (hkcdPlanarGeometry *)0x0) {
+  if ((operandSrc->m_danglingGeometry).m_ptr != (hkcdPlanarGeometry *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -544,7 +549,8 @@ hkcdPlanarCsgOperand::copyData
     ;
     if (phVar6 != (hkcdPlanarGeometry *)0x0) {
       this_01 = (hkcdConvexCellsTree3D *)
-                hkcdPlanarGeometry::hkcdPlanarGeometry(phVar6,(param_1->m_danglingGeometry).m_ptr);
+                hkcdPlanarGeometry::hkcdPlanarGeometry
+                          (phVar6,(operandSrc->m_danglingGeometry).m_ptr);
     }
     if (this_01 != (hkcdConvexCellsTree3D *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)this_01);
@@ -566,10 +572,10 @@ hkcdPlanarCsgOperand::copyData
 
 // 1439CF1D0  op_not_b  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/bitfield/hkbitfield.inl:247)
 
-uint __cdecl hkBitFieldImpl::op_not_b(uint param_1,uint param_2)
+uint __cdecl hkBitFieldImpl::op_not_b(uint __formal,uint b)
 
 {
-  return ~param_2;
+  return ~b;
 }
 
 
@@ -580,8 +586,8 @@ uint __cdecl hkBitFieldImpl::op_not_b(uint param_1,uint param_2)
 
 void __thiscall
 hkcdPlanarCsgOperand::shallowCopyData
-          (hkcdPlanarCsgOperand *this,hkcdPlanarCsgOperand *param_1,
-          hkcdPlanarGeometryPlanesCollection *param_2)
+          (hkcdPlanarCsgOperand *this,hkcdPlanarCsgOperand *operandSrc,
+          hkcdPlanarGeometryPlanesCollection *dstPlaneCollection)
 
 {
   hkcdPlanarSolid *phVar1;
@@ -594,7 +600,7 @@ hkcdPlanarCsgOperand::shallowCopyData
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBeginList(this_00,"LtCopyOperand","StCopySolid");
   }
-  phVar1 = (param_1->m_solid).m_ptr;
+  phVar1 = (operandSrc->m_solid).m_ptr;
   if (phVar1 != (hkcdPlanarSolid *)0x0) {
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -606,7 +612,8 @@ hkcdPlanarCsgOperand::shallowCopyData
       this_02 = hkcdPlanarSolid::hkcdPlanarSolid
                           (this_01,(phVar1->m_nodes).m_ptr,
                            (hkHandle<unsigned_int,4294967295,hkcdPlanarSolid::NodeIdDiscriminant>)
-                           (phVar1->m_rootNodeId).m_value,param_2,(hkcdPlanarEntityDebugger *)0x0);
+                           (phVar1->m_rootNodeId).m_value,dstPlaneCollection,
+                           (hkcdPlanarEntityDebugger *)0x0);
     }
     if (this_02 != (hkcdPlanarSolid *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)this_02);
@@ -632,74 +639,74 @@ hkcdPlanarCsgOperand::shallowCopyData
 
 void __cdecl
 hkcdPlanarCsgOperand::createOperandWithSharedDataAndClonedPlanes
-          (hkcdPlanarCsgOperand *param_1,hkRefPtr<hkcdPlanarCsgOperand> *param_2)
+          (hkcdPlanarCsgOperand *operandSrc,hkRefPtr<hkcdPlanarCsgOperand> *operandDst)
 
 {
-  hkcdPlanarSolid *phVar1;
-  hkcdPlanarGeometryPlanesCollection *phVar2;
-  hkMemoryRouter *phVar3;
+  hkcdPlanarSolid *other;
+  hkcdPlanarGeometryPlanesCollection *phVar1;
+  hkMemoryRouter *phVar2;
+  hkcdPlanarGeometryPlanesCollection *phVar3;
+  hkcdPlanarGeometryPlanesCollection *newPlanes;
+  hkcdPlanarCsgOperand *this;
+  hkcdPlanarSolid *this_00;
   hkcdPlanarGeometryPlanesCollection *phVar4;
-  hkcdPlanarGeometryPlanesCollection *this;
-  hkcdPlanarCsgOperand *this_00;
-  hkcdPlanarSolid *this_01;
-  hkcdPlanarGeometryPlanesCollection *phVar5;
   
-  phVar2 = getPlanesCollection(param_1);
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = getPlanesCollection(operandSrc);
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar4 = (hkcdPlanarGeometryPlanesCollection *)
-           (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x50);
-  phVar5 = (hkcdPlanarGeometryPlanesCollection *)0x0;
-  this = phVar5;
-  if (phVar4 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
-    this = hkcdPlanarGeometryPlanesCollection::hkcdPlanarGeometryPlanesCollection(phVar4,phVar2);
+  phVar3 = (hkcdPlanarGeometryPlanesCollection *)
+           (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x50);
+  phVar4 = (hkcdPlanarGeometryPlanesCollection *)0x0;
+  newPlanes = phVar4;
+  if (phVar3 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
+    newPlanes = hkcdPlanarGeometryPlanesCollection::hkcdPlanarGeometryPlanesCollection
+                          (phVar3,phVar1);
   }
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  this_00 = (hkcdPlanarCsgOperand *)
-            (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x30);
-  phVar2 = phVar5;
-  if (this_00 != (hkcdPlanarCsgOperand *)0x0) {
-    phVar2 = (hkcdPlanarGeometryPlanesCollection *)hkcdPlanarCsgOperand(this_00);
+  this = (hkcdPlanarCsgOperand *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x30);
+  phVar1 = phVar4;
+  if (this != (hkcdPlanarCsgOperand *)0x0) {
+    phVar1 = (hkcdPlanarGeometryPlanesCollection *)hkcdPlanarCsgOperand(this);
   }
-  setPlanesCollection((hkcdPlanarCsgOperand *)phVar2,this,(int *)0x0);
-  phVar1 = (param_1->m_solid).m_ptr;
-  if (phVar1 != (hkcdPlanarSolid *)0x0) {
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+  setPlanesCollection((hkcdPlanarCsgOperand *)phVar1,newPlanes,(int *)0x0);
+  other = (operandSrc->m_solid).m_ptr;
+  if (other != (hkcdPlanarSolid *)0x0) {
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    this_01 = (hkcdPlanarSolid *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x38);
-    if ((this_01 != (hkcdPlanarSolid *)0x0) &&
-       (phVar4 = (hkcdPlanarGeometryPlanesCollection *)
-                 hkcdPlanarSolid::hkcdPlanarSolid(this_01,phVar1),
-       phVar4 != (hkcdPlanarGeometryPlanesCollection *)0x0)) {
-      phVar5 = phVar4;
+    this_00 = (hkcdPlanarSolid *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x38);
+    if ((this_00 != (hkcdPlanarSolid *)0x0) &&
+       (phVar3 = (hkcdPlanarGeometryPlanesCollection *)
+                 hkcdPlanarSolid::hkcdPlanarSolid(this_00,other),
+       phVar3 != (hkcdPlanarGeometryPlanesCollection *)0x0)) {
+      phVar4 = phVar3;
     }
-    hkcdPlanarSolid::setPlanesCollection((hkcdPlanarSolid *)phVar5,this,(int *)0x0,false);
-    if (phVar5 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar5);
+    hkcdPlanarSolid::setPlanesCollection((hkcdPlanarSolid *)phVar4,newPlanes,(int *)0x0,false);
+    if (phVar4 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar4);
     }
-    if ((hkReferencedObject *)phVar2->_padding_ != (hkReferencedObject *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar2->_padding_);
+    if ((hkReferencedObject *)phVar1->_padding_ != (hkReferencedObject *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar1->_padding_);
     }
-    phVar2->_padding_ = (longlong)phVar5;
-    if (phVar5 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
+    phVar1->_padding_ = (longlong)phVar4;
+    if (phVar4 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar4);
     }
   }
-  phVar5 = (hkcdPlanarGeometryPlanesCollection *)param_2->m_ptr;
-  if (phVar2 != phVar5) {
-    if (phVar5 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
+  phVar4 = (hkcdPlanarGeometryPlanesCollection *)operandDst->m_ptr;
+  if (phVar1 != phVar4) {
+    if (phVar4 != (hkcdPlanarGeometryPlanesCollection *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar4);
     }
-    param_2->m_ptr = (hkcdPlanarCsgOperand *)phVar2;
+    operandDst->m_ptr = (hkcdPlanarCsgOperand *)phVar1;
   }
-  hkReferencedObject::removeReference((hkReferencedObject *)this);
+  hkReferencedObject::removeReference((hkReferencedObject *)newPlanes);
   return;
 }
 
@@ -707,7 +714,7 @@ hkcdPlanarCsgOperand::createOperandWithSharedDataAndClonedPlanes
 // 1439CEBF0  collectUsedPlaneIds  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/planar/csg/hkcdplanarcsgoperand.cpp:287)
 
 void __thiscall
-hkcdPlanarCsgOperand::collectUsedPlaneIds(hkcdPlanarCsgOperand *this,hkBitField *param_1)
+hkcdPlanarCsgOperand::collectUsedPlaneIds(hkcdPlanarCsgOperand *this,hkBitField *usedPlaneIdsOut)
 
 {
   hkcdPlanarGeometry *this_00;
@@ -716,15 +723,15 @@ hkcdPlanarCsgOperand::collectUsedPlaneIds(hkcdPlanarCsgOperand *this,hkBitField 
   
   this_00 = (this->m_danglingGeometry).m_ptr;
   if (this_00 != (hkcdPlanarGeometry *)0x0) {
-    hkcdPlanarGeometry::collectUsedPlaneIds(this_00,param_1);
+    hkcdPlanarGeometry::collectUsedPlaneIds(this_00,usedPlaneIdsOut);
   }
   this_01 = (this->m_solid).m_ptr;
   if (this_01 != (hkcdPlanarSolid *)0x0) {
-    hkcdPlanarSolid::collectUsedPlaneIds(this_01,param_1);
+    hkcdPlanarSolid::collectUsedPlaneIds(this_01,usedPlaneIdsOut);
   }
   this_02 = (this->m_regions).m_ptr;
   if (this_02 != (hkcdConvexCellsTree3D *)0x0) {
-    hkcdConvexCellsTree3D::collectUsedPlaneIds(this_02,param_1);
+    hkcdConvexCellsTree3D::collectUsedPlaneIds(this_02,usedPlaneIdsOut);
   }
   return;
 }
@@ -740,7 +747,7 @@ void __thiscall hkcdPlanarCsgOperand::removeUnusedPlanes(hkcdPlanarCsgOperand *t
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  hkcdPlanarGeometryPlanesCollection *this_00;
+  hkcdPlanarGeometryPlanesCollection *other;
   hkMemoryAllocator *phVar3;
   void *pvVar4;
   longlong lVar5;
@@ -759,10 +766,10 @@ void __thiscall hkcdPlanarCsgOperand::removeUnusedPlanes(hkcdPlanarCsgOperand *t
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  this_00 = getPlanesCollection(this);
+  other = getPlanesCollection(this);
   pvVar4 = (void *)0x0;
   local_a8[0] = 0;
-  iVar6 = *(int *)&(this_00->m_planes).field_0x8;
+  iVar6 = *(int *)&(other->m_planes).field_0x8;
   phVar3 = hkMemHeapAllocator();
   local_88 = local_a8[0];
   if (local_a8[0] != 0) {
@@ -778,8 +785,8 @@ void __thiscall hkcdPlanarCsgOperand::removeUnusedPlanes(hkcdPlanarCsgOperand *t
   setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
                   *)&local_90,0,iVar6,0);
   collectUsedPlaneIds(this,(hkBitField *)&local_90);
-  hkcdPlanarGeometryPlanesCollection::hkcdPlanarGeometryPlanesCollection(&local_78,this_00);
-  hkReferencedObject::addReference((hkReferencedObject *)this_00);
+  hkcdPlanarGeometryPlanesCollection::hkcdPlanarGeometryPlanesCollection(&local_78,other);
+  hkReferencedObject::addReference((hkReferencedObject *)other);
   setPlanesCollection(this,&local_78,(int *)0x0);
   auVar1 = vpmaxsd_avx(ZEXT416(0),ZEXT416(0));
   auVar2 = vpminsd_avx(ZEXT416(local_88),ZEXT416(local_88));
@@ -799,9 +806,9 @@ void __thiscall hkcdPlanarCsgOperand::removeUnusedPlanes(hkcdPlanarCsgOperand *t
     }
   }
   hkcdPlanarGeometryPlanesCollection::removePlanes
-            (this_00,(hkBitField *)&local_90,(hkArray<int,hkContainerHeapAllocator> *)&local_a0);
-  setPlanesCollection(this,this_00,local_a0);
-  hkReferencedObject::removeReference((hkReferencedObject *)this_00);
+            (other,(hkBitField *)&local_90,(hkArray<int,hkContainerHeapAllocator> *)&local_a0);
+  setPlanesCollection(this,other,local_a0);
+  hkReferencedObject::removeReference((hkReferencedObject *)other);
   phVar3 = hkMemHeapAllocator();
   local_98 = 0;
   if (-1 < (int)local_94) {
@@ -897,20 +904,20 @@ void __thiscall hkcdPlanarSolid::ArrayMgr::~ArrayMgr(ArrayMgr *this)
 
 {
   int iVar1;
-  uint uVar2;
+  uint numElem;
   hkMemoryRouter *this_00;
-  hkMemoryAllocator *phVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  uint *puVar6;
-  uint uVar7;
+  hkMemoryAllocator *phVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  uint *puVar5;
+  uint uVar6;
   hkBitFieldStorage<hkLocalArray<unsigned_int>_> local_38;
   
   iVar1 = *(int *)&(this->m_arrays).m_elements.field_0x8;
   local_38.m_words._padding_._0_4_ = 0;
-  uVar5 = iVar1 + 0x1f >> 5;
-  local_38.m_words.m_initialCapacity = uVar5;
-  if (uVar5 == 0) {
+  uVar4 = iVar1 + 0x1f >> 5;
+  local_38.m_words.m_initialCapacity = uVar4;
+  if (uVar4 == 0) {
     local_38.m_words._padding_ = 0;
   }
   else {
@@ -918,37 +925,37 @@ void __thiscall hkcdPlanarSolid::ArrayMgr::~ArrayMgr(ArrayMgr *this)
     if (this_00 == (hkMemoryRouter *)0x0) {
       this_00 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar7 = uVar5 * 4 + 0x7f & 0xffffff80;
+    uVar6 = uVar4 * 4 + 0x7f & 0xffffff80;
     local_38.m_words._padding_ = (longlong)(this_00->m_stack).m_cur;
-    if (((this_00->m_stack).m_slabSize < (int)uVar7) ||
-       ((this_00->m_stack).m_end < (void *)((int)uVar7 + local_38.m_words._padding_))) {
+    if (((this_00->m_stack).m_slabSize < (int)uVar6) ||
+       ((this_00->m_stack).m_end < (void *)((int)uVar6 + local_38.m_words._padding_))) {
       local_38.m_words._padding_ =
-           (longlong)hkLifoAllocator::allocateFromNewSlab(&this_00->m_stack,uVar7);
+           (longlong)hkLifoAllocator::allocateFromNewSlab(&this_00->m_stack,uVar6);
     }
     else {
-      (this_00->m_stack).m_cur = (void *)((int)uVar7 + local_38.m_words._padding_);
+      (this_00->m_stack).m_cur = (void *)((int)uVar6 + local_38.m_words._padding_);
     }
   }
-  local_38.m_words._padding_._4_4_ = uVar5 | 0x80000000;
+  local_38.m_words._padding_._4_4_ = uVar4 | 0x80000000;
   local_38.m_words.m_localMemory = (uint *)local_38.m_words._padding_;
   local_38.m_numBits = iVar1;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(local_38.m_words._padding_._4_4_ & 0x3fffffff) < (int)uVar5) {
-    uVar7 = (local_38.m_words._padding_._4_4_ & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  phVar2 = hkMemHeapAllocator();
+  if ((int)(local_38.m_words._padding_._4_4_ & 0x3fffffff) < (int)uVar4) {
+    uVar6 = (local_38.m_words._padding_._4_4_ & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    uVar2 = uVar5;
-    if ((int)uVar5 < (int)uVar7) {
-      uVar2 = uVar7;
+    numElem = uVar4;
+    if ((int)uVar4 < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar3,&local_38,uVar2,4);
+    hkArrayUtil::_reserve(phVar2,&local_38,numElem,4);
   }
-  if (0 < (int)uVar5) {
-    puVar6 = (uint *)local_38.m_words._padding_;
-    for (uVar4 = (ulonglong)uVar5; uVar4 != 0; uVar4 = uVar4 - 1) {
-      *puVar6 = 0;
-      puVar6 = puVar6 + 1;
+  if (0 < (int)uVar4) {
+    puVar5 = (uint *)local_38.m_words._padding_;
+    for (uVar3 = (ulonglong)uVar4; uVar3 != 0; uVar3 = uVar3 - 1) {
+      *puVar5 = 0;
+      puVar5 = puVar5 + 1;
     }
   }
   iVar1 = (this->m_arrays).m_firstFree;
@@ -963,22 +970,22 @@ void __thiscall hkcdPlanarSolid::ArrayMgr::~ArrayMgr(ArrayMgr *this)
   }
   *(undefined4 *)&(this->m_arrays).m_elements.field_0x8 = 0;
   (this->m_arrays).m_numAllocated = 0;
-  local_38.m_words._padding_._0_4_ = uVar5;
+  local_38.m_words._padding_._0_4_ = uVar4;
   hkBitFieldStorage<hkLocalArray<unsigned_int>_>::~hkBitFieldStorage<hkLocalArray<unsigned_int>_>
             (&local_38);
-  phVar3 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_arrays).m_elements.field_0xc;
+  phVar2 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_arrays).m_elements.field_0xc;
   *(undefined4 *)&(this->m_arrays).m_elements.field_0x8 = 0;
-  if (-1 < (int)uVar5) {
-    hkMemoryAllocator::bufFree2(phVar3,*(void **)&(this->m_arrays).m_elements,8,uVar5 & 0x3fffffff);
+  if (-1 < (int)uVar4) {
+    hkMemoryAllocator::bufFree2(phVar2,*(void **)&(this->m_arrays).m_elements,8,uVar4 & 0x3fffffff);
   }
   *(undefined8 *)&(this->m_arrays).m_elements = 0;
   *(undefined4 *)&(this->m_arrays).m_elements.field_0xc = 0x80000000;
-  phVar3 = hkMemHeapAllocator();
-  uVar5 = *(uint *)((longlong)&this->_padding_ + 4);
+  phVar2 = hkMemHeapAllocator();
+  uVar4 = *(uint *)((longlong)&this->_padding_ + 4);
   *(undefined4 *)&this->_padding_ = 0;
-  if (-1 < (int)uVar5) {
-    hkMemoryAllocator::bufFree2(phVar3,(void *)this->_padding_,4,uVar5 & 0x3fffffff);
+  if (-1 < (int)uVar4) {
+    hkMemoryAllocator::bufFree2(phVar2,(void *)this->_padding_,4,uVar4 & 0x3fffffff);
   }
   this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x80000000;

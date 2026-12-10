@@ -2,7 +2,7 @@
 
 // 1439AA520  hkcdIntersectTriangleTriangle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/algorithms/intersect/hkcdintersecttriangletriangle.cpp:74)
 
-uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f (*param_2) [3])
+uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*triangleA) [3],hkVector4f (*triangleB) [3])
 
 {
   __m128 _Var1;
@@ -72,17 +72,17 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   uint uStack_130;
   uint uStack_12c;
   
-  _Var1 = (*param_1)[0].m_quad;
-  _Var2 = (*param_2)[0].m_quad;
-  auVar40 = vsubps_avx((undefined1  [16])(*param_1)[2].m_quad,(undefined1  [16])(*param_1)[1].m_quad
-                      );
-  auVar21 = vsubps_avx((undefined1  [16])(*param_1)[1].m_quad,(undefined1  [16])_Var1);
-  auVar28 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(*param_1)[2].m_quad);
-  auVar16 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])(*param_2)[2].m_quad);
-  auVar38 = vsubps_avx((undefined1  [16])(*param_2)[1].m_quad,(undefined1  [16])_Var2);
+  _Var1 = (*triangleA)[0].m_quad;
+  _Var2 = (*triangleB)[0].m_quad;
+  auVar40 = vsubps_avx((undefined1  [16])(*triangleA)[2].m_quad,
+                       (undefined1  [16])(*triangleA)[1].m_quad);
+  auVar21 = vsubps_avx((undefined1  [16])(*triangleA)[1].m_quad,(undefined1  [16])_Var1);
+  auVar28 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(*triangleA)[2].m_quad);
+  auVar16 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])(*triangleB)[2].m_quad);
+  auVar38 = vsubps_avx((undefined1  [16])(*triangleB)[1].m_quad,(undefined1  [16])_Var2);
   auVar20 = vshufps_avx(auVar38,auVar38,0xd2);
-  auVar43 = vsubps_avx((undefined1  [16])(*param_2)[2].m_quad,(undefined1  [16])(*param_2)[1].m_quad
-                      );
+  auVar43 = vsubps_avx((undefined1  [16])(*triangleB)[2].m_quad,
+                       (undefined1  [16])(*triangleB)[1].m_quad);
   auVar15 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar38 = vshufps_avx(auVar38,auVar38,0xc9);
   auVar41 = vshufps_avx(auVar21,auVar21,0xd2);
@@ -157,18 +157,18 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   fVar54 = auVar38._12_4_;
   auVar20._12_4_ = fVar54 * fVar14;
   auVar44 = vsubps_avx(auVar20,auVar29);
-  _Var1 = (*param_1)[0].m_quad;
+  _Var1 = (*triangleA)[0].m_quad;
   auVar20 = vdpps_avx((undefined1  [16])_Var1,auVar44,0x78);
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar16,0x74);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar27,0x72);
   auVar40 = vdpps_avx((undefined1  [16])_Var1,auVar21,0x71);
   auVar42 = auVar20 | auVar38 | auVar41 | auVar40;
-  hVar3.m_quad = (*param_1)[1].m_quad;
+  hVar3.m_quad = (*triangleA)[1].m_quad;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar44,0x78);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar16,0x74);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar27,0x72);
-  hVar3.m_quad = (*param_1)[2].m_quad;
+  hVar3.m_quad = (*triangleA)[2].m_quad;
   auVar39 = auVar20 | auVar38 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar16,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar44,0x78);
@@ -179,18 +179,18 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar28 = vmaxps_avx(auVar20,auVar38);
   auVar20 = vminps_avx(auVar42,auVar39);
   auVar37 = vminps_avx(auVar20,auVar38);
-  _Var1 = (*param_2)[0].m_quad;
+  _Var1 = (*triangleB)[0].m_quad;
   auVar20 = vdpps_avx((undefined1  [16])_Var1,auVar44,0x78);
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar16,0x74);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar21,0x71);
   auVar40 = vdpps_avx((undefined1  [16])_Var1,auVar27,0x72);
-  hVar3.m_quad = (*param_2)[1].m_quad;
+  hVar3.m_quad = (*triangleB)[1].m_quad;
   auVar42 = auVar20 | auVar38 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar16,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar44,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar27,0x72);
-  hVar3.m_quad = (*param_2)[2].m_quad;
+  hVar3.m_quad = (*triangleB)[2].m_quad;
   auVar39 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar16,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar44,0x78);
@@ -202,10 +202,10 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar20 = vminps_avx(auVar42,auVar39);
   auVar6 = vminps_avx(auVar20,auVar40);
   auVar20 = vmaxps_avx(auVar42,auVar39);
-  _Var1 = (*param_1)[0].m_quad;
-  auVar21 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(*param_2)[0].m_quad);
+  _Var1 = (*triangleA)[0].m_quad;
+  auVar21 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(*triangleB)[0].m_quad);
   auVar16 = vmaxps_avx(auVar20,auVar40);
-  auVar40 = vsubps_avx((undefined1  [16])(*param_1)[1].m_quad,(undefined1  [16])_Var1);
+  auVar40 = vsubps_avx((undefined1  [16])(*triangleA)[1].m_quad,(undefined1  [16])_Var1);
   auVar20 = vshufps_avx(auVar40,auVar40,0xd2);
   fVar7 = auVar38._0_4_;
   auVar30._0_4_ = auVar20._0_4_ * fVar7;
@@ -216,7 +216,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   fVar13 = auVar38._12_4_;
   auVar30._12_4_ = auVar20._12_4_ * fVar13;
   auVar20 = vshufps_avx(auVar40,auVar40,0xc9);
-  hVar3.m_quad = (*param_1)[2].m_quad;
+  hVar3.m_quad = (*triangleA)[2].m_quad;
   fVar8 = auVar41._0_4_;
   auVar43._0_4_ = auVar20._0_4_ * fVar8;
   fVar10 = auVar41._4_4_;
@@ -245,7 +245,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar39._4_4_ = auVar20._4_4_ * fVar10;
   auVar39._8_4_ = auVar20._8_4_ * fVar12;
   auVar39._12_4_ = auVar20._12_4_ * fVar14;
-  hVar4.m_quad = (*param_1)[1].m_quad;
+  hVar4.m_quad = (*triangleA)[1].m_quad;
   auVar39 = vsubps_avx(auVar39,auVar31);
   auVar20 = vdpps_avx((undefined1  [16])_Var1,auVar39,0x74);
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar21,0x78);
@@ -266,18 +266,18 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar30 = vminps_avx(auVar20,auVar38);
   auVar20 = vmaxps_avx(auVar42,auVar43);
   auVar43 = vmaxps_avx(auVar20,auVar38);
-  _Var1 = (*param_2)[0].m_quad;
+  _Var1 = (*triangleB)[0].m_quad;
   auVar20 = vdpps_avx((undefined1  [16])_Var1,auVar21,0x78);
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar39,0x74);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar44,0x72);
   auVar40 = vdpps_avx((undefined1  [16])_Var1,auVar27,0x71);
-  hVar3.m_quad = (*param_2)[1].m_quad;
+  hVar3.m_quad = (*triangleB)[1].m_quad;
   auVar45 = auVar20 | auVar38 | auVar41 | auVar40;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar39,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar27,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar44,0x72);
-  hVar3.m_quad = (*param_2)[2].m_quad;
+  hVar3.m_quad = (*triangleB)[2].m_quad;
   auVar42 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar39,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x78);
@@ -286,9 +286,9 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar41 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vminps_avx(auVar45,auVar42);
   auVar31 = vminps_avx(auVar20,auVar41);
-  hVar3.m_quad = (*param_1)[1].m_quad;
-  auVar38 = vsubps_avx((undefined1  [16])(*param_1)[1].m_quad,(undefined1  [16])(*param_1)[0].m_quad
-                      );
+  hVar3.m_quad = (*triangleA)[1].m_quad;
+  auVar38 = vsubps_avx((undefined1  [16])(*triangleA)[1].m_quad,
+                       (undefined1  [16])(*triangleA)[0].m_quad);
   auVar20 = vmaxps_avx(auVar45,auVar42);
   auVar27 = vmaxps_avx(auVar20,auVar41);
   auVar20 = vshufps_avx(auVar38,auVar38,0xd2);
@@ -310,8 +310,8 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar46._4_4_ = fVar60 * fVar52;
   auVar46._8_4_ = fVar61 * fVar53;
   auVar46._12_4_ = fVar62 * fVar54;
-  auVar20 = *(undefined1 (*) [16])(*param_1)[0].m_quad.m128_f32;
-  auVar45 = vsubps_avx(auVar20,(undefined1  [16])(*param_1)[2].m_quad);
+  auVar20 = *(undefined1 (*) [16])(*triangleA)[0].m_quad.m128_f32;
+  auVar45 = vsubps_avx(auVar20,(undefined1  [16])(*triangleA)[2].m_quad);
   auVar42._0_4_ = fVar55 * fVar19;
   auVar42._4_4_ = fVar56 * fVar24;
   auVar42._8_4_ = fVar57 * fVar25;
@@ -323,7 +323,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar22._4_4_ = auVar42._4_4_ * fVar56;
   auVar22._8_4_ = auVar42._8_4_ * fVar57;
   auVar22._12_4_ = auVar42._12_4_ * fVar58;
-  hVar4.m_quad = (*param_2)[1].m_quad;
+  hVar4.m_quad = (*triangleB)[1].m_quad;
   auVar32 = vsubps_avx(auVar22,auVar46);
   auVar23 = vsubps_avx(auVar20,(undefined1  [16])hVar4.m_quad);
   auVar41 = vdpps_avx(auVar20,auVar23,0x78);
@@ -334,7 +334,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar23,0x78);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar39,0x71);
   auVar21 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar29,0x72);
-  hVar3.m_quad = (*param_1)[2].m_quad;
+  hVar3.m_quad = (*triangleA)[2].m_quad;
   auVar44 = auVar41 | auVar38 | auVar21 | auVar40;
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar32,0x74);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar23,0x78);
@@ -345,7 +345,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar22 = vminps_avx(auVar38,auVar41);
   auVar38 = vmaxps_avx(auVar46,auVar44);
   auVar44 = vmaxps_avx(auVar38,auVar41);
-  _Var1 = (*param_2)[0].m_quad;
+  _Var1 = (*triangleB)[0].m_quad;
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar23,0x78);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar32,0x74);
   auVar40 = vdpps_avx((undefined1  [16])_Var1,auVar39,0x71);
@@ -355,7 +355,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar41 = vdpps_avx((undefined1  [16])hVar4.m_quad,auVar32,0x74);
   auVar40 = vdpps_avx((undefined1  [16])hVar4.m_quad,auVar39,0x71);
   auVar21 = vdpps_avx((undefined1  [16])hVar4.m_quad,auVar29,0x72);
-  hVar3.m_quad = (*param_2)[2].m_quad;
+  hVar3.m_quad = (*triangleB)[2].m_quad;
   auVar46 = auVar38 | auVar41 | auVar21 | auVar40;
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar32,0x74);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar23,0x78);
@@ -367,15 +367,15 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar32 = vminps_avx(auVar38,auVar41);
   auVar38 = vmaxps_avx(auVar47,auVar46);
   auVar39 = vmaxps_avx(auVar38,auVar41);
-  hVar3.m_quad = (*param_1)[1].m_quad;
-  hVar5.m_quad = (*param_1)[1].m_quad;
+  hVar3.m_quad = (*triangleA)[1].m_quad;
+  hVar5.m_quad = (*triangleA)[1].m_quad;
   auVar46 = vsubps_avx((undefined1  [16])hVar5.m_quad,(undefined1  [16])hVar4.m_quad);
   auVar38 = vsubps_avx((undefined1  [16])hVar5.m_quad,auVar20);
   auVar33._0_4_ = auVar42._0_4_ * auVar38._0_4_;
   auVar33._4_4_ = auVar42._4_4_ * auVar38._4_4_;
   auVar33._8_4_ = auVar42._8_4_ * auVar38._8_4_;
   auVar33._12_4_ = auVar42._12_4_ * auVar38._12_4_;
-  _Var1 = (*param_2)[0].m_quad;
+  _Var1 = (*triangleB)[0].m_quad;
   auVar47 = vsubps_avx((undefined1  [16])hVar5.m_quad,(undefined1  [16])_Var1);
   auVar38 = vshufps_avx(auVar38,auVar38,0xc9);
   auVar23._0_4_ = auVar38._0_4_ * auVar45._0_4_;
@@ -393,7 +393,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar46,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar29,0x72);
-  hVar3.m_quad = (*param_1)[2].m_quad;
+  hVar3.m_quad = (*triangleA)[2].m_quad;
   auVar42 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar47,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar46,0x78);
@@ -404,7 +404,7 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar23 = vminps_avx(auVar20,auVar38);
   auVar20 = vmaxps_avx(auVar45,auVar42);
   auVar42 = vmaxps_avx(auVar20,auVar38);
-  hVar3.m_quad = (*param_2)[1].m_quad;
+  hVar3.m_quad = (*triangleB)[1].m_quad;
   auVar20 = vdpps_avx((undefined1  [16])_Var1,auVar47,0x74);
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar46,0x78);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar21,0x71);
@@ -414,23 +414,23 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar46,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar29,0x72);
-  hVar3.m_quad = (*param_2)[2].m_quad;
+  hVar3.m_quad = (*triangleB)[2].m_quad;
   auVar45 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar47,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar46,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar29,0x72);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x71);
-  hVar4.m_quad = (*param_1)[2].m_quad;
-  auVar21 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])(*param_2)[1].m_quad);
+  hVar4.m_quad = (*triangleA)[2].m_quad;
+  auVar21 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])(*triangleB)[1].m_quad);
   auVar38 = auVar38 | auVar20 | auVar41 | auVar40;
   auVar33 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])hVar3.m_quad);
   auVar20 = vminps_avx(auVar48,auVar45);
   auVar46 = vminps_avx(auVar20,auVar38);
-  auVar36 = vsubps_avx((undefined1  [16])(*param_1)[1].m_quad,(undefined1  [16])hVar3.m_quad);
-  hVar3.m_quad = (*param_1)[1].m_quad;
+  auVar36 = vsubps_avx((undefined1  [16])(*triangleA)[1].m_quad,(undefined1  [16])hVar3.m_quad);
+  hVar3.m_quad = (*triangleA)[1].m_quad;
   auVar20 = vmaxps_avx(auVar48,auVar45);
   auVar45 = vmaxps_avx(auVar20,auVar38);
-  _Var2 = (*param_1)[0].m_quad;
+  _Var2 = (*triangleA)[0].m_quad;
   auVar48 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])_Var1);
   auVar20 = vdpps_avx((undefined1  [16])_Var2,auVar33,0x78);
   auVar38 = vdpps_avx((undefined1  [16])_Var2,auVar21,0x74);
@@ -441,13 +441,13 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar33,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar36,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar48,0x72);
-  hVar3.m_quad = (*param_1)[2].m_quad;
+  hVar3.m_quad = (*triangleA)[2].m_quad;
   auVar47 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar33,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar36,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar48,0x72);
-  _Var1 = (*param_2)[0].m_quad;
+  _Var1 = (*triangleB)[0].m_quad;
   auVar38 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vmaxps_avx(auVar49,auVar47);
   auVar29 = vmaxps_avx(auVar20,auVar38);
@@ -457,13 +457,13 @@ uint __cdecl hkcdIntersectTriangleTriangle(hkVector4f (*param_1) [3],hkVector4f 
   auVar38 = vdpps_avx((undefined1  [16])_Var1,auVar33,0x78);
   auVar41 = vdpps_avx((undefined1  [16])_Var1,auVar36,0x71);
   auVar40 = vdpps_avx((undefined1  [16])_Var1,auVar48,0x72);
-  hVar3.m_quad = (*param_2)[1].m_quad;
+  hVar3.m_quad = (*triangleB)[1].m_quad;
   auVar50 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar20 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x74);
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar33,0x78);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar36,0x71);
   auVar40 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar48,0x72);
-  hVar3.m_quad = (*param_2)[2].m_quad;
+  hVar3.m_quad = (*triangleB)[2].m_quad;
   auVar49 = auVar38 | auVar20 | auVar40 | auVar41;
   auVar38 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar21,0x74);
   auVar41 = vdpps_avx((undefined1  [16])hVar3.m_quad,auVar33,0x78);

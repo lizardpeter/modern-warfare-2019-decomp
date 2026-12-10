@@ -2,128 +2,128 @@
 
 // 1438A73A0  tcp_open  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:108)
 
-int __cdecl tcp_open(lua_State *param_1)
+int __cdecl tcp_open(lua_State *L)
 
 {
-  auxiliar_newclass(param_1,"tcp{master}",tcp_methods);
-  auxiliar_newclass(param_1,"tcp{client}",tcp_methods);
-  auxiliar_newclass(param_1,"tcp{server}",tcp_methods);
-  auxiliar_add2group(param_1,"tcp{master}","tcp{any}");
-  auxiliar_add2group(param_1,"tcp{client}","tcp{any}");
-  auxiliar_add2group(param_1,"tcp{server}","tcp{any}");
-  luaL_setfuncs(param_1,func,0);
+  auxiliar_newclass(L,"tcp{master}",tcp_methods);
+  auxiliar_newclass(L,"tcp{client}",tcp_methods);
+  auxiliar_newclass(L,"tcp{server}",tcp_methods);
+  auxiliar_add2group(L,"tcp{master}","tcp{any}");
+  auxiliar_add2group(L,"tcp{client}","tcp{any}");
+  auxiliar_add2group(L,"tcp{server}","tcp{any}");
+  luaL_setfuncs(L,func,0);
   return 0;
 }
 
 
 // 1438A6C30  meth_send  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:128)
 
-int __cdecl meth_send(lua_State *param_1)
+int __cdecl meth_send(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkclass(param_1,"tcp{client}",1);
-  iVar1 = buffer_meth_send(param_1,(t_buffer_ *)((longlong)pvVar2 + 0x28));
+  pvVar2 = auxiliar_checkclass(L,"tcp{client}",1);
+  iVar1 = buffer_meth_send(L,(t_buffer_ *)((longlong)pvVar2 + 0x28));
   return iVar1;
 }
 
 
 // 1438A6DF0  meth_receive  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:133)
 
-int __cdecl meth_receive(lua_State *param_1)
+int __cdecl meth_receive(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkclass(param_1,"tcp{client}",1);
-  iVar1 = buffer_meth_receive(param_1,(t_buffer_ *)((longlong)pvVar2 + 0x28));
+  pvVar2 = auxiliar_checkclass(L,"tcp{client}",1);
+  iVar1 = buffer_meth_receive(L,(t_buffer_ *)((longlong)pvVar2 + 0x28));
   return iVar1;
 }
 
 
 // 1438A6C70  meth_getstats  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:138)
 
-int __cdecl meth_getstats(lua_State *param_1)
+int __cdecl meth_getstats(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkclass(param_1,"tcp{client}",1);
-  iVar1 = buffer_meth_getstats(param_1,(t_buffer_ *)((longlong)pvVar2 + 0x28));
+  pvVar2 = auxiliar_checkclass(L,"tcp{client}",1);
+  iVar1 = buffer_meth_getstats(L,(t_buffer_ *)((longlong)pvVar2 + 0x28));
   return iVar1;
 }
 
 
 // 1438A6CB0  meth_setstats  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:143)
 
-int __cdecl meth_setstats(lua_State *param_1)
+int __cdecl meth_setstats(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkclass(param_1,"tcp{client}",1);
-  iVar1 = buffer_meth_setstats(param_1,(t_buffer_ *)((longlong)pvVar2 + 0x28));
+  pvVar2 = auxiliar_checkclass(L,"tcp{client}",1);
+  iVar1 = buffer_meth_setstats(L,(t_buffer_ *)((longlong)pvVar2 + 0x28));
   return iVar1;
 }
 
 
 // 1438A7010  meth_getoption  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:152)
 
-int __cdecl meth_getoption(lua_State *param_1)
+int __cdecl meth_getoption(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = opt_meth_getoption(param_1,optget,puVar2);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = opt_meth_getoption(L,optget,ps);
   return iVar1;
 }
 
 
 // 1438A7050  meth_setoption  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:158)
 
-int __cdecl meth_setoption(lua_State *param_1)
+int __cdecl meth_setoption(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = opt_meth_setoption(param_1,optset,puVar2);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = opt_meth_setoption(L,optset,ps);
   return iVar1;
 }
 
 
 // 1438A7110  meth_getfd  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:167)
 
-int __cdecl meth_getfd(lua_State *param_1)
+int __cdecl meth_getfd(lua_State *L)
 
 {
   int *piVar1;
   
-  piVar1 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  lua_pushnumber(param_1,(double)*piVar1);
+  piVar1 = auxiliar_checkgroup(L,"tcp{any}",1);
+  lua_pushnumber(L,(double)*piVar1);
   return 1;
 }
 
 
 // 1438A7160  meth_setfd  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:175)
 
-int __cdecl meth_setfd(lua_State *param_1)
+int __cdecl meth_setfd(lua_State *L)
 
 {
   longlong *plVar1;
   longlong lVar2;
   double dVar3;
   
-  plVar1 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  dVar3 = luaL_checknumber(param_1,2);
+  plVar1 = auxiliar_checkgroup(L,"tcp{any}",1);
+  dVar3 = luaL_checknumber(L,2);
   lVar2 = 0;
   if ((9.223372036854776e+18 <= dVar3) &&
      (dVar3 = dVar3 - 9.223372036854776e+18, dVar3 < 9.223372036854776e+18)) {
@@ -136,115 +136,114 @@ int __cdecl meth_setfd(lua_State *param_1)
 
 // 1438A71F0  meth_dirty  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:182)
 
-int __cdecl meth_dirty(lua_State *param_1)
+int __cdecl meth_dirty(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
+  pvVar2 = auxiliar_checkgroup(L,"tcp{any}",1);
   iVar1 = buffer_isempty((t_buffer_ *)((longlong)pvVar2 + 0x28));
-  lua_pushboolean(param_1,(uint)(iVar1 == 0));
+  lua_pushboolean(L,(uint)(iVar1 == 0));
   return 1;
 }
 
 
 // 1438A6E30  meth_accept  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:193)
 
-int __cdecl meth_accept(lua_State *param_1)
+int __cdecl meth_accept(lua_State *L)
 
 {
-  ulong64 *puVar1;
-  t_timeout_ *ptVar2;
-  char *pcVar3;
+  ulong64 *server;
+  t_timeout_ *tm;
+  char *str;
   ulong64 *_Dst;
   ulong64 local_res10;
   
-  puVar1 = auxiliar_checkclass(param_1,"tcp{server}",1);
-  ptVar2 = timeout_markstart((t_timeout_ *)(puVar1 + 0x40c));
-  pcVar3 = inet_tryaccept(puVar1,(int)puVar1[0x40f],&local_res10,ptVar2);
-  if (pcVar3 == (char *)0x0) {
-    _Dst = lua_newuserdata(param_1,0x2080);
-    auxiliar_setclass(param_1,"tcp{client}",-1);
+  server = auxiliar_checkclass(L,"tcp{server}",1);
+  tm = timeout_markstart((t_timeout_ *)(server + 0x40c));
+  str = inet_tryaccept(server,(int)server[0x40f],&local_res10,tm);
+  if (str == (char *)0x0) {
+    _Dst = lua_newuserdata(L,0x2080);
+    auxiliar_setclass(L,"tcp{client}",-1);
     memset(_Dst,0,0x2080);
     socket_setnonblocking(&local_res10);
     *_Dst = local_res10;
     io_init((t_io_ *)(_Dst + 1),socket_send,socket_recv,socket_ioerror,_Dst);
     timeout_init((t_timeout_ *)(_Dst + 0x40c),-1.0,-1.0);
     buffer_init((t_buffer_ *)(_Dst + 5),(t_io_ *)(_Dst + 1),(t_timeout_ *)(_Dst + 0x40c));
-    *(int *)(_Dst + 0x40f) = (int)puVar1[0x40f];
+    *(int *)(_Dst + 0x40f) = (int)server[0x40f];
     return 1;
   }
-  lua_pushnil(param_1);
-  lua_pushstring(param_1,pcVar3);
+  lua_pushnil(L);
+  lua_pushstring(L,str);
   return 2;
 }
 
 
 // 1438A6B00  meth_bind  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:222)
 
-int __cdecl meth_bind(lua_State *param_1)
+int __cdecl meth_bind(lua_State *L)
 
 {
-  ulong64 *puVar1;
-  char *pcVar2;
-  char *pcVar3;
+  ulong64 *ps;
+  char *pcVar1;
+  char *serv;
   addrinfo local_38;
   
-  puVar1 = auxiliar_checkclass(param_1,"tcp{master}",1);
-  pcVar2 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar3 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
+  ps = auxiliar_checkclass(L,"tcp{master}",1);
+  pcVar1 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  serv = luaL_checklstring(L,3,(ulong64 *)0x0);
   local_38.ai_addrlen = 0;
   local_38.ai_canonname = (char *)0x0;
   local_38.ai_addr = (sockaddr *)0x0;
   local_38.ai_next = (addrinfo *)0x0;
   local_38.ai_socktype = 1;
   local_38.ai_protocol = 0;
-  local_38.ai_family = (int)puVar1[0x40f];
+  local_38.ai_family = (int)ps[0x40f];
   local_38.ai_flags = 1;
-  pcVar2 = inet_trybind(puVar1,(int *)(puVar1 + 0x40f),pcVar2,pcVar3,&local_38);
-  if (pcVar2 != (char *)0x0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,pcVar2);
+  pcVar1 = inet_trybind(ps,(int *)(ps + 0x40f),pcVar1,serv,&local_38);
+  if (pcVar1 != (char *)0x0) {
+    lua_pushnil(L);
+    lua_pushstring(L,pcVar1);
     return 2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A6860  meth_connect  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:251)
 
-int __cdecl meth_connect(lua_State *param_1)
+int __cdecl meth_connect(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
-  char *pcVar3;
-  char *pcVar4;
+  ulong64 *ps;
+  char *pcVar2;
+  char *serv;
   addrinfo local_48;
   
-  puVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  pcVar3 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar4 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  pcVar2 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  serv = luaL_checklstring(L,3,(ulong64 *)0x0);
   local_48.ai_socktype = 1;
   local_48.ai_protocol = 0;
   local_48.ai_addrlen = 0;
   local_48.ai_canonname = (char *)0x0;
   local_48.ai_addr = (sockaddr *)0x0;
   local_48.ai_next = (addrinfo *)0x0;
-  local_48._0_8_ = (ulonglong)(uint)puVar2[0x40f] << 0x20;
-  timeout_markstart((t_timeout_ *)(puVar2 + 0x40c));
-  pcVar3 = inet_tryconnect(puVar2,(int *)(puVar2 + 0x40f),pcVar3,pcVar4,
-                           (t_timeout_ *)(puVar2 + 0x40c),&local_48);
-  auxiliar_setclass(param_1,"tcp{client}",1);
-  if (pcVar3 == (char *)0x0) {
-    lua_pushnumber(param_1,1.0);
+  local_48._0_8_ = (ulonglong)(uint)ps[0x40f] << 0x20;
+  timeout_markstart((t_timeout_ *)(ps + 0x40c));
+  pcVar2 = inet_tryconnect(ps,(int *)(ps + 0x40f),pcVar2,serv,(t_timeout_ *)(ps + 0x40c),&local_48);
+  auxiliar_setclass(L,"tcp{client}",1);
+  if (pcVar2 == (char *)0x0) {
+    lua_pushnumber(L,1.0);
     iVar1 = 1;
   }
   else {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,pcVar3);
+    lua_pushnil(L);
+    lua_pushstring(L,pcVar2);
     iVar1 = 2;
   }
   return iVar1;
@@ -253,157 +252,157 @@ int __cdecl meth_connect(lua_State *param_1)
 
 // 1438A6FC0  meth_close  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:290)
 
-int __cdecl meth_close(lua_State *param_1)
+int __cdecl meth_close(lua_State *L)
 
 {
-  ulong64 *puVar1;
+  ulong64 *ps;
   
-  puVar1 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  socket_destroy(puVar1);
-  lua_pushnumber(param_1,1.0);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  socket_destroy(ps);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A6AA0  meth_getfamily  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:301)
 
-int __cdecl meth_getfamily(lua_State *param_1)
+int __cdecl meth_getfamily(lua_State *L)
 
 {
   void *pvVar1;
-  char *pcVar2;
+  char *str;
   
-  pvVar1 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  pcVar2 = "inet6";
+  pvVar1 = auxiliar_checkgroup(L,"tcp{any}",1);
+  str = "inet6";
   if (*(int *)((longlong)pvVar1 + 0x2078) != 0x17) {
-    pcVar2 = "inet4";
+    str = "inet4";
   }
-  lua_pushlstring(param_1,pcVar2,5);
+  lua_pushlstring(L,str,5);
   return 1;
 }
 
 
 // 1438A69D0  meth_listen  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:319)
 
-int __cdecl meth_listen(lua_State *param_1)
+int __cdecl meth_listen(lua_State *L)
 
 {
-  int iVar1;
-  ulong64 *puVar2;
-  char *pcVar3;
-  double dVar4;
+  int err;
+  ulong64 *ps;
+  char *str;
+  double dVar1;
   
-  puVar2 = auxiliar_checkclass(param_1,"tcp{master}",1);
-  dVar4 = luaL_optnumber(param_1,2,32.0);
-  iVar1 = socket_listen(puVar2,(int)dVar4);
-  if (iVar1 != 0) {
-    lua_pushnil(param_1);
-    pcVar3 = socket_strerror(iVar1);
-    lua_pushstring(param_1,pcVar3);
+  ps = auxiliar_checkclass(L,"tcp{master}",1);
+  dVar1 = luaL_optnumber(L,2,32.0);
+  err = socket_listen(ps,(int)dVar1);
+  if (err != 0) {
+    lua_pushnil(L);
+    str = socket_strerror(err);
+    lua_pushstring(L,str);
     return 2;
   }
-  auxiliar_setclass(param_1,"tcp{server}",1);
-  lua_pushnumber(param_1,1.0);
+  auxiliar_setclass(L,"tcp{server}",1);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A6D70  meth_shutdown  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:338)
 
-int __cdecl meth_shutdown(lua_State *param_1)
+int __cdecl meth_shutdown(lua_State *L)
 
 {
-  int iVar1;
-  ulong64 *puVar2;
+  int how;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkclass(param_1,"tcp{client}",1);
-  iVar1 = luaL_checkoption(param_1,2,"both",methods);
-  socket_shutdown(puVar2,iVar1);
-  lua_pushnumber(param_1,1.0);
+  ps = auxiliar_checkclass(L,"tcp{client}",1);
+  how = luaL_checkoption(L,2,"both",methods);
+  socket_shutdown(ps,how);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A6D30  meth_getpeername  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:352)
 
-int __cdecl meth_getpeername(lua_State *param_1)
+int __cdecl meth_getpeername(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = inet_meth_getpeername(param_1,puVar2,(int)puVar2[0x40f]);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = inet_meth_getpeername(L,ps,(int)ps[0x40f]);
   return iVar1;
 }
 
 
 // 1438A6CF0  meth_getsockname  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:358)
 
-int __cdecl meth_getsockname(lua_State *param_1)
+int __cdecl meth_getsockname(lua_State *L)
 
 {
   int iVar1;
-  ulong64 *puVar2;
+  ulong64 *ps;
   
-  puVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = inet_meth_getsockname(param_1,puVar2,(int)puVar2[0x40f]);
+  ps = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = inet_meth_getsockname(L,ps,(int)ps[0x40f]);
   return iVar1;
 }
 
 
 // 1438A70D0  meth_settimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:367)
 
-int __cdecl meth_settimeout(lua_State *param_1)
+int __cdecl meth_settimeout(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = timeout_meth_settimeout(param_1,(t_timeout_ *)((longlong)pvVar2 + 0x2060));
+  pvVar2 = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = timeout_meth_settimeout(L,(t_timeout_ *)((longlong)pvVar2 + 0x2060));
   return iVar1;
 }
 
 
 // 1438A7090  meth_gettimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:373)
 
-int __cdecl meth_gettimeout(lua_State *param_1)
+int __cdecl meth_gettimeout(lua_State *L)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = auxiliar_checkgroup(param_1,"tcp{any}",1);
-  iVar1 = timeout_meth_gettimeout(param_1,(t_timeout_ *)((longlong)pvVar2 + 0x2060));
+  pvVar2 = auxiliar_checkgroup(L,"tcp{any}",1);
+  iVar1 = timeout_meth_gettimeout(L,(t_timeout_ *)((longlong)pvVar2 + 0x2060));
   return iVar1;
 }
 
 
 // 1438A7240  tcp_create  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:384)
 
-int __cdecl tcp_create(lua_State *param_1,int param_2)
+int __cdecl tcp_create(lua_State *L,int family)
 
 {
-  ulong64 *_Dst;
-  char *pcVar1;
+  ulong64 *ps;
+  char *str;
   
-  _Dst = lua_newuserdata(param_1,0x2080);
-  memset(_Dst,0,0x2080);
-  auxiliar_setclass(param_1,"tcp{master}",-1);
-  *_Dst = 0xffffffffffffffff;
-  *(int *)(_Dst + 0x40f) = param_2;
-  io_init((t_io_ *)(_Dst + 1),socket_send,socket_recv,socket_ioerror,_Dst);
-  timeout_init((t_timeout_ *)(_Dst + 0x40c),-1.0,-1.0);
-  buffer_init((t_buffer_ *)(_Dst + 5),(t_io_ *)(_Dst + 1),(t_timeout_ *)(_Dst + 0x40c));
-  if (param_2 != 0) {
-    pcVar1 = inet_trycreate(_Dst,param_2,1,0);
-    if (pcVar1 != (char *)0x0) {
-      lua_pushnil(param_1);
-      lua_pushstring(param_1,pcVar1);
+  ps = lua_newuserdata(L,0x2080);
+  memset(ps,0,0x2080);
+  auxiliar_setclass(L,"tcp{master}",-1);
+  *ps = 0xffffffffffffffff;
+  *(int *)(ps + 0x40f) = family;
+  io_init((t_io_ *)(ps + 1),socket_send,socket_recv,socket_ioerror,ps);
+  timeout_init((t_timeout_ *)(ps + 0x40c),-1.0,-1.0);
+  buffer_init((t_buffer_ *)(ps + 5),(t_io_ *)(ps + 1),(t_timeout_ *)(ps + 0x40c));
+  if (family != 0) {
+    str = inet_trycreate(ps,family,1,0);
+    if (str != (char *)0x0) {
+      lua_pushnil(L);
+      lua_pushstring(L,str);
       return 2;
     }
-    socket_setnonblocking(_Dst);
+    socket_setnonblocking(ps);
   }
   return 1;
 }
@@ -411,68 +410,68 @@ int __cdecl tcp_create(lua_State *param_1,int param_2)
 
 // 1438A6590  global_create  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:410)
 
-int __cdecl global_create(lua_State *param_1)
+int __cdecl global_create(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = tcp_create(param_1,0);
+  iVar1 = tcp_create(L,0);
   return iVar1;
 }
 
 
 // 1438A65A0  global_create4  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:414)
 
-int __cdecl global_create4(lua_State *param_1)
+int __cdecl global_create4(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = tcp_create(param_1,2);
+  iVar1 = tcp_create(L,2);
   return iVar1;
 }
 
 
 // 1438A65B0  global_create6  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:418)
 
-int __cdecl global_create6(lua_State *param_1)
+int __cdecl global_create6(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = tcp_create(param_1,0x17);
+  iVar1 = tcp_create(L,0x17);
   return iVar1;
 }
 
 
 // 1438A65C0  global_connect  (<external>/workspace/iw8/code_source/external/luasocket/src/tcp.c:422)
 
-int __cdecl global_connect(lua_State *param_1)
+int __cdecl global_connect(lua_State *L)
 
 {
-  t_timeout_ *ptVar1;
-  int iVar2;
-  char *pcVar3;
-  char *pcVar4;
-  char *pcVar5;
-  char *pcVar6;
-  ulong64 *_Dst;
+  t_timeout_ *tm;
+  int iVar1;
+  char *address;
+  char *serv;
+  char *pcVar2;
+  char *serv_00;
+  ulong64 *ps;
   addrinfo local_98;
   addrinfo local_68;
   
-  pcVar3 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  pcVar4 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar5 = luaL_optlstring(param_1,3,(char *)0x0,(ulong64 *)0x0);
-  pcVar6 = luaL_optlstring(param_1,4,"0",(ulong64 *)0x0);
-  iVar2 = inet_optfamily(param_1,5,"unspec");
-  _Dst = lua_newuserdata(param_1,0x2080);
-  memset(_Dst,0,0x2080);
-  io_init((t_io_ *)(_Dst + 1),socket_send,socket_recv,socket_ioerror,_Dst);
-  ptVar1 = (t_timeout_ *)(_Dst + 0x40c);
-  timeout_init(ptVar1,-1.0,-1.0);
-  buffer_init((t_buffer_ *)(_Dst + 5),(t_io_ *)(_Dst + 1),ptVar1);
-  *_Dst = 0xffffffffffffffff;
-  *(undefined4 *)(_Dst + 0x40f) = 0;
+  address = luaL_checklstring(L,1,(ulong64 *)0x0);
+  serv = luaL_checklstring(L,2,(ulong64 *)0x0);
+  pcVar2 = luaL_optlstring(L,3,(char *)0x0,(ulong64 *)0x0);
+  serv_00 = luaL_optlstring(L,4,"0",(ulong64 *)0x0);
+  iVar1 = inet_optfamily(L,5,"unspec");
+  ps = lua_newuserdata(L,0x2080);
+  memset(ps,0,0x2080);
+  io_init((t_io_ *)(ps + 1),socket_send,socket_recv,socket_ioerror,ps);
+  tm = (t_timeout_ *)(ps + 0x40c);
+  timeout_init(tm,-1.0,-1.0);
+  buffer_init((t_buffer_ *)(ps + 5),(t_io_ *)(ps + 1),tm);
+  *ps = 0xffffffffffffffff;
+  *(undefined4 *)(ps + 0x40f) = 0;
   local_68.ai_next._4_4_ = 0;
   local_68.ai_socktype = 1;
   local_68.ai_flags = 1;
@@ -480,26 +479,26 @@ int __cdecl global_connect(lua_State *param_1)
   local_68._20_8_ = 0;
   local_68._28_8_ = 0;
   local_68._36_8_ = 0;
-  local_68.ai_family = iVar2;
-  if ((pcVar5 == (char *)0x0) ||
-     (pcVar5 = inet_trybind(_Dst,(int *)(_Dst + 0x40f),pcVar5,pcVar6,&local_68),
-     pcVar5 == (char *)0x0)) {
+  local_68.ai_family = iVar1;
+  if ((pcVar2 == (char *)0x0) ||
+     (pcVar2 = inet_trybind(ps,(int *)(ps + 0x40f),pcVar2,serv_00,&local_68), pcVar2 == (char *)0x0)
+     ) {
     local_98.ai_addrlen = 0;
     local_98.ai_canonname = (char *)0x0;
     local_98.ai_addr = (sockaddr *)0x0;
     local_98.ai_next = (addrinfo *)0x0;
     local_98.ai_socktype = 1;
     local_98.ai_protocol = 0;
-    local_98._0_8_ = (ulonglong)(uint)_Dst[0x40f] << 0x20;
-    pcVar5 = inet_tryconnect(_Dst,(int *)(_Dst + 0x40f),pcVar3,pcVar4,ptVar1,&local_98);
-    if (pcVar5 == (char *)0x0) {
-      auxiliar_setclass(param_1,"tcp{client}",-1);
+    local_98._0_8_ = (ulonglong)(uint)ps[0x40f] << 0x20;
+    pcVar2 = inet_tryconnect(ps,(int *)(ps + 0x40f),address,serv,tm,&local_98);
+    if (pcVar2 == (char *)0x0) {
+      auxiliar_setclass(L,"tcp{client}",-1);
       return 1;
     }
-    socket_destroy(_Dst);
+    socket_destroy(ps);
   }
-  lua_pushnil(param_1);
-  lua_pushstring(param_1,pcVar5);
+  lua_pushnil(L);
+  lua_pushstring(L,pcVar2);
   return 2;
 }
 

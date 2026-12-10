@@ -19,8 +19,8 @@
 
 void __cdecl
 LUIElement_HUDBounds_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   float fVar1;
@@ -36,33 +36,33 @@ LUIElement_HUDBounds_Layout
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  float unitScale_00;
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   
-  auVar14._4_60_ = in_register_00001284;
-  auVar14._0_4_ = param_3;
-  fVar1 = (param_2->currentAnimationState).position.y.anchors[0];
-  fVar10 = (param_2->currentAnimationState).position.y.offsets[0];
-  fVar11 = (param_2->currentAnimationState).position.x.offsets[1];
-  fVar12 = (param_2->currentAnimationState).position.y.offsets[1];
-  fVar15 = (param_2->currentAnimationState).position.y.anchors[1];
-  fVar16 = (param_2->currentAnimationState).position.x.offsets[0];
-  fVar17 = (param_2->currentAnimationState).position.x.anchors[0];
-  fVar18 = (param_2->currentAnimationState).position.x.anchors[1];
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar13._4_60_ = in_register_00001284;
+  auVar13._0_4_ = unitScale;
+  fVar1 = (element->currentAnimationState).position.y.anchors[0];
+  fVar10 = (element->currentAnimationState).position.y.offsets[0];
+  fVar11 = (element->currentAnimationState).position.x.offsets[1];
+  fVar12 = (element->currentAnimationState).position.y.offsets[1];
+  fVar14 = (element->currentAnimationState).position.y.anchors[1];
+  fVar15 = (element->currentAnimationState).position.x.offsets[0];
+  fVar16 = (element->currentAnimationState).position.x.anchors[0];
+  fVar17 = (element->currentAnimationState).position.x.anchors[1];
+  auVar13 = ZEXT1664(auVar13._0_16_);
   iVar6 = CL_GetLocalClientActiveCount();
-  fVar13 = auVar14._0_4_;
-  if ((iVar6 < 2) || (param_1 != LOCAL_CLIENT_1)) {
+  unitScale_00 = auVar13._0_4_;
+  if ((iVar6 < 2) || (localClientNum != LOCAL_CLIENT_1)) {
     uVar8 = 0;
   }
   else {
     uVar8 = 1;
   }
-  if ((iVar6 < 2) || (param_1 != LOCAL_CLIENT_0)) {
+  if ((iVar6 < 2) || (localClientNum != LOCAL_CLIENT_0)) {
     bVar7 = 0;
   }
   else {
@@ -74,29 +74,29 @@ LUIElement_HUDBounds_Layout
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x40e66666),0),auVar9,auVar2);
   auVar3 = vpcmpeqd_avx(ZEXT116(bVar7),SUB6416(ZEXT464(0),0));
   auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x40e66666),0),auVar9,auVar3);
-  if ((((fVar16 == 0.0) && (fVar11 == 0.0)) && (fVar10 == auVar2._0_4_)) &&
+  if ((((fVar15 == 0.0) && (fVar11 == 0.0)) && (fVar10 == auVar2._0_4_)) &&
      (fVar12 == -auVar3._0_4_)) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  fVar10 = fVar18 * 720.0 * cls.vidConfig.windowAspectRatio;
+  fVar10 = fVar17 * 720.0 * cls.vidConfig.windowAspectRatio;
   auVar9 = vpcmpeqd_avx(ZEXT416(uVar8),ZEXT416(0));
   auVar9 = vblendvps_avx(SUB6416(ZEXT464(0x43d80000),0),SUB6416(ZEXT464(0x44340000),0),auVar9);
   auVar4 = vpcmpeqd_avx(ZEXT416(uVar8),ZEXT416(0));
   auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43d80000),0),SUB6416(ZEXT464(0x44340000),0),auVar4);
   if (!bVar5) {
-    (param_2->currentAnimationState).position.x.offsets[0] =
-         -(fVar17 * 720.0 * cls.vidConfig.windowAspectRatio);
-    param_2->layoutCached = false;
-    (param_2->currentAnimationState).position.y.offsets[1] = fVar15 * auVar4._0_4_ - auVar3._0_4_;
-    (param_2->currentAnimationState).position.x.offsets[1] = fVar10;
-    (param_2->currentAnimationState).position.y.offsets[0] = auVar2._0_4_ - auVar9._0_4_ * fVar1;
-    LUI_QuadCache_Element_Invalidate(param_2);
-    fVar13 = auVar14._0_4_;
+    (element->currentAnimationState).position.x.offsets[0] =
+         -(fVar16 * 720.0 * cls.vidConfig.windowAspectRatio);
+    element->layoutCached = false;
+    (element->currentAnimationState).position.y.offsets[1] = fVar14 * auVar4._0_4_ - auVar3._0_4_;
+    (element->currentAnimationState).position.x.offsets[1] = fVar10;
+    (element->currentAnimationState).position.y.offsets[0] = auVar2._0_4_ - auVar9._0_4_ * fVar1;
+    LUI_QuadCache_Element_Invalidate(element);
+    unitScale_00 = auVar13._0_4_;
   }
-  LUIElement_DefaultLayout(param_1,param_2,fVar13,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale_00,deltaTime,luaVM);
   return;
 }
 
@@ -137,30 +137,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupHUDBounds__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupHUDBounds(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupHUDBounds(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_HUDBounds_Layout;
   pLVar2->usageFlags = pLVar2->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

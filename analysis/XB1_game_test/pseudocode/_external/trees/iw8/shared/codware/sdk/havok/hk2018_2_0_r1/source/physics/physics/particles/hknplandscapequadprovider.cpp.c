@@ -32,9 +32,9 @@ void __thiscall hknpLandscapeQuadProvider::commitLocalChanges(hknpLandscapeQuadP
 
 void __thiscall
 hknpLandscapeQuadProvider::queryQuad
-          (hknpLandscapeQuadProvider *this,hkVector4f *param_1,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_2,hkSimdFloat32 *param_3,
-          hkVector4f *param_4)
+          (hknpLandscapeQuadProvider *this,hkVector4f *queryPoint,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key,hkSimdFloat32 *distanceOut,
+          hkVector4f *normalOut)
 
 {
   int *piVar1;
@@ -146,8 +146,8 @@ hknpLandscapeQuadProvider::queryQuad
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_dc8;
-  uVar16 = param_2.m_value >> ((byte)this->m_indexShapeKeyShift & 0x1f);
-  lVar15 = CONCAT44((this->m_meshBodyId).m_serialAndIndex,param_2.m_value);
+  uVar16 = key.m_value >> ((byte)this->m_indexShapeKeyShift & 0x1f);
+  lVar15 = CONCAT44((this->m_meshBodyId).m_serialAndIndex,key.m_value);
   lVar13 = ((this->m_hashTable).m_shared)->_padding_;
   phVar2 = (this->m_hashTable).m_shared;
   pauVar14 = (undefined1 (*) [16])
@@ -179,7 +179,7 @@ hknpLandscapeQuadProvider::queryQuad
     uStack_d60 = g_vectorfConstants[0x20].m128_u64[1];
     uStack_d58 = g_vectorfConstants[0x21].m128_u64[0];
     uStack_d50 = g_vectorfConstants[0x21].m128_u64[1];
-    local_da8[0] = param_2.m_value << ((byte)this->m_localShapeKeyShift & 0x1f);
+    local_da8[0] = key.m_value << ((byte)this->m_localShapeKeyShift & 0x1f);
     local_be8 = hknpInplaceShapeBuffer<2048>::vftable;
     local_d48 = g_vectorfConstants[0x22].m128_u64[0];
     uStack_d40 = g_vectorfConstants[0x22].m128_u64[1];
@@ -227,7 +227,7 @@ hknpLandscapeQuadProvider::queryQuad
     auVar18 = vshufps_avx(auVar18,auVar27,0x88);
     auVar45 = ZEXT1664(auVar18);
     pauVar14 = (undefined1 (*) [16])
-               ((longlong)(int)((this->m_hashTable).m_hashMask & param_2.m_value) * 0x50 +
+               ((longlong)(int)((this->m_hashTable).m_hashMask & key.m_value) * 0x50 +
                *(longlong *)&(this->m_hashTable).m_hash);
     *pauVar14 = auVar19;
     pauVar14[1] = auVar17;
@@ -252,7 +252,7 @@ hknpLandscapeQuadProvider::queryQuad
     }
   }
 LAB_14306368b:
-  _Var47 = param_1->m_quad;
+  _Var47 = queryPoint->m_quad;
   auVar27 = vshufps_avx(auVar18,auVar18,0x39);
   auVar34 = vsubps_avx(auVar27,auVar18);
   auVar27 = vshufps_avx((undefined1  [16])_Var47,(undefined1  [16])_Var47,0x55);
@@ -450,11 +450,11 @@ LAB_14306368b:
     auVar25._8_4_ = _Var47.m128_f32[2] * auVar17._8_4_ * auVar18._8_4_;
     auVar25._12_4_ = _Var47.m128_f32[3] * auVar17._12_4_ * auVar18._12_4_;
     _Var47.m128_f32 = (float  [4])vblendps_avx(auVar25,_Var47.m128_f32,8);
-    param_4->m_quad = _Var47;
-    (param_3->m_real).m128_f32[0] = auVar18._0_4_ * auVar43._0_4_;
-    (param_3->m_real).m128_f32[1] = auVar18._4_4_ * auVar43._4_4_;
-    (param_3->m_real).m128_f32[2] = auVar18._8_4_ * auVar43._8_4_;
-    (param_3->m_real).m128_f32[3] = auVar18._12_4_ * auVar43._12_4_;
+    normalOut->m_quad = _Var47;
+    (distanceOut->m_real).m128_f32[0] = auVar18._0_4_ * auVar43._0_4_;
+    (distanceOut->m_real).m128_f32[1] = auVar18._4_4_ * auVar43._4_4_;
+    (distanceOut->m_real).m128_f32[2] = auVar18._8_4_ * auVar43._8_4_;
+    (distanceOut->m_real).m128_f32[3] = auVar18._12_4_ * auVar43._12_4_;
   }
   else {
     auVar17 = vdpps_avx(auVar27,auVar27,0x7f);
@@ -464,8 +464,8 @@ LAB_14306368b:
     auVar30._8_4_ = auVar17._8_4_ * auVar27._8_4_;
     auVar30._12_4_ = auVar17._12_4_ * auVar27._12_4_;
     _Var47 = (__m128)vblendps_avx(auVar30,auVar49,8);
-    param_3->m_real = g_vectorfConstants[5];
-    param_4->m_quad = _Var47;
+    distanceOut->m_real = g_vectorfConstants[5];
+    normalOut->m_quad = _Var47;
   }
   return;
 }

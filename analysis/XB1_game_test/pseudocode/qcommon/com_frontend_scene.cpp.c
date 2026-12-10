@@ -17,7 +17,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140F5C780  Com_FrontEndScene_GetLevelNameForMode  (qcommon/com_frontend_scene.cpp:147)
 // global DVARSTR_frontEndFastfileName 14b894998 HighGlobal dvar_t * (8)
 
-char * __cdecl Com_FrontEndScene_GetLevelNameForMode(GameModeType param_1)
+char * __cdecl Com_FrontEndScene_GetLevelNameForMode(GameModeType gameMode)
 
 {
   char *pcVar1;
@@ -28,7 +28,7 @@ char * __cdecl Com_FrontEndScene_GetLevelNameForMode(GameModeType param_1)
   longlong lVar6;
   
   pdVar3 = DVARSTR_frontEndFastfileName;
-  if (CP < param_1) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_frontend_scene.cpp",0x94,
                        ASSERT_TYPE_ASSERT,
@@ -37,7 +37,7 @@ char * __cdecl Com_FrontEndScene_GetLevelNameForMode(GameModeType param_1)
                        "static_cast<uint>( gameMode ) doesn\'t index static_cast<uint>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if ((byte)(param_1 - MP) < 2) {
+  if ((byte)(gameMode - MP) < 2) {
     if (DVARSTR_frontEndFastfileName == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -225,8 +225,8 @@ void __cdecl Com_FrontEndScene_CheckStartServer(void)
 
 {
   bool bVar1;
-  GameModeType GVar2;
-  char *pcVar3;
+  GameModeType gameMode;
+  char *mapname;
   
   if (s_frontEndScene_state != SERVER_PRIMED) {
                     /* WARNING: Subroutine does not return */
@@ -263,9 +263,9 @@ void __cdecl Com_FrontEndScene_CheckStartServer(void)
   if (!bVar1) {
     bVar1 = DB_AreFastfileLoadsCompleted();
     if (bVar1) {
-      GVar2 = Com_GameMode_GetActiveGameMode();
-      pcVar3 = Com_FrontEndScene_GetLevelNameForMode(GVar2);
-      if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
+      gameMode = Com_GameMode_GetActiveGameMode();
+      mapname = Com_FrontEndScene_GetLevelNameForMode(gameMode);
+      if ((mapname != (char *)0x0) && (*mapname != '\0')) {
         s_frontEndScene_state = SERVER_STARTING;
         s_frontEndScene_stateToggleTime = Sys_Milliseconds();
         s_frontEndScene_stateTime[5] = Sys_Milliseconds();
@@ -276,13 +276,13 @@ void __cdecl Com_FrontEndScene_CheckStartServer(void)
         CL_MainMP_ClearGameState();
         ProfLoad_End();
         ProfLoad_Begin("CL Init Frontend");
-        CL_MainMP_InitLoadFrontEnd(pcVar3,"frontend");
+        CL_MainMP_InitLoadFrontEnd(mapname,"frontend");
         CL_MainMP_MapLoadingFrontEnd();
         ProfLoad_End();
         ProfLoad_Begin("Com Restart");
         Com_StreamSync_SetEnabled(false);
         BG_Customization_SetIsEnabled(1);
-        BG_Customization_UpdatePackageBindings(pcVar3);
+        BG_Customization_UpdatePackageBindings(mapname);
         Com_RestartForFrontend();
         ProfLoad_End();
         if (cls.hunkUsersStarted == 0) {
@@ -291,7 +291,7 @@ void __cdecl Com_FrontEndScene_CheckStartServer(void)
                              ,0x182,ASSERT_TYPE_ASSERT,"(cls.hunkUsersStarted)","%s");
         }
         Dvar_SetServerThreadCheckEnabled(true);
-        SV_CmdsMP_StartMapForFrontEnd(pcVar3,"frontend");
+        SV_CmdsMP_StartMapForFrontEnd(mapname,"frontend");
         return;
       }
       Com_PrintError(0x10,"Invalid game mode fence, should have a valid frontend name\n");
@@ -757,18 +757,18 @@ switchD_140f5d795_caseD_0:
 // 140F5E0F0  Com_FrontEndScene_SetForceStreamingDuration  (qcommon/com_frontend_scene.cpp:804)
 // global s_frontEndSceneControl 14b894a28 HighGlobal int (4)
 
-void __cdecl Com_FrontEndScene_SetForceStreamingDuration(uint param_1)
+void __cdecl Com_FrontEndScene_SetForceStreamingDuration(uint durationMs)
 
 {
   int iVar1;
   
-  if (param_1 == 0) {
+  if (durationMs == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_frontend_scene.cpp",0x325
                        ,ASSERT_TYPE_ASSERT,"(durationMs)","%s\n\tMust request a non-zero duration");
   }
   iVar1 = Sys_Milliseconds();
-  s_frontEndSceneControl.m_imageStreamingForcedTime = iVar1 + param_1;
+  s_frontEndSceneControl.m_imageStreamingForcedTime = iVar1 + durationMs;
   return;
 }
 
@@ -778,27 +778,27 @@ void __cdecl Com_FrontEndScene_SetForceStreamingDuration(uint param_1)
 // global s_frontEndSceneControl 14b894a24 HighGlobal bool (1)
 // global auVar1 register:00001200 HighGlobal float (4)
 
-void __cdecl Com_FrontEndScene_SetOpacityTargetOverride(float param_1,float param_2)
+void __cdecl Com_FrontEndScene_SetOpacityTargetOverride(float targetOpacity,float renderOpacity)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 in_register_00001244 [12];
   
-  s_frontEndSceneControl.m_renderOpacityTarget = param_1;
+  s_frontEndSceneControl.m_renderOpacityTarget = targetOpacity;
   s_frontEndSceneControl.m_renderOpacityGameOverrideValid = true;
-  if (param_1 != s_frontEndSceneControl.m_renderOpacity) {
-    if (param_1 <= s_frontEndSceneControl.m_renderOpacity) {
+  if (targetOpacity != s_frontEndSceneControl.m_renderOpacity) {
+    if (targetOpacity <= s_frontEndSceneControl.m_renderOpacity) {
       auVar1._4_12_ = in_register_00001244;
-      auVar1._0_4_ = param_2;
+      auVar1._0_4_ = renderOpacity;
       auVar1 = vcmpss_avx(auVar1,ZEXT416((uint)s_frontEndSceneControl.m_renderOpacity),1);
       auVar2._4_12_ = in_register_00001244;
-      auVar2._0_4_ = param_2;
+      auVar2._0_4_ = renderOpacity;
       auVar1 = vblendvps_avx(ZEXT416((uint)s_frontEndSceneControl.m_renderOpacity),auVar2,auVar1);
       s_frontEndSceneControl.m_renderOpacity = auVar1._0_4_;
     }
-    else if (s_frontEndSceneControl.m_renderOpacity < param_2) {
-      s_frontEndSceneControl.m_renderOpacity = param_2;
+    else if (s_frontEndSceneControl.m_renderOpacity < renderOpacity) {
+      s_frontEndSceneControl.m_renderOpacity = renderOpacity;
       return;
     }
   }
@@ -820,10 +820,10 @@ void __cdecl Com_FrontEndScene_ClearOpacityOverride(void)
 // 140F5E180  Com_FrontEndScene_SetOpacityChangeTime  (qcommon/com_frontend_scene.cpp:828)
 // global s_frontEndSceneControl 14b894a20 HighGlobal int (4)
 
-void __cdecl Com_FrontEndScene_SetOpacityChangeTime(int param_1)
+void __cdecl Com_FrontEndScene_SetOpacityChangeTime(int renderOpacityChangeTime)
 
 {
-  s_frontEndSceneControl.m_renderOpacityChangeTime = param_1;
+  s_frontEndSceneControl.m_renderOpacityChangeTime = renderOpacityChangeTime;
   return;
 }
 
@@ -831,10 +831,10 @@ void __cdecl Com_FrontEndScene_SetOpacityChangeTime(int param_1)
 // 140F5E160  Com_FrontEndScene_SetImageStreamingComplete  (qcommon/com_frontend_scene.cpp:834)
 // global s_frontEndSceneControl 14b894a25 HighGlobal bool (1)
 
-void __cdecl Com_FrontEndScene_SetImageStreamingComplete(bool param_1)
+void __cdecl Com_FrontEndScene_SetImageStreamingComplete(bool hasRequiredImages)
 
 {
-  s_frontEndSceneControl.m_imageStreamingComplete = param_1;
+  s_frontEndSceneControl.m_imageStreamingComplete = hasRequiredImages;
   return;
 }
 
@@ -842,10 +842,10 @@ void __cdecl Com_FrontEndScene_SetImageStreamingComplete(bool param_1)
 // 140F5E170  Com_FrontEndScene_SetImageStreamingRequestDisabled  (qcommon/com_frontend_scene.cpp:840)
 // global s_frontEndSceneControl 14b894a26 HighGlobal bool (1)
 
-void __cdecl Com_FrontEndScene_SetImageStreamingRequestDisabled(bool param_1)
+void __cdecl Com_FrontEndScene_SetImageStreamingRequestDisabled(bool isRequestDisabled)
 
 {
-  s_frontEndSceneControl.m_imageStreamingRequestDisabled = param_1;
+  s_frontEndSceneControl.m_imageStreamingRequestDisabled = isRequestDisabled;
   return;
 }
 
@@ -1508,7 +1508,7 @@ void __cdecl Com_FrontEndScene_Init(void)
 // global s_frontEndSceneControl 14b894a20 HighGlobal int (4)
 // global auVar5 register:00001240 HighGlobal float (4)
 
-void __cdecl Com_FrontEndScene_Frame(int param_1)
+void __cdecl Com_FrontEndScene_Frame(int msec)
 
 {
   undefined1 auVar1 [16];
@@ -1555,7 +1555,7 @@ void __cdecl Com_FrontEndScene_Frame(int param_1)
           fVar4 = auVar5._0_4_;
           if (fVar4 != s_frontEndSceneControl.m_renderOpacity) {
             if (0.0 < (float)s_frontEndSceneControl.m_renderOpacityChangeTime) {
-              fVar6 = (float)param_1 / (float)s_frontEndSceneControl.m_renderOpacityChangeTime;
+              fVar6 = (float)msec / (float)s_frontEndSceneControl.m_renderOpacityChangeTime;
               if (fVar4 < s_frontEndSceneControl.m_renderOpacity) {
                 auVar1 = vmaxss_avx(ZEXT416((uint)(s_frontEndSceneControl.m_renderOpacity - fVar6)),
                                     auVar5._0_16_);
@@ -1606,7 +1606,7 @@ void __cdecl Com_FrontEndScene_Frame(int param_1)
 
 // 140F5C750  Com_FrontEndScene_GetFastFileNameForMode  (qcommon/com_frontend_scene.cpp:1282)
 
-char * __cdecl Com_FrontEndScene_GetFastFileNameForMode(GameModeType param_1)
+char * __cdecl Com_FrontEndScene_GetFastFileNameForMode(GameModeType gameMode)
 
 {
   bool bVar1;
@@ -1614,7 +1614,7 @@ char * __cdecl Com_FrontEndScene_GetFastFileNameForMode(GameModeType param_1)
   
   bVar1 = Com_FrontEndScene_IsSystemEnabled();
   if (bVar1) {
-    pcVar2 = Com_FrontEndScene_GetLevelNameForMode(param_1);
+    pcVar2 = Com_FrontEndScene_GetLevelNameForMode(gameMode);
     return pcVar2;
   }
   return (char *)0x0;
@@ -1623,7 +1623,7 @@ char * __cdecl Com_FrontEndScene_GetFastFileNameForMode(GameModeType param_1)
 
 // 140F5C6C0  Com_FrontEndScene_GetFastFileEstimatedSizeForMode  (qcommon/com_frontend_scene.cpp:1301)
 
-uint __cdecl Com_FrontEndScene_GetFastFileEstimatedSizeForMode(GameModeType param_1)
+uint __cdecl Com_FrontEndScene_GetFastFileEstimatedSizeForMode(GameModeType gameMode)
 
 {
   bool bVar1;
@@ -1632,7 +1632,7 @@ uint __cdecl Com_FrontEndScene_GetFastFileEstimatedSizeForMode(GameModeType para
   if (!bVar1) {
     return 0;
   }
-  if (CP < param_1) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_frontend_scene.cpp",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -1641,13 +1641,13 @@ uint __cdecl Com_FrontEndScene_GetFastFileEstimatedSizeForMode(GameModeType para
                        "static_cast<uint>( gameMode ) doesn\'t index static_cast<uint>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return S_FRONTEND_SCENE_LEVEL_ESTIMATED_SIZE[param_1];
+  return S_FRONTEND_SCENE_LEVEL_ESTIMATED_SIZE[gameMode];
 }
 
 
 // 140F5CA10  Com_FrontEndScene_GetStreamingEstimatedSizeForMode  (qcommon/com_frontend_scene.cpp:1320)
 
-uint __cdecl Com_FrontEndScene_GetStreamingEstimatedSizeForMode(GameModeType param_1)
+uint __cdecl Com_FrontEndScene_GetStreamingEstimatedSizeForMode(GameModeType gameMode)
 
 {
   bool bVar1;
@@ -1656,7 +1656,7 @@ uint __cdecl Com_FrontEndScene_GetStreamingEstimatedSizeForMode(GameModeType par
   if (!bVar1) {
     return 0;
   }
-  if (CP < param_1) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_frontend_scene.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,
@@ -1665,6 +1665,6 @@ uint __cdecl Com_FrontEndScene_GetStreamingEstimatedSizeForMode(GameModeType par
                        "static_cast<uint>( gameMode ) doesn\'t index static_cast<uint>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return S_FRONTEND_SCENE_STREAMED_IMAGES_ESTIMATED_SIZE[param_1];
+  return S_FRONTEND_SCENE_STREAMED_IMAGES_ESTIMATED_SIZE[gameMode];
 }
 

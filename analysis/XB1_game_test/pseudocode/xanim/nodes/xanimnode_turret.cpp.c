@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -225,75 +225,76 @@ void __cdecl _dynamic_initializer_for__s_foldedMaxPoseAngles__(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_CreateNode(XAnim_s *param_1,uint param_2)
+void __cdecl XAnimTurret_CreateNode(XAnim_s *anims,uint animIndex)
 
 {
-  scr_string_t sVar1;
-  scr_string_t *psVar2;
-  scr_string_t **ppsVar3;
-  ushort uVar4;
+  scr_string_t gameParameterName;
+  scr_string_t *name;
+  scr_string_t **ppsVar1;
+  ushort parameterIndex;
   
-  uVar4 = 0;
-  XAnimCustomNode(scr_const.turret,param_1,param_2,"deploy",0,1,0,COUNT,true);
-  XAnimSetNumGameParameters(param_1,8);
-  ppsVar3 = s_XAnimNodeGameParams;
+  parameterIndex = 0;
+  XAnimCustomNode(scr_const.turret,anims,animIndex,"deploy",0,1,0,COUNT,true);
+  XAnimSetNumGameParameters(anims,8);
+  ppsVar1 = s_XAnimNodeGameParams;
   do {
-    psVar2 = *ppsVar3;
-    XAnimSetGameParameterName(param_1,uVar4,psVar2);
-    sVar1 = *psVar2;
-    XAnimBindGameParameterFieldToNodeParameterByName(param_1,param_2,sVar1,sVar1,sVar1);
-    uVar4 = uVar4 + 1;
-    ppsVar3 = ppsVar3 + 1;
-  } while (uVar4 < 8);
+    name = *ppsVar1;
+    XAnimSetGameParameterName(anims,parameterIndex,name);
+    gameParameterName = *name;
+    XAnimBindGameParameterFieldToNodeParameterByName
+              (anims,animIndex,gameParameterName,gameParameterName,gameParameterName);
+    parameterIndex = parameterIndex + 1;
+    ppsVar1 = ppsVar1 + 1;
+  } while (parameterIndex < 8);
   return;
 }
 
 
 // 141905AE0  XAnimTurret_GetPelvisTagName  (xanim/nodes/xanimnode_turret.cpp:250)
 
-scr_string_t __cdecl XAnimTurret_GetPelvisTagName(uint param_1)
+scr_string_t __cdecl XAnimTurret_GetPelvisTagName(uint legNdx)
 
 {
-  if (2 < param_1) {
+  if (2 < legNdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0xfb,ASSERT_TYPE_ASSERT,
                        "(unsigned)( legNdx ) < (unsigned)( XAnimTurret::NLEGS )",
                        "legNdx doesn\'t index XAnimTurret::NLEGS\n\t%i not in [0, %i)");
   }
-  return *s_tagNames[param_1 * 3 + 3];
+  return *s_tagNames[legNdx * 3 + 3];
 }
 
 
 // 141905A60  XAnimTurret_GetKneeTagName  (xanim/nodes/xanimnode_turret.cpp:258)
 
-scr_string_t __cdecl XAnimTurret_GetKneeTagName(uint param_1)
+scr_string_t __cdecl XAnimTurret_GetKneeTagName(uint legNdx)
 
 {
-  if (2 < param_1) {
+  if (2 < legNdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x103,ASSERT_TYPE_ASSERT,
                        "(unsigned)( legNdx ) < (unsigned)( XAnimTurret::NLEGS )",
                        "legNdx doesn\'t index XAnimTurret::NLEGS\n\t%i not in [0, %i)");
   }
-  return *s_tagNames[param_1 * 3 + 4];
+  return *s_tagNames[legNdx * 3 + 4];
 }
 
 
 // 1419059E0  XAnimTurret_GetFootTagName  (xanim/nodes/xanimnode_turret.cpp:266)
 
-scr_string_t __cdecl XAnimTurret_GetFootTagName(uint param_1)
+scr_string_t __cdecl XAnimTurret_GetFootTagName(uint legNdx)
 
 {
-  if (2 < param_1) {
+  if (2 < legNdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x10b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( legNdx ) < (unsigned)( XAnimTurret::NLEGS )",
                        "legNdx doesn\'t index XAnimTurret::NLEGS\n\t%i not in [0, %i)");
   }
-  return *s_tagNames[param_1 * 3 + 5];
+  return *s_tagNames[legNdx * 3 + 5];
 }
 
 
@@ -340,37 +341,37 @@ void __cdecl XAnimTurret_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimTurret_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined2 *)((longlong)param_1 + 0x41c) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x278) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x280) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x288) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x290) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x298) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x2a0) = 0;
-  *(undefined1 *)param_1 = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x34) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x68) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x9c) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0xd0) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x104) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x138) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x16c) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x1a0) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x1d4) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x208) = 0xfe;
-  *(undefined1 *)((longlong)param_1 + 0x23c) = 0xfe;
-  *(undefined4 *)((longlong)param_1 + 0x3dc) = 0;
-  memset((void *)((longlong)param_1 + 700),0,0x90);
+  *(undefined2 *)((longlong)nodeData + 0x41c) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x278) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x280) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x288) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x290) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x298) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x2a0) = 0;
+  *(undefined1 *)nodeData = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x34) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x68) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x9c) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0xd0) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x104) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x138) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x16c) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x1a0) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x1d4) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x208) = 0xfe;
+  *(undefined1 *)((longlong)nodeData + 0x23c) = 0xfe;
+  *(undefined4 *)((longlong)nodeData + 0x3dc) = 0;
+  memset((void *)((longlong)nodeData + 700),0,0x90);
   return;
 }
 
 
 // 141903E40  XAnimTurret_Destroy  (xanim/nodes/xanimnode_turret.cpp:305)
 
-void __cdecl XAnimTurret_Destroy(void *param_1)
+void __cdecl XAnimTurret_Destroy(void *nodeData)
 
 {
   return;
@@ -394,32 +395,32 @@ void __cdecl XAnimTurret_Destroy(void *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimTurret_FirstTimeInitWithDObj(XAnimTurret *param_1,DObj *param_2)
+void __cdecl XAnimTurret_FirstTimeInitWithDObj(XAnimTurret *pNode,DObj *obj)
 
 {
-  XAnimTurret *pXVar1;
-  longlong lVar2;
-  scr_string_t **ppsVar3;
+  XAnimTurret *inOutIndex;
+  longlong lVar1;
+  scr_string_t **ppsVar2;
   int local_res8 [2];
   
-  ppsVar3 = s_tagNames;
-  lVar2 = 0xc;
-  pXVar1 = param_1;
+  ppsVar2 = s_tagNames;
+  lVar1 = 0xc;
+  inOutIndex = pNode;
   do {
-    if (pXVar1->bones[0].boneIndex == 0xfe) {
-      DObjGetBoneIndexInternal(param_2,**ppsVar3,(uchar *)pXVar1,local_res8);
-      if (0xfd < pXVar1->bones[0].boneIndex) {
+    if (inOutIndex->bones[0].boneIndex == 0xfe) {
+      DObjGetBoneIndexInternal(obj,**ppsVar2,(uchar *)inOutIndex,local_res8);
+      if (0xfd < inOutIndex->bones[0].boneIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp"
                            ,0x13e,ASSERT_TYPE_ASSERT,"(binfo.boneIndex < 254)",
                            "%s\n\tXAnimTurret: tag isn\'t found");
       }
     }
-    pXVar1 = (XAnimTurret *)(pXVar1->bones + 1);
-    ppsVar3 = ppsVar3 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  param_1->poseInitState = '\0';
+    inOutIndex = (XAnimTurret *)(inOutIndex->bones + 1);
+    ppsVar2 = ppsVar2 + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  pNode->poseInitState = '\0';
   return;
 }
 
@@ -448,8 +449,8 @@ void __cdecl XAnimTurret_FirstTimeInitWithDObj(XAnimTurret *param_1,DObj *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-XAnimTurret_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,
-                  bool param_6,XModelNameMap *param_7)
+XAnimTurret_Update(void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+                  bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   float fVar1;
@@ -463,58 +464,58 @@ XAnimTurret_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4
   uint uVar9;
   longlong lVar11;
   scr_string_t **ppsVar12;
-  byte *pbVar13;
-  float *pfVar14;
+  byte *inOutIndex;
+  float *pfVar13;
   int local_78 [20];
   ulonglong uVar10;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x15d,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x15e,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x15f,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (*(char *)((longlong)param_1 + 0x41c) == '\0') {
+  if (*(char *)((longlong)nodeData + 0x41c) == '\0') {
     ppsVar12 = s_tagNames;
-    *(undefined1 *)((longlong)param_1 + 0x41c) = 1;
+    *(undefined1 *)((longlong)nodeData + 0x41c) = 1;
     lVar11 = 0xc;
-    pbVar13 = param_1;
+    inOutIndex = nodeData;
     do {
-      if (*pbVar13 == 0xfe) {
-        DObjGetBoneIndexInternal(param_2,**ppsVar12,pbVar13,local_78);
-        if (0xfd < *pbVar13) {
+      if (*inOutIndex == 0xfe) {
+        DObjGetBoneIndexInternal(obj,**ppsVar12,inOutIndex,local_78);
+        if (0xfd < *inOutIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp"
                              ,0x13e,ASSERT_TYPE_ASSERT,"(binfo.boneIndex < 254)",
                              "%s\n\tXAnimTurret: tag isn\'t found");
         }
       }
-      pbVar13 = pbVar13 + 0x34;
+      inOutIndex = inOutIndex + 0x34;
       ppsVar12 = ppsVar12 + 1;
       lVar11 = lVar11 + -1;
     } while (lVar11 != 0);
     cVar7 = '\0';
-    *(undefined1 *)((longlong)param_1 + 0x41d) = 0;
+    *(undefined1 *)((longlong)nodeData + 0x41d) = 0;
   }
   else {
-    cVar7 = *(char *)((longlong)param_1 + 0x41d);
+    cVar7 = *(char *)((longlong)nodeData + 0x41d);
   }
-  if (*(int *)((longlong)param_1 + 0x270) == *(int *)((longlong)param_1 + 0x2b8)) {
+  if (*(int *)((longlong)nodeData + 0x270) == *(int *)((longlong)nodeData + 0x2b8)) {
     if (cVar7 != '\0') goto LAB_141904028;
   }
   else {
-    *(int *)((longlong)param_1 + 0x2b8) = *(int *)((longlong)param_1 + 0x270);
+    *(int *)((longlong)nodeData + 0x2b8) = *(int *)((longlong)nodeData + 0x270);
   }
-  *(undefined1 *)((longlong)param_1 + 0x41d) = 1;
+  *(undefined1 *)((longlong)nodeData + 0x41d) = 1;
 LAB_141904028:
   pdVar5 = DCONST_DVARFLT_turret_deploy_cover_speed;
   if (DCONST_DVARFLT_turret_deploy_cover_speed == (dvar_t *)0x0) {
@@ -525,21 +526,21 @@ LAB_141904028:
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_turret_deploy_cover_speed);
   fVar4 = DAT_147f8ea04;
   fVar1 = (pdVar5->current).value;
-  pfVar14 = (float *)((longlong)param_1 + 0x2c4);
-  *(float *)((longlong)param_1 + 0x3e4) =
-       (*(float *)((longlong)param_1 + 0x3e0) - *(float *)((longlong)param_1 + 0x3e4)) * param_5 *
-       fVar1 + *(float *)((longlong)param_1 + 0x3e4);
+  pfVar13 = (float *)((longlong)nodeData + 0x2c4);
+  *(float *)((longlong)nodeData + 0x3e4) =
+       (*(float *)((longlong)nodeData + 0x3e0) - *(float *)((longlong)nodeData + 0x3e4)) * dtime *
+       fVar1 + *(float *)((longlong)nodeData + 0x3e4);
   uVar10 = 0;
-  *(float *)((longlong)param_1 + 0x3ec) =
-       (*(float *)((longlong)param_1 + 1000) - *(float *)((longlong)param_1 + 0x3ec)) * param_5 *
-       fVar1 + *(float *)((longlong)param_1 + 0x3ec);
-  fVar1 = fVar1 * param_5;
+  *(float *)((longlong)nodeData + 0x3ec) =
+       (*(float *)((longlong)nodeData + 1000) - *(float *)((longlong)nodeData + 0x3ec)) * dtime *
+       fVar1 + *(float *)((longlong)nodeData + 0x3ec);
+  fVar1 = fVar1 * dtime;
   do {
-    if (*(int *)((longlong)param_1 + 0x3dc) == 0) {
-      pvVar8 = (vec3_t *)((longlong)param_1 + uVar10 * 0xc + 0x34c);
+    if (*(int *)((longlong)nodeData + 0x3dc) == 0) {
+      pvVar8 = (vec3_t *)((longlong)nodeData + uVar10 * 0xc + 0x34c);
     }
-    else if (*(int *)((longlong)param_1 + 0x3dc) == 1) {
-      if (fVar4 <= *(float *)((longlong)param_1 + 0x3e4)) {
+    else if (*(int *)((longlong)nodeData + 0x3dc) == 1) {
+      if (fVar4 <= *(float *)((longlong)nodeData + 0x3e4)) {
         pvVar8 = s_foldedPoseAngles + uVar10;
       }
       else {
@@ -551,20 +552,20 @@ LAB_141904028:
     }
     fVar2 = pvVar8->v[1];
     fVar3 = pvVar8->v[2];
-    pfVar14[-2] = (pvVar8->v[0] - pfVar14[-2]) * fVar1 + pfVar14[-2];
-    pfVar14[-1] = (fVar2 - pfVar14[-1]) * fVar1 + pfVar14[-1];
-    *pfVar14 = (fVar3 - *pfVar14) * fVar1 + *pfVar14;
-    pfVar14 = pfVar14 + 3;
+    pfVar13[-2] = (pvVar8->v[0] - pfVar13[-2]) * fVar1 + pfVar13[-2];
+    pfVar13[-1] = (fVar2 - pfVar13[-1]) * fVar1 + pfVar13[-1];
+    *pfVar13 = (fVar3 - *pfVar13) * fVar1 + *pfVar13;
+    pfVar13 = pfVar13 + 3;
     uVar9 = (int)uVar10 + 1;
     uVar10 = (ulonglong)uVar9;
   } while (uVar9 < 0xc);
-  *(undefined8 *)((longlong)param_1 + 0x3f0) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x3f8) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x3f0) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x3f8) = 0;
   prVar6 = g_activeRefDef;
   if (g_activeRefDef != (refdef_t *)0x0) {
-    *(float *)((longlong)param_1 + 0x3f0) = (g_activeRefDef->viewOffset).v[0];
-    *(float *)((longlong)param_1 + 0x3f4) = (prVar6->viewOffset).v[1];
-    *(float *)((longlong)param_1 + 0x3f8) = (prVar6->viewOffset).v[2];
+    *(float *)((longlong)nodeData + 0x3f0) = (g_activeRefDef->viewOffset).v[0];
+    *(float *)((longlong)nodeData + 0x3f4) = (prVar6->viewOffset).v[1];
+    *(float *)((longlong)nodeData + 0x3f8) = (prVar6->viewOffset).v[2];
   }
   return;
 }
@@ -591,7 +592,8 @@ LAB_141904028:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimTurret_GetBonePosition(XAnimTurretParams *param_1,uchar param_2,bool param_3,vec3_t *param_4)
+XAnimTurret_GetBonePosition
+          (XAnimTurretParams *params,uchar boneIndex,bool applyViewOffset,vec3_t *outPos)
 
 {
   XAnimTurret *pXVar1;
@@ -604,30 +606,30 @@ XAnimTurret_GetBonePosition(XAnimTurretParams *param_1,uchar param_2,bool param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar4 = XAnimTurretParams::IsValid(param_1);
+  bVar4 = XAnimTurretParams::IsValid(params);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x195,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
   }
-  if (0xfd < param_2) {
+  if (0xfd < boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x196,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
   }
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2,&local_48,
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)boneIndex,&local_48,
              (float4 *)&local_58);
   auVar2 = vshufps_avx((undefined1  [16])local_58,(undefined1  [16])local_58,0x55);
   auVar3 = vshufps_avx((undefined1  [16])local_58,(undefined1  [16])local_58,0xaa);
-  param_4->v[1] = auVar2._0_4_;
-  param_4->v[2] = auVar3._0_4_;
-  param_4->v[0] = local_58.m128_f32[0];
-  if (param_3) {
-    pXVar1 = param_1->pNode;
-    param_4->v[0] = local_58.m128_f32[0] + (pXVar1->entityViewOffset).v[0];
-    param_4->v[1] = auVar2._0_4_ + (pXVar1->entityViewOffset).v[1];
-    param_4->v[2] = auVar3._0_4_ + (pXVar1->entityViewOffset).v[2];
+  outPos->v[1] = auVar2._0_4_;
+  outPos->v[2] = auVar3._0_4_;
+  outPos->v[0] = local_58.m128_f32[0];
+  if (applyViewOffset) {
+    pXVar1 = params->pNode;
+    outPos->v[0] = local_58.m128_f32[0] + (pXVar1->entityViewOffset).v[0];
+    outPos->v[1] = auVar2._0_4_ + (pXVar1->entityViewOffset).v[1];
+    outPos->v[2] = auVar3._0_4_ + (pXVar1->entityViewOffset).v[2];
   }
   return;
 }
@@ -655,7 +657,8 @@ XAnimTurret_GetBonePosition(XAnimTurretParams *param_1,uchar param_2,bool param_
 
 void __cdecl
 XAnimTurret_GetBoneTransformMatrix
-          (XAnimTurretParams *param_1,uchar param_2,bool param_3,tmat43_t<vec3_t> *param_4)
+          (XAnimTurretParams *params,uchar boneIndex,bool applyViewOffset,
+          tmat43_t<vec3_t> *outTransform)
 
 {
   float fVar1;
@@ -669,35 +672,37 @@ XAnimTurret_GetBoneTransformMatrix
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar3 = XAnimTurretParams::IsValid(param_1);
+  bVar3 = XAnimTurretParams::IsValid(params);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x1a4,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
   }
-  if (0xfd < param_2) {
+  if (0xfd < boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x1a5,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
   }
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2,
-             (float4 *)&local_88,(float4 *)&local_78);
-  param_4->m[3].v[0] = local_78.m128_f32[0];
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)boneIndex,(float4 *)&local_88
+             ,(float4 *)&local_78);
+  outTransform->m[3].v[0] = local_78.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_78,1);
-  (param_4->_s_1).row3.v[1] = fVar1;
+  (outTransform->_s_1).row3.v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_78,2);
-  (param_4->_s_1).row3.v[2] = fVar1;
+  (outTransform->_s_1).row3.v[2] = fVar1;
   local_68._0_8_ = local_88.m128_u64[0];
   local_68._8_8_ = local_88.m128_u64[1];
-  if (param_3) {
-    pXVar2 = param_1->pNode;
-    param_4->m[3].v[0] = local_78.m128_f32[0] + (pXVar2->entityViewOffset).v[0];
-    (param_4->_s_1).row3.v[1] = (param_4->_s_1).row3.v[1] + (pXVar2->entityViewOffset).v[1];
-    (param_4->_s_1).row3.v[2] = (param_4->_s_1).row3.v[2] + (pXVar2->entityViewOffset).v[2];
+  if (applyViewOffset) {
+    pXVar2 = params->pNode;
+    outTransform->m[3].v[0] = local_78.m128_f32[0] + (pXVar2->entityViewOffset).v[0];
+    (outTransform->_s_1).row3.v[1] =
+         (outTransform->_s_1).row3.v[1] + (pXVar2->entityViewOffset).v[1];
+    (outTransform->_s_1).row3.v[2] =
+         (outTransform->_s_1).row3.v[2] + (pXVar2->entityViewOffset).v[2];
   }
   QuatToAxis(&local_68,&local_58);
-  MatrixCopy33(&local_58,(tmat33_t<vec3_t> *)param_4);
+  MatrixCopy33(&local_58,(tmat33_t<vec3_t> *)outTransform);
   return;
 }
 
@@ -721,7 +726,7 @@ XAnimTurret_GetBoneTransformMatrix
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_PreCalc(XAnimTurretParams *param_1,DObjPartBits *param_2)
+void __cdecl XAnimTurret_PreCalc(XAnimTurretParams *params,DObjPartBits *savedPartBits)
 
 {
   uint *puVar1;
@@ -736,14 +741,14 @@ void __cdecl XAnimTurret_PreCalc(XAnimTurretParams *param_1,DObjPartBits *param_
   longlong lVar11;
   ulonglong uVar9;
   
-  bVar6 = XAnimTurretParams::IsValid(param_1);
+  bVar6 = XAnimTurretParams::IsValid(params);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x1c8,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
   }
   uVar10 = 0;
-  pDVar7 = &param_1->pNode->partBits;
+  pDVar7 = &params->pNode->partBits;
   uVar9 = uVar10;
   do {
     if (*(int *)pDVar7 != 0) goto LAB_141906ad6;
@@ -754,21 +759,22 @@ void __cdecl XAnimTurret_PreCalc(XAnimTurretParams *param_1,DObjPartBits *param_
   lVar11 = 0xc;
   uVar9 = uVar10;
   do {
-    bVar2 = (&param_1->pNode->bones[0].boneIndex)[uVar9];
-    puVar1 = (uint *)((longlong)param_1->pNode->pseudoIkPose + (ulonglong)(bVar2 >> 5) * 4 + 0xb0);
+    bVar2 = (&params->pNode->bones[0].boneIndex)[uVar9];
+    puVar1 = (uint *)((longlong)params->pNode->pseudoIkPose + (ulonglong)(bVar2 >> 5) * 4 + 0xb0);
     *puVar1 = *puVar1 | 0x80000000U >> (bVar2 & 0x1f);
     lVar11 = lVar11 + -1;
     uVar9 = uVar9 + 0x34;
   } while (lVar11 != 0);
-  DObjCompleteHierarchyBits(param_1->obj,&param_1->pNode->partBits);
+  DObjCompleteHierarchyBits(params->obj,&params->pNode->partBits);
 LAB_141906ad6:
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)param_2
-             ,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-              param_1->animCalcInfo->partBits);
-  pXVar3 = param_1->pNode;
-  pDVar7 = param_1->animCalcInfo->partBits;
+            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             savedPartBits,
+             (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             params->animCalcInfo->partBits);
+  pXVar3 = params->pNode;
+  pDVar7 = params->animCalcInfo->partBits;
   lVar11 = 0x3fc - (longlong)pDVar7;
   while( true ) {
     auVar4 = vlddqu_avx(*(undefined1 (*) [16])((longlong)pDVar7 + (longlong)pXVar3 + lVar11));
@@ -787,8 +793,8 @@ LAB_141906ad6:
     uVar10 = (ulonglong)(uVar8 + 1);
     if (1 < uVar8 + 1) {
       XAnimCalcDefaultBlendNode
-                (param_1->animCalcInfo,param_1->obj,param_1->animInfo,param_1->weightScale,
-                 param_1->bNormQuat,param_1->destBuffer,DEFAULT);
+                (params->animCalcInfo,params->obj,params->animInfo,params->weightScale,
+                 params->bNormQuat,params->destBuffer,DEFAULT);
       return;
     }
   }
@@ -821,7 +827,7 @@ LAB_141906ad6:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
+void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *params)
 
 {
   vec3_t *_Dst;
@@ -868,7 +874,7 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
   undefined1 auVar22 [64];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  pXVar2 = param_1->pNode;
+  pXVar2 = params->pNode;
   local_e8[0] = &pXVar2->footTracePos0;
   _Dst = pXVar2->pseudoIkPose;
   local_e8[1] = &pXVar2->footTracePos1;
@@ -879,8 +885,8 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
   uVar9 = 0;
   do {
     iVar7 = uVar9 * 3;
-    bVar1 = param_1->pNode->bones[iVar7 + 5].boneIndex;
-    bVar8 = XAnimTurretParams::IsValid(param_1);
+    bVar1 = params->pNode->bones[iVar7 + 5].boneIndex;
+    bVar8 = XAnimTurretParams::IsValid(params);
     if (!bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
@@ -892,9 +898,9 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
                          0x196,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
     }
     XAnimGetLocalBoneTransform
-              (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,&local_118,
+              (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,&local_118,
                (float4 *)&local_148);
-    pXVar3 = param_1->pNode;
+    pXVar3 = params->pNode;
     auVar21 = vshufps_avx((undefined1  [16])local_148,(undefined1  [16])local_148,0x55);
     auVar14 = vshufps_avx((undefined1  [16])local_148,(undefined1  [16])local_148,0xaa);
     fVar18 = local_148.m128_f32[0] + (pXVar3->entityViewOffset).v[0];
@@ -914,8 +920,8 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
                            "legNdx doesn\'t index XAnimTurret::NLEGS\n\t%i not in [0, %i)");
       }
       uVar10 = (ulonglong)(iVar7 + 3);
-      bVar1 = param_1->pNode->bones[uVar10].boneIndex;
-      bVar8 = XAnimTurretParams::IsValid(param_1);
+      bVar1 = params->pNode->bones[uVar10].boneIndex;
+      bVar8 = XAnimTurretParams::IsValid(params);
       if (!bVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp"
@@ -927,9 +933,9 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
                            ,0x196,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
       }
       XAnimGetLocalBoneTransform
-                (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,&local_108,
+                (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,&local_108,
                  (float4 *)&local_138);
-      pXVar3 = param_1->pNode;
+      pXVar3 = params->pNode;
       auVar21 = vshufps_avx((undefined1  [16])local_138,(undefined1  [16])local_138,0x55);
       auVar14 = vshufps_avx((undefined1  [16])local_138,(undefined1  [16])local_138,0xaa);
       fVar27 = local_138.m128_f32[0] + (pXVar3->entityViewOffset).v[0];
@@ -943,8 +949,8 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
                            "legNdx doesn\'t index XAnimTurret::NLEGS\n\t%i not in [0, %i)");
       }
       uVar12 = (ulonglong)(iVar7 + 4);
-      bVar1 = param_1->pNode->bones[uVar12].boneIndex;
-      bVar8 = XAnimTurretParams::IsValid(param_1);
+      bVar1 = params->pNode->bones[uVar12].boneIndex;
+      bVar8 = XAnimTurretParams::IsValid(params);
       if (!bVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp"
@@ -956,9 +962,9 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
                            ,0x196,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
       }
       XAnimGetLocalBoneTransform
-                (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,&local_f8,
+                (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,&local_f8,
                  (float4 *)&local_128);
-      pXVar3 = param_1->pNode;
+      pXVar3 = params->pNode;
       auVar21 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0x55);
       auVar14 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xaa);
       fVar13 = local_128.m128_f32[0] + (pXVar3->entityViewOffset).v[0];
@@ -1062,7 +1068,7 @@ void __cdecl XAnimTurret_InitPseudoIkPose(XAnimTurretParams *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
+void __cdecl XAnimTurret_InitPose(XAnimTurretParams *params)
 
 {
   float fVar1;
@@ -1097,7 +1103,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
     COS_INCLINED_ANGLE_THRESHOLD = 0.9961947;
     _Init_thread_footer(&DAT_14fff6ba8);
   }
-  pXVar4 = param_1->pNode;
+  pXVar4 = params->pNode;
   iVar13 = 0;
   uVar12 = 0;
   auVar19 = ZEXT1264(ZEXT812(0));
@@ -1105,8 +1111,8 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
   local_78[1] = &pXVar4->footTracePos1;
   local_78[2] = &pXVar4->footTracePos2;
   do {
-    bVar3 = param_1->pNode->bones[uVar12 * 3 + 5].boneIndex;
-    bVar9 = XAnimTurretParams::IsValid(param_1);
+    bVar3 = params->pNode->bones[uVar12 * 3 + 5].boneIndex;
+    bVar9 = XAnimTurretParams::IsValid(params);
     if (!bVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
@@ -1118,8 +1124,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
                          0x196,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
     }
     XAnimGetLocalBoneTransform
-              (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar3,&local_88,
-               &local_98);
+              (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar3,&local_88,&local_98);
     pdVar7 = DCONST_DVARBOOL_turret_deploy_never_folded;
     fVar15 = PIVOT_MOVED_THRESHOLD;
     uVar10 = 2;
@@ -1128,7 +1133,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
     }
     auVar5 = vminss_avx(ZEXT416((uint)(local_78[(int)uVar10]->v[2] -
                                       (local_98.v.m128_f32[2] +
-                                      (param_1->pNode->entityViewOffset).v[2]))),auVar19._0_16_);
+                                      (params->pNode->entityViewOffset).v[2]))),auVar19._0_16_);
     auVar19 = ZEXT1664(auVar5);
     if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -1137,7 +1142,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)param_1->pNode->curPoseAngles + (longlong)(int)uVar12 * 4 + -0x14) <
+    if (*(float *)((longlong)params->pNode->curPoseAngles + (longlong)(int)uVar12 * 4 + -0x14) <
         COS_INCLINED_ANGLE_THRESHOLD) {
       iVar13 = iVar13 + 1;
     }
@@ -1148,7 +1153,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
   fVar2 = local_78[2]->v[2];
   fVar18 = ABS(fVar14 - fVar2);
   fVar17 = ABS((fVar2 + fVar14) * 0.5 - fVar1);
-  fVar16 = ABS(fVar1 - (param_1->pNode->baseTracePos).v[2]);
+  fVar16 = ABS(fVar1 - (params->pNode->baseTracePos).v[2]);
   cVar11 = (ABS(ABS(fVar1 - fVar14) - fVar18) < 0.001) + (ABS(ABS(fVar1 - fVar2) - fVar18) < 0.001)
            + (ABS(ABS(fVar1 - fVar14) - ABS(fVar1 - fVar2)) < 0.001);
   if (((cVar11 == '\0') || (THRESHOLD_CONSIDERED_UNEVEN_SMALL < fVar18)) ||
@@ -1158,7 +1163,7 @@ void __cdecl XAnimTurret_InitPose(XAnimTurretParams *param_1)
   else {
     bVar9 = false;
   }
-  fVar1 = param_1->pNode->tgtPivotHeight;
+  fVar1 = params->pNode->tgtPivotHeight;
   fVar14 = ABS(fVar1);
   if ((fVar16 <= THRESHOLD_CONSIDERED_UNEVEN) || (BACK_FRONT_HEIGHTS_THRESHOLD <= fVar16)) {
     bVar8 = false;
@@ -1179,13 +1184,13 @@ LAB_141905e93:
     if (((pdVar7->current).enabled != false) ||
        (((((fVar14 <= fVar15 || (fVar1 <= auVar5._0_4_)) || (iVar13 != 0)) || ((bVar9 || (bVar6))))
         && (!bVar8)))) {
-      param_1->pNode->poseIndex = 0;
-      fVar15 = I_fclamp(auVar19._0_4_,param_1->pNode->tgtPivotHeight,0.0);
-      param_1->pNode->tgtBaseHeight = fVar15 * 0.75;
-      XAnimTurret_InitPseudoIkPose(param_1);
+      params->pNode->poseIndex = 0;
+      fVar15 = I_fclamp(auVar19._0_4_,params->pNode->tgtPivotHeight,0.0);
+      params->pNode->tgtBaseHeight = fVar15 * 0.75;
+      XAnimTurret_InitPseudoIkPose(params);
     }
     else {
-      param_1->pNode->poseIndex = 1;
+      params->pNode->poseIndex = 1;
     }
     return;
   }
@@ -1216,7 +1221,7 @@ LAB_141905e93:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *param_1)
+void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *params)
 
 {
   byte bVar1;
@@ -1233,32 +1238,32 @@ void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  XAnimTurret_GetBonePosition(param_1,param_1->pNode->bones[0].boneIndex,true,&local_68.xyz);
-  pXVar2 = param_1->pNode;
+  XAnimTurret_GetBonePosition(params,params->pNode->bones[0].boneIndex,true,&local_68.xyz);
+  pXVar2 = params->pNode;
   auVar5 = vminss_avx(ZEXT416((uint)(pXVar2->footTracePos1).v[2]),
                       ZEXT416((uint)(pXVar2->footTracePos0).v[2]));
   auVar5 = vminss_avx(auVar5,ZEXT416((uint)(pXVar2->footTracePos2).v[2]));
   auVar5 = vminss_avx(auVar5,ZEXT416((uint)pXVar2->playerZ));
   uVar4 = local_68.v[2];
   fVar3 = I_fclamp(auVar5._0_4_ - local_68.v[2],-42.0,0.0);
-  param_1->pNode->tgtPivotHeight = fVar3;
-  pXVar2 = param_1->pNode;
+  params->pNode->tgtPivotHeight = fVar3;
+  pXVar2 = params->pNode;
   if (pXVar2->poseIndex == 1) {
-    XAnimTurret_GetBonePosition(param_1,pXVar2->bones[7].boneIndex,true,&local_68.xyz);
-    if (param_1->pNode->poseIndex == 1) {
+    XAnimTurret_GetBonePosition(params,pXVar2->bones[7].boneIndex,true,&local_68.xyz);
+    if (params->pNode->poseIndex == 1) {
       fVar3 = ((float)uVar4 + offs) - local_68.v[2];
     }
     else {
       fVar3 = 0.0;
     }
-    param_1->pNode->tgtBaseHeight = fVar3;
-    fVar3 = I_fclamp(param_1->pNode->tgtBaseHeight,param_1->pNode->tgtPivotHeight,0.0);
-    param_1->pNode->tgtBaseHeight = fVar3;
-    pXVar2 = param_1->pNode;
+    params->pNode->tgtBaseHeight = fVar3;
+    fVar3 = I_fclamp(params->pNode->tgtBaseHeight,params->pNode->tgtPivotHeight,0.0);
+    params->pNode->tgtBaseHeight = fVar3;
+    pXVar2 = params->pNode;
   }
-  XAnimTurret_GetBoneTransformMatrix(param_1,pXVar2->bones[1].boneIndex,false,&local_58);
-  local_58._44_4_ = (float)local_58._44_4_ + param_1->pNode->curPivotHeight;
-  bVar1 = param_1->pNode->bones[1].boneIndex;
+  XAnimTurret_GetBoneTransformMatrix(params,pXVar2->bones[1].boneIndex,false,&local_58);
+  local_58._44_4_ = (float)local_58._44_4_ + params->pNode->curPivotHeight;
+  bVar1 = params->pNode->bones[1].boneIndex;
   auVar5._4_8_ = local_68._4_8_;
   auVar5._0_4_ = local_58._36_4_;
   auVar5._12_4_ = 0;
@@ -1266,11 +1271,11 @@ void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *param_1)
   local_68 = (vec4_t)vinsertps_avx(auVar5,ZEXT416((uint)local_58._44_4_),0x20);
   AxisToQuat((tmat33_t<vec3_t> *)&local_58,&local_68);
   XAnimSetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,
-             in_stack_ffffffffffffff78,in_stack_ffffffffffffff80,param_1->weightScale);
-  XAnimTurret_GetBoneTransformMatrix(param_1,param_1->pNode->bones[2].boneIndex,false,&local_58);
-  local_58._44_4_ = (float)local_58._44_4_ + param_1->pNode->curBaseHeight;
-  bVar1 = param_1->pNode->bones[2].boneIndex;
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,
+             in_stack_ffffffffffffff78,in_stack_ffffffffffffff80,params->weightScale);
+  XAnimTurret_GetBoneTransformMatrix(params,params->pNode->bones[2].boneIndex,false,&local_58);
+  local_58._44_4_ = (float)local_58._44_4_ + params->pNode->curBaseHeight;
+  bVar1 = params->pNode->bones[2].boneIndex;
   auVar6._4_8_ = local_68._4_8_;
   auVar6._0_4_ = local_58._36_4_;
   auVar6._12_4_ = 0;
@@ -1278,8 +1283,8 @@ void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *param_1)
   local_68 = (vec4_t)vinsertps_avx(auVar5,ZEXT416((uint)local_58._44_4_),0x20);
   AxisToQuat((tmat33_t<vec3_t> *)&local_58,&local_68);
   XAnimSetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,
-             in_stack_ffffffffffffff78,in_stack_ffffffffffffff80,param_1->weightScale);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,
+             in_stack_ffffffffffffff78,in_stack_ffffffffffffff80,params->weightScale);
   return;
 }
 
@@ -1305,25 +1310,25 @@ void __cdecl XAnimTurret_ComputePivotHeight(XAnimTurretParams *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimTurret_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,
-                float param_5,bool param_6,XAnimCalcBuffer *param_7)
+XAnimTurret_Calc(void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+                float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   XAnimTurret *pXVar4;
-  XAnimCalcAnimInfo *pXVar5;
-  DObj *pDVar6;
-  XAnimCalcBuffer *pXVar7;
-  float *pfVar8;
-  byte *pbVar9;
-  vec3_t *pvVar10;
-  longlong lVar11;
-  undefined1 auVar12 [16];
+  XAnimCalcAnimInfo *animCalcInfo_00;
+  DObj *obj_00;
+  XAnimCalcBuffer *buffer;
+  float *pfVar5;
+  byte *pbVar6;
+  vec3_t *angles;
+  longlong lVar7;
+  undefined1 auVar8 [16];
   undefined1 auStackY_218 [32];
-  __m128 *p_Var13;
-  __m128 *p_Var14;
+  __m128 *outModelQuat;
+  __m128 *outModelTranslation;
   longlong local_1d8;
   XAnimTurretParams local_1d0;
   undefined1 local_198 [16];
@@ -1345,43 +1350,44 @@ XAnimTurret_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_218;
-  if (param_2 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x2af,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                        0x2b0,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  local_1d0.bNormQuat = param_6;
-  local_1d0.weightScale = param_5;
-  local_1d0.destBuffer = param_7;
-  local_1d0.pNode = param_1;
-  local_1d0.animCalcInfo = param_2;
-  local_1d0.obj = param_3;
-  local_1d0.animInfo = param_4;
+  local_1d0.bNormQuat = bNormQuat;
+  local_1d0.weightScale = weightScale;
+  local_1d0.destBuffer = destBuffer;
+  local_1d0.pNode = nodeData;
+  local_1d0.animCalcInfo = animCalcInfo;
+  local_1d0.obj = obj;
+  local_1d0.animInfo = animInfo;
   XAnimTurret_PreCalc(&local_1d0,&local_c0);
   local_1d8 = 9;
-  pbVar9 = (byte *)((longlong)param_1 + 0x9c);
-  pvVar10 = (vec3_t *)((longlong)param_1 + 0x2e0);
+  pbVar6 = (byte *)((longlong)nodeData + 0x9c);
+  angles = (vec3_t *)((longlong)nodeData + 0x2e0);
   do {
-    if ((((param_1 == (void *)0x0) || (param_2 == (XAnimCalcAnimInfo *)0x0)) ||
-        (param_3 == (DObj *)0x0)) || (param_7 == (XAnimCalcBuffer *)0x0)) {
+    if ((((nodeData == (void *)0x0) || (animCalcInfo == (XAnimCalcAnimInfo *)0x0)) ||
+        (obj == (DObj *)0x0)) || (destBuffer == (XAnimCalcBuffer *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                          0x1a4,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
     }
-    if (0xfd < *pbVar9) {
+    if (0xfd < *pbVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                          0x1a5,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
     }
-    p_Var14 = &local_188;
-    p_Var13 = &local_f8;
+    outModelTranslation = &local_188;
+    outModelQuat = &local_f8;
     XAnimGetLocalBoneTransform
-              (param_2,param_3,param_7,(uint)*pbVar9,(float4 *)p_Var13,(float4 *)p_Var14);
+              (animCalcInfo,obj,destBuffer,(uint)*pbVar6,(float4 *)outModelQuat,
+               (float4 *)outModelTranslation);
     auVar2._8_8_ = local_188.m128_u64[1];
     auVar2._0_8_ = local_188.m128_u64[0];
     local_134 = (undefined4)local_188.m128_u64[0];
@@ -1394,70 +1400,71 @@ XAnimTurret_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
     local_104 = local_134;
     local_fc = local_12c;
     local_100 = local_130;
-    AnglesToAxis(pvVar10,&local_a0);
+    AnglesToAxis(angles,&local_a0);
     MatrixMultiply(&local_a0,&local_158,&local_128);
-    bVar1 = *pbVar9;
-    auVar12._4_8_ = local_198._4_8_;
-    auVar12._0_4_ = local_104;
-    auVar12._12_4_ = 0;
-    auVar2 = vinsertps_avx(auVar12,ZEXT416(local_100),0x10);
+    bVar1 = *pbVar6;
+    auVar8._4_8_ = local_198._4_8_;
+    auVar8._0_4_ = local_104;
+    auVar8._12_4_ = 0;
+    auVar2 = vinsertps_avx(auVar8,ZEXT416(local_100),0x10);
     local_198 = vinsertps_avx(auVar2,ZEXT416(local_fc),0x20);
     AxisToQuat(&local_128,(vec4_t *)&local_168);
     XAnimSetLocalBoneTransform
-              (param_2,param_3,param_7,(uint)bVar1,(float4 *)p_Var13,(float4 *)p_Var14,param_5);
-    pvVar10 = pvVar10 + 1;
-    pbVar9 = pbVar9 + 0x34;
+              (animCalcInfo,obj,destBuffer,(uint)bVar1,(float4 *)outModelQuat,
+               (float4 *)outModelTranslation,weightScale);
+    angles = angles + 1;
+    pbVar6 = pbVar6 + 0x34;
     local_1d8 = local_1d8 + -1;
   } while (local_1d8 != 0);
   XAnimTurret_ComputePivotHeight(&local_1d0);
-  if (*(char *)((longlong)param_1 + 0x41d) == '\x01') {
+  if (*(char *)((longlong)nodeData + 0x41d) == '\x01') {
     XAnimTurret_InitPose(&local_1d0);
-    *(undefined1 *)((longlong)param_1 + 0x41d) = 2;
+    *(undefined1 *)((longlong)nodeData + 0x41d) = 2;
   }
-  pXVar7 = local_1d0.destBuffer;
-  pDVar6 = local_1d0.obj;
-  pXVar5 = local_1d0.animCalcInfo;
+  buffer = local_1d0.destBuffer;
+  obj_00 = local_1d0.obj;
+  animCalcInfo_00 = local_1d0.animCalcInfo;
   pXVar4 = local_1d0.pNode;
-  pfVar8 = (float *)((longlong)param_1 + 0x30);
-  lVar11 = 0xc;
+  pfVar5 = (float *)((longlong)nodeData + 0x30);
+  lVar7 = 0xc;
   do {
-    if (((pXVar4 == (XAnimTurret *)0x0) || (pXVar5 == (XAnimCalcAnimInfo *)0x0)) ||
-       ((pDVar6 == (DObj *)0x0 || (pXVar7 == (XAnimCalcBuffer *)0x0)))) {
+    if (((pXVar4 == (XAnimTurret *)0x0) || (animCalcInfo_00 == (XAnimCalcAnimInfo *)0x0)) ||
+       ((obj_00 == (DObj *)0x0 || (buffer == (XAnimCalcBuffer *)0x0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                          0x1a4,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
     }
-    if (0xfd < *(byte *)(pfVar8 + -0xc)) {
+    if (0xfd < *(byte *)(pfVar5 + -0xc)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_turret.cpp",
                          0x1a5,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
     }
     XAnimGetLocalBoneTransform
-              (pXVar5,pDVar6,pXVar7,(uint)*(byte *)(pfVar8 + -0xc),(float4 *)&local_168,
+              (animCalcInfo_00,obj_00,buffer,(uint)*(byte *)(pfVar5 + -0xc),(float4 *)&local_168,
                (float4 *)&local_178);
     auVar3._8_8_ = local_178.m128_u64[1];
     auVar3._0_8_ = local_178.m128_u64[0];
-    pfVar8[-2] = (float)local_178.m128_u64[0];
+    pfVar5[-2] = (float)local_178.m128_u64[0];
     local_188.m128_u64[0] = local_168.m128_u64[0];
     local_188.m128_u64[1] = local_168.m128_u64[1];
     auVar2 = vshufps_avx(auVar3,auVar3,0x55);
-    pfVar8[-1] = auVar2._0_4_;
-    auVar12 = vshufps_avx(auVar3,auVar3,0xaa);
-    *pfVar8 = auVar12._0_4_;
-    pfVar8[-2] = (float)local_178.m128_u64[0] + (pXVar4->entityViewOffset).v[0];
-    pfVar8[-1] = auVar2._0_4_ + (pXVar4->entityViewOffset).v[1];
-    *pfVar8 = auVar12._0_4_ + (pXVar4->entityViewOffset).v[2];
+    pfVar5[-1] = auVar2._0_4_;
+    auVar8 = vshufps_avx(auVar3,auVar3,0xaa);
+    *pfVar5 = auVar8._0_4_;
+    pfVar5[-2] = (float)local_178.m128_u64[0] + (pXVar4->entityViewOffset).v[0];
+    pfVar5[-1] = auVar2._0_4_ + (pXVar4->entityViewOffset).v[1];
+    *pfVar5 = auVar8._0_4_ + (pXVar4->entityViewOffset).v[2];
     QuatToAxis((vec4_t *)&local_188,&local_e8);
-    MatrixCopy33(&local_e8,(tmat33_t<vec3_t> *)(pfVar8 + -0xb));
-    pfVar8 = pfVar8 + 0xd;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
-  if (((pXVar4 != (XAnimTurret *)0x0) && (pXVar5 != (XAnimCalcAnimInfo *)0x0)) &&
-     ((pDVar6 != (DObj *)0x0 && (pXVar7 != (XAnimCalcBuffer *)0x0)))) {
+    MatrixCopy33(&local_e8,(tmat33_t<vec3_t> *)(pfVar5 + -0xb));
+    pfVar5 = pfVar5 + 0xd;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  if (((pXVar4 != (XAnimTurret *)0x0) && (animCalcInfo_00 != (XAnimCalcAnimInfo *)0x0)) &&
+     ((obj_00 != (DObj *)0x0 && (buffer != (XAnimCalcBuffer *)0x0)))) {
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               pXVar5->partBits,
+               animCalcInfo_00->partBits,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
                &local_c0);
     return;
@@ -1470,66 +1477,66 @@ XAnimTurret_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
 
 // 141904900  XAnimTurret_Read  (xanim/nodes/xanimnode_turret.cpp:732)
 
-void __cdecl XAnimTurret_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimTurret_Read(void *nodeData,MemoryFile *memFile)
 
 {
   float fVar1;
   undefined4 local_res8 [2];
   
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x270) = local_res8[0];
-  MemFile_ReadData(param_2,0x270,param_1);
-  MemFile_ReadData(param_2,0x90,(void *)((longlong)param_1 + 700));
-  MemFile_ReadData(param_2,0x90,(void *)((longlong)param_1 + 0x34c));
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x3dc) = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3e0) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3e4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 1000) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3ec) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3f0) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3f4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3f8) = fVar1;
-  MemFile_ReadData(param_2,0x20,(void *)((longlong)param_1 + 0x3fc));
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x41c) = (undefined1)local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x41d) = (undefined1)local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x270) = local_res8[0];
+  MemFile_ReadData(memFile,0x270,nodeData);
+  MemFile_ReadData(memFile,0x90,(void *)((longlong)nodeData + 700));
+  MemFile_ReadData(memFile,0x90,(void *)((longlong)nodeData + 0x34c));
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x3dc) = local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3e0) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3e4) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 1000) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3ec) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3f0) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3f4) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3f8) = fVar1;
+  MemFile_ReadData(memFile,0x20,(void *)((longlong)nodeData + 0x3fc));
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x41c) = (undefined1)local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x41d) = (undefined1)local_res8[0];
   return;
 }
 
 
 // 141904AA0  XAnimTurret_Write  (xanim/nodes/xanimnode_turret.cpp:753)
 
-void __cdecl XAnimTurret_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimTurret_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [2];
   
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x270);
-  MemFile_WriteData(param_2,4,local_res8);
-  MemFile_WriteData(param_2,0x270,param_1);
-  MemFile_WriteData(param_2,0x90,(void *)((longlong)param_1 + 700));
-  MemFile_WriteData(param_2,0x90,(void *)((longlong)param_1 + 0x34c));
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x3dc);
-  MemFile_WriteData(param_2,4,local_res8);
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 0x3e0));
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 0x3e4));
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 1000));
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 0x3ec));
-  MemFile_WriteData(param_2,0xc,(void *)((longlong)param_1 + 0x3f0));
-  MemFile_WriteData(param_2,0x20,(void *)((longlong)param_1 + 0x3fc));
-  local_res8[0]._0_1_ = *(undefined1 *)((longlong)param_1 + 0x41c);
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)param_1 + 0x41d));
-  MemFile_WriteData(param_2,1,local_res8);
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x270);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0x270,nodeData);
+  MemFile_WriteData(memFile,0x90,(void *)((longlong)nodeData + 700));
+  MemFile_WriteData(memFile,0x90,(void *)((longlong)nodeData + 0x34c));
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x3dc);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 0x3e0));
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 0x3e4));
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 1000));
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 0x3ec));
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)nodeData + 0x3f0));
+  MemFile_WriteData(memFile,0x20,(void *)((longlong)nodeData + 0x3fc));
+  local_res8[0]._0_1_ = *(undefined1 *)((longlong)nodeData + 0x41c);
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)nodeData + 0x41d));
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -1539,7 +1546,7 @@ void __cdecl XAnimTurret_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimTurret_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimTurret_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -1555,60 +1562,59 @@ bool __cdecl XAnimTurret_PostParse(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
 void __cdecl
-XAnimTurret_Debug(void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,
-                 int *param_6)
+XAnimTurret_Debug(void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
-  char *pcVar1;
-  uint uVar2;
-  float *pfVar3;
-  vec3_t *pvVar4;
-  longlong lVar5;
-  undefined **ppuVar6;
-  char **ppcVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  char *text;
+  uint uVar1;
+  float *pfVar2;
+  vec3_t *center;
+  longlong lVar3;
+  undefined **ppuVar4;
+  char **ppcVar5;
+  float fVar6;
+  float scale;
+  float radius;
   undefined1 auStackY_b8 [32];
   vec3_t local_70;
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
-  fVar10 = 0.7;
-  fVar8 = 10.0;
-  fVar9 = 0.15;
-  ppcVar7 = s_tagLabelNames;
-  lVar5 = 0xc;
-  pvVar4 = (vec3_t *)((longlong)param_1 + 0x28);
+  radius = 0.7;
+  fVar6 = 10.0;
+  scale = 0.15;
+  ppcVar5 = s_tagLabelNames;
+  lVar3 = 0xc;
+  center = (vec3_t *)((longlong)nodeData + 0x28);
   do {
-    pcVar1 = *ppcVar7;
-    CG_DebugSphere(pvVar4,fVar10,&colorYellow,0,0);
-    uVar2 = 0;
-    ppuVar6 = &PTR_colorRed_147f8ea20;
-    pfVar3 = (float *)((longlong)pvVar4 + -0x1c);
+    text = *ppcVar5;
+    CG_DebugSphere(center,radius,&colorYellow,0,0);
+    uVar1 = 0;
+    ppuVar4 = &PTR_colorRed_147f8ea20;
+    pfVar2 = (float *)((longlong)center + -0x1c);
     do {
-      if (3 < uVar2) {
+      if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x155,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      local_70.v[0] = fVar8 * pfVar3[-2] + pvVar4->v[0];
-      local_70.v[1] = fVar8 * pfVar3[-1] + pvVar4->v[1];
-      local_70.v[2] = fVar8 * *pfVar3 + pvVar4->v[2];
-      CG_DebugLine(pvVar4,&local_70,(vec4_t *)*ppuVar6,0,0);
-      uVar2 = uVar2 + 1;
-      pfVar3 = pfVar3 + 3;
-      ppuVar6 = ppuVar6 + 1;
-    } while ((int)uVar2 < 3);
-    if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
-      CL_AddDebugString(pvVar4,&colorWhiteFaded,fVar9,pcVar1,0,0);
+      local_70.v[0] = fVar6 * pfVar2[-2] + center->v[0];
+      local_70.v[1] = fVar6 * pfVar2[-1] + center->v[1];
+      local_70.v[2] = fVar6 * *pfVar2 + center->v[2];
+      CG_DebugLine(center,&local_70,(vec4_t *)*ppuVar4,0,0);
+      uVar1 = uVar1 + 1;
+      pfVar2 = pfVar2 + 3;
+      ppuVar4 = ppuVar4 + 1;
+    } while ((int)uVar1 < 3);
+    if ((text != (char *)0x0) && (*text != '\0')) {
+      CL_AddDebugString(center,&colorWhiteFaded,scale,text,0,0);
     }
-    ppcVar7 = ppcVar7 + 1;
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 0x34);
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    ppcVar5 = ppcVar5 + 1;
+    center = (vec3_t *)((longlong)center + 0x34);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 

@@ -13,12 +13,12 @@ void __thiscall bdObjectStoreRequestBase::~bdObjectStoreRequestBase(bdObjectStor
 // 143695520  setEnvironment  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorerequestbase.cpp:139)
 
 void __thiscall
-bdObjectStoreRequestBase::setEnvironment(bdObjectStoreRequestBase *this,bdEnvironment param_1)
+bdObjectStoreRequestBase::setEnvironment(bdObjectStoreRequestBase *this,bdEnvironment environment)
 
 {
   undefined3 in_register_00000011;
   
-  this->m_environment = param_1;
+  this->m_environment = environment;
   this->field_0x9 = (char)in_register_00000011;
   this->_padding_ = (short)((uint3)in_register_00000011 >> 8);
   return;
@@ -52,23 +52,23 @@ void __thiscall bdObjectStoreRequestBase::reset(bdObjectStoreRequestBase *this)
 
 // 143695470  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorerequestbase.cpp:149)
 
-void __thiscall bdObjectStoreRequestBase::setContext(bdObjectStoreRequestBase *this,char *param_1)
+void __thiscall bdObjectStoreRequestBase::setContext(bdObjectStoreRequestBase *this,char *context)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   
-  pvVar1 = memchr(param_1,0,0x10);
+  pvVar1 = memchr(context,0,0x10);
   uVar2 = 0x10;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_1;
+    uVar2 = (longlong)pvVar1 - (longlong)context;
   }
   bdHandleAssert(uVar2 < 0x10,
                  "(bdStrnlen(context, BD_MAX_CONTEXT_NAME_LENGTH) < BD_MAX_CONTEXT_NAME_LENGTH)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorerequestbase.cpp"
                  ,"bdObjectStoreRequestBase::setContext",0x97,
                  "Context is too long. Max length is %d");
-  bdStrlcpy(this->m_context,param_1,0x10);
+  bdStrlcpy(this->m_context,context,0x10);
   return;
 }
 
@@ -81,35 +81,35 @@ void __thiscall bdObjectStoreRequestBase::setContext(bdObjectStoreRequestBase *t
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserObjectURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,bool param_7,bool param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *owner,char *objectName,
+          char *client,char *context,bool orchestration,bool requestValidationToken)
 
 {
-  ulonglong uVar1;
-  uint uVar2;
-  char *pcVar3;
+  ulonglong maxlen;
+  uint uVar1;
+  char *format;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_7) {
-    if (param_8) {
+  maxlen = (ulonglong)urlSize;
+  if (orchestration) {
+    if (requestValidationToken) {
       getBaseUrl(this);
-      uVar2 = bdSnprintf(param_1,uVar1,BD_OBJECTSTORE_V2_USER_OBJECT_PATH_WITH_EXTRA);
-      return uVar2;
+      uVar1 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_USER_OBJECT_PATH_WITH_EXTRA);
+      return uVar1;
     }
     getBaseUrl(this);
-    pcVar3 = BD_OBJECTSTORE_V2_USER_OBJECT_PATH;
+    format = BD_OBJECTSTORE_V2_USER_OBJECT_PATH;
   }
   else {
-    if (param_8) {
+    if (requestValidationToken) {
       getBaseUrl(this);
-      uVar2 = bdSnprintf(param_1,uVar1,BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH_WITH_EXTRA);
-      return uVar2;
+      uVar1 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH_WITH_EXTRA);
+      return uVar1;
     }
     getBaseUrl(this);
-    pcVar3 = BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH;
+    format = BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH;
   }
-  uVar2 = bdSnprintf(param_1,uVar1,pcVar3);
-  return uVar2;
+  uVar1 = bdSnprintf(url,maxlen,format);
+  return uVar1;
 }
 
 
@@ -119,21 +119,20 @@ bdObjectStoreRequestBase::buildUserObjectURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserObjectURLWithExpand
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,char *param_7,bool param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *owner,char *objectName,
+          char *client,char *context,char *expand,bool includeTags)
 
 {
   uint uVar1;
   
-  if (param_8) {
+  if (includeTags) {
     getBaseUrl(this);
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_V2_USER_OBJECT_PATH_WITH_EXPAND_WITH_EXTRA);
     return uVar1;
   }
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH_WITH_EXPAND)
-  ;
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_V2_USER_OBJECT_CORE_PATH_WITH_EXPAND);
   return uVar1;
 }
 
@@ -143,13 +142,13 @@ bdObjectStoreRequestBase::buildUserObjectURLWithExpand
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserUploadSessionURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_UPLOAD_SESSION_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_UPLOAD_SESSION_CORE_PATH);
   return uVar1;
 }
 
@@ -159,13 +158,13 @@ bdObjectStoreRequestBase::buildUserUploadSessionURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildCreateUploadSessionsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_CREATE_UPLOAD_SESSIONS_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_CREATE_UPLOAD_SESSIONS_CORE_PATH);
   return uVar1;
 }
 
@@ -176,19 +175,19 @@ bdObjectStoreRequestBase::buildCreateUploadSessionsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildCompleteUploadSessionURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,bool param_6)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *sessionID,char *client,
+          char *context,bool orchestration)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *format;
   
   getBaseUrl(this);
-  pcVar2 = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSION_CORE_PATH;
-  if (param_6) {
-    pcVar2 = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSION_PATH;
+  format = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSION_CORE_PATH;
+  if (orchestration) {
+    format = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSION_PATH;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,pcVar2);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,format);
   return uVar1;
 }
 
@@ -199,19 +198,19 @@ bdObjectStoreRequestBase::buildCompleteUploadSessionURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildCompleteUploadSessionsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          bool param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          bool orchestration)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *format;
   
   getBaseUrl(this);
-  pcVar2 = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSIONS_CORE_PATH;
-  if (param_5) {
-    pcVar2 = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSIONS_PATH;
+  format = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSIONS_CORE_PATH;
+  if (orchestration) {
+    format = BD_OBJECTSTORE_COMPLETE_UPLOAD_SESSIONS_PATH;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,pcVar2);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,format);
   return uVar1;
 }
 
@@ -228,16 +227,16 @@ bdObjectStoreRequestBase::buildCompleteUploadSessionsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListUserObjectsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5,uint param_6,bool param_7)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *owner,
+          char *client,char *context,uint limit,bool includeTags)
 
 {
   undefined8 uVar1;
   char *pcVar2;
   bool bVar3;
   uint uVar4;
-  bdUserAccountID *pbVar5;
-  ulonglong uVar6;
+  bdUserAccountID *other;
+  ulonglong maxlen;
   undefined1 auStack_108 [32];
   char *local_e8;
   char *local_e0;
@@ -251,49 +250,49 @@ bdObjectStoreRequestBase::buildListUserObjectsURL
   
   local_b8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_108;
-  uVar6 = (ulonglong)param_2;
-  pbVar5 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
-  bVar3 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar5);
+  maxlen = (ulonglong)urlSize;
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
+  bVar3 = bdUserAccountID::operator==((bdUserAccountID *)owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   pcVar2 = BD_OBJECTSTORE_EXTRA_TAGS_STR;
   if (bVar3) {
-    if (param_7) {
+    if (includeTags) {
       getBaseUrl(this);
       local_d0 = pcVar2;
-      local_d8 = (char *)CONCAT44(local_d8._4_4_,param_6);
-      local_e0 = param_5;
-      local_e8 = param_4;
-      uVar4 = bdSnprintf(param_1,uVar6,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_ME_PATH_WITH_EXTRA);
+      local_d8 = (char *)CONCAT44(local_d8._4_4_,limit);
+      local_e0 = context;
+      local_e8 = client;
+      uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_ME_PATH_WITH_EXTRA);
     }
     else {
       getBaseUrl(this);
-      local_d8 = (char *)CONCAT44(local_d8._4_4_,param_6);
-      local_e0 = param_5;
-      local_e8 = param_4;
-      uVar4 = bdSnprintf(param_1,uVar6,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_ME_CORE_PATH);
+      local_d8 = (char *)CONCAT44(local_d8._4_4_,limit);
+      local_e0 = context;
+      local_e8 = client;
+      uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_ME_CORE_PATH);
     }
   }
-  else if (param_7) {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+  else if (includeTags) {
+    uVar1 = *(undefined8 *)&owner->field_0x30;
     getBaseUrl(this);
-    local_e8 = &param_3->field_0x20;
+    local_e8 = &owner->field_0x20;
     local_c0 = pcVar2;
-    local_c8 = param_6;
-    local_d0 = param_5;
-    local_d8 = param_4;
+    local_c8 = limit;
+    local_d0 = context;
+    local_d8 = client;
     local_e0 = (char *)uVar1;
-    uVar4 = bdSnprintf(param_1,uVar6,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_PATH_WITH_EXTRA);
+    uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_PATH_WITH_EXTRA);
   }
   else {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+    uVar1 = *(undefined8 *)&owner->field_0x30;
     getBaseUrl(this);
-    local_e8 = &param_3->field_0x20;
-    local_c8 = param_6;
-    local_d0 = param_5;
-    local_d8 = param_4;
+    local_e8 = &owner->field_0x20;
+    local_c8 = limit;
+    local_d0 = context;
+    local_d8 = client;
     local_e0 = (char *)uVar1;
-    uVar4 = bdSnprintf(param_1,uVar6,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_CORE_PATH);
+    uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_CORE_PATH);
   }
   return uVar4;
 }
@@ -311,16 +310,16 @@ bdObjectStoreRequestBase::buildListUserObjectsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListUserObjectsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5,uint param_6,char *param_7,bool param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *owner,
+          char *client,char *context,uint limit,char *pageToken,bool includeTags)
 
 {
   undefined8 uVar1;
   char *pcVar2;
   bool bVar3;
   uint uVar4;
-  bdUserAccountID *pbVar5;
-  ulonglong uVar6;
+  bdUserAccountID *other;
+  ulonglong maxlen;
   undefined1 auStack_118 [32];
   char *local_f8;
   char *local_f0;
@@ -336,57 +335,57 @@ bdObjectStoreRequestBase::buildListUserObjectsURL
   
   local_b0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_118;
-  uVar6 = (ulonglong)param_2;
-  local_b8 = param_3;
-  pbVar5 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
-  bVar3 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar5);
+  maxlen = (ulonglong)urlSize;
+  local_b8 = owner;
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
+  bVar3 = bdUserAccountID::operator==((bdUserAccountID *)owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   pcVar2 = BD_OBJECTSTORE_EXTRA_TAGS_STR;
   if (bVar3) {
-    if (param_8) {
+    if (includeTags) {
       getBaseUrl(this);
       local_d8 = pcVar2;
-      local_e0 = param_7;
-      local_e8 = (char *)CONCAT44(local_e8._4_4_,param_6);
-      local_f0 = param_5;
-      local_f8 = param_4;
-      uVar4 = bdSnprintf(param_1,uVar6,
+      local_e0 = pageToken;
+      local_e8 = (char *)CONCAT44(local_e8._4_4_,limit);
+      local_f0 = context;
+      local_f8 = client;
+      uVar4 = bdSnprintf(url,maxlen,
                          BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_ME_PATH_WITH_EXTRA);
     }
     else {
       getBaseUrl(this);
-      local_e0 = param_7;
-      local_e8 = (char *)CONCAT44(local_e8._4_4_,param_6);
-      local_f0 = param_5;
-      local_f8 = param_4;
-      uVar4 = bdSnprintf(param_1,uVar6,
-                         BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_ME_CORE_PATH);
+      local_e0 = pageToken;
+      local_e8 = (char *)CONCAT44(local_e8._4_4_,limit);
+      local_f0 = context;
+      local_f8 = client;
+      uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_ME_CORE_PATH
+                        );
     }
   }
-  else if (param_8) {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+  else if (includeTags) {
+    uVar1 = *(undefined8 *)&owner->field_0x30;
     getBaseUrl(this);
     local_f8 = &local_b8->field_0x20;
     local_c8 = pcVar2;
-    local_d0 = param_7;
-    local_d8 = (char *)CONCAT44(local_d8._4_4_,param_6);
-    local_e0 = param_5;
-    local_e8 = param_4;
+    local_d0 = pageToken;
+    local_d8 = (char *)CONCAT44(local_d8._4_4_,limit);
+    local_e0 = context;
+    local_e8 = client;
     local_f0 = (char *)uVar1;
-    uVar4 = bdSnprintf(param_1,uVar6,
+    uVar4 = bdSnprintf(url,maxlen,
                        BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_PATH_WITH_EXTRA);
   }
   else {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+    uVar1 = *(undefined8 *)&owner->field_0x30;
     getBaseUrl(this);
-    local_f8 = &param_3->field_0x20;
-    local_d0 = param_7;
-    local_d8 = (char *)CONCAT44(local_d8._4_4_,param_6);
-    local_e0 = param_5;
-    local_e8 = param_4;
+    local_f8 = &owner->field_0x20;
+    local_d0 = pageToken;
+    local_d8 = (char *)CONCAT44(local_d8._4_4_,limit);
+    local_e0 = context;
+    local_e8 = client;
     local_f0 = (char *)uVar1;
-    uVar4 = bdSnprintf(param_1,uVar6,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_CORE_PATH);
+    uVar4 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_WITH_PAGE_TOKEN_CORE_PATH);
   }
   return uVar4;
 }
@@ -397,14 +396,14 @@ bdObjectStoreRequestBase::buildListUserObjectsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserSummaryObjectURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *owner,char *objectName,
+          char *client,char *context)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_OBJECT_SUMMARY_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_OBJECT_SUMMARY_CORE_PATH);
   return uVar1;
 }
 
@@ -415,20 +414,19 @@ bdObjectStoreRequestBase::buildUserSummaryObjectURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserSummaryObjectMetadataURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,char *param_7)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *owner,char *objectName,
+          char *client,char *context,char *extra)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  if (param_7 != (char *)0x0) {
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  if (extra != (char *)0x0) {
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_USER_OBJECT_SUMMARY_METADATA_CORE_PATH_WITH_EXTRA);
     return uVar1;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
-                     BD_OBJECTSTORE_USER_OBJECT_SUMMARY_METADATA_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_OBJECT_SUMMARY_METADATA_CORE_PATH);
   return uVar1;
 }
 
@@ -439,19 +437,19 @@ bdObjectStoreRequestBase::buildUserSummaryObjectMetadataURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildVectorizedUserSummaryObjectMetadataURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          char *extra)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  if (param_5 != (char *)0x0) {
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  if (extra != (char *)0x0) {
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_VECTORIZED_USER_SUMMARY_OBJECT_METADATA_CORE_PATH_WITH_EXTRA);
     return uVar1;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                      BD_OBJECTSTORE_VECTORIZED_USER_SUMMARY_OBJECT_METADATA_CORE_PATH);
   return uVar1;
 }
@@ -463,19 +461,19 @@ bdObjectStoreRequestBase::buildVectorizedUserSummaryObjectMetadataURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserObjectMetadataURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,char *param_7)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *owner,char *objectName,
+          char *client,char *context,char *extra)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  if (param_7 != (char *)0x0) {
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  if (extra != (char *)0x0) {
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_USER_OBJECT_METADATA_CORE_PATH_WITH_EXTRA);
     return uVar1;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_OBJECT_METADATA_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_OBJECT_METADATA_CORE_PATH);
   return uVar1;
 }
 
@@ -486,19 +484,19 @@ bdObjectStoreRequestBase::buildUserObjectMetadataURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildPublisherObjectMetadataURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,char *param_7)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *publisher,char *objectName,
+          char *client,char *context,char *extra)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  if (param_7 != (char *)0x0) {
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  if (extra != (char *)0x0) {
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_PUBLISHER_OBJECT_METADATA_CORE_PATH_WITH_EXTRA);
     return uVar1;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_PUBLISHER_OBJECT_METADATA_CORE_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_PUBLISHER_OBJECT_METADATA_CORE_PATH);
   return uVar1;
 }
 
@@ -509,19 +507,19 @@ bdObjectStoreRequestBase::buildPublisherObjectMetadataURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildVectorizedPublisherObjectMetadataURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          char *extra)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  if (param_5 != (char *)0x0) {
-    uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  if (extra != (char *)0x0) {
+    uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                        BD_OBJECTSTORE_VECTORIZED_PUBLISHER_OBJECT_METADATA_CORE_PATH_WITH_EXTRA);
     return uVar1;
   }
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                      BD_OBJECTSTORE_VECTORIZED_PUBLISHER_OBJECT_METADATA_CORE_PATH);
   return uVar1;
 }
@@ -532,14 +530,14 @@ bdObjectStoreRequestBase::buildVectorizedPublisherObjectMetadataURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,uint param_7)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *publisher,char *client,
+          char *context,char *category,uint limit)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                      BD_OBJECTSTORE_LIST_PUBLISHER_OBJECTS_BY_CATEGORY_CORE_PATH);
   return uVar1;
 }
@@ -550,14 +548,14 @@ bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,uint param_7,char *param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *publisher,char *client,
+          char *context,char *category,uint limit,char *pageToken)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                      BD_OBJECTSTORE_LIST_PUBLISHER_OBJECTS_BY_CATEGORY_WITH_PAGE_TOKEN_CORE_PATH);
   return uVar1;
 }
@@ -576,8 +574,9 @@ bdObjectStoreRequestBase::buildListPublisherObjectsByCategory
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListUserObjectsByCategory
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5,char *param_6,uint param_7,bool param_8,bool param_9)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *owner,
+          char *client,char *context,char *category,uint limit,bool includeTags,
+          bool includeStatistics)
 
 {
   char *pcVar1;
@@ -586,8 +585,8 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
   ulonglong uVar4;
   ulonglong uVar5;
   ulong64 uVar6;
-  bdUserAccountID *pbVar7;
-  size_t sVar8;
+  bdUserAccountID *other;
+  size_t sVar7;
   undefined1 auStackY_148 [32];
   undefined1 local_a8 [80];
   char local_58 [16];
@@ -595,7 +594,7 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
   
   pcVar1 = BD_OBJECTSTORE_EXTRA_TAGS_STR;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_8) {
+  if (includeTags) {
     bdHandleAssert(BD_OBJECTSTORE_EXTRA_TAGS_STR != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -603,13 +602,13 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
     do {
       uVar4 = uVar4 + 1;
     } while (pcVar1[uVar4] != '\0');
-    sVar8 = 10;
+    sVar7 = 10;
     if (uVar4 < 10) {
-      sVar8 = uVar4;
+      sVar7 = uVar4;
     }
-    memcpy(local_58,pcVar1,sVar8);
-    local_58[sVar8] = '\0';
-    if (param_9) {
+    memcpy(local_58,pcVar1,sVar7);
+    local_58[sVar7] = '\0';
+    if (includeStatistics) {
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -625,12 +624,12 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
         if ((-uVar4 != -0xb) && (pcVar1 != (char *)0x0)) {
           uVar4 = -uVar4 + 10;
-          sVar8 = 1;
+          sVar7 = 1;
           if (uVar4 < 2) {
-            sVar8 = uVar4;
+            sVar7 = uVar4;
           }
-          memcpy(pcVar1,&s__,sVar8);
-          pcVar1[sVar8] = '\0';
+          memcpy(pcVar1,&s__,sVar7);
+          pcVar1[sVar7] = '\0';
         }
       }
       else {
@@ -657,7 +656,7 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
       }
     }
   }
-  else if (param_9) {
+  else if (includeStatistics) {
     uVar6 = bdStrlen(BD_OBJECTSTORE_EXTRA_STATISTICS_STR);
     pcVar1 = BD_OBJECTSTORE_EXTRA_STATISTICS_STR;
     bdHandleAssert(BD_OBJECTSTORE_EXTRA_STATISTICS_STR != (char *)0x0,"s != BD_NULL",
@@ -675,31 +674,29 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
       local_58[uVar4] = '\0';
     }
   }
-  uVar4 = (ulonglong)param_2;
-  pbVar7 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar7);
+  uVar4 = (ulonglong)urlSize;
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar2) {
-    if ((param_8) || (param_9)) {
+    if ((includeTags) || (includeStatistics)) {
       getBaseUrl(this);
-      uVar3 = bdSnprintf(param_1,uVar4,
+      uVar3 = bdSnprintf(url,uVar4,
                          BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_ME_PATH_WITH_EXTRA);
     }
     else {
       getBaseUrl(this);
-      uVar3 = bdSnprintf(param_1,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_ME_CORE_PATH)
-      ;
+      uVar3 = bdSnprintf(url,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_ME_CORE_PATH);
     }
   }
-  else if ((param_8) || (param_9)) {
+  else if ((includeTags) || (includeStatistics)) {
     getBaseUrl(this);
-    uVar3 = bdSnprintf(param_1,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_PATH_WITH_EXTRA
-                      );
+    uVar3 = bdSnprintf(url,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_PATH_WITH_EXTRA);
   }
   else {
     getBaseUrl(this);
-    uVar3 = bdSnprintf(param_1,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_CORE_PATH);
+    uVar3 = bdSnprintf(url,uVar4,BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_CORE_PATH);
   }
   return uVar3;
 }
@@ -718,9 +715,9 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
 
 uint __thiscall
 bdObjectStoreRequestBase::buildListUserObjectsByCategory
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5,char *param_6,uint param_7,char *param_8,bool param_9,
-          bool param_10)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *owner,
+          char *client,char *context,char *category,uint limit,char *pageToken,bool includeTags,
+          bool includeStatistics)
 
 {
   char *pcVar1;
@@ -729,8 +726,8 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
   ulonglong uVar4;
   ulonglong uVar5;
   ulong64 uVar6;
-  bdUserAccountID *pbVar7;
-  size_t sVar8;
+  bdUserAccountID *other;
+  size_t sVar7;
   undefined1 auStackY_148 [32];
   undefined1 local_a8 [80];
   char local_58 [16];
@@ -738,7 +735,7 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
   
   pcVar1 = BD_OBJECTSTORE_EXTRA_TAGS_STR;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_9) {
+  if (includeTags) {
     bdHandleAssert(BD_OBJECTSTORE_EXTRA_TAGS_STR != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -746,13 +743,13 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
     do {
       uVar4 = uVar4 + 1;
     } while (pcVar1[uVar4] != '\0');
-    sVar8 = 10;
+    sVar7 = 10;
     if (uVar4 < 10) {
-      sVar8 = uVar4;
+      sVar7 = uVar4;
     }
-    memcpy(local_58,pcVar1,sVar8);
-    local_58[sVar8] = '\0';
-    if (param_10) {
+    memcpy(local_58,pcVar1,sVar7);
+    local_58[sVar7] = '\0';
+    if (includeStatistics) {
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -768,12 +765,12 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
         if ((-uVar4 != -0xb) && (pcVar1 != (char *)0x0)) {
           uVar4 = -uVar4 + 10;
-          sVar8 = 1;
+          sVar7 = 1;
           if (uVar4 < 2) {
-            sVar8 = uVar4;
+            sVar7 = uVar4;
           }
-          memcpy(pcVar1,&s__,sVar8);
-          pcVar1[sVar8] = '\0';
+          memcpy(pcVar1,&s__,sVar7);
+          pcVar1[sVar7] = '\0';
         }
       }
       else {
@@ -800,7 +797,7 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
       }
     }
   }
-  else if (param_10) {
+  else if (includeStatistics) {
     uVar6 = bdStrlen(BD_OBJECTSTORE_EXTRA_STATISTICS_STR);
     pcVar1 = BD_OBJECTSTORE_EXTRA_STATISTICS_STR;
     bdHandleAssert(BD_OBJECTSTORE_EXTRA_STATISTICS_STR != (char *)0x0,"s != BD_NULL",
@@ -818,34 +815,34 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
       local_58[uVar4] = '\0';
     }
   }
-  uVar4 = (ulonglong)param_2;
-  pbVar7 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar7);
+  uVar4 = (ulonglong)urlSize;
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar2) {
-    if ((param_9) || (param_10)) {
+    if ((includeTags) || (includeStatistics)) {
       getBaseUrl(this);
-      uVar3 = bdSnprintf(param_1,uVar4,
+      uVar3 = bdSnprintf(url,uVar4,
                          BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_WITH_PAGE_TOKEN_ME_PATH_WITH_EXTRA
                         );
     }
     else {
       getBaseUrl(this);
-      uVar3 = bdSnprintf(param_1,uVar4,
+      uVar3 = bdSnprintf(url,uVar4,
                          BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_WITH_PAGE_TOKEN_ME_CORE_PATH
                         );
     }
   }
-  else if ((param_9) || (param_10)) {
+  else if ((includeTags) || (includeStatistics)) {
     getBaseUrl(this);
-    uVar3 = bdSnprintf(param_1,uVar4,
+    uVar3 = bdSnprintf(url,uVar4,
                        BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_WITH_PAGE_TOKEN_PATH_WITH_EXTRA
                       );
   }
   else {
     getBaseUrl(this);
-    uVar3 = bdSnprintf(param_1,uVar4,
+    uVar3 = bdSnprintf(url,uVar4,
                        BD_OBJECTSTORE_V2_LIST_USER_OBJECTS_BY_CATEGORY_WITH_PAGE_TOKEN_CORE_PATH);
   }
   return uVar3;
@@ -860,36 +857,35 @@ bdObjectStoreRequestBase::buildListUserObjectsByCategory
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserObjectsVectorizedURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          bool param_5,bool param_6)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          bool includeTags,bool requestValidationToken)
 
 {
-  ulonglong uVar1;
-  uint uVar2;
-  char *pcVar3;
+  ulonglong maxlen;
+  uint uVar1;
+  char *format;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_5) {
-    if (param_6) {
+  maxlen = (ulonglong)urlSize;
+  if (includeTags) {
+    if (requestValidationToken) {
       getBaseUrl(this);
-      uVar2 = bdSnprintf(param_1,uVar1,BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_PATH_WITH_EXTRA);
-      return uVar2;
+      uVar1 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_PATH_WITH_EXTRA);
+      return uVar1;
     }
     getBaseUrl(this);
-    pcVar3 = BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_PATH;
+    format = BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_PATH;
   }
   else {
-    if (param_6) {
+    if (requestValidationToken) {
       getBaseUrl(this);
-      uVar2 = bdSnprintf(param_1,uVar1,
-                         BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_CORE_PATH_WITH_EXTRA);
-      return uVar2;
+      uVar1 = bdSnprintf(url,maxlen,BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_CORE_PATH_WITH_EXTRA);
+      return uVar1;
     }
     getBaseUrl(this);
-    pcVar3 = BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_CORE_PATH;
+    format = BD_OBJECTSTORE_V2_USER_OBJECTS_VECTORIZED_CORE_PATH;
   }
-  uVar2 = bdSnprintf(param_1,uVar1,pcVar3);
-  return uVar2;
+  uVar1 = bdSnprintf(url,maxlen,format);
+  return uVar1;
 }
 
 
@@ -898,14 +894,14 @@ bdObjectStoreRequestBase::buildUserObjectsVectorizedURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildSearchUsersObjectsByTagsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          uint param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          uint limit)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_SEARCH_USERS_OBJECTS_BY_TAGS_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_SEARCH_USERS_OBJECTS_BY_TAGS_PATH);
   return uVar1;
 }
 
@@ -915,14 +911,14 @@ bdObjectStoreRequestBase::buildSearchUsersObjectsByTagsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildSearchUsersObjectsByTagsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          uint param_5,char *param_6)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          uint limit,char *pageToken)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,
                      BD_OBJECTSTORE_SEARCH_USERS_OBJECTS_BY_TAGS_WITH_PAGE_TOKEN_PATH);
   return uVar1;
 }
@@ -937,14 +933,14 @@ bdObjectStoreRequestBase::buildSearchUsersObjectsByTagsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserObjectCountsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *owner,
+          char *client,char *context)
 
 {
   undefined8 uVar1;
   bool bVar2;
   uint uVar3;
-  bdUserAccountID *pbVar4;
+  bdUserAccountID *other;
   undefined1 auStack_e8 [32];
   char *local_c8;
   char *local_c0;
@@ -956,24 +952,24 @@ bdObjectStoreRequestBase::buildUserObjectCountsURL
   
   local_a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_e8;
-  pbVar4 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar4);
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   if (bVar2) {
     getBaseUrl(this);
-    local_c0 = param_5;
-    local_c8 = param_4;
-    uVar3 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_OBJECT_COUNTS_CORE_ME_PATH);
+    local_c0 = context;
+    local_c8 = client;
+    uVar3 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_OBJECT_COUNTS_CORE_ME_PATH);
   }
   else {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+    uVar1 = *(undefined8 *)&owner->field_0x30;
     getBaseUrl(this);
-    local_c8 = &param_3->field_0x20;
-    local_b0 = param_5;
-    local_b8 = param_4;
+    local_c8 = &owner->field_0x20;
+    local_b0 = context;
+    local_b8 = client;
     local_c0 = (char *)uVar1;
-    uVar3 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_OBJECT_COUNTS_CORE_PATH);
+    uVar3 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_OBJECT_COUNTS_CORE_PATH);
   }
   return uVar3;
 }
@@ -988,14 +984,14 @@ bdObjectStoreRequestBase::buildUserObjectCountsURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildUserVotesURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,bdStructUserAccountID *param_3,
-          char *param_4,char *param_5,uint param_6)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,bdStructUserAccountID *user,
+          char *client,char *context,uint numberOfVotes)
 
 {
   undefined8 uVar1;
   bool bVar2;
   uint uVar3;
-  bdUserAccountID *pbVar4;
+  bdUserAccountID *other;
   undefined1 auStack_f8 [32];
   char *local_d8;
   char *local_d0;
@@ -1008,26 +1004,26 @@ bdObjectStoreRequestBase::buildUserVotesURL
   
   local_a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
-  pbVar4 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_3,pbVar4);
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)user,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   if (bVar2) {
     getBaseUrl(this);
-    local_c8 = (char *)CONCAT44(local_c8._4_4_,param_6);
-    local_d0 = param_5;
-    local_d8 = param_4;
-    uVar3 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_VOTES_ME_PATH);
+    local_c8 = (char *)CONCAT44(local_c8._4_4_,numberOfVotes);
+    local_d0 = context;
+    local_d8 = client;
+    uVar3 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_VOTES_ME_PATH);
   }
   else {
-    uVar1 = *(undefined8 *)&param_3->field_0x30;
+    uVar1 = *(undefined8 *)&user->field_0x30;
     getBaseUrl(this);
-    local_d8 = &param_3->field_0x20;
-    local_b8 = param_6;
-    local_c0 = param_5;
-    local_c8 = param_4;
+    local_d8 = &user->field_0x20;
+    local_b8 = numberOfVotes;
+    local_c0 = context;
+    local_c8 = client;
     local_d0 = (char *)uVar1;
-    uVar3 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_USER_VOTES_PATH);
+    uVar3 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_USER_VOTES_PATH);
   }
   return uVar3;
 }
@@ -1038,14 +1034,14 @@ bdObjectStoreRequestBase::buildUserVotesURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildIncrementObjectStatisticURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,char *param_7,char *param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          char *owner,char *objectName,char *statisticName,char *category)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_INCREMENT_STATISTIC_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_INCREMENT_STATISTIC_PATH);
   return uVar1;
 }
 
@@ -1055,14 +1051,14 @@ bdObjectStoreRequestBase::buildIncrementObjectStatisticURL
 
 uint __thiscall
 bdObjectStoreRequestBase::buildGetMetadataByStatisticRange
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5,char *param_6,uint param_7,uint param_8)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          char *category,char *statistic_name,uint minRank,uint maxRank)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_GET_METADATA_BY_STATISTIC_RANGE);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_GET_METADATA_BY_STATISTIC_RANGE);
   return uVar1;
 }
 
@@ -1072,14 +1068,14 @@ bdObjectStoreRequestBase::buildGetMetadataByStatisticRange
 
 uint __thiscall
 bdObjectStoreRequestBase::buildGetObjectsStatisticsURL
-          (bdObjectStoreRequestBase *this,char *param_1,uint param_2,char *param_3,char *param_4,
-          char *param_5)
+          (bdObjectStoreRequestBase *this,char *url,uint urlSize,char *client,char *context,
+          char *category)
 
 {
   uint uVar1;
   
   getBaseUrl(this);
-  uVar1 = bdSnprintf(param_1,(ulonglong)param_2,BD_OBJECTSTORE_GET_OBJECTS_STATISTICS_PATH);
+  uVar1 = bdSnprintf(url,(ulonglong)urlSize,BD_OBJECTSTORE_GET_OBJECTS_STATISTICS_PATH);
   return uVar1;
 }
 
@@ -1088,12 +1084,12 @@ bdObjectStoreRequestBase::buildGetObjectsStatisticsURL
 
 bool __thiscall
 bdObjectStoreRequestBase::requiresOrchestration
-          (bdObjectStoreRequestBase *this,bdObjectStoreMetadata *param_1)
+          (bdObjectStoreRequestBase *this,bdObjectStoreMetadata *metadata)
 
 {
   bool bVar1;
   
-  bVar1 = bdObjectStoreMetadata::hasTags(param_1);
+  bVar1 = bdObjectStoreMetadata::hasTags(metadata);
   return bVar1;
 }
 
@@ -1157,8 +1153,8 @@ char * __thiscall bdObjectStoreRequestBase::getBaseRestUrl(bdObjectStoreRequestB
 
 bool __thiscall
 bdObjectStoreRequestBase::serializeObjectIDsToHTTPHeader
-          (bdObjectStoreRequestBase *this,bdObjectStoreHTTPHeader *param_1,
-          bdObjectStoreObjectID *param_2,uint param_3)
+          (bdObjectStoreRequestBase *this,bdObjectStoreHTTPHeader *objectIDsHeader,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   longlong lVar1;
@@ -1173,31 +1169,31 @@ bdObjectStoreRequestBase::serializeObjectIDsToHTTPHeader
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  uVar4 = (ulonglong)param_3;
-  bdJSONSerializer::bdJSONSerializer(&local_138,param_1->m_value,0x1000);
+  uVar4 = (ulonglong)objectIDsSize;
+  bdJSONSerializer::bdJSONSerializer(&local_138,objectIDsHeader->m_value,0x1000);
   bVar2 = bdJSONSerializer::writeBeginArray(&local_138);
-  if (param_3 != 0) {
+  if (objectIDsSize != 0) {
     do {
-      local_1a8.m_ownerType = param_2->m_ownerType;
-      local_1a8._1_1_ = param_2->field_0x1;
-      local_1a8._padding_ = param_2->_padding_;
-      local_1a8.m_owner[0] = param_2->m_owner[0];
-      local_1a8.m_owner[1] = param_2->m_owner[1];
-      local_1a8.m_owner[2] = param_2->m_owner[2];
-      local_1a8.m_owner[3] = param_2->m_owner[3];
-      local_1a8.m_owner._4_8_ = *(undefined8 *)(param_2->m_owner + 4);
-      local_1a8.m_owner._12_8_ = *(undefined8 *)(param_2->m_owner + 0xc);
-      local_1a8.m_owner._20_8_ = *(undefined8 *)(param_2->m_owner + 0x14);
-      local_1a8._32_8_ = *(undefined8 *)(param_2->m_owner + 0x1c);
-      local_1a8.m_objectName._6_8_ = *(undefined8 *)(param_2->m_objectName + 6);
-      local_1a8.m_objectName._14_8_ = *(undefined8 *)(param_2->m_objectName + 0xe);
-      local_1a8.m_objectName._22_8_ = *(undefined8 *)(param_2->m_objectName + 0x16);
-      local_1a8.m_objectName._30_8_ = *(undefined8 *)(param_2->m_objectName + 0x1e);
-      local_1a8.m_objectName._38_8_ = *(undefined8 *)(param_2->m_objectName + 0x26);
-      local_1a8.m_objectName._46_8_ = *(undefined8 *)(param_2->m_objectName + 0x2e);
-      local_1a8.m_objectName._54_8_ = *(undefined8 *)(param_2->m_objectName + 0x36);
-      local_1a8._96_8_ = *(undefined8 *)(param_2->m_objectName + 0x3e);
-      local_1a8.m_ID = param_2->m_ID;
+      local_1a8.m_ownerType = objectIDs->m_ownerType;
+      local_1a8._1_1_ = objectIDs->field_0x1;
+      local_1a8._padding_ = objectIDs->_padding_;
+      local_1a8.m_owner[0] = objectIDs->m_owner[0];
+      local_1a8.m_owner[1] = objectIDs->m_owner[1];
+      local_1a8.m_owner[2] = objectIDs->m_owner[2];
+      local_1a8.m_owner[3] = objectIDs->m_owner[3];
+      local_1a8.m_owner._4_8_ = *(undefined8 *)(objectIDs->m_owner + 4);
+      local_1a8.m_owner._12_8_ = *(undefined8 *)(objectIDs->m_owner + 0xc);
+      local_1a8.m_owner._20_8_ = *(undefined8 *)(objectIDs->m_owner + 0x14);
+      local_1a8._32_8_ = *(undefined8 *)(objectIDs->m_owner + 0x1c);
+      local_1a8.m_objectName._6_8_ = *(undefined8 *)(objectIDs->m_objectName + 6);
+      local_1a8.m_objectName._14_8_ = *(undefined8 *)(objectIDs->m_objectName + 0xe);
+      local_1a8.m_objectName._22_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x16);
+      local_1a8.m_objectName._30_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x1e);
+      local_1a8.m_objectName._38_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x26);
+      local_1a8.m_objectName._46_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x2e);
+      local_1a8.m_objectName._54_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x36);
+      local_1a8._96_8_ = *(undefined8 *)(objectIDs->m_objectName + 0x3e);
+      local_1a8.m_ID = objectIDs->m_ID;
       if (bVar2 == false) {
 LAB_14369533e:
         bVar2 = false;
@@ -1207,7 +1203,7 @@ LAB_14369533e:
         if (!bVar2) goto LAB_14369533e;
         bVar2 = true;
       }
-      param_2 = param_2 + 1;
+      objectIDs = objectIDs + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
@@ -1220,7 +1216,7 @@ LAB_14369533e:
   }
   bVar2 = false;
 LAB_143695367:
-  _Dst = param_1->m_key;
+  _Dst = objectIDsHeader->m_key;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -1249,19 +1245,19 @@ LAB_143695367:
 
 char * __thiscall
 bdObjectStoreRequestBase::getClientIDFromAuthInfo
-          (bdObjectStoreRequestBase *this,bdLobbyService *param_1)
+          (bdObjectStoreRequestBase *this,bdLobbyService *lobbyService)
 
 {
   bdAuthInfo *pbVar1;
   
-  if (param_1 == (bdLobbyService *)0x0) {
+  if (lobbyService == (bdLobbyService *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStoreRequestBase",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorerequestbase.cpp"
                  ,"bdObjectStoreRequestBase::getClientIDFromAuthInfo",0x30f,
                  "lobbyService cannot be NULL");
     return (char *)0x0;
   }
-  pbVar1 = bdLobbyService::getAuthInfo(param_1);
+  pbVar1 = bdLobbyService::getAuthInfo(lobbyService);
   return pbVar1->m_clientID;
 }
 

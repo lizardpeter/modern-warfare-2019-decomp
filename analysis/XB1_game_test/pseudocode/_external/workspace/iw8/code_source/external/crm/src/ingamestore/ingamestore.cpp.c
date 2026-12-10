@@ -8,8 +8,8 @@
 
 ulong64 __cdecl
 Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,char_const_*,enum_InGameStorePurchaseType>
-          (ulong64 *param_1,_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType *param_2,
-          int param_3,char *param_4,InGameStorePurchaseType param_5)
+          (ulong64 *handle,_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType *function,
+          int <args_0>,char *<args_1>,InGameStorePurchaseType <args_2>)
 
 {
   ulong64 uVar1;
@@ -29,22 +29,22 @@ Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,
   
   local_a0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_b8[0] = param_5;
+  local_b8[0] = <args_2>;
   pIStack_c0 = local_b8;
   local_58 = std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::
              vftable;
   local_20 = &local_58;
   local_c8 = &local_98;
   local_98._56_8_ = 0;
-  local_b0 = param_4;
-  local_a8 = param_3;
-  local_50 = param_2;
+  local_b0 = <args_1>;
+  local_a8 = <args_0>;
+  local_50 = function;
   pIStack_48 = pIStack_c0;
   local_98._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::
                  vftable[0])(&local_58,&local_98);
-  uVar1 = Co_RunInternal(param_1,0x10000,&local_98);
+  uVar1 = Co_RunInternal(handle,0x10000,&local_98);
   if (local_20 != (undefined ***)0x0) {
     (*(code *)(*local_20)[4])(local_20,local_20 != &local_58);
   }
@@ -60,7 +60,7 @@ Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,
 
 ulong64 __cdecl
 Co_Run<65536,bool_(__cdecl*)(int,bool),int,bool>
-          (ulong64 *param_1,_func___cdecl_bool_int_bool *param_2,int param_3,bool param_4)
+          (ulong64 *handle,_func___cdecl_bool_int_bool *function,int <args_0>,bool <args_1>)
 
 {
   ulong64 uVar1;
@@ -85,15 +85,15 @@ Co_Run<65536,bool_(__cdecl*)(int,bool),int,bool>
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8[0] = param_4;
-  local_b4 = param_3;
-  local_50 = param_2;
+  local_b8[0] = <args_1>;
+  local_b4 = <args_0>;
+  local_50 = function;
   puStack_48 = puStack_a8;
   local_98._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64>::
                  vftable[0])(&local_58,&local_98);
-  uVar1 = Co_RunInternal(param_1,0x10000,&local_98);
+  uVar1 = Co_RunInternal(handle,0x10000,&local_98);
   if (local_20 != (undefined ***)0x0) {
     (*(code *)(*local_20)[4])(local_20,local_20 != &local_58);
   }
@@ -108,7 +108,7 @@ Co_Run<65536,bool_(__cdecl*)(int,bool),int,bool>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-Co_Run<32768,unsigned___int64_(__cdecl*)(void)>(ulong64 *param_1,_func___cdecl_ulong64 *param_2)
+Co_Run<32768,unsigned___int64_(__cdecl*)(void)>(ulong64 *handle,_func___cdecl_ulong64 *function)
 
 {
   ulong64 uVar1;
@@ -132,13 +132,13 @@ Co_Run<32768,unsigned___int64_(__cdecl*)(void)>(ulong64 *param_1,_func___cdecl_u
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_50 = param_2;
+  local_50 = function;
   puStack_48 = puStack_a8;
   local_98._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64>::
                  vftable[0])(&local_58,&local_98);
-  uVar1 = Co_RunInternal(param_1,0x8000,&local_98);
+  uVar1 = Co_RunInternal(handle,0x8000,&local_98);
   if (local_20 != (undefined ***)0x0) {
     (*(code *)(*local_20)[4])(local_20,local_20 != &local_58);
   }
@@ -153,7 +153,8 @@ Co_Run<32768,unsigned___int64_(__cdecl*)(void)>(ulong64 *param_1,_func___cdecl_u
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-Co_Run<32768,bool_(__cdecl*)(int),int>(ulong64 *param_1,_func___cdecl_bool_int *param_2,int param_3)
+Co_Run<32768,bool_(__cdecl*)(int),int>
+          (ulong64 *handle,_func___cdecl_bool_int *function,int <args_0>)
 
 {
   ulong64 uVar1;
@@ -177,14 +178,14 @@ Co_Run<32768,bool_(__cdecl*)(int),int>(ulong64 *param_1,_func___cdecl_bool_int *
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8[0] = param_3;
-  local_50 = param_2;
+  local_b8[0] = <args_0>;
+  local_50 = function;
   piStack_48 = piStack_a8;
   local_98._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64>::
                  vftable[0])(&local_58,&local_98);
-  uVar1 = Co_RunInternal(param_1,0x8000,&local_98);
+  uVar1 = Co_RunInternal(handle,0x8000,&local_98);
   if (local_20 != (undefined ***)0x0) {
     (*(code *)(*local_20)[4])(local_20,local_20 != &local_58);
   }
@@ -200,8 +201,8 @@ Co_Run<32768,bool_(__cdecl*)(int),int>(ulong64 *param_1,_func___cdecl_bool_int *
 
 ulong64 __cdecl
 Co_Run<32768,bool_(__cdecl*)(InGameStoreProduct_const_*),InGameStoreProduct_const_*>
-          (ulong64 *param_1,_func___cdecl_bool_InGameStoreProduct_ptr *param_2,
-          InGameStoreProduct *param_3)
+          (ulong64 *handle,_func___cdecl_bool_InGameStoreProduct_ptr *function,
+          InGameStoreProduct *<args_0>)
 
 {
   ulong64 uVar1;
@@ -225,14 +226,14 @@ Co_Run<32768,bool_(__cdecl*)(InGameStoreProduct_const_*),InGameStoreProduct_cons
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8 = param_3;
-  local_50 = param_2;
+  local_b8 = <args_0>;
+  local_50 = function;
   ppIStack_48 = ppIStack_a8;
   local_98._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64>::
                  vftable[0])(&local_58,&local_98);
-  uVar1 = Co_RunInternal(param_1,0x8000,&local_98);
+  uVar1 = Co_RunInternal(handle,0x8000,&local_98);
   if (local_20 != (undefined ***)0x0) {
     (*(code *)(*local_20)[4])(local_20,local_20 != &local_58);
   }
@@ -242,7 +243,7 @@ Co_Run<32768,bool_(__cdecl*)(InGameStoreProduct_const_*),InGameStoreProduct_cons
 
 // 14383A1D0  UNUSED_VAR<ServiceLabel_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<ServiceLabel_const_*>(ServiceLabel **param_1)
+void __cdecl UNUSED_VAR<ServiceLabel_const_*>(ServiceLabel **__formal)
 
 {
   return;
@@ -256,7 +257,7 @@ void __cdecl UNUSED_VAR<ServiceLabel_const_*>(ServiceLabel **param_1)
 
 bool __cdecl
 Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64>
-          (ulong64 param_1,ulong64 param_2,ulong64 param_3)
+          (ulong64 <args_0>,ulong64 <args_1>,ulong64 <args_2>)
 
 {
   bool bVar1;
@@ -267,9 +268,9 @@ Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28[0] = Co_Await(param_1);
-  local_28[1] = Co_Await(param_2);
-  local_28[2] = Co_Await(param_3);
+  local_28[0] = Co_Await(<args_0>);
+  local_28[1] = Co_Await(<args_1>);
+  local_28[2] = Co_Await(<args_2>);
   puVar2 = local_28;
   bVar1 = true;
   lVar3 = 3;
@@ -292,7 +293,7 @@ Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *param_1)
+void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *catalog)
 
 {
   int *piVar1;
@@ -329,11 +330,11 @@ void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_278;
   uVar21 = 0;
-  piVar1 = &param_1->categoryCount;
+  piVar1 = &catalog->categoryCount;
   iVar9 = *piVar1;
   iVar20 = 0;
   if (0 < iVar9) {
-    piVar28 = &param_1->categories[0].productCapacity;
+    piVar28 = &catalog->categories[0].productCapacity;
     uVar24 = uVar21;
     do {
       memset(local_218,0,0x1e0);
@@ -443,15 +444,15 @@ void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *param_1)
     } while ((int)uVar27 < iVar9);
   }
   uVar24 = uVar21;
-  pIVar25 = param_1;
+  pIVar25 = catalog;
   if (0 < iVar9) {
     do {
       pIVar26 = pIVar25;
-      if (0 < param_1->categories[0].productCount) {
+      if (0 < catalog->categories[0].productCount) {
         uVar21 = (ulonglong)((int)uVar21 + 1);
         pIVar26 = (InGameStoreCatalog *)(pIVar25->categories + 1);
         lVar17 = 4;
-        pIVar8 = param_1;
+        pIVar8 = catalog;
         do {
           pIVar14 = pIVar25;
           pIVar12 = pIVar8;
@@ -489,7 +490,7 @@ void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *param_1)
       }
       iVar20 = (int)uVar21;
       uVar27 = (int)uVar24 + 1;
-      param_1 = (InGameStoreCatalog *)(param_1->categories + 1);
+      catalog = (InGameStoreCatalog *)(catalog->categories + 1);
       uVar24 = (ulonglong)uVar27;
       pIVar25 = pIVar26;
     } while ((int)uVar27 < *piVar1);
@@ -501,7 +502,8 @@ void __cdecl InGameStore_RemoveEmptyCategories(InGameStoreCatalog *param_1)
 
 // 14383F380  InGameStore_ParseServiceLabels  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:108)
 
-int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,int param_3)
+int __cdecl
+InGameStore_ParseServiceLabels(Json *jsonRoot,ServiceLabel *serviceLabels,int maxServiceLabelCount)
 
 {
   char cVar1;
@@ -531,8 +533,8 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
   Json local_38;
   
   uVar9 = 0;
-  memset(param_2,0,(longlong)param_3 * 0x30);
-  pJVar6 = Json::operator[](param_1,&local_98,"service_labels");
+  memset(serviceLabels,0,(longlong)maxServiceLabelCount * 0x30);
+  pJVar6 = Json::operator[](jsonRoot,&local_98,"service_labels");
   Json::ToObject(pJVar6,&local_88);
   Json::begin(&local_88,&local_f8);
   Json::end(&local_a8);
@@ -542,7 +544,7 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
       pJVar6 = Json::operator*(&local_f8);
       local_e8.m_key = pJVar6->m_key;
       local_e8.m_value = pJVar6->m_value;
-      if ((uint)param_3 <= uVar9) {
+      if ((uint)maxServiceLabelCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                            ,0x72,ASSERT_TYPE_ASSERT,
@@ -550,12 +552,12 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
                            "serviceLabelCount doesn\'t index maxServiceLabelCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = param_2;
-      if ((int)uVar9 < param_3) {
-        pSVar10 = param_2 + 1;
+      pSVar10 = serviceLabels;
+      if ((int)uVar9 < maxServiceLabelCount) {
+        pSVar10 = serviceLabels + 1;
         uVar9 = uVar9 + 1;
         pcVar7 = Json::Name(&local_e8);
-        param_2->name = pcVar7;
+        serviceLabels->name = pcVar7;
         Json::ToObject(&local_e8,&local_78);
         Json::begin(&local_78,&local_108);
         Json::end(&local_b8);
@@ -584,7 +586,7 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
                   pJVar6 = Json::operator*(&local_118);
                   local_98.m_key = pJVar6->m_key;
                   local_98.m_value = pJVar6->m_value;
-                  if (7 < (uint)param_2->serviceLabelCount) {
+                  if (7 < (uint)serviceLabels->serviceLabelCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                                        ,0x84,ASSERT_TYPE_ASSERT,
@@ -594,8 +596,8 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
                                       );
                   }
                   iVar5 = Json::ToInt32(&local_98,0);
-                  param_2->serviceLabels[param_2->serviceLabelCount] = iVar5;
-                  param_2->serviceLabelCount = param_2->serviceLabelCount + 1;
+                  serviceLabels->serviceLabels[serviceLabels->serviceLabelCount] = iVar5;
+                  serviceLabels->serviceLabelCount = serviceLabels->serviceLabelCount + 1;
                   Json::operator++(&local_118,&local_58);
                   bVar4 = Json::operator!=(&local_118,&local_c8);
                 } while (bVar4);
@@ -608,7 +610,7 @@ int __cdecl InGameStore_ParseServiceLabels(Json *param_1,ServiceLabel *param_2,i
       }
       Json::operator++(&local_f8,&local_38);
       bVar4 = Json::operator!=(&local_f8,&local_a8);
-      param_2 = pSVar10;
+      serviceLabels = pSVar10;
     } while (bVar4);
   }
   return uVar9;
@@ -743,7 +745,8 @@ ScopeExiter<<lambda_e75a817f0a4c66edadd8242119cdf302>_>::
 
 void __cdecl
 InGameStore_ParseProduct
-          (InGameStoreCatalog *param_1,Json *param_2,ServiceLabel *param_3,int param_4)
+          (InGameStoreCatalog *catalog,Json *jsonRoot,ServiceLabel *serviceLabels,
+          int serviceLabelCount)
 
 {
   uint uVar1;
@@ -833,19 +836,19 @@ InGameStore_ParseProduct
   local_68[0x3e] = '\0';
   local_68[0x3f] = '\0';
   Com_sprintf<64>(&local_68,"%s_product_id");
-  pJVar4 = Json::operator[](param_2,&local_118,local_68);
+  pJVar4 = Json::operator[](jsonRoot,&local_118,local_68);
   bVar2 = Json::IsString(pJVar4);
   if (!bVar2) {
-    pJVar4 = Json::operator[](param_2,&local_108,"item");
+    pJVar4 = Json::operator[](jsonRoot,&local_108,"item");
     bVar2 = Json::IsString(pJVar4);
     if (!bVar2) {
       return;
     }
   }
-  pcVar5 = Json::Name(param_2);
-  pIVar6 = InGameStore_FindProduct(param_1,pcVar5);
+  pcVar5 = Json::Name(jsonRoot);
+  pIVar6 = InGameStore_FindProduct(catalog,pcVar5);
   if (pIVar6 == (InGameStoreProduct *)0x0) {
-    if (0x3b < (uint)param_1->productCount) {
+    if (0x3b < (uint)catalog->productCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                          ,0xa3,ASSERT_TYPE_ASSERT,
@@ -854,55 +857,55 @@ InGameStore_ParseProduct
                          "catalog->productCount doesn\'t index catalog->products\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = param_1->productCount;
+    uVar1 = catalog->productCount;
     if (0x3b < uVar1) {
       return;
     }
-    param_1->productCount = uVar1 + 1;
-    pIVar6 = param_1->products + (int)uVar1;
+    catalog->productCount = uVar1 + 1;
+    pIVar6 = catalog->products + (int)uVar1;
   }
-  pJVar4 = Json::operator[](param_2,&local_f8,"image");
+  pJVar4 = Json::operator[](jsonRoot,&local_f8,"image");
   Json::GetString(pJVar4,&pIVar6->image);
-  pJVar4 = Json::operator[](param_2,&local_e8,"popup_image");
+  pJVar4 = Json::operator[](jsonRoot,&local_e8,"popup_image");
   Json::GetString(pJVar4,&pIVar6->popupImage);
-  pcVar5 = Json::Name(param_2);
+  pcVar5 = Json::Name(jsonRoot);
   pIVar6->productId = pcVar5;
-  pJVar4 = Json::operator[](param_2,&local_d8,"title");
+  pJVar4 = Json::operator[](jsonRoot,&local_d8,"title");
   Json::GetString(pJVar4,&pIVar6->title);
   if (*pIVar6->title == '@') {
     pcVar5 = InGameStore_GetString(pIVar6->title + 1);
     pIVar6->title = pcVar5;
   }
-  pJVar4 = Json::operator[](param_2,&local_c8,"description");
+  pJVar4 = Json::operator[](jsonRoot,&local_c8,"description");
   Json::GetString(pJVar4,&pIVar6->contentLong);
   if (*pIVar6->contentLong == '@') {
     pcVar5 = InGameStore_GetString(pIVar6->contentLong + 1);
     pIVar6->contentLong = pcVar5;
   }
   pIVar6->skuType = INGAMESTORE_PRODUCT_SKU_TYPE_NONE;
-  pJVar4 = Json::operator[](param_2,&local_b8,local_68);
+  pJVar4 = Json::operator[](jsonRoot,&local_b8,local_68);
   bVar2 = Json::GetString(pJVar4,&pIVar6->skuId);
   if (bVar2) {
     IVar3 = INGAMESTORE_PRODUCT_SKU_TYPE_FIRST_PARTY;
   }
   else {
-    pJVar4 = Json::operator[](param_2,&local_a8,"item");
+    pJVar4 = Json::operator[](jsonRoot,&local_a8,"item");
     bVar2 = Json::GetString(pJVar4,&pIVar6->skuId);
     if (!bVar2) {
-      param_1->productCount = param_1->productCount + -1;
+      catalog->productCount = catalog->productCount + -1;
       return;
     }
     IVar3 = INGAMESTORE_PRODUCT_SKU_TYPE_DEMONWARE;
   }
   pIVar6->skuType = IVar3;
   pIVar6->isConsumable = false;
-  pJVar4 = Json::operator[](param_2,&local_98,"consumable");
+  pJVar4 = Json::operator[](jsonRoot,&local_98,"consumable");
   Json::GetBool(pJVar4,&pIVar6->isConsumable);
   pIVar6->isEntitlement = false;
-  pJVar4 = Json::operator[](param_2,&local_88,"entitlement");
+  pJVar4 = Json::operator[](jsonRoot,&local_88,"entitlement");
   Json::GetBool(pJVar4,&pIVar6->isEntitlement);
   pIVar6->isDirectLink = false;
-  pJVar4 = Json::operator[](param_2,&local_78,"xb3_direct_link");
+  pJVar4 = Json::operator[](jsonRoot,&local_78,"xb3_direct_link");
   Json::GetBool(pJVar4,&pIVar6->isDirectLink);
   return;
 }
@@ -910,7 +913,8 @@ InGameStore_ParseProduct
 
 // 14383E950  InGameStore_ParseCategory  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:241)
 
-void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2,bool param_3)
+void __cdecl
+InGameStore_ParseCategory(InGameStoreCatalog *catalog,Json *jsonRoot,bool createCategories)
 
 {
   uint uVar1;
@@ -925,13 +929,13 @@ void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2
   Json local_28;
   Json local_18;
   
-  pcVar3 = Json::Name(param_2);
-  pIVar4 = InGameStore_FindCategory(param_1,pcVar3);
+  pcVar3 = Json::Name(jsonRoot);
+  pIVar4 = InGameStore_FindCategory(catalog,pcVar3);
   if (pIVar4 == (InGameStoreCategory *)0x0) {
-    if (!param_3) {
+    if (!createCategories) {
       return;
     }
-    if (9 < (uint)param_1->categoryCount) {
+    if (9 < (uint)catalog->categoryCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                          ,0xfb,ASSERT_TYPE_ASSERT,
@@ -940,20 +944,20 @@ void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2
                          "catalog->categoryCount doesn\'t index catalog->categories\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = param_1->categoryCount;
+    uVar1 = catalog->categoryCount;
     if (9 < uVar1) {
       return;
     }
-    param_1->categoryCount = uVar1 + 1;
-    pIVar4 = param_1->categories + (int)uVar1;
+    catalog->categoryCount = uVar1 + 1;
+    pIVar4 = catalog->categories + (int)uVar1;
     pIVar4->layout = "normal";
-    pJVar5 = Json::operator[](param_2,&local_28,"layout");
+    pJVar5 = Json::operator[](jsonRoot,&local_28,"layout");
     Json::GetString(pJVar5,&pIVar4->layout);
-    pJVar5 = Json::operator[](param_2,&local_28,"image");
+    pJVar5 = Json::operator[](jsonRoot,&local_28,"image");
     Json::GetString(pJVar5,&pIVar4->image);
-    pcVar3 = Json::Name(param_2);
+    pcVar3 = Json::Name(jsonRoot);
     pIVar4->categoryId = pcVar3;
-    pJVar5 = Json::operator[](param_2,&local_28,"title");
+    pJVar5 = Json::operator[](jsonRoot,&local_28,"title");
     Json::GetString(pJVar5,&pIVar4->title);
     if (*pIVar4->title == '@') {
       pcVar3 = InGameStore_GetString(pIVar4->title + 1);
@@ -961,7 +965,7 @@ void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2
     }
   }
   pIVar4->productCount = 0;
-  pJVar5 = Json::operator[](param_2,&local_28,"products");
+  pJVar5 = Json::operator[](jsonRoot,&local_28,"products");
   Json::ToArray(pJVar5,&local_38);
   Json::begin(&local_38,&local_58);
   Json::end(&local_48);
@@ -972,7 +976,7 @@ void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2
       local_28.m_key = pJVar5->m_key;
       local_28.m_value = pJVar5->m_value;
       pcVar3 = Json::ToString(&local_28,"");
-      pIVar6 = InGameStore_FindProduct(param_1,pcVar3);
+      pIVar6 = InGameStore_FindProduct(catalog,pcVar3);
       if (pIVar6 != (InGameStoreProduct *)0x0) {
         if (0x3b < (uint)pIVar4->productCount) break;
         pIVar4->products[pIVar4->productCount] = pIVar6;
@@ -993,17 +997,17 @@ void __cdecl InGameStore_ParseCategory(InGameStoreCatalog *param_1,Json *param_2
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-InGameStore_ParseCommsCategories(bdCommsGetMessagesResponse *param_1,InGameStoreComms *param_2)
+InGameStore_ParseCommsCategories(bdCommsGetMessagesResponse *response,InGameStoreComms *comms)
 
 {
   int iVar1;
   uint uVar2;
   Json *pJVar3;
-  char *pcVar4;
-  InGameStoreCommsCategory *pIVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  bool bVar8;
+  char *text;
+  InGameStoreCommsCategory *value;
+  uint uVar4;
+  ulonglong uVar5;
+  bool bVar6;
   undefined1 auStackY_208 [32];
   Json local_1d8;
   Json local_1c8;
@@ -1019,60 +1023,60 @@ InGameStore_ParseCommsCategories(bdCommsGetMessagesResponse *param_1,InGameStore
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_208;
-  uVar7 = 0;
-  param_2->categoryCount = 0;
-  if ((param_1->m_messages).m_size != 0) {
-    bVar8 = (param_1->m_messages).m_size != 0;
+  uVar5 = 0;
+  comms->categoryCount = 0;
+  if ((response->m_messages).m_size != 0) {
+    bVar6 = (response->m_messages).m_size != 0;
     do {
-      bdHandleAssert(bVar8,"rangeCheck(i)",
+      bdHandleAssert(bVar6,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdCommsMessage>::operator []",0x58,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      uVar6 = (uint)uVar7;
-      if ((((param_1->m_messages).m_data[uVar7].m_messageID != 0) &&
-          (bdHandleAssert(uVar6 < (param_1->m_messages).m_size,"rangeCheck(i)",
+      uVar4 = (uint)uVar5;
+      if ((((response->m_messages).m_data[uVar5].m_messageID != 0) &&
+          (bdHandleAssert(uVar4 < (response->m_messages).m_size,"rangeCheck(i)",
                           "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                           ,"bdFastArray<class bdCommsMessage>::operator []",0x58,
                           "bdFastArray<T>::operator[], rangecheck failed"),
-          (param_1->m_messages).m_data[uVar7].m_locationID == 3)) &&
-         ((uint)param_2->categoryCount < 4)) {
+          (response->m_messages).m_data[uVar5].m_locationID == 3)) &&
+         ((uint)comms->categoryCount < 4)) {
         Json::Json(&local_1b8);
-        bdHandleAssert(uVar6 < (param_1->m_messages).m_size,"rangeCheck(i)",
+        bdHandleAssert(uVar4 < (response->m_messages).m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<class bdCommsMessage>::operator []",0x58,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        bVar8 = Json::Parse(&local_1b8,(char *)(param_1->m_messages).m_data[uVar7].m_content,
+        bVar6 = Json::Parse(&local_1b8,(char *)(response->m_messages).m_data[uVar5].m_content,
                             local_138,0x100);
-        if (bVar8) {
+        if (bVar6) {
           Json::Json(&local_1c8);
           pJVar3 = Json::operator[](&local_1b8,&local_178,"content_long");
-          pcVar4 = Json::ToString(pJVar3,"");
-          bVar8 = Json::Parse(&local_1c8,pcVar4,local_138,0x100);
-          if (bVar8) {
-            iVar1 = param_2->categoryCount;
-            param_2->categoryCount = iVar1 + 1;
-            pIVar5 = param_2->categories + iVar1;
-            pIVar5->productIdCount = 0;
+          text = Json::ToString(pJVar3,"");
+          bVar6 = Json::Parse(&local_1c8,text,local_138,0x100);
+          if (bVar6) {
+            iVar1 = comms->categoryCount;
+            comms->categoryCount = iVar1 + 1;
+            value = comms->categories + iVar1;
+            value->productIdCount = 0;
             pJVar3 = Json::operator[](&local_1c8,&local_168,"category_id");
-            Json::GetString(pJVar3,pIVar5->name,0x20);
+            Json::GetString(pJVar3,value->name,0x20);
             pJVar3 = Json::operator[](&local_1c8,&local_158,"product_ids");
             Json::ToArray(pJVar3,&local_198);
             Json::begin(&local_198,&local_1d8);
             Json::end(&local_1a8);
-            bVar8 = Json::operator!=(&local_1d8,&local_1a8);
-            if (bVar8) {
+            bVar6 = Json::operator!=(&local_1d8,&local_1a8);
+            if (bVar6) {
               do {
                 pJVar3 = Json::operator*(&local_1d8);
                 local_188.m_key = pJVar3->m_key;
                 local_188.m_value = pJVar3->m_value;
-                uVar2 = pIVar5->productIdCount;
+                uVar2 = value->productIdCount;
                 if (uVar2 < 10) {
-                  pIVar5->productIdCount = uVar2 + 1;
-                  Json::GetString(&local_188,pIVar5->productIds[(int)uVar2],0x20);
+                  value->productIdCount = uVar2 + 1;
+                  Json::GetString(&local_188,value->productIds[(int)uVar2],0x20);
                 }
                 Json::operator++(&local_1d8,&local_148);
-                bVar8 = Json::operator!=(&local_1d8,&local_1a8);
-              } while (bVar8);
+                bVar6 = Json::operator!=(&local_1d8,&local_1a8);
+              } while (bVar6);
             }
             goto LAB_14383eea4;
           }
@@ -1080,9 +1084,9 @@ InGameStore_ParseCommsCategories(bdCommsGetMessagesResponse *param_1,InGameStore
         InGameStore_PrintError("InGameStore_ParseCommsCategories error: %s\n");
       }
 LAB_14383eea4:
-      uVar7 = (ulonglong)(uVar6 + 1);
-      bVar8 = true;
-    } while (uVar6 + 1 < (param_1->m_messages).m_size);
+      uVar5 = (ulonglong)(uVar4 + 1);
+      bVar6 = true;
+    } while (uVar4 + 1 < (response->m_messages).m_size);
   }
   return;
 }
@@ -1090,7 +1094,7 @@ LAB_14383eea4:
 
 // 14383FD90  InGameStore_SortCategories  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:339)
 
-void __cdecl InGameStore_SortCategories(InGameStoreCatalog *param_1,Json *param_2)
+void __cdecl InGameStore_SortCategories(InGameStoreCatalog *catalog,Json *jsonCategories)
 
 {
   char cVar1;
@@ -1112,15 +1116,15 @@ void __cdecl InGameStore_SortCategories(InGameStoreCatalog *param_1,Json *param_
   Json local_58;
   Json local_48;
   
-  iVar5 = param_1->categoryCount;
+  iVar5 = catalog->categoryCount;
   iVar12 = 0;
   local_res8 = 0;
-  pIVar11 = param_1;
+  pIVar11 = catalog;
   if (0 < iVar5) {
     do {
       bVar3 = false;
       uVar8 = '\0';
-      Json::ToArray(param_2,&local_68);
+      Json::ToArray(jsonCategories,&local_68);
       Json::begin(&local_68,&local_88);
       Json::end(&local_78);
       bVar4 = Json::operator!=(&local_88,&local_78);
@@ -1163,14 +1167,14 @@ LAB_14383ff2a:
       }
       iVar12 = iVar5;
       local_res8 = local_res8 + 1;
-      iVar5 = param_1->categoryCount;
+      iVar5 = catalog->categoryCount;
       pIVar11 = (InGameStoreCatalog *)(pIVar11->categories + 1);
     } while (local_res8 < iVar5);
   }
   std::_Sort_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-            (param_1->categories,param_1->categories + iVar5,((longlong)iVar5 * 0x210) / 0x210,
+            (catalog->categories,catalog->categories + iVar5,((longlong)iVar5 * 0x210) / 0x210,
              local_res8._0_1_);
-  param_1->categoryCount = iVar12;
+  catalog->categoryCount = iVar12;
   return;
 code_r0x00014383feea:
   lVar10 = lVar10 + -1;
@@ -1185,12 +1189,12 @@ LAB_14383feee:
 
 // 14383A1C0  GetString<32>  (<external>/workspace/iw8/code_source/external/nujson/nujson.h:388)
 
-bool __thiscall Json::GetString<32>(Json *this,char (*param_1) [32])
+bool __thiscall Json::GetString<32>(Json *this,char (*value) [32])
 
 {
   bool bVar1;
   
-  bVar1 = GetString(this,*param_1,0x20);
+  bVar1 = GetString(this,*value,0x20);
   return bVar1;
 }
 
@@ -1201,7 +1205,7 @@ bool __thiscall Json::GetString<32>(Json *this,char (*param_1) [32])
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreComms *param_3)
+InGameStore_ParseCatalog(InGameStoreCatalog *catalog,Json *jsonRoot,InGameStoreComms *comms)
 
 {
   bool bVar1;
@@ -1221,11 +1225,11 @@ InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreCo
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_238;
-  memset(param_1,0,0x3f0d0);
-  local_208.m_key = param_2->m_key;
-  local_208.m_value = param_2->m_value;
+  memset(catalog,0,0x3f0d0);
+  local_208.m_key = jsonRoot->m_key;
+  local_208.m_value = jsonRoot->m_value;
   iVar2 = InGameStore_ParseServiceLabels(&local_208,local_1c8,8);
-  pJVar3 = Json::operator[](param_2,&local_1f8,"products");
+  pJVar3 = Json::operator[](jsonRoot,&local_1f8,"products");
   Json::ToObject(pJVar3,&local_1e8);
   Json::begin(&local_1e8,&local_218);
   Json::end(&local_208);
@@ -1235,12 +1239,12 @@ InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreCo
       pJVar3 = Json::operator*(&local_218);
       local_1f8.m_key = pJVar3->m_key;
       local_1f8.m_value = pJVar3->m_value;
-      InGameStore_ParseProduct(param_1,&local_1f8,local_1c8,iVar2);
+      InGameStore_ParseProduct(catalog,&local_1f8,local_1c8,iVar2);
       Json::operator++(&local_218,&local_1d8);
       bVar1 = Json::operator!=(&local_218,&local_208);
     } while (bVar1);
   }
-  pJVar3 = Json::operator[](param_2,&local_1d8,"categories");
+  pJVar3 = Json::operator[](jsonRoot,&local_1d8,"categories");
   Json::ToObject(pJVar3,&local_1f8);
   Json::begin(&local_1f8,&local_218);
   Json::end(&local_208);
@@ -1250,26 +1254,26 @@ InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreCo
       pJVar3 = Json::operator*(&local_218);
       local_1e8.m_key = pJVar3->m_key;
       local_1e8.m_value = pJVar3->m_value;
-      InGameStore_ParseCategory(param_1,&local_1e8,true);
+      InGameStore_ParseCategory(catalog,&local_1e8,true);
       Json::operator++(&local_218,&local_1d8);
       bVar1 = Json::operator!=(&local_218,&local_208);
     } while (bVar1);
   }
-  pJVar3 = Json::operator[](param_2,&local_1d8,"store");
+  pJVar3 = Json::operator[](jsonRoot,&local_1d8,"store");
   local_1f8.m_key = pJVar3->m_key;
   local_1f8.m_value = pJVar3->m_value;
-  InGameStore_SortCategories(param_1,&local_1f8);
+  InGameStore_SortCategories(catalog,&local_1f8);
   iVar2 = 0;
-  if (0 < param_3->categoryCount) {
-    piVar6 = &param_3->categories[0].productIdCount;
+  if (0 < comms->categoryCount) {
+    piVar6 = &comms->categories[0].productIdCount;
     do {
-      pIVar4 = InGameStore_FindCategory(param_1,param_3->categories[iVar2].name);
+      pIVar4 = InGameStore_FindCategory(catalog,comms->categories[iVar2].name);
       if (pIVar4 != (InGameStoreCategory *)0x0) {
         iVar7 = 0;
         pIVar4->productCount = 0;
         if (0 < *piVar6) {
           do {
-            pIVar5 = InGameStore_FindProduct(param_1,param_3->categories[iVar2].productIds[iVar7]);
+            pIVar5 = InGameStore_FindProduct(catalog,comms->categories[iVar2].productIds[iVar7]);
             if ((pIVar5 != (InGameStoreProduct *)0x0) && ((uint)pIVar4->productCount < 0x3c)) {
               pIVar4->products[pIVar4->productCount] = pIVar5;
               pIVar4->productCount = pIVar4->productCount + 1;
@@ -1280,7 +1284,7 @@ InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreCo
       }
       iVar2 = iVar2 + 1;
       piVar6 = piVar6 + 0x59;
-    } while (iVar2 < param_3->categoryCount);
+    } while (iVar2 < comms->categoryCount);
   }
   return;
 }
@@ -1292,7 +1296,7 @@ InGameStore_ParseCatalog(InGameStoreCatalog *param_1,Json *param_2,InGameStoreCo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
+bool __cdecl InGameStore_CoFetchObjectStoreConfig(int controllerIndex)
 
 {
   int *piVar1;
@@ -1317,14 +1321,15 @@ bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
   
   local_1d8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_218;
-  pIVar4 = InGameStore_GetUserContext(param_1);
+  pIVar4 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar4 == (InGameStoreUserContext *)0x0) {
-    bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,"no_user");
+    bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,"no_user")
+    ;
   }
   else {
-    this = InGameStore_AcquireObjectStore(param_1);
+    this = InGameStore_AcquireObjectStore(controllerIndex);
     if (this == (bdObjectStore *)0x0) {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
                                 "no_object_store");
     }
     else {
@@ -1348,7 +1353,7 @@ bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
       bdObjectStore::getPublisherObject
                 (this,(bdObjectStoreGetPublisherObjectRequest *)&local_1e8,
                  (bdObjectStoreGetPublisherObjectResponse *)local_1c8);
-      InGameStore_ReleaseObjectStore(param_1);
+      InGameStore_ReleaseObjectStore(controllerIndex);
       local_1d0 = &local_1e0;
       local_1e0 = local_1e8;
       if (local_1e8 != (undefined8 *)0x0) {
@@ -1358,11 +1363,12 @@ bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
       }
       uVar7 = Co_Self();
       bVar3 = InGameStore_StartRemoteTask
-                        (param_1,uVar7,INGAMESTORE_TASK_FETCH_CONFIG,(bdRemoteTask *)&local_1e0);
+                        (controllerIndex,uVar7,INGAMESTORE_TASK_FETCH_CONFIG,
+                         (bdRemoteTask *)&local_1e0);
       if (bVar3) {
         uVar7 = Co_Yield(1);
         if (uVar7 == 0) {
-          bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
+          bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
                                     "task_failed");
         }
         else {
@@ -1370,7 +1376,7 @@ bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
         }
       }
       else {
-        bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
+        bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_OBJECT_STORE_CONFIG,
                                   "start_task_failed");
       }
       if (local_1e8 != (undefined8 *)0x0) {
@@ -1402,7 +1408,7 @@ bool __cdecl InGameStore_CoFetchObjectStoreConfig(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl InGameStore_CoFetchCommsMessages(int param_1)
+bool __cdecl InGameStore_CoFetchCommsMessages(int controllerIndex)
 
 {
   int *piVar1;
@@ -1412,9 +1418,9 @@ bool __cdecl InGameStore_CoFetchCommsMessages(int param_1)
   InGameStoreUserContext *pIVar5;
   ulong64 uVar6;
   bdMarketingComms *this;
-  InGameStoreConfig *pIVar7;
-  bdCommsLocationCount *pbVar8;
-  uint uVar9;
+  InGameStoreConfig *src;
+  bdCommsLocationCount *pbVar7;
+  uint uVar8;
   undefined1 auStack_108 [32];
   undefined8 *local_e8;
   undefined8 *local_e0;
@@ -1432,63 +1438,64 @@ bool __cdecl InGameStore_CoFetchCommsMessages(int param_1)
   
   local_b0 = (bdCommsLocationCount *)0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
-  pIVar5 = InGameStore_GetUserContext(param_1);
+  pIVar5 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar5 != (InGameStoreUserContext *)0x0) {
-    if ((pIVar5->comms[param_1].haveComms != false) &&
-       (uVar6 = InGameStore_GetXuid(param_1), pIVar5->comms[param_1].xuid == uVar6)) {
+    if ((pIVar5->comms[controllerIndex].haveComms != false) &&
+       (uVar6 = InGameStore_GetXuid(controllerIndex), pIVar5->comms[controllerIndex].xuid == uVar6))
+    {
       return true;
     }
-    this = InGameStore_AcquireMarketingComms(param_1);
+    this = InGameStore_AcquireMarketingComms(controllerIndex);
     if (this != (bdMarketingComms *)0x0) {
       bdCommsGetMessagesRequest::bdCommsGetMessagesRequest((bdCommsGetMessagesRequest *)local_98);
       bdCommsLocationCount::bdCommsLocationCount((bdCommsLocationCount *)local_d8);
-      pIVar7 = InGameStore_GetConfig();
-      Core_strcpy(local_78,0x14,pIVar7->languageCode);
-      uVar9 = (uint)local_58;
+      src = InGameStore_GetConfig();
+      Core_strcpy(local_78,0x14,src->languageCode);
+      uVar8 = (uint)local_58;
       if ((uint)local_58 == 0) {
-        uVar9 = 1;
-        pbVar8 = bdMemory::allocate(0x28);
+        uVar8 = 1;
+        pbVar7 = bdMemory::allocate(0x28);
         if (local_58._4_4_ != 0) {
-          memcpy(pbVar8,local_60,(ulonglong)local_58._4_4_ * 0x28);
+          memcpy(pbVar7,local_60,(ulonglong)local_58._4_4_ * 0x28);
         }
         bdMemory::deallocate(local_60);
         local_58._0_4_ = 1;
-        local_60 = pbVar8;
+        local_60 = pbVar7;
       }
       local_d8._16_4_ = 3;
       uStack_c4 = 10;
       uVar4 = local_58._4_4_;
-      if (local_58._4_4_ == uVar9) {
-        uVar4 = uVar9;
-        if (uVar9 == 0) {
+      if (local_58._4_4_ == uVar8) {
+        uVar4 = uVar8;
+        if (uVar8 == 0) {
           uVar4 = 1;
         }
-        pbVar8 = (bdCommsLocationCount *)0x0;
-        uVar9 = uVar9 + uVar4;
-        if (uVar9 != 0) {
-          pbVar8 = bdMemory::allocate((ulonglong)uVar9 * 0x28);
+        pbVar7 = (bdCommsLocationCount *)0x0;
+        uVar8 = uVar8 + uVar4;
+        if (uVar8 != 0) {
+          pbVar7 = bdMemory::allocate((ulonglong)uVar8 * 0x28);
           if (local_58._4_4_ != 0) {
-            memcpy(pbVar8,local_60,(ulonglong)local_58._4_4_ * 0x28);
+            memcpy(pbVar7,local_60,(ulonglong)local_58._4_4_ * 0x28);
           }
         }
         bdMemory::deallocate(local_60);
-        local_58._0_4_ = uVar9;
+        local_58._0_4_ = uVar8;
         uVar4 = local_58._4_4_;
-        local_60 = pbVar8;
+        local_60 = pbVar7;
       }
-      pbVar8 = local_60 + uVar4;
-      *(undefined8 *)pbVar8 = local_d8._0_8_;
-      *(undefined8 *)&pbVar8->field_0x8 = local_d8._8_8_;
-      pbVar8->m_locationID = local_d8._16_4_;
-      pbVar8->m_count = uStack_c4;
-      *(longlong *)&pbVar8->field_0x18 = bStack_c0._padding_;
+      pbVar7 = local_60 + uVar4;
+      *(undefined8 *)pbVar7 = local_d8._0_8_;
+      *(undefined8 *)&pbVar7->field_0x8 = local_d8._8_8_;
+      pbVar7->m_locationID = local_d8._16_4_;
+      pbVar7->m_count = uStack_c4;
+      *(longlong *)&pbVar7->field_0x18 = bStack_c0._padding_;
       *(atomic<int> *)&local_60[uVar4].field_0x20 = bStack_c0.m_refCount.m_value;
       *(undefined4 *)&local_60[uVar4].field_0x24 = bStack_c0._12_4_;
       local_58._4_4_ = local_58._4_4_ + 1;
       bdMarketingComms::getMessages
                 (this,(bdCommsGetMessagesRequest *)&local_e8,(bdCommsGetMessagesResponse *)local_98)
       ;
-      InGameStore_ReleaseMarketingComms(param_1);
+      InGameStore_ReleaseMarketingComms(controllerIndex);
       local_a8 = &local_e0;
       local_e0 = local_e8;
       if (local_e8 != (undefined8 *)0x0) {
@@ -1498,13 +1505,15 @@ bool __cdecl InGameStore_CoFetchCommsMessages(int param_1)
       }
       uVar6 = Co_Self();
       bVar3 = InGameStore_StartRemoteTask
-                        (param_1,uVar6,INGAMESTORE_TASK_FETCH_MESSAGES,(bdRemoteTask *)&local_e0);
+                        (controllerIndex,uVar6,INGAMESTORE_TASK_FETCH_MESSAGES,
+                         (bdRemoteTask *)&local_e0);
       if ((bVar3) && (uVar6 = Co_Yield(1), uVar6 != 0)) {
-        InGameStore_ParseCommsCategories(&pIVar5->fetchMessagesResponse,pIVar5->comms + param_1);
+        InGameStore_ParseCommsCategories
+                  (&pIVar5->fetchMessagesResponse,pIVar5->comms + controllerIndex);
         bdCommsGetMessagesResponse::reset(&pIVar5->fetchMessagesResponse);
-        pIVar5->comms[param_1].haveComms = true;
-        uVar6 = InGameStore_GetXuid(param_1);
-        pIVar5->comms[param_1].xuid = uVar6;
+        pIVar5->comms[controllerIndex].haveComms = true;
+        uVar6 = InGameStore_GetXuid(controllerIndex);
+        pIVar5->comms[controllerIndex].xuid = uVar6;
         bVar3 = true;
       }
       else {
@@ -1546,7 +1555,7 @@ bool __cdecl InGameStore_CoFetchCommsMessages(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl InGameStore_CoFetchSkus(int param_1)
+bool __cdecl InGameStore_CoFetchSkus(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1559,9 +1568,9 @@ bool __cdecl InGameStore_CoFetchSkus(int param_1)
   ulong64 uVar7;
   bool *pbVar8;
   char **ppcVar9;
-  byte bVar10;
-  int iVar11;
-  uint uVar12;
+  byte showAll;
+  int iVar10;
+  uint uVar11;
   undefined1 auStackY_c8 [32];
   ulonglong in_stack_ffffffffffffff58;
   bdRemoteTask *local_78;
@@ -1573,26 +1582,26 @@ bool __cdecl InGameStore_CoFetchSkus(int param_1)
   
   local_68 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pIVar6 = InGameStore_GetUserContext(param_1);
+  pIVar6 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar6 == (InGameStoreUserContext *)0x0) {
-    bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_SKUS,"no_user");
+    bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_SKUS,"no_user");
     return bVar3;
   }
   if (pIVar6->haveSkus == false) {
-    this = InGameStore_AcquireMarketplace(param_1);
+    this = InGameStore_AcquireMarketplace(controllerIndex);
     if (this == (bdMarketplace *)0x0) {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_SKUS,"no_marketplace");
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_SKUS,"no_marketplace");
       return bVar3;
     }
-    bVar10 = 0;
-    iVar11 = 0;
+    showAll = 0;
+    iVar10 = 0;
     if (0 < (pIVar6->catalog).productCount) {
       pbVar8 = &(pIVar6->catalog).products[0].disabled;
       do {
         if (*(InGameStoreProductSkuType *)(pbVar8 + 0x3f) == INGAMESTORE_PRODUCT_SKU_TYPE_DEMONWARE)
         {
           *pbVar8 = true;
-          if (7 < bVar10) {
+          if (7 < showAll) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                                ,0x248,ASSERT_TYPE_ASSERT,
@@ -1600,17 +1609,17 @@ bool __cdecl InGameStore_CoFetchSkus(int param_1)
                                ,"skuIdCount doesn\'t index skuIds\n\t%i not in [0, %i)");
           }
           uVar4 = strtoul(*(char **)(pbVar8 + 0x47),(char **)0x0,0);
-          local_58[bVar10] = uVar4;
-          bVar10 = bVar10 + 1;
+          local_58[showAll] = uVar4;
+          showAll = showAll + 1;
         }
-        iVar11 = iVar11 + 1;
+        iVar10 = iVar10 + 1;
         pbVar8 = pbVar8 + 0x1078;
-      } while (iVar11 < (pIVar6->catalog).productCount);
-      if ((bool)bVar10 != false) {
+      } while (iVar10 < (pIVar6->catalog).productCount);
+      if ((bool)showAll != false) {
         bdMarketplace::getSkus
-                  (this,(bdMarketplaceSku *)&local_78,(short)pIVar6 + 0x4150,(bool)bVar10,
+                  (this,(bdMarketplaceSku *)&local_78,(short)pIVar6 + 0x4150,(bool)showAll,
                    (uint *)(in_stack_ffffffffffffff58 & 0xffffffffffffff00),(uchar)local_58);
-        InGameStore_ReleaseMarketplace(param_1);
+        InGameStore_ReleaseMarketplace(controllerIndex);
         local_60 = &local_70;
         local_70 = local_78;
         if (local_78 != (bdRemoteTask *)0x0) {
@@ -1620,50 +1629,51 @@ bool __cdecl InGameStore_CoFetchSkus(int param_1)
         }
         uVar7 = Co_Self();
         bVar3 = InGameStore_StartRemoteTask
-                          (param_1,uVar7,INGAMESTORE_TASK_GET_SKUS,(bdRemoteTask *)&local_70);
+                          (controllerIndex,uVar7,INGAMESTORE_TASK_GET_SKUS,(bdRemoteTask *)&local_70
+                          );
         if (bVar3) {
           uVar7 = Co_Yield(1);
           InGameStore_PrintInfo("Controller %d: FetchSkus %s\n");
           if (uVar7 != 0) {
-            uVar12 = 0;
+            uVar11 = 0;
             uVar5 = bdRemoteTask::getNumResults(local_78);
             if (uVar5 != 0) {
               do {
-                iVar11 = 0;
+                iVar10 = 0;
                 if (0 < (pIVar6->catalog).productCount) {
                   ppcVar9 = &(pIVar6->catalog).products[0].skuId;
                   do {
                     if ((*(InGameStoreProductSkuType *)(ppcVar9 + -1) ==
                          INGAMESTORE_PRODUCT_SKU_TYPE_DEMONWARE) &&
                        (uVar4 = strtoul(*ppcVar9,(char **)0x0,0),
-                       uVar4 == pIVar6->getSkusResult[uVar12].m_skuId)) {
-                      if (pIVar6->getSkusResult[uVar12].m_numPrices != '\x01') {
+                       uVar4 == pIVar6->getSkusResult[uVar11].m_skuId)) {
+                      if (pIVar6->getSkusResult[uVar11].m_numPrices != '\x01') {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                                            ,0x276,ASSERT_TYPE_ASSERT,"( sku->m_numPrices ) == ( 1 )"
                                            ,"%s == %s\n\t%i, %i");
                       }
-                      if (pIVar6->getSkusResult[uVar12].m_numPrices == '\x01') {
+                      if (pIVar6->getSkusResult[uVar11].m_numPrices == '\x01') {
                         *(bool *)((longlong)ppcVar9 + -0x47) = false;
                         *(uchar *)((longlong)ppcVar9 + -0x1e) =
-                             pIVar6->getSkusResult[uVar12].m_skuPrices[0].m_currencyId;
+                             pIVar6->getSkusResult[uVar11].m_skuPrices[0].m_currencyId;
                         Com_sprintf<32>((char (*) [32])((longlong)ppcVar9 + -0x3e),"%u");
                       }
                     }
-                    iVar11 = iVar11 + 1;
+                    iVar10 = iVar10 + 1;
                     ppcVar9 = ppcVar9 + 0x20f;
-                  } while (iVar11 < (pIVar6->catalog).productCount);
+                  } while (iVar10 < (pIVar6->catalog).productCount);
                 }
-                uVar12 = uVar12 + 1;
+                uVar11 = uVar11 + 1;
                 uVar5 = bdRemoteTask::getNumResults(local_78);
-              } while (uVar12 < uVar5);
+              } while (uVar11 < uVar5);
             }
             pIVar6->haveSkus = true;
             bVar3 = true;
             goto LAB_14383d14a;
           }
         }
-        bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_SKUS,"task_failed");
+        bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_SKUS,"task_failed");
 LAB_14383d14a:
         if (local_78 == (bdRemoteTask *)0x0) {
           return bVar3;
@@ -1684,7 +1694,7 @@ LAB_14383d14a:
       }
     }
     pIVar6->haveSkus = true;
-    InGameStore_ReleaseMarketplace(param_1);
+    InGameStore_ReleaseMarketplace(controllerIndex);
   }
   return true;
 }
@@ -1694,7 +1704,7 @@ LAB_14383d14a:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl InGameStore_CoFetchBalances(int param_1)
+bool __cdecl InGameStore_CoFetchBalances(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1708,16 +1718,16 @@ bool __cdecl InGameStore_CoFetchBalances(int param_1)
   bdRemoteTask *local_res18;
   bdRemoteTask **local_res20;
   
-  pIVar5 = InGameStore_GetUserContext(param_1);
+  pIVar5 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar5 == (InGameStoreUserContext *)0x0) {
-    bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_BALANCES,"no_user");
+    bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_BALANCES,"no_user");
     return bVar3;
   }
-  this = InGameStore_AcquireMarketplace(param_1);
+  this = InGameStore_AcquireMarketplace(controllerIndex);
   if (this != (bdMarketplace *)0x0) {
     pIVar5->balanceCount = 0;
     bdMarketplace::getBalanceV2(this,(bdMarketplaceCurrency *)&local_res10,(int)pIVar5 + 0x41f00);
-    InGameStore_ReleaseMarketplace(param_1);
+    InGameStore_ReleaseMarketplace(controllerIndex);
     local_res20 = &local_res18;
     local_res18 = local_res10;
     if (local_res10 != (bdRemoteTask *)0x0) {
@@ -1727,7 +1737,8 @@ bool __cdecl InGameStore_CoFetchBalances(int param_1)
     }
     uVar6 = Co_Self();
     bVar3 = InGameStore_StartRemoteTask
-                      (param_1,uVar6,INGAMESTORE_TASK_GET_BALANCES,(bdRemoteTask *)&local_res18);
+                      (controllerIndex,uVar6,INGAMESTORE_TASK_GET_BALANCES,
+                       (bdRemoteTask *)&local_res18);
     if ((bVar3) && (uVar6 = Co_Yield(1), uVar6 != 0)) {
       uVar4 = bdRemoteTask::getNumResults(local_res10);
       pIVar5->balanceCount = uVar4;
@@ -1735,7 +1746,7 @@ bool __cdecl InGameStore_CoFetchBalances(int param_1)
       bVar3 = true;
     }
     else {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_BALANCES,"task_failed");
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_BALANCES,"task_failed");
     }
     if (local_res10 != (bdRemoteTask *)0x0) {
       LOCK();
@@ -1749,7 +1760,7 @@ bool __cdecl InGameStore_CoFetchBalances(int param_1)
     }
     return bVar3;
   }
-  bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_BALANCES,"no_marketplace");
+  bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_BALANCES,"no_marketplace");
   return bVar3;
 }
 
@@ -1759,7 +1770,7 @@ bool __cdecl InGameStore_CoFetchBalances(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_CoFetchCatalog(int param_1,bool param_2)
+bool __cdecl InGameStore_CoFetchCatalog(int controllerIndex,bool showEmptyStoreDialog)
 
 {
   bool bVar1;
@@ -1784,32 +1795,34 @@ bool __cdecl InGameStore_CoFetchCatalog(int param_1,bool param_2)
   
   local_158[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_198;
-  InGameStore_FenceBegin(param_1,INGAMESTORE_FENCE_FETCH_CATALOG);
-  local_178 = param_1;
-  IVar2 = InGameStore_GetState(param_1);
+  InGameStore_FenceBegin(controllerIndex,INGAMESTORE_FENCE_FETCH_CATALOG);
+  local_178 = controllerIndex;
+  IVar2 = InGameStore_GetState(controllerIndex);
   if (IVar2 != INGAMESTORE_STATE_IDLE) {
-    bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"busy");
+    bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,"busy");
     goto LAB_14383c653;
   }
-  InGameStore_SetState(param_1,INGAMESTORE_STATE_FETCHING_CONFIG);
-  local_174 = param_1;
-  pIVar4 = InGameStore_GetUserContext(param_1);
+  InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_FETCHING_CONFIG);
+  local_174 = controllerIndex;
+  pIVar4 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar4 == (InGameStoreUserContext *)0x0) {
-    bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"no_user");
+    bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,"no_user");
   }
   else {
-    Co_Run<32768,bool_(__cdecl*)(int),int>(&local_170,InGameStore_CoFetchCommsMessages,param_1);
+    Co_Run<32768,bool_(__cdecl*)(int),int>
+              (&local_170,InGameStore_CoFetchCommsMessages,controllerIndex);
     pJVar7 = &pIVar4->configJson;
     bVar1 = Json::IsUndefined(pJVar7);
     if (bVar1) {
 LAB_14383c3e1:
       Co_Run<32768,bool_(__cdecl*)(int),int>
-                ((ulong64 *)&local_148,InGameStore_CoFetchObjectStoreConfig,param_1);
+                ((ulong64 *)&local_148,InGameStore_CoFetchObjectStoreConfig,controllerIndex);
       uVar5 = Co_Await((ulong64)local_148.m_key);
       if (uVar5 == 0) {
         memset(&pIVar4->catalog,0,0x3f0d0);
         pIVar4->haveCatalog = false;
-        bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"object_store_failed");
+        bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,
+                                  "object_store_failed");
       }
       else {
         bVar1 = Json::Parse(pJVar7,pIVar4->configBuffer,local_128,0x100);
@@ -1819,7 +1832,7 @@ LAB_14383c3e1:
           goto LAB_14383c48c;
         }
         InGameStore_PrintError("%s\n");
-        bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"parse_failed");
+        bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,"parse_failed");
       }
     }
     else {
@@ -1831,10 +1844,12 @@ LAB_14383c48c:
       memset(&pIVar4->catalog,0,0x3f0d0);
       local_148.m_key = pJVar7->m_key;
       local_148.m_value = (pIVar4->configJson).m_value;
-      InGameStore_ParseCatalog(&pIVar4->catalog,&local_148,pIVar4->comms + param_1);
-      Co_Run<32768,bool_(__cdecl*)(int),int>(local_158,InGameStore_CoPlatformFetchProducts,param_1);
-      Co_Run<32768,bool_(__cdecl*)(int),int>(&local_160,InGameStore_CoFetchSkus,param_1);
-      Co_Run<32768,bool_(__cdecl*)(int),int>(&local_168,InGameStore_CoFetchBalances,param_1);
+      InGameStore_ParseCatalog(&pIVar4->catalog,&local_148,pIVar4->comms + controllerIndex);
+      Co_Run<32768,bool_(__cdecl*)(int),int>
+                (local_158,InGameStore_CoPlatformFetchProducts,controllerIndex);
+      Co_Run<32768,bool_(__cdecl*)(int),int>(&local_160,InGameStore_CoFetchSkus,controllerIndex);
+      Co_Run<32768,bool_(__cdecl*)(int),int>(&local_168,InGameStore_CoFetchBalances,controllerIndex)
+      ;
       local_148.m_key = (char *)Co_Await(local_158[0]);
       local_148.m_value = (char *)Co_Await(local_160);
       local_138 = Co_Await(local_168);
@@ -1863,20 +1878,20 @@ LAB_14383c48c:
             pbVar6 = pbVar6 + 0x1078;
           } while (iVar3 < (pIVar4->catalog).productCount);
         }
-        InGameStore_PrintProducts(param_1);
+        InGameStore_PrintProducts(controllerIndex);
         InGameStore_RemoveEmptyCategories(&pIVar4->catalog);
         if ((pIVar4->catalog).categoryCount == 0) {
           memset(&pIVar4->catalog,0,0x3f0d0);
           pIVar4->haveCatalog = false;
-          if (param_2) {
-            bVar1 = InGameStore_CoPlatformShowEmptyStoreDialog(param_1);
+          if (showEmptyStoreDialog) {
+            bVar1 = InGameStore_CoPlatformShowEmptyStoreDialog(controllerIndex);
             if (!bVar1) {
-              bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"empty_store_dialog"
-                                       );
+              bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,
+                                        "empty_store_dialog");
               goto LAB_14383c649;
             }
           }
-          bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_EMPTY_STORE,"empty_store");
+          bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_EMPTY_STORE,"empty_store");
         }
         else {
           pIVar4->haveCatalog = true;
@@ -1887,15 +1902,15 @@ LAB_14383c48c:
       else {
         memset(&pIVar4->catalog,0,0x3f0d0);
         pIVar4->haveCatalog = false;
-        bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"tasks_failed");
+        bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,"tasks_failed");
       }
     }
   }
 LAB_14383c649:
-  InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
+  InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
 LAB_14383c653:
-  InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_FETCH_CATALOG);
-  InGameStore_ClearError(param_1);
+  InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_FETCH_CATALOG);
+  InGameStore_ClearError(controllerIndex);
   return bVar1;
 }
 
@@ -1905,7 +1920,7 @@ LAB_14383c653:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
+bool __cdecl InGameStore_CoPurchaseItem(int controllerIndex,char *productId)
 
 {
   int *piVar1;
@@ -1918,11 +1933,11 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
   InGameStoreProduct *pIVar8;
   bdMarketplace *this;
   ulong64 uVar9;
+  InGameStoreCatalog *catalog;
   InGameStoreCatalog *pIVar10;
-  InGameStoreCatalog *pIVar11;
-  bdSerializable *pbVar12;
+  bdSerializable *__formal;
   undefined8 in_R9;
-  uint uVar13;
+  uint uVar11;
   undefined4 local_res10 [2];
   ulong local_res18 [2];
   int local_res20;
@@ -1940,54 +1955,55 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
   char *pcStack_50;
   
   local_68 = 0xfffffffffffffffe;
-  pIVar11 = (InGameStoreCatalog *)0x0;
-  InGameStore_FenceBegin(param_1,INGAMESTORE_FENCE_PURCHASE_ITEM);
-  local_78 = (undefined8 **)CONCAT44(local_78._4_4_,param_1);
+  pIVar10 = (InGameStoreCatalog *)0x0;
+  InGameStore_FenceBegin(controllerIndex,INGAMESTORE_FENCE_PURCHASE_ITEM);
+  local_78 = (undefined8 **)CONCAT44(local_78._4_4_,controllerIndex);
   local_58 = local_78;
-  pcStack_70 = param_2;
-  pcStack_50 = param_2;
-  IVar3 = InGameStore_GetState(param_1);
+  pcStack_70 = productId;
+  pcStack_50 = productId;
+  IVar3 = InGameStore_GetState(controllerIndex);
   if (IVar3 == INGAMESTORE_STATE_IDLE) {
-    InGameStore_SetState(param_1,INGAMESTORE_STATE_PURCHASING_ITEM);
-    local_res20 = param_1;
-    pIVar6 = InGameStore_GetUserContext(param_1);
+    InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_PURCHASING_ITEM);
+    local_res20 = controllerIndex;
+    pIVar6 = InGameStore_GetUserContext(controllerIndex);
     if (pIVar6 == (InGameStoreUserContext *)0x0) {
-      bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_user");
+      bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_user");
     }
     else if (pIVar6->haveCatalog == false) {
-      bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_catalog");
+      bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_catalog");
     }
     else {
-      pIVar10 = pIVar11;
+      catalog = pIVar10;
       if ((s_initialized != false) &&
-         (pIVar7 = InGameStore_GetUserContext(param_1), pIVar7 != (InGameStoreUserContext *)0x0)) {
-        pIVar10 = &pIVar7->catalog;
+         (pIVar7 = InGameStore_GetUserContext(controllerIndex),
+         pIVar7 != (InGameStoreUserContext *)0x0)) {
+        catalog = &pIVar7->catalog;
       }
-      pIVar8 = InGameStore_FindProduct(pIVar10,param_2);
+      pIVar8 = InGameStore_FindProduct(catalog,productId);
       if (pIVar8 == (InGameStoreProduct *)0x0) {
-        bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_product %s");
+        bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_product %s");
       }
       else if (pIVar8->skuType == INGAMESTORE_PRODUCT_SKU_TYPE_DEMONWARE) {
         local_c8 = (undefined8 *)0x0;
         if (0 < pIVar6->balanceCount) {
-          pbVar12 = (bdSerializable *)&pIVar6->balances[0].field_0x10;
+          __formal = (bdSerializable *)&pIVar6->balances[0].field_0x10;
           do {
             local_b0 = (undefined **)&bdMarketplaceCurrency::_vbtable__for__bdTaskResult__;
             local_a8._8_8_ = &bdMarketplaceCurrency::_vbtable__for__bdSerializable__;
             bdReferencable::bdReferencable
                       ((bdReferencable *)(local_98 + 8),
                        (bdReferencable *)
-                       (&pbVar12[-1].field_0x10 +
-                       (longlong)*(int *)(*(longlong *)&pbVar12[-1].field_0x18 + 4) + 8));
+                       (&__formal[-1].field_0x10 +
+                       (longlong)*(int *)(*(longlong *)&__formal[-1].field_0x18 + 4) + 8));
             bdTaskResult::bdTaskResult
-                      ((bdTaskResult *)&local_b8,(bdTaskResult *)&pbVar12[-1].field_0x10);
-            bdSerializable::bdSerializable((bdSerializable *)local_a8,pbVar12);
+                      ((bdTaskResult *)&local_b8,(bdTaskResult *)&__formal[-1].field_0x10);
+            bdSerializable::bdSerializable((bdSerializable *)local_a8,__formal);
             local_b8 = bdMarketplaceCurrency::vftable_for_bdTaskResult_;
             local_a8._0_8_ = bdMarketplaceCurrency::vftable_for_bdSerializable_;
             *(undefined ***)((longlong)&local_b0 + (longlong)*(int *)((longlong)local_b0 + 4)) =
                  bdMarketplaceCurrency::vftable_for_bdReferencable_;
-            local_98[0] = pbVar12->field_0x10;
-            local_98._4_4_ = *(undefined4 *)&pbVar12->field_0x14;
+            local_98[0] = __formal->field_0x10;
+            local_98._4_4_ = *(undefined4 *)&__formal->field_0x14;
             if (local_98[0] == pIVar8->currencyId) {
               local_c8 = (undefined8 *)(ulonglong)(uint)local_98._4_4_;
               bdSerializable::~bdSerializable((bdSerializable *)local_98);
@@ -1998,21 +2014,22 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
             bdSerializable::~bdSerializable((bdSerializable *)local_98);
             bdTaskResult::~bdTaskResult((bdTaskResult *)local_a8);
             bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 8));
-            uVar13 = (int)pIVar11 + 1;
-            pIVar11 = (InGameStoreCatalog *)(ulonglong)uVar13;
-            pbVar12 = (bdSerializable *)&pbVar12[1].field_0x18;
-          } while ((int)uVar13 < pIVar6->balanceCount);
+            uVar11 = (int)pIVar10 + 1;
+            pIVar10 = (InGameStoreCatalog *)(ulonglong)uVar11;
+            __formal = (bdSerializable *)&__formal[1].field_0x18;
+          } while ((int)uVar11 < pIVar6->balanceCount);
         }
         iVar4 = atoi(pIVar8->price);
         if ((longlong)local_c8 < (longlong)iVar4) {
-          bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_INSUFFICIENT_FUNDS,
+          bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_INSUFFICIENT_FUNDS,
                                     "insufficient_funds");
         }
         else {
           uVar5 = strtoul(pIVar8->skuId,(char **)0x0,0);
-          this = InGameStore_AcquireMarketplace(param_1);
+          this = InGameStore_AcquireMarketplace(controllerIndex);
           if (this == (bdMarketplace *)0x0) {
-            bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"no_marketplace");
+            bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,
+                                      "no_marketplace");
           }
           else {
             local_res10[0] = 1;
@@ -2023,7 +2040,7 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
                        (bdMarketplacePurchaseSkusResult *)CONCAT44(in_stack_fffffffffffffefc,1),
                        (uint *)&pIVar6->purchaseSkusResult,(bdUserAccountID *)0x0,(uchar **)0x0,
                        (uint *)0x0,'\0',false);
-            InGameStore_ReleaseMarketplace(param_1);
+            InGameStore_ReleaseMarketplace(controllerIndex);
             local_78 = &local_c8;
             local_c8 = local_c0;
             if (local_c0 != (undefined8 *)0x0) {
@@ -2033,14 +2050,15 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
             }
             uVar9 = Co_Self();
             bVar2 = InGameStore_StartRemoteTask
-                              (param_1,uVar9,INGAMESTORE_TASK_PURCHASE_SKUS,
+                              (controllerIndex,uVar9,INGAMESTORE_TASK_PURCHASE_SKUS,
                                (bdRemoteTask *)&local_c8);
             if ((bVar2) && (uVar9 = Co_Yield(1), uVar9 != 0)) {
               InGameStore_PrintInfo("Controller %d: PurchaseItem %s\n");
               bVar2 = true;
             }
             else {
-              bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"task_failed");
+              bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,
+                                        "task_failed");
             }
             if (local_c0 != (undefined8 *)0x0) {
               LOCK();
@@ -2059,16 +2077,16 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
         }
       }
       else {
-        bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"not_dw_item %s");
+        bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,"not_dw_item %s");
       }
     }
-    InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
+    InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
   }
   else {
-    bVar2 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_ITEM,"busy");
+    bVar2 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_ITEM,"busy");
   }
-  InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_PURCHASE_ITEM);
-  InGameStore_OnPurchaseProduct(param_1,param_2);
+  InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_PURCHASE_ITEM);
+  InGameStore_OnPurchaseProduct(controllerIndex,productId);
   return bVar2;
 }
 
@@ -2077,100 +2095,103 @@ bool __cdecl InGameStore_CoPurchaseItem(int param_1,char *param_2)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
 bool __cdecl
-InGameStore_CoPurchaseProduct(int param_1,char *param_2,InGameStorePurchaseType param_3)
+InGameStore_CoPurchaseProduct
+          (int controllerIndex,char *productId,InGameStorePurchaseType purchaseType)
 
 {
   bool bVar1;
   InGameStoreState IVar2;
-  InGameStoreProduct *pIVar3;
-  InGameStoreUserContext *pIVar4;
-  InGameStoreCatalog *pIVar5;
+  InGameStoreProduct *product;
+  InGameStoreUserContext *pIVar3;
+  InGameStoreCatalog *catalog;
   bool local_res8 [8];
   bool local_res10 [8];
   
-  InGameStore_FenceBegin(param_1,INGAMESTORE_FENCE_PURCHASE_PRODUCT);
-  IVar2 = InGameStore_GetState(param_1);
+  InGameStore_FenceBegin(controllerIndex,INGAMESTORE_FENCE_PURCHASE_PRODUCT);
+  IVar2 = InGameStore_GetState(controllerIndex);
   if (IVar2 != INGAMESTORE_STATE_IDLE) {
-    bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"busy");
+    bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"busy");
     goto LAB_14383d998;
   }
-  InGameStore_SetState(param_1,INGAMESTORE_STATE_PURCHASING_PRODUCT);
+  InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_PURCHASING_PRODUCT);
   if (s_initialized == false) {
-    pIVar5 = (InGameStoreCatalog *)0x0;
+    catalog = (InGameStoreCatalog *)0x0;
   }
   else {
-    pIVar4 = InGameStore_GetUserContext(param_1);
-    if (pIVar4 == (InGameStoreUserContext *)0x0) {
-      pIVar5 = (InGameStoreCatalog *)0x0;
+    pIVar3 = InGameStore_GetUserContext(controllerIndex);
+    if (pIVar3 == (InGameStoreUserContext *)0x0) {
+      catalog = (InGameStoreCatalog *)0x0;
     }
     else {
-      pIVar5 = &pIVar4->catalog;
+      catalog = &pIVar3->catalog;
     }
   }
-  pIVar3 = InGameStore_FindProduct(pIVar5,param_2);
-  if (pIVar3 == (InGameStoreProduct *)0x0) {
-    bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"no_product %s");
+  product = InGameStore_FindProduct(catalog,productId);
+  if (product == (InGameStoreProduct *)0x0) {
+    bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"no_product %s");
   }
-  else if (pIVar3->disabled == false) {
+  else if (product->disabled == false) {
     local_res8[0] = false;
     local_res10[0] = false;
-    bVar1 = InGameStore_CoPlatformPurchaseProduct(param_1,pIVar3,param_3,local_res8,local_res10);
+    bVar1 = InGameStore_CoPlatformPurchaseProduct
+                      (controllerIndex,product,purchaseType,local_res8,local_res10);
     if (bVar1) {
       if (local_res10[0] != false) {
-        if (pIVar3->isConsumable != false) {
-          pIVar3->status = INGAMESTORE_PRODUCT_STATUS_NOT_OWNED;
+        if (product->isConsumable != false) {
+          product->status = INGAMESTORE_PRODUCT_STATUS_NOT_OWNED;
         }
-        bVar1 = InGameStore_CoPlatformFetchProductsOwnership(param_1);
+        bVar1 = InGameStore_CoPlatformFetchProductsOwnership(controllerIndex);
         if (!bVar1) {
-          bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"ownership_failed %s"
-                                   );
+          bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,
+                                    "ownership_failed %s");
           goto LAB_14383d98e;
         }
       }
       InGameStore_PrintInfo("Controller %d: Purchase %s\n");
       if (local_res8[0] == false) {
-        bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED,
+        bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED,
                                   "purchase_canceled %s");
       }
       else {
-        pIVar4 = InGameStore_GetUserContext(param_1);
-        if (pIVar4 == (InGameStoreUserContext *)0x0) {
-          bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"no_user");
+        pIVar3 = InGameStore_GetUserContext(controllerIndex);
+        if (pIVar3 == (InGameStoreUserContext *)0x0) {
+          bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"no_user");
         }
         else {
-          InGameStore_RemoveEmptyCategories(&pIVar4->catalog);
+          InGameStore_RemoveEmptyCategories(&pIVar3->catalog);
           InGameStore_CoPlatformEnumerateContent();
           bVar1 = true;
         }
       }
     }
     else {
-      bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"purchase_failed %s");
+      bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,
+                                "purchase_failed %s");
     }
   }
   else {
-    bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"disabled %s");
+    bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_PURCHASE_PRODUCT,"disabled %s");
   }
 LAB_14383d98e:
-  InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
+  InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
 LAB_14383d998:
-  InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_PURCHASE_PRODUCT);
-  InGameStore_OnPurchaseProduct(param_1,param_2);
+  InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_PURCHASE_PRODUCT);
+  InGameStore_OnPurchaseProduct(controllerIndex,productId);
   return bVar1;
 }
 
 
 // 14383FD00  InGameStore_SelectProductError  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1058)
 
-bool __cdecl InGameStore_SelectProductError(int param_1,char *param_2,char *param_3)
+bool __cdecl InGameStore_SelectProductError(int controllerIndex,char *productId,char *fmt)
 
 {
   char local_res20 [8];
   
-  InGameStore_FenceBegin(param_1,INGAMESTORE_FENCE_SELECT_PRODUCT);
-  InGameStore_ErrorVA(param_1,INGAMESTORE_ERROR_SELECT_PRODUCT,param_3,local_res20);
-  InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_SELECT_PRODUCT);
-  InGameStore_OnPurchaseProduct(param_1,param_2);
+  InGameStore_FenceBegin(controllerIndex,INGAMESTORE_FENCE_SELECT_PRODUCT);
+  InGameStore_ErrorVA(controllerIndex,INGAMESTORE_ERROR_SELECT_PRODUCT,fmt,local_res20);
+  InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_SELECT_PRODUCT);
+  InGameStore_OnPurchaseProduct(controllerIndex,productId);
   return false;
 }
 
@@ -2178,37 +2199,39 @@ bool __cdecl InGameStore_SelectProductError(int param_1,char *param_2,char *para
 // 14383DA50  InGameStore_CoSelectProduct  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1073)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
-bool __cdecl InGameStore_CoSelectProduct(int param_1,char *param_2,InGameStorePurchaseType param_3)
+bool __cdecl
+InGameStore_CoSelectProduct
+          (int controllerIndex,char *productId,InGameStorePurchaseType purchaseType)
 
 {
   bool bVar1;
   InGameStoreState IVar2;
   InGameStoreUserContext *pIVar3;
   InGameStoreProduct *pIVar4;
-  InGameStoreCatalog *pIVar5;
+  InGameStoreCatalog *catalog;
   
-  IVar2 = InGameStore_GetState(param_1);
+  IVar2 = InGameStore_GetState(controllerIndex);
   if (IVar2 == INGAMESTORE_STATE_IDLE) {
-    pIVar3 = InGameStore_GetUserContext(param_1);
+    pIVar3 = InGameStore_GetUserContext(controllerIndex);
     if (pIVar3 == (InGameStoreUserContext *)0x0) {
-      bVar1 = InGameStore_SelectProductError(param_1,param_2,"no_user");
+      bVar1 = InGameStore_SelectProductError(controllerIndex,productId,"no_user");
     }
     else if (pIVar3->haveCatalog == false) {
-      bVar1 = InGameStore_SelectProductError(param_1,param_2,"no_catalog");
+      bVar1 = InGameStore_SelectProductError(controllerIndex,productId,"no_catalog");
     }
     else {
-      pIVar4 = InGameStore_FindProduct(&pIVar3->catalog,param_2);
+      pIVar4 = InGameStore_FindProduct(&pIVar3->catalog,productId);
       if (pIVar4 == (InGameStoreProduct *)0x0) {
-        bVar1 = InGameStore_SelectProductError(param_1,param_2,"no_product %s");
+        bVar1 = InGameStore_SelectProductError(controllerIndex,productId,"no_product %s");
       }
       else {
         if (pIVar4->status == INGAMESTORE_PRODUCT_STATUS_NOT_OWNED) {
           if (pIVar4->isDirectLink == false) {
             if (pIVar4->skuType == INGAMESTORE_PRODUCT_SKU_TYPE_DEMONWARE) {
-              bVar1 = InGameStore_CoPurchaseItem(param_1,param_2);
+              bVar1 = InGameStore_CoPurchaseItem(controllerIndex,productId);
             }
             else {
-              bVar1 = InGameStore_CoPurchaseProduct(param_1,param_2,param_3);
+              bVar1 = InGameStore_CoPurchaseProduct(controllerIndex,productId,purchaseType);
             }
             goto LAB_14383dc85;
           }
@@ -2217,55 +2240,57 @@ bool __cdecl InGameStore_CoSelectProduct(int param_1,char *param_2,InGameStorePu
           bVar1 = true;
           goto LAB_14383dc85;
         }
-        InGameStore_FenceBegin(param_1,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
-        IVar2 = InGameStore_GetState(param_1);
+        InGameStore_FenceBegin(controllerIndex,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
+        IVar2 = InGameStore_GetState(controllerIndex);
         if (IVar2 == INGAMESTORE_STATE_IDLE) {
-          InGameStore_SetState(param_1,INGAMESTORE_STATE_DOWNLOADING_PRODUCT);
+          InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_DOWNLOADING_PRODUCT);
           if (s_initialized == false) {
-            pIVar5 = (InGameStoreCatalog *)0x0;
+            catalog = (InGameStoreCatalog *)0x0;
           }
           else {
-            pIVar3 = InGameStore_GetUserContext(param_1);
+            pIVar3 = InGameStore_GetUserContext(controllerIndex);
             if (pIVar3 == (InGameStoreUserContext *)0x0) {
-              pIVar5 = (InGameStoreCatalog *)0x0;
+              catalog = (InGameStoreCatalog *)0x0;
             }
             else {
-              pIVar5 = &pIVar3->catalog;
+              catalog = &pIVar3->catalog;
             }
           }
-          pIVar4 = InGameStore_FindProduct(pIVar5,param_2);
+          pIVar4 = InGameStore_FindProduct(catalog,productId);
           if (pIVar4 == (InGameStoreProduct *)0x0) {
-            bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,"no_product %s");
-            InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
-            InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
-            InGameStore_OnDownloadProduct(param_1,param_2);
+            bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,
+                                      "no_product %s");
+            InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
+            InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
+            InGameStore_OnDownloadProduct(controllerIndex,productId);
           }
           else if (pIVar4->disabled == false) {
-            bVar1 = InGameStore_CoPlatformDownloadProduct(param_1,pIVar4);
-            InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
-            InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
-            InGameStore_OnDownloadProduct(param_1,param_2);
+            bVar1 = InGameStore_CoPlatformDownloadProduct(controllerIndex,pIVar4);
+            InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
+            InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
+            InGameStore_OnDownloadProduct(controllerIndex,productId);
           }
           else {
-            bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,"disabled %s");
-            InGameStore_SetState(param_1,INGAMESTORE_STATE_IDLE);
-            InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
-            InGameStore_OnDownloadProduct(param_1,param_2);
+            bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,
+                                      "disabled %s");
+            InGameStore_SetState(controllerIndex,INGAMESTORE_STATE_IDLE);
+            InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
+            InGameStore_OnDownloadProduct(controllerIndex,productId);
           }
         }
         else {
-          bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,"busy");
-          InGameStore_FenceEnd(param_1,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
-          InGameStore_OnDownloadProduct(param_1,param_2);
+          bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_DOWNLOAD_PRODUCT,"busy");
+          InGameStore_FenceEnd(controllerIndex,INGAMESTORE_FENCE_DOWNLOAD_PRODUCT);
+          InGameStore_OnDownloadProduct(controllerIndex,productId);
         }
       }
     }
   }
   else {
-    bVar1 = InGameStore_SelectProductError(param_1,param_2,"busy");
+    bVar1 = InGameStore_SelectProductError(controllerIndex,productId,"busy");
   }
 LAB_14383dc85:
-  InGameStore_ClearError(param_1);
+  InGameStore_ClearError(controllerIndex);
   return bVar1;
 }
 
@@ -2273,13 +2298,13 @@ LAB_14383dc85:
 // 14383E380  InGameStore_GetCatalog  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1124)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
-InGameStoreCatalog * __cdecl InGameStore_GetCatalog(int param_1)
+InGameStoreCatalog * __cdecl InGameStore_GetCatalog(int controllerIndex)
 
 {
   InGameStoreUserContext *pIVar1;
   
   if (s_initialized) {
-    pIVar1 = InGameStore_GetUserContext(param_1);
+    pIVar1 = InGameStore_GetUserContext(controllerIndex);
     if (pIVar1 != (InGameStoreUserContext *)0x0) {
       return &pIVar1->catalog;
     }
@@ -2291,7 +2316,7 @@ InGameStoreCatalog * __cdecl InGameStore_GetCatalog(int param_1)
 // 14383E420  InGameStore_GetProduct  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1141)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
-InGameStoreProduct * __cdecl InGameStore_GetProduct(int param_1,char *param_2)
+InGameStoreProduct * __cdecl InGameStore_GetProduct(int controllerIndex,char *productId)
 
 {
   InGameStoreState IVar1;
@@ -2299,11 +2324,11 @@ InGameStoreProduct * __cdecl InGameStore_GetProduct(int param_1,char *param_2)
   InGameStoreProduct *pIVar3;
   
   if (s_initialized) {
-    IVar1 = InGameStore_GetState(param_1);
+    IVar1 = InGameStore_GetState(controllerIndex);
     if (IVar1 != INGAMESTORE_STATE_FETCHING_CONFIG) {
-      pIVar2 = InGameStore_GetUserContext(param_1);
+      pIVar2 = InGameStore_GetUserContext(controllerIndex);
       if ((pIVar2 != (InGameStoreUserContext *)0x0) && (pIVar2->haveCatalog != false)) {
-        pIVar3 = InGameStore_FindProduct(&pIVar2->catalog,param_2);
+        pIVar3 = InGameStore_FindProduct(&pIVar2->catalog,productId);
         return pIVar3;
       }
     }
@@ -2325,13 +2350,13 @@ bool __cdecl InGameStore_IsInitialized(void)
 // 14383E490  InGameStore_Init  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1174)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
-void __cdecl InGameStore_Init(InGameStoreConfig *param_1)
+void __cdecl InGameStore_Init(InGameStoreConfig *config)
 
 {
   InGameStoreUserContext *_Dst;
   
   Co_Init();
-  InGameStore_SetConfig(param_1);
+  InGameStore_SetConfig(config);
   _Dst = InGameStore_GetUserContext(-1);
   if (_Dst != (InGameStoreUserContext *)0x0) {
     memset(_Dst,0,0x5a910);
@@ -2383,62 +2408,62 @@ void __cdecl InGameStore_Shutdown(void)
 void __cdecl InGameStore_Frame(void)
 
 {
+  ulonglong handle;
   ulonglong uVar1;
-  ulonglong uVar2;
-  int iVar3;
-  longlong lVar4;
-  Coroutine *pCVar5;
-  longlong lVar6;
-  ulonglong *puVar7;
+  int iVar2;
+  longlong lVar3;
+  Coroutine *pCVar4;
+  longlong lVar5;
+  ulonglong *puVar6;
   undefined1 auStack_248 [32];
   ulonglong auStack_228 [64];
   ulonglong uStack_28;
   
-  iVar3 = co_scheduledCount;
+  iVar2 = co_scheduledCount;
   if (!s_initialized) {
     return;
   }
   uStack_28 = __security_cookie ^ (ulonglong)auStack_248;
-  lVar4 = (longlong)co_scheduledCount;
-  memcpy(auStack_228,co_scheduled,lVar4 << 4);
-  lVar6 = 0;
+  lVar3 = (longlong)co_scheduledCount;
+  memcpy(auStack_228,co_scheduled,lVar3 << 4);
+  lVar5 = 0;
   co_scheduledCount = 0;
-  if (0 < iVar3) {
-    puVar7 = auStack_228;
+  if (0 < iVar2) {
+    puVar6 = auStack_228;
     do {
-      uVar1 = *puVar7;
-      uVar2 = puVar7[1];
-      if (uVar1 == 0xffffffffffffffff) {
-        pCVar5 = &co_main;
+      handle = *puVar6;
+      uVar1 = puVar6[1];
+      if (handle == 0xffffffffffffffff) {
+        pCVar4 = &co_main;
 LAB_143841d6d:
-        if (pCVar5->state != CO_STATE_NONE) {
-          pCVar5->parent = co_self;
-          pCVar5->state = CO_STATE_EXECUTING;
-          co_self = uVar1;
-          co_resumeValue = uVar2;
-          SwitchToFiber(pCVar5->fiber);
-          co_self = pCVar5->parent;
-          if (pCVar5->state == CO_STATE_NONE) {
-            DeleteFiber(pCVar5->fiber);
-            Co_Free(uVar1);
+        if (pCVar4->state != CO_STATE_NONE) {
+          pCVar4->parent = co_self;
+          pCVar4->state = CO_STATE_EXECUTING;
+          co_self = handle;
+          co_resumeValue = uVar1;
+          SwitchToFiber(pCVar4->fiber);
+          co_self = pCVar4->parent;
+          if (pCVar4->state == CO_STATE_NONE) {
+            DeleteFiber(pCVar4->fiber);
+            Co_Free(handle);
           }
         }
       }
-      else if ((((uint)uVar1 < 0x20) &&
-               (co_coroutines[uVar1 & 0xffffffff].generation == (uint)(uVar1 >> 0x20))) &&
-              (pCVar5 = co_coroutines + (uVar1 & 0xffffffff), pCVar5 != (Coroutine *)0x0))
+      else if ((((uint)handle < 0x20) &&
+               (co_coroutines[handle & 0xffffffff].generation == (uint)(handle >> 0x20))) &&
+              (pCVar4 = co_coroutines + (handle & 0xffffffff), pCVar4 != (Coroutine *)0x0))
       goto LAB_143841d6d;
-      puVar7 = puVar7 + 2;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar6 = puVar6 + 2;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
-  lVar4 = (longlong)co_awaitCount;
-  memcpy(auStack_228,co_awaits,lVar4 * 8);
-  if (0 < lVar4) {
+  lVar3 = (longlong)co_awaitCount;
+  memcpy(auStack_228,co_awaits,lVar3 * 8);
+  if (0 < lVar3) {
     do {
-      Co_Resume(auStack_228[lVar6],1);
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar4);
+      Co_Resume(auStack_228[lVar5],1);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < lVar3);
   }
   return;
 }
@@ -2449,16 +2474,16 @@ LAB_143841d6d:
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_ulong64 **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_ulong64 **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2467,16 +2492,16 @@ std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<int> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_int **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<int> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2485,16 +2510,16 @@ std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,bool> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int_bool **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<int,bool> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_int_bool **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<int,bool> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2503,17 +2528,17 @@ std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,char_const_*,InGameStorePurchaseType> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType **)((longlong)param_1 + 8) =
+  *(_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType **)((longlong)_Where + 8) =
        (this->_Callee).function;
-  *(tuple<int,char_const_*,InGameStorePurchaseType> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(tuple<int,char_const_*,InGameStorePurchaseType> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2522,16 +2547,16 @@ std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<InGameStoreProduct_const_*> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_InGameStoreProduct_ptr **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<InGameStoreProduct_const_*> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_InGameStoreProduct_ptr **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<InGameStoreProduct_const_*> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2542,7 +2567,7 @@ std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
+bool __cdecl InGameStore_FetchCatalog(int controllerIndex,bool showEmptyStoreDialog,bool useCache)
 
 {
   bool bVar1;
@@ -2563,14 +2588,14 @@ bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
   
   local_b0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                        ,0x4b6,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index INGAMESTORE_MAX_USER_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (((uint)param_1 < 8) && (s_initialized)) {
+  if (((uint)controllerIndex < 8) && (s_initialized)) {
     pIVar2 = InGameStore_GetUserContext(-1);
     if (pIVar2 == (InGameStoreUserContext *)0x0) {
       bVar1 = InGameStore_Error(-1,INGAMESTORE_ERROR_FETCH_CATALOG,"no_user");
@@ -2586,9 +2611,9 @@ bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
           bVar1 = InGameStore_Error(-1,INGAMESTORE_ERROR_FETCH_CATALOG,"select_in_progress");
         }
         else {
-          if (((!param_3) || (pIVar2->haveCatalog == false)) || (pIVar2->controllerIndex != param_1)
-             ) {
-            pIVar2->controllerIndex = param_1;
+          if (((!useCache) || (pIVar2->haveCatalog == false)) ||
+             (pIVar2->controllerIndex != controllerIndex)) {
+            pIVar2->controllerIndex = controllerIndex;
             puStack_b8 = local_c8;
             local_68 = std::
                        _Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64>
@@ -2597,8 +2622,8 @@ bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
             local_30 = &local_68;
             local_c0 = &local_a8;
             local_a8._56_8_ = 0;
-            local_c8[0] = param_2;
-            local_c4 = param_1;
+            local_c8[0] = showEmptyStoreDialog;
+            local_c4 = controllerIndex;
             puStack_58 = puStack_b8;
             local_a8._56_8_ =
                  (*(code *)std::
@@ -2609,7 +2634,8 @@ bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
               (*(code *)(*local_30)[4])(local_30,local_30 != &local_68);
             }
             if (uVar3 == 0) {
-              bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_CATALOG,"co_failed");
+              bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_CATALOG,"co_failed")
+              ;
               return bVar1;
             }
           }
@@ -2630,16 +2656,16 @@ bool __cdecl InGameStore_FetchCatalog(int param_1,bool param_2,bool param_3)
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_ulong64 **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_ulong64 **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2648,16 +2674,16 @@ std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<int> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_int **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<int> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2666,16 +2692,16 @@ std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,bool> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int_bool **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<int,bool> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_int_bool **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<int,bool> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2684,17 +2710,17 @@ std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,char_const_*,InGameStorePurchaseType> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType **)((longlong)param_1 + 8) =
+  *(_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType **)((longlong)_Where + 8) =
        (this->_Callee).function;
-  *(tuple<int,char_const_*,InGameStorePurchaseType> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(tuple<int,char_const_*,InGameStorePurchaseType> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2703,16 +2729,16 @@ std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<InGameStoreProduct_const_*> *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
-  *(_func___cdecl_bool_InGameStoreProduct_ptr **)((longlong)param_1 + 8) = (this->_Callee).function;
-  *(tuple<InGameStoreProduct_const_*> **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+  *(_func___cdecl_bool_InGameStoreProduct_ptr **)((longlong)_Where + 8) = (this->_Callee).function;
+  *(tuple<InGameStoreProduct_const_*> **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -2831,10 +2857,10 @@ std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2847,10 +2873,10 @@ std::_Func_impl_no_alloc<<lambda_17c2ea9c3dc296589ed27f81969e350c>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2863,10 +2889,10 @@ std::_Func_impl_no_alloc<<lambda_1df926fdaff751b6a044f14965caaa44>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2879,10 +2905,10 @@ std::_Func_impl_no_alloc<<lambda_4d953df3609eaf0d951f31fa2357a261>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2895,10 +2921,10 @@ std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2909,14 +2935,14 @@ std::_Func_impl_no_alloc<<lambda_fae6fdaffbcbfa44710e48a237953b72>,unsigned___in
 // 14383E3B0  InGameStore_GetCatalogStatus  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore.cpp:1249)
 // global s_initialized 156781c62 HighGlobal bool (1)
 
-InGameStoreCatalogStatus __cdecl InGameStore_GetCatalogStatus(int param_1)
+InGameStoreCatalogStatus __cdecl InGameStore_GetCatalogStatus(int controllerIndex)
 
 {
   InGameStoreUserContext *pIVar1;
   
   if (s_initialized) {
     pIVar1 = InGameStore_GetUserContext(-1);
-    if ((pIVar1 != (InGameStoreUserContext *)0x0) && (param_1 == pIVar1->controllerIndex)) {
+    if ((pIVar1 != (InGameStoreUserContext *)0x0) && (controllerIndex == pIVar1->controllerIndex)) {
       if (pIVar1->state == INGAMESTORE_STATE_FETCHING_CONFIG) {
         return INGAMESTORE_CATALOG_STATUS_FETCHING;
       }
@@ -2955,7 +2981,8 @@ std::_Func_class<unsigned___int64>::~_Func_class<unsigned___int64>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_SelectProduct(int param_1,char *param_2,InGameStorePurchaseType param_3)
+bool __cdecl
+InGameStore_SelectProduct(int controllerIndex,char *productId,InGameStorePurchaseType purchaseType)
 
 {
   bool bVar1;
@@ -2975,14 +3002,14 @@ bool __cdecl InGameStore_SelectProduct(int param_1,char *param_2,InGameStorePurc
   
   local_b0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore.cpp"
                        ,0x504,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index INGAMESTORE_MAX_USER_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (((uint)param_1 < 8) && (s_initialized)) {
+  if (((uint)controllerIndex < 8) && (s_initialized)) {
     pIVar2 = InGameStore_GetUserContext(-1);
     if (pIVar2 == (InGameStoreUserContext *)0x0) {
       bVar1 = InGameStore_Error(-1,INGAMESTORE_ERROR_SELECT_PRODUCT,"no_user");
@@ -3005,9 +3032,9 @@ bool __cdecl InGameStore_SelectProduct(int param_1,char *param_2,InGameStorePurc
           local_60 = InGameStore_CoSelectProduct;
           local_30 = &local_68;
           local_a8._56_8_ = 0;
-          local_c8[0] = param_3;
-          local_c0 = param_2;
-          local_b8 = param_1;
+          local_c8[0] = purchaseType;
+          local_c0 = productId;
+          local_b8 = controllerIndex;
           local_a8._56_8_ =
                (*(code *)std::
                          _Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>
@@ -3017,7 +3044,7 @@ bool __cdecl InGameStore_SelectProduct(int param_1,char *param_2,InGameStorePurc
             (*(code *)(*local_30)[4])(local_30,local_30 != &local_68);
           }
           if (uVar3 == 0) {
-            bVar1 = InGameStore_Error(param_1,INGAMESTORE_ERROR_SELECT_PRODUCT,"co_failed");
+            bVar1 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_SELECT_PRODUCT,"co_failed");
           }
           else {
             bVar1 = true;
@@ -3102,7 +3129,7 @@ bool __cdecl InGameStore_EnumerateContent(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_DeleteContent(char *param_1)
+bool __cdecl InGameStore_DeleteContent(char *productId)
 
 {
   bool bVar1;
@@ -3133,7 +3160,7 @@ bool __cdecl InGameStore_DeleteContent(char *param_1)
         bVar1 = InGameStore_Error(-1,INGAMESTORE_ERROR_DELETE_CONTENT,"no_user");
       }
       else {
-        local_b8 = InGameStore_FindProduct(&pIVar2->catalog,param_1);
+        local_b8 = InGameStore_FindProduct(&pIVar2->catalog,productId);
         if (local_b8 == (InGameStoreProduct *)0x0) {
           bVar1 = InGameStore_Error(-1,INGAMESTORE_ERROR_DELETE_CONTENT,"no_product %s");
         }
@@ -3177,8 +3204,8 @@ bool __cdecl InGameStore_DeleteContent(char *param_1)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-          (InGameStoreCategory *param_1,long64 param_2,long64 param_3,InGameStoreCategory *param_4,
-          <lambda_5abca68202a6aa36381bb157cccfde94> param_5)
+          (InGameStoreCategory *_First,long64 _Hole,long64 _Bottom,InGameStoreCategory *_Val,
+          <lambda_5abca68202a6aa36381bb157cccfde94> _Pred)
 
 {
   longlong lVar1;
@@ -3193,15 +3220,15 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
   longlong lVar10;
   longlong lVar11;
   
-  lVar9 = param_3 + -1 >> 1;
+  lVar9 = _Bottom + -1 >> 1;
   lVar10 = 4;
-  lVar1 = param_2;
+  lVar1 = _Hole;
   while (lVar1 < lVar9) {
     lVar6 = 4;
     lVar11 = (lVar1 * 2 + 2) -
-             (ulonglong)(param_1[lVar1 * 2 + 2].sortPriority < param_1[lVar1 * 2 + 1].sortPriority);
-    pIVar4 = param_1 + lVar11;
-    pIVar7 = param_1 + lVar1;
+             (ulonglong)(_First[lVar1 * 2 + 2].sortPriority < _First[lVar1 * 2 + 1].sortPriority);
+    pIVar4 = _First + lVar11;
+    pIVar7 = _First + lVar1;
     do {
       pIVar8 = pIVar7;
       pIVar5 = pIVar4;
@@ -3239,10 +3266,10 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
     pIVar8->products[0xd] = pIVar3;
     lVar1 = lVar11;
   }
-  if ((lVar1 == lVar9) && ((param_3 & 1U) == 0)) {
+  if ((lVar1 == lVar9) && ((_Bottom & 1U) == 0)) {
     lVar9 = 4;
-    pIVar4 = param_1 + param_3 + -1;
-    pIVar7 = param_1 + lVar1;
+    pIVar4 = _First + _Bottom + -1;
+    pIVar7 = _First + lVar1;
     do {
       pIVar8 = pIVar7;
       pIVar5 = pIVar4;
@@ -3278,14 +3305,14 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
     ((InGameStoreCategory *)(pIVar8->products + 0xc))->categoryId =
          ((InGameStoreCategory *)(pIVar5->products + 0xc))->categoryId;
     pIVar8->products[0xd] = pIVar3;
-    lVar1 = param_3 + -1;
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar9 = lVar1 + -1 >> 1;
-    if (param_4->sortPriority <= param_1[lVar9].sortPriority) break;
+    if (_Val->sortPriority <= _First[lVar9].sortPriority) break;
     lVar6 = 4;
-    pIVar4 = param_1 + lVar9;
-    pIVar7 = param_1 + lVar1;
+    pIVar4 = _First + lVar9;
+    pIVar7 = _First + lVar1;
     do {
       pIVar8 = pIVar7;
       pIVar5 = pIVar4;
@@ -3323,9 +3350,9 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
     pIVar8->products[0xd] = pIVar3;
     lVar1 = lVar9;
   }
-  pIVar4 = param_1 + lVar1;
+  pIVar4 = _First + lVar1;
   do {
-    pIVar5 = param_4;
+    pIVar5 = _Val;
     pIVar7 = pIVar4;
     pcVar2 = pIVar5->title;
     pIVar7->categoryId = pIVar5->categoryId;
@@ -3353,7 +3380,7 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
     pIVar7->products[0xb] = pIVar3;
     lVar10 = lVar10 + -1;
     pIVar4 = (InGameStoreCategory *)(pIVar7->products + 0xc);
-    param_4 = (InGameStoreCategory *)(pIVar5->products + 0xc);
+    _Val = (InGameStoreCategory *)(pIVar5->products + 0xc);
   } while (lVar10 != 0);
   pIVar3 = pIVar5->products[0xd];
   ((InGameStoreCategory *)(pIVar7->products + 0xc))->categoryId =
@@ -3367,8 +3394,8 @@ _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca6
 
 void __cdecl
 std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-          (InGameStoreCategory *param_1,InGameStoreCategory *param_2,InGameStoreCategory *param_3,
-          <lambda_5abca68202a6aa36381bb157cccfde94> param_4)
+          (InGameStoreCategory *_First,InGameStoreCategory *_Mid,InGameStoreCategory *_Last,
+          <lambda_5abca68202a6aa36381bb157cccfde94> _Pred)
 
 {
   InGameStoreProduct *pIVar1;
@@ -3390,11 +3417,11 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
   longlong lVar17;
   undefined8 local_218 [67];
   
-  bVar10 = param_2->sortPriority;
+  bVar10 = _Mid->sortPriority;
   lVar16 = 4;
-  if (bVar10 < param_1->sortPriority) {
+  if (bVar10 < _First->sortPriority) {
     lVar17 = 4;
-    pIVar14 = param_2;
+    pIVar14 = _Mid;
     puVar9 = local_218;
     do {
       puVar13 = puVar9;
@@ -3435,8 +3462,8 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
     puVar13[0x10] = ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId;
     puVar13[0x11] = pIVar1;
     lVar17 = 4;
-    pIVar14 = param_2;
-    pIVar12 = param_1;
+    pIVar14 = _Mid;
+    pIVar12 = _First;
     do {
       pIVar15 = pIVar12;
       pIVar11 = pIVar14;
@@ -3473,7 +3500,7 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
          ((InGameStoreCategory *)(pIVar15->products + 0xc))->categoryId;
     pIVar11->products[0xd] = pIVar1;
     lVar17 = 4;
-    pIVar14 = param_1;
+    pIVar14 = _First;
     puVar9 = local_218;
     do {
       puVar13 = puVar9;
@@ -3513,11 +3540,11 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
     pIVar1 = (InGameStoreProduct *)puVar13[0x11];
     ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId = (char *)puVar13[0x10];
     pIVar12->products[0xd] = pIVar1;
-    bVar10 = param_2->sortPriority;
+    bVar10 = _Mid->sortPriority;
   }
-  if (param_3->sortPriority < bVar10) {
+  if (_Last->sortPriority < bVar10) {
     lVar17 = 4;
-    pIVar14 = param_3;
+    pIVar14 = _Last;
     puVar9 = local_218;
     do {
       puVar13 = puVar9;
@@ -3558,9 +3585,9 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
     puVar13[0x10] = ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId;
     puVar13[0x11] = pIVar1;
     lVar17 = 4;
-    pIVar14 = param_2;
+    pIVar14 = _Mid;
     do {
-      pIVar11 = param_3;
+      pIVar11 = _Last;
       pIVar12 = pIVar14;
       pcVar4 = pIVar12->title;
       pIVar11->categoryId = pIVar12->categoryId;
@@ -3588,14 +3615,14 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
       pIVar11->products[0xb] = pIVar1;
       lVar17 = lVar17 + -1;
       pIVar14 = (InGameStoreCategory *)(pIVar12->products + 0xc);
-      param_3 = (InGameStoreCategory *)(pIVar11->products + 0xc);
+      _Last = (InGameStoreCategory *)(pIVar11->products + 0xc);
     } while (lVar17 != 0);
     pIVar1 = pIVar12->products[0xd];
     ((InGameStoreCategory *)(pIVar11->products + 0xc))->categoryId =
          ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId;
     pIVar11->products[0xd] = pIVar1;
     lVar17 = 4;
-    pIVar14 = param_2;
+    pIVar14 = _Mid;
     puVar9 = local_218;
     do {
       puVar13 = puVar9;
@@ -3635,11 +3662,11 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
     pIVar1 = (InGameStoreProduct *)puVar13[0x11];
     ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId = (char *)puVar13[0x10];
     pIVar12->products[0xd] = pIVar1;
-    if (param_2->sortPriority < param_1->sortPriority) {
+    if (_Mid->sortPriority < _First->sortPriority) {
       lVar17 = 4;
-      pIVar14 = param_1;
+      pIVar14 = _First;
       do {
-        pIVar11 = param_2;
+        pIVar11 = _Mid;
         pIVar12 = pIVar14;
         pcVar4 = pIVar12->title;
         pIVar11->categoryId = pIVar12->categoryId;
@@ -3667,7 +3694,7 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
         pIVar11->products[0xb] = pIVar1;
         lVar17 = lVar17 + -1;
         pIVar14 = (InGameStoreCategory *)(pIVar12->products + 0xc);
-        param_2 = (InGameStoreCategory *)(pIVar11->products + 0xc);
+        _Mid = (InGameStoreCategory *)(pIVar11->products + 0xc);
       } while (lVar17 != 0);
       pIVar1 = pIVar12->products[0xd];
       ((InGameStoreCategory *)(pIVar11->products + 0xc))->categoryId =
@@ -3675,7 +3702,7 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
       pIVar11->products[0xd] = pIVar1;
       puVar9 = local_218;
       do {
-        pIVar14 = param_1;
+        pIVar14 = _First;
         puVar13 = puVar9;
         pcVar4 = (char *)puVar13[1];
         pcVar5 = (char *)puVar13[2];
@@ -3707,7 +3734,7 @@ std::_Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
         pIVar14->products[0xb] = pIVar2;
         lVar16 = lVar16 + -1;
         puVar9 = puVar13 + 0x10;
-        param_1 = (InGameStoreCategory *)(pIVar14->products + 0xc);
+        _First = (InGameStoreCategory *)(pIVar14->products + 0xc);
       } while (lVar16 != 0);
       pIVar1 = (InGameStoreProduct *)puVar13[0x11];
       ((InGameStoreCategory *)(pIVar14->products + 0xc))->categoryId = (char *)puVar13[0x10];
@@ -3747,7 +3774,7 @@ _Partition_by_median_guess_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6a
   InGameStoreCategory *pIVar17;
   InGameStoreCategory *pIVar18;
   InGameStoreCategory *pIVar19;
-  InGameStoreCategory *pIVar20;
+  InGameStoreCategory *_Mid;
   undefined8 local_ea8 [66];
   undefined8 local_c98 [66];
   undefined8 local_a88 [66];
@@ -3756,35 +3783,35 @@ _Partition_by_median_guess_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6a
   undefined8 local_458 [66];
   undefined8 local_248 [66];
   
-  pIVar20 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x210 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x210 >> 1);
   lVar12 = ((longlong)param_2 + (-0x210 - (longlong)param_1)) / 0x210;
   if (lVar12 < 0x29) {
     _Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-              (param_1,pIVar20,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar12 = lVar12 + 1 >> 3;
     _Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
               (param_1,param_1 + lVar12,param_1 + lVar12 * 2,param_3);
     _Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-              (pIVar20 + -lVar12,pIVar20,pIVar20 + lVar12,param_3);
+              (_Mid + -lVar12,_Mid,_Mid + lVar12,param_3);
     _Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
               (param_2 + lVar12 * -2 + -1,param_2 + (-1 - lVar12),param_2 + -1,param_3);
     _Med3_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-              (param_1 + lVar12,pIVar20,param_2 + (-1 - lVar12),param_3);
+              (param_1 + lVar12,_Mid,param_2 + (-1 - lVar12),param_3);
   }
-  pIVar18 = pIVar20 + 1;
-  for (; param_1 < pIVar20; pIVar20 = pIVar20 + -1) {
-    if ((pIVar20[-1].sortPriority < pIVar20->sortPriority) ||
-       (pIVar20->sortPriority < pIVar20[-1].sortPriority)) break;
+  pIVar18 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].sortPriority < _Mid->sortPriority) || (_Mid->sortPriority < _Mid[-1].sortPriority)
+       ) break;
   }
   pIVar9 = pIVar18;
-  pIVar19 = pIVar20;
+  pIVar19 = _Mid;
   if (pIVar18 < param_2) {
     do {
       pIVar9 = pIVar18;
-      if ((pIVar18->sortPriority < pIVar20->sortPriority) ||
-         (pIVar20->sortPriority < pIVar18->sortPriority)) break;
+      if ((pIVar18->sortPriority < _Mid->sortPriority) ||
+         (_Mid->sortPriority < pIVar18->sortPriority)) break;
       pIVar18 = pIVar18 + 1;
       pIVar9 = pIVar18;
     } while (pIVar18 < param_2);
@@ -3796,12 +3823,12 @@ joined_r0x00014383a805:
 joined_r0x00014383a971:
       for (; param_1 < pIVar19; pIVar19 = pIVar19 + -1) {
         pIVar17 = pIVar11 + -1;
-        if (pIVar20->sortPriority <= pIVar11[-1].sortPriority) {
-          if (pIVar20->sortPriority < pIVar11[-1].sortPriority) break;
-          pIVar20 = pIVar20 + -1;
-          if (pIVar20 != pIVar17) {
+        if (_Mid->sortPriority <= pIVar11[-1].sortPriority) {
+          if (_Mid->sortPriority < pIVar11[-1].sortPriority) break;
+          _Mid = _Mid + -1;
+          if (_Mid != pIVar17) {
             lVar12 = 4;
-            pIVar11 = pIVar20;
+            pIVar11 = _Mid;
             puVar10 = local_c98;
             do {
               puVar14 = puVar10;
@@ -3842,7 +3869,7 @@ joined_r0x00014383a971:
             puVar14[0x10] = ((InGameStoreCategory *)(pIVar15->products + 0xc))->categoryId;
             puVar14[0x11] = pIVar1;
             lVar12 = 4;
-            pIVar11 = pIVar20;
+            pIVar11 = _Mid;
             pIVar15 = pIVar17;
             do {
               pIVar16 = pIVar15;
@@ -3926,13 +3953,13 @@ joined_r0x00014383a971:
       }
       if (pIVar19 == param_1) {
         if (pIVar9 == param_2) {
-          __return_storage_ptr__->first = pIVar20;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pIVar18;
           return __return_storage_ptr__;
         }
         if (pIVar18 != pIVar9) {
           lVar12 = 4;
-          pIVar11 = pIVar20;
+          pIVar11 = _Mid;
           puVar10 = local_a88;
           do {
             puVar14 = puVar10;
@@ -3973,7 +4000,7 @@ joined_r0x00014383a971:
           puVar14[0x10] = ((InGameStoreCategory *)(pIVar17->products + 0xc))->categoryId;
           puVar14[0x11] = pIVar1;
           lVar12 = 4;
-          pIVar11 = pIVar20;
+          pIVar11 = _Mid;
           pIVar17 = pIVar18;
           do {
             pIVar13 = pIVar17;
@@ -4054,7 +4081,7 @@ joined_r0x00014383a971:
         }
         pIVar18 = pIVar18 + 1;
         lVar12 = 4;
-        pIVar11 = pIVar20;
+        pIVar11 = _Mid;
         puVar10 = local_878;
         do {
           puVar14 = puVar10;
@@ -4095,7 +4122,7 @@ joined_r0x00014383a971:
         puVar14[0x10] = ((InGameStoreCategory *)(pIVar17->products + 0xc))->categoryId;
         puVar14[0x11] = pIVar1;
         lVar12 = 4;
-        pIVar11 = pIVar20;
+        pIVar11 = _Mid;
         pIVar17 = pIVar9;
         do {
           pIVar13 = pIVar17;
@@ -4171,7 +4198,7 @@ joined_r0x00014383a971:
           puVar10 = puVar14 + 0x10;
         } while (lVar12 != 0);
         pIVar1 = (InGameStoreProduct *)puVar14[0x11];
-        pIVar20 = pIVar20 + 1;
+        _Mid = _Mid + 1;
         ((InGameStoreCategory *)(pIVar17->products + 0xc))->categoryId = (char *)puVar14[0x10];
         pIVar17->products[0xd] = pIVar1;
         pIVar9 = pIVar9 + 1;
@@ -4179,8 +4206,8 @@ joined_r0x00014383a971:
       else {
         pIVar19 = pIVar19 + -1;
         if (pIVar9 == param_2) {
-          pIVar20 = pIVar20 + -1;
-          if (pIVar19 != pIVar20) {
+          _Mid = _Mid + -1;
+          if (pIVar19 != _Mid) {
             lVar12 = 4;
             pIVar11 = pIVar19;
             puVar10 = local_668;
@@ -4224,7 +4251,7 @@ joined_r0x00014383a971:
             puVar14[0x11] = pIVar1;
             lVar12 = 4;
             pIVar11 = pIVar19;
-            pIVar17 = pIVar20;
+            pIVar17 = _Mid;
             do {
               pIVar13 = pIVar17;
               pIVar15 = pIVar11;
@@ -4261,7 +4288,7 @@ joined_r0x00014383a971:
                  ((InGameStoreCategory *)(pIVar13->products + 0xc))->categoryId;
             pIVar15->products[0xd] = pIVar1;
             lVar12 = 4;
-            pIVar11 = pIVar20;
+            pIVar11 = _Mid;
             puVar10 = local_668;
             do {
               puVar14 = puVar10;
@@ -4304,7 +4331,7 @@ joined_r0x00014383a971:
           }
           pIVar18 = pIVar18 + -1;
           lVar12 = 4;
-          pIVar11 = pIVar20;
+          pIVar11 = _Mid;
           puVar10 = local_458;
           do {
             puVar14 = puVar10;
@@ -4345,7 +4372,7 @@ joined_r0x00014383a971:
           puVar14[0x10] = ((InGameStoreCategory *)(pIVar17->products + 0xc))->categoryId;
           puVar14[0x11] = pIVar1;
           lVar12 = 4;
-          pIVar11 = pIVar20;
+          pIVar11 = _Mid;
           pIVar17 = pIVar18;
           do {
             pIVar13 = pIVar17;
@@ -4550,8 +4577,8 @@ joined_r0x00014383a971:
       }
       goto joined_r0x00014383a805;
     }
-    if (pIVar9->sortPriority <= pIVar20->sortPriority) {
-      if (pIVar9->sortPriority < pIVar20->sortPriority) goto joined_r0x00014383a971;
+    if (pIVar9->sortPriority <= _Mid->sortPriority) {
+      if (pIVar9->sortPriority < _Mid->sortPriority) goto joined_r0x00014383a971;
       if (pIVar18 != pIVar9) {
         lVar12 = 4;
         pIVar11 = pIVar18;
@@ -4685,8 +4712,8 @@ joined_r0x00014383a971:
 
 void __cdecl
 std::_Sort_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-          (InGameStoreCategory *param_1,InGameStoreCategory *param_2,long64 param_3,
-          <lambda_5abca68202a6aa36381bb157cccfde94> param_4)
+          (InGameStoreCategory *_First,InGameStoreCategory *_Last,long64 _Ideal,
+          <lambda_5abca68202a6aa36381bb157cccfde94> _Pred)
 
 {
   byte bVar1;
@@ -4707,21 +4734,21 @@ std::_Sort_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfd
   InGameStoreCategory *pIVar16;
   InGameStoreCategory *pIVar17;
   size_t _Size;
+  longlong _Hole;
   longlong lVar18;
-  longlong lVar19;
   pair<InGameStoreCategory_*,InGameStoreCategory_*> local_238;
   InGameStoreCategory local_228;
   
-  lVar19 = (longlong)param_2 - (longlong)param_1;
+  lVar18 = (longlong)_Last - (longlong)_First;
   do {
-    lVar19 = lVar19 / 0x210;
-    if (lVar19 < 0x21) {
+    lVar18 = lVar18 / 0x210;
+    if (lVar18 < 0x21) {
 LAB_14383b8c5:
-      if (((1 < lVar19) && (param_1 != param_2)) && (pIVar17 = param_1 + 1, pIVar17 != param_2)) {
+      if (((1 < lVar18) && (_First != _Last)) && (pIVar17 = _First + 1, pIVar17 != _Last)) {
         _Size = 0x210;
         pIVar16 = pIVar17;
         do {
-          lVar19 = 4;
+          lVar18 = 4;
           pIVar10 = pIVar16;
           pIVar13 = &local_228;
           do {
@@ -4755,18 +4782,18 @@ LAB_14383b8c5:
             pIVar14->products[9] = pIVar4;
             pIVar14->products[10] = pIVar2;
             pIVar14->products[0xb] = pIVar3;
-            lVar19 = lVar19 + -1;
+            lVar18 = lVar18 + -1;
             pIVar10 = (InGameStoreCategory *)(pIVar11->products + 0xc);
             pIVar13 = (InGameStoreCategory *)(pIVar14->products + 0xc);
-          } while (lVar19 != 0);
+          } while (lVar18 != 0);
           pIVar2 = pIVar11->products[0xd];
           ((InGameStoreCategory *)(pIVar14->products + 0xc))->categoryId =
                ((InGameStoreCategory *)(pIVar11->products + 0xc))->categoryId;
           pIVar14->products[0xd] = pIVar2;
-          if (local_228.sortPriority < param_1->sortPriority) {
-            memmove(pIVar17,param_1,_Size);
-            lVar19 = 4;
-            pIVar10 = param_1;
+          if (local_228.sortPriority < _First->sortPriority) {
+            memmove(pIVar17,_First,_Size);
+            lVar18 = 4;
+            pIVar10 = _First;
             pIVar13 = &local_228;
             do {
               pIVar11 = (InGameStoreCategory *)(pIVar10->products + 0xc);
@@ -4799,17 +4826,17 @@ LAB_14383b8c5:
               pIVar10->products[9] = pIVar4;
               pIVar10->products[10] = pIVar2;
               pIVar10->products[0xb] = pIVar3;
-              lVar19 = lVar19 + -1;
+              lVar18 = lVar18 + -1;
               pIVar10 = pIVar11;
               pIVar13 = pIVar14;
-            } while (lVar19 != 0);
+            } while (lVar18 != 0);
           }
           else {
-            bVar1 = *(byte *)((longlong)param_1->products + (_Size - 0x28));
-            pIVar13 = (InGameStoreCategory *)((longlong)param_1[-1].products + (_Size - 0x20));
+            bVar1 = *(byte *)((longlong)_First->products + (_Size - 0x28));
+            pIVar13 = (InGameStoreCategory *)((longlong)_First[-1].products + (_Size - 0x20));
             pIVar10 = pIVar16;
             while (pIVar11 = pIVar13, local_228.sortPriority < bVar1) {
-              lVar19 = 4;
+              lVar18 = 4;
               pIVar13 = pIVar11;
               do {
                 pIVar12 = pIVar13;
@@ -4838,10 +4865,10 @@ LAB_14383b8c5:
                 pIVar2 = pIVar12->products[0xb];
                 pIVar14->products[10] = pIVar12->products[10];
                 pIVar14->products[0xb] = pIVar2;
-                lVar19 = lVar19 + -1;
+                lVar18 = lVar18 + -1;
                 pIVar10 = (InGameStoreCategory *)(pIVar14->products + 0xc);
                 pIVar13 = (InGameStoreCategory *)(pIVar12->products + 0xc);
-              } while (lVar19 != 0);
+              } while (lVar18 != 0);
               pIVar2 = pIVar12->products[0xd];
               ((InGameStoreCategory *)(pIVar14->products + 0xc))->categoryId =
                    ((InGameStoreCategory *)(pIVar12->products + 0xc))->categoryId;
@@ -4850,7 +4877,7 @@ LAB_14383b8c5:
               pIVar10 = pIVar11;
               bVar1 = pIVar11[-1].sortPriority;
             }
-            lVar19 = 4;
+            lVar18 = 4;
             pIVar13 = &local_228;
             do {
               pIVar11 = (InGameStoreCategory *)(pIVar10->products + 0xc);
@@ -4883,28 +4910,28 @@ LAB_14383b8c5:
               pIVar10->products[9] = pIVar4;
               pIVar10->products[10] = pIVar2;
               pIVar10->products[0xb] = pIVar3;
-              lVar19 = lVar19 + -1;
+              lVar18 = lVar18 + -1;
               pIVar10 = pIVar11;
               pIVar13 = pIVar14;
-            } while (lVar19 != 0);
+            } while (lVar18 != 0);
           }
           pcVar5 = pIVar14->title;
           pIVar16 = pIVar16 + 1;
           _Size = _Size + 0x210;
           pIVar11->categoryId = pIVar14->categoryId;
           pIVar11->title = pcVar5;
-        } while (pIVar16 != param_2);
+        } while (pIVar16 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
-      if (0x20 < lVar19) {
-        lVar19 = ((longlong)param_2 - (longlong)param_1) / 0x210;
-        lVar18 = lVar19 >> 1;
-        if (0 < lVar18) {
-          pIVar17 = param_1 + lVar18;
+    if (_Ideal < 1) {
+      if (0x20 < lVar18) {
+        lVar18 = ((longlong)_Last - (longlong)_First) / 0x210;
+        _Hole = lVar18 >> 1;
+        if (0 < _Hole) {
+          pIVar17 = _First + _Hole;
           do {
-            lVar18 = lVar18 + -1;
+            _Hole = _Hole + -1;
             pIVar17 = pIVar17 + -1;
             lVar15 = 4;
             pIVar16 = pIVar17;
@@ -4949,16 +4976,16 @@ LAB_14383b8c5:
                  ((InGameStoreCategory *)(pIVar13->products + 0xc))->categoryId;
             pIVar11->products[0xd] = pIVar2;
             _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-                      (param_1,lVar18,lVar19,&local_228,param_4);
-          } while (0 < lVar18);
+                      (_First,_Hole,lVar18,&local_228,_Pred);
+          } while (0 < _Hole);
         }
-        if (lVar19 < 2) {
+        if (lVar18 < 2) {
           return;
         }
-        pIVar17 = param_2 + -1;
+        pIVar17 = _Last + -1;
         do {
-          if (1 < lVar19) {
-            lVar19 = 4;
+          if (1 < lVar18) {
+            lVar18 = 4;
             pIVar16 = pIVar17;
             pIVar10 = &local_228;
             do {
@@ -4992,17 +5019,17 @@ LAB_14383b8c5:
               pIVar11->products[9] = pIVar4;
               pIVar11->products[10] = pIVar2;
               pIVar11->products[0xb] = pIVar3;
-              lVar19 = lVar19 + -1;
+              lVar18 = lVar18 + -1;
               pIVar16 = (InGameStoreCategory *)(pIVar13->products + 0xc);
               pIVar10 = (InGameStoreCategory *)(pIVar11->products + 0xc);
-            } while (lVar19 != 0);
+            } while (lVar18 != 0);
             pIVar2 = pIVar13->products[0xd];
             ((InGameStoreCategory *)(pIVar11->products + 0xc))->categoryId =
                  ((InGameStoreCategory *)(pIVar13->products + 0xc))->categoryId;
             pIVar11->products[0xd] = pIVar2;
-            lVar19 = 4;
+            lVar18 = 4;
             pIVar16 = pIVar17;
-            pIVar10 = param_1;
+            pIVar10 = _First;
             do {
               pIVar11 = pIVar10;
               pIVar13 = pIVar16;
@@ -5030,43 +5057,42 @@ LAB_14383b8c5:
               pIVar2 = pIVar11->products[0xb];
               pIVar13->products[10] = pIVar11->products[10];
               pIVar13->products[0xb] = pIVar2;
-              lVar19 = lVar19 + -1;
+              lVar18 = lVar18 + -1;
               pIVar16 = (InGameStoreCategory *)(pIVar13->products + 0xc);
               pIVar10 = (InGameStoreCategory *)(pIVar11->products + 0xc);
-            } while (lVar19 != 0);
+            } while (lVar18 != 0);
             pIVar2 = pIVar11->products[0xd];
             ((InGameStoreCategory *)(pIVar13->products + 0xc))->categoryId =
                  ((InGameStoreCategory *)(pIVar11->products + 0xc))->categoryId;
             pIVar13->products[0xd] = pIVar2;
             _Pop_heap_hole_by_index<InGameStoreCategory_*,InGameStoreCategory,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-                      (param_1,0,((longlong)pIVar17 - (longlong)param_1) / 0x210,&local_228,param_4)
-            ;
+                      (_First,0,((longlong)pIVar17 - (longlong)_First) / 0x210,&local_228,_Pred);
           }
           pIVar17 = pIVar17 + -1;
-          lVar19 = ((longlong)pIVar17 + (0x210 - (longlong)param_1)) / 0x210;
-        } while (1 < lVar19);
+          lVar18 = ((longlong)pIVar17 + (0x210 - (longlong)_First)) / 0x210;
+        } while (1 < lVar18);
         return;
       }
       goto LAB_14383b8c5;
     }
     _Partition_by_median_guess_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-              (&local_238,param_1,param_2,param_4);
+              (&local_238,_First,_Last,_Pred);
     pIVar16 = local_238.second;
     pIVar17 = local_238.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_238.first - (longlong)param_1) / 0x210 <
-        ((longlong)param_2 - (longlong)local_238.second) / 0x210) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_238.first - (longlong)_First) / 0x210 <
+        ((longlong)_Last - (longlong)local_238.second) / 0x210) {
       _Sort_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-                (param_1,local_238.first,param_3,param_4);
-      param_1 = pIVar16;
-      pIVar17 = param_2;
+                (_First,local_238.first,_Ideal,_Pred);
+      _First = pIVar16;
+      pIVar17 = _Last;
     }
     else {
       _Sort_unchecked<InGameStoreCategory_*,<lambda_5abca68202a6aa36381bb157cccfde94>_>
-                (local_238.second,param_2,param_3,param_4);
+                (local_238.second,_Last,_Ideal,_Pred);
     }
-    lVar19 = (longlong)pIVar17 - (longlong)param_1;
-    param_2 = pIVar17;
+    lVar18 = (longlong)pIVar17 - (longlong)_First;
+    _Last = pIVar17;
   } while( true );
 }
 

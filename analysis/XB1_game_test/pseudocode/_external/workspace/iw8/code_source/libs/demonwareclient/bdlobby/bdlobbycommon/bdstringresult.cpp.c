@@ -28,7 +28,7 @@ bdStringResult * __thiscall bdStringResult::bdStringResult(bdStringResult *this)
 // 1435C8FC0  bdStringResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstringresult.cpp:20)
 
 bdStringResult * __thiscall
-bdStringResult::bdStringResult(bdStringResult *this,char *param_1,uint param_2)
+bdStringResult::bdStringResult(bdStringResult *this,char *result,uint length)
 
 {
   int in_R9D;
@@ -45,8 +45,8 @@ bdStringResult::bdStringResult(bdStringResult *this,char *param_1,uint param_2)
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_result = param_1;
-  this->m_length = param_2;
+  this->m_result = result;
+  this->m_length = length;
   return this;
 }
 
@@ -69,20 +69,20 @@ void __thiscall bdStringResult::~bdStringResult(bdStringResult *this)
 
 // 1435C9350  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstringresult.cpp:28)
 
-bool __thiscall bdStringResult::serialize(bdStringResult *this,bdByteBuffer *param_1)
+bool __thiscall bdStringResult::serialize(bdStringResult *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
   bVar1 = bdByteBuffer::writeString
-                    (param_1,*(char **)&this->field_0x10,(ulonglong)*(uint *)&this->field_0x18);
+                    (buffer,*(char **)&this->field_0x10,(ulonglong)*(uint *)&this->field_0x18);
   return bVar1;
 }
 
 
 // 1435C92C0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstringresult.cpp:33)
 
-bool __thiscall bdStringResult::deserialize(bdStringResult *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdStringResult::deserialize(bdStringResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -91,20 +91,20 @@ bool __thiscall bdStringResult::deserialize(bdStringResult *this,bdReference<bdB
   bool bVar4;
   
   bVar4 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_result,
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_result,
                      (ulonglong)this->m_length);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

@@ -82,10 +82,10 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 uint * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getKey
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -93,11 +93,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getKey
 
 ulong * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getKey
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -106,10 +105,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getKey
 ulong64 * __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::getKey
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -117,10 +116,10 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 uint * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getValue
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -128,11 +127,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getValue
 
 ulong * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getValue
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -141,10 +139,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getValue
 ulong64 * __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::getValue
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -152,11 +150,11 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::setValue
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1,
-          uint *param_2)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it,
+          uint *val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
@@ -165,11 +163,11 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::setValue
 
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::setValue
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1,ulong *param_2)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it,
+          ulong *val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
@@ -179,10 +177,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::setValue
 void __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::setValue
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          Dummy *param_1,ulong64 *param_2)
+          Dummy *it,ulong64 *val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
@@ -192,7 +190,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __cdecl
-hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_new(ulong64 param_1)
+hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -204,8 +202,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_ne
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e58ee. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -214,10 +211,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_ne
 
 void * __cdecl
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -226,8 +223,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_ne
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __cdecl
-hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_new
-          (ulong64 param_1)
+hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -239,8 +235,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e593e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -249,10 +244,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void * __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -262,7 +257,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void * __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_new
-          (ulong64 param_1)
+          (ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -274,8 +269,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e598e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -284,10 +278,10 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void * __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -295,7 +289,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __cdecl
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -308,17 +302,17 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_de
 
 void __cdecl
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -328,7 +322,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_de
 
 void __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -341,17 +335,17 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -361,7 +355,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -374,17 +368,17 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -394,7 +388,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void * __cdecl
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -410,7 +404,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_ne
 
 void * __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -426,7 +420,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void * __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -442,7 +436,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __cdecl
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -457,7 +451,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::operator_de
 
 void __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -472,7 +466,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::operator
 
 void __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -488,11 +482,11 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *param_1,
-          int param_2)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *ptr,
+          int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -502,11 +496,11 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          void *param_1,int param_2)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,void *ptr,
+          int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -517,10 +511,10 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> 
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          void *param_1,int param_2)
+          void *ptr,int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -529,14 +523,14 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
 
 Dummy * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getNext
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Pair *pPVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pPVar3 = this->m_elem + lVar2;
@@ -555,15 +549,14 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getNext
 
 Dummy * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getNext
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Pair *pPVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pPVar3 = this->m_elem + lVar2;
@@ -583,14 +576,14 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getNext
 Dummy * __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::getNext
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
   Pair *pPVar1;
   longlong lVar2;
   int iVar3;
   
-  iVar3 = (int)param_1 + 1;
+  iVar3 = (int)it + 1;
   if (iVar3 <= this->m_hashMod) {
     lVar2 = (longlong)iVar3;
     pPVar1 = this->m_elem + lVar2;
@@ -609,15 +602,15 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::init
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *param_1,
-          int param_2)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *ptr,
+          int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  uVar2 = (uint)param_2 >> 3;
-  this->m_elem = param_1;
+  uVar2 = (uint)sizeInBytes >> 3;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -635,15 +628,15 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::init
 
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::init
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          void *param_1,int param_2)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,void *ptr,
+          int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  uVar2 = (uint)param_2 >> 3;
-  this->m_elem = param_1;
+  uVar2 = (uint)sizeInBytes >> 3;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -662,16 +655,16 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::init
 void __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::init
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          void *param_1,int param_2)
+          void *ptr,int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar2 = (uint)param_2 >> 4;
+  uVar2 = (uint)sizeInBytes >> 4;
   uVar3 = (ulonglong)uVar2;
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -735,13 +728,13 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
 
 hkBool __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::isValid
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -749,14 +742,13 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::isValid
 
 hkBool __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::isValid
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -765,13 +757,13 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::isValid
 hkBool __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::isValid
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -781,7 +773,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          InternalInitializer param_1)
+          InternalInitializer ii)
 
 {
   return this;
@@ -794,7 +786,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> * __thisc
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          InternalInitializer param_1)
+          InternalInitializer ii)
 
 {
   return this;
@@ -807,7 +799,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> 
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          InternalInitializer param_1)
+          InternalInitializer ii)
 
 {
   return this;
@@ -867,12 +859,12 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::clear
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::clearAndDeallocate
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1)
+          hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,this->m_hashMod * 8 + 8);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,this->m_hashMod * 8 + 8);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -886,12 +878,12 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::clearAndDea
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::clearAndDeallocate
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1)
+          hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,this->m_hashMod * 8 + 8);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,this->m_hashMod * 8 + 8);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -904,15 +896,15 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::clearAnd
 
 hkBool __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::hasKey
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key)
 
 {
   Dummy *pDVar1;
   uint *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)param_1 = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)key = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -920,16 +912,15 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::hasKey
 
 hkBool __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::hasKey
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key)
 
 {
   Dummy *pDVar1;
   ulong *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)param_1 = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)key = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -938,15 +929,15 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::hasKey
 hkBool __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::hasKey
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          ulong64 *param_1)
+          ulong64 *key)
 
 {
   Dummy *pDVar1;
   ulong64 *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)param_1 = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)key = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -954,12 +945,12 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 bool __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::contains
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -968,13 +959,12 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::contains
 
 bool __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::contains
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -984,12 +974,12 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::contains
 bool __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::contains
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          ulong64 *param_1)
+          ulong64 *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -1122,7 +1112,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 int __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::_findEmptyPositionInternal
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,uint *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,uint *key,uint *wasNewKeyOut)
 
 {
   uint uVar1;
@@ -1132,10 +1122,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::_findEmptyP
   ulonglong uVar4;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = *param_2;
+  *wasNewKeyOut = 1;
+  uVar1 = *key;
   uVar2 = uVar1 * -0x61c8864f;
   uVar3 = (uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar1 * -0x4f000000) &
           this->m_hashMod;
@@ -1151,7 +1141,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::_findEmptyP
     uVar4 = (ulonglong)uVar3;
     uVar2 = this->m_elem[uVar4].key;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return (int)uVar4;
 }
 
@@ -1161,7 +1151,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::_findEmptyP
 int __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::_findEmptyPositionInternal
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,ulong *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,ulong *key,uint *wasNewKeyOut)
 
 {
   ulong uVar1;
@@ -1171,10 +1161,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::_findEmp
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = *param_2;
+  *wasNewKeyOut = 1;
+  uVar1 = *key;
   uVar3 = uVar1 * -0x61c8864f;
   uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar1 * -0x4f000000) &
           this->m_hashMod;
@@ -1190,7 +1180,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::_findEmp
     uVar4 = (ulonglong)uVar3;
     uVar2 = this->m_elem[uVar4].key;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return (int)uVar4;
 }
 
@@ -1239,32 +1229,30 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 // 1438E6F30  isPower2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/pointermap/hkmap.h:178)
 
-uint __cdecl
-hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::isPower2(uint param_1)
+uint __cdecl hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::isPower2(uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
 // 1438E6F50  isPower2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/pointermap/hkmap.h:178)
 
 uint __cdecl
-hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::isPower2(uint param_1)
+hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::isPower2(uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
 // 1438E6F70  isPower2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/pointermap/hkmap.h:178)
 
 uint __cdecl
-hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::isPower2
-          (uint param_1)
+hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::isPower2(uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
@@ -1273,15 +1261,15 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 uint __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::insert
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,uint *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,uint *key,uint *val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -1291,15 +1279,15 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::insert
 uint __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::insert
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,ulong *param_2,ulong *param_3)
+          hkMemoryAllocator *alloc,ulong *key,ulong *val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -1309,7 +1297,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::insert
 uint __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::tryInsert
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,uint *param_2,uint *param_3,hkResult *param_4)
+          hkMemoryAllocator *alloc,uint *key,uint *val,hkResult *res)
 
 {
   int iVar1;
@@ -1319,17 +1307,17 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::tryInsert
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -1339,7 +1327,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::tryInsert
 uint __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::tryInsert
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,ulong *param_2,ulong *param_3,hkResult *param_4)
+          hkMemoryAllocator *alloc,ulong *key,ulong *val,hkResult *res)
 
 {
   int iVar1;
@@ -1349,17 +1337,17 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::tryInser
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -1369,7 +1357,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::tryInser
 uint __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::tryInsert
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1,ulong64 *param_2,ulong64 *param_3,hkResult *param_4)
+          hkMemoryAllocator *alloc,ulong64 *key,ulong64 *val,hkResult *res)
 
 {
   int iVar1;
@@ -1379,17 +1367,17 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -1400,7 +1388,7 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void * __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_new(ulong64 param_1)
+operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -1412,8 +1400,7 @@ operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e57fe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -1422,10 +1409,10 @@ operator_new(ulong64 param_1)
 
 void * __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_new(ulong64 param_1,void *param_2)
+operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -1435,7 +1422,7 @@ operator_new(ulong64 param_1,void *param_2)
 
 void * __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_new(ulong64 param_1)
+operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -1447,8 +1434,7 @@ operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e584e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -1457,10 +1443,10 @@ operator_new(ulong64 param_1)
 
 void * __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_new(ulong64 param_1,void *param_2)
+operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -1470,7 +1456,7 @@ operator_new(ulong64 param_1,void *param_2)
 
 void * __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_new(ulong64 param_1)
+::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -1482,8 +1468,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e589e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -1492,10 +1477,10 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 void * __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_new(ulong64 param_1,void *param_2)
+::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -1503,7 +1488,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 void __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_delete(void *param_1,void *param_2)
+operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -1516,17 +1501,17 @@ operator_delete(void *param_1,void *param_2)
 
 void __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_delete(void *param_1,ulong64 param_2)
+operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -1536,7 +1521,7 @@ operator_delete(void *param_1,ulong64 param_2)
 
 void __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_delete(void *param_1,void *param_2)
+operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -1549,17 +1534,17 @@ operator_delete(void *param_1,void *param_2)
 
 void __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_delete(void *param_1,ulong64 param_2)
+operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -1569,7 +1554,7 @@ operator_delete(void *param_1,ulong64 param_2)
 
 void __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,void *param_2)
+::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -1582,17 +1567,17 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 void __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,ulong64 param_2)
+::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -1602,7 +1587,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 void * __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_new__(ulong64 param_1,void *param_2)
+operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -1618,7 +1603,7 @@ operator_new__(ulong64 param_1,void *param_2)
 
 void * __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_new__(ulong64 param_1,void *param_2)
+operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -1634,7 +1619,7 @@ operator_new__(ulong64 param_1,void *param_2)
 
 void * __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_new__(ulong64 param_1,void *param_2)
+::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -1650,7 +1635,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 void __cdecl
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
-operator_delete__(void *param_1,void *param_2)
+operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -1665,7 +1650,7 @@ operator_delete__(void *param_1,void *param_2)
 
 void __cdecl
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
-operator_delete__(void *param_1,void *param_2)
+operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -1680,7 +1665,7 @@ operator_delete__(void *param_1,void *param_2)
 
 void __cdecl
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-::operator_delete__(void *param_1,void *param_2)
+::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -1697,19 +1682,19 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int nelem)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined4 *)&this->field_0xc = 0xffffffff;
   *(undefined8 *)this = 0;
   *(undefined4 *)&this->field_0x8 = 0;
-  if (param_1 != 0) {
-    phVar1 = hkMemHeapAllocator();
+  if (nelem != 0) {
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::reserve
-              ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,phVar1,
-               param_1);
+              ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,alloc,
+               nelem);
   }
   return this;
 }
@@ -1722,19 +1707,19 @@ __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int nelem)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined4 *)&this->field_0xc = 0xffffffff;
   *(undefined8 *)this = 0;
   *(undefined4 *)&this->field_0x8 = 0;
-  if (param_1 != 0) {
-    phVar1 = hkMemHeapAllocator();
+  if (nelem != 0) {
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::reserve
-              ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,phVar1
-               ,param_1);
+              ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,alloc,
+               nelem);
   }
   return this;
 }
@@ -1748,19 +1733,19 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 ::
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
           (hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int nelem)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined4 *)&this->field_0xc = 0xffffffff;
   *(undefined8 *)this = 0;
   *(undefined4 *)&this->field_0x8 = 0;
-  if (param_1 != 0) {
-    phVar1 = hkMemHeapAllocator();
+  if (nelem != 0) {
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::reserve
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               this,phVar1,param_1);
+               this,alloc,nelem);
   }
   return this;
 }
@@ -1772,13 +1757,13 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::
   hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>
-            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,param_1,
-             param_2);
+            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,ptr,
+             sizeInBytes);
   return this;
 }
 
@@ -1790,13 +1775,13 @@ __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::
   hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>
-            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,param_1,
-             param_2);
+            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,ptr,
+             sizeInBytes);
   return this;
 }
 
@@ -1809,13 +1794,13 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 ::
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
           (hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)this
-             ,param_1,param_2);
+             ,ptr,sizeInBytes);
   return this;
 }
 
@@ -1824,7 +1809,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 Dummy * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findKey
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key)
 
 {
   uint uVar1;
@@ -1835,7 +1820,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findKey
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     uVar3 = uVar2 * -0x61c8864f;
     uVar4 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar2 * -0x4f000000)
             & uVar1;
@@ -1858,8 +1843,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findKey
 
 Dummy * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findKey
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key)
 
 {
   uint uVar1;
@@ -1870,7 +1854,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findKey
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     uVar4 = uVar2 * -0x61c8864f;
     uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar2 * -0x4f000000)
             & uVar1;
@@ -1895,7 +1879,7 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -1909,7 +1893,7 @@ __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -1924,7 +1908,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 ::
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
           (hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -1940,11 +1924,11 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
            *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::clearAndDeallocate
-            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,phVar1);
+            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,alloc);
   return;
 }
 
@@ -1958,11 +1942,11 @@ hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeap
            *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::clearAndDeallocate
-            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,phVar1);
+            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,alloc);
   return;
 }
 
@@ -1975,11 +1959,11 @@ clearAndDeallocate(hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>
                    *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::clearAndDeallocate
-            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,phVar1);
+            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,alloc);
   return;
 }
 
@@ -1992,11 +1976,11 @@ clearAndDeallocate(hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_lo
                    *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::clearAndDeallocate
-            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,phVar1);
+            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,alloc);
   return;
 }
 
@@ -2010,12 +1994,12 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
            *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar1);
+                      *)this,alloc);
   return;
 }
 
@@ -2025,16 +2009,16 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 uint __thiscall
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::insert
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,uint *param_1,uint *param_2)
+           *this,uint *key,uint *val)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::insert
                     ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,
-                     phVar2,param_1,param_2);
+                     alloc,key,val);
   return uVar1;
 }
 
@@ -2044,16 +2028,16 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 uint __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::insert
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-           *this,ulong *param_1,ulong *param_2)
+           *this,ulong *key,ulong *val)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::insert
                     ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,
-                     phVar2,param_1,param_2);
+                     alloc,key,val);
   return uVar1;
 }
 
@@ -2063,16 +2047,16 @@ hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeap
 uint __thiscall
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
 ::insert(hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-         *this,ulong64 *param_1,ulong64 *param_2)
+         *this,ulong64 *key,ulong64 *val)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar2,param_1,param_2);
+                      *)this,alloc,key,val);
   return uVar1;
 }
 
@@ -2082,7 +2066,7 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 Dummy * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInsertKey
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,uint *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,uint *key,uint *val)
 
 {
   uint uVar1;
@@ -2095,10 +2079,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInser
   
   uVar6 = this->m_hashMod;
   if ((int)uVar6 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar6 = this->m_hashMod;
   }
-  uVar1 = *param_2;
+  uVar1 = *key;
   pPVar2 = this->m_elem;
   uVar3 = uVar1 * -0x61c8864f;
   uVar4 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar1 * -0x4f000000) &
@@ -2108,7 +2092,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInser
   while( true ) {
     if (uVar3 == 0xffffffff) {
       pPVar2[(longlong)pDVar5].key = uVar1;
-      this->m_elem[(longlong)pDVar5].val = *param_3;
+      this->m_elem[(longlong)pDVar5].val = *val;
       this->m_numElems = this->m_numElems + 1;
       return pDVar5;
     }
@@ -2126,7 +2110,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInser
 Dummy * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrInsertKey
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,ulong *param_2,ulong *param_3)
+          hkMemoryAllocator *alloc,ulong *key,ulong *val)
 
 {
   ulong uVar1;
@@ -2139,10 +2123,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrIn
   
   uVar6 = this->m_hashMod;
   if ((int)uVar6 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar6 = this->m_hashMod;
   }
-  uVar1 = *param_2;
+  uVar1 = *key;
   pPVar3 = this->m_elem;
   uVar4 = uVar1 * -0x61c8864f;
   uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar1 * -0x4f000000) &
@@ -2152,7 +2136,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrIn
   while( true ) {
     if (uVar2 == 0xffffffff) {
       pPVar3[(longlong)pDVar5].key = uVar1;
-      this->m_elem[(longlong)pDVar5].val = *param_3;
+      this->m_elem[(longlong)pDVar5].val = *val;
       this->m_numElems = this->m_numElems + 1;
       return pDVar5;
     }
@@ -2170,16 +2154,16 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrIn
 uint __thiscall
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::tryInsert
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,uint *param_1,uint *param_2,hkResult *param_3)
+           *this,uint *key,uint *val,hkResult *res)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::tryInsert
                     ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,
-                     phVar2,param_1,param_2,param_3);
+                     alloc,key,val,res);
   return uVar1;
 }
 
@@ -2189,16 +2173,16 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 uint __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
 tryInsert(hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-          *this,ulong *param_1,ulong *param_2,hkResult *param_3)
+          *this,ulong *key,ulong *val,hkResult *res)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::tryInsert
                     ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,
-                     phVar2,param_1,param_2,param_3);
+                     alloc,key,val,res);
   return uVar1;
 }
 
@@ -2208,16 +2192,16 @@ tryInsert(hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkCon
 uint __thiscall
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
 ::tryInsert(hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-            *this,ulong64 *param_1,ulong64 *param_2,hkResult *param_3)
+            *this,ulong64 *key,ulong64 *val,hkResult *res)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::tryInsert
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar2,param_1,param_2,param_3);
+                      *)this,alloc,key,val,res);
   return uVar1;
 }
 
@@ -2227,17 +2211,17 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 Dummy * __thiscall
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::
 findOrInsertKey(hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-                *this,uint *param_1,uint *param_2)
+                *this,uint *key,uint *def)
 
 {
-  hkMemoryAllocator *phVar1;
-  Dummy *pDVar2;
+  hkMemoryAllocator *alloc;
+  Dummy *pDVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pDVar2 = hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInsertKey
+  alloc = hkMemHeapAllocator();
+  pDVar1 = hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::findOrInsertKey
                      ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,
-                      phVar1,param_1,param_2);
-  return pDVar2;
+                      alloc,key,def);
+  return pDVar1;
 }
 
 
@@ -2246,17 +2230,17 @@ findOrInsertKey(hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hk
 Dummy * __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::
 findOrInsertKey(hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-                *this,ulong *param_1,ulong *param_2)
+                *this,ulong *key,ulong *def)
 
 {
-  hkMemoryAllocator *phVar1;
-  Dummy *pDVar2;
+  hkMemoryAllocator *alloc;
+  Dummy *pDVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pDVar2 = hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrInsertKey
+  alloc = hkMemHeapAllocator();
+  pDVar1 = hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::findOrInsertKey
                      ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this
-                      ,phVar1,param_1,param_2);
-  return pDVar2;
+                      ,alloc,key,def);
+  return pDVar1;
 }
 
 
@@ -2265,17 +2249,17 @@ findOrInsertKey(hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>
 Dummy * __thiscall
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
 ::findOrInsertKey(hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-                  *this,ulong64 *param_1,ulong64 *param_2)
+                  *this,ulong64 *key,ulong64 *def)
 
 {
-  hkMemoryAllocator *phVar1;
-  Dummy *pDVar2;
+  hkMemoryAllocator *alloc;
+  Dummy *pDVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pDVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+  alloc = hkMemHeapAllocator();
+  pDVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            findOrInsertKey((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                            *)this,phVar1,param_1,param_2);
-  return pDVar2;
+                            *)this,alloc,key,def);
+  return pDVar1;
 }
 
 
@@ -2284,15 +2268,15 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 void __thiscall
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::reserve
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int numElements)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::reserve
-            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,phVar1,
-             param_1);
+            ((hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *)this,alloc,
+             numElements);
   return;
 }
 
@@ -2302,15 +2286,15 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
 void __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::reserve
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int numElements)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::reserve
-            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,phVar1,
-             param_1);
+            ((hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *)this,alloc,
+             numElements);
   return;
 }
 
@@ -2320,15 +2304,15 @@ hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeap
 void __thiscall
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
 ::reserve(hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-          *this,int param_1)
+          *this,int numElements)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::reserve
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)this
-             ,phVar1,param_1);
+             ,alloc,numElements);
   return;
 }
 
@@ -2337,23 +2321,23 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
 
 hkResult __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::get
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1,
-          uint *param_2)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key,
+          uint *out)
 
 {
   Pair *pPVar1;
   Dummy *pDVar2;
   uint *in_R9;
   
-  pDVar2 = findKey(this,param_2);
+  pDVar2 = findKey(this,out);
   if ((int)pDVar2 <= this->m_hashMod) {
     pPVar1 = this->m_elem;
-    *param_1 = 0;
+    *key = 0;
     *in_R9 = pPVar1[(int)pDVar2].val;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  *param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2361,23 +2345,23 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::get
 
 hkResult __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::get
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1,ulong *param_2)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key,
+          ulong *out)
 
 {
   Pair *pPVar1;
   Dummy *pDVar2;
   ulong *in_R9;
   
-  pDVar2 = findKey(this,param_2);
+  pDVar2 = findKey(this,out);
   if ((int)pDVar2 <= this->m_hashMod) {
     pPVar1 = this->m_elem;
-    *param_1 = 0;
+    *key = 0;
     *in_R9 = pPVar1[(int)pDVar2].val;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  *param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2385,8 +2369,8 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::get
 
 uint * __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getWithDefault
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1,
-          uint *param_2)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key,
+          uint *def)
 
 {
   uint uVar1;
@@ -2397,7 +2381,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getWithDefa
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     pPVar3 = this->m_elem;
     uVar4 = uVar2 * -0x61c8864f;
     uVar5 = (ulonglong)
@@ -2412,7 +2396,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getWithDefa
       uVar4 = pPVar3[uVar5].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -2420,8 +2404,8 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getWithDefa
 
 ulong * __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getWithDefault
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1,ulong *param_2)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key,
+          ulong *def)
 
 {
   uint uVar1;
@@ -2433,7 +2417,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getWithD
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     pPVar4 = this->m_elem;
     uVar5 = uVar2 * -0x61c8864f;
     uVar6 = (ulonglong)
@@ -2448,7 +2432,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getWithD
       uVar3 = pPVar4[uVar6].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -2456,7 +2440,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getWithD
 
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,Dummy *it)
 
 {
   uint uVar1;
@@ -2469,10 +2453,10 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
   ulonglong uVar6;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffffffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffffffff;
   uVar1 = this->m_hashMod;
   pPVar7 = this->m_elem;
-  uVar5 = uVar1 + (int)param_1 & uVar1;
+  uVar5 = uVar1 + (int)it & uVar1;
   uVar6 = (ulonglong)uVar5;
   uVar2 = pPVar7[uVar6].key;
   while (uVar2 != 0xffffffff) {
@@ -2480,7 +2464,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
     uVar6 = (ulonglong)uVar5;
     uVar2 = pPVar7[uVar6].key;
   }
-  pDVar4 = (Dummy *)(ulonglong)((int)param_1 + 1U & uVar1);
+  pDVar4 = (Dummy *)(ulonglong)((int)it + 1U & uVar1);
   uVar5 = uVar5 + 1 & uVar1;
   uVar2 = pPVar7[(longlong)pDVar4].key;
   while (uVar2 != 0xffffffff) {
@@ -2488,15 +2472,15 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
     uVar2 = (uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 |
             pPVar7[(longlong)pDVar4].key * -0x4f000000) & uVar1;
     uVar3 = (uint)pDVar4;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar3 < uVar5) || (uVar2 <= uVar8)) &&
         ((uVar8 <= uVar3 || ((uVar2 <= uVar8 && (uVar3 < uVar2)))))) &&
        ((uVar2 <= uVar8 || (uVar5 <= uVar2)))) {
-      hkMemUtil::memCpy(pPVar7 + ((ulonglong)param_1 & 0xffffffff),pPVar7 + (longlong)pDVar4,8);
+      hkMemUtil::memCpy(pPVar7 + ((ulonglong)it & 0xffffffff),pPVar7 + (longlong)pDVar4,8);
       this->m_elem[(longlong)pDVar4].key = 0xffffffff;
       uVar1 = this->m_hashMod;
       pPVar7 = this->m_elem;
-      param_1 = pDVar4;
+      it = pDVar4;
     }
     pDVar4 = (Dummy *)(ulonglong)(uVar3 + 1 & uVar1);
     uVar2 = pPVar7[(longlong)pDVar4].key;
@@ -2509,8 +2493,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
 
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          Dummy *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,Dummy *it)
 
 {
   ulong uVar1;
@@ -2524,10 +2507,10 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
   ulonglong uVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffffffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffffffff;
   uVar2 = this->m_hashMod;
   pPVar8 = this->m_elem;
-  uVar6 = uVar2 + (int)param_1 & uVar2;
+  uVar6 = uVar2 + (int)it & uVar2;
   uVar7 = (ulonglong)uVar6;
   uVar1 = pPVar8[uVar7].key;
   while (uVar1 != 0xffffffff) {
@@ -2535,7 +2518,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
     uVar7 = (ulonglong)uVar6;
     uVar1 = pPVar8[uVar7].key;
   }
-  pDVar5 = (Dummy *)(ulonglong)((int)param_1 + 1U & uVar2);
+  pDVar5 = (Dummy *)(ulonglong)((int)it + 1U & uVar2);
   uVar6 = uVar6 + 1 & uVar2;
   uVar1 = pPVar8[(longlong)pDVar5].key;
   while (uVar1 != 0xffffffff) {
@@ -2543,15 +2526,15 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
     uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 |
             pPVar8[(longlong)pDVar5].key * -0x4f000000) & uVar2;
     uVar4 = (uint)pDVar5;
-    uVar9 = (uint)param_1;
+    uVar9 = (uint)it;
     if ((((uVar4 < uVar6) || (uVar3 <= uVar9)) &&
         ((uVar9 <= uVar4 || ((uVar3 <= uVar9 && (uVar4 < uVar3)))))) &&
        ((uVar3 <= uVar9 || (uVar6 <= uVar3)))) {
-      hkMemUtil::memCpy(pPVar8 + ((ulonglong)param_1 & 0xffffffff),pPVar8 + (longlong)pDVar5,8);
+      hkMemUtil::memCpy(pPVar8 + ((ulonglong)it & 0xffffffff),pPVar8 + (longlong)pDVar5,8);
       this->m_elem[(longlong)pDVar5].key = 0xffffffff;
       uVar2 = this->m_hashMod;
       pPVar8 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     pDVar5 = (Dummy *)(ulonglong)(uVar4 + 1 & uVar2);
     uVar1 = pPVar8[(longlong)pDVar5].key;
@@ -2564,20 +2547,20 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
 
 hkResult __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *param_1)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,uint *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   uint *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *param_1 = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *key = 0;
+    return (hkResult)(int)key;
   }
-  *param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2585,21 +2568,20 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::remove
 
 hkResult __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          ulong *param_1)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,ulong *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   ulong *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *param_1 = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *key = 0;
+    return (hkResult)(int)key;
   }
-  *param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2608,19 +2590,19 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::remove
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::reserve
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -2630,19 +2612,19 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::reserve
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::reserve
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -2652,7 +2634,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::reserve
 hkResult __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
           (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int newcap)
 
 {
   int iVar1;
@@ -2663,12 +2645,12 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
   int iVar6;
   int iVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
   uint local_res18 [2];
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   iVar1 = this->m_numElems;
   pPVar2 = this->m_elem;
   iVar3 = 8;
@@ -2677,7 +2659,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
   }
   iVar7 = this->m_hashMod + 1;
   local_res20 = iVar7;
-  pPVar4 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar3 * 8);
+  pPVar4 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar3 * 8);
   if (pPVar4 != (Pair *)0x0) {
     this->m_elem = pPVar4;
     if (0 < iVar3) {
@@ -2695,7 +2677,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
       lVar5 = 0;
       do {
         if (pPVar2[lVar5].key != 0xffffffff) {
-          iVar3 = _findEmptyPositionInternal(this,phVar8,&pPVar2[iVar6].key,local_res18);
+          iVar3 = _findEmptyPositionInternal(this,alloc_00,&pPVar2[iVar6].key,local_res18);
           hkMemUtil::memCpy(this->m_elem + iVar3,pPVar2 + iVar6,8);
         }
         iVar6 = iVar6 + 1;
@@ -2704,13 +2686,13 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
       } while (lVar5 < iVar7);
     }
     if (-1 < iVar1) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar2,iVar3 * 8);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar2,iVar3 * 8);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -2719,7 +2701,7 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::resizeTable
 hkResult __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::resizeTable
           (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int newcap)
 
 {
   int iVar1;
@@ -2730,12 +2712,12 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::resizeTa
   int iVar6;
   int iVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
   uint local_res18 [2];
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   iVar1 = this->m_numElems;
   pPVar2 = this->m_elem;
   iVar3 = 8;
@@ -2744,7 +2726,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::resizeTa
   }
   iVar7 = this->m_hashMod + 1;
   local_res20 = iVar7;
-  pPVar4 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar3 * 8);
+  pPVar4 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar3 * 8);
   if (pPVar4 != (Pair *)0x0) {
     this->m_elem = pPVar4;
     if (0 < iVar3) {
@@ -2762,7 +2744,7 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::resizeTa
       lVar5 = 0;
       do {
         if (pPVar2[lVar5].key != 0xffffffff) {
-          iVar3 = _findEmptyPositionInternal(this,phVar8,&pPVar2[iVar6].key,local_res18);
+          iVar3 = _findEmptyPositionInternal(this,alloc_00,&pPVar2[iVar6].key,local_res18);
           hkMemUtil::memCpy(this->m_elem + iVar3,pPVar2 + iVar6,8);
         }
         iVar6 = iVar6 + 1;
@@ -2771,13 +2753,13 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::resizeTa
       } while (lVar5 < iVar7);
     }
     if (-1 < iVar1) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar2,iVar3 * 8);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar2,iVar3 * 8);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -2877,13 +2859,13 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 
 void __thiscall
 hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::setOwnedData
-          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *param_1,
-          int param_2,int param_3)
+          (hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_> *this,void *ptr,
+          int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -2892,13 +2874,13 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::setOwnedDat
 
 void __thiscall
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::setOwnedData
-          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,
-          void *param_1,int param_2,int param_3)
+          (hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_> *this,void *ptr,
+          int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -2908,12 +2890,12 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::setOwned
 void __thiscall
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::setOwnedData
           (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this,
-          void *param_1,int param_2,int param_3)
+          void *ptr,int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -2921,16 +2903,17 @@ hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>:
 // 1438E6900  getSizeInBytesFor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/pointermap/hkmap.hxx:488)
 
 int __cdecl
-hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getSizeInBytesFor(int param_1)
+hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getSizeInBytesFor
+          (int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 * 8;
 }
@@ -2940,16 +2923,16 @@ hkMapBase<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>_>::getSizeInBy
 
 int __cdecl
 hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getSizeInBytesFor
-          (int param_1)
+          (int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 * 8;
 }
@@ -2959,16 +2942,16 @@ hkMapBase<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>_>::getSizeI
 
 int __cdecl
 hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::getSizeInBytesFor
-          (int param_1)
+          (int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 << 4;
 }
@@ -3013,7 +2996,7 @@ void __thiscall
 hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>::swap
           (hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
            *this,hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-                 *param_1)
+                 *other)
 
 {
   undefined4 uVar1;
@@ -3023,12 +3006,12 @@ hkMap<unsigned_int,unsigned_int,hkMapOperations<unsigned_int>,hkContainerHeapAll
   uVar3 = *(undefined8 *)this;
   uVar1 = *(undefined4 *)&this->field_0x8;
   uVar2 = *(undefined4 *)&this->field_0xc;
-  *(undefined8 *)this = *(undefined8 *)param_1;
-  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&param_1->field_0x8;
-  *(undefined4 *)&this->field_0xc = *(undefined4 *)&param_1->field_0xc;
-  *(undefined8 *)param_1 = uVar3;
-  *(undefined4 *)&param_1->field_0x8 = uVar1;
-  *(undefined4 *)&param_1->field_0xc = uVar2;
+  *(undefined8 *)this = *(undefined8 *)other;
+  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&other->field_0x8;
+  *(undefined4 *)&this->field_0xc = *(undefined4 *)&other->field_0xc;
+  *(undefined8 *)other = uVar3;
+  *(undefined4 *)&other->field_0x8 = uVar1;
+  *(undefined4 *)&other->field_0xc = uVar2;
   return;
 }
 
@@ -3039,7 +3022,7 @@ void __thiscall
 hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>::swap
           (hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
            *this,hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeapAllocator>
-                 *param_1)
+                 *other)
 
 {
   undefined4 uVar1;
@@ -3049,12 +3032,12 @@ hkMap<unsigned_long,unsigned_long,hkMapOperations<unsigned_long>,hkContainerHeap
   uVar3 = *(undefined8 *)this;
   uVar1 = *(undefined4 *)&this->field_0x8;
   uVar2 = *(undefined4 *)&this->field_0xc;
-  *(undefined8 *)this = *(undefined8 *)param_1;
-  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&param_1->field_0x8;
-  *(undefined4 *)&this->field_0xc = *(undefined4 *)&param_1->field_0xc;
-  *(undefined8 *)param_1 = uVar3;
-  *(undefined4 *)&param_1->field_0x8 = uVar1;
-  *(undefined4 *)&param_1->field_0xc = uVar2;
+  *(undefined8 *)this = *(undefined8 *)other;
+  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&other->field_0x8;
+  *(undefined4 *)&this->field_0xc = *(undefined4 *)&other->field_0xc;
+  *(undefined8 *)other = uVar3;
+  *(undefined4 *)&other->field_0x8 = uVar1;
+  *(undefined4 *)&other->field_0xc = uVar2;
   return;
 }
 
@@ -3065,7 +3048,7 @@ void __thiscall
 hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
 ::swap(hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
        *this,hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-             *param_1)
+             *other)
 
 {
   undefined4 uVar1;
@@ -3075,12 +3058,12 @@ hkMap<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>,hkCont
   uVar3 = *(undefined8 *)this;
   uVar1 = *(undefined4 *)&this->field_0x8;
   uVar2 = *(undefined4 *)&this->field_0xc;
-  *(undefined8 *)this = *(undefined8 *)param_1;
-  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&param_1->field_0x8;
-  *(undefined4 *)&this->field_0xc = *(undefined4 *)&param_1->field_0xc;
-  *(undefined8 *)param_1 = uVar3;
-  *(undefined4 *)&param_1->field_0x8 = uVar1;
-  *(undefined4 *)&param_1->field_0xc = uVar2;
+  *(undefined8 *)this = *(undefined8 *)other;
+  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&other->field_0x8;
+  *(undefined4 *)&this->field_0xc = *(undefined4 *)&other->field_0xc;
+  *(undefined8 *)other = uVar3;
+  *(undefined4 *)&other->field_0x8 = uVar1;
+  *(undefined4 *)&other->field_0xc = uVar2;
   return;
 }
 

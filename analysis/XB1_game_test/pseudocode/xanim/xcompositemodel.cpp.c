@@ -31,13 +31,13 @@
 
 XCompositeModelDef * __cdecl
 XCompositeModelPrecache
-          (char *param_1,_func___cdecl_void_ptr_ulong64 *param_2,
-          _func___cdecl_void_ptr_ulong64 *param_3)
+          (char *name,_func___cdecl_void_ptr_ulong64 *Alloc,
+          _func___cdecl_void_ptr_ulong64 *AllocColl)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XCOMPOSITEMODEL,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XCOMPOSITEMODEL,name,0);
   return (XCompositeModelDef *)XVar1.physicsLibrary;
 }
 
@@ -59,7 +59,7 @@ XCompositeModelPrecache
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl GetSubmodelCount(XCompositeModelDef *param_1)
+int __cdecl GetSubmodelCount(XCompositeModelDef *compositeModel)
 
 {
   XCompositeSubmodel *pXVar1;
@@ -67,7 +67,7 @@ int __cdecl GetSubmodelCount(XCompositeModelDef *param_1)
   uint uVar3;
   bool bVar4;
   
-  pXVar1 = param_1->submodels;
+  pXVar1 = compositeModel->submodels;
   bVar4 = pXVar1->model != (XModel *)0x0;
   uVar3 = bVar4 + 1;
   if (pXVar1[1].model == (XModel *)0x0) {
@@ -126,7 +126,7 @@ int __cdecl GetSubmodelCount(XCompositeModelDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl GetSubCompositemodelCount(XCompositeModelDef *param_1)
+int __cdecl GetSubCompositemodelCount(XCompositeModelDef *compositeModel)
 
 {
   XCompositeSubCompositeModel *pXVar1;
@@ -134,7 +134,7 @@ int __cdecl GetSubCompositemodelCount(XCompositeModelDef *param_1)
   uint uVar3;
   bool bVar4;
   
-  pXVar1 = param_1->subCompositeModels;
+  pXVar1 = compositeModel->subCompositeModels;
   bVar4 = pXVar1->compositeModel != (XCompositeModelDef *)0x0;
   uVar3 = bVar4 + 1;
   if (pXVar1[1].compositeModel == (XCompositeModelDef *)0x0) {
@@ -193,73 +193,74 @@ int __cdecl GetSubCompositemodelCount(XCompositeModelDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl GetSubmodelCountRecursive(XCompositeModelDef *param_1)
+int __cdecl GetSubmodelCountRecursive(XCompositeModelDef *compositeModel)
 
 {
   XCompositeSubmodel *pXVar1;
-  XCompositeModelDef *pXVar2;
-  uint uVar3;
-  int iVar4;
+  XCompositeModelDef *compositeModel_00;
+  uint uVar2;
+  int iVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  uint uVar7;
-  bool bVar8;
+  uint uVar6;
+  bool bVar7;
   
-  if (param_1 == (XCompositeModelDef *)0x0) {
+  if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xcompositemodel.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(compositeModel)","%s");
   }
-  pXVar1 = param_1->submodels;
-  lVar5 = 0;
-  bVar8 = pXVar1->model != (XModel *)0x0;
-  lVar6 = 10;
-  uVar7 = bVar8 + 1;
+  pXVar1 = compositeModel->submodels;
+  lVar4 = 0;
+  bVar7 = pXVar1->model != (XModel *)0x0;
+  lVar5 = 10;
+  uVar6 = bVar7 + 1;
   if (pXVar1[1].model == (XModel *)0x0) {
-    uVar7 = (uint)bVar8;
+    uVar6 = (uint)bVar7;
   }
-  uVar3 = uVar7 + 1;
+  uVar2 = uVar6 + 1;
   if (pXVar1[2].model == (XModel *)0x0) {
-    uVar3 = uVar7;
+    uVar2 = uVar6;
   }
-  uVar7 = uVar3 + 1;
+  uVar6 = uVar2 + 1;
   if (pXVar1[3].model == (XModel *)0x0) {
-    uVar7 = uVar3;
+    uVar6 = uVar2;
   }
-  uVar3 = uVar7 + 1;
+  uVar2 = uVar6 + 1;
   if (pXVar1[4].model == (XModel *)0x0) {
-    uVar3 = uVar7;
+    uVar2 = uVar6;
   }
-  uVar7 = uVar3 + 1;
+  uVar6 = uVar2 + 1;
   if (pXVar1[5].model == (XModel *)0x0) {
-    uVar7 = uVar3;
+    uVar6 = uVar2;
   }
-  uVar3 = uVar7 + 1;
+  uVar2 = uVar6 + 1;
   if (pXVar1[6].model == (XModel *)0x0) {
-    uVar3 = uVar7;
+    uVar2 = uVar6;
   }
-  uVar7 = uVar3 + 1;
+  uVar6 = uVar2 + 1;
   if (pXVar1[7].model == (XModel *)0x0) {
-    uVar7 = uVar3;
+    uVar6 = uVar2;
   }
-  uVar3 = uVar7 + 1;
+  uVar2 = uVar6 + 1;
   if (pXVar1[8].model == (XModel *)0x0) {
-    uVar3 = uVar7;
+    uVar2 = uVar6;
   }
-  uVar7 = uVar3 + 1;
+  uVar6 = uVar2 + 1;
   if (pXVar1[9].model == (XModel *)0x0) {
-    uVar7 = uVar3;
+    uVar6 = uVar2;
   }
   do {
-    pXVar2 = *(XCompositeModelDef **)
-              ((longlong)&param_1->subCompositeModels->compositeModel + lVar5);
-    if (pXVar2 != (XCompositeModelDef *)0x0) {
-      iVar4 = GetSubmodelCountRecursive(pXVar2);
-      uVar7 = uVar7 + iVar4;
+    compositeModel_00 =
+         *(XCompositeModelDef **)
+          ((longlong)&compositeModel->subCompositeModels->compositeModel + lVar4);
+    if (compositeModel_00 != (XCompositeModelDef *)0x0) {
+      iVar3 = GetSubmodelCountRecursive(compositeModel_00);
+      uVar6 = uVar6 + iVar3;
     }
-    lVar5 = lVar5 + 0x30;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  return uVar7;
+    lVar4 = lVar4 + 0x30;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  return uVar6;
 }
 

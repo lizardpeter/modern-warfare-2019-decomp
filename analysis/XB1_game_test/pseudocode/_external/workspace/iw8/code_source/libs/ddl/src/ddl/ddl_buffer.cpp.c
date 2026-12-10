@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-DDL::ReadData(DDLContext *param_1,uchar *param_2,int param_3,int param_4,int param_5)
+DDL::ReadData(DDLContext *ddlContext,uchar *data,int bitOffset,int bitSize,int limitSize)
 
 {
   byte bVar1;
@@ -29,97 +29,93 @@ DDL::ReadData(DDLContext *param_1,uchar *param_2,int param_3,int param_4,int par
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_1 != (DDLContext *)0x0) {
-    if (param_1->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
-      (*param_1->accessCB)(param_1,param_3,param_4,DDL_ACCESS_READ);
+  if (ddlContext != (DDLContext *)0x0) {
+    if (ddlContext->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
+      (*ddlContext->accessCB)(ddlContext,bitOffset,bitSize,DDL_ACCESS_READ);
     }
     pDVar4 = DDL_GetConfig();
     if ((pDVar4 != (DDLConfigParams *)0x0) &&
        (pDVar4->f_accessCallback != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0))
     {
-      (*pDVar4->f_accessCallback)(param_1,param_3,param_4,DDL_ACCESS_READ);
+      (*pDVar4->f_accessCallback)(ddlContext,bitOffset,bitSize,DDL_ACCESS_READ);
     }
   }
   uVar11 = 0;
   local_48 = 0;
-  uVar6 = param_3 >> 0x1f & 7;
-  uVar2 = param_3 + uVar6;
+  uVar6 = bitOffset >> 0x1f & 7;
+  uVar2 = bitOffset + uVar6;
   iVar3 = (uVar2 & 7) - uVar6;
   iVar10 = (int)uVar2 >> 3;
   uVar2 = 0;
   uVar9 = uVar11;
   if ((iVar3 == 0) &&
-     (uVar7 = param_4 >> 0x1f & 7, uVar6 = param_4 + uVar7, iVar5 = (int)uVar6 >> 3,
+     (uVar7 = bitSize >> 0x1f & 7, uVar6 = bitSize + uVar7, iVar5 = (int)uVar6 >> 3,
      (uVar6 & 7) == uVar7)) {
-    if ((param_1 == (DDLContext *)0x0) || (param_1->obfuscated == false)) {
+    if ((ddlContext == (DDLContext *)0x0) || (ddlContext->obfuscated == false)) {
       switch(iVar5) {
       case 1:
-        local_48 = (ulonglong)param_2[iVar10];
+        local_48 = (ulonglong)data[iVar10];
         uVar9 = local_48;
         break;
       case 2:
-        local_48 = (ulonglong)*(ushort *)(param_2 + iVar10);
+        local_48 = (ulonglong)*(ushort *)(data + iVar10);
         uVar9 = local_48;
         break;
       case 3:
-        local_48 = (ulonglong)
-                   CONCAT12(param_2[(longlong)iVar10 + 2],*(undefined2 *)(param_2 + iVar10));
+        local_48 = (ulonglong)CONCAT12(data[(longlong)iVar10 + 2],*(undefined2 *)(data + iVar10));
         uVar9 = local_48;
         break;
       case 4:
-        local_48 = (ulonglong)*(uint *)(param_2 + iVar10);
+        local_48 = (ulonglong)*(uint *)(data + iVar10);
         uVar9 = local_48;
         break;
       case 5:
-        local_48 = (ulonglong)
-                   CONCAT14(param_2[(longlong)iVar10 + 4],*(undefined4 *)(param_2 + iVar10));
+        local_48 = (ulonglong)CONCAT14(data[(longlong)iVar10 + 4],*(undefined4 *)(data + iVar10));
         uVar9 = local_48;
         break;
       case 6:
         local_48._0_6_ =
-             CONCAT24(*(undefined2 *)(param_2 + (longlong)iVar10 + 4),
-                      *(undefined4 *)(param_2 + iVar10));
+             CONCAT24(*(undefined2 *)(data + (longlong)iVar10 + 4),*(undefined4 *)(data + iVar10));
         local_48 = (ulonglong)(uint6)local_48;
         uVar9 = local_48;
         break;
       case 7:
         local_48._0_6_ =
-             CONCAT24(*(undefined2 *)(param_2 + (longlong)iVar10 + 4),
-                      *(undefined4 *)(param_2 + iVar10));
-        local_48 = (ulonglong)CONCAT16(param_2[(longlong)iVar10 + 6],(uint6)local_48);
+             CONCAT24(*(undefined2 *)(data + (longlong)iVar10 + 4),*(undefined4 *)(data + iVar10));
+        local_48 = (ulonglong)CONCAT16(data[(longlong)iVar10 + 6],(uint6)local_48);
         uVar9 = local_48;
         break;
       case 8:
-        uVar9 = *(ulonglong *)(param_2 + iVar10);
+        uVar9 = *(ulonglong *)(data + iVar10);
       }
     }
     else if (0 < iVar5) {
-      uVar2 = param_1->randomInt;
+      uVar2 = ddlContext->randomInt;
       uVar12 = uVar11;
       do {
         iVar8 = (int)uVar11;
         uVar11 = (ulonglong)(iVar8 + 1);
-        uVar6 = uVar2 ^ (uint)(param_2 + (longlong)iVar8 + (longlong)iVar10);
+        uVar6 = uVar2 ^ (uint)(data + (longlong)iVar8 + (longlong)iVar10);
         iVar3 = (uVar6 + 6) * uVar6;
         *(byte *)((longlong)&local_48 + uVar12) =
-             (byte)((uint)iVar3 >> 8) ^ (byte)iVar3 ^ param_2[(longlong)iVar8 + (longlong)iVar10];
+             (byte)((uint)iVar3 >> 8) ^ (byte)iVar3 ^ data[(longlong)iVar8 + (longlong)iVar10];
         uVar12 = uVar12 + 1;
         uVar9 = local_48;
       } while ((longlong)uVar12 < (longlong)iVar5);
     }
-    if ((0 < param_5) && (param_5 < param_4)) {
-      uVar9 = uVar9 & (1L << ((byte)param_5 & 0x3f)) - 1U;
+    if ((0 < limitSize) && (limitSize < bitSize)) {
+      uVar9 = uVar9 & (1L << ((byte)limitSize & 0x3f)) - 1U;
     }
   }
   else {
     lVar15 = (longlong)iVar10;
-    if ((param_1 != (DDLContext *)0x0) && (param_1->obfuscated != false)) {
-      uVar2 = ((int)((param_4 >> 0x1f & 7U) + param_4) >> 3) + 1;
+    if ((ddlContext != (DDLContext *)0x0) && (ddlContext->obfuscated != false)) {
+      uVar2 = ((int)((bitSize >> 0x1f & 7U) + bitSize) >> 3) + 1;
       uVar12 = (ulonglong)uVar2;
       if (0 < (int)uVar2) {
-        pbVar13 = param_2 + iVar10;
+        pbVar13 = data + iVar10;
         do {
-          uVar6 = param_1->randomInt ^ (uint)pbVar13;
+          uVar6 = ddlContext->randomInt ^ (uint)pbVar13;
           iVar5 = (uVar6 + 6) * uVar6;
           *pbVar13 = *pbVar13 ^ (byte)((uint)iVar5 >> 8) ^ (byte)iVar5;
           pbVar13 = pbVar13 + 1;
@@ -128,24 +124,24 @@ DDL::ReadData(DDLContext *param_1,uchar *param_2,int param_3,int param_4,int par
       }
     }
     if (iVar3 != 0) {
-      uVar6 = param_4;
-      if ((int)(8U - iVar3) <= param_4) {
+      uVar6 = bitSize;
+      if ((int)(8U - iVar3) <= bitSize) {
         uVar6 = 8U - iVar3;
       }
       uVar11 = (ulonglong)uVar6;
-      param_4 = param_4 - uVar6;
-      uVar9 = (ulonglong)(param_2[iVar10] >> ((byte)iVar3 & 0x3f)) &
+      bitSize = bitSize - uVar6;
+      uVar9 = (ulonglong)(data[iVar10] >> ((byte)iVar3 & 0x3f)) &
               (longlong)((1 << ((byte)uVar6 & 0x1f)) + -1);
       iVar10 = iVar10 + 1;
     }
     bVar14 = (byte)uVar11;
-    uVar6 = param_4 & 0x80000007;
+    uVar6 = bitSize & 0x80000007;
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
     }
-    uVar7 = (int)((param_4 - uVar6) + ((int)(param_4 - uVar6) >> 0x1f & 7U)) >> 3;
+    uVar7 = (int)((bitSize - uVar6) + ((int)(bitSize - uVar6) >> 0x1f & 7U)) >> 3;
     if (0 < (int)uVar7) {
-      pbVar13 = param_2 + iVar10;
+      pbVar13 = data + iVar10;
       uVar12 = (ulonglong)uVar7;
       iVar10 = iVar10 + uVar7;
       do {
@@ -159,14 +155,15 @@ DDL::ReadData(DDLContext *param_1,uchar *param_2,int param_3,int param_4,int par
       } while (uVar12 != 0);
     }
     if (uVar6 != 0) {
-      uVar9 = uVar9 | ((ulonglong)param_2[iVar10] & (longlong)((1 << ((byte)uVar6 & 0x1f)) + -1)) <<
+      uVar9 = uVar9 | ((ulonglong)data[iVar10] & (longlong)((1 << ((byte)uVar6 & 0x1f)) + -1)) <<
                       (bVar14 & 0x3f);
     }
-    if (((param_1 != (DDLContext *)0x0) && (param_1->obfuscated != false)) && (0 < (int)uVar2)) {
-      pbVar13 = param_2 + lVar15;
+    if (((ddlContext != (DDLContext *)0x0) && (ddlContext->obfuscated != false)) && (0 < (int)uVar2)
+       ) {
+      pbVar13 = data + lVar15;
       uVar11 = (ulonglong)uVar2;
       do {
-        uVar2 = param_1->randomInt ^ (uint)pbVar13;
+        uVar2 = ddlContext->randomInt ^ (uint)pbVar13;
         iVar3 = (uVar2 + 6) * uVar2;
         *pbVar13 = *pbVar13 ^ (byte)((uint)iVar3 >> 8) ^ (byte)iVar3;
         pbVar13 = pbVar13 + 1;
@@ -180,19 +177,19 @@ DDL::ReadData(DDLContext *param_1,uchar *param_2,int param_3,int param_4,int par
 
 // 14379A910  DDL_Buffer_DirtySet  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:243)
 
-void __cdecl DDL::DDL_Buffer_DirtySet(DDLContext *param_1,int param_2,int param_3)
+void __cdecl DDL::DDL_Buffer_DirtySet(DDLContext *ddlContext,int startBit,int bitSize)
 
 {
   DDLConfigParams *pDVar1;
   
-  DDL_Header_FlagSet(param_1,DDL_FLAG_DIRTY,true);
-  if (param_1->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
-    (*param_1->accessCB)(param_1,param_2,param_3,DDL_ACCESS_WRITE);
+  DDL_Header_FlagSet(ddlContext,DDL_FLAG_DIRTY,true);
+  if (ddlContext->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
+    (*ddlContext->accessCB)(ddlContext,startBit,bitSize,DDL_ACCESS_WRITE);
   }
   pDVar1 = DDL_GetConfig();
   if ((pDVar1 != (DDLConfigParams *)0x0) &&
      (pDVar1->f_accessCallback != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0)) {
-    (*pDVar1->f_accessCallback)(param_1,param_2,param_3,DDL_ACCESS_WRITE);
+    (*pDVar1->f_accessCallback)(ddlContext,startBit,bitSize,DDL_ACCESS_WRITE);
   }
   return;
 }
@@ -201,7 +198,7 @@ void __cdecl DDL::DDL_Buffer_DirtySet(DDLContext *param_1,int param_2,int param_
 // 14379B8A0  WriteBitsRawInternal  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:259)
 
 bool __cdecl
-DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+DDL::WriteBitsRawInternal(DDLContext *ddlContext,int offset,int bitSize,int limitSize,uchar *val)
 
 {
   void *pvVar1;
@@ -220,10 +217,10 @@ DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_
   bool bVar14;
   
   bVar14 = false;
-  uVar13 = param_2 + param_1->def->headerBitSize;
-  pvVar1 = param_1->buff;
-  if ((0 < param_4) && (param_4 < param_3)) {
-    param_3 = param_4;
+  uVar13 = offset + ddlContext->def->headerBitSize;
+  pvVar1 = ddlContext->buff;
+  if ((0 < limitSize) && (limitSize < bitSize)) {
+    bitSize = limitSize;
   }
   uVar4 = 0;
   uVar7 = (int)uVar13 >> 0x1f & 7;
@@ -234,36 +231,36 @@ DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_
     uVar3 = (uVar3 - 1 | 0xfffffff8) + 1;
   }
   if (uVar3 == 0) {
-    uVar7 = param_3 >> 0x1f & 7;
-    uVar3 = param_3 + uVar7;
+    uVar7 = bitSize >> 0x1f & 7;
+    uVar3 = bitSize + uVar7;
     uVar11 = (int)uVar3 >> 3;
     uVar10 = (ulonglong)uVar11;
     if ((uVar3 & 7) == uVar7) {
       uVar4 = 0;
-      if ((param_1->obfuscated != false) && (uVar4 = uVar11, 0 < (int)uVar11)) {
+      if ((ddlContext->obfuscated != false) && (uVar4 = uVar11, 0 < (int)uVar11)) {
         pbVar8 = (byte *)((longlong)iVar12 + (longlong)pvVar1);
         do {
-          uVar3 = param_1->randomInt ^ (uint)pbVar8;
+          uVar3 = ddlContext->randomInt ^ (uint)pbVar8;
           iVar6 = (uVar3 + 6) * uVar3;
           *pbVar8 = *pbVar8 ^ (byte)((uint)iVar6 >> 8) ^ (byte)iVar6;
           pbVar8 = pbVar8 + 1;
           uVar10 = uVar10 - 1;
         } while (uVar10 != 0);
       }
-      iVar6 = memcmp((void *)((longlong)iVar12 + (longlong)pvVar1),param_5,(longlong)(int)uVar11);
+      iVar6 = memcmp((void *)((longlong)iVar12 + (longlong)pvVar1),val,(longlong)(int)uVar11);
       bVar14 = iVar6 != 0;
       if (bVar14) {
-        memcpy((void *)((longlong)iVar12 + (longlong)pvVar1),param_5,(longlong)(int)uVar11);
+        memcpy((void *)((longlong)iVar12 + (longlong)pvVar1),val,(longlong)(int)uVar11);
       }
       goto LAB_14379b9b5;
     }
   }
-  if ((param_1->obfuscated != false) &&
-     (uVar4 = ((int)(param_3 + (param_3 >> 0x1f & 7U)) >> 3) + 1, 0 < (int)uVar4)) {
+  if ((ddlContext->obfuscated != false) &&
+     (uVar4 = ((int)(bitSize + (bitSize >> 0x1f & 7U)) >> 3) + 1, 0 < (int)uVar4)) {
     pbVar8 = (byte *)((longlong)iVar12 + (longlong)pvVar1);
     uVar10 = (ulonglong)uVar4;
     do {
-      uVar3 = param_1->randomInt ^ (uint)pbVar8;
+      uVar3 = ddlContext->randomInt ^ (uint)pbVar8;
       iVar6 = (uVar3 + 6) * uVar3;
       *pbVar8 = (byte)((uint)iVar6 >> 8) ^ *pbVar8 ^ (byte)iVar6;
       pbVar8 = pbVar8 + 1;
@@ -271,7 +268,7 @@ DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_
     } while (uVar10 != 0);
   }
   uVar3 = 0;
-  if (0 < param_3) {
+  if (0 < bitSize) {
     bVar9 = 1;
     bVar14 = false;
     do {
@@ -280,13 +277,13 @@ DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_
       uVar11 = (uVar7 & 7) - uVar11;
       iVar6 = (int)uVar7 >> 3;
       if ((!bVar14) &&
-         (((param_5[uVar3 >> 3] & bVar9) == 0) !=
+         (((val[uVar3 >> 3] & bVar9) == 0) !=
           ((*(byte *)((longlong)iVar6 + (longlong)pvVar1) & '\x01' << ((byte)uVar11 & 0x1f)) == 0)))
       {
         bVar14 = true;
       }
       bVar2 = *(byte *)((longlong)iVar6 + (longlong)pvVar1);
-      if ((param_5[uVar3 >> 3] & bVar9) == 0) {
+      if ((val[uVar3 >> 3] & bVar9) == 0) {
         bVar2 = bVar2 & ~(byte)(1 << (uVar11 & 0x1f));
       }
       else {
@@ -295,14 +292,14 @@ DDL::WriteBitsRawInternal(DDLContext *param_1,int param_2,int param_3,int param_
       uVar3 = uVar3 + 1;
       bVar9 = bVar9 << 1 | (char)bVar9 < '\0';
       *(byte *)((longlong)iVar6 + (longlong)pvVar1) = bVar2;
-    } while ((int)uVar3 < param_3);
+    } while ((int)uVar3 < bitSize);
   }
 LAB_14379b9b5:
-  if ((param_1->obfuscated != false) && (0 < (int)uVar4)) {
+  if ((ddlContext->obfuscated != false) && (0 < (int)uVar4)) {
     pbVar8 = (byte *)((longlong)iVar12 + (longlong)pvVar1);
     uVar10 = (ulonglong)uVar4;
     do {
-      uVar4 = param_1->randomInt ^ (uint)pbVar8;
+      uVar4 = ddlContext->randomInt ^ (uint)pbVar8;
       iVar12 = (uVar4 + 6) * uVar4;
       *pbVar8 = (byte)((uint)iVar12 >> 8) ^ *pbVar8 ^ (byte)iVar12;
       pbVar8 = pbVar8 + 1;
@@ -310,15 +307,15 @@ LAB_14379b9b5:
     } while (uVar10 != 0);
   }
   if (bVar14) {
-    DDL_Header_FlagSet(param_1,DDL_FLAG_DIRTY,true);
-    if (param_1->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
-      (*param_1->accessCB)(param_1,uVar13,param_3,DDL_ACCESS_WRITE);
+    DDL_Header_FlagSet(ddlContext,DDL_FLAG_DIRTY,true);
+    if (ddlContext->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
+      (*ddlContext->accessCB)(ddlContext,uVar13,bitSize,DDL_ACCESS_WRITE);
     }
     pDVar5 = DDL_GetConfig();
     if ((pDVar5 != (DDLConfigParams *)0x0) &&
        (pDVar5->f_accessCallback != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0))
     {
-      (*pDVar5->f_accessCallback)(param_1,uVar13,param_3,DDL_ACCESS_WRITE);
+      (*pDVar5->f_accessCallback)(ddlContext,uVar13,bitSize,DDL_ACCESS_WRITE);
     }
   }
   return true;
@@ -329,8 +326,8 @@ LAB_14379b9b5:
 
 bool __cdecl
 DDL::WriteBitsInternal
-          (DDLContext *param_1,int param_2,int param_3,int param_4,ulong64 param_5,bool param_6,
-          bool param_7)
+          (DDLContext *ddlContext,int offset,int bitSize,int limitSize,ulong64 val,bool headerBits,
+          bool skipDirty)
 
 {
   void *pvVar1;
@@ -350,34 +347,34 @@ DDL::WriteBitsInternal
   bool bVar15;
   ulonglong local_50;
   
-  bVar15 = param_6;
+  bVar15 = headerBits;
   bVar2 = false;
-  pvVar1 = param_1->buff;
-  local_50 = (ulonglong)(uint)param_3;
-  if (!param_6) {
-    param_2 = param_2 + param_1->def->headerBitSize;
+  pvVar1 = ddlContext->buff;
+  local_50 = (ulonglong)(uint)bitSize;
+  if (!headerBits) {
+    offset = offset + ddlContext->def->headerBitSize;
   }
-  uVar8 = param_2 >> 0x1f & 7;
-  uVar4 = param_2 + uVar8;
+  uVar8 = offset >> 0x1f & 7;
+  uVar4 = offset + uVar8;
   uVar8 = (uVar4 & 7) - uVar8;
   iVar11 = (int)uVar4 >> 3;
-  if ((0 < param_4) && (param_4 < param_3)) {
-    param_5 = param_5 & (1L << ((byte)param_4 & 0x3f)) - 1U;
+  if ((0 < limitSize) && (limitSize < bitSize)) {
+    val = val & (1L << ((byte)limitSize & 0x3f)) - 1U;
   }
   uVar4 = uVar8 & 0x80000007;
   if ((int)uVar4 < 0) {
     uVar4 = (uVar4 - 1 | 0xfffffff8) + 1;
   }
   if ((uVar4 == 0) &&
-     (uVar9 = param_3 >> 0x1f & 7, uVar4 = param_3 + uVar9, uVar14 = (int)uVar4 >> 3,
+     (uVar9 = bitSize >> 0x1f & 7, uVar4 = bitSize + uVar9, uVar14 = (int)uVar4 >> 3,
      (uVar4 & 7) == uVar9)) {
     uVar8 = 0;
-    if (((!param_6) && (uVar8 = 0, param_1->obfuscated != false)) &&
+    if (((!headerBits) && (uVar8 = 0, ddlContext->obfuscated != false)) &&
        (uVar8 = uVar14, 0 < (int)uVar14)) {
       uVar12 = (ulonglong)uVar14;
       pbVar10 = (byte *)((longlong)iVar11 + (longlong)pvVar1);
       do {
-        uVar4 = (uint)pbVar10 ^ param_1->randomInt;
+        uVar4 = (uint)pbVar10 ^ ddlContext->randomInt;
         iVar7 = (uVar4 + 6) * uVar4;
         *pbVar10 = *pbVar10 ^ (byte)((uint)iVar7 >> 8) ^ (byte)iVar7;
         pbVar10 = pbVar10 + 1;
@@ -385,14 +382,14 @@ DDL::WriteBitsInternal
       } while (uVar12 != 0);
     }
     pbVar10 = (byte *)((longlong)pvVar1 + (longlong)iVar11);
-    iVar11 = memcmp(pbVar10,&param_5,(longlong)(int)uVar14);
-    if ((iVar11 != 0) && (memcpy(pbVar10,&param_5,(longlong)(int)uVar14), param_7 == false)) {
-      DDL_Buffer_DirtySet(param_1,param_2,param_3);
+    iVar11 = memcmp(pbVar10,&val,(longlong)(int)uVar14);
+    if ((iVar11 != 0) && (memcpy(pbVar10,&val,(longlong)(int)uVar14), skipDirty == false)) {
+      DDL_Buffer_DirtySet(ddlContext,offset,bitSize);
     }
-    if (((!bVar15) && (param_1->obfuscated != false)) && (0 < (int)uVar8)) {
+    if (((!bVar15) && (ddlContext->obfuscated != false)) && (0 < (int)uVar8)) {
       uVar12 = (ulonglong)uVar8;
       do {
-        uVar8 = (uint)pbVar10 ^ param_1->randomInt;
+        uVar8 = (uint)pbVar10 ^ ddlContext->randomInt;
         iVar11 = (uVar8 + 6) * uVar8;
         *pbVar10 = (byte)((uint)iVar11 >> 8) ^ *pbVar10 ^ (byte)iVar11;
         pbVar10 = pbVar10 + 1;
@@ -402,13 +399,13 @@ DDL::WriteBitsInternal
   }
   else {
     uVar4 = 0;
-    if ((!param_6) &&
-       ((uVar4 = 0, param_1->obfuscated != false &&
-        (uVar4 = ((int)(param_3 + (param_3 >> 0x1f & 7U)) >> 3) + 1, 0 < (int)uVar4)))) {
+    if ((!headerBits) &&
+       ((uVar4 = 0, ddlContext->obfuscated != false &&
+        (uVar4 = ((int)(bitSize + (bitSize >> 0x1f & 7U)) >> 3) + 1, 0 < (int)uVar4)))) {
       pbVar10 = (byte *)((longlong)iVar11 + (longlong)pvVar1);
       uVar12 = (ulonglong)uVar4;
       do {
-        uVar9 = (uint)pbVar10 ^ param_1->randomInt;
+        uVar9 = (uint)pbVar10 ^ ddlContext->randomInt;
         iVar7 = (uVar9 + 6) * uVar9;
         *pbVar10 = *pbVar10 ^ (byte)((uint)iVar7 >> 8) ^ (byte)iVar7;
         pbVar10 = pbVar10 + 1;
@@ -416,16 +413,16 @@ DDL::WriteBitsInternal
       } while (uVar12 != 0);
     }
     bVar15 = false;
-    if (0 < param_3) {
+    if (0 < bitSize) {
       uVar12 = 1;
       lVar13 = (longlong)iVar11;
       do {
         if ((!bVar2) &&
-           (((uVar12 & param_5) == 0) !=
+           (((uVar12 & val) == 0) !=
             ((*(byte *)(lVar13 + (longlong)pvVar1) & '\x01' << ((byte)uVar8 & 0x1f)) == 0))) {
           bVar2 = true;
         }
-        if ((uVar12 & param_5) == 0) {
+        if ((uVar12 & val) == 0) {
           bVar3 = *(byte *)(lVar13 + (longlong)pvVar1) & ~(byte)(1 << (uVar8 & 0x1f));
         }
         else {
@@ -448,11 +445,11 @@ DDL::WriteBitsInternal
         bVar15 = bVar2;
       } while (local_50 != 0);
     }
-    if (((!param_6) && (param_1->obfuscated != false)) && (0 < (int)uVar4)) {
+    if (((!headerBits) && (ddlContext->obfuscated != false)) && (0 < (int)uVar4)) {
       pbVar10 = (byte *)((longlong)iVar11 + (longlong)pvVar1);
       uVar12 = (ulonglong)uVar4;
       do {
-        uVar8 = (uint)pbVar10 ^ param_1->randomInt;
+        uVar8 = (uint)pbVar10 ^ ddlContext->randomInt;
         iVar11 = (uVar8 + 6) * uVar8;
         *pbVar10 = *pbVar10 ^ (byte)((uint)iVar11 >> 8) ^ (byte)iVar11;
         pbVar10 = pbVar10 + 1;
@@ -460,15 +457,15 @@ DDL::WriteBitsInternal
       } while (uVar12 != 0);
     }
     if (bVar15) {
-      DDL_Header_FlagSet(param_1,DDL_FLAG_DIRTY,true);
-      if (param_1->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
-        (*param_1->accessCB)(param_1,param_2,param_3,DDL_ACCESS_WRITE);
+      DDL_Header_FlagSet(ddlContext,DDL_FLAG_DIRTY,true);
+      if (ddlContext->accessCB != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0) {
+        (*ddlContext->accessCB)(ddlContext,offset,bitSize,DDL_ACCESS_WRITE);
       }
       pDVar6 = DDL_GetConfig();
       if ((pDVar6 != (DDLConfigParams *)0x0) &&
          (pDVar6->f_accessCallback != (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0
          )) {
-        (*pDVar6->f_accessCallback)(param_1,param_2,param_3,DDL_ACCESS_WRITE);
+        (*pDVar6->f_accessCallback)(ddlContext,offset,bitSize,DDL_ACCESS_WRITE);
       }
     }
   }
@@ -478,60 +475,61 @@ DDL::WriteBitsInternal
 
 // 14379ADD0  DDL_Buffer_ReadHeaderBits  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:458)
 
-ulong64 __cdecl DDL::DDL_Buffer_ReadHeaderBits(void *param_1,int param_2,int param_3)
+ulong64 __cdecl DDL::DDL_Buffer_ReadHeaderBits(void *buff,int offset,int bitSize)
 
 {
   ulong64 uVar1;
   
-  uVar1 = ReadData((DDLContext *)0x0,param_1,param_2,param_3,param_3);
+  uVar1 = ReadData((DDLContext *)0x0,buff,offset,bitSize,bitSize);
   return uVar1;
 }
 
 
 // 14379ADA0  DDL_Buffer_ReadBits  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:463)
 
-uint __cdecl DDL::DDL_Buffer_ReadBits(DDLContext *param_1,int param_2,int param_3,int param_4)
+uint __cdecl DDL::DDL_Buffer_ReadBits(DDLContext *ddlContext,int offset,int bitSize,int limitSize)
 
 {
   ulong64 uVar1;
   
-  uVar1 = ReadData(param_1,param_1->buff,param_1->def->headerBitSize + param_2,param_3,param_4);
+  uVar1 = ReadData(ddlContext,ddlContext->buff,ddlContext->def->headerBitSize + offset,bitSize,
+                   limitSize);
   return (uint)uVar1;
 }
 
 
 // 14379AD60  DDL_Buffer_ReadBits8  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:468)
 
-uchar __cdecl DDL::DDL_Buffer_ReadBits8(DDLContext *param_1,int param_2)
+uchar __cdecl DDL::DDL_Buffer_ReadBits8(DDLContext *ddlContext,int offset)
 
 {
   ulong64 uVar1;
   
-  uVar1 = ReadData(param_1,param_1->buff,param_1->def->headerBitSize + param_2,8,8);
+  uVar1 = ReadData(ddlContext,ddlContext->buff,ddlContext->def->headerBitSize + offset,8,8);
   return (uchar)uVar1;
 }
 
 
 // 14379ACE0  DDL_Buffer_ReadBits16  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:473)
 
-ushort __cdecl DDL::DDL_Buffer_ReadBits16(DDLContext *param_1,int param_2)
+ushort __cdecl DDL::DDL_Buffer_ReadBits16(DDLContext *ddlContext,int offset)
 
 {
   ulong64 uVar1;
   
-  uVar1 = ReadData(param_1,param_1->buff,param_1->def->headerBitSize + param_2,0x10,0x10);
+  uVar1 = ReadData(ddlContext,ddlContext->buff,ddlContext->def->headerBitSize + offset,0x10,0x10);
   return (ushort)uVar1;
 }
 
 
 // 14379AD20  DDL_Buffer_ReadBits64  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:478)
 
-ulong64 __cdecl DDL::DDL_Buffer_ReadBits64(DDLContext *param_1,int param_2)
+ulong64 __cdecl DDL::DDL_Buffer_ReadBits64(DDLContext *ddlContext,int offset)
 
 {
   ulong64 uVar1;
   
-  uVar1 = ReadData(param_1,param_1->buff,param_1->def->headerBitSize + param_2,0x40,0x40);
+  uVar1 = ReadData(ddlContext,ddlContext->buff,ddlContext->def->headerBitSize + offset,0x40,0x40);
   return uVar1;
 }
 
@@ -539,12 +537,13 @@ ulong64 __cdecl DDL::DDL_Buffer_ReadBits64(DDLContext *param_1,int param_2)
 // 14379AFA0  DDL_Buffer_WriteBitsRaw  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:484)
 
 bool __cdecl
-DDL::DDL_Buffer_WriteBitsRaw(DDLContext *param_1,int param_2,uchar *param_3,int param_4,int param_5)
+DDL::DDL_Buffer_WriteBitsRaw
+          (DDLContext *ddlContext,int offset,uchar *data,int bitSize,int limitSize)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsRawInternal(param_1,param_2,param_4,param_5,param_3);
+  bVar1 = WriteBitsRawInternal(ddlContext,offset,bitSize,limitSize,data);
   return bVar1;
 }
 
@@ -553,12 +552,12 @@ DDL::DDL_Buffer_WriteBitsRaw(DDLContext *param_1,int param_2,uchar *param_3,int 
 
 bool __cdecl
 DDL::DDL_Buffer_WriteHeaderBits
-          (DDLContext *param_1,int param_2,ulong64 param_3,int param_4,bool param_5)
+          (DDLContext *ddlContext,int offset,ulong64 val,int bitSize,bool skipDirty)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsInternal(param_1,param_2,param_4,param_4,param_3,true,param_5);
+  bVar1 = WriteBitsInternal(ddlContext,offset,bitSize,bitSize,val,true,skipDirty);
   return bVar1;
 }
 
@@ -566,48 +565,48 @@ DDL::DDL_Buffer_WriteHeaderBits
 // 14379AF60  DDL_Buffer_WriteBits  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:494)
 
 bool __cdecl
-DDL::DDL_Buffer_WriteBits(DDLContext *param_1,int param_2,uint param_3,int param_4,int param_5)
+DDL::DDL_Buffer_WriteBits(DDLContext *ddlContext,int offset,uint val,int bitSize,int limitSize)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsInternal(param_1,param_2,param_4,param_5,(ulonglong)param_3,false,false);
+  bVar1 = WriteBitsInternal(ddlContext,offset,bitSize,limitSize,(ulonglong)val,false,false);
   return bVar1;
 }
 
 
 // 14379AF20  DDL_Buffer_WriteBits8  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:499)
 
-bool __cdecl DDL::DDL_Buffer_WriteBits8(DDLContext *param_1,int param_2,uchar param_3)
+bool __cdecl DDL::DDL_Buffer_WriteBits8(DDLContext *ddlContext,int offset,uchar val)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsInternal(param_1,param_2,8,8,(ulonglong)param_3,false,false);
+  bVar1 = WriteBitsInternal(ddlContext,offset,8,8,(ulonglong)val,false,false);
   return bVar1;
 }
 
 
 // 14379AEB0  DDL_Buffer_WriteBits16  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:504)
 
-bool __cdecl DDL::DDL_Buffer_WriteBits16(DDLContext *param_1,int param_2,ushort param_3)
+bool __cdecl DDL::DDL_Buffer_WriteBits16(DDLContext *ddlContext,int offset,ushort val)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsInternal(param_1,param_2,0x10,0x10,(ulonglong)param_3,false,false);
+  bVar1 = WriteBitsInternal(ddlContext,offset,0x10,0x10,(ulonglong)val,false,false);
   return bVar1;
 }
 
 
 // 14379AEF0  DDL_Buffer_WriteBits64  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:509)
 
-bool __cdecl DDL::DDL_Buffer_WriteBits64(DDLContext *param_1,int param_2,ulong64 param_3)
+bool __cdecl DDL::DDL_Buffer_WriteBits64(DDLContext *ddlContext,int offset,ulong64 val)
 
 {
   bool bVar1;
   
-  bVar1 = WriteBitsInternal(param_1,param_2,0x40,0x40,param_3,false,false);
+  bVar1 = WriteBitsInternal(ddlContext,offset,0x40,0x40,val,false,false);
   return bVar1;
 }
 
@@ -616,8 +615,8 @@ bool __cdecl DDL::DDL_Buffer_WriteBits64(DDLContext *param_1,int param_2,ulong64
 
 bool __cdecl
 DDL::DDL_Buffer_CreateContext
-          (void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
-          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+          (void *buff,int len,DDLDef *ddlDef,DDLContext *ddlContext,
+          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   ulong64 uVar1;
@@ -627,15 +626,14 @@ DDL::DDL_Buffer_CreateContext
   DDLConfigParams *pDVar5;
   DDLHeader local_28;
   
-  if (((param_1 != (void *)0x0) && (param_4 != (DDLContext *)0x0)) && (param_3->byteSize <= param_2)
-     ) {
-    param_4->accessCB = param_5;
-    param_4->len = param_2;
-    param_4->buff = param_1;
-    param_4->userData = param_6;
-    param_4->obfuscated = false;
-    param_4->randomInt = 0;
-    pDVar3 = DDL_Header_Get(&local_28,param_1,param_3->minimalHeader);
+  if (((buff != (void *)0x0) && (ddlContext != (DDLContext *)0x0)) && (ddlDef->byteSize <= len)) {
+    ddlContext->accessCB = accessCB;
+    ddlContext->len = len;
+    ddlContext->buff = buff;
+    ddlContext->userData = userData;
+    ddlContext->obfuscated = false;
+    ddlContext->randomInt = 0;
+    pDVar3 = DDL_Header_Get(&local_28,buff,ddlDef->minimalHeader);
     local_28.isMinimal = pDVar3->isMinimal;
     local_28._1_1_ = pDVar3->field_0x1;
     local_28.magic = pDVar3->magic;
@@ -652,16 +650,16 @@ DDL::DDL_Buffer_CreateContext
     if (((ushort)local_28._16_4_ != 0) &&
        ((local_28.isMinimal != false ||
         (((local_28.magic == 0x7376 && (local_28.buildId == '\a')) && (uVar1 != 0)))))) {
-      if (((ushort)local_28._16_4_ == param_3->version) &&
-         ((local_28.isMinimal != false || (uVar1 == param_3->guid)))) {
-        param_4->def = param_3;
+      if (((ushort)local_28._16_4_ == ddlDef->version) &&
+         ((local_28.isMinimal != false || (uVar1 == ddlDef->guid)))) {
+        ddlContext->def = ddlDef;
         return true;
       }
-      pDVar4 = DDL_GetDef(param_3->name,local_28._16_4_ & 0xffff);
-      param_4->def = pDVar4;
+      pDVar4 = DDL_GetDef(ddlDef->name,local_28._16_4_ & 0xffff);
+      ddlContext->def = pDVar4;
       if (((pDVar4 != (DDLDef *)0x0) && (pDVar5 = DDL_GetConfig(), pDVar5 != (DDLConfigParams *)0x0)
-          ) && (bVar2 = DDL_Convert(param_4,param_3,pDVar5->m_scratchBuff,pDVar5->m_scratchBuffSize)
-               , bVar2)) {
+          ) && (bVar2 = DDL_Convert(ddlContext,ddlDef,pDVar5->m_scratchBuff,
+                                    pDVar5->m_scratchBuffSize), bVar2)) {
         return true;
       }
     }
@@ -674,26 +672,25 @@ DDL::DDL_Buffer_CreateContext
 
 bool __cdecl
 DDL::DDL_Buffer_ResetContext
-          (void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
-          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+          (void *buff,int len,DDLDef *ddlDef,DDLContext *ddlContext,
+          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   bool bVar1;
   
-  if (((param_1 == (void *)0x0) || (param_4 == (DDLContext *)0x0)) || (param_2 < param_3->byteSize))
-  {
+  if (((buff == (void *)0x0) || (ddlContext == (DDLContext *)0x0)) || (len < ddlDef->byteSize)) {
     bVar1 = false;
   }
   else {
-    memset(param_1,0,(longlong)param_2);
-    param_4->accessCB = param_5;
-    param_4->userData = param_6;
-    param_4->buff = param_1;
-    param_4->len = param_2;
-    param_4->def = param_3;
-    param_4->obfuscated = false;
-    param_4->randomInt = 0;
-    DDL_Header_Init(param_3,param_4);
+    memset(buff,0,(longlong)len);
+    ddlContext->accessCB = accessCB;
+    ddlContext->userData = userData;
+    ddlContext->buff = buff;
+    ddlContext->len = len;
+    ddlContext->def = ddlDef;
+    ddlContext->obfuscated = false;
+    ddlContext->randomInt = 0;
+    DDL_Header_Init(ddlDef,ddlContext);
     bVar1 = true;
   }
   return bVar1;
@@ -703,7 +700,7 @@ DDL::DDL_Buffer_ResetContext
 // 14379A9A0  DDL_Buffer_LocallyObfuscate  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:626)
 
 void __cdecl
-DDL::DDL_Buffer_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_3,uint param_4)
+DDL::DDL_Buffer_LocallyObfuscate(DDLContext *ddlContext,uchar *start,uint size,uint randomInt)
 
 {
   int iVar1;
@@ -711,24 +708,24 @@ DDL::DDL_Buffer_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_3
   uint uVar3;
   ulonglong uVar4;
   
-  if (((param_1->obfuscated == false) && (param_2 == param_1->buff)) &&
-     (param_2 + param_3 == (uchar *)((longlong)param_1->buff + (longlong)param_1->len))) {
-    param_1->randomInt = param_4;
-    iVar1 = DDL_Header_GetBitSize(param_1->def);
+  if (((ddlContext->obfuscated == false) && (start == ddlContext->buff)) &&
+     (start + size == (uchar *)((longlong)ddlContext->buff + (longlong)ddlContext->len))) {
+    ddlContext->randomInt = randomInt;
+    iVar1 = DDL_Header_GetBitSize(ddlContext->def);
     iVar1 = (int)(iVar1 + (iVar1 >> 0x1f & 7U)) >> 3;
-    uVar3 = param_3 - iVar1;
+    uVar3 = size - iVar1;
     if (0 < (int)uVar3) {
-      pbVar2 = param_2 + iVar1;
+      pbVar2 = start + iVar1;
       uVar4 = (ulonglong)uVar3;
       do {
-        uVar3 = param_1->randomInt ^ (uint)pbVar2;
+        uVar3 = ddlContext->randomInt ^ (uint)pbVar2;
         iVar1 = (uVar3 + 6) * uVar3;
         *pbVar2 = (byte)((uint)iVar1 >> 8) ^ *pbVar2 ^ (byte)iVar1;
         pbVar2 = pbVar2 + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    param_1->obfuscated = true;
+    ddlContext->obfuscated = true;
   }
   return;
 }
@@ -736,7 +733,7 @@ DDL::DDL_Buffer_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_3
 
 // 14379AAA0  DDL_Buffer_LocallyUnObfuscate  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_buffer.cpp:650)
 
-void __cdecl DDL::DDL_Buffer_LocallyUnObfuscate(DDLContext *param_1,uchar *param_2,uint param_3)
+void __cdecl DDL::DDL_Buffer_LocallyUnObfuscate(DDLContext *ddlContext,uchar *start,uint size)
 
 {
   int iVar1;
@@ -744,23 +741,23 @@ void __cdecl DDL::DDL_Buffer_LocallyUnObfuscate(DDLContext *param_1,uchar *param
   uint uVar3;
   ulonglong uVar4;
   
-  if (((param_1->obfuscated != false) && (param_2 == param_1->buff)) &&
-     (param_2 + param_3 == (uchar *)((longlong)param_1->buff + (longlong)param_1->len))) {
-    iVar1 = DDL_Header_GetBitSize(param_1->def);
+  if (((ddlContext->obfuscated != false) && (start == ddlContext->buff)) &&
+     (start + size == (uchar *)((longlong)ddlContext->buff + (longlong)ddlContext->len))) {
+    iVar1 = DDL_Header_GetBitSize(ddlContext->def);
     iVar1 = (int)(iVar1 + (iVar1 >> 0x1f & 7U)) >> 3;
-    uVar3 = param_3 - iVar1;
+    uVar3 = size - iVar1;
     if (0 < (int)uVar3) {
-      pbVar2 = param_2 + iVar1;
+      pbVar2 = start + iVar1;
       uVar4 = (ulonglong)uVar3;
       do {
-        uVar3 = param_1->randomInt ^ (uint)pbVar2;
+        uVar3 = ddlContext->randomInt ^ (uint)pbVar2;
         iVar1 = (uVar3 + 6) * uVar3;
         *pbVar2 = (byte)((uint)iVar1 >> 8) ^ *pbVar2 ^ (byte)iVar1;
         pbVar2 = pbVar2 + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    param_1->obfuscated = false;
+    ddlContext->obfuscated = false;
   }
   return;
 }
@@ -770,7 +767,8 @@ void __cdecl DDL::DDL_Buffer_LocallyUnObfuscate(DDLContext *param_1,uchar *param
 
 void __cdecl
 DDL::DDL_Buffer_CommonObfuscateRange
-          (DDLContext *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5,bool param_6)
+          (DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,uint rangeSize,
+          bool obfuscate)
 
 {
   uchar *puVar1;
@@ -780,22 +778,22 @@ DDL::DDL_Buffer_CommonObfuscateRange
   byte *pbVar5;
   ulonglong uVar6;
   
-  if ((((param_1->obfuscated != false) && (puVar1 = param_1->buff, param_2 == puVar1)) &&
-      (param_2 + param_3 == puVar1 + param_1->len)) &&
-     ((puVar1 <= param_4 && (param_4 + param_5 <= puVar1 + param_1->len)))) {
-    iVar2 = DDL_Header_GetBitSize(param_1->def);
-    uVar4 = (int)param_4 - (int)puVar1;
+  if ((((ddlContext->obfuscated != false) && (puVar1 = ddlContext->buff, start == puVar1)) &&
+      (start + size == puVar1 + ddlContext->len)) &&
+     ((puVar1 <= rangeStart && (rangeStart + rangeSize <= puVar1 + ddlContext->len)))) {
+    iVar2 = DDL_Header_GetBitSize(ddlContext->def);
+    uVar4 = (int)rangeStart - (int)puVar1;
     iVar3 = 0;
-    if (param_4 < puVar1 + ((int)(iVar2 + (iVar2 >> 0x1f & 7U)) >> 3)) {
-      iVar3 = (int)(puVar1 + ((int)(iVar2 + (iVar2 >> 0x1f & 7U)) >> 3)) - (int)param_4;
+    if (rangeStart < puVar1 + ((int)(iVar2 + (iVar2 >> 0x1f & 7U)) >> 3)) {
+      iVar3 = (int)(puVar1 + ((int)(iVar2 + (iVar2 >> 0x1f & 7U)) >> 3)) - (int)rangeStart;
       uVar4 = uVar4 + iVar3;
     }
-    if (0 < (int)(param_5 - iVar3)) {
-      uVar6 = (ulonglong)(param_5 - iVar3);
-      if (param_6) {
-        pbVar5 = param_2 + uVar4;
+    if (0 < (int)(rangeSize - iVar3)) {
+      uVar6 = (ulonglong)(rangeSize - iVar3);
+      if (obfuscate) {
+        pbVar5 = start + uVar4;
         do {
-          uVar4 = (uint)pbVar5 ^ param_1->randomInt;
+          uVar4 = (uint)pbVar5 ^ ddlContext->randomInt;
           iVar2 = (uVar4 + 6) * uVar4;
           *pbVar5 = (byte)((uint)iVar2 >> 8) ^ *pbVar5 ^ (byte)iVar2;
           pbVar5 = pbVar5 + 1;
@@ -803,9 +801,9 @@ DDL::DDL_Buffer_CommonObfuscateRange
         } while (uVar6 != 0);
       }
       else {
-        pbVar5 = param_2 + uVar4;
+        pbVar5 = start + uVar4;
         do {
-          uVar4 = (uint)pbVar5 ^ param_1->randomInt;
+          uVar4 = (uint)pbVar5 ^ ddlContext->randomInt;
           iVar2 = (uVar4 + 6) * uVar4;
           *pbVar5 = *pbVar5 ^ (byte)((uint)iVar2 >> 8) ^ (byte)iVar2;
           pbVar5 = pbVar5 + 1;
@@ -822,10 +820,10 @@ DDL::DDL_Buffer_CommonObfuscateRange
 
 void __cdecl
 DDL::DDL_Buffer_LocallyObfuscateRange
-          (DDLContext *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+          (DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,uint rangeSize)
 
 {
-  DDL_Buffer_CommonObfuscateRange(param_1,param_2,param_3,param_4,param_5,true);
+  DDL_Buffer_CommonObfuscateRange(ddlContext,start,size,rangeStart,rangeSize,true);
   return;
 }
 
@@ -834,10 +832,10 @@ DDL::DDL_Buffer_LocallyObfuscateRange
 
 void __cdecl
 DDL::DDL_Buffer_LocallyUnObfuscateRange
-          (DDLContext *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+          (DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,uint rangeSize)
 
 {
-  DDL_Buffer_CommonObfuscateRange(param_1,param_2,param_3,param_4,param_5,false);
+  DDL_Buffer_CommonObfuscateRange(ddlContext,start,size,rangeStart,rangeSize,false);
   return;
 }
 
@@ -846,8 +844,8 @@ DDL::DDL_Buffer_LocallyUnObfuscateRange
 
 void __cdecl
 DDL::DDL_Buffer_LocallyUnObfuscateRangeIntoDest
-          (uchar *param_1,DDLContext *param_2,uchar *param_3,uint param_4,uchar *param_5,
-          uint param_6)
+          (uchar *dest,DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,
+          uint rangeSize)
 
 {
   byte bVar1;
@@ -859,23 +857,23 @@ DDL::DDL_Buffer_LocallyUnObfuscateRangeIntoDest
   ulonglong uVar7;
   uint uVar8;
   
-  if ((((param_2->obfuscated != false) && (puVar2 = param_2->buff, param_3 == puVar2)) &&
-      (param_3 + param_4 == puVar2 + param_2->len)) &&
-     ((puVar2 <= param_5 && (param_5 + param_6 <= puVar2 + param_2->len)))) {
-    iVar3 = DDL_Header_GetBitSize(param_2->def);
-    uVar8 = (int)param_5 - (int)puVar2;
+  if ((((ddlContext->obfuscated != false) && (puVar2 = ddlContext->buff, start == puVar2)) &&
+      (start + size == puVar2 + ddlContext->len)) &&
+     ((puVar2 <= rangeStart && (rangeStart + rangeSize <= puVar2 + ddlContext->len)))) {
+    iVar3 = DDL_Header_GetBitSize(ddlContext->def);
+    uVar8 = (int)rangeStart - (int)puVar2;
     uVar5 = 0;
-    if (param_5 < puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) {
-      uVar5 = (int)(puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) - (int)param_5;
-      memcpy(param_1,param_3 + uVar8,(ulonglong)uVar5);
+    if (rangeStart < puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) {
+      uVar5 = (int)(puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) - (int)rangeStart;
+      memcpy(dest,start + uVar8,(ulonglong)uVar5);
       uVar8 = uVar8 + uVar5;
     }
-    if (0 < (int)(param_6 - uVar5)) {
-      pbVar4 = param_3 + uVar8;
-      uVar7 = (ulonglong)(param_6 - uVar5);
-      pbVar6 = param_1 + uVar5;
+    if (0 < (int)(rangeSize - uVar5)) {
+      pbVar4 = start + uVar8;
+      uVar7 = (ulonglong)(rangeSize - uVar5);
+      pbVar6 = dest + uVar5;
       do {
-        uVar5 = param_2->randomInt ^ (uint)pbVar4;
+        uVar5 = ddlContext->randomInt ^ (uint)pbVar4;
         iVar3 = (uVar5 + 6) * uVar5;
         bVar1 = *pbVar4;
         pbVar4 = pbVar4 + 1;

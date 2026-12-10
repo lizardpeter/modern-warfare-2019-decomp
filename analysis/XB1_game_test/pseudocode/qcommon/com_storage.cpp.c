@@ -74,27 +74,27 @@ void __cdecl _dynamic_initializer_for__s_getPublisherObjectMetadatasResponse__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-connstate_t __cdecl CL_GetLocalClientGameConnectionState(LocalClientNum_t param_1)
+connstate_t __cdecl CL_GetLocalClientGameConnectionState(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    cVar1 = clientUIActives[(int)param_1].connectionState;
+    cVar1 = clientUIActives[(int)localClientNum].connectionState;
   }
   else {
     cVar1 = CA_DISCONNECTED;
@@ -105,30 +105,30 @@ connstate_t __cdecl CL_GetLocalClientGameConnectionState(LocalClientNum_t param_
 
 // 1413B3E70  SetFencePlaylistsStatusCode  (qcommon/com_storage.cpp:187)
 
-void __cdecl SetFencePlaylistsStatusCode(int param_1,FencePlaylistsStatusCode param_2)
+void __cdecl SetFencePlaylistsStatusCode(int controllerIndex,FencePlaylistsStatusCode statusCode)
 
 {
-  s_fencePlaylistsStatusCode[param_1] = param_2;
+  s_fencePlaylistsStatusCode[controllerIndex] = statusCode;
   return;
 }
 
 
 // 1413B3E50  SetFencePlaylistsErrorCode  (qcommon/com_storage.cpp:208)
 
-void __cdecl SetFencePlaylistsErrorCode(int param_1,FencePlaylistsErrorCode param_2)
+void __cdecl SetFencePlaylistsErrorCode(int controllerIndex,FencePlaylistsErrorCode errorCode)
 
 {
-  s_fencePlaylistsErrorCode[param_1] = param_2;
+  s_fencePlaylistsErrorCode[controllerIndex] = errorCode;
   return;
 }
 
 
 // 1413B3C50  ResetFencePlaylistsErrorCode  (qcommon/com_storage.cpp:214)
 
-void __cdecl ResetFencePlaylistsErrorCode(int param_1)
+void __cdecl ResetFencePlaylistsErrorCode(int controllerIndex)
 
 {
-  s_fencePlaylistsErrorCode[param_1] = NONE;
+  s_fencePlaylistsErrorCode[controllerIndex] = NONE;
   return;
 }
 
@@ -173,29 +173,29 @@ void __cdecl LiveStorage_ShowResetStatsError(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_LogComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_LogComplete(int slot)
 
 {
   taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type != 2) {
+  if (storageTasks.tasks[slot].type != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(task->type == TASK_LOGPRESTIGE)","%s");
   }
-  tVar1 = dwRecordEventComplete(storageTasks.tasks + param_1);
+  tVar1 = dwRecordEventComplete(storageTasks.tasks + slot);
   if (tVar1 == TASK_NOTCOMPLETE) {
     return TASK_NOTCOMPLETE;
   }
   if (tVar1 == TASK_ERROR) {
     Com_PrintWarning(0x10,"Unable to log challenge data\n");
   }
-  TaskManager_ClearTask(storageTasks.tasks + param_1);
+  TaskManager_ClearTask(storageTasks.tasks + slot);
   return tVar1;
 }
 
@@ -206,30 +206,30 @@ taskCompleteResults __cdecl LiveStorage_LogComplete(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_LogPrestige(int param_1,XUID param_2)
+void __cdecl LiveStorage_LogPrestige(int controllerIndex,XUID xuid)
 
 {
   StatsSource SVar1;
   int iVar2;
-  overlappedTask *poVar3;
+  overlappedTask *task;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  CL_PlayerData_GetPrestigeMP(param_1);
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
+  CL_PlayerData_GetPrestigeMP(controllerIndex);
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
   if (SVar1 == STATS_ONLINE) {
-    poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,2);
-    if (poVar3 == (overlappedTask *)0x0) {
+    task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,2);
+    if (task == (overlappedTask *)0x0) {
       Com_PrintWarning(0x10,"Couldn\'t allocate task for storage upload");
     }
     else {
       memset(local_118,0,0x100);
       Com_sprintf<256>(&local_118,"%llu %d");
-      iVar2 = dwRecordStringEvent(poVar3,local_118,DW_EVENT_LOGPRESTIGE);
+      iVar2 = dwRecordStringEvent(task,local_118,DW_EVENT_LOGPRESTIGE);
       if (iVar2 == 0) {
-        TaskManager_ClearTask(poVar3);
+        TaskManager_ClearTask(task);
       }
     }
   }
@@ -239,40 +239,46 @@ void __cdecl LiveStorage_LogPrestige(int param_1,XUID param_2)
 
 // 1413AB7A0  LiveStorage_DiscardStats  (qcommon/com_storage.cpp:425)
 
-void __cdecl LiveStorage_DiscardStats(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_DiscardStats(int controllerIndex,StatsSource statsSource)
 
 {
   Online_GunSmith *this;
   
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].isDirty = false;
-  controllerStatData[param_1].playerStats[(int)param_2].statsFetched = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].allowSavingProgress = false;
-  if (param_2 == STATS_ONLINE) {
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].isDirty = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].allowSavingProgress = false;
+  if (statsSource == STATS_ONLINE) {
     this = Online_GunSmith::GetInstance();
-    Online_GunSmith::DiscardBlueprints(this,param_1);
+    Online_GunSmith::DiscardBlueprints(this,controllerIndex);
   }
   return;
 }
@@ -286,31 +292,32 @@ void __cdecl LiveStorage_DiscardStats(int param_1,StatsSource param_2)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LiveStorage_ValidateStatsChecksumAndVersion(int param_1,StatsSource param_2)
+bool __cdecl
+LiveStorage_ValidateStatsChecksumAndVersion(int controllerIndex,StatsSource statsSource)
 
 {
   ResetStatsReason *pRVar1;
   bool bVar2;
   uint uVar3;
   StatsBlobId SVar4;
-  LocalClientNum_t LVar5;
-  connstate_t cVar6;
-  uchar *puVar7;
-  DDLDef *pDVar8;
-  StatsGroup SVar9;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar5;
+  uchar *puVar6;
+  DDLDef *pDVar7;
+  StatsGroup statsGroup;
   DDLContext local_58;
   
-  if (controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
   }
-  pRVar1 = &controllerStatData[param_1].playerStats[(int)param_2].resetStatus;
+  pRVar1 = &controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus;
   if (*pRVar1 == RESET_STATS_NO_RESET) {
-    SVar9 = STATSGROUP_FIRST;
+    statsGroup = STATSGROUP_FIRST;
     do {
-      uVar3 = Com_PlayerData_GetStatsGroupDataSize(SVar9);
+      uVar3 = Com_PlayerData_GetStatsGroupDataSize(statsGroup);
       if ((int)uVar3 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1cc,
@@ -318,33 +325,33 @@ bool __cdecl LiveStorage_ValidateStatsChecksumAndVersion(int param_1,StatsSource
                            "%s\n\tUnable to access stats due to stats group data not being loaded.  Most likely, one of your DDL files failed to build correctly."
                           );
       }
-      puVar7 = LiveStorage_GetStatsBufferForSource(param_1,param_2);
-      if (puVar7 == (uchar *)0x0) {
+      puVar6 = LiveStorage_GetStatsBufferForSource(controllerIndex,statsSource);
+      if (puVar6 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa8a,
                            ASSERT_TYPE_ASSERT,"(statsBuffer)","%s");
       }
-      uVar3 = Com_PlayerData_GetStatsGroupOffset(SVar9);
-      SVar4 = Com_PlayerData_GetStatsBlob(SVar9);
-      if (controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)SVar4].obfuscation.
-          isObfuscated != false) {
+      uVar3 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+      SVar4 = Com_PlayerData_GetStatsBlob(statsGroup);
+      if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+          obfuscation.isObfuscated != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1d2,
                            ASSERT_TYPE_ASSERT,
                            "(LiveStorage_IsStatsGroupObfuscated( controllerIndex, statsGroup, statsSource ) == false)"
                            ,"%s");
       }
-      pDVar8 = Com_PlayerData_GetDefForStatsGroup(SVar9);
-      bVar2 = DDL_IsChecksumValid(puVar7 + (ulonglong)uVar3 + 4,pDVar8);
+      pDVar7 = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+      bVar2 = DDL_IsChecksumValid(puVar6 + (ulonglong)uVar3 + 4,pDVar7);
       if (!bVar2) {
         Com_PrintError(0x10,"DDL: detected bad checksum; resetting stats\n");
         *pRVar1 = RESET_STATS_REASON_CORRUPT;
         return false;
       }
-      LVar5 = CL_Mgr_GetClientFromController(param_1);
-      cVar6 = CL_GetLocalClientGameConnectionState(LVar5);
-      if (cVar6 != CA_DISCONNECTED) {
-        CL_GetLocalClientGameConnectionState(LVar5);
+      localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+      cVar5 = CL_GetLocalClientGameConnectionState(localClientNum);
+      if (cVar5 != CA_DISCONNECTED) {
+        CL_GetLocalClientGameConnectionState(localClientNum);
         Com_PrintError(0x10,
                        "Trying to set persistent player data while connected to a server (%s, connState = %i, localClientNum = %i).\n"
                       );
@@ -352,27 +359,27 @@ bool __cdecl LiveStorage_ValidateStatsChecksumAndVersion(int param_1,StatsSource
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003370);
         }
       }
-      puVar7 = LiveStorage_GetPlayerDataBufferForSource(param_1,SVar9,param_2);
-      if ((puVar7 == (uchar *)0x0) ||
-         (pDVar8 = Com_PlayerData_GetDefForStatsGroup(SVar9), pDVar8 == (DDLDef *)0x0)) {
+      puVar6 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+      if ((puVar6 == (uchar *)0x0) ||
+         (pDVar7 = Com_PlayerData_GetDefForStatsGroup(statsGroup), pDVar7 == (DDLDef *)0x0)) {
 LAB_1413b3141:
         *pRVar1 = RESET_STATS_REASON_BAD_PLAYERDATA_VERSION;
         return false;
       }
-      uVar3 = Com_PlayerData_GetStatsGroupSize(SVar9);
-      bVar2 = DDL_CreateContext(puVar7,uVar3 - 4,pDVar8,&local_58,
+      uVar3 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+      bVar2 = DDL_CreateContext(puVar6,uVar3 - 4,pDVar7,&local_58,
                                 (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                 (void *)0x0);
       if (!bVar2) goto LAB_1413b3141;
-      SVar4 = Com_PlayerData_GetStatsBlob(SVar9);
-      SVar9 = SVar9 + STATSGROUP_COOP;
+      SVar4 = Com_PlayerData_GetStatsBlob(statsGroup);
+      statsGroup = statsGroup + STATSGROUP_COOP;
       local_58.obfuscated =
-           controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)SVar4].obfuscation.
-           isObfuscated;
+           controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+           obfuscation.isObfuscated;
       local_58.randomInt =
-           controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)SVar4].obfuscation.
-           randomInt;
-    } while ((int)SVar9 < 6);
+           controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+           obfuscation.randomInt;
+    } while ((int)statsGroup < 6);
     bVar2 = true;
   }
   else {
@@ -390,19 +397,19 @@ LAB_1413b3141:
 // global DVARBOOL_online_is_devmapping 150a509e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14cdc9e60 40 1
 
-void __cdecl LiveStorage_ResetStatsIfUnusable(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_ResetStatsIfUnusable(int controllerIndex,StatsSource statsSource)
 
 {
   ResetStatsReason RVar1;
   bool bVar2;
   
-  if (controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
   }
-  RVar1 = controllerStatData[param_1].playerStats[(int)param_2].resetStatus;
+  RVar1 = controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus;
   if (((2 < RVar1 - RESET_STATS_REASON_NOT_FOUND) &&
       ((com_unattendedMode->current).enabled == false)) && (RVar1 != RESET_STATS_REASON_CORRUPT)) {
     bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_online_is_devmapping,"online_is_devmapping");
@@ -413,34 +420,40 @@ void __cdecl LiveStorage_ResetStatsIfUnusable(int param_1,StatsSource param_2)
       return;
     }
   }
-  LiveStorage_ResetStats(param_1,param_2);
+  LiveStorage_ResetStats(controllerIndex,statsSource);
   return;
 }
 
 
 // 1413AACE0  LiveStorage_ClearPlayerDataObfuscated  (qcommon/com_storage.cpp:515)
 
-void __cdecl LiveStorage_ClearPlayerDataObfuscated(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_ClearPlayerDataObfuscated(int controllerIndex,StatsSource statsSource)
 
 {
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].obfuscation.randomInt = 0;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].obfuscation.isObfuscated =
-       false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].obfuscation.randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].obfuscation.
+  randomInt = 0;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].obfuscation.
+  isObfuscated = false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].obfuscation.
+  randomInt = 0;
   return;
 }
 
@@ -451,17 +464,18 @@ void __cdecl LiveStorage_ClearPlayerDataObfuscated(int param_1,StatsSource param
 
 void __cdecl
 LiveStorage_SetPlayerDataObfuscated
-          (int param_1,StatsGroup param_2,StatsSource param_3,bool param_4,uint param_5)
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource,bool isObfuscated,
+          uint randomInt)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_2);
-  controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar1].obfuscation.
-  isObfuscated = param_4;
-  *(uint *)((longlong)param_1 * 0x35e9c + (longlong)(int)param_3 * 0x12d10 + 0x14cb45304 +
-           (longlong)(int)SVar1 * 0x10) = param_5;
-  LuaShared_PlayerData_UpdateContext(param_1,param_3,param_2);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar1].
+  obfuscation.isObfuscated = isObfuscated;
+  *(uint *)((longlong)controllerIndex * 0x35e9c + (longlong)(int)statsSource * 0x12d10 + 0x14cb45304
+           + (longlong)(int)SVar1 * 0x10) = randomInt;
+  LuaShared_PlayerData_UpdateContext(controllerIndex,statsSource,statsGroup);
   return;
 }
 
@@ -472,28 +486,28 @@ LiveStorage_SetPlayerDataObfuscated
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_ObufscateAllStatsGroups(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_ObufscateAllStatsGroups(int controllerIndex,StatsSource statsSource)
 
 {
   bool bVar1;
   StatsBlobId SVar2;
   NTSTATUS NVar3;
   uint uVar4;
-  uchar *puVar5;
-  StatsGroup SVar6;
+  uchar *start;
+  StatsGroup statsGroup;
   bdRandom local_res18 [2];
   uint local_res20;
   int local_res24;
   DDLContext local_60;
   
-  SVar6 = STATSGROUP_FIRST;
+  statsGroup = STATSGROUP_FIRST;
   do {
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_60,param_1,param_2,SVar6);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_60,controllerIndex,statsSource,statsGroup);
     if (bVar1) {
-      puVar5 = LiveStorage_GetPlayerDataBufferForSource(param_1,SVar6,param_2);
-      SVar2 = Com_PlayerData_GetStatsBlob(SVar6);
-      if (controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)SVar2].obfuscation.
-          isObfuscated == false) {
+      start = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+      SVar2 = Com_PlayerData_GetStatsBlob(statsGroup);
+      if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar2].
+          obfuscation.isObfuscated == false) {
 LAB_1413afa95:
         do {
           if (randomNumGenInit == false) {
@@ -512,16 +526,16 @@ LAB_1413afa95:
           bdRandom::nextUBytes(local_res18,(uchar *)&local_res20,4);
           bdRandom::~bdRandom(local_res18);
         } while (local_res20 == 0);
-        uVar4 = Com_PlayerData_GetStatsGroupSize(SVar6);
-        DDL_LocallyObfuscate(&local_60,puVar5,uVar4 - 4,local_res20);
+        uVar4 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+        DDL_LocallyObfuscate(&local_60,start,uVar4 - 4,local_res20);
         if (local_60.obfuscated == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x230,
                              ASSERT_TYPE_ASSERT,"(context->obfuscated)","%s");
         }
         LiveStorage_SetPlayerDataObfuscated
-                  (param_1,SVar6,param_2,local_60.obfuscated,local_60.randomInt);
-        Com_PlayerData_GetStatsGroupSize(SVar6);
+                  (controllerIndex,statsGroup,statsSource,local_60.obfuscated,local_60.randomInt);
+        Com_PlayerData_GetStatsGroupSize(statsGroup);
         Com_Printf(0xe,
                    "LiveStorage_LocallyObfuscateStatsGroup Obfuscating stats in memory: controller %i, statsGroup %i, statsSource %i, randomVal %i, stats %p, size %i\n"
                   );
@@ -532,8 +546,8 @@ LAB_1413afa95:
                        "WARNING: LiveStorage_LocallyObfuscateStatsGroup Could not obfuscate stats in memory: controller %i, statsGroup %i, statsSource %i\n"
                       );
     }
-    SVar6 = SVar6 + STATSGROUP_COOP;
-    if (5 < (int)SVar6) {
+    statsGroup = statsGroup + STATSGROUP_COOP;
+    if (5 < (int)statsGroup) {
       return;
     }
   } while( true );
@@ -547,7 +561,8 @@ LAB_1413afa95:
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-Com_LocallyObfuscateStatsGroup(DDLContext *param_1,uchar *param_2,StatsGroup param_3,uint *param_4)
+Com_LocallyObfuscateStatsGroup
+          (DDLContext *context,uchar *statsBuffer,StatsGroup statsGroup,uint *outRandomInt)
 
 {
   NTSTATUS NVar1;
@@ -562,21 +577,21 @@ Com_LocallyObfuscateStatsGroup(DDLContext *param_1,uchar *param_2,StatsGroup par
       }
       randomNumGenInit = true;
     }
-    NVar1 = BCryptGenRandom(s_provider,(PUCHAR)param_4,4,0);
+    NVar1 = BCryptGenRandom(s_provider,(PUCHAR)outRandomInt,4,0);
     if (NVar1 == 0) {
 LAB_1413a87e9:
       bdRandom::bdRandom(local_res8);
-      bdRandom::nextUBytes(local_res8,(uchar *)param_4,4);
+      bdRandom::nextUBytes(local_res8,(uchar *)outRandomInt,4);
       bdRandom::~bdRandom(local_res8);
     }
     else {
-      if (*param_4 != 0) break;
-      if (param_4[1] == 0) goto LAB_1413a87e9;
+      if (*outRandomInt != 0) break;
+      if (outRandomInt[1] == 0) goto LAB_1413a87e9;
     }
-  } while (*param_4 == 0);
-  uVar2 = Com_PlayerData_GetStatsGroupSize(param_3);
-  DDL_LocallyObfuscate(param_1,param_2,uVar2 - 4,*param_4);
-  if (param_1->obfuscated == false) {
+  } while (*outRandomInt == 0);
+  uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+  DDL_LocallyObfuscate(context,statsBuffer,uVar2 - 4,*outRandomInt);
+  if (context->obfuscated == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x230,
                        ASSERT_TYPE_ASSERT,"(context->obfuscated)","%s");
@@ -592,14 +607,15 @@ LAB_1413a87e9:
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-LiveStorage_LocallyObfuscateStatsGroup(int param_1,StatsGroup param_2,StatsSource param_3)
+LiveStorage_LocallyObfuscateStatsGroup
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   bool bVar1;
   StatsBlobId SVar2;
   NTSTATUS NVar3;
   uint uVar4;
-  uchar *puVar5;
+  uchar *start;
   bdRandom local_res20 [2];
   uint local_48;
   int local_44;
@@ -607,12 +623,12 @@ LiveStorage_LocallyObfuscateStatsGroup(int param_1,StatsGroup param_2,StatsSourc
   DDLContext local_38;
   
   local_40 = 0xfffffffffffffffe;
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,param_3,param_2);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (bVar1) {
-    puVar5 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,param_3);
-    SVar2 = Com_PlayerData_GetStatsBlob(param_2);
-    if (controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar2].obfuscation.
-        isObfuscated == false) {
+    start = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+    SVar2 = Com_PlayerData_GetStatsBlob(statsGroup);
+    if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar2].
+        obfuscation.isObfuscated == false) {
 LAB_1413aebf3:
       do {
         if (randomNumGenInit == false) {
@@ -631,16 +647,16 @@ LAB_1413aebf3:
         bdRandom::nextUBytes(local_res20,(uchar *)&local_48,4);
         bdRandom::~bdRandom(local_res20);
       } while (local_48 == 0);
-      uVar4 = Com_PlayerData_GetStatsGroupSize(param_2);
-      DDL_LocallyObfuscate(&local_38,puVar5,uVar4 - 4,local_48);
+      uVar4 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+      DDL_LocallyObfuscate(&local_38,start,uVar4 - 4,local_48);
       if (local_38.obfuscated == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x230,
                            ASSERT_TYPE_ASSERT,"(context->obfuscated)","%s");
       }
       LiveStorage_SetPlayerDataObfuscated
-                (param_1,param_2,param_3,local_38.obfuscated,local_38.randomInt);
-      Com_PlayerData_GetStatsGroupSize(param_2);
+                (controllerIndex,statsGroup,statsSource,local_38.obfuscated,local_38.randomInt);
+      Com_PlayerData_GetStatsGroupSize(statsGroup);
       Com_Printf(0xe,
                  "LiveStorage_LocallyObfuscateStatsGroup Obfuscating stats in memory: controller %i, statsGroup %i, statsSource %i, randomVal %i, stats %p, size %i\n"
                 );
@@ -659,14 +675,15 @@ LAB_1413aebf3:
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Com_LocallyUnObfuscateStatsGroup(DDLContext *param_1,uchar *param_2,StatsGroup param_3)
+void __cdecl
+Com_LocallyUnObfuscateStatsGroup(DDLContext *context,uchar *statsBuffer,StatsGroup statsGroup)
 
 {
   uint uVar1;
   
-  uVar1 = Com_PlayerData_GetStatsGroupSize(param_3);
-  DDL_LocallyUnObfuscate(param_1,param_2,uVar1 - 4);
-  if (param_1->obfuscated != false) {
+  uVar1 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+  DDL_LocallyUnObfuscate(context,statsBuffer,uVar1 - 4);
+  if (context->obfuscated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(!context.obfuscated)","%s");
@@ -680,35 +697,37 @@ void __cdecl Com_LocallyUnObfuscateStatsGroup(DDLContext *param_1,uchar *param_2
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-LiveStorage_LocallyUnObfuscateStatsGroup(int param_1,StatsGroup param_2,StatsSource param_3)
+LiveStorage_LocallyUnObfuscateStatsGroup
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   bool bVar1;
   StatsBlobId SVar2;
   uint uVar3;
-  uchar *puVar4;
+  uchar *start;
   DDLContext local_38;
   
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,param_3,param_2);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     Com_PrintWarning(0xe,
                      "WARNING: LiveStorage_LocallyUnObfuscateStatsGroup Could not unobfuscate stats in memory: controller %i, statsGroup %i, statsSource %i\n"
                     );
     return;
   }
-  puVar4 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,param_3);
-  SVar2 = Com_PlayerData_GetStatsBlob(param_2);
-  if (controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar2].obfuscation.
-      isObfuscated != false) {
-    uVar3 = Com_PlayerData_GetStatsGroupSize(param_2);
-    DDL_LocallyUnObfuscate(&local_38,puVar4,uVar3 - 4);
+  start = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+  SVar2 = Com_PlayerData_GetStatsBlob(statsGroup);
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar2].
+      obfuscation.isObfuscated != false) {
+    uVar3 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+    DDL_LocallyUnObfuscate(&local_38,start,uVar3 - 4);
     if (local_38.obfuscated != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x252,
                          ASSERT_TYPE_ASSERT,"(!context.obfuscated)","%s");
     }
-    LiveStorage_SetPlayerDataObfuscated(param_1,param_2,param_3,false,local_38.randomInt);
-    Com_PlayerData_GetStatsGroupSize(param_2);
+    LiveStorage_SetPlayerDataObfuscated
+              (controllerIndex,statsGroup,statsSource,false,local_38.randomInt);
+    Com_PlayerData_GetStatsGroupSize(statsGroup);
     Com_Printf(0xe,
                "LiveStorage_LocallyObfuscateStatsGroup UnObfuscating stats in memory: :controller %i, statsGroup %i, statsSource %i, randomVal %u, stats %p, size %i\n"
               );
@@ -721,40 +740,41 @@ LiveStorage_LocallyUnObfuscateStatsGroup(int param_1,StatsGroup param_2,StatsSou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_LocallyUnObfuscateStats(int param_1,bool *param_2)
+void __cdecl LiveStorage_LocallyUnObfuscateStats(int controllerIndex,bool *out_statsGroupObfuscated)
 
 {
   bool bVar1;
   bool bVar2;
-  StatsSource SVar3;
-  StatsBlobId SVar4;
-  uint uVar5;
-  uchar *puVar6;
-  StatsGroup SVar7;
+  StatsSource statsSource;
+  StatsBlobId SVar3;
+  uint uVar4;
+  uchar *start;
+  StatsGroup statsGroup;
   DDLContext local_58;
   
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  SVar7 = STATSGROUP_FIRST;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  statsGroup = STATSGROUP_FIRST;
   do {
-    SVar4 = Com_PlayerData_GetStatsBlob(SVar7);
-    bVar1 = controllerStatData[param_1].playerStats[(int)SVar3].blobFlags[(int)SVar4].obfuscation.
-            isObfuscated;
+    SVar3 = Com_PlayerData_GetStatsBlob(statsGroup);
+    bVar1 = controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar3].
+            obfuscation.isObfuscated;
     if (bVar1 != false) {
-      bVar2 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar3,SVar7);
+      bVar2 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,statsGroup);
       if (bVar2) {
-        puVar6 = LiveStorage_GetPlayerDataBufferForSource(param_1,SVar7,SVar3);
-        SVar4 = Com_PlayerData_GetStatsBlob(SVar7);
-        if (controllerStatData[param_1].playerStats[(int)SVar3].blobFlags[(int)SVar4].obfuscation.
-            isObfuscated != false) {
-          uVar5 = Com_PlayerData_GetStatsGroupSize(SVar7);
-          DDL_LocallyUnObfuscate(&local_58,puVar6,uVar5 - 4);
+        start = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+        SVar3 = Com_PlayerData_GetStatsBlob(statsGroup);
+        if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar3].
+            obfuscation.isObfuscated != false) {
+          uVar4 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+          DDL_LocallyUnObfuscate(&local_58,start,uVar4 - 4);
           if (local_58.obfuscated != false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",
                                0x252,ASSERT_TYPE_ASSERT,"(!context.obfuscated)","%s");
           }
-          LiveStorage_SetPlayerDataObfuscated(param_1,SVar7,SVar3,false,local_58.randomInt);
-          Com_PlayerData_GetStatsGroupSize(SVar7);
+          LiveStorage_SetPlayerDataObfuscated
+                    (controllerIndex,statsGroup,statsSource,false,local_58.randomInt);
+          Com_PlayerData_GetStatsGroupSize(statsGroup);
           Com_Printf(0xe,
                      "LiveStorage_LocallyObfuscateStatsGroup UnObfuscating stats in memory: :controller %i, statsGroup %i, statsSource %i, randomVal %u, stats %p, size %i\n"
                     );
@@ -766,10 +786,10 @@ void __cdecl LiveStorage_LocallyUnObfuscateStats(int param_1,bool *param_2)
                         );
       }
     }
-    *param_2 = bVar1;
-    SVar7 = SVar7 + STATSGROUP_COOP;
-    param_2 = param_2 + 1;
-  } while ((int)SVar7 < 6);
+    *out_statsGroupObfuscated = bVar1;
+    statsGroup = statsGroup + STATSGROUP_COOP;
+    out_statsGroupObfuscated = out_statsGroupObfuscated + 1;
+  } while ((int)statsGroup < 6);
   return;
 }
 
@@ -778,31 +798,31 @@ void __cdecl LiveStorage_LocallyUnObfuscateStats(int param_1,bool *param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_LocallyObfuscateStats(int param_1,bool *param_2)
+void __cdecl LiveStorage_LocallyObfuscateStats(int controllerIndex,bool *statsGroupObfuscated)
 
 {
-  StatsSource SVar1;
-  StatsBlobId SVar2;
-  StatsGroup SVar3;
+  StatsSource statsSource;
+  StatsBlobId SVar1;
+  StatsGroup statsGroup;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  SVar3 = STATSGROUP_FIRST;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  statsGroup = STATSGROUP_FIRST;
   do {
-    if (*param_2 != false) {
-      SVar2 = Com_PlayerData_GetStatsBlob(SVar3);
-      if (controllerStatData[param_1].playerStats[(int)SVar1].blobFlags[(int)SVar2].obfuscation.
-          isObfuscated != false) {
+    if (*statsGroupObfuscated != false) {
+      SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
+      if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar1].
+          obfuscation.isObfuscated != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x28c,
                            ASSERT_TYPE_ASSERT,
                            "(!LiveStorage_IsStatsGroupObfuscated( controllerIndex, statsGroup, statsSource ))"
                            ,"%s");
       }
-      LiveStorage_LocallyObfuscateStatsGroup(param_1,SVar3,SVar1);
+      LiveStorage_LocallyObfuscateStatsGroup(controllerIndex,statsGroup,statsSource);
     }
-    SVar3 = SVar3 + STATSGROUP_COOP;
-    param_2 = param_2 + 1;
-  } while ((int)SVar3 < 6);
+    statsGroup = statsGroup + STATSGROUP_COOP;
+    statsGroupObfuscated = statsGroupObfuscated + 1;
+  } while ((int)statsGroup < 6);
   return;
 }
 
@@ -813,8 +833,8 @@ void __cdecl LiveStorage_LocallyObfuscateStats(int param_1,bool *param_2)
 
 void __cdecl
 Com_LocallyUnObfuscateStatsGroupIntoBuffer_Internal
-          (uchar *param_1,int param_2,int param_3,uchar *param_4,int param_5,DDLContext *param_6,
-          StatsGroup param_7,StatsSource param_8,uchar *param_9)
+          (uchar *buf,int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,
+          DDLContext *context,StatsGroup statsGroup,StatsSource statsSource,uchar *statsStart)
 
 {
   StatsGroup SVar1;
@@ -822,11 +842,11 @@ Com_LocallyUnObfuscateStatsGroupIntoBuffer_Internal
   uint uVar3;
   uint uVar4;
   uint uVar5;
+  uint rangeSize_00;
   uint uVar6;
-  uint uVar7;
   
-  SVar1 = Com_PlayerData_FindStatsGroupByByteOffset(param_3 + -1 + param_5);
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_3);
+  SVar1 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex + -1 + rangeSize);
+  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
   if (SVar2 != SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x2a8,
@@ -834,52 +854,53 @@ Com_LocallyUnObfuscateStatsGroupIntoBuffer_Internal
                        "(Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex ) == Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex + rangeSize - 1 ))"
                        ,"%s");
   }
-  uVar7 = 0;
-  uVar3 = Com_PlayerData_GetStatsGroupSize(param_7);
-  uVar4 = Com_PlayerData_GetStatsGroupOffset(param_7);
-  uVar4 = uVar4 + (uVar3 - param_3);
-  uVar3 = param_5;
-  if ((int)uVar4 < param_5) {
+  uVar6 = 0;
+  uVar3 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+  uVar4 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+  uVar4 = uVar4 + (uVar3 - startByteIndex);
+  uVar3 = rangeSize;
+  if ((int)uVar4 < rangeSize) {
     uVar3 = uVar4;
   }
-  uVar4 = Com_PlayerData_GetStatsGroupSize(param_7);
+  uVar4 = Com_PlayerData_GetStatsGroupSize(statsGroup);
   uVar4 = uVar4 - 4;
-  if (param_4 < param_9) {
-    uVar5 = (int)param_9 - (int)param_4;
-    if (param_4 + (int)uVar3 <= param_9) {
+  if (rangeStart < statsStart) {
+    uVar5 = (int)statsStart - (int)rangeStart;
+    if (rangeStart + (int)uVar3 <= statsStart) {
       uVar5 = uVar3;
     }
-    uVar6 = 0;
+    rangeSize_00 = 0;
     if (0 < (int)uVar5) {
-      if (((int)uVar5 < (int)uVar3) && (uVar6 = uVar3 - uVar5, (int)uVar4 < (int)(uVar3 - uVar5))) {
-        uVar6 = uVar4;
+      if (((int)uVar5 < (int)uVar3) &&
+         (rangeSize_00 = uVar3 - uVar5, (int)uVar4 < (int)(uVar3 - uVar5))) {
+        rangeSize_00 = uVar4;
       }
       if (0 < (int)uVar5) {
-        memcpy(param_1,param_4,(longlong)(int)uVar5);
+        memcpy(buf,rangeStart,(longlong)(int)uVar5);
         Com_Printf(0xe,
                    "Com_LocallyUnObfuscateStatsGroupIntoMessage: Copying clear text stats size %i from address %p: controller %i, statsGroup %i, statsSource %i\n"
                   );
-        uVar7 = uVar5;
+        uVar6 = uVar5;
       }
     }
   }
   else {
-    if (param_9 + (int)uVar4 <= param_4) goto LAB_1413a8da9;
-    uVar6 = uVar3;
+    if (statsStart + (int)uVar4 <= rangeStart) goto LAB_1413a8da9;
+    rangeSize_00 = uVar3;
     if ((int)uVar4 < (int)uVar3) {
-      uVar6 = uVar4;
+      rangeSize_00 = uVar4;
     }
   }
-  if (0 < (int)uVar6) {
+  if (0 < (int)rangeSize_00) {
     DDL_LocallyUnObfuscateRangeIntoDest
-              (param_1 + (int)uVar7,param_6,param_9,uVar4,param_4 + (int)uVar7,uVar6);
+              (buf + (int)uVar6,context,statsStart,uVar4,rangeStart + (int)uVar6,rangeSize_00);
     Com_Printf(0xe,
                "Com_LocallyUnObfuscateStatsGroupIntoMessage: UnObfuscating stats size %i from address %p: controller %i, statsGroup %i, statsSource %i\n"
               );
-    uVar7 = uVar7 + uVar6;
+    uVar6 = uVar6 + rangeSize_00;
   }
 LAB_1413a8da9:
-  if (uVar7 == param_5) {
+  if (uVar6 == rangeSize) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -897,8 +918,8 @@ LAB_1413a8da9:
 
 void __cdecl
 Com_LocallyUnObfuscateStatsGroupIntoMessage
-          (msg_t *param_1,int param_2,int param_3,uchar *param_4,int param_5,DDLContext *param_6,
-          StatsGroup param_7,StatsSource param_8)
+          (msg_t *buf,int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,
+          DDLContext *context,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   longlong lVar1;
@@ -908,15 +929,16 @@ Com_LocallyUnObfuscateStatsGroupIntoMessage
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a48;
-  if (0x9aa < (uint)param_5) {
+  if (0x9aa < (uint)rangeSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x2cc,
                        ASSERT_TYPE_ASSERT,"( rangeSize ) <= ( sizeof( statsData ) )",
                        "rangeSize not in [0, sizeof( statsData )]\n\t%u not in [0, %u]");
   }
   Com_LocallyUnObfuscateStatsGroupIntoBuffer_Internal
-            (local_9f8,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_6->buff);
-  MSG_WriteData(param_1,local_9f8,param_5);
+            (local_9f8,controllerIndex,startByteIndex,rangeStart,rangeSize,context,statsGroup,
+             statsSource,context->buff);
+  MSG_WriteData(buf,local_9f8,rangeSize);
   puVar2 = local_9f8;
   for (lVar1 = 0x9aa; lVar1 != 0; lVar1 = lVar1 + -1) {
     *puVar2 = '\0';
@@ -932,19 +954,19 @@ Com_LocallyUnObfuscateStatsGroupIntoMessage
 
 void __cdecl
 LiveStorage_LocallyUnObfuscateStatsGroupIntoBuffer
-          (uchar *param_1,int param_2,int param_3,uchar *param_4,int param_5)
+          (uchar *buf,int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize)
 
 {
   bool bVar1;
   StatsGroup SVar2;
   StatsGroup SVar3;
-  StatsSource SVar4;
-  StatsBlobId SVar5;
-  uchar *puVar6;
+  StatsSource statsSource;
+  StatsBlobId SVar4;
+  uchar *statsStart;
   DDLContext local_58;
   
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_3 + -1 + param_5);
-  SVar3 = Com_PlayerData_FindStatsGroupByByteOffset(param_3);
+  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex + -1 + rangeSize);
+  SVar3 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
   if (SVar3 != SVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x2da,
@@ -952,30 +974,31 @@ LiveStorage_LocallyUnObfuscateStatsGroupIntoBuffer
                        "(Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex ) == Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex + rangeSize - 1 ))"
                        ,"%s");
   }
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_3);
-  SVar4 = LiveStorage_GetActiveStatsSource(param_2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_2,SVar4,SVar2);
-  SVar5 = Com_PlayerData_GetStatsBlob(SVar2);
-  if ((controllerStatData[param_2].playerStats[(int)SVar4].blobFlags[(int)SVar5].obfuscation.
-       isObfuscated == false) || (!bVar1)) {
-    SVar5 = Com_PlayerData_GetStatsBlob(SVar2);
-    if (controllerStatData[param_2].playerStats[(int)SVar4].blobFlags[(int)SVar5].obfuscation.
-        isObfuscated != false) {
+  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,SVar2);
+  SVar4 = Com_PlayerData_GetStatsBlob(SVar2);
+  if ((controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+       obfuscation.isObfuscated == false) || (!bVar1)) {
+    SVar4 = Com_PlayerData_GetStatsBlob(SVar2);
+    if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+        obfuscation.isObfuscated != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x2e7,
                          ASSERT_TYPE_ASSERT,
                          "(!LiveStorage_IsStatsGroupObfuscated( controllerIndex, statsGroup, statsSource ))"
                          ,"%s");
     }
-    memcpy(param_1,param_4,(longlong)param_5);
+    memcpy(buf,rangeStart,(longlong)rangeSize);
     Com_Printf(0xe,
                "LiveStorage_LocallyUnObfuscateStatsGroupIntoMessage: Copying clear text stats size %i from address %p: controller %i, statsGroup %i, statsSource %i\n"
               );
   }
   else {
-    puVar6 = LiveStorage_GetPlayerDataBufferForSource(param_2,SVar2,SVar4);
+    statsStart = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,SVar2,statsSource);
     Com_LocallyUnObfuscateStatsGroupIntoBuffer_Internal
-              (param_1,param_2,param_3,param_4,param_5,&local_58,SVar2,SVar4,puVar6);
+              (buf,controllerIndex,startByteIndex,rangeStart,rangeSize,&local_58,SVar2,statsSource,
+               statsStart);
   }
   return;
 }
@@ -987,60 +1010,61 @@ LiveStorage_LocallyUnObfuscateStatsGroupIntoBuffer
 
 void __cdecl
 Com_LocallyObfuscateStatsGroupRange_Internal
-          (int param_1,int param_2,uchar *param_3,int param_4,DDLContext *param_5,StatsGroup param_6
-          ,StatsSource param_7,uchar *param_8,bool param_9)
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,
+          DDLContext *context,StatsGroup statsGroup,StatsSource statsSource,uchar *statsStart,
+          bool obfuscate)
 
 {
   uint uVar1;
   uint uVar2;
-  char *pcVar3;
-  uint uVar4;
-  uint uVar5;
+  char *fmt;
+  uint uVar3;
+  uint rangeSize_00;
   
-  uVar1 = Com_PlayerData_GetStatsGroupSize(param_6);
-  uVar2 = Com_PlayerData_GetStatsGroupOffset(param_6);
-  uVar2 = uVar2 + (uVar1 - param_2);
-  uVar1 = param_4;
-  if ((int)uVar2 < param_4) {
+  uVar1 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+  uVar2 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+  uVar2 = uVar2 + (uVar1 - startByteIndex);
+  uVar1 = rangeSize;
+  if ((int)uVar2 < rangeSize) {
     uVar1 = uVar2;
   }
-  uVar2 = Com_PlayerData_GetStatsGroupSize(param_6);
+  uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
   uVar2 = uVar2 - 4;
-  uVar4 = 0;
-  if ((param_3 < param_8) && (uVar4 = (int)param_8 - (int)param_3, param_3 + (int)uVar1 <= param_8))
-  {
-    uVar4 = uVar1;
+  uVar3 = 0;
+  if ((rangeStart < statsStart) &&
+     (uVar3 = (int)statsStart - (int)rangeStart, rangeStart + (int)uVar1 <= statsStart)) {
+    uVar3 = uVar1;
   }
-  if (((0 < (int)uVar4) && ((int)uVar4 < (int)uVar1)) ||
-     ((uVar5 = 0, param_8 <= param_3 && (param_3 < param_8 + (int)uVar2)))) {
-    if (0 < (int)uVar4) {
-      uVar1 = uVar1 - uVar4;
+  if (((0 < (int)uVar3) && ((int)uVar3 < (int)uVar1)) ||
+     ((rangeSize_00 = 0, statsStart <= rangeStart && (rangeStart < statsStart + (int)uVar2)))) {
+    if (0 < (int)uVar3) {
+      uVar1 = uVar1 - uVar3;
     }
-    uVar5 = uVar1;
+    rangeSize_00 = uVar1;
     if ((int)uVar2 < (int)uVar1) {
-      uVar5 = uVar2;
+      rangeSize_00 = uVar2;
     }
   }
-  if ((int)uVar4 < 1) {
-    uVar4 = 0;
+  if ((int)uVar3 < 1) {
+    uVar3 = 0;
   }
-  if (0 < (int)uVar5) {
-    if (param_9) {
-      DDL_LocallyObfuscateRange(param_5,param_8,uVar2,param_3 + (int)uVar4,uVar5);
-      pcVar3 = 
+  if (0 < (int)rangeSize_00) {
+    if (obfuscate) {
+      DDL_LocallyObfuscateRange(context,statsStart,uVar2,rangeStart + (int)uVar3,rangeSize_00);
+      fmt = 
       "Com_LocallyObfuscateStatsGroupRange - DDL_LocallyObfuscateRange: Obfuscating stats size %i at address %p: controller %i, statsGroup %i, statsSource %i\n"
       ;
     }
     else {
-      DDL_LocallyUnObfuscateRange(param_5,param_8,uVar2,param_3 + (int)uVar4,uVar5);
-      pcVar3 = 
+      DDL_LocallyUnObfuscateRange(context,statsStart,uVar2,rangeStart + (int)uVar3,rangeSize_00);
+      fmt = 
       "Com_LocallyObfuscateStatsGroupRange - DDL_LocallyUnObfuscateRange: Unobfuscating stats size %i at address %p: controller %i, statsGroup %i, statsSource %i\n"
       ;
     }
-    Com_Printf(0xe,pcVar3);
-    uVar4 = uVar4 + uVar5;
+    Com_Printf(0xe,fmt);
+    uVar3 = uVar3 + rangeSize_00;
   }
-  if (uVar4 == param_4) {
+  if (uVar3 == rangeSize) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1055,12 +1079,13 @@ Com_LocallyObfuscateStatsGroupRange_Internal
 
 void __cdecl
 Com_LocallyUnObfuscateStatsGroupRange
-          (int param_1,int param_2,uchar *param_3,int param_4,DDLContext *param_5,StatsGroup param_6
-          ,StatsSource param_7)
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,
+          DDLContext *context,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   Com_LocallyObfuscateStatsGroupRange_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_5->buff,false);
+            (controllerIndex,startByteIndex,rangeStart,rangeSize,context,statsGroup,statsSource,
+             context->buff,false);
   return;
 }
 
@@ -1071,12 +1096,13 @@ Com_LocallyUnObfuscateStatsGroupRange
 
 void __cdecl
 Com_LocallyObfuscateStatsGroupRange
-          (int param_1,int param_2,uchar *param_3,int param_4,DDLContext *param_5,StatsGroup param_6
-          ,StatsSource param_7)
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,
+          DDLContext *context,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   Com_LocallyObfuscateStatsGroupRange_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_5->buff,true);
+            (controllerIndex,startByteIndex,rangeStart,rangeSize,context,statsGroup,statsSource,
+             context->buff,true);
   return;
 }
 
@@ -1087,19 +1113,19 @@ Com_LocallyObfuscateStatsGroupRange
 
 void __cdecl
 LiveStorage_CommonObfuscateStatsGroupRange
-          (int param_1,int param_2,uchar *param_3,int param_4,bool param_5)
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize,bool obfuscate)
 
 {
   bool bVar1;
   StatsGroup SVar2;
   StatsGroup SVar3;
-  StatsSource SVar4;
-  StatsBlobId SVar5;
-  uchar *puVar6;
+  StatsSource statsSource;
+  StatsBlobId SVar4;
+  uchar *statsStart;
   DDLContext local_58;
   
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_2 + -1 + param_4);
-  SVar3 = Com_PlayerData_FindStatsGroupByByteOffset(param_2);
+  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex + -1 + rangeSize);
+  SVar3 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
   if (SVar3 != SVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x324,
@@ -1107,20 +1133,21 @@ LiveStorage_CommonObfuscateStatsGroupRange
                        "(Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex ) == Com_PlayerData_FindStatsGroupByByteOffset( startByteIndex + rangeSize - 1 ))"
                        ,"%s");
   }
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_2);
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  SVar5 = Com_PlayerData_GetStatsBlob(SVar2);
-  if ((controllerStatData[param_1].playerStats[(int)SVar4].blobFlags[(int)SVar5].obfuscation.
-       isObfuscated != false) &&
-     (bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar4,SVar2), bVar1)) {
-    puVar6 = LiveStorage_GetPlayerDataBufferForSource(param_1,SVar2,SVar4);
+  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  SVar4 = Com_PlayerData_GetStatsBlob(SVar2);
+  if ((controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+       obfuscation.isObfuscated != false) &&
+     (bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,SVar2), bVar1)) {
+    statsStart = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,SVar2,statsSource);
     Com_LocallyObfuscateStatsGroupRange_Internal
-              (param_1,param_2,param_3,param_4,&local_58,SVar2,SVar4,puVar6,param_5);
+              (controllerIndex,startByteIndex,rangeStart,rangeSize,&local_58,SVar2,statsSource,
+               statsStart,obfuscate);
     return;
   }
-  SVar5 = Com_PlayerData_GetStatsBlob(SVar2);
-  if (controllerStatData[param_1].playerStats[(int)SVar4].blobFlags[(int)SVar5].obfuscation.
-      isObfuscated == false) {
+  SVar4 = Com_PlayerData_GetStatsBlob(SVar2);
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar4].
+      obfuscation.isObfuscated == false) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1134,10 +1161,12 @@ LiveStorage_CommonObfuscateStatsGroupRange
 // 1413AF4F0  LiveStorage_LocallyUnObfuscateStatsGroupRange  (qcommon/com_storage.cpp:825)
 
 void __cdecl
-LiveStorage_LocallyUnObfuscateStatsGroupRange(int param_1,int param_2,uchar *param_3,int param_4)
+LiveStorage_LocallyUnObfuscateStatsGroupRange
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize)
 
 {
-  LiveStorage_CommonObfuscateStatsGroupRange(param_1,param_2,param_3,param_4,false);
+  LiveStorage_CommonObfuscateStatsGroupRange
+            (controllerIndex,startByteIndex,rangeStart,rangeSize,false);
   return;
 }
 
@@ -1145,10 +1174,12 @@ LiveStorage_LocallyUnObfuscateStatsGroupRange(int param_1,int param_2,uchar *par
 // 1413AEE30  LiveStorage_LocallyObfuscateStatsGroupRange  (qcommon/com_storage.cpp:832)
 
 void __cdecl
-LiveStorage_LocallyObfuscateStatsGroupRange(int param_1,int param_2,uchar *param_3,int param_4)
+LiveStorage_LocallyObfuscateStatsGroupRange
+          (int controllerIndex,int startByteIndex,uchar *rangeStart,int rangeSize)
 
 {
-  LiveStorage_CommonObfuscateStatsGroupRange(param_1,param_2,param_3,param_4,true);
+  LiveStorage_CommonObfuscateStatsGroupRange
+            (controllerIndex,startByteIndex,rangeStart,rangeSize,true);
   return;
 }
 
@@ -1159,25 +1190,25 @@ LiveStorage_LocallyObfuscateStatsGroupRange(int param_1,int param_2,uchar *param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_FinalizeStatsRead(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_FinalizeStatsRead(int controllerIndex,StatsSource statsSource)
 
 {
   bool bVar1;
-  longlong lVar2;
-  longlong lVar3;
+  longlong value;
+  longlong value_00;
   
-  lVar2 = (longlong)(int)param_2;
-  lVar3 = (longlong)param_1;
-  if ((controllerStatData[lVar3].playerStats[lVar2].statsFetched != false) &&
-     (controllerStatData[lVar3].playerStats[lVar2].resetStatus == RESET_STATS_NO_RESET)) {
-    GamerProfile_UpdateProfileFromStats(param_1,param_2);
-    LiveStorage_ObufscateAllStatsGroups(param_1,param_2);
-    OnlineMgr::OnUserStatsFetched(&g_onlineMgr,param_1,param_2);
-    LuaShared_PlayerData_OnStatsFetched(param_1,param_2);
+  value = (longlong)(int)statsSource;
+  value_00 = (longlong)controllerIndex;
+  if ((controllerStatData[value_00].playerStats[value].statsFetched != false) &&
+     (controllerStatData[value_00].playerStats[value].resetStatus == RESET_STATS_NO_RESET)) {
+    GamerProfile_UpdateProfileFromStats(controllerIndex,statsSource);
+    LiveStorage_ObufscateAllStatsGroups(controllerIndex,statsSource);
+    OnlineMgr::OnUserStatsFetched(&g_onlineMgr,controllerIndex,statsSource);
+    LuaShared_PlayerData_OnStatsFetched(controllerIndex,statsSource);
     bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"playerdata_available",LUI_luaVM);
     if (bVar1) {
-      LUI_SetTableInt("statsSource",lVar2,LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",lVar3,LUI_luaVM);
+      LUI_SetTableInt("statsSource",value,LUI_luaVM);
+      LUI_SetTableInt("controllerIndex",value_00,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
     return;
@@ -1211,7 +1242,7 @@ bool __cdecl LiveStorage_PersistentDataEnabled(void)
 // global DVARBOOL_com_force_free_to_play 14cdca040 HighGlobal dvar_t * (8)
 // global DVARBOOL_com_force_premium 14cdca048 HighGlobal dvar_t * (8)
 
-bool __cdecl LiveStorage_IsPaidUserReady(int param_1)
+bool __cdecl LiveStorage_IsPaidUserReady(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1247,10 +1278,10 @@ bool __cdecl LiveStorage_IsPaidUserReady(int param_1)
     return true;
   }
   pOVar7 = Online_Commerce::GetInstance();
-  EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,param_1);
+  EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
   if (EVar6 != ENTITLEMENT_STATE_COMPLETE) {
     pOVar7 = Online_Commerce::GetInstance();
-    EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,param_1);
+    EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
     if (EVar6 != ENTITLEMENT_STATE_ERROR) {
       bVar3 = false;
       goto LAB_1413ae468;
@@ -1259,8 +1290,8 @@ bool __cdecl LiveStorage_IsPaidUserReady(int param_1)
   bVar3 = true;
 LAB_1413ae468:
   pOVar7 = Online_Commerce::GetInstance();
-  bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,param_1);
-  bVar5 = Live_IsUserSignedInToLive(param_1);
+  bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,controllerIndex);
+  bVar5 = Live_IsUserSignedInToLive(controllerIndex);
   if ((((!bVar5) || (!bVar3)) || (!bVar4)) &&
      ((bVar4 = Content_IsEnumerationDone(), !bVar4 || (!bVar3)))) {
     return false;
@@ -1279,13 +1310,13 @@ LAB_1413ae468:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-StatsSource __cdecl LiveStorage_GetActiveStatsSource(int param_1)
+StatsSource __cdecl LiveStorage_GetActiveStatsSource(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  connstate_t cVar4;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar3;
   
   pdVar1 = DVARBOOL_online_is_devmapping;
   if ((com_unattendedMode->current).enabled == false) {
@@ -1296,14 +1327,14 @@ StatsSource __cdecl LiveStorage_GetActiveStatsSource(int param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_is_devmapping);
     if ((pdVar1->current).enabled == false) {
-      if (controllerStorageData[param_1].resettingStats != false) {
-        return controllerStorageData[param_1].resetStatsSource;
+      if (controllerStorageData[controllerIndex].resettingStats != false) {
+        return controllerStorageData[controllerIndex].resetStatsSource;
       }
-      if (controllerStorageData[param_1].useGameStatsSource != false) {
-        LVar3 = CL_Mgr_GetClientFromController(param_1);
-        cVar4 = CL_GetLocalClientGameConnectionState(LVar3);
-        if (cVar4 != CA_DISCONNECTED) {
-          return controllerStorageData[param_1].gameStatsSource;
+      if (controllerStorageData[controllerIndex].useGameStatsSource != false) {
+        localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+        cVar3 = CL_GetLocalClientGameConnectionState(localClientNum);
+        if (cVar3 != CA_DISCONNECTED) {
+          return controllerStorageData[controllerIndex].gameStatsSource;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x3ca,
@@ -1332,12 +1363,12 @@ StatsSource __cdecl LiveStorage_GetActiveStatsSource(int param_1)
 
 // 1413B1A20  LiveStorage_ShouldReadOnlineStats  (qcommon/com_storage.cpp:1007)
 
-bool __cdecl LiveStorage_ShouldReadOnlineStats(int param_1)
+bool __cdecl LiveStorage_ShouldReadOnlineStats(int controllerIndex)
 
 {
   StatsSource SVar1;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
   if (SVar1 != STATS_ONLINE) {
     return false;
   }
@@ -1352,7 +1383,7 @@ bool __cdecl LiveStorage_ShouldReadOnlineStats(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LiveStorage_ShouldReadOfflineStats(int param_1)
+bool __cdecl LiveStorage_ShouldReadOfflineStats(int localControllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1362,7 +1393,7 @@ bool __cdecl LiveStorage_ShouldReadOfflineStats(int param_1)
   
   bVar3 = Com_GameMode_SupportsFeature(PLAYER_STATS);
   if ((bVar3) &&
-     (SVar4 = LiveStorage_GetActiveStatsSource(param_1), pdVar2 = DVARBOOL_systemlink,
+     (SVar4 = LiveStorage_GetActiveStatsSource(localControllerIndex), pdVar2 = DVARBOOL_systemlink,
      SVar4 == STATS_OFFLINE)) {
     if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1383,7 +1414,7 @@ bool __cdecl LiveStorage_ShouldReadOfflineStats(int param_1)
         return false;
       }
     }
-    bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0);
+    bVar3 = CL_Mgr_IsControllerMappedToClient(localControllerIndex,(LocalClientNum_t *)0x0);
     if (bVar3) {
       return true;
     }
@@ -1397,7 +1428,7 @@ bool __cdecl LiveStorage_ShouldReadOfflineStats(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LiveStorage_ClientUsingOnlineStatsOffline(LocalClientNum_t param_1)
+bool __cdecl LiveStorage_ClientUsingOnlineStatsOffline(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1419,20 +1450,20 @@ bool __cdecl LiveStorage_ClientUsingOnlineStatsOffline(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_EnsureWeHaveStats_Online(int param_1)
+void __cdecl LiveStorage_EnsureWeHaveStats_Online(int controllerIndex)
 
 {
   DWOnlineStatus DVar1;
   
-  CL_Mgr_GetClientFromController(param_1);
+  CL_Mgr_GetClientFromController(controllerIndex);
   Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() blocking on stats download.\n");
   do {
     Durango_RESTFrame();
-    DW_Frame(param_1);
-    DVar1 = dwGetLogOnStatus(param_1);
+    DW_Frame(controllerIndex);
+    DVar1 = dwGetLogOnStatus(controllerIndex);
   } while (DVar1 != DW_LIVE_CONNECTED);
-  LiveStorage_DownloadStats(param_1);
-  LiveStorage_FinishDownloadingStats(param_1);
+  LiveStorage_DownloadStats(controllerIndex);
+  LiveStorage_FinishDownloadingStats(controllerIndex);
   Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() done.\n");
   return;
 }
@@ -1442,18 +1473,18 @@ void __cdecl LiveStorage_EnsureWeHaveStats_Online(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_EnsureWeHaveStats_Offline(int param_1)
+void __cdecl LiveStorage_EnsureWeHaveStats_Offline(int controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
-  connstate_t cVar2;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  cVar2 = CL_GetLocalClientGameConnectionState(LVar1);
-  if (cVar2 != CA_DISCONNECTED) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar1 != CA_DISCONNECTED) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144002390);
   }
-  LiveStorage_ReadStats(param_1);
+  LiveStorage_ReadStats(controllerIndex);
   return;
 }
 
@@ -1462,28 +1493,29 @@ void __cdecl LiveStorage_EnsureWeHaveStats_Offline(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_EnsureWeHaveStats(int param_1)
+void __cdecl LiveStorage_EnsureWeHaveStats(int controllerIndex)
 
 {
   StatsSource SVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
-  DWOnlineStatus DVar4;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
+  DWOnlineStatus DVar3;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  if ((controllerStatData[param_1].playerStats[(int)SVar1].statsFetched == false) ||
-     (controllerStatData[param_1].playerStats[(int)SVar1].resetStatus != RESET_STATS_NO_RESET)) {
-    SVar1 = LiveStorage_GetActiveStatsSource(param_1);
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  if ((controllerStatData[controllerIndex].playerStats[(int)SVar1].statsFetched == false) ||
+     (controllerStatData[controllerIndex].playerStats[(int)SVar1].resetStatus !=
+      RESET_STATS_NO_RESET)) {
+    SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
     if (SVar1 == STATS_ONLINE) {
-      CL_Mgr_GetClientFromController(param_1);
+      CL_Mgr_GetClientFromController(controllerIndex);
       Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() blocking on stats download.\n");
       do {
         Durango_RESTFrame();
-        DW_Frame(param_1);
-        DVar4 = dwGetLogOnStatus(param_1);
-      } while (DVar4 != DW_LIVE_CONNECTED);
-      LiveStorage_DownloadStats(param_1);
-      LiveStorage_FinishDownloadingStats(param_1);
+        DW_Frame(controllerIndex);
+        DVar3 = dwGetLogOnStatus(controllerIndex);
+      } while (DVar3 != DW_LIVE_CONNECTED);
+      LiveStorage_DownloadStats(controllerIndex);
+      LiveStorage_FinishDownloadingStats(controllerIndex);
       Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() done.\n");
     }
     else {
@@ -1494,16 +1526,17 @@ void __cdecl LiveStorage_EnsureWeHaveStats(int param_1)
                            "( ( statsSource == STATS_ONLINE || statsSource == STATS_OFFLINE ) )",
                            "( statsSource ) = %i");
       }
-      LVar2 = CL_Mgr_GetClientFromController(param_1);
-      cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-      if (cVar3 != CA_DISCONNECTED) {
+      localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+      cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+      if (cVar2 != CA_DISCONNECTED) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144002390);
       }
-      LiveStorage_ReadStats(param_1);
+      LiveStorage_ReadStats(controllerIndex);
     }
-    SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-    if ((controllerStatData[param_1].playerStats[(int)SVar1].statsFetched == false) ||
-       (controllerStatData[param_1].playerStats[(int)SVar1].resetStatus != RESET_STATS_NO_RESET)) {
+    SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    if ((controllerStatData[controllerIndex].playerStats[(int)SVar1].statsFetched == false) ||
+       (controllerStatData[controllerIndex].playerStats[(int)SVar1].resetStatus !=
+        RESET_STATS_NO_RESET)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x49e,
                          ASSERT_TYPE_ASSERT,"(LiveStorage_DoWeHaveStats( controllerIndex ))",
@@ -1521,22 +1554,22 @@ void __cdecl LiveStorage_EnsureWeHaveStats(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_FreshStart(int param_1)
+void __cdecl LiveStorage_FreshStart(int controllerIndex)
 
 {
   StatsSource SVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
   if (SVar1 != STATS_ONLINE) {
     Com_PrintError(0x10,"Cannot do fresh start on any stats except online.\n");
     return;
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-  if (cVar3 != CA_DISCONNECTED) {
-    CL_GetLocalClientGameConnectionState(LVar2);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar2 != CA_DISCONNECTED) {
+    CL_GetLocalClientGameConnectionState(localClientNum);
     Com_PrintError(0x10,
                    "Trying to set persistent player data while connected to a server (%s, connState = %i, localClientNum = %i).\n"
                   );
@@ -1544,16 +1577,16 @@ void __cdecl LiveStorage_FreshStart(int param_1)
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003370);
     }
   }
-  if (controllerStatData[param_1].playerStats[0].statsFetched != false) {
-    LiveStorage_FinishDownloadingStats(param_1);
-    LiveStorage_StatsInit(param_1,true,true,STATS_ONLINE);
-    GamerProfile_UpdateProfileFromStats(param_1,STATS_ONLINE);
-    SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-    LiveStorage_SaveStatsForSource(param_1,SVar1);
-    OnlineMgr::OnUserStatsFetched(&g_onlineMgr,param_1,STATS_ONLINE);
-    LuaShared_PlayerData_OnStatsFetched(param_1,STATS_ONLINE);
-    PlayercardCache_ClearEditPlayerCard(param_1);
-    PlayercardCache_RequestUpload(param_1);
+  if (controllerStatData[controllerIndex].playerStats[0].statsFetched != false) {
+    LiveStorage_FinishDownloadingStats(controllerIndex);
+    LiveStorage_StatsInit(controllerIndex,true,true,STATS_ONLINE);
+    GamerProfile_UpdateProfileFromStats(controllerIndex,STATS_ONLINE);
+    SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    LiveStorage_SaveStatsForSource(controllerIndex,SVar1);
+    OnlineMgr::OnUserStatsFetched(&g_onlineMgr,controllerIndex,STATS_ONLINE);
+    LuaShared_PlayerData_OnStatsFetched(controllerIndex,STATS_ONLINE);
+    PlayercardCache_ClearEditPlayerCard(controllerIndex);
+    PlayercardCache_RequestUpload(controllerIndex);
     return;
   }
   Com_PrintError(0x10,
@@ -1572,74 +1605,74 @@ void __cdecl LiveStorage_FreshStart(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_ReadStats(int param_1)
+void __cdecl LiveStorage_ReadStats(int controllerIndex)
 
 {
   ResetStatsReason RVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  LocalClientNum_t LVar4;
-  connstate_t cVar5;
-  longlong lVar6;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t localClientNum_00;
+  connstate_t cVar3;
+  longlong value;
   
-  lVar6 = (longlong)param_1;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  value = (longlong)controllerIndex;
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
   bVar2 = Com_GameMode_SupportsFeature(PLAYER_STATS);
   if (bVar2) {
-    LVar4 = CL_Mgr_GetClientFromController(param_1);
-    cVar5 = CL_GetLocalClientGameConnectionState(LVar4);
-    if (cVar5 == CA_DISCONNECTED) {
-      controllerStatData[lVar6].playerStats[1].blobFlags[0].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[0].obfuscation.randomInt = 0;
-      controllerStatData[lVar6].playerStats[1].blobFlags[1].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[1].obfuscation.randomInt = 0;
-      controllerStatData[lVar6].playerStats[1].blobFlags[2].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[2].obfuscation.randomInt = 0;
-      controllerStatData[lVar6].playerStats[1].blobFlags[3].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[3].obfuscation.randomInt = 0;
-      controllerStatData[lVar6].playerStats[1].blobFlags[4].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[4].obfuscation.randomInt = 0;
-      controllerStatData[lVar6].playerStats[1].blobFlags[5].obfuscation.isObfuscated = false;
-      controllerStatData[lVar6].playerStats[1].blobFlags[5].obfuscation.randomInt = 0;
-      UI_BeginReadingDeviceUI(LVar3);
-      LiveStorage_ReadStats_Platform(param_1);
-      UI_EndReadingSaveDeviceUI(LVar3);
-      LiveStorage_ValidateStatsChecksumAndVersion(param_1,STATS_OFFLINE);
-      if (controllerStatData[lVar6].playerStats[1].statsFetched == false) {
+    localClientNum_00 = CL_Mgr_GetClientFromController(controllerIndex);
+    cVar3 = CL_GetLocalClientGameConnectionState(localClientNum_00);
+    if (cVar3 == CA_DISCONNECTED) {
+      controllerStatData[value].playerStats[1].blobFlags[0].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[0].obfuscation.randomInt = 0;
+      controllerStatData[value].playerStats[1].blobFlags[1].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[1].obfuscation.randomInt = 0;
+      controllerStatData[value].playerStats[1].blobFlags[2].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[2].obfuscation.randomInt = 0;
+      controllerStatData[value].playerStats[1].blobFlags[3].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[3].obfuscation.randomInt = 0;
+      controllerStatData[value].playerStats[1].blobFlags[4].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[4].obfuscation.randomInt = 0;
+      controllerStatData[value].playerStats[1].blobFlags[5].obfuscation.isObfuscated = false;
+      controllerStatData[value].playerStats[1].blobFlags[5].obfuscation.randomInt = 0;
+      UI_BeginReadingDeviceUI(localClientNum);
+      LiveStorage_ReadStats_Platform(controllerIndex);
+      UI_EndReadingSaveDeviceUI(localClientNum);
+      LiveStorage_ValidateStatsChecksumAndVersion(controllerIndex,STATS_OFFLINE);
+      if (controllerStatData[value].playerStats[1].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1e9,
                            ASSERT_TYPE_ASSERT,
                            "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
       }
-      RVar1 = controllerStatData[lVar6].playerStats[1].resetStatus;
+      RVar1 = controllerStatData[value].playerStats[1].resetStatus;
       if ((((RVar1 - RESET_STATS_REASON_NOT_FOUND < 3) ||
            ((com_unattendedMode->current).enabled != false)) ||
           (RVar1 == RESET_STATS_REASON_CORRUPT)) ||
          ((bVar2 = Dvar_GetBool_Internal_DebugName
                              (DVARBOOL_online_is_devmapping,"online_is_devmapping"), bVar2 &&
           (RVar1 != RESET_STATS_NO_RESET)))) {
-        LiveStorage_ResetStats(param_1,STATS_OFFLINE);
+        LiveStorage_ResetStats(controllerIndex,STATS_OFFLINE);
       }
-      if ((controllerStatData[lVar6].playerStats[1].statsFetched != false) &&
-         (controllerStatData[lVar6].playerStats[1].resetStatus == RESET_STATS_NO_RESET)) {
-        CL_PlayerData_InitializeNewLoadoutSlots(param_1);
-        CL_PlayerData_ResetCustomClanTagIfInvalid(param_1);
-        if ((controllerStatData[lVar6].playerStats[1].statsFetched == false) ||
-           (controllerStatData[lVar6].playerStats[1].resetStatus != RESET_STATS_NO_RESET)) {
+      if ((controllerStatData[value].playerStats[1].statsFetched != false) &&
+         (controllerStatData[value].playerStats[1].resetStatus == RESET_STATS_NO_RESET)) {
+        CL_PlayerData_InitializeNewLoadoutSlots(controllerIndex);
+        CL_PlayerData_ResetCustomClanTagIfInvalid(controllerIndex);
+        if ((controllerStatData[value].playerStats[1].statsFetched == false) ||
+           (controllerStatData[value].playerStats[1].resetStatus != RESET_STATS_NO_RESET)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(LiveStorage_DoWeHaveStatsForSource( controllerIndex, statsSource ))",
                              "%s");
         }
-        GamerProfile_UpdateProfileFromStats(param_1,STATS_OFFLINE);
-        LiveStorage_ObufscateAllStatsGroups(param_1,STATS_OFFLINE);
-        OnlineMgr::OnUserStatsFetched(&g_onlineMgr,param_1,STATS_OFFLINE);
-        LuaShared_PlayerData_OnStatsFetched(param_1,STATS_OFFLINE);
+        GamerProfile_UpdateProfileFromStats(controllerIndex,STATS_OFFLINE);
+        LiveStorage_ObufscateAllStatsGroups(controllerIndex,STATS_OFFLINE);
+        OnlineMgr::OnUserStatsFetched(&g_onlineMgr,controllerIndex,STATS_OFFLINE);
+        LuaShared_PlayerData_OnStatsFetched(controllerIndex,STATS_OFFLINE);
         bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"playerdata_available",LUI_luaVM);
         if (bVar2) {
           LUI_SetTableInt("statsSource",1,LUI_luaVM);
-          LUI_SetTableInt("controllerIndex",lVar6,LUI_luaVM);
+          LUI_SetTableInt("controllerIndex",value,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
       }
@@ -1658,22 +1691,23 @@ void __cdecl LiveStorage_ReadStats(int param_1)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-LiveStorage_ReadStats_Common(int param_1,uchar *param_2,int param_3,StatsSource param_4)
+LiveStorage_ReadStats_Common
+          (int controllerIndex,uchar *fileContents,int bytesRead,StatsSource statsSource)
 
 {
-  int iVar1;
-  StatsGroup SVar2;
-  bool bVar3;
-  uint uVar4;
-  DDLDef *pDVar5;
+  int len;
+  StatsGroup statsGroup;
+  bool bVar1;
+  uint uVar2;
+  DDLDef *pDVar3;
   uchar *_Dst;
-  DDLHeader *pDVar6;
-  int iVar7;
-  ulonglong uVar8;
+  DDLHeader *pDVar4;
+  int iVar5;
+  ulonglong uVar6;
   void *_Src;
+  int iVar7;
+  longlong lVar8;
   int iVar9;
-  longlong lVar10;
-  int iVar11;
   undefined1 auStackY_128 [32];
   int local_f8;
   Mem_LargeLocal local_d8;
@@ -1685,74 +1719,75 @@ LiveStorage_ReadStats_Common(int param_1,uchar *param_2,int param_3,StatsSource 
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar8 = (ulonglong)(int)param_4;
+  uVar6 = (ulonglong)(int)statsSource;
   Mem_LargeLocal::Mem_LargeLocal(&local_d8,0x10474,"decompressBufferSize decompressBuffer");
-  if ((ulonglong)(longlong)param_3 < 4) {
+  if ((ulonglong)(longlong)bytesRead < 4) {
     Com_Printf(0x10,"Offline stats file not large enough to process for controller %i\n");
-    controllerStatData[param_1].playerStats[uVar8].resetStatus = RESET_STATS_REASON_BAD_FILE_VERSION
-    ;
+    controllerStatData[controllerIndex].playerStats[uVar6].resetStatus =
+         RESET_STATS_REASON_BAD_FILE_VERSION;
     goto LAB_1413b0896;
   }
-  if (*(int *)param_2 < 3) {
+  if (*(int *)fileContents < 3) {
     Com_Printf(0x10,
                "Offline stats file version of %i does not require zlib decompression for controller %i\n"
               );
-    memcpy(local_d8.m_ptr,param_2,(longlong)param_3);
+    memcpy(local_d8.m_ptr,fileContents,(longlong)bytesRead);
 LAB_1413b05b9:
     local_70 = ___xmm_00000004000000030000000000000002;
     local_60 = 1;
     local_5c = 5;
     local_f8 = 0;
-    iVar11 = 4;
+    iVar9 = 4;
     Com_Printf(0x10,
                "LiveStorage_ReadStats_Platform - searching for ddl blobs in the save file.  you will see a lot of ddl errors.  no need to be alarmed!\n"
               );
-    if (4 < param_3) {
-      lVar10 = 0;
+    if (4 < bytesRead) {
+      lVar8 = 0;
 LAB_1413b0605:
-      SVar2 = *(StatsGroup *)(local_70 + lVar10 * 4);
-      pDVar5 = Com_PlayerData_GetDefForStatsGroup(SVar2);
-      iVar7 = param_3 - (iVar11 + 4);
-      _Dst = LiveStorage_GetPlayerDataBufferForSource(param_1,SVar2,(StatsSource)uVar8);
-      uVar4 = Com_PlayerData_GetStatsGroupSize(SVar2);
-      iVar1 = uVar4 - 4;
-      iVar9 = iVar1;
-      if (iVar7 < iVar1) {
-        iVar9 = iVar7;
+      statsGroup = *(StatsGroup *)(local_70 + lVar8 * 4);
+      pDVar3 = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+      iVar5 = bytesRead - (iVar9 + 4);
+      _Dst = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,(StatsSource)uVar6)
+      ;
+      uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+      len = uVar2 - 4;
+      iVar7 = len;
+      if (iVar5 < len) {
+        iVar7 = iVar5;
       }
-      _Src = (void *)((longlong)(iVar11 + 4) + (longlong)local_d8.m_ptr);
-      memcpy(_Dst,_Src,(longlong)iVar9);
-      bVar3 = DDL_CreateContext(_Dst,iVar1,pDVar5,&local_a0,
+      _Src = (void *)((longlong)(iVar9 + 4) + (longlong)local_d8.m_ptr);
+      memcpy(_Dst,_Src,(longlong)iVar7);
+      bVar1 = DDL_CreateContext(_Dst,len,pDVar3,&local_a0,
                                 (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                 (void *)0x0);
-      if (!bVar3) {
+      if (!bVar1) {
         Com_PrintWarning(0x10,
                          "Attempting to load old offline stats file, but found a wasted stat packet in the file.  Continuing.\n"
                         );
 LAB_1413b0829:
-        iVar11 = iVar11 + 0x4c8;
-        if (param_3 <= iVar11) goto LAB_1413b0755;
-        uVar8 = (ulonglong)param_4;
+        iVar9 = iVar9 + 0x4c8;
+        if (bytesRead <= iVar9) goto LAB_1413b0755;
+        uVar6 = (ulonglong)statsSource;
         goto LAB_1413b0605;
       }
       Com_Printf(0x10,"LiveStorage_ReadStats_Platform - found valid stat buffer for stat group %d\n"
                 );
-      pDVar6 = DDL_GetHeader(&local_c0,_Src,false);
-      pDVar5 = DDL_GetDef(pDVar5->name,SUB324(*pDVar6,0x10) & 0xffff);
-      if (pDVar5 == (DDLDef *)0x0) {
+      pDVar4 = DDL_GetHeader(&local_c0,_Src,false);
+      pDVar3 = DDL_GetDef(pDVar3->name,SUB324(*pDVar4,0x10) & 0xffff);
+      if (pDVar3 == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x566,
                            ASSERT_TYPE_ASSERT,"(oldDef)","%s");
       }
-      iVar11 = iVar11 + ((pDVar5->byteSize + 3) / 0x4c8) * 0x4c8;
+      iVar9 = iVar9 + ((pDVar3->byteSize + 3) / 0x4c8) * 0x4c8;
       local_f8 = local_f8 + 1;
-      lVar10 = lVar10 + 1;
-      if (lVar10 < 6) goto LAB_1413b0829;
+      lVar8 = lVar8 + 1;
+      if (lVar8 < 6) goto LAB_1413b0829;
       Com_Printf(0x10,"LiveStorage_ReadStats_Platform - finished reading all stats groups\n");
 LAB_1413b0755:
       if (local_f8 == 6) {
         Com_Printf(0x10,"Read %i bytes of stats data from file \"%s\" for controller %i.\n");
-        controllerStatData[param_1].playerStats[(int)param_4].statsFetched = true;
+        controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched = true;
         goto LAB_1413b0896;
       }
     }
@@ -1761,17 +1796,19 @@ LAB_1413b0755:
                     );
   }
   else {
-    if (*(int *)param_2 != 3) {
+    if (*(int *)fileContents != 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x52a,
                          ASSERT_TYPE_ASSERT,"(fileVersion == 3)","%s");
     }
-    param_3 = MemFile_DecompressWithZLib
-                        (param_2 + 4,param_3 + -4,(uchar *)((longlong)local_d8.m_ptr + 4),0x10470);
-    if (param_3 != 0) goto LAB_1413b05b9;
+    bytesRead = MemFile_DecompressWithZLib
+                          (fileContents + 4,bytesRead + -4,(uchar *)((longlong)local_d8.m_ptr + 4),
+                           0x10470);
+    if (bytesRead != 0) goto LAB_1413b05b9;
     Com_Printf(0x10,"Offline stats file could not be zlib decompressed for controller %i\n");
   }
-  controllerStatData[param_1].playerStats[(int)param_4].resetStatus = RESET_STATS_REASON_CORRUPT;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus =
+       RESET_STATS_REASON_CORRUPT;
 LAB_1413b0896:
   Mem_LargeLocal::~Mem_LargeLocal(&local_d8);
   return;
@@ -1780,43 +1817,43 @@ LAB_1413b0896:
 
 // 1413B1050  LiveStorage_ResetStats_SetStatsSource  (qcommon/com_storage.cpp:1418)
 
-void __cdecl LiveStorage_ResetStats_SetStatsSource(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_ResetStats_SetStatsSource(int controllerIndex,StatsSource statsSource)
 
 {
-  if (controllerStorageData[param_1].resettingStats != false) {
+  if (controllerStorageData[controllerIndex].resettingStats != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x58b,
                        ASSERT_TYPE_ASSERT,"(!controllerStorageData[controllerIndex].resettingStats)"
                        ,"%s");
   }
-  controllerStorageData[param_1].resetStatsSource = param_2;
-  controllerStorageData[param_1].resettingStats = true;
+  controllerStorageData[controllerIndex].resetStatsSource = statsSource;
+  controllerStorageData[controllerIndex].resettingStats = true;
   return;
 }
 
 
 // 1413B0FD0  LiveStorage_ResetStats_ClearStatsSource  (qcommon/com_storage.cpp:1426)
 
-void __cdecl LiveStorage_ResetStats_ClearStatsSource(int param_1)
+void __cdecl LiveStorage_ResetStats_ClearStatsSource(int controllerIndex)
 
 {
-  if (controllerStorageData[param_1].resettingStats == false) {
+  if (controllerStorageData[controllerIndex].resettingStats == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x593,
                        ASSERT_TYPE_ASSERT,"(controllerStorageData[controllerIndex].resettingStats)",
                        "%s");
   }
-  controllerStorageData[param_1].resettingStats = false;
+  controllerStorageData[controllerIndex].resettingStats = false;
   return;
 }
 
 
 // 1413A9C70  LiveStorage_CheckNotResettingStats  (qcommon/com_storage.cpp:1433)
 
-void __cdecl LiveStorage_CheckNotResettingStats(int param_1)
+void __cdecl LiveStorage_CheckNotResettingStats(int controllerIndex)
 
 {
-  if (controllerStorageData[param_1].resettingStats != false) {
+  if (controllerStorageData[controllerIndex].resettingStats != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x59a,
                        ASSERT_TYPE_ASSERT,"(!controllerStorageData[controllerIndex].resettingStats)"
@@ -1830,29 +1867,28 @@ void __cdecl LiveStorage_CheckNotResettingStats(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_Task_FailureCallback(overlappedTask *param_1,int param_2)
+void __cdecl LiveStorage_Task_FailureCallback(overlappedTask *task,int type)
 
 {
   code *UNRECOVERED_JUMPTABLE;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x5a1,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == 0xe) {
-    UNRECOVERED_JUMPTABLE = *(code **)((longlong)param_1->data + 0x40);
+  if (type == 0xe) {
+    UNRECOVERED_JUMPTABLE = *(code **)((longlong)task->data + 0x40);
     if (UNRECOVERED_JUMPTABLE != (code *)0x0) {
-      (*UNRECOVERED_JUMPTABLE)
-                (param_1->controllerIndex,*(undefined2 *)((longlong)param_1->data + 4),0);
+      (*UNRECOVERED_JUMPTABLE)(task->controllerIndex,*(undefined2 *)((longlong)task->data + 4),0);
     }
   }
-  else if ((param_2 == 0xf) &&
-          (UNRECOVERED_JUMPTABLE = *(code **)((longlong)param_1->data + 0x68),
+  else if ((type == 0xf) &&
+          (UNRECOVERED_JUMPTABLE = *(code **)((longlong)task->data + 0x68),
           UNRECOVERED_JUMPTABLE != (code *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x0001413b27e3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*UNRECOVERED_JUMPTABLE)(param_1->controllerIndex,0);
+    (*UNRECOVERED_JUMPTABLE)(task->controllerIndex,0);
     return;
   }
   return;
@@ -1861,7 +1897,7 @@ void __cdecl LiveStorage_Task_FailureCallback(overlappedTask *param_1,int param_
 
 // 1413B3300  LiveStorage_WriteChecksumToBuffer  (qcommon/com_storage.cpp:1464)
 
-void __cdecl LiveStorage_WriteChecksumToBuffer(uchar *param_1,int param_2)
+void __cdecl LiveStorage_WriteChecksumToBuffer(uchar *buffer,int len)
 
 {
   byte *pbVar1;
@@ -1870,20 +1906,20 @@ void __cdecl LiveStorage_WriteChecksumToBuffer(uchar *param_1,int param_2)
   ulonglong uVar4;
   longlong lVar5;
   
-  pbVar1 = param_1 + 4;
+  pbVar1 = buffer + 4;
   uVar4 = 0xffffffff;
   uVar3 = 0xffffffff;
-  for (lVar5 = (longlong)param_2 + -4; lVar5 != 0; lVar5 = lVar5 + -1) {
+  for (lVar5 = (longlong)len + -4; lVar5 != 0; lVar5 = lVar5 + -1) {
     bVar2 = *pbVar1;
     pbVar1 = pbVar1 + 1;
     uVar3 = g_crc32Table[uVar4 & 0xff ^ (ulonglong)bVar2] ^ (uint)(uVar4 >> 8);
     uVar4 = (ulonglong)uVar3;
   }
   uVar3 = ~uVar3;
-  *param_1 = (uchar)uVar3;
-  param_1[1] = (uchar)(uVar3 >> 8);
-  param_1[3] = (uchar)(uVar3 >> 0x18);
-  param_1[2] = (uchar)(uVar3 >> 0x10);
+  *buffer = (uchar)uVar3;
+  buffer[1] = (uchar)(uVar3 >> 8);
+  buffer[3] = (uchar)(uVar3 >> 0x18);
+  buffer[2] = (uchar)(uVar3 >> 0x10);
   return;
 }
 
@@ -1894,112 +1930,113 @@ void __cdecl LiveStorage_WriteChecksumToBuffer(uchar *param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_ResetStats(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_ResetStats(int controllerIndex,StatsSource statsSource)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
-  Online_Loot *pOVar3;
+  dvar_t *dvar;
+  bool bVar1;
+  Online_Loot *pOVar2;
   OnlineChallengesManager *this;
-  Online_Friends *pOVar4;
+  Online_Friends *pOVar3;
   
-  if (controllerStorageData[param_1].resettingStats != false) {
+  if (controllerStorageData[controllerIndex].resettingStats != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x58b,
                        ASSERT_TYPE_ASSERT,"(!controllerStorageData[controllerIndex].resettingStats)"
                        ,"%s");
   }
-  controllerStorageData[param_1].resetStatsSource = param_2;
-  controllerStorageData[param_1].resettingStats = true;
-  if (param_2 == STATS_ONLINE) {
-    LiveStorage_FinishDownloadingStats(param_1);
+  controllerStorageData[controllerIndex].resetStatsSource = statsSource;
+  controllerStorageData[controllerIndex].resettingStats = true;
+  if (statsSource == STATS_ONLINE) {
+    LiveStorage_FinishDownloadingStats(controllerIndex);
   }
-  if (controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x5d0,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))",
                        "%s\n\tcontroller %i, stats source %i");
   }
-  LiveStorage_StatsInit(param_1,true,false,param_2);
-  if (param_2 == STATS_ONLINE) {
-    pOVar3 = Online_Loot::GetInstance();
-    Online_Loot::DeleteInventory(pOVar3,param_1);
-    pOVar3 = Online_Loot::GetInstance();
-    Online_Loot::DeleteBalances(pOVar3,param_1);
+  LiveStorage_StatsInit(controllerIndex,true,false,statsSource);
+  if (statsSource == STATS_ONLINE) {
+    pOVar2 = Online_Loot::GetInstance();
+    Online_Loot::DeleteInventory(pOVar2,controllerIndex);
+    pOVar2 = Online_Loot::GetInstance();
+    Online_Loot::DeleteBalances(pOVar2,controllerIndex);
     this = OnlineChallengesManager::GetInstance();
-    OnlineChallengesManager::ResetUser(this,param_1);
-    pOVar4 = Online_Friends::GetInstance();
-    bVar2 = Online_Friends::FavoriteFriends_IsEnabled(pOVar4);
-    if (bVar2) {
-      pOVar4 = Online_Friends::GetInstance();
-      Online_Friends::FavoriteFriends_ResetStats(pOVar4,param_1);
+    OnlineChallengesManager::ResetUser(this,controllerIndex);
+    pOVar3 = Online_Friends::GetInstance();
+    bVar1 = Online_Friends::FavoriteFriends_IsEnabled(pOVar3);
+    if (bVar1) {
+      pOVar3 = Online_Friends::GetInstance();
+      Online_Friends::FavoriteFriends_ResetStats(pOVar3,controllerIndex);
     }
   }
-  GamerProfile_UpdateProfileFromStats(param_1,param_2);
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[0].isDirty = true;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[1].isDirty = true;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[2].isDirty = true;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[3].isDirty = true;
-  pdVar1 = DCONST_DVARINT_developer;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[4].isDirty = true;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[5].isDirty = true;
-  if (pdVar1 == (dvar_t *)0x0) {
+  GamerProfile_UpdateProfileFromStats(controllerIndex,statsSource);
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].isDirty = true;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].isDirty = true;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].isDirty = true;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].isDirty = true;
+  dvar = DCONST_DVARINT_developer;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].isDirty = true;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].isDirty = true;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar1);
-  if ((pdVar1->current).integer != 0) {
-    LiveStorage_SaveStatsForSource(param_1,param_2);
+  Dvar_CheckFrontendServerThread(dvar);
+  if ((dvar->current).integer != 0) {
+    LiveStorage_SaveStatsForSource(controllerIndex,statsSource);
   }
-  if (controllerStorageData[param_1].resettingStats == false) {
+  if (controllerStorageData[controllerIndex].resettingStats == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x593,
                        ASSERT_TYPE_ASSERT,"(controllerStorageData[controllerIndex].resettingStats)",
                        "%s");
   }
-  controllerStorageData[param_1].resettingStats = false;
-  OnlineMgr::OnUserStatsFetched(&g_onlineMgr,param_1,param_2);
-  LuaShared_PlayerData_OnStatsFetched(param_1,param_2);
+  controllerStorageData[controllerIndex].resettingStats = false;
+  OnlineMgr::OnUserStatsFetched(&g_onlineMgr,controllerIndex,statsSource);
+  LuaShared_PlayerData_OnStatsFetched(controllerIndex,statsSource);
   return;
 }
 
 
 // 1413B10F0  LiveStorage_SaveStats  (qcommon/com_storage.cpp:1543)
 
-void __cdecl LiveStorage_SaveStats(int param_1)
+void __cdecl LiveStorage_SaveStats(int controllerIndex)
 
 {
-  StatsSource SVar1;
+  StatsSource statsSource;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  LiveStorage_SaveStatsForSource(param_1,SVar1);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_SaveStatsForSource(controllerIndex,statsSource);
   return;
 }
 
 
 // 1413B1120  LiveStorage_SaveStatsForSource  (qcommon/com_storage.cpp:1559)
 
-void __cdecl LiveStorage_SaveStatsForSource(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_SaveStatsForSource(int controllerIndex,StatsSource statsSource)
 
 {
-  if ((controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) ||
-     (controllerStatData[param_1].playerStats[(int)param_2].resetStatus != RESET_STATS_NO_RESET)) {
+  if ((controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) ||
+     (controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus !=
+      RESET_STATS_NO_RESET)) {
     Com_Printf(0x10,"Not saving stats: they\'re in a bad state (cont %i)\n");
     return;
   }
-  if (param_2 == STATS_ONLINE) {
-    LiveStorage_RequestOnlineStatsUpload(param_1);
+  if (statsSource == STATS_ONLINE) {
+    LiveStorage_RequestOnlineStatsUpload(controllerIndex);
     return;
   }
-  if (param_2 != STATS_OFFLINE) {
+  if (statsSource != STATS_OFFLINE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x628,
                        ASSERT_TYPE_ASSERT,"( ( statsSource == STATS_OFFLINE ) )",
                        "( statsSource ) = %i");
   }
-  LiveStorage_WriteStats(param_1);
+  LiveStorage_WriteStats(controllerIndex);
   return;
 }
 
@@ -2009,21 +2046,21 @@ void __cdecl LiveStorage_SaveStatsForSource(int param_1,StatsSource param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_FinalizeStatsReadCommon(int param_1,StatsSource param_2)
+void __cdecl LiveStorage_FinalizeStatsReadCommon(int controllerIndex,StatsSource statsSource)
 
 {
-  int iVar1;
-  bool bVar2;
-  uint uVar3;
+  int value;
+  bool bVar1;
+  uint hash;
   
-  if (param_2 == STATS_ONLINE) {
-    bVar2 = LiveStorage_DoWeHaveStatsForSource(param_1,STATS_ONLINE);
-    if (bVar2) {
-      iVar1 = s_gamerSettings[param_1].config.firstTimePlayedSPTime;
-      uVar3 = SL_GetRawHash(scr_const.firstPlayedSPTime);
-      CL_PlayerData_SetIntByName(param_1,uVar3,iVar1,STATSGROUP_COMMON);
-      CL_PlayerData_SanitizeLocalClanName(param_1);
-      CL_PlayerData_UpdateClanChecksum(param_1);
+  if (statsSource == STATS_ONLINE) {
+    bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE);
+    if (bVar1) {
+      value = s_gamerSettings[controllerIndex].config.firstTimePlayedSPTime;
+      hash = SL_GetRawHash(scr_const.firstPlayedSPTime);
+      CL_PlayerData_SetIntByName(controllerIndex,hash,value,STATSGROUP_COMMON);
+      CL_PlayerData_SanitizeLocalClanName(controllerIndex);
+      CL_PlayerData_UpdateClanChecksum(controllerIndex);
     }
   }
   return;
@@ -2037,29 +2074,30 @@ void __cdecl LiveStorage_FinalizeStatsReadCommon(int param_1,StatsSource param_2
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSource param_4)
+void __cdecl
+LiveStorage_StatsInit(int controllerIndex,bool clear,bool freshStart,StatsSource statsSource)
 
 {
   bool bVar1;
   StatsSource SVar2;
   uint uVar3;
   int iVar4;
-  LocalClientNum_t LVar5;
-  connstate_t cVar6;
-  DDLDef *pDVar7;
-  DDLDef *pDVar8;
-  DDLDef *pDVar9;
-  DDLDef *pDVar10;
-  DDLDef *pDVar11;
-  DDLDef *pDVar12;
-  uchar *puVar13;
-  uchar *puVar14;
-  uchar *puVar15;
-  uchar *puVar16;
-  uchar *puVar17;
-  uchar *puVar18;
-  char *pcVar19;
-  uint uVar20;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar5;
+  DDLDef *ddlDef;
+  DDLDef *ddlDef_00;
+  DDLDef *ddlDef_01;
+  DDLDef *ddlDef_02;
+  DDLDef *ddlDef_03;
+  DDLDef *ddlDef_04;
+  uchar *buff;
+  uchar *buff_00;
+  uchar *buff_01;
+  uchar *buff_02;
+  uchar *buff_03;
+  uchar *buff_04;
+  char *pcVar6;
+  uint index;
   undefined1 local_150 [48];
   undefined1 local_120 [48];
   undefined1 local_f0 [48];
@@ -2067,92 +2105,102 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
   DDLContext local_90;
   DDLContext local_60;
   
-  pDVar7 = Com_DDL_LoadAsset("ddl/mp/playerdata.ddl");
-  pDVar8 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
-  pDVar9 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-  pDVar10 = Com_DDL_LoadAsset("ddl/mp/rankedloadouts.ddl");
-  pDVar11 = Com_DDL_LoadAsset("ddl/mp/privateloadouts.ddl");
-  pDVar12 = Com_DDL_LoadAsset("ddl/mp/nongamedata.ddl");
-  if (((((pDVar7 != (DDLDef *)0x0) && (pDVar8 != (DDLDef *)0x0)) && (pDVar9 != (DDLDef *)0x0)) &&
-      ((pDVar10 != (DDLDef *)0x0 && (pDVar11 != (DDLDef *)0x0)))) && (pDVar12 != (DDLDef *)0x0)) {
-    uVar20 = 0;
-    if (param_2) {
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar13 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_FIRST,SVar2);
-      if (puVar13 == (uchar *)0x0) {
+  ddlDef = Com_DDL_LoadAsset("ddl/mp/playerdata.ddl");
+  ddlDef_00 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
+  ddlDef_01 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+  ddlDef_02 = Com_DDL_LoadAsset("ddl/mp/rankedloadouts.ddl");
+  ddlDef_03 = Com_DDL_LoadAsset("ddl/mp/privateloadouts.ddl");
+  ddlDef_04 = Com_DDL_LoadAsset("ddl/mp/nongamedata.ddl");
+  if (((((ddlDef != (DDLDef *)0x0) && (ddlDef_00 != (DDLDef *)0x0)) && (ddlDef_01 != (DDLDef *)0x0))
+      && ((ddlDef_02 != (DDLDef *)0x0 && (ddlDef_03 != (DDLDef *)0x0)))) &&
+     (ddlDef_04 != (DDLDef *)0x0)) {
+    index = 0;
+    if (clear) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,STATSGROUP_FIRST,SVar2);
+      if (buff == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x65c,
                            ASSERT_TYPE_ASSERT,"(mpDataBuf)","%s");
       }
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar14 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_COOP,SVar2);
-      if (puVar14 == (uchar *)0x0) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff_00 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,STATSGROUP_COOP,SVar2);
+      if (buff_00 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x65e,
                            ASSERT_TYPE_ASSERT,"(cpDataBuf)","%s");
       }
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar15 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_COMMON,SVar2);
-      if (puVar15 == (uchar *)0x0) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff_01 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,STATSGROUP_COMMON,SVar2);
+      if (buff_01 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x660,
                            ASSERT_TYPE_ASSERT,"(commonDataBuf)","%s");
       }
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar16 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_RANKEDLOADOUTS,SVar2);
-      if (puVar16 == (uchar *)0x0) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff_02 = LiveStorage_GetPlayerDataBufferForSource
+                          (controllerIndex,STATSGROUP_RANKEDLOADOUTS,SVar2);
+      if (buff_02 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x662,
                            ASSERT_TYPE_ASSERT,"(rankedLoadoutsBuf)","%s");
       }
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar17 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_PRIVATELOADOUTS,SVar2);
-      if (puVar17 == (uchar *)0x0) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff_03 = LiveStorage_GetPlayerDataBufferForSource
+                          (controllerIndex,STATSGROUP_PRIVATELOADOUTS,SVar2);
+      if (buff_03 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x664,
                            ASSERT_TYPE_ASSERT,"(privateLoadoutsBuf)","%s");
       }
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      puVar18 = LiveStorage_GetPlayerDataBufferForSource(param_1,STATSGROUP_NONGAME,SVar2);
-      if (puVar18 == (uchar *)0x0) {
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      buff_04 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,STATSGROUP_NONGAME,SVar2);
+      if (buff_04 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x666,
                            ASSERT_TYPE_ASSERT,"(nonGameDataBuf)","%s");
       }
-      LiveStorage_ClearPlayerDataObfuscated(param_1,param_4);
+      LiveStorage_ClearPlayerDataObfuscated(controllerIndex,statsSource);
       uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_FIRST);
-      DDL_ResetContext(puVar13,uVar3 - 4,pDVar7,&local_c0,
+      DDL_ResetContext(buff,uVar3 - 4,ddlDef,&local_c0,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[1].isDirty = true;
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[1].isStatsReset = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].isDirty = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[1].isStatsReset =
+           true;
       uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_COMMON);
-      DDL_ResetContext(puVar15,uVar3 - 4,pDVar9,(DDLContext *)local_f0,
+      DDL_ResetContext(buff_01,uVar3 - 4,ddlDef_01,(DDLContext *)local_f0,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[0].isDirty = true;
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[0].isStatsReset = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].isDirty = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].isStatsReset =
+           true;
       uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_RANKEDLOADOUTS);
-      DDL_ResetContext(puVar16,uVar3 - 4,pDVar10,(DDLContext *)local_120,
+      DDL_ResetContext(buff_02,uVar3 - 4,ddlDef_02,(DDLContext *)local_120,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[3].isDirty = true;
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[3].isStatsReset = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].isDirty = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[3].isStatsReset =
+           true;
       uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_COOP);
-      DDL_ResetContext(puVar14,uVar3 - 4,pDVar8,(DDLContext *)local_150,
+      DDL_ResetContext(buff_00,uVar3 - 4,ddlDef_00,(DDLContext *)local_150,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[2].isDirty = true;
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[2].isStatsReset = true;
-      if (!param_3) {
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].isDirty = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[2].isStatsReset =
+           true;
+      if (!freshStart) {
         uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_PRIVATELOADOUTS);
-        DDL_ResetContext(puVar17,uVar3 - 4,pDVar11,&local_90,
+        DDL_ResetContext(buff_03,uVar3 - 4,ddlDef_03,&local_90,
                          (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0)
         ;
-        controllerStatData[param_1].playerStats[(int)param_4].blobFlags[4].isDirty = true;
-        controllerStatData[param_1].playerStats[(int)param_4].blobFlags[4].isStatsReset = true;
+        controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].isDirty =
+             true;
+        controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[4].isStatsReset
+             = true;
       }
       uVar3 = Com_PlayerData_GetStatsGroupSize(STATSGROUP_NONGAME);
-      DDL_ResetContext(puVar18,uVar3 - 4,pDVar12,&local_60,
+      DDL_ResetContext(buff_04,uVar3 - 4,ddlDef_04,&local_60,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[5].isDirty = true;
-      controllerStatData[param_1].playerStats[(int)param_4].blobFlags[5].isStatsReset = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].isDirty = true;
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[5].isStatsReset =
+           true;
     }
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
@@ -2164,9 +2212,9 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
     iVar4 = Cmd_Argc();
     if (iVar4 != 0) {
       cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
-      cmd_args.controllerIndex[cmd_args.nesting] = param_1;
-      pcVar19 = Cmd_Argv(0);
-      bVar1 = Cmd_ExecuteCommandFunctions(pcVar19,"exec mp/stats_init.cfg",&s_cmd_functions);
+      cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+      pcVar6 = Cmd_Argv(0);
+      bVar1 = Cmd_ExecuteCommandFunctions(pcVar6,"exec mp/stats_init.cfg",&s_cmd_functions);
       if ((!bVar1) && (iVar4 = Dvar_Command(false), iVar4 == 0)) {
         CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,"exec mp/stats_init.cfg");
       }
@@ -2182,15 +2230,15 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
     iVar4 = Cmd_Argc();
     if (iVar4 != 0) {
       cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
-      cmd_args.controllerIndex[cmd_args.nesting] = param_1;
-      pcVar19 = Cmd_Argv(0);
-      bVar1 = Cmd_ExecuteCommandFunctions(pcVar19,"exec mp/stats_init_coop.cfg",&s_cmd_functions);
+      cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+      pcVar6 = Cmd_Argv(0);
+      bVar1 = Cmd_ExecuteCommandFunctions(pcVar6,"exec mp/stats_init_coop.cfg",&s_cmd_functions);
       if ((!bVar1) && (iVar4 = Dvar_Command(false), iVar4 == 0)) {
         CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,"exec mp/stats_init_coop.cfg");
       }
     }
     Cmd_EndTokenizedString();
-    if (!param_3) {
+    if (!freshStart) {
       bVar1 = Sys_IsMainThread();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2201,29 +2249,30 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
       iVar4 = Cmd_Argc();
       if (iVar4 != 0) {
         cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
-        cmd_args.controllerIndex[cmd_args.nesting] = param_1;
-        pcVar19 = Cmd_Argv(0);
+        cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+        pcVar6 = Cmd_Argv(0);
         bVar1 = Cmd_ExecuteCommandFunctions
-                          (pcVar19,"exec mp/stats_init_privatematch.cfg",&s_cmd_functions);
+                          (pcVar6,"exec mp/stats_init_privatematch.cfg",&s_cmd_functions);
         if ((!bVar1) && (iVar4 = Dvar_Command(false), iVar4 == 0)) {
           CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,"exec mp/stats_init_privatematch.cfg");
         }
       }
       Cmd_EndTokenizedString();
     }
-    controllerStatData[param_1].playerStats[(int)param_4].resetStatus = RESET_STATS_NO_RESET;
-    bVar1 = Live_IsSignedIn(param_1);
+    controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus =
+         RESET_STATS_NO_RESET;
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
-      GamerProfile_UpdateSystemVarsFromProfile(param_1);
+      GamerProfile_UpdateSystemVarsFromProfile(controllerIndex);
     }
-    CL_PlayerData_CloneLoadouts(param_1,!param_3);
-    bVar1 = Live_IsSignedIn(param_1);
+    CL_PlayerData_CloneLoadouts(controllerIndex,!freshStart);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
-      GamerProfile_UpdateProfileAndSaveIfNeeded(param_1);
+      GamerProfile_UpdateProfileAndSaveIfNeeded(controllerIndex);
     }
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    cVar6 = CL_GetLocalClientGameConnectionState(LVar5);
-    if (cVar6 == CA_DISCONNECTED) {
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    cVar5 = CL_GetLocalClientGameConnectionState(localClientNum);
+    if (cVar5 == CA_DISCONNECTED) {
       local_f0[0] = false;
       local_f0._16_16_ = (undefined1  [16])0x0;
       local_150._16_16_ = (undefined1  [16])0x0;
@@ -2236,14 +2285,14 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
       local_120[0] = false;
       local_120._4_4_ = 0;
       local_120._8_4_ = -1;
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_c0,param_1,SVar2,STATSGROUP_FIRST);
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_c0,controllerIndex,SVar2,STATSGROUP_FIRST);
       if (bVar1) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_c0.def,(DDLState *)local_f0,STATSGROUP_FIRST);
         uVar3 = SL_GetRawHash(scr_const.dailyChallengeId);
         DDL_MoveToNameByHash((DDLState *)local_f0,(DDLState *)local_150,uVar3,(char *)0x0);
-        uVar3 = uVar20;
+        uVar3 = index;
         do {
           DDL_MoveToIndex((DDLState *)local_150,(DDLState *)local_120,uVar3);
           DDL_SetInt((DDLState *)local_120,&local_c0,-1);
@@ -2252,18 +2301,18 @@ void __cdecl LiveStorage_StatsInit(int param_1,bool param_2,bool param_3,StatsSo
         uVar3 = SL_GetRawHash(scr_const.weeklyChallengeId);
         DDL_MoveToNameByHash((DDLState *)local_f0,(DDLState *)local_150,uVar3,(char *)0x0);
         do {
-          DDL_MoveToIndex((DDLState *)local_150,(DDLState *)local_120,uVar20);
+          DDL_MoveToIndex((DDLState *)local_150,(DDLState *)local_120,index);
           DDL_SetInt((DDLState *)local_120,&local_c0,-1);
-          uVar20 = uVar20 + 1;
-        } while (uVar20 < 3);
-        controllerStorageData[param_1].generateChallenges = true;
+          index = index + 1;
+        } while (index < 3);
+        controllerStorageData[controllerIndex].generateChallenges = true;
       }
       else {
         Com_PrintError(0xe,"Cannot set data: we do not have player stats\n");
       }
     }
-    LiveStorage_CheckPeriodicChallengeUpdate(param_1);
-    LiveStorage_ObufscateAllStatsGroups(param_1,param_4);
+    LiveStorage_CheckPeriodicChallengeUpdate(controllerIndex);
+    LiveStorage_ObufscateAllStatsGroups(controllerIndex,statsSource);
   }
   return;
 }
@@ -2276,14 +2325,14 @@ void __cdecl LiveStorage_StatsInitCmd(void)
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
+  StatsSource statsSource;
   
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_STATS);
   if (bVar1) {
     iVar2 = Cmd_LocalControllerIndex();
-    SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
+    statsSource = LiveStorage_GetActiveStatsSource(iVar2);
     iVar2 = Cmd_LocalControllerIndex();
-    LiveStorage_StatsInit(iVar2,true,false,SVar3);
+    LiveStorage_StatsInit(iVar2,true,false,statsSource);
     return;
   }
   Com_PrintWarning(0xe,
@@ -2297,12 +2346,12 @@ void __cdecl LiveStorage_StatsInitCmd(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LiveStorage_MaySetPersistentData(LocalClientNum_t param_1)
+bool __cdecl LiveStorage_MaySetPersistentData(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  cVar1 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
   return cVar1 == CA_DISCONNECTED;
 }
 
@@ -2312,30 +2361,30 @@ bool __cdecl LiveStorage_MaySetPersistentData(LocalClientNum_t param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LiveStorage_GetDailyChallengeId(DDLContext *param_1,int param_2)
+int __cdecl LiveStorage_GetDailyChallengeId(DDLContext *buffer,int dailyChallengeIndex)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint nameHash;
+  int iVar1;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
   local_28._16_16_ = (undefined1  [16])0x0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)dailyChallengeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x6c5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( dailyChallengeIndex ) < (unsigned)( 3 )",
                        "dailyChallengeIndex doesn\'t index DAILY_CHALLENGE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_28,STATSGROUP_FIRST);
-  uVar1 = SL_GetRawHash(scr_const.dailyChallengeId);
-  DDL_MoveToNameByHash((DDLState *)local_28,(DDLState *)local_28,uVar1,(char *)0x0);
-  DDL_MoveToIndex((DDLState *)local_28,(DDLState *)local_28,param_2);
-  iVar2 = DDL_GetInt((DDLState *)local_28,param_1);
-  return iVar2;
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_28,STATSGROUP_FIRST);
+  nameHash = SL_GetRawHash(scr_const.dailyChallengeId);
+  DDL_MoveToNameByHash((DDLState *)local_28,(DDLState *)local_28,nameHash,(char *)0x0);
+  DDL_MoveToIndex((DDLState *)local_28,(DDLState *)local_28,dailyChallengeIndex);
+  iVar1 = DDL_GetInt((DDLState *)local_28,buffer);
+  return iVar1;
 }
 
 
@@ -2344,39 +2393,39 @@ int __cdecl LiveStorage_GetDailyChallengeId(DDLContext *param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LiveStorage_GetWeeklyChallengeId(DDLContext *param_1,int param_2)
+int __cdecl LiveStorage_GetWeeklyChallengeId(DDLContext *buffer,int weeklyChallengeIndex)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint nameHash;
+  int iVar1;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
   local_28._16_16_ = (undefined1  [16])0x0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)weeklyChallengeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weeklyChallengeIndex ) < (unsigned)( 3 )",
                        "weeklyChallengeIndex doesn\'t index WEEKLY_CHALLENGE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_28,STATSGROUP_FIRST);
-  uVar1 = SL_GetRawHash(scr_const.weeklyChallengeId);
-  DDL_MoveToNameByHash((DDLState *)local_28,(DDLState *)local_28,uVar1,(char *)0x0);
-  DDL_MoveToIndex((DDLState *)local_28,(DDLState *)local_28,param_2);
-  iVar2 = DDL_GetInt((DDLState *)local_28,param_1);
-  return iVar2;
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_28,STATSGROUP_FIRST);
+  nameHash = SL_GetRawHash(scr_const.weeklyChallengeId);
+  DDL_MoveToNameByHash((DDLState *)local_28,(DDLState *)local_28,nameHash,(char *)0x0);
+  DDL_MoveToIndex((DDLState *)local_28,(DDLState *)local_28,weeklyChallengeIndex);
+  iVar1 = DDL_GetInt((DDLState *)local_28,buffer);
+  return iVar1;
 }
 
 
 // 1413AF730  LiveStorage_MarkPeriodicChallengesOutOfDate  (qcommon/com_storage.cpp:1764)
 
-void __cdecl LiveStorage_MarkPeriodicChallengesOutOfDate(int param_1)
+void __cdecl LiveStorage_MarkPeriodicChallengesOutOfDate(int controllerIndex)
 
 {
-  controllerStorageData[param_1].generateChallenges = true;
+  controllerStorageData[controllerIndex].generateChallenges = true;
   return;
 }
 
@@ -2385,16 +2434,16 @@ void __cdecl LiveStorage_MarkPeriodicChallengesOutOfDate(int param_1)
 // global live_test_onlinedataoff 150a508b0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a508b0 40 1
 
-bool __cdecl LiveStorage_ShouldReadPeriodicChallenges(int param_1)
+bool __cdecl LiveStorage_ShouldReadPeriodicChallenges(int controllerIndex)
 
 {
   bool bVar1;
   
   if (((live_test_onlinedataoff->current).color[0] & 0x80) == 0) {
-    bVar1 = Live_UserIsGuest(param_1);
-    if ((((bVar1) || (controllerStorageData[param_1].generateChallenges == false)) ||
-        (controllerStatData[param_1].playerStats[0].statsFetched == false)) ||
-       (controllerStatData[param_1].playerStats[0].resetStatus != RESET_STATS_NO_RESET)) {
+    bVar1 = Live_UserIsGuest(controllerIndex);
+    if ((((bVar1) || (controllerStorageData[controllerIndex].generateChallenges == false)) ||
+        (controllerStatData[controllerIndex].playerStats[0].statsFetched == false)) ||
+       (controllerStatData[controllerIndex].playerStats[0].resetStatus != RESET_STATS_NO_RESET)) {
       return false;
     }
   }
@@ -2408,24 +2457,24 @@ bool __cdecl LiveStorage_ShouldReadPeriodicChallenges(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_InitPeriodicChallenges(int param_1)
+void __cdecl LiveStorage_InitPeriodicChallenges(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
+  StatsSource statsSource;
+  uint uVar3;
+  uint index;
   undefined1 local_98 [32];
   undefined1 local_78 [32];
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-  if (cVar3 == CA_DISCONNECTED) {
-    uVar6 = 0;
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar2 == CA_DISCONNECTED) {
+    index = 0;
     local_58[0] = false;
     local_58._4_4_ = 0;
     local_98[0] = false;
@@ -2438,27 +2487,27 @@ void __cdecl LiveStorage_InitPeriodicChallenges(int param_1)
     local_98._16_16_ = (undefined1  [16])0x0;
     local_78._8_4_ = -1;
     local_78._16_16_ = (undefined1  [16])0x0;
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,STATSGROUP_FIRST);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_FIRST);
     if (bVar1) {
       LiveStorage_InitializeDDLStateForStatsGroup
                 (local_38.def,(DDLState *)local_58,STATSGROUP_FIRST);
-      uVar5 = SL_GetRawHash(scr_const.dailyChallengeId);
-      DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_98,uVar5,(char *)0x0);
-      uVar5 = 0;
+      uVar3 = SL_GetRawHash(scr_const.dailyChallengeId);
+      DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_98,uVar3,(char *)0x0);
+      uVar3 = 0;
       do {
-        DDL_MoveToIndex((DDLState *)local_98,(DDLState *)local_78,uVar5);
+        DDL_MoveToIndex((DDLState *)local_98,(DDLState *)local_78,uVar3);
         DDL_SetInt((DDLState *)local_78,&local_38,-1);
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 3);
-      uVar5 = SL_GetRawHash(scr_const.weeklyChallengeId);
-      DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_98,uVar5,(char *)0x0);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 3);
+      uVar3 = SL_GetRawHash(scr_const.weeklyChallengeId);
+      DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_98,uVar3,(char *)0x0);
       do {
-        DDL_MoveToIndex((DDLState *)local_98,(DDLState *)local_78,uVar6);
+        DDL_MoveToIndex((DDLState *)local_98,(DDLState *)local_78,index);
         DDL_SetInt((DDLState *)local_78,&local_38,-1);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 3);
-      controllerStorageData[param_1].generateChallenges = true;
+        index = index + 1;
+      } while (index < 3);
+      controllerStorageData[controllerIndex].generateChallenges = true;
     }
     else {
       Com_PrintError(0xe,"Cannot set data: we do not have player stats\n");
@@ -2480,22 +2529,22 @@ void __cdecl LiveStorage_InitPeriodicChallenges(int param_1)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_CheckPeriodicChallengeUpdate(int param_1)
+void __cdecl LiveStorage_CheckPeriodicChallengeUpdate(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
-  int iVar4;
-  StatsSource SVar5;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
+  int iVar3;
+  StatsSource statsSource;
+  uint uVar4;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  char *pcVar10;
-  char cVar11;
-  uint uVar12;
-  uint uVar13;
+  char *pcVar8;
+  char cVar9;
+  uint val;
+  uint index;
   undefined1 auStackY_158 [32];
   undefined1 local_128 [32];
   StringTable *local_108;
@@ -2510,11 +2559,11 @@ void __cdecl LiveStorage_CheckPeriodicChallengeUpdate(int param_1)
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_158;
   if ((((live_test_onlinedataoff->current).color[0] & 0x10) == 0) && (s_UTCSynced)) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-    if (cVar3 == CA_DISCONNECTED) {
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+    if (cVar2 == CA_DISCONNECTED) {
       local_100[0] = false;
-      uVar13 = 0;
+      index = 0;
       local_100._8_4_ = -1;
       local_100._4_4_ = 0;
       local_100._16_16_ = (undefined1  [16])0x0;
@@ -2534,97 +2583,97 @@ void __cdecl LiveStorage_CheckPeriodicChallengeUpdate(int param_1)
       local_128._4_4_ = 0;
       local_128._8_4_ = -1;
       local_128._16_16_ = (undefined1  [16])0x0;
-      if (controllerStorageData[param_1].generateChallenges == false) {
+      if (controllerStorageData[controllerIndex].generateChallenges == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x73d,
                            ASSERT_TYPE_ASSERT,
                            "(controllerStorageData[controllerIndex].generateChallenges)","%s");
       }
-      iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"mp/dailyChallengesTable.csv");
-      if (iVar4 != 0) {
+      iVar3 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"mp/dailyChallengesTable.csv");
+      if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x73e,
                            ASSERT_TYPE_ASSERT,
                            "(!DB_IsXAssetDefault( ASSET_TYPE_STRINGTABLE, \"mp/dailyChallengesTable.csv\" ))"
                            ,"%s\n\tUnable to find daily challenges");
       }
-      iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"mp/weeklyChallengesTable.csv");
-      if (iVar4 != 0) {
+      iVar3 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"mp/weeklyChallengesTable.csv");
+      if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x73f,
                            ASSERT_TYPE_ASSERT,
                            "(!DB_IsXAssetDefault( ASSET_TYPE_STRINGTABLE, \"mp/weeklyChallengesTable.csv\" ))"
                            ,"%s\n\tUnable to find weekly challenges");
       }
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_80,param_1,SVar5,STATSGROUP_FIRST);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_80,controllerIndex,statsSource,STATSGROUP_FIRST);
       if (bVar1) {
-        uVar6 = LiveStorage_GetUTC();
+        uVar4 = LiveStorage_GetUTC();
         StringTable_GetAsset("mp/dailyChallengesTable.csv",&local_108);
-        uVar7 = StringTable_GetRowCount(local_108);
+        uVar5 = StringTable_GetRowCount(local_108);
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_80.def,(DDLState *)local_100,STATSGROUP_FIRST);
-        uVar8 = SL_GetRawHash(scr_const.challengeState);
-        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_c0,uVar8,(char *)0x0);
-        uVar8 = SL_GetRawHash(scr_const.challengeProgress);
-        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_a0,uVar8,(char *)0x0);
-        uVar8 = SL_GetRawHash(scr_const.dailyChallengeId);
-        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_e0,uVar8,(char *)0x0);
-        uVar8 = uVar13;
+        uVar6 = SL_GetRawHash(scr_const.challengeState);
+        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_c0,uVar6,(char *)0x0);
+        uVar6 = SL_GetRawHash(scr_const.challengeProgress);
+        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_a0,uVar6,(char *)0x0);
+        uVar6 = SL_GetRawHash(scr_const.dailyChallengeId);
+        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_e0,uVar6,(char *)0x0);
+        uVar6 = index;
         do {
-          DDL_MoveToIndex((DDLState *)local_e0,(DDLState *)local_128,uVar8);
-          uVar12 = (uVar8 + (uVar6 / 0x15180) * 3) % uVar7;
-          uVar9 = DDL_GetInt((DDLState *)local_128,&local_80);
-          if (uVar9 != uVar12) {
-            DDL_SetInt((DDLState *)local_128,&local_80,uVar12);
-            Com_sprintf(&local_50,0x20,"ch_daily_%d");
-            uVar9 = 0;
-            if (local_50 != '\0') {
-              pcVar10 = &local_50;
-              cVar11 = local_50;
-              do {
-                pcVar10 = pcVar10 + 1;
-                uVar9 = uVar9 * 0x1f + (int)cVar11;
-                cVar11 = *pcVar10;
-              } while (cVar11 != '\0');
-            }
-            DDL_MoveToNameByHash((DDLState *)local_c0,(DDLState *)local_128,uVar9,(char *)0x0);
-            DDL_SetInt((DDLState *)local_128,&local_80,0);
-            DDL_MoveToNameByHash((DDLState *)local_a0,(DDLState *)local_128,uVar9,(char *)0x0);
-            DDL_SetInt((DDLState *)local_128,&local_80,0);
-          }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < 3);
-        StringTable_GetAsset("mp/weeklyChallengesTable.csv",&local_108);
-        uVar8 = StringTable_GetRowCount(local_108);
-        uVar7 = SL_GetRawHash(scr_const.weeklyChallengeId);
-        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_e0,uVar7,(char *)0x0);
-        do {
-          DDL_MoveToIndex((DDLState *)local_e0,(DDLState *)local_128,uVar13);
-          uVar9 = (uVar13 + (uVar6 / 0x93a80) * 3) % uVar8;
+          DDL_MoveToIndex((DDLState *)local_e0,(DDLState *)local_128,uVar6);
+          val = (uVar6 + (uVar4 / 0x15180) * 3) % uVar5;
           uVar7 = DDL_GetInt((DDLState *)local_128,&local_80);
-          if (uVar7 != uVar9) {
-            DDL_SetInt((DDLState *)local_128,&local_80,uVar9);
-            Com_sprintf(&local_50,0x20,"ch_weekly_%d");
+          if (uVar7 != val) {
+            DDL_SetInt((DDLState *)local_128,&local_80,val);
+            Com_sprintf(&local_50,0x20,"ch_daily_%d");
             uVar7 = 0;
             if (local_50 != '\0') {
-              pcVar10 = &local_50;
-              cVar11 = local_50;
-              uVar7 = 0;
+              pcVar8 = &local_50;
+              cVar9 = local_50;
               do {
-                pcVar10 = pcVar10 + 1;
-                uVar7 = uVar7 * 0x1f + (int)cVar11;
-                cVar11 = *pcVar10;
-              } while (cVar11 != '\0');
+                pcVar8 = pcVar8 + 1;
+                uVar7 = uVar7 * 0x1f + (int)cVar9;
+                cVar9 = *pcVar8;
+              } while (cVar9 != '\0');
             }
             DDL_MoveToNameByHash((DDLState *)local_c0,(DDLState *)local_128,uVar7,(char *)0x0);
             DDL_SetInt((DDLState *)local_128,&local_80,0);
             DDL_MoveToNameByHash((DDLState *)local_a0,(DDLState *)local_128,uVar7,(char *)0x0);
             DDL_SetInt((DDLState *)local_128,&local_80,0);
           }
-          uVar13 = uVar13 + 1;
-        } while (uVar13 < 3);
-        controllerStorageData[param_1].generateChallenges = false;
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < 3);
+        StringTable_GetAsset("mp/weeklyChallengesTable.csv",&local_108);
+        uVar6 = StringTable_GetRowCount(local_108);
+        uVar5 = SL_GetRawHash(scr_const.weeklyChallengeId);
+        DDL_MoveToNameByHash((DDLState *)local_100,(DDLState *)local_e0,uVar5,(char *)0x0);
+        do {
+          DDL_MoveToIndex((DDLState *)local_e0,(DDLState *)local_128,index);
+          uVar7 = (index + (uVar4 / 0x93a80) * 3) % uVar6;
+          uVar5 = DDL_GetInt((DDLState *)local_128,&local_80);
+          if (uVar5 != uVar7) {
+            DDL_SetInt((DDLState *)local_128,&local_80,uVar7);
+            Com_sprintf(&local_50,0x20,"ch_weekly_%d");
+            uVar5 = 0;
+            if (local_50 != '\0') {
+              pcVar8 = &local_50;
+              cVar9 = local_50;
+              uVar5 = 0;
+              do {
+                pcVar8 = pcVar8 + 1;
+                uVar5 = uVar5 * 0x1f + (int)cVar9;
+                cVar9 = *pcVar8;
+              } while (cVar9 != '\0');
+            }
+            DDL_MoveToNameByHash((DDLState *)local_c0,(DDLState *)local_128,uVar5,(char *)0x0);
+            DDL_SetInt((DDLState *)local_128,&local_80,0);
+            DDL_MoveToNameByHash((DDLState *)local_a0,(DDLState *)local_128,uVar5,(char *)0x0);
+            DDL_SetInt((DDLState *)local_128,&local_80,0);
+          }
+          index = index + 1;
+        } while (index < 3);
+        controllerStorageData[controllerIndex].generateChallenges = false;
       }
       else {
         Com_PrintError(0xe,"Cannot set data: we do not have player stats\n");
@@ -2637,25 +2686,25 @@ void __cdecl LiveStorage_CheckPeriodicChallengeUpdate(int param_1)
 
 // 1413AF750  LiveStorage_MarkPeriodicExtinctionBonusOutOfDate  (qcommon/com_storage.cpp:1955)
 
-void __cdecl LiveStorage_MarkPeriodicExtinctionBonusOutOfDate(int param_1)
+void __cdecl LiveStorage_MarkPeriodicExtinctionBonusOutOfDate(int controllerIndex)
 
 {
-  controllerStorageData[param_1].generateExtinctionBonusPool = true;
+  controllerStorageData[controllerIndex].generateExtinctionBonusPool = true;
   return;
 }
 
 
 // 1413B1AD0  LiveStorage_ShouldReadPeriodicExtinctionBonus  (qcommon/com_storage.cpp:1961)
 
-bool __cdecl LiveStorage_ShouldReadPeriodicExtinctionBonus(int param_1)
+bool __cdecl LiveStorage_ShouldReadPeriodicExtinctionBonus(int controllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Live_UserIsGuest(param_1);
-  if ((((!bVar1) && (controllerStorageData[param_1].generateExtinctionBonusPool != false)) &&
-      (controllerStatData[param_1].playerStats[0].statsFetched != false)) &&
-     (controllerStatData[param_1].playerStats[0].resetStatus == RESET_STATS_NO_RESET)) {
+  bVar1 = Live_UserIsGuest(controllerIndex);
+  if ((((!bVar1) && (controllerStorageData[controllerIndex].generateExtinctionBonusPool != false))
+      && (controllerStatData[controllerIndex].playerStats[0].statsFetched != false)) &&
+     (controllerStatData[controllerIndex].playerStats[0].resetStatus == RESET_STATS_NO_RESET)) {
     return true;
   }
   return false;
@@ -2668,23 +2717,24 @@ bool __cdecl LiveStorage_ShouldReadPeriodicExtinctionBonus(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl LiveStorate_GetExtinctionBonusDeadline(int param_1)
+uint __cdecl LiveStorate_GetExtinctionBonusDeadline(int controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
-  connstate_t cVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar1;
+  StatsSource SVar2;
+  uint uVar3;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  cVar2 = CL_GetLocalClientGameConnectionState(LVar1);
-  if (cVar2 == CA_DISCONNECTED) {
-    SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-    if ((controllerStatData[param_1].playerStats[(int)SVar3].statsFetched != false) &&
-       (controllerStatData[param_1].playerStats[(int)SVar3].resetStatus == RESET_STATS_NO_RESET)) {
-      uVar4 = SL_GetRawHash(scr_const.bonus_pool_deadline);
-      uVar4 = CL_PlayerData_GetIntByName(param_1,uVar4,STATSGROUP_COOP);
-      return uVar4;
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar1 == CA_DISCONNECTED) {
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    if ((controllerStatData[controllerIndex].playerStats[(int)SVar2].statsFetched != false) &&
+       (controllerStatData[controllerIndex].playerStats[(int)SVar2].resetStatus ==
+        RESET_STATS_NO_RESET)) {
+      uVar3 = SL_GetRawHash(scr_const.bonus_pool_deadline);
+      uVar3 = CL_PlayerData_GetIntByName(controllerIndex,uVar3,STATSGROUP_COOP);
+      return uVar3;
     }
   }
   return 0;
@@ -2703,7 +2753,7 @@ uint __cdecl LiveStorate_GetExtinctionBonusDeadline(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_CheckPeriodicExtinctionBonusUpdate(int param_1)
+void __cdecl LiveStorage_CheckPeriodicExtinctionBonusUpdate(int controllerIndex)
 
 {
   int iVar1;
@@ -2712,41 +2762,42 @@ void __cdecl LiveStorage_CheckPeriodicExtinctionBonusUpdate(int param_1)
   connstate_t cVar4;
   uint uVar5;
   uint uVar6;
-  StatsSource SVar7;
+  StatsSource statsSource;
   
   if ((((live_test_onlinedataoff->current).color[0] & 0x10) == 0) && (s_UTCSynced)) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
+    LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
     cVar4 = CL_GetLocalClientGameConnectionState(LVar3);
     if (cVar4 == CA_DISCONNECTED) {
-      if (controllerStorageData[param_1].generateExtinctionBonusPool == false) {
+      if (controllerStorageData[controllerIndex].generateExtinctionBonusPool == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x7e6,
                            ASSERT_TYPE_ASSERT,
                            "(controllerStorageData[controllerIndex].generateExtinctionBonusPool)",
                            "%s");
       }
-      bVar2 = LiveStorage_DoWeHaveStats(param_1);
+      bVar2 = LiveStorage_DoWeHaveStats(controllerIndex);
       if (bVar2) {
         uVar5 = LiveStorage_GetUTC();
         uVar6 = SL_GetRawHash(scr_const.bonus_pool_deadline);
-        uVar6 = CL_PlayerData_GetIntByName(param_1,uVar6,STATSGROUP_COOP);
+        uVar6 = CL_PlayerData_GetIntByName(controllerIndex,uVar6,STATSGROUP_COOP);
         if (((uVar6 < uVar5) && (((live_test_onlinedataoff->current).color[0] & 0x10) == 0)) &&
            (s_UTCSynced != false)) {
-          LVar3 = CL_Mgr_GetClientFromController(param_1);
+          LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
           cVar4 = CL_GetLocalClientGameConnectionState(LVar3);
-          if ((cVar4 == CA_DISCONNECTED) && (bVar2 = LiveStorage_DoWeHaveStats(param_1), bVar2)) {
+          if ((cVar4 == CA_DISCONNECTED) &&
+             (bVar2 = LiveStorage_DoWeHaveStats(controllerIndex), bVar2)) {
             uVar5 = LiveStorage_GetUTC();
             iVar1 = (extinctionBonus_period->current).integer;
             Com_Printf(0xe,"Setting extinction bonus deadline to %u\n");
             uVar6 = SL_GetRawHash(scr_const.bonus_pool_deadline);
-            CL_PlayerData_SetIntByName(param_1,uVar6,iVar1 + uVar5,STATSGROUP_COOP);
+            CL_PlayerData_SetIntByName(controllerIndex,uVar6,iVar1 + uVar5,STATSGROUP_COOP);
             uVar5 = SL_GetRawHash(scr_const.bonus_pool_size);
-            CL_PlayerData_SetIntByName(param_1,uVar5,3,STATSGROUP_COOP);
-            SVar7 = LiveStorage_GetActiveStatsSource(param_1);
-            LiveStorage_SaveStatsForSource(param_1,SVar7);
+            CL_PlayerData_SetIntByName(controllerIndex,uVar5,3,STATSGROUP_COOP);
+            statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+            LiveStorage_SaveStatsForSource(controllerIndex,statsSource);
           }
         }
-        controllerStorageData[param_1].generateExtinctionBonusPool = false;
+        controllerStorageData[controllerIndex].generateExtinctionBonusPool = false;
       }
     }
   }
@@ -2756,20 +2807,21 @@ void __cdecl LiveStorage_CheckPeriodicExtinctionBonusUpdate(int param_1)
 
 // 1413A9950  LiveStorage_AreStatsFetched  (qcommon/com_storage.cpp:2043)
 
-bool __cdecl LiveStorage_AreStatsFetched(int param_1,StatsSource param_2)
+bool __cdecl LiveStorage_AreStatsFetched(int controllerIndex,StatsSource statsSource)
 
 {
-  return controllerStatData[param_1].playerStats[(int)param_2].statsFetched;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched;
 }
 
 
 // 1413AB9D0  LiveStorage_DoWeHaveStatsForSource  (qcommon/com_storage.cpp:2056)
 
-bool __cdecl LiveStorage_DoWeHaveStatsForSource(int param_1,StatsSource param_2)
+bool __cdecl LiveStorage_DoWeHaveStatsForSource(int controllerIndex,StatsSource statsSource)
 
 {
-  if ((controllerStatData[param_1].playerStats[(int)param_2].statsFetched != false) &&
-     (controllerStatData[param_1].playerStats[(int)param_2].resetStatus == RESET_STATS_NO_RESET)) {
+  if ((controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched != false) &&
+     (controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus ==
+      RESET_STATS_NO_RESET)) {
     return true;
   }
   return false;
@@ -2778,49 +2830,50 @@ bool __cdecl LiveStorage_DoWeHaveStatsForSource(int param_1,StatsSource param_2)
 
 // 1413AD9B0  LiveStorage_GetStatsResetState  (qcommon/com_storage.cpp:2062)
 
-ResetStatsReason __cdecl LiveStorage_GetStatsResetState(int param_1,StatsSource param_2)
+ResetStatsReason __cdecl LiveStorage_GetStatsResetState(int controllerIndex,StatsSource statsSource)
 
 {
-  if (controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x80f,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].resetStatus;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].resetStatus;
 }
 
 
 // 1413B11F0  LiveStorage_SetAllStatsBlobsDirty  (qcommon/com_storage.cpp:2069)
 
-void __cdecl LiveStorage_SetAllStatsBlobsDirty(int param_1,StatsSource param_2,bool param_3)
+void __cdecl
+LiveStorage_SetAllStatsBlobsDirty(int localcontrollerIndex,StatsSource statsSource,bool dirty)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar1 = (longlong)(int)param_2;
-  lVar2 = (longlong)param_1 * 0x35e9c;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb452f8) = param_3;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45308) = param_3;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45318) = param_3;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45328) = param_3;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45338) = param_3;
-  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45348) = param_3;
+  lVar1 = (longlong)(int)statsSource;
+  lVar2 = (longlong)localcontrollerIndex * 0x35e9c;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb452f8) = dirty;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45308) = dirty;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45318) = dirty;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45328) = dirty;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45338) = dirty;
+  *(bool *)(lVar1 * 0x12d10 + lVar2 + 0x14cb45348) = dirty;
   return;
 }
 
 
 // 1413ADC80  LiveStorage_HasDirtyStatsBlob  (qcommon/com_storage.cpp:2079)
 
-bool __cdecl LiveStorage_HasDirtyStatsBlob(int param_1,StatsSource param_2)
+bool __cdecl LiveStorage_HasDirtyStatsBlob(int localcontrollerIndex,StatsSource statsSource)
 
 {
   StatsBlobFlags *pSVar1;
   longlong lVar2;
   
   lVar2 = 0;
-  pSVar1 = controllerStatData[param_1].playerStats[(int)param_2].blobFlags;
+  pSVar1 = controllerStatData[localcontrollerIndex].playerStats[(int)statsSource].blobFlags;
   do {
     if (pSVar1->isDirty != false) {
       return true;
@@ -2834,14 +2887,15 @@ bool __cdecl LiveStorage_HasDirtyStatsBlob(int param_1,StatsSource param_2)
 
 // 1413AB960  LiveStorage_DoWeHaveStats  (qcommon/com_storage.cpp:2092)
 
-bool __cdecl LiveStorage_DoWeHaveStats(int param_1)
+bool __cdecl LiveStorage_DoWeHaveStats(int controllerIndex)
 
 {
   StatsSource SVar1;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  if ((controllerStatData[param_1].playerStats[(int)SVar1].statsFetched != false) &&
-     (controllerStatData[param_1].playerStats[(int)SVar1].resetStatus == RESET_STATS_NO_RESET)) {
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  if ((controllerStatData[controllerIndex].playerStats[(int)SVar1].statsFetched != false) &&
+     (controllerStatData[controllerIndex].playerStats[(int)SVar1].resetStatus ==
+      RESET_STATS_NO_RESET)) {
     return true;
   }
   return false;
@@ -2852,14 +2906,14 @@ bool __cdecl LiveStorage_DoWeHaveStats(int param_1)
 // global live_test_onlinedataoff 150a508b0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a508b0 40 1
 
-bool __cdecl LiveStorage_IsWaitingOnStats(int param_1)
+bool __cdecl LiveStorage_IsWaitingOnStats(int localControllerIndex)
 
 {
   bool bVar1;
   
   if ((((live_test_onlinedataoff->current).color[0] & 0x20) == 0) &&
-     (controllerStatData[param_1].playerStats[0].statsFetched != false)) {
-    bVar1 = LiveStorage_GettingStats(param_1);
+     (controllerStatData[localControllerIndex].playerStats[0].statsFetched != false)) {
+    bVar1 = LiveStorage_GettingStats(localControllerIndex);
     if (!bVar1) {
       return false;
     }
@@ -2872,15 +2926,15 @@ bool __cdecl LiveStorage_IsWaitingOnStats(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LiveStorage_MaySetPersistentData_ControllerIndex(int param_1)
+bool __cdecl LiveStorage_MaySetPersistentData_ControllerIndex(int controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
-  connstate_t cVar2;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  cVar2 = CL_GetLocalClientGameConnectionState(LVar1);
-  return cVar2 == CA_DISCONNECTED;
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
+  return cVar1 == CA_DISCONNECTED;
 }
 
 
@@ -2890,14 +2944,14 @@ bool __cdecl LiveStorage_MaySetPersistentData_ControllerIndex(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_EnsureMaySetPersistentData(LocalClientNum_t param_1,char *param_2)
+void __cdecl LiveStorage_EnsureMaySetPersistentData(LocalClientNum_t localClientNum,char *debugInfo)
 
 {
   connstate_t cVar1;
   
-  cVar1 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar1 != CA_DISCONNECTED) {
-    CL_GetLocalClientGameConnectionState(param_1);
+    CL_GetLocalClientGameConnectionState(localClientNum);
     Com_PrintError(0x10,
                    "Trying to set persistent player data while connected to a server (%s, connState = %i, localClientNum = %i).\n"
                   );
@@ -2911,18 +2965,18 @@ void __cdecl LiveStorage_EnsureMaySetPersistentData(LocalClientNum_t param_1,cha
 
 // 1413A7250  Com_DDL_GetPrintStrings  (qcommon/com_storage.cpp:2169)
 
-void __cdecl Com_DDL_GetPrintStrings(uint *param_1,int param_2)
+void __cdecl Com_DDL_GetPrintStrings(uint *navHashes,int navHashCount)
 
 {
   longlong lVar1;
   
   Com_Printf(0x10,"Tried to get data: ");
-  if (0 < param_2) {
+  if (0 < navHashCount) {
     lVar1 = 0;
     do {
       Com_Printf(0x10,"%u ");
       lVar1 = lVar1 + 1;
-    } while (lVar1 < param_2);
+    } while (lVar1 < navHashCount);
   }
   Com_Printf(0x10,"\n");
   return;
@@ -2934,17 +2988,18 @@ void __cdecl Com_DDL_GetPrintStrings(uint *param_1,int param_2)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-Com_DDL_GetLookup(DDLState *param_1,uint *param_2,int param_3,StatsGroup param_4,uint param_5)
+Com_DDL_GetLookup(DDLState *state,uint *navHashes,int navHashCount,StatsGroup statsGroup,
+                 uint maxSize)
 
 {
   bool bVar1;
-  DDLDef *pDVar2;
+  DDLDef *def;
   
-  pDVar2 = Com_PlayerData_GetDefForStatsGroup(param_4);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar2,param_1,param_4);
-  bVar1 = DDL_MoveToPathByHash(param_1,param_1,param_3,param_2);
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,state,statsGroup);
+  bVar1 = DDL_MoveToPathByHash(state,state,navHashCount,navHashes);
   if (!bVar1) {
-    Com_DDL_GetPrintStrings(param_2,param_3);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003410);
   }
   return;
@@ -2956,39 +3011,40 @@ Com_DDL_GetLookup(DDLState *param_1,uint *param_2,int param_3,StatsGroup param_4
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 char * __cdecl
-Com_DDL_GetString(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param_4,uint param_5)
+Com_DDL_GetString(uint *navHashes,int navHashCount,DDLContext *buffer,StatsGroup statsGroup,
+                 uint maxSize)
 
 {
   bool bVar1;
   DDLType DVar2;
-  DDLDef *pDVar3;
-  char *pcVar4;
+  DDLDef *def;
+  char *pcVar3;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._16_16_ = (undefined1  [16])0x0;
   local_28._8_4_ = -1;
-  pDVar3 = Com_PlayerData_GetDefForStatsGroup(param_4);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar3,(DDLState *)local_28,param_4);
-  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,param_2,param_1);
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_28,statsGroup);
+  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,navHashCount,navHashes);
   if (!bVar1) {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003410);
   }
   DVar2 = DDL_GetType((DDLState *)local_28);
   if (DVar2 == DDL_STRING_TYPE) {
-    pcVar4 = DDL_GetString((DDLState *)local_28,param_3);
+    pcVar3 = DDL_GetString((DDLState *)local_28,buffer);
   }
   else if (DVar2 == DDL_ENUM_TYPE) {
-    pcVar4 = DDL_GetEnum((DDLState *)local_28,param_3);
+    pcVar3 = DDL_GetEnum((DDLState *)local_28,buffer);
   }
   else {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003460);
-    pcVar4 = "";
+    pcVar3 = "";
   }
-  return pcVar4;
+  return pcVar3;
 }
 
 
@@ -2997,39 +3053,39 @@ Com_DDL_GetString(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 int __cdecl
-Com_DDL_SetString(uint *param_1,int param_2,char *param_3,DDLContext *param_4,uchar *param_5,
-                 StatsGroup param_6,uint param_7)
+Com_DDL_SetString(uint *navHashes,int navHashCount,char *value,DDLContext *buffer,
+                 uchar *modifiedFlags,StatsGroup statsGroup,uint maxSize)
 
 {
   bool bVar1;
   DDLType DVar2;
   uint uVar3;
-  DDLDef *pDVar4;
+  DDLDef *def;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._16_16_ = (undefined1  [16])0x0;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
-  pDVar4 = Com_PlayerData_GetDefForStatsGroup(param_6);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar4,(DDLState *)local_28,param_6);
-  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,param_2,param_1);
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_28,statsGroup);
+  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,navHashCount,navHashes);
   if (!bVar1) {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003410);
   }
   DVar2 = DDL_GetType((DDLState *)local_28);
-  Com_DDL_FlagModifiedBytes((DDLState *)local_28,param_5,param_6);
+  Com_DDL_FlagModifiedBytes((DDLState *)local_28,modifiedFlags,statsGroup);
   if (DVar2 == DDL_STRING_TYPE) {
-    bVar1 = DDL_SetString((DDLState *)local_28,param_4,param_3);
+    bVar1 = DDL_SetString((DDLState *)local_28,buffer,value);
     uVar3 = (uint)bVar1;
   }
   else if (DVar2 == DDL_ENUM_TYPE) {
-    bVar1 = DDL_SetEnum((DDLState *)local_28,param_4,param_3);
+    bVar1 = DDL_SetEnum((DDLState *)local_28,buffer,value);
     uVar3 = (uint)bVar1;
   }
   else {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440034e0);
     uVar3 = 0;
   }
@@ -3042,32 +3098,33 @@ Com_DDL_SetString(uint *param_1,int param_2,char *param_3,DDLContext *param_4,uc
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 int __cdecl
-Com_DDL_GetInt(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param_4,uint param_5)
+Com_DDL_GetInt(uint *navHashes,int navHashCount,DDLContext *buffer,StatsGroup statsGroup,
+              uint maxSize)
 
 {
   bool bVar1;
   DDLType DVar2;
   int iVar3;
-  DDLDef *pDVar4;
+  DDLDef *def;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._16_16_ = (undefined1  [16])0x0;
   local_28._8_4_ = -1;
-  pDVar4 = Com_PlayerData_GetDefForStatsGroup(param_4);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar4,(DDLState *)local_28,param_4);
-  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,param_2,param_1);
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_28,statsGroup);
+  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,navHashCount,navHashes);
   if (!bVar1) {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003410);
   }
   DVar2 = DDL_GetType((DDLState *)local_28);
   if (DVar2 < DDL_UINT64_TYPE) {
-    iVar3 = DDL_GetInt((DDLState *)local_28,param_3);
+    iVar3 = DDL_GetInt((DDLState *)local_28,buffer);
   }
   else {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003560);
     iVar3 = 0;
   }
@@ -3080,35 +3137,35 @@ Com_DDL_GetInt(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param_4,
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 int __cdecl
-Com_DDL_SetInt(uint *param_1,int param_2,int param_3,DDLContext *param_4,uchar *param_5,
-              StatsGroup param_6,uint param_7)
+Com_DDL_SetInt(uint *navHashes,int navHashCount,int value,DDLContext *buffer,uchar *modifiedFlags,
+              StatsGroup statsGroup,uint maxSize)
 
 {
   bool bVar1;
   DDLType DVar2;
   uint uVar3;
-  DDLDef *pDVar4;
+  DDLDef *def;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._16_16_ = (undefined1  [16])0x0;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
-  pDVar4 = Com_PlayerData_GetDefForStatsGroup(param_6);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar4,(DDLState *)local_28,param_6);
-  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,param_2,param_1);
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_28,statsGroup);
+  bVar1 = DDL_MoveToPathByHash((DDLState *)local_28,(DDLState *)local_28,navHashCount,navHashes);
   if (!bVar1) {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003410);
   }
   DVar2 = DDL_GetType((DDLState *)local_28);
-  Com_DDL_FlagModifiedBytes((DDLState *)local_28,param_5,param_6);
+  Com_DDL_FlagModifiedBytes((DDLState *)local_28,modifiedFlags,statsGroup);
   if (DVar2 < DDL_UINT64_TYPE) {
-    bVar1 = DDL_SetInt((DDLState *)local_28,param_4,param_3);
+    bVar1 = DDL_SetInt((DDLState *)local_28,buffer,value);
     uVar3 = (uint)bVar1;
   }
   else {
-    Com_DDL_GetPrintStrings(param_1,param_2);
+    Com_DDL_GetPrintStrings(navHashes,navHashCount);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440034e0);
     uVar3 = 0;
   }
@@ -3124,21 +3181,22 @@ Com_DDL_SetInt(uint *param_1,int param_2,int param_3,DDLContext *param_4,uchar *
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-LiveStorage_UpdatePersistentDataVersion(int param_1,StatsGroup param_2,StatsSource param_3)
+LiveStorage_UpdatePersistentDataVersion
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
-  uint uVar4;
-  uchar *puVar5;
-  DDLDef *pDVar6;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
+  uint uVar3;
+  uchar *buff;
+  DDLDef *ddlDef;
   DDLContext local_38;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-  if (cVar3 != CA_DISCONNECTED) {
-    CL_GetLocalClientGameConnectionState(LVar2);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar2 != CA_DISCONNECTED) {
+    CL_GetLocalClientGameConnectionState(localClientNum);
     Com_PrintError(0x10,
                    "Trying to set persistent player data while connected to a server (%s, connState = %i, localClientNum = %i).\n"
                   );
@@ -3146,15 +3204,15 @@ LiveStorage_UpdatePersistentDataVersion(int param_1,StatsGroup param_2,StatsSour
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144003370);
     }
   }
-  puVar5 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,param_3);
-  if ((puVar5 != (uchar *)0x0) &&
-     (pDVar6 = Com_PlayerData_GetDefForStatsGroup(param_2), pDVar6 != (DDLDef *)0x0)) {
-    uVar4 = Com_PlayerData_GetStatsGroupSize(param_2);
-    bVar1 = DDL_CreateContext(puVar5,uVar4 - 4,pDVar6,&local_38,
+  buff = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+  if ((buff != (uchar *)0x0) &&
+     (ddlDef = Com_PlayerData_GetDefForStatsGroup(statsGroup), ddlDef != (DDLDef *)0x0)) {
+    uVar3 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+    bVar1 = DDL_CreateContext(buff,uVar3 - 4,ddlDef,&local_38,
                               (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                               (void *)0x0);
     if (bVar1) {
-      Com_PlayerData_GetStatsBlob(param_2);
+      Com_PlayerData_GetStatsBlob(statsGroup);
     }
     return bVar1;
   }
@@ -3196,28 +3254,28 @@ ulong64 __cdecl LiveStorage_GetPersistentDataDefFormatChecksum(void)
 
 // 1413AF970  LiveStorage_NewUser_Common  (qcommon/com_storage.cpp:2349)
 
-void __cdecl LiveStorage_NewUser_Common(int param_1)
+void __cdecl LiveStorage_NewUser_Common(int controllerIndex)
 
 {
   playerStorageData *ppVar1;
   
   Com_Printf(0x10,"LiveStorage_NewUser called for controller %i\n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x92f,
                        ASSERT_TYPE_ASSERT,
                        "( ( controllerIndex >= 0 && controllerIndex < static_cast<int>( ( sizeof( *array_counter( controllerStorageData ) ) + 0 ) ) ) )"
                        ,"( controllerIndex ) = %i");
   }
-  ppVar1 = controllerStorageData + param_1;
+  ppVar1 = controllerStorageData + controllerIndex;
   ppVar1->useGameStatsSource = false;
   *(undefined3 *)&ppVar1->field_0x1 = 0;
   ppVar1->gameStatsSource = STATS_ONLINE;
-  ppVar1 = controllerStorageData + param_1;
+  ppVar1 = controllerStorageData + controllerIndex;
   ppVar1->resettingStats = false;
   *(undefined3 *)&ppVar1->field_0x9 = 0;
   ppVar1->resetStatsSource = STATS_ONLINE;
-  ppVar1 = controllerStorageData + param_1;
+  ppVar1 = controllerStorageData + controllerIndex;
   ppVar1->generateChallenges = false;
   ppVar1->generateExtinctionBonusPool = false;
   *(undefined2 *)&ppVar1->field_0x12 = 0;
@@ -3231,23 +3289,23 @@ void __cdecl LiveStorage_NewUser_Common(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_RecordPlayTime(LocalClientNum_t param_1)
+void __cdecl LiveStorage_RecordPlayTime(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
-  StatsSource SVar3;
-  uint uVar4;
-  uint uVar5;
+  int controllerIndex;
+  StatsSource statsSource;
+  uint value;
+  uint hash;
   DDLContext local_38;
   
   bVar1 = SV_IsDemoPlaying();
   if (!bVar1) {
     bVar1 = SV_IsDemoPlayingNext();
     if (!bVar1) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-      SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar3,STATSGROUP_COMMON);
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_COMMON);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x946,
@@ -3255,9 +3313,9 @@ void __cdecl LiveStorage_RecordPlayTime(LocalClientNum_t param_1)
                            "(CL_PlayerData_GetDDLBuffer( &buffer, controllerIndex, LiveStorage_GetActiveStatsSource( controllerIndex ), STATSGROUP_COMMON ))"
                            ,"%s");
       }
-      uVar4 = Sys_GetTimeAsSeconds();
-      uVar5 = SL_GetRawHash(scr_const.lastPlayedTime);
-      Com_PlayerData_SetInternalIntByName(uVar5,uVar4,&local_38,(uchar *)0x0,STATSGROUP_COMMON);
+      value = Sys_GetTimeAsSeconds();
+      hash = SL_GetRawHash(scr_const.lastPlayedTime);
+      Com_PlayerData_SetInternalIntByName(hash,value,&local_38,(uchar *)0x0,STATSGROUP_COMMON);
       Com_Printf(0x10,"Saving lastPlayedTime of %u.\n");
       return;
     }
@@ -3274,7 +3332,7 @@ void __cdecl LiveStorage_RecordPlayTime(LocalClientNum_t param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl LiveStorage_GetAndResetLastPlayTime(DDLContext *param_1)
+uint __cdecl LiveStorage_GetAndResetLastPlayTime(DDLContext *buffer)
 
 {
   uint uVar1;
@@ -3284,11 +3342,11 @@ uint __cdecl LiveStorage_GetAndResetLastPlayTime(DDLContext *param_1)
   local_28._4_4_ = 0;
   local_28._16_16_ = (undefined1  [16])0x0;
   local_28._8_4_ = -1;
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_28,STATSGROUP_COMMON);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_28,STATSGROUP_COMMON);
   uVar1 = SL_GetRawHash(scr_const.lastPlayedTime);
   DDL_MoveToNameByHash((DDLState *)local_28,(DDLState *)local_28,uVar1,(char *)0x0);
-  uVar1 = DDL_GetInt((DDLState *)local_28,param_1);
-  DDL_SetInt((DDLState *)local_28,param_1,0);
+  uVar1 = DDL_GetInt((DDLState *)local_28,buffer);
+  DDL_SetInt((DDLState *)local_28,buffer,0);
   return uVar1;
 }
 
@@ -3299,28 +3357,28 @@ uint __cdecl LiveStorage_GetAndResetLastPlayTime(DDLContext *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_EndGame(LocalClientNum_t param_1)
+void __cdecl LiveStorage_EndGame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
+  int controllerIndex;
   int iVar2;
-  int iVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  uint uVar6;
-  int iVar7;
-  int iVar8;
+  StatsSource SVar3;
+  uint value;
+  uint hash;
+  int iVar4;
+  int iVar5;
   DDLContext local_38;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = Live_UserIsGuest(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (bVar1) {
-    controllerStorageData[iVar2].useGameStatsSource = false;
+    controllerStorageData[controllerIndex].useGameStatsSource = false;
     Com_Printf(0x10,"LiveStorage_EndGame called on guest account.\n");
     return;
   }
-  if (controllerStorageData[iVar2].useGameStatsSource != false) {
-    bVar1 = LiveStorage_DoWeHaveStats(iVar2);
+  if (controllerStorageData[controllerIndex].useGameStatsSource != false) {
+    bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
     if (bVar1) {
       bVar1 = SV_IsDemoPlaying();
       if ((bVar1) || (bVar1 = SV_IsDemoPlayingNext(), bVar1)) {
@@ -3329,9 +3387,9 @@ void __cdecl LiveStorage_EndGame(LocalClientNum_t param_1)
                         );
       }
       else {
-        iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-        SVar4 = LiveStorage_GetActiveStatsSource(iVar3);
-        bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar3,SVar4,STATSGROUP_COMMON);
+        iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+        SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
+        bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar3,STATSGROUP_COMMON);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x946,
@@ -3339,18 +3397,19 @@ void __cdecl LiveStorage_EndGame(LocalClientNum_t param_1)
                              "(CL_PlayerData_GetDDLBuffer( &buffer, controllerIndex, LiveStorage_GetActiveStatsSource( controllerIndex ), STATSGROUP_COMMON ))"
                              ,"%s");
         }
-        uVar5 = Sys_GetTimeAsSeconds();
-        uVar6 = SL_GetRawHash(scr_const.lastPlayedTime);
-        Com_PlayerData_SetInternalIntByName(uVar6,uVar5,&local_38,(uchar *)0x0,STATSGROUP_COMMON);
+        value = Sys_GetTimeAsSeconds();
+        hash = SL_GetRawHash(scr_const.lastPlayedTime);
+        Com_PlayerData_SetInternalIntByName(hash,value,&local_38,(uchar *)0x0,STATSGROUP_COMMON);
         Com_Printf(0x10,"Saving lastPlayedTime of %u.\n");
       }
-      SVar4 = LiveStorage_GetActiveStatsSource(iVar2);
-      if (SVar4 == STATS_ONLINE) {
-        iVar3 = CL_PlayerData_GetPrestigeMP(iVar2);
-        iVar7 = CL_PlayerData_GetRankMP(iVar2);
-        iVar8 = Com_GetMaxRankMP();
+      SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      if (SVar3 == STATS_ONLINE) {
+        iVar2 = CL_PlayerData_GetPrestigeMP(controllerIndex);
+        iVar4 = CL_PlayerData_GetRankMP(controllerIndex);
+        iVar5 = Com_GetMaxRankMP();
         GamerProfile_SetPercentCompleteMP
-                  (iVar2,iVar3 * 100 - (int)(((float)(iVar7 + 1) / (float)iVar8) * -100.0));
+                  (controllerIndex,iVar2 * 100 - (int)(((float)(iVar4 + 1) / (float)iVar5) * -100.0)
+                  );
       }
     }
     else {
@@ -3358,7 +3417,7 @@ void __cdecl LiveStorage_EndGame(LocalClientNum_t param_1)
                        "Unable to save lastPlayedTime because we don\'t have stats. Rest XP may not accumulate. This should only happen if you just signed in or out."
                       );
     }
-    controllerStorageData[iVar2].useGameStatsSource = false;
+    controllerStorageData[controllerIndex].useGameStatsSource = false;
     return;
   }
   Com_Printf(0x10,"LiveStorage_EndGame called when not in a game. Probably just signed out.\n");
@@ -3370,26 +3429,26 @@ void __cdecl LiveStorage_EndGame(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_BeginGame(LocalClientNum_t param_1)
+void __cdecl LiveStorage_BeginGame(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
+  int controllerIndex;
+  StatsSource SVar1;
   StatsSource SVar2;
-  StatsSource SVar3;
-  LocalClientNum_t LVar4;
-  connstate_t cVar5;
-  DWOnlineStatus DVar6;
+  LocalClientNum_t localClientNum_00;
+  connstate_t cVar3;
+  DWOnlineStatus DVar4;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  if (controllerStorageData[iVar1].useGameStatsSource == false) {
-    SVar3 = LiveStorage_GetActiveStatsSource(iVar1);
-    controllerStorageData[iVar1].gameStatsSource = SVar3;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (controllerStorageData[controllerIndex].useGameStatsSource == false) {
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    controllerStorageData[controllerIndex].gameStatsSource = SVar2;
   }
   else {
-    SVar3 = controllerStorageData[iVar1].gameStatsSource;
-    controllerStorageData[iVar1].useGameStatsSource = false;
-    SVar2 = LiveStorage_GetActiveStatsSource(iVar1);
-    if (SVar3 != SVar2) {
+    SVar2 = controllerStorageData[controllerIndex].gameStatsSource;
+    controllerStorageData[controllerIndex].useGameStatsSource = false;
+    SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    if (SVar2 != SVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x9b7,
                          ASSERT_TYPE_ASSERT,
@@ -3397,41 +3456,43 @@ void __cdecl LiveStorage_BeginGame(LocalClientNum_t param_1)
                          ,"( controllerStorageData[controllerIndex].gameStatsSource ) = %i");
     }
   }
-  controllerStorageData[iVar1].useGameStatsSource = true;
-  SVar3 = LiveStorage_GetActiveStatsSource(iVar1);
-  if ((controllerStatData[iVar1].playerStats[(int)SVar3].statsFetched == false) ||
-     (controllerStatData[iVar1].playerStats[(int)SVar3].resetStatus != RESET_STATS_NO_RESET)) {
-    SVar3 = LiveStorage_GetActiveStatsSource(iVar1);
-    if (SVar3 == STATS_ONLINE) {
-      CL_Mgr_GetClientFromController(iVar1);
+  controllerStorageData[controllerIndex].useGameStatsSource = true;
+  SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  if ((controllerStatData[controllerIndex].playerStats[(int)SVar2].statsFetched == false) ||
+     (controllerStatData[controllerIndex].playerStats[(int)SVar2].resetStatus !=
+      RESET_STATS_NO_RESET)) {
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    if (SVar2 == STATS_ONLINE) {
+      CL_Mgr_GetClientFromController(controllerIndex);
       Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() blocking on stats download.\n");
       do {
         Durango_RESTFrame();
-        DW_Frame(iVar1);
-        DVar6 = dwGetLogOnStatus(iVar1);
-      } while (DVar6 != DW_LIVE_CONNECTED);
-      LiveStorage_DownloadStats(iVar1);
-      LiveStorage_FinishDownloadingStats(iVar1);
+        DW_Frame(controllerIndex);
+        DVar4 = dwGetLogOnStatus(controllerIndex);
+      } while (DVar4 != DW_LIVE_CONNECTED);
+      LiveStorage_DownloadStats(controllerIndex);
+      LiveStorage_FinishDownloadingStats(controllerIndex);
       Com_Printf(0x10,"LiveStorage_EnsureWeHaveStats_Online() done.\n");
     }
     else {
-      if (SVar3 != STATS_OFFLINE) {
+      if (SVar2 != STATS_OFFLINE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x492,
                            ASSERT_TYPE_ASSERT,
                            "( ( statsSource == STATS_ONLINE || statsSource == STATS_OFFLINE ) )",
                            "( statsSource ) = %i");
       }
-      LVar4 = CL_Mgr_GetClientFromController(iVar1);
-      cVar5 = CL_GetLocalClientGameConnectionState(LVar4);
-      if (cVar5 != CA_DISCONNECTED) {
+      localClientNum_00 = CL_Mgr_GetClientFromController(controllerIndex);
+      cVar3 = CL_GetLocalClientGameConnectionState(localClientNum_00);
+      if (cVar3 != CA_DISCONNECTED) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144002390);
       }
-      LiveStorage_ReadStats(iVar1);
+      LiveStorage_ReadStats(controllerIndex);
     }
-    SVar3 = LiveStorage_GetActiveStatsSource(iVar1);
-    if ((controllerStatData[iVar1].playerStats[(int)SVar3].statsFetched == false) ||
-       (controllerStatData[iVar1].playerStats[(int)SVar3].resetStatus != RESET_STATS_NO_RESET)) {
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    if ((controllerStatData[controllerIndex].playerStats[(int)SVar2].statsFetched == false) ||
+       (controllerStatData[controllerIndex].playerStats[(int)SVar2].resetStatus !=
+        RESET_STATS_NO_RESET)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x49e,
                          ASSERT_TYPE_ASSERT,"(LiveStorage_DoWeHaveStats( controllerIndex ))",
@@ -3444,48 +3505,48 @@ void __cdecl LiveStorage_BeginGame(LocalClientNum_t param_1)
 
 // 1413AD7B0  LiveStorage_GetStatsBuffer  (qcommon/com_storage.cpp:2504)
 
-uchar * __cdecl LiveStorage_GetStatsBuffer(int param_1)
+uchar * __cdecl LiveStorage_GetStatsBuffer(int controllerIndex)
 
 {
-  StatsSource SVar1;
-  uchar *puVar2;
+  StatsSource statsSource;
+  uchar *puVar1;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  puVar2 = LiveStorage_GetStatsBufferForSource(param_1,SVar1);
-  return puVar2;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  puVar1 = LiveStorage_GetStatsBufferForSource(controllerIndex,statsSource);
+  return puVar1;
 }
 
 
 // 1413AD5C0  LiveStorage_GetStatsBlobForFile  (qcommon/com_storage.cpp:2511)
 
-StatsBlobId __cdecl LiveStorage_GetStatsBlobForFile(char *param_1)
+StatsBlobId __cdecl LiveStorage_GetStatsBlobForFile(char *fileName)
 
 {
   int iVar1;
   
-  iVar1 = I_strcmp(param_1,"commondata");
+  iVar1 = I_strcmp(fileName,"commondata");
   if (iVar1 != 0) {
-    iVar1 = I_strcmp(param_1,"commondata_fnf");
+    iVar1 = I_strcmp(fileName,"commondata_fnf");
     if (iVar1 != 0) {
-      iVar1 = I_strcmp(param_1,"mpdata");
+      iVar1 = I_strcmp(fileName,"mpdata");
       if (iVar1 != 0) {
-        iVar1 = I_strcmp(param_1,"mpdata_fnf");
+        iVar1 = I_strcmp(fileName,"mpdata_fnf");
         if (iVar1 != 0) {
-          iVar1 = I_strcmp(param_1,"cpdata");
+          iVar1 = I_strcmp(fileName,"cpdata");
           if (iVar1 != 0) {
-            iVar1 = I_strcmp(param_1,"cpdata_fnf");
+            iVar1 = I_strcmp(fileName,"cpdata_fnf");
             if (iVar1 != 0) {
-              iVar1 = I_strcmp(param_1,"rankedloadouts");
+              iVar1 = I_strcmp(fileName,"rankedloadouts");
               if (iVar1 != 0) {
-                iVar1 = I_strcmp(param_1,"rankedloadouts_fnf");
+                iVar1 = I_strcmp(fileName,"rankedloadouts_fnf");
                 if (iVar1 != 0) {
-                  iVar1 = I_strcmp(param_1,"privateloadouts");
+                  iVar1 = I_strcmp(fileName,"privateloadouts");
                   if (iVar1 != 0) {
-                    iVar1 = I_strcmp(param_1,"privateloadouts_fnf");
+                    iVar1 = I_strcmp(fileName,"privateloadouts_fnf");
                     if (iVar1 != 0) {
-                      iVar1 = I_strcmp(param_1,"nongamedata");
+                      iVar1 = I_strcmp(fileName,"nongamedata");
                       if (iVar1 != 0) {
-                        iVar1 = I_strcmp(param_1,"nongamedata_fnf");
+                        iVar1 = I_strcmp(fileName,"nongamedata_fnf");
                         if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp"
@@ -3515,24 +3576,26 @@ StatsBlobId __cdecl LiveStorage_GetStatsBlobForFile(char *param_1)
 // 1413AAD90  LiveStorage_ClearStatsBlobValidationHints  (qcommon/com_storage.cpp:2569)
 
 void __cdecl
-LiveStorage_ClearStatsBlobValidationHints(int param_1,StatsSource param_2,StatsBlobId param_3)
+LiveStorage_ClearStatsBlobValidationHints
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
   StatsBlobFlags *pSVar1;
   
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa0a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  pSVar1 = controllerStatData[param_1].playerStats[(int)param_2].blobFlags + (int)param_3;
+  pSVar1 = controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags +
+           (int)statsBlob;
   pSVar1->isFirstUpload = false;
   pSVar1->isStatsReset = false;
   pSVar1->isPrestigeReset = false;
   pSVar1->isFailedUpload = false;
-  controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].isDoubleXPUsed =
-       false;
+  controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob].
+  isDoubleXPUsed = false;
   return;
 }
 
@@ -3541,67 +3604,72 @@ LiveStorage_ClearStatsBlobValidationHints(int param_1,StatsSource param_2,StatsB
 
 void __cdecl
 LiveStorage_SetStatsBlobFirstUpload
-          (int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool val)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452f9) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452f9) = val;
   return;
 }
 
 
 // 1413AE720  LiveStorage_IsStatsBlobFirstUpload  (qcommon/com_storage.cpp:2589)
 
-bool __cdecl LiveStorage_IsStatsBlobFirstUpload(int param_1,StatsSource param_2,StatsBlobId param_3)
+bool __cdecl
+LiveStorage_IsStatsBlobFirstUpload
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa1e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].isFirstUpload
-  ;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isFirstUpload;
 }
 
 
 // 1413B1800  LiveStorage_SetStatsBlobStatsReset  (qcommon/com_storage.cpp:2597)
 
 void __cdecl
-LiveStorage_SetStatsBlobStatsReset(int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+LiveStorage_SetStatsBlobStatsReset
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool val)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452fa) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452fa) = val;
   return;
 }
 
 
 // 1413AE880  LiveStorage_IsStatsBlobStatsReset  (qcommon/com_storage.cpp:2605)
 
-bool __cdecl LiveStorage_IsStatsBlobStatsReset(int param_1,StatsSource param_2,StatsBlobId param_3)
+bool __cdecl
+LiveStorage_IsStatsBlobStatsReset(int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa2e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].isStatsReset;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isStatsReset;
 }
 
 
@@ -3609,17 +3677,17 @@ bool __cdecl LiveStorage_IsStatsBlobStatsReset(int param_1,StatsSource param_2,S
 
 void __cdecl
 LiveStorage_SetStatsBlobPrestigeReset
-          (int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool val)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa36,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452fb) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452fb) = val;
   return;
 }
 
@@ -3627,17 +3695,18 @@ LiveStorage_SetStatsBlobPrestigeReset
 // 1413AE7D0  LiveStorage_IsStatsBlobPrestigeReset  (qcommon/com_storage.cpp:2621)
 
 bool __cdecl
-LiveStorage_IsStatsBlobPrestigeReset(int param_1,StatsSource param_2,StatsBlobId param_3)
+LiveStorage_IsStatsBlobPrestigeReset
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].
-         isPrestigeReset;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isPrestigeReset;
 }
 
 
@@ -3645,17 +3714,17 @@ LiveStorage_IsStatsBlobPrestigeReset(int param_1,StatsSource param_2,StatsBlobId
 
 void __cdecl
 LiveStorage_SetStatsBlobFailedUpload
-          (int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool val)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa46,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452fc) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452fc) = val;
   return;
 }
 
@@ -3663,17 +3732,18 @@ LiveStorage_SetStatsBlobFailedUpload
 // 1413AE670  LiveStorage_IsStatsBlobFailedUpload  (qcommon/com_storage.cpp:2637)
 
 bool __cdecl
-LiveStorage_IsStatsBlobFailedUpload(int param_1,StatsSource param_2,StatsBlobId param_3)
+LiveStorage_IsStatsBlobFailedUpload
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa4e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].
-         isFailedUpload;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isFailedUpload;
 }
 
 
@@ -3681,17 +3751,17 @@ LiveStorage_IsStatsBlobFailedUpload(int param_1,StatsSource param_2,StatsBlobId 
 
 void __cdecl
 LiveStorage_SetStatsBlobDoubleXPUsed
-          (int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool val)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa56,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452fd) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452fd) = val;
   return;
 }
 
@@ -3699,82 +3769,86 @@ LiveStorage_SetStatsBlobDoubleXPUsed
 // 1413AE5C0  LiveStorage_IsStatsBlobDoubleXPUsed  (qcommon/com_storage.cpp:2653)
 
 bool __cdecl
-LiveStorage_IsStatsBlobDoubleXPUsed(int param_1,StatsSource param_2,StatsBlobId param_3)
+LiveStorage_IsStatsBlobDoubleXPUsed
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa5e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].
-         isDoubleXPUsed;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isDoubleXPUsed;
 }
 
 
 // 1413B1440  LiveStorage_SetStatsBlobDirty  (qcommon/com_storage.cpp:2661)
 
 void __cdecl
-LiveStorage_SetStatsBlobDirty(int param_1,StatsSource param_2,StatsBlobId param_3,bool param_4)
+LiveStorage_SetStatsBlobDirty
+          (int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob,bool dirty)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa66,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)(((longlong)(int)param_2 * 0x12d1 + (longlong)(int)param_3) * 0x10 +
-            (longlong)param_1 * 0x35e9c + 0x14cb452f8) = param_4;
+  *(bool *)(((longlong)(int)statsSource * 0x12d1 + (longlong)(int)statsBlob) * 0x10 +
+            (longlong)controllerIndex * 0x35e9c + 0x14cb452f8) = dirty;
   return;
 }
 
 
 // 1413AE510  LiveStorage_IsStatsBlobDirty  (qcommon/com_storage.cpp:2669)
 
-bool __cdecl LiveStorage_IsStatsBlobDirty(int param_1,StatsSource param_2,StatsBlobId param_3)
+bool __cdecl
+LiveStorage_IsStatsBlobDirty(int controllerIndex,StatsSource statsSource,StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_3) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa6e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return controllerStatData[param_1].playerStats[(int)param_2].blobFlags[(int)param_3].isDirty;
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)statsBlob]
+         .isDirty;
 }
 
 
 // 1413AD7E0  LiveStorage_GetStatsBufferForSource  (qcommon/com_storage.cpp:2677)
 
-uchar * __cdecl LiveStorage_GetStatsBufferForSource(int param_1,StatsSource param_2)
+uchar * __cdecl LiveStorage_GetStatsBufferForSource(int controllerIndex,StatsSource statsSource)
 
 {
-  if (controllerStatData[param_1].playerStats[(int)param_2].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa76,
                        ASSERT_TYPE_ASSERT,
                        "(controllerStatData[controllerIndex].playerStats[statsSource].statsFetched)"
                        ,"%s\n\tcontroller: %i statsSource: %i\n");
   }
-  return (uchar *)(controllerStatData[param_1].playerStats + (int)param_2);
+  return (uchar *)(controllerStatData[controllerIndex].playerStats + (int)statsSource);
 }
 
 
 // 1413AD890  LiveStorage_GetStatsBufferSize  (qcommon/com_storage.cpp:2684)
 
-uint __cdecl LiveStorage_GetStatsBufferSize(int param_1)
+uint __cdecl LiveStorage_GetStatsBufferSize(int controllerIndex)
 
 {
-  LiveStorage_GetActiveStatsSource(param_1);
+  LiveStorage_GetActiveStatsSource(controllerIndex);
   return 0x10470;
 }
 
 
 // 1413AD8B0  LiveStorage_GetStatsBufferSizeForSource  (qcommon/com_storage.cpp:2691)
 
-uint __cdecl LiveStorage_GetStatsBufferSizeForSource(int param_1,StatsSource param_2)
+uint __cdecl LiveStorage_GetStatsBufferSizeForSource(int controllerIndex,StatsSource statsSource)
 
 {
   return 0x10470;
@@ -3786,19 +3860,20 @@ uint __cdecl LiveStorage_GetStatsBufferSizeForSource(int param_1,StatsSource par
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 uchar * __cdecl
-LiveStorage_GetStatsGroupBufferForSource(int param_1,StatsGroup param_2,StatsSource param_3)
+LiveStorage_GetStatsGroupBufferForSource
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   uint uVar1;
   uchar *puVar2;
   
-  puVar2 = LiveStorage_GetStatsBufferForSource(param_1,param_3);
+  puVar2 = LiveStorage_GetStatsBufferForSource(controllerIndex,statsSource);
   if (puVar2 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa8a,
                        ASSERT_TYPE_ASSERT,"(statsBuffer)","%s");
   }
-  uVar1 = Com_PlayerData_GetStatsGroupOffset(param_2);
+  uVar1 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
   return puVar2 + uVar1;
 }
 
@@ -3807,15 +3882,15 @@ LiveStorage_GetStatsGroupBufferForSource(int param_1,StatsGroup param_2,StatsSou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uchar * __cdecl LiveStorage_GetStatsGroupBuffer(int param_1,StatsGroup param_2)
+uchar * __cdecl LiveStorage_GetStatsGroupBuffer(int controllerIndex,StatsGroup statsGroup)
 
 {
-  StatsSource SVar1;
-  uchar *puVar2;
+  StatsSource statsSource;
+  uchar *puVar1;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  puVar2 = LiveStorage_GetStatsGroupBufferForSource(param_1,param_2,SVar1);
-  return puVar2;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  puVar1 = LiveStorage_GetStatsGroupBufferForSource(controllerIndex,statsGroup,statsSource);
+  return puVar1;
 }
 
 
@@ -3823,12 +3898,12 @@ uchar * __cdecl LiveStorage_GetStatsGroupBuffer(int param_1,StatsGroup param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl LiveStorage_GetStatsGroupBufferSize(StatsGroup param_1)
+uint __cdecl LiveStorage_GetStatsGroupBufferSize(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f8,
@@ -3843,12 +3918,12 @@ uint __cdecl LiveStorage_GetStatsGroupBufferSize(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl LiveStorage_GetStatsGroupDataSize(StatsGroup param_1)
+uint __cdecl LiveStorage_GetStatsGroupDataSize(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x415,
@@ -3864,27 +3939,28 @@ uint __cdecl LiveStorage_GetStatsGroupDataSize(StatsGroup param_1)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 uchar * __cdecl
-LiveStorage_GetPlayerDataBufferForSource(int param_1,StatsGroup param_2,StatsSource param_3)
+LiveStorage_GetPlayerDataBufferForSource
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   uchar *puVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xaad,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (STATS_OFFLINE < param_3) {
+  if (STATS_OFFLINE < statsSource) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xaae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsSource ) < (unsigned)( STATS_COUNT )",
                        "statsSource doesn\'t index STATS_COUNT\n\t%i not in [0, %i)");
   }
-  if (controllerStatData[param_1].playerStats[(int)param_3].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
     return (uchar *)0x0;
   }
-  puVar1 = LiveStorage_GetStatsGroupBufferForSource(param_1,param_2,param_3);
+  puVar1 = LiveStorage_GetStatsGroupBufferForSource(controllerIndex,statsGroup,statsSource);
   return puVar1 + 4;
 }
 
@@ -3893,14 +3969,16 @@ LiveStorage_GetPlayerDataBufferForSource(int param_1,StatsGroup param_2,StatsSou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl LiveStorage_IsStatsGroupObfuscated(int param_1,StatsGroup param_2,StatsSource param_3)
+bool __cdecl
+LiveStorage_IsStatsGroupObfuscated
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_2);
-  return controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar1].obfuscation.
-         isObfuscated;
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
+  return controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar1].
+         obfuscation.isObfuscated;
 }
 
 
@@ -3910,23 +3988,23 @@ bool __cdecl LiveStorage_IsStatsGroupObfuscated(int param_1,StatsGroup param_2,S
 
 void __cdecl
 LiveStorage_SetDDLObfuscationData
-          (int param_1,StatsGroup param_2,StatsSource param_3,DDLContext *param_4)
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource,DDLContext *context)
 
 {
   StatsBlobId SVar1;
   
-  if (param_4 == (DDLContext *)0x0) {
+  if (context == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xac7,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  SVar1 = Com_PlayerData_GetStatsBlob(param_2);
-  param_4->obfuscated =
-       controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar1].obfuscation.
-       isObfuscated;
-  param_4->randomInt =
-       controllerStatData[param_1].playerStats[(int)param_3].blobFlags[(int)SVar1].obfuscation.
-       randomInt;
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
+  context->obfuscated =
+       controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar1].
+       obfuscation.isObfuscated;
+  context->randomInt =
+       controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[(int)SVar1].
+       obfuscation.randomInt;
   return;
 }
 
@@ -3937,31 +4015,31 @@ LiveStorage_SetDDLObfuscationData
 
 bool __cdecl
 LiveStorage_CreateDDLContext
-          (int param_1,StatsGroup param_2,StatsSource param_3,DDLContext *param_4,
-          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource,DDLContext *context,
+          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   bool bVar1;
   uint uVar2;
-  DDLDef *pDVar3;
-  uchar *puVar4;
+  DDLDef *ddlDef;
+  uchar *buff;
   
-  pDVar3 = Com_PlayerData_GetDefForStatsGroup(param_2);
-  if (pDVar3 == (DDLDef *)0x0) {
+  ddlDef = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  if (ddlDef == (DDLDef *)0x0) {
     return false;
   }
-  puVar4 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,param_3);
-  if (puVar4 != (uchar *)0x0) {
-    uVar2 = Com_PlayerData_GetStatsGroupSize(param_2);
-    bVar1 = DDL_CreateContext(puVar4,uVar2 - 4,pDVar3,param_4,param_5,param_6);
+  buff = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+  if (buff != (uchar *)0x0) {
+    uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+    bVar1 = DDL_CreateContext(buff,uVar2 - 4,ddlDef,context,accessCB,userData);
     if (!bVar1) {
       Com_PrintWarning(0x1c,"Unable to create context from buffer.  Resetting buffer instead.\n");
-      bVar1 = DDL_ResetContext(puVar4,uVar2 - 4,pDVar3,param_4,param_5,param_6);
+      bVar1 = DDL_ResetContext(buff,uVar2 - 4,ddlDef,context,accessCB,userData);
       if (!bVar1) {
         return bVar1;
       }
     }
-    LiveStorage_SetDDLObfuscationData(param_1,param_2,param_3,param_4);
+    LiveStorage_SetDDLObfuscationData(controllerIndex,statsGroup,statsSource,context);
     return bVar1;
   }
   return false;
@@ -3974,25 +4052,25 @@ LiveStorage_CreateDDLContext
 
 bool __cdecl
 LiveStorage_CreateDDLContext_Direct
-          (int param_1,StatsGroup param_2,StatsSource param_3,DDLContext *param_4,
-          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+          (int controllerIndex,StatsGroup statsGroup,StatsSource statsSource,DDLContext *context,
+          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   bool bVar1;
   uint uVar2;
-  uchar *puVar3;
-  DDLDef *pDVar4;
+  uchar *buff;
+  DDLDef *ddlDef;
   
-  puVar3 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,param_3);
-  if ((puVar3 == (uchar *)0x0) ||
-     (pDVar4 = Com_PlayerData_GetDefForStatsGroup(param_2), pDVar4 == (DDLDef *)0x0)) {
+  buff = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+  if ((buff == (uchar *)0x0) ||
+     (ddlDef = Com_PlayerData_GetDefForStatsGroup(statsGroup), ddlDef == (DDLDef *)0x0)) {
     bVar1 = false;
   }
   else {
-    uVar2 = Com_PlayerData_GetStatsGroupSize(param_2);
-    bVar1 = DDL_CreateContext(puVar3,uVar2 - 4,pDVar4,param_4,param_5,param_6);
+    uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+    bVar1 = DDL_CreateContext(buff,uVar2 - 4,ddlDef,context,accessCB,userData);
     if (bVar1) {
-      LiveStorage_SetDDLObfuscationData(param_1,param_2,param_3,param_4);
+      LiveStorage_SetDDLObfuscationData(controllerIndex,statsGroup,statsSource,context);
     }
   }
   return bVar1;
@@ -4003,15 +4081,15 @@ LiveStorage_CreateDDLContext_Direct
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uchar * __cdecl LiveStorage_GetPlayerDataBuffer(int param_1,StatsGroup param_2)
+uchar * __cdecl LiveStorage_GetPlayerDataBuffer(int controllerIndex,StatsGroup statsGroup)
 
 {
-  StatsSource SVar1;
-  uchar *puVar2;
+  StatsSource statsSource;
+  uchar *puVar1;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  puVar2 = LiveStorage_GetPlayerDataBufferForSource(param_1,param_2,SVar1);
-  return puVar2;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  puVar1 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex,statsGroup,statsSource);
+  return puVar1;
 }
 
 
@@ -4020,29 +4098,29 @@ uchar * __cdecl LiveStorage_GetPlayerDataBuffer(int param_1,StatsGroup param_2)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar * __cdecl LiveStorage_GetDemoPlayerDataBuffer(int param_1,StatsGroup param_2)
+uchar * __cdecl LiveStorage_GetDemoPlayerDataBuffer(int controllerIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  uint uVar3;
-  uchar *puVar4;
+  LocalClientNum_t localClientNum;
+  uint uVar2;
+  uchar *puVar3;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = CL_Demo_IsPlayingServer(LVar2);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = CL_Demo_IsPlayingServer(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xb10,
                        ASSERT_TYPE_ASSERT,"(CL_Demo_IsPlayingServer( localClientNum ))","%s");
   }
-  puVar4 = CL_DemoServerPlayback_GetClientPlayerData(LVar2);
-  if (puVar4 == (uchar *)0x0) {
+  puVar3 = CL_DemoServerPlayback_GetClientPlayerData(localClientNum);
+  if (puVar3 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xa8a,
                        ASSERT_TYPE_ASSERT,"(statsBuffer)","%s");
   }
-  uVar3 = Com_PlayerData_GetStatsGroupOffset(param_2);
-  return puVar4 + (ulonglong)uVar3 + 4;
+  uVar2 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+  return puVar3 + (ulonglong)uVar2 + 4;
 }
 
 
@@ -4050,12 +4128,12 @@ uchar * __cdecl LiveStorage_GetDemoPlayerDataBuffer(int param_1,StatsGroup param
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl LiveStorage_GetPlayerDataBufferSize(StatsGroup param_1)
+uint __cdecl LiveStorage_GetPlayerDataBufferSize(StatsGroup statsGroup)
 
 {
   uint uVar1;
   
-  uVar1 = Com_PlayerData_GetStatsGroupSize(param_1);
+  uVar1 = Com_PlayerData_GetStatsGroupSize(statsGroup);
   return uVar1 - 4;
 }
 
@@ -4064,7 +4142,7 @@ uint __cdecl LiveStorage_GetPlayerDataBufferSize(StatsGroup param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_WaitForWriteStatsBuffer(int param_1)
+void __cdecl LiveStorage_WaitForWriteStatsBuffer(int controllerIndex)
 
 {
   char cVar1;
@@ -4073,7 +4151,7 @@ void __cdecl LiveStorage_WaitForWriteStatsBuffer(int param_1)
   TaskManager *this;
   bool *pbVar4;
   
-  pbVar4 = &controllerStatData[param_1].writeStatsBufferInUse;
+  pbVar4 = &controllerStatData[controllerIndex].writeStatsBufferInUse;
   if (*pbVar4 != false) {
     iVar2 = R_IsInRemoteScreenUpdate();
     if (iVar2 == 0) {
@@ -4084,7 +4162,7 @@ void __cdecl LiveStorage_WaitForWriteStatsBuffer(int param_1)
       Sys_Sleep(1);
       pOVar3 = OnlineStorage::GetInstance();
       (**(code **)(pOVar3->_padding_ + 0x30))(pOVar3);
-      DW_Frame(param_1);
+      DW_Frame(controllerIndex);
       this = TaskManager::GetInstance();
       TaskManager::Update(this);
       LiveStorage_CheckOngoingSessionTasks();
@@ -4099,7 +4177,7 @@ void __cdecl LiveStorage_WaitForWriteStatsBuffer(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_NewUser(int param_1)
+void __cdecl LiveStorage_NewUser(int controllerIndex)
 
 {
   playerStorageData *ppVar1;
@@ -4108,41 +4186,41 @@ void __cdecl LiveStorage_NewUser(int param_1)
   OnlineStorage *pOVar4;
   TaskManager *this;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xb4a,
                        ASSERT_TYPE_ASSERT,"( ( controllerIndex >= 0 && controllerIndex < 8 ) )",
                        "( controllerIndex ) = %i");
   }
-  if (controllerStatData[param_1].writeStatsBufferInUse != false) {
+  if (controllerStatData[controllerIndex].writeStatsBufferInUse != false) {
     iVar3 = R_IsInRemoteScreenUpdate();
     if (iVar3 == 0) {
       Com_PrintWarning(0xd,"No remote screen update for possibly lengthy blocking call\n");
     }
-    cVar2 = controllerStatData[param_1].writeStatsBufferInUse;
+    cVar2 = controllerStatData[controllerIndex].writeStatsBufferInUse;
     while (cVar2 != '\0') {
       Sys_Sleep(1);
       pOVar4 = OnlineStorage::GetInstance();
       (**(code **)(pOVar4->_padding_ + 0x30))(pOVar4);
-      DW_Frame(param_1);
+      DW_Frame(controllerIndex);
       this = TaskManager::GetInstance();
       TaskManager::Update(this);
       LiveStorage_CheckOngoingSessionTasks();
-      cVar2 = controllerStatData[param_1].writeStatsBufferInUse;
+      cVar2 = controllerStatData[controllerIndex].writeStatsBufferInUse;
     }
   }
-  memset(controllerStatData + param_1,0,0x25a20);
+  memset(controllerStatData + controllerIndex,0,0x25a20);
   Com_Printf(0x10,"LiveStorage_NewUser called for controller %i\n");
-  if ((uint)param_1 < 8) {
-    ppVar1 = controllerStorageData + param_1;
+  if ((uint)controllerIndex < 8) {
+    ppVar1 = controllerStorageData + controllerIndex;
     ppVar1->useGameStatsSource = false;
     *(undefined3 *)&ppVar1->field_0x1 = 0;
     ppVar1->gameStatsSource = STATS_ONLINE;
-    ppVar1 = controllerStorageData + param_1;
+    ppVar1 = controllerStorageData + controllerIndex;
     ppVar1->resettingStats = false;
     *(undefined3 *)&ppVar1->field_0x9 = 0;
     ppVar1->resetStatsSource = STATS_ONLINE;
-    ppVar1 = controllerStorageData + param_1;
+    ppVar1 = controllerStorageData + controllerIndex;
     ppVar1->generateChallenges = false;
     ppVar1->generateExtinctionBonusPool = false;
     *(undefined2 *)&ppVar1->field_0x12 = 0;
@@ -4161,12 +4239,12 @@ void __cdecl LiveStorage_NewUser(int param_1)
 void __cdecl LiveStorage_UploadStatsCmd(void)
 
 {
-  int iVar1;
-  StatsSource SVar2;
+  int controllerIndex;
+  StatsSource statsSource;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  SVar2 = LiveStorage_GetActiveStatsSource(iVar1);
-  LiveStorage_SaveStatsForSource(iVar1,SVar2);
+  controllerIndex = Cmd_LocalControllerIndex();
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_SaveStatsForSource(controllerIndex,statsSource);
   return;
 }
 
@@ -4183,20 +4261,20 @@ void __cdecl LiveStorage_ReadStatsCmd(void)
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  int iVar4;
-  StatsSource SVar5;
+  int controllerIndex;
+  StatsSource SVar4;
   
-  iVar4 = Cmd_LocalControllerIndex();
-  SVar5 = LiveStorage_GetActiveStatsSource(iVar4);
-  if ((SVar5 == STATS_ONLINE) &&
+  controllerIndex = Cmd_LocalControllerIndex();
+  SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  if ((SVar4 == STATS_ONLINE) &&
      (Live_Invitation_HasAcceptedInvite(),
-     controllerStatData[iVar4].playerStats[0].statsFetched == false)) {
-    LiveStorage_DownloadStats(iVar4);
+     controllerStatData[controllerIndex].playerStats[0].statsFetched == false)) {
+    LiveStorage_DownloadStats(controllerIndex);
   }
   bVar3 = Com_GameMode_SupportsFeature(PLAYER_STATS);
   if ((bVar3) &&
-     (SVar5 = LiveStorage_GetActiveStatsSource(iVar4), pdVar2 = DVARBOOL_systemlink,
-     SVar5 == STATS_OFFLINE)) {
+     (SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex), pdVar2 = DVARBOOL_systemlink,
+     SVar4 == STATS_OFFLINE)) {
     if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4216,9 +4294,9 @@ void __cdecl LiveStorage_ReadStatsCmd(void)
         return;
       }
     }
-    bVar3 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)0x0);
+    bVar3 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
     if (bVar3) {
-      LiveStorage_ReadStats(iVar4);
+      LiveStorage_ReadStats(controllerIndex);
     }
   }
   return;
@@ -4227,13 +4305,13 @@ void __cdecl LiveStorage_ReadStatsCmd(void)
 
 // 1413A9920  InitRequiredTask  (qcommon/com_storage.cpp:2935)
 
-void __cdecl InitRequiredTask(RequiredTask *param_1)
+void __cdecl InitRequiredTask(RequiredTask *task)
 
 {
-  param_1->interval = 500;
-  param_1->lastTime = 0;
-  param_1->failures = 0;
-  param_1->backoffs = 0;
+  task->interval = 500;
+  task->lastTime = 0;
+  task->failures = 0;
+  task->backoffs = 0;
   return;
 }
 
@@ -4434,15 +4512,15 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
   int iVar3;
   undefined8 uVar4;
   bool bVar5;
-  ThreadContext TVar6;
-  taskCompleteResults tVar7;
-  void *pvVar8;
-  __time64_t _Var9;
-  int iVar10;
-  bool *pbVar11;
+  ThreadContext threadContext;
+  taskCompleteResults tVar6;
+  void *pvVar7;
+  __time64_t _Var8;
+  int tasknum;
+  bool *pbVar9;
   
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x8738);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x8738);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -4462,8 +4540,8 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -4477,31 +4555,31 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar4 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x8740) = (int)uVar4;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x8740) = (int)uVar4;
   bVar5 = Sys_HasValidCurrentThreadContext();
   if (bVar5) {
-    TVar6 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar6 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  iVar10 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0x32d,(char *)0x0,0);
-  pbVar11 = &storageTasks.tasks[0].active;
+  tasknum = 0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x32d,(char *)0x0,0);
+  pbVar9 = &storageTasks.tasks[0].active;
   do {
-    if (*pbVar11 != false) {
-      iVar3 = *(int *)(pbVar11 + -4);
+    if (*pbVar9 != false) {
+      iVar3 = *(int *)(pbVar9 + -4);
       switch(iVar3) {
       case 1:
-        tVar7 = LiveStorage_MotdFetchComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_MotdFetchComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error getting motd\n");
         }
         break;
@@ -4511,12 +4589,12 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x173,
                              ASSERT_TYPE_ASSERT,"(task->type == TASK_LOGPRESTIGE)","%s");
         }
-        tVar7 = dwRecordEventComplete((overlappedTask *)(pbVar11 + -0x1c));
-        if (tVar7 != TASK_NOTCOMPLETE) {
-          if (tVar7 == TASK_ERROR) {
+        tVar6 = dwRecordEventComplete((overlappedTask *)(pbVar9 + -0x1c));
+        if (tVar6 != TASK_NOTCOMPLETE) {
+          if (tVar6 == TASK_ERROR) {
             Com_PrintWarning(0x10,"Unable to log challenge data\n");
           }
-          TaskManager_ClearTask((overlappedTask *)(pbVar11 + -0x1c));
+          TaskManager_ClearTask((overlappedTask *)(pbVar9 + -0x1c));
         }
         break;
       case 3:
@@ -4525,95 +4603,95 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xcf7,
                              ASSERT_TYPE_ASSERT,"(task->type == TASK_SYNCTIME)","%s");
         }
-        tVar7 = dwGetServerTimeComplete((uint)pbVar11[1],(overlappedTask *)(pbVar11 + -0x1c));
-        if (tVar7 == TASK_COMPLETE) {
-          TaskManager_ClearTask((overlappedTask *)(pbVar11 + -0x1c));
-          _Var9 = _time64((__time64_t *)0x0);
-          s_UTCOffset = bdServerTime.m_timeStamp - (int)_Var9;
+        tVar6 = dwGetServerTimeComplete((uint)pbVar9[1],(overlappedTask *)(pbVar9 + -0x1c));
+        if (tVar6 == TASK_COMPLETE) {
+          TaskManager_ClearTask((overlappedTask *)(pbVar9 + -0x1c));
+          _Var8 = _time64((__time64_t *)0x0);
+          s_UTCOffset = bdServerTime.m_timeStamp - (int)_Var8;
           s_UTCSyncTimeMs = Sys_Milliseconds();
           s_UTCSynced = true;
-          LiveTracker_RecordRecentlyActive((uint)pbVar11[1]);
+          LiveTracker_RecordRecentlyActive((uint)pbVar9[1]);
         }
         else {
-          if (tVar7 == TASK_ERROR) {
-            if (*pbVar11 != false) {
-              TaskManager_ClearTask((overlappedTask *)(pbVar11 + -0x1c));
+          if (tVar6 == TASK_ERROR) {
+            if (*pbVar9 != false) {
+              TaskManager_ClearTask((overlappedTask *)(pbVar9 + -0x1c));
             }
             Com_PrintWarning(0x10,"DW GetServerTime() failed!\n");
           }
-          else if (tVar7 != TASK_ERROR) break;
+          else if (tVar6 != TASK_ERROR) break;
           Com_Printf(0x10,"Error getting server time\n");
         }
         break;
       case 4:
-        tVar7 = LiveStorage_CS_GetListingComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_GetListingComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error getting listing of files\n");
         }
         break;
       case 5:
-        tVar7 = LiveStorage_CS_GetDescriptorsComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_GetDescriptorsComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error getting descriptors\n");
         }
         break;
       case 6:
-        tVar7 = LiveStorage_CS_SearchComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_SearchComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error searching file share\n");
         }
         break;
       case 7:
-        tVar7 = LiveStorage_CS_ReadFileComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_ReadFileComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error reading file\n");
         }
         break;
       case 8:
-        tVar7 = LiveStorage_CS_RemoveFileComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_RemoveFileComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error removing file\n");
         }
         break;
       case 9:
-        tVar7 = LiveStorage_CS_WriteFileComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_WriteFileComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error writing file\n");
         }
         break;
       case 10:
-        tVar7 = LiveStorage_CS_SetTagsComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_SetTagsComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error setting tags\n");
         }
         break;
       case 0xb:
-        tVar7 = LiveStorage_CS_CopyFromOtherUserComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_CopyFromOtherUserComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error copying file from another user\n");
         }
         break;
       case 0xc:
-        tVar7 = LiveStorage_CS_UploadSummaryMetadataComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_UploadSummaryMetadataComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error uploading summary metadata.\n");
         }
         break;
       case 0xd:
-        tVar7 = LiveStorage_CS_DownloadSummaryDataComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_DownloadSummaryDataComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error download summary data.\n");
         }
         break;
       case 0xe:
-        tVar7 = LiveStorage_CS_ListAllPublisherFilesComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_ListAllPublisherFilesComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error listing content server publisher files\n");
         }
         break;
       case 0xf:
-        tVar7 = LiveStorage_CS_ReadPublisherFileComplete(iVar10);
-        if (tVar7 == TASK_ERROR) {
+        tVar6 = LiveStorage_CS_ReadPublisherFileComplete(tasknum);
+        if (tVar6 == TASK_ERROR) {
           Com_Printf(0x10,"Error downloading content server publisher file\n");
         }
         break;
@@ -4627,9 +4705,9 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
                            ASSERT_TYPE_ASSERT,"","Unknown live storage task type %i\n");
       }
     }
-    iVar10 = iVar10 + 1;
-    pbVar11 = pbVar11 + 0x28;
-    if (0x1f < iVar10) {
+    tasknum = tasknum + 1;
+    pbVar9 = pbVar9 + 0x28;
+    if (0x1f < tasknum) {
       Profile_EndInternal((double *)0x0);
       return;
     }
@@ -4641,7 +4719,8 @@ void __cdecl LiveStorage_CheckOngoingSessionTasks(void)
 // global profileNameDvar 14cb32640 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14cb32640 40 1
 
-void __cdecl LiveStorage_GenerateFilename(char *param_1,uint param_2,char *param_3)
+void __cdecl
+LiveStorage_GenerateFilename(char *statsFilenameBuffer,uint statsFilenameBufferSize,char *dirName)
 
 {
   uint uVar1;
@@ -4665,11 +4744,11 @@ void __cdecl LiveStorage_GenerateFilename(char *param_1,uint param_2,char *param
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
-    if (*param_3 == '\0') {
-      Com_sprintf(param_1,(ulonglong)param_2,"iw8_m%08x");
+    if (*dirName == '\0') {
+      Com_sprintf(statsFilenameBuffer,(ulonglong)statsFilenameBufferSize,"iw8_m%08x");
     }
     else {
-      Com_sprintf(param_1,(ulonglong)param_2,"%s%ciw8_m%08x");
+      Com_sprintf(statsFilenameBuffer,(ulonglong)statsFilenameBufferSize,"%s%ciw8_m%08x");
     }
     return;
   }
@@ -4697,23 +4776,23 @@ void __cdecl LiveStorage_ErrorCleanup(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Fence_TimeSyncDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_TimeSyncDependenciesUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
   int iVar2;
   DWServicesAccess *this;
-  overlappedTask *poVar3;
+  overlappedTask *task;
   
-  if ((param_2) && (bVar1 = Live_IsUserSignedInToDemonware(param_1), bVar1)) {
+  if ((value) && (bVar1 = Live_IsUserSignedInToDemonware(controllerIndex), bVar1)) {
     this = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(this,param_1);
+    bVar1 = DWServicesAccess::isReady(this,controllerIndex);
     if ((bVar1) &&
-       ((bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,3,param_1), !bVar1 &&
-        (iVar2 = Sys_Milliseconds(), s_UTCLastAttempt + s_UTCLastInterval <= iVar2)))) {
-      poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,3);
-      dwGetServerTime(param_1,poVar3,&bdServerTime);
-      if ((poVar3->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
+       ((bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,3,controllerIndex), !bVar1
+        && (iVar2 = Sys_Milliseconds(), s_UTCLastAttempt + s_UTCLastInterval <= iVar2)))) {
+      task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,3);
+      dwGetServerTime(controllerIndex,task,&bdServerTime);
+      if ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
         if (s_UTCLastInterval != 0) {
           if (s_UTCLastInterval < 20000) {
             s_UTCLastInterval = s_UTCLastInterval * 5;
@@ -4725,8 +4804,8 @@ void __cdecl Fence_TimeSyncDependenciesUpdated(int param_1,bool param_2)
         s_UTCLastInterval = 500;
         return;
       }
-      if (poVar3->active != false) {
-        TaskManager_ClearTask(poVar3);
+      if (task->active != false) {
+        TaskManager_ClearTask(task);
       }
     }
   }
@@ -4740,24 +4819,24 @@ void __cdecl Fence_TimeSyncDependenciesUpdated(int param_1,bool param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_SyncTime(int param_1)
+void __cdecl LiveStorage_SyncTime(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   DWServicesAccess *this;
-  overlappedTask *poVar3;
+  overlappedTask *task;
   
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   if (bVar1) {
     this = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(this,param_1);
+    bVar1 = DWServicesAccess::isReady(this,controllerIndex);
     if (((bVar1) &&
-        (bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,3,param_1), !bVar1)) &&
-       (iVar2 = Sys_Milliseconds(), s_UTCLastAttempt + s_UTCLastInterval <= iVar2)) {
-      poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,3);
-      dwGetServerTime(param_1,poVar3,&bdServerTime);
-      if ((poVar3->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
+        (bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,3,controllerIndex), !bVar1)
+        ) && (iVar2 = Sys_Milliseconds(), s_UTCLastAttempt + s_UTCLastInterval <= iVar2)) {
+      task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,3);
+      dwGetServerTime(controllerIndex,task,&bdServerTime);
+      if ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
         if (s_UTCLastInterval != 0) {
           if (s_UTCLastInterval < 20000) {
             s_UTCLastInterval = s_UTCLastInterval * 5;
@@ -4769,8 +4848,8 @@ void __cdecl LiveStorage_SyncTime(int param_1)
         s_UTCLastInterval = 500;
         return;
       }
-      if (poVar3->active != false) {
-        TaskManager_ClearTask(poVar3);
+      if (task->active != false) {
+        TaskManager_ClearTask(task);
       }
     }
   }
@@ -4786,41 +4865,41 @@ void __cdecl LiveStorage_SyncTime(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_GetServerTimeComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_GetServerTimeComplete(int slot)
 
 {
-  overlappedTask *poVar1;
-  taskCompleteResults tVar2;
-  __time64_t _Var3;
+  overlappedTask *task;
+  taskCompleteResults tVar1;
+  __time64_t _Var2;
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + slot;
+  if (storageTasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xcf6,
                        ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type != 3) {
+  if (storageTasks.tasks[slot].type != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xcf7,
                        ASSERT_TYPE_ASSERT,"(task->type == TASK_SYNCTIME)","%s");
   }
-  tVar2 = dwGetServerTimeComplete((uint)storageTasks.tasks[param_1].controllerIndex,poVar1);
-  if (tVar2 == TASK_COMPLETE) {
-    TaskManager_ClearTask(poVar1);
-    _Var3 = _time64((__time64_t *)0x0);
-    s_UTCOffset = bdServerTime.m_timeStamp - (int)_Var3;
+  tVar1 = dwGetServerTimeComplete((uint)storageTasks.tasks[slot].controllerIndex,task);
+  if (tVar1 == TASK_COMPLETE) {
+    TaskManager_ClearTask(task);
+    _Var2 = _time64((__time64_t *)0x0);
+    s_UTCOffset = bdServerTime.m_timeStamp - (int)_Var2;
     s_UTCSyncTimeMs = Sys_Milliseconds();
     s_UTCSynced = true;
-    LiveTracker_RecordRecentlyActive((uint)storageTasks.tasks[param_1].controllerIndex);
+    LiveTracker_RecordRecentlyActive((uint)storageTasks.tasks[slot].controllerIndex);
   }
-  else if (tVar2 == TASK_ERROR) {
-    if (storageTasks.tasks[param_1].active != false) {
-      TaskManager_ClearTask(poVar1);
+  else if (tVar1 == TASK_ERROR) {
+    if (storageTasks.tasks[slot].active != false) {
+      TaskManager_ClearTask(task);
     }
     Com_PrintWarning(0x10,"DW GetServerTime() failed!\n");
     return TASK_ERROR;
   }
-  return tVar2;
+  return tVar1;
 }
 
 
@@ -4880,21 +4959,22 @@ bool __cdecl LiveStorage_IsTimeSynced(void)
 
 // 1413A9460  Fence_PlaylistsDependenciesUpdated  (qcommon/com_storage.cpp:3377)
 
-void __cdecl Fence_PlaylistsDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_PlaylistsDependenciesUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
   
-  if (param_2) {
-    bVar1 = Live_IsConnectedToDemonware(param_1);
+  if (value) {
+    bVar1 = Live_IsConnectedToDemonware(controllerIndex);
     if (bVar1) {
-      bVar1 = LiveStorage_FetchPlaylists(param_1);
+      bVar1 = LiveStorage_FetchPlaylists(controllerIndex);
       if (bVar1) {
-        s_fencePlaylistsStatusCode[param_1] = REQUEST_FROM_FENCE_DEPENDENCY_PASSING_SUCCESSFUL;
-        s_fencePlaylistsErrorCode[param_1] = NONE;
+        s_fencePlaylistsStatusCode[controllerIndex] =
+             REQUEST_FROM_FENCE_DEPENDENCY_PASSING_SUCCESSFUL;
+        s_fencePlaylistsErrorCode[controllerIndex] = NONE;
         return;
       }
-      s_fencePlaylistsStatusCode[param_1] = REQUEST_FROM_FENCE_DEPENDENCY_PASSING_FAILED;
+      s_fencePlaylistsStatusCode[controllerIndex] = REQUEST_FROM_FENCE_DEPENDENCY_PASSING_FAILED;
     }
   }
   return;
@@ -4911,17 +4991,17 @@ void __cdecl Fence_PlaylistsDependenciesUpdated(int param_1,bool param_2)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Fence_FilteredPlaylistsDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_FilteredPlaylistsDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  uint uVar1;
+  uint val;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  scrContext_t *psVar6;
-  uint uVar7;
-  uint *puVar8;
+  LocalClientNum_t clientNum;
+  int iVar3;
+  scrContext_t *scrContext;
+  uint category;
+  uint *puVar4;
   uint auStackX_10 [2];
   uint auStackX_18 [2];
   ulong64 uStackX_20;
@@ -4932,31 +5012,31 @@ void __cdecl Fence_FilteredPlaylistsDependenciesUpdated(int param_1,bool param_2
   DDLContext DStack_a0;
   DDLContext DStack_70;
   
-  if (!param_2) {
+  if (!value) {
     return;
   }
-  bVar2 = Live_UserIsGuest(param_1);
-  if (!bVar2) {
-    LVar4 = CL_Mgr_GetClientFromController(param_1);
-    bVar2 = LiveStorage_DoWeHaveStatsForSource(param_1,STATS_ONLINE);
-    if (!bVar2) {
+  bVar1 = Live_UserIsGuest(controllerIndex);
+  if (!bVar1) {
+    clientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_playlists.cpp",0xe4f,
                          ASSERT_TYPE_ASSERT,"",
                          "Trying to update playlist filters without a player stats.");
     }
-    puVar8 = &categories[0].crc32;
-    bVar2 = false;
-    uVar7 = 0;
+    puVar4 = &categories[0].crc32;
+    bVar1 = false;
+    category = 0;
     do {
-      if ((puVar8[-0x24] & 0x1c) != 0) {
+      if ((puVar4[-0x24] & 0x1c) != 0) {
         auStack_c0[0] = false;
         auStack_c0._4_4_ = 0;
         auStack_c0._8_4_ = -1;
         auStack_c0._16_16_ = (undefined1  [16])0x0;
-        bVar3 = Playlist_GetFiltersCRC32ForCategory
-                          (LVar4,&DStack_70,(DDLState *)auStack_c0,uVar7,auStackX_10);
-        if ((bVar3) && (uVar1 = *puVar8, auStackX_10[0] != uVar1)) {
+        bVar2 = Playlist_GetFiltersCRC32ForCategory
+                          (clientNum,&DStack_70,(DDLState *)auStack_c0,category,auStackX_10);
+        if ((bVar2) && (val = *puVar4, auStackX_10[0] != val)) {
           auStack_100[0] = false;
           auStack_100._4_4_ = 0;
           auStack_100._8_4_ = -1;
@@ -4965,10 +5045,10 @@ void __cdecl Fence_FilteredPlaylistsDependenciesUpdated(int param_1,bool param_2
           auStack_e0._4_4_ = 0;
           auStack_e0._8_4_ = -1;
           auStack_e0._16_16_ = (undefined1  [16])0x0;
-          bVar2 = Playlist_GetFiltersForCategory
-                            (LVar4,&DStack_a0,(DDLState *)auStack_100,uVar7,&uStackX_20,
+          bVar1 = Playlist_GetFiltersForCategory
+                            (clientNum,&DStack_a0,(DDLState *)auStack_100,category,&uStackX_20,
                              (DDLState *)auStack_e0,&uStack_108);
-          if (bVar2) {
+          if (bVar1) {
             if (uStackX_20 == 0) {
               DDL_SetUInt64((DDLState *)auStack_100,&DStack_a0,0xffffffffffffffff);
             }
@@ -4976,31 +5056,32 @@ void __cdecl Fence_FilteredPlaylistsDependenciesUpdated(int param_1,bool param_2
               DDL_SetUInt64((DDLState *)auStack_e0,&DStack_a0,0xffffffffffffffff);
             }
           }
-          bVar2 = Playlist_GetFiltersCRC32ForCategory
-                            (LVar4,&DStack_a0,(DDLState *)auStack_100,uVar7,auStackX_18);
-          if (bVar2) {
-            DDL_SetInt((DDLState *)auStack_100,&DStack_a0,uVar1);
+          bVar1 = Playlist_GetFiltersCRC32ForCategory
+                            (clientNum,&DStack_a0,(DDLState *)auStack_100,category,auStackX_18);
+          if (bVar1) {
+            DDL_SetInt((DDLState *)auStack_100,&DStack_a0,val);
           }
-          bVar2 = true;
+          bVar1 = true;
         }
       }
-      uVar7 = uVar7 + 1;
-      puVar8 = puVar8 + 0x102;
-    } while ((int)uVar7 < 0x1a);
-    if (bVar2) {
-      if (s_cmd_textArray + (int)LVar4 == (CmdText *)0x0) {
+      category = category + 1;
+      puVar4 = puVar4 + 0x102;
+    } while ((int)category < 0x1a);
+    if (bVar1) {
+      if (s_cmd_textArray + (int)clientNum == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                            ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
       }
       Sys_EnterCriticalSection(CRITSECT_CBUF);
-      iVar5 = strlen_noncrt("uploadStats\n");
-      if (s_cmd_textArray[(int)LVar4].cmdsize + iVar5 < s_cmd_textArray[(int)LVar4].maxsize) {
-        memcpy_noncrt(s_cmd_textArray[(int)LVar4].data + s_cmd_textArray[(int)LVar4].cmdsize,
-                      "uploadStats\n",(longlong)(iVar5 + 1));
-        s_cmd_textArray[(int)LVar4].cmdsize = s_cmd_textArray[(int)LVar4].cmdsize + iVar5;
-        psVar6 = ScriptContext_Server();
-        Scr_MonitorCommand(psVar6,"uploadStats\n");
+      iVar3 = strlen_noncrt("uploadStats\n");
+      if (s_cmd_textArray[(int)clientNum].cmdsize + iVar3 < s_cmd_textArray[(int)clientNum].maxsize)
+      {
+        memcpy_noncrt(s_cmd_textArray[(int)clientNum].data + s_cmd_textArray[(int)clientNum].cmdsize
+                      ,"uploadStats\n",(longlong)(iVar3 + 1));
+        s_cmd_textArray[(int)clientNum].cmdsize = s_cmd_textArray[(int)clientNum].cmdsize + iVar3;
+        scrContext = ScriptContext_Server();
+        Scr_MonitorCommand(scrContext,"uploadStats\n");
       }
       else {
         Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -5032,10 +5113,11 @@ bool __cdecl LiveStorage_DoWeHavePlaylists(void)
 
 // 1413AD0C0  LiveStorage_GetPlaylistsFenceFullStatusCode  (qcommon/com_storage.cpp:3414)
 
-int __cdecl LiveStorage_GetPlaylistsFenceFullStatusCode(int param_1)
+int __cdecl LiveStorage_GetPlaylistsFenceFullStatusCode(int controllerIndex)
 
 {
-  return s_fencePlaylistsStatusCode[param_1] * 100 + s_fencePlaylistsErrorCode[param_1];
+  return s_fencePlaylistsStatusCode[controllerIndex] * 100 +
+         s_fencePlaylistsErrorCode[controllerIndex];
 }
 
 
@@ -5063,7 +5145,7 @@ bool __cdecl LiveStorage_ArePlaylistUpdatesPaused(void)
 
 // 1413A9150  DecompressIntoBuffer  (qcommon/com_storage.cpp:3458)
 
-int __cdecl DecompressIntoBuffer(void *param_1,int param_2,void *param_3,int param_4)
+int __cdecl DecompressIntoBuffer(void *dest,int dest_size,void *src,int src_len)
 
 {
   int iVar1;
@@ -5083,8 +5165,8 @@ int __cdecl DecompressIntoBuffer(void *param_1,int param_2,void *param_3,int par
   local_68._60_8_ = 0;
   local_68._68_8_ = 0;
   local_68._76_4_ = 0;
-  local_68.next_in = param_3;
-  local_68.avail_in = param_4;
+  local_68.next_in = src;
+  local_68.avail_in = src_len;
   memset(local_80.m_ptr,0,0x20000);
   DB_Zip_InitThreadMemory(&local_68,local_80.m_ptr,0x20000);
   iVar1 = db_inflateInit_(&local_68,"1.1.4",0x50);
@@ -5095,22 +5177,22 @@ int __cdecl DecompressIntoBuffer(void *param_1,int param_2,void *param_3,int par
                        "((db_inflateInit_((&memStream), \"1.1.4\", sizeof(db_z_stream))) == (0))",
                        "%s");
   }
-  local_68.avail_out = param_2;
-  local_68.next_out = param_1;
+  local_68.avail_out = dest_size;
+  local_68.next_out = dest;
   iVar1 = db_inflate(&local_68,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xd93,
                        ASSERT_TYPE_ASSERT,"((db_inflate( &memStream, 2 )) == (1))","%s");
   }
-  iVar1 = truncate_cast<int,__int64>((longlong)local_68.next_out - (longlong)param_1);
-  if ((longlong)local_68.next_in - (longlong)param_3 != (longlong)param_4) {
+  iVar1 = truncate_cast<int,__int64>((longlong)local_68.next_out - (longlong)dest);
+  if ((longlong)local_68.next_in - (longlong)src != (longlong)src_len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xd97,
                        ASSERT_TYPE_ASSERT,
                        "((char *)memStream.next_in - (const char*)src == src_len)","%s");
   }
-  if (param_2 < iVar1) {
+  if (dest_size < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xd98,
                        ASSERT_TYPE_ASSERT,"(dest_len <= dest_size)","%s");
@@ -5134,22 +5216,22 @@ int __cdecl DecompressIntoBuffer(void *param_1,int param_2,void *param_3,int par
 
 // 1413B3620  LoadCompressedPlaylistFromBuffer  (qcommon/com_storage.cpp:3500)
 
-bool __cdecl LoadCompressedPlaylistFromBuffer(void *param_1,int param_2)
+bool __cdecl LoadCompressedPlaylistFromBuffer(void *src,int src_len)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (src == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (0xa000 < param_2) {
+  if (0xa000 < src_len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xdae,
                        ASSERT_TYPE_ASSERT,"( src_len ) <= ( ( 40 * 1024 ) )","%s <= %s\n\t%i, %i");
   }
-  memcpy(s_playlistAggrBuffer,param_1,(longlong)param_2);
+  memcpy(s_playlistAggrBuffer,src,(longlong)src_len);
   memset(s_playlistBuffer,0,0x64000);
-  DecompressIntoBuffer(s_playlistBuffer,0x64000,s_playlistAggrBuffer,param_2);
+  DecompressIntoBuffer(s_playlistBuffer,0x64000,s_playlistAggrBuffer,src_len);
   Playlist_ParsePlaylists((char *)s_playlistBuffer);
   return true;
 }
@@ -5161,7 +5243,7 @@ bool __cdecl LoadCompressedPlaylistFromBuffer(void *param_1,int param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl GetRecipeFromPackedPlaylist(char *param_1,void *param_2,int param_3)
+int __cdecl GetRecipeFromPackedPlaylist(char *gametype,void *dest,int dest_size)
 
 {
   byte bVar1;
@@ -5169,11 +5251,11 @@ int __cdecl GetRecipeFromPackedPlaylist(char *param_1,void *param_2,int param_3)
   bool bVar3;
   uint uVar4;
   int iVar5;
-  ulong64 uVar6;
-  uint uVar7;
-  byte *pbVar8;
-  uint uVar9;
-  longlong lVar10;
+  ulong64 val;
+  uint uVar6;
+  byte *pbVar7;
+  uint index;
+  longlong lVar8;
   undefined1 auStackY_10e8 [32];
   bdJSONDeserializer local_10b8;
   bdJSONDeserializer local_1098;
@@ -5191,55 +5273,55 @@ int __cdecl GetRecipeFromPackedPlaylist(char *param_1,void *param_2,int param_3)
   bdJSONDeserializer::parse(&local_1070,(char *)s_playlistBuffer);
   bVar3 = bdJSONDeserializer::getArray(&local_1070,"gametypes",&local_1098);
   iVar5 = 0;
-  if ((bVar3) && (uVar9 = 0, iVar5 = 0, local_1098.m_count != 0)) {
+  if ((bVar3) && (index = 0, iVar5 = 0, local_1098.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_10b8);
-      bdJSONDeserializer::getElementByIndex(&local_1098,uVar9,&local_10b8);
+      bdJSONDeserializer::getElementByIndex(&local_1098,index,&local_10b8);
       bVar3 = bdJSONDeserializer::hasKey(&local_10b8,"gametype");
       if (bVar3) {
         bdJSONDeserializer::getString(&local_10b8,"gametype",(char *)local_1048,0x1000);
-        pbVar8 = local_1048;
-        if (param_1 == (char *)0x0) {
+        pbVar7 = local_1048;
+        if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar10 = 0x7fffffff;
+        lVar8 = 0x7fffffff;
         do {
-          bVar1 = pbVar8[(longlong)param_1 - (longlong)local_1048];
+          bVar1 = pbVar7[(longlong)gametype - (longlong)local_1048];
           uVar4 = (uint)bVar1;
-          bVar2 = *pbVar8;
-          pbVar8 = pbVar8 + 1;
-          if (lVar10 == 0) break;
+          bVar2 = *pbVar7;
+          pbVar7 = pbVar7 + 1;
+          if (lVar8 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
             uVar4 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
               uVar4 = (uint)bVar1;
             }
-            uVar7 = bVar2 + 0x20;
+            uVar6 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar7 = (uint)bVar2;
+              uVar6 = (uint)bVar2;
             }
-            if (uVar4 != uVar7) goto LAB_1413a97ff;
+            if (uVar4 != uVar6) goto LAB_1413a97ff;
           }
-          lVar10 = lVar10 + -1;
+          lVar8 = lVar8 + -1;
         } while (uVar4 != 0);
         bVar3 = bdJSONDeserializer::hasKey(&local_10b8,"recipe");
         if (bVar3) {
-          bdJSONDeserializer::getString(&local_10b8,"recipe",param_2,param_3);
-          uVar6 = 0xffffffffffffffff;
+          bdJSONDeserializer::getString(&local_10b8,"recipe",dest,dest_size);
+          val = 0xffffffffffffffff;
           do {
-            uVar6 = uVar6 + 1;
-          } while (*(char *)(uVar6 + (longlong)param_2) != '\0');
-          iVar5 = truncate_cast<int,unsigned___int64>(uVar6);
+            val = val + 1;
+          } while (*(char *)(val + (longlong)dest) != '\0');
+          iVar5 = truncate_cast<int,unsigned___int64>(val);
           bdJSONDeserializer::~bdJSONDeserializer(&local_10b8);
           break;
         }
       }
 LAB_1413a97ff:
       bdJSONDeserializer::~bdJSONDeserializer(&local_10b8);
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < local_1098.m_count);
+      index = index + 1;
+    } while (index < local_1098.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_1098);
   bdJSONDeserializer::~bdJSONDeserializer(&local_1070);
@@ -5253,48 +5335,48 @@ LAB_1413a97ff:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnPlaylistDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnPlaylistDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
   bdObjectStoreErrorWrappedObject *this;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xde3,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xde4,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     this = bdObjectStoreGetPublisherObjectsResponse::getObjectList(&s_getPublisherObjectsResponse);
     bVar1 = bdObjectStoreErrorWrappedObject::hasError(this);
     if (bVar1) {
-      s_fencePlaylistsErrorCode[param_1->controllerIndex] = DOWNLOAD_SUCCEEDED_WITH_FILE_ERRORS;
+      s_fencePlaylistsErrorCode[storageTask->controllerIndex] = DOWNLOAD_SUCCEEDED_WITH_FILE_ERRORS;
       Com_Printf(0x19,"Playlists download succeeded, but file had errors.\n");
     }
     else {
       Com_Printf(0x19,"Playlists download successful.\n");
       s_unpackPlaylist = true;
-      s_fencePlaylistsErrorCode[param_1->controllerIndex] = NONE;
+      s_fencePlaylistsErrorCode[storageTask->controllerIndex] = NONE;
     }
   }
   else {
-    s_fencePlaylistsErrorCode[param_1->controllerIndex] = DOWNLOAD_FAILED;
+    s_fencePlaylistsErrorCode[storageTask->controllerIndex] = DOWNLOAD_FAILED;
     Com_Printf(0x19,"Playlists download failed.\n");
   }
   s_gettingPlaylists = false;
-  s_fencePlaylistsStatusCode[param_1->controllerIndex] = DOWNLOAD_TASK_COMPLETE;
-  if (param_1->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+  s_fencePlaylistsStatusCode[storageTask->controllerIndex] = DOWNLOAD_TASK_COMPLETE;
+  if (storageTask->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xd72,
                        ASSERT_TYPE_ASSERT,"(storageTask->getPublisherStorageResponse)","%s");
   }
-  param_1->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
+  storageTask->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
   return;
 }
 
@@ -5311,7 +5393,7 @@ void __cdecl OnPlaylistDownloadComplete(OnlineStorageTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnPlaylistDownloadMetadatasComplete(OnlineStorageTask *param_1)
+void __cdecl OnPlaylistDownloadMetadatasComplete(OnlineStorageTask *storageTask)
 
 {
   char cVar1;
@@ -5327,18 +5409,18 @@ void __cdecl OnPlaylistDownloadMetadatasComplete(OnlineStorageTask *param_1)
   longlong lVar9;
   bool bVar10;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe03,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe04,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     Com_Printf(0x19,"Playlists info download successful.\n");
     pcVar4 = Playlist_GetName();
     this = bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex
@@ -5389,14 +5471,14 @@ void __cdecl OnPlaylistDownloadMetadatasComplete(OnlineStorageTask *param_1)
     Com_Printf(0x19,"Playlists info download failed.\n");
   }
   g_bFetchingPlaylistInfo = false;
-  if (param_1->getPublisherStorageMetadatasResponse ==
+  if (storageTask->getPublisherStorageMetadatasResponse ==
       (bdObjectStoreGetPublisherObjectMetadatasResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xd7a,
                        ASSERT_TYPE_ASSERT,"(storageTask->getPublisherStorageMetadatasResponse)","%s"
                       );
   }
-  param_1->getPublisherStorageMetadatasResponse =
+  storageTask->getPublisherStorageMetadatasResponse =
        (bdObjectStoreGetPublisherObjectMetadatasResponse *)0x0;
   return;
 }
@@ -5418,7 +5500,7 @@ void __cdecl OnPlaylistDownloadMetadatasComplete(OnlineStorageTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveStorage_FetchPlaylists(int param_1)
+bool __cdecl LiveStorage_FetchPlaylists(int controllerIndex)
 
 {
   bool bVar1;
@@ -5426,9 +5508,9 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
   DWOnlineStatus DVar3;
   int iVar4;
   PublisherVariableManager *this;
-  char *pcVar5;
-  XUID XVar6;
-  OnlineStorage *pOVar7;
+  char *src;
+  XUID xuid;
+  OnlineStorage *pOVar5;
   undefined1 auStackY_14d8 [32];
   OnlineStorageTask local_1498;
   bdObjectStoreObject local_de8;
@@ -5439,24 +5521,24 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
   local_28 = __security_cookie ^ (ulonglong)auStackY_14d8;
   if (((live_test_onlinedataoff->current).color[0] & 4) == 0) {
     if (s_gettingPlaylists) {
-      s_fencePlaylistsErrorCode[param_1] = DOWNLOAD_REQUEST_ALREADY_FETCHING_PLAYLISTS;
+      s_fencePlaylistsErrorCode[controllerIndex] = DOWNLOAD_REQUEST_ALREADY_FETCHING_PLAYLISTS;
       return false;
     }
     if ((g_playlistsFetched) && ((s_pausedFetchingPlaylists || (!s_playlistOutOfDate)))) {
-      s_fencePlaylistsErrorCode[param_1] = DOWNLOAD_REQUEST_NOT_WAITING_ON_PLAYLIST;
+      s_fencePlaylistsErrorCode[controllerIndex] = DOWNLOAD_REQUEST_NOT_WAITING_ON_PLAYLIST;
       return false;
     }
     if (s_unpackPlaylist) {
-      s_fencePlaylistsErrorCode[param_1] = DOWNLOAD_REQUEST_UNPACK_PENDING;
+      s_fencePlaylistsErrorCode[controllerIndex] = DOWNLOAD_REQUEST_UNPACK_PENDING;
       return false;
     }
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe46,
                          ASSERT_TYPE_ASSERT,"(Live_IsUserSignedInToLive( controllerIndex ))","%s");
     }
-    DVar3 = dwGetLogOnStatus(param_1);
+    DVar3 = dwGetLogOnStatus(controllerIndex);
     if (DVar3 != DW_LIVE_CONNECTED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe47,
@@ -5486,7 +5568,7 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
       local_1498.priority = DOWNLOAD_PLAYLIST;
       local_1498.onTaskCompleteCallback = OnPlaylistDownloadComplete;
       g_LastFetchPlaylistAttemptTime = iVar4;
-      local_1498.controllerIndex = param_1;
+      local_1498.controllerIndex = controllerIndex;
       bdObjectStoreGetPublisherObjectsResponse::reset(&s_getPublisherObjectsResponse);
       local_1498.getPublisherStorageResponse = &s_getPublisherObjectsResponse;
       if (local_1498.fileEntryCount != 0) {
@@ -5494,12 +5576,12 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe74,
                            ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 1)","%s");
       }
-      pcVar5 = Playlist_GetName();
-      Core_strcpy_truncate(local_1498.fileEntries[local_1498.fileEntryCount].fileName,0x40,pcVar5);
-      XVar6 = XUID::NullXUID();
-      XUID::operator=(&local_1498.fileEntries[local_1498.fileEntryCount].xuid,(XUID *)XVar6.m_id);
-      pOVar7 = OnlineStorage::GetInstance();
-      OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+      src = Playlist_GetName();
+      Core_strcpy_truncate(local_1498.fileEntries[local_1498.fileEntryCount].fileName,0x40,src);
+      xuid = XUID::NullXUID();
+      XUID::operator=(&local_1498.fileEntries[local_1498.fileEntryCount].xuid,(XUID *)xuid.m_id);
+      pOVar5 = OnlineStorage::GetInstance();
+      OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
       local_1498.fileEntries[local_1498.fileEntryCount].platform = OVar2;
       bdObjectStoreObject::bdObjectStoreObject(&local_de8,s_playlistAggrBuffer,0xa000);
       bdObjectStoreErrorWrappedObject::setObject
@@ -5513,14 +5595,15 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
       bdObjectStoreGetPublisherObjectsResponse::setObjectList
                 (local_1498.getPublisherStorageResponse,s_responseObjects,local_1498.fileEntryCount)
       ;
-      pOVar7 = OnlineStorage::GetInstance();
-      bVar1 = OnlineStorage::EnqueueTask(pOVar7,&local_1498);
+      pOVar5 = OnlineStorage::GetInstance();
+      bVar1 = OnlineStorage::EnqueueTask(pOVar5,&local_1498);
       if (bVar1) {
         s_gettingPlaylists = true;
         TaskCreateRequest::~TaskCreateRequest(&local_1498.taskCreateRequest);
         return true;
       }
-      s_fencePlaylistsErrorCode[param_1] = DOWNLOAD_REQUEST_COULD_ENQUEUE_ONLINE_STORAGE_TASK;
+      s_fencePlaylistsErrorCode[controllerIndex] =
+           DOWNLOAD_REQUEST_COULD_ENQUEUE_ONLINE_STORAGE_TASK;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xe8c,
                          ASSERT_TYPE_ASSERT,"",
@@ -5528,7 +5611,7 @@ bool __cdecl LiveStorage_FetchPlaylists(int param_1)
     }
   }
   else {
-    s_fencePlaylistsErrorCode[param_1] = DOWNLOAD_REQUEST_PLAYLIST_TURNED_OFF_ON_DVAR;
+    s_fencePlaylistsErrorCode[controllerIndex] = DOWNLOAD_REQUEST_PLAYLIST_TURNED_OFF_ON_DVAR;
   }
   return false;
 }
@@ -5620,20 +5703,20 @@ uchar * __cdecl Playlist_GetPlaylistBuffer(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_UpdatePlaylistFileInfo(int param_1)
+void __cdecl LiveStorage_UpdatePlaylistFileInfo(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   DWServicesAccess *this;
-  char *pcVar3;
+  char *fileName;
   
   this = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(this,param_1);
+  bVar1 = DWServicesAccess::isReady(this,controllerIndex);
   if ((((bVar1) && (g_playlistsFetched != false)) && (g_bFetchingPlaylistInfo == false)) &&
-     ((pcVar3 = Playlist_GetName(), s_time_to_check != -1 &&
+     ((fileName = Playlist_GetName(), s_time_to_check != -1 &&
       (iVar2 = Sys_Milliseconds(), s_time_to_check - iVar2 < 0)))) {
-    LiveStorage_GetPublisherStorageFileInfo(param_1,pcVar3);
+    LiveStorage_GetPublisherStorageFileInfo(controllerIndex,fileName);
     if (0 < (playListUpdateCheckMinutes->current).integer) {
       iVar2 = Sys_Milliseconds();
       s_time_to_check = iVar2 + (playListUpdateCheckMinutes->current).integer * 60000;
@@ -5654,15 +5737,15 @@ void __cdecl LiveStorage_UpdatePlaylistFileInfo(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
+bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int controllerIndex,char *fileName)
 
 {
   OnlineStoragePlatform OVar1;
   bool bVar2;
-  XUID XVar3;
-  OnlineStorage *pOVar4;
+  XUID xuid;
+  OnlineStorage *pOVar3;
   OnlineStorageTaskFileEntry *this;
-  longlong lVar5;
+  longlong lVar4;
   undefined1 auStackY_14e8 [32];
   OnlineStorageTask local_14a8;
   bdObjectStoreObject local_df8;
@@ -5684,12 +5767,12 @@ bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
   local_14a8.taskCreateRequest.m_cancelTaskOnSignoutEvent = true;
   local_14a8.taskCreateRequest.m_timeoutInSeconds = 0;
   this = local_14a8.fileEntries;
-  lVar5 = 0x10;
+  lVar4 = 0x10;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this);
     this = this + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   if (g_bFetchingPlaylistInfo == false) {
     memset(&local_14a8,0,0x6b0);
     local_14a8.fileEntryCount = 0;
@@ -5697,7 +5780,7 @@ bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
     local_14a8.destination = PUBLISHER_STORAGE;
     local_14a8.priority = GET_PLAYLIST_INFO;
     local_14a8.onTaskCompleteCallback = OnPlaylistDownloadMetadatasComplete;
-    local_14a8.controllerIndex = param_1;
+    local_14a8.controllerIndex = controllerIndex;
     bdObjectStoreGetPublisherObjectMetadatasResponse::reset(&s_getPublisherObjectMetadatasResponse);
     local_14a8.getPublisherStorageMetadatasResponse = &s_getPublisherObjectMetadatasResponse;
     if (local_14a8.fileEntryCount != 0) {
@@ -5705,11 +5788,11 @@ bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xf0b,
                          ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 1)","%s");
     }
-    Core_strcpy_truncate(local_14a8.fileEntries[0].fileName,0x40,param_2);
-    XVar3 = XUID::NullXUID();
-    XUID::operator=(&local_14a8.fileEntries[local_14a8.fileEntryCount].xuid,(XUID *)XVar3.m_id);
-    pOVar4 = OnlineStorage::GetInstance();
-    OVar1 = OnlineStorage::GetCurrentPlatform(pOVar4);
+    Core_strcpy_truncate(local_14a8.fileEntries[0].fileName,0x40,fileName);
+    xuid = XUID::NullXUID();
+    XUID::operator=(&local_14a8.fileEntries[local_14a8.fileEntryCount].xuid,(XUID *)xuid.m_id);
+    pOVar3 = OnlineStorage::GetInstance();
+    OVar1 = OnlineStorage::GetCurrentPlatform(pOVar3);
     local_14a8.fileEntries[local_14a8.fileEntryCount].platform = OVar1;
     bdObjectStoreObject::bdObjectStoreObject(&local_df8,(uchar *)0x0,0);
     local_14a8.fileEntryCount = local_14a8.fileEntryCount + 1;
@@ -5728,8 +5811,8 @@ bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
     bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList
               (local_14a8.getPublisherStorageMetadatasResponse,s_responseObjectMetadatas,
                local_14a8.fileEntryCount);
-    pOVar4 = OnlineStorage::GetInstance();
-    bVar2 = OnlineStorage::EnqueueTask(pOVar4,&local_14a8);
+    pOVar3 = OnlineStorage::GetInstance();
+    bVar2 = OnlineStorage::EnqueueTask(pOVar3,&local_14a8);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xf20,
@@ -5760,7 +5843,7 @@ bool __cdecl LiveStorage_GetPublisherStorageFileInfo(int param_1,char *param_2)
 // ptradd PTRSUB 14cdc9d88 40 1
 // ptradd PTRSUB 14cdc9d88 40 1
 
-void __cdecl LiveStorage_UnpackPlaylist(int param_1)
+void __cdecl LiveStorage_UnpackPlaylist(int controllerIndex)
 
 {
   char cVar1;
@@ -5780,7 +5863,7 @@ void __cdecl LiveStorage_UnpackPlaylist(int param_1)
     uVar4 = bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
                       (&s_getPublisherObjectsResponse);
     if (uVar4 == 0) {
-      s_fencePlaylistsErrorCode[param_1] = UNPACK_FAILED_ZERO_OBJECT_SIZE;
+      s_fencePlaylistsErrorCode[controllerIndex] = UNPACK_FAILED_ZERO_OBJECT_SIZE;
       return;
     }
     uVar4 = bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
@@ -5829,7 +5912,7 @@ void __cdecl LiveStorage_UnpackPlaylist(int param_1)
       s_time_to_check = iVar5 + (playListUpdateCheckMinutes->current).integer * 60000;
     }
     if ((int)uVar10 == 0) {
-      s_fencePlaylistsErrorCode[param_1] = UNPACK_FAILED_ZERO_AGGR_SIZE;
+      s_fencePlaylistsErrorCode[controllerIndex] = UNPACK_FAILED_ZERO_AGGR_SIZE;
     }
     else {
       memset(s_playlistBuffer,0,0x64000);
@@ -5849,8 +5932,8 @@ void __cdecl LiveStorage_UnpackPlaylist(int param_1)
                          (&s_getPublisherObjectsResponse,0);
       pbVar8 = bdObjectStoreObject::getMetadata(pbVar7);
       s_playlistCreatedTime = bdObjectStoreMetadata::getCreated(pbVar8);
-      s_fencePlaylistsErrorCode[param_1] = NONE;
-      s_fencePlaylistsStatusCode[param_1] = READY;
+      s_fencePlaylistsErrorCode[controllerIndex] = NONE;
+      s_fencePlaylistsStatusCode[controllerIndex] = READY;
     }
   }
   return;
@@ -5878,7 +5961,7 @@ void __cdecl Live_CheckPlaylistVersionUpdate(void)
   int iVar3;
   int iVar4;
   DWServicesAccess *this;
-  char *pcVar5;
+  char *fileName;
   
   bVar2 = Com_FrontEnd_IsInFrontEnd();
   pdVar1 = DVARBOOL_test_playlist_update;
@@ -5906,9 +5989,9 @@ void __cdecl Live_CheckPlaylistVersionUpdate(void)
     this = DWServicesAccess::GetInstance();
     bVar2 = DWServicesAccess::isReady(this,iVar3);
     if ((((bVar2) && (g_playlistsFetched != false)) && (g_bFetchingPlaylistInfo == false)) &&
-       ((pcVar5 = Playlist_GetName(), s_time_to_check != -1 &&
+       ((fileName = Playlist_GetName(), s_time_to_check != -1 &&
         (iVar4 = Sys_Milliseconds(), s_time_to_check - iVar4 < 0)))) {
-      LiveStorage_GetPublisherStorageFileInfo(iVar3,pcVar5);
+      LiveStorage_GetPublisherStorageFileInfo(iVar3,fileName);
       if ((playListUpdateCheckMinutes->current).integer < 1) {
         s_time_to_check = -1;
         return;
@@ -5938,7 +6021,7 @@ void __cdecl Live_CheckPlaylistVersionUpdate(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_PlaylistFrame(int param_1)
+void __cdecl LiveStorage_PlaylistFrame(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -5946,12 +6029,12 @@ void __cdecl LiveStorage_PlaylistFrame(int param_1)
   int iVar3;
   int iVar4;
   DWServicesAccess *this;
-  char *pcVar5;
-  char cVar6;
+  char *fileName;
+  char cVar5;
   
   bVar2 = OnlineTournament_IsInTournament();
   if (!bVar2) {
-    LiveStorage_UnpackPlaylist(param_1);
+    LiveStorage_UnpackPlaylist(controllerIndex);
     bVar2 = Com_FrontEnd_IsInFrontEnd();
     pdVar1 = DVARBOOL_test_playlist_update;
     if (bVar2) {
@@ -5975,9 +6058,9 @@ void __cdecl LiveStorage_PlaylistFrame(int param_1)
           this = DWServicesAccess::GetInstance();
           bVar2 = DWServicesAccess::isReady(this,iVar3);
           if ((((bVar2) && (g_playlistsFetched != false)) && (g_bFetchingPlaylistInfo == false)) &&
-             ((pcVar5 = Playlist_GetName(), s_time_to_check != -1 &&
+             ((fileName = Playlist_GetName(), s_time_to_check != -1 &&
               (iVar4 = Sys_Milliseconds(), s_time_to_check - iVar4 < 0)))) {
-            LiveStorage_GetPublisherStorageFileInfo(iVar3,pcVar5);
+            LiveStorage_GetPublisherStorageFileInfo(iVar3,fileName);
             if ((playListUpdateCheckMinutes->current).integer < 1) {
               s_time_to_check = -1;
             }
@@ -5995,23 +6078,23 @@ void __cdecl LiveStorage_PlaylistFrame(int param_1)
     }
     pdVar1 = DVARBOOL_playlist_update_wait_on_dependencies;
     if (DVARBOOL_playlist_update_wait_on_dependencies == (dvar_t *)0x0) {
-      cVar6 = '\0';
+      cVar5 = '\0';
     }
     else {
       Dvar_CheckFrontendServerThread(DVARBOOL_playlist_update_wait_on_dependencies);
-      cVar6 = (pdVar1->current).enabled;
+      cVar5 = (pdVar1->current).enabled;
     }
     if ((((((live_test_onlinedataoff->current).color[0] & 4) == 0) && (g_playlistsFetched != false))
         && ((s_pausedFetchingPlaylists == false && (s_playlistOutOfDate != false)))) &&
-       ((cVar6 == '\0' || (bVar2 = FenceManager_AreDependenciesMet(param_1,FENCE_PLAYLISTS), bVar2))
-       )) {
-      bVar2 = LiveStorage_FetchPlaylists(param_1);
+       ((cVar5 == '\0' ||
+        (bVar2 = FenceManager_AreDependenciesMet(controllerIndex,FENCE_PLAYLISTS), bVar2)))) {
+      bVar2 = LiveStorage_FetchPlaylists(controllerIndex);
       if (bVar2) {
-        s_fencePlaylistsStatusCode[param_1] = REQUEST_FROM_FRAME_SUCCESSFUL;
-        s_fencePlaylistsErrorCode[param_1] = NONE;
+        s_fencePlaylistsStatusCode[controllerIndex] = REQUEST_FROM_FRAME_SUCCESSFUL;
+        s_fencePlaylistsErrorCode[controllerIndex] = NONE;
         return;
       }
-      s_fencePlaylistsStatusCode[param_1] = REQUEST_FROM_FRAME_FAILED;
+      s_fencePlaylistsStatusCode[controllerIndex] = REQUEST_FROM_FRAME_FAILED;
     }
   }
   return;
@@ -6024,69 +6107,71 @@ void __cdecl LiveStorage_PlaylistFrame(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_CopySponsorStats(int param_1)
+void __cdecl LiveStorage_CopySponsorStats(int controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  StatsSource SVar4;
-  StatsSource SVar5;
-  StatsBlobId SVar6;
-  uint uVar7;
-  uchar *puVar8;
+  int controllerIndex_00;
+  StatsSource statsSource;
+  StatsSource SVar3;
+  StatsBlobId SVar4;
+  uint uVar5;
+  uchar *puVar6;
   uchar *_Dst;
-  StatsGroup SVar9;
-  bool *pbVar10;
+  StatsGroup statsGroup;
+  bool *pbVar7;
   undefined1 auStackY_c8 [32];
   DDLContext local_70;
   bool local_40 [8];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xfba,
                        ASSERT_TYPE_ASSERT,"(Live_UserIsGuest( controllerIndex ))","%s");
   }
-  iVar3 = Live_GetGuestUserSponsorControllerIndex(param_1);
-  SVar4 = LiveStorage_GetActiveStatsSource(iVar3);
-  if (controllerStatData[param_1].playerStats[(int)SVar4].statsFetched == false) {
-    if ((iVar3 == param_1) || (iVar3 < 0)) {
+  controllerIndex_00 = Live_GetGuestUserSponsorControllerIndex(controllerIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex_00);
+  if (controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched == false) {
+    if ((controllerIndex_00 == controllerIndex) || (controllerIndex_00 < 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0xfc6,
                          ASSERT_TYPE_ASSERT,
                          "((sponsorControllerIndex != controllerIndex) && (sponsorControllerIndex >= 0))"
                          ,"%s");
     }
-    SVar5 = LiveStorage_GetActiveStatsSource(iVar3);
-    if ((controllerStatData[iVar3].playerStats[(int)SVar5].statsFetched != false) &&
-       (controllerStatData[iVar3].playerStats[(int)SVar5].resetStatus == RESET_STATS_NO_RESET)) {
-      controllerStatData[param_1].playerStats[(int)SVar4].statsFetched = true;
-      SVar5 = LiveStorage_GetActiveStatsSource(iVar3);
-      pbVar10 = local_40;
-      SVar9 = STATSGROUP_FIRST;
+    SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex_00);
+    if ((controllerStatData[controllerIndex_00].playerStats[(int)SVar3].statsFetched != false) &&
+       (controllerStatData[controllerIndex_00].playerStats[(int)SVar3].resetStatus ==
+        RESET_STATS_NO_RESET)) {
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].statsFetched = true;
+      SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex_00);
+      pbVar7 = local_40;
+      statsGroup = STATSGROUP_FIRST;
       do {
-        SVar6 = Com_PlayerData_GetStatsBlob(SVar9);
-        bVar1 = controllerStatData[iVar3].playerStats[(int)SVar5].blobFlags[(int)SVar6].obfuscation.
-                isObfuscated;
+        SVar4 = Com_PlayerData_GetStatsBlob(statsGroup);
+        bVar1 = controllerStatData[controllerIndex_00].playerStats[(int)SVar3].blobFlags[(int)SVar4]
+                .obfuscation.isObfuscated;
         if (bVar1 != false) {
-          bVar2 = CL_PlayerData_GetDDLBuffer(&local_70,iVar3,SVar5,SVar9);
+          bVar2 = CL_PlayerData_GetDDLBuffer(&local_70,controllerIndex_00,SVar3,statsGroup);
           if (bVar2) {
-            puVar8 = LiveStorage_GetPlayerDataBufferForSource(iVar3,SVar9,SVar5);
-            SVar6 = Com_PlayerData_GetStatsBlob(SVar9);
-            if (controllerStatData[iVar3].playerStats[(int)SVar5].blobFlags[(int)SVar6].obfuscation.
-                isObfuscated != false) {
-              uVar7 = Com_PlayerData_GetStatsGroupSize(SVar9);
-              DDL_LocallyUnObfuscate(&local_70,puVar8,uVar7 - 4);
+            puVar6 = LiveStorage_GetPlayerDataBufferForSource(controllerIndex_00,statsGroup,SVar3);
+            SVar4 = Com_PlayerData_GetStatsBlob(statsGroup);
+            if (controllerStatData[controllerIndex_00].playerStats[(int)SVar3].blobFlags[(int)SVar4]
+                .obfuscation.isObfuscated != false) {
+              uVar5 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+              DDL_LocallyUnObfuscate(&local_70,puVar6,uVar5 - 4);
               if (local_70.obfuscated != false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",
                                    0x252,ASSERT_TYPE_ASSERT,"(!context.obfuscated)","%s");
               }
-              LiveStorage_SetPlayerDataObfuscated(iVar3,SVar9,SVar5,false,local_70.randomInt);
-              Com_PlayerData_GetStatsGroupSize(SVar9);
+              LiveStorage_SetPlayerDataObfuscated
+                        (controllerIndex_00,statsGroup,SVar3,false,local_70.randomInt);
+              Com_PlayerData_GetStatsGroupSize(statsGroup);
               Com_Printf(0xe,
                          "LiveStorage_LocallyObfuscateStatsGroup UnObfuscating stats in memory: :controller %i, statsGroup %i, statsSource %i, randomVal %u, stats %p, size %i\n"
                         );
@@ -6098,18 +6183,19 @@ void __cdecl LiveStorage_CopySponsorStats(int param_1)
                             );
           }
         }
-        *pbVar10 = bVar1;
-        SVar9 = SVar9 + STATSGROUP_COOP;
-        pbVar10 = pbVar10 + 1;
-      } while ((int)SVar9 < 6);
-      puVar8 = LiveStorage_GetStatsBufferForSource(iVar3,SVar4);
-      _Dst = LiveStorage_GetStatsBufferForSource(param_1,SVar4);
-      memcpy(_Dst,puVar8,0x10470);
-      controllerStatData[param_1].playerStats[(int)SVar4].blobFlags[0].obfuscation =
-           controllerStatData[iVar3].playerStats[(int)SVar4].blobFlags[0].obfuscation;
-      LiveStorage_LocallyObfuscateStats(param_1,local_40);
-      LiveStorage_LocallyObfuscateStats(iVar3,local_40);
-      GamerProfile_UpdateProfileFromStats(param_1,SVar4);
+        *pbVar7 = bVar1;
+        statsGroup = statsGroup + STATSGROUP_COOP;
+        pbVar7 = pbVar7 + 1;
+      } while ((int)statsGroup < 6);
+      puVar6 = LiveStorage_GetStatsBufferForSource(controllerIndex_00,statsSource);
+      _Dst = LiveStorage_GetStatsBufferForSource(controllerIndex,statsSource);
+      memcpy(_Dst,puVar6,0x10470);
+      controllerStatData[controllerIndex].playerStats[(int)statsSource].blobFlags[0].obfuscation =
+           controllerStatData[controllerIndex_00].playerStats[(int)statsSource].blobFlags[0].
+           obfuscation;
+      LiveStorage_LocallyObfuscateStats(controllerIndex,local_40);
+      LiveStorage_LocallyObfuscateStats(controllerIndex_00,local_40);
+      GamerProfile_UpdateProfileFromStats(controllerIndex,statsSource);
     }
   }
   return;
@@ -6118,14 +6204,14 @@ void __cdecl LiveStorage_CopySponsorStats(int param_1)
 
 // 1413A9C20  LiveStorage_CheckConnection  (qcommon/com_storage.cpp:4083)
 
-bool __cdecl LiveStorage_CheckConnection(int param_1)
+bool __cdecl LiveStorage_CheckConnection(int controllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToDemonware(param_1);
+    bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
     if (bVar1) {
       return true;
     }
@@ -6139,21 +6225,21 @@ bool __cdecl LiveStorage_CheckConnection(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_ClearDWOverlappedTasks(int param_1)
+void __cdecl LiveStorage_ClearDWOverlappedTasks(int controllerIndex)
 
 {
   uchar *puVar1;
   longlong lVar2;
-  overlappedTask *poVar3;
+  overlappedTask *task;
   
   puVar1 = &storageTasks.tasks[0].controllerIndex;
-  poVar3 = storageTasks.tasks;
+  task = storageTasks.tasks;
   lVar2 = 0x20;
   do {
-    if ((uint)*puVar1 == param_1) {
-      TaskManager_ClearTask(poVar3);
+    if ((uint)*puVar1 == controllerIndex) {
+      TaskManager_ClearTask(task);
     }
-    poVar3 = poVar3 + 1;
+    task = task + 1;
     puVar1 = puVar1 + 0x28;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -6163,12 +6249,12 @@ void __cdecl LiveStorage_ClearDWOverlappedTasks(int param_1)
 
 // 1413A7620  Com_DDL_LoadAsset  (qcommon/com_storage.cpp:4213)
 
-DDLDef * __cdecl Com_DDL_LoadAsset(char *param_1)
+DDLDef * __cdecl Com_DDL_LoadAsset(char *fileName)
 
 {
   DDLFile *pDVar1;
   
-  pDVar1 = DDL::DDL_GetAsset(param_1);
+  pDVar1 = DDL::DDL_GetAsset(fileName);
   if (pDVar1 == (DDLFile *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144004d38);
   }
@@ -6185,16 +6271,16 @@ DDLDef * __cdecl Com_DDL_LoadAsset(char *param_1)
 
 bool __cdecl
 Com_DDL_CreateContext
-          (void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
-          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+          (void *buffer,int len,DDLDef *def,DDLContext *ddlContext,
+          _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   bool bVar1;
   
-  bVar1 = DDL_CreateContext(param_1,param_2,param_3,param_4,param_5,param_6);
+  bVar1 = DDL_CreateContext(buffer,len,def,ddlContext,accessCB,userData);
   if (!bVar1) {
     Com_PrintWarning(0x1c,"Unable to create context from buffer.  Resetting buffer instead.\n");
-    bVar1 = DDL_ResetContext(param_1,param_2,param_3,param_4,param_5,param_6);
+    bVar1 = DDL_ResetContext(buffer,len,def,ddlContext,accessCB,userData);
   }
   return bVar1;
 }
@@ -6229,12 +6315,12 @@ Com_DDL_CreateContext
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-DDLFile * __cdecl Com_DDL_FindAsset(char *param_1,bool param_2)
+DDLFile * __cdecl Com_DDL_FindAsset(char *name,bool allowCreateDefault)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DDL,param_1,(uint)param_2);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DDL,name,(uint)allowCreateDefault);
   return (DDLFile *)XVar1.physicsLibrary;
 }
 
@@ -6243,34 +6329,34 @@ DDLFile * __cdecl Com_DDL_FindAsset(char *param_1,bool param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl Com_DDL_DoesAssetExist(char *param_1)
+bool __cdecl Com_DDL_DoesAssetExist(char *name)
 
 {
   int iVar1;
   
-  iVar1 = DB_XAssetExists(ASSET_TYPE_DDL,param_1);
+  iVar1 = DB_XAssetExists(ASSET_TYPE_DDL,name);
   return iVar1 != 0;
 }
 
 
 // 1413A6D40  Com_DDL_ConvertNavStringToHash  (qcommon/com_storage.cpp:4279)
 
-uint __cdecl Com_DDL_ConvertNavStringToHash(char *param_1)
+uint __cdecl Com_DDL_ConvertNavStringToHash(char *navString)
 
 {
   char cVar1;
   uint uVar2;
   
-  cVar1 = *param_1;
+  cVar1 = *navString;
   if ((byte)(cVar1 - 0x30U) < 10) {
-    uVar2 = I_atoui(param_1);
+    uVar2 = I_atoui(navString);
     return uVar2;
   }
   uVar2 = 0;
   while (cVar1 != '\0') {
-    param_1 = param_1 + 1;
+    navString = navString + 1;
     uVar2 = uVar2 * 0x1f + (int)cVar1;
-    cVar1 = *param_1;
+    cVar1 = *navString;
   }
   return uVar2;
 }
@@ -6278,181 +6364,181 @@ uint __cdecl Com_DDL_ConvertNavStringToHash(char *param_1)
 
 // 1413A7FB0  Com_DDL_SetByteVec2  (qcommon/com_storage.cpp:4290)
 
-void __cdecl Com_DDL_SetByteVec2(DDLState *param_1,DDLContext *param_2,vec2_t *param_3)
+void __cdecl Com_DDL_SetByteVec2(DDLState *state,DDLContext *context,vec2_t *vec)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  undefined1 auVar3 [64];
-  float fVar4;
+  uint index;
+  undefined1 auVar2 [64];
+  float fVar3;
   undefined1 local_48 [64];
   
-  uVar2 = 0;
-  fVar4 = 0.5;
+  index = 0;
+  fVar3 = 0.5;
   local_48._4_4_ = 0;
   local_48._16_16_ = (undefined1  [16])0x0;
   local_48[0] = false;
   local_48._8_4_ = -1;
-  auVar3 = ZEXT1264(ZEXT812(0));
+  auVar2 = ZEXT1264(ZEXT812(0));
   do {
-    DDL_MoveToIndex(param_1,(DDLState *)local_48,uVar2);
-    if (1 < uVar2) {
+    DDL_MoveToIndex(state,(DDLState *)local_48,index);
+    if (1 < index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    auVar1 = vroundss_avx(auVar3._0_16_,ZEXT416((uint)(fVar4 + param_3->v[0])),1);
-    DDL_SetByte((DDLState *)local_48,param_2,(uchar)(int)auVar1._0_4_);
-    uVar2 = uVar2 + 1;
-    param_3 = (vec2_t *)(param_3->v + 1);
-  } while ((int)uVar2 < 2);
+    auVar1 = vroundss_avx(auVar2._0_16_,ZEXT416((uint)(fVar3 + vec->v[0])),1);
+    DDL_SetByte((DDLState *)local_48,context,(uchar)(int)auVar1._0_4_);
+    index = index + 1;
+    vec = (vec2_t *)(vec->v + 1);
+  } while ((int)index < 2);
   return;
 }
 
 
 // 1413A6F70  Com_DDL_GetByteVec2  (qcommon/com_storage.cpp:4303)
 
-void __cdecl Com_DDL_GetByteVec2(DDLState *param_1,DDLContext *param_2,vec2_t *param_3)
+void __cdecl Com_DDL_GetByteVec2(DDLState *state,DDLContext *context,vec2_t *vec)
 
 {
   byte bVar1;
-  uint uVar2;
+  uint index;
   undefined1 local_38 [48];
   
-  uVar2 = 0;
+  index = 0;
   local_38._4_4_ = 0;
   local_38._16_16_ = (undefined1  [16])0x0;
   local_38[0] = false;
   local_38._8_4_ = -1;
   do {
-    DDL_MoveToIndex(param_1,(DDLState *)local_38,uVar2);
-    bVar1 = DDL_GetByte((DDLState *)local_38,param_2);
-    if (1 < uVar2) {
+    DDL_MoveToIndex(state,(DDLState *)local_38,index);
+    bVar1 = DDL_GetByte((DDLState *)local_38,context);
+    if (1 < index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_3->v[0] = (float)bVar1;
-    param_3 = (vec2_t *)(param_3->v + 1);
-    uVar2 = uVar2 + 1;
-  } while ((int)uVar2 < 2);
+    vec->v[0] = (float)bVar1;
+    vec = (vec2_t *)(vec->v + 1);
+    index = index + 1;
+  } while ((int)index < 2);
   return;
 }
 
 
 // 1413A83F0  Com_DDL_SetShortVec3  (qcommon/com_storage.cpp:4315)
 
-void __cdecl Com_DDL_SetShortVec3(DDLState *param_1,DDLContext *param_2,vec3_t *param_3)
+void __cdecl Com_DDL_SetShortVec3(DDLState *state,DDLContext *context,vec3_t *vec)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  undefined1 auVar3 [64];
-  float fVar4;
+  uint index;
+  undefined1 auVar2 [64];
+  float fVar3;
   undefined1 local_48 [64];
   
-  uVar2 = 0;
-  fVar4 = 0.5;
+  index = 0;
+  fVar3 = 0.5;
   local_48._4_4_ = 0;
   local_48._16_16_ = (undefined1  [16])0x0;
   local_48[0] = false;
   local_48._8_4_ = -1;
-  auVar3 = ZEXT1264(ZEXT812(0));
+  auVar2 = ZEXT1264(ZEXT812(0));
   do {
-    DDL_MoveToIndex(param_1,(DDLState *)local_48,uVar2);
-    if (2 < uVar2) {
+    DDL_MoveToIndex(state,(DDLState *)local_48,index);
+    if (2 < index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    auVar1 = vroundss_avx(auVar3._0_16_,ZEXT416((uint)(fVar4 + param_3->v[0])),1);
-    DDL_SetShort((DDLState *)local_48,param_2,(ushort)(int)auVar1._0_4_);
-    uVar2 = uVar2 + 1;
-    param_3 = (vec3_t *)(param_3->v + 1);
-  } while ((int)uVar2 < 3);
+    auVar1 = vroundss_avx(auVar2._0_16_,ZEXT416((uint)(fVar3 + vec->v[0])),1);
+    DDL_SetShort((DDLState *)local_48,context,(ushort)(int)auVar1._0_4_);
+    index = index + 1;
+    vec = (vec3_t *)(vec->v + 1);
+  } while ((int)index < 3);
   return;
 }
 
 
 // 1413A73D0  Com_DDL_GetShortVec3  (qcommon/com_storage.cpp:4328)
 
-void __cdecl Com_DDL_GetShortVec3(DDLState *param_1,DDLContext *param_2,vec3_t *param_3)
+void __cdecl Com_DDL_GetShortVec3(DDLState *state,DDLContext *context,vec3_t *vec)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint index;
   undefined1 local_38 [48];
   
-  uVar2 = 0;
+  index = 0;
   local_38._4_4_ = 0;
   local_38._16_16_ = (undefined1  [16])0x0;
   local_38[0] = false;
   local_38._8_4_ = -1;
   do {
-    DDL_MoveToIndex(param_1,(DDLState *)local_38,uVar2);
-    uVar1 = DDL_GetShort((DDLState *)local_38,param_2);
-    if (2 < uVar2) {
+    DDL_MoveToIndex(state,(DDLState *)local_38,index);
+    uVar1 = DDL_GetShort((DDLState *)local_38,context);
+    if (2 < index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_3->v[0] = (float)(int)(short)uVar1;
-    param_3 = (vec3_t *)(param_3->v + 1);
-    uVar2 = uVar2 + 1;
-  } while ((int)uVar2 < 3);
+    vec->v[0] = (float)(int)(short)uVar1;
+    vec = (vec3_t *)(vec->v + 1);
+    index = index + 1;
+  } while ((int)index < 3);
   return;
 }
 
 
 // 1413A80E0  Com_DDL_SetDataFromString  (qcommon/com_storage.cpp:4340)
 
-bool __cdecl Com_DDL_SetDataFromString(DDLState *param_1,DDLContext *param_2,char *param_3)
+bool __cdecl Com_DDL_SetDataFromString(DDLState *state,DDLContext *buffer,char *value)
 
 {
   bool bVar1;
   DDLType DVar2;
-  int iVar3;
-  long64 lVar4;
-  ulong64 uVar5;
-  double dVar6;
+  int val;
+  long64 val_00;
+  ulong64 val_01;
+  double dVar3;
   
-  DVar2 = DDL_GetType(param_1);
+  DVar2 = DDL_GetType(state);
   switch(DVar2) {
   case DDL_BYTE_TYPE:
   case DDL_SHORT_TYPE:
   case DDL_UINT_TYPE:
   case DDL_INT_TYPE:
-    lVar4 = I_atoi64(param_3);
-    iVar3 = truncate_cast<int,__int64>(lVar4);
-    bVar1 = DDL_SetInt(param_1,param_2,iVar3);
+    val_00 = I_atoi64(value);
+    val = truncate_cast<int,__int64>(val_00);
+    bVar1 = DDL_SetInt(state,buffer,val);
     return bVar1;
   case DDL_UINT64_TYPE:
-    uVar5 = I_atoui64(param_3);
-    bVar1 = DDL_SetUInt64(param_1,param_2,uVar5);
+    val_01 = I_atoui64(value);
+    bVar1 = DDL_SetUInt64(state,buffer,val_01);
     return bVar1;
   default:
     return false;
   case DDL_FLOAT_TYPE:
-    dVar6 = atof(param_3);
-    bVar1 = DDL_SetFloat(param_1,param_2,(float)dVar6);
+    dVar3 = atof(value);
+    bVar1 = DDL_SetFloat(state,buffer,(float)dVar3);
     return bVar1;
   case DDL_FIXEDPOINT_TYPE:
-    dVar6 = atof(param_3);
-    bVar1 = DDL_SetFixedPoint(param_1,param_2,(float)dVar6);
+    dVar3 = atof(value);
+    bVar1 = DDL_SetFixedPoint(state,buffer,(float)dVar3);
     return bVar1;
   case DDL_STRING_TYPE:
-    bVar1 = DDL_SetString(param_1,param_2,param_3);
+    bVar1 = DDL_SetString(state,buffer,value);
     return bVar1;
   case DDL_ENUM_TYPE:
-    bVar1 = DDL_SetEnum(param_1,param_2,param_3);
+    bVar1 = DDL_SetEnum(state,buffer,value);
     return bVar1;
   }
 }
@@ -6460,67 +6546,67 @@ bool __cdecl Com_DDL_SetDataFromString(DDLState *param_1,DDLContext *param_2,cha
 
 // 1413A78A0  Com_DDL_PrintState  (qcommon/com_storage.cpp:4379)
 
-void __cdecl Com_DDL_PrintState(DDLState *param_1,DDLContext *param_2)
+void __cdecl Com_DDL_PrintState(DDLState *state,DDLContext *buffer)
 
 {
   bool bVar1;
   DDLType DVar2;
-  char *pcVar3;
+  char *fmt;
   
-  if (param_1 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x111c,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x111d,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_2->buff == (void *)0x0) {
+  if (buffer->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x111e,
                        ASSERT_TYPE_ASSERT,"(buffer->buff)","%s");
   }
-  bVar1 = DDL_StateIsLeaf(param_1);
+  bVar1 = DDL_StateIsLeaf(state);
   if (!bVar1) {
     Com_Printf(0x10,"non leaf node named \"%s\"\n");
     return;
   }
-  DVar2 = DDL_GetType(param_1);
+  DVar2 = DDL_GetType(state);
   switch(DVar2) {
   case DDL_BYTE_TYPE:
   case DDL_SHORT_TYPE:
   case DDL_UINT_TYPE:
   case DDL_INT_TYPE:
-    DDL_GetInt(param_1,param_2);
-    pcVar3 = "%d\n";
+    DDL_GetInt(state,buffer);
+    fmt = "%d\n";
     break;
   case DDL_UINT64_TYPE:
-    DDL_GetUInt64(param_1,param_2);
+    DDL_GetUInt64(state,buffer);
     Com_Printf(0x10,"%zu\n");
     return;
   default:
-    pcVar3 = "Unknown type (%d).\n";
+    fmt = "Unknown type (%d).\n";
     break;
   case DDL_FLOAT_TYPE:
-    DDL_GetFloat(param_1,param_2);
+    DDL_GetFloat(state,buffer);
     goto LAB_1413a7a0a;
   case DDL_FIXEDPOINT_TYPE:
-    DDL_GetFixedPoint(param_1,param_2);
+    DDL_GetFixedPoint(state,buffer);
 LAB_1413a7a0a:
     Com_Printf(0x10,"%f\n");
     return;
   case DDL_STRING_TYPE:
-    DDL_GetString(param_1,param_2);
+    DDL_GetString(state,buffer);
     Com_Printf(0x10,"%s\n");
     return;
   case DDL_ENUM_TYPE:
-    DDL_GetEnum(param_1,param_2);
+    DDL_GetEnum(state,buffer);
     Com_Printf(0x10,"%s\n");
     return;
   }
-  Com_Printf(0x10,pcVar3);
+  Com_Printf(0x10,fmt);
   return;
 }
 
@@ -6532,8 +6618,8 @@ LAB_1413a7a0a:
 
 bool __cdecl
 Com_DDL_NavigateFromCmd
-          (DDLDef *param_1,_func___cdecl_int *param_2,_func___cdecl_char_ptr_int *param_3,
-          DDLState *param_4,int param_5)
+          (DDLDef *def,_func___cdecl_int *argc,_func___cdecl_char_ptr_int *argv,DDLState *state,
+          int ignoreArgs)
 
 {
   char cVar1;
@@ -6544,68 +6630,68 @@ Com_DDL_NavigateFromCmd
   bool bVar6;
   int iVar7;
   uint uVar8;
-  char *pcVar9;
-  DDLState *pDVar10;
-  int iVar11;
-  uint *puVar12;
+  char *str;
+  DDLState *pDVar9;
+  int iVar10;
+  uint *puVar11;
   undefined1 auStackY_d8 [32];
   DDLState local_a8;
   uint local_88 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (DDLDef *)0x0) {
+  if (def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x114e,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_4 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x114f,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  iVar7 = (*param_2)();
+  iVar7 = (*argc)();
   if (iVar7 + -1 < 0x11) {
-    iVar11 = 1;
-    iVar7 = (*param_2)();
+    iVar10 = 1;
+    iVar7 = (*argc)();
     if (1 < iVar7) {
-      puVar12 = local_88;
+      puVar11 = local_88;
       do {
-        pcVar9 = (*param_3)(iVar11);
-        cVar1 = *pcVar9;
+        str = (*argv)(iVar10);
+        cVar1 = *str;
         if ((byte)(cVar1 - 0x30U) < 10) {
-          uVar8 = I_atoui(pcVar9);
+          uVar8 = I_atoui(str);
         }
         else {
           uVar8 = 0;
           while (cVar1 != '\0') {
-            pcVar9 = pcVar9 + 1;
+            str = str + 1;
             uVar8 = uVar8 * 0x1f + (int)cVar1;
-            cVar1 = *pcVar9;
+            cVar1 = *str;
           }
         }
-        *puVar12 = uVar8;
-        iVar11 = iVar11 + 1;
-        puVar12 = puVar12 + 1;
-        iVar7 = (*param_2)();
-      } while (iVar11 < iVar7);
+        *puVar11 = uVar8;
+        iVar10 = iVar10 + 1;
+        puVar11 = puVar11 + 1;
+        iVar7 = (*argc)();
+      } while (iVar10 < iVar7);
     }
-    pDVar10 = DDL_GetRootState(&local_a8,param_1);
-    uVar4 = *(undefined3 *)&pDVar10->field_0x1;
-    iVar7 = pDVar10->offset;
-    iVar11 = pDVar10->arrayIndex;
-    uVar5 = *(undefined4 *)&pDVar10->field_0xc;
-    pDVar2 = pDVar10->member;
-    pDVar3 = pDVar10->ddlDef;
-    param_4->isValid = pDVar10->isValid;
-    *(undefined3 *)&param_4->field_0x1 = uVar4;
-    param_4->offset = iVar7;
-    param_4->arrayIndex = iVar11;
-    *(undefined4 *)&param_4->field_0xc = uVar5;
-    param_4->member = pDVar2;
-    param_4->ddlDef = pDVar3;
-    iVar7 = (*param_2)();
-    bVar6 = DDL_MoveToPathByHash(param_4,param_4,(iVar7 - param_5) + -1,local_88);
+    pDVar9 = DDL_GetRootState(&local_a8,def);
+    uVar4 = *(undefined3 *)&pDVar9->field_0x1;
+    iVar7 = pDVar9->offset;
+    iVar10 = pDVar9->arrayIndex;
+    uVar5 = *(undefined4 *)&pDVar9->field_0xc;
+    pDVar2 = pDVar9->member;
+    pDVar3 = pDVar9->ddlDef;
+    state->isValid = pDVar9->isValid;
+    *(undefined3 *)&state->field_0x1 = uVar4;
+    state->offset = iVar7;
+    state->arrayIndex = iVar10;
+    *(undefined4 *)&state->field_0xc = uVar5;
+    state->member = pDVar2;
+    state->ddlDef = pDVar3;
+    iVar7 = (*argc)();
+    bVar6 = DDL_MoveToPathByHash(state,state,(iVar7 - ignoreArgs) + -1,local_88);
   }
   else {
     Com_Printf(0x10,"Too many arguments: max %zu\n");
@@ -6617,22 +6703,22 @@ Com_DDL_NavigateFromCmd
 
 // 1413A6AE0  AppendLineToFile  (qcommon/com_storage.cpp:4454)
 
-void __cdecl AppendLineToFile(char *param_1,int param_2,void *param_3)
+void __cdecl AppendLineToFile(char *line,int len,void *userData)
 
 {
-  fileHandle_t fVar1;
-  long64 lVar2;
+  fileHandle_t h;
+  long64 lVar1;
   
-  fVar1.handle.handle = *(sysFileHandle_t *)param_3;
-  if (fVar1.handle.handle != -1) {
-    while ((0 < param_2 && (lVar2 = FS_Write(param_1,(longlong)param_2,fVar1), lVar2 != 0))) {
-      if (0xffffffff < lVar2 + 0x80000000U) {
+  h.handle.handle = *(sysFileHandle_t *)userData;
+  if (h.handle.handle != -1) {
+    while ((0 < len && (lVar1 = FS_Write(line,(longlong)len,h), lVar1 != 0))) {
+      if (0xffffffff < lVar1 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_2 = param_2 - (int)lVar2;
-      param_1 = param_1 + lVar2;
+      len = len - (int)lVar1;
+      line = line + lVar1;
     }
   }
   return;
@@ -6641,14 +6727,14 @@ void __cdecl AppendLineToFile(char *param_1,int param_2,void *param_3)
 
 // 1413A86A0  Com_DDL_WriteAsText  (qcommon/com_storage.cpp:4473)
 
-void __cdecl Com_DDL_WriteAsText(DDLContext *param_1,char *param_2,char *param_3)
+void __cdecl Com_DDL_WriteAsText(DDLContext *buffer,char *fileName,char *dirName)
 
 {
   fileHandle_t local_res20;
   
-  local_res20 = FS_FOpenFileWriteToDir(param_2,param_3);
+  local_res20 = FS_FOpenFileWriteToDir(fileName,dirName);
   if (local_res20.handle.handle != -1) {
-    DDL_WriteAsText(param_1,AppendLineToFile,true," =",&local_res20);
+    DDL_WriteAsText(buffer,AppendLineToFile,true," =",&local_res20);
     FS_FCloseFile(local_res20);
     return;
   }
@@ -6662,7 +6748,7 @@ void __cdecl Com_DDL_WriteAsText(DDLContext *param_1,char *param_2,char *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SetDDLFromString(DDLContext *param_1,char *param_2)
+bool __cdecl SetDDLFromString(DDLContext *buffer,char *str)
 
 {
   char cVar1;
@@ -6684,7 +6770,7 @@ bool __cdecl SetDDLFromString(DDLContext *param_1,char *param_2)
   local_518._0_8_ = ((ulonglong)local_518._0_8_ >> 8 & 0xffffff) << 8;
   local_518._8_4_ = -1;
   auStack_508 = (undefined1  [16])0x0;
-  iVar3 = sscanf(param_2,"%s = %s");
+  iVar3 = sscanf(str,"%s = %s");
   if (iVar3 < 2) {
     Com_PrintWarning(0x1c,"SetDDLFromString: in %s bad string \'%s\'.\n");
     bVar2 = false;
@@ -6727,7 +6813,7 @@ LAB_1413b3d2c:
       }
       pcVar5 = pcVar5 + 1;
     } while (pcVar5 != (char *)0x0);
-    pDVar4 = DDL_GetRootState(&local_4f8,param_1->def);
+    pDVar4 = DDL_GetRootState(&local_4f8,buffer->def);
     local_518[0] = pDVar4->isValid;
     local_518._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
     local_518._4_4_ = pDVar4->offset;
@@ -6737,7 +6823,7 @@ LAB_1413b3d2c:
     auStack_508._8_8_ = pDVar4->ddlDef;
     bVar2 = DDL_MoveToPath((DDLState *)local_518,(DDLState *)local_518,iVar3,local_4d8);
     if (bVar2) {
-      DDL_SetValueStr((DDLState *)local_518,param_1,local_458);
+      DDL_SetValueStr((DDLState *)local_518,buffer,local_458);
     }
     else {
       Com_PrintWarning(0x1c,"SetDDLFromString: could not move to path.\n");
@@ -6777,23 +6863,23 @@ LAB_1413b3d2c:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-RawFile * __cdecl Com_DDL_GetRawBufferFromText(char *param_1,char *param_2)
+RawFile * __cdecl Com_DDL_GetRawBufferFromText(char *fileName,char *rawTextBuf)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
+  XAssetHeader rawfile;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,param_1,1);
-  if (0x17fff < (XVar2.physicsLibrary)->havokDataSize) {
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,fileName,1);
+  if (0x17fff < (rawfile.physicsLibrary)->havokDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x11b8,
                        ASSERT_TYPE_ASSERT,"(rawTextFile->len < sizeof( MaxRawTextBuf ))",
                        "%s\n\t%s is too large for our read buffer (size = %zu)");
   }
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,param_1);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,fileName);
   if (iVar1 == 0) {
-    DB_GetRawBuffer(XVar2.rawfile,param_2,0x18000);
-    return (RawFile *)XVar2.physicsLibrary;
+    DB_GetRawBuffer(rawfile.rawfile,rawTextBuf,0x18000);
+    return (RawFile *)rawfile.physicsLibrary;
   }
   return (RawFile *)0x0;
 }
@@ -6801,7 +6887,7 @@ RawFile * __cdecl Com_DDL_GetRawBufferFromText(char *param_1,char *param_2)
 
 // 1413A7B80  Com_DDL_ReadFromDBText  (qcommon/com_storage.cpp:4550)
 
-bool __cdecl Com_DDL_ReadFromDBText(DDLContext *param_1,char *param_2)
+bool __cdecl Com_DDL_ReadFromDBText(DDLContext *buffer,char *fileName)
 
 {
   bool bVar1;
@@ -6809,12 +6895,12 @@ bool __cdecl Com_DDL_ReadFromDBText(DDLContext *param_1,char *param_2)
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x18000,"MaxRawTextBuf rawTextBuf");
-  pRVar2 = Com_DDL_GetRawBufferFromText(param_2,local_20.m_ptr);
+  pRVar2 = Com_DDL_GetRawBufferFromText(fileName,local_20.m_ptr);
   if (pRVar2 == (RawFile *)0x0) {
     bVar1 = false;
   }
   else {
-    bVar1 = Com_DDL_ReadFromText(param_1,local_20.m_ptr,pRVar2->len);
+    bVar1 = Com_DDL_ReadFromText(buffer,local_20.m_ptr,pRVar2->len);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return bVar1;
@@ -6823,7 +6909,7 @@ bool __cdecl Com_DDL_ReadFromDBText(DDLContext *param_1,char *param_2)
 
 // 1413A7E80  Com_DDL_ReadOnlyFromDBText  (qcommon/com_storage.cpp:4564)
 
-int __cdecl Com_DDL_ReadOnlyFromDBText(char (*param_1) [1091],char *param_2)
+int __cdecl Com_DDL_ReadOnlyFromDBText(char (*arrayText) [1091],char *fileName)
 
 {
   int iVar1;
@@ -6831,12 +6917,12 @@ int __cdecl Com_DDL_ReadOnlyFromDBText(char (*param_1) [1091],char *param_2)
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x18000,"MaxRawTextBuf rawTextBuf");
-  pRVar2 = Com_DDL_GetRawBufferFromText(param_2,local_20.m_ptr);
+  pRVar2 = Com_DDL_GetRawBufferFromText(fileName,local_20.m_ptr);
   if (pRVar2 == (RawFile *)0x0) {
     iVar1 = 0;
   }
   else {
-    iVar1 = Com_DDL_ReadOnlyFromText(param_1,local_20.m_ptr,pRVar2->len);
+    iVar1 = Com_DDL_ReadOnlyFromText(arrayText,local_20.m_ptr,pRVar2->len);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return iVar1;
@@ -6845,7 +6931,7 @@ int __cdecl Com_DDL_ReadOnlyFromDBText(char (*param_1) [1091],char *param_2)
 
 // 1413A7F20  Com_DDL_ReadOnlyFromText  (qcommon/com_storage.cpp:4578)
 
-int __cdecl Com_DDL_ReadOnlyFromText(char (*param_1) [1091],char *param_2,int param_3)
+int __cdecl Com_DDL_ReadOnlyFromText(char (*arrayText) [1091],char *text,int length)
 
 {
   char cVar1;
@@ -6855,11 +6941,11 @@ int __cdecl Com_DDL_ReadOnlyFromText(char (*param_1) [1091],char *param_2,int pa
   int iVar5;
   
   iVar5 = 0;
-  pcVar2 = param_2;
-  while (pcVar2 < param_2 + param_3) {
+  pcVar2 = text;
+  while (pcVar2 < text + length) {
     cVar1 = *pcVar2;
     pcVar3 = pcVar2;
-    while ((cVar1 != '\n' && (pcVar3 < param_2 + param_3))) {
+    while ((cVar1 != '\n' && (pcVar3 < text + length))) {
       pcVar3 = pcVar3 + 1;
       cVar1 = *pcVar3;
     }
@@ -6867,7 +6953,7 @@ int __cdecl Com_DDL_ReadOnlyFromText(char (*param_1) [1091],char *param_2,int pa
     lVar4 = (longlong)iVar5 * 0x443 - (longlong)pcVar2;
     do {
       cVar1 = *pcVar2;
-      pcVar2[lVar4 + (longlong)param_1] = cVar1;
+      pcVar2[lVar4 + (longlong)arrayText] = cVar1;
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
     iVar5 = iVar5 + 1;
@@ -6882,7 +6968,7 @@ int __cdecl Com_DDL_ReadOnlyFromText(char (*param_1) [1091],char *param_2,int pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_DDL_ReadFromText(DDLContext *param_1,char *param_2,int param_3)
+bool __cdecl Com_DDL_ReadFromText(DDLContext *buffer,char *text,int length)
 
 {
   char cVar1;
@@ -6893,9 +6979,9 @@ bool __cdecl Com_DDL_ReadFromText(DDLContext *param_1,char *param_2,int param_3)
   char *pcVar6;
   char *pcVar7;
   char *pcVar8;
-  char (*pacVar9) [1091];
-  ulonglong uVar10;
-  char *pcVar11;
+  char (*_Buffer) [1091];
+  ulonglong uVar9;
+  char *pcVar10;
   undefined1 auStack_578 [32];
   undefined1 local_558 [16];
   undefined1 auStack_548 [16];
@@ -6910,24 +6996,24 @@ bool __cdecl Com_DDL_ReadFromText(DDLContext *param_1,char *param_2,int param_3)
   local_538 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_578;
   Mem_LargeLocal::Mem_LargeLocal(&local_530,0x22180,"MaxArrayTextBuf arrayText");
-  uVar3 = Com_DDL_ReadOnlyFromText(local_530.m_ptr,param_2,param_3);
+  uVar3 = Com_DDL_ReadOnlyFromText(local_530.m_ptr,text,length);
   if (0 < (int)uVar3) {
-    uVar10 = (ulonglong)uVar3;
-    pcVar11 = (char *)0x0;
-    pacVar9 = local_530.m_ptr;
+    uVar9 = (ulonglong)uVar3;
+    pcVar10 = (char *)0x0;
+    _Buffer = local_530.m_ptr;
     do {
       local_558._0_8_ = ((ulonglong)local_558._0_8_ >> 8 & 0xffffff) << 8;
       local_558._8_4_ = -1;
       auStack_548 = (undefined1  [16])0x0;
-      iVar4 = sscanf(*pacVar9,"%s = %s");
+      iVar4 = sscanf(*_Buffer,"%s = %s");
       if (iVar4 < 2) {
         Com_PrintWarning(0x1c,"SetDDLFromString: in %s bad string \'%s\'.\n");
       }
       else {
         pcVar6 = local_438;
         bVar2 = false;
-        pcVar7 = pcVar11;
-        pcVar8 = pcVar11;
+        pcVar7 = pcVar10;
+        pcVar8 = pcVar10;
         do {
           iVar4 = (int)pcVar8;
           if (pcVar7 == (char *)0x0) {
@@ -6953,7 +7039,7 @@ LAB_1413a7d1d:
               if (iVar4 != 0x10) {
                 local_4f8[iVar4] = pcVar7;
                 pcVar8 = (char *)(ulonglong)(iVar4 + 1);
-                pcVar7 = pcVar11;
+                pcVar7 = pcVar10;
                 goto LAB_1413a7d41;
               }
               Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144005078);
@@ -6965,7 +7051,7 @@ LAB_1413a7d1d:
           iVar4 = (int)pcVar8;
           pcVar6 = pcVar6 + 1;
         } while (pcVar6 != (char *)0x0);
-        pDVar5 = DDL_GetRootState(&local_518,param_1->def);
+        pDVar5 = DDL_GetRootState(&local_518,buffer->def);
         local_558[0] = pDVar5->isValid;
         local_558._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
         local_558._4_4_ = pDVar5->offset;
@@ -6975,15 +7061,15 @@ LAB_1413a7d1d:
         auStack_548._8_8_ = pDVar5->ddlDef;
         bVar2 = DDL_MoveToPath((DDLState *)local_558,(DDLState *)local_558,iVar4,local_4f8);
         if (bVar2) {
-          DDL_SetValueStr((DDLState *)local_558,param_1,local_478);
+          DDL_SetValueStr((DDLState *)local_558,buffer,local_478);
         }
         else {
           Com_PrintWarning(0x1c,"SetDDLFromString: could not move to path.\n");
         }
       }
-      pacVar9 = pacVar9 + 1;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      _Buffer = _Buffer + 1;
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_530);
   return true;
@@ -6992,20 +7078,20 @@ LAB_1413a7d1d:
 
 // 1413AC660  LiveStorage_FlagModifiedByteRange  (qcommon/com_storage.cpp:4627)
 
-void __cdecl LiveStorage_FlagModifiedByteRange(int param_1,int param_2,uchar *param_3)
+void __cdecl LiveStorage_FlagModifiedByteRange(int startByte,int endByte,uchar *modifiedFlags)
 
 {
   uint uVar1;
   uint uVar2;
   
-  for (; param_1 <= param_2; param_1 = param_1 + 1) {
-    uVar2 = param_1 & 7;
-    uVar1 = param_1;
-    if (param_1 < 0) {
-      uVar1 = param_1 + 7;
+  for (; startByte <= endByte; startByte = startByte + 1) {
+    uVar2 = startByte & 7;
+    uVar1 = startByte;
+    if (startByte < 0) {
+      uVar1 = startByte + 7;
       uVar2 = uVar2 - 8;
     }
-    param_3[(int)uVar1 >> 3] = param_3[(int)uVar1 >> 3] | (byte)(1 << (uVar2 & 0x1f));
+    modifiedFlags[(int)uVar1 >> 3] = modifiedFlags[(int)uVar1 >> 3] | (byte)(1 << (uVar2 & 0x1f));
   }
   return;
 }
@@ -7015,7 +7101,7 @@ void __cdecl LiveStorage_FlagModifiedByteRange(int param_1,int param_2,uchar *pa
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl Com_DDL_FlagModifiedBytes(DDLState *param_1,uchar *param_2,StatsGroup param_3)
+bool __cdecl Com_DDL_FlagModifiedBytes(DDLState *state,uchar *modifiedFlags,StatsGroup statsGroup)
 
 {
   uint uVar1;
@@ -7025,14 +7111,14 @@ bool __cdecl Com_DDL_FlagModifiedBytes(DDLState *param_1,uchar *param_2,StatsGro
   uint uVar5;
   uint uVar6;
   
-  if (param_2 != (uchar *)0x0) {
-    iVar4 = param_1->ddlDef->headerBitSize;
-    uVar1 = Com_PlayerData_GetStatsGroupOffset(param_3);
-    iVar2 = param_1->member->bitSize;
-    if (param_1->arrayIndex != -1) {
-      iVar2 = iVar2 / param_1->member->arraySize;
+  if (modifiedFlags != (uchar *)0x0) {
+    iVar4 = state->ddlDef->headerBitSize;
+    uVar1 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+    iVar2 = state->member->bitSize;
+    if (state->arrayIndex != -1) {
+      iVar2 = iVar2 / state->member->arraySize;
     }
-    iVar4 = param_1->offset + iVar4;
+    iVar4 = state->offset + iVar4;
     for (uVar3 = ((int)(iVar4 + (iVar4 >> 0x1f & 7U)) >> 3) + uVar1 + 4;
         (int)uVar3 <= (int)(((int)((iVar4 + iVar2 >> 0x1f & 7U) + iVar4 + iVar2) >> 3) + uVar1 + 4);
         uVar3 = uVar3 + 1) {
@@ -7042,7 +7128,7 @@ bool __cdecl Com_DDL_FlagModifiedBytes(DDLState *param_1,uchar *param_2,StatsGro
         uVar5 = uVar3 + 7;
         uVar6 = uVar6 - 8;
       }
-      param_2[(int)uVar5 >> 3] = param_2[(int)uVar5 >> 3] | (byte)(1 << (uVar6 & 0x1f));
+      modifiedFlags[(int)uVar5 >> 3] = modifiedFlags[(int)uVar5 >> 3] | (byte)(1 << (uVar6 & 0x1f));
     }
   }
   return true;
@@ -7051,28 +7137,28 @@ bool __cdecl Com_DDL_FlagModifiedBytes(DDLState *param_1,uchar *param_2,StatsGro
 
 // 1413A9010  Com_ParseNavStrings  (qcommon/com_storage.cpp:4671)
 
-bool __cdecl Com_ParseNavStrings(char *param_1,char **param_2,int param_3,int *param_4)
+bool __cdecl Com_ParseNavStrings(char *pStr,char **navStrings,int navStringMax,int *navStringCount)
 
 {
   char cVar1;
   bool bVar2;
   char *pcVar3;
   
-  if ((((param_1 == (char *)0x0) || (param_2 == (char **)0x0)) || (param_3 == 0)) ||
-     (param_4 == (int *)0x0)) {
+  if ((((pStr == (char *)0x0) || (navStrings == (char **)0x0)) || (navStringMax == 0)) ||
+     (navStringCount == (int *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage.cpp",0x1244,
                        ASSERT_TYPE_ASSERT,"(pStr && navStrings && navStringMax && navStringCount)",
                        "%s");
   }
   pcVar3 = (char *)0x0;
-  *param_4 = 0;
+  *navStringCount = 0;
   bVar2 = false;
-  for (; param_1 != (char *)0x0; param_1 = param_1 + 1) {
-    cVar1 = *param_1;
+  for (; pStr != (char *)0x0; pStr = pStr + 1) {
+    cVar1 = *pStr;
     if (pcVar3 == (char *)0x0) {
       if (cVar1 != '[') {
-        pcVar3 = param_1;
+        pcVar3 = pStr;
       }
 LAB_1413a90cb:
       if (bVar2) break;
@@ -7087,20 +7173,20 @@ LAB_1413a90cb:
 LAB_1413a90af:
           bVar2 = true;
         }
-        *param_1 = '\0';
-        if (*param_4 == param_3) {
+        *pStr = '\0';
+        if (*navStringCount == navStringMax) {
           Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144005078);
           return false;
         }
-        param_2[*param_4] = pcVar3;
-        *param_4 = *param_4 + 1;
+        navStrings[*navStringCount] = pcVar3;
+        *navStringCount = *navStringCount + 1;
         pcVar3 = (char *)0x0;
         goto LAB_1413a90cb;
       }
-      *param_1 = '\0';
+      *pStr = '\0';
     }
   }
-  return *param_4 != 0;
+  return *navStringCount != 0;
 }
 
 

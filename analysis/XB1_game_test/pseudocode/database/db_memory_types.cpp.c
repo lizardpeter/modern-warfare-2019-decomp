@@ -2,10 +2,10 @@
 
 // 14048D8F0  DB_GetMemTypeFromXFileType  (database/db_memory_types.cpp:51)
 
-DBMemoryType __cdecl DB_GetMemTypeFromXFileType(uint param_1)
+DBMemoryType __cdecl DB_GetMemTypeFromXFileType(uint blockIndex)
 
 {
-  if (10 < param_1) {
+  if (10 < blockIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory_types.cpp",0x34,
                        ASSERT_TYPE_ASSERT,
@@ -14,16 +14,16 @@ DBMemoryType __cdecl DB_GetMemTypeFromXFileType(uint param_1)
                        "blockIndex doesn\'t index ARRAY_COUNT( XFILE_MEM_TYPE )\n\t%i not in [0, %i)"
                       );
   }
-  return XFILE_MEM_TYPE[param_1];
+  return XFILE_MEM_TYPE[blockIndex];
 }
 
 
 // 14048D960  DB_GetMemTypeName  (database/db_memory_types.cpp:58)
 
-char * __cdecl DB_GetMemTypeName(DBMemoryType param_1)
+char * __cdecl DB_GetMemTypeName(DBMemoryType memType)
 
 {
-  if (DM_MEMORY_GPUTEMP < param_1) {
+  if (DM_MEMORY_GPUTEMP < memType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory_types.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,
@@ -31,6 +31,6 @@ char * __cdecl DB_GetMemTypeName(DBMemoryType param_1)
                        ,"memType doesn\'t index ARRAY_COUNT( DB_MEMTYPE_NAME )\n\t%i not in [0, %i)"
                       );
   }
-  return DB_MEMTYPE_NAME[(int)param_1];
+  return DB_MEMTYPE_NAME[(int)memType];
 }
 

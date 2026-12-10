@@ -27,7 +27,7 @@ void __thiscall bdUmbrellaAccessInfo::~bdUmbrellaAccessInfo(bdUmbrellaAccessInfo
 // 1436504C0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdumbrellaaccessinfo.cpp:28)
 
 bool __thiscall
-bdUmbrellaAccessInfo::operator==(bdUmbrellaAccessInfo *this,bdUmbrellaAccessInfo *param_1)
+bdUmbrellaAccessInfo::operator==(bdUmbrellaAccessInfo *this,bdUmbrellaAccessInfo *other)
 
 {
   char cVar1;
@@ -35,13 +35,13 @@ bdUmbrellaAccessInfo::operator==(bdUmbrellaAccessInfo *this,bdUmbrellaAccessInfo
   longlong lVar3;
   char *pcVar4;
   
-  if ((this->m_umbrellaID == param_1->m_umbrellaID) &&
-     (this->m_tokenExpiry == param_1->m_tokenExpiry)) {
+  if ((this->m_umbrellaID == other->m_umbrellaID) && (this->m_tokenExpiry == other->m_tokenExpiry))
+  {
     pcVar4 = this->m_accessToken;
     lVar3 = 0x10 - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
-      cVar2 = pcVar4[(longlong)param_1 + lVar3];
+      cVar2 = pcVar4[(longlong)other + lVar3];
       if (cVar1 != cVar2) break;
       pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
@@ -56,16 +56,15 @@ bdUmbrellaAccessInfo::operator==(bdUmbrellaAccessInfo *this,bdUmbrellaAccessInfo
 // 143650520  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdumbrellaaccessinfo.cpp:35)
 
 bool __thiscall
-bdUmbrellaAccessInfo::deserializeFromJSON(bdUmbrellaAccessInfo *this,bdJSONDeserializer *param_1)
+bdUmbrellaAccessInfo::deserializeFromJSON(bdUmbrellaAccessInfo *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  if ((((param_1->m_type == BD_JSON_OBJECT) &&
-       (bVar1 = bdJSONDeserializer::getString(param_1,"accessToken",this->m_accessToken,0x1000),
-       bVar1)) &&
-      (bVar1 = bdJSONDeserializer::getUInt64(param_1,"expires",&this->m_tokenExpiry), bVar1)) &&
-     (bVar1 = bdJSONDeserializer::getUInt64(param_1,"umbrellaID",&this->m_umbrellaID), bVar1)) {
+  if ((((json->m_type == BD_JSON_OBJECT) &&
+       (bVar1 = bdJSONDeserializer::getString(json,"accessToken",this->m_accessToken,0x1000), bVar1)
+       ) && (bVar1 = bdJSONDeserializer::getUInt64(json,"expires",&this->m_tokenExpiry), bVar1)) &&
+     (bVar1 = bdJSONDeserializer::getUInt64(json,"umbrellaID",&this->m_umbrellaID), bVar1)) {
     return true;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdSingleIdentity/bdUmbrellaAccessInfo",

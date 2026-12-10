@@ -46,10 +46,10 @@ UIUsernameResolver * __cdecl UIUsernameResolver::GetInstance(void)
 
 // 140E73110  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetcrossplatformusernamesresponse.h:22)
 
-void __cdecl bdGetCrossPlatformUsernamesResponse::operator_delete(void *param_1)
+void __cdecl bdGetCrossPlatformUsernamesResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -61,7 +61,7 @@ void __cdecl bdGetCrossPlatformUsernamesResponse::operator_delete(void *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall UsernameResolver<1>::Send(UsernameResolver<1> *this,TaskCreateRequest *param_1)
+bool __thiscall UsernameResolver<1>::Send(UsernameResolver<1> *this,TaskCreateRequest *taskRequest)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
@@ -74,14 +74,14 @@ bool __thiscall UsernameResolver<1>::Send(UsernameResolver<1> *this,TaskCreateRe
   bdGetCrossPlatformUsernamesResponse *pbVar8;
   DWServicesAccess *pDVar9;
   bdLoginResult *this_00;
-  ulong64 uVar10;
+  ulong64 userID;
   DWCrossPlatformIdentity *this_01;
-  bdReference<bdRemoteTask> bVar11;
+  bdReference<bdRemoteTask> bVar10;
   TaskManager *this_02;
+  uint numUsers;
+  char *pcVar11;
   uint uVar12;
-  char *pcVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  ulonglong uVar13;
   undefined1 auStackY_3948 [32];
   undefined1 local_3918 [16];
   undefined8 local_3908;
@@ -103,16 +103,16 @@ bool __thiscall UsernameResolver<1>::Send(UsernameResolver<1> *this,TaskCreateRe
   acStack_30[7] = '\0';
   local_38f8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_3948;
-  local_38f0 = param_1;
+  local_38f0 = taskRequest;
   if ((this->m_taskId != 0) || (this->m_response != (bdGetCrossPlatformUsernamesResponse *)0x0)) {
-    pcVar13 = "Trying to send username resolve request when one is already in flight.\n";
+    pcVar11 = "Trying to send username resolve request when one is already in flight.\n";
 LAB_140e7400f:
-    Com_PrintError(0x19,pcVar13);
-    TaskCreateRequest::~TaskCreateRequest(param_1);
+    Com_PrintError(0x19,pcVar11);
+    TaskCreateRequest::~TaskCreateRequest(taskRequest);
     return false;
   }
   if (this->m_numXuids == 0) {
-    pcVar13 = "Trying to send username resolve request but the resolver is empty.\n";
+    pcVar11 = "Trying to send username resolve request but the resolver is empty.\n";
     goto LAB_140e7400f;
   }
   pbVar8 = bdMemory::allocate(0x70b0);
@@ -130,31 +130,31 @@ LAB_140e7400f:
   }
   this->m_response = pbVar8;
   pDVar9 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::getLoginResult(pDVar9,param_1->m_controllerIndex);
-  pcVar13 = bdLoginResult::getAccountType(this_00);
+  this_00 = DWServicesAccess::getLoginResult(pDVar9,taskRequest->m_controllerIndex);
+  pcVar11 = bdLoginResult::getAccountType(this_00);
   _eh_vector_vbase_constructor_iterator_
             (&local_88,0x48,1,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_);
-  uVar15 = 0;
-  uVar12 = 0;
+  uVar13 = 0;
+  numUsers = 0;
   if (this->m_numXuids != 0) {
     do {
-      uVar10 = XUID::GetUniversalId(this->m_xuids + uVar15);
-      bdUserAccountID::setUserID(&local_88 + uVar15,uVar10);
-      bdUserAccountID::setAccountType(&local_88 + uVar15,pcVar13);
-      uVar14 = (int)uVar15 + 1;
-      uVar15 = (ulonglong)uVar14;
-      uVar12 = this->m_numXuids;
-    } while (uVar14 < uVar12);
+      userID = XUID::GetUniversalId(this->m_xuids + uVar13);
+      bdUserAccountID::setUserID(&local_88 + uVar13,userID);
+      bdUserAccountID::setAccountType(&local_88 + uVar13,pcVar11);
+      uVar12 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar12;
+      numUsers = this->m_numXuids;
+    } while (uVar12 < numUsers);
   }
   bdGetCrossPlatformUsernamesRequest::bdGetCrossPlatformUsernamesRequest
-            ((bdGetCrossPlatformUsernamesRequest *)local_38d8,uVar12,&local_88);
+            ((bdGetCrossPlatformUsernamesRequest *)local_38d8,numUsers,&local_88);
   pDVar9 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetCrossPlatformIdentity(pDVar9,param_1->m_controllerIndex);
-  bVar11 = DWCrossPlatformIdentity::getCrossPlatformUsernames
+  this_01 = DWServicesAccess::GetCrossPlatformIdentity(pDVar9,taskRequest->m_controllerIndex);
+  bVar10 = DWCrossPlatformIdentity::getCrossPlatformUsernames
                      (this_01,(bdGetCrossPlatformUsernamesRequest *)local_3918,
                       (bdGetCrossPlatformUsernamesResponse *)local_38d8);
-  pbVar1 = &param_1->m_remoteDemonwareTask;
-  if (bVar11.m_ptr != (bdRemoteTask *)pbVar1) {
+  pbVar1 = &taskRequest->m_remoteDemonwareTask;
+  if (bVar10.m_ptr != (bdRemoteTask *)pbVar1) {
     if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
       plVar2 = &pbVar1->m_ptr->_padding_;
@@ -165,7 +165,7 @@ LAB_140e7400f:
         (**(code **)pbVar5->_padding_)(pbVar5,1);
       }
     }
-    pbVar5 = (bdRemoteTask *)(bVar11.m_ptr)->_padding_;
+    pbVar5 = (bdRemoteTask *)(bVar10.m_ptr)->_padding_;
     pbVar1->m_ptr = pbVar5;
     if (pbVar5 != (bdRemoteTask *)0x0) {
       LOCK();
@@ -190,7 +190,7 @@ LAB_140e7400f:
   local_3908 = 0;
   if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
-    bVar7 = TaskManager::CreateTask(this_02,param_1,(TaskCreateResult *)(local_3918 + 8));
+    bVar7 = TaskManager::CreateTask(this_02,taskRequest,(TaskCreateResult *)(local_3918 + 8));
     if (bVar7) {
       Com_Printf(0x19,"Sent username resolve request with %u ids.\n");
       bVar7 = true;
@@ -209,7 +209,7 @@ LAB_140e73fbe:
   _eh_vector_destructor_iterator_(local_38d8 + 8,0x48,200,bdUserAccountID::_vbase_destructor_);
   bdRESTRequest::~bdRESTRequest((bdRESTRequest *)local_38d8);
   _eh_vector_destructor_iterator_(&local_88,0x48,1,bdUserAccountID::_vbase_destructor_);
-  TaskCreateRequest::~TaskCreateRequest(param_1);
+  TaskCreateRequest::~TaskCreateRequest(taskRequest);
   return bVar7;
 }
 
@@ -241,7 +241,7 @@ void __thiscall UIUsernameResolver::Cleanup(UIUsernameResolver *this)
 
 bool __thiscall
 UIUsernameResolver::QueueUsernameResolveRequest
-          (UIUsernameResolver *this,int param_1,XUID *param_2,char *param_3)
+          (UIUsernameResolver *this,int controllerIndex,XUID *xuid,char *luiCallbackName)
 
 {
   uint uVar1;
@@ -276,7 +276,7 @@ UIUsernameResolver::QueueUsernameResolveRequest
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\ui_username_resolver.cpp",
                          0x2d,ASSERT_TYPE_SANITY,"( !m_resolver.IsFull() )","%s");
     }
-    Core_strcpy(this->m_luiCallbackName,0x40,param_3);
+    Core_strcpy(this->m_luiCallbackName,0x40,luiCallbackName);
     if ((this->m_resolver).m_numXuids != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_username_resolver.inl"
@@ -289,7 +289,7 @@ UIUsernameResolver::QueueUsernameResolveRequest
     }
     uVar1 = (this->m_resolver).m_numXuids;
     (this->m_resolver).m_numXuids = uVar1 + 1;
-    XUID::operator=((this->m_resolver).m_xuids + uVar1,param_2);
+    XUID::operator=((this->m_resolver).m_xuids + uVar1,xuid);
     local_50 = 0;
     local_48 = 0;
     local_64 = 0xffffffff;
@@ -305,9 +305,9 @@ UIUsernameResolver::QueueUsernameResolveRequest
     local_78 = (_func___cdecl_void_GenericTask_ptr *)0x0;
     local_70 = true;
     local_6c = 0;
-    local_a8._0_4_ = param_1;
+    local_a8._0_4_ = controllerIndex;
     local_a8._8_8_ = this;
-    local_68 = param_1;
+    local_68 = controllerIndex;
     local_60 = this;
     bVar2 = UsernameResolver<1>::Send(&this->m_resolver,(TaskCreateRequest *)local_a8);
   }
@@ -344,7 +344,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UIUsernameResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+UIUsernameResolver::ResolveCompleteCallback(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
@@ -355,17 +355,17 @@ UIUsernameResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTas
   bool bVar6;
   bool bVar7;
   uint uVar8;
-  LocalClientNum_t LVar9;
-  int iVar10;
+  LocalClientNum_t localClient;
+  int iVar9;
   bdUserDetails *this;
-  char *pcVar11;
+  char *value;
   undefined1 auStackY_e8 [32];
   XUID local_a8 [2];
   char local_98 [112];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  piVar2 = param_1->m_appData;
+  piVar2 = task->m_appData;
   if ((int *)((longlong)piVar2 + 7U & 0xfffffffffffffff8) != piVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",300,
@@ -384,7 +384,7 @@ UIUsernameResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTas
   }
   local_a8[0].m_id = *(ulong64 *)(piVar2 + 0x14);
   bVar7 = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     if ((*(bdGetCrossPlatformUsernamesResponse **)(piVar2 + 0x16) ==
          (bdGetCrossPlatformUsernamesResponse *)0x0) ||
        (uVar8 = bdGetCrossPlatformUsernamesResponse::getNumUsers
@@ -420,19 +420,19 @@ UIUsernameResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTas
                        0x76,ASSERT_TYPE_SANITY,"(unsigned)( index ) < (unsigned)( NumResults() )",
                        "index doesn\'t index NumResults()\n\t%i not in [0, %i)");
   }
-  if (1 < param_2 - TASKSTATE_ERROR) {
+  if (1 < taskState - TASKSTATE_ERROR) {
     Com_PrintError(0x19,"Unhandled task state in %s.\n");
   }
 LAB_140e73a8f:
   plVar5 = LUI_luaVM;
-  LVar9 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  bVar6 = LUI_BeginEvent(LVar9,(char *)(piVar2 + 1),plVar5);
+  localClient = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  bVar6 = LUI_BeginEvent(localClient,(char *)(piVar2 + 1),plVar5);
   if (bVar6) {
     LUI_BeginTable("results",0,2,LUI_luaVM);
     LUI_SetTableBool("success",bVar7,LUI_luaVM);
     plVar5 = LUI_luaVM;
-    pcVar11 = XUID::ToString(local_a8);
-    LUI_SetTableString("xuid",pcVar11,plVar5);
+    value = XUID::ToString(local_a8);
+    LUI_SetTableString("xuid",value,plVar5);
     LUI_SetTableString("username",local_98,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -459,8 +459,8 @@ LAB_140e73a8f:
                         );
     }
     iVar1 = (pdVar4->current).integer;
-    iVar10 = Sys_Milliseconds();
-    *piVar2 = iVar10 + iVar1;
+    iVar9 = Sys_Milliseconds();
+    *piVar2 = iVar9 + iVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -493,7 +493,7 @@ void __thiscall UsernameResolver<1>::Clear(UsernameResolver<1> *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall UsernameResolver<1>::AddXuid(UsernameResolver<1> *this,XUID *param_1)
+void __thiscall UsernameResolver<1>::AddXuid(UsernameResolver<1> *this,XUID *xuid)
 
 {
   uint uVar1;
@@ -510,7 +510,7 @@ void __thiscall UsernameResolver<1>::AddXuid(UsernameResolver<1> *this,XUID *par
   }
   uVar1 = this->m_numXuids;
   this->m_numXuids = uVar1 + 1;
-  XUID::operator=(this->m_xuids + uVar1,param_1);
+  XUID::operator=(this->m_xuids + uVar1,xuid);
   return;
 }
 
@@ -519,7 +519,7 @@ void __thiscall UsernameResolver<1>::AddXuid(UsernameResolver<1> *this,XUID *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-XUID __thiscall UsernameResolver<1>::GetXuid(UsernameResolver<1> *this,uint param_1)
+XUID __thiscall UsernameResolver<1>::GetXuid(UsernameResolver<1> *this,uint index)
 
 {
   undefined4 in_register_00000014;
@@ -531,8 +531,8 @@ XUID __thiscall UsernameResolver<1>::GetXuid(UsernameResolver<1> *this,uint para
                        0x60,ASSERT_TYPE_SANITY,"(unsigned)( index ) < (unsigned)( MAX_REQUESTS )",
                        "index doesn\'t index MAX_REQUESTS\n\t%i not in [0, %i)");
   }
-  *(ulong64 *)CONCAT44(in_register_00000014,param_1) = this->m_xuids[0].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_00000014,param_1);
+  *(ulong64 *)CONCAT44(in_register_00000014,index) = this->m_xuids[0].m_id;
+  return (XUID)(ulong64)CONCAT44(in_register_00000014,index);
 }
 
 
@@ -566,15 +566,15 @@ uint __thiscall UsernameResolver<1>::NumResults(UsernameResolver<1> *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-UsernameResolver<1>::GetUsername(UsernameResolver<1> *this,uint param_1,char *param_2,uint param_3)
+UsernameResolver<1>::GetUsername
+          (UsernameResolver<1> *this,uint index,char *outUsername,uint maxUsernameLength)
 
 {
   uint uVar1;
   bdUserDetails *this_00;
   
   if ((this->m_response == (bdGetCrossPlatformUsernamesResponse *)0x0) ||
-     (uVar1 = bdGetCrossPlatformUsernamesResponse::getNumUsers(this->m_response), uVar1 <= param_1))
-  {
+     (uVar1 = bdGetCrossPlatformUsernamesResponse::getNumUsers(this->m_response), uVar1 <= index)) {
     if (this->m_response != (bdGetCrossPlatformUsernamesResponse *)0x0) {
       bdGetCrossPlatformUsernamesResponse::getNumUsers(this->m_response);
     }
@@ -583,15 +583,15 @@ UsernameResolver<1>::GetUsername(UsernameResolver<1> *this,uint param_1,char *pa
                        0x76,ASSERT_TYPE_SANITY,"(unsigned)( index ) < (unsigned)( NumResults() )",
                        "index doesn\'t index NumResults()\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (outUsername == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_username_resolver.inl",
                        0x77,ASSERT_TYPE_SANITY,"( outUsername )","%s");
   }
   if (this->m_response != (bdGetCrossPlatformUsernamesResponse *)0x0) {
-    if (0x60 < param_3) {
-      this_00 = bdGetCrossPlatformUsernamesResponse::getUser(this->m_response,param_1);
-      bdUserDetails::getUsernameWithHash(this_00,param_2);
+    if (0x60 < maxUsernameLength) {
+      this_00 = bdGetCrossPlatformUsernamesResponse::getUser(this->m_response,index);
+      bdUserDetails::getUsernameWithHash(this_00,outUsername);
       return;
     }
                     /* WARNING: Subroutine does not return */

@@ -3,7 +3,7 @@
 // 142B75440  setInverse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/qtransform/hkqtransformf.cpp:15)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall hkQTransformf::setInverse(hkQTransformf *this,hkQTransformf *param_1)
+void __thiscall hkQTransformf::setInverse(hkQTransformf *this,hkQTransformf *qt)
 
 {
   undefined1 auVar1 [16];
@@ -21,13 +21,13 @@ void __thiscall hkQTransformf::setInverse(hkQTransformf *this,hkQTransformf *par
   
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar2 = vpshufd_avx(auVar1,0x40);
-  _Var12._0_4_ = (float)(auVar2._0_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[0]);
-  _Var12._4_4_ = (float)(auVar2._4_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[1]);
-  _Var12._8_4_ = (float)(auVar2._8_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[2]);
-  _Var12._12_4_ = (float)(auVar2._12_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[3]);
+  _Var12._0_4_ = (float)(auVar2._0_4_ ^ (qt->m_rotation).m_vec.m_quad.m128_u32[0]);
+  _Var12._4_4_ = (float)(auVar2._4_4_ ^ (qt->m_rotation).m_vec.m_quad.m128_u32[1]);
+  _Var12._8_4_ = (float)(auVar2._8_4_ ^ (qt->m_rotation).m_vec.m_quad.m128_u32[2]);
+  _Var12._12_4_ = (float)(auVar2._12_4_ ^ (qt->m_rotation).m_vec.m_quad.m128_u32[3]);
   auVar3 = vshufps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,0xff);
   (this->m_rotation).m_vec.m_quad = _Var12;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_translation).m_quad.m128_f32;
+  auVar2 = *(undefined1 (*) [16])(qt->m_translation).m_quad.m128_f32;
   auVar4 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar11._0_4_ = auVar4._0_4_ * _Var12._0_4_;
   auVar11._4_4_ = auVar4._4_4_ * _Var12._4_4_;
@@ -66,8 +66,7 @@ void __thiscall hkQTransformf::setInverse(hkQTransformf *this,hkQTransformf *par
 // 142B75510  setMul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/qtransform/hkqtransformf.cpp:23)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall
-hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *param_2)
+void __thiscall hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *qt1,hkQTransformf *qt2)
 
 {
   float fVar1;
@@ -89,8 +88,8 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  auVar3 = *(undefined1 (*) [16])(param_2->m_translation).m_quad.m128_f32;
-  auVar4 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
+  auVar3 = *(undefined1 (*) [16])(qt2->m_translation).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(qt1->m_rotation).m_vec.m_quad.m128_f32;
   auVar15 = vshufps_avx(auVar4,auVar4,0xff);
   auVar7 = vshufps_avx(auVar3,auVar3,0xc9);
   auVar17._0_4_ = auVar7._0_4_ * auVar4._0_4_;
@@ -118,18 +117,18 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *
   fVar11 = auVar9._4_4_ * auVar3._4_4_ + auVar7._4_4_ * auVar4._4_4_ + auVar15._4_4_ * fVar2;
   fVar12 = auVar9._8_4_ * auVar3._8_4_ + auVar7._8_4_ * auVar4._8_4_ + auVar15._8_4_ * fVar6;
   fVar13 = auVar9._12_4_ * auVar3._12_4_ + auVar7._12_4_ * auVar4._12_4_ + auVar15._12_4_ * fVar13;
-  fVar1 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar6 = (param_1->m_translation).m_quad.m128_f32[3];
-  (this->m_translation).m_quad.m128_f32[0] =
-       fVar8 + fVar8 + (param_1->m_translation).m_quad.m128_f32[0];
+  fVar1 = (qt1->m_translation).m_quad.m128_f32[1];
+  fVar2 = (qt1->m_translation).m_quad.m128_f32[2];
+  fVar6 = (qt1->m_translation).m_quad.m128_f32[3];
+  (this->m_translation).m_quad.m128_f32[0] = fVar8 + fVar8 + (qt1->m_translation).m_quad.m128_f32[0]
+  ;
   (this->m_translation).m_quad.m128_f32[1] = fVar11 + fVar11 + fVar1;
   (this->m_translation).m_quad.m128_f32[2] = fVar12 + fVar12 + fVar2;
   (this->m_translation).m_quad.m128_f32[3] = fVar13 + fVar13 + fVar6;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-  fVar1 = (param_1->m_rotation).m_vec.m_quad.m128_f32[3];
-  fVar2 = (param_2->m_rotation).m_vec.m_quad.m128_f32[3];
+  auVar3 = *(undefined1 (*) [16])(qt1->m_rotation).m_vec.m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(qt2->m_rotation).m_vec.m_quad.m128_f32;
+  fVar1 = (qt1->m_rotation).m_vec.m_quad.m128_f32[3];
+  fVar2 = (qt2->m_rotation).m_vec.m_quad.m128_f32[3];
   auVar7 = vshufps_avx(auVar3,auVar3,0xc9);
   auVar18._0_4_ = auVar7._0_4_ * auVar4._0_4_;
   auVar18._4_4_ = auVar7._4_4_ * auVar4._4_4_;
@@ -164,8 +163,7 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkQTransformf *param_2)
+void __thiscall hkQTransformf::setMul(hkQTransformf *this,hkTransformf *t1,hkQTransformf *qt2)
 
 {
   float fVar1;
@@ -197,8 +195,8 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkQTransformf *p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_68,&param_1->m_rotation);
-  auVar2 = *(undefined1 (*) [16])(param_2->m_translation).m_quad.m128_f32;
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_68,&t1->m_rotation);
+  auVar2 = *(undefined1 (*) [16])(qt2->m_translation).m_quad.m128_f32;
   auVar16 = vshufps_avx(auVar2,auVar2,0xc9);
   fVar4 = local_68.m128_f32[0];
   auVar22._0_4_ = auVar16._0_4_ * fVar4;
@@ -230,16 +228,16 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkQTransformf *p
   fVar18 = auVar15._4_4_ * auVar2._4_4_ + auVar16._4_4_ * fVar6 + auVar23._4_4_ * fVar7;
   fVar19 = auVar15._8_4_ * auVar2._8_4_ + auVar16._8_4_ * fVar8 + auVar23._8_4_ * fVar9;
   fVar20 = auVar15._12_4_ * auVar2._12_4_ + auVar16._12_4_ * fVar10 + auVar23._12_4_ * fVar11;
-  fVar1 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar12 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar13 = (param_1->m_translation).m_quad.m128_f32[3];
+  fVar1 = (t1->m_translation).m_quad.m128_f32[1];
+  fVar12 = (t1->m_translation).m_quad.m128_f32[2];
+  fVar13 = (t1->m_translation).m_quad.m128_f32[3];
   (this->m_translation).m_quad.m128_f32[0] =
-       fVar14 + fVar14 + (param_1->m_translation).m_quad.m128_f32[0];
+       fVar14 + fVar14 + (t1->m_translation).m_quad.m128_f32[0];
   (this->m_translation).m_quad.m128_f32[1] = fVar18 + fVar18 + fVar1;
   (this->m_translation).m_quad.m128_f32[2] = fVar19 + fVar19 + fVar12;
   (this->m_translation).m_quad.m128_f32[3] = fVar20 + fVar20 + fVar13;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-  fVar1 = (param_2->m_rotation).m_vec.m_quad.m128_f32[3];
+  auVar2 = *(undefined1 (*) [16])(qt2->m_rotation).m_vec.m_quad.m128_f32;
+  fVar1 = (qt2->m_rotation).m_vec.m_quad.m128_f32[3];
   auVar16 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar23._0_4_ = auVar16._0_4_ * fVar4;
   auVar23._4_4_ = auVar16._4_4_ * fVar6;
@@ -273,8 +271,7 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkQTransformf *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkTransformf *param_2)
+void __thiscall hkQTransformf::setMul(hkQTransformf *this,hkTransformf *t1,hkTransformf *t2)
 
 {
   __m128 _Var1;
@@ -306,9 +303,9 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkTransformf *pa
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_b8;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_98,&param_1->m_rotation);
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&param_2->m_rotation);
-  auVar20 = *(undefined1 (*) [16])(param_2->m_translation).m_quad.m128_f32;
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_98,&t1->m_rotation);
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&t2->m_rotation);
+  auVar20 = *(undefined1 (*) [16])(t2->m_translation).m_quad.m128_f32;
   auVar19 = vshufps_avx(auVar20,auVar20,0xc9);
   fVar2 = local_98.m128_f32[0];
   auVar21._0_4_ = auVar19._0_4_ * fVar2;
@@ -340,11 +337,11 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkTransformf *pa
   fVar16 = auVar14._4_4_ * auVar20._4_4_ + auVar19._4_4_ * fVar4 + auVar22._4_4_ * fVar5;
   fVar17 = auVar14._8_4_ * auVar20._8_4_ + auVar19._8_4_ * fVar6 + auVar22._8_4_ * fVar7;
   fVar18 = auVar14._12_4_ * auVar20._12_4_ + auVar19._12_4_ * fVar8 + auVar22._12_4_ * fVar9;
-  fVar10 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar11 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar12 = (param_1->m_translation).m_quad.m128_f32[3];
+  fVar10 = (t1->m_translation).m_quad.m128_f32[1];
+  fVar11 = (t1->m_translation).m_quad.m128_f32[2];
+  fVar12 = (t1->m_translation).m_quad.m128_f32[3];
   (this->m_translation).m_quad.m128_f32[0] =
-       fVar13 + fVar13 + (param_1->m_translation).m_quad.m128_f32[0];
+       fVar13 + fVar13 + (t1->m_translation).m_quad.m128_f32[0];
   (this->m_translation).m_quad.m128_f32[1] = fVar16 + fVar16 + fVar10;
   (this->m_translation).m_quad.m128_f32[2] = fVar17 + fVar17 + fVar11;
   (this->m_translation).m_quad.m128_f32[3] = fVar18 + fVar18 + fVar12;
@@ -382,8 +379,7 @@ hkQTransformf::setMul(hkQTransformf *this,hkTransformf *param_1,hkTransformf *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkTransformf *param_2)
+void __thiscall hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *qt1,hkTransformf *t2)
 
 {
   float fVar1;
@@ -408,9 +404,9 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkTransformf *p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_68,&param_2->m_rotation);
-  auVar2 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar3 = *(undefined1 (*) [16])(param_2->m_translation).m_quad.m128_f32;
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_68,&t2->m_rotation);
+  auVar2 = *(undefined1 (*) [16])(qt1->m_rotation).m_vec.m_quad.m128_f32;
+  auVar3 = *(undefined1 (*) [16])(t2->m_translation).m_quad.m128_f32;
   auVar14 = vshufps_avx(auVar3,auVar3,0xc9);
   auVar13._0_4_ = auVar14._0_4_ * auVar2._0_4_;
   auVar13._4_4_ = auVar14._4_4_ * auVar2._4_4_;
@@ -438,16 +434,16 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkTransformf *p
   fVar10 = auVar8._4_4_ * auVar3._4_4_ + auVar14._4_4_ * auVar2._4_4_ + auVar15._4_4_ * fVar5;
   fVar11 = auVar8._8_4_ * auVar3._8_4_ + auVar14._8_4_ * auVar2._8_4_ + auVar15._8_4_ * fVar6;
   fVar12 = auVar8._12_4_ * auVar3._12_4_ + auVar14._12_4_ * auVar2._12_4_ + auVar15._12_4_ * fVar12;
-  fVar1 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar5 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar6 = (param_1->m_translation).m_quad.m128_f32[3];
-  (this->m_translation).m_quad.m128_f32[0] =
-       fVar7 + fVar7 + (param_1->m_translation).m_quad.m128_f32[0];
+  fVar1 = (qt1->m_translation).m_quad.m128_f32[1];
+  fVar5 = (qt1->m_translation).m_quad.m128_f32[2];
+  fVar6 = (qt1->m_translation).m_quad.m128_f32[3];
+  (this->m_translation).m_quad.m128_f32[0] = fVar7 + fVar7 + (qt1->m_translation).m_quad.m128_f32[0]
+  ;
   (this->m_translation).m_quad.m128_f32[1] = fVar10 + fVar10 + fVar1;
   (this->m_translation).m_quad.m128_f32[2] = fVar11 + fVar11 + fVar5;
   (this->m_translation).m_quad.m128_f32[3] = fVar12 + fVar12 + fVar6;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  fVar1 = (param_1->m_rotation).m_vec.m_quad.m128_f32[3];
+  auVar2 = *(undefined1 (*) [16])(qt1->m_rotation).m_vec.m_quad.m128_f32;
+  fVar1 = (qt1->m_rotation).m_vec.m_quad.m128_f32[3];
   auVar3 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar14._0_4_ = auVar3._0_4_ * local_68.m128_f32[0];
   auVar14._4_4_ = auVar3._4_4_ * local_68.m128_f32[1];
@@ -481,7 +477,7 @@ hkQTransformf::setMul(hkQTransformf *this,hkQTransformf *param_1,hkTransformf *p
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *param_2)
+hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *qt1,hkQTransformf *qt2)
 
 {
   __m128 _Var1;
@@ -501,14 +497,14 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkQTr
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   
-  fVar5 = (param_2->m_rotation).m_vec.m_quad.m128_f32[3];
+  fVar5 = (qt2->m_rotation).m_vec.m_quad.m128_f32[3];
   auVar3 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar12 = vpshufd_avx(auVar3,0x40);
-  auVar3 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-  auVar16._0_4_ = (float)(auVar12._0_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[0]);
-  auVar16._4_4_ = (float)(auVar12._4_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[1]);
-  auVar16._8_4_ = (float)(auVar12._8_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[2]);
-  auVar16._12_4_ = (float)(auVar12._12_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[3]);
+  auVar3 = *(undefined1 (*) [16])(qt2->m_rotation).m_vec.m_quad.m128_f32;
+  auVar16._0_4_ = (float)(auVar12._0_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[0]);
+  auVar16._4_4_ = (float)(auVar12._4_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[1]);
+  auVar16._8_4_ = (float)(auVar12._8_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[2]);
+  auVar16._12_4_ = (float)(auVar12._12_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[3]);
   auVar4 = vshufps_avx(auVar16,auVar16,0xff);
   auVar7 = vshufps_avx(auVar16,auVar16,0xc9);
   auVar11._0_4_ = auVar7._0_4_ * auVar3._0_4_;
@@ -538,8 +534,8 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkQTr
   auVar14._12_4_ = auVar12._12_4_ + fVar2 * auVar3._12_4_ + auVar16._12_4_ * fVar5;
   _Var1 = (__m128)vblendps_avx(auVar14,auVar4,8);
   (this->m_rotation).m_vec.m_quad = _Var1;
-  auVar4 = vsubps_avx((undefined1  [16])(param_2->m_translation).m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
+  auVar4 = vsubps_avx((undefined1  [16])(qt2->m_translation).m_quad,
+                      (undefined1  [16])(qt1->m_translation).m_quad);
   auVar12._0_4_ = auVar7._0_4_ * auVar4._0_4_;
   auVar12._4_4_ = auVar7._4_4_ * auVar4._4_4_;
   auVar12._8_4_ = auVar7._8_4_ * auVar4._8_4_;
@@ -576,7 +572,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkQTr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkQTransformf *param_2)
+hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *t1,hkQTransformf *qt2)
 
 {
   __m128 _Var1;
@@ -599,10 +595,10 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkQTra
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_a8;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&param_1->m_rotation);
-  auVar11 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-  fVar4 = (param_2->m_rotation).m_vec.m_quad.m128_f32[3];
-  _Var1 = (param_1->m_translation).m_quad;
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&t1->m_rotation);
+  auVar11 = *(undefined1 (*) [16])(qt2->m_rotation).m_vec.m_quad.m128_f32;
+  fVar4 = (qt2->m_rotation).m_vec.m_quad.m128_f32[3];
+  _Var1 = (t1->m_translation).m_quad;
   auVar10 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar10 = vpshufd_avx(auVar10,0x40);
   auVar15._0_4_ = (float)(auVar10._0_4_ ^ local_88.m128_u32[0]);
@@ -638,7 +634,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkQTra
   auVar13._12_4_ = auVar12._12_4_ + auVar11._12_4_ * fVar3 + auVar15._12_4_ * fVar4;
   _Var2 = (__m128)vblendps_avx(auVar13,auVar10,8);
   (this->m_rotation).m_vec.m_quad = _Var2;
-  auVar13 = vsubps_avx((undefined1  [16])(param_2->m_translation).m_quad,(undefined1  [16])_Var1);
+  auVar13 = vsubps_avx((undefined1  [16])(qt2->m_translation).m_quad,(undefined1  [16])_Var1);
   auVar11 = vshufps_avx(auVar13,auVar13,0xc9);
   auVar14._0_4_ = auVar11._0_4_ * auVar15._0_4_;
   auVar14._4_4_ = auVar11._4_4_ * auVar15._4_4_;
@@ -675,7 +671,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkQTra
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkTransformf *param_2)
+hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *qt1,hkTransformf *t2)
 
 {
   __m128 _Var1;
@@ -697,15 +693,15 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkTra
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_a8;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&param_2->m_rotation);
-  _Var1 = (param_2->m_translation).m_quad;
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_88,&t2->m_rotation);
+  _Var1 = (t2->m_translation).m_quad;
   auVar10 = vshufps_avx((undefined1  [16])local_88,(undefined1  [16])local_88,0xff);
   auVar9 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar9 = vpshufd_avx(auVar9,0x40);
-  auVar14._0_4_ = (float)(auVar9._0_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[0]);
-  auVar14._4_4_ = (float)(auVar9._4_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[1]);
-  auVar14._8_4_ = (float)(auVar9._8_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[2]);
-  auVar14._12_4_ = (float)(auVar9._12_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[3]);
+  auVar14._0_4_ = (float)(auVar9._0_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[0]);
+  auVar14._4_4_ = (float)(auVar9._4_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[1]);
+  auVar14._8_4_ = (float)(auVar9._8_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[2]);
+  auVar14._12_4_ = (float)(auVar9._12_4_ ^ (qt1->m_rotation).m_vec.m_quad.m128_u32[3]);
   auVar12 = vshufps_avx(auVar14,auVar14,0xff);
   auVar5 = vshufps_avx(auVar14,auVar14,0xc9);
   auVar9 = vshufps_avx((undefined1  [16])local_88,(undefined1  [16])local_88,0xc9);
@@ -735,7 +731,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkTra
   auVar12._12_4_ = auVar11._12_4_ + local_88.m128_f32[3] * fVar8 + auVar14._12_4_ * auVar10._12_4_;
   _Var2 = (__m128)vblendps_avx(auVar12,auVar9,8);
   (this->m_rotation).m_vec.m_quad = _Var2;
-  auVar12 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_translation).m_quad);
+  auVar12 = vsubps_avx((undefined1  [16])_Var1,(undefined1  [16])(qt1->m_translation).m_quad);
   auVar9 = vshufps_avx(auVar12,auVar12,0xc9);
   auVar13._0_4_ = auVar9._0_4_ * auVar14._0_4_;
   auVar13._4_4_ = auVar9._4_4_ * auVar14._4_4_;
@@ -772,7 +768,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkQTransformf *param_1,hkTra
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkTransformf *param_2)
+hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *t1,hkTransformf *t2)
 
 {
   __m128 _Var1;
@@ -796,8 +792,8 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkTran
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_d8;
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_b8,&param_1->m_rotation);
-  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_a8,&param_2->m_rotation);
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_b8,&t1->m_rotation);
+  hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_a8,&t2->m_rotation);
   auVar11 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xff);
   auVar10 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar10 = vpshufd_avx(auVar10,0x40);
@@ -818,8 +814,8 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkTran
   auVar10._12_4_ = auVar2._12_4_ * local_a8.m128_f32[3];
   auVar10 = vsubps_avx(auVar12,auVar10);
   auVar12 = vshufps_avx(auVar10,auVar10,0xc9);
-  auVar3 = vsubps_avx((undefined1  [16])(param_2->m_translation).m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
+  auVar3 = vsubps_avx((undefined1  [16])(t2->m_translation).m_quad,
+                      (undefined1  [16])(t1->m_translation).m_quad);
   auVar10 = vdpps_avx(auVar15,(undefined1  [16])local_a8,0x7f);
   fVar4 = auVar6._0_4_;
   auVar5._0_4_ = fVar4 * auVar11._0_4_;
@@ -869,7 +865,7 @@ hkQTransformf::setMulInverseMul(hkQTransformf *this,hkTransformf *param_1,hkTran
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *param_2)
+hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *qt1,hkQTransformf *qt2)
 
 {
   undefined1 auVar1 [16];
@@ -889,14 +885,14 @@ hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *param_1,hkQTr
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   
-  fVar4 = (param_1->m_rotation).m_vec.m_quad.m128_f32[3];
+  fVar4 = (qt1->m_rotation).m_vec.m_quad.m128_f32[3];
   auVar10 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar10,0x40);
-  auVar10 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar16._0_4_ = (float)(auVar1._0_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[0]);
-  auVar16._4_4_ = (float)(auVar1._4_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[1]);
-  auVar16._8_4_ = (float)(auVar1._8_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[2]);
-  auVar16._12_4_ = (float)(auVar1._12_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[3]);
+  auVar10 = *(undefined1 (*) [16])(qt1->m_rotation).m_vec.m_quad.m128_f32;
+  auVar16._0_4_ = (float)(auVar1._0_4_ ^ (qt2->m_rotation).m_vec.m_quad.m128_u32[0]);
+  auVar16._4_4_ = (float)(auVar1._4_4_ ^ (qt2->m_rotation).m_vec.m_quad.m128_u32[1]);
+  auVar16._8_4_ = (float)(auVar1._8_4_ ^ (qt2->m_rotation).m_vec.m_quad.m128_u32[2]);
+  auVar16._12_4_ = (float)(auVar1._12_4_ ^ (qt2->m_rotation).m_vec.m_quad.m128_u32[3]);
   auVar2 = vshufps_avx(auVar16,auVar16,0xff);
   auVar1 = vshufps_avx(auVar16,auVar16,0xc9);
   auVar14._0_4_ = auVar1._0_4_ * auVar10._0_4_;
@@ -922,7 +918,7 @@ hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *param_1,hkQTr
   auVar12._12_4_ = auVar1._12_4_ + auVar16._12_4_ * fVar4 + auVar10._12_4_ * auVar2._12_4_;
   auVar1 = vblendps_avx(auVar12,auVar5,8);
   *(undefined1 (*) [16])(this->m_rotation).m_vec.m_quad.m128_f32 = auVar1;
-  auVar10 = *(undefined1 (*) [16])(param_2->m_translation).m_quad.m128_f32;
+  auVar10 = *(undefined1 (*) [16])(qt2->m_translation).m_quad.m128_f32;
   auVar11 = vshufps_avx(auVar1,auVar1,0xff);
   auVar2 = vshufps_avx(auVar10,auVar10,0xc9);
   auVar15._0_4_ = auVar2._0_4_ * auVar1._0_4_;
@@ -954,7 +950,7 @@ hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *param_1,hkQTr
   auVar10._4_4_ = fVar7 + fVar7;
   auVar10._8_4_ = fVar8 + fVar8;
   auVar10._12_4_ = fVar9 + fVar9;
-  _Var3.m128_f32 = (float  [4])vsubps_avx((param_1->m_translation).m_quad,auVar10);
+  _Var3.m128_f32 = (float  [4])vsubps_avx((qt1->m_translation).m_quad,auVar10);
   (this->m_translation).m_quad = _Var3;
   return;
 }
@@ -963,7 +959,7 @@ hkQTransformf::setMulMulInverse(hkQTransformf *this,hkQTransformf *param_1,hkQTr
 // 142B752A0  isApproximatelyEqual  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/qtransform/hkqtransformf.cpp:127)
 
 bool __thiscall
-hkQTransformf::isApproximatelyEqual(hkQTransformf *this,hkQTransformf *param_1,float param_2)
+hkQTransformf::isApproximatelyEqual(hkQTransformf *this,hkQTransformf *other,float epsilon)
 
 {
   __m128 _Var1;
@@ -975,17 +971,17 @@ hkQTransformf::isApproximatelyEqual(hkQTransformf *this,hkQTransformf *param_1,f
   
   _Var1 = (this->m_rotation).m_vec.m_quad;
   auVar4._4_8_ = SUB128(ZEXT812(0),4);
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = epsilon;
   auVar4._12_4_ = 0;
-  auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_rotation).m_vec.m_quad,
-                     0xff);
+  auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])(other->m_rotation).m_vec.m_quad,0xff
+                    );
   auVar2 = vpsrld_avx(auVar2,0x1f);
   auVar4 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vpslld_avx(auVar2,0x1f);
-  auVar5._0_4_ = auVar2._0_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[0];
-  auVar5._4_4_ = auVar2._4_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[1];
-  auVar5._8_4_ = auVar2._8_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[2];
-  auVar5._12_4_ = auVar2._12_4_ ^ (param_1->m_rotation).m_vec.m_quad.m128_u32[3];
+  auVar5._0_4_ = auVar2._0_4_ ^ (other->m_rotation).m_vec.m_quad.m128_u32[0];
+  auVar5._4_4_ = auVar2._4_4_ ^ (other->m_rotation).m_vec.m_quad.m128_u32[1];
+  auVar5._8_4_ = auVar2._8_4_ ^ (other->m_rotation).m_vec.m_quad.m128_u32[2];
+  auVar5._12_4_ = auVar2._12_4_ ^ (other->m_rotation).m_vec.m_quad.m128_u32[3];
   auVar2 = vsubps_avx((undefined1  [16])_Var1,auVar5);
   auVar3._0_8_ = auVar2._0_8_ & 0x7fffffff7fffffff;
   auVar3._8_4_ = auVar2._8_4_ & 0x7fffffff;
@@ -994,7 +990,7 @@ hkQTransformf::isApproximatelyEqual(hkQTransformf *this,hkQTransformf *param_1,f
   auVar3 = vpcmpeqd_avx(auVar2,auVar2);
   if ((auVar3 & ~auVar2) == (undefined1  [16])0x0) {
     auVar2 = vsubps_avx((undefined1  [16])(this->m_translation).m_quad,
-                        (undefined1  [16])(param_1->m_translation).m_quad);
+                        (undefined1  [16])(other->m_translation).m_quad);
     auVar6._0_8_ = auVar2._0_8_ & 0x7fffffff7fffffff;
     auVar6._8_4_ = auVar2._8_4_ & 0x7fffffff;
     auVar6._12_4_ = auVar2._12_4_ & 0x7fffffff;
@@ -1015,7 +1011,7 @@ hkQTransformf::isApproximatelyEqual(hkQTransformf *this,hkQTransformf *param_1,f
 
 void __thiscall
 hkQTransformf::setInterpolate4
-          (hkQTransformf *this,hkQTransformf *param_1,hkQTransformf *param_2,hkSimdFloat32 *param_3)
+          (hkQTransformf *this,hkQTransformf *qtA,hkQTransformf *qtB,hkSimdFloat32 *t)
 
 {
   undefined1 auVar1 [16];
@@ -1029,19 +1025,19 @@ hkQTransformf::setInterpolate4
   undefined1 auVar9 [16];
   __m128 _Var10;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar8 = vdpps_avx(auVar1,(undefined1  [16])(param_2->m_rotation).m_vec.m_quad,0xff);
+  auVar1 = *(undefined1 (*) [16])(qtA->m_rotation).m_vec.m_quad.m128_f32;
+  auVar8 = vdpps_avx(auVar1,(undefined1  [16])(qtB->m_rotation).m_vec.m_quad,0xff);
   auVar8 = vpsrld_avx(auVar8,0x1f);
   auVar8 = vpslld_avx(auVar8,0x1f);
-  auVar9._0_4_ = auVar8._0_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[0];
-  auVar9._4_4_ = auVar8._4_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[1];
-  auVar9._8_4_ = auVar8._8_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[2];
-  auVar9._12_4_ = auVar8._12_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[3];
+  auVar9._0_4_ = auVar8._0_4_ ^ (qtB->m_rotation).m_vec.m_quad.m128_u32[0];
+  auVar9._4_4_ = auVar8._4_4_ ^ (qtB->m_rotation).m_vec.m_quad.m128_u32[1];
+  auVar9._8_4_ = auVar8._8_4_ ^ (qtB->m_rotation).m_vec.m_quad.m128_u32[2];
+  auVar9._12_4_ = auVar8._12_4_ ^ (qtB->m_rotation).m_vec.m_quad.m128_u32[3];
   auVar8 = vsubps_avx(auVar9,auVar1);
-  _Var10._0_4_ = auVar8._0_4_ * (param_3->m_real).m128_f32[0] + auVar1._0_4_;
-  _Var10._4_4_ = auVar8._4_4_ * (param_3->m_real).m128_f32[1] + auVar1._4_4_;
-  _Var10._8_4_ = auVar8._8_4_ * (param_3->m_real).m128_f32[2] + auVar1._8_4_;
-  _Var10._12_4_ = auVar8._12_4_ * (param_3->m_real).m128_f32[3] + auVar1._12_4_;
+  _Var10._0_4_ = auVar8._0_4_ * (t->m_real).m128_f32[0] + auVar1._0_4_;
+  _Var10._4_4_ = auVar8._4_4_ * (t->m_real).m128_f32[1] + auVar1._4_4_;
+  _Var10._8_4_ = auVar8._8_4_ * (t->m_real).m128_f32[2] + auVar1._8_4_;
+  _Var10._12_4_ = auVar8._12_4_ * (t->m_real).m128_f32[3] + auVar1._12_4_;
   (this->m_rotation).m_vec.m_quad = _Var10;
   auVar1 = vdpps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,0xff);
   auVar8 = vrsqrtps_avx(auVar1);
@@ -1062,16 +1058,16 @@ hkQTransformf::setInterpolate4
        auVar1._8_4_ * fVar4 * (float)0x3f000000 * _Var10._8_4_;
   (this->m_rotation).m_vec.m_quad.m128_f32[3] =
        auVar1._12_4_ * fVar5 * (float)0x3f000000 * _Var10._12_4_;
-  auVar1 = vsubps_avx((undefined1  [16])(param_2->m_translation).m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  fVar2 = (param_3->m_real).m128_f32[1];
-  fVar3 = (param_3->m_real).m128_f32[2];
-  fVar4 = (param_3->m_real).m128_f32[3];
-  fVar5 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar6 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar7 = (param_1->m_translation).m_quad.m128_f32[3];
+  auVar1 = vsubps_avx((undefined1  [16])(qtB->m_translation).m_quad,
+                      (undefined1  [16])(qtA->m_translation).m_quad);
+  fVar2 = (t->m_real).m128_f32[1];
+  fVar3 = (t->m_real).m128_f32[2];
+  fVar4 = (t->m_real).m128_f32[3];
+  fVar5 = (qtA->m_translation).m_quad.m128_f32[1];
+  fVar6 = (qtA->m_translation).m_quad.m128_f32[2];
+  fVar7 = (qtA->m_translation).m_quad.m128_f32[3];
   (this->m_translation).m_quad.m128_f32[0] =
-       auVar1._0_4_ * (param_3->m_real).m128_f32[0] + (param_1->m_translation).m_quad.m128_f32[0];
+       auVar1._0_4_ * (t->m_real).m128_f32[0] + (qtA->m_translation).m_quad.m128_f32[0];
   (this->m_translation).m_quad.m128_f32[1] = auVar1._4_4_ * fVar2 + fVar5;
   (this->m_translation).m_quad.m128_f32[2] = auVar1._8_4_ * fVar3 + fVar6;
   (this->m_translation).m_quad.m128_f32[3] = auVar1._12_4_ * fVar4 + fVar7;

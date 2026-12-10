@@ -3,24 +3,24 @@
 // 1413FFD00  DB_GetRawBufferInflate  (qcommon/rawfile_db.cpp:14)
 
 void __cdecl
-DB_GetRawBufferInflate(RawFile *param_1,char *param_2,int param_3,DBZlibInflateBuf *param_4)
+DB_GetRawBufferInflate(RawFile *rawfile,char *buf,int size,DBZlibInflateBuf *inflateBuf)
 
 {
   uint uVar1;
   int iVar2;
   db_z_stream_s local_68;
   
-  uVar1 = param_1->len;
-  if (param_3 < (int)(uVar1 + 1)) {
+  uVar1 = rawfile->len;
+  if (size < (int)(uVar1 + 1)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401db60);
   }
-  if (param_1->compressedLen == 0) {
+  if (rawfile->compressedLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(rawfile->compressedLen)","%s");
   }
-  local_68.next_in = (uchar *)param_1->buffer;
-  local_68.avail_in = param_1->compressedLen;
+  local_68.next_in = (uchar *)rawfile->buffer;
+  local_68.avail_in = rawfile->compressedLen;
   local_68.total_in = 0;
   local_68.next_out._0_4_ = 0;
   local_68.next_out._4_4_ = 0;
@@ -32,8 +32,8 @@ DB_GetRawBufferInflate(RawFile *param_1,char *param_2,int param_3,DBZlibInflateB
   local_68._60_8_ = 0;
   local_68._68_8_ = 0;
   local_68._76_4_ = 0;
-  memset(param_4,0,0x20000);
-  DB_Zip_InitThreadMemory(&local_68,param_4,0x20000);
+  memset(inflateBuf,0,0x20000);
+  DB_Zip_InitThreadMemory(&local_68,inflateBuf,0x20000);
   iVar2 = db_inflateInit_(&local_68,"1.1.4",0x50);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -43,20 +43,20 @@ DB_GetRawBufferInflate(RawFile *param_1,char *param_2,int param_3,DBZlibInflateB
     ;
   }
   local_68.avail_out = uVar1;
-  local_68.next_out = (uchar *)param_2;
+  local_68.next_out = (uchar *)buf;
   iVar2 = db_inflate(&local_68,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"((db_inflate( &stream, 2 )) == (1))","%s");
   }
-  if ((longlong)local_68.next_in - (longlong)param_1->buffer != (ulonglong)param_1->compressedLen) {
+  if ((longlong)local_68.next_in - (longlong)rawfile->buffer != (ulonglong)rawfile->compressedLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,
                        "((char *)stream.next_in - rawfile->buffer == rawfile->compressedLen)","%s");
   }
-  if ((longlong)local_68.next_out - (longlong)param_2 != (ulonglong)param_1->len) {
+  if ((longlong)local_68.next_out - (longlong)buf != (ulonglong)rawfile->len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"((char *)stream.next_out - buf == rawfile->len)","%s");
@@ -70,7 +70,7 @@ DB_GetRawBufferInflate(RawFile *param_1,char *param_2,int param_3,DBZlibInflateB
     iVar2 = db_inflateEnd(&local_68);
     if (iVar2 == 0) {
       DB_Zip_ShutdownThreadMemory(&local_68);
-      param_2[(int)uVar1] = '\0';
+      buf[(int)uVar1] = '\0';
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -85,13 +85,13 @@ DB_GetRawBufferInflate(RawFile *param_1,char *param_2,int param_3,DBZlibInflateB
 
 // 1413FFC80  DB_GetRawBuffer  (qcommon/rawfile_db.cpp:60)
 
-void __cdecl DB_GetRawBuffer(RawFile *param_1,char *param_2,int param_3)
+void __cdecl DB_GetRawBuffer(RawFile *rawfile,char *buf,int size)
 
 {
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x20000,"DBZlibInflateBuf memory");
-  DB_GetRawBufferInflate(param_1,param_2,param_3,local_20.m_ptr);
+  DB_GetRawBufferInflate(rawfile,buf,size,local_20.m_ptr);
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return;
 }
@@ -99,10 +99,10 @@ void __cdecl DB_GetRawBuffer(RawFile *param_1,char *param_2,int param_3)
 
 // 1414000A0  DB_GetRawFileLen  (qcommon/rawfile_db.cpp:68)
 
-int __cdecl DB_GetRawFileLen(RawFile *param_1)
+int __cdecl DB_GetRawFileLen(RawFile *rawfile)
 
 {
-  return param_1->len + 1;
+  return rawfile->len + 1;
 }
 
 
@@ -135,29 +135,29 @@ int __cdecl DB_GetRawFileLen(RawFile *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl DB_ReadRawFile(char *param_1,char *param_2,int param_3)
+char * __cdecl DB_ReadRawFile(char *filename,char *buf,int size)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
+  XAssetHeader rawfile;
   Mem_LargeLocal local_20;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,param_1,1);
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,param_1);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,filename,1);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,filename);
   if (iVar1 == 0) {
-    if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (rawfile.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x53,
                          ASSERT_TYPE_ASSERT,"(rawfile)","%s");
     }
     Mem_LargeLocal::Mem_LargeLocal(&local_20,0x20000,"DBZlibInflateBuf memory");
-    DB_GetRawBufferInflate(XVar2.rawfile,param_2,param_3,local_20.m_ptr);
+    DB_GetRawBufferInflate(rawfile.rawfile,buf,size,local_20.m_ptr);
     Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   }
   else {
-    param_2 = (char *)0x0;
+    buf = (char *)0x0;
   }
-  return param_2;
+  return buf;
 }
 
 

@@ -5,14 +5,14 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkHardwareInfo,hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *param_1)
+hkSingletonUtil::initWith<hkHardwareInfo,hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *ptr)
 
 {
   hkHardwareInfo *this;
   hkMemoryRouter *phVar1;
   hkHardwareInfo *phVar2;
   
-  if (param_1->m_ptr == (hkHardwareInfo *)0x0) {
+  if (ptr->m_ptr == (hkHardwareInfo *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -24,12 +24,12 @@ hkSingletonUtil::initWith<hkHardwareInfo,hkHardwareInfo>(hkRefPtr<hkHardwareInfo
     else {
       phVar2 = hkHardwareInfo::hkHardwareInfo(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkHardwareInfo *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -41,14 +41,14 @@ hkSingletonUtil::initWith<hkHardwareInfo,hkHardwareInfo>(hkRefPtr<hkHardwareInfo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *ptr)
 
 {
   hkHardwareInfo *this;
   hkMemoryRouter *phVar1;
   hkHardwareInfo *phVar2;
   
-  if (param_1->m_ptr == (hkHardwareInfo *)0x0) {
+  if (ptr->m_ptr == (hkHardwareInfo *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -60,12 +60,12 @@ hkResult __cdecl hkSingletonUtil::init<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> 
     else {
       phVar2 = hkHardwareInfo::hkHardwareInfo(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkHardwareInfo *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -75,22 +75,22 @@ hkResult __cdecl hkSingletonUtil::init<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> 
 
 // 142BCF380  quit<hkHardwareInfo>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkHardwareInfo>(hkRefPtr<hkHardwareInfo> *ptr)
 
 {
   hkHardwareInfo *this;
   hkHardwareInfo *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkHardwareInfo *)0x0;
   if (this != (hkHardwareInfo *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkHardwareInfo *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkHardwareInfo *)0x0;
+  ptr->m_ptr = (hkHardwareInfo *)0x0;
   if (this != (hkHardwareInfo *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -122,7 +122,7 @@ void __cdecl `dynamic_initializer_for_'hkHardwareInfo::singletonEntry__(void)
 
 // 142BCF860  __get_cpuid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hardware/hkhardwareinfo.cpp:46)
 
-int __cdecl __get_cpuid(int param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5)
+int __cdecl __get_cpuid(int level,uint *eax,uint *ebx,uint *ecx,uint *edx)
 
 {
   uint *puVar1;
@@ -131,65 +131,65 @@ int __cdecl __get_cpuid(int param_1,uint *param_2,uint *param_3,uint *param_4,ui
   uint uVar4;
   uint uVar5;
   
-  if (param_1 == 0) {
+  if (level == 0) {
     puVar1 = (uint *)cpuid_basic_info(0);
   }
-  else if (param_1 == 1) {
+  else if (level == 1) {
     puVar1 = (uint *)cpuid_Version_info(1);
   }
-  else if (param_1 == 2) {
+  else if (level == 2) {
     puVar1 = (uint *)cpuid_cache_tlb_info(2);
   }
-  else if (param_1 == 3) {
+  else if (level == 3) {
     puVar1 = (uint *)cpuid_serial_info(3);
   }
-  else if (param_1 == 4) {
+  else if (level == 4) {
     puVar1 = (uint *)cpuid_Deterministic_Cache_Parameters_info(4);
   }
-  else if (param_1 == 5) {
+  else if (level == 5) {
     puVar1 = (uint *)cpuid_MONITOR_MWAIT_Features_info(5);
   }
-  else if (param_1 == 6) {
+  else if (level == 6) {
     puVar1 = (uint *)cpuid_Thermal_Power_Management_info(6);
   }
-  else if (param_1 == 7) {
+  else if (level == 7) {
     puVar1 = (uint *)cpuid_Extended_Feature_Enumeration_info(7);
   }
-  else if (param_1 == 9) {
+  else if (level == 9) {
     puVar1 = (uint *)cpuid_Direct_Cache_Access_info(9);
   }
-  else if (param_1 == 10) {
+  else if (level == 10) {
     puVar1 = (uint *)cpuid_Architectural_Performance_Monitoring_info(10);
   }
-  else if (param_1 == 0xb) {
+  else if (level == 0xb) {
     puVar1 = (uint *)cpuid_Extended_Topology_info(0xb);
   }
-  else if (param_1 == 0xd) {
+  else if (level == 0xd) {
     puVar1 = (uint *)cpuid_Processor_Extended_States_info(0xd);
   }
-  else if (param_1 == 0xf) {
+  else if (level == 0xf) {
     puVar1 = (uint *)cpuid_Quality_of_Service_info(0xf);
   }
-  else if (param_1 == -0x7ffffffe) {
+  else if (level == -0x7ffffffe) {
     puVar1 = (uint *)cpuid_brand_part1_info(0x80000002);
   }
-  else if (param_1 == -0x7ffffffd) {
+  else if (level == -0x7ffffffd) {
     puVar1 = (uint *)cpuid_brand_part2_info(0x80000003);
   }
-  else if (param_1 == -0x7ffffffc) {
+  else if (level == -0x7ffffffc) {
     puVar1 = (uint *)cpuid_brand_part3_info(0x80000004);
   }
   else {
-    puVar1 = (uint *)cpuid(param_1);
+    puVar1 = (uint *)cpuid(level);
   }
   uVar2 = *puVar1;
   uVar3 = puVar1[1];
   uVar4 = puVar1[2];
   uVar5 = puVar1[3];
-  *param_2 = uVar2;
-  *param_3 = uVar3;
-  *param_4 = uVar5;
-  *param_5 = uVar4;
+  *eax = uVar2;
+  *ebx = uVar3;
+  *ecx = uVar5;
+  *edx = uVar4;
   return uVar2;
 }
 
@@ -268,11 +268,11 @@ hkHardwareInfo * __thiscall hkHardwareInfo::hkHardwareInfo(hkHardwareInfo *this)
 
 // 142BCF890  calcNumHardwareThreads  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hardware/hkhardwareinfo.cpp:167)
 
-int __cdecl hkHardwareInfo::calcNumHardwareThreads(int *param_1)
+int __cdecl hkHardwareInfo::calcNumHardwareThreads(int *numThreadsPerCpuOut)
 
 {
-  if (param_1 != (int *)0x0) {
-    *param_1 = 1;
+  if (numThreadsPerCpuOut != (int *)0x0) {
+    *numThreadsPerCpuOut = 1;
   }
   return 6;
 }

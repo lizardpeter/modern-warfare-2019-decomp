@@ -16,11 +16,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B2A770  CG_GameInterface_OnAllocateGameMemory  (igame_iw8/cgame/cg_gameinterface.cpp:40)
 
-void __cdecl CG_GameInterface_OnAllocateGameMemory(HunkUser *param_1,int param_2)
+void __cdecl CG_GameInterface_OnAllocateGameMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  CgExampleSystemClass::Allocate(param_1,param_2);
-  CG_ExampleSystemFunctions_OnAllocate(param_1,param_2);
+  CgExampleSystemClass::Allocate(hunkUser,maxLocalClients);
+  CG_ExampleSystemFunctions_OnAllocate(hunkUser,maxLocalClients);
   return;
 }
 
@@ -55,7 +55,7 @@ void __cdecl CG_GameInterface_OnShutdownGameMemory(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_MainMP_RegisterGraphics(LocalClientNum_t param_1,char *param_2)
+void __cdecl CG_GameInterface_MainMP_RegisterGraphics(LocalClientNum_t localClientNum,char *mapname)
 
 {
   cgMedia.damageMaterial = Material_RegisterHandle("hit_direction",IMAGE_TRACK_HUD);
@@ -81,7 +81,7 @@ void __cdecl CG_GameInterface_MainMP_RegisterGraphics(LocalClientNum_t param_1,c
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_MainSP_RegisterGraphics(char *param_1)
+void __cdecl CG_GameInterface_MainSP_RegisterGraphics(char *mapname)
 
 {
   cgMedia.damageMaterial = Material_RegisterHandle("hit_direction",IMAGE_TRACK_HUD);
@@ -98,7 +98,7 @@ void __cdecl CG_GameInterface_MainSP_RegisterGraphics(char *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CgCompassSystemCPRaid * __cdecl
-CgCompassSystemCPRaid::GetCompassSystemCPRaid(LocalClientNum_t param_1)
+CgCompassSystemCPRaid::GetCompassSystemCPRaid(LocalClientNum_t localClientNum)
 
 {
   if (CgCompassSystem::ms_allocatedType != MP) {
@@ -108,20 +108,20 @@ CgCompassSystemCPRaid::GetCompassSystemCPRaid(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemCPRaid *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemCPRaid *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -129,7 +129,7 @@ CgCompassSystemCPRaid::GetCompassSystemCPRaid(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_OnPredictPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_GameInterface_OnPredictPlayerState(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -144,10 +144,12 @@ void __cdecl CG_GameInterface_OnPredictPlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_IsRemoteControlledVehicle(LocalClientNum_t param_1,centity_t *param_2)
+bool __cdecl
+CG_GameInterface_IsRemoteControlledVehicle
+          (LocalClientNum_t localClientNum,centity_t *remoteControlledVeh)
 
 {
-  return (param_2->nextState).eType == ET_VEHICLE;
+  return (remoteControlledVeh->nextState).eType == ET_VEHICLE;
 }
 
 
@@ -300,7 +302,7 @@ bool __cdecl CG_GameInterface_PlayingGWReinforce(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_2)
+bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *hunkUser,int maxLocalClients)
 
 {
   dvar_t *pdVar1;
@@ -315,7 +317,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
   longlong lVar7;
   LocalClientNum_t LVar8;
   
-  lVar7 = (longlong)param_2;
+  lVar7 = (longlong)maxLocalClients;
   GVar2 = ClStatic::GetActiveGameTypeQuick(&cls);
   if ((GVar2 == BR) ||
      (GVar2 = ClStatic::GetActiveGameTypeQuick(&cls),
@@ -328,7 +330,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     LVar8 = LOCAL_CLIENT_0;
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",600,
                          ASSERT_TYPE_ASSERT,
@@ -337,9 +339,9 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     this_01 = Mem_HunkUser_AllocInternal
-                        (param_1,lVar7 * 0xfbc0,8,"CgCompassSystem::AllocateCompassSystemCommon");
+                        (hunkUser,lVar7 * 0xfbc0,8,"CgCompassSystem::AllocateCompassSystemCommon");
     memset(this_01,0,lVar7 * 0xfbc0);
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       ppCVar6 = CgCompassSystem::ms_compassSystemArray;
       do {
         if (*ppCVar6 != (CgCompassSystem *)0x0) {
@@ -352,7 +354,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
         LVar8 = LVar8 + LOCAL_CLIENT_1;
         ppCVar6 = ppCVar6 + 1;
         this_01 = this_01 + 1;
-      } while ((int)LVar8 < param_2);
+      } while ((int)LVar8 < maxLocalClients);
     }
   }
   else if ((DVARBOOL_isCompassCPRaidSecurityScreen == (dvar_t *)0x0) ||
@@ -366,7 +368,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     LVar8 = LOCAL_CLIENT_0;
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",600,
                          ASSERT_TYPE_ASSERT,
@@ -375,9 +377,9 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     this_00 = Mem_HunkUser_AllocInternal
-                        (param_1,lVar7 * 0xfb18,8,"CgCompassSystem::AllocateCompassSystemCommon");
+                        (hunkUser,lVar7 * 0xfb18,8,"CgCompassSystem::AllocateCompassSystemCommon");
     memset(this_00,0,lVar7 * 0xfb18);
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       ppCVar6 = CgCompassSystem::ms_compassSystemArray;
       do {
         if (*ppCVar6 != (CgCompassSystem *)0x0) {
@@ -390,7 +392,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
         LVar8 = LVar8 + LOCAL_CLIENT_1;
         ppCVar6 = ppCVar6 + 1;
         this_00 = this_00 + 1;
-      } while ((int)LVar8 < param_2);
+      } while ((int)LVar8 < maxLocalClients);
     }
   }
   else {
@@ -402,7 +404,7 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     LVar8 = LOCAL_CLIENT_0;
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",600,
                          ASSERT_TYPE_ASSERT,
@@ -411,9 +413,9 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
                         );
     }
     this = Mem_HunkUser_AllocInternal
-                     (param_1,lVar7 * 0xfb30,8,"CgCompassSystem::AllocateCompassSystemCommon");
+                     (hunkUser,lVar7 * 0xfb30,8,"CgCompassSystem::AllocateCompassSystemCommon");
     memset(this,0,lVar7 * 0xfb30);
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       ppCVar6 = CgCompassSystem::ms_compassSystemArray;
       do {
         if (*ppCVar6 != (CgCompassSystem *)0x0) {
@@ -426,10 +428,10 @@ bool __cdecl CG_GameInterface_AllocateCompassSystem(HunkUser *param_1,int param_
         LVar8 = LVar8 + LOCAL_CLIENT_1;
         ppCVar6 = ppCVar6 + 1;
         this = this + 1;
-      } while ((int)LVar8 < param_2);
+      } while ((int)LVar8 < maxLocalClients);
     }
   }
-  CgCompassSystem::ms_allocatedCount = param_2;
+  CgCompassSystem::ms_allocatedCount = maxLocalClients;
   CgCompassSystem::ms_allocatedType = MP;
   return true;
 }
@@ -545,7 +547,7 @@ bool __cdecl CG_GameInterface_FreeCompassSystem(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-CgCompassSystemBR * __cdecl CgCompassSystemBR::GetCompassSystemBR(LocalClientNum_t param_1)
+CgCompassSystemBR * __cdecl CgCompassSystemBR::GetCompassSystemBR(LocalClientNum_t localClientNum)
 
 {
   if (CgCompassSystem::ms_allocatedType != MP) {
@@ -555,20 +557,20 @@ CgCompassSystemBR * __cdecl CgCompassSystemBR::GetCompassSystemBR(LocalClientNum
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemBR *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemBR *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -591,12 +593,12 @@ CgCompassSystemBR * __cdecl CgCompassSystemBR::GetCompassSystemBR(LocalClientNum
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t param_1)
+bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   GameTypeQuick_t GVar2;
-  CgCompassSystem *pCVar3;
+  CgCompassSystem *compassSystem;
   
   GVar2 = ClStatic::GetActiveGameTypeQuick(&cls);
   if (GVar2 != BR) {
@@ -614,7 +616,7 @@ bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t param_1)
                                "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                               );
           }
-          if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                                ASSERT_TYPE_ASSERT,
@@ -622,11 +624,12 @@ bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-          memset(CgCompassSystem::ms_compassSystemArray[(int)param_1],0,0xfb30);
+          (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78
+                      ))();
+          memset(CgCompassSystem::ms_compassSystemArray[(int)localClientNum],0,0xfb30);
           CgCompassSystemCPRaid::CgCompassSystemCPRaid
-                    ((CgCompassSystemCPRaid *)CgCompassSystem::ms_compassSystemArray[(int)param_1],
-                     param_1);
+                    ((CgCompassSystemCPRaid *)
+                     CgCompassSystem::ms_compassSystemArray[(int)localClientNum],localClientNum);
           goto LAB_140b2a124;
         }
       }
@@ -638,17 +641,19 @@ bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t param_1)
                            "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-      memset(CgCompassSystem::ms_compassSystemArray[(int)param_1],0,0xfb18);
+      (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78))()
+      ;
+      memset(CgCompassSystem::ms_compassSystemArray[(int)localClientNum],0,0xfb18);
       CgCompassSystemMP::CgCompassSystemMP
-                ((CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)param_1],param_1);
+                ((CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum],
+                 localClientNum);
       goto LAB_140b2a124;
     }
   }
@@ -659,20 +664,21 @@ bool __cdecl CG_GameInterface_ClearCompassSystem(LocalClientNum_t param_1)
                        "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-  memset(CgCompassSystem::ms_compassSystemArray[(int)param_1],0,0xfbc0);
+  (**(code **)(CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78))();
+  memset(CgCompassSystem::ms_compassSystemArray[(int)localClientNum],0,0xfbc0);
   CgCompassSystemBR::CgCompassSystemBR
-            ((CgCompassSystemBR *)CgCompassSystem::ms_compassSystemArray[(int)param_1],param_1);
+            ((CgCompassSystemBR *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum],
+             localClientNum);
 LAB_140b2a124:
-  pCVar3 = CgCompassSystem::GetCompassSystem(param_1);
-  CgCompassSystem::ResetCompassActorObfuscation(pCVar3);
+  compassSystem = CgCompassSystem::GetCompassSystem(localClientNum);
+  CgCompassSystem::ResetCompassActorObfuscation(compassSystem);
   return true;
 }
 
@@ -774,7 +780,7 @@ void __cdecl CgCompassSystemBR::FreeCompassSystem(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_InitCompassSystem(LocalClientNum_t param_1)
+bool __cdecl CG_GameInterface_InitCompassSystem(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -791,17 +797,17 @@ bool __cdecl CG_GameInterface_InitCompassSystem(LocalClientNum_t param_1)
       if (DVARBOOL_isCompassCPRaidSecurityScreen != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARBOOL_isCompassCPRaidSecurityScreen);
         if ((pdVar1->current).enabled != false) {
-          this = CgCompassSystemCPRaid::GetCompassSystemCPRaid(param_1);
+          this = CgCompassSystemCPRaid::GetCompassSystemCPRaid(localClientNum);
           CgCompassSystemCPRaid::InitCompass(this);
           return true;
         }
       }
-      this_00 = CgCompassSystemMP::GetCompassSystemMP(param_1);
+      this_00 = CgCompassSystemMP::GetCompassSystemMP(localClientNum);
       CgCompassSystemMP::InitCompass(this_00);
       return true;
     }
   }
-  this_01 = CgCompassSystemBR::GetCompassSystemBR(param_1);
+  this_01 = CgCompassSystemBR::GetCompassSystemBR(localClientNum);
   CgCompassSystemBR::InitCompass(this_01);
   return true;
 }
@@ -824,7 +830,7 @@ bool __cdecl CG_GameInterface_InitCompassSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_ShutdownCompassSystem(LocalClientNum_t param_1)
+bool __cdecl CG_GameInterface_ShutdownCompassSystem(LocalClientNum_t localClientNum)
 
 {
   GameTypeQuick_t GVar1;
@@ -837,20 +843,20 @@ bool __cdecl CG_GameInterface_ShutdownCompassSystem(LocalClientNum_t param_1)
   if ((GVar1 == BR) ||
      (GVar1 = ClStatic::GetActiveGameTypeQuick(&cls),
      pdVar2 = DVARBOOL_isCompassCPRaidSecurityScreen, GVar1 == BRTDM)) {
-    this_01 = CgCompassSystemBR::GetCompassSystemBR(param_1);
+    this_01 = CgCompassSystemBR::GetCompassSystemBR(localClientNum);
     CgCompassSystemMP::ShutdownCompass((CgCompassSystemMP *)this_01);
     return true;
   }
   if ((DVARBOOL_isCompassCPRaidSecurityScreen != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DVARBOOL_isCompassCPRaidSecurityScreen),
      (pdVar2->current).enabled != false)) {
-    this = CgCompassSystemCPRaid::GetCompassSystemCPRaid(param_1);
+    this = CgCompassSystemCPRaid::GetCompassSystemCPRaid(localClientNum);
     CgCompassSystemMP::ShutdownCompass((CgCompassSystemMP *)this);
     pdVar2 = Dvar_FindVarByName("LQSSNPQOMO");
     Dvar_SetBool_Internal(pdVar2,(pdVar2->reset).value != 0.0);
     return true;
   }
-  this_00 = CgCompassSystemMP::GetCompassSystemMP(param_1);
+  this_00 = CgCompassSystemMP::GetCompassSystemMP(localClientNum);
   CgCompassSystemMP::ShutdownCompass(this_00);
   return true;
 }
@@ -874,7 +880,8 @@ bool __cdecl CG_GameInterface_ShutdownCompassSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_GameInterface_MinimapHidePinnedVehicleTest(uint param_1,vec2_t *param_2,vec2_t *param_3)
+CG_GameInterface_MinimapHidePinnedVehicleTest
+          (uint vehFlags,vec2_t *currentPosition,vec2_t *clippedPosition)
 
 {
   dvar_t *pdVar1;
@@ -893,8 +900,10 @@ CG_GameInterface_MinimapHidePinnedVehicleTest(uint param_1,vec2_t *param_2,vec2_
     }
     return true;
   }
-  fVar3 = (param_3->v[1] - param_2->v[1]) * (param_3->v[1] - param_2->v[1]) +
-          (param_3->v[0] - param_2->v[0]) * (param_3->v[0] - param_2->v[0]);
+  fVar3 = (clippedPosition->v[1] - currentPosition->v[1]) *
+          (clippedPosition->v[1] - currentPosition->v[1]) +
+          (clippedPosition->v[0] - currentPosition->v[0]) *
+          (clippedPosition->v[0] - currentPosition->v[0]);
   if (DVARFLT_compassClippedScaleMaxDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -914,7 +923,7 @@ CG_GameInterface_MinimapHidePinnedVehicleTest(uint param_1,vec2_t *param_2,vec2_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CgCompassSystemCPRaid * __cdecl
-CgCompassSystem::GetCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t param_1)
+CgCompassSystem::GetCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != MP) {
@@ -924,20 +933,20 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t 
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemCPRaid *)ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemCPRaid *)ms_compassSystemArray[(int)localClientNum];
 }
 
 
@@ -950,13 +959,14 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemBR>(HunkUser *param_1,int param_2)
+CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemBR>
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgCompassSystemBR *this;
   CgCompassSystemBR *pCVar1;
   CgCompassSystem **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -965,13 +975,13 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemBR>(HunkUser *param_
                        "%s\n\tTrying to allocate the compass system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0xfbc0,8,
+                     (hunkUser,(longlong)maxLocalClients * 0xfbc0,8,
                       "CgCompassSystem::AllocateCompassSystemCommon");
-    memset(this,0,(longlong)param_2 * 0xfbc0);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0xfbc0);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_compassSystemArray;
       do {
         if (*ppCVar2 != (CgCompassSystem *)0x0) {
@@ -979,15 +989,15 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemBR>(HunkUser *param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x262,
                              ASSERT_TYPE_ASSERT,"(!ms_compassSystemArray[localClientIndex])","%s");
         }
-        pCVar1 = CgCompassSystemBR::CgCompassSystemBR(this,LVar3);
+        pCVar1 = CgCompassSystemBR::CgCompassSystemBR(this,localClientNum);
         *ppCVar2 = (CgCompassSystem *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = MP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1007,13 +1017,14 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemBR>(HunkUser *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemCPRaid>(HunkUser *param_1,int param_2)
+CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemCPRaid>
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgCompassSystemCPRaid *this;
   CgCompassSystemCPRaid *pCVar1;
   CgCompassSystem **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1022,13 +1033,13 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemCPRaid>(HunkUser *pa
                        "%s\n\tTrying to allocate the compass system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0xfb30,8,
+                     (hunkUser,(longlong)maxLocalClients * 0xfb30,8,
                       "CgCompassSystem::AllocateCompassSystemCommon");
-    memset(this,0,(longlong)param_2 * 0xfb30);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0xfb30);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_compassSystemArray;
       do {
         if (*ppCVar2 != (CgCompassSystem *)0x0) {
@@ -1036,15 +1047,15 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemCPRaid>(HunkUser *pa
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x262,
                              ASSERT_TYPE_ASSERT,"(!ms_compassSystemArray[localClientIndex])","%s");
         }
-        pCVar1 = CgCompassSystemCPRaid::CgCompassSystemCPRaid(this,LVar3);
+        pCVar1 = CgCompassSystemCPRaid::CgCompassSystemCPRaid(this,localClientNum);
         *ppCVar2 = (CgCompassSystem *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = MP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1067,13 +1078,14 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemCPRaid>(HunkUser *pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemMP>(HunkUser *param_1,int param_2)
+CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemMP>
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgCompassSystemMP *this;
   CgCompassSystemMP *pCVar1;
   CgCompassSystem **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1082,13 +1094,13 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemMP>(HunkUser *param_
                        "%s\n\tTrying to allocate the compass system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0xfb18,8,
+                     (hunkUser,(longlong)maxLocalClients * 0xfb18,8,
                       "CgCompassSystem::AllocateCompassSystemCommon");
-    memset(this,0,(longlong)param_2 * 0xfb18);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0xfb18);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_compassSystemArray;
       do {
         if (*ppCVar2 != (CgCompassSystem *)0x0) {
@@ -1096,15 +1108,15 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemMP>(HunkUser *param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x262,
                              ASSERT_TYPE_ASSERT,"(!ms_compassSystemArray[localClientIndex])","%s");
         }
-        pCVar1 = CgCompassSystemMP::CgCompassSystemMP(this,LVar3);
+        pCVar1 = CgCompassSystemMP::CgCompassSystemMP(this,localClientNum);
         *ppCVar2 = (CgCompassSystem *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = MP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1288,10 +1300,11 @@ void __cdecl CgCompassSystem::FreeCompassSystemCommon<CgCompassSystemMP>(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t param_1)
+void __cdecl
+CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemBR>(LocalClientNum_t localClientNum)
 
 {
-  CgCompassSystem *pCVar1;
+  CgCompassSystem *compassSystem;
   
   if (ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
@@ -1300,19 +1313,19 @@ void __cdecl CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemBR>(LocalC
                        "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)(ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-  memset(ms_compassSystemArray[(int)param_1],0,0xfbc0);
+  (**(code **)(ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78))();
+  memset(ms_compassSystemArray[(int)localClientNum],0,0xfbc0);
   CgCompassSystemBR::CgCompassSystemBR
-            ((CgCompassSystemBR *)ms_compassSystemArray[(int)param_1],param_1);
-  pCVar1 = GetCompassSystem(param_1);
-  ResetCompassActorObfuscation(pCVar1);
+            ((CgCompassSystemBR *)ms_compassSystemArray[(int)localClientNum],localClientNum);
+  compassSystem = GetCompassSystem(localClientNum);
+  ResetCompassActorObfuscation(compassSystem);
   return;
 }
 
@@ -1326,10 +1339,10 @@ void __cdecl CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemBR>(LocalC
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t param_1)
+CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_t localClientNum)
 
 {
-  CgCompassSystem *pCVar1;
+  CgCompassSystem *compassSystem;
   
   if (ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
@@ -1338,19 +1351,19 @@ CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_
                        "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)(ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-  memset(ms_compassSystemArray[(int)param_1],0,0xfb30);
+  (**(code **)(ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78))();
+  memset(ms_compassSystemArray[(int)localClientNum],0,0xfb30);
   CgCompassSystemCPRaid::CgCompassSystemCPRaid
-            ((CgCompassSystemCPRaid *)ms_compassSystemArray[(int)param_1],param_1);
-  pCVar1 = GetCompassSystem(param_1);
-  ResetCompassActorObfuscation(pCVar1);
+            ((CgCompassSystemCPRaid *)ms_compassSystemArray[(int)localClientNum],localClientNum);
+  compassSystem = GetCompassSystem(localClientNum);
+  ResetCompassActorObfuscation(compassSystem);
   return;
 }
 
@@ -1366,10 +1379,11 @@ CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemCPRaid>(LocalClientNum_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t param_1)
+void __cdecl
+CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemMP>(LocalClientNum_t localClientNum)
 
 {
-  CgCompassSystem *pCVar1;
+  CgCompassSystem *compassSystem;
   
   if (ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
@@ -1378,19 +1392,19 @@ void __cdecl CgCompassSystem::ClearCompassSystemCommon<CgCompassSystemMP>(LocalC
                        "%s\n\tCgCompassSystem::ClearCompassSystemCommon: Trying to clear compass system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)(ms_compassSystemArray[(int)param_1]->_padding_ + 0x78))();
-  memset(ms_compassSystemArray[(int)param_1],0,0xfb18);
+  (**(code **)(ms_compassSystemArray[(int)localClientNum]->_padding_ + 0x78))();
+  memset(ms_compassSystemArray[(int)localClientNum],0,0xfb18);
   CgCompassSystemMP::CgCompassSystemMP
-            ((CgCompassSystemMP *)ms_compassSystemArray[(int)param_1],param_1);
-  pCVar1 = GetCompassSystem(param_1);
-  ResetCompassActorObfuscation(pCVar1);
+            ((CgCompassSystemMP *)ms_compassSystemArray[(int)localClientNum],localClientNum);
+  compassSystem = GetCompassSystem(localClientNum);
+  ResetCompassActorObfuscation(compassSystem);
   return;
 }
 

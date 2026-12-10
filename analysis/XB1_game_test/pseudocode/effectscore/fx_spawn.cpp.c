@@ -27,10 +27,10 @@
 
 ParticleSystemHandle __cdecl
 FX_SpawnParticleSystem
-          (LocalClientNum_t param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,int param_4,
-          int param_5,int param_6,FXRegisteredDef *param_7,int param_8,int param_9,
-          orientation_t *param_10,FxCamera *param_11,FxMarkSpawnData *param_12,
-          ParticleSystemFlags param_13)
+          (LocalClientNum_t localClientNum,vec3_t *origin,tmat33_t<vec3_t> *axis,int fxEntNum,
+          int fxTriggerTime,int spawnTimeMsec,FXRegisteredDef *def,int dobjHandle,int boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData,
+          ParticleSystemFlags initSpawnFlags)
 
 {
   ParticleSystem *pPVar1;
@@ -46,15 +46,15 @@ FX_SpawnParticleSystem
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar5._4_8_ = local_88._4_8_;
-  auVar5._0_4_ = param_2->v[0];
+  auVar5._0_4_ = origin->v[0];
   auVar5._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_2->v[1]),0x10);
-  local_88 = (vec4_t)vinsertps_avx(auVar5,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)origin->v[1]),0x10);
+  local_88 = (vec4_t)vinsertps_avx(auVar5,ZEXT416((uint)origin->v[2]),0x20);
   local_68 = local_88;
-  AxisToQuat(param_3,&local_88);
+  AxisToQuat(axis,&local_88);
   local_78.m128_u64[0] = local_88._0_8_;
   local_78.m128_u64[1] = local_88._8_8_;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -62,11 +62,11 @@ FX_SpawnParticleSystem
                       );
   }
   PVar3 = ParticleManager::AddSystem
-                    (g_particleManager + (int)param_1,param_1,param_7->m_particleSystemDef,
-                     (float4 *)&local_68._s_1,(float4 *)&local_78,param_6,
-                     param_13 | PARTICLE_SYSTEM_FLAG_AUTO_DELETE,param_8,param_9,param_10,param_11,
-                     param_12);
-  if ((g_particleSystemsGeneration[(int)param_1][PVar3 & 0xfff].__all32 != PVar3) &&
+                    (g_particleManager + (int)localClientNum,localClientNum,def->m_particleSystemDef
+                     ,(float4 *)&local_68._s_1,(float4 *)&local_78,spawnTimeMsec,
+                     initSpawnFlags | PARTICLE_SYSTEM_FLAG_AUTO_DELETE,dobjHandle,boneIndex,
+                     boltOffset,pCamera,pMarkSpawnData);
+  if ((g_particleSystemsGeneration[(int)localClientNum][PVar3 & 0xfff].__all32 != PVar3) &&
      (PVar3 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
@@ -74,9 +74,9 @@ FX_SpawnParticleSystem
                        "(g_particleSystemsGeneration[localClientNum][handleImpl._index].__all32 == handleImpl.__all32 || particleSystemHandle == PARTICLE_SYSTEM_INVALID_HANDLE)"
                        ,"%s");
   }
-  pPVar1 = g_particleSystems[(int)param_1][PVar3 & 0xfff];
-  if ((pPVar1 != (ParticleSystem *)0x0) && (-1 < param_4)) {
-    if (param_4 == 0x7ff) {
+  pPVar1 = g_particleSystems[(int)localClientNum][PVar3 & 0xfff];
+  if ((pPVar1 != (ParticleSystem *)0x0) && (-1 < fxEntNum)) {
+    if (fxEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                          0xd5,ASSERT_TYPE_ASSERT,"(fxEnt != ENTITYNUM_NONE)","%s");
@@ -88,26 +88,26 @@ FX_SpawnParticleSystem
                          "%s");
     }
     pPVar1->m_flags = pPVar1->m_flags | PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
-    pPVar1->m_fxEnt = param_4;
+    pPVar1->m_fxEnt = fxEntNum;
     bVar2 = Com_GameMode_SupportsFeature(FX_ENTITIES);
     if (bVar2) {
-      if (0x4ff < (uint)param_4) {
+      if (0x4ff < (uint)fxEntNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x32,
                            ASSERT_TYPE_ASSERT,"(unsigned)( fxEntNum ) < (unsigned)( 1280 )",
                            "fxEntNum doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
       }
-      cg_fxEntitiesArray[param_4].triggerTime = param_5;
-      cg_fxEntitiesArray[param_4].particleSystem = PVar3;
+      cg_fxEntitiesArray[fxEntNum].triggerTime = fxTriggerTime;
+      cg_fxEntitiesArray[fxEntNum].particleSystem = PVar3;
     }
     else {
-      pcVar4 = CG_GetEntity(param_1,param_4);
+      pcVar4 = CG_GetEntity(localClientNum,fxEntNum);
       if (pcVar4 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x39,
                            ASSERT_TYPE_ASSERT,"(cent != 0)","%s");
       }
-      (pcVar4->pose).field20_0xa0.fx.triggerTime = param_5;
+      (pcVar4->pose).field20_0xa0.fx.triggerTime = fxTriggerTime;
       (pcVar4->pose).field20_0xa0.fx.particleSystem = PVar3;
     }
   }
@@ -153,60 +153,60 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 void __cdecl
-FX_OnParticleSystemKilledEarly(LocalClientNum_t param_1,uint param_2,ParticleSystem *param_3)
+FX_OnParticleSystemKilledEarly(LocalClientNum_t localClientNum,uint fxEnt,ParticleSystem *system)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   
-  if (0x7fe < param_2) {
+  if (0x7fe < fxEnt) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fxEnt ) < (unsigned)( ENTITYNUM_NONE )",
                        "fxEnt doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
   }
-  if (param_3 == (ParticleSystem *)0x0) {
+  if (system == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
   if (bVar1) {
-    if (0x4ff < param_2) {
+    if (0x4ff < fxEnt) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x50,
                          ASSERT_TYPE_ASSERT,"(unsigned)( fxEnt ) < (unsigned)( 1280 )",
                          "fxEnt doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
     }
-    if (param_3->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
+    if (system->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                          0xc4,ASSERT_TYPE_ASSERT,
                          "(m_systemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
     }
-    if (cg_fxEntitiesArray[param_2].particleSystem != param_3->m_systemHandle) {
+    if (cg_fxEntitiesArray[fxEnt].particleSystem != system->m_systemHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x51,
                          ASSERT_TYPE_ASSERT,
                          "(cg_fxEntitiesArray[fxEnt].particleSystem == system->GetSystemHandle())",
                          "%s");
     }
-    cg_fxEntitiesArray[param_2].particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+    cg_fxEntitiesArray[fxEnt].particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   else {
-    pcVar2 = CG_GetEntity(param_1,param_2);
+    pcVar2 = CG_GetEntity(localClientNum,fxEnt);
     if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(cent != 0)","%s");
     }
-    if (param_3->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
+    if (system->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                          0xc4,ASSERT_TYPE_ASSERT,
                          "(m_systemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
     }
-    if ((pcVar2->pose).field20_0xa0.coverWall.coverGrid[1] != param_3->m_systemHandle) {
+    if ((pcVar2->pose).field20_0xa0.coverWall.coverGrid[1] != system->m_systemHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x58,
                          ASSERT_TYPE_ASSERT,
@@ -214,8 +214,8 @@ FX_OnParticleSystemKilledEarly(LocalClientNum_t param_1,uint param_2,ParticleSys
     }
     (pcVar2->pose).field20_0xa0.actor.roll = 0.0;
   }
-  param_3->m_flags = param_3->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
-  param_3->m_fxEnt = 0x7ff;
+  system->m_flags = system->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
+  system->m_fxEnt = 0x7ff;
   return;
 }
 
@@ -243,54 +243,55 @@ FX_OnParticleSystemKilledEarly(LocalClientNum_t param_1,uint param_2,ParticleSys
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
 ParticleSystemHandle __cdecl
-FX_InitSpawnCmd(FxSystem *param_1,uint param_2,uint param_3,uint param_4,uint param_5,int param_6,
-               int param_7,int param_8,FXRegisteredDef *param_9,int param_10,vec3_t *param_11,
-               tmat33_t<vec3_t> *param_12,int param_13,int param_14,orientation_t *param_15,
-               uint param_16,uint param_17,bool param_18,bool param_19,int param_20,uchar param_21,
-               ushort param_22,Material *param_23)
+FX_InitSpawnCmd(FxSystem *localSystem,uint localClientBits,uint elem,uint elemParent,uint elemClass,
+               int fxEntNum,int timeValue,int removeRef,FXRegisteredDef *def,int msecBegin,
+               vec3_t *origin,tmat33_t<vec3_t> *axis,int dobjHandle,int boneIndex,
+               orientation_t *boltOffset,uint owner,uint markEntnum,bool markGivenModelsOnly,
+               bool markViewmodel,int markViewmodelClientIndex,uchar markBoneIndex,
+               ushort initSpawnFlags,Material *markMaterialOverride)
 
 {
   ushort uVar1;
-  FXRegisteredDef *pFVar2;
-  uint uVar3;
+  FXRegisteredDef *def_00;
+  uint dynEntId;
+  Material *pMVar2;
+  ParticleSystemHandle PVar3;
   Material *pMVar4;
-  ParticleSystemHandle PVar5;
-  Material *pMVar6;
-  DynEntityDef *pDVar7;
-  byte bVar8;
-  ParticleSystemFlags PVar9;
-  ParticleSystemFlags PVar10;
+  DynEntityDef *pDVar5;
+  byte bVar6;
+  ParticleSystemFlags PVar7;
+  ParticleSystemFlags PVar8;
   
-  pMVar4 = param_23;
-  uVar3 = param_17;
-  pFVar2 = param_9;
-  if (param_9->m_particleSystemDef == (ParticleSystemDef *)0x0) {
+  pMVar2 = markMaterialOverride;
+  dynEntId = markEntnum;
+  def_00 = def;
+  if (def->m_particleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(def->IsValid())","%s");
   }
-  if (0xf < param_20) {
+  if (0xf < markViewmodelClientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(markViewmodelClientIndex <= 0xf)","%s");
   }
-  param_9._2_1_ = param_21;
-  bVar8 = (param_19 * '\x02' | param_18) << 4;
-  param_9._4_4_ = param_17;
-  if ((param_20 < 0) || (0xff < (uint)param_20)) {
-    param_9._3_1_ = bVar8 | param_9._3_1_ & 0xcf;
+  def._2_1_ = markBoneIndex;
+  bVar6 = (markViewmodel * '\x02' | markGivenModelsOnly) << 4;
+  def._4_4_ = markEntnum;
+  if ((markViewmodelClientIndex < 0) || (0xff < (uint)markViewmodelClientIndex)) {
+    def._3_1_ = bVar6 | def._3_1_ & 0xcf;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  PVar10 = PARTICLE_SYSTEM_FLAG_NONE;
-  param_9._3_1_ =
-       -(param_23 != (Material *)0x0) & 0x40U | (byte)param_20 & 0xf | bVar8 | param_9._3_1_ & 0x80;
-  if (param_23 == (Material *)0x0) {
-    param_9._0_2_ = 0;
+  PVar8 = PARTICLE_SYSTEM_FLAG_NONE;
+  def._3_1_ = -(markMaterialOverride != (Material *)0x0) & 0x40U |
+              (byte)markViewmodelClientIndex & 0xf | bVar6 | def._3_1_ & 0x80;
+  if (markMaterialOverride == (Material *)0x0) {
+    def._0_2_ = 0;
   }
   else {
-    uVar1 = (param_23->drawSurf).fields.materialSortedIndex;
+    uVar1 = (markMaterialOverride->drawSurf).fields.materialSortedIndex;
     if (uVar1 == 0xafff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x218,
@@ -304,8 +305,8 @@ FX_InitSpawnCmd(FxSystem *param_1,uint param_2,uint param_3,uint param_4,uint pa
                          "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                          "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
     }
-    pMVar6 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar1]);
-    if (pMVar6 != pMVar4) {
+    pMVar4 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar1]);
+    if (pMVar4 != pMVar2) {
       if (rgp.materialCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
@@ -319,66 +320,67 @@ FX_InitSpawnCmd(FxSystem *param_1,uint param_2,uint param_3,uint param_4,uint pa
                          ASSERT_TYPE_ASSERT,"(R_GetSortedMaterial( mtlSortIndex ) == mtl)",
                          "%s\n\t\'%s\' \'%s\'");
     }
-    param_9._0_2_ = truncate_cast<unsigned_short,unsigned_int>((uint)uVar1);
+    def._0_2_ = truncate_cast<unsigned_short,unsigned_int>((uint)uVar1);
   }
-  uVar1 = param_22;
-  param_9._3_1_ = (char)(param_22 >> 1) << 7 | param_9._3_1_ & 0x7f;
-  if ((param_22 & 2) != 0) {
-    pDVar7 = DynEnt_GetDef(uVar3,DYNENT_BASIS_MODEL);
-    if (pDVar7 == (DynEntityDef *)0x0) {
+  uVar1 = initSpawnFlags;
+  def._3_1_ = (char)(initSpawnFlags >> 1) << 7 | def._3_1_ & 0x7f;
+  if ((initSpawnFlags & 2) != 0) {
+    pDVar5 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+    if (pDVar5 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x78,
                          ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
     }
-    if (3 < (byte)(pDVar7->type - DYNENT_TYPE_CLUTTER)) {
+    if (3 < (byte)(pDVar5->type - DYNENT_TYPE_CLUTTER)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x79,
                          ASSERT_TYPE_ASSERT,
                          "(dynEntDef->type == DYNENT_TYPE_SCRIPTABLEINST || dynEntDef->type == DYNENT_TYPE_SCRIPTABLEPHYSICS || dynEntDef->type == DYNENT_TYPE_CLUTTER || dynEntDef->type == DYNENT_TYPE_CLUTTER_NOSHADOW)"
                          ,"%s");
     }
-    if (pDVar7->clientId[(int)param_1->localClientNum] == 0xffff) {
+    if (pDVar5->clientId[(int)localSystem->localClientNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x7b,
                          ASSERT_TYPE_ASSERT,"(dynEntClientIndex != 0xFFFF)","%s");
     }
   }
-  if (param_1 == (FxSystem *)0x0) {
+  if (localSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(localSystem)","%s");
   }
   if ((uVar1 & 0x10) == 0) {
     if ((uVar1 & 0x20) != 0) {
-      PVar10 = PARTICLE_SYSTEM_FLAG_ENEMIES_ONLY;
+      PVar8 = PARTICLE_SYSTEM_FLAG_ENEMIES_ONLY;
     }
   }
   else {
-    PVar10 = PARTICLE_SYSTEM_FLAG_ALLIES_ONLY;
+    PVar8 = PARTICLE_SYSTEM_FLAG_ALLIES_ONLY;
   }
-  PVar9 = PVar10 | PARTICLE_SYSTEM_FLAG_DYNAMIC_BOLT_ROTATION;
+  PVar7 = PVar8 | PARTICLE_SYSTEM_FLAG_DYNAMIC_BOLT_ROTATION;
   if ((uVar1 & 0x40) == 0) {
-    PVar9 = PVar10;
+    PVar7 = PVar8;
   }
-  PVar10 = PVar9 | PARTICLE_SYSTEM_FLAG_BOLTED_TO_DYN_ENT;
+  PVar8 = PVar7 | PARTICLE_SYSTEM_FLAG_BOLTED_TO_DYN_ENT;
   if ((uVar1 & 8) == 0) {
-    PVar10 = PVar9;
+    PVar8 = PVar7;
   }
-  PVar9 = PVar10 | PARTICLE_SYSTEM_FLAG_BOLTED_TO_PREDICTED_ENT;
+  PVar7 = PVar8 | PARTICLE_SYSTEM_FLAG_BOLTED_TO_PREDICTED_ENT;
   if ((uVar1 & 4) == 0) {
-    PVar9 = PVar10;
+    PVar7 = PVar8;
   }
-  PVar10 = PVar9 | PARTICLE_SYSTEM_FLAG_AFFECTS_GAMEPLAY;
+  PVar8 = PVar7 | PARTICLE_SYSTEM_FLAG_AFFECTS_GAMEPLAY;
   if ((uVar1 & 1) == 0) {
-    PVar10 = PVar9;
+    PVar8 = PVar7;
   }
-  PVar9 = PVar10 | PARTICLE_SYSTEM_FLAG_NO_DISMEMBERMENT;
+  PVar7 = PVar8 | PARTICLE_SYSTEM_FLAG_NO_DISMEMBERMENT;
   if ((uVar1 & 0x80) == 0) {
-    PVar9 = PVar10;
+    PVar7 = PVar8;
   }
-  PVar5 = FX_SpawnParticleSystem
-                    (param_1->localClientNum,param_11,param_12,param_6,param_7,param_10,pFVar2,
-                     param_13,param_14,param_15,&param_1->camera,(FxMarkSpawnData *)&param_9,PVar9);
-  return PVar5;
+  PVar3 = FX_SpawnParticleSystem
+                    (localSystem->localClientNum,origin,axis,fxEntNum,timeValue,msecBegin,def_00,
+                     dobjHandle,boneIndex,boltOffset,&localSystem->camera,(FxMarkSpawnData *)&def,
+                     PVar7);
+  return PVar3;
 }
 

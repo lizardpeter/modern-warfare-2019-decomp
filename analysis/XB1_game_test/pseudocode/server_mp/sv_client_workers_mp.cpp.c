@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141470930  SV_ClientWorkersMP_GetAllocationSize  (server_mp/sv_client_workers_mp.cpp:60)
 
-uint __cdecl SV_ClientWorkersMP_GetAllocationSize(uint param_1)
+uint __cdecl SV_ClientWorkersMP_GetAllocationSize(uint clientCount)
 
 {
-  return param_1 * 0x104 + 0x7f & 0xffffff80;
+  return clientCount * 0x104 + 0x7f & 0xffffff80;
 }
 
 
@@ -30,7 +30,7 @@ uint __cdecl SV_ClientWorkersMP_GetAllocationSize(uint param_1)
 // global s_clientUsabilityBuildWorker 14d612eb8 HighGlobal uint (4)
 // global s_workerOutputCount 14d612ebc HighGlobal uint (4)
 
-void __cdecl SV_ClientWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
+void __cdecl SV_ClientWorkersMP_AllocateMemory(HunkUser *hunkUser,uint clientCount)
 
 {
   if (s_clientEndFrameWorkers != (ClientEndFrameWorkFlags *)0x0) {
@@ -40,8 +40,8 @@ void __cdecl SV_ClientWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
   }
   s_clientEndFrameWorkers =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)param_2,0x80,"SV_ClientWorkersMP_AllocateMemory");
-  memset(s_clientEndFrameWorkers,0,(ulonglong)param_2);
+                 (hunkUser,(ulonglong)clientCount,0x80,"SV_ClientWorkersMP_AllocateMemory");
+  memset(s_clientEndFrameWorkers,0,(ulonglong)clientCount);
   if (s_clientTriggerOutput != (ClientTriggersWorkOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
@@ -49,8 +49,9 @@ void __cdecl SV_ClientWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
   }
   s_clientTriggerOutput =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(param_2 * 0x3108),0x80,"SV_ClientWorkersMP_AllocateMemory");
-  memset(s_clientTriggerOutput,0,(ulonglong)(param_2 * 0x3108));
+                 (hunkUser,(ulonglong)(clientCount * 0x3108),0x80,
+                  "SV_ClientWorkersMP_AllocateMemory");
+  memset(s_clientTriggerOutput,0,(ulonglong)(clientCount * 0x3108));
   if (s_clientUsabilityOutput != (ClientUsabilityWorkOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
@@ -58,11 +59,12 @@ void __cdecl SV_ClientWorkersMP_AllocateMemory(HunkUser *param_1,uint param_2)
   }
   s_clientUsabilityOutput =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(param_2 * 0x104),0x80,"SV_ClientWorkersMP_AllocateMemory");
-  DebugWipe(s_clientUsabilityOutput,(ulonglong)(param_2 * 0x104));
+                 (hunkUser,(ulonglong)(clientCount * 0x104),0x80,"SV_ClientWorkersMP_AllocateMemory"
+                 );
+  DebugWipe(s_clientUsabilityOutput,(ulonglong)(clientCount * 0x104));
   DebugWipe(&s_clientUsabilityBuildWorker,0x14);
   s_clientUsabilityBuildWorker.clientCount = 0;
-  s_workerOutputCount = param_2;
+  s_workerOutputCount = clientCount;
   return;
 }
 
@@ -105,13 +107,13 @@ void __cdecl SV_ClientWorkersMP_ShutdownMemory(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_ActiveClientEndFrameCmd(void *param_1)
+void __cdecl SV_ClientWorkersMP_ActiveClientEndFrameCmd(void *cmdInfo)
 
 {
   ClientEndFrameWorkFlags CVar1;
   longlong lVar2;
-  BgStatic *pBVar3;
-  gentity_s *pgVar4;
+  BgStatic *activeBgs;
+  gentity_s *ent;
   
   if (s_clientEndFrameWorkers == (ClientEndFrameWorkFlags *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -119,38 +121,38 @@ void __cdecl SV_ClientWorkersMP_ActiveClientEndFrameCmd(void *param_1)
                        0x74,ASSERT_TYPE_ASSERT,"( s_clientEndFrameWorkers != nullptr )","%s");
   }
   lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pBVar3 = *(BgStatic **)(lVar2 + 0x110);
+  activeBgs = *(BgStatic **)(lVar2 + 0x110);
   *(undefined8 *)(lVar2 + 0x110) = 0;
   GStatic::SetActiveStatics();
-  CVar1 = s_clientEndFrameWorkers[*(uint *)param_1];
-  pgVar4 = SV_GentityNum(*(uint *)param_1);
+  CVar1 = s_clientEndFrameWorkers[*(uint *)cmdInfo];
+  ent = SV_GentityNum(*(uint *)cmdInfo);
   if ((CVar1 & UPDATE_HUD_ELEMS) != NONE) {
-    G_ActiveMP_UpdateHudElements(pgVar4);
+    G_ActiveMP_UpdateHudElements(ent);
   }
   if ((CVar1 & UPDATE_OBJECTIVES) != NONE) {
-    G_Objectives_Update(pgVar4);
-    G_CalloutMarkerPings_Update(pgVar4);
+    G_Objectives_Update(ent);
+    G_CalloutMarkerPings_Update(ent);
   }
   if ((CVar1 & UPDATE_USE_LIST) != NONE) {
-    G_PlayerUse_ProcessUseList(pgVar4);
+    G_PlayerUse_ProcessUseList(ent);
   }
   if ((CVar1 & UPDATE_ENTITY_MARKS) != NONE) {
-    G_EntityMarks_ProcessEntityMarks(*(int *)param_1);
+    G_EntityMarks_ProcessEntityMarks(*(int *)cmdInfo);
   }
   if ((CVar1 & UPDATE_ANIMATION) != NONE) {
-    G_ActiveMP_PlayerAnimation(*(int *)param_1);
+    G_ActiveMP_PlayerAnimation(*(int *)cmdInfo);
   }
   if ((CVar1 & UPDATE_STREAMING) != NONE) {
-    G_ActiveMP_UpdateClientStreamList(*(uint *)param_1);
+    G_ActiveMP_UpdateClientStreamList(*(uint *)cmdInfo);
   }
   if ((CVar1 & UPDATE_SIGHTED) != NONE) {
-    G_ActiveMP_UpdateClientSighted(*(uint *)param_1);
+    G_ActiveMP_UpdateClientSighted(*(uint *)cmdInfo);
   }
   if ((char)CVar1 < '\0') {
-    G_Antilag_UpdateClosestEntities(*(uint *)param_1);
+    G_Antilag_UpdateClosestEntities(*(uint *)cmdInfo);
   }
   GStatic::ClearActiveStatics();
-  BgStatic::RestoreActiveStatics(pBVar3);
+  BgStatic::RestoreActiveStatics(activeBgs);
   return;
 }
 
@@ -159,7 +161,7 @@ void __cdecl SV_ClientWorkersMP_ActiveClientEndFrameCmd(void *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl BgStatic::RestoreActiveStatics(BgStatic *param_1)
+void __cdecl BgStatic::RestoreActiveStatics(BgStatic *activeBgs)
 
 {
   if (*(longlong *)
@@ -172,7 +174,7 @@ void __cdecl BgStatic::RestoreActiveStatics(BgStatic *param_1)
   }
   *(BgStatic **)
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) =
-       param_1;
+       activeBgs;
   return;
 }
 
@@ -203,14 +205,14 @@ void __cdecl BgStatic::RestoreActiveStatics(BgStatic *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_ClientWorkersMP_StartActiveClientEndFrame(uint param_1,ClientEndFrameWorkFlags param_2)
+SV_ClientWorkersMP_StartActiveClientEndFrame(uint clientIndex,ClientEndFrameWorkFlags workFlags)
 
 {
   ClientEndFrameWorkFlags CVar1;
   longlong lVar2;
-  BgStatic *pBVar3;
-  dvar_t *pdVar4;
-  gentity_s *pgVar5;
+  BgStatic *activeBgs;
+  dvar_t *pdVar3;
+  gentity_s *ent;
   uint local_res10 [2];
   
   if (s_clientEndFrameWorkers == (ClientEndFrameWorkFlags *)0x0) {
@@ -218,7 +220,7 @@ SV_ClientWorkersMP_StartActiveClientEndFrame(uint param_1,ClientEndFrameWorkFlag
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0xaf,ASSERT_TYPE_ASSERT,"( s_clientEndFrameWorkers != nullptr )","%s");
   }
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0xb0,ASSERT_TYPE_ASSERT,
@@ -226,36 +228,36 @@ SV_ClientWorkersMP_StartActiveClientEndFrame(uint param_1,ClientEndFrameWorkFlag
                        "clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)")
     ;
   }
-  s_clientEndFrameWorkers[param_1] = param_2;
-  pdVar4 = DCONST_DVARBOOL_sv_clientWorkersEnabled;
-  local_res10[0] = param_1;
+  s_clientEndFrameWorkers[clientIndex] = workFlags;
+  pdVar3 = DCONST_DVARBOOL_sv_clientWorkersEnabled;
+  local_res10[0] = clientIndex;
   if (DCONST_DVARBOOL_sv_clientWorkersEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_clientWorkersEnabled);
-  if ((pdVar4->current).enabled == false) {
+  if ((pdVar3->current).enabled == false) {
     if (s_clientEndFrameWorkers == (ClientEndFrameWorkFlags *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                          ,0x74,ASSERT_TYPE_ASSERT,"( s_clientEndFrameWorkers != nullptr )","%s");
     }
     lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-    pBVar3 = *(BgStatic **)(lVar2 + 0x110);
+    activeBgs = *(BgStatic **)(lVar2 + 0x110);
     *(undefined8 *)(lVar2 + 0x110) = 0;
     GStatic::SetActiveStatics();
     CVar1 = s_clientEndFrameWorkers[local_res10[0]];
-    pgVar5 = SV_GentityNum(local_res10[0]);
+    ent = SV_GentityNum(local_res10[0]);
     if ((CVar1 & UPDATE_HUD_ELEMS) != NONE) {
-      G_ActiveMP_UpdateHudElements(pgVar5);
+      G_ActiveMP_UpdateHudElements(ent);
     }
     if ((CVar1 & UPDATE_OBJECTIVES) != NONE) {
-      G_Objectives_Update(pgVar5);
-      G_CalloutMarkerPings_Update(pgVar5);
+      G_Objectives_Update(ent);
+      G_CalloutMarkerPings_Update(ent);
     }
     if ((CVar1 & UPDATE_USE_LIST) != NONE) {
-      G_PlayerUse_ProcessUseList(pgVar5);
+      G_PlayerUse_ProcessUseList(ent);
     }
     if ((CVar1 & UPDATE_ENTITY_MARKS) != NONE) {
       G_EntityMarks_ProcessEntityMarks(local_res10[0]);
@@ -273,7 +275,7 @@ SV_ClientWorkersMP_StartActiveClientEndFrame(uint param_1,ClientEndFrameWorkFlag
       G_Antilag_UpdateClosestEntities(local_res10[0]);
     }
     GStatic::ClearActiveStatics();
-    BgStatic::RestoreActiveStatics(pBVar3);
+    BgStatic::RestoreActiveStatics(activeBgs);
   }
   else {
     Sys_AddWorkerCmd(WRKCMD_SV_ACTIVE_CLIENT_ENDFRAME,local_res10);
@@ -291,10 +293,10 @@ SV_ClientWorkersMP_StartActiveClientEndFrame(uint param_1,ClientEndFrameWorkFlag
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_FinishActiveClientEndFrame(ClientEndFrameWorkFlags *param_1)
+void __cdecl SV_ClientWorkersMP_FinishActiveClientEndFrame(ClientEndFrameWorkFlags *workFlags)
 
 {
-  if (param_1 == (ClientEndFrameWorkFlags *)0x0) {
+  if (workFlags == (ClientEndFrameWorkFlags *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0xc6,ASSERT_TYPE_ASSERT,"( workFlags != nullptr )","%s");
@@ -319,7 +321,7 @@ void __cdecl SV_ClientWorkersMP_FinishActiveClientEndFrame(ClientEndFrameWorkFla
                        200,ASSERT_TYPE_ASSERT,"( BgStatic::GetActiveStatics() != nullptr )","%s");
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_SV_ACTIVE_CLIENT_ENDFRAME);
-  memcpy(param_1,s_clientEndFrameWorkers,(longlong)(int)SvClient::ms_clientCount);
+  memcpy(workFlags,s_clientEndFrameWorkers,(longlong)(int)SvClient::ms_clientCount);
   if (s_workerOutputCount != SvClient::ms_clientCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
@@ -340,14 +342,14 @@ void __cdecl SV_ClientWorkersMP_FinishActiveClientEndFrame(ClientEndFrameWorkFla
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_StartEntityLoDUpdate(uint param_1)
+void __cdecl SV_ClientWorkersMP_StartEntityLoDUpdate(uint clientIndex)
 
 {
   dvar_t *pdVar1;
   uint local_res8 [8];
   
   pdVar1 = DCONST_DVARBOOL_sv_clientWorkersEnabled;
-  local_res8[0] = param_1;
+  local_res8[0] = clientIndex;
   if (DCONST_DVARBOOL_sv_clientWorkersEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -387,10 +389,10 @@ void __cdecl SV_ClientWorkersMP_FinishEntityLoDUpdate(void)
 // 14146FBB0  SV_ClientWorkersMP_ClientEntityLoDCmd  (server_mp/sv_client_workers_mp.cpp:246)
 // global ms_clientCount 14e91ace0 HighGlobal uint (4)
 
-void __cdecl SV_ClientWorkersMP_ClientEntityLoDCmd(void *param_1)
+void __cdecl SV_ClientWorkersMP_ClientEntityLoDCmd(void *cmdInfo)
 
 {
-  if (SvClient::ms_clientCount <= *(uint *)param_1) {
+  if (SvClient::ms_clientCount <= *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0xf8,ASSERT_TYPE_ASSERT,
@@ -398,7 +400,7 @@ void __cdecl SV_ClientWorkersMP_ClientEntityLoDCmd(void *param_1)
                        "cmd->clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                       );
   }
-  G_ActiveMP_UpdateEntityLoD(*(int *)param_1);
+  G_ActiveMP_UpdateEntityLoD(*(int *)cmdInfo);
   return;
 }
 
@@ -428,22 +430,22 @@ void __cdecl SV_ClientWorkersMP_ClientEntityLoDCmd(void *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_StartClientTriggersUpdate(uint param_1)
+void __cdecl SV_ClientWorkersMP_StartClientTriggersUpdate(uint clientIndex)
 
 {
   longlong lVar1;
-  BgStatic *pBVar2;
-  dvar_t *pdVar3;
-  gentity_s *pgVar4;
+  BgStatic *activeBgs;
+  dvar_t *pdVar2;
+  gentity_s *ent;
   uint local_res8 [2];
   
-  pdVar3 = DCONST_DVARBOOL_sv_clientWorkersEnabled;
+  pdVar2 = DCONST_DVARBOOL_sv_clientWorkersEnabled;
   if (s_clientTriggerOutput == (ClientTriggersWorkOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x103,ASSERT_TYPE_ASSERT,"( s_clientTriggerOutput != nullptr )","%s");
   }
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x104,ASSERT_TYPE_ASSERT,
@@ -451,14 +453,14 @@ void __cdecl SV_ClientWorkersMP_StartClientTriggersUpdate(uint param_1)
                        "clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)")
     ;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = clientIndex;
   if (DCONST_DVARBOOL_sv_clientWorkersEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_clientWorkersEnabled);
-  if ((pdVar3->current).enabled != false) {
+  if ((pdVar2->current).enabled != false) {
     Sys_AddWorkerCmd(WRKCMD_SV_ACTIVE_CLIENT_TRIGGERS,local_res8);
     return;
   }
@@ -468,7 +470,7 @@ void __cdecl SV_ClientWorkersMP_StartClientTriggersUpdate(uint param_1)
                        0x13d,ASSERT_TYPE_ASSERT,"( s_clientTriggerOutput != nullptr )","%s");
   }
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pBVar2 = *(BgStatic **)(lVar1 + 0x110);
+  activeBgs = *(BgStatic **)(lVar1 + 0x110);
   *(undefined8 *)(lVar1 + 0x110) = 0;
   GStatic::SetActiveStatics();
   if (SvClient::ms_clientCount <= local_res8[0]) {
@@ -479,17 +481,17 @@ void __cdecl SV_ClientWorkersMP_StartClientTriggersUpdate(uint param_1)
                        "cmd->clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                       );
   }
-  pgVar4 = SV_GentityNum(local_res8[0]);
-  if (pgVar4->client == (gclient_s *)0x0) {
+  ent = SV_GentityNum(local_res8[0]);
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x146,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
   s_clientTriggerOutput[local_res8[0]].workerActive = true;
-  G_ActiveMP_TouchTriggers(pgVar4);
+  G_ActiveMP_TouchTriggers(ent);
   s_clientTriggerOutput[local_res8[0]].workerActive = false;
   GStatic::ClearActiveStatics();
-  BgStatic::RestoreActiveStatics(pBVar2);
+  BgStatic::RestoreActiveStatics(activeBgs);
   return;
 }
 
@@ -648,12 +650,12 @@ void __cdecl SV_ClientWorkersMP_FinishClientTriggersUpdate(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_ClientTriggersCmd(void *param_1)
+void __cdecl SV_ClientWorkersMP_ClientTriggersCmd(void *cmdInfo)
 
 {
   longlong lVar1;
-  BgStatic *pBVar2;
-  gentity_s *pgVar3;
+  BgStatic *activeBgs;
+  gentity_s *ent;
   
   if (s_clientTriggerOutput == (ClientTriggersWorkOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -661,10 +663,10 @@ void __cdecl SV_ClientWorkersMP_ClientTriggersCmd(void *param_1)
                        0x13d,ASSERT_TYPE_ASSERT,"( s_clientTriggerOutput != nullptr )","%s");
   }
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pBVar2 = *(BgStatic **)(lVar1 + 0x110);
+  activeBgs = *(BgStatic **)(lVar1 + 0x110);
   *(undefined8 *)(lVar1 + 0x110) = 0;
   GStatic::SetActiveStatics();
-  if (SvClient::ms_clientCount <= *(uint *)param_1) {
+  if (SvClient::ms_clientCount <= *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x143,ASSERT_TYPE_ASSERT,
@@ -672,17 +674,17 @@ void __cdecl SV_ClientWorkersMP_ClientTriggersCmd(void *param_1)
                        "cmd->clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                       );
   }
-  pgVar3 = SV_GentityNum(*(int *)param_1);
-  if (pgVar3->client == (gclient_s *)0x0) {
+  ent = SV_GentityNum(*(int *)cmdInfo);
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x146,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  s_clientTriggerOutput[*(uint *)param_1].workerActive = true;
-  G_ActiveMP_TouchTriggers(pgVar3);
-  s_clientTriggerOutput[*(uint *)param_1].workerActive = false;
+  s_clientTriggerOutput[*(uint *)cmdInfo].workerActive = true;
+  G_ActiveMP_TouchTriggers(ent);
+  s_clientTriggerOutput[*(uint *)cmdInfo].workerActive = false;
   GStatic::ClearActiveStatics();
-  BgStatic::RestoreActiveStatics(pBVar2);
+  BgStatic::RestoreActiveStatics(activeBgs);
   return;
 }
 
@@ -694,7 +696,8 @@ void __cdecl SV_ClientWorkersMP_ClientTriggersCmd(void *param_1)
 // ptradd PTRADD 14d612e98 -1 12552
 // ptradd PTRADD 14d612e98 -1 12552
 
-bool __cdecl SV_ClientWorkersMP_AddEntityTrigger(uint param_1,uint param_2,bool param_3)
+bool __cdecl
+SV_ClientWorkersMP_AddEntityTrigger(uint clientIndex,uint entityIndex,bool isVehicleTrigger)
 
 {
   uint *puVar1;
@@ -709,7 +712,7 @@ bool __cdecl SV_ClientWorkersMP_AddEntityTrigger(uint param_1,uint param_2,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x155,ASSERT_TYPE_ASSERT,"( s_clientTriggerOutput != nullptr )","%s");
   }
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x156,ASSERT_TYPE_ASSERT,
@@ -717,19 +720,19 @@ bool __cdecl SV_ClientWorkersMP_AddEntityTrigger(uint param_1,uint param_2,bool 
                        "clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)")
     ;
   }
-  if (s_clientTriggerOutput[param_1].workerActive == false) {
+  if (s_clientTriggerOutput[clientIndex].workerActive == false) {
     bVar5 = false;
   }
   else {
-    uVar3 = s_clientTriggerOutput[param_1].entityTriggerCount;
-    uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_2);
+    uVar3 = s_clientTriggerOutput[clientIndex].entityTriggerCount;
+    uVar6 = truncate_cast<unsigned_short,unsigned_int>(entityIndex);
     pCVar4 = s_clientTriggerOutput;
-    s_clientTriggerOutput[param_1].entityIndex[uVar3] = uVar6;
-    if (param_3) {
-      puVar1 = pCVar4[param_1].isVehicleTrigger + (uVar3 >> 5);
+    s_clientTriggerOutput[clientIndex].entityIndex[uVar3] = uVar6;
+    if (isVehicleTrigger) {
+      puVar1 = pCVar4[clientIndex].isVehicleTrigger + (uVar3 >> 5);
       *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar3 & 0x1f);
     }
-    puVar2 = &pCVar4[param_1].entityTriggerCount;
+    puVar2 = &pCVar4[clientIndex].entityTriggerCount;
     *puVar2 = *puVar2 + 1;
     bVar5 = true;
   }
@@ -745,7 +748,9 @@ bool __cdecl SV_ClientWorkersMP_AddEntityTrigger(uint param_1,uint param_2,bool 
 // ptradd PTRADD 14d612e98 -1 12552
 // ptradd PTRADD 14d612e98 -1 12552
 
-bool __cdecl SV_ClientWorkersMP_AddScriptableTrigger(uint param_1,uint param_2,uint param_3)
+bool __cdecl
+SV_ClientWorkersMP_AddScriptableTrigger
+          (uint clientIndex,uint scriptableIndex,uint scriptablePartIndex)
 
 {
   ushort uVar1;
@@ -758,16 +763,16 @@ bool __cdecl SV_ClientWorkersMP_AddScriptableTrigger(uint param_1,uint param_2,u
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x16d,ASSERT_TYPE_ASSERT,"( s_clientTriggerOutput != nullptr )","%s");
   }
-  if (param_1 < SvClient::ms_clientCount) {
-    bVar4 = s_clientTriggerOutput[param_1].workerActive != false;
+  if (clientIndex < SvClient::ms_clientCount) {
+    bVar4 = s_clientTriggerOutput[clientIndex].workerActive != false;
     if (bVar4) {
-      uVar1 = s_clientTriggerOutput[param_1].scriptableTriggerCount;
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-      s_clientTriggerOutput[param_1].scriptableIndex[uVar1] = uVar3;
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+      uVar1 = s_clientTriggerOutput[clientIndex].scriptableTriggerCount;
+      uVar3 = truncate_cast<unsigned_short,unsigned_int>(scriptableIndex);
+      s_clientTriggerOutput[clientIndex].scriptableIndex[uVar1] = uVar3;
+      uVar3 = truncate_cast<unsigned_short,unsigned_int>(scriptablePartIndex);
       pCVar2 = s_clientTriggerOutput;
-      s_clientTriggerOutput[param_1].scriptablePartIndex[uVar1] = uVar3;
-      pCVar2[param_1].scriptableTriggerCount = pCVar2[param_1].scriptableTriggerCount + 1;
+      s_clientTriggerOutput[clientIndex].scriptablePartIndex[uVar1] = uVar3;
+      pCVar2[clientIndex].scriptableTriggerCount = pCVar2[clientIndex].scriptableTriggerCount + 1;
     }
     return bVar4;
   }
@@ -818,7 +823,7 @@ void __cdecl SV_ClientWorkersMP_StartClientUsabilityUpdateWorker(void)
 
 /* WARNING: Removing unreachable block (ram,0x00014146f563) */
 
-void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint param_1)
+void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint clientIndex)
 
 {
   uint uVar1;
@@ -828,7 +833,7 @@ void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x1a7,ASSERT_TYPE_ASSERT,"( s_clientUsabilityOutput != nullptr )","%s");
   }
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x1a8,ASSERT_TYPE_ASSERT,
@@ -843,15 +848,16 @@ void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint param_1)
                        "( s_clientUsabilityBuildWorker.clientCount < ( sizeof( *array_counter( s_clientUsabilityBuildWorker.clientIndexArray ) ) + 0 ) )"
                        ,"%s");
   }
-  s_clientUsabilityBuildWorker.clientIndexArray[s_clientUsabilityBuildWorker.clientCount] = param_1;
+  s_clientUsabilityBuildWorker.clientIndexArray[s_clientUsabilityBuildWorker.clientCount] =
+       clientIndex;
   s_clientUsabilityBuildWorker.clientCount = s_clientUsabilityBuildWorker.clientCount + 1;
-  s_clientUsabilityOutput[param_1].workStage = PROCESSING;
-  if (param_1 < 0xe0) {
-    uVar1 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    *(uint *)(&s_clientUsabilityProcessingBits.field_0x0 + (ulonglong)(param_1 >> 5) * 4) =
-         *(uint *)(&s_clientUsabilityProcessingBits.field_0x0 + (ulonglong)(param_1 >> 5) * 4) |
+  s_clientUsabilityOutput[clientIndex].workStage = PROCESSING;
+  if (clientIndex < 0xe0) {
+    uVar1 = 0x80000000 >> ((byte)clientIndex & 0x1f);
+    *(uint *)(&s_clientUsabilityProcessingBits.field_0x0 + (ulonglong)(clientIndex >> 5) * 4) =
+         *(uint *)(&s_clientUsabilityProcessingBits.field_0x0 + (ulonglong)(clientIndex >> 5) * 4) |
          uVar1;
-    if (6 < param_1 >> 5) {
+    if (6 < clientIndex >> 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                          ,0x197,ASSERT_TYPE_ASSERT,
@@ -860,9 +866,9 @@ void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint param_1)
                         );
     }
     LOCK();
-    *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(param_1 >> 5) * 4) =
-         *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(param_1 >> 5) * 4) &
-         ~uVar1;
+    *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(clientIndex >> 5) * 4) =
+         *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(clientIndex >> 5) * 4
+                  ) & ~uVar1;
     UNLOCK();
     if ((s_clientUsabilityBuildWorker.clientCount == 4) &&
        (SV_ClientWorkersMP_StartClientUsabilityUpdateWorker(),
@@ -907,7 +913,7 @@ void __cdecl SV_ClientWorkersMP_AddClientUsabilityUpdate(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_ClientWorkersMP_ProcessUsabilityUpdateOutput(void *param_1)
+bool __cdecl SV_ClientWorkersMP_ProcessUsabilityUpdateOutput(void *data)
 
 {
   longlong lVar1;
@@ -1131,30 +1137,30 @@ void __cdecl SV_ClientWorkersMP_ProcessClientUsabilityUpdate(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientWorkersMP_ClientUpdateUsabilityCmd(void *param_1)
+void __cdecl SV_ClientWorkersMP_ClientUpdateUsabilityCmd(void *cmdInfo)
 
 {
   longlong lVar1;
-  BgStatic *pBVar2;
-  uchar uVar3;
-  ClientUsabilityWorkOutput *pCVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  BgStatic *activeBgs;
+  uchar uVar2;
+  ClientUsabilityWorkOutput *pCVar3;
+  uint uVar4;
+  ulonglong uVar5;
   
   if (s_clientUsabilityOutput == (ClientUsabilityWorkOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp",
                        0x1ff,ASSERT_TYPE_ASSERT,"( s_clientUsabilityOutput != nullptr )","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pBVar2 = *(BgStatic **)(lVar1 + 0x110);
+  activeBgs = *(BgStatic **)(lVar1 + 0x110);
   *(undefined8 *)(lVar1 + 0x110) = 0;
   GStatic::SetActiveStatics();
-  if (*(int *)((longlong)param_1 + 0x10) != 0) {
+  if (*(int *)((longlong)cmdInfo + 0x10) != 0) {
     do {
-      uVar5 = *(uint *)((longlong)param_1 + uVar6 * 4);
-      if (SvClient::ms_clientCount <= uVar5) {
+      uVar4 = *(uint *)((longlong)cmdInfo + uVar5 * 4);
+      if (SvClient::ms_clientCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                            ,0x20a,ASSERT_TYPE_ASSERT,
@@ -1174,25 +1180,25 @@ void __cdecl SV_ClientWorkersMP_ClientUpdateUsabilityCmd(void *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game_globals.h",99,
                            ASSERT_TYPE_ASSERT,"( ms_svGameGlobals )","%s");
       }
-      if (SvGameGlobals::ms_svGameGlobals->gentities[(int)uVar5].client == (gclient_s *)0x0) {
+      if (SvGameGlobals::ms_svGameGlobals->gentities[(int)uVar4].client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                            ,0x20d,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
       }
-      pCVar4 = s_clientUsabilityOutput + uVar5;
-      if (pCVar4->workStage != PROCESSING) {
+      pCVar3 = s_clientUsabilityOutput + uVar4;
+      if (pCVar3->workStage != PROCESSING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                            ,0x210,ASSERT_TYPE_ASSERT,
                            "( usabilityOutput.workStage ) == ( UsabilityWorkStage::PROCESSING )",
                            "usabilityOutput.workStage == UsabilityWorkStage::PROCESSING\n\t%i, %i");
       }
-      uVar3 = G_PlayerUse_UpdateScriptableVehiclesCollect
-                        (SvGameGlobals::ms_svGameGlobals->gentities + (int)uVar5,pCVar4->vehicleList
+      uVar2 = G_PlayerUse_UpdateScriptableVehiclesCollect
+                        (SvGameGlobals::ms_svGameGlobals->gentities + (int)uVar4,pCVar3->vehicleList
                          ,0x80);
-      pCVar4->vehicleCount = uVar3;
-      pCVar4->workStage = READY;
-      if (6 < uVar5 >> 5) {
+      pCVar3->vehicleCount = uVar2;
+      pCVar3->workStage = READY;
+      if (6 < uVar4 >> 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_workers_mp.cpp"
                            ,0x197,ASSERT_TYPE_ASSERT,
@@ -1201,16 +1207,16 @@ void __cdecl SV_ClientWorkersMP_ClientUpdateUsabilityCmd(void *param_1)
                           );
       }
       LOCK();
-      *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(uVar5 >> 5) * 4) =
-           *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(uVar5 >> 5) * 4) |
-           0x80000000U >> ((byte)uVar5 & 0x1f);
+      *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+           *(uint *)(&s_clientUsabilityThreadedReadyBits.field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+           0x80000000U >> ((byte)uVar4 & 0x1f);
       UNLOCK();
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < *(uint *)((longlong)param_1 + 0x10));
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < *(uint *)((longlong)cmdInfo + 0x10));
   }
   GStatic::ClearActiveStatics();
-  BgStatic::RestoreActiveStatics(pBVar2);
+  BgStatic::RestoreActiveStatics(activeBgs);
   return;
 }
 

@@ -5,7 +5,7 @@
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ulong64 __cdecl
-Callstack_ResolveToString(ulong64 *param_1,uint param_2,char *param_3,ulong64 param_4)
+Callstack_ResolveToString(ulong64 *addresses,uint addressCount,char *outBuf,ulong64 outBufSize)
 
 {
   ulong64 uVar1;
@@ -13,90 +13,91 @@ Callstack_ResolveToString(ulong64 *param_1,uint param_2,char *param_3,ulong64 pa
   uint uVar3;
   Callstack_Entry *pCVar4;
   ulonglong uVar5;
-  char *pcVar6;
-  uint uVar7;
-  char *pcVar8;
+  char *size;
+  uint uVar6;
+  char *pcVar7;
   Callstack local_38;
   
-  uVar5 = (ulonglong)param_2;
-  if (param_1 == (ulong64 *)0x0) {
+  uVar5 = (ulonglong)addressCount;
+  if (addresses == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols.cpp",0x50
                        ,ASSERT_TYPE_ASSERT,"(addresses)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (outBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols.cpp",0x51
                        ,ASSERT_TYPE_ASSERT,"(outBuf)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
   memset(s_resolveToStringCallstack,0,0x6200);
-  if (param_2 != 0) {
+  if (addressCount != 0) {
     pCVar4 = s_resolveToStringCallstack;
     do {
-      uVar1 = *param_1;
-      param_1 = param_1 + 1;
+      uVar1 = *addresses;
+      addresses = addresses + 1;
       pCVar4->address = uVar1;
       pCVar4 = pCVar4 + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
   local_38.entries = s_resolveToStringCallstack;
-  local_38.count = param_2;
+  local_38.count = addressCount;
   Callstack_ResolveSymbols(&local_38);
-  if (param_3 == (char *)0x0) {
+  if (outBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols.cpp",0x16
                        ,ASSERT_TYPE_ASSERT,"(outBuf)","%s");
   }
-  *param_3 = '\0';
-  uVar7 = 0;
-  pcVar8 = param_3;
+  *outBuf = '\0';
+  uVar6 = 0;
+  pcVar7 = outBuf;
   uVar3 = local_38.count;
   if (local_38.count != 0) {
     do {
       pCVar4 = local_38.entries;
-      if (local_38.entries[uVar7].moduleName[0] != '\0') {
-        strrchr(local_38.entries[uVar7].moduleName,0x5c);
+      if (local_38.entries[uVar6].moduleName[0] != '\0') {
+        strrchr(local_38.entries[uVar6].moduleName,0x5c);
         iVar2 = Com_sprintf_truncate
-                          (pcVar8,(ulong64)(param_3 + (param_4 - (longlong)pcVar8)),"%s:    ");
+                          (pcVar7,(ulong64)(outBuf + (outBufSize - (longlong)pcVar7)),"%s:    ");
         if (iVar2 < 0) {
           iVar2 = 0;
         }
-        pcVar8 = pcVar8 + iVar2;
-        pcVar6 = param_3 + (param_4 - (longlong)pcVar8);
-        if (pCVar4[uVar7].bestFunction[0] == '\0') {
-          if (pCVar4[uVar7].bestFunctionFilename[0] == '\0') {
-            iVar2 = Com_sprintf_truncate(pcVar8,(ulong64)pcVar6," ...addr 0x%016zx");
+        pcVar7 = pcVar7 + iVar2;
+        size = outBuf + (outBufSize - (longlong)pcVar7);
+        if (pCVar4[uVar6].bestFunction[0] == '\0') {
+          if (pCVar4[uVar6].bestFunctionFilename[0] == '\0') {
+            iVar2 = Com_sprintf_truncate(pcVar7,(ulong64)size," ...addr 0x%016zx");
           }
           else {
-            iVar2 = Com_sprintf_truncate(pcVar8,(ulong64)pcVar6," ...%s, addr 0x%016zx");
+            iVar2 = Com_sprintf_truncate(pcVar7,(ulong64)size," ...%s, addr 0x%016zx");
           }
         }
         else {
-          iVar2 = Com_sprintf_truncate(pcVar8,(ulong64)pcVar6,"%s        ...%s, addr 0x%016zx");
+          iVar2 = Com_sprintf_truncate(pcVar7,(ulong64)size,"%s        ...%s, addr 0x%016zx");
         }
         if (iVar2 < 0) {
           iVar2 = 0;
         }
-        pcVar8 = pcVar8 + iVar2;
-        iVar2 = Com_sprintf_truncate(pcVar8,(ulong64)(param_3 + (param_4 - (longlong)pcVar8)),"\n");
+        pcVar7 = pcVar7 + iVar2;
+        iVar2 = Com_sprintf_truncate
+                          (pcVar7,(ulong64)(outBuf + (outBufSize - (longlong)pcVar7)),"\n");
         if (iVar2 < 0) {
           iVar2 = 0;
         }
-        pcVar8 = pcVar8 + iVar2;
+        pcVar7 = pcVar7 + iVar2;
         uVar3 = local_38.count;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < uVar3);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < uVar3);
   }
-  if (param_4 < (ulonglong)((longlong)pcVar8 - (longlong)param_3)) {
+  if (outBufSize < (ulonglong)((longlong)pcVar7 - (longlong)outBuf)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\callstack\\callstack_symbols.cpp",0x46
                        ,ASSERT_TYPE_ASSERT,"(strLength <= outBufSize)","%s");
   }
   Sys_LeaveCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
-  return (longlong)pcVar8 - (longlong)param_3;
+  return (longlong)pcVar7 - (longlong)outBuf;
 }
 
 
@@ -104,16 +105,16 @@ Callstack_ResolveToString(ulong64 *param_1,uint param_2,char *param_3,ulong64 pa
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ulong64 __cdecl Callstack_StackTraceToString(uint param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl Callstack_StackTraceToString(uint ignoreCount,char *outBuf,ulong64 outBufSize)
 
 {
-  uint uVar1;
-  ulong64 uVar2;
+  uint addressCount;
+  ulong64 uVar1;
   
   Sys_EnterCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
-  uVar1 = Callstack_StackTrace(addresses,0x20,param_1 + 1);
-  uVar2 = Callstack_ResolveToString(addresses,uVar1,param_2,param_3);
+  addressCount = Callstack_StackTrace(addresses,0x20,ignoreCount + 1);
+  uVar1 = Callstack_ResolveToString(addresses,addressCount,outBuf,outBufSize);
   Sys_LeaveCriticalSection(CRITSECT_CALLSTACK_SYMBOLS);
-  return uVar2;
+  return uVar1;
 }
 

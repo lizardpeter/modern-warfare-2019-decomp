@@ -6,11 +6,13 @@ multiplayer_query_search_handle_request * __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::
 multiplayer_query_search_handle_request
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          bool param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *sessionTemplateName,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *orderBy,
+          bool orderAscending,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *searchFilter)
 
 {
   void *pvVar1;
@@ -23,59 +25,59 @@ multiplayer_query_search_handle_request
   
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_sessionTemplateName = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&sessionTemplateName->field_0x8;
+  uVar4 = *(undefined8 *)&sessionTemplateName->field_0x10;
+  uVar5 = *(undefined8 *)&sessionTemplateName->field_0x18;
+  *(undefined8 *)&this->m_sessionTemplateName = *(undefined8 *)sessionTemplateName;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)sessionTemplateName = 0;
   *(undefined8 *)&(this->m_orderBy).field_0x10 = 0;
   *(undefined8 *)&(this->m_orderBy).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_orderBy = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&orderBy->field_0x8;
+  uVar4 = *(undefined8 *)&orderBy->field_0x10;
+  uVar5 = *(undefined8 *)&orderBy->field_0x18;
+  *(undefined8 *)&this->m_orderBy = *(undefined8 *)orderBy;
   *(undefined8 *)&(this->m_orderBy).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_orderBy).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_orderBy).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  this->m_orderAscending = param_4;
+  *(undefined8 *)&orderBy->field_0x10 = 0;
+  *(undefined8 *)&orderBy->field_0x18 = 7;
+  *(undefined2 *)orderBy = 0;
+  this->m_orderAscending = orderAscending;
   *(undefined8 *)&(this->m_searchFilter).field_0x10 = 0;
   *(undefined8 *)&(this->m_searchFilter).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_5->field_0x8;
-  uVar4 = *(undefined8 *)&param_5->field_0x10;
-  uVar5 = *(undefined8 *)&param_5->field_0x18;
-  *(undefined8 *)&this->m_searchFilter = *(undefined8 *)param_5;
+  uVar3 = *(undefined8 *)&searchFilter->field_0x8;
+  uVar4 = *(undefined8 *)&searchFilter->field_0x10;
+  uVar5 = *(undefined8 *)&searchFilter->field_0x18;
+  *(undefined8 *)&this->m_searchFilter = *(undefined8 *)searchFilter;
   *(undefined8 *)&(this->m_searchFilter).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_searchFilter).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_searchFilter).field_0x18 = uVar5;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&searchFilter->field_0x10 = 0;
+  *(undefined8 *)&searchFilter->field_0x18 = 7;
+  *(undefined2 *)searchFilter = 0;
   *(undefined8 *)&(this->m_socialGroup).field_0x10 = 0;
   *(undefined8 *)&(this->m_socialGroup).field_0x18 = 7;
   *(undefined2 *)&this->m_socialGroup = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -85,12 +87,12 @@ multiplayer_query_search_handle_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&sessionTemplateName->field_0x18) {
+    pvVar1 = *(void **)sessionTemplateName;
+    lVar2 = *(ulonglong *)&sessionTemplateName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -100,12 +102,12 @@ multiplayer_query_search_handle_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&sessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)sessionTemplateName = 0;
+  if (7 < *(ulonglong *)&orderBy->field_0x18) {
+    pvVar1 = *(void **)orderBy;
+    lVar2 = *(ulonglong *)&orderBy->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -115,12 +117,12 @@ multiplayer_query_search_handle_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar1 = *(void **)param_5;
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&orderBy->field_0x10 = 0;
+  *(undefined8 *)&orderBy->field_0x18 = 7;
+  *(undefined2 *)orderBy = 0;
+  if (7 < *(ulonglong *)&searchFilter->field_0x18) {
+    pvVar1 = *(void **)searchFilter;
+    lVar2 = *(ulonglong *)&searchFilter->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -134,9 +136,9 @@ LAB_14321b242:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&searchFilter->field_0x10 = 0;
+  *(undefined8 *)&searchFilter->field_0x18 = 7;
+  *(undefined2 *)searchFilter = 0;
   return this;
 }
 
@@ -147,8 +149,10 @@ multiplayer_query_search_handle_request * __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::
 multiplayer_query_search_handle_request
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *sessionTemplateName)
 
 {
   void *pvVar1;
@@ -161,28 +165,28 @@ multiplayer_query_search_handle_request
   
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_sessionTemplateName = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&sessionTemplateName->field_0x8;
+  uVar4 = *(undefined8 *)&sessionTemplateName->field_0x10;
+  uVar5 = *(undefined8 *)&sessionTemplateName->field_0x18;
+  *(undefined8 *)&this->m_sessionTemplateName = *(undefined8 *)sessionTemplateName;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionTemplateName).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)sessionTemplateName = 0;
   *(undefined8 *)&(this->m_orderBy).field_0x10 = 0;
   *(undefined8 *)&(this->m_orderBy).field_0x18 = 7;
   *(undefined2 *)&this->m_orderBy = 0;
@@ -193,9 +197,9 @@ multiplayer_query_search_handle_request
   *(undefined8 *)&(this->m_socialGroup).field_0x10 = 0;
   *(undefined8 *)&(this->m_socialGroup).field_0x18 = 7;
   *(undefined2 *)&this->m_socialGroup = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -205,12 +209,12 @@ multiplayer_query_search_handle_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&sessionTemplateName->field_0x18) {
+    pvVar1 = *(void **)sessionTemplateName;
+    lVar2 = *(ulonglong *)&sessionTemplateName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -224,9 +228,9 @@ LAB_14321b425:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&sessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)sessionTemplateName = 0;
   return this;
 }
 
@@ -268,10 +272,10 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::order_asce
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::set_order_ascending
-          (multiplayer_query_search_handle_request *this,bool param_1)
+          (multiplayer_query_search_handle_request *this,bool orderAscending)
 
 {
-  this->m_orderAscending = param_1;
+  this->m_orderAscending = orderAscending;
   return;
 }
 
@@ -292,19 +296,18 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::order_by
 void __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::set_order_by
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *orderBy)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_orderBy != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_orderBy != orderBy) {
+    _Ptr = orderBy;
+    if (7 < *(ulonglong *)&orderBy->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)orderBy;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_orderBy,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_orderBy,(wchar_t *)_Ptr,*(ulong64 *)&orderBy->field_0x10);
     return;
   }
   return;
@@ -327,19 +330,19 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::search_fil
 void __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::set_search_filter
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *searchFilter)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_searchFilter != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_searchFilter != searchFilter) {
+    _Ptr = searchFilter;
+    if (7 < *(ulonglong *)&searchFilter->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              searchFilter;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_searchFilter,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_searchFilter,(wchar_t *)_Ptr,*(ulong64 *)&searchFilter->field_0x10);
     return;
   }
   return;
@@ -362,19 +365,19 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::social_gro
 void __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::set_social_group
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *socialGroup)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_socialGroup != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_socialGroup != socialGroup) {
+    _Ptr = socialGroup;
+    if (7 < *(ulonglong *)&socialGroup->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              socialGroup;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_socialGroup,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_socialGroup,(wchar_t *)_Ptr,*(ulong64 *)&socialGroup->field_0x10);
     return;
   }
   return;
@@ -389,7 +392,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::set_social
 value __thiscall
 xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
           (multiplayer_query_search_handle_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *socialGroupXuid)
 
 {
   void *pvVar1;
@@ -398,10 +401,10 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   wchar_t *pwVar4;
   void *pvVar5;
   ulonglong uVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  wchar_t *pwVar8;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Data;
+  wchar_t *pwVar7;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *in_R8;
-  longlong lVar9;
+  longlong lVar8;
   undefined1 auStack_1d8 [32];
   undefined1 local_1b8 [8];
   undefined1 local_1b0 [32];
@@ -422,8 +425,8 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   local_78 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1d8;
   local_1b0._8_4_ = 0;
-  local_70 = param_1;
-  web::json::value::value((value *)param_1);
+  local_70 = socialGroupXuid;
+  web::json::value::value((value *)socialGroupXuid);
   local_1b0._8_4_ = 1;
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
@@ -439,7 +442,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   vVar2 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_1b8);
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -473,7 +476,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   vVar2 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_1b8);
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -507,7 +510,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   vVar2 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_1b8);
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -541,7 +544,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   vVar2 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_1b8);
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -569,7 +572,7 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_68,L"global",6);
   vVar2 = web::json::value::boolean(SUB81(local_1b8,0));
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -616,19 +619,19 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
        std::basic_stringbuf<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable;
   local_f8 = (wchar_t *)0x0;
   local_f0 = 0;
-  pbVar7 = &this->m_orderBy;
+  _Data = &this->m_orderBy;
   if (7 < *(ulonglong *)&(this->m_orderBy).field_0x18) {
-    pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar7;
+    _Data = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Data;
   }
   std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,(wchar_t *)pbVar7,
+            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,(wchar_t *)_Data,
              *(ulong64 *)&(this->m_orderBy).field_0x10);
-  pwVar8 = L" asc";
+  pwVar7 = L" asc";
   if (this->m_orderAscending == false) {
-    pwVar8 = L" desc";
+    pwVar7 = L" desc";
   }
   std::operator<<<wchar_t,std::char_traits<wchar_t>_>
-            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,pwVar8);
+            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,pwVar7);
   local_1b0._0_8_ = local_1b0 + 0x10;
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
@@ -640,38 +643,38 @@ xbox::services::multiplayer::multiplayer_query_search_handle_request::_Serialize
   local_1b0._16_2_ = 0;
   local_1b0._8_4_ = 0xb;
   if (((local_f0 & 2) == 0) &&
-     (pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
+     (pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                          ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160),
-     pwVar8 != (wchar_t *)0x0)) {
-    pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
+     pwVar7 != (wchar_t *)0x0)) {
+    pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     pwVar4 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     if (pwVar4 < local_f8) {
       pwVar4 = local_f8;
     }
-    lVar9 = (longlong)pwVar4 - (longlong)pwVar8;
+    lVar8 = (longlong)pwVar4 - (longlong)pwVar7;
 LAB_14321ba32:
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (local_1b0 + 0x10),pwVar8,lVar9 >> 1);
+               (local_1b0 + 0x10),pwVar7,lVar8 >> 1);
   }
   else if (((local_f0 & 4) == 0) &&
-          (pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::gptr
+          (pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::gptr
                               ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160),
-          pwVar8 != (wchar_t *)0x0)) {
-    pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
+          pwVar7 != (wchar_t *)0x0)) {
+    pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     pwVar4 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::egptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
-    lVar9 = (longlong)pwVar4 - (longlong)pwVar8;
+    lVar8 = (longlong)pwVar4 - (longlong)pwVar7;
     goto LAB_14321ba32;
   }
   local_1b0._8_4_ = 7;
   vVar2 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_1b8);
-  pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+  pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
   web::json::value::operator=(pvVar3,(value *)vVar2.m_value);
   if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
       local_1b8 !=
@@ -798,7 +801,7 @@ LAB_14321bb0e:
     local_68._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_68,L"sessionMembers",0xe);
-    pvVar3 = web::json::value::operator[]((value *)param_1,&local_68);
+    pvVar3 = web::json::value::operator[]((value *)socialGroupXuid,&local_68);
     web::json::value::operator=(pvVar3,(value *)local_1b8);
     if (7 < (ulonglong)local_68._24_8_) {
       uVar6 = local_68._24_8_ * 2 + 2;
@@ -827,7 +830,7 @@ LAB_14321bb0e:
     }
   }
   return (value)(unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>
-                 )param_1;
+                 )socialGroupXuid;
 }
 
 

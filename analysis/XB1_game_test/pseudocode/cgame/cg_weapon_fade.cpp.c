@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CGWeaponFadeClientData * __cdecl CG_WeaponFade_GetClientData(LocalClientNum_t param_1)
+CGWeaponFadeClientData * __cdecl CG_WeaponFade_GetClientData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgWeaponFade.clientData + (int)param_1;
+  return s_cgWeaponFade.clientData + (int)localClientNum;
 }
 
 
@@ -62,7 +62,8 @@ CGWeaponFadeClientData * __cdecl CG_WeaponFade_GetClientData(LocalClientNum_t pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_WeaponFade_UpdateFadeAnimations(LocalClientNum_t param_1,CGWeaponFadeClientData *param_2)
+CG_WeaponFade_UpdateFadeAnimations
+          (LocalClientNum_t localClientNum,CGWeaponFadeClientData *clientData)
 
 {
   int iVar1;
@@ -96,20 +97,20 @@ CG_WeaponFade_UpdateFadeAnimations(LocalClientNum_t param_1,CGWeaponFadeClientDa
   fVar6 = (pdVar2->current).value;
   fVar7 = 1.0;
   if ((0.0 <= fVar6) && (fVar6 <= 1.0)) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x34,
                          ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )","( cgameGlob ) = %p");
     }
-    if (param_2->animating != false) {
-      if ((param_2->gfxData).entNum == 0x7ff) {
+    if (clientData->animating != false) {
+      if ((clientData->gfxData).entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x3a,
                            ASSERT_TYPE_ASSERT,"( clientData.gfxData.entNum ) != ( ENTITYNUM_NONE )",
                            "%s != %s\n\t%u, %u");
       }
-      if (0x9c5 < (param_2->gfxData).entNum) {
+      if (0x9c5 < (clientData->gfxData).entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x3b,
                            ASSERT_TYPE_ASSERT,
@@ -117,14 +118,14 @@ CG_WeaponFade_UpdateFadeAnimations(LocalClientNum_t param_1,CGWeaponFadeClientDa
                            "clientData.gfxData.entNum not in [0, ENTITYNUM_CLIENTMODEL_END]\n\t%u not in [0, %u]"
                           );
       }
-      iVar5 = pcVar4->time - param_2->transitionStartTimeMs;
+      iVar5 = pcVar4->time - clientData->transitionStartTimeMs;
       if (iVar5 < iVar1) {
-        (param_2->gfxData).transitionFactor =
+        (clientData->gfxData).transitionFactor =
              (uchar)(int)((fVar7 - (float)iVar5 / (float)iVar1) * fVar6 * 255.0);
       }
       else {
-        (param_2->gfxData).applyTransitionFactor = false;
-        param_2->animating = false;
+        (clientData->gfxData).applyTransitionFactor = false;
+        clientData->animating = false;
       }
     }
     return;
@@ -141,12 +142,12 @@ CG_WeaponFade_UpdateFadeAnimations(LocalClientNum_t param_1,CGWeaponFadeClientDa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponFade_Init(LocalClientNum_t param_1)
+void __cdecl CG_WeaponFade_Init(LocalClientNum_t localClientNum)
 
 {
   CGWeaponFadeClientData *pCVar1;
   
-  pCVar1 = CG_WeaponFade_GetClientData(param_1);
+  pCVar1 = CG_WeaponFade_GetClientData(localClientNum);
   (pCVar1->gfxData).entNum = 0;
   (pCVar1->gfxData).applyTransitionFactor = false;
   (pCVar1->gfxData).transitionFactor = '\0';
@@ -163,7 +164,7 @@ void __cdecl CG_WeaponFade_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponFade_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_WeaponFade_Shutdown(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -174,14 +175,14 @@ void __cdecl CG_WeaponFade_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponFade_Update(LocalClientNum_t param_1)
+void __cdecl CG_WeaponFade_Update(LocalClientNum_t localClientNum)
 
 {
-  CGWeaponFadeClientData *pCVar1;
+  CGWeaponFadeClientData *clientData;
   
-  pCVar1 = CG_WeaponFade_GetClientData(param_1);
-  CG_WeaponFade_UpdateFadeAnimations(param_1,pCVar1);
-  R_UpdateWeaponFadeEntityData(&pCVar1->gfxData);
+  clientData = CG_WeaponFade_GetClientData(localClientNum);
+  CG_WeaponFade_UpdateFadeAnimations(localClientNum,clientData);
+  R_UpdateWeaponFadeEntityData(&clientData->gfxData);
   return;
 }
 
@@ -191,25 +192,25 @@ void __cdecl CG_WeaponFade_Update(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponFade_InitFadedWeaponForEntity(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_WeaponFade_InitFadedWeaponForEntity(LocalClientNum_t localClientNum,uint entNum)
 
 {
   dvar_t *pdVar1;
   CGWeaponFadeClientData *pCVar2;
   
-  pCVar2 = CG_WeaponFade_GetClientData(param_1);
-  if (param_2 == 0x7ff) {
+  pCVar2 = CG_WeaponFade_GetClientData(localClientNum);
+  if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"( entNum ) != ( ENTITYNUM_NONE )","%s != %s\n\t%u, %u");
   }
-  if (0x9c5 < param_2) {
+  if (0x9c5 < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"( entNum ) <= ( ENTITYNUM_CLIENTMODEL_END )",
                        "entNum not in [0, ENTITYNUM_CLIENTMODEL_END]\n\t%u not in [0, %u]");
   }
-  (pCVar2->gfxData).entNum = param_2;
+  (pCVar2->gfxData).entNum = entNum;
   pdVar1 = DCONST_DVARFLT_cg_weaponFade_startTransitionFactor;
   if (DCONST_DVARFLT_cg_weaponFade_startTransitionFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -251,16 +252,16 @@ void __cdecl CG_WeaponFade_InitFadedWeaponForEntity(LocalClientNum_t param_1,uin
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponFade_StartWeaponTransition(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_WeaponFade_StartWeaponTransition(LocalClientNum_t localClientNum,uint entNum)
 
 {
   int iVar1;
   CGWeaponFadeClientData *pCVar2;
   cg_t *pcVar3;
   
-  pCVar2 = CG_WeaponFade_GetClientData(param_1);
-  if (((pCVar2->gfxData).entNum == param_2) && ((pCVar2->gfxData).applyTransitionFactor != false)) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pCVar2 = CG_WeaponFade_GetClientData(localClientNum);
+  if (((pCVar2->gfxData).entNum == entNum) && ((pCVar2->gfxData).applyTransitionFactor != false)) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_fade.cpp",0x8b,
@@ -278,13 +279,13 @@ void __cdecl CG_WeaponFade_StartWeaponTransition(LocalClientNum_t param_1,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_WeaponFade_IsWeaponFadedForEntity(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_WeaponFade_IsWeaponFadedForEntity(LocalClientNum_t localClientNum,uint entNum)
 
 {
   CGWeaponFadeClientData *pCVar1;
   
-  pCVar1 = CG_WeaponFade_GetClientData(param_1);
-  if (((pCVar1->gfxData).entNum == param_2) && ((pCVar1->gfxData).applyTransitionFactor != false)) {
+  pCVar1 = CG_WeaponFade_GetClientData(localClientNum);
+  if (((pCVar1->gfxData).entNum == entNum) && ((pCVar1->gfxData).applyTransitionFactor != false)) {
     return true;
   }
   return false;

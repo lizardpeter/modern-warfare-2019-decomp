@@ -2,13 +2,13 @@
 
 // 1403B1D60  Com_sprintf<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<64>(char (*param_1) [64],char *param_2)
+int __cdecl Com_sprintf<64>(char (*dest) [64],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x40,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x40,fmt,local_res18);
   return iVar1;
 }
 
@@ -16,7 +16,7 @@ int __cdecl Com_sprintf<64>(char (*param_1) [64],char *param_2)
 // 1403B2B00  BG_TransientsMP_SearchForInfilIndexByName  (bgame_mp/bg_transients_infil_mp.cpp:65)
 // global s_bgTransientsInfil 148c10ebc HighGlobal uint (4)
 
-uint __cdecl BG_TransientsMP_SearchForInfilIndexByName(char *param_1)
+uint __cdecl BG_TransientsMP_SearchForInfilIndexByName(char *infilName)
 
 {
   char *pcVar1;
@@ -34,13 +34,13 @@ uint __cdecl BG_TransientsMP_SearchForInfilIndexByName(char *param_1)
   longlong lVar14;
   ulonglong uVar8;
   
-  if (param_1 == (char *)0x0) {
+  if (infilName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  cVar3 = *param_1;
-  if ((cVar3 != '\0') && (pcVar9 = param_1, cVar5 = cVar3, ' ' < cVar3)) {
+  cVar3 = *infilName;
+  if ((cVar3 != '\0') && (pcVar9 = infilName, cVar5 = cVar3, ' ' < cVar3)) {
     do {
       cVar6 = cVar5;
       if (((byte)(cVar6 + 0xbfU) < 0x1a) ||
@@ -54,8 +54,8 @@ uint __cdecl BG_TransientsMP_SearchForInfilIndexByName(char *param_1)
     if ((' ' < cVar6) && (cVar3 != '\0')) {
       uVar11 = 0;
       uVar7 = 0;
-      bVar4 = *param_1;
-      pbVar2 = (byte *)param_1;
+      bVar4 = *infilName;
+      pbVar2 = (byte *)infilName;
       uVar8 = uVar11;
       while (bVar4 != 0) {
         pbVar2 = pbVar2 + 1;
@@ -73,7 +73,7 @@ uint __cdecl BG_TransientsMP_SearchForInfilIndexByName(char *param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                  ASSERT_TYPE_SANITY,"( s1 )","%s");
             }
-            lVar14 = (longlong)param_1 - (longlong)pacVar13;
+            lVar14 = (longlong)infilName - (longlong)pacVar13;
             lVar12 = 0x7fffffff;
             while( true ) {
               cVar3 = *(char *)((longlong)pacVar13 + lVar14);
@@ -111,7 +111,7 @@ LAB_1403b2b9f:
 // 1403B27E0  BG_TransientsMP_AddInfilTransient  (bgame_mp/bg_transients_infil_mp.cpp:83)
 // global s_bgTransientsInfil 148c10ebc HighGlobal uint (4)
 
-void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType param_1,char *param_2)
+void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType type,char *infilName)
 
 {
   char *pcVar1;
@@ -124,7 +124,7 @@ void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType param_1,char *
   ulonglong uVar8;
   char *pcVar9;
   
-  if (INFIL_TRTYPE_GAMEPLAY < param_1) {
+  if (INFIL_TRTYPE_GAMEPLAY < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0x54,ASSERT_TYPE_ASSERT,
@@ -133,13 +133,13 @@ void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType param_1,char *
                        "type doesn\'t index ARRAY_COUNT( s_bgTransientsInfil.counts )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (char *)0x0) {
+  if (infilName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  cVar3 = *param_2;
-  if ((cVar3 != '\0') && (pcVar9 = param_2, cVar5 = cVar3, ' ' < cVar3)) {
+  cVar3 = *infilName;
+  if ((cVar3 != '\0') && (pcVar9 = infilName, cVar5 = cVar3, ' ' < cVar3)) {
     do {
       cVar7 = cVar5;
       if (((byte)(cVar7 + 0xbfU) < 0x1a) ||
@@ -151,11 +151,11 @@ void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType param_1,char *
       cVar5 = *pcVar1;
     } while (*pcVar1 != '\0');
     if ((' ' < cVar7) && (cVar3 != '\0')) {
-      puVar2 = s_bgTransientsInfil.counts + param_1;
-      if (*puVar2 == BG_INFILS_MAX_COUNTS[param_1]) {
+      puVar2 = s_bgTransientsInfil.counts + type;
+      if (*puVar2 == BG_INFILS_MAX_COUNTS[type]) {
         Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143ce9538);
       }
-      uVar6 = BG_TransientsMP_SearchForInfilIndexByName(param_2);
+      uVar6 = BG_TransientsMP_SearchForInfilIndexByName(infilName);
       if (uVar6 != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp"
@@ -164,14 +164,14 @@ void __cdecl BG_TransientsMP_AddInfilTransient(InfilTransientType param_1,char *
                            ,"Infil %s listed twice!");
       }
       uVar8 = (ulonglong)s_bgTransientsInfil.totalCount;
-      Core_strcpy(s_bgTransientsInfil.names[uVar8],0x40,param_2);
-      s_bgTransientsInfil.states[uVar8].type = param_1;
+      Core_strcpy(s_bgTransientsInfil.names[uVar8],0x40,infilName);
+      s_bgTransientsInfil.states[uVar8].type = type;
       uVar6 = 0;
-      bVar4 = *param_2;
+      bVar4 = *infilName;
       while (bVar4 != 0) {
-        param_2 = param_2 + 1;
+        infilName = infilName + 1;
         uVar6 = uVar6 * 0x1000193 ^ (uint)bVar4;
-        bVar4 = *param_2;
+        bVar4 = *infilName;
       }
       s_bgTransientsInfil.states[uVar8].nameHash = uVar6;
       s_bgTransientsInfil.states[uVar8].omnVarIndex = 0xffffffff;
@@ -201,81 +201,81 @@ LAB_1403b28cb:
 
 /* WARNING: Removing unreachable block (ram,0x0001403b251e) */
 
-void __cdecl BG_TransientsInfilMP_InitTableForMap(char *param_1)
+void __cdecl BG_TransientsInfilMP_InitTableForMap(char *mapName)
 
 {
   char *pcVar1;
   char cVar2;
+  int row;
   int iVar3;
-  int iVar4;
-  threadId_t tVar5;
-  char *pcVar6;
-  int iVar7;
-  uint uVar8;
-  longlong lVar9;
-  char **ppcVar10;
-  bool bVar11;
+  threadId_t tVar4;
+  char *pcVar5;
+  int column;
+  uint uVar6;
+  longlong lVar7;
+  char **ppcVar8;
+  bool bVar9;
   StringTable *local_res8;
   TempThreadPriority local_38;
   
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0x8a,ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
   Sys_LockWrite(&s_bgTransientsTableInitLock);
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar6 = param_1;
-  lVar9 = 0x7fffffff;
+  pcVar5 = mapName;
+  lVar7 = 0x7fffffff;
   while( true ) {
-    pcVar1 = pcVar6 + (0x148c10ae1 - (longlong)param_1);
-    cVar2 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar9 == 0) goto LAB_1403b244e;
+    pcVar1 = pcVar5 + (0x148c10ae1 - (longlong)mapName);
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar7 == 0) goto LAB_1403b244e;
     if (*pcVar1 != cVar2) break;
-    lVar9 = lVar9 + -1;
+    lVar7 = lVar7 + -1;
     if (*pcVar1 == '\0') goto LAB_1403b244e;
   }
   memset(&s_bgTransientsInfil,0,0x3e0);
-  uVar8 = 0;
-  ppcVar10 = BG_INFILS_CSV_FILES;
+  uVar6 = 0;
+  ppcVar8 = BG_INFILS_CSV_FILES;
   do {
-    StringTable_GetAsset(*ppcVar10,&local_res8);
-    iVar3 = StringTable_LookupRowNumForValue(local_res8,0,param_1);
-    if (-1 < iVar3) {
-      iVar4 = StringTable_GetColumnCount(local_res8);
-      iVar7 = 1;
-      if (1 < iVar4) {
+    StringTable_GetAsset(*ppcVar8,&local_res8);
+    row = StringTable_LookupRowNumForValue(local_res8,0,mapName);
+    if (-1 < row) {
+      iVar3 = StringTable_GetColumnCount(local_res8);
+      column = 1;
+      if (1 < iVar3) {
         do {
-          pcVar6 = StringTable_GetColumnValueForRow(local_res8,iVar3,iVar7);
-          if (pcVar6 == (char *)0x0) {
+          pcVar5 = StringTable_GetColumnValueForRow(local_res8,row,column);
+          if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp"
                                ,0x7d,ASSERT_TYPE_ASSERT,"(val)","%s");
           }
-          if (*pcVar6 != '\0') {
-            BG_TransientsMP_AddInfilTransient((InfilTransientType)uVar8,pcVar6);
+          if (*pcVar5 != '\0') {
+            BG_TransientsMP_AddInfilTransient((InfilTransientType)uVar6,pcVar5);
           }
-          iVar7 = iVar7 + 1;
-        } while (iVar7 < iVar4);
+          column = column + 1;
+        } while (column < iVar3);
       }
     }
-    uVar8 = uVar8 + 1;
-    ppcVar10 = ppcVar10 + 1;
-  } while (uVar8 < 2);
-  Core_strcpy(s_bgTransientsInfil.tableInitMap,0x40,param_1);
+    uVar6 = uVar6 + 1;
+    ppcVar8 = ppcVar8 + 1;
+  } while (uVar6 < 2);
+  Core_strcpy(s_bgTransientsInfil.tableInitMap,0x40,mapName);
 LAB_1403b244e:
   if (s_bgTransientsTableInitLock.writeCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xb8,
                        ASSERT_TYPE_ASSERT,"( critSect->writeCount ) == ( 1 )","%s == %s\n\t%i, %i");
   }
-  tVar5 = Sys_GetCurrentThreadId();
-  if (s_bgTransientsTableInitLock.writeThreadId != tVar5) {
+  tVar4 = Sys_GetCurrentThreadId();
+  if (s_bgTransientsTableInitLock.writeThreadId != tVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xba,
                        ASSERT_TYPE_ASSERT,"(critSect->writeThreadId == Sys_GetCurrentThreadId())",
@@ -284,12 +284,12 @@ LAB_1403b244e:
   s_bgTransientsTableInitLock.writeThreadId = 0;
   local_38 = s_bgTransientsTableInitLock.tempPriority;
   LOCK();
-  bVar11 = s_bgTransientsTableInitLock.writeCount == 1;
-  if (bVar11) {
+  bVar9 = s_bgTransientsTableInitLock.writeCount == 1;
+  if (bVar9) {
     s_bgTransientsTableInitLock.writeCount = 0;
   }
   UNLOCK();
-  if (!bVar11) {
+  if (!bVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xc0,
                        ASSERT_TYPE_ASSERT,
@@ -303,7 +303,7 @@ LAB_1403b244e:
 
 // 1403B2DA0  Sys_LockWrite  (qcommon/threads_interlock.h:142)
 
-void __cdecl Sys_LockWrite(FastCriticalSection *param_1)
+void __cdecl Sys_LockWrite(FastCriticalSection *critSect)
 
 {
   long *plVar1;
@@ -313,7 +313,7 @@ void __cdecl Sys_LockWrite(FastCriticalSection *param_1)
   
   Sys_TempThreadPriorityAtLeastNormalBegin(&local_38);
   tVar3 = Sys_GetCurrentThreadId();
-  if (param_1->writeThreadId == tVar3) {
+  if (critSect->writeThreadId == tVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x93,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -321,8 +321,8 @@ void __cdecl Sys_LockWrite(FastCriticalSection *param_1)
                       );
   }
   do {
-    if (param_1->readCount == 0) {
-      plVar1 = &param_1->writeCount;
+    if (critSect->readCount == 0) {
+      plVar1 = &critSect->writeCount;
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -337,27 +337,27 @@ void __cdecl Sys_LockWrite(FastCriticalSection *param_1)
       }
       UNLOCK();
       if (iVar2 == 0) {
-        if (param_1->writeThreadId != 0) {
+        if (critSect->writeThreadId != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",
                              0x67,ASSERT_TYPE_ASSERT,
                              "(critSect->writeThreadId == INVALID_THREAD_ID)","%s");
         }
         tVar3 = Sys_GetCurrentThreadId();
-        param_1->writeThreadId = tVar3;
+        critSect->writeThreadId = tVar3;
         if (tVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",
                              0x69,ASSERT_TYPE_ASSERT,
                              "(critSect->writeThreadId != INVALID_THREAD_ID)","%s");
         }
-        if (param_1->readCount == 0) {
-          (param_1->tempPriority).threadHandle = local_38.threadHandle;
-          (param_1->tempPriority).oldPriority = local_38.oldPriority;
-          *(undefined4 *)&(param_1->tempPriority).field_0xc = local_38._12_4_;
+        if (critSect->readCount == 0) {
+          (critSect->tempPriority).threadHandle = local_38.threadHandle;
+          (critSect->tempPriority).oldPriority = local_38.oldPriority;
+          *(undefined4 *)&(critSect->tempPriority).field_0xc = local_38._12_4_;
           return;
         }
-        param_1->writeThreadId = 0;
+        critSect->writeThreadId = 0;
         if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -392,7 +392,7 @@ void __cdecl Sys_LockWrite(FastCriticalSection *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_TransientsInfilMP_InitOmnVars(char *param_1)
+void __cdecl BG_TransientsInfilMP_InitOmnVars(char *mapName)
 
 {
   uint uVar1;
@@ -403,13 +403,13 @@ void __cdecl BG_TransientsInfilMP_InitOmnVars(char *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xa0,ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
   if (!s_bgTransientsInfil.omnvarsInited) {
-    BG_TransientsInfilMP_InitTableForMap(param_1);
+    BG_TransientsInfilMP_InitTableForMap(mapName);
     uVar3 = 0;
     if (s_bgTransientsInfil.totalCount != 0) {
       do {
@@ -449,7 +449,7 @@ void __cdecl BG_TransientsInfilMP_Shutdown(void)
 
 // 1403B26A0  BG_TransientsInfilMP_IsTableInited  (bgame_mp/bg_transients_infil_mp.cpp:193)
 
-bool __cdecl BG_TransientsInfilMP_IsTableInited(char *param_1)
+bool __cdecl BG_TransientsInfilMP_IsTableInited(char *mapName)
 
 {
   char cVar1;
@@ -458,22 +458,22 @@ bool __cdecl BG_TransientsInfilMP_IsTableInited(char *param_1)
   int iVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xc2,ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar5 = 0x148c10ae1 - (longlong)param_1;
+  lVar5 = 0x148c10ae1 - (longlong)mapName;
   lVar3 = 0x7fffffff;
   while( true ) {
-    cVar1 = param_1[lVar5];
-    cVar2 = *param_1;
-    param_1 = param_1 + 1;
+    cVar1 = mapName[lVar5];
+    cVar2 = *mapName;
+    mapName = mapName + 1;
     if (lVar3 == 0) break;
     if (cVar1 != cVar2) {
       iVar4 = 1;
@@ -506,17 +506,17 @@ bool __cdecl BG_TransientsInfilMP_IsOmnvarsInited(void)
 
 bool __cdecl
 BG_TransientsInfilMP_GetInfilOmnvarIndexByName
-          (char *param_1,InfilTransientType *param_2,uint *param_3)
+          (char *infilName,InfilTransientType *outType,uint *outIndex)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (infilName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xcf,ASSERT_TYPE_ASSERT,"(infilName)","%s");
   }
-  uVar1 = BG_TransientsMP_SearchForInfilIndexByName(param_1);
+  uVar1 = BG_TransientsMP_SearchForInfilIndexByName(infilName);
   if (uVar1 == 0xffffffff) {
     return false;
   }
@@ -528,8 +528,8 @@ BG_TransientsInfilMP_GetInfilOmnvarIndexByName
                        "findInfil doesn\'t index s_bgTransientsInfil.totalCount\n\t%i not in [0, %i)"
                       );
   }
-  *param_3 = s_bgTransientsInfil.states[uVar1].omnVarIndex;
-  *param_2 = s_bgTransientsInfil.states[uVar1].type;
+  *outIndex = s_bgTransientsInfil.states[uVar1].omnVarIndex;
+  *outType = s_bgTransientsInfil.states[uVar1].type;
   return true;
 }
 
@@ -537,10 +537,10 @@ BG_TransientsInfilMP_GetInfilOmnvarIndexByName
 // 1403B1E30  BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex  (bgame_mp/bg_transients_infil_mp.cpp:225)
 // global s_bgTransientsInfil 148c10ebc HighGlobal uint (4)
 
-uint __cdecl BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex(uint param_1)
+uint __cdecl BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex(uint infilIndex)
 
 {
-  if (s_bgTransientsInfil.totalCount <= param_1) {
+  if (s_bgTransientsInfil.totalCount <= infilIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xe2,ASSERT_TYPE_ASSERT,
@@ -548,7 +548,7 @@ uint __cdecl BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex(uint param_1)
                        "infilIndex doesn\'t index s_bgTransientsInfil.totalCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_bgTransientsInfil.states[param_1].omnVarIndex;
+  return s_bgTransientsInfil.states[infilIndex].omnVarIndex;
 }
 
 
@@ -565,10 +565,10 @@ uint __cdecl BG_TransientsInfilMP_GetInfilCount(void)
 // 1403B1DB0  BG_TransientsInfilMP_GetInfilName  (bgame_mp/bg_transients_infil_mp.cpp:238)
 // global s_bgTransientsInfil 148c10ebc HighGlobal uint (4)
 
-char * __cdecl BG_TransientsInfilMP_GetInfilName(uint param_1)
+char * __cdecl BG_TransientsInfilMP_GetInfilName(uint infilIndex)
 
 {
-  if (s_bgTransientsInfil.totalCount <= param_1) {
+  if (s_bgTransientsInfil.totalCount <= infilIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xef,ASSERT_TYPE_ASSERT,
@@ -576,17 +576,17 @@ char * __cdecl BG_TransientsInfilMP_GetInfilName(uint param_1)
                        "infilIndex doesn\'t index s_bgTransientsInfil.totalCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_bgTransientsInfil.names[param_1];
+  return s_bgTransientsInfil.names[infilIndex];
 }
 
 
 // 1403B1FC0  BG_TransientsInfilMP_GetInfilType  (bgame_mp/bg_transients_infil_mp.cpp:245)
 // global s_bgTransientsInfil 148c10ebc HighGlobal uint (4)
 
-InfilTransientType __cdecl BG_TransientsInfilMP_GetInfilType(uint param_1)
+InfilTransientType __cdecl BG_TransientsInfilMP_GetInfilType(uint infilIndex)
 
 {
-  if (s_bgTransientsInfil.totalCount <= param_1) {
+  if (s_bgTransientsInfil.totalCount <= infilIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_transients_infil_mp.cpp",
                        0xf6,ASSERT_TYPE_ASSERT,
@@ -594,6 +594,6 @@ InfilTransientType __cdecl BG_TransientsInfilMP_GetInfilType(uint param_1)
                        "infilIndex doesn\'t index s_bgTransientsInfil.totalCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_bgTransientsInfil.states[param_1].type;
+  return s_bgTransientsInfil.states[infilIndex].type;
 }
 

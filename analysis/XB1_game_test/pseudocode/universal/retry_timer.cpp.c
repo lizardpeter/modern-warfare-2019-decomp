@@ -19,7 +19,7 @@ RetryTimer * __thiscall RetryTimer::RetryTimer(RetryTimer *this)
 
 // 14189E460  Init  (universal/retry_timer.cpp:20)
 
-void __thiscall RetryTimer::Init(RetryTimer *this,Config *param_1)
+void __thiscall RetryTimer::Init(RetryTimer *this,Config *config)
 
 {
   Mode MVar1;
@@ -31,14 +31,14 @@ void __thiscall RetryTimer::Init(RetryTimer *this,Config *param_1)
   int iVar7;
   uint uVar8;
   
-  pdVar2 = param_1->backoffDelay;
-  pdVar3 = param_1->maxBackoffDelay;
-  MVar1 = param_1->initialMode;
-  uVar4 = param_1->flags;
-  uVar5 = *(undefined6 *)&param_1->field_0x1a;
+  pdVar2 = config->backoffDelay;
+  pdVar3 = config->maxBackoffDelay;
+  MVar1 = config->initialMode;
+  uVar4 = config->flags;
+  uVar5 = *(undefined6 *)&config->field_0x1a;
   uVar6 = 0;
   uVar8 = 0x7fffffff;
-  (this->m_config).refreshDelay = param_1->refreshDelay;
+  (this->m_config).refreshDelay = config->refreshDelay;
   (this->m_config).backoffDelay = pdVar2;
   (this->m_config).maxBackoffDelay = pdVar3;
   (this->m_config).initialMode = MVar1;
@@ -46,7 +46,7 @@ void __thiscall RetryTimer::Init(RetryTimer *this,Config *param_1)
   *(undefined6 *)&(this->m_config).field_0x1a = uVar5;
   this->m_retryCount = 0;
   this->m_expiryTime = 0x7fffffff;
-  MVar1 = param_1->initialMode;
+  MVar1 = config->initialMode;
   if (MVar1 != MODE_NONE) {
     if (MVar1 == MODE_REFRESH) {
       pdVar2 = (this->m_config).refreshDelay;
@@ -96,7 +96,7 @@ void __thiscall RetryTimer::Init(RetryTimer *this,Config *param_1)
 
 // 14189E630  Start  (universal/retry_timer.cpp:33)
 
-void __thiscall RetryTimer::Start(RetryTimer *this,Mode param_1)
+void __thiscall RetryTimer::Start(RetryTimer *this,Mode mode)
 
 {
   dvar_t *pdVar1;
@@ -104,7 +104,7 @@ void __thiscall RetryTimer::Start(RetryTimer *this,Mode param_1)
   uint uVar3;
   int iVar4;
   
-  if (param_1 == MODE_REFRESH) {
+  if (mode == MODE_REFRESH) {
     pdVar1 = (this->m_config).refreshDelay;
     if (pdVar1 == (dvar_t *)0x0) {
       uVar3 = 0;
@@ -114,7 +114,7 @@ void __thiscall RetryTimer::Start(RetryTimer *this,Mode param_1)
     }
   }
   else {
-    if (param_1 != MODE_BACKOFF) {
+    if (mode != MODE_BACKOFF) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\retry_timer.cpp",0x41,
                          ASSERT_TYPE_ASSERT,"","invalid timer mode %d");
@@ -207,10 +207,10 @@ bool __thiscall RetryTimer::IsExpired(RetryTimer *this)
 
 // 14189E5D0  IsExpired  (universal/retry_timer.cpp:93)
 
-bool __thiscall RetryTimer::IsExpired(RetryTimer *this,int param_1)
+bool __thiscall RetryTimer::IsExpired(RetryTimer *this,int timeMillis)
 
 {
-  return this->m_expiryTime - param_1 < 1;
+  return this->m_expiryTime - timeMillis < 1;
 }
 
 

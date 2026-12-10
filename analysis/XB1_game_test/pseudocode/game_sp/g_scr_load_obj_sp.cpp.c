@@ -25,7 +25,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 GScr_LoadScriptAndLabelFunction
-          (scrContext_t *param_1,char *param_2,char *param_3,ScriptFunctions *param_4,int param_5)
+          (scrContext_t *scrContext,char *scriptfile,char *label,ScriptFunctions *functions,
+          int enforceExists)
 
 {
   bool bVar1;
@@ -34,31 +35,31 @@ GScr_LoadScriptAndLabelFunction
   
   bVar1 = G_MainSP_ShouldLoadScripts();
   if (bVar1) {
-    if (param_4->maxSize <= param_4->count) {
+    if (functions->maxSize <= functions->count) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c470);
     }
-    uVar2 = Scr_LoadScript(param_1,param_2);
+    uVar2 = Scr_LoadScript(scrContext,scriptfile);
     if (uVar2 == 0) {
-      param_4->address[param_4->count] = 0;
-      param_4->count = param_4->count + 1;
+      functions->address[functions->count] = 0;
+      functions->count = functions->count + 1;
       Com_Printf(0xf,"Could not find script \'%s\'\n");
     }
     else {
-      iVar3 = Scr_GetFunctionHandle(param_1,param_2,param_3);
-      param_4->address[param_4->count] = iVar3;
-      param_4->count = param_4->count + 1;
+      iVar3 = Scr_GetFunctionHandle(scrContext,scriptfile,label);
+      functions->address[functions->count] = iVar3;
+      functions->count = functions->count + 1;
       if (iVar3 != 0) {
         return iVar3;
       }
-      if (param_5 == 0) {
+      if (enforceExists == 0) {
         return 0;
       }
-      if (param_2 == (char *)0x0) {
+      if (scriptfile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_export.h",0x127,
                            ASSERT_TYPE_ASSERT,"(scriptfile)","%s");
       }
-      if (param_3 == (char *)0x0) {
+      if (label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_export.h",0x128,
                            ASSERT_TYPE_ASSERT,"(label)","%s");
@@ -75,7 +76,7 @@ GScr_LoadScriptAndLabelFunction
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GScr_LoadScriptsForPathNode(pathnode_t *param_1,void *param_2)
+void __cdecl GScr_LoadScriptsForPathNode(pathnode_t *loadNode,void *data)
 
 {
   ushort uVar1;
@@ -85,14 +86,14 @@ void __cdecl GScr_LoadScriptsForPathNode(pathnode_t *param_1,void *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (*(longlong *)param_2 == 0) {
+  if (*(longlong *)data == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_scr_load_obj_sp.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(functions)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (loadNode->constant).type;
   if (uVar1 != 0) {
-    sVar2 = (param_1->constant).animscript;
+    sVar2 = (loadNode->constant).animscript;
     if ((1 << ((byte)uVar1 & 0x1f) & 0x68010000U) == 0) {
       if (sVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -103,9 +104,9 @@ void __cdecl GScr_LoadScriptsForPathNode(pathnode_t *param_1,void *param_2)
       }
     }
     else if (sVar2 == 0) {
-      pathnode_t::GetPos(param_1,&local_28);
+      pathnode_t::GetPos(loadNode,&local_28);
       Com_PrintError(1,"ERROR: Pathnode (Begin) at (%g %g %g) has no animscript specified\n");
-      Path_SetNodeTypeError(param_1);
+      Path_SetNodeTypeError(loadNode);
     }
   }
   return;
@@ -136,106 +137,107 @@ void __cdecl GScr_LoadScriptsForPathNode(pathnode_t *param_1,void *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-GScrSP_LoadScripts(char *param_1,ScriptFunctions *param_2,int param_3,EntryLoadScriptArray *param_4)
+GScrSP_LoadScripts(char *mapname,ScriptFunctions *functions,int savegame,
+                  EntryLoadScriptArray *loadscripts)
 
 {
   int iVar1;
   WeaponDef *pWVar2;
-  char *pcVar3;
+  char *name;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  int iVar7;
-  scrContext_t *psVar8;
-  char *pcVar9;
-  ushort uVar10;
-  ulonglong uVar11;
+  uint uVar5;
+  int iVar6;
+  scrContext_t *scrContext;
+  char *pcVar7;
+  ushort uVar8;
+  ulonglong uVar9;
   ScriptFunctions *local_res10;
   ScriptFunctions *local_50;
   uint local_48;
   
-  local_res10 = param_2;
-  psVar8 = ScriptContext_Server();
+  local_res10 = functions;
+  scrContext = ScriptContext_Server();
   ProfLoad_Begin("GScr_LoadScripts");
-  Scr_BeginLoadScripts(psVar8,MAIN);
-  if (param_3 != 0) {
+  Scr_BeginLoadScripts(scrContext,MAIN);
+  if (savegame != 0) {
     G_SaveSP_LoadCanonicalStrings();
   }
-  GScrSP_LoadScripts_entry_a(param_4);
-  uVar6 = BG_GetNumWeapons();
-  uVar10 = 1;
-  if (1 < (int)uVar6) {
+  GScrSP_LoadScripts_entry_a(loadscripts);
+  uVar5 = BG_GetNumWeapons();
+  uVar8 = 1;
+  if (1 < (int)uVar5) {
     do {
-      if (bg_lastParsedWeaponIndex < uVar10) {
+      if (bg_lastParsedWeaponIndex < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
                            ASSERT_TYPE_ASSERT,"( weaponIdx ) <= ( bg_lastParsedWeaponIndex )",
                            "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
       }
-      if (bg_weaponDefs[uVar10] == (WeaponDef *)0x0) {
+      if (bg_weaponDefs[uVar8] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      pWVar2 = bg_weaponDefs[uVar10];
-      if (((pWVar2 != (WeaponDef *)0x0) && (pcVar9 = pWVar2->szScript, pcVar9 != (char *)0x0)) &&
-         (*pcVar9 != '\0')) {
-        AddSingleAnimScript(param_4,pcVar9,(char *)0x0);
+      pWVar2 = bg_weaponDefs[uVar8];
+      if (((pWVar2 != (WeaponDef *)0x0) && (pcVar7 = pWVar2->szScript, pcVar7 != (char *)0x0)) &&
+         (*pcVar7 != '\0')) {
+        AddSingleAnimScript(loadscripts,pcVar7,(char *)0x0);
       }
-      uVar10 = uVar10 + 1;
-      param_2 = local_res10;
-    } while ((int)(uint)uVar10 < (int)uVar6);
+      uVar8 = uVar8 + 1;
+      functions = local_res10;
+    } while ((int)(uint)uVar8 < (int)uVar5);
   }
-  GScrSP_LoadScripts_entry_b(param_4,param_1);
-  bVar5 = false;
-  bVar4 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_AITYPE,0,(char **)&local_res10);
-  uVar6 = 1;
-  if (bVar4) {
+  GScrSP_LoadScripts_entry_b(loadscripts,mapname);
+  bVar4 = false;
+  bVar3 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_AITYPE,0,(char **)&local_res10);
+  uVar5 = 1;
+  if (bVar3) {
     do {
-      if ((!bVar5) && (pcVar9 = I_stristr((char *)local_res10,"civilian_"), pcVar9 != (char *)0x0))
+      if ((!bVar4) && (pcVar7 = I_stristr((char *)local_res10,"civilian_"), pcVar7 != (char *)0x0))
       {
-        AddCivilianAnimScripts(param_4);
-        bVar5 = true;
+        AddCivilianAnimScripts(loadscripts);
+        bVar4 = true;
       }
-      AddScriptsForActor(param_4,(char *)local_res10);
-      bVar4 = NetConstStrings_GetNameFromIndex
-                        (NETCONSTSTRINGTYPE_AITYPE,uVar6,(char **)&local_res10);
-      uVar6 = uVar6 + 1;
-    } while (bVar4);
+      AddScriptsForActor(loadscripts,(char *)local_res10);
+      bVar3 = NetConstStrings_GetNameFromIndex
+                        (NETCONSTSTRINGTYPE_AITYPE,uVar5,(char **)&local_res10);
+      uVar5 = uVar5 + 1;
+    } while (bVar3);
   }
-  local_48 = Scr_InitStringSet(psVar8);
-  local_50 = param_2;
+  local_48 = Scr_InitStringSet(scrContext);
+  local_50 = functions;
   Path_CallFunctionForNodes(GScr_LoadScriptsForPathNode,&local_50);
-  Scr_ShutdownStringSet(psVar8,local_48);
-  GScrSP_LoadScripts_entry_c(param_4,param_1);
-  uVar11 = 0;
-  if (param_4->count != 0) {
-    pcVar9 = param_4->entries[0].scriptfile;
+  Scr_ShutdownStringSet(scrContext,local_48);
+  GScrSP_LoadScripts_entry_c(loadscripts,mapname);
+  uVar9 = 0;
+  if (loadscripts->count != 0) {
+    pcVar7 = loadscripts->entries[0].scriptfile;
     do {
-      iVar1 = *(int *)(pcVar9 + 0x88);
-      pcVar3 = *(char **)(pcVar9 + 0x80);
-      bVar5 = G_MainSP_ShouldLoadScripts();
-      if (bVar5) {
-        if (param_2->maxSize <= param_2->count) {
+      iVar1 = *(int *)(pcVar7 + 0x88);
+      name = *(char **)(pcVar7 + 0x80);
+      bVar4 = G_MainSP_ShouldLoadScripts();
+      if (bVar4) {
+        if (functions->maxSize <= functions->count) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c470);
         }
-        uVar6 = Scr_LoadScript(psVar8,pcVar9);
-        if (uVar6 == 0) {
-          param_2->address[param_2->count] = 0;
-          param_2->count = param_2->count + 1;
+        uVar5 = Scr_LoadScript(scrContext,pcVar7);
+        if (uVar5 == 0) {
+          functions->address[functions->count] = 0;
+          functions->count = functions->count + 1;
           Com_Printf(0xf,"Could not find script \'%s\'\n");
         }
         else {
-          iVar7 = Scr_GetFunctionHandle(psVar8,pcVar9,pcVar3);
-          param_2->address[param_2->count] = iVar7;
-          param_2->count = param_2->count + 1;
-          if ((iVar7 == 0) && (iVar1 != 0)) {
-            if (pcVar9 == (char *)0x0) {
+          iVar6 = Scr_GetFunctionHandle(scrContext,pcVar7,name);
+          functions->address[functions->count] = iVar6;
+          functions->count = functions->count + 1;
+          if ((iVar6 == 0) && (iVar1 != 0)) {
+            if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_export.h",0x127,
                                  ASSERT_TYPE_ASSERT,"(scriptfile)","%s");
             }
-            if (pcVar3 == (char *)0x0) {
+            if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_export.h",0x128,
                                  ASSERT_TYPE_ASSERT,"(label)","%s");
@@ -244,17 +246,17 @@ GScrSP_LoadScripts(char *param_1,ScriptFunctions *param_2,int param_3,EntryLoadS
           }
         }
       }
-      bVar5 = Sys_IsMainThread();
-      if (bVar5) {
+      bVar4 = Sys_IsMainThread();
+      if (bVar4) {
         Sys_LoadingProcessEvents();
       }
-      uVar11 = uVar11 + 1;
-      pcVar9 = pcVar9 + 0xa0;
-    } while (uVar11 < (ulonglong)(longlong)param_4->count);
+      uVar9 = uVar9 + 1;
+      pcVar7 = pcVar7 + 0xa0;
+    } while (uVar9 < (ulonglong)(longlong)loadscripts->count);
   }
-  bVar5 = Com_GameMode_SupportsFeature(WEAPON_PROJECTILE_SCRIPT_SPEED);
-  if (!bVar5) {
-    Scr_PostCompileScripts(psVar8);
+  bVar4 = Com_GameMode_SupportsFeature(WEAPON_PROJECTILE_SCRIPT_SPEED);
+  if (!bVar4) {
+    Scr_PostCompileScripts(scrContext);
     ProfLoad_End();
     return;
   }

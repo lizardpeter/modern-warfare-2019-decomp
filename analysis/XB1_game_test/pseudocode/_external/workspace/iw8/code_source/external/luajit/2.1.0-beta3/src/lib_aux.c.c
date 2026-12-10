@@ -2,31 +2,31 @@
 
 // 1437F9600  luaL_fileresult  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:32)
 
-int __cdecl luaL_fileresult(lua_State *param_1,int param_2,char *param_3)
+int __cdecl luaL_fileresult(lua_State *L,int stat,char *fname)
 
 {
   int iVar1;
   TValue *pTVar2;
   int *piVar3;
   
-  if (param_2 != 0) {
-    param_1->top->u64 = 0xfffeffffffffffff;
-    param_1->top = param_1->top + 1;
+  if (stat != 0) {
+    L->top->u64 = 0xfffeffffffffffff;
+    L->top = L->top + 1;
     return 1;
   }
   piVar3 = _errno();
   iVar1 = *piVar3;
-  param_1->top->u64 = 0xffffffffffffffff;
-  param_1->top = param_1->top + 1;
+  L->top->u64 = 0xffffffffffffffff;
+  L->top = L->top + 1;
   strerror(iVar1);
-  if (param_3 == (char *)0x0) {
-    lua_pushfstring(param_1,"%s");
+  if (fname == (char *)0x0) {
+    lua_pushfstring(L,"%s");
   }
   else {
-    lua_pushfstring(param_1,"%s: %s");
+    lua_pushfstring(L,"%s: %s");
   }
-  pTVar2 = param_1->top;
-  param_1->top = pTVar2 + 1;
+  pTVar2 = L->top;
+  L->top = pTVar2 + 1;
   pTVar2->n = (double)iVar1;
   return 3;
 }
@@ -34,80 +34,80 @@ int __cdecl luaL_fileresult(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F96C0  luaL_execresult  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:50)
 
-int __cdecl luaL_execresult(lua_State *param_1,int param_2)
+int __cdecl luaL_execresult(lua_State *L,int stat)
 
 {
   TValue *pTVar1;
   int *piVar2;
   
-  if (param_2 == -1) {
+  if (stat == -1) {
     piVar2 = _errno();
-    param_2 = *piVar2;
-    param_1->top->u64 = 0xffffffffffffffff;
-    param_1->top = param_1->top + 1;
-    strerror(param_2);
-    lua_pushfstring(param_1,"%s");
+    stat = *piVar2;
+    L->top->u64 = 0xffffffffffffffff;
+    L->top = L->top + 1;
+    strerror(stat);
+    lua_pushfstring(L,"%s");
   }
   else {
-    if (param_2 == 0) {
-      param_1->top->u64 = 0xfffeffffffffffff;
-      param_1->top = param_1->top + 1;
+    if (stat == 0) {
+      L->top->u64 = 0xfffeffffffffffff;
+      L->top = L->top + 1;
     }
     else {
-      param_1->top->u64 = 0xffffffffffffffff;
-      param_1->top = param_1->top + 1;
+      L->top->u64 = 0xffffffffffffffff;
+      L->top = L->top + 1;
     }
-    lua_pushlstring(param_1,"exit",4);
+    lua_pushlstring(L,"exit",4);
   }
-  pTVar1 = param_1->top;
-  param_1->top = pTVar1 + 1;
-  pTVar1->n = (double)param_2;
+  pTVar1 = L->top;
+  L->top = pTVar1 + 1;
+  pTVar1->n = (double)stat;
   return 3;
 }
 
 
 // 1437F94C0  luaL_findtable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:83)
 
-char * __cdecl luaL_findtable(lua_State *param_1,int param_2,char *param_3,int param_4)
+char * __cdecl luaL_findtable(lua_State *L,int idx,char *fname,int szhint)
 
 {
   int iVar1;
   char *pcVar2;
   longlong lVar3;
   
-  lua_pushvalue(param_1,param_2);
+  lua_pushvalue(L,idx);
   do {
-    pcVar2 = strchr(param_3,0x2e);
+    pcVar2 = strchr(fname,0x2e);
     if (pcVar2 == (char *)0x0) {
       lVar3 = -1;
       do {
         lVar3 = lVar3 + 1;
-      } while (param_3[lVar3] != '\0');
-      pcVar2 = param_3 + lVar3;
+      } while (fname[lVar3] != '\0');
+      pcVar2 = fname + lVar3;
     }
-    lua_pushlstring(param_1,param_3,(longlong)pcVar2 - (longlong)param_3);
-    lua_rawget(param_1,-2);
-    iVar1 = lua_type(param_1,-1);
+    lua_pushlstring(L,fname,(longlong)pcVar2 - (longlong)fname);
+    lua_rawget(L,-2);
+    iVar1 = lua_type(L,-1);
     if (iVar1 == 0) {
-      lua_settop(param_1,-2);
-      iVar1 = param_4;
+      lua_settop(L,-2);
+      iVar1 = szhint;
       if (*pcVar2 == '.') {
         iVar1 = 1;
       }
-      lua_createtable(param_1,0,iVar1);
-      lua_pushlstring(param_1,param_3,(longlong)pcVar2 - (longlong)param_3);
-      lua_pushvalue(param_1,-2);
-      lua_settable(param_1,-4);
+      lua_createtable(L,0,iVar1);
+      lua_pushlstring(L,fname,(longlong)pcVar2 - (longlong)fname);
+      lua_pushvalue(L,-2);
+      lua_settable(L,-4);
     }
     else {
-      iVar1 = lua_type(param_1,-1);
+      iVar1 = lua_type(L,-1);
       if (iVar1 != 5) {
-        lua_settop(param_1,-3);
-        return param_3;
+        lua_settop(L,-3);
+        return fname;
       }
     }
-    lua_remove(param_1,-2);
-    param_3 = pcVar2 + 1;
+    lua_remove(L,-2);
+    fname = pcVar2 + 1;
   } while (*pcVar2 == '.');
   return (char *)0x0;
 }
@@ -115,125 +115,125 @@ char * __cdecl luaL_findtable(lua_State *param_1,int param_2,char *param_3,int p
 
 // 1437F9840  luaL_pushmodule  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:115)
 
-void __cdecl luaL_pushmodule(lua_State *param_1,char *param_2,int param_3)
+void __cdecl luaL_pushmodule(lua_State *L,char *modname,int sizehint)
 
 {
   int iVar1;
   char *pcVar2;
   
-  luaL_findtable(param_1,-10000,"_LOADED",0x10);
-  lua_getfield(param_1,-1,param_2);
-  iVar1 = lua_type(param_1,-1);
+  luaL_findtable(L,-10000,"_LOADED",0x10);
+  lua_getfield(L,-1,modname);
+  iVar1 = lua_type(L,-1);
   if (iVar1 != 5) {
-    lua_settop(param_1,-2);
-    pcVar2 = luaL_findtable(param_1,-0x2712,param_2,param_3);
+    lua_settop(L,-2);
+    pcVar2 = luaL_findtable(L,-0x2712,modname,sizehint);
     if (pcVar2 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
-      lj_err_callerv(param_1,LJ_ERR_BADMODN);
+      lj_err_callerv(L,LJ_ERR_BADMODN);
     }
-    lua_pushvalue(param_1,-1);
-    lua_setfield(param_1,-3,param_2);
+    lua_pushvalue(L,-1);
+    lua_setfield(L,-3,modname);
   }
-  lua_remove(param_1,-2);
+  lua_remove(L,-2);
   return;
 }
 
 
 // 1437F8CC0  luaL_openlib  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:130)
 
-void __cdecl luaL_openlib(lua_State *param_1,char *param_2,luaL_Reg *param_3,int param_4)
+void __cdecl luaL_openlib(lua_State *L,char *libname,luaL_Reg *l,int nup)
 
 {
   int iVar1;
   long64 lVar2;
   luaL_Reg *plVar3;
   char *pcVar4;
-  int iVar5;
-  ulonglong uVar6;
+  int szhint;
+  ulonglong uVar5;
   
-  param_1->top->u64 = 0x41d56a8cddc00000;
-  param_1->top = param_1->top + 1;
-  lVar2 = lua_tointeger(param_1,-1);
+  L->top->u64 = 0x41d56a8cddc00000;
+  L->top = L->top + 1;
+  lVar2 = lua_tointeger(L,-1);
   if (lVar2 != 0x55aa3377) {
                     /* WARNING: Subroutine does not return */
-    lj_err_caller(param_1,LJ_ERR_BADFPU);
+    lj_err_caller(L,LJ_ERR_BADFPU);
   }
-  param_1->top = param_1->top + -1;
-  if (param_2 != (char *)0x0) {
-    iVar5 = 0;
-    for (plVar3 = param_3; (plVar3 != (luaL_Reg *)0x0 && (plVar3->name != (char *)0x0));
+  L->top = L->top + -1;
+  if (libname != (char *)0x0) {
+    szhint = 0;
+    for (plVar3 = l; (plVar3 != (luaL_Reg *)0x0 && (plVar3->name != (char *)0x0));
         plVar3 = plVar3 + 1) {
-      iVar5 = iVar5 + 1;
+      szhint = szhint + 1;
     }
-    luaL_findtable(param_1,-10000,"_LOADED",0x10);
-    lua_getfield(param_1,-1,param_2);
-    iVar1 = lua_type(param_1,-1);
+    luaL_findtable(L,-10000,"_LOADED",0x10);
+    lua_getfield(L,-1,libname);
+    iVar1 = lua_type(L,-1);
     if (iVar1 != 5) {
-      lua_settop(param_1,-2);
-      pcVar4 = luaL_findtable(param_1,-0x2712,param_2,iVar5);
+      lua_settop(L,-2);
+      pcVar4 = luaL_findtable(L,-0x2712,libname,szhint);
       if (pcVar4 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
-        lj_err_callerv(param_1,LJ_ERR_BADMODN);
+        lj_err_callerv(L,LJ_ERR_BADMODN);
       }
-      lua_pushvalue(param_1,-1);
-      lua_setfield(param_1,-3,param_2);
+      lua_pushvalue(L,-1);
+      lua_setfield(L,-3,libname);
     }
-    lua_remove(param_1,-2);
-    lua_insert(param_1,~param_4);
+    lua_remove(L,-2);
+    lua_insert(L,~nup);
   }
-  if ((param_3 != (luaL_Reg *)0x0) &&
-     (luaL_checkstack(param_1,param_4,"too many upvalues"), param_3->name != (char *)0x0)) {
+  if ((l != (luaL_Reg *)0x0) && (luaL_checkstack(L,nup,"too many upvalues"), l->name != (char *)0x0)
+     ) {
     do {
-      if (0 < param_4) {
-        uVar6 = (ulonglong)(uint)param_4;
+      if (0 < nup) {
+        uVar5 = (ulonglong)(uint)nup;
         do {
-          lua_pushvalue(param_1,-param_4);
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+          lua_pushvalue(L,-nup);
+          uVar5 = uVar5 - 1;
+        } while (uVar5 != 0);
       }
-      lua_pushcclosure(param_1,param_3->func,param_4);
-      lua_setfield(param_1,-2 - param_4,param_3->name);
-      param_3 = param_3 + 1;
-    } while (param_3->name != (char *)0x0);
+      lua_pushcclosure(L,l->func,nup);
+      lua_setfield(L,-2 - nup,l->name);
+      l = l + 1;
+    } while (l->name != (char *)0x0);
   }
-  lua_settop(param_1,~param_4);
+  lua_settop(L,~nup);
   return;
 }
 
 
 // 1437F8EA0  luaL_register  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:144)
 
-void __cdecl luaL_register(lua_State *param_1,char *param_2,luaL_Reg *param_3)
+void __cdecl luaL_register(lua_State *L,char *libname,luaL_Reg *l)
 
 {
-  luaL_openlib(param_1,param_2,param_3,0);
+  luaL_openlib(L,libname,l,0);
   return;
 }
 
 
 // 1437F9780  luaL_setfuncs  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:149)
 
-void __cdecl luaL_setfuncs(lua_State *param_1,luaL_Reg *param_2,int param_3)
+void __cdecl luaL_setfuncs(lua_State *L,luaL_Reg *l,int nup)
 
 {
   ulonglong uVar1;
   
-  luaL_checkstack(param_1,param_3,"too many upvalues");
-  if (param_2->name != (char *)0x0) {
+  luaL_checkstack(L,nup,"too many upvalues");
+  if (l->name != (char *)0x0) {
     do {
-      if (0 < param_3) {
-        uVar1 = (ulonglong)(uint)param_3;
+      if (0 < nup) {
+        uVar1 = (ulonglong)(uint)nup;
         do {
-          lua_pushvalue(param_1,-param_3);
+          lua_pushvalue(L,-nup);
           uVar1 = uVar1 - 1;
         } while (uVar1 != 0);
       }
-      lua_pushcclosure(param_1,param_2->func,param_3);
-      lua_setfield(param_1,-2 - param_3,param_2->name);
-      param_2 = param_2 + 1;
-    } while (param_2->name != (char *)0x0);
+      lua_pushcclosure(L,l->func,nup);
+      lua_setfield(L,-2 - nup,l->name);
+      l = l + 1;
+    } while (l->name != (char *)0x0);
   }
-  lua_settop(param_1,~param_3);
+  lua_settop(L,~nup);
   return;
 }
 
@@ -243,7 +243,7 @@ void __cdecl luaL_setfuncs(lua_State *param_1,luaL_Reg *param_2,int param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *param_4)
+char * __cdecl luaL_gsub(lua_State *L,char *s,char *p,char *r)
 
 {
   char cVar1;
@@ -269,15 +269,15 @@ char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *pa
   lVar7 = -1;
   do {
     lVar7 = lVar7 + 1;
-  } while (param_3[lVar7] != '\0');
+  } while (p[lVar7] != '\0');
   local_268 = local_250;
   local_260 = 0;
-  local_280 = param_3;
-  local_278 = param_1;
-  local_258 = param_1;
-  local_288 = strstr(param_2,param_3);
+  local_280 = p;
+  local_278 = L;
+  local_258 = L;
+  local_288 = strstr(s,p);
   while (local_288 != (char *)0x0) {
-    lVar8 = (longlong)local_288 - (longlong)param_2;
+    lVar8 = (longlong)local_288 - (longlong)s;
     while (lVar8 != 0) {
       lVar8 = lVar8 + -1;
       if ((local_50 <= local_268) && (local_268 + (-0x18 - (longlong)&local_268) != (char *)0x0)) {
@@ -298,16 +298,16 @@ char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *pa
           local_260 = local_260 + (1 - uVar6);
         }
       }
-      cVar1 = *param_2;
-      param_2 = param_2 + 1;
+      cVar1 = *s;
+      s = s + 1;
       *local_268 = cVar1;
       local_268 = local_268 + 1;
     }
     lVar8 = -1;
     do {
       lVar8 = lVar8 + 1;
-      pcVar5 = param_4;
-    } while (param_4[lVar8] != '\0');
+      pcVar5 = r;
+    } while (r[lVar8] != '\0');
     while (lVar8 != 0) {
       lVar8 = lVar8 + -1;
       if ((local_50 <= local_268) && (local_268 + (-0x18 - (longlong)&local_268) != (char *)0x0)) {
@@ -332,13 +332,13 @@ char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *pa
       local_268 = local_268 + 1;
       pcVar5 = pcVar5 + 1;
     }
-    param_2 = local_288 + lVar7;
-    local_288 = strstr(param_2,local_280);
+    s = local_288 + lVar7;
+    local_288 = strstr(s,local_280);
   }
   lVar7 = -1;
   do {
     lVar7 = lVar7 + 1;
-  } while (param_2[lVar7] != '\0');
+  } while (s[lVar7] != '\0');
   local_288 = (char *)0x0;
   do {
     if (lVar7 == 0) {
@@ -371,8 +371,8 @@ char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *pa
         local_260 = local_260 + (1 - uVar6);
       }
     }
-    cVar1 = *param_2;
-    param_2 = param_2 + 1;
+    cVar1 = *s;
+    s = s + 1;
     *local_268 = cVar1;
     local_268 = local_268 + 1;
   } while( true );
@@ -381,26 +381,26 @@ char * __cdecl luaL_gsub(lua_State *param_1,char *param_2,char *param_3,char *pa
 
 // 1437FA000  adjuststack  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:195)
 
-void __cdecl adjuststack(luaL_Buffer *param_1)
+void __cdecl adjuststack(luaL_Buffer *B)
 
 {
-  lua_State *plVar1;
+  lua_State *L;
+  ulong64 uVar1;
   ulong64 uVar2;
-  ulong64 uVar3;
-  uint uVar4;
+  uint n;
   
-  if (1 < param_1->lvl) {
-    plVar1 = param_1->L;
-    uVar4 = 1;
-    uVar2 = lua_objlen(plVar1,-1);
+  if (1 < B->lvl) {
+    L = B->L;
+    n = 1;
+    uVar1 = lua_objlen(L,-1);
     do {
-      uVar3 = lua_objlen(plVar1,~uVar4);
-      if (((int)((param_1->lvl - uVar4) + 1) < 10) && (uVar2 <= uVar3)) break;
-      uVar2 = uVar2 + uVar3;
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < param_1->lvl);
-    lua_concat(plVar1,uVar4);
-    param_1->lvl = param_1->lvl + (1 - uVar4);
+      uVar2 = lua_objlen(L,~n);
+      if (((int)((B->lvl - n) + 1) < 10) && (uVar1 <= uVar2)) break;
+      uVar1 = uVar1 + uVar2;
+      n = n + 1;
+    } while ((int)n < B->lvl);
+    lua_concat(L,n);
+    B->lvl = B->lvl + (1 - n);
   }
   return;
 }
@@ -408,50 +408,49 @@ void __cdecl adjuststack(luaL_Buffer *param_1)
 
 // 1437F9940  luaL_prepbuffer  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:213)
 
-char * __cdecl luaL_prepbuffer(luaL_Buffer *param_1)
+char * __cdecl luaL_prepbuffer(luaL_Buffer *B)
 
 {
-  char *pcVar1;
+  char *str;
   
-  pcVar1 = param_1->buffer;
-  if (param_1->p + (-0x18 - (longlong)param_1) != (char *)0x0) {
-    lua_pushlstring(param_1->L,pcVar1,(ulong64)(param_1->p + (-0x18 - (longlong)param_1)));
-    param_1->lvl = param_1->lvl + 1;
-    param_1->p = pcVar1;
-    adjuststack(param_1);
+  str = B->buffer;
+  if (B->p + (-0x18 - (longlong)B) != (char *)0x0) {
+    lua_pushlstring(B->L,str,(ulong64)(B->p + (-0x18 - (longlong)B)));
+    B->lvl = B->lvl + 1;
+    B->p = str;
+    adjuststack(B);
   }
-  return pcVar1;
+  return str;
 }
 
 
 // 1437F99A0  luaL_addlstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:220)
 
-void __cdecl luaL_addlstring(luaL_Buffer *param_1,char *param_2,ulong64 param_3)
+void __cdecl luaL_addlstring(luaL_Buffer *B,char *s,ulong64 l)
 
 {
   char cVar1;
   luaL_Buffer *plVar2;
-  char *pcVar3;
+  char *len;
   
-  if (param_3 != 0) {
-    plVar2 = (luaL_Buffer *)param_1->p;
+  if (l != 0) {
+    plVar2 = (luaL_Buffer *)B->p;
     do {
-      param_3 = param_3 - 1;
-      if ((param_1 + 1 <= plVar2) &&
-         (pcVar3 = (char *)((longlong)plVar2 + (-0x18 - (longlong)param_1)), pcVar3 != (char *)0x0))
-      {
-        lua_pushlstring(param_1->L,param_1->buffer,(ulong64)pcVar3);
-        param_1->lvl = param_1->lvl + 1;
-        param_1->p = param_1->buffer;
-        adjuststack(param_1);
-        plVar2 = (luaL_Buffer *)param_1->p;
+      l = l - 1;
+      if ((B + 1 <= plVar2) &&
+         (len = (char *)((longlong)plVar2 + (-0x18 - (longlong)B)), len != (char *)0x0)) {
+        lua_pushlstring(B->L,B->buffer,(ulong64)len);
+        B->lvl = B->lvl + 1;
+        B->p = B->buffer;
+        adjuststack(B);
+        plVar2 = (luaL_Buffer *)B->p;
       }
-      cVar1 = *param_2;
-      param_2 = param_2 + 1;
+      cVar1 = *s;
+      s = s + 1;
       *(char *)&plVar2->p = cVar1;
-      param_1->p = param_1->p + 1;
-      plVar2 = (luaL_Buffer *)param_1->p;
-    } while (param_3 != 0);
+      B->p = B->p + 1;
+      plVar2 = (luaL_Buffer *)B->p;
+    } while (l != 0);
   }
   return;
 }
@@ -459,136 +458,136 @@ void __cdecl luaL_addlstring(luaL_Buffer *param_1,char *param_2,ulong64 param_3)
 
 // 1437F9A40  luaL_addstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:226)
 
-void __cdecl luaL_addstring(luaL_Buffer *param_1,char *param_2)
+void __cdecl luaL_addstring(luaL_Buffer *B,char *s)
 
 {
-  ulong64 uVar1;
+  ulong64 l;
   
-  uVar1 = 0xffffffffffffffff;
+  l = 0xffffffffffffffff;
   do {
-    uVar1 = uVar1 + 1;
-  } while (param_2[uVar1] != '\0');
-  luaL_addlstring(param_1,param_2,uVar1);
+    l = l + 1;
+  } while (s[l] != '\0');
+  luaL_addlstring(B,s,l);
   return;
 }
 
 
 // 1437F9B20  luaL_pushresult  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:231)
 
-void __cdecl luaL_pushresult(luaL_Buffer *param_1)
+void __cdecl luaL_pushresult(luaL_Buffer *B)
 
 {
-  int iVar1;
+  int n;
   
-  if (param_1->p + (-0x18 - (longlong)param_1) == (char *)0x0) {
-    iVar1 = param_1->lvl;
+  if (B->p + (-0x18 - (longlong)B) == (char *)0x0) {
+    n = B->lvl;
   }
   else {
-    lua_pushlstring(param_1->L,param_1->buffer,(ulong64)(param_1->p + (-0x18 - (longlong)param_1)));
-    param_1->lvl = param_1->lvl + 1;
-    iVar1 = param_1->lvl;
-    param_1->p = param_1->buffer;
+    lua_pushlstring(B->L,B->buffer,(ulong64)(B->p + (-0x18 - (longlong)B)));
+    B->lvl = B->lvl + 1;
+    n = B->lvl;
+    B->p = B->buffer;
   }
-  lua_concat(param_1->L,iVar1);
-  param_1->lvl = 1;
+  lua_concat(B->L,n);
+  B->lvl = 1;
   return;
 }
 
 
 // 1437F9A60  luaL_addvalue  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:238)
 
-void __cdecl luaL_addvalue(luaL_Buffer *param_1)
+void __cdecl luaL_addvalue(luaL_Buffer *B)
 
 {
-  lua_State *plVar1;
+  lua_State *L;
   char *_Dst;
   char *_Src;
   ulonglong local_res8;
   
-  plVar1 = param_1->L;
-  _Src = lua_tolstring(plVar1,-1,&local_res8);
-  _Dst = param_1->p;
-  if (local_res8 <= (ulonglong)((longlong)param_1 + (0x218 - (longlong)_Dst))) {
+  L = B->L;
+  _Src = lua_tolstring(L,-1,&local_res8);
+  _Dst = B->p;
+  if (local_res8 <= (ulonglong)((longlong)B + (0x218 - (longlong)_Dst))) {
     memcpy(_Dst,_Src,local_res8);
-    param_1->p = param_1->p + local_res8;
-    lua_settop(plVar1,-2);
+    B->p = B->p + local_res8;
+    lua_settop(L,-2);
     return;
   }
-  if (_Dst + (-0x18 - (longlong)param_1) != (char *)0x0) {
-    lua_pushlstring(param_1->L,param_1->buffer,(ulong64)(_Dst + (-0x18 - (longlong)param_1)));
-    param_1->lvl = param_1->lvl + 1;
-    param_1->p = param_1->buffer;
-    lua_insert(plVar1,-2);
+  if (_Dst + (-0x18 - (longlong)B) != (char *)0x0) {
+    lua_pushlstring(B->L,B->buffer,(ulong64)(_Dst + (-0x18 - (longlong)B)));
+    B->lvl = B->lvl + 1;
+    B->p = B->buffer;
+    lua_insert(L,-2);
   }
-  param_1->lvl = param_1->lvl + 1;
-  adjuststack(param_1);
+  B->lvl = B->lvl + 1;
+  adjuststack(B);
   return;
 }
 
 
 // 1437F9920  luaL_buffinit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:255)
 
-void __cdecl luaL_buffinit(lua_State *param_1,luaL_Buffer *param_2)
+void __cdecl luaL_buffinit(lua_State *L,luaL_Buffer *B)
 
 {
-  param_2->L = param_1;
-  param_2->p = param_2->buffer;
-  param_2->lvl = 0;
+  B->L = L;
+  B->p = B->buffer;
+  B->lvl = 0;
   return;
 }
 
 
 // 1437F8EC0  luaL_ref  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:270)
 
-int __cdecl luaL_ref(lua_State *param_1,int param_2)
+int __cdecl luaL_ref(lua_State *L,int t)
 
 {
   int iVar1;
   long64 lVar2;
   ulong64 uVar3;
   
-  if (param_2 + 9999U < 10000) {
-    iVar1 = lua_gettop(param_1);
-    param_2 = param_2 + 1 + iVar1;
+  if (t + 9999U < 10000) {
+    iVar1 = lua_gettop(L);
+    t = t + 1 + iVar1;
   }
-  iVar1 = lua_type(param_1,-1);
+  iVar1 = lua_type(L,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
+    lua_settop(L,-2);
     return -1;
   }
-  lua_rawgeti(param_1,param_2,0);
-  lVar2 = lua_tointeger(param_1,-1);
+  lua_rawgeti(L,t,0);
+  lVar2 = lua_tointeger(L,-1);
   iVar1 = (int)lVar2;
-  lua_settop(param_1,-2);
+  lua_settop(L,-2);
   if (iVar1 == 0) {
-    uVar3 = lua_objlen(param_1,param_2);
+    uVar3 = lua_objlen(L,t);
     iVar1 = (int)uVar3 + 1;
   }
   else {
-    lua_rawgeti(param_1,param_2,iVar1);
-    lua_rawseti(param_1,param_2,0);
+    lua_rawgeti(L,t,iVar1);
+    lua_rawseti(L,t,0);
   }
-  lua_rawseti(param_1,param_2,iVar1);
+  lua_rawseti(L,t,iVar1);
   return iVar1;
 }
 
 
 // 1437F8FA0  luaL_unref  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:292)
 
-void __cdecl luaL_unref(lua_State *param_1,int param_2,int param_3)
+void __cdecl luaL_unref(lua_State *L,int t,int ref)
 
 {
   int iVar1;
   
-  if (-1 < param_3) {
-    if (param_2 + 9999U < 10000) {
-      iVar1 = lua_gettop(param_1);
-      param_2 = param_2 + 1 + iVar1;
+  if (-1 < ref) {
+    if (t + 9999U < 10000) {
+      iVar1 = lua_gettop(L);
+      t = t + 1 + iVar1;
     }
-    lua_rawgeti(param_1,param_2,0);
-    lua_rawseti(param_1,param_2,param_3);
-    lua_pushinteger(param_1,(longlong)param_3);
-    lua_rawseti(param_1,param_2,0);
+    lua_rawgeti(L,t,0);
+    lua_rawseti(L,t,ref);
+    lua_pushinteger(L,(longlong)ref);
+    lua_rawseti(L,t,0);
   }
   return;
 }
@@ -596,14 +595,14 @@ void __cdecl luaL_unref(lua_State *param_1,int param_2,int param_3)
 
 // 1437F9B80  panic  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_aux.c:305)
 
-int __cdecl panic(lua_State *param_1)
+int __cdecl panic(lua_State *L)
 
 {
   char *pcVar1;
   FILE *pFVar2;
   char *_Str;
   
-  pcVar1 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+  pcVar1 = lua_tolstring(L,-1,(ulong64 *)0x0);
   pFVar2 = (FILE *)__acrt_iob_func(2);
   fputs("PANIC: unprotected error in call to Lua API (",pFVar2);
   pFVar2 = (FILE *)__acrt_iob_func(2);
@@ -627,17 +626,17 @@ int __cdecl panic(lua_State *param_1)
 lua_State * __cdecl luaL_newstate(void)
 
 {
-  void *pvVar1;
-  lua_State *plVar2;
+  void *ud;
+  lua_State *plVar1;
   
-  pvVar1 = lj_alloc_create();
-  if (pvVar1 == (void *)0x0) {
+  ud = lj_alloc_create();
+  if (ud == (void *)0x0) {
     return (lua_State *)0x0;
   }
-  plVar2 = lua_newstate(lj_alloc_f,pvVar1);
-  if (plVar2 != (lua_State *)0x0) {
-    *(code **)((plVar2->glref).ptr64 + 0x158) = panic;
+  plVar1 = lua_newstate(lj_alloc_f,ud);
+  if (plVar1 != (lua_State *)0x0) {
+    *(code **)((plVar1->glref).ptr64 + 0x158) = panic;
   }
-  return plVar2;
+  return plVar1;
 }
 

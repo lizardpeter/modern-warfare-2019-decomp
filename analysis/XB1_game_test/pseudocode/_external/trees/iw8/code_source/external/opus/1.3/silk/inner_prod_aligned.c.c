@@ -2,7 +2,7 @@
 
 // 14352AC60  silk_inner_prod_aligned_scale  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inner_prod_aligned.c:40)
 
-int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int param_3,int param_4)
+int __cdecl silk_inner_prod_aligned_scale(short *inVec1,short *inVec2,int scale,int len)
 
 {
   undefined1 auVar1 [16];
@@ -34,12 +34,12 @@ int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int para
   ulonglong uVar12;
   
   uVar9 = 0;
-  lVar10 = (longlong)param_4;
-  bVar3 = (byte)param_3;
+  lVar10 = (longlong)len;
+  bVar3 = (byte)scale;
   uVar15 = 0;
   uVar11 = uVar15;
   iVar16 = 0;
-  if ((0 < param_4) && (iVar16 = 0, 7 < (uint)param_4)) {
+  if ((0 < len) && (iVar16 = 0, 7 < (uint)len)) {
     iVar16 = 0;
     iVar21 = 0;
     iVar22 = 0;
@@ -48,25 +48,24 @@ int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int para
     iVar25 = 0;
     iVar26 = 0;
     iVar27 = 0;
-    uVar7 = param_4 & 0x80000007;
+    uVar7 = len & 0x80000007;
     if ((int)uVar7 < 0) {
       uVar7 = (uVar7 - 1 | 0xfffffff8) + 1;
     }
-    puVar5 = (ulonglong *)(param_1 + 4);
+    puVar5 = (ulonglong *)(inVec1 + 4);
     uVar8 = uVar9;
     uVar12 = uVar9;
     do {
       auVar18._8_8_ = 0;
-      auVar18._0_8_ =
-           *(ulonglong *)(((longlong)param_2 - (longlong)param_1) + -8 + (longlong)puVar5);
+      auVar18._0_8_ = *(ulonglong *)(((longlong)inVec2 - (longlong)inVec1) + -8 + (longlong)puVar5);
       auVar18 = vpmovsxwd_avx(auVar18);
       auVar19._8_8_ = 0;
       auVar19._0_8_ = puVar5[-1];
       auVar17 = vpmovsxwd_avx(auVar19);
       auVar18 = vpmulld_avx(auVar17,auVar18);
-      auVar19 = vpsrad_avx(auVar18,ZEXT416((uint)param_3));
+      auVar19 = vpsrad_avx(auVar18,ZEXT416((uint)scale));
       auVar17._8_8_ = 0;
-      auVar17._0_8_ = *(ulonglong *)(((longlong)param_2 - (longlong)param_1) + (longlong)puVar5);
+      auVar17._0_8_ = *(ulonglong *)(((longlong)inVec2 - (longlong)inVec1) + (longlong)puVar5);
       auVar18 = vpmovsxwd_avx(auVar17);
       auVar20._8_8_ = 0;
       auVar20._0_8_ = *puVar5;
@@ -80,12 +79,12 @@ int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int para
       uVar12 = (ulonglong)uVar11;
       puVar5 = puVar5 + 2;
       uVar8 = uVar8 + 8;
-      auVar18 = vpsrad_avx(auVar18,ZEXT416((uint)param_3));
+      auVar18 = vpsrad_avx(auVar18,ZEXT416((uint)scale));
       iVar24 = auVar18._0_4_ + iVar24;
       iVar25 = auVar18._4_4_ + iVar25;
       iVar26 = auVar18._8_4_ + iVar26;
       iVar27 = auVar18._12_4_ + iVar27;
-    } while ((longlong)uVar8 < (longlong)(int)(param_4 - uVar7));
+    } while ((longlong)uVar8 < (longlong)(int)(len - uVar7));
     auVar1._0_4_ = iVar24 + iVar16;
     auVar1._4_4_ = iVar25 + iVar21;
     auVar1._8_4_ = iVar26 + iVar22;
@@ -105,15 +104,15 @@ int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int para
       lVar4 = lVar14 + 1;
       lVar13 = ((lVar10 - lVar14) - 2U >> 1) + 1;
       lVar14 = lVar14 + lVar13 * 2;
-      psVar6 = param_2 + lVar4;
+      psVar6 = inVec2 + lVar4;
       uVar8 = uVar9;
       do {
         uVar15 = (int)uVar8 +
-                 ((int)*(short *)((longlong)param_1 + (-2 - (longlong)param_2) + (longlong)psVar6) *
+                 ((int)*(short *)((longlong)inVec1 + (-2 - (longlong)inVec2) + (longlong)psVar6) *
                   (int)psVar6[-1] >> (bVar3 & 0x1f));
         uVar8 = (ulonglong)uVar15;
         uVar11 = (int)uVar9 +
-                 ((int)*(short *)((longlong)param_1 + (-4 - (longlong)param_2) +
+                 ((int)*(short *)((longlong)inVec1 + (-4 - (longlong)inVec2) +
                                  (longlong)(psVar6 + 2)) * (int)*psVar6 >> (bVar3 & 0x1f));
         uVar9 = (ulonglong)uVar11;
         lVar13 = lVar13 + -1;
@@ -121,7 +120,7 @@ int __cdecl silk_inner_prod_aligned_scale(short *param_1,short *param_2,int para
       } while (lVar13 != 0);
     }
     if (lVar14 < lVar10) {
-      iVar16 = iVar16 + ((int)param_1[lVar14] * (int)param_2[lVar14] >> (bVar3 & 0x1f));
+      iVar16 = iVar16 + ((int)inVec1[lVar14] * (int)inVec2[lVar14] >> (bVar3 & 0x1f));
     }
     iVar16 = uVar11 + uVar15 + iVar16;
   }

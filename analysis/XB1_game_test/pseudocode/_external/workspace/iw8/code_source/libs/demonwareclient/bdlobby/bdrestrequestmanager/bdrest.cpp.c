@@ -14,10 +14,10 @@ void __cdecl _dynamic_initializer_for__s_random__(void)
 // 1436AF9B0  debugSetFlags  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:57)
 // global g_debug_flags 1564c5a50 HighGlobal uint (4)
 
-void __cdecl bdREST::debugSetFlags(uint param_1)
+void __cdecl bdREST::debugSetFlags(uint flags)
 
 {
-  bdRESTInternal::g_debug_flags = param_1;
+  bdRESTInternal::g_debug_flags = flags;
   return;
 }
 
@@ -33,56 +33,56 @@ bdRandom * __cdecl bdREST::getRNG(void)
 
 // 1436AFA50  isStatusInformational  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:67)
 
-bool __cdecl bdREST::isStatusInformational(bdHTTPStatus param_1)
+bool __cdecl bdREST::isStatusInformational(bdHTTPStatus status)
 
 {
-  return param_1 - 100 < 100;
+  return status - 100 < 100;
 }
 
 
 // 1436AFA80  isStatusSuccess  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:72)
 
-bool __cdecl bdREST::isStatusSuccess(bdHTTPStatus param_1)
+bool __cdecl bdREST::isStatusSuccess(bdHTTPStatus status)
 
 {
-  return param_1 - BD_STATUS_OK < 100;
+  return status - BD_STATUS_OK < 100;
 }
 
 
 // 1436AFA60  isStatusRedirection  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:77)
 
-bool __cdecl bdREST::isStatusRedirection(bdHTTPStatus param_1)
+bool __cdecl bdREST::isStatusRedirection(bdHTTPStatus status)
 
 {
-  return param_1 - BD_STATUS_MULTIPLE_CHOICES < 100;
+  return status - BD_STATUS_MULTIPLE_CHOICES < 100;
 }
 
 
 // 1436AFA40  isStatusClientError  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:82)
 
-bool __cdecl bdREST::isStatusClientError(bdHTTPStatus param_1)
+bool __cdecl bdREST::isStatusClientError(bdHTTPStatus status)
 
 {
-  return param_1 - BD_STATUS_BAD_REQUEST < 100;
+  return status - BD_STATUS_BAD_REQUEST < 100;
 }
 
 
 // 1436AFA70  isStatusServerError  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:87)
 
-bool __cdecl bdREST::isStatusServerError(bdHTTPStatus param_1)
+bool __cdecl bdREST::isStatusServerError(bdHTTPStatus status)
 
 {
-  return param_1 - BD_STATUS_INTERNAL_SERVER_ERROR < 100;
+  return status - BD_STATUS_INTERNAL_SERVER_ERROR < 100;
 }
 
 
 // 1436AFC40  methodIsValid  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:92)
 
-bool __cdecl bdRESTInternal::methodIsValid(bdMethod param_1)
+bool __cdecl bdRESTInternal::methodIsValid(bdMethod method)
 
 {
-  if ((((param_1 != BD_GET) && (param_1 != BD_POST)) && (param_1 != BD_PUT)) &&
-     ((param_1 != BD_DELETE && (param_1 != BD_PATCH)))) {
+  if ((((method != BD_GET) && (method != BD_POST)) && (method != BD_PUT)) &&
+     ((method != BD_DELETE && (method != BD_PATCH)))) {
     return false;
   }
   return true;
@@ -93,10 +93,10 @@ bool __cdecl bdRESTInternal::methodIsValid(bdMethod param_1)
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __cdecl bdRESTInternal::mimeTypeIsValid(bdMimeType param_1)
+bool __cdecl bdRESTInternal::mimeTypeIsValid(bdMimeType accept)
 
 {
-  return param_1 - BD_MIME_JSON < 3;
+  return accept - BD_MIME_JSON < 3;
 }
 
 
@@ -104,14 +104,14 @@ bool __cdecl bdRESTInternal::mimeTypeIsValid(bdMimeType param_1)
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bdMimeType __cdecl bdRESTInternal::mimeTypeFromInteger(uint param_1)
+bdMimeType __cdecl bdRESTInternal::mimeTypeFromInteger(uint mimeTypeInteger)
 
 {
-  if (param_1 == 1) {
+  if (mimeTypeInteger == 1) {
     return BD_MIME_JSON;
   }
-  if (param_1 != 2) {
-    if (param_1 == 3) {
+  if (mimeTypeInteger != 2) {
+    if (mimeTypeInteger == 3) {
       return BD_MIME_PROTOBUF;
     }
     return BD_MIME_INVALID;
@@ -122,14 +122,14 @@ bdMimeType __cdecl bdRESTInternal::mimeTypeFromInteger(uint param_1)
 
 // 1436AF500  HTTPStatusFromInteger  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:123)
 
-bdHTTPStatus __cdecl bdRESTInternal::HTTPStatusFromInteger(uint param_1)
+bdHTTPStatus __cdecl bdRESTInternal::HTTPStatusFromInteger(uint intHTTPStatus)
 
 {
-  if (param_1 < 0x1f5) {
-    if (param_1 == 500) {
+  if (intHTTPStatus < 0x1f5) {
+    if (intHTTPStatus == 500) {
       return BD_STATUS_INTERNAL_SERVER_ERROR;
     }
-    switch(param_1) {
+    switch(intHTTPStatus) {
     case 200:
       return BD_STATUS_OK;
     case 0xc9:
@@ -195,16 +195,16 @@ bdHTTPStatus __cdecl bdRESTInternal::HTTPStatusFromInteger(uint param_1)
     }
   }
   else {
-    if (param_1 == 0x1f5) {
+    if (intHTTPStatus == 0x1f5) {
       return BD_STATUS_NOT_IMPLEMENTED;
     }
-    if (param_1 == 0x1f6) {
+    if (intHTTPStatus == 0x1f6) {
       return BD_STATUS_BAD_GATEWAY;
     }
-    if (param_1 == 0x1f7) {
+    if (intHTTPStatus == 0x1f7) {
       return BD_STATUS_SERVICE_UNAVAILABLE;
     }
-    if (param_1 == 0x1f8) {
+    if (intHTTPStatus == 0x1f8) {
       return BD_STATUS_GATEWAY_TIMEOUT;
     }
   }
@@ -221,28 +221,28 @@ bdHTTPStatus __cdecl bdRESTInternal::HTTPStatusFromInteger(uint param_1)
 
 // 1436AFBC0  methodEnumToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:176)
 
-char * __cdecl bdRESTInternal::methodEnumToString(bdMethod param_1)
+char * __cdecl bdRESTInternal::methodEnumToString(bdMethod method)
 
 {
-  if ((int)param_1 < 0x44454c46) {
-    if (param_1 == BD_DELETE) {
+  if ((int)method < 0x44454c46) {
+    if (method == BD_DELETE) {
       return "DELETE";
     }
-    if (param_1 == BD_INVALID) {
+    if (method == BD_INVALID) {
       return "INVALID";
     }
-    if (param_1 == BD_GET) {
+    if (method == BD_GET) {
       return "GET";
     }
-    if (param_1 == BD_PUT) {
+    if (method == BD_PUT) {
       return "PUT";
     }
   }
   else {
-    if (param_1 == BD_PATCH) {
+    if (method == BD_PATCH) {
       return "PATCH";
     }
-    if (param_1 == BD_POST) {
+    if (method == BD_POST) {
       return "POST";
     }
   }
@@ -254,19 +254,19 @@ char * __cdecl bdRESTInternal::methodEnumToString(bdMethod param_1)
 
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-char * __cdecl bdRESTInternal::mimeTypeEnumToString(bdMimeType param_1)
+char * __cdecl bdRESTInternal::mimeTypeEnumToString(bdMimeType method)
 
 {
-  if (param_1 == BD_MIME_INVALID) {
+  if (method == BD_MIME_INVALID) {
     return "invalid";
   }
-  if (param_1 == BD_MIME_JSON) {
+  if (method == BD_MIME_JSON) {
     return "json";
   }
-  if (param_1 == BD_MIME_RAW) {
+  if (method == BD_MIME_RAW) {
     return "raw";
   }
-  if (param_1 != BD_MIME_PROTOBUF) {
+  if (method != BD_MIME_PROTOBUF) {
     return "unknown";
   }
   return "protobuf";
@@ -275,17 +275,17 @@ char * __cdecl bdRESTInternal::mimeTypeEnumToString(bdMimeType param_1)
 
 // 1436AFB80  isVcharString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:206)
 
-bool __cdecl bdRESTInternal::isVcharString(char *param_1,ulong64 *param_2)
+bool __cdecl bdRESTInternal::isVcharString(char *str,ulong64 *invalidIdx)
 
 {
   ulong64 uVar1;
   
-  for (uVar1 = 0; (param_1 != (char *)0x0 && (param_1[uVar1] != '\0')); uVar1 = uVar1 + 1) {
-    if (0x5d < (byte)(param_1[uVar1] - 0x21U)) {
-      if (param_2 == (ulong64 *)0x0) {
+  for (uVar1 = 0; (str != (char *)0x0 && (str[uVar1] != '\0')); uVar1 = uVar1 + 1) {
+    if (0x5d < (byte)(str[uVar1] - 0x21U)) {
+      if (invalidIdx == (ulong64 *)0x0) {
         return false;
       }
-      *param_2 = uVar1;
+      *invalidIdx = uVar1;
       return false;
     }
   }
@@ -298,7 +298,7 @@ bool __cdecl bdRESTInternal::isVcharString(char *param_1,ulong64 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl bdRESTInternal::isTcharString(char *param_1,ulong64 *param_2)
+bool __cdecl bdRESTInternal::isTcharString(char *str,ulong64 *invalidIdx)
 
 {
   char *pcVar1;
@@ -313,10 +313,10 @@ bool __cdecl bdRESTInternal::isTcharString(char *param_1,ulong64 *param_2)
   builtin_strncpy(local_28,"!#$%&\'*+-.^_`|~",0x10);
   uVar4 = 0;
   do {
-    if (param_1 == (char *)0x0) {
+    if (str == (char *)0x0) {
       return true;
     }
-    cVar2 = param_1[uVar4];
+    cVar2 = str[uVar4];
     if (cVar2 == '\0') {
       return true;
     }
@@ -335,8 +335,8 @@ bool __cdecl bdRESTInternal::isTcharString(char *param_1,ulong64 *param_2)
         bVar5 = cVar2 == *pcVar1;
         lVar3 = lVar3 + 1;
       } while (cVar2 != *pcVar1);
-      if ((!bVar5) && (param_2 != (ulong64 *)0x0)) {
-        *param_2 = uVar4;
+      if ((!bVar5) && (invalidIdx != (ulong64 *)0x0)) {
+        *invalidIdx = uVar4;
       }
     }
     uVar4 = uVar4 + 1;
@@ -349,7 +349,7 @@ bool __cdecl bdRESTInternal::isTcharString(char *param_1,ulong64 *param_2)
 
 // 1436AF9D0  isFieldContentString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrest.cpp:254)
 
-bool __cdecl bdRESTInternal::isFieldContentString(char *param_1,ulong64 *param_2)
+bool __cdecl bdRESTInternal::isFieldContentString(char *str,ulong64 *invalidIdx)
 
 {
   byte bVar1;
@@ -358,23 +358,23 @@ bool __cdecl bdRESTInternal::isFieldContentString(char *param_1,ulong64 *param_2
   
   uVar3 = 0;
   bVar2 = true;
-  if ((param_1 != (char *)0x0) && ((*param_1 == ' ' || (*param_1 == '\t')))) {
-    *param_2 = 0;
+  if ((str != (char *)0x0) && ((*str == ' ' || (*str == '\t')))) {
+    *invalidIdx = 0;
     return false;
   }
   while( true ) {
-    if (param_1 == (char *)0x0) {
+    if (str == (char *)0x0) {
       return bVar2;
     }
-    bVar1 = param_1[uVar3];
+    bVar1 = str[uVar3];
     if (bVar1 == 0) break;
     if ((bVar1 - 0x20 < 0x5f) || (bVar1 == 9)) {
       bVar2 = true;
     }
     else {
       bVar2 = false;
-      if (param_2 != (ulong64 *)0x0) {
-        *param_2 = uVar3;
+      if (invalidIdx != (ulong64 *)0x0) {
+        *invalidIdx = uVar3;
       }
     }
     uVar3 = uVar3 + 1;

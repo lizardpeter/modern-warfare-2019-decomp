@@ -34,34 +34,35 @@
 
 void __cdecl
 FX_DrawModularParticles
-          (FxDrawState *param_1,FxSystem *param_2,GfxCodeSurfGlob *param_3,GfxBackEndData *param_4)
+          (FxDrawState *drawState,FxSystem *system,GfxCodeSurfGlob *codeSurfGlob,
+          GfxBackEndData *backEndData)
 
 {
   Profile2_UpdateEntry(0x58);
   LOCK();
   g_prof2_begin_count[0x58] = g_prof2_begin_count[0x58] + 1;
   UNLOCK();
-  if (param_1 == (FxDrawState *)0x0) {
+  if (drawState == (FxDrawState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_draw.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(drawState)","%s");
   }
-  if (param_2 == (FxSystem *)0x0) {
+  if (system == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_draw.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if (param_3 == (GfxCodeSurfGlob *)0x0) {
+  if (codeSurfGlob == (GfxCodeSurfGlob *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_draw.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob)","%s");
   }
-  param_1->system = param_2;
-  param_1->codeSurfGlob = param_3;
-  memset(param_1->atlasDataOwners,0,0x400);
-  if (param_2->localClientNum < LOCAL_CLIENT_COUNT) {
+  drawState->system = system;
+  drawState->codeSurfGlob = codeSurfGlob;
+  memset(drawState->atlasDataOwners,0,0x400);
+  if (system->localClientNum < LOCAL_CLIENT_COUNT) {
     ParticleManager::DrawSpriteParticles
-              (g_particleManager + (int)param_2->localClientNum,param_1,param_4);
+              (g_particleManager + (int)system->localClientNum,drawState,backEndData);
     Profile2_UpdateEntry(0x58);
     LOCK();
     g_prof2_begin_count[0x58] = g_prof2_begin_count[0x58] + -1;
@@ -101,32 +102,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-void __cdecl FX_DrawElement_Setup_Camera(FxDrawState *param_1,FxCamera *param_2)
+void __cdecl FX_DrawElement_Setup_Camera(FxDrawState *drawState,FxCamera *camera)
 
 {
   undefined1 auVar1 [16];
   __m128 _Var2;
   
-  if (param_2 == (FxCamera *)0x0) {
-    param_2 = &param_1->system->camera;
+  if (camera == (FxCamera *)0x0) {
+    camera = &drawState->system->camera;
   }
-  param_1->camera = param_2;
-  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)&param_2->axis ^ 0x80000000),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 4) ^ 0x80000000),0x10);
-  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 8) ^ 0x80000000)
-                                ,0x20);
-  (param_1->negCameraNormal).v = _Var2;
-  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&param_2->axis + 0xc) ^ 0x80000000),
-                         0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 0x10) ^ 0x80000000),
-                         0x10);
-  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 0x14) ^
+  drawState->camera = camera;
+  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)&camera->axis ^ 0x80000000),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 4) ^ 0x80000000),0x10);
+  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 8) ^ 0x80000000),
+                                0x20);
+  (drawState->negCameraNormal).v = _Var2;
+  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&camera->axis + 0xc) ^ 0x80000000),0
+                        );
+  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x10) ^ 0x80000000),0x10
+                        );
+  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x14) ^
                                                0x80000000),0x20);
-  (param_1->negCameraTangent).v = _Var2;
-  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&param_2->axis + 0x18)),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 0x1c)),0x10);
-  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_2->axis + 0x20)),0x20);
-  (param_1->cameraBitangent).v = _Var2;
+  (drawState->negCameraTangent).v = _Var2;
+  auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&camera->axis + 0x18)),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x1c)),0x10);
+  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x20)),0x20);
+  (drawState->cameraBitangent).v = _Var2;
   return;
 }
 
@@ -153,8 +154,8 @@ void __cdecl FX_DrawElement_Setup_Camera(FxDrawState *param_1,FxCamera *param_2)
 
 void __cdecl
 FXIR_DrawSpriteElems
-          (GfxCodeSurfGlob *param_1,FxSystem *param_2,int param_3,FxCamera *param_4,
-          GfxCodeSurfListType param_5,GfxBackEndData *param_6)
+          (GfxCodeSurfGlob *codeSurfGlob,FxSystem *localSystemWrite,int drawTime,FxCamera *camera,
+          GfxCodeSurfListType codeSurfListType,GfxBackEndData *backEndData)
 
 {
   undefined1 auVar1 [16];
@@ -164,48 +165,48 @@ FXIR_DrawSpriteElems
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_6f8;
   DebugWipe(&local_6c8,0x6a0);
-  if (param_2 == (FxSystem *)0x0) {
+  if (localSystemWrite == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_draw.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(localSystemWrite)","%s");
   }
-  if ((param_2->camera).isValid != 0) {
-    if (param_5 == GFX_CODE_SURFLIST_EMISSIVE) {
+  if ((localSystemWrite->camera).isValid != 0) {
+    if (codeSurfListType == GFX_CODE_SURFLIST_EMISSIVE) {
       R_BeginFlareSurfs(&local_6c8.flareSurfGlob);
     }
-    local_6c8.drawFlares = param_5 == GFX_CODE_SURFLIST_EMISSIVE;
+    local_6c8.drawFlares = codeSurfListType == GFX_CODE_SURFLIST_EMISSIVE;
     DebugWipe(&local_6c8.sprite,0x30);
     local_6c8.sprite.indexCount = 0;
-    if (param_4 == (FxCamera *)0x0) {
-      param_4 = &param_2->camera;
+    if (camera == (FxCamera *)0x0) {
+      camera = &localSystemWrite->camera;
     }
-    auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)&param_4->axis ^ 0x80000000),0);
-    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 4) ^ 0x80000000),0x10
-                          );
+    auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)&camera->axis ^ 0x80000000),0);
+    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 4) ^ 0x80000000),0x10)
+    ;
     local_6c8.negCameraNormal.v =
-         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 8) ^ 0x80000000),
+         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 8) ^ 0x80000000),
                                0x20);
-    auVar1 = vinsertps_avx(ZEXT816(0),
-                           ZEXT416(*(uint *)((longlong)&param_4->axis + 0xc) ^ 0x80000000),0);
-    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 0x10) ^ 0x80000000),
+    auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&camera->axis + 0xc) ^ 0x80000000)
+                           ,0);
+    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x10) ^ 0x80000000),
                            0x10);
     local_6c8.negCameraTangent.v =
-         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 0x14) ^
-                                              0x80000000),0x20);
-    auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&param_4->axis + 0x18)),0);
-    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 0x1c)),0x10);
+         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x14) ^ 0x80000000
+                                             ),0x20);
+    auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&camera->axis + 0x18)),0);
+    auVar1 = vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x1c)),0x10);
     local_6c8.cameraBitangent.v =
-         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&param_4->axis + 0x20)),0x20);
-    local_6c8.codeSurfListType = param_5;
-    local_6c8.system = param_2;
-    local_6c8.camera = param_4;
-    FX_DrawModularParticles(&local_6c8,param_2,param_1,param_6);
+         (__m128)vinsertps_avx(auVar1,ZEXT416(*(uint *)((longlong)&camera->axis + 0x20)),0x20);
+    local_6c8.codeSurfListType = codeSurfListType;
+    local_6c8.system = localSystemWrite;
+    local_6c8.camera = camera;
+    FX_DrawModularParticles(&local_6c8,localSystemWrite,codeSurfGlob,backEndData);
     if (local_6c8.sprite.indexCount != 0) {
       FX_SpriteDirectFlush
-                (param_1,&local_6c8.sprite,local_6c8.sprite.perFrameActiveEmitterIndex != 0xffffffff
-                );
+                (codeSurfGlob,&local_6c8.sprite,
+                 local_6c8.sprite.perFrameActiveEmitterIndex != 0xffffffff);
     }
-    if (param_5 == GFX_CODE_SURFLIST_EMISSIVE) {
+    if (codeSurfListType == GFX_CODE_SURFLIST_EMISSIVE) {
       R_EndFlareSurfs(&local_6c8.flareSurfGlob);
     }
     return;
@@ -240,62 +241,62 @@ FXIR_DrawSpriteElems
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_GenerateVerts(void *param_1)
+void __cdecl FX_GenerateVerts(void *cmdInfo)
 
 {
-  FxSystem *pFVar1;
-  GfxBackEndData *pGVar2;
-  int iVar3;
-  GfxCodeSurfListType GVar4;
-  FxCamera *pFVar5;
+  FxSystem *localSystemWrite;
+  GfxBackEndData *backEndData;
+  int iVar1;
+  GfxCodeSurfListType surfList;
+  FxCamera *camera;
   GfxCodeSurfGlob *local_res8;
   
-  pFVar1 = *(FxSystem **)param_1;
+  localSystemWrite = *(FxSystem **)cmdInfo;
   Profile_Begin(0xd5);
   Profile2_UpdateEntry(0x57);
-  pGVar2 = frontEndDataOut;
+  backEndData = frontEndDataOut;
   LOCK();
   g_prof2_begin_count[0x57] = g_prof2_begin_count[0x57] + 1;
   UNLOCK();
-  GVar4 = *(GfxCodeSurfListType *)((longlong)param_1 + 0x2c);
-  if (GVar4 == GFX_CODE_SURFLIST_EMISSIVE) {
+  surfList = *(GfxCodeSurfListType *)((longlong)cmdInfo + 0x2c);
+  if (surfList == GFX_CODE_SURFLIST_EMISSIVE) {
     R_FxLightGridSampleCountReset();
-    GVar4 = *(GfxCodeSurfListType *)((longlong)param_1 + 0x2c);
+    surfList = *(GfxCodeSurfListType *)((longlong)cmdInfo + 0x2c);
   }
-  iVar3 = R_BeginCodeSurfs(GFX_CODE_SURF_USER_FX,GVar4,&local_res8);
-  if (iVar3 != 0) {
-    iVar3 = pFVar1->msecDraw;
-    if (iVar3 < 0) {
+  iVar1 = R_BeginCodeSurfs(GFX_CODE_SURF_USER_FX,surfList,&local_res8);
+  if (iVar1 != 0) {
+    iVar1 = localSystemWrite->msecDraw;
+    if (iVar1 < 0) {
       R_EndCodeSurfs(local_res8,GFX_CODE_SURF_USER_FX);
     }
     else {
-      if (*(longlong *)((longlong)param_1 + 0x18) != 0) {
-        FX_SpriteGenerateVerts(local_res8,param_1);
+      if (*(longlong *)((longlong)cmdInfo + 0x18) != 0) {
+        FX_SpriteGenerateVerts(local_res8,cmdInfo);
       }
-      if (*(longlong *)((longlong)param_1 + 8) != 0) {
-        FX_Beam_GenerateVerts(local_res8,param_1);
+      if (*(longlong *)((longlong)cmdInfo + 8) != 0) {
+        FX_Beam_GenerateVerts(local_res8,cmdInfo);
       }
-      if (*(FxPostLightInfo **)((longlong)param_1 + 0x10) != (FxPostLightInfo *)0x0) {
+      if (*(FxPostLightInfo **)((longlong)cmdInfo + 0x10) != (FxPostLightInfo *)0x0) {
         FX_PostLight_GenerateVerts
-                  (local_res8,*(FxPostLightInfo **)((longlong)param_1 + 0x10),param_1);
+                  (local_res8,*(FxPostLightInfo **)((longlong)cmdInfo + 0x10),cmdInfo);
       }
-      if ((pFVar1->systemFlags & 3) == 0) {
-        pFVar5 = (FxCamera *)((longlong)param_1 + 0x30);
+      if ((localSystemWrite->systemFlags & 3) == 0) {
+        camera = (FxCamera *)((longlong)cmdInfo + 0x30);
         if (((fx_umbra_culling->current).enabled != false) &&
-           (*(int *)((longlong)param_1 + 0x2c) == 0)) {
-          pFVar5 = &pFVar1->camera;
+           (*(int *)((longlong)cmdInfo + 0x2c) == 0)) {
+          camera = &localSystemWrite->camera;
         }
-        FX_WaitEnterReadSystemLock(pFVar1->lock);
+        FX_WaitEnterReadSystemLock(localSystemWrite->lock);
         FXIR_DrawSpriteElems
-                  (local_res8,pFVar1,iVar3,pFVar5,*(GfxCodeSurfListType *)((longlong)param_1 + 0x2c)
-                   ,pGVar2);
-        FX_ExitReadSystemLock(pFVar1->lock);
+                  (local_res8,localSystemWrite,iVar1,camera,
+                   *(GfxCodeSurfListType *)((longlong)cmdInfo + 0x2c),backEndData);
+        FX_ExitReadSystemLock(localSystemWrite->lock);
       }
       R_EndCodeSurfs(local_res8,GFX_CODE_SURF_USER_FX);
-      if (*(int *)((longlong)param_1 + 0x2c) == 0) {
-        FX_ToggleVisBlockerFrame(pFVar1);
-        iVar3 = R_FxLightGridSampleCountInc(1);
-        if (0x2ee < iVar3) {
+      if (*(int *)((longlong)cmdInfo + 0x2c) == 0) {
+        FX_ToggleVisBlockerFrame(localSystemWrite);
+        iVar1 = R_FxLightGridSampleCountInc(1);
+        if (0x2ee < iVar1) {
           R_WarnOncePerFrame(R_WARN_FX_MAX_LIGHTGRID_SAMPLE_COUNT);
         }
       }

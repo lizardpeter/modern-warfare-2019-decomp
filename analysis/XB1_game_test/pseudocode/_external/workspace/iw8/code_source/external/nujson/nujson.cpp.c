@@ -115,39 +115,38 @@ std::_Integer_to_chars<__int64>
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
 void __cdecl
-Json_SetAssertHandler(_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *param_1)
+Json_SetAssertHandler(_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *handler)
 
 {
-  jsonAssertHandler = param_1;
+  jsonAssertHandler = handler;
   return;
 }
 
 
 // 14378BDA0  Json_sprintf<385>  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:116)
 
-ulong64 __cdecl Json_sprintf<385>(char (*param_1) [385],char *param_2)
+ulong64 __cdecl Json_sprintf<385>(char (*dest) [385],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = Json_vsprintf(*param_1,0x181,param_2,local_res18);
+  uVar1 = Json_vsprintf(*dest,0x181,fmt,local_res18);
   return uVar1;
 }
 
 
 // 143791930  Json_ParseError  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:321)
 
-bool __cdecl Json_ParseError(char *param_1,int param_2,int param_3,int param_4,char *param_5)
+bool __cdecl Json_ParseError(char *error,int errorSize,int line,int column,char *fmt)
 
 {
   ulong64 uVar1;
   
-  if (param_1 != (char *)0x0) {
-    uVar1 = Json_sprintf(param_1,(longlong)param_2,"%d:%d ");
-    Json_vsprintf(param_1 + uVar1,
-                  (ulong64)(param_1 + ((longlong)param_2 - (longlong)(param_1 + uVar1))),param_5,
-                  &stack0x00000030);
+  if (error != (char *)0x0) {
+    uVar1 = Json_sprintf(error,(longlong)errorSize,"%d:%d ");
+    Json_vsprintf(error + uVar1,(ulong64)(error + ((longlong)errorSize - (longlong)(error + uVar1)))
+                  ,fmt,&stack0x00000030);
   }
   return false;
 }
@@ -161,7 +160,7 @@ bool __cdecl Json_ParseError(char *param_1,int param_2,int param_3,int param_4,c
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-char * __cdecl Json_Skip(char *param_1)
+char * __cdecl Json_Skip(char *p)
 
 {
   undefined1 *puVar1;
@@ -178,10 +177,10 @@ char * __cdecl Json_Skip(char *param_1)
   local_28[1] = 1;
   local_28[2] = 1;
   local_28[3] = -1;
-  switch(*param_1) {
+  switch(*p) {
   case '\x01':
   case '\x02':
-    pauVar5 = (undefined1 (*) [16])(param_1 + 1);
+    pauVar5 = (undefined1 (*) [16])(p + 1);
     iVar4 = 1;
     do {
       while (iVar3 = vpcmpestri_avx(_s____,*pauVar5,0,3,0x10), iVar3 == 0x10) {
@@ -193,12 +192,12 @@ char * __cdecl Json_Skip(char *param_1)
     } while (0 < iVar4);
     return (char *)pauVar5;
   default:
-    while (iVar4 = vpcmpestri_avx(_s_,*(undefined1 (*) [16])param_1,0,1,0x10), iVar4 == 0x10) {
-      param_1 = (char *)((longlong)param_1 + 0x10);
+    while (iVar4 = vpcmpestri_avx(_s_,*(undefined1 (*) [16])p,0,1,0x10), iVar4 == 0x10) {
+      p = (char *)((longlong)p + 0x10);
     }
     break;
   case '\x04':
-    pauVar5 = (undefined1 (*) [16])(param_1 + 1);
+    pauVar5 = (undefined1 (*) [16])(p + 1);
     while (iVar4 = vpcmpestri_avx(_s_,*pauVar5,0,1,0x10), iVar4 == 0x10) {
       pauVar5 = pauVar5 + 1;
     }
@@ -207,14 +206,14 @@ char * __cdecl Json_Skip(char *param_1)
   case '\x05':
   case '\x06':
   case '\a':
-    return param_1 + 1;
+    return p + 1;
   case '\b':
-    param_1 = param_1 + 1;
-    while (iVar4 = vpcmpestri_avx(_s_,*(undefined1 (*) [16])param_1,0,1,0x10), iVar4 == 0x10) {
-      param_1 = (char *)((longlong)param_1 + 0x10);
+    p = p + 1;
+    while (iVar4 = vpcmpestri_avx(_s_,*(undefined1 (*) [16])p,0,1,0x10), iVar4 == 0x10) {
+      p = (char *)((longlong)p + 0x10);
     }
   }
-  return *(undefined1 (*) [16])param_1 + (longlong)iVar4 + 1;
+  return *(undefined1 (*) [16])p + (longlong)iVar4 + 1;
 }
 
 
@@ -239,7 +238,7 @@ Json * __thiscall Json::Json(Json *this)
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::Parse(Json *this,char *param_1,char *param_2,int param_3)
+bool __thiscall Json::Parse(Json *this,char *text,char *error,int errorSize)
 
 {
   undefined1 auVar1 [16];
@@ -274,11 +273,11 @@ bool __thiscall Json::Parse(Json *this,char *param_1,char *param_2,int param_3)
   byte bVar30;
   ulonglong uVar31;
   ulonglong uVar32;
-  int iVar33;
+  int line;
+  byte *pbVar33;
   byte *pbVar34;
-  byte *pbVar35;
-  int iVar36;
-  bool bVar37;
+  int column;
+  bool bVar35;
   undefined1 auStackY_108 [32];
   undefined8 local_a0;
   char acStack_98 [31];
@@ -288,42 +287,42 @@ bool __thiscall Json::Parse(Json *this,char *param_1,char *param_2,int param_3)
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
   iVar18 = -1;
-  if ((param_2 != (char *)0x0) && (param_3 != 0)) {
-    *param_2 = '\0';
+  if ((error != (char *)0x0) && (errorSize != 0)) {
+    *error = '\0';
   }
-  uVar26 = (ulonglong)(byte)*param_1;
-  iVar33 = 1;
-  iVar36 = 1;
-  pbVar20 = (byte *)param_1;
+  uVar26 = (ulonglong)(byte)*text;
+  line = 1;
+  column = 1;
+  pbVar20 = (byte *)text;
   if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-    pauVar24 = (undefined1 (*) [16])(param_1 + 1);
+    pauVar24 = (undefined1 (*) [16])(text + 1);
     auVar3._8_8_ = _s__eE;
     auVar3._0_8_ = _s_____;
     while (iVar23 = vpcmpestri_avx(auVar3,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
       pauVar24 = pauVar24 + 1;
     }
     pbVar20 = *pauVar24 + iVar23;
-    uVar26 = (longlong)pbVar20 - (longlong)param_1;
-    if (pbVar20 < param_1) {
+    uVar26 = (longlong)pbVar20 - (longlong)text;
+    if (pbVar20 < text) {
       uVar26 = 0;
     }
-    pcVar16 = param_1;
+    pcVar16 = text;
     if (uVar26 != 0) {
       do {
-        iVar14 = iVar36 + 1;
-        iVar23 = iVar33 + 1;
-        iVar36 = 1;
+        iVar14 = column + 1;
+        iVar23 = line + 1;
+        column = 1;
         if (*pcVar16 != '\n') {
-          iVar23 = iVar33;
-          iVar36 = iVar14;
+          iVar23 = line;
+          column = iVar14;
         }
-        iVar33 = iVar23;
+        line = iVar23;
         pcVar16 = pcVar16 + 1;
-      } while ((ulonglong)((longlong)pcVar16 - (longlong)param_1) < uVar26);
+      } while ((ulonglong)((longlong)pcVar16 - (longlong)text) < uVar26);
     }
     uVar26 = (ulonglong)*pbVar20;
   }
-  _Dst = (byte *)param_1;
+  _Dst = (byte *)text;
   uVar32 = 0xffffffffffffffff;
   local_a0 = this;
   iVar23 = -1;
@@ -337,17 +336,17 @@ LAB_143792428:
   do {
     bVar30 = (byte)uVar26;
     if (bVar30 == 0x7d) {
-      bVar37 = cVar29 == '\x01';
+      bVar35 = cVar29 == '\x01';
     }
     else {
       if (bVar30 != 0x5d) break;
-      bVar37 = cVar29 == '\x02';
+      bVar35 = cVar29 == '\x02';
     }
-    if (!bVar37) break;
+    if (!bVar35) break;
     uVar26 = (ulonglong)pbVar20[1];
-    iVar36 = iVar36 + 1;
-    pbVar34 = pbVar20 + 1;
-    pbVar35 = pbVar34;
+    column = column + 1;
+    pbVar33 = pbVar20 + 1;
+    pbVar34 = pbVar33;
     if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
       pauVar24 = (undefined1 (*) [16])(pbVar20 + 2);
       auVar4._8_8_ = _s__eE;
@@ -355,26 +354,26 @@ LAB_143792428:
       while (iVar18 = vpcmpestri_avx(auVar4,*pauVar24,0x10,4,0x10), iVar18 == 0x10) {
         pauVar24 = pauVar24 + 1;
       }
-      pbVar35 = *pauVar24 + iVar18;
-      uVar26 = (longlong)pbVar35 - (longlong)pbVar34;
-      if (pbVar35 < pbVar34) {
+      pbVar34 = *pauVar24 + iVar18;
+      uVar26 = (longlong)pbVar34 - (longlong)pbVar33;
+      if (pbVar34 < pbVar33) {
         uVar26 = 0;
       }
-      pbVar20 = pbVar34;
+      pbVar20 = pbVar33;
       if (uVar26 != 0) {
         do {
-          iVar14 = iVar36 + 1;
-          iVar18 = iVar33 + 1;
-          iVar36 = 1;
+          iVar14 = column + 1;
+          iVar18 = line + 1;
+          column = 1;
           if (*pbVar20 != 10) {
-            iVar18 = iVar33;
-            iVar36 = iVar14;
+            iVar18 = line;
+            column = iVar14;
           }
-          iVar33 = iVar18;
+          line = iVar18;
           pbVar20 = pbVar20 + 1;
-        } while ((ulonglong)((longlong)pbVar20 - (longlong)pbVar34) < uVar26);
+        } while ((ulonglong)((longlong)pbVar20 - (longlong)pbVar33) < uVar26);
       }
-      uVar26 = (ulonglong)*pbVar35;
+      uVar26 = (ulonglong)*pbVar34;
     }
     if ((longlong)uVar32 < 0) {
       pcVar16 = "parent underflow";
@@ -398,17 +397,17 @@ LAB_143792527:
     *_Dst = 3;
     _Dst = _Dst + 1;
     uVar32 = uVar32 - 1;
-    pbVar20 = pbVar35;
+    pbVar20 = pbVar34;
     iVar18 = iVar23;
   } while( true );
-  pbVar35 = pbVar20;
+  pbVar34 = pbVar20;
   if (cVar17 == '\0') {
 LAB_1437925f7:
-    pbVar34 = pbVar35;
+    pbVar33 = pbVar34;
     if (cVar29 != '\x01') goto LAB_143792a73;
     if (bVar30 == 0x22) {
       *_Dst = 4;
-      pauVar24 = (undefined1 (*) [16])(pbVar35 + 1);
+      pauVar24 = (undefined1 (*) [16])(pbVar34 + 1);
       _Dst = _Dst + 1;
       uVar26 = 0;
       pbVar20 = _Dst;
@@ -431,9 +430,9 @@ LAB_1437925f7:
             pcVar16 = "end of string with incomplete surrogate pair";
             goto LAB_1437928dc;
           }
-          pbVar35 = (byte *)(pcVar16 + 1);
+          pbVar34 = (byte *)(pcVar16 + 1);
           _Dst = pbVar20 + 1;
-          iVar36 = iVar36 + (((int)pcVar16 + 2) - (int)pauVar24);
+          column = column + (((int)pcVar16 + 2) - (int)pauVar24);
           goto LAB_143792924;
         }
         if (*pcVar16 != '\\') {
@@ -442,8 +441,8 @@ LAB_1437925f7:
         bVar30 = pcVar16[1];
         if (((&DAT_14471f6b0)[bVar30] & 0x40) == 0) {
           if ((bVar30 + 0xab & 0xdf) != 0) {
-            bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,
-                                     "unknown escape sequence \'\\%c\'");
+            bVar35 = Json_ParseError(error,errorSize,line,column,"unknown escape sequence \'\\%c\'")
+            ;
             goto LAB_1437928fa;
           }
           pauVar24 = (undefined1 (*) [16])(pcVar16 + 2);
@@ -458,7 +457,7 @@ LAB_1437925f7:
             puVar22 = *pauVar24;
             pauVar24 = (undefined1 (*) [16])(*pauVar24 + 1);
             if (((&DAT_14471f6b0)[(byte)*puVar22] & 8) == 0) {
-              bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,"unexpected char \'%c\'");
+              bVar35 = Json_ParseError(error,errorSize,line,column,"unexpected char \'%c\'");
               goto LAB_1437928fa;
             }
             uVar25 = (int)uVar27 + 1;
@@ -466,7 +465,7 @@ LAB_1437925f7:
             uVar19 = (ulonglong)(byte)(&DAT_14471f930)[(byte)*puVar22] | uVar19 << 4;
           } while ((int)uVar25 < iVar23);
           if (uVar19 < 4) {
-            bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,
+            bVar35 = Json_ParseError(error,errorSize,line,column,
                                      "unicode escape sequence \\u00%02zu is not allowed, it unescapes to byte 0x%02zu which is a reserved value and would cause invalid traversal"
                                     );
             goto LAB_1437928fa;
@@ -536,8 +535,8 @@ LAB_1437925f7:
   else {
     if (bVar30 == 0x2c) {
       bVar30 = pbVar20[1];
-      iVar36 = iVar36 + 1;
-      pbVar35 = pbVar20 + 1;
+      column = column + 1;
+      pbVar34 = pbVar20 + 1;
       if (((&DAT_14471f6b0)[bVar30] & 2) != 0) {
         pauVar24 = (undefined1 (*) [16])(pbVar20 + 2);
         auVar5._8_8_ = _s__eE;
@@ -546,26 +545,26 @@ LAB_1437925f7:
           pauVar24 = pauVar24 + 1;
         }
         pbVar20 = *pauVar24 + iVar14;
-        uVar26 = (longlong)pbVar20 - (longlong)pbVar35;
-        if (pbVar20 < pbVar35) {
+        uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
+        if (pbVar20 < pbVar34) {
           uVar26 = 0;
         }
-        pbVar34 = pbVar35;
+        pbVar33 = pbVar34;
         if (uVar26 != 0) {
           do {
-            iVar15 = iVar36 + 1;
-            iVar14 = iVar33 + 1;
-            iVar36 = 1;
-            if (*pbVar34 != 10) {
-              iVar14 = iVar33;
-              iVar36 = iVar15;
+            iVar15 = column + 1;
+            iVar14 = line + 1;
+            column = 1;
+            if (*pbVar33 != 10) {
+              iVar14 = line;
+              column = iVar15;
             }
-            iVar33 = iVar14;
-            pbVar34 = pbVar34 + 1;
-          } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar35) < uVar26);
+            line = iVar14;
+            pbVar33 = pbVar33 + 1;
+          } while ((ulonglong)((longlong)pbVar33 - (longlong)pbVar34) < uVar26);
         }
         bVar30 = *pbVar20;
-        pbVar35 = pbVar20;
+        pbVar34 = pbVar20;
       }
       goto LAB_1437925f7;
     }
@@ -575,40 +574,40 @@ LAB_1437925f7:
 LAB_143792d9d:
   pcVar16 = "second first surrogate found";
 LAB_143792e30:
-  bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,pcVar16);
+  bVar35 = Json_ParseError(error,errorSize,line,column,pcVar16);
 LAB_143792e49:
-  if (bVar37 == false) {
+  if (bVar35 == false) {
     return false;
   }
 LAB_143792e6a:
-  uVar26 = (ulonglong)*pbVar34;
-  pbVar20 = pbVar34;
+  uVar26 = (ulonglong)*pbVar33;
+  pbVar20 = pbVar33;
   iVar23 = iVar18;
   if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-    pauVar24 = (undefined1 (*) [16])(pbVar34 + 1);
+    pauVar24 = (undefined1 (*) [16])(pbVar33 + 1);
     auVar9._8_8_ = _s__eE;
     auVar9._0_8_ = _s_____;
     while (iVar23 = vpcmpestri_avx(auVar9,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
       pauVar24 = pauVar24 + 1;
     }
     pbVar20 = *pauVar24 + iVar23;
-    uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
-    if (pbVar20 < pbVar34) {
+    uVar26 = (longlong)pbVar20 - (longlong)pbVar33;
+    if (pbVar20 < pbVar33) {
       uVar26 = 0;
     }
-    pbVar35 = pbVar34;
+    pbVar34 = pbVar33;
     if (uVar26 != 0) {
       do {
-        iVar14 = iVar36 + 1;
-        iVar23 = iVar33 + 1;
-        iVar36 = 1;
-        if (*pbVar35 != 10) {
-          iVar23 = iVar33;
-          iVar36 = iVar14;
+        iVar14 = column + 1;
+        iVar23 = line + 1;
+        column = 1;
+        if (*pbVar34 != 10) {
+          iVar23 = line;
+          column = iVar14;
         }
-        iVar33 = iVar23;
-        pbVar35 = pbVar35 + 1;
-      } while ((ulonglong)((longlong)pbVar35 - (longlong)pbVar34) < uVar26);
+        line = iVar23;
+        pbVar34 = pbVar34 + 1;
+      } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar33) < uVar26);
     }
     uVar26 = (ulonglong)*pbVar20;
     iVar23 = iVar18;
@@ -617,94 +616,94 @@ LAB_143792e6a:
 LAB_143792818:
   pcVar16 = "second first surrogate found";
 LAB_1437928dc:
-  bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,pcVar16);
+  bVar35 = Json_ParseError(error,errorSize,line,column,pcVar16);
 LAB_1437928fa:
-  if (bVar37 == false) {
+  if (bVar35 == false) {
     return false;
   }
 LAB_143792924:
-  bVar30 = *pbVar35;
+  bVar30 = *pbVar34;
   if (((&DAT_14471f6b0)[bVar30] & 2) != 0) {
-    pauVar24 = (undefined1 (*) [16])(pbVar35 + 1);
+    pauVar24 = (undefined1 (*) [16])(pbVar34 + 1);
     auVar6._8_8_ = _s__eE;
     auVar6._0_8_ = _s_____;
     while (iVar23 = vpcmpestri_avx(auVar6,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
       pauVar24 = pauVar24 + 1;
     }
     pbVar20 = *pauVar24 + iVar23;
-    uVar26 = (longlong)pbVar20 - (longlong)pbVar35;
-    if (pbVar20 < pbVar35) {
+    uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
+    if (pbVar20 < pbVar34) {
       uVar26 = 0;
     }
-    pbVar34 = pbVar35;
+    pbVar33 = pbVar34;
     if (uVar26 != 0) {
       do {
-        iVar14 = iVar36 + 1;
-        iVar23 = iVar33 + 1;
-        iVar36 = 1;
-        if (*pbVar34 != 10) {
-          iVar23 = iVar33;
-          iVar36 = iVar14;
+        iVar14 = column + 1;
+        iVar23 = line + 1;
+        column = 1;
+        if (*pbVar33 != 10) {
+          iVar23 = line;
+          column = iVar14;
         }
-        iVar33 = iVar23;
-        pbVar34 = pbVar34 + 1;
-      } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar35) < uVar26);
+        line = iVar23;
+        pbVar33 = pbVar33 + 1;
+      } while ((ulonglong)((longlong)pbVar33 - (longlong)pbVar34) < uVar26);
     }
     bVar30 = *pbVar20;
-    pbVar35 = pbVar20;
+    pbVar34 = pbVar20;
   }
   if (bVar30 != 0x3a) {
     pcVar16 = "unexpected character \'%c\'";
     goto LAB_1437934b3;
   }
-  bVar30 = pbVar35[1];
-  iVar36 = iVar36 + 1;
-  pbVar20 = pbVar35 + 1;
-  pbVar34 = pbVar20;
+  bVar30 = pbVar34[1];
+  column = column + 1;
+  pbVar20 = pbVar34 + 1;
+  pbVar33 = pbVar20;
   iVar23 = iVar18;
   if (((&DAT_14471f6b0)[bVar30] & 2) != 0) {
-    pauVar24 = (undefined1 (*) [16])(pbVar35 + 2);
+    pauVar24 = (undefined1 (*) [16])(pbVar34 + 2);
     auVar7._8_8_ = _s__eE;
     auVar7._0_8_ = _s_____;
     while (iVar23 = vpcmpestri_avx(auVar7,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
       pauVar24 = pauVar24 + 1;
     }
-    pbVar34 = *pauVar24 + iVar23;
-    pbVar21 = pbVar34 + -(longlong)pbVar20;
-    if (pbVar34 < pbVar20) {
+    pbVar33 = *pauVar24 + iVar23;
+    pbVar21 = pbVar33 + -(longlong)pbVar20;
+    if (pbVar33 < pbVar20) {
       pbVar21 = (byte *)0x0;
     }
     if (pbVar21 != (byte *)0x0) {
       do {
         bVar30 = *pbVar20;
-        iVar14 = iVar36 + 1;
+        iVar14 = column + 1;
         pbVar20 = pbVar20 + 1;
-        iVar23 = iVar33 + 1;
-        iVar36 = 1;
+        iVar23 = line + 1;
+        column = 1;
         if (bVar30 != 10) {
-          iVar23 = iVar33;
-          iVar36 = iVar14;
+          iVar23 = line;
+          column = iVar14;
         }
-        iVar33 = iVar23;
-      } while (pbVar20 + ~(ulonglong)pbVar35 < pbVar21);
+        line = iVar23;
+      } while (pbVar20 + ~(ulonglong)pbVar34 < pbVar21);
     }
-    bVar30 = *pbVar34;
+    bVar30 = *pbVar33;
     iVar23 = iVar18;
   }
 LAB_143792a73:
   if (-1 < (longlong)uVar32) {
     acStack_98[uVar32] = '\x01';
   }
-  iVar14 = (int)pbVar34;
+  iVar14 = (int)pbVar33;
   switch(bVar30) {
   case 0:
-    if ((iVar23 < 0) && (_Dst != (byte *)param_1)) {
-      local_a0->m_value = param_1;
+    if ((iVar23 < 0) && (_Dst != (byte *)text)) {
+      local_a0->m_value = text;
       return true;
     }
     pcVar16 = "unexpected end of input";
 LAB_143793436:
-    Json_ParseError(param_2,param_3,iVar33,iVar36,pcVar16);
+    Json_ParseError(error,errorSize,line,column,pcVar16);
                     /* WARNING: Read-only address (ram,0x00014471f54c) is written */
                     /* WARNING: Read-only address (ram,0x00014471f554) is written */
                     /* WARNING: Read-only address (ram,0x00014471f55c) is written */
@@ -716,7 +715,7 @@ LAB_143793436:
     break;
   case 0x22:
     *_Dst = 8;
-    pauVar24 = (undefined1 (*) [16])(pbVar34 + 1);
+    pauVar24 = (undefined1 (*) [16])(pbVar33 + 1);
     _Dst = _Dst + 1;
     uVar26 = 0;
     pbVar20 = _Dst;
@@ -739,9 +738,9 @@ LAB_143793436:
           pcVar16 = "end of string with incomplete surrogate pair";
           goto LAB_143792e30;
         }
-        pbVar34 = (byte *)(pcVar16 + 1);
+        pbVar33 = (byte *)(pcVar16 + 1);
         _Dst = pbVar20 + 1;
-        iVar36 = iVar36 + (((int)pcVar16 + 2) - (int)pauVar24);
+        column = column + (((int)pcVar16 + 2) - (int)pauVar24);
         goto LAB_143792e6a;
       }
       if (*pcVar16 != '\\') {
@@ -752,7 +751,7 @@ LAB_143793436:
         if ((bVar30 + 0xab & 0xdf) != 0) {
           pcVar16 = "unknown escape sequence \'\\%c\'";
 LAB_143792df5:
-          bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,pcVar16);
+          bVar35 = Json_ParseError(error,errorSize,line,column,pcVar16);
           goto LAB_143792e49;
         }
         pauVar24 = (undefined1 (*) [16])(pcVar16 + 2);
@@ -775,7 +774,7 @@ LAB_143792df5:
           uVar19 = (ulonglong)(byte)(&DAT_14471f930)[(byte)*puVar22] | uVar19 << 4;
         } while ((int)uVar25 < iVar23);
         if (uVar19 < 4) {
-          bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,
+          bVar35 = Json_ParseError(error,errorSize,line,column,
                                    "unicode escape sequence \\u00%02zu is not allowed, it unescapes to byte 0x%02zu which is a reserved value and would cause invalid traversal"
                                   );
           goto LAB_143792e49;
@@ -851,9 +850,9 @@ LAB_143792df5:
   case 0x37:
   case 0x38:
   case 0x39:
-    pbVar20 = pbVar34 + 1;
-    if (*pbVar34 != 0x2d) {
-      pbVar20 = pbVar34;
+    pbVar20 = pbVar33 + 1;
+    if (*pbVar33 != 0x2d) {
+      pbVar20 = pbVar33;
     }
     bVar30 = *pbVar20;
     if (bVar30 == 0x30) {
@@ -861,31 +860,31 @@ LAB_143792df5:
 LAB_143792f5f:
       if (*pbVar20 == 0x2e) {
         if (9 < (byte)(pbVar20[1] - 0x30)) goto LAB_143792ff6;
-        pbVar35 = pbVar20 + 2;
+        pbVar34 = pbVar20 + 2;
         pbVar20 = pbVar20 + 2;
-        bVar30 = *pbVar35;
+        bVar30 = *pbVar34;
         while (('/' < (char)bVar30 && ((char)bVar30 < ':'))) {
-          pbVar35 = pbVar20 + 1;
+          pbVar34 = pbVar20 + 1;
           pbVar20 = pbVar20 + 1;
-          bVar30 = *pbVar35;
+          bVar30 = *pbVar34;
         }
       }
       if ((*pbVar20 + 0xbb & 0xdf) == 0) {
-        pbVar35 = pbVar20 + 1;
+        pbVar34 = pbVar20 + 1;
         if ((pbVar20[1] - 0x2b & 0xfd) == 0) {
-          pbVar35 = pbVar20 + 2;
+          pbVar34 = pbVar20 + 2;
         }
-        if (9 < (byte)(*pbVar35 - 0x30)) goto LAB_143792ff6;
-        bVar30 = pbVar35[1];
-        while ((pbVar20 = pbVar35 + 1, '/' < (char)bVar30 && ((char)bVar30 < ':'))) {
-          bVar30 = pbVar35[2];
-          pbVar35 = pbVar20;
+        if (9 < (byte)(*pbVar34 - 0x30)) goto LAB_143792ff6;
+        bVar30 = pbVar34[1];
+        while ((pbVar20 = pbVar34 + 1, '/' < (char)bVar30 && ((char)bVar30 < ':'))) {
+          bVar30 = pbVar34[2];
+          pbVar34 = pbVar20;
         }
       }
-      memcpy(_Dst,pbVar34,(longlong)pbVar20 - (longlong)pbVar34);
-      iVar36 = iVar36 + ((int)pbVar20 - iVar14);
-      _Dst = _Dst + ((longlong)pbVar20 - (longlong)pbVar34);
-      pbVar34 = pbVar20;
+      memcpy(_Dst,pbVar33,(longlong)pbVar20 - (longlong)pbVar33);
+      column = column + ((int)pbVar20 - iVar14);
+      _Dst = _Dst + ((longlong)pbVar20 - (longlong)pbVar33);
+      pbVar33 = pbVar20;
     }
     else {
       if ((byte)(bVar30 - 0x31) < 9) {
@@ -900,39 +899,39 @@ LAB_143792f5f:
         goto LAB_143792f5f;
       }
 LAB_143792ff6:
-      bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,
+      bVar35 = Json_ParseError(error,errorSize,line,column,
                                "unexpected character \'%c\' while parsing number");
-      if (!bVar37) {
+      if (!bVar35) {
         return false;
       }
     }
-    uVar26 = (ulonglong)*pbVar34;
-    pbVar20 = pbVar34;
+    uVar26 = (ulonglong)*pbVar33;
+    pbVar20 = pbVar33;
     if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-      pauVar24 = (undefined1 (*) [16])(pbVar34 + 1);
+      pauVar24 = (undefined1 (*) [16])(pbVar33 + 1);
       auVar10._8_8_ = _s__eE;
       auVar10._0_8_ = _s_____;
       while (iVar23 = vpcmpestri_avx(auVar10,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
         pauVar24 = pauVar24 + 1;
       }
       pbVar20 = *pauVar24 + iVar23;
-      uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
-      if (pbVar20 < pbVar34) {
+      uVar26 = (longlong)pbVar20 - (longlong)pbVar33;
+      if (pbVar20 < pbVar33) {
         uVar26 = 0;
       }
-      pbVar35 = pbVar34;
+      pbVar34 = pbVar33;
       if (uVar26 != 0) {
         do {
-          iVar14 = iVar36 + 1;
-          iVar23 = iVar33 + 1;
-          iVar36 = 1;
-          if (*pbVar35 != 10) {
-            iVar23 = iVar33;
-            iVar36 = iVar14;
+          iVar14 = column + 1;
+          iVar23 = line + 1;
+          column = 1;
+          if (*pbVar34 != 10) {
+            iVar23 = line;
+            column = iVar14;
           }
-          iVar33 = iVar23;
-          pbVar35 = pbVar35 + 1;
-        } while ((ulonglong)((longlong)pbVar35 - (longlong)pbVar34) < uVar26);
+          line = iVar23;
+          pbVar34 = pbVar34 + 1;
+        } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar33) < uVar26);
       }
       uVar26 = (ulonglong)*pbVar20;
     }
@@ -944,7 +943,7 @@ LAB_143792ff6:
   case 0x7b:
     iVar18 = iVar23 + 1;
     bVar30 = (bVar30 == 0x5b) + 1;
-    iVar36 = iVar36 + 1;
+    column = column + 1;
     uVar19 = uVar32 + 1;
     if ((longlong)uVar19 < 0x20) {
       acStack_79[uVar32 + 2] = bVar30;
@@ -952,35 +951,35 @@ LAB_143792ff6:
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      uVar26 = (ulonglong)pbVar34[1];
-      pbVar35 = pbVar34 + 1;
+      uVar26 = (ulonglong)pbVar33[1];
+      pbVar34 = pbVar33 + 1;
       acStack_98[uVar32 + 1] = '\0';
-      pbVar20 = pbVar35;
+      pbVar20 = pbVar34;
       if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-        pauVar24 = (undefined1 (*) [16])(pbVar34 + 2);
+        pauVar24 = (undefined1 (*) [16])(pbVar33 + 2);
         auVar8._8_8_ = _s__eE;
         auVar8._0_8_ = _s_____;
         while (iVar23 = vpcmpestri_avx(auVar8,*pauVar24,0x10,4,0x10), iVar23 == 0x10) {
           pauVar24 = pauVar24 + 1;
         }
         pbVar20 = *pauVar24 + iVar23;
-        uVar26 = (longlong)pbVar20 - (longlong)pbVar35;
-        if (pbVar20 < pbVar35) {
+        uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
+        if (pbVar20 < pbVar34) {
           uVar26 = 0;
         }
-        pbVar34 = pbVar35;
+        pbVar33 = pbVar34;
         if (uVar26 != 0) {
           do {
-            iVar14 = iVar36 + 1;
-            iVar23 = iVar33 + 1;
-            iVar36 = 1;
-            if (*pbVar34 != 10) {
-              iVar23 = iVar33;
-              iVar36 = iVar14;
+            iVar14 = column + 1;
+            iVar23 = line + 1;
+            column = 1;
+            if (*pbVar33 != 10) {
+              iVar23 = line;
+              column = iVar14;
             }
-            iVar33 = iVar23;
-            pbVar34 = pbVar34 + 1;
-          } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar35) < uVar26);
+            line = iVar23;
+            pbVar33 = pbVar33 + 1;
+          } while ((ulonglong)((longlong)pbVar33 - (longlong)pbVar34) < uVar26);
         }
         uVar26 = (ulonglong)*pbVar20;
       }
@@ -996,11 +995,11 @@ LAB_143792ff6:
     pcVar16 = "false";
     bVar30 = 0x66;
     do {
-      pbVar35 = pbVar34;
-      pbVar34 = pbVar35 + 1;
-      if (bVar30 != *pbVar35) {
-        bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,"unexpected character \'%c\'");
-        if (!bVar37) {
+      pbVar34 = pbVar33;
+      pbVar33 = pbVar34 + 1;
+      if (bVar30 != *pbVar34) {
+        bVar35 = Json_ParseError(error,errorSize,line,column,"unexpected character \'%c\'");
+        if (!bVar35) {
           return false;
         }
         goto LAB_143793374;
@@ -1008,12 +1007,12 @@ LAB_143792ff6:
       bVar30 = pcVar16[1];
       pcVar16 = pcVar16 + 1;
     } while (bVar30 != 0);
-    iVar36 = iVar36 + ((int)pbVar34 - iVar14);
+    column = column + ((int)pbVar33 - iVar14);
 LAB_143793374:
-    uVar26 = (ulonglong)*pbVar34;
-    pbVar20 = pbVar34;
+    uVar26 = (ulonglong)*pbVar33;
+    pbVar20 = pbVar33;
     if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-      pauVar24 = (undefined1 (*) [16])(pbVar35 + 2);
+      pauVar24 = (undefined1 (*) [16])(pbVar34 + 2);
       auVar13._8_8_ = _s__eE;
       auVar13._0_8_ = _s_____;
       while (iVar14 = vpcmpestri_avx(auVar13,*pauVar24,0x10,4,0x10), iVar14 == 0x10) {
@@ -1021,20 +1020,20 @@ LAB_143793374:
       }
       uVar19 = 0;
       pbVar20 = *pauVar24 + iVar14;
-      uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
-      if (pbVar20 < pbVar34) {
+      uVar26 = (longlong)pbVar20 - (longlong)pbVar33;
+      if (pbVar20 < pbVar33) {
         uVar26 = uVar19;
       }
       if (uVar26 != 0) {
         do {
-          iVar15 = iVar36 + 1;
-          iVar14 = iVar33 + 1;
-          iVar36 = 1;
-          if (pbVar34[uVar19] != 10) {
-            iVar14 = iVar33;
-            iVar36 = iVar15;
+          iVar15 = column + 1;
+          iVar14 = line + 1;
+          column = 1;
+          if (pbVar33[uVar19] != 10) {
+            iVar14 = line;
+            column = iVar15;
           }
-          iVar33 = iVar14;
+          line = iVar14;
           uVar19 = uVar19 + 1;
         } while (uVar19 < uVar26);
       }
@@ -1047,11 +1046,11 @@ LAB_143793374:
     pcVar16 = "null";
     bVar30 = 0x6e;
     do {
-      pbVar35 = pbVar34;
-      pbVar34 = pbVar35 + 1;
-      if (bVar30 != *pbVar35) {
-        bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,"unexpected character \'%c\'");
-        if (!bVar37) {
+      pbVar34 = pbVar33;
+      pbVar33 = pbVar34 + 1;
+      if (bVar30 != *pbVar34) {
+        bVar35 = Json_ParseError(error,errorSize,line,column,"unexpected character \'%c\'");
+        if (!bVar35) {
           return false;
         }
         goto LAB_143793134;
@@ -1059,35 +1058,35 @@ LAB_143793374:
       bVar30 = pcVar16[1];
       pcVar16 = pcVar16 + 1;
     } while (bVar30 != 0);
-    iVar36 = iVar36 + ((int)pbVar34 - iVar14);
+    column = column + ((int)pbVar33 - iVar14);
 LAB_143793134:
-    uVar26 = (ulonglong)*pbVar34;
-    pbVar20 = pbVar34;
+    uVar26 = (ulonglong)*pbVar33;
+    pbVar20 = pbVar33;
     if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-      pauVar24 = (undefined1 (*) [16])(pbVar35 + 2);
+      pauVar24 = (undefined1 (*) [16])(pbVar34 + 2);
       auVar11._8_8_ = _s__eE;
       auVar11._0_8_ = _s_____;
       while (iVar14 = vpcmpestri_avx(auVar11,*pauVar24,0x10,4,0x10), iVar14 == 0x10) {
         pauVar24 = pauVar24 + 1;
       }
       pbVar20 = *pauVar24 + iVar14;
-      uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
-      if (pbVar20 < pbVar34) {
+      uVar26 = (longlong)pbVar20 - (longlong)pbVar33;
+      if (pbVar20 < pbVar33) {
         uVar26 = 0;
       }
-      pbVar35 = pbVar34;
+      pbVar34 = pbVar33;
       if (uVar26 != 0) {
         do {
-          iVar15 = iVar36 + 1;
-          iVar14 = iVar33 + 1;
-          iVar36 = 1;
-          if (*pbVar35 != 10) {
-            iVar14 = iVar33;
-            iVar36 = iVar15;
+          iVar15 = column + 1;
+          iVar14 = line + 1;
+          column = 1;
+          if (*pbVar34 != 10) {
+            iVar14 = line;
+            column = iVar15;
           }
-          iVar33 = iVar14;
-          pbVar35 = pbVar35 + 1;
-        } while ((ulonglong)((longlong)pbVar35 - (longlong)pbVar34) < uVar26);
+          line = iVar14;
+          pbVar34 = pbVar34 + 1;
+        } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar33) < uVar26);
       }
       uVar26 = (ulonglong)*pbVar20;
     }
@@ -1098,11 +1097,11 @@ LAB_143793134:
     puVar22 = &s_true;
     bVar30 = 0x74;
     do {
-      pbVar35 = pbVar34;
-      pbVar34 = pbVar35 + 1;
-      if (bVar30 != *pbVar35) {
-        bVar37 = Json_ParseError(param_2,param_3,iVar33,iVar36,"unexpected character \'%c\'");
-        if (!bVar37) {
+      pbVar34 = pbVar33;
+      pbVar33 = pbVar34 + 1;
+      if (bVar30 != *pbVar34) {
+        bVar35 = Json_ParseError(error,errorSize,line,column,"unexpected character \'%c\'");
+        if (!bVar35) {
           return false;
         }
         goto LAB_143793254;
@@ -1110,35 +1109,35 @@ LAB_143793134:
       bVar30 = puVar22[1];
       puVar22 = puVar22 + 1;
     } while (bVar30 != 0);
-    iVar36 = iVar36 + ((int)pbVar34 - iVar14);
+    column = column + ((int)pbVar33 - iVar14);
 LAB_143793254:
-    uVar26 = (ulonglong)*pbVar34;
-    pbVar20 = pbVar34;
+    uVar26 = (ulonglong)*pbVar33;
+    pbVar20 = pbVar33;
     if (((&DAT_14471f6b0)[uVar26] & 2) != 0) {
-      pauVar24 = (undefined1 (*) [16])(pbVar35 + 2);
+      pauVar24 = (undefined1 (*) [16])(pbVar34 + 2);
       auVar12._8_8_ = _s__eE;
       auVar12._0_8_ = _s_____;
       while (iVar14 = vpcmpestri_avx(auVar12,*pauVar24,0x10,4,0x10), iVar14 == 0x10) {
         pauVar24 = pauVar24 + 1;
       }
       pbVar20 = *pauVar24 + iVar14;
-      uVar26 = (longlong)pbVar20 - (longlong)pbVar34;
-      if (pbVar20 < pbVar34) {
+      uVar26 = (longlong)pbVar20 - (longlong)pbVar33;
+      if (pbVar20 < pbVar33) {
         uVar26 = 0;
       }
-      pbVar35 = pbVar34;
+      pbVar34 = pbVar33;
       if (uVar26 != 0) {
         do {
-          iVar15 = iVar36 + 1;
-          iVar14 = iVar33 + 1;
-          iVar36 = 1;
-          if (*pbVar35 != 10) {
-            iVar14 = iVar33;
-            iVar36 = iVar15;
+          iVar15 = column + 1;
+          iVar14 = line + 1;
+          column = 1;
+          if (*pbVar34 != 10) {
+            iVar14 = line;
+            column = iVar15;
           }
-          iVar33 = iVar14;
-          pbVar35 = pbVar35 + 1;
-        } while ((ulonglong)((longlong)pbVar35 - (longlong)pbVar34) < uVar26);
+          line = iVar14;
+          pbVar34 = pbVar34 + 1;
+        } while ((ulonglong)((longlong)pbVar34 - (longlong)pbVar33) < uVar26);
       }
       uVar26 = (ulonglong)*pbVar20;
     }
@@ -1149,7 +1148,7 @@ LAB_143793254:
 LAB_1437934a7:
   pcVar16 = "unexpected character \'%c\'";
 LAB_1437934b3:
-  Json_ParseError(param_2,param_3,iVar33,iVar36,pcVar16);
+  Json_ParseError(error,errorSize,line,column,pcVar16);
   return false;
 }
 
@@ -1162,7 +1161,7 @@ LAB_1437934b3:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::InterpolateString(Json *this,char *param_1,char *param_2,ulong64 param_3)
+bool __thiscall Json::InterpolateString(Json *this,char *string,char *output,ulong64 outputSize)
 
 {
   char cVar1;
@@ -1184,26 +1183,26 @@ bool __thiscall Json::InterpolateString(Json *this,char *param_1,char *param_2,u
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  cVar1 = *param_1;
-  pcVar11 = param_2;
+  cVar1 = *string;
+  pcVar11 = output;
   while( true ) {
     if (cVar1 == '\0') {
       return true;
     }
-    pcVar4 = strstr(param_1,"{{");
-    pcVar9 = param_2 + (param_3 - (longlong)pcVar11);
+    pcVar4 = strstr(string,"{{");
+    pcVar9 = output + (outputSize - (longlong)pcVar11);
     if (pcVar4 == (char *)0x0) break;
     if (pcVar11 != (char *)0x0) {
       pcVar7 = pcVar11;
-      if (param_1 != (char *)0x0) {
-        pcVar12 = pcVar4 + -(longlong)param_1;
-        if (pcVar9 + -1 <= pcVar4 + -(longlong)param_1) {
+      if (string != (char *)0x0) {
+        pcVar12 = pcVar4 + -(longlong)string;
+        if (pcVar9 + -1 <= pcVar4 + -(longlong)string) {
           pcVar12 = pcVar9 + -1;
         }
         if (pcVar12 != (char *)0x0) {
           do {
-            if (pcVar7[(longlong)param_1 - (longlong)pcVar11] == '\0') break;
-            *pcVar7 = pcVar7[(longlong)param_1 - (longlong)pcVar11];
+            if (pcVar7[(longlong)string - (longlong)pcVar11] == '\0') break;
+            *pcVar7 = pcVar7[(longlong)string - (longlong)pcVar11];
             pcVar7 = pcVar7 + 1;
             pcVar12 = pcVar12 + -1;
           } while (pcVar12 != (char *)0x0);
@@ -1214,7 +1213,7 @@ bool __thiscall Json::InterpolateString(Json *this,char *param_1,char *param_2,u
       }
     }
     pcVar7 = pcVar4 + 2;
-    pcVar11 = pcVar11 + ((longlong)pcVar4 - (longlong)param_1);
+    pcVar11 = pcVar11 + ((longlong)pcVar4 - (longlong)string);
     pcVar9 = strstr(pcVar7,"}}");
     if (pcVar9 == (char *)0x0) {
       return false;
@@ -1286,20 +1285,20 @@ LAB_1437905c5:
       break;
     case '\a':
     }
-    uVar5 = Json_sprintf(pcVar11,(ulong64)(param_2 + (param_3 - (longlong)pcVar11)),"%s");
-    param_1 = pcVar9 + 2;
+    uVar5 = Json_sprintf(pcVar11,(ulong64)(output + (outputSize - (longlong)pcVar11)),"%s");
+    string = pcVar9 + 2;
     pcVar11 = pcVar11 + uVar5;
-    cVar1 = *param_1;
+    cVar1 = *string;
   }
   if (pcVar11 == (char *)0x0) {
     return true;
   }
-  if (param_1 != (char *)0x0) {
+  if (string != (char *)0x0) {
     if (pcVar9 + -1 <= pcVar9) {
       pcVar9 = pcVar9 + -1;
     }
     if (pcVar9 != (char *)0x0) {
-      lVar14 = (longlong)param_1 - (longlong)pcVar11;
+      lVar14 = (longlong)string - (longlong)pcVar11;
       do {
         if (pcVar11[lVar14] == '\0') break;
         *pcVar11 = pcVar11[lVar14];
@@ -1403,10 +1402,10 @@ Json * __thiscall Json::operator++(Json *this,Json *__return_storage_ptr__)
 
 // 14378C1D0  operator==  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:996)
 
-bool __thiscall Json::operator==(Json *this,Json *param_1)
+bool __thiscall Json::operator==(Json *this,Json *rhs)
 
 {
-  if ((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) {
+  if ((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) {
     return true;
   }
   return false;
@@ -1415,10 +1414,10 @@ bool __thiscall Json::operator==(Json *this,Json *param_1)
 
 // 14378C1F0  operator!=  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1002)
 
-bool __thiscall Json::operator!=(Json *this,Json *param_1)
+bool __thiscall Json::operator!=(Json *this,Json *rhs)
 
 {
-  if ((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) {
+  if ((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) {
     return false;
   }
   return true;
@@ -1732,7 +1731,7 @@ bool __thiscall Json::IsObject(Json *this)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetName(Json *this,char *param_1,ulong64 param_2)
+bool __thiscall Json::GetName(Json *this,char *value,ulong64 size)
 
 {
   ulonglong _Size;
@@ -1750,17 +1749,17 @@ bool __thiscall Json::GetName(Json *this,char *param_1,ulong64 param_2)
     if (jsonAssertHandler != (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0)
     {
       (*jsonAssertHandler)
-                (_Size <= param_2,"length <= size",
+                (_Size <= size,"length <= size",
                  "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp","Json::GetName",
                  0x453,"");
     }
-    if (_Size <= param_2) {
-      memcpy(param_1,this->m_key,_Size);
-      param_1[_Size] = '\0';
+    if (_Size <= size) {
+      memcpy(value,this->m_key,_Size);
+      value[_Size] = '\0';
       return true;
     }
   }
-  *param_1 = '\0';
+  *value = '\0';
                     /* WARNING: Read-only address (ram,0x000144463568) is written */
   return false;
 }
@@ -1772,7 +1771,7 @@ bool __thiscall Json::GetName(Json *this,char *param_1,ulong64 param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetText(Json *this,char *param_1,ulong64 param_2)
+bool __thiscall Json::GetText(Json *this,char *value,ulong64 size)
 
 {
   ulonglong _Size;
@@ -1788,18 +1787,18 @@ bool __thiscall Json::GetText(Json *this,char *param_1,ulong64 param_2)
   _Size = ((longlong)iVar1 - (longlong)_Src) + 1 + (longlong)pauVar2;
   if (jsonAssertHandler != (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
     (*jsonAssertHandler)
-              (_Size <= param_2,"length <= size",
+              (_Size <= size,"length <= size",
                "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp","Json::GetText",0x466
                ,"");
   }
-  if (_Size <= param_2) {
-    memcpy(param_1,_Src,_Size);
-    param_1[_Size] = '\0';
+  if (_Size <= size) {
+    memcpy(value,_Src,_Size);
+    value[_Size] = '\0';
   }
   else {
-    *param_1 = '\0';
+    *value = '\0';
   }
-  return _Size <= param_2;
+  return _Size <= size;
 }
 
 
@@ -1809,7 +1808,7 @@ bool __thiscall Json::GetText(Json *this,char *param_1,ulong64 param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetChild(Json *this,char *param_1,Json *param_2)
+bool __thiscall Json::GetChild(Json *this,char *name,Json *child)
 
 {
   char cVar1;
@@ -1841,13 +1840,13 @@ bool __thiscall Json::GetChild(Json *this,char *param_1,Json *param_2)
       pcVar5 = pcVar3;
       do {
         cVar1 = *pcVar5;
-        cVar2 = pcVar5[(longlong)param_1 - (longlong)pcVar3];
+        cVar2 = pcVar5[(longlong)name - (longlong)pcVar3];
         if (cVar1 != cVar2) break;
         pcVar5 = pcVar5 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        param_2->m_key = pcVar3;
-        param_2->m_value = *pauVar7 + (longlong)iVar6 + 1;
+        child->m_key = pcVar3;
+        child->m_value = *pauVar7 + (longlong)iVar6 + 1;
         return true;
       }
       pauVar7 = (undefined1 (*) [16])Json_Skip(*pauVar7 + (longlong)iVar6 + 1);
@@ -1865,19 +1864,19 @@ bool __thiscall Json::GetChild(Json *this,char *param_1,Json *param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetElement(Json *this,ulong64 param_1,Json *param_2)
+bool __thiscall Json::GetElement(Json *this,ulong64 index,Json *elem)
 
 {
   char *pcVar1;
-  char *pcVar2;
-  int iVar3;
+  char *p;
+  int iVar2;
+  undefined1 (*pauVar3) [16];
   undefined1 (*pauVar4) [16];
-  undefined1 (*pauVar5) [16];
   undefined1 (*local_18) [16];
   char *pcStack_10;
   
-  param_2->m_key = (char *)0x0;
-  param_2->m_value = UNDEFINED;
+  elem->m_key = (char *)0x0;
+  elem->m_value = UNDEFINED;
   pcVar1 = this->m_value;
   if (1 < (byte)(*pcVar1 - 1U)) {
                     /* WARNING: Read-only address (ram,0x000144463568) is written */
@@ -1886,54 +1885,54 @@ bool __thiscall Json::GetElement(Json *this,ulong64 param_1,Json *param_2)
   }
   local_18 = (undefined1 (*) [16])0x0;
   pcStack_10 = UNDEFINED;
-  pcVar2 = UNDEFINED;
-  pauVar5 = (undefined1 (*) [16])0x0;
+  p = UNDEFINED;
+  pauVar4 = (undefined1 (*) [16])0x0;
   if (pcVar1 == (char *)0x0) goto LAB_14378ef00;
   if (*pcVar1 == '\0') goto LAB_14378ef00;
   if (pcVar1[1] == '\x04') {
     local_18 = (undefined1 (*) [16])(pcVar1 + 2);
-    pauVar4 = local_18;
-    while (iVar3 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar3 == 0x10) {
-      pauVar4 = pauVar4 + 1;
+    pauVar3 = local_18;
+    while (iVar2 = vpcmpestri_avx(_s_,*pauVar3,0,1,0x10), iVar2 == 0x10) {
+      pauVar3 = pauVar3 + 1;
     }
     do {
-      pcVar2 = *pauVar4 + (longlong)iVar3 + 1;
-      pauVar5 = local_18;
-      pcStack_10 = *pauVar4 + (longlong)iVar3 + 1;
+      p = *pauVar3 + (longlong)iVar2 + 1;
+      pauVar4 = local_18;
+      pcStack_10 = *pauVar3 + (longlong)iVar2 + 1;
 LAB_14378ef00:
       while( true ) {
         do {
-          if ((pauVar5 == (undefined1 (*) [16])0x0) && (pcVar2 == UNDEFINED)) {
+          if ((pauVar4 == (undefined1 (*) [16])0x0) && (p == UNDEFINED)) {
             return false;
           }
-          if (param_1 == 0) {
-            param_2->m_key = (char *)local_18;
-            param_2->m_value = pcStack_10;
+          if (index == 0) {
+            elem->m_key = (char *)local_18;
+            elem->m_value = pcStack_10;
             return true;
           }
-          param_1 = param_1 - 1;
-        } while ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0'));
-        pcVar2 = Json_Skip(pcVar2);
-        if (*pcVar2 == '\x04') break;
-        pcStack_10 = pcVar2;
-        if (*pcVar2 == '\x03') {
+          index = index - 1;
+        } while ((p == (char *)0x0) || (*p == '\0'));
+        p = Json_Skip(p);
+        if (*p == '\x04') break;
+        pcStack_10 = p;
+        if (*p == '\x03') {
           local_18 = (undefined1 (*) [16])0x0;
-          pcVar2 = UNDEFINED;
-          pauVar5 = local_18;
+          p = UNDEFINED;
+          pauVar4 = local_18;
           pcStack_10 = UNDEFINED;
         }
       }
-      local_18 = (undefined1 (*) [16])(pcVar2 + 1);
-      pauVar4 = local_18;
-      while (iVar3 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar3 == 0x10) {
-        pauVar4 = pauVar4 + 1;
+      local_18 = (undefined1 (*) [16])(p + 1);
+      pauVar3 = local_18;
+      while (iVar2 = vpcmpestri_avx(_s_,*pauVar3,0,1,0x10), iVar2 == 0x10) {
+        pauVar3 = pauVar3 + 1;
       }
     } while( true );
   }
-  pauVar5 = local_18;
+  pauVar4 = local_18;
   pcStack_10 = UNDEFINED;
   if (pcVar1[1] == '\x03') goto LAB_14378ef00;
-  pcVar2 = pcVar1 + 1;
+  p = pcVar1 + 1;
   pcStack_10 = pcVar1 + 1;
   goto LAB_14378ef00;
 }
@@ -1944,7 +1943,7 @@ LAB_14378ef00:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetObject(Json *this,Json *param_1)
+bool __thiscall Json::GetObject(Json *this,Json *value)
 
 {
   char *pcVar1;
@@ -1955,8 +1954,8 @@ bool __thiscall Json::GetObject(Json *this,Json *param_1)
   if ((char)(*pauVar3)[0] < '\t') {
     if ((*pauVar3)[0] == '\x01') {
       pcVar1 = this->m_value;
-      param_1->m_key = this->m_key;
-      param_1->m_value = pcVar1;
+      value->m_key = this->m_key;
+      value->m_value = pcVar1;
       return true;
     }
   }
@@ -1974,7 +1973,7 @@ bool __thiscall Json::GetObject(Json *this,Json *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetArray(Json *this,Json *param_1)
+bool __thiscall Json::GetArray(Json *this,Json *value)
 
 {
   char *pcVar1;
@@ -1985,8 +1984,8 @@ bool __thiscall Json::GetArray(Json *this,Json *param_1)
   if ((char)(*pauVar3)[0] < '\t') {
     if ((*pauVar3)[0] == '\x02') {
       pcVar1 = this->m_value;
-      param_1->m_key = this->m_key;
-      param_1->m_value = pcVar1;
+      value->m_key = this->m_key;
+      value->m_value = pcVar1;
       return true;
     }
   }
@@ -2005,7 +2004,7 @@ bool __thiscall Json::GetArray(Json *this,Json *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetString(Json *this,char *param_1,ulong64 param_2)
+bool __thiscall Json::GetString(Json *this,char *value,ulong64 size)
 
 {
   char *pcVar1;
@@ -2023,17 +2022,17 @@ bool __thiscall Json::GetString(Json *this,char *param_1,ulong64 param_2)
     if (jsonAssertHandler != (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0)
     {
       (*jsonAssertHandler)
-                (_Size <= param_2,"length <= size",
+                (_Size <= size,"length <= size",
                  "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp","Json::GetString",
                  0x4c2,"");
     }
-    if (_Size <= param_2) {
-      memcpy(param_1,this->m_value + 1,_Size);
-      param_1[_Size] = '\0';
+    if (_Size <= size) {
+      memcpy(value,this->m_value + 1,_Size);
+      value[_Size] = '\0';
       return true;
     }
   }
-  *param_1 = '\0';
+  *value = '\0';
                     /* WARNING: Read-only address (ram,0x000144463568) is written */
   return false;
 }
@@ -2041,21 +2040,21 @@ bool __thiscall Json::GetString(Json *this,char *param_1,ulong64 param_2)
 
 // 14378F810  GetString  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1233)
 
-bool __thiscall Json::GetString(Json *this,char **param_1)
+bool __thiscall Json::GetString(Json *this,char **value)
 
 {
   if (*this->m_value != '\b') {
-    *param_1 = "";
+    *value = "";
     return false;
   }
-  *param_1 = this->m_value + 1;
+  *value = this->m_value + 1;
   return true;
 }
 
 
 // 14378F000  GetFloat32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1246)
 
-bool __thiscall Json::GetFloat32(Json *this,float *param_1)
+bool __thiscall Json::GetFloat32(Json *this,float *value)
 
 {
   int *piVar1;
@@ -2068,18 +2067,18 @@ bool __thiscall Json::GetFloat32(Json *this,float *param_1)
     piVar1 = _errno();
     if (((*piVar1 == 0) && (-3.4028234663852886e+38 <= dVar2)) && (dVar2 <= 3.4028234663852886e+38))
     {
-      *param_1 = (float)dVar2;
+      *value = (float)dVar2;
       return true;
     }
   }
-  *param_1 = 0.0;
+  *value = 0.0;
   return false;
 }
 
 
 // 14378F0B0  GetFloat64  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1266)
 
-bool __thiscall Json::GetFloat64(Json *this,double *param_1)
+bool __thiscall Json::GetFloat64(Json *this,double *value)
 
 {
   int *piVar1;
@@ -2089,13 +2088,13 @@ bool __thiscall Json::GetFloat64(Json *this,double *param_1)
   if ('\b' < *this->m_value) {
     _set_errno(0);
     dVar2 = strtod(this->m_value,&local_res8);
-    *param_1 = dVar2;
+    *value = dVar2;
     piVar1 = _errno();
     if (*piVar1 == 0) {
       return true;
     }
   }
-  *param_1 = 0.0;
+  *value = 0.0;
   return false;
 }
 
@@ -2103,7 +2102,7 @@ bool __thiscall Json::GetFloat64(Json *this,double *param_1)
 // 14378F4A0  GetInt8  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1307)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetInt8(Json *this,schar *param_1)
+bool __thiscall Json::GetInt8(Json *this,schar *value)
 
 {
   bool bVar1;
@@ -2119,11 +2118,11 @@ bool __thiscall Json::GetInt8(Json *this,schar *param_1)
                  0x523,"");
     }
     if (local_res18[0] + 0x80U < 0x100) {
-      *param_1 = (schar)local_res18[0];
+      *value = (schar)local_res18[0];
       return true;
     }
   }
-  *param_1 = '\0';
+  *value = '\0';
   return false;
 }
 
@@ -2131,7 +2130,7 @@ bool __thiscall Json::GetInt8(Json *this,schar *param_1)
 // 14378F130  GetInt16  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1328)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetInt16(Json *this,short *param_1)
+bool __thiscall Json::GetInt16(Json *this,short *value)
 
 {
   bool bVar1;
@@ -2147,11 +2146,11 @@ bool __thiscall Json::GetInt16(Json *this,short *param_1)
                  0x538,"");
     }
     if (local_res18[0] + 0x8000U < 0x10000) {
-      *param_1 = (short)local_res18[0];
+      *value = (short)local_res18[0];
       return true;
     }
   }
-  *param_1 = 0;
+  *value = 0;
   return false;
 }
 
@@ -2159,7 +2158,7 @@ bool __thiscall Json::GetInt16(Json *this,short *param_1)
 // 14378F200  GetInt32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1349)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetInt32(Json *this,int *param_1)
+bool __thiscall Json::GetInt32(Json *this,int *value)
 
 {
   bool bVar1;
@@ -2175,11 +2174,11 @@ bool __thiscall Json::GetInt32(Json *this,int *param_1)
                  0x54d,"");
     }
     if (local_res18 + 0x80000000U < 0x100000000) {
-      *param_1 = (int)local_res18;
+      *value = (int)local_res18;
       return true;
     }
   }
-  *param_1 = 0;
+  *value = 0;
   return false;
 }
 
@@ -2189,7 +2188,7 @@ bool __thiscall Json::GetInt32(Json *this,int *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetInt64(Json *this,long64 *param_1)
+bool __thiscall Json::GetInt64(Json *this,long64 *value)
 
 {
   byte bVar1;
@@ -2202,7 +2201,7 @@ bool __thiscall Json::GetInt64(Json *this,long64 *param_1)
   ulonglong uVar8;
   undefined1 (*local_28) [16];
   
-  *param_1 = 0;
+  *value = 0;
   pauVar2 = (undefined1 (*) [16])this->m_value;
   pauVar7 = pauVar2;
   if ('\b' < (char)(*pauVar2)[0]) {
@@ -2244,12 +2243,12 @@ bool __thiscall Json::GetInt64(Json *this,long64 *param_1)
       if (bVar4 == 0) {
         uVar5 = uVar8;
       }
-      *param_1 = uVar5;
+      *value = uVar5;
     }
     if ((iVar6 == 0) && (local_28 == pauVar7)) {
       return true;
     }
-    *param_1 = 0;
+    *value = 0;
   }
   return false;
 }
@@ -2258,7 +2257,7 @@ bool __thiscall Json::GetInt64(Json *this,long64 *param_1)
 // 14378FC40  GetUInt8  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1428)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetUInt8(Json *this,uchar *param_1)
+bool __thiscall Json::GetUInt8(Json *this,uchar *value)
 
 {
   bool bVar1;
@@ -2274,11 +2273,11 @@ bool __thiscall Json::GetUInt8(Json *this,uchar *param_1)
                  0x59c,"");
     }
     if (local_res18[0] < 0x100) {
-      *param_1 = (uchar)local_res18[0];
+      *value = (uchar)local_res18[0];
       return true;
     }
   }
-  *param_1 = '\0';
+  *value = '\0';
   return false;
 }
 
@@ -2286,7 +2285,7 @@ bool __thiscall Json::GetUInt8(Json *this,uchar *param_1)
 // 14378F940  GetUInt16  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1449)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetUInt16(Json *this,ushort *param_1)
+bool __thiscall Json::GetUInt16(Json *this,ushort *value)
 
 {
   bool bVar1;
@@ -2302,11 +2301,11 @@ bool __thiscall Json::GetUInt16(Json *this,ushort *param_1)
                  0x5b1,"");
     }
     if (local_res18[0] < 0x10000) {
-      *param_1 = (ushort)local_res18[0];
+      *value = (ushort)local_res18[0];
       return true;
     }
   }
-  *param_1 = 0;
+  *value = 0;
   return false;
 }
 
@@ -2314,7 +2313,7 @@ bool __thiscall Json::GetUInt16(Json *this,ushort *param_1)
 // 14378F9F0  GetUInt32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1470)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-bool __thiscall Json::GetUInt32(Json *this,uint *param_1)
+bool __thiscall Json::GetUInt32(Json *this,uint *value)
 
 {
   bool bVar1;
@@ -2330,11 +2329,11 @@ bool __thiscall Json::GetUInt32(Json *this,uint *param_1)
                  0x5c6,"");
     }
     if (local_res18[0] < 0x100000000) {
-      *param_1 = (uint)local_res18[0];
+      *value = (uint)local_res18[0];
       return true;
     }
   }
-  *param_1 = 0;
+  *value = 0;
   return false;
 }
 
@@ -2344,7 +2343,7 @@ bool __thiscall Json::GetUInt32(Json *this,uint *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall Json::GetUInt64(Json *this,ulong64 *param_1)
+bool __thiscall Json::GetUInt64(Json *this,ulong64 *value)
 
 {
   byte bVar1;
@@ -2356,7 +2355,7 @@ bool __thiscall Json::GetUInt64(Json *this,ulong64 *param_1)
   ulonglong uVar7;
   undefined1 (*local_18) [16];
   
-  *param_1 = 0;
+  *value = 0;
   pauVar2 = (undefined1 (*) [16])this->m_value;
   pauVar6 = pauVar2;
   if ('\b' < (char)(*pauVar2)[0]) {
@@ -2386,13 +2385,13 @@ bool __thiscall Json::GetUInt64(Json *this,ulong64 *param_1)
       iVar4 = 0x22;
     }
     else {
-      *param_1 = uVar7;
+      *value = uVar7;
       iVar4 = 0;
     }
     if ((iVar4 == 0) && (local_18 == (undefined1 (*) [16])(*pauVar6 + iVar5))) {
       return true;
     }
-    *param_1 = 0;
+    *value = 0;
   }
   return false;
 }
@@ -2400,26 +2399,26 @@ bool __thiscall Json::GetUInt64(Json *this,ulong64 *param_1)
 
 // 14378EC60  GetBool  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1532)
 
-bool __thiscall Json::GetBool(Json *this,bool *param_1)
+bool __thiscall Json::GetBool(Json *this,bool *value)
 
 {
   if (1 < (byte)(*this->m_value - 5U)) {
-    *param_1 = false;
+    *value = false;
     return false;
   }
-  *param_1 = *this->m_value == '\x05';
+  *value = *this->m_value == '\x05';
   return true;
 }
 
 
 // 14378EC90  GetBytes  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1545)
 
-ulong64 __thiscall Json::GetBytes(Json *this,void *param_1,int param_2)
+ulong64 __thiscall Json::GetBytes(Json *this,void *value,int bufferSize)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Base64_Decode(this->m_value + 1,param_1,(longlong)param_2);
+  uVar1 = Base64_Decode(this->m_value + 1,value,(longlong)bufferSize);
   return uVar1;
 }
 
@@ -2536,10 +2535,10 @@ Json * __thiscall Json::operator[](Json *this,Json *__return_storage_ptr__,ulong
 {
   char cVar1;
   char *pcVar2;
-  char *pcVar3;
-  int iVar4;
+  char *p;
+  int iVar3;
+  undefined1 (*pauVar4) [16];
   undefined1 (*pauVar5) [16];
-  undefined1 (*pauVar6) [16];
   undefined1 (*local_18) [16];
   char *pcStack_10;
   
@@ -2552,24 +2551,24 @@ Json * __thiscall Json::operator[](Json *this,Json *__return_storage_ptr__,ulong
   }
   local_18 = (undefined1 (*) [16])0x0;
   pcStack_10 = UNDEFINED;
-  pcVar3 = UNDEFINED;
-  pauVar6 = (undefined1 (*) [16])0x0;
+  p = UNDEFINED;
+  pauVar5 = (undefined1 (*) [16])0x0;
   if (pcVar2 == (char *)0x0) goto LAB_14378c480;
   if (cVar1 == '\0') goto LAB_14378c480;
   if (pcVar2[1] == '\x04') {
     local_18 = (undefined1 (*) [16])(pcVar2 + 2);
-    pauVar5 = local_18;
-    while (iVar4 = vpcmpestri_avx(_s_,*pauVar5,0,1,0x10), iVar4 == 0x10) {
-      pauVar5 = pauVar5 + 1;
+    pauVar4 = local_18;
+    while (iVar3 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar3 == 0x10) {
+      pauVar4 = pauVar4 + 1;
     }
     do {
-      pcVar3 = *pauVar5 + (longlong)iVar4 + 1;
-      pauVar6 = local_18;
-      pcStack_10 = *pauVar5 + (longlong)iVar4 + 1;
+      p = *pauVar4 + (longlong)iVar3 + 1;
+      pauVar5 = local_18;
+      pcStack_10 = *pauVar4 + (longlong)iVar3 + 1;
 LAB_14378c480:
       while( true ) {
         do {
-          if ((pauVar6 == (undefined1 (*) [16])0x0) && (pcVar3 == UNDEFINED)) {
+          if ((pauVar5 == (undefined1 (*) [16])0x0) && (p == UNDEFINED)) {
                     /* WARNING: Read-only address (ram,0x000144463568) is written */
             return __return_storage_ptr__;
           }
@@ -2579,28 +2578,28 @@ LAB_14378c480:
             return __return_storage_ptr__;
           }
           param_1 = param_1 - 1;
-        } while ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0'));
-        pcVar3 = Json_Skip(pcVar3);
-        if (*pcVar3 == '\x04') break;
-        pcStack_10 = pcVar3;
-        if (*pcVar3 == '\x03') {
+        } while ((p == (char *)0x0) || (*p == '\0'));
+        p = Json_Skip(p);
+        if (*p == '\x04') break;
+        pcStack_10 = p;
+        if (*p == '\x03') {
           local_18 = (undefined1 (*) [16])0x0;
-          pcVar3 = UNDEFINED;
-          pauVar6 = local_18;
+          p = UNDEFINED;
+          pauVar5 = local_18;
           pcStack_10 = UNDEFINED;
         }
       }
-      local_18 = (undefined1 (*) [16])(pcVar3 + 1);
-      pauVar5 = local_18;
-      while (iVar4 = vpcmpestri_avx(_s_,*pauVar5,0,1,0x10), iVar4 == 0x10) {
-        pauVar5 = pauVar5 + 1;
+      local_18 = (undefined1 (*) [16])(p + 1);
+      pauVar4 = local_18;
+      while (iVar3 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar3 == 0x10) {
+        pauVar4 = pauVar4 + 1;
       }
     } while( true );
   }
-  pauVar6 = local_18;
+  pauVar5 = local_18;
   pcStack_10 = UNDEFINED;
   if (pcVar2[1] == '\x03') goto LAB_14378c480;
-  pcVar3 = pcVar2 + 1;
+  p = pcVar2 + 1;
   pcStack_10 = pcVar2 + 1;
   goto LAB_14378c480;
 }
@@ -2615,56 +2614,56 @@ ulong64 __thiscall Json::Size(Json *this)
 
 {
   char *pcVar1;
-  char *pcVar2;
-  int iVar3;
-  ulong64 uVar4;
+  char *p;
+  int iVar2;
+  ulong64 uVar3;
+  undefined1 (*pauVar4) [16];
   undefined1 (*pauVar5) [16];
-  undefined1 (*pauVar6) [16];
   
   pcVar1 = this->m_value;
-  uVar4 = 0;
+  uVar3 = 0;
   if (1 < (byte)(*pcVar1 - 1U)) {
                     /* WARNING: Read-only address (ram,0x000144463568) is written */
     return 0;
   }
-  pcVar2 = UNDEFINED;
-  pauVar6 = (undefined1 (*) [16])0x0;
+  p = UNDEFINED;
+  pauVar5 = (undefined1 (*) [16])0x0;
   if (pcVar1 == (char *)0x0) goto LAB_143793ac0;
   if (*pcVar1 == '\0') goto LAB_143793ac0;
   if (pcVar1[1] == '\x04') {
-    pauVar6 = (undefined1 (*) [16])(pcVar1 + 2);
-    pauVar5 = pauVar6;
-    while (iVar3 = vpcmpestri_avx(_s_,*pauVar5,0,1,0x10), iVar3 == 0x10) {
-      pauVar5 = pauVar5 + 1;
+    pauVar5 = (undefined1 (*) [16])(pcVar1 + 2);
+    pauVar4 = pauVar5;
+    while (iVar2 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar2 == 0x10) {
+      pauVar4 = pauVar4 + 1;
     }
     do {
-      pcVar2 = *pauVar5 + (longlong)iVar3 + 1;
+      p = *pauVar4 + (longlong)iVar2 + 1;
 LAB_143793ac0:
       while( true ) {
         do {
-          if ((pauVar6 == (undefined1 (*) [16])0x0) && (pcVar2 == UNDEFINED)) {
-            return uVar4;
+          if ((pauVar5 == (undefined1 (*) [16])0x0) && (p == UNDEFINED)) {
+            return uVar3;
           }
-          uVar4 = uVar4 + 1;
-        } while ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0'));
-        pcVar2 = Json_Skip(pcVar2);
-        if (*pcVar2 == '\x04') break;
-        if (*pcVar2 == '\x03') {
-          pcVar2 = UNDEFINED;
-          pauVar6 = (undefined1 (*) [16])0x0;
+          uVar3 = uVar3 + 1;
+        } while ((p == (char *)0x0) || (*p == '\0'));
+        p = Json_Skip(p);
+        if (*p == '\x04') break;
+        if (*p == '\x03') {
+          p = UNDEFINED;
+          pauVar5 = (undefined1 (*) [16])0x0;
         }
       }
-      pauVar6 = (undefined1 (*) [16])(pcVar2 + 1);
-      pauVar5 = pauVar6;
-      while (iVar3 = vpcmpestri_avx(_s_,*pauVar5,0,1,0x10), iVar3 == 0x10) {
-        pauVar5 = pauVar5 + 1;
+      pauVar5 = (undefined1 (*) [16])(p + 1);
+      pauVar4 = pauVar5;
+      while (iVar2 = vpcmpestri_avx(_s_,*pauVar4,0,1,0x10), iVar2 == 0x10) {
+        pauVar4 = pauVar4 + 1;
       }
     } while( true );
   }
-  pauVar6 = (undefined1 (*) [16])0x0;
+  pauVar5 = (undefined1 (*) [16])0x0;
   if (pcVar1[1] == '\x03') goto LAB_143793ac0;
-  pcVar2 = pcVar1 + 1;
-  uVar4 = 0;
+  p = pcVar1 + 1;
+  uVar3 = 0;
   goto LAB_143793ac0;
 }
 
@@ -2733,19 +2732,19 @@ Json * __thiscall Json::ToArray(Json *this,Json *__return_storage_ptr__)
 
 // 1437949F0  ToString  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1635)
 
-char * __thiscall Json::ToString(Json *this,char *param_1)
+char * __thiscall Json::ToString(Json *this,char *defaultValue)
 
 {
   if (*this->m_value == '\b') {
     return this->m_value + 1;
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 1437945B0  ToFloat32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1646)
 
-float __thiscall Json::ToFloat32(Json *this,float param_1)
+float __thiscall Json::ToFloat32(Json *this,float defaultValue)
 
 {
   int *piVar1;
@@ -2754,24 +2753,24 @@ float __thiscall Json::ToFloat32(Json *this,float param_1)
   undefined1 auVar3 [64];
   char *local_res8 [4];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,param_1));
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,defaultValue));
   if ('\b' < *this->m_value) {
     _set_errno(0);
     dVar2 = strtod(this->m_value,local_res8);
     piVar1 = _errno();
-    param_1 = auVar3._0_4_;
+    defaultValue = auVar3._0_4_;
     if (((*piVar1 == 0) && (-3.4028234663852886e+38 <= dVar2)) && (dVar2 <= 3.4028234663852886e+38))
     {
       return (float)dVar2;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794660  ToFloat64  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1657)
 
-double __thiscall Json::ToFloat64(Json *this,double param_1)
+double __thiscall Json::ToFloat64(Json *this,double defaultValue)
 
 {
   int *piVar1;
@@ -2786,14 +2785,14 @@ double __thiscall Json::ToFloat64(Json *this,double param_1)
       return dVar2;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 1437948B0  ToInt8  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1668)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-schar __thiscall Json::ToInt8(Json *this,schar param_1)
+schar __thiscall Json::ToInt8(Json *this,schar defaultValue)
 
 {
   bool bVar1;
@@ -2812,14 +2811,14 @@ schar __thiscall Json::ToInt8(Json *this,schar param_1)
       return (schar)local_res18[0];
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794700  ToInt16  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1679)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-short __thiscall Json::ToInt16(Json *this,short param_1)
+short __thiscall Json::ToInt16(Json *this,short defaultValue)
 
 {
   bool bVar1;
@@ -2838,14 +2837,14 @@ short __thiscall Json::ToInt16(Json *this,short param_1)
       return (short)local_res18[0];
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 1437947B0  ToInt32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1690)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-int __thiscall Json::ToInt32(Json *this,int param_1)
+int __thiscall Json::ToInt32(Json *this,int defaultValue)
 
 {
   bool bVar1;
@@ -2864,13 +2863,13 @@ int __thiscall Json::ToInt32(Json *this,int param_1)
       return (int)local_res18;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794870  ToInt64  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1701)
 
-long64 __thiscall Json::ToInt64(Json *this,long64 param_1)
+long64 __thiscall Json::ToInt64(Json *this,long64 defaultValue)
 
 {
   bool bVar1;
@@ -2879,7 +2878,7 @@ long64 __thiscall Json::ToInt64(Json *this,long64 param_1)
   local_res18[0] = 0;
   bVar1 = GetInt64(this,local_res18);
   if (!bVar1) {
-    local_res18[0] = param_1;
+    local_res18[0] = defaultValue;
   }
   return local_res18[0];
 }
@@ -2888,7 +2887,7 @@ long64 __thiscall Json::ToInt64(Json *this,long64 param_1)
 // 143794B80  ToUInt8  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1712)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-uchar __thiscall Json::ToUInt8(Json *this,uchar param_1)
+uchar __thiscall Json::ToUInt8(Json *this,uchar defaultValue)
 
 {
   bool bVar1;
@@ -2908,14 +2907,14 @@ uchar __thiscall Json::ToUInt8(Json *this,uchar param_1)
       return local_res18;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794A10  ToUInt16  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1723)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-ushort __thiscall Json::ToUInt16(Json *this,ushort param_1)
+ushort __thiscall Json::ToUInt16(Json *this,ushort defaultValue)
 
 {
   bool bVar1;
@@ -2935,14 +2934,14 @@ ushort __thiscall Json::ToUInt16(Json *this,ushort param_1)
       return local_res18;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794AA0  ToUInt32  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1734)
 // global jsonAssertHandler 15666fb50 HighGlobal _func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr * (8)
 
-uint __thiscall Json::ToUInt32(Json *this,uint param_1)
+uint __thiscall Json::ToUInt32(Json *this,uint defaultValue)
 
 {
   bool bVar1;
@@ -2962,13 +2961,13 @@ uint __thiscall Json::ToUInt32(Json *this,uint param_1)
       return local_res18;
     }
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 143794B40  ToUInt64  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1745)
 
-ulong64 __thiscall Json::ToUInt64(Json *this,ulong64 param_1)
+ulong64 __thiscall Json::ToUInt64(Json *this,ulong64 defaultValue)
 
 {
   bool bVar1;
@@ -2977,7 +2976,7 @@ ulong64 __thiscall Json::ToUInt64(Json *this,ulong64 param_1)
   local_res18[0] = 0;
   bVar1 = GetUInt64(this,local_res18);
   if (!bVar1) {
-    local_res18[0] = param_1;
+    local_res18[0] = defaultValue;
   }
   return local_res18[0];
 }
@@ -2985,24 +2984,24 @@ ulong64 __thiscall Json::ToUInt64(Json *this,ulong64 param_1)
 
 // 143794590  ToBool  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1756)
 
-bool __thiscall Json::ToBool(Json *this,bool param_1)
+bool __thiscall Json::ToBool(Json *this,bool defaultValue)
 
 {
   if ((byte)(*this->m_value - 5U) < 2) {
     return *this->m_value == '\x05';
   }
-  return param_1;
+  return defaultValue;
 }
 
 
 // 14378E3A0  Error  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1771)
 
-bool __thiscall JsonSerializer::Error(JsonSerializer *this,char *param_1)
+bool __thiscall JsonSerializer::Error(JsonSerializer *this,char *fmt)
 
 {
   char local_res18 [16];
   
-  Json_vsprintf(this->m_error,0x80,param_1,local_res18);
+  Json_vsprintf(this->m_error,0x80,fmt,local_res18);
   *this->m_pos = '\0';
   this->m_closed = true;
   return false;
@@ -3011,7 +3010,7 @@ bool __thiscall JsonSerializer::Error(JsonSerializer *this,char *param_1)
 
 // 143795440  Write  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:1783)
 
-bool __thiscall JsonSerializer::Write(JsonSerializer *this,char *param_1,int param_2)
+bool __thiscall JsonSerializer::Write(JsonSerializer *this,char *text,int length)
 
 {
   bool bVar1;
@@ -3020,7 +3019,7 @@ bool __thiscall JsonSerializer::Write(JsonSerializer *this,char *param_1,int par
   if (this->m_closed != false) {
     return false;
   }
-  _Size = (size_t)param_2;
+  _Size = (size_t)length;
   if (this->m_buffer == (char *)0x0) {
     this->m_pos = this->m_pos + _Size;
     return true;
@@ -3029,7 +3028,7 @@ bool __thiscall JsonSerializer::Write(JsonSerializer *this,char *param_1,int par
     bVar1 = Error(this,"out of memory");
     return bVar1;
   }
-  memcpy(this->m_pos,param_1,_Size);
+  memcpy(this->m_pos,text,_Size);
   this->m_pos = this->m_pos + _Size;
   return true;
 }
@@ -3048,7 +3047,7 @@ JsonSerializer * __thiscall JsonSerializer::JsonSerializer(JsonSerializer *this)
 // 14378C0C0  JsonSerializer  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2089)
 
 JsonSerializer * __thiscall
-JsonSerializer::JsonSerializer(JsonSerializer *this,char *param_1,char *param_2,ulong64 param_3)
+JsonSerializer::JsonSerializer(JsonSerializer *this,char *indent,char *output,ulong64 outputSize)
 
 {
   char *pcVar1;
@@ -3056,12 +3055,12 @@ JsonSerializer::JsonSerializer(JsonSerializer *this,char *param_1,char *param_2,
   longlong lVar3;
   
   memset(this,0,0xf8);
-  this->m_buffer = param_2;
-  this->m_end = param_2 + param_3;
-  this->m_pos = param_2;
-  if ((param_1 != (char *)0x0) && (pcVar1 = this->m_indent, pcVar1 != (char *)0x0)) {
+  this->m_buffer = output;
+  this->m_end = output + outputSize;
+  this->m_pos = output;
+  if ((indent != (char *)0x0) && (pcVar1 = this->m_indent, pcVar1 != (char *)0x0)) {
     lVar2 = 0xf;
-    lVar3 = (longlong)param_1 - (longlong)pcVar1;
+    lVar3 = (longlong)indent - (longlong)pcVar1;
     do {
       if (pcVar1[lVar3] == '\0') break;
       *pcVar1 = pcVar1[lVar3];
@@ -3108,7 +3107,7 @@ ulong64 __thiscall JsonSerializer::Size(JsonSerializer *this)
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::BeginObject(JsonSerializer *this,char *param_1)
+bool __thiscall JsonSerializer::BeginObject(JsonSerializer *this,char *name)
 
 {
   char cVar1;
@@ -3117,12 +3116,12 @@ bool __thiscall JsonSerializer::BeginObject(JsonSerializer *this,char *param_1)
   JsonType JVar4;
   bool bVar5;
   longlong lVar6;
-  char *pcVar7;
-  int iVar8;
-  size_t sVar9;
-  longlong lVar10;
-  undefined1 (*pauVar11) [16];
-  byte *pbVar12;
+  char *fmt;
+  int iVar7;
+  size_t sVar8;
+  longlong lVar9;
+  undefined1 (*pauVar10) [16];
+  byte *pbVar11;
   byte local_res8 [8];
   
   if (jsonAssertHandler != (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
@@ -3131,24 +3130,24 @@ bool __thiscall JsonSerializer::BeginObject(JsonSerializer *this,char *param_1)
                "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                "JsonSerializer::Begin",0x7e3,"");
   }
-  iVar8 = this->m_parentCount;
+  iVar7 = this->m_parentCount;
   JVar4 = JSON_UNDEFINED;
-  if (0 < iVar8) {
-    JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
+  if (0 < iVar7) {
+    JVar4 = this->m_parentTypes[(longlong)iVar7 + -1];
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar4 != JSON_OBJECT) {
 LAB_14378cdfd:
-      if (0 < iVar8) {
+      if (0 < iVar7) {
         if (jsonAssertHandler !=
             (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
           (*jsonAssertHandler)
-                    (iVar8 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                    (iVar7 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                      "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                      "JsonSerializer::Key",0x7a5,"");
-          iVar8 = this->m_parentCount;
+          iVar7 = this->m_parentCount;
         }
-        if ((0 < iVar8) && (this->m_parentTypes[(longlong)iVar8 + 0x1f] != JSON_UNDEFINED)) {
+        if ((0 < iVar7) && (this->m_parentTypes[(longlong)iVar7 + 0x1f] != JSON_UNDEFINED)) {
           if (this->m_closed != false) {
             return false;
           }
@@ -3183,25 +3182,25 @@ LAB_14378ced1:
               return false;
             }
           }
-          iVar8 = 0;
+          iVar7 = 0;
           if (0 < this->m_parentCount) {
             do {
               lVar6 = -1;
               do {
-                lVar10 = lVar6 + 1;
+                lVar9 = lVar6 + 1;
                 lVar3 = lVar6 + 1;
-                lVar6 = lVar10;
+                lVar6 = lVar9;
               } while (this->m_indent[lVar3] != '\0');
-              bVar5 = Write(this,this->m_indent,(int)lVar10);
+              bVar5 = Write(this,this->m_indent,(int)lVar9);
               if (!bVar5) {
                 return false;
               }
-              iVar8 = iVar8 + 1;
-            } while (iVar8 < this->m_parentCount);
+              iVar7 = iVar7 + 1;
+            } while (iVar7 < this->m_parentCount);
           }
         }
       }
-      if (param_1 == (char *)0x0) goto LAB_14378d201;
+      if (name == (char *)0x0) goto LAB_14378d201;
       if (this->m_closed != false) {
         return false;
       }
@@ -3219,23 +3218,23 @@ LAB_14378cf5b:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar11 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
-          pauVar11 = pauVar11 + 1;
+      cVar1 = *name;
+      while (pauVar10 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar7 = vpcmpestri_avx(_s________,*pauVar10,0,8,0x10), iVar7 == 0x10) {
+          pauVar10 = pauVar10 + 1;
         }
-        pbVar12 = *pauVar11 + iVar8;
+        pbVar11 = *pauVar10 + iVar7;
         if (this->m_closed != false) {
           return false;
         }
-        sVar9 = (size_t)((int)pbVar12 - (int)param_1);
+        sVar8 = (size_t)((int)pbVar11 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_14378d00e:
-          this->m_pos = this->m_pos + sVar9;
+          this->m_pos = this->m_pos + sVar8;
         }
         else {
-          if (this->m_pos + sVar9 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar9);
+          if (this->m_pos + sVar8 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar8);
             goto LAB_14378d00e;
           }
           bVar5 = Error(this,"out of memory");
@@ -3243,27 +3242,27 @@ LAB_14378d00e:
             return false;
           }
         }
-        bVar2 = *pbVar12;
+        bVar2 = *pbVar11;
         if (bVar2 == 0) break;
         local_res8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar10 = lVar6 + 1;
+            lVar9 = lVar6 + 1;
             lVar3 = lVar6 + 1;
-            lVar6 = lVar10;
+            lVar6 = lVar9;
           } while (local_res8[lVar3] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar9 = (size_t)(int)lVar10;
+          sVar8 = (size_t)(int)lVar9;
           if (this->m_buffer == (char *)0x0) {
 LAB_14378d116:
-            this->m_pos = this->m_pos + sVar9;
+            this->m_pos = this->m_pos + sVar8;
           }
           else {
-            if (this->m_pos + sVar9 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res8,sVar9);
+            if (this->m_pos + sVar8 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res8,sVar8);
               goto LAB_14378d116;
             }
 LAB_14378d0a5:
@@ -3305,8 +3304,8 @@ LAB_14378d077:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar12 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar11 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -3348,7 +3347,7 @@ LAB_14378d1b1:
       }
       if (this->m_buffer != (char *)0x0) {
         if (this->m_end <= this->m_pos + 2) {
-          pcVar7 = "out of memory";
+          fmt = "out of memory";
           goto LAB_14378d1e3;
         }
         *this->m_pos = ' ';
@@ -3356,14 +3355,14 @@ LAB_14378d1b1:
       this->m_pos = this->m_pos + 1;
       goto LAB_14378d201;
     }
-    pcVar7 = "key expected inside object";
+    fmt = "key expected inside object";
   }
   else {
     if (JVar4 == JSON_OBJECT) goto LAB_14378cdfd;
-    pcVar7 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
   }
 LAB_14378d1e3:
-  bVar5 = Error(this,pcVar7);
+  bVar5 = Error(this,fmt);
   if (!bVar5) {
     return bVar5;
   }
@@ -3379,13 +3378,13 @@ LAB_14378d201:
                "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                "JsonSerializer::Begin",0x7ef,"");
   }
-  iVar8 = this->m_parentCount;
-  if (iVar8 < 0x20) {
-    if (0 < iVar8) {
-      this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
-      iVar8 = this->m_parentCount;
+  iVar7 = this->m_parentCount;
+  if (iVar7 < 0x20) {
+    if (0 < iVar7) {
+      this->m_parentTypes[(longlong)iVar7 + 0x1f] = JSON_OBJECT;
+      iVar7 = this->m_parentCount;
     }
-    this->m_parentTypes[iVar8] = JSON_OBJECT;
+    this->m_parentTypes[iVar7] = JSON_OBJECT;
     this->m_parentChild[this->m_parentCount] = false;
     this->m_parentCount = this->m_parentCount + 1;
     return true;
@@ -3471,7 +3470,7 @@ LAB_14378e2ca:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::BeginArray(JsonSerializer *this,char *param_1)
+bool __thiscall JsonSerializer::BeginArray(JsonSerializer *this,char *name)
 
 {
   char cVar1;
@@ -3480,12 +3479,12 @@ bool __thiscall JsonSerializer::BeginArray(JsonSerializer *this,char *param_1)
   JsonType JVar4;
   bool bVar5;
   longlong lVar6;
-  char *pcVar7;
-  int iVar8;
-  size_t sVar9;
-  longlong lVar10;
-  undefined1 (*pauVar11) [16];
-  byte *pbVar12;
+  char *fmt;
+  int iVar7;
+  size_t sVar8;
+  longlong lVar9;
+  undefined1 (*pauVar10) [16];
+  byte *pbVar11;
   byte local_res8 [8];
   
   if (jsonAssertHandler != (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
@@ -3494,24 +3493,24 @@ bool __thiscall JsonSerializer::BeginArray(JsonSerializer *this,char *param_1)
                "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                "JsonSerializer::Begin",0x7e3,"");
   }
-  iVar8 = this->m_parentCount;
+  iVar7 = this->m_parentCount;
   JVar4 = JSON_UNDEFINED;
-  if (0 < iVar8) {
-    JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
+  if (0 < iVar7) {
+    JVar4 = this->m_parentTypes[(longlong)iVar7 + -1];
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar4 != JSON_OBJECT) {
 LAB_14378c71d:
-      if (0 < iVar8) {
+      if (0 < iVar7) {
         if (jsonAssertHandler !=
             (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
           (*jsonAssertHandler)
-                    (iVar8 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                    (iVar7 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                      "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                      "JsonSerializer::Key",0x7a5,"");
-          iVar8 = this->m_parentCount;
+          iVar7 = this->m_parentCount;
         }
-        if ((0 < iVar8) && (this->m_parentTypes[(longlong)iVar8 + 0x1f] != JSON_UNDEFINED)) {
+        if ((0 < iVar7) && (this->m_parentTypes[(longlong)iVar7 + 0x1f] != JSON_UNDEFINED)) {
           if (this->m_closed != false) {
             return false;
           }
@@ -3546,25 +3545,25 @@ LAB_14378c7f1:
               return false;
             }
           }
-          iVar8 = 0;
+          iVar7 = 0;
           if (0 < this->m_parentCount) {
             do {
               lVar6 = -1;
               do {
-                lVar10 = lVar6 + 1;
+                lVar9 = lVar6 + 1;
                 lVar3 = lVar6 + 1;
-                lVar6 = lVar10;
+                lVar6 = lVar9;
               } while (this->m_indent[lVar3] != '\0');
-              bVar5 = Write(this,this->m_indent,(int)lVar10);
+              bVar5 = Write(this,this->m_indent,(int)lVar9);
               if (!bVar5) {
                 return false;
               }
-              iVar8 = iVar8 + 1;
-            } while (iVar8 < this->m_parentCount);
+              iVar7 = iVar7 + 1;
+            } while (iVar7 < this->m_parentCount);
           }
         }
       }
-      if (param_1 == (char *)0x0) goto LAB_14378cb21;
+      if (name == (char *)0x0) goto LAB_14378cb21;
       if (this->m_closed != false) {
         return false;
       }
@@ -3582,23 +3581,23 @@ LAB_14378c87b:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar11 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
-          pauVar11 = pauVar11 + 1;
+      cVar1 = *name;
+      while (pauVar10 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar7 = vpcmpestri_avx(_s________,*pauVar10,0,8,0x10), iVar7 == 0x10) {
+          pauVar10 = pauVar10 + 1;
         }
-        pbVar12 = *pauVar11 + iVar8;
+        pbVar11 = *pauVar10 + iVar7;
         if (this->m_closed != false) {
           return false;
         }
-        sVar9 = (size_t)((int)pbVar12 - (int)param_1);
+        sVar8 = (size_t)((int)pbVar11 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_14378c92e:
-          this->m_pos = this->m_pos + sVar9;
+          this->m_pos = this->m_pos + sVar8;
         }
         else {
-          if (this->m_pos + sVar9 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar9);
+          if (this->m_pos + sVar8 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar8);
             goto LAB_14378c92e;
           }
           bVar5 = Error(this,"out of memory");
@@ -3606,27 +3605,27 @@ LAB_14378c92e:
             return false;
           }
         }
-        bVar2 = *pbVar12;
+        bVar2 = *pbVar11;
         if (bVar2 == 0) break;
         local_res8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar10 = lVar6 + 1;
+            lVar9 = lVar6 + 1;
             lVar3 = lVar6 + 1;
-            lVar6 = lVar10;
+            lVar6 = lVar9;
           } while (local_res8[lVar3] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar9 = (size_t)(int)lVar10;
+          sVar8 = (size_t)(int)lVar9;
           if (this->m_buffer == (char *)0x0) {
 LAB_14378ca36:
-            this->m_pos = this->m_pos + sVar9;
+            this->m_pos = this->m_pos + sVar8;
           }
           else {
-            if (this->m_pos + sVar9 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res8,sVar9);
+            if (this->m_pos + sVar8 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res8,sVar8);
               goto LAB_14378ca36;
             }
 LAB_14378c9c5:
@@ -3668,8 +3667,8 @@ LAB_14378c997:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar12 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar11 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -3711,7 +3710,7 @@ LAB_14378cad1:
       }
       if (this->m_buffer != (char *)0x0) {
         if (this->m_end <= this->m_pos + 2) {
-          pcVar7 = "out of memory";
+          fmt = "out of memory";
           goto LAB_14378cb03;
         }
         *this->m_pos = ' ';
@@ -3719,14 +3718,14 @@ LAB_14378cad1:
       this->m_pos = this->m_pos + 1;
       goto LAB_14378cb21;
     }
-    pcVar7 = "key expected inside object";
+    fmt = "key expected inside object";
   }
   else {
     if (JVar4 == JSON_OBJECT) goto LAB_14378c71d;
-    pcVar7 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
   }
 LAB_14378cb03:
-  bVar5 = Error(this,pcVar7);
+  bVar5 = Error(this,fmt);
   if (!bVar5) {
     return bVar5;
   }
@@ -3742,13 +3741,13 @@ LAB_14378cb21:
                "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                "JsonSerializer::Begin",0x7ef,"");
   }
-  iVar8 = this->m_parentCount;
-  if (iVar8 < 0x20) {
-    if (0 < iVar8) {
-      this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
-      iVar8 = this->m_parentCount;
+  iVar7 = this->m_parentCount;
+  if (iVar7 < 0x20) {
+    if (0 < iVar7) {
+      this->m_parentTypes[(longlong)iVar7 + 0x1f] = JSON_OBJECT;
+      iVar7 = this->m_parentCount;
     }
-    this->m_parentTypes[iVar8] = JSON_ARRAY;
+    this->m_parentTypes[iVar7] = JSON_ARRAY;
     this->m_parentChild[this->m_parentCount] = false;
     this->m_parentCount = this->m_parentCount + 1;
     return true;
@@ -3833,7 +3832,7 @@ LAB_14378e13a:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::Null(JsonSerializer *this,char *param_1)
+bool __thiscall JsonSerializer::Null(JsonSerializer *this,char *name)
 
 {
   char cVar1;
@@ -3842,35 +3841,35 @@ bool __thiscall JsonSerializer::Null(JsonSerializer *this,char *param_1)
   JsonType JVar4;
   bool bVar5;
   longlong lVar6;
-  char *pcVar7;
-  int iVar8;
-  size_t sVar9;
-  longlong lVar10;
-  undefined1 (*pauVar11) [16];
-  byte *pbVar12;
+  char *fmt;
+  int iVar7;
+  size_t sVar8;
+  longlong lVar9;
+  undefined1 (*pauVar10) [16];
+  byte *pbVar11;
   byte local_res8 [8];
   
   JVar4 = JSON_UNDEFINED;
-  iVar8 = this->m_parentCount;
-  if (0 < iVar8) {
-    JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
+  iVar7 = this->m_parentCount;
+  if (0 < iVar7) {
+    JVar4 = this->m_parentTypes[(longlong)iVar7 + -1];
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar4 == JSON_OBJECT) {
-      pcVar7 = "key expected inside object";
+      fmt = "key expected inside object";
       goto LAB_143792143;
     }
 LAB_143791d5a:
-    if (0 < iVar8) {
+    if (0 < iVar7) {
       if (jsonAssertHandler !=
           (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
         (*jsonAssertHandler)
-                  (iVar8 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                  (iVar7 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                    "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                    "JsonSerializer::Key",0x7a5,"");
-        iVar8 = this->m_parentCount;
+        iVar7 = this->m_parentCount;
       }
-      if ((0 < iVar8) && (this->m_parentTypes[(longlong)iVar8 + 0x1f] != JSON_UNDEFINED)) {
+      if ((0 < iVar7) && (this->m_parentTypes[(longlong)iVar7 + 0x1f] != JSON_UNDEFINED)) {
         if (this->m_closed != false) {
           return false;
         }
@@ -3905,25 +3904,25 @@ LAB_143791e4d:
             return false;
           }
         }
-        iVar8 = 0;
+        iVar7 = 0;
         if (0 < this->m_parentCount) {
           do {
             lVar6 = -1;
             do {
-              lVar10 = lVar6 + 1;
+              lVar9 = lVar6 + 1;
               lVar3 = lVar6 + 1;
-              lVar6 = lVar10;
+              lVar6 = lVar9;
             } while (this->m_indent[lVar3] != '\0');
-            bVar5 = Write(this,this->m_indent,(int)lVar10);
+            bVar5 = Write(this,this->m_indent,(int)lVar9);
             if (!bVar5) {
               return false;
             }
-            iVar8 = iVar8 + 1;
-          } while (iVar8 < this->m_parentCount);
+            iVar7 = iVar7 + 1;
+          } while (iVar7 < this->m_parentCount);
         }
       }
     }
-    if (param_1 != (char *)0x0) {
+    if (name != (char *)0x0) {
       if (this->m_closed != false) {
         return false;
       }
@@ -3941,23 +3940,23 @@ LAB_143791ed7:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar11 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
-          pauVar11 = pauVar11 + 1;
+      cVar1 = *name;
+      while (pauVar10 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar7 = vpcmpestri_avx(_s________,*pauVar10,0,8,0x10), iVar7 == 0x10) {
+          pauVar10 = pauVar10 + 1;
         }
-        pbVar12 = *pauVar11 + iVar8;
+        pbVar11 = *pauVar10 + iVar7;
         if (this->m_closed != false) {
           return false;
         }
-        sVar9 = (size_t)((int)pbVar12 - (int)param_1);
+        sVar8 = (size_t)((int)pbVar11 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_143791f72:
-          this->m_pos = this->m_pos + sVar9;
+          this->m_pos = this->m_pos + sVar8;
         }
         else {
-          if (this->m_pos + sVar9 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar9);
+          if (this->m_pos + sVar8 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar8);
             goto LAB_143791f72;
           }
           bVar5 = Error(this,"out of memory");
@@ -3965,27 +3964,27 @@ LAB_143791f72:
             return false;
           }
         }
-        bVar2 = *pbVar12;
+        bVar2 = *pbVar11;
         if (bVar2 == 0) break;
         local_res8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar10 = lVar6 + 1;
+            lVar9 = lVar6 + 1;
             lVar3 = lVar6 + 1;
-            lVar6 = lVar10;
+            lVar6 = lVar9;
           } while (local_res8[lVar3] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar9 = (size_t)(int)lVar10;
+          sVar8 = (size_t)(int)lVar9;
           if (this->m_buffer == (char *)0x0) {
 LAB_143792076:
-            this->m_pos = this->m_pos + sVar9;
+            this->m_pos = this->m_pos + sVar8;
           }
           else {
-            if (this->m_pos + sVar9 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res8,sVar9);
+            if (this->m_pos + sVar8 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res8,sVar8);
               goto LAB_143792076;
             }
 LAB_143792009:
@@ -4027,8 +4026,8 @@ LAB_143791fdb:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar12 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar11 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -4070,7 +4069,7 @@ LAB_143792111:
         }
         if (this->m_buffer != (char *)0x0) {
           if (this->m_end <= this->m_pos + 2) {
-            pcVar7 = "out of memory";
+            fmt = "out of memory";
             goto LAB_143792143;
           }
           *this->m_pos = ' ';
@@ -4081,9 +4080,9 @@ LAB_143792111:
   }
   else {
     if (JVar4 == JSON_OBJECT) goto LAB_143791d5a;
-    pcVar7 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
 LAB_143792143:
-    bVar5 = Error(this,pcVar7);
+    bVar5 = Error(this,fmt);
     if (!bVar5) {
       return false;
     }
@@ -4105,12 +4104,12 @@ LAB_143792143:
   }
   this->m_pos = this->m_pos + 4;
 LAB_1437921a7:
-  iVar8 = this->m_parentCount;
-  if (0 < iVar8) {
-    this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
-    iVar8 = this->m_parentCount;
+  iVar7 = this->m_parentCount;
+  if (0 < iVar7) {
+    this->m_parentTypes[(longlong)iVar7 + 0x1f] = JSON_OBJECT;
+    iVar7 = this->m_parentCount;
   }
-  if (iVar8 == 0) {
+  if (iVar7 == 0) {
     *this->m_pos = '\0';
     this->m_closed = true;
   }
@@ -4127,7 +4126,7 @@ LAB_1437921a7:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::Int(JsonSerializer *this,char *param_1,long64 param_2)
+bool __thiscall JsonSerializer::Int(JsonSerializer *this,char *name,long64 value)
 
 {
   char cVar1;
@@ -4136,14 +4135,14 @@ bool __thiscall JsonSerializer::Int(JsonSerializer *this,char *param_1,long64 pa
   bool bVar4;
   to_chars_result *ptVar5;
   longlong lVar6;
-  char *pcVar7;
+  char *fmt;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  int iVar10;
-  size_t sVar11;
-  longlong lVar12;
-  undefined1 (*pauVar13) [16];
-  byte *pbVar14;
+  int iVar9;
+  size_t sVar10;
+  longlong lVar11;
+  undefined1 (*pauVar12) [16];
+  byte *pbVar13;
   undefined1 auStackY_a8 [32];
   byte local_78 [8];
   undefined4 local_70;
@@ -4162,8 +4161,7 @@ bool __thiscall JsonSerializer::Int(JsonSerializer *this,char *param_1,long64 pa
   local_48 = 0;
   local_40 = 0;
   local_38 = 0;
-  ptVar5 = std::_Integer_to_chars<__int64>(&local_60,(char *)&local_50,(char *)&local_30,param_2,10)
-  ;
+  ptVar5 = std::_Integer_to_chars<__int64>(&local_60,(char *)&local_50,(char *)&local_30,value,10);
   local_70 = *(undefined4 *)&ptVar5->ptr;
   uStack_6c = *(undefined4 *)((longlong)&ptVar5->ptr + 4);
   eStack_68 = ptVar5->ec;
@@ -4171,28 +4169,28 @@ bool __thiscall JsonSerializer::Int(JsonSerializer *this,char *param_1,long64 pa
   if (ptVar5->ec == 0) {
     *ptVar5->ptr = '\0';
   }
-  iVar10 = this->m_parentCount;
+  iVar9 = this->m_parentCount;
   JVar3 = JSON_UNDEFINED;
-  if (0 < iVar10) {
-    JVar3 = this->m_parentTypes[(longlong)iVar10 + -1];
+  if (0 < iVar9) {
+    JVar3 = this->m_parentTypes[(longlong)iVar9 + -1];
   }
-  lVar8 = -1;
-  if (param_1 == (char *)0x0) {
+  lVar7 = -1;
+  if (name == (char *)0x0) {
     if (JVar3 == JSON_OBJECT) {
-      pcVar7 = "key expected inside object";
+      fmt = "key expected inside object";
       goto LAB_14379024b;
     }
 LAB_14378fdc9:
-    if (0 < iVar10) {
+    if (0 < iVar9) {
       if (jsonAssertHandler !=
           (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
         (*jsonAssertHandler)
-                  (iVar10 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                  (iVar9 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                    "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                    "JsonSerializer::Key",0x7a5,"");
-        iVar10 = this->m_parentCount;
+        iVar9 = this->m_parentCount;
       }
-      if ((0 < iVar10) && (this->m_parentTypes[(longlong)iVar10 + 0x1f] != JSON_UNDEFINED)) {
+      if ((0 < iVar9) && (this->m_parentTypes[(longlong)iVar9 + 0x1f] != JSON_UNDEFINED)) {
         if (this->m_closed != false) {
           return false;
         }
@@ -4227,25 +4225,25 @@ LAB_14378fdc9:
             return false;
           }
         }
-        iVar10 = 0;
+        iVar9 = 0;
         if (0 < this->m_parentCount) {
           do {
             lVar6 = -1;
             do {
-              lVar12 = lVar6 + 1;
-              lVar9 = lVar6 + 1;
-              lVar6 = lVar12;
-            } while (this->m_indent[lVar9] != '\0');
-            bVar4 = Write(this,this->m_indent,(int)lVar12);
+              lVar11 = lVar6 + 1;
+              lVar8 = lVar6 + 1;
+              lVar6 = lVar11;
+            } while (this->m_indent[lVar8] != '\0');
+            bVar4 = Write(this,this->m_indent,(int)lVar11);
             if (!bVar4) {
               return false;
             }
-            iVar10 = iVar10 + 1;
-          } while (iVar10 < this->m_parentCount);
+            iVar9 = iVar9 + 1;
+          } while (iVar9 < this->m_parentCount);
         }
       }
     }
-    if (param_1 != (char *)0x0) {
+    if (name != (char *)0x0) {
       if (this->m_closed != false) {
         return false;
       }
@@ -4262,22 +4260,22 @@ LAB_14378fdc9:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar13 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar10 = vpcmpestri_avx(_s________,*pauVar13,0,8,0x10), iVar10 == 0x10) {
-          pauVar13 = pauVar13 + 1;
+      cVar1 = *name;
+      while (pauVar12 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar9 = vpcmpestri_avx(_s________,*pauVar12,0,8,0x10), iVar9 == 0x10) {
+          pauVar12 = pauVar12 + 1;
         }
-        pbVar14 = *pauVar13 + iVar10;
+        pbVar13 = *pauVar12 + iVar9;
         if (this->m_closed != false) {
           return false;
         }
-        sVar11 = (size_t)((int)pbVar14 - (int)param_1);
+        sVar10 = (size_t)((int)pbVar13 - (int)name);
         if (this->m_buffer == (char *)0x0) {
-          this->m_pos = this->m_pos + sVar11;
+          this->m_pos = this->m_pos + sVar10;
         }
-        else if (this->m_pos + sVar11 + 1 < this->m_end) {
-          memcpy(this->m_pos,param_1,sVar11);
-          this->m_pos = this->m_pos + sVar11;
+        else if (this->m_pos + sVar10 + 1 < this->m_end) {
+          memcpy(this->m_pos,name,sVar10);
+          this->m_pos = this->m_pos + sVar10;
         }
         else {
           bVar4 = Error(this,"out of memory");
@@ -4285,27 +4283,27 @@ LAB_14378fdc9:
             return false;
           }
         }
-        bVar2 = *pbVar14;
+        bVar2 = *pbVar13;
         if (bVar2 == 0) break;
         local_78[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar12 = lVar6 + 1;
-            lVar9 = lVar6 + 1;
-            lVar6 = lVar12;
-          } while (local_78[lVar9] != 0);
+            lVar11 = lVar6 + 1;
+            lVar8 = lVar6 + 1;
+            lVar6 = lVar11;
+          } while (local_78[lVar8] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar11 = (size_t)(int)lVar12;
+          sVar10 = (size_t)(int)lVar11;
           if (this->m_buffer == (char *)0x0) {
-            this->m_pos = this->m_pos + sVar11;
+            this->m_pos = this->m_pos + sVar10;
           }
           else {
-            if (this->m_end <= this->m_pos + sVar11 + 1) goto LAB_1437900e7;
-            memcpy(this->m_pos,local_78,sVar11);
-            this->m_pos = this->m_pos + sVar11;
+            if (this->m_end <= this->m_pos + sVar10 + 1) goto LAB_1437900e7;
+            memcpy(this->m_pos,local_78,sVar10);
+            this->m_pos = this->m_pos + sVar10;
           }
         }
         else {
@@ -4345,8 +4343,8 @@ LAB_1437900e7:
             }
           }
         }
-        param_1 = (char *)(pbVar14 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar13 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -4386,7 +4384,7 @@ LAB_1437900e7:
         }
         if (this->m_buffer != (char *)0x0) {
           if (this->m_end <= this->m_pos + 2) {
-            pcVar7 = "out of memory";
+            fmt = "out of memory";
             goto LAB_14379024b;
           }
           *this->m_pos = ' ';
@@ -4397,42 +4395,42 @@ LAB_1437900e7:
   }
   else {
     if (JVar3 == JSON_OBJECT) goto LAB_14378fdc9;
-    pcVar7 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
 LAB_14379024b:
-    bVar4 = Error(this,pcVar7);
+    bVar4 = Error(this,fmt);
     if (!bVar4) {
       return false;
     }
   }
   do {
-    lVar9 = lVar8 + 1;
-    lVar6 = lVar8 + 1;
-    lVar8 = lVar9;
+    lVar8 = lVar7 + 1;
+    lVar6 = lVar7 + 1;
+    lVar7 = lVar8;
   } while (*(char *)((longlong)&local_50 + lVar6) != '\0');
   if (this->m_closed != false) {
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
     return false;
   }
-  sVar11 = (size_t)(int)lVar9;
+  sVar10 = (size_t)(int)lVar8;
   if (this->m_buffer != (char *)0x0) {
-    if (this->m_end <= this->m_pos + sVar11 + 1) {
+    if (this->m_end <= this->m_pos + sVar10 + 1) {
       bVar4 = Error(this,"out of memory");
       if (!bVar4) {
         return false;
       }
       goto LAB_1437902c5;
     }
-    memcpy(this->m_pos,&local_50,sVar11);
+    memcpy(this->m_pos,&local_50,sVar10);
   }
-  this->m_pos = this->m_pos + sVar11;
+  this->m_pos = this->m_pos + sVar10;
 LAB_1437902c5:
-  iVar10 = this->m_parentCount;
-  if (0 < iVar10) {
-    this->m_parentTypes[(longlong)iVar10 + 0x1f] = JSON_OBJECT;
-    iVar10 = this->m_parentCount;
+  iVar9 = this->m_parentCount;
+  if (0 < iVar9) {
+    this->m_parentTypes[(longlong)iVar9 + 0x1f] = JSON_OBJECT;
+    iVar9 = this->m_parentCount;
   }
-  if (iVar10 == 0) {
+  if (iVar9 == 0) {
     *this->m_pos = '\0';
     this->m_closed = true;
   }
@@ -4449,7 +4447,7 @@ LAB_1437902c5:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::UInt(JsonSerializer *this,char *param_1,ulong64 param_2)
+bool __thiscall JsonSerializer::UInt(JsonSerializer *this,char *name,ulong64 value)
 
 {
   char cVar1;
@@ -4459,15 +4457,15 @@ bool __thiscall JsonSerializer::UInt(JsonSerializer *this,char *param_1,ulong64 
   longlong lVar5;
   int iVar6;
   ulonglong uVar7;
-  char *pcVar8;
-  int iVar9;
-  size_t sVar10;
-  longlong lVar11;
-  undefined1 (*pauVar12) [16];
+  char *fmt;
+  int iVar8;
+  size_t sVar9;
+  longlong lVar10;
+  undefined1 (*pauVar11) [16];
   ulonglong *_Src;
-  byte *pbVar13;
+  byte *pbVar12;
+  longlong lVar13;
   longlong lVar14;
-  longlong lVar15;
   undefined1 auStackY_e8 [24];
   undefined1 auStackY_d0 [8];
   byte local_b8 [16];
@@ -4489,15 +4487,15 @@ bool __thiscall JsonSerializer::UInt(JsonSerializer *this,char *param_1,ulong64 
   local_80 = 0;
   do {
     _Src = (ulonglong *)((longlong)_Src + -1);
-    uVar7 = param_2 / 10;
-    *(char *)_Src = (char)param_2 + (char)uVar7 * -10 + '0';
-    param_2 = uVar7;
+    uVar7 = value / 10;
+    *(char *)_Src = (char)value + (char)uVar7 * -10 + '0';
+    value = uVar7;
   } while (uVar7 != 0);
-  iVar9 = 0;
-  sVar10 = (longlong)local_38 - (longlong)_Src;
-  if ((longlong)sVar10 < 0x21) {
-    memcpy(&local_98,_Src,sVar10);
-    local_a8 = (undefined1 *)((longlong)&local_98 + sVar10);
+  iVar8 = 0;
+  sVar9 = (longlong)local_38 - (longlong)_Src;
+  if ((longlong)sVar9 < 0x21) {
+    memcpy(&local_98,_Src,sVar9);
+    local_a8 = (undefined1 *)((longlong)&local_98 + sVar9);
     uStack_a0 = (ulonglong)uStack_a0._4_4_ << 0x20;
   }
   else {
@@ -4514,11 +4512,11 @@ bool __thiscall JsonSerializer::UInt(JsonSerializer *this,char *param_1,ulong64 
   if (0 < iVar6) {
     JVar3 = this->m_parentTypes[(longlong)iVar6 + -1];
   }
-  lVar14 = -1;
+  lVar13 = -1;
   uStack_a0 = lVar5;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar3 == JSON_OBJECT) {
-      pcVar8 = "key expected inside object";
+      fmt = "key expected inside object";
       goto LAB_1437951f2;
     }
 LAB_143794d8f:
@@ -4570,20 +4568,20 @@ LAB_143794d8f:
           do {
             lVar5 = -1;
             do {
-              lVar11 = lVar5 + 1;
-              lVar15 = lVar5 + 1;
-              lVar5 = lVar11;
-            } while (this->m_indent[lVar15] != '\0');
-            bVar4 = Write(this,this->m_indent,(int)lVar11);
+              lVar10 = lVar5 + 1;
+              lVar14 = lVar5 + 1;
+              lVar5 = lVar10;
+            } while (this->m_indent[lVar14] != '\0');
+            bVar4 = Write(this,this->m_indent,(int)lVar10);
             if (!bVar4) {
               return false;
             }
-            iVar9 = iVar9 + 1;
-          } while (iVar9 < this->m_parentCount);
+            iVar8 = iVar8 + 1;
+          } while (iVar8 < this->m_parentCount);
         }
       }
     }
-    if (param_1 != (char *)0x0) {
+    if (name != (char *)0x0) {
       if (this->m_closed != false) {
         return false;
       }
@@ -4600,22 +4598,22 @@ LAB_143794d8f:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar12 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar9 = vpcmpestri_avx(_s________,*pauVar12,0,8,0x10), iVar9 == 0x10) {
-          pauVar12 = pauVar12 + 1;
+      cVar1 = *name;
+      while (pauVar11 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
+          pauVar11 = pauVar11 + 1;
         }
-        pbVar13 = *pauVar12 + iVar9;
+        pbVar12 = *pauVar11 + iVar8;
         if (this->m_closed != false) {
           return false;
         }
-        sVar10 = (size_t)((int)pbVar13 - (int)param_1);
+        sVar9 = (size_t)((int)pbVar12 - (int)name);
         if (this->m_buffer == (char *)0x0) {
-          this->m_pos = this->m_pos + sVar10;
+          this->m_pos = this->m_pos + sVar9;
         }
-        else if (this->m_pos + sVar10 + 1 < this->m_end) {
-          memcpy(this->m_pos,param_1,sVar10);
-          this->m_pos = this->m_pos + sVar10;
+        else if (this->m_pos + sVar9 + 1 < this->m_end) {
+          memcpy(this->m_pos,name,sVar9);
+          this->m_pos = this->m_pos + sVar9;
         }
         else {
           bVar4 = Error(this,"out of memory");
@@ -4623,27 +4621,27 @@ LAB_143794d8f:
             return false;
           }
         }
-        bVar2 = *pbVar13;
+        bVar2 = *pbVar12;
         if (bVar2 == 0) break;
         local_b8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar5 = -1;
           do {
-            lVar11 = lVar5 + 1;
-            lVar15 = lVar5 + 1;
-            lVar5 = lVar11;
-          } while (local_b8[lVar15] != 0);
+            lVar10 = lVar5 + 1;
+            lVar14 = lVar5 + 1;
+            lVar5 = lVar10;
+          } while (local_b8[lVar14] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar10 = (size_t)(int)lVar11;
+          sVar9 = (size_t)(int)lVar10;
           if (this->m_buffer == (char *)0x0) {
-            this->m_pos = this->m_pos + sVar10;
+            this->m_pos = this->m_pos + sVar9;
           }
           else {
-            if (this->m_end <= this->m_pos + sVar10 + 1) goto LAB_143795096;
-            memcpy(this->m_pos,local_b8,sVar10);
-            this->m_pos = this->m_pos + sVar10;
+            if (this->m_end <= this->m_pos + sVar9 + 1) goto LAB_143795096;
+            memcpy(this->m_pos,local_b8,sVar9);
+            this->m_pos = this->m_pos + sVar9;
           }
         }
         else {
@@ -4683,8 +4681,8 @@ LAB_143795096:
             }
           }
         }
-        param_1 = (char *)(pbVar13 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar12 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -4724,7 +4722,7 @@ LAB_143795096:
         }
         if (this->m_buffer != (char *)0x0) {
           if (this->m_end <= this->m_pos + 2) {
-            pcVar8 = "out of memory";
+            fmt = "out of memory";
             goto LAB_1437951f2;
           }
           *this->m_pos = ' ';
@@ -4735,42 +4733,42 @@ LAB_143795096:
   }
   else {
     if (JVar3 == JSON_OBJECT) goto LAB_143794d8f;
-    pcVar8 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
 LAB_1437951f2:
-    bVar4 = Error(this,pcVar8);
+    bVar4 = Error(this,fmt);
     if (!bVar4) {
       return false;
     }
   }
   do {
-    lVar15 = lVar14 + 1;
-    lVar5 = lVar14 + 1;
-    lVar14 = lVar15;
+    lVar14 = lVar13 + 1;
+    lVar5 = lVar13 + 1;
+    lVar13 = lVar14;
   } while (*(char *)((longlong)&local_98 + lVar5) != '\0');
   if (this->m_closed != false) {
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
     return false;
   }
-  sVar10 = (size_t)(int)lVar15;
+  sVar9 = (size_t)(int)lVar14;
   if (this->m_buffer != (char *)0x0) {
-    if (this->m_end <= this->m_pos + sVar10 + 1) {
+    if (this->m_end <= this->m_pos + sVar9 + 1) {
       bVar4 = Error(this,"out of memory");
       if (!bVar4) {
         return false;
       }
       goto LAB_14379526b;
     }
-    memcpy(this->m_pos,&local_98,sVar10);
+    memcpy(this->m_pos,&local_98,sVar9);
   }
-  this->m_pos = this->m_pos + sVar10;
+  this->m_pos = this->m_pos + sVar9;
 LAB_14379526b:
-  iVar9 = this->m_parentCount;
-  if (0 < iVar9) {
-    this->m_parentTypes[(longlong)iVar9 + 0x1f] = JSON_OBJECT;
-    iVar9 = this->m_parentCount;
+  iVar8 = this->m_parentCount;
+  if (0 < iVar8) {
+    this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
+    iVar8 = this->m_parentCount;
   }
-  if (iVar9 == 0) {
+  if (iVar8 == 0) {
     *this->m_pos = '\0';
     this->m_closed = true;
   }
@@ -4787,7 +4785,7 @@ LAB_14379526b:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::Float(JsonSerializer *this,char *param_1,double param_2)
+bool __thiscall JsonSerializer::Float(JsonSerializer *this,char *name,double value)
 
 {
   char cVar1;
@@ -4831,7 +4829,7 @@ bool __thiscall JsonSerializer::Float(JsonSerializer *this,char *param_1,double 
     JVar3 = this->m_parentTypes[(longlong)iVar5 + -1];
   }
   lVar10 = -1;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar3 == JSON_OBJECT) {
       pcVar7 = "key expected inside object";
       goto LAB_14378e9ab;
@@ -4899,7 +4897,7 @@ LAB_14378e529:
         }
       }
     }
-    if (param_1 != (char *)0x0) {
+    if (name != (char *)0x0) {
       if (this->m_closed != false) {
         return false;
       }
@@ -4916,8 +4914,8 @@ LAB_14378e529:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar14 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
+      cVar1 = *name;
+      while (pauVar14 = (undefined1 (*) [16])name, cVar1 != '\0') {
         while (iVar5 = vpcmpestri_avx(_s________,*pauVar14,0,8,0x10), iVar5 == 0x10) {
           pauVar14 = pauVar14 + 1;
         }
@@ -4925,12 +4923,12 @@ LAB_14378e529:
         if (this->m_closed != false) {
           return false;
         }
-        sVar12 = (size_t)((int)pbVar15 - (int)param_1);
+        sVar12 = (size_t)((int)pbVar15 - (int)name);
         if (this->m_buffer == (char *)0x0) {
           this->m_pos = this->m_pos + sVar12;
         }
         else if (this->m_pos + sVar12 + 1 < this->m_end) {
-          memcpy(this->m_pos,param_1,sVar12);
+          memcpy(this->m_pos,name,sVar12);
           this->m_pos = this->m_pos + sVar12;
         }
         else {
@@ -4999,8 +4997,8 @@ LAB_14378e84a:
             }
           }
         }
-        param_1 = (char *)(pbVar15 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar15 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -5101,7 +5099,7 @@ LAB_14378ea25:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::Bool(JsonSerializer *this,char *param_1,bool param_2)
+bool __thiscall JsonSerializer::Bool(JsonSerializer *this,char *name,bool value)
 
 {
   char cVar1;
@@ -5110,39 +5108,39 @@ bool __thiscall JsonSerializer::Bool(JsonSerializer *this,char *param_1,bool par
   JsonType JVar4;
   bool bVar5;
   longlong lVar6;
-  char *pcVar7;
-  longlong lVar8;
-  int iVar9;
-  size_t sVar10;
-  longlong lVar11;
-  undefined1 (*pauVar12) [16];
-  byte *pbVar13;
-  char *pcVar14;
+  char *fmt;
+  longlong lVar7;
+  int iVar8;
+  size_t sVar9;
+  longlong lVar10;
+  undefined1 (*pauVar11) [16];
+  byte *pbVar12;
+  char *text;
   byte local_res18 [16];
   
-  pcVar14 = "false";
-  iVar9 = this->m_parentCount;
-  if (param_2) {
-    pcVar14 = "true";
+  text = "false";
+  iVar8 = this->m_parentCount;
+  if (value) {
+    text = "true";
   }
   JVar4 = JSON_UNDEFINED;
-  if (0 < iVar9) {
-    JVar4 = this->m_parentTypes[(longlong)iVar9 + -1];
+  if (0 < iVar8) {
+    JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
   }
-  lVar8 = -1;
-  if (param_1 == (char *)0x0) {
+  lVar7 = -1;
+  if (name == (char *)0x0) {
     if (JVar4 != JSON_OBJECT) {
 LAB_14378d4b9:
-      if (0 < iVar9) {
+      if (0 < iVar8) {
         if (jsonAssertHandler !=
             (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
           (*jsonAssertHandler)
-                    (iVar9 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                    (iVar8 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                      "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                      "JsonSerializer::Key",0x7a5,"");
-          iVar9 = this->m_parentCount;
+          iVar8 = this->m_parentCount;
         }
-        if ((0 < iVar9) && (this->m_parentTypes[(longlong)iVar9 + 0x1f] != JSON_UNDEFINED)) {
+        if ((0 < iVar8) && (this->m_parentTypes[(longlong)iVar8 + 0x1f] != JSON_UNDEFINED)) {
           if (this->m_closed != false) {
             return false;
           }
@@ -5177,25 +5175,25 @@ LAB_14378d59a:
               return false;
             }
           }
-          iVar9 = 0;
+          iVar8 = 0;
           if (0 < this->m_parentCount) {
             do {
               lVar6 = -1;
               do {
-                lVar11 = lVar6 + 1;
+                lVar10 = lVar6 + 1;
                 lVar3 = lVar6 + 1;
-                lVar6 = lVar11;
+                lVar6 = lVar10;
               } while (this->m_indent[lVar3] != '\0');
-              bVar5 = Write(this,this->m_indent,(int)lVar11);
+              bVar5 = Write(this,this->m_indent,(int)lVar10);
               if (!bVar5) {
                 return false;
               }
-              iVar9 = iVar9 + 1;
-            } while (iVar9 < this->m_parentCount);
+              iVar8 = iVar8 + 1;
+            } while (iVar8 < this->m_parentCount);
           }
         }
       }
-      if (param_1 == (char *)0x0) goto LAB_14378d8b3;
+      if (name == (char *)0x0) goto LAB_14378d8b3;
       if (this->m_closed != false) {
         return false;
       }
@@ -5213,23 +5211,23 @@ LAB_14378d620:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar12 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar9 = vpcmpestri_avx(_s________,*pauVar12,0,8,0x10), iVar9 == 0x10) {
-          pauVar12 = pauVar12 + 1;
+      cVar1 = *name;
+      while (pauVar11 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
+          pauVar11 = pauVar11 + 1;
         }
-        pbVar13 = *pauVar12 + iVar9;
+        pbVar12 = *pauVar11 + iVar8;
         if (this->m_closed != false) {
           return false;
         }
-        sVar10 = (size_t)((int)pbVar13 - (int)param_1);
+        sVar9 = (size_t)((int)pbVar12 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_14378d6ce:
-          this->m_pos = this->m_pos + sVar10;
+          this->m_pos = this->m_pos + sVar9;
         }
         else {
-          if (this->m_pos + sVar10 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar10);
+          if (this->m_pos + sVar9 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar9);
             goto LAB_14378d6ce;
           }
           bVar5 = Error(this,"out of memory");
@@ -5237,27 +5235,27 @@ LAB_14378d6ce:
             return false;
           }
         }
-        bVar2 = *pbVar13;
+        bVar2 = *pbVar12;
         if (bVar2 == 0) break;
         local_res18[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar11 = lVar6 + 1;
+            lVar10 = lVar6 + 1;
             lVar3 = lVar6 + 1;
-            lVar6 = lVar11;
+            lVar6 = lVar10;
           } while (local_res18[lVar3] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar10 = (size_t)(int)lVar11;
+          sVar9 = (size_t)(int)lVar10;
           if (this->m_buffer == (char *)0x0) {
 LAB_14378d7cb:
-            this->m_pos = this->m_pos + sVar10;
+            this->m_pos = this->m_pos + sVar9;
           }
           else {
-            if (this->m_pos + sVar10 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res18,sVar10);
+            if (this->m_pos + sVar9 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res18,sVar9);
               goto LAB_14378d7cb;
             }
 LAB_14378d762:
@@ -5299,8 +5297,8 @@ LAB_14378d737:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar13 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar12 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -5342,7 +5340,7 @@ LAB_14378d866:
       }
       if (this->m_buffer != (char *)0x0) {
         if (this->m_end <= this->m_pos + 2) {
-          pcVar7 = "out of memory";
+          fmt = "out of memory";
           goto LAB_14378d898;
         }
         *this->m_pos = ' ';
@@ -5350,32 +5348,32 @@ LAB_14378d866:
       this->m_pos = this->m_pos + 1;
       goto LAB_14378d8b3;
     }
-    pcVar7 = "key expected inside object";
+    fmt = "key expected inside object";
   }
   else {
     if (JVar4 == JSON_OBJECT) goto LAB_14378d4b9;
-    pcVar7 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
   }
 LAB_14378d898:
-  bVar5 = Error(this,pcVar7);
+  bVar5 = Error(this,fmt);
   if (!bVar5) {
     return bVar5;
   }
 LAB_14378d8b3:
   do {
-    lVar8 = lVar8 + 1;
-  } while (pcVar14[lVar8] != '\0');
-  bVar5 = Write(this,pcVar14,(int)lVar8);
+    lVar7 = lVar7 + 1;
+  } while (text[lVar7] != '\0');
+  bVar5 = Write(this,text,(int)lVar7);
   if (!bVar5) {
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
     return false;
   }
-  iVar9 = this->m_parentCount;
-  if (0 < iVar9) {
-    this->m_parentTypes[(longlong)iVar9 + 0x1f] = JSON_OBJECT;
-    iVar9 = this->m_parentCount;
+  iVar8 = this->m_parentCount;
+  if (0 < iVar8) {
+    this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
+    iVar8 = this->m_parentCount;
   }
-  if (iVar9 == 0) {
+  if (iVar8 == 0) {
     *this->m_pos = '\0';
     this->m_closed = true;
   }
@@ -5390,7 +5388,7 @@ LAB_14378d8b3:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::String(JsonSerializer *this,char *param_1,char *param_2)
+bool __thiscall JsonSerializer::String(JsonSerializer *this,char *name,char *value)
 
 {
   char cVar1;
@@ -5401,10 +5399,10 @@ bool __thiscall JsonSerializer::String(JsonSerializer *this,char *param_1,char *
   longlong lVar6;
   longlong lVar7;
   int iVar8;
-  char *pcVar9;
-  size_t sVar10;
-  undefined1 (*pauVar11) [16];
-  byte *pbVar12;
+  char *fmt;
+  size_t sVar9;
+  undefined1 (*pauVar10) [16];
+  byte *pbVar11;
   byte local_res8 [8];
   
   JVar4 = JSON_UNDEFINED;
@@ -5412,11 +5410,11 @@ bool __thiscall JsonSerializer::String(JsonSerializer *this,char *param_1,char *
   if (0 < iVar8) {
     JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar4 != JSON_OBJECT) goto LAB_143793c4c;
-    pcVar9 = "key expected inside object";
+    fmt = "key expected inside object";
 LAB_143793c23:
-    bVar5 = Error(this,pcVar9);
+    bVar5 = Error(this,fmt);
 joined_r0x000143793c2d:
     if (!bVar5) {
       return false;
@@ -5424,7 +5422,7 @@ joined_r0x000143793c2d:
   }
   else {
     if (JVar4 != JSON_OBJECT) {
-      pcVar9 = "unexpected key outside of an object";
+      fmt = "unexpected key outside of an object";
       goto LAB_143793c23;
     }
 LAB_143793c4c:
@@ -5490,7 +5488,7 @@ LAB_143793d38:
         }
       }
     }
-    if (param_1 != (char *)0x0) {
+    if (name != (char *)0x0) {
       if (this->m_closed != false) {
         return false;
       }
@@ -5508,23 +5506,23 @@ LAB_143793dc2:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar11 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
-          pauVar11 = pauVar11 + 1;
+      cVar1 = *name;
+      while (pauVar10 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar8 = vpcmpestri_avx(_s________,*pauVar10,0,8,0x10), iVar8 == 0x10) {
+          pauVar10 = pauVar10 + 1;
         }
-        pbVar12 = *pauVar11 + iVar8;
+        pbVar11 = *pauVar10 + iVar8;
         if (this->m_closed != false) {
           return false;
         }
-        sVar10 = (size_t)((int)pbVar12 - (int)param_1);
+        sVar9 = (size_t)((int)pbVar11 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_143793e4f:
-          this->m_pos = this->m_pos + sVar10;
+          this->m_pos = this->m_pos + sVar9;
         }
         else {
-          if (this->m_pos + sVar10 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar10);
+          if (this->m_pos + sVar9 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar9);
             goto LAB_143793e4f;
           }
           bVar5 = Error(this,"out of memory");
@@ -5532,7 +5530,7 @@ LAB_143793e4f:
             return false;
           }
         }
-        bVar2 = *pbVar12;
+        bVar2 = *pbVar11;
         if (bVar2 == 0) break;
         local_res8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
@@ -5545,14 +5543,14 @@ LAB_143793e4f:
           if (this->m_closed != false) {
             return false;
           }
-          sVar10 = (size_t)(int)lVar7;
+          sVar9 = (size_t)(int)lVar7;
           if (this->m_buffer == (char *)0x0) {
 LAB_143793f56:
-            this->m_pos = this->m_pos + sVar10;
+            this->m_pos = this->m_pos + sVar9;
           }
           else {
-            if (this->m_pos + sVar10 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res8,sVar10);
+            if (this->m_pos + sVar9 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res8,sVar9);
               goto LAB_143793f56;
             }
 LAB_143793ee6:
@@ -5594,8 +5592,8 @@ LAB_143793eb8:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar12 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar11 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -5663,23 +5661,23 @@ LAB_143794084:
       return false;
     }
   }
-  cVar1 = *param_2;
-  while (pauVar11 = (undefined1 (*) [16])param_2, cVar1 != '\0') {
-    while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
-      pauVar11 = pauVar11 + 1;
+  cVar1 = *value;
+  while (pauVar10 = (undefined1 (*) [16])value, cVar1 != '\0') {
+    while (iVar8 = vpcmpestri_avx(_s________,*pauVar10,0,8,0x10), iVar8 == 0x10) {
+      pauVar10 = pauVar10 + 1;
     }
-    pbVar12 = *pauVar11 + iVar8;
+    pbVar11 = *pauVar10 + iVar8;
     if (this->m_closed != false) {
       return false;
     }
-    sVar10 = (size_t)((int)pbVar12 - (int)param_2);
+    sVar9 = (size_t)((int)pbVar11 - (int)value);
     if (this->m_buffer == (char *)0x0) {
 LAB_143794111:
-      this->m_pos = this->m_pos + sVar10;
+      this->m_pos = this->m_pos + sVar9;
     }
     else {
-      if (this->m_pos + sVar10 + 1 < this->m_end) {
-        memcpy(this->m_pos,param_2,sVar10);
+      if (this->m_pos + sVar9 + 1 < this->m_end) {
+        memcpy(this->m_pos,value,sVar9);
         goto LAB_143794111;
       }
       bVar5 = Error(this,"out of memory");
@@ -5687,7 +5685,7 @@ LAB_143794111:
         return false;
       }
     }
-    bVar2 = *pbVar12;
+    bVar2 = *pbVar11;
     if (bVar2 == 0) break;
     local_res8[0] = bVar2;
     if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
@@ -5700,14 +5698,14 @@ LAB_143794111:
       if (this->m_closed != false) {
         return false;
       }
-      sVar10 = (size_t)(int)lVar7;
+      sVar9 = (size_t)(int)lVar7;
       if (this->m_buffer == (char *)0x0) {
 LAB_143794216:
-        this->m_pos = this->m_pos + sVar10;
+        this->m_pos = this->m_pos + sVar9;
       }
       else {
-        if (this->m_pos + sVar10 + 1 < this->m_end) {
-          memcpy(this->m_pos,local_res8,sVar10);
+        if (this->m_pos + sVar9 + 1 < this->m_end) {
+          memcpy(this->m_pos,local_res8,sVar9);
           goto LAB_143794216;
         }
 LAB_1437941a8:
@@ -5749,8 +5747,8 @@ LAB_14379417a:
         this->m_pos = this->m_pos + 1;
       }
     }
-    param_2 = (char *)(pbVar12 + 1);
-    cVar1 = (*(undefined1 (*) [16])param_2)[0];
+    value = (char *)(pbVar11 + 1);
+    cVar1 = (*(undefined1 (*) [16])value)[0];
   }
   if (this->m_closed != false) {
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
@@ -5788,8 +5786,7 @@ LAB_14379426d:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall
-JsonSerializer::Bytes(JsonSerializer *this,char *param_1,void *param_2,ulong64 param_3)
+bool __thiscall JsonSerializer::Bytes(JsonSerializer *this,char *name,void *value,ulong64 valueSize)
 
 {
   char cVar1;
@@ -5799,32 +5796,32 @@ JsonSerializer::Bytes(JsonSerializer *this,char *param_1,void *param_2,ulong64 p
   bool bVar5;
   longlong lVar6;
   ulong64 uVar7;
-  char *pcVar8;
-  int iVar9;
-  size_t sVar10;
-  longlong lVar11;
-  undefined1 (*pauVar12) [16];
-  byte *pbVar13;
+  char *fmt;
+  int iVar8;
+  size_t sVar9;
+  longlong lVar10;
+  undefined1 (*pauVar11) [16];
+  byte *pbVar12;
   byte local_res8 [8];
   
   JVar4 = JSON_UNDEFINED;
-  iVar9 = this->m_parentCount;
-  if (0 < iVar9) {
-    JVar4 = this->m_parentTypes[(longlong)iVar9 + -1];
+  iVar8 = this->m_parentCount;
+  if (0 < iVar8) {
+    JVar4 = this->m_parentTypes[(longlong)iVar8 + -1];
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     if (JVar4 != JSON_OBJECT) {
 LAB_14378dac3:
-      if (0 < iVar9) {
+      if (0 < iVar8) {
         if (jsonAssertHandler !=
             (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_int_char_ptr *)0x0) {
           (*jsonAssertHandler)
-                    (iVar9 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
+                    (iVar8 < 0x20,"m_parentCount < (int)ARRAY_COUNT( m_parentChild )",
                      "c:\\workspace\\iw8\\code_source\\external\\nujson\\nujson.cpp",
                      "JsonSerializer::Key",0x7a5,"");
-          iVar9 = this->m_parentCount;
+          iVar8 = this->m_parentCount;
         }
-        if ((0 < iVar9) && (this->m_parentTypes[(longlong)iVar9 + 0x1f] != JSON_UNDEFINED)) {
+        if ((0 < iVar8) && (this->m_parentTypes[(longlong)iVar8 + 0x1f] != JSON_UNDEFINED)) {
           if (this->m_closed != false) {
             return false;
           }
@@ -5859,25 +5856,25 @@ LAB_14378dba8:
               return false;
             }
           }
-          iVar9 = 0;
+          iVar8 = 0;
           if (0 < this->m_parentCount) {
             do {
               lVar6 = -1;
               do {
-                lVar11 = lVar6 + 1;
+                lVar10 = lVar6 + 1;
                 lVar3 = lVar6 + 1;
-                lVar6 = lVar11;
+                lVar6 = lVar10;
               } while (this->m_indent[lVar3] != '\0');
-              bVar5 = Write(this,this->m_indent,(int)lVar11);
+              bVar5 = Write(this,this->m_indent,(int)lVar10);
               if (!bVar5) {
                 return false;
               }
-              iVar9 = iVar9 + 1;
-            } while (iVar9 < this->m_parentCount);
+              iVar8 = iVar8 + 1;
+            } while (iVar8 < this->m_parentCount);
           }
         }
       }
-      if (param_1 == (char *)0x0) goto LAB_14378debe;
+      if (name == (char *)0x0) goto LAB_14378debe;
       if (this->m_closed != false) {
         return false;
       }
@@ -5895,23 +5892,23 @@ LAB_14378dc35:
           return false;
         }
       }
-      cVar1 = *param_1;
-      while (pauVar12 = (undefined1 (*) [16])param_1, cVar1 != '\0') {
-        while (iVar9 = vpcmpestri_avx(_s________,*pauVar12,0,8,0x10), iVar9 == 0x10) {
-          pauVar12 = pauVar12 + 1;
+      cVar1 = *name;
+      while (pauVar11 = (undefined1 (*) [16])name, cVar1 != '\0') {
+        while (iVar8 = vpcmpestri_avx(_s________,*pauVar11,0,8,0x10), iVar8 == 0x10) {
+          pauVar11 = pauVar11 + 1;
         }
-        pbVar13 = *pauVar12 + iVar9;
+        pbVar12 = *pauVar11 + iVar8;
         if (this->m_closed != false) {
           return false;
         }
-        sVar10 = (size_t)((int)pbVar13 - (int)param_1);
+        sVar9 = (size_t)((int)pbVar12 - (int)name);
         if (this->m_buffer == (char *)0x0) {
 LAB_14378dcd0:
-          this->m_pos = this->m_pos + sVar10;
+          this->m_pos = this->m_pos + sVar9;
         }
         else {
-          if (this->m_pos + sVar10 + 1 < this->m_end) {
-            memcpy(this->m_pos,param_1,sVar10);
+          if (this->m_pos + sVar9 + 1 < this->m_end) {
+            memcpy(this->m_pos,name,sVar9);
             goto LAB_14378dcd0;
           }
           bVar5 = Error(this,"out of memory");
@@ -5919,27 +5916,27 @@ LAB_14378dcd0:
             return false;
           }
         }
-        bVar2 = *pbVar13;
+        bVar2 = *pbVar12;
         if (bVar2 == 0) break;
         local_res8[0] = bVar2;
         if (((&DAT_14471f6b0)[bVar2] & 0x10) == 0) {
           lVar6 = -1;
           do {
-            lVar11 = lVar6 + 1;
+            lVar10 = lVar6 + 1;
             lVar3 = lVar6 + 1;
-            lVar6 = lVar11;
+            lVar6 = lVar10;
           } while (local_res8[lVar3] != 0);
           if (this->m_closed != false) {
             return false;
           }
-          sVar10 = (size_t)(int)lVar11;
+          sVar9 = (size_t)(int)lVar10;
           if (this->m_buffer == (char *)0x0) {
 LAB_14378ddd6:
-            this->m_pos = this->m_pos + sVar10;
+            this->m_pos = this->m_pos + sVar9;
           }
           else {
-            if (this->m_pos + sVar10 + 1 < this->m_end) {
-              memcpy(this->m_pos,local_res8,sVar10);
+            if (this->m_pos + sVar9 + 1 < this->m_end) {
+              memcpy(this->m_pos,local_res8,sVar9);
               goto LAB_14378ddd6;
             }
 LAB_14378dd67:
@@ -5981,8 +5978,8 @@ LAB_14378dd39:
             this->m_pos = this->m_pos + 1;
           }
         }
-        param_1 = (char *)(pbVar13 + 1);
-        cVar1 = (*(undefined1 (*) [16])param_1)[0];
+        name = (char *)(pbVar12 + 1);
+        cVar1 = (*(undefined1 (*) [16])name)[0];
       }
       if (this->m_closed != false) {
         return false;
@@ -6024,7 +6021,7 @@ LAB_14378de71:
       }
       if (this->m_buffer != (char *)0x0) {
         if (this->m_end <= this->m_pos + 2) {
-          pcVar8 = "out of memory";
+          fmt = "out of memory";
           goto LAB_14378dea3;
         }
         *this->m_pos = ' ';
@@ -6032,30 +6029,30 @@ LAB_14378de71:
       this->m_pos = this->m_pos + 1;
       goto LAB_14378debe;
     }
-    pcVar8 = "key expected inside object";
+    fmt = "key expected inside object";
   }
   else {
     if (JVar4 == JSON_OBJECT) goto LAB_14378dac3;
-    pcVar8 = "unexpected key outside of an object";
+    fmt = "unexpected key outside of an object";
   }
 LAB_14378dea3:
-  bVar5 = Error(this,pcVar8);
+  bVar5 = Error(this,fmt);
   if (!bVar5) {
     return bVar5;
   }
 LAB_14378debe:
   *this->m_pos = '\"';
   this->m_pos = this->m_pos + 1;
-  uVar7 = Base64_Encode(param_2,param_3,this->m_pos,(longlong)this->m_end - (longlong)this->m_pos);
+  uVar7 = Base64_Encode(value,valueSize,this->m_pos,(longlong)this->m_end - (longlong)this->m_pos);
   this->m_pos = this->m_pos + uVar7;
   *this->m_pos = '\"';
   this->m_pos = this->m_pos + 1;
-  iVar9 = this->m_parentCount;
-  if (0 < iVar9) {
-    this->m_parentTypes[(longlong)iVar9 + 0x1f] = JSON_OBJECT;
-    iVar9 = this->m_parentCount;
+  iVar8 = this->m_parentCount;
+  if (0 < iVar8) {
+    this->m_parentTypes[(longlong)iVar8 + 0x1f] = JSON_OBJECT;
+    iVar8 = this->m_parentCount;
   }
-  if (iVar9 == 0) {
+  if (iVar8 == 0) {
     *this->m_pos = '\0';
     this->m_closed = true;
   }
@@ -6071,7 +6068,7 @@ LAB_14378debe:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __thiscall JsonSerializer::Json(JsonSerializer *this,char *param_1,Json *param_2)
+bool __thiscall JsonSerializer::Json(JsonSerializer *this,char *name,Json *value)
 
 {
   byte bVar1;
@@ -6083,61 +6080,61 @@ bool __thiscall JsonSerializer::Json(JsonSerializer *this,char *param_1,Json *pa
   longlong lVar7;
   JsonType JVar8;
   int iVar9;
-  char *pcVar10;
+  char *fmt;
+  undefined1 (*name_00) [16];
+  uint uVar10;
   undefined1 (*pauVar11) [16];
-  uint uVar12;
-  undefined1 (*pauVar13) [16];
-  size_t sVar14;
-  longlong lVar15;
-  longlong lVar16;
-  undefined1 (*pauVar17) [16];
-  byte *pbVar18;
-  longlong lVar19;
+  size_t sVar12;
+  longlong lVar13;
+  longlong lVar14;
+  undefined1 (*pauVar15) [16];
+  byte *pbVar16;
+  longlong lVar17;
   byte abStackX_18 [8];
   Json JStack_48;
   Json JStack_38;
   
-  pauVar17 = (undefined1 (*) [16])param_2->m_value;
-  cVar4 = (*pauVar17)[0];
+  pauVar15 = (undefined1 (*) [16])value->m_value;
+  cVar4 = (*pauVar15)[0];
   if ('\b' < cVar4) {
     auVar2._4_12_ = _s________;
     auVar2[0] = '.';
     auVar2[1] = 'e';
     auVar2[2] = 'E';
     auVar2[3] = '\0';
-    while (iVar9 = vpcmpestri_avx(auVar2,*pauVar17,0,4,0x10), iVar9 == 0x10) {
-      pauVar17 = pauVar17 + 1;
+    while (iVar9 = vpcmpestri_avx(auVar2,*pauVar15,0,4,0x10), iVar9 == 0x10) {
+      pauVar15 = pauVar15 + 1;
     }
-    cVar4 = ((*pauVar17)[iVar9] != '\0') + '\t';
+    cVar4 = ((*pauVar15)[iVar9] != '\0') + '\t';
   }
   switch(cVar4) {
   case '\x01':
     this->m_jsonDepth = this->m_jsonDepth + 1;
-    bVar5 = BeginObject(this,param_1);
+    bVar5 = BeginObject(this,name);
     if (bVar5) {
-      ::Json::begin(param_2,&JStack_48);
-      pauVar13 = (undefined1 (*) [16])0x0;
+      ::Json::begin(value,&JStack_48);
+      pauVar11 = (undefined1 (*) [16])0x0;
       pcVar6 = JStack_48.m_value;
-      pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
-      while ((pauVar17 != (undefined1 (*) [16])0x0 || (pcVar6 != UNDEFINED))) {
-        pauVar11 = (undefined1 (*) [16])"";
-        if (pauVar17 != (undefined1 (*) [16])0x0) {
-          pauVar11 = pauVar17;
+      pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
+      while ((pauVar15 != (undefined1 (*) [16])0x0 || (pcVar6 != UNDEFINED))) {
+        name_00 = (undefined1 (*) [16])"";
+        if (pauVar15 != (undefined1 (*) [16])0x0) {
+          name_00 = pauVar15;
         }
         JStack_38.m_key = JStack_48.m_key;
         JStack_38.m_value = JStack_48.m_value;
-        bVar5 = Json(this,(char *)pauVar11,&JStack_38);
+        bVar5 = Json(this,(char *)name_00,&JStack_38);
         if (!bVar5) goto LAB_14379162d;
         if ((pcVar6 != (char *)0x0) && (*pcVar6 != '\0')) {
           pcVar6 = Json_Skip(pcVar6);
           if (*pcVar6 == '\x04') {
             JStack_48.m_key = pcVar6 + 1;
-            pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
-            while (iVar9 = vpcmpestri_avx(_s_,*pauVar17,0,1,0x10), iVar9 == 0x10) {
-              pauVar17 = pauVar17 + 1;
+            pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
+            while (iVar9 = vpcmpestri_avx(_s_,*pauVar15,0,1,0x10), iVar9 == 0x10) {
+              pauVar15 = pauVar15 + 1;
             }
-            pcVar6 = *pauVar17 + (longlong)iVar9 + 1;
-            pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
+            pcVar6 = *pauVar15 + (longlong)iVar9 + 1;
+            pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
             JStack_48.m_value = pcVar6;
           }
           else {
@@ -6146,7 +6143,7 @@ bool __thiscall JsonSerializer::Json(JsonSerializer *this,char *param_1,Json *pa
               JStack_48.m_key = (char *)0x0;
               pcVar6 = UNDEFINED;
               JStack_48.m_value = UNDEFINED;
-              pauVar17 = pauVar13;
+              pauVar15 = pauVar11;
             }
           }
         }
@@ -6175,13 +6172,13 @@ LAB_14379151d:
     goto LAB_14379162d;
   case '\x02':
     this->m_jsonDepth = this->m_jsonDepth + 1;
-    bVar5 = BeginArray(this,param_1);
+    bVar5 = BeginArray(this,name);
     if (bVar5) {
-      ::Json::begin(param_2,&JStack_48);
-      pauVar13 = (undefined1 (*) [16])0x0;
+      ::Json::begin(value,&JStack_48);
+      pauVar11 = (undefined1 (*) [16])0x0;
       pcVar6 = JStack_48.m_value;
-      pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
-      while ((pauVar17 != (undefined1 (*) [16])0x0 || (pcVar6 != UNDEFINED))) {
+      pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
+      while ((pauVar15 != (undefined1 (*) [16])0x0 || (pcVar6 != UNDEFINED))) {
         JStack_38.m_key = JStack_48.m_key;
         JStack_38.m_value = JStack_48.m_value;
         bVar5 = Json(this,(char *)0x0,&JStack_38);
@@ -6190,12 +6187,12 @@ LAB_14379151d:
           pcVar6 = Json_Skip(pcVar6);
           if (*pcVar6 == '\x04') {
             JStack_48.m_key = pcVar6 + 1;
-            pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
-            while (iVar9 = vpcmpestri_avx(_s_,*pauVar17,0,1,0x10), iVar9 == 0x10) {
-              pauVar17 = pauVar17 + 1;
+            pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
+            while (iVar9 = vpcmpestri_avx(_s_,*pauVar15,0,1,0x10), iVar9 == 0x10) {
+              pauVar15 = pauVar15 + 1;
             }
-            pcVar6 = *pauVar17 + (longlong)iVar9 + 1;
-            pauVar17 = (undefined1 (*) [16])JStack_48.m_key;
+            pcVar6 = *pauVar15 + (longlong)iVar9 + 1;
+            pauVar15 = (undefined1 (*) [16])JStack_48.m_key;
             JStack_48.m_value = pcVar6;
           }
           else {
@@ -6204,7 +6201,7 @@ LAB_14379151d:
               JStack_48.m_key = (char *)0x0;
               pcVar6 = UNDEFINED;
               JStack_48.m_value = UNDEFINED;
-              pauVar17 = pauVar13;
+              pauVar15 = pauVar11;
             }
           }
         }
@@ -6242,36 +6239,36 @@ LAB_14379162d:
     bVar5 = false;
     break;
   case '\x05':
-    bVar5 = Bool(this,param_1,true);
+    bVar5 = Bool(this,name,true);
     break;
   case '\x06':
-    bVar5 = Bool(this,param_1,false);
+    bVar5 = Bool(this,name,false);
     break;
   case '\a':
-    bVar5 = Null(this,param_1);
+    bVar5 = Null(this,name);
     break;
   case '\b':
-    pcVar6 = ::Json::Text(param_2);
-    bVar5 = String(this,param_1,pcVar6);
+    pcVar6 = ::Json::Text(value);
+    bVar5 = String(this,name,pcVar6);
     break;
   case '\t':
   case '\n':
-    pcVar6 = ::Json::Text(param_2);
+    pcVar6 = ::Json::Text(value);
     iVar9 = this->m_parentCount;
     JVar8 = JSON_UNDEFINED;
     if (0 < iVar9) {
       JVar8 = this->m_parentTypes[(longlong)iVar9 + -1];
     }
-    lVar19 = -1;
-    if (param_1 == (char *)0x0) {
+    lVar17 = -1;
+    if (name == (char *)0x0) {
       if (JVar8 == JSON_OBJECT) {
-        pcVar10 = "key expected inside object";
+        fmt = "key expected inside object";
         goto LAB_143791182;
       }
 LAB_143790da9:
       if (iVar9 < 1) {
 LAB_143790ed3:
-        if (param_1 != (char *)0x0) {
+        if (name != (char *)0x0) {
           if (this->m_closed != false) goto LAB_143790e3c;
           if (this->m_buffer == (char *)0x0) {
 LAB_143790f1f:
@@ -6285,51 +6282,51 @@ LAB_143790f1f:
             bVar5 = Error(this,"out of memory");
             if (!bVar5) goto LAB_143790e3c;
           }
-          cVar4 = *param_1;
+          cVar4 = *name;
           while (cVar4 != '\0') {
             auVar3[0xc] = s____[0];
             auVar3[0xd] = s____[1];
             auVar3[0xe] = s____[2];
             auVar3[0xf] = s____[3];
             auVar3._0_12_ = _s________;
-            pauVar17 = (undefined1 (*) [16])param_1;
-            while (iVar9 = vpcmpestri_avx(auVar3,*pauVar17,0,8,0x10), iVar9 == 0x10) {
-              pauVar17 = pauVar17 + 1;
+            pauVar15 = (undefined1 (*) [16])name;
+            while (iVar9 = vpcmpestri_avx(auVar3,*pauVar15,0,8,0x10), iVar9 == 0x10) {
+              pauVar15 = pauVar15 + 1;
             }
-            pbVar18 = *pauVar17 + iVar9;
+            pbVar16 = *pauVar15 + iVar9;
             if (this->m_closed != false) goto LAB_143790e3c;
-            sVar14 = (size_t)((int)pbVar18 - (int)param_1);
+            sVar12 = (size_t)((int)pbVar16 - (int)name);
             if (this->m_buffer == (char *)0x0) {
 LAB_143790fb3:
-              this->m_pos = this->m_pos + sVar14;
+              this->m_pos = this->m_pos + sVar12;
             }
             else {
-              if (this->m_pos + sVar14 + 1 < this->m_end) {
-                memcpy(this->m_pos,param_1,sVar14);
+              if (this->m_pos + sVar12 + 1 < this->m_end) {
+                memcpy(this->m_pos,name,sVar12);
                 goto LAB_143790fb3;
               }
               bVar5 = Error(this,"out of memory");
               if (!bVar5) goto LAB_143790e3c;
             }
-            bVar1 = *pbVar18;
+            bVar1 = *pbVar16;
             if (bVar1 == 0) break;
             abStackX_18[0] = bVar1;
             if (((&DAT_14471f6b0)[bVar1] & 0x10) == 0) {
               lVar7 = -1;
               do {
-                lVar15 = lVar7 + 1;
-                lVar16 = lVar7 + 1;
-                lVar7 = lVar15;
-              } while (abStackX_18[lVar16] != 0);
+                lVar13 = lVar7 + 1;
+                lVar14 = lVar7 + 1;
+                lVar7 = lVar13;
+              } while (abStackX_18[lVar14] != 0);
               if (this->m_closed != false) goto LAB_143790e3c;
-              sVar14 = (size_t)(int)lVar15;
+              sVar12 = (size_t)(int)lVar13;
               if (this->m_buffer == (char *)0x0) {
 LAB_1437910b5:
-                this->m_pos = this->m_pos + sVar14;
+                this->m_pos = this->m_pos + sVar12;
               }
               else {
-                if (this->m_pos + sVar14 + 1 < this->m_end) {
-                  memcpy(this->m_pos,abStackX_18,sVar14);
+                if (this->m_pos + sVar12 + 1 < this->m_end) {
+                  memcpy(this->m_pos,abStackX_18,sVar12);
                   goto LAB_1437910b5;
                 }
 LAB_14379104b:
@@ -6363,8 +6360,8 @@ LAB_143791020:
                 this->m_pos = this->m_pos + 1;
               }
             }
-            param_1 = (char *)(pbVar18 + 1);
-            cVar4 = (*(undefined1 (*) [16])param_1)[0];
+            name = (char *)(pbVar16 + 1);
+            cVar4 = (*(undefined1 (*) [16])name)[0];
           }
           if (this->m_closed != false) goto LAB_143790e3c;
           if (this->m_buffer == (char *)0x0) {
@@ -6396,7 +6393,7 @@ LAB_143791150:
             if (this->m_closed != false) goto LAB_143790e3c;
             if (this->m_buffer != (char *)0x0) {
               if (this->m_end <= this->m_pos + 2) {
-                pcVar10 = "out of memory";
+                fmt = "out of memory";
                 goto LAB_143791182;
               }
               *this->m_pos = ' ';
@@ -6435,11 +6432,11 @@ LAB_143790e99:
           do {
             lVar7 = -1;
             do {
-              lVar15 = lVar7 + 1;
-              lVar16 = lVar7 + 1;
-              lVar7 = lVar15;
-            } while (this->m_indent[lVar16] != '\0');
-            bVar5 = Write(this,this->m_indent,(int)lVar15);
+              lVar13 = lVar7 + 1;
+              lVar14 = lVar7 + 1;
+              lVar7 = lVar13;
+            } while (this->m_indent[lVar14] != '\0');
+            bVar5 = Write(this,this->m_indent,(int)lVar13);
             if (!bVar5) goto LAB_143790e3c;
             iVar9 = iVar9 + 1;
           } while (iVar9 < this->m_parentCount);
@@ -6461,17 +6458,17 @@ LAB_143790e99:
     }
     else {
       if (JVar8 == JSON_OBJECT) goto LAB_143790da9;
-      pcVar10 = "unexpected key outside of an object";
+      fmt = "unexpected key outside of an object";
 LAB_143791182:
-      bVar5 = Error(this,pcVar10);
+      bVar5 = Error(this,fmt);
       if (!bVar5) {
         return bVar5;
       }
 LAB_1437911a8:
       do {
-        lVar19 = lVar19 + 1;
-      } while (pcVar6[lVar19] != '\0');
-      bVar5 = Write(this,pcVar6,(int)lVar19);
+        lVar17 = lVar17 + 1;
+      } while (pcVar6[lVar17] != '\0');
+      bVar5 = Write(this,pcVar6,(int)lVar17);
       if (bVar5) {
         iVar9 = this->m_parentCount;
         if (0 < iVar9) {
@@ -6493,16 +6490,16 @@ LAB_143790e3c:
                     /* WARNING: Read-only address (ram,0x00014471f560) is written */
                     /* WARNING: Read-only address (ram,0x00014471f56c) is written */
   return bVar5;
-  while (uVar12 = (int)pauVar13 + 1, pauVar13 = (undefined1 (*) [16])(ulonglong)uVar12,
-        (int)uVar12 < this->m_parentCount) {
+  while (uVar10 = (int)pauVar11 + 1, pauVar11 = (undefined1 (*) [16])(ulonglong)uVar10,
+        (int)uVar10 < this->m_parentCount) {
 LAB_14379136c:
-    lVar19 = -1;
+    lVar17 = -1;
     do {
-      lVar16 = lVar19 + 1;
-      lVar7 = lVar19 + 1;
-      lVar19 = lVar16;
+      lVar14 = lVar17 + 1;
+      lVar7 = lVar17 + 1;
+      lVar17 = lVar14;
     } while (this->m_indent[lVar7] != '\0');
-    bVar5 = Write(this,this->m_indent,(int)lVar16);
+    bVar5 = Write(this,this->m_indent,(int)lVar14);
     if (!bVar5) goto LAB_14379162d;
   }
 LAB_143791398:
@@ -6512,16 +6509,16 @@ LAB_1437915a2:
   bVar5 = Error(this,"parent type mismatch");
   if (bVar5) goto LAB_1437915b5;
   goto LAB_14379162d;
-  while (uVar12 = (int)pauVar13 + 1, pauVar13 = (undefined1 (*) [16])(ulonglong)uVar12,
-        (int)uVar12 < this->m_parentCount) {
+  while (uVar10 = (int)pauVar11 + 1, pauVar11 = (undefined1 (*) [16])(ulonglong)uVar10,
+        (int)uVar10 < this->m_parentCount) {
 LAB_14379152c:
-    lVar19 = -1;
+    lVar17 = -1;
     do {
-      lVar16 = lVar19 + 1;
-      lVar7 = lVar19 + 1;
-      lVar19 = lVar16;
+      lVar14 = lVar17 + 1;
+      lVar7 = lVar17 + 1;
+      lVar17 = lVar14;
     } while (this->m_indent[lVar7] != '\0');
-    bVar5 = Write(this,this->m_indent,(int)lVar16);
+    bVar5 = Write(this,this->m_indent,(int)lVar14);
     if (!bVar5) goto LAB_14379162d;
   }
 LAB_143791558:
@@ -6595,86 +6592,86 @@ bool __thiscall JsonSerializer::Null(JsonSerializer *this)
 
 // 143790480  Int  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2394)
 
-bool __thiscall JsonSerializer::Int(JsonSerializer *this,long64 param_1)
+bool __thiscall JsonSerializer::Int(JsonSerializer *this,long64 value)
 
 {
   bool bVar1;
   
-  bVar1 = Int(this,(char *)0x0,param_1);
+  bVar1 = Int(this,(char *)0x0,value);
   return bVar1;
 }
 
 
 // 143795430  UInt  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2400)
 
-bool __thiscall JsonSerializer::UInt(JsonSerializer *this,ulong64 param_1)
+bool __thiscall JsonSerializer::UInt(JsonSerializer *this,ulong64 value)
 
 {
   bool bVar1;
   
-  bVar1 = UInt(this,(char *)0x0,param_1);
+  bVar1 = UInt(this,(char *)0x0,value);
   return bVar1;
 }
 
 
 // 14378E410  Float  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2406)
 
-bool __thiscall JsonSerializer::Float(JsonSerializer *this,double param_1)
+bool __thiscall JsonSerializer::Float(JsonSerializer *this,double value)
 
 {
   bool bVar1;
   
-  bVar1 = Float(this,(char *)0x0,param_1);
+  bVar1 = Float(this,(char *)0x0,value);
   return bVar1;
 }
 
 
 // 14378DA50  Bool  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2412)
 
-bool __thiscall JsonSerializer::Bool(JsonSerializer *this,bool param_1)
+bool __thiscall JsonSerializer::Bool(JsonSerializer *this,bool value)
 
 {
   bool bVar1;
   
-  bVar1 = Bool(this,(char *)0x0,param_1);
+  bVar1 = Bool(this,(char *)0x0,value);
   return bVar1;
 }
 
 
 // 143794460  String  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2418)
 
-bool __thiscall JsonSerializer::String(JsonSerializer *this,char *param_1)
+bool __thiscall JsonSerializer::String(JsonSerializer *this,char *value)
 
 {
   bool bVar1;
   
-  bVar1 = String(this,(char *)0x0,param_1);
+  bVar1 = String(this,(char *)0x0,value);
   return bVar1;
 }
 
 
 // 14378E070  Bytes  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2424)
 
-bool __thiscall JsonSerializer::Bytes(JsonSerializer *this,void *param_1,ulong64 param_2)
+bool __thiscall JsonSerializer::Bytes(JsonSerializer *this,void *value,ulong64 valueSize)
 
 {
   bool bVar1;
   
-  bVar1 = Bytes(this,(char *)0x0,param_1,param_2);
+  bVar1 = Bytes(this,(char *)0x0,value,valueSize);
   return bVar1;
 }
 
 
 // 143791900  Json  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2430)
 
-bool __thiscall JsonSerializer::Json(JsonSerializer *this,Json *param_1)
+bool __thiscall JsonSerializer::Json(JsonSerializer *this,Json *value)
 
 {
   bool bVar1;
   Json local_18;
   
-  local_18.m_key = param_1->m_key;
-  local_18.m_value = param_1->m_value;
+  local_18.m_key = value->m_key;
+  local_18.m_value = value->m_value;
   bVar1 = Json(this,(char *)0x0,&local_18);
   return bVar1;
 }
@@ -6682,7 +6679,7 @@ bool __thiscall JsonSerializer::Json(JsonSerializer *this,Json *param_1)
 
 // 143791C40  Json_vsprintf  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2461)
 
-ulong64 __cdecl Json_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+ulong64 __cdecl Json_vsprintf(char *dest,ulong64 destSize,char *fmt,char *vargs)
 
 {
   int iVar1;
@@ -6690,7 +6687,7 @@ ulong64 __cdecl Json_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
   ulong64 uVar3;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,param_4);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,dest,destSize,fmt,0,vargs);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -6699,8 +6696,8 @@ ulong64 __cdecl Json_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
   }
   else {
     uVar3 = (longlong)iVar1;
-    if (param_2 - 1 < (ulonglong)(longlong)iVar1) {
-      uVar3 = param_2 - 1;
+    if (destSize - 1 < (ulonglong)(longlong)iVar1) {
+      uVar3 = destSize - 1;
     }
   }
   return uVar3;
@@ -6709,13 +6706,13 @@ ulong64 __cdecl Json_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
 
 // 143791C10  Json_sprintf  (<external>/workspace/iw8/code_source/external/nujson/nujson.cpp:2477)
 
-ulong64 __cdecl Json_sprintf(char *param_1,ulong64 param_2,char *param_3)
+ulong64 __cdecl Json_sprintf(char *dest,ulong64 destSize,char *fmt)
 
 {
   ulong64 uVar1;
   char local_res20 [8];
   
-  uVar1 = Json_vsprintf(param_1,param_2,param_3,local_res20);
+  uVar1 = Json_vsprintf(dest,destSize,fmt,local_res20);
   return uVar1;
 }
 

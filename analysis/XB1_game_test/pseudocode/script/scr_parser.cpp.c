@@ -20,23 +20,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 std::swap<ProfileScrExceedSummaryFile,void>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2)
+          (ProfileScrExceedSummaryFile *_Left,ProfileScrExceedSummaryFile *_Right)
 
 {
   undefined1 local_23a8 [9112];
   undefined8 uStack_10;
   
   uStack_10 = 0x141560140;
-  memcpy(local_23a8,param_1,0x23a0);
-  memcpy(param_1,param_2,0x23a0);
-  memcpy(param_2,local_23a8,0x23a0);
+  memcpy(local_23a8,_Left,0x23a0);
+  memcpy(_Left,_Right,0x23a0);
+  memcpy(_Right,local_23a8,0x23a0);
   return;
 }
 
 
 // 141566230  Scr_ParseIntegerString  (script/scr_parser.cpp:67)
 
-bool __cdecl Scr_ParseIntegerString(char *param_1,int *param_2)
+bool __cdecl Scr_ParseIntegerString(char *str,int *result)
 
 {
   long lVar1;
@@ -44,10 +44,10 @@ bool __cdecl Scr_ParseIntegerString(char *param_1,int *param_2)
   
   piVar2 = _errno();
   *piVar2 = 0;
-  lVar1 = strtol(param_1,(char **)0x0,10);
+  lVar1 = strtol(str,(char **)0x0,10);
   piVar2 = _errno();
   if (*piVar2 != 0x22) {
-    *param_2 = lVar1;
+    *result = lVar1;
     return true;
   }
   return false;
@@ -63,13 +63,13 @@ bool __cdecl Scr_ParseIntegerString(char *param_1,int *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ushort * __thiscall OpcodeLookup::GetLocalVars(OpcodeLookup *this,scrContext_t *param_1)
+ushort * __thiscall OpcodeLookup::GetLocalVars(OpcodeLookup *this,scrContext_t *scrContext)
 
 {
   if (this->localVarsI == 0) {
     return (ushort *)0x0;
   }
-  return (ushort *)((longlong)this->localVarsI + param_1->m_parserBasePointer);
+  return (ushort *)((longlong)this->localVarsI + scrContext->m_parserBasePointer);
 }
 
 
@@ -82,16 +82,16 @@ ushort * __thiscall OpcodeLookup::GetLocalVars(OpcodeLookup *this,scrContext_t *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall OpcodeLookup::SetLocalVars(OpcodeLookup *this,scrContext_t *param_1,ushort *param_2)
+void __thiscall OpcodeLookup::SetLocalVars(OpcodeLookup *this,scrContext_t *scrContext,ushort *lv)
 
 {
   int iVar1;
   
-  if (param_2 == (ushort *)0x0) {
+  if (lv == (ushort *)0x0) {
     this->localVarsI = 0;
     return;
   }
-  iVar1 = truncate_cast<int,__int64>((longlong)param_2 - param_1->m_parserBasePointer);
+  iVar1 = truncate_cast<int,__int64>((longlong)lv - scrContext->m_parserBasePointer);
   this->localVarsI = iVar1;
   return;
 }
@@ -106,13 +106,13 @@ void __thiscall OpcodeLookup::SetLocalVars(OpcodeLookup *this,scrContext_t *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __thiscall OpcodeLookup::GetCodePos(OpcodeLookup *this,scrContext_t *param_1)
+char * __thiscall OpcodeLookup::GetCodePos(OpcodeLookup *this,scrContext_t *scrContext)
 
 {
   if (this->codePosI == 0) {
     return (char *)0x0;
   }
-  return (char *)((longlong)this->codePosI + param_1->m_parserBasePointer);
+  return (char *)((longlong)this->codePosI + scrContext->m_parserBasePointer);
 }
 
 
@@ -125,16 +125,16 @@ char * __thiscall OpcodeLookup::GetCodePos(OpcodeLookup *this,scrContext_t *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall OpcodeLookup::SetCodePos(OpcodeLookup *this,scrContext_t *param_1,char *param_2)
+void __thiscall OpcodeLookup::SetCodePos(OpcodeLookup *this,scrContext_t *scrContext,char *pos)
 
 {
   int iVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (pos == (char *)0x0) {
     this->codePosI = 0;
     return;
   }
-  iVar1 = truncate_cast<int,__int64>((longlong)param_2 - param_1->m_parserBasePointer);
+  iVar1 = truncate_cast<int,__int64>((longlong)pos - scrContext->m_parserBasePointer);
   this->codePosI = iVar1;
   return;
 }
@@ -149,28 +149,28 @@ void __thiscall OpcodeLookup::SetCodePos(OpcodeLookup *this,scrContext_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Parser_InitHunkUsers(scrContext_t *param_1)
+void __cdecl Scr_Parser_InitHunkUsers(scrContext_t *scrContext)
 
 {
   HunkUser *pHVar1;
   
-  if ((param_1->m_parserGlob).opcodeLookupUser != (HunkUser *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookupUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->opcodeLookupUser == nullptr)","%s");
   }
   pHVar1 = Mem_HunkUser_Create(0x2200000,"scrParserOpcodeLookup",TRACK_MISC,
                                MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_parserGlob).opcodeLookupUser = pHVar1;
-  if ((param_1->m_parserGlob).sourcePosLookupUser != (HunkUser *)0x0) {
+  (scrContext->m_parserGlob).opcodeLookupUser = pHVar1;
+  if ((scrContext->m_parserGlob).sourcePosLookupUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourcePosLookupUser == nullptr)","%s");
   }
   pHVar1 = Mem_HunkUser_Create(0x900000,"scrParserSourcePosLookup",TRACK_MISC,
                                MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_parserGlob).sourcePosLookupUser = pHVar1;
-  if ((param_1->m_parserGlob).sourceBufferLookupUser != (HunkUser *)0x0) {
+  (scrContext->m_parserGlob).sourcePosLookupUser = pHVar1;
+  if ((scrContext->m_parserGlob).sourceBufferLookupUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferLookupUser == nullptr)","%s"
@@ -178,8 +178,8 @@ void __cdecl Scr_Parser_InitHunkUsers(scrContext_t *param_1)
   }
   pHVar1 = Mem_HunkUser_Create(0x40000,"scrParserSourceBufLookup",TRACK_MISC,
                                MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_parserGlob).sourceBufferLookupUser = pHVar1;
-  if ((param_1->m_parserGlob).sourceBufferCodeLookupUser != (HunkUser *)0x0) {
+  (scrContext->m_parserGlob).sourceBufferLookupUser = pHVar1;
+  if ((scrContext->m_parserGlob).sourceBufferCodeLookupUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferCodeLookupUser == nullptr)",
@@ -187,7 +187,7 @@ void __cdecl Scr_Parser_InitHunkUsers(scrContext_t *param_1)
   }
   pHVar1 = Mem_HunkUser_Create(0x40000,"scrParserSourceBufCodeLookup",TRACK_MISC,
                                MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_parserGlob).sourceBufferCodeLookupUser = pHVar1;
+  (scrContext->m_parserGlob).sourceBufferCodeLookupUser = pHVar1;
   return;
 }
 
@@ -201,39 +201,39 @@ void __cdecl Scr_Parser_InitHunkUsers(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Parser_ShutdownHunkUsers(scrContext_t *param_1)
+void __cdecl Scr_Parser_ShutdownHunkUsers(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->opcodeLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_Destroy((param_1->m_parserGlob).opcodeLookupUser);
-  (param_1->m_parserGlob).opcodeLookupUser = (HunkUser *)0x0;
-  if ((param_1->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_Destroy((scrContext->m_parserGlob).opcodeLookupUser);
+  (scrContext->m_parserGlob).opcodeLookupUser = (HunkUser *)0x0;
+  if ((scrContext->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourcePosLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_Destroy((param_1->m_parserGlob).sourcePosLookupUser);
-  (param_1->m_parserGlob).sourcePosLookupUser = (HunkUser *)0x0;
-  if ((param_1->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_Destroy((scrContext->m_parserGlob).sourcePosLookupUser);
+  (scrContext->m_parserGlob).sourcePosLookupUser = (HunkUser *)0x0;
+  if ((scrContext->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferLookupUser != nullptr)","%s"
                       );
   }
-  Mem_HunkUser_Destroy((param_1->m_parserGlob).sourceBufferLookupUser);
-  (param_1->m_parserGlob).sourceBufferLookupUser = (HunkUser *)0x0;
-  if ((param_1->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_Destroy((scrContext->m_parserGlob).sourceBufferLookupUser);
+  (scrContext->m_parserGlob).sourceBufferLookupUser = (HunkUser *)0x0;
+  if ((scrContext->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferCodeLookupUser != nullptr)",
                        "%s");
   }
-  Mem_HunkUser_Destroy((param_1->m_parserGlob).sourceBufferCodeLookupUser);
-  (param_1->m_parserGlob).sourceBufferCodeLookupUser = (HunkUser *)0x0;
+  Mem_HunkUser_Destroy((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
+  (scrContext->m_parserGlob).sourceBufferCodeLookupUser = (HunkUser *)0x0;
   return;
 }
 
@@ -247,35 +247,35 @@ void __cdecl Scr_Parser_ShutdownHunkUsers(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Parser_PreCommitHunkUsers(scrContext_t *param_1)
+void __cdecl Scr_Parser_PreCommitHunkUsers(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->opcodeLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_CommitReserve((param_1->m_parserGlob).opcodeLookupUser);
-  if ((param_1->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_CommitReserve((scrContext->m_parserGlob).opcodeLookupUser);
+  if ((scrContext->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourcePosLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_CommitReserve((param_1->m_parserGlob).sourcePosLookupUser);
-  if ((param_1->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_CommitReserve((scrContext->m_parserGlob).sourcePosLookupUser);
+  if ((scrContext->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferLookupUser != nullptr)","%s"
                       );
   }
-  Mem_HunkUser_CommitReserve((param_1->m_parserGlob).sourceBufferLookupUser);
-  if ((param_1->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_CommitReserve((scrContext->m_parserGlob).sourceBufferLookupUser);
+  if ((scrContext->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferCodeLookupUser != nullptr)",
                        "%s");
   }
-  Mem_HunkUser_CommitReserve((param_1->m_parserGlob).sourceBufferCodeLookupUser);
+  Mem_HunkUser_CommitReserve((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
   return;
 }
 
@@ -289,35 +289,35 @@ void __cdecl Scr_Parser_PreCommitHunkUsers(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Parser_DecommitUnusedHunkUsers(scrContext_t *param_1)
+void __cdecl Scr_Parser_DecommitUnusedHunkUsers(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->opcodeLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_parserGlob).opcodeLookupUser);
-  if ((param_1->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_DecommitUnused((scrContext->m_parserGlob).opcodeLookupUser);
+  if ((scrContext->m_parserGlob).sourcePosLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",200,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourcePosLookupUser != nullptr)","%s");
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_parserGlob).sourcePosLookupUser);
-  if ((param_1->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_DecommitUnused((scrContext->m_parserGlob).sourcePosLookupUser);
+  if ((scrContext->m_parserGlob).sourceBufferLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferLookupUser != nullptr)","%s"
                       );
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_parserGlob).sourceBufferLookupUser);
-  if ((param_1->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
+  Mem_HunkUser_DecommitUnused((scrContext->m_parserGlob).sourceBufferLookupUser);
+  if ((scrContext->m_parserGlob).sourceBufferCodeLookupUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(pScrParserGlob->sourceBufferCodeLookupUser != nullptr)",
                        "%s");
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_parserGlob).sourceBufferCodeLookupUser);
+  Mem_HunkUser_DecommitUnused((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
   return;
 }
 
@@ -331,7 +331,7 @@ void __cdecl Scr_Parser_DecommitUnusedHunkUsers(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitOpcodeLookup(scrContext_t *param_1)
+void __cdecl Scr_InitOpcodeLookup(scrContext_t *scrContext)
 
 {
   OpcodeLookup *pOVar1;
@@ -339,52 +339,52 @@ void __cdecl Scr_InitOpcodeLookup(scrContext_t *param_1)
   SourceBufferInfo *pSVar3;
   SourceBufferCode *pSVar4;
   
-  if ((param_1->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"( !pScrParserGlob->opcodeLookup )","%s");
   }
-  if ((param_1->m_parserGlob).sourcePosLookup != (SourceLookup *)0x0) {
+  if ((scrContext->m_parserGlob).sourcePosLookup != (SourceLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"( !pScrParserGlob->sourcePosLookup )","%s");
   }
-  if ((param_1->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
+  if ((scrContext->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"( !pScrParserPub->sourceBufferLookup )","%s");
   }
-  if ((param_1->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0) {
+  if ((scrContext->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"( !pScrParserPub->codeOffsetMap )","%s");
   }
-  if ((param_1->m_parserPub).useCodeOffsetMap != 0) {
+  if ((scrContext->m_parserPub).useCodeOffsetMap != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( !pScrParserPub->useCodeOffsetMap )","%s");
   }
-  if ((param_1->m_varPub).developer != false) {
-    (param_1->m_parserGlob).delayedSourceIndex = -1;
-    Mem_HunkUser_Reset((param_1->m_parserGlob).opcodeLookupUser);
-    (param_1->m_parserGlob).opcodeLookupLen = 0;
-    pOVar1 = Mem_HunkUser_GetPos((param_1->m_parserGlob).opcodeLookupUser);
-    (param_1->m_parserGlob).opcodeLookup = pOVar1;
-    param_1->m_parserBasePointer = (long64)pOVar1;
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourcePosLookupUser);
-    (param_1->m_parserGlob).sourcePosLookupLen = 0;
-    pSVar2 = Mem_HunkUser_GetPos((param_1->m_parserGlob).sourcePosLookupUser);
-    (param_1->m_parserGlob).sourcePosLookup = pSVar2;
-    (param_1->m_parserGlob).currentCodePos = (uchar *)0x0;
-    (param_1->m_parserGlob).currentSourcePosCount = 0;
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourceBufferLookupUser);
-    (param_1->m_parserPub).sourceBufferLookupLen = 0;
-    pSVar3 = Mem_HunkUser_GetPos((param_1->m_parserGlob).sourceBufferLookupUser);
-    (param_1->m_parserPub).sourceBufferLookup = pSVar3;
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourceBufferCodeLookupUser);
-    (param_1->m_parserPub).sourceBufferCodeLookupLen = 0;
-    pSVar4 = Mem_HunkUser_GetPos((param_1->m_parserGlob).sourceBufferCodeLookupUser);
-    (param_1->m_parserPub).sourceBufferCodeLookup = pSVar4;
+  if ((scrContext->m_varPub).developer != false) {
+    (scrContext->m_parserGlob).delayedSourceIndex = -1;
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).opcodeLookupUser);
+    (scrContext->m_parserGlob).opcodeLookupLen = 0;
+    pOVar1 = Mem_HunkUser_GetPos((scrContext->m_parserGlob).opcodeLookupUser);
+    (scrContext->m_parserGlob).opcodeLookup = pOVar1;
+    scrContext->m_parserBasePointer = (long64)pOVar1;
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourcePosLookupUser);
+    (scrContext->m_parserGlob).sourcePosLookupLen = 0;
+    pSVar2 = Mem_HunkUser_GetPos((scrContext->m_parserGlob).sourcePosLookupUser);
+    (scrContext->m_parserGlob).sourcePosLookup = pSVar2;
+    (scrContext->m_parserGlob).currentCodePos = (uchar *)0x0;
+    (scrContext->m_parserGlob).currentSourcePosCount = 0;
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourceBufferLookupUser);
+    (scrContext->m_parserPub).sourceBufferLookupLen = 0;
+    pSVar3 = Mem_HunkUser_GetPos((scrContext->m_parserGlob).sourceBufferLookupUser);
+    (scrContext->m_parserPub).sourceBufferLookup = pSVar3;
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
+    (scrContext->m_parserPub).sourceBufferCodeLookupLen = 0;
+    pSVar4 = Mem_HunkUser_GetPos((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
+    (scrContext->m_parserPub).sourceBufferCodeLookup = pSVar4;
   }
   return;
 }
@@ -399,17 +399,17 @@ void __cdecl Scr_InitOpcodeLookup(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownCodeOffsetMap(scrContext_t *param_1)
+void __cdecl Scr_ShutdownCodeOffsetMap(scrContext_t *scrContext)
 
 {
-  CodeOffsetMap *pCVar1;
+  CodeOffsetMap *ptr;
   
-  pCVar1 = (param_1->m_parserPub).codeOffsetMap;
-  if (pCVar1 != (CodeOffsetMap *)0x0) {
-    Scr_Mem_DebugFree(param_1,pCVar1);
-    (param_1->m_parserPub).codeOffsetMap = (CodeOffsetMap *)0x0;
-    (param_1->m_parserPub).codeOffsetMapLen = 0;
-    (param_1->m_parserPub).useCodeOffsetMap = 0;
+  ptr = (scrContext->m_parserPub).codeOffsetMap;
+  if (ptr != (CodeOffsetMap *)0x0) {
+    Scr_Mem_DebugFree(scrContext,ptr);
+    (scrContext->m_parserPub).codeOffsetMap = (CodeOffsetMap *)0x0;
+    (scrContext->m_parserPub).codeOffsetMapLen = 0;
+    (scrContext->m_parserPub).useCodeOffsetMap = 0;
   }
   return;
 }
@@ -424,71 +424,72 @@ void __cdecl Scr_ShutdownCodeOffsetMap(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownOpcodeLookup(scrContext_t *param_1)
+void __cdecl Scr_ShutdownOpcodeLookup(scrContext_t *scrContext)
 
 {
-  CodeOffsetMap *pCVar1;
-  SaveSourceBufferInfo *pSVar2;
+  CodeOffsetMap *ptr;
+  SaveSourceBufferInfo *ptr_00;
+  ulonglong uVar1;
+  uint uVar2;
   ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
   
-  uVar3 = 0;
-  if ((param_1->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
-    Mem_HunkUser_Reset((param_1->m_parserGlob).opcodeLookupUser);
-    (param_1->m_parserGlob).opcodeLookup = (OpcodeLookup *)0x0;
-    (param_1->m_parserGlob).opcodeLookupLen = 0;
+  uVar1 = 0;
+  if ((scrContext->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).opcodeLookupUser);
+    (scrContext->m_parserGlob).opcodeLookup = (OpcodeLookup *)0x0;
+    (scrContext->m_parserGlob).opcodeLookupLen = 0;
   }
-  if ((param_1->m_parserGlob).sourcePosLookup != (SourceLookup *)0x0) {
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourcePosLookupUser);
-    (param_1->m_parserGlob).sourcePosLookup = (SourceLookup *)0x0;
-    (param_1->m_parserGlob).sourcePosLookupLen = 0;
+  if ((scrContext->m_parserGlob).sourcePosLookup != (SourceLookup *)0x0) {
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourcePosLookupUser);
+    (scrContext->m_parserGlob).sourcePosLookup = (SourceLookup *)0x0;
+    (scrContext->m_parserGlob).sourcePosLookupLen = 0;
   }
-  if ((param_1->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
-    uVar5 = uVar3;
-    if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
+    uVar3 = uVar1;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
       do {
-        Scr_Mem_DebugFree(param_1,(param_1->m_parserPub).sourceBufferLookup[uVar5].buf);
-        Scr_Mem_DebugFree(param_1,(param_1->m_parserPub).sourceBufferLookup[uVar5].
-                                  functionLookupStatic);
-        Scr_Mem_DebugFree(param_1,(param_1->m_parserPub).sourceBufferLookup[uVar5].
-                                  functionLookupDynamic);
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < (param_1->m_parserPub).sourceBufferLookupLen);
+        Scr_Mem_DebugFree(scrContext,(scrContext->m_parserPub).sourceBufferLookup[uVar3].buf);
+        Scr_Mem_DebugFree(scrContext,
+                          (scrContext->m_parserPub).sourceBufferLookup[uVar3].functionLookupStatic);
+        Scr_Mem_DebugFree(scrContext,
+                          (scrContext->m_parserPub).sourceBufferLookup[uVar3].functionLookupDynamic)
+        ;
+        uVar2 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+      } while (uVar2 < (scrContext->m_parserPub).sourceBufferLookupLen);
     }
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourceBufferLookupUser);
-    (param_1->m_parserPub).sourceBufferLookup = (SourceBufferInfo *)0x0;
-    (param_1->m_parserPub).sourceBufferLookupLen = 0;
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourceBufferLookupUser);
+    (scrContext->m_parserPub).sourceBufferLookup = (SourceBufferInfo *)0x0;
+    (scrContext->m_parserPub).sourceBufferLookupLen = 0;
   }
-  pSVar2 = (param_1->m_parserGlob).saveSourceBufferLookup;
-  if (pSVar2 != (SaveSourceBufferInfo *)0x0) {
-    if ((param_1->m_parserGlob).saveSourceBufferLookupLen != 0) {
+  ptr_00 = (scrContext->m_parserGlob).saveSourceBufferLookup;
+  if (ptr_00 != (SaveSourceBufferInfo *)0x0) {
+    if ((scrContext->m_parserGlob).saveSourceBufferLookupLen != 0) {
       do {
-        pSVar2 = (param_1->m_parserGlob).saveSourceBufferLookup;
-        if (pSVar2[uVar3].buf != (char *)0x0) {
-          Scr_Mem_DebugFree(param_1,pSVar2[uVar3].buf);
-          pSVar2 = (param_1->m_parserGlob).saveSourceBufferLookup;
+        ptr_00 = (scrContext->m_parserGlob).saveSourceBufferLookup;
+        if (ptr_00[uVar1].buf != (char *)0x0) {
+          Scr_Mem_DebugFree(scrContext,ptr_00[uVar1].buf);
+          ptr_00 = (scrContext->m_parserGlob).saveSourceBufferLookup;
         }
-        uVar4 = (int)uVar3 + 1;
-        uVar3 = (ulonglong)uVar4;
-      } while (uVar4 < (param_1->m_parserGlob).saveSourceBufferLookupLen);
+        uVar2 = (int)uVar1 + 1;
+        uVar1 = (ulonglong)uVar2;
+      } while (uVar2 < (scrContext->m_parserGlob).saveSourceBufferLookupLen);
     }
-    Scr_Mem_DebugFree(param_1,pSVar2);
-    (param_1->m_parserGlob).saveSourceBufferLookup = (SaveSourceBufferInfo *)0x0;
-    (param_1->m_parserGlob).saveSourceBufferLookupLen = 0;
+    Scr_Mem_DebugFree(scrContext,ptr_00);
+    (scrContext->m_parserGlob).saveSourceBufferLookup = (SaveSourceBufferInfo *)0x0;
+    (scrContext->m_parserGlob).saveSourceBufferLookupLen = 0;
   }
-  if ((param_1->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
-    Mem_HunkUser_Reset((param_1->m_parserGlob).sourceBufferCodeLookupUser);
-    (param_1->m_parserPub).sourceBufferCodeLookup = (SourceBufferCode *)0x0;
-    (param_1->m_parserPub).sourceBufferCodeLookupLen = 0;
+  if ((scrContext->m_parserPub).sourceBufferLookup != (SourceBufferInfo *)0x0) {
+    Mem_HunkUser_Reset((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
+    (scrContext->m_parserPub).sourceBufferCodeLookup = (SourceBufferCode *)0x0;
+    (scrContext->m_parserPub).sourceBufferCodeLookupLen = 0;
   }
-  pCVar1 = (param_1->m_parserPub).codeOffsetMap;
-  if (pCVar1 != (CodeOffsetMap *)0x0) {
-    Scr_Mem_DebugFree(param_1,pCVar1);
-    (param_1->m_parserPub).codeOffsetMap = (CodeOffsetMap *)0x0;
-    (param_1->m_parserPub).codeOffsetMapLen = 0;
-    (param_1->m_parserPub).useCodeOffsetMap = 0;
+  ptr = (scrContext->m_parserPub).codeOffsetMap;
+  if (ptr != (CodeOffsetMap *)0x0) {
+    Scr_Mem_DebugFree(scrContext,ptr);
+    (scrContext->m_parserPub).codeOffsetMap = (CodeOffsetMap *)0x0;
+    (scrContext->m_parserPub).codeOffsetMapLen = 0;
+    (scrContext->m_parserPub).useCodeOffsetMap = 0;
   }
   return;
 }
@@ -496,12 +497,12 @@ void __cdecl Scr_ShutdownOpcodeLookup(scrContext_t *param_1)
 
 // 14153F640  Core_strcpy_truncate<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<32>(char (*param_1) [32],char *param_2)
+bool __cdecl Core_strcpy_truncate<32>(char (*dest) [32],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x20,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x20,src);
   return bVar1;
 }
 
@@ -514,23 +515,23 @@ bool __cdecl Core_strcpy_truncate<32>(char (*param_1) [32],char *param_2)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (ulong64 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined8 param_13,undefined8 param_14,undefined8 param_15,undefined8 param_16,
-          undefined8 param_17,undefined8 param_18,undefined8 param_19,undefined8 param_20,
-          undefined8 param_21,undefined8 param_22,undefined8 param_23,undefined8 param_24,
-          undefined8 param_25,undefined8 param_26,undefined8 param_27,undefined8 param_28,
-          undefined8 param_29,undefined8 param_30,undefined8 param_31,undefined8 param_32,
-          undefined8 param_33,undefined8 param_34,undefined8 param_35,undefined8 param_36,
-          undefined8 param_37,undefined8 param_38,undefined8 param_39,undefined4 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined4 param_44,
-          undefined8 param_45,undefined4 param_46,undefined8 param_47,undefined4 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined4 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined4 param_56,
-          undefined8 param_57,undefined4 param_58,undefined8 param_59,undefined4 param_60,
-          undefined8 param_61,undefined4 param_62,undefined8 param_63,undefined4 param_64,
-          undefined8 param_65,undefined4 param_66)
+          (ulong64 userId,undefined8 name,undefined8 <args_0>,undefined8 param_4,undefined8 <args_2>
+          ,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined4 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined4 <args_41>,undefined8 <args_42>,
+          undefined4 <args_43>,undefined8 <args_44>,undefined4 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined4 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined4 <args_53>,undefined8 <args_54>,
+          undefined4 <args_55>,undefined8 <args_56>,undefined4 <args_57>,undefined8 <args_58>,
+          undefined4 <args_59>,undefined8 <args_60>,undefined4 <args_61>,undefined8 <args_62>,
+          undefined4 <args_63>)
 
 {
   bool bVar1;
@@ -658,39 +659,39 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   
   uStack_40 = 0x141556a12;
   local_48 = __security_cookie ^ (ulonglong)auStack_1558;
-  local_11b0 = param_11;
-  local_11b8 = param_13;
-  local_11c0 = param_15;
-  local_11c8 = param_17;
-  local_11d0 = param_19;
-  local_11d8 = param_21;
-  local_11e0 = param_23;
-  local_11e8 = param_25;
-  local_11f0 = param_27;
-  local_11f8 = param_29;
-  local_1200 = param_31;
-  local_1208 = param_33;
-  local_1210 = param_34;
-  local_1218 = param_35;
-  local_1220 = param_36;
-  local_1228 = param_37;
-  local_1230 = param_38;
-  local_1238 = param_39;
-  local_1240 = param_41;
-  local_1248 = param_42;
-  local_1250 = param_43;
-  local_1258 = param_45;
-  local_1260 = param_47;
-  local_1268 = param_49;
-  local_1270 = param_51;
-  local_1278 = param_53;
-  local_1280 = param_54;
-  local_1288 = param_55;
-  local_1290 = param_57;
-  local_1298 = param_59;
-  local_12a0 = param_61;
-  local_12a8 = param_63;
-  local_12b0 = param_65;
+  local_11b0 = <args_8>;
+  local_11b8 = <args_10>;
+  local_11c0 = <args_12>;
+  local_11c8 = <args_14>;
+  local_11d0 = <args_16>;
+  local_11d8 = <args_18>;
+  local_11e0 = <args_20>;
+  local_11e8 = <args_22>;
+  local_11f0 = <args_24>;
+  local_11f8 = <args_26>;
+  local_1200 = <args_28>;
+  local_1208 = <args_30>;
+  local_1210 = <args_31>;
+  local_1218 = <args_32>;
+  local_1220 = <args_33>;
+  local_1228 = <args_34>;
+  local_1230 = <args_35>;
+  local_1238 = <args_36>;
+  local_1240 = <args_38>;
+  local_1248 = <args_39>;
+  local_1250 = <args_40>;
+  local_1258 = <args_42>;
+  local_1260 = <args_44>;
+  local_1268 = <args_46>;
+  local_1270 = <args_48>;
+  local_1278 = <args_50>;
+  local_1280 = <args_51>;
+  local_1288 = <args_52>;
+  local_1290 = <args_54>;
+  local_1298 = <args_56>;
+  local_12a0 = <args_58>;
+  local_12a8 = <args_60>;
+  local_12b0 = <args_62>;
   local_12e8 = in_stack_00000268;
   local_12e0 = in_stack_00000258;
   local_12d8 = in_stack_00000248;
@@ -699,7 +700,7 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   local_12c0 = in_stack_00000228;
   local_12b8 = in_stack_00000218;
   bVar1 = DLog_IsActive();
-  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) {
+  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) {
     local_12f8 = local_12e8;
     local_1308 = local_12e0;
     local_1318 = local_12d8;
@@ -707,33 +708,33 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
     local_1328 = local_12c8;
     local_1338 = local_12c0;
     local_1348 = local_12b8;
-    local_1350 = param_66;
+    local_1350 = <args_63>;
     local_1358 = local_12b0;
-    local_1360 = param_64;
+    local_1360 = <args_61>;
     local_1368 = local_12a8;
-    local_1370 = param_62;
+    local_1370 = <args_59>;
     local_1378 = local_12a0;
-    local_1380 = param_60;
+    local_1380 = <args_57>;
     local_1388 = local_1298;
-    local_1390 = param_58;
+    local_1390 = <args_55>;
     local_1398 = local_1290;
-    local_13a0 = param_56;
+    local_13a0 = <args_53>;
     local_13a8 = local_1288;
     local_13b0 = local_1280;
     local_13b8 = local_1278;
-    local_13c0 = param_52;
+    local_13c0 = <args_49>;
     local_13c8 = local_1270;
-    local_13d0 = param_50;
+    local_13d0 = <args_47>;
     local_13d8 = local_1268;
-    local_13e0 = param_48;
+    local_13e0 = <args_45>;
     local_13e8 = local_1260;
-    local_13f0 = param_46;
+    local_13f0 = <args_43>;
     local_13f8 = local_1258;
-    local_1400 = param_44;
+    local_1400 = <args_41>;
     local_1408 = local_1250;
     local_1410 = local_1248;
     local_1418 = local_1240;
-    local_1420 = param_40;
+    local_1420 = <args_37>;
     local_1428 = local_1238;
     local_1430 = local_1230;
     local_1438 = local_1228;
@@ -741,36 +742,36 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
     local_1448 = local_1218;
     local_1450 = local_1210;
     local_1458 = local_1208;
-    local_1460 = param_32;
+    local_1460 = <args_29>;
     local_1468 = local_1200;
-    local_1470 = param_30;
+    local_1470 = <args_27>;
     local_1478 = local_11f8;
-    local_1480 = param_28;
+    local_1480 = <args_25>;
     local_1488 = local_11f0;
-    local_1490 = param_26;
+    local_1490 = <args_23>;
     local_1498 = local_11e8;
-    local_14a0 = param_24;
+    local_14a0 = <args_21>;
     local_14a8 = local_11e0;
-    local_14b0 = param_22;
+    local_14b0 = <args_19>;
     local_14b8 = local_11d8;
-    local_14c0 = param_20;
+    local_14c0 = <args_17>;
     local_14c8 = local_11d0;
-    local_14d0 = param_18;
+    local_14d0 = <args_15>;
     local_14d8 = local_11c8;
-    local_14e0 = param_16;
+    local_14e0 = <args_13>;
     local_14e8 = local_11c0;
-    local_14f0 = param_14;
+    local_14f0 = <args_11>;
     local_14f8 = local_11b8;
-    local_1500 = param_12;
+    local_1500 = <args_9>;
     local_1508 = local_11b0;
-    local_1510 = param_10;
-    local_1518 = param_9;
-    local_1520 = param_8;
-    local_1528 = param_7;
-    local_1530 = param_6;
-    local_1538 = param_5;
+    local_1510 = <args_7>;
+    local_1518 = <args_6>;
+    local_1520 = <args_5>;
+    local_1528 = <args_4>;
+    local_1530 = <args_3>;
+    local_1538 = <args_2>;
     bVar1 = DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                      (&local_11a8,param_2,param_3,param_4);
+                      (&local_11a8,name,<args_0>,param_4);
     if ((bVar1) && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
       return true;
     }
@@ -787,23 +788,23 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (ulong64 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined8 param_13,undefined8 param_14,undefined8 param_15,undefined8 param_16,
-          undefined8 param_17,undefined8 param_18,undefined8 param_19,undefined8 param_20,
-          undefined8 param_21,undefined4 param_22,undefined8 param_23,undefined4 param_24,
-          undefined8 param_25,undefined4 param_26,undefined8 param_27,undefined4 param_28,
-          undefined8 param_29,undefined4 param_30,undefined8 param_31,undefined4 param_32,
-          undefined8 param_33,undefined4 param_34,undefined8 param_35,undefined4 param_36,
-          undefined8 param_37,undefined4 param_38,undefined8 param_39,undefined8 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined8 param_44,
-          undefined8 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined8 param_56,
-          undefined8 param_57,undefined8 param_58,undefined8 param_59,undefined8 param_60,
-          undefined8 param_61,undefined8 param_62,undefined8 param_63,undefined8 param_64,
-          undefined8 param_65,undefined8 param_66)
+          (ulong64 userId,undefined8 name,undefined8 <args_0>,undefined8 param_4,undefined8 <args_2>
+          ,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined4 <args_19>,undefined8 <args_20>,undefined4 <args_21>,undefined8 <args_22>,
+          undefined4 <args_23>,undefined8 <args_24>,undefined4 <args_25>,undefined8 <args_26>,
+          undefined4 <args_27>,undefined8 <args_28>,undefined4 <args_29>,undefined8 <args_30>,
+          undefined4 <args_31>,undefined8 <args_32>,undefined4 <args_33>,undefined8 <args_34>,
+          undefined4 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -955,48 +956,48 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   
   uStack_40 = 0x141557232;
   local_48 = __security_cookie ^ (ulonglong)auStack_15c8;
-  local_11b0 = param_11;
-  local_11b8 = param_13;
-  local_11c0 = param_15;
-  local_11c8 = param_17;
-  local_11d0 = param_19;
-  local_11d8 = param_21;
-  local_11e0 = param_23;
-  local_11e8 = param_25;
-  local_11f0 = param_27;
-  local_11f8 = param_29;
-  local_1200 = param_31;
-  local_1208 = param_33;
-  local_1210 = param_35;
-  local_1218 = param_37;
-  local_1220 = param_39;
-  local_1228 = param_40;
-  local_1230 = param_41;
-  local_1238 = param_42;
-  local_1240 = param_43;
-  local_1248 = param_44;
-  local_1250 = param_45;
-  local_1258 = param_46;
-  local_1260 = param_47;
-  local_1268 = param_48;
-  local_1270 = param_49;
-  local_1278 = param_50;
-  local_1280 = param_51;
-  local_1288 = param_52;
-  local_1290 = param_53;
-  local_1298 = param_54;
-  local_12a0 = param_55;
-  local_12a8 = param_56;
-  local_12b0 = param_57;
-  local_12b8 = param_58;
-  local_12c0 = param_59;
-  local_12c8 = param_60;
-  local_12d0 = param_61;
-  local_12d8 = param_62;
-  local_12e0 = param_63;
-  local_12e8 = param_64;
-  local_12f0 = param_65;
-  local_12f8 = param_66;
+  local_11b0 = <args_8>;
+  local_11b8 = <args_10>;
+  local_11c0 = <args_12>;
+  local_11c8 = <args_14>;
+  local_11d0 = <args_16>;
+  local_11d8 = <args_18>;
+  local_11e0 = <args_20>;
+  local_11e8 = <args_22>;
+  local_11f0 = <args_24>;
+  local_11f8 = <args_26>;
+  local_1200 = <args_28>;
+  local_1208 = <args_30>;
+  local_1210 = <args_32>;
+  local_1218 = <args_34>;
+  local_1220 = <args_36>;
+  local_1228 = <args_37>;
+  local_1230 = <args_38>;
+  local_1238 = <args_39>;
+  local_1240 = <args_40>;
+  local_1248 = <args_41>;
+  local_1250 = <args_42>;
+  local_1258 = <args_43>;
+  local_1260 = <args_44>;
+  local_1268 = <args_45>;
+  local_1270 = <args_46>;
+  local_1278 = <args_47>;
+  local_1280 = <args_48>;
+  local_1288 = <args_49>;
+  local_1290 = <args_50>;
+  local_1298 = <args_51>;
+  local_12a0 = <args_52>;
+  local_12a8 = <args_53>;
+  local_12b0 = <args_54>;
+  local_12b8 = <args_55>;
+  local_12c0 = <args_56>;
+  local_12c8 = <args_57>;
+  local_12d0 = <args_58>;
+  local_12d8 = <args_59>;
+  local_12e0 = <args_60>;
+  local_12e8 = <args_61>;
+  local_12f0 = <args_62>;
+  local_12f8 = <args_63>;
   local_1358 = in_stack_00000270;
   local_1350 = in_stack_00000268;
   local_1348 = in_stack_00000260;
@@ -1010,7 +1011,7 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   local_1308 = in_stack_00000220;
   local_1300 = in_stack_00000218;
   bVar1 = DLog_IsActive();
-  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) {
+  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) {
     local_1360 = local_1358;
     local_1368 = local_1350;
     local_1370 = local_1348;
@@ -1051,42 +1052,42 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
     local_1488 = local_1230;
     local_1490 = local_1228;
     local_1498 = local_1220;
-    local_14a0 = param_38;
+    local_14a0 = <args_35>;
     local_14a8 = local_1218;
-    local_14b0 = param_36;
+    local_14b0 = <args_33>;
     local_14b8 = local_1210;
-    local_14c0 = param_34;
+    local_14c0 = <args_31>;
     local_14c8 = local_1208;
-    local_14d0 = param_32;
+    local_14d0 = <args_29>;
     local_14d8 = local_1200;
-    local_14e0 = param_30;
+    local_14e0 = <args_27>;
     local_14e8 = local_11f8;
-    local_14f0 = param_28;
+    local_14f0 = <args_25>;
     local_14f8 = local_11f0;
-    local_1500 = param_26;
+    local_1500 = <args_23>;
     local_1508 = local_11e8;
-    local_1510 = param_24;
+    local_1510 = <args_21>;
     local_1518 = local_11e0;
-    local_1520 = param_22;
+    local_1520 = <args_19>;
     local_1528 = local_11d8;
-    local_1530 = param_20;
+    local_1530 = <args_17>;
     local_1538 = local_11d0;
-    local_1540 = param_18;
+    local_1540 = <args_15>;
     local_1548 = local_11c8;
-    local_1550 = param_16;
+    local_1550 = <args_13>;
     local_1558 = local_11c0;
-    local_1560 = param_14;
+    local_1560 = <args_11>;
     local_1568 = local_11b8;
-    local_1570 = param_12;
+    local_1570 = <args_9>;
     local_1578 = local_11b0;
-    local_1580 = param_10;
-    local_1588 = param_9;
-    local_1590 = param_8;
-    local_1598 = param_7;
-    local_15a0 = param_6;
-    local_15a8 = param_5;
+    local_1580 = <args_7>;
+    local_1588 = <args_6>;
+    local_1590 = <args_5>;
+    local_1598 = <args_4>;
+    local_15a0 = <args_3>;
+    local_15a8 = <args_2>;
     bVar1 = DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (&local_11a8,param_2,param_3,param_4);
+                      (&local_11a8,name,<args_0>,param_4);
     if ((bVar1) && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
       return true;
     }
@@ -1103,23 +1104,23 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (ulong64 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined8 param_13,undefined8 param_14,undefined8 param_15,undefined4 param_16,
-          undefined8 param_17,undefined4 param_18,undefined8 param_19,undefined4 param_20,
-          undefined8 param_21,undefined8 param_22,undefined8 param_23,undefined8 param_24,
-          undefined8 param_25,undefined8 param_26,undefined8 param_27,undefined8 param_28,
-          undefined8 param_29,undefined8 param_30,undefined8 param_31,undefined8 param_32,
-          undefined8 param_33,undefined8 param_34,undefined8 param_35,undefined8 param_36,
-          undefined8 param_37,undefined8 param_38,undefined8 param_39,undefined8 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined8 param_44,
-          undefined8 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined8 param_56,
-          undefined8 param_57,undefined8 param_58,undefined8 param_59,undefined8 param_60,
-          undefined8 param_61,undefined8 param_62,undefined8 param_63,undefined8 param_64,
-          undefined8 param_65,undefined8 param_66)
+          (ulong64 userId,undefined8 name,undefined8 <args_0>,undefined8 param_4,undefined8 <args_2>
+          ,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined4 <args_13>,undefined8 <args_14>,
+          undefined4 <args_15>,undefined8 <args_16>,undefined4 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -1274,51 +1275,51 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   
   uStack_40 = 0x141557b42;
   local_48 = __security_cookie ^ (ulonglong)auStack_15e8;
-  local_11b8 = param_11;
-  local_11c0 = param_13;
-  local_11c8 = param_15;
-  local_11d0 = param_17;
-  local_11d8 = param_19;
-  local_11e0 = param_21;
-  local_11e8 = param_23;
-  local_11f0 = param_25;
-  local_11f8 = param_27;
-  local_1200 = param_29;
-  local_1208 = param_31;
-  local_1210 = param_33;
-  local_1218 = param_34;
-  local_1220 = param_35;
-  local_1228 = param_36;
-  local_1230 = param_37;
-  local_1238 = param_38;
-  local_1240 = param_39;
-  local_1248 = param_40;
-  local_1250 = param_41;
-  local_1258 = param_42;
-  local_1260 = param_43;
-  local_1268 = param_44;
-  local_1270 = param_45;
-  local_1278 = param_46;
-  local_1280 = param_47;
-  local_1288 = param_48;
-  local_1290 = param_49;
-  local_1298 = param_50;
-  local_12a0 = param_51;
-  local_12a8 = param_52;
-  local_12b0 = param_53;
-  local_12b8 = param_54;
-  local_12c0 = param_55;
-  local_12c8 = param_56;
-  local_12d0 = param_57;
-  local_12d8 = param_58;
-  local_12e0 = param_59;
-  local_12e8 = param_60;
-  local_12f0 = param_61;
-  local_12f8 = param_62;
-  local_1300 = param_63;
-  local_1308 = param_64;
-  local_1310 = param_65;
-  local_1318 = param_66;
+  local_11b8 = <args_8>;
+  local_11c0 = <args_10>;
+  local_11c8 = <args_12>;
+  local_11d0 = <args_14>;
+  local_11d8 = <args_16>;
+  local_11e0 = <args_18>;
+  local_11e8 = <args_20>;
+  local_11f0 = <args_22>;
+  local_11f8 = <args_24>;
+  local_1200 = <args_26>;
+  local_1208 = <args_28>;
+  local_1210 = <args_30>;
+  local_1218 = <args_31>;
+  local_1220 = <args_32>;
+  local_1228 = <args_33>;
+  local_1230 = <args_34>;
+  local_1238 = <args_35>;
+  local_1240 = <args_36>;
+  local_1248 = <args_37>;
+  local_1250 = <args_38>;
+  local_1258 = <args_39>;
+  local_1260 = <args_40>;
+  local_1268 = <args_41>;
+  local_1270 = <args_42>;
+  local_1278 = <args_43>;
+  local_1280 = <args_44>;
+  local_1288 = <args_45>;
+  local_1290 = <args_46>;
+  local_1298 = <args_47>;
+  local_12a0 = <args_48>;
+  local_12a8 = <args_49>;
+  local_12b0 = <args_50>;
+  local_12b8 = <args_51>;
+  local_12c0 = <args_52>;
+  local_12c8 = <args_53>;
+  local_12d0 = <args_54>;
+  local_12d8 = <args_55>;
+  local_12e0 = <args_56>;
+  local_12e8 = <args_57>;
+  local_12f0 = <args_58>;
+  local_12f8 = <args_59>;
+  local_1300 = <args_60>;
+  local_1308 = <args_61>;
+  local_1310 = <args_62>;
+  local_1318 = <args_63>;
   local_1378 = in_stack_00000270;
   local_1370 = in_stack_00000268;
   local_1368 = in_stack_00000260;
@@ -1332,7 +1333,7 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
   local_1328 = in_stack_00000220;
   local_1320 = in_stack_00000218;
   bVar1 = DLog_IsActive();
-  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) {
+  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) {
     local_1380 = local_1378;
     local_1388 = local_1370;
     local_1390 = local_1368;
@@ -1379,36 +1380,36 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
     local_14d8 = local_1220;
     local_14e0 = local_1218;
     local_14e8 = local_1210;
-    local_14f0 = param_32;
+    local_14f0 = <args_29>;
     local_14f8 = local_1208;
-    local_1500 = param_30;
+    local_1500 = <args_27>;
     local_1508 = local_1200;
-    local_1510 = param_28;
+    local_1510 = <args_25>;
     local_1518 = local_11f8;
-    local_1520 = param_26;
+    local_1520 = <args_23>;
     local_1528 = local_11f0;
-    local_1530 = param_24;
+    local_1530 = <args_21>;
     local_1538 = local_11e8;
-    local_1540 = param_22;
+    local_1540 = <args_19>;
     local_1548 = local_11e0;
-    local_1550 = param_20;
+    local_1550 = <args_17>;
     local_1558 = local_11d8;
-    local_1560 = param_18;
+    local_1560 = <args_15>;
     local_1568 = local_11d0;
-    local_1570 = param_16;
+    local_1570 = <args_13>;
     local_1578 = local_11c8;
-    local_1580 = param_14;
+    local_1580 = <args_11>;
     local_1588 = local_11c0;
-    local_1590 = param_12;
+    local_1590 = <args_9>;
     local_1598 = local_11b8;
-    local_15a0 = param_10;
-    local_15a8 = param_9;
-    local_15b0 = param_8;
-    local_15b8 = param_7;
-    local_15c0 = param_6;
-    local_15c8 = param_5;
+    local_15a0 = <args_7>;
+    local_15a8 = <args_6>;
+    local_15b0 = <args_5>;
+    local_15b8 = <args_4>;
+    local_15c0 = <args_3>;
+    local_15c8 = <args_2>;
     bVar1 = DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (&local_11a8,param_2,param_3,param_4);
+                      (&local_11a8,name,<args_0>,param_4);
     if ((bVar1) && (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
       return true;
     }
@@ -1425,23 +1426,23 @@ DLog_RecordEvent<4096,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,ch
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,float,char_const_*,float,char_const_*,int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (ulong64 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined4 param_6,undefined8 param_7,undefined4 param_8,
-          undefined8 param_9,undefined4 param_10,undefined8 param_11,undefined4 param_12,
-          undefined8 param_13,undefined4 param_14,undefined8 param_15,undefined8 param_16,
-          undefined8 param_17,undefined8 param_18,undefined8 param_19,undefined8 param_20,
-          undefined8 param_21,undefined8 param_22,undefined8 param_23,undefined8 param_24,
-          undefined8 param_25,undefined8 param_26,undefined8 param_27,undefined8 param_28,
-          undefined8 param_29,undefined8 param_30,undefined8 param_31,undefined8 param_32,
-          undefined8 param_33,undefined8 param_34,undefined8 param_35,undefined8 param_36,
-          undefined8 param_37,undefined8 param_38,undefined8 param_39,undefined8 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined8 param_44,
-          undefined8 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined8 param_56,
-          undefined8 param_57,undefined8 param_58,undefined8 param_59,undefined8 param_60,
-          undefined8 param_61,undefined8 param_62,undefined8 param_63,undefined8 param_64,
-          undefined8 param_65,undefined8 param_66)
+          (ulong64 userId,undefined8 name,undefined8 <args_0>,undefined8 param_4,undefined8 <args_2>
+          ,undefined4 <args_3>,undefined8 <args_4>,undefined4 <args_5>,undefined8 <args_6>,
+          undefined4 <args_7>,undefined8 <args_8>,undefined4 <args_9>,undefined8 <args_10>,
+          undefined4 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -1595,50 +1596,50 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,float,char_const_*,int,cha
   
   uStack_48 = 0x14155847f;
   local_68 = __security_cookie ^ (ulonglong)auStack_15f8;
-  local_11d0 = param_13;
-  local_11d8 = param_15;
-  local_11e0 = param_17;
-  local_11e8 = param_19;
-  local_11f0 = param_21;
-  local_11f8 = param_23;
-  local_1200 = param_25;
-  local_1208 = param_27;
-  local_1210 = param_29;
-  local_1218 = param_31;
-  local_1220 = param_33;
-  local_1228 = param_34;
-  local_1230 = param_35;
-  local_1238 = param_36;
-  local_1240 = param_37;
-  local_1248 = param_38;
-  local_1250 = param_39;
-  local_1258 = param_40;
-  local_1260 = param_41;
-  local_1268 = param_42;
-  local_1270 = param_43;
-  local_1278 = param_44;
-  local_1280 = param_45;
-  local_1288 = param_46;
-  local_1290 = param_47;
-  local_1298 = param_48;
-  local_12a0 = param_49;
-  local_12a8 = param_50;
-  local_12b0 = param_51;
-  local_12b8 = param_52;
-  local_12c0 = param_53;
-  local_12c8 = param_54;
-  local_12d0 = param_55;
-  local_12d8 = param_56;
-  local_12e0 = param_57;
-  local_12e8 = param_58;
-  local_12f0 = param_59;
-  local_12f8 = param_60;
-  local_1300 = param_61;
-  local_1308 = param_62;
-  local_1310 = param_63;
-  local_1318 = param_64;
-  local_1320 = param_65;
-  local_1328 = param_66;
+  local_11d0 = <args_10>;
+  local_11d8 = <args_12>;
+  local_11e0 = <args_14>;
+  local_11e8 = <args_16>;
+  local_11f0 = <args_18>;
+  local_11f8 = <args_20>;
+  local_1200 = <args_22>;
+  local_1208 = <args_24>;
+  local_1210 = <args_26>;
+  local_1218 = <args_28>;
+  local_1220 = <args_30>;
+  local_1228 = <args_31>;
+  local_1230 = <args_32>;
+  local_1238 = <args_33>;
+  local_1240 = <args_34>;
+  local_1248 = <args_35>;
+  local_1250 = <args_36>;
+  local_1258 = <args_37>;
+  local_1260 = <args_38>;
+  local_1268 = <args_39>;
+  local_1270 = <args_40>;
+  local_1278 = <args_41>;
+  local_1280 = <args_42>;
+  local_1288 = <args_43>;
+  local_1290 = <args_44>;
+  local_1298 = <args_45>;
+  local_12a0 = <args_46>;
+  local_12a8 = <args_47>;
+  local_12b0 = <args_48>;
+  local_12b8 = <args_49>;
+  local_12c0 = <args_50>;
+  local_12c8 = <args_51>;
+  local_12d0 = <args_52>;
+  local_12d8 = <args_53>;
+  local_12e0 = <args_54>;
+  local_12e8 = <args_55>;
+  local_12f0 = <args_56>;
+  local_12f8 = <args_57>;
+  local_1300 = <args_58>;
+  local_1308 = <args_59>;
+  local_1310 = <args_60>;
+  local_1318 = <args_61>;
+  local_1320 = <args_62>;
+  local_1328 = <args_63>;
   local_1388 = in_stack_00000270;
   local_1380 = in_stack_00000268;
   local_1378 = in_stack_00000260;
@@ -1652,7 +1653,7 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,float,char_const_*,int,cha
   local_1338 = in_stack_00000220;
   local_1330 = in_stack_00000218;
   bVar1 = DLog_IsActive();
-  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11c8,param_1,local_1068,0x1000), bVar1)) {
+  if ((bVar1) && (bVar1 = DLog_CreateContext(&local_11c8,userId,local_1068,0x1000), bVar1)) {
     local_1390 = local_1388;
     local_1398 = local_1380;
     local_13a0 = local_1378;
@@ -1699,36 +1700,36 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,float,char_const_*,int,cha
     local_14e8 = local_1230;
     local_14f0 = local_1228;
     local_14f8 = local_1220;
-    local_1500 = param_32;
+    local_1500 = <args_29>;
     local_1508 = local_1218;
-    local_1510 = param_30;
+    local_1510 = <args_27>;
     local_1518 = local_1210;
-    local_1520 = param_28;
+    local_1520 = <args_25>;
     local_1528 = local_1208;
-    local_1530 = param_26;
+    local_1530 = <args_23>;
     local_1538 = local_1200;
-    local_1540 = param_24;
+    local_1540 = <args_21>;
     local_1548 = local_11f8;
-    local_1550 = param_22;
+    local_1550 = <args_19>;
     local_1558 = local_11f0;
-    local_1560 = param_20;
+    local_1560 = <args_17>;
     local_1568 = local_11e8;
-    local_1570 = param_18;
+    local_1570 = <args_15>;
     local_1578 = local_11e0;
-    local_1580 = param_16;
+    local_1580 = <args_13>;
     local_1588 = local_11d8;
-    local_1590 = param_14;
+    local_1590 = <args_11>;
     local_1598 = local_11d0;
-    local_15a0 = param_12;
-    local_15a8 = param_11;
-    local_15b0 = param_10;
-    local_15b8 = param_9;
-    local_15c0 = param_8;
-    local_15c8 = param_7;
-    local_15d0 = param_6;
-    local_15d8 = param_5;
+    local_15a0 = <args_9>;
+    local_15a8 = <args_8>;
+    local_15b0 = <args_7>;
+    local_15b8 = <args_6>;
+    local_15c0 = <args_5>;
+    local_15c8 = <args_4>;
+    local_15d0 = <args_3>;
+    local_15d8 = <args_2>;
     bVar1 = DLog_Event<char_const_*,float,char_const_*,float,char_const_*,int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (&local_11c8,param_2,param_3,param_4);
+                      (&local_11c8,name,<args_0>,param_4);
     if ((bVar1) && (bVar1 = DLog_RecordContext(&local_11c8), bVar1)) {
       return true;
     }
@@ -1746,28 +1747,28 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,float,char_const_*,int,cha
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DumpLoadedScripts(scrContext_t *param_1)
+void __cdecl DumpLoadedScripts(scrContext_t *scrContext)
 
 {
   ChildVariableValue *pCVar1;
-  uint uVar2;
+  uint id;
   
-  if ((param_1->m_compilePub).script_loading == false) {
+  if ((scrContext->m_compilePub).script_loading == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_compilePub.script_loading)","%s");
   }
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     Com_Printf(0x18,"** Scripts currently loaded: **\n");
-    for (uVar2 = FindFirstSibling(param_1,(param_1->m_compilePub).loadedscripts); uVar2 != 0;
-        uVar2 = FindNextSibling(param_1,uVar2)) {
-      pCVar1 = (param_1->m_varGlob).childVariableValue;
-      if (pCVar1[uVar2].k.match < 0x4000) {
+    for (id = FindFirstSibling(scrContext,(scrContext->m_compilePub).loadedscripts); id != 0;
+        id = FindNextSibling(scrContext,id)) {
+      pCVar1 = (scrContext->m_varGlob).childVariableValue;
+      if (pCVar1[id].k.match < 0x4000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",
                            0x13b,ASSERT_TYPE_ASSERT,"( GetParentId() )","%s");
       }
-      SL_ConvertToString(pCVar1[uVar2].tn.name_lo + (pCVar1[uVar2].k.match & 0x3fff) * 0x400);
+      SL_ConvertToString(pCVar1[id].tn.name_lo + (pCVar1[id].k.match & 0x3fff) * 0x400);
       Com_Printf(0x18,"%s\n");
     }
   }
@@ -1784,7 +1785,7 @@ void __cdecl DumpLoadedScripts(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t param_3)
+void __cdecl AddOpcodePos(scrContext_t *scrContext,uint sourcePos,Scr_SourceType_t type)
 
 {
   uint *puVar1;
@@ -1801,46 +1802,46 @@ void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t pa
   OpcodeLookup *this;
   int iVar12;
   
-  if ((param_1->m_varPub).developer != false) {
-    iVar12 = (param_1->m_compilePub).developer_statement;
+  if ((scrContext->m_varPub).developer != false) {
+    iVar12 = (scrContext->m_compilePub).developer_statement;
     if (iVar12 == 2) {
-      if ((param_1->m_varPub).developer_script != false) {
+      if ((scrContext->m_varPub).developer_script != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x17a,
                            ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.developer_script )","%s");
       }
     }
     else if (iVar12 != 3) {
-      SVar4 = param_3 & (SOURCE_TYPE_WAIT|SOURCE_TYPE_GETFUNCTION|SOURCE_TYPE_NOTIFY|
-                         SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_THREAD_START|SOURCE_TYPE_CALL_POINTER|
-                        SOURCE_TYPE_CALL);
-      if ((param_1->m_compilePub).allowedBreakpoint != false) {
-        SVar4 = param_3;
+      SVar4 = type & (SOURCE_TYPE_WAIT|SOURCE_TYPE_GETFUNCTION|SOURCE_TYPE_NOTIFY|
+                      SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_THREAD_START|SOURCE_TYPE_CALL_POINTER|
+                     SOURCE_TYPE_CALL);
+      if ((scrContext->m_compilePub).allowedBreakpoint != false) {
+        SVar4 = type;
       }
-      if ((param_1->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
+      if ((scrContext->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x188,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->opcodeLookup )","%s");
       }
-      if ((param_1->m_parserGlob).sourcePosLookup == (SourceLookup *)0x0) {
+      if ((scrContext->m_parserGlob).sourcePosLookup == (SourceLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x189,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->sourcePosLookup )","%s");
       }
-      if ((param_1->m_compilePub).opcodePos == (uchar *)0x0) {
+      if ((scrContext->m_compilePub).opcodePos == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x18a,
                            ASSERT_TYPE_ASSERT,"( pScrCompilePub->opcodePos )","%s");
       }
-      uVar11 = (ulonglong)(((param_1->m_parserGlob).opcodeLookupLen * 3 + 3) * 8);
-      uVar7 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).opcodeLookupUser);
+      uVar11 = (ulonglong)(((scrContext->m_parserGlob).opcodeLookupLen * 3 + 3) * 8);
+      uVar7 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).opcodeLookupUser);
       if (uVar7 < uVar11) {
         pvVar8 = Mem_HunkUser_AllocInternal
-                           ((param_1->m_parserGlob).opcodeLookupUser,0x10000,1,"AddOpcodePos");
+                           ((scrContext->m_parserGlob).opcodeLookupUser,0x10000,1,"AddOpcodePos");
         memset(pvVar8,0,0x10000);
-        uVar7 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).opcodeLookupUser);
+        uVar7 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).opcodeLookupUser);
         if (uVar7 < uVar11) {
-          Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).opcodeLookupUser);
+          Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).opcodeLookupUser);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x192,
                              ASSERT_TYPE_ASSERT,
@@ -1850,15 +1851,16 @@ void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t pa
                             );
         }
       }
-      uVar11 = (ulonglong)((param_1->m_parserGlob).sourcePosLookupLen * 4 + 4);
-      uVar7 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourcePosLookupUser);
+      uVar11 = (ulonglong)((scrContext->m_parserGlob).sourcePosLookupLen * 4 + 4);
+      uVar7 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourcePosLookupUser);
       if (uVar7 < uVar11) {
         pvVar8 = Mem_HunkUser_AllocInternal
-                           ((param_1->m_parserGlob).sourcePosLookupUser,0x10000,1,"AddOpcodePos");
+                           ((scrContext->m_parserGlob).sourcePosLookupUser,0x10000,1,"AddOpcodePos")
+        ;
         memset(pvVar8,0,0x10000);
-        uVar7 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourcePosLookupUser);
+        uVar7 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourcePosLookupUser);
         if (uVar7 < uVar11) {
-          Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourcePosLookupUser);
+          Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourcePosLookupUser);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x19b,
                              ASSERT_TYPE_ASSERT,
@@ -1868,26 +1870,26 @@ void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t pa
                             );
         }
       }
-      puVar9 = (param_1->m_compilePub).opcodePos;
-      if ((param_1->m_parserGlob).currentCodePos == puVar9) {
-        if ((param_1->m_parserGlob).currentSourcePosCount == 0) {
+      puVar9 = (scrContext->m_compilePub).opcodePos;
+      if ((scrContext->m_parserGlob).currentCodePos == puVar9) {
+        if ((scrContext->m_parserGlob).currentSourcePosCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1a0,
                              ASSERT_TYPE_ASSERT,"( pScrParserGlob->currentSourcePosCount )","%s");
         }
-        puVar1 = &(param_1->m_parserGlob).opcodeLookupLen;
+        puVar1 = &(scrContext->m_parserGlob).opcodeLookupLen;
         *puVar1 = *puVar1 - 1;
-        this = (param_1->m_parserGlob).opcodeLookup + (param_1->m_parserGlob).opcodeLookupLen;
-        if ((param_1->m_parserGlob).currentSourcePosCount + this->sourcePosIndex !=
-            (param_1->m_parserGlob).sourcePosLookupLen) {
+        this = (scrContext->m_parserGlob).opcodeLookup + (scrContext->m_parserGlob).opcodeLookupLen;
+        if ((scrContext->m_parserGlob).currentSourcePosCount + this->sourcePosIndex !=
+            (scrContext->m_parserGlob).sourcePosLookupLen) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1a6,
                              ASSERT_TYPE_ASSERT,
                              "( opcodeLookup->sourcePosIndex + pScrParserGlob->currentSourcePosCount == pScrParserGlob->sourcePosLookupLen )"
                              ,"%s");
         }
-        puVar9 = (uchar *)OpcodeLookup::GetCodePos(this,param_1);
-        if (puVar9 != (param_1->m_parserGlob).currentCodePos) {
+        puVar9 = (uchar *)OpcodeLookup::GetCodePos(this,scrContext);
+        if (puVar9 != (scrContext->m_parserGlob).currentCodePos) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1a7,
                              ASSERT_TYPE_ASSERT,
@@ -1896,33 +1898,33 @@ void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t pa
         }
       }
       else {
-        (param_1->m_parserGlob).currentCodePos = puVar9;
+        (scrContext->m_parserGlob).currentCodePos = puVar9;
         iVar12 = 0;
-        (param_1->m_parserGlob).currentSourcePosCount = 0;
-        this = (param_1->m_parserGlob).opcodeLookup + (param_1->m_parserGlob).opcodeLookupLen;
-        this->sourcePosIndex = (param_1->m_parserGlob).sourcePosLookupLen;
-        puVar9 = (param_1->m_parserGlob).currentCodePos;
+        (scrContext->m_parserGlob).currentSourcePosCount = 0;
+        this = (scrContext->m_parserGlob).opcodeLookup + (scrContext->m_parserGlob).opcodeLookupLen;
+        this->sourcePosIndex = (scrContext->m_parserGlob).sourcePosLookupLen;
+        puVar9 = (scrContext->m_parserGlob).currentCodePos;
         if (puVar9 == (uchar *)0x0) {
           iVar5 = 0;
         }
         else {
-          iVar5 = truncate_cast<int,__int64>((longlong)puVar9 - param_1->m_parserBasePointer);
+          iVar5 = truncate_cast<int,__int64>((longlong)puVar9 - scrContext->m_parserBasePointer);
         }
         this->codePosI = iVar5;
-        uVar6 = Scr_GetCumulOffset(param_1);
+        uVar6 = Scr_GetCumulOffset(scrContext);
         this->cumulOffset = (ushort)uVar6;
-        puVar10 = Scr_GetPauseLocalVars(param_1);
+        puVar10 = Scr_GetPauseLocalVars(scrContext);
         if (puVar10 != (ushort *)0x0) {
-          iVar12 = truncate_cast<int,__int64>((longlong)puVar10 - param_1->m_parserBasePointer);
+          iVar12 = truncate_cast<int,__int64>((longlong)puVar10 - scrContext->m_parserBasePointer);
         }
         this->localVarsI = iVar12;
       }
-      iVar12 = (param_1->m_parserGlob).currentSourcePosCount + this->sourcePosIndex;
-      pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
+      iVar12 = (scrContext->m_parserGlob).currentSourcePosCount + this->sourcePosIndex;
+      pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
       pSVar2[iVar12] = (SourceLookup)((uint)pSVar2[iVar12] & 0xff000000);
-      pSVar2[iVar12] = (SourceLookup)((uint)pSVar2[iVar12] | param_2 & 0xffffff);
-      if (param_2 == 0xffffffff) {
-        if ((param_1->m_parserGlob).delayedSourceIndex != -1) {
+      pSVar2[iVar12] = (SourceLookup)((uint)pSVar2[iVar12] | sourcePos & 0xffffff);
+      if (sourcePos == 0xffffffff) {
+        if ((scrContext->m_parserGlob).delayedSourceIndex != -1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1bf,
                              ASSERT_TYPE_ASSERT,"( pScrParserGlob->delayedSourceIndex == -1 )","%s")
@@ -1933,26 +1935,26 @@ void __cdecl AddOpcodePos(scrContext_t *param_1,uint param_2,Scr_SourceType_t pa
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1c0,
                              ASSERT_TYPE_ASSERT,"( type & SOURCE_TYPE_BREAKPOINT )","%s");
         }
-        (param_1->m_parserGlob).delayedSourceIndex = iVar12;
+        (scrContext->m_parserGlob).delayedSourceIndex = iVar12;
       }
-      else if (param_2 == 0xfffffffe) {
-        (param_1->m_parserGlob).threadStartSourceIndex = iVar12;
+      else if (sourcePos == 0xfffffffe) {
+        (scrContext->m_parserGlob).threadStartSourceIndex = iVar12;
       }
       else {
-        iVar5 = (param_1->m_parserGlob).delayedSourceIndex;
+        iVar5 = (scrContext->m_parserGlob).delayedSourceIndex;
         if ((-1 < iVar5) && ((SVar4 & SOURCE_TYPE_BREAKPOINT) != SOURCE_TYPE_NONE)) {
-          pSVar3 = (param_1->m_parserGlob).sourcePosLookup;
-          pSVar3[iVar5] = (SourceLookup)((uint)pSVar3[iVar5] & 0xff000000 | param_2 & 0xffffff);
-          (param_1->m_parserGlob).delayedSourceIndex = -1;
+          pSVar3 = (scrContext->m_parserGlob).sourcePosLookup;
+          pSVar3[iVar5] = (SourceLookup)((uint)pSVar3[iVar5] & 0xff000000 | sourcePos & 0xffffff);
+          (scrContext->m_parserGlob).delayedSourceIndex = -1;
         }
       }
       pSVar2[iVar12].type = pSVar2[iVar12].type | SVar4;
-      puVar1 = &(param_1->m_parserGlob).currentSourcePosCount;
+      puVar1 = &(scrContext->m_parserGlob).currentSourcePosCount;
       *puVar1 = *puVar1 + 1;
-      this->sourcePosCount = (ushort)(param_1->m_parserGlob).currentSourcePosCount;
-      puVar1 = &(param_1->m_parserGlob).opcodeLookupLen;
+      this->sourcePosCount = (ushort)(scrContext->m_parserGlob).currentSourcePosCount;
+      puVar1 = &(scrContext->m_parserGlob).opcodeLookupLen;
       *puVar1 = *puVar1 + 1;
-      puVar1 = &(param_1->m_parserGlob).sourcePosLookupLen;
+      puVar1 = &(scrContext->m_parserGlob).sourcePosLookupLen;
       *puVar1 = *puVar1 + 1;
     }
   }
@@ -2029,7 +2031,7 @@ DLog_RecordEvent<char_const_*,float,char_const_*,float,char_const_*,int,char_con
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RemoveOpcodePos(scrContext_t *param_1)
+void __cdecl RemoveOpcodePos(scrContext_t *scrContext)
 
 {
   uint *puVar1;
@@ -2037,78 +2039,78 @@ void __cdecl RemoveOpcodePos(scrContext_t *param_1)
   uint uVar2;
   uchar *puVar3;
   
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_compilePub).developer_statement == 2) {
-      if ((param_1->m_varPub).developer_script != false) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_compilePub).developer_statement == 2) {
+      if ((scrContext->m_varPub).developer_script != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1e7,
                            ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.developer_script )","%s");
       }
     }
     else {
-      if ((param_1->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
+      if ((scrContext->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1eb,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->opcodeLookup )","%s");
       }
-      if ((param_1->m_parserGlob).sourcePosLookup == (SourceLookup *)0x0) {
+      if ((scrContext->m_parserGlob).sourcePosLookup == (SourceLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1ec,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->sourcePosLookup )","%s");
       }
-      if ((param_1->m_compilePub).opcodePos == (uchar *)0x0) {
+      if ((scrContext->m_compilePub).opcodePos == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1ed,
                            ASSERT_TYPE_ASSERT,"( pScrCompilePub->opcodePos )","%s");
       }
-      if ((param_1->m_parserGlob).sourcePosLookupLen == 0) {
+      if ((scrContext->m_parserGlob).sourcePosLookupLen == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1ef,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->sourcePosLookupLen )","%s");
       }
-      puVar1 = &(param_1->m_parserGlob).sourcePosLookupLen;
+      puVar1 = &(scrContext->m_parserGlob).sourcePosLookupLen;
       *puVar1 = *puVar1 - 1;
-      if ((param_1->m_parserGlob).opcodeLookupLen == 0) {
+      if ((scrContext->m_parserGlob).opcodeLookupLen == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1f2,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->opcodeLookupLen )","%s");
       }
-      puVar1 = &(param_1->m_parserGlob).opcodeLookupLen;
+      puVar1 = &(scrContext->m_parserGlob).opcodeLookupLen;
       *puVar1 = *puVar1 - 1;
-      if ((param_1->m_parserGlob).currentSourcePosCount == 0) {
+      if ((scrContext->m_parserGlob).currentSourcePosCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1f5,
                            ASSERT_TYPE_ASSERT,"( pScrParserGlob->currentSourcePosCount )","%s");
       }
-      puVar1 = &(param_1->m_parserGlob).currentSourcePosCount;
+      puVar1 = &(scrContext->m_parserGlob).currentSourcePosCount;
       *puVar1 = *puVar1 - 1;
-      this = (param_1->m_parserGlob).opcodeLookup + (param_1->m_parserGlob).opcodeLookupLen;
-      if ((param_1->m_parserGlob).currentCodePos != (param_1->m_compilePub).opcodePos) {
+      this = (scrContext->m_parserGlob).opcodeLookup + (scrContext->m_parserGlob).opcodeLookupLen;
+      if ((scrContext->m_parserGlob).currentCodePos != (scrContext->m_compilePub).opcodePos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1fa,
                            ASSERT_TYPE_ASSERT,
                            "( pScrParserGlob->currentCodePos == pScrCompilePub->opcodePos )","%s");
       }
-      if (this->sourcePosIndex + (param_1->m_parserGlob).currentSourcePosCount !=
-          (param_1->m_parserGlob).sourcePosLookupLen) {
+      if (this->sourcePosIndex + (scrContext->m_parserGlob).currentSourcePosCount !=
+          (scrContext->m_parserGlob).sourcePosLookupLen) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1fb,
                            ASSERT_TYPE_ASSERT,
                            "( opcodeLookup->sourcePosIndex + pScrParserGlob->currentSourcePosCount == pScrParserGlob->sourcePosLookupLen )"
                            ,"%s");
       }
-      puVar3 = (uchar *)OpcodeLookup::GetCodePos(this,param_1);
-      if (puVar3 != (param_1->m_parserGlob).currentCodePos) {
+      puVar3 = (uchar *)OpcodeLookup::GetCodePos(this,scrContext);
+      if (puVar3 != (scrContext->m_parserGlob).currentCodePos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1fc,
                            ASSERT_TYPE_ASSERT,
                            "( opcodeLookup->GetCodePos( scrContext ) == reinterpret_cast<const char *>( pScrParserGlob->currentCodePos ) )"
                            ,"%s");
       }
-      uVar2 = (param_1->m_parserGlob).currentSourcePosCount;
+      uVar2 = (scrContext->m_parserGlob).currentSourcePosCount;
       if (uVar2 == 0) {
         uVar2 = 0;
-        (param_1->m_parserGlob).currentCodePos = (uchar *)0x0;
+        (scrContext->m_parserGlob).currentCodePos = (uchar *)0x0;
       }
       this->sourcePosCount = (ushort)uVar2;
     }
@@ -2126,7 +2128,7 @@ void __cdecl RemoveOpcodePos(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddThreadStartOpcodePos(scrContext_t *param_1,uint param_2)
+void __cdecl AddThreadStartOpcodePos(scrContext_t *scrContext,uint sourcePos)
 
 {
   SourceLookup *pSVar1;
@@ -2134,33 +2136,33 @@ void __cdecl AddThreadStartOpcodePos(scrContext_t *param_1,uint param_2)
   SourceLookup SVar3;
   SourceLookup *pSVar4;
   
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_compilePub).developer_statement == 2) {
-      if ((param_1->m_varPub).developer_script != false) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_compilePub).developer_statement == 2) {
+      if ((scrContext->m_varPub).developer_script != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x211,
                            ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.developer_script )","%s");
       }
     }
     else {
-      if ((param_1->m_parserGlob).threadStartSourceIndex < 0) {
+      if ((scrContext->m_parserGlob).threadStartSourceIndex < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x215,
                            ASSERT_TYPE_ASSERT,
                            "( scrContext.m_parserGlob.threadStartSourceIndex >= 0 )","%s");
       }
-      pSVar4 = (param_1->m_parserGlob).sourcePosLookup;
-      iVar2 = (param_1->m_parserGlob).threadStartSourceIndex;
+      pSVar4 = (scrContext->m_parserGlob).sourcePosLookup;
+      iVar2 = (scrContext->m_parserGlob).threadStartSourceIndex;
       pSVar1 = pSVar4 + iVar2;
       SVar3 = *pSVar1;
-      *pSVar1 = (SourceLookup)(((uint)pSVar4[iVar2] ^ param_2) & 0xffffff ^ (uint)SVar3);
+      *pSVar1 = (SourceLookup)(((uint)pSVar4[iVar2] ^ sourcePos) & 0xffffff ^ (uint)SVar3);
       if ((uint)SVar3 >> 0x18 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x218,
                            ASSERT_TYPE_ASSERT,"( !sourcePosLookup->type )","%s");
       }
       pSVar1->type = 8;
-      (param_1->m_parserGlob).threadStartSourceIndex = -1;
+      (scrContext->m_parserGlob).threadStartSourceIndex = -1;
     }
   }
   return;
@@ -2169,12 +2171,12 @@ void __cdecl AddThreadStartOpcodePos(scrContext_t *param_1,uint param_2)
 
 // 14153F650  DLog_Columns<std::nullptr_t>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<std::nullptr_t>(DLogContext *param_1,char *param_2,void *param_3)
+bool __cdecl DLog_Columns<std::nullptr_t>(DLogContext *context,char *name,void *value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   return bVar1;
 }
 
@@ -2183,14 +2185,14 @@ bool __cdecl DLog_Columns<std::nullptr_t>(DLogContext *param_1,char *param_2,voi
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       return true;
     }
@@ -2203,17 +2205,17 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t>
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
         return true;
       }
@@ -2227,19 +2229,19 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
           return true;
         }
@@ -2254,21 +2256,21 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
             return true;
           }
@@ -2284,24 +2286,24 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
               return true;
             }
@@ -2318,26 +2320,26 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
                 return true;
               }
@@ -2355,28 +2357,28 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
                   return true;
                 }
@@ -2395,31 +2397,31 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
                     return true;
                   }
@@ -2439,33 +2441,33 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
                       return true;
                     }
@@ -2486,35 +2488,36 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
                         return true;
                       }
@@ -2536,38 +2539,38 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
                           return true;
                         }
@@ -2590,40 +2593,40 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
                             return true;
                           }
@@ -2647,42 +2650,43 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
                               return true;
                             }
@@ -2707,45 +2711,45 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
                                 return true;
                               }
@@ -2771,47 +2775,48 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
-                                bVar1 = DLog_Null(param_1,param_32);
+                                bVar1 = DLog_Null(context,<args_28>);
                                 if (bVar1) {
                                   return true;
                                 }
@@ -2838,49 +2843,50 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
-                                bVar1 = DLog_Null(param_1,param_32);
+                                bVar1 = DLog_Null(context,<args_28>);
                                 if (bVar1) {
-                                  bVar1 = DLog_Null(param_1,param_34);
+                                  bVar1 = DLog_Null(context,<args_30>);
                                   if (bVar1) {
                                     return true;
                                   }
@@ -2908,52 +2914,52 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
-                                bVar1 = DLog_Null(param_1,param_32);
+                                bVar1 = DLog_Null(context,<args_28>);
                                 if (bVar1) {
-                                  bVar1 = DLog_Null(param_1,param_34);
+                                  bVar1 = DLog_Null(context,<args_30>);
                                   if (bVar1) {
-                                    bVar1 = DLog_Null(param_1,param_36);
+                                    bVar1 = DLog_Null(context,<args_32>);
                                     if (bVar1) {
                                       return true;
                                     }
@@ -2982,54 +2988,55 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
-                                bVar1 = DLog_Null(param_1,param_32);
+                                bVar1 = DLog_Null(context,<args_28>);
                                 if (bVar1) {
-                                  bVar1 = DLog_Null(param_1,param_34);
+                                  bVar1 = DLog_Null(context,<args_30>);
                                   if (bVar1) {
-                                    bVar1 = DLog_Null(param_1,param_36);
+                                    bVar1 = DLog_Null(context,<args_32>);
                                     if (bVar1) {
-                                      bVar1 = DLog_Null(param_1,param_38);
+                                      bVar1 = DLog_Null(context,<args_34>);
                                       if (bVar1) {
                                         return true;
                                       }
@@ -3059,56 +3066,57 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
-                    bVar1 = DLog_Null(param_1,param_20);
+                    bVar1 = DLog_Null(context,<args_16>);
                     if (bVar1) {
-                      bVar1 = DLog_Null(param_1,param_22);
+                      bVar1 = DLog_Null(context,<args_18>);
                       if (bVar1) {
-                        bVar1 = DLog_Null(param_1,param_24);
+                        bVar1 = DLog_Null(context,<args_20>);
                         if (bVar1) {
-                          bVar1 = DLog_Null(param_1,param_26);
+                          bVar1 = DLog_Null(context,<args_22>);
                           if (bVar1) {
-                            bVar1 = DLog_Null(param_1,param_28);
+                            bVar1 = DLog_Null(context,<args_24>);
                             if (bVar1) {
-                              bVar1 = DLog_Null(param_1,param_30);
+                              bVar1 = DLog_Null(context,<args_26>);
                               if (bVar1) {
-                                bVar1 = DLog_Null(param_1,param_32);
+                                bVar1 = DLog_Null(context,<args_28>);
                                 if (bVar1) {
-                                  bVar1 = DLog_Null(param_1,param_34);
+                                  bVar1 = DLog_Null(context,<args_30>);
                                   if (bVar1) {
-                                    bVar1 = DLog_Null(param_1,param_36);
+                                    bVar1 = DLog_Null(context,<args_32>);
                                     if (bVar1) {
-                                      bVar1 = DLog_Null(param_1,param_38);
+                                      bVar1 = DLog_Null(context,<args_34>);
                                       if (bVar1) {
-                                        bVar1 = DLog_Null(param_1,param_40);
+                                        bVar1 = DLog_Null(context,<args_36>);
                                         if (bVar1) {
                                           return true;
                                         }
@@ -3139,26 +3147,28 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>);
     if (bVar1) {
       return true;
     }
@@ -3171,28 +3181,30 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>);
       if (bVar1) {
         return true;
       }
@@ -3206,31 +3218,32 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
         bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>);
         if (bVar1) {
           return true;
         }
@@ -3245,34 +3258,35 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
           bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>);
           if (bVar1) {
             return true;
           }
@@ -3288,36 +3302,38 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
             bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>);
             if (bVar1) {
               return true;
             }
@@ -3334,38 +3350,41 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
               bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53);
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>);
               if (bVar1) {
                 return true;
               }
@@ -3383,41 +3402,43 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
                 bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>);
                 if (bVar1) {
                   return true;
                 }
@@ -3436,43 +3457,45 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                                     param_52,param_53,param_54,param_55,param_56,param_57);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,
+                                     <args_49>,<args_50>,<args_51>,<args_52>,<args_53>);
                   if (bVar1) {
                     return true;
                   }
@@ -3492,46 +3515,48 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_Null(param_1,param_18);
+                  bVar1 = DLog_Null(context,<args_14>);
                   if (bVar1) {
                     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                      (param_1,param_20,param_21,param_22,param_23,param_24,param_25
-                                       ,param_26,param_27,param_28,param_29,param_30,param_31,
-                                       param_32,param_33,param_34,param_35,param_36,param_37,
-                                       param_38,param_39,param_40,param_41,param_42,param_43,
-                                       param_44,param_45,param_46,param_47,param_48,param_49,
-                                       param_50,param_51,param_52,param_53,param_54,param_55,
-                                       param_56,param_57,param_58,param_59);
+                                      (context,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,
+                                       <args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                                       <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                                       <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                                       <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                       <args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                                       <args_51>,<args_52>,<args_53>,<args_54>,<args_55>);
                     if (bVar1) {
                       return true;
                     }
@@ -3552,32 +3577,34 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>);
     if (bVar1) {
       return true;
     }
@@ -3590,34 +3617,37 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>);
       if (bVar1) {
         return true;
       }
@@ -3631,36 +3661,39 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>,char *<args_60>,void *<args_61>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
         bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                           param_55,param_56,param_57,param_58,param_59,param_60,param_61,param_62,
-                           param_63,param_64,param_65);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>);
         if (bVar1) {
           return true;
         }
@@ -3675,23 +3708,23 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined4 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined4 param_43,undefined8 param_44,undefined4 param_45,
-          undefined8 param_46,undefined4 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined4 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined4 param_55,undefined8 param_56,undefined4 param_57,
-          undefined8 param_58,undefined4 param_59,undefined8 param_60,undefined4 param_61,
-          undefined8 param_62,undefined4 param_63,undefined8 param_64,undefined4 param_65,
-          undefined8 param_66,undefined4 param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,
+          undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,
+          undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,
+          undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,
+          undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,
+          undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,
+          undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,
+          undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,
+          undefined8 <args_34>,undefined4 <args_35>,undefined8 <args_36>,undefined8 <args_37>,
+          undefined8 <args_38>,undefined4 <args_39>,undefined8 <args_40>,undefined4 <args_41>,
+          undefined8 <args_42>,undefined4 <args_43>,undefined8 <args_44>,undefined8 <args_45>,
+          undefined8 <args_46>,undefined4 <args_47>,undefined8 <args_48>,undefined8 <args_49>,
+          undefined8 <args_50>,undefined4 <args_51>,undefined8 <args_52>,undefined4 <args_53>,
+          undefined8 <args_54>,undefined4 <args_55>,undefined8 <args_56>,undefined4 <args_57>,
+          undefined8 <args_58>,undefined4 <args_59>,undefined8 <args_60>,undefined4 <args_61>,
+          undefined8 <args_62>,undefined4 param_67)
 
 {
   bool bVar1;
@@ -3699,20 +3732,21 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   undefined4 in_stack_00000228;
   undefined8 in_stack_00000230;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63,param_64,param_65,param_66,param_67,in_stack_00000220,
-                         in_stack_00000228,in_stack_00000230);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
+                         in_stack_00000220,in_stack_00000228,in_stack_00000230);
       if (bVar1) {
         return true;
       }
@@ -3726,39 +3760,40 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined8 param_13,undefined8 param_14,undefined8 param_15,undefined8 param_16,
-          undefined8 param_17,undefined8 param_18,undefined8 param_19,undefined8 param_20,
-          undefined8 param_21,undefined8 param_22,undefined8 param_23,undefined8 param_24,
-          undefined8 param_25,undefined8 param_26,undefined8 param_27,undefined8 param_28,
-          undefined8 param_29,undefined8 param_30,undefined8 param_31,undefined8 param_32,
-          undefined8 param_33,undefined8 param_34,undefined8 param_35,undefined8 param_36,
-          undefined4 param_37,undefined8 param_38,undefined8 param_39,undefined8 param_40,
-          undefined4 param_41,undefined8 param_42,undefined4 param_43,undefined8 param_44,
-          undefined4 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined4 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined4 param_53,undefined8 param_54,undefined4 param_55,undefined8 param_56,
-          undefined4 param_57,undefined8 param_58,undefined4 param_59,undefined8 param_60,
-          undefined4 param_61,undefined8 param_62,undefined4 param_63,undefined8 param_64,
-          undefined4 param_65,undefined8 param_66,undefined4 param_67)
+          (DLogContext *context,char *name,undefined8 param_3,undefined8 <args_0>,
+          undefined8 <args_1>,undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,
+          undefined8 <args_5>,undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,
+          undefined8 <args_9>,undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,
+          undefined8 <args_13>,undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,
+          undefined8 <args_17>,undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,
+          undefined8 <args_21>,undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,
+          undefined8 <args_25>,undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,
+          undefined8 <args_29>,undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,
+          undefined4 <args_33>,undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,
+          undefined4 <args_37>,undefined8 <args_38>,undefined4 <args_39>,undefined8 <args_40>,
+          undefined4 <args_41>,undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,
+          undefined4 <args_45>,undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,
+          undefined4 <args_49>,undefined8 <args_50>,undefined4 <args_51>,undefined8 <args_52>,
+          undefined4 <args_53>,undefined8 <args_54>,undefined4 <args_55>,undefined8 <args_56>,
+          undefined4 <args_57>,undefined8 <args_58>,undefined4 <args_59>,undefined8 <args_60>,
+          undefined4 <args_61>,undefined8 <args_62>,undefined4 param_67)
 
 {
   bool bVar1;
   undefined8 in_stack_00000220;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61,param_62,param_63,param_64,param_65,param_66,param_67,
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>,<args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
                        in_stack_00000220);
     if (bVar1) {
       return true;
@@ -3772,18 +3807,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,undefined8 param_15,
-          char *param_16,undefined8 param_17,char *param_18,void *param_19,char *param_20,
-          void *param_21,char *param_22,void *param_23,char *param_24,void *param_25,char *param_26,
-          void *param_27,char *param_28,void *param_29,char *param_30,void *param_31,char *param_32,
-          void *param_33,char *param_34,uint param_35,char *param_36,char *param_37,char *param_38,
-          float param_39,char *param_40,float param_41,char *param_42,float param_43,char *param_44,
-          ulong64 param_45,char *param_46,uint param_47,char *param_48,char *param_49,char *param_50
-          ,float param_51,char *param_52,float param_53,char *param_54,float param_55,char *param_56
-          ,float param_57,char *param_58,float param_59,char *param_60,uint param_61,char *param_62,
-          uint param_63,char *param_64,uint param_65,char *param_66)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,undefined8 <args_9>,char *<args_10>,
+          undefined8 <args_11>,char *<args_12>,undefined8 <args_13>,char *<args_14>,void *<args_15>,
+          char *<args_16>,void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,
+          void *<args_21>,char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,
+          char *<args_26>,void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,
+          uint <args_31>,char *<args_32>,char *<args_33>,char *<args_34>,float <args_35>,
+          char *<args_36>,float <args_37>,char *<args_38>,float <args_39>,char *<args_40>,
+          ulong64 <args_41>,char *<args_42>,uint <args_43>,char *<args_44>,char *<args_45>,
+          char *<args_46>,float <args_47>,char *<args_48>,float <args_49>,char *<args_50>,
+          float <args_51>,char *<args_52>,float <args_53>,char *<args_54>,float <args_55>,
+          char *<args_56>,uint <args_57>,char *<args_58>,uint <args_59>,char *<args_60>,
+          uint <args_61>,char *<args_62>)
 
 {
   bool bVar1;
@@ -3795,33 +3832,34 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000240;
   uint in_stack_00000248;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                                     param_52,param_53,param_54,param_55,param_56,param_57,param_58,
-                                     param_59,param_60,param_61,param_62,param_63,param_64,param_65,
-                                     param_66,in_stack_00000218,in_stack_00000220,in_stack_00000228,
-                                     in_stack_00000230,in_stack_00000238,in_stack_00000240,
-                                     in_stack_00000248);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,
+                                     <args_49>,<args_50>,<args_51>,<args_52>,<args_53>,<args_54>,
+                                     <args_55>,<args_56>,<args_57>,<args_58>,<args_59>,<args_60>,
+                                     <args_61>,<args_62>,in_stack_00000218,in_stack_00000220,
+                                     in_stack_00000228,in_stack_00000230,in_stack_00000238,
+                                     in_stack_00000240,in_stack_00000248);
                   if (bVar1) {
                     return true;
                   }
@@ -3841,18 +3879,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,undefined8 param_15,
-          char *param_16,void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,
-          char *param_22,void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,
-          char *param_28,void *param_29,char *param_30,void *param_31,char *param_32,uint param_33,
-          char *param_34,char *param_35,char *param_36,float param_37,char *param_38,float param_39,
-          char *param_40,float param_41,char *param_42,ulong64 param_43,char *param_44,uint param_45
-          ,char *param_46,char *param_47,char *param_48,float param_49,char *param_50,float param_51
-          ,char *param_52,float param_53,char *param_54,float param_55,char *param_56,float param_57
-          ,char *param_58,uint param_59,char *param_60,uint param_61,char *param_62,uint param_63,
-          char *param_64,char *param_65,char *param_66,float param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,undefined8 <args_9>,char *<args_10>,
+          undefined8 <args_11>,char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,
+          char *<args_16>,void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,
+          void *<args_21>,char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,
+          char *<args_26>,void *<args_27>,char *<args_28>,uint <args_29>,char *<args_30>,
+          char *<args_31>,char *<args_32>,float <args_33>,char *<args_34>,float <args_35>,
+          char *<args_36>,float <args_37>,char *<args_38>,ulong64 <args_39>,char *<args_40>,
+          uint <args_41>,char *<args_42>,char *<args_43>,char *<args_44>,float <args_45>,
+          char *<args_46>,float <args_47>,char *<args_48>,float <args_49>,char *<args_50>,
+          float <args_51>,char *<args_52>,float <args_53>,char *<args_54>,uint <args_55>,
+          char *<args_56>,uint <args_57>,char *<args_58>,uint <args_59>,char *<args_60>,
+          char *<args_61>,char *<args_62>,float param_67)
 
 {
   bool bVar1;
@@ -3861,30 +3901,32 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000230;
   uint in_stack_00000238;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
                 bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55,param_56,
-                                   param_57,param_58,param_59,param_60,param_61,param_62,param_63,
-                                   param_64,param_65,param_66,param_67,in_stack_00000220,
-                                   in_stack_00000228,in_stack_00000230,in_stack_00000238);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                                   <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,
+                                   <args_59>,<args_60>,<args_61>,<args_62>,param_67,
+                                   in_stack_00000220,in_stack_00000228,in_stack_00000230,
+                                   in_stack_00000238);
                 if (bVar1) {
                   return true;
                 }
@@ -3903,45 +3945,48 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,void *param_15,
-          char *param_16,void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,
-          char *param_22,void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,
-          char *param_28,void *param_29,char *param_30,uint param_31,char *param_32,char *param_33,
-          char *param_34,float param_35,char *param_36,float param_37,char *param_38,float param_39,
-          char *param_40,ulong64 param_41,char *param_42,uint param_43,char *param_44,char *param_45
-          ,char *param_46,float param_47,char *param_48,float param_49,char *param_50,float param_51
-          ,char *param_52,float param_53,char *param_54,float param_55,char *param_56,uint param_57,
-          char *param_58,uint param_59,char *param_60,uint param_61,char *param_62,char *param_63,
-          char *param_64,float param_65,char *param_66,float param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,undefined8 <args_9>,char *<args_10>,void *<args_11>,
+          char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,
+          void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,
+          char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,
+          uint <args_27>,char *<args_28>,char *<args_29>,char *<args_30>,float <args_31>,
+          char *<args_32>,float <args_33>,char *<args_34>,float <args_35>,char *<args_36>,
+          ulong64 <args_37>,char *<args_38>,uint <args_39>,char *<args_40>,char *<args_41>,
+          char *<args_42>,float <args_43>,char *<args_44>,float <args_45>,char *<args_46>,
+          float <args_47>,char *<args_48>,float <args_49>,char *<args_50>,float <args_51>,
+          char *<args_52>,uint <args_53>,char *<args_54>,uint <args_55>,char *<args_56>,
+          uint <args_57>,char *<args_58>,char *<args_59>,char *<args_60>,float <args_61>,
+          char *<args_62>,float param_67)
 
 {
   bool bVar1;
   char *in_stack_00000220;
   uint in_stack_00000228;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
               bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                                 param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                                 param_62,param_63,param_64,param_65,param_66,param_67,
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,
+                                 <args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                                 <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
                                  in_stack_00000220,in_stack_00000228);
               if (bVar1) {
                 return true;
@@ -3960,42 +4005,44 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,void *param_13,char *param_14,void *param_15,
-          char *param_16,void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,
-          char *param_22,void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,
-          char *param_28,uint param_29,char *param_30,char *param_31,char *param_32,float param_33,
-          char *param_34,float param_35,char *param_36,float param_37,char *param_38,
-          ulong64 param_39,char *param_40,uint param_41,char *param_42,char *param_43,char *param_44
-          ,float param_45,char *param_46,float param_47,char *param_48,float param_49,char *param_50
-          ,float param_51,char *param_52,float param_53,char *param_54,uint param_55,char *param_56,
-          uint param_57,char *param_58,uint param_59,char *param_60,char *param_61,char *param_62,
-          float param_63,char *param_64,float param_65,char *param_66,uint param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,void *<args_9>,char *<args_10>,void *<args_11>,
+          char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,
+          void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,
+          char *<args_22>,void *<args_23>,char *<args_24>,uint <args_25>,char *<args_26>,
+          char *<args_27>,char *<args_28>,float <args_29>,char *<args_30>,float <args_31>,
+          char *<args_32>,float <args_33>,char *<args_34>,ulong64 <args_35>,char *<args_36>,
+          uint <args_37>,char *<args_38>,char *<args_39>,char *<args_40>,float <args_41>,
+          char *<args_42>,float <args_43>,char *<args_44>,float <args_45>,char *<args_46>,
+          float <args_47>,char *<args_48>,float <args_49>,char *<args_50>,uint <args_51>,
+          char *<args_52>,uint <args_53>,char *<args_54>,uint <args_55>,char *<args_56>,
+          char *<args_57>,char *<args_58>,float <args_59>,char *<args_60>,float <args_61>,
+          char *<args_62>,uint param_67)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
             bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51,param_52,
-                               param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                               param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                               param_67);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                               <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>
+                               ,<args_60>,<args_61>,<args_62>,param_67);
             if (bVar1) {
               return true;
             }
@@ -4012,38 +4059,41 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,uint param_27,char *param_28,char *param_29,
-          char *param_30,float param_31,char *param_32,float param_33,char *param_34,float param_35,
-          char *param_36,ulong64 param_37,char *param_38,uint param_39,char *param_40,char *param_41
-          ,char *param_42,float param_43,char *param_44,float param_45,char *param_46,float param_47
-          ,char *param_48,float param_49,char *param_50,float param_51,char *param_52,uint param_53,
-          char *param_54,uint param_55,char *param_56,uint param_57,char *param_58,char *param_59,
-          char *param_60,float param_61,char *param_62,float param_63,char *param_64,uint param_65)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,uint <args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,ulong64 <args_33>,
+          char *<args_34>,uint <args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,float <args_41>,char *<args_42>,float <args_43>,
+          char *<args_44>,float <args_45>,char *<args_46>,float <args_47>,char *<args_48>,
+          uint <args_49>,char *<args_50>,uint <args_51>,char *<args_52>,uint <args_53>,
+          char *<args_54>,char *<args_55>,char *<args_56>,float <args_57>,char *<args_58>,
+          float <args_59>,char *<args_60>,uint <args_61>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
           bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54
-                             ,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                             param_62,param_63,param_64,param_65);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                             <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                             <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,<args_60>,
+                             <args_61>);
           if (bVar1) {
             return true;
           }
@@ -4059,36 +4109,38 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,uint param_25,char *param_26,char *param_27,char *param_28,float param_29,
-          char *param_30,float param_31,char *param_32,float param_33,char *param_34,
-          ulong64 param_35,char *param_36,uint param_37,char *param_38,char *param_39,char *param_40
-          ,float param_41,char *param_42,float param_43,char *param_44,float param_45,char *param_46
-          ,float param_47,char *param_48,float param_49,char *param_50,uint param_51,char *param_52,
-          uint param_53,char *param_54,uint param_55,char *param_56,char *param_57,char *param_58,
-          float param_59,char *param_60,float param_61,char *param_62,uint param_63)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,uint <args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,ulong64 <args_31>,char *<args_32>,uint <args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,float <args_41>,char *<args_42>,float <args_43>,
+          char *<args_44>,float <args_45>,char *<args_46>,uint <args_47>,char *<args_48>,
+          uint <args_49>,char *<args_50>,uint <args_51>,char *<args_52>,char *<args_53>,
+          char *<args_54>,float <args_55>,char *<args_56>,float <args_57>,char *<args_58>,
+          uint <args_59>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
         bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                           param_55,param_56,param_57,param_58,param_59,param_60,param_61,param_62,
-                           param_63);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>);
         if (bVar1) {
           return true;
         }
@@ -4103,33 +4155,35 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,uint param_23,
-          char *param_24,char *param_25,char *param_26,float param_27,char *param_28,float param_29,
-          char *param_30,float param_31,char *param_32,ulong64 param_33,char *param_34,uint param_35
-          ,char *param_36,char *param_37,char *param_38,float param_39,char *param_40,float param_41
-          ,char *param_42,float param_43,char *param_44,float param_45,char *param_46,float param_47
-          ,char *param_48,uint param_49,char *param_50,uint param_51,char *param_52,uint param_53,
-          char *param_54,char *param_55,char *param_56,float param_57,char *param_58,float param_59,
-          char *param_60,uint param_61)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,char *<args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          ulong64 <args_29>,char *<args_30>,uint <args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,float <args_41>,char *<args_42>,float <args_43>,
+          char *<args_44>,uint <args_45>,char *<args_46>,uint <args_47>,char *<args_48>,
+          uint <args_49>,char *<args_50>,char *<args_51>,char *<args_52>,float <args_53>,
+          char *<args_54>,float <args_55>,char *<args_56>,uint <args_57>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>);
       if (bVar1) {
         return true;
       }
@@ -4143,30 +4197,33 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,uint param_21,char *param_22,char *param_23,
-          char *param_24,float param_25,char *param_26,float param_27,char *param_28,float param_29,
-          char *param_30,ulong64 param_31,char *param_32,uint param_33,char *param_34,char *param_35
-          ,char *param_36,float param_37,char *param_38,float param_39,char *param_40,float param_41
-          ,char *param_42,float param_43,char *param_44,float param_45,char *param_46,uint param_47,
-          char *param_48,uint param_49,char *param_50,uint param_51,char *param_52,char *param_53,
-          char *param_54,float param_55,char *param_56,float param_57,char *param_58,uint param_59)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,ulong64 <args_27>,char *<args_28>,
+          uint <args_29>,char *<args_30>,char *<args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,float <args_41>,char *<args_42>,uint <args_43>,
+          char *<args_44>,uint <args_45>,char *<args_46>,uint <args_47>,char *<args_48>,
+          char *<args_49>,char *<args_50>,float <args_51>,char *<args_52>,float <args_53>,
+          char *<args_54>,uint <args_55>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>);
     if (bVar1) {
       return true;
     }
@@ -4179,23 +4236,23 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined4 param_21,
-          undefined8 param_22,undefined4 param_23,undefined8 param_24,undefined4 param_25,
-          undefined8 param_26,undefined4 param_27,undefined8 param_28,undefined4 param_29,
-          undefined8 param_30,undefined4 param_31,undefined8 param_32,undefined4 param_33,
-          undefined8 param_34,undefined4 param_35,undefined8 param_36,undefined4 param_37,
-          undefined8 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,
+          undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,
+          undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,
+          undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,undefined4 <args_17>,
+          undefined8 <args_18>,undefined4 <args_19>,undefined8 <args_20>,undefined4 <args_21>,
+          undefined8 <args_22>,undefined4 <args_23>,undefined8 <args_24>,undefined4 <args_25>,
+          undefined8 <args_26>,undefined4 <args_27>,undefined8 <args_28>,undefined4 <args_29>,
+          undefined8 <args_30>,undefined4 <args_31>,undefined8 <args_32>,undefined4 <args_33>,
+          undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,
+          undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,
+          undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,
+          undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,
+          undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,
+          undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,
+          undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,
+          undefined8 <args_62>)
 
 {
   bool bVar1;
@@ -4204,19 +4261,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   undefined8 in_stack_00000228;
   undefined8 in_stack_00000230;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218,
                          in_stack_00000220,in_stack_00000228,in_stack_00000230);
       if (bVar1) {
         return true;
@@ -4231,51 +4289,53 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,uint param_19,char *param_20,char *param_21,char *param_22,float param_23,
-          char *param_24,float param_25,char *param_26,float param_27,char *param_28,
-          ulong64 param_29,char *param_30,uint param_31,char *param_32,char *param_33,char *param_34
-          ,float param_35,char *param_36,float param_37,char *param_38,float param_39,char *param_40
-          ,float param_41,char *param_42,float param_43,char *param_44,uint param_45,char *param_46,
-          uint param_47,char *param_48,uint param_49,char *param_50,char *param_51,char *param_52,
-          float param_53,char *param_54,float param_55,char *param_56,uint param_57)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,ulong64 <args_25>,char *<args_26>,uint <args_27>,char *<args_28>,
+          char *<args_29>,char *<args_30>,float <args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,uint <args_41>,char *<args_42>,uint <args_43>,
+          char *<args_44>,uint <args_45>,char *<args_46>,char *<args_47>,char *<args_48>,
+          float <args_49>,char *<args_50>,float <args_51>,char *<args_52>,uint <args_53>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_Null(param_1,param_16);
+                bVar1 = DLog_Null(context,<args_12>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_Float32(param_1,param_22,param_23);
+                      bVar1 = DLog_Float32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_Float32(param_1,param_24,param_25);
+                        bVar1 = DLog_Float32(context,<args_20>,<args_21>);
                         if (bVar1) {
                           bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                            (param_1,param_26,param_27,param_28,param_29,param_30,
-                                             param_31,param_32,param_33,param_34,param_35,param_36,
-                                             param_37,param_38,param_39,param_40,param_41,param_42,
-                                             param_43,param_44,param_45,param_46,param_47,param_48,
-                                             param_49,param_50,param_51,param_52,param_53,param_54,
-                                             param_55,param_56,param_57);
+                                            (context,<args_22>,<args_23>,<args_24>,<args_25>,
+                                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                             <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                                             <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                             <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                             <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                                             <args_51>,<args_52>,<args_53>);
                           if (bVar1) {
                             return true;
                           }
@@ -4299,41 +4359,42 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined8 param_13,undefined8 param_14,undefined8 param_15,undefined8 param_16,
-          undefined8 param_17,undefined8 param_18,undefined4 param_19,undefined8 param_20,
-          undefined4 param_21,undefined8 param_22,undefined4 param_23,undefined8 param_24,
-          undefined4 param_25,undefined8 param_26,undefined4 param_27,undefined8 param_28,
-          undefined4 param_29,undefined8 param_30,undefined4 param_31,undefined8 param_32,
-          undefined4 param_33,undefined8 param_34,undefined4 param_35,undefined8 param_36,
-          undefined8 param_37,undefined8 param_38,undefined8 param_39,undefined8 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined8 param_44,
-          undefined8 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined8 param_56,
-          undefined8 param_57,undefined8 param_58,undefined8 param_59,undefined8 param_60,
-          undefined8 param_61,undefined8 param_62,undefined8 param_63,undefined8 param_64,
-          undefined8 param_65,undefined8 param_66)
+          (DLogContext *context,char *name,undefined8 param_3,undefined8 <args_0>,
+          undefined8 <args_1>,undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,
+          undefined8 <args_5>,undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,
+          undefined8 <args_9>,undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,
+          undefined8 <args_13>,undefined8 <args_14>,undefined4 <args_15>,undefined8 <args_16>,
+          undefined4 <args_17>,undefined8 <args_18>,undefined4 <args_19>,undefined8 <args_20>,
+          undefined4 <args_21>,undefined8 <args_22>,undefined4 <args_23>,undefined8 <args_24>,
+          undefined4 <args_25>,undefined8 <args_26>,undefined4 <args_27>,undefined8 <args_28>,
+          undefined4 <args_29>,undefined8 <args_30>,undefined4 <args_31>,undefined8 <args_32>,
+          undefined8 <args_33>,undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,
+          undefined8 <args_37>,undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,
+          undefined8 <args_41>,undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,
+          undefined8 <args_45>,undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,
+          undefined8 <args_49>,undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,
+          undefined8 <args_53>,undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,
+          undefined8 <args_57>,undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,
+          undefined8 <args_61>,undefined8 <args_62>)
 
 {
   bool bVar1;
   undefined8 in_stack_00000218;
   undefined8 in_stack_00000220;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                       in_stack_00000218,in_stack_00000220);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>,<args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218
+                       ,in_stack_00000220);
     if (bVar1) {
       return true;
     }
@@ -4346,49 +4407,51 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,uint param_17,
-          char *param_18,char *param_19,char *param_20,float param_21,char *param_22,float param_23,
-          char *param_24,float param_25,char *param_26,ulong64 param_27,char *param_28,uint param_29
-          ,char *param_30,char *param_31,char *param_32,float param_33,char *param_34,float param_35
-          ,char *param_36,float param_37,char *param_38,float param_39,char *param_40,float param_41
-          ,char *param_42,uint param_43,char *param_44,uint param_45,char *param_46,uint param_47,
-          char *param_48,char *param_49,char *param_50,float param_51,char *param_52,float param_53,
-          char *param_54,uint param_55)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,ulong64 <args_23>,
+          char *<args_24>,uint <args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          uint <args_39>,char *<args_40>,uint <args_41>,char *<args_42>,uint <args_43>,
+          char *<args_44>,char *<args_45>,char *<args_46>,float <args_47>,char *<args_48>,
+          float <args_49>,char *<args_50>,uint <args_51>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_Float32(param_1,param_20,param_21);
+                    bVar1 = DLog_Float32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Float32(param_1,param_22,param_23);
+                      bVar1 = DLog_Float32(context,<args_18>,<args_19>);
                       if (bVar1) {
                         bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                          (param_1,param_24,param_25,param_26,param_27,param_28,
-                                           param_29,param_30,param_31,param_32,param_33,param_34,
-                                           param_35,param_36,param_37,param_38,param_39,param_40,
-                                           param_41,param_42,param_43,param_44,param_45,param_46,
-                                           param_47,param_48,param_49,param_50,param_51,param_52,
-                                           param_53,param_54,param_55);
+                                          (context,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>
+                                           ,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                                           <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                           <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                           <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                           <args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                                           <args_50>,<args_51>);
                         if (bVar1) {
                           return true;
                         }
@@ -4411,18 +4474,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,undefined8 param_15,
-          char *param_16,float param_17,char *param_18,float param_19,char *param_20,float param_21,
-          char *param_22,float param_23,char *param_24,uint param_25,char *param_26,float param_27,
-          char *param_28,uint param_29,char *param_30,float param_31,char *param_32,uint param_33,
-          char *param_34,void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,
-          char *param_40,void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,
-          char *param_46,void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,
-          char *param_52,void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,
-          char *param_58,void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,
-          char *param_64,void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,undefined8 <args_9>,char *<args_10>,
+          undefined8 <args_11>,char *<args_12>,float <args_13>,char *<args_14>,float <args_15>,
+          char *<args_16>,float <args_17>,char *<args_18>,float <args_19>,char *<args_20>,
+          uint <args_21>,char *<args_22>,float <args_23>,char *<args_24>,uint <args_25>,
+          char *<args_26>,float <args_27>,char *<args_28>,uint <args_29>,char *<args_30>,
+          void *<args_31>,char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,
+          char *<args_36>,void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,
+          void *<args_41>,char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,
+          char *<args_46>,void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,
+          void *<args_51>,char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,
+          char *<args_56>,void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,
+          void *<args_61>,char *<args_62>,void *param_67)
 
 {
   bool bVar1;
@@ -4433,31 +4498,32 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000240;
   void *in_stack_00000248;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
                 bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55,param_56,
-                                   param_57,param_58,param_59,param_60,param_61,param_62,param_63,
-                                   param_64,param_65,param_66,param_67,in_stack_00000220,
-                                   in_stack_00000228,in_stack_00000230,in_stack_00000238,
-                                   in_stack_00000240,in_stack_00000248);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                                   <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,
+                                   <args_59>,<args_60>,<args_61>,<args_62>,param_67,
+                                   in_stack_00000220,in_stack_00000228,in_stack_00000230,
+                                   in_stack_00000238,in_stack_00000240,in_stack_00000248);
                 if (bVar1) {
                   return true;
                 }
@@ -4476,46 +4542,48 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,uint param_15,char *param_16,char *param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,float param_23,
-          char *param_24,ulong64 param_25,char *param_26,uint param_27,char *param_28,char *param_29
-          ,char *param_30,float param_31,char *param_32,float param_33,char *param_34,float param_35
-          ,char *param_36,float param_37,char *param_38,float param_39,char *param_40,uint param_41,
-          char *param_42,uint param_43,char *param_44,uint param_45,char *param_46,char *param_47,
-          char *param_48,float param_49,char *param_50,float param_51,char *param_52,uint param_53)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,uint <args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,ulong64 <args_21>,char *<args_22>,uint <args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,uint <args_37>,char *<args_38>,
+          uint <args_39>,char *<args_40>,uint <args_41>,char *<args_42>,char *<args_43>,
+          char *<args_44>,float <args_45>,char *<args_46>,float <args_47>,char *<args_48>,
+          uint <args_49>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Float32(param_1,param_20,param_21);
+                    bVar1 = DLog_Float32(context,<args_16>,<args_17>);
                     if (bVar1) {
                       bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                        (param_1,param_22,param_23,param_24,param_25,param_26,
-                                         param_27,param_28,param_29,param_30,param_31,param_32,
-                                         param_33,param_34,param_35,param_36,param_37,param_38,
-                                         param_39,param_40,param_41,param_42,param_43,param_44,
-                                         param_45,param_46,param_47,param_48,param_49,param_50,
-                                         param_51,param_52,param_53);
+                                        (context,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>
+                                         ,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                         <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>
+                                         ,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                         <args_45>,<args_46>,<args_47>,<args_48>,<args_49>);
                       if (bVar1) {
                         return true;
                       }
@@ -4537,23 +4605,23 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined4 param_15,undefined8 param_16,undefined4 param_17,
-          undefined8 param_18,undefined4 param_19,undefined8 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,
+          undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,
+          undefined8 <args_10>,undefined4 <args_11>,undefined8 <args_12>,undefined4 <args_13>,
+          undefined8 <args_14>,undefined4 <args_15>,undefined8 <args_16>,undefined8 <args_17>,
+          undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,
+          undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,
+          undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,
+          undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,
+          undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,
+          undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,
+          undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,
+          undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,
+          undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,
+          undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,
+          undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,
+          undefined8 <args_62>)
 
 {
   bool bVar1;
@@ -4562,19 +4630,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   undefined8 in_stack_00000228;
   undefined8 in_stack_00000230;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218,
                          in_stack_00000220,in_stack_00000228,in_stack_00000230);
       if (bVar1) {
         return true;
@@ -4589,18 +4658,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,float param_15,
-          char *param_16,float param_17,char *param_18,float param_19,char *param_20,float param_21,
-          char *param_22,uint param_23,char *param_24,float param_25,char *param_26,uint param_27,
-          char *param_28,float param_29,char *param_30,uint param_31,char *param_32,void *param_33,
-          char *param_34,void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,
-          char *param_40,void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,
-          char *param_46,void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,
-          char *param_52,void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,
-          char *param_58,void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,
-          char *param_64,void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,undefined8 <args_9>,char *<args_10>,float <args_11>,
+          char *<args_12>,float <args_13>,char *<args_14>,float <args_15>,char *<args_16>,
+          float <args_17>,char *<args_18>,uint <args_19>,char *<args_20>,float <args_21>,
+          char *<args_22>,uint <args_23>,char *<args_24>,float <args_25>,char *<args_26>,
+          uint <args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
@@ -4609,27 +4680,28 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000230;
   void *in_stack_00000238;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
               bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                                 param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                                 param_62,param_63,param_64,param_65,param_66,param_67,
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,
+                                 <args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                                 <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
                                  in_stack_00000220,in_stack_00000228,in_stack_00000230,
                                  in_stack_00000238);
               if (bVar1) {
@@ -4649,44 +4721,45 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,uint param_13,char *param_14,char *param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,
-          ulong64 param_23,char *param_24,uint param_25,char *param_26,char *param_27,char *param_28
-          ,float param_29,char *param_30,float param_31,char *param_32,float param_33,char *param_34
-          ,float param_35,char *param_36,float param_37,char *param_38,uint param_39,char *param_40,
-          uint param_41,char *param_42,uint param_43,char *param_44,char *param_45,char *param_46,
-          float param_47,char *param_48,float param_49,char *param_50,uint param_51)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          ulong64 <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,uint <args_35>,char *<args_36>,uint <args_37>,char *<args_38>,
+          uint <args_39>,char *<args_40>,char *<args_41>,char *<args_42>,float <args_43>,
+          char *<args_44>,float <args_45>,char *<args_46>,uint <args_47>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
                     bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                      (param_1,param_20,param_21,param_22,param_23,param_24,param_25
-                                       ,param_26,param_27,param_28,param_29,param_30,param_31,
-                                       param_32,param_33,param_34,param_35,param_36,param_37,
-                                       param_38,param_39,param_40,param_41,param_42,param_43,
-                                       param_44,param_45,param_46,param_47,param_48,param_49,
-                                       param_50,param_51);
+                                      (context,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,
+                                       <args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                                       <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                                       <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                                       <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                       <args_45>,<args_46>,<args_47>);
                     if (bVar1) {
                       return true;
                     }
@@ -4707,41 +4780,42 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,undefined8 param_4,
-          undefined8 param_5,undefined8 param_6,undefined8 param_7,undefined8 param_8,
-          undefined8 param_9,undefined8 param_10,undefined8 param_11,undefined8 param_12,
-          undefined4 param_13,undefined8 param_14,undefined4 param_15,undefined8 param_16,
-          undefined4 param_17,undefined8 param_18,undefined8 param_19,undefined8 param_20,
-          undefined8 param_21,undefined8 param_22,undefined8 param_23,undefined8 param_24,
-          undefined8 param_25,undefined8 param_26,undefined8 param_27,undefined8 param_28,
-          undefined8 param_29,undefined8 param_30,undefined8 param_31,undefined8 param_32,
-          undefined8 param_33,undefined8 param_34,undefined8 param_35,undefined8 param_36,
-          undefined8 param_37,undefined8 param_38,undefined8 param_39,undefined8 param_40,
-          undefined8 param_41,undefined8 param_42,undefined8 param_43,undefined8 param_44,
-          undefined8 param_45,undefined8 param_46,undefined8 param_47,undefined8 param_48,
-          undefined8 param_49,undefined8 param_50,undefined8 param_51,undefined8 param_52,
-          undefined8 param_53,undefined8 param_54,undefined8 param_55,undefined8 param_56,
-          undefined8 param_57,undefined8 param_58,undefined8 param_59,undefined8 param_60,
-          undefined8 param_61,undefined8 param_62,undefined8 param_63,undefined8 param_64,
-          undefined8 param_65,undefined8 param_66)
+          (DLogContext *context,char *name,undefined8 param_3,undefined8 <args_0>,
+          undefined8 <args_1>,undefined8 <args_2>,undefined8 <args_3>,undefined8 <args_4>,
+          undefined8 <args_5>,undefined8 <args_6>,undefined8 <args_7>,undefined8 <args_8>,
+          undefined4 <args_9>,undefined8 <args_10>,undefined4 <args_11>,undefined8 <args_12>,
+          undefined4 <args_13>,undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,
+          undefined8 <args_17>,undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,
+          undefined8 <args_21>,undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,
+          undefined8 <args_25>,undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,
+          undefined8 <args_29>,undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,
+          undefined8 <args_33>,undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,
+          undefined8 <args_37>,undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,
+          undefined8 <args_41>,undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,
+          undefined8 <args_45>,undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,
+          undefined8 <args_49>,undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,
+          undefined8 <args_53>,undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,
+          undefined8 <args_57>,undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,
+          undefined8 <args_61>,undefined8 <args_62>)
 
 {
   bool bVar1;
   undefined8 in_stack_00000218;
   undefined8 in_stack_00000220;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                       in_stack_00000218,in_stack_00000220);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>,<args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218
+                       ,in_stack_00000220);
     if (bVar1) {
       return true;
     }
@@ -4754,44 +4828,47 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,float param_13,char *param_14,float param_15,
-          char *param_16,float param_17,char *param_18,float param_19,char *param_20,uint param_21,
-          char *param_22,float param_23,char *param_24,uint param_25,char *param_26,float param_27,
-          char *param_28,uint param_29,char *param_30,void *param_31,char *param_32,void *param_33,
-          char *param_34,void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,
-          char *param_40,void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,
-          char *param_46,void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,
-          char *param_52,void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,
-          char *param_58,void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,
-          char *param_64,void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          undefined8 <args_7>,char *<args_8>,float <args_9>,char *<args_10>,float <args_11>,
+          char *<args_12>,float <args_13>,char *<args_14>,float <args_15>,char *<args_16>,
+          uint <args_17>,char *<args_18>,float <args_19>,char *<args_20>,uint <args_21>,
+          char *<args_22>,float <args_23>,char *<args_24>,uint <args_25>,char *<args_26>,
+          void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
   char *in_stack_00000220;
   void *in_stack_00000228;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
             bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51,param_52,
-                               param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                               param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                               param_67,in_stack_00000220,in_stack_00000228);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                               <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>
+                               ,<args_60>,<args_61>,<args_62>,param_67,in_stack_00000220,
+                               in_stack_00000228);
             if (bVar1) {
               return true;
             }
@@ -4808,41 +4885,43 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,uint param_11,
-          char *param_12,char *param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,ulong64 param_21,char *param_22,uint param_23
-          ,char *param_24,char *param_25,char *param_26,float param_27,char *param_28,float param_29
-          ,char *param_30,float param_31,char *param_32,float param_33,char *param_34,float param_35
-          ,char *param_36,uint param_37,char *param_38,uint param_39,char *param_40,uint param_41,
-          char *param_42,char *param_43,char *param_44,float param_45,char *param_46,float param_47,
-          char *param_48,uint param_49)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,ulong64 <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,char *<args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,uint <args_33>,
+          char *<args_34>,uint <args_35>,char *<args_36>,uint <args_37>,char *<args_38>,
+          char *<args_39>,char *<args_40>,float <args_41>,char *<args_42>,float <args_43>,
+          char *<args_44>,uint <args_45>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>);
                   if (bVar1) {
                     return true;
                   }
@@ -4862,18 +4941,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          float param_11,char *param_12,float param_13,char *param_14,float param_15,char *param_16,
-          void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,
-          void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,
-          void *param_29,char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,
-          void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,
-          void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,
-          void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,
-          void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,
-          void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,
-          void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          float <args_7>,char *<args_8>,float <args_9>,char *<args_10>,float <args_11>,
+          char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,
+          void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,
+          char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,
+          void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
@@ -4884,31 +4965,32 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000240;
   void *in_stack_00000248;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
                 bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55,param_56,
-                                   param_57,param_58,param_59,param_60,param_61,param_62,param_63,
-                                   param_64,param_65,param_66,param_67,in_stack_00000220,
-                                   in_stack_00000228,in_stack_00000230,in_stack_00000238,
-                                   in_stack_00000240,in_stack_00000248);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                                   <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,
+                                   <args_59>,<args_60>,<args_61>,<args_62>,param_67,
+                                   in_stack_00000220,in_stack_00000228,in_stack_00000230,
+                                   in_stack_00000238,in_stack_00000240,in_stack_00000248);
                 if (bVar1) {
                   return true;
                 }
@@ -4927,39 +5009,42 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          float param_11,char *param_12,float param_13,char *param_14,float param_15,char *param_16,
-          float param_17,char *param_18,uint param_19,char *param_20,float param_21,char *param_22,
-          uint param_23,char *param_24,float param_25,char *param_26,uint param_27,char *param_28,
-          void *param_29,char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,
-          void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,
-          void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,
-          void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,
-          void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,
-          void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,
-          void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          float <args_7>,char *<args_8>,float <args_9>,char *<args_10>,float <args_11>,
+          char *<args_12>,float <args_13>,char *<args_14>,uint <args_15>,char *<args_16>,
+          float <args_17>,char *<args_18>,uint <args_19>,char *<args_20>,float <args_21>,
+          char *<args_22>,uint <args_23>,char *<args_24>,void *<args_25>,char *<args_26>,
+          void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
           bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54
-                             ,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                             param_62,param_63,param_64,param_65,param_66,param_67);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                             <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                             <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,<args_60>,
+                             <args_61>,<args_62>,param_67);
           if (bVar1) {
             return true;
           }
@@ -4975,38 +5060,40 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,uint param_9,char *param_10,char *param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,ulong64 param_19,char *param_20,uint param_21,char *param_22,char *param_23
-          ,char *param_24,float param_25,char *param_26,float param_27,char *param_28,float param_29
-          ,char *param_30,float param_31,char *param_32,float param_33,char *param_34,uint param_35,
-          char *param_36,uint param_37,char *param_38,uint param_39,char *param_40,char *param_41,
-          char *param_42,float param_43,char *param_44,float param_45,char *param_46,uint param_47)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,uint <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,uint <args_31>,char *<args_32>,uint <args_33>,
+          char *<args_34>,uint <args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,float <args_41>,char *<args_42>,uint <args_43>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
                 bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>);
                 if (bVar1) {
                   return true;
                 }
@@ -5025,18 +5112,20 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,float param_9,char *param_10,float param_11
-          ,char *param_12,float param_13,char *param_14,void *param_15,char *param_16,void *param_17
-          ,char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23
-          ,char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29
-          ,char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35
-          ,char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41
-          ,char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47
-          ,char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53
-          ,char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59
-          ,char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65
-          ,char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,float <args_5>,char *<args_6>,
+          float <args_7>,char *<args_8>,float <args_9>,char *<args_10>,void *<args_11>,
+          char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,
+          void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,
+          char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,
+          void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
@@ -5045,27 +5134,28 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
   char *in_stack_00000230;
   void *in_stack_00000238;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
               bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                                 param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                                 param_62,param_63,param_64,param_65,param_66,param_67,
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,
+                                 <args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                                 <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
                                  in_stack_00000220,in_stack_00000228,in_stack_00000230,
                                  in_stack_00000238);
               if (bVar1) {
@@ -5085,36 +5175,39 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,uint param_17,
-          char *param_18,float param_19,char *param_20,uint param_21,char *param_22,float param_23,
-          char *param_24,uint param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>,char *<args_60>,void *<args_61>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
         bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                           param_55,param_56,param_57,param_58,param_59,param_60,param_61,param_62,
-                           param_63,param_64,param_65);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>);
         if (bVar1) {
           return true;
         }
@@ -5129,36 +5222,38 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullpt
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,uint param_7,char *param_8,char *param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,
-          ulong64 param_17,char *param_18,uint param_19,char *param_20,char *param_21,char *param_22
-          ,float param_23,char *param_24,float param_25,char *param_26,float param_27,char *param_28
-          ,float param_29,char *param_30,float param_31,char *param_32,uint param_33,char *param_34,
-          uint param_35,char *param_36,uint param_37,char *param_38,char *param_39,char *param_40,
-          float param_41,char *param_42,float param_43,char *param_44,uint param_45)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,ulong64 <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          uint <args_29>,char *<args_30>,uint <args_31>,char *<args_32>,uint <args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          float <args_39>,char *<args_40>,uint <args_41>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
               bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45);
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>);
               if (bVar1) {
                 return true;
               }
@@ -5176,44 +5271,47 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_in
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,undefined8 param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65,
-          char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,
+          char *<args_8>,void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,
+          void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,
+          char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,
+          void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,
+          char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,
+          void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,
+          char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,
+          void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,
+          char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,
+          void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,
+          char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,char *<args_62>,
+          void *param_67)
 
 {
   bool bVar1;
   char *in_stack_00000220;
   void *in_stack_00000228;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
             bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51,param_52,
-                               param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                               param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                               param_67,in_stack_00000220,in_stack_00000228);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                               <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>
+                               ,<args_60>,<args_61>,<args_62>,param_67,in_stack_00000220,
+                               in_stack_00000228);
             if (bVar1) {
               return true;
             }
@@ -5230,34 +5328,37 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,void *param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,uint param_15,char *param_16,float param_17,
-          char *param_18,uint param_19,char *param_20,float param_21,char *param_22,uint param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63)
+          (DLogContext *context,char *name,void *value,char *<args_0>,void *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
       bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>);
       if (bVar1) {
         return true;
       }
@@ -5271,34 +5372,35 @@ DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,uint param_5,char *param_6
-          ,char *param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          float param_13,char *param_14,ulong64 param_15,char *param_16,uint param_17,char *param_18
-          ,char *param_19,char *param_20,float param_21,char *param_22,float param_23,char *param_24
-          ,float param_25,char *param_26,float param_27,char *param_28,float param_29,char *param_30
-          ,uint param_31,char *param_32,uint param_33,char *param_34,uint param_35,char *param_36,
-          char *param_37,char *param_38,float param_39,char *param_40,float param_41,char *param_42,
-          uint param_43)
+          (DLogContext *context,char *name,void *value,char *<args_0>,uint <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,uint <args_27>,char *<args_28>,
+          uint <args_29>,char *<args_30>,uint <args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,float <args_37>,char *<args_38>,
+          uint <args_39>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
             bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>);
             if (bVar1) {
               return true;
             }
@@ -5315,39 +5417,42 @@ DLog_Columns<std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_c
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,undefined8 param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65,
-          char *param_66,void *param_67)
+          (DLogContext *context,char *name,undefined8 param_3,char *<args_0>,float <args_1>,
+          char *<args_2>,float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,void *<args_7>,
+          char *<args_8>,void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,
+          void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,
+          char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,
+          void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,
+          char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,
+          void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,
+          char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,
+          void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,
+          char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,
+          void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,
+          char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,char *<args_62>,
+          void *param_67)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
           bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54
-                             ,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                             param_62,param_63,param_64,param_65,param_66,param_67);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                             <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                             <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,<args_60>,
+                             <args_61>,<args_62>,param_67);
           if (bVar1) {
             return true;
           }
@@ -5363,32 +5468,34 @@ DLog_Columns<std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,f
 
 bool __cdecl
 DLog_Columns<std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,void *param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,uint param_13,char *param_14,float param_15,char *param_16,uint param_17,
-          char *param_18,float param_19,char *param_20,uint param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61)
+          (DLogContext *context,char *name,void *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,float <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Null(param_1,param_2);
+  bVar1 = DLog_Null(context,name);
   if (bVar1) {
     bVar1 = DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>);
     if (bVar1) {
       return true;
     }
@@ -5401,18 +5508,20 @@ DLog_Columns<std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,f
 
 bool __cdecl
 DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,float param_5,char *param_6,
-          float param_7,char *param_8,uint param_9,char *param_10,undefined8 param_11,char *param_12
-          ,undefined8 param_13,char *param_14,undefined8 param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65,
-          char *param_66,void *param_67)
+          (DLogContext *context,char *name,int value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,undefined8 <args_7>,
+          char *<args_8>,undefined8 <args_9>,char *<args_10>,undefined8 <args_11>,char *<args_12>,
+          void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,
+          char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,
+          void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,
+          char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,
+          void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,
+          char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,
+          void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,
+          char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,
+          void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,
+          char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,char *<args_62>,
+          void *param_67)
 
 {
   bool bVar1;
@@ -5423,31 +5532,32 @@ DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int
   char *in_stack_00000240;
   void *in_stack_00000248;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
-              bVar1 = DLog_Null(param_1,param_14);
+              bVar1 = DLog_Null(context,<args_10>);
               if (bVar1) {
                 bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55,param_56,
-                                   param_57,param_58,param_59,param_60,param_61,param_62,param_63,
-                                   param_64,param_65,param_66,param_67,in_stack_00000220,
-                                   in_stack_00000228,in_stack_00000230,in_stack_00000238,
-                                   in_stack_00000240,in_stack_00000248);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                                   <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,
+                                   <args_59>,<args_60>,<args_61>,<args_62>,param_67,
+                                   in_stack_00000220,in_stack_00000228,in_stack_00000230,
+                                   in_stack_00000238,in_stack_00000240,in_stack_00000248);
                 if (bVar1) {
                   return true;
                 }
@@ -5466,26 +5576,28 @@ DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,void *param_5,char *param_6
-          ,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,char *param_12,
-          void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43)
+          (DLogContext *context,char *name,uint value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>);
     if (bVar1) {
       return true;
     }
@@ -5498,39 +5610,42 @@ DLog_Columns<unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,undefined8 param_5,
-          char *param_6,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,
-          void *param_11,char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,
-          void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,
-          void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,
-          void *param_29,char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,
-          void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,
-          void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,
-          void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,
-          void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,
-          void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,
-          void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,uint value,char *<args_0>,undefined8 <args_1>,
+          char *<args_2>,undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,
+          void *<args_7>,char *<args_8>,void *<args_9>,char *<args_10>,void *<args_11>,
+          char *<args_12>,void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,
+          void *<args_17>,char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,
+          char *<args_22>,void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,
+          void *<args_27>,char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,
+          char *<args_32>,void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,
+          void *<args_37>,char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,
+          char *<args_42>,void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,
+          void *<args_47>,char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,
+          char *<args_52>,void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,
+          void *<args_57>,char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,
+          char *<args_62>,void *param_67)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Null(param_1,param_4);
+    bVar1 = DLog_Null(context,<args_0>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
           bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54
-                             ,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                             param_62,param_63,param_64,param_65,param_66,param_67);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                             <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                             <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,<args_60>,
+                             <args_61>,<args_62>,param_67);
           if (bVar1) {
             return true;
           }
@@ -5546,26 +5661,26 @@ DLog_Columns<unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uint param_5,char *param_6,
-          uint param_7,char *param_8,char *param_9,char *param_10,float param_11,char *param_12,
-          float param_13,char *param_14,uint param_15)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uint <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -5583,24 +5698,24 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,ch
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uint param_5,char *param_6,
-          char *param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          uint param_13)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uint <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -5617,31 +5732,32 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,float param_5,char *param_6
-          ,uint param_7,char *param_8,void *param_9,char *param_10,void *param_11,char *param_12,
-          void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43,char *param_44,void *param_45,char *param_46,void *param_47)
+          (DLogContext *context,char *name,uint value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>);
         if (bVar1) {
           return true;
         }
@@ -5656,36 +5772,38 @@ DLog_Columns<unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_cons
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,float param_5,char *param_6
-          ,uint param_7,char *param_8,float param_9,char *param_10,uint param_11,char *param_12,
-          void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,char *param_48,
-          void *param_49,char *param_50,void *param_51)
+          (DLogContext *context,char *name,uint value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
             bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>);
             if (bVar1) {
               return true;
             }
@@ -5702,42 +5820,43 @@ DLog_Columns<unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_cons
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6
-          ,float param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          float param_13,char *param_14,float param_15,char *param_16,uint param_17,char *param_18,
-          uint param_19,char *param_20,uint param_21,char *param_22,char *param_23,char *param_24,
-          float param_25,char *param_26,float param_27,char *param_28,uint param_29)
+          (DLogContext *context,char *name,uint value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,uint <args_25>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt32(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
-                        bVar1 = DLog_Float32(param_1,param_24,param_25);
+                        bVar1 = DLog_Float32(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_Float32(param_1,param_26,param_27);
+                          bVar1 = DLog_Float32(context,<args_22>,<args_23>);
                           if (bVar1) {
-                            bVar1 = DLog_UInt32(param_1,param_28,param_29);
+                            bVar1 = DLog_UInt32(context,<args_24>,<args_25>);
                             if (bVar1) {
                               return true;
                             }
@@ -5762,31 +5881,32 @@ DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,fl
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6
-          ,float param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          ulong64 param_13,char *param_14,uint param_15,char *param_16,char *param_17,char *param_18
-          ,float param_19,char *param_20,float param_21,char *param_22,float param_23,char *param_24
-          ,float param_25,char *param_26,float param_27,char *param_28,uint param_29,char *param_30,
-          uint param_31,char *param_32,uint param_33,char *param_34,char *param_35,char *param_36,
-          float param_37,char *param_38,float param_39,char *param_40,uint param_41)
+          (DLogContext *context,char *name,uint value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,uint <args_25>,char *<args_26>,uint <args_27>,char *<args_28>,
+          uint <args_29>,char *<args_30>,char *<args_31>,char *<args_32>,float <args_33>,
+          char *<args_34>,float <args_35>,char *<args_36>,uint <args_37>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
           bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>);
           if (bVar1) {
             return true;
           }
@@ -5802,21 +5922,21 @@ DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,fl
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6
-          ,float param_7,char *param_8,float param_9,char *param_10,uint param_11)
+          (DLogContext *context,char *name,uint value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -5832,32 +5952,34 @@ DLog_Columns<unsigned_int,char_const_*,char_const_*,char_const_*,float,char_cons
 
 bool __cdecl
 DLog_Columns<float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,void *param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61)
+          (DLogContext *context,char *name,float value,char *<args_0>,void *<args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>);
     if (bVar1) {
       return true;
     }
@@ -5870,41 +5992,42 @@ DLog_Columns<float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_
 
 bool __cdecl
 DLog_Columns<float,char_const_*,int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,undefined8 param_4,undefined4 param_5,
-          undefined8 param_6,undefined4 param_7,undefined8 param_8,undefined4 param_9,
-          undefined8 param_10,undefined4 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,float value,undefined8 <args_0>,undefined4 <args_1>,
+          undefined8 <args_2>,undefined4 <args_3>,undefined8 <args_4>,undefined4 <args_5>,
+          undefined8 <args_6>,undefined4 <args_7>,undefined8 <args_8>,undefined8 <args_9>,
+          undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,
+          undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,
+          undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,
+          undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,
+          undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,
+          undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,
+          undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,
+          undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,
+          undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,
+          undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,
+          undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,
+          undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,
+          undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,
+          undefined8 <args_62>)
 
 {
   bool bVar1;
   undefined8 in_stack_00000218;
   undefined8 in_stack_00000220;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                       param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                       in_stack_00000218,in_stack_00000220);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,
+                       <args_57>,<args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218
+                       ,in_stack_00000220);
     if (bVar1) {
       return true;
     }
@@ -5917,14 +6040,14 @@ DLog_Columns<float,char_const_*,int,char_const_*,float,char_const_*,float,char_c
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -5937,28 +6060,30 @@ DLog_Columns<float,char_const_*,unsigned_int>
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,char *param_12,
-          void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43,char *param_44,void *param_45)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>);
       if (bVar1) {
         return true;
       }
@@ -5972,44 +6097,47 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_co
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,undefined8 param_7,char *param_8,undefined8 param_9,char *param_10,undefined8 param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65,
-          char *param_66,void *param_67)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          undefined8 <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,undefined8 <args_7>,
+          char *<args_8>,void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,
+          void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,
+          char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,
+          void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,
+          char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,
+          void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,
+          char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,
+          void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,
+          char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,
+          void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,
+          char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,char *<args_62>,
+          void *param_67)
 
 {
   bool bVar1;
   char *in_stack_00000220;
   void *in_stack_00000228;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Null(param_1,param_6);
+      bVar1 = DLog_Null(context,<args_2>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
             bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                               param_46,param_47,param_48,param_49,param_50,param_51,param_52,
-                               param_53,param_54,param_55,param_56,param_57,param_58,param_59,
-                               param_60,param_61,param_62,param_63,param_64,param_65,param_66,
-                               param_67,in_stack_00000220,in_stack_00000228);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                               <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>
+                               ,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                               <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>
+                               ,<args_60>,<args_61>,<args_62>,param_67,in_stack_00000220,
+                               in_stack_00000228);
             if (bVar1) {
               return true;
             }
@@ -6026,28 +6154,28 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_co
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,uint param_7,char *param_8,uint param_9,char *param_10,char *param_11,char *param_12,
-          float param_13,char *param_14,float param_15,char *param_16,uint param_17)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,uint <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -6066,34 +6194,35 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_cons
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,float param_7,char *param_8,uint param_9,char *param_10,void *param_11,char *param_12,
-          void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,char *param_48,
-          void *param_49)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
           bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                             param_47,param_48,param_49);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                             <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>);
           if (bVar1) {
             return true;
           }
@@ -6109,38 +6238,41 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,float,char_const_*,uns
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,float param_7,char *param_8,uint param_9,char *param_10,float param_11,char *param_12,
-          uint param_13,char *param_14,void *param_15,char *param_16,void *param_17,char *param_18,
-          void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,char *param_24,
-          void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,char *param_30,
-          void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,char *param_36,
-          void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,char *param_42,
-          void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,char *param_48,
-          void *param_49,char *param_50,void *param_51,char *param_52,void *param_53)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
               bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53);
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>);
               if (bVar1) {
                 return true;
               }
@@ -6158,34 +6290,37 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,float,char_const_*,uns
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,void *param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          void *<args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>);
       if (bVar1) {
         return true;
       }
@@ -6199,23 +6334,23 @@ DLog_Columns<float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,s
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          undefined8 param_6,undefined4 param_7,undefined8 param_8,undefined4 param_9,
-          undefined8 param_10,undefined4 param_11,undefined8 param_12,undefined4 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,
+          undefined8 <args_2>,undefined4 <args_3>,undefined8 <args_4>,undefined4 <args_5>,
+          undefined8 <args_6>,undefined4 <args_7>,undefined8 <args_8>,undefined4 <args_9>,
+          undefined8 <args_10>,undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,
+          undefined8 <args_14>,undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,
+          undefined8 <args_18>,undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,
+          undefined8 <args_22>,undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,
+          undefined8 <args_26>,undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,
+          undefined8 <args_30>,undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,
+          undefined8 <args_34>,undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,
+          undefined8 <args_38>,undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,
+          undefined8 <args_42>,undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,
+          undefined8 <args_46>,undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,
+          undefined8 <args_50>,undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,
+          undefined8 <args_54>,undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,
+          undefined8 <args_58>,undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,
+          undefined8 <args_62>)
 
 {
   bool bVar1;
@@ -6224,19 +6359,20 @@ DLog_Columns<float,char_const_*,float,char_const_*,int,char_const_*,float,char_c
   undefined8 in_stack_00000228;
   undefined8 in_stack_00000230;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                         param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                         <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,in_stack_00000218,
                          in_stack_00000220,in_stack_00000228,in_stack_00000230);
       if (bVar1) {
         return true;
@@ -6251,17 +6387,17 @@ DLog_Columns<float,char_const_*,float,char_const_*,int,char_const_*,float,char_c
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,uint param_7)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -6275,18 +6411,20 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int>
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,uint param_7,char *param_8,undefined8 param_9,char *param_10,
-          undefined8 param_11,char *param_12,undefined8 param_13,char *param_14,void *param_15,
-          char *param_16,void *param_17,char *param_18,void *param_19,char *param_20,void *param_21,
-          char *param_22,void *param_23,char *param_24,void *param_25,char *param_26,void *param_27,
-          char *param_28,void *param_29,char *param_30,void *param_31,char *param_32,void *param_33,
-          char *param_34,void *param_35,char *param_36,void *param_37,char *param_38,void *param_39,
-          char *param_40,void *param_41,char *param_42,void *param_43,char *param_44,void *param_45,
-          char *param_46,void *param_47,char *param_48,void *param_49,char *param_50,void *param_51,
-          char *param_52,void *param_53,char *param_54,void *param_55,char *param_56,void *param_57,
-          char *param_58,void *param_59,char *param_60,void *param_61,char *param_62,void *param_63,
-          char *param_64,void *param_65,char *param_66,void *param_67)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,undefined8 <args_5>,char *<args_6>,undefined8 <args_7>,
+          char *<args_8>,undefined8 <args_9>,char *<args_10>,void *<args_11>,char *<args_12>,
+          void *<args_13>,char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,
+          char *<args_18>,void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,
+          void *<args_23>,char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,
+          char *<args_28>,void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,
+          void *<args_33>,char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,
+          char *<args_38>,void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,
+          void *<args_43>,char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,
+          char *<args_48>,void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,
+          void *<args_53>,char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,
+          char *<args_58>,void *<args_59>,char *<args_60>,void *<args_61>,char *<args_62>,
+          void *param_67)
 
 {
   bool bVar1;
@@ -6295,27 +6433,28 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std
   char *in_stack_00000230;
   void *in_stack_00000238;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Null(param_1,param_8);
+        bVar1 = DLog_Null(context,<args_4>);
         if (bVar1) {
-          bVar1 = DLog_Null(param_1,param_10);
+          bVar1 = DLog_Null(context,<args_6>);
           if (bVar1) {
-            bVar1 = DLog_Null(param_1,param_12);
+            bVar1 = DLog_Null(context,<args_8>);
             if (bVar1) {
               bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                                 param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                                 param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                                 param_62,param_63,param_64,param_65,param_66,param_67,
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                                 <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,
+                                 <args_52>,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,
+                                 <args_58>,<args_59>,<args_60>,<args_61>,<args_62>,param_67,
                                  in_stack_00000220,in_stack_00000228,in_stack_00000230,
                                  in_stack_00000238);
               if (bVar1) {
@@ -6335,31 +6474,31 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,uint param_7,char *param_8,uint param_9,char *param_10,uint param_11,
-          char *param_12,char *param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,uint param_19)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,uint <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -6379,41 +6518,43 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,uns
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,uint param_7,char *param_8,float param_9,char *param_10,uint param_11,
-          char *param_12,float param_13,char *param_14,uint param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
                 bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                                   param_50,param_51,param_52,param_53,param_54,param_55);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                                   <args_47>,<args_48>,<args_49>,<args_50>,<args_51>);
                 if (bVar1) {
                   return true;
                 }
@@ -6432,36 +6573,39 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned_int,char_const_*,flo
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,void *param_9,char *param_10,void *param_11,
-          char *param_12,void *param_13,char *param_14,void *param_15,char *param_16,void *param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59,
-          char *param_60,void *param_61,char *param_62,void *param_63,char *param_64,void *param_65)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,void *<args_5>,char *<args_6>,void *<args_7>,char *<args_8>,
+          void *<args_9>,char *<args_10>,void *<args_11>,char *<args_12>,void *<args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>,char *<args_56>,void *<args_57>,char *<args_58>,
+          void *<args_59>,char *<args_60>,void *<args_61>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                           param_55,param_56,param_57,param_58,param_59,param_60,param_61,param_62,
-                           param_63,param_64,param_65);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>);
         if (bVar1) {
           return true;
         }
@@ -6476,33 +6620,33 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,std::nullp
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,uint param_9,char *param_10,uint param_11,
-          char *param_12,uint param_13,char *param_14,char *param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,uint param_21)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,uint <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt32(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt32(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -6523,43 +6667,45 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned_i
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,uint param_9,char *param_10,float param_11,
-          char *param_12,uint param_13,char *param_14,float param_15,char *param_16,uint param_17,
-          char *param_18,void *param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,float <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,void *<args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                                     param_52,param_53,param_54,param_55,param_56,param_57);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,
+                                     <args_49>,<args_50>,<args_51>,<args_52>,<args_53>);
                   if (bVar1) {
                     return true;
                   }
@@ -6579,35 +6725,36 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned_i
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,uint param_11,
-          char *param_12,uint param_13,char *param_14,uint param_15,char *param_16,char *param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,uint param_23)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          uint <args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Float32(param_1,param_20,param_21);
+                    bVar1 = DLog_Float32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt32(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt32(context,<args_18>,<args_19>);
                       if (bVar1) {
                         return true;
                       }
@@ -6629,46 +6776,48 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,uint param_11,
-          char *param_12,float param_13,char *param_14,uint param_15,char *param_16,float param_17,
-          char *param_18,uint param_19,char *param_20,void *param_21,char *param_22,void *param_23,
-          char *param_24,void *param_25,char *param_26,void *param_27,char *param_28,void *param_29,
-          char *param_30,void *param_31,char *param_32,void *param_33,char *param_34,void *param_35,
-          char *param_36,void *param_37,char *param_38,void *param_39,char *param_40,void *param_41,
-          char *param_42,void *param_43,char *param_44,void *param_45,char *param_46,void *param_47,
-          char *param_48,void *param_49,char *param_50,void *param_51,char *param_52,void *param_53,
-          char *param_54,void *param_55,char *param_56,void *param_57,char *param_58,void *param_59)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,void *<args_17>,char *<args_18>,
+          void *<args_19>,char *<args_20>,void *<args_21>,char *<args_22>,void *<args_23>,
+          char *<args_24>,void *<args_25>,char *<args_26>,void *<args_27>,char *<args_28>,
+          void *<args_29>,char *<args_30>,void *<args_31>,char *<args_32>,void *<args_33>,
+          char *<args_34>,void *<args_35>,char *<args_36>,void *<args_37>,char *<args_38>,
+          void *<args_39>,char *<args_40>,void *<args_41>,char *<args_42>,void *<args_43>,
+          char *<args_44>,void *<args_45>,char *<args_46>,void *<args_47>,char *<args_48>,
+          void *<args_49>,char *<args_50>,void *<args_51>,char *<args_52>,void *<args_53>,
+          char *<args_54>,void *<args_55>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
                     bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                                      (param_1,param_20,param_21,param_22,param_23,param_24,param_25
-                                       ,param_26,param_27,param_28,param_29,param_30,param_31,
-                                       param_32,param_33,param_34,param_35,param_36,param_37,
-                                       param_38,param_39,param_40,param_41,param_42,param_43,
-                                       param_44,param_45,param_46,param_47,param_48,param_49,
-                                       param_50,param_51,param_52,param_53,param_54,param_55,
-                                       param_56,param_57,param_58,param_59);
+                                      (context,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,
+                                       <args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                                       <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                                       <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                                       <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                       <args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                                       <args_51>,<args_52>,<args_53>,<args_54>,<args_55>);
                     if (bVar1) {
                       return true;
                     }
@@ -6689,38 +6838,38 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,uint param_13,char *param_14,uint param_15,char *param_16,uint param_17,
-          char *param_18,char *param_19,char *param_20,float param_21,char *param_22,float param_23,
-          char *param_24,uint param_25)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,uint <args_21>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_Float32(param_1,param_20,param_21);
+                    bVar1 = DLog_Float32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Float32(param_1,param_22,param_23);
+                      bVar1 = DLog_Float32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_UInt32(param_1,param_24,param_25);
+                        bVar1 = DLog_UInt32(context,<args_20>,<args_21>);
                         if (bVar1) {
                           return true;
                         }
@@ -6743,26 +6892,27 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,ulong64 param_9,char *param_10,uint param_11,
-          char *param_12,char *param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,float param_23,
-          char *param_24,uint param_25,char *param_26,uint param_27,char *param_28,uint param_29,
-          char *param_30,char *param_31,char *param_32,float param_33,char *param_34,float param_35,
-          char *param_36,uint param_37)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,uint <args_7>,char *<args_8>
+          ,char *<args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,uint <args_23>,
+          char *<args_24>,uint <args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,float <args_31>,char *<args_32>,uint <args_33>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>);
       if (bVar1) {
         return true;
       }
@@ -6776,23 +6926,25 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,unsigned__
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,ulong64 param_7,char *param_8,uint param_9,char *param_10,char *param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,uint param_23,
-          char *param_24,uint param_25,char *param_26,uint param_27,char *param_28,char *param_29,
-          char *param_30,float param_31,char *param_32,float param_33,char *param_34,uint param_35)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,char *<args_7>,char *<args_8>
+          ,float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,uint <args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,float <args_27>,char *<args_28>,
+          float <args_29>,char *<args_30>,uint <args_31>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>);
     if (bVar1) {
       return true;
     }
@@ -6805,47 +6957,48 @@ DLog_Columns<float,char_const_*,float,char_const_*,unsigned___int64,char_const_*
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,ulong64 param_5,
-          char *param_6,uint param_7,char *param_8,char *param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,uint param_21,char *param_22,uint param_23,
-          char *param_24,uint param_25,char *param_26,char *param_27,char *param_28,float param_29,
-          char *param_30,float param_31,char *param_32,uint param_33)
+          (DLogContext *context,char *name,float value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,uint <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,
+          char *<args_8>,float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,
+          float <args_13>,char *<args_14>,float <args_15>,char *<args_16>,uint <args_17>,
+          char *<args_18>,uint <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,
+          char *<args_23>,char *<args_24>,float <args_25>,char *<args_26>,float <args_27>,
+          char *<args_28>,uint <args_29>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt32(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt32(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_UInt32(param_1,param_24,param_25);
+                        bVar1 = DLog_UInt32(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_String(param_1,param_26,param_27,false);
+                          bVar1 = DLog_String(context,<args_22>,<args_23>,false);
                           if (bVar1) {
-                            bVar1 = DLog_Float32(param_1,param_28,param_29);
+                            bVar1 = DLog_Float32(context,<args_24>,<args_25>);
                             if (bVar1) {
-                              bVar1 = DLog_Float32(param_1,param_30,param_31);
+                              bVar1 = DLog_Float32(context,<args_26>,<args_27>);
                               if (bVar1) {
-                                bVar1 = DLog_UInt32(param_1,param_32,param_33);
+                                bVar1 = DLog_UInt32(context,<args_28>,<args_29>);
                                 if (bVar1) {
                                   return true;
                                 }
@@ -6872,40 +7025,40 @@ DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,uint param_15,char *param_16,uint param_17,
-          char *param_18,uint param_19,char *param_20,char *param_21,char *param_22,float param_23,
-          char *param_24,float param_25,char *param_26,uint param_27)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,uint <args_23>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_Float32(param_1,param_22,param_23);
+                      bVar1 = DLog_Float32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_Float32(param_1,param_24,param_25);
+                        bVar1 = DLog_Float32(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_UInt32(param_1,param_26,param_27);
+                          bVar1 = DLog_UInt32(context,<args_22>,<args_23>);
                           if (bVar1) {
                             return true;
                           }
@@ -6929,29 +7082,30 @@ DLog_Columns<char_*,char_const_*,float,char_const_*,float,char_const_*,float,cha
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,ulong64 param_11,
-          char *param_12,uint param_13,char *param_14,char *param_15,char *param_16,float param_17,
-          char *param_18,float param_19,char *param_20,float param_21,char *param_22,float param_23,
-          char *param_24,float param_25,char *param_26,uint param_27,char *param_28,uint param_29,
-          char *param_30,uint param_31,char *param_32,char *param_33,char *param_34,float param_35,
-          char *param_36,float param_37,char *param_38,uint param_39)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,uint <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,
+          float <args_13>,char *<args_14>,float <args_15>,char *<args_16>,float <args_17>,
+          char *<args_18>,float <args_19>,char *<args_20>,float <args_21>,char *<args_22>,
+          uint <args_23>,char *<args_24>,uint <args_25>,char *<args_26>,uint <args_27>,
+          char *<args_28>,char *<args_29>,char *<args_30>,float <args_31>,char *<args_32>,
+          float <args_33>,char *<args_34>,uint <args_35>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>);
         if (bVar1) {
           return true;
         }
@@ -6966,19 +7120,19 @@ DLog_Columns<char_*,char_const_*,float,char_const_*,float,char_const_*,float,cha
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,uint param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -6993,45 +7147,45 @@ DLog_Columns<char_const_*,char_const_*,float,char_const_*,float,char_const_*,uns
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,uint param_5,
-          char *param_6,char *param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,float param_17,
-          char *param_18,uint param_19,char *param_20,uint param_21,char *param_22,uint param_23,
-          char *param_24,char *param_25,char *param_26,float param_27,char *param_28,float param_29,
-          char *param_30,uint param_31)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uint <args_1>,char *<args_2>
+          ,char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>
+          ,float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,char *<args_21>,char *<args_22>,float <args_23>,
+          char *<args_24>,float <args_25>,char *<args_26>,uint <args_27>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt32(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt32(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
-                          bVar1 = DLog_Float32(param_1,param_26,param_27);
+                          bVar1 = DLog_Float32(context,<args_22>,<args_23>);
                           if (bVar1) {
-                            bVar1 = DLog_Float32(param_1,param_28,param_29);
+                            bVar1 = DLog_Float32(context,<args_24>,<args_25>);
                             if (bVar1) {
-                              bVar1 = DLog_UInt32(param_1,param_30,param_31);
+                              bVar1 = DLog_UInt32(context,<args_26>,<args_27>);
                               if (bVar1) {
                                 return true;
                               }
@@ -7062,17 +7216,17 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-SourceBufferInfo * __cdecl Scr_GetNextSourceBufData(scrContext_t *param_1,uint param_2)
+SourceBufferInfo * __cdecl Scr_GetNextSourceBufData(scrContext_t *scrContext,uint bufferIndex)
 
 {
   uint uVar1;
   SourceBufferInfo *pSVar2;
   uint uVar3;
   
-  uVar1 = (param_1->m_parserPub).sourceBufferLookupLen;
-  uVar3 = param_2 + 1;
+  uVar1 = (scrContext->m_parserPub).sourceBufferLookupLen;
+  uVar3 = bufferIndex + 1;
   if (uVar3 < uVar1) {
-    pSVar2 = (param_1->m_parserPub).sourceBufferLookup;
+    pSVar2 = (scrContext->m_parserPub).sourceBufferLookup;
     do {
       if (pSVar2[uVar3].gshFile == false) {
         return pSVar2 + uVar3;
@@ -7088,23 +7242,23 @@ SourceBufferInfo * __cdecl Scr_GetNextSourceBufData(scrContext_t *param_1,uint p
 
 bool __cdecl
 DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,undefined8 param_4,char *param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined8 param_39,undefined4 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined4 param_44,undefined8 param_45,
-          undefined4 param_46,undefined8 param_47,undefined4 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined4 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined4 param_56,undefined8 param_57,
-          undefined4 param_58,undefined8 param_59,undefined4 param_60,undefined8 param_61,
-          undefined4 param_62,undefined8 param_63,undefined4 param_64,undefined8 param_65,
-          undefined4 param_66)
+          (DLogContext *context,char *name,char *<args_0>,undefined8 param_4,char *<args_2>,
+          undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined4 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined4 <args_41>,undefined8 <args_42>,
+          undefined4 <args_43>,undefined8 <args_44>,undefined4 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined4 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined4 <args_53>,undefined8 <args_54>,
+          undefined4 <args_55>,undefined8 <args_56>,undefined4 <args_57>,undefined8 <args_58>,
+          undefined4 <args_59>,undefined8 <args_60>,undefined4 <args_61>,undefined8 <args_62>,
+          undefined4 <args_63>)
 
 {
   bool bVar1;
@@ -7116,26 +7270,27 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Null(param_1,param_3), bVar1)) &&
-        (bVar1 = DLog_Null(param_1,param_5), bVar1)) &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Null(context,<args_0>), bVar1)) &&
+        (bVar1 = DLog_Null(context,<args_2>), bVar1)) &&
        (bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned___int64,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,unsigned_int>
-                          (param_1,param_7,param_8,param_9,param_10,param_11,param_12,param_13,
-                           param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                           param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                           param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                           param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                           param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                           param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                           param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>,<args_62>,<args_63>,in_stack_00000218,
                            in_stack_00000220,in_stack_00000228,in_stack_00000230,in_stack_00000238),
        bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -7145,23 +7300,23 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,char *param_3,undefined8 param_4,char *param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined8 param_16,undefined8 param_17,
-          undefined8 param_18,undefined8 param_19,undefined8 param_20,undefined8 param_21,
-          undefined4 param_22,undefined8 param_23,undefined4 param_24,undefined8 param_25,
-          undefined4 param_26,undefined8 param_27,undefined4 param_28,undefined8 param_29,
-          undefined4 param_30,undefined8 param_31,undefined4 param_32,undefined8 param_33,
-          undefined4 param_34,undefined8 param_35,undefined4 param_36,undefined8 param_37,
-          undefined4 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,char *<args_0>,undefined8 param_4,char *<args_2>,
+          undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined4 <args_19>,undefined8 <args_20>,undefined4 <args_21>,undefined8 <args_22>,
+          undefined4 <args_23>,undefined8 <args_24>,undefined4 <args_25>,undefined8 <args_26>,
+          undefined4 <args_27>,undefined8 <args_28>,undefined4 <args_29>,undefined8 <args_30>,
+          undefined4 <args_31>,undefined8 <args_32>,undefined4 <args_33>,undefined8 <args_34>,
+          undefined4 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -7173,26 +7328,27 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Null(param_1,param_3), bVar1)) &&
-        (bVar1 = DLog_Null(param_1,param_5), bVar1)) &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Null(context,<args_0>), bVar1)) &&
+        (bVar1 = DLog_Null(context,<args_2>), bVar1)) &&
        (bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_7,param_8,param_9,param_10,param_11,param_12,param_13,
-                           param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                           param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                           param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                           param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                           param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                           param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                           param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>,<args_62>,<args_63>,in_stack_00000218,
                            in_stack_00000220,in_stack_00000228,in_stack_00000230,in_stack_00000238),
        bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -7202,23 +7358,23 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,char *param_3,undefined8 param_4,char *param_5,
-          undefined8 param_6,undefined8 param_7,undefined8 param_8,undefined8 param_9,
-          undefined8 param_10,undefined8 param_11,undefined8 param_12,undefined8 param_13,
-          undefined8 param_14,undefined8 param_15,undefined4 param_16,undefined8 param_17,
-          undefined4 param_18,undefined8 param_19,undefined4 param_20,undefined8 param_21,
-          undefined8 param_22,undefined8 param_23,undefined8 param_24,undefined8 param_25,
-          undefined8 param_26,undefined8 param_27,undefined8 param_28,undefined8 param_29,
-          undefined8 param_30,undefined8 param_31,undefined8 param_32,undefined8 param_33,
-          undefined8 param_34,undefined8 param_35,undefined8 param_36,undefined8 param_37,
-          undefined8 param_38,undefined8 param_39,undefined8 param_40,undefined8 param_41,
-          undefined8 param_42,undefined8 param_43,undefined8 param_44,undefined8 param_45,
-          undefined8 param_46,undefined8 param_47,undefined8 param_48,undefined8 param_49,
-          undefined8 param_50,undefined8 param_51,undefined8 param_52,undefined8 param_53,
-          undefined8 param_54,undefined8 param_55,undefined8 param_56,undefined8 param_57,
-          undefined8 param_58,undefined8 param_59,undefined8 param_60,undefined8 param_61,
-          undefined8 param_62,undefined8 param_63,undefined8 param_64,undefined8 param_65,
-          undefined8 param_66)
+          (DLogContext *context,char *name,char *<args_0>,undefined8 param_4,char *<args_2>,
+          undefined8 <args_3>,undefined8 <args_4>,undefined8 <args_5>,undefined8 <args_6>,
+          undefined8 <args_7>,undefined8 <args_8>,undefined8 <args_9>,undefined8 <args_10>,
+          undefined8 <args_11>,undefined8 <args_12>,undefined4 <args_13>,undefined8 <args_14>,
+          undefined4 <args_15>,undefined8 <args_16>,undefined4 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -7230,26 +7386,27 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Null(param_1,param_3), bVar1)) &&
-        (bVar1 = DLog_Null(param_1,param_5), bVar1)) &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Null(context,<args_0>), bVar1)) &&
+        (bVar1 = DLog_Null(context,<args_2>), bVar1)) &&
        (bVar1 = DLog_Columns<std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_7,param_8,param_9,param_10,param_11,param_12,param_13,
-                           param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                           param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                           param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                           param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                           param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                           param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                           param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>,<args_62>,<args_63>,in_stack_00000218,
                            in_stack_00000220,in_stack_00000228,in_stack_00000230,in_stack_00000238),
        bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -7259,22 +7416,23 @@ DLog_Event<char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,float,char_const_*,float,char_const_*,int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-          (DLogContext *param_1,char *param_2,char *param_3,float param_4,char *param_5,
-          float param_6,undefined8 param_7,undefined4 param_8,undefined8 param_9,undefined4 param_10
-          ,undefined8 param_11,undefined4 param_12,undefined8 param_13,undefined4 param_14,
-          undefined8 param_15,undefined8 param_16,undefined8 param_17,undefined8 param_18,
-          undefined8 param_19,undefined8 param_20,undefined8 param_21,undefined8 param_22,
-          undefined8 param_23,undefined8 param_24,undefined8 param_25,undefined8 param_26,
-          undefined8 param_27,undefined8 param_28,undefined8 param_29,undefined8 param_30,
-          undefined8 param_31,undefined8 param_32,undefined8 param_33,undefined8 param_34,
-          undefined8 param_35,undefined8 param_36,undefined8 param_37,undefined8 param_38,
-          undefined8 param_39,undefined8 param_40,undefined8 param_41,undefined8 param_42,
-          undefined8 param_43,undefined8 param_44,undefined8 param_45,undefined8 param_46,
-          undefined8 param_47,undefined8 param_48,undefined8 param_49,undefined8 param_50,
-          undefined8 param_51,undefined8 param_52,undefined8 param_53,undefined8 param_54,
-          undefined8 param_55,undefined8 param_56,undefined8 param_57,undefined8 param_58,
-          undefined8 param_59,undefined8 param_60,undefined8 param_61,undefined8 param_62,
-          undefined8 param_63,undefined8 param_64,undefined8 param_65,undefined8 param_66)
+          (DLogContext *context,char *name,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,undefined8 <args_4>,undefined4 <args_5>,undefined8 <args_6>,
+          undefined4 <args_7>,undefined8 <args_8>,undefined4 <args_9>,undefined8 <args_10>,
+          undefined4 <args_11>,undefined8 <args_12>,undefined8 <args_13>,undefined8 <args_14>,
+          undefined8 <args_15>,undefined8 <args_16>,undefined8 <args_17>,undefined8 <args_18>,
+          undefined8 <args_19>,undefined8 <args_20>,undefined8 <args_21>,undefined8 <args_22>,
+          undefined8 <args_23>,undefined8 <args_24>,undefined8 <args_25>,undefined8 <args_26>,
+          undefined8 <args_27>,undefined8 <args_28>,undefined8 <args_29>,undefined8 <args_30>,
+          undefined8 <args_31>,undefined8 <args_32>,undefined8 <args_33>,undefined8 <args_34>,
+          undefined8 <args_35>,undefined8 <args_36>,undefined8 <args_37>,undefined8 <args_38>,
+          undefined8 <args_39>,undefined8 <args_40>,undefined8 <args_41>,undefined8 <args_42>,
+          undefined8 <args_43>,undefined8 <args_44>,undefined8 <args_45>,undefined8 <args_46>,
+          undefined8 <args_47>,undefined8 <args_48>,undefined8 <args_49>,undefined8 <args_50>,
+          undefined8 <args_51>,undefined8 <args_52>,undefined8 <args_53>,undefined8 <args_54>,
+          undefined8 <args_55>,undefined8 <args_56>,undefined8 <args_57>,undefined8 <args_58>,
+          undefined8 <args_59>,undefined8 <args_60>,undefined8 <args_61>,undefined8 <args_62>,
+          undefined8 <args_63>)
 
 {
   bool bVar1;
@@ -7286,26 +7444,27 @@ DLog_Event<char_const_*,float,char_const_*,float,char_const_*,int,char_const_*,f
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Float32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Float32(param_1,param_5,param_6), bVar1)) &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Float32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Float32(context,<args_2>,<args_3>), bVar1)) &&
        (bVar1 = DLog_Columns<int,char_const_*,float,char_const_*,float,char_const_*,unsigned_int,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t,char_const_*,std::nullptr_t>
-                          (param_1,param_7,param_8,param_9,param_10,param_11,param_12,param_13,
-                           param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                           param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                           param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                           param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                           param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                           param_54,param_55,param_56,param_57,param_58,param_59,param_60,param_61,
-                           param_62,param_63,param_64,param_65,param_66,in_stack_00000218,
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>,
+                           <args_60>,<args_61>,<args_62>,<args_63>,in_stack_00000218,
                            in_stack_00000220,in_stack_00000228,in_stack_00000230,in_stack_00000238),
        bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -7322,8 +7481,8 @@ DLog_Event<char_const_*,float,char_const_*,float,char_const_*,int,char_const_*,f
 
 char * __cdecl
 Scr_GetOpcodePosOfType
-          (scrContext_t *param_1,uint param_2,uint param_3,uint param_4,Scr_SourceType_t param_5,
-          uint *param_6)
+          (scrContext_t *scrContext,uint bufferIndex,uint startSourcePos,uint endSourcePos,
+          Scr_SourceType_t type,uint *sourcePos)
 
 {
   SourceLookup SVar1;
@@ -7339,24 +7498,24 @@ Scr_GetOpcodePosOfType
   SourceBufferInfo *pSVar11;
   uint uVar12;
   
-  uVar5 = (ulonglong)param_2;
-  if (param_5 == SOURCE_TYPE_NONE) {
+  uVar5 = (ulonglong)bufferIndex;
+  if (type == SOURCE_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"( type )","%s");
   }
-  pSVar2 = (param_1->m_parserPub).sourceBufferLookup;
+  pSVar2 = (scrContext->m_parserPub).sourceBufferLookup;
   do {
-    param_2 = param_2 + 1;
-    if ((param_1->m_parserPub).sourceBufferLookupLen <= param_2) {
+    bufferIndex = bufferIndex + 1;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen <= bufferIndex) {
       pSVar11 = (SourceBufferInfo *)0x0;
       goto LAB_1415647da;
     }
-  } while (pSVar2[param_2].gshFile != false);
-  pSVar11 = pSVar2 + param_2;
+  } while (pSVar2[bufferIndex].gshFile != false);
+  pSVar11 = pSVar2 + bufferIndex;
 LAB_1415647da:
   if (pSVar2[uVar5].codePos == (char *)0x0) {
-    *param_6 = 0;
+    *sourcePos = 0;
     return (char *)0x0;
   }
   pcVar6 = (char *)0x0;
@@ -7368,14 +7527,14 @@ LAB_1415647da:
     pcVar4 = pSVar11->codePos;
   }
   uVar8 = 0;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
     do {
-      pOVar3 = (param_1->m_parserGlob).opcodeLookup;
+      pOVar3 = (scrContext->m_parserGlob).opcodeLookup;
       if (pOVar3[uVar8].codePosI == 0) {
         pcVar10 = (char *)0x0;
       }
       else {
-        pcVar10 = (char *)((longlong)pOVar3[uVar8].codePosI + param_1->m_parserBasePointer);
+        pcVar10 = (char *)((longlong)pOVar3[uVar8].codePosI + scrContext->m_parserBasePointer);
       }
       if (pSVar2[uVar5].codePos <= pcVar10) {
         if (pcVar4 + -1 < pcVar10) {
@@ -7389,10 +7548,11 @@ LAB_1415647da:
           iVar9 = 0;
           if (pOVar3[uVar8].sourcePosCount != 0) {
             do {
-              SVar1 = (param_1->m_parserGlob).sourcePosLookup[iVar9 + pOVar3[uVar8].sourcePosIndex];
+              SVar1 = (scrContext->m_parserGlob).sourcePosLookup
+                      [iVar9 + pOVar3[uVar8].sourcePosIndex];
               uVar7 = (uint)SVar1 & 0xffffff;
-              if ((((param_3 <= uVar7) && (uVar7 < param_4)) &&
-                  ((param_5 & SVar1.type) != SOURCE_TYPE_NONE)) &&
+              if ((((startSourcePos <= uVar7) && (uVar7 < endSourcePos)) &&
+                  ((type & SVar1.type) != SOURCE_TYPE_NONE)) &&
                  ((pcVar6 == (char *)0x0 || (pcVar10 < pcVar6)))) {
                 pcVar6 = pcVar10;
                 uVar12 = uVar7;
@@ -7404,9 +7564,9 @@ LAB_1415647da:
       }
       uVar7 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < (param_1->m_parserGlob).opcodeLookupLen);
+    } while (uVar7 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
-  *param_6 = uVar12;
+  *sourcePos = uVar12;
   return pcVar6;
 }
 
@@ -7422,8 +7582,8 @@ LAB_1415647da:
 
 char * __cdecl
 Scr_GetClosestOpcodePosOfType
-          (scrContext_t *param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          Scr_SourceType_t param_6,uint param_7)
+          (scrContext_t *scrContext,uint bufferIndex,uint sourcePos,uint startSourcePos,
+          uint endSourcePos,Scr_SourceType_t type,uint cumulOffset)
 
 {
   ushort uVar1;
@@ -7446,21 +7606,21 @@ Scr_GetClosestOpcodePosOfType
   uint local_res10;
   ulonglong local_68;
   
-  uVar13 = (ulonglong)param_2;
-  if (param_6 == SOURCE_TYPE_NONE) {
+  uVar13 = (ulonglong)bufferIndex;
+  if (type == SOURCE_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"( type )","%s");
   }
-  pSVar5 = (param_1->m_parserPub).sourceBufferLookup;
+  pSVar5 = (scrContext->m_parserPub).sourceBufferLookup;
   do {
-    param_2 = param_2 + 1;
-    if ((param_1->m_parserPub).sourceBufferLookupLen <= param_2) {
+    bufferIndex = bufferIndex + 1;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen <= bufferIndex) {
       pSVar16 = (SourceBufferInfo *)0x0;
       goto LAB_1415637f8;
     }
-  } while (pSVar5[param_2].gshFile != false);
-  pSVar16 = pSVar5 + param_2;
+  } while (pSVar5[bufferIndex].gshFile != false);
+  pSVar16 = pSVar5 + bufferIndex;
 LAB_1415637f8:
   pcVar6 = pSVar5[uVar13].codePos;
   if (pcVar6 == (char *)0x0) {
@@ -7474,12 +7634,12 @@ LAB_1415637f8:
   else {
     pcVar11 = pSVar16->codePos;
   }
-  uVar2 = (param_1->m_parserGlob).opcodeLookupLen;
+  uVar2 = (scrContext->m_parserGlob).opcodeLookupLen;
   iVar15 = 0;
   if ((int)uVar2 < 1) {
     return (char *)0x0;
   }
-  pOVar7 = (param_1->m_parserGlob).opcodeLookup;
+  pOVar7 = (scrContext->m_parserGlob).opcodeLookup;
   uVar12 = uVar2;
   do {
     uVar10 = (int)(uVar12 + iVar15) / 2;
@@ -7492,7 +7652,7 @@ LAB_14156389b:
       uVar10 = uVar12;
     }
     else {
-      pcVar14 = (char *)((longlong)iVar3 + param_1->m_parserBasePointer);
+      pcVar14 = (char *)((longlong)iVar3 + scrContext->m_parserBasePointer);
       if (pcVar14 <= pcVar11 + -1) goto LAB_14156389b;
     }
     uVar12 = uVar10;
@@ -7506,7 +7666,7 @@ LAB_14156389b:
       pcVar14 = (char *)0x0;
     }
     else {
-      pcVar14 = (char *)((longlong)iVar15 + param_1->m_parserBasePointer);
+      pcVar14 = (char *)((longlong)iVar15 + scrContext->m_parserBasePointer);
     }
     uVar10 = local_res10 - 1;
     if (pcVar14 < pcVar6) break;
@@ -7516,14 +7676,14 @@ LAB_14156389b:
   pcVar14 = (char *)0x0;
   if (local_res10 < uVar2) {
     do {
-      pOVar8 = (param_1->m_parserGlob).opcodeLookup;
+      pOVar8 = (scrContext->m_parserGlob).opcodeLookup;
       pOVar7 = pOVar8 + local_res10;
       iVar15 = pOVar8[local_res10].codePosI;
       if (iVar15 == 0) {
         pcVar14 = (char *)0x0;
       }
       else {
-        pcVar14 = (char *)((longlong)iVar15 + param_1->m_parserBasePointer);
+        pcVar14 = (char *)((longlong)iVar15 + scrContext->m_parserBasePointer);
       }
       if (pcVar14 < pcVar6) {
                     /* WARNING: Subroutine does not return */
@@ -7542,22 +7702,22 @@ LAB_14156389b:
       iVar15 = 0;
       uVar2 = pOVar7->sourcePosIndex;
       if (uVar1 != 0) {
-        pSVar9 = (param_1->m_parserGlob).sourcePosLookup;
+        pSVar9 = (scrContext->m_parserGlob).sourcePosLookup;
         do {
           SVar4 = pSVar9[iVar15 + uVar2];
           uVar12 = (uint)SVar4 & 0xffffff;
-          if ((((param_4 <= uVar12) && (uVar12 < param_5)) &&
-              ((param_6 & SVar4.type) != SOURCE_TYPE_NONE)) &&
-             ((pOVar7->cumulOffset == param_7 && (uVar12 - param_3 < local_68)))) {
-            local_68 = (ulonglong)(uVar12 - param_3);
-            local_res8 = OpcodeLookup::GetCodePos(pOVar7,param_1);
+          if ((((startSourcePos <= uVar12) && (uVar12 < endSourcePos)) &&
+              ((type & SVar4.type) != SOURCE_TYPE_NONE)) &&
+             ((pOVar7->cumulOffset == cumulOffset && (uVar12 - sourcePos < local_68)))) {
+            local_68 = (ulonglong)(uVar12 - sourcePos);
+            local_res8 = OpcodeLookup::GetCodePos(pOVar7,scrContext);
           }
           iVar15 = iVar15 + 1;
         } while (iVar15 < (int)(uint)uVar1);
       }
       local_res10 = local_res10 + 1;
       pcVar14 = local_res8;
-    } while (local_res10 < (param_1->m_parserGlob).opcodeLookupLen);
+    } while (local_res10 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
   return pcVar14;
 }
@@ -7574,7 +7734,7 @@ LAB_14156389b:
 
 uint __cdecl
 Scr_GetClosestSourcePosOfType
-          (scrContext_t *param_1,uint param_2,uint param_3,Scr_SourceType_t param_4)
+          (scrContext_t *scrContext,uint bufferIndex,uint sourcePos,Scr_SourceType_t type)
 
 {
   ushort uVar1;
@@ -7592,16 +7752,16 @@ Scr_GetClosestSourcePosOfType
   uint local_res10;
   
   uVar10 = 0;
-  pSVar3 = (param_1->m_parserPub).sourceBufferLookup;
-  uVar11 = (ulonglong)param_2;
+  pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
+  uVar11 = (ulonglong)bufferIndex;
   do {
-    param_2 = param_2 + 1;
-    if ((param_1->m_parserPub).sourceBufferLookupLen <= param_2) {
+    bufferIndex = bufferIndex + 1;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen <= bufferIndex) {
       pSVar12 = (SourceBufferInfo *)0x0;
       goto LAB_141563bb7;
     }
-  } while (pSVar3[param_2].gshFile != false);
-  pSVar12 = pSVar3 + param_2;
+  } while (pSVar3[bufferIndex].gshFile != false);
+  pSVar12 = pSVar3 + bufferIndex;
 LAB_141563bb7:
   pcVar4 = pSVar3[uVar11].codePos;
   if (pcVar4 == (char *)0x0) {
@@ -7615,15 +7775,15 @@ LAB_141563bb7:
   }
   uVar11 = 0;
   local_res10 = 0;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
     do {
-      pOVar5 = (param_1->m_parserGlob).opcodeLookup;
+      pOVar5 = (scrContext->m_parserGlob).opcodeLookup;
       uVar1 = pOVar5[uVar11].sourcePosCount;
       pOVar5 = pOVar5 + uVar11;
       iVar9 = 0;
       if (uVar1 != 0) {
         do {
-          pcVar8 = OpcodeLookup::GetCodePos(pOVar5,param_1);
+          pcVar8 = OpcodeLookup::GetCodePos(pOVar5,scrContext);
           if (pcVar4 <= pcVar8) {
             if (pcVar7 + -1 < pcVar8) {
               if (pSVar12 == (SourceBufferInfo *)0x0) {
@@ -7633,9 +7793,9 @@ LAB_141563bb7:
               }
             }
             else {
-              SVar2 = (param_1->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + iVar9];
-              if (((((uint)SVar2 >> 0x18 & (uint)param_4) == (uint)param_4) &&
-                  (uVar6 = (uint)SVar2 & 0xffffff, uVar10 <= uVar6)) && (uVar6 <= param_3)) {
+              SVar2 = (scrContext->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + iVar9];
+              if (((((uint)SVar2 >> 0x18 & (uint)type) == (uint)type) &&
+                  (uVar6 = (uint)SVar2 & 0xffffff, uVar10 <= uVar6)) && (uVar6 <= sourcePos)) {
                 uVar10 = uVar6;
               }
             }
@@ -7646,7 +7806,7 @@ LAB_141563bb7:
       }
       local_res10 = (int)uVar11 + 1;
       uVar11 = (ulonglong)local_res10;
-    } while (local_res10 < (param_1->m_parserGlob).opcodeLookupLen);
+    } while (local_res10 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
   return uVar10;
 }
@@ -7661,7 +7821,7 @@ LAB_141563bb7:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-OpcodeLookup * __cdecl Scr_GetPrevSourcePosOpcodeLookup(scrContext_t *param_1,char *param_2)
+OpcodeLookup * __cdecl Scr_GetPrevSourcePosOpcodeLookup(scrContext_t *scrContext,char *codePos)
 
 {
   uint uVar1;
@@ -7671,29 +7831,30 @@ OpcodeLookup * __cdecl Scr_GetPrevSourcePosOpcodeLookup(scrContext_t *param_1,ch
   uint uVar5;
   uint uVar6;
   
-  iVar3 = Scr_IsInOpcodeMemory(param_1,param_2);
+  iVar3 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x322,
                        ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
   }
-  if ((param_1->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
+  if ((scrContext->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x323,
                        ASSERT_TYPE_ASSERT,"( pScrParserGlob->opcodeLookup )","%s");
   }
-  uVar1 = (param_1->m_parserGlob).opcodeLookupLen;
+  uVar1 = (scrContext->m_parserGlob).opcodeLookupLen;
   uVar4 = 0;
-  pOVar2 = (param_1->m_parserGlob).opcodeLookup;
+  pOVar2 = (scrContext->m_parserGlob).opcodeLookup;
   uVar6 = uVar1 - 1;
   do {
     uVar5 = uVar6 + (int)uVar4 >> 1;
     if ((pOVar2[uVar5].codePosI == 0) ||
-       ((char *)((longlong)pOVar2[uVar5].codePosI + param_1->m_parserBasePointer) <= param_2)) {
+       ((char *)((longlong)pOVar2[uVar5].codePosI + scrContext->m_parserBasePointer) <= codePos)) {
       uVar4 = (ulonglong)(uVar5 + 1);
       if ((uVar5 + 1 == uVar1) ||
          ((pOVar2[uVar4].codePosI != 0 &&
-          (param_2 < (char *)((longlong)pOVar2[uVar4].codePosI + param_1->m_parserBasePointer))))) {
+          (codePos < (char *)((longlong)pOVar2[uVar4].codePosI + scrContext->m_parserBasePointer))))
+         ) {
         return pOVar2 + uVar5;
       }
     }
@@ -7718,68 +7879,68 @@ OpcodeLookup * __cdecl Scr_GetPrevSourcePosOpcodeLookup(scrContext_t *param_1,ch
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FixLocalVariables(scrContext_t *param_1,VariableStackBuffer *param_2)
+void __cdecl Scr_FixLocalVariables(scrContext_t *scrContext,VariableStackBuffer *stackValue)
 
 {
   ushort uVar1;
   ushort uVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  char *pcVar6;
-  OpcodeLookup *pOVar7;
+  uint localId;
+  char *pcVar5;
+  OpcodeLookup *pOVar6;
+  ushort *puVar7;
   ushort *puVar8;
-  ushort *puVar9;
   VariableValue local_28;
   
-  if (param_2 == (VariableStackBuffer *)0x0) {
+  if (stackValue == (VariableStackBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x36b,
                        ASSERT_TYPE_ASSERT,"( stackValue )","%s");
   }
-  uVar5 = param_2->localId;
+  localId = stackValue->localId;
   do {
-    if (uVar5 == 0) {
+    if (localId == 0) {
       return;
     }
-    pcVar6 = Scr_GetThreadPos(param_1,uVar5);
-    if (pcVar6 == &g_EndPos) {
+    pcVar5 = Scr_GetThreadPos(scrContext,localId);
+    if (pcVar5 == &g_EndPos) {
 LAB_141563691:
       uVar3 = 0;
     }
     else {
-      pOVar7 = Scr_GetPrevSourcePosOpcodeLookup(param_1,pcVar6 + -1);
-      if ((pOVar7->localVarsI == 0) ||
-         (puVar9 = (ushort *)((longlong)pOVar7->localVarsI + param_1->m_parserBasePointer),
-         puVar9 == (ushort *)0x0)) goto LAB_141563691;
-      uVar1 = *puVar9;
+      pOVar6 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,pcVar5 + -1);
+      if ((pOVar6->localVarsI == 0) ||
+         (puVar8 = (ushort *)((longlong)pOVar6->localVarsI + scrContext->m_parserBasePointer),
+         puVar8 == (ushort *)0x0)) goto LAB_141563691;
+      uVar1 = *puVar8;
       uVar2 = 0;
-      puVar8 = puVar9;
+      puVar7 = puVar8;
       if (uVar1 != 0) {
         do {
-          uVar3 = FindVariable(param_1,uVar5,(uint)uVar1);
+          uVar3 = FindVariable(scrContext,localId,(uint)uVar1);
           if (uVar3 == 0) {
-            GetNewVariable(param_1,uVar5,(uint)uVar1);
+            GetNewVariable(scrContext,localId,(uint)uVar1);
           }
           else {
-            Scr_EvalVariable_Out(param_1,uVar3,&local_28);
-            RemoveVariable(param_1,uVar5,(uint)uVar1);
-            uVar3 = GetNewVariable(param_1,uVar5,(uint)uVar1);
-            SetNewVariableValue(param_1,uVar3,&local_28);
+            Scr_EvalVariable_Out(scrContext,uVar3,&local_28);
+            RemoveVariable(scrContext,localId,(uint)uVar1);
+            uVar3 = GetNewVariable(scrContext,localId,(uint)uVar1);
+            SetNewVariableValue(scrContext,uVar3,&local_28);
           }
-          uVar1 = puVar8[1];
-          puVar8 = puVar8 + 1;
+          uVar1 = puVar7[1];
+          puVar7 = puVar7 + 1;
         } while (uVar1 != 0);
-        uVar2 = *puVar9;
+        uVar2 = *puVar8;
       }
       uVar3 = (uint)uVar2;
     }
-    uVar4 = FindLastSibling(param_1,uVar5);
-    while ((uVar4 != 0 && (uVar4 = GetSiblingName(param_1,uVar4), uVar4 != uVar3))) {
-      RemoveVariable(param_1,uVar5,uVar4);
-      uVar4 = FindLastSibling(param_1,uVar5);
+    uVar4 = FindLastSibling(scrContext,localId);
+    while ((uVar4 != 0 && (uVar4 = GetSiblingName(scrContext,uVar4), uVar4 != uVar3))) {
+      RemoveVariable(scrContext,localId,uVar4);
+      uVar4 = FindLastSibling(scrContext,localId);
     }
-    uVar5 = GetSafeParentLocalId(param_1,uVar5);
+    localId = GetSafeParentLocalId(scrContext,localId);
   } while( true );
 }
 
@@ -7793,7 +7954,7 @@ LAB_141563691:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GetNewCodeOffset(scrContext_t *param_1,int param_2)
+int __cdecl Scr_GetNewCodeOffset(scrContext_t *scrContext,int offset)
 
 {
   int iVar1;
@@ -7802,23 +7963,23 @@ int __cdecl Scr_GetNewCodeOffset(scrContext_t *param_1,int param_2)
   int iVar4;
   int iVar5;
   
-  if ((param_1->m_parserPub).codeOffsetMap == (CodeOffsetMap *)0x0) {
+  if ((scrContext->m_parserPub).codeOffsetMap == (CodeOffsetMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"( pScrParserPub->codeOffsetMap )","%s");
   }
   iVar5 = 0;
-  iVar4 = (param_1->m_parserPub).codeOffsetMapLen - 1;
+  iVar4 = (scrContext->m_parserPub).codeOffsetMapLen - 1;
   if (-1 < iVar4) {
-    pCVar2 = (param_1->m_parserPub).codeOffsetMap;
+    pCVar2 = (scrContext->m_parserPub).codeOffsetMap;
     do {
       iVar3 = (iVar4 + iVar5) / 2;
       iVar1 = pCVar2[iVar3].codeOffset;
-      if (param_2 < iVar1) {
+      if (offset < iVar1) {
         iVar4 = iVar3 + -1;
       }
       else {
-        if (param_2 == iVar1) {
+        if (offset == iVar1) {
           return pCVar2[iVar3].newCodeOffest;
         }
         iVar5 = iVar3 + 1;
@@ -7838,29 +7999,29 @@ int __cdecl Scr_GetNewCodeOffset(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-SourceBufferInfo * __cdecl Scr_GetSourceInfo(scrContext_t *param_1,char *param_2)
+SourceBufferInfo * __cdecl Scr_GetSourceInfo(scrContext_t *scrContext,char *name)
 
 {
-  char *pcVar1;
-  int iVar2;
-  uint uVar3;
-  SourceBufferInfo *pSVar4;
+  char *s0;
+  int iVar1;
+  uint uVar2;
+  SourceBufferInfo *pSVar3;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x3ce,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  uVar3 = 0;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  uVar2 = 0;
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     do {
-      pSVar4 = (param_1->m_parserPub).sourceBufferLookup + uVar3;
-      pcVar1 = pSVar4->buf;
-      if ((pcVar1 != (char *)0x0) && (iVar2 = I_strnicmp(pcVar1,param_2,0x7fffffff), iVar2 == 0)) {
-        return pSVar4;
+      pSVar3 = (scrContext->m_parserPub).sourceBufferLookup + uVar2;
+      s0 = pSVar3->buf;
+      if ((s0 != (char *)0x0) && (iVar1 = I_strnicmp(s0,name,0x7fffffff), iVar1 == 0)) {
+        return pSVar3;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < (param_1->m_parserPub).sourceBufferLookupLen);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
   return (SourceBufferInfo *)0x0;
 }
@@ -7875,21 +8036,21 @@ SourceBufferInfo * __cdecl Scr_GetSourceInfo(scrContext_t *param_1,char *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetPrevSourcePos(scrContext_t *param_1,char *param_2,uint param_3)
+uint __cdecl Scr_GetPrevSourcePos(scrContext_t *scrContext,char *codePos,uint index)
 
 {
   SourceLookup *pSVar1;
   OpcodeLookup *pOVar2;
   
-  pSVar1 = (param_1->m_parserGlob).sourcePosLookup;
-  pOVar2 = Scr_GetPrevSourcePosOpcodeLookup(param_1,param_2);
-  return (uint)pSVar1[pOVar2->sourcePosIndex + param_3] & 0xffffff;
+  pSVar1 = (scrContext->m_parserGlob).sourcePosLookup;
+  pOVar2 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,codePos);
+  return (uint)pSVar1[pOVar2->sourcePosIndex + index] & 0xffffff;
 }
 
 
 // 141564170  Scr_GetFunctionLineNumInternal  (script/scr_parser.cpp:1030)
 
-int __cdecl Scr_GetFunctionLineNumInternal(char *param_1,uint param_2,char **param_3)
+int __cdecl Scr_GetFunctionLineNumInternal(char *buf,uint sourcePos,char **startLine)
 
 {
   char cVar1;
@@ -7899,23 +8060,23 @@ int __cdecl Scr_GetFunctionLineNumInternal(char *param_1,uint param_2,char **par
   char *pcVar5;
   int iVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,"( buf )","%s");
   }
   iVar6 = 0;
-  *param_3 = param_1;
+  *startLine = buf;
   iVar4 = 0;
-  pcVar2 = param_1;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  pcVar2 = buf;
+  for (; sourcePos != 0; sourcePos = sourcePos - 1) {
     pcVar5 = pcVar2 + 1;
     if (*pcVar2 == '\0') {
       cVar1 = *pcVar5;
       if (cVar1 == '{') {
-        param_1 = *param_3;
+        buf = *startLine;
       }
-      *param_3 = pcVar5;
+      *startLine = pcVar5;
       iVar3 = iVar6;
       if (cVar1 != '{') {
         iVar3 = iVar4;
@@ -7925,14 +8086,14 @@ int __cdecl Scr_GetFunctionLineNumInternal(char *param_1,uint param_2,char **par
     }
     pcVar2 = pcVar5;
   }
-  *param_3 = param_1;
+  *startLine = buf;
   return iVar4;
 }
 
 
 // 141564340  Scr_GetLineNumInternal  (script/scr_parser.cpp:1065)
 
-int __cdecl Scr_GetLineNumInternal(char *param_1,uint param_2,char **param_3,int *param_4)
+int __cdecl Scr_GetLineNumInternal(char *buf,uint sourcePos,char **startLine,int *col)
 
 {
   int iVar1;
@@ -7940,36 +8101,36 @@ int __cdecl Scr_GetLineNumInternal(char *param_1,uint param_2,char **param_3,int
   char *pcVar3;
   int iVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"( buf )","%s");
   }
   iVar4 = 0;
-  *param_3 = param_1;
-  pcVar2 = param_1;
-  if (param_2 != 0) {
+  *startLine = buf;
+  pcVar2 = buf;
+  if (sourcePos != 0) {
     do {
       pcVar2 = pcVar2 + 1;
-      if (*param_1 == '\0') {
-        *param_3 = pcVar2;
+      if (*buf == '\0') {
+        *startLine = pcVar2;
         iVar4 = iVar4 + 1;
         pcVar3 = pcVar2;
       }
       else {
-        pcVar3 = *param_3;
+        pcVar3 = *startLine;
       }
-      param_1 = param_1 + 1;
-      param_2 = param_2 - 1;
-    } while (param_2 != 0);
-    if (param_1 < pcVar3) {
+      buf = buf + 1;
+      sourcePos = sourcePos - 1;
+    } while (sourcePos != 0);
+    if (buf < pcVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x43c,
                          ASSERT_TYPE_ASSERT,"( buf >= *startLine )","%s");
     }
   }
-  iVar1 = truncate_cast<int,__int64>((longlong)param_1 - (longlong)*param_3);
-  *param_4 = iVar1;
+  iVar1 = truncate_cast<int,__int64>((longlong)buf - (longlong)*startLine);
+  *col = iVar1;
   return iVar4;
 }
 
@@ -7983,20 +8144,20 @@ int __cdecl Scr_GetLineNumInternal(char *param_1,uint param_2,char **param_3,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GetLineNum(scrContext_t *param_1,uint param_2,uint param_3)
+int __cdecl Scr_GetLineNum(scrContext_t *scrContext,uint bufferIndex,uint sourcePos)
 
 {
   int iVar1;
   char *local_res8;
   int local_res10 [2];
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x448,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
   iVar1 = Scr_GetLineNumInternal
-                    ((param_1->m_parserPub).sourceBufferLookup[param_2].sourceBuf,param_3,
+                    ((scrContext->m_parserPub).sourceBufferLookup[bufferIndex].sourceBuf,sourcePos,
                      &local_res8,local_res10);
   return iVar1;
 }
@@ -8011,19 +8172,19 @@ int __cdecl Scr_GetLineNum(scrContext_t *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GetFunctionLineNum(scrContext_t *param_1,uint param_2,uint param_3)
+int __cdecl Scr_GetFunctionLineNum(scrContext_t *scrContext,uint bufferIndex,uint sourcePos)
 
 {
   int iVar1;
   char *local_res8;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
   iVar1 = Scr_GetFunctionLineNumInternal
-                    ((param_1->m_parserPub).sourceBufferLookup[param_2].sourceBuf,param_3,
+                    ((scrContext->m_parserPub).sourceBufferLookup[bufferIndex].sourceBuf,sourcePos,
                      &local_res8);
   return iVar1;
 }
@@ -8040,8 +8201,8 @@ int __cdecl Scr_GetFunctionLineNum(scrContext_t *param_1,uint param_2,uint param
 
 int __cdecl
 Scr_GetSourcePosOfType
-          (scrContext_t *param_1,char *param_2,Scr_SourceType_t param_3,int param_4,
-          Scr_SourcePos_t *param_5)
+          (scrContext_t *scrContext,char *codePos,Scr_SourceType_t type,int currentSourcePos,
+          Scr_SourcePos_t *pos)
 
 {
   int iVar1;
@@ -8053,25 +8214,25 @@ Scr_GetSourcePosOfType
   char *pcVar7;
   int iVar8;
   
-  if (param_4 == 0) {
-    pOVar5 = Scr_GetPrevSourcePosOpcodeLookup(param_1,param_2);
+  if (currentSourcePos == 0) {
+    pOVar5 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,codePos);
   }
   else {
-    iVar3 = Scr_IsInOpcodeMemory(param_1,param_2);
+    iVar3 = Scr_IsInOpcodeMemory(scrContext,codePos);
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x343,
                          ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
     }
-    if ((param_1->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
+    if ((scrContext->m_parserGlob).opcodeLookup == (OpcodeLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x344,
                          ASSERT_TYPE_ASSERT,"( pScrParserGlob->opcodeLookup )","%s");
     }
     iVar8 = 0;
-    iVar3 = (param_1->m_parserGlob).opcodeLookupLen - 1;
+    iVar3 = (scrContext->m_parserGlob).opcodeLookupLen - 1;
     if (-1 < iVar3) {
-      pOVar2 = (param_1->m_parserGlob).opcodeLookup;
+      pOVar2 = (scrContext->m_parserGlob).opcodeLookup;
       do {
         iVar4 = (iVar3 + iVar8) / 2;
         iVar1 = pOVar2[iVar4].codePosI;
@@ -8079,12 +8240,12 @@ Scr_GetSourcePosOfType
         if (iVar1 == 0) {
           pcVar7 = (char *)0x0;
 LAB_141565592:
-          if (param_2 == pcVar7) goto LAB_1415655aa;
+          if (codePos == pcVar7) goto LAB_1415655aa;
           iVar8 = iVar4 + 1;
         }
         else {
-          pcVar7 = (char *)((longlong)iVar1 + param_1->m_parserBasePointer);
-          if (pcVar7 <= param_2) goto LAB_141565592;
+          pcVar7 = (char *)((longlong)iVar1 + scrContext->m_parserBasePointer);
+          if (pcVar7 <= codePos) goto LAB_141565592;
           iVar3 = iVar4 + -1;
         }
       } while (iVar8 <= iVar3);
@@ -8096,25 +8257,25 @@ LAB_1415655aa:
     uVar6 = 0;
     if (pOVar5->sourcePosCount != 0) {
       do {
-        if ((param_3 == SOURCE_TYPE_NONE) ||
-           (((param_1->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + uVar6].type & param_3)
+        if ((type == SOURCE_TYPE_NONE) ||
+           (((scrContext->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + uVar6].type & type)
             != SOURCE_TYPE_NONE)) {
-          param_5->sourcePos =
-               (uint)(param_1->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + uVar6] &
+          pos->sourcePos =
+               (uint)(scrContext->m_parserGlob).sourcePosLookup[pOVar5->sourcePosIndex + uVar6] &
                0xffffff;
-          uVar6 = Scr_GetSourceBuffer(param_1,param_2);
-          param_5->bufferIndex = uVar6;
-          iVar3 = Scr_GetLineNum(param_1,uVar6,param_5->sourcePos);
-          param_5->lineNum = iVar3;
+          uVar6 = Scr_GetSourceBuffer(scrContext,codePos);
+          pos->bufferIndex = uVar6;
+          iVar3 = Scr_GetLineNum(scrContext,uVar6,pos->sourcePos);
+          pos->lineNum = iVar3;
           return 1;
         }
         uVar6 = uVar6 + 1;
       } while (uVar6 < pOVar5->sourcePosCount);
     }
   }
-  param_5->lineNum = 0;
-  param_5->sourcePos = 0;
-  param_5->bufferIndex = 0;
+  pos->lineNum = 0;
+  pos->sourcePos = 0;
+  pos->bufferIndex = 0;
   return 0;
 }
 
@@ -8128,7 +8289,7 @@ LAB_1415655aa:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-SourceBufferInfo * __cdecl Scr_GetNewSourceBuffer(scrContext_t *param_1)
+SourceBufferInfo * __cdecl Scr_GetNewSourceBuffer(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -8136,21 +8297,21 @@ SourceBufferInfo * __cdecl Scr_GetNewSourceBuffer(scrContext_t *param_1)
   void *_Dst;
   ulonglong uVar3;
   
-  if ((param_1->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
+  if ((scrContext->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"( pScrParserPub->sourceBufferLookup )","%s");
   }
-  uVar3 = (ulonglong)(((param_1->m_parserPub).sourceBufferLookupLen + 1) * 0x78);
-  uVar2 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+  uVar3 = (ulonglong)(((scrContext->m_parserPub).sourceBufferLookupLen + 1) * 0x78);
+  uVar2 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
   if (uVar2 < uVar3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     ((param_1->m_parserGlob).sourceBufferLookupUser,0x10000,1,
+                     ((scrContext->m_parserGlob).sourceBufferLookupUser,0x10000,1,
                       "Scr_GetNewSourceBuffer");
     memset(_Dst,0,0x10000);
-    uVar2 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+    uVar2 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
     if (uVar2 < uVar3) {
-      Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+      Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x482,
                          ASSERT_TYPE_ASSERT,
@@ -8160,9 +8321,9 @@ SourceBufferInfo * __cdecl Scr_GetNewSourceBuffer(scrContext_t *param_1)
                         );
     }
   }
-  uVar1 = (param_1->m_parserPub).sourceBufferLookupLen;
-  (param_1->m_parserPub).sourceBufferLookupLen = uVar1 + 1;
-  return (param_1->m_parserPub).sourceBufferLookup + uVar1;
+  uVar1 = (scrContext->m_parserPub).sourceBufferLookupLen;
+  (scrContext->m_parserPub).sourceBufferLookupLen = uVar1 + 1;
+  return (scrContext->m_parserPub).sourceBufferLookup + uVar1;
 }
 
 
@@ -8177,8 +8338,8 @@ SourceBufferInfo * __cdecl Scr_GetNewSourceBuffer(scrContext_t *param_1)
 
 void __cdecl
 Scr_AddSourceBufferInternal
-          (scrContext_t *param_1,char *param_2,char *param_3,char *param_4,int param_5,bool param_6,
-          bool param_7,bool param_8,int param_9)
+          (scrContext_t *scrContext,char *extFilename,char *codePos,char *sourceBuf,int len,
+          bool doEolFixup,bool archive,bool newBuffer,int prevIndex)
 
 {
   int iVar1;
@@ -8195,16 +8356,16 @@ Scr_AddSourceBufferInternal
   ulonglong uVar10;
   longlong lVar11;
   
-  if ((param_1->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
-    (param_1->m_parserPub).sourceBuf = (char *)0x0;
+  if ((scrContext->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
+    (scrContext->m_parserPub).sourceBuf = (char *)0x0;
     return;
   }
-  if (param_5 < -1) {
+  if (len < -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x4ba,
                        ASSERT_TYPE_ASSERT,"( ( len >= -1 ) )","%s\n\t( len ) = %i");
   }
-  if ((param_5 < 0) && (param_4 != (char *)0x0)) {
+  if ((len < 0) && (sourceBuf != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,"( (len >= 0) || !sourceBuf )","%s");
@@ -8212,41 +8373,42 @@ Scr_AddSourceBufferInternal
   lVar9 = -1;
   do {
     lVar9 = lVar9 + 1;
-  } while (param_2[lVar9] != '\0');
-  iVar1 = param_5 + 1;
+  } while (extFilename[lVar9] != '\0');
+  iVar1 = len + 1;
   _Dst_00 = (char *)0x0;
   uVar8 = (int)lVar9 + 1;
   iVar3 = iVar1;
-  if (!param_8) {
+  if (!newBuffer) {
     iVar3 = 0;
   }
-  if (param_9 < 0) {
-    pcVar4 = Scr_Mem_DebugAlloc(param_1,(ulonglong)(iVar3 + uVar8),"Scr_AddSourceBufferInternal");
-    lVar9 = (longlong)pcVar4 - (longlong)param_2;
+  if (prevIndex < 0) {
+    pcVar4 = Scr_Mem_DebugAlloc(scrContext,(ulonglong)(iVar3 + uVar8),"Scr_AddSourceBufferInternal")
+    ;
+    lVar9 = (longlong)pcVar4 - (longlong)extFilename;
     do {
-      cVar2 = *param_2;
-      param_2[lVar9] = cVar2;
-      param_2 = param_2 + 1;
+      cVar2 = *extFilename;
+      extFilename[lVar9] = cVar2;
+      extFilename = extFilename + 1;
     } while (cVar2 != '\0');
   }
   else {
-    pcVar4 = (param_1->m_parserPub).sourceBufferLookup[param_9].buf;
+    pcVar4 = (scrContext->m_parserPub).sourceBufferLookup[prevIndex].buf;
     if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_2 == (char *)0x0) {
+    if (extFilename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar11 = (longlong)pcVar4 - (longlong)param_2;
+    lVar11 = (longlong)pcVar4 - (longlong)extFilename;
     lVar9 = 0x7fffffff;
     do {
-      pcVar6 = param_2 + lVar11;
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      pcVar6 = extFilename + lVar11;
+      cVar2 = *extFilename;
+      extFilename = extFilename + 1;
       if (lVar9 == 0) break;
       if (*pcVar6 != cVar2) {
                     /* WARNING: Subroutine does not return */
@@ -8256,20 +8418,20 @@ Scr_AddSourceBufferInternal
       lVar9 = lVar9 + -1;
     } while (*pcVar6 != '\0');
   }
-  if (param_4 != (char *)0x0) {
-    _Dst_00 = param_4;
-    if (!param_8) goto LAB_1415620c2;
+  if (sourceBuf != (char *)0x0) {
+    _Dst_00 = sourceBuf;
+    if (!newBuffer) goto LAB_1415620c2;
     _Dst_00 = pcVar4 + uVar8;
   }
-  if (param_8) {
-    if (param_6) {
-      if (-1 < param_5) {
+  if (newBuffer) {
+    if (doEolFixup) {
+      if (-1 < len) {
         lVar9 = (longlong)iVar1;
         pcVar6 = _Dst_00;
         do {
-          cVar2 = *param_4;
-          param_4 = param_4 + 1;
-          if ((cVar2 == '\n') || ((cVar2 == '\r' && (*param_4 != '\n')))) {
+          cVar2 = *sourceBuf;
+          sourceBuf = sourceBuf + 1;
+          if ((cVar2 == '\n') || ((cVar2 == '\r' && (*sourceBuf != '\n')))) {
             cVar2 = '\0';
           }
           *pcVar6 = cVar2;
@@ -8279,26 +8441,26 @@ Scr_AddSourceBufferInternal
       }
     }
     else {
-      memcpy(_Dst_00,param_4,(longlong)iVar1);
+      memcpy(_Dst_00,sourceBuf,(longlong)iVar1);
     }
   }
 LAB_1415620c2:
-  if (param_9 < 0) {
-    if ((param_1->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
+  if (prevIndex < 0) {
+    if ((scrContext->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x47a,
                          ASSERT_TYPE_ASSERT,"( pScrParserPub->sourceBufferLookup )","%s");
     }
-    uVar10 = (ulonglong)(((param_1->m_parserPub).sourceBufferLookupLen + 1) * 0x78);
-    uVar5 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+    uVar10 = (ulonglong)(((scrContext->m_parserPub).sourceBufferLookupLen + 1) * 0x78);
+    uVar5 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
     if (uVar5 < uVar10) {
       _Dst = Mem_HunkUser_AllocInternal
-                       ((param_1->m_parserGlob).sourceBufferLookupUser,0x10000,1,
+                       ((scrContext->m_parserGlob).sourceBufferLookupUser,0x10000,1,
                         "Scr_GetNewSourceBuffer");
       memset(_Dst,0,0x10000);
-      uVar5 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+      uVar5 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
       if (uVar5 < uVar10) {
-        Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+        Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x482,
                            ASSERT_TYPE_ASSERT,
@@ -8308,25 +8470,25 @@ LAB_1415620c2:
                           );
       }
     }
-    uVar8 = (param_1->m_parserPub).sourceBufferLookupLen;
-    (param_1->m_parserPub).sourceBufferLookupLen = uVar8 + 1;
-    pSVar7 = (param_1->m_parserPub).sourceBufferLookup + uVar8;
-    pSVar7->codePos = param_3;
+    uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
+    (scrContext->m_parserPub).sourceBufferLookupLen = uVar8 + 1;
+    pSVar7 = (scrContext->m_parserPub).sourceBufferLookup + uVar8;
+    pSVar7->codePos = codePos;
     pSVar7->buf = pcVar4;
-    pSVar7->archive = param_7;
+    pSVar7->archive = archive;
     pSVar7->gshFile = false;
-    pSVar7->gshFile = param_9 < -1;
+    pSVar7->gshFile = prevIndex < -1;
     pSVar7->sourceBuf = _Dst_00;
-    pSVar7->len = param_5;
+    pSVar7->len = len;
     pSVar7->sortedIndex = -1;
   }
   else {
-    pSVar7 = (param_1->m_parserPub).sourceBufferLookup + param_9;
+    pSVar7 = (scrContext->m_parserPub).sourceBufferLookup + prevIndex;
   }
   pSVar7->functionLookupLen = 0;
   pSVar7->functionCountTotal = 0;
   if (_Dst_00 != (char *)0x0) {
-    (param_1->m_parserPub).sourceBuf = _Dst_00;
+    (scrContext->m_parserPub).sourceBuf = _Dst_00;
   }
   return;
 }
@@ -8344,7 +8506,7 @@ LAB_1415620c2:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_SendSourceNames(scrContext_t *param_1)
+int __cdecl Scr_SendSourceNames(scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -8371,17 +8533,17 @@ int __cdecl Scr_SendSourceNames(scrContext_t *param_1)
   uVar5 = 0;
   uVar2 = 0;
   local_48 = 0;
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x519,
                        ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
   }
-  if ((param_1->m_varPub).developer != false) {
-    uVar7 = (param_1->m_parserPub).sourceBufferLookupLen;
+  if ((scrContext->m_varPub).developer != false) {
+    uVar7 = (scrContext->m_parserPub).sourceBufferLookupLen;
     uVar2 = 0;
     if (uVar7 != 0) {
-      pSVar3 = (param_1->m_parserPub).sourceBufferLookup;
+      pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
       uVar4 = (ulonglong)uVar7;
       uVar6 = uVar5;
       do {
@@ -8397,7 +8559,7 @@ int __cdecl Scr_SendSourceNames(scrContext_t *param_1)
     uVar6 = uVar5;
     if (uVar7 != 0) {
       do {
-        pSVar3 = (param_1->m_parserPub).sourceBufferLookup + uVar6;
+        pSVar3 = (scrContext->m_parserPub).sourceBufferLookup + uVar6;
         if (pSVar3->codePos != (char *)0x0) {
           if (0x3ff < local_48) {
                     /* WARNING: Subroutine does not return */
@@ -8409,12 +8571,12 @@ int __cdecl Scr_SendSourceNames(scrContext_t *param_1)
         }
         uVar7 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar7;
-      } while (uVar7 < (param_1->m_parserPub).sourceBufferLookupLen);
+      } while (uVar7 < (scrContext->m_parserPub).sourceBufferLookupLen);
     }
     local_2070.sourcenames = local_2048;
     local_2070.n_sourcenames = local_48;
-    Sys_WriteDebugSocketMessage(param_1,&local_2098);
-    Sys_FlushDebugSocketData(param_1);
+    Sys_WriteDebugSocketMessage(scrContext,&local_2098);
+    Sys_FlushDebugSocketData(scrContext);
   }
   if (local_48 != 0) {
     do {
@@ -8439,7 +8601,7 @@ int __cdecl Scr_SendSourceNames(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SendSourceFile(scrContext_t *param_1,_ScrRequestScript *param_2)
+void __cdecl Scr_SendSourceFile(scrContext_t *scrContext,_ScrRequestScript *request)
 
 {
   char cVar1;
@@ -8454,12 +8616,12 @@ void __cdecl Scr_SendSourceFile(scrContext_t *param_1,_ScrRequestScript *param_2
   _ScrReadFile local_60;
   
   uVar5 = 0;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     do {
-      pSVar6 = (param_1->m_parserPub).sourceBufferLookup + uVar5;
+      pSVar6 = (scrContext->m_parserPub).sourceBufferLookup + uVar5;
       if (pSVar6->codePos != (char *)0x0) {
         pcVar4 = pSVar6->buf;
-        if (param_2->filename == (char *)0x0) {
+        if (request->filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -8469,7 +8631,7 @@ void __cdecl Scr_SendSourceFile(scrContext_t *param_1,_ScrRequestScript *param_2
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar8 = (longlong)param_2->filename - (longlong)pcVar4;
+        lVar8 = (longlong)request->filename - (longlong)pcVar4;
         lVar7 = 0x7fffffff;
         while( true ) {
           cVar1 = pcVar4[lVar8];
@@ -8499,12 +8661,12 @@ LAB_14156b961:
             local_60.sourcebuf.len = (longlong)pSVar6->len;
             local_60.sourcebuf.data = (uchar *)pSVar6->sourceBuf;
           }
-          Sys_WriteDebugSocketMessage(param_1,&local_88);
+          Sys_WriteDebugSocketMessage(scrContext,&local_88);
           return;
         }
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < (param_1->m_parserPub).sourceBufferLookupLen);
+    } while (uVar5 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
   return;
 }
@@ -8515,27 +8677,27 @@ LAB_14156b961:
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-void __cdecl Scr_GetSPGoldScriptName(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl Scr_GetSPGoldScriptName(char *name,char *goldname,ulong64 goldnameLength)
 
 {
   int iVar1;
-  char *pcVar2;
-  ulong64 uVar3;
+  char *s0;
+  ulong64 n;
   
-  pcVar2 = "goldscript";
+  s0 = "goldscript";
   if (g_currentRegion == China) {
-    pcVar2 = "goldscript_cn";
+    s0 = "goldscript_cn";
   }
-  uVar3 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar3 = uVar3 + 1;
-  } while (pcVar2[uVar3] != '\0');
-  iVar1 = I_strnicmp(pcVar2,param_1,uVar3);
+    n = n + 1;
+  } while (s0[n] != '\0');
+  iVar1 = I_strnicmp(s0,name,n);
   if (iVar1 == 0) {
-    strncpy(param_2,param_1,param_3);
+    strncpy(goldname,name,goldnameLength);
   }
   else {
-    Com_sprintf(param_2,param_3,"%s/%s");
+    Com_sprintf(goldname,goldnameLength,"%s/%s");
   }
   return;
 }
@@ -8547,14 +8709,14 @@ void __cdecl Scr_GetSPGoldScriptName(char *param_1,char *param_2,ulong64 param_3
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-bool __cdecl Scr_UseSPGoldScript(char *param_1,char *param_2,ulong64 param_3)
+bool __cdecl Scr_UseSPGoldScript(char *name,char *goldname,ulong64 goldnameLength)
 
 {
   dvar_t *pdVar1;
   GameModeType GVar2;
   int iVar3;
-  char *pcVar4;
-  ulong64 uVar5;
+  char *s0;
+  ulong64 n;
   
   pdVar1 = DCONST_DVARBOOL_developer_looseLoadGoldScripts;
   if (DCONST_DVARBOOL_developer_looseLoadGoldScripts == (dvar_t *)0x0) {
@@ -8565,20 +8727,20 @@ bool __cdecl Scr_UseSPGoldScript(char *param_1,char *param_2,ulong64 param_3)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_looseLoadGoldScripts);
   if (((pdVar1->current).enabled != false) &&
      (GVar2 = Com_GameMode_GetActiveGameMode(), GVar2 == SP)) {
-    pcVar4 = "goldscript";
-    uVar5 = 0xffffffffffffffff;
+    s0 = "goldscript";
+    n = 0xffffffffffffffff;
     if (g_currentRegion == China) {
-      pcVar4 = "goldscript_cn";
+      s0 = "goldscript_cn";
     }
     do {
-      uVar5 = uVar5 + 1;
-    } while (pcVar4[uVar5] != '\0');
-    iVar3 = I_strnicmp(pcVar4,param_1,uVar5);
+      n = n + 1;
+    } while (s0[n] != '\0');
+    iVar3 = I_strnicmp(s0,name,n);
     if (iVar3 == 0) {
-      strncpy(param_2,param_1,param_3);
+      strncpy(goldname,name,goldnameLength);
       return true;
     }
-    Com_sprintf(param_2,param_3,"%s/%s");
+    Com_sprintf(goldname,goldnameLength,"%s/%s");
     return true;
   }
   return false;
@@ -8621,49 +8783,52 @@ bool __cdecl Scr_UseSPGoldScript(char *param_1,char *param_2,ulong64 param_3)
 
 char * __cdecl
 Scr_ReadFile_FastFile
-          (scrContext_t *param_1,char *param_2,char *param_3,bool param_4,ScrThreadMode param_5,
-          int param_6)
+          (scrContext_t *scrContext,char *extFilename,char *codePos,bool archive,
+          ScrThreadMode threadMode,int prevIndex)
 
 {
   bool bVar1;
   int iVar2;
-  XAssetHeader XVar3;
-  char *pcVar4;
-  char *pcVar5;
+  XAssetHeader rawfile;
+  char *buf;
+  char *givenName;
   undefined1 auStackY_108 [32];
   char local_b8 [128];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar1 = Scr_UseSPGoldScript(param_2,local_b8,0x80);
-  pcVar5 = param_2;
+  bVar1 = Scr_UseSPGoldScript(extFilename,local_b8,0x80);
+  givenName = extFilename;
   if (bVar1) {
     iVar2 = DB_XAssetExists(ASSET_TYPE_RAWFILE,local_b8);
-    pcVar5 = local_b8;
+    givenName = local_b8;
     if (iVar2 == 0) {
-      pcVar5 = param_2;
+      givenName = extFilename;
     }
   }
-  XVar3 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,pcVar5,1);
-  iVar2 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,pcVar5);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,givenName,1);
+  iVar2 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,givenName);
   if (iVar2 == 0) {
-    iVar2 = DB_GetRawFileLen(XVar3.rawfile);
-    pcVar4 = Scr_Mem_TempAlloc(param_1,(longlong)iVar2,"Scr_ReadFile_FastFile");
-    DB_GetRawBuffer(XVar3.rawfile,pcVar4,iVar2);
-    Scr_AddSourceBufferInternal(param_1,pcVar5,param_3,pcVar4,iVar2 + -1,true,param_4,true,param_6);
+    iVar2 = DB_GetRawFileLen(rawfile.rawfile);
+    buf = Scr_Mem_TempAlloc(scrContext,(longlong)iVar2,"Scr_ReadFile_FastFile");
+    DB_GetRawBuffer(rawfile.rawfile,buf,iVar2);
+    Scr_AddSourceBufferInternal
+              (scrContext,givenName,codePos,buf,iVar2 + -1,true,archive,true,prevIndex);
   }
   else {
-    Scr_AddSourceBufferInternal(param_1,pcVar5,param_3,(char *)0x0,-1,true,param_4,true,param_6);
-    pcVar4 = (char *)0x0;
+    Scr_AddSourceBufferInternal
+              (scrContext,givenName,codePos,(char *)0x0,-1,true,archive,true,prevIndex);
+    buf = (char *)0x0;
   }
-  return pcVar4;
+  return buf;
 }
 
 
 // 141563470  Scr_FOpenFileRead_LoadObj  (script/scr_parser.cpp:1450)
 // global DCONST_DVARBOOL_developer_looseScriptLoadConsole 14cdc9f28 HighGlobal dvar_t * (8)
 
-long64 __cdecl Scr_FOpenFileRead_LoadObj(char *param_1,fileHandle_t *param_2,ScrThreadMode param_3)
+long64 __cdecl
+Scr_FOpenFileRead_LoadObj(char *extFilename,fileHandle_t *fileHandle,ScrThreadMode threadMode)
 
 {
   dvar_t *pdVar1;
@@ -8683,7 +8848,7 @@ long64 __cdecl Scr_FOpenFileRead_LoadObj(char *param_1,fileHandle_t *param_2,Scr
                        "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_developer_looseScriptLoadConsole, \"developer_looseScriptLoadConsole\" ))"
                        ,"%s");
   }
-  lVar2 = FS_FOpenFileReadScriptLoose(param_1,param_2);
+  lVar2 = FS_FOpenFileReadScriptLoose(extFilename,fileHandle);
   return lVar2;
 }
 
@@ -8703,17 +8868,17 @@ long64 __cdecl Scr_FOpenFileRead_LoadObj(char *param_1,fileHandle_t *param_2,Scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_ReadFile(scrContext_t *param_1,char *param_2,char *param_3,bool param_4,ScrThreadMode param_5,
-            int param_6)
+Scr_ReadFile(scrContext_t *scrContext,char *extFilename,char *codePos,bool archive,
+            ScrThreadMode threadMode,int prevIndex)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  int iVar4;
-  long64 lVar5;
-  char *pcVar6;
-  ulong64 uVar7;
+  int len;
+  long64 lVar4;
+  char *pcVar5;
+  ulong64 len_00;
   undefined1 auStackY_128 [32];
   fileHandle_t local_d8;
   fileHandle_t local_d0;
@@ -8731,8 +8896,8 @@ Scr_ReadFile(scrContext_t *param_1,char *param_2,char *param_3,bool param_4,ScrT
   pdVar2 = DCONST_DVARBOOL_developer_looseScriptLoadConsole;
   if ((pdVar1->current).integer == 0) {
 LAB_141568c8a:
-    pcVar6 = Scr_ReadFile_FastFile(param_1,param_2,param_3,param_4,param_5,param_6);
-    return pcVar6;
+    pcVar5 = Scr_ReadFile_FastFile(scrContext,extFilename,codePos,archive,threadMode,prevIndex);
+    return pcVar5;
   }
   if (DCONST_DVARBOOL_developer_looseScriptLoadConsole == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8755,13 +8920,13 @@ LAB_141568c8a:
                        "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_developer_looseScriptLoadConsole, \"developer_looseScriptLoadConsole\" ))"
                        ,"%s");
   }
-  lVar5 = FS_FOpenFileReadScriptLoose(param_2,&local_d0);
-  if (lVar5 < 0) goto LAB_141568c8a;
+  lVar4 = FS_FOpenFileReadScriptLoose(extFilename,&local_d0);
+  if (lVar4 < 0) goto LAB_141568c8a;
   FS_FCloseFile(local_d0);
-  iVar4 = -1;
+  len = -1;
   local_d8.handle.handle = (sysFileHandle_t)-1;
-  uVar7 = 0xffffffffffffffff;
-  bVar3 = Scr_UseSPGoldScript(param_2,local_c8,0x80);
+  len_00 = 0xffffffffffffffff;
+  bVar3 = Scr_UseSPGoldScript(extFilename,local_c8,0x80);
   pdVar1 = DCONST_DVARBOOL_developer_looseScriptLoadConsole;
   if (bVar3) {
     if (DCONST_DVARBOOL_developer_looseScriptLoadConsole == (dvar_t *)0x0) {
@@ -8777,15 +8942,15 @@ LAB_141568c8a:
                          "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_developer_looseScriptLoadConsole, \"developer_looseScriptLoadConsole\" ))"
                          ,"%s");
     }
-    uVar7 = FS_FOpenFileReadScriptLoose(local_c8,&local_d8);
+    len_00 = FS_FOpenFileReadScriptLoose(local_c8,&local_d8);
     if (local_d8.handle.handle != -1) {
-      param_2 = local_c8;
+      extFilename = local_c8;
       goto LAB_141568bf5;
     }
 LAB_141568bfa:
-    uVar7 = Scr_FOpenFileRead_LoadObj(param_2,&local_d8,param_5);
-    if ((longlong)uVar7 < 0) {
-      pcVar6 = (char *)0x0;
+    len_00 = Scr_FOpenFileRead_LoadObj(extFilename,&local_d8,threadMode);
+    if ((longlong)len_00 < 0) {
+      pcVar5 = (char *)0x0;
       goto LAB_141568c5c;
     }
   }
@@ -8794,14 +8959,15 @@ LAB_141568bf5:
     if (local_d8.handle.handle == -1) goto LAB_141568bfa;
   }
   g_loadedImpureScript = true;
-  pcVar6 = Scr_Mem_TempAlloc(param_1,uVar7 + 1,"Scr_ReadFile");
-  FS_Read(pcVar6,uVar7,local_d8);
-  pcVar6[uVar7] = '\0';
+  pcVar5 = Scr_Mem_TempAlloc(scrContext,len_00 + 1,"Scr_ReadFile");
+  FS_Read(pcVar5,len_00,local_d8);
+  pcVar5[len_00] = '\0';
   FS_FCloseFile(local_d8);
-  iVar4 = truncate_cast<int,__int64>(uVar7);
+  len = truncate_cast<int,__int64>(len_00);
 LAB_141568c5c:
-  Scr_AddSourceBufferInternal(param_1,param_2,param_3,pcVar6,iVar4,true,param_4,true,param_6);
-  return pcVar6;
+  Scr_AddSourceBufferInternal(scrContext,extFilename,codePos,pcVar5,len,true,archive,true,prevIndex)
+  ;
+  return pcVar5;
 }
 
 
@@ -8818,8 +8984,8 @@ LAB_141568c5c:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_AddSourceBuffer(scrContext_t *param_1,char *param_2,char *param_3,bool param_4,
-                   ScrThreadMode param_5,int param_6)
+Scr_AddSourceBuffer(scrContext_t *scrContext,char *extFilename,char *codePos,bool archive,
+                   ScrThreadMode threadMode,int prevIndex)
 
 {
   uint *puVar1;
@@ -8836,35 +9002,35 @@ Scr_AddSourceBuffer(scrContext_t *param_1,char *param_2,char *param_3,bool param
   char *pcVar12;
   undefined1 (*pauVar13) [16];
   uint uVar14;
-  undefined1 (*pauVar15) [16];
-  char cVar16;
+  undefined1 (*sourceBuf) [16];
+  char cVar15;
+  int iVar16;
   int iVar17;
-  int iVar18;
-  undefined1 (*pauVar19) [16];
-  longlong lVar20;
-  ulonglong uVar21;
+  undefined1 (*pauVar18) [16];
+  longlong lVar19;
+  ulonglong uVar20;
   
-  if ((!param_4) || ((param_1->m_parserGlob).saveSourceBufferLookup == (SaveSourceBufferInfo *)0x0))
-  {
-    pcVar12 = Scr_ReadFile(param_1,param_2,param_3,param_4,param_5,param_6);
+  if ((!archive) ||
+     ((scrContext->m_parserGlob).saveSourceBufferLookup == (SaveSourceBufferInfo *)0x0)) {
+    pcVar12 = Scr_ReadFile(scrContext,extFilename,codePos,archive,threadMode,prevIndex);
     return pcVar12;
   }
-  if (param_6 < 0) {
-    if ((param_1->m_parserGlob).saveSourceBufferLookupLen == 0) {
+  if (prevIndex < 0) {
+    if ((scrContext->m_parserGlob).saveSourceBufferLookupLen == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x6a4,
                          ASSERT_TYPE_ASSERT,
                          "( scrContext.m_parserGlob.saveSourceBufferLookupLen > 0 )","%s");
     }
-    puVar1 = &(param_1->m_parserGlob).saveSourceBufferLookupLen;
+    puVar1 = &(scrContext->m_parserGlob).saveSourceBufferLookupLen;
     *puVar1 = *puVar1 - 1;
-    uVar14 = (param_1->m_parserGlob).saveSourceBufferLookupLen;
-    pSVar5 = (param_1->m_parserGlob).saveSourceBufferLookup;
-    pauVar15 = (undefined1 (*) [16])pSVar5[uVar14].sourceBuf;
+    uVar14 = (scrContext->m_parserGlob).saveSourceBufferLookupLen;
+    pSVar5 = (scrContext->m_parserGlob).saveSourceBufferLookup;
+    sourceBuf = (undefined1 (*) [16])pSVar5[uVar14].sourceBuf;
     uVar14 = pSVar5[uVar14].len;
   }
   else {
-    if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)param_6) {
+    if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)prevIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x69c,
                          ASSERT_TYPE_ASSERT,
@@ -8873,49 +9039,49 @@ Scr_AddSourceBuffer(scrContext_t *param_1,char *param_2,char *param_3,bool param
                          "prevIndex doesn\'t index scrContext.m_parserPub.sourceBufferLookupLen\n\t%i not in [0, %i)"
                         );
     }
-    pSVar4 = (param_1->m_parserPub).sourceBufferLookup;
-    pauVar15 = (undefined1 (*) [16])pSVar4[param_6].sourceBuf;
-    uVar14 = pSVar4[param_6].len;
+    pSVar4 = (scrContext->m_parserPub).sourceBufferLookup;
+    sourceBuf = (undefined1 (*) [16])pSVar4[prevIndex].sourceBuf;
+    uVar14 = pSVar4[prevIndex].len;
   }
   if (-2 < (int)uVar14) {
     if ((int)uVar14 < 0) {
       Scr_AddSourceBufferInternal
-                (param_1,param_2,param_3,(char *)0x0,uVar14,true,param_4,false,param_6);
+                (scrContext,extFilename,codePos,(char *)0x0,uVar14,true,archive,false,prevIndex);
       pauVar11 = (undefined1 (*) [16])0x0;
     }
     else {
-      pauVar11 = Scr_Mem_TempAlloc(param_1,(longlong)(int)(uVar14 + 1),"Scr_AddSourceBuffer1");
+      pauVar11 = Scr_Mem_TempAlloc(scrContext,(longlong)(int)(uVar14 + 1),"Scr_AddSourceBuffer1");
       auVar9 = __xmm_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a._0_16_;
       auVar8 = ___xmm_ffffffffffffffffffffffffffffffff;
-      iVar17 = 0;
+      iVar16 = 0;
       pauVar13 = pauVar11;
       if (0 < (int)uVar14) {
-        pauVar19 = pauVar15;
-        iVar18 = iVar17;
+        pauVar18 = sourceBuf;
+        iVar17 = iVar16;
         if ((0x3f < uVar14) &&
-           (((undefined1 (*) [16])(*pauVar15 + (int)(uVar14 - 1)) < pauVar11 ||
-            (iVar18 = 0, (undefined1 (*) [16])(*pauVar11 + (int)(uVar14 - 1)) < pauVar15)))) {
+           (((undefined1 (*) [16])(*sourceBuf + (int)(uVar14 - 1)) < pauVar11 ||
+            (iVar17 = 0, (undefined1 (*) [16])(*pauVar11 + (int)(uVar14 - 1)) < sourceBuf)))) {
           uVar10 = uVar14 & 0x8000003f;
           if ((int)uVar10 < 0) {
             uVar10 = (uVar10 - 1 | 0xffffffc0) + 1;
           }
           do {
-            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,*pauVar19);
-            auVar2 = pauVar19[3];
+            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,*pauVar18);
+            auVar2 = pauVar18[3];
             auVar6 = vpandn_avx(auVar7,auVar8);
-            auVar7 = vpand_avx(auVar6,*pauVar19);
+            auVar7 = vpand_avx(auVar6,*pauVar18);
             auVar6 = vpandn_avx(auVar6,auVar9);
             auVar6 = vpor_avx(auVar6,auVar7);
-            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,pauVar19[1]);
+            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,pauVar18[1]);
             *pauVar13 = auVar6;
             auVar6 = vpandn_avx(auVar7,auVar8);
-            auVar7 = vpand_avx(auVar6,pauVar19[1]);
+            auVar7 = vpand_avx(auVar6,pauVar18[1]);
             auVar6 = vpandn_avx(auVar6,auVar9);
             auVar6 = vpor_avx(auVar6,auVar7);
-            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,pauVar19[2]);
+            auVar7 = vpcmpeqb_avx((undefined1  [16])0x0,pauVar18[2]);
             pauVar13[1] = auVar6;
             auVar6 = vpandn_avx(auVar7,auVar8);
-            auVar7 = vpand_avx(auVar6,pauVar19[2]);
+            auVar7 = vpand_avx(auVar6,pauVar18[2]);
             auVar6 = vpandn_avx(auVar6,auVar9);
             auVar7 = vpor_avx(auVar6,auVar7);
             pauVar13[2] = auVar7;
@@ -8926,29 +9092,30 @@ Scr_AddSourceBuffer(scrContext_t *param_1,char *param_2,char *param_3,bool param
             auVar2 = vpor_avx(auVar6,auVar2);
             pauVar13[3] = auVar2;
             pauVar13 = pauVar13 + 4;
-            pauVar19 = pauVar19 + 4;
-            iVar17 = iVar17 + 0x40;
-            iVar18 = iVar17;
-          } while (iVar17 < (int)(uVar14 - uVar10));
+            pauVar18 = pauVar18 + 4;
+            iVar16 = iVar16 + 0x40;
+            iVar17 = iVar16;
+          } while (iVar16 < (int)(uVar14 - uVar10));
         }
-        if (iVar18 < (int)uVar14) {
-          lVar20 = (longlong)pauVar19 - (longlong)pauVar13;
-          uVar21 = (ulonglong)(uVar14 - iVar18);
+        if (iVar17 < (int)uVar14) {
+          lVar19 = (longlong)pauVar18 - (longlong)pauVar13;
+          uVar20 = (ulonglong)(uVar14 - iVar17);
           do {
-            cVar3 = *(char *)(lVar20 + (longlong)pauVar13);
-            cVar16 = '\n';
+            cVar3 = *(char *)(lVar19 + (longlong)pauVar13);
+            cVar15 = '\n';
             if (cVar3 != '\0') {
-              cVar16 = cVar3;
+              cVar15 = cVar3;
             }
-            (*pauVar13)[0] = cVar16;
+            (*pauVar13)[0] = cVar15;
             pauVar13 = (undefined1 (*) [16])(*pauVar13 + 1);
-            uVar21 = uVar21 - 1;
-          } while (uVar21 != 0);
+            uVar20 = uVar20 - 1;
+          } while (uVar20 != 0);
         }
       }
       (*pauVar13)[0] = 0;
       Scr_AddSourceBufferInternal
-                (param_1,param_2,param_3,(char *)pauVar15,uVar14,false,param_4,false,param_6);
+                (scrContext,extFilename,codePos,(char *)sourceBuf,uVar14,false,archive,false,
+                 prevIndex);
     }
     return (char *)pauVar11;
   }
@@ -8965,7 +9132,7 @@ Scr_AddSourceBuffer(scrContext_t *param_1,char *param_2,char *param_3,bool param
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl Scr_CopyFormattedLine(char *param_1,char *param_2)
+void __cdecl Scr_CopyFormattedLine(char *line,char *rawLine)
 
 {
   undefined1 auVar1 [16];
@@ -8990,7 +9157,7 @@ void __cdecl Scr_CopyFormattedLine(char *param_1,char *param_2)
   lVar7 = -1;
   do {
     lVar7 = lVar7 + 1;
-  } while (param_2[lVar7] != '\0');
+  } while (rawLine[lVar7] != '\0');
   uVar6 = (uint)lVar7;
   if (0x3ff < (int)uVar6) {
     uVar6 = 0x3ff;
@@ -8998,13 +9165,13 @@ void __cdecl Scr_CopyFormattedLine(char *param_1,char *param_2)
   iVar11 = 0;
   iVar12 = iVar11;
   if (((0 < (int)uVar6) && (iVar12 = 0, 0x3f < uVar6)) &&
-     ((param_2 + (int)(uVar6 - 1) < param_1 || (param_1 + (int)(uVar6 - 1) < param_2)))) {
+     ((rawLine + (int)(uVar6 - 1) < line || (line + (int)(uVar6 - 1) < rawLine)))) {
     uVar9 = uVar6 & 0x8000003f;
     if ((int)uVar9 < 0) {
       uVar9 = (uVar9 - 1 | 0xffffffc0) + 1;
     }
-    lVar7 = (longlong)param_2 - (longlong)param_1;
-    pauVar14 = (undefined1 (*) [16])param_1;
+    lVar7 = (longlong)rawLine - (longlong)line;
+    pauVar14 = (undefined1 (*) [16])line;
     do {
       auVar2 = vpcmpeqb_avx(auVar4,*(undefined1 (*) [16])(lVar7 + (longlong)pauVar14));
       auVar1 = vpandn_avx(auVar2,auVar3);
@@ -9033,43 +9200,43 @@ void __cdecl Scr_CopyFormattedLine(char *param_1,char *param_2)
       pauVar14 = pauVar14 + 4;
       iVar11 = iVar11 + 0x40;
       iVar12 = iVar11;
-    } while ((longlong)pauVar14 - (longlong)param_1 < (longlong)(int)(uVar6 - uVar9));
+    } while ((longlong)pauVar14 - (longlong)line < (longlong)(int)(uVar6 - uVar9));
   }
   lVar7 = (longlong)iVar12;
   lVar10 = (longlong)(int)uVar6;
   if (lVar7 < lVar10) {
     lVar15 = lVar10 - lVar7;
-    pcVar13 = param_1 + lVar7;
+    pcVar13 = line + lVar7;
     do {
       cVar8 = ' ';
-      if (pcVar13[(longlong)param_2 - (longlong)param_1] != '\t') {
-        cVar8 = pcVar13[(longlong)param_2 - (longlong)param_1];
+      if (pcVar13[(longlong)rawLine - (longlong)line] != '\t') {
+        cVar8 = pcVar13[(longlong)rawLine - (longlong)line];
       }
       *pcVar13 = cVar8;
       lVar15 = lVar15 + -1;
       pcVar13 = pcVar13 + 1;
     } while (lVar15 != 0);
   }
-  if (param_1[lVar10 + -1] != '\r') {
-    param_1[lVar10] = '\0';
+  if (line[lVar10 + -1] != '\r') {
+    line[lVar10] = '\0';
     return;
   }
-  (param_1 + lVar10 + -1)[0] = '\0';
-  (param_1 + lVar10 + -1)[1] = '\0';
+  (line + lVar10 + -1)[0] = '\0';
+  (line + lVar10 + -1)[1] = '\0';
   return;
 }
 
 
 // 141564240  Scr_GetLineInfo  (script/scr_parser.cpp:1765)
 
-int __cdecl Scr_GetLineInfo(char *param_1,uint param_2,int *param_3,char *param_4)
+int __cdecl Scr_GetLineInfo(char *buf,uint sourcePos,int *col,char *line)
 
 {
   int iVar1;
   char *local_18 [2];
   
-  iVar1 = Scr_GetLineNumInternal(param_1,param_2,local_18,param_3);
-  Scr_CopyFormattedLine(param_4,local_18[0]);
+  iVar1 = Scr_GetLineNumInternal(buf,sourcePos,local_18,col);
+  Scr_CopyFormattedLine(line,local_18[0]);
   return iVar1;
 }
 
@@ -9086,8 +9253,8 @@ int __cdecl Scr_GetLineInfo(char *param_1,uint param_2,int *param_3,char *param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_PrintSourcePos(scrContext_t *param_1,int param_2,char *param_3,char *param_4,uint param_5,
-                  uint param_6,bool param_7)
+Scr_PrintSourcePos(scrContext_t *scrContext,int channel,char *filename,char *buf,uint sourcePos,
+                  uint offset,bool bError)
 
 {
   longlong lVar1;
@@ -9100,21 +9267,21 @@ Scr_PrintSourcePos(scrContext_t *param_1,int param_2,char *param_3,char *param_4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (param_3 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x703,
                        ASSERT_TYPE_ASSERT,"( filename )","%s");
   }
-  Scr_GetLineNumInternal(param_4,param_5,&local_440,local_448);
+  Scr_GetLineNumInternal(buf,sourcePos,&local_440,local_448);
   Scr_CopyFormattedLine(local_438,local_440);
   Com_MapLoadErrors_PushIgnore();
-  if (param_7) {
-    Com_PrintError(param_2,"(file \'%s\'%s, line %d, offset %d)\n");
-    Com_PrintError(param_2,"%s\n");
+  if (bError) {
+    Com_PrintError(channel,"(file \'%s\'%s, line %d, offset %d)\n");
+    Com_PrintError(channel,"%s\n");
   }
   else {
-    Com_Printf(param_2,"%s: c:\\trees\\iw5\\game\\share\\raw\\%s, line %d, offset %d\n");
-    Com_Printf(param_2,"%s\n");
+    Com_Printf(channel,"%s: c:\\trees\\iw5\\game\\share\\raw\\%s, line %d, offset %d\n");
+    Com_Printf(channel,"%s\n");
   }
   lVar1 = (longlong)local_448[0];
   iVar2 = 0;
@@ -9135,11 +9302,11 @@ Scr_PrintSourcePos(scrContext_t *param_1,int param_2,char *param_3,char *param_4
                          ASSERT_TYPE_ASSERT,
                          "(i < static_cast<int>( ( sizeof( *array_counter( line ) ) + 0 ) ))","%s");
     }
-    if (param_7) {
-      Com_PrintError(param_2,"%s\n");
+    if (bError) {
+      Com_PrintError(channel,"%s\n");
     }
     else {
-      Com_Printf(param_2,"%s\n");
+      Com_Printf(channel,"%s\n");
     }
     Com_MapLoadErrors_PopIgnore();
     return;
@@ -9161,7 +9328,8 @@ Scr_PrintSourcePos(scrContext_t *param_1,int param_2,char *param_3,char *param_4
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-Scr_GetSourcePos(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,int param_5)
+Scr_GetSourcePos(scrContext_t *scrContext,uint bufferIndex,uint sourcePos,char *outBuf,int outBufLen
+                )
 
 {
   int iVar1;
@@ -9172,16 +9340,16 @@ Scr_GetSourcePos(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,i
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x774,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
   iVar1 = Scr_GetLineNumInternal
-                    ((param_1->m_parserPub).sourceBufferLookup[param_2].sourceBuf,param_3,&local_440
-                     ,local_448);
+                    ((scrContext->m_parserPub).sourceBufferLookup[bufferIndex].sourceBuf,sourcePos,
+                     &local_440,local_448);
   Scr_CopyFormattedLine(local_438,local_440);
-  Com_sprintf_truncate(param_4,(longlong)param_5,"%s // %s%s, line %d");
+  Com_sprintf_truncate(outBuf,(longlong)outBufLen,"%s // %s%s, line %d");
   return iVar1;
 }
 
@@ -9196,15 +9364,15 @@ Scr_GetSourcePos(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,i
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_GetSourcePos2(scrContext_t *param_1,uint param_2,int param_3,char *param_4,int param_5)
+Scr_GetSourcePos2(scrContext_t *scrContext,uint bufferIndex,int lineNum,char *outBuf,int outBufLen)
 
 {
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  Com_sprintf_truncate(param_4,(longlong)param_5,"%s%s %d");
+  Com_sprintf_truncate(outBuf,(longlong)outBufLen,"%s%s %d");
   return;
 }
 
@@ -9221,7 +9389,8 @@ Scr_GetSourcePos2(scrContext_t *param_1,uint param_2,int param_3,char *param_4,i
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_GetSourcePos3(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,int param_5)
+Scr_GetSourcePos3(scrContext_t *scrContext,uint bufferIndex,uint sourcePos,char *outBuf,
+                 int outBufLen)
 
 {
   undefined1 auStackY_478 [32];
@@ -9231,16 +9400,16 @@ Scr_GetSourcePos3(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x78a,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
   Scr_GetLineNumInternal
-            ((param_1->m_parserPub).sourceBufferLookup[param_2].sourceBuf,param_3,&local_440,
-             local_448);
+            ((scrContext->m_parserPub).sourceBufferLookup[bufferIndex].sourceBuf,sourcePos,
+             &local_440,local_448);
   Scr_CopyFormattedLine(local_438,local_440);
-  Com_sprintf_truncate(param_4,(longlong)param_5,"%s%s %d");
+  Com_sprintf_truncate(outBuf,(longlong)outBufLen,"%s%s %d");
   return;
 }
 
@@ -9254,7 +9423,7 @@ Scr_GetSourcePos3(scrContext_t *param_1,uint param_2,uint param_3,char *param_4,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetSourceBuffer(scrContext_t *param_1,char *param_2)
+uint __cdecl Scr_GetSourceBuffer(scrContext_t *scrContext,char *codePos)
 
 {
   SourceBufferInfo *pSVar1;
@@ -9262,19 +9431,19 @@ uint __cdecl Scr_GetSourceBuffer(scrContext_t *param_1,char *param_2)
   int iVar3;
   uint uVar4;
   
-  iVar3 = Scr_IsInOpcodeMemory(param_1,param_2);
+  iVar3 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x795,
                        ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
   }
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
-    uVar4 = (param_1->m_parserPub).sourceBufferLookupLen - 1;
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
+    uVar4 = (scrContext->m_parserPub).sourceBufferLookupLen - 1;
     if (uVar4 != 0) {
-      pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
+      pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
       do {
         if (((pSVar1[uVar4].gshFile == false) &&
-            (pcVar2 = pSVar1[uVar4].codePos, pcVar2 != (char *)0x0)) && (pcVar2 <= param_2)) {
+            (pcVar2 = pSVar1[uVar4].codePos, pcVar2 != (char *)0x0)) && (pcVar2 <= codePos)) {
           return uVar4;
         }
         uVar4 = uVar4 - 1;
@@ -9298,7 +9467,7 @@ uint __cdecl Scr_GetSourceBuffer(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetSourceBuffer_Fast(scrContext_t *param_1,char *param_2)
+uint __cdecl Scr_GetSourceBuffer_Fast(scrContext_t *scrContext,char *codePos)
 
 {
   SourceBufferInfo *pSVar1;
@@ -9309,28 +9478,28 @@ uint __cdecl Scr_GetSourceBuffer_Fast(scrContext_t *param_1,char *param_2)
   uint uVar6;
   uint uVar7;
   
-  iVar3 = Scr_IsInOpcodeMemory(param_1,param_2);
+  iVar3 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x7bb,
                        ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
   }
-  if ((param_1->m_parserPub).sourceBufferLookupLen == 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x7bc,
                        ASSERT_TYPE_ASSERT,"( pScrParserPub->sourceBufferLookupLen > 0 )","%s");
   }
-  if (param_2 < ((param_1->m_parserPub).sourceBufferLookup)->codePos) {
+  if (codePos < ((scrContext->m_parserPub).sourceBufferLookup)->codePos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x7bf,
                        ASSERT_TYPE_ASSERT,
                        "( codePos >= pScrParserPub->sourceBufferLookup[0].codePos )","%s");
   }
-  pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
+  pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
   uVar6 = 0;
-  pSVar2 = (param_1->m_parserPub).sourceBufferCodeLookup;
-  uVar7 = (int)param_2 - *(int *)&pSVar1->codePos;
-  uVar5 = (param_1->m_parserPub).sourceBufferCodeLookupLen - 1;
+  pSVar2 = (scrContext->m_parserPub).sourceBufferCodeLookup;
+  uVar7 = (int)codePos - *(int *)&pSVar1->codePos;
+  uVar5 = (scrContext->m_parserPub).sourceBufferCodeLookupLen - 1;
   do {
     uVar4 = uVar5 + uVar6 >> 1;
     if (uVar7 < pSVar2[uVar4].start) {
@@ -9342,7 +9511,7 @@ uint __cdecl Scr_GetSourceBuffer_Fast(scrContext_t *param_1,char *param_2)
     }
   } while (uVar6 <= uVar5);
   uVar5 = pSVar2[uVar4].sourceBufferIndex;
-  if ((pSVar1[uVar5].codePos <= param_2) && (param_2 <= pSVar1[uVar5].codePosEnd)) {
+  if ((pSVar1[uVar5].codePos <= codePos) && (codePos <= pSVar1[uVar5].codePosEnd)) {
     return uVar5;
   }
                     /* WARNING: Subroutine does not return */
@@ -9362,14 +9531,14 @@ uint __cdecl Scr_GetSourceBuffer_Fast(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_HasSourceBuffer(scrContext_t *param_1,char *param_2)
+bool __cdecl Scr_HasSourceBuffer(scrContext_t *scrContext,char *codePos)
 
 {
   char *pcVar1;
   int iVar2;
   
-  pcVar1 = (param_1->m_varPub).programBuffer;
-  iVar2 = Scr_IsInOpcodeMemory(param_1,param_2);
+  pcVar1 = (scrContext->m_varPub).programBuffer;
+  iVar2 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if ((pcVar1 != (char *)0x0) && (iVar2 != 0)) {
     return true;
   }
@@ -9386,7 +9555,7 @@ bool __cdecl Scr_HasSourceBuffer(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetTextSourcePos(scrContext_t *param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl Scr_GetTextSourcePos(scrContext_t *scrContext,char *buf,char *codePos,char *line)
 
 {
   char *pcVar1;
@@ -9397,21 +9566,21 @@ void __cdecl Scr_GetTextSourcePos(scrContext_t *param_1,char *param_2,char *para
   int local_res8 [2];
   char *local_28 [2];
   
-  if (((param_1->m_varPub).developer != false) && (param_3 != (char *)0x0)) {
-    pcVar1 = (param_1->m_varPub).programBuffer;
-    iVar3 = Scr_IsInOpcodeMemory(param_1,param_3);
-    if ((pcVar1 != (char *)0x0) && ((iVar3 != 0 && (param_3 != &g_EndPos)))) {
-      uVar4 = Scr_GetSourceBuffer(param_1,param_3 + -1);
-      pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
-      pOVar5 = Scr_GetPrevSourcePosOpcodeLookup(param_1,param_3 + -1);
+  if (((scrContext->m_varPub).developer != false) && (codePos != (char *)0x0)) {
+    pcVar1 = (scrContext->m_varPub).programBuffer;
+    iVar3 = Scr_IsInOpcodeMemory(scrContext,codePos);
+    if ((pcVar1 != (char *)0x0) && ((iVar3 != 0 && (codePos != &g_EndPos)))) {
+      uVar4 = Scr_GetSourceBuffer(scrContext,codePos + -1);
+      pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
+      pOVar5 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,codePos + -1);
       Scr_GetLineNumInternal
-                ((param_1->m_parserPub).sourceBufferLookup[uVar4].sourceBuf,
+                ((scrContext->m_parserPub).sourceBufferLookup[uVar4].sourceBuf,
                  (uint)pSVar2[pOVar5->sourcePosIndex] & 0xffffff,local_28,local_res8);
-      Scr_CopyFormattedLine(param_4,local_28[0]);
+      Scr_CopyFormattedLine(line,local_28[0]);
       return;
     }
   }
-  *param_4 = '\0';
+  *line = '\0';
   return;
 }
 
@@ -9427,7 +9596,7 @@ void __cdecl Scr_GetTextSourcePos(scrContext_t *param_1,char *param_2,char *para
 
 void __cdecl
 Scr_PrintPrevCodePos
-          (scrContext_t *param_1,int param_2,ScriptCodePos param_3,uint param_4,bool param_5)
+          (scrContext_t *scrContext,int channel,ScriptCodePos codePos,uint index,bool bError)
 
 {
   SourceBufferInfo *pSVar1;
@@ -9435,61 +9604,61 @@ Scr_PrintPrevCodePos
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  uint uVar6;
-  int iVar7;
-  char *pcVar8;
+  uint sourcePos;
+  int iVar6;
+  char *pcVar7;
   ScriptCodePos_u_0 local_res18;
   
-  local_res18 = param_3.field0_0x0;
-  if (param_3.field0_0x0 == (char *)0x0) {
-    Com_PrintError(param_2,"<frozen thread>\n");
+  local_res18 = codePos.field0_0x0;
+  if (codePos.field0_0x0 == (char *)0x0) {
+    Com_PrintError(channel,"<frozen thread>\n");
     return;
   }
   bVar3 = ScriptCodePos::IsEndPos((ScriptCodePos *)&local_res18);
   if (!bVar3) {
-    bVar3 = (param_1->m_varPub).developer;
+    bVar3 = (scrContext->m_varPub).developer;
     bVar4 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_res18);
     SVar2 = local_res18;
     if (bVar4) {
       if (bVar3 != false) {
-        bVar3 = Scr_HasSourceBuffer(param_1,local_res18.m_scriptPos);
+        bVar3 = Scr_HasSourceBuffer(scrContext,local_res18.m_scriptPos);
         if (bVar3) {
-          pcVar8 = (char *)(SVar2.m_genericPos - 1);
-          uVar5 = Scr_GetSourceBuffer(param_1,pcVar8);
-          iVar7 = *(int *)&(param_1->m_parserPub).sourceBufferLookup[uVar5].codePos;
-          uVar6 = Scr_GetPrevSourcePos(param_1,pcVar8,param_4);
-          pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
-          Scr_PrintSourcePos(param_1,param_2,pSVar1[uVar5].buf,pSVar1[uVar5].sourceBuf,uVar6,
-                             (int)SVar2.m_genericPos - iVar7,param_5);
+          pcVar7 = (char *)(SVar2.m_genericPos - 1);
+          uVar5 = Scr_GetSourceBuffer(scrContext,pcVar7);
+          iVar6 = *(int *)&(scrContext->m_parserPub).sourceBufferLookup[uVar5].codePos;
+          sourcePos = Scr_GetPrevSourcePos(scrContext,pcVar7,index);
+          pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
+          Scr_PrintSourcePos(scrContext,channel,pSVar1[uVar5].buf,pSVar1[uVar5].sourceBuf,sourcePos,
+                             (int)SVar2.m_genericPos - iVar6,bError);
         }
-        else if (param_5) {
-          Com_PrintError(param_2,"%p\n\n");
+        else if (bError) {
+          Com_PrintError(channel,"%p\n\n");
         }
         else {
-          Com_Printf(param_2,"%p\n\n");
+          Com_Printf(channel,"%p\n\n");
         }
         return;
       }
-      iVar7 = Scr_IsInOpcodeMemory(param_1,(char *)(local_res18.m_genericPos - 1));
-      if (iVar7 == 0) {
-        pcVar8 = "%p\n\n";
+      iVar6 = Scr_IsInOpcodeMemory(scrContext,(char *)(local_res18.m_genericPos - 1));
+      if (iVar6 == 0) {
+        pcVar7 = "%p\n\n";
       }
       else {
-        pcVar8 = "@ %lld\n";
+        pcVar7 = "@ %lld\n";
       }
-      if (param_5) {
-        Com_PrintError(param_2,pcVar8);
+      if (bError) {
+        Com_PrintError(channel,pcVar7);
         return;
       }
-      Com_Printf(param_2,pcVar8);
+      Com_Printf(channel,pcVar7);
       return;
     }
   }
-  if (param_5) {
-    Com_PrintError(param_2,"<removed thread>\n");
+  if (bError) {
+    Com_PrintError(channel,"<removed thread>\n");
     return;
   }
-  Com_Printf(param_2,"<removed thread>\n");
+  Com_Printf(channel,"<removed thread>\n");
   return;
 }
 
@@ -9507,8 +9676,8 @@ Scr_PrintPrevCodePos
 
 int __cdecl
 Scr_PrintPrevCodePosToBufferWOptions
-          (scrContext_t *param_1,char *param_2,int param_3,int *param_4,ScriptCodePos param_5,
-          uint param_6,bool param_7,bool param_8,bool param_9)
+          (scrContext_t *scrContext,char *msg,int msgSize,int *msgPos,ScriptCodePos codePos,
+          uint index,bool bFileNline,bool bSource,bool bPosOnLine)
 
 {
   SourceBufferInfo *pSVar1;
@@ -9516,12 +9685,12 @@ Scr_PrintPrevCodePosToBufferWOptions
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  uint uVar6;
-  int iVar7;
-  longlong lVar8;
-  int iVar9;
-  char *pcVar10;
-  ulong64 uVar11;
+  uint sourcePos;
+  int iVar6;
+  longlong lVar7;
+  int iVar8;
+  char *pcVar9;
+  ulong64 destSize;
   undefined1 auStackY_4b8 [32];
   ScriptCodePos_u_0 local_478;
   int local_470 [2];
@@ -9530,84 +9699,84 @@ Scr_PrintPrevCodePosToBufferWOptions
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  uVar11 = (ulong64)param_3;
-  local_478 = param_5.field0_0x0;
-  if (param_5.field0_0x0 == (char *)0x0) {
-    pcVar10 = "<frozen thread>\n";
+  destSize = (ulong64)msgSize;
+  local_478 = codePos.field0_0x0;
+  if (codePos.field0_0x0 == (char *)0x0) {
+    pcVar9 = "<frozen thread>\n";
 LAB_141567705:
-    Com_sprintfPos_truncate(param_2,uVar11,param_4,pcVar10);
+    Com_sprintfPos_truncate(msg,destSize,msgPos,pcVar9);
     return -1;
   }
   bVar3 = ScriptCodePos::IsEndPos((ScriptCodePos *)&local_478);
   if (bVar3) {
-    pcVar10 = "<removed thread>\n";
+    pcVar9 = "<removed thread>\n";
     goto LAB_141567705;
   }
-  bVar3 = (param_1->m_varPub).developer;
+  bVar3 = (scrContext->m_varPub).developer;
   bVar4 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_478);
   SVar2 = local_478;
   if (!bVar4) {
     return -1;
   }
   if (bVar3 == false) {
-    iVar7 = Scr_IsInOpcodeMemory(param_1,(char *)(local_478.m_genericPos - 1));
-    if (iVar7 != 0) {
-      pcVar10 = "@ %lld\n";
+    iVar6 = Scr_IsInOpcodeMemory(scrContext,(char *)(local_478.m_genericPos - 1));
+    if (iVar6 != 0) {
+      pcVar9 = "@ %lld\n";
       goto LAB_141567991;
     }
   }
   else {
-    bVar3 = Scr_HasSourceBuffer(param_1,local_478.m_scriptPos);
+    bVar3 = Scr_HasSourceBuffer(scrContext,local_478.m_scriptPos);
     if (bVar3) {
-      uVar5 = Scr_GetSourceBuffer(param_1,(char *)(SVar2.m_genericPos - 1));
-      uVar6 = Scr_GetPrevSourcePos(param_1,(char *)(SVar2.m_genericPos - 1),param_6);
-      pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
+      uVar5 = Scr_GetSourceBuffer(scrContext,(char *)(SVar2.m_genericPos - 1));
+      sourcePos = Scr_GetPrevSourcePos(scrContext,(char *)(SVar2.m_genericPos - 1),index);
+      pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
       if (pSVar1[uVar5].buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x733,
                            ASSERT_TYPE_ASSERT,"( filename )","%s");
       }
-      iVar7 = Scr_GetLineNumInternal(pSVar1[uVar5].sourceBuf,uVar6,local_468,local_470);
+      iVar6 = Scr_GetLineNumInternal(pSVar1[uVar5].sourceBuf,sourcePos,local_468,local_470);
       Scr_CopyFormattedLine(local_458,local_468[0]);
-      if (param_7) {
-        Com_sprintfPos_truncate(param_2,uVar11,param_4,"%s: %s, line %u\n");
+      if (bFileNline) {
+        Com_sprintfPos_truncate(msg,destSize,msgPos,"%s: %s, line %u\n");
       }
-      if (param_8) {
-        Com_sprintfPos_truncate(param_2,uVar11,param_4,"%s\n");
+      if (bSource) {
+        Com_sprintfPos_truncate(msg,destSize,msgPos,"%s\n");
       }
-      if (param_9) {
-        lVar8 = (longlong)local_470[0];
-        iVar9 = 0;
+      if (bPosOnLine) {
+        lVar7 = (longlong)local_470[0];
+        iVar8 = 0;
         if (0 < local_470[0]) {
-          pcVar10 = local_458;
-          for (; iVar9 = local_470[0], lVar8 != 0; lVar8 = lVar8 + -1) {
-            *pcVar10 = ' ';
-            pcVar10 = pcVar10 + 1;
+          pcVar9 = local_458;
+          for (; iVar8 = local_470[0], lVar7 != 0; lVar7 = lVar7 + -1) {
+            *pcVar9 = ' ';
+            pcVar9 = pcVar9 + 1;
           }
         }
-        lVar8 = (longlong)iVar9;
-        local_458[lVar8] = '*';
-        if (0x3ff < lVar8 + 1U) {
+        lVar7 = (longlong)iVar8;
+        local_458[lVar7] = '*';
+        if (0x3ff < lVar7 + 1U) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        local_458[lVar8 + 1] = '\0';
-        if (0x3ff < iVar9 + 1U) {
+        local_458[lVar7 + 1] = '\0';
+        if (0x3ff < iVar8 + 1U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x743,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( i ) < (unsigned)( ( sizeof( *array_counter( line ) ) + 0 ) )"
                              ,"i doesn\'t index ARRAY_COUNT( line )\n\t%i not in [0, %i)");
         }
-        Com_sprintfPos_truncate(param_2,uVar11,param_4,"%s\n");
-        return iVar7;
+        Com_sprintfPos_truncate(msg,destSize,msgPos,"%s\n");
+        return iVar6;
       }
-      return iVar7;
+      return iVar6;
     }
   }
-  pcVar10 = "%p\n\n";
+  pcVar9 = "%p\n\n";
 LAB_141567991:
-  Com_sprintfPos_truncate(param_2,uVar11,param_4,pcVar10);
+  Com_sprintfPos_truncate(msg,destSize,msgPos,pcVar9);
   return -1;
 }
 
@@ -9623,12 +9792,11 @@ LAB_141567991:
 
 void __cdecl
 Scr_PrintPrevCodePosToBuffer
-          (scrContext_t *param_1,char *param_2,int param_3,int *param_4,ScriptCodePos param_5,
-          uint param_6)
+          (scrContext_t *scrContext,char *msg,int msgSize,int *msgPos,ScriptCodePos codePos,
+          uint index)
 
 {
-  Scr_PrintPrevCodePosToBufferWOptions
-            (param_1,param_2,param_3,param_4,param_5,param_6,true,true,true);
+  Scr_PrintPrevCodePosToBufferWOptions(scrContext,msg,msgSize,msgPos,codePos,index,true,true,true);
   return;
 }
 
@@ -9642,18 +9810,18 @@ Scr_PrintPrevCodePosToBuffer
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_PrevCodePosFileName(scrContext_t *param_1,ScriptCodePos param_2)
+char * __cdecl Scr_PrevCodePosFileName(scrContext_t *scrContext,ScriptCodePos scriptCodePos)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   char *pcVar4;
-  char *pcVar5;
+  char *pos;
   ScriptCodePos_u_0 local_res10;
   
-  local_res10 = param_2.field0_0x0;
-  if ((param_1->m_varPub).developer == false) {
+  local_res10 = scriptCodePos.field0_0x0;
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x8fa,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
@@ -9666,14 +9834,14 @@ char * __cdecl Scr_PrevCodePosFileName(scrContext_t *param_1,ScriptCodePos param
   if (bVar1) {
     return "<removed thread>";
   }
-  pcVar5 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
-  pcVar4 = (param_1->m_varPub).programBuffer;
-  iVar2 = Scr_IsInOpcodeMemory(param_1,pcVar5);
+  pos = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
+  pcVar4 = (scrContext->m_varPub).programBuffer;
+  iVar2 = Scr_IsInOpcodeMemory(scrContext,pos);
   if ((pcVar4 != (char *)0x0) && (iVar2 != 0)) {
-    uVar3 = Scr_GetSourceBuffer(param_1,pcVar5 + -1);
-    return (param_1->m_parserPub).sourceBufferLookup[uVar3].buf;
+    uVar3 = Scr_GetSourceBuffer(scrContext,pos + -1);
+    return (scrContext->m_parserPub).sourceBufferLookup[uVar3].buf;
   }
-  return pcVar5;
+  return pos;
 }
 
 
@@ -9686,7 +9854,7 @@ char * __cdecl Scr_PrevCodePosFileName(scrContext_t *param_1,ScriptCodePos param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_PrevCodePosFunctionName(scrContext_t *param_1,ScriptCodePos param_2)
+char * __cdecl Scr_PrevCodePosFunctionName(scrContext_t *scrContext,ScriptCodePos scriptCodePos)
 
 {
   SourceLookup *pSVar1;
@@ -9694,13 +9862,13 @@ char * __cdecl Scr_PrevCodePosFunctionName(scrContext_t *param_1,ScriptCodePos p
   int iVar3;
   uint uVar4;
   char *pcVar5;
-  char *pcVar6;
-  OpcodeLookup *pOVar7;
+  char *pos;
+  OpcodeLookup *pOVar6;
   char *local_res8;
   ScriptCodePos_u_0 local_res10;
   
-  local_res10 = param_2.field0_0x0;
-  if ((param_1->m_varPub).developer == false) {
+  local_res10 = scriptCodePos.field0_0x0;
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x923,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
@@ -9713,16 +9881,16 @@ char * __cdecl Scr_PrevCodePosFunctionName(scrContext_t *param_1,ScriptCodePos p
   if (bVar2) {
     return "<removed thread>";
   }
-  pcVar6 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
-  pcVar5 = (param_1->m_varPub).programBuffer;
-  iVar3 = Scr_IsInOpcodeMemory(param_1,pcVar6);
+  pos = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
+  pcVar5 = (scrContext->m_varPub).programBuffer;
+  iVar3 = Scr_IsInOpcodeMemory(scrContext,pos);
   if ((pcVar5 != (char *)0x0) && (iVar3 != 0)) {
-    uVar4 = Scr_GetSourceBuffer(param_1,pcVar6 + -1);
-    pSVar1 = (param_1->m_parserGlob).sourcePosLookup;
-    pOVar7 = Scr_GetPrevSourcePosOpcodeLookup(param_1,pcVar6 + -1);
+    uVar4 = Scr_GetSourceBuffer(scrContext,pos + -1);
+    pSVar1 = (scrContext->m_parserGlob).sourcePosLookup;
+    pOVar6 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,pos + -1);
     Scr_GetFunctionLineNumInternal
-              ((param_1->m_parserPub).sourceBufferLookup[uVar4].sourceBuf,
-               (uint)pSVar1[pOVar7->sourcePosIndex] & 0xffffff,&local_res8);
+              ((scrContext->m_parserPub).sourceBufferLookup[uVar4].sourceBuf,
+               (uint)pSVar1[pOVar6->sourcePosIndex] & 0xffffff,&local_res8);
     return local_res8;
   }
   return "<unknown>";
@@ -9739,7 +9907,7 @@ char * __cdecl Scr_PrevCodePosFunctionName(scrContext_t *param_1,ScriptCodePos p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-Scr_PrevCodePosFileNameMatches(scrContext_t *param_1,ScriptCodePos param_2,char *param_3)
+Scr_PrevCodePosFileNameMatches(scrContext_t *scrContext,ScriptCodePos scriptCodePos,char *fileName)
 
 {
   char *pcVar1;
@@ -9749,14 +9917,14 @@ Scr_PrevCodePosFileNameMatches(scrContext_t *param_1,ScriptCodePos param_2,char 
   char *pcVar5;
   ScriptCodePos_u_0 local_res8;
   
-  if (param_3 == (char *)0x0) {
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x953,
                        ASSERT_TYPE_ASSERT,"( fileName )","%s");
   }
-  if ((param_1->m_varPub).developer != false) {
-    local_res8 = param_2.field0_0x0;
-    if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer != false) {
+    local_res8 = scriptCodePos.field0_0x0;
+    if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x8fa,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
@@ -9772,18 +9940,18 @@ Scr_PrevCodePosFileNameMatches(scrContext_t *param_1,ScriptCodePos param_2,char 
       }
       else {
         pcVar5 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res8);
-        pcVar1 = (param_1->m_varPub).programBuffer;
-        iVar3 = Scr_IsInOpcodeMemory(param_1,pcVar5);
+        pcVar1 = (scrContext->m_varPub).programBuffer;
+        iVar3 = Scr_IsInOpcodeMemory(scrContext,pcVar5);
         if ((pcVar1 != (char *)0x0) && (iVar3 != 0)) {
-          uVar4 = Scr_GetSourceBuffer(param_1,pcVar5 + -1);
-          pcVar5 = (param_1->m_parserPub).sourceBufferLookup[uVar4].buf;
+          uVar4 = Scr_GetSourceBuffer(scrContext,pcVar5 + -1);
+          pcVar5 = (scrContext->m_parserPub).sourceBufferLookup[uVar4].buf;
         }
         if (pcVar5 == (char *)0x0) {
           return false;
         }
       }
     }
-    pcVar5 = I_stristr(pcVar5,param_3);
+    pcVar5 = I_stristr(pcVar5,fileName);
     return pcVar5 != (char *)0x0;
   }
                     /* WARNING: Subroutine does not return */
@@ -9805,7 +9973,8 @@ Scr_PrevCodePosFileNameMatches(scrContext_t *param_1,ScriptCodePos param_2,char 
 
 void __cdecl
 Scr_PrintPrevCodePosSpreadSheet
-          (scrContext_t *param_1,int param_2,ScriptCodePos param_3,bool param_4,bool param_5)
+          (scrContext_t *scrContext,int channel,ScriptCodePos scriptCodePos,bool summary,
+          bool functionSummary)
 
 {
   char *pcVar1;
@@ -9816,7 +9985,7 @@ Scr_PrintPrevCodePosSpreadSheet
   uint uVar6;
   char *pcVar7;
   OpcodeLookup *pOVar8;
-  uint uVar9;
+  uint sourcePos;
   undefined1 auStackY_498 [32];
   ScriptCodePos_u_0 local_468;
   undefined8 local_460;
@@ -9825,37 +9994,37 @@ Scr_PrintPrevCodePosSpreadSheet
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_498;
-  local_468 = param_3.field0_0x0;
-  if ((param_1->m_varPub).developer == false) {
+  local_468 = scriptCodePos.field0_0x0;
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x963,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
   pcVar7 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_468);
   if (pcVar7 == (char *)0x0) {
-    Com_PrintMessage(param_2,"<frozen thread>\n",0);
+    Com_PrintMessage(channel,"<frozen thread>\n",0);
   }
   else {
     bVar4 = ScriptCodePos::IsEndPos((ScriptCodePos *)&local_468);
     if (bVar4) {
-      Com_PrintMessage(param_2,"<removed thread>\n",0);
+      Com_PrintMessage(channel,"<removed thread>\n",0);
     }
     else {
       bVar4 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_468);
       if (bVar4) {
         pcVar7 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_468);
-        pcVar1 = (param_1->m_varPub).programBuffer;
-        iVar5 = Scr_IsInOpcodeMemory(param_1,pcVar7);
+        pcVar1 = (scrContext->m_varPub).programBuffer;
+        iVar5 = Scr_IsInOpcodeMemory(scrContext,pcVar7);
         if ((pcVar1 == (char *)0x0) || (iVar5 == 0)) {
           pcVar7 = va("%s\n");
-          Com_PrintMessage(param_2,pcVar7,0);
+          Com_PrintMessage(channel,pcVar7,0);
         }
         else {
           pcVar7 = pcVar7 + -1;
-          uVar6 = Scr_GetSourceBuffer(param_1,pcVar7);
-          if (param_4) {
-            Scr_GetPrevSourcePosOpcodeLookup(param_1,pcVar7);
-            if ((param_1->m_parserPub).sourceBufferLookup[uVar6].buf == (char *)0x0) {
+          uVar6 = Scr_GetSourceBuffer(scrContext,pcVar7);
+          if (summary) {
+            Scr_GetPrevSourcePosOpcodeLookup(scrContext,pcVar7);
+            if ((scrContext->m_parserPub).sourceBufferLookup[uVar6].buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",
                                  0x768,ASSERT_TYPE_ASSERT,"( filename )","%s");
@@ -9863,19 +10032,19 @@ Scr_PrintPrevCodePosSpreadSheet
             pcVar7 = va("%s%s\t\n");
           }
           else {
-            pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
-            pOVar8 = Scr_GetPrevSourcePosOpcodeLookup(param_1,pcVar7);
-            pSVar3 = (param_1->m_parserPub).sourceBufferLookup;
+            pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
+            pOVar8 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,pcVar7);
+            pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
             pcVar7 = pSVar3[uVar6].sourceBuf;
-            uVar9 = (uint)pSVar2[pOVar8->sourcePosIndex] & 0xffffff;
+            sourcePos = (uint)pSVar2[pOVar8->sourcePosIndex] & 0xffffff;
             pcVar1 = pSVar3[uVar6].buf;
-            if (param_5) {
+            if (functionSummary) {
               if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",
                                    0x75e,ASSERT_TYPE_ASSERT,"( filename )","%s");
               }
-              Scr_GetFunctionLineNumInternal(pcVar7,uVar9,(char **)&local_460);
+              Scr_GetFunctionLineNumInternal(pcVar7,sourcePos,(char **)&local_460);
               Scr_CopyFormattedLine(local_448,(char *)CONCAT44(local_460._4_4_,(int)local_460));
               pcVar7 = va("%s%s\t%d\t%s\n");
             }
@@ -9885,12 +10054,12 @@ Scr_PrintPrevCodePosSpreadSheet
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",
                                    0x751,ASSERT_TYPE_ASSERT,"( filename )","%s");
               }
-              Scr_GetLineNumInternal(pcVar7,uVar9,local_458,(int *)&local_460);
+              Scr_GetLineNumInternal(pcVar7,sourcePos,local_458,(int *)&local_460);
               Scr_CopyFormattedLine(local_448,local_458[0]);
               pcVar7 = va("%s%s\t%d\t%s\t%d\n");
             }
           }
-          Com_PrintMessage(param_2,pcVar7,0);
+          Com_PrintMessage(channel,pcVar7,0);
         }
       }
     }
@@ -9908,7 +10077,7 @@ Scr_PrintPrevCodePosSpreadSheet
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PrintLookupBufferUsage(scrContext_t *param_1)
+void __cdecl Scr_PrintLookupBufferUsage(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -9918,8 +10087,8 @@ void __cdecl Scr_PrintLookupBufferUsage(scrContext_t *param_1)
   int iVar5;
   code *pcVar6;
   
-  uVar3 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).opcodeLookupUser);
-  uVar4 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourcePosLookupUser);
+  uVar3 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).opcodeLookupUser);
+  uVar4 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourcePosLookupUser);
   iVar5 = (int)((uVar3 * 100) / 0x2200000);
   iVar2 = (int)((uVar4 * 100) / 0x900000);
   if ((iVar5 < 0x5a) && (iVar2 < 0x5a)) {
@@ -9933,15 +10102,15 @@ void __cdecl Scr_PrintLookupBufferUsage(scrContext_t *param_1)
     pcVar6 = Com_Printf;
   }
   (*pcVar6)(0x18,"Script Lookup Buffer Usage (used/available in kb)\n");
-  uVar3 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).opcodeLookupUser);
+  uVar3 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).opcodeLookupUser);
   (*pcVar6)(0x18,"\tOpcodeBufferUsage: %i/%i (%i %%)\n",
             (int)(((int)uVar3 >> 0x1f & 0x3ffU) + (int)uVar3) >> 10,0x8800,iVar5);
-  uVar3 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourcePosLookupUser);
+  uVar3 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourcePosLookupUser);
   (*pcVar6)(0x18,"\tSourcePosLookup: %i/%i (%i %%)\n",
             (int)(((int)uVar3 >> 0x1f & 0x3ffU) + (int)uVar3) >> 10,0x2400,iVar2);
-  uVar3 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+  uVar3 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
   iVar2 = (int)uVar3 * 100;
-  uVar3 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferLookupUser);
+  uVar3 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferLookupUser);
   (*pcVar6)(0x18,"\tSourceBufferLookup: %i/%i (%i %%)\n",
             (int)(((int)uVar3 >> 0x1f & 0x3ffU) + (int)uVar3) >> 10,0x100,
             (int)((iVar2 >> 0x1f & 0x3ffffU) + iVar2) >> 0x12);
@@ -9961,7 +10130,7 @@ void __cdecl Scr_PrintLookupBufferUsage(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_GetCodePos(scrContext_t *param_1,char *param_2,uint param_3,char *param_4,int param_5)
+Scr_GetCodePos(scrContext_t *scrContext,char *codePos,uint index,char *outBuf,int outBufLen)
 
 {
   int iVar1;
@@ -9973,27 +10142,27 @@ Scr_GetCodePos(scrContext_t *param_1,char *param_2,uint param_3,char *param_4,in
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_488;
-  if ((param_1->m_varPub).developer == false) {
-    iVar1 = Scr_IsInOpcodeMemory(param_1,param_2);
+  if ((scrContext->m_varPub).developer == false) {
+    iVar1 = Scr_IsInOpcodeMemory(scrContext,codePos);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x9ce,
                          ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
     }
-    Com_sprintf(param_4,(longlong)param_5,"@ %zd");
+    Com_sprintf(outBuf,(longlong)outBufLen,"@ %zd");
   }
   else {
-    Scr_GetSourcePosOfType(param_1,param_2,SOURCE_TYPE_THREAD_START,1,&local_438);
-    if ((param_1->m_varPub).developer == false) {
+    Scr_GetSourcePosOfType(scrContext,codePos,SOURCE_TYPE_THREAD_START,1,&local_438);
+    if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x774,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
     }
     Scr_GetLineNumInternal
-              ((param_1->m_parserPub).sourceBufferLookup[local_438.bufferIndex].sourceBuf,
+              ((scrContext->m_parserPub).sourceBufferLookup[local_438.bufferIndex].sourceBuf,
                local_438.sourcePos,&local_440,local_448);
     Scr_CopyFormattedLine(local_428,local_440);
-    Com_sprintf_truncate(param_4,(longlong)param_5,"%s // %s%s, line %d");
+    Com_sprintf_truncate(outBuf,(longlong)outBufLen,"%s // %s%s, line %d");
   }
   return;
 }
@@ -10008,31 +10177,31 @@ Scr_GetCodePos(scrContext_t *param_1,char *param_2,uint param_3,char *param_4,in
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetFileAndLine(scrContext_t *param_1,char *param_2,char **param_3,int *param_4)
+void __cdecl Scr_GetFileAndLine(scrContext_t *scrContext,char *codePos,char **filename,int *linenum)
 
 {
   SourceLookup SVar1;
   int iVar2;
-  uint uVar3;
-  OpcodeLookup *pOVar4;
+  uint bufferIndex;
+  OpcodeLookup *pOVar3;
   
-  iVar2 = Scr_IsInOpcodeMemory(param_1,param_2);
+  iVar2 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x9db,
                        ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
   }
-  pOVar4 = Scr_GetPrevSourcePosOpcodeLookup(param_1,param_2);
-  if (pOVar4 == (OpcodeLookup *)0x0) {
-    *param_4 = 0;
-    *param_3 = "";
+  pOVar3 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,codePos);
+  if (pOVar3 == (OpcodeLookup *)0x0) {
+    *linenum = 0;
+    *filename = "";
   }
   else {
-    SVar1 = (param_1->m_parserGlob).sourcePosLookup[pOVar4->sourcePosIndex];
-    uVar3 = Scr_GetSourceBuffer(param_1,param_2);
-    iVar2 = Scr_GetLineNum(param_1,uVar3,(uint)SVar1 & 0xffffff);
-    *param_4 = iVar2 + 1;
-    *param_3 = (param_1->m_parserPub).sourceBufferLookup[uVar3].buf;
+    SVar1 = (scrContext->m_parserGlob).sourcePosLookup[pOVar3->sourcePosIndex];
+    bufferIndex = Scr_GetSourceBuffer(scrContext,codePos);
+    iVar2 = Scr_GetLineNum(scrContext,bufferIndex,(uint)SVar1 & 0xffffff);
+    *linenum = iVar2 + 1;
+    *filename = (scrContext->m_parserPub).sourceBufferLookup[bufferIndex].buf;
   }
   return;
 }
@@ -10048,96 +10217,98 @@ void __cdecl Scr_GetFileAndLine(scrContext_t *param_1,char *param_2,char **param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_AddProfileTime(scrContext_t *param_1,ScriptCodePos param_2,ulong64 param_3,ulong64 param_4)
+Scr_AddProfileTime(scrContext_t *scrContext,ScriptCodePos scriptCodePos,ulong64 time,
+                  ulong64 builtInTime)
 
 {
   OpcodeLookup *pOVar1;
   undefined8 uVar2;
   bool bVar3;
   int iVar4;
+  char *pos;
   char *pcVar5;
-  char *pcVar6;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
   ScriptCodePos_u_0 local_res10;
   
-  local_res10 = param_2.field0_0x0;
-  if (param_3 < param_4) {
+  local_res10 = scriptCodePos.field0_0x0;
+  if (time < builtInTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x9f6,
                        ASSERT_TYPE_ASSERT,"( builtInTime ) <= ( time )","%s <= %s\n\t%lli, %lli");
   }
   bVar3 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_res10);
-  if ((!bVar3) || ((param_1->m_parserGlob).opcodeLookupLen == 0)) {
+  if ((!bVar3) || ((scrContext->m_parserGlob).opcodeLookupLen == 0)) {
     return;
   }
-  pcVar5 = ScriptCodePos::GetScriptPos((ScriptCodePos *)&local_res10,param_1);
-  iVar4 = Scr_IsInOpcodeMemory(param_1,pcVar5);
+  pos = ScriptCodePos::GetScriptPos((ScriptCodePos *)&local_res10,scrContext);
+  iVar4 = Scr_IsInOpcodeMemory(scrContext,pos);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa04,
                        ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s");
   }
-  if ((param_1->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
-    uVar7 = 0;
-    uVar10 = (param_1->m_parserGlob).opcodeLookupLen - 1;
+  if ((scrContext->m_parserGlob).opcodeLookup != (OpcodeLookup *)0x0) {
+    uVar6 = 0;
+    uVar9 = (scrContext->m_parserGlob).opcodeLookupLen - 1;
     do {
-      uVar9 = uVar10 + (int)uVar7 >> 1;
-      iVar4 = (param_1->m_parserGlob).opcodeLookup[uVar9].codePosI;
+      uVar8 = uVar9 + (int)uVar6 >> 1;
+      iVar4 = (scrContext->m_parserGlob).opcodeLookup[uVar8].codePosI;
       if (iVar4 == 0) {
-        pcVar6 = (char *)0x0;
+        pcVar5 = (char *)0x0;
       }
       else {
-        pcVar6 = (char *)((longlong)iVar4 + param_1->m_parserBasePointer);
+        pcVar5 = (char *)((longlong)iVar4 + scrContext->m_parserBasePointer);
       }
-      if (pcVar6 < pcVar5) {
-        uVar7 = (ulonglong)(uVar9 + 1);
-        if ((param_1->m_parserGlob).opcodeLookupLen <= uVar9 + 1) {
+      if (pcVar5 < pos) {
+        uVar6 = (ulonglong)(uVar8 + 1);
+        if ((scrContext->m_parserGlob).opcodeLookupLen <= uVar8 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa18,
                              ASSERT_TYPE_ASSERT,"( low < pScrParserGlob->opcodeLookupLen )","%s");
         }
-        pOVar1 = (param_1->m_parserGlob).opcodeLookup;
-        if (pOVar1[uVar7].codePosI == 0) {
-          pcVar6 = (char *)0x0;
+        pOVar1 = (scrContext->m_parserGlob).opcodeLookup;
+        if (pOVar1[uVar6].codePosI == 0) {
+          pcVar5 = (char *)0x0;
         }
         else {
-          pcVar6 = (char *)((longlong)pOVar1[uVar7].codePosI + param_1->m_parserBasePointer);
+          pcVar5 = (char *)((longlong)pOVar1[uVar6].codePosI + scrContext->m_parserBasePointer);
         }
-        if (pcVar5 <= pcVar6) {
-          uVar2 = *(undefined8 *)(pOVar1 + uVar9);
-          uVar8 = ((undefined8 *)(pOVar1 + uVar9))->profileTimeQuantized + (param_3 >> 4);
-          uVar7 = 0x7ffffff;
-          if (uVar8 < 0x7ffffff) {
-            uVar7 = uVar8;
+        if (pos <= pcVar5) {
+          uVar2 = *(undefined8 *)(pOVar1 + uVar8);
+          uVar7 = ((undefined8 *)(pOVar1 + uVar8))->profileTimeQuantized + (time >> 4);
+          uVar6 = 0x7ffffff;
+          if (uVar7 < 0x7ffffff) {
+            uVar6 = uVar7;
           }
-          *(ulonglong *)(pOVar1 + uVar9) =
-               (uVar7 ^ pOVar1[uVar9].profileTimeQuantized) & 0x7ffffff ^ uVar2;
-          pOVar1 = (param_1->m_parserGlob).opcodeLookup;
-          uVar2 = *(undefined8 *)(pOVar1 + uVar9);
-          uVar8 = ((undefined8 *)(pOVar1 + uVar9))->profileBuiltInTimeQuantized + (param_4 >> 4);
-          uVar7 = 0x7ffffff;
-          if (uVar8 < 0x7ffffff) {
-            uVar7 = uVar8;
+          *(ulonglong *)(pOVar1 + uVar8) =
+               (uVar6 ^ pOVar1[uVar8].profileTimeQuantized) & 0x7ffffff ^ uVar2;
+          pOVar1 = (scrContext->m_parserGlob).opcodeLookup;
+          uVar2 = *(undefined8 *)(pOVar1 + uVar8);
+          uVar7 = ((undefined8 *)(pOVar1 + uVar8))->profileBuiltInTimeQuantized + (builtInTime >> 4)
+          ;
+          uVar6 = 0x7ffffff;
+          if (uVar7 < 0x7ffffff) {
+            uVar6 = uVar7;
           }
-          *(ulonglong *)(pOVar1 + uVar9) = (uVar7 << 0x1b ^ uVar2) & 0x3ffffff8000000 ^ uVar2;
-          pOVar1 = (param_1->m_parserGlob).opcodeLookup;
-          uVar2 = *(undefined8 *)(pOVar1 + uVar9);
-          uVar8 = ((undefined8 *)(pOVar1 + uVar9))->profileUsage + 1;
-          uVar7 = 0x3ff;
-          if (uVar8 < 0x3ff) {
-            uVar7 = uVar8;
+          *(ulonglong *)(pOVar1 + uVar8) = (uVar6 << 0x1b ^ uVar2) & 0x3ffffff8000000 ^ uVar2;
+          pOVar1 = (scrContext->m_parserGlob).opcodeLookup;
+          uVar2 = *(undefined8 *)(pOVar1 + uVar8);
+          uVar7 = ((undefined8 *)(pOVar1 + uVar8))->profileUsage + 1;
+          uVar6 = 0x3ff;
+          if (uVar7 < 0x3ff) {
+            uVar6 = uVar7;
           }
-          *(ulonglong *)(pOVar1 + uVar9) = uVar7 << 0x36 | uVar2 & 0x3fffffffffffff;
+          *(ulonglong *)(pOVar1 + uVar8) = uVar6 << 0x36 | uVar2 & 0x3fffffffffffff;
           return;
         }
       }
       else {
-        uVar10 = uVar9 - 1;
+        uVar9 = uVar8 - 1;
       }
-      if (uVar10 < (uint)uVar7) {
+      if (uVar9 < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa27,
                            ASSERT_TYPE_ASSERT,"","unreachable");
@@ -10152,11 +10323,11 @@ Scr_AddProfileTime(scrContext_t *param_1,ScriptCodePos param_2,ulong64 param_3,u
 
 // 141562BD0  Scr_CompareProfileTimes  (script/scr_parser.cpp:2604)
 
-bool __cdecl Scr_CompareProfileTimes(OpcodeLookup *param_1,OpcodeLookup *param_2)
+bool __cdecl Scr_CompareProfileTimes(OpcodeLookup *opcodeLookup1,OpcodeLookup *opcodeLookup2)
 
 {
-  return ((uint)(*(longlong *)param_1 << 4) & 0x7ffffff0) <
-         ((uint)(*(longlong *)param_2 << 4) & 0x7ffffff0);
+  return ((uint)(*(longlong *)opcodeLookup1 << 4) & 0x7ffffff0) <
+         ((uint)(*(longlong *)opcodeLookup2 << 4) & 0x7ffffff0);
 }
 
 
@@ -10169,7 +10340,7 @@ bool __cdecl Scr_CompareProfileTimes(OpcodeLookup *param_1,OpcodeLookup *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_CompareScriptSourceProfileTimes_Server(int param_1,int param_2)
+bool __cdecl Scr_CompareScriptSourceProfileTimes_Server(int index1,int index2)
 
 {
   SourceBufferInfo *pSVar1;
@@ -10177,7 +10348,7 @@ bool __cdecl Scr_CompareScriptSourceProfileTimes_Server(int param_1,int param_2)
   
   psVar2 = ScriptContext_Server();
   pSVar1 = (psVar2->m_parserPub).sourceBufferLookup;
-  return pSVar1[param_2].totalTime < pSVar1[param_1].totalTime;
+  return pSVar1[index2].totalTime < pSVar1[index1].totalTime;
 }
 
 
@@ -10193,7 +10364,7 @@ bool __cdecl Scr_CompareScriptSourceProfileTimes_Server(int param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
+void __cdecl Scr_CalcScriptFileProfile(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -10235,16 +10406,16 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1078;
-  if ((param_1->m_varPub).developer != false) {
-    pPVar10 = ScriptContext_GetProfile(param_1);
+  if ((scrContext->m_varPub).developer != false) {
+    pPVar10 = ScriptContext_GetProfile(scrContext);
     pcVar17 = (char *)0x0;
     pPVar10->srcTotal = 0;
     local_1048 = 0;
     pcVar11 = pcVar17;
     pcVar12 = pcVar17;
-    if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+    if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
       do {
-        pOVar4 = (param_1->m_parserGlob).opcodeLookup;
+        pOVar4 = (scrContext->m_parserGlob).opcodeLookup;
         pOVar2 = pOVar4 + (longlong)pcVar11;
         uVar5 = *(undefined8 *)pOVar2;
         uVar18 = (uint)(uVar5 << 4) & 0x7ffffff0;
@@ -10261,10 +10432,10 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
           pOVar4->profileTimeQuantized = 0;
           pOVar4->profileUsage = 0;
           pOVar4->profileBuiltInTimeQuantized = 0;
-          iVar9 = (param_1->m_parserGlob).opcodeLookup[(longlong)pcVar11].codePosI;
+          iVar9 = (scrContext->m_parserGlob).opcodeLookup[(longlong)pcVar11].codePosI;
           pcVar12 = pcVar17;
           if (iVar9 != 0) {
-            pcVar12 = (char *)((longlong)iVar9 + param_1->m_parserBasePointer);
+            pcVar12 = (char *)((longlong)iVar9 + scrContext->m_parserBasePointer);
           }
           pcVar11 = pcVar12 + 1;
           if ((pcVar11 == (char *)0x0) || (pcVar11 == &g_EndPos)) {
@@ -10272,16 +10443,16 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa66,
                                ASSERT_TYPE_ASSERT,"( codePos && codePos != &g_EndPos )","%s");
           }
-          pcVar6 = (param_1->m_varPub).programBuffer;
-          iVar9 = Scr_IsInOpcodeMemory(param_1,pcVar11);
+          pcVar6 = (scrContext->m_varPub).programBuffer;
+          iVar9 = Scr_IsInOpcodeMemory(scrContext,pcVar11);
           if ((pcVar6 == (char *)0x0) || (iVar9 == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa67,
                                ASSERT_TYPE_ASSERT,"( Scr_HasSourceBuffer( scrContext, codePos ) )",
                                "%s");
           }
-          uVar14 = Scr_GetSourceBuffer(param_1,pcVar12);
-          pSVar7 = (param_1->m_parserPub).sourceBufferLookup;
+          uVar14 = Scr_GetSourceBuffer(scrContext,pcVar12);
+          pSVar7 = (scrContext->m_parserPub).sourceBufferLookup;
           iVar9 = pSVar7[uVar14].avgTime;
           pSVar7[uVar14].time = uVar18;
           pSVar7[uVar14].avgTime = (int)(uVar18 + iVar9 * 4) / 5;
@@ -10300,19 +10471,19 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
         pcVar12 = (char *)pPVar10->srcTotal;
         local_1048 = local_1048 + 1;
         pcVar11 = (char *)(ulonglong)local_1048;
-      } while (local_1048 < (param_1->m_parserGlob).opcodeLookupLen);
+      } while (local_1048 < (scrContext->m_parserGlob).opcodeLookupLen);
     }
     pPVar10->srcAvgTime = (ulonglong)(pcVar12 + pPVar10->srcAvgTime * 4) / 5;
     if ((char *)pPVar10->srcMaxTime < pcVar12) {
       pPVar10->srcMaxTime = (ulong64)pcVar12;
     }
-    if (0x3ff < (param_1->m_parserPub).sourceBufferLookupLen) {
+    if (0x3ff < (scrContext->m_parserPub).sourceBufferLookupLen) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa7b,
                          ASSERT_TYPE_ASSERT,
                          "(pScrParserPub->sourceBufferLookupLen < MAX_SCRIPT_FILES)","%s");
     }
-    uVar18 = (param_1->m_parserPub).sourceBufferLookupLen;
+    uVar18 = (scrContext->m_parserPub).sourceBufferLookupLen;
     if (uVar18 != 0) {
       if (0xf < uVar18) {
         uVar14 = 8;
@@ -10357,7 +10528,7 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
         } while (uVar14 < uVar18);
       }
     }
-    if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+    if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa8c,
                          ASSERT_TYPE_ASSERT,"","Scr_CalcScriptFileProfile: Invalid script instance."
@@ -10397,7 +10568,7 @@ void __cdecl Scr_CalcScriptFileProfile(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_CompareScriptProfileCurrentTimeFunc_Server(int *param_1,int *param_2)
+bool __cdecl Scr_CompareScriptProfileCurrentTimeFunc_Server(int *index1,int *index2)
 
 {
   scrContext_t *psVar1;
@@ -10425,22 +10596,22 @@ bool __cdecl Scr_CompareScriptProfileCurrentTimeFunc_Server(int *param_1,int *pa
                        ASSERT_TYPE_ASSERT,"( srcBuffer->functionLookupLen ) > ( 0 )",
                        "srcBuffer->functionLookupLen > 0\n\t%i, %i");
   }
-  if (pSVar2->functionLookupLen <= (uint)*param_1) {
+  if (pSVar2->functionLookupLen <= (uint)*index1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xa9f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index1 ) < (unsigned)( srcBuffer->functionLookupLen )",
                        "index1 doesn\'t index srcBuffer->functionLookupLen\n\t%i not in [0, %i)");
   }
-  if (pSVar2->functionLookupLen <= (uint)*param_2) {
+  if (pSVar2->functionLookupLen <= (uint)*index2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xaa0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index2 ) < (unsigned)( srcBuffer->functionLookupLen )",
                        "index2 doesn\'t index srcBuffer->functionLookupLen\n\t%i not in [0, %i)");
   }
-  return pSVar2->functionLookupDynamic[*param_2].allOpTotal <
-         pSVar2->functionLookupDynamic[*param_1].allOpTotal;
+  return pSVar2->functionLookupDynamic[*index2].allOpTotal <
+         pSVar2->functionLookupDynamic[*index1].allOpTotal;
 }
 
 
@@ -10457,12 +10628,12 @@ bool __cdecl Scr_CompareScriptProfileCurrentTimeFunc_Server(int *param_1,int *pa
 
 bool __cdecl
 Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal
-          (scrContext_t *param_1,int *param_2,int *param_3)
+          (scrContext_t *scrContext,int *index1,int *index2)
 
 {
   SourceBufferInfo *pSVar1;
   
-  if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)currentSrcFileIndexForFuncSorting) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)currentSrcFileIndexForFuncSorting) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xabc,
                        ASSERT_TYPE_ASSERT,
@@ -10471,7 +10642,7 @@ Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal
                        "currentSrcFileIndexForFuncSorting doesn\'t index scrContext.m_parserPub.sourceBufferLookupLen\n\t%i not in [0, %i)"
                       );
   }
-  pSVar1 = (param_1->m_parserPub).sourceBufferLookup + currentSrcFileIndexForFuncSorting;
+  pSVar1 = (scrContext->m_parserPub).sourceBufferLookup + currentSrcFileIndexForFuncSorting;
   if (pSVar1 == (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xabe,
@@ -10492,24 +10663,24 @@ Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal
                        "currentFuncInfoIndexForFuncSorting doesn\'t index srcBuffer->functionLookupLen\n\t%i not in [0, %i)"
                       );
   }
-  if (0xf < (uint)*param_2) {
+  if (0xf < (uint)*index1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xac4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index1 ) < (unsigned)( 16 )",
                        "index1 doesn\'t index SCR_DEBUG_FUNCTION_BUILT_IN_PER_FUNCTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0xf < (uint)*param_3) {
+  if (0xf < (uint)*index2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xac5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index2 ) < (unsigned)( 16 )",
                        "index2 doesn\'t index SCR_DEBUG_FUNCTION_BUILT_IN_PER_FUNCTION\n\t%i not in [0, %i)"
                       );
   }
-  return pSVar1->functionLookupDynamic[currentFuncInfoIndexForFuncSorting].builtInFuncInfo[*param_3]
-         .builtInTime <
-         pSVar1->functionLookupDynamic[currentFuncInfoIndexForFuncSorting].builtInFuncInfo[*param_2]
-         .builtInTime;
+  return pSVar1->functionLookupDynamic[currentFuncInfoIndexForFuncSorting].builtInFuncInfo[*index2].
+         builtInTime <
+         pSVar1->functionLookupDynamic[currentFuncInfoIndexForFuncSorting].builtInFuncInfo[*index1].
+         builtInTime;
 }
 
 
@@ -10522,14 +10693,14 @@ Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Server(int *param_1,int *param_2)
+bool __cdecl Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Server(int *index1,int *index2)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  bVar1 = Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal(psVar2,param_1,param_2);
+  scrContext = ScriptContext_Server();
+  bVar1 = Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Internal(scrContext,index1,index2);
   return bVar1;
 }
 
@@ -10554,7 +10725,7 @@ bool __cdecl Scr_CompareScriptProfileCurrentTimeFuncBuiltIn_Server(int *param_1,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param_2)
+void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *scrContext,bool newScriptMax)
 
 {
   float fVar1;
@@ -10606,10 +10777,10 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_918;
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     uVar5 = rdtsc();
-    pPVar9 = ScriptContext_GetProfile(param_1);
-    if (param_2) {
+    pPVar9 = ScriptContext_GetProfile(scrContext);
+    if (newScriptMax) {
       pfVar13 = &pPVar9->scrFileTimeTracking[0].funcSummary[1].funcTimeSpike;
       lVar16 = 0x40;
       do {
@@ -10715,19 +10886,19 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
         lVar16 = lVar16 + -1;
       } while (lVar16 != 0);
     }
-    if ((param_1->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
+    if ((scrContext->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x113f,
                          ASSERT_TYPE_ASSERT,"(scrContext.m_parserPub.sourceBufferLookup)","%s");
     }
-    pSVar3 = (param_1->m_parserPub).sourceBufferLookup;
+    pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
     fVar29 = 1.8446744e+19;
     local_8c0 = 0;
     local_8d4 = 0;
     do {
       uVar24 = 0;
       uVar2 = (ushort)pPVar9->scriptSrcBufferIndex[local_8c0];
-      if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)uVar2) {
+      if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xb1e,
                            ASSERT_TYPE_ASSERT,
@@ -10851,7 +11022,7 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
             } while (uVar12 < uVar20);
           }
           currentSrcFileIndexForFuncSorting = (int)uVar2;
-          if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+          if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xb67,
                                ASSERT_TYPE_ASSERT,"",
@@ -10971,7 +11142,7 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
                 if (pPVar9->scrFileTimeTracking[uVar22].funcSummary[uVar20].funcTimeMax < fVar28) {
                   pPVar9->scrFileTimeTracking[uVar22].funcSummary[uVar20].funcTimeMax = fVar28;
                 }
-                if (param_2) {
+                if (newScriptMax) {
                   pPVar9->scrFileTimeTracking[uVar22].funcSummary[uVar20].funcTimeSpike = fVar28;
                 }
                 pvVar10 = Sys_GetValue(0);
@@ -10999,7 +11170,7 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
                 local_898[2] = 2;
                 local_898[3] = 3;
                 currentFuncInfoIndexForFuncSorting = (int)uVar12;
-                if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+                if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",
                                      0xbbc,ASSERT_TYPE_ASSERT,"",
@@ -11074,8 +11245,8 @@ void __cdecl Scr_TrackServerTimeAccumScriptTime(scrContext_t *param_1,bool param
                           }
                           Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime);
                           if ((pdVar7->current).enabled != false) {
-                            GetBuiltInName(param_1,(uint)pSVar27->builtInFuncInfo[uVar8].
-                                                         builtInIndex);
+                            GetBuiltInName(scrContext,
+                                           (uint)pSVar27->builtInFuncInfo[uVar8].builtInIndex);
                             Com_Printf(0x17,
                                        "Scr_TrackServerTimeAccumScriptTime: Ran out of room to track built in function. Func \'%s\' with total OpTime of %f will not be tracked.\n"
                                       );
@@ -11143,8 +11314,8 @@ LAB_14156cdbb:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (ushort *param_1,long64 param_2,long64 param_3,ushort *param_4,
-          _func___cdecl_bool_int_ptr_int_ptr *param_5)
+          (ushort *_First,long64 _Hole,long64 _Bottom,ushort *_Val,
+          _func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -11155,39 +11326,39 @@ _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(int_cons
   uint local_res8 [2];
   uint local_res10 [2];
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    local_res8[0] = (uint)param_1[lVar1 + 1];
-    local_res10[0] = (uint)param_1[lVar5];
-    bVar2 = (*param_5)((int *)local_res10,(int *)local_res8);
+    local_res8[0] = (uint)_First[lVar1 + 1];
+    local_res10[0] = (uint)_First[lVar5];
+    bVar2 = (*_Pred)((int *)local_res10,(int *)local_res8);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
-      local_res8[0] = (uint)*param_4;
+      local_res8[0] = (uint)*_Val;
       lVar4 = lVar3 + -1 >> 1;
-      local_res10[0] = (uint)param_1[lVar4];
-      bVar2 = (*param_5)((int *)local_res10,(int *)local_res8);
+      local_res10[0] = (uint)_First[lVar4];
+      bVar2 = (*_Pred)((int *)local_res10,(int *)local_res8);
       if (!bVar2) goto LAB_14155d31a;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_14155d31a:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -11197,8 +11368,8 @@ LAB_14155d31a:
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          _func___cdecl_bool_int_ptr_int_ptr *param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,
+          _func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   bool bVar1;
@@ -11206,34 +11377,34 @@ std::_Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int_const_&,int_const_&)>
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar4 = lVar2 * 2 + 2;
-    bVar1 = (*param_5)(param_1 + lVar4,param_1 + lVar4 + -1);
+    bVar1 = (*_Pred)(_First + lVar4,_First + lVar4 + -1);
     if (bVar1) {
       lVar4 = lVar2 * 2 + 1;
     }
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
+  if (_Hole < lVar2) {
     do {
       lVar3 = lVar2 + -1 >> 1;
-      bVar1 = (*param_5)(param_1 + lVar3,param_4);
+      bVar1 = (*_Pred)(_First + lVar3,_Val);
       if (!bVar1) goto LAB_14155d434;
-      param_1[lVar2] = param_1[lVar3];
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-    } while (param_2 < lVar3);
-    param_1[lVar3] = *param_4;
+    } while (_Hole < lVar3);
+    _First[lVar3] = *_Val;
   }
   else {
 LAB_14155d434:
-    param_1[lVar2] = *param_4;
+    _First[lVar2] = *_Val;
   }
   return;
 }
@@ -11243,8 +11414,7 @@ LAB_14155d434:
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int,int)>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          _func___cdecl_bool_int_int *param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,_func___cdecl_bool_int_int *_Pred)
 
 {
   longlong lVar1;
@@ -11253,35 +11423,35 @@ std::_Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int,int)>
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_14155d53f;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_14155d53f:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -11292,8 +11462,8 @@ LAB_14155d53f:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<OpcodeLookup_*,OpcodeLookup,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-          (OpcodeLookup *param_1,long64 param_2,long64 param_3,OpcodeLookup *param_4,
-          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *param_5)
+          (OpcodeLookup *_First,long64 _Hole,long64 _Bottom,OpcodeLookup *_Val,
+          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *_Pred)
 
 {
   OpcodeLookup *pOVar1;
@@ -11307,76 +11477,76 @@ _Pop_heap_hole_by_index<OpcodeLookup_*,OpcodeLookup,bool_(__cdecl*)(OpcodeLookup
   longlong lVar9;
   longlong lVar10;
   
-  lVar10 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar10 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar10) {
     lVar9 = lVar3 * 2 + 2;
-    bVar8 = (*param_5)(param_1 + lVar9,param_1 + lVar9 + -1);
+    bVar8 = (*_Pred)(_First + lVar9,_First + lVar9 + -1);
     if (bVar8) {
       lVar9 = lVar3 * 2 + 1;
     }
-    pOVar1 = param_1 + lVar9;
+    pOVar1 = _First + lVar9;
     iVar4 = pOVar1->codePosI;
     iVar5 = pOVar1->localVarsI;
-    pOVar2 = param_1 + lVar3;
+    pOVar2 = _First + lVar3;
     *(undefined8 *)pOVar2 = *(undefined8 *)pOVar1;
     pOVar2->codePosI = iVar4;
     pOVar2->localVarsI = iVar5;
-    pOVar1 = param_1 + lVar9;
+    pOVar1 = _First + lVar9;
     uVar6 = pOVar1->sourcePosCount;
     uVar7 = pOVar1->cumulOffset;
-    pOVar2 = param_1 + lVar3;
+    pOVar2 = _First + lVar3;
     pOVar2->sourcePosIndex = pOVar1->sourcePosIndex;
     pOVar2->sourcePosCount = uVar6;
     pOVar2->cumulOffset = uVar7;
     lVar3 = lVar9;
   }
-  if ((lVar3 == lVar10) && ((param_3 & 1U) == 0)) {
-    pOVar2 = param_1 + param_3 + -1;
+  if ((lVar3 == lVar10) && ((_Bottom & 1U) == 0)) {
+    pOVar2 = _First + _Bottom + -1;
     iVar4 = pOVar2->codePosI;
     iVar5 = pOVar2->localVarsI;
-    pOVar1 = param_1 + lVar3;
+    pOVar1 = _First + lVar3;
     *(undefined8 *)pOVar1 = *(undefined8 *)pOVar2;
     pOVar1->codePosI = iVar4;
     pOVar1->localVarsI = iVar5;
-    pOVar1 = param_1 + param_3 + -1;
+    pOVar1 = _First + _Bottom + -1;
     uVar6 = pOVar1->sourcePosCount;
     uVar7 = pOVar1->cumulOffset;
-    pOVar2 = param_1 + lVar3;
+    pOVar2 = _First + lVar3;
     pOVar2->sourcePosIndex = pOVar1->sourcePosIndex;
     pOVar2->sourcePosCount = uVar6;
     pOVar2->cumulOffset = uVar7;
-    lVar3 = param_3 + -1;
+    lVar3 = _Bottom + -1;
   }
-  while (param_2 < lVar3) {
+  while (_Hole < lVar3) {
     lVar10 = lVar3 + -1 >> 1;
-    pOVar1 = param_1 + lVar10;
-    bVar8 = (*param_5)(pOVar1,param_4);
+    pOVar1 = _First + lVar10;
+    bVar8 = (*_Pred)(pOVar1,_Val);
     if (!bVar8) break;
     iVar4 = pOVar1->codePosI;
     iVar5 = pOVar1->localVarsI;
-    pOVar2 = param_1 + lVar3;
+    pOVar2 = _First + lVar3;
     *(undefined8 *)pOVar2 = *(undefined8 *)pOVar1;
     pOVar2->codePosI = iVar4;
     pOVar2->localVarsI = iVar5;
     uVar6 = pOVar1->sourcePosCount;
     uVar7 = pOVar1->cumulOffset;
-    pOVar2 = param_1 + lVar3;
+    pOVar2 = _First + lVar3;
     pOVar2->sourcePosIndex = pOVar1->sourcePosIndex;
     pOVar2->sourcePosCount = uVar6;
     pOVar2->cumulOffset = uVar7;
     lVar3 = lVar10;
   }
-  iVar4 = param_4->codePosI;
-  iVar5 = param_4->localVarsI;
-  pOVar1 = param_1 + lVar3;
-  *(undefined8 *)pOVar1 = *(undefined8 *)param_4;
+  iVar4 = _Val->codePosI;
+  iVar5 = _Val->localVarsI;
+  pOVar1 = _First + lVar3;
+  *(undefined8 *)pOVar1 = *(undefined8 *)_Val;
   pOVar1->codePosI = iVar4;
   pOVar1->localVarsI = iVar5;
-  uVar6 = param_4->sourcePosCount;
-  uVar7 = param_4->cumulOffset;
-  pOVar1 = param_1 + lVar3;
-  pOVar1->sourcePosIndex = param_4->sourcePosIndex;
+  uVar6 = _Val->sourcePosCount;
+  uVar7 = _Val->cumulOffset;
+  pOVar1 = _First + lVar3;
+  pOVar1->sourcePosIndex = _Val->sourcePosIndex;
   pOVar1->sourcePosCount = uVar6;
   pOVar1->cumulOffset = uVar7;
   return;
@@ -11388,10 +11558,10 @@ _Pop_heap_hole_by_index<OpcodeLookup_*,OpcodeLookup,bool_(__cdecl*)(OpcodeLookup
 void __cdecl
 std::
 _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSummaryBuilInFunc,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-          (PrfofileScrExceedSummaryBuilInFunc *param_1,long64 param_2,long64 param_3,
-          PrfofileScrExceedSummaryBuilInFunc *param_4,
+          (PrfofileScrExceedSummaryBuilInFunc *_First,long64 _Hole,long64 _Bottom,
+          PrfofileScrExceedSummaryBuilInFunc *_Val,
           _func___cdecl_bool_PrfofileScrExceedSummaryBuilInFunc_ptr_PrfofileScrExceedSummaryBuilInFunc_ptr
-          *param_5)
+          *_Pred)
 
 {
   PrfofileScrExceedSummaryBuilInFunc *pPVar1;
@@ -11405,21 +11575,21 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSu
   PrfofileScrExceedSummaryBuilInFunc *pPVar9;
   longlong lVar10;
   
-  lVar8 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar8 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar8) {
     lVar10 = lVar2 * 2 + 2;
-    bVar7 = (*param_5)(param_1 + lVar10,param_1 + lVar10 + -1);
+    bVar7 = (*_Pred)(_First + lVar10,_First + lVar10 + -1);
     if (bVar7) {
       lVar10 = lVar2 * 2 + 1;
     }
-    pPVar9 = param_1 + lVar10;
+    pPVar9 = _First + lVar10;
     fVar3 = pPVar9->builtInTimeMax;
     uVar4 = pPVar9->builtInCount;
     uVar5 = pPVar9->builtInIndex;
     bVar7 = pPVar9->inUse;
     uVar6 = pPVar9->field_0xf;
-    pPVar1 = param_1 + lVar2;
+    pPVar1 = _First + lVar2;
     pPVar1->builtInTime = pPVar9->builtInTime;
     pPVar1->builtInTimeMax = fVar3;
     pPVar1->builtInCount = uVar4;
@@ -11428,33 +11598,33 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSu
     pPVar1->field_0xf = uVar6;
     lVar2 = lVar10;
   }
-  if ((lVar2 == lVar8) && ((param_3 & 1U) == 0)) {
-    pPVar1 = param_1 + param_3 + -1;
+  if ((lVar2 == lVar8) && ((_Bottom & 1U) == 0)) {
+    pPVar1 = _First + _Bottom + -1;
     fVar3 = pPVar1->builtInTimeMax;
     uVar4 = pPVar1->builtInCount;
     uVar5 = pPVar1->builtInIndex;
     bVar7 = pPVar1->inUse;
     uVar6 = pPVar1->field_0xf;
-    pPVar9 = param_1 + lVar2;
+    pPVar9 = _First + lVar2;
     pPVar9->builtInTime = pPVar1->builtInTime;
     pPVar9->builtInTimeMax = fVar3;
     pPVar9->builtInCount = uVar4;
     pPVar9->builtInIndex = uVar5;
     pPVar9->inUse = bVar7;
     pPVar9->field_0xf = uVar6;
-    lVar2 = param_3 + -1;
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar8 = lVar2 + -1 >> 1;
-    pPVar9 = param_1 + lVar8;
-    bVar7 = (*param_5)(pPVar9,param_4);
+    pPVar9 = _First + lVar8;
+    bVar7 = (*_Pred)(pPVar9,_Val);
     if (!bVar7) break;
     fVar3 = pPVar9->builtInTimeMax;
     uVar4 = pPVar9->builtInCount;
     uVar5 = pPVar9->builtInIndex;
     bVar7 = pPVar9->inUse;
     uVar6 = pPVar9->field_0xf;
-    pPVar1 = param_1 + lVar2;
+    pPVar1 = _First + lVar2;
     pPVar1->builtInTime = pPVar9->builtInTime;
     pPVar1->builtInTimeMax = fVar3;
     pPVar1->builtInCount = uVar4;
@@ -11463,13 +11633,13 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSu
     pPVar1->field_0xf = uVar6;
     lVar2 = lVar8;
   }
-  fVar3 = param_4->builtInTimeMax;
-  uVar4 = param_4->builtInCount;
-  uVar5 = param_4->builtInIndex;
-  bVar7 = param_4->inUse;
-  uVar6 = param_4->field_0xf;
-  pPVar9 = param_1 + lVar2;
-  pPVar9->builtInTime = param_4->builtInTime;
+  fVar3 = _Val->builtInTimeMax;
+  uVar4 = _Val->builtInCount;
+  uVar5 = _Val->builtInIndex;
+  bVar7 = _Val->inUse;
+  uVar6 = _Val->field_0xf;
+  pPVar9 = _First + lVar2;
+  pPVar9->builtInTime = _Val->builtInTime;
   pPVar9->builtInTimeMax = fVar3;
   pPVar9->builtInCount = uVar4;
   pPVar9->builtInIndex = uVar5;
@@ -11484,10 +11654,10 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSu
 void __cdecl
 std::
 _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryFunc,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-          (PrfofileScrExceedSummaryFunc *param_1,long64 param_2,long64 param_3,
-          PrfofileScrExceedSummaryFunc *param_4,
+          (PrfofileScrExceedSummaryFunc *_First,long64 _Hole,long64 _Bottom,
+          PrfofileScrExceedSummaryFunc *_Val,
           _func___cdecl_bool_PrfofileScrExceedSummaryFunc_ptr_PrfofileScrExceedSummaryFunc_ptr
-          *param_5)
+          *_Pred)
 
 {
   longlong lVar1;
@@ -11505,18 +11675,18 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
   longlong lVar13;
   longlong lVar14;
   
-  lVar13 = param_3 + -1 >> 1;
+  lVar13 = _Bottom + -1 >> 1;
   lVar14 = 2;
-  lVar1 = param_2;
+  lVar1 = _Hole;
   while (lVar1 < lVar13) {
     lVar11 = lVar1 * 2 + 2;
-    bVar7 = (*param_5)(param_1 + lVar11,param_1 + lVar11 + -1);
+    bVar7 = (*_Pred)(_First + lVar11,_First + lVar11 + -1);
     if (bVar7) {
       lVar11 = lVar1 * 2 + 1;
     }
     lVar8 = 2;
-    pPVar6 = param_1 + lVar1;
-    pPVar10 = param_1 + lVar11;
+    pPVar6 = _First + lVar1;
+    pPVar10 = _First + lVar11;
     do {
       pPVar12 = pPVar10;
       pPVar9 = pPVar6;
@@ -11629,10 +11799,10 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
     pPVar9->builtInSummary[9].builtInCount = pPVar12->builtInSummary[9].builtInCount;
     lVar1 = lVar11;
   }
-  if ((lVar1 == lVar13) && ((param_3 & 1U) == 0)) {
+  if ((lVar1 == lVar13) && ((_Bottom & 1U) == 0)) {
     lVar13 = 2;
-    pPVar6 = param_1 + lVar1;
-    pPVar10 = param_1 + param_3 + -1;
+    pPVar6 = _First + lVar1;
+    pPVar10 = _First + _Bottom + -1;
     do {
       pPVar12 = pPVar10;
       pPVar9 = pPVar6;
@@ -11740,18 +11910,18 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
     pPVar9->builtInSummary[8].inUse = bVar7;
     pPVar9->builtInSummary[8].field_0xf = uVar5;
     fVar2 = pPVar12->builtInSummary[9].builtInTimeMax;
-    lVar1 = param_3 + -1;
+    lVar1 = _Bottom + -1;
     pPVar9->builtInSummary[9].builtInTime = pPVar12->builtInSummary[9].builtInTime;
     pPVar9->builtInSummary[9].builtInTimeMax = fVar2;
     pPVar9->builtInSummary[9].builtInCount = pPVar12->builtInSummary[9].builtInCount;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar13 = lVar1 + -1 >> 1;
-    bVar7 = (*param_5)(param_1 + lVar13,param_4);
+    bVar7 = (*_Pred)(_First + lVar13,_Val);
     if (!bVar7) break;
     lVar11 = 2;
-    pPVar6 = param_1 + lVar1;
-    pPVar10 = param_1 + lVar13;
+    pPVar6 = _First + lVar1;
+    pPVar10 = _First + lVar13;
     do {
       pPVar12 = pPVar10;
       pPVar9 = pPVar6;
@@ -11864,9 +12034,9 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
     pPVar9->builtInSummary[9].builtInCount = pPVar12->builtInSummary[9].builtInCount;
     lVar1 = lVar13;
   }
-  pPVar6 = param_1 + lVar1;
+  pPVar6 = _First + lVar1;
   do {
-    pPVar9 = param_4;
+    pPVar9 = _Val;
     pPVar10 = pPVar6;
     pPVar6 = (PrfofileScrExceedSummaryFunc *)(pPVar10->builtInSummary + 8);
     fVar2 = pPVar9->builtInSummary[0].builtInTimeMax;
@@ -11874,7 +12044,7 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
     uVar4 = pPVar9->builtInSummary[0].builtInIndex;
     bVar7 = pPVar9->builtInSummary[0].inUse;
     uVar5 = pPVar9->builtInSummary[0].field_0xf;
-    param_4 = (PrfofileScrExceedSummaryFunc *)(pPVar9->builtInSummary + 8);
+    _Val = (PrfofileScrExceedSummaryFunc *)(pPVar9->builtInSummary + 8);
     pPVar10->builtInSummary[0].builtInTime = pPVar9->builtInSummary[0].builtInTime;
     pPVar10->builtInSummary[0].builtInTimeMax = fVar2;
     pPVar10->builtInSummary[0].builtInCount = uVar3;
@@ -11960,12 +12130,12 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
     pPVar10->builtInSummary[7].field_0xf = uVar5;
     lVar14 = lVar14 + -1;
   } while (lVar14 != 0);
-  fVar2 = param_4->builtInSummary[0].builtInTimeMax;
+  fVar2 = _Val->builtInSummary[0].builtInTimeMax;
   uVar3 = pPVar9->builtInSummary[8].builtInCount;
   uVar4 = pPVar9->builtInSummary[8].builtInIndex;
   bVar7 = pPVar9->builtInSummary[8].inUse;
   uVar5 = pPVar9->builtInSummary[8].field_0xf;
-  pPVar6->builtInSummary[0].builtInTime = param_4->builtInSummary[0].builtInTime;
+  pPVar6->builtInSummary[0].builtInTime = _Val->builtInSummary[0].builtInTime;
   pPVar6->builtInSummary[0].builtInTimeMax = fVar2;
   pPVar10->builtInSummary[8].builtInCount = uVar3;
   pPVar10->builtInSummary[8].builtInIndex = uVar4;
@@ -11984,10 +12154,9 @@ _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryF
 void __cdecl
 std::
 _Pop_heap_hole_by_index<ProfileScrExceedSummaryFile_*,ProfileScrExceedSummaryFile,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,long64 param_2,long64 param_3,
-          ProfileScrExceedSummaryFile *param_4,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_5)
+          (ProfileScrExceedSummaryFile *_First,long64 _Hole,long64 _Bottom,
+          ProfileScrExceedSummaryFile *_Val,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -11995,29 +12164,29 @@ _Pop_heap_hole_by_index<ProfileScrExceedSummaryFile_*,ProfileScrExceedSummaryFil
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar4) {
     lVar3 = lVar1 * 2 + 2;
-    bVar2 = (*param_5)(param_1 + lVar3,param_1 + lVar3 + -1);
+    bVar2 = (*_Pred)(_First + lVar3,_First + lVar3 + -1);
     if (bVar2) {
       lVar3 = lVar1 * 2 + 1;
     }
-    memcpy(param_1 + lVar1,param_1 + lVar3,0x23a0);
+    memcpy(_First + lVar1,_First + lVar3,0x23a0);
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar4) && ((param_3 & 1U) == 0)) {
-    memcpy(param_1 + lVar1,param_1 + param_3 + -1,0x23a0);
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar4) && ((_Bottom & 1U) == 0)) {
+    memcpy(_First + lVar1,_First + _Bottom + -1,0x23a0);
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar4 = lVar1 + -1 >> 1;
-    bVar2 = (*param_5)(param_1 + lVar4,param_4);
+    bVar2 = (*_Pred)(_First + lVar4,_Val);
     if (!bVar2) break;
-    memcpy(param_1 + lVar1,param_1 + lVar4,0x23a0);
+    memcpy(_First + lVar1,_First + lVar4,0x23a0);
     lVar1 = lVar4;
   }
-  memcpy(param_1 + lVar1,param_4,0x23a0);
+  memcpy(_First + lVar1,_Val,0x23a0);
   return;
 }
 
@@ -12031,9 +12200,8 @@ _Pop_heap_hole_by_index<ProfileScrExceedSummaryFile_*,ProfileScrExceedSummaryFil
 void __cdecl
 std::
 _Pop_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_3)
+          (ProfileScrExceedSummaryFile *_First,ProfileScrExceedSummaryFile *_Last,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   ProfileScrExceedSummaryFile *_Src;
@@ -12044,12 +12212,12 @@ _Pop_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExce
   
   uStack_20 = 0x14155de02;
   local_28 = __security_cookie ^ (ulonglong)auStackY_23f8;
-  if (1 < ((longlong)param_2 - (longlong)param_1) / 0x23a0) {
-    _Src = param_2 + -1;
+  if (1 < ((longlong)_Last - (longlong)_First) / 0x23a0) {
+    _Src = _Last + -1;
     memcpy(&local_23c8,_Src,0x23a0);
-    memcpy(_Src,param_1,0x23a0);
+    memcpy(_Src,_First,0x23a0);
     _Pop_heap_hole_by_index<ProfileScrExceedSummaryFile_*,ProfileScrExceedSummaryFile,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-              (param_1,0,((longlong)_Src - (longlong)param_1) / 0x23a0,&local_23c8,param_3);
+              (_First,0,((longlong)_Src - (longlong)_First) / 0x23a0,&local_23c8,_Pred);
   }
   return;
 }
@@ -12063,9 +12231,9 @@ _Pop_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExce
 void __cdecl
 std::
 _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-          (PrfofileScrExceedSummaryFunc *param_1,PrfofileScrExceedSummaryFunc *param_2,
+          (PrfofileScrExceedSummaryFunc *_First,PrfofileScrExceedSummaryFunc *_Last,
           _func___cdecl_bool_PrfofileScrExceedSummaryFunc_ptr_PrfofileScrExceedSummaryFunc_ptr
-          *param_3)
+          *_Pred)
 
 {
   float fVar1;
@@ -12102,12 +12270,12 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_198;
-  local_178 = ((longlong)param_2 - (longlong)param_1) / 0x11c;
+  local_178 = ((longlong)_Last - (longlong)_First) / 0x11c;
   lVar26 = (longlong)local_178 >> 1;
   if (0 < lVar26) {
     lVar24 = local_178 - 1;
     lVar27 = lVar24 >> 1;
-    pPVar25 = param_1 + lVar26;
+    pPVar25 = _First + lVar26;
     local_170 = lVar24;
     do {
       lVar26 = lVar26 + -1;
@@ -12233,13 +12401,13 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
       lVar20 = lVar26;
       while (lVar20 < lVar27) {
         lVar24 = lVar20 * 2 + 2;
-        bVar19 = (*param_3)(param_1 + lVar24,param_1 + lVar24 + -1);
+        bVar19 = (*_Pred)(_First + lVar24,_First + lVar24 + -1);
         if (bVar19) {
           lVar24 = lVar20 * 2 + 1;
         }
         lVar21 = 2;
-        pPVar17 = param_1 + lVar20;
-        pPVar18 = param_1 + lVar24;
+        pPVar17 = _First + lVar20;
+        pPVar18 = _First + lVar24;
         do {
           pPVar23 = pPVar18;
           pPVar22 = pPVar17;
@@ -12355,8 +12523,8 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
       }
       if ((lVar20 == lVar27) && ((local_178 & 1) == 0)) {
         lVar21 = 2;
-        pPVar17 = param_1 + lVar20;
-        pPVar18 = param_1 + (local_178 - 1);
+        pPVar17 = _First + lVar20;
+        pPVar18 = _First + (local_178 - 1);
         do {
           pPVar23 = pPVar18;
           pPVar22 = pPVar17;
@@ -12471,11 +12639,11 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
       }
       while (lVar26 < lVar20) {
         lVar24 = lVar20 + -1 >> 1;
-        bVar19 = (*param_3)(param_1 + lVar24,&local_168);
+        bVar19 = (*_Pred)(_First + lVar24,&local_168);
         if (!bVar19) break;
         lVar21 = 2;
-        pPVar17 = param_1 + lVar20;
-        pPVar18 = param_1 + lVar24;
+        pPVar17 = _First + lVar20;
+        pPVar18 = _First + lVar24;
         do {
           pPVar23 = pPVar18;
           pPVar22 = pPVar17;
@@ -12589,7 +12757,7 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
         lVar20 = lVar24;
       }
       lVar24 = 2;
-      pPVar17 = param_1 + lVar20;
+      pPVar17 = _First + lVar20;
       pPVar18 = &local_168;
       do {
         pPVar23 = pPVar18;
@@ -12722,9 +12890,8 @@ _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrE
 void __cdecl
 std::
 _Make_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_3)
+          (ProfileScrExceedSummaryFile *_First,ProfileScrExceedSummaryFile *_Last,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -12740,11 +12907,11 @@ _Make_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExc
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_2418;
-  uVar4 = ((longlong)param_2 - (longlong)param_1) / 0x23a0;
+  uVar4 = ((longlong)_Last - (longlong)_First) / 0x23a0;
   lVar5 = (longlong)uVar4 >> 1;
   if (0 < lVar5) {
     lVar6 = (longlong)(uVar4 - 1) >> 1;
-    _Src = param_1 + lVar5;
+    _Src = _First + lVar5;
     local_23f8 = uVar4;
     do {
       _Src = _Src + -1;
@@ -12753,27 +12920,27 @@ _Make_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExc
       lVar1 = lVar5;
       while (lVar1 < lVar6) {
         lVar3 = lVar1 * 2 + 2;
-        bVar2 = (*param_3)(param_1 + lVar3,param_1 + lVar3 + -1);
+        bVar2 = (*_Pred)(_First + lVar3,_First + lVar3 + -1);
         if (bVar2) {
           lVar3 = lVar1 * 2 + 1;
         }
-        memcpy(param_1 + lVar1,param_1 + lVar3,0x23a0);
+        memcpy(_First + lVar1,_First + lVar3,0x23a0);
         lVar1 = lVar3;
       }
       if ((lVar1 == lVar6) && ((uVar4 & 1) == 0)) {
-        memcpy(param_1 + lVar1,param_1 + (uVar4 - 1),0x23a0);
+        memcpy(_First + lVar1,_First + (uVar4 - 1),0x23a0);
         lVar1 = uVar4 - 1;
       }
       while (lVar5 < lVar1) {
         lVar3 = lVar1 + -1 >> 1;
-        bVar2 = (*param_3)(param_1 + lVar3,&local_23e8);
+        bVar2 = (*_Pred)(_First + lVar3,&local_23e8);
         uVar4 = local_23f8;
         if (!bVar2) break;
-        memcpy(param_1 + lVar1,param_1 + lVar3,0x23a0);
+        memcpy(_First + lVar1,_First + lVar3,0x23a0);
         uVar4 = local_23f8;
         lVar1 = lVar3;
       }
-      memcpy(param_1 + lVar1,&local_23e8,0x23a0);
+      memcpy(_First + lVar1,&local_23e8,0x23a0);
     } while (0 < lVar5);
   }
   return;
@@ -12789,7 +12956,7 @@ _Make_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExc
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_CompareScriptSourceUsageOps_Server(int param_1,int param_2)
+bool __cdecl Scr_CompareScriptSourceUsageOps_Server(int index1,int index2)
 
 {
   SourceBufferInfo *pSVar1;
@@ -12797,7 +12964,7 @@ bool __cdecl Scr_CompareScriptSourceUsageOps_Server(int param_1,int param_2)
   
   psVar2 = ScriptContext_Server();
   pSVar1 = (psVar2->m_parserPub).sourceBufferLookup;
-  return pSVar1[param_2].totalOps < pSVar1[param_1].totalOps;
+  return pSVar1[index2].totalOps < pSVar1[index1].totalOps;
 }
 
 
@@ -12814,7 +12981,7 @@ bool __cdecl Scr_CompareScriptSourceUsageOps_Server(int param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *param_1)
+void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -12863,10 +13030,10 @@ void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *param_1)
   ulonglong uVar20;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_10a8;
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     uVar3 = rdtsc();
-    pPVar7 = ScriptContext_GetProfile(param_1);
-    pSVar8 = Scr_GetSourceBufferLookup(param_1);
+    pPVar7 = ScriptContext_GetProfile(scrContext);
+    pSVar8 = Scr_GetSourceBufferLookup(scrContext);
     puVar10 = &pPVar7->scrFileTimeTracking[0].funcSummary[1].funcOpCountMax;
     lVar17 = 0x40;
     uVar20 = 0;
@@ -12973,13 +13140,13 @@ void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *param_1)
       puVar10 = puVar10 + 0x8e8;
       lVar17 = lVar17 + -1;
     } while (lVar17 != 0);
-    if (0x3ff < (param_1->m_parserPub).sourceBufferLookupLen) {
+    if (0x3ff < (scrContext->m_parserPub).sourceBufferLookupLen) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xc57,
                          ASSERT_TYPE_ASSERT,
                          "(scrContext.m_parserPub.sourceBufferLookupLen < MAX_SCRIPT_FILES)","%s");
     }
-    uVar16 = (param_1->m_parserPub).sourceBufferLookupLen;
+    uVar16 = (scrContext->m_parserPub).sourceBufferLookupLen;
     if (uVar16 != 0) {
       uVar18 = uVar20;
       if (0xf < uVar16) {
@@ -13025,7 +13192,7 @@ void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *param_1)
         } while (uVar15 < uVar16);
       }
     }
-    if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+    if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xc68,
                          ASSERT_TYPE_ASSERT,"",
@@ -13056,7 +13223,7 @@ void __cdecl Scr_TrackServerTimeSetMaxScriptOps(scrContext_t *param_1)
       pdVar6 = DVARBOOL_sv_debugTrackServerTime;
       uVar18 = 0;
       uVar1 = (ushort)pPVar7->scriptSrcBufferIndex[local_1050];
-      if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)uVar1) {
+      if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xc71,
                            ASSERT_TYPE_ASSERT,
@@ -13279,24 +13446,24 @@ LAB_14156db69:
 
 bool __cdecl
 Scr_CompareScriptProfileExceedTimeFunc
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2)
+          (ProfileScrExceedSummaryFile *entry1,ProfileScrExceedSummaryFile *entry2)
 
 {
   uint uVar1;
   float fVar2;
   float fVar3;
   
-  uVar1 = param_1->funcSummary[0].funcCount;
+  uVar1 = entry1->funcSummary[0].funcCount;
   fVar2 = 0.0;
   if (uVar1 == 0) {
     fVar3 = 0.0;
   }
   else {
-    fVar3 = param_1->funcSummary[0].funcTime / (float)uVar1;
+    fVar3 = entry1->funcSummary[0].funcTime / (float)uVar1;
   }
-  uVar1 = param_2->funcSummary[0].funcCount;
+  uVar1 = entry2->funcSummary[0].funcCount;
   if (uVar1 != 0) {
-    fVar2 = param_2->funcSummary[0].funcTime / (float)uVar1;
+    fVar2 = entry2->funcSummary[0].funcTime / (float)uVar1;
   }
   return fVar2 < fVar3;
 }
@@ -13306,21 +13473,21 @@ Scr_CompareScriptProfileExceedTimeFunc
 
 bool __cdecl
 Scr_CompareScriptProfileExceedSummaryEntryFunc
-          (PrfofileScrExceedSummaryFunc *param_1,PrfofileScrExceedSummaryFunc *param_2)
+          (PrfofileScrExceedSummaryFunc *func1,PrfofileScrExceedSummaryFunc *func2)
 
 {
   float fVar1;
   float fVar2;
   
   fVar1 = 0.0;
-  if (param_1->funcCount == 0) {
+  if (func1->funcCount == 0) {
     fVar2 = 0.0;
   }
   else {
-    fVar2 = param_1->funcTime / (float)param_1->funcCount;
+    fVar2 = func1->funcTime / (float)func1->funcCount;
   }
-  if (param_2->funcCount != 0) {
-    fVar1 = param_2->funcTime / (float)param_2->funcCount;
+  if (func2->funcCount != 0) {
+    fVar1 = func2->funcTime / (float)func2->funcCount;
   }
   return fVar1 < fVar2;
 }
@@ -13330,10 +13497,11 @@ Scr_CompareScriptProfileExceedSummaryEntryFunc
 
 bool __cdecl
 Scr_CompareScriptProfileExceedSummaryEntryFuncBuiltIn
-          (PrfofileScrExceedSummaryBuilInFunc *param_1,PrfofileScrExceedSummaryBuilInFunc *param_2)
+          (PrfofileScrExceedSummaryBuilInFunc *builtInFunc1,
+          PrfofileScrExceedSummaryBuilInFunc *builtInFunc2)
 
 {
-  return param_2->builtInTime < param_1->builtInTime;
+  return builtInFunc2->builtInTime < builtInFunc1->builtInTime;
 }
 
 
@@ -13346,35 +13514,35 @@ Scr_CompareScriptProfileExceedSummaryEntryFuncBuiltIn
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SortTrackedProfileData(scrContext_t *param_1)
+void __cdecl Scr_SortTrackedProfileData(scrContext_t *scrContext)
 
 {
   ProfileScript *pPVar1;
-  PrfofileScrExceedSummaryFunc *pPVar2;
+  PrfofileScrExceedSummaryFunc *_First;
+  longlong lVar2;
+  PrfofileScrExceedSummaryFunc *_First_00;
   longlong lVar3;
-  PrfofileScrExceedSummaryFunc *pPVar4;
-  longlong lVar5;
   
-  pPVar1 = ScriptContext_GetProfile(param_1);
-  lVar3 = 0x40;
-  pPVar4 = pPVar1->scrFileTimeTracking[0].funcSummary;
+  pPVar1 = ScriptContext_GetProfile(scrContext);
+  lVar2 = 0x40;
+  _First_00 = pPVar1->scrFileTimeTracking[0].funcSummary;
   do {
     std::
     _Sort_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-              (pPVar4,pPVar4 + 0x1f,0x1f,Scr_CompareScriptProfileExceedSummaryEntryFunc);
-    lVar5 = 0x20;
-    pPVar2 = pPVar4;
+              (_First_00,_First_00 + 0x1f,0x1f,Scr_CompareScriptProfileExceedSummaryEntryFunc);
+    lVar3 = 0x20;
+    _First = _First_00;
     do {
       std::
       _Sort_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-                (pPVar2->builtInSummary,pPVar2->builtInSummary + 0xf,0xf,
+                (_First->builtInSummary,_First->builtInSummary + 0xf,0xf,
                  Scr_CompareScriptProfileExceedSummaryEntryFuncBuiltIn);
-      pPVar2 = pPVar2 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    pPVar4 = (PrfofileScrExceedSummaryFunc *)(pPVar4[0x20].builtInSummary + 2);
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+      _First = _First + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    _First_00 = (PrfofileScrExceedSummaryFunc *)(_First_00[0x20].builtInSummary + 2);
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   std::
   _Sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
             (pPVar1->scrFileTimeTracking,pPVar1->scrFileTimeTracking + 0x3f,0x3f,
@@ -13392,7 +13560,7 @@ void __cdecl Scr_SortTrackedProfileData(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ScriptProfileResetUsageTimes(scrContext_t *param_1)
+void __cdecl Scr_ScriptProfileResetUsageTimes(scrContext_t *scrContext)
 
 {
   SourceBufferInfo *pSVar1;
@@ -13403,11 +13571,11 @@ void __cdecl Scr_ScriptProfileResetUsageTimes(scrContext_t *param_1)
   ulonglong uVar6;
   
   uVar2 = rdtsc();
-  pPVar4 = ScriptContext_GetProfile(param_1);
+  pPVar4 = ScriptContext_GetProfile(scrContext);
   uVar6 = 0;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     do {
-      pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
+      pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
       pSVar1[uVar6].allOpTotal = 0;
       pSVar1[uVar6].allOpTotalBuiltIn = 0;
       pSVar1[uVar6].totalOps = 0;
@@ -13415,7 +13583,7 @@ void __cdecl Scr_ScriptProfileResetUsageTimes(scrContext_t *param_1)
              (ulonglong)pSVar1[uVar6].functionLookupLen * 0x118);
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (param_1->m_parserPub).sourceBufferLookupLen);
+    } while (uVar5 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
   pPVar4->scrProfileScriptUsageOpCount = 0;
   pPVar4->scrProfileScriptThreadResumeCount = 0;
@@ -13436,7 +13604,7 @@ void __cdecl Scr_ScriptProfileResetUsageTimes(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitSourceFuncInfo(scrContext_t *param_1)
+void __cdecl Scr_InitSourceFuncInfo(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -13462,15 +13630,15 @@ void __cdecl Scr_InitSourceFuncInfo(scrContext_t *param_1)
   ulonglong uVar19;
   uint local_res8;
   
-  pSVar4 = (param_1->m_parserPub).sourceBufferLookup;
+  pSVar4 = (scrContext->m_parserPub).sourceBufferLookup;
   uVar14 = 0;
-  uVar17 = (param_1->m_parserPub).sourceBufferLookupLen;
+  uVar17 = (scrContext->m_parserPub).sourceBufferLookupLen;
   uVar13 = 0;
   local_res8 = 0;
-  (param_1->m_parserPub).sourceBufferCodeLookupLen = 0;
+  (scrContext->m_parserPub).sourceBufferCodeLookupLen = 0;
   if (uVar17 != 0) {
     do {
-      if ((param_1->m_parserPub).functionCount <= uVar14) {
+      if ((scrContext->m_parserPub).functionCount <= uVar14) {
         return;
       }
       if (uVar17 <= uVar13) {
@@ -13483,12 +13651,12 @@ void __cdecl Scr_InitSourceFuncInfo(scrContext_t *param_1)
                           );
       }
       uVar1 = uVar13 + 1;
-      pSVar16 = (param_1->m_parserPub).sourceBufferLookup + uVar13;
+      pSVar16 = (scrContext->m_parserPub).sourceBufferLookup + uVar13;
       pSVar16->codePosEnd = (char *)0x0;
-      uVar17 = (param_1->m_parserPub).sourceBufferLookupLen;
+      uVar17 = (scrContext->m_parserPub).sourceBufferLookupLen;
       if (uVar1 < uVar17) {
         if (pSVar16->gshFile == false) {
-          pSVar5 = (param_1->m_parserPub).sourceBufferLookup;
+          pSVar5 = (scrContext->m_parserPub).sourceBufferLookup;
           uVar11 = uVar1;
           do {
             if (pSVar5[uVar11].gshFile == false) {
@@ -13505,26 +13673,26 @@ void __cdecl Scr_InitSourceFuncInfo(scrContext_t *param_1)
         }
       }
       else {
-        puVar6 = (param_1->m_parserGlob).currentCodePos;
+        puVar6 = (scrContext->m_parserGlob).currentCodePos;
 LAB_141565c43:
         pSVar16->codePosEnd = (char *)(puVar6 + -1);
 LAB_141565c48:
         if ((pSVar16->gshFile == false) && (pSVar16->codePosEnd != pSVar16->codePos)) {
-          if ((param_1->m_parserPub).sourceBufferCodeLookup == (SourceBufferCode *)0x0) {
+          if ((scrContext->m_parserPub).sourceBufferCodeLookup == (SourceBufferCode *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x494,
                                ASSERT_TYPE_ASSERT,"( pScrParserPub->sourceBufferCodeLookup )","%s");
           }
-          uVar19 = (ulonglong)(((param_1->m_parserPub).sourceBufferCodeLookupLen * 3 + 3) * 4);
-          uVar9 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferCodeLookupUser);
+          uVar19 = (ulonglong)(((scrContext->m_parserPub).sourceBufferCodeLookupLen * 3 + 3) * 4);
+          uVar9 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
           if (uVar9 < uVar19) {
             _Dst = Mem_HunkUser_AllocInternal
-                             ((param_1->m_parserGlob).sourceBufferCodeLookupUser,0x10000,1,
+                             ((scrContext->m_parserGlob).sourceBufferCodeLookupUser,0x10000,1,
                               "Scr_GetNewSourceBufferCode");
             memset(_Dst,0,0x10000);
-            uVar9 = Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferCodeLookupUser);
+            uVar9 = Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
             if (uVar9 < uVar19) {
-              Mem_HunkUser_GetUsedSize((param_1->m_parserGlob).sourceBufferCodeLookupUser);
+              Mem_HunkUser_GetUsedSize((scrContext->m_parserGlob).sourceBufferCodeLookupUser);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",
                                  0x49c,ASSERT_TYPE_ASSERT,
@@ -13534,13 +13702,13 @@ LAB_141565c48:
                                 );
             }
           }
-          uVar17 = (param_1->m_parserPub).sourceBufferCodeLookupLen;
-          (param_1->m_parserPub).sourceBufferCodeLookupLen = uVar17 + 1;
-          pSVar7 = (param_1->m_parserPub).sourceBufferCodeLookup;
+          uVar17 = (scrContext->m_parserPub).sourceBufferCodeLookupLen;
+          (scrContext->m_parserPub).sourceBufferCodeLookupLen = uVar17 + 1;
+          pSVar7 = (scrContext->m_parserPub).sourceBufferCodeLookup;
           pSVar7[uVar17].sourceBufferIndex = uVar13;
           pSVar7 = pSVar7 + uVar17;
           pSVar7->start = *(int *)&pSVar16->codePos - *(int *)&pSVar4->codePos;
-          if (uVar1 < (param_1->m_parserPub).sourceBufferLookupLen) {
+          if (uVar1 < (scrContext->m_parserPub).sourceBufferLookupLen) {
             pSVar7->end = *(int *)&pSVar16->codePosEnd - *(int *)&pSVar4->codePos;
           }
           else {
@@ -13549,9 +13717,9 @@ LAB_141565c48:
         }
       }
       uVar17 = uVar14;
-      if (uVar14 < (param_1->m_parserPub).functionCount) {
+      if (uVar14 < (scrContext->m_parserPub).functionCount) {
         do {
-          pcVar12 = (param_1->m_parserPub).functionList[uVar17].filenameExt;
+          pcVar12 = (scrContext->m_parserPub).functionList[uVar17].filenameExt;
           if (pSVar16->buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -13576,7 +13744,7 @@ LAB_141565c48:
           pSVar16->functionCountTotal = pSVar16->functionCountTotal + 1;
           uVar17 = uVar17 + 1;
           local_res8 = uVar17;
-        } while (uVar17 < (param_1->m_parserPub).functionCount);
+        } while (uVar17 < (scrContext->m_parserPub).functionCount);
       }
 LAB_141565e8a:
       uVar13 = uVar17 - uVar14;
@@ -13586,7 +13754,7 @@ LAB_141565e8a:
       }
       else {
         uVar19 = (ulonglong)uVar13;
-        pSVar10 = Scr_Mem_DebugAlloc(param_1,(ulonglong)uVar13 * 0x30,"Scr_InitSourceFuncInfo");
+        pSVar10 = Scr_Mem_DebugAlloc(scrContext,(ulonglong)uVar13 * 0x30,"Scr_InitSourceFuncInfo");
         pSVar16->functionLookupStatic = pSVar10;
         memset(pSVar10,0,(ulonglong)uVar13 * 0x30);
         if (0x3ff < uVar13) {
@@ -13597,14 +13765,14 @@ LAB_141565e8a:
                              "currentFuncIndex - startCurrentFuncIndex < SCR_DEBUG_FUNCTION_COUNT_PER_FILE\n\t%i, %i"
                             );
         }
-        _Dst_00 = Scr_Mem_DebugAlloc(param_1,uVar19 * 0x118,"Scr_InitSourceFuncInfo");
+        _Dst_00 = Scr_Mem_DebugAlloc(scrContext,uVar19 * 0x118,"Scr_InitSourceFuncInfo");
         pSVar16->functionLookupDynamic = _Dst_00;
         memset(_Dst_00,0,uVar19 * 0x118);
         if (uVar14 < uVar17) {
           lVar18 = (ulonglong)uVar14 << 5;
           do {
             uVar14 = uVar14 + 1;
-            psVar8 = (param_1->m_parserPub).functionList;
+            psVar8 = (scrContext->m_parserPub).functionList;
             pSVar10 = pSVar16->functionLookupStatic + pSVar16->functionLookupLen;
             pSVar16->functionLookupLen = pSVar16->functionLookupLen + 1;
             Core_strcpy_truncate
@@ -13617,8 +13785,9 @@ LAB_141565e8a:
                                  0xdc5,ASSERT_TYPE_ASSERT,"( funcInfoStatic->codePos )","%s");
             }
             pSVar10->codePosEnd = (char *)0x0;
-            if (uVar14 < (param_1->m_parserPub).functionCount) {
-              pSVar10->codePosEnd = (param_1->m_parserPub).functionList[uVar14].codePosValue + -1;
+            if (uVar14 < (scrContext->m_parserPub).functionCount) {
+              pSVar10->codePosEnd = (scrContext->m_parserPub).functionList[uVar14].codePosValue + -1
+              ;
             }
             lVar18 = lVar18 + 0x20;
             uVar19 = uVar19 - 1;
@@ -13633,7 +13802,7 @@ LAB_141565e8a:
                              ,"srcBuffer->functionLookupLen == allocCount\n\t%i, %i");
         }
       }
-      uVar17 = (param_1->m_parserPub).sourceBufferLookupLen;
+      uVar17 = (scrContext->m_parserPub).sourceBufferLookupLen;
       uVar13 = uVar1;
     } while (uVar1 < uVar17);
   }
@@ -13650,7 +13819,7 @@ LAB_141565e8a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PrintScriptFunctionNames(scrContext_t *param_1,char *param_2)
+void __cdecl Scr_PrintScriptFunctionNames(scrContext_t *scrContext,char *scriptFileName)
 
 {
   SourceBufferInfo *pSVar1;
@@ -13659,14 +13828,14 @@ void __cdecl Scr_PrintScriptFunctionNames(scrContext_t *param_1,char *param_2)
   uint uVar4;
   uint uVar5;
   
-  if ((param_1->m_varPub).developer != false) {
-    iVar2 = I_strcmp(param_2,"all");
+  if ((scrContext->m_varPub).developer != false) {
+    iVar2 = I_strcmp(scriptFileName,"all");
     uVar4 = 0;
-    if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+    if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
       do {
-        pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
-        if ((iVar2 == 0) || (pcVar3 = I_stristr(pSVar1[uVar4].buf,param_2), pcVar3 != (char *)0x0))
-        {
+        pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
+        if ((iVar2 == 0) ||
+           (pcVar3 = I_stristr(pSVar1[uVar4].buf,scriptFileName), pcVar3 != (char *)0x0)) {
           Com_Printf(0x17,"[%d] [%d/%d] %s: \n");
           uVar5 = 0;
           if (pSVar1[uVar4].functionLookupLen != 0) {
@@ -13677,7 +13846,7 @@ void __cdecl Scr_PrintScriptFunctionNames(scrContext_t *param_1,char *param_2)
           }
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_1->m_parserPub).sourceBufferLookupLen);
+      } while (uVar4 < (scrContext->m_parserPub).sourceBufferLookupLen);
     }
   }
   return;
@@ -13710,7 +13879,7 @@ void __cdecl Scr_PrintScriptFunctionNames(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
+void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -13755,7 +13924,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
   uVar28 = (undefined4)((ulonglong)in_stack_fffffffffffffd30 >> 0x20);
   uVar29 = (undefined4)((ulonglong)in_stack_fffffffffffffd40 >> 0x20);
   uVar30 = (undefined4)((ulonglong)in_stack_fffffffffffffd50 >> 0x20);
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     bVar5 = Com_IsAnyLocalServerRunning();
     if (!bVar5) {
       Com_PrintWarning(0x17,
@@ -13766,8 +13935,8 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
     pSVar6 = SV_Timing_GetCurrent();
     fVar20 = pSVar6->serverTimeTarget;
     pSVar7 = SvGameGlobals::GetSvGameGlobalsCommon();
-    pPVar8 = ScriptContext_GetProfile(param_1);
-    pSVar9 = Scr_GetSourceBufferLookup(param_1);
+    pPVar8 = ScriptContext_GetProfile(scrContext);
+    pSVar9 = Scr_GetSourceBufferLookup(scrContext);
     iVar3 = pSVar6->serverTimeExceedCount;
     uVar13 = pSVar6->serverTimeCount;
     if (iVar3 < 1) {
@@ -13866,7 +14035,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
                "funcavgbuiltin",0,"funccalls",0);
     if ((script_usage_tracking != (dvar_t *)0x0) && ((script_usage_tracking->current).integer != 0))
     {
-      Scr_SortTrackedProfileData(param_1);
+      Scr_SortTrackedProfileData(scrContext);
       local_res10 = 0;
       pfVar14 = &pPVar8->scrFileTimeTracking[0].fileTimeBuiltIn;
       do {
@@ -13879,7 +14048,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
                                "trackIndexSrcBuf doesn\'t index PROF_SCRIPT_SOURCE_TRACK_COUNT_FILE\n\t%i not in [0, %i)"
                               );
           }
-          if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)*(ushort *)(pfVar14 + 5)) {
+          if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)*(ushort *)(pfVar14 + 5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xe9d,
                                ASSERT_TYPE_ASSERT,
@@ -13924,7 +14093,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
                                        ,0xeb6,ASSERT_TYPE_ASSERT,
                                        "( builtInFuncSummary->builtInIndex )","%s");
                   }
-                  GetBuiltInName(param_1,(uint)*(ushort *)(puVar12 + 1));
+                  GetBuiltInName(scrContext,(uint)*(ushort *)(puVar12 + 1));
                   fVar20 = pfVar10[1];
                   fVar17 = (float)(uint)fVar20;
                   if (fVar20 == 0.0) {
@@ -14004,7 +14173,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_ScriptProfileResetUsageReport(scrContext_t *param_1)
+void __cdecl Scr_ScriptProfileResetUsageReport(scrContext_t *scrContext)
 
 {
   SvGameGlobals *pSVar1;
@@ -14023,7 +14192,7 @@ void __cdecl Scr_ScriptProfileResetUsageReport(scrContext_t *param_1)
   (pSVar1->timeStats).serverScriptUsageThreadCreateTimeTotal = 0.0;
   (pSVar1->timeStats).serverScriptUsageThreadCreateTimeCount = 0;
   (pSVar1->timeStats).serverScriptUsageThreadCreateTimeMax = 0.0;
-  Profile_ClearScriptUsageValues(param_1);
+  Profile_ClearScriptUsageValues(scrContext);
   return;
 }
 
@@ -14037,9 +14206,8 @@ void __cdecl Scr_ScriptProfileResetUsageReport(scrContext_t *param_1)
 ProfileScrExceedSummaryFile * __cdecl
 std::
 _Insertion_sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_3)
+          (ProfileScrExceedSummaryFile *_First,ProfileScrExceedSummaryFile *_Last,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   ProfileScrExceedSummaryFile *_Src;
@@ -14053,24 +14221,24 @@ _Insertion_sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileS
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_23f8;
-  pPVar1 = param_1;
-  _Src_00 = param_1;
-  if (param_1 != param_2) {
-    while (_Src_00 = _Src_00 + 1, _Src_00 != param_2) {
+  pPVar1 = _First;
+  _Src_00 = _First;
+  if (_First != _Last) {
+    while (_Src_00 = _Src_00 + 1, _Src_00 != _Last) {
       memcpy(&local_23d8,_Src_00,0x23a0);
-      bVar3 = (*param_3)(&local_23d8,param_1);
+      bVar3 = (*_Pred)(&local_23d8,_First);
       if (bVar3) {
-        memmove((void *)((longlong)pPVar1 + (0x4740 - ((longlong)_Src_00 - (longlong)param_1))),
-                param_1,(longlong)_Src_00 - (longlong)param_1);
-        _Dst = param_1;
+        memmove((void *)((longlong)pPVar1 + (0x4740 - ((longlong)_Src_00 - (longlong)_First))),
+                _First,(longlong)_Src_00 - (longlong)_First);
+        _Dst = _First;
       }
       else {
-        bVar3 = (*param_3)(&local_23d8,pPVar1);
+        bVar3 = (*_Pred)(&local_23d8,pPVar1);
         pPVar2 = pPVar1;
         _Dst = _Src_00;
         while (_Src = pPVar2, bVar3 != false) {
           memcpy(_Dst,_Src,0x23a0);
-          bVar3 = (*param_3)(&local_23d8,_Src + -1);
+          bVar3 = (*_Pred)(&local_23d8,_Src + -1);
           pPVar2 = _Src + -1;
           _Dst = _Src;
         }
@@ -14079,7 +14247,7 @@ _Insertion_sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileS
       pPVar1 = pPVar1 + 1;
     }
   }
-  return param_2;
+  return _Last;
 }
 
 
@@ -14108,7 +14276,7 @@ _Insertion_sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileS
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
+void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -14123,7 +14291,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
   uint local_res8;
   uint local_res10;
   
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     bVar2 = Com_IsAnyLocalServerRunning();
     if (!bVar2) {
       Com_PrintWarning(0x17,
@@ -14131,8 +14299,8 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
                       );
       return;
     }
-    pPVar3 = ScriptContext_GetProfile(param_1);
-    pSVar4 = Scr_GetSourceBufferLookup(param_1);
+    pPVar3 = ScriptContext_GetProfile(scrContext);
+    pSVar4 = Scr_GetSourceBufferLookup(scrContext);
     lVar5 = 0x40;
     do {
       lVar5 = lVar5 + -1;
@@ -14150,7 +14318,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
     Com_Printf(0x17,"Profile Cost:\t\t Avg= %0.2f\t Max= %0.2f @ Frame# %d\t\n");
     if ((script_usage_tracking != (dvar_t *)0x0) && ((script_usage_tracking->current).integer != 0))
     {
-      Scr_SortTrackedProfileData(param_1);
+      Scr_SortTrackedProfileData(scrContext);
       Com_Printf(0x17,"Script time breakdown: \n");
       puVar9 = &pPVar3->scrFileTimeTracking[0].opCountMax;
       local_res10 = 0;
@@ -14164,7 +14332,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
                                "trackIndexSrcBuf doesn\'t index PROF_SCRIPT_SOURCE_TRACK_COUNT_FILE\n\t%i not in [0, %i)"
                               );
           }
-          if ((param_1->m_parserPub).sourceBufferLookupLen <= (uint)*(ushort *)(puVar9 + 1)) {
+          if ((scrContext->m_parserPub).sourceBufferLookupLen <= (uint)*(ushort *)(puVar9 + 1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xf51,
                                ASSERT_TYPE_ASSERT,
@@ -14208,7 +14376,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
                                        ,0xf7e,ASSERT_TYPE_ASSERT,
                                        "( builtInFuncSummary->builtInIndex )","%s");
                   }
-                  GetBuiltInName(param_1,(uint)*puVar6);
+                  GetBuiltInName(scrContext,(uint)*puVar6);
                   Com_Printf(0x17,"\t\t\t\t\t [%d]\t Avg:%1.3f\t Max:%1.3f\t Calls:%d\t \'%s\'\n");
                 }
                 uVar8 = uVar8 + 1;
@@ -14232,8 +14400,7 @@ void __cdecl Scr_ScriptProfilePrintUsageReportToLog(scrContext_t *param_1)
 
 void __cdecl
 std::_Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (ushort *param_1,ushort *param_2,ushort *param_3,
-          _func___cdecl_bool_int_ptr_int_ptr *param_4)
+          (ushort *_First,ushort *_Mid,ushort *_Last,_func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   ushort uVar1;
@@ -14241,28 +14408,28 @@ std::_Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
   uint local_res8 [2];
   uint local_res10 [2];
   
-  local_res8[0] = (uint)*param_1;
-  local_res10[0] = (uint)*param_2;
-  bVar2 = (*param_4)((int *)local_res10,(int *)local_res8);
+  local_res8[0] = (uint)*_First;
+  local_res10[0] = (uint)*_Mid;
+  bVar2 = (*_Pred)((int *)local_res10,(int *)local_res8);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  local_res8[0] = (uint)*param_2;
-  local_res10[0] = (uint)*param_3;
-  bVar2 = (*param_4)((int *)local_res10,(int *)local_res8);
+  local_res8[0] = (uint)*_Mid;
+  local_res10[0] = (uint)*_Last;
+  bVar2 = (*_Pred)((int *)local_res10,(int *)local_res8);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
     local_res10[0] = (uint)uVar1;
-    local_res8[0] = (uint)*param_1;
-    bVar2 = (*param_4)((int *)local_res10,(int *)local_res8);
+    local_res8[0] = (uint)*_First;
+    bVar2 = (*_Pred)((int *)local_res10,(int *)local_res8);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -14273,28 +14440,28 @@ std::_Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
 
 void __cdecl
 std::_Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (int *param_1,int *param_2,int *param_3,_func___cdecl_bool_int_ptr_int_ptr *param_4)
+          (int *_First,int *_Mid,int *_Last,_func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   int iVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(param_2,param_1);
+  bVar2 = (*_Pred)(_Mid,_First);
   if (bVar2) {
-    iVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = iVar1;
+    iVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = iVar1;
   }
-  bVar2 = (*param_4)(param_3,param_2);
+  bVar2 = (*_Pred)(_Last,_Mid);
   if (bVar2) {
-    iVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = iVar1;
-    bVar2 = (*param_4)(param_2,param_1);
+    iVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = iVar1;
+    bVar2 = (*_Pred)(_Mid,_First);
     if (bVar2) {
-      iVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = iVar1;
+      iVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = iVar1;
     }
   }
   return;
@@ -14305,8 +14472,8 @@ std::_Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
 
 void __cdecl
 std::_Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-          (OpcodeLookup *param_1,OpcodeLookup *param_2,OpcodeLookup *param_3,
-          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *param_4)
+          (OpcodeLookup *_First,OpcodeLookup *_Mid,OpcodeLookup *_Last,
+          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -14321,79 +14488,79 @@ std::_Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeL
   ushort uVar10;
   bool bVar11;
   
-  bVar11 = (*param_4)(param_2,param_1);
+  bVar11 = (*_Pred)(_Mid,_First);
   if (bVar11) {
-    iVar2 = param_1->codePosI;
-    iVar3 = param_1->localVarsI;
-    uVar1 = *(undefined8 *)param_2;
-    iVar6 = param_2->codePosI;
-    iVar7 = param_2->localVarsI;
-    uVar8 = param_2->sourcePosIndex;
-    uVar9 = param_2->sourcePosCount;
-    uVar10 = param_2->cumulOffset;
-    *(undefined8 *)param_2 = *(undefined8 *)param_1;
-    param_2->codePosI = iVar2;
-    param_2->localVarsI = iVar3;
-    uVar4 = param_1->sourcePosCount;
-    uVar5 = param_1->cumulOffset;
-    param_2->sourcePosIndex = param_1->sourcePosIndex;
-    param_2->sourcePosCount = uVar4;
-    param_2->cumulOffset = uVar5;
-    *(undefined8 *)param_1 = uVar1;
-    param_1->codePosI = iVar6;
-    param_1->localVarsI = iVar7;
-    param_1->sourcePosIndex = uVar8;
-    param_1->sourcePosCount = uVar9;
-    param_1->cumulOffset = uVar10;
+    iVar2 = _First->codePosI;
+    iVar3 = _First->localVarsI;
+    uVar1 = *(undefined8 *)_Mid;
+    iVar6 = _Mid->codePosI;
+    iVar7 = _Mid->localVarsI;
+    uVar8 = _Mid->sourcePosIndex;
+    uVar9 = _Mid->sourcePosCount;
+    uVar10 = _Mid->cumulOffset;
+    *(undefined8 *)_Mid = *(undefined8 *)_First;
+    _Mid->codePosI = iVar2;
+    _Mid->localVarsI = iVar3;
+    uVar4 = _First->sourcePosCount;
+    uVar5 = _First->cumulOffset;
+    _Mid->sourcePosIndex = _First->sourcePosIndex;
+    _Mid->sourcePosCount = uVar4;
+    _Mid->cumulOffset = uVar5;
+    *(undefined8 *)_First = uVar1;
+    _First->codePosI = iVar6;
+    _First->localVarsI = iVar7;
+    _First->sourcePosIndex = uVar8;
+    _First->sourcePosCount = uVar9;
+    _First->cumulOffset = uVar10;
   }
-  bVar11 = (*param_4)(param_3,param_2);
+  bVar11 = (*_Pred)(_Last,_Mid);
   if (bVar11) {
-    iVar2 = param_2->codePosI;
-    iVar3 = param_2->localVarsI;
-    uVar1 = *(undefined8 *)param_3;
-    iVar6 = param_3->codePosI;
-    iVar7 = param_3->localVarsI;
-    uVar8 = param_3->sourcePosIndex;
-    uVar9 = param_3->sourcePosCount;
-    uVar10 = param_3->cumulOffset;
-    *(undefined8 *)param_3 = *(undefined8 *)param_2;
-    param_3->codePosI = iVar2;
-    param_3->localVarsI = iVar3;
-    uVar4 = param_2->sourcePosCount;
-    uVar5 = param_2->cumulOffset;
-    param_3->sourcePosIndex = param_2->sourcePosIndex;
-    param_3->sourcePosCount = uVar4;
-    param_3->cumulOffset = uVar5;
-    *(undefined8 *)param_2 = uVar1;
-    param_2->codePosI = iVar6;
-    param_2->localVarsI = iVar7;
-    param_2->sourcePosIndex = uVar8;
-    param_2->sourcePosCount = uVar9;
-    param_2->cumulOffset = uVar10;
-    bVar11 = (*param_4)(param_2,param_1);
+    iVar2 = _Mid->codePosI;
+    iVar3 = _Mid->localVarsI;
+    uVar1 = *(undefined8 *)_Last;
+    iVar6 = _Last->codePosI;
+    iVar7 = _Last->localVarsI;
+    uVar8 = _Last->sourcePosIndex;
+    uVar9 = _Last->sourcePosCount;
+    uVar10 = _Last->cumulOffset;
+    *(undefined8 *)_Last = *(undefined8 *)_Mid;
+    _Last->codePosI = iVar2;
+    _Last->localVarsI = iVar3;
+    uVar4 = _Mid->sourcePosCount;
+    uVar5 = _Mid->cumulOffset;
+    _Last->sourcePosIndex = _Mid->sourcePosIndex;
+    _Last->sourcePosCount = uVar4;
+    _Last->cumulOffset = uVar5;
+    *(undefined8 *)_Mid = uVar1;
+    _Mid->codePosI = iVar6;
+    _Mid->localVarsI = iVar7;
+    _Mid->sourcePosIndex = uVar8;
+    _Mid->sourcePosCount = uVar9;
+    _Mid->cumulOffset = uVar10;
+    bVar11 = (*_Pred)(_Mid,_First);
     if (bVar11) {
-      iVar2 = param_1->codePosI;
-      iVar3 = param_1->localVarsI;
-      uVar1 = *(undefined8 *)param_2;
-      iVar6 = param_2->codePosI;
-      iVar7 = param_2->localVarsI;
-      uVar8 = param_2->sourcePosIndex;
-      uVar9 = param_2->sourcePosCount;
-      uVar10 = param_2->cumulOffset;
-      *(undefined8 *)param_2 = *(undefined8 *)param_1;
-      param_2->codePosI = iVar2;
-      param_2->localVarsI = iVar3;
-      uVar4 = param_1->sourcePosCount;
-      uVar5 = param_1->cumulOffset;
-      param_2->sourcePosIndex = param_1->sourcePosIndex;
-      param_2->sourcePosCount = uVar4;
-      param_2->cumulOffset = uVar5;
-      *(undefined8 *)param_1 = uVar1;
-      param_1->codePosI = iVar6;
-      param_1->localVarsI = iVar7;
-      param_1->sourcePosIndex = uVar8;
-      param_1->sourcePosCount = uVar9;
-      param_1->cumulOffset = uVar10;
+      iVar2 = _First->codePosI;
+      iVar3 = _First->localVarsI;
+      uVar1 = *(undefined8 *)_Mid;
+      iVar6 = _Mid->codePosI;
+      iVar7 = _Mid->localVarsI;
+      uVar8 = _Mid->sourcePosIndex;
+      uVar9 = _Mid->sourcePosCount;
+      uVar10 = _Mid->cumulOffset;
+      *(undefined8 *)_Mid = *(undefined8 *)_First;
+      _Mid->codePosI = iVar2;
+      _Mid->localVarsI = iVar3;
+      uVar4 = _First->sourcePosCount;
+      uVar5 = _First->cumulOffset;
+      _Mid->sourcePosIndex = _First->sourcePosIndex;
+      _Mid->sourcePosCount = uVar4;
+      _Mid->cumulOffset = uVar5;
+      *(undefined8 *)_First = uVar1;
+      _First->codePosI = iVar6;
+      _First->localVarsI = iVar7;
+      _First->sourcePosIndex = uVar8;
+      _First->sourcePosCount = uVar9;
+      _First->cumulOffset = uVar10;
     }
   }
   return;
@@ -14405,10 +14572,10 @@ std::_Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeL
 void __cdecl
 std::
 _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-          (PrfofileScrExceedSummaryBuilInFunc *param_1,PrfofileScrExceedSummaryBuilInFunc *param_2,
-          PrfofileScrExceedSummaryBuilInFunc *param_3,
+          (PrfofileScrExceedSummaryBuilInFunc *_First,PrfofileScrExceedSummaryBuilInFunc *_Mid,
+          PrfofileScrExceedSummaryBuilInFunc *_Last,
           _func___cdecl_bool_PrfofileScrExceedSummaryBuilInFunc_ptr_PrfofileScrExceedSummaryBuilInFunc_ptr
-          *param_4)
+          *_Pred)
 
 {
   float fVar1;
@@ -14423,82 +14590,82 @@ _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScr
   undefined1 uVar10;
   bool bVar11;
   
-  bVar11 = (*param_4)(param_2,param_1);
+  bVar11 = (*_Pred)(_Mid,_First);
   if (bVar11) {
-    fVar1 = param_1->builtInTimeMax;
-    uVar2 = param_1->builtInCount;
-    uVar3 = param_1->builtInIndex;
-    bVar11 = param_1->inUse;
-    uVar4 = param_1->field_0xf;
-    fVar5 = param_2->builtInTime;
-    fVar6 = param_2->builtInTimeMax;
-    uVar7 = param_2->builtInCount;
-    uVar8 = param_2->builtInIndex;
-    bVar9 = param_2->inUse;
-    uVar10 = param_2->field_0xf;
-    param_2->builtInTime = param_1->builtInTime;
-    param_2->builtInTimeMax = fVar1;
-    param_2->builtInCount = uVar2;
-    param_2->builtInIndex = uVar3;
-    param_2->inUse = bVar11;
-    param_2->field_0xf = uVar4;
-    param_1->builtInTime = fVar5;
-    param_1->builtInTimeMax = fVar6;
-    param_1->builtInCount = uVar7;
-    param_1->builtInIndex = uVar8;
-    param_1->inUse = bVar9;
-    param_1->field_0xf = uVar10;
+    fVar1 = _First->builtInTimeMax;
+    uVar2 = _First->builtInCount;
+    uVar3 = _First->builtInIndex;
+    bVar11 = _First->inUse;
+    uVar4 = _First->field_0xf;
+    fVar5 = _Mid->builtInTime;
+    fVar6 = _Mid->builtInTimeMax;
+    uVar7 = _Mid->builtInCount;
+    uVar8 = _Mid->builtInIndex;
+    bVar9 = _Mid->inUse;
+    uVar10 = _Mid->field_0xf;
+    _Mid->builtInTime = _First->builtInTime;
+    _Mid->builtInTimeMax = fVar1;
+    _Mid->builtInCount = uVar2;
+    _Mid->builtInIndex = uVar3;
+    _Mid->inUse = bVar11;
+    _Mid->field_0xf = uVar4;
+    _First->builtInTime = fVar5;
+    _First->builtInTimeMax = fVar6;
+    _First->builtInCount = uVar7;
+    _First->builtInIndex = uVar8;
+    _First->inUse = bVar9;
+    _First->field_0xf = uVar10;
   }
-  bVar11 = (*param_4)(param_3,param_2);
+  bVar11 = (*_Pred)(_Last,_Mid);
   if (bVar11) {
-    fVar1 = param_2->builtInTimeMax;
-    uVar2 = param_2->builtInCount;
-    uVar3 = param_2->builtInIndex;
-    bVar11 = param_2->inUse;
-    uVar4 = param_2->field_0xf;
-    fVar5 = param_3->builtInTime;
-    fVar6 = param_3->builtInTimeMax;
-    uVar7 = param_3->builtInCount;
-    uVar8 = param_3->builtInIndex;
-    bVar9 = param_3->inUse;
-    uVar10 = param_3->field_0xf;
-    param_3->builtInTime = param_2->builtInTime;
-    param_3->builtInTimeMax = fVar1;
-    param_3->builtInCount = uVar2;
-    param_3->builtInIndex = uVar3;
-    param_3->inUse = bVar11;
-    param_3->field_0xf = uVar4;
-    param_2->builtInTime = fVar5;
-    param_2->builtInTimeMax = fVar6;
-    param_2->builtInCount = uVar7;
-    param_2->builtInIndex = uVar8;
-    param_2->inUse = bVar9;
-    param_2->field_0xf = uVar10;
-    bVar11 = (*param_4)(param_2,param_1);
+    fVar1 = _Mid->builtInTimeMax;
+    uVar2 = _Mid->builtInCount;
+    uVar3 = _Mid->builtInIndex;
+    bVar11 = _Mid->inUse;
+    uVar4 = _Mid->field_0xf;
+    fVar5 = _Last->builtInTime;
+    fVar6 = _Last->builtInTimeMax;
+    uVar7 = _Last->builtInCount;
+    uVar8 = _Last->builtInIndex;
+    bVar9 = _Last->inUse;
+    uVar10 = _Last->field_0xf;
+    _Last->builtInTime = _Mid->builtInTime;
+    _Last->builtInTimeMax = fVar1;
+    _Last->builtInCount = uVar2;
+    _Last->builtInIndex = uVar3;
+    _Last->inUse = bVar11;
+    _Last->field_0xf = uVar4;
+    _Mid->builtInTime = fVar5;
+    _Mid->builtInTimeMax = fVar6;
+    _Mid->builtInCount = uVar7;
+    _Mid->builtInIndex = uVar8;
+    _Mid->inUse = bVar9;
+    _Mid->field_0xf = uVar10;
+    bVar11 = (*_Pred)(_Mid,_First);
     if (bVar11) {
-      fVar1 = param_1->builtInTimeMax;
-      uVar2 = param_1->builtInCount;
-      uVar3 = param_1->builtInIndex;
-      bVar11 = param_1->inUse;
-      uVar4 = param_1->field_0xf;
-      fVar5 = param_2->builtInTime;
-      fVar6 = param_2->builtInTimeMax;
-      uVar7 = param_2->builtInCount;
-      uVar8 = param_2->builtInIndex;
-      bVar9 = param_2->inUse;
-      uVar10 = param_2->field_0xf;
-      param_2->builtInTime = param_1->builtInTime;
-      param_2->builtInTimeMax = fVar1;
-      param_2->builtInCount = uVar2;
-      param_2->builtInIndex = uVar3;
-      param_2->inUse = bVar11;
-      param_2->field_0xf = uVar4;
-      param_1->builtInTime = fVar5;
-      param_1->builtInTimeMax = fVar6;
-      param_1->builtInCount = uVar7;
-      param_1->builtInIndex = uVar8;
-      param_1->inUse = bVar9;
-      param_1->field_0xf = uVar10;
+      fVar1 = _First->builtInTimeMax;
+      uVar2 = _First->builtInCount;
+      uVar3 = _First->builtInIndex;
+      bVar11 = _First->inUse;
+      uVar4 = _First->field_0xf;
+      fVar5 = _Mid->builtInTime;
+      fVar6 = _Mid->builtInTimeMax;
+      uVar7 = _Mid->builtInCount;
+      uVar8 = _Mid->builtInIndex;
+      bVar9 = _Mid->inUse;
+      uVar10 = _Mid->field_0xf;
+      _Mid->builtInTime = _First->builtInTime;
+      _Mid->builtInTimeMax = fVar1;
+      _Mid->builtInCount = uVar2;
+      _Mid->builtInIndex = uVar3;
+      _Mid->inUse = bVar11;
+      _Mid->field_0xf = uVar4;
+      _First->builtInTime = fVar5;
+      _First->builtInTimeMax = fVar6;
+      _First->builtInCount = uVar7;
+      _First->builtInIndex = uVar8;
+      _First->inUse = bVar9;
+      _First->field_0xf = uVar10;
     }
   }
   return;
@@ -14510,10 +14677,10 @@ _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScr
 void __cdecl
 std::
 _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-          (PrfofileScrExceedSummaryFunc *param_1,PrfofileScrExceedSummaryFunc *param_2,
-          PrfofileScrExceedSummaryFunc *param_3,
+          (PrfofileScrExceedSummaryFunc *_First,PrfofileScrExceedSummaryFunc *_Mid,
+          PrfofileScrExceedSummaryFunc *_Last,
           _func___cdecl_bool_PrfofileScrExceedSummaryFunc_ptr_PrfofileScrExceedSummaryFunc_ptr
-          *param_4)
+          *_Pred)
 
 {
   undefined8 uVar1;
@@ -14537,11 +14704,11 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
   longlong lVar19;
   undefined8 local_128 [36];
   
-  bVar12 = (*param_4)(param_2,param_1);
+  bVar12 = (*_Pred)(_Mid,_First);
   lVar19 = 2;
   if (bVar12) {
     lVar13 = 2;
-    pPVar18 = param_2;
+    pPVar18 = _Mid;
     puVar11 = local_128;
     do {
       puVar16 = puVar11;
@@ -14587,8 +14754,8 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     puVar16[0x12] = uVar1;
     *(uint *)(puVar16 + 0x13) = pPVar15->builtInSummary[9].builtInCount;
     lVar13 = 2;
-    pPVar18 = param_2;
-    pPVar15 = param_1;
+    pPVar18 = _Mid;
+    pPVar15 = _First;
     do {
       pPVar17 = pPVar15;
       pPVar14 = pPVar18;
@@ -14700,7 +14867,7 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     pPVar14->builtInSummary[9].builtInTimeMax = fVar7;
     pPVar14->builtInSummary[9].builtInCount = pPVar17->builtInSummary[9].builtInCount;
     lVar13 = 2;
-    pPVar18 = param_1;
+    pPVar18 = _First;
     puVar11 = local_128;
     do {
       puVar16 = puVar11;
@@ -14786,10 +14953,10 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     pPVar15->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
     pPVar15->builtInSummary[9].builtInCount = *(uint *)(puVar16 + 0x13);
   }
-  bVar12 = (*param_4)(param_3,param_2);
+  bVar12 = (*_Pred)(_Last,_Mid);
   if (bVar12) {
     lVar13 = 2;
-    pPVar18 = param_3;
+    pPVar18 = _Last;
     puVar11 = local_128;
     do {
       puVar16 = puVar11;
@@ -14835,11 +15002,11 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     puVar16[0x12] = uVar1;
     *(uint *)(puVar16 + 0x13) = pPVar15->builtInSummary[9].builtInCount;
     lVar13 = 2;
-    pPVar18 = param_2;
+    pPVar18 = _Mid;
     do {
-      pPVar14 = param_3;
+      pPVar14 = _Last;
       pPVar15 = pPVar18;
-      param_3 = (PrfofileScrExceedSummaryFunc *)(pPVar14->builtInSummary + 8);
+      _Last = (PrfofileScrExceedSummaryFunc *)(pPVar14->builtInSummary + 8);
       fVar7 = pPVar15->builtInSummary[0].builtInTimeMax;
       uVar8 = pPVar15->builtInSummary[0].builtInCount;
       uVar9 = pPVar15->builtInSummary[0].builtInIndex;
@@ -14936,8 +15103,8 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     uVar9 = pPVar15->builtInSummary[8].builtInIndex;
     bVar12 = pPVar15->builtInSummary[8].inUse;
     uVar10 = pPVar15->builtInSummary[8].field_0xf;
-    param_3->builtInSummary[0].builtInTime = pPVar18->builtInSummary[0].builtInTime;
-    param_3->builtInSummary[0].builtInTimeMax = fVar7;
+    _Last->builtInSummary[0].builtInTime = pPVar18->builtInSummary[0].builtInTime;
+    _Last->builtInSummary[0].builtInTimeMax = fVar7;
     pPVar14->builtInSummary[8].builtInCount = uVar8;
     pPVar14->builtInSummary[8].builtInIndex = uVar9;
     pPVar14->builtInSummary[8].inUse = bVar12;
@@ -14947,7 +15114,7 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     pPVar14->builtInSummary[9].builtInTimeMax = fVar7;
     pPVar14->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
     lVar13 = 2;
-    pPVar18 = param_2;
+    pPVar18 = _Mid;
     puVar11 = local_128;
     do {
       puVar16 = puVar11;
@@ -15032,10 +15199,10 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
     pPVar15->builtInSummary[9].builtInTime = (float)(int)uVar1;
     pPVar15->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
     pPVar15->builtInSummary[9].builtInCount = *(uint *)(puVar16 + 0x13);
-    bVar12 = (*param_4)(param_2,param_1);
+    bVar12 = (*_Pred)(_Mid,_First);
     if (bVar12) {
       lVar13 = 2;
-      pPVar18 = param_2;
+      pPVar18 = _Mid;
       puVar11 = local_128;
       do {
         puVar16 = puVar11;
@@ -15081,11 +15248,11 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
       puVar16[0x12] = uVar1;
       *(uint *)(puVar16 + 0x13) = pPVar15->builtInSummary[9].builtInCount;
       lVar13 = 2;
-      pPVar18 = param_1;
+      pPVar18 = _First;
       do {
-        pPVar14 = param_2;
+        pPVar14 = _Mid;
         pPVar15 = pPVar18;
-        param_2 = (PrfofileScrExceedSummaryFunc *)(pPVar14->builtInSummary + 8);
+        _Mid = (PrfofileScrExceedSummaryFunc *)(pPVar14->builtInSummary + 8);
         fVar7 = pPVar15->builtInSummary[0].builtInTimeMax;
         uVar8 = pPVar15->builtInSummary[0].builtInCount;
         uVar9 = pPVar15->builtInSummary[0].builtInIndex;
@@ -15182,8 +15349,8 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
       uVar9 = pPVar15->builtInSummary[8].builtInIndex;
       bVar12 = pPVar15->builtInSummary[8].inUse;
       uVar10 = pPVar15->builtInSummary[8].field_0xf;
-      param_2->builtInSummary[0].builtInTime = pPVar18->builtInSummary[0].builtInTime;
-      param_2->builtInSummary[0].builtInTimeMax = fVar7;
+      _Mid->builtInSummary[0].builtInTime = pPVar18->builtInSummary[0].builtInTime;
+      _Mid->builtInSummary[0].builtInTimeMax = fVar7;
       pPVar14->builtInSummary[8].builtInCount = uVar8;
       pPVar14->builtInSummary[8].builtInIndex = uVar9;
       pPVar14->builtInSummary[8].inUse = bVar12;
@@ -15194,9 +15361,9 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
       pPVar14->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
       puVar11 = local_128;
       do {
-        pPVar18 = param_1;
+        pPVar18 = _First;
         puVar16 = puVar11;
-        param_1 = (PrfofileScrExceedSummaryFunc *)(pPVar18->builtInSummary + 8);
+        _First = (PrfofileScrExceedSummaryFunc *)(pPVar18->builtInSummary + 8);
         uVar3 = *puVar16;
         uVar4 = puVar16[1];
         uVar5 = puVar16[2];
@@ -15267,8 +15434,8 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
       uVar1 = puVar16[0x12];
       uVar2 = puVar16[0x10];
       uVar3 = puVar16[0x11];
-      param_1->builtInSummary[0].builtInTime = (float)(int)uVar2;
-      param_1->builtInSummary[0].builtInTimeMax = (float)(int)((ulonglong)uVar2 >> 0x20);
+      _First->builtInSummary[0].builtInTime = (float)(int)uVar2;
+      _First->builtInSummary[0].builtInTimeMax = (float)(int)((ulonglong)uVar2 >> 0x20);
       pPVar18->builtInSummary[8].builtInCount = (int)uVar3;
       pPVar18->builtInSummary[8].builtInIndex = (short)((ulonglong)uVar3 >> 0x20);
       pPVar18->builtInSummary[8].inUse = (bool)(char)((ulonglong)uVar3 >> 0x30);
@@ -15287,24 +15454,23 @@ _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
 void __cdecl
 std::
 _Med3_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2,
-          ProfileScrExceedSummaryFile *param_3,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_4)
+          (ProfileScrExceedSummaryFile *_First,ProfileScrExceedSummaryFile *_Mid,
+          ProfileScrExceedSummaryFile *_Last,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   bool bVar1;
   
-  bVar1 = (*param_4)(param_2,param_1);
+  bVar1 = (*_Pred)(_Mid,_First);
   if (bVar1) {
-    swap<ProfileScrExceedSummaryFile,void>(param_2,param_1);
+    swap<ProfileScrExceedSummaryFile,void>(_Mid,_First);
   }
-  bVar1 = (*param_4)(param_3,param_2);
+  bVar1 = (*_Pred)(_Last,_Mid);
   if (bVar1) {
-    swap<ProfileScrExceedSummaryFile,void>(param_3,param_2);
-    bVar1 = (*param_4)(param_2,param_1);
+    swap<ProfileScrExceedSummaryFile,void>(_Last,_Mid);
+    bVar1 = (*_Pred)(_Mid,_First);
     if (bVar1) {
-      swap<ProfileScrExceedSummaryFile,void>(param_2,param_1);
+      swap<ProfileScrExceedSummaryFile,void>(_Mid,_First);
     }
   }
   return;
@@ -15324,10 +15490,10 @@ std::_Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(int_c
   bool bVar3;
   longlong lVar4;
   ushort *puVar5;
+  ushort *_Mid;
   ushort *puVar6;
   ushort *puVar7;
   ushort *puVar8;
-  ushort *puVar9;
   uint local_68;
   uint local_64;
   uint local_60;
@@ -15336,9 +15502,9 @@ std::_Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(int_c
   undefined8 local_50;
   ushort *local_48 [2];
   
-  puVar8 = param_2 + -1;
-  puVar6 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
-  lVar4 = (longlong)puVar8 - (longlong)param_1 >> 1;
+  puVar7 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
+  lVar4 = (longlong)puVar7 - (longlong)param_1 >> 1;
   puVar5 = param_1;
   if (0x28 < lVar4) {
     lVar4 = lVar4 + 1 >> 3;
@@ -15346,124 +15512,124 @@ std::_Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(int_c
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
               (param_1,local_50,param_1 + lVar4 * 2,param_3);
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-              (puVar6 + -lVar4,puVar6,puVar6 + lVar4,param_3);
-    local_48[0] = puVar8 + -lVar4;
+              (_Mid + -lVar4,_Mid,_Mid + lVar4,param_3);
+    local_48[0] = puVar7 + -lVar4;
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-              (puVar8 + lVar4 * -2,local_48[0],puVar8,param_3);
+              (puVar7 + lVar4 * -2,local_48[0],puVar7,param_3);
     puVar5 = local_50;
-    puVar8 = local_48[0];
+    puVar7 = local_48[0];
   }
   _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-            (puVar5,puVar6,puVar8,param_3);
-  puVar8 = puVar6 + 1;
-  if (param_1 < puVar6) {
+            (puVar5,_Mid,puVar7,param_3);
+  puVar7 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      local_64 = (uint)*puVar6;
-      local_60 = (uint)puVar6[-1];
+      local_64 = (uint)*_Mid;
+      local_60 = (uint)_Mid[-1];
       bVar3 = (*param_3)((int *)&local_60,(int *)&local_64);
       if (bVar3) break;
-      local_5c = (uint)puVar6[-1];
-      local_68 = (uint)*puVar6;
+      local_5c = (uint)_Mid[-1];
+      local_68 = (uint)*_Mid;
       bVar3 = (*param_3)((int *)&local_68,(int *)&local_5c);
-      if ((bVar3) || (puVar6 = puVar6 + -1, puVar6 <= param_1)) break;
+      if ((bVar3) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
-  puVar5 = puVar8;
-  puVar7 = puVar6;
-  if (puVar8 < param_2) {
+  puVar5 = puVar7;
+  puVar6 = _Mid;
+  if (puVar7 < param_2) {
     while( true ) {
-      local_68 = (uint)*puVar6;
-      local_5c = (uint)*puVar8;
+      local_68 = (uint)*_Mid;
+      local_5c = (uint)*puVar7;
       bVar3 = (*param_3)((int *)&local_5c,(int *)&local_68);
-      puVar5 = puVar8;
+      puVar5 = puVar7;
       if (bVar3) break;
-      local_60 = (uint)*puVar8;
-      local_64 = (uint)*puVar6;
+      local_60 = (uint)*puVar7;
+      local_64 = (uint)*_Mid;
       bVar3 = (*param_3)((int *)&local_64,(int *)&local_60);
-      if ((bVar3) || (puVar8 = puVar8 + 1, puVar5 = puVar8, param_2 <= puVar8)) break;
+      if ((bVar3) || (puVar7 = puVar7 + 1, puVar5 = puVar7, param_2 <= puVar7)) break;
     }
   }
 joined_r0x00014155b680:
   do {
-    puVar9 = puVar6;
-    if (param_2 <= puVar8) {
+    puVar8 = _Mid;
+    if (param_2 <= puVar7) {
 joined_r0x00014155b6d9:
-      for (; param_1 < puVar6; puVar6 = puVar6 + -1) {
-        puVar9 = puVar9 + -1;
-        local_58[0] = (uint)*puVar7;
+      for (; param_1 < _Mid; _Mid = _Mid + -1) {
+        puVar8 = puVar8 + -1;
+        local_58[0] = (uint)*puVar6;
         uVar2 = (ulonglong)local_50 >> 0x20;
-        local_50 = (ushort *)CONCAT44((int)uVar2,(uint)*puVar9);
+        local_50 = (ushort *)CONCAT44((int)uVar2,(uint)*puVar8);
         bVar3 = (*param_3)((int *)&local_50,(int *)local_58);
         if (!bVar3) {
-          local_68 = (uint)*puVar9;
-          local_48[0] = (ushort *)CONCAT44(local_48[0]._4_4_,(uint)*puVar7);
+          local_68 = (uint)*puVar8;
+          local_48[0] = (ushort *)CONCAT44(local_48[0]._4_4_,(uint)*puVar6);
           bVar3 = (*param_3)((int *)local_48,(int *)&local_68);
           if (bVar3) break;
-          puVar7 = puVar7 + -1;
-          if (puVar7 != puVar9) {
-            uVar1 = *puVar7;
-            *puVar7 = *puVar9;
-            *puVar9 = uVar1;
+          puVar6 = puVar6 + -1;
+          if (puVar6 != puVar8) {
+            uVar1 = *puVar6;
+            *puVar6 = *puVar8;
+            *puVar8 = uVar1;
           }
         }
       }
-      if (puVar6 == param_1) {
-        if (puVar8 == param_2) {
-          __return_storage_ptr__->first = puVar7;
+      if (_Mid == param_1) {
+        if (puVar7 == param_2) {
+          __return_storage_ptr__->first = puVar6;
           __return_storage_ptr__->second = puVar5;
           return __return_storage_ptr__;
         }
-        if (puVar5 != puVar8) {
-          uVar1 = *puVar7;
-          *puVar7 = *puVar5;
+        if (puVar5 != puVar7) {
+          uVar1 = *puVar6;
+          *puVar6 = *puVar5;
           *puVar5 = uVar1;
         }
-        uVar1 = *puVar7;
-        *puVar7 = *puVar8;
-        *puVar8 = uVar1;
-        puVar8 = puVar8 + 1;
-        puVar5 = puVar5 + 1;
+        uVar1 = *puVar6;
+        *puVar6 = *puVar7;
+        *puVar7 = uVar1;
         puVar7 = puVar7 + 1;
+        puVar5 = puVar5 + 1;
+        puVar6 = puVar6 + 1;
       }
       else {
-        puVar6 = puVar6 + -1;
-        if (puVar8 == param_2) {
-          puVar7 = puVar7 + -1;
-          if (puVar6 != puVar7) {
-            uVar1 = *puVar6;
-            *puVar6 = *puVar7;
-            *puVar7 = uVar1;
+        _Mid = _Mid + -1;
+        if (puVar7 == param_2) {
+          puVar6 = puVar6 + -1;
+          if (_Mid != puVar6) {
+            uVar1 = *_Mid;
+            *_Mid = *puVar6;
+            *puVar6 = uVar1;
           }
-          uVar1 = *puVar7;
-          *puVar7 = puVar5[-1];
+          uVar1 = *puVar6;
+          *puVar6 = puVar5[-1];
           puVar5[-1] = uVar1;
           puVar5 = puVar5 + -1;
         }
         else {
-          uVar1 = *puVar8;
-          *puVar8 = *puVar6;
-          puVar8 = puVar8 + 1;
-          *puVar6 = uVar1;
+          uVar1 = *puVar7;
+          *puVar7 = *_Mid;
+          puVar7 = puVar7 + 1;
+          *_Mid = uVar1;
         }
       }
       goto joined_r0x00014155b680;
     }
-    local_68 = (uint)*puVar8;
-    local_5c = (uint)*puVar7;
+    local_68 = (uint)*puVar7;
+    local_5c = (uint)*puVar6;
     bVar3 = (*param_3)((int *)&local_5c,(int *)&local_68);
     if (!bVar3) {
-      local_60 = (uint)*puVar7;
-      local_64 = (uint)*puVar8;
+      local_60 = (uint)*puVar6;
+      local_64 = (uint)*puVar7;
       bVar3 = (*param_3)((int *)&local_64,(int *)&local_60);
       if (bVar3) goto joined_r0x00014155b6d9;
-      if (puVar5 != puVar8) {
+      if (puVar5 != puVar7) {
         uVar1 = *puVar5;
-        *puVar5 = *puVar8;
-        *puVar8 = uVar1;
+        *puVar5 = *puVar7;
+        *puVar7 = uVar1;
       }
       puVar5 = puVar5 + 1;
     }
-    puVar8 = puVar8 + 1;
+    puVar7 = puVar7 + 1;
   } while( true );
 }
 
@@ -15490,253 +15656,253 @@ _Partition_by_median_guess_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup
   ushort uVar11;
   bool bVar12;
   longlong lVar13;
+  OpcodeLookup *_Mid;
   OpcodeLookup *pOVar14;
   OpcodeLookup *pOVar15;
   OpcodeLookup *pOVar16;
   OpcodeLookup *pOVar17;
   OpcodeLookup *pOVar18;
-  OpcodeLookup *pOVar19;
   
-  pOVar15 = param_2 + -1;
-  pOVar14 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
-  lVar13 = ((longlong)pOVar15 - (longlong)param_1) / 0x18;
-  pOVar19 = param_1;
+  pOVar14 = param_2 + -1;
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
+  lVar13 = ((longlong)pOVar14 - (longlong)param_1) / 0x18;
+  pOVar18 = param_1;
   if (0x28 < lVar13) {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-              (pOVar14 + -lVar13,pOVar14,pOVar14 + lVar13,param_3);
-    pOVar15 = pOVar15 + -lVar13;
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
+    pOVar14 = pOVar14 + -lVar13;
     _Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-              (param_2 + -1 + lVar13 * -2,pOVar15,param_2 + -1,param_3);
-    pOVar19 = param_1 + lVar13;
+              (param_2 + -1 + lVar13 * -2,pOVar14,param_2 + -1,param_3);
+    pOVar18 = param_1 + lVar13;
   }
   _Med3_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-            (pOVar19,pOVar14,pOVar15,param_3);
-  pOVar15 = pOVar14;
-  while (pOVar19 = pOVar15, param_1 < pOVar19) {
-    pOVar15 = pOVar19 + -1;
-    bVar12 = (*param_3)(pOVar15,pOVar19);
-    if ((bVar12) || (bVar12 = (*param_3)(pOVar19,pOVar15), bVar12)) break;
+            (pOVar18,_Mid,pOVar14,param_3);
+  pOVar14 = _Mid;
+  while (pOVar18 = pOVar14, param_1 < pOVar18) {
+    pOVar14 = pOVar18 + -1;
+    bVar12 = (*param_3)(pOVar14,pOVar18);
+    if ((bVar12) || (bVar12 = (*param_3)(pOVar18,pOVar14), bVar12)) break;
   }
   do {
-    pOVar14 = pOVar14 + 1;
-    pOVar15 = pOVar14;
-    pOVar17 = pOVar19;
-    if (param_2 <= pOVar14) break;
-    bVar12 = (*param_3)(pOVar14,pOVar19);
-    if ((bVar12) || (bVar12 = (*param_3)(pOVar19,pOVar14), bVar12)) break;
+    _Mid = _Mid + 1;
+    pOVar14 = _Mid;
+    pOVar16 = pOVar18;
+    if (param_2 <= _Mid) break;
+    bVar12 = (*param_3)(_Mid,pOVar18);
+    if ((bVar12) || (bVar12 = (*param_3)(pOVar18,_Mid), bVar12)) break;
   } while( true );
 joined_r0x00014155ba02:
-  pOVar2 = pOVar19;
-  if (param_2 <= pOVar14) {
+  pOVar2 = pOVar18;
+  if (param_2 <= _Mid) {
 joined_r0x00014155ba57:
     for (; param_1 < pOVar2; pOVar2 = pOVar2 + -1) {
-      pOVar16 = pOVar19 + -1;
-      bVar12 = (*param_3)(pOVar16,pOVar17);
-      pOVar18 = pOVar17;
+      pOVar15 = pOVar18 + -1;
+      bVar12 = (*param_3)(pOVar15,pOVar16);
+      pOVar17 = pOVar16;
       if (!bVar12) {
-        bVar12 = (*param_3)(pOVar17,pOVar16);
+        bVar12 = (*param_3)(pOVar16,pOVar15);
         if (bVar12) break;
-        pOVar18 = pOVar17 + -1;
-        if (pOVar18 != pOVar16) {
-          iVar3 = pOVar19[-1].codePosI;
-          iVar4 = pOVar19[-1].localVarsI;
-          uVar1 = *(undefined8 *)pOVar18;
-          iVar7 = pOVar17[-1].codePosI;
-          iVar8 = pOVar17[-1].localVarsI;
-          uVar9 = pOVar17[-1].sourcePosIndex;
-          uVar10 = pOVar17[-1].sourcePosCount;
-          uVar11 = pOVar17[-1].cumulOffset;
-          *(undefined8 *)pOVar18 = *(undefined8 *)pOVar16;
-          pOVar17[-1].codePosI = iVar3;
-          pOVar17[-1].localVarsI = iVar4;
-          uVar5 = pOVar19[-1].sourcePosCount;
-          uVar6 = pOVar19[-1].cumulOffset;
-          pOVar17[-1].sourcePosIndex = pOVar19[-1].sourcePosIndex;
-          pOVar17[-1].sourcePosCount = uVar5;
-          pOVar17[-1].cumulOffset = uVar6;
-          *(undefined8 *)pOVar16 = uVar1;
-          pOVar19[-1].codePosI = iVar7;
-          pOVar19[-1].localVarsI = iVar8;
-          pOVar19[-1].sourcePosIndex = uVar9;
-          pOVar19[-1].sourcePosCount = uVar10;
-          pOVar19[-1].cumulOffset = uVar11;
+        pOVar17 = pOVar16 + -1;
+        if (pOVar17 != pOVar15) {
+          iVar3 = pOVar18[-1].codePosI;
+          iVar4 = pOVar18[-1].localVarsI;
+          uVar1 = *(undefined8 *)pOVar17;
+          iVar7 = pOVar16[-1].codePosI;
+          iVar8 = pOVar16[-1].localVarsI;
+          uVar9 = pOVar16[-1].sourcePosIndex;
+          uVar10 = pOVar16[-1].sourcePosCount;
+          uVar11 = pOVar16[-1].cumulOffset;
+          *(undefined8 *)pOVar17 = *(undefined8 *)pOVar15;
+          pOVar16[-1].codePosI = iVar3;
+          pOVar16[-1].localVarsI = iVar4;
+          uVar5 = pOVar18[-1].sourcePosCount;
+          uVar6 = pOVar18[-1].cumulOffset;
+          pOVar16[-1].sourcePosIndex = pOVar18[-1].sourcePosIndex;
+          pOVar16[-1].sourcePosCount = uVar5;
+          pOVar16[-1].cumulOffset = uVar6;
+          *(undefined8 *)pOVar15 = uVar1;
+          pOVar18[-1].codePosI = iVar7;
+          pOVar18[-1].localVarsI = iVar8;
+          pOVar18[-1].sourcePosIndex = uVar9;
+          pOVar18[-1].sourcePosCount = uVar10;
+          pOVar18[-1].cumulOffset = uVar11;
         }
       }
-      pOVar19 = pOVar16;
-      pOVar17 = pOVar18;
+      pOVar18 = pOVar15;
+      pOVar16 = pOVar17;
     }
     if (pOVar2 == param_1) {
-      if (pOVar14 == param_2) {
-        __return_storage_ptr__->first = pOVar17;
-        __return_storage_ptr__->second = pOVar15;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pOVar16;
+        __return_storage_ptr__->second = pOVar14;
         return __return_storage_ptr__;
       }
-      if (pOVar15 != pOVar14) {
-        iVar3 = pOVar15->codePosI;
-        iVar4 = pOVar15->localVarsI;
-        uVar1 = *(undefined8 *)pOVar17;
-        iVar7 = pOVar17->codePosI;
-        iVar8 = pOVar17->localVarsI;
-        uVar9 = pOVar17->sourcePosIndex;
-        uVar10 = pOVar17->sourcePosCount;
-        uVar11 = pOVar17->cumulOffset;
-        *(undefined8 *)pOVar17 = *(undefined8 *)pOVar15;
-        pOVar17->codePosI = iVar3;
-        pOVar17->localVarsI = iVar4;
-        uVar5 = pOVar15->sourcePosCount;
-        uVar6 = pOVar15->cumulOffset;
-        pOVar17->sourcePosIndex = pOVar15->sourcePosIndex;
-        pOVar17->sourcePosCount = uVar5;
-        pOVar17->cumulOffset = uVar6;
-        *(undefined8 *)pOVar15 = uVar1;
-        pOVar15->codePosI = iVar7;
-        pOVar15->localVarsI = iVar8;
-        pOVar15->sourcePosIndex = uVar9;
-        pOVar15->sourcePosCount = uVar10;
-        pOVar15->cumulOffset = uVar11;
+      if (pOVar14 != _Mid) {
+        iVar3 = pOVar14->codePosI;
+        iVar4 = pOVar14->localVarsI;
+        uVar1 = *(undefined8 *)pOVar16;
+        iVar7 = pOVar16->codePosI;
+        iVar8 = pOVar16->localVarsI;
+        uVar9 = pOVar16->sourcePosIndex;
+        uVar10 = pOVar16->sourcePosCount;
+        uVar11 = pOVar16->cumulOffset;
+        *(undefined8 *)pOVar16 = *(undefined8 *)pOVar14;
+        pOVar16->codePosI = iVar3;
+        pOVar16->localVarsI = iVar4;
+        uVar5 = pOVar14->sourcePosCount;
+        uVar6 = pOVar14->cumulOffset;
+        pOVar16->sourcePosIndex = pOVar14->sourcePosIndex;
+        pOVar16->sourcePosCount = uVar5;
+        pOVar16->cumulOffset = uVar6;
+        *(undefined8 *)pOVar14 = uVar1;
+        pOVar14->codePosI = iVar7;
+        pOVar14->localVarsI = iVar8;
+        pOVar14->sourcePosIndex = uVar9;
+        pOVar14->sourcePosCount = uVar10;
+        pOVar14->cumulOffset = uVar11;
       }
-      iVar3 = pOVar14->codePosI;
-      iVar4 = pOVar14->localVarsI;
-      uVar1 = *(undefined8 *)pOVar17;
-      iVar7 = pOVar17->codePosI;
-      iVar8 = pOVar17->localVarsI;
-      uVar9 = pOVar17->sourcePosIndex;
-      uVar10 = pOVar17->sourcePosCount;
-      uVar11 = pOVar17->cumulOffset;
-      *(undefined8 *)pOVar17 = *(undefined8 *)pOVar14;
-      pOVar17->codePosI = iVar3;
-      pOVar17->localVarsI = iVar4;
-      uVar5 = pOVar14->sourcePosCount;
-      uVar6 = pOVar14->cumulOffset;
-      pOVar17->sourcePosIndex = pOVar14->sourcePosIndex;
-      pOVar17->sourcePosCount = uVar5;
-      pOVar17->cumulOffset = uVar6;
-      *(undefined8 *)pOVar14 = uVar1;
-      pOVar14->codePosI = iVar7;
-      pOVar14->localVarsI = iVar8;
-      pOVar14->sourcePosIndex = uVar9;
-      pOVar14->sourcePosCount = uVar10;
-      pOVar14->cumulOffset = uVar11;
+      iVar3 = _Mid->codePosI;
+      iVar4 = _Mid->localVarsI;
+      uVar1 = *(undefined8 *)pOVar16;
+      iVar7 = pOVar16->codePosI;
+      iVar8 = pOVar16->localVarsI;
+      uVar9 = pOVar16->sourcePosIndex;
+      uVar10 = pOVar16->sourcePosCount;
+      uVar11 = pOVar16->cumulOffset;
+      *(undefined8 *)pOVar16 = *(undefined8 *)_Mid;
+      pOVar16->codePosI = iVar3;
+      pOVar16->localVarsI = iVar4;
+      uVar5 = _Mid->sourcePosCount;
+      uVar6 = _Mid->cumulOffset;
+      pOVar16->sourcePosIndex = _Mid->sourcePosIndex;
+      pOVar16->sourcePosCount = uVar5;
+      pOVar16->cumulOffset = uVar6;
+      *(undefined8 *)_Mid = uVar1;
+      _Mid->codePosI = iVar7;
+      _Mid->localVarsI = iVar8;
+      _Mid->sourcePosIndex = uVar9;
+      _Mid->sourcePosCount = uVar10;
+      _Mid->cumulOffset = uVar11;
+      _Mid = _Mid + 1;
       pOVar14 = pOVar14 + 1;
-      pOVar15 = pOVar15 + 1;
-      pOVar19 = pOVar2;
-      pOVar17 = pOVar17 + 1;
+      pOVar18 = pOVar2;
+      pOVar16 = pOVar16 + 1;
     }
     else {
-      pOVar19 = pOVar2 + -1;
-      if (pOVar14 == param_2) {
-        pOVar18 = pOVar17 + -1;
-        if (pOVar19 != pOVar18) {
-          iVar3 = pOVar17[-1].codePosI;
-          iVar4 = pOVar17[-1].localVarsI;
-          uVar1 = *(undefined8 *)pOVar19;
+      pOVar18 = pOVar2 + -1;
+      if (_Mid == param_2) {
+        pOVar17 = pOVar16 + -1;
+        if (pOVar18 != pOVar17) {
+          iVar3 = pOVar16[-1].codePosI;
+          iVar4 = pOVar16[-1].localVarsI;
+          uVar1 = *(undefined8 *)pOVar18;
           iVar7 = pOVar2[-1].codePosI;
           iVar8 = pOVar2[-1].localVarsI;
           uVar9 = pOVar2[-1].sourcePosIndex;
           uVar10 = pOVar2[-1].sourcePosCount;
           uVar11 = pOVar2[-1].cumulOffset;
-          *(undefined8 *)pOVar19 = *(undefined8 *)pOVar18;
+          *(undefined8 *)pOVar18 = *(undefined8 *)pOVar17;
           pOVar2[-1].codePosI = iVar3;
           pOVar2[-1].localVarsI = iVar4;
-          uVar5 = pOVar17[-1].sourcePosCount;
-          uVar6 = pOVar17[-1].cumulOffset;
-          pOVar2[-1].sourcePosIndex = pOVar17[-1].sourcePosIndex;
+          uVar5 = pOVar16[-1].sourcePosCount;
+          uVar6 = pOVar16[-1].cumulOffset;
+          pOVar2[-1].sourcePosIndex = pOVar16[-1].sourcePosIndex;
           pOVar2[-1].sourcePosCount = uVar5;
           pOVar2[-1].cumulOffset = uVar6;
-          *(undefined8 *)pOVar18 = uVar1;
-          pOVar17[-1].codePosI = iVar7;
-          pOVar17[-1].localVarsI = iVar8;
-          pOVar17[-1].sourcePosIndex = uVar9;
-          pOVar17[-1].sourcePosCount = uVar10;
-          pOVar17[-1].cumulOffset = uVar11;
+          *(undefined8 *)pOVar17 = uVar1;
+          pOVar16[-1].codePosI = iVar7;
+          pOVar16[-1].localVarsI = iVar8;
+          pOVar16[-1].sourcePosIndex = uVar9;
+          pOVar16[-1].sourcePosCount = uVar10;
+          pOVar16[-1].cumulOffset = uVar11;
         }
-        iVar3 = pOVar15[-1].codePosI;
-        iVar4 = pOVar15[-1].localVarsI;
-        uVar1 = *(undefined8 *)pOVar18;
-        iVar7 = pOVar17[-1].codePosI;
-        iVar8 = pOVar17[-1].localVarsI;
-        uVar9 = pOVar17[-1].sourcePosIndex;
-        uVar10 = pOVar17[-1].sourcePosCount;
-        uVar11 = pOVar17[-1].cumulOffset;
-        *(undefined8 *)pOVar18 = *(undefined8 *)(pOVar15 + -1);
-        pOVar17[-1].codePosI = iVar3;
-        pOVar17[-1].localVarsI = iVar4;
-        uVar5 = pOVar15[-1].sourcePosCount;
-        uVar6 = pOVar15[-1].cumulOffset;
-        pOVar17[-1].sourcePosIndex = pOVar15[-1].sourcePosIndex;
-        pOVar17[-1].sourcePosCount = uVar5;
-        pOVar17[-1].cumulOffset = uVar6;
-        *(undefined8 *)(pOVar15 + -1) = uVar1;
-        pOVar15[-1].codePosI = iVar7;
-        pOVar15[-1].localVarsI = iVar8;
-        pOVar15[-1].sourcePosIndex = uVar9;
-        pOVar15[-1].sourcePosCount = uVar10;
-        pOVar15[-1].cumulOffset = uVar11;
-        pOVar15 = pOVar15 + -1;
-        pOVar17 = pOVar18;
+        iVar3 = pOVar14[-1].codePosI;
+        iVar4 = pOVar14[-1].localVarsI;
+        uVar1 = *(undefined8 *)pOVar17;
+        iVar7 = pOVar16[-1].codePosI;
+        iVar8 = pOVar16[-1].localVarsI;
+        uVar9 = pOVar16[-1].sourcePosIndex;
+        uVar10 = pOVar16[-1].sourcePosCount;
+        uVar11 = pOVar16[-1].cumulOffset;
+        *(undefined8 *)pOVar17 = *(undefined8 *)(pOVar14 + -1);
+        pOVar16[-1].codePosI = iVar3;
+        pOVar16[-1].localVarsI = iVar4;
+        uVar5 = pOVar14[-1].sourcePosCount;
+        uVar6 = pOVar14[-1].cumulOffset;
+        pOVar16[-1].sourcePosIndex = pOVar14[-1].sourcePosIndex;
+        pOVar16[-1].sourcePosCount = uVar5;
+        pOVar16[-1].cumulOffset = uVar6;
+        *(undefined8 *)(pOVar14 + -1) = uVar1;
+        pOVar14[-1].codePosI = iVar7;
+        pOVar14[-1].localVarsI = iVar8;
+        pOVar14[-1].sourcePosIndex = uVar9;
+        pOVar14[-1].sourcePosCount = uVar10;
+        pOVar14[-1].cumulOffset = uVar11;
+        pOVar14 = pOVar14 + -1;
+        pOVar16 = pOVar17;
       }
       else {
-        uVar1 = *(undefined8 *)pOVar14;
-        iVar7 = pOVar14->codePosI;
-        iVar8 = pOVar14->localVarsI;
-        uVar9 = pOVar14->sourcePosIndex;
-        uVar10 = pOVar14->sourcePosCount;
-        uVar11 = pOVar14->cumulOffset;
+        uVar1 = *(undefined8 *)_Mid;
+        iVar7 = _Mid->codePosI;
+        iVar8 = _Mid->localVarsI;
+        uVar9 = _Mid->sourcePosIndex;
+        uVar10 = _Mid->sourcePosCount;
+        uVar11 = _Mid->cumulOffset;
         iVar3 = pOVar2[-1].codePosI;
         iVar4 = pOVar2[-1].localVarsI;
-        *(undefined8 *)pOVar14 = *(undefined8 *)pOVar19;
-        pOVar14->codePosI = iVar3;
-        pOVar14->localVarsI = iVar4;
+        *(undefined8 *)_Mid = *(undefined8 *)pOVar18;
+        _Mid->codePosI = iVar3;
+        _Mid->localVarsI = iVar4;
         uVar5 = pOVar2[-1].sourcePosCount;
         uVar6 = pOVar2[-1].cumulOffset;
-        pOVar14->sourcePosIndex = pOVar2[-1].sourcePosIndex;
-        pOVar14->sourcePosCount = uVar5;
-        pOVar14->cumulOffset = uVar6;
-        *(undefined8 *)pOVar19 = uVar1;
+        _Mid->sourcePosIndex = pOVar2[-1].sourcePosIndex;
+        _Mid->sourcePosCount = uVar5;
+        _Mid->cumulOffset = uVar6;
+        *(undefined8 *)pOVar18 = uVar1;
         pOVar2[-1].codePosI = iVar7;
         pOVar2[-1].localVarsI = iVar8;
         pOVar2[-1].sourcePosIndex = uVar9;
         pOVar2[-1].sourcePosCount = uVar10;
         pOVar2[-1].cumulOffset = uVar11;
-        pOVar14 = pOVar14 + 1;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x00014155ba02;
   }
-  bVar12 = (*param_3)(pOVar17,pOVar14);
+  bVar12 = (*param_3)(pOVar16,_Mid);
   if (!bVar12) {
-    bVar12 = (*param_3)(pOVar14,pOVar17);
+    bVar12 = (*param_3)(_Mid,pOVar16);
     if (bVar12) goto joined_r0x00014155ba57;
-    if (pOVar15 != pOVar14) {
-      iVar3 = pOVar14->codePosI;
-      iVar4 = pOVar14->localVarsI;
-      uVar1 = *(undefined8 *)pOVar15;
-      iVar7 = pOVar15->codePosI;
-      iVar8 = pOVar15->localVarsI;
-      uVar9 = pOVar15->sourcePosIndex;
-      uVar10 = pOVar15->sourcePosCount;
-      uVar11 = pOVar15->cumulOffset;
-      *(undefined8 *)pOVar15 = *(undefined8 *)pOVar14;
-      pOVar15->codePosI = iVar3;
-      pOVar15->localVarsI = iVar4;
-      uVar5 = pOVar14->sourcePosCount;
-      uVar6 = pOVar14->cumulOffset;
-      pOVar15->sourcePosIndex = pOVar14->sourcePosIndex;
-      pOVar15->sourcePosCount = uVar5;
-      pOVar15->cumulOffset = uVar6;
-      *(undefined8 *)pOVar14 = uVar1;
-      pOVar14->codePosI = iVar7;
-      pOVar14->localVarsI = iVar8;
-      pOVar14->sourcePosIndex = uVar9;
-      pOVar14->sourcePosCount = uVar10;
-      pOVar14->cumulOffset = uVar11;
+    if (pOVar14 != _Mid) {
+      iVar3 = _Mid->codePosI;
+      iVar4 = _Mid->localVarsI;
+      uVar1 = *(undefined8 *)pOVar14;
+      iVar7 = pOVar14->codePosI;
+      iVar8 = pOVar14->localVarsI;
+      uVar9 = pOVar14->sourcePosIndex;
+      uVar10 = pOVar14->sourcePosCount;
+      uVar11 = pOVar14->cumulOffset;
+      *(undefined8 *)pOVar14 = *(undefined8 *)_Mid;
+      pOVar14->codePosI = iVar3;
+      pOVar14->localVarsI = iVar4;
+      uVar5 = _Mid->sourcePosCount;
+      uVar6 = _Mid->cumulOffset;
+      pOVar14->sourcePosIndex = _Mid->sourcePosIndex;
+      pOVar14->sourcePosCount = uVar5;
+      pOVar14->cumulOffset = uVar6;
+      *(undefined8 *)_Mid = uVar1;
+      _Mid->codePosI = iVar7;
+      _Mid->localVarsI = iVar8;
+      _Mid->sourcePosIndex = uVar9;
+      _Mid->sourcePosCount = uVar10;
+      _Mid->cumulOffset = uVar11;
     }
-    pOVar15 = pOVar15 + 1;
+    pOVar14 = pOVar14 + 1;
   }
-  pOVar14 = pOVar14 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x00014155ba02;
 }
 
@@ -15767,16 +15933,16 @@ _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(
   PrfofileScrExceedSummaryBuilInFunc *pPVar12;
   longlong lVar13;
   PrfofileScrExceedSummaryBuilInFunc *pPVar14;
+  PrfofileScrExceedSummaryBuilInFunc *_Mid;
   PrfofileScrExceedSummaryBuilInFunc *pPVar15;
   PrfofileScrExceedSummaryBuilInFunc *pPVar16;
   PrfofileScrExceedSummaryBuilInFunc *pPVar17;
   PrfofileScrExceedSummaryBuilInFunc *pPVar18;
-  PrfofileScrExceedSummaryBuilInFunc *pPVar19;
   
-  pPVar15 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
   lVar13 = (longlong)param_2 + (-0x10 - (longlong)param_1) >> 4;
   if (lVar13 < 0x29) {
-    pPVar18 = param_2 + -1;
+    pPVar17 = param_2 + -1;
     pPVar12 = param_1;
   }
   else {
@@ -15784,58 +15950,58 @@ _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(
     _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-              (pPVar15 + -lVar13,pPVar15,pPVar15 + lVar13,param_3);
-    pPVar18 = param_2 + (-1 - lVar13);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
+    pPVar17 = param_2 + (-1 - lVar13);
     _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-              (param_2 + lVar13 * -2 + -1,pPVar18,param_2 + -1,param_3);
+              (param_2 + lVar13 * -2 + -1,pPVar17,param_2 + -1,param_3);
     pPVar12 = param_1 + lVar13;
   }
   _Med3_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-            (pPVar12,pPVar15,pPVar18,param_3);
-  pPVar18 = pPVar15;
-  while (pPVar12 = pPVar18, param_1 < pPVar12) {
-    pPVar18 = pPVar12 + -1;
-    bVar11 = (*param_3)(pPVar18,pPVar12);
-    if ((bVar11) || (bVar11 = (*param_3)(pPVar12,pPVar18), bVar11)) break;
+            (pPVar12,_Mid,pPVar17,param_3);
+  pPVar17 = _Mid;
+  while (pPVar12 = pPVar17, param_1 < pPVar12) {
+    pPVar17 = pPVar12 + -1;
+    bVar11 = (*param_3)(pPVar17,pPVar12);
+    if ((bVar11) || (bVar11 = (*param_3)(pPVar12,pPVar17), bVar11)) break;
   }
   do {
-    pPVar15 = pPVar15 + 1;
-    pPVar18 = pPVar15;
-    pPVar16 = pPVar12;
-    if (param_2 <= pPVar15) break;
-    bVar11 = (*param_3)(pPVar15,pPVar12);
-    if ((bVar11) || (bVar11 = (*param_3)(pPVar12,pPVar15), bVar11)) break;
+    _Mid = _Mid + 1;
+    pPVar17 = _Mid;
+    pPVar15 = pPVar12;
+    if (param_2 <= _Mid) break;
+    bVar11 = (*param_3)(_Mid,pPVar12);
+    if ((bVar11) || (bVar11 = (*param_3)(pPVar12,_Mid), bVar11)) break;
   } while( true );
 joined_r0x00014155bdcc:
-  pPVar19 = pPVar12;
-  if (param_2 <= pPVar15) {
+  pPVar18 = pPVar12;
+  if (param_2 <= _Mid) {
 joined_r0x00014155be0d:
-    for (; param_1 < pPVar19; pPVar19 = pPVar19 + -1) {
+    for (; param_1 < pPVar18; pPVar18 = pPVar18 + -1) {
       pPVar14 = pPVar12 + -1;
-      bVar11 = (*param_3)(pPVar14,pPVar16);
-      pPVar17 = pPVar16;
+      bVar11 = (*param_3)(pPVar14,pPVar15);
+      pPVar16 = pPVar15;
       if (!bVar11) {
-        bVar11 = (*param_3)(pPVar16,pPVar14);
+        bVar11 = (*param_3)(pPVar15,pPVar14);
         if (bVar11) break;
-        pPVar17 = pPVar16 + -1;
-        if (pPVar17 != pPVar14) {
+        pPVar16 = pPVar15 + -1;
+        if (pPVar16 != pPVar14) {
           fVar1 = pPVar14->builtInTimeMax;
           uVar2 = pPVar12[-1].builtInCount;
           uVar3 = pPVar12[-1].builtInIndex;
           bVar11 = pPVar12[-1].inUse;
           uVar4 = pPVar12[-1].field_0xf;
-          fVar5 = pPVar17->builtInTime;
-          fVar6 = pPVar17->builtInTimeMax;
-          uVar7 = pPVar16[-1].builtInCount;
-          uVar8 = pPVar16[-1].builtInIndex;
-          bVar9 = pPVar16[-1].inUse;
-          uVar10 = pPVar16[-1].field_0xf;
-          pPVar17->builtInTime = pPVar14->builtInTime;
-          pPVar17->builtInTimeMax = fVar1;
-          pPVar16[-1].builtInCount = uVar2;
-          pPVar16[-1].builtInIndex = uVar3;
-          pPVar16[-1].inUse = bVar11;
-          pPVar16[-1].field_0xf = uVar4;
+          fVar5 = pPVar16->builtInTime;
+          fVar6 = pPVar16->builtInTimeMax;
+          uVar7 = pPVar15[-1].builtInCount;
+          uVar8 = pPVar15[-1].builtInIndex;
+          bVar9 = pPVar15[-1].inUse;
+          uVar10 = pPVar15[-1].field_0xf;
+          pPVar16->builtInTime = pPVar14->builtInTime;
+          pPVar16->builtInTimeMax = fVar1;
+          pPVar15[-1].builtInCount = uVar2;
+          pPVar15[-1].builtInIndex = uVar3;
+          pPVar15[-1].inUse = bVar11;
+          pPVar15[-1].field_0xf = uVar4;
           pPVar14->builtInTime = fVar5;
           pPVar14->builtInTimeMax = fVar6;
           pPVar12[-1].builtInCount = uVar7;
@@ -15845,184 +16011,184 @@ joined_r0x00014155be0d:
         }
       }
       pPVar12 = pPVar14;
-      pPVar16 = pPVar17;
+      pPVar15 = pPVar16;
     }
-    if (pPVar19 == param_1) {
-      if (pPVar15 == param_2) {
-        __return_storage_ptr__->first = pPVar16;
-        __return_storage_ptr__->second = pPVar18;
+    if (pPVar18 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pPVar15;
+        __return_storage_ptr__->second = pPVar17;
         return __return_storage_ptr__;
       }
-      if (pPVar18 != pPVar15) {
-        fVar1 = pPVar18->builtInTimeMax;
-        uVar2 = pPVar18->builtInCount;
-        uVar3 = pPVar18->builtInIndex;
-        bVar11 = pPVar18->inUse;
-        uVar4 = pPVar18->field_0xf;
-        fVar5 = pPVar16->builtInTime;
-        fVar6 = pPVar16->builtInTimeMax;
-        uVar7 = pPVar16->builtInCount;
-        uVar8 = pPVar16->builtInIndex;
-        bVar9 = pPVar16->inUse;
-        uVar10 = pPVar16->field_0xf;
-        pPVar16->builtInTime = pPVar18->builtInTime;
-        pPVar16->builtInTimeMax = fVar1;
-        pPVar16->builtInCount = uVar2;
-        pPVar16->builtInIndex = uVar3;
-        pPVar16->inUse = bVar11;
-        pPVar16->field_0xf = uVar4;
-        pPVar18->builtInTime = fVar5;
-        pPVar18->builtInTimeMax = fVar6;
-        pPVar18->builtInCount = uVar7;
-        pPVar18->builtInIndex = uVar8;
-        pPVar18->inUse = bVar9;
-        pPVar18->field_0xf = uVar10;
-      }
-      fVar1 = pPVar15->builtInTimeMax;
-      uVar2 = pPVar15->builtInCount;
-      uVar3 = pPVar15->builtInIndex;
-      bVar11 = pPVar15->inUse;
-      uVar4 = pPVar15->field_0xf;
-      fVar5 = pPVar16->builtInTime;
-      fVar6 = pPVar16->builtInTimeMax;
-      uVar7 = pPVar16->builtInCount;
-      uVar8 = pPVar16->builtInIndex;
-      bVar9 = pPVar16->inUse;
-      uVar10 = pPVar16->field_0xf;
-      pPVar16->builtInTime = pPVar15->builtInTime;
-      pPVar16->builtInTimeMax = fVar1;
-      pPVar16->builtInCount = uVar2;
-      pPVar16->builtInIndex = uVar3;
-      pPVar16->inUse = bVar11;
-      pPVar16->field_0xf = uVar4;
-      pPVar15->builtInTime = fVar5;
-      pPVar15->builtInTimeMax = fVar6;
-      pPVar15->builtInCount = uVar7;
-      pPVar15->builtInIndex = uVar8;
-      pPVar15->inUse = bVar9;
-      pPVar15->field_0xf = uVar10;
-      pPVar15 = pPVar15 + 1;
-      pPVar18 = pPVar18 + 1;
-      pPVar12 = pPVar19;
-      pPVar16 = pPVar16 + 1;
-    }
-    else {
-      pPVar12 = pPVar19 + -1;
-      if (pPVar15 == param_2) {
-        pPVar17 = pPVar16 + -1;
-        if (pPVar12 != pPVar17) {
-          fVar1 = pPVar17->builtInTimeMax;
-          uVar2 = pPVar16[-1].builtInCount;
-          uVar3 = pPVar16[-1].builtInIndex;
-          bVar11 = pPVar16[-1].inUse;
-          uVar4 = pPVar16[-1].field_0xf;
-          fVar5 = pPVar12->builtInTime;
-          fVar6 = pPVar12->builtInTimeMax;
-          uVar7 = pPVar19[-1].builtInCount;
-          uVar8 = pPVar19[-1].builtInIndex;
-          bVar9 = pPVar19[-1].inUse;
-          uVar10 = pPVar19[-1].field_0xf;
-          pPVar12->builtInTime = pPVar17->builtInTime;
-          pPVar12->builtInTimeMax = fVar1;
-          pPVar19[-1].builtInCount = uVar2;
-          pPVar19[-1].builtInIndex = uVar3;
-          pPVar19[-1].inUse = bVar11;
-          pPVar19[-1].field_0xf = uVar4;
-          pPVar17->builtInTime = fVar5;
-          pPVar17->builtInTimeMax = fVar6;
-          pPVar16[-1].builtInCount = uVar7;
-          pPVar16[-1].builtInIndex = uVar8;
-          pPVar16[-1].inUse = bVar9;
-          pPVar16[-1].field_0xf = uVar10;
-        }
-        fVar1 = pPVar18[-1].builtInTimeMax;
-        uVar2 = pPVar18[-1].builtInCount;
-        uVar3 = pPVar18[-1].builtInIndex;
-        bVar11 = pPVar18[-1].inUse;
-        uVar4 = pPVar18[-1].field_0xf;
-        fVar5 = pPVar17->builtInTime;
-        fVar6 = pPVar17->builtInTimeMax;
-        uVar7 = pPVar16[-1].builtInCount;
-        uVar8 = pPVar16[-1].builtInIndex;
-        bVar9 = pPVar16[-1].inUse;
-        uVar10 = pPVar16[-1].field_0xf;
-        pPVar19 = pPVar18 + -1;
-        pPVar17->builtInTime = pPVar18[-1].builtInTime;
-        pPVar17->builtInTimeMax = fVar1;
-        pPVar16[-1].builtInCount = uVar2;
-        pPVar16[-1].builtInIndex = uVar3;
-        pPVar16[-1].inUse = bVar11;
-        pPVar16[-1].field_0xf = uVar4;
-        pPVar19->builtInTime = fVar5;
-        pPVar19->builtInTimeMax = fVar6;
-        pPVar18[-1].builtInCount = uVar7;
-        pPVar18[-1].builtInIndex = uVar8;
-        pPVar18[-1].inUse = bVar9;
-        pPVar18[-1].field_0xf = uVar10;
-        pPVar18 = pPVar19;
-        pPVar16 = pPVar17;
-      }
-      else {
+      if (pPVar17 != _Mid) {
+        fVar1 = pPVar17->builtInTimeMax;
+        uVar2 = pPVar17->builtInCount;
+        uVar3 = pPVar17->builtInIndex;
+        bVar11 = pPVar17->inUse;
+        uVar4 = pPVar17->field_0xf;
         fVar5 = pPVar15->builtInTime;
         fVar6 = pPVar15->builtInTimeMax;
         uVar7 = pPVar15->builtInCount;
         uVar8 = pPVar15->builtInIndex;
         bVar9 = pPVar15->inUse;
         uVar10 = pPVar15->field_0xf;
-        fVar1 = pPVar12->builtInTimeMax;
-        uVar2 = pPVar19[-1].builtInCount;
-        uVar3 = pPVar19[-1].builtInIndex;
-        bVar11 = pPVar19[-1].inUse;
-        uVar4 = pPVar19[-1].field_0xf;
-        pPVar15->builtInTime = pPVar12->builtInTime;
+        pPVar15->builtInTime = pPVar17->builtInTime;
         pPVar15->builtInTimeMax = fVar1;
         pPVar15->builtInCount = uVar2;
         pPVar15->builtInIndex = uVar3;
         pPVar15->inUse = bVar11;
         pPVar15->field_0xf = uVar4;
+        pPVar17->builtInTime = fVar5;
+        pPVar17->builtInTimeMax = fVar6;
+        pPVar17->builtInCount = uVar7;
+        pPVar17->builtInIndex = uVar8;
+        pPVar17->inUse = bVar9;
+        pPVar17->field_0xf = uVar10;
+      }
+      fVar1 = _Mid->builtInTimeMax;
+      uVar2 = _Mid->builtInCount;
+      uVar3 = _Mid->builtInIndex;
+      bVar11 = _Mid->inUse;
+      uVar4 = _Mid->field_0xf;
+      fVar5 = pPVar15->builtInTime;
+      fVar6 = pPVar15->builtInTimeMax;
+      uVar7 = pPVar15->builtInCount;
+      uVar8 = pPVar15->builtInIndex;
+      bVar9 = pPVar15->inUse;
+      uVar10 = pPVar15->field_0xf;
+      pPVar15->builtInTime = _Mid->builtInTime;
+      pPVar15->builtInTimeMax = fVar1;
+      pPVar15->builtInCount = uVar2;
+      pPVar15->builtInIndex = uVar3;
+      pPVar15->inUse = bVar11;
+      pPVar15->field_0xf = uVar4;
+      _Mid->builtInTime = fVar5;
+      _Mid->builtInTimeMax = fVar6;
+      _Mid->builtInCount = uVar7;
+      _Mid->builtInIndex = uVar8;
+      _Mid->inUse = bVar9;
+      _Mid->field_0xf = uVar10;
+      _Mid = _Mid + 1;
+      pPVar17 = pPVar17 + 1;
+      pPVar12 = pPVar18;
+      pPVar15 = pPVar15 + 1;
+    }
+    else {
+      pPVar12 = pPVar18 + -1;
+      if (_Mid == param_2) {
+        pPVar16 = pPVar15 + -1;
+        if (pPVar12 != pPVar16) {
+          fVar1 = pPVar16->builtInTimeMax;
+          uVar2 = pPVar15[-1].builtInCount;
+          uVar3 = pPVar15[-1].builtInIndex;
+          bVar11 = pPVar15[-1].inUse;
+          uVar4 = pPVar15[-1].field_0xf;
+          fVar5 = pPVar12->builtInTime;
+          fVar6 = pPVar12->builtInTimeMax;
+          uVar7 = pPVar18[-1].builtInCount;
+          uVar8 = pPVar18[-1].builtInIndex;
+          bVar9 = pPVar18[-1].inUse;
+          uVar10 = pPVar18[-1].field_0xf;
+          pPVar12->builtInTime = pPVar16->builtInTime;
+          pPVar12->builtInTimeMax = fVar1;
+          pPVar18[-1].builtInCount = uVar2;
+          pPVar18[-1].builtInIndex = uVar3;
+          pPVar18[-1].inUse = bVar11;
+          pPVar18[-1].field_0xf = uVar4;
+          pPVar16->builtInTime = fVar5;
+          pPVar16->builtInTimeMax = fVar6;
+          pPVar15[-1].builtInCount = uVar7;
+          pPVar15[-1].builtInIndex = uVar8;
+          pPVar15[-1].inUse = bVar9;
+          pPVar15[-1].field_0xf = uVar10;
+        }
+        fVar1 = pPVar17[-1].builtInTimeMax;
+        uVar2 = pPVar17[-1].builtInCount;
+        uVar3 = pPVar17[-1].builtInIndex;
+        bVar11 = pPVar17[-1].inUse;
+        uVar4 = pPVar17[-1].field_0xf;
+        fVar5 = pPVar16->builtInTime;
+        fVar6 = pPVar16->builtInTimeMax;
+        uVar7 = pPVar15[-1].builtInCount;
+        uVar8 = pPVar15[-1].builtInIndex;
+        bVar9 = pPVar15[-1].inUse;
+        uVar10 = pPVar15[-1].field_0xf;
+        pPVar18 = pPVar17 + -1;
+        pPVar16->builtInTime = pPVar17[-1].builtInTime;
+        pPVar16->builtInTimeMax = fVar1;
+        pPVar15[-1].builtInCount = uVar2;
+        pPVar15[-1].builtInIndex = uVar3;
+        pPVar15[-1].inUse = bVar11;
+        pPVar15[-1].field_0xf = uVar4;
+        pPVar18->builtInTime = fVar5;
+        pPVar18->builtInTimeMax = fVar6;
+        pPVar17[-1].builtInCount = uVar7;
+        pPVar17[-1].builtInIndex = uVar8;
+        pPVar17[-1].inUse = bVar9;
+        pPVar17[-1].field_0xf = uVar10;
+        pPVar17 = pPVar18;
+        pPVar15 = pPVar16;
+      }
+      else {
+        fVar5 = _Mid->builtInTime;
+        fVar6 = _Mid->builtInTimeMax;
+        uVar7 = _Mid->builtInCount;
+        uVar8 = _Mid->builtInIndex;
+        bVar9 = _Mid->inUse;
+        uVar10 = _Mid->field_0xf;
+        fVar1 = pPVar12->builtInTimeMax;
+        uVar2 = pPVar18[-1].builtInCount;
+        uVar3 = pPVar18[-1].builtInIndex;
+        bVar11 = pPVar18[-1].inUse;
+        uVar4 = pPVar18[-1].field_0xf;
+        _Mid->builtInTime = pPVar12->builtInTime;
+        _Mid->builtInTimeMax = fVar1;
+        _Mid->builtInCount = uVar2;
+        _Mid->builtInIndex = uVar3;
+        _Mid->inUse = bVar11;
+        _Mid->field_0xf = uVar4;
         pPVar12->builtInTime = fVar5;
         pPVar12->builtInTimeMax = fVar6;
-        pPVar19[-1].builtInCount = uVar7;
-        pPVar19[-1].builtInIndex = uVar8;
-        pPVar19[-1].inUse = bVar9;
-        pPVar19[-1].field_0xf = uVar10;
-        pPVar15 = pPVar15 + 1;
+        pPVar18[-1].builtInCount = uVar7;
+        pPVar18[-1].builtInIndex = uVar8;
+        pPVar18[-1].inUse = bVar9;
+        pPVar18[-1].field_0xf = uVar10;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x00014155bdcc;
   }
-  bVar11 = (*param_3)(pPVar16,pPVar15);
+  bVar11 = (*param_3)(pPVar15,_Mid);
   if (!bVar11) {
-    bVar11 = (*param_3)(pPVar15,pPVar16);
+    bVar11 = (*param_3)(_Mid,pPVar15);
     if (bVar11) goto joined_r0x00014155be0d;
-    if (pPVar18 != pPVar15) {
-      fVar1 = pPVar15->builtInTimeMax;
-      uVar2 = pPVar15->builtInCount;
-      uVar3 = pPVar15->builtInIndex;
-      bVar11 = pPVar15->inUse;
-      uVar4 = pPVar15->field_0xf;
-      fVar5 = pPVar18->builtInTime;
-      fVar6 = pPVar18->builtInTimeMax;
-      uVar7 = pPVar18->builtInCount;
-      uVar8 = pPVar18->builtInIndex;
-      bVar9 = pPVar18->inUse;
-      uVar10 = pPVar18->field_0xf;
-      pPVar18->builtInTime = pPVar15->builtInTime;
-      pPVar18->builtInTimeMax = fVar1;
-      pPVar18->builtInCount = uVar2;
-      pPVar18->builtInIndex = uVar3;
-      pPVar18->inUse = bVar11;
-      pPVar18->field_0xf = uVar4;
-      pPVar15->builtInTime = fVar5;
-      pPVar15->builtInTimeMax = fVar6;
-      pPVar15->builtInCount = uVar7;
-      pPVar15->builtInIndex = uVar8;
-      pPVar15->inUse = bVar9;
-      pPVar15->field_0xf = uVar10;
+    if (pPVar17 != _Mid) {
+      fVar1 = _Mid->builtInTimeMax;
+      uVar2 = _Mid->builtInCount;
+      uVar3 = _Mid->builtInIndex;
+      bVar11 = _Mid->inUse;
+      uVar4 = _Mid->field_0xf;
+      fVar5 = pPVar17->builtInTime;
+      fVar6 = pPVar17->builtInTimeMax;
+      uVar7 = pPVar17->builtInCount;
+      uVar8 = pPVar17->builtInIndex;
+      bVar9 = pPVar17->inUse;
+      uVar10 = pPVar17->field_0xf;
+      pPVar17->builtInTime = _Mid->builtInTime;
+      pPVar17->builtInTimeMax = fVar1;
+      pPVar17->builtInCount = uVar2;
+      pPVar17->builtInIndex = uVar3;
+      pPVar17->inUse = bVar11;
+      pPVar17->field_0xf = uVar4;
+      _Mid->builtInTime = fVar5;
+      _Mid->builtInTimeMax = fVar6;
+      _Mid->builtInCount = uVar7;
+      _Mid->builtInIndex = uVar8;
+      _Mid->inUse = bVar9;
+      _Mid->field_0xf = uVar10;
     }
-    pPVar18 = pPVar18 + 1;
+    pPVar17 = pPVar17 + 1;
   }
-  pPVar15 = pPVar15 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x00014155bdcc;
 }
 
@@ -16059,9 +16225,9 @@ _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdec
   PrfofileScrExceedSummaryFunc *pPVar18;
   PrfofileScrExceedSummaryFunc *pPVar19;
   PrfofileScrExceedSummaryFunc *pPVar20;
+  PrfofileScrExceedSummaryFunc *_Mid;
   PrfofileScrExceedSummaryFunc *pPVar21;
   PrfofileScrExceedSummaryFunc *pPVar22;
-  PrfofileScrExceedSummaryFunc *pPVar23;
   undefined8 local_818 [36];
   undefined8 local_6f8 [36];
   undefined8 local_5d8 [36];
@@ -16070,53 +16236,53 @@ _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdec
   undefined8 local_278 [36];
   undefined8 local_158 [36];
   
-  pPVar21 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x11c >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x11c >> 1);
   lVar13 = ((longlong)param_2 + (-0x11c - (longlong)param_1)) / 0x11c;
   if (lVar13 < 0x29) {
     pPVar20 = param_2 + -1;
-    pPVar23 = param_1;
+    pPVar22 = param_1;
   }
   else {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-              (pPVar21 + -lVar13,pPVar21,pPVar21 + lVar13,param_3);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
     pPVar20 = param_2 + (-1 - lVar13);
     _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
               (param_2 + lVar13 * -2 + -1,pPVar20,param_2 + -1,param_3);
-    pPVar23 = param_1 + lVar13;
+    pPVar22 = param_1 + lVar13;
   }
   _Med3_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-            (pPVar23,pPVar21,pPVar20,param_3);
-  pPVar20 = pPVar21;
-  while (pPVar23 = pPVar20, param_1 < pPVar23) {
-    pPVar20 = pPVar23 + -1;
-    bVar12 = (*param_3)(pPVar20,pPVar23);
-    if ((bVar12) || (bVar12 = (*param_3)(pPVar23,pPVar20), bVar12)) break;
+            (pPVar22,_Mid,pPVar20,param_3);
+  pPVar20 = _Mid;
+  while (pPVar22 = pPVar20, param_1 < pPVar22) {
+    pPVar20 = pPVar22 + -1;
+    bVar12 = (*param_3)(pPVar20,pPVar22);
+    if ((bVar12) || (bVar12 = (*param_3)(pPVar22,pPVar20), bVar12)) break;
   }
   do {
-    pPVar21 = pPVar21 + 1;
-    pPVar20 = pPVar21;
-    pPVar22 = pPVar23;
-    if (param_2 <= pPVar21) break;
-    bVar12 = (*param_3)(pPVar21,pPVar23);
-    if ((bVar12) || (bVar12 = (*param_3)(pPVar23,pPVar21), bVar12)) break;
+    _Mid = _Mid + 1;
+    pPVar20 = _Mid;
+    pPVar21 = pPVar22;
+    if (param_2 <= _Mid) break;
+    bVar12 = (*param_3)(_Mid,pPVar22);
+    if ((bVar12) || (bVar12 = (*param_3)(pPVar22,_Mid), bVar12)) break;
   } while( true );
 joined_r0x00014155c124:
-  pPVar19 = pPVar23;
+  pPVar19 = pPVar22;
   if (param_2 <= pPVar20) {
 joined_r0x00014155c2c3:
-    for (; param_1 < pPVar23; pPVar23 = pPVar23 + -1) {
+    for (; param_1 < pPVar22; pPVar22 = pPVar22 + -1) {
       pPVar19 = pPVar19 + -1;
-      bVar12 = (*param_3)(pPVar19,pPVar22);
+      bVar12 = (*param_3)(pPVar19,pPVar21);
       if (!bVar12) {
-        bVar12 = (*param_3)(pPVar22,pPVar19);
+        bVar12 = (*param_3)(pPVar21,pPVar19);
         if (bVar12) break;
-        pPVar22 = pPVar22 + -1;
-        if (pPVar22 != pPVar19) {
+        pPVar21 = pPVar21 + -1;
+        if (pPVar21 != pPVar19) {
           lVar13 = 2;
-          pPVar17 = pPVar22;
+          pPVar17 = pPVar21;
           puVar11 = local_6f8;
           do {
             puVar14 = puVar11;
@@ -16162,7 +16328,7 @@ joined_r0x00014155c2c3:
           puVar14[0x12] = uVar1;
           *(uint *)(puVar14 + 0x13) = pPVar16->builtInSummary[9].builtInCount;
           lVar13 = 2;
-          pPVar17 = pPVar22;
+          pPVar17 = pPVar21;
           pPVar16 = pPVar19;
           do {
             pPVar18 = pPVar16;
@@ -16363,15 +16529,15 @@ joined_r0x00014155c2c3:
         }
       }
     }
-    if (pPVar23 == param_1) {
+    if (pPVar22 == param_1) {
       if (pPVar20 == param_2) {
-        __return_storage_ptr__->first = pPVar22;
-        __return_storage_ptr__->second = pPVar21;
+        __return_storage_ptr__->first = pPVar21;
+        __return_storage_ptr__->second = _Mid;
         return __return_storage_ptr__;
       }
-      if (pPVar21 != pPVar20) {
+      if (_Mid != pPVar20) {
         lVar13 = 2;
-        pPVar19 = pPVar22;
+        pPVar19 = pPVar21;
         puVar11 = local_5d8;
         do {
           puVar14 = puVar11;
@@ -16417,8 +16583,8 @@ joined_r0x00014155c2c3:
         puVar14[0x12] = uVar1;
         *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
         lVar13 = 2;
-        pPVar19 = pPVar22;
-        pPVar17 = pPVar21;
+        pPVar19 = pPVar21;
+        pPVar17 = _Mid;
         do {
           pPVar15 = pPVar17;
           pPVar16 = pPVar19;
@@ -16530,7 +16696,7 @@ joined_r0x00014155c2c3:
         pPVar16->builtInSummary[9].builtInTimeMax = fVar7;
         pPVar16->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
         lVar13 = 2;
-        pPVar19 = pPVar21;
+        pPVar19 = _Mid;
         puVar11 = local_5d8;
         do {
           puVar14 = puVar11;
@@ -16616,9 +16782,9 @@ joined_r0x00014155c2c3:
         pPVar17->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
         pPVar17->builtInSummary[9].builtInCount = *(uint *)(puVar14 + 0x13);
       }
-      pPVar21 = pPVar21 + 1;
+      _Mid = _Mid + 1;
       lVar13 = 2;
-      pPVar19 = pPVar22;
+      pPVar19 = pPVar21;
       puVar11 = local_4b8;
       do {
         puVar14 = puVar11;
@@ -16664,7 +16830,7 @@ joined_r0x00014155c2c3:
       puVar14[0x12] = uVar1;
       *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
       lVar13 = 2;
-      pPVar19 = pPVar22;
+      pPVar19 = pPVar21;
       pPVar17 = pPVar20;
       do {
         pPVar15 = pPVar17;
@@ -16863,15 +17029,15 @@ joined_r0x00014155c2c3:
       pPVar17->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
       pPVar17->builtInSummary[9].builtInCount = *(uint *)(puVar14 + 0x13);
       pPVar20 = pPVar20 + 1;
-      pPVar22 = pPVar22 + 1;
+      pPVar21 = pPVar21 + 1;
     }
     else {
-      pPVar23 = pPVar23 + -1;
+      pPVar22 = pPVar22 + -1;
       if (pPVar20 == param_2) {
-        pPVar22 = pPVar22 + -1;
-        if (pPVar23 != pPVar22) {
+        pPVar21 = pPVar21 + -1;
+        if (pPVar22 != pPVar21) {
           lVar13 = 2;
-          pPVar19 = pPVar23;
+          pPVar19 = pPVar22;
           puVar11 = local_398;
           do {
             puVar14 = puVar11;
@@ -16917,8 +17083,8 @@ joined_r0x00014155c2c3:
           puVar14[0x12] = uVar1;
           *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
           lVar13 = 2;
-          pPVar19 = pPVar23;
-          pPVar17 = pPVar22;
+          pPVar19 = pPVar22;
+          pPVar17 = pPVar21;
           do {
             pPVar15 = pPVar17;
             pPVar16 = pPVar19;
@@ -17030,7 +17196,7 @@ joined_r0x00014155c2c3:
           pPVar16->builtInSummary[9].builtInTimeMax = fVar7;
           pPVar16->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
           lVar13 = 2;
-          pPVar19 = pPVar22;
+          pPVar19 = pPVar21;
           puVar11 = local_398;
           do {
             puVar14 = puVar11;
@@ -17116,9 +17282,9 @@ joined_r0x00014155c2c3:
           pPVar17->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
           pPVar17->builtInSummary[9].builtInCount = *(uint *)(puVar14 + 0x13);
         }
-        pPVar21 = pPVar21 + -1;
+        _Mid = _Mid + -1;
         lVar13 = 2;
-        pPVar19 = pPVar22;
+        pPVar19 = pPVar21;
         puVar11 = local_278;
         do {
           puVar14 = puVar11;
@@ -17164,8 +17330,8 @@ joined_r0x00014155c2c3:
         puVar14[0x12] = uVar1;
         *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
         lVar13 = 2;
-        pPVar19 = pPVar22;
-        pPVar17 = pPVar21;
+        pPVar19 = pPVar21;
+        pPVar17 = _Mid;
         do {
           pPVar15 = pPVar17;
           pPVar16 = pPVar19;
@@ -17277,7 +17443,7 @@ joined_r0x00014155c2c3:
         pPVar16->builtInSummary[9].builtInTimeMax = fVar7;
         pPVar16->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
         lVar13 = 2;
-        pPVar19 = pPVar21;
+        pPVar19 = _Mid;
         puVar11 = local_278;
         do {
           puVar14 = puVar11;
@@ -17412,7 +17578,7 @@ joined_r0x00014155c2c3:
         *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
         lVar13 = 2;
         pPVar19 = pPVar20;
-        pPVar17 = pPVar23;
+        pPVar17 = pPVar22;
         do {
           pPVar15 = pPVar17;
           pPVar16 = pPVar19;
@@ -17524,7 +17690,7 @@ joined_r0x00014155c2c3:
         pPVar16->builtInSummary[9].builtInTimeMax = fVar7;
         pPVar16->builtInSummary[9].builtInCount = pPVar15->builtInSummary[9].builtInCount;
         lVar13 = 2;
-        pPVar19 = pPVar23;
+        pPVar19 = pPVar22;
         puVar11 = local_158;
         do {
           puVar14 = puVar11;
@@ -17614,13 +17780,13 @@ joined_r0x00014155c2c3:
     }
     goto joined_r0x00014155c124;
   }
-  bVar12 = (*param_3)(pPVar22,pPVar20);
+  bVar12 = (*param_3)(pPVar21,pPVar20);
   if (!bVar12) {
-    bVar12 = (*param_3)(pPVar20,pPVar22);
+    bVar12 = (*param_3)(pPVar20,pPVar21);
     if (bVar12) goto joined_r0x00014155c2c3;
-    if (pPVar21 != pPVar20) {
+    if (_Mid != pPVar20) {
       lVar13 = 2;
-      pPVar19 = pPVar21;
+      pPVar19 = _Mid;
       puVar11 = local_818;
       do {
         puVar14 = puVar11;
@@ -17666,7 +17832,7 @@ joined_r0x00014155c2c3:
       puVar14[0x12] = uVar1;
       *(uint *)(puVar14 + 0x13) = pPVar17->builtInSummary[9].builtInCount;
       lVar13 = 2;
-      pPVar19 = pPVar21;
+      pPVar19 = _Mid;
       pPVar17 = pPVar20;
       do {
         pPVar15 = pPVar17;
@@ -17865,7 +18031,7 @@ joined_r0x00014155c2c3:
       pPVar17->builtInSummary[9].builtInTimeMax = (float)(int)((ulonglong)uVar1 >> 0x20);
       pPVar17->builtInSummary[9].builtInCount = *(uint *)(puVar14 + 0x13);
     }
-    pPVar21 = pPVar21 + 1;
+    _Mid = _Mid + 1;
   }
   pPVar20 = pPVar20 + 1;
   goto joined_r0x00014155c124;
@@ -17886,99 +18052,99 @@ _Partition_by_median_guess_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl
   bool bVar1;
   longlong lVar2;
   ProfileScrExceedSummaryFile *pPVar3;
+  ProfileScrExceedSummaryFile *_Right;
+  ProfileScrExceedSummaryFile *_Mid;
+  ProfileScrExceedSummaryFile *_Left;
   ProfileScrExceedSummaryFile *pPVar4;
-  ProfileScrExceedSummaryFile *pPVar5;
-  ProfileScrExceedSummaryFile *pPVar6;
-  ProfileScrExceedSummaryFile *pPVar7;
   
   pPVar3 = param_2 + -1;
-  pPVar5 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x23a0 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x23a0 >> 1);
   lVar2 = ((longlong)pPVar3 - (longlong)param_1) / 0x23a0;
-  pPVar7 = param_1;
+  pPVar4 = param_1;
   if (0x28 < lVar2) {
     lVar2 = lVar2 + 1 >> 3;
     _Med3_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
               (param_1,param_1 + lVar2,param_1 + lVar2 * 2,param_3);
     _Med3_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-              (pPVar5 + -lVar2,pPVar5,pPVar5 + lVar2,param_3);
+              (_Mid + -lVar2,_Mid,_Mid + lVar2,param_3);
     pPVar3 = pPVar3 + -lVar2;
     _Med3_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
               (param_2 + -1 + lVar2 * -2,pPVar3,param_2 + -1,param_3);
-    pPVar7 = param_1 + lVar2;
+    pPVar4 = param_1 + lVar2;
   }
   _Med3_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-            (pPVar7,pPVar5,pPVar3,param_3);
-  pPVar3 = pPVar5;
-  while (pPVar7 = pPVar3, param_1 < pPVar7) {
-    pPVar3 = pPVar7 + -1;
-    bVar1 = (*param_3)(pPVar3,pPVar7);
-    if ((bVar1) || (bVar1 = (*param_3)(pPVar7,pPVar3), bVar1)) break;
+            (pPVar4,_Mid,pPVar3,param_3);
+  pPVar3 = _Mid;
+  while (pPVar4 = pPVar3, param_1 < pPVar4) {
+    pPVar3 = pPVar4 + -1;
+    bVar1 = (*param_3)(pPVar3,pPVar4);
+    if ((bVar1) || (bVar1 = (*param_3)(pPVar4,pPVar3), bVar1)) break;
   }
   do {
-    pPVar5 = pPVar5 + 1;
-    pPVar3 = pPVar5;
-    pPVar6 = pPVar7;
-    if (param_2 <= pPVar5) break;
-    bVar1 = (*param_3)(pPVar5,pPVar7);
-    if ((bVar1) || (bVar1 = (*param_3)(pPVar7,pPVar5), bVar1)) break;
+    _Mid = _Mid + 1;
+    pPVar3 = _Mid;
+    _Left = pPVar4;
+    if (param_2 <= _Mid) break;
+    bVar1 = (*param_3)(_Mid,pPVar4);
+    if ((bVar1) || (bVar1 = (*param_3)(pPVar4,_Mid), bVar1)) break;
   } while( true );
 joined_r0x00014155d03d:
-  pPVar4 = pPVar7;
-  if (param_2 <= pPVar5) {
+  _Right = pPVar4;
+  if (param_2 <= _Mid) {
 joined_r0x00014155d07f:
-    for (; param_1 < pPVar7; pPVar7 = pPVar7 + -1) {
-      pPVar4 = pPVar4 + -1;
-      bVar1 = (*param_3)(pPVar4,pPVar6);
+    for (; param_1 < pPVar4; pPVar4 = pPVar4 + -1) {
+      _Right = _Right + -1;
+      bVar1 = (*param_3)(_Right,_Left);
       if (!bVar1) {
-        bVar1 = (*param_3)(pPVar6,pPVar4);
+        bVar1 = (*param_3)(_Left,_Right);
         if (bVar1) break;
-        pPVar6 = pPVar6 + -1;
-        if (pPVar6 != pPVar4) {
-          swap<ProfileScrExceedSummaryFile,void>(pPVar6,pPVar4);
+        _Left = _Left + -1;
+        if (_Left != _Right) {
+          swap<ProfileScrExceedSummaryFile,void>(_Left,_Right);
         }
       }
     }
-    if (pPVar7 == param_1) {
-      if (pPVar5 == param_2) {
-        __return_storage_ptr__->first = pPVar6;
+    if (pPVar4 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = _Left;
         __return_storage_ptr__->second = pPVar3;
         return __return_storage_ptr__;
       }
-      if (pPVar3 != pPVar5) {
-        swap<ProfileScrExceedSummaryFile,void>(pPVar6,pPVar3);
+      if (pPVar3 != _Mid) {
+        swap<ProfileScrExceedSummaryFile,void>(_Left,pPVar3);
       }
-      swap<ProfileScrExceedSummaryFile,void>(pPVar6,pPVar5);
-      pPVar5 = pPVar5 + 1;
+      swap<ProfileScrExceedSummaryFile,void>(_Left,_Mid);
+      _Mid = _Mid + 1;
       pPVar3 = pPVar3 + 1;
-      pPVar6 = pPVar6 + 1;
+      _Left = _Left + 1;
     }
     else {
-      pPVar7 = pPVar7 + -1;
-      if (pPVar5 == param_2) {
-        pPVar6 = pPVar6 + -1;
-        if (pPVar7 != pPVar6) {
-          swap<ProfileScrExceedSummaryFile,void>(pPVar7,pPVar6);
+      pPVar4 = pPVar4 + -1;
+      if (_Mid == param_2) {
+        _Left = _Left + -1;
+        if (pPVar4 != _Left) {
+          swap<ProfileScrExceedSummaryFile,void>(pPVar4,_Left);
         }
-        swap<ProfileScrExceedSummaryFile,void>(pPVar6,pPVar3 + -1);
+        swap<ProfileScrExceedSummaryFile,void>(_Left,pPVar3 + -1);
         pPVar3 = pPVar3 + -1;
       }
       else {
-        swap<ProfileScrExceedSummaryFile,void>(pPVar5,pPVar7);
-        pPVar5 = pPVar5 + 1;
+        swap<ProfileScrExceedSummaryFile,void>(_Mid,pPVar4);
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x00014155d03d;
   }
-  bVar1 = (*param_3)(pPVar6,pPVar5);
+  bVar1 = (*param_3)(_Left,_Mid);
   if (!bVar1) {
-    bVar1 = (*param_3)(pPVar5,pPVar6);
+    bVar1 = (*param_3)(_Mid,_Left);
     if (bVar1) goto joined_r0x00014155d07f;
-    if (pPVar3 != pPVar5) {
-      swap<ProfileScrExceedSummaryFile,void>(pPVar3,pPVar5);
+    if (pPVar3 != _Mid) {
+      swap<ProfileScrExceedSummaryFile,void>(pPVar3,_Mid);
     }
     pPVar3 = pPVar3 + 1;
   }
-  pPVar5 = pPVar5 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x00014155d03d;
 }
 
@@ -17992,31 +18158,31 @@ joined_r0x00014155d07f:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CalcAnimscriptProfile(scrContext_t *param_1,int *param_2,int *param_3)
+void __cdecl Scr_CalcAnimscriptProfile(scrContext_t *scrContext,int *total,int *totalNonBuiltIn)
 
 {
-  char *pcVar1;
+  char *pos;
+  OpcodeLookup *pOVar1;
   OpcodeLookup *pOVar2;
-  OpcodeLookup *pOVar3;
-  undefined8 uVar4;
-  char *pcVar5;
-  int iVar6;
+  undefined8 uVar3;
+  char *pcVar4;
+  int iVar5;
+  uint uVar6;
+  char *codePos;
   uint uVar7;
-  char *pcVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  ulonglong uVar8;
   
-  *param_2 = 0;
-  *param_3 = 0;
-  if (((param_1->m_varPub).developer != false) &&
-     (uVar10 = 0, (param_1->m_parserGlob).opcodeLookupLen != 0)) {
+  *total = 0;
+  *totalNonBuiltIn = 0;
+  if (((scrContext->m_varPub).developer != false) &&
+     (uVar8 = 0, (scrContext->m_parserGlob).opcodeLookupLen != 0)) {
     do {
-      pOVar3 = (param_1->m_parserGlob).opcodeLookup;
-      pOVar2 = pOVar3 + uVar10;
-      uVar4 = *(undefined8 *)pOVar2;
-      uVar9 = (uint)(uVar4 << 4) & 0x7ffffff0;
-      if (((undefined8 *)pOVar2)->profileUsage == 0) {
-        if (pOVar2->profileTimeQuantized != 0) {
+      pOVar2 = (scrContext->m_parserGlob).opcodeLookup;
+      pOVar1 = pOVar2 + uVar8;
+      uVar3 = *(undefined8 *)pOVar1;
+      uVar7 = (uint)(uVar3 << 4) & 0x7ffffff0;
+      if (((undefined8 *)pOVar1)->profileUsage == 0) {
+        if (pOVar1->profileTimeQuantized != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",4000,
                              ASSERT_TYPE_ASSERT,
@@ -18024,41 +18190,42 @@ void __cdecl Scr_CalcAnimscriptProfile(scrContext_t *param_1,int *param_2,int *p
         }
       }
       else {
-        pOVar3 = pOVar3 + uVar10;
-        pOVar3->profileTimeQuantized = 0;
-        pOVar3->profileUsage = 0;
-        pOVar3->profileBuiltInTimeQuantized = 0;
-        iVar6 = (param_1->m_parserGlob).opcodeLookup[uVar10].codePosI;
-        if (iVar6 == 0) {
-          pcVar8 = (char *)0x0;
+        pOVar2 = pOVar2 + uVar8;
+        pOVar2->profileTimeQuantized = 0;
+        pOVar2->profileUsage = 0;
+        pOVar2->profileBuiltInTimeQuantized = 0;
+        iVar5 = (scrContext->m_parserGlob).opcodeLookup[uVar8].codePosI;
+        if (iVar5 == 0) {
+          codePos = (char *)0x0;
         }
         else {
-          pcVar8 = (char *)((longlong)iVar6 + param_1->m_parserBasePointer);
+          codePos = (char *)((longlong)iVar5 + scrContext->m_parserBasePointer);
         }
-        pcVar1 = pcVar8 + 1;
-        if ((pcVar1 == (char *)0x0) || (pcVar1 == &g_EndPos)) {
+        pos = codePos + 1;
+        if ((pos == (char *)0x0) || (pos == &g_EndPos)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xfa9,
                              ASSERT_TYPE_ASSERT,"( codePos && codePos != &g_EndPos )","%s");
         }
-        pcVar5 = (param_1->m_varPub).programBuffer;
-        iVar6 = Scr_IsInOpcodeMemory(param_1,pcVar1);
-        if ((pcVar5 == (char *)0x0) || (iVar6 == 0)) {
+        pcVar4 = (scrContext->m_varPub).programBuffer;
+        iVar5 = Scr_IsInOpcodeMemory(scrContext,pos);
+        if ((pcVar4 == (char *)0x0) || (iVar5 == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0xfaa,
                              ASSERT_TYPE_ASSERT,"( Scr_HasSourceBuffer( scrContext, codePos ) )",
                              "%s");
         }
-        uVar7 = Scr_GetSourceBuffer(param_1,pcVar8);
-        iVar6 = strncmp((param_1->m_parserPub).sourceBufferLookup[uVar7].buf,"animscript",10);
-        if (iVar6 == 0) {
-          *param_2 = *param_2 + uVar9;
-          *param_3 = *param_3 + (uVar9 - ((uint)((ulonglong)uVar4 >> 0x17) & 0x7ffffff0));
+        uVar6 = Scr_GetSourceBuffer(scrContext,codePos);
+        iVar5 = strncmp((scrContext->m_parserPub).sourceBufferLookup[uVar6].buf,"animscript",10);
+        if (iVar5 == 0) {
+          *total = *total + uVar7;
+          *totalNonBuiltIn =
+               *totalNonBuiltIn + (uVar7 - ((uint)((ulonglong)uVar3 >> 0x17) & 0x7ffffff0));
         }
       }
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < (param_1->m_parserGlob).opcodeLookupLen);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
   return;
 }
@@ -18068,8 +18235,7 @@ void __cdecl Scr_CalcAnimscriptProfile(scrContext_t *param_1,int *param_2,int *p
 
 void __cdecl
 std::_Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (ushort *param_1,ushort *param_2,long64 param_3,
-          _func___cdecl_bool_int_ptr_int_ptr *param_4)
+          (ushort *_First,ushort *_Last,long64 _Ideal,_func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   bool bVar1;
@@ -18087,34 +18253,34 @@ std::_Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
   uint local_54;
   pair<unsigned_short_*,unsigned_short_*> local_50;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar2 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar2 = lVar2 >> 1;
     if (lVar2 < 0x21) {
 LAB_14155dfbb:
-      if (((1 < lVar2) && (param_1 != param_2)) && (puVar8 = param_1 + 1, puVar8 != param_2)) {
+      if (((1 < lVar2) && (_First != _Last)) && (puVar8 = _First + 1, puVar8 != _Last)) {
         _Size = 2;
         do {
           uVar3 = *puVar8;
-          local_res8[0] = (uint)*param_1;
+          local_res8[0] = (uint)*_First;
           local_54 = (uint)uVar3;
-          bVar1 = (*param_4)((int *)&local_54,(int *)local_res8);
+          bVar1 = (*_Pred)((int *)&local_54,(int *)local_res8);
           if (bVar1) {
-            memmove(param_1 + 1,param_1,_Size);
-            *param_1 = uVar3;
+            memmove(_First + 1,_First,_Size);
+            *_First = uVar3;
           }
           else {
-            local_res8[0] = (uint)*(ushort *)((longlong)param_1 + (_Size - 2));
+            local_res8[0] = (uint)*(ushort *)((longlong)_First + (_Size - 2));
             local_58 = (uint)uVar3;
-            bVar1 = (*param_4)((int *)&local_58,(int *)local_res8);
-            puVar4 = (ushort *)((longlong)param_1 + (_Size - 2));
+            bVar1 = (*_Pred)((int *)&local_58,(int *)local_res8);
+            puVar4 = (ushort *)((longlong)_First + (_Size - 2));
             puVar6 = puVar8;
             while (puVar5 = puVar4, bVar1 != false) {
               *puVar6 = *puVar5;
               local_res8[0] = (uint)puVar5[-1];
               local_58 = (uint)uVar3;
-              bVar1 = (*param_4)((int *)&local_58,(int *)local_res8);
+              bVar1 = (*_Pred)((int *)&local_58,(int *)local_res8);
               puVar4 = puVar5 + -1;
               puVar6 = puVar5;
             }
@@ -18126,91 +18292,91 @@ LAB_14155dfbb:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar2) {
-        uVar7 = (longlong)param_2 - (longlong)param_1 >> 1;
-        puVar8 = (ushort *)((longlong)param_2 - (longlong)param_1 >> 2);
+        uVar7 = (longlong)_Last - (longlong)_First >> 1;
+        puVar8 = (ushort *)((longlong)_Last - (longlong)_First >> 2);
         if (0 < (longlong)puVar8) {
           puVar6 = (ushort *)((longlong)(uVar7 - 1) >> 1);
           local_50.first = puVar6;
           do {
             lVar2 = (longlong)puVar8 + -1;
             puVar8 = (ushort *)((longlong)puVar8 + -1);
-            local_res8[0] = CONCAT22(local_res8[0]._2_2_,param_1[lVar2]);
+            local_res8[0] = CONCAT22(local_res8[0]._2_2_,_First[lVar2]);
             puVar5 = puVar8;
             puVar4 = puVar8;
-            uVar3 = param_1[lVar2];
+            uVar3 = _First[lVar2];
             if ((longlong)puVar8 < (longlong)puVar6) {
               do {
                 lVar2 = (longlong)puVar5 * 2;
                 puVar4 = (ushort *)(lVar2 + 2);
-                local_58 = (uint)param_1[lVar2 + 1];
-                local_54 = (uint)param_1[(longlong)puVar4];
-                bVar1 = (*param_4)((int *)&local_54,(int *)&local_58);
+                local_58 = (uint)_First[lVar2 + 1];
+                local_54 = (uint)_First[(longlong)puVar4];
+                bVar1 = (*_Pred)((int *)&local_54,(int *)&local_58);
                 if (bVar1) {
                   puVar4 = (ushort *)(lVar2 + 1);
                 }
-                param_1[(longlong)puVar5] = param_1[(longlong)puVar4];
+                _First[(longlong)puVar5] = _First[(longlong)puVar4];
                 puVar5 = puVar4;
               } while ((longlong)puVar4 < (longlong)puVar6);
               uVar3 = (ushort)local_res8[0];
             }
             if ((puVar4 == puVar6) && ((uVar7 & 1) == 0)) {
-              param_1[(longlong)puVar4] = param_1[uVar7 - 1];
+              _First[(longlong)puVar4] = _First[uVar7 - 1];
               puVar4 = (ushort *)(uVar7 - 1);
             }
             while ((longlong)puVar8 < (longlong)puVar4) {
               puVar5 = (ushort *)((longlong)puVar4 + -1 >> 1);
-              local_58 = (uint)param_1[(longlong)puVar5];
+              local_58 = (uint)_First[(longlong)puVar5];
               local_54 = (uint)uVar3;
-              bVar1 = (*param_4)((int *)&local_58,(int *)&local_54);
+              bVar1 = (*_Pred)((int *)&local_58,(int *)&local_54);
               puVar6 = local_50.first;
               if (!bVar1) break;
-              param_1[(longlong)puVar4] = param_1[(longlong)puVar5];
+              _First[(longlong)puVar4] = _First[(longlong)puVar5];
               puVar4 = puVar5;
             }
-            param_1[(longlong)puVar4] = (ushort)local_res8[0];
-            param_2 = local_res10;
+            _First[(longlong)puVar4] = (ushort)local_res8[0];
+            _Last = local_res10;
           } while (0 < (longlong)puVar8);
         }
         if ((longlong)uVar7 < 2) {
           return;
         }
-        puVar8 = param_2 + -1;
+        puVar8 = _Last + -1;
         do {
           if (1 < (longlong)uVar7) {
             local_res10 = (ushort *)CONCAT62(local_res10._2_6_,*puVar8);
-            *puVar8 = *param_1;
+            *puVar8 = *_First;
             _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(int_const_&,int_const_&)>
-                      (param_1,0,(longlong)puVar8 - (longlong)param_1 >> 1,(ushort *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)puVar8 - (longlong)_First >> 1,(ushort *)&local_res10,
+                       _Pred);
           }
           puVar8 = puVar8 + -1;
-          uVar7 = (2 - (longlong)param_1) + (longlong)puVar8 >> 1;
+          uVar7 = (2 - (longlong)_First) + (longlong)puVar8 >> 1;
         } while (1 < (longlong)uVar7);
         return;
       }
       goto LAB_14155dfbb;
     }
     _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-              (&local_50,param_1,param_2,param_4);
+              (&local_50,_First,_Last,_Pred);
     puVar6 = local_50.second;
     puVar8 = local_50.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_50.first - (longlong)param_1 & 0xfffffffffffffffeU) <
-        (longlong)((longlong)param_2 - (longlong)local_50.second & 0xfffffffffffffffeU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_50.first - (longlong)_First & 0xfffffffffffffffeU) <
+        (longlong)((longlong)_Last - (longlong)local_50.second & 0xfffffffffffffffeU)) {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-                (param_1,local_50.first,param_3,param_4);
-      param_1 = puVar6;
-      puVar8 = param_2;
+                (_First,local_50.first,_Ideal,_Pred);
+      _First = puVar6;
+      puVar8 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-                (local_50.second,param_2,param_3,param_4);
+                (local_50.second,_Last,_Ideal,_Pred);
       local_res10 = puVar8;
     }
-    lVar2 = (longlong)puVar8 - (longlong)param_1;
-    param_2 = puVar8;
+    lVar2 = (longlong)puVar8 - (longlong)_First;
+    _Last = puVar8;
   } while( true );
 }
 
@@ -18219,7 +18385,7 @@ LAB_14155dfbb:
 
 void __cdecl
 std::_Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-          (int *param_1,int *param_2,long64 param_3,_func___cdecl_bool_int_ptr_int_ptr *param_4)
+          (int *_First,int *_Last,long64 _Ideal,_func___cdecl_bool_int_ptr_int_ptr *_Pred)
 
 {
   int iVar1;
@@ -18238,112 +18404,110 @@ std::_Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
   undefined8 local_res10;
   longlong local_res18;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
-  local_res18 = param_3;
+  lVar4 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
+  local_res18 = _Ideal;
 joined_r0x00014155e2eb:
   lVar12 = lVar4 >> 2;
   if (0x20 < lVar12) {
-    if (0 < param_3) {
-      piVar10 = param_1 + (lVar4 >> 3);
-      lVar4 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
+    if (0 < _Ideal) {
+      piVar10 = _First + (lVar4 >> 3);
+      lVar4 = (longlong)_Last + (-4 - (longlong)_First) >> 2;
       if (lVar4 < 0x29) {
-        piVar8 = param_2 + -1;
-        piVar5 = param_1;
+        piVar8 = _Last + -1;
+        piVar5 = _First;
       }
       else {
         lVar4 = lVar4 + 1 >> 3;
-        local_res8 = param_1 + lVar4;
+        local_res8 = _First + lVar4;
         _Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-                  (param_1,local_res8,param_1 + lVar4 * 2,param_4);
+                  (_First,local_res8,_First + lVar4 * 2,_Pred);
         _Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-                  (piVar10 + -lVar4,piVar10,piVar10 + lVar4,param_4);
-        piVar8 = param_2 + (-1 - lVar4);
+                  (piVar10 + -lVar4,piVar10,piVar10 + lVar4,_Pred);
+        piVar8 = _Last + (-1 - lVar4);
         _Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>
-                  (param_2 + lVar4 * -2 + -1,piVar8,param_2 + -1,param_4);
+                  (_Last + lVar4 * -2 + -1,piVar8,_Last + -1,_Pred);
         piVar5 = local_res8;
       }
-      _Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(piVar5,piVar10,piVar8,param_4)
-      ;
+      _Med3_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(piVar5,piVar10,piVar8,_Pred);
       piVar8 = piVar10;
-      while (piVar5 = piVar8, param_1 < piVar5) {
+      while (piVar5 = piVar8, _First < piVar5) {
         piVar8 = piVar5 + -1;
-        bVar3 = (*param_4)(piVar8,piVar5);
-        if ((bVar3) || (bVar3 = (*param_4)(piVar5,piVar8), bVar3)) break;
+        bVar3 = (*_Pred)(piVar8,piVar5);
+        if ((bVar3) || (bVar3 = (*_Pred)(piVar5,piVar8), bVar3)) break;
       }
       do {
         piVar10 = piVar10 + 1;
         piVar8 = piVar10;
         piVar7 = piVar5;
-        if (param_2 <= piVar10) goto joined_r0x00014155e3f5;
-        bVar3 = (*param_4)(piVar10,piVar5);
-        if ((bVar3) || (bVar3 = (*param_4)(piVar5,piVar10), bVar3)) goto joined_r0x00014155e3f5;
+        if (_Last <= piVar10) goto joined_r0x00014155e3f5;
+        bVar3 = (*_Pred)(piVar10,piVar5);
+        if ((bVar3) || (bVar3 = (*_Pred)(piVar5,piVar10), bVar3)) goto joined_r0x00014155e3f5;
       } while( true );
     }
     if (0x20 < lVar12) {
-      uVar11 = (longlong)param_2 - (longlong)param_1 >> 2;
-      lVar4 = (longlong)param_2 - (longlong)param_1 >> 3;
+      uVar11 = (longlong)_Last - (longlong)_First >> 2;
+      lVar4 = (longlong)_Last - (longlong)_First >> 3;
       if (0 < lVar4) {
         lVar12 = (longlong)(uVar11 - 1) >> 1;
         do {
           lVar2 = lVar4 + -1;
           lVar4 = lVar4 + -1;
-          local_res8 = (int *)CONCAT44(local_res8._4_4_,param_1[lVar2]);
+          local_res8 = (int *)CONCAT44(local_res8._4_4_,_First[lVar2]);
           lVar2 = lVar4;
           while (lVar2 < lVar12) {
             lVar6 = lVar2 * 2 + 2;
-            bVar3 = (*param_4)(param_1 + lVar6,param_1 + lVar6 + -1);
+            bVar3 = (*_Pred)(_First + lVar6,_First + lVar6 + -1);
             if (bVar3) {
               lVar6 = lVar2 * 2 + 1;
             }
-            param_1[lVar2] = param_1[lVar6];
+            _First[lVar2] = _First[lVar6];
             lVar2 = lVar6;
           }
           if ((lVar2 == lVar12) && ((uVar11 & 1) == 0)) {
-            param_1[lVar2] = param_1[uVar11 - 1];
+            _First[lVar2] = _First[uVar11 - 1];
             lVar2 = uVar11 - 1;
           }
           while (lVar4 < lVar2) {
             lVar6 = lVar2 + -1 >> 1;
-            bVar3 = (*param_4)(param_1 + lVar6,(int *)&local_res8);
+            bVar3 = (*_Pred)(_First + lVar6,(int *)&local_res8);
             if (!bVar3) break;
-            param_1[lVar2] = param_1[lVar6];
+            _First[lVar2] = _First[lVar6];
             lVar2 = lVar6;
           }
-          param_1[lVar2] = (int)local_res8;
-          param_2 = local_res10;
+          _First[lVar2] = (int)local_res8;
+          _Last = local_res10;
         } while (0 < lVar4);
       }
       if ((longlong)uVar11 < 2) {
         return;
       }
-      piVar10 = param_2 + -1;
+      piVar10 = _Last + -1;
       do {
         if (1 < (longlong)uVar11) {
           local_res10 = (int *)CONCAT44(local_res10._4_4_,*piVar10);
-          *piVar10 = *param_1;
+          *piVar10 = *_First;
           _Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int_const_&,int_const_&)>
-                    (param_1,0,(longlong)piVar10 - (longlong)param_1 >> 2,(int *)&local_res10,
-                     param_4);
+                    (_First,0,(longlong)piVar10 - (longlong)_First >> 2,(int *)&local_res10,_Pred);
         }
         piVar10 = piVar10 + -1;
-        uVar11 = (4 - (longlong)param_1) + (longlong)piVar10 >> 2;
+        uVar11 = (4 - (longlong)_First) + (longlong)piVar10 >> 2;
       } while (1 < (longlong)uVar11);
       return;
     }
   }
-  if ((1 < lVar12) && (piVar8 = param_1, piVar10 = param_1, param_1 != param_2)) {
-    while (piVar10 = piVar10 + 1, piVar10 != param_2) {
+  if ((1 < lVar12) && (piVar8 = _First, piVar10 = _First, _First != _Last)) {
+    while (piVar10 = piVar10 + 1, piVar10 != _Last) {
       local_res10._4_4_ = (undefined4)((ulonglong)local_res10 >> 0x20);
       local_res10 = (int *)CONCAT44(local_res10._4_4_,*piVar10);
-      bVar3 = (*param_4)((int *)&local_res10,param_1);
+      bVar3 = (*_Pred)((int *)&local_res10,_First);
       if (bVar3) {
-        memmove((void *)((longlong)piVar8 + (8 - ((longlong)piVar10 - (longlong)param_1))),param_1,
-                (longlong)piVar10 - (longlong)param_1);
-        *param_1 = (int)local_res10;
+        memmove((void *)((longlong)piVar8 + (8 - ((longlong)piVar10 - (longlong)_First))),_First,
+                (longlong)piVar10 - (longlong)_First);
+        *_First = (int)local_res10;
       }
       else {
-        bVar3 = (*param_4)((int *)&local_res10,piVar8);
+        bVar3 = (*_Pred)((int *)&local_res10,piVar8);
         piVar5 = piVar8;
         piVar7 = piVar10;
         piVar9 = piVar10;
@@ -18351,7 +18515,7 @@ joined_r0x00014155e2eb:
           do {
             piVar9 = piVar5;
             *piVar7 = *piVar9;
-            bVar3 = (*param_4)((int *)&local_res10,piVar9 + -1);
+            bVar3 = (*_Pred)((int *)&local_res10,piVar9 + -1);
             piVar5 = piVar9 + -1;
             piVar7 = piVar9;
           } while (bVar3);
@@ -18364,10 +18528,10 @@ joined_r0x00014155e2eb:
   return;
 joined_r0x00014155e3f5:
   piVar9 = piVar5;
-  if (piVar10 < param_2) {
-    bVar3 = (*param_4)(piVar7,piVar10);
+  if (piVar10 < _Last) {
+    bVar3 = (*_Pred)(piVar7,piVar10);
     if (!bVar3) {
-      bVar3 = (*param_4)(piVar10,piVar7);
+      bVar3 = (*_Pred)(piVar10,piVar7);
       if (bVar3) goto joined_r0x00014155e42c;
       if (piVar8 != piVar10) {
         iVar1 = *piVar8;
@@ -18380,11 +18544,11 @@ joined_r0x00014155e3f5:
     goto joined_r0x00014155e3f5;
   }
 joined_r0x00014155e42c:
-  for (; param_1 < piVar5; piVar5 = piVar5 + -1) {
+  for (; _First < piVar5; piVar5 = piVar5 + -1) {
     piVar9 = piVar9 + -1;
-    bVar3 = (*param_4)(piVar9,piVar7);
+    bVar3 = (*_Pred)(piVar9,piVar7);
     if (!bVar3) {
-      bVar3 = (*param_4)(piVar7,piVar9);
+      bVar3 = (*_Pred)(piVar7,piVar9);
       if (bVar3) break;
       piVar7 = piVar7 + -1;
       if (piVar7 != piVar9) {
@@ -18394,9 +18558,9 @@ joined_r0x00014155e42c:
       }
     }
   }
-  if (piVar5 != param_1) {
+  if (piVar5 != _First) {
     piVar5 = piVar5 + -1;
-    if (piVar10 == param_2) {
+    if (piVar10 == _Last) {
       piVar7 = piVar7 + -1;
       if (piVar5 != piVar7) {
         iVar1 = *piVar5;
@@ -18416,7 +18580,7 @@ joined_r0x00014155e42c:
     }
     goto joined_r0x00014155e3f5;
   }
-  if (piVar10 != param_2) {
+  if (piVar10 != _Last) {
     if (piVar8 != piVar10) {
       iVar1 = *piVar7;
       *piVar7 = *piVar8;
@@ -18430,20 +18594,20 @@ joined_r0x00014155e42c:
     piVar7 = piVar7 + 1;
     goto joined_r0x00014155e3f5;
   }
-  param_3 = (local_res18 >> 2) + (local_res18 >> 1);
-  local_res18 = param_3;
-  if ((longlong)((longlong)piVar7 - (longlong)param_1 & 0xfffffffffffffffcU) <
-      (longlong)((longlong)param_2 - (longlong)piVar8 & 0xfffffffffffffffcU)) {
-    _Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(param_1,piVar7,param_3,param_4);
-    param_1 = piVar8;
-    piVar7 = param_2;
+  _Ideal = (local_res18 >> 2) + (local_res18 >> 1);
+  local_res18 = _Ideal;
+  if ((longlong)((longlong)piVar7 - (longlong)_First & 0xfffffffffffffffcU) <
+      (longlong)((longlong)_Last - (longlong)piVar8 & 0xfffffffffffffffcU)) {
+    _Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(_First,piVar7,_Ideal,_Pred);
+    _First = piVar8;
+    piVar7 = _Last;
   }
   else {
-    _Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(piVar8,param_2,param_3,param_4);
+    _Sort_unchecked<int_*,bool_(__cdecl*)(int_const_&,int_const_&)>(piVar8,_Last,_Ideal,_Pred);
     local_res10 = piVar7;
   }
-  lVar4 = (longlong)piVar7 - (longlong)param_1;
-  param_2 = piVar7;
+  lVar4 = (longlong)piVar7 - (longlong)_First;
+  _Last = piVar7;
   goto joined_r0x00014155e2eb;
 }
 
@@ -18452,7 +18616,7 @@ joined_r0x00014155e42c:
 
 void __cdecl
 std::_Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>
-          (int *param_1,int *param_2,long64 param_3,_func___cdecl_bool_int_int *param_4)
+          (int *_First,int *_Last,long64 _Ideal,_func___cdecl_bool_int_int *_Pred)
 
 {
   longlong lVar1;
@@ -18471,32 +18635,32 @@ std::_Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>
   int *local_res10;
   longlong local_res18;
   
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
-  local_res18 = param_3;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
+  local_res18 = _Ideal;
   do {
     lVar13 = lVar5 >> 2;
     if (lVar13 < 0x21) {
 LAB_14155ec2f:
-      if ((1 < lVar13) && (piVar9 = param_1, param_1 != param_2)) {
-        while (piVar12 = piVar9 + 1, piVar12 != param_2) {
+      if ((1 < lVar13) && (piVar9 = _First, _First != _Last)) {
+        while (piVar12 = piVar9 + 1, piVar12 != _Last) {
           iVar2 = *piVar12;
-          bVar4 = (*param_4)(iVar2,*param_1);
+          bVar4 = (*_Pred)(iVar2,*_First);
           if (bVar4) {
-            memmove((void *)((longlong)piVar12 + (4 - ((longlong)piVar12 - (longlong)param_1))),
-                    param_1,(longlong)piVar12 - (longlong)param_1);
-            *param_1 = iVar2;
+            memmove((void *)((longlong)piVar12 + (4 - ((longlong)piVar12 - (longlong)_First))),
+                    _First,(longlong)piVar12 - (longlong)_First);
+            *_First = iVar2;
             piVar9 = piVar12;
           }
           else {
-            bVar4 = (*param_4)(iVar2,*piVar9);
+            bVar4 = (*_Pred)(iVar2,*piVar9);
             piVar9 = piVar12;
             piVar7 = piVar12;
             if (bVar4) {
               do {
                 piVar7 = piVar9 + -1;
                 *piVar9 = *piVar7;
-                bVar4 = (*param_4)(iVar2,piVar9[-2]);
+                bVar4 = (*_Pred)(iVar2,piVar9[-2]);
                 piVar9 = piVar7;
               } while (bVar4);
             }
@@ -18507,178 +18671,177 @@ LAB_14155ec2f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar13) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar5 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar11 = (longlong)_Last - (longlong)_First >> 2;
+        lVar5 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar5) {
           lVar13 = (longlong)(uVar11 - 1) >> 1;
           do {
-            iVar2 = param_1[lVar5 + -1];
+            iVar2 = _First[lVar5 + -1];
             lVar5 = lVar5 + -1;
             lVar1 = lVar5;
             while (lVar1 < lVar13) {
               lVar3 = lVar1 * 2;
               lVar6 = lVar3 + 2;
-              bVar4 = (*param_4)(param_1[lVar6],param_1[lVar3 + 1]);
+              bVar4 = (*_Pred)(_First[lVar6],_First[lVar3 + 1]);
               if (bVar4) {
                 lVar6 = lVar3 + 1;
               }
-              param_1[lVar1] = param_1[lVar6];
+              _First[lVar1] = _First[lVar6];
               lVar1 = lVar6;
             }
             if ((lVar1 == lVar13) && ((uVar11 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar11 - 1];
+              _First[lVar1] = _First[uVar11 - 1];
               lVar1 = uVar11 - 1;
             }
             while (lVar5 < lVar1) {
               lVar6 = lVar1 + -1 >> 1;
-              bVar4 = (*param_4)(param_1[lVar6],iVar2);
+              bVar4 = (*_Pred)(_First[lVar6],iVar2);
               if (!bVar4) break;
-              param_1[lVar1] = param_1[lVar6];
+              _First[lVar1] = _First[lVar6];
               lVar1 = lVar6;
             }
-            param_1[lVar1] = iVar2;
-            param_2 = local_res10;
+            _First[lVar1] = iVar2;
+            _Last = local_res10;
           } while (0 < lVar5);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        piVar9 = param_2 + -1;
+        piVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res10 = (int *)CONCAT44(local_res10._4_4_,*piVar9);
-            *piVar9 = *param_1;
+            *piVar9 = *_First;
             _Pop_heap_hole_by_index<int_*,int,bool_(__cdecl*)(int,int)>
-                      (param_1,0,(longlong)piVar9 - (longlong)param_1 >> 2,(int *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)piVar9 - (longlong)_First >> 2,(int *)&local_res10,_Pred);
           }
           piVar9 = piVar9 + -1;
-          uVar11 = (4 - (longlong)param_1) + (longlong)piVar9 >> 2;
+          uVar11 = (4 - (longlong)_First) + (longlong)piVar9 >> 2;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_14155ec2f;
     }
-    piVar9 = param_1 + (lVar5 >> 3);
-    lVar5 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
+    piVar9 = _First + (lVar5 >> 3);
+    lVar5 = (longlong)_Last + (-4 - (longlong)_First) >> 2;
     piVar12 = piVar9;
     if (lVar5 < 0x29) {
-      bVar4 = (*param_4)(*piVar9,*param_1);
+      bVar4 = (*_Pred)(*piVar9,*_First);
       if (bVar4) {
         iVar2 = *piVar9;
-        *piVar9 = *param_1;
-        *param_1 = iVar2;
+        *piVar9 = *_First;
+        *_First = iVar2;
       }
-      bVar4 = (*param_4)(param_2[-1],*piVar9);
+      bVar4 = (*_Pred)(_Last[-1],*piVar9);
       if (bVar4) {
-        iVar2 = param_2[-1];
-        param_2[-1] = *piVar9;
+        iVar2 = _Last[-1];
+        _Last[-1] = *piVar9;
         *piVar9 = iVar2;
-        bVar4 = (*param_4)(iVar2,*param_1);
+        bVar4 = (*_Pred)(iVar2,*_First);
         if (bVar4) {
           iVar2 = *piVar9;
-          *piVar9 = *param_1;
-          *param_1 = iVar2;
+          *piVar9 = *_First;
+          *_First = iVar2;
         }
       }
     }
     else {
       lVar5 = lVar5 + 1 >> 3;
-      bVar4 = (*param_4)(param_1[lVar5],*param_1);
+      bVar4 = (*_Pred)(_First[lVar5],*_First);
       if (bVar4) {
-        iVar2 = param_1[lVar5];
-        param_1[lVar5] = *param_1;
-        *param_1 = iVar2;
+        iVar2 = _First[lVar5];
+        _First[lVar5] = *_First;
+        *_First = iVar2;
       }
-      bVar4 = (*param_4)(param_1[lVar5 * 2],param_1[lVar5]);
+      bVar4 = (*_Pred)(_First[lVar5 * 2],_First[lVar5]);
       if (bVar4) {
-        iVar2 = param_1[lVar5 * 2];
-        param_1[lVar5 * 2] = param_1[lVar5];
-        param_1[lVar5] = iVar2;
-        bVar4 = (*param_4)(iVar2,*param_1);
+        iVar2 = _First[lVar5 * 2];
+        _First[lVar5 * 2] = _First[lVar5];
+        _First[lVar5] = iVar2;
+        bVar4 = (*_Pred)(iVar2,*_First);
         if (bVar4) {
-          iVar2 = param_1[lVar5];
-          param_1[lVar5] = *param_1;
-          *param_1 = iVar2;
+          iVar2 = _First[lVar5];
+          _First[lVar5] = *_First;
+          *_First = iVar2;
         }
       }
       piVar7 = piVar9 + -lVar5;
-      bVar4 = (*param_4)(*piVar9,*piVar7);
+      bVar4 = (*_Pred)(*piVar9,*piVar7);
       if (bVar4) {
         iVar2 = *piVar9;
         *piVar9 = *piVar7;
         *piVar7 = iVar2;
       }
-      bVar4 = (*param_4)(piVar9[lVar5],*piVar9);
+      bVar4 = (*_Pred)(piVar9[lVar5],*piVar9);
       if (bVar4) {
         iVar2 = piVar9[lVar5];
         piVar9[lVar5] = *piVar9;
         *piVar9 = iVar2;
-        bVar4 = (*param_4)(iVar2,*piVar7);
+        bVar4 = (*_Pred)(iVar2,*piVar7);
         if (bVar4) {
           iVar2 = *piVar9;
           *piVar9 = *piVar7;
           *piVar7 = iVar2;
         }
       }
-      piVar7 = param_2 + (-1 - lVar5);
-      piVar8 = param_2 + lVar5 * -2 + -1;
-      bVar4 = (*param_4)(*piVar7,*piVar8);
+      piVar7 = _Last + (-1 - lVar5);
+      piVar8 = _Last + lVar5 * -2 + -1;
+      bVar4 = (*_Pred)(*piVar7,*piVar8);
       if (bVar4) {
         iVar2 = *piVar7;
         *piVar7 = *piVar8;
         *piVar8 = iVar2;
       }
-      bVar4 = (*param_4)(param_2[-1],*piVar7);
+      bVar4 = (*_Pred)(_Last[-1],*piVar7);
       if (bVar4) {
-        iVar2 = param_2[-1];
-        param_2[-1] = *piVar7;
+        iVar2 = _Last[-1];
+        _Last[-1] = *piVar7;
         *piVar7 = iVar2;
-        bVar4 = (*param_4)(iVar2,*piVar8);
+        bVar4 = (*_Pred)(iVar2,*piVar8);
         if (bVar4) {
           iVar2 = *piVar7;
           *piVar7 = *piVar8;
           *piVar8 = iVar2;
         }
       }
-      bVar4 = (*param_4)(*piVar9,param_1[lVar5]);
+      bVar4 = (*_Pred)(*piVar9,_First[lVar5]);
       if (bVar4) {
         iVar2 = *piVar9;
-        *piVar9 = param_1[lVar5];
-        param_1[lVar5] = iVar2;
+        *piVar9 = _First[lVar5];
+        _First[lVar5] = iVar2;
       }
-      bVar4 = (*param_4)(*piVar7,*piVar9);
+      bVar4 = (*_Pred)(*piVar7,*piVar9);
       if (bVar4) {
         iVar2 = *piVar7;
         *piVar7 = *piVar9;
         *piVar9 = iVar2;
-        bVar4 = (*param_4)(iVar2,param_1[lVar5]);
+        bVar4 = (*_Pred)(iVar2,_First[lVar5]);
         if (bVar4) {
           iVar2 = *piVar9;
-          *piVar9 = param_1[lVar5];
-          param_1[lVar5] = iVar2;
+          *piVar9 = _First[lVar5];
+          _First[lVar5] = iVar2;
         }
       }
     }
-    while (((param_1 < piVar12 && (bVar4 = (*param_4)(piVar12[-1],*piVar12), !bVar4)) &&
-           (bVar4 = (*param_4)(*piVar12,piVar12[-1]), !bVar4))) {
+    while (((_First < piVar12 && (bVar4 = (*_Pred)(piVar12[-1],*piVar12), !bVar4)) &&
+           (bVar4 = (*_Pred)(*piVar12,piVar12[-1]), !bVar4))) {
       piVar12 = piVar12 + -1;
     }
     do {
       piVar9 = piVar9 + 1;
       piVar7 = piVar9;
       piVar8 = piVar12;
-      if ((param_2 <= piVar9) || (bVar4 = (*param_4)(*piVar9,*piVar12), bVar4)) break;
-      bVar4 = (*param_4)(*piVar12,*piVar9);
+      if ((_Last <= piVar9) || (bVar4 = (*_Pred)(*piVar9,*piVar12), bVar4)) break;
+      bVar4 = (*_Pred)(*piVar12,*piVar9);
     } while (!bVar4);
 joined_r0x00014155ead6:
     piVar10 = piVar12;
-    if (piVar9 < param_2) {
-      bVar4 = (*param_4)(*piVar8,*piVar9);
+    if (piVar9 < _Last) {
+      bVar4 = (*_Pred)(*piVar8,*piVar9);
       if (!bVar4) {
-        bVar4 = (*param_4)(*piVar9,*piVar8);
+        bVar4 = (*_Pred)(*piVar9,*piVar8);
         if (bVar4) goto joined_r0x00014155eb09;
         if (piVar7 != piVar9) {
           iVar2 = *piVar7;
@@ -18691,11 +18854,11 @@ joined_r0x00014155ead6:
       goto joined_r0x00014155ead6;
     }
 joined_r0x00014155eb09:
-    for (; param_1 < piVar12; piVar12 = piVar12 + -1) {
+    for (; _First < piVar12; piVar12 = piVar12 + -1) {
       piVar10 = piVar10 + -1;
-      bVar4 = (*param_4)(*piVar10,*piVar8);
+      bVar4 = (*_Pred)(*piVar10,*piVar8);
       if (!bVar4) {
-        bVar4 = (*param_4)(*piVar8,*piVar10);
+        bVar4 = (*_Pred)(*piVar8,*piVar10);
         if (bVar4) break;
         piVar8 = piVar8 + -1;
         if (piVar8 != piVar10) {
@@ -18705,9 +18868,9 @@ joined_r0x00014155eb09:
         }
       }
     }
-    if (piVar12 != param_1) {
+    if (piVar12 != _First) {
       piVar12 = piVar12 + -1;
-      if (piVar9 == param_2) {
+      if (piVar9 == _Last) {
         piVar8 = piVar8 + -1;
         if (piVar12 != piVar8) {
           iVar2 = *piVar12;
@@ -18727,7 +18890,7 @@ joined_r0x00014155eb09:
       }
       goto joined_r0x00014155ead6;
     }
-    if (piVar9 != param_2) {
+    if (piVar9 != _Last) {
       if (piVar7 != piVar9) {
         iVar2 = *piVar8;
         *piVar8 = *piVar7;
@@ -18741,20 +18904,20 @@ joined_r0x00014155eb09:
       piVar8 = piVar8 + 1;
       goto joined_r0x00014155ead6;
     }
-    param_3 = (local_res18 >> 2) + (local_res18 >> 1);
-    local_res18 = param_3;
-    if ((longlong)((longlong)piVar8 - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)piVar7 & 0xfffffffffffffffcU)) {
-      _Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>(param_1,piVar8,param_3,param_4);
-      param_1 = piVar7;
-      piVar8 = param_2;
+    _Ideal = (local_res18 >> 2) + (local_res18 >> 1);
+    local_res18 = _Ideal;
+    if ((longlong)((longlong)piVar8 - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)piVar7 & 0xfffffffffffffffcU)) {
+      _Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>(_First,piVar8,_Ideal,_Pred);
+      _First = piVar7;
+      piVar8 = _Last;
     }
     else {
-      _Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>(piVar7,param_2,param_3,param_4);
+      _Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>(piVar7,_Last,_Ideal,_Pred);
       local_res10 = piVar8;
     }
-    lVar5 = (longlong)piVar8 - (longlong)param_1;
-    param_2 = piVar8;
+    lVar5 = (longlong)piVar8 - (longlong)_First;
+    _Last = piVar8;
   } while( true );
 }
 
@@ -18763,8 +18926,8 @@ joined_r0x00014155eb09:
 
 void __cdecl
 std::_Sort_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-          (OpcodeLookup *param_1,OpcodeLookup *param_2,long64 param_3,
-          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *param_4)
+          (OpcodeLookup *_First,OpcodeLookup *_Last,long64 _Ideal,
+          _func___cdecl_bool_OpcodeLookup_ptr_OpcodeLookup_ptr *_Pred)
 
 {
   OpcodeLookup *pOVar1;
@@ -18785,32 +18948,32 @@ std::_Sort_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeL
   OpcodeLookup *local_res10;
   undefined1 local_58 [32];
   
-  lVar13 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar13 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar13 = lVar13 / 0x18;
     if (lVar13 < 0x21) {
 LAB_14155f0a3:
-      if ((1 < lVar13) && (pOVar1 = param_1, pOVar11 = param_1, param_1 != param_2)) {
-        while (pOVar11 = pOVar11 + 1, pOVar11 != param_2) {
+      if ((1 < lVar13) && (pOVar1 = _First, pOVar11 = _First, _First != _Last)) {
+        while (pOVar11 = pOVar11 + 1, pOVar11 != _Last) {
           local_58._0_8_ = *(undefined8 *)pOVar11;
           local_58._8_8_ = *(undefined8 *)&pOVar11->codePosI;
           local_58._16_4_ = pOVar11->sourcePosIndex;
           local_58._20_2_ = pOVar11->sourcePosCount;
           local_58._22_2_ = pOVar11->cumulOffset;
-          bVar10 = (*param_4)((OpcodeLookup *)local_58,param_1);
+          bVar10 = (*_Pred)((OpcodeLookup *)local_58,_First);
           if (bVar10) {
-            memmove((void *)((longlong)pOVar1 + (0x30 - ((longlong)pOVar11 - (longlong)param_1))),
-                    param_1,(longlong)pOVar11 - (longlong)param_1);
-            *(undefined8 *)param_1 = local_58._0_8_;
-            param_1->codePosI = local_58._8_4_;
-            param_1->localVarsI = local_58._12_4_;
-            param_1->sourcePosIndex = local_58._16_4_;
-            param_1->sourcePosCount = local_58._20_2_;
-            param_1->cumulOffset = local_58._22_2_;
+            memmove((void *)((longlong)pOVar1 + (0x30 - ((longlong)pOVar11 - (longlong)_First))),
+                    _First,(longlong)pOVar11 - (longlong)_First);
+            *(undefined8 *)_First = local_58._0_8_;
+            _First->codePosI = local_58._8_4_;
+            _First->localVarsI = local_58._12_4_;
+            _First->sourcePosIndex = local_58._16_4_;
+            _First->sourcePosCount = local_58._20_2_;
+            _First->cumulOffset = local_58._22_2_;
           }
           else {
-            bVar10 = (*param_4)((OpcodeLookup *)local_58,pOVar1);
+            bVar10 = (*_Pred)((OpcodeLookup *)local_58,pOVar1);
             pOVar3 = pOVar11;
             pOVar4 = pOVar1;
             while (bVar10 != false) {
@@ -18824,7 +18987,7 @@ LAB_14155f0a3:
               pOVar3->sourcePosIndex = pOVar4->sourcePosIndex;
               pOVar3->sourcePosCount = uVar7;
               pOVar3->cumulOffset = uVar8;
-              bVar10 = (*param_4)((OpcodeLookup *)local_58,pOVar4 + -1);
+              bVar10 = (*_Pred)((OpcodeLookup *)local_58,pOVar4 + -1);
               pOVar3 = pOVar4;
               pOVar4 = pOVar4 + -1;
             }
@@ -18839,15 +19002,15 @@ LAB_14155f0a3:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar13) {
-        lVar13 = ((longlong)param_2 - (longlong)param_1) / 6 +
-                 ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+        lVar13 = ((longlong)_Last - (longlong)_First) / 6 +
+                 ((longlong)_Last - (longlong)_First >> 0x3f);
         uVar14 = (lVar13 >> 2) - (lVar13 >> 0x3f);
         lVar13 = (longlong)uVar14 >> 1;
         if (0 < lVar13) {
           lVar15 = (longlong)(uVar14 - 1) >> 1;
-          pOVar11 = param_1 + lVar13;
+          pOVar11 = _First + lVar13;
           do {
             local_58._0_8_ = *(undefined8 *)(pOVar11 + -1);
             local_58._8_8_ = *(undefined8 *)&pOVar11[-1].codePosI;
@@ -18859,38 +19022,38 @@ LAB_14155f0a3:
             lVar2 = lVar13;
             while (lVar2 < lVar15) {
               lVar12 = lVar2 * 2 + 2;
-              bVar10 = (*param_4)(param_1 + lVar12,param_1 + lVar12 + -1);
+              bVar10 = (*_Pred)(_First + lVar12,_First + lVar12 + -1);
               if (bVar10) {
                 lVar12 = lVar2 * 2 + 1;
               }
-              pOVar1 = param_1 + lVar12;
+              pOVar1 = _First + lVar12;
               iVar5 = pOVar1->codePosI;
               iVar6 = pOVar1->localVarsI;
-              pOVar3 = param_1 + lVar2;
+              pOVar3 = _First + lVar2;
               *(undefined8 *)pOVar3 = *(undefined8 *)pOVar1;
               pOVar3->codePosI = iVar5;
               pOVar3->localVarsI = iVar6;
-              pOVar1 = param_1 + lVar12;
+              pOVar1 = _First + lVar12;
               uVar7 = pOVar1->sourcePosCount;
               uVar8 = pOVar1->cumulOffset;
-              pOVar3 = param_1 + lVar2;
+              pOVar3 = _First + lVar2;
               pOVar3->sourcePosIndex = pOVar1->sourcePosIndex;
               pOVar3->sourcePosCount = uVar7;
               pOVar3->cumulOffset = uVar8;
               lVar2 = lVar12;
             }
             if ((lVar2 == lVar15) && ((uVar14 & 1) == 0)) {
-              pOVar3 = param_1 + (uVar14 - 1);
+              pOVar3 = _First + (uVar14 - 1);
               iVar5 = pOVar3->codePosI;
               iVar6 = pOVar3->localVarsI;
-              pOVar1 = param_1 + lVar2;
+              pOVar1 = _First + lVar2;
               *(undefined8 *)pOVar1 = *(undefined8 *)pOVar3;
               pOVar1->codePosI = iVar5;
               pOVar1->localVarsI = iVar6;
-              pOVar1 = param_1 + (uVar14 - 1);
+              pOVar1 = _First + (uVar14 - 1);
               uVar7 = pOVar1->sourcePosCount;
               uVar8 = pOVar1->cumulOffset;
-              pOVar3 = param_1 + lVar2;
+              pOVar3 = _First + lVar2;
               pOVar3->sourcePosIndex = pOVar1->sourcePosIndex;
               pOVar3->sourcePosCount = uVar7;
               pOVar3->cumulOffset = uVar8;
@@ -18898,38 +19061,38 @@ LAB_14155f0a3:
             }
             while (lVar13 < lVar2) {
               lVar12 = lVar2 + -1 >> 1;
-              pOVar1 = param_1 + lVar12;
-              bVar10 = (*param_4)(pOVar1,(OpcodeLookup *)local_58);
+              pOVar1 = _First + lVar12;
+              bVar10 = (*_Pred)(pOVar1,(OpcodeLookup *)local_58);
               if (!bVar10) break;
               iVar5 = pOVar1->codePosI;
               iVar6 = pOVar1->localVarsI;
-              pOVar3 = param_1 + lVar2;
+              pOVar3 = _First + lVar2;
               *(undefined8 *)pOVar3 = *(undefined8 *)pOVar1;
               pOVar3->codePosI = iVar5;
               pOVar3->localVarsI = iVar6;
               uVar7 = pOVar1->sourcePosCount;
               uVar8 = pOVar1->cumulOffset;
-              pOVar3 = param_1 + lVar2;
+              pOVar3 = _First + lVar2;
               pOVar3->sourcePosIndex = pOVar1->sourcePosIndex;
               pOVar3->sourcePosCount = uVar7;
               pOVar3->cumulOffset = uVar8;
               lVar2 = lVar12;
             }
-            pOVar1 = param_1 + lVar2;
+            pOVar1 = _First + lVar2;
             *(undefined8 *)pOVar1 = local_58._0_8_;
             pOVar1->codePosI = local_58._8_4_;
             pOVar1->localVarsI = local_58._12_4_;
-            pOVar1 = param_1 + lVar2;
+            pOVar1 = _First + lVar2;
             pOVar1->sourcePosIndex = local_58._16_4_;
             pOVar1->sourcePosCount = local_58._20_2_;
             pOVar1->cumulOffset = local_58._22_2_;
-            param_2 = local_res10;
+            _Last = local_res10;
           } while (0 < lVar13);
         }
         if ((longlong)uVar14 < 2) {
           return;
         }
-        pOVar11 = param_2 + -1;
+        pOVar11 = _Last + -1;
         do {
           if (1 < (longlong)uVar14) {
             local_58._0_8_ = *(undefined8 *)pOVar11;
@@ -18937,47 +19100,46 @@ LAB_14155f0a3:
             local_58._16_4_ = pOVar11->sourcePosIndex;
             local_58._20_2_ = pOVar11->sourcePosCount;
             local_58._22_2_ = pOVar11->cumulOffset;
-            iVar5 = param_1->codePosI;
-            iVar6 = param_1->localVarsI;
-            *(undefined8 *)pOVar11 = *(undefined8 *)param_1;
+            iVar5 = _First->codePosI;
+            iVar6 = _First->localVarsI;
+            *(undefined8 *)pOVar11 = *(undefined8 *)_First;
             pOVar11->codePosI = iVar5;
             pOVar11->localVarsI = iVar6;
-            uVar7 = param_1->sourcePosCount;
-            uVar8 = param_1->cumulOffset;
-            pOVar11->sourcePosIndex = param_1->sourcePosIndex;
+            uVar7 = _First->sourcePosCount;
+            uVar8 = _First->cumulOffset;
+            pOVar11->sourcePosIndex = _First->sourcePosIndex;
             pOVar11->sourcePosCount = uVar7;
             pOVar11->cumulOffset = uVar8;
             _Pop_heap_hole_by_index<OpcodeLookup_*,OpcodeLookup,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-                      (param_1,0,((longlong)pOVar11 - (longlong)param_1) / 0x18,
-                       (OpcodeLookup *)local_58,param_4);
+                      (_First,0,((longlong)pOVar11 - (longlong)_First) / 0x18,
+                       (OpcodeLookup *)local_58,_Pred);
           }
           pOVar11 = pOVar11 + -1;
-          uVar14 = ((longlong)pOVar11 + (0x18 - (longlong)param_1)) / 0x18;
+          uVar14 = ((longlong)pOVar11 + (0x18 - (longlong)_First)) / 0x18;
         } while (1 < (longlong)uVar14);
         return;
       }
       goto LAB_14155f0a3;
     }
     _Partition_by_median_guess_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-              ((pair<OpcodeLookup_*,OpcodeLookup_*> *)local_58,param_1,param_2,param_4);
+              ((pair<OpcodeLookup_*,OpcodeLookup_*> *)local_58,_First,_Last,_Pred);
     uVar9 = local_58._8_8_;
     pOVar11 = (OpcodeLookup *)local_58._0_8_;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar13 = ((longlong)param_2 - local_58._8_8_) / 6 + ((longlong)param_2 - local_58._8_8_ >> 0x3f)
-    ;
-    if ((local_58._0_8_ - (longlong)param_1) / 0x18 < (lVar13 >> 2) - (lVar13 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar13 = ((longlong)_Last - local_58._8_8_) / 6 + ((longlong)_Last - local_58._8_8_ >> 0x3f);
+    if ((local_58._0_8_ - (longlong)_First) / 0x18 < (lVar13 >> 2) - (lVar13 >> 0x3f)) {
       _Sort_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-                (param_1,(OpcodeLookup *)local_58._0_8_,param_3,param_4);
-      param_1 = (OpcodeLookup *)uVar9;
-      pOVar11 = param_2;
+                (_First,(OpcodeLookup *)local_58._0_8_,_Ideal,_Pred);
+      _First = (OpcodeLookup *)uVar9;
+      pOVar11 = _Last;
     }
     else {
       _Sort_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-                ((OpcodeLookup *)local_58._8_8_,param_2,param_3,param_4);
+                ((OpcodeLookup *)local_58._8_8_,_Last,_Ideal,_Pred);
       local_res10 = pOVar11;
     }
-    lVar13 = (longlong)pOVar11 - (longlong)param_1;
-    param_2 = pOVar11;
+    lVar13 = (longlong)pOVar11 - (longlong)_First;
+    _Last = pOVar11;
   } while( true );
 }
 
@@ -18990,10 +19152,10 @@ LAB_14155f0a3:
 void __cdecl
 std::
 _Sort_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-          (PrfofileScrExceedSummaryBuilInFunc *param_1,PrfofileScrExceedSummaryBuilInFunc *param_2,
-          long64 param_3,
+          (PrfofileScrExceedSummaryBuilInFunc *_First,PrfofileScrExceedSummaryBuilInFunc *_Last,
+          long64 _Ideal,
           _func___cdecl_bool_PrfofileScrExceedSummaryBuilInFunc_ptr_PrfofileScrExceedSummaryBuilInFunc_ptr
-          *param_4)
+          *_Pred)
 
 {
   float fVar1;
@@ -19016,25 +19178,25 @@ _Sort_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScr
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar7 = (longlong)param_2 - (longlong)param_1;
-  local_78 = param_2;
+  lVar7 = (longlong)_Last - (longlong)_First;
+  local_78 = _Last;
   do {
     lVar7 = lVar7 >> 4;
     if (lVar7 < 0x21) {
 LAB_14155f57e:
-      if ((1 < lVar7) && (pPVar10 = param_1, pPVar12 = param_1, param_1 != param_2)) {
-        while (pPVar12 = pPVar12 + 1, pPVar12 != param_2) {
+      if ((1 < lVar7) && (pPVar10 = _First, pPVar12 = _First, _First != _Last)) {
+        while (pPVar12 = pPVar12 + 1, pPVar12 != _Last) {
           local_70 = *(PrfofileScrExceedSummaryBuilInFunc **)pPVar12;
           pPStack_68 = *(PrfofileScrExceedSummaryBuilInFunc **)&pPVar12->builtInCount;
-          bVar6 = (*param_4)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,param_1);
+          bVar6 = (*_Pred)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,_First);
           if (bVar6) {
-            memmove((void *)((longlong)pPVar10 + (0x20 - ((longlong)pPVar12 - (longlong)param_1))),
-                    param_1,(longlong)pPVar12 - (longlong)param_1);
-            *(PrfofileScrExceedSummaryBuilInFunc **)param_1 = local_70;
-            *(PrfofileScrExceedSummaryBuilInFunc **)&param_1->builtInCount = pPStack_68;
+            memmove((void *)((longlong)pPVar10 + (0x20 - ((longlong)pPVar12 - (longlong)_First))),
+                    _First,(longlong)pPVar12 - (longlong)_First);
+            *(PrfofileScrExceedSummaryBuilInFunc **)_First = local_70;
+            *(PrfofileScrExceedSummaryBuilInFunc **)&_First->builtInCount = pPStack_68;
           }
           else {
-            bVar6 = (*param_4)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,pPVar10);
+            bVar6 = (*_Pred)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,pPVar10);
             pPVar5 = pPVar10;
             pPVar9 = pPVar12;
             pPVar8 = pPVar12;
@@ -19052,7 +19214,7 @@ LAB_14155f57e:
                 pPVar9->builtInIndex = uVar3;
                 pPVar9->inUse = bVar6;
                 pPVar9->field_0xf = uVar4;
-                bVar6 = (*param_4)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,pPVar8 + -1);
+                bVar6 = (*_Pred)((PrfofileScrExceedSummaryBuilInFunc *)&local_70,pPVar8 + -1);
                 pPVar5 = pPVar8 + -1;
                 pPVar9 = pPVar8;
               } while (bVar6);
@@ -19065,13 +19227,13 @@ LAB_14155f57e:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar7) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar7 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar11 = (longlong)_Last - (longlong)_First >> 4;
+        lVar7 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar7) {
           pPVar12 = (PrfofileScrExceedSummaryBuilInFunc *)((longlong)(uVar11 - 1) >> 1);
-          pPVar10 = param_1 + lVar7;
+          pPVar10 = _First + lVar7;
           local_70 = pPVar12;
           do {
             lVar7 = lVar7 + -1;
@@ -19085,17 +19247,17 @@ LAB_14155f57e:
             pPVar10 = (PrfofileScrExceedSummaryBuilInFunc *)lVar7;
             while ((longlong)pPVar10 < (longlong)pPVar12) {
               pPVar9 = (PrfofileScrExceedSummaryBuilInFunc *)((longlong)pPVar10 * 2 + 2);
-              bVar6 = (*param_4)(param_1 + (longlong)pPVar9,param_1 + (longlong)pPVar9 + -1);
+              bVar6 = (*_Pred)(_First + (longlong)pPVar9,_First + (longlong)pPVar9 + -1);
               if (bVar6) {
                 pPVar9 = (PrfofileScrExceedSummaryBuilInFunc *)((longlong)pPVar10 * 2 + 1);
               }
-              pPVar8 = param_1 + (longlong)pPVar9;
+              pPVar8 = _First + (longlong)pPVar9;
               fVar1 = pPVar8->builtInTimeMax;
               uVar2 = pPVar8->builtInCount;
               uVar3 = pPVar8->builtInIndex;
               bVar6 = pPVar8->inUse;
               uVar4 = pPVar8->field_0xf;
-              pPVar10 = param_1 + (longlong)pPVar10;
+              pPVar10 = _First + (longlong)pPVar10;
               pPVar10->builtInTime = pPVar8->builtInTime;
               pPVar10->builtInTimeMax = fVar1;
               pPVar10->builtInCount = uVar2;
@@ -19105,13 +19267,13 @@ LAB_14155f57e:
               pPVar10 = pPVar9;
             }
             if ((pPVar10 == pPVar12) && ((uVar11 & 1) == 0)) {
-              pPVar9 = param_1 + (uVar11 - 1);
+              pPVar9 = _First + (uVar11 - 1);
               fVar1 = pPVar9->builtInTimeMax;
               uVar2 = pPVar9->builtInCount;
               uVar3 = pPVar9->builtInIndex;
               bVar6 = pPVar9->inUse;
               uVar4 = pPVar9->field_0xf;
-              pPVar10 = param_1 + (longlong)pPVar10;
+              pPVar10 = _First + (longlong)pPVar10;
               pPVar10->builtInTime = pPVar9->builtInTime;
               pPVar10->builtInTimeMax = fVar1;
               pPVar10->builtInCount = uVar2;
@@ -19123,8 +19285,8 @@ LAB_14155f57e:
             while (lVar7 < (longlong)pPVar10) {
               pPVar9 = (PrfofileScrExceedSummaryBuilInFunc *)((longlong)&pPVar10[-1].field_0xf >> 1)
               ;
-              pPVar8 = param_1 + (longlong)pPVar9;
-              bVar6 = (*param_4)(pPVar8,&local_60);
+              pPVar8 = _First + (longlong)pPVar9;
+              bVar6 = (*_Pred)(pPVar8,&local_60);
               pPVar12 = local_70;
               if (!bVar6) break;
               fVar1 = pPVar8->builtInTimeMax;
@@ -19132,7 +19294,7 @@ LAB_14155f57e:
               uVar3 = pPVar8->builtInIndex;
               bVar6 = pPVar8->inUse;
               uVar4 = pPVar8->field_0xf;
-              pPVar10 = param_1 + (longlong)pPVar10;
+              pPVar10 = _First + (longlong)pPVar10;
               pPVar10->builtInTime = pPVar8->builtInTime;
               pPVar10->builtInTimeMax = fVar1;
               pPVar10->builtInCount = uVar2;
@@ -19141,21 +19303,21 @@ LAB_14155f57e:
               pPVar10->field_0xf = uVar4;
               pPVar10 = pPVar9;
             }
-            pPVar10 = param_1 + (longlong)pPVar10;
+            pPVar10 = _First + (longlong)pPVar10;
             pPVar10->builtInTime = local_60.builtInTime;
             pPVar10->builtInTimeMax = local_60.builtInTimeMax;
             pPVar10->builtInCount = local_60.builtInCount;
             pPVar10->builtInIndex = local_60.builtInIndex;
             pPVar10->inUse = local_60.inUse;
             pPVar10->field_0xf = local_60._15_1_;
-            param_2 = local_78;
+            _Last = local_78;
             pPVar10 = pPVar5;
           } while (0 < lVar7);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        pPVar12 = param_2 + -1;
+        pPVar12 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_60.builtInTime = pPVar12->builtInTime;
@@ -19164,22 +19326,22 @@ LAB_14155f57e:
             local_60.builtInIndex = pPVar12->builtInIndex;
             local_60.inUse = pPVar12->inUse;
             local_60._15_1_ = pPVar12->field_0xf;
-            fVar1 = param_1->builtInTimeMax;
-            uVar2 = param_1->builtInCount;
-            uVar3 = param_1->builtInIndex;
-            bVar6 = param_1->inUse;
-            uVar4 = param_1->field_0xf;
-            pPVar12->builtInTime = param_1->builtInTime;
+            fVar1 = _First->builtInTimeMax;
+            uVar2 = _First->builtInCount;
+            uVar3 = _First->builtInIndex;
+            bVar6 = _First->inUse;
+            uVar4 = _First->field_0xf;
+            pPVar12->builtInTime = _First->builtInTime;
             pPVar12->builtInTimeMax = fVar1;
             pPVar12->builtInCount = uVar2;
             pPVar12->builtInIndex = uVar3;
             pPVar12->inUse = bVar6;
             pPVar12->field_0xf = uVar4;
             _Pop_heap_hole_by_index<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSummaryBuilInFunc,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-                      (param_1,0,(longlong)pPVar12 - (longlong)param_1 >> 4,&local_60,param_4);
+                      (_First,0,(longlong)pPVar12 - (longlong)_First >> 4,&local_60,_Pred);
           }
           pPVar12 = pPVar12 + -1;
-          uVar11 = (longlong)pPVar12 + (0x10 - (longlong)param_1) >> 4;
+          uVar11 = (longlong)pPVar12 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar11);
         return;
       }
@@ -19187,24 +19349,24 @@ LAB_14155f57e:
     }
     _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
               ((pair<PrfofileScrExceedSummaryBuilInFunc_*,PrfofileScrExceedSummaryBuilInFunc_*> *)
-               &local_70,param_1,param_2,param_4);
+               &local_70,_First,_Last,_Pred);
     pPVar10 = pPStack_68;
     pPVar12 = local_70;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_70 - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)pPStack_68 & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_70 - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)pPStack_68 & 0xfffffffffffffff0U)) {
       _Sort_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-                (param_1,local_70,param_3,param_4);
-      param_1 = pPVar10;
-      pPVar12 = param_2;
+                (_First,local_70,_Ideal,_Pred);
+      _First = pPVar10;
+      pPVar12 = _Last;
     }
     else {
       _Sort_unchecked<PrfofileScrExceedSummaryBuilInFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryBuilInFunc_const_&,PrfofileScrExceedSummaryBuilInFunc_const_&)>
-                (pPStack_68,param_2,param_3,param_4);
+                (pPStack_68,_Last,_Ideal,_Pred);
       local_78 = pPVar12;
     }
-    lVar7 = (longlong)pPVar12 - (longlong)param_1;
-    param_2 = pPVar12;
+    lVar7 = (longlong)pPVar12 - (longlong)_First;
+    _Last = pPVar12;
   } while( true );
 }
 
@@ -19217,10 +19379,9 @@ LAB_14155f57e:
 void __cdecl
 std::
 _Sort_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-          (PrfofileScrExceedSummaryFunc *param_1,PrfofileScrExceedSummaryFunc *param_2,
-          long64 param_3,
+          (PrfofileScrExceedSummaryFunc *_First,PrfofileScrExceedSummaryFunc *_Last,long64 _Ideal,
           _func___cdecl_bool_PrfofileScrExceedSummaryFunc_ptr_PrfofileScrExceedSummaryFunc_ptr
-          *param_4)
+          *_Pred)
 
 {
   float fVar1;
@@ -19254,13 +19415,13 @@ _Sort_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceed
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  lVar20 = (longlong)param_2 - (longlong)param_1;
+  lVar20 = (longlong)_Last - (longlong)_First;
   do {
     lVar20 = lVar20 / 0x11c;
     if (lVar20 < 0x21) {
 LAB_14155f9a5:
-      if ((1 < lVar20) && (pPVar18 = param_1, pPVar24 = param_1, param_1 != param_2)) {
-        while (pPVar24 = pPVar24 + 1, pPVar24 != param_2) {
+      if ((1 < lVar20) && (pPVar18 = _First, pPVar24 = _First, _First != _Last)) {
+        while (pPVar24 = pPVar24 + 1, pPVar24 != _Last) {
           lVar20 = 2;
           pPVar21 = pPVar24;
           pPVar17 = &local_168;
@@ -19379,12 +19540,12 @@ LAB_14155f9a5:
           pPVar22->builtInSummary[9].builtInTime = fVar5;
           pPVar22->builtInSummary[9].builtInTimeMax = fVar6;
           pPVar22->builtInSummary[9].builtInCount = pPVar23->builtInSummary[9].builtInCount;
-          bVar19 = (*param_4)(&local_168,param_1);
+          bVar19 = (*_Pred)(&local_168,_First);
           if (bVar19) {
-            memmove((void *)((longlong)pPVar18 + (0x238 - ((longlong)pPVar24 - (longlong)param_1))),
-                    param_1,(longlong)pPVar24 - (longlong)param_1);
+            memmove((void *)((longlong)pPVar18 + (0x238 - ((longlong)pPVar24 - (longlong)_First))),
+                    _First,(longlong)pPVar24 - (longlong)_First);
             lVar20 = 2;
-            pPVar17 = param_1;
+            pPVar17 = _First;
             pPVar21 = &local_168;
             do {
               pPVar22 = pPVar21;
@@ -19503,7 +19664,7 @@ LAB_14155f9a5:
             pPVar23->builtInSummary[9].builtInCount = pPVar22->builtInSummary[9].builtInCount;
           }
           else {
-            bVar19 = (*param_4)(&local_168,pPVar18);
+            bVar19 = (*_Pred)(&local_168,pPVar18);
             pPVar17 = pPVar24;
             pPVar21 = pPVar18;
             while (bVar19 != false) {
@@ -19619,7 +19780,7 @@ LAB_14155f9a5:
               pPVar25->builtInSummary[9].builtInTime = pPVar22->builtInSummary[9].builtInTime;
               pPVar25->builtInSummary[9].builtInTimeMax = fVar1;
               pPVar25->builtInSummary[9].builtInCount = pPVar22->builtInSummary[9].builtInCount;
-              bVar19 = (*param_4)(&local_168,pPVar21 + -1);
+              bVar19 = (*_Pred)(&local_168,pPVar21 + -1);
               pPVar17 = pPVar21;
               pPVar21 = pPVar21 + -1;
             }
@@ -19746,14 +19907,14 @@ LAB_14155f9a5:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar20) {
         _Make_heap_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x11c < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x11c < 2) {
           return;
         }
-        pPVar24 = param_2 + -1;
+        pPVar24 = _Last + -1;
         do {
           lVar20 = 2;
           pPVar17 = pPVar24;
@@ -19875,7 +20036,7 @@ LAB_14155f9a5:
           pPVar23->builtInSummary[9].builtInCount = pPVar21->builtInSummary[9].builtInCount;
           lVar20 = 2;
           pPVar18 = pPVar24;
-          pPVar17 = param_1;
+          pPVar17 = _First;
           do {
             pPVar23 = pPVar17;
             pPVar21 = pPVar18;
@@ -19987,31 +20148,31 @@ LAB_14155f9a5:
           pPVar21->builtInSummary[9].builtInTimeMax = fVar1;
           pPVar21->builtInSummary[9].builtInCount = pPVar23->builtInSummary[9].builtInCount;
           _Pop_heap_hole_by_index<PrfofileScrExceedSummaryFunc_*,PrfofileScrExceedSummaryFunc,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-                    (param_1,0,((longlong)pPVar24 - (longlong)param_1) / 0x11c,&local_168,param_4);
+                    (_First,0,((longlong)pPVar24 - (longlong)_First) / 0x11c,&local_168,_Pred);
           pPVar24 = pPVar24 + -1;
-        } while (1 < ((longlong)pPVar24 + (0x11c - (longlong)param_1)) / 0x11c);
+        } while (1 < ((longlong)pPVar24 + (0x11c - (longlong)_First)) / 0x11c);
         return;
       }
       goto LAB_14155f9a5;
     }
     _Partition_by_median_guess_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-              (&local_178,param_1,param_2,param_4);
+              (&local_178,_First,_Last,_Pred);
     pPVar18 = local_178.second;
     pPVar24 = local_178.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_178.first - (longlong)param_1) / 0x11c <
-        ((longlong)param_2 - (longlong)local_178.second) / 0x11c) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_178.first - (longlong)_First) / 0x11c <
+        ((longlong)_Last - (longlong)local_178.second) / 0x11c) {
       _Sort_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-                (param_1,local_178.first,param_3,param_4);
-      param_1 = pPVar18;
-      pPVar24 = param_2;
+                (_First,local_178.first,_Ideal,_Pred);
+      _First = pPVar18;
+      pPVar24 = _Last;
     }
     else {
       _Sort_unchecked<PrfofileScrExceedSummaryFunc_*,bool_(__cdecl*)(PrfofileScrExceedSummaryFunc_const_&,PrfofileScrExceedSummaryFunc_const_&)>
-                (local_178.second,param_2,param_3,param_4);
+                (local_178.second,_Last,_Ideal,_Pred);
     }
-    lVar20 = (longlong)pPVar24 - (longlong)param_1;
-    param_2 = pPVar24;
+    lVar20 = (longlong)pPVar24 - (longlong)_First;
+    _Last = pPVar24;
   } while( true );
 }
 
@@ -20021,9 +20182,8 @@ LAB_14155f9a5:
 void __cdecl
 std::
 _Sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-          (ProfileScrExceedSummaryFile *param_1,ProfileScrExceedSummaryFile *param_2,long64 param_3,
-          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr
-          *param_4)
+          (ProfileScrExceedSummaryFile *_First,ProfileScrExceedSummaryFile *_Last,long64 _Ideal,
+          _func___cdecl_bool_ProfileScrExceedSummaryFile_ptr_ProfileScrExceedSummaryFile_ptr *_Pred)
 
 {
   ProfileScrExceedSummaryFile *pPVar1;
@@ -20031,50 +20191,50 @@ _Sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSu
   ProfileScrExceedSummaryFile *pPVar3;
   pair<ProfileScrExceedSummaryFile_*,ProfileScrExceedSummaryFile_*> local_28;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)_Last - (longlong)_First;
   do {
     lVar2 = lVar2 / 0x23a0;
     if (lVar2 < 0x21) {
 LAB_14156001c:
       if (1 < lVar2) {
         _Insertion_sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-                  (param_1,param_2,param_4);
+                  (_First,_Last,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar2) {
         _Make_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-                  (param_1,param_2,param_4);
-        lVar2 = (longlong)param_2 - (longlong)param_1;
+                  (_First,_Last,_Pred);
+        lVar2 = (longlong)_Last - (longlong)_First;
         while (1 < lVar2 / 0x23a0) {
           _Pop_heap_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-                    (param_1,param_2,param_4);
-          param_2 = param_2 + -1;
-          lVar2 = (longlong)param_2 - (longlong)param_1;
+                    (_First,_Last,_Pred);
+          _Last = _Last + -1;
+          lVar2 = (longlong)_Last - (longlong)_First;
         }
         return;
       }
       goto LAB_14156001c;
     }
     _Partition_by_median_guess_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     pPVar1 = local_28.second;
     pPVar3 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_28.first - (longlong)param_1) / 0x23a0 <
-        ((longlong)param_2 - (longlong)local_28.second) / 0x23a0) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_28.first - (longlong)_First) / 0x23a0 <
+        ((longlong)_Last - (longlong)local_28.second) / 0x23a0) {
       _Sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-                (param_1,local_28.first,param_3,param_4);
-      pPVar3 = param_2;
-      param_1 = pPVar1;
+                (_First,local_28.first,_Ideal,_Pred);
+      pPVar3 = _Last;
+      _First = pPVar1;
     }
     else {
       _Sort_unchecked<ProfileScrExceedSummaryFile_*,bool_(__cdecl*)(ProfileScrExceedSummaryFile_const_&,ProfileScrExceedSummaryFile_const_&)>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar2 = (longlong)pPVar3 - (longlong)param_1;
-    param_2 = pPVar3;
+    lVar2 = (longlong)pPVar3 - (longlong)_First;
+    _Last = pPVar3;
   } while( true );
 }
 
@@ -20088,7 +20248,7 @@ LAB_14156001c:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PrintScriptProfileTimesForScriptFile(scrContext_t *param_1)
+void __cdecl Scr_PrintScriptProfileTimesForScriptFile(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -20096,17 +20256,17 @@ void __cdecl Scr_PrintScriptProfileTimesForScriptFile(scrContext_t *param_1)
   
   Com_Printf(0x17,"name:           time,   avg,    max,   total,   builtin,  total - builtin\n");
   uVar1 = 0;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     fVar2 = 0.0;
     do {
-      if ((param_1->m_parserPub).sourceBufferLookup[uVar1].totalTime != fVar2) {
+      if ((scrContext->m_parserPub).sourceBufferLookup[uVar1].totalTime != fVar2) {
         Sys_GetValue(0);
         Sys_GetValue(0);
         Sys_GetValue(0);
         Com_Printf(0x17,"%s: %0.3f, %0.3f, %0.3f, %0.3f, %0.3f, %0.3f\n");
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < (param_1->m_parserPub).sourceBufferLookupLen);
+    } while (uVar1 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
   return;
 }
@@ -20121,7 +20281,7 @@ void __cdecl Scr_PrintScriptProfileTimesForScriptFile(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ScriptProfileTimesReset(scrContext_t *param_1)
+void __cdecl Scr_ScriptProfileTimesReset(scrContext_t *scrContext)
 
 {
   SourceBufferInfo *pSVar1;
@@ -20130,19 +20290,19 @@ void __cdecl Scr_ScriptProfileTimesReset(scrContext_t *param_1)
   ulonglong uVar4;
   
   uVar4 = 0;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     do {
       uVar3 = (int)uVar4 + 1;
-      pSVar1 = (param_1->m_parserPub).sourceBufferLookup;
+      pSVar1 = (scrContext->m_parserPub).sourceBufferLookup;
       pSVar1[uVar4].time = 0;
       pSVar1[uVar4].avgTime = 0;
       pSVar1[uVar4].maxTime = 0;
       pSVar1[uVar4].totalTime = 0.0;
       pSVar1[uVar4].totalBuiltIn = 0.0;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < (param_1->m_parserPub).sourceBufferLookupLen);
+    } while (uVar3 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
-  pPVar2 = ScriptContext_GetProfile(param_1);
+  pPVar2 = ScriptContext_GetProfile(scrContext);
   pPVar2->srcTotal = 0;
   pPVar2->srcAvgTime = 0;
   pPVar2->srcMaxTime = 0;
@@ -20162,7 +20322,7 @@ void __cdecl Scr_ScriptProfileTimesReset(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_PrintProfileTimes(scrContext_t *param_1,float param_2)
+bool __cdecl Scr_PrintProfileTimes(scrContext_t *scrContext,float minTime)
 
 {
   OpcodeLookup *pOVar1;
@@ -20176,134 +20336,134 @@ bool __cdecl Scr_PrintProfileTimes(scrContext_t *param_1,float param_2)
   uint uVar9;
   int iVar10;
   void *pvVar11;
-  OpcodeLookup *pOVar12;
-  ProfileScript *pPVar13;
-  OpcodeLookup *pOVar14;
-  longlong lVar15;
+  OpcodeLookup *_First;
+  ProfileScript *pPVar12;
+  OpcodeLookup *pOVar13;
+  longlong lVar14;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  ulonglong uVar19;
-  longlong lVar20;
-  char (*pacVar21) [20];
-  char *pcVar22;
-  ulonglong uVar23;
-  char (*pacVar24) [20];
-  int iVar25;
-  OpcodeLookup *pOVar26;
-  uint uVar27;
+  ulonglong uVar18;
+  longlong lVar19;
+  char (*pacVar20) [20];
+  char *pcVar21;
+  ulonglong uVar22;
+  char (*pacVar23) [20];
+  int iVar24;
+  OpcodeLookup *pOVar25;
+  uint uVar26;
+  ulonglong uVar27;
   ulonglong uVar28;
   ulonglong uVar29;
-  ulonglong uVar30;
+  longlong lVar30;
   longlong lVar31;
-  longlong lVar32;
-  ScriptCodePos_u_0 SVar33;
-  float fVar34;
+  ScriptCodePos_u_0 SVar32;
+  float fVar33;
+  undefined1 auVar34 [16];
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
   undefined1 in_register_00001244 [60];
+  undefined1 auVar37 [64];
   undefined1 auVar38 [64];
   undefined1 auVar39 [64];
-  undefined1 auVar40 [64];
   ScriptCodePos_u_0 local_res8;
-  ulonglong uVar18;
+  ulonglong uVar17;
   
-  auVar40._4_60_ = in_register_00001244;
-  auVar40._0_4_ = param_2;
-  uVar19 = 0;
-  auVar40 = ZEXT1664(auVar40._0_16_);
+  auVar39._4_60_ = in_register_00001244;
+  auVar39._0_4_ = minTime;
+  uVar18 = 0;
+  auVar39 = ZEXT1664(auVar39._0_16_);
   iVar10 = 0;
-  if (0.0 < param_2) {
-    uVar17 = (param_1->m_parserGlob).opcodeLookupLen;
-    uVar18 = uVar19;
-    uVar23 = uVar19;
-    if (3 < uVar17) {
-      pOVar26 = (param_1->m_parserGlob).opcodeLookup;
+  if (0.0 < minTime) {
+    uVar16 = (scrContext->m_parserGlob).opcodeLookupLen;
+    uVar17 = uVar18;
+    uVar22 = uVar18;
+    if (3 < uVar16) {
+      pOVar25 = (scrContext->m_parserGlob).opcodeLookup;
+      auVar37 = ZEXT1664((undefined1  [16])0x0);
       auVar38 = ZEXT1664((undefined1  [16])0x0);
-      auVar39 = ZEXT1664((undefined1  [16])0x0);
-      uVar27 = 2;
+      uVar26 = 2;
       do {
-        uVar16 = (int)uVar23 + 4;
-        uVar18 = (ulonglong)uVar16;
+        uVar15 = (int)uVar22 + 4;
+        uVar17 = (ulonglong)uVar15;
+        auVar34._8_8_ = 0;
+        auVar34._0_8_ = *(ulonglong *)(pOVar25 + uVar22);
+        auVar34 = vmovhpd_avx(auVar34,*(undefined8 *)(pOVar25 + (uVar26 - 1)));
+        uVar22 = (ulonglong)uVar26;
+        auVar34 = vpsllq_avx(auVar34,ZEXT416(4));
+        auVar34 = vpshufb_avx(auVar34,___xmm_0b0a0908030201000b0a090803020100);
+        auVar34 = vpmovsxdq_avx(auVar34);
+        auVar36 = vpand_avx(auVar34,___xmm_000000007ffffff0000000007ffffff0);
+        uVar9 = uVar26 + 1;
+        uVar26 = uVar26 + 4;
         auVar35._8_8_ = 0;
-        auVar35._0_8_ = *(ulonglong *)(pOVar26 + uVar23);
-        auVar35 = vmovhpd_avx(auVar35,*(undefined8 *)(pOVar26 + (uVar27 - 1)));
-        uVar23 = (ulonglong)uVar27;
-        auVar35 = vpsllq_avx(auVar35,ZEXT416(4));
-        auVar35 = vpshufb_avx(auVar35,___xmm_0b0a0908030201000b0a090803020100);
-        auVar35 = vpmovsxdq_avx(auVar35);
-        auVar37 = vpand_avx(auVar35,___xmm_000000007ffffff0000000007ffffff0);
-        uVar9 = uVar27 + 1;
-        uVar27 = uVar27 + 4;
-        auVar36._8_8_ = 0;
-        auVar36._0_8_ = *(ulonglong *)(pOVar26 + uVar23);
-        auVar35 = vmovhpd_avx(auVar36,*(undefined8 *)(pOVar26 + uVar9));
-        auVar35 = vpsllq_avx(auVar35,ZEXT416(4));
-        auVar35 = vpshufb_avx(auVar35,___xmm_0b0a0908030201000b0a090803020100);
-        auVar36 = vpmovsxdq_avx(auVar35);
-        auVar35 = vpaddq_avx(auVar37,auVar38._0_16_);
-        auVar38 = ZEXT1664(auVar35);
-        auVar37 = vpand_avx(auVar36,___xmm_000000007ffffff0000000007ffffff0);
-        auVar37 = vpaddq_avx(auVar37,auVar39._0_16_);
-        auVar39 = ZEXT1664(auVar37);
-        uVar23 = uVar18;
-      } while (uVar16 < (uVar17 & 0xfffffffc));
-      auVar35 = vpaddq_avx(auVar37,auVar35);
-      auVar37 = vpsrldq_avx(auVar35,8);
-      auVar35 = vpaddq_avx(auVar35,auVar37);
-      uVar23 = auVar35._0_8_;
+        auVar35._0_8_ = *(ulonglong *)(pOVar25 + uVar22);
+        auVar34 = vmovhpd_avx(auVar35,*(undefined8 *)(pOVar25 + uVar9));
+        auVar34 = vpsllq_avx(auVar34,ZEXT416(4));
+        auVar34 = vpshufb_avx(auVar34,___xmm_0b0a0908030201000b0a090803020100);
+        auVar35 = vpmovsxdq_avx(auVar34);
+        auVar34 = vpaddq_avx(auVar36,auVar37._0_16_);
+        auVar37 = ZEXT1664(auVar34);
+        auVar36 = vpand_avx(auVar35,___xmm_000000007ffffff0000000007ffffff0);
+        auVar36 = vpaddq_avx(auVar36,auVar38._0_16_);
+        auVar38 = ZEXT1664(auVar36);
+        uVar22 = uVar17;
+      } while (uVar15 < (uVar16 & 0xfffffffc));
+      auVar34 = vpaddq_avx(auVar36,auVar34);
+      auVar36 = vpsrldq_avx(auVar34,8);
+      auVar34 = vpaddq_avx(auVar34,auVar36);
+      uVar22 = auVar34._0_8_;
     }
-    uVar27 = (uint)uVar18;
-    if (uVar27 < uVar17) {
-      uVar28 = uVar19;
-      uVar29 = uVar19;
-      if (1 < uVar17 - uVar27) {
-        pOVar26 = (param_1->m_parserGlob).opcodeLookup;
-        uVar9 = ((uVar17 - uVar27) - 2 >> 1) + 1;
-        uVar30 = (ulonglong)uVar9;
-        uVar27 = uVar27 + uVar9 * 2;
-        lVar31 = uVar18 * 0x18;
+    uVar26 = (uint)uVar17;
+    if (uVar26 < uVar16) {
+      uVar27 = uVar18;
+      uVar28 = uVar18;
+      if (1 < uVar16 - uVar26) {
+        pOVar25 = (scrContext->m_parserGlob).opcodeLookup;
+        uVar9 = ((uVar16 - uVar26) - 2 >> 1) + 1;
+        uVar29 = (ulonglong)uVar9;
+        uVar26 = uVar26 + uVar9 * 2;
+        lVar30 = uVar17 * 0x18;
         do {
-          uVar28 = uVar28 + ((uint)(*(longlong *)(&pOVar26->field_0x0 + lVar31) << 4) & 0x7ffffff0);
-          uVar29 = uVar29 + ((uint)(*(longlong *)(&pOVar26[1].field_0x0 + lVar31) << 4) & 0x7ffffff0
+          uVar27 = uVar27 + ((uint)(*(longlong *)(&pOVar25->field_0x0 + lVar30) << 4) & 0x7ffffff0);
+          uVar28 = uVar28 + ((uint)(*(longlong *)(&pOVar25[1].field_0x0 + lVar30) << 4) & 0x7ffffff0
                             );
-          uVar30 = uVar30 - 1;
-          lVar31 = lVar31 + 0x30;
-        } while (uVar30 != 0);
+          uVar29 = uVar29 - 1;
+          lVar30 = lVar30 + 0x30;
+        } while (uVar29 != 0);
       }
-      if (uVar27 < uVar17) {
-        uVar23 = uVar23 + ((uint)(*(longlong *)((param_1->m_parserGlob).opcodeLookup + uVar27) << 4)
-                          & 0x7ffffff0);
+      if (uVar26 < uVar16) {
+        uVar22 = uVar22 + ((uint)(*(longlong *)((scrContext->m_parserGlob).opcodeLookup + uVar26) <<
+                                 4) & 0x7ffffff0);
       }
-      uVar23 = uVar23 + uVar29 + uVar28;
+      uVar22 = uVar22 + uVar28 + uVar27;
     }
     pvVar11 = Sys_GetValue(0);
-    fVar34 = (float)(longlong)uVar23;
-    if ((longlong)uVar23 < 0) {
-      fVar34 = fVar34 + 1.8446744e+19;
+    fVar33 = (float)(longlong)uVar22;
+    if ((longlong)uVar22 < 0) {
+      fVar33 = fVar33 + 1.8446744e+19;
     }
-    if (fVar34 * *(float *)((longlong)pvVar11 + 0x8b4c) < auVar40._0_4_) {
-      if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+    if (fVar33 * *(float *)((longlong)pvVar11 + 0x8b4c) < auVar39._0_4_) {
+      if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
         do {
-          uVar17 = (int)uVar19 + 1;
-          pOVar26 = (param_1->m_parserGlob).opcodeLookup + uVar19;
-          pOVar26->profileTimeQuantized = 0;
-          pOVar26->profileUsage = 0;
-          pOVar26->profileBuiltInTimeQuantized = 0;
-          uVar19 = (ulonglong)uVar17;
-        } while (uVar17 < (param_1->m_parserGlob).opcodeLookupLen);
+          uVar16 = (int)uVar18 + 1;
+          pOVar25 = (scrContext->m_parserGlob).opcodeLookup + uVar18;
+          pOVar25->profileTimeQuantized = 0;
+          pOVar25->profileUsage = 0;
+          pOVar25->profileBuiltInTimeQuantized = 0;
+          uVar18 = (ulonglong)uVar16;
+        } while (uVar16 < (scrContext->m_parserGlob).opcodeLookupLen);
       }
       return false;
     }
   }
-  iVar25 = 0;
-  uVar18 = uVar19;
-  uVar23 = uVar19;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+  iVar24 = 0;
+  uVar17 = uVar18;
+  uVar22 = uVar18;
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
     do {
-      pOVar26 = (param_1->m_parserGlob).opcodeLookup + uVar18;
-      if (pOVar26->profileUsage == 0) {
-        if (pOVar26->profileTimeQuantized != 0) {
+      pOVar25 = (scrContext->m_parserGlob).opcodeLookup + uVar17;
+      if (pOVar25->profileUsage == 0) {
+        if (pOVar25->profileTimeQuantized != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x100b,
                              ASSERT_TYPE_ASSERT,
@@ -20311,23 +20471,23 @@ bool __cdecl Scr_PrintProfileTimes(scrContext_t *param_1,float param_2)
         }
       }
       else {
-        uVar23 = (ulonglong)((int)uVar23 + 1);
+        uVar22 = (ulonglong)((int)uVar22 + 1);
       }
-      iVar25 = (int)uVar23;
-      uVar17 = (int)uVar18 + 1;
-      uVar18 = (ulonglong)uVar17;
-    } while (uVar17 < (param_1->m_parserGlob).opcodeLookupLen);
+      iVar24 = (int)uVar22;
+      uVar16 = (int)uVar17 + 1;
+      uVar17 = (ulonglong)uVar16;
+    } while (uVar16 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
-  SVar33.m_genericPos = (longlong)iVar25 * 0x18;
-  local_res8.m_genericPos = SVar33.m_genericPos;
-  pOVar12 = Mem_Virtual_Alloc(SVar33.m_genericPos,"Scr_PrintProfileTimes",TRACK_DEBUG);
-  uVar18 = 0;
-  pOVar26 = pOVar12;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
+  SVar32.m_genericPos = (longlong)iVar24 * 0x18;
+  local_res8.m_genericPos = SVar32.m_genericPos;
+  _First = Mem_Virtual_Alloc(SVar32.m_genericPos,"Scr_PrintProfileTimes",TRACK_DEBUG);
+  uVar17 = 0;
+  pOVar25 = _First;
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
     do {
-      pOVar14 = (param_1->m_parserGlob).opcodeLookup;
-      if ((pOVar14 + uVar18)->profileUsage == 0) {
-        if (pOVar14[uVar18].profileTimeQuantized != 0) {
+      pOVar13 = (scrContext->m_parserGlob).opcodeLookup;
+      if ((pOVar13 + uVar17)->profileUsage == 0) {
+        if (pOVar13[uVar17].profileTimeQuantized != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1018,
                              ASSERT_TYPE_ASSERT,
@@ -20335,101 +20495,101 @@ bool __cdecl Scr_PrintProfileTimes(scrContext_t *param_1,float param_2)
         }
       }
       else {
-        pOVar1 = pOVar14 + uVar18;
+        pOVar1 = pOVar13 + uVar17;
         iVar10 = pOVar1->codePosI;
         iVar4 = pOVar1->localVarsI;
-        *(undefined8 *)&pOVar26->field_0x0 = *(undefined8 *)&pOVar1->field_0x0;
-        pOVar26->codePosI = iVar10;
-        pOVar26->localVarsI = iVar4;
-        pOVar14 = pOVar14 + uVar18;
-        uVar5 = pOVar14->sourcePosCount;
-        uVar6 = pOVar14->cumulOffset;
-        pOVar26->sourcePosIndex = pOVar14->sourcePosIndex;
-        pOVar26->sourcePosCount = uVar5;
-        pOVar26->cumulOffset = uVar6;
-        uVar19 = (ulonglong)((int)uVar19 + 1);
-        pOVar26 = pOVar26 + 1;
-        pOVar14 = (param_1->m_parserGlob).opcodeLookup + uVar18;
-        pOVar14->profileTimeQuantized = 0;
-        pOVar14->profileUsage = 0;
-        pOVar14->profileBuiltInTimeQuantized = 0;
+        *(undefined8 *)&pOVar25->field_0x0 = *(undefined8 *)&pOVar1->field_0x0;
+        pOVar25->codePosI = iVar10;
+        pOVar25->localVarsI = iVar4;
+        pOVar13 = pOVar13 + uVar17;
+        uVar5 = pOVar13->sourcePosCount;
+        uVar6 = pOVar13->cumulOffset;
+        pOVar25->sourcePosIndex = pOVar13->sourcePosIndex;
+        pOVar25->sourcePosCount = uVar5;
+        pOVar25->cumulOffset = uVar6;
+        uVar18 = (ulonglong)((int)uVar18 + 1);
+        pOVar25 = pOVar25 + 1;
+        pOVar13 = (scrContext->m_parserGlob).opcodeLookup + uVar17;
+        pOVar13->profileTimeQuantized = 0;
+        pOVar13->profileUsage = 0;
+        pOVar13->profileBuiltInTimeQuantized = 0;
       }
-      iVar10 = (int)uVar19;
-      uVar17 = (int)uVar18 + 1;
-      uVar18 = (ulonglong)uVar17;
-      SVar33 = local_res8;
-    } while (uVar17 < (param_1->m_parserGlob).opcodeLookupLen);
+      iVar10 = (int)uVar18;
+      uVar16 = (int)uVar17 + 1;
+      uVar17 = (ulonglong)uVar16;
+      SVar32 = local_res8;
+    } while (uVar16 < (scrContext->m_parserGlob).opcodeLookupLen);
   }
-  lVar31 = (longlong)iVar25;
-  if (iVar10 != iVar25) {
+  lVar30 = (longlong)iVar24;
+  if (iVar10 != iVar24) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1020,
                        ASSERT_TYPE_ASSERT,"( profileIndex == profileCount )","%s");
   }
-  lVar20 = (longlong)SVar33.m_genericPos / 6 + ((longlong)SVar33.m_scriptPos >> 0x3f);
+  lVar19 = (longlong)SVar32.m_genericPos / 6 + ((longlong)SVar32.m_scriptPos >> 0x3f);
   std::_Sort_unchecked<OpcodeLookup_*,bool_(__cdecl*)(OpcodeLookup_const_&,OpcodeLookup_const_&)>
-            (pOVar12,(OpcodeLookup *)(SVar33.m_scriptPos + (longlong)pOVar12),
-             (lVar20 >> 2) - (lVar20 >> 0x3f),Scr_CompareProfileTimes);
+            (_First,(OpcodeLookup *)(SVar32.m_scriptPos + (longlong)_First),
+             (lVar19 >> 2) - (lVar19 >> 0x3f),Scr_CompareProfileTimes);
   Com_Printf(0x17,"\n");
-  pPVar13 = ScriptContext_GetProfileConst(param_1);
-  lVar32 = 0x80;
-  uVar17 = 0;
-  lVar20 = 0x80;
-  pacVar24 = pPVar13->profileScriptNames;
-  pacVar21 = pacVar24;
+  pPVar12 = ScriptContext_GetProfileConst(scrContext);
+  lVar31 = 0x80;
+  uVar16 = 0;
+  lVar19 = 0x80;
+  pacVar23 = pPVar12->profileScriptNames;
+  pacVar20 = pacVar23;
   do {
-    lVar15 = -1;
+    lVar14 = -1;
     do {
-      lVar15 = lVar15 + 1;
-    } while ((*pacVar21)[lVar15] != '\0');
-    uVar27 = (uint)lVar15;
-    if ((uint)lVar15 <= uVar17) {
-      uVar27 = uVar17;
+      lVar14 = lVar14 + 1;
+    } while ((*pacVar20)[lVar14] != '\0');
+    uVar26 = (uint)lVar14;
+    if ((uint)lVar14 <= uVar16) {
+      uVar26 = uVar16;
     }
-    uVar17 = uVar27;
-    pacVar21 = pacVar21 + 1;
-    lVar20 = lVar20 + -1;
-  } while (lVar20 != 0);
+    uVar16 = uVar26;
+    pacVar20 = pacVar20 + 1;
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
   do {
-    if ((*pacVar24)[0] != '\0') {
+    if ((*pacVar23)[0] != '\0') {
       Sys_GetValue(0);
       Com_Printf(0x17,"%-*s %6.2f\n");
     }
-    pacVar24 = pacVar24 + 1;
-    lVar32 = lVar32 + -1;
-  } while (lVar32 != 0);
+    pacVar23 = pacVar23 + 1;
+    lVar31 = lVar31 + -1;
+  } while (lVar31 != 0);
   Com_Printf(0x17,"\n");
-  pOVar26 = pOVar12;
-  if (0 < lVar31) {
+  pOVar25 = _First;
+  if (0 < lVar30) {
     do {
       Sys_GetValue(0);
       Sys_GetValue(0);
       Com_Printf(0x17,"time: %f, builtin: %f, usage: %d\n");
-      if (pOVar26->codePosI == 0) {
-        lVar20 = 0;
+      if (pOVar25->codePosI == 0) {
+        lVar19 = 0;
       }
       else {
-        lVar20 = (longlong)pOVar26->codePosI + param_1->m_parserBasePointer;
+        lVar19 = (longlong)pOVar25->codePosI + scrContext->m_parserBasePointer;
       }
-      local_res8 = (ScriptCodePos_u_0)ScriptCodePos::CreateScriptPos((char *)(lVar20 + 1));
+      local_res8 = (ScriptCodePos_u_0)ScriptCodePos::CreateScriptPos((char *)(lVar19 + 1));
       if (local_res8 == (char *)0x0) {
-        pcVar22 = "<frozen thread>\n";
+        pcVar21 = "<frozen thread>\n";
 LAB_141568167:
-        Com_PrintError(0x17,pcVar22);
+        Com_PrintError(0x17,pcVar21);
       }
       else {
         bVar7 = ScriptCodePos::IsEndPos((ScriptCodePos *)&local_res8);
         if (bVar7) {
 LAB_141568160:
-          pcVar22 = "<removed thread>\n";
+          pcVar21 = "<removed thread>\n";
           goto LAB_141568167;
         }
-        bVar7 = (param_1->m_varPub).developer;
+        bVar7 = (scrContext->m_varPub).developer;
         bVar8 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_res8);
-        SVar33 = local_res8;
+        SVar32 = local_res8;
         if (!bVar8) goto LAB_141568160;
         if (bVar7 == false) {
-          iVar10 = Scr_IsInOpcodeMemory(param_1,(char *)(local_res8.m_genericPos - 1));
+          iVar10 = Scr_IsInOpcodeMemory(scrContext,(char *)(local_res8.m_genericPos - 1));
           if (iVar10 == 0) {
             Com_PrintError(0x17,"%p\n\n");
           }
@@ -20438,30 +20598,30 @@ LAB_141568160:
           }
         }
         else {
-          pcVar22 = (param_1->m_varPub).programBuffer;
-          iVar10 = Scr_IsInOpcodeMemory(param_1,local_res8.m_scriptPos);
-          if ((pcVar22 == (char *)0x0) || (iVar10 == 0)) {
+          pcVar21 = (scrContext->m_varPub).programBuffer;
+          iVar10 = Scr_IsInOpcodeMemory(scrContext,local_res8.m_scriptPos);
+          if ((pcVar21 == (char *)0x0) || (iVar10 == 0)) {
             Com_PrintError(0x17,"%p\n\n");
           }
           else {
-            pcVar22 = (char *)(SVar33.m_genericPos - 1);
-            uVar17 = Scr_GetSourceBuffer(param_1,pcVar22);
-            pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
-            iVar10 = *(int *)&(param_1->m_parserPub).sourceBufferLookup[uVar17].codePos;
-            pOVar14 = Scr_GetPrevSourcePosOpcodeLookup(param_1,pcVar22);
-            pSVar3 = (param_1->m_parserPub).sourceBufferLookup;
-            Scr_PrintSourcePos(param_1,0x17,pSVar3[uVar17].buf,pSVar3[uVar17].sourceBuf,
-                               (uint)pSVar2[pOVar14->sourcePosIndex + 1] & 0xffffff,
-                               (int)SVar33.m_genericPos - iVar10,true);
+            pcVar21 = (char *)(SVar32.m_genericPos - 1);
+            uVar16 = Scr_GetSourceBuffer(scrContext,pcVar21);
+            pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
+            iVar10 = *(int *)&(scrContext->m_parserPub).sourceBufferLookup[uVar16].codePos;
+            pOVar13 = Scr_GetPrevSourcePosOpcodeLookup(scrContext,pcVar21);
+            pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
+            Scr_PrintSourcePos(scrContext,0x17,pSVar3[uVar16].buf,pSVar3[uVar16].sourceBuf,
+                               (uint)pSVar2[pOVar13->sourcePosIndex + 1] & 0xffffff,
+                               (int)SVar32.m_genericPos - iVar10,true);
           }
         }
       }
-      lVar31 = lVar31 + -1;
-      pOVar26 = pOVar26 + 1;
-    } while (lVar31 != 0);
+      lVar30 = lVar30 + -1;
+      pOVar25 = pOVar25 + 1;
+    } while (lVar30 != 0);
   }
   Com_Printf(0x17,"\n");
-  Mem_Virtual_Free(pOVar12);
+  Mem_Virtual_Free(_First);
   return true;
 }
 
@@ -20487,13 +20647,13 @@ void __cdecl Scr_PrintScriptCanonicalStringUsage(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_IgnoreDebugChecks(scrContext_t *param_1)
+void __cdecl Scr_IgnoreDebugChecks(scrContext_t *scrContext)
 
 {
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
     scrStringDebugGlob->ignoreChecks = 1;
   }
-  (param_1->m_varDebugPub).m_Inited = false;
+  (scrContext->m_varDebugPub).m_Inited = false;
   return;
 }
 
@@ -20509,7 +20669,7 @@ void __cdecl Scr_IgnoreDebugChecks(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CompileErrorWithSourceLine(scrContext_t *param_1,uint param_2,char *param_3)
+void __cdecl CompileErrorWithSourceLine(scrContext_t *scrContext,uint sourcePos,char *msg)
 
 {
   undefined1 auStack_868 [32];
@@ -20521,11 +20681,11 @@ void __cdecl CompileErrorWithSourceLine(scrContext_t *param_1,uint param_2,char 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_868;
-  Scr_GetLineNumInternal((param_1->m_parserPub).sourceBuf,param_2,&local_830,local_838);
+  Scr_GetLineNumInternal((scrContext->m_parserPub).sourceBuf,sourcePos,&local_830,local_838);
   Scr_CopyFormattedLine(local_828,local_830);
   local_848 = local_828;
   Com_sprintf(local_428,0x400,"%s -> %s");
-  CompileError(param_1,param_2,local_428);
+  CompileError(scrContext,sourcePos,local_428);
   return;
 }
 
@@ -20543,7 +20703,7 @@ void __cdecl CompileErrorWithSourceLine(scrContext_t *param_1,uint param_2,char 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CompileError(scrContext_t *param_1,uint param_2,char *param_3)
+void __cdecl CompileError(scrContext_t *scrContext,uint sourcePos,char *msg)
 
 {
   bool bVar1;
@@ -20557,35 +20717,35 @@ void __cdecl CompileError(scrContext_t *param_1,uint param_2,char *param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_878;
-  Com_vsprintf_truncate(local_828,0x400,0x400,param_3,local_res20);
-  bVar1 = (param_1->m_varPub).evaluate;
-  (param_1->m_compilePub).pauseBlock = (scr_block_t *)0x0;
+  Com_vsprintf_truncate(local_828,0x400,0x400,msg,local_res20);
+  bVar1 = (scrContext->m_varPub).evaluate;
+  (scrContext->m_compilePub).pauseBlock = (scr_block_t *)0x0;
   if (bVar1 == false) {
     if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
       scrStringDebugGlob->ignoreChecks = 1;
     }
-    (param_1->m_varDebugPub).m_Inited = false;
-    Scr_ShutdownAllocNode(param_1);
+    (scrContext->m_varDebugPub).m_Inited = false;
+    Scr_ShutdownAllocNode(scrContext);
     Com_PrintError(0x17,"\n");
     Com_PrintError(0x17,"******* script compile error *******\n");
-    if (((param_1->m_varPub).developer == false) ||
-       ((param_1->m_parserPub).sourceBuf == (char *)0x0)) {
+    if (((scrContext->m_varPub).developer == false) ||
+       ((scrContext->m_parserPub).sourceBuf == (char *)0x0)) {
       Com_PrintError(0x17,"%s\n");
       local_428[0] = '\0';
     }
     else {
       Com_PrintError(0x17,"%s: ");
-      Scr_PrintSourcePos(param_1,0x17,(param_1->m_parserPub).scriptExtFilename,
-                         (param_1->m_parserPub).sourceBuf,param_2,0,true);
-      Scr_GetLineNumInternal((param_1->m_parserPub).sourceBuf,param_2,&local_830,local_838);
+      Scr_PrintSourcePos(scrContext,0x17,(scrContext->m_parserPub).scriptExtFilename,
+                         (scrContext->m_parserPub).sourceBuf,sourcePos,0,true);
+      Scr_GetLineNumInternal((scrContext->m_parserPub).sourceBuf,sourcePos,&local_830,local_838);
       Scr_CopyFormattedLine(local_428,local_830);
     }
     Com_PrintError(0x17,"************************************\n");
     Com_Error_impl(ERR_SCRIPT_DROP,(ObfuscateErrorText)0x1440a1bc0);
   }
-  else if ((param_1->m_varPub).error_message == (char *)0x0) {
+  else if ((scrContext->m_varPub).error_message == (char *)0x0) {
     pcVar2 = va("%s");
-    (param_1->m_varPub).error_message = pcVar2;
+    (scrContext->m_varPub).error_message = pcVar2;
   }
   return;
 }
@@ -20602,7 +20762,7 @@ void __cdecl CompileError(scrContext_t *param_1,uint param_2,char *param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CompileError2_WithSourceLine(scrContext_t *param_1,char *param_2,char *param_3)
+void __cdecl CompileError2_WithSourceLine(scrContext_t *scrContext,char *codePos,char *msg)
 
 {
   undefined1 auStack_858 [32];
@@ -20612,10 +20772,10 @@ void __cdecl CompileError2_WithSourceLine(scrContext_t *param_1,char *param_2,ch
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_858;
-  Scr_GetTextSourcePos(param_1,(param_1->m_parserPub).sourceBuf,param_2,local_828);
+  Scr_GetTextSourcePos(scrContext,(scrContext->m_parserPub).sourceBuf,codePos,local_828);
   local_838 = local_828;
   Com_sprintf(local_428,0x400,"%s -> %s");
-  CompileError2(param_1,param_2,local_428);
+  CompileError2(scrContext,codePos,local_428);
   return;
 }
 
@@ -20633,11 +20793,11 @@ void __cdecl CompileError2_WithSourceLine(scrContext_t *param_1,char *param_2,ch
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CompileError2(scrContext_t *param_1,char *param_2,char *param_3)
+void __cdecl CompileError2(scrContext_t *scrContext,char *codePos,char *msg)
 
 {
   int iVar1;
-  ScriptCodePos SVar2;
+  ScriptCodePos codePos_00;
   char local_res20 [8];
   undefined1 auStackY_868 [32];
   char local_828 [1024];
@@ -20645,13 +20805,13 @@ void __cdecl CompileError2(scrContext_t *param_1,char *param_2,char *param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_868;
-  Com_vsprintf_truncate(local_828,0x400,0x400,param_3,local_res20);
-  if ((param_1->m_varPub).evaluate != false) {
+  Com_vsprintf_truncate(local_828,0x400,0x400,msg,local_res20);
+  if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1108,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
   }
-  iVar1 = Scr_IsInOpcodeMemory(param_1,param_2);
+  iVar1 = Scr_IsInOpcodeMemory(scrContext,codePos);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x1109,
@@ -20660,14 +20820,14 @@ void __cdecl CompileError2(scrContext_t *param_1,char *param_2,char *param_3)
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
     scrStringDebugGlob->ignoreChecks = 1;
   }
-  (param_1->m_varDebugPub).m_Inited = false;
+  (scrContext->m_varDebugPub).m_Inited = false;
   Com_PrintError(0x17,"\n");
   Com_PrintError(0x17,"******* script compile error *******\n");
   Com_PrintError(0x17,"%s: ");
-  SVar2 = ScriptCodePos::CreateScriptPos(param_2);
-  Scr_PrintPrevCodePos(param_1,0x17,SVar2,0,true);
+  codePos_00 = ScriptCodePos::CreateScriptPos(codePos);
+  Scr_PrintPrevCodePos(scrContext,0x17,codePos_00,0,true);
   Com_PrintError(0x17,"************************************\n");
-  Scr_GetTextSourcePos(param_1,(param_1->m_parserPub).sourceBuf,param_2,local_428);
+  Scr_GetTextSourcePos(scrContext,(scrContext->m_parserPub).sourceBuf,codePos,local_428);
   Com_Error_impl(ERR_SCRIPT_DROP,(ObfuscateErrorText)0x1440a1bc0);
   return;
 }
@@ -20676,10 +20836,10 @@ void __cdecl CompileError2(scrContext_t *param_1,char *param_2,char *param_3)
 // 14156BD80  Scr_SetLoadedImpureScript  (script/scr_parser.cpp:4399)
 // global g_loadedImpureScript 14e413554 HighGlobal bool (1)
 
-void __cdecl Scr_SetLoadedImpureScript(bool param_1)
+void __cdecl Scr_SetLoadedImpureScript(bool loadedImpureScript)
 
 {
-  g_loadedImpureScript = param_1;
+  g_loadedImpureScript = loadedImpureScript;
   return;
 }
 
@@ -20703,15 +20863,15 @@ bool __cdecl Scr_LoadedImpureScript(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-SourceBufferInfo * __cdecl Scr_GetSourceBufferLookup(scrContext_t *param_1)
+SourceBufferInfo * __cdecl Scr_GetSourceBufferLookup(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
+  if ((scrContext->m_parserPub).sourceBufferLookup == (SourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parser.cpp",0x113f,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_parserPub.sourceBufferLookup)","%s");
   }
-  return (param_1->m_parserPub).sourceBufferLookup;
+  return (scrContext->m_parserPub).sourceBufferLookup;
 }
 
 

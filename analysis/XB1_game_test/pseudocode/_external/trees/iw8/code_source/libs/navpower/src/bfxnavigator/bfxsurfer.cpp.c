@@ -3,7 +3,7 @@
 // 142AD8F40  Surfer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxsurfer.cpp:20)
 // global MEM_BFXNAVIGATOR 1564a538c HighGlobal bfxMemTag (4)
 
-Surfer * __thiscall bfx::Surfer::Surfer(Surfer *this,Surfer *param_1)
+Surfer * __thiscall bfx::Surfer::Surfer(Surfer *this,Surfer *rhs)
 
 {
   AreaProxy *pAVar1;
@@ -16,21 +16,21 @@ Surfer * __thiscall bfx::Surfer::Surfer(Surfer *this,Surfer *param_1)
   Vec3 local_18;
   
   this->_padding_ = (longlong)vftable;
-  fVar2 = (param_1->m_pos).m_y;
-  (this->m_pos).m_x = (param_1->m_pos).m_x;
+  fVar2 = (rhs->m_pos).m_y;
+  (this->m_pos).m_x = (rhs->m_pos).m_x;
   (this->m_pos).m_y = fVar2;
-  (this->m_pos).m_z = (param_1->m_pos).m_z;
-  pAVar1 = (param_1->m_area).m_pProxy;
+  (this->m_pos).m_z = (rhs->m_pos).m_z;
+  pAVar1 = (rhs->m_area).m_pProxy;
   (this->m_area).m_pProxy = pAVar1;
   if (pAVar1 != (AreaProxy *)0x0) {
     pAVar1->m_refCount = pAVar1->m_refCount + 1;
   }
-  iVar3 = (param_1->m_edgeCursor).m_i;
-  uVar4 = *(undefined4 *)&(param_1->m_edgeCursor).field_0xc;
-  (this->m_edgeCursor).m_pArea = (param_1->m_edgeCursor).m_pArea;
+  iVar3 = (rhs->m_edgeCursor).m_i;
+  uVar4 = *(undefined4 *)&(rhs->m_edgeCursor).field_0xc;
+  (this->m_edgeCursor).m_pArea = (rhs->m_edgeCursor).m_pArea;
   (this->m_edgeCursor).m_i = iVar3;
   *(undefined4 *)&(this->m_edgeCursor).field_0xc = uVar4;
-  this->m_state = param_1->m_state;
+  this->m_state = rhs->m_state;
   bVar5 = MEM_BFXNAVIGATOR;
   this_00 = (Area *)0x0;
   (this->m_areasTraversed).m_data = (Area **)0x0;
@@ -59,7 +59,7 @@ Surfer * __thiscall bfx::Surfer::Surfer(Surfer *this,Surfer *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Surfer::UpdateArea(Surfer *this,Area *param_1,Vec3 *param_2)
+void __thiscall bfx::Surfer::UpdateArea(Surfer *this,Area *pNewArea,Vec3 *edgeVec)
 
 {
   int *piVar1;
@@ -72,12 +72,12 @@ void __thiscall bfx::Surfer::UpdateArea(Surfer *this,Area *param_1,Vec3 *param_2
   float fVar7;
   float fVar8;
   float fVar9;
-  Handle<bfx::Area> *pHVar10;
-  Vec3 *pVVar11;
-  longlong lVar12;
-  Area *pAVar13;
-  longlong lVar14;
-  float fVar15;
+  Handle<bfx::Area> *rhs;
+  Vec3 *pVVar10;
+  longlong lVar11;
+  Area *pAVar12;
+  longlong lVar13;
+  float fVar14;
   Handle<bfx::Area> local_res8;
   undefined8 local_a8;
   float local_a0;
@@ -86,16 +86,16 @@ void __thiscall bfx::Surfer::UpdateArea(Surfer *this,Area *param_1,Vec3 *param_2
   
   pAVar5 = (this->m_area).m_pProxy;
   if (pAVar5 == (AreaProxy *)0x0) {
-    pAVar13 = (Area *)0x0;
+    pAVar12 = (Area *)0x0;
   }
   else {
-    pAVar13 = pAVar5->m_pArea;
+    pAVar12 = pAVar5->m_pArea;
   }
   local_a8._0_4_ = (this->m_pos).m_x;
   local_a8._4_4_ = (this->m_pos).m_y;
   local_a0 = (this->m_pos).m_z;
-  pHVar10 = Handle<bfx::Area>::Handle<bfx::Area>(&local_res8,param_1);
-  Handle<bfx::Area>::operator=(&this->m_area,pHVar10);
+  rhs = Handle<bfx::Area>::Handle<bfx::Area>(&local_res8,pNewArea);
+  Handle<bfx::Area>::operator=(&this->m_area,rhs);
   if (local_res8.m_pProxy != (AreaProxy *)0x0) {
     piVar1 = &(local_res8.m_pProxy)->m_refCount;
     *piVar1 = *piVar1 + -1;
@@ -113,59 +113,59 @@ void __thiscall bfx::Surfer::UpdateArea(Surfer *this,Area *param_1,Vec3 *param_2
       }
     }
   }
-  if (param_1 != (Area *)0x0) {
-    pVVar11 = Area::CalcNormal(param_1,&local_98);
-    (this->m_areaNormal).m_x = pVVar11->m_x;
-    (this->m_areaNormal).m_y = pVVar11->m_y;
-    (this->m_areaNormal).m_z = pVVar11->m_z;
+  if (pNewArea != (Area *)0x0) {
+    pVVar10 = Area::CalcNormal(pNewArea,&local_98);
+    (this->m_areaNormal).m_x = pVVar10->m_x;
+    (this->m_areaNormal).m_y = pVVar10->m_y;
+    (this->m_areaNormal).m_z = pVVar10->m_z;
   }
   EdgeCursor::GetSibling(&this->m_edgeCursor,local_88);
-  lVar14 = (longlong)local_88[0].m_i;
-  lVar12 = (longlong)
+  lVar13 = (longlong)local_88[0].m_i;
+  lVar11 = (longlong)
            ((local_88[0].m_i + 1) % (int)(((local_88[0].m_pArea)->m_flags).m_flags1 & 0x7f));
-  fVar2 = *(float *)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar14 * 4].m_data;
-  fVar3 = *(float *)((longlong)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar14 * 4].m_data + 4);
-  fVar4 = *(float *)(&local_88[0].m_pArea[1].m_pFirstLink + lVar14 * 4);
-  fVar7 = *(float *)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar12 * 4].m_data - fVar2;
-  fVar8 = *(float *)((longlong)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar12 * 4].m_data + 4) -
+  fVar2 = *(float *)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar13 * 4].m_data;
+  fVar3 = *(float *)((longlong)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar13 * 4].m_data + 4);
+  fVar4 = *(float *)(&local_88[0].m_pArea[1].m_pFirstLink + lVar13 * 4);
+  fVar7 = *(float *)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar11 * 4].m_data - fVar2;
+  fVar8 = *(float *)((longlong)&(&local_88[0].m_pArea[1].m_dynAreaData)[lVar11 * 4].m_data + 4) -
           fVar3;
-  fVar9 = *(float *)(&local_88[0].m_pArea[1].m_pFirstLink + lVar12 * 4) - fVar4;
+  fVar9 = *(float *)(&local_88[0].m_pArea[1].m_pFirstLink + lVar11 * 4) - fVar4;
   auVar6 = vmaxss_avx(ZEXT416((uint)((((this->m_pos).m_y - fVar3) * fVar8 +
                                       ((this->m_pos).m_x - fVar2) * fVar7 +
                                      ((this->m_pos).m_z - fVar4) * fVar9) /
                                     (fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9 + 1.0842022e-19))
                              ),ZEXT816(0));
   auVar6 = vminss_avx(auVar6,ZEXT416(0x3f800000));
-  fVar15 = auVar6._0_4_;
-  fVar2 = fVar15 * fVar7 + fVar2;
+  fVar14 = auVar6._0_4_;
+  fVar2 = fVar14 * fVar7 + fVar2;
   (this->m_pos).m_x = fVar2;
-  fVar4 = fVar9 * fVar15 + fVar4;
+  fVar4 = fVar9 * fVar14 + fVar4;
   (this->m_pos).m_z = fVar4;
-  fVar3 = fVar8 * fVar15 + fVar3;
+  fVar3 = fVar8 * fVar14 + fVar3;
   (this->m_pos).m_y = fVar3;
-  fVar7 = (fVar3 - (param_1->m_pos).m_y) * (this->m_areaNormal).m_y +
-          (fVar2 - (param_1->m_pos).m_x) * (this->m_areaNormal).m_x +
-          (fVar4 - (param_1->m_pos).m_z) * (this->m_areaNormal).m_z;
+  fVar7 = (fVar3 - (pNewArea->m_pos).m_y) * (this->m_areaNormal).m_y +
+          (fVar2 - (pNewArea->m_pos).m_x) * (this->m_areaNormal).m_x +
+          (fVar4 - (pNewArea->m_pos).m_z) * (this->m_areaNormal).m_z;
   (this->m_pos).m_x = fVar2 - fVar7 * (this->m_areaNormal).m_x;
   (this->m_pos).m_y = fVar3 - fVar7 * (this->m_areaNormal).m_y;
   (this->m_pos).m_z = fVar4 - fVar7 * (this->m_areaNormal).m_z;
-  (**(code **)(this->_padding_ + 0x10))(this,&local_a8,pAVar13,&this->m_pos,param_1,param_2);
+  (**(code **)(this->_padding_ + 0x10))(this,&local_a8,pAVar12,&this->m_pos,pNewArea,edgeVec);
   return;
 }
 
 
 // 142AD9360  GetAreaNormal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxsurfer.cpp:49)
 
-bool __thiscall bfx::Surfer::GetAreaNormal(Surfer *this,Vec3 *param_1)
+bool __thiscall bfx::Surfer::GetAreaNormal(Surfer *this,Vec3 *normalOut)
 
 {
   AreaProxy *pAVar1;
   
   pAVar1 = (this->m_area).m_pProxy;
   if ((pAVar1 != (AreaProxy *)0x0) && (pAVar1->m_pArea != (Area *)0x0)) {
-    param_1->m_x = (this->m_areaNormal).m_x;
-    param_1->m_y = (this->m_areaNormal).m_y;
-    param_1->m_z = (this->m_areaNormal).m_z;
+    normalOut->m_x = (this->m_areaNormal).m_x;
+    normalOut->m_y = (this->m_areaNormal).m_y;
+    normalOut->m_z = (this->m_areaNormal).m_z;
     return true;
   }
   return false;
@@ -259,37 +259,37 @@ Vec3 * __thiscall bfx::Surfer::CalcEdgeNormal(Surfer *this,Vec3 *__return_storag
 
 float __thiscall
 bfx::Surfer::MoveOnce
-          (Surfer *this,Vec3 *param_1,float param_2,Array<bfx::Area_*> *param_3,
-          Array<bfx::Edge_*> *param_4)
+          (Surfer *this,Vec3 *vel,float time,Array<bfx::Area_*> *areasTraversed,
+          Array<bfx::Edge_*> *edgesTraversed)
 
 {
   EdgeCursor *this_00;
   AreaProxy *pAVar1;
   Area *pAVar2;
-  Area *pAVar3;
-  undefined8 uVar4;
-  bool bVar5;
-  char cVar6;
-  Area *pAVar7;
-  longlong lVar8;
-  longlong lVar9;
-  Area **ppAVar10;
-  Vec3 *pVVar11;
-  Edge **ppEVar12;
+  Area *pNewArea;
+  undefined8 uVar3;
+  bool bVar4;
+  char cVar5;
+  Area *pArea;
+  longlong lVar6;
+  longlong lVar7;
+  Area **ppAVar8;
+  Vec3 *pVVar9;
+  Edge **ppEVar10;
+  int iVar11;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  int iVar15;
-  Area **ppAVar16;
-  Edge **ppEVar17;
-  Area *pAVar18;
-  Area *pAVar19;
+  Area **ppAVar14;
+  Edge **ppEVar15;
+  Area *pAVar16;
+  Area *pAVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
-  float fVar26;
   Vec3 local_148;
   Vec3 local_138;
   Vec3 local_128;
@@ -298,39 +298,39 @@ bfx::Surfer::MoveOnce
   Vec3 local_f8;
   EdgeCursor local_e8 [11];
   
-  local_118.m_x = param_1->m_x;
-  local_118.m_z = param_1->m_z;
-  pAVar18 = (Area *)0x0;
-  local_118.m_y = param_1->m_y;
+  local_118.m_x = vel->m_x;
+  local_118.m_z = vel->m_z;
+  pAVar16 = (Area *)0x0;
+  local_118.m_y = vel->m_y;
   pAVar1 = (this->m_area).m_pProxy;
-  fVar24 = SQRT(local_118.m_x * local_118.m_x + local_118.m_y * local_118.m_y +
+  fVar22 = SQRT(local_118.m_x * local_118.m_x + local_118.m_y * local_118.m_y +
                 local_118.m_z * local_118.m_z);
-  local_118.m_x = local_118.m_x * param_2;
-  local_118.m_y = local_118.m_y * param_2;
-  local_118.m_z = local_118.m_z * param_2;
-  fVar20 = fVar24 * param_2;
-  pAVar7 = pAVar18;
+  local_118.m_x = local_118.m_x * time;
+  local_118.m_y = local_118.m_y * time;
+  local_118.m_z = local_118.m_z * time;
+  fVar18 = fVar22 * time;
+  pArea = pAVar16;
   if (pAVar1 != (AreaProxy *)0x0) {
-    pAVar7 = pAVar1->m_pArea;
+    pArea = pAVar1->m_pArea;
   }
   this_00 = &this->m_edgeCursor;
   if (this->m_state != ON_AREA) {
     pAVar2 = this_00->m_pArea;
-    iVar13 = (this->m_edgeCursor).m_i;
-    lVar9 = (longlong)iVar13;
-    local_148.m_z = *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4);
-    fVar25 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data;
-    local_148.m_y = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
-    lVar8 = (longlong)((iVar13 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
-    fVar26 = 0.0;
-    fVar21 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data;
-    local_138.m_y = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4);
-    local_138.m_z = *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4);
+    iVar11 = (this->m_edgeCursor).m_i;
+    lVar7 = (longlong)iVar11;
+    local_148.m_z = *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4);
+    fVar23 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data;
+    local_148.m_y = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4);
+    lVar6 = (longlong)((iVar11 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+    fVar24 = 0.0;
+    fVar19 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data;
+    local_138.m_y = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4);
+    local_138.m_z = *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4);
     local_128.m_y = local_138.m_y - local_148.m_y;
     local_128.m_z = local_138.m_z - local_148.m_z;
-    fVar20 = fVar21 - fVar25;
+    fVar18 = fVar19 - fVar23;
     local_128.m_x =
-         SQRT(local_128.m_y * local_128.m_y + fVar20 * fVar20 + local_128.m_z * local_128.m_z);
+         SQRT(local_128.m_y * local_128.m_y + fVar18 * fVar18 + local_128.m_z * local_128.m_z);
     if (local_128.m_x < 1.0842022e-19) {
       local_128.m_x = 0.0;
     }
@@ -339,556 +339,552 @@ bfx::Surfer::MoveOnce
     }
     local_128.m_z = local_128.m_x * local_128.m_z;
     local_128.m_y = local_128.m_x * local_128.m_y;
-    local_128.m_x = local_128.m_x * fVar20;
+    local_128.m_x = local_128.m_x * fVar18;
     local_108.m_x =
          local_128.m_y * (this->m_areaNormal).m_z - local_128.m_z * (this->m_areaNormal).m_y;
     local_108.m_y =
          local_128.m_z * (this->m_areaNormal).m_x - local_128.m_x * (this->m_areaNormal).m_z;
     local_108.m_z =
          local_128.m_x * (this->m_areaNormal).m_y - local_128.m_y * (this->m_areaNormal).m_x;
-    fVar20 = SQRT(local_108.m_y * local_108.m_y + local_108.m_x * local_108.m_x +
+    fVar18 = SQRT(local_108.m_y * local_108.m_y + local_108.m_x * local_108.m_x +
                   local_108.m_z * local_108.m_z);
-    if (fVar20 < 1.0842022e-19) {
-      fVar20 = 0.0;
+    if (fVar18 < 1.0842022e-19) {
+      fVar18 = 0.0;
     }
     else {
-      fVar20 = 1.0 / fVar20;
+      fVar18 = 1.0 / fVar18;
     }
-    local_108.m_x = local_108.m_x * fVar20;
-    local_108.m_y = local_108.m_y * fVar20;
-    local_108.m_z = local_108.m_z * fVar20;
+    local_108.m_x = local_108.m_x * fVar18;
+    local_108.m_y = local_108.m_y * fVar18;
+    local_108.m_z = local_108.m_z * fVar18;
     if (local_108.m_y * local_118.m_y + local_108.m_x * local_118.m_x +
-        local_108.m_z * local_118.m_z < fVar24 * -0.0001) {
+        local_108.m_z * local_118.m_z < fVar22 * -0.0001) {
 LAB_142ad9de8:
       this->m_state = ON_AREA;
-      return param_2;
+      return time;
     }
-    pAVar2 = (Area *)(&pAVar2[1].m_pProxy)[lVar9 * 4];
-    local_138.m_x = fVar21;
-    local_148.m_x = fVar25;
+    pAVar2 = (Area *)(&pAVar2[1].m_pProxy)[lVar7 * 4];
+    local_138.m_x = fVar19;
+    local_148.m_x = fVar23;
     if (pAVar2 != (Area *)0x0) {
-      ppAVar10 = param_3->m_data;
-      ppAVar16 = ppAVar10 + param_3->m_size;
-      for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-        if (*ppAVar10 == pAVar2) goto LAB_142ad9e5f;
+      ppAVar8 = areasTraversed->m_data;
+      ppAVar14 = ppAVar8 + areasTraversed->m_size;
+      for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+        if (*ppAVar8 == pAVar2) goto LAB_142ad9e5f;
       }
-      cVar6 = (**(code **)(this->_padding_ + 8))(this,pAVar2);
-      if (cVar6 != '\0') {
-        pVVar11 = RotateVecIntoNewArea
-                            (&local_138,param_1,&local_128,pAVar7,pAVar2,
-                             this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
-                             &this->m_upVec);
-        param_1->m_x = pVVar11->m_x;
-        param_1->m_y = pVVar11->m_y;
-        param_1->m_z = pVVar11->m_z;
+      cVar5 = (**(code **)(this->_padding_ + 8))(this,pAVar2);
+      if (cVar5 != '\0') {
+        pVVar9 = RotateVecIntoNewArea
+                           (&local_138,vel,&local_128,pArea,pAVar2,this->m_alwaysVerticalOnAutoGen,
+                            this->m_surfaceOrientThresholdDeg,&this->m_upVec);
+        vel->m_x = pVVar9->m_x;
+        vel->m_y = pVVar9->m_y;
+        vel->m_z = pVVar9->m_z;
         UpdateArea(this,pAVar2,&local_128);
-        ppAVar10 = param_3->m_data;
-        ppAVar16 = ppAVar10 + param_3->m_size;
-        for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-          if (*ppAVar10 == pAVar2) goto LAB_142ad9de8;
+        ppAVar8 = areasTraversed->m_data;
+        ppAVar14 = ppAVar8 + areasTraversed->m_size;
+        for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+          if (*ppAVar8 == pAVar2) goto LAB_142ad9de8;
         }
-        iVar13 = param_3->m_cap;
-        if (iVar13 == param_3->m_size) {
-          if (iVar13 == 0) {
-            iVar13 = 1;
+        iVar11 = areasTraversed->m_cap;
+        if (iVar11 == areasTraversed->m_size) {
+          if (iVar11 == 0) {
+            iVar11 = 1;
           }
           else {
-            iVar13 = iVar13 * 2;
+            iVar11 = iVar11 * 2;
           }
-          Array<bfx::Area_*>::expand_cap(param_3,iVar13);
-          ppAVar16 = param_3->m_data + param_3->m_size;
+          Array<bfx::Area_*>::expand_cap(areasTraversed,iVar11);
+          ppAVar14 = areasTraversed->m_data + areasTraversed->m_size;
         }
-        if (ppAVar16 != (Area **)0x0) {
-          *ppAVar16 = pAVar2;
+        if (ppAVar14 != (Area **)0x0) {
+          *ppAVar14 = pAVar2;
         }
-        param_3->m_size = param_3->m_size + 1;
+        areasTraversed->m_size = areasTraversed->m_size + 1;
         goto LAB_142ad9de8;
       }
     }
 LAB_142ad9e5f:
     (**(code **)(this->_padding_ + 0x18))(this,&local_108);
-    fVar20 = local_128.m_x * param_1->m_x + local_128.m_y * param_1->m_y +
-             local_128.m_z * param_1->m_z;
-    fVar23 = fVar20 * local_128.m_x;
-    fVar22 = fVar20 * local_128.m_y;
-    fVar20 = fVar20 * local_128.m_z;
-    fVar24 = local_128.m_x * local_118.m_x + local_128.m_y * local_118.m_y +
+    fVar18 = local_128.m_x * vel->m_x + local_128.m_y * vel->m_y + local_128.m_z * vel->m_z;
+    fVar21 = fVar18 * local_128.m_x;
+    fVar20 = fVar18 * local_128.m_y;
+    fVar18 = fVar18 * local_128.m_z;
+    fVar22 = local_128.m_x * local_118.m_x + local_128.m_y * local_118.m_y +
              local_128.m_z * local_118.m_z;
-    param_1->m_y = fVar22;
-    param_1->m_x = fVar23;
-    param_1->m_z = fVar20;
-    if ((SQRT(fVar22 * fVar22 + fVar23 * fVar23 + fVar20 * fVar20) < 1e-10) ||
-       (ABS(fVar24) < 1.0842022e-19)) {
-      param_1->m_x = ZERO_VEC.m_x;
-      param_1->m_y = ZERO_VEC.m_y;
-      param_1->m_z = ZERO_VEC.m_z;
-      return fVar26;
+    vel->m_y = fVar20;
+    vel->m_x = fVar21;
+    vel->m_z = fVar18;
+    if ((SQRT(fVar20 * fVar20 + fVar21 * fVar21 + fVar18 * fVar18) < 1e-10) ||
+       (ABS(fVar22) < 1.0842022e-19)) {
+      vel->m_x = ZERO_VEC.m_x;
+      vel->m_y = ZERO_VEC.m_y;
+      vel->m_z = ZERO_VEC.m_z;
+      return fVar24;
     }
-    fVar20 = (this->m_pos).m_x;
-    fVar23 = (this->m_pos).m_y;
-    fVar22 = (this->m_pos).m_z;
-    if (fVar24 <= fVar26) {
-      fVar21 = (local_148.m_y - fVar23) * local_128.m_y + (fVar25 - fVar20) * local_128.m_x +
-               (local_148.m_z - fVar22) * local_128.m_z;
-      if ((fVar21 < fVar24) && (fVar21 < fVar26)) {
-        (this->m_pos).m_x = local_128.m_x * fVar24 + fVar20;
-        (this->m_pos).m_y = local_128.m_y * fVar24 + fVar23;
-        (this->m_pos).m_z = local_128.m_z * fVar24 + fVar22;
-        return fVar26;
+    fVar18 = (this->m_pos).m_x;
+    fVar21 = (this->m_pos).m_y;
+    fVar20 = (this->m_pos).m_z;
+    if (fVar22 <= fVar24) {
+      fVar19 = (local_148.m_y - fVar21) * local_128.m_y + (fVar23 - fVar18) * local_128.m_x +
+               (local_148.m_z - fVar20) * local_128.m_z;
+      if ((fVar19 < fVar22) && (fVar19 < fVar24)) {
+        (this->m_pos).m_x = local_128.m_x * fVar22 + fVar18;
+        (this->m_pos).m_y = local_128.m_y * fVar22 + fVar21;
+        (this->m_pos).m_z = local_128.m_z * fVar22 + fVar20;
+        return fVar24;
       }
-      (this->m_pos).m_x = fVar25;
+      (this->m_pos).m_x = fVar23;
       (this->m_pos).m_y = local_148.m_y;
       (this->m_pos).m_z = local_148.m_z;
-      iVar13 = (this->m_edgeCursor).m_i + -1;
-      (this->m_edgeCursor).m_i = iVar13;
-      if (iVar13 < 0) {
-        iVar13 = ((this_00->m_pArea->m_flags).m_flags1 & 0x7f) - 1;
-        (this->m_edgeCursor).m_i = iVar13;
+      iVar11 = (this->m_edgeCursor).m_i + -1;
+      (this->m_edgeCursor).m_i = iVar11;
+      if (iVar11 < 0) {
+        iVar11 = ((this_00->m_pArea->m_flags).m_flags1 & 0x7f) - 1;
+        (this->m_edgeCursor).m_i = iVar11;
       }
-      local_148._0_8_ = (&this_00->m_pArea[1].m_pProxy)[(longlong)iVar13 * 4];
+      local_148._0_8_ = (&this_00->m_pArea[1].m_pProxy)[(longlong)iVar11 * 4];
       if ((Area *)local_148._0_8_ != (Area *)0x0) {
-        ppAVar10 = param_3->m_data;
-        ppAVar16 = ppAVar10 + param_3->m_size;
-        for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-          if (*ppAVar10 == (Area *)local_148._0_8_) goto LAB_142ada4b9;
+        ppAVar8 = areasTraversed->m_data;
+        ppAVar14 = ppAVar8 + areasTraversed->m_size;
+        for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+          if (*ppAVar8 == (Area *)local_148._0_8_) goto LAB_142ada4b9;
         }
-        cVar6 = (**(code **)(this->_padding_ + 8))(this);
-        if (cVar6 != '\0') {
-          bVar5 = true;
+        cVar5 = (**(code **)(this->_padding_ + 8))(this);
+        if (cVar5 != '\0') {
+          bVar4 = true;
           goto LAB_142ada489;
         }
       }
 LAB_142ada4b9:
       pAVar2 = this_00->m_pArea;
-      iVar13 = (this->m_edgeCursor).m_i;
-      lVar9 = (longlong)iVar13;
-      bVar5 = false;
-      iVar13 = iVar13 + 1;
-      lVar8 = (longlong)(iVar13 % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
-      fVar20 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data -
-               *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data;
-      fVar25 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4) -
-               *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
-      fVar23 = *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4) -
-               *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4);
-      if (fVar25 * local_128.m_y + fVar20 * local_128.m_x + fVar23 * local_128.m_z < fVar26) {
-        (this->m_edgeCursor).m_i = iVar13;
-        if ((int)((pAVar2->m_flags).m_flags1 & 0x7f) <= iVar13) {
-          iVar13 = 0;
+      iVar11 = (this->m_edgeCursor).m_i;
+      lVar7 = (longlong)iVar11;
+      bVar4 = false;
+      iVar11 = iVar11 + 1;
+      lVar6 = (longlong)(iVar11 % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+      fVar18 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data -
+               *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data;
+      fVar23 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4) -
+               *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4);
+      fVar21 = *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4) -
+               *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4);
+      if (fVar23 * local_128.m_y + fVar18 * local_128.m_x + fVar21 * local_128.m_z < fVar24) {
+        (this->m_edgeCursor).m_i = iVar11;
+        if ((int)((pAVar2->m_flags).m_flags1 & 0x7f) <= iVar11) {
+          iVar11 = 0;
         }
-        (this->m_edgeCursor).m_i = iVar13;
-        param_1->m_x = 0.0;
-        param_1->m_y = 0.0;
-        param_1->m_z = 0.0;
-        local_138.m_z = -fVar23;
-        local_138.m_y = -fVar25;
-        local_138.m_x = -fVar20;
+        (this->m_edgeCursor).m_i = iVar11;
+        vel->m_x = 0.0;
+        vel->m_y = 0.0;
+        vel->m_z = 0.0;
+        local_138.m_z = -fVar21;
+        local_138.m_y = -fVar23;
+        local_138.m_x = -fVar18;
         (**(code **)(this->_padding_ + 0x20))(this,&local_128,&local_138);
-        return fVar26;
+        return fVar24;
       }
 LAB_142ada489:
-      local_138._0_8_ = pAVar18;
+      local_138._0_8_ = pAVar16;
       if (this_00->m_pArea != (Area *)0x0) {
         local_138._0_8_ =
              (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
       }
-      iVar13 = 1;
-      ppEVar12 = param_4->m_data;
-      ppEVar17 = ppEVar12 + param_4->m_size;
-      for (; ppEVar12 != ppEVar17; ppEVar12 = ppEVar12 + 1) {
-        if ((Area *)*ppEVar12 == (Area *)local_138._0_8_) goto LAB_142ada610;
+      iVar11 = 1;
+      ppEVar10 = edgesTraversed->m_data;
+      ppEVar15 = ppEVar10 + edgesTraversed->m_size;
+      for (; ppEVar10 != ppEVar15; ppEVar10 = ppEVar10 + 1) {
+        if ((Area *)*ppEVar10 == (Area *)local_138._0_8_) goto LAB_142ada610;
       }
-      iVar14 = param_4->m_cap;
-      if (iVar14 == param_4->m_size) {
-        iVar15 = iVar14 * 2;
-        if (iVar14 == 0) {
-          iVar15 = 1;
+      iVar12 = edgesTraversed->m_cap;
+      if (iVar12 == edgesTraversed->m_size) {
+        iVar13 = iVar12 * 2;
+        if (iVar12 == 0) {
+          iVar13 = 1;
         }
-        Array<bfx::Edge_*>::expand_cap(param_4,iVar15);
-        if (param_4->m_data + param_4->m_size != (Edge **)0x0) {
-          param_4->m_data[param_4->m_size] = (Edge *)local_138._0_8_;
+        Array<bfx::Edge_*>::expand_cap(edgesTraversed,iVar13);
+        if (edgesTraversed->m_data + edgesTraversed->m_size != (Edge **)0x0) {
+          edgesTraversed->m_data[edgesTraversed->m_size] = (Edge *)local_138._0_8_;
         }
       }
-      else if (ppEVar17 != (Edge **)0x0) {
-        *ppEVar17 = (Edge *)local_138._0_8_;
+      else if (ppEVar15 != (Edge **)0x0) {
+        *ppEVar15 = (Edge *)local_138._0_8_;
       }
-      param_4->m_size = param_4->m_size + 1;
+      edgesTraversed->m_size = edgesTraversed->m_size + 1;
 LAB_142ada610:
-      if (bVar5) {
+      if (bVar4) {
         pAVar2 = this_00->m_pArea;
-        iVar14 = (this->m_edgeCursor).m_i;
-        lVar9 = (longlong)iVar14;
-        lVar8 = (longlong)((iVar14 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
-        fVar20 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data -
-                 *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data;
-        fVar25 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4) -
-                 *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
+        iVar12 = (this->m_edgeCursor).m_i;
+        lVar7 = (longlong)iVar12;
+        lVar6 = (longlong)((iVar12 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+        fVar18 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data -
+                 *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data;
+        fVar23 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4) -
+                 *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4);
         local_138.m_z =
-             *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4) -
-             *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4);
-        fVar22 = SQRT(fVar25 * fVar25 + fVar20 * fVar20 + local_138.m_z * local_138.m_z);
-        fVar23 = fVar26;
-        if (1.0842022e-19 <= fVar22) {
-          fVar23 = 1.0 / fVar22;
+             *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4) -
+             *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4);
+        fVar20 = SQRT(fVar23 * fVar23 + fVar18 * fVar18 + local_138.m_z * local_138.m_z);
+        fVar21 = fVar24;
+        if (1.0842022e-19 <= fVar20) {
+          fVar21 = 1.0 / fVar20;
         }
-        local_138.m_z = local_138.m_z * fVar23;
-        local_138.m_y = fVar25 * fVar23;
-        local_138.m_x = fVar20 * fVar23;
-        pVVar11 = RotateVecIntoNewArea
-                            (&local_f8,param_1,&local_138,pAVar7,(Area *)local_148._0_8_,
-                             this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
-                             &this->m_upVec);
-        uVar4 = local_148._0_8_;
-        param_1->m_x = pVVar11->m_x;
-        param_1->m_y = pVVar11->m_y;
-        param_1->m_z = pVVar11->m_z;
+        local_138.m_z = local_138.m_z * fVar21;
+        local_138.m_y = fVar23 * fVar21;
+        local_138.m_x = fVar18 * fVar21;
+        pVVar9 = RotateVecIntoNewArea
+                           (&local_f8,vel,&local_138,pArea,(Area *)local_148._0_8_,
+                            this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
+                            &this->m_upVec);
+        uVar3 = local_148._0_8_;
+        vel->m_x = pVVar9->m_x;
+        vel->m_y = pVVar9->m_y;
+        vel->m_z = pVVar9->m_z;
         UpdateArea(this,(Area *)local_148._0_8_,&local_138);
-        ppAVar10 = param_3->m_data;
-        ppAVar16 = ppAVar10 + param_3->m_size;
-        for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-          if (*ppAVar10 == (Area *)uVar4) goto LAB_142ada77e;
+        ppAVar8 = areasTraversed->m_data;
+        ppAVar14 = ppAVar8 + areasTraversed->m_size;
+        for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+          if (*ppAVar8 == (Area *)uVar3) goto LAB_142ada77e;
         }
-        iVar14 = param_3->m_cap;
-        if (iVar14 == param_3->m_size) {
-          iVar15 = iVar14 * 2;
-          if (iVar14 == 0) {
-            iVar15 = 1;
+        iVar12 = areasTraversed->m_cap;
+        if (iVar12 == areasTraversed->m_size) {
+          iVar13 = iVar12 * 2;
+          if (iVar12 == 0) {
+            iVar13 = 1;
           }
-          Array<bfx::Area_*>::expand_cap(param_3,iVar15);
-          ppAVar16 = param_3->m_data + param_3->m_size;
+          Array<bfx::Area_*>::expand_cap(areasTraversed,iVar13);
+          ppAVar14 = areasTraversed->m_data + areasTraversed->m_size;
         }
-        if (ppAVar16 != (Area **)0x0) {
-          *ppAVar16 = (Area *)uVar4;
+        if (ppAVar14 != (Area **)0x0) {
+          *ppAVar14 = (Area *)uVar3;
         }
-        param_3->m_size = param_3->m_size + 1;
+        areasTraversed->m_size = areasTraversed->m_size + 1;
 LAB_142ada77e:
         EdgeCursor::GetSibling(this_00,local_e8);
         this_00->m_pArea = local_e8[0].m_pArea;
         (this->m_edgeCursor).m_i = local_e8[0].m_i;
         *(undefined4 *)&(this->m_edgeCursor).field_0xc = local_e8[0]._12_4_;
         if (this_00->m_pArea != (Area *)0x0) {
-          pAVar18 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4)
+          pAVar16 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4)
           ;
         }
-        ppEVar12 = param_4->m_data;
-        ppEVar17 = ppEVar12 + param_4->m_size;
-        for (; ppEVar12 != ppEVar17; ppEVar12 = ppEVar12 + 1) {
-          if ((Area *)*ppEVar12 == pAVar18) goto LAB_142ada802;
+        ppEVar10 = edgesTraversed->m_data;
+        ppEVar15 = ppEVar10 + edgesTraversed->m_size;
+        for (; ppEVar10 != ppEVar15; ppEVar10 = ppEVar10 + 1) {
+          if ((Area *)*ppEVar10 == pAVar16) goto LAB_142ada802;
         }
-        iVar14 = param_4->m_cap;
-        if (iVar14 == param_4->m_size) {
-          if (iVar14 != 0) {
-            iVar13 = iVar14 * 2;
+        iVar12 = edgesTraversed->m_cap;
+        if (iVar12 == edgesTraversed->m_size) {
+          if (iVar12 != 0) {
+            iVar11 = iVar12 * 2;
           }
-          Array<bfx::Edge_*>::expand_cap(param_4,iVar13);
-          ppEVar17 = param_4->m_data + param_4->m_size;
+          Array<bfx::Edge_*>::expand_cap(edgesTraversed,iVar11);
+          ppEVar15 = edgesTraversed->m_data + edgesTraversed->m_size;
         }
-        if (ppEVar17 != (Edge **)0x0) {
-          *ppEVar17 = (Edge *)pAVar18;
+        if (ppEVar15 != (Edge **)0x0) {
+          *ppEVar15 = (Edge *)pAVar16;
         }
-        param_4->m_size = param_4->m_size + 1;
+        edgesTraversed->m_size = edgesTraversed->m_size + 1;
       }
 LAB_142ada802:
-      if (fVar26 < fVar21) {
-        return param_2;
+      if (fVar24 < fVar19) {
+        return time;
       }
-      return ((fVar24 - fVar21) / fVar24) * param_2;
+      return ((fVar22 - fVar19) / fVar22) * time;
     }
-    fVar25 = (local_138.m_y - fVar23) * local_128.m_y + (fVar21 - fVar20) * local_128.m_x +
-             (local_138.m_z - fVar22) * local_128.m_z;
-    if ((fVar24 < fVar25) && (fVar26 < fVar25)) {
-      (this->m_pos).m_x = local_128.m_x * fVar24 + fVar20;
-      (this->m_pos).m_z = local_128.m_z * fVar24 + fVar22;
-      (this->m_pos).m_y = local_128.m_y * fVar24 + fVar23;
-      return fVar26;
+    fVar23 = (local_138.m_y - fVar21) * local_128.m_y + (fVar19 - fVar18) * local_128.m_x +
+             (local_138.m_z - fVar20) * local_128.m_z;
+    if ((fVar22 < fVar23) && (fVar24 < fVar23)) {
+      (this->m_pos).m_x = local_128.m_x * fVar22 + fVar18;
+      (this->m_pos).m_z = local_128.m_z * fVar22 + fVar20;
+      (this->m_pos).m_y = local_128.m_y * fVar22 + fVar21;
+      return fVar24;
     }
-    (this->m_pos).m_x = fVar21;
+    (this->m_pos).m_x = fVar19;
     (this->m_pos).m_y = local_138.m_y;
     (this->m_pos).m_z = local_138.m_z;
-    iVar13 = (this->m_edgeCursor).m_i + 1;
-    (this->m_edgeCursor).m_i = iVar13;
-    if ((int)((this_00->m_pArea->m_flags).m_flags1 & 0x7f) <= iVar13) {
+    iVar11 = (this->m_edgeCursor).m_i + 1;
+    (this->m_edgeCursor).m_i = iVar11;
+    if ((int)((this_00->m_pArea->m_flags).m_flags1 & 0x7f) <= iVar11) {
       (this->m_edgeCursor).m_i = 0;
-      iVar13 = 0;
+      iVar11 = 0;
     }
-    local_138._0_8_ = (&this_00->m_pArea[1].m_pProxy)[(longlong)iVar13 * 4];
+    local_138._0_8_ = (&this_00->m_pArea[1].m_pProxy)[(longlong)iVar11 * 4];
     if ((Area *)local_138._0_8_ != (Area *)0x0) {
-      ppAVar10 = param_3->m_data;
-      ppAVar16 = ppAVar10 + param_3->m_size;
-      for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-        if (*ppAVar10 == (Area *)local_138._0_8_) goto LAB_142ada03c;
+      ppAVar8 = areasTraversed->m_data;
+      ppAVar14 = ppAVar8 + areasTraversed->m_size;
+      for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+        if (*ppAVar8 == (Area *)local_138._0_8_) goto LAB_142ada03c;
       }
-      cVar6 = (**(code **)(this->_padding_ + 8))(this);
-      if (cVar6 != '\0') {
-        bVar5 = true;
+      cVar5 = (**(code **)(this->_padding_ + 8))(this);
+      if (cVar5 != '\0') {
+        bVar4 = true;
         goto LAB_142ada00c;
       }
     }
 LAB_142ada03c:
     pAVar2 = this_00->m_pArea;
-    iVar13 = (this->m_edgeCursor).m_i;
-    lVar9 = (longlong)iVar13;
-    bVar5 = false;
-    lVar8 = (longlong)((iVar13 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+    iVar11 = (this->m_edgeCursor).m_i;
+    lVar7 = (longlong)iVar11;
+    bVar4 = false;
+    lVar6 = (longlong)((iVar11 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
     local_148.m_z =
-         *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4) -
-         *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4);
+         *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4) -
+         *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4);
     local_148.m_x =
-         *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data -
-         *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data;
+         *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data -
+         *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data;
     local_148.m_y =
-         *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4) -
-         *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
+         *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4) -
+         *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4);
     if (local_148.m_x * local_128.m_x + local_148.m_y * local_128.m_y +
-        local_148.m_z * local_128.m_z < fVar26) {
-      (this->m_edgeCursor).m_i = iVar13 + -1;
-      if (iVar13 + -1 < 0) {
+        local_148.m_z * local_128.m_z < fVar24) {
+      (this->m_edgeCursor).m_i = iVar11 + -1;
+      if (iVar11 + -1 < 0) {
         (this->m_edgeCursor).m_i = ((pAVar2->m_flags).m_flags1 & 0x7f) - 1;
       }
-      param_1->m_x = 0.0;
-      param_1->m_y = 0.0;
-      param_1->m_z = 0.0;
+      vel->m_x = 0.0;
+      vel->m_y = 0.0;
+      vel->m_z = 0.0;
       local_138.m_z = -local_128.m_z;
       local_138._0_8_ = CONCAT44(local_128.m_y,local_128.m_x) ^ 0x8000000080000000;
       (**(code **)(this->_padding_ + 0x20))(this,&local_138,&local_148);
-      return fVar26;
+      return fVar24;
     }
 LAB_142ada00c:
-    local_148._0_8_ = pAVar18;
+    local_148._0_8_ = pAVar16;
     if (this_00->m_pArea != (Area *)0x0) {
       local_148._0_8_ =
            (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
     }
-    iVar13 = 1;
-    ppEVar12 = param_4->m_data;
-    ppEVar17 = ppEVar12 + param_4->m_size;
-    for (; ppEVar12 != ppEVar17; ppEVar12 = ppEVar12 + 1) {
-      if ((Area *)*ppEVar12 == (Area *)local_148._0_8_) goto LAB_142ada19b;
+    iVar11 = 1;
+    ppEVar10 = edgesTraversed->m_data;
+    ppEVar15 = ppEVar10 + edgesTraversed->m_size;
+    for (; ppEVar10 != ppEVar15; ppEVar10 = ppEVar10 + 1) {
+      if ((Area *)*ppEVar10 == (Area *)local_148._0_8_) goto LAB_142ada19b;
     }
-    iVar14 = param_4->m_cap;
-    if (iVar14 == param_4->m_size) {
-      iVar15 = iVar14 * 2;
-      if (iVar14 == 0) {
-        iVar15 = 1;
+    iVar12 = edgesTraversed->m_cap;
+    if (iVar12 == edgesTraversed->m_size) {
+      iVar13 = iVar12 * 2;
+      if (iVar12 == 0) {
+        iVar13 = 1;
       }
-      Array<bfx::Edge_*>::expand_cap(param_4,iVar15);
-      if (param_4->m_data + param_4->m_size != (Edge **)0x0) {
-        param_4->m_data[param_4->m_size] = (Edge *)local_148._0_8_;
+      Array<bfx::Edge_*>::expand_cap(edgesTraversed,iVar13);
+      if (edgesTraversed->m_data + edgesTraversed->m_size != (Edge **)0x0) {
+        edgesTraversed->m_data[edgesTraversed->m_size] = (Edge *)local_148._0_8_;
       }
     }
-    else if (ppEVar17 != (Edge **)0x0) {
-      *ppEVar17 = (Edge *)local_148._0_8_;
+    else if (ppEVar15 != (Edge **)0x0) {
+      *ppEVar15 = (Edge *)local_148._0_8_;
     }
-    param_4->m_size = param_4->m_size + 1;
+    edgesTraversed->m_size = edgesTraversed->m_size + 1;
 LAB_142ada19b:
-    if (bVar5) {
+    if (bVar4) {
       pAVar2 = this_00->m_pArea;
-      iVar14 = (this->m_edgeCursor).m_i;
-      lVar9 = (longlong)iVar14;
-      lVar8 = (longlong)((iVar14 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
-      fVar20 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data -
-               *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data;
-      fVar21 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4) -
-               *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
+      iVar12 = (this->m_edgeCursor).m_i;
+      lVar7 = (longlong)iVar12;
+      lVar6 = (longlong)((iVar12 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+      fVar18 = *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data -
+               *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data;
+      fVar19 = *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4) -
+               *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4);
       local_148.m_z =
-           *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4) -
-           *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4);
-      fVar22 = SQRT(fVar21 * fVar21 + fVar20 * fVar20 + local_148.m_z * local_148.m_z);
-      fVar23 = fVar26;
-      if (1.0842022e-19 <= fVar22) {
-        fVar23 = 1.0 / fVar22;
+           *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4) -
+           *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4);
+      fVar20 = SQRT(fVar19 * fVar19 + fVar18 * fVar18 + local_148.m_z * local_148.m_z);
+      fVar21 = fVar24;
+      if (1.0842022e-19 <= fVar20) {
+        fVar21 = 1.0 / fVar20;
       }
-      local_148.m_z = fVar23 * local_148.m_z;
-      local_148.m_y = fVar23 * fVar21;
-      local_148.m_x = fVar23 * fVar20;
-      pVVar11 = RotateVecIntoNewArea
-                          (&local_f8,param_1,&local_148,pAVar7,(Area *)local_138._0_8_,
-                           this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
-                           &this->m_upVec);
-      uVar4 = local_138._0_8_;
-      param_1->m_x = pVVar11->m_x;
-      param_1->m_y = pVVar11->m_y;
-      param_1->m_z = pVVar11->m_z;
+      local_148.m_z = fVar21 * local_148.m_z;
+      local_148.m_y = fVar21 * fVar19;
+      local_148.m_x = fVar21 * fVar18;
+      pVVar9 = RotateVecIntoNewArea
+                         (&local_f8,vel,&local_148,pArea,(Area *)local_138._0_8_,
+                          this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
+                          &this->m_upVec);
+      uVar3 = local_138._0_8_;
+      vel->m_x = pVVar9->m_x;
+      vel->m_y = pVVar9->m_y;
+      vel->m_z = pVVar9->m_z;
       UpdateArea(this,(Area *)local_138._0_8_,&local_148);
-      ppAVar10 = param_3->m_data;
-      ppAVar16 = ppAVar10 + param_3->m_size;
-      for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-        if (*ppAVar10 == (Area *)uVar4) goto LAB_142ada2fe;
+      ppAVar8 = areasTraversed->m_data;
+      ppAVar14 = ppAVar8 + areasTraversed->m_size;
+      for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+        if (*ppAVar8 == (Area *)uVar3) goto LAB_142ada2fe;
       }
-      iVar14 = param_3->m_cap;
-      if (iVar14 == param_3->m_size) {
-        iVar15 = iVar14 * 2;
-        if (iVar14 == 0) {
-          iVar15 = 1;
+      iVar12 = areasTraversed->m_cap;
+      if (iVar12 == areasTraversed->m_size) {
+        iVar13 = iVar12 * 2;
+        if (iVar12 == 0) {
+          iVar13 = 1;
         }
-        Array<bfx::Area_*>::expand_cap(param_3,iVar15);
-        ppAVar16 = param_3->m_data + param_3->m_size;
+        Array<bfx::Area_*>::expand_cap(areasTraversed,iVar13);
+        ppAVar14 = areasTraversed->m_data + areasTraversed->m_size;
       }
-      if (ppAVar16 != (Area **)0x0) {
-        *ppAVar16 = (Area *)uVar4;
+      if (ppAVar14 != (Area **)0x0) {
+        *ppAVar14 = (Area *)uVar3;
       }
-      param_3->m_size = param_3->m_size + 1;
+      areasTraversed->m_size = areasTraversed->m_size + 1;
 LAB_142ada2fe:
       EdgeCursor::GetSibling(this_00,local_e8);
       this_00->m_pArea = local_e8[0].m_pArea;
       (this->m_edgeCursor).m_i = local_e8[0].m_i;
       *(undefined4 *)&(this->m_edgeCursor).field_0xc = local_e8[0]._12_4_;
       if (this_00->m_pArea != (Area *)0x0) {
-        pAVar18 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
+        pAVar16 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
       }
-      ppEVar12 = param_4->m_data;
-      ppEVar17 = ppEVar12 + param_4->m_size;
-      for (; ppEVar12 != ppEVar17; ppEVar12 = ppEVar12 + 1) {
-        if ((Area *)*ppEVar12 == pAVar18) goto LAB_142ada382;
+      ppEVar10 = edgesTraversed->m_data;
+      ppEVar15 = ppEVar10 + edgesTraversed->m_size;
+      for (; ppEVar10 != ppEVar15; ppEVar10 = ppEVar10 + 1) {
+        if ((Area *)*ppEVar10 == pAVar16) goto LAB_142ada382;
       }
-      iVar14 = param_4->m_cap;
-      if (iVar14 == param_4->m_size) {
-        if (iVar14 != 0) {
-          iVar13 = iVar14 * 2;
+      iVar12 = edgesTraversed->m_cap;
+      if (iVar12 == edgesTraversed->m_size) {
+        if (iVar12 != 0) {
+          iVar11 = iVar12 * 2;
         }
-        Array<bfx::Edge_*>::expand_cap(param_4,iVar13);
-        ppEVar17 = param_4->m_data + param_4->m_size;
+        Array<bfx::Edge_*>::expand_cap(edgesTraversed,iVar11);
+        ppEVar15 = edgesTraversed->m_data + edgesTraversed->m_size;
       }
-      if (ppEVar17 != (Edge **)0x0) {
-        *ppEVar17 = (Edge *)pAVar18;
+      if (ppEVar15 != (Edge **)0x0) {
+        *ppEVar15 = (Edge *)pAVar16;
       }
-      param_4->m_size = param_4->m_size + 1;
+      edgesTraversed->m_size = edgesTraversed->m_size + 1;
     }
 LAB_142ada382:
-    if (fVar26 <= fVar25) {
-      param_2 = ((fVar24 - fVar25) / fVar24) * param_2;
+    if (fVar24 <= fVar23) {
+      time = ((fVar22 - fVar23) / fVar22) * time;
     }
-    return param_2;
+    return time;
   }
-  bVar5 = MoveThroughArea(&this->m_pos,&local_118,pAVar7,&this->m_areaNormal,&local_138,this_00);
-  if (!bVar5) {
+  bVar4 = MoveThroughArea(&this->m_pos,&local_118,pArea,&this->m_areaNormal,&local_138,this_00);
+  if (!bVar4) {
     (this->m_pos).m_x = local_118.m_x + (this->m_pos).m_x;
     (this->m_pos).m_y = local_118.m_y + (this->m_pos).m_y;
     (this->m_pos).m_z = local_118.m_z + (this->m_pos).m_z;
     return 0.0;
   }
-  fVar21 = local_138.m_x - (this->m_pos).m_x;
-  fVar25 = local_138.m_y - (this->m_pos).m_y;
-  fVar26 = local_138.m_z - (this->m_pos).m_z;
+  fVar19 = local_138.m_x - (this->m_pos).m_x;
+  fVar23 = local_138.m_y - (this->m_pos).m_y;
+  fVar24 = local_138.m_z - (this->m_pos).m_z;
   (this->m_pos).m_x = local_138.m_x;
   (this->m_pos).m_y = local_138.m_y;
   (this->m_pos).m_z = local_138.m_z;
   pAVar2 = this_00->m_pArea;
-  iVar13 = (this->m_edgeCursor).m_i;
-  lVar8 = (longlong)iVar13;
-  pAVar3 = (Area *)((Area *)(&pAVar2[1].m_pProxy + lVar8 * 4))->m_pProxy;
-  fVar25 = SQRT(fVar25 * fVar25 + fVar21 * fVar21 + fVar26 * fVar26);
-  lVar9 = (longlong)((iVar13 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
+  iVar11 = (this->m_edgeCursor).m_i;
+  lVar6 = (longlong)iVar11;
+  pNewArea = (Area *)((Area *)(&pAVar2[1].m_pProxy + lVar6 * 4))->m_pProxy;
+  fVar23 = SQRT(fVar23 * fVar23 + fVar19 * fVar19 + fVar24 * fVar24);
+  lVar7 = (longlong)((iVar11 + 1) % (int)((pAVar2->m_flags).m_flags1 & 0x7f));
   local_128.m_x =
-       *(float *)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data -
-       *(float *)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data;
+       *(float *)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data -
+       *(float *)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data;
   local_128.m_y =
-       *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar9 * 4].m_data + 4) -
-       *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar8 * 4].m_data + 4);
+       *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar7 * 4].m_data + 4) -
+       *(float *)((longlong)&(&pAVar2[1].m_dynAreaData)[lVar6 * 4].m_data + 4);
   local_128.m_z =
-       *(float *)(&pAVar2[1].m_pFirstLink + lVar9 * 4) -
-       *(float *)(&pAVar2[1].m_pFirstLink + lVar8 * 4);
-  fVar21 = SQRT(local_128.m_y * local_128.m_y + local_128.m_x * local_128.m_x +
+       *(float *)(&pAVar2[1].m_pFirstLink + lVar7 * 4) -
+       *(float *)(&pAVar2[1].m_pFirstLink + lVar6 * 4);
+  fVar19 = SQRT(local_128.m_y * local_128.m_y + local_128.m_x * local_128.m_x +
                 local_128.m_z * local_128.m_z);
-  if (fVar21 < 1.0842022e-19) {
-    fVar21 = 0.0;
+  if (fVar19 < 1.0842022e-19) {
+    fVar19 = 0.0;
   }
   else {
-    fVar21 = 1.0 / fVar21;
+    fVar19 = 1.0 / fVar19;
   }
-  local_128.m_x = local_128.m_x * fVar21;
-  local_128.m_y = local_128.m_y * fVar21;
-  local_128.m_z = local_128.m_z * fVar21;
-  ppEVar17 = param_4->m_data;
-  pAVar19 = (Area *)(&pAVar2[1].m_pProxy + lVar8 * 4);
+  local_128.m_x = local_128.m_x * fVar19;
+  local_128.m_y = local_128.m_y * fVar19;
+  local_128.m_z = local_128.m_z * fVar19;
+  ppEVar15 = edgesTraversed->m_data;
+  pAVar17 = (Area *)(&pAVar2[1].m_pProxy + lVar6 * 4);
   if (pAVar2 == (Area *)0x0) {
-    pAVar19 = pAVar18;
+    pAVar17 = pAVar16;
   }
-  ppEVar12 = ppEVar17 + param_4->m_size;
-  for (; ppEVar17 != ppEVar12; ppEVar17 = ppEVar17 + 1) {
-    if ((Area *)*ppEVar17 == pAVar19) {
-      bVar5 = true;
+  ppEVar10 = ppEVar15 + edgesTraversed->m_size;
+  for (; ppEVar15 != ppEVar10; ppEVar15 = ppEVar15 + 1) {
+    if ((Area *)*ppEVar15 == pAVar17) {
+      bVar4 = true;
       goto LAB_142ad991b;
     }
   }
-  bVar5 = false;
+  bVar4 = false;
 LAB_142ad991b:
-  if ((pAVar3 != (Area *)0x0) && (!bVar5)) {
-    ppAVar10 = param_3->m_data;
-    ppAVar16 = ppAVar10 + param_3->m_size;
-    for (; ppAVar10 != ppAVar16; ppAVar10 = ppAVar10 + 1) {
-      if (*ppAVar10 == pAVar3) goto LAB_142ad9a53;
+  if ((pNewArea != (Area *)0x0) && (!bVar4)) {
+    ppAVar8 = areasTraversed->m_data;
+    ppAVar14 = ppAVar8 + areasTraversed->m_size;
+    for (; ppAVar8 != ppAVar14; ppAVar8 = ppAVar8 + 1) {
+      if (*ppAVar8 == pNewArea) goto LAB_142ad9a53;
     }
-    cVar6 = (**(code **)(this->_padding_ + 8))(this,pAVar3);
-    if (cVar6 != '\0') {
-      pVVar11 = RotateVecIntoNewArea
-                          (&local_108,param_1,&local_128,pAVar7,pAVar3,
-                           this->m_alwaysVerticalOnAutoGen,this->m_surfaceOrientThresholdDeg,
-                           &this->m_upVec);
-      param_1->m_x = pVVar11->m_x;
-      param_1->m_y = pVVar11->m_y;
-      param_1->m_z = pVVar11->m_z;
-      UpdateArea(this,pAVar3,&local_128);
-      ppAVar10 = param_3->m_data;
-      ppAVar16 = ppAVar10 + param_3->m_size;
+    cVar5 = (**(code **)(this->_padding_ + 8))(this,pNewArea);
+    if (cVar5 != '\0') {
+      pVVar9 = RotateVecIntoNewArea
+                         (&local_108,vel,&local_128,pArea,pNewArea,this->m_alwaysVerticalOnAutoGen,
+                          this->m_surfaceOrientThresholdDeg,&this->m_upVec);
+      vel->m_x = pVVar9->m_x;
+      vel->m_y = pVVar9->m_y;
+      vel->m_z = pVVar9->m_z;
+      UpdateArea(this,pNewArea,&local_128);
+      ppAVar8 = areasTraversed->m_data;
+      ppAVar14 = ppAVar8 + areasTraversed->m_size;
       while( true ) {
-        if (ppAVar10 == ppAVar16) {
-          iVar13 = param_3->m_cap;
-          if (iVar13 == param_3->m_size) {
-            if (iVar13 == 0) {
-              iVar13 = 1;
+        if (ppAVar8 == ppAVar14) {
+          iVar11 = areasTraversed->m_cap;
+          if (iVar11 == areasTraversed->m_size) {
+            if (iVar11 == 0) {
+              iVar11 = 1;
             }
             else {
-              iVar13 = iVar13 * 2;
+              iVar11 = iVar11 * 2;
             }
-            Array<bfx::Area_*>::expand_cap(param_3,iVar13);
-            ppAVar16 = param_3->m_data + param_3->m_size;
+            Array<bfx::Area_*>::expand_cap(areasTraversed,iVar11);
+            ppAVar14 = areasTraversed->m_data + areasTraversed->m_size;
           }
-          if (ppAVar16 != (Area **)0x0) {
-            *ppAVar16 = pAVar3;
+          if (ppAVar14 != (Area **)0x0) {
+            *ppAVar14 = pNewArea;
           }
-          param_3->m_size = param_3->m_size + 1;
-          return (fVar20 - fVar25) / fVar24;
+          areasTraversed->m_size = areasTraversed->m_size + 1;
+          return (fVar18 - fVar23) / fVar22;
         }
-        if (*ppAVar10 == pAVar3) break;
-        ppAVar10 = ppAVar10 + 1;
+        if (*ppAVar8 == pNewArea) break;
+        ppAVar8 = ppAVar8 + 1;
       }
       goto LAB_142ad9b06;
     }
   }
 LAB_142ad9a53:
-  fVar21 = local_128.m_x * param_1->m_x + local_128.m_y * param_1->m_y +
-           local_128.m_z * param_1->m_z;
-  param_1->m_x = fVar21 * local_128.m_x;
-  param_1->m_z = fVar21 * local_128.m_z;
-  param_1->m_y = fVar21 * local_128.m_y;
-  if (!bVar5) {
+  fVar19 = local_128.m_x * vel->m_x + local_128.m_y * vel->m_y + local_128.m_z * vel->m_z;
+  vel->m_x = fVar19 * local_128.m_x;
+  vel->m_z = fVar19 * local_128.m_z;
+  vel->m_y = fVar19 * local_128.m_y;
+  if (!bVar4) {
     if (this_00->m_pArea != (Area *)0x0) {
-      pAVar18 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
+      pAVar16 = (Area *)(&this_00->m_pArea[1].m_pProxy + (longlong)(this->m_edgeCursor).m_i * 4);
     }
-    ppEVar12 = param_4->m_data;
-    ppEVar17 = ppEVar12 + param_4->m_size;
-    for (; ppEVar12 != ppEVar17; ppEVar12 = ppEVar12 + 1) {
-      if ((Area *)*ppEVar12 == pAVar18) goto LAB_142ad9b02;
+    ppEVar10 = edgesTraversed->m_data;
+    ppEVar15 = ppEVar10 + edgesTraversed->m_size;
+    for (; ppEVar10 != ppEVar15; ppEVar10 = ppEVar10 + 1) {
+      if ((Area *)*ppEVar10 == pAVar16) goto LAB_142ad9b02;
     }
-    iVar13 = param_4->m_cap;
-    if (iVar13 == param_4->m_size) {
-      iVar14 = iVar13 * 2;
-      if (iVar13 == 0) {
-        iVar14 = 1;
+    iVar11 = edgesTraversed->m_cap;
+    if (iVar11 == edgesTraversed->m_size) {
+      iVar12 = iVar11 * 2;
+      if (iVar11 == 0) {
+        iVar12 = 1;
       }
-      Array<bfx::Edge_*>::expand_cap(param_4,iVar14);
-      ppEVar17 = param_4->m_data + param_4->m_size;
+      Array<bfx::Edge_*>::expand_cap(edgesTraversed,iVar12);
+      ppEVar15 = edgesTraversed->m_data + edgesTraversed->m_size;
     }
-    if (ppEVar17 != (Edge **)0x0) {
-      *ppEVar17 = (Edge *)pAVar18;
+    if (ppEVar15 != (Edge **)0x0) {
+      *ppEVar15 = (Edge *)pAVar16;
     }
-    param_4->m_size = param_4->m_size + 1;
+    edgesTraversed->m_size = edgesTraversed->m_size + 1;
   }
 LAB_142ad9b02:
   this->m_state = ON_EDGE;
 LAB_142ad9b06:
-  return (fVar20 - fVar25) / fVar24;
+  return (fVar18 - fVar23) / fVar22;
 }
 
 
@@ -897,7 +893,7 @@ LAB_142ad9b06:
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
+void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *origVel,float time)
 
 {
   Array<bfx::Edge_*> *this_00;
@@ -912,23 +908,23 @@ void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
   Area *pAVar9;
   Area *pAVar10;
   Area *pAVar11;
-  int iVar12;
-  undefined1 auVar13 [64];
+  int size;
+  undefined1 auVar12 [64];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
-  float fVar16;
   Vec3 local_98 [10];
   undefined1 extraout_var [60];
   
-  auVar14._4_60_ = in_register_00001284;
-  auVar14._0_4_ = param_2;
-  local_98[0].m_x = param_1->m_x;
-  local_98[0].m_y = param_1->m_y;
+  auVar13._4_60_ = in_register_00001284;
+  auVar13._0_4_ = time;
+  local_98[0].m_x = origVel->m_x;
+  local_98[0].m_y = origVel->m_y;
   pAVar9 = (Area *)0x0;
   pAVar4 = (this->m_area).m_pProxy;
-  local_98[0].m_z = param_1->m_z;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  local_98[0].m_z = origVel->m_z;
+  auVar13 = ZEXT1664(auVar13._0_16_);
   pAVar10 = pAVar9;
   if (pAVar4 != (AreaProxy *)0x0) {
     pAVar10 = pAVar4->m_pArea;
@@ -970,7 +966,7 @@ void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
     }
   }
   this_00->m_data = (Edge **)0x0;
-  iVar12 = 1;
+  size = 1;
   (this->m_edgesTraversed).m_cap = 0;
   iVar8 = (this->m_areasTraversed).m_size;
   iVar3 = (this->m_areasTraversed).m_cap;
@@ -998,9 +994,9 @@ void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
     iVar3 = (this->m_edgesTraversed).m_cap;
     if (iVar3 == iVar8) {
       if (iVar3 != 0) {
-        iVar12 = iVar3 * 2;
+        size = iVar3 * 2;
       }
-      Array<bfx::Edge_*>::expand_cap(this_00,iVar12);
+      Array<bfx::Edge_*>::expand_cap(this_00,size);
       iVar8 = (this->m_edgesTraversed).m_size;
     }
     if (this_00->m_data + iVar8 != (Edge **)0x0) {
@@ -1009,9 +1005,9 @@ void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
     piVar1 = &(this->m_edgesTraversed).m_size;
     *piVar1 = *piVar1 + 1;
   }
-  fVar15 = 0.0;
-  if (0.0 < auVar14._0_4_) {
-    fVar16 = 1e-10;
+  fVar14 = 0.0;
+  if (0.0 < auVar13._0_4_) {
+    fVar15 = 1e-10;
     do {
       if (9 < (int)pAVar9) {
         return;
@@ -1023,14 +1019,14 @@ void __thiscall bfx::Surfer::Move(Surfer *this,Vec3 *param_1,float param_2)
       local_98[0].m_y = local_98[0].m_y - fVar7 * (this->m_areaNormal).m_y;
       local_98[0].m_z = local_98[0].m_z - fVar7 * (this->m_areaNormal).m_z;
       if (SQRT(local_98[0].m_y * local_98[0].m_y + local_98[0].m_x * local_98[0].m_x +
-               local_98[0].m_z * local_98[0].m_z) < fVar16) {
+               local_98[0].m_z * local_98[0].m_z) < fVar15) {
         return;
       }
-      auVar13._0_4_ = MoveOnce(this,local_98,auVar14._0_4_,&this->m_areasTraversed,this_00);
-      auVar13._4_60_ = extraout_var;
+      auVar12._0_4_ = MoveOnce(this,local_98,auVar13._0_4_,&this->m_areasTraversed,this_00);
+      auVar12._4_60_ = extraout_var;
       pAVar9 = (Area *)(ulonglong)((int)pAVar9 + 1);
-      auVar14 = ZEXT1664(auVar13._0_16_);
-    } while (fVar15 < auVar13._0_4_);
+      auVar13 = ZEXT1664(auVar12._0_16_);
+    } while (fVar14 < auVar12._0_4_);
   }
   return;
 }
@@ -1080,26 +1076,26 @@ void __thiscall bfx::Surfer::Draw(Surfer *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Surfer::SetPosAndArea(Surfer *this,Vec3 *param_1,Area *param_2)
+void __thiscall bfx::Surfer::SetPosAndArea(Surfer *this,Vec3 *pos,Area *pArea)
 
 {
   int *piVar1;
   MemoryManager *this_00;
   Vec3 *pVVar2;
-  Handle<bfx::Area> *pHVar3;
+  Handle<bfx::Area> *rhs;
   Handle<bfx::Area> local_res18 [2];
   Vec3 local_18;
   
-  (this->m_pos).m_x = param_1->m_x;
-  (this->m_pos).m_y = param_1->m_y;
-  (this->m_pos).m_z = param_1->m_z;
-  if (param_2 != (Area *)0x0) {
-    pVVar2 = Area::CalcNormal(param_2,&local_18);
+  (this->m_pos).m_x = pos->m_x;
+  (this->m_pos).m_y = pos->m_y;
+  (this->m_pos).m_z = pos->m_z;
+  if (pArea != (Area *)0x0) {
+    pVVar2 = Area::CalcNormal(pArea,&local_18);
     (this->m_areaNormal).m_x = pVVar2->m_x;
     (this->m_areaNormal).m_y = pVVar2->m_y;
     (this->m_areaNormal).m_z = pVVar2->m_z;
-    pHVar3 = Handle<bfx::Area>::Handle<bfx::Area>(local_res18,param_2);
-    Handle<bfx::Area>::operator=(&this->m_area,pHVar3);
+    rhs = Handle<bfx::Area>::Handle<bfx::Area>(local_res18,pArea);
+    Handle<bfx::Area>::operator=(&this->m_area,rhs);
     if (local_res18[0].m_pProxy != (AreaProxy *)0x0) {
       piVar1 = &(local_res18[0].m_pProxy)->m_refCount;
       *piVar1 = *piVar1 + -1;
@@ -1160,7 +1156,7 @@ void __thiscall bfx::Array<bfx::Edge_*>::clear(Array<bfx::Edge_*> *this)
 
 // 142ADB0E0  add_unique  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:625)
 
-void __thiscall bfx::Array<bfx::Edge_*>::add_unique(Array<bfx::Edge_*> *this,Edge **param_1)
+void __thiscall bfx::Array<bfx::Edge_*>::add_unique(Array<bfx::Edge_*> *this,Edge **val)
 
 {
   Edge **ppEVar1;
@@ -1170,13 +1166,13 @@ void __thiscall bfx::Array<bfx::Edge_*>::add_unique(Array<bfx::Edge_*> *this,Edg
   ppEVar1 = ppEVar2 + this->m_size;
   if (ppEVar2 != ppEVar1) {
     do {
-      if (*ppEVar2 == *param_1) {
+      if (*ppEVar2 == *val) {
         return;
       }
       ppEVar2 = ppEVar2 + 1;
     } while (ppEVar2 != ppEVar1);
   }
-  push_back(this,param_1);
+  push_back(this,val);
   return;
 }
 
@@ -1190,17 +1186,17 @@ void __thiscall bfx::Array<bfx::Edge_*>::add_unique(Array<bfx::Edge_*> *this,Edg
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 Handle<bfx::Area> * __thiscall
-bfx::Handle<bfx::Area>::Handle<bfx::Area>(Handle<bfx::Area> *this,Area *param_1)
+bfx::Handle<bfx::Area>::Handle<bfx::Area>(Handle<bfx::Area> *this,Area *pArea)
 
 {
   MemoryManager *this_00;
   AreaProxy *pAVar1;
   
-  if (param_1 == (Area *)0x0) {
+  if (pArea == (Area *)0x0) {
     this->m_pProxy = (AreaProxy *)0x0;
     return this;
   }
-  pAVar1 = param_1->m_pProxy;
+  pAVar1 = pArea->m_pProxy;
   if (pAVar1 == (AreaProxy *)0x0) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -1223,8 +1219,8 @@ bfx::Handle<bfx::Area>::Handle<bfx::Area>(Handle<bfx::Area> *this,Area *param_1)
       return this;
     }
     pAVar1->m_refCount = 0;
-    pAVar1->m_pArea = param_1;
-    param_1->m_pProxy = pAVar1;
+    pAVar1->m_pArea = pArea;
+    pArea->m_pProxy = pAVar1;
   }
   this->m_pProxy = pAVar1;
   pAVar1->m_refCount = pAVar1->m_refCount + 1;
@@ -1234,7 +1230,7 @@ bfx::Handle<bfx::Area>::Handle<bfx::Area>(Handle<bfx::Area> *this,Area *param_1)
 
 // 142ADB1F0  find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:655)
 
-bool __thiscall bfx::Array<bfx::Area_*>::find(Array<bfx::Area_*> *this,Area **param_1)
+bool __thiscall bfx::Array<bfx::Area_*>::find(Array<bfx::Area_*> *this,Area **val)
 
 {
   Area **ppAVar1;
@@ -1244,7 +1240,7 @@ bool __thiscall bfx::Array<bfx::Area_*>::find(Array<bfx::Area_*> *this,Area **pa
   ppAVar1 = ppAVar2 + this->m_size;
   if (ppAVar2 != ppAVar1) {
     do {
-      if (*ppAVar2 == *param_1) {
+      if (*ppAVar2 == *val) {
         return true;
       }
       ppAVar2 = ppAVar2 + 1;
@@ -1259,14 +1255,14 @@ bool __thiscall bfx::Array<bfx::Area_*>::find(Array<bfx::Area_*> *this,Area **pa
 // ptradd PTRSUB 1564a4080 8 1
 
 Handle<bfx::Area> * __thiscall
-bfx::Handle<bfx::Area>::operator=(Handle<bfx::Area> *this,Handle<bfx::Area> *param_1)
+bfx::Handle<bfx::Area>::operator=(Handle<bfx::Area> *this,Handle<bfx::Area> *rhs)
 
 {
   int *piVar1;
   AreaProxy *pAVar2;
   MemoryManager *this_00;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     pAVar2 = this->m_pProxy;
     if (pAVar2 != (AreaProxy *)0x0) {
       piVar1 = &pAVar2->m_refCount;
@@ -1285,7 +1281,7 @@ bfx::Handle<bfx::Area>::operator=(Handle<bfx::Area> *this,Handle<bfx::Area> *par
         }
       }
     }
-    pAVar2 = param_1->m_pProxy;
+    pAVar2 = rhs->m_pProxy;
     this->m_pProxy = pAVar2;
     if (pAVar2 != (AreaProxy *)0x0) {
       pAVar2->m_refCount = pAVar2->m_refCount + 1;

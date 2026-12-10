@@ -2,7 +2,7 @@
 
 // 140A24680  DB_FixAssetNameAllowEmpty  (database/db_assetnamefix.h:9)
 
-void __cdecl DB_FixAssetNameAllowEmpty(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl DB_FixAssetNameAllowEmpty(char *destBuffer,ulong64 length,char *name)
 
 {
   char cVar1;
@@ -12,31 +12,31 @@ void __cdecl DB_FixAssetNameAllowEmpty(char *param_1,ulong64 param_2,char *param
   char *pcVar5;
   
   pcVar4 = (char *)0x0;
-  if (param_1 == (char *)0x0) {
+  if (destBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",0x14,
                        ASSERT_TYPE_ASSERT,"(destBuffer)","%s");
   }
-  if (param_2 == 0) {
+  if (length == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",0x15,
                        ASSERT_TYPE_ASSERT,"(length)","%s");
   }
   pcVar5 = pcVar4;
-  if (param_3 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   do {
     while( true ) {
-      cVar1 = *param_3;
+      cVar1 = *name;
       if ((longlong)pcVar5 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_2 <= pcVar5) {
+      if (length <= pcVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",0x1f,
                            ASSERT_TYPE_ASSERT,
@@ -45,10 +45,10 @@ void __cdecl DB_FixAssetNameAllowEmpty(char *param_1,ulong64 param_2,char *param
       }
       if (cVar1 == '\0') {
         if (pcVar4 == (char *)0x0) {
-          *param_1 = '\0';
+          *destBuffer = '\0';
         }
         else {
-          if (param_1 <= pcVar4) {
+          if (destBuffer <= pcVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",
                                0x2b,ASSERT_TYPE_ASSERT,"(lastNonWhitespace < dest)","%s");
@@ -60,13 +60,13 @@ void __cdecl DB_FixAssetNameAllowEmpty(char *param_1,ulong64 param_2,char *param
       if ((cVar1 < 'A') || ('Z' < cVar1)) break;
       cVar2 = cVar1 + ' ';
 LAB_140a2482d:
-      *param_1 = cVar2;
-      pcVar3 = param_1;
+      *destBuffer = cVar2;
+      pcVar3 = destBuffer;
       if (cVar1 < '!') {
         pcVar3 = pcVar4;
       }
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      name = name + 1;
+      destBuffer = destBuffer + 1;
       pcVar4 = pcVar3;
       pcVar5 = pcVar5 + 1;
     }
@@ -76,7 +76,7 @@ LAB_140a2482d:
     }
     if ((((pcVar4 != (char *)0x0) || (' ' < cVar1)) && (cVar1 != ',')) &&
        ((cVar1 != '|' && (cVar2 = cVar1, cVar1 != ' ')))) goto LAB_140a2482d;
-    param_3 = param_3 + 1;
+    name = name + 1;
     pcVar5 = pcVar5 + 1;
   } while( true );
 }
@@ -99,7 +99,7 @@ LAB_140a2482d:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -112,42 +112,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -156,8 +156,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -173,9 +173,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -189,7 +189,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -210,7 +210,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A21290  NOWARN_UNUSED_VARIABLE<unsigned___int64>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64>(ulong64 *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64>(ulong64 *__formal)
 
 {
   return;
@@ -235,35 +235,35 @@ void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64>(ulong64 *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_FreeModel(AnimVyzModel *param_1)
+void __cdecl AnimVisualizer_FreeModel(AnimVyzModel *model)
 
 {
-  if (param_1->attachNames[0] != 0) {
-    param_1->attachNames[0] = 0;
+  if (model->attachNames[0] != 0) {
+    model->attachNames[0] = 0;
   }
-  if (param_1->attachNames[1] != 0) {
-    param_1->attachNames[1] = 0;
+  if (model->attachNames[1] != 0) {
+    model->attachNames[1] = 0;
   }
-  if (param_1->attachNames[2] != 0) {
-    param_1->attachNames[2] = 0;
+  if (model->attachNames[2] != 0) {
+    model->attachNames[2] = 0;
   }
-  if (param_1->attachNames[3] != 0) {
-    param_1->attachNames[3] = 0;
+  if (model->attachNames[3] != 0) {
+    model->attachNames[3] = 0;
   }
-  if (param_1->attachNames[4] != 0) {
-    param_1->attachNames[4] = 0;
+  if (model->attachNames[4] != 0) {
+    model->attachNames[4] = 0;
   }
-  if (param_1->attachNames[5] != 0) {
-    param_1->attachNames[5] = 0;
+  if (model->attachNames[5] != 0) {
+    model->attachNames[5] = 0;
   }
-  if (param_1->attachNames[6] != 0) {
-    param_1->attachNames[6] = 0;
+  if (model->attachNames[6] != 0) {
+    model->attachNames[6] = 0;
   }
-  if (param_1->attachNames[7] != 0) {
-    param_1->attachNames[7] = 0;
+  if (model->attachNames[7] != 0) {
+    model->attachNames[7] = 0;
   }
-  param_1->next = s_ModelPoolHead;
-  s_ModelPoolHead = param_1;
+  model->next = s_ModelPoolHead;
+  s_ModelPoolHead = model;
   return;
 }
 
@@ -286,7 +286,7 @@ void __cdecl AnimVisualizer_FreeModel(AnimVyzModel *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-AnimVyzScene * __cdecl AnimVisualizer_FindSceneFromEntityIndex(int param_1)
+AnimVyzScene * __cdecl AnimVisualizer_FindSceneFromEntityIndex(int entnum)
 
 {
   AnimVyzModel *pAVar1;
@@ -301,7 +301,7 @@ AnimVyzScene * __cdecl AnimVisualizer_FindSceneFromEntityIndex(int param_1)
       for (pAVar1 = pAVar4->modelList; pAVar1 != (AnimVyzModel *)0x0; pAVar1 = pAVar1->next) {
         if (((pAVar1->clientModelIndex != 0xffffffff) &&
             (pDVar2 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,pAVar1->clientModelIndex),
-            pDVar2 != (DObj *)0x0)) && ((uint)pDVar2->entnum == param_1)) {
+            pDVar2 != (DObj *)0x0)) && ((uint)pDVar2->entnum == entnum)) {
           return pAVar4;
         }
       }
@@ -317,14 +317,14 @@ AnimVyzScene * __cdecl AnimVisualizer_FindSceneFromEntityIndex(int param_1)
 
 // 140A212A0  AnimVisualizer_AllocXAnim  (game/g_anim_visualizer.cpp:644)
 
-void * __cdecl AnimVisualizer_AllocXAnim(ulong64 param_1)
+void * __cdecl AnimVisualizer_AllocXAnim(ulong64 size)
 
 {
   ulong64 *puVar1;
   
-  puVar1 = MT_Alloc((longlong)(int)param_1 + 4,9);
+  puVar1 = MT_Alloc((longlong)(int)size + 4,9);
   if (puVar1 != (ulong64 *)0x0) {
-    *puVar1 = param_1;
+    *puVar1 = size;
     return puVar1 + 1;
   }
   return (void *)0x0;
@@ -333,16 +333,16 @@ void * __cdecl AnimVisualizer_AllocXAnim(ulong64 param_1)
 
 // 140A24CC0  Dvar_GetFloat_Internal  (universal/dvar.h:647)
 
-float __cdecl Dvar_GetFloat_Internal(dvar_t *param_1)
+float __cdecl Dvar_GetFloat_Internal(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x288,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (param_1->current).value;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).value;
 }
 
 
@@ -365,35 +365,35 @@ float __cdecl Dvar_GetFloat_Internal(dvar_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_DestroyAnimations(AnimVyzModel *param_1)
+void __cdecl AnimVisualizer_DestroyAnimations(AnimVyzModel *modelInstance)
 
 {
   AnimVyzAnimation *pAVar1;
   AnimVyzAnimation *pAVar2;
   int iVar3;
   
-  pAVar1 = param_1->animationList[0];
+  pAVar1 = modelInstance->animationList[0];
   iVar3 = s_AnimVyzAnimationPoolFreeCount;
   while (pAVar1 != (AnimVyzAnimation *)0x0) {
-    pAVar2 = param_1->animationList[0];
+    pAVar2 = modelInstance->animationList[0];
     iVar3 = iVar3 + 1;
-    param_1->animationList[0] = pAVar2->next;
+    modelInstance->animationList[0] = pAVar2->next;
     pAVar2->next = s_AnimationPoolHead;
     s_AnimationPoolHead = pAVar2;
-    pAVar1 = param_1->animationList[0];
+    pAVar1 = modelInstance->animationList[0];
   }
   s_AnimVyzAnimationPoolFreeCount = iVar3;
-  param_1->totalAnimationDuration = 0.0;
-  pAVar1 = param_1->animationList[1];
+  modelInstance->totalAnimationDuration = 0.0;
+  pAVar1 = modelInstance->animationList[1];
   while (pAVar2 = pAVar1, pAVar2 != (AnimVyzAnimation *)0x0) {
     s_AnimVyzAnimationPoolFreeCount = iVar3 + 1;
-    param_1->animationList[1] = pAVar2->next;
+    modelInstance->animationList[1] = pAVar2->next;
     pAVar2->next = s_AnimationPoolHead;
     iVar3 = s_AnimVyzAnimationPoolFreeCount;
     s_AnimationPoolHead = pAVar2;
-    pAVar1 = param_1->animationList[1];
+    pAVar1 = modelInstance->animationList[1];
   }
-  param_1->totalAnimationDuration = 0.0;
+  modelInstance->totalAnimationDuration = 0.0;
   return;
 }
 
@@ -417,20 +417,20 @@ void __cdecl AnimVisualizer_DestroyAnimations(AnimVyzModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_DestroyCameraAnimations(AnimVyzModel *param_1)
+void __cdecl AnimVisualizer_DestroyCameraAnimations(AnimVyzModel *modelInstance)
 
 {
   AnimVyzCameraAnimation *pAVar1;
   
-  if (param_1->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
+  if (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
     do {
-      pAVar1 = param_1->cameraAnimationList;
+      pAVar1 = modelInstance->cameraAnimationList;
       s_CameraAnimationPoolFreeCount = s_CameraAnimationPoolFreeCount + 1;
-      param_1->cameraAnimationList = pAVar1->next;
+      modelInstance->cameraAnimationList = pAVar1->next;
       pAVar1->next = s_CameraAnimationPoolHead;
       s_CameraAnimationPoolHead = pAVar1;
-    } while (param_1->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
-    param_1->totalCameraAnimationDuration = 0.0;
+    } while (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
+    modelInstance->totalCameraAnimationDuration = 0.0;
   }
   return;
 }
@@ -464,19 +464,19 @@ void __cdecl AnimVisualizer_SetClientViz(void)
   AnimVyzModel *pAVar3;
   AnimVyzScene *pAVar4;
   uint *puVar5;
-  uint uVar6;
+  uint numClientModelIndices;
   undefined1 auStack_138 [32];
   uint local_118 [64];
   ulonglong local_18;
   ulonglong uVar2;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  uVar7 = 0;
   uVar6 = 0;
+  numClientModelIndices = 0;
   if (s_AnimVyzActiveSceneInstanceId != 0) {
     pAVar4 = s_AnimVyzScenes;
-    uVar2 = uVar7;
+    uVar2 = uVar6;
     do {
       if (pAVar4->sceneInstanceId == s_AnimVyzActiveSceneInstanceId) {
         if ((uVar2 * 0xad8 != -0x1491499d0) &&
@@ -484,11 +484,11 @@ void __cdecl AnimVisualizer_SetClientViz(void)
           puVar5 = local_118;
           do {
             if (pAVar3->clientModelIndex != 0xffffffff) {
-              uVar7 = (ulonglong)((int)uVar7 + 1);
+              uVar6 = (ulonglong)((int)uVar6 + 1);
               *puVar5 = pAVar3->clientModelIndex;
               puVar5 = puVar5 + 1;
             }
-            uVar6 = (uint)uVar7;
+            numClientModelIndices = (uint)uVar6;
             pAVar3 = pAVar3->next;
           } while (pAVar3 != (AnimVyzModel *)0x0);
         }
@@ -499,7 +499,7 @@ void __cdecl AnimVisualizer_SetClientViz(void)
       pAVar4 = pAVar4 + 1;
     } while (uVar1 < 0x10);
   }
-  CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_118,uVar6);
+  CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_118,numClientModelIndices);
   return;
 }
 
@@ -535,93 +535,97 @@ void __cdecl AnimVisualizer_SetClientViz(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AnimVisualizer_CreateEntity(AnimVyzModel *param_1,char *param_2,char *param_3,char **param_4)
+AnimVisualizer_CreateEntity
+          (AnimVyzModel *modelInstance,char *modelType,char *modelName,char **subModels)
 
 {
   int iVar1;
-  uint uVar2;
-  XAssetHeader XVar3;
-  char *pcVar4;
-  char **ppcVar5;
-  XModel **ppXVar6;
-  longlong lVar7;
-  scr_string_t *psVar8;
+  uint clientModelIdx;
+  XAssetHeader XVar2;
+  char *givenName;
+  char **ppcVar3;
+  XModel **ppXVar4;
+  longlong lVar5;
+  scr_string_t *psVar6;
   
-  param_1->clientModelIndex = -1;
-  param_1->models[0] = (XModel *)0x0;
-  param_1->weaponDef = (WeaponDef *)0x0;
-  param_1->headOn = true;
-  param_1->headIdx = 1;
-  param_1->animationList[0] = (AnimVyzAnimation *)0x0;
-  param_1->currentAnimation[0] = (AnimVyzAnimation *)0x0;
-  param_1->animationList[1] = (AnimVyzAnimation *)0x0;
-  param_1->currentAnimation[1] = (AnimVyzAnimation *)0x0;
-  param_1->totalAnimationDuration = 0.0;
-  param_1->cameraAnimationList = (AnimVyzCameraAnimation *)0x0;
-  param_1->totalCameraAnimationDuration = 0.0;
-  param_1->debugDrawTags[0] = 0;
-  param_1->isSiege = false;
-  *(undefined8 *)&param_1->displacementPosition = 0;
-  *(undefined8 *)((longlong)&param_1->displacementPosition + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->displacementAngles + 4) = 0;
-  param_1->additiveAnimationWeights[0] = 0.0;
-  param_1->additiveAnimationWeights[1] = 0.0;
-  param_1->additiveAnimationWeights[2] = 0.0;
-  param_1->additiveAnimationWeights[3] = 0.0;
-  *(undefined8 *)(param_1->additiveAnimationWeights + 4) = 0;
-  iVar1 = DB_XAssetExists(ASSET_TYPE_XMODEL,param_3);
+  modelInstance->clientModelIndex = -1;
+  modelInstance->models[0] = (XModel *)0x0;
+  modelInstance->weaponDef = (WeaponDef *)0x0;
+  modelInstance->headOn = true;
+  modelInstance->headIdx = 1;
+  modelInstance->animationList[0] = (AnimVyzAnimation *)0x0;
+  modelInstance->currentAnimation[0] = (AnimVyzAnimation *)0x0;
+  modelInstance->animationList[1] = (AnimVyzAnimation *)0x0;
+  modelInstance->currentAnimation[1] = (AnimVyzAnimation *)0x0;
+  modelInstance->totalAnimationDuration = 0.0;
+  modelInstance->cameraAnimationList = (AnimVyzCameraAnimation *)0x0;
+  modelInstance->totalCameraAnimationDuration = 0.0;
+  modelInstance->debugDrawTags[0] = 0;
+  modelInstance->isSiege = false;
+  *(undefined8 *)&modelInstance->displacementPosition = 0;
+  *(undefined8 *)((longlong)&modelInstance->displacementPosition + 8) = 0;
+  *(undefined8 *)((longlong)&modelInstance->displacementAngles + 4) = 0;
+  modelInstance->additiveAnimationWeights[0] = 0.0;
+  modelInstance->additiveAnimationWeights[1] = 0.0;
+  modelInstance->additiveAnimationWeights[2] = 0.0;
+  modelInstance->additiveAnimationWeights[3] = 0.0;
+  *(undefined8 *)(modelInstance->additiveAnimationWeights + 4) = 0;
+  iVar1 = DB_XAssetExists(ASSET_TYPE_XMODEL,modelName);
   if (iVar1 == 0) {
     Com_PrintWarning(1,"Model name %s : type %s is not loaded\n");
   }
   else {
-    XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,param_3,0);
-    param_1->attachNames[0] = 0;
+    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,modelName,0);
+    modelInstance->attachNames[0] = 0;
     iVar1 = 1;
-    param_1->models[0] = (XModel *)XVar3;
-    pcVar4 = *param_4;
-    if (pcVar4 != (char *)0x0) {
-      ppcVar5 = param_4;
+    modelInstance->models[0] = (XModel *)XVar2;
+    givenName = *subModels;
+    if (givenName != (char *)0x0) {
+      ppcVar3 = subModels;
       do {
-        XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar4,0);
-        *(XAssetHeader *)((longlong)ppcVar5 + (longlong)param_1 + (0x20 - (longlong)param_4)) =
-             XVar3;
-        ppcVar5 = ppcVar5 + 1;
-        pcVar4 = *ppcVar5;
+        XVar2 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,givenName,0);
+        *(XAssetHeader *)
+         ((longlong)ppcVar3 + (longlong)modelInstance + (0x20 - (longlong)subModels)) = XVar2;
+        ppcVar3 = ppcVar3 + 1;
+        givenName = *ppcVar3;
         iVar1 = iVar1 + 1;
-      } while (pcVar4 != (char *)0x0);
+      } while (givenName != (char *)0x0);
     }
-    lVar7 = (longlong)iVar1;
-    param_1->models[lVar7] = (XModel *)0x0;
+    lVar5 = (longlong)iVar1;
+    modelInstance->models[lVar5] = (XModel *)0x0;
     if (iVar1 == 0) {
       Com_PrintWarning(1,"Could not load Model name %s : type %s\n");
     }
     else {
-      param_1->isSiege = false;
-      uVar2 = CG_AllocFreeModelIndex(LOCAL_CLIENT_0);
-      param_1->clientModelIndex = uVar2;
-      CG_ClientModel_SetModifiable(LOCAL_CLIENT_0,uVar2,true);
-      CG_ClientModel_SetModel(LOCAL_CLIENT_0,param_1->clientModelIndex,param_1->models[0]);
-      if (1 < lVar7) {
-        ppXVar6 = param_1->models;
-        lVar7 = lVar7 + -1;
-        psVar8 = param_1->attachNames;
+      modelInstance->isSiege = false;
+      clientModelIdx = CG_AllocFreeModelIndex(LOCAL_CLIENT_0);
+      modelInstance->clientModelIndex = clientModelIdx;
+      CG_ClientModel_SetModifiable(LOCAL_CLIENT_0,clientModelIdx,true);
+      CG_ClientModel_SetModel
+                (LOCAL_CLIENT_0,modelInstance->clientModelIndex,modelInstance->models[0]);
+      if (1 < lVar5) {
+        ppXVar4 = modelInstance->models;
+        lVar5 = lVar5 + -1;
+        psVar6 = modelInstance->attachNames;
         do {
-          psVar8 = psVar8 + 1;
-          ppXVar6 = ppXVar6 + 1;
-          CG_ClientModel_AddModel(LOCAL_CLIENT_0,param_1->clientModelIndex,*ppXVar6,*psVar8);
-          lVar7 = lVar7 + -1;
-        } while (lVar7 != 0);
+          psVar6 = psVar6 + 1;
+          ppXVar4 = ppXVar4 + 1;
+          CG_ClientModel_AddModel(LOCAL_CLIENT_0,modelInstance->clientModelIndex,*ppXVar4,*psVar6);
+          lVar5 = lVar5 + -1;
+        } while (lVar5 != 0);
       }
-      CG_ClientModel_SetNoPhysics(LOCAL_CLIENT_0,param_1->clientModelIndex,true);
-      CG_ClientModel_SetNoCloth(LOCAL_CLIENT_0,param_1->clientModelIndex,true);
-      *(undefined8 *)&param_1->initialPosition = 0;
-      *(undefined8 *)((longlong)&param_1->initialPosition + 8) = 0;
-      *(undefined8 *)((longlong)&param_1->initialAngles + 4) = 0;
-      CG_ClientModel_SetOrigin(LOCAL_CLIENT_0,param_1->clientModelIndex,&param_1->initialPosition);
-      CG_ClientModel_SetAngles(LOCAL_CLIENT_0,param_1->clientModelIndex,&param_1->initialAngles);
+      CG_ClientModel_SetNoPhysics(LOCAL_CLIENT_0,modelInstance->clientModelIndex,true);
+      CG_ClientModel_SetNoCloth(LOCAL_CLIENT_0,modelInstance->clientModelIndex,true);
+      *(undefined8 *)&modelInstance->initialPosition = 0;
+      *(undefined8 *)((longlong)&modelInstance->initialPosition + 8) = 0;
+      *(undefined8 *)((longlong)&modelInstance->initialAngles + 4) = 0;
+      CG_ClientModel_SetOrigin
+                (LOCAL_CLIENT_0,modelInstance->clientModelIndex,&modelInstance->initialPosition);
+      CG_ClientModel_SetAngles
+                (LOCAL_CLIENT_0,modelInstance->clientModelIndex,&modelInstance->initialAngles);
       CG_ClientModel_SetPrevPose
-                (LOCAL_CLIENT_0,param_1->clientModelIndex,&param_1->initialPosition,
-                 &param_1->initialAngles);
+                (LOCAL_CLIENT_0,modelInstance->clientModelIndex,&modelInstance->initialPosition,
+                 &modelInstance->initialAngles);
       AnimVisualizer_SetClientViz();
     }
   }
@@ -648,25 +652,25 @@ AnimVisualizer_CreateEntity(AnimVyzModel *param_1,char *param_2,char *param_3,ch
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_DestroyEntity(AnimVyzModel *param_1)
+void __cdecl AnimVisualizer_DestroyEntity(AnimVyzModel *modelInstance)
 
 {
   AnimVyzCameraAnimation *pAVar1;
   
-  if (param_1->clientModelIndex == -1) {
+  if (modelInstance->clientModelIndex == -1) {
     return;
   }
-  if (param_1->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
+  if (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
     do {
-      pAVar1 = param_1->cameraAnimationList;
+      pAVar1 = modelInstance->cameraAnimationList;
       s_CameraAnimationPoolFreeCount = s_CameraAnimationPoolFreeCount + 1;
-      param_1->cameraAnimationList = pAVar1->next;
+      modelInstance->cameraAnimationList = pAVar1->next;
       pAVar1->next = s_CameraAnimationPoolHead;
       s_CameraAnimationPoolHead = pAVar1;
-    } while (param_1->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
-    param_1->totalCameraAnimationDuration = 0.0;
+    } while (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
+    modelInstance->totalCameraAnimationDuration = 0.0;
   }
-  AnimVisualizer_DestroyAnimations(param_1);
+  AnimVisualizer_DestroyAnimations(modelInstance);
   return;
 }
 
@@ -688,14 +692,14 @@ void __cdecl AnimVisualizer_DestroyEntity(AnimVyzModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_UpdateSceneDuration(AnimVyzScene *param_1)
+void __cdecl AnimVisualizer_UpdateSceneDuration(AnimVyzScene *scene)
 
 {
   AnimVyzModel *pAVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [64];
   
-  pAVar1 = param_1->modelList;
+  pAVar1 = scene->modelList;
   auVar3 = ZEXT1264(ZEXT812(0));
   while (pAVar1 != (AnimVyzModel *)0x0) {
     auVar2 = vmaxss_avx(ZEXT416((uint)pAVar1->totalCameraAnimationDuration),
@@ -704,7 +708,7 @@ void __cdecl AnimVisualizer_UpdateSceneDuration(AnimVyzScene *param_1)
     auVar2 = vmaxss_avx(auVar2,auVar3._0_16_);
     auVar3 = ZEXT1664(auVar2);
   }
-  param_1->sceneDuration = auVar3._0_4_;
+  scene->sceneDuration = auVar3._0_4_;
   return;
 }
 
@@ -731,7 +735,7 @@ void __cdecl AnimVisualizer_UpdateSceneDuration(AnimVyzScene *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_Reset(PlaybackLocation param_1)
+void __cdecl AnimVisualizer_Reset(PlaybackLocation playbackLocation)
 
 {
   AnimVyzCameraAnimation *pAVar1;
@@ -740,66 +744,66 @@ void __cdecl AnimVisualizer_Reset(PlaybackLocation param_1)
   bool *pbVar4;
   longlong lVar5;
   longlong lVar6;
+  AnimVyzModel *modelInstance;
   AnimVyzModel *pAVar7;
-  AnimVyzModel *pAVar8;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
   lVar6 = 0x10;
   lVar5 = 0x10;
   ppAVar3 = &s_AnimVyzScenes[0].modelList;
-  s_AnimVyzPlaybackLocation = param_1;
+  s_AnimVyzPlaybackLocation = playbackLocation;
   do {
     if (((AnimVyzScene *)(ppAVar3 + -1))->sceneInstanceId != 0) {
-      pAVar7 = *ppAVar3;
+      modelInstance = *ppAVar3;
       ((AnimVyzScene *)(ppAVar3 + -1))->sceneInstanceId = 0;
-      if (pAVar7 != (AnimVyzModel *)0x0) {
-        uVar9 = (ulonglong)(uint)s_CameraAnimationPoolFreeCount;
+      if (modelInstance != (AnimVyzModel *)0x0) {
+        uVar8 = (ulonglong)(uint)s_CameraAnimationPoolFreeCount;
         do {
-          *ppAVar3 = pAVar7->next;
-          pAVar8 = pAVar7;
-          if (pAVar7->clientModelIndex != -1) {
-            if (pAVar7->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
+          *ppAVar3 = modelInstance->next;
+          pAVar7 = modelInstance;
+          if (modelInstance->clientModelIndex != -1) {
+            if (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0) {
               do {
-                pAVar1 = pAVar7->cameraAnimationList;
-                s_CameraAnimationPoolFreeCount = (int)uVar9 + 1;
-                uVar9 = (ulonglong)(uint)s_CameraAnimationPoolFreeCount;
-                pAVar7->cameraAnimationList = pAVar1->next;
+                pAVar1 = modelInstance->cameraAnimationList;
+                s_CameraAnimationPoolFreeCount = (int)uVar8 + 1;
+                uVar8 = (ulonglong)(uint)s_CameraAnimationPoolFreeCount;
+                modelInstance->cameraAnimationList = pAVar1->next;
                 pAVar1->next = s_CameraAnimationPoolHead;
                 s_CameraAnimationPoolHead = pAVar1;
-              } while (pAVar7->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
-              pAVar7->totalCameraAnimationDuration = 0.0;
+              } while (modelInstance->cameraAnimationList != (AnimVyzCameraAnimation *)0x0);
+              modelInstance->totalCameraAnimationDuration = 0.0;
             }
-            AnimVisualizer_DestroyAnimations(pAVar7);
-            pAVar8 = pAVar7;
+            AnimVisualizer_DestroyAnimations(modelInstance);
+            pAVar7 = modelInstance;
           }
-          if (pAVar8->attachNames[0] != 0) {
-            pAVar8->attachNames[0] = 0;
+          if (pAVar7->attachNames[0] != 0) {
+            pAVar7->attachNames[0] = 0;
           }
-          if (pAVar8->attachNames[1] != 0) {
-            pAVar8->attachNames[1] = 0;
+          if (pAVar7->attachNames[1] != 0) {
+            pAVar7->attachNames[1] = 0;
           }
-          if (pAVar8->attachNames[2] != 0) {
-            pAVar8->attachNames[2] = 0;
+          if (pAVar7->attachNames[2] != 0) {
+            pAVar7->attachNames[2] = 0;
           }
-          if (pAVar8->attachNames[3] != 0) {
-            pAVar8->attachNames[3] = 0;
+          if (pAVar7->attachNames[3] != 0) {
+            pAVar7->attachNames[3] = 0;
           }
-          if (pAVar8->attachNames[4] != 0) {
-            pAVar8->attachNames[4] = 0;
+          if (pAVar7->attachNames[4] != 0) {
+            pAVar7->attachNames[4] = 0;
           }
-          if (pAVar8->attachNames[5] != 0) {
-            pAVar8->attachNames[5] = 0;
+          if (pAVar7->attachNames[5] != 0) {
+            pAVar7->attachNames[5] = 0;
           }
-          if (pAVar8->attachNames[6] != 0) {
-            pAVar8->attachNames[6] = 0;
+          if (pAVar7->attachNames[6] != 0) {
+            pAVar7->attachNames[6] = 0;
           }
-          if (pAVar8->attachNames[7] != 0) {
-            pAVar8->attachNames[7] = 0;
+          if (pAVar7->attachNames[7] != 0) {
+            pAVar7->attachNames[7] = 0;
           }
-          pAVar8->next = s_ModelPoolHead;
-          pAVar7 = *ppAVar3;
-          s_ModelPoolHead = pAVar8;
-        } while (pAVar7 != (AnimVyzModel *)0x0);
+          pAVar7->next = s_ModelPoolHead;
+          modelInstance = *ppAVar3;
+          s_ModelPoolHead = pAVar7;
+        } while (modelInstance != (AnimVyzModel *)0x0);
       }
       AnimVisualizer_SetClientViz();
     }
@@ -845,12 +849,12 @@ void __cdecl AnimVisualizer_Reset(PlaybackLocation param_1)
 
 void __cdecl
 AnimVisualizer_ApplySceneAlignment
-          (AnimVyzScene *param_1,AnimVyzModel *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (AnimVyzScene *scene,AnimVyzModel *modelInstance,vec3_t *positionIn,vec3_t *anglesIn,
+          vec3_t *positionOut,vec3_t *anglesOut)
 
 {
   bool bVar1;
-  float fVar2;
+  float epsilon;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   float local_70;
@@ -860,12 +864,12 @@ AnimVisualizer_ApplySceneAlignment
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  fVar2 = 0.001;
-  param_5->v[0] = param_3->v[0] + (param_1->position).v[0];
-  param_5->v[1] = (param_1->position).v[1] + param_3->v[1];
-  param_5->v[2] = (param_1->position).v[2] + param_3->v[2];
-  param_6->v[0] = (param_1->angles).v[0] + param_4->v[0];
-  param_6->v[1] = (param_1->angles).v[1] + param_4->v[1];
+  epsilon = 0.001;
+  positionOut->v[0] = positionIn->v[0] + (scene->position).v[0];
+  positionOut->v[1] = (scene->position).v[1] + positionIn->v[1];
+  positionOut->v[2] = (scene->position).v[2] + positionIn->v[2];
+  anglesOut->v[0] = (scene->angles).v[0] + anglesIn->v[0];
+  anglesOut->v[1] = (scene->angles).v[1] + anglesIn->v[1];
   local_78 = 0;
   local_70 = 0.0;
   local_68 = 0;
@@ -873,53 +877,53 @@ AnimVisualizer_ApplySceneAlignment
   local_58[0] = 0.0;
   local_58[1] = 0.0;
   local_58[2] = 0.0;
-  param_6->v[2] = (param_1->angles).v[2] + param_4->v[2];
-  bVar1 = VecNCompareCustomEpsilon((param_1->shotDisplacementPosition).v,local_58,0.001,3);
+  anglesOut->v[2] = (scene->angles).v[2] + anglesIn->v[2];
+  bVar1 = VecNCompareCustomEpsilon((scene->shotDisplacementPosition).v,local_58,0.001,3);
   if (bVar1) {
-    if ((param_2 == (AnimVyzModel *)0x0) ||
-       (bVar1 = VecNCompareCustomEpsilon((param_2->displacementPosition).v,local_58,fVar2,3), bVar1)
-       ) {
-      bVar1 = VecNCompareCustomEpsilon((param_1->sceneDisplacementPosition).v,local_58,fVar2,3);
+    if ((modelInstance == (AnimVyzModel *)0x0) ||
+       (bVar1 = VecNCompareCustomEpsilon((modelInstance->displacementPosition).v,local_58,epsilon,3)
+       , bVar1)) {
+      bVar1 = VecNCompareCustomEpsilon((scene->sceneDisplacementPosition).v,local_58,epsilon,3);
       if (!bVar1) {
-        local_78 = *(undefined8 *)&param_1->sceneDisplacementPosition;
-        local_70 = (param_1->sceneDisplacementPosition).v[2];
+        local_78 = *(undefined8 *)&scene->sceneDisplacementPosition;
+        local_70 = (scene->sceneDisplacementPosition).v[2];
       }
     }
     else {
-      local_78 = *(undefined8 *)&param_2->displacementPosition;
-      local_70 = (param_2->displacementPosition).v[2];
+      local_78 = *(undefined8 *)&modelInstance->displacementPosition;
+      local_70 = (modelInstance->displacementPosition).v[2];
     }
   }
   else {
-    local_78 = *(undefined8 *)&param_1->shotDisplacementPosition;
-    local_70 = (param_1->shotDisplacementPosition).v[2];
+    local_78 = *(undefined8 *)&scene->shotDisplacementPosition;
+    local_70 = (scene->shotDisplacementPosition).v[2];
   }
-  bVar1 = VecNCompareCustomEpsilon((param_1->shotDisplacementAngles).v,local_58,fVar2,3);
+  bVar1 = VecNCompareCustomEpsilon((scene->shotDisplacementAngles).v,local_58,epsilon,3);
   if (bVar1) {
-    if ((param_2 == (AnimVyzModel *)0x0) ||
-       (bVar1 = VecNCompareCustomEpsilon((param_2->displacementAngles).v,local_58,fVar2,3), bVar1))
-    {
-      bVar1 = VecNCompareCustomEpsilon((param_1->sceneDisplacementAngles).v,local_58,fVar2,3);
+    if ((modelInstance == (AnimVyzModel *)0x0) ||
+       (bVar1 = VecNCompareCustomEpsilon((modelInstance->displacementAngles).v,local_58,epsilon,3),
+       bVar1)) {
+      bVar1 = VecNCompareCustomEpsilon((scene->sceneDisplacementAngles).v,local_58,epsilon,3);
       if (!bVar1) {
-        local_68 = *(undefined8 *)&param_1->sceneDisplacementAngles;
-        local_60 = (param_1->sceneDisplacementAngles).v[2];
+        local_68 = *(undefined8 *)&scene->sceneDisplacementAngles;
+        local_60 = (scene->sceneDisplacementAngles).v[2];
       }
     }
     else {
-      local_68 = *(undefined8 *)&param_2->displacementAngles;
-      local_60 = (param_2->displacementAngles).v[2];
+      local_68 = *(undefined8 *)&modelInstance->displacementAngles;
+      local_60 = (modelInstance->displacementAngles).v[2];
     }
   }
   else {
-    local_68 = *(undefined8 *)&param_1->shotDisplacementAngles;
-    local_60 = (param_1->shotDisplacementAngles).v[2];
+    local_68 = *(undefined8 *)&scene->shotDisplacementAngles;
+    local_60 = (scene->shotDisplacementAngles).v[2];
   }
-  param_5->v[0] = (float)local_78 + param_5->v[0];
-  param_5->v[1] = local_78._4_4_ + param_5->v[1];
-  param_5->v[2] = local_70 + param_5->v[2];
-  param_6->v[0] = (float)local_68 + param_6->v[0];
-  param_6->v[2] = local_60 + param_6->v[2];
-  param_6->v[1] = local_68._4_4_ + param_6->v[1];
+  positionOut->v[0] = (float)local_78 + positionOut->v[0];
+  positionOut->v[1] = local_78._4_4_ + positionOut->v[1];
+  positionOut->v[2] = local_70 + positionOut->v[2];
+  anglesOut->v[0] = (float)local_68 + anglesOut->v[0];
+  anglesOut->v[2] = local_60 + anglesOut->v[2];
+  anglesOut->v[1] = local_68._4_4_ + anglesOut->v[1];
   return;
 }
 
@@ -978,16 +982,16 @@ void __cdecl AnimVisualizer_UpdateCameraState(void)
   uint uVar8;
   int iVar9;
   cg_t *pcVar10;
-  DObj *pDVar11;
-  cpose_t *pcVar12;
+  DObj *obj;
+  cpose_t *pose;
+  AnimVyzScene *pAVar11;
+  CameraType CVar12;
   AnimVyzScene *pAVar13;
-  CameraType CVar14;
-  AnimVyzScene *pAVar15;
-  AnimVyzScene *pAVar16;
-  AnimVyzScene *pAVar17;
-  bool bVar18;
-  float fVar19;
-  float fVar20;
+  AnimVyzScene *scene;
+  AnimVyzScene *xcam;
+  bool bVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_148 [32];
   vec3_t local_118;
   vec3_t local_108;
@@ -1000,35 +1004,35 @@ void __cdecl AnimVisualizer_UpdateCameraState(void)
   
   pgVar7 = g_entities;
   local_40 = __security_cookie ^ (ulonglong)auStackY_148;
-  pAVar17 = (AnimVyzScene *)0x0;
-  pAVar16 = pAVar17;
+  xcam = (AnimVyzScene *)0x0;
+  scene = xcam;
   if (s_AnimVyzActiveSceneInstanceId != 0) {
-    pAVar15 = s_AnimVyzScenes;
-    pAVar13 = pAVar17;
+    pAVar13 = s_AnimVyzScenes;
+    pAVar11 = xcam;
     do {
-      if (pAVar15->sceneInstanceId == s_AnimVyzActiveSceneInstanceId) {
-        pAVar16 = s_AnimVyzScenes + (longlong)pAVar13;
+      if (pAVar13->sceneInstanceId == s_AnimVyzActiveSceneInstanceId) {
+        scene = s_AnimVyzScenes + (longlong)pAVar11;
         break;
       }
-      uVar8 = (int)pAVar13 + 1;
-      pAVar13 = (AnimVyzScene *)(ulonglong)uVar8;
-      pAVar15 = pAVar15 + 1;
-      pAVar16 = (AnimVyzScene *)0x0;
+      uVar8 = (int)pAVar11 + 1;
+      pAVar11 = (AnimVyzScene *)(ulonglong)uVar8;
+      pAVar13 = pAVar13 + 1;
+      scene = (AnimVyzScene *)0x0;
     } while (uVar8 < 0x10);
   }
   bVar5 = false;
-  if (pAVar16 == (AnimVyzScene *)0x0) {
-    bVar18 = s_AnimVyzCameraState.type == None;
+  if (scene == (AnimVyzScene *)0x0) {
+    bVar14 = s_AnimVyzCameraState.type == None;
 LAB_140a2341f:
-    if (bVar18) goto LAB_140a23423;
+    if (bVar14) goto LAB_140a23423;
   }
-  else if ((pAVar16->cameraState).type == s_AnimVyzCameraState.type) {
-    bVar18 = (pAVar16->cameraState).model == s_AnimVyzCameraState.model;
+  else if ((scene->cameraState).type == s_AnimVyzCameraState.type) {
+    bVar14 = (scene->cameraState).model == s_AnimVyzCameraState.model;
     goto LAB_140a2341f;
   }
   bVar5 = true;
 LAB_140a23423:
-  CVar14 = s_AnimVyzCameraState.type;
+  CVar12 = s_AnimVyzCameraState.type;
   if (bVar5) {
     if (s_AnimVyzCameraState.type != None) {
       pcVar10 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
@@ -1043,23 +1047,22 @@ LAB_140a23423:
         XCamData::Init(&pcVar10->xCam,(XCam *)0x0);
       }
       s_AnimVyzCameraState = (AnimVyzCamera)(ZEXT416((uint)s_AnimVyzCameraState._4_4_) << 0x20);
-      CVar14 = None;
+      CVar12 = None;
     }
-    if ((pAVar16 != (AnimVyzScene *)0x0) && ((pAVar16->cameraState).type != None)) {
-      s_AnimVyzCameraState = pAVar16->cameraState;
-      CVar14 = s_AnimVyzCameraState.type;
+    if ((scene != (AnimVyzScene *)0x0) && ((scene->cameraState).type != None)) {
+      s_AnimVyzCameraState = scene->cameraState;
+      CVar12 = s_AnimVyzCameraState.type;
     }
   }
-  if (CVar14 == FirstPerson) {
+  if (CVar12 == FirstPerson) {
     pcVar10 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
     pAVar6 = s_AnimVyzCameraState.model;
-    pDVar11 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,(s_AnimVyzCameraState.model)->clientModelIndex);
-    pcVar12 = CG_ClientModel_GetPose(LOCAL_CLIENT_0,pAVar6->clientModelIndex);
-    if ((pDVar11 != (DObj *)0x0) && (pcVar12 != (cpose_t *)0x0)) {
-      iVar9 = CG_DObjGetWorldTagMatrix(pcVar12,pDVar11,scr_const.tag_camera,&local_e8,&local_f8.xyz)
-      ;
+    obj = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,(s_AnimVyzCameraState.model)->clientModelIndex);
+    pose = CG_ClientModel_GetPose(LOCAL_CLIENT_0,pAVar6->clientModelIndex);
+    if ((obj != (DObj *)0x0) && (pose != (cpose_t *)0x0)) {
+      iVar9 = CG_DObjGetWorldTagMatrix(pose,obj,scr_const.tag_camera,&local_e8,&local_f8.xyz);
       if (iVar9 == 0) {
-        iVar9 = CG_DObjGetWorldTagMatrix(pcVar12,pDVar11,scr_const.j_head,&local_e8,&local_f8.xyz);
+        iVar9 = CG_DObjGetWorldTagMatrix(pose,obj,scr_const.j_head,&local_e8,&local_f8.xyz);
         if ((iVar9 != 0) && (pAVar6->currentAnimation[0] != (AnimVyzAnimation *)0x0)) {
           local_108.v[0] = 0.0;
           local_108.v[1] = 0.0;
@@ -1093,37 +1096,37 @@ LAB_140a23423:
       }
     }
   }
-  else if (CVar14 == Animated) {
-    fVar19 = pAVar16->currentTime;
+  else if (CVar12 == Animated) {
+    fVar15 = scene->currentTime;
     pcVar10 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    fVar20 = 0.0;
+    fVar16 = 0.0;
     for (pAVar3 = (s_AnimVyzCameraState.model)->cameraAnimationList;
         pAVar3 != (AnimVyzCameraAnimation *)0x0; pAVar3 = pAVar3->next) {
       fVar2 = pAVar3->startTime;
-      if (fVar2 <= fVar19) {
+      if (fVar2 <= fVar15) {
         fVar4 = fVar2 + pAVar3->duration;
         if (pAVar3->next == (AnimVyzCameraAnimation *)0x0) {
-          if (fVar19 <= fVar4) {
+          if (fVar15 <= fVar4) {
 LAB_140a236d0:
-            pAVar17 = (AnimVyzScene *)pAVar3->cameraIndex;
-            fVar20 = fVar19 - fVar2;
+            xcam = (AnimVyzScene *)pAVar3->cameraIndex;
+            fVar16 = fVar15 - fVar2;
             break;
           }
         }
-        else if (fVar19 < fVar4) goto LAB_140a236d0;
+        else if (fVar15 < fVar4) goto LAB_140a236d0;
       }
     }
-    if (pAVar17 == (AnimVyzScene *)0x0) {
+    if (xcam == (AnimVyzScene *)0x0) {
       XCamData::Clear(&pcVar10->xCam);
     }
     else {
-      pAVar13 = (AnimVyzScene *)XCamData::GetActiveXCam(&pcVar10->xCam);
-      if (pAVar13 != pAVar17) {
-        XCamData::Init(&pcVar10->xCam,(XCam *)pAVar17);
+      pAVar11 = (AnimVyzScene *)XCamData::GetActiveXCam(&pcVar10->xCam);
+      if (pAVar11 != xcam) {
+        XCamData::Init(&pcVar10->xCam,(XCam *)xcam);
       }
-      XCamData::SetStartTime(&pcVar10->xCam,pcVar10->time - (int)(fVar20 * 1000.0));
+      XCamData::SetStartTime(&pcVar10->xCam,pcVar10->time - (int)(fVar16 * 1000.0));
       AnimVisualizer_ApplySceneAlignment
-                (pAVar16,(AnimVyzModel *)0x0,&vec3_origin,&vec3_origin,&local_118,&local_108);
+                (scene,(AnimVyzModel *)0x0,&vec3_origin,&vec3_origin,&local_118,&local_108);
       AnglesToQuat(&local_108,&local_f8);
       XCamData::SetSceneTransform(&pcVar10->xCam,&local_118,&local_f8);
       if ((pgVar7 != (gentity_s *)0x0) && (pgVar7->client != (gclient_s *)0x0)) {
@@ -1140,21 +1143,21 @@ LAB_140a236d0:
 
 float __cdecl
 <lambda_1ac17ad0f998f08f1d8f3f8382fc4590>::<lambda_invoker_cdecl>
-          (float param_1,float param_2,float param_3,float param_4)
+          (float timeIntoAnimation,float duration,float targetWeight,float blendRate)
 
 {
   float fVar1;
   
-  if (param_4 != 0.0) {
-    fVar1 = param_3 / param_4;
-    if (param_1 < fVar1) {
-      return (param_1 * param_3) / fVar1;
+  if (blendRate != 0.0) {
+    fVar1 = targetWeight / blendRate;
+    if (timeIntoAnimation < fVar1) {
+      return (timeIntoAnimation * targetWeight) / fVar1;
     }
-    if (param_2 - fVar1 <= param_1) {
-      return (param_2 - param_1) * param_3;
+    if (duration - fVar1 <= timeIntoAnimation) {
+      return (duration - timeIntoAnimation) * targetWeight;
     }
   }
-  return param_3;
+  return targetWeight;
 }
 
 
@@ -1179,7 +1182,8 @@ float __cdecl
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_UpdateAnimationState(AnimVyzModel *param_1,float param_2,bool param_3)
+void __cdecl
+AnimVisualizer_UpdateAnimationState(AnimVyzModel *modelInstance,float currentTime,bool reset)
 
 {
   uint uVar1;
@@ -1192,21 +1196,21 @@ void __cdecl AnimVisualizer_UpdateAnimationState(AnimVyzModel *param_1,float par
   AnimVyzAnimation *pAVar8;
   int iVar9;
   longlong lVar10;
-  undefined1 uVar11;
+  undefined1 notify;
+  AnimVyzAnimation *pAVar11;
   AnimVyzAnimation *pAVar12;
-  AnimVyzAnimation *pAVar13;
-  scr_string_t *psVar14;
-  AnimVyzAnimation *pAVar15;
-  undefined1 auVar16 [16];
+  scr_string_t *psVar13;
+  AnimVyzAnimation *pAVar14;
+  undefined1 auVar15 [16];
   undefined1 extraout_var [60];
-  undefined1 auVar17 [64];
+  undefined1 auVar16 [64];
+  float fVar17;
   float fVar18;
-  float fVar19;
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar22 [64];
-  double dVar23;
+  undefined1 auVar21 [64];
+  double dVar22;
   undefined1 auStackY_318 [32];
   undefined1 local_2b8 [16];
   float afStack_2a8 [2];
@@ -1217,145 +1221,147 @@ void __cdecl AnimVisualizer_UpdateAnimationState(AnimVyzModel *param_1,float par
   undefined1 extraout_var_00 [60];
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_318;
-  for (pAVar8 = param_1->animationList[0];
-      (pAVar13 = (AnimVyzAnimation *)0x0, pAVar8 != (AnimVyzAnimation *)0x0 &&
-      ((param_2 < pAVar8->startTime ||
-       (pAVar13 = pAVar8, pAVar8->startTime + pAVar8->duration <= param_2)))); pAVar8 = pAVar8->next
-      ) {
+  for (pAVar8 = modelInstance->animationList[0];
+      (pAVar12 = (AnimVyzAnimation *)0x0, pAVar8 != (AnimVyzAnimation *)0x0 &&
+      ((currentTime < pAVar8->startTime ||
+       (pAVar12 = pAVar8, pAVar8->startTime + pAVar8->duration <= currentTime))));
+      pAVar8 = pAVar8->next) {
   }
-  for (pAVar15 = param_1->animationList[1];
-      (pAVar12 = (AnimVyzAnimation *)0x0, pAVar15 != (AnimVyzAnimation *)0x0 &&
-      ((param_2 < pAVar15->startTime ||
-       (pAVar12 = pAVar15, pAVar15->startTime + pAVar15->duration <= param_2))));
-      pAVar15 = pAVar15->next) {
+  for (pAVar14 = modelInstance->animationList[1];
+      (pAVar11 = (AnimVyzAnimation *)0x0, pAVar14 != (AnimVyzAnimation *)0x0 &&
+      ((currentTime < pAVar14->startTime ||
+       (pAVar11 = pAVar14, pAVar14->startTime + pAVar14->duration <= currentTime))));
+      pAVar14 = pAVar14->next) {
   }
-  pAVar15 = param_1->currentAnimation[1];
-  fVar18 = param_2;
-  local_2b8[0] = param_3;
-  local_2b8._8_8_ = pAVar15;
-  if ((pAVar12 == (AnimVyzAnimation *)0x0) == param_1->headOn) {
+  pAVar14 = modelInstance->currentAnimation[1];
+  fVar17 = currentTime;
+  local_2b8[0] = reset;
+  local_2b8._8_8_ = pAVar14;
+  if ((pAVar11 == (AnimVyzAnimation *)0x0) == modelInstance->headOn) {
     bVar5 = false;
-    uVar11 = param_3;
+    notify = reset;
   }
   else {
-    param_1->headOn = pAVar12 == (AnimVyzAnimation *)0x0;
-    CG_ClientModel_SetModel(LOCAL_CLIENT_0,param_1->clientModelIndex,param_1->models[0]);
-    ppXVar6 = param_1->models + 1;
+    modelInstance->headOn = pAVar11 == (AnimVyzAnimation *)0x0;
+    CG_ClientModel_SetModel(LOCAL_CLIENT_0,modelInstance->clientModelIndex,modelInstance->models[0])
+    ;
+    ppXVar6 = modelInstance->models + 1;
     iVar9 = 1;
-    if (param_1->models[1] != (XModel *)0x0) {
-      psVar14 = param_1->attachNames;
+    if (modelInstance->models[1] != (XModel *)0x0) {
+      psVar13 = modelInstance->attachNames;
       do {
-        psVar14 = psVar14 + 1;
-        if ((param_1->headOn != false) || (param_1->headIdx != iVar9)) {
-          CG_ClientModel_AddModel(LOCAL_CLIENT_0,param_1->clientModelIndex,*ppXVar6,*psVar14);
+        psVar13 = psVar13 + 1;
+        if ((modelInstance->headOn != false) || (modelInstance->headIdx != iVar9)) {
+          CG_ClientModel_AddModel(LOCAL_CLIENT_0,modelInstance->clientModelIndex,*ppXVar6,*psVar13);
         }
         ppXVar6 = ppXVar6 + 1;
         iVar9 = iVar9 + 1;
-        pAVar15 = (AnimVyzAnimation *)local_2b8._8_8_;
-        param_3 = (bool)local_2b8[0];
+        pAVar14 = (AnimVyzAnimation *)local_2b8._8_8_;
+        reset = (bool)local_2b8[0];
       } while (*ppXVar6 != (XModel *)0x0);
     }
     bVar5 = true;
-    uVar11 = (char)ppXVar6;
+    notify = (char)ppXVar6;
   }
   cVar7 = '\x01';
   if (!bVar5) {
-    cVar7 = param_3;
+    cVar7 = reset;
   }
-  pDVar2 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,param_1->clientModelIndex);
+  pDVar2 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,modelInstance->clientModelIndex);
   if (pDVar2 != (DObj *)0x0) {
-    auVar21 = ZEXT464(0x3f800000);
-    auVar20 = ZEXT1264(ZEXT812(0));
-    if ((param_1->currentAnimation[0] != pAVar13) || (cVar7 != '\0')) {
-      param_1->currentAnimation[0] = pAVar13;
-      if ((param_1->isSiege == false) && (pAVar13 != (AnimVyzAnimation *)0x0)) {
+    auVar20 = ZEXT464(0x3f800000);
+    auVar19 = ZEXT1264(ZEXT812(0));
+    if ((modelInstance->currentAnimation[0] != pAVar12) || (cVar7 != '\0')) {
+      modelInstance->currentAnimation[0] = pAVar12;
+      if ((modelInstance->isSiege == false) && (pAVar12 != (AnimVyzAnimation *)0x0)) {
         XAnimSetGoalWeightKnob
-                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar13->deltaAnimationTreeIndex,1.0,
-                   pAVar13->blendInTime,1.0,0,0,DEFAULT);
-        fVar18 = (param_2 - pAVar13->startTime) / pAVar13->duration;
-        fVar19 = fVar18 + pAVar13->startTimeRatio;
-        uVar1 = pAVar13->deltaAnimationTreeIndex;
+                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar12->deltaAnimationTreeIndex,1.0,
+                   pAVar12->blendInTime,1.0,0,0,DEFAULT);
+        fVar17 = (currentTime - pAVar12->startTime) / pAVar12->duration;
+        fVar18 = fVar17 + pAVar12->startTimeRatio;
+        uVar1 = pAVar12->deltaAnimationTreeIndex;
         pXVar3 = DObjGetTree(pDVar2);
-        uVar11 = 0;
-        XAnimSetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,uVar1,fVar19);
+        notify = 0;
+        XAnimSetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,uVar1,fVar18);
       }
-      DObjUpdateClientInfo((DObj *)local_2b8,fVar18,(bool)uVar11,0);
+      DObjUpdateClientInfo((DObj *)local_2b8,fVar17,(bool)notify,0);
     }
-    if ((param_1->isSiege != false) && (param_1->currentAnimation[0] != (AnimVyzAnimation *)0x0)) {
-      fVar19 = (param_2 - pAVar8->startTime) / pAVar8->animationDuration;
+    if ((modelInstance->isSiege != false) &&
+       (modelInstance->currentAnimation[0] != (AnimVyzAnimation *)0x0)) {
+      fVar18 = (currentTime - pAVar8->startTime) / pAVar8->animationDuration;
       uVar1 = pAVar8->deltaAnimationTreeIndex;
       pXVar3 = DObjGetTree(pDVar2);
-      uVar11 = false;
-      XAnimSetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,uVar1,fVar19);
-      DObjUpdateClientInfo((DObj *)local_2b8,fVar18,(bool)uVar11,0);
+      notify = false;
+      XAnimSetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,uVar1,fVar18);
+      DObjUpdateClientInfo((DObj *)local_2b8,fVar17,(bool)notify,0);
     }
-    fVar19 = auVar21._0_4_;
-    if ((param_1->currentAnimation[1] != pAVar12) || (cVar7 != '\0')) {
-      if (pAVar15 != (AnimVyzAnimation *)0x0) {
-        uVar11 = 0;
+    fVar18 = auVar20._0_4_;
+    if ((modelInstance->currentAnimation[1] != pAVar11) || (cVar7 != '\0')) {
+      if (pAVar14 != (AnimVyzAnimation *)0x0) {
+        notify = 0;
         XAnimSetCompleteGoalWeight
-                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar15->deltaAnimationTreeIndex,auVar20._0_4_,
-                   auVar20._0_4_,fVar19,0,0,0,DEFAULT,(XModelNameMap *)0x0);
-        fVar19 = auVar21._0_4_;
+                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar14->deltaAnimationTreeIndex,auVar19._0_4_,
+                   auVar19._0_4_,fVar18,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+        fVar18 = auVar20._0_4_;
       }
-      if (pAVar12 != (AnimVyzAnimation *)0x0) {
-        uVar11 = 0;
+      if (pAVar11 != (AnimVyzAnimation *)0x0) {
+        notify = 0;
         XAnimSetCompleteGoalWeight
-                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar12->deltaAnimationTreeIndex,fVar19,
-                   auVar20._0_4_,fVar19,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+                  (pDVar2,0,XANIM_SUBTREE_DEFAULT,pAVar11->deltaAnimationTreeIndex,fVar18,
+                   auVar19._0_4_,fVar18,0,0,0,DEFAULT,(XModelNameMap *)0x0);
       }
-      DObjUpdateClientInfo((DObj *)local_2b8,fVar18,(bool)uVar11,0);
-      param_1->currentAnimation[1] = pAVar12;
+      DObjUpdateClientInfo((DObj *)local_2b8,fVar17,(bool)notify,0);
+      modelInstance->currentAnimation[1] = pAVar11;
     }
-    pAVar8 = param_1->animationList[0];
+    pAVar8 = modelInstance->animationList[0];
     local_248[0] = 0;
     local_248[0x19] = 0;
     local_248[0x32] = 0;
     local_248[0x4b] = 0;
     local_248[100] = 0;
-    pDVar2 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,param_1->clientModelIndex);
+    pDVar2 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,modelInstance->clientModelIndex);
     if ((pDVar2 != (DObj *)0x0) && (pAVar8 != (AnimVyzAnimation *)0x0)) {
       local_88 = in_ZMM10._0_16_;
-      dVar23 = 0.033;
+      dVar22 = 0.033;
       do {
         lVar10 = 0;
         do {
           if (pAVar8->additiveAnimations[lVar10].inUse != false) {
-            fVar18 = pAVar8->additiveAnimations[lVar10].bias;
-            fVar19 = fVar18 + pAVar8->startTime;
-            fVar18 = pAVar8->duration - fVar18;
-            auVar16 = auVar20._0_16_;
+            fVar17 = pAVar8->additiveAnimations[lVar10].bias;
+            fVar18 = fVar17 + pAVar8->startTime;
+            fVar17 = pAVar8->duration - fVar17;
+            auVar15 = auVar19._0_16_;
             if (lVar10 == 4) {
               iVar9 = pAVar8->additiveAnimations[4].treeIndex;
               pXVar3 = DObjGetTree(pDVar2);
-              auVar21._0_4_ = XAnimGetLength(pXVar3->anims,iVar9 + 1);
-              auVar21._4_60_ = extraout_var;
-              fVar18 = auVar21._0_4_ * pAVar8->additiveAnimations[4].loopFactor;
-              auVar16 = auVar21._0_16_;
+              auVar20._0_4_ = XAnimGetLength(pXVar3->anims,iVar9 + 1);
+              auVar20._4_60_ = extraout_var;
+              fVar17 = auVar20._0_4_ * pAVar8->additiveAnimations[4].loopFactor;
+              auVar15 = auVar20._0_16_;
             }
-            auVar21 = ZEXT1664(auVar16);
+            auVar20 = ZEXT1664(auVar15);
             bVar5 = false;
-            auVar17._0_4_ = auVar20._0_4_;
-            if ((((auVar17._0_4_ < fVar18) && (auVar17._0_4_ <= fVar19)) && (fVar19 <= param_2)) &&
-               (param_2 < fVar18 + fVar19)) {
-              fVar19 = param_2 - fVar19;
-              auVar17._0_4_ =
+            auVar16._0_4_ = auVar19._0_4_;
+            if ((((auVar16._0_4_ < fVar17) && (auVar16._0_4_ <= fVar18)) && (fVar18 <= currentTime))
+               && (currentTime < fVar17 + fVar18)) {
+              fVar18 = currentTime - fVar18;
+              auVar16._0_4_ =
                    <lambda_1ac17ad0f998f08f1d8f3f8382fc4590>::<lambda_invoker_cdecl>
-                             (fVar19,fVar18,param_1->additiveAnimationWeights[lVar10],
-                              param_1->additiveAnimationBlendRate);
-              auVar17._4_60_ = extraout_var_00;
-              auVar22 = ZEXT1664(auVar17._0_16_);
-              if (auVar21._0_4_ != auVar20._0_4_) {
-                fVar18 = fmodf(fVar19,auVar21._0_4_);
-                auVar17._0_4_ = auVar22._0_4_;
-                bVar5 = (double)fVar18 < dVar23;
+                             (fVar18,fVar17,modelInstance->additiveAnimationWeights[lVar10],
+                              modelInstance->additiveAnimationBlendRate);
+              auVar16._4_60_ = extraout_var_00;
+              auVar21 = ZEXT1664(auVar16._0_16_);
+              if (auVar20._0_4_ != auVar19._0_4_) {
+                fVar17 = fmodf(fVar18,auVar20._0_4_);
+                auVar16._0_4_ = auVar21._0_4_;
+                bVar5 = (double)fVar17 < dVar22;
               }
             }
             lVar4 = (longlong)local_248[lVar10 * 0x19];
             if (local_248[lVar10 * 0x19] < 8) {
-              fVar18 = (float)pAVar8->additiveAnimations[lVar10].treeIndex;
-              afStack_2a8[lVar4 * 3 + lVar10 * 0x19 + 1] = auVar17._0_4_;
-              afStack_2a8[lVar4 * 3 + lVar10 * 0x19] = fVar18;
+              fVar17 = (float)pAVar8->additiveAnimations[lVar10].treeIndex;
+              afStack_2a8[lVar4 * 3 + lVar10 * 0x19 + 1] = auVar16._0_4_;
+              afStack_2a8[lVar4 * 3 + lVar10 * 0x19] = fVar17;
               auStack_2a0[lVar10 * 100 + lVar4 * 0xc] = bVar5;
               local_248[lVar10 * 0x19] = local_248[lVar10 * 0x19] + 1;
             }
@@ -1393,28 +1399,28 @@ void __cdecl AnimVisualizer_UpdateAnimationState(AnimVyzModel *param_1,float par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVyzModel *param_2)
+void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *scene,AnimVyzModel *modelInstance)
 
 {
   AnimVyzAnimation **ppAVar1;
   uint uVar2;
   undefined1 auVar3 [16];
-  DObj *pDVar4;
-  XAnimTree *pXVar5;
+  DObj *obj;
+  XAnimTree *pXVar4;
+  AnimVyzAnimation *pAVar5;
   AnimVyzAnimation *pAVar6;
+  XAnim_s *anims;
   AnimVyzAnimation *pAVar7;
-  XAnim_s *pXVar8;
-  AnimVyzAnimation *pAVar9;
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  float fVar16;
+  float fVar14;
+  undefined4 uVar15;
+  undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
-  undefined4 uVar19;
   undefined1 auStackY_338 [32];
   vec3_t local_300;
   vec3_t local_2f0;
@@ -1441,59 +1447,59 @@ void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVy
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_338;
   AnimVisualizer_ApplySceneAlignment
-            (param_1,param_2,&param_2->initialPosition,&param_2->initialAngles,&local_300,&local_2f0
-            );
-  pDVar4 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,param_2->clientModelIndex);
-  if (pDVar4 != (DObj *)0x0) {
-    if (((param_1->moving != false) && (param_2->animationList[0] != (AnimVyzAnimation *)0x0)) &&
-       (param_2->isSiege == false)) {
-      if (param_2->cinematicAnimations == false) {
-        pAVar6 = (AnimVyzAnimation *)0x0;
-        auVar13 = ZEXT1264(ZEXT812(0));
+            (scene,modelInstance,&modelInstance->initialPosition,&modelInstance->initialAngles,
+             &local_300,&local_2f0);
+  obj = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,modelInstance->clientModelIndex);
+  if (obj != (DObj *)0x0) {
+    if (((scene->moving != false) && (modelInstance->animationList[0] != (AnimVyzAnimation *)0x0))
+       && (modelInstance->isSiege == false)) {
+      if (modelInstance->cinematicAnimations == false) {
+        pAVar5 = (AnimVyzAnimation *)0x0;
+        auVar11 = ZEXT1264(ZEXT812(0));
         local_2c0._0_8_ = 0;
         local_2c0.v[2] = 0.0;
-        fVar10 = 0.0;
-        pAVar7 = pAVar6;
-        pAVar9 = param_2->animationList[0];
+        fVar8 = 0.0;
+        pAVar6 = pAVar5;
+        pAVar7 = modelInstance->animationList[0];
+        uVar15 = 0.0;
+        uVar16 = 0.0;
         uVar17 = 0.0;
-        uVar18 = 0.0;
-        uVar19 = 0.0;
         do {
-          if (param_1->currentTime < fVar10) break;
-          fVar12 = pAVar9->startTrimTime;
-          fVar11 = pAVar9->animationDuration - fVar12;
-          auVar15 = ZEXT1664(auVar13._0_16_);
-          fVar16 = auVar13._0_4_;
-          if (pAVar9->next != (AnimVyzAnimation *)0x0) {
-            fVar16 = pAVar9->blendOutTime;
+          if (scene->currentTime < fVar8) break;
+          fVar10 = pAVar7->startTrimTime;
+          fVar9 = pAVar7->animationDuration - fVar10;
+          auVar13 = ZEXT1664(auVar11._0_16_);
+          fVar14 = auVar11._0_4_;
+          if (pAVar7->next != (AnimVyzAnimation *)0x0) {
+            fVar14 = pAVar7->blendOutTime;
           }
-          if (pAVar7 != (AnimVyzAnimation *)0x0) {
-            auVar15 = ZEXT464((uint)pAVar7->blendInTime);
+          if (pAVar6 != (AnimVyzAnimation *)0x0) {
+            auVar13 = ZEXT464((uint)pAVar6->blendInTime);
           }
-          fVar16 = fVar11 - fVar16;
-          auVar3 = vminss_avx(ZEXT416((uint)(param_1->currentTime - fVar10)),ZEXT416((uint)fVar16));
-          auVar14 = ZEXT1664(auVar3);
-          if (fVar12 == auVar13._0_4_) {
-            if (pAVar9->shotNumber != (int)pAVar6) {
+          fVar14 = fVar9 - fVar14;
+          auVar3 = vminss_avx(ZEXT416((uint)(scene->currentTime - fVar8)),ZEXT416((uint)fVar14));
+          auVar12 = ZEXT1664(auVar3);
+          if (fVar10 == auVar11._0_4_) {
+            if (pAVar7->shotNumber != (int)pAVar5) {
               AnimVisualizer_ApplySceneAlignment
-                        (param_1,param_2,&param_2->initialPosition,&param_2->initialAngles,
-                         &local_300,&local_2f0);
-              pAVar6 = (AnimVyzAnimation *)(ulonglong)((int)pAVar6 + 1);
+                        (scene,modelInstance,&modelInstance->initialPosition,
+                         &modelInstance->initialAngles,&local_300,&local_2f0);
+              pAVar5 = (AnimVyzAnimation *)(ulonglong)((int)pAVar5 + 1);
             }
-            uVar2 = pAVar9->deltaAnimationTreeIndex;
-            pXVar8 = CG_ClientModel_GetAnims(LOCAL_CLIENT_0,param_2->clientModelIndex);
-            XAnimGetAbsDelta(pXVar8,uVar2,&local_290,&local_2a0,auVar14._0_4_ / fVar11);
+            uVar2 = pAVar7->deltaAnimationTreeIndex;
+            anims = CG_ClientModel_GetAnims(LOCAL_CLIENT_0,modelInstance->clientModelIndex);
+            XAnimGetAbsDelta(anims,uVar2,&local_290,&local_2a0,auVar12._0_4_ / fVar9);
           }
           else {
-            uVar2 = pAVar9->deltaAnimationTreeIndex;
-            fVar11 = 1.0 / pAVar9->animationDuration;
-            pXVar5 = DObjGetTree(pDVar4);
-            auVar3 = vminss_avx(ZEXT416((uint)((auVar14._0_4_ + fVar12) * fVar11)),
+            uVar2 = pAVar7->deltaAnimationTreeIndex;
+            fVar9 = 1.0 / pAVar7->animationDuration;
+            pXVar4 = DObjGetTree(obj);
+            auVar3 = vminss_avx(ZEXT416((uint)((auVar12._0_4_ + fVar10) * fVar9)),
                                 ZEXT416(0x3f800000));
-            XAnimGetAbsDelta(pXVar5->anims,uVar2,&local_260,&local_270,auVar3._0_4_);
-            uVar2 = pAVar9->deltaAnimationTreeIndex;
-            pXVar5 = DObjGetTree(pDVar4);
-            XAnimGetAbsDelta(pXVar5->anims,uVar2,&local_280,&local_2d0,fVar11 * fVar12);
+            XAnimGetAbsDelta(pXVar4->anims,uVar2,&local_260,&local_270,auVar3._0_4_);
+            uVar2 = pAVar7->deltaAnimationTreeIndex;
+            pXVar4 = DObjGetTree(obj);
+            XAnimGetAbsDelta(pXVar4->anims,uVar2,&local_280,&local_2d0,fVar9 * fVar10);
             local_2d0.v[0] = -local_2d0.v[0];
             local_2d0.v[1] = -local_2d0.v[1];
             local_2d0.v[2] = -local_2d0.v[2];
@@ -1511,23 +1517,23 @@ void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVy
           QuatToAxis(&local_290,&local_110);
           MatrixMultiply(&local_110,(tmat33_t<vec3_t> *)&local_190,(tmat33_t<vec3_t> *)&local_1f0);
           AxisToAngles((tmat33_t<vec3_t> *)&local_1f0,&local_2f0);
-          if (auVar14._0_4_ < auVar15._0_4_) {
-            fVar12 = auVar14._0_4_ / auVar15._0_4_;
-            auVar15 = ZEXT1664(CONCAT124(auVar14._4_12_,fVar12));
-            local_300.v[0] = (local_300.v[0] - (float)uVar17) * fVar12 + (float)uVar17;
-            local_300.v[1] = (local_300.v[1] - (float)uVar18) * fVar12 + (float)uVar18;
-            local_300.v[2] = (local_300.v[2] - (float)uVar19) * fVar12 + (float)uVar19;
+          if (auVar12._0_4_ < auVar13._0_4_) {
+            fVar10 = auVar12._0_4_ / auVar13._0_4_;
+            auVar13 = ZEXT1664(CONCAT124(auVar12._4_12_,fVar10));
+            local_300.v[0] = (local_300.v[0] - (float)uVar15) * fVar10 + (float)uVar15;
+            local_300.v[1] = (local_300.v[1] - (float)uVar16) * fVar10 + (float)uVar16;
+            local_300.v[2] = (local_300.v[2] - (float)uVar17) * fVar10 + (float)uVar17;
             AnglesToQuat(&local_2c0,&local_250);
             AnglesToQuat(&local_2f0,&local_2e0);
-            QuatSlerp(&local_250,&local_2e0,auVar15._0_4_,&local_2e0);
-            fVar12 = SQRT(local_2e0.v[1] * local_2e0.v[1] + local_2e0.v[0] * local_2e0.v[0] +
+            QuatSlerp(&local_250,&local_2e0,auVar13._0_4_,&local_2e0);
+            fVar10 = SQRT(local_2e0.v[1] * local_2e0.v[1] + local_2e0.v[0] * local_2e0.v[0] +
                           local_2e0.v[2] * local_2e0.v[2] + local_2e0.v[3] * local_2e0.v[3]);
-            if (fVar12 != auVar13._0_4_) {
-              fVar12 = 1.0 / fVar12;
-              local_2e0.v[0] = local_2e0.v[0] * fVar12;
-              local_2e0.v[1] = local_2e0.v[1] * fVar12;
-              local_2e0.v[2] = local_2e0.v[2] * fVar12;
-              local_2e0.v[3] = local_2e0.v[3] * fVar12;
+            if (fVar10 != auVar11._0_4_) {
+              fVar10 = 1.0 / fVar10;
+              local_2e0.v[0] = local_2e0.v[0] * fVar10;
+              local_2e0.v[1] = local_2e0.v[1] * fVar10;
+              local_2e0.v[2] = local_2e0.v[2] * fVar10;
+              local_2e0.v[3] = local_2e0.v[3] * fVar10;
             }
             UnitQuatToAngles(&local_2e0,&local_2f0);
           }
@@ -1535,27 +1541,27 @@ void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVy
           local_2c0._0_8_ = local_2f0._0_8_;
           local_2a8 = local_300.v[2];
           local_2b0 = CONCAT44(local_300.v[1],local_300.v[0]);
-          ppAVar1 = &pAVar9->next;
-          fVar10 = fVar10 + fVar16;
-          pAVar7 = pAVar9;
-          pAVar9 = *ppAVar1;
-          uVar17 = local_300.v[0];
-          uVar18 = local_300.v[1];
-          uVar19 = local_300.v[2];
+          ppAVar1 = &pAVar7->next;
+          fVar8 = fVar8 + fVar14;
+          pAVar6 = pAVar7;
+          pAVar7 = *ppAVar1;
+          uVar15 = local_300.v[0];
+          uVar16 = local_300.v[1];
+          uVar17 = local_300.v[2];
         } while (*ppAVar1 != (AnimVyzAnimation *)0x0);
       }
       else {
-        pAVar7 = param_2->currentAnimation[0];
-        if (pAVar7 == (AnimVyzAnimation *)0x0) {
+        pAVar6 = modelInstance->currentAnimation[0];
+        if (pAVar6 == (AnimVyzAnimation *)0x0) {
           return;
         }
-        fVar10 = (param_1->currentTime - pAVar7->startTime) / pAVar7->duration;
-        if (1.0 <= fVar10) {
+        fVar8 = (scene->currentTime - pAVar6->startTime) / pAVar6->duration;
+        if (1.0 <= fVar8) {
           return;
         }
-        uVar2 = pAVar7->deltaAnimationTreeIndex;
-        pXVar5 = DObjGetTree(pDVar4);
-        XAnimGetAbsDelta(pXVar5->anims,uVar2,&local_290,&local_2a0,fVar10);
+        uVar2 = pAVar6->deltaAnimationTreeIndex;
+        pXVar4 = DObjGetTree(obj);
+        XAnimGetAbsDelta(pXVar4->anims,uVar2,&local_290,&local_2a0,fVar8);
         AnglesAndOriginToMatrix43(&local_2f0,&local_300,&local_1f0);
         MatrixTransformVector43(&local_2a0,&local_1f0,&local_300);
         QuatToAxis(&local_290,&local_240);
@@ -1563,8 +1569,8 @@ void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVy
         AxisToAngles(&local_218,&local_2f0);
       }
     }
-    CG_ClientModel_SetOrigin(LOCAL_CLIENT_0,param_2->clientModelIndex,&local_300);
-    CG_ClientModel_SetAngles(LOCAL_CLIENT_0,param_2->clientModelIndex,&local_2f0);
+    CG_ClientModel_SetOrigin(LOCAL_CLIENT_0,modelInstance->clientModelIndex,&local_300);
+    CG_ClientModel_SetAngles(LOCAL_CLIENT_0,modelInstance->clientModelIndex,&local_2f0);
   }
   return;
 }
@@ -1589,7 +1595,7 @@ void __cdecl AnimVisualizer_UpdatePositionAndAngles(AnimVyzScene *param_1,AnimVy
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_UpdateScene(AnimVyzScene *param_1,float param_2,bool param_3)
+void __cdecl AnimVisualizer_UpdateScene(AnimVyzScene *scene,float currentTime,bool forceHostSend)
 
 {
   AnimVyzModel *pAVar1;
@@ -1603,41 +1609,41 @@ void __cdecl AnimVisualizer_UpdateScene(AnimVyzScene *param_1,float param_2,bool
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
-  if (param_3) {
-    param_1->sendPeriod = 0.0;
+  if (forceHostSend) {
+    scene->sendPeriod = 0.0;
   }
   bVar2 = true;
-  if (param_1->sceneDuration <= param_2) {
-    if (param_1->looping == false) {
-      param_1->playbackState = Stopped;
+  if (scene->sceneDuration <= currentTime) {
+    if (scene->looping == false) {
+      scene->playbackState = Stopped;
       bVar2 = false;
-      param_1->sendPeriod = 0.0;
-      param_2 = param_1->sceneDuration;
+      scene->sendPeriod = 0.0;
+      currentTime = scene->sceneDuration;
     }
     else {
-      for (pAVar1 = param_1->modelList; param_2 = 0.0, pAVar1 != (AnimVyzModel *)0x0;
+      for (pAVar1 = scene->modelList; currentTime = 0.0, pAVar1 != (AnimVyzModel *)0x0;
           pAVar1 = pAVar1->next) {
         pAVar1->currentAnimation[0] = (AnimVyzAnimation *)0x0;
       }
     }
   }
-  param_1->currentTime = param_2;
+  scene->currentTime = currentTime;
   if (bVar2) {
-    for (pAVar1 = param_1->modelList; pAVar1 != (AnimVyzModel *)0x0; pAVar1 = pAVar1->next) {
+    for (pAVar1 = scene->modelList; pAVar1 != (AnimVyzModel *)0x0; pAVar1 = pAVar1->next) {
       if (pAVar1->clientModelIndex != -1) {
-        AnimVisualizer_UpdateAnimationState(pAVar1,param_2,false);
-        AnimVisualizer_UpdatePositionAndAngles(param_1,pAVar1);
+        AnimVisualizer_UpdateAnimationState(pAVar1,currentTime,false);
+        AnimVisualizer_UpdatePositionAndAngles(scene,pAVar1);
       }
     }
   }
-  if (param_1->sendPeriod <= param_1->sendTime) {
+  if (scene->sendPeriod <= scene->sendTime) {
     local_238 = "playing";
-    if (param_1->playbackState != Playing) {
+    if (scene->playbackState != Playing) {
       local_238 = "stopped";
     }
-    param_1->sendPeriod = 0.033333335;
-    param_1->sendTime = 0.0;
-    local_230 = (double)param_1->currentTime;
+    scene->sendPeriod = 0.033333335;
+    scene->sendTime = 0.0;
+    local_230 = (double)scene->currentTime;
     Com_sprintf(local_228,0x200,s_RspPlaybackState);
     lVar4 = -1;
     do {
@@ -1668,7 +1674,8 @@ void __cdecl AnimVisualizer_UpdateScene(AnimVyzScene *param_1,float param_2,bool
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_SetPlaybackPosition(AnimVyzScene *param_1,float param_2,bool param_3)
+void __cdecl
+AnimVisualizer_SetPlaybackPosition(AnimVyzScene *scene,float time,bool forcePlayFromStart)
 
 {
   float *pfVar1;
@@ -1677,68 +1684,68 @@ void __cdecl AnimVisualizer_SetPlaybackPosition(AnimVyzScene *param_1,float para
   undefined1 auVar4 [16];
   AnimVyzModel *pAVar5;
   DObj *pDVar6;
-  undefined1 uVar7;
-  float fVar8;
+  undefined1 notify;
+  float fVar7;
   undefined1 in_register_00001244 [60];
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
-  float fVar11;
+  float fVar10;
   
-  auVar9._4_60_ = in_register_00001244;
-  auVar9._0_4_ = param_2;
-  bVar2 = param_1->looping;
-  PVar3 = param_1->playbackState;
-  param_1->looping = false;
-  param_1->playbackState = Playing;
-  fVar11 = param_1->playbackSpeed;
-  param_1->playbackSpeed = 1.0;
-  auVar10 = ZEXT1664(auVar9._0_16_);
-  if (param_3) {
-    pAVar5 = param_1->modelList;
-    param_1->currentTime = 0.0;
+  auVar8._4_60_ = in_register_00001244;
+  auVar8._0_4_ = time;
+  bVar2 = scene->looping;
+  PVar3 = scene->playbackState;
+  scene->looping = false;
+  scene->playbackState = Playing;
+  fVar10 = scene->playbackSpeed;
+  scene->playbackSpeed = 1.0;
+  auVar9 = ZEXT1664(auVar8._0_16_);
+  if (forcePlayFromStart) {
+    pAVar5 = scene->modelList;
+    scene->currentTime = 0.0;
     for (; pAVar5 != (AnimVyzModel *)0x0; pAVar5 = pAVar5->next) {
       pAVar5->currentAnimation[0] = (AnimVyzAnimation *)0x0;
     }
   }
-  pfVar1 = &param_1->currentTime;
-  if ((param_2 == 0.0) || (fVar8 = *pfVar1, param_2 <= fVar8)) {
-    pAVar5 = param_1->modelList;
+  pfVar1 = &scene->currentTime;
+  if ((time == 0.0) || (fVar7 = *pfVar1, time <= fVar7)) {
+    pAVar5 = scene->modelList;
     *pfVar1 = 0.0;
-    fVar8 = 0.0;
+    fVar7 = 0.0;
     if (pAVar5 != (AnimVyzModel *)0x0) {
       do {
         pAVar5->currentAnimation[0] = (AnimVyzAnimation *)0x0;
         pAVar5 = pAVar5->next;
       } while (pAVar5 != (AnimVyzModel *)0x0);
-      fVar8 = *pfVar1;
+      fVar7 = *pfVar1;
     }
   }
-  auVar4 = vminss_avx(auVar9._0_16_,ZEXT416(0x3c23d70a));
-  auVar9 = ZEXT1664(auVar4);
+  auVar4 = vminss_avx(auVar8._0_16_,ZEXT416(0x3c23d70a));
+  auVar8 = ZEXT1664(auVar4);
   do {
-    pAVar5 = param_1->modelList;
+    pAVar5 = scene->modelList;
     if (pAVar5 != (AnimVyzModel *)0x0) {
       do {
         if (pAVar5->clientModelIndex != -1) {
-          fVar8 = *pfVar1;
-          uVar7 = 0;
-          AnimVisualizer_UpdateAnimationState(pAVar5,fVar8,false);
+          fVar7 = *pfVar1;
+          notify = 0;
+          AnimVisualizer_UpdateAnimationState(pAVar5,fVar7,false);
           pDVar6 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,pAVar5->clientModelIndex);
           if (pDVar6 != (DObj *)0x0) {
-            DObjUpdateClientInfo((DObj *)&stack0x00000018,fVar8,(bool)uVar7,0);
+            DObjUpdateClientInfo((DObj *)&stack0x00000018,fVar7,(bool)notify,0);
           }
         }
         pAVar5 = pAVar5->next;
       } while (pAVar5 != (AnimVyzModel *)0x0);
-      fVar8 = *pfVar1;
+      fVar7 = *pfVar1;
     }
-    fVar8 = fVar8 + auVar9._0_4_;
-    *pfVar1 = fVar8;
-  } while (fVar8 < auVar10._0_4_);
-  param_1->looping = bVar2;
-  param_1->playbackState = PVar3;
-  param_1->playbackSpeed = fVar11;
-  AnimVisualizer_UpdateScene(param_1,fVar8,true);
+    fVar7 = fVar7 + auVar8._0_4_;
+    *pfVar1 = fVar7;
+  } while (fVar7 < auVar9._0_4_);
+  scene->looping = bVar2;
+  scene->playbackState = PVar3;
+  scene->playbackSpeed = fVar10;
+  AnimVisualizer_UpdateScene(scene,fVar7,true);
   return;
 }
 
@@ -1770,7 +1777,7 @@ void __cdecl AnimVisualizer_SetPlaybackPosition(AnimVyzScene *param_1,float para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_UpdateSceneAlignment(AnimVyzScene *param_1)
+void __cdecl AnimVisualizer_UpdateSceneAlignment(AnimVyzScene *scene)
 
 {
   char cVar1;
@@ -1784,7 +1791,7 @@ void __cdecl AnimVisualizer_UpdateSceneAlignment(AnimVyzScene *param_1)
   ulonglong uVar7;
   
   pdVar4 = s_AnimVyzRequestDVar;
-  if (s_AnimVyzActiveAlignementRequestSceneInstanceId == param_1->sceneInstanceId) {
+  if (s_AnimVyzActiveAlignementRequestSceneInstanceId == scene->sceneInstanceId) {
     if (s_AnimVyzRequestDVar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
@@ -1796,54 +1803,54 @@ void __cdecl AnimVisualizer_UpdateSceneAlignment(AnimVyzScene *param_1)
     }
     fVar9 = Dvar_GetFloat_Internal(s_AnimVyzAlignPositionXDVar);
     pdVar4 = s_AnimVyzAlignPositionYDVar;
-    (param_1->position).v[0] = fVar9;
+    (scene->position).v[0] = fVar9;
     fVar9 = Dvar_GetFloat_Internal(pdVar4);
     pdVar4 = s_AnimVyzAlignPositionZDVar;
-    (param_1->position).v[1] = fVar9;
+    (scene->position).v[1] = fVar9;
     fVar9 = Dvar_GetFloat_Internal(pdVar4);
     pdVar4 = s_AnimVyzAlignAngleXDVar;
-    (param_1->position).v[2] = fVar9;
+    (scene->position).v[2] = fVar9;
     fVar9 = Dvar_GetFloat_Internal(pdVar4);
     pdVar4 = s_AnimVyzAlignAngleYDVar;
-    (param_1->angles).v[0] = fVar9;
+    (scene->angles).v[0] = fVar9;
     fVar9 = Dvar_GetFloat_Internal(pdVar4);
     pdVar4 = s_AnimVyzAlignAngleZDVar;
-    (param_1->angles).v[1] = fVar9;
+    (scene->angles).v[1] = fVar9;
     fVar9 = Dvar_GetFloat_Internal(pdVar4);
-    (param_1->angles).v[2] = fVar9;
+    (scene->angles).v[2] = fVar9;
     s_AnimVyzActiveAlignementRequestSceneInstanceId = 0;
-    param_1->pendingAlignmentRequest = false;
-    AnimVisualizer_UpdateScene(param_1,param_1->currentTime,true);
+    scene->pendingAlignmentRequest = false;
+    AnimVisualizer_UpdateScene(scene,scene->currentTime,true);
   }
-  iVar2 = param_1->alignmentValueCount;
+  iVar2 = scene->alignmentValueCount;
   iVar8 = -1;
   if (iVar2 != 0) {
-    bVar3 = param_1->alignmentValues[0].startTime < 0.0;
+    bVar3 = scene->alignmentValues[0].startTime < 0.0;
     if (bVar3) {
-      cVar1 = param_1->alignmentValues[0].target[0];
-      *(undefined8 *)&param_1->sceneDisplacementAngles =
-           *(undefined8 *)&param_1->alignmentValues[0].deltaAngles;
-      (param_1->sceneDisplacementAngles).v[2] = param_1->alignmentValues[0].deltaAngles.v[2];
-      *(undefined8 *)&param_1->sceneDisplacementPosition =
-           *(undefined8 *)&param_1->alignmentValues[0].deltaPosition;
-      (param_1->sceneDisplacementPosition).v[2] = param_1->alignmentValues[0].deltaPosition.v[2];
+      cVar1 = scene->alignmentValues[0].target[0];
+      *(undefined8 *)&scene->sceneDisplacementAngles =
+           *(undefined8 *)&scene->alignmentValues[0].deltaAngles;
+      (scene->sceneDisplacementAngles).v[2] = scene->alignmentValues[0].deltaAngles.v[2];
+      *(undefined8 *)&scene->sceneDisplacementPosition =
+           *(undefined8 *)&scene->alignmentValues[0].deltaPosition;
+      (scene->sceneDisplacementPosition).v[2] = scene->alignmentValues[0].deltaPosition.v[2];
       iVar8 = (cVar1 != '\0') - 1;
     }
     uVar7 = (ulonglong)bVar3;
     if ((int)(uint)bVar3 < iVar2) {
-      pfVar5 = &param_1->alignmentValues[uVar7].duration;
+      pfVar5 = &scene->alignmentValues[uVar7].duration;
       do {
-        if ((pfVar5[-1] <= param_1->currentTime) && (param_1->currentTime < pfVar5[-1] + *pfVar5)) {
+        if ((pfVar5[-1] <= scene->currentTime) && (scene->currentTime < pfVar5[-1] + *pfVar5)) {
           cVar1 = ((Alignment *)(pfVar5 + -0x21))->target[0];
-          *(undefined8 *)&param_1->shotDisplacementAngles = *(undefined8 *)(pfVar5 + 4);
-          (param_1->shotDisplacementAngles).v[2] = pfVar5[6];
-          *(undefined8 *)&param_1->shotDisplacementPosition = *(undefined8 *)(pfVar5 + 1);
+          *(undefined8 *)&scene->shotDisplacementAngles = *(undefined8 *)(pfVar5 + 4);
+          (scene->shotDisplacementAngles).v[2] = pfVar5[6];
+          *(undefined8 *)&scene->shotDisplacementPosition = *(undefined8 *)(pfVar5 + 1);
           iVar2 = (int)uVar7;
           if (cVar1 == '\0') {
             iVar2 = iVar8;
           }
           iVar8 = iVar2;
-          (param_1->shotDisplacementPosition).v[2] = pfVar5[3];
+          (scene->shotDisplacementPosition).v[2] = pfVar5[3];
           break;
         }
         uVar6 = (int)uVar7 + 1;
@@ -1852,27 +1859,27 @@ void __cdecl AnimVisualizer_UpdateSceneAlignment(AnimVyzScene *param_1)
       } while ((int)uVar6 < iVar2);
     }
   }
-  if (iVar8 != param_1->currentAlignmentIndex) {
-    param_1->currentAlignmentIndex = iVar8;
+  if (iVar8 != scene->currentAlignmentIndex) {
+    scene->currentAlignmentIndex = iVar8;
     if (iVar8 == -1) {
-      *(undefined8 *)&param_1->position = 0;
-      *(undefined8 *)((longlong)&param_1->position + 8) = 0;
-      *(undefined8 *)((longlong)&param_1->angles + 4) = 0;
-      param_1->pendingAlignmentRequest = false;
-      AnimVisualizer_UpdateScene(param_1,param_1->currentTime,true);
+      *(undefined8 *)&scene->position = 0;
+      *(undefined8 *)((longlong)&scene->position + 8) = 0;
+      *(undefined8 *)((longlong)&scene->angles + 4) = 0;
+      scene->pendingAlignmentRequest = false;
+      AnimVisualizer_UpdateScene(scene,scene->currentTime,true);
     }
     else {
-      param_1->pendingAlignmentRequest = true;
+      scene->pendingAlignmentRequest = true;
     }
   }
-  if ((param_1->pendingAlignmentRequest != false) &&
+  if ((scene->pendingAlignmentRequest != false) &&
      (s_AnimVyzActiveAlignementRequestSceneInstanceId == 0)) {
-    s_AnimVyzActiveAlignementRequestSceneInstanceId = param_1->sceneInstanceId;
+    s_AnimVyzActiveAlignementRequestSceneInstanceId = scene->sceneInstanceId;
     Dvar_SetString_Internal
-              (s_AnimVyzAlignTargetDVar,
-               param_1->alignmentValues[param_1->currentAlignmentIndex].target);
+              (s_AnimVyzAlignTargetDVar,scene->alignmentValues[scene->currentAlignmentIndex].target)
+    ;
     Dvar_SetString_Internal
-              (s_AnimVyzAlignTagDVar,param_1->alignmentValues[param_1->currentAlignmentIndex].tag);
+              (s_AnimVyzAlignTagDVar,scene->alignmentValues[scene->currentAlignmentIndex].tag);
     Dvar_SetInt_Internal(s_AnimVyzRequestDVar,1);
   }
   return;
@@ -1890,8 +1897,8 @@ void __cdecl AnimVisualizer_CmdReset(void)
 {
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
-  longlong lVar4;
+  char *s0;
+  longlong lVar3;
   undefined1 auStack_248 [32];
   char *local_228;
   char local_218 [512];
@@ -1900,26 +1907,26 @@ void __cdecl AnimVisualizer_CmdReset(void)
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
   iVar2 = Cmd_Argc();
   if (iVar2 == 2) {
-    pcVar3 = Cmd_Argv(1);
-    iVar2 = I_strcmp(pcVar3,"ping");
+    s0 = Cmd_Argv(1);
+    iVar2 = I_strcmp(s0,"ping");
     if (iVar2 == 0) {
       if (s_AnimVyzReady == false) {
         return;
       }
     }
     else {
-      iVar2 = I_strcmp(pcVar3,"client");
+      iVar2 = I_strcmp(s0,"client");
       AnimVisualizer_Reset((uint)(iVar2 != 0));
       s_AnimVyzReady = true;
     }
     local_228 = s_RspResetPlatform;
     Com_sprintf(local_218,0x200,"%s %s");
-    lVar4 = -1;
+    lVar3 = -1;
     do {
-      lVar1 = lVar4 + 1;
-      lVar4 = lVar4 + 1;
+      lVar1 = lVar3 + 1;
+      lVar3 = lVar3 + 1;
     } while (local_218[lVar1] != '\0');
-    Com_DevhostSendMessage(5,5,(int)lVar4 + 1,local_218);
+    Com_DevhostSendMessage(5,5,(int)lVar3 + 1,local_218);
   }
   return;
 }
@@ -1936,10 +1943,10 @@ void __cdecl AnimVisualizer_CmdCheckAsset(void)
 {
   longlong lVar1;
   int iVar2;
-  XAssetType XVar3;
-  char *pcVar4;
-  char *pcVar5;
-  longlong lVar6;
+  XAssetType type;
+  char *pcVar3;
+  char *name;
+  longlong lVar4;
   undefined1 auStackY_348 [32];
   char local_318 [256];
   char local_218 [512];
@@ -1948,11 +1955,11 @@ void __cdecl AnimVisualizer_CmdCheckAsset(void)
   local_18 = __security_cookie ^ (ulonglong)auStackY_348;
   iVar2 = Cmd_Argc();
   if (iVar2 == 4) {
-    pcVar4 = Cmd_Argv(1);
-    I_atoui(pcVar4);
-    pcVar4 = Cmd_Argv(2);
-    pcVar5 = Cmd_Argv(3);
-    DB_FixAssetNameAllowEmpty(local_318,0x100,pcVar5);
+    pcVar3 = Cmd_Argv(1);
+    I_atoui(pcVar3);
+    pcVar3 = Cmd_Argv(2);
+    name = Cmd_Argv(3);
+    DB_FixAssetNameAllowEmpty(local_318,0x100,name);
     if (local_318[0] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",0x5b,
@@ -1960,15 +1967,15 @@ void __cdecl AnimVisualizer_CmdCheckAsset(void)
                          "DB_FixAssetName final name ends up an empty string. Probable error here.")
       ;
     }
-    XVar3 = DB_GetXAssetTypeFromTypeName(pcVar4);
-    DB_XAssetExists(XVar3,local_318);
+    type = DB_GetXAssetTypeFromTypeName(pcVar3);
+    DB_XAssetExists(type,local_318);
     Com_sprintf(local_218,0x200,s_RspCheckAsset);
-    lVar6 = -1;
+    lVar4 = -1;
     do {
-      lVar1 = lVar6 + 1;
-      lVar6 = lVar6 + 1;
+      lVar1 = lVar4 + 1;
+      lVar4 = lVar4 + 1;
     } while (local_218[lVar1] != '\0');
-    Com_DevhostSendMessage(5,5,(int)lVar6 + 1,local_218);
+    Com_DevhostSendMessage(5,5,(int)lVar4 + 1,local_218);
   }
   return;
 }
@@ -1996,70 +2003,70 @@ void __cdecl AnimVisualizer_CmdCreateScene(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  AnimVyzScene *pAVar7;
-  ulonglong uVar6;
+  char *str;
+  ulonglong uVar3;
+  uint uVar4;
+  AnimVyzScene *pAVar6;
+  ulonglong uVar5;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  uVar2 = I_atoui(pcVar3);
-  uVar4 = 0;
-  pAVar7 = s_AnimVyzScenes;
-  uVar6 = uVar4;
+  str = Cmd_Argv(1);
+  uVar2 = I_atoui(str);
+  uVar3 = 0;
+  pAVar6 = s_AnimVyzScenes;
+  uVar5 = uVar3;
   do {
-    if (pAVar7->sceneInstanceId == uVar2) {
-      if (uVar6 * 0xad8 != -0x1491499d0) {
+    if (pAVar6->sceneInstanceId == uVar2) {
+      if (uVar5 * 0xad8 != -0x1491499d0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_anim_visualizer.cpp",0x838
                            ,ASSERT_TYPE_ASSERT,"(scene == nullptr)","%s");
       }
       break;
     }
-    uVar5 = (int)uVar6 + 1;
-    uVar6 = (ulonglong)uVar5;
-    pAVar7 = pAVar7 + 1;
-  } while (uVar5 < 0x10);
-  pAVar7 = s_AnimVyzScenes;
+    uVar4 = (int)uVar5 + 1;
+    uVar5 = (ulonglong)uVar4;
+    pAVar6 = pAVar6 + 1;
+  } while (uVar4 < 0x10);
+  pAVar6 = s_AnimVyzScenes;
   do {
-    if (pAVar7->sceneInstanceId == 0) {
-      if (s_AnimVyzScenes + uVar4 != (AnimVyzScene *)0x0) {
-        s_AnimVyzScenes[uVar4].sceneInstanceId = uVar2;
-        s_AnimVyzScenes[uVar4].modelList = (AnimVyzModel *)0x0;
-        s_AnimVyzScenes[uVar4].sceneDuration = 0.0;
-        s_AnimVyzScenes[uVar4].currentTime = 0.0;
-        s_AnimVyzScenes[uVar4].playbackState = Stopped;
-        s_AnimVyzScenes[uVar4].looping = false;
-        s_AnimVyzScenes[uVar4].moving = false;
-        s_AnimVyzScenes[uVar4].sendPeriod = 0.0;
-        s_AnimVyzScenes[uVar4].sendTime = 0.0;
-        s_AnimVyzScenes[uVar4].playbackSpeed = 1.0;
-        *(undefined8 *)&s_AnimVyzScenes[uVar4].position = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].position + 8) = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].angles + 4) = 0;
-        s_AnimVyzScenes[uVar4].pendingAlignmentRequest = false;
-        s_AnimVyzScenes[uVar4].alignmentValueCount = 0;
-        s_AnimVyzScenes[uVar4].currentAlignmentIndex = -1;
-        *(undefined8 *)&s_AnimVyzScenes[uVar4].sceneDisplacementPosition = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].sceneDisplacementPosition + 8) = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].sceneDisplacementAngles + 4) = 0;
-        *(undefined8 *)&s_AnimVyzScenes[uVar4].shotDisplacementPosition = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].shotDisplacementPosition + 8) = 0;
-        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar4].shotDisplacementAngles + 4) = 0;
-        s_AnimVyzScenes[uVar4].cameraState.type = None;
-        s_AnimVyzScenes[uVar4].cameraState.model = (AnimVyzModel *)0x0;
+    if (pAVar6->sceneInstanceId == 0) {
+      if (s_AnimVyzScenes + uVar3 != (AnimVyzScene *)0x0) {
+        s_AnimVyzScenes[uVar3].sceneInstanceId = uVar2;
+        s_AnimVyzScenes[uVar3].modelList = (AnimVyzModel *)0x0;
+        s_AnimVyzScenes[uVar3].sceneDuration = 0.0;
+        s_AnimVyzScenes[uVar3].currentTime = 0.0;
+        s_AnimVyzScenes[uVar3].playbackState = Stopped;
+        s_AnimVyzScenes[uVar3].looping = false;
+        s_AnimVyzScenes[uVar3].moving = false;
+        s_AnimVyzScenes[uVar3].sendPeriod = 0.0;
+        s_AnimVyzScenes[uVar3].sendTime = 0.0;
+        s_AnimVyzScenes[uVar3].playbackSpeed = 1.0;
+        *(undefined8 *)&s_AnimVyzScenes[uVar3].position = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].position + 8) = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].angles + 4) = 0;
+        s_AnimVyzScenes[uVar3].pendingAlignmentRequest = false;
+        s_AnimVyzScenes[uVar3].alignmentValueCount = 0;
+        s_AnimVyzScenes[uVar3].currentAlignmentIndex = -1;
+        *(undefined8 *)&s_AnimVyzScenes[uVar3].sceneDisplacementPosition = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].sceneDisplacementPosition + 8) = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].sceneDisplacementAngles + 4) = 0;
+        *(undefined8 *)&s_AnimVyzScenes[uVar3].shotDisplacementPosition = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].shotDisplacementPosition + 8) = 0;
+        *(undefined8 *)((longlong)&s_AnimVyzScenes[uVar3].shotDisplacementAngles + 4) = 0;
+        s_AnimVyzScenes[uVar3].cameraState.type = None;
+        s_AnimVyzScenes[uVar3].cameraState.model = (AnimVyzModel *)0x0;
         return;
       }
       break;
     }
-    uVar5 = (int)uVar4 + 1;
-    uVar4 = (ulonglong)uVar5;
-    pAVar7 = pAVar7 + 1;
-  } while (uVar5 < 0x10);
+    uVar4 = (int)uVar3 + 1;
+    uVar3 = (ulonglong)uVar4;
+    pAVar6 = pAVar6 + 1;
+  } while (uVar4 < 0x10);
   Com_PrintWarning(1,"Animation Visualizer in-game active scene limit has been exceeded\n");
   return;
 }
@@ -2087,30 +2094,30 @@ void __cdecl AnimVisualizer_CmdDestroyScene(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
-  uint uVar4;
-  AnimVyzScene *pAVar5;
+  char *str;
+  uint uVar3;
+  AnimVyzScene *pAVar4;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar3 = Cmd_Argv(1);
-    uVar2 = I_atoui(pcVar3);
-    uVar4 = 0;
-    pAVar5 = s_AnimVyzScenes;
-    while (pAVar5->sceneInstanceId != uVar2) {
-      uVar4 = uVar4 + 1;
-      pAVar5 = pAVar5 + 1;
-      if (0xf < uVar4) {
+    str = Cmd_Argv(1);
+    uVar2 = I_atoui(str);
+    uVar3 = 0;
+    pAVar4 = s_AnimVyzScenes;
+    while (pAVar4->sceneInstanceId != uVar2) {
+      uVar3 = uVar3 + 1;
+      pAVar4 = pAVar4 + 1;
+      if (0xf < uVar3) {
         return;
       }
     }
-    if (s_AnimVyzScenes + uVar4 != (AnimVyzScene *)0x0) {
-      if (s_AnimVyzScenes[uVar4].modelList != (AnimVyzModel *)0x0) {
+    if (s_AnimVyzScenes + uVar3 != (AnimVyzScene *)0x0) {
+      if (s_AnimVyzScenes[uVar3].modelList != (AnimVyzModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_anim_visualizer.cpp",0x86a
                            ,ASSERT_TYPE_ASSERT,"(scene->modelList == nullptr)","%s");
       }
-      s_AnimVyzScenes[uVar4].sceneInstanceId = 0;
+      s_AnimVyzScenes[uVar3].sceneInstanceId = 0;
     }
   }
   return;
@@ -2181,12 +2188,12 @@ void __cdecl AnimVisualizer_CmdSetActiveScene(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    s_AnimVyzActiveSceneInstanceId = I_atoui(pcVar2);
+    str = Cmd_Argv(1);
+    s_AnimVyzActiveSceneInstanceId = I_atoui(str);
     AnimVisualizer_SetClientViz();
     return;
   }
@@ -2224,16 +2231,16 @@ void __cdecl AnimVisualizer_CmdCreateModel(void)
   uint uVar3;
   uint uVar4;
   char *pcVar5;
+  char *modelName;
   char *pcVar6;
-  char *pcVar7;
-  ulonglong uVar8;
-  AnimVyzScene *pAVar9;
-  uint uVar10;
-  char **ppcVar12;
+  ulonglong uVar7;
+  AnimVyzScene *pAVar8;
+  uint uVar9;
+  char **ppcVar11;
   undefined1 auStack_98 [32];
   char *local_78 [10];
   ulonglong local_28;
-  ulonglong uVar11;
+  ulonglong uVar10;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
   iVar2 = Cmd_Argc();
@@ -2243,8 +2250,8 @@ void __cdecl AnimVisualizer_CmdCreateModel(void)
     pcVar5 = Cmd_Argv(2);
     uVar4 = I_atoui(pcVar5);
     pcVar5 = Cmd_Argv(3);
-    pcVar6 = Cmd_Argv(4);
-    uVar8 = 0;
+    modelName = Cmd_Argv(4);
+    uVar7 = 0;
     local_78[0] = (char *)0x0;
     local_78[1] = (char *)0x0;
     local_78[2] = (char *)0x0;
@@ -2256,22 +2263,22 @@ void __cdecl AnimVisualizer_CmdCreateModel(void)
     local_78[8] = (char *)0x0;
     iVar2 = Cmd_Argc();
     if (0 < iVar2 + -6) {
-      ppcVar12 = local_78;
-      uVar11 = uVar8;
+      ppcVar11 = local_78;
+      uVar10 = uVar7;
       do {
-        pcVar7 = Cmd_Argv((int)uVar11 + 6);
-        *ppcVar12 = pcVar7;
-        ppcVar12 = ppcVar12 + 1;
-        uVar10 = (int)uVar11 + 1;
-        uVar11 = (ulonglong)uVar10;
+        pcVar6 = Cmd_Argv((int)uVar10 + 6);
+        *ppcVar11 = pcVar6;
+        ppcVar11 = ppcVar11 + 1;
+        uVar9 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar9;
         iVar2 = Cmd_Argc();
-      } while ((int)uVar10 < iVar2 + -6);
+      } while ((int)uVar9 < iVar2 + -6);
     }
     pAVar1 = s_ModelPoolHead;
-    pAVar9 = s_AnimVyzScenes;
+    pAVar8 = s_AnimVyzScenes;
     do {
-      if (pAVar9->sceneInstanceId == uVar3) {
-        if (uVar8 * 0xad8 == -0x1491499d0) {
+      if (pAVar8->sceneInstanceId == uVar3) {
+        if (uVar7 * 0xad8 == -0x1491499d0) {
           return;
         }
         if (s_ModelPoolHead != (AnimVyzModel *)0x0) {
@@ -2286,18 +2293,18 @@ void __cdecl AnimVisualizer_CmdCreateModel(void)
           pAVar1->attachNames[7] = 0;
           pAVar1->models[0] = (XModel *)0x0;
           pAVar1->modelInstanceId = uVar4;
-          pAVar1->next = s_AnimVyzScenes[uVar8].modelList;
-          s_AnimVyzScenes[uVar8].modelList = pAVar1;
-          AnimVisualizer_CreateEntity(pAVar1,pcVar5,pcVar6,local_78);
+          pAVar1->next = s_AnimVyzScenes[uVar7].modelList;
+          s_AnimVyzScenes[uVar7].modelList = pAVar1;
+          AnimVisualizer_CreateEntity(pAVar1,pcVar5,modelName,local_78);
           return;
         }
         Com_PrintWarning(1,"Animation Visualizer in-game active model limit has been exceeded\n");
         return;
       }
-      uVar10 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar10;
-      pAVar9 = pAVar9 + 1;
-    } while (uVar10 < 0x10);
+      uVar9 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar9;
+      pAVar8 = pAVar8 + 1;
+    } while (uVar9 < 0x10);
   }
   return;
 }
@@ -2330,9 +2337,9 @@ void __cdecl AnimVisualizer_CmdDestroyModel(void)
   uint uVar4;
   char *pcVar5;
   uint uVar6;
-  AnimVyzModel *pAVar8;
-  AnimVyzScene *pAVar9;
-  AnimVyzModel **ppAVar10;
+  AnimVyzModel *modelInstance;
+  AnimVyzScene *pAVar8;
+  AnimVyzModel **ppAVar9;
   ulonglong uVar7;
   
   iVar2 = Cmd_Argc();
@@ -2342,37 +2349,37 @@ void __cdecl AnimVisualizer_CmdDestroyModel(void)
     pcVar5 = Cmd_Argv(2);
     uVar4 = I_atoui(pcVar5);
     uVar7 = 0;
-    pAVar9 = s_AnimVyzScenes;
-    while (pAVar9->sceneInstanceId != uVar3) {
+    pAVar8 = s_AnimVyzScenes;
+    while (pAVar8->sceneInstanceId != uVar3) {
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
-      pAVar9 = pAVar9 + 1;
+      pAVar8 = pAVar8 + 1;
       if (0xf < uVar6) {
         return;
       }
     }
     if (s_AnimVyzScenes + uVar7 != (AnimVyzScene *)0x0) {
-      pAVar8 = s_AnimVyzScenes[uVar7].modelList;
-      ppAVar10 = &s_AnimVyzScenes[uVar7].modelList;
-      if (pAVar8 != (AnimVyzModel *)0x0) {
-        while (pAVar8->modelInstanceId != uVar4) {
-          pAVar8 = pAVar8->next;
-          if (pAVar8 == (AnimVyzModel *)0x0) {
+      modelInstance = s_AnimVyzScenes[uVar7].modelList;
+      ppAVar9 = &s_AnimVyzScenes[uVar7].modelList;
+      if (modelInstance != (AnimVyzModel *)0x0) {
+        while (modelInstance->modelInstanceId != uVar4) {
+          modelInstance = modelInstance->next;
+          if (modelInstance == (AnimVyzModel *)0x0) {
             return;
           }
         }
-        if (pAVar8 != (AnimVyzModel *)0x0) {
+        if (modelInstance != (AnimVyzModel *)0x0) {
           if ((s_AnimVyzScenes[uVar7].cameraState.type != None) &&
-             (s_AnimVyzScenes[uVar7].cameraState.model == pAVar8)) {
+             (s_AnimVyzScenes[uVar7].cameraState.model == modelInstance)) {
             s_AnimVyzScenes[uVar7].cameraState.type = None;
             s_AnimVyzScenes[uVar7].cameraState.model = (AnimVyzModel *)0x0;
           }
-          AnimVisualizer_DestroyEntity(pAVar8);
-          for (pAVar1 = *ppAVar10; pAVar1 != pAVar8; pAVar1 = pAVar1->next) {
-            ppAVar10 = &pAVar1->next;
+          AnimVisualizer_DestroyEntity(modelInstance);
+          for (pAVar1 = *ppAVar9; pAVar1 != modelInstance; pAVar1 = pAVar1->next) {
+            ppAVar9 = &pAVar1->next;
           }
-          *ppAVar10 = pAVar8->next;
-          AnimVisualizer_FreeModel(pAVar8);
+          *ppAVar9 = modelInstance->next;
+          AnimVisualizer_FreeModel(modelInstance);
           AnimVisualizer_SetClientViz();
           AnimVisualizer_UpdateSceneDuration(s_AnimVyzScenes + uVar7);
           return;
@@ -2425,55 +2432,55 @@ void __cdecl AnimVisualizer_CmdDestroyModel(void)
 void __cdecl AnimVisualizer_CmdSetAnimations(void)
 
 {
-  AnimVyzModel *pAVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  AnimVyzAnimation *pAVar4;
-  bool bVar5;
-  int iVar6;
+  AnimVyzModel *modelInstance;
+  float fVar1;
+  undefined1 auVar2 [16];
+  AnimVyzAnimation *pAVar3;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  int iVar9;
-  scr_string_t sVar10;
-  char *pcVar11;
-  XAssetHeader XVar12;
-  XAnim_s *pXVar13;
-  XAnimParts *pXVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  AnimVyzScene *pAVar17;
-  scr_anim_t_u_0 sVar18;
-  int *piVar19;
+  int iVar8;
+  scr_string_t sVar9;
+  char *pcVar10;
+  XAssetHeader XVar11;
+  XAnim_s *anims;
+  XAnimParts *pXVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  AnimVyzScene *pAVar15;
+  scr_anim_t_u_0 sVar16;
+  int *piVar17;
+  AnimVyzAnimation *pAVar18;
+  longlong lVar19;
   AnimVyzAnimation *pAVar20;
-  longlong lVar21;
-  AnimVyzAnimation *pAVar22;
-  uint uVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  float fVar26;
+  uint animIndex;
+  uint num;
+  ulonglong uVar21;
+  float fVar22;
   undefined1 extraout_var [56];
   undefined1 extraout_var_00 [56];
   undefined1 extraout_var_01 [56];
-  undefined1 auVar27 [64];
-  float fVar28;
+  undefined1 auVar23 [64];
+  float fVar24;
   undefined1 in_ZMM7 [64];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [16];
+  undefined1 auVar27 [64];
+  undefined1 auVar28 [16];
   undefined1 auVar29 [64];
   undefined1 auVar30 [16];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [16];
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [16];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
+  undefined1 auVar31 [64];
+  undefined1 auVar32 [64];
   undefined1 in_ZMM12 [64];
-  undefined1 auVar38 [64];
-  undefined1 auVar39 [16];
-  undefined1 auVar40 [64];
-  float fVar41;
+  undefined1 auVar34 [64];
+  undefined1 auVar35 [16];
+  undefined1 auVar36 [64];
+  float fVar37;
   undefined1 in_ZMM14 [64];
-  undefined1 auVar42 [64];
-  float fVar43;
+  undefined1 auVar38 [64];
+  float fVar39;
   undefined1 auStackY_188 [32];
   XAnimNodeTypeID local_148 [4];
   uint local_144;
@@ -2496,315 +2503,315 @@ void __cdecl AnimVisualizer_CmdSetAnimations(void)
   undefined1 local_78 [16];
   undefined1 local_48 [16];
   undefined1 extraout_var_02 [56];
-  float fVar37;
+  float fVar33;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_188;
-  iVar6 = Cmd_Argc();
-  if (iVar6 < 3) {
+  iVar5 = Cmd_Argc();
+  if (iVar5 < 3) {
     return;
   }
-  iVar6 = Cmd_Argc();
-  iVar6 = iVar6 + -3;
-  if (iVar6 != (iVar6 / 6 + (iVar6 >> 0x1f) +
-               (int)(((longlong)iVar6 / 6 + ((longlong)iVar6 >> 0x3f) & 0xffffffffU) >> 0x1f)) * 6)
+  iVar5 = Cmd_Argc();
+  iVar5 = iVar5 + -3;
+  if (iVar5 != (iVar5 / 6 + (iVar5 >> 0x1f) +
+               (int)(((longlong)iVar5 / 6 + ((longlong)iVar5 >> 0x3f) & 0xffffffffU) >> 0x1f)) * 6)
   {
     return;
   }
   if (s_AnimVyzPlaybackLocation == Server) {
     return;
   }
-  pcVar11 = Cmd_Argv(1);
-  uVar7 = I_atoui(pcVar11);
-  pcVar11 = Cmd_Argv(2);
-  uVar8 = I_atoui(pcVar11);
-  uVar16 = 0;
-  iVar6 = 0;
-  pAVar17 = s_AnimVyzScenes;
-  uVar25 = uVar16;
-  while (pAVar17->sceneInstanceId != uVar7) {
-    uVar15 = (int)uVar25 + 1;
-    uVar25 = (ulonglong)uVar15;
-    pAVar17 = pAVar17 + 1;
-    if (0xf < uVar15) {
+  pcVar10 = Cmd_Argv(1);
+  uVar6 = I_atoui(pcVar10);
+  pcVar10 = Cmd_Argv(2);
+  uVar7 = I_atoui(pcVar10);
+  uVar14 = 0;
+  iVar5 = 0;
+  pAVar15 = s_AnimVyzScenes;
+  uVar21 = uVar14;
+  while (pAVar15->sceneInstanceId != uVar6) {
+    uVar13 = (int)uVar21 + 1;
+    uVar21 = (ulonglong)uVar13;
+    pAVar15 = pAVar15 + 1;
+    if (0xf < uVar13) {
       return;
     }
   }
-  pAVar17 = s_AnimVyzScenes + uVar25;
-  if (pAVar17 == (AnimVyzScene *)0x0) {
+  pAVar15 = s_AnimVyzScenes + uVar21;
+  if (pAVar15 == (AnimVyzScene *)0x0) {
     return;
   }
-  pAVar1 = s_AnimVyzScenes[uVar25].modelList;
+  modelInstance = s_AnimVyzScenes[uVar21].modelList;
   while( true ) {
-    if (pAVar1 == (AnimVyzModel *)0x0) {
+    if (modelInstance == (AnimVyzModel *)0x0) {
       return;
     }
-    if (pAVar1->modelInstanceId == uVar8) break;
-    pAVar1 = pAVar1->next;
+    if (modelInstance->modelInstanceId == uVar7) break;
+    modelInstance = modelInstance->next;
   }
-  if (pAVar1 == (AnimVyzModel *)0x0) {
+  if (modelInstance == (AnimVyzModel *)0x0) {
     return;
   }
-  if (pAVar1->clientModelIndex == -1) {
+  if (modelInstance->clientModelIndex == -1) {
     return;
   }
-  pAVar1->currentAnimation[0] = (AnimVyzAnimation *)0x0;
-  pAVar1->currentAnimation[1] = (AnimVyzAnimation *)0x0;
-  local_108 = pAVar17;
-  AnimVisualizer_DestroyAnimations(pAVar1);
-  AnimVisualizer_UpdateSceneDuration(pAVar17);
-  iVar9 = Cmd_Argc();
+  modelInstance->currentAnimation[0] = (AnimVyzAnimation *)0x0;
+  modelInstance->currentAnimation[1] = (AnimVyzAnimation *)0x0;
+  local_108 = pAVar15;
+  AnimVisualizer_DestroyAnimations(modelInstance);
+  AnimVisualizer_UpdateSceneDuration(pAVar15);
+  iVar8 = Cmd_Argc();
   local_b8 = in_ZMM14._0_16_;
   local_98 = in_ZMM12._0_16_;
   local_78 = in_ZMM10._0_16_;
   local_48 = in_ZMM7._0_16_;
-  iVar9 = iVar9 + -3;
-  uVar7 = iVar9 / 6 + (iVar9 >> 0x1f) +
-          (int)(((longlong)iVar9 / 6 + ((longlong)iVar9 >> 0x3f) & 0xffffffffU) >> 0x1f);
-  if (uVar7 == 0) {
+  iVar8 = iVar8 + -3;
+  uVar6 = iVar8 / 6 + (iVar8 >> 0x1f) +
+          (int)(((longlong)iVar8 / 6 + ((longlong)iVar8 >> 0x3f) & 0xffffffffU) >> 0x1f);
+  if (uVar6 == 0) {
     return;
   }
   local_130[0] = 0;
   local_130[1] = 0;
-  local_130[2] = uVar7;
-  if (0 < (int)uVar7) {
-    iVar6 = 3;
-    uVar25 = uVar16;
+  local_130[2] = uVar6;
+  if (0 < (int)uVar6) {
+    iVar5 = 3;
+    uVar21 = uVar14;
     do {
-      pcVar11 = Cmd_Argv(iVar6 + 5);
-      uVar8 = I_atoui(pcVar11);
-      if ((int)uVar8 < 2) {
-        pcVar11 = Cmd_Argv(iVar6);
-        if (uVar8 == 1) {
-          XVar12 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar11,0);
-          if (XVar12.physicsLibrary == (PhysicsLibrary *)0x0) {
-            Cmd_Argv(iVar6);
+      pcVar10 = Cmd_Argv(iVar5 + 5);
+      uVar7 = I_atoui(pcVar10);
+      if ((int)uVar7 < 2) {
+        pcVar10 = Cmd_Argv(iVar5);
+        if (uVar7 == 1) {
+          XVar11 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar10,0);
+          if (XVar11.physicsLibrary == (PhysicsLibrary *)0x0) {
+            Cmd_Argv(iVar5);
             Com_PrintWarning(1,"Facial Animation \"%s\" cannot be found\n");
             return;
           }
         }
         else {
-          pXVar14 = XAnimFindData(pcVar11);
-          if (pXVar14 == (XAnimParts *)0x0) {
-            Cmd_Argv(iVar6);
+          pXVar12 = XAnimFindData(pcVar10);
+          if (pXVar12 == (XAnimParts *)0x0) {
+            Cmd_Argv(iVar5);
             Com_PrintWarning(1,"Animation \"%s\" cannot be found\n");
             return;
           }
         }
-        local_130[(int)uVar8] = local_130[(int)uVar8] + 1;
+        local_130[(int)uVar7] = local_130[(int)uVar7] + 1;
       }
       local_b8 = in_ZMM14._0_16_;
       local_98 = in_ZMM12._0_16_;
       local_78 = in_ZMM10._0_16_;
       local_48 = in_ZMM7._0_16_;
-      uVar8 = (int)uVar25 + 1;
-      uVar25 = (ulonglong)uVar8;
-      iVar6 = iVar6 + 6;
-    } while ((int)uVar8 < (int)uVar7);
-    iVar6 = (int)local_130._0_8_;
+      uVar7 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar7;
+      iVar5 = iVar5 + 6;
+    } while ((int)uVar7 < (int)uVar6);
+    iVar5 = (int)local_130._0_8_;
   }
-  if (s_AnimVyzAnimationPoolFreeCount < (int)uVar7) {
+  if (s_AnimVyzAnimationPoolFreeCount < (int)uVar6) {
     Com_PrintWarning(1,"Animation limit exceeded\n");
   }
   else {
-    pAVar1->cinematicAnimations = false;
-    pAVar1->totalAnimationDuration = 0.0;
-    Com_sprintf(pAVar1->animDebugName,0x40,"YanimVyz%d");
-    uVar23 = iVar6 + 3;
+    modelInstance->cinematicAnimations = false;
+    modelInstance->totalAnimationDuration = 0.0;
+    Com_sprintf(modelInstance->animDebugName,0x40,"YanimVyz%d");
+    animIndex = iVar5 + 3;
     s_UniqueNameCounter = s_UniqueNameCounter + 1;
-    uVar24 = iVar6 * 0xb;
+    num = iVar5 * 0xb;
     local_148[0] = XANIM_NODE_TYPE_INVALID;
-    uVar15 = local_130[1] * 2;
-    uVar8 = uVar24 + 3;
-    local_144 = uVar8;
+    uVar13 = local_130[1] * 2;
+    uVar7 = num + 3;
+    local_144 = uVar7;
     XAnimAcquireMemoryLocks();
-    pXVar13 = XAnimCreateAnimsWithParameters
-                        (pAVar1->animDebugName,XANIM_SUBTREE_DEFAULT,uVar24 + 3 + uVar15,uVar15,
-                         uVar15,0,AnimVisualizer_AllocXAnim);
-    XAnimBlend(pXVar13,0,"root",1,(0 < (int)uVar15) + 1,0,COUNT,true);
-    XAnimBlend(pXVar13,1,"xanims",3,uVar24,0,COUNT,true);
-    if (0 < (int)uVar15) {
-      XAnimBlend(pXVar13,2,"faces",uVar8,uVar15,0,COUNT,true);
+    anims = XAnimCreateAnimsWithParameters
+                      (modelInstance->animDebugName,XANIM_SUBTREE_DEFAULT,num + 3 + uVar13,uVar13,
+                       uVar13,0,AnimVisualizer_AllocXAnim);
+    XAnimBlend(anims,0,"root",1,(0 < (int)uVar13) + 1,0,COUNT,true);
+    XAnimBlend(anims,1,"xanims",3,num,0,COUNT,true);
+    if (0 < (int)uVar13) {
+      XAnimBlend(anims,2,"faces",uVar7,uVar13,0,COUNT,true);
       XAnimFindNodeTypeByName(scr_const.xanimMayhemLink,local_148);
     }
-    fVar43 = 1.0;
-    sVar18 = (scr_anim_t_u_0)(longlong)(int)uVar8;
+    fVar39 = 1.0;
+    sVar16 = (scr_anim_t_u_0)(longlong)(int)uVar7;
     local_13c = 0;
     local_120 = 0;
-    auVar33 = ZEXT1264(ZEXT812(0));
-    local_138 = sVar18;
+    auVar29 = ZEXT1264(ZEXT812(0));
+    local_138 = sVar16;
     do {
-      pAVar20 = (AnimVyzAnimation *)0x0;
+      pAVar18 = (AnimVyzAnimation *)0x0;
       local_140 = 0;
-      local_100 = auVar33._0_4_;
-      auVar32 = auVar33._0_16_;
-      auVar31 = ZEXT1664(auVar32);
-      auVar40 = ZEXT1664(auVar32);
-      auVar36 = ZEXT1664(auVar32);
-      uVar8 = (uint)uVar16;
+      local_100 = auVar29._0_4_;
+      auVar28 = auVar29._0_16_;
+      auVar27 = ZEXT1664(auVar28);
+      auVar36 = ZEXT1664(auVar28);
+      auVar32 = ZEXT1664(auVar28);
+      uVar7 = (uint)uVar14;
       local_fc = local_100;
       local_f8 = local_100;
-      if (0 < (int)uVar7) {
-        uVar7 = 3;
-        uVar25 = (ulonglong)local_130[2];
-        iVar6 = 4;
-        local_118 = pXVar13->entries + sVar18.linkPointer;
-        pAVar22 = pAVar20;
+      if (0 < (int)uVar6) {
+        uVar6 = 3;
+        uVar21 = (ulonglong)local_130[2];
+        iVar5 = 4;
+        local_118 = anims->entries + sVar16.linkPointer;
+        pAVar20 = pAVar18;
         do {
-          local_110 = uVar25;
-          pcVar11 = Cmd_Argv(iVar6 + 4);
-          uVar8 = I_atoui(pcVar11);
-          pAVar4 = s_AnimationPoolHead;
-          if (uVar8 == local_13c) {
+          local_110 = uVar21;
+          pcVar10 = Cmd_Argv(iVar5 + 4);
+          uVar7 = I_atoui(pcVar10);
+          pAVar3 = s_AnimationPoolHead;
+          if (uVar7 == local_13c) {
             if (s_AnimationPoolHead != (AnimVyzAnimation *)0x0) {
               s_AnimationPoolHead = s_AnimationPoolHead->next;
               s_AnimVyzAnimationPoolFreeCount = s_AnimVyzAnimationPoolFreeCount + -1;
             }
-            pAVar4->next = (AnimVyzAnimation *)0x0;
-            if (pAVar20 == (AnimVyzAnimation *)0x0) {
-              pAVar1->animationList[local_120] = pAVar4;
+            pAVar3->next = (AnimVyzAnimation *)0x0;
+            if (pAVar18 == (AnimVyzAnimation *)0x0) {
+              modelInstance->animationList[local_120] = pAVar3;
             }
             else {
-              pAVar20->next = pAVar4;
+              pAVar18->next = pAVar3;
             }
-            pcVar11 = Cmd_Argv(iVar6 + -1);
-            sVar10 = SL_GetString(pcVar11,0);
-            pAVar4->name = sVar10;
-            pcVar11 = Cmd_Argv(iVar6);
-            auVar29._0_8_ = atof(pcVar11);
-            auVar29._8_56_ = extraout_var;
-            auVar29 = ZEXT1664(CONCAT124(auVar29._4_12_,(float)auVar29._0_8_));
-            pcVar11 = Cmd_Argv(iVar6 + 1);
-            auVar35._0_8_ = atof(pcVar11);
-            auVar35._8_56_ = extraout_var_00;
-            auVar42 = ZEXT1664(CONCAT124(auVar35._4_12_,(float)auVar35._0_8_));
-            pcVar11 = Cmd_Argv(iVar6 + 2);
-            auVar38._0_8_ = atof(pcVar11);
-            auVar38._8_56_ = extraout_var_01;
-            auVar35 = ZEXT1664(CONCAT124(auVar38._4_12_,(float)auVar38._0_8_));
-            fVar28 = fVar43;
-            pcVar11 = Cmd_Argv(iVar6 + 3);
-            auVar27._0_8_ = atof(pcVar11);
-            fVar26 = auVar36._0_4_;
-            fVar41 = auVar42._0_4_;
-            auVar34 = auVar35._0_16_;
-            auVar32 = auVar29._0_16_;
-            auVar39 = auVar40._0_16_;
+            pcVar10 = Cmd_Argv(iVar5 + -1);
+            sVar9 = SL_GetString(pcVar10,0);
+            pAVar3->name = sVar9;
+            pcVar10 = Cmd_Argv(iVar5);
+            auVar25._0_8_ = atof(pcVar10);
+            auVar25._8_56_ = extraout_var;
+            auVar25 = ZEXT1664(CONCAT124(auVar25._4_12_,(float)auVar25._0_8_));
+            pcVar10 = Cmd_Argv(iVar5 + 1);
+            auVar31._0_8_ = atof(pcVar10);
+            auVar31._8_56_ = extraout_var_00;
+            auVar38 = ZEXT1664(CONCAT124(auVar31._4_12_,(float)auVar31._0_8_));
+            pcVar10 = Cmd_Argv(iVar5 + 2);
+            auVar34._0_8_ = atof(pcVar10);
+            auVar34._8_56_ = extraout_var_01;
+            auVar31 = ZEXT1664(CONCAT124(auVar34._4_12_,(float)auVar34._0_8_));
+            fVar24 = fVar39;
+            pcVar10 = Cmd_Argv(iVar5 + 3);
+            auVar23._0_8_ = atof(pcVar10);
+            fVar22 = auVar32._0_4_;
+            fVar37 = auVar38._0_4_;
             auVar30 = auVar31._0_16_;
-            auVar27._8_56_ = extraout_var_02;
-            fVar37 = (float)auVar27._0_8_;
-            auVar38 = ZEXT1664(CONCAT124(auVar27._4_12_,fVar37));
+            auVar28 = auVar25._0_16_;
+            auVar35 = auVar36._0_16_;
+            auVar26 = auVar27._0_16_;
+            auVar23._8_56_ = extraout_var_02;
+            fVar33 = (float)auVar23._0_8_;
+            auVar34 = ZEXT1664(CONCAT124(auVar23._4_12_,fVar33));
             if (local_120 == 1) {
-              pcVar11 = Cmd_Argv(iVar6 + -1);
-              XVar12 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar11,1);
-              pAVar4->deltaAnimationTreeIndex = local_144;
-              fVar26 = (float)((XVar12.physicsAsset)->usageCounter).serverEnt;
-              uVar8 = local_144 + 1;
-              XAnimBlend(pXVar13,local_144,"facial",uVar8,1,0x40,COUNT,true);
+              pcVar10 = Cmd_Argv(iVar5 + -1);
+              XVar11 = DB_FindXAssetHeader(ASSET_TYPE_MAYHEM,pcVar10,1);
+              pAVar3->deltaAnimationTreeIndex = local_144;
+              fVar22 = (float)((XVar11.physicsAsset)->usageCounter).serverEnt;
+              uVar7 = local_144 + 1;
+              XAnimBlend(anims,local_144,"facial",uVar7,1,0x40,COUNT,true);
               local_118->nodeType = local_148[0];
+              XAnimBindStringToNodeParameter(anims,local_144,scr_const.xanimMayhemName,pAVar3->name)
+              ;
               XAnimBindStringToNodeParameter
-                        (pXVar13,local_144,scr_const.xanimMayhemName,pAVar4->name);
-              XAnimBindStringToNodeParameter
-                        (pXVar13,local_144,scr_const.xanimMayhemAttachBone,scr_const.j_spine4);
-              fVar43 = fVar28;
-              fVar28 = fVar26;
-              XAnimCreate(pXVar13,uVar8,"void",true);
-              fVar26 = auVar36._0_4_;
-              fVar41 = auVar42._0_4_;
-              auVar34 = auVar35._0_16_;
+                        (anims,local_144,scr_const.xanimMayhemAttachBone,scr_const.j_spine4);
+              fVar39 = fVar24;
+              fVar24 = fVar22;
+              XAnimCreate(anims,uVar7,"void",true);
+              fVar22 = auVar32._0_4_;
               fVar37 = auVar38._0_4_;
-              auVar32 = auVar29._0_16_;
-              auVar39 = auVar40._0_16_;
               auVar30 = auVar31._0_16_;
+              fVar33 = auVar34._0_4_;
+              auVar28 = auVar25._0_16_;
+              auVar35 = auVar36._0_16_;
+              auVar26 = auVar27._0_16_;
               local_144 = local_144 + 2;
               local_138.linkPointer = local_138.linkPointer + 2;
               local_118 = local_118 + 2;
             }
             else {
-              fVar43 = fVar28;
-              if (pAVar1->isSiege == false) {
-                pcVar11 = Cmd_Argv(iVar6 + -1);
-                XAnimCreate(pXVar13,uVar7,pcVar11,true);
-                pAVar4->deltaAnimationTreeIndex = uVar7;
-                piVar19 = &pAVar4->additiveAnimations[0].treeIndex;
-                lVar21 = 5;
+              fVar39 = fVar24;
+              if (modelInstance->isSiege == false) {
+                pcVar10 = Cmd_Argv(iVar5 + -1);
+                XAnimCreate(anims,uVar6,pcVar10,true);
+                pAVar3->deltaAnimationTreeIndex = uVar6;
+                piVar17 = &pAVar3->additiveAnimations[0].treeIndex;
+                lVar19 = 5;
                 do {
-                  ((additiveAnimation *)(piVar19 + -1))->inUse = false;
-                  *piVar19 = uVar23;
-                  XAnimBlend(pXVar13,uVar23,"additive",uVar23 + 1,1,0x10,COUNT,true);
-                  uVar23 = uVar23 + 2;
-                  piVar19 = piVar19 + 4;
-                  lVar21 = lVar21 + -1;
-                } while (lVar21 != 0);
-                fVar26 = XAnimGetLength(pXVar13,uVar7);
-                XAnimGetAbsDelta(pXVar13,uVar7,&local_e0,&local_f0,auVar33._0_4_);
-                fVar43 = fVar28;
-                fVar28 = fVar26;
-                bVar5 = VecNCompareCustomEpsilon(local_f0.v,&local_100,0.001,3);
-                fVar26 = auVar36._0_4_;
-                fVar41 = auVar42._0_4_;
-                auVar34 = auVar35._0_16_;
+                  ((additiveAnimation *)(piVar17 + -1))->inUse = false;
+                  *piVar17 = animIndex;
+                  XAnimBlend(anims,animIndex,"additive",animIndex + 1,1,0x10,COUNT,true);
+                  animIndex = animIndex + 2;
+                  piVar17 = piVar17 + 4;
+                  lVar19 = lVar19 + -1;
+                } while (lVar19 != 0);
+                fVar22 = XAnimGetLength(anims,uVar6);
+                XAnimGetAbsDelta(anims,uVar6,&local_e0,&local_f0,auVar29._0_4_);
+                fVar39 = fVar24;
+                fVar24 = fVar22;
+                bVar4 = VecNCompareCustomEpsilon(local_f0.v,&local_100,0.001,3);
+                fVar22 = auVar32._0_4_;
                 fVar37 = auVar38._0_4_;
-                auVar32 = auVar29._0_16_;
-                auVar39 = auVar40._0_16_;
                 auVar30 = auVar31._0_16_;
-                pAVar22 = (AnimVyzAnimation *)(ulonglong)local_140;
-                if (!bVar5) {
-                  pAVar1->cinematicAnimations = true;
+                fVar33 = auVar34._0_4_;
+                auVar28 = auVar25._0_16_;
+                auVar35 = auVar36._0_16_;
+                auVar26 = auVar27._0_16_;
+                pAVar20 = (AnimVyzAnimation *)(ulonglong)local_140;
+                if (!bVar4) {
+                  modelInstance->cinematicAnimations = true;
                 }
               }
             }
-            if (auVar30._0_4_ != auVar32._0_4_) {
-              local_140 = (int)pAVar22 + 1;
-              pAVar22 = (AnimVyzAnimation *)(ulonglong)local_140;
-              fVar26 = auVar33._0_4_;
+            if (auVar26._0_4_ != auVar28._0_4_) {
+              local_140 = (int)pAVar20 + 1;
+              pAVar20 = (AnimVyzAnimation *)(ulonglong)local_140;
+              fVar22 = auVar29._0_4_;
             }
-            auVar3 = vcmpss_avx(auVar30,auVar32,4);
-            auVar3 = vblendvps_avx(auVar30,auVar32,auVar3);
-            local_130[0] = auVar3._0_4_;
-            auVar30 = vcmpss_avx(auVar30,auVar32,4);
-            auVar32 = vblendvps_avx(auVar39,auVar32,auVar30);
-            fVar26 = auVar32._0_4_ - fVar26;
-            fVar2 = fVar26 + (fVar28 - fVar37);
-            auVar40 = ZEXT464((uint)fVar2);
-            pAVar4->startTimeRatio = fVar37 / fVar28;
-            pAVar4->startTime = fVar26;
-            pAVar4->blendInTime = fVar41;
-            pAVar4->duration = (fVar28 - fVar37) - auVar34._0_4_;
-            pAVar4->blendOutTime = auVar34._0_4_;
-            pAVar4->startTrimTime = fVar37;
-            pAVar4->animationDuration = fVar28;
-            pAVar4->shotNumber = (int)pAVar22;
-            if (pAVar1->totalAnimationDuration < fVar2) {
-              pAVar1->totalAnimationDuration = fVar2;
+            auVar2 = vcmpss_avx(auVar26,auVar28,4);
+            auVar2 = vblendvps_avx(auVar26,auVar28,auVar2);
+            local_130[0] = auVar2._0_4_;
+            auVar26 = vcmpss_avx(auVar26,auVar28,4);
+            auVar28 = vblendvps_avx(auVar35,auVar28,auVar26);
+            fVar22 = auVar28._0_4_ - fVar22;
+            fVar1 = fVar22 + (fVar24 - fVar33);
+            auVar36 = ZEXT464((uint)fVar1);
+            pAVar3->startTimeRatio = fVar33 / fVar24;
+            pAVar3->startTime = fVar22;
+            pAVar3->blendInTime = fVar37;
+            pAVar3->duration = (fVar24 - fVar33) - auVar30._0_4_;
+            pAVar3->blendOutTime = auVar30._0_4_;
+            pAVar3->startTrimTime = fVar33;
+            pAVar3->animationDuration = fVar24;
+            pAVar3->shotNumber = (int)pAVar20;
+            if (modelInstance->totalAnimationDuration < fVar1) {
+              modelInstance->totalAnimationDuration = fVar1;
             }
-            auVar31 = ZEXT464(auVar3._0_4_);
-            uVar7 = uVar7 + 1;
-            auVar36 = ZEXT1664(auVar34);
-            pAVar20 = pAVar4;
-            uVar25 = local_110;
+            auVar27 = ZEXT464(auVar2._0_4_);
+            uVar6 = uVar6 + 1;
+            auVar32 = ZEXT1664(auVar30);
+            pAVar18 = pAVar3;
+            uVar21 = local_110;
           }
-          iVar6 = iVar6 + 6;
-          uVar25 = uVar25 - 1;
-        } while (uVar25 != 0);
+          iVar5 = iVar5 + 6;
+          uVar21 = uVar21 - 1;
+        } while (uVar21 != 0);
         local_110 = 0;
-        sVar18 = local_138;
-        uVar7 = local_130[2];
-        uVar8 = local_13c;
+        sVar16 = local_138;
+        uVar6 = local_130[2];
+        uVar7 = local_13c;
       }
-      local_13c = uVar8 + 1;
-      uVar16 = (ulonglong)local_13c;
+      local_13c = uVar7 + 1;
+      uVar14 = (ulonglong)local_13c;
       local_120 = local_120 + 1;
     } while (local_120 < 2);
-    XAnimSetupBindingIndexes(pXVar13);
+    XAnimSetupBindingIndexes(anims);
     local_138.linkPointer = 3;
-    pXVar14 = XAnimGetParts(pXVar13,3);
-    sVar10 = SL_GetString(pAVar1->animDebugName,0);
+    pXVar12 = XAnimGetParts(anims,3);
+    sVar9 = SL_GetString(modelInstance->animDebugName,0);
     CG_ClientModel_SetAnimation
-              (LOCAL_CLIENT_0,pAVar1->clientModelIndex,sVar10,pXVar13,pXVar14,(scr_anim_t)local_138)
-    ;
-    pAVar17 = local_108;
+              (LOCAL_CLIENT_0,modelInstance->clientModelIndex,sVar9,anims,pXVar12,
+               (scr_anim_t)local_138);
+    pAVar15 = local_108;
     AnimVisualizer_UpdateSceneDuration(local_108);
-    AnimVisualizer_SetPlaybackPosition(pAVar17,pAVar17->currentTime,true);
+    AnimVisualizer_SetPlaybackPosition(pAVar15,pAVar15->currentTime,true);
     XanimReleaseMemoryLocks();
   }
   return;
@@ -2840,13 +2847,13 @@ void __cdecl AnimVisualizer_CmdSetAdditiveAnimations(void)
   uint uVar5;
   char *pcVar6;
   AnimVyzModel *pAVar7;
-  DObj *pDVar8;
-  XAnimTree *pXVar9;
-  uint uVar10;
-  AnimVyzScene *pAVar11;
-  int *piVar12;
-  longlong lVar13;
-  double dVar14;
+  DObj *obj;
+  XAnimTree *pXVar8;
+  uint uVar9;
+  AnimVyzScene *pAVar10;
+  int *piVar11;
+  longlong lVar12;
+  double dVar13;
   
   iVar3 = Cmd_Argc();
   if (((2 < iVar3) && (iVar3 = Cmd_Argc(), iVar3 + -3 == ((iVar3 + -3) / 0xf) * 0xf)) &&
@@ -2855,17 +2862,17 @@ void __cdecl AnimVisualizer_CmdSetAdditiveAnimations(void)
     uVar4 = I_atoui(pcVar6);
     pcVar6 = Cmd_Argv(2);
     uVar5 = I_atoui(pcVar6);
-    pAVar11 = s_AnimVyzScenes;
-    uVar10 = 0;
-    while (pAVar11->sceneInstanceId != uVar4) {
-      uVar10 = uVar10 + 1;
-      pAVar11 = pAVar11 + 1;
-      if (0xf < uVar10) {
+    pAVar10 = s_AnimVyzScenes;
+    uVar9 = 0;
+    while (pAVar10->sceneInstanceId != uVar4) {
+      uVar9 = uVar9 + 1;
+      pAVar10 = pAVar10 + 1;
+      if (0xf < uVar9) {
         return;
       }
     }
-    if ((s_AnimVyzScenes + uVar10 != (AnimVyzScene *)0x0) &&
-       (pAVar7 = s_AnimVyzScenes[uVar10].modelList, pAVar7 != (AnimVyzModel *)0x0)) {
+    if ((s_AnimVyzScenes + uVar9 != (AnimVyzScene *)0x0) &&
+       (pAVar7 = s_AnimVyzScenes[uVar9].modelList, pAVar7 != (AnimVyzModel *)0x0)) {
       while (pAVar7->modelInstanceId != uVar5) {
         pAVar7 = pAVar7->next;
         if (pAVar7 == (AnimVyzModel *)0x0) {
@@ -2875,33 +2882,33 @@ void __cdecl AnimVisualizer_CmdSetAdditiveAnimations(void)
       if ((pAVar7 != (AnimVyzModel *)0x0) && (pAVar7->clientModelIndex != 0xffffffff)) {
         pAVar2 = pAVar7->animationList[0];
         iVar3 = 3;
-        pDVar8 = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,pAVar7->clientModelIndex);
-        if (pDVar8 != (DObj *)0x0) {
+        obj = CG_ClientModel_GetDObj(LOCAL_CLIENT_0,pAVar7->clientModelIndex);
+        if (obj != (DObj *)0x0) {
           for (; pAVar2 != (AnimVyzAnimation *)0x0; pAVar2 = pAVar2->next) {
-            piVar12 = &pAVar2->additiveAnimations[0].treeIndex;
-            lVar13 = 5;
+            piVar11 = &pAVar2->additiveAnimations[0].treeIndex;
+            lVar12 = 5;
             do {
               pcVar6 = Cmd_Argv(iVar3);
               if ((*pcVar6 != '*') || (pcVar6[1] != '\0')) {
-                iVar1 = *piVar12;
-                ((additiveAnimation *)(piVar12 + -1))->inUse = true;
-                pXVar9 = DObjGetTree(pDVar8);
-                XAnimCreate(pXVar9->anims,iVar1 + 1,pcVar6,true);
+                iVar1 = *piVar11;
+                ((additiveAnimation *)(piVar11 + -1))->inUse = true;
+                pXVar8 = DObjGetTree(obj);
+                XAnimCreate(pXVar8->anims,iVar1 + 1,pcVar6,true);
               }
               pcVar6 = Cmd_Argv(iVar3 + 1);
-              dVar14 = atof(pcVar6);
+              dVar13 = atof(pcVar6);
               iVar1 = iVar3 + 2;
               iVar3 = iVar3 + 3;
-              piVar12[1] = (int)(float)dVar14;
+              piVar11[1] = (int)(float)dVar13;
               pcVar6 = Cmd_Argv(iVar1);
-              dVar14 = atof(pcVar6);
-              piVar12[2] = (int)(float)dVar14;
-              piVar12 = piVar12 + 4;
-              lVar13 = lVar13 + -1;
-            } while (lVar13 != 0);
+              dVar13 = atof(pcVar6);
+              piVar11[2] = (int)(float)dVar13;
+              piVar11 = piVar11 + 4;
+              lVar12 = lVar12 + -1;
+            } while (lVar12 != 0);
           }
           AnimVisualizer_SetPlaybackPosition
-                    (s_AnimVyzScenes + uVar10,s_AnimVyzScenes[uVar10].currentTime,true);
+                    (s_AnimVyzScenes + uVar9,s_AnimVyzScenes[uVar9].currentTime,true);
         }
       }
     }
@@ -3032,10 +3039,10 @@ void __cdecl AnimVisualizer_CmdSetCameraAnimations(void)
   XAssetHeader XVar5;
   uint uVar6;
   AnimVyzScene *pAVar8;
-  AnimVyzModel *pAVar9;
-  AnimVyzCameraAnimation *pAVar10;
-  ulonglong uVar11;
-  double dVar12;
+  AnimVyzModel *modelInstance;
+  AnimVyzCameraAnimation *pAVar9;
+  ulonglong uVar10;
+  double dVar11;
   AnimVyzCameraAnimation *pAVar7;
   
   iVar1 = Cmd_Argc();
@@ -3045,9 +3052,9 @@ void __cdecl AnimVisualizer_CmdSetCameraAnimations(void)
     uVar2 = I_atoui(pcVar4);
     pcVar4 = Cmd_Argv(2);
     uVar3 = I_atoui(pcVar4);
-    pAVar10 = (AnimVyzCameraAnimation *)0x0;
+    pAVar9 = (AnimVyzCameraAnimation *)0x0;
     pAVar8 = s_AnimVyzScenes;
-    pAVar7 = pAVar10;
+    pAVar7 = pAVar9;
     while (pAVar8->sceneInstanceId != uVar2) {
       uVar6 = (int)pAVar7 + 1;
       pAVar7 = (AnimVyzCameraAnimation *)(ulonglong)uVar6;
@@ -3058,15 +3065,16 @@ void __cdecl AnimVisualizer_CmdSetCameraAnimations(void)
     }
     pAVar8 = s_AnimVyzScenes + (longlong)pAVar7;
     if ((pAVar8 != (AnimVyzScene *)0x0) &&
-       (pAVar9 = s_AnimVyzScenes[(longlong)pAVar7].modelList, pAVar9 != (AnimVyzModel *)0x0)) {
-      while (pAVar9->modelInstanceId != uVar3) {
-        pAVar9 = pAVar9->next;
-        if (pAVar9 == (AnimVyzModel *)0x0) {
+       (modelInstance = s_AnimVyzScenes[(longlong)pAVar7].modelList,
+       modelInstance != (AnimVyzModel *)0x0)) {
+      while (modelInstance->modelInstanceId != uVar3) {
+        modelInstance = modelInstance->next;
+        if (modelInstance == (AnimVyzModel *)0x0) {
           return;
         }
       }
-      if ((pAVar9 != (AnimVyzModel *)0x0) && (pAVar9->clientModelIndex != -1)) {
-        AnimVisualizer_DestroyCameraAnimations(pAVar9);
+      if ((modelInstance != (AnimVyzModel *)0x0) && (modelInstance->clientModelIndex != -1)) {
+        AnimVisualizer_DestroyCameraAnimations(modelInstance);
         AnimVisualizer_UpdateSceneDuration(pAVar8);
         iVar1 = Cmd_Argc();
         uVar2 = (iVar1 + -3) / 2;
@@ -3077,7 +3085,7 @@ void __cdecl AnimVisualizer_CmdSetCameraAnimations(void)
           }
           if (0 < (int)uVar2) {
             iVar1 = 4;
-            uVar11 = (ulonglong)uVar2;
+            uVar10 = (ulonglong)uVar2;
             do {
               pcVar4 = Cmd_Argv(iVar1 + -1);
               pAVar7 = s_CameraAnimationPoolHead;
@@ -3086,29 +3094,29 @@ void __cdecl AnimVisualizer_CmdSetCameraAnimations(void)
                 s_CameraAnimationPoolFreeCount = s_CameraAnimationPoolFreeCount + -1;
               }
               pAVar7->next = (AnimVyzCameraAnimation *)0x0;
-              if (pAVar10 == (AnimVyzCameraAnimation *)0x0) {
-                pAVar9->cameraAnimationList = pAVar7;
+              if (pAVar9 == (AnimVyzCameraAnimation *)0x0) {
+                modelInstance->cameraAnimationList = pAVar7;
               }
               else {
-                pAVar10->next = pAVar7;
+                pAVar9->next = pAVar7;
               }
               XVar5 = DB_FindXAssetHeader(ASSET_TYPE_XCAM,pcVar4,0);
               if (XVar5.physicsLibrary != (PhysicsLibrary *)0x0) {
                 pAVar7->cameraIndex = (XCam *)XVar5;
                 pcVar4 = Cmd_Argv(iVar1);
-                dVar12 = atof(pcVar4);
-                pAVar7->startTime = (float)dVar12;
+                dVar11 = atof(pcVar4);
+                pAVar7->startTime = (float)dVar11;
                 pAVar7->duration =
                      (float)(*(int *)((longlong)&((XVar5.physicsSFXEventAsset)->rules).rules + 4) +
                             -1) / (float)((XVar5.physicsDebugData)->worldMeshDebugData).numVertsItem
                 ;
-                pAVar10 = pAVar7;
+                pAVar9 = pAVar7;
               }
               iVar1 = iVar1 + 2;
-              uVar11 = uVar11 - 1;
-            } while (uVar11 != 0);
+              uVar10 = uVar10 - 1;
+            } while (uVar10 != 0);
           }
-          pAVar9->totalCameraAnimationDuration = pAVar10->duration + pAVar10->startTime;
+          modelInstance->totalCameraAnimationDuration = pAVar9->duration + pAVar9->startTime;
           AnimVisualizer_UpdateSceneDuration(pAVar8);
         }
       }
@@ -3259,8 +3267,8 @@ void __cdecl AnimVisualizer_CmdSetAttachedObjects(void)
   AnimVyzScene *pAVar12;
   AnimVyzModel *pAVar13;
   longlong lVar14;
-  int iVar15;
-  XAssetHeader *pXVar16;
+  int argIndex;
+  XAssetHeader *pXVar15;
   
   iVar1 = Cmd_Argc();
   if (((2 < iVar1) && (iVar1 = Cmd_Argc(), (iVar1 - 1U & 1) == 0)) &&
@@ -3299,30 +3307,30 @@ void __cdecl AnimVisualizer_CmdSetAttachedObjects(void)
             psVar7 = psVar7 + 1;
           } while (*ppXVar11 != (XModel *)0x0);
         }
-        iVar15 = 3;
+        argIndex = 3;
         iVar4 = Cmd_Argc();
         if (3 < iVar4) {
           lVar14 = (longlong)iVar1;
-          pXVar16 = (XAssetHeader *)(pAVar13->models + lVar14);
+          pXVar15 = (XAssetHeader *)(pAVar13->models + lVar14);
           psVar7 = pAVar13->attachNames + lVar14;
           do {
             if (lVar14 < 8) {
-              pcVar6 = Cmd_Argv(iVar15 + 1);
+              pcVar6 = Cmd_Argv(argIndex + 1);
               XVar8 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar6,0);
               if (XVar8.physicsLibrary != (PhysicsLibrary *)0x0) {
-                pcVar6 = Cmd_Argv(iVar15);
+                pcVar6 = Cmd_Argv(argIndex);
                 sVar5 = SL_GetString(pcVar6,0);
                 *psVar7 = sVar5;
                 iVar1 = iVar1 + 1;
                 psVar7 = psVar7 + 1;
-                *pXVar16 = XVar8;
+                *pXVar15 = XVar8;
                 lVar14 = lVar14 + 1;
-                pXVar16 = pXVar16 + 1;
+                pXVar15 = pXVar15 + 1;
               }
             }
-            iVar15 = iVar15 + 2;
+            argIndex = argIndex + 2;
             iVar4 = Cmd_Argc();
-          } while (iVar15 < iVar4);
+          } while (argIndex < iVar4);
         }
         lVar14 = (longlong)iVar1;
         pAVar13->models[lVar14] = (XModel *)0x0;
@@ -3697,12 +3705,12 @@ void __cdecl AnimVisualizer_CmdSetCameraAlignmentEnable(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s0;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    iVar1 = I_strcmp(pcVar2,"enable");
+    s0 = Cmd_Argv(1);
+    iVar1 = I_strcmp(s0,"enable");
     s_AnimVyzCameraAlignmentEnable = iVar1 == 0;
   }
   return;
@@ -3716,12 +3724,12 @@ void __cdecl AnimVisualizer_CmdSetModelsVisibleAlways(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s0;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    iVar1 = I_strcmp(pcVar2,"enable");
+    s0 = Cmd_Argv(1);
+    iVar1 = I_strcmp(s0,"enable");
     s_AnimVyzModelsAlwaysVisible = iVar1 == 0;
   }
   return;
@@ -3735,12 +3743,12 @@ void __cdecl AnimVisualizer_CmdSetDisplayDebugInfo(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s0;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    iVar1 = I_strcmp(pcVar2,"enable");
+    s0 = Cmd_Argv(1);
+    iVar1 = I_strcmp(s0,"enable");
     s_AnimVyzDisplayDebugInfo = iVar1 == 0;
   }
   return;
@@ -3861,91 +3869,91 @@ void __cdecl AnimVisualizer_CmdSetDvrRecordParams(void)
 void __cdecl AnimVisualizer_CmdOverrideNotetrack(void)
 
 {
+  int argIndex;
   int iVar1;
-  int iVar2;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  AnimVyzNoteTrackOverride *_Source;
-  XAnimParts *pXVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar10;
+  scr_string_t sVar4;
+  AnimVyzNoteTrackOverride *name;
+  XAnimParts *pXVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulonglong uVar9;
   AnimVyzNoteTrackOverride *_Dest;
-  bool *pbVar11;
-  XAnimNotifyInfo *pXVar12;
-  double dVar13;
-  AnimVyzNoteTrackOverride *pAVar9;
+  bool *pbVar10;
+  XAnimNotifyInfo *pXVar11;
+  double dVar12;
+  AnimVyzNoteTrackOverride *pAVar8;
   
-  iVar2 = Cmd_Argc();
-  if ((4 < iVar2) && (iVar2 = Cmd_Argc(), iVar2 + -5 == ((iVar2 + -5) / 5) * 5)) {
-    _Source = (AnimVyzNoteTrackOverride *)Cmd_Argv(1);
-    pXVar6 = XAnimFindData((char *)_Source);
-    if (pXVar6 == (XAnimParts *)0x0) {
+  iVar1 = Cmd_Argc();
+  if ((4 < iVar1) && (iVar1 = Cmd_Argc(), iVar1 + -5 == ((iVar1 + -5) / 5) * 5)) {
+    name = (AnimVyzNoteTrackOverride *)Cmd_Argv(1);
+    pXVar5 = XAnimFindData((char *)name);
+    if (pXVar5 == (XAnimParts *)0x0) {
       Cmd_Argv(1);
       Com_PrintWarning(1,"Animation %s not found");
       return;
     }
-    pbVar11 = &s_AnimVyzNoteTrackOverrides[0].inUse;
-    pAVar9 = (AnimVyzNoteTrackOverride *)0x0;
-    _Dest = pAVar9;
+    pbVar10 = &s_AnimVyzNoteTrackOverrides[0].inUse;
+    pAVar8 = (AnimVyzNoteTrackOverride *)0x0;
+    _Dest = pAVar8;
     do {
-      if (*pbVar11 == false) {
+      if (*pbVar10 == false) {
         if (_Dest == (AnimVyzNoteTrackOverride *)0x0) {
-          _Dest = s_AnimVyzNoteTrackOverrides + (longlong)pAVar9;
+          _Dest = s_AnimVyzNoteTrackOverrides + (longlong)pAVar8;
         }
       }
-      else if (s_AnimVyzNoteTrackOverrides + (longlong)pAVar9 == _Source) {
-        _Dest = s_AnimVyzNoteTrackOverrides + (longlong)pAVar9;
+      else if (s_AnimVyzNoteTrackOverrides + (longlong)pAVar8 == name) {
+        _Dest = s_AnimVyzNoteTrackOverrides + (longlong)pAVar8;
         break;
       }
-      uVar8 = (int)pAVar9 + 1;
-      pAVar9 = (AnimVyzNoteTrackOverride *)(ulonglong)uVar8;
-      pbVar11 = pbVar11 + 0x928;
-    } while (uVar8 < 0x10);
+      uVar7 = (int)pAVar8 + 1;
+      pAVar8 = (AnimVyzNoteTrackOverride *)(ulonglong)uVar7;
+      pbVar10 = pbVar10 + 0x928;
+    } while (uVar7 < 0x10);
     if (_Dest == (AnimVyzNoteTrackOverride *)0x0) {
       Com_PrintWarning(1,"Maximum number of animation note track overrides has been exceeded");
       return;
     }
-    if ((_Dest->inUse != false) && (_Dest->inUse = false, pXVar6 == _Dest->originalParts)) {
-      pXVar6->notify = _Dest->originalNotify;
-      pXVar6->notifyCount = (uchar)_Dest->originalNotifyCount;
+    if ((_Dest->inUse != false) && (_Dest->inUse = false, pXVar5 == _Dest->originalParts)) {
+      pXVar5->notify = _Dest->originalNotify;
+      pXVar5->notifyCount = (uchar)_Dest->originalNotifyCount;
     }
-    pcVar7 = Cmd_Argv(2);
-    uVar8 = I_atoui(pcVar7);
-    pcVar7 = Cmd_Argv(3);
-    uVar3 = I_atoui(pcVar7);
-    pcVar7 = Cmd_Argv(4);
-    uVar4 = I_atoui(pcVar7);
-    uVar3 = uVar3 + uVar4 + uVar8;
-    if (uVar3 != 0) {
-      if (uVar3 < 0x101) {
-        iVar2 = Cmd_Argc();
-        if (uVar3 * 5 == iVar2 + -5) {
+    pcVar6 = Cmd_Argv(2);
+    uVar7 = I_atoui(pcVar6);
+    pcVar6 = Cmd_Argv(3);
+    uVar2 = I_atoui(pcVar6);
+    pcVar6 = Cmd_Argv(4);
+    uVar3 = I_atoui(pcVar6);
+    uVar2 = uVar2 + uVar3 + uVar7;
+    if (uVar2 != 0) {
+      if (uVar2 < 0x101) {
+        iVar1 = Cmd_Argc();
+        if (uVar2 * 5 == iVar1 + -5) {
           _Dest->inUse = true;
-          strncpy(_Dest->animationName,(char *)_Source,0x100);
-          _Dest->originalParts = pXVar6;
-          iVar2 = 5;
-          if (uVar3 != 0) {
-            uVar10 = (ulonglong)uVar3;
-            pXVar12 = _Dest->notifyInfo;
+          strncpy(_Dest->animationName,(char *)name,0x100);
+          _Dest->originalParts = pXVar5;
+          iVar1 = 5;
+          if (uVar2 != 0) {
+            uVar9 = (ulonglong)uVar2;
+            pXVar11 = _Dest->notifyInfo;
             do {
-              pcVar7 = Cmd_Argv(iVar2);
-              dVar13 = atof(pcVar7);
-              iVar1 = iVar2 + 1;
-              iVar2 = iVar2 + 2;
-              pXVar12->time = (float)dVar13;
-              pcVar7 = Cmd_Argv(iVar1);
-              sVar5 = SL_GetLowercaseString(pcVar7,0);
-              pXVar12->name = sVar5;
-              pXVar12 = pXVar12 + 1;
-              uVar10 = uVar10 - 1;
-            } while (uVar10 != 0);
+              pcVar6 = Cmd_Argv(iVar1);
+              dVar12 = atof(pcVar6);
+              argIndex = iVar1 + 1;
+              iVar1 = iVar1 + 2;
+              pXVar11->time = (float)dVar12;
+              pcVar6 = Cmd_Argv(argIndex);
+              sVar4 = SL_GetLowercaseString(pcVar6,0);
+              pXVar11->name = sVar4;
+              pXVar11 = pXVar11 + 1;
+              uVar9 = uVar9 - 1;
+            } while (uVar9 != 0);
           }
-          _Dest->originalNotify = pXVar6->notify;
-          _Dest->originalNotifyCount = (ushort)pXVar6->notifyCount;
-          pXVar6->notify = _Dest->notifyInfo;
-          pXVar6->notifyCount = (uchar)uVar8;
+          _Dest->originalNotify = pXVar5->notify;
+          _Dest->originalNotifyCount = (ushort)pXVar5->notifyCount;
+          pXVar5->notify = _Dest->notifyInfo;
+          pXVar5->notifyCount = (uchar)uVar7;
         }
         else {
           Com_PrintWarning(1,"Invalid animation note track override command");
@@ -4197,17 +4205,17 @@ void __cdecl AnimVisualizer_Terminate(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl AnimVisualizer_GetModifiedDeltaTime_ToolUseOnly(int param_1,float param_2)
+float __cdecl AnimVisualizer_GetModifiedDeltaTime_ToolUseOnly(int entityIndex,float deltaTime)
 
 {
   AnimVyzScene *pAVar1;
   
-  pAVar1 = AnimVisualizer_FindSceneFromEntityIndex(param_1);
+  pAVar1 = AnimVisualizer_FindSceneFromEntityIndex(entityIndex);
   if (pAVar1 == (AnimVyzScene *)0x0) {
-    return param_2;
+    return deltaTime;
   }
   if (pAVar1->playbackState == Playing) {
-    return param_2 * pAVar1->playbackSpeed;
+    return deltaTime * pAVar1->playbackSpeed;
   }
   return 0.0;
 }
@@ -4236,7 +4244,7 @@ float __cdecl AnimVisualizer_GetModifiedDeltaTime_ToolUseOnly(int param_1,float 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AnimVisualizer_Update(float param_1)
+void __cdecl AnimVisualizer_Update(float deltaTimeSeconds)
 
 {
   uint uVar1;
@@ -4245,19 +4253,19 @@ void __cdecl AnimVisualizer_Update(float param_1)
   AnimVyzScene *pAVar4;
   float *pfVar5;
   longlong lVar6;
-  float fVar7;
+  float currentTime;
   
   if (s_AnimVyzReady) {
     pPVar3 = &s_AnimVyzScenes[0].playbackState;
     lVar6 = 0x10;
     do {
       if (((AnimVyzScene *)(pPVar3 + -6))->sceneInstanceId != 0) {
-        fVar7 = (float)pPVar3[-1];
+        currentTime = (float)pPVar3[-1];
         if (*pPVar3 == Playing) {
-          pPVar3[0x29e] = (PlaybackState)(param_1 + (float)pPVar3[0x29e]);
-          fVar7 = fVar7 + param_1 * (float)pPVar3[2];
+          pPVar3[0x29e] = (PlaybackState)(deltaTimeSeconds + (float)pPVar3[0x29e]);
+          currentTime = currentTime + deltaTimeSeconds * (float)pPVar3[2];
         }
-        AnimVisualizer_UpdateScene((AnimVyzScene *)(pPVar3 + -6),fVar7,false);
+        AnimVisualizer_UpdateScene((AnimVyzScene *)(pPVar3 + -6),currentTime,false);
         AnimVisualizer_UpdateSceneAlignment((AnimVyzScene *)(pPVar3 + -6));
       }
       pPVar3 = pPVar3 + 0x2b6;
@@ -4314,10 +4322,11 @@ LAB_140a22c6d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-AnimVisualizer_ProcessClientNote(LocalClientNum_t param_1,int param_2,XAnimNotifyInfo *param_3)
+AnimVisualizer_ProcessClientNote
+          (LocalClientNum_t localClientNum,int entityIndex,XAnimNotifyInfo *notifyInfo)
 
 {
-  AnimVisualizer_FindSceneFromEntityIndex(param_2);
+  AnimVisualizer_FindSceneFromEntityIndex(entityIndex);
   return;
 }
 
@@ -4339,7 +4348,7 @@ AnimVisualizer_ProcessClientNote(LocalClientNum_t param_1,int param_2,XAnimNotif
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AnimVisualizer_HandlesRagdollNote(int param_1)
+bool __cdecl AnimVisualizer_HandlesRagdollNote(int entityIndex)
 
 {
   AnimVyzModel *pAVar1;
@@ -4351,7 +4360,7 @@ bool __cdecl AnimVisualizer_HandlesRagdollNote(int param_1)
   do {
     if (pAVar2->sceneInstanceId != 0) {
       for (pAVar1 = pAVar2->modelList; pAVar1 != (AnimVyzModel *)0x0; pAVar1 = pAVar1->next) {
-        if (pAVar1->clientModelIndex == param_1) goto LAB_140a21c30;
+        if (pAVar1->clientModelIndex == entityIndex) goto LAB_140a21c30;
       }
     }
     uVar3 = uVar3 + 1;
@@ -4404,7 +4413,7 @@ void __cdecl AnimVisualizer_CmdLoadMyChanges(void)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   iVar1 = strlen_noncrt("loadzone mychanges");
@@ -4416,8 +4425,8 @@ void __cdecl AnimVisualizer_CmdLoadMyChanges(void)
   memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,"loadzone mychanges",
                 (longlong)(iVar1 + 1));
   s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar1;
-  psVar2 = ScriptContext_Server();
-  Scr_MonitorCommand(psVar2,"loadzone mychanges");
+  scrContext = ScriptContext_Server();
+  Scr_MonitorCommand(scrContext,"loadzone mychanges");
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
   return;
 }

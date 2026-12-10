@@ -159,31 +159,31 @@ void __cdecl PlayercardCache_Init(void)
 
 // 14277A550  PlayercardCache_UserSignedIn  (social/playercard_cache.cpp:177)
 
-void __cdecl PlayercardCache_UserSignedIn(int param_1)
+void __cdecl PlayercardCache_UserSignedIn(int controllerIndex)
 
 {
   bool bVar1;
-  XUID XVar2;
+  XUID xuid;
   XUID XStackX_10;
   undefined1 auStackX_18 [16];
   
   XUID::XUID(&XStackX_10);
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  if (199 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+  if (199 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x233,
                        ASSERT_TYPE_ASSERT,
                        "(g_PlayerProfileCacheStore[controllerIndex].downloading_count < 200)","%s");
   }
-  XVar2 = Live_GetXuid((int)auStackX_18);
-  XUID::operator=(&XStackX_10,(XUID *)XVar2.m_id);
-  PlayercardCache_AddToDownload(param_1,XStackX_10);
-  g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+  xuid = Live_GetXuid((int)auStackX_18);
+  XUID::operator=(&XStackX_10,(XUID *)xuid.m_id);
+  PlayercardCache_AddToDownload(controllerIndex,XStackX_10);
+  g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   return;
 }
 
@@ -192,24 +192,24 @@ void __cdecl PlayercardCache_UserSignedIn(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PlayercardCache_UserSignedOut(int param_1)
+void __cdecl PlayercardCache_UserSignedOut(int controllerIndex)
 
 {
-  if (g_DWPlayercardCacheUploadTask[param_1].m_ptr != (bdRemoteTask *)0x0) {
-    bdRemoteTask::cancelTask(g_DWPlayercardCacheUploadTask[param_1].m_ptr);
+  if (g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr != (bdRemoteTask *)0x0) {
+    bdRemoteTask::cancelTask(g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr);
   }
-  if (g_DWPlayercardCacheDownloadTask[param_1].m_ptr != (bdRemoteTask *)0x0) {
-    bdRemoteTask::cancelTask(g_DWPlayercardCacheDownloadTask[param_1].m_ptr);
+  if (g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr != (bdRemoteTask *)0x0) {
+    bdRemoteTask::cancelTask(g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr);
   }
-  g_DWPlayercardCacheUploadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
-  g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
-  s_playerCardCacheUploadRetryTime[param_1] = 0;
-  s_playerCardCacheUploadRetryAttempt[param_1] = 0;
-  s_playerCardCacheDownloadRetryTime[param_1] = 0;
-  s_playerCardCacheDownloadRetryAttempt[param_1] = 0;
-  g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_NONE;
-  g_PlayerProfileCacheStore[param_1].downloading_count = 0;
-  g_PlayerProfileCacheStore[param_1].do_initial_cache = true;
+  g_DWPlayercardCacheUploadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
+  g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
+  s_playerCardCacheUploadRetryTime[controllerIndex] = 0;
+  s_playerCardCacheUploadRetryAttempt[controllerIndex] = 0;
+  s_playerCardCacheDownloadRetryTime[controllerIndex] = 0;
+  s_playerCardCacheDownloadRetryAttempt[controllerIndex] = 0;
+  g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_NONE;
+  g_PlayerProfileCacheStore[controllerIndex].downloading_count = 0;
+  g_PlayerProfileCacheStore[controllerIndex].do_initial_cache = true;
   return;
 }
 
@@ -275,12 +275,12 @@ void __cdecl PlayercardCache_InitAssetCache(void)
 {
   int iVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  uint refId;
+  int iVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
   
   if (s_playerProfileDDLDef != (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -308,65 +308,65 @@ void __cdecl PlayercardCache_InitAssetCache(void)
     if (s_totalBackgroundCount < 0x801) {
       s_totalPatchCount = PlayerCards_GetPatchCount();
       if (s_totalPatchCount < 0x801) {
-        uVar3 = 0;
-        iVar7 = 0;
-        uVar5 = 0;
+        refId = 0;
+        iVar6 = 0;
+        uVar4 = 0;
         if (0 < s_totalBackgroundCount) {
           do {
-            bVar2 = PlayerCards_GetBackgroundHideUnlessUnlocked(uVar5);
+            bVar2 = PlayerCards_GetBackgroundHideUnlessUnlocked(uVar4);
+            if (!bVar2) {
+              iVar6 = iVar6 + 1;
+            }
+            uVar4 = uVar4 + 1;
+          } while ((int)uVar4 < s_totalBackgroundCount);
+        }
+        iVar7 = 0;
+        uVar4 = 0;
+        s_randomBackgroundCount = iVar6;
+        if (0 < s_totalPatchCount) {
+          do {
+            bVar2 = PlayerCards_GetPatchHideUnlessUnlocked(uVar4);
             if (!bVar2) {
               iVar7 = iVar7 + 1;
             }
-            uVar5 = uVar5 + 1;
-          } while ((int)uVar5 < s_totalBackgroundCount);
-        }
-        iVar8 = 0;
-        uVar5 = 0;
-        s_randomBackgroundCount = iVar7;
-        if (0 < s_totalPatchCount) {
-          do {
-            bVar2 = PlayerCards_GetPatchHideUnlessUnlocked(uVar5);
-            if (!bVar2) {
-              iVar8 = iVar8 + 1;
-            }
-            uVar5 = uVar5 + 1;
-          } while ((int)uVar5 < s_totalPatchCount);
+            uVar4 = uVar4 + 1;
+          } while ((int)uVar4 < s_totalPatchCount);
         }
         iVar1 = s_totalPatchCount;
-        iVar4 = s_totalBackgroundCount;
-        s_randomPatchCount = iVar8;
+        iVar3 = s_totalBackgroundCount;
+        s_randomPatchCount = iVar7;
         memset(s_hidePatchUnlessUnlocked,0,0x100);
         memset(s_hideBackgroundUnlessUnlocked,0,0x100);
-        iVar7 = 0x800;
+        iVar6 = 0x800;
         if (iVar1 < 0x800) {
-          iVar7 = iVar1;
+          iVar6 = iVar1;
         }
-        uVar6 = 0;
-        if (0 < iVar7) {
+        uVar5 = 0;
+        if (0 < iVar6) {
           do {
-            uVar5 = (uint)uVar6;
-            bVar2 = PlayerCards_GetPatchHideUnlessUnlocked(uVar5);
+            uVar4 = (uint)uVar5;
+            bVar2 = PlayerCards_GetPatchHideUnlessUnlocked(uVar4);
             if (bVar2) {
-              s_hidePatchUnlessUnlocked[uVar6 >> 3] =
-                   s_hidePatchUnlessUnlocked[uVar6 >> 3] | (byte)(1 << (uVar5 & 7));
+              s_hidePatchUnlessUnlocked[uVar5 >> 3] =
+                   s_hidePatchUnlessUnlocked[uVar5 >> 3] | (byte)(1 << (uVar4 & 7));
             }
-            uVar6 = (ulonglong)(uVar5 + 1);
-            iVar4 = s_totalBackgroundCount;
-          } while ((int)(uVar5 + 1) < iVar7);
+            uVar5 = (ulonglong)(uVar4 + 1);
+            iVar3 = s_totalBackgroundCount;
+          } while ((int)(uVar4 + 1) < iVar6);
         }
-        iVar7 = 0x800;
-        if (iVar4 < 0x800) {
-          iVar7 = iVar4;
+        iVar6 = 0x800;
+        if (iVar3 < 0x800) {
+          iVar6 = iVar3;
         }
-        if (0 < iVar7) {
+        if (0 < iVar6) {
           do {
-            bVar2 = PlayerCards_GetBackgroundHideUnlessUnlocked(uVar3);
+            bVar2 = PlayerCards_GetBackgroundHideUnlessUnlocked(refId);
             if (bVar2) {
-              s_hideBackgroundUnlessUnlocked[uVar3 >> 3] =
-                   s_hideBackgroundUnlessUnlocked[uVar3 >> 3] | (byte)(1 << (uVar3 & 7));
+              s_hideBackgroundUnlessUnlocked[refId >> 3] =
+                   s_hideBackgroundUnlessUnlocked[refId >> 3] | (byte)(1 << (refId & 7));
             }
-            uVar3 = uVar3 + 1;
-          } while ((int)uVar3 < iVar7);
+            refId = refId + 1;
+          } while ((int)refId < iVar6);
         }
         return;
       }
@@ -409,26 +409,26 @@ void __cdecl PlayercardCache_ShutdownAssetCache(void)
 // 14277A620  Playercard_AddToCache  (social/playercard_cache.cpp:326)
 // global s_playerProfileDDLDef 15614a6a8 HighGlobal DDLDef * (8)
 
-void __cdecl Playercard_AddToCache(int param_1,XUID param_2,uchar *param_3)
+void __cdecl Playercard_AddToCache(int controllerIndex,XUID userID,uchar *buffer)
 
 {
   int iVar1;
   undefined8 uVar2;
   bool bVar3;
   int iVar4;
-  XUID XVar5;
-  longlong lVar6;
-  uchar *puVar7;
-  uint uVar8;
-  int *piVar9;
+  XUID xuid;
+  longlong lVar5;
+  uchar *puVar6;
+  uint uVar7;
+  int *piVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   XUID local_res10;
   XUID local_res18;
   undefined1 local_res20 [8];
   DDLContext local_68;
   
-  local_res10.m_id = param_2.m_id;
+  local_res10.m_id = userID.m_id;
   XUID::XUID(&local_res18);
   iVar4 = 0x7fffffff;
   if (s_playerProfileDDLDef == (DDLDef *)0x0) {
@@ -436,29 +436,29 @@ void __cdecl Playercard_AddToCache(int param_1,XUID param_2,uchar *param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(s_playerProfileDDLDef != nullptr)","%s");
   }
-  bVar3 = Live_IsSignedIn(param_1);
+  bVar3 = Live_IsSignedIn(controllerIndex);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  XVar5 = Live_GetXuid((int)local_res20);
-  XUID::operator=(&local_res18,(XUID *)XVar5.m_id);
-  uVar8 = 0;
-  piVar9 = &s_cached_playercards[0].time;
-  uVar10 = 0xffffffff;
+  xuid = Live_GetXuid((int)local_res20);
+  XUID::operator=(&local_res18,(XUID *)xuid.m_id);
+  uVar7 = 0;
+  piVar8 = &s_cached_playercards[0].time;
+  uVar9 = 0xffffffff;
   do {
-    bVar3 = XUID::operator==(&local_res10,&s_cached_playercards[(int)uVar8].userID);
-    uVar11 = uVar8;
+    bVar3 = XUID::operator==(&local_res10,&s_cached_playercards[(int)uVar7].userID);
+    uVar10 = uVar7;
     if ((bVar3) ||
-       (((bVar3 = XUID::operator==(&local_res18,&s_cached_playercards[(int)uVar8].userID),
-         uVar11 = uVar10, !bVar3 && (iVar1 = *piVar9, iVar1 <= iVar4)) &&
-        (iVar4 = iVar1, uVar11 = uVar8, iVar1 == 0)))) break;
-    uVar8 = uVar8 + 1;
-    piVar9 = piVar9 + 0x46;
-    uVar10 = uVar11;
-  } while ((int)uVar8 < 0x400);
-  if (0x3ff < uVar11) {
+       (((bVar3 = XUID::operator==(&local_res18,&s_cached_playercards[(int)uVar7].userID),
+         uVar10 = uVar9, !bVar3 && (iVar1 = *piVar8, iVar1 <= iVar4)) &&
+        (iVar4 = iVar1, uVar10 = uVar7, iVar1 == 0)))) break;
+    uVar7 = uVar7 + 1;
+    piVar8 = piVar8 + 0x46;
+    uVar9 = uVar10;
+  } while ((int)uVar7 < 0x400);
+  if (0x3ff < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x16c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 1024 )",
@@ -467,46 +467,46 @@ void __cdecl Playercard_AddToCache(int param_1,XUID param_2,uchar *param_3)
   XUID::ToDevString(&local_res10);
   Com_Printf(0x19,"Adding player [%s] to the player card cache at index [%i]\n");
   iVar4 = Sys_Milliseconds();
-  s_cached_playercards[(int)uVar11].time = iVar4;
-  XUID::operator=(&s_cached_playercards[(int)uVar11].userID,&local_res10);
-  if (param_3 == (uchar *)0x0) {
-    DDL_ResetContext(s_cached_playercards[(int)uVar11].profile,0x100,s_playerProfileDDLDef,&local_68
+  s_cached_playercards[(int)uVar10].time = iVar4;
+  XUID::operator=(&s_cached_playercards[(int)uVar10].userID,&local_res10);
+  if (buffer == (uchar *)0x0) {
+    DDL_ResetContext(s_cached_playercards[(int)uVar10].profile,0x100,s_playerProfileDDLDef,&local_68
                      ,(_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    s_cached_playercards[(int)uVar11].has_data = true;
+    s_cached_playercards[(int)uVar10].has_data = true;
     return;
   }
-  s_cached_playercards[(int)uVar11].has_data = true;
-  lVar6 = 2;
-  puVar7 = s_cached_playercards[(int)uVar11].profile;
+  s_cached_playercards[(int)uVar10].has_data = true;
+  lVar5 = 2;
+  puVar6 = s_cached_playercards[(int)uVar10].profile;
   do {
-    uVar2 = *(undefined8 *)(param_3 + 8);
-    *(undefined8 *)puVar7 = *(undefined8 *)param_3;
-    *(undefined8 *)(puVar7 + 8) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x18);
-    *(undefined8 *)(puVar7 + 0x10) = *(undefined8 *)(param_3 + 0x10);
-    *(undefined8 *)(puVar7 + 0x18) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x28);
-    *(undefined8 *)(puVar7 + 0x20) = *(undefined8 *)(param_3 + 0x20);
-    *(undefined8 *)(puVar7 + 0x28) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x38);
-    *(undefined8 *)(puVar7 + 0x30) = *(undefined8 *)(param_3 + 0x30);
-    *(undefined8 *)(puVar7 + 0x38) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x48);
-    *(undefined8 *)(puVar7 + 0x40) = *(undefined8 *)(param_3 + 0x40);
-    *(undefined8 *)(puVar7 + 0x48) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x58);
-    *(undefined8 *)(puVar7 + 0x50) = *(undefined8 *)(param_3 + 0x50);
-    *(undefined8 *)(puVar7 + 0x58) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x68);
-    *(undefined8 *)(puVar7 + 0x60) = *(undefined8 *)(param_3 + 0x60);
-    *(undefined8 *)(puVar7 + 0x68) = uVar2;
-    uVar2 = *(undefined8 *)(param_3 + 0x78);
-    *(undefined8 *)(puVar7 + 0x70) = *(undefined8 *)(param_3 + 0x70);
-    *(undefined8 *)(puVar7 + 0x78) = uVar2;
-    lVar6 = lVar6 + -1;
-    puVar7 = puVar7 + 0x80;
-    param_3 = param_3 + 0x80;
-  } while (lVar6 != 0);
+    uVar2 = *(undefined8 *)(buffer + 8);
+    *(undefined8 *)puVar6 = *(undefined8 *)buffer;
+    *(undefined8 *)(puVar6 + 8) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x18);
+    *(undefined8 *)(puVar6 + 0x10) = *(undefined8 *)(buffer + 0x10);
+    *(undefined8 *)(puVar6 + 0x18) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x28);
+    *(undefined8 *)(puVar6 + 0x20) = *(undefined8 *)(buffer + 0x20);
+    *(undefined8 *)(puVar6 + 0x28) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x38);
+    *(undefined8 *)(puVar6 + 0x30) = *(undefined8 *)(buffer + 0x30);
+    *(undefined8 *)(puVar6 + 0x38) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x48);
+    *(undefined8 *)(puVar6 + 0x40) = *(undefined8 *)(buffer + 0x40);
+    *(undefined8 *)(puVar6 + 0x48) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x58);
+    *(undefined8 *)(puVar6 + 0x50) = *(undefined8 *)(buffer + 0x50);
+    *(undefined8 *)(puVar6 + 0x58) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x68);
+    *(undefined8 *)(puVar6 + 0x60) = *(undefined8 *)(buffer + 0x60);
+    *(undefined8 *)(puVar6 + 0x68) = uVar2;
+    uVar2 = *(undefined8 *)(buffer + 0x78);
+    *(undefined8 *)(puVar6 + 0x70) = *(undefined8 *)(buffer + 0x70);
+    *(undefined8 *)(puVar6 + 0x78) = uVar2;
+    lVar5 = lVar5 + -1;
+    puVar6 = puVar6 + 0x80;
+    buffer = buffer + 0x80;
+  } while (lVar5 != 0);
   return;
 }
 
@@ -515,7 +515,7 @@ void __cdecl Playercard_AddToCache(int param_1,XUID param_2,uchar *param_3)
 // global playercard_cache_validity_life 14b6bb2d0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2d0 40 1
 
-void __cdecl PlayercardCache_AddToDownload(int param_1,XUID param_2)
+void __cdecl PlayercardCache_AddToDownload(int controllerIndex,XUID userID)
 
 {
   bool bVar1;
@@ -527,9 +527,9 @@ void __cdecl PlayercardCache_AddToDownload(int param_1,XUID param_2)
   
   iVar3 = 0;
   iVar4 = 0;
-  local_res10.m_id = param_2.m_id;
-  local_res18[0].m_id = param_2.m_id;
-  if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+  local_res10.m_id = userID.m_id;
+  local_res18[0].m_id = userID.m_id;
+  if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
     do {
       XUID::FromUniversalId((ulong64)local_res18);
       bVar1 = XUID::operator==(local_res18,&local_res10);
@@ -538,7 +538,7 @@ void __cdecl PlayercardCache_AddToDownload(int param_1,XUID param_2)
       }
       iVar4 = iVar4 + 1;
       local_res18[0].m_id = local_res10.m_id;
-    } while (iVar4 < g_PlayerProfileCacheStore[param_1].downloading_count);
+    } while (iVar4 < g_PlayerProfileCacheStore[controllerIndex].downloading_count);
   }
   do {
     bVar1 = XUID::operator==(&s_cached_playercards[iVar3].userID,local_res18);
@@ -552,12 +552,12 @@ void __cdecl PlayercardCache_AddToDownload(int param_1,XUID param_2)
     }
     iVar3 = iVar3 + 1;
   } while (iVar3 < 0x400);
-  if (g_PlayerProfileCacheStore[param_1].downloading_count != 200) {
+  if (g_PlayerProfileCacheStore[controllerIndex].downloading_count != 200) {
     uVar2 = XUID::GetUniversalId(&local_res10);
-    g_PlayerProfileCacheStore[param_1].downloading_users
-    [g_PlayerProfileCacheStore[param_1].downloading_count] = uVar2;
-    g_PlayerProfileCacheStore[param_1].downloading_count =
-         g_PlayerProfileCacheStore[param_1].downloading_count + 1;
+    g_PlayerProfileCacheStore[controllerIndex].downloading_users
+    [g_PlayerProfileCacheStore[controllerIndex].downloading_count] = uVar2;
+    g_PlayerProfileCacheStore[controllerIndex].downloading_count =
+         g_PlayerProfileCacheStore[controllerIndex].downloading_count + 1;
   }
   return;
 }
@@ -565,20 +565,20 @@ void __cdecl PlayercardCache_AddToDownload(int param_1,XUID param_2)
 
 // 1427772B0  PlayercardCache_IsPivotWithinThreshold  (social/playercard_cache.cpp:428)
 
-bool __cdecl PlayercardCache_IsPivotWithinThreshold(int param_1,int param_2,int param_3)
+bool __cdecl PlayercardCache_IsPivotWithinThreshold(int controllerIndex,int pivot,int size)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   
-  iVar1 = g_PlayerProfileCacheStore[param_1].last_pivot - param_2;
-  iVar2 = iVar1 + param_3;
+  iVar1 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+  iVar2 = iVar1 + size;
   if (-1 < iVar1) {
     iVar2 = iVar1;
   }
-  iVar3 = param_2 - g_PlayerProfileCacheStore[param_1].last_pivot;
-  iVar1 = iVar3 + param_3;
+  iVar3 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+  iVar1 = iVar3 + size;
   if (-1 < iVar3) {
     iVar1 = iVar3;
   }
@@ -591,7 +591,7 @@ bool __cdecl PlayercardCache_IsPivotWithinThreshold(int param_1,int param_2,int 
 
 // 142778630  PlayercardCache_UpdateCachingInternal  (social/playercard_cache.cpp:503)
 
-void __cdecl PlayercardCache_UpdateCachingInternal(int param_1,int param_2,int param_3)
+void __cdecl PlayercardCache_UpdateCachingInternal(int controllerIndex,int pivot,int size)
 
 {
   uint uVar1;
@@ -601,40 +601,40 @@ void __cdecl PlayercardCache_UpdateCachingInternal(int param_1,int param_2,int p
   int iVar5;
   uint uVar6;
   
-  g_PlayerProfileCacheStore[param_1].last_size = param_3;
-  if (param_3 != 0) {
+  g_PlayerProfileCacheStore[controllerIndex].last_size = size;
+  if (size != 0) {
     bVar2 = false;
-    uVar3 = I_clamp(param_2,0,param_3 + -1);
+    uVar3 = I_clamp(pivot,0,size + -1);
     uVar6 = uVar3 + 1;
-    uVar1 = uVar6 - param_3;
-    if ((int)uVar6 < param_3) {
+    uVar1 = uVar6 - size;
+    if ((int)uVar6 < size) {
       uVar1 = uVar6;
     }
     uVar6 = uVar3;
     do {
-      if ((uint)param_3 <= uVar1) {
+      if ((uint)size <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                            0x20d,ASSERT_TYPE_ASSERT,"(unsigned)( fwd ) < (unsigned)( size )",
                            "fwd doesn\'t index size\n\t%i not in [0, %i)");
       }
-      if ((uint)param_3 <= uVar6) {
+      if ((uint)size <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                            0x20e,ASSERT_TYPE_ASSERT,"(unsigned)( back ) < (unsigned)( size )",
                            "back doesn\'t index size\n\t%i not in [0, %i)");
       }
-      PlayercardCache_AddToDownload(param_1,(XUID)g_currentUserList[(int)uVar1].m_id);
-      PlayercardCache_AddToDownload(param_1,(XUID)g_currentUserList[(int)uVar6].m_id);
+      PlayercardCache_AddToDownload(controllerIndex,(XUID)g_currentUserList[(int)uVar1].m_id);
+      PlayercardCache_AddToDownload(controllerIndex,(XUID)g_currentUserList[(int)uVar6].m_id);
       uVar4 = uVar1 + 1;
-      if (g_PlayerProfileCacheStore[param_1].downloading_count == 200) {
+      if (g_PlayerProfileCacheStore[controllerIndex].downloading_count == 200) {
         bVar2 = true;
       }
-      uVar1 = uVar4 - param_3;
-      if ((int)uVar4 < param_3) {
+      uVar1 = uVar4 - size;
+      if ((int)uVar4 < size) {
         uVar1 = uVar4;
       }
-      iVar5 = param_3 + -1;
+      iVar5 = size + -1;
       if (uVar6 == uVar1) {
         bVar2 = true;
       }
@@ -642,13 +642,13 @@ void __cdecl PlayercardCache_UpdateCachingInternal(int param_1,int param_2,int p
         iVar5 = -1;
       }
       uVar6 = iVar5 + uVar6;
-      if (((param_3 & 1U) == 0) && (uVar6 == uVar1)) {
+      if (((size & 1U) == 0) && (uVar6 == uVar1)) {
         bVar2 = true;
       }
     } while (!bVar2);
-    if (g_PlayerProfileCacheStore[param_1].downloading_count != 0) {
-      g_PlayerProfileCacheStore[param_1].last_pivot = uVar3;
-      g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+    if (g_PlayerProfileCacheStore[controllerIndex].downloading_count != 0) {
+      g_PlayerProfileCacheStore[controllerIndex].last_pivot = uVar3;
+      g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
     }
   }
   return;
@@ -657,31 +657,31 @@ void __cdecl PlayercardCache_UpdateCachingInternal(int param_1,int param_2,int p
 
 // 142779150  PlayercardCache_UpdateLocalPlayerCaching  (social/playercard_cache.cpp:559)
 
-void __cdecl PlayercardCache_UpdateLocalPlayerCaching(int param_1)
+void __cdecl PlayercardCache_UpdateLocalPlayerCaching(int controllerIndex)
 
 {
   bool bVar1;
-  XUID XVar2;
+  XUID xuid;
   XUID local_res10;
   undefined1 local_res18 [16];
   
   XUID::XUID(&local_res10);
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  if (199 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+  if (199 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x233,
                        ASSERT_TYPE_ASSERT,
                        "(g_PlayerProfileCacheStore[controllerIndex].downloading_count < 200)","%s");
   }
-  XVar2 = Live_GetXuid((int)local_res18);
-  XUID::operator=(&local_res10,(XUID *)XVar2.m_id);
-  PlayercardCache_AddToDownload(param_1,local_res10);
-  g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+  xuid = Live_GetXuid((int)local_res18);
+  XUID::operator=(&local_res10,(XUID *)xuid.m_id);
+  PlayercardCache_AddToDownload(controllerIndex,local_res10);
+  g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   return;
 }
 
@@ -692,16 +692,16 @@ void __cdecl PlayercardCache_UpdateLocalPlayerCaching(int param_1)
 // ptradd PTRSUB 14b6bb300 40 1
 // ptradd PTRSUB 14b6bb2f8 40 1
 
-void __cdecl PlayercardCache_MarkPartyDirty(int param_1,int param_2)
+void __cdecl PlayercardCache_MarkPartyDirty(int controllerIndex,int source)
 
 {
   int iVar1;
   
   if ((playercard_cache_party_update_mode != (dvar_t *)0x0) &&
-     (((playercard_cache_party_update_mode->current).unsignedInt & param_2) != 0)) {
-    s_playercardCache_partyUpdateAttemptCount[param_1] = 3;
+     (((playercard_cache_party_update_mode->current).unsignedInt & source) != 0)) {
+    s_playercardCache_partyUpdateAttemptCount[controllerIndex] = 3;
     iVar1 = Sys_Milliseconds();
-    s_playercardCache_partyUpdateTime[param_1] =
+    s_playercardCache_partyUpdateTime[controllerIndex] =
          iVar1 + (playercard_cache_party_fetch_attempt_delay->current).integer;
   }
   return;
@@ -718,7 +718,7 @@ void __cdecl PlayercardCache_MarkPartyDirty(int param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_UpdatePartyCaching(int param_1,PartyData *param_2)
+void __cdecl PlayercardCache_UpdatePartyCaching(int controllerIndex,PartyData *partydata)
 
 {
   uchar uVar1;
@@ -732,20 +732,21 @@ void __cdecl PlayercardCache_UpdatePartyCaching(int param_1,PartyData *param_2)
   uint uVar9;
   XUID local_res10;
   
-  if (param_2 == (PartyData *)0x0) {
+  if (partydata == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(partydata)","%s");
   }
-  if (g_DWPlayercardCacheDownloadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE) {
-    iVar4 = Party_GetNumGameSlots(param_2);
+  if (g_DWPlayercardCacheDownloadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)
+  {
+    iVar4 = Party_GetNumGameSlots(partydata);
     if (200 < iVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x24e,
                          ASSERT_TYPE_ASSERT,"(Party_GetNumGameSlots( partydata ) <= 200)","%s");
     }
     uVar9 = 0;
-    puVar8 = &param_2->partyMembers[0].info.playerCardUpdate;
+    puVar8 = &partydata->partyMembers[0].info.playerCardUpdate;
     do {
       if (puVar8[0x137] != '\0') {
         uVar2 = *(ulong64 *)(puVar8 + 0x13d);
@@ -764,7 +765,7 @@ void __cdecl PlayercardCache_UpdatePartyCaching(int param_1,PartyData *param_2)
         } while (iVar4 < 0x400);
         uVar7 = '\0';
 LAB_1427798f6:
-        if (199 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+        if (199 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                              599,ASSERT_TYPE_ASSERT,
@@ -788,21 +789,21 @@ LAB_1427798f6:
           } while (iVar4 < 0x400);
         }
         PlayercardCache_AddToDownload
-                  (param_1,(XUID)param_2->partyMembers[(int)uVar9].playerUID.m_id);
+                  (controllerIndex,(XUID)partydata->partyMembers[(int)uVar9].playerUID.m_id);
       }
       uVar9 = uVar9 + 1;
       puVar8 = puVar8 + 0x1f8;
     } while (uVar9 < 200);
-    if (g_PlayerProfileCacheStore[param_1].downloading_count < 1) {
-      s_playercardCache_partyUpdateAttemptCount[param_1] = 0;
+    if (g_PlayerProfileCacheStore[controllerIndex].downloading_count < 1) {
+      s_playercardCache_partyUpdateAttemptCount[controllerIndex] = 0;
     }
     else {
-      iVar4 = s_playercardCache_partyUpdateAttemptCount[param_1] + -1;
-      g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
-      s_playercardCache_partyUpdateAttemptCount[param_1] = iVar4;
+      iVar4 = s_playercardCache_partyUpdateAttemptCount[controllerIndex] + -1;
+      g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+      s_playercardCache_partyUpdateAttemptCount[controllerIndex] = iVar4;
       if (0 < iVar4) {
         iVar5 = Sys_Milliseconds();
-        s_playercardCache_partyUpdateTime[param_1] =
+        s_playercardCache_partyUpdateTime[controllerIndex] =
              iVar5 + ((playercard_cache_party_fetch_attempt_delay->current).unsignedInt <<
                      (3U - (char)iVar4 & 0x1f));
         return;
@@ -817,7 +818,7 @@ LAB_1427798f6:
 // global playercard_cache_validity_life 14b6bb2d0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2d0 40 1
 
-void __cdecl PlayercardCache_UpdateTournamentCaching(int param_1)
+void __cdecl PlayercardCache_UpdateTournamentCaching(int controllerIndex)
 
 {
   bool bVar1;
@@ -830,7 +831,8 @@ void __cdecl PlayercardCache_UpdateTournamentCaching(int param_1)
   XUID local_res20;
   XUID local_48 [2];
   
-  if (g_DWPlayercardCacheDownloadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE) {
+  if (g_DWPlayercardCacheDownloadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)
+  {
     iVar4 = 0;
     iVar2 = OnlineTournament_GetParticipantCount();
     if (0 < iVar2) {
@@ -840,13 +842,13 @@ void __cdecl PlayercardCache_UpdateTournamentCaching(int param_1)
         if (!bVar1) {
           iVar2 = 0;
           local_res10.m_id = local_res18.m_id;
-          if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+          if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
             do {
               XUID::FromUniversalId((ulong64)&local_res20);
               bVar1 = XUID::operator==(&local_res20,&local_res10);
               if (bVar1) goto LAB_14277a118;
               iVar2 = iVar2 + 1;
-            } while (iVar2 < g_PlayerProfileCacheStore[param_1].downloading_count);
+            } while (iVar2 < g_PlayerProfileCacheStore[controllerIndex].downloading_count);
           }
           iVar2 = 0;
           lVar5 = 0;
@@ -862,12 +864,12 @@ void __cdecl PlayercardCache_UpdateTournamentCaching(int param_1)
             iVar2 = iVar2 + 1;
             lVar5 = lVar5 + 1;
           } while (iVar2 < 0x400);
-          if (g_PlayerProfileCacheStore[param_1].downloading_count != 200) {
+          if (g_PlayerProfileCacheStore[controllerIndex].downloading_count != 200) {
             uVar3 = XUID::GetUniversalId(&local_res10);
-            g_PlayerProfileCacheStore[param_1].downloading_users
-            [g_PlayerProfileCacheStore[param_1].downloading_count] = uVar3;
-            g_PlayerProfileCacheStore[param_1].downloading_count =
-                 g_PlayerProfileCacheStore[param_1].downloading_count + 1;
+            g_PlayerProfileCacheStore[controllerIndex].downloading_users
+            [g_PlayerProfileCacheStore[controllerIndex].downloading_count] = uVar3;
+            g_PlayerProfileCacheStore[controllerIndex].downloading_count =
+                 g_PlayerProfileCacheStore[controllerIndex].downloading_count + 1;
           }
         }
 LAB_14277a118:
@@ -875,8 +877,8 @@ LAB_14277a118:
         iVar2 = OnlineTournament_GetParticipantCount();
       } while (iVar4 < iVar2);
     }
-    if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
-      g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+    if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
+      g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
     }
   }
   return;
@@ -886,7 +888,7 @@ LAB_14277a118:
 // 142778E60  PlayercardCache_UpdateLeaderboardCaching  (social/playercard_cache.cpp:657)
 // global DVARBOOL_enable_leaderboard_playercards 14cdca130 HighGlobal dvar_t * (8)
 
-void __cdecl PlayercardCache_UpdateLeaderboardCaching(int param_1,XUID param_2)
+void __cdecl PlayercardCache_UpdateLeaderboardCaching(int controllerIndex,XUID user)
 
 {
   dvar_t *pdVar1;
@@ -894,7 +896,7 @@ void __cdecl PlayercardCache_UpdateLeaderboardCaching(int param_1,XUID param_2)
   XUID local_res10 [3];
   
   pdVar1 = DVARBOOL_enable_leaderboard_playercards;
-  local_res10[0].m_id = param_2.m_id;
+  local_res10[0].m_id = user.m_id;
   if (DVARBOOL_enable_leaderboard_playercards == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -902,10 +904,11 @@ void __cdecl PlayercardCache_UpdateLeaderboardCaching(int param_1,XUID param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_enable_leaderboard_playercards);
   if (((pdVar1->current).enabled != false) &&
-     (g_DWPlayercardCacheDownloadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)) {
+     (g_DWPlayercardCacheDownloadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)
+     ) {
     bVar2 = XUID::IsNull(local_res10);
     if (!bVar2) {
-      PlayercardCache_AddToDownload(param_1,local_res10[0]);
+      PlayercardCache_AddToDownload(controllerIndex,local_res10[0]);
     }
   }
   return;
@@ -915,7 +918,7 @@ void __cdecl PlayercardCache_UpdateLeaderboardCaching(int param_1,XUID param_2)
 // 142778230  PlayercardCache_TriggerCachedDownload  (social/playercard_cache.cpp:676)
 // global DVARBOOL_enable_leaderboard_playercards 14cdca130 HighGlobal dvar_t * (8)
 
-void __cdecl PlayercardCache_TriggerCachedDownload(int param_1)
+void __cdecl PlayercardCache_TriggerCachedDownload(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -928,9 +931,9 @@ void __cdecl PlayercardCache_TriggerCachedDownload(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_enable_leaderboard_playercards);
   if ((((pdVar1->current).enabled != false) &&
-      (g_DWPlayercardCacheDownloadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)) &&
-     (0 < g_PlayerProfileCacheStore[param_1].downloading_count)) {
-    g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+      (g_DWPlayercardCacheDownloadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE
+      )) && (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count)) {
+    g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   }
   return;
 }
@@ -940,7 +943,8 @@ void __cdecl PlayercardCache_TriggerCachedDownload(int param_1)
 // global playercard_cache_validity_life 14b6bb2d0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2d0 40 1
 
-void __cdecl PlayercardCache_UpdateOnlineFriendsCaching_Raw(int param_1,XUID *param_2,int param_3)
+void __cdecl
+PlayercardCache_UpdateOnlineFriendsCaching_Raw(int controllerIndex,XUID *xuidList,int xuidCount)
 
 {
   bool bVar1;
@@ -953,27 +957,27 @@ void __cdecl PlayercardCache_UpdateOnlineFriendsCaching_Raw(int param_1,XUID *pa
   XUID local_40;
   XUID local_38 [2];
   
-  if (0x4b0 < param_3) {
+  if (0x4b0 < xuidCount) {
     Com_PrintWarning(0x19,
                      "PlayercardCache_UpdateOnlineFriendsCaching_Raw: Too many users specified.  %d > %d\n"
                     );
-    param_3 = 0x4b0;
+    xuidCount = 0x4b0;
   }
-  if (0 < param_3) {
+  if (0 < xuidCount) {
     lVar4 = 0;
     do {
-      local_48.m_id = param_2[lVar4].m_id;
+      local_48.m_id = xuidList[lVar4].m_id;
       bVar1 = XUID::IsNull(&local_48);
       if (!bVar1) {
         iVar3 = 0;
         local_res20.m_id = local_48.m_id;
-        if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+        if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
           do {
             XUID::FromUniversalId((ulong64)&local_40);
             bVar1 = XUID::operator==(&local_40,&local_res20);
             if (bVar1) goto LAB_1427796d3;
             iVar3 = iVar3 + 1;
-          } while (iVar3 < g_PlayerProfileCacheStore[param_1].downloading_count);
+          } while (iVar3 < g_PlayerProfileCacheStore[controllerIndex].downloading_count);
         }
         iVar3 = 0;
         lVar5 = 0;
@@ -989,20 +993,20 @@ void __cdecl PlayercardCache_UpdateOnlineFriendsCaching_Raw(int param_1,XUID *pa
           iVar3 = iVar3 + 1;
           lVar5 = lVar5 + 1;
         } while (iVar3 < 0x400);
-        if (g_PlayerProfileCacheStore[param_1].downloading_count != 200) {
+        if (g_PlayerProfileCacheStore[controllerIndex].downloading_count != 200) {
           uVar2 = XUID::GetUniversalId(&local_res20);
-          g_PlayerProfileCacheStore[param_1].downloading_users
-          [g_PlayerProfileCacheStore[param_1].downloading_count] = uVar2;
-          g_PlayerProfileCacheStore[param_1].downloading_count =
-               g_PlayerProfileCacheStore[param_1].downloading_count + 1;
+          g_PlayerProfileCacheStore[controllerIndex].downloading_users
+          [g_PlayerProfileCacheStore[controllerIndex].downloading_count] = uVar2;
+          g_PlayerProfileCacheStore[controllerIndex].downloading_count =
+               g_PlayerProfileCacheStore[controllerIndex].downloading_count + 1;
         }
       }
 LAB_1427796d3:
       lVar4 = lVar4 + 1;
-    } while (lVar4 < param_3);
+    } while (lVar4 < xuidCount);
   }
-  if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
-    g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+  if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
+    g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   }
   return;
 }
@@ -1010,61 +1014,61 @@ LAB_1427796d3:
 
 // 142779270  PlayercardCache_UpdateOnlineFriendsCaching  (social/playercard_cache.cpp:724)
 
-void __cdecl PlayercardCache_UpdateOnlineFriendsCaching(int param_1)
+void __cdecl PlayercardCache_UpdateOnlineFriendsCaching(int controllerIndex)
 
 {
+  int pivot;
+  uint size;
   int iVar1;
-  uint uVar2;
-  int iVar3;
-  int iVar4;
-  Online_Friends *pOVar5;
-  FriendListGlobal *pFVar6;
-  int *piVar7;
-  int iVar8;
-  longlong lVar9;
+  int iVar2;
+  Online_Friends *pOVar3;
+  FriendListGlobal *pFVar4;
+  int *piVar5;
+  int iVar6;
+  longlong lVar7;
   
-  pOVar5 = Online_Friends::GetInstance();
-  pFVar6 = Online_Friends::GetFriends(pOVar5,param_1);
-  iVar1 = pFVar6->actualIndex;
-  uVar2 = pFVar6->count;
-  lVar9 = (longlong)(int)uVar2;
-  pOVar5 = Online_Friends::GetInstance();
-  pFVar6 = Online_Friends::GetFriends(pOVar5,param_1);
-  iVar8 = 0;
-  if (0 < (int)uVar2) {
-    piVar7 = pFVar6->sortedFriends;
+  pOVar3 = Online_Friends::GetInstance();
+  pFVar4 = Online_Friends::GetFriends(pOVar3,controllerIndex);
+  pivot = pFVar4->actualIndex;
+  size = pFVar4->count;
+  lVar7 = (longlong)(int)size;
+  pOVar3 = Online_Friends::GetInstance();
+  pFVar4 = Online_Friends::GetFriends(pOVar3,controllerIndex);
+  iVar6 = 0;
+  if (0 < (int)size) {
+    piVar5 = pFVar4->sortedFriends;
     do {
-      XUID::operator=(g_currentUserList + iVar8,pFVar6->friends + *piVar7);
-      iVar8 = iVar8 + 1;
-      piVar7 = piVar7 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      XUID::operator=(g_currentUserList + iVar6,pFVar4->friends + *piVar5);
+      iVar6 = iVar6 + 1;
+      piVar5 = piVar5 + 1;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
-  if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_FRIENDS) {
-    iVar3 = g_PlayerProfileCacheStore[param_1].last_pivot - iVar1;
-    iVar8 = iVar3 + uVar2;
-    if (-1 < iVar3) {
-      iVar8 = iVar3;
+  if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_FRIENDS) {
+    iVar1 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+    iVar6 = iVar1 + size;
+    if (-1 < iVar1) {
+      iVar6 = iVar1;
     }
-    iVar4 = iVar1 - g_PlayerProfileCacheStore[param_1].last_pivot;
-    iVar3 = iVar4 + uVar2;
-    if (-1 < iVar4) {
-      iVar3 = iVar4;
+    iVar2 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+    iVar1 = iVar2 + size;
+    if (-1 < iVar2) {
+      iVar1 = iVar2;
     }
-    if (iVar8 < iVar3) {
-      iVar3 = iVar8;
+    if (iVar6 < iVar1) {
+      iVar1 = iVar6;
     }
-    if ((iVar3 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == uVar2)) {
+    if ((iVar1 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
       return;
     }
   }
   else {
-    g_PlayerProfileCacheStore[param_1].do_initial_cache = false;
-    g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_FRIENDS;
-    g_PlayerProfileCacheStore[param_1].last_pivot = iVar1;
-    g_PlayerProfileCacheStore[param_1].last_size = uVar2;
+    g_PlayerProfileCacheStore[controllerIndex].do_initial_cache = false;
+    g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_FRIENDS;
+    g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+    g_PlayerProfileCacheStore[controllerIndex].last_size = size;
   }
-  PlayercardCache_UpdateCachingInternal(param_1,iVar1,uVar2);
+  PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   return;
 }
 
@@ -1072,7 +1076,7 @@ void __cdecl PlayercardCache_UpdateOnlineFriendsCaching(int param_1)
 // 1427793F0  PlayercardCache_UpdateOnlineFriendsCaching_Explicit  (social/playercard_cache.cpp:734)
 
 void __cdecl
-PlayercardCache_UpdateOnlineFriendsCaching_Explicit(int param_1,int param_2,int param_3)
+PlayercardCache_UpdateOnlineFriendsCaching_Explicit(int controllerIndex,int pivot,int size)
 
 {
   int iVar1;
@@ -1084,10 +1088,10 @@ PlayercardCache_UpdateOnlineFriendsCaching_Explicit(int param_1,int param_2,int 
   ulonglong uVar6;
   XUID *this_00;
   
-  uVar6 = (ulonglong)(uint)param_3;
+  uVar6 = (ulonglong)(uint)size;
   this = Online_Friends::GetInstance();
-  pFVar4 = Online_Friends::GetFriends(this,param_1);
-  if (0 < param_3) {
+  pFVar4 = Online_Friends::GetFriends(this,controllerIndex);
+  if (0 < size) {
     piVar5 = pFVar4->sortedFriends;
     this_00 = g_currentUserList;
     do {
@@ -1097,106 +1101,106 @@ PlayercardCache_UpdateOnlineFriendsCaching_Explicit(int param_1,int param_2,int 
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_FRIENDS) {
-    iVar2 = g_PlayerProfileCacheStore[param_1].last_pivot - param_2;
-    iVar1 = iVar2 + param_3;
+  if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_FRIENDS) {
+    iVar2 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+    iVar1 = iVar2 + size;
     if (-1 < iVar2) {
       iVar1 = iVar2;
     }
-    iVar3 = param_2 - g_PlayerProfileCacheStore[param_1].last_pivot;
-    iVar2 = iVar3 + param_3;
+    iVar3 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+    iVar2 = iVar3 + size;
     if (-1 < iVar3) {
       iVar2 = iVar3;
     }
     if (iVar1 < iVar2) {
       iVar2 = iVar1;
     }
-    if ((iVar2 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == param_3)) {
+    if ((iVar2 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
       return;
     }
   }
   else {
-    g_PlayerProfileCacheStore[param_1].do_initial_cache = false;
-    g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_FRIENDS;
-    g_PlayerProfileCacheStore[param_1].last_pivot = param_2;
-    g_PlayerProfileCacheStore[param_1].last_size = param_3;
+    g_PlayerProfileCacheStore[controllerIndex].do_initial_cache = false;
+    g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_FRIENDS;
+    g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+    g_PlayerProfileCacheStore[controllerIndex].last_size = size;
   }
-  PlayercardCache_UpdateCachingInternal(param_1,param_2,param_3);
+  PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   return;
 }
 
 
 // 142779B60  PlayercardCache_UpdateRecentPlayersCaching  (social/playercard_cache.cpp:763)
 
-void __cdecl PlayercardCache_UpdateRecentPlayersCaching(int param_1)
+void __cdecl PlayercardCache_UpdateRecentPlayersCaching(int controllerIndex)
 
 {
-  int iVar1;
-  bool bVar2;
+  int pivot;
+  bool bVar1;
+  int size;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
   Online_Friends *this;
-  Online_MetPlayer *pOVar6;
+  Online_MetPlayer *pOVar4;
   OnlineUserLists *this_00;
-  uint uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  uint index;
+  ulonglong uVar5;
+  int iVar6;
   UserList *local_res10;
   User *local_res18 [2];
   
   this = Online_Friends::GetInstance();
-  Online_Friends::GetFriends(this,param_1);
-  pOVar6 = Online_MetPlayer::GetInstance();
-  iVar1 = pOVar6->m_currentIndex[param_1];
-  local_res10 = (UserList *)CONCAT44(local_res10._4_4_,iVar1);
-  pOVar6 = Online_MetPlayer::GetInstance();
-  iVar3 = Online_MetPlayer::GetCount(pOVar6,param_1);
-  uVar8 = 0;
+  Online_Friends::GetFriends(this,controllerIndex);
+  pOVar4 = Online_MetPlayer::GetInstance();
+  pivot = pOVar4->m_currentIndex[controllerIndex];
+  local_res10 = (UserList *)CONCAT44(local_res10._4_4_,pivot);
+  pOVar4 = Online_MetPlayer::GetInstance();
+  size = Online_MetPlayer::GetCount(pOVar4,controllerIndex);
+  uVar5 = 0;
   local_res10 = (UserList *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserList(this_00,param_1,RECENT_PLAYERS,&local_res10);
-  if (bVar2) {
+  bVar1 = OnlineUserLists::GetUserList(this_00,controllerIndex,RECENT_PLAYERS,&local_res10);
+  if (bVar1) {
     if (local_res10->m_numUsers != 0) {
       do {
         local_res18[0] = (User *)0x0;
-        uVar7 = (uint)uVar8;
-        bVar2 = UserList::GetUserByIndex(local_res10,uVar7,local_res18);
-        if (!bVar2) {
-          UserList::GetUserByIndex(local_res10,uVar7,local_res18);
+        index = (uint)uVar5;
+        bVar1 = UserList::GetUserByIndex(local_res10,index,local_res18);
+        if (!bVar1) {
+          UserList::GetUserByIndex(local_res10,index,local_res18);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                              0x310,ASSERT_TYPE_ASSERT,"userList->GetUserByIndex( i, &user ) == true"
                              ,"\n\t%llx, %llx");
         }
-        XUID::operator=(g_currentUserList + uVar8,&local_res18[0]->xuid);
-        uVar8 = (ulonglong)(uVar7 + 1);
-      } while (uVar7 + 1 < local_res10->m_numUsers);
+        XUID::operator=(g_currentUserList + uVar5,&local_res18[0]->xuid);
+        uVar5 = (ulonglong)(index + 1);
+      } while (index + 1 < local_res10->m_numUsers);
     }
-    if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_RECENT) {
-      iVar4 = g_PlayerProfileCacheStore[param_1].last_pivot - iVar1;
-      iVar9 = iVar4 + iVar3;
-      if (-1 < iVar4) {
-        iVar9 = iVar4;
+    if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_RECENT) {
+      iVar2 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+      iVar6 = iVar2 + size;
+      if (-1 < iVar2) {
+        iVar6 = iVar2;
       }
-      iVar5 = iVar1 - g_PlayerProfileCacheStore[param_1].last_pivot;
-      iVar4 = iVar5 + iVar3;
-      if (-1 < iVar5) {
-        iVar4 = iVar5;
+      iVar3 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+      iVar2 = iVar3 + size;
+      if (-1 < iVar3) {
+        iVar2 = iVar3;
       }
-      if (iVar9 < iVar4) {
-        iVar4 = iVar9;
+      if (iVar6 < iVar2) {
+        iVar2 = iVar6;
       }
-      if ((iVar4 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == iVar3)) {
+      if ((iVar2 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
         return;
       }
     }
     else {
-      g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_RECENT;
-      g_PlayerProfileCacheStore[param_1].last_pivot = iVar1;
-      g_PlayerProfileCacheStore[param_1].last_size = iVar3;
+      g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_RECENT;
+      g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+      g_PlayerProfileCacheStore[controllerIndex].last_size = size;
     }
-    PlayercardCache_UpdateCachingInternal(param_1,iVar1,iVar3);
+    PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   }
   return;
 }
@@ -1205,7 +1209,7 @@ void __cdecl PlayercardCache_UpdateRecentPlayersCaching(int param_1)
 // 142779DB0  PlayercardCache_UpdateRecentPlayersCaching_Explicit  (social/playercard_cache.cpp:773)
 
 void __cdecl
-PlayercardCache_UpdateRecentPlayersCaching_Explicit(int param_1,int param_2,int param_3)
+PlayercardCache_UpdateRecentPlayersCaching_Explicit(int controllerIndex,int pivot,int size)
 
 {
   int iVar1;
@@ -1213,56 +1217,56 @@ PlayercardCache_UpdateRecentPlayersCaching_Explicit(int param_1,int param_2,int 
   int iVar3;
   int iVar4;
   OnlineUserLists *this;
-  uint uVar5;
-  ulonglong uVar6;
+  uint index;
+  ulonglong uVar5;
   UserList *local_res20;
   User *local_38 [2];
   
-  uVar6 = 0;
+  uVar5 = 0;
   local_res20 = (UserList *)0x0;
   this = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserList(this,param_1,RECENT_PLAYERS,&local_res20);
+  bVar2 = OnlineUserLists::GetUserList(this,controllerIndex,RECENT_PLAYERS,&local_res20);
   if (bVar2) {
     if (local_res20->m_numUsers != 0) {
       do {
         local_38[0] = (User *)0x0;
-        uVar5 = (uint)uVar6;
-        bVar2 = UserList::GetUserByIndex(local_res20,uVar5,local_38);
+        index = (uint)uVar5;
+        bVar2 = UserList::GetUserByIndex(local_res20,index,local_38);
         if (!bVar2) {
-          UserList::GetUserByIndex(local_res20,uVar5,local_38);
+          UserList::GetUserByIndex(local_res20,index,local_38);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                              0x310,ASSERT_TYPE_ASSERT,"userList->GetUserByIndex( i, &user ) == true"
                              ,"\n\t%llx, %llx");
         }
-        XUID::operator=(g_currentUserList + uVar6,&local_38[0]->xuid);
-        uVar6 = (ulonglong)(uVar5 + 1);
-      } while (uVar5 + 1 < local_res20->m_numUsers);
+        XUID::operator=(g_currentUserList + uVar5,&local_38[0]->xuid);
+        uVar5 = (ulonglong)(index + 1);
+      } while (index + 1 < local_res20->m_numUsers);
     }
-    if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_RECENT) {
-      iVar3 = g_PlayerProfileCacheStore[param_1].last_pivot - param_2;
-      iVar1 = iVar3 + param_3;
+    if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_RECENT) {
+      iVar3 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+      iVar1 = iVar3 + size;
       if (-1 < iVar3) {
         iVar1 = iVar3;
       }
-      iVar4 = param_2 - g_PlayerProfileCacheStore[param_1].last_pivot;
-      iVar3 = iVar4 + param_3;
+      iVar4 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+      iVar3 = iVar4 + size;
       if (-1 < iVar4) {
         iVar3 = iVar4;
       }
       if (iVar1 < iVar3) {
         iVar3 = iVar1;
       }
-      if ((iVar3 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == param_3)) {
+      if ((iVar3 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
         return;
       }
     }
     else {
-      g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_RECENT;
-      g_PlayerProfileCacheStore[param_1].last_pivot = param_2;
-      g_PlayerProfileCacheStore[param_1].last_size = param_3;
+      g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_RECENT;
+      g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+      g_PlayerProfileCacheStore[controllerIndex].last_size = size;
     }
-    PlayercardCache_UpdateCachingInternal(param_1,param_2,param_3);
+    PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   }
   return;
 }
@@ -1271,57 +1275,57 @@ PlayercardCache_UpdateRecentPlayersCaching_Explicit(int param_1,int param_2,int 
 // 142778F30  PlayercardCache_UpdateLivePartyFriendsCaching  (social/playercard_cache.cpp:808)
 // global s_partyGlobals 14c9b7d24 HighGlobal int (4)
 
-void __cdecl PlayercardCache_UpdateLivePartyFriendsCaching(int param_1)
+void __cdecl PlayercardCache_UpdateLivePartyFriendsCaching(int controllerIndex)
 
 {
+  int pivot;
+  int size;
   int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
   Online_Friends *this;
-  XUID XVar5;
-  int iVar6;
+  XUID xuid;
+  int iVar3;
   XUID *this_00;
   undefined1 local_res10 [8];
   
   this = Online_Friends::GetInstance();
-  Online_Friends::GetFriends(this,param_1);
-  iVar1 = s_partyGlobals.currentIndex;
-  iVar2 = LiveParty_GetCount();
-  iVar6 = 0;
-  if (0 < iVar2) {
+  Online_Friends::GetFriends(this,controllerIndex);
+  pivot = s_partyGlobals.currentIndex;
+  size = LiveParty_GetCount();
+  iVar3 = 0;
+  if (0 < size) {
     this_00 = g_currentUserList;
     do {
-      XVar5 = LiveParty_GetXUID((int)local_res10);
-      XUID::operator=(this_00,(XUID *)XVar5.m_id);
-      iVar6 = iVar6 + 1;
+      xuid = LiveParty_GetXUID((int)local_res10);
+      XUID::operator=(this_00,(XUID *)xuid.m_id);
+      iVar3 = iVar3 + 1;
       this_00 = this_00 + 1;
-    } while (iVar6 < iVar2);
+    } while (iVar3 < size);
   }
-  if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_PARTY) {
-    iVar3 = g_PlayerProfileCacheStore[param_1].last_pivot - iVar1;
-    iVar6 = iVar3 + iVar2;
-    if (-1 < iVar3) {
-      iVar6 = iVar3;
+  if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_PARTY) {
+    iVar1 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+    iVar3 = iVar1 + size;
+    if (-1 < iVar1) {
+      iVar3 = iVar1;
     }
-    iVar4 = iVar1 - g_PlayerProfileCacheStore[param_1].last_pivot;
-    iVar3 = iVar4 + iVar2;
-    if (-1 < iVar4) {
-      iVar3 = iVar4;
+    iVar2 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+    iVar1 = iVar2 + size;
+    if (-1 < iVar2) {
+      iVar1 = iVar2;
     }
-    if (iVar6 < iVar3) {
-      iVar3 = iVar6;
+    if (iVar3 < iVar1) {
+      iVar1 = iVar3;
     }
-    if ((iVar3 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == iVar2)) {
+    if ((iVar1 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
       return;
     }
   }
   else {
-    g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_PARTY;
-    g_PlayerProfileCacheStore[param_1].last_pivot = iVar1;
-    g_PlayerProfileCacheStore[param_1].last_size = iVar2;
+    g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_PARTY;
+    g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+    g_PlayerProfileCacheStore[controllerIndex].last_size = size;
   }
-  PlayercardCache_UpdateCachingInternal(param_1,iVar1,iVar2);
+  PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   return;
 }
 
@@ -1329,57 +1333,57 @@ void __cdecl PlayercardCache_UpdateLivePartyFriendsCaching(int param_1)
 // 142779050  PlayercardCache_UpdateLivePartyFriendsCaching_Explicit  (social/playercard_cache.cpp:818)
 
 void __cdecl
-PlayercardCache_UpdateLivePartyFriendsCaching_Explicit(int param_1,int param_2,int param_3)
+PlayercardCache_UpdateLivePartyFriendsCaching_Explicit(int controllerIndex,int pivot,int size)
 
 {
   int iVar1;
   int iVar2;
-  XUID XVar3;
-  int iVar4;
+  XUID xuid;
+  int iVar3;
   XUID *this;
   undefined1 local_res20 [8];
   
-  iVar4 = 0;
-  if (0 < param_3) {
+  iVar3 = 0;
+  if (0 < size) {
     this = g_currentUserList;
     do {
-      XVar3 = LiveParty_GetXUID((int)local_res20);
-      XUID::operator=(this,(XUID *)XVar3.m_id);
-      iVar4 = iVar4 + 1;
+      xuid = LiveParty_GetXUID((int)local_res20);
+      XUID::operator=(this,(XUID *)xuid.m_id);
+      iVar3 = iVar3 + 1;
       this = this + 1;
-    } while (iVar4 < param_3);
+    } while (iVar3 < size);
   }
-  if (g_PlayerProfileCacheStore[param_1].screen == PLAYERCARD_CACHE_SCREEN_PARTY) {
-    iVar1 = g_PlayerProfileCacheStore[param_1].last_pivot - param_2;
-    iVar4 = iVar1 + param_3;
+  if (g_PlayerProfileCacheStore[controllerIndex].screen == PLAYERCARD_CACHE_SCREEN_PARTY) {
+    iVar1 = g_PlayerProfileCacheStore[controllerIndex].last_pivot - pivot;
+    iVar3 = iVar1 + size;
     if (-1 < iVar1) {
-      iVar4 = iVar1;
+      iVar3 = iVar1;
     }
-    iVar2 = param_2 - g_PlayerProfileCacheStore[param_1].last_pivot;
-    iVar1 = iVar2 + param_3;
+    iVar2 = pivot - g_PlayerProfileCacheStore[controllerIndex].last_pivot;
+    iVar1 = iVar2 + size;
     if (-1 < iVar2) {
       iVar1 = iVar2;
     }
-    if (iVar4 < iVar1) {
-      iVar1 = iVar4;
+    if (iVar3 < iVar1) {
+      iVar1 = iVar3;
     }
-    if ((iVar1 < 6) && (g_PlayerProfileCacheStore[param_1].last_size == param_3)) {
+    if ((iVar1 < 6) && (g_PlayerProfileCacheStore[controllerIndex].last_size == size)) {
       return;
     }
   }
   else {
-    g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_PARTY;
-    g_PlayerProfileCacheStore[param_1].last_pivot = param_2;
-    g_PlayerProfileCacheStore[param_1].last_size = param_3;
+    g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_PARTY;
+    g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
+    g_PlayerProfileCacheStore[controllerIndex].last_size = size;
   }
-  PlayercardCache_UpdateCachingInternal(param_1,param_2,param_3);
+  PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   return;
 }
 
 
 // 1427771A0  PlayercardCache_InitCaching  (social/playercard_cache.cpp:842)
 
-void __cdecl PlayercardCache_InitCaching(int param_1)
+void __cdecl PlayercardCache_InitCaching(int controllerIndex)
 
 {
   Online_Friends *pOVar1;
@@ -1388,24 +1392,24 @@ void __cdecl PlayercardCache_InitCaching(int param_1)
   int *piVar4;
   ulonglong uVar5;
   XUID *this;
-  int iVar6;
-  uint uVar7;
+  int pivot;
+  uint size;
   
-  iVar6 = 0;
-  uVar7 = 0;
+  pivot = 0;
+  size = 0;
   pOVar1 = Online_Friends::GetInstance();
-  pFVar2 = Online_Friends::GetFriends(pOVar1,param_1);
-  g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_NONE;
-  if (g_PlayerProfileCacheStore[param_1].do_initial_cache != false) {
+  pFVar2 = Online_Friends::GetFriends(pOVar1,controllerIndex);
+  g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_NONE;
+  if (g_PlayerProfileCacheStore[controllerIndex].do_initial_cache != false) {
     pOVar1 = Online_Friends::GetInstance();
-    pFVar3 = Online_Friends::GetFriends(pOVar1,param_1);
-    uVar7 = pFVar3->count;
-    iVar6 = pFVar3->actualIndex;
-    if (0 < (int)uVar7) {
-      g_PlayerProfileCacheStore[param_1].last_pivot = iVar6;
+    pFVar3 = Online_Friends::GetFriends(pOVar1,controllerIndex);
+    size = pFVar3->count;
+    pivot = pFVar3->actualIndex;
+    if (0 < (int)size) {
+      g_PlayerProfileCacheStore[controllerIndex].last_pivot = pivot;
       this = g_currentUserList;
       piVar4 = pFVar2->sortedFriends;
-      uVar5 = (ulonglong)uVar7;
+      uVar5 = (ulonglong)size;
       do {
         XUID::operator=(this,pFVar2->friends + *piVar4);
         this = this + 1;
@@ -1413,9 +1417,9 @@ void __cdecl PlayercardCache_InitCaching(int param_1)
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
-    g_PlayerProfileCacheStore[param_1].do_initial_cache = false;
+    g_PlayerProfileCacheStore[controllerIndex].do_initial_cache = false;
   }
-  PlayercardCache_UpdateCachingInternal(param_1,iVar6,uVar7);
+  PlayercardCache_UpdateCachingInternal(controllerIndex,pivot,size);
   return;
 }
 
@@ -1425,7 +1429,7 @@ void __cdecl PlayercardCache_InitCaching(int param_1)
 // global playercard_cache_upload_max_retry_time 14b6bb2d8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2d8 40 1
 
-void __cdecl PlayercardCache_RetryUpload(int param_1)
+void __cdecl PlayercardCache_RetryUpload(int controllerIndex)
 
 {
   int iVar1;
@@ -1434,16 +1438,17 @@ void __cdecl PlayercardCache_RetryUpload(int param_1)
   int iVar4;
   
   pdVar2 = playercard_cache_upload_retry_step;
-  s_playerCardCacheUploadRetryAttempt[param_1] = s_playerCardCacheUploadRetryAttempt[param_1] + 1;
+  s_playerCardCacheUploadRetryAttempt[controllerIndex] =
+       s_playerCardCacheUploadRetryAttempt[controllerIndex] + 1;
   iVar4 = (pdVar2->current).unsignedInt <<
-          ((byte)s_playerCardCacheUploadRetryAttempt[param_1] & 0x1f);
+          ((byte)s_playerCardCacheUploadRetryAttempt[controllerIndex] & 0x1f);
   iVar1 = (playercard_cache_upload_max_retry_time->current).integer;
   iVar3 = Sys_Milliseconds();
-  g_DWPlayercardCacheUploadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+  g_DWPlayercardCacheUploadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   if (iVar1 <= iVar4) {
     iVar4 = iVar1;
   }
-  s_playerCardCacheUploadRetryTime[param_1] = iVar3 + iVar4;
+  s_playerCardCacheUploadRetryTime[controllerIndex] = iVar3 + iVar4;
   return;
 }
 
@@ -1453,7 +1458,7 @@ void __cdecl PlayercardCache_RetryUpload(int param_1)
 // global playercard_cache_download_max_retry_time 14b6bb2e8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2e8 40 1
 
-void __cdecl PlayercardCache_RetryDownload(int param_1)
+void __cdecl PlayercardCache_RetryDownload(int controllerIndex)
 
 {
   int iVar1;
@@ -1462,17 +1467,17 @@ void __cdecl PlayercardCache_RetryDownload(int param_1)
   int iVar4;
   
   pdVar2 = playercard_cache_download_retry_step;
-  s_playerCardCacheDownloadRetryAttempt[param_1] =
-       s_playerCardCacheDownloadRetryAttempt[param_1] + 1;
+  s_playerCardCacheDownloadRetryAttempt[controllerIndex] =
+       s_playerCardCacheDownloadRetryAttempt[controllerIndex] + 1;
   iVar4 = (pdVar2->current).unsignedInt <<
-          ((byte)s_playerCardCacheDownloadRetryAttempt[param_1] & 0x1f);
+          ((byte)s_playerCardCacheDownloadRetryAttempt[controllerIndex] & 0x1f);
   iVar1 = (playercard_cache_download_max_retry_time->current).integer;
   iVar3 = Sys_Milliseconds();
-  g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+  g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
   if (iVar1 <= iVar4) {
     iVar4 = iVar1;
   }
-  s_playerCardCacheDownloadRetryTime[param_1] = iVar3 + iVar4;
+  s_playerCardCacheDownloadRetryTime[controllerIndex] = iVar3 + iVar4;
   return;
 }
 
@@ -1481,7 +1486,7 @@ void __cdecl PlayercardCache_RetryDownload(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PlayercardCache_UpdateDownloads(int param_1)
+void __cdecl PlayercardCache_UpdateDownloads(int controllerIndex)
 
 {
   PLAYERCARD_CACHE_TASK_STAGE *pPVar1;
@@ -1496,38 +1501,39 @@ void __cdecl PlayercardCache_UpdateDownloads(int param_1)
   FriendListGlobal *pFVar10;
   DWServicesAccess *pDVar11;
   DWProfiles *this;
-  bdReference<bdRemoteTask> bVar12;
-  uint uVar13;
+  bdReference<bdRemoteTask> other;
+  uint uVar12;
   XUID *this_00;
-  ulonglong uVar14;
-  int *piVar15;
-  PLAYERCARD_CACHE_TASK_STAGE *pPVar16;
+  ulonglong uVar13;
+  int *piVar14;
+  PLAYERCARD_CACHE_TASK_STAGE *pPVar15;
   XUID local_res10;
   XUID local_res18;
   PLAYERCARD_CACHE_TASK_STAGE *local_res20;
   
   iVar5 = Sys_Milliseconds();
-  PVar2 = g_DWPlayercardCacheDownloadTaskStage[param_1];
-  pPVar16 = g_DWPlayercardCacheDownloadTaskStage + param_1;
-  local_res20 = pPVar16;
+  PVar2 = g_DWPlayercardCacheDownloadTaskStage[controllerIndex];
+  pPVar15 = g_DWPlayercardCacheDownloadTaskStage + controllerIndex;
+  local_res20 = pPVar15;
   if (PVar2 == PLAYERCARD_CACHE_TASK_STAGE_WAITING) {
     pDVar11 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar11,param_1);
+    bVar4 = DWServicesAccess::isReady(pDVar11,controllerIndex);
     if (!bVar4) {
       return;
     }
-    if (iVar5 <= s_playerCardCacheDownloadRetryTime[param_1]) {
+    if (iVar5 <= s_playerCardCacheDownloadRetryTime[controllerIndex]) {
       return;
     }
     Com_Printf(0x19,"Downloading playercards: %d\n");
     pDVar11 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetProfiles(pDVar11,param_1);
-    bVar12 = DWProfiles::getPublicInfos
-                       (this,(ulong64 *)&local_res20,
-                        (bdProfileInfo *)g_PlayerProfileCacheStore[param_1].downloading_users,
-                        param_1 * 0x10198 + 0x56081530);
+    this = DWServicesAccess::GetProfiles(pDVar11,controllerIndex);
+    other = DWProfiles::getPublicInfos
+                      (this,(ulong64 *)&local_res20,
+                       (bdProfileInfo *)g_PlayerProfileCacheStore[controllerIndex].downloading_users
+                       ,controllerIndex * 0x10198 + 0x56081530);
     bdReference<bdRemoteTask>::operator=
-              (g_DWPlayercardCacheDownloadTask + param_1,(bdReference<bdRemoteTask> *)bVar12.m_ptr);
+              (g_DWPlayercardCacheDownloadTask + controllerIndex,
+               (bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res20 != (PLAYERCARD_CACHE_TASK_STAGE *)0x0) {
       LOCK();
       pPVar1 = local_res20 + 2;
@@ -1539,13 +1545,13 @@ void __cdecl PlayercardCache_UpdateDownloads(int param_1)
         (*(code *)**(undefined8 **)local_res20)(local_res20,1);
       }
     }
-    pbVar3 = g_DWPlayercardCacheDownloadTask[param_1].m_ptr;
+    pbVar3 = g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr;
     if ((pbVar3 != (bdRemoteTask *)0x0) &&
        (iVar5 = (**(code **)(pbVar3->_padding_ + 8))(), iVar5 == 1)) {
-      *pPVar16 = PLAYERCARD_CACHE_TASK_STAGE_WORKING;
+      *pPVar15 = PLAYERCARD_CACHE_TASK_STAGE_WORKING;
       return;
     }
-    PlayercardCache_RetryDownload(param_1);
+    PlayercardCache_RetryDownload(controllerIndex);
     return;
   }
   if (PVar2 != PLAYERCARD_CACHE_TASK_STAGE_WORKING) {
@@ -1555,70 +1561,72 @@ void __cdecl PlayercardCache_UpdateDownloads(int param_1)
     iVar5 = 0;
     uVar7 = 0;
     pOVar8 = Online_Friends::GetInstance();
-    pFVar9 = Online_Friends::GetFriends(pOVar8,param_1);
-    g_PlayerProfileCacheStore[param_1].screen = PLAYERCARD_CACHE_SCREEN_NONE;
-    if (g_PlayerProfileCacheStore[param_1].do_initial_cache != false) {
+    pFVar9 = Online_Friends::GetFriends(pOVar8,controllerIndex);
+    g_PlayerProfileCacheStore[controllerIndex].screen = PLAYERCARD_CACHE_SCREEN_NONE;
+    if (g_PlayerProfileCacheStore[controllerIndex].do_initial_cache != false) {
       pOVar8 = Online_Friends::GetInstance();
-      pFVar10 = Online_Friends::GetFriends(pOVar8,param_1);
+      pFVar10 = Online_Friends::GetFriends(pOVar8,controllerIndex);
       uVar7 = pFVar10->count;
       iVar5 = pFVar10->actualIndex;
       if (0 < (int)uVar7) {
-        g_PlayerProfileCacheStore[param_1].last_pivot = iVar5;
-        piVar15 = pFVar9->sortedFriends;
+        g_PlayerProfileCacheStore[controllerIndex].last_pivot = iVar5;
+        piVar14 = pFVar9->sortedFriends;
         this_00 = g_currentUserList;
-        uVar14 = (ulonglong)uVar7;
+        uVar13 = (ulonglong)uVar7;
         do {
-          XUID::operator=(this_00,pFVar9->friends + *piVar15);
+          XUID::operator=(this_00,pFVar9->friends + *piVar14);
           this_00 = this_00 + 1;
-          piVar15 = piVar15 + 1;
-          uVar14 = uVar14 - 1;
-        } while (uVar14 != 0);
+          piVar14 = piVar14 + 1;
+          uVar13 = uVar13 - 1;
+        } while (uVar13 != 0);
       }
-      g_PlayerProfileCacheStore[param_1].do_initial_cache = false;
+      g_PlayerProfileCacheStore[controllerIndex].do_initial_cache = false;
     }
-    PlayercardCache_UpdateCachingInternal(param_1,iVar5,uVar7);
+    PlayercardCache_UpdateCachingInternal(controllerIndex,iVar5,uVar7);
     return;
   }
-  if (g_DWPlayercardCacheDownloadTask[param_1].m_ptr == (bdRemoteTask *)0x0) {
+  if (g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr == (bdRemoteTask *)0x0) {
     return;
   }
-  iVar5 = (**(code **)((g_DWPlayercardCacheDownloadTask[param_1].m_ptr)->_padding_ + 8))();
+  iVar5 = (**(code **)((g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr)->_padding_ + 8))();
   if (iVar5 == 1) {
     return;
   }
-  bVar6 = bdRemoteTask::getErrorCode(g_DWPlayercardCacheDownloadTask[param_1].m_ptr);
+  bVar6 = bdRemoteTask::getErrorCode(g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr);
   if (iVar5 == 2) {
     if (bVar6 == BD_NO_ERROR) {
 LAB_1427789f0:
       iVar5 = 0;
-      if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
+      if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
         do {
           XUID::FromUniversalId((ulong64)&local_res18);
-          uVar13 = 0;
-          uVar7 = bdRemoteTask::getNumResults(g_DWPlayercardCacheDownloadTask[param_1].m_ptr);
+          uVar12 = 0;
+          uVar7 = bdRemoteTask::getNumResults
+                            (g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr);
           if (uVar7 != 0) {
             do {
               XUID::FromUniversalId((ulong64)&local_res10);
               bVar4 = XUID::operator==(&local_res18,&local_res10);
               if (bVar4) {
                 Playercard_AddToCache
-                          (param_1,local_res10,
-                           g_PlayerProfileCacheStore[param_1].downloading_buffer[uVar13].
+                          (controllerIndex,local_res10,
+                           g_PlayerProfileCacheStore[controllerIndex].downloading_buffer[uVar12].
                            m_memberplayer_profile);
                 goto LAB_142778ab0;
               }
-              uVar13 = uVar13 + 1;
-              uVar7 = bdRemoteTask::getNumResults(g_DWPlayercardCacheDownloadTask[param_1].m_ptr);
-            } while (uVar13 < uVar7);
+              uVar12 = uVar12 + 1;
+              uVar7 = bdRemoteTask::getNumResults
+                                (g_DWPlayercardCacheDownloadTask[controllerIndex].m_ptr);
+            } while (uVar12 < uVar7);
           }
-          Playercard_AddToCache(param_1,local_res18,(uchar *)0x0);
+          Playercard_AddToCache(controllerIndex,local_res18,(uchar *)0x0);
 LAB_142778ab0:
           iVar5 = iVar5 + 1;
-          pPVar16 = local_res20;
-        } while (iVar5 < g_PlayerProfileCacheStore[param_1].downloading_count);
+          pPVar15 = local_res20;
+        } while (iVar5 < g_PlayerProfileCacheStore[controllerIndex].downloading_count);
       }
-      g_PlayerProfileCacheStore[param_1].downloading_count = 0;
-      *pPVar16 = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
+      g_PlayerProfileCacheStore[controllerIndex].downloading_count = 0;
+      *pPVar15 = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
       Com_Printf(0x19,"playercard download succeeded\n");
       return;
     }
@@ -1627,7 +1635,7 @@ LAB_142778ab0:
           ((bVar6 == BD_NO_PROFILE_INFO_EXISTS || (bVar6 == BD_HANDLE_TASK_FAILED))))
   goto LAB_1427789f0;
   Com_Printf(0x19,"playercard download failed with code %d\n");
-  PlayercardCache_RetryDownload(param_1);
+  PlayercardCache_RetryDownload(controllerIndex);
   return;
 }
 
@@ -1639,7 +1647,7 @@ LAB_142778ab0:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_Update(int param_1)
+void __cdecl PlayercardCache_Update(int controllerIndex)
 
 {
   int *piVar1;
@@ -1649,10 +1657,10 @@ void __cdecl PlayercardCache_Update(int param_1)
   bdLobbyErrorCode bVar5;
   PublisherVariableManager *this;
   DWServicesAccess *pDVar6;
-  PartyData *pPVar7;
+  PartyData *partydata;
   DWProfiles *this_00;
-  bdReference<bdRemoteTask> bVar8;
-  int iVar9;
+  bdReference<bdRemoteTask> other;
+  int iVar7;
   XUID local_res10;
   undefined8 *local_res18;
   
@@ -1661,55 +1669,57 @@ void __cdecl PlayercardCache_Update(int param_1)
   if (!bVar3) {
     return;
   }
-  bVar3 = Live_IsUserSignedInToLive(param_1);
+  bVar3 = Live_IsUserSignedInToLive(controllerIndex);
   if (!bVar3) {
     return;
   }
   pDVar6 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar6,param_1);
+  bVar3 = DWServicesAccess::isReady(pDVar6,controllerIndex);
   if (!bVar3) {
     return;
   }
-  if (s_needUpload[param_1] != false) {
-    bVar3 = PlayercardCache_Upload(param_1);
-    s_needUpload[param_1] = !bVar3;
+  if (s_needUpload[controllerIndex] != false) {
+    bVar3 = PlayercardCache_Upload(controllerIndex);
+    s_needUpload[controllerIndex] = !bVar3;
   }
-  if ((0 < s_playercardCache_partyUpdateAttemptCount[param_1]) &&
-     (iVar4 = Sys_Milliseconds(), 0 < iVar4 - s_playercardCache_partyUpdateTime[param_1])) {
-    pPVar7 = Party_GetActiveParty();
-    PlayercardCache_UpdatePartyCaching(param_1,pPVar7);
+  if ((0 < s_playercardCache_partyUpdateAttemptCount[controllerIndex]) &&
+     (iVar4 = Sys_Milliseconds(), 0 < iVar4 - s_playercardCache_partyUpdateTime[controllerIndex])) {
+    partydata = Party_GetActiveParty();
+    PlayercardCache_UpdatePartyCaching(controllerIndex,partydata);
   }
   bVar3 = OnlineTournament_IsInTournament();
   if ((bVar3) &&
-     (g_DWPlayercardCacheDownloadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)) {
-    iVar9 = 0;
+     (g_DWPlayercardCacheDownloadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)
+     ) {
+    iVar7 = 0;
     iVar4 = OnlineTournament_GetParticipantCount();
     if (0 < iVar4) {
       do {
         OnlineTournament_GetParticipant((int)&local_res10);
         bVar3 = XUID::IsNull(&local_res10);
         if (!bVar3) {
-          PlayercardCache_AddToDownload(param_1,local_res10);
+          PlayercardCache_AddToDownload(controllerIndex,local_res10);
         }
-        iVar9 = iVar9 + 1;
+        iVar7 = iVar7 + 1;
         iVar4 = OnlineTournament_GetParticipantCount();
-      } while (iVar9 < iVar4);
+      } while (iVar7 < iVar4);
     }
-    if (0 < g_PlayerProfileCacheStore[param_1].downloading_count) {
-      g_DWPlayercardCacheDownloadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+    if (0 < g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
+      g_DWPlayercardCacheDownloadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
     }
   }
   iVar4 = Sys_Milliseconds();
-  if (g_DWPlayercardCacheUploadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_WAITING) {
+  if (g_DWPlayercardCacheUploadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_WAITING) {
     pDVar6 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar6,param_1);
+    bVar3 = DWServicesAccess::isReady(pDVar6,controllerIndex);
     if (((!bVar3) || (bVar3 = Com_FrontEnd_IsInFrontEnd(), !bVar3)) ||
-       (iVar4 <= s_playerCardCacheUploadRetryTime[param_1])) goto LAB_142778574;
+       (iVar4 <= s_playerCardCacheUploadRetryTime[controllerIndex])) goto LAB_142778574;
     pDVar6 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetProfiles(pDVar6,param_1);
-    bVar8 = DWProfiles::setPublicInfo(this_00,(bdProfileInfo *)&local_res18);
+    this_00 = DWServicesAccess::GetProfiles(pDVar6,controllerIndex);
+    other = DWProfiles::setPublicInfo(this_00,(bdProfileInfo *)&local_res18);
     bdReference<bdRemoteTask>::operator=
-              (g_DWPlayercardCacheUploadTask + param_1,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+              (g_DWPlayercardCacheUploadTask + controllerIndex,
+               (bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res18 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res18 + 1);
@@ -1721,27 +1731,27 @@ void __cdecl PlayercardCache_Update(int param_1)
       }
     }
     Com_Printf(0x19,"Uploading playercard\n");
-    pbVar2 = g_DWPlayercardCacheUploadTask[param_1].m_ptr;
+    pbVar2 = g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr;
     if ((pbVar2 != (bdRemoteTask *)0x0) &&
        (iVar4 = (**(code **)(pbVar2->_padding_ + 8))(), iVar4 == 1)) {
-      g_DWPlayercardCacheUploadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WORKING;
+      g_DWPlayercardCacheUploadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WORKING;
       goto LAB_142778574;
     }
   }
   else {
-    if (((g_DWPlayercardCacheUploadTaskStage[param_1] != PLAYERCARD_CACHE_TASK_STAGE_WORKING) ||
-        (g_DWPlayercardCacheUploadTask[param_1].m_ptr == (bdRemoteTask *)0x0)) ||
-       (iVar4 = (**(code **)((g_DWPlayercardCacheUploadTask[param_1].m_ptr)->_padding_ + 8))(),
-       iVar4 == 1)) goto LAB_142778574;
-    bVar5 = bdRemoteTask::getErrorCode(g_DWPlayercardCacheUploadTask[param_1].m_ptr);
+    if (((g_DWPlayercardCacheUploadTaskStage[controllerIndex] != PLAYERCARD_CACHE_TASK_STAGE_WORKING
+         ) || (g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr == (bdRemoteTask *)0x0)) ||
+       (iVar4 = (**(code **)((g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr)->_padding_ + 8))
+                          (), iVar4 == 1)) goto LAB_142778574;
+    bVar5 = bdRemoteTask::getErrorCode(g_DWPlayercardCacheUploadTask[controllerIndex].m_ptr);
     if ((iVar4 == 2) && (bVar5 == BD_NO_ERROR)) {
-      g_DWPlayercardCacheUploadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
+      g_DWPlayercardCacheUploadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE;
       goto LAB_142778574;
     }
   }
-  PlayercardCache_RetryUpload(param_1);
+  PlayercardCache_RetryUpload(controllerIndex);
 LAB_142778574:
-  PlayercardCache_UpdateDownloads(param_1);
+  PlayercardCache_UpdateDownloads(controllerIndex);
   return;
 }
 
@@ -1751,19 +1761,19 @@ LAB_142778574:
 
 void __cdecl
 PlayercardCache_CompressToBuffer_WeaponSetup
-          (DDLContext *param_1,DDLState *param_2,WeaponCustomizationSet *param_3,
-          scr_string_t *param_4)
+          (DDLContext *context,DDLState *rootState,WeaponCustomizationSet *weaponCustomizationSet,
+          scr_string_t *customization)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  longlong lVar5;
-  char (*pacVar6) [1024];
-  uchar *puVar7;
-  WeaponCustomizationSet *pWVar8;
-  AttachmentSetup *pAVar9;
+  int index;
+  longlong lVar4;
+  char (*val) [1024];
+  uchar *puVar5;
+  WeaponCustomizationSet *pWVar6;
+  AttachmentSetup *val_00;
   int local_d8;
   undefined1 local_c8 [32];
   undefined1 local_a8 [32];
@@ -1783,48 +1793,48 @@ PlayercardCache_CompressToBuffer_WeaponSetup
   local_48._8_4_ = -1;
   local_88._8_4_ = -1;
   local_c8._8_4_ = -1;
-  uVar1 = SL_GetRawHash(*param_4);
-  DDL_MoveToNameByHash(param_2,(DDLState *)local_48,uVar1,(char *)0x0);
+  uVar1 = SL_GetRawHash(*customization);
+  DDL_MoveToNameByHash(rootState,(DDLState *)local_48,uVar1,(char *)0x0);
   iVar2 = DDL_StateGetArraySize((DDLState *)local_48);
   local_d8 = 0;
   iVar3 = 2;
   if (iVar2 < 2) {
     iVar3 = iVar2;
   }
-  lVar5 = (longlong)iVar3;
-  pWVar8 = param_3;
+  lVar4 = (longlong)iVar3;
+  pWVar6 = weaponCustomizationSet;
   if (0 < iVar3) {
     do {
       DDL_MoveToIndex((DDLState *)local_48,(DDLState *)local_88,local_d8);
       uVar1 = SL_GetRawHash(scr_const.lootItemID);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar1,(char *)0x0);
-      DDL_SetInt((DDLState *)local_c8,param_1,pWVar8->weapon);
+      DDL_SetInt((DDLState *)local_c8,context,pWVar6->weapon);
       uVar1 = SL_GetRawHash(scr_const.weaponCamo);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar1,(char *)0x0);
-      DDL_SetEnum((DDLState *)local_c8,param_1,param_3[local_d8].weaponCamo);
+      DDL_SetEnum((DDLState *)local_c8,context,weaponCustomizationSet[local_d8].weaponCamo);
       uVar1 = SL_GetRawHash(scr_const.cosmeticAttachment);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar1,(char *)0x0);
-      DDL_SetEnum((DDLState *)local_c8,param_1,param_3[local_d8].cosmeticAttachment);
+      DDL_SetEnum((DDLState *)local_c8,context,weaponCustomizationSet[local_d8].cosmeticAttachment);
       uVar1 = SL_GetRawHash(scr_const.sticker);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar1,(char *)0x0);
       iVar2 = DDL_StateGetArraySize((DDLState *)local_c8);
-      iVar4 = 0;
+      index = 0;
       iVar3 = 4;
       if (iVar2 < 4) {
         iVar3 = iVar2;
       }
       if (0 < iVar3) {
-        pacVar6 = param_3[local_d8].sticker;
+        val = weaponCustomizationSet[local_d8].sticker;
         do {
           local_a8[0] = false;
           local_a8._4_4_ = 0;
           local_a8._8_4_ = -1;
           local_a8._16_16_ = (undefined1  [16])0x0;
-          DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,iVar4);
-          DDL_SetEnum((DDLState *)local_a8,param_1,*pacVar6);
-          iVar4 = iVar4 + 1;
-          pacVar6 = pacVar6 + 1;
-        } while (iVar4 < iVar3);
+          DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,index);
+          DDL_SetEnum((DDLState *)local_a8,context,*val);
+          index = index + 1;
+          val = val + 1;
+        } while (index < iVar3);
       }
       uVar1 = SL_GetRawHash(scr_const.attachmentSetup);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar1,(char *)0x0);
@@ -1835,8 +1845,8 @@ PlayercardCache_CompressToBuffer_WeaponSetup
       }
       iVar2 = 0;
       if (0 < iVar3) {
-        puVar7 = &pWVar8->attachmentSetup[0].variantID;
-        pAVar9 = param_3[local_d8].attachmentSetup;
+        puVar5 = &pWVar6->attachmentSetup[0].variantID;
+        val_00 = weaponCustomizationSet[local_d8].attachmentSetup;
         do {
           local_a8[0] = false;
           local_a8._4_4_ = 0;
@@ -1849,19 +1859,19 @@ PlayercardCache_CompressToBuffer_WeaponSetup
           DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,iVar2);
           uVar1 = SL_GetRawHash(scr_const.attachment);
           DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_68,uVar1,(char *)0x0);
-          DDL_SetEnum((DDLState *)local_68,param_1,pAVar9->attachment);
+          DDL_SetEnum((DDLState *)local_68,context,val_00->attachment);
           uVar1 = SL_GetRawHash(scr_const.variantID);
           DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_68,uVar1,(char *)0x0);
-          DDL_SetByte((DDLState *)local_68,param_1,*puVar7);
+          DDL_SetByte((DDLState *)local_68,context,*puVar5);
           iVar2 = iVar2 + 1;
-          puVar7 = puVar7 + 0x401;
-          pAVar9 = pAVar9 + 1;
+          puVar5 = puVar5 + 0x401;
+          val_00 = val_00 + 1;
         } while (iVar2 < iVar3);
       }
       local_d8 = local_d8 + 1;
-      lVar5 = lVar5 + -1;
-      pWVar8 = pWVar8 + 1;
-    } while (lVar5 != 0);
+      lVar4 = lVar4 + -1;
+      pWVar6 = pWVar6 + 1;
+    } while (lVar4 != 0);
   }
   return;
 }
@@ -1875,7 +1885,8 @@ PlayercardCache_CompressToBuffer_WeaponSetup
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *param_2,int param_3)
+uint __cdecl
+PlayercardCache_CompressToBuffer(PlayerProfileData *playerProfile,uchar *buffer,int bufferLen)
 
 {
   uchar uVar1;
@@ -1883,7 +1894,7 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
   uint uVar3;
   DDLState *pDVar4;
   int *piVar5;
-  int iVar6;
+  int index;
   undefined1 local_118 [32];
   undefined1 local_f8 [16];
   undefined1 auStack_e8 [16];
@@ -1893,7 +1904,7 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
   undefined1 local_68 [32];
   undefined1 local_48 [32];
   
-  iVar6 = 0;
+  index = 0;
   local_f8._0_8_ = ((ulonglong)local_f8._0_8_ >> 8 & 0xffffff) << 8;
   local_f8._8_4_ = -1;
   local_118[0] = false;
@@ -1914,12 +1925,12 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x472,
                        ASSERT_TYPE_ASSERT,"(s_playerProfileDDLDef != nullptr)","%s");
   }
-  if (param_3 < s_playerProfileDDLDef->byteSize) {
+  if (bufferLen < s_playerProfileDDLDef->byteSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(s_playerProfileDDLDef->byteSize <= bufferLen)","%s");
   }
-  DDL_ResetContext(param_2,param_3,s_playerProfileDDLDef,&local_b8,
+  DDL_ResetContext(buffer,bufferLen,s_playerProfileDDLDef,&local_b8,
                    (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   pDVar4 = DDL_GetRootState((DDLState *)local_48,s_playerProfileDDLDef);
   local_f8[0] = pDVar4->isValid;
@@ -1942,51 +1953,51 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
   local_48._4_4_ = 0;
   local_48._8_4_ = -1;
   DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_d8,0);
-  if (0xffff < param_1->customization_patch[0] + 0x8000U) {
+  if (0xffff < playerProfile->customization_patch[0] + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  DDL_SetShort((DDLState *)local_d8,&local_b8,(ushort)param_1->customization_patch[0]);
+  DDL_SetShort((DDLState *)local_d8,&local_b8,(ushort)playerProfile->customization_patch[0]);
   DDL_MoveToIndex((DDLState *)local_88,(DDLState *)local_48,0);
-  if (0xffff < param_1->customization_background[0] + 0x8000U) {
+  if (0xffff < playerProfile->customization_background[0] + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  DDL_SetShort((DDLState *)local_48,&local_b8,(ushort)param_1->customization_background[0]);
+  DDL_SetShort((DDLState *)local_48,&local_b8,(ushort)playerProfile->customization_background[0]);
   uVar3 = SL_GetRawHash(scr_const.rank_mp);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  uVar2 = truncate_cast<short,int>(param_1->rank_mp);
+  uVar2 = truncate_cast<short,int>(playerProfile->rank_mp);
   DDL_SetShort((DDLState *)local_118,&local_b8,uVar2);
   uVar3 = SL_GetRawHash(scr_const.prestige_mp);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  uVar1 = truncate_cast<unsigned_char,int>(param_1->prestige_mp);
+  uVar1 = truncate_cast<unsigned_char,int>(playerProfile->prestige_mp);
   DDL_SetByte((DDLState *)local_118,&local_b8,uVar1);
   uVar3 = SL_GetRawHash(scr_const.rank_alien);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  uVar2 = truncate_cast<short,int>(param_1->rank_alien);
+  uVar2 = truncate_cast<short,int>(playerProfile->rank_alien);
   DDL_SetShort((DDLState *)local_118,&local_b8,uVar2);
   uVar3 = SL_GetRawHash(scr_const.prestige_alien);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  uVar1 = truncate_cast<unsigned_char,int>(param_1->prestige_alien);
+  uVar1 = truncate_cast<unsigned_char,int>(playerProfile->prestige_alien);
   DDL_SetByte((DDLState *)local_118,&local_b8,uVar1);
   uVar3 = SL_GetRawHash(scr_const.name);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_118,&local_b8,param_1->name);
+  DDL_SetString((DDLState *)local_118,&local_b8,playerProfile->name);
   uVar3 = SL_GetRawHash(scr_const.clanAbbrev);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_118,&local_b8,param_1->clanAbbrev);
+  DDL_SetString((DDLState *)local_118,&local_b8,playerProfile->clanAbbrev);
   uVar3 = SL_GetRawHash(scr_const.clanTagType);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  DDL_SetByte((DDLState *)local_118,&local_b8,param_1->clanTagType);
+  DDL_SetByte((DDLState *)local_118,&local_b8,playerProfile->clanTagType);
   uVar3 = SL_GetRawHash(scr_const.selectedOperatorIndexPublic);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  DDL_SetBool((DDLState *)local_118,&local_b8,param_1->selectedOperatorIndexPublic);
+  DDL_SetBool((DDLState *)local_118,&local_b8,playerProfile->selectedOperatorIndexPublic);
   uVar3 = SL_GetRawHash(scr_const.selectedOperatorIndexPrivate);
   DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-  DDL_SetBool((DDLState *)local_118,&local_b8,param_1->selectedOperatorIndexPrivate);
-  piVar5 = &param_1->customizationSets[0].customizationMPPrivate.bodyModelIndex;
+  DDL_SetBool((DDLState *)local_118,&local_b8,playerProfile->selectedOperatorIndexPrivate);
+  piVar5 = &playerProfile->customizationSets[0].customizationMPPrivate.bodyModelIndex;
   while( true ) {
     local_d8._16_16_ = (undefined1  [16])0x0;
     local_d8[0] = false;
@@ -1994,7 +2005,7 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
     local_d8._8_4_ = -1;
     uVar3 = SL_GetRawHash(scr_const.customizationSets);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-    DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_118,iVar6);
+    DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_118,index);
     uVar3 = SL_GetRawHash(scr_const.customization_mp_private);
     DDL_MoveToNameByHash((DDLState *)local_118,(DDLState *)local_88,uVar3,(char *)0x0);
     uVar3 = SL_GetRawHash(scr_const.customization_mp_public);
@@ -2044,17 +2055,17 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
     DDL_SetInt((DDLState *)local_68,&local_b8,piVar5[1]);
     DDL_MoveToIndex((DDLState *)local_88,(DDLState *)local_68,1);
     DDL_SetInt((DDLState *)local_68,&local_b8,piVar5[-2]);
-    iVar6 = iVar6 + 1;
+    index = index + 1;
     piVar5 = piVar5 + 6;
-    if (1 < iVar6) {
+    if (1 < index) {
       uVar3 = SL_GetRawHash(scr_const.ucdID);
       DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar3,(char *)0x0);
-      DDL_SetUInt64((DDLState *)local_118,&local_b8,param_1->ucdID);
+      DDL_SetUInt64((DDLState *)local_118,&local_b8,playerProfile->ucdID);
       PlayercardCache_CompressToBuffer_WeaponSetup
-                (&local_b8,(DDLState *)local_f8,param_1->weaponCustomizationPublic,
+                (&local_b8,(DDLState *)local_f8,playerProfile->weaponCustomizationPublic,
                  &scr_const.weaponCustomizationPublic);
       PlayercardCache_CompressToBuffer_WeaponSetup
-                (&local_b8,(DDLState *)local_f8,param_1->weaponCustomizationPrivate,
+                (&local_b8,(DDLState *)local_f8,playerProfile->weaponCustomizationPrivate,
                  &scr_const.weaponCustomizationPrivate);
       return s_playerProfileDDLDef->byteSize;
     }
@@ -2069,7 +2080,7 @@ uint __cdecl PlayercardCache_CompressToBuffer(PlayerProfileData *param_1,uchar *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_TouchMaterials(LocalClientNum_t param_1)
+void __cdecl PlayercardCache_TouchMaterials(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -2089,11 +2100,11 @@ PlayerCardCache __cdecl PlayerCardData_GetCacheLocation(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_DefaultCard(PlayerProfileData *param_1,char *param_2)
+void __cdecl PlayercardCache_DefaultCard(PlayerProfileData *playerProfile,char *name)
 
 {
-  memset(param_1,0,0xb0b8);
-  Core_strcpy(param_1->name,0x24,param_2);
+  memset(playerProfile,0,0xb0b8);
+  Core_strcpy(playerProfile->name,0x24,name);
   return;
 }
 
@@ -2103,8 +2114,8 @@ void __cdecl PlayercardCache_DefaultCard(PlayerProfileData *param_1,char *param_
 
 bool __cdecl
 ReadPlayerProfileFromDDL_WeaponSetup
-          (DDLContext *param_1,DDLState *param_2,WeaponCustomizationSet *param_3,
-          scr_string_t *param_4)
+          (DDLContext *context,DDLState *rootState,WeaponCustomizationSet *weaponCustomizationSet,
+          scr_string_t *customization)
 
 {
   uchar uVar1;
@@ -2112,12 +2123,12 @@ ReadPlayerProfileFromDDL_WeaponSetup
   int iVar3;
   int iVar4;
   char *pcVar5;
-  int iVar6;
-  longlong lVar7;
-  char (*pacVar8) [1024];
-  uchar *puVar9;
-  WeaponCustomizationSet *pWVar10;
-  AttachmentSetup *pAVar11;
+  int index;
+  longlong lVar6;
+  char (*dest) [1024];
+  uchar *puVar7;
+  WeaponCustomizationSet *pWVar8;
+  AttachmentSetup *dest_00;
   int local_d8;
   undefined1 local_c8 [32];
   undefined1 local_a8 [32];
@@ -2137,52 +2148,52 @@ ReadPlayerProfileFromDDL_WeaponSetup
   local_48._8_4_ = -1;
   local_88._8_4_ = -1;
   local_c8._8_4_ = -1;
-  uVar2 = SL_GetRawHash(*param_4);
-  DDL_MoveToNameByHash(param_2,(DDLState *)local_48,uVar2,(char *)0x0);
+  uVar2 = SL_GetRawHash(*customization);
+  DDL_MoveToNameByHash(rootState,(DDLState *)local_48,uVar2,(char *)0x0);
   iVar3 = DDL_StateGetArraySize((DDLState *)local_48);
   local_d8 = 0;
   iVar4 = 2;
   if (iVar3 < 2) {
     iVar4 = iVar3;
   }
-  lVar7 = (longlong)iVar4;
-  pWVar10 = param_3;
+  lVar6 = (longlong)iVar4;
+  pWVar8 = weaponCustomizationSet;
   if (0 < iVar4) {
     do {
       DDL_MoveToIndex((DDLState *)local_48,(DDLState *)local_88,local_d8);
       uVar2 = SL_GetRawHash(scr_const.lootItemID);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar2,(char *)0x0);
-      iVar4 = DDL_GetInt((DDLState *)local_c8,param_1);
-      pWVar10->weapon = iVar4;
+      iVar4 = DDL_GetInt((DDLState *)local_c8,context);
+      pWVar8->weapon = iVar4;
       uVar2 = SL_GetRawHash(scr_const.weaponCamo);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar2,(char *)0x0);
-      pcVar5 = DDL_GetEnum((DDLState *)local_c8,param_1);
-      Core_strcpy(param_3[local_d8].weaponCamo,0x400,pcVar5);
+      pcVar5 = DDL_GetEnum((DDLState *)local_c8,context);
+      Core_strcpy(weaponCustomizationSet[local_d8].weaponCamo,0x400,pcVar5);
       uVar2 = SL_GetRawHash(scr_const.cosmeticAttachment);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar2,(char *)0x0);
-      pcVar5 = DDL_GetEnum((DDLState *)local_c8,param_1);
-      Core_strcpy(param_3[local_d8].cosmeticAttachment,0x400,pcVar5);
+      pcVar5 = DDL_GetEnum((DDLState *)local_c8,context);
+      Core_strcpy(weaponCustomizationSet[local_d8].cosmeticAttachment,0x400,pcVar5);
       uVar2 = SL_GetRawHash(scr_const.sticker);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar2,(char *)0x0);
       iVar3 = DDL_StateGetArraySize((DDLState *)local_c8);
-      iVar6 = 0;
+      index = 0;
       iVar4 = 4;
       if (iVar3 < 4) {
         iVar4 = iVar3;
       }
       if (0 < iVar4) {
-        pacVar8 = param_3[local_d8].sticker;
+        dest = weaponCustomizationSet[local_d8].sticker;
         do {
           local_a8[0] = false;
           local_a8._4_4_ = 0;
           local_a8._8_4_ = -1;
           local_a8._16_16_ = (undefined1  [16])0x0;
-          DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,iVar6);
-          pcVar5 = DDL_GetEnum((DDLState *)local_a8,param_1);
-          Core_strcpy(*pacVar8,0x400,pcVar5);
-          iVar6 = iVar6 + 1;
-          pacVar8 = pacVar8 + 1;
-        } while (iVar6 < iVar4);
+          DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,index);
+          pcVar5 = DDL_GetEnum((DDLState *)local_a8,context);
+          Core_strcpy(*dest,0x400,pcVar5);
+          index = index + 1;
+          dest = dest + 1;
+        } while (index < iVar4);
       }
       uVar2 = SL_GetRawHash(scr_const.attachmentSetup);
       DDL_MoveToNameByHash((DDLState *)local_88,(DDLState *)local_c8,uVar2,(char *)0x0);
@@ -2193,8 +2204,8 @@ ReadPlayerProfileFromDDL_WeaponSetup
       }
       iVar3 = 0;
       if (0 < iVar4) {
-        puVar9 = &pWVar10->attachmentSetup[0].variantID;
-        pAVar11 = param_3[local_d8].attachmentSetup;
+        puVar7 = &pWVar8->attachmentSetup[0].variantID;
+        dest_00 = weaponCustomizationSet[local_d8].attachmentSetup;
         do {
           local_a8[0] = false;
           local_a8._4_4_ = 0;
@@ -2207,21 +2218,21 @@ ReadPlayerProfileFromDDL_WeaponSetup
           DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_a8,iVar3);
           uVar2 = SL_GetRawHash(scr_const.attachment);
           DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_68,uVar2,(char *)0x0);
-          pcVar5 = DDL_GetEnum((DDLState *)local_68,param_1);
-          Core_strcpy(pAVar11->attachment,0x400,pcVar5);
+          pcVar5 = DDL_GetEnum((DDLState *)local_68,context);
+          Core_strcpy(dest_00->attachment,0x400,pcVar5);
           uVar2 = SL_GetRawHash(scr_const.variantID);
           DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_68,uVar2,(char *)0x0);
-          uVar1 = DDL_GetByte((DDLState *)local_68,param_1);
-          *puVar9 = uVar1;
-          puVar9 = puVar9 + 0x401;
+          uVar1 = DDL_GetByte((DDLState *)local_68,context);
+          *puVar7 = uVar1;
+          puVar7 = puVar7 + 0x401;
           iVar3 = iVar3 + 1;
-          pAVar11 = pAVar11 + 1;
+          dest_00 = dest_00 + 1;
         } while (iVar3 < iVar4);
       }
       local_d8 = local_d8 + 1;
-      lVar7 = lVar7 + -1;
-      pWVar10 = pWVar10 + 1;
-    } while (lVar7 != 0);
+      lVar6 = lVar6 + -1;
+      pWVar8 = pWVar8 + 1;
+    } while (lVar6 != 0);
   }
   return true;
 }
@@ -2233,7 +2244,7 @@ ReadPlayerProfileFromDDL_WeaponSetup
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
+bool __cdecl ReadPlayerProfileFromDDL(uchar *buffer,PlayerProfileData *playerProfile)
 
 {
   bool bVar1;
@@ -2245,7 +2256,7 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
   char *pcVar7;
   ulong64 uVar8;
   int *piVar9;
-  int iVar10;
+  int index;
   undefined1 local_118 [32];
   undefined1 local_f8 [16];
   undefined1 auStack_e8 [16];
@@ -2260,9 +2271,9 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x5aa,
                        ASSERT_TYPE_ASSERT,"(s_playerProfileDDLDef != nullptr)","%s");
   }
-  iVar10 = 0;
+  index = 0;
   bVar1 = Com_DDL_CreateContext
-                    (param_1,0xff,s_playerProfileDDLDef,&local_b8,
+                    (buffer,0xff,s_playerProfileDDLDef,&local_b8,
                      (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   if (bVar1) {
     local_f8._0_8_ = ((ulonglong)local_f8._0_8_ >> 8 & 0xffffff) << 8;
@@ -2303,52 +2314,52 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
     DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_d8,0);
     DDL_MoveToIndex((DDLState *)local_88,(DDLState *)local_48,0);
     uVar4 = DDL_GetShort((DDLState *)local_d8,&local_b8);
-    param_2->customization_patch[0] = (uint)uVar4;
+    playerProfile->customization_patch[0] = (uint)uVar4;
     if (0xfff < uVar4) {
-      param_2->customization_patch[0] = 0;
+      playerProfile->customization_patch[0] = 0;
     }
     uVar4 = DDL_GetShort((DDLState *)local_48,&local_b8);
-    param_2->customization_background[0] = (uint)uVar4;
+    playerProfile->customization_background[0] = (uint)uVar4;
     if (0x7fff < uVar4) {
-      param_2->customization_background[0] = 0;
+      playerProfile->customization_background[0] = 0;
     }
     uVar5 = SL_GetRawHash(scr_const.rank_mp);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     uVar4 = DDL_GetShort((DDLState *)local_118,&local_b8);
-    param_2->rank_mp = (uint)uVar4;
+    playerProfile->rank_mp = (uint)uVar4;
     uVar5 = SL_GetRawHash(scr_const.prestige_mp);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     bVar2 = DDL_GetByte((DDLState *)local_118,&local_b8);
-    param_2->prestige_mp = (uint)bVar2;
+    playerProfile->prestige_mp = (uint)bVar2;
     uVar5 = SL_GetRawHash(scr_const.rank_alien);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     uVar4 = DDL_GetShort((DDLState *)local_118,&local_b8);
-    param_2->rank_alien = (uint)uVar4;
+    playerProfile->rank_alien = (uint)uVar4;
     uVar5 = SL_GetRawHash(scr_const.prestige_alien);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     bVar2 = DDL_GetByte((DDLState *)local_118,&local_b8);
-    param_2->prestige_alien = (uint)bVar2;
+    playerProfile->prestige_alien = (uint)bVar2;
     uVar5 = SL_GetRawHash(scr_const.name);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     pcVar7 = DDL_GetString((DDLState *)local_118,&local_b8);
-    Core_strcpy(param_2->name,0x24,pcVar7);
+    Core_strcpy(playerProfile->name,0x24,pcVar7);
     uVar5 = SL_GetRawHash(scr_const.clanAbbrev);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     pcVar7 = DDL_GetString((DDLState *)local_118,&local_b8);
-    Core_strcpy(param_2->clanAbbrev,6,pcVar7);
+    Core_strcpy(playerProfile->clanAbbrev,6,pcVar7);
     uVar5 = SL_GetRawHash(scr_const.clanTagType);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     uVar3 = DDL_GetByte((DDLState *)local_118,&local_b8);
-    param_2->clanTagType = uVar3;
+    playerProfile->clanTagType = uVar3;
     uVar5 = SL_GetRawHash(scr_const.selectedOperatorIndexPublic);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     bVar1 = DDL_GetBool((DDLState *)local_118,&local_b8);
-    param_2->selectedOperatorIndexPublic = bVar1;
+    playerProfile->selectedOperatorIndexPublic = bVar1;
     uVar5 = SL_GetRawHash(scr_const.selectedOperatorIndexPrivate);
     DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
     bVar1 = DDL_GetBool((DDLState *)local_118,&local_b8);
-    param_2->selectedOperatorIndexPrivate = bVar1;
-    piVar9 = &param_2->customizationSets[0].customizationMPPrivate.bodyModelIndex;
+    playerProfile->selectedOperatorIndexPrivate = bVar1;
+    piVar9 = &playerProfile->customizationSets[0].customizationMPPrivate.bodyModelIndex;
     while( true ) {
       local_d8._16_16_ = (undefined1  [16])0x0;
       local_d8[0] = false;
@@ -2356,7 +2367,7 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
       local_d8._8_4_ = -1;
       uVar5 = SL_GetRawHash(scr_const.customizationSets);
       DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
-      DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_118,iVar10);
+      DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_118,index);
       uVar5 = SL_GetRawHash(scr_const.customization_mp_private);
       DDL_MoveToNameByHash((DDLState *)local_118,(DDLState *)local_88,uVar5,(char *)0x0);
       uVar5 = SL_GetRawHash(scr_const.customization_mp_public);
@@ -2389,18 +2400,18 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
       DDL_MoveToIndex((DDLState *)local_88,(DDLState *)local_68,1);
       uVar5 = DDL_GetInt((DDLState *)local_68,&local_b8);
       piVar9[-2] = uVar5;
-      iVar10 = iVar10 + 1;
+      index = index + 1;
       piVar9 = piVar9 + 6;
-      if (1 < iVar10) {
+      if (1 < index) {
         uVar5 = SL_GetRawHash(scr_const.ucdID);
         DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
         uVar8 = DDL_GetUInt64((DDLState *)local_118,&local_b8);
-        param_2->ucdID = uVar8;
+        playerProfile->ucdID = uVar8;
         ReadPlayerProfileFromDDL_WeaponSetup
-                  (&local_b8,(DDLState *)local_f8,param_2->weaponCustomizationPublic,
+                  (&local_b8,(DDLState *)local_f8,playerProfile->weaponCustomizationPublic,
                    &scr_const.weaponCustomizationPublic);
         ReadPlayerProfileFromDDL_WeaponSetup
-                  (&local_b8,(DDLState *)local_f8,param_2->weaponCustomizationPrivate,
+                  (&local_b8,(DDLState *)local_f8,playerProfile->weaponCustomizationPrivate,
                    &scr_const.weaponCustomizationPrivate);
         return true;
       }
@@ -2417,7 +2428,7 @@ bool __cdecl ReadPlayerProfileFromDDL(uchar *param_1,PlayerProfileData *param_2)
 
 // 142774C80  FindPlayercard  (social/playercard_cache.cpp:1562)
 
-int __cdecl FindPlayercard(XUID param_1)
+int __cdecl FindPlayercard(XUID userID)
 
 {
   bool bVar1;
@@ -2425,7 +2436,7 @@ int __cdecl FindPlayercard(XUID param_1)
   XUID local_res8;
   
   iVar2 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = userID.m_id;
   do {
     bVar1 = XUID::operator==(&s_cached_playercards[iVar2].userID,&local_res8);
     if (bVar1) {
@@ -2441,7 +2452,7 @@ int __cdecl FindPlayercard(XUID param_1)
 // global playercard_cache_validity_life 14b6bb2d0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2d0 40 1
 
-void __cdecl PlayercardCache_ExpireEntry(XUID param_1)
+void __cdecl PlayercardCache_ExpireEntry(XUID xuid)
 
 {
   bool bVar1;
@@ -2450,7 +2461,7 @@ void __cdecl PlayercardCache_ExpireEntry(XUID param_1)
   XUID local_res8;
   
   iVar3 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   do {
     bVar1 = XUID::operator==(&s_cached_playercards[iVar3].userID,&local_res8);
     if (bVar1) {
@@ -2467,7 +2478,7 @@ void __cdecl PlayercardCache_ExpireEntry(XUID param_1)
 
 // 142776AE0  PlayercardCache_GetUpdateNumber  (social/playercard_cache.cpp:1589)
 
-uchar __cdecl PlayercardCache_GetUpdateNumber(XUID param_1)
+uchar __cdecl PlayercardCache_GetUpdateNumber(XUID xuid)
 
 {
   bool bVar1;
@@ -2475,7 +2486,7 @@ uchar __cdecl PlayercardCache_GetUpdateNumber(XUID param_1)
   XUID local_res8;
   
   iVar2 = 0;
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = xuid.m_id;
   do {
     bVar1 = XUID::operator==(&s_cached_playercards[iVar2].userID,&local_res8);
     if (bVar1) {
@@ -2491,7 +2502,7 @@ uchar __cdecl PlayercardCache_GetUpdateNumber(XUID param_1)
 // global s_randomPatchCount 15614a8bc HighGlobal int (4)
 // global s_randomBackgroundCount 15614a8b8 HighGlobal int (4)
 
-void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *param_4)
+void __cdecl RandomizePatchBacking(char *name,int mode,int *out_patch,int *out_backing)
 
 {
   char cVar1;
@@ -2505,22 +2516,22 @@ void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *p
   ulonglong uVar9;
   uint uVar10;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x697,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (out_patch == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x698,
                        ASSERT_TYPE_ASSERT,"(out_patch)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (out_backing == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x699,
                        ASSERT_TYPE_ASSERT,"(out_backing)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*name == '\0') {
     Com_PrintWarning(0x19,
                      "Hashing empty gamertag to randomize patch packing won\'t generate good results!\n"
                     );
@@ -2528,13 +2539,13 @@ void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *p
   if (0 < s_randomPatchCount) {
     uVar6 = 0;
     uVar8 = 0;
-    cVar1 = *param_1;
+    cVar1 = *name;
     while (cVar1 != '\0') {
-      param_1 = param_1 + 1;
+      name = name + 1;
       uVar8 = uVar8 * 0x1f + (int)cVar1;
-      cVar1 = *param_1;
+      cVar1 = *name;
     }
-    uVar7 = param_2 * 5 & 0x8000001f;
+    uVar7 = mode * 5 & 0x8000001f;
     if ((int)uVar7 < 0) {
       uVar7 = (uVar7 - 1 | 0xffffffe0) + 1;
     }
@@ -2585,7 +2596,7 @@ void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *p
         uVar2 = uVar2 + 1;
         uVar9 = (ulonglong)uVar10;
       }
-      *param_3 = uVar2;
+      *out_patch = uVar2;
       uVar7 = uVar7 - 0xf & 0x1f;
       if (uVar7 != 0) {
         sVar5 = (sbyte)uVar7;
@@ -2614,7 +2625,7 @@ void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *p
       uVar8 = (uint)uVar9;
       while( true ) {
         if ((int)uVar8 < 1) {
-          *param_4 = uVar6;
+          *out_backing = uVar6;
           return;
         }
         if (0x7ff < uVar6) break;
@@ -2652,7 +2663,7 @@ void __cdecl RandomizePatchBacking(char *param_1,int param_2,int *param_3,int *p
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProfileData *param_3)
+bool __cdecl PlayercardCache_GetPlayercard(XUID userID,char *name,PlayerProfileData *profileData)
 
 {
   dvar_t *pdVar1;
@@ -2664,13 +2675,13 @@ bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProf
   XUID local_res20;
   
   iVar5 = 0;
-  local_res8.m_id = param_1.m_id;
-  local_res20.m_id = param_1.m_id;
+  local_res8.m_id = userID.m_id;
+  local_res20.m_id = userID.m_id;
   do {
     bVar2 = XUID::operator==(&s_cached_playercards[iVar5].userID,&local_res20);
     if (bVar2) {
       if ((-1 < iVar5) && (s_cached_playercards[iVar5].has_data != false)) {
-        bVar2 = ReadPlayerProfileFromDDL(s_cached_playercards[iVar5].profile + 1,param_3);
+        bVar2 = ReadPlayerProfileFromDDL(s_cached_playercards[iVar5].profile + 1,profileData);
         if (bVar2) {
           return true;
         }
@@ -2684,12 +2695,13 @@ bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProf
   XUID::ToDevString(&local_res8);
   Com_Printf(0x19,
              "Player card not found for user [%s], setting default card from player card cache\n");
-  memset(param_3,0,0xb0b8);
-  Core_strcpy(param_3->name,0x24,param_2);
+  memset(profileData,0,0xb0b8);
+  Core_strcpy(profileData->name,0x24,name);
   bVar2 = Com_GameMode_SupportsFeature(RANDOMIZED_BOT_PLAYERCARDS);
   pdVar1 = DCONST_DVARBOOL_cl_devLoadPlayerCards;
   if (bVar2) {
-    RandomizePatchBacking(param_2,0,param_3->customization_patch,param_3->customization_background);
+    RandomizePatchBacking
+              (name,0,profileData->customization_patch,profileData->customization_background);
   }
   else {
     if (DCONST_DVARBOOL_cl_devLoadPlayerCards == (dvar_t *)0x0) {
@@ -2700,13 +2712,13 @@ bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProf
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_devLoadPlayerCards);
     if ((pdVar1->current).enabled != false) {
       uVar4 = XUID::ToUint64(&local_res8);
-      if (param_3->customization_patch == (int *)0x0) {
+      if (profileData->customization_patch == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                            0x726,ASSERT_TYPE_ASSERT,"( ( out_patch != nullptr ) )",
                            "( out_patch ) = %p");
       }
-      if (param_3->customization_background == (int *)0x0) {
+      if (profileData->customization_background == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",
                            0x727,ASSERT_TYPE_ASSERT,"( ( out_backing != nullptr ) )",
@@ -2714,9 +2726,9 @@ bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProf
       }
       iVar5 = (int)uVar4 * 0x343fd;
       uVar3 = PlayerCards_GetBackgroundCount();
-      param_3->customization_background[0] = (iVar5 + 0x269ec3U) % uVar3;
+      profileData->customization_background[0] = (iVar5 + 0x269ec3U) % uVar3;
       uVar3 = PlayerCards_GetPatchCount();
-      param_3->customization_patch[0] = (iVar5 + 0x269ec3U) % uVar3;
+      profileData->customization_patch[0] = (iVar5 + 0x269ec3U) % uVar3;
     }
   }
   return true;
@@ -2730,7 +2742,7 @@ bool __cdecl PlayercardCache_GetPlayercard(XUID param_1,char *param_2,PlayerProf
 
 bool __cdecl
 PlayercardCache_GetPlayercard_Patch_Backing
-          (XUID param_1,char *param_2,int param_3,int *param_4,int *param_5)
+          (XUID userID,char *name,int mode,int *out_patch,int *out_backing)
 
 {
   dvar_t *pdVar1;
@@ -2752,7 +2764,7 @@ PlayercardCache_GetPlayercard_Patch_Backing
   DDLContext local_88;
   DDLState local_58;
   
-  if (param_3 != 0) {
+  if (mode != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x6e2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( mode ) < (unsigned)( PLAYERCARDCACHE_COUNT )"
@@ -2761,7 +2773,7 @@ PlayercardCache_GetPlayercard_Patch_Backing
   local_res18[0] = 0;
   local_res8[0] = 0;
   iVar6 = 0;
-  local_res20.m_id = param_1.m_id;
+  local_res20.m_id = userID.m_id;
   do {
     bVar2 = XUID::operator==(&s_cached_playercards[iVar6].userID,&local_res20);
     if (bVar2) {
@@ -2831,7 +2843,7 @@ PlayercardCache_GetPlayercard_Patch_Backing
   uVar7 = 0;
   if (((pdVar1->current).enabled != false) &&
      (bVar2 = Com_GameMode_SupportsFeature(RANDOMIZED_BOT_PLAYERCARDS), uVar4 = 0, bVar2)) {
-    RandomizePatchBacking(param_2,0,(int *)local_res18,(int *)local_res8);
+    RandomizePatchBacking(name,0,(int *)local_res18,(int *)local_res8);
     uVar4 = local_res18[0];
     uVar7 = local_res8[0];
   }
@@ -2842,11 +2854,11 @@ LAB_142776736:
   if (0x7fff < (int)uVar7) {
     uVar7 = 0;
   }
-  if (param_4 != (int *)0x0) {
-    *param_4 = uVar4;
+  if (out_patch != (int *)0x0) {
+    *out_patch = uVar4;
   }
-  if (param_5 != (int *)0x0) {
-    *param_5 = uVar7;
+  if (out_backing != (int *)0x0) {
+    *out_backing = uVar7;
   }
   return true;
 }
@@ -2854,25 +2866,26 @@ LAB_142776736:
 
 // 1427769F0  PlayercardCache_GetRandomPatchAndBacking  (social/playercard_cache.cpp:1828)
 
-void __cdecl PlayercardCache_GetRandomPatchAndBacking(uint param_1,int *param_2,int *param_3)
+void __cdecl
+PlayercardCache_GetRandomPatchAndBacking(uint partyMemberIndex,int *out_patch,int *out_backing)
 
 {
   uint uVar1;
   
-  if (param_2 == (int *)0x0) {
+  if (out_patch == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x726,
                        ASSERT_TYPE_ASSERT,"( ( out_patch != nullptr ) )","( out_patch ) = %p");
   }
-  if (param_3 == (int *)0x0) {
+  if (out_backing == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x727,
                        ASSERT_TYPE_ASSERT,"( ( out_backing != nullptr ) )","( out_backing ) = %p");
   }
   uVar1 = PlayerCards_GetBackgroundCount();
-  *param_3 = (param_1 * 0x343fd + 0x269ec3) % uVar1;
+  *out_backing = (partyMemberIndex * 0x343fd + 0x269ec3) % uVar1;
   uVar1 = PlayerCards_GetPatchCount();
-  *param_2 = (param_1 * 0x343fd + 0x269ec3) % uVar1;
+  *out_patch = (partyMemberIndex * 0x343fd + 0x269ec3) % uVar1;
   return;
 }
 
@@ -2883,7 +2896,7 @@ void __cdecl PlayercardCache_GetRandomPatchAndBacking(uint param_1,int *param_2,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_ClearEditPlayerCard(int param_1)
+void __cdecl PlayercardCache_ClearEditPlayerCard(int controllerIndex)
 
 {
   bool bVar1;
@@ -2892,13 +2905,13 @@ void __cdecl PlayercardCache_ClearEditPlayerCard(int param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x731,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  Live_GetOnlineUserName(param_1,local_58,0x40);
+  Live_GetOnlineUserName(controllerIndex,local_58,0x40);
   memset(&g_CachedPlayerProfileForEdit,0,0xb0b8);
   Core_strcpy(g_CachedPlayerProfileForEdit.name,0x24,local_58);
   return;
@@ -2911,12 +2924,12 @@ void __cdecl PlayercardCache_ClearEditPlayerCard(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-PlayerProfileData * __cdecl PlayercardCache_LoadPlayercard_ForEdit(int param_1)
+PlayerProfileData * __cdecl PlayercardCache_LoadPlayercard_ForEdit(int controllerIndex)
 
 {
   bool bVar1;
-  XUID XVar2;
-  int iVar3;
+  XUID xuid;
+  int iVar2;
   undefined1 auStackY_98 [32];
   XUID local_68;
   XUID local_60;
@@ -2925,23 +2938,23 @@ PlayerProfileData * __cdecl PlayercardCache_LoadPlayercard_ForEdit(int param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
   XUID::XUID(&local_68);
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x73e,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  XVar2 = Live_GetXuid((int)&local_60);
-  XUID::operator=(&local_68,(XUID *)XVar2.m_id);
-  Live_GetOnlineUserName(param_1,local_58,0x40);
+  xuid = Live_GetXuid((int)&local_60);
+  XUID::operator=(&local_68,(XUID *)xuid.m_id);
+  Live_GetOnlineUserName(controllerIndex,local_58,0x40);
   local_60.m_id = local_68.m_id;
-  iVar3 = 0;
+  iVar2 = 0;
   do {
-    bVar1 = XUID::operator==(&s_cached_playercards[iVar3].userID,&local_60);
+    bVar1 = XUID::operator==(&s_cached_playercards[iVar2].userID,&local_60);
     if (bVar1) {
-      if ((-1 < iVar3) && (s_cached_playercards[iVar3].has_data != false)) {
+      if ((-1 < iVar2) && (s_cached_playercards[iVar2].has_data != false)) {
         bVar1 = ReadPlayerProfileFromDDL
-                          (s_cached_playercards[iVar3].profile + 1,&g_CachedPlayerProfileForEdit);
+                          (s_cached_playercards[iVar2].profile + 1,&g_CachedPlayerProfileForEdit);
         if (bVar1) {
           return &g_CachedPlayerProfileForEdit;
         }
@@ -2950,8 +2963,8 @@ PlayerProfileData * __cdecl PlayercardCache_LoadPlayercard_ForEdit(int param_1)
       }
       break;
     }
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 0x400);
+    iVar2 = iVar2 + 1;
+  } while (iVar2 < 0x400);
   memset(&g_CachedPlayerProfileForEdit,0,0xb0b8);
   Core_strcpy(g_CachedPlayerProfileForEdit.name,0x24,local_58);
   return &g_CachedPlayerProfileForEdit;
@@ -2973,42 +2986,42 @@ PlayerProfileData * __cdecl PlayercardCache_GetPlayercard_ForEdit(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_CommitPlayercardEdits(int param_1)
+void __cdecl PlayercardCache_CommitPlayercardEdits(int controllerIndex)
 
 {
   uint uVar1;
   
   uVar1 = PlayercardCache_CompressToBuffer
                     (&g_CachedPlayerProfileForEdit,
-                     g_PlayerProfileCacheStore[param_1].publicProfile.m_memberplayer_profile + 1,
-                     0xff);
-  g_PlayerProfileCacheStore[param_1].publicProfile.m_dataSize = uVar1 + 1;
+                     g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_memberplayer_profile
+                     + 1,0xff);
+  g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_dataSize = uVar1 + 1;
   return;
 }
 
 
 // 142776B80  PlayercardCache_HasLocalPlayercard  (social/playercard_cache.cpp:1908)
 
-bool __cdecl PlayercardCache_HasLocalPlayercard(int param_1)
+bool __cdecl PlayercardCache_HasLocalPlayercard(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  XUID XVar3;
+  XUID xuid;
   XUID local_res10;
   undefined1 local_res18 [16];
   
   XUID::XUID(&local_res10);
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x777,
                        ASSERT_TYPE_ASSERT,"(Live_IsSignedIn( controllerIndex ))","%s");
   }
-  bVar1 = Live_IsConnectedToDemonware(param_1);
+  bVar1 = Live_IsConnectedToDemonware(controllerIndex);
   if (bVar1) {
-    XVar3 = Live_GetXuid((int)local_res18);
-    XUID::operator=(&local_res10,(XUID *)XVar3.m_id);
+    xuid = Live_GetXuid((int)local_res18);
+    XUID::operator=(&local_res10,(XUID *)xuid.m_id);
     iVar2 = FindPlayercard(local_res10);
     if ((-1 < iVar2) && (s_cached_playercards[iVar2].has_data != false)) {
       return true;
@@ -3026,26 +3039,26 @@ bool __cdecl PlayercardCache_HasLocalPlayercard(int param_1)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_SetFavoriteLoadout(int param_1,int param_2)
+void __cdecl PlayercardCache_SetFavoriteLoadout(int controllerIndex,int loadoutIndex)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  uchar uVar3;
-  StatsGroup SVar4;
-  StatsSource SVar5;
-  uint uVar6;
-  int iVar7;
-  int iVar8;
-  DDLState *pDVar9;
-  char *pcVar10;
-  int iVar11;
-  AttachmentSetup *pAVar12;
-  char (*pacVar13) [1024];
-  uchar *puVar14;
-  WeaponCustomizationSet *pWVar15;
-  int iVar16;
-  char *pcVar17;
+  scr_string_t stringValue;
+  bool bVar1;
+  uchar uVar2;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  DDLState *pDVar6;
+  char *pcVar7;
+  int index;
+  AttachmentSetup *dest;
+  char (*dest_00) [1024];
+  uchar *puVar8;
+  WeaponCustomizationSet *pWVar9;
+  int index_00;
+  char *dest_01;
   undefined1 auStackY_4f8 [32];
   undefined1 local_4c8 [32];
   undefined1 local_4a8 [32];
@@ -3073,190 +3086,190 @@ void __cdecl PlayercardCache_SetFavoriteLoadout(int param_1,int param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4f8;
-  SVar4 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-  if (SVar4 - STATSGROUP_RANKEDLOADOUTS < 2) {
-    SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar2 = CL_PlayerData_GetDDLBuffer(&local_420,param_1,SVar5,SVar4);
-    if (bVar2) {
+  statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+  if (statsGroup - STATSGROUP_RANKEDLOADOUTS < 2) {
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_420,controllerIndex,statsSource,statsGroup);
+    if (bVar1) {
       local_480._0_8_ = (ulonglong)SUB43(local_480._0_4_,1) << 8;
       local_480._8_4_ = -1;
       auStack_470 = (undefined1  [16])0x0;
-      pDVar9 = DDL_GetRootState((DDLState *)local_270,local_420.def);
-      local_480[0] = pDVar9->isValid;
-      local_480._1_3_ = *(undefined3 *)&pDVar9->field_0x1;
-      local_480._4_4_ = pDVar9->offset;
-      local_480._8_4_ = pDVar9->arrayIndex;
-      local_480._12_4_ = *(undefined4 *)&pDVar9->field_0xc;
-      auStack_470._0_8_ = pDVar9->member;
-      auStack_470._8_8_ = pDVar9->ddlDef;
+      pDVar6 = DDL_GetRootState((DDLState *)local_270,local_420.def);
+      local_480[0] = pDVar6->isValid;
+      local_480._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+      local_480._4_4_ = pDVar6->offset;
+      local_480._8_4_ = pDVar6->arrayIndex;
+      local_480._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+      auStack_470._0_8_ = pDVar6->member;
+      auStack_470._8_8_ = pDVar6->ddlDef;
       local_3f0._16_16_ = (undefined1  [16])0x0;
       local_3f0[0] = false;
       local_3f0._4_4_ = 0;
       local_3f0._8_4_ = -1;
-      uVar6 = SL_GetRawHash(scr_const.customizationFavorites);
-      DDL_MoveToNameByHash((DDLState *)local_480,(DDLState *)local_3f0,uVar6,(char *)0x0);
+      uVar3 = SL_GetRawHash(scr_const.customizationFavorites);
+      DDL_MoveToNameByHash((DDLState *)local_480,(DDLState *)local_3f0,uVar3,(char *)0x0);
       local_3d0._16_16_ = (undefined1  [16])0x0;
       local_3d0[0] = false;
       local_3d0._4_4_ = 0;
       local_3d0._8_4_ = -1;
-      uVar6 = SL_GetRawHash(scr_const.favoriteLoadoutIndex);
-      DDL_MoveToNameByHash((DDLState *)local_3f0,(DDLState *)local_3d0,uVar6,(char *)0x0);
-      DDL_SetInt((DDLState *)local_3d0,&local_420,param_2);
+      uVar3 = SL_GetRawHash(scr_const.favoriteLoadoutIndex);
+      DDL_MoveToNameByHash((DDLState *)local_3f0,(DDLState *)local_3d0,uVar3,(char *)0x0);
+      DDL_SetInt((DDLState *)local_3d0,&local_420,loadoutIndex);
       local_3b0._16_16_ = (undefined1  [16])0x0;
       local_3b0[0] = false;
       local_3b0._4_4_ = 0;
       local_3b0._8_4_ = -1;
-      uVar6 = SL_GetRawHash(scr_const.squadMembers);
-      DDL_MoveToNameByHash((DDLState *)local_480,(DDLState *)local_3b0,uVar6,(char *)0x0);
+      uVar3 = SL_GetRawHash(scr_const.squadMembers);
+      DDL_MoveToNameByHash((DDLState *)local_480,(DDLState *)local_3b0,uVar3,(char *)0x0);
       local_390._16_16_ = (undefined1  [16])0x0;
       local_390[0] = false;
       local_390._4_4_ = 0;
       local_390._8_4_ = -1;
-      uVar6 = SL_GetRawHash(scr_const.loadouts);
-      DDL_MoveToNameByHash((DDLState *)local_3b0,(DDLState *)local_390,uVar6,(char *)0x0);
+      uVar3 = SL_GetRawHash(scr_const.loadouts);
+      DDL_MoveToNameByHash((DDLState *)local_3b0,(DDLState *)local_390,uVar3,(char *)0x0);
       local_370[0] = false;
       local_370._4_4_ = 0;
       local_370._8_4_ = -1;
       local_370._16_16_ = (undefined1  [16])0x0;
-      bVar2 = DDL_MoveToIndex((DDLState *)local_390,(DDLState *)local_370,param_2);
-      if (bVar2) {
+      bVar1 = DDL_MoveToIndex((DDLState *)local_390,(DDLState *)local_370,loadoutIndex);
+      if (bVar1) {
         local_350._16_16_ = (undefined1  [16])0x0;
         local_350[0] = false;
         local_350._4_4_ = 0;
         local_350._8_4_ = -1;
-        uVar6 = SL_GetRawHash(scr_const.weaponSetups);
-        DDL_MoveToNameByHash((DDLState *)local_370,(DDLState *)local_350,uVar6,(char *)0x0);
-        pWVar15 = g_CachedPlayerProfileForEdit.weaponCustomizationPrivate;
-        if (SVar4 != STATSGROUP_PRIVATELOADOUTS) {
-          pWVar15 = g_CachedPlayerProfileForEdit.weaponCustomizationPublic;
+        uVar3 = SL_GetRawHash(scr_const.weaponSetups);
+        DDL_MoveToNameByHash((DDLState *)local_370,(DDLState *)local_350,uVar3,(char *)0x0);
+        pWVar9 = g_CachedPlayerProfileForEdit.weaponCustomizationPrivate;
+        if (statsGroup != STATSGROUP_PRIVATELOADOUTS) {
+          pWVar9 = g_CachedPlayerProfileForEdit.weaponCustomizationPublic;
         }
         StringTable_GetAsset("loot/weapon_ids.csv",&local_488);
-        iVar16 = 0;
-        pcVar17 = pWVar15->cosmeticAttachment;
+        index_00 = 0;
+        dest_01 = pWVar9->cosmeticAttachment;
         do {
           local_4a8[0] = false;
           local_4a8._4_4_ = 0;
           local_4a8._8_4_ = -1;
           local_4a8._16_16_ = (undefined1  [16])0x0;
-          DDL_MoveToIndex((DDLState *)local_350,(DDLState *)local_4a8,iVar16);
+          DDL_MoveToIndex((DDLState *)local_350,(DDLState *)local_4a8,index_00);
           local_330._16_16_ = (undefined1  [16])0x0;
           local_330[0] = false;
           local_330._4_4_ = 0;
           local_330._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.weapon);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_330,uVar6,(char *)0x0);
-          pcVar10 = DDL_GetEnum((DDLState *)local_330,&local_420);
+          uVar3 = SL_GetRawHash(scr_const.weapon);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_330,uVar3,(char *)0x0);
+          pcVar7 = DDL_GetEnum((DDLState *)local_330,&local_420);
           local_310._16_16_ = (undefined1  [16])0x0;
           local_310[0] = false;
           local_310._4_4_ = 0;
           local_310._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.variantID);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_310,uVar6,(char *)0x0);
+          uVar3 = SL_GetRawHash(scr_const.variantID);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_310,uVar3,(char *)0x0);
           DDL_GetInt((DDLState *)local_310,&local_420);
           memset(local_248,0,0x100);
-          I_strcat(local_248,0x100,pcVar10);
+          I_strcat(local_248,0x100,pcVar7);
           I_strcat(local_248,0x100,"_variant_");
           memset(local_148,0,0x100);
           Com_sprintf(local_148,0x100,"%i");
           I_strcat(local_248,0x100,local_148);
-          pcVar10 = StringTable_Lookup(local_488,6,local_248,0);
+          pcVar7 = StringTable_Lookup(local_488,6,local_248,0);
           local_270._16_16_ = (undefined1  [16])0x0;
           local_270[0] = false;
           local_270._4_4_ = 0;
           local_270._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.lootItemID);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_270,uVar6,(char *)0x0);
-          iVar7 = atoi(pcVar10);
-          sVar1 = scr_const.camo;
+          uVar3 = SL_GetRawHash(scr_const.lootItemID);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_270,uVar3,(char *)0x0);
+          iVar4 = atoi(pcVar7);
+          stringValue = scr_const.camo;
           local_2f0._16_16_ = (undefined1  [16])0x0;
-          pWVar15->weapon = iVar7;
+          pWVar9->weapon = iVar4;
           local_2f0[0] = false;
           local_2f0._4_4_ = 0;
           local_2f0._8_4_ = -1;
-          uVar6 = SL_GetRawHash(sVar1);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_2f0,uVar6,(char *)0x0);
-          pcVar10 = DDL_GetEnum((DDLState *)local_2f0,&local_420);
-          Core_strcpy(pcVar17 + -0x2805,0x400,pcVar10);
+          uVar3 = SL_GetRawHash(stringValue);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_2f0,uVar3,(char *)0x0);
+          pcVar7 = DDL_GetEnum((DDLState *)local_2f0,&local_420);
+          Core_strcpy(dest_01 + -0x2805,0x400,pcVar7);
           local_2d0._16_16_ = (undefined1  [16])0x0;
           local_2d0[0] = false;
           local_2d0._4_4_ = 0;
           local_2d0._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.cosmeticAttachment);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_2d0,uVar6,(char *)0x0);
-          pcVar10 = DDL_GetEnum((DDLState *)local_2d0,&local_420);
-          Core_strcpy(pcVar17,0x400,pcVar10);
+          uVar3 = SL_GetRawHash(scr_const.cosmeticAttachment);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_2d0,uVar3,(char *)0x0);
+          pcVar7 = DDL_GetEnum((DDLState *)local_2d0,&local_420);
+          Core_strcpy(dest_01,0x400,pcVar7);
           local_460._16_16_ = (undefined1  [16])0x0;
           local_460[0] = false;
           local_460._4_4_ = 0;
           local_460._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.sticker);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_460,uVar6,(char *)0x0);
-          iVar8 = DDL_StateGetArraySize((DDLState *)local_460);
-          iVar11 = 0;
-          iVar7 = 4;
-          if (iVar8 < 4) {
-            iVar7 = iVar8;
+          uVar3 = SL_GetRawHash(scr_const.sticker);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_460,uVar3,(char *)0x0);
+          iVar5 = DDL_StateGetArraySize((DDLState *)local_460);
+          index = 0;
+          iVar4 = 4;
+          if (iVar5 < 4) {
+            iVar4 = iVar5;
           }
-          if (0 < iVar7) {
-            pacVar13 = (char (*) [1024])(pcVar17 + -0x1000);
+          if (0 < iVar4) {
+            dest_00 = (char (*) [1024])(dest_01 + -0x1000);
             do {
               local_4c8[0] = false;
               local_4c8._4_4_ = 0;
               local_4c8._8_4_ = -1;
               local_4c8._16_16_ = (undefined1  [16])0x0;
-              DDL_MoveToIndex((DDLState *)local_460,(DDLState *)local_4c8,iVar11);
-              pcVar10 = DDL_GetEnum((DDLState *)local_4c8,&local_420);
-              Core_strcpy(*pacVar13,0x400,pcVar10);
-              iVar11 = iVar11 + 1;
-              pacVar13 = pacVar13 + 1;
-            } while (iVar11 < iVar7);
+              DDL_MoveToIndex((DDLState *)local_460,(DDLState *)local_4c8,index);
+              pcVar7 = DDL_GetEnum((DDLState *)local_4c8,&local_420);
+              Core_strcpy(*dest_00,0x400,pcVar7);
+              index = index + 1;
+              dest_00 = dest_00 + 1;
+            } while (index < iVar4);
           }
           local_440._16_16_ = (undefined1  [16])0x0;
           local_440[0] = false;
           local_440._4_4_ = 0;
           local_440._8_4_ = -1;
-          uVar6 = SL_GetRawHash(scr_const.attachmentSetup);
-          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_440,uVar6,(char *)0x0);
-          iVar8 = DDL_StateGetArraySize((DDLState *)local_440);
-          iVar7 = 5;
-          if (iVar8 < 5) {
-            iVar7 = iVar8;
+          uVar3 = SL_GetRawHash(scr_const.attachmentSetup);
+          DDL_MoveToNameByHash((DDLState *)local_4a8,(DDLState *)local_440,uVar3,(char *)0x0);
+          iVar5 = DDL_StateGetArraySize((DDLState *)local_440);
+          iVar4 = 5;
+          if (iVar5 < 5) {
+            iVar4 = iVar5;
           }
-          iVar8 = 0;
-          if (0 < iVar7) {
-            puVar14 = &pWVar15->attachmentSetup[0].variantID;
-            pAVar12 = (AttachmentSetup *)(pcVar17 + -0x2405);
+          iVar5 = 0;
+          if (0 < iVar4) {
+            puVar8 = &pWVar9->attachmentSetup[0].variantID;
+            dest = (AttachmentSetup *)(dest_01 + -0x2405);
             do {
               local_4c8[0] = false;
               local_4c8._4_4_ = 0;
               local_4c8._8_4_ = -1;
               local_4c8._16_16_ = (undefined1  [16])0x0;
-              DDL_MoveToIndex((DDLState *)local_440,(DDLState *)local_4c8,iVar8);
+              DDL_MoveToIndex((DDLState *)local_440,(DDLState *)local_4c8,iVar5);
               local_2b0._16_16_ = (undefined1  [16])0x0;
               local_2b0[0] = false;
               local_2b0._4_4_ = 0;
               local_2b0._8_4_ = -1;
-              uVar6 = SL_GetRawHash(scr_const.attachment);
-              DDL_MoveToNameByHash((DDLState *)local_4c8,(DDLState *)local_2b0,uVar6,(char *)0x0);
-              pcVar10 = DDL_GetEnum((DDLState *)local_2b0,&local_420);
-              Core_strcpy(pAVar12->attachment,0x400,pcVar10);
+              uVar3 = SL_GetRawHash(scr_const.attachment);
+              DDL_MoveToNameByHash((DDLState *)local_4c8,(DDLState *)local_2b0,uVar3,(char *)0x0);
+              pcVar7 = DDL_GetEnum((DDLState *)local_2b0,&local_420);
+              Core_strcpy(dest->attachment,0x400,pcVar7);
               local_290._16_16_ = (undefined1  [16])0x0;
               local_290[0] = false;
               local_290._4_4_ = 0;
               local_290._8_4_ = -1;
-              uVar6 = SL_GetRawHash(scr_const.variantID);
-              DDL_MoveToNameByHash((DDLState *)local_4c8,(DDLState *)local_290,uVar6,(char *)0x0);
-              uVar3 = DDL_GetByte((DDLState *)local_290,&local_420);
-              iVar8 = iVar8 + 1;
-              *puVar14 = uVar3;
-              pAVar12 = pAVar12 + 1;
-              puVar14 = puVar14 + 0x401;
-            } while (iVar8 < iVar7);
+              uVar3 = SL_GetRawHash(scr_const.variantID);
+              DDL_MoveToNameByHash((DDLState *)local_4c8,(DDLState *)local_290,uVar3,(char *)0x0);
+              uVar2 = DDL_GetByte((DDLState *)local_290,&local_420);
+              iVar5 = iVar5 + 1;
+              *puVar8 = uVar2;
+              dest = dest + 1;
+              puVar8 = puVar8 + 0x401;
+            } while (iVar5 < iVar4);
           }
-          iVar16 = iVar16 + 1;
-          pcVar17 = pcVar17 + 0x2c0c;
-          pWVar15 = pWVar15 + 1;
-        } while (iVar16 < 2);
+          index_00 = index_00 + 1;
+          dest_01 = dest_01 + 0x2c0c;
+          pWVar9 = pWVar9 + 1;
+        } while (index_00 < 2);
       }
       else {
         Com_PrintError(0x19,"Unable to set favorite loadout to %d.\n");
@@ -3287,39 +3300,39 @@ void __cdecl PlayercardCache_SetFavoriteLoadout(int param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayercardCache_UpdateFromStats(int param_1)
+void __cdecl PlayercardCache_UpdateFromStats(int controllerIndex)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int loadoutIndex;
+  char *pcVar1;
   undefined1 auStack_58 [32];
   char local_38 [40];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  g_CachedPlayerProfileForEdit.rank_mp = CL_PlayerData_GetRankMP(param_1);
-  g_CachedPlayerProfileForEdit.prestige_mp = CL_PlayerData_GetPrestigeMP(param_1);
-  g_CachedPlayerProfileForEdit.rank_alien = CL_PlayerData_GetRankAlien(param_1);
-  g_CachedPlayerProfileForEdit.prestige_alien = CL_PlayerData_GetPrestigeAlien(param_1);
+  g_CachedPlayerProfileForEdit.rank_mp = CL_PlayerData_GetRankMP(controllerIndex);
+  g_CachedPlayerProfileForEdit.prestige_mp = CL_PlayerData_GetPrestigeMP(controllerIndex);
+  g_CachedPlayerProfileForEdit.rank_alien = CL_PlayerData_GetRankAlien(controllerIndex);
+  g_CachedPlayerProfileForEdit.prestige_alien = CL_PlayerData_GetPrestigeAlien(controllerIndex);
   g_CachedPlayerProfileForEdit.customization_background[0] =
-       CL_PlayerData_GetCustomizationBackground(param_1);
-  g_CachedPlayerProfileForEdit.customization_patch[0] = CL_PlayerData_GetCustomizationPatch(param_1)
-  ;
-  iVar1 = CL_PlayerData_GetFavoriteLoadoutIndex(param_1);
-  PlayercardCache_SetFavoriteLoadout(param_1,iVar1);
-  pcVar2 = Live_GetLocalClientName(param_1);
-  Core_strcpy(local_38,0x24,pcVar2);
+       CL_PlayerData_GetCustomizationBackground(controllerIndex);
+  g_CachedPlayerProfileForEdit.customization_patch[0] =
+       CL_PlayerData_GetCustomizationPatch(controllerIndex);
+  loadoutIndex = CL_PlayerData_GetFavoriteLoadoutIndex(controllerIndex);
+  PlayercardCache_SetFavoriteLoadout(controllerIndex,loadoutIndex);
+  pcVar1 = Live_GetLocalClientName(controllerIndex);
+  Core_strcpy(local_38,0x24,pcVar1);
   strncpy(g_CachedPlayerProfileForEdit.name,local_38,0x24);
-  pcVar2 = CL_PlayerData_GetClanTag(param_1);
-  strncpy(g_CachedPlayerProfileForEdit.clanAbbrev,pcVar2,6);
+  pcVar1 = CL_PlayerData_GetClanTag(controllerIndex);
+  strncpy(g_CachedPlayerProfileForEdit.clanAbbrev,pcVar1,6);
   g_CachedPlayerProfileForEdit.clanAbbrev[5] = '\0';
-  g_CachedPlayerProfileForEdit.clanTagType = CL_PlayerData_GetClanTagType(param_1);
+  g_CachedPlayerProfileForEdit.clanTagType = CL_PlayerData_GetClanTagType(controllerIndex);
   CL_PlayerData_GetCustomizationForMPPrivate
-            (param_1,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPrivate,
+            (controllerIndex,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPrivate,
              &g_CachedPlayerProfileForEdit.customizationSets[0].customizationMPPrivate,
              &g_CachedPlayerProfileForEdit.customizationSets[1].customizationMPPrivate);
   CL_PlayerData_GetCustomizationForMPPublic
-            (param_1,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPublic,
+            (controllerIndex,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPublic,
              &g_CachedPlayerProfileForEdit.customizationSets[0].customizationMPPublic,
              &g_CachedPlayerProfileForEdit.customizationSets[1].customizationMPPublic);
   return;
@@ -3328,20 +3341,20 @@ void __cdecl PlayercardCache_UpdateFromStats(int param_1)
 
 // 1427775E0  PlayercardCache_RequestUpload  (social/playercard_cache.cpp:2108)
 
-void __cdecl PlayercardCache_RequestUpload(int param_1)
+void __cdecl PlayercardCache_RequestUpload(int controllerIndex)
 
 {
-  s_needUpload[param_1] = true;
+  s_needUpload[controllerIndex] = true;
   return;
 }
 
 
 // 142777300  PlayercardCache_IsUploadRequested  (social/playercard_cache.cpp:2114)
 
-bool __cdecl PlayercardCache_IsUploadRequested(int param_1)
+bool __cdecl PlayercardCache_IsUploadRequested(int controllerIndex)
 
 {
-  return s_needUpload[param_1];
+  return s_needUpload[controllerIndex];
 }
 
 
@@ -3355,7 +3368,7 @@ bool __cdecl PlayercardCache_IsUploadRequested(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PlayercardCache_Upload(int param_1)
+bool __cdecl PlayercardCache_Upload(int controllerIndex)
 
 {
   undefined8 uVar1;
@@ -3368,11 +3381,11 @@ bool __cdecl PlayercardCache_Upload(int param_1)
   uint uVar8;
   int iVar9;
   char *pcVar10;
-  XUID XVar11;
-  uchar *puVar12;
-  uchar uVar13;
-  uchar *puVar14;
-  longlong lVar15;
+  XUID xuid;
+  uchar *puVar11;
+  uchar uVar12;
+  uchar *puVar13;
+  longlong lVar14;
   undefined1 auStack_78 [32];
   XUID local_58;
   undefined1 local_50 [8];
@@ -3381,39 +3394,40 @@ bool __cdecl PlayercardCache_Upload(int param_1)
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
   XUID::XUID(&local_58);
-  bVar6 = Live_IsUserSignedInToLive(param_1);
+  bVar6 = Live_IsUserSignedInToLive(controllerIndex);
   if (((bVar6) && (bVar6 = Com_GameMode_SupportsFeature(PLAYER_CARD_CACHE_UPLOAD), bVar6)) &&
-     (g_DWPlayercardCacheUploadTaskStage[param_1] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE)) {
-    g_CachedPlayerProfileForEdit.rank_mp = CL_PlayerData_GetRankMP(param_1);
-    g_CachedPlayerProfileForEdit.prestige_mp = CL_PlayerData_GetPrestigeMP(param_1);
-    g_CachedPlayerProfileForEdit.rank_alien = CL_PlayerData_GetRankAlien(param_1);
-    g_CachedPlayerProfileForEdit.prestige_alien = CL_PlayerData_GetPrestigeAlien(param_1);
+     (g_DWPlayercardCacheUploadTaskStage[controllerIndex] == PLAYERCARD_CACHE_TASK_STAGE_ALL_DONE))
+  {
+    g_CachedPlayerProfileForEdit.rank_mp = CL_PlayerData_GetRankMP(controllerIndex);
+    g_CachedPlayerProfileForEdit.prestige_mp = CL_PlayerData_GetPrestigeMP(controllerIndex);
+    g_CachedPlayerProfileForEdit.rank_alien = CL_PlayerData_GetRankAlien(controllerIndex);
+    g_CachedPlayerProfileForEdit.prestige_alien = CL_PlayerData_GetPrestigeAlien(controllerIndex);
     g_CachedPlayerProfileForEdit.customization_background[0] =
-         CL_PlayerData_GetCustomizationBackground(param_1);
+         CL_PlayerData_GetCustomizationBackground(controllerIndex);
     g_CachedPlayerProfileForEdit.customization_patch[0] =
-         CL_PlayerData_GetCustomizationPatch(param_1);
-    iVar7 = CL_PlayerData_GetFavoriteLoadoutIndex(param_1);
-    PlayercardCache_SetFavoriteLoadout(param_1,iVar7);
-    pcVar10 = Live_GetLocalClientName(param_1);
+         CL_PlayerData_GetCustomizationPatch(controllerIndex);
+    iVar7 = CL_PlayerData_GetFavoriteLoadoutIndex(controllerIndex);
+    PlayercardCache_SetFavoriteLoadout(controllerIndex,iVar7);
+    pcVar10 = Live_GetLocalClientName(controllerIndex);
     Core_strcpy(local_48,0x24,pcVar10);
     strncpy(g_CachedPlayerProfileForEdit.name,local_48,0x24);
-    pcVar10 = CL_PlayerData_GetClanTag(param_1);
+    pcVar10 = CL_PlayerData_GetClanTag(controllerIndex);
     strncpy(g_CachedPlayerProfileForEdit.clanAbbrev,pcVar10,6);
     g_CachedPlayerProfileForEdit.clanAbbrev[5] = '\0';
-    g_CachedPlayerProfileForEdit.clanTagType = CL_PlayerData_GetClanTagType(param_1);
+    g_CachedPlayerProfileForEdit.clanTagType = CL_PlayerData_GetClanTagType(controllerIndex);
     CL_PlayerData_GetCustomizationForMPPrivate
-              (param_1,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPrivate,
+              (controllerIndex,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPrivate,
                &g_CachedPlayerProfileForEdit.customizationSets[0].customizationMPPrivate,
                &g_CachedPlayerProfileForEdit.customizationSets[1].customizationMPPrivate);
     CL_PlayerData_GetCustomizationForMPPublic
-              (param_1,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPublic,
+              (controllerIndex,&g_CachedPlayerProfileForEdit.selectedOperatorIndexPublic,
                &g_CachedPlayerProfileForEdit.customizationSets[0].customizationMPPublic,
                &g_CachedPlayerProfileForEdit.customizationSets[1].customizationMPPublic);
-    puVar12 = g_PlayerProfileCacheStore[param_1].publicProfile.m_memberplayer_profile + 1;
-    uVar8 = PlayercardCache_CompressToBuffer(&g_CachedPlayerProfileForEdit,puVar12,0xff);
-    g_PlayerProfileCacheStore[param_1].publicProfile.m_dataSize = uVar8 + 1;
-    XVar11 = Live_GetXuid((int)local_50);
-    XUID::operator=(&local_58,(XUID *)XVar11.m_id);
+    puVar11 = g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_memberplayer_profile + 1;
+    uVar8 = PlayercardCache_CompressToBuffer(&g_CachedPlayerProfileForEdit,puVar11,0xff);
+    g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_dataSize = uVar8 + 1;
+    xuid = Live_GetXuid((int)local_50);
+    XUID::operator=(&local_58,(XUID *)xuid.m_id);
     iVar7 = FindPlayercard(local_58);
     if (iVar7 < 0) {
       Com_Printf(0x19,"Could not upload player card because we haven\'t fetched it yet.\n");
@@ -3421,51 +3435,51 @@ bool __cdecl PlayercardCache_Upload(int param_1)
     }
     else {
       if ((s_cached_playercards[iVar7].has_data == false) ||
-         (iVar9 = memcmp(s_cached_playercards[iVar7].profile + 1,puVar12,0xff), iVar9 != 0)) {
-        puVar12 = g_PlayerProfileCacheStore[param_1].publicProfile.m_memberplayer_profile;
-        uVar13 = g_PlayerProfileCacheStore[param_1].publicProfile.m_memberplayer_profile[0] + '\x01'
-        ;
-        if (uVar13 == '\0') {
-          uVar13 = '\x01';
+         (iVar9 = memcmp(s_cached_playercards[iVar7].profile + 1,puVar11,0xff), iVar9 != 0)) {
+        puVar11 = g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_memberplayer_profile;
+        uVar12 = g_PlayerProfileCacheStore[controllerIndex].publicProfile.m_memberplayer_profile[0]
+                 + '\x01';
+        if (uVar12 == '\0') {
+          uVar12 = '\x01';
         }
-        lVar15 = 2;
-        *puVar12 = uVar13;
-        puVar14 = s_cached_playercards[iVar7].profile;
+        lVar14 = 2;
+        *puVar11 = uVar12;
+        puVar13 = s_cached_playercards[iVar7].profile;
         do {
-          uVar3 = *(undefined8 *)(puVar12 + 8);
-          uVar4 = *(undefined8 *)(puVar12 + 0x10);
-          uVar5 = *(undefined8 *)(puVar12 + 0x18);
-          uVar1 = *(undefined8 *)(puVar12 + 0x70);
-          uVar2 = *(undefined8 *)(puVar12 + 0x78);
-          *(undefined8 *)puVar14 = *(undefined8 *)puVar12;
-          *(undefined8 *)(puVar14 + 8) = uVar3;
-          *(undefined8 *)(puVar14 + 0x10) = uVar4;
-          *(undefined8 *)(puVar14 + 0x18) = uVar5;
-          uVar3 = *(undefined8 *)(puVar12 + 0x28);
-          uVar4 = *(undefined8 *)(puVar12 + 0x30);
-          uVar5 = *(undefined8 *)(puVar12 + 0x38);
-          *(undefined8 *)(puVar14 + 0x20) = *(undefined8 *)(puVar12 + 0x20);
-          *(undefined8 *)(puVar14 + 0x28) = uVar3;
-          *(undefined8 *)(puVar14 + 0x30) = uVar4;
-          *(undefined8 *)(puVar14 + 0x38) = uVar5;
-          uVar3 = *(undefined8 *)(puVar12 + 0x48);
-          uVar4 = *(undefined8 *)(puVar12 + 0x50);
-          uVar5 = *(undefined8 *)(puVar12 + 0x58);
-          *(undefined8 *)(puVar14 + 0x40) = *(undefined8 *)(puVar12 + 0x40);
-          *(undefined8 *)(puVar14 + 0x48) = uVar3;
-          *(undefined8 *)(puVar14 + 0x50) = uVar4;
-          *(undefined8 *)(puVar14 + 0x58) = uVar5;
-          uVar3 = *(undefined8 *)(puVar12 + 0x68);
-          *(undefined8 *)(puVar14 + 0x60) = *(undefined8 *)(puVar12 + 0x60);
-          *(undefined8 *)(puVar14 + 0x68) = uVar3;
-          puVar12 = puVar12 + 0x80;
-          *(undefined8 *)(puVar14 + 0x70) = uVar1;
-          *(undefined8 *)(puVar14 + 0x78) = uVar2;
-          lVar15 = lVar15 + -1;
-          puVar14 = puVar14 + 0x80;
-        } while (lVar15 != 0);
+          uVar3 = *(undefined8 *)(puVar11 + 8);
+          uVar4 = *(undefined8 *)(puVar11 + 0x10);
+          uVar5 = *(undefined8 *)(puVar11 + 0x18);
+          uVar1 = *(undefined8 *)(puVar11 + 0x70);
+          uVar2 = *(undefined8 *)(puVar11 + 0x78);
+          *(undefined8 *)puVar13 = *(undefined8 *)puVar11;
+          *(undefined8 *)(puVar13 + 8) = uVar3;
+          *(undefined8 *)(puVar13 + 0x10) = uVar4;
+          *(undefined8 *)(puVar13 + 0x18) = uVar5;
+          uVar3 = *(undefined8 *)(puVar11 + 0x28);
+          uVar4 = *(undefined8 *)(puVar11 + 0x30);
+          uVar5 = *(undefined8 *)(puVar11 + 0x38);
+          *(undefined8 *)(puVar13 + 0x20) = *(undefined8 *)(puVar11 + 0x20);
+          *(undefined8 *)(puVar13 + 0x28) = uVar3;
+          *(undefined8 *)(puVar13 + 0x30) = uVar4;
+          *(undefined8 *)(puVar13 + 0x38) = uVar5;
+          uVar3 = *(undefined8 *)(puVar11 + 0x48);
+          uVar4 = *(undefined8 *)(puVar11 + 0x50);
+          uVar5 = *(undefined8 *)(puVar11 + 0x58);
+          *(undefined8 *)(puVar13 + 0x40) = *(undefined8 *)(puVar11 + 0x40);
+          *(undefined8 *)(puVar13 + 0x48) = uVar3;
+          *(undefined8 *)(puVar13 + 0x50) = uVar4;
+          *(undefined8 *)(puVar13 + 0x58) = uVar5;
+          uVar3 = *(undefined8 *)(puVar11 + 0x68);
+          *(undefined8 *)(puVar13 + 0x60) = *(undefined8 *)(puVar11 + 0x60);
+          *(undefined8 *)(puVar13 + 0x68) = uVar3;
+          puVar11 = puVar11 + 0x80;
+          *(undefined8 *)(puVar13 + 0x70) = uVar1;
+          *(undefined8 *)(puVar13 + 0x78) = uVar2;
+          lVar14 = lVar14 + -1;
+          puVar13 = puVar13 + 0x80;
+        } while (lVar14 != 0);
         s_cached_playercards[iVar7].has_data = true;
-        g_DWPlayercardCacheUploadTaskStage[param_1] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
+        g_DWPlayercardCacheUploadTaskStage[controllerIndex] = PLAYERCARD_CACHE_TASK_STAGE_WAITING;
       }
       bVar6 = true;
     }
@@ -3484,12 +3498,12 @@ bool __cdecl PlayercardCache_Upload(int param_1)
 void __cdecl PlayercardCache_Upload_Cmd(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t clientNum;
+  int iVar1;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  s_needUpload[iVar2] = true;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  s_needUpload[iVar1] = true;
   return;
 }
 
@@ -3501,34 +3515,34 @@ void __cdecl PlayercardCache_Upload_Cmd(void)
 void __cdecl PlayercardCache_Download_Cmd(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  PlayercardCache_UpdateLocalPlayerCaching(iVar2);
+  clientNum = Cmd_LocalClientNum();
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+  PlayercardCache_UpdateLocalPlayerCaching(controllerIndex);
   return;
 }
 
 
 // 142777320  PlayercardCache_IsUserDownloading  (social/playercard_cache.cpp:2189)
 
-bool __cdecl PlayercardCache_IsUserDownloading(int param_1,ulong64 param_2)
+bool __cdecl PlayercardCache_IsUserDownloading(int controllerIndex,ulong64 userID)
 
 {
   ulong64 *puVar1;
   longlong lVar2;
   
-  if (0 < (longlong)g_PlayerProfileCacheStore[param_1].downloading_count) {
+  if (0 < (longlong)g_PlayerProfileCacheStore[controllerIndex].downloading_count) {
     lVar2 = 0;
-    puVar1 = g_PlayerProfileCacheStore[param_1].downloading_users;
+    puVar1 = g_PlayerProfileCacheStore[controllerIndex].downloading_users;
     do {
-      if (*puVar1 == param_2) {
+      if (*puVar1 == userID) {
         return true;
       }
       lVar2 = lVar2 + 1;
       puVar1 = puVar1 + 1;
-    } while (lVar2 < g_PlayerProfileCacheStore[param_1].downloading_count);
+    } while (lVar2 < g_PlayerProfileCacheStore[controllerIndex].downloading_count);
   }
   return false;
 }
@@ -3563,8 +3577,8 @@ void __cdecl PlayercardCache_UnregisterCommands(void)
 
 bool __cdecl
 PlayercardCache_GetMPPrivateCustomizationData
-          (XUID param_1,char *param_2,bool *param_3,CustomizationModels *param_4,
-          CustomizationModels *param_5)
+          (XUID xuid,char *name,bool *selectedOperatorIndex,CustomizationModels *customizationWest,
+          CustomizationModels *customizationEast)
 
 {
   bool bVar1;
@@ -3575,20 +3589,22 @@ PlayercardCache_GetMPPrivateCustomizationData
   
   uStack_30 = 0x142776111;
   local_38 = __security_cookie ^ (ulonglong)auStackY_b128;
-  if (param_3 != (bool *)0x0) {
-    bVar1 = PlayercardCache_GetPlayercard(param_1,param_2,&local_b0f8);
+  if (selectedOperatorIndex != (bool *)0x0) {
+    bVar1 = PlayercardCache_GetPlayercard(xuid,name,&local_b0f8);
     if (bVar1) {
-      *param_3 = local_b0f8.selectedOperatorIndexPrivate;
-      param_4->headModelIndex =
+      *selectedOperatorIndex = local_b0f8.selectedOperatorIndexPrivate;
+      customizationWest->headModelIndex =
            local_b0f8.customizationSets[0].customizationMPPrivate.headModelIndex;
-      param_4->bodyModelIndex =
+      customizationWest->bodyModelIndex =
            local_b0f8.customizationSets[0].customizationMPPrivate.bodyModelIndex;
-      param_4->executionId = local_b0f8.customizationSets[0].customizationMPPrivate.executionId;
-      param_5->headModelIndex =
+      customizationWest->executionId =
+           local_b0f8.customizationSets[0].customizationMPPrivate.executionId;
+      customizationEast->headModelIndex =
            local_b0f8.customizationSets[1].customizationMPPrivate.headModelIndex;
-      param_5->bodyModelIndex =
+      customizationEast->bodyModelIndex =
            local_b0f8.customizationSets[1].customizationMPPrivate.bodyModelIndex;
-      param_5->executionId = local_b0f8.customizationSets[1].customizationMPPrivate.executionId;
+      customizationEast->executionId =
+           local_b0f8.customizationSets[1].customizationMPPrivate.executionId;
     }
     return bVar1;
   }
@@ -3607,8 +3623,8 @@ PlayercardCache_GetMPPrivateCustomizationData
 
 bool __cdecl
 PlayercardCache_GetMPPublicCustomizationData
-          (XUID param_1,char *param_2,bool *param_3,CustomizationModels *param_4,
-          CustomizationModels *param_5)
+          (XUID xuid,char *name,bool *selectedOperatorIndex,CustomizationModels *customizationWest,
+          CustomizationModels *customizationEast)
 
 {
   bool bVar1;
@@ -3619,20 +3635,22 @@ PlayercardCache_GetMPPublicCustomizationData
   
   uStack_30 = 0x142776231;
   local_38 = __security_cookie ^ (ulonglong)auStackY_b128;
-  if (param_3 != (bool *)0x0) {
-    bVar1 = PlayercardCache_GetPlayercard(param_1,param_2,&local_b0f8);
+  if (selectedOperatorIndex != (bool *)0x0) {
+    bVar1 = PlayercardCache_GetPlayercard(xuid,name,&local_b0f8);
     if (bVar1) {
-      *param_3 = local_b0f8.selectedOperatorIndexPublic;
-      param_4->headModelIndex = local_b0f8.customizationSets[0].customizationMPPublic.headModelIndex
-      ;
-      param_4->bodyModelIndex = local_b0f8.customizationSets[0].customizationMPPublic.bodyModelIndex
-      ;
-      param_4->executionId = local_b0f8.customizationSets[0].customizationMPPublic.executionId;
-      param_5->headModelIndex = local_b0f8.customizationSets[1].customizationMPPublic.headModelIndex
-      ;
-      param_5->bodyModelIndex = local_b0f8.customizationSets[1].customizationMPPublic.bodyModelIndex
-      ;
-      param_5->executionId = local_b0f8.customizationSets[1].customizationMPPublic.executionId;
+      *selectedOperatorIndex = local_b0f8.selectedOperatorIndexPublic;
+      customizationWest->headModelIndex =
+           local_b0f8.customizationSets[0].customizationMPPublic.headModelIndex;
+      customizationWest->bodyModelIndex =
+           local_b0f8.customizationSets[0].customizationMPPublic.bodyModelIndex;
+      customizationWest->executionId =
+           local_b0f8.customizationSets[0].customizationMPPublic.executionId;
+      customizationEast->headModelIndex =
+           local_b0f8.customizationSets[1].customizationMPPublic.headModelIndex;
+      customizationEast->bodyModelIndex =
+           local_b0f8.customizationSets[1].customizationMPPublic.bodyModelIndex;
+      customizationEast->executionId =
+           local_b0f8.customizationSets[1].customizationMPPublic.executionId;
     }
     return bVar1;
   }
@@ -3648,34 +3666,36 @@ PlayercardCache_GetMPPublicCustomizationData
 
 bool __cdecl
 PlayercardCache_GetMPActiveCustomizationData
-          (XUID param_1,char *param_2,bool *param_3,CustomizationModels *param_4,
-          CustomizationModels *param_5)
+          (XUID xuid,char *name,bool *selectedOperatorIndex,CustomizationModels *customizationWest,
+          CustomizationModels *customizationEast)
 
 {
   bool bVar1;
   StatsGroup SVar2;
   
   SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x93a,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_4 == (CustomizationModels *)0x0) {
+  if (customizationWest == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x93b,
                        ASSERT_TYPE_ASSERT,"(customizationWest)","%s");
   }
-  if (param_5 == (CustomizationModels *)0x0) {
+  if (customizationEast == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\playercard_cache.cpp",0x93c,
                        ASSERT_TYPE_ASSERT,"(customizationEast)","%s");
   }
   if (SVar2 == STATSGROUP_RANKEDLOADOUTS) {
-    bVar1 = PlayercardCache_GetMPPublicCustomizationData(param_1,param_2,param_3,param_4,param_5);
+    bVar1 = PlayercardCache_GetMPPublicCustomizationData
+                      (xuid,name,selectedOperatorIndex,customizationWest,customizationEast);
   }
   else if (SVar2 == STATSGROUP_PRIVATELOADOUTS) {
-    bVar1 = PlayercardCache_GetMPPrivateCustomizationData(param_1,param_2,param_3,param_4,param_5);
+    bVar1 = PlayercardCache_GetMPPrivateCustomizationData
+                      (xuid,name,selectedOperatorIndex,customizationWest,customizationEast);
   }
   else {
     bVar1 = false;
@@ -3709,11 +3729,11 @@ PublicProfileInfo * __thiscall PublicProfileInfo::PublicProfileInfo(PublicProfil
 
 // 14277BC00  serialize  (social/playercard_cache.cpp:2387)
 
-bool __thiscall PublicProfileInfo::serialize(PublicProfileInfo *this,bdByteBuffer *param_1)
+bool __thiscall PublicProfileInfo::serialize(PublicProfileInfo *this,bdByteBuffer *buffer)
 
 {
-  bdProfileInfo::serialize((bdProfileInfo *)this,param_1);
-  bdByteBuffer::writeBlob(param_1,&this->field_0x1c,*(uint *)&this->field_0x18);
+  bdProfileInfo::serialize((bdProfileInfo *)this,buffer);
+  bdByteBuffer::writeBlob(buffer,&this->field_0x1c,*(uint *)&this->field_0x18);
   return true;
 }
 
@@ -3721,75 +3741,75 @@ bool __thiscall PublicProfileInfo::serialize(PublicProfileInfo *this,bdByteBuffe
 // 14277BAC0  deserialize  (social/playercard_cache.cpp:2394)
 
 bool __thiscall
-PublicProfileInfo::deserialize(PublicProfileInfo *this,bdReference<bdByteBuffer> param_1)
+PublicProfileInfo::deserialize(PublicProfileInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
-  uint *puVar1;
-  int *piVar2;
-  int iVar3;
-  longlong lVar4;
-  undefined8 *puVar5;
-  bool bVar6;
+  uint *length;
+  int *piVar1;
+  int iVar2;
+  longlong lVar3;
+  undefined8 *puVar4;
+  bool bVar5;
   undefined8 in_R9;
   longlong local_res8;
   bdByteBuffer *local_res10;
-  undefined8 uVar7;
+  undefined8 uVar6;
   
-  uVar7 = 0xfffffffffffffffe;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  uVar6 = 0xfffffffffffffffe;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
-  bVar6 = bdProfileInfo::deserialize((bdProfileInfo *)this,(bdByteBuffer *)&local_res8);
-  puVar1 = &this->m_dataSize;
-  *puVar1 = 0x100;
-  if (bVar6) {
-    bVar6 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_memberplayer_profile,
-                       puVar1);
-    if (bVar6) {
-      bVar6 = true;
+  local_res10 = buffer.m_ptr;
+  bVar5 = bdProfileInfo::deserialize((bdProfileInfo *)this,(bdByteBuffer *)&local_res8);
+  length = &this->m_dataSize;
+  *length = 0x100;
+  if (bVar5) {
+    bVar5 = bdByteBuffer::readBlob
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_memberplayer_profile,length
+                      );
+    if (bVar5) {
+      bVar5 = true;
       goto LAB_14277bb2d;
     }
   }
-  bVar6 = false;
+  bVar5 = false;
 LAB_14277bb2d:
-  lVar4 = (param_1.m_ptr)->_padding_;
-  if (0x100 < *puVar1) {
-    if (lVar4 != 0) {
+  lVar3 = (buffer.m_ptr)->_padding_;
+  if (0x100 < *length) {
+    if (lVar3 != 0) {
       LOCK();
-      piVar2 = (int *)(lVar4 + 8);
-      iVar3 = *piVar2;
-      *piVar2 = *piVar2 + -1;
+      piVar1 = (int *)(lVar3 + 8);
+      iVar2 = *piVar1;
+      *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if (iVar3 == 1) {
-        puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
-        if (puVar5 != (undefined8 *)0x0) {
-          (**(code **)*puVar5)(puVar5,1);
+      if (iVar2 == 1) {
+        puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
+        if (puVar4 != (undefined8 *)0x0) {
+          (**(code **)*puVar4)(puVar4,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (buffer.m_ptr)->_padding_ = 0;
       }
     }
     return false;
   }
-  if (lVar4 != 0) {
+  if (lVar3 != 0) {
     LOCK();
-    piVar2 = (int *)(lVar4 + 8);
-    iVar3 = *piVar2;
-    *piVar2 = *piVar2 + -1;
+    piVar1 = (int *)(lVar3 + 8);
+    iVar2 = *piVar1;
+    *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar5 != (undefined8 *)0x0) {
-        (**(code **)*puVar5)(puVar5,1,(undefined8 *)*puVar5,in_R9,uVar7);
+    if (iVar2 == 1) {
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
+      if (puVar4 != (undefined8 *)0x0) {
+        (**(code **)*puVar4)(puVar4,1,(undefined8 *)*puVar4,in_R9,uVar6);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar6;
+  return bVar5;
 }
 
 

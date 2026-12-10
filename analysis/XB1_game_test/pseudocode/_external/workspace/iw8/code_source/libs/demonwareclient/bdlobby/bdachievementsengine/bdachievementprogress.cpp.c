@@ -35,13 +35,12 @@ bdStructFixedSizeString<32>::bdStructFixedSizeString<32>(bdStructFixedSizeString
 // 1435B6100  bdStructFixedSizeString<32>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:17)
 
 bdStructFixedSizeString<32> * __thiscall
-bdStructFixedSizeString<32>::bdStructFixedSizeString<32>
-          (bdStructFixedSizeString<32> *this,char *param_1)
+bdStructFixedSizeString<32>::bdStructFixedSizeString<32>(bdStructFixedSizeString<32> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x21);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x21);
   if (0x20 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -107,7 +106,8 @@ bdAchievementProgress::bdAchievementProgress(bdAchievementProgress *this)
 
 bdAchievementProgress * __thiscall
 bdAchievementProgress::bdAchievementProgress
-          (bdAchievementProgress *this,char *param_1,ulong64 param_2,ulong64 param_3)
+          (bdAchievementProgress *this,char *targetName,ulong64 currentProgress,
+          ulong64 targetProgress)
 
 {
   ulong64 uVar1;
@@ -123,7 +123,7 @@ bdAchievementProgress::bdAchievementProgress
   *(undefined ***)
    ((this->m_targetName).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  uVar1 = bdStrlcpy((this->m_targetName).m_buffer,param_1,0x21);
+  uVar1 = bdStrlcpy((this->m_targetName).m_buffer,targetName,0x21);
   if (0x20 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -134,8 +134,8 @@ bdAchievementProgress::bdAchievementProgress
                  ,"bdStructFixedSizeString<32>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  this->m_currentProgress = param_2;
-  this->m_targetProgress = param_3;
+  this->m_currentProgress = currentProgress;
+  this->m_targetProgress = targetProgress;
   return this;
 }
 
@@ -143,14 +143,14 @@ bdAchievementProgress::bdAchievementProgress
 // 1435B6540  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementprogress.cpp:28)
 
 bool __thiscall
-bdAchievementProgress::operator==(bdAchievementProgress *this,bdAchievementProgress *param_1)
+bdAchievementProgress::operator==(bdAchievementProgress *this,bdAchievementProgress *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_targetName).m_buffer,(param_1->m_targetName).m_buffer,0x20);
-  if (((iVar1 == 0) && (this->m_currentProgress == param_1->m_currentProgress)) &&
-     (this->m_targetProgress == param_1->m_targetProgress)) {
+  iVar1 = strncmp((this->m_targetName).m_buffer,(rhs->m_targetName).m_buffer,0x20);
+  if (((iVar1 == 0) && (this->m_currentProgress == rhs->m_currentProgress)) &&
+     (this->m_targetProgress == rhs->m_targetProgress)) {
     return true;
   }
   return false;
@@ -160,14 +160,14 @@ bdAchievementProgress::operator==(bdAchievementProgress *this,bdAchievementProgr
 // 1435B65B0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementprogress.cpp:36)
 
 bool __thiscall
-bdAchievementProgress::operator!=(bdAchievementProgress *this,bdAchievementProgress *param_1)
+bdAchievementProgress::operator!=(bdAchievementProgress *this,bdAchievementProgress *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_targetName).m_buffer,(param_1->m_targetName).m_buffer,0x20);
-  if (((iVar1 == 0) && (this->m_currentProgress == param_1->m_currentProgress)) &&
-     (this->m_targetProgress == param_1->m_targetProgress)) {
+  iVar1 = strncmp((this->m_targetName).m_buffer,(rhs->m_targetName).m_buffer,0x20);
+  if (((iVar1 == 0) && (this->m_currentProgress == rhs->m_currentProgress)) &&
+     (this->m_targetProgress == rhs->m_targetProgress)) {
     return false;
   }
   return true;
@@ -195,10 +195,11 @@ ulong64 __thiscall bdAchievementProgress::getAchievementCurrentProgress(bdAchiev
 // 1435B6820  setAchievementCurrentProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementprogress.cpp:51)
 
 void __thiscall
-bdAchievementProgress::setAchievementCurrentProgress(bdAchievementProgress *this,ulong64 param_1)
+bdAchievementProgress::setAchievementCurrentProgress
+          (bdAchievementProgress *this,ulong64 newProgress)
 
 {
-  this->m_currentProgress = param_1;
+  this->m_currentProgress = newProgress;
   return;
 }
 
@@ -215,7 +216,7 @@ ulong64 __thiscall bdAchievementProgress::getAchievementTargetProgress(bdAchieve
 // 1435B67D0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementprogress.cpp:61)
 
 bool __thiscall
-bdAchievementProgress::serialize(bdAchievementProgress *this,bdStructBufferSerializer *param_1)
+bdAchievementProgress::serialize(bdAchievementProgress *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -237,16 +238,17 @@ char * __thiscall bdStructFixedSizeString<32>::getBuffer(bdStructFixedSizeString
 // 1435B66E0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementprogress.cpp:67)
 
 bool __thiscall
-bdAchievementProgress::deserialize(bdAchievementProgress *this,bdStructBufferDeserializer *param_1)
+bdAchievementProgress::deserialize
+          (bdAchievementProgress *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_targetName).m_buffer,0x21);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_targetName).m_buffer,0x21);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_currentProgress);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_currentProgress);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt64(param_1,3,&this->m_targetProgress);
+      bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,3,&this->m_targetProgress);
       if (bVar1) {
         return true;
       }
@@ -288,12 +290,12 @@ ulong64 __thiscall bdStructFixedSizeString<32>::getBufferSize(bdStructFixedSizeS
 
 // 1435B6620  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<32>::copy(bdStructFixedSizeString<32> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<32>::copy(bdStructFixedSizeString<32> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x21);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x21);
   if (0x20 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -312,12 +314,12 @@ void __thiscall bdStructFixedSizeString<32>::copy(bdStructFixedSizeString<32> *t
 
 bool __thiscall
 bdStructBufferDeserializer::readString<32>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<32> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<32> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x21);
+  bVar1 = readString(this,tag,string->m_buffer,0x21);
   return bVar1;
 }
 

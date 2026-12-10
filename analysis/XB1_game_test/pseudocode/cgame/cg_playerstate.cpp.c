@@ -47,8 +47,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_PlayerState_LogViewKick
-          (LocalClientNum_t param_1,int param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,vec3_t *param_8)
+          (LocalClientNum_t localClientNum,int damage,float kickAngle,float pitchRate,float rollRate
+          ,float pitchAngle,float rollAngle,vec3_t *damageDir)
 
 {
   dvar_t *pdVar1;
@@ -65,7 +65,7 @@ CG_PlayerState_LogViewKick
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_debugViewKickLog);
-  if (((pdVar1->current).enabled != false) && (param_1 == LOCAL_CLIENT_0)) {
+  if (((pdVar1->current).enabled != false) && (localClientNum == LOCAL_CLIENT_0)) {
     CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
     Com_sprintf(local_2d8,0x200,
                 "^7Damage taken: ^5%d ^7Kick Angle: ^5%.1f ^7Pitch Angle: ^5%.1f(%.1f%%) ^7Roll Angle: ^5%.1f(%.1f%%) ^7Damage Dir: ^5[%.1f %.1f %.1f] ^7Player Forward: ^5[%.1f %.1f %.1f] ^7Player Right: ^5[%.1f %.1f %.1f]"
@@ -86,7 +86,7 @@ CG_PlayerState_LogViewKick
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl CG_PlayerState_CalcPlayerHealth(LocalClientNum_t param_1,playerState_s *param_2)
+float __cdecl CG_PlayerState_CalcPlayerHealth(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -95,7 +95,7 @@ float __cdecl CG_PlayerState_CalcPlayerHealth(LocalClientNum_t param_1,playerSta
   undefined1 auVar4 [16];
   
   pdVar1 = DVARINT_hud_health_min_fully_healed;
-  if (((param_2->stats[0] != 0) && (param_2->stats[2] != 0)) && (param_2->pm_type != 7)) {
+  if (((ps->stats[0] != 0) && (ps->stats[2] != 0)) && (ps->pm_type != 7)) {
     if (DVARINT_hud_health_min_fully_healed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -105,11 +105,11 @@ float __cdecl CG_PlayerState_CalcPlayerHealth(LocalClientNum_t param_1,playerSta
     auVar4._0_4_ = (float)(pdVar1->current).integer;
     auVar4._4_8_ = SUB128(ZEXT812(0),4);
     auVar4._12_4_ = 0;
-    auVar3._0_4_ = (float)param_2->stats[2];
+    auVar3._0_4_ = (float)ps->stats[2];
     auVar3._4_8_ = SUB128(ZEXT812(0),4);
     auVar3._12_4_ = 0;
     auVar3 = vminss_avx(auVar4,auVar3);
-    fVar2 = I_fclamp((float)param_2->stats[0] / auVar3._0_4_,0.0,1.0);
+    fVar2 = I_fclamp((float)ps->stats[0] / auVar3._0_4_,0.0,1.0);
     return fVar2;
   }
   return 0.0;
@@ -143,7 +143,7 @@ float __cdecl CG_PlayerState_CalcPlayerHealth(LocalClientNum_t param_1,playerSta
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-viewDamage_t * __cdecl CG_PlayerState_FindLruDamageSlot(cg_t *param_1)
+viewDamage_t * __cdecl CG_PlayerState_FindLruDamageSlot(cg_t *cgameGlob)
 
 {
   int iVar1;
@@ -154,56 +154,56 @@ viewDamage_t * __cdecl CG_PlayerState_FindLruDamageSlot(cg_t *param_1)
   
   iVar1 = 0;
   iVar4 = 1;
-  pvVar5 = param_1->viewDamage + 3;
+  pvVar5 = cgameGlob->viewDamage + 3;
   do {
     iVar3 = iVar4;
-    if (param_1->viewDamage[iVar1].time <= pvVar5[-2].time) {
+    if (cgameGlob->viewDamage[iVar1].time <= pvVar5[-2].time) {
       iVar3 = iVar1;
     }
     iVar1 = iVar4 + 1;
-    if (param_1->viewDamage[iVar3].time <= pvVar5[-1].time) {
+    if (cgameGlob->viewDamage[iVar3].time <= pvVar5[-1].time) {
       iVar1 = iVar3;
     }
     iVar3 = iVar4 + 2;
-    if (param_1->viewDamage[iVar1].time <= pvVar5->time) {
+    if (cgameGlob->viewDamage[iVar1].time <= pvVar5->time) {
       iVar3 = iVar1;
     }
     iVar1 = iVar4 + 3;
-    if (param_1->viewDamage[iVar3].time <= pvVar5[1].time) {
+    if (cgameGlob->viewDamage[iVar3].time <= pvVar5[1].time) {
       iVar1 = iVar3;
     }
     iVar3 = iVar4 + 4;
-    if (param_1->viewDamage[iVar1].time <= pvVar5[2].time) {
+    if (cgameGlob->viewDamage[iVar1].time <= pvVar5[2].time) {
       iVar3 = iVar1;
     }
     iVar1 = iVar4 + 5;
-    if (param_1->viewDamage[iVar3].time <= pvVar5[3].time) {
+    if (cgameGlob->viewDamage[iVar3].time <= pvVar5[3].time) {
       iVar1 = iVar3;
     }
     iVar3 = iVar4 + 6;
-    if (param_1->viewDamage[iVar1].time <= pvVar5[4].time) {
+    if (cgameGlob->viewDamage[iVar1].time <= pvVar5[4].time) {
       iVar3 = iVar1;
     }
     iVar1 = iVar4 + 7;
-    if (param_1->viewDamage[iVar3].time <= pvVar5[5].time) {
+    if (cgameGlob->viewDamage[iVar3].time <= pvVar5[5].time) {
       iVar1 = iVar3;
     }
     iVar3 = iVar4 + 8;
-    if (param_1->viewDamage[iVar1].time <= pvVar5[6].time) {
+    if (cgameGlob->viewDamage[iVar1].time <= pvVar5[6].time) {
       iVar3 = iVar1;
     }
     iVar2 = iVar4 + 9;
-    if (param_1->viewDamage[iVar3].time <= pvVar5[7].time) {
+    if (cgameGlob->viewDamage[iVar3].time <= pvVar5[7].time) {
       iVar2 = iVar3;
     }
     iVar1 = iVar4 + 10;
-    if (param_1->viewDamage[iVar2].time <= pvVar5[8].time) {
+    if (cgameGlob->viewDamage[iVar2].time <= pvVar5[8].time) {
       iVar1 = iVar2;
     }
     iVar4 = iVar4 + 0xb;
     pvVar5 = pvVar5 + 0xb;
   } while (iVar4 < 0xc);
-  return param_1->viewDamage + iVar1;
+  return cgameGlob->viewDamage + iVar1;
 }
 
 
@@ -241,43 +241,44 @@ viewDamage_t * __cdecl CG_PlayerState_FindLruDamageSlot(cg_t *param_1)
 
 void __cdecl
 CG_PlayerState_DamageFeedback
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,DamageFeedbackType param_5)
+          (LocalClientNum_t localClientNum,int yawByte,int pitchByte,int damage,
+          DamageFeedbackType damageType)
 
 {
   usercmd_s *puVar1;
-  float fVar2;
-  base_vec2_t<int> bVar3;
-  undefined8 uVar4;
-  UserCommandStateFlags UVar5;
+  float pitchRate;
+  base_vec2_t<int> bVar2;
+  undefined8 uVar3;
+  UserCommandStateFlags UVar4;
+  uchar uVar5;
   uchar uVar6;
   uchar uVar7;
   uchar uVar8;
   uchar uVar9;
   uchar uVar10;
-  uchar uVar11;
+  ushort uVar11;
   ushort uVar12;
   ushort uVar13;
-  ushort uVar14;
-  bool bVar15;
-  uint uVar16;
-  int iVar17;
-  cg_t *pcVar18;
-  ClActiveClient *pCVar19;
-  longlong lVar20;
+  bool bVar14;
+  uint uVar15;
+  int iVar16;
+  cg_t *pcVar17;
+  ClActiveClient *activeClient;
+  longlong lVar18;
+  usercmd_s *puVar19;
+  dvar_t *dvar;
+  int iVar20;
+  char *dvarName;
   usercmd_s *puVar21;
-  dvar_t *pdVar22;
-  int iVar23;
-  char *pcVar24;
-  usercmd_s *puVar25;
-  int iVar26;
-  int *piVar27;
-  int iVar28;
-  viewDamage_t *pvVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
+  int iVar22;
+  int *piVar23;
+  int iVar24;
+  viewDamage_t *pvVar25;
+  float fVar26;
+  float fVar27;
+  float pitchAngle;
+  float fVar28;
+  float fVar29;
   undefined1 auStackY_258 [32];
   bool local_208;
   int local_200;
@@ -294,254 +295,256 @@ CG_PlayerState_DamageFeedback
   
   local_1e0 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_258;
-  local_1fc = param_2;
-  if (CLEAR_INDICATORS < param_5) {
+  local_1fc = yawByte;
+  if (CLEAR_INDICATORS < damageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( damageType ) < (unsigned)( DamageFeedbackType::COUNT )",
                        "damageType doesn\'t index DamageFeedbackType::COUNT\n\t%i not in [0, %i)");
   }
-  pcVar18 = CG_GetLocalClientGlobals(param_1);
-  if (param_5 == CLEAR_INDICATORS) {
-    pcVar18 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar18 == (cg_t *)0x0) {
+  pcVar17 = CG_GetLocalClientGlobals(localClientNum);
+  if (damageType == CLEAR_INDICATORS) {
+    pcVar17 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar17 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x77,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    memset(pcVar18->viewDamage,0,0x360);
+    memset(pcVar17->viewDamage,0,0x360);
   }
-  else if (param_4 != 0) {
-    iVar17 = (pcVar18->predictedPlayerState).vehicleState.entity;
-    if ((iVar17 == 0) || (iVar17 == 0x7ff)) {
+  else if (damage != 0) {
+    iVar16 = (pcVar17->predictedPlayerState).vehicleState.entity;
+    if ((iVar16 == 0) || (iVar16 == 0x7ff)) {
       local_208 = false;
-      fVar30 = 0.0;
-      if ((pcVar18->predictedPlayerState).viewKickScale < 0.0) {
+      fVar26 = 0.0;
+      if ((pcVar17->predictedPlayerState).viewKickScale < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x9e,
                            ASSERT_TYPE_ASSERT,"( ps->viewKickScale ) >= ( 0.0f )",
                            "%s >= %s\n\t%g, %g");
       }
       memset(&local_1b8,0,0x108);
-      pCVar19 = ClActiveClient::GetClient(param_1);
-      uVar16 = ClActiveClient_GetCmdNumber(pCVar19);
-      local_1e8 = ClActiveClient::GetClient(param_1);
-      iVar17 = ClActiveClient_GetCmdNumber(local_1e8);
-      local_200 = iVar17;
-      if (iVar17 < (int)uVar16) {
+      activeClient = ClActiveClient::GetClient(localClientNum);
+      uVar15 = ClActiveClient_GetCmdNumber(activeClient);
+      local_1e8 = ClActiveClient::GetClient(localClientNum);
+      iVar16 = ClActiveClient_GetCmdNumber(local_1e8);
+      local_200 = iVar16;
+      if (iVar16 < (int)uVar15) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
       }
-      if ((iVar17 + -0x80 < (int)uVar16) && (0 < (int)uVar16)) {
-        puVar25 = local_1e8->cmds + (uVar16 & 0x7f);
-        piVar27 = &local_200;
-        for (lVar20 = 4; lVar20 != 0; lVar20 = lVar20 + -1) {
-          *(undefined1 *)piVar27 = 0;
-          piVar27 = (int *)((longlong)piVar27 + 1);
+      if ((iVar16 + -0x80 < (int)uVar15) && (0 < (int)uVar15)) {
+        puVar21 = local_1e8->cmds + (uVar15 & 0x7f);
+        piVar23 = &local_200;
+        for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
+          *(undefined1 *)piVar23 = 0;
+          piVar23 = (int *)((longlong)piVar23 + 1);
         }
-        if (puVar25 == (usercmd_s *)0x0) {
+        if (puVar21 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",
                              0x181,ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
         }
-        lVar20 = 2;
-        puVar21 = &local_1b8;
+        lVar18 = 2;
+        puVar19 = &local_1b8;
         do {
-          UVar5 = puVar25->stateFlags;
-          iVar17 = puVar25->serverTime;
-          puVar21->buttons = puVar25->buttons;
-          puVar21->stateFlags = UVar5;
-          puVar21->serverTime = iVar17;
-          iVar17 = puVar25->inputTime;
-          bVar3 = (puVar25->angles).xy;
-          puVar21->commandTime = puVar25->commandTime;
-          puVar21->inputTime = iVar17;
-          (puVar21->angles).xy = bVar3;
-          uVar4 = *(undefined8 *)((puVar25->weapon).stickerIndices + 1);
-          *(undefined8 *)((longlong)&puVar21->angles + 8) =
-               *(undefined8 *)((longlong)&puVar25->angles + 8);
-          *(undefined8 *)((puVar21->weapon).stickerIndices + 1) = uVar4;
-          uVar6 = (puVar25->weapon).weaponAttachments[0];
-          uVar7 = (puVar25->weapon).weaponAttachments[1];
-          uVar8 = (puVar25->weapon).weaponAttachments[2];
-          uVar9 = (puVar25->weapon).weaponAttachments[3];
-          uVar10 = (puVar25->weapon).weaponAttachments[4];
-          uVar11 = (puVar25->weapon).weaponAttachments[5];
-          uVar4 = *(undefined8 *)((puVar25->weapon).weaponAttachments + 6);
-          (puVar21->weapon).weaponOthers = (puVar25->weapon).weaponOthers;
-          (puVar21->weapon).weaponAttachments[0] = uVar6;
-          (puVar21->weapon).weaponAttachments[1] = uVar7;
-          (puVar21->weapon).weaponAttachments[2] = uVar8;
-          (puVar21->weapon).weaponAttachments[3] = uVar9;
-          (puVar21->weapon).weaponAttachments[4] = uVar10;
-          (puVar21->weapon).weaponAttachments[5] = uVar11;
-          *(undefined8 *)((puVar21->weapon).weaponAttachments + 6) = uVar4;
-          uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 9);
-          *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 1) =
-               *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 1);
-          *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 9) = uVar4;
-          uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x19);
-          *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x11) =
-               *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x11);
-          *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x19) = uVar4;
-          uVar12 = (puVar25->offHand).stickerIndices[0];
-          uVar13 = (puVar25->offHand).stickerIndices[1];
-          uVar14 = (puVar25->offHand).stickerIndices[2];
-          uVar4 = *(undefined8 *)((puVar25->offHand).stickerIndices + 3);
-          (puVar21->offHand).weaponIdx = (puVar25->offHand).weaponIdx;
-          (puVar21->offHand).stickerIndices[0] = uVar12;
-          (puVar21->offHand).stickerIndices[1] = uVar13;
-          (puVar21->offHand).stickerIndices[2] = uVar14;
-          *(undefined8 *)((puVar21->offHand).stickerIndices + 3) = uVar4;
-          puVar1 = (usercmd_s *)((puVar21->offHand).attachmentVariationIndices + 5);
-          uVar4 = *(undefined8 *)((puVar25->offHand).weaponAttachments + 10);
-          *(undefined8 *)((puVar21->offHand).weaponAttachments + 2) =
-               *(undefined8 *)((puVar25->offHand).weaponAttachments + 2);
-          *(undefined8 *)((puVar21->offHand).weaponAttachments + 10) = uVar4;
-          puVar25 = (usercmd_s *)((puVar25->offHand).attachmentVariationIndices + 5);
-          lVar20 = lVar20 + -1;
-          puVar21 = puVar1;
-        } while (lVar20 != 0);
-        puVar1->buttons = puVar25->buttons;
+          UVar4 = puVar21->stateFlags;
+          iVar16 = puVar21->serverTime;
+          puVar19->buttons = puVar21->buttons;
+          puVar19->stateFlags = UVar4;
+          puVar19->serverTime = iVar16;
+          iVar16 = puVar21->inputTime;
+          bVar2 = (puVar21->angles).xy;
+          puVar19->commandTime = puVar21->commandTime;
+          puVar19->inputTime = iVar16;
+          (puVar19->angles).xy = bVar2;
+          uVar3 = *(undefined8 *)((puVar21->weapon).stickerIndices + 1);
+          *(undefined8 *)((longlong)&puVar19->angles + 8) =
+               *(undefined8 *)((longlong)&puVar21->angles + 8);
+          *(undefined8 *)((puVar19->weapon).stickerIndices + 1) = uVar3;
+          uVar5 = (puVar21->weapon).weaponAttachments[0];
+          uVar6 = (puVar21->weapon).weaponAttachments[1];
+          uVar7 = (puVar21->weapon).weaponAttachments[2];
+          uVar8 = (puVar21->weapon).weaponAttachments[3];
+          uVar9 = (puVar21->weapon).weaponAttachments[4];
+          uVar10 = (puVar21->weapon).weaponAttachments[5];
+          uVar3 = *(undefined8 *)((puVar21->weapon).weaponAttachments + 6);
+          (puVar19->weapon).weaponOthers = (puVar21->weapon).weaponOthers;
+          (puVar19->weapon).weaponAttachments[0] = uVar5;
+          (puVar19->weapon).weaponAttachments[1] = uVar6;
+          (puVar19->weapon).weaponAttachments[2] = uVar7;
+          (puVar19->weapon).weaponAttachments[3] = uVar8;
+          (puVar19->weapon).weaponAttachments[4] = uVar9;
+          (puVar19->weapon).weaponAttachments[5] = uVar10;
+          *(undefined8 *)((puVar19->weapon).weaponAttachments + 6) = uVar3;
+          uVar3 = *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 9);
+          *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1) =
+               *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 1);
+          *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9) = uVar3;
+          uVar3 = *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x19);
+          *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11) =
+               *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x11);
+          *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19) = uVar3;
+          uVar11 = (puVar21->offHand).stickerIndices[0];
+          uVar12 = (puVar21->offHand).stickerIndices[1];
+          uVar13 = (puVar21->offHand).stickerIndices[2];
+          uVar3 = *(undefined8 *)((puVar21->offHand).stickerIndices + 3);
+          (puVar19->offHand).weaponIdx = (puVar21->offHand).weaponIdx;
+          (puVar19->offHand).stickerIndices[0] = uVar11;
+          (puVar19->offHand).stickerIndices[1] = uVar12;
+          (puVar19->offHand).stickerIndices[2] = uVar13;
+          *(undefined8 *)((puVar19->offHand).stickerIndices + 3) = uVar3;
+          puVar1 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
+          uVar3 = *(undefined8 *)((puVar21->offHand).weaponAttachments + 10);
+          *(undefined8 *)((puVar19->offHand).weaponAttachments + 2) =
+               *(undefined8 *)((puVar21->offHand).weaponAttachments + 2);
+          *(undefined8 *)((puVar19->offHand).weaponAttachments + 10) = uVar3;
+          puVar21 = (usercmd_s *)((puVar21->offHand).attachmentVariationIndices + 5);
+          lVar18 = lVar18 + -1;
+          puVar19 = puVar1;
+        } while (lVar18 != 0);
+        puVar1->buttons = puVar21->buttons;
       }
       else {
-        piVar27 = &local_200;
-        for (lVar20 = 4; lVar20 != 0; lVar20 = lVar20 + -1) {
-          *(undefined1 *)piVar27 = 0;
-          piVar27 = (int *)((longlong)piVar27 + 1);
+        piVar23 = &local_200;
+        for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
+          *(undefined1 *)piVar23 = 0;
+          piVar23 = (int *)((longlong)piVar23 + 1);
         }
       }
       BG_GetDamageViewKickScaleValues
-                (&pcVar18->predictedPlayerState,&local_1b8,&local_1f8,local_1f0,&local_1f4);
-      fVar31 = I_fclamp((float)param_4 * local_1f8,local_1f0[0],local_1f4);
-      fVar31 = fVar31 * (pcVar18->predictedPlayerState).viewKickScale;
-      param_2 = local_1fc;
+                (&pcVar17->predictedPlayerState,&local_1b8,&local_1f8,local_1f0,&local_1f4);
+      fVar27 = I_fclamp((float)damage * local_1f8,local_1f0[0],local_1f4);
+      fVar27 = fVar27 * (pcVar17->predictedPlayerState).viewKickScale;
+      yawByte = local_1fc;
     }
     else {
       local_208 = true;
-      fVar30 = 0.0;
-      fVar31 = 0.0;
+      fVar26 = 0.0;
+      fVar27 = 0.0;
     }
-    iVar17 = 1;
-    if ((param_2 == 0xff) && (param_3 == 0xff)) {
-      pcVar18->v_dmg_roll = 0.0;
-      pcVar18->v_dmg_pitch = -fVar31;
+    iVar16 = 1;
+    if ((yawByte == 0xff) && (pitchByte == 0xff)) {
+      pcVar17->v_dmg_roll = 0.0;
+      pcVar17->v_dmg_pitch = -fVar27;
       CG_PlayerState_LogViewKick
-                (param_1,param_4,fVar31,1.0,fVar30,-fVar31,fVar30,(pcVar18->refdef).view.axis.m);
+                (localClientNum,damage,fVar27,1.0,fVar26,-fVar27,fVar26,
+                 (pcVar17->refdef).view.axis.m);
     }
     else {
-      fVar34 = (float)param_2 * 1.4117647;
-      local_1c8.v[0] = (float)param_3 * 1.4117647;
-      local_1c8.v[1] = fVar34;
-      local_1c8.v[2] = fVar30;
+      fVar29 = (float)yawByte * 1.4117647;
+      local_1c8.v[0] = (float)pitchByte * 1.4117647;
+      local_1c8.v[1] = fVar29;
+      local_1c8.v[2] = fVar26;
       AngleVectors(&local_1c8,&local_1d8,(vec3_t *)0x0,(vec3_t *)0x0);
-      fVar30 = local_1d8.v[1] * *(float *)((longlong)&(pcVar18->refdef).view.axis + 0x10) +
-               local_1d8.v[0] * *(float *)((longlong)&(pcVar18->refdef).view.axis + 0xc) +
-               local_1d8.v[2] * *(float *)((longlong)&(pcVar18->refdef).view.axis + 0x14);
-      fVar2 = local_1d8.v[1] * *(float *)((longlong)&(pcVar18->refdef).view.axis + 4) +
-              local_1d8.v[0] * *(float *)&(pcVar18->refdef).view.axis +
-              local_1d8.v[2] * *(float *)((longlong)&(pcVar18->refdef).view.axis + 8);
-      fVar33 = fVar30 * fVar31;
-      pcVar18->v_dmg_roll = -fVar33;
-      fVar32 = fVar2 * fVar31;
-      pcVar18->v_dmg_pitch = fVar32;
-      CG_PlayerState_LogViewKick(param_1,param_4,fVar31,fVar2,fVar30,fVar32,-fVar33,&local_1d8);
-      bVar15 = Com_GameMode_SupportsFeature(VIEW_KICK_RANDOM);
-      if (bVar15) {
-        fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
-        fVar31 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
-        fVar30 = I_flrand(-fVar31,fVar30);
-        pcVar18->v_dmg_roll = fVar30 * fVar32 + pcVar18->v_dmg_roll;
-        fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
-        fVar31 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
-        fVar30 = I_flrand(-fVar31,fVar30);
-        pcVar18->v_dmg_pitch = fVar30 * fVar33 + pcVar18->v_dmg_pitch;
+      fVar26 = local_1d8.v[1] * *(float *)((longlong)&(pcVar17->refdef).view.axis + 0x10) +
+               local_1d8.v[0] * *(float *)((longlong)&(pcVar17->refdef).view.axis + 0xc) +
+               local_1d8.v[2] * *(float *)((longlong)&(pcVar17->refdef).view.axis + 0x14);
+      pitchRate = local_1d8.v[1] * *(float *)((longlong)&(pcVar17->refdef).view.axis + 4) +
+                  local_1d8.v[0] * *(float *)&(pcVar17->refdef).view.axis +
+                  local_1d8.v[2] * *(float *)((longlong)&(pcVar17->refdef).view.axis + 8);
+      fVar28 = fVar26 * fVar27;
+      pcVar17->v_dmg_roll = -fVar28;
+      pitchAngle = pitchRate * fVar27;
+      pcVar17->v_dmg_pitch = pitchAngle;
+      CG_PlayerState_LogViewKick
+                (localClientNum,damage,fVar27,pitchRate,fVar26,pitchAngle,-fVar28,&local_1d8);
+      bVar14 = Com_GameMode_SupportsFeature(VIEW_KICK_RANDOM);
+      if (bVar14) {
+        fVar26 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
+        fVar27 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
+        fVar26 = I_flrand(-fVar27,fVar26);
+        pcVar17->v_dmg_roll = fVar26 * pitchAngle + pcVar17->v_dmg_roll;
+        fVar26 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
+        fVar27 = Dvar_GetFloat_Internal_DebugName(DVARFLT_bg_viewKickRandom,"bg_viewKickRandom");
+        fVar26 = I_flrand(-fVar27,fVar26);
+        pcVar17->v_dmg_pitch = fVar26 * fVar28 + pcVar17->v_dmg_pitch;
       }
-      if (param_5 != NO_INDICATOR) {
-        iVar28 = 0;
-        pvVar29 = pcVar18->viewDamage + 3;
+      if (damageType != NO_INDICATOR) {
+        iVar24 = 0;
+        pvVar25 = pcVar17->viewDamage + 3;
         do {
-          iVar26 = iVar17;
-          if (pcVar18->viewDamage[iVar28].time <= pvVar29[-2].time) {
-            iVar26 = iVar28;
+          iVar22 = iVar16;
+          if (pcVar17->viewDamage[iVar24].time <= pvVar25[-2].time) {
+            iVar22 = iVar24;
           }
-          iVar28 = iVar17 + 1;
-          if (pcVar18->viewDamage[iVar26].time <= pvVar29[-1].time) {
-            iVar28 = iVar26;
+          iVar24 = iVar16 + 1;
+          if (pcVar17->viewDamage[iVar22].time <= pvVar25[-1].time) {
+            iVar24 = iVar22;
           }
-          iVar26 = iVar17 + 2;
-          if (pcVar18->viewDamage[iVar28].time <= pvVar29->time) {
-            iVar26 = iVar28;
+          iVar22 = iVar16 + 2;
+          if (pcVar17->viewDamage[iVar24].time <= pvVar25->time) {
+            iVar22 = iVar24;
           }
-          iVar28 = iVar17 + 3;
-          if (pcVar18->viewDamage[iVar26].time <= pvVar29[1].time) {
-            iVar28 = iVar26;
+          iVar24 = iVar16 + 3;
+          if (pcVar17->viewDamage[iVar22].time <= pvVar25[1].time) {
+            iVar24 = iVar22;
           }
-          iVar26 = iVar17 + 4;
-          if (pcVar18->viewDamage[iVar28].time <= pvVar29[2].time) {
-            iVar26 = iVar28;
+          iVar22 = iVar16 + 4;
+          if (pcVar17->viewDamage[iVar24].time <= pvVar25[2].time) {
+            iVar22 = iVar24;
           }
-          iVar28 = iVar17 + 5;
-          if (pcVar18->viewDamage[iVar26].time <= pvVar29[3].time) {
-            iVar28 = iVar26;
+          iVar24 = iVar16 + 5;
+          if (pcVar17->viewDamage[iVar22].time <= pvVar25[3].time) {
+            iVar24 = iVar22;
           }
-          iVar26 = iVar17 + 6;
-          if (pcVar18->viewDamage[iVar28].time <= pvVar29[4].time) {
-            iVar26 = iVar28;
+          iVar22 = iVar16 + 6;
+          if (pcVar17->viewDamage[iVar24].time <= pvVar25[4].time) {
+            iVar22 = iVar24;
           }
-          iVar28 = iVar17 + 7;
-          if (pcVar18->viewDamage[iVar26].time <= pvVar29[5].time) {
-            iVar28 = iVar26;
+          iVar24 = iVar16 + 7;
+          if (pcVar17->viewDamage[iVar22].time <= pvVar25[5].time) {
+            iVar24 = iVar22;
           }
-          iVar26 = iVar17 + 8;
-          if (pcVar18->viewDamage[iVar28].time <= pvVar29[6].time) {
-            iVar26 = iVar28;
+          iVar22 = iVar16 + 8;
+          if (pcVar17->viewDamage[iVar24].time <= pvVar25[6].time) {
+            iVar22 = iVar24;
           }
-          iVar23 = iVar17 + 9;
-          if (pcVar18->viewDamage[iVar26].time <= pvVar29[7].time) {
-            iVar23 = iVar26;
+          iVar20 = iVar16 + 9;
+          if (pcVar17->viewDamage[iVar22].time <= pvVar25[7].time) {
+            iVar20 = iVar22;
           }
-          iVar28 = iVar17 + 10;
-          if (pcVar18->viewDamage[iVar23].time <= pvVar29[8].time) {
-            iVar28 = iVar23;
+          iVar24 = iVar16 + 10;
+          if (pcVar17->viewDamage[iVar20].time <= pvVar25[8].time) {
+            iVar24 = iVar20;
           }
-          iVar17 = iVar17 + 0xb;
-          pvVar29 = pvVar29 + 0xb;
-        } while (iVar17 < 0xc);
-        pcVar18->viewDamage[iVar28].time = pcVar18->snap->serverTime;
-        if (param_5 == RICOCHET) {
-          pcVar24 = "cg_hudRicochetDamageIconTime";
-          pdVar22 = DVARINT_cg_hudRicochetDamageIconTime;
+          iVar16 = iVar16 + 0xb;
+          pvVar25 = pvVar25 + 0xb;
+        } while (iVar16 < 0xc);
+        pcVar17->viewDamage[iVar24].time = pcVar17->snap->serverTime;
+        if (damageType == RICOCHET) {
+          dvarName = "cg_hudRicochetDamageIconTime";
+          dvar = DVARINT_cg_hudRicochetDamageIconTime;
         }
         else {
-          pcVar24 = "cg_hudDamageIconTime";
-          pdVar22 = DVARINT_cg_hudDamageIconTime;
+          dvarName = "cg_hudDamageIconTime";
+          dvar = DVARINT_cg_hudDamageIconTime;
         }
-        iVar17 = Dvar_GetInt_Internal_DebugName(pdVar22,pcVar24);
-        pcVar18->viewDamage[iVar28].duration = iVar17;
-        fVar30 = I_random();
-        fVar30 = AngleNormalize360((fVar30 - 0.5) * 20.0 + fVar34);
-        pcVar18->viewDamage[iVar28].yaw = fVar30;
-        pcVar18->viewDamage[iVar28].type = param_5;
-        pcVar18->viewDamage[iVar28].inVehicle = local_208;
-        pcVar18->viewDamage[iVar28].dir.v[0] = local_1d8.v[0];
-        pcVar18->viewDamage[iVar28].dir.v[1] = local_1d8.v[1];
-        pcVar18->viewDamage[iVar28].dir.v[2] = local_1d8.v[2];
-        AxisCopy(&(pcVar18->refdef).view.axis,&pcVar18->viewDamage[iVar28].playerDir);
-        fVar30 = vectoyaw((vec2_t *)&(pcVar18->refdef).view.axis);
-        pcVar18->viewDamage[iVar28].playerYaw = fVar30;
-        param_2 = local_1fc;
+        iVar16 = Dvar_GetInt_Internal_DebugName(dvar,dvarName);
+        pcVar17->viewDamage[iVar24].duration = iVar16;
+        fVar26 = I_random();
+        fVar26 = AngleNormalize360((fVar26 - 0.5) * 20.0 + fVar29);
+        pcVar17->viewDamage[iVar24].yaw = fVar26;
+        pcVar17->viewDamage[iVar24].type = damageType;
+        pcVar17->viewDamage[iVar24].inVehicle = local_208;
+        pcVar17->viewDamage[iVar24].dir.v[0] = local_1d8.v[0];
+        pcVar17->viewDamage[iVar24].dir.v[1] = local_1d8.v[1];
+        pcVar17->viewDamage[iVar24].dir.v[2] = local_1d8.v[2];
+        AxisCopy(&(pcVar17->refdef).view.axis,&pcVar17->viewDamage[iVar24].playerDir);
+        fVar26 = vectoyaw((vec2_t *)&(pcVar17->refdef).view.axis);
+        pcVar17->viewDamage[iVar24].playerYaw = fVar26;
+        yawByte = local_1fc;
       }
     }
-    pcVar18->damageTime = pcVar18->snap->serverTime;
-    iVar17 = pcVar18->time + 500;
-    if (param_5 == STUN) {
-      pcVar18->v_dmg_stun_time = iVar17;
+    pcVar17->damageTime = pcVar17->snap->serverTime;
+    iVar16 = pcVar17->time + 500;
+    if (damageType == STUN) {
+      pcVar17->v_dmg_stun_time = iVar16;
     }
     else {
-      pcVar18->v_dmg_time = iVar17;
+      pcVar17->v_dmg_time = iVar16;
     }
-    CG_LatencyTestMP_DamageFeedback(param_1,param_2,param_3,param_4,param_5);
+    CG_LatencyTestMP_DamageFeedback(localClientNum,yawByte,pitchByte,damage,damageType);
   }
   return;
 }
@@ -549,21 +552,21 @@ CG_PlayerState_DamageFeedback
 
 // 141D30BE0  CG_PlayerState_ClearTransPlayerState  (cgame/cg_playerstate.cpp:238)
 
-void __cdecl CG_PlayerState_ClearTransPlayerState(transPlayerState_t *param_1)
+void __cdecl CG_PlayerState_ClearTransPlayerState(transPlayerState_t *transPs)
 
 {
-  *(undefined8 *)(param_1->otherFlags).m_flags = 0;
-  param_1->damageEvent = 0;
-  param_1->eventSequence = 0;
-  param_1->events[0] = 0;
-  param_1->events[1] = 0;
-  param_1->events[2] = 0;
-  param_1->events[3] = 0;
-  param_1->unpredictableEventSequence = 0;
-  param_1->unpredictableEvents[0] = 0;
-  param_1->unpredictableEvents[1] = 0;
-  param_1->unpredictableEvents[2] = 0;
-  param_1->unpredictableEvents[3] = 0;
+  *(undefined8 *)(transPs->otherFlags).m_flags = 0;
+  transPs->damageEvent = 0;
+  transPs->eventSequence = 0;
+  transPs->events[0] = 0;
+  transPs->events[1] = 0;
+  transPs->events[2] = 0;
+  transPs->events[3] = 0;
+  transPs->unpredictableEventSequence = 0;
+  transPs->unpredictableEvents[0] = 0;
+  transPs->unpredictableEvents[1] = 0;
+  transPs->unpredictableEvents[2] = 0;
+  transPs->unpredictableEvents[3] = 0;
   return;
 }
 
@@ -575,22 +578,21 @@ void __cdecl CG_PlayerState_ClearTransPlayerState(transPlayerState_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl
-CG_PlayerState_ExtractTransPlayerState(playerState_s *param_1,transPlayerState_t *param_2)
+void __cdecl CG_PlayerState_ExtractTransPlayerState(playerState_s *ps,transPlayerState_t *transPs)
 
 {
-  *(undefined8 *)(param_2->otherFlags).m_flags = *(undefined8 *)(param_1->otherFlags).m_flags;
-  param_2->damageEvent = (uint)param_1->damageEvent;
-  param_2->eventSequence = (param_1->pe).eventSequence;
-  param_2->unpredictableEventSequence = param_1->unpredictableEventSequence;
-  param_2->events[0] = (param_1->pe).events[0].eventType;
-  param_2->unpredictableEvents[0] = param_1->unpredictableEvents[0].eventType;
-  param_2->events[1] = (param_1->pe).events[1].eventType;
-  param_2->unpredictableEvents[1] = param_1->unpredictableEvents[1].eventType;
-  param_2->events[2] = (param_1->pe).events[2].eventType;
-  param_2->unpredictableEvents[2] = param_1->unpredictableEvents[2].eventType;
-  param_2->events[3] = (param_1->pe).events[3].eventType;
-  param_2->unpredictableEvents[3] = param_1->unpredictableEvents[3].eventType;
+  *(undefined8 *)(transPs->otherFlags).m_flags = *(undefined8 *)(ps->otherFlags).m_flags;
+  transPs->damageEvent = (uint)ps->damageEvent;
+  transPs->eventSequence = (ps->pe).eventSequence;
+  transPs->unpredictableEventSequence = ps->unpredictableEventSequence;
+  transPs->events[0] = (ps->pe).events[0].eventType;
+  transPs->unpredictableEvents[0] = ps->unpredictableEvents[0].eventType;
+  transPs->events[1] = (ps->pe).events[1].eventType;
+  transPs->unpredictableEvents[1] = ps->unpredictableEvents[1].eventType;
+  transPs->events[2] = (ps->pe).events[2].eventType;
+  transPs->unpredictableEvents[2] = ps->unpredictableEvents[2].eventType;
+  transPs->events[3] = (ps->pe).events[3].eventType;
+  transPs->unpredictableEvents[3] = ps->unpredictableEvents[3].eventType;
   return;
 }
 
@@ -626,12 +628,12 @@ CG_PlayerState_ExtractTransPlayerState(playerState_s *param_1,transPlayerState_t
 
 void __cdecl
 CG_PlayerState_CalculateEntityTransformInSnap
-          (cg_t *param_1,centity_t *param_2,bool param_3,tmat43_t<vec3_t> *param_4)
+          (cg_t *cgameGlob,centity_t *ent,bool isNextSnap,tmat43_t<vec3_t> *outTransform)
 
 {
-  centity_t *pcVar1;
-  LerpEntityState *pLVar2;
-  int iVar3;
+  centity_t *ent_00;
+  LerpEntityState *es;
+  int atTime;
   undefined1 auStackY_108 [32];
   CgTrajectory local_d8;
   vec3_t local_b0;
@@ -640,27 +642,27 @@ CG_PlayerState_CalculateEntityTransformInSnap
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  pLVar2 = &param_2->prevState;
-  iVar3 = param_1->snap->serverTime;
-  if (param_3) {
-    pLVar2 = &(param_2->nextState).lerp;
-    iVar3 = param_1->nextSnap->serverTime;
+  es = &ent->prevState;
+  atTime = cgameGlob->snap->serverTime;
+  if (isNextSnap) {
+    es = &(ent->nextState).lerp;
+    atTime = cgameGlob->nextSnap->serverTime;
   }
-  if (pLVar2 == (LerpEntityState *)0x0) {
+  if (es == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(lerpState)","%s");
   }
-  CgTrajectory::CgTrajectory(&local_d8,param_1->localClientNum,param_2,pLVar2);
+  CgTrajectory::CgTrajectory(&local_d8,cgameGlob->localClientNum,ent,es);
   BgTrajectory::EvaluateTrajectories
-            ((BgTrajectory *)&local_d8,iVar3,(vec3_t *)(local_70 + 0x24),&local_b0);
+            ((BgTrajectory *)&local_d8,atTime,(vec3_t *)(local_70 + 0x24),&local_b0);
   AnglesToAxis(&local_b0,(tmat33_t<vec3_t> *)local_70);
   MatrixIdentity43(&local_a0);
-  pcVar1 = CG_Entity_GetLinkToParent(param_1->localClientNum,param_2);
-  if (pcVar1 != (centity_t *)0x0) {
-    CG_PlayerState_CalculateEntityTransformInSnap(param_1,pcVar1,param_3,&local_a0);
+  ent_00 = CG_Entity_GetLinkToParent(cgameGlob->localClientNum,ent);
+  if (ent_00 != (centity_t *)0x0) {
+    CG_PlayerState_CalculateEntityTransformInSnap(cgameGlob,ent_00,isNextSnap,&local_a0);
   }
-  MatrixMultiply43((tmat43_t<vec3_t> *)local_70,&local_a0,param_4);
+  MatrixMultiply43((tmat43_t<vec3_t> *)local_70,&local_a0,outTransform);
   return;
 }
 
@@ -695,7 +697,7 @@ CG_PlayerState_CalculateEntityTransformInSnap
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
+void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t localClientNum)
 
 {
   snapshot_t *psVar1;
@@ -703,15 +705,15 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
   undefined1 auVar3 [16];
   bool bVar4;
   int iVar5;
-  cg_t *pcVar6;
+  cg_t *cgameGlob;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
+  centity_t *pcVar8;
   centity_t *pcVar9;
-  centity_t *pcVar10;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var11;
-  int iVar12;
-  vec3_t *pvVar13;
-  float fVar14;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
+  int entityIndex;
+  vec3_t *pvVar11;
+  float fVar12;
   undefined1 auStackY_158 [32];
   vec3_t local_118;
   undefined8 local_108;
@@ -725,9 +727,9 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
   
   local_108 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_158;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  psVar1 = pcVar6->snap;
-  psVar2 = pcVar6->nextSnap;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  psVar1 = cgameGlob->snap;
+  psVar2 = cgameGlob->nextSnap;
   if (psVar2 == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x135,
@@ -736,39 +738,39 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
   if (psVar2->serverTime < psVar1->serverTime) {
     return;
   }
-  lVar7 = (**(code **)(psVar1->_padding_ + 8))(psVar1,param_1);
-  lVar8 = (**(code **)(psVar2->_padding_ + 8))(psVar2,param_1);
-  fVar14 = pcVar6->frameInterpolation;
-  if (pcVar6->originInterpolated == false) {
+  lVar6 = (**(code **)(psVar1->_padding_ + 8))(psVar1,localClientNum);
+  lVar7 = (**(code **)(psVar2->_padding_ + 8))(psVar2,localClientNum);
+  fVar12 = cgameGlob->frameInterpolation;
+  if (cgameGlob->originInterpolated == false) {
     return;
   }
-  iVar5 = BGMovingPlatformPS::IsOnMovingPlatform((BGMovingPlatformPS *)(lVar8 + 0x58));
-  if (lVar8 == 0) {
+  iVar5 = BGMovingPlatformPS::IsOnMovingPlatform((BGMovingPlatformPS *)(lVar7 + 0x58));
+  if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((*(int *)(lVar8 + 0xc) == 1) || (*(int *)(lVar8 + 0xc) == 8)) {
-    if (0x7ff < *(ushort *)(lVar8 + 0x298)) {
+  if ((*(int *)(lVar7 + 0xc) == 1) || (*(int *)(lVar7 + 0xc) == 8)) {
+    if (0x7ff < *(ushort *)(lVar7 + 0x298)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x148,
                          ASSERT_TYPE_ASSERT,"(unsigned)( nextPs->linkEnt ) < (unsigned)( ( 2048 ) )"
                          ,"nextPs->linkEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    iVar12 = (int)*(short *)(lVar8 + 0x298);
+    entityIndex = (int)*(short *)(lVar7 + 0x298);
   }
   else {
     if (iVar5 == 0) {
       return;
     }
-    iVar12 = *(int *)(lVar8 + 0x58);
+    entityIndex = *(int *)(lVar7 + 0x58);
   }
-  pcVar9 = CG_GetEntity(param_1,iVar12);
-  pcVar9 = CG_Entity_GetRootParent(param_1,pcVar9);
-  if (pcVar9 == (centity_t *)0x0) {
+  pcVar8 = CG_GetEntity(localClientNum,entityIndex);
+  pcVar8 = CG_Entity_GetRootParent(localClientNum,pcVar8);
+  if (pcVar8 == (centity_t *)0x0) {
     return;
   }
-  if ((pcVar9->flags & 1) == 0) {
+  if ((pcVar8->flags & 1) == 0) {
     return;
   }
   if (((iVar5 == 0) ||
@@ -776,34 +778,34 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
                          (DVARBOOL_killswitch_mover_killcam_timespsace_fix_enabled,
                           "killswitch_mover_killcam_timespsace_fix_enabled"), !bVar4)) ||
      (bVar4 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES), !bVar4)) {
-    CG_PlayerState_CalculateEntityTransformInSnap(pcVar6,pcVar9,false,&local_d0);
-    CG_PlayerState_CalculateEntityTransformInSnap(pcVar6,pcVar9,true,&local_a0);
-    MatrixTransposeTransformVector43((vec3_t *)(lVar7 + 0x30),&local_d0,&local_f0);
-    MatrixTransposeTransformVector43((vec3_t *)(lVar8 + 0x30),&local_a0,&local_e0);
-    local_100.v[0] = (local_e0.v[0] - local_f0.v[0]) * fVar14 + local_f0.v[0];
-    local_100.v[1] = (local_e0.v[1] - local_f0.v[1]) * fVar14 + local_f0.v[1];
-    local_100.v[2] = (local_e0.v[2] - local_f0.v[2]) * fVar14 + local_f0.v[2];
+    CG_PlayerState_CalculateEntityTransformInSnap(cgameGlob,pcVar8,false,&local_d0);
+    CG_PlayerState_CalculateEntityTransformInSnap(cgameGlob,pcVar8,true,&local_a0);
+    MatrixTransposeTransformVector43((vec3_t *)(lVar6 + 0x30),&local_d0,&local_f0);
+    MatrixTransposeTransformVector43((vec3_t *)(lVar7 + 0x30),&local_a0,&local_e0);
+    local_100.v[0] = (local_e0.v[0] - local_f0.v[0]) * fVar12 + local_f0.v[0];
+    local_100.v[1] = (local_e0.v[1] - local_f0.v[1]) * fVar12 + local_f0.v[1];
+    local_100.v[2] = (local_e0.v[2] - local_f0.v[2]) * fVar12 + local_f0.v[2];
   }
   else {
-    pcVar10 = CG_GetEntity(param_1,*(int *)(lVar7 + 0x58));
-    pcVar9 = CG_GetEntity(param_1,*(int *)(lVar8 + 0x58));
-    if (((pcVar10 == (centity_t *)0x0) || ((pcVar10->flags & 1) == 0)) ||
-       ((pcVar10->nextState).number == (pcVar9->nextState).number)) {
-      local_100.v[0] = (pcVar6->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[0];
-      local_100.v[1] = (pcVar6->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[1];
-      local_100.v[2] = (pcVar6->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[2];
+    pcVar9 = CG_GetEntity(localClientNum,*(int *)(lVar6 + 0x58));
+    pcVar8 = CG_GetEntity(localClientNum,*(int *)(lVar7 + 0x58));
+    if (((pcVar9 == (centity_t *)0x0) || ((pcVar9->flags & 1) == 0)) ||
+       ((pcVar9->nextState).number == (pcVar8->nextState).number)) {
+      local_100.v[0] = (cgameGlob->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[0];
+      local_100.v[1] = (cgameGlob->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[1];
+      local_100.v[2] = (cgameGlob->predictedPlayerState).movingPlatforms.m_moverPlayerOffset.v[2];
     }
     else {
-      local_100.v[0] = *(float *)(lVar8 + 0x6c);
-      local_100.v[1] = *(float *)(lVar8 + 0x70);
-      local_100.v[2] = *(float *)(lVar8 + 0x74);
+      local_100.v[0] = *(float *)(lVar7 + 0x6c);
+      local_100.v[1] = *(float *)(lVar7 + 0x70);
+      local_100.v[2] = *(float *)(lVar7 + 0x74);
     }
   }
-  if (pcVar9 != (centity_t *)0x0) {
-    if ((pcVar9->pose).origin.Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
-      p_Var11 = ObfuscateGetFunctionPointer_origin((pcVar9->pose).origin.Get_origin,&pcVar9->pose);
-      (*p_Var11)((vec4_t *)&(pcVar9->pose).origin.origin,&local_118);
-      if ((pcVar9->pose).isPosePrecise != '\0') {
+  if (pcVar8 != (centity_t *)0x0) {
+    if ((pcVar8->pose).origin.Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      p_Var10 = ObfuscateGetFunctionPointer_origin((pcVar8->pose).origin.Get_origin,&pcVar8->pose);
+      (*p_Var10)((vec4_t *)&(pcVar8->pose).origin.origin,&local_118);
+      if ((pcVar8->pose).isPosePrecise != '\0') {
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[0]));
         local_118.v[0] = (float)(auVar3._0_8_ * 0.000244140625);
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[1]));
@@ -811,12 +813,12 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[2]));
         local_118.v[2] = (float)(auVar3._0_8_ * 0.000244140625);
       }
-      AnglesAndOriginToMatrix43(&(pcVar9->pose).angles,&local_118,&local_70);
-      MatrixTransformVector43(&local_100,&local_70,&(pcVar6->predictedPlayerState).origin);
-      pvVar13 = &local_118;
-      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-        *(undefined1 *)pvVar13 = 0;
-        pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+      AnglesAndOriginToMatrix43(&(pcVar8->pose).angles,&local_118,&local_70);
+      MatrixTransformVector43(&local_100,&local_70,&(cgameGlob->predictedPlayerState).origin);
+      pvVar11 = &local_118;
+      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
       }
       return;
     }
@@ -857,12 +859,12 @@ void __cdecl CG_PlayerState_OnEndAddPacketEntities(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerState_SavePredictedPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PlayerState_SavePredictedPlayerState(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   BG_PlayerExtrap_SavePlayerState(&pcVar1->predictedPlayerState,&pcVar1->savedPlayerState);
   return;
 }
@@ -895,12 +897,12 @@ void __cdecl CG_PlayerState_SavePredictedPlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerState_RestorePredictedPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PlayerState_RestorePredictedPlayerState(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   BG_PlayerExtrap_RestorePlayerState(&pcVar1->predictedPlayerState,&pcVar1->savedPlayerState);
   return;
 }
@@ -934,18 +936,19 @@ void __cdecl CG_PlayerState_RestorePredictedPlayerState(LocalClientNum_t param_1
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_PlayerState_SetExtrapolatedPlayerState(LocalClientNum_t param_1,playerState_s *param_2)
+CG_PlayerState_SetExtrapolatedPlayerState
+          (LocalClientNum_t localClientNum,playerState_s *extrapolatedPlayerState)
 
 {
   cg_t *pcVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (extrapolatedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_playerstate.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(extrapolatedPlayerState)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  BG_PlayerExtrap_SetPlayerState(&pcVar1->predictedPlayerState,param_2);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  BG_PlayerExtrap_SetPlayerState(&pcVar1->predictedPlayerState,extrapolatedPlayerState);
   return;
 }
 
@@ -977,12 +980,12 @@ CG_PlayerState_SetExtrapolatedPlayerState(LocalClientNum_t param_1,playerState_s
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerState_ClearExtrapolatedPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PlayerState_ClearExtrapolatedPlayerState(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   BG_PlayerExtrap_ClearSavedPlayerState(&pcVar1->savedPlayerState);
   return;
 }

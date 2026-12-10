@@ -30,10 +30,10 @@ short __cdecl GetLifeCountUpToMax(void)
 {
   bool bVar1;
   ushort uVar2;
-  uint uVar3;
-  DDLType DVar4;
-  DDLState *pDVar5;
-  scrContext_t *psVar6;
+  uint nameHash;
+  DDLType DVar3;
+  DDLState *pDVar4;
+  scrContext_t *psVar5;
   undefined1 local_68 [32];
   undefined1 local_48 [16];
   undefined1 auStack_38 [16];
@@ -46,26 +46,26 @@ short __cdecl GetLifeCountUpToMax(void)
   local_68._16_16_ = (undefined1  [16])0x0;
   local_48._8_4_ = -1;
   local_68._8_4_ = -1;
-  pDVar5 = DDL_GetRootState(&local_28,s_matchdataDDLDef);
-  local_48[0] = pDVar5->isValid;
-  local_48._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
-  local_48._4_4_ = pDVar5->offset;
-  local_48._8_4_ = pDVar5->arrayIndex;
-  local_48._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
-  auStack_38._0_8_ = pDVar5->member;
-  auStack_38._8_8_ = pDVar5->ddlDef;
-  uVar3 = SL_GetRawHash(scr_const.lifeCount);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_48,(DDLState *)local_68,uVar3,(char *)0x0);
+  pDVar4 = DDL_GetRootState(&local_28,s_matchdataDDLDef);
+  local_48[0] = pDVar4->isValid;
+  local_48._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+  local_48._4_4_ = pDVar4->offset;
+  local_48._8_4_ = pDVar4->arrayIndex;
+  local_48._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+  auStack_38._0_8_ = pDVar4->member;
+  auStack_38._8_8_ = pDVar4->ddlDef;
+  nameHash = SL_GetRawHash(scr_const.lifeCount);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_48,(DDLState *)local_68,nameHash,(char *)0x0);
   if (!bVar1) {
-    psVar6 = ScriptContext_Server();
-    Scr_Error(COM_ERR_3423,psVar6,
+    psVar5 = ScriptContext_Server();
+    Scr_Error(COM_ERR_3423,psVar5,
               "Invalid match data definition specified. Must contain a lifeCount field.");
     return 0;
   }
-  DVar4 = DDL_GetType((DDLState *)local_68);
-  if (DVar4 != DDL_SHORT_TYPE) {
-    psVar6 = ScriptContext_Server();
-    Scr_Error(COM_ERR_3424,psVar6,
+  DVar3 = DDL_GetType((DDLState *)local_68);
+  if (DVar3 != DDL_SHORT_TYPE) {
+    psVar5 = ScriptContext_Server();
+    Scr_Error(COM_ERR_3424,psVar5,
               "Invalid match data definition specified. lifeCount must be a short");
     return 0;
   }
@@ -157,43 +157,43 @@ short __cdecl GetPlayerCount(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl DDLGetUInt(DDLState *param_1,scr_string_t param_2)
+uint __cdecl DDLGetUInt(DDLState *searchState,scr_string_t name)
 
 {
   bool bVar1;
   uint uVar2;
   DDLType DVar3;
-  scrContext_t *psVar4;
-  ComErrorCode CVar5;
-  char *pcVar6;
+  scrContext_t *scrContext;
+  ComErrorCode uniqueErrorCode;
+  char *error;
   undefined1 local_28 [32];
   
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
   local_28._16_16_ = (undefined1  [16])0x0;
-  if (param_1 == (DDLState *)0x0) {
+  if (searchState == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(searchState != 0)","%s");
   }
-  psVar4 = ScriptContext_Server();
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash(param_1,(DDLState *)local_28,uVar2,(char *)0x0);
+  scrContext = ScriptContext_Server();
+  uVar2 = SL_GetRawHash(name);
+  bVar1 = DDL_MoveToNameByHash(searchState,(DDLState *)local_28,uVar2,(char *)0x0);
   if (bVar1) {
     DVar3 = DDL_GetType((DDLState *)local_28);
     if (((DVar3 & ~DDL_INT_TYPE) == DDL_BYTE_TYPE) && (DVar3 != DDL_UINT_TYPE)) {
       uVar2 = DDL_GetUInt((DDLState *)local_28,&s_matchdataDDLContext);
       return uVar2;
     }
-    pcVar6 = "Invalid match data definition specified. Must be a int, short or byte type";
-    CVar5 = COM_ERR_3426;
+    error = "Invalid match data definition specified. Must be a int, short or byte type";
+    uniqueErrorCode = COM_ERR_3426;
   }
   else {
-    pcVar6 = "Invalid match data definition specified.";
-    CVar5 = COM_ERR_3425;
+    error = "Invalid match data definition specified.";
+    uniqueErrorCode = COM_ERR_3425;
   }
-  Scr_Error(CVar5,psVar4,pcVar6);
+  Scr_Error(uniqueErrorCode,scrContext,error);
   return 0;
 }
 
@@ -203,7 +203,7 @@ uint __cdecl DDLGetUInt(DDLState *param_1,scr_string_t param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-double __cdecl DensityAnomaly(int *param_1,int param_2)
+double __cdecl DensityAnomaly(int *arr,int size)
 
 {
   ulonglong uVar1;
@@ -240,19 +240,19 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_ef8;
-  if (param_2 < 2) {
+  if (size < 2) {
     dVar17 = 1.0;
   }
   else {
     iVar16 = 0;
-    uVar10 = param_2 - 1;
+    uVar10 = size - 1;
     if (0 < (int)uVar10) {
       do {
-        uVar4 = (param_2 - iVar16) - 1;
+        uVar4 = (size - iVar16) - 1;
         if (0 < (int)uVar4) {
           uVar15 = (ulonglong)uVar4;
-          iVar9 = *param_1;
-          piVar13 = param_1;
+          iVar9 = *arr;
+          piVar13 = arr;
           do {
             iVar14 = piVar13[1];
             if (iVar14 < iVar9) {
@@ -271,13 +271,13 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
     iVar9 = 0;
     iVar16 = iVar9;
     if (((0 < (int)uVar10) && (iVar16 = 0, 7 < uVar10)) &&
-       ((param_1 + (int)uVar10 < local_ef8 || (local_ef8 + (param_2 + -2) < param_1)))) {
+       ((arr + (int)uVar10 < local_ef8 || (local_ef8 + (size + -2) < arr)))) {
       uVar4 = uVar10 & 0x80000007;
       if ((int)uVar4 < 0) {
         uVar4 = (uVar4 - 1 | 0xfffffff8) + 1;
       }
       lVar8 = 0;
-      puVar5 = (ulonglong *)(param_1 + 3);
+      puVar5 = (ulonglong *)(arr + 3);
       do {
         auVar18._8_8_ = 0;
         auVar18._0_8_ = puVar5[-1];
@@ -327,7 +327,7 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
     lVar11 = (longlong)(int)uVar10;
     if (lVar8 < lVar11) {
       if (3 < lVar11 - lVar8) {
-        puVar6 = (uint *)(param_1 + lVar8 + 2);
+        puVar6 = (uint *)(arr + lVar8 + 2);
         do {
           auVar18 = vcvtdq2pd_avx(ZEXT416(puVar6[-1]));
           auVar19 = vcvtdq2pd_avx(ZEXT416(puVar6[-2]));
@@ -345,10 +345,10 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
         } while (lVar8 < lVar11 + -3);
       }
       for (; lVar8 < lVar11; lVar8 = lVar8 + 1) {
-        local_ef8[lVar8] = (double)param_1[lVar8 + 1] - (double)param_1[lVar8];
+        local_ef8[lVar8] = (double)arr[lVar8 + 1] - (double)arr[lVar8];
       }
     }
-    iVar16 = param_2 + -2;
+    iVar16 = size + -2;
     iVar9 = 0;
     if (0 < iVar16) {
       do {
@@ -413,7 +413,7 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
     else {
       dVar2 = ((&dStack_f00)[(int)uVar10 / 2] + local_ef8[(int)uVar10 / 2]) * 0.5;
     }
-    dVar26 = ((double)param_1[lVar11] - (double)*param_1) / (double)(int)uVar10;
+    dVar26 = ((double)arr[lVar11] - (double)*arr) / (double)(int)uVar10;
     dVar17 = 0.0;
     if (dVar26 != 0.0) {
       dVar17 = dVar2 / dVar26;
@@ -436,7 +436,7 @@ double __cdecl DensityAnomaly(int *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ComputeBoostingScoreForPlayer(int param_1)
+void __cdecl ComputeBoostingScoreForPlayer(int attackingPlayerSlot)
 
 {
   undefined1 auVar1 [16];
@@ -450,31 +450,31 @@ void __cdecl ComputeBoostingScoreForPlayer(int param_1)
   uint uVar9;
   scrContext_t *psVar10;
   ComErrorCode CVar11;
-  int iVar12;
-  uint uVar13;
-  longlong lVar14;
-  char *pcVar15;
-  uint *puVar16;
+  int index;
+  uint uVar12;
+  longlong lVar13;
+  char *pcVar14;
+  uint *puVar15;
+  double dVar16;
   double dVar17;
   double dVar18;
   double dVar19;
   double dVar20;
-  double dVar21;
-  undefined1 auVar22 [16];
-  undefined4 uVar23;
-  double dVar24;
-  undefined4 uVar25;
-  double dVar26;
-  float fVar27;
-  double dVar28;
-  undefined1 auVar29 [64];
+  undefined1 auVar21 [16];
+  undefined4 uVar22;
+  double dVar23;
+  undefined4 uVar24;
+  double dVar25;
+  float fVar26;
+  double dVar27;
+  undefined1 auVar28 [64];
+  undefined4 uVar29;
   undefined4 uVar30;
   undefined4 uVar31;
   undefined4 uVar32;
-  undefined4 uVar33;
-  double dVar34;
-  undefined8 uVar35;
-  double dVar36;
+  double dVar33;
+  undefined8 uVar34;
+  double dVar35;
   undefined1 auStackY_26e8 [32];
   uint local_26b8;
   uint local_26b4;
@@ -500,19 +500,19 @@ void __cdecl ComputeBoostingScoreForPlayer(int param_1)
   local_d8 = __security_cookie ^ (ulonglong)auStackY_26e8;
   local_2658[0] = false;
   local_2658._4_4_ = 0;
-  dVar17 = 0.0;
+  dVar16 = 0.0;
   local_26b8 = 0;
   local_2658._8_4_ = -1;
   local_26ac = 0;
   local_2618._0_8_ = 0.0;
   local_2658._16_16_ = (undefined1  [16])0x0;
-  dVar21 = 0.0;
-  dVar36 = 0.0;
+  dVar20 = 0.0;
+  dVar35 = 0.0;
   local_26b0 = 0;
-  lVar14 = 0;
+  lVar13 = 0;
   local_26b4 = 0;
   uVar8 = 0;
-  local_2688 = param_1;
+  local_2688 = attackingPlayerSlot;
   memset(local_2608,0,0x76c);
   memset(local_1e98,0,0x76c);
   memset(local_1728,0,0x76c);
@@ -522,42 +522,43 @@ void __cdecl ComputeBoostingScoreForPlayer(int param_1)
   local_2638._4_4_ = 0;
   local_2638._8_4_ = -1;
   local_2638._16_16_ = (undefined1  [16])0x0;
-  if (0x1d < param_1) {
+  if (0x1d < attackingPlayerSlot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(playerSlot < 30)","%s");
   }
-  if ((-1 < param_1) &&
-     (bVar3 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_2638,param_1), bVar3)) {
+  if ((-1 < attackingPlayerSlot) &&
+     (bVar3 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_2638,attackingPlayerSlot),
+     bVar3)) {
     local_2684 = DDLGetUInt((DDLState *)local_2638,scr_const.mostKilledPlayer);
     sVar4 = GetLifeCountUpToMax();
     local_2680 = (int)sVar4;
-    iVar12 = 0;
-    auVar29 = ZEXT1264(ZEXT812(0));
+    index = 0;
+    auVar28 = ZEXT1264(ZEXT812(0));
     uVar5 = 0;
     uVar9 = 0;
-    uVar13 = 0;
-    uVar35 = local_2618._0_8_;
+    uVar12 = 0;
+    uVar34 = local_2618._0_8_;
     if (0 < sVar4) {
-      puVar16 = local_848;
+      puVar15 = local_848;
       do {
         uVar6 = 0;
         uVar5 = local_26b8;
         uVar9 = local_26ac;
-        uVar13 = local_26b0;
-        uVar35 = dVar17;
-        if (0x76b < lVar14) break;
+        uVar12 = local_26b0;
+        uVar34 = dVar16;
+        if (0x76b < lVar13) break;
         local_2678[0] = false;
         local_2678._4_4_ = 0;
         local_2678._8_4_ = -1;
         local_2678._16_16_ = (undefined1  [16])0x0;
-        if (0x1da < iVar12) {
+        if (0x1da < index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp",
                              0xa2,ASSERT_TYPE_ASSERT,"(lifeSlot < 475)","%s");
         }
-        if (-1 < iVar12) {
-          DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_2678,iVar12);
+        if (-1 < index) {
+          DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_2678,index);
         }
         sVar2 = scr_const.player;
         local_26a8._16_16_ = (undefined1  [16])0x0;
@@ -571,17 +572,17 @@ void __cdecl ComputeBoostingScoreForPlayer(int param_1)
         if (bVar3) {
           DVar7 = DDL_GetType((DDLState *)local_26a8);
           if (((DVar7 & ~DDL_INT_TYPE) != DDL_BYTE_TYPE) || (DVar7 == DDL_UINT_TYPE)) {
-            pcVar15 = "Invalid match data definition specified. Must be a int, short or byte type";
+            pcVar14 = "Invalid match data definition specified. Must be a int, short or byte type";
             CVar11 = COM_ERR_3426;
             goto LAB_140b81c14;
           }
           uVar6 = DDL_GetUInt((DDLState *)local_26a8,&s_matchdataDDLContext);
         }
         else {
-          pcVar15 = "Invalid match data definition specified.";
+          pcVar14 = "Invalid match data definition specified.";
           CVar11 = COM_ERR_3425;
 LAB_140b81c14:
-          Scr_Error(CVar11,psVar10,pcVar15);
+          Scr_Error(CVar11,psVar10,pcVar14);
         }
         sVar2 = scr_const.attacker;
         local_26a8._16_16_ = (undefined1  [16])0x0;
@@ -595,39 +596,39 @@ LAB_140b81c14:
         if (bVar3) {
           DVar7 = DDL_GetType((DDLState *)local_26a8);
           if (((DVar7 & ~DDL_INT_TYPE) != DDL_BYTE_TYPE) || (DVar7 == DDL_UINT_TYPE)) {
-            pcVar15 = "Invalid match data definition specified. Must be a int, short or byte type";
+            pcVar14 = "Invalid match data definition specified. Must be a int, short or byte type";
             CVar11 = COM_ERR_3426;
             goto LAB_140b81cac;
           }
           uVar5 = DDL_GetUInt((DDLState *)local_26a8,&s_matchdataDDLContext);
         }
         else {
-          pcVar15 = "Invalid match data definition specified.";
+          pcVar14 = "Invalid match data definition specified.";
           CVar11 = COM_ERR_3425;
 LAB_140b81cac:
-          Scr_Error(CVar11,psVar10,pcVar15);
+          Scr_Error(CVar11,psVar10,pcVar14);
           uVar5 = 0;
         }
         if ((uVar5 == local_2688) && (uVar5 != uVar6)) {
           uVar8 = SL_GetRawHash(scr_const.spawnPos);
           DDL_MoveToNameByHash((DDLState *)local_2678,(DDLState *)local_2658,uVar8,(char *)0x0);
           Com_DDL_GetShortVec3((DDLState *)local_2658,&s_matchdataDDLContext,&local_2618);
-          uVar23 = local_2618.v[1];
-          uVar25 = local_2618.v[0];
+          uVar22 = local_2618.v[1];
+          uVar24 = local_2618.v[0];
           uVar8 = SL_GetRawHash(scr_const.attackerPos);
           DDL_MoveToNameByHash((DDLState *)local_2678,(DDLState *)local_2658,uVar8,(char *)0x0);
           Com_DDL_GetShortVec3((DDLState *)local_2658,&s_matchdataDDLContext,&local_2618);
-          uVar32 = local_2618.v[0];
-          uVar33 = local_2618.v[1];
+          uVar31 = local_2618.v[0];
+          uVar32 = local_2618.v[1];
           uVar8 = SL_GetRawHash(scr_const.deathPos);
           DDL_MoveToNameByHash((DDLState *)local_2678,(DDLState *)local_2658,uVar8,(char *)0x0);
           Com_DDL_GetShortVec3((DDLState *)local_2658,&s_matchdataDDLContext,&local_2618);
-          uVar30 = local_2618.v[0];
-          uVar31 = local_2618.v[1];
+          uVar29 = local_2618.v[0];
+          uVar30 = local_2618.v[1];
           uVar5 = DDLGetUInt((DDLState *)local_2678,scr_const.spawnTime_msFromMatchStart);
           uVar9 = DDLGetUInt((DDLState *)local_2678,scr_const.deathTime_msFromMatchStart);
-          dVar24 = (double)SQRT(((float)uVar30 - (float)uVar25) * ((float)uVar30 - (float)uVar25) +
-                                ((float)uVar31 - (float)uVar23) * ((float)uVar31 - (float)uVar23));
+          dVar23 = (double)SQRT(((float)uVar29 - (float)uVar24) * ((float)uVar29 - (float)uVar24) +
+                                ((float)uVar30 - (float)uVar22) * ((float)uVar30 - (float)uVar22));
           local_26a8._16_16_ = (undefined1  [16])0x0;
           local_26a8[0] = false;
           local_26a8._4_4_ = 0;
@@ -639,74 +640,74 @@ LAB_140b81cac:
           bVar3 = DDL_GetBool((DDLState *)local_26a8,&s_matchdataDDLContext);
           uVar8 = local_26b4;
           if ((uVar9 != 0) &&
-             ((((fVar27 = auVar29._0_4_, (float)uVar32 != fVar27 || ((float)uVar33 != fVar27)) ||
-               ((float)uVar30 != fVar27)) || ((float)uVar31 != fVar27)))) {
-            *(int *)((longlong)local_2608 + lVar14) = (int)(float)uVar32;
-            *(int *)((longlong)local_1e98 + lVar14) = (int)(float)uVar33;
-            *(int *)((longlong)local_1728 + lVar14) = (int)(float)uVar30;
-            *(int *)((longlong)local_fb8 + lVar14) = (int)(float)uVar31;
-            dVar21 = dVar21 + dVar24;
+             ((((fVar26 = auVar28._0_4_, (float)uVar31 != fVar26 || ((float)uVar32 != fVar26)) ||
+               ((float)uVar29 != fVar26)) || ((float)uVar30 != fVar26)))) {
+            *(int *)((longlong)local_2608 + lVar13) = (int)(float)uVar31;
+            *(int *)((longlong)local_1e98 + lVar13) = (int)(float)uVar32;
+            *(int *)((longlong)local_1728 + lVar13) = (int)(float)uVar29;
+            *(int *)((longlong)local_fb8 + lVar13) = (int)(float)uVar30;
+            dVar20 = dVar20 + dVar23;
             if (bVar3) {
               local_26ac = local_26ac + 1;
             }
             if (uVar6 == local_2684) {
-              *puVar16 = uVar9;
-              dVar17 = dVar17 + (double)(int)(uVar9 - uVar5);
-              dVar36 = dVar36 + dVar24;
+              *puVar15 = uVar9;
+              dVar16 = dVar16 + (double)(int)(uVar9 - uVar5);
+              dVar35 = dVar35 + dVar23;
               if (bVar3) {
                 local_26b0 = local_26b0 + 1;
               }
-              puVar16 = puVar16 + 1;
+              puVar15 = puVar15 + 1;
               local_26b4 = local_26b4 + 1;
               local_26b8 = local_26b8 + 1;
-              lVar14 = lVar14 + 4;
+              lVar13 = lVar13 + 4;
               uVar8 = local_26b4;
             }
             else {
               local_26b8 = local_26b8 + 1;
-              lVar14 = lVar14 + 4;
+              lVar13 = lVar13 + 4;
             }
           }
         }
-        iVar12 = iVar12 + 1;
+        index = index + 1;
         uVar5 = local_26b8;
         uVar9 = local_26ac;
-        uVar13 = local_26b0;
-        uVar35 = dVar17;
-      } while (iVar12 < local_2680);
+        uVar12 = local_26b0;
+        uVar34 = dVar16;
+      } while (index < local_2680);
     }
-    local_2618._0_8_ = uVar35;
+    local_2618._0_8_ = uVar34;
     if (uVar8 != 0) {
-      dVar17 = DensityAnomaly(local_2608,uVar5);
-      dVar24 = DensityAnomaly(local_1e98,uVar5);
-      dVar18 = DensityAnomaly(local_1728,uVar5);
-      dVar19 = DensityAnomaly(local_fb8,uVar5);
-      dVar34 = 1.0;
-      uVar35 = 0;
-      auVar22 = vcvtdq2pd_avx(ZEXT416(uVar5));
+      dVar16 = DensityAnomaly(local_2608,uVar5);
+      dVar23 = DensityAnomaly(local_1e98,uVar5);
+      dVar17 = DensityAnomaly(local_1728,uVar5);
+      dVar18 = DensityAnomaly(local_fb8,uVar5);
+      dVar33 = 1.0;
+      uVar34 = 0;
+      auVar21 = vcvtdq2pd_avx(ZEXT416(uVar5));
       auVar1 = vcvtdq2pd_avx(ZEXT416(uVar8));
-      auVar29 = ZEXT1664(auVar1);
-      dVar26 = 1.0 / auVar22._0_8_;
-      dVar28 = 1.0 / auVar1._0_8_;
-      dVar20 = DensityAnomaly((int *)local_848,uVar8);
-      auVar22 = vcvtdq2pd_avx(ZEXT416(uVar9));
-      auVar1 = vcvtdq2pd_avx(ZEXT416(uVar13));
-      dVar21 = exp((dVar20 - 0.8882972002029419) * 1.4066955571203008 -
-                   (((((((((((auVar22._0_8_ - 0.6952381134033203) * 0.07824676076104672 -
+      auVar28 = ZEXT1664(auVar1);
+      dVar25 = 1.0 / auVar21._0_8_;
+      dVar27 = 1.0 / auVar1._0_8_;
+      dVar19 = DensityAnomaly((int *)local_848,uVar8);
+      auVar21 = vcvtdq2pd_avx(ZEXT416(uVar9));
+      auVar1 = vcvtdq2pd_avx(ZEXT416(uVar12));
+      dVar20 = exp((dVar19 - 0.8882972002029419) * 1.4066955571203008 -
+                   (((((((((((auVar21._0_8_ - 0.6952381134033203) * 0.07824676076104672 -
                             1.914880394935608) -
-                           (dVar26 * dVar21 - 1617.6500244140625) * 0.0005319052846211737) +
-                           (auVar29._0_8_ - 7.414285659790039) * 0.1259598565060783 +
-                          (auVar29._0_8_ * dVar26 - 0.6220188140869141) * 5.98438814329156) -
-                         (dVar28 * dVar36 - 1537.1138916015625) * 0.0006035912900829848) +
-                        (auVar1._0_8_ * dVar28 - 0.06483273208141327) * 1.1126038265177671) -
-                       (dVar28 * (double)local_2618._0_8_ - 44503.34375) * 1.588886581868211e-06) -
-                      (dVar17 - 0.5772963166236877) * 1.0988059605652054) -
-                     (dVar24 - 0.5497422218322754) * 1.1791360898398902) -
-                    (dVar18 - 0.5733153820037842) * 2.1792030143836967) -
-                   (dVar19 - 0.5708056688308716) * 1.9334920650996321));
-      auVar22._0_8_ = dVar34 / (dVar21 + dVar34);
-      auVar22._8_8_ = uVar35;
-      auVar29 = ZEXT1664(CONCAT124(auVar22._4_12_,(float)auVar22._0_8_));
+                           (dVar25 * dVar20 - 1617.6500244140625) * 0.0005319052846211737) +
+                           (auVar28._0_8_ - 7.414285659790039) * 0.1259598565060783 +
+                          (auVar28._0_8_ * dVar25 - 0.6220188140869141) * 5.98438814329156) -
+                         (dVar27 * dVar35 - 1537.1138916015625) * 0.0006035912900829848) +
+                        (auVar1._0_8_ * dVar27 - 0.06483273208141327) * 1.1126038265177671) -
+                       (dVar27 * (double)local_2618._0_8_ - 44503.34375) * 1.588886581868211e-06) -
+                      (dVar16 - 0.5772963166236877) * 1.0988059605652054) -
+                     (dVar23 - 0.5497422218322754) * 1.1791360898398902) -
+                    (dVar17 - 0.5733153820037842) * 2.1792030143836967) -
+                   (dVar18 - 0.5708056688308716) * 1.9334920650996321));
+      auVar21._0_8_ = dVar33 / (dVar20 + dVar33);
+      auVar21._8_8_ = uVar34;
+      auVar28 = ZEXT1664(CONCAT124(auVar21._4_12_,(float)auVar21._0_8_));
     }
     local_26a8._16_16_ = (undefined1  [16])0x0;
     local_26a8[0] = false;
@@ -715,7 +716,7 @@ LAB_140b81cac:
     uVar8 = SL_GetRawHash(scr_const.boostingScore);
     bVar3 = DDL_MoveToNameByHash((DDLState *)local_2638,(DDLState *)local_26a8,uVar8,(char *)0x0);
     if (bVar3) {
-      DDL_SetFloat((DDLState *)local_26a8,&s_matchdataDDLContext,auVar29._0_4_);
+      DDL_SetFloat((DDLState *)local_26a8,&s_matchdataDDLContext,auVar28._0_4_);
     }
     else {
       Com_PrintError(0x10,"Unable to navigate to correct leaf in matchrecorder\n");
@@ -754,7 +755,7 @@ LAB_140b81cac:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FindNemesisForPlayer(int param_1)
+void __cdecl FindNemesisForPlayer(int player)
 
 {
   scr_string_t sVar1;
@@ -772,12 +773,12 @@ void __cdecl FindNemesisForPlayer(int param_1)
   float *pfVar13;
   uint uVar14;
   ulonglong uVar15;
-  int iVar16;
-  ulonglong uVar17;
-  float fVar18;
+  int index;
+  ulonglong uVar16;
+  float fVar17;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  float fVar19;
+  float fVar18;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined1 auStackY_a78 [32];
@@ -797,8 +798,8 @@ void __cdecl FindNemesisForPlayer(int param_1)
   undefined8 uStack_30;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a78;
-  uVar11 = (ulonglong)param_1;
-  local_a10 = param_1;
+  uVar11 = (ulonglong)player;
+  local_a10 = player;
   memset(local_9b8,0,800);
   memset(local_698,0,800);
   memset(local_378,0,800);
@@ -811,14 +812,14 @@ void __cdecl FindNemesisForPlayer(int param_1)
   if (0 < sVar3) {
     local_38 = unaff_XMM6_Qa;
     uStack_30 = unaff_XMM6_Qb;
-    fVar18 = 1.0;
-    uVar17 = 0;
+    fVar17 = 1.0;
+    uVar16 = 0;
     local_48 = unaff_XMM7_Qa;
     uStack_40 = unaff_XMM7_Qb;
-    fVar19 = 1.5;
+    fVar18 = 1.5;
     local_a08 = 0;
     do {
-      if (uVar17 != uVar15) {
+      if (uVar16 != uVar15) {
         if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -831,28 +832,28 @@ void __cdecl FindNemesisForPlayer(int param_1)
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
         if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[local_a08] !=
-            g_entityIsInUse[uVar17]) {
+            g_entityIsInUse[uVar16]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[uVar17] != '\0') {
-          iVar16 = 0;
+        if (g_entityIsInUse[uVar16] != '\0') {
+          index = 0;
           if (0 < sVar4) {
             do {
               local_a30[0] = false;
               local_a30._4_4_ = 0;
               local_a30._8_4_ = -1;
               local_a30._16_16_ = (undefined1  [16])0x0;
-              if (0x1da < iVar16) {
+              if (0x1da < index) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp"
                                    ,0xa2,ASSERT_TYPE_ASSERT,"(lifeSlot < 475)","%s");
               }
-              if ((-1 < iVar16) &&
-                 (bVar2 = DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_a30,iVar16),
+              if ((-1 < index) &&
+                 (bVar2 = DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_a30,index),
                  sVar1 = scr_const.player, bVar2)) {
                 local_a00._16_16_ = (undefined1  [16])0x0;
                 local_a00[0] = false;
@@ -907,50 +908,50 @@ LAB_140b8350c:
                 }
                 uVar11 = (ulonglong)local_a10;
                 if (((uVar5 & 0xff) == local_a10) && ((uVar6 & 0xff) == uVar14)) {
-                  local_698[uVar17] = local_698[uVar17] + 1;
-                  local_9b8[uVar17] = fVar19 + local_9b8[uVar17];
+                  local_698[uVar16] = local_698[uVar16] + 1;
+                  local_9b8[uVar16] = fVar18 + local_9b8[uVar16];
                 }
                 if (((uVar5 & 0xff) == uVar14) && ((uVar6 & 0xff) == local_a10)) {
-                  local_378[uVar17] = local_378[uVar17] + 1;
-                  local_9b8[uVar17] = fVar18 + local_9b8[uVar17];
+                  local_378[uVar16] = local_378[uVar16] + 1;
+                  local_9b8[uVar16] = fVar17 + local_9b8[uVar16];
                 }
               }
-              iVar16 = iVar16 + 1;
-            } while (iVar16 < sVar4);
+              index = index + 1;
+            } while (index < sVar4);
             uVar15 = (ulonglong)(int)uVar11;
             iVar10 = local_a0c;
           }
         }
       }
-      param_1 = (int)uVar11;
+      player = (int)uVar11;
       local_a08 = local_a08 + 0x5b0;
       uVar14 = uVar14 + 1;
-      uVar17 = uVar17 + 1;
+      uVar16 = uVar16 + 1;
     } while ((int)uVar14 < iVar10);
   }
   uVar5 = 0;
   uVar14 = 0xffffffff;
-  fVar18 = 0.0;
+  fVar17 = 0.0;
   if (3 < iVar10) {
     uVar6 = 2;
     uVar11 = 2;
     pfVar13 = local_9b8 + 1;
     do {
-      if ((uVar11 - 2 != uVar15) && (fVar18 < pfVar13[-1])) {
+      if ((uVar11 - 2 != uVar15) && (fVar17 < pfVar13[-1])) {
         uVar14 = uVar5;
-        fVar18 = pfVar13[-1];
+        fVar17 = pfVar13[-1];
       }
-      if ((uVar11 - 1 != uVar15) && (fVar18 < *pfVar13)) {
+      if ((uVar11 - 1 != uVar15) && (fVar17 < *pfVar13)) {
         uVar14 = uVar6 - 1;
-        fVar18 = *pfVar13;
+        fVar17 = *pfVar13;
       }
-      if ((uVar11 != uVar15) && (fVar18 < pfVar13[1])) {
+      if ((uVar11 != uVar15) && (fVar17 < pfVar13[1])) {
         uVar14 = uVar6;
-        fVar18 = pfVar13[1];
+        fVar17 = pfVar13[1];
       }
-      if ((uVar11 + 1 != uVar15) && (fVar18 < pfVar13[2])) {
+      if ((uVar11 + 1 != uVar15) && (fVar17 < pfVar13[2])) {
         uVar14 = uVar6 + 1;
-        fVar18 = pfVar13[2];
+        fVar17 = pfVar13[2];
       }
       uVar11 = uVar11 + 4;
       pfVar13 = pfVar13 + 4;
@@ -961,9 +962,9 @@ LAB_140b8350c:
   if ((int)uVar5 < iVar10) {
     uVar11 = (ulonglong)(int)uVar5;
     do {
-      if ((uVar11 != uVar15) && (fVar18 < local_9b8[uVar11])) {
+      if ((uVar11 != uVar15) && (fVar17 < local_9b8[uVar11])) {
         uVar14 = uVar5;
-        fVar18 = local_9b8[uVar11];
+        fVar17 = local_9b8[uVar11];
       }
       uVar11 = uVar11 + 1;
       uVar5 = uVar5 + 1;
@@ -973,15 +974,15 @@ LAB_140b8350c:
   local_9e0._4_4_ = 0;
   local_9e0._8_4_ = -1;
   local_9e0._16_16_ = (undefined1  [16])0x0;
-  if (0x1d < param_1) {
+  if (0x1d < player) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(playerSlot < 30)","%s");
   }
-  if (param_1 < 0) {
+  if (player < 0) {
     return;
   }
-  bVar2 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_9e0,param_1);
+  bVar2 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_9e0,player);
   if (!bVar2) {
     return;
   }
@@ -1061,7 +1062,7 @@ LAB_140b83874:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FindMostKilledPlayerForPlayer(int param_1)
+void __cdecl FindMostKilledPlayerForPlayer(int player)
 
 {
   uint uVar1;
@@ -1076,10 +1077,10 @@ void __cdecl FindMostKilledPlayerForPlayer(int param_1)
   uint uVar10;
   char *pcVar11;
   uint uVar12;
-  int iVar13;
-  uint uVar14;
-  longlong lVar15;
-  uint *puVar16;
+  int index;
+  uint uVar13;
+  longlong lVar14;
+  uint *puVar15;
   undefined1 auStackY_728 [32];
   undefined1 local_6e0 [32];
   undefined1 local_6c0 [32];
@@ -1098,9 +1099,9 @@ void __cdecl FindMostKilledPlayerForPlayer(int param_1)
   uVar12 = 0;
   if (0 < sVar4) {
     local_6a0 = 0;
-    lVar15 = 0;
+    lVar14 = 0;
     do {
-      if (lVar15 != param_1) {
+      if (lVar14 != player) {
         if (0x7ff < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1113,27 +1114,27 @@ void __cdecl FindMostKilledPlayerForPlayer(int param_1)
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
         if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[local_6a0] !=
-            g_entityIsInUse[lVar15]) {
+            g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if ((g_entityIsInUse[lVar15] != '\0') && (iVar13 = 0, 0 < (short)uVar10)) {
+        if ((g_entityIsInUse[lVar14] != '\0') && (index = 0, 0 < (short)uVar10)) {
           do {
             uVar10 = 0;
             local_6e0[0] = false;
             local_6e0._4_4_ = 0;
             local_6e0._8_4_ = -1;
             local_6e0._16_16_ = (undefined1  [16])0x0;
-            if (0x1da < iVar13) {
+            if (0x1da < index) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp"
                                  ,0xa2,ASSERT_TYPE_ASSERT,"(lifeSlot < 475)","%s");
             }
-            if (-1 < iVar13) {
-              DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_6e0,iVar13);
+            if (-1 < index) {
+              DDL_MoveToIndex(&g_lifeBufState,(DDLState *)local_6e0,index);
             }
             sVar2 = scr_const.player;
             local_6c0._16_16_ = (undefined1  [16])0x0;
@@ -1186,20 +1187,20 @@ LAB_140b82d32:
               Scr_Error(CVar9,psVar8,pcVar11);
               uVar6 = 0;
             }
-            if (((uVar10 & 0xff) == uVar12) && ((uVar6 & 0xff) == param_1)) {
-              local_678[lVar15] = local_678[lVar15] + 1;
+            if (((uVar10 & 0xff) == uVar12) && ((uVar6 & 0xff) == player)) {
+              local_678[lVar14] = local_678[lVar14] + 1;
             }
-            if (((uVar10 & 0xff) == param_1) && ((uVar6 & 0xff) == uVar12)) {
-              local_358[lVar15] = local_358[lVar15] + 1;
+            if (((uVar10 & 0xff) == player) && ((uVar6 & 0xff) == uVar12)) {
+              local_358[lVar14] = local_358[lVar14] + 1;
             }
             uVar10 = (uint)(short)uVar5;
-            iVar13 = iVar13 + 1;
-          } while (iVar13 < (int)uVar10);
+            index = index + 1;
+          } while (index < (int)uVar10);
         }
       }
       local_6a0 = local_6a0 + 0x5b0;
       uVar12 = uVar12 + 1;
-      lVar15 = lVar15 + 1;
+      lVar14 = lVar14 + 1;
     } while ((int)uVar12 < (int)sVar4);
   }
   uVar6 = 0;
@@ -1207,35 +1208,35 @@ LAB_140b82d32:
   uVar10 = 0;
   sVar4 = GetPlayerCount();
   if (0 < sVar4) {
-    puVar16 = local_678;
-    uVar14 = 0xffffffff;
+    puVar15 = local_678;
+    uVar13 = 0xffffffff;
     do {
-      uVar1 = *puVar16;
-      puVar16 = puVar16 + 1;
+      uVar1 = *puVar15;
+      puVar15 = puVar15 + 1;
       uVar12 = uVar6;
       if ((int)uVar1 <= (int)uVar10) {
-        uVar12 = uVar14;
+        uVar12 = uVar13;
         uVar1 = uVar10;
       }
       uVar10 = uVar1;
       uVar6 = uVar6 + 1;
       sVar4 = GetPlayerCount();
-      uVar14 = uVar12;
+      uVar13 = uVar12;
     } while ((int)uVar6 < (int)sVar4);
   }
   local_698[0] = false;
   local_698._4_4_ = 0;
   local_698._8_4_ = -1;
   local_698._16_16_ = (undefined1  [16])0x0;
-  if (0x1d < param_1) {
+  if (0x1d < player) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_heuristics.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(playerSlot < 30)","%s");
   }
-  if (param_1 < 0) {
+  if (player < 0) {
     return;
   }
-  bVar3 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_698,param_1);
+  bVar3 = DDL_MoveToIndex(&g_playerBufferState,(DDLState *)local_698,player);
   if (!bVar3) {
     return;
   }

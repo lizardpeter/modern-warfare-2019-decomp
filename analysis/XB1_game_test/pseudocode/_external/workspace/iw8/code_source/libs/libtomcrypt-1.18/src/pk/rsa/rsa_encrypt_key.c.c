@@ -6,40 +6,38 @@
 // global ltc_mp unique:1000017c HighGlobal _func___cdecl_int_uchar_ptr_ulong_uchar_ptr_ulong_ptr_int_Rsa_key_ptr * (8)
 
 int __cdecl
-rsa_encrypt_key_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,uchar *param_5,
-                  ulong param_6,prng_state *param_7,int param_8,int param_9,int param_10,
-                  Rsa_key *param_11)
+rsa_encrypt_key_ex(uchar *in,ulong inlen,uchar *out,ulong *outlen,uchar *lparam,ulong lparamlen,
+                  prng_state *prng,int prng_idx,int hash_idx,int padding,Rsa_key *key)
 
 {
   int iVar1;
   Rsa_key *pRVar2;
   int iVar3;
+  ulong modulus_bitlen;
   ulong uVar4;
-  ulong uVar5;
   
-  iVar1 = param_10;
-  if (param_10 - 1U < 2) {
-    iVar3 = prng_is_valid(param_8);
-    if ((iVar3 == 0) && ((iVar1 != 2 || (iVar3 = hash_is_valid(param_9), iVar3 == 0)))) {
-      pRVar2 = param_11;
-      uVar4 = (*ltc_mp.count_bits)(param_11->N);
-      uVar5 = (*ltc_mp.unsigned_size)(pRVar2->N);
-      param_10 = *param_4;
-      if ((uint)param_10 < uVar5) {
-        *param_4 = uVar5;
+  iVar1 = padding;
+  if (padding - 1U < 2) {
+    iVar3 = prng_is_valid(prng_idx);
+    if ((iVar3 == 0) && ((iVar1 != 2 || (iVar3 = hash_is_valid(hash_idx), iVar3 == 0)))) {
+      pRVar2 = key;
+      modulus_bitlen = (*ltc_mp.count_bits)(key->N);
+      uVar4 = (*ltc_mp.unsigned_size)(pRVar2->N);
+      padding = *outlen;
+      if ((uint)padding < uVar4) {
+        *outlen = uVar4;
         iVar3 = 6;
       }
       else {
         if (iVar1 == 2) {
-          iVar3 = pkcs_1_oaep_encode(param_1,param_2,param_5,param_6,uVar4,param_7,param_8,param_9,
-                                     param_3,(ulong *)&param_10);
+          iVar3 = pkcs_1_oaep_encode(in,inlen,lparam,lparamlen,modulus_bitlen,prng,prng_idx,hash_idx
+                                     ,out,(ulong *)&padding);
         }
         else {
-          iVar3 = pkcs_1_v1_5_encode(param_1,param_2,2,uVar4,param_7,param_8,param_3,
-                                     (ulong *)&param_10);
+          iVar3 = pkcs_1_v1_5_encode(in,inlen,2,modulus_bitlen,prng,prng_idx,out,(ulong *)&padding);
         }
         if (iVar3 == 0) {
-          iVar3 = (*ltc_mp.rsa_me)(param_3,param_10,param_3,param_4,0,pRVar2);
+          iVar3 = (*ltc_mp.rsa_me)(out,padding,out,outlen,0,pRVar2);
         }
       }
     }

@@ -19,13 +19,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-Physics_WorldId __cdecl GetTurretWorldId(turret_handler param_1,LocalClientNum_t param_2)
+Physics_WorldId __cdecl GetTurretWorldId(turret_handler handler,LocalClientNum_t clientNum)
 
 {
-  if (param_1 == TURRET_HANDLER_CLIENT) {
-    return param_2 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  if (handler == TURRET_HANDLER_CLIENT) {
+    return clientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   }
-  if (param_1 != TURRET_HANDLER_SERVER) {
+  if (handler != TURRET_HANDLER_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"","Unknown turret handler");
@@ -47,30 +47,30 @@ Physics_WorldId __cdecl GetTurretWorldId(turret_handler param_1,LocalClientNum_t
 
 int __cdecl
 Turret_PlaceSentry_UpdateFooting
-          (turret_handler param_1,LocalClientNum_t param_2,int param_3,trace_t *param_4,
-          vec3_t *param_5,tmat33_t<vec3_t> *param_6)
+          (turret_handler handler,LocalClientNum_t localClientNum,int moverEntNum,trace_t *trace,
+          vec3_t *outOrigin,tmat33_t<vec3_t> *outAxis)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *v0;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
+  dvar_t *pdVar8;
   dvar_t *pdVar9;
-  dvar_t *pdVar10;
-  ushort uVar11;
-  float *pfVar12;
+  ushort uVar10;
+  float *pfVar11;
+  ulonglong uVar12;
+  vec4_t *color;
   ulonglong uVar13;
-  vec4_t *pvVar14;
-  ulonglong uVar15;
+  float fVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
-  uint uVar20;
+  undefined1 auVar17 [16];
+  uint uVar18;
   undefined1 auStackY_1d8 [32];
   uint local_178;
   undefined4 local_174;
@@ -98,48 +98,48 @@ Turret_PlaceSentry_UpdateFooting
   float local_ec;
   ulonglong local_e8;
   
-  pdVar10 = DVARVEC3_sentry_placement_feet_offset;
+  pdVar9 = DVARVEC3_sentry_placement_feet_offset;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_150._0_8_ = param_5;
-  local_158 = param_6;
-  local_168 = param_3;
-  if (param_4 == (trace_t *)0x0) {
+  local_150._0_8_ = outOrigin;
+  local_158 = outAxis;
+  local_168 = moverEntNum;
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)outOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)outOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)outOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x7c,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( outOrigin )[0] ) && !IS_NAN( ( outOrigin )[1] ) && !IS_NAN( ( outOrigin )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)param_6 & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_6->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_6->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)outAxis & 0x7f800000) == 0x7f800000) ||
+      (((uint)(outAxis->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(outAxis->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x7d,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( outAxis[0] )[0] ) && !IS_NAN( ( outAxis[0] )[1] ) && !IS_NAN( ( outAxis[0] )[2] ) )"
                        ,"%s");
   }
-  local_160 = param_6->m + 1;
+  local_160 = outAxis->m + 1;
   if (((((uint)local_160->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_6->_s_1).row1.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_6->_s_1).row1.v[2] & 0x7f800000) == 0x7f800000)) {
+      (((uint)(outAxis->_s_1).row1.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(outAxis->_s_1).row1.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x7e,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( outAxis[1] )[0] ) && !IS_NAN( ( outAxis[1] )[1] ) && !IS_NAN( ( outAxis[1] )[2] ) )"
                        ,"%s");
   }
-  pvVar1 = param_6->m + 2;
-  if (((((uint)pvVar1->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_6->_s_1).row2.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_6->_s_1).row2.v[2] & 0x7f800000) == 0x7f800000)) {
+  v0 = outAxis->m + 2;
+  if (((((uint)v0->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(outAxis->_s_1).row2.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(outAxis->_s_1).row2.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x7f,
                        ASSERT_TYPE_SANITY,
@@ -152,99 +152,72 @@ Turret_PlaceSentry_UpdateFooting
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC3_sentry_placement_feet_offset);
-  fVar16 = (pdVar10->current).value;
-  fVar18 = *(float *)((longlong)&pdVar10->current + 8);
-  fVar2 = *(float *)((longlong)&pdVar10->current + 4);
-  fVar3 = *(float *)param_6;
-  fVar17 = (param_6->_s_1).row0.v[1];
-  fVar4 = (param_6->_s_1).row0.v[2];
-  local_118 = fVar16 * fVar3 + param_5->v[0] + fVar2 * param_6->m[1].v[0] + fVar18 * pvVar1->v[0];
-  fStack_114 = fVar16 * fVar17 + param_5->v[1] + fVar2 * (param_6->_s_1).row1.v[1] +
-               fVar18 * (param_6->_s_1).row2.v[1];
-  fVar5 = fVar16 * -2.0;
-  fStack_110 = fVar16 * fVar4 + param_5->v[2] + fVar2 * (param_6->_s_1).row1.v[2] +
-               fVar18 * (param_6->_s_1).row2.v[2];
-  fStack_10c = fVar5 * fVar3 + local_118;
-  fVar2 = fVar2 * -2.0;
-  local_108 = fVar5 * fVar17 + fStack_114;
-  fStack_fc = fVar2 * (param_6->_s_1).row1.v[1] + local_108;
-  uVar13 = 0;
+  fVar14 = (pdVar9->current).value;
+  fVar16 = *(float *)((longlong)&pdVar9->current + 8);
+  fVar1 = *(float *)((longlong)&pdVar9->current + 4);
+  fVar2 = *(float *)outAxis;
+  fVar15 = (outAxis->_s_1).row0.v[1];
+  fVar3 = (outAxis->_s_1).row0.v[2];
+  local_118 = fVar14 * fVar2 + outOrigin->v[0] + fVar1 * outAxis->m[1].v[0] + fVar16 * v0->v[0];
+  fStack_114 = fVar14 * fVar15 + outOrigin->v[1] + fVar1 * (outAxis->_s_1).row1.v[1] +
+               fVar16 * (outAxis->_s_1).row2.v[1];
+  fVar4 = fVar14 * -2.0;
+  fStack_110 = fVar14 * fVar3 + outOrigin->v[2] + fVar1 * (outAxis->_s_1).row1.v[2] +
+               fVar16 * (outAxis->_s_1).row2.v[2];
+  fStack_10c = fVar4 * fVar2 + local_118;
+  fVar1 = fVar1 * -2.0;
+  local_108 = fVar4 * fVar15 + fStack_114;
+  fStack_fc = fVar1 * (outAxis->_s_1).row1.v[1] + local_108;
+  uVar12 = 0;
   local_16c = 0;
-  local_104 = fVar5 * fVar4 + fStack_110;
-  local_100 = fVar2 * param_6->m[1].v[0] + fStack_10c;
-  fVar16 = fVar16 * 2.0;
-  fStack_f8 = fVar2 * (param_6->_s_1).row1.v[2] + local_104;
-  fStack_f4 = fVar16 * fVar3 + local_100;
-  local_f0 = fVar16 * fVar17 + fStack_fc;
-  local_ec = fVar16 * fVar4 + fStack_f8;
-  local_174 = fVar18;
-  if (param_1 == TURRET_HANDLER_CLIENT) {
-    local_170 = param_2 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  local_104 = fVar4 * fVar3 + fStack_110;
+  local_100 = fVar1 * outAxis->m[1].v[0] + fStack_10c;
+  fVar14 = fVar14 * 2.0;
+  fStack_f8 = fVar1 * (outAxis->_s_1).row1.v[2] + local_104;
+  fStack_f4 = fVar14 * fVar2 + local_100;
+  local_f0 = fVar14 * fVar15 + fStack_fc;
+  local_ec = fVar14 * fVar3 + fStack_f8;
+  local_174 = fVar16;
+  if (handler == TURRET_HANDLER_CLIENT) {
+    local_170 = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   }
   else {
-    if (param_1 != TURRET_HANDLER_SERVER) {
+    if (handler != TURRET_HANDLER_SERVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x37,
                          ASSERT_TYPE_ASSERT,"","Unknown turret handler");
     }
     local_170 = PHYSICS_WORLD_ID_FIRST;
   }
-  uVar20 = 0x80000000;
+  uVar18 = 0x80000000;
   local_178 = 0;
-  pfVar12 = &fStack_110;
-  uVar15 = uVar13;
+  pfVar11 = &fStack_110;
+  uVar13 = uVar12;
   do {
-    pdVar10 = DVARFLT_sentry_placement_feet_trace_dist_z;
+    pdVar9 = DVARFLT_sentry_placement_feet_trace_dist_z;
     if (DVARFLT_sentry_placement_feet_trace_dist_z == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_feet_trace_dist_z);
-    fVar16 = (float)((pdVar10->current).unsignedInt ^ uVar20);
-    local_140.v[0] = fVar16 * pvVar1->v[0] + pfVar12[-2];
-    local_140.v[1] = fVar16 * (param_6->_s_1).row2.v[1] + pfVar12[-1];
-    local_140.v[2] = fVar16 * (param_6->_s_1).row2.v[2] + *pfVar12;
+    fVar14 = (float)((pdVar9->current).unsignedInt ^ uVar18);
+    local_140.v[0] = fVar14 * v0->v[0] + pfVar11[-2];
+    local_140.v[1] = fVar14 * (outAxis->_s_1).row2.v[1] + pfVar11[-1];
+    local_140.v[2] = fVar14 * (outAxis->_s_1).row2.v[2] + *pfVar11;
     PhysicsQuery_LegacyTrace
-              (local_170,param_4,(vec3_t *)(&local_118 + uVar15 * 3),&local_140,&bounds_origin,
+              (local_170,trace,(vec3_t *)(&local_118 + uVar13 * 3),&local_140,&bounds_origin,
                local_168,1,0x2014011,0,(uchar *)0x0,All);
-    if (param_4->hitType == TRACE_HITTYPE_BEGIN) {
+    if (trace->hitType == TRACE_HITTYPE_BEGIN) {
 LAB_14199b7e6:
-      pdVar10 = DVARBOOL_sentry_placement_debug;
+      pdVar9 = DVARBOOL_sentry_placement_debug;
       local_16c = local_16c + 1;
-      if (3 < uVar13) {
+      if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      *(undefined1 *)((longlong)&local_174 + uVar13) = 0;
-      *(undefined4 *)(local_130 + uVar13 * 4) = 0;
-      if (DVARBOOL_sentry_placement_debug == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DVARBOOL_sentry_placement_debug);
-      if ((pdVar10->current).enabled != false) {
-        pvVar14 = &colorRed;
-LAB_14199b863:
-        G_DebugLine((vec3_t *)(&local_118 + uVar15 * 3),&local_140,pvVar14,0);
-      }
-    }
-    else {
-      uVar11 = Trace_GetGlassHitId(param_4);
-      pdVar10 = DVARFLT_sentry_placement_feet_trace_dist_z;
-      if (uVar11 != 0) goto LAB_14199b7e6;
-      *(undefined1 *)((longlong)&local_174 + uVar13) = 1;
-      if (DVARFLT_sentry_placement_feet_trace_dist_z == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_feet_trace_dist_z);
-      pdVar9 = DVARBOOL_sentry_placement_debug;
-      *(float *)(local_130 + uVar13 * 4) = (pdVar10->current).value * param_4->fraction - fVar18;
+      *(undefined1 *)((longlong)&local_174 + uVar12) = 0;
+      *(undefined4 *)(local_130 + uVar12 * 4) = 0;
       if (DVARBOOL_sentry_placement_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -253,61 +226,88 @@ LAB_14199b863:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_sentry_placement_debug);
       if ((pdVar9->current).enabled != false) {
-        pvVar14 = &colorGreen;
+        color = &colorRed;
+LAB_14199b863:
+        G_DebugLine((vec3_t *)(&local_118 + uVar13 * 3),&local_140,color,0);
+      }
+    }
+    else {
+      uVar10 = Trace_GetGlassHitId(trace);
+      pdVar9 = DVARFLT_sentry_placement_feet_trace_dist_z;
+      if (uVar10 != 0) goto LAB_14199b7e6;
+      *(undefined1 *)((longlong)&local_174 + uVar12) = 1;
+      if (DVARFLT_sentry_placement_feet_trace_dist_z == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_feet_trace_dist_z);
+      pdVar8 = DVARBOOL_sentry_placement_debug;
+      *(float *)(local_130 + uVar12 * 4) = (pdVar9->current).value * trace->fraction - fVar16;
+      if (DVARBOOL_sentry_placement_debug == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DVARBOOL_sentry_placement_debug);
+      if ((pdVar8->current).enabled != false) {
+        color = &colorGreen;
         goto LAB_14199b863;
       }
     }
-    fVar16 = pvVar1->v[0];
-    fVar17 = (float)(*(uint *)(local_130 + uVar13 * 4) ^ uVar20);
-    fVar2 = (param_6->_s_1).row2.v[1];
-    pfVar12[-2] = fVar16 * fVar17 + pfVar12[-2];
-    fVar3 = (param_6->_s_1).row2.v[2];
-    pfVar12[-1] = fVar17 * fVar2 + pfVar12[-1];
+    fVar14 = v0->v[0];
+    fVar15 = (float)(*(uint *)(local_130 + uVar12 * 4) ^ uVar18);
+    fVar1 = (outAxis->_s_1).row2.v[1];
+    pfVar11[-2] = fVar14 * fVar15 + pfVar11[-2];
+    fVar2 = (outAxis->_s_1).row2.v[2];
+    pfVar11[-1] = fVar15 * fVar1 + pfVar11[-1];
     local_178 = local_178 + 1;
-    uVar15 = (ulonglong)local_178;
-    uVar13 = uVar13 + 1;
-    *pfVar12 = fVar17 * fVar3 + *pfVar12;
-    pfVar12 = pfVar12 + 3;
+    uVar13 = (ulonglong)local_178;
+    uVar12 = uVar12 + 1;
+    *pfVar11 = fVar15 * fVar2 + *pfVar11;
+    pfVar11 = pfVar11 + 3;
     if (3 < local_178) {
-      auVar6 = vpcmpeqd_avx(ZEXT116((byte)local_174),ZEXT416(0));
-      auVar6 = vblendvps_avx(ZEXT416((uint)local_130._0_4_),ZEXT416((uint)local_130._8_4_),auVar6);
-      auVar19 = vpcmpeqd_avx(ZEXT116(local_174._1_1_),ZEXT416(0));
-      auVar19 = vblendvps_avx(ZEXT416((uint)local_130._4_4_),ZEXT416((uint)local_130._12_4_),auVar19
+      auVar5 = vpcmpeqd_avx(ZEXT116((byte)local_174),ZEXT416(0));
+      auVar5 = vblendvps_avx(ZEXT416((uint)local_130._0_4_),ZEXT416((uint)local_130._8_4_),auVar5);
+      auVar17 = vpcmpeqd_avx(ZEXT116(local_174._1_1_),ZEXT416(0));
+      auVar17 = vblendvps_avx(ZEXT416((uint)local_130._4_4_),ZEXT416((uint)local_130._12_4_),auVar17
                              );
-      auVar7 = vpcmpeqd_avx(ZEXT116(local_174._2_1_),ZEXT416(0));
-      auVar7 = vblendvps_avx(ZEXT416((uint)local_130._8_4_),auVar6,auVar7);
-      auVar8 = vpcmpeqd_avx(ZEXT116(local_174._3_1_),ZEXT416(0));
-      auVar8 = vblendvps_avx(ZEXT416((uint)local_130._12_4_),auVar19,auVar8);
-      auVar6 = vmaxss_avx(ZEXT416((uint)((auVar6._0_4_ + auVar7._0_4_) * 0.5)),
-                          ZEXT416((uint)((auVar19._0_4_ + auVar8._0_4_) * 0.5)));
-      fVar18 = (float)(auVar6._0_4_ ^ uVar20);
-      *(float *)local_150._0_8_ = fVar16 * fVar18 + *(float *)local_150._0_8_;
+      auVar6 = vpcmpeqd_avx(ZEXT116(local_174._2_1_),ZEXT416(0));
+      auVar6 = vblendvps_avx(ZEXT416((uint)local_130._8_4_),auVar5,auVar6);
+      auVar7 = vpcmpeqd_avx(ZEXT116(local_174._3_1_),ZEXT416(0));
+      auVar7 = vblendvps_avx(ZEXT416((uint)local_130._12_4_),auVar17,auVar7);
+      auVar5 = vmaxss_avx(ZEXT416((uint)((auVar5._0_4_ + auVar6._0_4_) * 0.5)),
+                          ZEXT416((uint)((auVar17._0_4_ + auVar7._0_4_) * 0.5)));
+      fVar16 = (float)(auVar5._0_4_ ^ uVar18);
+      *(float *)local_150._0_8_ = fVar14 * fVar16 + *(float *)local_150._0_8_;
       *(float *)(local_150._0_8_ + 4) =
-           fVar18 * (param_6->_s_1).row2.v[1] + *(float *)(local_150._0_8_ + 4);
-      auVar6._4_4_ = fStack_114;
-      auVar6._0_4_ = local_118;
-      auVar6._8_4_ = fStack_110;
-      auVar6._12_4_ = fStack_10c;
-      auVar19._4_4_ = fStack_fc;
-      auVar19._0_4_ = local_100;
-      auVar19._8_4_ = fStack_f8;
-      auVar19._12_4_ = fStack_f4;
-      local_130 = vsubps_avx(auVar6,auVar19);
+           fVar16 * (outAxis->_s_1).row2.v[1] + *(float *)(local_150._0_8_ + 4);
+      auVar5._4_4_ = fStack_114;
+      auVar5._0_4_ = local_118;
+      auVar5._8_4_ = fStack_110;
+      auVar5._12_4_ = fStack_10c;
+      auVar17._4_4_ = fStack_fc;
+      auVar17._0_4_ = local_100;
+      auVar17._8_4_ = fStack_f8;
+      auVar17._12_4_ = fStack_f4;
+      local_130 = vsubps_avx(auVar5,auVar17);
       *(float *)(local_150._0_8_ + 8) =
-           fVar18 * (param_6->_s_1).row2.v[2] + *(float *)(local_150._0_8_ + 8);
+           fVar16 * (outAxis->_s_1).row2.v[2] + *(float *)(local_150._0_8_ + 8);
       local_120 = local_108 - local_f0;
       local_11c = local_104 - local_ec;
       Vec3Cross((vec3_t *)local_130,(vec3_t *)(local_130 + 0xc),&local_150);
-      auVar19 = ZEXT416((uint)SQRT(local_150.v[0] * local_150.v[0] + local_150.v[1] * local_150.v[1]
+      auVar17 = ZEXT416((uint)SQRT(local_150.v[0] * local_150.v[0] + local_150.v[1] * local_150.v[1]
                                    + local_150.v[2] * local_150.v[2]));
-      auVar6 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
-      auVar6 = vblendvps_avx(auVar19,SUB6416(ZEXT464(0x3f800000),0),auVar6);
-      fVar16 = 1.0 / auVar6._0_4_;
-      pvVar1->v[0] = local_150.v[0] * fVar16;
-      (param_6->_s_1).row2.v[1] = local_150.v[1] * fVar16;
-      (param_6->_s_1).row2.v[2] = local_150.v[2] * fVar16;
-      Vec3Cross(pvVar1,local_158->m,local_160);
-      Vec3Cross(local_160,pvVar1,local_158->m);
+      auVar5 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
+      auVar5 = vblendvps_avx(auVar17,SUB6416(ZEXT464(0x3f800000),0),auVar5);
+      fVar14 = 1.0 / auVar5._0_4_;
+      v0->v[0] = local_150.v[0] * fVar14;
+      (outAxis->_s_1).row2.v[1] = local_150.v[1] * fVar14;
+      (outAxis->_s_1).row2.v[2] = local_150.v[2] * fVar14;
+      Vec3Cross(v0,local_158->m,local_160);
+      Vec3Cross(local_160,v0,local_158->m);
       return (int)(local_16c < 2);
     }
   } while( true );
@@ -358,9 +358,9 @@ LAB_14199b863:
 
 int __cdecl
 Turret_PlaceSentry_Internal
-          (turret_handler param_1,LocalClientNum_t param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5,float param_6,vec3_t *param_7,vec3_t *param_8,vec3_t *param_9,
-          int *param_10,float param_11)
+          (turret_handler handler,LocalClientNum_t clientNum,int moverEntNum,vec3_t *moverOrigin,
+          vec3_t *viewOrigin,float viewHeightStand,vec3_t *viewAngles,vec3_t *outOrigin,
+          vec3_t *outAngles,int *placeEnt,float radius)
 
 {
   dvar_t *pdVar1;
@@ -370,10 +370,10 @@ Turret_PlaceSentry_Internal
   int iVar5;
   centity_t *pcVar6;
   entityType_s eVar7;
-  Physics_WorldId PVar8;
-  uint uVar9;
-  float fVar10;
-  float fVar11;
+  Physics_WorldId worldId;
+  uint entityNum;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_278 [32];
   vec3_t local_1f8;
   vec3_t local_1e8;
@@ -391,36 +391,36 @@ Turret_PlaceSentry_Internal
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_278;
-  if ((uint)level.maxclients <= (uint)param_3) {
+  if ((uint)level.maxclients <= (uint)moverEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0xde,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( moverEntNum ) < (unsigned)( level.maxclients )",
                        "moverEntNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  if (param_10 != (int *)0x0) {
-    *param_10 = 0x7ff;
+  if (placeEnt != (int *)0x0) {
+    *placeEnt = 0x7ff;
   }
-  *(undefined8 *)param_9 = 0;
-  fVar10 = 0.0;
-  param_9->v[2] = 0.0;
-  param_9->v[1] = param_7->v[1];
+  *(undefined8 *)outAngles = 0;
+  fVar8 = 0.0;
+  outAngles->v[2] = 0.0;
+  outAngles->v[1] = viewAngles->v[1];
   pdVar1 = DVARFLT_sentry_placement_trace_radius;
-  if (param_11 < 0.0) {
+  if (radius < 0.0) {
     if (DVARFLT_sentry_placement_trace_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_trace_radius);
-    param_11 = (float)(pdVar1->current).integer;
+    radius = (float)(pdVar1->current).integer;
   }
   pdVar1 = DVARFLT_sentry_placement_trace_dist;
-  PVar8 = PHYSICS_WORLD_ID_FIRST;
-  if (param_1 == TURRET_HANDLER_CLIENT) {
-    PVar8 = param_2 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = PHYSICS_WORLD_ID_FIRST;
+  if (handler == TURRET_HANDLER_CLIENT) {
+    worldId = clientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   }
-  else if (param_1 != TURRET_HANDLER_SERVER) {
+  else if (handler != TURRET_HANDLER_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"","Unknown turret handler");
@@ -432,7 +432,7 @@ Turret_PlaceSentry_Internal
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_trace_dist);
   pdVar2 = DVARFLT_sentry_placement_trace_radius_canon_safety;
-  fVar11 = (pdVar1->current).value;
+  fVar9 = (pdVar1->current).value;
   if (DVARFLT_sentry_placement_trace_radius_canon_safety == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -440,7 +440,7 @@ Turret_PlaceSentry_Internal
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_trace_radius_canon_safety);
   pdVar1 = DVARFLT_sentry_placement_trace_pitch;
-  fVar11 = fVar11 + (pdVar2->current).value;
+  fVar9 = fVar9 + (pdVar2->current).value;
   if (DVARFLT_sentry_placement_trace_pitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -448,23 +448,23 @@ Turret_PlaceSentry_Internal
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sentry_placement_trace_pitch);
   local_178.v[0] = (float)(pdVar1->current).integer;
-  local_178.v[1] = param_7->v[1];
-  local_178.v[2] = fVar10;
+  local_178.v[1] = viewAngles->v[1];
+  local_178.v[2] = fVar8;
   AngleVectors(&local_178,&local_1d8,(vec3_t *)0x0,(vec3_t *)0x0);
   pdVar1 = DVARBOOL_sentry_placement_debug;
-  local_1f8.v[0] = fVar11 * local_1d8.v[0] + param_4->v[0];
-  local_1f8.v[1] = fVar11 * local_1d8.v[1] + param_4->v[1];
-  local_1e8.v[2] = param_6 + param_4->v[2] + fVar11 * local_1d8.v[2];
-  local_1f8.v[2] = local_1e8.v[2] - param_6;
-  local_1c8.v[0] = param_11 * local_1d8.v[0] + local_1f8.v[0];
-  local_1c8.v[1] = param_11 * local_1d8.v[1] + local_1f8.v[1];
+  local_1f8.v[0] = fVar9 * local_1d8.v[0] + moverOrigin->v[0];
+  local_1f8.v[1] = fVar9 * local_1d8.v[1] + moverOrigin->v[1];
+  local_1e8.v[2] = viewHeightStand + moverOrigin->v[2] + fVar9 * local_1d8.v[2];
+  local_1f8.v[2] = local_1e8.v[2] - viewHeightStand;
+  local_1c8.v[0] = radius * local_1d8.v[0] + local_1f8.v[0];
+  local_1c8.v[1] = radius * local_1d8.v[1] + local_1f8.v[1];
   local_1b8._0_8_ = 0;
   stack0xfffffffffffffe50 = 0;
   local_1e8.v[0] = local_1f8.v[0];
   local_1e8.v[1] = local_1f8.v[1];
   local_1c8.v[2] = local_1e8.v[2];
-  local_1a8 = fVar10;
-  local_1a4 = fVar10;
+  local_1a8 = fVar8;
+  local_1a4 = fVar8;
   if (DVARBOOL_sentry_placement_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -472,22 +472,22 @@ Turret_PlaceSentry_Internal
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_sentry_placement_debug);
   if ((pdVar1->current).enabled != false) {
-    G_DebugLine(param_5,&local_1c8,&colorBlue,0);
+    G_DebugLine(viewOrigin,&local_1c8,&colorBlue,0);
   }
   PhysicsQuery_LegacyTrace
-            (PVar8,&local_168,param_5,&local_1c8,(Bounds *)local_1b8,param_3,1,0x2014011,0,
+            (worldId,&local_168,viewOrigin,&local_1c8,(Bounds *)local_1b8,moverEntNum,1,0x2014011,0,
              (uchar *)0x0,All);
   if (((local_168.startsolid != false) || (local_168.allsolid != false)) ||
      (uVar4 = Trace_GetEntityHitId(&local_168), pdVar1 = DVARBOOL_sentry_placement_debug,
      uVar4 != 0x7ff)) {
-    param_8->v[2] = param_4->v[2];
-    param_8->v[0] = local_1e8.v[0];
-    param_8->v[1] = local_1e8.v[1];
+    outOrigin->v[2] = moverOrigin->v[2];
+    outOrigin->v[0] = local_1e8.v[0];
+    outOrigin->v[1] = local_1e8.v[1];
     return 0;
   }
-  fStack_1ac = param_11;
-  local_1a8 = param_11;
-  local_1a4 = param_11;
+  fStack_1ac = radius;
+  local_1a8 = radius;
+  local_1a4 = radius;
   if (DVARBOOL_sentry_placement_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -496,23 +496,23 @@ Turret_PlaceSentry_Internal
   Dvar_CheckFrontendServerThread(DVARBOOL_sentry_placement_debug);
   if ((pdVar1->current).enabled != false) {
     G_DebugLine(&local_1e8,&local_1f8,&colorBlue,0);
-    G_DebugBox(&local_1e8,(Bounds *)local_1b8,param_7->v[1],&colorYellow,0,0);
-    G_DebugBox(&local_1f8,(Bounds *)local_1b8,param_7->v[1],&colorGreen,0,0);
+    G_DebugBox(&local_1e8,(Bounds *)local_1b8,viewAngles->v[1],&colorYellow,0,0);
+    G_DebugBox(&local_1f8,(Bounds *)local_1b8,viewAngles->v[1],&colorGreen,0,0);
   }
   PhysicsQuery_LegacyTrace
-            (PVar8,&local_168,&local_1e8,&local_1f8,(Bounds *)local_1b8,param_3,1,0x2014011,0,
+            (worldId,&local_168,&local_1e8,&local_1f8,(Bounds *)local_1b8,moverEntNum,1,0x2014011,0,
              (uchar *)0x0,All);
-  param_8->v[0] = (local_1f8.v[0] - local_1e8.v[0]) * local_168.fraction + local_1e8.v[0];
-  param_8->v[1] = (local_1f8.v[1] - local_1e8.v[1]) * local_168.fraction + local_1e8.v[1];
-  param_8->v[2] = (local_1f8.v[2] - local_1e8.v[2]) * local_168.fraction + local_1e8.v[2];
+  outOrigin->v[0] = (local_1f8.v[0] - local_1e8.v[0]) * local_168.fraction + local_1e8.v[0];
+  outOrigin->v[1] = (local_1f8.v[1] - local_1e8.v[1]) * local_168.fraction + local_1e8.v[1];
+  outOrigin->v[2] = (local_1f8.v[2] - local_1e8.v[2]) * local_168.fraction + local_1e8.v[2];
   if (((local_168.startsolid != false) || (local_168.allsolid != false)) ||
-     (fVar10 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_sentry_placement_trace_min_normal,
-                          "sentry_placement_trace_min_normal"), local_168.normal.v[2] < fVar10)) {
-    param_8->v[2] = param_4->v[2];
+     (fVar8 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_sentry_placement_trace_min_normal,
+                         "sentry_placement_trace_min_normal"), local_168.normal.v[2] < fVar8)) {
+    outOrigin->v[2] = moverOrigin->v[2];
     return 0;
   }
-  param_8->v[2] = param_8->v[2] - param_11;
+  outOrigin->v[2] = outOrigin->v[2] - radius;
   uVar4 = Trace_GetEntityHitId(&local_168);
   if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -521,14 +521,14 @@ Turret_PlaceSentry_Internal
                        "hitEntId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   if (uVar4 == 0x7fe) {
-    if (param_10 == (int *)0x0) goto LAB_14199abd7;
+    if (placeEnt == (int *)0x0) goto LAB_14199abd7;
     local_1f8.v[2] = local_1f8.v[2] + -20.0;
     PhysicsQuery_LegacyTrace
-              (PVar8,&local_108,&local_1e8,&local_1f8,&bounds_origin,param_3,1,0x2014011,0,
+              (worldId,&local_108,&local_1e8,&local_1f8,&bounds_origin,moverEntNum,1,0x2014011,0,
                (uchar *)0x0,All);
     uVar4 = Trace_GetEntityHitId(&local_108);
-    uVar9 = (uint)uVar4;
-    iVar5 = BGMovingPlatforms::IsMovingPlatform(uVar9);
+    entityNum = (uint)uVar4;
+    iVar5 = BGMovingPlatforms::IsMovingPlatform(entityNum);
     if (iVar5 == 0) goto LAB_14199abd7;
   }
   else {
@@ -537,7 +537,7 @@ Turret_PlaceSentry_Internal
       if (uVar4 == 0x7ff) {
         return 0;
       }
-      if (TURRET_HANDLER_SERVER < param_1) {
+      if (TURRET_HANDLER_SERVER < handler) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x53
                            ,ASSERT_TYPE_ASSERT,
@@ -550,28 +550,28 @@ Turret_PlaceSentry_Internal
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                            "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      if (param_1 == TURRET_HANDLER_SERVER) {
+      if (handler == TURRET_HANDLER_SERVER) {
         eVar7 = g_entities[uVar4].s.eType;
       }
       else {
-        if (param_1 != TURRET_HANDLER_CLIENT) {
+        if (handler != TURRET_HANDLER_CLIENT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",
                              0x5d,ASSERT_TYPE_ASSERT,"(handler == TURRET_HANDLER_CLIENT)","%s");
         }
-        if (param_2 == LOCAL_CLIENT_INVALID) {
+        if (clientNum == LOCAL_CLIENT_INVALID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",
                              0x5e,ASSERT_TYPE_ASSERT,"(clientNum != -1)","%s");
         }
-        if ((uint)cl_maxLocalClients <= param_2) {
+        if ((uint)cl_maxLocalClients <= clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",
                              0x5f,ASSERT_TYPE_ASSERT,
                              "(unsigned)( clientNum ) < (unsigned)( (cl_maxLocalClients) )",
                              "clientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
         }
-        pcVar6 = CG_GetEntity(param_2,(uint)uVar4);
+        pcVar6 = CG_GetEntity(clientNum,(uint)uVar4);
         eVar7 = (pcVar6->nextState).eType;
       }
       if (eVar7 != ET_SCRIPTMOVER) {
@@ -579,16 +579,16 @@ Turret_PlaceSentry_Internal
       }
       goto LAB_14199abd7;
     }
-    if (param_10 == (int *)0x0) {
+    if (placeEnt == (int *)0x0) {
       return 0;
     }
-    uVar9 = (uint)uVar4;
-    iVar5 = BGMovingPlatforms::IsMovingPlatform(uVar9);
+    entityNum = (uint)uVar4;
+    iVar5 = BGMovingPlatforms::IsMovingPlatform(entityNum);
     if (iVar5 == 0) {
       return 0;
     }
   }
-  *param_10 = uVar9;
+  *placeEnt = entityNum;
 LAB_14199abd7:
   uVar4 = Trace_GetGlassHitId(&local_168);
   if (uVar4 == 0) {
@@ -600,11 +600,12 @@ LAB_14199abd7:
     local_188.v[2] = local_168.normal.v[2];
     Vec3Cross(&local_188,(vec3_t *)local_1a0,(vec3_t *)(local_1a0 + 0xc));
     Vec3Cross((vec3_t *)(local_1a0 + 0xc),&local_188,(vec3_t *)local_1a0);
-    AxisToAngles((tmat33_t<vec3_t> *)local_1a0,param_9);
+    AxisToAngles((tmat33_t<vec3_t> *)local_1a0,outAngles);
     iVar5 = Turret_PlaceSentry_UpdateFooting
-                      (param_1,param_2,param_3,&local_168,param_8,(tmat33_t<vec3_t> *)local_1a0);
+                      (handler,clientNum,moverEntNum,&local_168,outOrigin,
+                       (tmat33_t<vec3_t> *)local_1a0);
     if (iVar5 != 0) {
-      AxisToAngles((tmat33_t<vec3_t> *)local_1a0,param_9);
+      AxisToAngles((tmat33_t<vec3_t> *)local_1a0,outAngles);
       return 1;
     }
   }
@@ -654,27 +655,27 @@ LAB_14199abd7:
 
 void __cdecl
 Turret_PlaceSentry_Client
-          (LocalClientNum_t param_1,entityState_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5)
+          (LocalClientNum_t localClientNum,entityState_t *es,vec3_t *outOrigin,vec3_t *outAngles,
+          float radius)
 
 {
   entityType_s eVar1;
   short sVar2;
-  uint uVar3;
-  CgStatic *pCVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  char cVar7;
-  int iVar8;
-  cg_t *pcVar9;
-  SuitDef *pSVar10;
-  centity_t *pcVar11;
+  uint entityIndex;
+  CgStatic *pCVar3;
+  undefined1 auVar4 [16];
+  bool bVar5;
+  char cVar6;
+  int iVar7;
+  cg_t *pcVar8;
+  SuitDef *suitDef;
+  centity_t *pose;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar12;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  float fVar16;
+  characterInfo_t *pcVar9;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
+  longlong lVar11;
+  vec3_t *pvVar12;
+  float fVar13;
   undefined1 auStackY_f8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -686,25 +687,25 @@ Turret_PlaceSentry_Client
   
   local_68 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_78 = param_4;
-  local_70 = param_3;
-  local_60._0_8_ = param_2;
-  if (param_2 == (entityState_t *)0x0) {
+  local_78 = outAngles;
+  local_70 = outOrigin;
+  local_60._0_8_ = es;
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar3 = (param_2->staticState).fx.killEffectDef;
-  if (uVar3 == 0x7ff) goto LAB_14199a13e;
-  if ((uint)cl_maxLocalClients <= param_1) {
+  entityIndex = (es->staticState).fx.killEffectDef;
+  if (entityIndex == 0x7ff) goto LAB_14199a13e;
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x183,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar9 == (cg_t *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
@@ -714,7 +715,7 @@ Turret_PlaceSentry_Client
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x6d,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_clientCount <= uVar3) {
+  if (ComCharacterLimits::ms_gameData.m_clientCount <= entityIndex) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -728,31 +729,31 @@ Turret_PlaceSentry_Client
                        "carrierEntNum doesn\'t index ComCharacterLimits::GetClientMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  pSVar10 = BG_GetSuitDef((pcVar9->predictedPlayerState).suitIndex);
-  if (pSVar10 == (SuitDef *)0x0) {
+  suitDef = BG_GetSuitDef((pcVar8->predictedPlayerState).suitIndex);
+  if (suitDef == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (pcVar9->renderingThirdPerson == 0) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (pcVar8->renderingThirdPerson == 0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    bVar6 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                       &pcVar9->predictedPlayerState);
-    if (bVar6) goto LAB_141999c61;
-    bVar6 = false;
+    bVar5 = BG_IsThirdPersonMode
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                       &pcVar8->predictedPlayerState);
+    if (bVar5) goto LAB_141999c61;
+    bVar5 = false;
   }
   else {
 LAB_141999c61:
-    bVar6 = true;
+    bVar5 = true;
   }
-  if ((uVar3 != (pcVar9->predictedPlayerState).clientNum) || (bVar6)) {
-    bVar6 = Com_GameMode_SupportsFeature(TURRET_PLACEMENT_MULTIPLAYER);
-    if (!bVar6) {
+  if ((entityIndex != (pcVar8->predictedPlayerState).clientNum) || (bVar5)) {
+    bVar5 = Com_GameMode_SupportsFeature(TURRET_PLACEMENT_MULTIPLAYER);
+    if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x1c2,
                          ASSERT_TYPE_ASSERT,"",
@@ -765,45 +766,45 @@ LAB_141999c61:
                          "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                         );
     }
-    if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+    if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+    if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                          ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                          "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                         );
     }
-    pCVar4 = CgStatic::ms_cgameStaticsArray[(int)param_1];
-    pcVar11 = CG_GetEntity(param_1,uVar3);
-    if (pcVar11 == (centity_t *)0x0) {
+    pCVar3 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+    pose = CG_GetEntity(localClientNum,entityIndex);
+    if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x1a0,
                          ASSERT_TYPE_SANITY,"( carrierEnt )","%s");
     }
-    if ((pcVar11->flags & 1) != 0) {
-      if (&pcVar11->nextState == (entityState_t *)0x0) {
+    if ((pose->flags & 1) != 0) {
+      if (&pose->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      eVar1 = (pcVar11->nextState).eType;
+      eVar1 = (pose->nextState).eType;
       if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
-        sVar2 = (pcVar11->nextState).number;
-        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar4->m_localClientNum);
+        sVar2 = (pose->nextState).number;
+        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
         if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar7 = (**(code **)(*(longlong *)this + 0x50))(this);
-        if (cVar7 == '\0') {
-          pcVar12 = CgGlobalsSP::GetCharacterInfo(this,(int)sVar2);
+        cVar6 = (**(code **)(*(longlong *)this + 0x50))(this);
+        if (cVar6 == '\0') {
+          pcVar9 = CgGlobalsSP::GetCharacterInfo(this,(int)sVar2);
         }
         else {
           if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
@@ -816,50 +817,48 @@ LAB_141999c61:
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar12 = (characterInfo_t *)
-                    ((longlong)sVar2 * 0x39c8 +
-                    *(longlong *)
-                     (this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+          pcVar9 = (characterInfo_t *)
+                   ((longlong)sVar2 * 0x39c8 +
+                   *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
+                   );
         }
-        if ((pcVar12 != (characterInfo_t *)0x0) && (pcVar12->infoValid != 0)) {
-          local_60._0_8_ = *(undefined8 *)&pcVar12->playerAngles;
-          local_60.v[2] = (pcVar12->playerAngles).v[2];
-          if ((pcVar11->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
-          {
+        if ((pcVar9 != (characterInfo_t *)0x0) && (pcVar9->infoValid != 0)) {
+          local_60._0_8_ = *(undefined8 *)&pcVar9->playerAngles;
+          local_60.v[2] = (pcVar9->playerAngles).v[2];
+          if ((pose->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
           }
-          p_Var13 = ObfuscateGetFunctionPointer_origin
-                              ((pcVar11->pose).origin.Get_origin,&pcVar11->pose);
-          (*p_Var13)((vec4_t *)&(pcVar11->pose).origin.origin,&local_88);
-          if ((pcVar11->pose).isPosePrecise != '\0') {
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[0]));
-            local_88.v[0] = (float)(auVar5._0_8_ * 0.000244140625);
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[1]));
-            local_88.v[1] = (float)(auVar5._0_8_ * 0.000244140625);
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[2]));
-            local_88.v[2] = (float)(auVar5._0_8_ * 0.000244140625);
+          p_Var10 = ObfuscateGetFunctionPointer_origin((pose->pose).origin.Get_origin,&pose->pose);
+          (*p_Var10)((vec4_t *)&(pose->pose).origin.origin,&local_88);
+          if ((pose->pose).isPosePrecise != '\0') {
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[0]));
+            local_88.v[0] = (float)(auVar4._0_8_ * 0.000244140625);
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[1]));
+            local_88.v[1] = (float)(auVar4._0_8_ * 0.000244140625);
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_88.v[2]));
+            local_88.v[2] = (float)(auVar4._0_8_ * 0.000244140625);
           }
           local_98._0_8_ = CONCAT44(local_88.v[1],local_88.v[0]);
           local_98.v[2] = local_88.v[2];
-          bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal(&(pcVar11->nextState).lerp,ACTIVE,4);
-          if (bVar6) {
-            iVar8 = BG_Suit_GetProneViewHeight(pSVar10);
-            fVar16 = (float)iVar8;
+          bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,4);
+          if (bVar5) {
+            iVar7 = BG_Suit_GetProneViewHeight(suitDef);
+            fVar13 = (float)iVar7;
           }
           else {
-            bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&(pcVar11->nextState).lerp,ACTIVE,3);
-            if (bVar6) {
-              fVar16 = (float)pSVar10->viewheight_crouch;
+            bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                    ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,3);
+            if (bVar5) {
+              fVar13 = (float)suitDef->viewheight_crouch;
             }
             else {
-              fVar16 = (float)pSVar10->viewheight_stand;
+              fVar13 = (float)suitDef->viewheight_stand;
             }
           }
-          local_98.v[2] = fVar16 + local_98.v[2];
+          local_98.v[2] = fVar13 + local_98.v[2];
           goto LAB_14199a081;
         }
       }
@@ -869,32 +868,32 @@ LAB_141999c61:
               );
   }
   else {
-    local_98._0_8_ = *(undefined8 *)&(pcVar9->predictedPlayerState).origin;
+    local_98._0_8_ = *(undefined8 *)&(pcVar8->predictedPlayerState).origin;
     local_98.v[2] =
-         (pcVar9->predictedPlayerState).origin.v[2] +
-         (pcVar9->predictedPlayerState).viewHeightCurrent;
-    local_60._0_8_ = *(undefined8 *)&(pcVar9->predictedPlayerState).viewangles;
-    local_60.v[2] = (pcVar9->predictedPlayerState).viewangles.v[2];
-    local_88.v[0] = (pcVar9->predictedPlayerState).origin.v[0];
-    local_88.v[1] = (pcVar9->predictedPlayerState).origin.v[1];
-    local_88.v[2] = (pcVar9->predictedPlayerState).origin.v[2];
+         (pcVar8->predictedPlayerState).origin.v[2] +
+         (pcVar8->predictedPlayerState).viewHeightCurrent;
+    local_60._0_8_ = *(undefined8 *)&(pcVar8->predictedPlayerState).viewangles;
+    local_60.v[2] = (pcVar8->predictedPlayerState).viewangles.v[2];
+    local_88.v[0] = (pcVar8->predictedPlayerState).origin.v[0];
+    local_88.v[1] = (pcVar8->predictedPlayerState).origin.v[1];
+    local_88.v[2] = (pcVar8->predictedPlayerState).origin.v[2];
 LAB_14199a081:
     CG_EntityWorkers_AcquireReadLock_Physics(BASE);
     Turret_PlaceSentry_Internal
-              (TURRET_HANDLER_CLIENT,param_1,uVar3,&local_88,&local_98,
-               (float)pSVar10->viewheight_stand,&local_60,local_70,local_78,(int *)0x0,param_5);
+              (TURRET_HANDLER_CLIENT,localClientNum,entityIndex,&local_88,&local_98,
+               (float)suitDef->viewheight_stand,&local_60,local_70,local_78,(int *)0x0,radius);
     CG_EntityWorkers_ReleaseReadLock_Physics(BASE);
   }
 LAB_14199a13e:
-  pvVar15 = &local_98;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar12 = &local_98;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
-  pvVar15 = &local_88;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar12 = &local_88;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
   return;
 }
@@ -928,7 +927,7 @@ LAB_14199a13e:
 
 int __cdecl
 Turret_PlaceSentry_Server
-          (playerState_s *param_1,vec3_t *param_2,vec3_t *param_3,int *param_4,float param_5)
+          (playerState_s *ps,vec3_t *outOrigin,vec3_t *outAngles,int *placeEnt,float radius)
 
 {
   int iVar1;
@@ -938,24 +937,24 @@ Turret_PlaceSentry_Server
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_58.v[0] = (param_1->origin).v[0];
-  local_58.v[1] = (param_1->origin).v[1];
-  local_58.v[2] = param_1->viewHeightCurrent + (param_1->origin).v[2];
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
+  local_58.v[0] = (ps->origin).v[0];
+  local_58.v[1] = (ps->origin).v[1];
+  local_58.v[2] = ps->viewHeightCurrent + (ps->origin).v[2];
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_placement.cpp",0x1e1,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
   iVar1 = Turret_PlaceSentry_Internal
-                    (TURRET_HANDLER_SERVER,LOCAL_CLIENT_INVALID,param_1->clientNum,&param_1->origin,
-                     &local_58,(float)pSVar2->viewheight_stand,&param_1->viewangles,param_2,param_3,
-                     param_4,param_5);
+                    (TURRET_HANDLER_SERVER,LOCAL_CLIENT_INVALID,ps->clientNum,&ps->origin,&local_58,
+                     (float)pSVar2->viewheight_stand,&ps->viewangles,outOrigin,outAngles,placeEnt,
+                     radius);
   return iVar1;
 }
 

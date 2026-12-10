@@ -19,14 +19,14 @@ bdNATTraversalPacket::bdNATTraversalPacket(bdNATTraversalPacket *this)
 
 bdNATTraversalPacket * __thiscall
 bdNATTraversalPacket::bdNATTraversalPacket
-          (bdNATTraversalPacket *this,uchar *param_1,uint param_2,bdAddr *param_3,bdAddr *param_4)
+          (bdNATTraversalPacket *this,uchar *type,uint ident,bdAddr *addrSrc,bdAddr *addrDest)
 
 {
-  this->m_type = *param_1;
-  this->m_ident = param_2;
+  this->m_type = *type;
+  this->m_ident = ident;
   this->m_protocolVersion = 2;
-  bdAddr::bdAddr(&this->m_addrSrc,param_3);
-  bdAddr::bdAddr(&this->m_addrDest,param_4);
+  bdAddr::bdAddr(&this->m_addrSrc,addrSrc);
+  bdAddr::bdAddr(&this->m_addrDest,addrDest);
   return this;
 }
 
@@ -35,16 +35,16 @@ bdNATTraversalPacket::bdNATTraversalPacket
 
 bool __thiscall
 bdNATTraversalPacket::serialize
-          (bdNATTraversalPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdNATTraversalPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if ((size < uVar2) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -53,22 +53,22 @@ bdNATTraversalPacket::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_143770f92:
-    if (param_2 < uVar2) goto LAB_143770f96;
+    if (size < uVar2) goto LAB_143770f96;
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_type;
+    if (uVar2 <= size) {
+      *(uchar *)((longlong)data + (ulonglong)offset) = this->m_type;
       goto LAB_143770f92;
     }
 LAB_143770f96:
-    if (param_1 != (void *)0x0) goto LAB_1437710d9;
+    if (data != (void *)0x0) goto LAB_1437710d9;
   }
-  uVar2 = *param_4;
+  uVar2 = *newOffset;
   uVar3 = uVar2 + 2;
-  *param_4 = uVar3;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar3;
+  if ((size < uVar3) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -77,24 +77,24 @@ LAB_143770f96:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_143770fff:
-    if (param_2 < uVar3) goto LAB_143771003;
+    if (size < uVar3) goto LAB_143771003;
   }
   else {
-    if (uVar3 <= param_2) {
-      *(ushort *)((longlong)param_1 + (ulonglong)uVar2) = this->m_protocolVersion;
+    if (uVar3 <= size) {
+      *(ushort *)((longlong)data + (ulonglong)uVar2) = this->m_protocolVersion;
       goto LAB_143770fff;
     }
 LAB_143771003:
-    if (param_1 != (void *)0x0) goto LAB_1437710d9;
+    if (data != (void *)0x0) goto LAB_1437710d9;
   }
-  bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,this->m_hmac,10);
+  bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_hmac,10);
   if (!bVar1) goto LAB_1437710d9;
-  uVar2 = *param_4;
+  uVar2 = *newOffset;
   uVar3 = uVar2 + 4;
-  *param_4 = uVar3;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar3;
+  if ((size < uVar3) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -103,25 +103,25 @@ LAB_143771003:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_143771093:
-    if (param_2 < uVar3) goto LAB_143771097;
+    if (size < uVar3) goto LAB_143771097;
   }
   else {
-    if (uVar3 <= param_2) {
-      *(uint *)((longlong)param_1 + (ulonglong)uVar2) = this->m_ident;
+    if (uVar3 <= size) {
+      *(uint *)((longlong)data + (ulonglong)uVar2) = this->m_ident;
       goto LAB_143771093;
     }
 LAB_143771097:
-    if (param_1 != (void *)0x0) goto LAB_1437710d9;
+    if (data != (void *)0x0) goto LAB_1437710d9;
   }
-  bVar1 = bdAddr::serialize(&this->m_addrSrc,param_1,param_2,*param_4,param_4);
+  bVar1 = bdAddr::serialize(&this->m_addrSrc,data,size,*newOffset,newOffset);
   if ((bVar1) &&
-     (bVar1 = bdAddr::serialize(&this->m_addrDest,param_1,param_2,*param_4,param_4), bVar1)) {
+     (bVar1 = bdAddr::serialize(&this->m_addrDest,data,size,*newOffset,newOffset), bVar1)) {
     return true;
   }
 LAB_1437710d9:
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -130,41 +130,41 @@ LAB_1437710d9:
 
 bool __thiscall
 bdNATTraversalPacket::deserialize
-          (bdNATTraversalPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdNATTraversalPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if (data != (void *)0x0) {
+    if (size < uVar2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      this->m_type = *(uchar *)((longlong)param_1 + (ulonglong)param_3);
+      this->m_type = *(uchar *)((longlong)data + (ulonglong)offset);
     }
   }
-  if ((uVar2 <= param_2) || (param_1 == (void *)0x0)) {
-    uVar2 = *param_4;
+  if ((uVar2 <= size) || (data == (void *)0x0)) {
+    uVar2 = *newOffset;
     uVar3 = uVar2 + 2;
-    *param_4 = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    *newOffset = uVar3;
+    if (data != (void *)0x0) {
+      if (size < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_protocolVersion = *(ushort *)((ulonglong)uVar2 + (longlong)param_1);
+        this->m_protocolVersion = *(ushort *)((ulonglong)uVar2 + (longlong)data);
       }
     }
-    if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
+    if ((uVar3 <= size) || (data == (void *)0x0)) {
       bVar1 = true;
       goto LAB_143770b25;
     }
@@ -172,30 +172,28 @@ bdNATTraversalPacket::deserialize
   bVar1 = false;
 LAB_143770b25:
   if (((1 < this->m_protocolVersion) && (bVar1)) &&
-     (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,this->m_hmac,10), bVar1))
-  {
-    uVar2 = *param_4;
+     (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_hmac,10), bVar1)) {
+    uVar2 = *newOffset;
     uVar3 = uVar2 + 4;
-    *param_4 = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    *newOffset = uVar3;
+    if (data != (void *)0x0) {
+      if (size < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_ident = *(uint *)((ulonglong)uVar2 + (longlong)param_1);
+        this->m_ident = *(uint *)((ulonglong)uVar2 + (longlong)data);
       }
     }
-    if (((uVar3 <= param_2) || (param_1 == (void *)0x0)) &&
-       ((bVar1 = bdAddr::deserialize(&this->m_addrSrc,param_1,param_2,*param_4,param_4), bVar1 &&
-        (bVar1 = bdAddr::deserialize(&this->m_addrDest,param_1,param_2,*param_4,param_4), bVar1))))
-    {
+    if (((uVar3 <= size) || (data == (void *)0x0)) &&
+       ((bVar1 = bdAddr::deserialize(&this->m_addrSrc,data,size,*newOffset,newOffset), bVar1 &&
+        (bVar1 = bdAddr::deserialize(&this->m_addrDest,data,size,*newOffset,newOffset), bVar1)))) {
       return true;
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -251,10 +249,10 @@ uchar __thiscall bdNATTraversalPacket::getType(bdNATTraversalPacket *this)
 
 // 143771200  setType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdpacket/bdnattraversalpacket.cpp:108)
 
-void __thiscall bdNATTraversalPacket::setType(bdNATTraversalPacket *this,uchar param_1)
+void __thiscall bdNATTraversalPacket::setType(bdNATTraversalPacket *this,uchar type)
 
 {
-  this->m_type = param_1;
+  this->m_type = type;
   return;
 }
 
@@ -297,15 +295,14 @@ uchar * __thiscall bdNATTraversalPacket::getHMAC(bdNATTraversalPacket *this)
 
 // 143771180  setHMAC  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdpacket/bdnattraversalpacket.cpp:133)
 
-void __thiscall
-bdNATTraversalPacket::setHMAC(bdNATTraversalPacket *this,uchar *param_1,uint param_2)
+void __thiscall bdNATTraversalPacket::setHMAC(bdNATTraversalPacket *this,uchar *hmac,uint size)
 
 {
-  bdHandleAssert(param_2 == 10,"size == BD_NAT_TRAV_HMAC_SIZE",
+  bdHandleAssert(size == 10,"size == BD_NAT_TRAV_HMAC_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdpacket\\bdnattraversalpacket.cpp"
                  ,"bdNATTraversalPacket::setHMAC",0x87,"Trying to set HMAC of invalid length.");
-  *(undefined8 *)this->m_hmac = *(undefined8 *)param_1;
-  *(undefined2 *)(this->m_hmac + 8) = *(undefined2 *)(param_1 + 8);
+  *(undefined8 *)this->m_hmac = *(undefined8 *)hmac;
+  *(undefined2 *)(this->m_hmac + 8) = *(undefined2 *)(hmac + 8);
   return;
 }
 

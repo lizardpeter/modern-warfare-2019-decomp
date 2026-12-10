@@ -39,33 +39,33 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Spawn_InitGameMode(SpawnGameModeSettings *param_1)
+void __cdecl G_Spawn_InitGameMode(SpawnGameModeSettings *settings)
 
 {
-  if (param_1 == (SpawnGameModeSettings *)0x0) {
+  if (settings == (SpawnGameModeSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"( settings )","%s");
   }
-  if (param_1->entFieldCount == 0) {
+  if (settings->entFieldCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"( settings->entFieldCount )","%s");
   }
-  if (param_1->entFields == (ent_field_t *)0x0) {
+  if (settings->entFields == (ent_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"( settings->entFields )","%s");
   }
-  s_gameModeSettings.bspOrDynamicSpawns = param_1->bspOrDynamicSpawns;
-  s_gameModeSettings.bspOrDynamicSpawnCount = param_1->bspOrDynamicSpawnCount;
-  s_gameModeSettings._12_4_ = *(undefined4 *)&param_1->field_0xc;
-  s_gameModeSettings.bspOnlySpawns = param_1->bspOnlySpawns;
-  s_gameModeSettings.bspOnlySpawnCount = param_1->bspOnlySpawnCount;
-  s_gameModeSettings._28_4_ = *(undefined4 *)&param_1->field_0x1c;
-  s_gameModeSettings.entFields = param_1->entFields;
-  s_gameModeSettings.entFieldCount = param_1->entFieldCount;
-  s_gameModeSettings._44_4_ = *(undefined4 *)&param_1->field_0x2c;
+  s_gameModeSettings.bspOrDynamicSpawns = settings->bspOrDynamicSpawns;
+  s_gameModeSettings.bspOrDynamicSpawnCount = settings->bspOrDynamicSpawnCount;
+  s_gameModeSettings._12_4_ = *(undefined4 *)&settings->field_0xc;
+  s_gameModeSettings.bspOnlySpawns = settings->bspOnlySpawns;
+  s_gameModeSettings.bspOnlySpawnCount = settings->bspOnlySpawnCount;
+  s_gameModeSettings._28_4_ = *(undefined4 *)&settings->field_0x1c;
+  s_gameModeSettings.entFields = settings->entFields;
+  s_gameModeSettings.entFieldCount = settings->entFieldCount;
+  s_gameModeSettings._44_4_ = *(undefined4 *)&settings->field_0x2c;
   return;
 }
 
@@ -139,12 +139,12 @@ void __cdecl G_Spawn_ShutdownGameMode(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_LevelSpawnString(uint param_1,char *param_2,char **param_3)
+int __cdecl G_LevelSpawnString(uint key,char *defaultString,char **out)
 
 {
   int iVar1;
   
-  iVar1 = Scr_SpawnString(&level.spawnVar,param_1,param_2,param_3);
+  iVar1 = Scr_SpawnString(&level.spawnVar,key,defaultString,out);
   return iVar1;
 }
 
@@ -177,16 +177,16 @@ int __cdecl G_LevelSpawnString(uint param_1,char *param_2,char **param_3)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_SpawnFloat(uint param_1,char *param_2,float *param_3)
+int __cdecl G_SpawnFloat(uint key,char *defaultString,float *out)
 
 {
   int iVar1;
   double dVar2;
   char *local_res18 [2];
   
-  iVar1 = Scr_SpawnString(&level.spawnVar,param_1,param_2,local_res18);
+  iVar1 = Scr_SpawnString(&level.spawnVar,key,defaultString,local_res18);
   dVar2 = atof(local_res18[0]);
-  *param_3 = (float)dVar2;
+  *out = (float)dVar2;
   return iVar1;
 }
 
@@ -194,7 +194,7 @@ int __cdecl G_SpawnFloat(uint param_1,char *param_2,float *param_3)
 // 140CE5970  G_CString_GetModelName  (game/g_configstrings.h:142)
 // global ms_gConfigStrings 14ba63850 HighGlobal GConfigStrings * (8)
 
-char * __cdecl G_CString_GetModelName(uint param_1)
+char * __cdecl G_CString_GetModelName(uint modelIndex)
 
 {
   char *pcVar1;
@@ -207,7 +207,7 @@ char * __cdecl G_CString_GetModelName(uint param_1)
                     /* WARNING: Could not recover jumptable at 0x000140ce59ca. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pcVar1 = (char *)(**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-                             (GConfigStrings::ms_gConfigStrings,param_1);
+                             (GConfigStrings::ms_gConfigStrings,modelIndex);
   return pcVar1;
 }
 
@@ -240,16 +240,16 @@ char * __cdecl G_CString_GetModelName(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_SpawnInt(uint param_1,char *param_2,int *param_3)
+int __cdecl G_SpawnInt(uint key,char *defaultString,int *out)
 
 {
   int iVar1;
   int iVar2;
   char *local_res18 [2];
   
-  iVar1 = Scr_SpawnString(&level.spawnVar,param_1,param_2,local_res18);
+  iVar1 = Scr_SpawnString(&level.spawnVar,key,defaultString,local_res18);
   iVar2 = atoi(local_res18[0]);
-  *param_3 = iVar2;
+  *out = iVar2;
   return iVar1;
 }
 
@@ -282,16 +282,16 @@ int __cdecl G_SpawnInt(uint param_1,char *param_2,int *param_3)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_SpawnVector(uint param_1,char *param_2,vec3_t *param_3)
+int __cdecl G_SpawnVector(uint key,char *defaultString,vec3_t *out)
 
 {
   int iVar1;
   char *local_res18 [2];
   
-  iVar1 = Scr_SpawnString(&level.spawnVar,param_1,param_2,local_res18);
-  param_3->v[2] = 0.0;
-  param_3->v[0] = 0.0;
-  param_3->v[1] = 0.0;
+  iVar1 = Scr_SpawnString(&level.spawnVar,key,defaultString,local_res18);
+  out->v[2] = 0.0;
+  out->v[0] = 0.0;
+  out->v[1] = 0.0;
   sscanf(local_res18[0],"%f %f %f");
   return iVar1;
 }
@@ -319,25 +319,25 @@ int __cdecl G_SpawnVector(uint param_1,char *param_2,vec3_t *param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Spawn_DuplicateScriptFields(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Spawn_DuplicateScriptFields(gentity_s *dest,gentity_s *source)
 
 {
   longlong lVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)dest - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((param_1->s).number != (short)lVar1) {
+  if ((dest->s).number != (short)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(dest->s.number == G_GetEntityIndex( dest ))","%s");
@@ -347,20 +347,20 @@ void __cdecl G_Spawn_DuplicateScriptFields(gentity_s *param_1,gentity_s *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_2 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)source - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((param_2->s).number != (short)lVar1) {
+  if ((source->s).number != (short)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(source->s.number == G_GetEntityIndex( source ))","%s");
   }
-  psVar2 = ScriptContext_Server();
-  Scr_CopyEntityNum(psVar2,(int)(param_2->s).number,(int)(param_1->s).number);
+  scrContext = ScriptContext_Server();
+  Scr_CopyEntityNum(scrContext,(int)(source->s).number,(int)(dest->s).number);
   return;
 }
 
@@ -389,60 +389,60 @@ void __cdecl G_Spawn_DuplicateScriptFields(gentity_s *param_1,gentity_s *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Spawn_DuplicateEntityFields(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Spawn_DuplicateEntityFields(gentity_s *dest,gentity_s *spawner)
 
 {
   longlong *plVar1;
   longlong lVar2;
-  scrContext_t *psVar3;
-  long64 *plVar4;
+  scrContext_t *scrContext;
+  long64 *plVar3;
   
   if (s_gameModeSettings.entFields != (ent_field_t *)0x0) {
-    psVar3 = ScriptContext_Server();
+    scrContext = ScriptContext_Server();
     if ((s_gameModeSettings.entFields)->name != (scr_string_t *)0x0) {
-      plVar4 = &(s_gameModeSettings.entFields)->ofs;
+      plVar3 = &(s_gameModeSettings.entFields)->ofs;
       do {
-        switch(*(fieldtype_t *)(plVar4 + 1)) {
+        switch(*(fieldtype_t *)(plVar3 + 1)) {
         case F_INT:
         case F_FLOAT:
-          *(undefined4 *)((longlong)(&(param_1->s).lerp.eFlags + -3) + *plVar4) =
-               *(undefined4 *)((longlong)(&(param_2->s).lerp.eFlags + -3) + *plVar4);
+          *(undefined4 *)((longlong)(&(dest->s).lerp.eFlags + -3) + *plVar3) =
+               *(undefined4 *)((longlong)(&(spawner->s).lerp.eFlags + -3) + *plVar3);
           break;
         case F_SHORT:
         case F_MODEL:
-          *(undefined2 *)((longlong)(&(param_1->s).lerp.eFlags + -3) + *plVar4) =
-               *(undefined2 *)((longlong)(&(param_2->s).lerp.eFlags + -3) + *plVar4);
+          *(undefined2 *)((longlong)(&(dest->s).lerp.eFlags + -3) + *plVar3) =
+               *(undefined2 *)((longlong)(&(spawner->s).lerp.eFlags + -3) + *plVar3);
           break;
         default:
           Com_PrintError(1,"G_DuplicateEntityFieldsForSpawn(): Unhandled type #%i.");
           break;
         case F_BYTE:
-          *(undefined1 *)((longlong)(&(param_1->s).lerp.eFlags + -3) + *plVar4) =
-               *(undefined1 *)((longlong)(&(param_2->s).lerp.eFlags + -3) + *plVar4);
+          *(undefined1 *)((longlong)(&(dest->s).lerp.eFlags + -3) + *plVar3) =
+               *(undefined1 *)((longlong)(&(spawner->s).lerp.eFlags + -3) + *plVar3);
           break;
         case F_STRING:
-          Scr_SetString((scr_string_t *)((longlong)(&(param_1->s).lerp.eFlags + -3) + *plVar4),
-                        *(scr_string_t *)((longlong)(&(param_2->s).lerp.eFlags + -3) + *plVar4));
+          Scr_SetString((scr_string_t *)((longlong)(&(dest->s).lerp.eFlags + -3) + *plVar3),
+                        *(scr_string_t *)((longlong)(&(spawner->s).lerp.eFlags + -3) + *plVar3));
           break;
         case F_VECTOR:
-          lVar2 = *plVar4;
-          *(undefined4 *)((longlong)(&(param_1->s).lerp.eFlags + -3) + lVar2) =
-               *(undefined4 *)((longlong)(&(param_2->s).lerp.eFlags + -3) + lVar2);
-          *(undefined4 *)((longlong)(&(param_1->s).lerp.eFlags + -2) + lVar2) =
-               *(undefined4 *)((longlong)(&(param_2->s).lerp.eFlags + -2) + lVar2);
-          *(undefined4 *)((longlong)(&(param_1->s).lerp.eFlags + -1) + lVar2) =
-               *(undefined4 *)((longlong)(&(param_2->s).lerp.eFlags + -1) + lVar2);
+          lVar2 = *plVar3;
+          *(undefined4 *)((longlong)(&(dest->s).lerp.eFlags + -3) + lVar2) =
+               *(undefined4 *)((longlong)(&(spawner->s).lerp.eFlags + -3) + lVar2);
+          *(undefined4 *)((longlong)(&(dest->s).lerp.eFlags + -2) + lVar2) =
+               *(undefined4 *)((longlong)(&(spawner->s).lerp.eFlags + -2) + lVar2);
+          *(undefined4 *)((longlong)(&(dest->s).lerp.eFlags + -1) + lVar2) =
+               *(undefined4 *)((longlong)(&(spawner->s).lerp.eFlags + -1) + lVar2);
           break;
         case F_ENTITY:
         case F_ENTHANDLE:
           break;
         case F_WEAPON:
-          GScr_Weapon_Set(psVar3,(scr_weapon_t *)
-                                 ((longlong)(&(param_1->s).lerp.eFlags + -3) + *plVar4),
-                          *(scr_weapon_t *)((longlong)(&(param_2->s).lerp.eFlags + -3) + *plVar4));
+          GScr_Weapon_Set(scrContext,
+                          (scr_weapon_t *)((longlong)(&(dest->s).lerp.eFlags + -3) + *plVar3),
+                          *(scr_weapon_t *)((longlong)(&(spawner->s).lerp.eFlags + -3) + *plVar3));
         }
-        plVar1 = plVar4 + 4;
-        plVar4 = plVar4 + 6;
+        plVar1 = plVar3 + 4;
+        plVar3 = plVar3 + 6;
       } while (*plVar1 != 0);
     }
     return;
@@ -568,7 +568,8 @@ Weapon * __cdecl G_Spawn_GetItemForClassname(Weapon *__return_storage_ptr__,char
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SpawnFuncEntry * __cdecl G_Spawn_FindFunc(char *param_1,SpawnFuncEntry *param_2,int param_3)
+SpawnFuncEntry * __cdecl
+G_Spawn_FindFunc(char *classname,SpawnFuncEntry *spawnFuncArray,int spawnFuncCount)
 
 {
   int iVar1;
@@ -578,17 +579,17 @@ SpawnFuncEntry * __cdecl G_Spawn_FindFunc(char *param_1,SpawnFuncEntry *param_2,
   
   uVar2 = 0;
   uVar3 = uVar2;
-  pSVar4 = param_2;
-  if (0 < param_3) {
+  pSVar4 = spawnFuncArray;
+  if (0 < spawnFuncCount) {
     do {
-      iVar1 = IsParentClassname(param_1,pSVar4->classname);
+      iVar1 = IsParentClassname(classname,pSVar4->classname);
       if (iVar1 != 0) {
-        return param_2 + (int)uVar3;
+        return spawnFuncArray + (int)uVar3;
       }
       uVar2 = uVar2 + 1;
       uVar3 = (ulonglong)((int)uVar3 + 1);
       pSVar4 = pSVar4 + 1;
-    } while ((longlong)uVar2 < (longlong)param_3);
+    } while ((longlong)uVar2 < (longlong)spawnFuncCount);
   }
   return (SpawnFuncEntry *)0x0;
 }
@@ -603,24 +604,24 @@ SpawnFuncEntry * __cdecl G_Spawn_FindFunc(char *param_1,SpawnFuncEntry *param_2,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Spawn_SetStructKeyStringPair(uint param_1,uint param_2,scr_string_t param_3)
+void __cdecl G_Spawn_SetStructKeyStringPair(uint structId,uint key,scr_string_t value)
 
 {
-  uint uVar1;
-  scrContext_t *psVar2;
+  uint index;
+  scrContext_t *scrContext;
   VariableType local_res18 [8];
   
-  if (param_3 != 0) {
-    psVar2 = ScriptContext_Server();
-    uVar1 = Scr_FindField(psVar2,param_2,local_res18);
-    if (uVar1 != 0) {
+  if (value != 0) {
+    scrContext = ScriptContext_Server();
+    index = Scr_FindField(scrContext,key,local_res18);
+    if (index != 0) {
       if (local_res18[0] != VAR_STRING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x12f,
                            ASSERT_TYPE_ASSERT,"(type == VAR_STRING)","%s");
       }
-      Scr_AddConstString(psVar2,param_3);
-      Scr_SetStructField(psVar2,param_1,uVar1);
+      Scr_AddConstString(scrContext,value);
+      Scr_SetStructField(scrContext,structId,index);
     }
   }
   return;
@@ -657,101 +658,101 @@ void __cdecl G_Spawn_CreateFxStructs(void)
   scr_string_t sVar1;
   ServerExploderDef *pSVar2;
   MapEnts *pMVar3;
+  uint structId;
   uint uVar4;
-  uint uVar5;
-  GameScriptData *pGVar6;
+  GameScriptData *pGVar5;
+  scrContext_t *scrContext;
+  char *pcVar6;
   scrContext_t *psVar7;
-  char *pcVar8;
-  scrContext_t *psVar9;
-  longlong lVar10;
+  longlong lVar8;
   int local_res8;
   
-  pGVar6 = GameScriptData::GetGameScriptDataCommon();
+  pGVar5 = GameScriptData::GetGameScriptDataCommon();
   pMVar3 = cm.mapEnts;
-  if (pGVar6->createstruct != 0) {
-    psVar7 = ScriptContext_Server();
-    ScriptContext_SetVarUsagePos(psVar7,"<spawn createfx structs>");
+  if (pGVar5->createstruct != 0) {
+    scrContext = ScriptContext_Server();
+    ScriptContext_SetVarUsagePos(scrContext,"<spawn createfx structs>");
     local_res8 = 0;
     if ((pMVar3->serverSideEffects).exploderCount != 0) {
-      lVar10 = 0;
+      lVar8 = 0;
       do {
         pSVar2 = (pMVar3->serverSideEffects).exploders;
-        Scr_AddExecThread(psVar7,pGVar6->createstruct,0);
-        uVar4 = Scr_GetObject(psVar7,0);
-        pcVar8 = va("%f %f %f");
-        uVar5 = SL_GetCanonicalString("origin");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        Scr_AddExecThread(scrContext,pGVar5->createstruct,0);
+        structId = Scr_GetObject(scrContext,0);
+        pcVar6 = va("%f %f %f");
+        uVar4 = SL_GetCanonicalString("origin");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        pcVar8 = va("%f");
-        uVar5 = SL_GetCanonicalString("script_delay");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        pcVar6 = va("%f");
+        uVar4 = SL_GetCanonicalString("script_delay");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        pcVar8 = va("%f");
-        uVar5 = SL_GetCanonicalString("script_damage");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        pcVar6 = va("%f");
+        uVar4 = SL_GetCanonicalString("script_damage");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        pcVar8 = va("%f");
-        uVar5 = SL_GetCanonicalString("script_radius");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        pcVar6 = va("%f");
+        uVar4 = SL_GetCanonicalString("script_radius");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        pcVar8 = va("%d");
-        uVar5 = SL_GetCanonicalString("script_trace");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        pcVar6 = va("%d");
+        uVar4 = SL_GetCanonicalString("script_trace");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        pcVar8 = va("%d");
-        uVar5 = SL_GetCanonicalString("script_envonly");
-        if (pcVar8 != (char *)0x0) {
-          psVar9 = ScriptContext_Server();
-          uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,pcVar8);
-          if (uVar5 != 0) {
-            Scr_SetStructField(psVar9,uVar4,uVar5);
+        pcVar6 = va("%d");
+        uVar4 = SL_GetCanonicalString("script_envonly");
+        if (pcVar6 != (char *)0x0) {
+          psVar7 = ScriptContext_Server();
+          uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,pcVar6);
+          if (uVar4 != 0) {
+            Scr_SetStructField(psVar7,structId,uVar4);
           }
         }
-        uVar5 = SL_GetCanonicalString("script_delete");
-        psVar9 = ScriptContext_Server();
-        uVar5 = Scr_SetEntityScriptVariableType(psVar9,uVar5,"1");
-        if (uVar5 != 0) {
-          Scr_SetStructField(psVar9,uVar4,uVar5);
+        uVar4 = SL_GetCanonicalString("script_delete");
+        psVar7 = ScriptContext_Server();
+        uVar4 = Scr_SetEntityScriptVariableType(psVar7,uVar4,"1");
+        if (uVar4 != 0) {
+          Scr_SetStructField(psVar7,structId,uVar4);
         }
-        sVar1 = *(scr_string_t *)((longlong)&pSVar2->name + lVar10);
-        uVar5 = SL_GetCanonicalString("script_exploder");
-        G_Spawn_SetStructKeyStringPair(uVar4,uVar5,sVar1);
-        sVar1 = *(scr_string_t *)((longlong)&pSVar2->earthquakeName + lVar10);
-        uVar5 = SL_GetCanonicalString("script_earthquake");
-        G_Spawn_SetStructKeyStringPair(uVar4,uVar5,sVar1);
-        sVar1 = *(scr_string_t *)((longlong)&pSVar2->rumbleName + lVar10);
-        uVar5 = SL_GetCanonicalString("script_rumble");
-        G_Spawn_SetStructKeyStringPair(uVar4,uVar5,sVar1);
-        lVar10 = lVar10 + 0x28;
+        sVar1 = *(scr_string_t *)((longlong)&pSVar2->name + lVar8);
+        uVar4 = SL_GetCanonicalString("script_exploder");
+        G_Spawn_SetStructKeyStringPair(structId,uVar4,sVar1);
+        sVar1 = *(scr_string_t *)((longlong)&pSVar2->earthquakeName + lVar8);
+        uVar4 = SL_GetCanonicalString("script_earthquake");
+        G_Spawn_SetStructKeyStringPair(structId,uVar4,sVar1);
+        sVar1 = *(scr_string_t *)((longlong)&pSVar2->rumbleName + lVar8);
+        uVar4 = SL_GetCanonicalString("script_rumble");
+        G_Spawn_SetStructKeyStringPair(structId,uVar4,sVar1);
+        lVar8 = lVar8 + 0x28;
         local_res8 = local_res8 + 1;
       } while (local_res8 < (int)(uint)(pMVar3->serverSideEffects).exploderCount);
     }
-    ScriptContext_SetVarUsagePos(psVar7,(char *)0x0);
+    ScriptContext_SetVarUsagePos(scrContext,(char *)0x0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -784,19 +785,19 @@ void __cdecl G_Spawn_CreateFxStructs(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_Spawn_ParseEntityField_Internal(ent_field_t *param_1,char *param_2,gentity_s *param_3,int param_4)
+G_Spawn_ParseEntityField_Internal(ent_field_t *f,char *value,gentity_s *ent,int ignoreModel)
 
 {
-  bool bVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  <unnamed_type_index> <Var4;
-  uint uVar5;
+  bool isAlternate;
+  scr_string_t sVar1;
+  int iVar2;
+  <unnamed_type_index> <Var3;
+  uint uVar4;
+  <unnamed_type_index> <Var5;
   <unnamed_type_index> <Var6;
-  <unnamed_type_index> <Var7;
-  scrContext_t *psVar8;
-  Weapon *pWVar9;
-  double dVar10;
+  scrContext_t *scrContext;
+  Weapon *pWVar7;
+  double dVar8;
   undefined1 auStackY_e8 [32];
   Weapon WStack_b8;
   undefined4 uStack_78;
@@ -806,102 +807,102 @@ G_Spawn_ParseEntityField_Internal(ent_field_t *param_1,char *param_2,gentity_s *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  switch(param_1->type) {
+  switch(f->type) {
   case F_INT:
-    iVar3 = atoi(param_2);
-    *(int *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = iVar3;
+    iVar2 = atoi(value);
+    *(int *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = iVar2;
     break;
   case F_SHORT:
-    iVar3 = atoi(param_2);
-    *(short *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = (short)iVar3;
+    iVar2 = atoi(value);
+    *(short *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = (short)iVar2;
     break;
   case F_BYTE:
-    iVar3 = atoi(param_2);
-    *(char *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = (char)iVar3;
+    iVar2 = atoi(value);
+    *(char *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = (char)iVar2;
     break;
   case F_FLOAT:
-    dVar10 = atof(param_2);
-    *(float *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = (float)dVar10;
+    dVar8 = atof(value);
+    *(float *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = (float)dVar8;
     break;
   case F_STRING:
-    if (*(int *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) != 0) {
+    if (*(int *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x188,
                          ASSERT_TYPE_ASSERT,
                          "((*(scr_string_t *) (b + f->ofs)) == ( static_cast< scr_string_t >( 0 ) ))"
                          ,"%s");
     }
-    Scr_SetString((scr_string_t *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs),0);
-    sVar2 = Scr_NewString(param_2);
-    *(scr_string_t *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = sVar2;
+    Scr_SetString((scr_string_t *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs),0);
+    sVar1 = Scr_NewString(value);
+    *(scr_string_t *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = sVar1;
     break;
   case F_VECTOR:
     uStack_78 = 0;
     uStack_74 = 0;
     uStack_70 = 0;
-    sscanf(param_2,"%f %f %f");
-    *(undefined4 *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) = uStack_78;
-    *(undefined4 *)((longlong)(&(param_3->s).lerp.eFlags + -2) + param_1->ofs) = uStack_74;
-    *(undefined4 *)((longlong)(&(param_3->s).lerp.eFlags + -1) + param_1->ofs) = uStack_70;
+    sscanf(value,"%f %f %f");
+    *(undefined4 *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) = uStack_78;
+    *(undefined4 *)((longlong)(&(ent->s).lerp.eFlags + -2) + f->ofs) = uStack_74;
+    *(undefined4 *)((longlong)(&(ent->s).lerp.eFlags + -1) + f->ofs) = uStack_70;
     break;
   case F_WEAPON:
-    if (*(int *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs) != 0) {
+    if (*(int *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x1bc,
                          ASSERT_TYPE_ASSERT,
                          "(*reinterpret_cast<scr_weapon_t*>(b + f->ofs) == NULL_SCRIPT_WEAPON)","%s"
                         );
     }
-    psVar8 = ScriptContext_Server();
-    pWVar9 = GScr_Main_GetWeaponForName(&WStack_b8,psVar8,param_2);
-    WStack_68.weaponIdx = pWVar9->weaponIdx;
-    WStack_68.stickerIndices[0] = pWVar9->stickerIndices[0];
-    WStack_68.stickerIndices[1] = pWVar9->stickerIndices[1];
-    WStack_68.stickerIndices[2] = pWVar9->stickerIndices[2];
-    WStack_68._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
-    WStack_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
-    WStack_68._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
+    scrContext = ScriptContext_Server();
+    pWVar7 = GScr_Main_GetWeaponForName(&WStack_b8,scrContext,value);
+    WStack_68.weaponIdx = pWVar7->weaponIdx;
+    WStack_68.stickerIndices[0] = pWVar7->stickerIndices[0];
+    WStack_68.stickerIndices[1] = pWVar7->stickerIndices[1];
+    WStack_68.stickerIndices[2] = pWVar7->stickerIndices[2];
+    WStack_68._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
+    WStack_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+    WStack_68._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
     WStack_68.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
     WStack_68.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
     WStack_68.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
-    WStack_68.weaponCamo = pWVar9->weaponCamo;
-    WStack_68.weaponLootId = pWVar9->weaponLootId;
-    WStack_68.scopeVariation = pWVar9->scopeVariation;
-    WStack_68.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
-    bVar1 = BG_IsAlternate(param_2);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+    WStack_68.weaponCamo = pWVar7->weaponCamo;
+    WStack_68.weaponLootId = pWVar7->weaponLootId;
+    WStack_68.scopeVariation = pWVar7->scopeVariation;
+    WStack_68.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
+    isAlternate = BG_IsAlternate(value);
     GScr_Weapon_SetWeapon
-              (psVar8,(scr_weapon_t *)((longlong)(&(param_3->s).lerp.eFlags + -3) + param_1->ofs),
-               &WStack_68,bVar1);
+              (scrContext,(scr_weapon_t *)((longlong)(&(ent->s).lerp.eFlags + -3) + f->ofs),
+               &WStack_68,isAlternate);
     break;
   case F_MODEL:
-    if (param_4 == 0) {
-      if (*param_2 == '*') {
-        iVar3 = atoi(param_2 + 1);
-        <Var4._0_2_ = truncate_cast<unsigned_short,int>(iVar3);
-        <Var4.brushModel._2_2_ = 0;
-        (param_3->s).index = <Var4;
-        (param_3->r).modelType = '\x05';
+    if (ignoreModel == 0) {
+      if (*value == '*') {
+        iVar2 = atoi(value + 1);
+        <Var3._0_2_ = truncate_cast<unsigned_short,int>(iVar2);
+        <Var3.brushModel._2_2_ = 0;
+        (ent->s).index = <Var3;
+        (ent->r).modelType = '\x05';
       }
-      else if (*param_2 == '?') {
-        uVar5 = CM_GetServerTriggerIndex(param_2);
-        <Var6._0_2_ = truncate_cast<unsigned_short,int>(uVar5);
-        <Var6.brushModel._2_2_ = 0;
-        (param_3->s).index = <Var6;
-        iVar3 = Scr_ParsingAddonEntities();
-        if (iVar3 != 0) {
-          uVar5 = CM_TriggerModelBaseCount();
-          <Var7._0_2_ = truncate_cast<unsigned_short,unsigned_int>
-                                  (uVar5 + (param_3->s).index.brushModel);
-          <Var7.brushModel._2_2_ = 0;
-          (param_3->s).index = <Var7;
+      else if (*value == '?') {
+        uVar4 = CM_GetServerTriggerIndex(value);
+        <Var5._0_2_ = truncate_cast<unsigned_short,int>(uVar4);
+        <Var5.brushModel._2_2_ = 0;
+        (ent->s).index = <Var5;
+        iVar2 = Scr_ParsingAddonEntities();
+        if (iVar2 != 0) {
+          uVar4 = CM_TriggerModelBaseCount();
+          <Var6._0_2_ = truncate_cast<unsigned_short,unsigned_int>
+                                  (uVar4 + (ent->s).index.brushModel);
+          <Var6.brushModel._2_2_ = 0;
+          (ent->s).index = <Var6;
         }
-        (param_3->r).modelType = '\x04';
+        (ent->r).modelType = '\x04';
       }
       else {
-        G_Utils_SetModel(param_3,param_2);
+        G_Utils_SetModel(ent,value);
       }
     }
   }
@@ -934,40 +935,39 @@ G_Spawn_ParseEntityField_Internal(ent_field_t *param_1,char *param_2,gentity_s *
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl
-G_Spawn_ParseEntityFieldString(char *param_1,char *param_2,gentity_s *param_3,int param_4)
+void __cdecl G_Spawn_ParseEntityFieldString(char *key,char *value,gentity_s *ent,int ignoreModel)
 
 {
   scr_string_t *psVar1;
   scr_string_t sVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  ent_field_t *peVar5;
+  scrContext_t *scrContext;
+  ent_field_t *f;
   
-  sVar2 = SL_FindString(param_1);
+  sVar2 = SL_FindString(key);
   if (s_gameModeSettings.entFields == (ent_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"( s_gameModeSettings.entFields )","%s");
   }
   psVar1 = (s_gameModeSettings.entFields)->name;
-  peVar5 = s_gameModeSettings.entFields;
+  f = s_gameModeSettings.entFields;
   while( true ) {
     if (psVar1 == (scr_string_t *)0x0) {
-      uVar3 = SL_GetCanonicalString(param_1);
-      psVar4 = ScriptContext_Server();
-      uVar3 = Scr_SetEntityScriptVariableType(psVar4,uVar3,param_2);
+      uVar3 = SL_GetCanonicalString(key);
+      scrContext = ScriptContext_Server();
+      uVar3 = Scr_SetEntityScriptVariableType(scrContext,uVar3,value);
       if (uVar3 != 0) {
         Scr_SetDynamicEntityField
-                  (psVar4,LOCAL_CLIENT_0,(int)(param_3->s).number,ENTITY_CLASS_GENTITY,uVar3);
+                  (scrContext,LOCAL_CLIENT_0,(int)(ent->s).number,ENTITY_CLASS_GENTITY,uVar3);
       }
       return;
     }
     if (*psVar1 == sVar2) break;
-    psVar1 = peVar5[1].name;
-    peVar5 = peVar5 + 1;
+    psVar1 = f[1].name;
+    f = f + 1;
   }
-  G_Spawn_ParseEntityField_Internal(peVar5,param_2,param_3,param_4);
+  G_Spawn_ParseEntityField_Internal(f,value,ent,ignoreModel);
   return;
 }
 
@@ -1010,19 +1010,19 @@ G_Spawn_ParseEntityFieldString(char *param_1,char *param_2,gentity_s *param_3,in
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_Spawn_ParseEntityFields(gentity_s *param_1,int param_2,char *param_3)
+void __cdecl G_Spawn_ParseEntityFields(gentity_s *ent,int ignoreModel,char *classname)
 
 {
   ent_field_t *peVar1;
-  char *pcVar2;
-  char *pcVar3;
-  scr_string_t *psVar4;
-  scr_string_t sVar5;
-  uint uVar6;
-  scrContext_t *psVar7;
-  ent_field_t *peVar8;
-  int iVar9;
-  char *(*papcVar10) [2];
+  char *str;
+  char *value;
+  scr_string_t *psVar2;
+  scr_string_t sVar3;
+  uint uVar4;
+  scrContext_t *scrContext;
+  ent_field_t *f;
+  int iVar5;
+  char *(*papcVar6) [2];
   
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Spawn_ParseEntityFields");
   if (level.spawnVar.spawnVarsValid == false) {
@@ -1030,51 +1030,51 @@ void __cdecl G_Spawn_ParseEntityFields(gentity_s *param_1,int param_2,char *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,"(level.spawnVar.spawnVarsValid)","%s");
   }
-  iVar9 = 0;
+  iVar5 = 0;
   if (0 < level.spawnVar.numSpawnVars) {
-    papcVar10 = level.spawnVar.spawnVars;
+    papcVar6 = level.spawnVar.spawnVars;
     do {
-      pcVar2 = (*papcVar10)[0];
-      pcVar3 = (*papcVar10)[1];
-      sVar5 = SL_FindString(pcVar2);
+      str = (*papcVar6)[0];
+      value = (*papcVar6)[1];
+      sVar3 = SL_FindString(str);
       if (s_gameModeSettings.entFields == (ent_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x1d1,
                            ASSERT_TYPE_ASSERT,"( s_gameModeSettings.entFields )","%s");
       }
-      psVar4 = (s_gameModeSettings.entFields)->name;
-      peVar8 = s_gameModeSettings.entFields;
-      while (psVar4 != (scr_string_t *)0x0) {
-        if (*psVar4 == sVar5) {
-          G_Spawn_ParseEntityField_Internal(peVar8,pcVar3,param_1,param_2);
+      psVar2 = (s_gameModeSettings.entFields)->name;
+      f = s_gameModeSettings.entFields;
+      while (psVar2 != (scr_string_t *)0x0) {
+        if (*psVar2 == sVar3) {
+          G_Spawn_ParseEntityField_Internal(f,value,ent,ignoreModel);
           goto LAB_140ce7fad;
         }
-        peVar1 = peVar8 + 1;
-        peVar8 = peVar8 + 1;
-        psVar4 = peVar1->name;
+        peVar1 = f + 1;
+        f = f + 1;
+        psVar2 = peVar1->name;
       }
-      uVar6 = SL_GetCanonicalString(pcVar2);
-      psVar7 = ScriptContext_Server();
-      uVar6 = Scr_SetEntityScriptVariableType(psVar7,uVar6,pcVar3);
-      if (uVar6 != 0) {
+      uVar4 = SL_GetCanonicalString(str);
+      scrContext = ScriptContext_Server();
+      uVar4 = Scr_SetEntityScriptVariableType(scrContext,uVar4,value);
+      if (uVar4 != 0) {
         Scr_SetDynamicEntityField
-                  (psVar7,LOCAL_CLIENT_0,(int)(param_1->s).number,ENTITY_CLASS_GENTITY,uVar6);
+                  (scrContext,LOCAL_CLIENT_0,(int)(ent->s).number,ENTITY_CLASS_GENTITY,uVar4);
       }
 LAB_140ce7fad:
-      iVar9 = iVar9 + 1;
-      papcVar10 = papcVar10 + 1;
-    } while (iVar9 < level.spawnVar.numSpawnVars);
+      iVar5 = iVar5 + 1;
+      papcVar6 = papcVar6 + 1;
+    } while (iVar5 < level.spawnVar.numSpawnVars);
   }
-  G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,true);
-  if (param_1->classname != 0) {
+  G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
+  if (ent->classname != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(ent->classname == ( static_cast< scr_string_t >( 0 ) ))"
                        ,"%s");
   }
-  if (param_3 != (char *)0x0) {
-    sVar5 = Scr_NewString(param_3);
-    param_1->classname = sVar5;
+  if (classname != (char *)0x0) {
+    sVar3 = Scr_NewString(classname);
+    ent->classname = sVar3;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1118,16 +1118,16 @@ LAB_140ce7fad:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl G_Spawn_CallForEntity(gentity_s *param_1)
+int __cdecl G_Spawn_CallForEntity(gentity_s *ent)
 
 {
   short sVar1;
   int iVar2;
   scr_string_t sVar3;
   int iVar4;
-  char *pcVar5;
-  Weapon *pWVar6;
-  SpawnFuncEntry *pSVar7;
+  char *classname;
+  Weapon *pWVar5;
+  SpawnFuncEntry *pSVar6;
   undefined1 auStackY_e8 [32];
   Weapon local_b8;
   Weapon local_78;
@@ -1139,80 +1139,80 @@ int __cdecl G_Spawn_CallForEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x227,
                        ASSERT_TYPE_SANITY,"( !level.spawnVar.spawnVarsValid )","%s");
   }
-  if (param_1->classname != 0) {
+  if (ent->classname != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"(ent->classname == ( static_cast< scr_string_t >( 0 ) ))"
                        ,"%s");
   }
-  if (param_1->script_classname == 0) {
+  if (ent->script_classname == 0) {
     Com_Printf(0xf,"G_CallSpawnEntity: NULL classname\n");
     iVar2 = 0;
   }
   else {
-    pcVar5 = SL_ConvertToString(param_1->script_classname);
-    iVar2 = IsActorClassname(pcVar5);
+    classname = SL_ConvertToString(ent->script_classname);
+    iVar2 = IsActorClassname(classname);
     if (iVar2 == 0) {
-      pWVar6 = G_Spawn_GetItemForClassname(&local_b8,pcVar5);
-      local_78.weaponIdx = pWVar6->weaponIdx;
-      local_78.stickerIndices[0] = pWVar6->stickerIndices[0];
-      local_78.stickerIndices[1] = pWVar6->stickerIndices[1];
-      local_78.stickerIndices[2] = pWVar6->stickerIndices[2];
-      local_78.stickerIndices[3] = pWVar6->stickerIndices[3];
-      local_78.weaponClientLoadout = pWVar6->weaponClientLoadout;
-      local_78.weaponOthers = pWVar6->weaponOthers;
-      local_78.weaponAttachments._0_2_ = *(undefined2 *)pWVar6->weaponAttachments;
-      local_78.weaponAttachments._2_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 2);
-      local_78.weaponAttachments._4_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 4);
-      local_78.weaponAttachments._6_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 6);
-      local_78.weaponAttachments._8_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 8);
-      local_78.weaponAttachments._10_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 10);
-      local_78._26_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 0xc);
+      pWVar5 = G_Spawn_GetItemForClassname(&local_b8,classname);
+      local_78.weaponIdx = pWVar5->weaponIdx;
+      local_78.stickerIndices[0] = pWVar5->stickerIndices[0];
+      local_78.stickerIndices[1] = pWVar5->stickerIndices[1];
+      local_78.stickerIndices[2] = pWVar5->stickerIndices[2];
+      local_78.stickerIndices[3] = pWVar5->stickerIndices[3];
+      local_78.weaponClientLoadout = pWVar5->weaponClientLoadout;
+      local_78.weaponOthers = pWVar5->weaponOthers;
+      local_78.weaponAttachments._0_2_ = *(undefined2 *)pWVar5->weaponAttachments;
+      local_78.weaponAttachments._2_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 2);
+      local_78.weaponAttachments._4_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 4);
+      local_78.weaponAttachments._6_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 6);
+      local_78.weaponAttachments._8_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 8);
+      local_78.weaponAttachments._10_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 10);
+      local_78._26_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 0xc);
       local_78.attachmentVariationIndices._1_2_ =
-           *(undefined2 *)(pWVar6->attachmentVariationIndices + 1);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 1);
       local_78.attachmentVariationIndices._3_2_ =
-           *(undefined2 *)(pWVar6->attachmentVariationIndices + 3);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 3);
       local_78.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
       local_78.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
       local_78.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-      local_78.weaponCamo = pWVar6->weaponCamo;
-      local_78.weaponLootId = pWVar6->weaponLootId;
-      local_78.scopeVariation = pWVar6->scopeVariation;
-      local_78.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+      local_78.weaponCamo = pWVar5->weaponCamo;
+      local_78.weaponLootId = pWVar5->weaponLootId;
+      local_78.scopeVariation = pWVar5->scopeVariation;
+      local_78.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
       if (local_78.weaponIdx == 0) {
         iVar2 = 0;
-        pSVar7 = s_bspOrDynamicSpawns;
+        pSVar6 = s_bspOrDynamicSpawns;
         local_78.weaponIdx = 0;
         do {
-          iVar4 = IsParentClassname(pcVar5,pSVar7->classname);
+          iVar4 = IsParentClassname(classname,pSVar6->classname);
           if (iVar4 != 0) {
-            pSVar7 = s_bspOrDynamicSpawns + iVar2;
-            if (pSVar7 != (SpawnFuncEntry *)0x0) goto LAB_140ce5d31;
+            pSVar6 = s_bspOrDynamicSpawns + iVar2;
+            if (pSVar6 != (SpawnFuncEntry *)0x0) goto LAB_140ce5d31;
             break;
           }
           iVar2 = iVar2 + 1;
-          pSVar7 = pSVar7 + 1;
-        } while ((longlong)pSVar7 < 0x143e2c540);
-        pSVar7 = G_Spawn_FindFunc(pcVar5,s_gameModeSettings.bspOrDynamicSpawns,
+          pSVar6 = pSVar6 + 1;
+        } while ((longlong)pSVar6 < 0x143e2c540);
+        pSVar6 = G_Spawn_FindFunc(classname,s_gameModeSettings.bspOrDynamicSpawns,
                                   s_gameModeSettings.bspOrDynamicSpawnCount);
-        if (pSVar7 == (SpawnFuncEntry *)0x0) {
+        if (pSVar6 == (SpawnFuncEntry *)0x0) {
           Com_Printf(0xf,"%s cannot be spawned dynamically\n");
           iVar2 = 0;
         }
         else {
 LAB_140ce5d31:
-          sVar3 = Scr_NewString(pSVar7->classname);
-          param_1->classname = sVar3;
-          if (pSVar7->callback == G_FreeEntity) {
+          sVar3 = Scr_NewString(pSVar6->classname);
+          ent->classname = sVar3;
+          if (pSVar6->callback == G_FreeEntity) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x24d,
                                ASSERT_TYPE_ASSERT,"(spawnEntry->callback != G_FreeEntity)","%s");
           }
-          (*pSVar7->callback)(param_1);
-          sVar1 = G_GetEntityIndex(param_1);
+          (*pSVar6->callback)(ent);
+          sVar1 = G_GetEntityIndex(ent);
           iVar2 = G_IsEntityInUse((int)sVar1);
           if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1224,9 +1224,9 @@ LAB_140ce5d31:
         }
       }
       else {
-        sVar3 = Scr_NewString(pcVar5);
-        param_1->classname = sVar3;
-        G_Items_Spawn(param_1,&local_78);
+        sVar3 = Scr_NewString(classname);
+        ent->classname = sVar3;
+        G_Items_Spawn(ent,&local_78);
         iVar2 = 1;
       }
     }
@@ -1283,7 +1283,7 @@ LAB_140ce5d31:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl G_Spawn_Callspawn(bool param_1)
+void __cdecl G_Spawn_Callspawn(bool updateDobjs)
 
 {
   char *pcVar1;
@@ -1295,7 +1295,7 @@ void __cdecl G_Spawn_Callspawn(bool param_1)
   XModel *pXVar7;
   SpawnFuncEntry *pSVar8;
   char *pcVar9;
-  char *pcVar10;
+  char *classname;
   undefined1 auStackY_148 [32];
   char *local_108;
   char *local_100;
@@ -1392,9 +1392,9 @@ void __cdecl G_Spawn_Callspawn(bool param_1)
     return;
   }
   pSVar8 = s_bspOrDynamicSpawns;
-  pcVar10 = (char *)0x0;
+  classname = (char *)0x0;
   local_a8.weaponIdx = 0;
-  pcVar9 = pcVar10;
+  pcVar9 = classname;
   do {
     iVar3 = IsParentClassname(pcVar1,pSVar8->classname);
     if (iVar3 != 0) {
@@ -1410,7 +1410,7 @@ void __cdecl G_Spawn_Callspawn(bool param_1)
   pcVar1 = local_108;
   if (pSVar8 == (SpawnFuncEntry *)0x0) {
     pSVar8 = s_bspOnlySpawns;
-    pcVar9 = pcVar10;
+    pcVar9 = classname;
     do {
       iVar3 = IsParentClassname(pcVar1,pSVar8->classname);
       if (iVar3 != 0) {
@@ -1451,9 +1451,9 @@ LAB_140ce6225:
   Scr_SpawnString(&level.spawnVar,0xf7,"0",&local_f0);
   iVar3 = atoi(local_f0);
   if (pSVar8 != (SpawnFuncEntry *)0x0) {
-    pcVar10 = pSVar8->classname;
+    classname = pSVar8->classname;
   }
-  G_Spawn_ParseEntityFields(pgVar5,(uint)(iVar3 != 0),pcVar10);
+  G_Spawn_ParseEntityFields(pgVar5,(uint)(iVar3 != 0),classname);
   if (iVar3 != 0) {
     Scr_SpawnString(&level.spawnVar,0x28c,(char *)0x0,&local_100);
     if (local_100 == (char *)0x0) {
@@ -1479,7 +1479,7 @@ LAB_140ce6225:
       G_XCompositeModel_SetPosition(pgVar5,ET_SCRIPTMOVER);
     }
   }
-  if (param_1) {
+  if (updateDobjs) {
     if (pgVar5 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x25c,
@@ -1819,12 +1819,12 @@ void __cdecl G_Spawn_WorldSpawn(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Spawn_EntitiesFromString(bool param_1)
+void __cdecl G_Spawn_EntitiesFromString(bool updateDobjs)
 
 {
   int iVar1;
   uint uVar2;
-  uint uVar3;
+  uint anchorIndex;
   
   iVar1 = Scr_ParseSpawnVars2(&level.spawnVar);
   if (iVar1 == 0) {
@@ -1833,17 +1833,17 @@ void __cdecl G_Spawn_EntitiesFromString(bool param_1)
   G_Spawn_WorldSpawn();
   iVar1 = Scr_ParseSpawnVars2(&level.spawnVar);
   while (iVar1 != 0) {
-    G_Spawn_Callspawn(param_1);
+    G_Spawn_Callspawn(updateDobjs);
     iVar1 = Scr_ParseSpawnVars2(&level.spawnVar);
   }
   Scr_ResetEntityParsePoint();
   uVar2 = CM_ClientAnchorCount();
   if (uVar2 != 0) {
-    uVar3 = 0;
+    anchorIndex = 0;
     uVar2 = CM_ClientAnchorCount();
     if (uVar2 != 0) {
       do {
-        uVar2 = CM_GetAnchorEntNum(uVar3);
+        uVar2 = CM_GetAnchorEntNum(anchorIndex);
         if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1863,12 +1863,12 @@ void __cdecl G_Spawn_EntitiesFromString(bool param_1)
                              ,"%s");
         }
         if (g_entityIsInUse[(int)uVar2] == '\0') {
-          CM_ClientAnchorName(uVar3);
+          CM_ClientAnchorName(anchorIndex);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e2d740);
         }
-        uVar3 = uVar3 + 1;
+        anchorIndex = anchorIndex + 1;
         uVar2 = CM_ClientAnchorCount();
-      } while (uVar3 < uVar2);
+      } while (anchorIndex < uVar2);
     }
   }
   return;
@@ -2013,22 +2013,22 @@ void __cdecl G_Spawn_LoadStructs(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __cdecl
-Scr_GetGenericEnt(scrContext_t *param_1,int param_2,char *param_3,scr_string_t param_4,int param_5,
-                 char *param_6)
+Scr_GetGenericEnt(scrContext_t *scrContext,int offset,char *key,scr_string_t name,int eType,
+                 char *source)
 
 {
   scr_string_t sVar1;
   ent_field_t *peVar2;
-  char *pcVar3;
-  uint uVar4;
-  longlong lVar6;
-  gentity_s *pgVar7;
-  longlong lVar8;
-  bool bVar9;
+  char *error;
+  uint uVar3;
+  longlong lVar4;
   gentity_s *pgVar5;
+  longlong lVar6;
+  bool bVar7;
+  gentity_s *ent;
   
   peVar2 = s_gameModeSettings.entFields;
-  if (s_gameModeSettings.entFieldCount - 1 <= (uint)param_2) {
+  if (s_gameModeSettings.entFieldCount - 1 <= (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x454,
                        ASSERT_TYPE_ASSERT,
@@ -2036,17 +2036,17 @@ Scr_GetGenericEnt(scrContext_t *param_1,int param_2,char *param_3,scr_string_t p
                        "offset doesn\'t index s_gameModeSettings.entFieldCount - 1\n\t%i not in [0, %i)"
                       );
   }
-  if (s_gameModeSettings.entFields[param_2].type != F_STRING) {
-    Scr_ParamError(COM_ERR_3588,param_1,1,"getent key is not internally a string");
+  if (s_gameModeSettings.entFields[offset].type != F_STRING) {
+    Scr_ParamError(COM_ERR_3588,scrContext,1,"getent key is not internally a string");
   }
-  uVar4 = 0;
-  pgVar5 = (gentity_s *)0x0;
+  uVar3 = 0;
+  ent = (gentity_s *)0x0;
   if (0 < level.num_entities) {
+    lVar4 = 0;
     lVar6 = 0;
-    lVar8 = 0;
-    pgVar7 = g_entities;
+    pgVar5 = g_entities;
     do {
-      if (0x7ff < uVar4) {
+      if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2057,31 +2057,30 @@ Scr_GetGenericEnt(scrContext_t *param_1,int param_2,char *param_3,scr_string_t p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar6] != g_entityIsInUse[lVar8]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar4] != g_entityIsInUse[lVar6]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (((g_entityIsInUse[lVar8] != '\0') &&
-          (((param_5 == 0 ||
-            (*(short *)((longlong)(&((level.gentities)->s).lerp.eFlags + -1) + lVar6) == param_5))
-           && (sVar1 = *(scr_string_t *)
-                        ((longlong)(&(pgVar7->s).lerp.eFlags + -3) + peVar2[param_2].ofs),
-              sVar1 != 0)))) &&
-         ((sVar1 == param_4 && (bVar9 = pgVar5 != (gentity_s *)0x0, pgVar5 = pgVar7, bVar9)))) {
-        SL_ConvertToString(param_4);
-        pcVar3 = va("%s used with more than one entity (\"%s\" = \"%s\")");
-        Scr_Error(COM_ERR_3589,param_1,pcVar3);
+      if (((g_entityIsInUse[lVar6] != '\0') &&
+          (((eType == 0 ||
+            (*(short *)((longlong)(&((level.gentities)->s).lerp.eFlags + -1) + lVar4) == eType)) &&
+           (sVar1 = *(scr_string_t *)
+                     ((longlong)(&(pgVar5->s).lerp.eFlags + -3) + peVar2[offset].ofs), sVar1 != 0)))
+          ) && ((sVar1 == name && (bVar7 = ent != (gentity_s *)0x0, ent = pgVar5, bVar7)))) {
+        SL_ConvertToString(name);
+        error = va("%s used with more than one entity (\"%s\" = \"%s\")");
+        Scr_Error(COM_ERR_3589,scrContext,error);
       }
-      uVar4 = uVar4 + 1;
-      lVar8 = lVar8 + 1;
-      lVar6 = lVar6 + 0x5b0;
-      pgVar7 = pgVar7 + 1;
-    } while ((int)uVar4 < level.num_entities);
-    if (pgVar5 != (gentity_s *)0x0) {
-      GScr_AddEntity(pgVar5);
+      uVar3 = uVar3 + 1;
+      lVar6 = lVar6 + 1;
+      lVar4 = lVar4 + 0x5b0;
+      pgVar5 = pgVar5 + 1;
+    } while ((int)uVar3 < level.num_entities);
+    if (ent != (gentity_s *)0x0) {
+      GScr_AddEntity(ent);
       return true;
     }
   }
@@ -2099,10 +2098,10 @@ Scr_GetGenericEnt(scrContext_t *param_1,int param_2,char *param_3,scr_string_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,scr_string_t param_3,int param_4)
+Scr_GetGenericEntArray(scrContext_t *scrContext,int offset,scr_string_t name,int qbOnlyScriptables)
 
 {
-  Scr_GetGenericEntArray(param_1,param_2,param_3,param_4,(vec3_t *)0x0,0.0);
+  Scr_GetGenericEntArray(scrContext,offset,name,qbOnlyScriptables,(vec3_t *)0x0,0.0);
   return;
 }
 
@@ -2153,8 +2152,8 @@ Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,scr_string_t param_3,in
 
 void __cdecl
 Scr_GetGenericEntArray
-          (scrContext_t *param_1,int param_2,scr_string_t param_3,int param_4,vec3_t *param_5,
-          float param_6)
+          (scrContext_t *scrContext,int offset,scr_string_t name,int qbOnlyScriptables,
+          vec3_t *fromOrigin,float radius)
 
 {
   scr_string_t sVar1;
@@ -2166,28 +2165,28 @@ Scr_GetGenericEntArray
   uint uVar7;
   longlong lVar8;
   longlong lVar9;
-  gentity_s *pgVar10;
-  float fVar11;
+  gentity_s *ent;
+  float fVar10;
   
   peVar5 = s_gameModeSettings.entFields;
-  fVar11 = param_6 * param_6;
-  if (param_5 != (vec3_t *)0x0) {
-    if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+  fVar10 = radius * radius;
+  if (fromOrigin != (vec3_t *)0x0) {
+    if (((((uint)fromOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)fromOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)fromOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x48c,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( *fromOrigin )[0] ) && !IS_NAN( ( *fromOrigin )[1] ) && !IS_NAN( ( *fromOrigin )[2] ) )"
                          ,"%s");
     }
-    if (fVar11 < 0.0) {
+    if (fVar10 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x48d,
                          ASSERT_TYPE_ASSERT,"(radiusSq >= 0)","%s");
     }
   }
-  if (s_gameModeSettings.entFieldCount - 1 <= (uint)param_2) {
+  if (s_gameModeSettings.entFieldCount - 1 <= (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x491,
                        ASSERT_TYPE_ASSERT,
@@ -2195,15 +2194,15 @@ Scr_GetGenericEntArray
                        "offset doesn\'t index s_gameModeSettings.entFieldCount - 1\n\t%i not in [0, %i)"
                       );
   }
-  if (s_gameModeSettings.entFields[param_2].type != F_STRING) {
-    Scr_ParamError(COM_ERR_3590,param_1,1,"key is not internally a string");
+  if (s_gameModeSettings.entFields[offset].type != F_STRING) {
+    Scr_ParamError(COM_ERR_3590,scrContext,1,"key is not internally a string");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar7 = 0;
   if (0 < level.num_entities) {
     lVar9 = 0;
     lVar8 = 0;
-    pgVar10 = g_entities;
+    ent = g_entities;
     do {
       if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -2224,24 +2223,24 @@ Scr_GetGenericEntArray
                            "%s");
       }
       if ((((g_entityIsInUse[lVar9] != '\0') &&
-           (sVar1 = *(scr_string_t *)
-                     ((longlong)(&(pgVar10->s).lerp.eFlags + -3) + peVar5[param_2].ofs), sVar1 != 0)
-           ) && ((sVar1 == param_3 &&
-                 ((param_4 == 0 ||
-                  (uVar6 = ScriptableSv_GetScriptableIndexForEntity(pgVar10), uVar6 != 0xffffffff)))
-                 ))) &&
-         ((param_5 == (vec3_t *)0x0 ||
-          (fVar2 = param_5->v[0] - *(float *)((longlong)(&g_entities->flags + -0xe) + lVar8),
-          fVar3 = param_5->v[1] - *(float *)((longlong)(g_entities->flags).m_flags + lVar8 + -0x6c),
-          fVar4 = param_5->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar8),
-          fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar11)))) {
-        GScr_AddEntity(pgVar10);
-        Scr_AddArray(param_1);
+           (sVar1 = *(scr_string_t *)((longlong)(&(ent->s).lerp.eFlags + -3) + peVar5[offset].ofs),
+           sVar1 != 0)) &&
+          ((sVar1 == name &&
+           ((qbOnlyScriptables == 0 ||
+            (uVar6 = ScriptableSv_GetScriptableIndexForEntity(ent), uVar6 != 0xffffffff)))))) &&
+         ((fromOrigin == (vec3_t *)0x0 ||
+          (fVar2 = fromOrigin->v[0] - *(float *)((longlong)(&g_entities->flags + -0xe) + lVar8),
+          fVar3 = fromOrigin->v[1] -
+                  *(float *)((longlong)(g_entities->flags).m_flags + lVar8 + -0x6c),
+          fVar4 = fromOrigin->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar8),
+          fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar10)))) {
+        GScr_AddEntity(ent);
+        Scr_AddArray(scrContext);
       }
       uVar7 = uVar7 + 1;
       lVar9 = lVar9 + 1;
       lVar8 = lVar8 + 0x5b0;
-      pgVar10 = pgVar10 + 1;
+      ent = ent + 1;
     } while ((int)uVar7 < level.num_entities);
   }
   return;
@@ -2257,10 +2256,10 @@ Scr_GetGenericEntArray
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2)
+void __cdecl Scr_GetGenericEntArray(scrContext_t *scrContext,int qbOnlyScriptables)
 
 {
-  Scr_GetGenericEntArray(param_1,param_2,(vec3_t *)0x0,0.0);
+  Scr_GetGenericEntArray(scrContext,qbOnlyScriptables,(vec3_t *)0x0,0.0);
   return;
 }
 
@@ -2306,7 +2305,9 @@ void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,vec3_t *param_3,float param_4)
+void __cdecl
+Scr_GetGenericEntArray
+          (scrContext_t *scrContext,int qbOnlyScriptables,vec3_t *fromOrigin,float radius)
 
 {
   float fVar1;
@@ -2316,32 +2317,32 @@ void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,vec3_t *pa
   uint uVar5;
   longlong lVar6;
   longlong lVar7;
-  gentity_s *pgVar8;
-  float fVar9;
+  gentity_s *ent;
+  float fVar8;
   
-  fVar9 = param_4 * param_4;
-  if (param_3 != (vec3_t *)0x0) {
-    if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  fVar8 = radius * radius;
+  if (fromOrigin != (vec3_t *)0x0) {
+    if (((((uint)fromOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)fromOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)fromOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x4bb,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( *fromOrigin )[0] ) && !IS_NAN( ( *fromOrigin )[1] ) && !IS_NAN( ( *fromOrigin )[2] ) )"
                          ,"%s");
     }
-    if (fVar9 < 0.0) {
+    if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x4bc,
                          ASSERT_TYPE_ASSERT,"(radiusSq >= 0)","%s");
     }
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar5 = 0;
   if (0 < level.num_entities) {
     lVar7 = 0;
     lVar6 = 0;
-    pgVar8 = g_entities;
+    ent = g_entities;
     do {
       if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2362,20 +2363,21 @@ void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,vec3_t *pa
                            "%s");
       }
       if (((g_entityIsInUse[lVar7] != '\0') &&
-          ((param_2 == 0 ||
-           (uVar4 = ScriptableSv_GetScriptableIndexForEntity(pgVar8), uVar4 != 0xffffffff)))) &&
-         ((param_3 == (vec3_t *)0x0 ||
-          (fVar1 = param_3->v[0] - *(float *)((longlong)(&g_entities->flags + -0xe) + lVar6),
-          fVar2 = param_3->v[1] - *(float *)((longlong)(g_entities->flags).m_flags + lVar6 + -0x6c),
-          fVar3 = param_3->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar6),
-          fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= fVar9)))) {
-        GScr_AddEntity(pgVar8);
-        Scr_AddArray(param_1);
+          ((qbOnlyScriptables == 0 ||
+           (uVar4 = ScriptableSv_GetScriptableIndexForEntity(ent), uVar4 != 0xffffffff)))) &&
+         ((fromOrigin == (vec3_t *)0x0 ||
+          (fVar1 = fromOrigin->v[0] - *(float *)((longlong)(&g_entities->flags + -0xe) + lVar6),
+          fVar2 = fromOrigin->v[1] -
+                  *(float *)((longlong)(g_entities->flags).m_flags + lVar6 + -0x6c),
+          fVar3 = fromOrigin->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar6),
+          fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= fVar8)))) {
+        GScr_AddEntity(ent);
+        Scr_AddArray(scrContext);
       }
       uVar5 = uVar5 + 1;
       lVar7 = lVar7 + 1;
       lVar6 = lVar6 + 0x5b0;
-      pgVar8 = pgVar8 + 1;
+      ent = ent + 1;
     } while ((int)uVar5 < level.num_entities);
   }
   return;
@@ -2406,7 +2408,7 @@ void __cdecl Scr_GetGenericEntArray(scrContext_t *param_1,int param_2,vec3_t *pa
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForEntity(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForEntity(scrContext_t *scrContext)
 
 {
   scr_string_t *psVar1;
@@ -2425,18 +2427,18 @@ void __cdecl GScr_AddFieldsForEntity(scrContext_t *param_1)
     if (psVar1 == (scr_string_t *)0x0) {
       bVar3 = Com_GameMode_SupportsFeature(ACTORS);
       if (bVar3) {
-        GScr_AddFieldsForActor(param_1);
-        GScr_AddFieldsForAIScripted(param_1);
+        GScr_AddFieldsForActor(scrContext);
+        GScr_AddFieldsForAIScripted(scrContext);
       }
       bVar3 = Com_GameMode_SupportsFeature(AGENTS);
       if (bVar3) {
-        GScr_AddFieldsForAgent(param_1);
-        GScr_AddFieldsForAIScripted(param_1);
+        GScr_AddFieldsForAgent(scrContext);
+        GScr_AddFieldsForAIScripted(scrContext);
       }
-      GScr_AddFieldsForClient(param_1);
-      GScr_AddFieldsForSentient(param_1);
+      GScr_AddFieldsForClient(scrContext);
+      GScr_AddFieldsForSentient(scrContext);
       GScr_AddFieldsForScriptable();
-      G_VehicleScript_AddFields(param_1);
+      G_VehicleScript_AddFields(scrContext);
       return;
     }
     if ((((longlong)peVar4 - (longlong)s_gameModeSettings.entFields) / 0x30 & 0xe000U) != 0) break;
@@ -2448,7 +2450,7 @@ void __cdecl GScr_AddFieldsForEntity(scrContext_t *param_1)
                          "((f - s_gameModeSettings.entFields) == (unsigned short)( f - s_gameModeSettings.entFields ))"
                          ,"%s");
     }
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*peVar4->name,peVar4->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*peVar4->name,peVar4->canonicalString,
                       (uint)(((longlong)peVar4 - (longlong)s_gameModeSettings.entFields) / 0x30) &
                       0xffff);
     peVar4 = peVar4 + 1;
@@ -2492,8 +2494,7 @@ void __cdecl GScr_AddFieldsForEntity(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl
-Scr_GetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,long64 param_4)
+void __cdecl Scr_GetGenericField(scrContext_t *scrContext,uchar *b,fieldtype_t type,long64 ofs)
 
 {
   EntHandle *this;
@@ -2507,48 +2508,48 @@ Scr_GetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,lon
   undefined4 uStack_30;
   ulonglong local_28;
   
-  if (param_3 < (F_OBJECT|F_USHORT)) {
+  if (type < (F_OBJECT|F_USHORT)) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-    switch(param_3) {
+    switch(type) {
     case F_INT:
-      Scr_AddInt(param_1,*(int *)(param_2 + param_4));
+      Scr_AddInt(scrContext,*(int *)(b + ofs));
       return;
     case F_SHORT:
-      Scr_AddInt(param_1,(int)*(short *)(param_2 + param_4));
+      Scr_AddInt(scrContext,(int)*(short *)(b + ofs));
       return;
     case F_USHORT:
-      Scr_AddInt(param_1,(uint)*(ushort *)(param_2 + param_4));
+      Scr_AddInt(scrContext,(uint)*(ushort *)(b + ofs));
       return;
     case F_BYTE:
-      Scr_AddInt(param_1,(uint)param_2[param_4]);
+      Scr_AddInt(scrContext,(uint)b[ofs]);
       return;
     case F_FLOAT:
-      Scr_AddFloat(param_1,*(float *)(param_2 + param_4));
+      Scr_AddFloat(scrContext,*(float *)(b + ofs));
       return;
     case F_STRING:
-      if (*(scr_string_t *)(param_2 + param_4) != 0) {
-        Scr_AddConstString(param_1,*(scr_string_t *)(param_2 + param_4));
+      if (*(scr_string_t *)(b + ofs) != 0) {
+        Scr_AddConstString(scrContext,*(scr_string_t *)(b + ofs));
         return;
       }
       break;
     case F_CSTRING:
-      pcVar3 = *(char **)(param_2 + param_4);
+      pcVar3 = *(char **)(b + ofs);
       if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-        Scr_AddString(param_1,pcVar3);
+        Scr_AddString(scrContext,pcVar3);
         return;
       }
       break;
     case F_VECTOR:
-      Scr_AddVector(param_1,(float *)(param_2 + param_4));
+      Scr_AddVector(scrContext,(float *)(b + ofs));
       return;
     case F_ENTITY:
-      if (*(gentity_s **)(param_2 + param_4) != (gentity_s *)0x0) {
-        GScr_AddEntity(*(gentity_s **)(param_2 + param_4));
+      if (*(gentity_s **)(b + ofs) != (gentity_s *)0x0) {
+        GScr_AddEntity(*(gentity_s **)(b + ofs));
         return;
       }
       break;
     case F_ENTHANDLE:
-      this = (EntHandle *)(param_2 + param_4);
+      this = (EntHandle *)(b + ofs);
       iVar1 = EntHandle::isDefined(this);
       if (iVar1 != 0) {
         if (0x7fe < this->number - 1) {
@@ -2588,43 +2589,43 @@ Scr_GetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,lon
       }
       break;
     case F_SENTIENT:
-      if (*(undefined8 **)(param_2 + param_4) != (undefined8 *)0x0) {
-        GScr_AddEntity((gentity_s *)**(undefined8 **)(param_2 + param_4));
+      if (*(undefined8 **)(b + ofs) != (undefined8 *)0x0) {
+        GScr_AddEntity((gentity_s *)**(undefined8 **)(b + ofs));
         return;
       }
       break;
     case F_SENTIENTHANDLE:
-      iVar1 = SentientHandle::isDefined((SentientHandle *)(param_2 + param_4));
+      iVar1 = SentientHandle::isDefined((SentientHandle *)(b + ofs));
       if (iVar1 != 0) {
-        psVar2 = SentientHandle::sentient((SentientHandle *)(param_2 + param_4));
+        psVar2 = SentientHandle::sentient((SentientHandle *)(b + ofs));
         GScr_AddEntity(psVar2->ent);
         return;
       }
       break;
     case F_PATHNODE:
-      if (*(pathnode_t **)(param_2 + param_4) != (pathnode_t *)0x0) {
-        Scr_AddPathnode(*(pathnode_t **)(param_2 + param_4));
+      if (*(pathnode_t **)(b + ofs) != (pathnode_t *)0x0) {
+        Scr_AddPathnode(*(pathnode_t **)(b + ofs));
         return;
       }
       break;
     case F_WEAPON:
-      Scr_AddEntityNum(param_1,*(int *)(param_2 + param_4),ENTITY_CLASS_SAVED_COUNT);
+      Scr_AddEntityNum(scrContext,*(int *)(b + ofs),ENTITY_CLASS_SAVED_COUNT);
       break;
     case F_ANGLES_YAW:
-      uStack_34 = *(undefined4 *)(param_2 + param_4);
+      uStack_34 = *(undefined4 *)(b + ofs);
       fStack_38 = 0.0;
       uStack_30 = 0;
-      Scr_AddVector(param_1,&fStack_38);
+      Scr_AddVector(scrContext,&fStack_38);
       return;
     case F_OBJECT:
-      if (*(uint *)(param_2 + param_4) != 0) {
-        Scr_AddObject(param_1,*(uint *)(param_2 + param_4));
+      if (*(uint *)(b + ofs) != 0) {
+        Scr_AddObject(scrContext,*(uint *)(b + ofs));
         return;
       }
       break;
     case F_MODEL:
-      pcVar3 = G_CString_GetModelName((uint)*(ushort *)(param_2 + param_4));
-      Scr_AddString(param_1,pcVar3);
+      pcVar3 = G_CString_GetModelName((uint)*(ushort *)(b + ofs));
+      Scr_AddString(scrContext,pcVar3);
       return;
     }
   }
@@ -2656,93 +2657,92 @@ Scr_GetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,lon
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl
-Scr_SetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,long64 param_4)
+void __cdecl Scr_SetGenericField(scrContext_t *scrContext,uchar *b,fieldtype_t type,long64 ofs)
 
 {
   uchar *puVar1;
   uchar uVar2;
   VariableType VVar3;
-  bool bVar4;
-  short sVar5;
-  ushort uVar6;
-  scr_string_t sVar7;
-  int iVar8;
-  uint uVar9;
-  gentity_s *pgVar10;
-  pathnode_t *ppVar11;
-  char *pcVar12;
-  Weapon *pWVar13;
-  scr_entref_t sVar14;
-  float fVar15;
+  bool isAlternate;
+  short sVar4;
+  ushort uVar5;
+  scr_string_t from;
+  int iVar6;
+  uint uVar7;
+  gentity_s *pgVar8;
+  pathnode_t *ppVar9;
+  char *weaponName;
+  Weapon *pWVar10;
+  scr_entref_t sVar11;
+  float fVar12;
   undefined1 auStack_d8 [32];
   Weapon WStack_b8;
   vec3_t vStack_78;
   Weapon WStack_68;
   ulonglong local_28;
   
-  if (param_3 < F_OBJECT) {
+  if (type < F_OBJECT) {
     local_28 = __security_cookie ^ (ulonglong)auStack_d8;
-    switch(param_3) {
+    switch(type) {
     case F_INT:
-      iVar8 = Scr_GetInt(param_1,0);
-      *(int *)(param_2 + param_4) = iVar8;
+      iVar6 = Scr_GetInt(scrContext,0);
+      *(int *)(b + ofs) = iVar6;
       break;
     case F_SHORT:
-      iVar8 = Scr_GetInt(param_1,0);
-      if (0xffff < iVar8 + 0x8000U) {
-        Scr_Error(COM_ERR_3591,param_1,
+      iVar6 = Scr_GetInt(scrContext,0);
+      if (0xffff < iVar6 + 0x8000U) {
+        Scr_Error(COM_ERR_3591,scrContext,
                   "SetGenericField is attempting to truncate an invalid number into an F_SHORT");
       }
-      sVar5 = truncate_cast<short,int>(iVar8);
-      *(short *)(param_2 + param_4) = sVar5;
+      sVar4 = truncate_cast<short,int>(iVar6);
+      *(short *)(b + ofs) = sVar4;
       break;
     case F_USHORT:
-      uVar9 = Scr_GetInt(param_1,0);
-      if (0xffff < uVar9) {
-        Scr_Error(COM_ERR_3592,param_1,
+      uVar7 = Scr_GetInt(scrContext,0);
+      if (0xffff < uVar7) {
+        Scr_Error(COM_ERR_3592,scrContext,
                   "SetGenericField is attempting to truncate an invalid number into an F_USHORT (which is unsigned)"
                  );
       }
-      uVar6 = truncate_cast<unsigned_short,int>(uVar9);
-      *(ushort *)(param_2 + param_4) = uVar6;
+      uVar5 = truncate_cast<unsigned_short,int>(uVar7);
+      *(ushort *)(b + ofs) = uVar5;
       break;
     case F_BYTE:
-      uVar9 = Scr_GetInt(param_1,0);
-      if (0xff < uVar9) {
-        Scr_Error(COM_ERR_3593,param_1,
+      uVar7 = Scr_GetInt(scrContext,0);
+      if (0xff < uVar7) {
+        Scr_Error(COM_ERR_3593,scrContext,
                   "SetGenericField is attempting to truncate an invalid number into an F_BYTE (which is unsigned)"
                  );
       }
-      uVar2 = truncate_cast<unsigned_char,int>(uVar9);
-      param_2[param_4] = uVar2;
+      uVar2 = truncate_cast<unsigned_char,int>(uVar7);
+      b[ofs] = uVar2;
       break;
     case F_FLOAT:
-      fVar15 = Scr_GetFloat(param_1,0);
-      *(float *)(param_2 + param_4) = fVar15;
+      fVar12 = Scr_GetFloat(scrContext,0);
+      *(float *)(b + ofs) = fVar12;
       break;
     case F_STRING:
-      sVar7 = Scr_GetConstStringIncludeNull(param_1,0);
-      Scr_SetString((scr_string_t *)(param_2 + param_4),sVar7);
+      from = Scr_GetConstStringIncludeNull(scrContext,0);
+      Scr_SetString((scr_string_t *)(b + ofs),from);
       break;
     case F_VECTOR:
-      Scr_GetVector(param_1,0,&vStack_78);
-      *(float *)(param_2 + param_4) = vStack_78.v[0];
-      *(float *)(param_2 + param_4 + 8) = vStack_78.v[2];
-      *(float *)(param_2 + param_4 + 4) = vStack_78.v[1];
+      Scr_GetVector(scrContext,0,&vStack_78);
+      *(float *)(b + ofs) = vStack_78.v[0];
+      *(float *)(b + ofs + 8) = vStack_78.v[2];
+      *(float *)(b + ofs + 4) = vStack_78.v[1];
       break;
     case F_ENTITY:
-      pgVar10 = GScr_GetEntityAllowNull(0);
-      *(gentity_s **)(param_2 + param_4) = pgVar10;
+      pgVar8 = GScr_GetEntityAllowNull(0);
+      *(gentity_s **)(b + ofs) = pgVar8;
       break;
     case F_ENTHANDLE:
-      pgVar10 = GScr_GetEntityAllowNull(0);
-      EntHandle::setEnt((EntHandle *)(param_2 + param_4),pgVar10);
+      pgVar8 = GScr_GetEntityAllowNull(0);
+      EntHandle::setEnt((EntHandle *)(b + ofs),pgVar8);
       break;
     case F_SENTIENT:
-      pgVar10 = GScr_GetEntityAllowNull(0);
-      if (pgVar10 == (gentity_s *)0x0) {
-        puVar1 = param_2 + param_4;
+      pgVar8 = GScr_GetEntityAllowNull(0);
+      if (pgVar8 == (gentity_s *)0x0) {
+        puVar1 = b + ofs;
         puVar1[0] = '\0';
         puVar1[1] = '\0';
         puVar1[2] = '\0';
@@ -2753,60 +2753,60 @@ Scr_SetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,lon
         puVar1[7] = '\0';
       }
       else {
-        *(sentient_s **)(param_2 + param_4) = pgVar10->sentient;
+        *(sentient_s **)(b + ofs) = pgVar8->sentient;
       }
       break;
     case F_SENTIENTHANDLE:
-      pgVar10 = GScr_GetEntityAllowNull(0);
-      if (pgVar10 == (gentity_s *)0x0) {
-        SentientHandle::setSentient((SentientHandle *)(param_2 + param_4),(sentient_s *)0x0);
+      pgVar8 = GScr_GetEntityAllowNull(0);
+      if (pgVar8 == (gentity_s *)0x0) {
+        SentientHandle::setSentient((SentientHandle *)(b + ofs),(sentient_s *)0x0);
       }
       else {
-        SentientHandle::setSentient((SentientHandle *)(param_2 + param_4),pgVar10->sentient);
+        SentientHandle::setSentient((SentientHandle *)(b + ofs),pgVar8->sentient);
       }
       break;
     case F_PATHNODE:
-      ppVar11 = Scr_GetPathnodeAllowNull(param_1,0);
-      *(pathnode_t **)(param_2 + param_4) = ppVar11;
+      ppVar9 = Scr_GetPathnodeAllowNull(scrContext,0);
+      *(pathnode_t **)(b + ofs) = ppVar9;
       break;
     case F_WEAPON:
-      VVar3 = Scr_GetType(param_1,0);
+      VVar3 = Scr_GetType(scrContext,0);
       if (VVar3 == VAR_STRING) {
-        pcVar12 = Scr_GetString(param_1,0);
-        pWVar13 = GScr_Main_GetWeaponForName(&WStack_b8,param_1,pcVar12);
-        WStack_68.weaponIdx = pWVar13->weaponIdx;
-        WStack_68.stickerIndices[0] = pWVar13->stickerIndices[0];
-        WStack_68.stickerIndices[1] = pWVar13->stickerIndices[1];
-        WStack_68.stickerIndices[2] = pWVar13->stickerIndices[2];
-        WStack_68._8_8_ = *(undefined8 *)(pWVar13->stickerIndices + 3);
-        WStack_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar13->weaponAttachments + 2);
-        WStack_68._24_8_ = *(undefined8 *)(pWVar13->weaponAttachments + 10);
+        weaponName = Scr_GetString(scrContext,0);
+        pWVar10 = GScr_Main_GetWeaponForName(&WStack_b8,scrContext,weaponName);
+        WStack_68.weaponIdx = pWVar10->weaponIdx;
+        WStack_68.stickerIndices[0] = pWVar10->stickerIndices[0];
+        WStack_68.stickerIndices[1] = pWVar10->stickerIndices[1];
+        WStack_68.stickerIndices[2] = pWVar10->stickerIndices[2];
+        WStack_68._8_8_ = *(undefined8 *)(pWVar10->stickerIndices + 3);
+        WStack_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar10->weaponAttachments + 2);
+        WStack_68._24_8_ = *(undefined8 *)(pWVar10->weaponAttachments + 10);
         WStack_68.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar13->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar10->attachmentVariationIndices + 5);
         WStack_68.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar13->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar10->attachmentVariationIndices + 0xd);
         WStack_68.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar13->attachmentVariationIndices + 0x15);
-        WStack_68.weaponCamo = pWVar13->weaponCamo;
-        WStack_68.weaponLootId = pWVar13->weaponLootId;
-        WStack_68.scopeVariation = pWVar13->scopeVariation;
-        WStack_68.visualAttachmentHighAddr = pWVar13->visualAttachmentHighAddr;
-        bVar4 = BG_IsAlternate(pcVar12);
-        GScr_Weapon_SetWeapon(param_1,(scr_weapon_t *)(param_2 + param_4),&WStack_68,bVar4);
+             *(undefined8 *)(pWVar10->attachmentVariationIndices + 0x15);
+        WStack_68.weaponCamo = pWVar10->weaponCamo;
+        WStack_68.weaponLootId = pWVar10->weaponLootId;
+        WStack_68.scopeVariation = pWVar10->scopeVariation;
+        WStack_68.visualAttachmentHighAddr = pWVar10->visualAttachmentHighAddr;
+        isAlternate = BG_IsAlternate(weaponName);
+        GScr_Weapon_SetWeapon(scrContext,(scr_weapon_t *)(b + ofs),&WStack_68,isAlternate);
       }
       else {
-        sVar14 = Scr_GetEntityRef(param_1,0);
-        if (sVar14.entclass == ENTITY_CLASS_SAVED_COUNT) {
-          GScr_Weapon_Set(param_1,(scr_weapon_t *)(param_2 + param_4),sVar14.entnum);
+        sVar11 = Scr_GetEntityRef(scrContext,0);
+        if (sVar11.entclass == ENTITY_CLASS_SAVED_COUNT) {
+          GScr_Weapon_Set(scrContext,(scr_weapon_t *)(b + ofs),sVar11.entnum);
         }
         else {
-          Scr_ParamError(COM_ERR_3594,param_1,0,"Not a weapon object");
+          Scr_ParamError(COM_ERR_3594,scrContext,0,"Not a weapon object");
         }
       }
       break;
     case F_ANGLES_YAW:
-      Scr_GetVector(param_1,0,&vStack_78);
-      *(float *)(param_2 + param_4) = vStack_78.v[1];
+      Scr_GetVector(scrContext,0,&vStack_78);
+      *(float *)(b + ofs) = vStack_78.v[1];
     }
   }
   return;
@@ -2824,102 +2824,101 @@ Scr_SetGenericField(scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,lon
 
 void __cdecl
 Scr_SetGenericFieldByValue
-          (scrContext_t *param_1,uchar *param_2,fieldtype_t param_3,long64 param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,uchar *b,fieldtype_t type,long64 ofs,VariableValue *val)
 
 {
-  int iVar1;
-  uint uVar2;
-  uchar uVar3;
-  short sVar4;
-  ushort uVar5;
-  ComErrorCode CVar6;
-  char *pcVar7;
+  int val_00;
+  uint uVar1;
+  uchar uVar2;
+  short sVar3;
+  ushort uVar4;
+  ComErrorCode uniqueErrorCode;
+  char *error;
   
-  switch(param_3) {
+  switch(type) {
   case F_INT:
   case F_FLOAT:
   case F_STRING:
-    *(int *)(param_2 + param_4) = (param_5->u).intValue;
+    *(int *)(b + ofs) = (val->u).intValue;
     return;
   case F_SHORT:
-    iVar1 = (param_5->u).intValue;
-    if (0xffff < iVar1 + 0x8000U) {
-      Scr_Error(COM_ERR_3595,param_1,
+    val_00 = (val->u).intValue;
+    if (0xffff < val_00 + 0x8000U) {
+      Scr_Error(COM_ERR_3595,scrContext,
                 "Scr_SetGenericFieldByValue is attempting to truncate an invalid number into an F_SHORT"
                );
     }
-    sVar4 = truncate_cast<short,int>(iVar1);
-    *(short *)(param_2 + param_4) = sVar4;
+    sVar3 = truncate_cast<short,int>(val_00);
+    *(short *)(b + ofs) = sVar3;
     return;
   case F_USHORT:
-    uVar2 = (param_5->u).uintValue;
-    if (0xffff < uVar2) {
-      Scr_Error(COM_ERR_3596,param_1,
+    uVar1 = (val->u).uintValue;
+    if (0xffff < uVar1) {
+      Scr_Error(COM_ERR_3596,scrContext,
                 "Scr_SetGenericFieldByValue is attempting to truncate an invalid number into an F_USHORT (which is unsigned)"
                );
     }
-    uVar5 = truncate_cast<unsigned_short,int>(uVar2);
-    *(ushort *)(param_2 + param_4) = uVar5;
+    uVar4 = truncate_cast<unsigned_short,int>(uVar1);
+    *(ushort *)(b + ofs) = uVar4;
     return;
   case F_BYTE:
-    uVar2 = (param_5->u).uintValue;
-    if (0xff < uVar2) {
-      Scr_Error(COM_ERR_3597,param_1,
+    uVar1 = (val->u).uintValue;
+    if (0xff < uVar1) {
+      Scr_Error(COM_ERR_3597,scrContext,
                 "Scr_SetGenericFieldByValue is attempting to truncate an invalid number into an F_BYTE (which is unsigned)"
                );
     }
-    uVar3 = truncate_cast<unsigned_char,int>(uVar2);
-    param_2[param_4] = uVar3;
+    uVar2 = truncate_cast<unsigned_char,int>(uVar1);
+    b[ofs] = uVar2;
     return;
   case F_CSTRING:
   case F_CLIENT:
     goto switchD_140ceafc4_default;
   case F_VECTOR:
-    *(float *)(param_2 + param_4) = *(param_5->u).vectorValue;
-    *(undefined4 *)(param_2 + param_4 + 4) =
-         *(undefined4 *)((longlong)&(((param_5->u).stackValue)->codePos).field0_0x0 + 4);
-    *(undefined4 *)(param_2 + param_4 + 8) = *(undefined4 *)&((param_5->u).stackValue)->size;
+    *(float *)(b + ofs) = *(val->u).vectorValue;
+    *(undefined4 *)(b + ofs + 4) =
+         *(undefined4 *)((longlong)&(((val->u).stackValue)->codePos).field0_0x0 + 4);
+    *(undefined4 *)(b + ofs + 8) = *(undefined4 *)&((val->u).stackValue)->size;
     return;
   case F_ENTITY:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set an entity by value which is unsupported.";
-    CVar6 = COM_ERR_3598;
+    uniqueErrorCode = COM_ERR_3598;
     break;
   case F_ENTHANDLE:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set an ent handle by value which is unsupported.";
-    CVar6 = COM_ERR_3599;
+    uniqueErrorCode = COM_ERR_3599;
     break;
   case F_SENTIENT:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set a sentient by value which is unsupported.";
-    CVar6 = COM_ERR_3600;
+    uniqueErrorCode = COM_ERR_3600;
     break;
   case F_SENTIENTHANDLE:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set a sentient handle by value which is unsupported."
     ;
-    CVar6 = COM_ERR_3601;
+    uniqueErrorCode = COM_ERR_3601;
     break;
   case F_PATHNODE:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set a pathnode by value which is unsupported.";
-    CVar6 = COM_ERR_3602;
+    uniqueErrorCode = COM_ERR_3602;
     break;
   case F_WEAPON:
-    pcVar7 = 
+    error = 
     "Scr_SetGenericFieldByValue is attempting to set a weapon by value which is unsupported.";
-    CVar6 = COM_ERR_3603;
+    uniqueErrorCode = COM_ERR_3603;
     break;
   case F_ANGLES_YAW:
-    *(undefined4 *)(param_2 + param_4) =
-         *(undefined4 *)((longlong)&(((param_5->u).stackValue)->codePos).field0_0x0 + 4);
+    *(undefined4 *)(b + ofs) =
+         *(undefined4 *)((longlong)&(((val->u).stackValue)->codePos).field0_0x0 + 4);
     return;
   default:
     return;
   }
-  Scr_Error(CVar6,param_1,pcVar7);
+  Scr_Error(uniqueErrorCode,scrContext,error);
 switchD_140ceafc4_default:
   return;
 }
@@ -2962,26 +2961,26 @@ switchD_140ceafc4_default:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl Scr_SetEntityField(scrContext_t *param_1,int param_2,int param_3,bool param_4)
+int __cdecl Scr_SetEntityField(scrContext_t *scrContext,int entnum,int offset,bool useSetter)
 
 {
   uint uVar1;
   int iVar2;
-  ai_agent_t *paVar3;
-  gentity_s *pgVar4;
+  ai_agent_t *actor;
+  gentity_s *entity;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x5ed,
                        ASSERT_TYPE_ASSERT,"((unsigned)entnum < ( 2048 ))","%s");
   }
-  pgVar4 = g_entities + param_2;
-  if (param_2 != (pgVar4->s).number) {
+  entity = g_entities + entnum;
+  if (entnum != (entity->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x5f0,
                        ASSERT_TYPE_ASSERT,"( entnum ) == ( ent->s.number )","%s == %s\n\t%i, %i");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2992,45 +2991,45 @@ int __cdecl Scr_SetEntityField(scrContext_t *param_1,int param_2,int param_3,boo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[entnum].r.isInUse != g_entityIsInUse[entnum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[entnum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x5f1,
                        ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( entnum ) ) )",
                        "( ent->s.number ) = %i");
   }
-  uVar1 = param_3 & 0xe000;
+  uVar1 = offset & 0xe000;
   if (uVar1 < 0x8001) {
     if (uVar1 == 0x8000) {
-      if (pgVar4->vehicle != (Vehicle *)0x0) {
-        G_VehicleScript_SetField(param_1,pgVar4->vehicle,param_3 & 0xffff1fff);
+      if (entity->vehicle != (Vehicle *)0x0) {
+        G_VehicleScript_SetField(scrContext,entity->vehicle,offset & 0xffff1fff);
         return 1;
       }
       return 0;
     }
     if (uVar1 == 0x2000) {
-      if (pgVar4->sentient != (sentient_s *)0x0) {
-        Scr_SetSentientField(param_1,pgVar4->sentient,param_3 & 0xffff1fff);
+      if (entity->sentient != (sentient_s *)0x0) {
+        Scr_SetSentientField(scrContext,entity->sentient,offset & 0xffff1fff);
         return 1;
       }
       return 0;
     }
     if (uVar1 == 0x4000) {
-      if (pgVar4->actor != (actor_s *)0x0) {
-        Scr_SetActorField(param_1,pgVar4->actor,param_3 & 0xffff1fff);
+      if (entity->actor != (actor_s *)0x0) {
+        Scr_SetActorField(scrContext,entity->actor,offset & 0xffff1fff);
         return 1;
       }
       return 0;
     }
     if (uVar1 == 0x6000) {
-      if (pgVar4->client != (gclient_s *)0x0) {
-        Scr_SetClientField(param_1,pgVar4->client,param_3 & 0xffff1fff);
+      if (entity->client != (gclient_s *)0x0) {
+        Scr_SetClientField(scrContext,entity->client,offset & 0xffff1fff);
         return 1;
       }
       return 0;
@@ -3038,27 +3037,27 @@ int __cdecl Scr_SetEntityField(scrContext_t *param_1,int param_2,int param_3,boo
   }
   else {
     if (uVar1 == 0xa000) {
-      if (pgVar4->agent != (gagent_s *)0x0) {
-        Scr_SetAgentField(param_1,pgVar4->agent,param_3 & 0xffff1fff);
+      if (entity->agent != (gagent_s *)0x0) {
+        Scr_SetAgentField(scrContext,entity->agent,offset & 0xffff1fff);
         return 1;
       }
       return 0;
     }
     if (uVar1 == 0xc000) {
-      if (pgVar4->actor != (actor_s *)0x0) {
-        Scr_SetAIScriptedField(param_1,(ai_scripted_t *)pgVar4->actor,param_3 & 0xffff1fff);
+      if (entity->actor != (actor_s *)0x0) {
+        Scr_SetAIScriptedField(scrContext,(ai_scripted_t *)entity->actor,offset & 0xffff1fff);
         return 1;
       }
-      if (pgVar4->agent == (gagent_s *)0x0) {
+      if (entity->agent == (gagent_s *)0x0) {
         return 0;
       }
-      iVar2 = SV_IsAgentScripted(pgVar4);
+      iVar2 = SV_IsAgentScripted(entity);
       if (iVar2 == 0) {
         return 0;
       }
-      paVar3 = AIAgentInterface::GetScriptedAgentInfo(pgVar4);
-      if (paVar3 != (ai_agent_t *)0x0) {
-        Scr_SetAIScriptedField(param_1,(ai_scripted_t *)paVar3,param_3 & 0xffff1fff);
+      actor = AIAgentInterface::GetScriptedAgentInfo(entity);
+      if (actor != (ai_agent_t *)0x0) {
+        Scr_SetAIScriptedField(scrContext,(ai_scripted_t *)actor,offset & 0xffff1fff);
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -3071,14 +3070,14 @@ int __cdecl Scr_SetEntityField(scrContext_t *param_1,int param_2,int param_3,boo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x632,
                        ASSERT_TYPE_ASSERT,"( s_gameModeSettings.entFields )","%s");
   }
-  if ((uint)param_3 < s_gameModeSettings.entFieldCount - 1) {
-    if ((s_gameModeSettings.entFields[param_3].setter ==
-         (_func___cdecl_void_scrContext_t_ptr_gentity_s_ptr_int *)0x0) || (!param_4)) {
-      Scr_SetGenericField(param_1,(uchar *)pgVar4,s_gameModeSettings.entFields[param_3].type,
-                          s_gameModeSettings.entFields[param_3].ofs);
+  if ((uint)offset < s_gameModeSettings.entFieldCount - 1) {
+    if ((s_gameModeSettings.entFields[offset].setter ==
+         (_func___cdecl_void_scrContext_t_ptr_gentity_s_ptr_int *)0x0) || (!useSetter)) {
+      Scr_SetGenericField(scrContext,(uchar *)entity,s_gameModeSettings.entFields[offset].type,
+                          s_gameModeSettings.entFields[offset].ofs);
     }
     else {
-      (*s_gameModeSettings.entFields[param_3].setter)(param_1,pgVar4,param_3);
+      (*s_gameModeSettings.entFields[offset].setter)(scrContext,entity,offset);
     }
     return 1;
   }
@@ -3119,20 +3118,20 @@ int __cdecl Scr_SetEntityField(scrContext_t *param_1,int param_2,int param_3,boo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SetEntityFieldBinary(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl Scr_SetEntityFieldBinary(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x645,
                        ASSERT_TYPE_ASSERT,"(( unsigned ) entnum < ( 2048 ))","%s");
   }
-  if (param_2 != g_entities[param_2].s.number) {
+  if (entnum != g_entities[entnum].s.number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x648,
                        ASSERT_TYPE_ASSERT,"( entnum ) == ( ent->s.number )","%s == %s\n\t%i, %i");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -3143,20 +3142,20 @@ void __cdecl Scr_SetEntityFieldBinary(scrContext_t *param_1,int param_2,int para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[entnum].r.isInUse != g_entityIsInUse[entnum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[entnum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x649,
                        ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( entnum ) ) )",
                        "( ent->s.number ) = %i");
   }
-  Scr_SetEntityField(param_1,param_2,param_3,false);
+  Scr_SetEntityField(scrContext,entnum,offset,false);
   return;
 }
 
@@ -3165,10 +3164,10 @@ void __cdecl Scr_SetEntityFieldBinary(scrContext_t *param_1,int param_2,int para
 
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-uint __cdecl Scr_GetMaxClassEntities(EntityClass param_1)
+uint __cdecl Scr_GetMaxClassEntities(EntityClass classnum)
 
 {
-  switch(param_1) {
+  switch(classnum) {
   case ENTITY_CLASS_GENTITY:
   case ENTITY_CLASS_BLACKBOARD:
     return 0x800;
@@ -3208,57 +3207,57 @@ uint __cdecl Scr_GetMaxClassEntities(EntityClass param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl GScr_SetObjectField(EntityClass param_1,int param_2,int param_3)
+int __cdecl GScr_SetObjectField(EntityClass classnum,int entnum,int offset)
 
 {
   char cVar1;
   int iVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  GUtils *pGVar5;
+  scrContext_t *scrContext;
+  char *pcVar3;
+  GUtils *pGVar4;
   
-  psVar3 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   iVar2 = 1;
-  switch(param_1) {
+  switch(classnum) {
   case ENTITY_CLASS_GENTITY:
-    iVar2 = Scr_SetEntityField(psVar3,param_2,param_3,true);
+    iVar2 = Scr_SetEntityField(scrContext,entnum,offset,true);
     break;
   case ENTITY_CLASS_HUDELEM:
-    G_HudElem_ScrSetHudElemField(psVar3,param_2,param_3);
+    G_HudElem_ScrSetHudElemField(scrContext,entnum,offset);
     break;
   case ENTITY_CLASS_PATHNODE:
-    Scr_SetPathnodeField(psVar3,param_2,param_3);
+    Scr_SetPathnodeField(scrContext,entnum,offset);
     break;
   case ENTITY_CLASS_VEHICLENODE:
-    pcVar4 = va("vehicle node is read-only");
-    Scr_Error(COM_ERR_3604,psVar3,pcVar4);
+    pcVar3 = va("vehicle node is read-only");
+    Scr_Error(COM_ERR_3604,scrContext,pcVar3);
     break;
   case ENTITY_CLASS_FXENTITY:
-    pcVar4 = va("FXEntity node is read-only");
-    Scr_Error(COM_ERR_3605,psVar3,pcVar4);
+    pcVar3 = va("FXEntity node is read-only");
+    Scr_Error(COM_ERR_3605,scrContext,pcVar3);
     break;
   case ENTITY_CLASS_PIP:
-    pGVar5 = GUtils::GetUtils();
-    cVar1 = (**(code **)(pGVar5->_padding_ + 0xd8))(pGVar5,psVar3,param_2,param_3);
+    pGVar4 = GUtils::GetUtils();
+    cVar1 = (**(code **)(pGVar4->_padding_ + 0xd8))(pGVar4,scrContext,entnum,offset);
     if (cVar1 == '\0') {
-      Scr_Error(COM_ERR_3607,psVar3,"PIP is not supported in this game mode");
+      Scr_Error(COM_ERR_3607,scrContext,"PIP is not supported in this game mode");
     }
     break;
   case ENTITY_CLASS_SPAWNER:
-    G_Spawner_SetField(param_2,param_3);
+    G_Spawner_SetField(entnum,offset);
     break;
   case ENTITY_CLASS_BLACKBOARD:
-    Scr_SetBlackboardField(param_2,param_3);
+    Scr_SetBlackboardField(entnum,offset);
     break;
   case ENTITY_CLASS_SCRIPTABLE:
-    GScr_Scriptable_SetField(param_2,param_3);
+    GScr_Scriptable_SetField(entnum,offset);
     break;
   case ENTITY_CLASS_SOUNDENTITY:
-    pcVar4 = va("SoundEntity node is read-only");
-    Scr_Error(COM_ERR_3606,psVar3,pcVar4);
+    pcVar3 = va("SoundEntity node is read-only");
+    Scr_Error(COM_ERR_3606,scrContext,pcVar3);
     break;
   case ENTITY_CLASS_SAVED_COUNT:
-    GScr_Weapon_SetField(psVar3,param_2,param_3);
+    GScr_Weapon_SetField(scrContext,entnum,offset);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -3281,49 +3280,49 @@ int __cdecl GScr_SetObjectField(EntityClass param_1,int param_2,int param_3)
 
 int __cdecl
 Scr_SetObjectFieldByValue
-          (scrContext_t *param_1,EntityClass param_2,int param_3,int param_4,VariableValue *param_5)
+          (scrContext_t *scrContext,EntityClass classnum,int entnum,int offset,VariableValue *value)
 
 {
   char *pcVar1;
   
-  switch(param_2) {
+  switch(classnum) {
   case ENTITY_CLASS_GENTITY:
     pcVar1 = va("entity does not support directly being set, implementation needed");
-    Scr_Error(COM_ERR_3608,param_1,pcVar1);
+    Scr_Error(COM_ERR_3608,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_HUDELEM:
     pcVar1 = va("hudelem does not support directly being set, implementation needed");
-    Scr_Error(COM_ERR_3609,param_1,pcVar1);
+    Scr_Error(COM_ERR_3609,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_PATHNODE:
     pcVar1 = va("pathnode does not support directly being set, implementation needed");
-    Scr_Error(COM_ERR_3610,param_1,pcVar1);
+    Scr_Error(COM_ERR_3610,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_VEHICLENODE:
     pcVar1 = va("vehicle node is read-only");
-    Scr_Error(COM_ERR_3611,param_1,pcVar1);
+    Scr_Error(COM_ERR_3611,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_FXENTITY:
     pcVar1 = va("FXEntity node is read-only");
-    Scr_Error(COM_ERR_3612,param_1,pcVar1);
+    Scr_Error(COM_ERR_3612,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_PIP:
     pcVar1 = va("entity does not support directly being set, implementation needed");
-    Scr_Error(COM_ERR_3614,param_1,pcVar1);
+    Scr_Error(COM_ERR_3614,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_SPAWNER:
-    G_Spawner_SetFieldByValue(param_1,param_3,param_4,param_5);
+    G_Spawner_SetFieldByValue(scrContext,entnum,offset,value);
     return 1;
   case ENTITY_CLASS_BLACKBOARD:
     pcVar1 = va("entity does not support directly being set, implementation needed");
-    Scr_Error(COM_ERR_3615,param_1,pcVar1);
+    Scr_Error(COM_ERR_3615,scrContext,pcVar1);
     return 1;
   case ENTITY_CLASS_SCRIPTABLE:
-    GScr_Scriptable_SetFieldByValue(param_3,param_4,param_5);
+    GScr_Scriptable_SetFieldByValue(entnum,offset,value);
     return 1;
   case ENTITY_CLASS_SOUNDENTITY:
     pcVar1 = va("SoundEntity node is read-only");
-    Scr_Error(COM_ERR_3613,param_1,pcVar1);
+    Scr_Error(COM_ERR_3613,scrContext,pcVar1);
     return 1;
   default:
                     /* WARNING: Subroutine does not return */
@@ -3370,26 +3369,26 @@ Scr_SetObjectFieldByValue
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Scr_GetEntityField(scrContext_t *param_1,int param_2,long64 param_3)
+void __cdecl Scr_GetEntityField(scrContext_t *scrContext,int entnum,long64 offset)
 
 {
   uint uVar1;
-  ai_scripted_t *paVar2;
-  uint uVar3;
-  gentity_s *pgVar4;
+  ai_scripted_t *actor;
+  uint uVar2;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x712,
                        ASSERT_TYPE_ASSERT,"((unsigned)entnum < ( 2048 ))","%s");
   }
-  pgVar4 = g_entities + param_2;
-  if (param_2 != (pgVar4->s).number) {
+  ent = g_entities + entnum;
+  if (entnum != (ent->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x715,
                        ASSERT_TYPE_ASSERT,"( entnum ) == ( ent->s.number )","%s == %s\n\t%i, %i");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -3400,68 +3399,68 @@ void __cdecl Scr_GetEntityField(scrContext_t *param_1,int param_2,long64 param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[entnum].r.isInUse != g_entityIsInUse[entnum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[entnum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x716,
                        ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( entnum ) ) )",
                        "( ent->s.number ) = %i");
   }
-  uVar3 = (uint)param_3;
-  uVar1 = uVar3 & 0xe000;
+  uVar2 = (uint)offset;
+  uVar1 = uVar2 & 0xe000;
   if (uVar1 < 0x8001) {
     if (uVar1 == 0x8000) {
-      if (pgVar4->vehicle == (Vehicle *)0x0) {
+      if (ent->vehicle == (Vehicle *)0x0) {
         return;
       }
-      G_VehicleScript_GetField(param_1,pgVar4->vehicle,uVar3 & 0xffff1fff);
+      G_VehicleScript_GetField(scrContext,ent->vehicle,uVar2 & 0xffff1fff);
       return;
     }
     if (uVar1 == 0x2000) {
-      if (pgVar4->sentient == (sentient_s *)0x0) {
+      if (ent->sentient == (sentient_s *)0x0) {
         return;
       }
-      Scr_GetSentientField(param_1,pgVar4->sentient,uVar3 & 0xffff1fff);
+      Scr_GetSentientField(scrContext,ent->sentient,uVar2 & 0xffff1fff);
       return;
     }
     if (uVar1 == 0x4000) {
-      if (pgVar4->actor == (actor_s *)0x0) {
+      if (ent->actor == (actor_s *)0x0) {
         return;
       }
-      Scr_GetActorField(param_1,pgVar4->actor,uVar3 & 0xffff1fff);
+      Scr_GetActorField(scrContext,ent->actor,uVar2 & 0xffff1fff);
       return;
     }
     if (uVar1 == 0x6000) {
-      if (pgVar4->client == (gclient_s *)0x0) {
+      if (ent->client == (gclient_s *)0x0) {
         return;
       }
-      Scr_GetClientField(param_1,pgVar4->client,uVar3 & 0xffff1fff);
+      Scr_GetClientField(scrContext,ent->client,uVar2 & 0xffff1fff);
       return;
     }
   }
   else {
     if (uVar1 == 0xa000) {
-      if (pgVar4->agent == (gagent_s *)0x0) {
+      if (ent->agent == (gagent_s *)0x0) {
         return;
       }
-      Scr_GetAgentField(param_1,pgVar4->agent,uVar3 & 0xffff1fff);
+      Scr_GetAgentField(scrContext,ent->agent,uVar2 & 0xffff1fff);
       return;
     }
     if (uVar1 == 0xc000) {
-      if ((pgVar4->actor == (actor_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      if ((ent->actor == (actor_s *)0x0) && (ent->agent == (gagent_s *)0x0)) {
         return;
       }
-      paVar2 = AI_GetAIScripted(pgVar4);
-      if (paVar2 == (ai_scripted_t *)0x0) {
+      actor = AI_GetAIScripted(ent);
+      if (actor == (ai_scripted_t *)0x0) {
         return;
       }
-      Scr_GetAIScriptedField(param_1,paVar2,uVar3 & 0xffff1fff);
+      Scr_GetAIScriptedField(scrContext,actor,uVar2 & 0xffff1fff);
       return;
     }
   }
@@ -3470,19 +3469,19 @@ void __cdecl Scr_GetEntityField(scrContext_t *param_1,int param_2,long64 param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"( s_gameModeSettings.entFields )","%s");
   }
-  if (uVar3 < s_gameModeSettings.entFieldCount - 1) {
-    if (s_gameModeSettings.entFields[param_3].getter ==
+  if (uVar2 < s_gameModeSettings.entFieldCount - 1) {
+    if (s_gameModeSettings.entFields[offset].getter ==
         (_func___cdecl_void_scrContext_t_ptr_gentity_s_ptr_int *)0x0) {
-      Scr_GetGenericField(param_1,(uchar *)pgVar4,s_gameModeSettings.entFields[param_3].type,
-                          s_gameModeSettings.entFields[param_3].ofs);
+      Scr_GetGenericField(scrContext,(uchar *)ent,s_gameModeSettings.entFields[offset].type,
+                          s_gameModeSettings.entFields[offset].ofs);
     }
     else {
-      if (0xffffffff < param_3 + 0x80000000U) {
+      if (0xffffffff < offset + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      (*s_gameModeSettings.entFields[param_3].getter)(param_1,pgVar4,uVar3);
+      (*s_gameModeSettings.entFields[offset].getter)(scrContext,ent,uVar2);
     }
     return;
   }
@@ -3506,46 +3505,46 @@ void __cdecl Scr_GetEntityField(scrContext_t *param_1,int param_2,long64 param_3
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetObjectField(EntityClass param_1,int param_2,int param_3)
+void __cdecl GScr_GetObjectField(EntityClass classnum,int entnum,int offset)
 
 {
   char cVar1;
-  scrContext_t *psVar2;
-  GUtils *pGVar3;
+  scrContext_t *scrContext;
+  GUtils *pGVar2;
   
-  psVar2 = ScriptContext_Server();
-  switch(param_1) {
+  scrContext = ScriptContext_Server();
+  switch(classnum) {
   case ENTITY_CLASS_GENTITY:
-    Scr_GetEntityField(psVar2,param_2,(longlong)param_3);
+    Scr_GetEntityField(scrContext,entnum,(longlong)offset);
     break;
   case ENTITY_CLASS_HUDELEM:
-    G_HudElem_ScrGetHudElemField(psVar2,param_2,param_3);
+    G_HudElem_ScrGetHudElemField(scrContext,entnum,offset);
     break;
   case ENTITY_CLASS_PATHNODE:
-    Scr_GetPathnodeField(psVar2,param_2,param_3);
+    Scr_GetPathnodeField(scrContext,entnum,offset);
     break;
   case ENTITY_CLASS_VEHICLENODE:
-    G_VehiclePathScr_GetNodeField(param_2,param_3);
+    G_VehiclePathScr_GetNodeField(entnum,offset);
     break;
   case ENTITY_CLASS_FXENTITY:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawn.cpp",0x775,
                        ASSERT_TYPE_ASSERT,"","Didn\'t expect this function to handle FXEntities.");
   case ENTITY_CLASS_PIP:
-    pGVar3 = GUtils::GetUtils();
-    cVar1 = (**(code **)(pGVar3->_padding_ + 0xd0))(pGVar3,psVar2,param_2,param_3);
+    pGVar2 = GUtils::GetUtils();
+    cVar1 = (**(code **)(pGVar2->_padding_ + 0xd0))(pGVar2,scrContext,entnum,offset);
     if (cVar1 == '\0') {
-      Scr_Error(COM_ERR_3616,psVar2,"PIP is not supported in this game mode");
+      Scr_Error(COM_ERR_3616,scrContext,"PIP is not supported in this game mode");
     }
     break;
   case ENTITY_CLASS_SPAWNER:
-    G_Spawner_GetField(param_2,param_3);
+    G_Spawner_GetField(entnum,offset);
     break;
   case ENTITY_CLASS_BLACKBOARD:
-    Scr_GetBlackboardField(param_2,param_3);
+    Scr_GetBlackboardField(entnum,offset);
     break;
   case ENTITY_CLASS_SCRIPTABLE:
-    GScr_Scriptable_GetField(param_2,param_3);
+    GScr_Scriptable_GetField(entnum,offset);
     break;
   case ENTITY_CLASS_SOUNDENTITY:
                     /* WARNING: Subroutine does not return */
@@ -3553,7 +3552,7 @@ void __cdecl GScr_GetObjectField(EntityClass param_1,int param_2,int param_3)
                        ASSERT_TYPE_ASSERT,"","Didn\'t expect this function to handle SoundEntities."
                       );
   case ENTITY_CLASS_SAVED_COUNT:
-    GScr_Weapon_GetField(psVar2,param_2,param_3);
+    GScr_Weapon_GetField(scrContext,entnum,offset);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -3574,14 +3573,14 @@ void __cdecl GScr_GetObjectField(EntityClass param_1,int param_2,int param_3)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_AcquireObject(scrContext_t *param_1,EntityClass param_2,int param_3)
+void __cdecl Scr_AcquireObject(scrContext_t *scrContext,EntityClass classnum,int entnum)
 
 {
-  if (param_2 < ENTITY_CLASS_SAVED_COUNT) {
+  if (classnum < ENTITY_CLASS_SAVED_COUNT) {
     return;
   }
-  if (param_2 == ENTITY_CLASS_SAVED_COUNT) {
-    GScr_Weapon_AddReference(param_1,param_3);
+  if (classnum == ENTITY_CLASS_SAVED_COUNT) {
+    GScr_Weapon_AddReference(scrContext,entnum);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3600,14 +3599,14 @@ void __cdecl Scr_AcquireObject(scrContext_t *param_1,EntityClass param_2,int par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ReleaseObject(scrContext_t *param_1,EntityClass param_2,int param_3)
+void __cdecl Scr_ReleaseObject(scrContext_t *scrContext,EntityClass classnum,int entnum)
 
 {
-  if (param_2 < ENTITY_CLASS_SAVED_COUNT) {
+  if (classnum < ENTITY_CLASS_SAVED_COUNT) {
     return;
   }
-  if (param_2 == ENTITY_CLASS_SAVED_COUNT) {
-    GScr_Weapon_RemoveReference(param_1,param_3);
+  if (classnum == ENTITY_CLASS_SAVED_COUNT) {
+    GScr_Weapon_RemoveReference(scrContext,entnum);
     return;
   }
                     /* WARNING: Subroutine does not return */

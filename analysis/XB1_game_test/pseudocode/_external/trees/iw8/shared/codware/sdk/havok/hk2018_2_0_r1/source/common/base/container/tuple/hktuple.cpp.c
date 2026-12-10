@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkTupleDetail::toString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl hkTupleDetail::toString(Var *tupleVar,hkStringBuf *out,hkStringView *extra)
 
 {
   Type *this;
@@ -25,13 +25,13 @@ void __cdecl hkTupleDetail::toString(Var *param_1,hkStringBuf *param_2,hkStringV
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_128;
-  hkStringBuf::append(param_2,"(",-1);
+  hkStringBuf::append(out,"(",-1);
   local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
   bVar1 = false;
   local_c8.m_string._padding_._4_4_ = 0x80000080;
   local_c8.m_string._padding_._0_4_ = 1;
   local_c8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  hkReflect::DeclIterAll::DeclIterAll(&local_100,(param_1->m_type).m_type,(Type *)0x0);
+  hkReflect::DeclIterAll::DeclIterAll(&local_100,(tupleVar->m_type).m_type,(Type *)0x0);
   while( true ) {
     do {
       pDVar2 = local_100.m_declCur + 1;
@@ -55,20 +55,20 @@ void __cdecl hkTupleDetail::toString(Var *param_1,hkStringBuf *param_2,hkStringV
     }
     if (pTVar6 != (Type *)0x0) break;
     if (bVar1) {
-      hkStringBuf::append(param_2,", ",-1);
+      hkStringBuf::append(out,", ",-1);
     }
     bVar1 = true;
     this_00 = hkReflect::Var::operator[]
-                        (param_1,&local_e0,(Decl)((local_100.m_declCur)->m_type).m_type);
-    hkReflect::Var::toString(this_00,&local_c8,param_3);
+                        (tupleVar,&local_e0,(Decl)((local_100.m_declCur)->m_type).m_type);
+    hkReflect::Var::toString(this_00,&local_c8,extra);
     if (((ulonglong)local_e0.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_e0.m_impl & 0xfffffffffffffffe));
     }
-    hkStringBuf::append(param_2,(char *)local_c8.m_string._padding_,-1);
+    hkStringBuf::append(out,(char *)local_c8.m_string._padding_,-1);
   }
 LAB_142b5cc5e:
-  hkStringBuf::append(param_2,")",-1);
+  hkStringBuf::append(out,")",-1);
   local_c8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_c8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2

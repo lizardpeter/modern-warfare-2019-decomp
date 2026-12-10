@@ -2,12 +2,12 @@
 
 // 14359C3F0  bdHMac  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmac.cpp:15)
 
-bdHMac * __thiscall bdHMac::bdHMac(bdHMac *this,bdHashAlgorithms param_1,uint param_2)
+bdHMac * __thiscall bdHMac::bdHMac(bdHMac *this,bdHashAlgorithms type,uint digestSize)
 
 {
-  this->m_type = param_1;
+  this->m_type = type;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_digestSize = param_2;
+  this->m_digestSize = digestSize;
   return this;
 }
 

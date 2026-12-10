@@ -6,14 +6,14 @@
 
 bdLoginTaskUmbrellaCrossplay * __thiscall
 bdLoginTaskUmbrellaCrossplay::bdLoginTaskUmbrellaCrossplay
-          (bdLoginTaskUmbrellaCrossplay *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskUmbrellaCrossplay *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_outputObject = (bdSingleIdentityJSONDeserializable *)0x0;
   this->m_umbrellaStatusCode = UNINITIALIZED;
   this->m_crossplayAction = LOGIN;
@@ -362,23 +362,23 @@ bdLoginTaskUmbrellaCrossplay::buildUmbrellaLoginReq(bdLoginTaskUmbrellaCrossplay
   longlong lVar1;
   bdEnvironment bVar2;
   bdHTTP *pbVar3;
-  char *pcVar4;
+  char *region;
   undefined7 extraout_var;
-  longlong lVar5;
+  longlong lVar4;
   undefined1 auStackY_288 [32];
   undefined4 local_248 [2];
   char local_240 [40];
   char local_218 [512];
   ulonglong local_18;
-  longlong lVar6;
+  longlong lVar5;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_288;
   pbVar3 = bdHTTPUtility::newHTTP(0,0);
   this->m_httpInterface = pbVar3;
-  pcVar4 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+  region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
   bVar2 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
   local_248[0] = (undefined4)CONCAT71(extraout_var,bVar2);
-  bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_248,pcVar4);
+  bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_248,region);
   bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
   bdSnprintf(this->m_url,0x200,"%s/v2.0/tokens/crossplatform/?client=%s");
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -389,13 +389,13 @@ bdLoginTaskUmbrellaCrossplay::buildUmbrellaLoginReq(bdLoginTaskUmbrellaCrossplay
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar6 = -1;
+  lVar5 = -1;
   do {
-    lVar5 = lVar6 + 1;
-    lVar1 = lVar6 + 1;
-    lVar6 = lVar5;
+    lVar4 = lVar5 + 1;
+    lVar1 = lVar5 + 1;
+    lVar5 = lVar4;
   } while (local_240[lVar1] != '\0');
-  bdBase64::encode(local_240,(uint)lVar5,this->m_ivSeedB64,0x20);
+  bdBase64::encode(local_240,(uint)lVar4,this->m_ivSeedB64,0x20);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                ,"bdLoginTaskUmbrellaCrossplay::buildUmbrellaLoginReq",0x9f,"Setting state to READY")
@@ -426,7 +426,7 @@ bdLoginTaskUmbrellaCrossplay::buildUmbrellaRefreshReq(bdLoginTaskUmbrellaCrosspl
 {
   bdEnvironment bVar1;
   bdHTTP *pbVar2;
-  char *pcVar3;
+  char *region;
   undefined7 extraout_var;
   undefined1 auStackY_268 [32];
   undefined4 local_228 [4];
@@ -436,10 +436,10 @@ bdLoginTaskUmbrellaCrossplay::buildUmbrellaRefreshReq(bdLoginTaskUmbrellaCrosspl
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
   pbVar2 = bdHTTPUtility::newHTTP(0,0);
   this->m_httpInterface = pbVar2;
-  pcVar3 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+  region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
   bVar1 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
   local_228[0] = (undefined4)CONCAT71(extraout_var,bVar1);
-  bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_228,pcVar3);
+  bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_228,region);
   bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
   bdSnprintf(this->m_url,0x200,"%s/v1.0/tokens/refresh/?client=%s");
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -466,8 +466,7 @@ bdLoginTaskUmbrellaCrossplay::buildUmbrellaRefreshReq(bdLoginTaskUmbrellaCrosspl
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-bdLoginUtils::getUmbrellaUrl(char (*param_1) [512],bdEnvironment *param_2,char *param_3)
+void __cdecl bdLoginUtils::getUmbrellaUrl(char (*url) [512],bdEnvironment *env,char *region)
 
 {
   undefined4 uVar1;
@@ -482,9 +481,9 @@ bdLoginUtils::getUmbrellaUrl(char (*param_1) [512],bdEnvironment *param_2,char *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_258;
-  uVar5 = (byte)*param_3 - 99;
-  if ((uVar5 == 0) && (uVar5 = (byte)param_3[1] - 0x6e, uVar5 == 0)) {
-    uVar5 = (uint)(byte)param_3[2];
+  uVar5 = (byte)*region - 99;
+  if ((uVar5 == 0) && (uVar5 = (byte)region[1] - 0x6e, uVar5 == 0)) {
+    uVar5 = (uint)(byte)region[2];
   }
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -512,7 +511,7 @@ bdLoginUtils::getUmbrellaUrl(char (*param_1) [512],bdEnvironment *param_2,char *
     _Size = uVar3;
   }
   memcpy(local_218,_Src,_Size);
-  uVar1 = *(undefined4 *)param_2;
+  uVar1 = *(undefined4 *)env;
   local_218[_Size] = '\0';
   if (((uVar1 != BD_ENVIRONMENT_DEV) && (uVar1 != BD_ENVIRONMENT_CERT)) &&
      (uVar1 != BD_ENVIRONMENT_PROD)) {
@@ -521,7 +520,7 @@ bdLoginUtils::getUmbrellaUrl(char (*param_1) [512],bdEnvironment *param_2,char *
                  ,"bdLoginUtils::getUmbrellaUrl",200,
                  "Unknown environment (%u): Defaulting to DEV Umbrella URL");
   }
-  bdSnprintf(*param_1,0x200,local_218);
+  bdSnprintf(*url,0x200,local_218);
   return;
 }
 
@@ -532,22 +531,24 @@ bdLoginUtils::getUmbrellaUrl(char (*param_1) [512],bdEnvironment *param_2,char *
 
 bool __thiscall
 bdLoginTaskUmbrellaCrossplay::createUmbrellaLoginJson
-          (bdLoginTaskUmbrellaCrossplay *this,bdJSONSerializer *param_1)
+          (bdLoginTaskUmbrellaCrossplay *this,bdJSONSerializer *umbrellaLoginJSON)
 
 {
   bool bVar1;
   bdExtendedAuthInfo *pbVar2;
-  char *pcVar3;
+  char *value;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(umbrellaLoginJSON);
   if ((((bVar1) &&
-       (bVar1 = bdJSONSerializer::writeString(param_1,"ticket",this->m_authTicketB64), bVar1)) &&
-      (bVar1 = bdJSONSerializer::writeString(param_1,"initialVectorSeed",this->m_ivSeedB64), bVar1))
-     && (bVar1 = bdJSONSerializer::writeInt32(param_1,"titleID",*(int *)this->_padding_,false),
-        bVar1)) {
+       (bVar1 = bdJSONSerializer::writeString(umbrellaLoginJSON,"ticket",this->m_authTicketB64),
+       bVar1)) &&
+      (bVar1 = bdJSONSerializer::writeString
+                         (umbrellaLoginJSON,"initialVectorSeed",this->m_ivSeedB64), bVar1)) &&
+     (bVar1 = bdJSONSerializer::writeInt32
+                        (umbrellaLoginJSON,"titleID",*(int *)this->_padding_,false), bVar1)) {
     pbVar2 = bdLoginResult::getExtendedAuthInfo((bdLoginResult *)this->_padding_);
-    pcVar3 = bdExtendedAuthInfo::getData(pbVar2);
-    bVar1 = bdJSONSerializer::writeString(param_1,"authToken",pcVar3);
+    value = bdExtendedAuthInfo::getData(pbVar2);
+    bVar1 = bdJSONSerializer::writeString(umbrellaLoginJSON,"authToken",value);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143708df6;
@@ -581,9 +582,9 @@ LAB_143708df6:
     if (bVar1 == false) {
       return false;
     }
-    bVar1 = bdJSONSerializer::writeString(param_1,"unoToken",this->m_unoIDToken);
+    bVar1 = bdJSONSerializer::writeString(umbrellaLoginJSON,"unoToken",this->m_unoIDToken);
   }
-  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(umbrellaLoginJSON), bVar1)) {
     return true;
   }
   return false;
@@ -604,13 +605,13 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
   bdLoginResult *this_00;
   bool bVar2;
   int iVar3;
-  ulong uVar4;
-  bdLobbyErrorCode bVar5;
-  ulong64 uVar6;
+  ulong ivSeed;
+  bdLobbyErrorCode bVar4;
+  ulong64 uVar5;
   undefined1 auStackY_b8 [32];
-  char *pcVar7;
-  uint uVar8;
-  char *pcVar9;
+  char *pcVar6;
+  uint line;
+  char *format;
   bool local_78 [4];
   UmbrellaLoginStatusCode local_74;
   bdJSONDeserializer local_70;
@@ -630,17 +631,17 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                  ,"bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply",0x11b,
                  "Umbrella login task failed with HTTP code [%u]");
-    bVar5 = bdLoginResult::getTaskErrorCode((bdLoginResult *)this->_padding_);
-    if (bVar5 == BD_UMBRELLA_PLAYER_BAN) {
+    bVar4 = bdLoginResult::getTaskErrorCode((bdLoginResult *)this->_padding_);
+    if (bVar4 == BD_UMBRELLA_PLAYER_BAN) {
       bdHandleAssert(true,"(messageInfo != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                      ,"bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus",0x286,
                      "Must provide valid message to update Umbrella login task status!");
-      pcVar7 = "Player is banned";
+      pcVar6 = "Player is banned";
     }
     else {
-      bVar5 = bdLoginResult::getTaskErrorCode((bdLoginResult *)this->_padding_);
-      if (bVar5 != BD_UMBRELLA_MERGE_CONFLICT) {
+      bVar4 = bdLoginResult::getTaskErrorCode((bdLoginResult *)this->_padding_);
+      if (bVar4 != BD_UMBRELLA_MERGE_CONFLICT) {
         bdSnprintf(this->m_umbrellaStatusMessage,0x400,
                    "Umbrella login task failed with HTTP code [%u]");
         local_74 = FAILED;
@@ -651,10 +652,10 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                      ,"bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus",0x286,
                      "Must provide valid message to update Umbrella login task status!");
-      pcVar7 = "Umbrella merge conflict";
+      pcVar6 = "Umbrella merge conflict";
     }
     this->m_umbrellaStatusCode = CRITICAL;
-    bdStrlcpy(this->m_umbrellaStatusMessage,pcVar7,0x400);
+    bdStrlcpy(this->m_umbrellaStatusMessage,pcVar6,0x400);
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
@@ -693,9 +694,9 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
                (((bdLoginResult *)this->_padding_)->m_crossplayAccount).m_crossplayInfo.m_accessInfo
                .m_accessToken);
     lVar1 = this->_padding_;
-    pcVar7 = (char *)(lVar1 + 0x4f20);
-    uVar6 = bdStrlen(pcVar7);
-    bdBase64::decode(pcVar7,(uint)uVar6,(schar *)(lVar1 + 0x1a88),0x80);
+    pcVar6 = (char *)(lVar1 + 0x4f20);
+    uVar5 = bdStrlen(pcVar6);
+    bdBase64::decode(pcVar6,(uint)uVar5,(schar *)(lVar1 + 0x1a88),0x80);
     local_48[0] = '\0';
     local_48[1] = '\0';
     local_48[2] = '\0';
@@ -729,11 +730,11 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
     local_48[0x1e] = '\0';
     local_48[0x1f] = '\0';
     lVar1 = this->_padding_;
-    uVar6 = bdStrlen((char *)(lVar1 + 0x4fcd));
-    bdBase64::decode((char *)(lVar1 + 0x4fcd),(uint)uVar6,local_48,0x20);
+    uVar5 = bdStrlen((char *)(lVar1 + 0x4fcd));
+    bdBase64::decode((char *)(lVar1 + 0x4fcd),(uint)uVar5,local_48,0x20);
     this_00 = (bdLoginResult *)this->_padding_;
-    uVar4 = strtoul((char *)local_48,(char **)0x0,10);
-    bdLoginResult::setIVSeed(this_00,uVar4);
+    ivSeed = strtoul((char *)local_48,(char **)0x0,10);
+    bdLoginResult::setIVSeed(this_00,ivSeed);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                  ,"bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply",0x10e,
@@ -741,9 +742,9 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
     local_74 = COMPLETED;
     updateUmbrellaCrossplayStatus(this,"Got successful Umbrella Crossplay login reply",&local_74);
     bdLoginResult::getUmbrellaID((bdLoginResult *)this->_padding_);
-    pcVar9 = "UmbrellaID: %I64u";
-    uVar8 = 0x110;
-    pcVar7 = "bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply";
+    format = "UmbrellaID: %I64u";
+    line = 0x110;
+    pcVar6 = "bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply";
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
@@ -757,13 +758,13 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaLoginReply(bdLoginTaskUmbrellaCross
     this->m_umbrellaStatusCode = FAILED;
     bdStrlcpy(this->m_umbrellaStatusMessage,"Failed to parse Umbrella login response json",0x400);
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
-    pcVar9 = "Task finished after %2.1f seconds";
-    uVar8 = 0x28e;
-    pcVar7 = "bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus";
+    format = "Task finished after %2.1f seconds";
+    line = 0x28e;
+    pcVar6 = "bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus";
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
-               ,pcVar7,uVar8,pcVar9);
+               ,pcVar6,line,format);
   bdJSONDeserializer::~bdJSONDeserializer(&local_70);
   return;
 }
@@ -1033,7 +1034,7 @@ LAB_14370be93:
 
 void __thiscall
 bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest
-          (bdLoginTaskUmbrellaCrossplay *this,bdJSONSerializer *param_1)
+          (bdLoginTaskUmbrellaCrossplay *this,bdJSONSerializer *requestJSON)
 
 {
   longlong *plVar1;
@@ -1041,42 +1042,42 @@ bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest
   code *pcVar3;
   longlong lVar4;
   char cVar5;
-  uint uVar6;
-  int iVar7;
-  bdRemoteTask *pbVar8;
-  ulong64 uVar9;
-  bdRemoteTask *pbVar10;
+  uint size;
+  int iVar6;
+  bdRemoteTask *pbVar7;
+  ulong64 uVar8;
+  bdRemoteTask *pbVar9;
   bdReference<bdRemoteTask> local_res18;
   bdReference<bdRemoteTask> local_res20;
   
-  pbVar10 = (bdRemoteTask *)0x0;
+  pbVar9 = (bdRemoteTask *)0x0;
   local_res18.m_ptr = bdMemory::allocate(0x68);
-  pbVar8 = pbVar10;
+  pbVar7 = pbVar9;
   if (local_res18.m_ptr != (bdRemoteTask *)0x0) {
-    pbVar8 = bdRemoteTask::bdRemoteTask(local_res18.m_ptr);
+    pbVar7 = bdRemoteTask::bdRemoteTask(local_res18.m_ptr);
   }
-  if (pbVar8 != (bdRemoteTask *)0x0) {
+  if (pbVar7 != (bdRemoteTask *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  pbVar8->m_status = BD_PENDING;
-  local_res18.m_ptr = pbVar8;
-  uVar9 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
-  pbVar8->m_transactionID = uVar9;
+  pbVar7->m_status = BD_PENDING;
+  local_res18.m_ptr = pbVar7;
+  uVar8 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
+  pbVar7->m_transactionID = uVar8;
   bdReference<bdRemoteTask>::operator=(&this->m_remoteTask,&local_res18);
   LOCK();
-  plVar1 = &pbVar8->_padding_;
+  plVar1 = &pbVar7->_padding_;
   lVar4 = *plVar1;
   *(int *)plVar1 = (int)*plVar1 + -1;
   UNLOCK();
   if ((int)lVar4 == 1) {
-    (**(code **)pbVar8->_padding_)(pbVar8,1);
+    (**(code **)pbVar7->_padding_)(pbVar7,1);
   }
   cVar5 = (**(code **)(this->m_httpInterface->_padding_ + 8))(this->m_httpInterface,3,this->m_url);
   pbVar2 = this->m_httpInterface;
-  uVar6 = bdJSONSerializer::length(param_1);
-  bdHTTP::setUploadData(pbVar2,this->m_httpRequestBuffer,uVar6);
+  size = bdJSONSerializer::length(requestJSON);
+  bdHTTP::setUploadData(pbVar2,this->m_httpRequestBuffer,size);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                ,"bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest",0x183,"HTTP Request Params: %s")
@@ -1086,8 +1087,8 @@ bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest
   if (cVar5 != '\0') {
     pbVar2 = this->m_httpInterface;
     pcVar3 = *(code **)(pbVar2->_padding_ + 0x10);
-    uVar9 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
-    cVar5 = (*pcVar3)(pbVar2,"X-TransactionID",uVar9);
+    uVar8 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
+    cVar5 = (*pcVar3)(pbVar2,"X-TransactionID",uVar8);
     if (((cVar5 != '\0') &&
         (cVar5 = (**(code **)(this->m_httpInterface->_padding_ + 0x18))
                            (this->m_httpInterface,"Content-Type","application/json"), cVar5 != '\0')
@@ -1115,29 +1116,29 @@ bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest
               );
   local_res20.m_ptr = bdMemory::allocate(0x68);
   if (local_res20.m_ptr != (bdRemoteTask *)0x0) {
-    pbVar10 = bdRemoteTask::bdRemoteTask(local_res20.m_ptr);
+    pbVar9 = bdRemoteTask::bdRemoteTask(local_res20.m_ptr);
   }
-  if (pbVar10 != (bdRemoteTask *)0x0) {
+  if (pbVar9 != (bdRemoteTask *)0x0) {
     LOCK();
-    *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
     UNLOCK();
   }
-  pbVar10->m_status = BD_FAILED;
-  pbVar10->m_errorCode = BD_START_TASK_FAILED;
-  local_res20.m_ptr = pbVar10;
+  pbVar9->m_status = BD_FAILED;
+  pbVar9->m_errorCode = BD_START_TASK_FAILED;
+  local_res20.m_ptr = pbVar9;
   bdReference<bdRemoteTask>::operator=(&this->m_remoteTask,&local_res20);
   LOCK();
-  plVar1 = &pbVar10->_padding_;
+  plVar1 = &pbVar9->_padding_;
   lVar4 = *plVar1;
   *(int *)plVar1 = (int)*plVar1 + -1;
   UNLOCK();
   if ((int)lVar4 == 1) {
-    (**(code **)pbVar10->_padding_)(pbVar10,1);
+    (**(code **)pbVar9->_padding_)(pbVar9,1);
   }
 LAB_14370b334:
   (**(code **)(this->m_httpInterface->_padding_ + 0x50))();
-  iVar7 = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
-  if (iVar7 == 1) {
+  iVar6 = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
+  if (iVar6 == 1) {
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                  ,"bdLoginTaskUmbrellaCrossplay::sendUmbrellaRequest",0x197,
@@ -1193,7 +1194,7 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::startRefreshTask(bdLoginTaskUmbrel
   longlong lVar2;
   bool bVar3;
   bdRemoteTask *pbVar4;
-  char *pcVar5;
+  char *src;
   undefined1 auStackY_198 [32];
   bdReference<bdRemoteTask> local_158;
   undefined8 local_150;
@@ -1246,8 +1247,8 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::startRefreshTask(bdLoginTaskUmbrel
   }
   memset(this->m_httpRequestBuffer,0,(ulonglong)this->m_requestBufferSize);
   memset(this->m_httpResponseBuffer,0,(ulonglong)this->m_responseBufferSize);
-  pcVar5 = bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
-  bdStrlcpy(this->m_client,pcVar5,0x40);
+  src = bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
+  bdStrlcpy(this->m_client,src,0x40);
   bdJSONSerializer::bdJSONSerializer(&local_148);
   bdJSONSerializer::setBuffer(&local_148,this->m_httpRequestBuffer,this->m_requestBufferSize);
   bVar3 = bdJSONSerializer::writeBeginObject(&local_148);
@@ -1293,7 +1294,7 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaRefreshReply(bdLoginTaskUmbrellaCro
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *src;
   UmbrellaLoginStatusCode local_res8 [2];
   bdJSONDeserializer local_30;
   
@@ -1327,7 +1328,7 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaRefreshReply(bdLoginTaskUmbrellaCro
                      ,"bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus",0x286,
                      "Must provide valid message to update Umbrella login task status!");
       this->m_umbrellaStatusCode = COMPLETED;
-      pcVar3 = "Got successful Umbrella token refresh reply";
+      src = "Got successful Umbrella token refresh reply";
       goto LAB_14370a10d;
     }
   }
@@ -1340,9 +1341,9 @@ bdLoginTaskUmbrellaCrossplay::processUmbrellaRefreshReply(bdLoginTaskUmbrellaCro
                  ,"bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus",0x286,
                  "Must provide valid message to update Umbrella login task status!");
   this->m_umbrellaStatusCode = FAILED;
-  pcVar3 = "Failed to parse Umbrella token refresh response json";
+  src = "Failed to parse Umbrella token refresh response json";
 LAB_14370a10d:
-  bdStrlcpy(this->m_umbrellaStatusMessage,pcVar3,0x400);
+  bdStrlcpy(this->m_umbrellaStatusMessage,src,0x400);
   bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
@@ -1477,7 +1478,7 @@ LAB_143709773:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdLobbyErrorCode __thiscall
-bdLoginTaskUmbrellaCrossplay::convertSIErrorCode(bdLoginTaskUmbrellaCrossplay *this,uint *param_1)
+bdLoginTaskUmbrellaCrossplay::convertSIErrorCode(bdLoginTaskUmbrellaCrossplay *this,uint *__formal)
 
 {
   return BD_NO_ERROR;
@@ -1553,15 +1554,15 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pump(bdLoginTaskUmbrellaCrossplay 
   bdEnvironment bVar3;
   int iVar4;
   bdHTTP *pbVar5;
-  char *pcVar6;
+  char *region;
   undefined7 extraout_var;
-  longlong lVar7;
+  longlong lVar6;
   undefined1 auStackY_288 [32];
   UmbrellaLoginStatusCode local_248 [2];
   char local_240 [40];
   char local_218 [512];
   ulonglong local_18;
-  longlong lVar8;
+  longlong lVar7;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_288;
   UVar1 = this->m_umbrellaStatusCode;
@@ -1569,10 +1570,10 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pump(bdLoginTaskUmbrellaCrossplay 
     bdStopwatch::start((bdStopwatch *)&this->_padding_);
     pbVar5 = bdHTTPUtility::newHTTP(0,0);
     this->m_httpInterface = pbVar5;
-    pcVar6 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+    region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
     bVar3 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
     local_248[0] = (UmbrellaLoginStatusCode)CONCAT71(extraout_var,bVar3);
-    bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_248,pcVar6);
+    bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_248,region);
     bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
     bdSnprintf(this->m_url,0x200,"%s/v2.0/tokens/crossplatform/?client=%s");
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -1583,13 +1584,13 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pump(bdLoginTaskUmbrellaCrossplay 
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    lVar8 = -1;
+    lVar7 = -1;
     do {
-      lVar7 = lVar8 + 1;
-      lVar2 = lVar8 + 1;
-      lVar8 = lVar7;
+      lVar6 = lVar7 + 1;
+      lVar2 = lVar7 + 1;
+      lVar7 = lVar6;
     } while (local_240[lVar2] != '\0');
-    bdBase64::encode(local_240,(uint)lVar7,this->m_ivSeedB64,0x20);
+    bdBase64::encode(local_240,(uint)lVar6,this->m_ivSeedB64,0x20);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                  ,"bdLoginTaskUmbrellaCrossplay::buildUmbrellaLoginReq",0x9f,
@@ -1653,16 +1654,16 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pump(bdLoginTaskUmbrellaCrossplay 
 
 void __thiscall
 bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus
-          (bdLoginTaskUmbrellaCrossplay *this,char *param_1,UmbrellaLoginStatusCode *param_2)
+          (bdLoginTaskUmbrellaCrossplay *this,char *messageInfo,UmbrellaLoginStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
                  ,"bdLoginTaskUmbrellaCrossplay::updateUmbrellaCrossplayStatus",0x286,
                  "Must provide valid message to update Umbrella login task status!");
-  this->m_umbrellaStatusCode = *param_2;
-  bdStrlcpy(this->m_umbrellaStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 3) {
+  this->m_umbrellaStatusCode = *code;
+  bdStrlcpy(this->m_umbrellaStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 3) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskumbrellacrossplay.cpp"
@@ -1697,7 +1698,7 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pumpRefresh(bdLoginTaskUmbrellaCro
   bdEnvironment bVar2;
   int iVar3;
   bdHTTP *pbVar4;
-  char *pcVar5;
+  char *region;
   undefined7 extraout_var;
   undefined1 auStackY_268 [32];
   UmbrellaLoginStatusCode local_228 [4];
@@ -1711,10 +1712,10 @@ void __thiscall bdLoginTaskUmbrellaCrossplay::pumpRefresh(bdLoginTaskUmbrellaCro
     bdStopwatch::start((bdStopwatch *)&this->_padding_);
     pbVar4 = bdHTTPUtility::newHTTP(0,0);
     this->m_httpInterface = pbVar4;
-    pcVar5 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+    region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
     bVar2 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
     local_228[0] = (UmbrellaLoginStatusCode)CONCAT71(extraout_var,bVar2);
-    bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_228,pcVar5);
+    bdLoginUtils::getUmbrellaUrl(&local_218,(bdEnvironment *)local_228,region);
     bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
     bdSnprintf(this->m_url,0x200,"%s/v1.0/tokens/refresh/?client=%s");
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -1793,10 +1794,10 @@ bdLoginTaskUmbrellaCrossplay::getTaskCode(bdLoginTaskUmbrellaCrossplay *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginTaskUmbrellaCrossplay::setLinking(bdLoginTaskUmbrellaCrossplay *this,bool param_1)
+bdLoginTaskUmbrellaCrossplay::setLinking(bdLoginTaskUmbrellaCrossplay *this,bool linking)
 
 {
-  this->m_linking = param_1;
+  this->m_linking = linking;
   return;
 }
 
@@ -1806,10 +1807,10 @@ bdLoginTaskUmbrellaCrossplay::setLinking(bdLoginTaskUmbrellaCrossplay *this,bool
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginTaskUmbrellaCrossplay::setUnoIDToken(bdLoginTaskUmbrellaCrossplay *this,char *param_1)
+bdLoginTaskUmbrellaCrossplay::setUnoIDToken(bdLoginTaskUmbrellaCrossplay *this,char *unoIDToken)
 
 {
-  bdStrlcpy(this->m_unoIDToken,param_1,0x400);
+  bdStrlcpy(this->m_unoIDToken,unoIDToken,0x400);
   return;
 }
 

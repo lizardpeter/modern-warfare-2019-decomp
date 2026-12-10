@@ -24,7 +24,7 @@
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *param_2)
+void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo)
 
 {
   R_RT_Handle *pRVar1;
@@ -41,7 +41,7 @@ void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *pa
   R_RT_Handle local_58;
   R_RT_Handle local_38;
   
-  pRVar1 = param_1->attachments;
+  pRVar1 = taskInfo->attachments;
   local_38.m_surfaceID = pRVar1->m_surfaceID;
   local_38._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
   local_58._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
@@ -94,7 +94,7 @@ void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *pa
   local_38.m_tracking.m_name._4_4_ = local_58.m_tracking.m_name._4_4_;
   local_38.m_tracking.m_location._0_4_ = local_58.m_tracking.m_location._0_4_;
   local_38.m_tracking.m_location._4_4_ = local_58.m_tracking.m_location._4_4_;
-  if ((param_2->taskGraphViewInfo).frameCount == 0) {
+  if ((viewInfo->taskGraphViewInfo).frameCount == 0) {
     R_SpotShadow_UpdateDynamicMesh();
     R_SpotShadow_FlushStaleCache();
     if (uVar11 == 0) {
@@ -109,36 +109,36 @@ void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *pa
       R_SpotShadow_FlushActiveCache();
     }
   }
-  pRVar1 = param_1->attachments;
+  pRVar1 = taskInfo->attachments;
   local_58.m_surfaceID = pRVar1[1].m_surfaceID;
   local_58._2_6_ = *(undefined6 *)&pRVar1[1].field_0x2;
   local_58.m_tracking.m_allocCounter = pRVar1[1].m_tracking.m_allocCounter;
   local_58.m_tracking._4_4_ = *(undefined4 *)&pRVar1[1].m_tracking.field_0x4;
   local_58.m_tracking.m_name = pRVar1[1].m_tracking.m_name;
   local_58.m_tracking.m_location = pRVar1[1].m_tracking.m_location;
-  R_SetInputCodeBuffer(&param_2->input,6,&local_58);
-  pRVar1 = param_1->attachments;
+  R_SetInputCodeBuffer(&viewInfo->input,6,&local_58);
+  pRVar1 = taskInfo->attachments;
   local_58.m_surfaceID = pRVar1[2].m_surfaceID;
   local_58._2_6_ = *(undefined6 *)&pRVar1[2].field_0x2;
   local_58.m_tracking.m_allocCounter = pRVar1[2].m_tracking.m_allocCounter;
   local_58.m_tracking._4_4_ = *(undefined4 *)&pRVar1[2].m_tracking.field_0x4;
   local_58.m_tracking.m_name = pRVar1[2].m_tracking.m_name;
   local_58.m_tracking.m_location = pRVar1[2].m_tracking.m_location;
-  R_SetInputCodeBuffer(&param_2->input,9,&local_58);
-  pRVar1 = param_1->attachments;
+  R_SetInputCodeBuffer(&viewInfo->input,9,&local_58);
+  pRVar1 = taskInfo->attachments;
   local_58.m_surfaceID = pRVar1[3].m_surfaceID;
   local_58._2_6_ = *(undefined6 *)&pRVar1[3].field_0x2;
   local_58.m_tracking.m_allocCounter = pRVar1[3].m_tracking.m_allocCounter;
   local_58.m_tracking._4_4_ = *(undefined4 *)&pRVar1[3].m_tracking.field_0x4;
   local_58.m_tracking.m_name = pRVar1[3].m_tracking.m_name;
   local_58.m_tracking.m_location = pRVar1[3].m_tracking.m_location;
-  R_SetInputCodePersistentBuffer(&param_2->input,0x17,&local_58);
-  *(ulonglong *)&param_2->spotshadowActiveCache = CONCAT44(local_38._4_4_,local_38._0_4_);
-  *(ulonglong *)&(param_2->spotshadowActiveCache).field_0x8 =
+  R_SetInputCodePersistentBuffer(&viewInfo->input,0x17,&local_58);
+  *(ulonglong *)&viewInfo->spotshadowActiveCache = CONCAT44(local_38._4_4_,local_38._0_4_);
+  *(ulonglong *)&(viewInfo->spotshadowActiveCache).field_0x8 =
        CONCAT44(local_38.m_tracking._4_4_,local_38.m_tracking.m_allocCounter);
-  *(ulonglong *)&(param_2->spotshadowActiveCache).field_0x10 =
+  *(ulonglong *)&(viewInfo->spotshadowActiveCache).field_0x10 =
        CONCAT44(local_38.m_tracking.m_name._4_4_,local_38.m_tracking.m_name._0_4_);
-  *(ulonglong *)&(param_2->spotshadowActiveCache).field_0x18 =
+  *(ulonglong *)&(viewInfo->spotshadowActiveCache).field_0x18 =
        CONCAT44(local_38.m_tracking.m_location._4_4_,local_38.m_tracking.m_location._0_4_);
   if (((sm_spotHTileMask->current).enabled == false) || (rg.splitScreen != false)) {
     bVar8 = false;
@@ -146,24 +146,24 @@ void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *pa
   else {
     bVar8 = true;
   }
-  param_2->spotshadowHTileMask = bVar8;
+  viewInfo->spotshadowHTileMask = bVar8;
   uVar10 = 0;
-  uVar5 = *(undefined6 *)&(param_1->rtGroup).m_depthRt.field_0x2;
-  uVar6 = *(undefined4 *)&(param_1->rtGroup).m_depthRt.field_0x8;
-  uVar7 = *(undefined4 *)&(param_1->rtGroup).m_depthRt.field_0xc;
-  pcVar2 = *(char **)&(param_1->rtGroup).m_depthRt.field_0x10;
-  pcVar3 = *(char **)&(param_1->rtGroup).m_depthRt.field_0x18;
-  (param_2->taskGraphViewInfo).compressedHandle.m_surfaceID =
-       *(undefined2 *)&(param_1->rtGroup).m_depthRt.field_0x0;
-  *(undefined6 *)&(param_2->taskGraphViewInfo).compressedHandle.field_0x2 = uVar5;
-  (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_allocCounter = uVar6;
-  *(undefined4 *)&(param_2->taskGraphViewInfo).compressedHandle.m_tracking.field_0x4 = uVar7;
-  (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_name = pcVar2;
-  (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_location = pcVar3;
-  (param_2->taskGraphViewInfo).compressedSubresourceCount = frontEndDataOut->spotShadowUpdateCount;
+  uVar5 = *(undefined6 *)&(taskInfo->rtGroup).m_depthRt.field_0x2;
+  uVar6 = *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+  uVar7 = *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0xc;
+  pcVar2 = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+  pcVar3 = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x18;
+  (viewInfo->taskGraphViewInfo).compressedHandle.m_surfaceID =
+       *(undefined2 *)&(taskInfo->rtGroup).m_depthRt.field_0x0;
+  *(undefined6 *)&(viewInfo->taskGraphViewInfo).compressedHandle.field_0x2 = uVar5;
+  (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_allocCounter = uVar6;
+  *(undefined4 *)&(viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.field_0x4 = uVar7;
+  (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_name = pcVar2;
+  (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_location = pcVar3;
+  (viewInfo->taskGraphViewInfo).compressedSubresourceCount = frontEndDataOut->spotShadowUpdateCount;
   if (frontEndDataOut->spotShadowUpdateCount != 0) {
     do {
-      R_AddDrawCall(param_2,&param_1->rtGroup,uVar10 + DRAWLIST_SPOTSHADOW_0_STATIC,0x5d);
+      R_AddDrawCall(viewInfo,&taskInfo->rtGroup,uVar10 + DRAWLIST_SPOTSHADOW_0_STATIC,0x5d);
       uVar10 = uVar10 + 1;
     } while (uVar10 < frontEndDataOut->spotShadowUpdateCount);
   }
@@ -189,7 +189,7 @@ void __cdecl RT_SpotShadow_DrawSetupStatics(GfxTaskInfo *param_1,GfxViewInfo *pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RT_SpotShadow_DrawSetupDynamics(GfxTaskInfo *param_1,GfxViewInfo *param_2)
+void __cdecl RT_SpotShadow_DrawSetupDynamics(GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -200,7 +200,7 @@ void __cdecl RT_SpotShadow_DrawSetupDynamics(GfxTaskInfo *param_1,GfxViewInfo *p
   if (frontEndDataOut->spotShadowUpdateCount != 0) {
     do {
       if (pGVar2->spotShadowUpdates[uVar1].needsDynamicShadows != 0) {
-        R_AddDrawCall(param_2,&param_1->rtGroup,uVar1 + DRAWLIST_SPOTSHADOW_0_DYNAMIC,0x5d);
+        R_AddDrawCall(viewInfo,&taskInfo->rtGroup,uVar1 + DRAWLIST_SPOTSHADOW_0_DYNAMIC,0x5d);
         pGVar2 = frontEndDataOut;
       }
       uVar1 = uVar1 + 1;
@@ -228,19 +228,19 @@ void __cdecl RT_SpotShadow_DrawSetupDynamics(GfxTaskInfo *param_1,GfxViewInfo *p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RT_SpotShadow_DrawSetup(GfxTaskInfo *param_1,GfxViewInfo *param_2)
+void __cdecl RT_SpotShadow_DrawSetup(GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
   GfxBackEndData *pGVar2;
   
-  RT_SpotShadow_DrawSetupStatics(param_1,param_2);
+  RT_SpotShadow_DrawSetupStatics(taskInfo,viewInfo);
   uVar1 = 0;
   pGVar2 = frontEndDataOut;
   if (frontEndDataOut->spotShadowUpdateCount != 0) {
     do {
       if (pGVar2->spotShadowUpdates[uVar1].needsDynamicShadows != 0) {
-        R_AddDrawCall(param_2,&param_1->rtGroup,uVar1 + DRAWLIST_SPOTSHADOW_0_DYNAMIC,0x5d);
+        R_AddDrawCall(viewInfo,&taskInfo->rtGroup,uVar1 + DRAWLIST_SPOTSHADOW_0_DYNAMIC,0x5d);
         pGVar2 = frontEndDataOut;
       }
       uVar1 = uVar1 + 1;
@@ -283,35 +283,35 @@ void __cdecl RT_SpotShadow_DrawSetup(GfxTaskInfo *param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-RBT_SpotShadow_Draw(GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-                   GfxBackEndData *param_4)
+RBT_SpotShadow_Draw(GfxCmdBufContext *gfxContext,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+                   GfxBackEndData *data)
 
 {
-  GfxDrawListType GVar1;
+  GfxDrawListType drawListType;
   R_RT_DepthHandle *this;
-  GfxCmdBufState *pGVar2;
-  uint uVar3;
-  R_RT_Tracking_HandleInfo *pRVar4;
-  char **ppcVar5;
-  undefined4 uVar6;
-  uint uVar7;
-  uint uVar8;
-  undefined4 uVar9;
-  undefined4 uVar10;
-  uint uVar11;
-  uint uVar12;
-  GfxViewInfo *pGVar13;
-  bool bVar14;
-  R_RT_Surface *pRVar15;
-  R_RT_Handle *pRVar16;
-  ulonglong uVar17;
-  char *pcVar18;
-  int iVar19;
-  uint uVar20;
-  GfxDrawListType GVar21;
-  ushort uVar22;
-  ushort uVar23;
-  char *pcVar24;
+  GfxCmdBufState *state;
+  uint uVar1;
+  R_RT_Tracking_HandleInfo *pRVar2;
+  char **ppcVar3;
+  undefined4 uVar4;
+  uint uVar5;
+  uint uVar6;
+  undefined4 uVar7;
+  undefined4 uVar8;
+  uint uVar9;
+  uint uVar10;
+  GfxViewInfo *viewInfo_00;
+  bool bVar11;
+  R_RT_Surface *pRVar12;
+  R_RT_Handle *pRVar13;
+  ulonglong uVar14;
+  char *pcVar15;
+  int line;
+  uint uVar16;
+  GfxDrawListType drawListType_00;
+  ushort uVar17;
+  ushort uVar18;
+  char *expr;
   undefined1 auStackY_26b8 [32];
   R_RT_Handle local_2678;
   R_RT_Handle local_2658;
@@ -341,23 +341,23 @@ RBT_SpotShadow_Draw(GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *
   
   uStack_48 = 0x140aa720f;
   local_58 = __security_cookie ^ (ulonglong)auStackY_26b8;
-  local_2638 = param_3;
+  local_2638 = viewInfo;
   if (r_flushCommandListsAt_Flags == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x273,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_flushCommandListsAt_Flags);
-  pRVar16 = param_2->attachments;
-  local_2630 = *(undefined4 *)pRVar16;
-  local_2678._4_4_ = *(undefined4 *)&pRVar16->field_0x4;
-  local_2678.m_tracking.m_allocCounter = (pRVar16->m_tracking).m_allocCounter;
-  local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar16->m_tracking).field_0x4;
-  local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)&(pRVar16->m_tracking).m_name;
-  local_2678.m_tracking.m_name._4_4_ = *(undefined4 *)((longlong)&(pRVar16->m_tracking).m_name + 4);
-  local_2678.m_tracking.m_location._0_4_ = *(uint *)&(pRVar16->m_tracking).m_location;
+  pRVar13 = taskInfo->attachments;
+  local_2630 = *(undefined4 *)pRVar13;
+  local_2678._4_4_ = *(undefined4 *)&pRVar13->field_0x4;
+  local_2678.m_tracking.m_allocCounter = (pRVar13->m_tracking).m_allocCounter;
+  local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar13->m_tracking).field_0x4;
+  local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)&(pRVar13->m_tracking).m_name;
+  local_2678.m_tracking.m_name._4_4_ = *(undefined4 *)((longlong)&(pRVar13->m_tracking).m_name + 4);
+  local_2678.m_tracking.m_location._0_4_ = *(uint *)&(pRVar13->m_tracking).m_location;
   local_2678.m_tracking.m_location._4_4_ =
-       *(uint *)((longlong)&(pRVar16->m_tracking).m_location + 4);
+       *(uint *)((longlong)&(pRVar13->m_tracking).m_location + 4);
   local_2678.m_surfaceID = (ushort)local_2630;
   local_2678._2_2_ = SUB42((uint)local_2630 >> 0x10,0);
   uStack_262c = local_2678._4_4_;
@@ -376,8 +376,8 @@ RBT_SpotShadow_Draw(GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *
   }
   else {
     R_RT_Handle::GetSurface(&local_2678);
-    pRVar15 = R_RT_Handle::GetSurface(&local_2678);
-    if ((pRVar15->m_rtFlagsInternal >> 4 & 1) == 0) {
+    pRVar12 = R_RT_Handle::GetSurface(&local_2678);
+    if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())","%s"
@@ -385,7 +385,7 @@ RBT_SpotShadow_Draw(GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *
     }
     local_2630 = CONCAT22(local_2678._2_2_,local_2678.m_surfaceID);
   }
-  uVar23 = local_2678.m_surfaceID;
+  uVar18 = local_2678.m_surfaceID;
   local_2658._4_4_ = local_2678._4_4_;
   local_2658._0_4_ = local_2630;
   local_2658.m_tracking._4_4_ = local_2678.m_tracking._4_4_;
@@ -405,55 +405,55 @@ RBT_SpotShadow_Draw(GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *
   if (local_2678.m_surfaceID == 0) {
     if (local_2678.m_tracking.m_allocCounter == 0) {
 LAB_140aa7456:
-      this = &(param_2->rtGroup).m_depthRt;
-      pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-      if (8 < (pRVar15->m_image).m_base.numElements) {
+      this = &(taskInfo->rtGroup).m_depthRt;
+      pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+      if (8 < (pRVar12->m_image).m_base.numElements) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                            ,0x62,ASSERT_TYPE_ASSERT,
                            "(taskInfo->rtGroup.m_depthRt.GetArraySize() <= R_SPOTSHADOW_UPDATE_PER_FRAME_LIMIT)"
                            ,"%s");
       }
-      uVar20 = param_4->spotShadowUpdateCount;
-      pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-      if (uVar20 < (pRVar15->m_image).m_base.numElements) {
+      uVar16 = data->spotShadowUpdateCount;
+      pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+      if (uVar16 < (pRVar12->m_image).m_base.numElements) {
         do {
           local_2658.m_surfaceID = *(ushort *)&this->field_0x0;
           local_2658._2_6_ = *(undefined6 *)&this->field_0x2;
-          local_2658.m_tracking.m_allocCounter = *(uint *)&(param_2->rtGroup).m_depthRt.field_0x8;
-          local_2658.m_tracking._4_4_ = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0xc;
-          local_2658.m_tracking.m_name = *(char **)&(param_2->rtGroup).m_depthRt.field_0x10;
-          local_2658.m_tracking.m_location = *(char **)&(param_2->rtGroup).m_depthRt.field_0x18;
-          pRVar16 = R_RT_GetViewInternal(&local_2610,&local_2658,uVar20,-1);
-          uVar3 = *(uint *)pRVar16;
-          local_2678._4_4_ = *(undefined4 *)&pRVar16->field_0x4;
-          local_2658.m_surfaceID = pRVar16->m_surfaceID;
-          local_2658._2_6_ = *(undefined6 *)&pRVar16->field_0x2;
-          pRVar4 = &pRVar16->m_tracking;
-          local_2678.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
-          local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar16->m_tracking).field_0x4;
-          local_2658.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
-          local_2658.m_tracking._4_4_ = *(undefined4 *)&pRVar4->field_0x4;
-          ppcVar5 = &(pRVar16->m_tracking).m_name;
-          local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar5;
+          local_2658.m_tracking.m_allocCounter = *(uint *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+          local_2658.m_tracking._4_4_ = *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0xc;
+          local_2658.m_tracking.m_name = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+          local_2658.m_tracking.m_location = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x18;
+          pRVar13 = R_RT_GetViewInternal(&local_2610,&local_2658,uVar16,-1);
+          uVar1 = *(uint *)pRVar13;
+          local_2678._4_4_ = *(undefined4 *)&pRVar13->field_0x4;
+          local_2658.m_surfaceID = pRVar13->m_surfaceID;
+          local_2658._2_6_ = *(undefined6 *)&pRVar13->field_0x2;
+          pRVar2 = &pRVar13->m_tracking;
+          local_2678.m_tracking.m_allocCounter = pRVar2->m_allocCounter;
+          local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar13->m_tracking).field_0x4;
+          local_2658.m_tracking.m_allocCounter = pRVar2->m_allocCounter;
+          local_2658.m_tracking._4_4_ = *(undefined4 *)&pRVar2->field_0x4;
+          ppcVar3 = &(pRVar13->m_tracking).m_name;
+          local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar3;
           local_2678.m_tracking.m_name._4_4_ =
-               *(undefined4 *)((longlong)&(pRVar16->m_tracking).m_name + 4);
-          local_2658.m_tracking.m_name = *ppcVar5;
-          ppcVar5 = &(pRVar16->m_tracking).m_location;
-          local_2678.m_tracking.m_location._0_4_ = *(uint *)ppcVar5;
+               *(undefined4 *)((longlong)&(pRVar13->m_tracking).m_name + 4);
+          local_2658.m_tracking.m_name = *ppcVar3;
+          ppcVar3 = &(pRVar13->m_tracking).m_location;
+          local_2678.m_tracking.m_location._0_4_ = *(uint *)ppcVar3;
           local_2678.m_tracking.m_location._4_4_ =
-               *(uint *)((longlong)&(pRVar16->m_tracking).m_location + 4);
-          local_2658.m_tracking.m_location = *ppcVar5;
-          local_2678.m_surfaceID = (ushort)uVar3;
-          local_2678._2_2_ = SUB42(uVar3 >> 0x10,0);
-          if ((uVar3 & 0xffff) == 0) {
-            uVar6 = local_2678._4_4_;
-            uVar7 = 0;
-            uVar8 = local_2678.m_tracking._4_4_;
-            uVar9 = local_2678.m_tracking.m_name._0_4_;
-            uVar10 = local_2678.m_tracking.m_name._4_4_;
-            uVar11 = (uint)local_2678.m_tracking.m_location;
-            uVar12 = local_2678.m_tracking.m_location._4_4_;
+               *(uint *)((longlong)&(pRVar13->m_tracking).m_location + 4);
+          local_2658.m_tracking.m_location = *ppcVar3;
+          local_2678.m_surfaceID = (ushort)uVar1;
+          local_2678._2_2_ = SUB42(uVar1 >> 0x10,0);
+          if ((uVar1 & 0xffff) == 0) {
+            uVar4 = local_2678._4_4_;
+            uVar5 = 0;
+            uVar6 = local_2678.m_tracking._4_4_;
+            uVar7 = local_2678.m_tracking.m_name._0_4_;
+            uVar8 = local_2678.m_tracking.m_name._4_4_;
+            uVar9 = (uint)local_2678.m_tracking.m_location;
+            uVar10 = local_2678.m_tracking.m_location._4_4_;
             if (local_2678.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -462,67 +462,67 @@ LAB_140aa7456:
           }
           else {
             R_RT_Handle::GetSurface(&local_2658);
-            pRVar15 = R_RT_Handle::GetSurface(&local_2658);
-            if ((pRVar15->m_rtFlagsInternal >> 4 & 1) == 0) {
+            pRVar12 = R_RT_Handle::GetSurface(&local_2658);
+            if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
                                  0x115,ASSERT_TYPE_ASSERT,
                                  "(!unionHandle.IsValid() || unionHandle.IsDepth())","%s");
             }
-            uVar3 = local_2658._0_4_;
-            uVar6 = local_2658._4_4_;
-            uVar7 = local_2658.m_tracking.m_allocCounter;
-            uVar8 = local_2658.m_tracking._4_4_;
-            uVar9 = local_2658.m_tracking.m_name._0_4_;
-            uVar10 = local_2658.m_tracking.m_name._4_4_;
-            uVar11 = (uint)local_2658.m_tracking.m_location;
-            uVar12 = local_2658.m_tracking.m_location._4_4_;
+            uVar1 = local_2658._0_4_;
+            uVar4 = local_2658._4_4_;
+            uVar5 = local_2658.m_tracking.m_allocCounter;
+            uVar6 = local_2658.m_tracking._4_4_;
+            uVar7 = local_2658.m_tracking.m_name._0_4_;
+            uVar8 = local_2658.m_tracking.m_name._4_4_;
+            uVar9 = (uint)local_2658.m_tracking.m_location;
+            uVar10 = local_2658.m_tracking.m_location._4_4_;
           }
-          auStack_25d8._180_4_ = uVar6;
-          auStack_25d8._176_4_ = uVar3;
-          auStack_25d8._188_4_ = uVar8;
-          auStack_25d8._184_4_ = uVar7;
-          auStack_25d8._196_4_ = uVar10;
-          auStack_25d8._192_4_ = uVar9;
-          auStack_25d8._204_4_ = uVar12;
-          auStack_25d8._200_4_ = uVar11;
+          auStack_25d8._180_4_ = uVar4;
+          auStack_25d8._176_4_ = uVar1;
+          auStack_25d8._188_4_ = uVar6;
+          auStack_25d8._184_4_ = uVar5;
+          auStack_25d8._196_4_ = uVar8;
+          auStack_25d8._192_4_ = uVar7;
+          auStack_25d8._204_4_ = uVar10;
+          auStack_25d8._200_4_ = uVar9;
           R_RT_Handle::ClearAuxDirty((R_RT_Handle *)(auStack_25d8 + 0xb0));
-          uVar20 = uVar20 + 1;
-          pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-        } while (uVar20 < (pRVar15->m_image).m_base.numElements);
+          uVar16 = uVar16 + 1;
+          pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+        } while (uVar16 < (pRVar12->m_image).m_base.numElements);
       }
-      uVar20 = 0;
-      if (param_4->spotShadowUpdateCount != 0) {
+      uVar16 = 0;
+      if (data->spotShadowUpdateCount != 0) {
         do {
           auStack_25d8._176_8_ = *(undefined8 *)this;
-          auStack_25d8._184_8_ = *(undefined8 *)&(param_2->rtGroup).m_depthRt.field_0x8;
-          auStack_25d8._192_8_ = *(undefined8 *)&(param_2->rtGroup).m_depthRt.field_0x10;
-          auStack_25d8._200_8_ = *(undefined8 *)&(param_2->rtGroup).m_depthRt.field_0x18;
-          pRVar16 = R_RT_GetViewInternal(&local_2610,(R_RT_Handle *)(auStack_25d8 + 0xb0),uVar20,-1)
+          auStack_25d8._184_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+          auStack_25d8._192_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+          auStack_25d8._200_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x18;
+          pRVar13 = R_RT_GetViewInternal(&local_2610,(R_RT_Handle *)(auStack_25d8 + 0xb0),uVar16,-1)
           ;
-          uVar6 = *(undefined4 *)pRVar16;
-          local_2678._4_4_ = *(undefined4 *)&pRVar16->field_0x4;
-          local_2658.m_surfaceID = pRVar16->m_surfaceID;
-          local_2658._2_6_ = *(undefined6 *)&pRVar16->field_0x2;
-          pRVar4 = &pRVar16->m_tracking;
-          local_2678.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
-          local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar16->m_tracking).field_0x4;
-          local_2658.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
-          local_2658.m_tracking._4_4_ = *(undefined4 *)&pRVar4->field_0x4;
-          ppcVar5 = &(pRVar16->m_tracking).m_name;
-          local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar5;
+          uVar4 = *(undefined4 *)pRVar13;
+          local_2678._4_4_ = *(undefined4 *)&pRVar13->field_0x4;
+          local_2658.m_surfaceID = pRVar13->m_surfaceID;
+          local_2658._2_6_ = *(undefined6 *)&pRVar13->field_0x2;
+          pRVar2 = &pRVar13->m_tracking;
+          local_2678.m_tracking.m_allocCounter = pRVar2->m_allocCounter;
+          local_2678.m_tracking._4_4_ = *(undefined4 *)&(pRVar13->m_tracking).field_0x4;
+          local_2658.m_tracking.m_allocCounter = pRVar2->m_allocCounter;
+          local_2658.m_tracking._4_4_ = *(undefined4 *)&pRVar2->field_0x4;
+          ppcVar3 = &(pRVar13->m_tracking).m_name;
+          local_2678.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar3;
           local_2678.m_tracking.m_name._4_4_ =
-               *(undefined4 *)((longlong)&(pRVar16->m_tracking).m_name + 4);
-          local_2658.m_tracking.m_name = *ppcVar5;
-          ppcVar5 = &(pRVar16->m_tracking).m_location;
-          local_2678.m_tracking.m_location._0_4_ = *(uint *)ppcVar5;
+               *(undefined4 *)((longlong)&(pRVar13->m_tracking).m_name + 4);
+          local_2658.m_tracking.m_name = *ppcVar3;
+          ppcVar3 = &(pRVar13->m_tracking).m_location;
+          local_2678.m_tracking.m_location._0_4_ = *(uint *)ppcVar3;
           local_2678.m_tracking.m_location._4_4_ =
-               *(uint *)((longlong)&(pRVar16->m_tracking).m_location + 4);
-          local_2658.m_tracking.m_location = *ppcVar5;
-          local_2678.m_surfaceID = (ushort)uVar6;
-          local_2678._2_2_ = SUB42((uint)uVar6 >> 0x10,0);
+               *(uint *)((longlong)&(pRVar13->m_tracking).m_location + 4);
+          local_2658.m_tracking.m_location = *ppcVar3;
+          local_2678.m_surfaceID = (ushort)uVar4;
+          local_2678._2_2_ = SUB42((uint)uVar4 >> 0x10,0);
           if (local_2678.m_surfaceID == 0) {
-            uVar23 = local_2678.m_surfaceID;
+            uVar18 = local_2678.m_surfaceID;
             if (local_2678.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -531,16 +531,16 @@ LAB_140aa7456:
           }
           else {
             R_RT_Handle::GetSurface(&local_2678);
-            pRVar15 = R_RT_Handle::GetSurface(&local_2678);
-            if ((pRVar15->m_rtFlagsInternal >> 4 & 1) == 0) {
+            pRVar12 = R_RT_Handle::GetSurface(&local_2678);
+            if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
                                  0x115,ASSERT_TYPE_ASSERT,
                                  "(!unionHandle.IsValid() || unionHandle.IsDepth())","%s");
             }
-            uVar6 = CONCAT22(local_2678._2_2_,local_2678.m_surfaceID);
+            uVar4 = CONCAT22(local_2678._2_2_,local_2678.m_surfaceID);
             local_2658._4_4_ = local_2678._4_4_;
-            local_2658._0_4_ = uVar6;
+            local_2658._0_4_ = uVar4;
             local_2658.m_tracking._4_4_ = local_2678.m_tracking._4_4_;
             local_2658.m_tracking.m_allocCounter = local_2678.m_tracking.m_allocCounter;
             local_2658.m_tracking.m_name =
@@ -549,21 +549,21 @@ LAB_140aa7456:
             local_2658.m_tracking.m_location =
                  (char *)CONCAT44(local_2678.m_tracking.m_location._4_4_,
                                   (uint)local_2678.m_tracking.m_location);
-            uVar23 = local_2678.m_surfaceID;
+            uVar18 = local_2678.m_surfaceID;
           }
-          uVar17 = (ulonglong)uVar20;
-          local_2678.m_surfaceID = (ushort)uVar6;
-          local_2678._2_2_ = SUB42((uint)uVar6 >> 0x10,0);
-          *(undefined4 *)(&uStack_158 + uVar17 * 4) = uVar6;
-          *(undefined4 *)((longlong)&uStack_158 + uVar17 * 0x20 + 4) = local_2678._4_4_;
-          auStack_150[uVar17 * 8] = local_2678.m_tracking.m_allocCounter;
-          auStack_150[uVar17 * 8 + 1] = local_2678.m_tracking._4_4_;
-          *(undefined4 *)(&uStack_148 + uVar17 * 4) = local_2678.m_tracking.m_name._0_4_;
-          *(undefined4 *)((longlong)&uStack_148 + uVar17 * 0x20 + 4) =
+          uVar14 = (ulonglong)uVar16;
+          local_2678.m_surfaceID = (ushort)uVar4;
+          local_2678._2_2_ = SUB42((uint)uVar4 >> 0x10,0);
+          *(undefined4 *)(&uStack_158 + uVar14 * 4) = uVar4;
+          *(undefined4 *)((longlong)&uStack_158 + uVar14 * 0x20 + 4) = local_2678._4_4_;
+          auStack_150[uVar14 * 8] = local_2678.m_tracking.m_allocCounter;
+          auStack_150[uVar14 * 8 + 1] = local_2678.m_tracking._4_4_;
+          *(undefined4 *)(&uStack_148 + uVar14 * 4) = local_2678.m_tracking.m_name._0_4_;
+          *(undefined4 *)((longlong)&uStack_148 + uVar14 * 0x20 + 4) =
                local_2678.m_tracking.m_name._4_4_;
-          auStack_140[uVar17 * 8] = (uint)local_2678.m_tracking.m_location;
-          auStack_140[uVar17 * 8 + 1] = local_2678.m_tracking.m_location._4_4_;
-          if (uVar23 == 0) {
+          auStack_140[uVar14 * 8] = (uint)local_2678.m_tracking.m_location;
+          auStack_140[uVar14 * 8 + 1] = local_2678.m_tracking.m_location._4_4_;
+          if (uVar18 == 0) {
             if (local_2678.m_tracking.m_allocCounter == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
@@ -618,62 +618,62 @@ LAB_140aa7456:
           GStack_24f0.ranges[3]._16_8_ = auStack_25d8._120_8_;
           GStack_24f0.ranges[3].descriptorSet = (GfxDescriptorSetBase *)auStack_25d8._128_8_;
           GStack_24f0.ranges[4]._0_8_ = auStack_25d8._136_8_;
-          R_ClearRtGroup(param_1->state,(R_RT_Group *)local_2508,'\x10','\0',
-                         (uVar20 != param_4->spotShadowUpdateCount - 1) + PIPE_FLUSH_FULL);
-          pGVar13 = local_2638;
-          uVar20 = uVar20 + 1;
-        } while (uVar20 < param_4->spotShadowUpdateCount);
-        if (param_4->spotShadowUpdateCount != 0) {
-          pGVar2 = param_1->state;
-          GVar21 = DRAWLIST_SPOTSHADOW_0_DYNAMIC;
+          R_ClearRtGroup(gfxContext->state,(R_RT_Group *)local_2508,'\x10','\0',
+                         (uVar16 != data->spotShadowUpdateCount - 1) + PIPE_FLUSH_FULL);
+          viewInfo_00 = local_2638;
+          uVar16 = uVar16 + 1;
+        } while (uVar16 < data->spotShadowUpdateCount);
+        if (data->spotShadowUpdateCount != 0) {
+          state = gfxContext->state;
+          drawListType_00 = DRAWLIST_SPOTSHADOW_0_DYNAMIC;
           do {
-            uVar17 = (ulonglong)(GVar21 - DRAWLIST_SPOTSHADOW_0_DYNAMIC);
-            pcVar18 = va("%s(%d) shadowmap");
-            R_ProfBeginNamedEvent((CmdBufState *)pGVar2,pcVar18);
-            GVar1 = GVar21 - DRAWLIST_LIT_OPAQUE_END_STEPBACK;
-            bVar14 = R_RunDrawListCommandBuffer(param_4,GVar1);
-            if (bVar14) {
-              R_InitDrawCallOutput(param_4,(GfxDrawCallOutput *)local_2508);
-              R_ProfBeginDrawListImmediate(GVar1);
-              R_GPU_BeginRunDrawListTimer(GVar1);
+            uVar14 = (ulonglong)(drawListType_00 - DRAWLIST_SPOTSHADOW_0_DYNAMIC);
+            pcVar15 = va("%s(%d) shadowmap");
+            R_ProfBeginNamedEvent((CmdBufState *)state,pcVar15);
+            drawListType = drawListType_00 - DRAWLIST_LIT_OPAQUE_END_STEPBACK;
+            bVar11 = R_RunDrawListCommandBuffer(data,drawListType);
+            if (bVar11) {
+              R_InitDrawCallOutput(data,(GfxDrawCallOutput *)local_2508);
+              R_ProfBeginDrawListImmediate(drawListType);
+              R_GPU_BeginRunDrawListTimer(drawListType);
               auStack_25d8._176_8_ = CONCAT44(uStack_262c,local_2630);
               auStack_25d8._184_8_ = CONCAT44(uStack_2624,uStack_2628);
               auStack_25d8._192_8_ = CONCAT44(uStack_261c,uStack_2620);
               auStack_25d8._200_8_ = CONCAT44(uStack_2614,uStack_2618);
-              local_2658._0_8_ = (&uStack_158)[uVar17 * 4];
-              local_2658.m_tracking.m_allocCounter = (auStack_150 + uVar17 * 8)[0];
-              local_2658.m_tracking._4_4_ = (auStack_150 + uVar17 * 8)[1];
-              local_2658.m_tracking.m_name = (char *)(&uStack_148)[uVar17 * 4];
-              local_2658.m_tracking.m_location = *(char **)(auStack_140 + uVar17 * 8);
+              local_2658._0_8_ = (&uStack_158)[uVar14 * 4];
+              local_2658.m_tracking.m_allocCounter = (auStack_150 + uVar14 * 8)[0];
+              local_2658.m_tracking._4_4_ = (auStack_150 + uVar14 * 8)[1];
+              local_2658.m_tracking.m_name = (char *)(&uStack_148)[uVar14 * 4];
+              local_2658.m_tracking.m_location = *(char **)(auStack_140 + uVar14 * 8);
               R_DrawSpotShadowMapStatics
-                        (pGVar13,pGVar13->drawList + (int)GVar1,GVar1,
+                        (viewInfo_00,viewInfo_00->drawList + (int)drawListType,drawListType,
                          (R_RT_DepthHandle *)&local_2658,(R_RT_DepthHandle *)(auStack_25d8 + 0xb0),
-                         GVar21 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,(GfxDrawCallOutput *)local_2508,
-                         false);
+                         drawListType_00 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,
+                         (GfxDrawCallOutput *)local_2508,false);
               R_GPU_EndTimer();
               R_ProfEndDrawListImmediate();
             }
-            bVar14 = R_RunDrawListCommandBuffer(param_4,GVar21);
-            if (bVar14) {
-              R_InitDrawCallOutput(param_4,(GfxDrawCallOutput *)local_2508);
-              R_ProfBeginDrawListImmediate(GVar21);
-              R_GPU_BeginRunDrawListTimer(GVar21);
-              auStack_25d8._176_8_ = (&uStack_158)[uVar17 * 4];
-              auStack_25d8._184_8_ = *(undefined8 *)(auStack_150 + uVar17 * 8);
-              auStack_25d8._192_8_ = (&uStack_148)[uVar17 * 4];
-              auStack_25d8._200_8_ = *(undefined8 *)(auStack_140 + uVar17 * 8);
+            bVar11 = R_RunDrawListCommandBuffer(data,drawListType_00);
+            if (bVar11) {
+              R_InitDrawCallOutput(data,(GfxDrawCallOutput *)local_2508);
+              R_ProfBeginDrawListImmediate(drawListType_00);
+              R_GPU_BeginRunDrawListTimer(drawListType_00);
+              auStack_25d8._176_8_ = (&uStack_158)[uVar14 * 4];
+              auStack_25d8._184_8_ = *(undefined8 *)(auStack_150 + uVar14 * 8);
+              auStack_25d8._192_8_ = (&uStack_148)[uVar14 * 4];
+              auStack_25d8._200_8_ = *(undefined8 *)(auStack_140 + uVar14 * 8);
               R_DrawSpotShadowMapDynamics
-                        (pGVar13,pGVar13->drawList + (int)GVar21,GVar21,
+                        (viewInfo_00,viewInfo_00->drawList + (int)drawListType_00,drawListType_00,
                          (R_RT_DepthHandle *)(auStack_25d8 + 0xb0),
-                         GVar21 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,(GfxDrawCallOutput *)local_2508,
-                         false);
+                         drawListType_00 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,
+                         (GfxDrawCallOutput *)local_2508,false);
               R_GPU_EndTimer();
               R_ProfEndDrawListImmediate();
             }
-            R_ProfEndNamedEvent((CmdBufState *)pGVar2);
-            uVar20 = GVar21 - DRAWLIST_SPOTSHADOW_7_STATIC;
-            GVar21 = GVar21 + DRAWLIST_DEPTH_HACK_SSS;
-          } while (uVar20 < param_4->spotShadowUpdateCount);
+            R_ProfEndNamedEvent((CmdBufState *)state);
+            uVar16 = drawListType_00 - DRAWLIST_SPOTSHADOW_7_STATIC;
+            drawListType_00 = drawListType_00 + DRAWLIST_DEPTH_HACK_SSS;
+          } while (uVar16 < data->spotShadowUpdateCount);
         }
       }
       if (r_flushCommandListsAt_Flags != (dvar_t *)0x0) {
@@ -684,33 +684,33 @@ LAB_140aa7456:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x273,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
     }
-    pcVar24 = "(!this->m_tracking.m_allocCounter)";
-    pcVar18 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h";
-    iVar19 = 100;
+    expr = "(!this->m_tracking.m_allocCounter)";
+    pcVar15 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h";
+    line = 100;
   }
   else {
     R_RT_Handle::GetSurface(&local_2658);
-    if (uVar23 == 0) {
+    if (uVar18 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                          ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
     }
-    uVar22 = (ushort)*(undefined4 *)&param_3->spotshadowActiveCache;
-    if (uVar22 == 0) {
+    uVar17 = (ushort)*(undefined4 *)&viewInfo->spotshadowActiveCache;
+    if (uVar17 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                          ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
     }
-    if (((uVar22 ^ uVar23) & 0x7fff) == 0) goto LAB_140aa7456;
-    iVar19 = 0x60;
-    pcVar24 = 
+    if (((uVar17 ^ uVar18) & 0x7fff) == 0) goto LAB_140aa7456;
+    line = 0x60;
+    expr = 
     "(!cacheRt.IsValid() || cacheRt.GetSurfaceIndex() == R_GetSpotShadowCacheActive( viewInfo ).GetSurfaceIndex())"
     ;
-    pcVar18 = 
+    pcVar15 = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar18,iVar19,ASSERT_TYPE_ASSERT,pcVar24,"%s");
+  CoreAssert_Handler(pcVar15,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -739,28 +739,28 @@ LAB_140aa7456:
 
 void __cdecl
 RBT_SpotShadow_DrawStatics
-          (GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (GfxCmdBufContext *gfxContext,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   R_RT_DepthHandle *this;
-  GfxCmdBufState *pGVar1;
-  undefined4 uVar2;
-  char **ppcVar3;
-  GfxCmdBufSourceState *pGVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  R_RT_Surface *pRVar7;
-  R_RT_Handle *pRVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  ushort uVar11;
-  uint uVar12;
-  GfxDrawListType GVar13;
-  undefined4 uVar14;
-  int iVar15;
-  GfxCmdBufSourceState *pGVar16;
-  GfxCmdBufState *pGVar17;
+  GfxCmdBufState *state;
+  undefined4 uVar1;
+  char **ppcVar2;
+  GfxCmdBufSourceState *pGVar3;
+  undefined1 auVar4 [16];
+  bool bVar5;
+  R_RT_Surface *pRVar6;
+  R_RT_Handle *pRVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  ushort uVar10;
+  uint uVar11;
+  GfxDrawListType drawListType;
+  undefined4 uVar12;
+  int iVar13;
+  GfxCmdBufSourceState *pGVar14;
+  GfxCmdBufState *pGVar15;
   undefined1 auStackY_2718 [32];
   GfxCmdBufSourceState *local_26d8;
   GfxCmdBufState *pGStack_26d0;
@@ -800,19 +800,19 @@ RBT_SpotShadow_DrawStatics
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2718;
-  local_26d8 = (GfxCmdBufSourceState *)param_1;
-  local_2678 = param_3;
+  local_26d8 = (GfxCmdBufSourceState *)gfxContext;
+  local_2678 = viewInfo;
   if (r_flushCommandListsAt_Flags == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x273,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_flushCommandListsAt_Flags);
-  pRVar8 = param_2->attachments;
-  local_26c8._0_8_ = *(undefined8 *)pRVar8;
-  local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar8->m_tracking;
-  local_26c8.m_tracking.m_name = (pRVar8->m_tracking).m_name;
-  local_26c8.m_tracking.m_location = (pRVar8->m_tracking).m_location;
+  pRVar7 = taskInfo->attachments;
+  local_26c8._0_8_ = *(undefined8 *)pRVar7;
+  local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar7->m_tracking;
+  local_26c8.m_tracking.m_name = (pRVar7->m_tracking).m_name;
+  local_26c8.m_tracking.m_location = (pRVar7->m_tracking).m_location;
   local_2670 = local_26c8._0_8_;
   uStack_2668 = local_26c8.m_tracking._0_8_;
   pGStack_2660 = (GfxDescriptorSetBase *)local_26c8.m_tracking.m_name;
@@ -826,15 +826,15 @@ RBT_SpotShadow_DrawStatics
   }
   else {
     R_RT_Handle::GetSurface(&local_26c8);
-    pRVar7 = R_RT_Handle::GetSurface(&local_26c8);
-    if ((pRVar7->m_rtFlagsInternal >> 4 & 1) == 0) {
+    pRVar6 = R_RT_Handle::GetSurface(&local_26c8);
+    if ((pRVar6->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())","%s"
                         );
     }
   }
-  this = &(param_2->rtGroup).m_depthRt;
+  this = &(taskInfo->rtGroup).m_depthRt;
   local_2670 = local_26c8._0_8_;
   uStack_2668 = local_26c8.m_tracking._0_8_;
   pGStack_2660 = (GfxDescriptorSetBase *)local_26c8.m_tracking.m_name;
@@ -843,24 +843,24 @@ RBT_SpotShadow_DrawStatics
   local_2648.m_tracking._0_8_ = local_26c8.m_tracking._0_8_;
   local_2648.m_tracking.m_name = local_26c8.m_tracking.m_name;
   local_2648.m_tracking.m_location = local_26c8.m_tracking.m_location;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-  if (8 < (pRVar7->m_image).m_base.numElements) {
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+  if (8 < (pRVar6->m_image).m_base.numElements) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                        ,0xb3,ASSERT_TYPE_ASSERT,
                        "(taskInfo->rtGroup.m_depthRt.GetArraySize() <= R_SPOTSHADOW_UPDATE_PER_FRAME_LIMIT)"
                        ,"%s");
   }
-  uVar14 = (undefined4)local_2670;
+  uVar12 = (undefined4)local_2670;
   local_26a8 = (undefined4)local_2670;
   if ((ushort)local_2670 != 0) {
-    uVar11 = (ushort)*(undefined4 *)&param_3->spotshadowActiveCache;
-    if (uVar11 == 0) {
+    uVar10 = (ushort)*(undefined4 *)&viewInfo->spotshadowActiveCache;
+    if (uVar10 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                          ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
     }
-    if ((((ushort)local_2670 ^ uVar11) & 0x7fff) != 0) {
+    if ((((ushort)local_2670 ^ uVar10) & 0x7fff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                          ,0xb4,ASSERT_TYPE_ASSERT,
@@ -868,21 +868,21 @@ RBT_SpotShadow_DrawStatics
                          ,"%s");
     }
   }
-  uVar12 = param_4->spotShadowUpdateCount;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-  if (uVar12 < (pRVar7->m_image).m_base.numElements) {
+  uVar11 = data->spotShadowUpdateCount;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+  if (uVar11 < (pRVar6->m_image).m_base.numElements) {
     do {
       local_26c8.m_surfaceID = *(ushort *)&this->field_0x0;
       local_26c8._2_6_ = *(undefined6 *)&this->field_0x2;
-      local_26c8.m_tracking.m_allocCounter = *(uint *)&(param_2->rtGroup).m_depthRt.field_0x8;
-      local_26c8.m_tracking._4_4_ = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0xc;
-      local_26c8.m_tracking.m_name = *(char **)&(param_2->rtGroup).m_depthRt.field_0x10;
-      local_26c8.m_tracking.m_location = *(char **)&(param_2->rtGroup).m_depthRt.field_0x18;
-      pRVar8 = R_RT_GetViewInternal(&local_2560,&local_26c8,uVar12,-1);
-      local_26c8._0_8_ = *(undefined8 *)pRVar8;
-      local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar8->m_tracking;
-      local_26c8.m_tracking.m_name = (pRVar8->m_tracking).m_name;
-      local_26c8.m_tracking.m_location = (pRVar8->m_tracking).m_location;
+      local_26c8.m_tracking.m_allocCounter = *(uint *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+      local_26c8.m_tracking._4_4_ = *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0xc;
+      local_26c8.m_tracking.m_name = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+      local_26c8.m_tracking.m_location = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x18;
+      pRVar7 = R_RT_GetViewInternal(&local_2560,&local_26c8,uVar11,-1);
+      local_26c8._0_8_ = *(undefined8 *)pRVar7;
+      local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar7->m_tracking;
+      local_26c8.m_tracking.m_name = (pRVar7->m_tracking).m_name;
+      local_26c8.m_tracking.m_location = (pRVar7->m_tracking).m_location;
       local_2698._0_8_ = local_26c8._0_8_;
       local_2698.m_tracking._0_8_ = local_26c8.m_tracking._0_8_;
       local_2698.m_tracking.m_name = local_26c8.m_tracking.m_name;
@@ -896,8 +896,8 @@ RBT_SpotShadow_DrawStatics
       }
       else {
         R_RT_Handle::GetSurface(&local_26c8);
-        pRVar7 = R_RT_Handle::GetSurface(&local_26c8);
-        if ((pRVar7->m_rtFlagsInternal >> 4 & 1) == 0) {
+        pRVar6 = R_RT_Handle::GetSurface(&local_26c8);
+        if ((pRVar6->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                              ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())",
@@ -909,42 +909,42 @@ RBT_SpotShadow_DrawStatics
       local_2538.m_tracking.m_name = local_26c8.m_tracking.m_name;
       local_2538.m_tracking.m_location = local_26c8.m_tracking.m_location;
       R_RT_Handle::ClearAuxDirty(&local_2538);
-      uVar12 = uVar12 + 1;
-      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-      param_3 = local_2678;
-    } while (uVar12 < (pRVar7->m_image).m_base.numElements);
+      uVar11 = uVar11 + 1;
+      pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
+      viewInfo = local_2678;
+    } while (uVar11 < (pRVar6->m_image).m_base.numElements);
   }
-  pGVar4 = local_26d8;
-  uVar10 = 0;
-  uVar12 = 0;
-  if (param_4->spotShadowUpdateCount != 0) {
+  pGVar3 = local_26d8;
+  uVar9 = 0;
+  uVar11 = 0;
+  if (data->spotShadowUpdateCount != 0) {
     do {
       local_2538._0_8_ = *(undefined8 *)this;
-      local_2538.m_tracking._0_8_ = *(undefined8 *)&(param_2->rtGroup).m_depthRt.field_0x8;
-      local_2538.m_tracking.m_name = *(char **)&(param_2->rtGroup).m_depthRt.field_0x10;
-      local_2538.m_tracking.m_location = *(char **)&(param_2->rtGroup).m_depthRt.field_0x18;
-      iVar15 = (int)uVar10;
-      pRVar8 = R_RT_GetViewInternal(&local_2560,&local_2538,iVar15,-1);
-      uVar14._0_2_ = pRVar8->m_surfaceID;
-      uVar14._2_2_ = *(undefined2 *)&pRVar8->field_0x2;
-      uVar2 = *(undefined4 *)&pRVar8->field_0x4;
-      local_2698._0_8_ = *(undefined8 *)pRVar8;
-      local_26c8._0_8_ = *(undefined8 *)pRVar8;
-      local_2698.m_tracking.m_allocCounter = (pRVar8->m_tracking).m_allocCounter;
-      local_2698.m_tracking._4_4_ = *(undefined4 *)&(pRVar8->m_tracking).field_0x4;
-      local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar8->m_tracking;
-      ppcVar3 = &(pRVar8->m_tracking).m_name;
-      local_2698.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar3;
+      local_2538.m_tracking._0_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+      local_2538.m_tracking.m_name = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+      local_2538.m_tracking.m_location = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x18;
+      iVar13 = (int)uVar9;
+      pRVar7 = R_RT_GetViewInternal(&local_2560,&local_2538,iVar13,-1);
+      uVar12._0_2_ = pRVar7->m_surfaceID;
+      uVar12._2_2_ = *(undefined2 *)&pRVar7->field_0x2;
+      uVar1 = *(undefined4 *)&pRVar7->field_0x4;
+      local_2698._0_8_ = *(undefined8 *)pRVar7;
+      local_26c8._0_8_ = *(undefined8 *)pRVar7;
+      local_2698.m_tracking.m_allocCounter = (pRVar7->m_tracking).m_allocCounter;
+      local_2698.m_tracking._4_4_ = *(undefined4 *)&(pRVar7->m_tracking).field_0x4;
+      local_26c8.m_tracking._0_8_ = *(undefined8 *)&pRVar7->m_tracking;
+      ppcVar2 = &(pRVar7->m_tracking).m_name;
+      local_2698.m_tracking.m_name._0_4_ = *(undefined4 *)ppcVar2;
       local_2698.m_tracking.m_name._4_4_ =
-           *(undefined4 *)((longlong)&(pRVar8->m_tracking).m_name + 4);
-      local_26c8.m_tracking.m_name = *ppcVar3;
-      ppcVar3 = &(pRVar8->m_tracking).m_location;
-      local_2698.m_tracking.m_location._0_4_ = *(undefined4 *)ppcVar3;
+           *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_name + 4);
+      local_26c8.m_tracking.m_name = *ppcVar2;
+      ppcVar2 = &(pRVar7->m_tracking).m_location;
+      local_2698.m_tracking.m_location._0_4_ = *(undefined4 *)ppcVar2;
       local_2698.m_tracking.m_location._4_4_ =
-           *(undefined4 *)((longlong)&(pRVar8->m_tracking).m_location + 4);
-      local_26c8.m_tracking.m_location = *ppcVar3;
-      if ((ushort)uVar14 == 0) {
-        uVar11 = 0;
+           *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_location + 4);
+      local_26c8.m_tracking.m_location = *ppcVar2;
+      if ((ushort)uVar12 == 0) {
+        uVar10 = 0;
         if (local_2698.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -953,16 +953,16 @@ RBT_SpotShadow_DrawStatics
       }
       else {
         R_RT_Handle::GetSurface(&local_2698);
-        pRVar7 = R_RT_Handle::GetSurface(&local_2698);
-        if ((pRVar7->m_rtFlagsInternal >> 4 & 1) == 0) {
+        pRVar6 = R_RT_Handle::GetSurface(&local_2698);
+        if ((pRVar6->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                              ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())",
                              "%s");
         }
-        uVar14 = local_2698._0_4_;
-        uVar2 = local_2698._4_4_;
-        uVar11 = local_2698.m_surfaceID;
+        uVar12 = local_2698._0_4_;
+        uVar1 = local_2698._4_4_;
+        uVar10 = local_2698.m_surfaceID;
         local_26c8.m_surfaceID = local_2698.m_surfaceID;
         local_26c8._2_6_ = local_2698._2_6_;
         local_26c8.m_tracking._4_4_ = local_2698.m_tracking._4_4_;
@@ -974,19 +974,19 @@ RBT_SpotShadow_DrawStatics
              (char *)CONCAT44(local_2698.m_tracking.m_location._4_4_,
                               local_2698.m_tracking.m_location._0_4_);
       }
-      lVar9 = uVar10 * 0x20;
-      local_2698._4_4_ = uVar2;
-      local_2698.m_surfaceID = (ushort)uVar14;
-      local_2698._2_2_ = SUB42(uVar14,2);
-      *(undefined4 *)(&uStack_168 + uVar10 * 4) = uVar14;
-      *(undefined4 *)((longlong)&uStack_168 + lVar9 + 4) = uVar2;
-      *(uint *)(&uStack_160 + uVar10 * 4) = local_2698.m_tracking.m_allocCounter;
-      *(undefined4 *)((longlong)&uStack_160 + lVar9 + 4) = local_2698.m_tracking._4_4_;
-      *(undefined4 *)(&uStack_158 + uVar10 * 4) = local_2698.m_tracking.m_name._0_4_;
-      *(undefined4 *)((longlong)&uStack_158 + lVar9 + 4) = local_2698.m_tracking.m_name._4_4_;
-      *(undefined4 *)(&uStack_150 + uVar10 * 4) = local_2698.m_tracking.m_location._0_4_;
-      *(undefined4 *)((longlong)&uStack_150 + lVar9 + 4) = local_2698.m_tracking.m_location._4_4_;
-      if (uVar11 == 0) {
+      lVar8 = uVar9 * 0x20;
+      local_2698._4_4_ = uVar1;
+      local_2698.m_surfaceID = (ushort)uVar12;
+      local_2698._2_2_ = SUB42(uVar12,2);
+      *(undefined4 *)(&uStack_168 + uVar9 * 4) = uVar12;
+      *(undefined4 *)((longlong)&uStack_168 + lVar8 + 4) = uVar1;
+      *(uint *)(&uStack_160 + uVar9 * 4) = local_2698.m_tracking.m_allocCounter;
+      *(undefined4 *)((longlong)&uStack_160 + lVar8 + 4) = local_2698.m_tracking._4_4_;
+      *(undefined4 *)(&uStack_158 + uVar9 * 4) = local_2698.m_tracking.m_name._0_4_;
+      *(undefined4 *)((longlong)&uStack_158 + lVar8 + 4) = local_2698.m_tracking.m_name._4_4_;
+      *(undefined4 *)(&uStack_150 + uVar9 * 4) = local_2698.m_tracking.m_location._0_4_;
+      *(undefined4 *)((longlong)&uStack_150 + lVar8 + 4) = local_2698.m_tracking.m_location._4_4_;
+      if (uVar10 == 0) {
         if (local_2698.m_tracking.m_allocCounter == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ca,
@@ -997,7 +997,7 @@ RBT_SpotShadow_DrawStatics
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
       }
       R_RT_Handle::GetSurface(&local_2698);
-      auVar5 = local_2570;
+      auVar4 = local_2570;
       local_2628 = 0;
       auStack_2610._112_8_ = local_2698._0_8_;
       auStack_2610._120_8_ = local_2698.m_tracking._0_8_;
@@ -1029,18 +1029,18 @@ RBT_SpotShadow_DrawStatics
       pGStack_2460 = (GfxDescriptorSetBase *)local_2570._0_8_;
       local_2458[0].startSlot = local_2570._8_4_;
       local_2458[0].numSlots = local_2570._12_4_;
-      local_2570 = auVar5;
-      R_ClearRtGroup(*(GfxCmdBufState **)((longlong)&(pGVar4->matrices).matrix[0].m + 8),
+      local_2570 = auVar4;
+      R_ClearRtGroup(*(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8),
                      (R_RT_Group *)local_2518,'\x10','\0',
-                     (iVar15 != param_4->spotShadowUpdateCount - 1) + PIPE_FLUSH_FULL);
-      uVar12 = param_4->spotShadowUpdateCount;
-      uVar10 = (ulonglong)(iVar15 + 1U);
-      param_3 = local_2678;
-      uVar14 = local_26a8;
-    } while (iVar15 + 1U < uVar12);
+                     (iVar13 != data->spotShadowUpdateCount - 1) + PIPE_FLUSH_FULL);
+      uVar11 = data->spotShadowUpdateCount;
+      uVar9 = (ulonglong)(iVar13 + 1U);
+      viewInfo = local_2678;
+      uVar12 = local_26a8;
+    } while (iVar13 + 1U < uVar11);
   }
-  pGVar4 = local_26d8;
-  if ((param_3->taskGraphViewInfo).frameCount == 0) {
+  pGVar3 = local_26d8;
+  if ((viewInfo->taskGraphViewInfo).frameCount == 0) {
     local_2538._0_8_ = local_2670;
     local_2538.m_tracking._0_8_ = uStack_2668;
     local_2538.m_tracking.m_name = (char *)pGStack_2660;
@@ -1051,14 +1051,14 @@ RBT_SpotShadow_DrawStatics
                R_SPOTSHADOW_ACTIVECACHE_STATE,D3D12_RESOURCE_STATE_DEPTH_WRITE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_FlushResourceTransitions
-              ((CmdBufState *)*(GfxCmdBufState **)((longlong)&(pGVar4->matrices).matrix[0].m + 8));
-    pGVar16 = *(GfxCmdBufSourceState **)&(pGVar4->matrices).matrix[0].m;
-    pGVar17 = *(GfxCmdBufState **)((longlong)&(pGVar4->matrices).matrix[0].m + 8);
+              ((CmdBufState *)*(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8));
+    pGVar14 = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
+    pGVar15 = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
     local_26c8._0_8_ = local_2670;
     local_26c8.m_tracking._0_8_ = uStack_2668;
     local_26c8.m_tracking.m_name = (char *)pGStack_2660;
     local_26c8.m_tracking.m_location = pcStack_2658;
-    if ((short)uVar14 == 0) {
+    if ((short)uVar12 == 0) {
       if ((int)uStack_2668 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ca,
@@ -1098,47 +1098,47 @@ RBT_SpotShadow_DrawStatics
     pGStack_2460 = (GfxDescriptorSetBase *)local_2570._0_8_;
     local_2458[0].startSlot = local_2570._8_4_;
     local_2458[0].numSlots = local_2570._12_4_;
-    local_26d8 = pGVar16;
-    pGStack_26d0 = pGVar17;
+    local_26d8 = pGVar14;
+    pGStack_26d0 = pGVar15;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)&local_26d8,(R_RT_Group *)local_2518,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp(202)"
               );
-    pRVar7 = R_RT_Handle::GetSurface(&local_2648);
+    pRVar6 = R_RT_Handle::GetSurface(&local_2648);
     local_26d8 = (GfxCmdBufSourceState *)0x0;
-    uVar11 = (pRVar7->m_image).m_base.height;
-    pRVar7 = R_RT_Handle::GetSurface(&local_2648);
+    uVar10 = (pRVar6->m_image).m_base.height;
+    pRVar6 = R_RT_Handle::GetSurface(&local_2648);
     pGStack_26d0 = (GfxCmdBufState *)
-                   (ulonglong)CONCAT24(uVar11,(uint)(pRVar7->m_image).m_base.width);
-    pGVar16 = local_26d8;
-    pGVar17 = pGStack_26d0;
-    pRVar7 = R_RT_Handle::GetSurface(&local_2648);
-    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 4) & 1) != 0) {
+                   (ulonglong)CONCAT24(uVar10,(uint)(pRVar6->m_image).m_base.width);
+    pGVar14 = local_26d8;
+    pGVar15 = pGStack_26d0;
+    pRVar6 = R_RT_Handle::GetSurface(&local_2648);
+    if ((~(byte)(pRVar6->m_rtFlagsInternal >> 4) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",400,
                          ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Depth)"
                          ,"%s");
     }
-    pGVar1 = *(GfxCmdBufState **)((longlong)&(pGVar4->matrices).matrix[0].m + 8);
+    state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
     local_2538._0_8_ = local_2670;
     local_2538.m_tracking._0_8_ = uStack_2668;
     local_2538.m_tracking.m_name = (char *)pGStack_2660;
     local_2538.m_tracking.m_location = pcStack_2658;
-    local_26d8 = pGVar16;
-    pGStack_26d0 = pGVar17;
+    local_26d8 = pGVar14;
+    pGStack_26d0 = pGVar15;
     R_HW_ClearDepthViewport
-              (*(GfxDevice **)&pGVar1->field_0x550,*(GfxDescriptorState **)&pGVar1->field_0x9b0,
-               (R_RT_DepthHandle *)&local_2538,(pRVar7->field19_0x438).m_depth.m_clearDepth,
+              (*(GfxDevice **)&state->field_0x550,*(GfxDescriptorState **)&state->field_0x9b0,
+               (R_RT_DepthHandle *)&local_2538,(pRVar6->field19_0x438).m_depth.m_clearDepth,
                (GfxViewport *)&local_26d8);
     local_2538._0_8_ = local_2670;
     local_2538.m_tracking._0_8_ = uStack_2668;
     local_2538.m_tracking.m_name = (char *)pGStack_2660;
     local_2538.m_tracking.m_location = pcStack_2658;
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar1,&local_2538,D3D12_RESOURCE_STATE_DEPTH_WRITE,
+              ((CmdBufState *)state,&local_2538,D3D12_RESOURCE_STATE_DEPTH_WRITE,
                R_SPOTSHADOW_ACTIVECACHE_STATE | D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pGVar1);
+    R_FlushResourceTransitions((CmdBufState *)state);
     stack0xffffffffffffda70 = (undefined1  [16])0x0;
     local_2570 = (undefined1  [16])0x0;
     local_2628 = 0;
@@ -1170,43 +1170,44 @@ RBT_SpotShadow_DrawStatics
     lStack_2468 = (ulonglong)uStack_2574 << 0x20;
     local_2478 = (char *)0x0;
     pGStack_2460 = (GfxDescriptorSetBase *)0x0;
-    local_26d8 = *(GfxCmdBufSourceState **)&(pGVar4->matrices).matrix[0].m;
-    pGStack_26d0 = *(GfxCmdBufState **)((longlong)&(pGVar4->matrices).matrix[0].m + 8);
+    local_26d8 = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
+    pGStack_26d0 = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
     local_2458[0].startSlot = 0;
     local_2458[0].numSlots = 0;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)&local_26d8,(R_RT_Group *)local_2518,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp(210)"
               );
-    uVar12 = param_4->spotShadowUpdateCount;
+    uVar11 = data->spotShadowUpdateCount;
   }
-  if (uVar12 != 0) {
-    GVar13 = DRAWLIST_SPOTSHADOW_0_STATIC;
+  if (uVar11 != 0) {
+    drawListType = DRAWLIST_SPOTSHADOW_0_STATIC;
     do {
-      bVar6 = R_RunDrawListCommandBuffer(param_4,GVar13);
-      if (bVar6) {
-        R_InitDrawCallOutput(param_4,(GfxDrawCallOutput *)local_2518);
-        R_ProfBeginDrawListImmediate(GVar13);
-        R_GPU_BeginRunDrawListTimer(GVar13);
+      bVar5 = R_RunDrawListCommandBuffer(data,drawListType);
+      if (bVar5) {
+        R_InitDrawCallOutput(data,(GfxDrawCallOutput *)local_2518);
+        R_ProfBeginDrawListImmediate(drawListType);
+        R_GPU_BeginRunDrawListTimer(drawListType);
         local_2538._0_8_ = local_2670;
         local_2538.m_tracking._0_8_ = uStack_2668;
         local_2538.m_tracking.m_name = (char *)pGStack_2660;
         local_2538.m_tracking.m_location = pcStack_2658;
-        uVar10 = (ulonglong)(GVar13 - DRAWLIST_SPOTSHADOW_0_STATIC);
-        local_2648._0_8_ = (&uStack_168)[uVar10 * 4];
-        local_2648.m_tracking._0_8_ = (&uStack_160)[uVar10 * 4];
-        local_2648.m_tracking.m_name = (char *)(&uStack_158)[uVar10 * 4];
-        local_2648.m_tracking.m_location = (char *)(&uStack_150)[uVar10 * 4];
+        uVar9 = (ulonglong)(drawListType - DRAWLIST_SPOTSHADOW_0_STATIC);
+        local_2648._0_8_ = (&uStack_168)[uVar9 * 4];
+        local_2648.m_tracking._0_8_ = (&uStack_160)[uVar9 * 4];
+        local_2648.m_tracking.m_name = (char *)(&uStack_158)[uVar9 * 4];
+        local_2648.m_tracking.m_location = (char *)(&uStack_150)[uVar9 * 4];
         R_DrawSpotShadowMapStatics
-                  (param_3,param_3->drawList + (int)GVar13,GVar13,(R_RT_DepthHandle *)&local_2648,
-                   (R_RT_DepthHandle *)&local_2538,GVar13 - DRAWLIST_SPOTSHADOW_0_STATIC,
-                   (GfxDrawCallOutput *)local_2518,param_3->spotshadowHTileMask);
+                  (viewInfo,viewInfo->drawList + (int)drawListType,drawListType,
+                   (R_RT_DepthHandle *)&local_2648,(R_RT_DepthHandle *)&local_2538,
+                   drawListType - DRAWLIST_SPOTSHADOW_0_STATIC,(GfxDrawCallOutput *)local_2518,
+                   viewInfo->spotshadowHTileMask);
         R_GPU_EndTimer();
         R_ProfEndDrawListImmediate();
       }
-      uVar12 = GVar13 - DRAWLIST_SUNSHADOW_VIEWMODEL;
-      GVar13 = GVar13 + DRAWLIST_DEPTH_HACK_SSS;
-    } while (uVar12 < param_4->spotShadowUpdateCount);
+      uVar11 = drawListType - DRAWLIST_SUNSHADOW_VIEWMODEL;
+      drawListType = drawListType + DRAWLIST_DEPTH_HACK_SSS;
+    } while (uVar11 < data->spotShadowUpdateCount);
   }
   return;
 }
@@ -1244,21 +1245,21 @@ RBT_SpotShadow_DrawStatics
 
 void __cdecl
 RBT_SpotShadow_CopyHTile
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
-  GfxSpotShadowUpdate *pGVar1;
-  R_RT_Handle *pRVar2;
-  ushort uVar3;
-  bool bVar4;
-  SpotComputerShaderIndex SVar5;
-  uint uVar6;
-  R_RT_Surface *pRVar7;
-  uint uVar8;
+  GfxSpotShadowUpdate *update;
+  R_RT_Handle *pRVar1;
+  ushort uVar2;
+  bool bVar3;
+  SpotComputerShaderIndex SVar4;
+  uint uVar5;
+  R_RT_Surface *pRVar6;
+  uint uVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  uint uVar11;
+  uint uVar10;
   undefined1 auStackY_128 [32];
   GfxShaderBufferRWView *local_e8;
   R_RT_Tracking_HandleInfo RStack_e0;
@@ -1269,18 +1270,18 @@ RBT_SpotShadow_CopyHTile
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
-  pRVar2 = param_2->attachments;
-  local_c8.m_surfaceID = pRVar2->m_surfaceID;
-  local_c8._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
-  local_c8._4_4_ = *(undefined4 *)&pRVar2->field_0x4;
-  local_88._0_8_ = *(undefined8 *)pRVar2;
-  local_c8.m_tracking.m_allocCounter = (pRVar2->m_tracking).m_allocCounter;
-  local_c8.m_tracking._4_4_ = *(undefined4 *)&(pRVar2->m_tracking).field_0x4;
-  local_c8.m_tracking.m_name._0_4_ = *(undefined4 *)&(pRVar2->m_tracking).m_name;
-  local_c8.m_tracking.m_name._4_4_ = *(undefined4 *)((longlong)&(pRVar2->m_tracking).m_name + 4);
-  local_c8.m_tracking.m_location._0_4_ = *(undefined4 *)&(pRVar2->m_tracking).m_location;
+  pRVar1 = taskInfo->attachments;
+  local_c8.m_surfaceID = pRVar1->m_surfaceID;
+  local_c8._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
+  local_c8._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
+  local_88._0_8_ = *(undefined8 *)pRVar1;
+  local_c8.m_tracking.m_allocCounter = (pRVar1->m_tracking).m_allocCounter;
+  local_c8.m_tracking._4_4_ = *(undefined4 *)&(pRVar1->m_tracking).field_0x4;
+  local_c8.m_tracking.m_name._0_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_name;
+  local_c8.m_tracking.m_name._4_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
+  local_c8.m_tracking.m_location._0_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_c8.m_tracking.m_location._4_4_ =
-       *(undefined4 *)((longlong)&(pRVar2->m_tracking).m_location + 4);
+       *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_88.m_tracking.m_allocCounter = local_c8.m_tracking.m_allocCounter;
   local_88.m_tracking._4_4_ = local_c8.m_tracking._4_4_;
   local_88.m_tracking.m_name._0_4_ = local_c8.m_tracking.m_name._0_4_;
@@ -1296,8 +1297,8 @@ RBT_SpotShadow_CopyHTile
   }
   else {
     R_RT_Handle::GetSurface(&local_c8);
-    pRVar7 = R_RT_Handle::GetSurface(&local_c8);
-    if ((pRVar7->m_rtFlagsInternal >> 4 & 1) == 0) {
+    pRVar6 = R_RT_Handle::GetSurface(&local_c8);
+    if ((pRVar6->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())","%s"
@@ -1307,15 +1308,15 @@ RBT_SpotShadow_CopyHTile
     local_88.m_surfaceID = local_c8.m_surfaceID;
     local_88._2_2_ = local_c8._2_2_;
   }
-  pRVar2 = param_2->attachments;
-  local_e8._0_4_ = *(uint *)(pRVar2 + 1);
-  local_e8._4_4_ = *(undefined4 *)&pRVar2[1].field_0x4;
-  RStack_e0.m_allocCounter = pRVar2[1].m_tracking.m_allocCounter;
-  RStack_e0._4_4_ = *(undefined4 *)&pRVar2[1].m_tracking.field_0x4;
-  RStack_e0.m_name._0_4_ = *(undefined4 *)&pRVar2[1].m_tracking.m_name;
-  RStack_e0.m_name._4_4_ = *(undefined4 *)((longlong)&pRVar2[1].m_tracking.m_name + 4);
-  RStack_e0.m_location._0_4_ = *(undefined4 *)&pRVar2[1].m_tracking.m_location;
-  RStack_e0.m_location._4_4_ = *(undefined4 *)((longlong)&pRVar2[1].m_tracking.m_location + 4);
+  pRVar1 = taskInfo->attachments;
+  local_e8._0_4_ = *(uint *)(pRVar1 + 1);
+  local_e8._4_4_ = *(undefined4 *)&pRVar1[1].field_0x4;
+  RStack_e0.m_allocCounter = pRVar1[1].m_tracking.m_allocCounter;
+  RStack_e0._4_4_ = *(undefined4 *)&pRVar1[1].m_tracking.field_0x4;
+  RStack_e0.m_name._0_4_ = *(undefined4 *)&pRVar1[1].m_tracking.m_name;
+  RStack_e0.m_name._4_4_ = *(undefined4 *)((longlong)&pRVar1[1].m_tracking.m_name + 4);
+  RStack_e0.m_location._0_4_ = *(undefined4 *)&pRVar1[1].m_tracking.m_location;
+  RStack_e0.m_location._4_4_ = *(undefined4 *)((longlong)&pRVar1[1].m_tracking.m_location + 4);
   local_a8._0_4_ = local_c8._0_4_;
   local_c8._0_4_ = (uint)local_e8;
   local_a8._4_4_ = local_c8._4_4_;
@@ -1353,8 +1354,8 @@ RBT_SpotShadow_CopyHTile
     local_c8.m_tracking.m_location._0_4_ = RStack_e0.m_location._0_4_;
     local_c8.m_tracking.m_location._4_4_ = RStack_e0.m_location._4_4_;
     R_RT_Handle::GetSurface((R_RT_Handle *)&local_e8);
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e8);
-    if ((pRVar7->m_rtFlagsInternal >> 4 & 1) == 0) {
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e8);
+    if ((pRVar6->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())","%s"
@@ -1369,16 +1370,16 @@ RBT_SpotShadow_CopyHTile
   local_c8.m_tracking.m_name._4_4_ = RStack_e0.m_name._4_4_;
   local_c8.m_tracking.m_location._0_4_ = RStack_e0.m_location._0_4_;
   local_c8.m_tracking.m_location._4_4_ = RStack_e0.m_location._4_4_;
-  pRVar7 = R_RT_Handle::GetSurface(&local_a8);
-  uVar11 = (uint)((pRVar7->m_image).m_base.width >> 3);
-  pRVar7 = R_RT_Handle::GetSurface(&local_a8);
-  iVar10 = ((pRVar7->m_image).m_base.height >> 3) * uVar11 * 4;
-  pRVar7 = R_RT_Handle::GetSurface(&local_a8);
-  if ((((pRVar7->m_image).m_base.width & 7) == 0) &&
-     (pRVar7 = R_RT_Handle::GetSurface(&local_a8), ((pRVar7->m_image).m_base.height & 7) == 0)) {
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e8);
-    if (((pRVar7->m_image).m_base.format != GFX_PF_D16) ||
-       (pRVar7 = R_RT_Handle::GetSurface(&local_a8), (pRVar7->m_image).m_base.format != GFX_PF_D16))
+  pRVar6 = R_RT_Handle::GetSurface(&local_a8);
+  uVar10 = (uint)((pRVar6->m_image).m_base.width >> 3);
+  pRVar6 = R_RT_Handle::GetSurface(&local_a8);
+  iVar9 = ((pRVar6->m_image).m_base.height >> 3) * uVar10 * 4;
+  pRVar6 = R_RT_Handle::GetSurface(&local_a8);
+  if ((((pRVar6->m_image).m_base.width & 7) == 0) &&
+     (pRVar6 = R_RT_Handle::GetSurface(&local_a8), ((pRVar6->m_image).m_base.height & 7) == 0)) {
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e8);
+    if (((pRVar6->m_image).m_base.format != GFX_PF_D16) ||
+       (pRVar6 = R_RT_Handle::GetSurface(&local_a8), (pRVar6->m_image).m_base.format != GFX_PF_D16))
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
@@ -1394,7 +1395,7 @@ RBT_SpotShadow_CopyHTile
          (char *)CONCAT44(local_88.m_tracking.m_location._4_4_,local_88.m_tracking.m_location._0_4_)
     ;
     local_e8 = (GfxShaderBufferRWView *)local_88._0_8_;
-    SVar5 = R_SpotShadow_GetComputeShaderIndex((R_RT_DepthHandle *)&local_e8);
+    SVar4 = R_SpotShadow_GetComputeShaderIndex((R_RT_DepthHandle *)&local_e8);
     RStack_e0._4_4_ = local_88.m_tracking._4_4_;
     RStack_e0.m_allocCounter = local_88.m_tracking.m_allocCounter;
     RStack_e0.m_name =
@@ -1416,38 +1417,39 @@ RBT_SpotShadow_CopyHTile
     ;
     R_RT_GetHtileView((GfxShaderBufferView *)local_68,(R_RT_DepthHandle *)&local_e8);
     local_88._0_8_ = local_68 + 0x10;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_88,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters
+              (computeState,0,1,(GfxShaderBufferRWView **)&local_88,(uint *)0x0);
     local_88._0_8_ = local_68;
-    R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&local_88);
-    R_SetComputeShader(param_1,rgp.spotCopyHTileClearZPlanes[SVar5]);
-    uVar8 = 0;
-    if (param_4->spotShadowUpdateCount != 0) {
-      iVar9 = 0;
+    R_SetComputeViews(computeState,4,1,(GfxShaderBufferView **)&local_88);
+    R_SetComputeShader(computeState,rgp.spotCopyHTileClearZPlanes[SVar4]);
+    uVar7 = 0;
+    if (data->spotShadowUpdateCount != 0) {
+      iVar8 = 0;
       do {
-        pGVar1 = param_4->spotShadowUpdates + uVar8;
-        bVar4 = R_SpotShadow_ShouldUseHTileMask(pGVar1);
-        if ((bVar4) && (pGVar1->activeStatus != 0)) {
-          local_88._4_4_ = iVar9;
-          uVar6 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(pGVar1->active);
-          local_88._0_4_ = (uVar6 + 1) * iVar10;
-          local_88.m_tracking.m_allocCounter = uVar11;
-          R_UploadAndSetComputeConstants(param_1,0,&local_88,0x10,(void *)0x0);
-          pRVar7 = R_RT_Handle::GetSurface(&local_a8);
-          uVar3 = (pRVar7->m_image).m_base.height >> 3;
-          pRVar7 = R_RT_Handle::GetSurface(&local_a8);
-          uVar6 = (uint)((pRVar7->m_image).m_base.width >> 3);
-          if ((uVar6 == 0) || (uVar3 == 0)) {
+        update = data->spotShadowUpdates + uVar7;
+        bVar3 = R_SpotShadow_ShouldUseHTileMask(update);
+        if ((bVar3) && (update->activeStatus != 0)) {
+          local_88._4_4_ = iVar8;
+          uVar5 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(update->active);
+          local_88._0_4_ = (uVar5 + 1) * iVar9;
+          local_88.m_tracking.m_allocCounter = uVar10;
+          R_UploadAndSetComputeConstants(computeState,0,&local_88,0x10,(void *)0x0);
+          pRVar6 = R_RT_Handle::GetSurface(&local_a8);
+          uVar2 = (pRVar6->m_image).m_base.height >> 3;
+          pRVar6 = R_RT_Handle::GetSurface(&local_a8);
+          uVar5 = (uint)((pRVar6->m_image).m_base.width >> 3);
+          if ((uVar5 == 0) || (uVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0x22e,
                                ASSERT_TYPE_ASSERT,
                                "(xThreads > 0 && yThreads > 0 && zThreads > 0 && xGroupSize > 0 && yGroupSize > 0 && zGroupSize > 0)"
                                ,"%s\n\tCompute thread count or group size is 0.");
           }
-          R_Dispatch(param_1,uVar6 + 7 >> 3,uVar3 + 7 >> 3,1);
+          R_Dispatch(computeState,uVar5 + 7 >> 3,uVar2 + 7 >> 3,1);
         }
-        uVar8 = uVar8 + 1;
-        iVar9 = iVar9 + iVar10;
-      } while (uVar8 < param_4->spotShadowUpdateCount);
+        uVar7 = uVar7 + 1;
+        iVar8 = iVar8 + iVar9;
+      } while (uVar7 < data->spotShadowUpdateCount);
     }
     return;
   }
@@ -1482,15 +1484,15 @@ RBT_SpotShadow_CopyHTile
 
 void __cdecl
 RBT_SpotShadow_DrawDynamics
-          (GfxCmdBufContext *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (GfxCmdBufContext *gfxContext,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   uint uVar1;
   bool bVar2;
   R_RT_Handle *pRVar3;
   R_RT_Surface *pRVar4;
-  GfxDrawListType GVar5;
+  GfxDrawListType drawListType;
   undefined1 auStackY_2498 [32];
   R_RT_Handle local_2458;
   R_RT_Handle local_2438;
@@ -1499,22 +1501,23 @@ RBT_SpotShadow_DrawDynamics
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2498;
-  if (param_4->spotShadowUpdateCount != 0) {
-    GVar5 = DRAWLIST_SPOTSHADOW_0_DYNAMIC;
+  if (data->spotShadowUpdateCount != 0) {
+    drawListType = DRAWLIST_SPOTSHADOW_0_DYNAMIC;
     do {
-      bVar2 = R_RunDrawListCommandBuffer(param_4,GVar5);
+      bVar2 = R_RunDrawListCommandBuffer(data,drawListType);
       if (bVar2) {
-        R_InitDrawCallOutput(param_4,&local_23f8);
-        R_ProfBeginDrawListImmediate(GVar5);
-        R_GPU_BeginRunDrawListTimer(GVar5);
-        local_2458.m_surfaceID = *(ushort *)&(param_2->rtGroup).m_depthRt.field_0x0;
-        local_2458._2_6_ = *(undefined6 *)&(param_2->rtGroup).m_depthRt.field_0x2;
-        local_2458.m_tracking.m_allocCounter = *(uint *)&(param_2->rtGroup).m_depthRt.field_0x8;
-        local_2458.m_tracking._4_4_ = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0xc;
-        local_2458.m_tracking.m_name = *(char **)&(param_2->rtGroup).m_depthRt.field_0x10;
-        local_2458.m_tracking.m_location = *(char **)&(param_2->rtGroup).m_depthRt.field_0x18;
+        R_InitDrawCallOutput(data,&local_23f8);
+        R_ProfBeginDrawListImmediate(drawListType);
+        R_GPU_BeginRunDrawListTimer(drawListType);
+        local_2458.m_surfaceID = *(ushort *)&(taskInfo->rtGroup).m_depthRt.field_0x0;
+        local_2458._2_6_ = *(undefined6 *)&(taskInfo->rtGroup).m_depthRt.field_0x2;
+        local_2458.m_tracking.m_allocCounter = *(uint *)&(taskInfo->rtGroup).m_depthRt.field_0x8;
+        local_2458.m_tracking._4_4_ = *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0xc;
+        local_2458.m_tracking.m_name = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x10;
+        local_2458.m_tracking.m_location = *(char **)&(taskInfo->rtGroup).m_depthRt.field_0x18;
         pRVar3 = R_RT_GetViewInternal
-                           (&local_2418,&local_2458,GVar5 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,-1);
+                           (&local_2418,&local_2458,drawListType - DRAWLIST_SPOTSHADOW_0_DYNAMIC,-1)
+        ;
         local_2458._0_8_ = *(undefined8 *)pRVar3;
         local_2458.m_tracking.m_allocCounter = (pRVar3->m_tracking).m_allocCounter;
         local_2458.m_tracking._4_4_ = *(undefined4 *)&(pRVar3->m_tracking).field_0x4;
@@ -1546,14 +1549,15 @@ RBT_SpotShadow_DrawDynamics
         local_2458.m_tracking.m_name = local_2438.m_tracking.m_name;
         local_2458.m_tracking.m_location = local_2438.m_tracking.m_location;
         R_DrawSpotShadowMapDynamics
-                  (param_3,param_3->drawList + (int)GVar5,GVar5,(R_RT_DepthHandle *)&local_2458,
-                   GVar5 - DRAWLIST_SPOTSHADOW_0_DYNAMIC,&local_23f8,true);
+                  (viewInfo,viewInfo->drawList + (int)drawListType,drawListType,
+                   (R_RT_DepthHandle *)&local_2458,drawListType - DRAWLIST_SPOTSHADOW_0_DYNAMIC,
+                   &local_23f8,true);
         R_GPU_EndTimer();
         R_ProfEndDrawListImmediate();
       }
-      uVar1 = GVar5 - DRAWLIST_SPOTSHADOW_7_STATIC;
-      GVar5 = GVar5 + DRAWLIST_DEPTH_HACK_SSS;
-    } while (uVar1 < param_4->spotShadowUpdateCount);
+      uVar1 = drawListType - DRAWLIST_SPOTSHADOW_7_STATIC;
+      drawListType = drawListType + DRAWLIST_DEPTH_HACK_SSS;
+    } while (uVar1 < data->spotShadowUpdateCount);
   }
   if (r_flushCommandListsAt_Flags != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(r_flushCommandListsAt_Flags);
@@ -1584,8 +1588,8 @@ RBT_SpotShadow_DrawDynamics
 
 void __cdecl
 RBT_SpotShadow_ClearHTileMaskCounters
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   R_RT_Handle *pRVar1;
@@ -1593,7 +1597,7 @@ RBT_SpotShadow_ClearHTileMaskCounters
   R_RT_Handle local_48;
   R_RT_Handle local_28;
   
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   local_48.m_surfaceID = pRVar1->m_surfaceID;
   local_48._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
   local_48._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
@@ -1639,7 +1643,7 @@ RBT_SpotShadow_ClearHTileMaskCounters
   local_28.m_tracking.m_location._4_4_ = local_48.m_tracking.m_location._4_4_;
   pRVar2 = R_RT_Handle::GetSurface(&local_28);
   if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) == 0) {
-    R_ClearBuffer_Uint(param_1,(GfxWrappedRWBuffer *)&(pRVar2->field19_0x438).m_color,0,true,
+    R_ClearBuffer_Uint(computeState,(GfxWrappedRWBuffer *)&(pRVar2->field19_0x438).m_color,0,true,
                        PIPE_FLUSH_NONE);
     return;
   }
@@ -1652,31 +1656,32 @@ RBT_SpotShadow_ClearHTileMaskCounters
 
 // 140AAAAB0  R_SpotShadow_GetHTileCacheSliceSize2D  (gfx_d3d/taskgraph/tasks/r_tgt_world_spotshadow.cpp:319)
 
-base_vec2_t<unsigned_int> __cdecl R_SpotShadow_GetHTileCacheSliceSize2D(uint param_1,uint param_2)
+base_vec2_t<unsigned_int> __cdecl
+R_SpotShadow_GetHTileCacheSliceSize2D(uint shadowMapWidth,uint shadowMapHeight)
 
 {
   base_vec2_t<unsigned_int> bVar1;
   
-  if (((param_1 | param_2) & 7) != 0) {
+  if (((shadowMapWidth | shadowMapHeight) & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                        ,0x141,ASSERT_TYPE_ASSERT,
                        "(shadowMapWidth % 8 == 0 && shadowMapHeight % 8 == 0)","%s");
   }
-  bVar1.v[1] = ((param_2 >> 3) + 0xd) / 0xe << 4;
-  bVar1.v[0] = ((param_1 >> 3) + 0xd) / 0xe << 4;
+  bVar1.v[1] = ((shadowMapHeight >> 3) + 0xd) / 0xe << 4;
+  bVar1.v[0] = ((shadowMapWidth >> 3) + 0xd) / 0xe << 4;
   return bVar1;
 }
 
 
 // 140AAAB70  R_SpotShadow_GetHTileCacheSliceSize  (gfx_d3d/taskgraph/tasks/r_tgt_world_spotshadow.cpp:333)
 
-uint __cdecl R_SpotShadow_GetHTileCacheSliceSize(uint param_1,uint param_2)
+uint __cdecl R_SpotShadow_GetHTileCacheSliceSize(uint shadowMapWidth,uint shadowMapHeight)
 
 {
   base_vec2_t<unsigned_int> bVar1;
   
-  bVar1 = R_SpotShadow_GetHTileCacheSliceSize2D(param_1,param_2);
+  bVar1 = R_SpotShadow_GetHTileCacheSliceSize2D(shadowMapWidth,shadowMapHeight);
   return bVar1.v[0] * bVar1.v[1] * 4;
 }
 
@@ -1713,8 +1718,8 @@ uint __cdecl R_SpotShadow_GetHTileCacheSliceSize(uint param_1,uint param_2)
 
 void __cdecl
 RBT_SpotShadow_GenerateHTileMaskTiles
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   ushort uVar1;
@@ -1725,27 +1730,27 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   char **ppcVar6;
   ulonglong uVar7;
   dvar_t *pdVar8;
-  ComputeCmdBufState *pCVar9;
-  bool bVar10;
-  SpotComputerShaderIndex SVar11;
-  uint uVar12;
-  R_RT_Surface *pRVar13;
+  ComputeCmdBufState *state;
+  bool bVar9;
+  SpotComputerShaderIndex SVar10;
+  uint uVar11;
+  R_RT_Surface *pRVar12;
+  base_vec2_t<unsigned_int> bVar13;
   base_vec2_t<unsigned_int> bVar14;
-  base_vec2_t<unsigned_int> bVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  GfxExtents2D *pGVar18;
-  GfxSpotShadowUpdate *pGVar19;
-  ulonglong uVar20;
+  ulonglong uVar15;
+  uint uVar16;
+  GfxExtents2D *pGVar17;
+  GfxSpotShadowUpdate *update;
+  ulonglong uVar18;
+  ulonglong uVar19;
+  uint uVar20;
   ulonglong uVar21;
   uint uVar22;
-  ulonglong uVar23;
+  uint uVar23;
   uint uVar24;
   uint uVar25;
-  uint uVar26;
-  uint uVar27;
-  float fVar28;
-  float fVar29;
+  float fVar26;
+  float fVar27;
   undefined1 auStackY_b28 [32];
   undefined8 local_a80;
   uint local_a78;
@@ -1787,7 +1792,7 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_b28;
-  pRVar2 = param_2->attachments;
+  pRVar2 = taskInfo->attachments;
   local_980._0_2_ = pRVar2->m_surfaceID;
   local_980._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
   local_980._4_4_ = *(undefined4 *)&pRVar2->field_0x4;
@@ -1797,8 +1802,8 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   uStack_96c = *(undefined4 *)((longlong)&(pRVar2->m_tracking).m_name + 4);
   uStack_968 = *(undefined4 *)&(pRVar2->m_tracking).m_location;
   uStack_964 = *(undefined4 *)((longlong)&(pRVar2->m_tracking).m_location + 4);
-  local_a30 = param_4;
-  local_9f0 = param_1;
+  local_a30 = data;
+  local_9f0 = computeState;
   local_9e8._0_4_ = local_980._0_4_;
   local_9e8._4_4_ = local_980._4_4_;
   local_9e8.m_tracking.m_allocCounter = uStack_978;
@@ -1816,15 +1821,15 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-    if ((pRVar13->m_rtFlagsInternal >> 4 & 1) == 0) {
+    pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+    if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x115,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsDepth())","%s"
                         );
     }
   }
-  pRVar3 = param_2->attachments;
+  pRVar3 = taskInfo->attachments;
   pRVar2 = pRVar3 + 1;
   local_a60.m_surfaceID = pRVar2->m_surfaceID;
   local_a60._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
@@ -1870,7 +1875,7 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   }
   else {
     R_RT_Handle::GetSurface(&local_a60);
-    pRVar13 = R_RT_Handle::GetSurface(&local_a60);
+    pRVar12 = R_RT_Handle::GetSurface(&local_a60);
     local_9a0._0_4_ = local_a60._0_4_;
     local_9a0._4_4_ = local_a60._4_4_;
     local_9a0.m_tracking.m_allocCounter = local_a60.m_tracking.m_allocCounter;
@@ -1879,14 +1884,14 @@ RBT_SpotShadow_GenerateHTileMaskTiles
     local_9a0.m_tracking.m_name._4_4_ = local_a60.m_tracking.m_name._4_4_;
     local_9a0.m_tracking.m_location._0_4_ = local_a60.m_tracking.m_location._0_4_;
     local_9a0.m_tracking.m_location._4_4_ = local_a60.m_tracking.m_location._4_4_;
-    if ((pRVar13->m_rtFlagsInternal >> 3 & 1) == 0) {
+    if ((pRVar12->m_rtFlagsInternal >> 3 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x15c,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsBuffer())",
                          "%s");
     }
   }
-  pRVar3 = param_2->attachments;
+  pRVar3 = taskInfo->attachments;
   pRVar2 = pRVar3 + 2;
   local_a60._0_4_ = *(undefined4 *)pRVar2;
   local_a60._4_4_ = *(undefined4 *)&pRVar3[2].field_0x4;
@@ -1915,15 +1920,15 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   }
   else {
     R_RT_Handle::GetSurface(&local_a60);
-    pRVar13 = R_RT_Handle::GetSurface(&local_a60);
-    if ((pRVar13->m_rtFlagsInternal >> 3 & 1) == 0) {
+    pRVar12 = R_RT_Handle::GetSurface(&local_a60);
+    if ((pRVar12->m_rtFlagsInternal >> 3 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x15c,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsBuffer())",
                          "%s");
     }
   }
-  pRVar3 = param_2->attachments;
+  pRVar3 = taskInfo->attachments;
   local_9c0._4_4_ = local_a60._4_4_;
   local_9c0._0_4_ = local_a60._0_4_;
   local_9c0.m_tracking._4_4_ = local_a60.m_tracking._4_4_;
@@ -1961,49 +1966,49 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   }
   else {
     R_RT_Handle::GetSurface(&local_a60);
-    pRVar13 = R_RT_Handle::GetSurface(&local_a60);
-    if ((pRVar13->m_rtFlagsInternal >> 3 & 1) == 0) {
+    pRVar12 = R_RT_Handle::GetSurface(&local_a60);
+    if ((pRVar12->m_rtFlagsInternal >> 3 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x15c,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsBuffer())",
                          "%s");
     }
   }
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  uVar25 = (uint)((pRVar13->m_image).m_base.width >> 3);
-  local_a40 = uVar25;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  uVar24 = (uint)((pRVar13->m_image).m_base.height >> 3);
-  local_a3c = uVar24;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  uVar1 = (pRVar13->m_image).m_base.height;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  bVar14 = R_SpotShadow_GetHTileCacheSliceSize2D((uint)(pRVar13->m_image).m_base.width,(uint)uVar1);
-  local_9f8 = bVar14;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  uVar1 = (pRVar13->m_image).m_base.height;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  bVar15 = R_SpotShadow_GetHTileCacheSliceSize2D((uint)(pRVar13->m_image).m_base.width,(uint)uVar1);
-  local_a00 = (ulonglong)(bVar15.v[1] * bVar15.v[0]);
-  if ((0x80 < uVar25) || (0x80 < uVar24)) {
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  uVar23 = (uint)((pRVar12->m_image).m_base.width >> 3);
+  local_a40 = uVar23;
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  uVar22 = (uint)((pRVar12->m_image).m_base.height >> 3);
+  local_a3c = uVar22;
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  uVar1 = (pRVar12->m_image).m_base.height;
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  bVar13 = R_SpotShadow_GetHTileCacheSliceSize2D((uint)(pRVar12->m_image).m_base.width,(uint)uVar1);
+  local_9f8 = bVar13;
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  uVar1 = (pRVar12->m_image).m_base.height;
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  bVar14 = R_SpotShadow_GetHTileCacheSliceSize2D((uint)(pRVar12->m_image).m_base.width,(uint)uVar1);
+  local_a00 = (ulonglong)(bVar14.v[1] * bVar14.v[0]);
+  if ((0x80 < uVar23) || (0x80 < uVar22)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                        ,0x162,ASSERT_TYPE_ASSERT,
                        "(htileWidth <= SPOT_MAX_HTILE_DIM && htileHeight <= SPOT_MAX_HTILE_DIM)",
                        "%s");
   }
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  if ((((pRVar13->m_image).m_base.width & 7) != 0) ||
-     (pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980),
-     ((pRVar13->m_image).m_base.height & 7) != 0)) {
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  if ((((pRVar12->m_image).m_base.width & 7) != 0) ||
+     (pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980),
+     ((pRVar12->m_image).m_base.height & 7) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                        ,0x163,ASSERT_TYPE_ASSERT,
                        "(dynamicDepth.GetWidth() % 8 == 0 && dynamicDepth.GetHeight() % 8 == 0)",
                        "%s");
   }
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
-  if ((pRVar13->m_image).m_base.format != GFX_PF_D16) {
+  pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_980);
+  if ((pRVar12->m_image).m_base.format != GFX_PF_D16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                        ,0x164,ASSERT_TYPE_ASSERT,"(dynamicDepth.GetFormat() == GFX_PF_D16)",
@@ -2018,36 +2023,39 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   local_a20._16_4_ = local_9e8.m_tracking.m_name._0_4_;
   pcStack_a08._4_4_ = local_9e8.m_tracking.m_location._4_4_;
   pcStack_a08._0_4_ = local_9e8.m_tracking.m_location._0_4_;
-  SVar11 = R_SpotShadow_GetComputeShaderIndex((R_RT_DepthHandle *)local_a20);
-  R_SetComputeShader(param_1,rgp.spotHTileMask[SVar11]);
-  pRVar13 = R_RT_Handle::GetSurface(&local_9a0);
-  if ((~(byte)(pRVar13->m_rtFlagsInternal >> 3) & 1) != 0) {
+  SVar10 = R_SpotShadow_GetComputeShaderIndex((R_RT_DepthHandle *)local_a20);
+  R_SetComputeShader(computeState,rgp.spotHTileMask[SVar10]);
+  pRVar12 = R_RT_Handle::GetSurface(&local_9a0);
+  if ((~(byte)(pRVar12->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar13->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0);
-  pRVar13 = R_RT_Handle::GetSurface(&local_a60);
-  if ((~(byte)(pRVar13->m_rtFlagsInternal >> 3) & 1) != 0) {
+  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar12->field19_0x438 + 0x20);
+  R_SetComputeRWViewsWithCounters(computeState,0,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0)
+  ;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a60);
+  if ((~(byte)(pRVar12->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar13->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0);
-  pRVar13 = R_RT_Handle::GetSurface(&local_9c0);
-  if ((~(byte)(pRVar13->m_rtFlagsInternal >> 3) & 1) != 0) {
+  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar12->field19_0x438 + 0x20);
+  R_SetComputeRWViewsWithCounters(computeState,1,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0)
+  ;
+  pRVar12 = R_RT_Handle::GetSurface(&local_9c0);
+  if ((~(byte)(pRVar12->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar13->field19_0x438 + 0x20);
-  uVar21 = 0;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0);
+  local_a80 = (GfxShaderBufferRWView *)((longlong)&pRVar12->field19_0x438 + 0x20);
+  uVar19 = 0;
+  R_SetComputeRWViewsWithCounters(computeState,3,1,(GfxShaderBufferRWView **)&local_a80,(uint *)0x0)
+  ;
   local_9c0._4_4_ = local_9e8._4_4_;
   local_9c0.m_surfaceID = local_9e8.m_surfaceID;
   local_9c0._2_2_ = local_9e8._2_2_;
@@ -2060,43 +2068,43 @@ RBT_SpotShadow_GenerateHTileMaskTiles
   ;
   local_a80 = (GfxShaderBufferRWView *)
               R_RT_GetHtileView((GfxShaderBufferView *)&local_980,(R_RT_DepthHandle *)&local_9c0);
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_a80);
+  R_SetComputeViews(computeState,5,1,(GfxShaderBufferView **)&local_a80);
   local_a6c = 0;
   if (local_a30->spotShadowUpdateCount != 0) {
-    fVar28 = 0.125;
-    fVar29 = 1.0;
+    fVar26 = 0.125;
+    fVar27 = 1.0;
     local_a68 = 0;
     local_a64 = 0;
-    local_a38 = uVar24 * uVar25 * 4;
-    local_a34 = uVar24 * uVar25 * 8;
-    uVar23 = uVar21;
-    uVar16 = uVar21;
+    local_a38 = uVar22 * uVar23 * 4;
+    local_a34 = uVar22 * uVar23 * 8;
+    uVar21 = uVar19;
+    uVar15 = uVar19;
     do {
-      uVar17 = (uint)uVar21;
-      uVar22 = (uint)uVar23;
-      uVar26 = (uint)uVar16;
-      pGVar19 = local_a30->spotShadowUpdates + uVar16;
-      local_980 = pGVar19;
-      bVar10 = R_SpotShadow_ShouldUseHTileMask(pGVar19);
-      if (bVar10) {
+      uVar16 = (uint)uVar19;
+      uVar20 = (uint)uVar21;
+      uVar24 = (uint)uVar15;
+      update = local_a30->spotShadowUpdates + uVar15;
+      local_980 = update;
+      bVar9 = R_SpotShadow_ShouldUseHTileMask(update);
+      if (bVar9) {
         memset(local_900,0,0x830);
-        local_8f4 = uVar26 * 8;
-        local_8fc = uVar22;
-        local_8f8 = uVar17;
-        if (pGVar19->activeStatus == 0) {
+        local_8f4 = uVar24 * 8;
+        local_8fc = uVar20;
+        local_8f8 = uVar16;
+        if (update->activeStatus == 0) {
           local_8f0 = -1;
-          uVar17 = 0;
+          uVar16 = 0;
         }
         else {
-          uVar12 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(pGVar19->active);
-          uVar17 = pGVar19->activeStatus;
-          local_8f0 = (uVar12 >> 1) * (int)local_a00 * 4;
+          uVar11 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(update->active);
+          uVar16 = update->activeStatus;
+          local_8f0 = (uVar11 >> 1) * (int)local_a00 * 4;
         }
         pdVar8 = DCONST_DVARBOOL_sm_spotHTileMaskCache;
-        local_a80 = (GfxShaderBufferRWView *)CONCAT44(uVar24,uVar25);
-        local_8ec = (uint)(2 < uVar17);
+        local_a80 = (GfxShaderBufferRWView *)CONCAT44(uVar22,uVar23);
+        local_8ec = (uint)(2 < uVar16);
         local_8e0 = local_a80;
-        local_8e8 = bVar14;
+        local_8e8 = bVar13;
         if (DCONST_DVARBOOL_sm_spotHTileMaskCache == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2104,73 +2112,73 @@ RBT_SpotShadow_GenerateHTileMaskTiles
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sm_spotHTileMaskCache);
-        pCVar9 = local_9f0;
-        pRVar4 = pGVar19->stale;
+        state = local_9f0;
+        pRVar4 = update->stale;
         if ((pdVar8->current).enabled == false) {
           local_8ec = 0;
         }
         if (pRVar4 != (R_SpotShadow_StaleCacheEntry *)0x0) {
-          uVar17 = pRVar4->maskedUpdateCount;
-          if (uVar17 == 0) {
+          uVar16 = pRVar4->maskedUpdateCount;
+          if (uVar16 == 0) {
             local_8ec = 0;
-            uVar17 = pRVar4->maskedUpdateCount;
+            uVar16 = pRVar4->maskedUpdateCount;
           }
-          pRVar4->maskedUpdateCount = uVar17 + 1;
+          pRVar4->maskedUpdateCount = uVar16 + 1;
         }
-        if (pGVar19->activeStatus == 3) {
-          if (uVar25 != 0x80) {
+        if (update->activeStatus == 3) {
+          if (uVar23 != 0x80) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                                ,0x191,ASSERT_TYPE_ASSERT,"(htileWidth == 128)",
                                "%s\n\tSpotshadow map size has changed, need to readjust optimized static cpu-htile generation."
                               );
           }
-          uVar21 = 0;
+          uVar19 = 0;
           local_a78 = 0;
-          if (pGVar19->smodelsChangedCount != 0) {
-            local_a74 = uVar24 - 1;
+          if (update->smodelsChangedCount != 0) {
+            local_a74 = uVar22 - 1;
             local_a70 = 0x7f;
             do {
-              uVar23 = (ulonglong)local_a74;
-              pGVar18 = pGVar19->smodelChangedBoundingBox + uVar21;
-              uVar25 = (uint)(longlong)(fVar28 * pGVar18->minX);
-              uVar17 = 0x7f;
-              if (uVar25 < 0x7f) {
-                uVar17 = uVar25;
+              uVar21 = (ulonglong)local_a74;
+              pGVar17 = update->smodelChangedBoundingBox + uVar19;
+              uVar23 = (uint)(longlong)(fVar26 * pGVar17->minX);
+              uVar16 = 0x7f;
+              if (uVar23 < 0x7f) {
+                uVar16 = uVar23;
               }
-              uVar25 = (uint)(longlong)((fVar29 + pGVar18->maxX) * fVar28);
-              uVar12 = 0x7f;
-              if (uVar25 < 0x7f) {
-                uVar12 = uVar25;
+              uVar23 = (uint)(longlong)((fVar27 + pGVar17->maxX) * fVar26);
+              uVar11 = 0x7f;
+              if (uVar23 < 0x7f) {
+                uVar11 = uVar23;
               }
-              uVar16 = (ulonglong)(fVar28 * pGVar18->minY);
-              if ((uint)uVar16 < local_a74) {
-                uVar23 = uVar16 & 0xffffffff;
+              uVar15 = (ulonglong)(fVar26 * pGVar17->minY);
+              if ((uint)uVar15 < local_a74) {
+                uVar21 = uVar15 & 0xffffffff;
               }
-              uVar25 = (uint)(longlong)((fVar29 + pGVar18->maxY) * fVar28);
-              uVar27 = local_a74;
-              if (uVar25 < local_a74) {
-                uVar27 = uVar25;
+              uVar23 = (uint)(longlong)((fVar27 + pGVar17->maxY) * fVar26);
+              uVar25 = local_a74;
+              if (uVar23 < local_a74) {
+                uVar25 = uVar23;
               }
-              uVar16 = 0;
-              if (uVar17 < 0x40) {
-                uVar25 = 0x3f;
-                if (uVar12 < 0x3f) {
-                  uVar25 = uVar12;
+              uVar15 = 0;
+              if (uVar16 < 0x40) {
+                uVar23 = 0x3f;
+                if (uVar11 < 0x3f) {
+                  uVar23 = uVar11;
                 }
-                uVar16 = (0xffffffffffffffffU >> (((byte)uVar17 - (char)uVar25) + 0x3f & 0x3f)) <<
-                         ((byte)uVar17 & 0x3f);
+                uVar15 = (0xffffffffffffffffU >> (((byte)uVar16 - (char)uVar23) + 0x3f & 0x3f)) <<
+                         ((byte)uVar16 & 0x3f);
               }
-              uVar25 = 0;
-              if (0x40 < uVar17) {
-                uVar25 = uVar17;
+              uVar23 = 0;
+              if (0x40 < uVar16) {
+                uVar23 = uVar16;
               }
-              uVar20 = 0;
-              if (0x3f < uVar12) {
-                uVar20 = (0xffffffffffffffffU >> (((char)uVar25 - (char)uVar12) + 0x3fU & 0x3f)) <<
-                         ((char)uVar25 - 0x40U & 0x3f);
+              uVar18 = 0;
+              if (0x3f < uVar11) {
+                uVar18 = (0xffffffffffffffffU >> (((char)uVar23 - (char)uVar11) + 0x3fU & 0x3f)) <<
+                         ((char)uVar23 - 0x40U & 0x3f);
               }
-              if ((uVar12 - uVar17) + 1 != (int)POPCOUNT(uVar20) + (int)POPCOUNT(uVar16)) {
+              if ((uVar11 - uVar16) + 1 != (int)POPCOUNT(uVar18) + (int)POPCOUNT(uVar15)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\taskgraph\\tasks\\r_tgt_world_spotshadow.cpp"
                                    ,0x1a2,ASSERT_TYPE_ASSERT,
@@ -2179,44 +2187,44 @@ RBT_SpotShadow_GenerateHTileMaskTiles
                                    "%s\n\tEncountered error during static cpu-htile bitmask calculation."
                                   );
               }
-              uVar7 = uVar23;
-              uVar25 = (uint)uVar23;
-              while (uVar25 <= uVar27) {
-                uVar25 = (int)uVar7 + 1;
-                auStack_8d0[uVar7 * 2] = auStack_8d0[uVar7 * 2] | uVar16;
-                auStack_8d0[uVar7 * 2 + 1] = auStack_8d0[uVar7 * 2 + 1] | uVar20;
-                uVar7 = (ulonglong)uVar25;
+              uVar7 = uVar21;
+              uVar23 = (uint)uVar21;
+              while (uVar23 <= uVar25) {
+                uVar23 = (int)uVar7 + 1;
+                auStack_8d0[uVar7 * 2] = auStack_8d0[uVar7 * 2] | uVar15;
+                auStack_8d0[uVar7 * 2 + 1] = auStack_8d0[uVar7 * 2 + 1] | uVar18;
+                uVar7 = (ulonglong)uVar23;
               }
-              bVar14 = local_9f8;
-              uVar25 = local_a40;
-              uVar24 = local_a3c;
-              uVar22 = local_a68;
-              uVar26 = local_a6c;
-              if ((((uVar17 == 0) && ((uint)uVar23 == 0)) && (uVar12 == 0x7f)) &&
-                 (uVar27 == local_a74)) break;
-              local_a78 = (int)uVar21 + 1;
-              uVar21 = (ulonglong)local_a78;
-              pGVar19 = local_980;
+              bVar13 = local_9f8;
+              uVar23 = local_a40;
+              uVar22 = local_a3c;
+              uVar20 = local_a68;
+              uVar24 = local_a6c;
+              if ((((uVar16 == 0) && ((uint)uVar21 == 0)) && (uVar11 == 0x7f)) &&
+                 (uVar25 == local_a74)) break;
+              local_a78 = (int)uVar19 + 1;
+              uVar19 = (ulonglong)local_a78;
+              update = local_980;
             } while (local_a78 < local_980->smodelsChangedCount);
           }
         }
         R_UploadAndSetComputeConstants(local_9f0,0,local_900,0x830,(void *)0x0);
-        if ((uVar25 == 0) || (uVar24 == 0)) {
+        if ((uVar23 == 0) || (uVar22 == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0x22e,
                              ASSERT_TYPE_ASSERT,
                              "(xThreads > 0 && yThreads > 0 && zThreads > 0 && xGroupSize > 0 && yGroupSize > 0 && zGroupSize > 0)"
                              ,"%s\n\tCompute thread count or group size is 0.");
         }
-        R_Dispatch(pCVar9,(uVar25 + 0xd) / 0xe,(uVar24 + 0xd) / 0xe,1);
-        uVar17 = local_a64;
+        R_Dispatch(state,(uVar23 + 0xd) / 0xe,(uVar22 + 0xd) / 0xe,1);
+        uVar16 = local_a64;
       }
-      local_a68 = uVar22 + local_a38;
-      uVar23 = (ulonglong)local_a68;
-      local_a6c = uVar26 + 1;
-      uVar16 = (ulonglong)local_a6c;
-      local_a64 = uVar17 + local_a34;
-      uVar21 = (ulonglong)local_a64;
+      local_a68 = uVar20 + local_a38;
+      uVar21 = (ulonglong)local_a68;
+      local_a6c = uVar24 + 1;
+      uVar15 = (ulonglong)local_a6c;
+      local_a64 = uVar16 + local_a34;
+      uVar19 = (ulonglong)local_a64;
     } while (local_a6c < local_a30->spotShadowUpdateCount);
   }
   return;
@@ -2253,8 +2261,8 @@ RBT_SpotShadow_GenerateHTileMaskTiles
 
 void __cdecl
 RBT_SpotShadow_GenerateHTileMaskIndirectArgs
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   R_RT_Handle *pRVar1;
@@ -2264,7 +2272,7 @@ RBT_SpotShadow_GenerateHTileMaskIndirectArgs
   R_RT_Handle local_58;
   R_RT_Handle local_38;
   
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   local_78.m_surfaceID = pRVar1->m_surfaceID;
   local_78._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
   local_78._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
@@ -2300,7 +2308,7 @@ RBT_SpotShadow_GenerateHTileMaskIndirectArgs
                          "%s");
     }
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   local_58._0_4_ = *(undefined4 *)(pRVar1 + 1);
   local_58._4_4_ = *(undefined4 *)&pRVar1[1].field_0x4;
   local_58.m_tracking.m_allocCounter = pRVar1[1].m_tracking.m_allocCounter;
@@ -2354,13 +2362,13 @@ RBT_SpotShadow_GenerateHTileMaskIndirectArgs
   pRVar2 = R_RT_Handle::GetSurface(&local_38);
   if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) == 0) {
     local_res10 = (GfxShaderBufferRWView *)((longlong)&pRVar2->field19_0x438 + 0x20);
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_res10,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(computeState,2,1,&local_res10,(uint *)0x0);
     pRVar2 = R_RT_Handle::GetSurface(&local_58);
     if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) == 0) {
       local_res10 = (GfxShaderBufferRWView *)((longlong)&pRVar2->field19_0x438 + 8);
-      R_SetComputeViews(param_1,7,1,(GfxShaderBufferView **)&local_res10);
-      R_SetComputeShader(param_1,rgp.spotHTileMaskIndirectArgs);
-      R_Dispatch(param_1,1,1,1);
+      R_SetComputeViews(computeState,7,1,(GfxShaderBufferView **)&local_res10);
+      R_SetComputeShader(computeState,rgp.spotHTileMaskIndirectArgs);
+      R_Dispatch(computeState,1,1,1);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2394,16 +2402,16 @@ RBT_SpotShadow_GenerateHTileMaskIndirectArgs
 
 void __cdecl
 R_SpotShadow_DownsampleCommon
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4,R_RT_DepthHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data,R_RT_DepthHandle *activeCache,R_RT_BufferHandle *htileMask,
+          R_RT_BufferHandle *htileMaskCounter,R_RT_BufferHandle *htileMaskIndirectArgs)
 
 {
   R_RT_Handle *pRVar1;
   R_RT_Tracking_HandleInfo *pRVar2;
   char **ppcVar3;
   R_RT_Surface *pRVar4;
-  uint uVar5;
+  uint islice;
   R_RT_Handle local_118;
   R_RT_Handle local_f8;
   undefined1 local_d8 [24];
@@ -2415,7 +2423,7 @@ R_SpotShadow_DownsampleCommon
   undefined1 local_38 [24];
   char *pcStack_20;
   
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   local_118.m_surfaceID = pRVar1->m_surfaceID;
   local_118._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
   local_118._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
@@ -2461,7 +2469,7 @@ R_SpotShadow_DownsampleCommon
     pcStack_c0 = (char *)CONCAT44(local_118.m_tracking.m_location._4_4_,
                                   local_118.m_tracking.m_location._0_4_);
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   local_f8._0_4_ = *(undefined4 *)(pRVar1 + 1);
   local_f8._4_4_ = *(undefined4 *)&pRVar1[1].field_0x4;
   local_f8.m_tracking.m_allocCounter = pRVar1[1].m_tracking.m_allocCounter;
@@ -2496,7 +2504,7 @@ R_SpotShadow_DownsampleCommon
                         );
     }
   }
-  uVar5 = 0;
+  islice = 0;
   local_118._0_4_ = local_f8._0_4_;
   local_118._4_4_ = local_f8._4_4_;
   local_118.m_tracking.m_allocCounter = local_f8.m_tracking.m_allocCounter;
@@ -2505,26 +2513,26 @@ R_SpotShadow_DownsampleCommon
   local_118.m_tracking.m_name._4_4_ = local_f8.m_tracking.m_name._4_4_;
   local_118.m_tracking.m_location._0_4_ = local_f8.m_tracking.m_location._0_4_;
   local_118.m_tracking.m_location._4_4_ = local_f8.m_tracking.m_location._4_4_;
-  if (param_4->spotShadowUpdateCount != 0) {
+  if (data->spotShadowUpdateCount != 0) {
     do {
-      local_f8.m_surfaceID = *(ushort *)&param_8->field_0x0;
-      local_f8._2_6_ = *(undefined6 *)&param_8->field_0x2;
-      local_f8.m_tracking.m_allocCounter = *(uint *)&param_8->field_0x8;
-      local_f8.m_tracking._4_4_ = *(undefined4 *)&param_8->field_0xc;
-      local_f8.m_tracking.m_name = *(char **)&param_8->field_0x10;
-      local_f8.m_tracking.m_location = *(char **)&param_8->field_0x18;
-      local_b8._0_8_ = *(undefined8 *)param_7;
-      local_b8._8_8_ = *(undefined8 *)&param_7->field_0x8;
-      local_b8._16_8_ = *(undefined8 *)&param_7->field_0x10;
-      local_b8._24_8_ = *(undefined8 *)&param_7->field_0x18;
-      local_98._0_8_ = *(undefined8 *)param_6;
-      local_98._8_8_ = *(undefined8 *)&param_6->field_0x8;
-      local_98._16_8_ = *(undefined8 *)&param_6->field_0x10;
-      local_98._24_8_ = *(undefined8 *)&param_6->field_0x18;
-      local_58._0_8_ = *(undefined8 *)param_5;
-      local_58._8_8_ = *(undefined8 *)&param_5->field_0x8;
-      local_58._16_8_ = *(undefined8 *)&param_5->field_0x10;
-      local_58._24_8_ = *(undefined8 *)&param_5->field_0x18;
+      local_f8.m_surfaceID = *(ushort *)&htileMaskIndirectArgs->field_0x0;
+      local_f8._2_6_ = *(undefined6 *)&htileMaskIndirectArgs->field_0x2;
+      local_f8.m_tracking.m_allocCounter = *(uint *)&htileMaskIndirectArgs->field_0x8;
+      local_f8.m_tracking._4_4_ = *(undefined4 *)&htileMaskIndirectArgs->field_0xc;
+      local_f8.m_tracking.m_name = *(char **)&htileMaskIndirectArgs->field_0x10;
+      local_f8.m_tracking.m_location = *(char **)&htileMaskIndirectArgs->field_0x18;
+      local_b8._0_8_ = *(undefined8 *)htileMaskCounter;
+      local_b8._8_8_ = *(undefined8 *)&htileMaskCounter->field_0x8;
+      local_b8._16_8_ = *(undefined8 *)&htileMaskCounter->field_0x10;
+      local_b8._24_8_ = *(undefined8 *)&htileMaskCounter->field_0x18;
+      local_98._0_8_ = *(undefined8 *)htileMask;
+      local_98._8_8_ = *(undefined8 *)&htileMask->field_0x8;
+      local_98._16_8_ = *(undefined8 *)&htileMask->field_0x10;
+      local_98._24_8_ = *(undefined8 *)&htileMask->field_0x18;
+      local_58._0_8_ = *(undefined8 *)activeCache;
+      local_58._8_8_ = *(undefined8 *)&activeCache->field_0x8;
+      local_58._16_8_ = *(undefined8 *)&activeCache->field_0x10;
+      local_58._24_8_ = *(undefined8 *)&activeCache->field_0x18;
       local_38._0_8_ = local_d8._0_8_;
       local_38._8_8_ = local_d8._8_8_;
       local_38._16_8_ = local_d8._16_8_;
@@ -2538,10 +2546,10 @@ R_SpotShadow_DownsampleCommon
       local_78._24_4_ = local_118.m_tracking.m_location._0_4_;
       local_78._28_4_ = local_118.m_tracking.m_location._4_4_;
       R_SpotShadow_Downsample
-                (param_1,(R_RT_ColorHandle *)local_38,&local_58,&local_78,&local_98,&local_b8,
-                 (R_RT_BufferHandle *)&local_f8,param_4->spotShadowUpdates + uVar5,true,uVar5);
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < param_4->spotShadowUpdateCount);
+                (computeState,(R_RT_ColorHandle *)local_38,&local_58,&local_78,&local_98,&local_b8,
+                 (R_RT_BufferHandle *)&local_f8,data->spotShadowUpdates + islice,true,islice);
+      islice = islice + 1;
+    } while (islice < data->spotShadowUpdateCount);
   }
   return;
 }
@@ -2565,8 +2573,8 @@ R_SpotShadow_DownsampleCommon
 
 void __cdecl
 RBT_SpotShadow_Downsample
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   undefined1 local_88 [32];
@@ -2587,7 +2595,7 @@ RBT_SpotShadow_Downsample
   local_48._16_16_ = ZEXT816(0);
   local_28._16_16_ = ZEXT816(0);
   R_SpotShadow_DownsampleCommon
-            (param_1,param_2,param_3,param_4,(R_RT_DepthHandle *)local_28,
+            (computeState,taskInfo,viewInfo,data,(R_RT_DepthHandle *)local_28,
              (R_RT_BufferHandle *)local_48,(R_RT_BufferHandle *)local_68,
              (R_RT_BufferHandle *)local_88);
   return;
@@ -2613,8 +2621,8 @@ RBT_SpotShadow_Downsample
 
 void __cdecl
 RBT_SpotShadow_DownsampleMasked
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   R_RT_Handle *pRVar1;
@@ -2631,7 +2639,7 @@ RBT_SpotShadow_DownsampleMasked
   char *pcStack_50;
   R_RT_BufferHandle local_48;
   
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar2 = pRVar1 + 2;
   local_c8.m_surfaceID = pRVar2->m_surfaceID;
   local_c8._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
@@ -2677,7 +2685,7 @@ RBT_SpotShadow_DownsampleMasked
     pcStack_50 = (char *)CONCAT44(local_c8.m_tracking.m_location._4_4_,
                                   local_c8.m_tracking.m_location._0_4_);
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar2 = pRVar1 + 3;
   local_c8.m_surfaceID = pRVar2->m_surfaceID;
   local_c8._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
@@ -2723,7 +2731,7 @@ RBT_SpotShadow_DownsampleMasked
     pcStack_70 = (char *)CONCAT44(local_c8.m_tracking.m_location._4_4_,
                                   local_c8.m_tracking.m_location._0_4_);
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar2 = pRVar1 + 4;
   local_c8._0_4_ = *(undefined4 *)pRVar2;
   local_c8._4_4_ = *(undefined4 *)&pRVar1[4].field_0x4;
@@ -2768,7 +2776,7 @@ RBT_SpotShadow_DownsampleMasked
     pcStack_90 = (char *)CONCAT44(local_c8.m_tracking.m_location._4_4_,
                                   local_c8.m_tracking.m_location._0_4_);
   }
-  pRVar2 = param_2->attachments;
+  pRVar2 = taskInfo->attachments;
   local_c8._0_4_ = *(undefined4 *)(pRVar2 + 5);
   local_c8._4_4_ = *(undefined4 *)&pRVar2[5].field_0x4;
   local_c8.m_tracking.m_allocCounter = pRVar2[5].m_tracking.m_allocCounter;
@@ -2812,7 +2820,7 @@ RBT_SpotShadow_DownsampleMasked
   local_48._24_4_ = local_c8.m_tracking.m_location._0_4_;
   local_48._28_4_ = local_c8.m_tracking.m_location._4_4_;
   R_SpotShadow_DownsampleCommon
-            (param_1,param_2,param_3,param_4,(R_RT_DepthHandle *)local_68,
+            (computeState,taskInfo,viewInfo,data,(R_RT_DepthHandle *)local_68,
              (R_RT_BufferHandle *)local_88,(R_RT_BufferHandle *)local_a8,&local_48);
   return;
 }
@@ -2839,9 +2847,9 @@ RBT_SpotShadow_DownsampleMasked
 
 void __cdecl
 R_SpotShadow_BlurCommon
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data,R_RT_BufferHandle *htileMask,R_RT_BufferHandle *htileMaskCounter,
+          R_RT_BufferHandle *htileMaskIndirectArgs)
 
 {
   R_RT_Handle *pRVar1;
@@ -2850,7 +2858,7 @@ R_SpotShadow_BlurCommon
   char **ppcVar4;
   R_RT_Handle *pRVar5;
   R_RT_Surface *pRVar6;
-  uint uVar7;
+  uint islice;
   undefined1 auStackY_188 [32];
   R_RT_Handle local_148;
   R_RT_Handle local_128;
@@ -2863,7 +2871,7 @@ R_SpotShadow_BlurCommon
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  pRVar5 = param_2->attachments;
+  pRVar5 = taskInfo->attachments;
   local_128.m_surfaceID = pRVar5->m_surfaceID;
   local_128._2_2_ = *(undefined2 *)&pRVar5->field_0x2;
   local_128._4_4_ = *(undefined4 *)&pRVar5->field_0x4;
@@ -2911,7 +2919,7 @@ R_SpotShadow_BlurCommon
          (char *)CONCAT44(local_128.m_tracking.m_location._4_4_,
                           local_128.m_tracking.m_location._0_4_);
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar5 = pRVar1 + 1;
   local_128._0_4_ = *(undefined4 *)pRVar5;
   local_128._4_4_ = *(undefined4 *)&pRVar1[1].field_0x4;
@@ -2958,9 +2966,9 @@ R_SpotShadow_BlurCommon
     local_128.m_tracking.m_location._0_4_ = local_148.m_tracking.m_location._0_4_;
     local_128.m_tracking.m_location._4_4_ = local_148.m_tracking.m_location._4_4_;
   }
-  uVar7 = 0;
+  islice = 0;
   local_128.m_tracking.m_allocCounter = uVar2;
-  if (param_4->spotShadowUpdateCount != 0) {
+  if (data->spotShadowUpdateCount != 0) {
     do {
       local_108._4_4_ = local_128._4_4_;
       local_108.m_surfaceID = local_128.m_surfaceID;
@@ -2972,7 +2980,7 @@ R_SpotShadow_BlurCommon
       local_108.m_tracking.m_location =
            (char *)CONCAT44(local_128.m_tracking.m_location._4_4_,
                             local_128.m_tracking.m_location._0_4_);
-      pRVar5 = R_RT_GetViewInternal(&local_c8,&local_108,uVar7,-1);
+      pRVar5 = R_RT_GetViewInternal(&local_c8,&local_108,islice,-1);
       local_148.m_surfaceID = pRVar5->m_surfaceID;
       local_148._2_6_ = *(undefined6 *)&pRVar5->field_0x2;
       local_108.m_surfaceID = pRVar5->m_surfaceID;
@@ -3019,33 +3027,33 @@ R_SpotShadow_BlurCommon
       local_148.m_tracking.m_name = local_e8.m_tracking.m_name;
       local_148.m_tracking.m_location = local_e8.m_tracking.m_location;
       R_SpotShadow_StaleCacheEntry::GetColorRt
-                (param_4->spotShadowUpdates[uVar7].stale,(R_RT_ColorHandle *)&local_68,
+                (data->spotShadowUpdates[islice].stale,(R_RT_ColorHandle *)&local_68,
                  (R_RT_ColorHandle *)&local_148);
-      local_148.m_surfaceID = *(ushort *)&param_7->field_0x0;
-      local_148._2_6_ = *(undefined6 *)&param_7->field_0x2;
-      local_148.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-      local_148.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-      local_148.m_tracking.m_name = *(char **)&param_7->field_0x10;
-      local_148.m_tracking.m_location = *(char **)&param_7->field_0x18;
-      local_a8._0_8_ = *(undefined8 *)param_6;
-      local_a8._8_8_ = *(undefined8 *)&param_6->field_0x8;
-      local_a8._16_8_ = *(undefined8 *)&param_6->field_0x10;
-      local_a8._24_8_ = *(undefined8 *)&param_6->field_0x18;
-      local_88._0_8_ = *(undefined8 *)param_5;
-      local_88._8_8_ = *(undefined8 *)&param_5->field_0x8;
-      local_88._16_8_ = *(undefined8 *)&param_5->field_0x10;
-      local_88._24_8_ = *(undefined8 *)&param_5->field_0x18;
+      local_148.m_surfaceID = *(ushort *)&htileMaskIndirectArgs->field_0x0;
+      local_148._2_6_ = *(undefined6 *)&htileMaskIndirectArgs->field_0x2;
+      local_148.m_tracking.m_allocCounter = *(uint *)&htileMaskIndirectArgs->field_0x8;
+      local_148.m_tracking._4_4_ = *(undefined4 *)&htileMaskIndirectArgs->field_0xc;
+      local_148.m_tracking.m_name = *(char **)&htileMaskIndirectArgs->field_0x10;
+      local_148.m_tracking.m_location = *(char **)&htileMaskIndirectArgs->field_0x18;
+      local_a8._0_8_ = *(undefined8 *)htileMaskCounter;
+      local_a8._8_8_ = *(undefined8 *)&htileMaskCounter->field_0x8;
+      local_a8._16_8_ = *(undefined8 *)&htileMaskCounter->field_0x10;
+      local_a8._24_8_ = *(undefined8 *)&htileMaskCounter->field_0x18;
+      local_88._0_8_ = *(undefined8 *)htileMask;
+      local_88._8_8_ = *(undefined8 *)&htileMask->field_0x8;
+      local_88._16_8_ = *(undefined8 *)&htileMask->field_0x10;
+      local_88._24_8_ = *(undefined8 *)&htileMask->field_0x18;
       local_c8.m_surfaceID = local_68.m_surfaceID;
       local_c8._2_6_ = local_68._2_6_;
       local_c8.m_tracking.m_allocCounter = local_68.m_tracking.m_allocCounter;
       local_c8.m_tracking._4_4_ = local_68.m_tracking._4_4_;
       local_c8.m_tracking.m_name = local_68.m_tracking.m_name;
       local_c8.m_tracking.m_location = local_68.m_tracking.m_location;
-      R_SpotShadow_Blur(param_1,(R_RT_ColorHandle *)&local_108,(R_RT_ColorHandle *)&local_c8,
+      R_SpotShadow_Blur(computeState,(R_RT_ColorHandle *)&local_108,(R_RT_ColorHandle *)&local_c8,
                         &local_88,&local_a8,(R_RT_BufferHandle *)&local_148,
-                        param_4->spotShadowUpdates + uVar7,uVar7);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_4->spotShadowUpdateCount);
+                        data->spotShadowUpdates + islice,islice);
+      islice = islice + 1;
+    } while (islice < data->spotShadowUpdateCount);
   }
   return;
 }
@@ -3068,8 +3076,8 @@ R_SpotShadow_BlurCommon
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-RBT_SpotShadow_Blur(ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-                   GfxBackEndData *param_4)
+RBT_SpotShadow_Blur(ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+                   GfxBackEndData *data)
 
 {
   undefined1 local_68 [32];
@@ -3086,7 +3094,7 @@ RBT_SpotShadow_Blur(ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo
   local_48._16_16_ = ZEXT816(0);
   local_28._16_16_ = ZEXT816(0);
   R_SpotShadow_BlurCommon
-            (param_1,param_2,param_3,param_4,(R_RT_BufferHandle *)local_28,
+            (computeState,taskInfo,viewInfo,data,(R_RT_BufferHandle *)local_28,
              (R_RT_BufferHandle *)local_48,(R_RT_BufferHandle *)local_68);
   return;
 }
@@ -3111,8 +3119,8 @@ RBT_SpotShadow_Blur(ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo
 
 void __cdecl
 RBT_SpotShadow_BlurMasked
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   R_RT_Handle *pRVar1;
@@ -3127,7 +3135,7 @@ RBT_SpotShadow_BlurMasked
   char *pcStack_40;
   R_RT_BufferHandle local_38;
   
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar2 = pRVar1 + 2;
   local_98.m_surfaceID = pRVar2->m_surfaceID;
   local_98._2_2_ = *(undefined2 *)&pRVar2->field_0x2;
@@ -3173,7 +3181,7 @@ RBT_SpotShadow_BlurMasked
     pcStack_40 = (char *)CONCAT44(local_98.m_tracking.m_location._4_4_,
                                   local_98.m_tracking.m_location._0_4_);
   }
-  pRVar1 = param_2->attachments;
+  pRVar1 = taskInfo->attachments;
   pRVar2 = pRVar1 + 3;
   local_98._0_4_ = *(undefined4 *)pRVar2;
   local_98._4_4_ = *(undefined4 *)&pRVar1[3].field_0x4;
@@ -3218,7 +3226,7 @@ RBT_SpotShadow_BlurMasked
     pcStack_60 = (char *)CONCAT44(local_98.m_tracking.m_location._4_4_,
                                   local_98.m_tracking.m_location._0_4_);
   }
-  pRVar2 = param_2->attachments;
+  pRVar2 = taskInfo->attachments;
   local_98._0_4_ = *(undefined4 *)(pRVar2 + 4);
   local_98._4_4_ = *(undefined4 *)&pRVar2[4].field_0x4;
   local_98.m_tracking.m_allocCounter = pRVar2[4].m_tracking.m_allocCounter;
@@ -3262,7 +3270,7 @@ RBT_SpotShadow_BlurMasked
   local_38._24_4_ = local_98.m_tracking.m_location._0_4_;
   local_38._28_4_ = local_98.m_tracking.m_location._4_4_;
   R_SpotShadow_BlurCommon
-            (param_1,param_2,param_3,param_4,(R_RT_BufferHandle *)local_58,
+            (computeState,taskInfo,viewInfo,data,(R_RT_BufferHandle *)local_58,
              (R_RT_BufferHandle *)local_78,&local_38);
   return;
 }

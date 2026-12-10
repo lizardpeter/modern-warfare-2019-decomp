@@ -58,28 +58,28 @@ hknpParticleShapeLibrary::hknpParticleShapeLibrary(hknpParticleShapeLibrary *thi
 hknpParticleShapeLibrary * __thiscall
 hknpParticleShapeLibrary::hknpParticleShapeLibrary
           (hknpParticleShapeLibrary *this,
-          hkArray<hknpConvexShape_const_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hknpConvexShape_const_*,hkContainerHeapAllocator> *particleShapes)
 
 {
-  uint uVar1;
-  int iVar2;
-  hkMemoryAllocator *phVar3;
-  hkMemoryRouter *phVar4;
+  uint numElem;
+  int iVar1;
+  hkMemoryAllocator *phVar2;
+  hkMemoryRouter *phVar3;
+  hknpParticleShapeProperties *phVar4;
   hknpParticleShapeProperties *phVar5;
-  hknpParticleShapeProperties *phVar6;
-  uint uVar7;
-  undefined8 *puVar8;
-  int iVar9;
+  uint uVar6;
+  undefined8 *puVar7;
+  int iVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  hknpParticleShapeProperties *phVar12;
-  uint uVar13;
+  hknpParticleShapeProperties *phVar11;
+  uint uVar12;
+  hknpParticleShapeProperties *phVar13;
   hknpParticleShapeProperties *phVar14;
-  hknpParticleShapeProperties *phVar15;
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
   
-  phVar15 = (hknpParticleShapeProperties *)0x0;
+  phVar14 = (hknpParticleShapeProperties *)0x0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
@@ -87,96 +87,96 @@ hknpParticleShapeLibrary::hknpParticleShapeLibrary
   *(undefined4 *)&(this->m_properties).field_0x8 = 0;
   *(undefined4 *)&(this->m_properties).field_0xc = 0x80000000;
   this->m_maxOuterRadius = 0.0;
-  uVar13 = *(uint *)&param_1->field_0x8;
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_properties).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar13) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  uVar12 = *(uint *)&particleShapes->field_0x8;
+  phVar2 = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_properties).field_0xc & 0x3fffffff;
+  if ((int)uVar6 < (int)uVar12) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    uVar1 = uVar13;
-    if ((int)uVar13 < (int)uVar7) {
-      uVar1 = uVar7;
+    numElem = uVar12;
+    if ((int)uVar12 < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_properties,uVar1,8);
+    hkArrayUtil::_reserve(phVar2,&this->m_properties,numElem,8);
   }
-  iVar9 = *(int *)&(this->m_properties).field_0x8;
-  lVar10 = *(longlong *)&this->m_properties;
-  iVar2 = (iVar9 - uVar13) + -1;
-  lVar11 = (longlong)iVar2;
-  if (-1 < iVar2) {
+  iVar8 = *(int *)&(this->m_properties).field_0x8;
+  lVar9 = *(longlong *)&this->m_properties;
+  iVar1 = (iVar8 - uVar12) + -1;
+  lVar10 = (longlong)iVar1;
+  if (-1 < iVar1) {
     do {
-      phVar12 = *(hknpParticleShapeProperties **)(lVar10 + (longlong)(int)uVar13 * 8 + lVar11 * 8);
-      if (phVar12 != (hknpParticleShapeProperties *)0x0) {
-        hknpParticleShapeProperties::_scalar_deleting_destructor_(phVar12,1);
+      phVar11 = *(hknpParticleShapeProperties **)(lVar9 + (longlong)(int)uVar12 * 8 + lVar10 * 8);
+      if (phVar11 != (hknpParticleShapeProperties *)0x0) {
+        hknpParticleShapeProperties::_scalar_deleting_destructor_(phVar11,1);
       }
-      lVar11 = lVar11 + -1;
-    } while (-1 < lVar11);
-    iVar9 = *(int *)&(this->m_properties).field_0x8;
-    lVar10 = *(longlong *)&this->m_properties;
-  }
-  puVar8 = (undefined8 *)(lVar10 + (longlong)iVar9 * 8);
-  lVar10 = (longlong)(int)(uVar13 - iVar9);
-  if (0 < (int)(uVar13 - iVar9)) {
-    do {
-      if (puVar8 != (undefined8 *)0x0) {
-        *puVar8 = 0;
-      }
-      puVar8 = puVar8 + 1;
       lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+    } while (-1 < lVar10);
+    iVar8 = *(int *)&(this->m_properties).field_0x8;
+    lVar9 = *(longlong *)&this->m_properties;
   }
-  *(uint *)&(this->m_properties).field_0x8 = uVar13;
-  auVar17 = ZEXT1664((undefined1  [16])g_vectorfConstants[5]);
-  phVar12 = phVar15;
-  phVar14 = phVar15;
-  if (0 < *(int *)&param_1->field_0x8) {
+  puVar7 = (undefined8 *)(lVar9 + (longlong)iVar8 * 8);
+  lVar9 = (longlong)(int)(uVar12 - iVar8);
+  if (0 < (int)(uVar12 - iVar8)) {
     do {
-      phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar4 == (hkMemoryRouter *)0x0) {
-        phVar4 = hkMemoryRouter::s_fallbackRouter;
+      if (puVar7 != (undefined8 *)0x0) {
+        *puVar7 = 0;
       }
-      phVar5 = (hknpParticleShapeProperties *)
-               (**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x100);
-      phVar6 = phVar15;
-      if (phVar5 != (hknpParticleShapeProperties *)0x0) {
-        phVar6 = hknpParticleShapeProperties::hknpParticleShapeProperties
-                           (phVar5,*(hknpConvexShape **)
-                                    ((longlong)&(phVar12->m_particleParticleCollisionRadius).m_real
-                                    + *(longlong *)param_1));
+      puVar7 = puVar7 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+  }
+  *(uint *)&(this->m_properties).field_0x8 = uVar12;
+  auVar16 = ZEXT1664((undefined1  [16])g_vectorfConstants[5]);
+  phVar11 = phVar14;
+  phVar13 = phVar14;
+  if (0 < *(int *)&particleShapes->field_0x8) {
+    do {
+      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar3 == (hkMemoryRouter *)0x0) {
+        phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
-      auVar16 = auVar17._0_16_;
-      lVar10 = *(longlong *)&this->m_properties;
-      phVar5 = *(hknpParticleShapeProperties **)
-                ((longlong)&(phVar12->m_particleParticleCollisionRadius).m_real + lVar10);
-      if (phVar5 != (hknpParticleShapeProperties *)0x0) {
-        hknpParticleShapeProperties::_scalar_deleting_destructor_(phVar5,1);
-        auVar16 = auVar17._0_16_;
+      phVar4 = (hknpParticleShapeProperties *)
+               (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x100);
+      phVar5 = phVar14;
+      if (phVar4 != (hknpParticleShapeProperties *)0x0) {
+        phVar5 = hknpParticleShapeProperties::hknpParticleShapeProperties
+                           (phVar4,*(hknpConvexShape **)
+                                    ((longlong)&(phVar11->m_particleParticleCollisionRadius).m_real
+                                    + *(longlong *)particleShapes));
+      }
+      auVar15 = auVar16._0_16_;
+      lVar9 = *(longlong *)&this->m_properties;
+      phVar4 = *(hknpParticleShapeProperties **)
+                ((longlong)&(phVar11->m_particleParticleCollisionRadius).m_real + lVar9);
+      if (phVar4 != (hknpParticleShapeProperties *)0x0) {
+        hknpParticleShapeProperties::_scalar_deleting_destructor_(phVar4,1);
+        auVar15 = auVar16._0_16_;
       }
       *(hknpParticleShapeProperties **)
-       ((longlong)&(phVar12->m_particleParticleCollisionRadius).m_real + lVar10) = phVar6;
-      uVar13 = (int)phVar14 + 1;
-      auVar16 = vmaxps_avx(auVar16,*(undefined1 (*) [16])
+       ((longlong)&(phVar11->m_particleParticleCollisionRadius).m_real + lVar9) = phVar5;
+      uVar12 = (int)phVar13 + 1;
+      auVar15 = vmaxps_avx(auVar15,*(undefined1 (*) [16])
                                     (*(longlong *)
                                       ((longlong)
-                                       &(phVar12->m_particleParticleCollisionRadius).m_real +
+                                       &(phVar11->m_particleParticleCollisionRadius).m_real +
                                       *(longlong *)&this->m_properties) + 0x20));
-      auVar17 = ZEXT1664(auVar16);
-      phVar12 = (hknpParticleShapeProperties *)
-                ((longlong)&(phVar12->m_particleParticleCollisionRadius).m_real + 8);
-      phVar14 = (hknpParticleShapeProperties *)(ulonglong)uVar13;
-    } while ((int)uVar13 < *(int *)&param_1->field_0x8);
+      auVar16 = ZEXT1664(auVar15);
+      phVar11 = (hknpParticleShapeProperties *)
+                ((longlong)&(phVar11->m_particleParticleCollisionRadius).m_real + 8);
+      phVar13 = (hknpParticleShapeProperties *)(ulonglong)uVar12;
+    } while ((int)uVar12 < *(int *)&particleShapes->field_0x8);
   }
-  this->m_maxOuterRadius = auVar17._0_4_;
-  phVar3 = hkMemHeapAllocator();
-  *(undefined4 *)&param_1->field_0x8 = 0;
-  if (-1 < (int)*(uint *)&param_1->field_0xc) {
+  this->m_maxOuterRadius = auVar16._0_4_;
+  phVar2 = hkMemHeapAllocator();
+  *(undefined4 *)&particleShapes->field_0x8 = 0;
+  if (-1 < (int)*(uint *)&particleShapes->field_0xc) {
     hkMemoryAllocator::bufFree2
-              (phVar3,*(void **)param_1,8,*(uint *)&param_1->field_0xc & 0x3fffffff);
+              (phVar2,*(void **)particleShapes,8,*(uint *)&particleShapes->field_0xc & 0x3fffffff);
   }
-  *(undefined8 *)param_1 = 0;
-  *(undefined4 *)&param_1->field_0xc = 0x80000000;
+  *(undefined8 *)particleShapes = 0;
+  *(undefined4 *)&particleShapes->field_0xc = 0x80000000;
   return this;
 }
 
@@ -186,16 +186,16 @@ hknpParticleShapeLibrary::hknpParticleShapeLibrary
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 int __thiscall
-hknpParticleShapeLibrary::addShape(hknpParticleShapeLibrary *this,hknpConvexShape *param_1)
+hknpParticleShapeLibrary::addShape(hknpParticleShapeLibrary *this,hknpConvexShape *convexShape)
 
 {
   undefined8 *puVar1;
   undefined1 auVar2 [16];
   hkMemoryRouter *phVar3;
   hknpParticleShapeProperties *phVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  longlong lVar7;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  longlong lVar6;
   
   phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar3 == (hkMemoryRouter *)0x0) {
@@ -207,34 +207,34 @@ hknpParticleShapeLibrary::addShape(hknpParticleShapeLibrary *this,hknpConvexShap
     phVar4 = (hknpParticleShapeProperties *)0x0;
   }
   else {
-    phVar4 = hknpParticleShapeProperties::hknpParticleShapeProperties(phVar4,param_1);
+    phVar4 = hknpParticleShapeProperties::hknpParticleShapeProperties(phVar4,convexShape);
   }
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_properties).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,&this->m_properties,8);
-    uVar6 = *(uint *)&(this->m_properties).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_properties).field_0x8;
+  if (uVar5 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_properties,8);
+    uVar5 = *(uint *)&(this->m_properties).field_0x8;
   }
-  lVar7 = *(longlong *)&this->m_properties;
-  puVar1 = (undefined8 *)(lVar7 + (longlong)(int)uVar6 * 8);
+  lVar6 = *(longlong *)&this->m_properties;
+  puVar1 = (undefined8 *)(lVar6 + (longlong)(int)uVar5 * 8);
   if (puVar1 != (undefined8 *)0x0) {
     *puVar1 = phVar4;
-    uVar6 = *(uint *)&(this->m_properties).field_0x8;
-    lVar7 = *(longlong *)&this->m_properties;
+    uVar5 = *(uint *)&(this->m_properties).field_0x8;
+    lVar6 = *(longlong *)&this->m_properties;
   }
-  *(uint *)&(this->m_properties).field_0x8 = uVar6 + 1;
+  *(uint *)&(this->m_properties).field_0x8 = uVar5 + 1;
   auVar2 = vmaxss_avx(ZEXT416((uint)this->m_maxOuterRadius),
-                      ZEXT416(*(uint *)(*(longlong *)(lVar7 + -8 + (longlong)(int)(uVar6 + 1) * 8) +
+                      ZEXT416(*(uint *)(*(longlong *)(lVar6 + -8 + (longlong)(int)(uVar5 + 1) * 8) +
                                        0x20)));
   this->m_maxOuterRadius = auVar2._0_4_;
-  return uVar6;
+  return uVar5;
 }
 
 
 // 142F63480  removeShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/hknpparticleshapelibrary.cpp:44)
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
-void __thiscall hknpParticleShapeLibrary::removeShape(hknpParticleShapeLibrary *this,int param_1)
+void __thiscall hknpParticleShapeLibrary::removeShape(hknpParticleShapeLibrary *this,int index)
 
 {
   int iVar1;
@@ -249,7 +249,7 @@ void __thiscall hknpParticleShapeLibrary::removeShape(hknpParticleShapeLibrary *
   undefined1 auVar10 [64];
   
   lVar3 = *(longlong *)&this->m_properties;
-  lVar9 = (longlong)param_1;
+  lVar9 = (longlong)index;
   phVar4 = *(hknpParticleShapeProperties **)(lVar3 + lVar9 * 8);
   if (phVar4 != (hknpParticleShapeProperties *)0x0) {
     hknpParticleShapeProperties::_scalar_deleting_destructor_(phVar4,1);
@@ -262,7 +262,7 @@ void __thiscall hknpParticleShapeLibrary::removeShape(hknpParticleShapeLibrary *
   iVar1 = *(int *)&(this->m_properties).field_0x8;
   iVar6 = iVar1 + -1;
   *(int *)&(this->m_properties).field_0x8 = iVar6;
-  if (iVar6 != param_1) {
+  if (iVar6 != index) {
     *(undefined8 *)(*(longlong *)&this->m_properties + lVar9 * 8) =
          *(undefined8 *)(*(longlong *)&this->m_properties + -8 + (longlong)iVar1 * 8);
   }
@@ -288,7 +288,7 @@ void __thiscall hknpParticleShapeLibrary::removeShape(hknpParticleShapeLibrary *
 
 void __thiscall
 hknpParticleShapeLibrary::onShapeMutated
-          (hknpParticleShapeLibrary *this,hknpShape *param_1,uchar param_2)
+          (hknpParticleShapeLibrary *this,hknpShape *shape,uchar mutationFlags)
 
 {
   return;
@@ -299,19 +299,19 @@ hknpParticleShapeLibrary::onShapeMutated
 
 void __thiscall
 hkArrayBase<hkScopedPtr<hknpParticleShapeProperties>_>::_emplaceBack<hknpParticleShapeProperties_*>
-          (hkArrayBase<hkScopedPtr<hknpParticleShapeProperties>_> *this,hkMemoryAllocator *param_1,
-          hknpParticleShapeProperties **param_2)
+          (hkArrayBase<hkScopedPtr<hknpParticleShapeProperties>_> *this,hkMemoryAllocator *alloc,
+          hknpParticleShapeProperties **t1)
 
 {
   uint uVar1;
   
   uVar1 = this->m_size;
   if (uVar1 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,8);
+    hkArrayUtil::_reserveMore(alloc,this,8);
     uVar1 = this->m_size;
   }
   if (this->m_data + (int)uVar1 != (hkScopedPtr<hknpParticleShapeProperties> *)0x0) {
-    this->m_data[(int)uVar1].m_object = *param_2;
+    this->m_data[(int)uVar1].m_object = *t1;
     this->m_size = this->m_size + 1;
     return;
   }
@@ -326,29 +326,29 @@ hkScopedPtr<hknpParticleShapeProperties> * __thiscall
 hkArray<hkScopedPtr<hknpParticleShapeProperties>,hkContainerHeapAllocator>::
 emplaceBack<hknpParticleShapeProperties_*>
           (hkArray<hkScopedPtr<hknpParticleShapeProperties>,hkContainerHeapAllocator> *this,
-          hknpParticleShapeProperties **param_1)
+          hknpParticleShapeProperties **t1)
 
 {
   undefined8 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  longlong lVar3;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&this->field_0x8;
-  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&this->field_0x8;
+  if (uVar2 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&this->field_0x8;
   }
-  lVar4 = *(longlong *)this;
-  puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar3 * 8);
+  lVar3 = *(longlong *)this;
+  puVar1 = (undefined8 *)(lVar3 + (longlong)(int)uVar2 * 8);
   if (puVar1 != (undefined8 *)0x0) {
-    *puVar1 = *param_1;
-    uVar3 = *(uint *)&this->field_0x8;
-    lVar4 = *(longlong *)this;
+    *puVar1 = *t1;
+    uVar2 = *(uint *)&this->field_0x8;
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar3 + 1;
-  return (hkScopedPtr<hknpParticleShapeProperties> *)(lVar4 + (longlong)(int)uVar3 * 8);
+  *(uint *)&this->field_0x8 = uVar2 + 1;
+  return (hkScopedPtr<hknpParticleShapeProperties> *)(lVar3 + (longlong)(int)uVar2 * 8);
 }
 
 

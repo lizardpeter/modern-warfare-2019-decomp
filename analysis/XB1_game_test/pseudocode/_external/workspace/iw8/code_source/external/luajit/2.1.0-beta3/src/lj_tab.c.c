@@ -2,7 +2,7 @@
 
 // 143805B20  hashkey  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:40)
 
-Node * __cdecl hashkey(GCtab *param_1,TValue *param_2)
+Node * __cdecl hashkey(GCtab *t,TValue *key)
 
 {
   <anonymous_tag_0011E166> <Var1;
@@ -10,32 +10,32 @@ Node * __cdecl hashkey(GCtab *param_1,TValue *param_2)
   uint uVar3;
   uint uVar4;
   
-  <Var1 = param_2->u32;
+  <Var1 = key->u32;
   uVar2 = <Var1.hi;
   uVar3 = (int)uVar2 >> 0xf;
   if (uVar3 == 0xfffffffb) {
-    return (Node *)((param_1->node).ptr64 +
-                   (ulonglong)
-                   (*(uint *)(((ulonglong)<Var1 & 0x7fffffffffff) + 0xc) & param_1->hmask) * 0x18);
+    return (Node *)((t->node).ptr64 +
+                   (ulonglong)(*(uint *)(((ulonglong)<Var1 & 0x7fffffffffff) + 0xc) & t->hmask) *
+                   0x18);
   }
   if (uVar3 < 0xfffffff2) {
     uVar2 = uVar2 * 2;
   }
   else if (uVar3 + 3 < 2) {
-    return (Node *)((param_1->node).ptr64 + (ulonglong)(-uVar3 - 2 & param_1->hmask) * 0x18);
+    return (Node *)((t->node).ptr64 + (ulonglong)(-uVar3 - 2 & t->hmask) * 0x18);
   }
   uVar3 = uVar2 << 0xe | uVar2 >> 0x12;
   uVar4 = (<Var1.lo ^ uVar2) - uVar3;
-  return (Node *)((param_1->node).ptr64 +
+  return (Node *)((t->node).ptr64 +
                  (ulonglong)
                  (((uVar3 << 5 | (uVar2 & 0x3ffff) >> 0xd) ^ uVar4) -
-                  (uVar4 * 0x2000 | uVar4 >> 0x13) & param_1->hmask) * 0x18);
+                  (uVar4 * 0x2000 | uVar4 >> 0x13) & t->hmask) * 0x18);
 }
 
 
 // 143805BF0  newtab  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:101)
 
-GCtab * __cdecl newtab(lua_State *param_1,uint param_2,uint param_3)
+GCtab * __cdecl newtab(lua_State *L,uint asize,uint hbits)
 
 {
   GCtab *pGVar1;
@@ -43,21 +43,21 @@ GCtab * __cdecl newtab(lua_State *param_1,uint param_2,uint param_3)
   ulong64 uVar3;
   uint uVar4;
   
-  if (param_2 - 1 < 0x10) {
-    pGVar1 = lj_mem_newgco(param_1,(ulonglong)param_2 * 8 + 0x40);
+  if (asize - 1 < 0x10) {
+    pGVar1 = lj_mem_newgco(L,(ulonglong)asize * 8 + 0x40);
     pGVar1->gct = '\v';
     pGVar1->nomm = 0xff;
     (pGVar1->array).ptr64 = (ulong64)(pGVar1 + 1);
-    pGVar1->colo = (char)param_2;
+    pGVar1->colo = (char)asize;
     (pGVar1->metatable).gcptr64 = 0;
     pGVar1->hmask = 0;
-    pGVar1->asize = param_2;
-    uVar3 = (param_1->glref).ptr64 + 0xf8;
+    pGVar1->asize = asize;
+    uVar3 = (L->glref).ptr64 + 0xf8;
     (pGVar1->node).ptr64 = uVar3;
     (pGVar1->freetop).ptr64 = uVar3;
   }
   else {
-    pGVar1 = lj_mem_newgco(param_1,0x40);
+    pGVar1 = lj_mem_newgco(L,0x40);
     pGVar1->gct = '\v';
     pGVar1->nomm = 0xff;
     pGVar1->colo = '\0';
@@ -65,25 +65,25 @@ GCtab * __cdecl newtab(lua_State *param_1,uint param_2,uint param_3)
     (pGVar1->metatable).gcptr64 = 0;
     pGVar1->asize = 0;
     pGVar1->hmask = 0;
-    uVar3 = (param_1->glref).ptr64 + 0xf8;
+    uVar3 = (L->glref).ptr64 + 0xf8;
     (pGVar1->node).ptr64 = uVar3;
     (pGVar1->freetop).ptr64 = uVar3;
-    if (param_2 != 0) {
-      if (0x8000001 < param_2) goto LAB_143805d0b;
-      pvVar2 = lj_mem_realloc(param_1,(void *)0x0,0,(ulonglong)param_2 << 3);
+    if (asize != 0) {
+      if (0x8000001 < asize) goto LAB_143805d0b;
+      pvVar2 = lj_mem_realloc(L,(void *)0x0,0,(ulonglong)asize << 3);
       (pGVar1->array).ptr64 = (ulong64)pvVar2;
-      pGVar1->asize = param_2;
+      pGVar1->asize = asize;
     }
   }
-  if (param_3 != 0) {
-    if (0x1a < param_3) {
+  if (hbits != 0) {
+    if (0x1a < hbits) {
 LAB_143805d0b:
                     /* WARNING: Subroutine does not return */
-      lj_err_msg(param_1,LJ_ERR_TABOV);
+      lj_err_msg(L,LJ_ERR_TABOV);
     }
-    uVar4 = 1 << ((byte)param_3 & 0x1f);
+    uVar4 = 1 << ((byte)hbits & 0x1f);
     uVar3 = (ulonglong)uVar4 * 0x18;
-    pvVar2 = lj_mem_realloc(param_1,(void *)0x0,0,uVar3);
+    pvVar2 = lj_mem_realloc(L,(void *)0x0,0,uVar3);
     (pGVar1->node).ptr64 = (ulong64)pvVar2;
     (pGVar1->freetop).ptr64 = (ulong64)((longlong)pvVar2 + uVar3);
     pGVar1->hmask = uVar4 - 1;
@@ -94,14 +94,14 @@ LAB_143805d0b:
 
 // 1438042C0  lj_tab_new  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:159)
 
-GCtab * __cdecl lj_tab_new(lua_State *param_1,uint param_2,uint param_3)
+GCtab * __cdecl lj_tab_new(lua_State *L,uint asize,uint hbits)
 
 {
   GCtab *pGVar1;
   undefined8 *puVar2;
   ulonglong uVar3;
   
-  pGVar1 = newtab(param_1,param_2,param_3);
+  pGVar1 = newtab(L,asize,hbits);
   if (pGVar1->asize != 0) {
     puVar2 = (undefined8 *)(pGVar1->array).ptr64;
     for (uVar3 = (ulonglong)pGVar1->asize; uVar3 != 0; uVar3 = uVar3 - 1) {
@@ -126,35 +126,35 @@ GCtab * __cdecl lj_tab_new(lua_State *param_1,uint param_2,uint param_3)
 
 // 143804340  lj_tab_new_ah  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:168)
 
-GCtab * __cdecl lj_tab_new_ah(lua_State *param_1,int param_2,int param_3)
+GCtab * __cdecl lj_tab_new_ah(lua_State *L,int a,int h)
 
 {
   int iVar1;
   GCtab *pGVar2;
   undefined8 *puVar3;
   ulonglong uVar4;
-  uint uVar5;
-  uint uVar6;
+  uint asize;
+  uint hbits;
   
-  uVar6 = 0;
-  if (param_3 != 0) {
-    if (param_3 == 1) {
-      uVar6 = 1;
+  hbits = 0;
+  if (h != 0) {
+    if (h == 1) {
+      hbits = 1;
     }
     else {
       iVar1 = 0x1f;
-      if (param_3 - 1U != 0) {
-        for (; param_3 - 1U >> iVar1 == 0; iVar1 = iVar1 + -1) {
+      if (h - 1U != 0) {
+        for (; h - 1U >> iVar1 == 0; iVar1 = iVar1 + -1) {
         }
       }
-      uVar6 = iVar1 + 1;
+      hbits = iVar1 + 1;
     }
   }
-  uVar5 = param_2 + 1;
-  if (param_2 < 1) {
-    uVar5 = 0;
+  asize = a + 1;
+  if (a < 1) {
+    asize = 0;
   }
-  pGVar2 = newtab(param_1,uVar5,uVar6);
+  pGVar2 = newtab(L,asize,hbits);
   if (pGVar2->asize != 0) {
     puVar3 = (undefined8 *)(pGVar2->array).ptr64;
     for (uVar4 = (ulonglong)pGVar2->asize; uVar4 != 0; uVar4 = uVar4 - 1) {
@@ -179,7 +179,7 @@ GCtab * __cdecl lj_tab_new_ah(lua_State *param_1,int param_2,int param_3)
 
 // 143804400  lj_tab_dup  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:184)
 
-GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
+GCtab * __cdecl lj_tab_dup(lua_State *L,GCtab *kt)
 
 {
   void *_Dst;
@@ -195,7 +195,7 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
   uint uVar9;
   longlong lVar10;
   
-  uVar9 = param_2->hmask;
+  uVar9 = kt->hmask;
   if (uVar9 == 0) {
     uVar9 = 0;
   }
@@ -207,8 +207,8 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
     }
     uVar9 = iVar4 + 1;
   }
-  pGVar5 = newtab(param_1,param_2->asize,uVar9);
-  if (((param_2->asize != pGVar5->asize) || (param_2->hmask != pGVar5->hmask)) &&
+  pGVar5 = newtab(L,kt->asize,uVar9);
+  if (((kt->asize != pGVar5->asize) || (kt->hmask != pGVar5->hmask)) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_tab.c"
                          ,0xbc,"kt->asize == t->asize && kt->hmask == t->hmask"), iVar4 != 0)) {
@@ -217,9 +217,9 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
     return pGVar5;
   }
   pGVar5->nomm = '\0';
-  uVar9 = param_2->asize;
+  uVar9 = kt->asize;
   if (uVar9 != 0) {
-    _Src = (ulonglong *)(param_2->array).ptr64;
+    _Src = (ulonglong *)(kt->array).ptr64;
     _Dst = (void *)(pGVar5->array).ptr64;
     if (uVar9 < 0x40) {
       if (uVar9 != 0) {
@@ -231,8 +231,8 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
           uVar9 = (uint)((longlong)uVar1 >> 0x2f);
           if (((0xfffffff6 < uVar9 + 4) &&
               ((~uVar9 != (uint)*(byte *)((uVar1 & 0x7fffffffffff) + 9) ||
-               ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar1 & 0x7fffffffffff) + 8)
-                & 3) != 0)))) &&
+               ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar1 & 0x7fffffffffff) + 8) & 3)
+                != 0)))) &&
              (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                  ,0x39d,
@@ -251,12 +251,12 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
       memcpy(_Dst,_Src,(ulonglong)uVar9 << 3);
     }
   }
-  uVar9 = param_2->hmask;
+  uVar9 = kt->hmask;
   if (uVar9 != 0) {
-    uVar2 = (param_2->node).ptr64;
+    uVar2 = (kt->node).ptr64;
     lVar10 = (pGVar5->node).ptr64 - uVar2;
     puVar7 = (undefined8 *)(uVar2 + 8);
-    (pGVar5->freetop).ptr64 = (param_2->freetop).ptr64 + lVar10;
+    (pGVar5->freetop).ptr64 = (kt->freetop).ptr64 + lVar10;
     uVar8 = (ulonglong)(uVar9 + 1);
     do {
       lVar6 = puVar7[1];
@@ -276,7 +276,7 @@ GCtab * __cdecl lj_tab_dup(lua_State *param_1,GCtab *param_2)
 
 // 1438045C0  lj_tab_clear  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:223)
 
-void __cdecl lj_tab_clear(GCtab *param_1)
+void __cdecl lj_tab_clear(GCtab *t)
 
 {
   ulong64 uVar1;
@@ -284,18 +284,18 @@ void __cdecl lj_tab_clear(GCtab *param_1)
   undefined8 *puVar3;
   ulonglong uVar4;
   
-  if (param_1->asize != 0) {
-    puVar3 = (undefined8 *)(param_1->array).ptr64;
-    for (uVar4 = (ulonglong)param_1->asize; uVar4 != 0; uVar4 = uVar4 - 1) {
+  if (t->asize != 0) {
+    puVar3 = (undefined8 *)(t->array).ptr64;
+    for (uVar4 = (ulonglong)t->asize; uVar4 != 0; uVar4 = uVar4 - 1) {
       *puVar3 = 0xffffffffffffffff;
       puVar3 = puVar3 + 1;
     }
   }
-  if (param_1->hmask != 0) {
-    uVar1 = (param_1->node).ptr64;
-    uVar2 = param_1->hmask + 1;
+  if (t->hmask != 0) {
+    uVar1 = (t->node).ptr64;
+    uVar2 = t->hmask + 1;
     uVar4 = (ulonglong)uVar2;
-    (param_1->freetop).ptr64 = uVar1 + (ulonglong)uVar2 * 0x18;
+    (t->freetop).ptr64 = uVar1 + (ulonglong)uVar2 * 0x18;
     puVar3 = (undefined8 *)(uVar1 + 8);
     do {
       puVar3[1] = 0;
@@ -311,7 +311,7 @@ void __cdecl lj_tab_clear(GCtab *param_1)
 
 // 143804640  lj_tab_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:234)
 
-void __cdecl lj_tab_free(global_State *param_1,GCtab *param_2)
+void __cdecl lj_tab_free(global_State *g,GCtab *t)
 
 {
   ulong64 uVar1;
@@ -322,41 +322,41 @@ void __cdecl lj_tab_free(global_State *param_1,GCtab *param_2)
   _func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 *UNRECOVERED_JUMPTABLE_00;
   ulonglong uVar6;
   
-  if (param_2->hmask != 0) {
-    pvVar3 = (void *)(param_2->node).ptr64;
-    uVar6 = (ulonglong)(param_2->hmask + 1);
-    (param_1->gc).total = (param_1->gc).total + uVar6 * -0x18;
-    (*param_1->allocf)(param_1->allocd,pvVar3,uVar6 * 0x18,0);
+  if (t->hmask != 0) {
+    pvVar3 = (void *)(t->node).ptr64;
+    uVar6 = (ulonglong)(t->hmask + 1);
+    (g->gc).total = (g->gc).total + uVar6 * -0x18;
+    (*g->allocf)(g->allocd,pvVar3,uVar6 * 0x18,0);
   }
-  uVar2 = param_2->asize;
-  if ((uVar2 != 0) && (param_2->colo < '\x01')) {
-    pvVar3 = (void *)(param_2->array).ptr64;
-    pvVar4 = param_1->allocd;
-    (param_1->gc).total = (param_1->gc).total + (ulonglong)uVar2 * -8;
-    (*param_1->allocf)(pvVar4,pvVar3,(ulonglong)uVar2 * 8,0);
+  uVar2 = t->asize;
+  if ((uVar2 != 0) && (t->colo < '\x01')) {
+    pvVar3 = (void *)(t->array).ptr64;
+    pvVar4 = g->allocd;
+    (g->gc).total = (g->gc).total + (ulonglong)uVar2 * -8;
+    (*g->allocf)(pvVar4,pvVar3,(ulonglong)uVar2 * 8,0);
   }
-  uVar5 = (param_1->gc).total;
-  pvVar3 = param_1->allocd;
-  UNRECOVERED_JUMPTABLE_00 = param_1->allocf;
-  if (param_2->colo != '\0') {
-    uVar1 = (ulonglong)((int)param_2->colo & 0x7f) * 8 + 0x40;
-    (param_1->gc).total = uVar5 - uVar1;
+  uVar5 = (g->gc).total;
+  pvVar3 = g->allocd;
+  UNRECOVERED_JUMPTABLE_00 = g->allocf;
+  if (t->colo != '\0') {
+    uVar1 = (ulonglong)((int)t->colo & 0x7f) * 8 + 0x40;
+    (g->gc).total = uVar5 - uVar1;
                     /* WARNING: Could not recover jumptable at 0x0001438046d3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*UNRECOVERED_JUMPTABLE_00)(pvVar3,param_2,uVar1,0);
+    (*UNRECOVERED_JUMPTABLE_00)(pvVar3,t,uVar1,0);
     return;
   }
-  (param_1->gc).total = uVar5 - 0x40;
+  (g->gc).total = uVar5 - 0x40;
                     /* WARNING: Could not recover jumptable at 0x0001438046f1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE_00)(pvVar3,param_2,0x40,0);
+  (*UNRECOVERED_JUMPTABLE_00)(pvVar3,t,0x40,0);
   return;
 }
 
 
 // 143804700  lj_tab_resize  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:249)
 
-void __cdecl lj_tab_resize(lua_State *param_1,GCtab *param_2,uint param_3,uint param_4)
+void __cdecl lj_tab_resize(lua_State *L,GCtab *t,uint asize,uint hbits)
 
 {
   uint uVar1;
@@ -375,19 +375,19 @@ void __cdecl lj_tab_resize(lua_State *param_1,GCtab *param_2,uint param_3,uint p
   longlong lVar14;
   ulonglong uVar15;
   
-  puVar2 = (ulonglong *)(param_2->node).ptr64;
-  uVar1 = param_2->asize;
+  puVar2 = (ulonglong *)(t->node).ptr64;
+  uVar1 = t->asize;
   uVar12 = (ulonglong)uVar1;
-  uVar5 = param_2->hmask;
-  if (uVar1 < param_3) {
-    if (0x8000001 < param_3) goto LAB_143804a94;
-    puVar13 = (ulonglong *)(param_2->array).ptr64;
-    if (param_2->colo < '\x01') {
-      pvVar6 = lj_mem_realloc(param_1,puVar13,uVar12 * 8,(ulonglong)param_3 * 8);
+  uVar5 = t->hmask;
+  if (uVar1 < asize) {
+    if (0x8000001 < asize) goto LAB_143804a94;
+    puVar13 = (ulonglong *)(t->array).ptr64;
+    if (t->colo < '\x01') {
+      pvVar6 = lj_mem_realloc(L,puVar13,uVar12 * 8,(ulonglong)asize * 8);
     }
     else {
-      pvVar6 = lj_mem_realloc(param_1,(void *)0x0,0,(ulonglong)param_3 * 8);
-      param_2->colo = param_2->colo | 0x80;
+      pvVar6 = lj_mem_realloc(L,(void *)0x0,0,(ulonglong)asize * 8);
+      t->colo = t->colo | 0x80;
       if (uVar1 != 0) {
         lVar14 = (longlong)pvVar6 - (longlong)puVar13;
         uVar11 = uVar12;
@@ -397,8 +397,8 @@ void __cdecl lj_tab_resize(lua_State *param_1,GCtab *param_2,uint param_3,uint p
           uVar10 = (uint)((longlong)uVar15 >> 0x2f);
           if ((0xfffffff6 < uVar10 + 4) &&
              (((~uVar10 != (uint)*(byte *)((uVar15 & 0x7fffffffffff) + 9) ||
-               ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-                 *(byte *)((uVar15 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+               ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar15 & 0x7fffffffffff) + 8) & 3)
+                != 0)) &&
               (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                  ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                   ,0x39d,
@@ -413,35 +413,35 @@ void __cdecl lj_tab_resize(lua_State *param_1,GCtab *param_2,uint param_3,uint p
         } while (uVar11 != 0);
       }
     }
-    (param_2->array).ptr64 = (ulong64)pvVar6;
-    param_2->asize = param_3;
-    if (uVar1 < param_3) {
+    (t->array).ptr64 = (ulong64)pvVar6;
+    t->asize = asize;
+    if (uVar1 < asize) {
       puVar7 = (undefined8 *)((longlong)pvVar6 + uVar12 * 8);
-      for (uVar11 = (ulonglong)(param_3 - uVar1); uVar11 != 0; uVar11 = uVar11 - 1) {
+      for (uVar11 = (ulonglong)(asize - uVar1); uVar11 != 0; uVar11 = uVar11 - 1) {
         *puVar7 = 0xffffffffffffffff;
         puVar7 = puVar7 + 1;
       }
     }
   }
-  uVar11 = (ulonglong)param_3;
-  if (param_4 == 0) {
-    uVar8 = (param_1->glref).ptr64 + 0xf8;
-    (param_2->node).ptr64 = uVar8;
-    param_2->hmask = 0;
-    (param_2->freetop).ptr64 = uVar8;
+  uVar11 = (ulonglong)asize;
+  if (hbits == 0) {
+    uVar8 = (L->glref).ptr64 + 0xf8;
+    (t->node).ptr64 = uVar8;
+    t->hmask = 0;
+    (t->freetop).ptr64 = uVar8;
   }
   else {
-    if (0x1a < param_4) {
+    if (0x1a < hbits) {
 LAB_143804a94:
                     /* WARNING: Subroutine does not return */
-      lj_err_msg(param_1,LJ_ERR_TABOV);
+      lj_err_msg(L,LJ_ERR_TABOV);
     }
-    uVar10 = 1 << ((byte)param_4 & 0x1f);
+    uVar10 = 1 << ((byte)hbits & 0x1f);
     uVar15 = (ulonglong)uVar10;
-    pvVar6 = lj_mem_realloc(param_1,(void *)0x0,0,(ulonglong)uVar10 * 0x18);
-    (param_2->node).ptr64 = (ulong64)pvVar6;
-    (param_2->freetop).ptr64 = (ulong64)((ulonglong)uVar10 * 0x18 + (longlong)pvVar6);
-    param_2->hmask = uVar10 - 1;
+    pvVar6 = lj_mem_realloc(L,(void *)0x0,0,(ulonglong)uVar10 * 0x18);
+    (t->node).ptr64 = (ulong64)pvVar6;
+    (t->freetop).ptr64 = (ulong64)((ulonglong)uVar10 * 0x18 + (longlong)pvVar6);
+    t->hmask = uVar10 - 1;
     if ((uVar10 - 1 == 0) &&
        (iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_tab.c"
@@ -459,21 +459,21 @@ LAB_143804a94:
       uVar15 = uVar15 - 1;
     } while (uVar15 != 0);
   }
-  if (param_3 < uVar1) {
-    pvVar6 = (void *)(param_2->array).ptr64;
-    param_2->asize = param_3;
+  if (asize < uVar1) {
+    pvVar6 = (void *)(t->array).ptr64;
+    t->asize = asize;
     uVar8 = uVar11 * 8;
     puVar13 = (ulonglong *)(uVar8 + (longlong)pvVar6);
     do {
       if (*puVar13 != 0xffffffffffffffff) {
-        pTVar9 = lj_tab_setinth(param_1,param_2,(int)uVar11);
+        pTVar9 = lj_tab_setinth(L,t,(int)uVar11);
         uVar15 = *puVar13;
         pTVar9->it64 = uVar15;
         uVar10 = (uint)((longlong)uVar15 >> 0x2f);
         if (((0xfffffff6 < uVar10 + 4) &&
             ((~uVar10 != (uint)*(byte *)((uVar15 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar15 & 0x7fffffffffff) + 8)
-              & 3) != 0)))) &&
+             ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar15 & 0x7fffffffffff) + 8) & 3)
+              != 0)))) &&
            (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                ,0x39d,
@@ -488,9 +488,9 @@ LAB_143804a94:
       uVar11 = (ulonglong)uVar10;
       puVar13 = puVar13 + 1;
     } while (uVar10 < uVar1);
-    if (param_2->colo < '\x01') {
-      pvVar6 = lj_mem_realloc(param_1,pvVar6,uVar12 * 8,uVar8);
-      (param_2->array).ptr64 = (ulong64)pvVar6;
+    if (t->colo < '\x01') {
+      pvVar6 = lj_mem_realloc(L,pvVar6,uVar12 * 8,uVar8);
+      (t->array).ptr64 = (ulong64)pvVar6;
     }
   }
   if (uVar5 != 0) {
@@ -499,14 +499,14 @@ LAB_143804a94:
     puVar13 = puVar2;
     do {
       if (*puVar13 != 0xffffffffffffffff) {
-        pTVar9 = lj_tab_set(param_1,param_2,(TValue *)(puVar13 + 1));
+        pTVar9 = lj_tab_set(L,t,(TValue *)(puVar13 + 1));
         uVar11 = *puVar13;
         pTVar9->it64 = uVar11;
         uVar1 = (uint)((longlong)uVar11 >> 0x2f);
         if ((0xfffffff6 < uVar1 + 4) &&
            (((~uVar1 != (uint)*(byte *)((uVar11 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar11 & 0x7fffffffffff) + 8)
-              & 3) != 0)) &&
+             ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar11 & 0x7fffffffffff) + 8) & 3)
+              != 0)) &&
             (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                 ,0x39d,
@@ -520,7 +520,7 @@ LAB_143804a94:
       puVar13 = puVar13 + 3;
       uVar12 = uVar12 - 1;
     } while (uVar12 != 0);
-    uVar8 = (param_1->glref).ptr64;
+    uVar8 = (L->glref).ptr64;
     *(longlong *)(uVar8 + 0x30) = *(longlong *)(uVar8 + 0x30) + (ulonglong)uVar5 * -0x18;
     (**(code **)(uVar8 + 0x10))(*(undefined8 *)(uVar8 + 0x18),puVar2,(ulonglong)uVar5 * 0x18,0);
   }
@@ -533,7 +533,7 @@ LAB_143804a94:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl rehashtab(lua_State *param_1,GCtab *param_2,TValue *param_3)
+void __cdecl rehashtab(lua_State *L,GCtab *t,TValue *ek)
 
 {
   uint uVar1;
@@ -554,7 +554,7 @@ void __cdecl rehashtab(lua_State *param_1,GCtab *param_2,TValue *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar11 = param_2->asize;
+  uVar11 = t->asize;
   piVar8 = local_a8;
   for (lVar3 = 0x1c; lVar3 != 0; lVar3 = lVar3 + -1) {
     *piVar8 = 0;
@@ -575,7 +575,7 @@ void __cdecl rehashtab(lua_State *param_1,GCtab *param_2,TValue *param_3)
       iVar6 = 0;
       while (uVar2 <= uVar10) {
         iVar9 = iVar6 + 1;
-        if (*(longlong *)((param_2->array).ptr64 + uVar13 * 8) == -1) {
+        if (*(longlong *)((t->array).ptr64 + uVar13 * 8) == -1) {
           iVar9 = iVar6;
         }
         uVar2 = (int)uVar13 + 1;
@@ -590,8 +590,8 @@ void __cdecl rehashtab(lua_State *param_1,GCtab *param_2,TValue *param_3)
   }
   iVar6 = 0;
   iVar9 = 0;
-  pdVar4 = (double *)((param_2->node).ptr64 + 8);
-  uVar13 = (ulonglong)(param_2->hmask + 1);
+  pdVar4 = (double *)((t->node).ptr64 + 8);
+  uVar13 = (ulonglong)(t->hmask + 1);
   uVar11 = 1;
   do {
     if (pdVar4[-1] != -NAN) {
@@ -622,9 +622,9 @@ LAB_143805e8d:
     pdVar4 = pdVar4 + 3;
     uVar13 = uVar13 - 1;
   } while (uVar13 != 0);
-  if ((uint)((int)(param_3->_s_4).it >> 0xf) < 0xfffffff2) {
-    uVar1 = (uint)param_3->n;
-    if ((uVar1 < 0x8000001) && (param_3->n == (double)(int)uVar1)) {
+  if ((uint)((int)(ek->_s_4).it >> 0xf) < 0xfffffff2) {
+    uVar1 = (uint)ek->n;
+    if ((uVar1 < 0x8000001) && (ek->n == (double)(int)uVar1)) {
       if ((int)uVar1 < 3) {
         iVar12 = 1;
         local_a8[0] = local_a8[0] + 1;
@@ -675,37 +675,37 @@ LAB_143805eef:
     }
     uVar11 = iVar5 + 1;
   }
-  lj_tab_resize(param_1,param_2,uVar10,uVar11);
+  lj_tab_resize(L,t,uVar10,uVar11);
   return;
 }
 
 
 // 143804AC0  lj_tab_reasize  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:396)
 
-void __cdecl lj_tab_reasize(lua_State *param_1,GCtab *param_2,uint param_3)
+void __cdecl lj_tab_reasize(lua_State *L,GCtab *t,uint nasize)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = param_2->hmask;
+  uVar1 = t->hmask;
   if (uVar1 != 0) {
     iVar2 = 0x1f;
     if (uVar1 != 0) {
       for (; uVar1 >> iVar2 == 0; iVar2 = iVar2 + -1) {
       }
     }
-    lj_tab_resize(param_1,param_2,param_3 + 1,iVar2 + 1);
+    lj_tab_resize(L,t,nasize + 1,iVar2 + 1);
     return;
   }
-  lj_tab_resize(param_1,param_2,param_3 + 1,0);
+  lj_tab_resize(L,t,nasize + 1,0);
   return;
 }
 
 
 // 143804B00  lj_tab_getinth  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:403)
 
-TValue * __cdecl lj_tab_getinth(GCtab *param_1,int param_2)
+TValue * __cdecl lj_tab_getinth(GCtab *t,int key)
 
 {
   uint uVar1;
@@ -714,15 +714,15 @@ TValue * __cdecl lj_tab_getinth(GCtab *param_1,int param_2)
   uint uVar4;
   double dVar5;
   
-  dVar5 = (double)param_2;
+  dVar5 = (double)key;
   uVar3 = (uint)((ulonglong)dVar5 >> 0x20);
   uVar4 = uVar3 << 0xf | (uVar3 & 0x7fffffff) >> 0x11;
   uVar1 = (uVar3 * 2 ^ SUB84(dVar5,0)) - uVar4;
   pTVar2 = (TValue *)
-           ((param_1->node).ptr64 +
+           ((t->node).ptr64 +
            (ulonglong)
            (((uVar4 << 5 | (uVar3 & 0x1ffff) >> 0xc) ^ uVar1) - (uVar1 * 0x2000 | uVar1 >> 0x13) &
-           param_1->hmask) * 0x18);
+           t->hmask) * 0x18);
   while ((0xfffffff1 < (uint)((int)pTVar2[1]._s_4.it >> 0xf) || (dVar5 != pTVar2[1].n))) {
     pTVar2 = (TValue *)pTVar2[2].u64;
     if (pTVar2 == (TValue *)0x0) {
@@ -735,14 +735,14 @@ TValue * __cdecl lj_tab_getinth(GCtab *param_1,int param_2)
 
 // 143804BA0  lj_tab_getstr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:416)
 
-TValue * __cdecl lj_tab_getstr(GCtab *param_1,GCstr *param_2)
+TValue * __cdecl lj_tab_getstr(GCtab *t,GCstr *key)
 
 {
   TValue *pTVar1;
   
-  pTVar1 = (TValue *)((param_1->node).ptr64 + (ulonglong)(param_1->hmask & param_2->hash) * 0x18);
+  pTVar1 = (TValue *)((t->node).ptr64 + (ulonglong)(t->hmask & key->hash) * 0x18);
   while (((int)pTVar1[1]._s_4.it >> 0xf != -5 ||
-         ((GCstr *)((ulonglong)pTVar1[1]._s_4 & 0x7fffffffffff) != param_2))) {
+         ((GCstr *)((ulonglong)pTVar1[1]._s_4 & 0x7fffffffffff) != key))) {
     pTVar1 = (TValue *)pTVar1[2].u64;
     if (pTVar1 == (TValue *)0x0) {
       return (TValue *)0x0;
@@ -754,7 +754,7 @@ TValue * __cdecl lj_tab_getstr(GCtab *param_1,GCstr *param_2)
 
 // 143804C00  lj_tab_get  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:426)
 
-TValue * __cdecl lj_tab_get(lua_State *param_1,GCtab *param_2,TValue *param_3)
+TValue * __cdecl lj_tab_get(lua_State *L,GCtab *t,TValue *key)
 
 {
   ulonglong uVar1;
@@ -764,12 +764,12 @@ TValue * __cdecl lj_tab_get(lua_State *param_1,GCtab *param_2,TValue *param_3)
   MRef MVar5;
   uint uVar6;
   
-  uVar1 = param_3->it64;
+  uVar1 = key->it64;
   uVar6 = (uint)((longlong)uVar1 >> 0x2f);
   if (uVar6 == 0xfffffffb) {
     pTVar4 = (TValue *)
-             ((param_2->node).ptr64 +
-             (ulonglong)(*(uint *)((uVar1 & 0x7fffffffffff) + 0xc) & param_2->hmask) * 0x18);
+             ((t->node).ptr64 +
+             (ulonglong)(*(uint *)((uVar1 & 0x7fffffffffff) + 0xc) & t->hmask) * 0x18);
     do {
       if (((int)pTVar4[1]._s_4.it >> 0xf == -5) &&
          (((ulonglong)pTVar4[1]._s_4 & 0x7fffffffffff) == (uVar1 & 0x7fffffffffff))) {
@@ -780,13 +780,13 @@ TValue * __cdecl lj_tab_get(lua_State *param_1,GCtab *param_2,TValue *param_3)
   }
   else {
     if (uVar6 < 0xfffffff2) {
-      uVar6 = (uint)param_3->n;
-      if (param_3->n == (double)(int)uVar6) {
-        if (uVar6 < param_2->asize) {
-          pTVar4 = (TValue *)((param_2->array).ptr64 + (longlong)(int)uVar6 * 8);
+      uVar6 = (uint)key->n;
+      if (key->n == (double)(int)uVar6) {
+        if (uVar6 < t->asize) {
+          pTVar4 = (TValue *)((t->array).ptr64 + (longlong)(int)uVar6 * 8);
         }
         else {
-          pTVar4 = lj_tab_getinth(param_2,uVar6);
+          pTVar4 = lj_tab_getinth(t,uVar6);
         }
         if (pTVar4 != (TValue *)0x0) {
           return pTVar4;
@@ -795,9 +795,9 @@ TValue * __cdecl lj_tab_get(lua_State *param_1,GCtab *param_2,TValue *param_3)
       }
     }
     else if (uVar1 == 0xffffffffffffffff) goto LAB_143804c6f;
-    MVar5.ptr64 = (ulong64)hashkey(param_2,param_3);
+    MVar5.ptr64 = (ulong64)hashkey(t,key);
     do {
-      iVar3 = lj_obj_equal((TValue *)(MVar5.ptr64 + 8),param_3);
+      iVar3 = lj_obj_equal((TValue *)(MVar5.ptr64 + 8),key);
       if (iVar3 != 0) {
         return (TValue *)MVar5.ptr64;
       }
@@ -805,7 +805,7 @@ TValue * __cdecl lj_tab_get(lua_State *param_1,GCtab *param_2,TValue *param_3)
     } while (MVar5.ptr64 != 0);
   }
 LAB_143804c6f:
-  if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+  if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_tab.c"
                          ,0x1c6,
@@ -815,13 +815,13 @@ LAB_143804c6f:
     pTVar4 = (TValue *)(*pcVar2)();
     return pTVar4;
   }
-  return (TValue *)((param_1->glref).ptr64 + 0xf8);
+  return (TValue *)((L->glref).ptr64 + 0xf8);
 }
 
 
 // 143804D80  lj_tab_newkey  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:461)
 
-TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3)
+TValue * __cdecl lj_tab_newkey(lua_State *L,GCtab *t,TValue *key)
 
 {
   longlong *plVar1;
@@ -837,12 +837,11 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
   MRef MVar11;
   MRef MVar12;
   
-  pTVar7 = &hashkey(param_2,param_3)->val;
-  if ((pTVar7->u64 != 0xffffffffffffffff) || (MVar12.ptr64 = (ulong64)pTVar7, param_2->hmask == 0))
-  {
-    plVar1 = (longlong *)(param_2->node).ptr64;
-    MVar12.ptr64 = (param_2->freetop).ptr64;
-    if (((MVar12.ptr64 < plVar1) || (plVar1 + (ulonglong)param_2->hmask * 3 + 3 < MVar12.ptr64)) &&
+  pTVar7 = &hashkey(t,key)->val;
+  if ((pTVar7->u64 != 0xffffffffffffffff) || (MVar12.ptr64 = (ulong64)pTVar7, t->hmask == 0)) {
+    plVar1 = (longlong *)(t->node).ptr64;
+    MVar12.ptr64 = (t->freetop).ptr64;
+    if (((MVar12.ptr64 < plVar1) || (plVar1 + (ulonglong)t->hmask * 3 + 3 < MVar12.ptr64)) &&
        (iVar6 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_tab.c"
                            ,0x1d2,"freenode >= nodebase && freenode <= nodebase+t->hmask+1"),
@@ -854,14 +853,14 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
     do {
       plVar10 = (longlong *)MVar12.ptr64;
       if (plVar10 == plVar1) {
-        rehashtab(param_1,param_2,param_3);
-        pTVar7 = lj_tab_set(param_1,param_2,param_3);
+        rehashtab(L,t,key);
+        pTVar7 = lj_tab_set(L,t,key);
         return pTVar7;
       }
       MVar12.ptr64 = (ulong64)(plVar10 + -3);
     } while (plVar10[-2] != -1);
-    (param_2->freetop).ptr64 = MVar12.ptr64;
-    if (((longlong *)MVar12.ptr64 == (longlong *)((param_1->glref).ptr64 + 0xf8)) &&
+    (t->freetop).ptr64 = MVar12.ptr64;
+    if (((longlong *)MVar12.ptr64 == (longlong *)((L->glref).ptr64 + 0xf8)) &&
        (iVar6 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_tab.c"
                            ,0x1da,
@@ -871,7 +870,7 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
       pTVar7 = (TValue *)(*pcVar3)();
       return pTVar7;
     }
-    pTVar8 = &hashkey(param_2,pTVar7 + 1)->val;
+    pTVar8 = &hashkey(t,pTVar7 + 1)->val;
     if (pTVar8 == pTVar7) {
       *(TValue *)(plVar10 + -1) = pTVar7[2];
       pTVar7[2].u64 = MVar12.ptr64;
@@ -895,10 +894,10 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
         if ((((int)((longlong)*(ulonglong *)(MVar11.ptr64 + 8) >> 0x2f) == -5) &&
             (*(longlong *)MVar11.ptr64 != -1)) &&
            ((TValue *)
-            ((param_2->node).ptr64 +
+            ((t->node).ptr64 +
             (ulonglong)
-            (*(uint *)((*(ulonglong *)(MVar11.ptr64 + 8) & 0x7fffffffffff) + 0xc) & param_2->hmask)
-            * 0x18) == pTVar7)) {
+            (*(uint *)((*(ulonglong *)(MVar11.ptr64 + 8) & 0x7fffffffffff) + 0xc) & t->hmask) * 0x18
+            ) == pTVar7)) {
           *(longlong *)(MVar5.ptr64 + 0x10) = *(longlong *)(MVar11.ptr64 + 0x10);
           *(TValue *)(MVar11.ptr64 + 0x10) = pTVar7[2];
           pTVar7[2].u64 = MVar11.ptr64;
@@ -908,14 +907,14 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
       }
     }
   }
-  TVar9.u64 = param_3->u64;
-  if (param_3->u64 == 0x8000000000000000) {
+  TVar9.u64 = key->u64;
+  if (key->u64 == 0x8000000000000000) {
     TVar9.u64 = 0;
   }
   *(TValue *)(MVar12.ptr64 + 8) = TVar9;
-  if ((param_2->marked & 4) != 0) {
-    uVar2 = (param_1->glref).ptr64;
-    if (((~*(byte *)(uVar2 + 0x40) & param_2->marked & 3) != 0) &&
+  if ((t->marked & 4) != 0) {
+    uVar2 = (L->glref).ptr64;
+    if (((~*(byte *)(uVar2 + 0x40) & t->marked & 3) != 0) &&
        (iVar6 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                            ,0x54,
@@ -934,9 +933,9 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
       pTVar7 = (TValue *)(*pcVar3)();
       return pTVar7;
     }
-    param_2->marked = param_2->marked & 0xfb;
-    (param_2->gclist).gcptr64 = *(ulong64 *)(uVar2 + 0x60);
-    *(GCtab **)(uVar2 + 0x60) = param_2;
+    t->marked = t->marked & 0xfb;
+    (t->gclist).gcptr64 = *(ulong64 *)(uVar2 + 0x60);
+    *(GCtab **)(uVar2 + 0x60) = t;
   }
                     /* WARNING: Load size is inaccurate */
   if ((*MVar12.ptr64 != 0xffffffffffffffff) &&
@@ -953,7 +952,7 @@ TValue * __cdecl lj_tab_newkey(lua_State *param_1,GCtab *param_2,TValue *param_3
 
 // 143805040  lj_tab_setinth  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:513)
 
-TValue * __cdecl lj_tab_setinth(lua_State *param_1,GCtab *param_2,int param_3)
+TValue * __cdecl lj_tab_setinth(lua_State *L,GCtab *t,int key)
 
 {
   TValue *pTVar1;
@@ -962,20 +961,20 @@ TValue * __cdecl lj_tab_setinth(lua_State *param_1,GCtab *param_2,int param_3)
   uint uVar4;
   TValue local_res10 [3];
   
-  local_res10[0].n = (double)param_3;
+  local_res10[0].n = (double)key;
   uVar3 = local_res10[0]._s_4.it;
   uVar4 = uVar3 << 0xf | (uVar3 & 0x7fffffff) >> 0x11;
   uVar2 = (uVar3 * 2 ^ local_res10[0].u32.lo) - uVar4;
   pTVar1 = (TValue *)
-           ((param_2->node).ptr64 +
+           ((t->node).ptr64 +
            (ulonglong)
            (((uVar4 << 5 | (uVar3 & 0x1ffff) >> 0xc) ^ uVar2) - (uVar2 * 0x2000 | uVar2 >> 0x13) &
-           param_2->hmask) * 0x18);
+           t->hmask) * 0x18);
   while ((0xfffffff1 < (uint)((int)pTVar1[1]._s_4.it >> 0xf) || (local_res10[0].n != pTVar1[1].n)))
   {
     pTVar1 = (TValue *)pTVar1[2].u64;
     if (pTVar1 == (TValue *)0x0) {
-      pTVar1 = lj_tab_newkey(param_1,param_2,local_res10);
+      pTVar1 = lj_tab_newkey(L,t,local_res10);
       return pTVar1;
     }
   }
@@ -985,7 +984,7 @@ TValue * __cdecl lj_tab_setinth(lua_State *param_1,GCtab *param_2,int param_3)
 
 // 1438050E0  lj_tab_setstr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:526)
 
-TValue * __cdecl lj_tab_setstr(lua_State *param_1,GCtab *param_2,GCstr *param_3)
+TValue * __cdecl lj_tab_setstr(lua_State *L,GCtab *t,GCstr *key)
 
 {
   code *pcVar1;
@@ -994,17 +993,17 @@ TValue * __cdecl lj_tab_setstr(lua_State *param_1,GCtab *param_2,GCstr *param_3)
   TValue *pTVar4;
   TValue local_res10 [3];
   
-  pTVar4 = (TValue *)((param_2->node).ptr64 + (ulonglong)(param_2->hmask & param_3->hash) * 0x18);
+  pTVar4 = (TValue *)((t->node).ptr64 + (ulonglong)(t->hmask & key->hash) * 0x18);
   while (((int)pTVar4[1]._s_4.it >> 0xf != -5 ||
-         ((GCstr *)((ulonglong)pTVar4[1]._s_4 & 0x7fffffffffff) != param_3))) {
+         ((GCstr *)((ulonglong)pTVar4[1]._s_4 & 0x7fffffffffff) != key))) {
     pTVar4 = (TValue *)pTVar4[2].u64;
     if (pTVar4 == (TValue *)0x0) {
-      local_res10[0].u64 = (ulonglong)param_3 | 0xfffd800000000000;
+      local_res10[0].u64 = (ulonglong)key | 0xfffd800000000000;
       uVar2 = (int)local_res10[0]._s_4.it >> 0xf;
       if ((0xfffffff6 < uVar2 + 4) &&
-         ((~uVar2 != (uint)*(byte *)(((ulonglong)param_3 & 0x7fffffffffff) + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-            *(byte *)(((ulonglong)param_3 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+         ((~uVar2 != (uint)*(byte *)(((ulonglong)key & 0x7fffffffffff) + 9) ||
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)key & 0x7fffffffffff) + 8) &
+           3) != 0)))) {
         iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x36e,
@@ -1016,7 +1015,7 @@ TValue * __cdecl lj_tab_setstr(lua_State *param_1,GCtab *param_2,GCstr *param_3)
           return pTVar4;
         }
       }
-      pTVar4 = lj_tab_newkey(param_1,param_2,local_res10);
+      pTVar4 = lj_tab_newkey(L,t,local_res10);
       return pTVar4;
     }
   }
@@ -1026,7 +1025,7 @@ TValue * __cdecl lj_tab_setstr(lua_State *param_1,GCtab *param_2,GCstr *param_3)
 
 // 1438051E0  lj_tab_set  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:538)
 
-TValue * __cdecl lj_tab_set(lua_State *param_1,GCtab *param_2,TValue *param_3)
+TValue * __cdecl lj_tab_set(lua_State *L,GCtab *t,TValue *key)
 
 {
   code *pcVar1;
@@ -1037,38 +1036,37 @@ TValue * __cdecl lj_tab_set(lua_State *param_1,GCtab *param_2,TValue *param_3)
   ulonglong uVar6;
   TValue local_res10;
   
-  param_2->nomm = '\0';
-  uVar6 = param_3->it64;
+  t->nomm = '\0';
+  uVar6 = key->it64;
   uVar5 = (uint)((longlong)uVar6 >> 0x2f);
   if (uVar5 != 0xfffffffb) {
     if (uVar5 < 0xfffffff2) {
-      uVar5 = (uint)param_3->n;
-      if (param_3->n == (double)(int)uVar5) {
-        if (uVar5 < param_2->asize) {
-          return (TValue *)((param_2->array).ptr64 + (longlong)(int)uVar5 * 8);
+      uVar5 = (uint)key->n;
+      if (key->n == (double)(int)uVar5) {
+        if (uVar5 < t->asize) {
+          return (TValue *)((t->array).ptr64 + (longlong)(int)uVar5 * 8);
         }
-        pTVar3 = lj_tab_setinth(param_1,param_2,uVar5);
+        pTVar3 = lj_tab_setinth(L,t,uVar5);
         return pTVar3;
       }
     }
     else if (uVar6 == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
-      lj_err_msg(param_1,LJ_ERR_NILIDX);
+      lj_err_msg(L,LJ_ERR_NILIDX);
     }
-    MVar4.ptr64 = (ulong64)hashkey(param_2,param_3);
+    MVar4.ptr64 = (ulong64)hashkey(t,key);
     do {
-      iVar2 = lj_obj_equal((TValue *)(MVar4.ptr64 + 8),param_3);
+      iVar2 = lj_obj_equal((TValue *)(MVar4.ptr64 + 8),key);
       if (iVar2 != 0) {
         return (TValue *)MVar4.ptr64;
       }
       MVar4.ptr64 = ((TValue *)(MVar4.ptr64 + 0x10))->u64;
     } while (MVar4.ptr64 != 0);
-    pTVar3 = lj_tab_newkey(param_1,param_2,param_3);
+    pTVar3 = lj_tab_newkey(L,t,key);
     return pTVar3;
   }
   uVar6 = uVar6 & 0x7fffffffffff;
-  pTVar3 = (TValue *)
-           ((param_2->node).ptr64 + (ulonglong)(*(uint *)(uVar6 + 0xc) & param_2->hmask) * 0x18);
+  pTVar3 = (TValue *)((t->node).ptr64 + (ulonglong)(*(uint *)(uVar6 + 0xc) & t->hmask) * 0x18);
   do {
     if (((int)pTVar3[1]._s_4.it >> 0xf == -5) &&
        (((ulonglong)pTVar3[1]._s_4 & 0x7fffffffffff) == uVar6)) {
@@ -1078,7 +1076,7 @@ TValue * __cdecl lj_tab_set(lua_State *param_1,GCtab *param_2,TValue *param_3)
   } while (pTVar3 != (TValue *)0x0);
   local_res10.u64 = uVar6 | 0xfffd800000000000;
   if (((~((int)local_res10._s_4.it >> 0xf) != (uint)*(byte *)(uVar6 + 9)) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar6 + 8) & 3) != 0)) &&
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar6 + 8) & 3) != 0)) &&
      (iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -1088,14 +1086,14 @@ TValue * __cdecl lj_tab_set(lua_State *param_1,GCtab *param_2,TValue *param_3)
     pTVar3 = (TValue *)(*pcVar1)();
     return pTVar3;
   }
-  pTVar3 = lj_tab_newkey(param_1,param_2,&local_res10);
+  pTVar3 = lj_tab_newkey(L,t,&local_res10);
   return pTVar3;
 }
 
 
 // 1438053A0  lj_tab_next  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:599)
 
-int __cdecl lj_tab_next(lua_State *param_1,GCtab *param_2,TValue *param_3)
+int __cdecl lj_tab_next(lua_State *L,GCtab *t,TValue *key)
 
 {
   uint uVar1;
@@ -1107,38 +1105,38 @@ int __cdecl lj_tab_next(lua_State *param_1,GCtab *param_2,TValue *param_3)
   uint uVar7;
   ulonglong uVar8;
   
-  if ((uint)((int)(param_3->_s_4).it >> 0xf) < 0xfffffff2) {
-    uVar7 = (uint)param_3->n;
-    if ((uVar7 < param_2->asize) && (param_3->n == (double)(int)uVar7)) goto LAB_143805451;
+  if ((uint)((int)(key->_s_4).it >> 0xf) < 0xfffffff2) {
+    uVar7 = (uint)key->n;
+    if ((uVar7 < t->asize) && (key->n == (double)(int)uVar7)) goto LAB_143805451;
   }
-  if (param_3->_s_4 == (TValue_s_4)0xffffffffffffffff) {
+  if (key->_s_4 == (TValue_s_4)0xffffffffffffffff) {
     uVar7 = 0xffffffff;
   }
   else {
-    pNVar6 = hashkey(param_2,param_3);
+    pNVar6 = hashkey(t,key);
     do {
-      iVar5 = lj_obj_equal(&pNVar6->key,param_3);
+      iVar5 = lj_obj_equal(&pNVar6->key,key);
       if (iVar5 != 0) {
-        uVar7 = (int)((longlong)((longlong)pNVar6 - (param_2->node).ptr64) / 0x18) + param_2->asize;
+        uVar7 = (int)((longlong)((longlong)pNVar6 - (t->node).ptr64) / 0x18) + t->asize;
         goto LAB_143805451;
       }
       pNVar6 = (Node *)(pNVar6->next).ptr64;
     } while (pNVar6 != (Node *)0x0);
-    if ((param_3->_s_4).it != 0xfffe7fff) {
+    if ((key->_s_4).it != 0xfffe7fff) {
                     /* WARNING: Subroutine does not return */
-      lj_err_msg(param_1,LJ_ERR_NEXTIDX);
+      lj_err_msg(L,LJ_ERR_NEXTIDX);
     }
-    uVar7 = (param_3->_s_4).i - 1;
+    uVar7 = (key->_s_4).i - 1;
   }
 LAB_143805451:
-  uVar1 = param_2->asize;
+  uVar1 = t->asize;
   uVar7 = uVar7 + 1;
   if (uVar7 < uVar1) {
     do {
-      if (*(longlong *)((param_2->array).ptr64 + (ulonglong)uVar7 * 8) != -1) {
-        param_3->n = (double)(int)uVar7;
-        TVar3 = *(TValue_s_4 *)((param_2->array).ptr64 + (ulonglong)uVar7 * 8);
-        param_3[1]._s_4 = TVar3;
+      if (*(longlong *)((t->array).ptr64 + (ulonglong)uVar7 * 8) != -1) {
+        key->n = (double)(int)uVar7;
+        TVar3 = *(TValue_s_4 *)((t->array).ptr64 + (ulonglong)uVar7 * 8);
+        key[1]._s_4 = TVar3;
         uVar7 = TVar3.it;
         goto joined_r0x0001438054d3;
       }
@@ -1146,17 +1144,17 @@ LAB_143805451:
     } while (uVar7 < uVar1);
   }
   uVar7 = uVar7 - uVar1;
-  if (uVar7 <= param_2->hmask) {
-    uVar2 = (param_2->node).ptr64;
+  if (uVar7 <= t->hmask) {
+    uVar2 = (t->node).ptr64;
     do {
       uVar8 = (ulonglong)uVar7;
       if (*(longlong *)(uVar2 + uVar8 * 0x18) != -1) {
         TVar3 = *(TValue_s_4 *)(uVar2 + 8 + uVar8 * 0x18);
-        param_3->_s_4 = TVar3;
+        key->_s_4 = TVar3;
         uVar7 = (int)TVar3.it >> 0xf;
         if ((0xfffffff6 < uVar7 + 4) &&
            (((~uVar7 != (uint)*(byte *)(((ulonglong)TVar3 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+             ((~*(byte *)((L->glref).ptr64 + 0x40) &
                *(byte *)(((ulonglong)TVar3 & 0x7fffffffffff) + 8) & 3) != 0)) &&
             (iVar5 = CoreAssert_Handler_AssertTypeAssert
                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -1168,12 +1166,12 @@ LAB_143805451:
           return iVar5;
         }
         TVar3 = *(TValue_s_4 *)(uVar2 + uVar8 * 0x18);
-        param_3[1]._s_4 = TVar3;
+        key[1]._s_4 = TVar3;
         uVar7 = TVar3.it;
 joined_r0x0001438054d3:
         if (((0xfffffff6 < ((int)uVar7 >> 0xf) + 4U) &&
             ((~((int)uVar7 >> 0xf) != (uint)*(byte *)(((ulonglong)TVar3 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+             ((~*(byte *)((L->glref).ptr64 + 0x40) &
                *(byte *)(((ulonglong)TVar3 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
            (iVar5 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -1187,7 +1185,7 @@ joined_r0x0001438054d3:
         return 1;
       }
       uVar7 = uVar7 + 1;
-    } while (uVar7 <= param_2->hmask);
+    } while (uVar7 <= t->hmask);
   }
   return 0;
 }
@@ -1195,7 +1193,7 @@ joined_r0x0001438054d3:
 
 // 143806020  unbound_search  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:621)
 
-uint __cdecl unbound_search(GCtab *param_1,uint param_2)
+uint __cdecl unbound_search(GCtab *t,uint j)
 
 {
   uint uVar1;
@@ -1207,12 +1205,12 @@ uint __cdecl unbound_search(GCtab *param_1,uint param_2)
   uint uVar7;
   double dVar8;
   
-  uVar1 = param_1->asize;
-  uVar6 = param_2 + 1;
+  uVar1 = t->asize;
+  uVar6 = j + 1;
   do {
     uVar2 = uVar6;
     if (uVar2 < uVar1) {
-      plVar5 = (longlong *)((param_1->array).ptr64 + (longlong)(int)uVar2 * 8);
+      plVar5 = (longlong *)((t->array).ptr64 + (longlong)(int)uVar2 * 8);
     }
     else {
       dVar8 = (double)(int)uVar2;
@@ -1220,24 +1218,24 @@ uint __cdecl unbound_search(GCtab *param_1,uint param_2)
       uVar3 = uVar7 << 0xf | (uVar7 & 0x7fffffff) >> 0x11;
       uVar6 = (uVar7 * 2 ^ SUB84(dVar8,0)) - uVar3;
       plVar5 = (longlong *)
-               ((param_1->node).ptr64 +
+               ((t->node).ptr64 +
                (ulonglong)
                (((uVar3 << 5 | (uVar7 & 0x1ffff) >> 0xc) ^ uVar6) - (uVar6 * 0x2000 | uVar6 >> 0x13)
-               & param_1->hmask) * 0x18);
+               & t->hmask) * 0x18);
       do {
         if (((uint)(plVar5[1] >> 0x2f) < 0xfffffff2) && (dVar8 == (double)plVar5[1])) break;
         plVar5 = (longlong *)plVar5[2];
       } while (plVar5 != (longlong *)0x0);
     }
     if ((plVar5 == (longlong *)0x0) || (*plVar5 == -1)) {
-      uVar6 = uVar2 - param_2;
+      uVar6 = uVar2 - j;
       do {
         if (uVar6 < 2) {
-          return param_2;
+          return j;
         }
-        uVar7 = param_2 + uVar2 >> 1;
+        uVar7 = j + uVar2 >> 1;
         if (uVar7 < uVar1) {
-          plVar5 = (longlong *)((param_1->array).ptr64 + (ulonglong)uVar7 * 8);
+          plVar5 = (longlong *)((t->array).ptr64 + (ulonglong)uVar7 * 8);
         }
         else {
           dVar8 = (double)uVar7;
@@ -1245,30 +1243,30 @@ uint __cdecl unbound_search(GCtab *param_1,uint param_2)
           uVar4 = uVar3 << 0xf | (uVar3 & 0x7fffffff) >> 0x11;
           uVar6 = (uVar3 * 2 ^ SUB84(dVar8,0)) - uVar4;
           plVar5 = (longlong *)
-                   ((param_1->node).ptr64 +
+                   ((t->node).ptr64 +
                    (ulonglong)
                    (((uVar4 << 5 | (uVar3 & 0x1ffff) >> 0xc) ^ uVar6) -
-                    (uVar6 * 0x2000 | uVar6 >> 0x13) & param_1->hmask) * 0x18);
+                    (uVar6 * 0x2000 | uVar6 >> 0x13) & t->hmask) * 0x18);
           do {
             if (((uint)(plVar5[1] >> 0x2f) < 0xfffffff2) && (dVar8 == (double)plVar5[1])) break;
             plVar5 = (longlong *)plVar5[2];
           } while (plVar5 != (longlong *)0x0);
         }
         if ((plVar5 != (longlong *)0x0) && (*plVar5 != -1)) {
-          param_2 = uVar7;
+          j = uVar7;
           uVar7 = uVar2;
         }
-        uVar6 = uVar7 - param_2;
+        uVar6 = uVar7 - j;
         uVar2 = uVar7;
       } while( true );
     }
     uVar6 = uVar2 * 2;
-    param_2 = uVar2;
+    j = uVar2;
   } while (uVar2 * 2 < 0x7ffffffe);
   uVar6 = 1;
   do {
     if (uVar6 < uVar1) {
-      plVar5 = (longlong *)((param_1->array).ptr64 + (longlong)(int)uVar6 * 8);
+      plVar5 = (longlong *)((t->array).ptr64 + (longlong)(int)uVar6 * 8);
     }
     else {
       dVar8 = (double)(int)uVar6;
@@ -1276,10 +1274,10 @@ uint __cdecl unbound_search(GCtab *param_1,uint param_2)
       uVar3 = uVar7 << 0xf | (uVar7 & 0x7fffffff) >> 0x11;
       uVar2 = (uVar7 * 2 ^ SUB84(dVar8,0)) - uVar3;
       plVar5 = (longlong *)
-               ((param_1->node).ptr64 +
+               ((t->node).ptr64 +
                (ulonglong)
                (((uVar3 << 5 | (uVar7 & 0x1ffff) >> 0xc) ^ uVar2) - (uVar2 * 0x2000 | uVar2 >> 0x13)
-               & param_1->hmask) * 0x18);
+               & t->hmask) * 0x18);
       do {
         if (((uint)(plVar5[1] >> 0x2f) < 0xfffffff2) && (dVar8 == (double)plVar5[1])) break;
         plVar5 = (longlong *)plVar5[2];
@@ -1295,7 +1293,7 @@ uint __cdecl unbound_search(GCtab *param_1,uint param_2)
 
 // 1438055E0  lj_tab_len  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_tab.c:650)
 
-uint __cdecl lj_tab_len(GCtab *param_1)
+uint __cdecl lj_tab_len(GCtab *t)
 
 {
   uint uVar1;
@@ -1304,10 +1302,10 @@ uint __cdecl lj_tab_len(GCtab *param_1)
   uint uVar4;
   uint uVar5;
   
-  uVar1 = param_1->asize;
+  uVar1 = t->asize;
   uVar5 = uVar1 - 1;
-  if ((1 < uVar1) &&
-     (uVar2 = (param_1->array).ptr64, *(longlong *)(uVar2 + (ulonglong)uVar5 * 8) == -1)) {
+  if ((1 < uVar1) && (uVar2 = (t->array).ptr64, *(longlong *)(uVar2 + (ulonglong)uVar5 * 8) == -1))
+  {
     uVar4 = 1;
     while (1 < uVar5) {
       uVar5 = uVar4 + uVar1 >> 1;
@@ -1324,10 +1322,10 @@ uint __cdecl lj_tab_len(GCtab *param_1)
   if (uVar1 == 0) {
     uVar5 = 0;
   }
-  if (param_1->hmask == 0) {
+  if (t->hmask == 0) {
     return uVar5;
   }
-  uVar5 = unbound_search(param_1,uVar5);
+  uVar5 = unbound_search(t,uVar5);
   return uVar5;
 }
 

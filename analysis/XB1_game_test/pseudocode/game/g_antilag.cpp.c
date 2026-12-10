@@ -35,13 +35,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GAntiLag::IsWorldUpIncludedOnEntity(GAntiLag *this,int param_1)
+bool __thiscall GAntiLag::IsWorldUpIncludedOnEntity(GAntiLag *this,int entIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
@@ -49,11 +49,11 @@ bool __thiscall GAntiLag::IsWorldUpIncludedOnEntity(GAntiLag *this,int param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
   if (bVar1) {
-    iVar2 = G_IsEntityInUse(param_1);
+    iVar2 = G_IsEntityInUse(entIndex);
     if (iVar2 == 0) {
       return false;
     }
-    return (g_entities[param_1].flags.m_flags[1] & GameModeFlagValues::ms_mpValue * 8) != 0;
+    return (g_entities[entIndex].flags.m_flags[1] & GameModeFlagValues::ms_mpValue * 8) != 0;
   }
   return 0 < (int)this->_padding_;
 }
@@ -99,22 +99,22 @@ bool __thiscall GAntiLag::IsWorldUpIncludedOnEntity(GAntiLag *this,int param_1)
 
 void __thiscall
 GAntiLag::AntiLagSceneEnt
-          (GAntiLag *this,int param_1,int param_2,uint param_3,BgAntiLagFrameHistory *param_4,
-          BgAntiLagFrameHistory *param_5,float param_6)
+          (GAntiLag *this,int entIndex,int gameTime,uint contextFlags,
+          BgAntiLagFrameHistory *startFrame,BgAntiLagFrameHistory *endFrame,float progress)
 
 {
   uint *puVar1;
-  vec3_t *pvVar2;
-  bool bVar3;
-  uint uVar4;
+  vec3_t *srcPosition;
+  bool bVar2;
+  uint uVar3;
+  BgAntiLagEntityHistory *pBVar4;
   BgAntiLagEntityHistory *pBVar5;
-  BgAntiLagEntityHistory *pBVar6;
-  BgAntiLagEntity *pBVar7;
-  longlong lVar8;
-  gentity_s *pgVar9;
-  bool bVar10;
-  vec3_t *pvVar11;
-  bool bVar12;
+  BgAntiLagEntity *antiLagentity;
+  longlong lVar6;
+  gentity_s *ent;
+  bool warpMain;
+  vec3_t *pvVar7;
+  bool warpDetail;
   undefined1 auStackY_148 [32];
   vec3_t local_108;
   vec3_t local_f8;
@@ -126,63 +126,65 @@ GAntiLag::AntiLagSceneEnt
   
   local_e8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_4 == (BgAntiLagFrameHistory *)0x0) {
+  if (startFrame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"( startFrame )","%s");
   }
-  if (param_5 == (BgAntiLagFrameHistory *)0x0) {
+  if (endFrame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"( endFrame )","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar9 = g_entities + param_1;
-  if ((pgVar9->r).isInUse != '\0') {
-    bVar3 = BG_IsCharacterEntity(&pgVar9->s);
-    if ((bVar3) && ((pgVar9->s).eType == ET_PLAYER)) {
-      if ((uint)level.maxclients <= (uint)param_1) {
+  ent = g_entities + entIndex;
+  if ((ent->r).isInUse != '\0') {
+    bVar2 = BG_IsCharacterEntity(&ent->s);
+    if ((bVar2) && ((ent->s).eType == ET_PLAYER)) {
+      if ((uint)::level.maxclients <= (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x56,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entIndex ) < (unsigned)( level.maxclients )",
                            "entIndex doesn\'t index level.maxclients\n\t%i not in [0, %i)");
       }
-      if (level.clients[param_1].sess.connected != CON_CONNECTED) {
+      if (::level.clients[entIndex].sess.connected != CON_CONNECTED) {
         return;
       }
-      if (level.clients[param_1].sess.sessionState != SESS_STATE_PLAYING) {
+      if (::level.clients[entIndex].sess.sessionState != SESS_STATE_PLAYING) {
         return;
       }
     }
-    pBVar5 = BgAntiLag::GetEntityDataFromIndex((BgAntiLag *)this,param_4,param_1);
-    pBVar6 = BgAntiLag::GetEntityDataFromIndex((BgAntiLag *)this,param_5,param_1);
-    if ((pBVar5 != (BgAntiLagEntityHistory *)0x0) && (pBVar6 != (BgAntiLagEntityHistory *)0x0)) {
-      puVar1 = (pgVar9->flags).m_flags + 1;
+    pBVar4 = BgAntiLag::GetEntityDataFromIndex((BgAntiLag *)this,startFrame,entIndex);
+    pBVar5 = BgAntiLag::GetEntityDataFromIndex((BgAntiLag *)this,endFrame,entIndex);
+    if ((pBVar4 != (BgAntiLagEntityHistory *)0x0) && (pBVar5 != (BgAntiLagEntityHistory *)0x0)) {
+      puVar1 = (ent->flags).m_flags + 1;
       *puVar1 = *puVar1 | GameModeFlagValues::ms_mpValue * 8;
-      pBVar7 = (BgAntiLagEntity *)(**(code **)(this->_padding_ + 0x60))(this,param_1);
+      antiLagentity = (BgAntiLagEntity *)(**(code **)(this->_padding_ + 0x60))(this,entIndex);
       local_6c = 0;
       local_68 = 0;
       BgAntiLag::BlendEntity
-                ((BgAntiLag *)this,param_4,param_5,(BgAntiLagFrameHistory *)0x0,param_6,param_1,
-                 param_3,(BgAntiLagEntityInfo *)local_d8);
-      pvVar11 = &(pgVar9->r).currentAngles;
-      pvVar2 = &(pgVar9->r).currentOrigin;
-      BgAntiLag::CopyPosition((BgAntiLag *)this,param_1,pvVar2,pvVar11,&local_f8,&pBVar7->angles);
-      BgAntiLagEntity_SetOrigin(pBVar7,&local_f8);
+                ((BgAntiLag *)this,startFrame,endFrame,(BgAntiLagFrameHistory *)0x0,progress,
+                 entIndex,contextFlags,(BgAntiLagEntityInfo *)local_d8);
+      pvVar7 = &(ent->r).currentAngles;
+      srcPosition = &(ent->r).currentOrigin;
+      BgAntiLag::CopyPosition
+                ((BgAntiLag *)this,entIndex,srcPosition,pvVar7,&local_f8,&antiLagentity->angles);
+      BgAntiLagEntity_SetOrigin(antiLagentity,&local_f8);
       BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)local_d8,&local_108);
       BgAntiLag::CopyPosition
-                ((BgAntiLag *)this,param_1,&local_108,(vec3_t *)(local_d8 + 0xc),pvVar2,pvVar11);
-      if (((pgVar9->r).isInUse != '\0') && ((param_3 >> 10 & 1) != 0)) {
-        bVar10 = (bool)((byte)(param_3 >> 0xb) & 1);
-        bVar12 = (bool)((byte)(param_3 >> 0xc) & 1);
-        bVar3 = BG_IsCharacterEntity(&pgVar9->s);
-        if (bVar3) {
+                ((BgAntiLag *)this,entIndex,&local_108,(vec3_t *)(local_d8 + 0xc),srcPosition,pvVar7
+                );
+      if (((ent->r).isInUse != '\0') && ((contextFlags >> 10 & 1) != 0)) {
+        warpMain = (bool)((byte)(contextFlags >> 0xb) & 1);
+        warpDetail = (bool)((byte)(contextFlags >> 0xc) & 1);
+        bVar2 = BG_IsCharacterEntity(&ent->s);
+        if (bVar2) {
           if (0x1ef < this->m_numPhysicsCharacterRestoreStates + 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x336,
@@ -193,12 +195,12 @@ GAntiLag::AntiLagSceneEnt
                               );
           }
           if (this->m_numPhysicsCharacterRestoreStates + 2 < 0x1f0) {
-            uVar4 = G_PhysicsCharacterProxy_AntilagTeleport
-                              (pgVar9,bVar10,bVar12,
+            uVar3 = G_PhysicsCharacterProxy_AntilagTeleport
+                              (ent,warpMain,warpDetail,
                                this->m_physicsCharacterRestoreStates +
                                this->m_numPhysicsCharacterRestoreStates);
             this->m_numPhysicsCharacterRestoreStates =
-                 this->m_numPhysicsCharacterRestoreStates + uVar4;
+                 this->m_numPhysicsCharacterRestoreStates + uVar3;
           }
         }
         else {
@@ -211,24 +213,24 @@ GAntiLag::AntiLagSceneEnt
                               );
           }
           if (this->m_numPhysicsObjectRestoreStates + 2 < 0x800) {
-            uVar4 = G_PhysicsObject_AntilagWarp
-                              (pgVar9,bVar10,bVar12,
+            uVar3 = G_PhysicsObject_AntilagWarp
+                              (ent,warpMain,warpDetail,
                                this->m_physicsObjectRestoreStates +
                                this->m_numPhysicsObjectRestoreStates);
-            this->m_numPhysicsObjectRestoreStates = this->m_numPhysicsObjectRestoreStates + uVar4;
+            this->m_numPhysicsObjectRestoreStates = this->m_numPhysicsObjectRestoreStates + uVar3;
           }
         }
-        SV_LinkEntity(pgVar9);
+        SV_LinkEntity(ent);
       }
-      pvVar11 = &local_108;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar11 = 0;
-        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
+      pvVar7 = &local_108;
+      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+        *(undefined1 *)pvVar7 = 0;
+        pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
       }
-      pvVar11 = &local_f8;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar11 = 0;
-        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
+      pvVar7 = &local_f8;
+      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+        *(undefined1 *)pvVar7 = 0;
+        pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
       }
     }
   }
@@ -270,7 +272,7 @@ GAntiLag::AntiLagSceneEnt
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void __thiscall
-GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char *param_4)
+GAntiLag::AntiLagScene(GAntiLag *this,int gameTime,uint contextFlags,int entIndex,char *debugId)
 
 {
   uint *puVar1;
@@ -280,8 +282,8 @@ GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char 
   dvar_t *pdVar5;
   dvar_t *pdVar6;
   bool bVar7;
-  ThreadContext TVar8;
-  void *pvVar9;
+  ThreadContext threadContext;
+  void *pvVar8;
   
   pdVar5 = DVARINT_sv_testValue;
   if (DVARINT_sv_testValue == (dvar_t *)0x0) {
@@ -291,23 +293,23 @@ GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char 
   }
   Dvar_CheckFrontendServerThread(DVARINT_sv_testValue);
   pdVar6 = DVARINT_sv_testValue;
-  if ((pdVar5->current).integer < level.time - param_1) {
+  if ((pdVar5->current).integer < ::level.time - gameTime) {
     if (DVARINT_sv_testValue == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_testValue);
-    param_1 = level.time - (pdVar6->current).integer;
+    gameTime = ::level.time - (pdVar6->current).integer;
   }
-  bVar7 = BgAntiLag::AntiLagSceneRefcount((BgAntiLag *)this,param_2,param_1,param_4);
+  bVar7 = BgAntiLag::AntiLagSceneRefcount((BgAntiLag *)this,contextFlags,gameTime,debugId);
   if (!bVar7) {
     return;
   }
   this->m_numPhysicsCharacterRestoreStates = 0;
   this->m_numPhysicsObjectRestoreStates = 0;
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x81c0);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x81c0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -327,8 +329,8 @@ GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char 
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -342,23 +344,23 @@ GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char 
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar4 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x81c8) = (int)uVar4;
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x81c8) = (int)uVar4;
   bVar7 = Sys_HasValidCurrentThreadContext();
   if (bVar7) {
-    TVar8 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar8 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar8,0x30a,(char *)0x0,0);
-  BgAntiLag::ValidateAntiLagScene((BgAntiLag *)this,param_2);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x30a,(char *)0x0,0);
+  BgAntiLag::ValidateAntiLagScene((BgAntiLag *)this,contextFlags);
   Sys_ProfBeginNamedEvent(0xffff0000,"GAntiLag Internal");
   AVar3 = this->m_debugMethod;
   if (AVar3 != ANTILAG_DEBUG_METHOD_DISABLED) {
@@ -367,25 +369,27 @@ GAntiLag::AntiLagScene(GAntiLag *this,int param_1,uint param_2,int param_3,char 
     }
     else {
       if (AVar3 == ANTILAG_DEBUG_METHOD_SHOW_SERVER_REWIND) {
-        BgAntiLag::AntiLagSceneInternal((BgAntiLag *)this,param_3,param_3,param_2,param_1,false);
+        BgAntiLag::AntiLagSceneInternal
+                  ((BgAntiLag *)this,entIndex,entIndex,contextFlags,gameTime,false);
         (**(code **)(this->_padding_ + 0xd0))(this,1);
         goto LAB_140a25090;
       }
       if (AVar3 == ANTILAG_DEBUG_METHOD_SHOW_SERVER_ARCHIVED_POSE) {
-        BgAntiLag::AntiLagSceneInternal((BgAntiLag *)this,param_3,param_3,param_2,param_1,true);
+        BgAntiLag::AntiLagSceneInternal
+                  ((BgAntiLag *)this,entIndex,entIndex,contextFlags,gameTime,true);
         (**(code **)(this->_padding_ + 0xd0))(this,2);
         goto LAB_140a25090;
       }
     }
   }
   bVar7 = Dvar_GetBool_Internal_DebugName(DVARBOOL_sv_rewindPoseArchive,"sv_rewindPoseArchive");
-  BgAntiLag::AntiLagSceneInternal((BgAntiLag *)this,param_3,param_3,param_2,param_1,bVar7);
+  BgAntiLag::AntiLagSceneInternal((BgAntiLag *)this,entIndex,entIndex,contextFlags,gameTime,bVar7);
 LAB_140a25090:
   Sys_ProfEndNamedEvent();
-  if ((param_2 >> 0xb & 1) == 0) {
+  if ((contextFlags >> 0xb & 1) == 0) {
     Physics_SetNoQueriesAllowed(PHYSICS_WORLD_ID_FIRST,true);
   }
-  if ((param_2 >> 0xc & 1) == 0) {
+  if ((contextFlags >> 0xc & 1) == 0) {
     Physics_SetNoQueriesAllowed(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
   }
   Profile_EndInternal((double *)0x0);
@@ -412,10 +416,10 @@ LAB_140a25090:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_GetGEntity(int param_1)
+gentity_s * __cdecl G_GetGEntity(int entityIndex)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -426,7 +430,7 @@ gentity_s * __cdecl G_GetGEntity(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  return g_entities + param_1;
+  return g_entities + entityIndex;
 }
 
 
@@ -452,41 +456,41 @@ gentity_s * __cdecl G_GetGEntity(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GAntiLag::RestoreAntiLagSceneEnt(GAntiLag *this,BgAntiLagRewindEntity *param_1,uint param_2)
+GAntiLag::RestoreAntiLagSceneEnt(GAntiLag *this,BgAntiLagRewindEntity *rewindEnt,uint contextFlags)
 
 {
   uint *puVar1;
   longlong lVar2;
-  gentity_s *pgVar3;
-  vec3_t *pvVar4;
+  gentity_s *gEnt;
+  vec3_t *pvVar3;
   vec3_t local_20 [2];
   
-  if (param_1 == (BgAntiLagRewindEntity *)0x0) {
+  if (rewindEnt == (BgAntiLagRewindEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(rewindEnt)","%s");
   }
-  if (0x7ff < (uint)param_1->entIndex) {
+  if (0x7ff < (uint)rewindEnt->entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( rewindEnt->entIndex ) < (unsigned)( ( 2048 ) )",
                        "rewindEnt->entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar3 = g_entities + param_1->entIndex;
-  puVar1 = (pgVar3->flags).m_flags + 1;
+  gEnt = g_entities + rewindEnt->entIndex;
+  puVar1 = (gEnt->flags).m_flags + 1;
   *puVar1 = *puVar1 & ~(GameModeFlagValues::ms_mpValue * 8);
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_1,local_20);
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)rewindEnt,local_20);
   BgAntiLag::CopyPosition
-            ((BgAntiLag *)this,(int)(pgVar3->s).number,local_20,(vec3_t *)&param_1->field_0xc,
-             &(pgVar3->r).currentOrigin,&(pgVar3->r).currentAngles);
-  if (((pgVar3->r).isInUse != '\0') && ((param_2 >> 10 & 1) != 0)) {
-    SV_LinkEntity(pgVar3);
+            ((BgAntiLag *)this,(int)(gEnt->s).number,local_20,(vec3_t *)&rewindEnt->field_0xc,
+             &(gEnt->r).currentOrigin,&(gEnt->r).currentAngles);
+  if (((gEnt->r).isInUse != '\0') && ((contextFlags >> 10 & 1) != 0)) {
+    SV_LinkEntity(gEnt);
   }
-  pvVar4 = local_20;
+  pvVar3 = local_20;
   for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
-    *(undefined1 *)pvVar4 = 0;
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
+    *(undefined1 *)pvVar3 = 0;
+    pvVar3 = (vec3_t *)((longlong)pvVar3 + 1);
   }
   return;
 }
@@ -496,35 +500,35 @@ GAntiLag::RestoreAntiLagSceneEnt(GAntiLag *this,BgAntiLagRewindEntity *param_1,u
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall GAntiLag::RestoreAntiLagScene(GAntiLag *this,char *param_1,bool param_2)
+void __thiscall GAntiLag::RestoreAntiLagScene(GAntiLag *this,char *debugId,bool skipWorldUpdate)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint contextFlags;
+  bool bVar1;
   
-  uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
-  bVar2 = BgAntiLag::RestoreAntiLagSceneRefcount((BgAntiLag *)this,param_1);
-  if (bVar2) {
+  contextFlags = *(uint *)((longlong)&this->_padding_ + 4);
+  bVar1 = BgAntiLag::RestoreAntiLagSceneRefcount((BgAntiLag *)this,debugId);
+  if (bVar1) {
     Sys_ProfBeginNamedEvent(0xffff0000,"GAntiLag RestoreAntiLagScene");
     Sys_ProfBeginNamedEvent(0xffff0000,"GAntiLag RestoreAntiLagScene Internal");
-    BgAntiLag::RestoreAntiLagSceneInternal((BgAntiLag *)this,uVar1);
+    BgAntiLag::RestoreAntiLagSceneInternal((BgAntiLag *)this,contextFlags);
     Sys_ProfEndNamedEvent();
-    bVar2 = (bool)((byte)(uVar1 >> 0xd) & 1);
+    bVar1 = (bool)((byte)(contextFlags >> 0xd) & 1);
     G_PhysicsCharacterProxy_AntilagRestore
-              (this->m_physicsCharacterRestoreStates,this->m_numPhysicsCharacterRestoreStates,bVar2)
+              (this->m_physicsCharacterRestoreStates,this->m_numPhysicsCharacterRestoreStates,bVar1)
     ;
     G_PhysicsObject_AntilagRestore
-              (this->m_physicsObjectRestoreStates,this->m_numPhysicsObjectRestoreStates,bVar2);
-    if ((uVar1 >> 0xb & 1) == 0) {
+              (this->m_physicsObjectRestoreStates,this->m_numPhysicsObjectRestoreStates,bVar1);
+    if ((contextFlags >> 0xb & 1) == 0) {
       Physics_SetNoQueriesAllowed(PHYSICS_WORLD_ID_FIRST,false);
     }
-    else if (!param_2) {
+    else if (!skipWorldUpdate) {
       Physics_ClearAntilagFlags(PHYSICS_WORLD_ID_FIRST);
     }
-    if ((uVar1 >> 0xc & 1) == 0) {
+    if ((contextFlags >> 0xc & 1) == 0) {
       Physics_SetNoQueriesAllowed(PHYSICS_WORLD_ID_SERVER_DETAIL,false);
     }
-    else if (!param_2) {
+    else if (!skipWorldUpdate) {
       Physics_ClearAntilagFlags(PHYSICS_WORLD_ID_SERVER_DETAIL);
     }
     Sys_ProfEndNamedEvent();
@@ -551,22 +555,22 @@ void __thiscall GAntiLag::RestoreAntiLagScene(GAntiLag *this,char *param_1,bool 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GAntiLag::ShouldArchiveEntity(GAntiLag *this,gentity_s *param_1)
+bool __thiscall GAntiLag::ShouldArchiveEntity(GAntiLag *this,gentity_s *ent)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->r).isInUse == '\0') {
+  if ((ent->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"(ent->r.isInUse)","%s");
   }
-  bVar1 = BgAntiLag::ShouldArchiveEnt((BgAntiLag *)this,&param_1->s);
+  bVar1 = BgAntiLag::ShouldArchiveEnt((BgAntiLag *)this,&ent->s);
   return bVar1;
 }
 
@@ -591,26 +595,25 @@ bool __thiscall GAntiLag::ShouldArchiveEntity(GAntiLag *this,gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GAntiLag::ProcessBone(GAntiLag *this,BgAntiLagBone *param_1,entityState_t *param_2)
+void __thiscall GAntiLag::ProcessBone(GAntiLag *this,BgAntiLagBone *bone,entityState_t *es)
 
 {
   int iVar1;
   
-  if (param_1 == (BgAntiLagBone *)0x0) {
+  if (bone == (BgAntiLagBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"(bone)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (g_entities[param_2->number].r.isInUse != '\0') {
-    iVar1 = G_Utils_DObjGetWorldTagPos
-                      (g_entities + param_2->number,param_1->boneId,&param_1->origin);
+  if (g_entities[es->number].r.isInUse != '\0') {
+    iVar1 = G_Utils_DObjGetWorldTagPos(g_entities + es->number,bone->boneId,&bone->origin);
     if (iVar1 != 0) {
-      param_1->dataValid = true;
+      bone->dataValid = true;
     }
   }
   return;
@@ -637,105 +640,105 @@ void __thiscall GAntiLag::ProcessBone(GAntiLag *this,BgAntiLagBone *param_1,enti
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GAntiLag::ArchiveScene(GAntiLag *this,bool *param_1,int param_2)
+void __thiscall GAntiLag::ArchiveScene(GAntiLag *this,bool *clientHasSnapshot,int time)
 
 {
   short sVar1;
   uint uVar2;
   bool bVar3;
-  BgAntiLagFrameHistory *pBVar4;
-  BgAntiLagEntityHistory *pBVar5;
-  GHandler *pGVar6;
-  uint uVar7;
-  entityState_t *peVar8;
+  BgAntiLagFrameHistory *frame;
+  BgAntiLagEntityHistory *entHistory;
+  GHandler *handler;
+  uint uVar4;
+  entityState_t *es;
   undefined4 in_register_00000084;
-  longlong lVar9;
-  longlong lVar10;
+  longlong lVar5;
+  longlong lVar6;
   
-  pBVar4 = (BgAntiLagFrameHistory *)
-           (**(code **)(this->_padding_ + 0x50))
-                     (this,param_1,CONCAT44(in_register_00000084,param_2));
-  lVar10 = 0;
-  lVar9 = 0x800;
+  frame = (BgAntiLagFrameHistory *)
+          (**(code **)(this->_padding_ + 0x50))
+                    (this,clientHasSnapshot,CONCAT44(in_register_00000084,time));
+  lVar6 = 0;
+  lVar5 = 0x800;
   do {
-    peVar8 = (entityState_t *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar10);
-    if (((char)peVar8[1].attackerEntityNum != '\0') &&
-       (bVar3 = BgAntiLag::ShouldArchiveEnt((BgAntiLag *)this,peVar8), bVar3)) {
-      if (((peVar8->eType - ET_PLAYER & 0xffed) == 0) && (peVar8->eType != ET_ITEM)) {
-        pBVar5 = (BgAntiLagEntityHistory *)(**(code **)(this->_padding_ + 0xb8))(this,peVar8);
-        if (pBVar5 != (BgAntiLagEntityHistory *)0x0) {
-          uVar2 = (pBVar4->characterList).m_maxSize;
-          sVar1 = peVar8->number;
-          uVar7 = 0xf8;
+    es = (entityState_t *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar6);
+    if (((char)es[1].attackerEntityNum != '\0') &&
+       (bVar3 = BgAntiLag::ShouldArchiveEnt((BgAntiLag *)this,es), bVar3)) {
+      if (((es->eType - ET_PLAYER & 0xffed) == 0) && (es->eType != ET_ITEM)) {
+        entHistory = (BgAntiLagEntityHistory *)(**(code **)(this->_padding_ + 0xb8))(this,es);
+        if (entHistory != (BgAntiLagEntityHistory *)0x0) {
+          uVar2 = (frame->characterList).m_maxSize;
+          sVar1 = es->number;
+          uVar4 = 0xf8;
           if (uVar2 != 0) {
-            uVar7 = uVar2;
+            uVar4 = uVar2;
           }
-          if (uVar7 <= (uint)(pBVar4->characterList).m_usedSize) {
+          if (uVar4 <= (uint)(frame->characterList).m_usedSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",700,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                                "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
           }
-          uVar2 = (pBVar4->characterList).m_maxSize;
-          uVar7 = 0xf8;
+          uVar2 = (frame->characterList).m_maxSize;
+          uVar4 = 0xf8;
           if (uVar2 != 0) {
-            uVar7 = uVar2;
+            uVar4 = uVar2;
           }
-          if (uVar7 <= (uint)(pBVar4->characterList).m_usedSize) {
+          if (uVar4 <= (uint)(frame->characterList).m_usedSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2b3,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                                "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
           }
-          (pBVar4->characterList).m_usedSize = (pBVar4->characterList).m_usedSize + 1;
-          (pBVar4->characterList).m_data[(pBVar4->characterList).m_usedSize + -1] = (int)sVar1;
-          pGVar6 = GHandler::getHandler();
+          (frame->characterList).m_usedSize = (frame->characterList).m_usedSize + 1;
+          (frame->characterList).m_data[(frame->characterList).m_usedSize + -1] = (int)sVar1;
+          handler = GHandler::getHandler();
           BgAntiLag::ArchiveClosestCharacters
-                    ((BgAntiLag *)this,(BgAntiLagEntity *)pBVar5,(BgHandler *)pGVar6);
+                    ((BgAntiLag *)this,(BgAntiLagEntity *)entHistory,(BgHandler *)handler);
 LAB_140a25991:
-          BgAntiLag::FinalizeEntityArchive((BgAntiLag *)this,pBVar4,pBVar5,peVar8);
+          BgAntiLag::FinalizeEntityArchive((BgAntiLag *)this,frame,entHistory,es);
         }
       }
       else {
-        pBVar5 = BgAntiLag::AllocateEntityData((BgAntiLag *)this,pBVar4,peVar8);
-        if (pBVar5 != (BgAntiLagEntityHistory *)0x0) {
-          (**(code **)(this->_padding_ + 0x80))(this,(int)peVar8->number,pBVar5,1);
-          uVar2 = (pBVar4->otherEntList).m_maxSize;
-          sVar1 = peVar8->number;
-          uVar7 = 0x800;
+        entHistory = BgAntiLag::AllocateEntityData((BgAntiLag *)this,frame,es);
+        if (entHistory != (BgAntiLagEntityHistory *)0x0) {
+          (**(code **)(this->_padding_ + 0x80))(this,(int)es->number,entHistory,1);
+          uVar2 = (frame->otherEntList).m_maxSize;
+          sVar1 = es->number;
+          uVar4 = 0x800;
           if (uVar2 != 0) {
-            uVar7 = uVar2;
+            uVar4 = uVar2;
           }
-          if (uVar7 <= (uint)(pBVar4->otherEntList).m_usedSize) {
+          if (uVar4 <= (uint)(frame->otherEntList).m_usedSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",700,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                                "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
           }
-          uVar2 = (pBVar4->otherEntList).m_maxSize;
-          uVar7 = 0x800;
+          uVar2 = (frame->otherEntList).m_maxSize;
+          uVar4 = 0x800;
           if (uVar2 != 0) {
-            uVar7 = uVar2;
+            uVar4 = uVar2;
           }
-          if (uVar7 <= (uint)(pBVar4->otherEntList).m_usedSize) {
+          if (uVar4 <= (uint)(frame->otherEntList).m_usedSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2b3,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                                "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
           }
-          (pBVar4->otherEntList).m_usedSize = (pBVar4->otherEntList).m_usedSize + 1;
-          (pBVar4->otherEntList).m_data[(pBVar4->otherEntList).m_usedSize + -1] = (int)sVar1;
+          (frame->otherEntList).m_usedSize = (frame->otherEntList).m_usedSize + 1;
+          (frame->otherEntList).m_data[(frame->otherEntList).m_usedSize + -1] = (int)sVar1;
           goto LAB_140a25991;
         }
       }
     }
-    lVar10 = lVar10 + 0x5b0;
-    lVar9 = lVar9 + -1;
-    if (lVar9 == 0) {
+    lVar6 = lVar6 + 0x5b0;
+    lVar5 = lVar5 + -1;
+    if (lVar5 == 0) {
       return;
     }
   } while( true );
@@ -778,7 +781,7 @@ LAB_140a25991:
 
 void __thiscall
 GAntiLag::RewindPlayerMuzzleTrace
-          (GAntiLag *this,int param_1,int param_2,vec3_t *param_3,vec3_t *param_4)
+          (GAntiLag *this,int gameTime,int entIndex,vec3_t *origin,vec3_t *angles)
 
 {
   EntityTagInfo *pEVar1;
@@ -816,14 +819,14 @@ GAntiLag::RewindPlayerMuzzleTrace
   
   local_3f8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_468;
-  if (0xf7 < (uint)param_2) {
+  if (0xf7 < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x197,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entIndex ) < (unsigned)( (((1) >= (200 + 48)) ? (1) : (200 + 48)) )"
                        ,"entIndex doesn\'t index MAX_ANTILAG_CLIENT_AGENTS\n\t%i not in [0, %i)");
   }
-  pgVar6 = g_entities + param_2;
+  pgVar6 = g_entities + entIndex;
   ppVar3 = G_GetEntityPlayerStateConst(pgVar6);
   if (ppVar3 != (playerState_s *)0x0) {
     pEVar1 = pgVar6->tagInfo;
@@ -840,18 +843,19 @@ GAntiLag::RewindPlayerMuzzleTrace
     local_19c = 0;
     local_198 = 0;
     BgAntiLag::GetEntityInfoAtTime
-              ((BgAntiLag *)this,ppVar3->clientNum,param_2,3,level.time,
+              ((BgAntiLag *)this,ppVar3->clientNum,entIndex,3,::level.time,
                (BgAntiLagEntityInfo *)local_208);
     local_10c = 0;
     local_108 = 0;
     BgAntiLag::GetEntityInfoAtTime
-              ((BgAntiLag *)this,ppVar3->clientNum,iVar5,3,level.time,
+              ((BgAntiLag *)this,ppVar3->clientNum,iVar5,3,::level.time,
                (BgAntiLagEntityInfo *)local_178);
     local_7c = 0;
     local_78 = 0;
     BgAntiLag::GetEntityInfoAtTime
-              ((BgAntiLag *)this,ppVar3->clientNum,iVar5,3,param_1,(BgAntiLagEntityInfo *)local_e8);
-    AnglesAndOriginToMatrix43(param_4,param_3,&local_360);
+              ((BgAntiLag *)this,ppVar3->clientNum,iVar5,3,gameTime,(BgAntiLagEntityInfo *)local_e8)
+    ;
+    AnglesAndOriginToMatrix43(angles,origin,&local_360);
     BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)local_208,&local_408);
     AnglesAndOriginToMatrix43((vec3_t *)(local_208 + 0xc),&local_408,&local_3c0);
     MatrixInverseOrthogonal43(&local_3c0,&local_390);
@@ -866,11 +870,11 @@ GAntiLag::RewindPlayerMuzzleTrace
     MatrixMultiply43(&local_240,&local_270,&local_3f0);
     cVar2 = (**(code **)(this->_padding_ + 0xc0))(this);
     if (cVar2 != '\0') {
-      AxisToAngles((tmat33_t<vec3_t> *)&local_3f0,param_4);
+      AxisToAngles((tmat33_t<vec3_t> *)&local_3f0,angles);
     }
-    param_3->v[0] = (float)local_3f0._36_4_;
-    param_3->v[1] = (float)local_3f0._40_4_;
-    param_3->v[2] = (float)local_3f0._44_4_;
+    origin->v[0] = (float)local_3f0._36_4_;
+    origin->v[1] = (float)local_3f0._40_4_;
+    origin->v[2] = (float)local_3f0._44_4_;
     pvVar7 = &local_428;
     for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
       *(undefined1 *)pvVar7 = 0;
@@ -922,24 +926,24 @@ GAntiLag::RewindPlayerMuzzleTrace
 
 bool __thiscall
 GAntiLag::EntityStateToAntiLagEntity
-          (GAntiLag *this,int param_1,BgAntiLagEntity *param_2,bool param_3)
+          (GAntiLag *this,int entityIndex,BgAntiLagEntity *entData,bool allowPSAccess)
 
 {
   uint uVar1;
   gclient_s *pgVar2;
   bool bVar3;
   uint uVar4;
-  playerState_s *ppVar5;
-  GHandler *pGVar6;
-  longlong lVar7;
-  uint uVar8;
-  gentity_s *pgVar9;
-  trajectory_t_secure *ptVar10;
-  vec3_t **ppvVar11;
-  DoorMoveType *pDVar12;
-  vec3_t *pvVar13;
-  float *pfVar14;
-  float fVar15;
+  playerState_s *ps;
+  GHandler *handler;
+  longlong lVar5;
+  uint uVar6;
+  gentity_s *ent;
+  trajectory_t_secure *ptVar7;
+  vec3_t **ppvVar8;
+  DoorMoveType *pDVar9;
+  vec3_t *pvVar10;
+  float *pfVar11;
+  float fVar12;
   undefined1 auStackY_d8 [32];
   vec3_t local_88;
   vec3_t *local_78;
@@ -949,90 +953,89 @@ GAntiLag::EntityStateToAntiLagEntity
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (BgAntiLagEntity *)0x0) {
+  if (entData == (BgAntiLagEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(entData)","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  *(undefined8 *)&(param_2->origin).origin = 0;
-  *(undefined8 *)((longlong)&(param_2->origin).origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_2->angles + 4) = 0;
-  param_2->flags = '\0';
-  param_2->suitIndex = '\0';
-  param_2->entityIndex = 0;
-  param_2->doorAngle[0] = 0.0;
-  *(undefined8 *)(param_2->doorAngle + 1) = 0;
-  *(undefined8 *)(param_2->doorIndex + 1) = 0;
-  pgVar9 = g_entities + param_1;
-  if ((pgVar9->r).isInUse == '\0') {
+  *(undefined8 *)&(entData->origin).origin = 0;
+  *(undefined8 *)((longlong)&(entData->origin).origin + 8) = 0;
+  *(undefined8 *)((longlong)&entData->angles + 4) = 0;
+  entData->flags = '\0';
+  entData->suitIndex = '\0';
+  entData->entityIndex = 0;
+  entData->doorAngle[0] = 0.0;
+  *(undefined8 *)(entData->doorAngle + 1) = 0;
+  *(undefined8 *)(entData->doorIndex + 1) = 0;
+  ent = g_entities + entityIndex;
+  if ((ent->r).isInUse == '\0') {
     bVar3 = false;
   }
   else {
-    BgAntiLag::EntityStateToAntiLagEntityInternal((BgAntiLag *)this,&pgVar9->s,param_2);
-    if ((param_1 < 0) || (0xffff < (uint)param_1)) {
+    BgAntiLag::EntityStateToAntiLagEntityInternal((BgAntiLag *)this,&ent->s,entData);
+    if ((entityIndex < 0) || (0xffff < (uint)entityIndex)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_2->entityIndex = (ushort)param_1;
-    bVar3 = G_Weapon_EntityHasShield(pgVar9);
+    entData->entityIndex = (ushort)entityIndex;
+    bVar3 = G_Weapon_EntityHasShield(ent);
     if (bVar3) {
-      param_2->flags = param_2->flags | 4;
+      entData->flags = entData->flags | 4;
     }
-    if ((param_3) && (ppVar5 = G_GetEntityPlayerStateConst(pgVar9), ppVar5 != (playerState_s *)0x0))
-    {
-      bVar3 = BG_IsPlayerLinked(ppVar5);
-      uVar8 = 0;
-      if ((bVar3) && (pgVar2 = pgVar9->client, pgVar2 != (gclient_s *)0x0)) {
-        (param_2->angles).v[0] = (pgVar2->linkModelAngles).v[0];
-        (param_2->angles).v[1] = (pgVar2->linkModelAngles).v[1];
-        (param_2->angles).v[2] = (pgVar2->linkModelAngles).v[2];
+    if ((allowPSAccess) && (ps = G_GetEntityPlayerStateConst(ent), ps != (playerState_s *)0x0)) {
+      bVar3 = BG_IsPlayerLinked(ps);
+      uVar6 = 0;
+      if ((bVar3) && (pgVar2 = ent->client, pgVar2 != (gclient_s *)0x0)) {
+        (entData->angles).v[0] = (pgVar2->linkModelAngles).v[0];
+        (entData->angles).v[1] = (pgVar2->linkModelAngles).v[1];
+        (entData->angles).v[2] = (pgVar2->linkModelAngles).v[2];
       }
       else {
-        bVar3 = BG_IsTurretActive(ppVar5);
-        if ((!bVar3) || (bVar3 = BG_Turret_IsUsingNonRemoteTurretAndUnlinked(ppVar5), bVar3)) {
-          fVar15 = *(float *)&(pgVar9->s).lerp.apos.field_0x10;
+        bVar3 = BG_IsTurretActive(ps);
+        if ((!bVar3) || (bVar3 = BG_Turret_IsUsingNonRemoteTurretAndUnlinked(ps), bVar3)) {
+          fVar12 = *(float *)&(ent->s).lerp.apos.field_0x10;
         }
         else {
-          fVar15 = (pgVar9->r).currentAngles.v[1];
+          fVar12 = (ent->r).currentAngles.v[1];
         }
-        (param_2->angles).v[2] = 0.0;
-        (param_2->angles).v[1] = fVar15;
-        (param_2->angles).v[0] = 0.0;
+        (entData->angles).v[2] = 0.0;
+        (entData->angles).v[1] = fVar12;
+        (entData->angles).v[0] = 0.0;
       }
-      pGVar6 = GHandler::getHandler();
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_68,ppVar5,(BgHandler *)pGVar6);
-      WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_68,&param_2->angles);
-      bVar3 = BG_IsPlayerLinked(ppVar5);
-      if ((bVar3) && (pgVar2 = pgVar9->client, pgVar2 != (gclient_s *)0x0)) {
+      handler = GHandler::getHandler();
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_68,ps,(BgHandler *)handler);
+      WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_68,&entData->angles);
+      bVar3 = BG_IsPlayerLinked(ps);
+      if ((bVar3) && (pgVar2 = ent->client, pgVar2 != (gclient_s *)0x0)) {
         local_88.v[0] = (pgVar2->linkModelOrigin).v[0];
         local_88.v[1] = (pgVar2->linkModelOrigin).v[1];
         local_88.v[2] = (pgVar2->linkModelOrigin).v[2];
       }
       else {
-        ptVar10 = &(pgVar9->s).lerp.pos;
-        if (ptVar10 == (trajectory_t_secure *)0x0) {
+        ptVar7 = &(ent->s).lerp.pos;
+        if (ptVar7 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",
-                             (int)pgVar9 + 0x7b,ASSERT_TYPE_ASSERT,"(traj)","%s");
+                             (int)ent + 0x7b,ASSERT_TYPE_ASSERT,"(traj)","%s");
         }
-        if (*(int *)ptVar10 == 4) {
+        if (*(int *)ptVar7 == 4) {
           local_78 = &local_88;
-          uVar4 = *(uint *)&(pgVar9->s).lerp.pos.trBase;
-          uVar1 = *(uint *)((longlong)&(pgVar9->s).lerp.pos.trBase + 4);
-          local_88.v[2] = (float)((uint)(pgVar9->s).lerp.pos.trBase.v[2] ^ uVar1 ^ s_trbase_aab_Z);
+          uVar4 = *(uint *)&(ent->s).lerp.pos.trBase;
+          uVar1 = *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+          local_88.v[2] = (float)((uint)(ent->s).lerp.pos.trBase.v[2] ^ uVar1 ^ s_trbase_aab_Z);
           local_88.v[1] = (float)(uVar1 ^ uVar4 ^ s_trbase_aab_Y);
           local_88.v[0] = (float)(~s_trbase_aab_X ^ uVar4);
-          ppvVar11 = &local_78;
-          for (lVar7 = 8; lVar7 != 0; lVar7 = lVar7 + -1) {
-            *(undefined1 *)ppvVar11 = 0;
-            ppvVar11 = (vec3_t **)((longlong)ppvVar11 + 1);
+          ppvVar8 = &local_78;
+          for (lVar5 = 8; lVar5 != 0; lVar5 = lVar5 + -1) {
+            *(undefined1 *)ppvVar8 = 0;
+            ppvVar8 = (vec3_t **)((longlong)ppvVar8 + 1);
           }
           local_78 = (vec3_t *)CONCAT44(local_78._4_4_,local_88.v[0]);
           if (((((uint)local_88.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -1048,9 +1051,9 @@ GAntiLag::EntityStateToAntiLagEntity
           }
         }
         else {
-          local_88.v[0] = (pgVar9->s).lerp.pos.trBase.v[0];
-          local_88.v[1] = (pgVar9->s).lerp.pos.trBase.v[1];
-          local_88.v[2] = (pgVar9->s).lerp.pos.trBase.v[2];
+          local_88.v[0] = (ent->s).lerp.pos.trBase.v[0];
+          local_88.v[1] = (ent->s).lerp.pos.trBase.v[1];
+          local_88.v[2] = (ent->s).lerp.pos.trBase.v[2];
         }
       }
       uVar4 = NetConstStrings_GetCountForType(NETCONSTSTRINGTYPE_SUIT);
@@ -1064,51 +1067,51 @@ GAntiLag::EntityStateToAntiLagEntity
                            "NetConstStrings_GetCountForType( NETCONSTSTRINGTYPE_SUIT ) not in [0, UINT8_MAX]\n\t%u not in [0, %u]"
                           );
       }
-      uVar4 = ppVar5->suitIndex;
+      uVar4 = ps->suitIndex;
       if (((int)uVar4 < 0) || (0xff < uVar4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_2->suitIndex = (uchar)uVar4;
-      pfVar14 = param_2->doorAngle;
-      pDVar12 = &ppVar5->doorState[0].moveType;
+      entData->suitIndex = (uchar)uVar4;
+      pfVar11 = entData->doorAngle;
+      pDVar9 = &ps->doorState[0].moveType;
       do {
-        pfVar14[2] = (float)((DoorState *)(pDVar12 + -3))->index;
-        *pfVar14 = (float)pDVar12[-2];
-        if (*pDVar12 != DOOR_MOVE_INVALID) {
-          if (1 < (int)uVar8) {
+        pfVar11[2] = (float)((DoorState *)(pDVar9 + -3))->index;
+        *pfVar11 = (float)pDVar9[-2];
+        if (*pDVar9 != DOOR_MOVE_INVALID) {
+          if (1 < (int)uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2d4,
                                ASSERT_TYPE_ASSERT,"(stateIndex < 2)","%s");
           }
-          if (uVar8 == 0) {
-            param_2->flags = param_2->flags | 0x20;
+          if (uVar6 == 0) {
+            entData->flags = entData->flags | 0x20;
           }
           else {
-            param_2->flags = param_2->flags | 0x40;
+            entData->flags = entData->flags | 0x40;
           }
         }
-        uVar8 = uVar8 + 1;
-        pfVar14 = pfVar14 + 1;
-        pDVar12 = pDVar12 + 4;
-      } while (uVar8 < 2);
+        uVar6 = uVar6 + 1;
+        pfVar11 = pfVar11 + 1;
+        pDVar9 = pDVar9 + 4;
+      } while (uVar6 < 2);
     }
     else {
-      (param_2->angles).v[0] = (pgVar9->r).currentAngles.v[0];
-      (param_2->angles).v[1] = (pgVar9->r).currentAngles.v[1];
-      (param_2->angles).v[2] = (pgVar9->r).currentAngles.v[2];
-      local_88.v[0] = (pgVar9->r).currentOrigin.v[0];
-      local_88.v[1] = (pgVar9->r).currentOrigin.v[1];
-      local_88.v[2] = (pgVar9->r).currentOrigin.v[2];
+      (entData->angles).v[0] = (ent->r).currentAngles.v[0];
+      (entData->angles).v[1] = (ent->r).currentAngles.v[1];
+      (entData->angles).v[2] = (ent->r).currentAngles.v[2];
+      local_88.v[0] = (ent->r).currentOrigin.v[0];
+      local_88.v[1] = (ent->r).currentOrigin.v[1];
+      local_88.v[2] = (ent->r).currentOrigin.v[2];
     }
-    BgAntiLagEntity_SetOrigin(param_2,&local_88);
+    BgAntiLagEntity_SetOrigin(entData,&local_88);
     bVar3 = true;
   }
-  pvVar13 = &local_88;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar13 = 0;
-    pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+  pvVar10 = &local_88;
+  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
   return bVar3;
 }
@@ -1151,7 +1154,7 @@ GAntiLag::EntityStateToAntiLagEntity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GAntiLag::MarkEntitiesForArchiving(GAntiLag *this,BgAntiLagFrameHistory *param_1)
+void __thiscall GAntiLag::MarkEntitiesForArchiving(GAntiLag *this,BgAntiLagFrameHistory *frame)
 
 {
   uint *puVar1;
@@ -1169,16 +1172,16 @@ void __thiscall GAntiLag::MarkEntitiesForArchiving(GAntiLag *this,BgAntiLagFrame
   uint uVar13;
   char *pcVar14;
   playerState_s *ppVar15;
-  gentity_s *pgVar16;
-  G_PhysicsObject *pGVar17;
+  gentity_s *es;
+  G_PhysicsObject *pGVar16;
   undefined4 extraout_var;
-  uint uVar18;
-  char *pcVar19;
-  longlong lVar20;
-  int iVar21;
-  gentity_s *pgVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  uint uVar17;
+  char *pcVar18;
+  longlong lVar19;
+  int flags;
+  gentity_s *ent;
+  float fVar20;
+  undefined1 auVar21 [64];
   undefined1 auStackY_e8 [32];
   uint local_a4;
   longlong local_a0;
@@ -1192,93 +1195,93 @@ void __thiscall GAntiLag::MarkEntitiesForArchiving(GAntiLag *this,BgAntiLagFrame
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_90 = param_1;
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  local_90 = frame;
+  if (frame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(frame)","%s");
   }
   pcVar14 = SV_Game_GetMapName();
-  pcVar19 = "mp_donetsk";
+  pcVar18 = "mp_donetsk";
   if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar20 = 10;
+  lVar19 = 10;
   do {
-    pcVar2 = pcVar14 + -0x143c7f8d0 + (longlong)pcVar19;
-    cVar3 = *pcVar19;
-    pcVar19 = pcVar19 + 1;
-    if (lVar20 == 0) break;
+    pcVar2 = pcVar14 + -0x143c7f8d0 + (longlong)pcVar18;
+    cVar3 = *pcVar18;
+    pcVar18 = pcVar18 + 1;
+    if (lVar19 == 0) break;
     if (*pcVar2 != cVar3) {
-      pcVar19 = "mp_br_sector";
+      pcVar18 = "mp_br_sector";
       if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar20 = 0xc;
+      lVar19 = 0xc;
       goto LAB_140a26a88;
     }
-    lVar20 = lVar20 + -1;
+    lVar19 = lVar19 + -1;
   } while (*pcVar2 != '\0');
   goto LAB_140a26970;
   while( true ) {
     if (*pcVar2 != cVar3) {
-      pcVar19 = "mp_kstenod";
+      pcVar18 = "mp_kstenod";
       if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar20 = 10;
+      lVar19 = 10;
       goto LAB_140a26aed;
     }
-    lVar20 = lVar20 + -1;
+    lVar19 = lVar19 + -1;
     if (*pcVar2 == '\0') break;
 LAB_140a26a88:
-    pcVar2 = pcVar14 + -0x143d7f230 + (longlong)pcVar19;
-    cVar3 = *pcVar19;
-    pcVar19 = pcVar19 + 1;
-    if (lVar20 == 0) break;
+    pcVar2 = pcVar14 + -0x143d7f230 + (longlong)pcVar18;
+    cVar3 = *pcVar18;
+    pcVar18 = pcVar18 + 1;
+    if (lVar19 == 0) break;
   }
   goto LAB_140a26970;
   while( true ) {
     if (*pcVar2 != cVar3) {
-      pcVar19 = "mp_don";
+      pcVar18 = "mp_don";
       if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar20 = 6;
+      lVar19 = 6;
       goto LAB_140a26b60;
     }
-    lVar20 = lVar20 + -1;
+    lVar19 = lVar19 + -1;
     if (*pcVar2 == '\0') break;
 LAB_140a26aed:
-    pcVar2 = pcVar19 + (longlong)(pcVar14 + -0x143d7f240);
-    cVar3 = *pcVar19;
-    pcVar19 = pcVar19 + 1;
-    if (lVar20 == 0) break;
+    pcVar2 = pcVar18 + (longlong)(pcVar14 + -0x143d7f240);
+    cVar3 = *pcVar18;
+    pcVar18 = pcVar18 + 1;
+    if (lVar19 == 0) break;
   }
   goto LAB_140a26970;
   while( true ) {
     if (*pcVar2 != cVar3) goto LAB_140a26ba2;
-    lVar20 = lVar20 + -1;
+    lVar19 = lVar19 + -1;
     if (*pcVar2 == '\0') break;
 LAB_140a26b60:
-    pcVar2 = pcVar19 + (longlong)(pcVar14 + -0x143d7f250);
-    cVar3 = *pcVar19;
-    pcVar19 = pcVar19 + 1;
-    if (lVar20 == 0) break;
+    pcVar2 = pcVar18 + (longlong)(pcVar14 + -0x143d7f250);
+    cVar3 = *pcVar18;
+    pcVar18 = pcVar18 + 1;
+    if (lVar19 == 0) break;
   }
-  lVar20 = -1;
+  lVar19 = -1;
   do {
-    lVar20 = lVar20 + 1;
-  } while (pcVar14[lVar20] != '\0');
-  if (((uint)lVar20 < 7) || (9 < (byte)(pcVar14[6] - 0x30U))) {
+    lVar19 = lVar19 + 1;
+  } while (pcVar14[lVar19] != '\0');
+  if (((uint)lVar19 < 7) || (9 < (byte)(pcVar14[6] - 0x30U))) {
 LAB_140a26ba2:
     bVar7 = false;
     goto LAB_140a26973;
@@ -1288,16 +1291,16 @@ LAB_140a26970:
 LAB_140a26973:
   bVar9 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION);
   if (bVar9) {
-    uVar18 = 0;
+    uVar17 = 0;
     while( true ) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar18) break;
-      if ((g_entities[uVar18].r.isInUse != '\0') &&
-         (ppVar15 = G_GetEntityPlayerState(g_entities + uVar18), ppVar15 != (playerState_s *)0x0)) {
+      if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar17) break;
+      if ((g_entities[uVar17].r.isInUse != '\0') &&
+         (ppVar15 = G_GetEntityPlayerState(g_entities + uVar17), ppVar15 != (playerState_s *)0x0)) {
         if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",
@@ -1307,21 +1310,21 @@ LAB_140a26973:
         puVar1 = (ppVar15->pm_flags).m_flags + 1;
         *puVar1 = *puVar1 & 0xfbffffff;
       }
-      uVar18 = uVar18 + 1;
+      uVar17 = uVar17 + 1;
     }
   }
-  auVar24 = ZEXT464(0x3a83126f);
+  auVar21 = ZEXT464(0x3a83126f);
   local_a4 = 0;
   local_a0 = 0;
-  fVar23 = 0.0;
+  fVar20 = 0.0;
   do {
-    pgVar22 = g_entities + local_a0;
-    if ((pgVar22->r).isInUse != '\0') {
-      eVar4 = (pgVar22->s).eType;
+    ent = g_entities + local_a0;
+    if ((ent->r).isInUse != '\0') {
+      eVar4 = (ent->s).eType;
       if (((eVar4 - ET_PLAYER & 0xffed) == 0) && (eVar4 != ET_ITEM)) {
-        BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(pgVar22->s).number,3);
-        if (pgVar22->client != (gclient_s *)0x0) {
-          ppVar15 = G_GetEntityPlayerState(pgVar22);
+        BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(ent->s).number,3);
+        if (ent->client != (gclient_s *)0x0) {
+          ppVar15 = G_GetEntityPlayerState(ent);
           if (ppVar15 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x27e,
@@ -1333,8 +1336,8 @@ LAB_140a26973:
           }
           sVar5 = ppVar15->linkEnt;
           if ((sVar5 != 0) && (sVar5 != 0x7ff)) {
-            pgVar16 = G_GetGEntity((int)sVar5);
-            bVar9 = BG_IsVehicleEntity(&pgVar16->s);
+            es = G_GetGEntity((int)sVar5);
+            bVar9 = BG_IsVehicleEntity(&es->s);
             iVar10 = 3;
             if (!bVar9) {
               iVar10 = 6;
@@ -1352,14 +1355,14 @@ LAB_140a26973:
           }
           BgAntiLag::GetAntilagPlayerOrigin(ppVar15,&local_98,&local_78);
           BgAntiLag::MarkBroadPhaseEntsForUpdate
-                    ((BgAntiLag *)this,local_90,ppVar15,&local_78,&pgVar22->client->nearEntities);
+                    ((BgAntiLag *)this,local_90,ppVar15,&local_78,&ent->client->nearEntities);
         }
       }
       else {
-        bVar9 = BG_IsTurretActiveFlags(&(pgVar22->s).lerp.eFlags);
+        bVar9 = BG_IsTurretActiveFlags(&(ent->s).lerp.eFlags);
         pdVar8 = DCONST_DVARMPBOOL_antilagAutoIncludeMovers;
         if (bVar9) {
-          uVar6 = (pgVar22->r).ownerNum.number;
+          uVar6 = (ent->r).ownerNum.number;
           if (uVar6 != 0) {
             if (0x7ff < uVar6 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1373,22 +1376,22 @@ LAB_140a26973:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar20 = (ulonglong)uVar6 - 1;
-            if (g_entities[lVar20].r.isInUse != g_entityIsInUse[lVar20]) {
+            lVar19 = (ulonglong)uVar6 - 1;
+            if (g_entities[lVar19].r.isInUse != g_entityIsInUse[lVar19]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if (g_entityIsInUse[lVar20] == '\0') {
+            if (g_entityIsInUse[lVar19] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                                  "%s\n\t( number - 1 ) = %i");
             }
-            uVar6 = (pgVar22->r).ownerNum.number;
+            uVar6 = (ent->r).ownerNum.number;
             if (uVar6 != 0) {
               if (0x7fe < uVar6 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1397,7 +1400,7 @@ LAB_140a26973:
                                    "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                                    "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
               }
-              uVar6 = (pgVar22->r).ownerNum.number;
+              uVar6 = (ent->r).ownerNum.number;
               if (0x7ff < uVar6 - 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1410,47 +1413,45 @@ LAB_140a26973:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                    ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
               }
-              lVar20 = (ulonglong)uVar6 - 1;
-              if (g_entities[lVar20].r.isInUse != g_entityIsInUse[lVar20]) {
+              lVar19 = (ulonglong)uVar6 - 1;
+              if (g_entities[lVar19].r.isInUse != g_entityIsInUse[lVar19]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                    ASSERT_TYPE_ASSERT,
                                    "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                    ,"%s");
               }
-              if (g_entityIsInUse[lVar20] == '\0') {
+              if (g_entityIsInUse[lVar19] == '\0') {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                                    ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                                    "%s\n\t( number - 1 ) = %i");
               }
-              if (g_entities[(ulonglong)(pgVar22->r).ownerNum.number - 1].client != (gclient_s *)0x0
-                 ) {
+              if (g_entities[(ulonglong)(ent->r).ownerNum.number - 1].client != (gclient_s *)0x0) {
                 iVar10 = 4;
 LAB_140a27384:
-                BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(pgVar22->s).number,iVar10);
+                BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(ent->s).number,iVar10);
               }
             }
           }
         }
         else {
-          eVar4 = (pgVar22->s).eType;
-          if ((eVar4 == ET_SCRIPTMOVER) && ((pgVar22->s).un.scriptMoverType == 1)) {
-            BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(pgVar22->s).number,0xb);
+          eVar4 = (ent->s).eType;
+          if ((eVar4 == ET_SCRIPTMOVER) && ((ent->s).un.scriptMoverType == 1)) {
+            BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(ent->s).number,0xb);
           }
           else if ((eVar4 - ET_HELICOPTER & 0xfffd) == 0) {
-            if (pgVar22->vehicle == (Vehicle *)0x0) {
+            if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x2d2,
                                  ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
             }
-            local_88 = fVar23;
-            local_84 = fVar23;
-            local_80 = fVar23;
-            bVar9 = VecNCompareCustomEpsilon
-                              ((pgVar22->vehicle->phys).vel.v,&local_88,auVar24._0_4_,3);
+            local_88 = fVar20;
+            local_84 = fVar20;
+            local_80 = fVar20;
+            bVar9 = VecNCompareCustomEpsilon((ent->vehicle->phys).vel.v,&local_88,auVar21._0_4_,3);
             if (!bVar9) {
-              iVar10 = (int)(pgVar22->s).number;
+              iVar10 = (int)(ent->s).number;
               if (bVar7) {
                 BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,iVar10,6);
               }
@@ -1460,8 +1461,8 @@ LAB_140a27384:
             }
           }
           else if ((eVar4 == ET_SCRIPTMOVER) &&
-                  (((pgVar22->s).staticState.vehiclePlayer.playerIndex & 0x40) != 0)) {
-            BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(pgVar22->s).number,3);
+                  (((ent->s).staticState.vehiclePlayer.playerIndex & 0x40) != 0)) {
+            BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(ent->s).number,3);
           }
           else {
             if (DCONST_DVARMPBOOL_antilagAutoIncludeMovers == (dvar_t *)0x0) {
@@ -1472,16 +1473,16 @@ LAB_140a27384:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_antilagAutoIncludeMovers);
             if ((pdVar8->current).enabled != false) {
-              if ((pgVar22->s).eType == ET_SCRIPTMOVER) {
-                pGVar17 = G_PhysicsObject_Get(pgVar22);
-                if (pGVar17 == (G_PhysicsObject *)0x0) {
+              if ((ent->s).eType == ET_SCRIPTMOVER) {
+                pGVar16 = G_PhysicsObject_Get(ent);
+                if (pGVar16 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",
                                      0x2f8,ASSERT_TYPE_ASSERT,"(physicsObj)","%s");
                 }
-                uVar18 = *(uint *)((longlong)&pGVar17->_padding_ + 4);
-                if (uVar18 != 0xffffffff) {
-                  uVar11 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar18);
+                uVar17 = *(uint *)((longlong)&pGVar16->_padding_ + 4);
+                if (uVar17 != 0xffffffff) {
+                  uVar11 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar17);
                   iVar10 = 0;
                   if (0 < (int)uVar11) {
                     do {
@@ -1501,7 +1502,7 @@ LAB_140a27384:
                                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                           );
                       }
-                      hVar12 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_94,0,uVar18);
+                      hVar12 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_94,0,uVar17);
                       if ((*(uint *)CONCAT44(extraout_var,hVar12.m_serialAndIndex) & 0xffffff) ==
                           0xffffff) {
                     /* WARNING: Subroutine does not return */
@@ -1514,15 +1515,14 @@ LAB_140a27384:
                                           *(uint *)CONCAT44(extraout_var,hVar12.m_serialAndIndex));
                       if ((uVar13 & 0x2014011) == 0) {
                         if ((uVar13 & 0x2806931) != 0) {
-                          iVar21 = 4;
+                          flags = 4;
                           goto LAB_140a27347;
                         }
                       }
                       else {
-                        iVar21 = 6;
+                        flags = 6;
 LAB_140a27347:
-                        BgAntiLag::MarkPreArchiveFlag
-                                  ((BgAntiLag *)this,(int)(pgVar22->s).number,iVar21);
+                        BgAntiLag::MarkPreArchiveFlag((BgAntiLag *)this,(int)(ent->s).number,flags);
                       }
                       iVar10 = iVar10 + 1;
                     } while (iVar10 < (int)uVar11);
@@ -1530,7 +1530,7 @@ LAB_140a27347:
                 }
               }
               else {
-                bVar9 = BG_IsVehicleEntity(&pgVar22->s);
+                bVar9 = BG_IsVehicleEntity(&ent->s);
                 if (bVar9) {
                   iVar10 = 6;
                   goto LAB_140a27384;
@@ -1598,7 +1598,7 @@ uint * __thiscall AntiLagVector<unsigned_int,248>::push_back(AntiLagVector<unsig
 // 140A28140  push_back  (bgame/bg_antilag.h:699)
 
 uint * __thiscall
-AntiLagVector<unsigned_int,2048>::push_back(AntiLagVector<unsigned_int,2048> *this,uint *param_1)
+AntiLagVector<unsigned_int,2048>::push_back(AntiLagVector<unsigned_int,2048> *this,uint *item)
 
 {
   int iVar1;
@@ -1626,7 +1626,7 @@ AntiLagVector<unsigned_int,2048>::push_back(AntiLagVector<unsigned_int,2048> *th
   }
   this->m_usedSize = this->m_usedSize + 1;
   iVar1 = this->m_usedSize;
-  this->m_data[iVar1 + -1] = *param_1;
+  this->m_data[iVar1 + -1] = *item;
   return this->m_data + (iVar1 + -1);
 }
 
@@ -1634,7 +1634,7 @@ AntiLagVector<unsigned_int,2048>::push_back(AntiLagVector<unsigned_int,2048> *th
 // 140A28340  push_back  (bgame/bg_antilag.h:699)
 
 uint * __thiscall
-AntiLagVector<unsigned_int,248>::push_back(AntiLagVector<unsigned_int,248> *this,uint *param_1)
+AntiLagVector<unsigned_int,248>::push_back(AntiLagVector<unsigned_int,248> *this,uint *item)
 
 {
   int iVar1;
@@ -1662,7 +1662,7 @@ AntiLagVector<unsigned_int,248>::push_back(AntiLagVector<unsigned_int,248> *this
   }
   this->m_usedSize = this->m_usedSize + 1;
   iVar1 = this->m_usedSize;
-  this->m_data[iVar1 + -1] = *param_1;
+  this->m_data[iVar1 + -1] = *item;
   return this->m_data + (iVar1 + -1);
 }
 
@@ -1706,25 +1706,25 @@ BgAntiLag * __cdecl G_AntiLag_GetServerSystem(void)
 
 bool __thiscall
 GAntiLag::GetEntityStateAndPhysicsInfo
-          (GAntiLag *this,int param_1,entityState_t **param_2,PhysicsObject **param_3)
+          (GAntiLag *this,int entIndex,entityState_t **outEs,PhysicsObject **outPhysicsObj)
 
 {
   G_PhysicsObject *pGVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar2 = g_entities + param_1;
-  if ((pgVar2->r).isInUse == '\0') {
+  ent = g_entities + entIndex;
+  if ((ent->r).isInUse == '\0') {
     return false;
   }
-  pGVar1 = G_PhysicsObject_Get(pgVar2);
-  *param_3 = (PhysicsObject *)pGVar1;
-  *param_2 = &pgVar2->s;
+  pGVar1 = G_PhysicsObject_Get(ent);
+  *outPhysicsObj = (PhysicsObject *)pGVar1;
+  *outEs = &ent->s;
   return true;
 }
 
@@ -1748,18 +1748,18 @@ GAntiLag::GetEntityStateAndPhysicsInfo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GAntiLag::PhysicsWarpEntity(GAntiLag *this,gentity_s *param_1,bool param_2,bool param_3)
+GAntiLag::PhysicsWarpEntity(GAntiLag *this,gentity_s *ent,bool warpMain,bool warpDetail)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x331,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = BG_IsCharacterEntity(&param_1->s);
+  bVar1 = BG_IsCharacterEntity(&ent->s);
   if (bVar1) {
     if (0x1ef < this->m_numPhysicsCharacterRestoreStates + 2) {
                     /* WARNING: Subroutine does not return */
@@ -1772,7 +1772,7 @@ GAntiLag::PhysicsWarpEntity(GAntiLag *this,gentity_s *param_1,bool param_2,bool 
     }
     if (this->m_numPhysicsCharacterRestoreStates + 2 < 0x1f0) {
       uVar2 = G_PhysicsCharacterProxy_AntilagTeleport
-                        (param_1,param_2,param_3,
+                        (ent,warpMain,warpDetail,
                          this->m_physicsCharacterRestoreStates +
                          this->m_numPhysicsCharacterRestoreStates);
       this->m_numPhysicsCharacterRestoreStates = this->m_numPhysicsCharacterRestoreStates + uVar2;
@@ -1788,7 +1788,7 @@ GAntiLag::PhysicsWarpEntity(GAntiLag *this,gentity_s *param_1,bool param_2,bool 
     }
     if (this->m_numPhysicsObjectRestoreStates + 2 < 0x800) {
       uVar2 = G_PhysicsObject_AntilagWarp
-                        (param_1,param_2,param_3,
+                        (ent,warpMain,warpDetail,
                          this->m_physicsObjectRestoreStates + this->m_numPhysicsObjectRestoreStates)
       ;
       this->m_numPhysicsObjectRestoreStates = this->m_numPhysicsObjectRestoreStates + uVar2;
@@ -1816,15 +1816,16 @@ GAntiLag::PhysicsWarpEntity(GAntiLag *this,gentity_s *param_1,bool param_2,bool 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GAntiLag::GetOriginForClosestCharacters(GAntiLag *this,int param_1,vec3_t *param_2)
+void __thiscall
+GAntiLag::GetOriginForClosestCharacters(GAntiLag *this,int entIndex,vec3_t *outOrigin)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = G_GetGEntity(param_1);
-  param_2->v[0] = (pgVar1->r).currentOrigin.v[0];
-  param_2->v[1] = (pgVar1->r).currentOrigin.v[1];
-  param_2->v[2] = (pgVar1->r).currentOrigin.v[2];
+  pgVar1 = G_GetGEntity(entIndex);
+  outOrigin->v[0] = (pgVar1->r).currentOrigin.v[0];
+  outOrigin->v[1] = (pgVar1->r).currentOrigin.v[1];
+  outOrigin->v[2] = (pgVar1->r).currentOrigin.v[2];
   return;
 }
 
@@ -1861,107 +1862,107 @@ void __thiscall GAntiLag::GetOriginForClosestCharacters(GAntiLag *this,int param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_Antilag_UpdateClosestEntities(uint param_1)
+void __cdecl G_Antilag_UpdateClosestEntities(uint clientNum)
 
 {
-  gclient_s *pgVar1;
-  bool bVar2;
-  gentity_s *pgVar3;
+  gclient_s *ps;
+  bool bVar1;
+  gentity_s *es;
   undefined1 auStackY_68 [32];
   int local_28 [2];
   vec3_t local_20;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x353,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( level.maxclients )"
                        ,"clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  pgVar3 = G_GetGEntity(param_1);
-  pgVar1 = pgVar3->client;
-  if (pgVar1 == (gclient_s *)0x0) {
+  es = G_GetGEntity(clientNum);
+  ps = es->client;
+  if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x357,
                        ASSERT_TYPE_ASSERT,"( client != nullptr )","%s");
   }
-  bVar2 = BG_IsCharacterEntity(&pgVar3->s);
-  if (bVar2) {
-    if (pgVar1 == (gclient_s *)0x0) {
+  bVar1 = BG_IsCharacterEntity(&es->s);
+  if (bVar1) {
+    if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.cpp",0x364,
                          ASSERT_TYPE_ASSERT,"( ps != nullptr )","%s");
     }
-    BgAntiLag::GetAntilagPlayerOrigin(&pgVar1->ps,local_28,&local_20);
+    BgAntiLag::GetAntilagPlayerOrigin(&ps->ps,local_28,&local_20);
     BgAntiLag::GetNearestEntities
-              (PHYSICS_WORLD_ID_FIRST,&pgVar1->ps,local_28[0],&local_20,&pgVar1->nearEntities);
+              (PHYSICS_WORLD_ID_FIRST,&ps->ps,local_28[0],&local_20,&ps->nearEntities);
   }
   else {
-    (pgVar1->nearEntities).array[0] = 0;
-    (pgVar1->nearEntities).array[1] = 0;
-    (pgVar1->nearEntities).array[2] = 0;
-    (pgVar1->nearEntities).array[3] = 0;
-    (pgVar1->nearEntities).array[4] = 0;
-    (pgVar1->nearEntities).array[5] = 0;
-    (pgVar1->nearEntities).array[6] = 0;
-    (pgVar1->nearEntities).array[7] = 0;
-    (pgVar1->nearEntities).array[8] = 0;
-    (pgVar1->nearEntities).array[9] = 0;
-    (pgVar1->nearEntities).array[10] = 0;
-    (pgVar1->nearEntities).array[0xb] = 0;
-    (pgVar1->nearEntities).array[0xc] = 0;
-    (pgVar1->nearEntities).array[0xd] = 0;
-    (pgVar1->nearEntities).array[0xe] = 0;
-    (pgVar1->nearEntities).array[0xf] = 0;
-    (pgVar1->nearEntities).array[0x10] = 0;
-    (pgVar1->nearEntities).array[0x11] = 0;
-    (pgVar1->nearEntities).array[0x12] = 0;
-    (pgVar1->nearEntities).array[0x13] = 0;
-    (pgVar1->nearEntities).array[0x14] = 0;
-    (pgVar1->nearEntities).array[0x15] = 0;
-    (pgVar1->nearEntities).array[0x16] = 0;
-    (pgVar1->nearEntities).array[0x17] = 0;
-    (pgVar1->nearEntities).array[0x18] = 0;
-    (pgVar1->nearEntities).array[0x19] = 0;
-    (pgVar1->nearEntities).array[0x1a] = 0;
-    (pgVar1->nearEntities).array[0x1b] = 0;
-    (pgVar1->nearEntities).array[0x1c] = 0;
-    (pgVar1->nearEntities).array[0x1d] = 0;
-    (pgVar1->nearEntities).array[0x1e] = 0;
-    (pgVar1->nearEntities).array[0x1f] = 0;
-    (pgVar1->nearEntities).array[0x20] = 0;
-    (pgVar1->nearEntities).array[0x21] = 0;
-    (pgVar1->nearEntities).array[0x22] = 0;
-    (pgVar1->nearEntities).array[0x23] = 0;
-    (pgVar1->nearEntities).array[0x24] = 0;
-    (pgVar1->nearEntities).array[0x25] = 0;
-    (pgVar1->nearEntities).array[0x26] = 0;
-    (pgVar1->nearEntities).array[0x27] = 0;
-    (pgVar1->nearEntities).array[0x28] = 0;
-    (pgVar1->nearEntities).array[0x29] = 0;
-    (pgVar1->nearEntities).array[0x2a] = 0;
-    (pgVar1->nearEntities).array[0x2b] = 0;
-    (pgVar1->nearEntities).array[0x2c] = 0;
-    (pgVar1->nearEntities).array[0x2d] = 0;
-    (pgVar1->nearEntities).array[0x2e] = 0;
-    (pgVar1->nearEntities).array[0x2f] = 0;
-    (pgVar1->nearEntities).array[0x30] = 0;
-    (pgVar1->nearEntities).array[0x31] = 0;
-    (pgVar1->nearEntities).array[0x32] = 0;
-    (pgVar1->nearEntities).array[0x33] = 0;
-    (pgVar1->nearEntities).array[0x34] = 0;
-    (pgVar1->nearEntities).array[0x35] = 0;
-    (pgVar1->nearEntities).array[0x36] = 0;
-    (pgVar1->nearEntities).array[0x37] = 0;
-    (pgVar1->nearEntities).array[0x38] = 0;
-    (pgVar1->nearEntities).array[0x39] = 0;
-    (pgVar1->nearEntities).array[0x3a] = 0;
-    (pgVar1->nearEntities).array[0x3b] = 0;
-    (pgVar1->nearEntities).array[0x3c] = 0;
-    (pgVar1->nearEntities).array[0x3d] = 0;
-    (pgVar1->nearEntities).array[0x3e] = 0;
-    (pgVar1->nearEntities).array[0x3f] = 0;
+    (ps->nearEntities).array[0] = 0;
+    (ps->nearEntities).array[1] = 0;
+    (ps->nearEntities).array[2] = 0;
+    (ps->nearEntities).array[3] = 0;
+    (ps->nearEntities).array[4] = 0;
+    (ps->nearEntities).array[5] = 0;
+    (ps->nearEntities).array[6] = 0;
+    (ps->nearEntities).array[7] = 0;
+    (ps->nearEntities).array[8] = 0;
+    (ps->nearEntities).array[9] = 0;
+    (ps->nearEntities).array[10] = 0;
+    (ps->nearEntities).array[0xb] = 0;
+    (ps->nearEntities).array[0xc] = 0;
+    (ps->nearEntities).array[0xd] = 0;
+    (ps->nearEntities).array[0xe] = 0;
+    (ps->nearEntities).array[0xf] = 0;
+    (ps->nearEntities).array[0x10] = 0;
+    (ps->nearEntities).array[0x11] = 0;
+    (ps->nearEntities).array[0x12] = 0;
+    (ps->nearEntities).array[0x13] = 0;
+    (ps->nearEntities).array[0x14] = 0;
+    (ps->nearEntities).array[0x15] = 0;
+    (ps->nearEntities).array[0x16] = 0;
+    (ps->nearEntities).array[0x17] = 0;
+    (ps->nearEntities).array[0x18] = 0;
+    (ps->nearEntities).array[0x19] = 0;
+    (ps->nearEntities).array[0x1a] = 0;
+    (ps->nearEntities).array[0x1b] = 0;
+    (ps->nearEntities).array[0x1c] = 0;
+    (ps->nearEntities).array[0x1d] = 0;
+    (ps->nearEntities).array[0x1e] = 0;
+    (ps->nearEntities).array[0x1f] = 0;
+    (ps->nearEntities).array[0x20] = 0;
+    (ps->nearEntities).array[0x21] = 0;
+    (ps->nearEntities).array[0x22] = 0;
+    (ps->nearEntities).array[0x23] = 0;
+    (ps->nearEntities).array[0x24] = 0;
+    (ps->nearEntities).array[0x25] = 0;
+    (ps->nearEntities).array[0x26] = 0;
+    (ps->nearEntities).array[0x27] = 0;
+    (ps->nearEntities).array[0x28] = 0;
+    (ps->nearEntities).array[0x29] = 0;
+    (ps->nearEntities).array[0x2a] = 0;
+    (ps->nearEntities).array[0x2b] = 0;
+    (ps->nearEntities).array[0x2c] = 0;
+    (ps->nearEntities).array[0x2d] = 0;
+    (ps->nearEntities).array[0x2e] = 0;
+    (ps->nearEntities).array[0x2f] = 0;
+    (ps->nearEntities).array[0x30] = 0;
+    (ps->nearEntities).array[0x31] = 0;
+    (ps->nearEntities).array[0x32] = 0;
+    (ps->nearEntities).array[0x33] = 0;
+    (ps->nearEntities).array[0x34] = 0;
+    (ps->nearEntities).array[0x35] = 0;
+    (ps->nearEntities).array[0x36] = 0;
+    (ps->nearEntities).array[0x37] = 0;
+    (ps->nearEntities).array[0x38] = 0;
+    (ps->nearEntities).array[0x39] = 0;
+    (ps->nearEntities).array[0x3a] = 0;
+    (ps->nearEntities).array[0x3b] = 0;
+    (ps->nearEntities).array[0x3c] = 0;
+    (ps->nearEntities).array[0x3d] = 0;
+    (ps->nearEntities).array[0x3e] = 0;
+    (ps->nearEntities).array[0x3f] = 0;
   }
   return;
 }
@@ -1972,12 +1973,12 @@ void __cdecl G_Antilag_UpdateClosestEntities(uint param_1)
 bool __cdecl
 BG_IsTurretActiveFlags
           (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
-           *param_1)
+           *esFlags)
 
 {
   bool bVar1;
   
-  if (param_1 ==
+  if (esFlags ==
       (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *)0x0)
   {
                     /* WARNING: Subroutine does not return */
@@ -1985,13 +1986,13 @@ BG_IsTurretActiveFlags
                        ASSERT_TYPE_ASSERT,"(esFlags)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(param_1,ACTIVE,5);
+          ::TestFlagInternal(esFlags,ACTIVE,5);
   if (!bVar1) {
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(param_1,ACTIVE,6);
+            ::TestFlagInternal(esFlags,ACTIVE,6);
     if (!bVar1) {
       bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(param_1,ACTIVE,7);
+              ::TestFlagInternal(esFlags,ACTIVE,7);
       if (!bVar1) {
         return false;
       }

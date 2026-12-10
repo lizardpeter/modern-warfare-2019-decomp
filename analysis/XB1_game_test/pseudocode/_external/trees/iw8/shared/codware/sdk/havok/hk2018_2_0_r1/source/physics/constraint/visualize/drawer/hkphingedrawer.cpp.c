@@ -7,8 +7,8 @@
 
 void __thiscall
 hkpHingeDrawer::drawConstraint
-          (hkpHingeDrawer *this,hkpHingeConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpHingeDrawer *this,hkpHingeConstraintData *constraintData,hkTransformf *localToWorldA,
+          hkTransformf *localToWorldB,hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   undefined1 *this_00;
@@ -36,22 +36,23 @@ hkpHingeDrawer::drawConstraint
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_b8;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   this_00 = &this->field_0x50;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_00,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)this_00,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x40,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  local_88 = param_6;
+            ((hkVector4f *)&this->field_0x40,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  local_88 = tag;
   local_90 = 0xffff0000;
   local_98 = (float *)this_00;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_78,param_5,&this->field_0x40);
-  auVar4 = *(undefined1 (*) [16])&(param_1->m_atoms).m_transforms.m_transformB.m_rotation;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_78,id,&this->field_0x40);
+  auVar4 = *(undefined1 (*) [16])&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation;
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar3 = vshufps_avx(auVar4,auVar4,0);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -77,9 +78,9 @@ hkpHingeDrawer::drawConstraint
   fStack_50 = auVar4._8_4_ * fVar7 + *(float *)&this->field_0x58;
   fStack_4c = auVar4._12_4_ * fVar8 + *(float *)&this->field_0x5c;
   local_90 = hkColor::rgbFromFloats(0.0,0.5,1.0,1.0);
-  local_88 = param_6;
+  local_88 = tag;
   local_98 = &local_68;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_78,param_5,&local_58);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_78,id,&local_58);
   return;
 }
 

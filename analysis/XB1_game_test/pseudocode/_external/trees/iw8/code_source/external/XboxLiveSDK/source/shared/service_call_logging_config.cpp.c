@@ -12,25 +12,25 @@ xbox::services::service_call_logging_config::get_singleton_instance
   longlong *plVar3;
   longlong lVar4;
   int iVar5;
-  service_call_logging_config *psVar6;
-  longlong lVar7;
-  undefined8 uVar8;
+  service_call_logging_config *_Px;
+  longlong lVar6;
+  undefined8 uVar7;
   integral_constant<bool,0> local_res8;
   undefined1 local_30 [16];
   shared_ptr<xbox::services::service_call_logging_config> local_20;
   
   get_xsapi_singleton((shared_ptr<xbox::services::xsapi_singleton> *)local_30,true);
-  lVar7 = local_30._0_8_ + 0xd0;
+  lVar6 = local_30._0_8_ + 0xd0;
   iVar5 = _Mtx_lock();
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
   if (*(longlong *)(local_30._0_8_ + 0x378) == 0) {
-    psVar6 = ::operator_new(1);
+    _Px = ::operator_new(1);
     local_20 = (shared_ptr<xbox::services::service_call_logging_config>)0x0;
-    local_res8 = SUB81(lVar7,0);
+    local_res8 = SUB81(lVar6,0);
     std::shared_ptr<xbox::services::service_call_logging_config>::
-    _Setp<xbox::services::service_call_logging_config>(&local_20,psVar6,local_res8);
+    _Setp<xbox::services::service_call_logging_config>(&local_20,_Px,local_res8);
     *(undefined8 *)(local_30._0_8_ + 0x378) = local_20._0_8_;
     plVar3 = *(longlong **)(local_30._0_8_ + 0x380);
     *(undefined8 *)(local_30._0_8_ + 0x380) = local_20._8_8_;
@@ -55,27 +55,27 @@ xbox::services::service_call_logging_config::get_singleton_instance
   }
   *(undefined8 *)__return_storage_ptr__ = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x8 = 0;
-  uVar8 = 0;
+  uVar7 = 0;
   if (*(longlong *)(local_30._0_8_ + 0x380) != 0) {
     LOCK();
     piVar2 = (int *)(*(longlong *)(local_30._0_8_ + 0x380) + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
-    uVar8 = *(undefined8 *)(local_30._0_8_ + 0x380);
+    uVar7 = *(undefined8 *)(local_30._0_8_ + 0x380);
   }
   *(undefined8 *)__return_storage_ptr__ = *(undefined8 *)(local_30._0_8_ + 0x378);
-  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar8;
-  iVar5 = _Mtx_unlock(lVar7);
+  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar7;
+  iVar5 = _Mtx_unlock(lVar6);
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
   if ((longlong *)local_30._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar3 = (longlong *)(local_30._8_8_ + 8);
-    lVar7 = *plVar3;
+    lVar6 = *plVar3;
     *(int *)plVar3 = (int)*plVar3 + -1;
     UNLOCK();
-    if ((int)lVar7 == 1) {
+    if ((int)lVar6 == 1) {
       (*(code *)**(undefined8 **)local_30._8_8_)(local_30._8_8_);
       LOCK();
       piVar2 = (int *)(local_30._8_8_ + 0xc);
@@ -262,8 +262,8 @@ std::_Ref_count<xbox::services::service_call_logging_config>::_Delete_this
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::service_call_logging_config,xbox::services::service_call_logging_config>
-          (shared_ptr<xbox::services::service_call_logging_config> *param_1,
-          service_call_logging_config *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::service_call_logging_config> *__formal,
+          service_call_logging_config *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -275,8 +275,8 @@ _Enable_shared_from_this1<xbox::services::service_call_logging_config,xbox::serv
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::service_call_logging_config,xbox::services::service_call_logging_config>
-          (shared_ptr<xbox::services::service_call_logging_config> *param_1,
-          service_call_logging_config *param_2)
+          (shared_ptr<xbox::services::service_call_logging_config> *_This,
+          service_call_logging_config *_Ptr)
 
 {
   return;
@@ -289,7 +289,7 @@ void __thiscall
 std::shared_ptr<xbox::services::service_call_logging_config>::
 _Setp<xbox::services::service_call_logging_config>
           (shared_ptr<xbox::services::service_call_logging_config> *this,
-          service_call_logging_config *param_1,integral_constant<bool,0> param_2)
+          service_call_logging_config *_Px,integral_constant<bool,0> __formal)
 
 {
   undefined8 *puVar1;
@@ -299,9 +299,9 @@ _Setp<xbox::services::service_call_logging_config>
     *(undefined4 *)(puVar1 + 1) = 1;
     *(undefined4 *)((longlong)puVar1 + 0xc) = 1;
     *puVar1 = _Ref_count<xbox::services::service_call_logging_config>::vftable;
-    puVar1[2] = param_1;
+    puVar1[2] = _Px;
   }
-  *(service_call_logging_config **)this = param_1;
+  *(service_call_logging_config **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar1;
   return;
 }
@@ -324,10 +324,10 @@ void `std::shared_ptr<xbox::services::service_call_logging_config>::
 
 bool __cdecl
 std::operator==<xbox::services::service_call_logging_config>
-          (shared_ptr<xbox::services::service_call_logging_config> *param_1,void *param_2)
+          (shared_ptr<xbox::services::service_call_logging_config> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 

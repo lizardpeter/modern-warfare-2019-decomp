@@ -3,11 +3,11 @@
 // 142FF36A0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/motiontrail/hknpmotiontrailviewer.cpp:20)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpMotionTrailViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpMotionTrailViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Motion Trails",create,(hkProcessRegisterFlags)0x0
+                    (factory,"Physics/Rigid Bodies/Motion Trails",create,(hkProcessRegisterFlags)0x0
                     );
   return;
 }
@@ -28,7 +28,7 @@ void __thiscall hkSignal2<hknpWorld_*,hknpMotionId>::Slot::~Slot(Slot *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpMotionTrailViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpMotionTrailViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -43,7 +43,7 @@ hknpMotionTrailViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocato
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
   phVar3 = (hknpMotionTrailViewer *)0x0;
   if (phVar2 != (hknpMotionTrailViewer *)0x0) {
-    phVar3 = hknpMotionTrailViewer(phVar2,param_1);
+    phVar3 = hknpMotionTrailViewer(phVar2,contexts);
   }
   phVar2 = (hknpMotionTrailViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpMotionTrailViewer *)0x0) {
@@ -57,14 +57,14 @@ hknpMotionTrailViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocato
 
 hknpMotionTrailViewer * __thiscall
 hknpMotionTrailViewer::hknpMotionTrailViewer
-          (hknpMotionTrailViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1
-          )
+          (hknpMotionTrailViewer *this,
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -80,15 +80,15 @@ hknpMotionTrailViewer::hknpMotionTrailViewer
 void __thiscall hknpMotionTrailViewer::~hknpMotionTrailViewer(hknpMotionTrailViewer *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hknpViewer::deinit((hknpViewer *)this);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_worldDatas,phVar1);
+                      *)&this->m_worldDatas,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -105,19 +105,19 @@ void __thiscall hknpMotionTrailViewer::~hknpMotionTrailViewer(hknpMotionTrailVie
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMotionTrailViewer::worldAddedCallback(hknpMotionTrailViewer *this,hknpWorld *param_1)
+hknpMotionTrailViewer::worldAddedCallback(hknpMotionTrailViewer *this,hknpWorld *world)
 
 {
   Dummy *pDVar1;
   hkMemoryRouter *phVar2;
   hknpWorld *phVar3;
-  hkMemoryAllocator *phVar4;
+  hkMemoryAllocator *alloc;
   hknpWorld *local_res8;
   hknpWorld *local_res10;
   code *local_28;
   undefined8 uStack_20;
   
-  local_res8 = param_1;
+  local_res8 = world;
   pDVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)&this->m_worldDatas,(ulong64 *)&local_res8);
@@ -134,29 +134,29 @@ hknpMotionTrailViewer::worldAddedCallback(hknpMotionTrailViewer *this,hknpWorld 
       *(undefined4 *)&phVar3->field_0xc = 0x80000000;
       local_res8 = phVar3;
     }
-    local_res10 = param_1;
-    phVar4 = hkMemHeapAllocator();
+    local_res10 = world;
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->m_worldDatas,phVar4,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
+               &this->m_worldDatas,alloc,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
     uStack_20._0_4_ = 0;
     local_28 = onBodyWarpedSignal;
     hkSignal2<hknpWorld_*,hknpBodyId>::
     subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-              ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(param_1->m_signals).m_bodyWarped,this,
+              ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(world->m_signals).m_bodyWarped,this,
                (pmf_deb6f15b *)&local_28,"hknpMotionTrailViewer");
     uStack_20._0_4_ = 0;
     local_28 = onMotionDestroyedSignal;
     hkSignal2<hknpWorld_*,hknpMotionId>::
     subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-              ((hkSignal2<hknpWorld_*,hknpMotionId> *)&(param_1->m_signals).m_motionDestroyed,this,
+              ((hkSignal2<hknpWorld_*,hknpMotionId> *)&(world->m_signals).m_motionDestroyed,this,
                (pmf_b1081047 *)&local_28,"hknpMotionTrailViewer");
     uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
     local_28 = onWorldShiftedSignal;
     hkSignal2<hknpWorld_*,hkVector4f_const_&>::
     subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-              ((hkSignal2<hknpWorld_*,hkVector4f_const_&> *)&(param_1->m_signals).m_worldShifted,
-               this,(pmf_3296acba *)&local_28,"hknpMotionTrailViewer");
+              ((hkSignal2<hknpWorld_*,hkVector4f_const_&> *)&(world->m_signals).m_worldShifted,this,
+               (pmf_3296acba *)&local_28,"hknpMotionTrailViewer");
   }
   return;
 }
@@ -179,7 +179,7 @@ int __thiscall hknpMotionTrailViewer::getProcessTag(hknpMotionTrailViewer *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMotionTrailViewer::worldRemovedCallback(hknpMotionTrailViewer *this,hknpWorld *param_1)
+hknpMotionTrailViewer::worldRemovedCallback(hknpMotionTrailViewer *this,hknpWorld *world)
 
 {
   longlong *plVar1;
@@ -193,11 +193,11 @@ hknpMotionTrailViewer::worldRemovedCallback(hknpMotionTrailViewer *this,hknpWorl
   ulong64 local_res8;
   hknpWorld *local_res10;
   
-  hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyWarped,this);
-  hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_motionDestroyed,this);
-  hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_worldShifted,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyWarped,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_motionDestroyed,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_worldShifted,this);
   local_res8 = 0;
-  local_res10 = param_1;
+  local_res10 = world;
   puVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_worldDatas,(ulong64 *)&local_res10,&local_res8);
@@ -234,7 +234,7 @@ hknpMotionTrailViewer::worldRemovedCallback(hknpMotionTrailViewer *this,hknpWorl
     }
     (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,plVar1,0x10);
   }
-  local_res10 = param_1;
+  local_res10 = world;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->m_worldDatas,&local_res8);
@@ -248,7 +248,7 @@ hknpMotionTrailViewer::worldRemovedCallback(hknpMotionTrailViewer *this,hknpWorl
 
 void __thiscall
 hknpMotionTrailViewer::onBodyWarpedSignal
-          (hknpMotionTrailViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMotionTrailViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   hkResult hVar1;
@@ -258,13 +258,13 @@ hknpMotionTrailViewer::onBodyWarpedSignal
   hknpWorld *local_res10;
   longlong *local_res20;
   
-  local_res10 = param_1;
+  local_res10 = world;
   hVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_worldDatas,&local_res8,(ulong64 *)&local_res10);
   if (-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) {
-    lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                      (&param_1->field_0x20,param_2.m_serialAndIndex);
+    lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                      (&world->field_0x20,bodyId.m_serialAndIndex);
     if (*(uint *)(lVar2 + 0x40) < *(uint *)(local_res20 + 1)) {
       *(undefined4 *)(*local_res20 + 8 + (longlong)(int)*(uint *)(lVar2 + 0x40) * 0x18) = 0;
     }
@@ -281,7 +281,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
 ::call(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-       *this,hknpWorld *param_1,hkVector4f *param_2)
+       *this,hknpWorld *p0,hkVector4f *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ff330b. Too many branches */
@@ -299,7 +299,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>::
 call(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-     *this,hknpWorld *param_1,hknpBodyId param_2)
+     *this,hknpWorld *p0,hknpBodyId p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ff332b. Too many branches */
@@ -317,7 +317,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
 ::call(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-       *this,hknpWorld *param_1,hknpMotionId param_2)
+       *this,hknpWorld *p0,hknpMotionId p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ff334b. Too many branches */
@@ -333,20 +333,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
 ::matchMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -359,20 +359,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>::
 matchMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -385,20 +385,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
 ::matchMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -411,7 +411,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
 ::subscribe(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *param_1)
+            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *signal)
 
 {
   pmf_3296acba local_18;
@@ -419,7 +419,7 @@ MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWor
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-            (param_1,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -430,7 +430,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>::
 subscribe(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-          *this,hkSignal2<hknpWorld_*,hknpBodyId> *param_1)
+          *this,hkSignal2<hknpWorld_*,hknpBodyId> *signal)
 
 {
   pmf_deb6f15b local_18;
@@ -438,7 +438,7 @@ subscribe(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-            (param_1,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -449,7 +449,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
 ::subscribe(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-            *this,hkSignal2<hknpWorld_*,hknpMotionId> *param_1)
+            *this,hkSignal2<hknpWorld_*,hknpMotionId> *signal)
 
 {
   pmf_b1081047 local_18;
@@ -457,7 +457,7 @@ MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWor
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-            (param_1,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMotionTrailViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -468,11 +468,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
 ::getMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -483,11 +483,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>::
 getMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -498,11 +498,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::
 MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
 ::getMethod(MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -513,7 +513,7 @@ MemberSlot<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWor
 
 void __thiscall
 hknpMotionTrailViewer::onMotionDestroyedSignal
-          (hknpMotionTrailViewer *this,hknpWorld *param_1,hknpMotionId param_2)
+          (hknpMotionTrailViewer *this,hknpWorld *world,hknpMotionId motionId)
 
 {
   hkResult hVar1;
@@ -522,13 +522,13 @@ hknpMotionTrailViewer::onMotionDestroyedSignal
   hknpWorld *local_res10 [2];
   longlong *local_res20;
   
-  local_res10[0] = param_1;
+  local_res10[0] = world;
   hVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_worldDatas,&local_res8,(ulong64 *)local_res10);
   if ((-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) &&
-     ((uint)param_2 < (uint)*(hknpMotionId *)(local_res20 + 1))) {
-    *(undefined4 *)(*local_res20 + 8 + (longlong)(int)param_2 * 0x18) = 0;
+     ((uint)motionId < (uint)*(hknpMotionId *)(local_res20 + 1))) {
+    *(undefined4 *)(*local_res20 + 8 + (longlong)(int)motionId * 0x18) = 0;
   }
   return;
 }
@@ -540,7 +540,7 @@ hknpMotionTrailViewer::onMotionDestroyedSignal
 
 void __thiscall
 hknpMotionTrailViewer::onWorldShiftedSignal
-          (hknpMotionTrailViewer *this,hknpWorld *param_1,hkVector4f *param_2)
+          (hknpMotionTrailViewer *this,hknpWorld *world,hkVector4f *shift)
 
 {
   undefined1 auVar1 [16];
@@ -556,7 +556,7 @@ hknpMotionTrailViewer::onWorldShiftedSignal
   hknpWorld *local_res10 [2];
   longlong *local_res20;
   
-  local_res10[0] = param_1;
+  local_res10[0] = world;
   hVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_worldDatas,&local_res8,(ulong64 *)local_res10);
@@ -572,10 +572,10 @@ hknpMotionTrailViewer::onWorldShiftedSignal
           do {
             iVar5 = iVar5 + 1;
             auVar1 = *(undefined1 (*) [16])(lVar4 + *(longlong *)(lVar2 + lVar7));
-            auVar8._0_4_ = auVar1._0_4_ + (param_2->m_quad).m128_f32[0];
-            auVar8._4_4_ = auVar1._4_4_ + (param_2->m_quad).m128_f32[1];
-            auVar8._8_4_ = auVar1._8_4_ + (param_2->m_quad).m128_f32[2];
-            auVar8._12_4_ = auVar1._12_4_ + (param_2->m_quad).m128_f32[3];
+            auVar8._0_4_ = auVar1._0_4_ + (shift->m_quad).m128_f32[0];
+            auVar8._4_4_ = auVar1._4_4_ + (shift->m_quad).m128_f32[1];
+            auVar8._8_4_ = auVar1._8_4_ + (shift->m_quad).m128_f32[2];
+            auVar8._12_4_ = auVar1._12_4_ + (shift->m_quad).m128_f32[3];
             *(undefined1 (*) [16])(lVar4 + *(longlong *)(lVar2 + lVar7)) = auVar8;
             lVar4 = lVar4 + 0x10;
           } while (iVar5 < *(int *)(lVar2 + 8 + lVar7));
@@ -593,7 +593,7 @@ hknpMotionTrailViewer::onWorldShiftedSignal
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 // global s_tag 1564c2154 HighGlobal int (4)
 
-void __thiscall hknpMotionTrailViewer::step(hknpMotionTrailViewer *this,float param_1)
+void __thiscall hknpMotionTrailViewer::step(hknpMotionTrailViewer *this,float deltaTime)
 
 {
   longlong *plVar1;
@@ -621,9 +621,9 @@ void __thiscall hknpMotionTrailViewer::step(hknpMotionTrailViewer *this,float pa
   longlong lVar21;
   int iVar22;
   undefined1 in_register_00001244 [60];
-  float fVar23;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [64];
+  float deltaTime_00;
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [64];
   uint local_res20;
   uint local_a8;
   uint local_a4;
@@ -638,17 +638,17 @@ void __thiscall hknpMotionTrailViewer::step(hknpMotionTrailViewer *this,float pa
   longlong local_60;
   hkMonitorStream *local_58;
   
-  auVar25._4_60_ = in_register_00001244;
-  auVar25._0_4_ = param_1;
-  auVar25 = ZEXT1664(auVar25._0_16_);
+  auVar24._4_60_ = in_register_00001244;
+  auVar24._0_4_ = deltaTime;
+  auVar24 = ZEXT1664(auVar24._0_16_);
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  fVar23 = auVar25._0_4_;
+  deltaTime_00 = auVar24._0_4_;
   local_58 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtMotionTrailViewer");
-    fVar23 = auVar25._0_4_;
+    deltaTime_00 = auVar24._0_4_;
   }
-  hknpViewer::step((hknpViewer *)this,fVar23);
+  hknpViewer::step((hknpViewer *)this,deltaTime_00);
   local_60 = this->_padding_;
   if (local_60 != 0) {
     local_res20 = 0;
@@ -767,17 +767,17 @@ joined_r0x000142ff3989:
       }
       else {
         iVar22 = (int)plVar1[1];
-        auVar25 = ZEXT1664(*pauVar16);
+        auVar24 = ZEXT1664(*pauVar16);
         if (iVar22 == 0) {
           phVar9 = hkMemHeapAllocator();
-          auVar24 = auVar25._0_16_;
+          auVar23 = auVar24._0_16_;
           uVar11 = *(uint *)(plVar1 + 1);
           if (uVar11 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
             hkArrayUtil::_reserveMore(phVar9,plVar1,0x10);
-            auVar24 = auVar25._0_16_;
+            auVar23 = auVar24._0_16_;
             uVar11 = *(uint *)(plVar1 + 1);
           }
-          *(undefined1 (*) [16])((longlong)(int)uVar11 * 0x10 + *plVar1) = auVar24;
+          *(undefined1 (*) [16])((longlong)(int)uVar11 * 0x10 + *plVar1) = auVar23;
           *(int *)(plVar1 + 1) = (int)plVar1[1] + 1;
           *(undefined4 *)(plVar1 + 2) = 0;
           uVar11 = uVar18;
@@ -786,14 +786,14 @@ joined_r0x000142ff3989:
         else {
           if (iVar22 < 0x20) {
             phVar9 = hkMemHeapAllocator();
-            auVar24 = auVar25._0_16_;
+            auVar23 = auVar24._0_16_;
             uVar17 = *(uint *)(plVar1 + 1);
             if (uVar17 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
               hkArrayUtil::_reserveMore(phVar9,plVar1,0x10);
-              auVar24 = auVar25._0_16_;
+              auVar23 = auVar24._0_16_;
               uVar17 = *(uint *)(plVar1 + 1);
             }
-            *(undefined1 (*) [16])((longlong)(int)uVar17 * 0x10 + *plVar1) = auVar24;
+            *(undefined1 (*) [16])((longlong)(int)uVar17 * 0x10 + *plVar1) = auVar23;
             *(int *)(plVar1 + 1) = (int)plVar1[1] + 1;
           }
           else {
@@ -873,8 +873,8 @@ LAB_142ff3c41:
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hkVector4f_const_&)>
-          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpMotionTrailViewer *param_1,
-          pmf_3296acba *param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpMotionTrailViewer *object,
+          pmf_3296acba *method,char *name)
 
 {
   undefined8 uVar1;
@@ -888,11 +888,11 @@ subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorl
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = param_1;
+    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -914,8 +914,8 @@ subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorl
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpBodyId)>
-          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpMotionTrailViewer *param_1,
-          pmf_deb6f15b *param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpMotionTrailViewer *object,
+          pmf_deb6f15b *method,char *name)
 
 {
   undefined8 uVar1;
@@ -929,11 +929,11 @@ subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorl
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = param_1;
+    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpBodyId>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpBodyId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -955,8 +955,8 @@ subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorl
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::
 subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorld_*,hknpMotionId)>
-          (hkSignal2<hknpWorld_*,hknpMotionId> *this,hknpMotionTrailViewer *param_1,
-          pmf_b1081047 *param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpMotionId> *this,hknpMotionTrailViewer *object,
+          pmf_b1081047 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -970,11 +970,11 @@ subscribe<hknpMotionTrailViewer,void_(__cdecl_hknpMotionTrailViewer::*)(hknpWorl
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = param_1;
+    *(hknpMotionTrailViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpMotionId>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpMotionId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =

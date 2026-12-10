@@ -82,81 +82,80 @@ void __cdecl _dynamic_initializer_for__g_playerKeys__(void)
 
 void __cdecl
 CL_Keys_DrawTextOverrideField
-          (LocalClientNum_t param_1,field_t *param_2,int param_3,int param_4,int param_5,int param_6
-          ,char *param_7,int param_8,int param_9)
+          (LocalClientNum_t localClientNum,field_t *edit,int x,int y,int horzAlign,int vertAlign,
+          char *str,int drawLen,int cursorPos)
 
 {
   int iVar1;
-  GfxFont *pGVar2;
-  int iVar3;
-  ScreenPlacement *pSVar4;
-  char cVar5;
+  GfxFont *font;
+  int iVar2;
+  ScreenPlacement *scrPlace;
+  char cursor;
   undefined1 extraout_var [60];
-  float fVar6;
-  undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
-  char *pcVar9;
+  float scale;
+  undefined1 auVar3 [64];
+  undefined1 auVar4 [64];
+  char *fmt;
   
-  if (param_8 < 1) {
+  if (drawLen < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(drawLen > 0)","%s");
   }
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar4 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar3 = 0x7f;
-        pcVar9 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        iVar2 = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar3 = 0x82;
-        pcVar9 = "Unsupported activeScreenPlacementMode";
+        iVar2 = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                         ASSERT_TYPE_ASSERT,"",pcVar9);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar4 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  if (param_2->fixedSize == 0) {
-    fVar6 = param_2->charHeight * 0.020833334;
-    pGVar2 = UI_GetFontHandle(pSVar4,0,fVar6);
-    auVar8._0_4_ = R_NormalizedTextScale(pGVar2,fVar6);
-    auVar8._4_60_ = extraout_var;
-    auVar7 = ZEXT1664(auVar8._0_16_);
-    if (param_6 == 5) {
-      auVar7 = ZEXT464((uint)(auVar8._0_4_ * cg_hudSplitscreenScale *
-                             (pSVar4->scaleVirtualToReal).v[0]));
-      auVar8 = ZEXT464((uint)(auVar8._0_4_ * cg_hudSplitscreenScale *
-                             (pSVar4->scaleVirtualToReal).v[1]));
+  if (edit->fixedSize == 0) {
+    scale = edit->charHeight * 0.020833334;
+    font = UI_GetFontHandle(scrPlace,0,scale);
+    auVar4._0_4_ = R_NormalizedTextScale(font,scale);
+    auVar4._4_60_ = extraout_var;
+    auVar3 = ZEXT1664(auVar4._0_16_);
+    if (vertAlign == 5) {
+      auVar3 = ZEXT464((uint)(auVar4._0_4_ * cg_hudSplitscreenScale *
+                             (scrPlace->scaleVirtualToReal).v[0]));
+      auVar4 = ZEXT464((uint)(auVar4._0_4_ * cg_hudSplitscreenScale *
+                             (scrPlace->scaleVirtualToReal).v[1]));
     }
     else {
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar4 = ZEXT1664(auVar4._0_16_);
     }
-    iVar3 = 3;
-    cVar5 = '|';
-    if (g_playerKeys[(int)param_1].overstrikeMode != 0) {
-      cVar5 = '_';
+    iVar2 = 3;
+    cursor = '|';
+    if (g_playerKeys[(int)localClientNum].overstrikeMode != 0) {
+      cursor = '_';
     }
   }
   else {
-    auVar7 = ZEXT464(0x3f800000);
-    iVar3 = 0;
-    auVar8 = ZEXT1664(auVar7._0_16_);
-    pGVar2 = cls.consoleFont;
-    cVar5 = '_';
-    if (g_playerKeys[(int)param_1].overstrikeMode == 0) {
-      cVar5 = '|';
+    auVar3 = ZEXT464(0x3f800000);
+    iVar2 = 0;
+    auVar4 = ZEXT1664(auVar3._0_16_);
+    font = cls.consoleFont;
+    cursor = '_';
+    if (g_playerKeys[(int)localClientNum].overstrikeMode == 0) {
+      cursor = '|';
     }
   }
-  iVar1 = R_TextHeight(pGVar2);
+  iVar1 = R_TextHeight(font);
   CL_DrawTextWithCursor
-            (pSVar4,param_7,param_8,pGVar2,(float)param_3,
-             (float)((int)((float)iVar1 * auVar8._0_4_) + param_4),param_5,param_6,auVar7._0_4_,
-             auVar8._0_4_,&colorWhite,iVar3,param_9,cVar5);
+            (scrPlace,str,drawLen,font,(float)x,(float)((int)((float)iVar1 * auVar4._0_4_) + y),
+             horzAlign,vertAlign,auVar3._0_4_,auVar4._0_4_,&colorWhite,iVar2,cursorPos,cursor);
   return;
 }
 
@@ -168,8 +167,8 @@ CL_Keys_DrawTextOverrideField
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Keys_DrawField(LocalClientNum_t param_1,field_t *param_2,int param_3,int param_4,int param_5,
-                 int param_6)
+CL_Keys_DrawField(LocalClientNum_t localClientNum,field_t *edit,int x,int y,int horzAlign,
+                 int vertAlign)
 
 {
   undefined1 auStackY_188 [32];
@@ -177,25 +176,25 @@ CL_Keys_DrawField(LocalClientNum_t param_1,field_t *param_2,int param_3,int para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_2->drawWidth == 0) {
-    param_2->drawWidth = 0x100;
+  if (edit->drawWidth == 0) {
+    edit->drawWidth = 0x100;
   }
-  if (param_2->scroll < 0) {
+  if (edit->scroll < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",200,
                        ASSERT_TYPE_ASSERT,"( ( edit->scroll >= 0 ) )","( edit->scroll ) = %i");
   }
-  if (0xff < (uint)param_2->scroll) {
+  if (0xff < (uint)edit->scroll) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( edit->scroll ) < (unsigned)( sizeof( edit->buffer ) )",
                        "edit->scroll doesn\'t index sizeof( edit->buffer )\n\t%i not in [0, %i)");
   }
-  Core_strncpy(local_138,0x100,param_2->buffer + param_2->scroll,0xff - (longlong)param_2->scroll);
+  Core_strncpy(local_138,0x100,edit->buffer + edit->scroll,0xff - (longlong)edit->scroll);
   CL_Keys_DrawTextOverrideField
-            (param_1,param_2,param_3,param_4,param_5,param_6,local_138,param_2->drawWidth,
-             param_2->cursor - param_2->scroll);
+            (localClientNum,edit,x,y,horzAlign,vertAlign,local_138,edit->drawWidth,
+             edit->cursor - edit->scroll);
   return;
 }
 
@@ -218,89 +217,89 @@ CL_Keys_DrawField(LocalClientNum_t param_1,field_t *param_2,int param_3,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_AdjustScrollField(ScreenPlacement *param_1,field_t *param_2)
+void __cdecl CL_Keys_AdjustScrollField(ScreenPlacement *scrPlace,field_t *edit)
 
 {
   int iVar1;
   int iVar2;
-  GfxFont *pGVar3;
-  ulong64 uVar4;
-  float fVar5;
+  GfxFont *font;
+  ulong64 val;
+  float fVar3;
+  float fVar4;
+  undefined1 auVar5 [64];
   float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
-  float fVar9;
+  float fVar7;
   
-  fVar5 = param_2->charHeight * 0.020833334;
-  auVar7 = ZEXT464((uint)fVar5);
-  fVar8 = (float)param_2->widthInPixels;
-  if (param_2->fixedSize == 0) {
-    pGVar3 = UI_GetFontHandle(param_1,0,fVar5);
-    fVar5 = auVar7._0_4_;
+  fVar3 = edit->charHeight * 0.020833334;
+  auVar5 = ZEXT464((uint)fVar3);
+  fVar6 = (float)edit->widthInPixels;
+  if (edit->fixedSize == 0) {
+    font = UI_GetFontHandle(scrPlace,0,fVar3);
+    fVar3 = auVar5._0_4_;
   }
   else {
-    fVar5 = (1.0 / cg_hudSplitscreenScale) * fVar5 * (param_1->scaleRealToVirtual).v[0];
-    fVar8 = (1.0 / cg_hudSplitscreenScale) * fVar8 * (param_1->scaleRealToVirtual).v[1];
-    pGVar3 = cls.consoleFont;
+    fVar3 = (1.0 / cg_hudSplitscreenScale) * fVar3 * (scrPlace->scaleRealToVirtual).v[0];
+    fVar6 = (1.0 / cg_hudSplitscreenScale) * fVar6 * (scrPlace->scaleRealToVirtual).v[1];
+    font = cls.consoleFont;
   }
-  fVar5 = R_NormalizedTextScale(pGVar3,fVar5);
-  iVar1 = R_TextWidth(param_2->buffer,0,pGVar3);
-  if (fVar8 <= (float)iVar1 * fVar5) {
-    fVar9 = 0.0;
-    if (0.0 < fVar8) {
-      while ((0 < param_2->scroll &&
-             (iVar1 = R_TextWidth(param_2->buffer + (longlong)param_2->scroll + -1,0,pGVar3),
-             (float)iVar1 * fVar5 < fVar8))) {
-        param_2->scroll = param_2->scroll + -1;
+  fVar3 = R_NormalizedTextScale(font,fVar3);
+  iVar1 = R_TextWidth(edit->buffer,0,font);
+  if (fVar6 <= (float)iVar1 * fVar3) {
+    fVar7 = 0.0;
+    if (0.0 < fVar6) {
+      while ((0 < edit->scroll &&
+             (iVar1 = R_TextWidth(edit->buffer + (longlong)edit->scroll + -1,0,font),
+             (float)iVar1 * fVar3 < fVar6))) {
+        edit->scroll = edit->scroll + -1;
       }
     }
 LAB_141a231e1:
     do {
-      iVar1 = R_TextWidth(param_2->buffer + param_2->scroll,0,pGVar3);
-      fVar6 = (float)iVar1 * fVar5;
-      iVar1 = R_TextWidth(param_2->buffer + param_2->cursor,0,pGVar3);
-      fVar6 = fVar6 - (float)iVar1 * fVar5;
-      if (fVar6 < fVar9) {
+      iVar1 = R_TextWidth(edit->buffer + edit->scroll,0,font);
+      fVar4 = (float)iVar1 * fVar3;
+      iVar1 = R_TextWidth(edit->buffer + edit->cursor,0,font);
+      fVar4 = fVar4 - (float)iVar1 * fVar3;
+      if (fVar4 < fVar7) {
 LAB_141a2323d:
-        if (param_2->scroll != 0) {
-          param_2->scroll = param_2->scroll + -1;
+        if (edit->scroll != 0) {
+          edit->scroll = edit->scroll + -1;
           goto LAB_141a23250;
         }
         iVar1 = 0;
-        fVar6 = fVar9;
+        fVar4 = fVar7;
       }
       else {
-        if (fVar8 <= fVar6) {
-          if (fVar6 < fVar9) goto LAB_141a2323d;
-          param_2->scroll = param_2->scroll + 1;
+        if (fVar6 <= fVar4) {
+          if (fVar4 < fVar7) goto LAB_141a2323d;
+          edit->scroll = edit->scroll + 1;
         }
 LAB_141a23250:
-        if (fVar6 < fVar9) goto LAB_141a231e1;
-        iVar1 = param_2->scroll;
+        if (fVar4 < fVar7) goto LAB_141a231e1;
+        iVar1 = edit->scroll;
       }
-    } while (fVar8 <= fVar6);
-    uVar4 = 0xffffffffffffffff;
+    } while (fVar6 <= fVar4);
+    val = 0xffffffffffffffff;
     do {
-      uVar4 = uVar4 + 1;
-    } while (param_2->buffer[uVar4 + (longlong)iVar1] != '\0');
-    iVar2 = truncate_cast<int,unsigned___int64>(uVar4);
-    iVar1 = param_2->cursor - param_2->scroll;
-    param_2->drawWidth = iVar1;
-    if (fVar9 < fVar8) {
+      val = val + 1;
+    } while (edit->buffer[val + (longlong)iVar1] != '\0');
+    iVar2 = truncate_cast<int,unsigned___int64>(val);
+    iVar1 = edit->cursor - edit->scroll;
+    edit->drawWidth = iVar1;
+    if (fVar7 < fVar6) {
       while (iVar1 < iVar2) {
-        iVar1 = R_TextWidth(param_2->buffer + param_2->scroll,iVar1 + 1,pGVar3);
-        if (fVar8 <= (float)iVar1 * fVar5) {
+        iVar1 = R_TextWidth(edit->buffer + edit->scroll,iVar1 + 1,font);
+        if (fVar6 <= (float)iVar1 * fVar3) {
           return;
         }
-        param_2->drawWidth = param_2->drawWidth + 1;
-        iVar1 = param_2->drawWidth;
+        edit->drawWidth = edit->drawWidth + 1;
+        iVar1 = edit->drawWidth;
       }
     }
   }
   else {
-    param_2->scroll = 0;
-    iVar1 = SEH_PrintStrlen(param_2->buffer);
-    param_2->drawWidth = iVar1;
+    edit->scroll = 0;
+    iVar1 = SEH_PrintStrlen(edit->buffer);
+    edit->drawWidth = iVar1;
   }
   return;
 }
@@ -310,29 +309,30 @@ LAB_141a23250:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Keys_PasteField(LocalClientNum_t param_1,ScreenPlacement *param_2,field_t *param_3)
+bool __cdecl
+CL_Keys_PasteField(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,field_t *edit)
 
 {
-  char *pcVar1;
+  char *text;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
   
-  pcVar1 = Sys_GetClipboardData();
-  if (pcVar1 == (char *)0x0) {
+  text = Sys_GetClipboardData();
+  if (text == (char *)0x0) {
     return false;
   }
-  uVar2 = 0xffffffffffffffff;
+  uVar1 = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (pcVar1[uVar2] != '\0');
-  uVar3 = 0;
-  if (uVar2 != 0) {
+    uVar1 = uVar1 + 1;
+  } while (text[uVar1] != '\0');
+  uVar2 = 0;
+  if (uVar1 != 0) {
     do {
-      CL_Keys_CharEvent(param_1,param_2,param_3,(int)pcVar1[uVar3]);
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < uVar2);
+      CL_Keys_CharEvent(localClientNum,scrPlace,edit,(int)text[uVar2]);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < uVar1);
   }
-  Sys_FreeClipboardData(pcVar1);
+  Sys_FreeClipboardData(text);
   return true;
 }
 
@@ -357,7 +357,8 @@ bool __cdecl CL_Keys_PasteField(LocalClientNum_t param_1,ScreenPlacement *param_
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
 bool __cdecl
-CL_Keys_KeyDownEvent(LocalClientNum_t param_1,ScreenPlacement *param_2,field_t *param_3,int param_4)
+CL_Keys_KeyDownEvent
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,field_t *edit,int key)
 
 {
   bool bVar1;
@@ -365,114 +366,113 @@ CL_Keys_KeyDownEvent(LocalClientNum_t param_1,ScreenPlacement *param_2,field_t *
   bool bVar3;
   int iVar4;
   int iVar5;
+  ulong64 val;
   ulong64 uVar6;
-  ulong64 uVar7;
   
   bVar3 = true;
-  if ((g_playerKeys[(int)param_1].keys[0x8c].down != false) ||
-     (bVar1 = false, g_playerKeys[(int)param_1].keys[0x8d].down != false)) {
+  if ((g_playerKeys[(int)localClientNum].keys[0x8c].down != false) ||
+     (bVar1 = false, g_playerKeys[(int)localClientNum].keys[0x8d].down != false)) {
     bVar1 = bVar3;
   }
-  if ((g_playerKeys[(int)param_1].keys[0x8a].down == false) &&
-     (g_playerKeys[(int)param_1].keys[0x8b].down == false)) {
+  if ((g_playerKeys[(int)localClientNum].keys[0x8a].down == false) &&
+     (g_playerKeys[(int)localClientNum].keys[0x8b].down == false)) {
     bVar3 = false;
   }
-  uVar7 = 0xffffffffffffffff;
+  uVar6 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar7 + 1;
-    lVar2 = uVar7 + 1;
-    uVar7 = uVar6;
-  } while (param_3->buffer[lVar2] != '\0');
-  iVar4 = truncate_cast<int,unsigned___int64>(uVar6);
-  if (((param_4 == 0x94) || (param_4 == 0xb3)) && (bVar1)) {
-    bVar3 = CL_Keys_PasteField(param_1,param_2,param_3);
+    val = uVar6 + 1;
+    lVar2 = uVar6 + 1;
+    uVar6 = val;
+  } while (edit->buffer[lVar2] != '\0');
+  iVar4 = truncate_cast<int,unsigned___int64>(val);
+  if (((key == 0x94) || (key == 0xb3)) && (bVar1)) {
+    bVar3 = CL_Keys_PasteField(localClientNum,scrPlace,edit);
   }
   else {
-    if (param_4 == 0x95) {
-      iVar5 = param_3->cursor;
+    if (key == 0x95) {
+      iVar5 = edit->cursor;
       if (iVar5 < iVar4) {
-        memmove(param_3->buffer + iVar5,
-                param_3->buffer + (longlong)iVar5 + (ulonglong)(param_3->buffer[iVar5] == -0x3e) + 1
-                ,(longlong)(iVar4 - iVar5));
+        memmove(edit->buffer + iVar5,
+                edit->buffer + (longlong)iVar5 + (ulonglong)(edit->buffer[iVar5] == -0x3e) + 1,
+                (longlong)(iVar4 - iVar5));
       }
     }
-    else if (param_4 == 0x87) {
-      iVar5 = param_3->cursor;
-      if ((iVar5 < iVar4) && (param_3->buffer[iVar5] == -0x3e)) {
+    else if (key == 0x87) {
+      iVar5 = edit->cursor;
+      if ((iVar5 < iVar4) && (edit->buffer[iVar5] == -0x3e)) {
         iVar5 = iVar5 + 1;
-        param_3->cursor = iVar5;
+        edit->cursor = iVar5;
       }
       if (iVar5 < iVar4) {
         iVar5 = iVar5 + 1;
-        param_3->cursor = iVar5;
+        edit->cursor = iVar5;
       }
       if (bVar3) {
-        while ((iVar5 < iVar4 && (iVar5 = isalnum((int)param_3->buffer[iVar5]), iVar5 != 0))) {
-          iVar5 = param_3->cursor;
-          if ((iVar5 < iVar4) && (param_3->buffer[iVar5] == -0x3e)) {
+        while ((iVar5 < iVar4 && (iVar5 = isalnum((int)edit->buffer[iVar5]), iVar5 != 0))) {
+          iVar5 = edit->cursor;
+          if ((iVar5 < iVar4) && (edit->buffer[iVar5] == -0x3e)) {
             iVar5 = iVar5 + 1;
           }
           iVar5 = iVar5 + 1;
-          param_3->cursor = iVar5;
+          edit->cursor = iVar5;
         }
-        iVar5 = param_3->cursor;
-        while ((iVar5 < iVar4 && (iVar5 = isalnum((int)param_3->buffer[iVar5]), iVar5 == 0))) {
-          iVar5 = param_3->cursor;
-          if ((iVar5 < iVar4) && (param_3->buffer[iVar5] == -0x3e)) {
+        iVar5 = edit->cursor;
+        while ((iVar5 < iVar4 && (iVar5 = isalnum((int)edit->buffer[iVar5]), iVar5 == 0))) {
+          iVar5 = edit->cursor;
+          if ((iVar5 < iVar4) && (edit->buffer[iVar5] == -0x3e)) {
             iVar5 = iVar5 + 1;
           }
           iVar5 = iVar5 + 1;
-          param_3->cursor = iVar5;
+          edit->cursor = iVar5;
         }
       }
     }
     else {
-      if (param_4 == 0x86) {
-        iVar4 = param_3->cursor;
+      if (key == 0x86) {
+        iVar4 = edit->cursor;
         iVar5 = iVar4;
         if (0 < iVar4) {
           iVar5 = iVar4 + -1;
-          param_3->cursor = iVar5;
-          if ((0 < iVar5) && (iVar4 = iVar4 + -2, param_3->buffer[iVar4] == -0x3e)) {
-            param_3->cursor = iVar4;
+          edit->cursor = iVar5;
+          if ((0 < iVar5) && (iVar4 = iVar4 + -2, edit->buffer[iVar4] == -0x3e)) {
+            edit->cursor = iVar4;
             iVar5 = iVar4;
           }
         }
         if (bVar3) {
           while ((0 < iVar5 &&
-                 (iVar4 = isalnum((int)param_3->buffer[(longlong)iVar5 + -1]), iVar4 != 0))) {
-            iVar4 = param_3->cursor;
+                 (iVar4 = isalnum((int)edit->buffer[(longlong)iVar5 + -1]), iVar4 != 0))) {
+            iVar4 = edit->cursor;
             iVar5 = iVar4 + -1;
-            param_3->cursor = iVar5;
-            if ((0 < iVar5) && (iVar4 = iVar4 + -2, param_3->buffer[(longlong)iVar5 + -1] == -0x3e))
-            {
-              param_3->cursor = iVar4;
+            edit->cursor = iVar5;
+            if ((0 < iVar5) && (iVar4 = iVar4 + -2, edit->buffer[(longlong)iVar5 + -1] == -0x3e)) {
+              edit->cursor = iVar4;
               iVar5 = iVar4;
             }
           }
         }
         bVar3 = false;
-        if (param_3->cursor < param_3->scroll) {
-          param_3->scroll = param_3->cursor;
+        if (edit->cursor < edit->scroll) {
+          edit->scroll = edit->cursor;
         }
         goto LAB_141a28700;
       }
-      if ((param_4 == 0x98) || ((iVar5 = tolower(param_4), iVar5 == 0x61 && (bVar3)))) {
-        param_3->cursor = 0;
+      if ((key == 0x98) || ((iVar5 = tolower(key), iVar5 == 0x61 && (bVar3)))) {
+        edit->cursor = 0;
       }
-      else if ((param_4 == 0x99) || ((iVar5 = tolower(param_4), iVar5 == 0x65 && (bVar3)))) {
-        param_3->cursor = iVar4;
+      else if ((key == 0x99) || ((iVar5 = tolower(key), iVar5 == 0x65 && (bVar3)))) {
+        edit->cursor = iVar4;
       }
-      else if (param_4 == 0x94) {
-        g_playerKeys[(int)param_1].overstrikeMode =
-             (uint)(g_playerKeys[(int)param_1].overstrikeMode == 0);
+      else if (key == 0x94) {
+        g_playerKeys[(int)localClientNum].overstrikeMode =
+             (uint)(g_playerKeys[(int)localClientNum].overstrikeMode == 0);
       }
     }
     bVar3 = false;
   }
 LAB_141a28700:
   if (cls.uiStarted != 0) {
-    CL_Keys_AdjustScrollField(param_2,param_3);
+    CL_Keys_AdjustScrollField(scrPlace,edit);
   }
   return bVar3;
 }
@@ -487,24 +487,24 @@ LAB_141a28700:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Cbuf_AddText_Internal(char *param_1,CmdText *param_2)
+void __cdecl Cbuf_AddText_Internal(char *text,CmdText *cmd_text)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  if (param_2 == (CmdText *)0x0) {
+  if (cmd_text == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                        ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CBUF);
-  iVar1 = strlen_noncrt(param_1);
-  if (param_2->cmdsize + iVar1 < param_2->maxsize) {
-    memcpy_noncrt(param_2->data + param_2->cmdsize,param_1,(longlong)(iVar1 + 1));
-    param_2->cmdsize = param_2->cmdsize + iVar1;
-    psVar2 = ScriptContext_Server();
-    Scr_MonitorCommand(psVar2,param_1);
+  iVar1 = strlen_noncrt(text);
+  if (cmd_text->cmdsize + iVar1 < cmd_text->maxsize) {
+    memcpy_noncrt(cmd_text->data + cmd_text->cmdsize,text,(longlong)(iVar1 + 1));
+    cmd_text->cmdsize = cmd_text->cmdsize + iVar1;
+    scrContext = ScriptContext_Server();
+    Scr_MonitorCommand(scrContext,text);
   }
   else {
     Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -521,7 +521,7 @@ void __cdecl Cbuf_AddText_Internal(char *param_1,CmdText *param_2)
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
 bool __cdecl
-CL_Keys_CharEvent(LocalClientNum_t param_1,ScreenPlacement *param_2,field_t *param_3,wchar32 param_4
+CL_Keys_CharEvent(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,field_t *edit,wchar32 ch
                  )
 
 {
@@ -529,117 +529,116 @@ CL_Keys_CharEvent(LocalClientNum_t param_1,ScreenPlacement *param_2,field_t *par
   int iVar2;
   bool bVar3;
   int iVar4;
+  ulong64 val;
+  longlong lVar6;
+  uint uVar7;
   ulong64 uVar5;
-  longlong lVar7;
-  uint uVar8;
-  ulong64 uVar6;
   
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar6 + 1;
-    lVar7 = uVar6 + 1;
-    uVar6 = uVar5;
-  } while (param_3->buffer[lVar7] != '\0');
-  iVar4 = truncate_cast<int,unsigned___int64>(uVar5);
-  if (param_4 == L'\x16') {
-    bVar3 = CL_Keys_PasteField(param_1,param_2,param_3);
-    CL_Keys_AdjustScrollField(param_2,param_3);
+    val = uVar5 + 1;
+    lVar6 = uVar5 + 1;
+    uVar5 = val;
+  } while (edit->buffer[lVar6] != '\0');
+  iVar4 = truncate_cast<int,unsigned___int64>(val);
+  if (ch == L'\x16') {
+    bVar3 = CL_Keys_PasteField(localClientNum,scrPlace,edit);
+    CL_Keys_AdjustScrollField(scrPlace,edit);
     return bVar3;
   }
-  if (param_4 == L'\x03') {
-    CL_Keys_ClearField(param_3);
+  if (ch == L'\x03') {
+    CL_Keys_ClearField(edit);
   }
   else {
-    if (param_4 == L'\b') {
-      iVar1 = param_3->cursor;
-      lVar7 = (longlong)iVar1;
+    if (ch == L'\b') {
+      iVar1 = edit->cursor;
+      lVar6 = (longlong)iVar1;
       bVar3 = 0 < iVar1;
       if (0 < iVar1) {
-        uVar8 = 1;
-        if ((1 < iVar1) && (uVar8 = 1, param_3->buffer[lVar7 + -2] == -0x3e)) {
-          uVar8 = 2;
+        uVar7 = 1;
+        if ((1 < iVar1) && (uVar7 = 1, edit->buffer[lVar6 + -2] == -0x3e)) {
+          uVar7 = 2;
         }
-        memmove((void *)((lVar7 - (ulonglong)uVar8) + 0x18 + (longlong)param_3),
-                param_3->buffer + lVar7,(longlong)((iVar4 - iVar1) + 1));
-        param_3->cursor = param_3->cursor - uVar8;
-        CL_Keys_AdjustScrollField(param_2,param_3);
+        memmove((void *)((lVar6 - (ulonglong)uVar7) + 0x18 + (longlong)edit),edit->buffer + lVar6,
+                (longlong)((iVar4 - iVar1) + 1));
+        edit->cursor = edit->cursor - uVar7;
+        CL_Keys_AdjustScrollField(scrPlace,edit);
         return bVar3;
       }
       goto LAB_141a23f95;
     }
-    if (param_4 == L'\x01') {
-      param_3->cursor = 0;
-      param_3->scroll = 0;
+    if (ch == L'\x01') {
+      edit->cursor = 0;
+      edit->scroll = 0;
       return false;
     }
-    if (param_4 == L'\x05') {
-      param_3->cursor = iVar4;
-      CL_Keys_AdjustScrollField(param_2,param_3);
+    if (ch == L'\x05') {
+      edit->cursor = iVar4;
+      CL_Keys_AdjustScrollField(scrPlace,edit);
       return false;
     }
-    if ((0xdf < (uint)(param_4 + L'\xffffffe0')) ||
-       ((iVar1 = g_playerKeys[(int)param_1].overstrikeMode, iVar1 != 0 && (param_3->cursor == 0xff))
-       )) {
+    if ((0xdf < (uint)(ch + L'\xffffffe0')) ||
+       ((iVar1 = g_playerKeys[(int)localClientNum].overstrikeMode, iVar1 != 0 &&
+        (edit->cursor == 0xff)))) {
       return false;
     }
-    uVar8 = (uint)param_4 >> 7;
-    iVar2 = 0x100 - (uVar8 & 1);
+    uVar7 = (uint)ch >> 7;
+    iVar2 = 0x100 - (uVar7 & 1);
     if (iVar1 == 0) {
-      iVar2 = 0xff - (uVar8 & 1);
+      iVar2 = 0xff - (uVar7 & 1);
     }
     if (iVar2 <= iVar4) {
       return false;
     }
-    if ((iVar1 == 0) || (param_3->buffer[param_3->cursor] != -0x3e)) {
+    if ((iVar1 == 0) || (edit->buffer[edit->cursor] != -0x3e)) {
       bVar3 = false;
     }
     else {
       bVar3 = true;
     }
     if (bVar3) {
-      iVar2 = param_3->cursor;
-      if ((uVar8 & 1) == 0) {
-        memmove(param_3->buffer + iVar2,param_3->buffer + (iVar2 + 1),(longlong)(iVar4 - iVar2));
+      iVar2 = edit->cursor;
+      if ((uVar7 & 1) == 0) {
+        memmove(edit->buffer + iVar2,edit->buffer + (iVar2 + 1),(longlong)(iVar4 - iVar2));
         iVar4 = iVar4 + -1;
       }
       else {
-        param_3->cursor = iVar2 + 1;
+        edit->cursor = iVar2 + 1;
       }
     }
-    else if ((uVar8 & 1) != 0) {
-      iVar2 = param_3->cursor;
-      memmove(param_3->buffer + (iVar2 + 1),param_3->buffer + iVar2,(longlong)(iVar4 - iVar2));
-      param_3->buffer[param_3->cursor] = -0x3e;
-      param_3->cursor = param_3->cursor + 1;
+    else if ((uVar7 & 1) != 0) {
+      iVar2 = edit->cursor;
+      memmove(edit->buffer + (iVar2 + 1),edit->buffer + iVar2,(longlong)(iVar4 - iVar2));
+      edit->buffer[edit->cursor] = -0x3e;
+      edit->cursor = edit->cursor + 1;
     }
-    iVar2 = param_3->cursor;
+    iVar2 = edit->cursor;
     if (iVar1 == 0) {
-      memmove(param_3->buffer + (longlong)iVar2 + 1,param_3->buffer + iVar2,
+      memmove(edit->buffer + (longlong)iVar2 + 1,edit->buffer + iVar2,
               (longlong)((iVar4 - iVar2) + 1));
-      param_3->buffer[param_3->cursor] = (char)param_4;
+      edit->buffer[edit->cursor] = (char)ch;
     }
     else {
-      param_3->buffer[iVar2] = (char)param_4;
+      edit->buffer[iVar2] = (char)ch;
     }
-    param_3->cursor = param_3->cursor + 1;
-    if (param_3->cursor == iVar4 + 1) {
-      param_3->buffer[param_3->cursor] = '\0';
+    edit->cursor = edit->cursor + 1;
+    if (edit->cursor == iVar4 + 1) {
+      edit->buffer[edit->cursor] = '\0';
     }
   }
   bVar3 = true;
 LAB_141a23f95:
-  CL_Keys_AdjustScrollField(param_2,param_3);
+  CL_Keys_AdjustScrollField(scrPlace,edit);
   return bVar3;
 }
 
 
 // 141A22BC0  Core_ReplaceAll_Copy<2048>  (<external>/workspace/iw8/shared/codware/core/core_string.h:461)
 
-void __cdecl
-Core_ReplaceAll_Copy<2048>(char (*param_1) [2048],char *param_2,char *param_3,char *param_4)
+void __cdecl Core_ReplaceAll_Copy<2048>(char (*dest) [2048],char *src,char *search,char *format)
 
 {
-  Core_ReplaceAll_Copy(*param_1,0x800,param_2,param_3,param_4);
+  Core_ReplaceAll_Copy(*dest,0x800,src,search,format);
   return;
 }
 
@@ -653,7 +652,7 @@ Core_ReplaceAll_Copy<2048>(char (*param_1) [2048],char *param_2,char *param_3,ch
 // global s_hasExactMatch 150ac54de HighGlobal bool (1)
 // ptradd PTRADD 150ad4bf8 -1 1
 
-void __cdecl CL_Keys_FindMatches(char *param_1)
+void __cdecl CL_Keys_FindMatches(char *s)
 
 {
   dvar_t *pdVar1;
@@ -662,15 +661,15 @@ void __cdecl CL_Keys_FindMatches(char *param_1)
   int iVar4;
   int iVar5;
   ulonglong uVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 val;
+  char *pcVar7;
   
-  uVar7 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar7 = uVar7 + 1;
-  } while (s_completionString[uVar7] != '\0');
-  iVar3 = truncate_cast<int,unsigned___int64>(uVar7);
-  bVar2 = Con_IsAutoCompleteMatch(param_1,s_completionString,iVar3);
+    val = val + 1;
+  } while (s_completionString[val] != '\0');
+  iVar3 = truncate_cast<int,unsigned___int64>(val);
+  bVar2 = Con_IsAutoCompleteMatch(s,s_completionString,iVar3);
   pdVar1 = DVARBOOL_con_matchPrefixOnly;
   if (!bVar2) {
     return;
@@ -686,7 +685,7 @@ void __cdecl CL_Keys_FindMatches(char *param_1)
   }
   else {
 LAB_141a267f7:
-    iVar3 = I_strnicmp(param_1,s_completionString,(longlong)iVar3);
+    iVar3 = I_strnicmp(s,s_completionString,(longlong)iVar3);
     if (iVar3 != 0) {
       bVar2 = false;
       goto LAB_141a26827;
@@ -697,7 +696,7 @@ LAB_141a267f7:
 LAB_141a26827:
   s_matchCount = s_matchCount + 1;
   if ((s_matchCount == 1) || ((bVar2 && (s_prefixMatchCount == 1)))) {
-    Core_strcpy(s_shortestMatch,0x400,param_1);
+    Core_strcpy(s_shortestMatch,0x400,s);
     s_hasExactMatch = true;
   }
   else {
@@ -707,19 +706,18 @@ LAB_141a26827:
     }
     if (bVar2) {
       iVar3 = 0;
-      if (*param_1 != '\0') {
-        pcVar8 = param_1;
+      if (*s != '\0') {
+        pcVar7 = s;
         do {
-          iVar4 = tolower((int)pcVar8[(longlong)s_shortestMatch - (longlong)param_1]);
-          iVar5 = tolower((int)*pcVar8);
+          iVar4 = tolower((int)pcVar7[(longlong)s_shortestMatch - (longlong)s]);
+          iVar5 = tolower((int)*pcVar7);
           if (iVar4 != iVar5) break;
-          pcVar8 = pcVar8 + 1;
+          pcVar7 = pcVar7 + 1;
           iVar3 = iVar3 + 1;
-        } while (*pcVar8 != '\0');
+        } while (*pcVar7 != '\0');
       }
       uVar6 = (ulonglong)iVar3;
-      if ((param_1[uVar6] == '\0') ||
-         ((s_hasExactMatch != false && (s_shortestMatch[uVar6] == '\0')))) {
+      if ((s[uVar6] == '\0') || ((s_hasExactMatch != false && (s_shortestMatch[uVar6] == '\0')))) {
         s_hasExactMatch = true;
       }
       else {
@@ -741,15 +739,15 @@ LAB_141a26827:
 // global DVARBOOL_con_matchPrefixOnly 150ad8f80 HighGlobal dvar_t * (8)
 // global con_ignoreMatchPrefixOnly 150ab112c HighGlobal bool (1)
 
-void __cdecl CL_Keys_PrintMatches(char *param_1)
+void __cdecl CL_Keys_PrintMatches(char *s)
 
 {
   longlong lVar1;
   dvar_t *pdVar2;
   int iVar3;
   char *pcVar4;
+  ulong64 n;
   ulong64 uVar5;
-  ulong64 uVar6;
   
   pdVar2 = DVARBOOL_con_matchPrefixOnly;
   if (con_ignoreMatchPrefixOnly) {
@@ -761,18 +759,18 @@ void __cdecl CL_Keys_PrintMatches(char *param_1)
     Dvar_CheckFrontendServerThread(DVARBOOL_con_matchPrefixOnly);
     if ((pdVar2->current).enabled != false) goto LAB_141a293e5;
   }
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar6 + 1;
-    lVar1 = uVar6 + 1;
-    uVar6 = uVar5;
+    n = uVar5 + 1;
+    lVar1 = uVar5 + 1;
+    uVar5 = n;
   } while (s_shortestMatch[lVar1] != '\0');
-  iVar3 = I_strnicmp(param_1,s_shortestMatch,uVar5);
+  iVar3 = I_strnicmp(s,s_shortestMatch,n);
   if (iVar3 != 0) {
     return;
   }
 LAB_141a293e5:
-  pcVar4 = I_stristr(param_1,s_shortestMatch);
+  pcVar4 = I_stristr(s,s_shortestMatch);
   if (pcVar4 != (char *)0x0) {
     Com_Printf(0,"    %s\n");
   }
@@ -782,51 +780,51 @@ LAB_141a293e5:
 
 // 141A29540  CL_Keys_ReplaceConsoleInputArgument  (client/cl_keys.cpp:650)
 
-void __cdecl CL_Keys_ReplaceConsoleInputArgument(int param_1,char *param_2)
+void __cdecl CL_Keys_ReplaceConsoleInputArgument(int replaceCount,char *replacement)
 
 {
   longlong lVar1;
   int iVar2;
+  ulong64 val;
+  uint uVar4;
+  ulonglong uVar5;
   ulong64 uVar3;
-  uint uVar5;
   ulonglong uVar6;
-  ulong64 uVar4;
-  ulonglong uVar7;
   
-  if (param_2 == (char *)0x0) {
+  if (replacement == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"(replacement)","%s");
   }
-  if (*param_2 != '\0') {
-    uVar4 = 0xffffffffffffffff;
+  if (*replacement != '\0') {
+    uVar3 = 0xffffffffffffffff;
     do {
-      uVar3 = uVar4 + 1;
-      lVar1 = uVar4 + 1;
-      uVar4 = uVar3;
+      val = uVar3 + 1;
+      lVar1 = uVar3 + 1;
+      uVar3 = val;
     } while (g_consoleField.buffer[lVar1] != '\0');
-    iVar2 = truncate_cast<int,unsigned___int64>(uVar3);
-    uVar6 = (ulonglong)iVar2;
-    uVar5 = 0;
-    uVar7 = uVar6;
+    iVar2 = truncate_cast<int,unsigned___int64>(val);
+    uVar5 = (ulonglong)iVar2;
+    uVar4 = 0;
+    uVar6 = uVar5;
     if (iVar2 != 0) {
       do {
-        uVar5 = (uint)uVar7;
-        iVar2 = isspace((int)g_consoleField.buffer[uVar6 - 1]);
+        uVar4 = (uint)uVar6;
+        iVar2 = isspace((int)g_consoleField.buffer[uVar5 - 1]);
         if (iVar2 == 0) break;
+        uVar4 = uVar4 - 1;
+        uVar6 = (ulonglong)uVar4;
         uVar5 = uVar5 - 1;
-        uVar7 = (ulonglong)uVar5;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+      } while (uVar5 != 0);
     }
-    if ((int)uVar5 <= param_1) {
+    if ((int)uVar4 <= replaceCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x295,
                          ASSERT_TYPE_ASSERT,"(replaceCount < cmdLineLen)","%s\n\t%s: %i, %i");
     }
     Core_strcpy_truncate
-              (g_consoleField.buffer + (int)(uVar5 - param_1),
-               0x100 - (longlong)(int)(uVar5 - param_1),param_2);
+              (g_consoleField.buffer + (int)(uVar4 - replaceCount),
+               0x100 - (longlong)(int)(uVar4 - replaceCount),replacement);
   }
   return;
 }
@@ -846,7 +844,7 @@ void __cdecl CL_Keys_ReplaceConsoleInputArgument(int param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_Keys_CompleteCommand(ScreenPlacement *param_1)
+void __cdecl CL_Keys_CompleteCommand(ScreenPlacement *scrPlace)
 
 {
   char cVar1;
@@ -871,9 +869,9 @@ void __cdecl CL_Keys_CompleteCommand(ScreenPlacement *param_1)
   ulong64 uVar20;
   undefined8 *puVar21;
   longlong lVar22;
-  int iVar23;
+  int argIndex;
+  ulong64 uVar23;
   ulong64 uVar24;
-  ulong64 uVar25;
   undefined1 auStackY_2c8 [32];
   CmdAutoCompleteResults local_280;
   CmdAutoCompleteResults local_270;
@@ -903,7 +901,7 @@ void __cdecl CL_Keys_CompleteCommand(ScreenPlacement *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_con_matchPrefixOnly);
-  uVar24 = 0xffffffffffffffff;
+  uVar23 = 0xffffffffffffffff;
   s_shortestMatch[0] = '\0';
   s_matchCount = 0;
   s_prefixMatchCount = 0;
@@ -914,20 +912,20 @@ void __cdecl CL_Keys_CompleteCommand(ScreenPlacement *param_1)
     }
     else {
       Cmd_ForEach(CL_Keys_FindMatches);
-      uVar25 = 0xffffffffffffffff;
+      uVar24 = 0xffffffffffffffff;
       do {
-        uVar20 = uVar25 + 1;
-        lVar22 = uVar25 + 1;
-        uVar25 = uVar20;
+        uVar20 = uVar24 + 1;
+        lVar22 = uVar24 + 1;
+        uVar24 = uVar20;
       } while (s_shortestMatch[lVar22] != '\0');
       iVar11 = truncate_cast<int,unsigned___int64>(uVar20);
     }
     Dvar_ForEachName(CL_Keys_FindMatches);
-    uVar25 = 0xffffffffffffffff;
+    uVar24 = 0xffffffffffffffff;
     do {
-      uVar20 = uVar25 + 1;
-      lVar22 = uVar25 + 1;
-      uVar25 = uVar20;
+      uVar20 = uVar24 + 1;
+      lVar22 = uVar24 + 1;
+      uVar24 = uVar20;
     } while (s_shortestMatch[lVar22] != '\0');
 LAB_141a2450e:
     iVar12 = truncate_cast<int,unsigned___int64>(uVar20);
@@ -939,20 +937,20 @@ LAB_141a2450e:
     }
     else {
       Cmd_ForEach(CL_Keys_FindMatches);
-      uVar25 = 0xffffffffffffffff;
+      uVar24 = 0xffffffffffffffff;
       do {
-        uVar20 = uVar25 + 1;
-        lVar22 = uVar25 + 1;
-        uVar25 = uVar20;
+        uVar20 = uVar24 + 1;
+        lVar22 = uVar24 + 1;
+        uVar24 = uVar20;
       } while (s_shortestMatch[lVar22] != '\0');
       iVar11 = truncate_cast<int,unsigned___int64>(uVar20);
     }
     Dvar_ForEachName(CL_Keys_FindMatches);
-    uVar25 = 0xffffffffffffffff;
+    uVar24 = 0xffffffffffffffff;
     do {
-      uVar20 = uVar25 + 1;
-      lVar22 = uVar25 + 1;
-      uVar25 = uVar20;
+      uVar20 = uVar24 + 1;
+      lVar22 = uVar24 + 1;
+      uVar24 = uVar20;
     } while (s_shortestMatch[lVar22] != '\0');
     iVar12 = truncate_cast<int,unsigned___int64>(uVar20);
     if (con_inputMaxMatchesShown < s_matchCount) {
@@ -965,20 +963,20 @@ LAB_141a2450e:
       }
       else {
         Cmd_ForEach(CL_Keys_FindMatches);
-        uVar25 = 0xffffffffffffffff;
+        uVar24 = 0xffffffffffffffff;
         do {
-          uVar20 = uVar25 + 1;
-          lVar22 = uVar25 + 1;
-          uVar25 = uVar20;
+          uVar20 = uVar24 + 1;
+          lVar22 = uVar24 + 1;
+          uVar24 = uVar20;
         } while (s_shortestMatch[lVar22] != '\0');
         iVar11 = truncate_cast<int,unsigned___int64>(uVar20);
       }
       Dvar_ForEachName(CL_Keys_FindMatches);
-      uVar25 = 0xffffffffffffffff;
+      uVar24 = 0xffffffffffffffff;
       do {
-        uVar20 = uVar25 + 1;
-        lVar22 = uVar25 + 1;
-        uVar25 = uVar20;
+        uVar20 = uVar24 + 1;
+        lVar22 = uVar24 + 1;
+        uVar24 = uVar20;
       } while (s_shortestMatch[lVar22] != '\0');
       iVar12 = truncate_cast<int,unsigned___int64>(uVar20);
       if (s_matchCount == 0) {
@@ -991,20 +989,20 @@ LAB_141a2450e:
         }
         else {
           Cmd_ForEach(CL_Keys_FindMatches);
-          uVar25 = 0xffffffffffffffff;
+          uVar24 = 0xffffffffffffffff;
           do {
-            uVar20 = uVar25 + 1;
-            lVar22 = uVar25 + 1;
-            uVar25 = uVar20;
+            uVar20 = uVar24 + 1;
+            lVar22 = uVar24 + 1;
+            uVar24 = uVar20;
           } while (s_shortestMatch[lVar22] != '\0');
           iVar11 = truncate_cast<int,unsigned___int64>(uVar20);
         }
         Dvar_ForEachName(CL_Keys_FindMatches);
-        uVar25 = 0xffffffffffffffff;
+        uVar24 = 0xffffffffffffffff;
         do {
-          uVar20 = uVar25 + 1;
-          lVar22 = uVar25 + 1;
-          uVar25 = uVar20;
+          uVar20 = uVar24 + 1;
+          lVar22 = uVar24 + 1;
+          uVar24 = uVar20;
         } while (s_shortestMatch[lVar22] != '\0');
         goto LAB_141a2450e;
       }
@@ -1072,22 +1070,22 @@ LAB_141a249b3:
 LAB_141a245d8:
     Com_sprintf(g_consoleField.buffer,0x100,"\\%s");
   }
-  uVar25 = 0xffffffffffffffff;
+  uVar24 = 0xffffffffffffffff;
   do {
-    uVar20 = uVar25 + 1;
-    lVar22 = uVar25 + 1;
-    uVar25 = uVar20;
+    uVar20 = uVar24 + 1;
+    lVar22 = uVar24 + 1;
+    uVar24 = uVar20;
   } while (g_consoleField.buffer[lVar22] != '\0');
   g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar20);
   pcVar16 = s_completionString;
   pcVar15 = strstr(acStack_240,s_completionString);
   if (pcVar15 == (char *)0x0) {
-    iVar23 = 1;
+    argIndex = 1;
     iVar13 = Cmd_Argc();
     if (1 < iVar13) {
       do {
         I_strcat(g_consoleField.buffer,0x100," ");
-        pcVar16 = Cmd_Argv(iVar23);
+        pcVar16 = Cmd_Argv(argIndex);
         cVar1 = *pcVar16;
         while (cVar1 != '\0') {
           if (cVar1 == ' ') {
@@ -1098,14 +1096,14 @@ LAB_141a245d8:
           pcVar16 = pcVar16 + 1;
           cVar1 = *pcVar15;
         }
-        pcVar15 = Cmd_Argv(iVar23);
+        pcVar15 = Cmd_Argv(argIndex);
         I_strcat(g_consoleField.buffer,0x100,pcVar15);
         if (*pcVar16 == ' ') {
           I_strcat(g_consoleField.buffer,0x100,"\"");
         }
-        iVar23 = iVar23 + 1;
+        argIndex = argIndex + 1;
         iVar13 = Cmd_Argc();
-      } while (iVar23 < iVar13);
+      } while (argIndex < iVar13);
     }
   }
   else {
@@ -1117,11 +1115,11 @@ LAB_141a245d8:
   }
   if (s_matchCount == 0) {
     do {
-      uVar25 = uVar24 + 1;
-      lVar22 = uVar24 + 1;
-      uVar24 = uVar25;
+      uVar24 = uVar23 + 1;
+      lVar22 = uVar23 + 1;
+      uVar23 = uVar24;
     } while (g_consoleField.buffer[lVar22] != '\0');
-    g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar25);
+    g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar24);
     Cmd_EndTokenizedString();
     goto LAB_141a24763;
   }
@@ -1164,11 +1162,11 @@ LAB_141a245d8:
               Con_AutoCompleteFromList
                         (local_280.stringList,local_280.stringCount,pcVar15,local_138,0x100);
               Com_StripExtensionInPlace(local_138);
-              uVar25 = 0xffffffffffffffff;
+              uVar24 = 0xffffffffffffffff;
               do {
-                uVar25 = uVar25 + 1;
-              } while (pcVar15[uVar25] != '\0');
-              iVar11 = truncate_cast<int,unsigned___int64>(uVar25);
+                uVar24 = uVar24 + 1;
+              } while (pcVar15[uVar24] != '\0');
+              iVar11 = truncate_cast<int,unsigned___int64>(uVar24);
               CL_Keys_ReplaceConsoleInputArgument(iVar11,local_138);
             }
             Cmd_ReleaseAutoCompleteParameters(&local_280);
@@ -1182,11 +1180,11 @@ LAB_141a245d8:
             Con_AutoCompleteFromList
                       ((pdVar19->domain).enumeration.strings,
                        (pdVar19->domain).enumeration.stringCount,pcVar16,local_138,0x100);
-            uVar25 = 0xffffffffffffffff;
+            uVar24 = 0xffffffffffffffff;
             do {
-              uVar25 = uVar25 + 1;
-            } while (pcVar16[uVar25] != '\0');
-            iVar11 = truncate_cast<int,unsigned___int64>(uVar25);
+              uVar24 = uVar24 + 1;
+            } while (pcVar16[uVar24] != '\0');
+            iVar11 = truncate_cast<int,unsigned___int64>(uVar24);
             CL_Keys_ReplaceConsoleInputArgument(iVar11,local_138);
           }
         }
@@ -1196,14 +1194,14 @@ LAB_141a245d8:
   }
 LAB_141a24949:
   do {
-    uVar25 = uVar24 + 1;
-    lVar22 = uVar24 + 1;
-    uVar24 = uVar25;
+    uVar24 = uVar23 + 1;
+    lVar22 = uVar23 + 1;
+    uVar23 = uVar24;
   } while (g_consoleField.buffer[lVar22] != '\0');
-  g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar25);
+  g_consoleField.cursor = truncate_cast<int,unsigned___int64>(uVar24);
   Cmd_EndTokenizedString();
 LAB_141a24763:
-  CL_Keys_AdjustScrollField(param_1,&g_consoleField);
+  CL_Keys_AdjustScrollField(scrPlace,&g_consoleField);
   return;
 }
 
@@ -1212,16 +1210,16 @@ LAB_141a24763:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_AddConsoleCommand(LocalClientNum_t param_1,char *param_2)
+void __cdecl CL_Keys_AddConsoleCommand(LocalClientNum_t localClientNum,char *command)
 
 {
-  if (param_2 == (char *)0x0) {
+  if (command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x375,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  Cbuf_AddText_Internal(param_2,s_cmd_superUser_textArray + (int)param_1);
-  Cbuf_AddText_Internal("\n",s_cmd_superUser_textArray + (int)param_1);
+  Cbuf_AddText_Internal(command,s_cmd_superUser_textArray + (int)localClientNum);
+  Cbuf_AddText_Internal("\n",s_cmd_superUser_textArray + (int)localClientNum);
   return;
 }
 
@@ -1240,7 +1238,7 @@ void __cdecl CL_Keys_AddConsoleCommand(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_ConsoleKey(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_ConsoleKey(LocalClientNum_t localClientNum,int key)
 
 {
   undefined8 uVar1;
@@ -1266,40 +1264,41 @@ void __cdecl CL_Keys_ConsoleKey(LocalClientNum_t param_1,int param_2)
   bVar11 = s_shouldCompleteCmd;
   bVar14 = false;
   s_shouldCompleteCmd = true;
-  if ((g_playerKeys[(int)param_1].keys[0x8c].down != false) ||
-     (uVar16 = 0, g_playerKeys[(int)param_1].keys[0x8d].down != false)) {
+  if ((g_playerKeys[(int)localClientNum].keys[0x8c].down != false) ||
+     (uVar16 = 0, g_playerKeys[(int)localClientNum].keys[0x8d].down != false)) {
     uVar16 = 1;
   }
-  if ((g_playerKeys[(int)param_1].keys[0x8a].down != false) ||
-     (bVar6 = false, g_playerKeys[(int)param_1].keys[0x8b].down != false)) {
+  if ((g_playerKeys[(int)localClientNum].keys[0x8a].down != false) ||
+     (bVar6 = false, g_playerKeys[(int)localClientNum].keys[0x8b].down != false)) {
     bVar6 = true;
   }
-  if ((g_playerKeys[(int)param_1].keys[0x88].down != false) ||
-     (g_playerKeys[(int)param_1].keys[0x89].down != false)) {
+  if ((g_playerKeys[(int)localClientNum].keys[0x88].down != false) ||
+     (g_playerKeys[(int)localClientNum].keys[0x89].down != false)) {
     bVar14 = true;
   }
-  if (param_2 == 0x6c) {
+  if (key == 0x6c) {
     if (bVar6) {
-      Cbuf_AddText_Internal("clear\n",s_cmd_textArray + (int)param_1);
+      Cbuf_AddText_Internal("clear\n",s_cmd_textArray + (int)localClientNum);
       return;
     }
   }
   else {
-    if ((param_2 == 0xd) || (param_2 == 0xb2)) {
+    if ((key == 0xd) || (key == 0xb2)) {
       bVar14 = Con_CommitToAutoComplete();
       if (bVar14) {
         return;
       }
       Com_Printf(0,"]%s\n");
       if ((g_consoleField.buffer[0] == '\\') || (g_consoleField.buffer[0] == '/')) {
-        CL_Keys_AddConsoleCommand(param_1,g_consoleField.buffer + 1);
+        CL_Keys_AddConsoleCommand(localClientNum,g_consoleField.buffer + 1);
       }
       else {
         if (g_consoleField.buffer[0] == '\0') {
           return;
         }
-        Cbuf_AddText_Internal(g_consoleField.buffer,s_cmd_superUser_textArray + (int)param_1);
-        Cbuf_AddText_Internal("\n",s_cmd_superUser_textArray + (int)param_1);
+        Cbuf_AddText_Internal(g_consoleField.buffer,s_cmd_superUser_textArray + (int)localClientNum)
+        ;
+        Cbuf_AddText_Internal("\n",s_cmd_superUser_textArray + (int)localClientNum);
       }
       if (g_consoleField.buffer[0] != '\0') {
         uVar16 = s_nextHistoryLine & 0x8000001f;
@@ -1371,7 +1370,7 @@ void __cdecl CL_Keys_ConsoleKey(LocalClientNum_t param_1,int param_2)
       CL_Screen_Update();
       return;
     }
-    if (param_2 == 9) {
+    if (key == 9) {
       if (bVar11) {
         CL_Keys_CompleteCommand(&scrPlaceFull);
         s_shouldCompleteCmd = false;
@@ -1381,25 +1380,25 @@ void __cdecl CL_Keys_ConsoleKey(LocalClientNum_t param_1,int param_2)
       s_shouldCompleteCmd = false;
       return;
     }
-    if (param_2 == 0x84) {
+    if (key == 0x84) {
       if (bVar6) {
         Con_CycleAutoComplete(-1);
         return;
       }
       goto LAB_141a24cef;
     }
-    if (param_2 == 0x85) {
+    if (key == 0x85) {
       if (bVar6) {
         Con_CycleAutoComplete(1);
         return;
       }
     }
-    else if (param_2 == 0xc1) {
+    else if (key == 0xc1) {
       if (uVar16 != 0) goto LAB_141a24cef;
     }
-    else if (param_2 == 0xaa) goto LAB_141a24cef;
+    else if (key == 0xaa) goto LAB_141a24cef;
   }
-  iVar15 = tolower(param_2);
+  iVar15 = tolower(key);
   if ((iVar15 == 0x70) && (bVar6)) {
 LAB_141a24cef:
     if ((s_nextHistoryLine - s_historyLine < 0x20) && (0 < s_historyLine)) {
@@ -1464,11 +1463,11 @@ LAB_141a24cef:
     Con_AllowAutoCompleteCycling(false);
     return;
   }
-  if (param_2 == 0xc0) {
+  if (key == 0xc0) {
     if (uVar16 != 0) goto LAB_141a24de5;
   }
-  else if ((param_2 == 0x85) || (param_2 == 0xb0)) goto LAB_141a24de5;
-  iVar15 = tolower(param_2);
+  else if ((key == 0x85) || (key == 0xb0)) goto LAB_141a24de5;
+  iVar15 = tolower(key);
   if ((iVar15 == 0x6e) && (bVar6)) {
 LAB_141a24de5:
     bVar14 = Con_CycleAutoComplete(1);
@@ -1537,17 +1536,17 @@ LAB_141a24de5:
     CL_Keys_AdjustScrollField(&scrPlaceFull,&g_consoleField);
     return;
   }
-  if (param_2 == 0x97) {
+  if (key == 0x97) {
 LAB_141a24f01:
     Con_PageUp();
     return;
   }
-  if (param_2 == 0x96) {
+  if (key == 0x96) {
 LAB_141a24f25:
     Con_PageDown();
     return;
   }
-  if (param_2 == 0xc1) {
+  if (key == 0xc1) {
     Con_PageUp();
     if (!bVar6) {
       return;
@@ -1555,7 +1554,7 @@ LAB_141a24f25:
     Con_PageUp();
     goto LAB_141a24f01;
   }
-  if (param_2 == 0xc0) {
+  if (key == 0xc0) {
     Con_PageDown();
     if (!bVar6) {
       return;
@@ -1563,7 +1562,7 @@ LAB_141a24f25:
     Con_PageDown();
     goto LAB_141a24f25;
   }
-  if (param_2 == 0x98) {
+  if (key == 0x98) {
     if (bVar6) {
       Con_Top();
       return;
@@ -1572,29 +1571,28 @@ LAB_141a24f8c:
     if ((bVar14) || (uVar16 != 0)) goto LAB_141a24fa9;
   }
   else {
-    if (param_2 == 0x99) {
+    if (key == 0x99) {
       if (bVar6) {
         Con_Bottom();
         return;
       }
       goto LAB_141a24f8c;
     }
-    if ((param_2 == 0x95) || (param_2 == 0x1b)) {
+    if ((key == 0x95) || (key == 0x1b)) {
       bVar14 = Con_CancelAutoComplete();
       if (bVar14) {
         return;
       }
       goto LAB_141a24fa9;
     }
-    if ((0x28 < param_2 - 0x86U) ||
-       ((0x14000000003U >> ((ulonglong)(param_2 - 0x86U) & 0x3f) & 1) == 0)) {
-      if ((param_2 == 0x7f) || (bVar6)) goto LAB_141a24fa9;
+    if ((0x28 < key - 0x86U) || ((0x14000000003U >> ((ulonglong)(key - 0x86U) & 0x3f) & 1) == 0)) {
+      if ((key == 0x7f) || (bVar6)) goto LAB_141a24fa9;
       goto LAB_141a24f8c;
     }
   }
   Con_CommitToAutoComplete();
 LAB_141a24fa9:
-  bVar14 = CL_Keys_KeyDownEvent(param_1,&scrPlaceFull,&g_consoleField,param_2);
+  bVar14 = CL_Keys_KeyDownEvent(localClientNum,&scrPlaceFull,&g_consoleField,key);
   if (!bVar14) {
     return;
   }
@@ -1614,7 +1612,7 @@ LAB_141a24fa9:
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_MessageKey(LocalClientNum_t localClientNum,int key)
 
 {
   dvar_t *pdVar1;
@@ -1628,7 +1626,7 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
   
   pdVar1 = DVARBOOL_cl_textChatEnabled;
   local_48 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1641,16 +1639,16 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_textChatEnabled);
-  if (((pdVar1->current).enabled != false) && (param_2 != 0x1b)) {
-    if ((param_2 != 0xd) && (param_2 != 0xb2)) {
+  if (((pdVar1->current).enabled != false) && (key != 0x1b)) {
+    if ((key != 0xd) && (key != 0xb2)) {
       CL_Keys_KeyDownEvent
-                (param_1,scrPlaceViewDisplay + (int)param_1,&g_playerKeys[(int)param_1].chatField,
-                 param_2);
+                (localClientNum,scrPlaceViewDisplay + (int)localClientNum,
+                 &g_playerKeys[(int)localClientNum].chatField,key);
       return;
     }
-    if ((g_playerKeys[(int)param_1].chatField.buffer[0] != '\0') &&
-       (cVar3 = CL_GetLocalClientGameConnectionState(param_1), cVar3 == CA_ACTIVE)) {
-      pcVar4 = g_playerKeys[(int)param_1].chatField.buffer;
+    if ((g_playerKeys[(int)localClientNum].chatField.buffer[0] != '\0') &&
+       (cVar3 = CL_GetLocalClientGameConnectionState(localClientNum), cVar3 == CA_ACTIVE)) {
+      pcVar4 = g_playerKeys[(int)localClientNum].chatField.buffer;
       lVar5 = 0x100;
       do {
         if (((byte)(*pcVar4 - 0x22U) < 0x3b) &&
@@ -1661,18 +1659,18 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
       pcVar4 = "say_team \"\x1f%s\"\n";
-      if (g_playerKeys[(int)param_1].chat_team == 0) {
+      if (g_playerKeys[(int)localClientNum].chat_team == 0) {
         pcVar4 = "say \"\x1f%s\"\n";
       }
       Com_sprintf(local_448,0x400,pcVar4);
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+      if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
         if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -1680,7 +1678,7 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
                              "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                              ,"%s");
         }
-        if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api_inline.h",0xe,
                              ASSERT_TYPE_ASSERT,
@@ -1689,9 +1687,9 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
                             );
         }
       }
-      bVar2 = CL_Demo_IsPlayingServer(param_1);
+      bVar2 = CL_Demo_IsPlayingServer(localClientNum);
       if (!bVar2) {
-        if ((uint)cl_maxLocalClients <= param_1) {
+        if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                              ASSERT_TYPE_ASSERT,
@@ -1705,19 +1703,19 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
                              ASSERT_TYPE_ASSERT,"(ms_activeConnectionType != GameModeType::NONE)",
                              "%s");
         }
-        if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",99,
                              ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
         }
-        (**(code **)(ClConnection::ms_connections[(int)param_1]->_padding_ + 0x10))
-                  (ClConnection::ms_connections[(int)param_1],local_448);
+        (**(code **)(ClConnection::ms_connections[(int)localClientNum]->_padding_ + 0x10))
+                  (ClConnection::ms_connections[(int)localClientNum],local_448);
       }
     }
   }
-  clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers & 0xffffffdf
-  ;
-  CL_Keys_ClearField(&g_playerKeys[(int)param_1].chatField);
+  clientUIActives[(int)localClientNum].keyCatchers =
+       clientUIActives[(int)localClientNum].keyCatchers & 0xffffffdf;
+  CL_Keys_ClearField(&g_playerKeys[(int)localClientNum].chatField);
   return;
 }
 
@@ -1728,10 +1726,10 @@ void __cdecl CL_Keys_MessageKey(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_GetOverstrikeMode(LocalClientNum_t param_1)
+int __cdecl CL_Keys_GetOverstrikeMode(LocalClientNum_t localClientNum)
 
 {
-  return g_playerKeys[(int)param_1].overstrikeMode;
+  return g_playerKeys[(int)localClientNum].overstrikeMode;
 }
 
 
@@ -1741,10 +1739,10 @@ int __cdecl CL_Keys_GetOverstrikeMode(LocalClientNum_t param_1)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_SetOverstrikeMode(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_SetOverstrikeMode(LocalClientNum_t localClientNum,int state)
 
 {
-  g_playerKeys[(int)param_1].overstrikeMode = param_2;
+  g_playerKeys[(int)localClientNum].overstrikeMode = state;
   return;
 }
 
@@ -1755,13 +1753,13 @@ void __cdecl CL_Keys_SetOverstrikeMode(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_IsKeyDown(LocalClientNum_t param_1,int param_2)
+int __cdecl CL_Keys_IsKeyDown(LocalClientNum_t localClientNum,int keynum)
 
 {
-  if (param_2 == -1) {
+  if (keynum == -1) {
     return 0;
   }
-  return (int)g_playerKeys[(int)param_1].keys[param_2].down;
+  return (int)g_playerKeys[(int)localClientNum].keys[keynum].down;
 }
 
 
@@ -1771,18 +1769,18 @@ int __cdecl CL_Keys_IsKeyDown(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-int __cdecl CL_Keys_IsModifierKeyDown(KeyState *param_1,keyModifierNum_t param_2)
+int __cdecl CL_Keys_IsModifierKeyDown(KeyState *keys,keyModifierNum_t keyModifierNum)
 
 {
-  if (KMOD_SHIFT < param_2) {
+  if (KMOD_SHIFT < keyModifierNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x4d5,
                        ASSERT_TYPE_ASSERT,
                        "( KMOD_ALT ) <= ( keyModifierNum ) && ( keyModifierNum ) <= ( KMOD_COUNT - 1 )"
                        ,"keyModifierNum not in [KMOD_ALT, KMOD_COUNT - 1]\n\t%i not in [%i, %i]");
   }
-  if ((param_1[s_keyModifierNumToKeyNumMap[(int)param_2][0]].down == false) &&
-     (param_1[s_keyModifierNumToKeyNumMap[(int)param_2][1]].down == false)) {
+  if ((keys[s_keyModifierNumToKeyNumMap[(int)keyModifierNum][0]].down == false) &&
+     (keys[s_keyModifierNumToKeyNumMap[(int)keyModifierNum][1]].down == false)) {
     return 0;
   }
   return 1;
@@ -1795,12 +1793,13 @@ int __cdecl CL_Keys_IsModifierKeyDown(KeyState *param_1,keyModifierNum_t param_2
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_IsModifierKeyDown(LocalClientNum_t param_1,keyModifierNum_t param_2)
+int __cdecl
+CL_Keys_IsModifierKeyDown(LocalClientNum_t localClientNum,keyModifierNum_t keyModifierNum)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_IsModifierKeyDown(g_playerKeys[(int)param_1].keys,param_2);
+  iVar1 = CL_Keys_IsModifierKeyDown(g_playerKeys[(int)localClientNum].keys,keyModifierNum);
   return iVar1;
 }
 
@@ -1813,7 +1812,7 @@ int __cdecl CL_Keys_IsModifierKeyDown(LocalClientNum_t param_1,keyModifierNum_t 
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_Keys_SetBindingCheat(LocalClientNum_t param_1,int param_2,char *param_3)
+void __cdecl CL_Keys_SetBindingCheat(LocalClientNum_t localClientNum,int keynum,char *bindingCheat)
 
 {
   CL_KeyBindSlot CVar1;
@@ -1822,38 +1821,38 @@ void __cdecl CL_Keys_SetBindingCheat(LocalClientNum_t param_1,int param_2,char *
   CL_KeyBind local_res10 [4];
   char *local_res18;
   
-  if (param_2 != -1) {
+  if (keynum != -1) {
     iVar3 = 0;
-    local_res18 = param_3;
+    local_res18 = bindingCheat;
     do {
-      if (param_2 - 1U < 0xdd) {
-        if (LOCAL_CLIENT_1 < param_1) {
+      if (keynum - 1U < 0xdd) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x507,
                              ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        pcVar2 = g_playerKeys[(int)param_1].keys[param_2].bindingCheat;
+        pcVar2 = g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat;
         if (pcVar2 != (char *)0x0) {
           SL_AllocString_Free(pcVar2);
-          g_playerKeys[(int)param_1].keys[param_2].bindingCheat = (char *)0x0;
+          g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat = (char *)0x0;
         }
         local_res10[0].action = BIND_VOID;
         local_res10[0].slot = COUNT;
         CVar1 = CL_KeyBindings::SetAction
-                          (s_keyBindings + (int)param_1,(InputContext)iVar3,(keyNum_t)param_2,
+                          (s_keyBindings + (int)localClientNum,(InputContext)iVar3,(keyNum_t)keynum,
                            BIND_VOID,local_res10);
-        s_activeInputContext[(int)param_1] = COUNT;
+        s_activeInputContext[(int)localClientNum] = COUNT;
         if (CVar1 != COUNT) {
-          s_dirtyKeyBindingsUI[(int)param_1] = true;
-          s_dirtyKeyBindingsFile[(int)param_1] = true;
+          s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+          s_dirtyKeyBindingsFile[(int)localClientNum] = true;
         }
       }
       iVar3 = iVar3 + 1;
     } while (iVar3 < 0xf);
     pcVar2 = SL_AllocString_Copy(local_res18);
-    g_playerKeys[(int)param_1].keys[param_2].bindingCheat = pcVar2;
+    g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat = pcVar2;
   }
   return;
 }
@@ -1865,17 +1864,17 @@ void __cdecl CL_Keys_SetBindingCheat(LocalClientNum_t param_1,int param_2,char *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_UpdateBindingsUI(LocalClientNum_t param_1)
+void __cdecl CL_Keys_UpdateBindingsUI(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  ulonglong uVar4;
+  int controllerIndex;
+  ulonglong uVar3;
   
-  uVar4 = (ulonglong)(int)param_1;
-  if (s_dirtyKeyBindingsUI[uVar4] != false) {
-    bVar2 = LUI_BeginEvent(param_1,"key_bindings_update",LUI_luaVM);
+  uVar3 = (ulonglong)(int)localClientNum;
+  if (s_dirtyKeyBindingsUI[uVar3] != false) {
+    bVar2 = LUI_BeginEvent(localClientNum,"key_bindings_update",LUI_luaVM);
     if (bVar2) {
       LUI_EndEvent(LUI_luaVM);
     }
@@ -1887,12 +1886,12 @@ void __cdecl CL_Keys_UpdateBindingsUI(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_lui_rendertime_binding_directive);
     if ((pdVar1->current).enabled != false) {
-      iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-      LUI_InvalidateAllDirectiveTextElements(iVar3);
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      LUI_InvalidateAllDirectiveTextElements(controllerIndex);
     }
   }
-  if (uVar4 < 2) {
-    s_dirtyKeyBindingsUI[uVar4] = false;
+  if (uVar3 < 2) {
+    s_dirtyKeyBindingsUI[uVar3] = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1909,42 +1908,43 @@ void __cdecl CL_Keys_UpdateBindingsUI(LocalClientNum_t param_1)
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
 void __cdecl
-CL_Keys_SetBinding(LocalClientNum_t param_1,int param_2,InputContext param_3,int param_4)
+CL_Keys_SetBinding(LocalClientNum_t localClientNum,int keynum,InputContext inputContext,
+                  int bindIndex)
 
 {
-  char *pcVar1;
-  CL_KeyBindSlot CVar2;
+  char *str;
+  CL_KeyBindSlot CVar1;
   CL_KeyBind local_res10 [4];
   
-  if (param_2 - 1U < 0xdd) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (keynum - 1U < 0xdd) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x507,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pcVar1 = g_playerKeys[(int)param_1].keys[param_2].bindingCheat;
-    if (pcVar1 != (char *)0x0) {
-      SL_AllocString_Free(pcVar1);
-      g_playerKeys[(int)param_1].keys[param_2].bindingCheat = (char *)0x0;
+    str = g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat;
+    if (str != (char *)0x0) {
+      SL_AllocString_Free(str);
+      g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat = (char *)0x0;
     }
     local_res10[0].action = BIND_VOID;
     local_res10[0].slot = COUNT;
-    CVar2 = CL_KeyBindings::SetAction
-                      (s_keyBindings + (int)param_1,param_3,(keyNum_t)param_2,(Bind)param_4,
-                       local_res10);
-    if ((local_res10[0].action != BIND_VOID) && ((Bind)param_4 != BIND_VOID)) {
-      CL_InputContext_ToName(param_3);
-      Com_Keys_GetCommandForBinding(param_4 & 0xff);
+    CVar1 = CL_KeyBindings::SetAction
+                      (s_keyBindings + (int)localClientNum,inputContext,(keyNum_t)keynum,
+                       (Bind)bindIndex,local_res10);
+    if ((local_res10[0].action != BIND_VOID) && ((Bind)bindIndex != BIND_VOID)) {
+      CL_InputContext_ToName(inputContext);
+      Com_Keys_GetCommandForBinding(bindIndex & 0xff);
       Com_Keys_GetCommandForBinding((uint)local_res10[0].action);
-      Com_Keys_KeynumToString(param_2);
+      Com_Keys_KeynumToString(keynum);
       Com_Printf(0xe,"Rebinding key %s from \"%s\" to \"%s\" for context \"%s\"\n");
     }
-    s_activeInputContext[(int)param_1] = COUNT;
-    if (CVar2 != COUNT) {
-      s_dirtyKeyBindingsUI[(int)param_1] = true;
-      s_dirtyKeyBindingsFile[(int)param_1] = true;
+    s_activeInputContext[(int)localClientNum] = COUNT;
+    if (CVar1 != COUNT) {
+      s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+      s_dirtyKeyBindingsFile[(int)localClientNum] = true;
     }
   }
   return;
@@ -1957,10 +1957,10 @@ CL_Keys_SetBinding(LocalClientNum_t param_1,int param_2,InputContext param_3,int
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-PlayerKeyState * __cdecl CL_Keys_GetKeyState(LocalClientNum_t param_1)
+PlayerKeyState * __cdecl CL_Keys_GetKeyState(LocalClientNum_t localClientNum)
 
 {
-  return g_playerKeys + (int)param_1;
+  return g_playerKeys + (int)localClientNum;
 }
 
 
@@ -1971,31 +1971,32 @@ PlayerKeyState * __cdecl CL_Keys_GetKeyState(LocalClientNum_t param_1)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-char * __cdecl CL_Keys_GetBindingCheat(LocalClientNum_t param_1,int param_2,InputContext param_3)
+char * __cdecl
+CL_Keys_GetBindingCheat(LocalClientNum_t localClientNum,int keynum,InputContext inputContext)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int keyBinding;
+  char *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x538,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x539,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( 256 )",
                        "keynum doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  iVar1 = CL_Keys_GetBinding(param_1,param_2,param_3);
-  if (iVar1 != 0) {
-    pcVar2 = Com_Keys_GetCommandForBinding(iVar1);
-    return pcVar2;
+  keyBinding = CL_Keys_GetBinding(localClientNum,keynum,inputContext);
+  if (keyBinding != 0) {
+    pcVar1 = Com_Keys_GetCommandForBinding(keyBinding);
+    return pcVar1;
   }
-  return g_playerKeys[(int)param_1].keys[param_2].bindingCheat;
+  return g_playerKeys[(int)localClientNum].keys[keynum].bindingCheat;
 }
 
 
@@ -2005,30 +2006,31 @@ char * __cdecl CL_Keys_GetBindingCheat(LocalClientNum_t param_1,int param_2,Inpu
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_SetBindingSuperUser(LocalClientNum_t param_1,int param_2,bool param_3)
+void __cdecl
+CL_Keys_SetBindingSuperUser(LocalClientNum_t localClientNum,int keynum,bool isSuperUser)
 
 {
   bool *pbVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( 256 )",
                        "keynum doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  pbVar1 = &g_playerKeys[(int)param_1].keys[param_2].isSuperUser;
-  if (param_3 != *pbVar1) {
-    Com_Keys_KeynumToString(param_2);
+  pbVar1 = &g_playerKeys[(int)localClientNum].keys[keynum].isSuperUser;
+  if (isSuperUser != *pbVar1) {
+    Com_Keys_KeynumToString(keynum);
     Com_Printf(0x10,"Key \'%s\' super-user \'%s\'.\n");
   }
-  *pbVar1 = param_3;
+  *pbVar1 = isSuperUser;
   return;
 }
 
@@ -2039,23 +2041,23 @@ void __cdecl CL_Keys_SetBindingSuperUser(LocalClientNum_t param_1,int param_2,bo
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-bool __cdecl CL_Keys_GetBindingSuperUser(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_Keys_GetBindingSuperUser(LocalClientNum_t localClientNum,int keynum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x555,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x556,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( 256 )",
                        "keynum doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  return g_playerKeys[(int)param_1].keys[param_2].isSuperUser;
+  return g_playerKeys[(int)localClientNum].keys[keynum].isSuperUser;
 }
 
 
@@ -2067,26 +2069,26 @@ bool __cdecl CL_Keys_GetBindingSuperUser(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_GetBinding(LocalClientNum_t param_1,int param_2,InputContext param_3)
+int __cdecl CL_Keys_GetBinding(LocalClientNum_t localClientNum,int keynum,InputContext inputContext)
 
 {
   CL_KeyBind CVar1;
   undefined6 extraout_var;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x560,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x561,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( 256 )",
                        "keynum doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  CVar1 = CL_KeyBindings::GetKeyBind(s_keyBindings + (int)param_1,MENU,param_3);
+  CVar1 = CL_KeyBindings::GetKeyBind(s_keyBindings + (int)localClientNum,MENU,inputContext);
   return (int)*(byte *)CONCAT62(extraout_var,CVar1);
 }
 
@@ -2097,23 +2099,23 @@ int __cdecl CL_Keys_GetBinding(LocalClientNum_t param_1,int param_2,InputContext
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_GetActiveBinding(LocalClientNum_t param_1,int param_2)
+int __cdecl CL_Keys_GetActiveBinding(LocalClientNum_t localClientNum,int keynum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x578,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( 256 )",
                        "keynum doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  return (int)g_playerKeys[(int)param_1].keys[param_2].activeBinding.action;
+  return (int)g_playerKeys[(int)localClientNum].keys[keynum].activeBinding.action;
 }
 
 
@@ -2121,26 +2123,27 @@ int __cdecl CL_Keys_GetActiveBinding(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Keys_KeynumMatchesInputMethod(int param_1,int param_2,InputMethod param_3)
+bool __cdecl
+CL_Keys_KeynumMatchesInputMethod(int controllerIndex,int keynum,InputMethod inputMethod)
 
 {
   bool bVar1;
   
-  if (0xdd < (uint)param_2) {
+  if (0xdd < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x580,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( K_LAST_KEY )",
                        "keynum doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
   }
-  bVar1 = KeyCodes_IsGamepadKey((keyNum_t)param_2);
+  bVar1 = KeyCodes_IsGamepadKey((keyNum_t)keynum);
   if (bVar1) {
-    bVar1 = KeyCodes_IsControllerKey((keyNum_t)param_2);
-    if (((param_3 & GAMEPAD) != NONE) && (bVar1)) {
+    bVar1 = KeyCodes_IsControllerKey((keyNum_t)keynum);
+    if (((inputMethod & GAMEPAD) != NONE) && (bVar1)) {
       return true;
     }
     return false;
   }
-  return (bool)(param_3 & KEYBOARD_MOUSE);
+  return (bool)(inputMethod & KEYBOARD_MOUSE);
 }
 
 
@@ -2151,26 +2154,26 @@ bool __cdecl CL_Keys_KeynumMatchesInputMethod(int param_1,int param_2,InputMetho
 
 void __cdecl
 CL_Keys_StoreKeyBindingForContextDLog
-          (LocalClientNum_t param_1,int *param_2,int param_3,InputContext param_4)
+          (LocalClientNum_t localClientNum,int *bindsList,int keynum,InputContext inputContext)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_GetBinding(param_1,param_3,param_4);
+  iVar1 = CL_Keys_GetBinding(localClientNum,keynum,inputContext);
   if (iVar1 != 0) {
-    if (param_2[iVar1] == 0) {
-      if (0xdd < (uint)param_3) {
+    if (bindsList[iVar1] == 0) {
+      if (0xdd < (uint)keynum) {
         Com_PrintWarning(0xe,"CL_Keys_MapKeynumToDlog: received unhandled key num %d\n");
-        param_3 = 0;
+        keynum = 0;
       }
-      param_2[iVar1] = param_3;
+      bindsList[iVar1] = keynum;
     }
     else {
-      if (0xdd < (uint)param_3) {
+      if (0xdd < (uint)keynum) {
         Com_PrintWarning(0xe,"CL_Keys_MapKeynumToDlog: received unhandled key num %d\n");
-        param_3 = 0;
+        keynum = 0;
       }
-      param_2[iVar1 + 0xff] = param_3;
+      bindsList[iVar1 + 0xff] = keynum;
     }
   }
   return;
@@ -2185,41 +2188,44 @@ CL_Keys_StoreKeyBindingForContextDLog
 
 void __cdecl
 CL_Keys_GetAllBindingsDLog
-          (LocalClientNum_t param_1,int *param_2,int *param_3,int *param_4,int *param_5)
+          (LocalClientNum_t localClientNum,int *bindsList,int *groundVehBindsList,
+          int *flyingVehBindsList,int *brBindsList)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint keynum;
   
-  CL_Mgr_GetControllerFromClient(param_1);
-  uVar2 = 1;
+  CL_Mgr_GetControllerFromClient(localClientNum);
+  keynum = 1;
   do {
-    if (0xdd < uVar2) {
+    if (0xdd < keynum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x580,
                          ASSERT_TYPE_ASSERT,"(unsigned)( keynum ) < (unsigned)( K_LAST_KEY )",
                          "keynum doesn\'t index K_LAST_KEY\n\t%i not in [0, %i)");
     }
-    bVar1 = KeyCodes_IsGamepadKey((keyNum_t)uVar2);
+    bVar1 = KeyCodes_IsGamepadKey((keyNum_t)keynum);
     if (bVar1) {
-      KeyCodes_IsControllerKey((keyNum_t)uVar2);
+      KeyCodes_IsControllerKey((keyNum_t)keynum);
     }
     else {
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,GLOBAL);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,MENU);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,COMMON);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,ONFOOT);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,COMMON_SP);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,ONFOOT_SP);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,COMMON_MP);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_2,uVar2,ONFOOT_MP);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_3,uVar2,VEHICLE_GROUND);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_4,uVar2,VEHICLE_FLYING);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_5,uVar2,ONFOOT_BR);
-      CL_Keys_StoreKeyBindingForContextDLog(param_1,param_5,uVar2,COMMON_BR);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,GLOBAL);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,MENU);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,COMMON);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,ONFOOT);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,COMMON_SP);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,ONFOOT_SP);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,COMMON_MP);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,bindsList,keynum,ONFOOT_MP);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,groundVehBindsList,keynum,VEHICLE_GROUND)
+      ;
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,flyingVehBindsList,keynum,VEHICLE_FLYING)
+      ;
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,brBindsList,keynum,ONFOOT_BR);
+      CL_Keys_StoreKeyBindingForContextDLog(localClientNum,brBindsList,keynum,COMMON_BR);
     }
-    uVar2 = uVar2 + 1;
-  } while ((int)uVar2 < 0xde);
+    keynum = keynum + 1;
+  } while ((int)keynum < 0xde);
   return;
 }
 
@@ -2234,64 +2240,65 @@ CL_Keys_GetAllBindingsDLog
 
 int __cdecl
 CL_Keys_GetCommandAssignmentInternal
-          (LocalClientNum_t param_1,char *param_2,int *param_3,InputMethod param_4,
-          InputContext param_5)
+          (LocalClientNum_t localClientNum,char *command,int *twokeys,InputMethod inputMethod,
+          InputContext inputContext)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  CL_KeyBindSlot CVar3;
-  CL_KeyBind CVar4;
+  char *s0;
+  bool bVar1;
+  CL_KeyBindSlot CVar2;
+  CL_KeyBind CVar3;
+  int iVar4;
+  int controllerIndex;
   int iVar5;
-  int iVar6;
-  int iVar7;
   undefined6 extraout_var;
-  int iVar8;
-  longlong lVar9;
-  int iVar10;
-  longlong lVar11;
+  int keynum;
+  longlong lVar6;
+  int iVar7;
+  longlong lVar8;
   
-  param_3[0] = -1;
-  param_3[1] = -1;
-  iVar10 = 0;
-  iVar5 = Com_Keys_GetBindingForCommand(param_2);
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-  iVar8 = 1;
-  lVar11 = 0;
-  if (iVar5 == 0) {
-    lVar9 = 0x10;
+  twokeys[0] = -1;
+  twokeys[1] = -1;
+  iVar7 = 0;
+  iVar4 = Com_Keys_GetBindingForCommand(command);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  keynum = 1;
+  lVar8 = 0;
+  if (iVar4 == 0) {
+    lVar6 = 0x10;
     do {
-      bVar2 = CL_Keys_KeynumMatchesInputMethod(iVar6,iVar8,param_4);
-      if (((bVar2) &&
-          (pcVar1 = *(char **)((longlong)&g_playerKeys[(int)param_1].keys[0].bindingCheat + lVar9),
-          pcVar1 != (char *)0x0)) && (iVar5 = I_strnicmp(pcVar1,param_2,0x7fffffff), iVar5 == 0)) {
-        param_3[lVar11] = iVar8;
-        iVar10 = iVar10 + 1;
-        lVar11 = lVar11 + 1;
-        if (lVar11 == 2) {
-          return iVar10;
+      bVar1 = CL_Keys_KeynumMatchesInputMethod(controllerIndex,keynum,inputMethod);
+      if (((bVar1) &&
+          (s0 = *(char **)((longlong)&g_playerKeys[(int)localClientNum].keys[0].bindingCheat + lVar6
+                          ), s0 != (char *)0x0)) &&
+         (iVar4 = I_strnicmp(s0,command,0x7fffffff), iVar4 == 0)) {
+        twokeys[lVar8] = keynum;
+        iVar7 = iVar7 + 1;
+        lVar8 = lVar8 + 1;
+        if (lVar8 == 2) {
+          return iVar7;
         }
       }
-      iVar8 = iVar8 + 1;
-      lVar9 = lVar9 + 0x10;
-    } while (iVar8 < 0xde);
+      keynum = keynum + 1;
+      lVar6 = lVar6 + 0x10;
+    } while (keynum < 0xde);
   }
   else {
     do {
-      bVar2 = CL_Keys_KeynumMatchesInputMethod(iVar6,iVar8,param_4);
-      if (bVar2) {
-        if (param_5 == COUNT) {
-          iVar7 = CL_Keys_GetActiveBinding(param_1,iVar8);
+      bVar1 = CL_Keys_KeynumMatchesInputMethod(controllerIndex,keynum,inputMethod);
+      if (bVar1) {
+        if (inputContext == COUNT) {
+          iVar5 = CL_Keys_GetActiveBinding(localClientNum,keynum);
         }
         else {
-          iVar7 = CL_Keys_GetBinding(param_1,iVar8,param_5);
+          iVar5 = CL_Keys_GetBinding(localClientNum,keynum,inputContext);
         }
-        if (iVar7 == iVar5) {
-          param_3[lVar11] = iVar8;
-          iVar10 = iVar10 + 1;
-          lVar11 = lVar11 + 1;
-          if (lVar11 == 2) {
-            if (LOCAL_CLIENT_1 < param_1) {
+        if (iVar5 == iVar4) {
+          twokeys[lVar8] = keynum;
+          iVar7 = iVar7 + 1;
+          lVar8 = lVar8 + 1;
+          if (lVar8 == 2) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x568,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -2299,21 +2306,22 @@ CL_Keys_GetCommandAssignmentInternal
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            if ((uint)*param_3 < 0x100) {
-              if (param_5 == COUNT) {
-                CVar3 = g_playerKeys[(int)param_1].keys[*param_3].activeBinding.slot;
+            if ((uint)*twokeys < 0x100) {
+              if (inputContext == COUNT) {
+                CVar2 = g_playerKeys[(int)localClientNum].keys[*twokeys].activeBinding.slot;
               }
               else {
-                CVar4 = CL_KeyBindings::GetKeyBind(s_keyBindings + (int)param_1,0x18,param_5);
-                CVar3 = *(CL_KeyBindSlot *)(CONCAT62(extraout_var,CVar4) + 1);
+                CVar3 = CL_KeyBindings::GetKeyBind
+                                  (s_keyBindings + (int)localClientNum,0x18,inputContext);
+                CVar2 = *(CL_KeyBindSlot *)(CONCAT62(extraout_var,CVar3) + 1);
               }
-              if (CVar3 != SECONDARY) {
-                return iVar10;
+              if (CVar2 != SECONDARY) {
+                return iVar7;
               }
-              iVar5 = *param_3;
-              *param_3 = param_3[1];
-              param_3[1] = iVar5;
-              return iVar10;
+              iVar4 = *twokeys;
+              *twokeys = twokeys[1];
+              twokeys[1] = iVar4;
+              return iVar7;
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x569,
@@ -2322,10 +2330,10 @@ CL_Keys_GetCommandAssignmentInternal
           }
         }
       }
-      iVar8 = iVar8 + 1;
-    } while (iVar8 < 0xde);
+      keynum = keynum + 1;
+    } while (keynum < 0xde);
   }
-  return iVar10;
+  return iVar7;
 }
 
 
@@ -2338,49 +2346,51 @@ CL_Keys_GetCommandAssignmentInternal
 
 bool __cdecl
 CL_Keys_IsCommandAssignmentBoundInternal
-          (LocalClientNum_t param_1,char *param_2,InputMethod param_3,InputContext param_4)
+          (LocalClientNum_t localClientNum,char *command,InputMethod inputMethod,
+          InputContext currentContext)
 
 {
-  char *pcVar1;
-  bool bVar2;
+  char *s0;
+  bool bVar1;
+  int iVar2;
+  int controllerIndex;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  longlong lVar7;
+  int keynum;
+  longlong lVar4;
   
-  iVar3 = Com_Keys_GetBindingForCommand(param_2);
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  iVar6 = 1;
-  if (iVar3 == 0) {
-    lVar7 = 0x10;
+  iVar2 = Com_Keys_GetBindingForCommand(command);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  keynum = 1;
+  if (iVar2 == 0) {
+    lVar4 = 0x10;
     do {
-      bVar2 = CL_Keys_KeynumMatchesInputMethod(iVar4,iVar6,param_3);
-      if (((bVar2) &&
-          (pcVar1 = *(char **)((longlong)&g_playerKeys[(int)param_1].keys[0].bindingCheat + lVar7),
-          pcVar1 != (char *)0x0)) && (iVar3 = I_strnicmp(pcVar1,param_2,0x7fffffff), iVar3 == 0)) {
+      bVar1 = CL_Keys_KeynumMatchesInputMethod(controllerIndex,keynum,inputMethod);
+      if (((bVar1) &&
+          (s0 = *(char **)((longlong)&g_playerKeys[(int)localClientNum].keys[0].bindingCheat + lVar4
+                          ), s0 != (char *)0x0)) &&
+         (iVar2 = I_strnicmp(s0,command,0x7fffffff), iVar2 == 0)) {
         return true;
       }
-      iVar6 = iVar6 + 1;
-      lVar7 = lVar7 + 0x10;
-    } while (iVar6 < 0xde);
+      keynum = keynum + 1;
+      lVar4 = lVar4 + 0x10;
+    } while (keynum < 0xde);
   }
   else {
     do {
-      bVar2 = CL_Keys_KeynumMatchesInputMethod(iVar4,iVar6,param_3);
-      if (bVar2) {
-        if (param_4 == COUNT) {
-          iVar5 = CL_Keys_GetActiveBinding(param_1,iVar6);
+      bVar1 = CL_Keys_KeynumMatchesInputMethod(controllerIndex,keynum,inputMethod);
+      if (bVar1) {
+        if (currentContext == COUNT) {
+          iVar3 = CL_Keys_GetActiveBinding(localClientNum,keynum);
         }
         else {
-          iVar5 = CL_Keys_GetBinding(param_1,iVar6,param_4);
+          iVar3 = CL_Keys_GetBinding(localClientNum,keynum,currentContext);
         }
-        if (iVar5 == iVar3) {
+        if (iVar3 == iVar2) {
           return true;
         }
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 0xde);
+      keynum = keynum + 1;
+    } while (keynum < 0xde);
   }
   return false;
 }
@@ -2391,12 +2401,12 @@ CL_Keys_IsCommandAssignmentBoundInternal
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CL_Keys_GetCommandAssignment(LocalClientNum_t param_1,char *param_2,int *param_3)
+int __cdecl CL_Keys_GetCommandAssignment(LocalClientNum_t localClientNum,char *command,int *twokeys)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_GetCommandAssignmentInternal(param_1,param_2,param_3,ALL,COUNT);
+  iVar1 = CL_Keys_GetCommandAssignmentInternal(localClientNum,command,twokeys,ALL,COUNT);
   return iVar1;
 }
 
@@ -2406,13 +2416,13 @@ int __cdecl CL_Keys_GetCommandAssignment(LocalClientNum_t param_1,char *param_2,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CL_Keys_IsCommandBound(LocalClientNum_t param_1,char *param_2)
+int __cdecl CL_Keys_IsCommandBound(LocalClientNum_t localClientNum,char *command)
 
 {
   int iVar1;
   int local_res18 [4];
   
-  iVar1 = CL_Keys_GetCommandAssignmentInternal(param_1,param_2,local_res18,ALL,COUNT);
+  iVar1 = CL_Keys_GetCommandAssignmentInternal(localClientNum,command,local_res18,ALL,COUNT);
   return (int)(0 < iVar1);
 }
 
@@ -2423,18 +2433,19 @@ int __cdecl CL_Keys_IsCommandBound(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Cl_Keys_Unbind_Internal(LocalClientNum_t param_1,int param_2,bool param_3,InputContext param_4)
+Cl_Keys_Unbind_Internal
+          (LocalClientNum_t localClientNum,int keynum,bool isSuperUser,InputContext inputContext)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_GetBindingSuperUser(param_1,param_2);
-  if ((param_3) || (!bVar1)) {
-    CL_Keys_SetBinding(param_1,param_2,param_4,0);
-    CL_Keys_SetBindingSuperUser(param_1,param_2,false);
+  bVar1 = CL_Keys_GetBindingSuperUser(localClientNum,keynum);
+  if ((isSuperUser) || (!bVar1)) {
+    CL_Keys_SetBinding(localClientNum,keynum,inputContext,0);
+    CL_Keys_SetBindingSuperUser(localClientNum,keynum,false);
   }
   else {
-    Com_Keys_KeynumToString(param_2);
+    Com_Keys_KeynumToString(keynum);
     Com_Printf(6,
                "Key \'%s\' is developer-enabled. It can\'t be unbound outside of command line or console commands.\n"
               );
@@ -2448,35 +2459,35 @@ Cl_Keys_Unbind_Internal(LocalClientNum_t param_1,int param_2,bool param_3,InputC
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_Unbind_Cmd(bool param_1)
+void __cdecl CL_Keys_Unbind_Cmd(bool isSuperUser)
 
 {
-  InputContext IVar1;
-  int iVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  char *pcVar5;
+  InputContext inputContext;
+  int iVar1;
+  int keynum;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
   
-  iVar2 = Cmd_Argc();
-  if (1 < iVar2 - 2U) {
+  iVar1 = Cmd_Argc();
+  if (1 < iVar1 - 2U) {
     Com_Printf(0,"unbind <key> [<input context>]: remove commands from a key\n");
     return;
   }
-  pcVar5 = Cmd_Argv(1);
-  iVar3 = Com_Keys_StringToKeynum(pcVar5);
-  if (iVar3 != -1) {
-    IVar1 = ONFOOT;
-    if (2 < iVar2) {
-      pcVar5 = Cmd_Argv(2);
-      IVar1 = CL_InputContext_FromName(pcVar5);
-      if (IVar1 == COUNT) {
+  pcVar2 = Cmd_Argv(1);
+  keynum = Com_Keys_StringToKeynum(pcVar2);
+  if (keynum != -1) {
+    inputContext = ONFOOT;
+    if (2 < iVar1) {
+      pcVar2 = Cmd_Argv(2);
+      inputContext = CL_InputContext_FromName(pcVar2);
+      if (inputContext == COUNT) {
         Cmd_Argv(2);
         Com_Printf(0,"\"%s\" isn\'t a valid input context\n");
         return;
       }
     }
-    LVar4 = Cmd_LocalClientNum();
-    Cl_Keys_Unbind_Internal(LVar4,iVar3,param_1,IVar1);
+    localClientNum = Cmd_LocalClientNum();
+    Cl_Keys_Unbind_Internal(localClientNum,keynum,isSuperUser,inputContext);
     return;
   }
   Cmd_Argv(1);
@@ -2517,47 +2528,47 @@ void __cdecl CL_Keys_Unbindall_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
   CL_KeyBind local_res8 [4];
   
-  LVar2 = Cmd_LocalClientNum();
-  iVar5 = 0;
+  localClientNum = Cmd_LocalClientNum();
+  iVar4 = 0;
   do {
-    iVar3 = 1;
+    iVar2 = 1;
     do {
-      bVar1 = CL_Keys_GetBindingSuperUser(LVar2,iVar3);
+      bVar1 = CL_Keys_GetBindingSuperUser(localClientNum,iVar2);
       if (bVar1) {
-        Com_Keys_KeynumToString(iVar3);
+        Com_Keys_KeynumToString(iVar2);
         Com_Printf(6,
                    "Key \'%s\' is developer-enabled. It can\'t be unbound outside of command line or console commands.\n"
                   );
       }
       else {
-        CL_Keys_SetBinding(LVar2,iVar3,(InputContext)iVar5,0);
-        CL_Keys_SetBindingSuperUser(LVar2,iVar3,false);
+        CL_Keys_SetBinding(localClientNum,iVar2,(InputContext)iVar4,0);
+        CL_Keys_SetBindingSuperUser(localClientNum,iVar2,false);
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < 0xde);
-    iVar3 = 1;
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xde);
+    iVar2 = 1;
     do {
-      iVar4 = 0;
+      iVar3 = 0;
       do {
         local_res8[0].action = BIND_VOID;
         local_res8[0].slot = COUNT;
         CL_KeyBindings::SetKey
-                  (s_keyBindings + (int)LVar2,(InputContext)iVar5,(Bind)iVar3,(CL_KeyBindSlot)iVar4,
-                   K_INHERIT,local_res8);
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < 2);
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < 0xff);
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 0xf);
-  s_dirtyKeyBindingsUI[(int)LVar2] = true;
-  s_dirtyKeyBindingsFile[(int)LVar2] = true;
+                  (s_keyBindings + (int)localClientNum,(InputContext)iVar4,(Bind)iVar2,
+                   (CL_KeyBindSlot)iVar3,K_INHERIT,local_res8);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < 2);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xff);
+    iVar4 = iVar4 + 1;
+  } while (iVar4 < 0xf);
+  s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+  s_dirtyKeyBindingsFile[(int)localClientNum] = true;
   return;
 }
 
@@ -2573,39 +2584,39 @@ void __cdecl CL_Keys_Unbindall_f(void)
 void __cdecl CL_Keys_SuperUserUnbindall_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
   CL_KeyBind local_res8 [4];
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar4 = 0;
+  localClientNum = Cmd_LocalClientNum();
+  iVar3 = 0;
   do {
-    iVar2 = 1;
+    iVar1 = 1;
     do {
-      CL_Keys_GetBindingSuperUser(LVar1,iVar2);
-      CL_Keys_SetBinding(LVar1,iVar2,(InputContext)iVar4,0);
-      CL_Keys_SetBindingSuperUser(LVar1,iVar2,false);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0xde);
-    iVar2 = 1;
+      CL_Keys_GetBindingSuperUser(localClientNum,iVar1);
+      CL_Keys_SetBinding(localClientNum,iVar1,(InputContext)iVar3,0);
+      CL_Keys_SetBindingSuperUser(localClientNum,iVar1,false);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 0xde);
+    iVar1 = 1;
     do {
-      iVar3 = 0;
+      iVar2 = 0;
       do {
         local_res8[0].action = BIND_VOID;
         local_res8[0].slot = COUNT;
         CL_KeyBindings::SetKey
-                  (s_keyBindings + (int)LVar1,(InputContext)iVar4,(Bind)iVar2,(CL_KeyBindSlot)iVar3,
-                   K_INHERIT,local_res8);
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < 2);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0xff);
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 0xf);
-  s_dirtyKeyBindingsUI[(int)LVar1] = true;
-  s_dirtyKeyBindingsFile[(int)LVar1] = true;
+                  (s_keyBindings + (int)localClientNum,(InputContext)iVar3,(Bind)iVar1,
+                   (CL_KeyBindSlot)iVar2,K_INHERIT,local_res8);
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < 2);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 0xff);
+    iVar3 = iVar3 + 1;
+  } while (iVar3 < 0xf);
+  s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+  s_dirtyKeyBindingsFile[(int)localClientNum] = true;
   return;
 }
 
@@ -2617,16 +2628,16 @@ void __cdecl CL_Keys_SuperUserUnbindall_f(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_Keys_Bind_Cmd(bool param_1)
+void __cdecl CL_Keys_Bind_Cmd(bool isSuperUser)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  char *pcVar6;
-  int iVar7;
+  int keynum;
+  LocalClientNum_t localClientNum;
+  int bindIndex;
+  char *pcVar3;
+  int argIndex;
   undefined1 auStack_458 [32];
   char local_438 [1024];
   ulonglong local_38;
@@ -2637,18 +2648,18 @@ void __cdecl CL_Keys_Bind_Cmd(bool param_1)
     Com_Printf(0,"bind <key> [command] : attach a command to a key\n");
   }
   else {
-    pcVar6 = Cmd_Argv(1);
-    iVar3 = Com_Keys_StringToKeynum(pcVar6);
-    if (iVar3 == -1) {
+    pcVar3 = Cmd_Argv(1);
+    keynum = Com_Keys_StringToKeynum(pcVar3);
+    if (keynum == -1) {
       Cmd_Argv(1);
       Com_Printf(0,"\"%s\" isn\'t a valid key\n");
     }
     else {
-      LVar4 = Cmd_LocalClientNum();
+      localClientNum = Cmd_LocalClientNum();
       if (iVar2 == 2) {
-        pcVar6 = CL_Keys_GetBindingCheat(LVar4,iVar3,ONFOOT);
+        pcVar3 = CL_Keys_GetBindingCheat(localClientNum,keynum,ONFOOT);
         Cmd_Argv(1);
-        if (pcVar6 == (char *)0x0) {
+        if (pcVar3 == (char *)0x0) {
           Com_Printf(0,"\"%s\" is not bound\n");
         }
         else {
@@ -2656,12 +2667,12 @@ void __cdecl CL_Keys_Bind_Cmd(bool param_1)
         }
       }
       else {
-        iVar7 = 2;
-        pcVar6 = Cmd_Argv(2);
-        bVar1 = CL_Keys_GetBindingSuperUser(LVar4,iVar3);
-        if ((param_1) || (!bVar1)) {
-          iVar5 = Com_Keys_GetBindingForCommand(pcVar6);
-          if (iVar5 == 0) {
+        argIndex = 2;
+        pcVar3 = Cmd_Argv(2);
+        bVar1 = CL_Keys_GetBindingSuperUser(localClientNum,keynum);
+        if ((isSuperUser) || (!bVar1)) {
+          bindIndex = Com_Keys_GetBindingForCommand(pcVar3);
+          if (bindIndex == 0) {
             local_438[0] = '\0';
             if (2 < iVar2) {
               do {
@@ -2670,32 +2681,32 @@ LAB_141a2398c:
                   bVar1 = false;
                 }
                 else {
-                  pcVar6 = Cmd_Argv(iVar7);
-                  pcVar6 = strchr(pcVar6,0x20);
-                  if (pcVar6 == (char *)0x0) goto LAB_141a2398c;
+                  pcVar3 = Cmd_Argv(argIndex);
+                  pcVar3 = strchr(pcVar3,0x20);
+                  if (pcVar3 == (char *)0x0) goto LAB_141a2398c;
                   bVar1 = true;
                   I_strcat(local_438,0x400,"\"");
                 }
-                pcVar6 = Cmd_Argv(iVar7);
-                I_strcat(local_438,0x400,pcVar6);
+                pcVar3 = Cmd_Argv(argIndex);
+                I_strcat(local_438,0x400,pcVar3);
                 if (bVar1) {
                   I_strcat(local_438,0x400,"\"");
                 }
-                if (iVar7 != iVar2 + -1) {
+                if (argIndex != iVar2 + -1) {
                   I_strcat(local_438,0x400," ");
                 }
-                iVar7 = iVar7 + 1;
-              } while (iVar7 < iVar2);
+                argIndex = argIndex + 1;
+              } while (argIndex < iVar2);
             }
-            CL_Keys_SetBindingCheat(LVar4,iVar3,local_438);
+            CL_Keys_SetBindingCheat(localClientNum,keynum,local_438);
           }
           else {
-            CL_Keys_SetBinding(LVar4,iVar3,ONFOOT,iVar5);
+            CL_Keys_SetBinding(localClientNum,keynum,ONFOOT,bindIndex);
           }
-          CL_Keys_SetBindingSuperUser(LVar4,iVar3,param_1);
+          CL_Keys_SetBindingSuperUser(localClientNum,keynum,isSuperUser);
         }
         else {
-          Com_Keys_KeynumToString(iVar3);
+          Com_Keys_KeynumToString(keynum);
           Com_Printf(6,
                      "Key \'%s\' is developer-enabled. It can\'t be bound outside of command line or console commands. Attempted to bind to \'%s\'.\n"
                     );
@@ -2725,51 +2736,51 @@ void __cdecl CL_Keys_Bind_f(void)
 void __cdecl CL_Keys_BindC_f(void)
 
 {
-  InputContext IVar1;
-  int iVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  char *pcVar5;
+  InputContext inputContext;
+  int iVar1;
+  int keynum;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 3) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 3) {
     Com_Printf(0,"bindc <key> <context> [<command>] : attach a command to a key for input context\n"
               );
     return;
   }
-  pcVar5 = Cmd_Argv(1);
-  iVar3 = Com_Keys_StringToKeynum(pcVar5);
-  if (iVar3 == -1) {
+  pcVar2 = Cmd_Argv(1);
+  keynum = Com_Keys_StringToKeynum(pcVar2);
+  if (keynum == -1) {
     Cmd_Argv(1);
     Com_Printf(0,"\"%s\" isn\'t a valid key\n");
     return;
   }
-  pcVar5 = Cmd_Argv(2);
-  IVar1 = CL_InputContext_FromName(pcVar5);
-  if (IVar1 == COUNT) {
+  pcVar2 = Cmd_Argv(2);
+  inputContext = CL_InputContext_FromName(pcVar2);
+  if (inputContext == COUNT) {
     Cmd_Argv(2);
     Com_Printf(0,"\"%s\" isn\'t a valid input context\n");
     return;
   }
-  LVar4 = Cmd_LocalClientNum();
-  if (iVar2 == 3) {
-    iVar2 = CL_Keys_GetBinding(LVar4,iVar3,IVar1);
+  localClientNum = Cmd_LocalClientNum();
+  if (iVar1 == 3) {
+    iVar1 = CL_Keys_GetBinding(localClientNum,keynum,inputContext);
     Cmd_Argv(2);
-    if (iVar2 == 0) {
+    if (iVar1 == 0) {
       Cmd_Argv(1);
       Com_Printf(0,"\"%s\" is not bound for context %s\n");
     }
     else {
-      Com_Keys_GetCommandForBinding(iVar2);
+      Com_Keys_GetCommandForBinding(iVar1);
       Cmd_Argv(1);
       Com_Printf(0,"\"%s\" is bound to \"%s\" for context %s\n");
     }
   }
   else {
-    pcVar5 = Cmd_Argv(3);
-    iVar2 = Com_Keys_GetBindingForCommand(pcVar5);
-    if (iVar2 != 0) {
-      CL_Keys_SetBinding(LVar4,iVar3,IVar1,iVar2);
+    pcVar2 = Cmd_Argv(3);
+    iVar1 = Com_Keys_GetBindingForCommand(pcVar2);
+    if (iVar1 != 0) {
+      CL_Keys_SetBinding(localClientNum,keynum,inputContext,iVar1);
     }
   }
   return;
@@ -2792,19 +2803,19 @@ void __cdecl CL_Keys_SwapBind_f(void)
 
 {
   int iVar1;
-  int iVar2;
-  char *pcVar3;
+  int keynumTo;
+  char *pcVar2;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
     Com_Printf(0,"bind_swap <key> <key> : Swap binds of keys\n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  iVar1 = Com_Keys_StringToKeynum(pcVar3);
-  pcVar3 = Cmd_Argv(2);
-  iVar2 = Com_Keys_StringToKeynum(pcVar3);
-  CL_Keys_CopyBind(iVar1,iVar2,true);
+  pcVar2 = Cmd_Argv(1);
+  iVar1 = Com_Keys_StringToKeynum(pcVar2);
+  pcVar2 = Cmd_Argv(2);
+  keynumTo = Com_Keys_StringToKeynum(pcVar2);
+  CL_Keys_CopyBind(iVar1,keynumTo,true);
   return;
 }
 
@@ -2815,19 +2826,19 @@ void __cdecl CL_Keys_CopyBind_f(void)
 
 {
   int iVar1;
-  int iVar2;
-  char *pcVar3;
+  int keynumTo;
+  char *pcVar2;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
     Com_Printf(0,"bind_copy <keyFrom> <keyTo> : Copy binds of keys\n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  iVar1 = Com_Keys_StringToKeynum(pcVar3);
-  pcVar3 = Cmd_Argv(2);
-  iVar2 = Com_Keys_StringToKeynum(pcVar3);
-  CL_Keys_CopyBind(iVar1,iVar2,false);
+  pcVar2 = Cmd_Argv(1);
+  iVar1 = Com_Keys_StringToKeynum(pcVar2);
+  pcVar2 = Cmd_Argv(2);
+  keynumTo = Com_Keys_StringToKeynum(pcVar2);
+  CL_Keys_CopyBind(iVar1,keynumTo,false);
   return;
 }
 
@@ -2841,19 +2852,19 @@ void __cdecl CL_Keys_CopyBind_f(void)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_CopyBind(int param_1,int param_2,bool param_3)
+void __cdecl CL_Keys_CopyBind(int keynumFrom,int keynumTo,bool bothWayCopy)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  int *piVar6;
+  int *piVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  char **ppcVar9;
-  int *piVar10;
+  char **ppcVar8;
+  int *piVar9;
   undefined1 auStack_4f8 [32];
   char local_4d8;
   int local_4d0 [2];
@@ -2864,75 +2875,75 @@ void __cdecl CL_Keys_CopyBind(int param_1,int param_2,bool param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_4f8;
-  local_4d8 = param_3;
-  local_4d0[0] = param_1;
-  local_4d0[1] = param_2;
-  LVar2 = Cmd_LocalClientNum();
+  local_4d8 = bothWayCopy;
+  local_4d0[0] = keynumFrom;
+  local_4d0[1] = keynumTo;
+  localClientNum = Cmd_LocalClientNum();
+  iVar6 = 0;
   iVar7 = 0;
-  iVar8 = 0;
-  ppcVar9 = local_4c8;
-  piVar6 = local_4b8;
-  piVar10 = local_4d0;
+  ppcVar8 = local_4c8;
+  piVar5 = local_4b8;
+  piVar9 = local_4d0;
   while( true ) {
-    if (*piVar10 == -1) {
+    if (*piVar9 == -1) {
       Com_Keys_KeynumToString(-1);
       Com_Printf(0,"\"%s\" isn\'t a valid key\n");
       return;
     }
-    iVar3 = tolower(*piVar10);
-    *piVar10 = iVar3;
-    bVar1 = CL_Keys_GetBindingSuperUser(LVar2,iVar3);
+    iVar2 = tolower(*piVar9);
+    *piVar9 = iVar2;
+    bVar1 = CL_Keys_GetBindingSuperUser(localClientNum,iVar2);
     if (bVar1) break;
-    iVar5 = 0;
+    iVar4 = 0;
     do {
-      iVar4 = CL_Keys_GetBinding(LVar2,iVar3,(InputContext)iVar5);
-      *piVar6 = iVar4;
-      iVar5 = iVar5 + 1;
-      piVar6 = piVar6 + 1;
-    } while (iVar5 < 0xf);
-    iVar8 = iVar8 + 1;
-    piVar10 = piVar10 + 1;
-    *ppcVar9 = g_playerKeys[(int)LVar2].keys[iVar3].bindingCheat;
-    ppcVar9 = ppcVar9 + 1;
-    if (1 < iVar8) {
+      iVar3 = CL_Keys_GetBinding(localClientNum,iVar2,(InputContext)iVar4);
+      *piVar5 = iVar3;
+      iVar4 = iVar4 + 1;
+      piVar5 = piVar5 + 1;
+    } while (iVar4 < 0xf);
+    iVar7 = iVar7 + 1;
+    piVar9 = piVar9 + 1;
+    *ppcVar8 = g_playerKeys[(int)localClientNum].keys[iVar2].bindingCheat;
+    ppcVar8 = ppcVar8 + 1;
+    if (1 < iVar7) {
       if (local_4c8[1] != (char *)0x0) {
         Core_strcpy(local_438,0x400,local_4c8[1]);
       }
-      iVar8 = local_4d0[1];
+      iVar7 = local_4d0[1];
       if (local_4c8[0] == (char *)0x0) {
-        piVar6 = local_47c;
-        iVar3 = 0;
+        piVar5 = local_47c;
+        iVar2 = 0;
         do {
-          if ((piVar6[-0xf] != 0) || (*piVar6 != 0)) {
-            CL_Keys_SetBinding(LVar2,iVar8,(InputContext)iVar3,piVar6[-0xf]);
+          if ((piVar5[-0xf] != 0) || (*piVar5 != 0)) {
+            CL_Keys_SetBinding(localClientNum,iVar7,(InputContext)iVar2,piVar5[-0xf]);
           }
-          iVar3 = iVar3 + 1;
-          piVar6 = piVar6 + 1;
-        } while (iVar3 < 0xf);
+          iVar2 = iVar2 + 1;
+          piVar5 = piVar5 + 1;
+        } while (iVar2 < 0xf);
       }
       else {
-        CL_Keys_SetBindingCheat(LVar2,local_4d0[1],local_4c8[0]);
+        CL_Keys_SetBindingCheat(localClientNum,local_4d0[1],local_4c8[0]);
       }
-      iVar8 = local_4d0[0];
+      iVar7 = local_4d0[0];
       if (local_4d8 != '\0') {
         if (local_4c8[1] == (char *)0x0) {
-          piVar6 = local_47c;
+          piVar5 = local_47c;
           do {
-            if ((piVar6[-0xf] != 0) || (*piVar6 != 0)) {
-              CL_Keys_SetBinding(LVar2,iVar8,(InputContext)iVar7,*piVar6);
+            if ((piVar5[-0xf] != 0) || (*piVar5 != 0)) {
+              CL_Keys_SetBinding(localClientNum,iVar7,(InputContext)iVar6,*piVar5);
             }
-            iVar7 = iVar7 + 1;
-            piVar6 = piVar6 + 1;
-          } while (iVar7 < 0xf);
+            iVar6 = iVar6 + 1;
+            piVar5 = piVar5 + 1;
+          } while (iVar6 < 0xf);
         }
         else {
-          CL_Keys_SetBindingCheat(LVar2,local_4d0[0],local_438);
+          CL_Keys_SetBindingCheat(localClientNum,local_4d0[0],local_438);
         }
       }
       return;
     }
   }
-  Com_Keys_KeynumToString(local_4d0[iVar8]);
+  Com_Keys_KeynumToString(local_4d0[iVar7]);
   Com_Printf(6,"Key \'%s\' is developer-enabled. It can\'t be changed via bind_swap.\n");
   return;
 }
@@ -2947,38 +2958,38 @@ void __cdecl CL_Keys_CopyBind(int param_1,int param_2,bool param_3)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_WriteCheatBindings(LocalClientNum_t param_1,fileHandle_t param_2)
+void __cdecl CL_Keys_WriteCheatBindings(LocalClientNum_t localClientNum,fileHandle_t f)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *src;
+  int iVar1;
+  int keynum;
+  KeyState *pKVar2;
   int iVar3;
-  KeyState *pKVar4;
-  int iVar5;
   undefined1 auStackY_2868 [32];
   char local_2838 [2048];
   char local_2038 [8192];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2868;
-  iVar5 = 0;
-  pKVar4 = g_playerKeys[(int)param_1].keys;
   iVar3 = 0;
+  pKVar2 = g_playerKeys[(int)localClientNum].keys;
+  keynum = 0;
   do {
-    pcVar1 = pKVar4->bindingCheat;
-    if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
-      Com_Keys_KeynumToString(iVar3);
-      Core_ReplaceAll_Copy(local_2838,0x800,pcVar1,"\"","\\\"");
-      iVar2 = Com_sprintf_truncate(local_2038 + iVar5,(longlong)(0x2000 - iVar5),"bind %s \"%s\"\n")
+    src = pKVar2->bindingCheat;
+    if ((src != (char *)0x0) && (*src != '\0')) {
+      Com_Keys_KeynumToString(keynum);
+      Core_ReplaceAll_Copy(local_2838,0x800,src,"\"","\\\"");
+      iVar1 = Com_sprintf_truncate(local_2038 + iVar3,(longlong)(0x2000 - iVar3),"bind %s \"%s\"\n")
       ;
-      if (iVar2 < 0) break;
-      iVar5 = iVar5 + iVar2;
+      if (iVar1 < 0) break;
+      iVar3 = iVar3 + iVar1;
     }
-    iVar3 = iVar3 + 1;
-    pKVar4 = pKVar4 + 1;
-  } while (iVar3 < 0xde);
-  if (0 < iVar5) {
-    FS_Print(param_2,local_2038);
+    keynum = keynum + 1;
+    pKVar2 = pKVar2 + 1;
+  } while (keynum < 0xde);
+  if (0 < iVar3) {
+    FS_Print(f,local_2038);
   }
   return;
 }
@@ -2992,27 +3003,27 @@ void __cdecl CL_Keys_WriteCheatBindings(LocalClientNum_t param_1,fileHandle_t pa
 void __cdecl CL_Keys_Bindlist_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  char *pcVar2;
-  int iVar3;
-  int iVar4;
+  LocalClientNum_t localClientNum;
+  char *pcVar1;
+  int iVar2;
+  int keynum;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar4 = 1;
+  localClientNum = Cmd_LocalClientNum();
+  keynum = 1;
   do {
-    iVar3 = 0;
+    iVar2 = 0;
     do {
-      pcVar2 = CL_Keys_GetBindingCheat(LVar1,iVar4,(InputContext)iVar3);
-      if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
-        CL_Keys_GetBindingSuperUser(LVar1,iVar4);
-        CL_InputContext_ToName((InputContext)iVar3);
-        Com_Keys_KeynumToString(iVar4);
+      pcVar1 = CL_Keys_GetBindingCheat(localClientNum,keynum,(InputContext)iVar2);
+      if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
+        CL_Keys_GetBindingSuperUser(localClientNum,keynum);
+        CL_InputContext_ToName((InputContext)iVar2);
+        Com_Keys_KeynumToString(keynum);
         Com_Printf(0,"%s %s \"%s\" (%i)\n");
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < 0xf);
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 0xde);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xf);
+    keynum = keynum + 1;
+  } while (keynum < 0xde);
   return;
 }
 
@@ -3049,27 +3060,27 @@ void __cdecl CL_Keys_Init(void)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_AddBindingCommand(LocalClientNum_t param_1,char *param_2,KeyState *param_3)
+void __cdecl CL_Keys_AddBindingCommand(LocalClientNum_t localClientNum,char *command,KeyState *key)
 
 {
   CmdText *pCVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x860,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_3 == (KeyState *)0x0) {
+  if (key == (KeyState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(key)","%s");
   }
   pCVar1 = s_cmd_superUser_textArray;
-  if (param_3->isSuperUser == false) {
+  if (key->isSuperUser == false) {
     pCVar1 = s_cmd_textArray;
   }
-  Cbuf_AddText_Internal(param_2,pCVar1 + (int)param_1);
-  Cbuf_AddText_Internal("\n",pCVar1 + (int)param_1);
+  Cbuf_AddText_Internal(command,pCVar1 + (int)localClientNum);
+  Cbuf_AddText_Internal("\n",pCVar1 + (int)localClientNum);
   return;
 }
 
@@ -3103,8 +3114,8 @@ void __cdecl CL_Keys_AddBindingCommand(LocalClientNum_t param_1,char *param_2,Ke
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 void __cdecl
-CL_Keys_Event(LocalClientNum_t param_1,int param_2,bool param_3,uint param_4,int param_5,int param_6
-             )
+CL_Keys_Event(LocalClientNum_t localClientNum,int key,bool down,uint time,int virtualKey,
+             int controllerIndex)
 
 {
   int *piVar1;
@@ -3120,78 +3131,78 @@ CL_Keys_Event(LocalClientNum_t param_1,int param_2,bool param_3,uint param_4,int
   int iVar11;
   uint uVar12;
   connstate_t cVar13;
-  int iVar14;
-  ClActiveClient *pCVar15;
+  int controllerIndex_00;
+  ClActiveClient *pCVar14;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  CmdText *pCVar18;
-  uint uVar19;
+  CmdText *pCVar17;
+  uint down_00;
+  byte *pbVar18;
+  longlong lVar19;
   byte *pbVar20;
   longlong lVar21;
-  byte *pbVar22;
-  longlong lVar23;
-  KeyState *pKVar24;
+  KeyState *key_00;
   undefined1 auStackY_4c8 [32];
   char local_458 [1024];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  lVar21 = (longlong)(int)param_1;
+  lVar19 = (longlong)(int)localClientNum;
   Stream_ImageRecord_InputEvent();
-  uVar10 = CL_Keys_GetActiveBinding(param_1,param_2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar10 = CL_Keys_GetActiveBinding(localClientNum,key);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_3) && (uVar10 - 0x99 < 4)) {
-    if ((clientUIActives[lVar21].holdKeyLatest == param_2) &&
-       (iVar11 = Sys_Milliseconds(), iVar11 < clientUIActives[lVar21].holdKeyNextTime)) {
+  if ((down) && (uVar10 - 0x99 < 4)) {
+    if ((clientUIActives[lVar19].holdKeyLatest == key) &&
+       (iVar11 = Sys_Milliseconds(), iVar11 < clientUIActives[lVar19].holdKeyNextTime)) {
       return;
     }
     iVar11 = Sys_Milliseconds();
-    clientUIActives[lVar21].holdKeyNextTime = iVar11 + (gpad_dpadDebounceTime->current).integer;
-    clientUIActives[lVar21].holdKeyLatest = param_2;
+    clientUIActives[lVar19].holdKeyNextTime = iVar11 + (gpad_dpadDebounceTime->current).integer;
+    clientUIActives[lVar19].holdKeyLatest = key;
   }
-  pKVar24 = (KeyState *)((longlong)param_2 * 0x10 + lVar21 * 0x1138 + 0x150ace3c8);
-  uVar12 = (uint)pKVar24->down;
-  pKVar24->down = param_3;
-  if (param_3) {
-    uVar6 = pKVar24->repeats;
+  key_00 = (KeyState *)((longlong)key * 0x10 + lVar19 * 0x1138 + 0x150ace3c8);
+  uVar12 = (uint)key_00->down;
+  key_00->down = down;
+  if (down) {
+    uVar6 = key_00->repeats;
     if (uVar6 != 0xff) {
       uVar6 = uVar6 + '\x01';
-      pKVar24->repeats = uVar6;
+      key_00->repeats = uVar6;
     }
     if (uVar6 == '\x01') {
-      g_playerKeys[lVar21].anyKeyDown = g_playerKeys[lVar21].anyKeyDown + 1;
+      g_playerKeys[lVar19].anyKeyDown = g_playerKeys[lVar19].anyKeyDown + 1;
     }
   }
   else {
-    pKVar24->repeats = '\0';
-    piVar1 = &g_playerKeys[lVar21].anyKeyDown;
+    key_00->repeats = '\0';
+    piVar1 = &g_playerKeys[lVar19].anyKeyDown;
     *piVar1 = *piVar1 + -1;
-    iVar11 = g_playerKeys[lVar21].anyKeyDown;
+    iVar11 = g_playerKeys[lVar19].anyKeyDown;
     if (*piVar1 < 0) {
       iVar11 = 0;
     }
-    g_playerKeys[lVar21].anyKeyDown = iVar11;
+    g_playerKeys[lVar19].anyKeyDown = iVar11;
   }
-  uVar19 = (uint)param_3;
-  cVar13 = CL_GetLocalClientGameConnectionState(param_1);
+  down_00 = (uint)down;
+  cVar13 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar13 == CA_ACTIVE) {
-    CG_ModelPreviewerHandleKeyEvents(param_1,param_2,uVar19,param_4);
+    CG_ModelPreviewerHandleKeyEvents(localClientNum,key,down_00,time);
   }
-  cVar13 = CL_GetLocalClientGameConnectionState(param_1);
-  if (((cVar13 == CA_ACTIVE) && (bVar7 = CL_Keys_IsCatcherActive(param_1,-1), !bVar7)) &&
-     (bVar7 = CG_CreateFx_HandleKeyEvents
-                        (param_1,param_2,(uint)param_3,(uint)pKVar24->repeats,param_4), bVar7)) {
+  cVar13 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (((cVar13 == CA_ACTIVE) && (bVar7 = CL_Keys_IsCatcherActive(localClientNum,-1), !bVar7)) &&
+     (bVar7 = CG_CreateFx_HandleKeyEvents(localClientNum,key,(uint)down,(uint)key_00->repeats,time),
+     bVar7)) {
     return;
   }
   pdVar4 = DVARBOOL_con_bindableGrave;
-  pbVar20 = &s_devgui;
-  if (param_2 == 0x60) {
+  pbVar18 = &s_devgui;
+  if (key == 0x60) {
     if (DVARBOOL_con_bindableGrave == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3207,32 +3218,32 @@ LAB_141a25d45:
   }
   else {
 LAB_141a25c91:
-    if ((clientUIActives[lVar21].keyCatchers & 1) != 0) goto LAB_141a25d45;
-    pcVar3 = pKVar24->bindingCheat;
+    if ((clientUIActives[lVar19].keyCatchers & 1) != 0) goto LAB_141a25d45;
+    pcVar3 = key_00->bindingCheat;
     if (pcVar3 != (char *)0x0) {
-      pbVar22 = &s_devgui;
-      lVar23 = 0x7fffffff;
+      pbVar20 = &s_devgui;
+      lVar21 = 0x7fffffff;
       do {
-        bVar8 = (pcVar3 + -0x1441f13fc)[(longlong)pbVar22];
-        uVar17 = (uint)bVar8;
-        bVar2 = *pbVar22;
-        pbVar22 = pbVar22 + 1;
-        if (lVar23 == 0) break;
+        bVar8 = (pcVar3 + -0x1441f13fc)[(longlong)pbVar20];
+        uVar16 = (uint)bVar8;
+        bVar2 = *pbVar20;
+        pbVar20 = pbVar20 + 1;
+        if (lVar21 == 0) break;
         if ((uint)bVar8 != (uint)bVar2) {
-          uVar17 = bVar8 + 0x20;
+          uVar16 = bVar8 + 0x20;
           if (0x19 < bVar8 - 0x41) {
-            uVar17 = (uint)bVar8;
+            uVar16 = (uint)bVar8;
           }
-          uVar16 = bVar2 + 0x20;
+          uVar15 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar16 = (uint)bVar2;
+            uVar15 = (uint)bVar2;
           }
-          if (uVar17 != uVar16) goto LAB_141a25d15;
+          if (uVar16 != uVar15) goto LAB_141a25d15;
         }
-        lVar23 = lVar23 + -1;
-      } while (uVar17 != 0);
-      if ((param_3) && (pKVar24->repeats == '\x01')) {
-        CL_Keys_AddBindingCommand(param_1,pcVar3,pKVar24);
+        lVar21 = lVar21 + -1;
+      } while (uVar16 != 0);
+      if ((down) && (key_00->repeats == '\x01')) {
+        CL_Keys_AddBindingCommand(localClientNum,pcVar3,key_00);
       }
     }
 LAB_141a25d15:
@@ -3240,20 +3251,20 @@ LAB_141a25d15:
     if ((bVar7) ||
        ((g_cpuProfiler.m_enabled != false && (bVar7 = R_IsCPUTimelineProfilerViewEnabled(), bVar7)))
        ) {
-      DevGui_KeyPressed(param_2,(uint)pKVar24->repeats,uVar19);
+      DevGui_KeyPressed(key,(uint)key_00->repeats,down_00);
       return;
     }
   }
-  if ((param_3) && (1 < pKVar24->repeats)) {
-    if (((clientUIActives[lVar21].keyCatchers & 0x221U) == 0) && (3 < uVar10 - 0x99)) {
+  if ((down) && (1 < key_00->repeats)) {
+    if (((clientUIActives[lVar19].keyCatchers & 0x221U) == 0) && (3 < uVar10 - 0x99)) {
       return;
     }
-    if (param_2 == 0x60) {
+    if (key == 0x60) {
       bVar7 = Dvar_GetBool_Internal_DebugName(DVARBOOL_con_bindableGrave,"con_bindableGrave");
       bVar7 = !bVar7;
     }
     else {
-      bVar7 = param_2 == 0x1b;
+      bVar7 = key == 0x1b;
     }
     if (bVar7) {
       return;
@@ -3267,8 +3278,8 @@ LAB_141a25d15:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_con_restricted);
   pdVar5 = DVARBOOL_con_bindableGrave;
-  if (((pdVar4->current).enabled == false) || ((clientUIActives[lVar21].keyCatchers & 1) != 0)) {
-    if (param_2 == 0x60) {
+  if (((pdVar4->current).enabled == false) || ((clientUIActives[lVar19].keyCatchers & 1) != 0)) {
+    if (key == 0x60) {
       if (DVARBOOL_con_bindableGrave == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3277,12 +3288,12 @@ LAB_141a25d15:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_con_bindableGrave);
       if ((pdVar5->current).enabled == false) {
-        if (!param_3) {
+        if (!down) {
           return;
         }
-        if ((g_playerKeys[lVar21].keys[0x8c].down != false) ||
-           (g_playerKeys[lVar21].keys[0x8d].down != false)) {
-          bVar7 = Con_IsActive(param_1);
+        if ((g_playerKeys[lVar19].keys[0x8c].down != false) ||
+           (g_playerKeys[lVar19].keys[0x8d].down != false)) {
+          bVar7 = Con_IsActive(localClientNum);
           if (!bVar7) {
             Con_ToggleConsole();
           }
@@ -3294,97 +3305,97 @@ LAB_141a25d15:
     }
     else {
 LAB_141a25f24:
-      if ((param_2 == 0x1b) && (param_3)) {
-        uVar17 = clientUIActives[lVar21].keyCatchers;
-        if ((uVar17 & 0x20) != 0) {
-          CL_Keys_MessageKey(param_1,0x1b);
+      if ((key == 0x1b) && (down)) {
+        uVar16 = clientUIActives[lVar19].keyCatchers;
+        if ((uVar16 & 0x20) != 0) {
+          CL_Keys_MessageKey(localClientNum,0x1b);
           return;
         }
-        if ((uVar17 & 1) != 0) {
+        if ((uVar16 & 1) != 0) {
           Con_CancelAutoComplete();
-          uVar17 = clientUIActives[lVar21].keyCatchers;
+          uVar16 = clientUIActives[lVar19].keyCatchers;
         }
-        if ((uVar17 & 8) == 0) {
-          if ((uVar17 & 0x240) == 0) {
-            cVar13 = CL_GetLocalClientGameConnectionState(param_1);
+        if ((uVar16 & 8) == 0) {
+          if ((uVar16 & 0x240) == 0) {
+            cVar13 = CL_GetLocalClientGameConnectionState(localClientNum);
             if (cVar13 != CA_ACTIVE) {
               return;
             }
-            pCVar15 = ClActiveClient::GetClient(param_1);
-            (**(code **)(pCVar15->_padding_ + 0x18))(pCVar15);
+            pCVar14 = ClActiveClient::GetClient(localClientNum);
+            (**(code **)(pCVar14->_padding_ + 0x18))(pCVar14);
             return;
           }
           if ((cls.uiStarted != 0) && (bVar7 = LUI_CoD_IsEnabled(), bVar7)) {
-            iVar11 = clientUIActives[lVar21].keyCatchers;
-            iVar14 = CL_Mgr_GetControllerFromClient(param_1);
-            LUI_CoD_KeyEvent(param_1,iVar14,0x1b,uVar10,1,iVar11,false);
+            iVar11 = clientUIActives[lVar19].keyCatchers;
+            controllerIndex_00 = CL_Mgr_GetControllerFromClient(localClientNum);
+            LUI_CoD_KeyEvent(localClientNum,controllerIndex_00,0x1b,uVar10,1,iVar11,false);
           }
         }
-        bVar8 = (byte)clientUIActives[lVar21].keyCatchers & 0x18;
+        bVar8 = (byte)clientUIActives[lVar19].keyCatchers & 0x18;
         goto LAB_141a25ff4;
       }
     }
   }
-  else if (param_2 == 0x98) {
-    if ((param_3) && (g_playerKeys[lVar21].keys[0x7f].down != false)) {
+  else if (key == 0x98) {
+    if ((down) && (g_playerKeys[lVar19].keys[0x7f].down != false)) {
 LAB_141a25e45:
       Con_ToggleConsole();
       return;
     }
   }
   else {
-    if (param_2 != 0x60) goto LAB_141a25f24;
+    if (key != 0x60) goto LAB_141a25f24;
     bVar8 = Dvar_GetBool_Internal_DebugName(DVARBOOL_con_bindableGrave,"con_bindableGrave");
 LAB_141a25ff4:
     if (bVar8 == 0) {
       return;
     }
   }
-  if ((clientUIActives[lVar21].keyCatchers & 1) == 0) {
-    CL_Cameraman_HandleInput(param_1,param_2,uVar19);
+  if ((clientUIActives[lVar19].keyCatchers & 1) == 0) {
+    CL_Cameraman_HandleInput(localClientNum,key,down_00);
   }
   bVar7 = false;
-  bVar9 = CL_Keys_IsCatcherActive(param_1,1);
+  bVar9 = CL_Keys_IsCatcherActive(localClientNum,1);
   if (!bVar9) {
-    bVar7 = LUI_CoD_KeyEvent(param_1,param_6,param_2,uVar10,uVar19,
-                             clientUIActives[lVar21].keyCatchers,false);
-    if ((bVar7) || ((clientUIActives[lVar21].keyCatchers & 0x40) != 0)) {
+    bVar7 = LUI_CoD_KeyEvent(localClientNum,controllerIndex,key,uVar10,down_00,
+                             clientUIActives[lVar19].keyCatchers,false);
+    if ((bVar7) || ((clientUIActives[lVar19].keyCatchers & 0x40) != 0)) {
       bVar7 = true;
     }
     else {
       bVar7 = false;
     }
   }
-  if ((uVar10 - 0x99 < 4) || (clientUIActives[lVar21].lastInputType == GAMEPAD)) {
-    LUI_CoD_UpdateInputType(param_6,KEYBOARD_NAVIGATION);
+  if ((uVar10 - 0x99 < 4) || (clientUIActives[lVar19].lastInputType == GAMEPAD)) {
+    LUI_CoD_UpdateInputType(controllerIndex,KEYBOARD_NAVIGATION);
   }
-  bVar9 = CL_Input_HandleFrontendSceneDebugEvent(param_1,uVar10,param_2,uVar19,uVar12);
+  bVar9 = CL_Input_HandleFrontendSceneDebugEvent(localClientNum,uVar10,key,down_00,uVar12);
   if (bVar9) {
     return;
   }
-  if (param_3) {
+  if (down) {
     if (bVar7) {
       return;
     }
-    uVar12 = clientUIActives[lVar21].keyCatchers;
+    uVar12 = clientUIActives[lVar19].keyCatchers;
     if ((uVar12 & 8) == 0) {
-      g_playerKeys[lVar21].locSelInputState = LOC_SEL_INPUT_NONE;
+      g_playerKeys[lVar19].locSelInputState = LOC_SEL_INPUT_NONE;
       if ((uVar12 & 0x18) == 0) {
-        g_playerKeys[lVar21].overrideLocSelInputState = LOC_SEL_INPUT_NONE;
+        g_playerKeys[lVar19].overrideLocSelInputState = LOC_SEL_INPUT_NONE;
       }
     }
     else {
       if ((uVar12 & 1) == 0) {
-        if (param_2 == 0x1b) {
-          g_playerKeys[lVar21].locSelInputState = LOC_SEL_INPUT_CANCEL;
+        if (key == 0x1b) {
+          g_playerKeys[lVar19].locSelInputState = LOC_SEL_INPUT_CANCEL;
         }
         else if ((uVar10 == 1) || (uVar10 == 0x29)) {
-          g_playerKeys[lVar21].locSelInputState = LOC_SEL_INPUT_CONFIRM;
+          g_playerKeys[lVar19].locSelInputState = LOC_SEL_INPUT_CONFIRM;
         }
       }
       else {
-        CL_Keys_ConsoleKey(param_1,param_2);
-        uVar12 = clientUIActives[lVar21].keyCatchers;
+        CL_Keys_ConsoleKey(localClientNum,key);
+        uVar12 = clientUIActives[lVar19].keyCatchers;
       }
       if ((uVar12 & 0x10) == 0) {
         return;
@@ -3392,39 +3403,39 @@ LAB_141a25ff4:
     }
     if ((uVar12 & 1) == 0) {
       if ((uVar12 & 0x20) != 0) {
-        CL_Keys_MessageKey(param_1,param_2);
+        CL_Keys_MessageKey(localClientNum,key);
         return;
       }
-      cVar13 = CL_GetLocalClientGameConnectionState(param_1);
+      cVar13 = CL_GetLocalClientGameConnectionState(localClientNum);
       if (cVar13 != CA_DISCONNECTED) {
         if (uVar10 != 0) {
-          bVar7 = CL_Input_IsGamepadEnabled(param_1);
+          bVar7 = CL_Input_IsGamepadEnabled(localClientNum);
           if (uVar10 != 0x77 && ((uVar10 != 0x79 && (bVar7 && uVar10 != 0xb2)) && uVar10 != 0x78)) {
             return;
           }
-          if (1 < pKVar24->repeats) {
+          if (1 < key_00->repeats) {
             return;
           }
-          CL_Input_ExecBinding(param_1,uVar10,param_2,0);
+          CL_Input_ExecBinding(localClientNum,uVar10,key,0);
           return;
         }
-        pcVar3 = pKVar24->bindingCheat;
+        pcVar3 = key_00->bindingCheat;
         if (pcVar3 == (char *)0x0) {
-          if (param_2 < 0xcf) {
+          if (key < 0xcf) {
             return;
           }
-          Com_Keys_KeynumToString(param_2);
+          Com_Keys_KeynumToString(key);
           Com_Printf(0xe,"%s is unbound, use controls menu to set.\n");
           return;
         }
         if (*pcVar3 != '+') {
-          lVar21 = 0x7fffffff;
+          lVar19 = 0x7fffffff;
           do {
-            bVar8 = (pcVar3 + -0x1441f13fc)[(longlong)pbVar20];
+            bVar8 = (pcVar3 + -0x1441f13fc)[(longlong)pbVar18];
             uVar10 = (uint)bVar8;
-            bVar2 = *pbVar20;
-            pbVar20 = pbVar20 + 1;
-            if (lVar21 == 0) {
+            bVar2 = *pbVar18;
+            pbVar18 = pbVar18 + 1;
+            if (lVar19 == 0) {
               return;
             }
             if ((uint)bVar8 != (uint)bVar2) {
@@ -3437,63 +3448,63 @@ LAB_141a25ff4:
                 uVar12 = (uint)bVar2;
               }
               if (uVar10 != uVar12) {
-                CL_Keys_AddBindingCommand(param_1,pcVar3,pKVar24);
+                CL_Keys_AddBindingCommand(localClientNum,pcVar3,key_00);
                 return;
               }
             }
-            lVar21 = lVar21 + -1;
+            lVar19 = lVar19 + -1;
             if (uVar10 == 0) {
               return;
             }
           } while( true );
         }
         Com_sprintf(local_458,0x400,"%s %i %i");
-        if (pKVar24 == (KeyState *)0x0) {
+        if (key_00 == (KeyState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x861,
                              ASSERT_TYPE_ASSERT,"(key)","%s");
         }
-        pCVar18 = s_cmd_superUser_textArray;
-        if (pKVar24->isSuperUser == false) {
-          pCVar18 = s_cmd_textArray;
+        pCVar17 = s_cmd_superUser_textArray;
+        if (key_00->isSuperUser == false) {
+          pCVar17 = s_cmd_textArray;
         }
         goto LAB_141a2621f;
       }
     }
-    CL_Keys_ConsoleKey(param_1,param_2);
+    CL_Keys_ConsoleKey(localClientNum,key);
   }
   else {
-    bVar7 = CL_Input_IsGamepadEnabled(param_1);
-    if ((((bVar7) && (s_activeInputContext[lVar21] != MENU)) &&
-        ((pKVar24->activeBinding).action != BIND_CHATMODELASTUSED)) &&
-       (((clientUIActives[lVar21].keyCatchers & 0x200U) == 0 &&
-        (bVar7 = LUI_BeginEvent(param_1,"input_locked",LUI_luaVM), bVar7)))) {
+    bVar7 = CL_Input_IsGamepadEnabled(localClientNum);
+    if ((((bVar7) && (s_activeInputContext[lVar19] != MENU)) &&
+        ((key_00->activeBinding).action != BIND_CHATMODELASTUSED)) &&
+       (((clientUIActives[lVar19].keyCatchers & 0x200U) == 0 &&
+        (bVar7 = LUI_BeginEvent(localClientNum,"input_locked",LUI_luaVM), bVar7)))) {
       LUI_SetTableBool("isGamepadLocked",false,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
     if (((uVar12 != 0) && ((uVar10 & 1) != 0)) && (((int)uVar10 < 0x75 || (uVar10 - 0xf9 < 6)))) {
-      CL_Input_ExecBinding(param_1,uVar10 + 1,param_2,uVar12);
+      CL_Input_ExecBinding(localClientNum,uVar10 + 1,key,uVar12);
       return;
     }
-    if (pKVar24->bindingCheat == (char *)0x0) {
+    if (key_00->bindingCheat == (char *)0x0) {
       return;
     }
-    if (*pKVar24->bindingCheat != '+') {
+    if (*key_00->bindingCheat != '+') {
       return;
     }
     Com_sprintf(local_458,0x400,"-%s %i %i");
-    if (pKVar24 == (KeyState *)0x0) {
+    if (key_00 == (KeyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x861,
                          ASSERT_TYPE_ASSERT,"(key)","%s");
     }
-    pCVar18 = s_cmd_superUser_textArray;
-    if (pKVar24->isSuperUser == false) {
-      pCVar18 = s_cmd_textArray;
+    pCVar17 = s_cmd_superUser_textArray;
+    if (key_00->isSuperUser == false) {
+      pCVar17 = s_cmd_textArray;
     }
 LAB_141a2621f:
-    Cbuf_AddText_Internal(local_458,pCVar18 + lVar21);
-    Cbuf_AddText_Internal("\n",pCVar18 + lVar21);
+    Cbuf_AddText_Internal(local_458,pCVar17 + lVar19);
+    Cbuf_AddText_Internal("\n",pCVar17 + lVar19);
   }
   return;
 }
@@ -3506,7 +3517,7 @@ LAB_141a2621f:
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_CharEvent(LocalClientNum_t param_1,wchar32 param_2)
+void __cdecl CL_Keys_CharEvent(LocalClientNum_t localClientNum,wchar32 key)
 
 {
   uint uVar1;
@@ -3527,30 +3538,30 @@ void __cdecl CL_Keys_CharEvent(LocalClientNum_t param_1,wchar32 param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_con_bindableGrave);
   if ((pdVar2->current).enabled == false) {
-    if (param_2 == L'`') {
+    if (key == L'`') {
       return;
     }
-    if (((uint)(param_2 + L'\xffffff82') < 0x2f) &&
-       ((0x410000000001U >> ((ulonglong)(uint)(param_2 + L'\xffffff82') & 0x3f) & 1) != 0)) {
+    if (((uint)(key + L'\xffffff82') < 0x2f) &&
+       ((0x410000000001U >> ((ulonglong)(uint)(key + L'\xffffff82') & 0x3f) & 1) != 0)) {
       return;
     }
   }
-  pcVar5 = CL_GetLocalClientUIGlobals(param_1);
+  pcVar5 = CL_GetLocalClientUIGlobals(localClientNum);
   uVar1 = pcVar5->keyCatchers;
   if ((uVar1 & 1) == 0) {
     if ((uVar1 & 0x20) != 0) {
-      CL_Keys_CharEvent(param_1,scrPlaceViewDisplay + (int)param_1,
-                        &g_playerKeys[(int)param_1].chatField,param_2);
+      CL_Keys_CharEvent(localClientNum,scrPlaceViewDisplay + (int)localClientNum,
+                        &g_playerKeys[(int)localClientNum].chatField,key);
       return;
     }
     if ((uVar1 & 0x240) != 0) {
-      LUI_CoD_CharEvent(param_1,param_2);
+      LUI_CoD_CharEvent(localClientNum,key);
     }
-    cVar4 = CL_GetLocalClientGameConnectionState(param_1);
+    cVar4 = CL_GetLocalClientGameConnectionState(localClientNum);
     bVar3 = cVar4 == CA_DISCONNECTED;
   }
   else {
-    if (param_2 != L'\b') goto LAB_141a23cfa;
+    if (key != L'\b') goto LAB_141a23cfa;
     bVar3 = Con_CancelAutoComplete();
     bVar3 = !bVar3;
   }
@@ -3558,7 +3569,7 @@ void __cdecl CL_Keys_CharEvent(LocalClientNum_t param_1,wchar32 param_2)
     return;
   }
 LAB_141a23cfa:
-  bVar3 = CL_Keys_CharEvent(param_1,&scrPlaceFull,&g_consoleField,param_2);
+  bVar3 = CL_Keys_CharEvent(localClientNum,&scrPlaceFull,&g_consoleField,key);
   if (bVar3) {
     Con_AllowAutoCompleteCycling(true);
   }
@@ -3572,35 +3583,35 @@ LAB_141a23cfa:
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_ClearStatesInternal(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_Keys_ClearStatesInternal(LocalClientNum_t localClientNum,bool excludeTriggers)
 
 {
   bool bVar1;
-  int iVar2;
-  int iVar3;
-  longlong lVar4;
+  int controllerIndex;
+  int key;
+  longlong lVar2;
   
-  iVar3 = 1;
-  lVar4 = 0x10;
-  g_playerKeys[(int)param_1].anyKeyDown = 0;
+  key = 1;
+  lVar2 = 0x10;
+  g_playerKeys[(int)localClientNum].anyKeyDown = 0;
   do {
-    if ((&g_playerKeys[(int)param_1].keys[0].down)[lVar4] == false) {
+    if ((&g_playerKeys[(int)localClientNum].keys[0].down)[lVar2] == false) {
 LAB_141a241fe:
-      (&g_playerKeys[(int)param_1].keys[0].down)[lVar4] = false;
-      (&g_playerKeys[(int)param_1].keys[0].repeats)[lVar4] = '\0';
+      (&g_playerKeys[(int)localClientNum].keys[0].down)[lVar2] = false;
+      (&g_playerKeys[(int)localClientNum].keys[0].repeats)[lVar2] = '\0';
     }
     else {
       bVar1 = Com_ErrorEntering();
       if (bVar1) goto LAB_141a241fe;
-      if (((!param_2) || (iVar3 < 5)) || ((6 < iVar3 && (1 < iVar3 - 0x12U)))) {
-        iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-        CL_GamepadButtonEvent(param_1,iVar2,iVar3,0,0,false);
+      if (((!excludeTriggers) || (key < 5)) || ((6 < key && (1 < key - 0x12U)))) {
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        CL_GamepadButtonEvent(localClientNum,controllerIndex,key,0,0,false);
         goto LAB_141a241fe;
       }
     }
-    iVar3 = iVar3 + 1;
-    lVar4 = lVar4 + 0x10;
-    if (0xdd < iVar3) {
+    key = key + 1;
+    lVar2 = lVar2 + 0x10;
+    if (0xdd < key) {
       return;
     }
   } while( true );
@@ -3613,30 +3624,30 @@ LAB_141a241fe:
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_ClearStates(LocalClientNum_t param_1)
+void __cdecl CL_Keys_ClearStates(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
-  int iVar3;
-  longlong lVar4;
+  int controllerIndex;
+  int key;
+  longlong lVar2;
   
-  g_playerKeys[(int)param_1].anyKeyDown = 0;
-  iVar3 = 1;
-  lVar4 = 0x10;
+  g_playerKeys[(int)localClientNum].anyKeyDown = 0;
+  key = 1;
+  lVar2 = 0x10;
   do {
-    if ((&g_playerKeys[(int)param_1].keys[0].down)[lVar4] != false) {
+    if ((&g_playerKeys[(int)localClientNum].keys[0].down)[lVar2] != false) {
       bVar1 = Com_ErrorEntering();
       if (!bVar1) {
-        iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-        CL_GamepadButtonEvent(param_1,iVar2,iVar3,0,0,false);
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        CL_GamepadButtonEvent(localClientNum,controllerIndex,key,0,0,false);
       }
     }
-    (&g_playerKeys[(int)param_1].keys[0].down)[lVar4] = false;
-    (&g_playerKeys[(int)param_1].keys[0].repeats)[lVar4] = '\0';
-    iVar3 = iVar3 + 1;
-    lVar4 = lVar4 + 0x10;
-  } while (iVar3 < 0xde);
+    (&g_playerKeys[(int)localClientNum].keys[0].down)[lVar2] = false;
+    (&g_playerKeys[(int)localClientNum].keys[0].repeats)[lVar2] = '\0';
+    key = key + 1;
+    lVar2 = lVar2 + 0x10;
+  } while (key < 0xde);
   return;
 }
 
@@ -3645,10 +3656,10 @@ void __cdecl CL_Keys_ClearStates(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_ClearStatesExceptTriggers(LocalClientNum_t param_1)
+void __cdecl CL_Keys_ClearStatesExceptTriggers(LocalClientNum_t localClientNum)
 
 {
-  CL_Keys_ClearStatesInternal(param_1,true);
+  CL_Keys_ClearStatesInternal(localClientNum,true);
   return;
 }
 
@@ -3665,8 +3676,8 @@ void __cdecl CL_Keys_ClearStatesExceptTriggers(LocalClientNum_t param_1)
 
 keyNum_t __cdecl
 CL_Keys_GetBoundKey_Internal
-          (CL_KeyBindings *param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4,
-          bool param_5)
+          (CL_KeyBindings *keyBindings,InputContext inputContext,Bind action,CL_KeyBindSlot slot,
+          bool inherit)
 
 {
   keyNum_t kVar1;
@@ -3683,13 +3694,13 @@ CL_Keys_GetBoundKey_Internal
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
-  if (param_5) {
+  if (inherit) {
     uVar4 = 0;
-    iVar3 = CL_InputContext_GetInherited(param_2,(InputContext (*) [15])local_50);
+    iVar3 = CL_InputContext_GetInherited(inputContext,(InputContext (*) [15])local_50);
     uVar6 = uVar4;
     if (0 < iVar3) {
 LAB_141a27751:
-      kVar1 = CL_KeyBindings::GetKey(param_1,local_50[uVar4],param_3,param_4);
+      kVar1 = CL_KeyBindings::GetKey(keyBindings,local_50[uVar4],action,slot);
       if (kVar1 == K_INHERIT) goto code_r0x000141a2776d;
       if (kVar1 == K_NONE) {
         return K_NONE;
@@ -3699,7 +3710,7 @@ LAB_141a27751:
       if (iVar3 < 0) {
         return kVar1;
       }
-      while (CVar2 = CL_KeyBindings::GetKeyBind(param_1,(InputContext)local_58,local_50[lVar5]),
+      while (CVar2 = CL_KeyBindings::GetKeyBind(keyBindings,(InputContext)local_58,local_50[lVar5]),
             *(char *)CONCAT62(extraout_var,CVar2) == '\0') {
         lVar5 = lVar5 + -1;
         if (lVar5 < 0) {
@@ -3711,7 +3722,7 @@ LAB_141a27777:
     kVar1 = K_NONE;
   }
   else {
-    kVar1 = CL_KeyBindings::GetKey(param_1,param_2,param_3,param_4);
+    kVar1 = CL_KeyBindings::GetKey(keyBindings,inputContext,action,slot);
   }
   return kVar1;
 code_r0x000141a2776d:
@@ -3731,21 +3742,21 @@ code_r0x000141a2776d:
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
 keyNum_t __cdecl
-CL_Keys_GetBoundKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,
-                   CL_KeyBindSlot param_4,bool param_5)
+CL_Keys_GetBoundKey(LocalClientNum_t localClientNum,InputContext inputContext,Bind action,
+                   CL_KeyBindSlot slot,bool inherit)
 
 {
   keyNum_t kVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xb58,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  kVar1 = CL_Keys_GetBoundKey_Internal(s_keyBindings + (int)param_1,param_2,param_3,param_4,param_5)
-  ;
+  kVar1 = CL_Keys_GetBoundKey_Internal
+                    (s_keyBindings + (int)localClientNum,inputContext,action,slot,inherit);
   return kVar1;
 }
 
@@ -3759,15 +3770,16 @@ CL_Keys_GetBoundKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_Keys_IsActionBoundToKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,bool param_4)
+CL_Keys_IsActionBoundToKey
+          (LocalClientNum_t localClientNum,InputContext inputContext,Bind action,bool inherit)
 
 {
   keyNum_t kVar1;
   keyNum_t kVar2;
   bool bVar3;
   
-  kVar1 = CL_Keys_GetBoundKey(param_1,param_2,param_3,PRIMARY,param_4);
-  kVar2 = CL_Keys_GetBoundKey(param_1,param_2,param_3,SECONDARY,param_4);
+  kVar1 = CL_Keys_GetBoundKey(localClientNum,inputContext,action,PRIMARY,inherit);
+  kVar2 = CL_Keys_GetBoundKey(localClientNum,inputContext,action,SECONDARY,inherit);
   if ((kVar1 != K_NONE) || (bVar3 = false, kVar2 != K_NONE)) {
     bVar3 = true;
   }
@@ -3786,17 +3798,17 @@ CL_Keys_IsActionBoundToKey(LocalClientNum_t param_1,InputContext param_2,Bind pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-CL_Keys_BindKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4,
-               keyNum_t param_5,CL_KeyBind (*param_6) [15])
+CL_Keys_BindKey(LocalClientNum_t localClientNum,InputContext inputContext,Bind action,
+               CL_KeyBindSlot slot,keyNum_t key,CL_KeyBind (*unboundActions) [15])
 
 {
-  InputContext IVar1;
-  CL_KeyBind CVar2;
-  int iVar3;
+  InputContext inputContext_00;
+  CL_KeyBind CVar1;
+  int iVar2;
   undefined6 extraout_var;
-  int iVar4;
+  int iVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   undefined1 auStackY_b8 [32];
   CL_KeyBind local_74 [2];
   CL_KeyBindSlot local_70;
@@ -3806,52 +3818,54 @@ CL_Keys_BindKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_Ke
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_70 = param_4;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_70 = slot;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xb68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  iVar4 = 0;
-  iVar3 = CL_InputContext_GetConflicting(param_2,(InputContext (*) [15])local_60);
-  lVar6 = (longlong)iVar3;
-  if (0 < iVar3) {
-    lVar5 = 0;
-    local_68 = lVar6;
+  iVar3 = 0;
+  iVar2 = CL_InputContext_GetConflicting(inputContext,(InputContext (*) [15])local_60);
+  lVar5 = (longlong)iVar2;
+  if (0 < iVar2) {
+    lVar4 = 0;
+    local_68 = lVar5;
     do {
-      IVar1 = local_60[lVar5];
+      inputContext_00 = local_60[lVar4];
       local_74[0].action = BIND_VOID;
       local_74[0].slot = COUNT;
-      if (IVar1 == param_2) {
+      if (inputContext_00 == inputContext) {
         CL_KeyBindings::SetKey
-                  (s_keyBindings + (int)param_1,param_2,param_3,local_70,param_5,local_74);
+                  (s_keyBindings + (int)localClientNum,inputContext,action,local_70,key,local_74);
       }
-      else if ((param_5 != K_NONE) && (param_5 != K_INHERIT)) {
-        CVar2 = CL_KeyBindings::GetKeyBind
-                          (s_keyBindings + (int)param_1,(InputContext)local_6f,IVar1);
-        lVar6 = local_68;
-        if (*(Bind *)CONCAT62(extraout_var,CVar2) != param_3) {
-          CL_KeyBindings::SetAction(s_keyBindings + (int)param_1,IVar1,param_5,BIND_VOID,local_74);
-          lVar6 = local_68;
+      else if ((key != K_NONE) && (key != K_INHERIT)) {
+        CVar1 = CL_KeyBindings::GetKeyBind
+                          (s_keyBindings + (int)localClientNum,(InputContext)local_6f,
+                           inputContext_00);
+        lVar5 = local_68;
+        if (*(Bind *)CONCAT62(extraout_var,CVar1) != action) {
+          CL_KeyBindings::SetAction
+                    (s_keyBindings + (int)localClientNum,inputContext_00,key,BIND_VOID,local_74);
+          lVar5 = local_68;
         }
       }
-      if (param_6 != (CL_KeyBind (*) [15])0x0) {
-        (*param_6)[IVar1] = local_74[0];
+      if (unboundActions != (CL_KeyBind (*) [15])0x0) {
+        (*unboundActions)[inputContext_00] = local_74[0];
       }
-      if ((local_74[0].action != BIND_VOID) && (iVar4 = iVar4 + 1, 0xe < iVar4)) {
+      if ((local_74[0].action != BIND_VOID) && (iVar3 = iVar3 + 1, 0xe < iVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xb83,
                            ASSERT_TYPE_ASSERT,"(unboundActionCount < INPUT_CONTEXT_COUNT)","%s");
       }
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < lVar6);
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < lVar5);
   }
-  s_dirtyKeyBindingsUI[(int)param_1] = true;
-  s_activeInputContext[(int)param_1] = COUNT;
-  s_dirtyKeyBindingsFile[(int)param_1] = true;
-  return iVar4;
+  s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+  s_activeInputContext[(int)localClientNum] = COUNT;
+  s_dirtyKeyBindingsFile[(int)localClientNum] = true;
+  return iVar3;
 }
 
 
@@ -3862,8 +3876,8 @@ CL_Keys_BindKey(LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_Ke
 
 int __cdecl
 CL_Keys_GetKeyBindingInternal
-          (LocalClientNum_t param_1,char *param_2,char (*param_3) [128],InputMethod param_4,
-          InputContext param_5)
+          (LocalClientNum_t localClientNum,char *command,char (*keyNames) [128],
+          InputMethod inputMethod,InputContext currentContext)
 
 {
   int iVar1;
@@ -3871,11 +3885,12 @@ CL_Keys_GetKeyBindingInternal
   uint uVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
-  longlong lVar7;
+  char *src;
+  longlong lVar6;
   int local_28 [4];
   
-  uVar3 = CL_Keys_GetCommandAssignmentInternal(param_1,param_2,local_28,param_4,param_5);
+  uVar3 = CL_Keys_GetCommandAssignmentInternal
+                    (localClientNum,command,local_28,inputMethod,currentContext);
   iVar5 = local_28[0];
   if (local_28[1] == 0x9a) {
     local_28[0] = 0x9a;
@@ -3883,33 +3898,33 @@ CL_Keys_GetKeyBindingInternal
   }
   iVar1 = local_28[1];
   iVar5 = local_28[0];
-  uVar4 = GetMouseButtons(param_1);
+  uVar4 = GetMouseButtons(localClientNum);
   if ((0xba < iVar1) && (iVar1 < (int)(uVar4 + 0xbb))) {
     local_28[0] = iVar1;
     local_28[1] = iVar5;
   }
-  iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-  lVar7 = 0;
+  iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+  lVar6 = 0;
   if (uVar3 < 3) {
     do {
-      if (lVar7 < (int)uVar3) {
-        iVar1 = local_28[lVar7];
+      if (lVar6 < (int)uVar3) {
+        iVar1 = local_28[lVar6];
         bVar2 = Com_Keys_IsValidGamePadChar(iVar1);
         if (bVar2) {
-          (*param_3)[0] = (char)iVar1;
-          (*param_3)[1] = '\0';
+          (*keyNames)[0] = (char)iVar1;
+          (*keyNames)[1] = '\0';
         }
         else {
-          pcVar6 = Com_Keys_KeynumToLocalizedKeyName(iVar5,iVar1);
-          Core_strcpy(*param_3,0x80,pcVar6);
+          src = Com_Keys_KeynumToLocalizedKeyName(iVar5,iVar1);
+          Core_strcpy(*keyNames,0x80,src);
         }
       }
       else {
-        (*param_3)[0] = '\0';
+        (*keyNames)[0] = '\0';
       }
-      lVar7 = lVar7 + 1;
-      param_3 = param_3 + 1;
-    } while (lVar7 < 2);
+      lVar6 = lVar6 + 1;
+      keyNames = keyNames + 1;
+    } while (lVar6 < 2);
     return uVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -3926,12 +3941,14 @@ CL_Keys_GetKeyBindingInternal
 
 int __cdecl
 CL_Keys_GetKeyBinding
-          (LocalClientNum_t param_1,char *param_2,char (*param_3) [128],InputContext param_4)
+          (LocalClientNum_t localClientNum,char *command,char (*keyNames) [128],
+          InputContext currentContext)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_GetKeyBindingInternal(param_1,param_2,param_3,KEYBOARD_MOUSE,param_4);
+  iVar1 = CL_Keys_GetKeyBindingInternal
+                    (localClientNum,command,keyNames,KEYBOARD_MOUSE,currentContext);
   return iVar1;
 }
 
@@ -3941,12 +3958,14 @@ CL_Keys_GetKeyBinding
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl CL_Keys_IsKBMKeyBound(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+bool __cdecl
+CL_Keys_IsKBMKeyBound(LocalClientNum_t localClientNum,char *command,InputContext currentContext)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCommandAssignmentBoundInternal(param_1,param_2,KEYBOARD_MOUSE,param_3);
+  bVar1 = CL_Keys_IsCommandAssignmentBoundInternal
+                    (localClientNum,command,KEYBOARD_MOUSE,currentContext);
   return bVar1;
 }
 
@@ -3958,12 +3977,13 @@ bool __cdecl CL_Keys_IsKBMKeyBound(LocalClientNum_t param_1,char *param_2,InputC
 
 int __cdecl
 CL_Keys_GetGamePadBinding
-          (LocalClientNum_t param_1,char *param_2,char (*param_3) [128],InputContext param_4)
+          (LocalClientNum_t localClientNum,char *command,char (*keyNames) [128],
+          InputContext currentContext)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_GetKeyBindingInternal(param_1,param_2,param_3,GAMEPAD,param_4);
+  iVar1 = CL_Keys_GetKeyBindingInternal(localClientNum,command,keyNames,GAMEPAD,currentContext);
   return iVar1;
 }
 
@@ -3973,12 +3993,13 @@ CL_Keys_GetGamePadBinding
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Keys_IsGamepadKeyBound(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+bool __cdecl
+CL_Keys_IsGamepadKeyBound(LocalClientNum_t localClientNum,char *command,InputContext currentContext)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCommandAssignmentBoundInternal(param_1,param_2,GAMEPAD,param_3);
+  bVar1 = CL_Keys_IsCommandAssignmentBoundInternal(localClientNum,command,GAMEPAD,currentContext);
   return bVar1;
 }
 
@@ -3992,8 +4013,8 @@ bool __cdecl CL_Keys_IsGamepadKeyBound(LocalClientNum_t param_1,char *param_2,In
 
 int __cdecl
 CL_Keys_GetAlternateCommandAssignmentInternal
-          (LocalClientNum_t param_1,char *param_2,int *param_3,InputMethod param_4,
-          InputContext param_5)
+          (LocalClientNum_t localClientNum,char *command,int *twokeys,InputMethod inputMethod,
+          InputContext inputContext)
 
 {
   bool bVar1;
@@ -4003,7 +4024,7 @@ CL_Keys_GetAlternateCommandAssignmentInternal
   longlong lVar5;
   longlong lVar6;
   char **ppcVar7;
-  char *pcVar8;
+  char *command_00;
   undefined1 auStack_198 [32];
   char *local_168;
   undefined8 local_160;
@@ -4047,7 +4068,7 @@ CL_Keys_GetAlternateCommandAssignmentInternal
   lVar6 = 0;
   local_108 = 0;
   local_58 = "+sprint_zoom";
-  pcVar8 = "+melee_breath";
+  command_00 = "+melee_breath";
   local_118 = "+melee_breath";
   local_e8 = "+holdbreath";
   local_80 = "+holdbreath";
@@ -4086,7 +4107,7 @@ CL_Keys_GetAlternateCommandAssignmentInternal
   do {
     lVar3 = lVar4 + 1;
     lVar5 = lVar6;
-    if (param_2[lVar4] != (&s__melee)[lVar4]) goto LAB_141a26ea0;
+    if (command[lVar4] != (&s__melee)[lVar4]) goto LAB_141a26ea0;
     lVar4 = lVar3;
   } while (lVar3 != 7);
   ppcVar7 = &local_118;
@@ -4094,21 +4115,21 @@ CL_Keys_GetAlternateCommandAssignmentInternal
   while (lVar5 = lVar4, lVar4 != 8) {
 LAB_141a26ea0:
     lVar4 = lVar5 + 1;
-    if (param_2[lVar5] != "+sprint"[lVar5]) {
-      iVar2 = strcmp(param_2,"+breath_sprint");
+    if (command[lVar5] != "+sprint"[lVar5]) {
+      iVar2 = strcmp(command,"+breath_sprint");
       if (iVar2 != 0) {
-        iVar2 = strcmp(param_2,"+holdbreath");
+        iVar2 = strcmp(command,"+holdbreath");
         if (iVar2 == 0) {
           ppcVar7 = &local_100;
           goto LAB_141a270bf;
         }
-        iVar2 = strcmp(param_2,"+changezoom");
+        iVar2 = strcmp(command,"+changezoom");
         if (iVar2 == 0) {
-          iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+          iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
           bVar1 = GamerProfile_IsZoomBindedToCmdType(iVar2,ZOOM_HYBRID_CMD_BREATH);
           if (bVar1) {
             ppcVar7 = &local_e8;
-            pcVar8 = "+holdbreath";
+            command_00 = "+holdbreath";
           }
           else {
             bVar1 = GamerProfile_IsZoomBindedToCmdType(iVar2,ZOOM_HYBRID_CMD_MELEE);
@@ -4116,21 +4137,21 @@ LAB_141a26ea0:
               return 0;
             }
             ppcVar7 = &local_158;
-            pcVar8 = "+melee_zoom";
+            command_00 = "+melee_zoom";
           }
         }
         else {
-          iVar2 = strcmp(param_2,"togglehybrid");
+          iVar2 = strcmp(command,"togglehybrid");
           if (iVar2 == 0) {
-            iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+            iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
             bVar1 = GamerProfile_IsHybridBindedToCmdType(iVar2,ZOOM_HYBRID_CMD_BREATH);
             if (bVar1) {
               ppcVar7 = &local_88;
-              pcVar8 = "+changezoom";
+              command_00 = "+changezoom";
             }
             else {
               bVar1 = GamerProfile_IsHybridBindedToCmdType(iVar2,ZOOM_HYBRID_CMD_MELEE);
-              pcVar8 = "+changezoom";
+              command_00 = "+changezoom";
               if (bVar1) {
                 ppcVar7 = &local_d0;
               }
@@ -4140,11 +4161,11 @@ LAB_141a26ea0:
             }
           }
           else {
-            iVar2 = strcmp(param_2,"+togglecrouch");
+            iVar2 = strcmp(command,"+togglecrouch");
             lVar4 = lVar6;
             if (iVar2 != 0) goto LAB_141a26fcc;
             ppcVar7 = &local_b8;
-            pcVar8 = "+movedown";
+            command_00 = "+movedown";
           }
         }
         goto LAB_141a270bf;
@@ -4153,58 +4174,59 @@ LAB_141a26ea0:
     }
   }
   ppcVar7 = &local_68;
-  pcVar8 = "+sprint";
+  command_00 = "+sprint";
   goto LAB_141a270bf;
   while (lVar4 = lVar3, lVar3 != 7) {
 LAB_141a26fcc:
     lVar3 = lVar4 + 1;
     lVar5 = lVar6;
-    if (param_2[lVar4] != "+prone"[lVar4]) goto LAB_141a27000;
+    if (command[lVar4] != "+prone"[lVar4]) goto LAB_141a27000;
   }
   ppcVar7 = &local_a0;
-  pcVar8 = "goprone";
+  command_00 = "goprone";
   goto LAB_141a270bf;
   while (lVar5 = lVar3, lVar3 != 6) {
 LAB_141a27000:
     lVar3 = lVar5 + 1;
     lVar4 = lVar6;
-    if (param_2[lVar5] != (&s__frag)[lVar5]) goto LAB_141a27040;
+    if (command[lVar5] != (&s__frag)[lVar5]) goto LAB_141a27040;
   }
   ppcVar7 = &local_168;
-  pcVar8 = "+equip_toggle_throw";
+  command_00 = "+equip_toggle_throw";
   goto LAB_141a270bf;
   while (lVar4 = lVar5, lVar5 != 7) {
 LAB_141a27040:
     lVar5 = lVar4 + 1;
-    if (param_2[lVar4] != (&s__smoke)[lVar4]) goto LAB_141a27068;
+    if (command[lVar4] != (&s__smoke)[lVar4]) goto LAB_141a27068;
   }
   ppcVar7 = &local_168;
-  pcVar8 = "+equip_toggle_throw";
+  command_00 = "+equip_toggle_throw";
   goto LAB_141a270bf;
   while (lVar6 = lVar4, lVar4 != 8) {
 LAB_141a27068:
     lVar4 = lVar6 + 1;
-    if (param_2[lVar6] != "+attack"[lVar6]) {
-      iVar2 = strcmp(param_2,"+speed_throw");
+    if (command[lVar6] != "+attack"[lVar6]) {
+      iVar2 = strcmp(command,"+speed_throw");
       if (iVar2 != 0) {
         return 0;
       }
       ppcVar7 = &local_128;
-      pcVar8 = "+ads_akimbo_accessible";
+      command_00 = "+ads_akimbo_accessible";
       goto LAB_141a270bf;
     }
   }
   ppcVar7 = &local_138;
-  pcVar8 = "+attack_akimbo_accessible";
+  command_00 = "+attack_akimbo_accessible";
 LAB_141a270bf:
   do {
-    iVar2 = CL_Keys_GetCommandAssignmentInternal(param_1,pcVar8,param_3,param_4,param_5);
+    iVar2 = CL_Keys_GetCommandAssignmentInternal
+                      (localClientNum,command_00,twokeys,inputMethod,inputContext);
     if (iVar2 != 0) {
       return iVar2;
     }
-    pcVar8 = ppcVar7[1];
+    command_00 = ppcVar7[1];
     ppcVar7 = ppcVar7 + 1;
-  } while (pcVar8 != (char *)0x0);
+  } while (command_00 != (char *)0x0);
   return 0;
 }
 
@@ -4215,15 +4237,15 @@ LAB_141a270bf:
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 int __cdecl
-CL_Keys_GetAlternateCommandAssignment(LocalClientNum_t param_1,char *param_2,int *param_3)
+CL_Keys_GetAlternateCommandAssignment(LocalClientNum_t localClientNum,char *command,int *twokeys)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = CL_Input_IsGamepadActiveForContext(param_1,COUNT);
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,COUNT);
   iVar2 = CL_Keys_GetAlternateCommandAssignmentInternal
-                    (param_1,param_2,param_3,bVar1 + KEYBOARD_MOUSE,COUNT);
+                    (localClientNum,command,twokeys,bVar1 + KEYBOARD_MOUSE,COUNT);
   return iVar2;
 }
 
@@ -4235,39 +4257,40 @@ CL_Keys_GetAlternateCommandAssignment(LocalClientNum_t param_1,char *param_2,int
 
 int __cdecl
 CL_Keys_GetAlternateKeyBinding
-          (LocalClientNum_t param_1,char *param_2,char (*param_3) [128],InputContext param_4)
+          (LocalClientNum_t localClientNum,char *command,char (*bindings) [128],
+          InputContext inputContext)
 
 {
-  int iVar1;
-  bool bVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
-  longlong lVar6;
+  int key;
+  bool bVar1;
+  int controllerIndex;
+  int iVar2;
+  char *src;
+  longlong lVar3;
   int local_28 [4];
   
-  bVar2 = CL_Input_IsGamepadActiveForContext(param_1,param_4);
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  iVar4 = CL_Keys_GetAlternateCommandAssignmentInternal
-                    (param_1,param_2,local_28,bVar2 + KEYBOARD_MOUSE,param_4);
-  if (0 < iVar4) {
-    lVar6 = 0;
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  iVar2 = CL_Keys_GetAlternateCommandAssignmentInternal
+                    (localClientNum,command,local_28,bVar1 + KEYBOARD_MOUSE,inputContext);
+  if (0 < iVar2) {
+    lVar3 = 0;
     do {
-      iVar1 = local_28[lVar6];
-      bVar2 = Com_Keys_IsValidGamePadChar(iVar1);
-      if (bVar2) {
-        (*param_3)[0] = (char)iVar1;
-        (*param_3)[1] = '\0';
+      key = local_28[lVar3];
+      bVar1 = Com_Keys_IsValidGamePadChar(key);
+      if (bVar1) {
+        (*bindings)[0] = (char)key;
+        (*bindings)[1] = '\0';
       }
       else {
-        pcVar5 = Com_Keys_KeynumToLocalizedKeyName(iVar3,iVar1);
-        Core_strcpy(*param_3,0x80,pcVar5);
+        src = Com_Keys_KeynumToLocalizedKeyName(controllerIndex,key);
+        Core_strcpy(*bindings,0x80,src);
       }
-      lVar6 = lVar6 + 1;
-      param_3 = param_3 + 1;
-    } while (lVar6 < iVar4);
+      lVar3 = lVar3 + 1;
+      bindings = bindings + 1;
+    } while (lVar3 < iVar2);
   }
-  return iVar4;
+  return iVar2;
 }
 
 
@@ -4277,16 +4300,16 @@ CL_Keys_GetAlternateKeyBinding
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 bool __cdecl
-CL_Keys_IsAlternateKeyBound(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+CL_Keys_IsAlternateKeyBound(LocalClientNum_t localClientNum,char *command,InputContext inputContext)
 
 {
   bool bVar1;
   int iVar2;
   int local_res20 [2];
   
-  bVar1 = CL_Input_IsGamepadActiveForContext(param_1,param_3);
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
   iVar2 = CL_Keys_GetAlternateCommandAssignmentInternal
-                    (param_1,param_2,local_res20,bVar1 + KEYBOARD_MOUSE,param_3);
+                    (localClientNum,command,local_res20,bVar1 + KEYBOARD_MOUSE,inputContext);
   return 0 < iVar2;
 }
 
@@ -4297,22 +4320,22 @@ CL_Keys_IsAlternateKeyBound(LocalClientNum_t param_1,char *param_2,InputContext 
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_Keys_IsKeyPressed(LocalClientNum_t param_1,char *param_2)
+int __cdecl CL_Keys_IsKeyPressed(LocalClientNum_t localClientNum,char *keyName)
 
 {
   int iVar1;
   
-  iVar1 = Com_Keys_StringToKeynum(param_2);
+  iVar1 = Com_Keys_StringToKeynum(keyName);
   if (iVar1 < 0) {
     return 0;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xc85,
                        ASSERT_TYPE_ASSERT,"( ( localClientNum >= 0 && localClientNum < 2 ) )",
                        "( localClientNum ) = %i");
   }
-  return (int)g_playerKeys[(int)param_1].keys[iVar1].down;
+  return (int)g_playerKeys[(int)localClientNum].keys[iVar1].down;
 }
 
 
@@ -4357,17 +4380,17 @@ void __cdecl CL_Keys_Shutdown(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Keys_IsCatcherActive(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_Keys_IsCatcherActive(LocalClientNum_t localClientNum,int mask)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return (clientUIActives[(int)param_1].keyCatchers & param_2) != 0;
+  return (clientUIActives[(int)localClientNum].keyCatchers & mask) != 0;
 }
 
 
@@ -4375,20 +4398,21 @@ bool __cdecl CL_Keys_IsCatcherActive(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_AddCatcher(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_AddCatcher(LocalClientNum_t localClientNum,int orMask)
 
 {
-  if (param_2 == 0x100) {
+  if (orMask == 0x100) {
     Com_Printf(0xd,"RADIAL DEBUG: adding key catcher KEYCATCH_LUI_LAYER\n");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers | param_2;
+  clientUIActives[(int)localClientNum].keyCatchers =
+       clientUIActives[(int)localClientNum].keyCatchers | orMask;
   return;
 }
 
@@ -4397,25 +4421,26 @@ void __cdecl CL_Keys_AddCatcher(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_RemoveCatcher(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_RemoveCatcher(LocalClientNum_t localClientNum,int andMask)
 
 {
-  if (param_2 == -0x101) {
+  if (andMask == -0x101) {
     Com_Printf(0xd,"RADIAL DEBUG: removing key catcher KEYCATCH_LUI_LAYER\n");
   }
-  if ((param_2 & param_2 - 1U) == 0) {
+  if ((andMask & andMask - 1U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xcd7,
                        ASSERT_TYPE_ASSERT,"(!IsPowerOf2( andMask ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers & param_2;
+  clientUIActives[(int)localClientNum].keyCatchers =
+       clientUIActives[(int)localClientNum].keyCatchers & andMask;
   return;
 }
 
@@ -4424,23 +4449,23 @@ void __cdecl CL_Keys_RemoveCatcher(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Keys_SetCatcher(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_SetCatcher(LocalClientNum_t localClientNum,int catcher)
 
 {
   uint uVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = param_2 | 1;
-  if ((clientUIActives[(int)param_1].keyCatchers & 1U) == 0) {
-    uVar1 = param_2;
+  uVar1 = catcher | 1;
+  if ((clientUIActives[(int)localClientNum].keyCatchers & 1U) == 0) {
+    uVar1 = catcher;
   }
-  clientUIActives[(int)param_1].keyCatchers = uVar1;
+  clientUIActives[(int)localClientNum].keyCatchers = uVar1;
   return;
 }
 
@@ -4457,26 +4482,27 @@ void __cdecl CL_Keys_SetCatcher(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_UpdateActiveBindings(LocalClientNum_t param_1,InputContext param_2)
+void __cdecl
+CL_Keys_UpdateActiveBindings(LocalClientNum_t localClientNum,InputContext newActiveContext)
 
 {
   longlong lVar1;
   InputContext IVar2;
-  lua_State *plVar3;
-  dvar_t *pdVar4;
-  InputMethod IVar5;
-  bool bVar6;
-  CL_KeyBind CVar7;
-  int iVar8;
-  int iVar9;
+  lua_State *luaVM;
+  dvar_t *pdVar3;
+  InputMethod inputMethod;
+  bool bVar4;
+  CL_KeyBind CVar5;
+  int iVar6;
+  int controllerIndex;
   undefined6 extraout_var;
-  Bind BVar10;
+  Bind action;
+  longlong lVar7;
+  bool *pbVar8;
+  longlong lVar9;
+  int key;
+  longlong lVar10;
   longlong lVar11;
-  bool *pbVar12;
-  longlong lVar13;
-  int iVar14;
-  longlong lVar15;
-  longlong lVar16;
   undefined1 auStackY_b8 [32];
   ushort local_78;
   undefined1 local_68 [8];
@@ -4485,84 +4511,84 @@ void __cdecl CL_Keys_UpdateActiveBindings(LocalClientNum_t param_1,InputContext 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar15 = (longlong)(int)param_1;
-  if (s_activeInputContext[lVar15] == param_2) {
+  lVar10 = (longlong)(int)localClientNum;
+  if (s_activeInputContext[lVar10] == newActiveContext) {
     return;
   }
-  iVar14 = 1;
-  lVar13 = lVar15 * 0x1138;
-  local_60 = lVar13;
-  iVar8 = CL_InputContext_GetInherited(param_2,(InputContext (*) [15])local_58);
-  lVar1 = lVar13 + 0x150ace3d0;
-  lVar16 = 0x10;
+  key = 1;
+  lVar9 = lVar10 * 0x1138;
+  local_60 = lVar9;
+  iVar6 = CL_InputContext_GetInherited(newActiveContext,(InputContext (*) [15])local_58);
+  lVar1 = lVar9 + 0x150ace3d0;
+  lVar11 = 0x10;
 LAB_141a2a604:
-  BVar10 = BIND_VOID;
+  action = BIND_VOID;
   local_78 = 0x200;
-  lVar11 = 0;
-  if (0 < (longlong)iVar8) {
+  lVar7 = 0;
+  if (0 < (longlong)iVar6) {
     do {
-      CVar7 = CL_KeyBindings::GetKeyBind
-                        (s_keyBindings + lVar15,(InputContext)local_68,local_58[lVar11]);
-      local_78 = *(ushort *)CONCAT62(extraout_var,CVar7);
-      BVar10 = (Bind)local_78;
-      if (BVar10 != BIND_VOID) {
-        IVar5 = KeyCodes_GetInputMethod((keyNum_t)iVar14);
-        lVar13 = local_60;
+      CVar5 = CL_KeyBindings::GetKeyBind
+                        (s_keyBindings + lVar10,(InputContext)local_68,local_58[lVar7]);
+      local_78 = *(ushort *)CONCAT62(extraout_var,CVar5);
+      action = (Bind)local_78;
+      if (action != BIND_VOID) {
+        inputMethod = KeyCodes_GetInputMethod((keyNum_t)key);
+        lVar9 = local_60;
         goto joined_r0x000141a2a656;
       }
-      lVar11 = lVar11 + 1;
-    } while (lVar11 < iVar8);
+      lVar7 = lVar7 + 1;
+    } while (lVar7 < iVar6);
   }
   goto LAB_141a2a6a8;
-  while (bVar6 = CL_KeyBindings::IsLinked(s_keyBindings + lVar15,local_58[lVar11],BVar10,IVar5),
-        lVar13 = local_60, bVar6) {
+  while (bVar4 = CL_KeyBindings::IsLinked(s_keyBindings + lVar10,local_58[lVar7],action,inputMethod)
+        , lVar9 = local_60, bVar4) {
 joined_r0x000141a2a656:
-    lVar11 = lVar11 + -1;
-    local_60 = lVar13;
-    if (lVar11 < 0) goto LAB_141a2a6a8;
+    lVar7 = lVar7 + -1;
+    local_60 = lVar9;
+    if (lVar7 < 0) goto LAB_141a2a6a8;
   }
-  BVar10 = BIND_VOID;
+  action = BIND_VOID;
   local_78 = local_78 & 0xff00;
 LAB_141a2a6a8:
-  if ((*(Bind *)(lVar16 + lVar1) != BVar10) && (iVar14 != 0x1b)) {
-    pbVar12 = &g_playerKeys[0].keys[0].down + lVar16 + lVar13;
-    if ((*pbVar12 != false) && (bVar6 = Com_ErrorEntering(), !bVar6)) {
-      iVar9 = CL_Mgr_GetControllerFromClient(param_1);
-      CL_GamepadButtonEvent(param_1,iVar9,iVar14,0,0,false);
+  if ((*(Bind *)(lVar11 + lVar1) != action) && (key != 0x1b)) {
+    pbVar8 = &g_playerKeys[0].keys[0].down + lVar11 + lVar9;
+    if ((*pbVar8 != false) && (bVar4 = Com_ErrorEntering(), !bVar4)) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      CL_GamepadButtonEvent(localClientNum,controllerIndex,key,0,0,false);
     }
-    *pbVar12 = false;
-    (&g_playerKeys[0].keys[0].repeats)[lVar16 + lVar13] = '\0';
+    *pbVar8 = false;
+    (&g_playerKeys[0].keys[0].repeats)[lVar11 + lVar9] = '\0';
   }
-  iVar14 = iVar14 + 1;
-  *(ushort *)(lVar16 + lVar1) = local_78;
-  lVar16 = lVar16 + 0x10;
-  if (0xdd < iVar14) {
-    IVar2 = s_activeInputContext[lVar15];
-    if (LOCAL_CLIENT_1 < param_1) {
+  key = key + 1;
+  *(ushort *)(lVar11 + lVar1) = local_78;
+  lVar11 = lVar11 + 0x10;
+  if (0xdd < key) {
+    IVar2 = s_activeInputContext[lVar10];
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xcee,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    bVar6 = CL_Input_IsGamepadEnabled(param_1);
-    if ((bVar6) && (IVar2 == VEHICLE_GROUND)) {
-      CL_Input_KeyClear(g_playersKb[lVar15] + 0x1f);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+    if ((bVar4) && (IVar2 == VEHICLE_GROUND)) {
+      CL_Input_KeyClear(g_playersKb[lVar10] + 0x1f);
     }
-    plVar3 = LUI_luaVM;
-    s_activeInputContext[lVar15] = param_2;
-    bVar6 = LUI_BeginEvent(param_1,"input_context_changed",plVar3);
-    if (bVar6) {
+    luaVM = LUI_luaVM;
+    s_activeInputContext[lVar10] = newActiveContext;
+    bVar4 = LUI_BeginEvent(localClientNum,"input_context_changed",luaVM);
+    if (bVar4) {
       LUI_EndEvent(LUI_luaVM);
     }
-    pdVar4 = DVARBOOL_lui_rendertime_binding_directive;
+    pdVar3 = DVARBOOL_lui_rendertime_binding_directive;
     if (DVARBOOL_lui_rendertime_binding_directive != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARBOOL_lui_rendertime_binding_directive);
-      if ((pdVar4->current).enabled == false) {
+      if ((pdVar3->current).enabled == false) {
         return;
       }
-      iVar8 = CL_Mgr_GetControllerFromClient(param_1);
-      LUI_InvalidateAllDirectiveTextElements(iVar8);
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
+      LUI_InvalidateAllDirectiveTextElements(iVar6);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4581,37 +4607,37 @@ LAB_141a2a6a8:
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_UpdateBindingsFile(LocalClientNum_t param_1)
+void __cdecl CL_Keys_UpdateBindingsFile(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
-  int iVar2;
-  ulonglong uVar3;
+  int controllerIndex;
+  ulonglong uVar2;
   
   pdVar1 = DCONST_DVARBOOL_cl_useKeyBindingsFile;
-  uVar3 = (ulonglong)(int)param_1;
+  uVar2 = (ulonglong)(int)localClientNum;
   if (DCONST_DVARBOOL_cl_useKeyBindingsFile == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_useKeyBindingsFile);
-  if (((pdVar1->current).enabled != false) && (s_dirtyKeyBindingsFile[uVar3] != false)) {
-    if (1 < uVar3) {
+  if (((pdVar1->current).enabled != false) && (s_dirtyKeyBindingsFile[uVar2] != false)) {
+    if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
-    s_dirtyKeyBindingsFile[uVar3] = false;
+    s_dirtyKeyBindingsFile[uVar2] = false;
     Com_GameMode_GetActiveGameMode();
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    if (LOCAL_CLIENT_1 < param_1) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xd46,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    CL_KeyBindings_Save(iVar2,s_keyBindings + uVar3,"user_keys.kb");
+    CL_KeyBindings_Save(controllerIndex,s_keyBindings + uVar2,"user_keys.kb");
   }
   return;
 }
@@ -4653,8 +4679,8 @@ void __cdecl _dynamic_initializer_for__s_defaultKeyBindingsData__(void)
 
 keyNum_t __cdecl
 CL_Keys_GetDefaultKey
-          (LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4,
-          bool param_5)
+          (LocalClientNum_t localClientNum,InputContext inputContext,Bind action,CL_KeyBindSlot slot
+          ,bool inherit)
 
 {
   keyNum_t kVar1;
@@ -4664,7 +4690,7 @@ CL_Keys_GetDefaultKey
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xd63,
                        ASSERT_TYPE_ASSERT,"(data.loaded)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xd64,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -4672,7 +4698,7 @@ CL_Keys_GetDefaultKey
                       );
   }
   kVar1 = CL_Keys_GetBoundKey_Internal
-                    (&s_defaultKeyBindingsData.keyBindings,param_2,param_3,param_4,param_5);
+                    (&s_defaultKeyBindingsData.keyBindings,inputContext,action,slot,inherit);
   return kVar1;
 }
 
@@ -4685,7 +4711,7 @@ CL_Keys_GetDefaultKey
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
+void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -4698,7 +4724,7 @@ void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
   do {
     iVar2 = 1;
     do {
-      bVar1 = CL_Keys_GetBindingSuperUser(param_1,iVar2);
+      bVar1 = CL_Keys_GetBindingSuperUser(localClientNum,iVar2);
       if (bVar1) {
         Com_Keys_KeynumToString(iVar2);
         Com_Printf(6,
@@ -4706,8 +4732,8 @@ void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
                   );
       }
       else {
-        CL_Keys_SetBinding(param_1,iVar2,(InputContext)iVar4,0);
-        CL_Keys_SetBindingSuperUser(param_1,iVar2,false);
+        CL_Keys_SetBinding(localClientNum,iVar2,(InputContext)iVar4,0);
+        CL_Keys_SetBindingSuperUser(localClientNum,iVar2,false);
       }
       iVar2 = iVar2 + 1;
     } while (iVar2 < 0xde);
@@ -4718,7 +4744,7 @@ void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
         local_res8[0].action = BIND_VOID;
         local_res8[0].slot = COUNT;
         CL_KeyBindings::SetKey
-                  (s_keyBindings + (int)param_1,(InputContext)iVar4,(Bind)iVar2,
+                  (s_keyBindings + (int)localClientNum,(InputContext)iVar4,(Bind)iVar2,
                    (CL_KeyBindSlot)iVar3,K_INHERIT,local_res8);
         iVar3 = iVar3 + 1;
       } while (iVar3 < 2);
@@ -4726,9 +4752,9 @@ void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
     } while (iVar2 < 0xff);
     iVar4 = iVar4 + 1;
   } while (iVar4 < 0xf);
-  s_dirtyKeyBindingsUI[(int)param_1] = true;
-  s_dirtyKeyBindingsFile[(int)param_1] = true;
-  memcpy(s_keyBindings + (int)param_1,&s_defaultKeyBindingsData,0x46d7);
+  s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+  s_dirtyKeyBindingsFile[(int)localClientNum] = true;
+  memcpy(s_keyBindings + (int)localClientNum,&s_defaultKeyBindingsData,0x46d7);
   return;
 }
 
@@ -4741,11 +4767,12 @@ void __cdecl CL_Keys_ResetAllBindings(LocalClientNum_t param_1)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Keys_ForceDefaultKeyBindingReload(LocalClientNum_t param_1,int param_2)
+void __cdecl
+CL_Keys_ForceDefaultKeyBindingReload(LocalClientNum_t localClientNum,int controllerIndex)
 
 {
   s_defaultKeyBindingsData.loaded = false;
-  CL_Keys_LoadBindings(param_1,param_2);
+  CL_Keys_LoadBindings(localClientNum,controllerIndex);
   return;
 }
 
@@ -4765,23 +4792,23 @@ void __cdecl CL_Keys_ForceDefaultKeyBindingReload(LocalClientNum_t param_1,int p
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Keys_LoadBindings(LocalClientNum_t localClientNum,int controllerIndex)
 
 {
-  CL_KeyBindings *this;
+  CL_KeyBindings *keyBindings;
   dvar_t *pdVar1;
   bool bVar2;
   keyNum_t kVar3;
-  char *pcVar4;
-  uint uVar5;
-  EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> *this_00;
+  char *text;
+  uint uVar4;
+  EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> *this;
+  ulonglong uVar5;
+  InputContext inputContext;
   ulonglong uVar6;
-  InputContext IVar7;
-  ulonglong uVar8;
-  Bind BVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  Bind action;
+  ulonglong uVar7;
+  longlong lVar8;
+  ulonglong uVar9;
   undefined1 auStackY_3c78 [32];
   EnumIndexedArray<EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot>_[255],InputContext>
   local_3c18;
@@ -4790,17 +4817,17 @@ void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
   
   uStack_40 = 0x141a288c6;
   local_48 = __security_cookie ^ (ulonglong)auStackY_3c78;
-  uVar12 = (ulonglong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar9 = (ulonglong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xd7a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  this = s_keyBindings + uVar12;
+  keyBindings = s_keyBindings + uVar9;
   if (s_defaultKeyBindingsData.loaded) {
-    memcpy(this,&s_defaultKeyBindingsData,0x46d7);
+    memcpy(keyBindings,&s_defaultKeyBindingsData,0x46d7);
   }
   else {
     if (DVARBOOL_cl_use_experimental_default_keybindings == (dvar_t *)0x0) {
@@ -4809,20 +4836,20 @@ void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_use_experimental_default_keybindings);
-    pcVar4 = va("exec %s\n");
-    Cmd_ExecuteSingleCommand_Internal(param_1,param_2,pcVar4,false);
-    memcpy(&s_defaultKeyBindingsData,this,0x46d7);
+    text = va("exec %s\n");
+    Cmd_ExecuteSingleCommand_Internal(localClientNum,controllerIndex,text,false);
+    memcpy(&s_defaultKeyBindingsData,keyBindings,0x46d7);
     s_defaultKeyBindingsData.loaded = true;
   }
-  this_00 = (EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> *)&local_3c18;
-  lVar11 = 0xef1;
+  this = (EnumIndexedArray<CL_KeyBindings_LoadResultData,CL_KeyBindSlot> *)&local_3c18;
+  lVar8 = 0xef1;
   do {
     EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>::
-    EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>(this_00);
+    EnumIndexedArray<CL_KeyBindings_LoadResultData,enum_CL_KeyBindSlot>(this);
     pdVar1 = DCONST_DVARBOOL_cl_useKeyBindingsFile;
-    this_00 = this_00 + 1;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
+    this = this + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   if (DCONST_DVARBOOL_cl_useKeyBindingsFile == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4830,39 +4857,42 @@ void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_useKeyBindingsFile);
   if (((pdVar1->current).enabled == false) ||
-     (bVar2 = CL_KeyBindings_Load(param_2,this,"user_keys.kb",&local_3c18), !bVar2)) {
-    memcpy(this,&s_defaultKeyBindingsData,0x46d7);
+     (bVar2 = CL_KeyBindings_Load(controllerIndex,keyBindings,"user_keys.kb",&local_3c18), !bVar2))
+  {
+    memcpy(keyBindings,&s_defaultKeyBindingsData,0x46d7);
   }
   else {
-    uVar8 = 0;
+    uVar6 = 0;
     do {
-      uVar10 = 1;
-      IVar7 = (InputContext)uVar8;
+      uVar7 = 1;
+      inputContext = (InputContext)uVar6;
       do {
-        uVar6 = 0;
-        BVar9 = (Bind)uVar10;
+        uVar5 = 0;
+        action = (Bind)uVar7;
         do {
-          bVar2 = (CL_KeyBindSlot)uVar6 == PRIMARY;
-          if (0xe < (uint)(uVar8 & 0xff)) {
+          bVar2 = (CL_KeyBindSlot)uVar5 == PRIMARY;
+          if (0xe < (uint)(uVar6 & 0xff)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h"
                                ,0xd,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                                "index doesn\'t index COUNT\n\t%i not in [0, %i)");
           }
-          if (1 < (uint)(uVar6 & 0xff)) {
+          if (1 < (uint)(uVar5 & 0xff)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\enum_indexed_array.h"
                                ,0xd,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( COUNT )",
                                "index doesn\'t index COUNT\n\t%i not in [0, %i)");
           }
-          if ((local_3c18.data[uVar8 & 0xff][uVar10 & 0xff].data[uVar6 & 0xff].unbound != false) &&
-             (kVar3 = CL_KeyBindings::GetKey(this,IVar7,BVar9,bVar2), kVar3 == K_INHERIT)) {
-            CL_KeyBindings_SetAnyUnusedKey(this,IVar7,BVar9,PRIMARY);
+          if ((local_3c18.data[uVar6 & 0xff][uVar7 & 0xff].data[uVar5 & 0xff].unbound != false) &&
+             (kVar3 = CL_KeyBindings::GetKey(keyBindings,inputContext,action,bVar2),
+             kVar3 == K_INHERIT)) {
+            CL_KeyBindings_SetAnyUnusedKey(keyBindings,inputContext,action,PRIMARY);
           }
-          kVar3 = CL_KeyBindings::GetKey(this,IVar7,BVar9,(CL_KeyBindSlot)uVar6);
+          kVar3 = CL_KeyBindings::GetKey(keyBindings,inputContext,action,(CL_KeyBindSlot)uVar5);
           if ((kVar3 != K_INHERIT) &&
-             (kVar3 = CL_KeyBindings::GetKey(this,IVar7,BVar9,bVar2), kVar3 == K_INHERIT)) {
-            if (LOCAL_CLIENT_1 < param_1) {
+             (kVar3 = CL_KeyBindings::GetKey(keyBindings,inputContext,action,bVar2),
+             kVar3 == K_INHERIT)) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0xb58,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -4870,23 +4900,24 @@ void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            kVar3 = CL_Keys_GetBoundKey_Internal(this,IVar7,BVar9,bVar2,true);
-            CL_Keys_BindKey(param_1,IVar7,BVar9,bVar2,kVar3,(CL_KeyBind (*) [15])0x0);
+            kVar3 = CL_Keys_GetBoundKey_Internal(keyBindings,inputContext,action,bVar2,true);
+            CL_Keys_BindKey(localClientNum,inputContext,action,bVar2,kVar3,(CL_KeyBind (*) [15])0x0)
+            ;
           }
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while ((int)uVar5 < 2);
-        uVar5 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar5;
-      } while ((int)uVar5 < 0xff);
-      uVar5 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar5;
-    } while ((int)uVar5 < 0xf);
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+        } while ((int)uVar4 < 2);
+        uVar4 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar4;
+      } while ((int)uVar4 < 0xff);
+      uVar4 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar4;
+    } while ((int)uVar4 < 0xf);
   }
-  s_activeInputContext[uVar12] = COUNT;
-  s_dirtyKeyBindingsUI[uVar12] = true;
-  if (uVar12 < 2) {
-    s_dirtyKeyBindingsFile[uVar12] = false;
+  s_activeInputContext[uVar9] = COUNT;
+  s_dirtyKeyBindingsUI[uVar9] = true;
+  if (uVar9 < 2) {
+    s_dirtyKeyBindingsFile[uVar9] = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4902,57 +4933,57 @@ void __cdecl CL_Keys_LoadBindings(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_Keys_UnbindGamepadButtons(LocalClientNum_t param_1)
+void __cdecl CL_Keys_UnbindGamepadButtons(LocalClientNum_t localClientNum)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  CL_KeyBindSlot CVar3;
-  undefined8 *puVar4;
+  char *str;
+  bool bVar1;
+  CL_KeyBindSlot CVar2;
+  undefined8 *puVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  longlong lVar7;
+  longlong lVar6;
   CL_KeyBind local_res10 [4];
   
-  iVar6 = 1;
-  lVar7 = 0x10;
+  iVar5 = 1;
+  lVar6 = 0x10;
   do {
-    bVar2 = KeyCodes_IsGamepadKey((keyNum_t)iVar6);
-    iVar5 = 0;
-    if (bVar2) {
+    bVar1 = KeyCodes_IsGamepadKey((keyNum_t)iVar5);
+    iVar4 = 0;
+    if (bVar1) {
       do {
-        if (iVar6 - 1U < 0xdd) {
-          if (LOCAL_CLIENT_1 < param_1) {
+        if (iVar5 - 1U < 0xdd) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_keys.cpp",0x507,
                                ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          puVar4 = (undefined8 *)
-                   ((longlong)&g_playerKeys[(int)param_1].keys[0].bindingCheat + lVar7);
-          pcVar1 = (char *)*puVar4;
-          if (pcVar1 != (char *)0x0) {
-            SL_AllocString_Free(pcVar1);
-            *puVar4 = 0;
+          puVar3 = (undefined8 *)
+                   ((longlong)&g_playerKeys[(int)localClientNum].keys[0].bindingCheat + lVar6);
+          str = (char *)*puVar3;
+          if (str != (char *)0x0) {
+            SL_AllocString_Free(str);
+            *puVar3 = 0;
           }
           local_res10[0].action = BIND_VOID;
           local_res10[0].slot = COUNT;
-          CVar3 = CL_KeyBindings::SetAction
-                            (s_keyBindings + (int)param_1,(InputContext)iVar5,(keyNum_t)iVar6,
-                             BIND_VOID,local_res10);
-          s_activeInputContext[(int)param_1] = COUNT;
-          if (CVar3 != COUNT) {
-            s_dirtyKeyBindingsUI[(int)param_1] = true;
-            s_dirtyKeyBindingsFile[(int)param_1] = true;
+          CVar2 = CL_KeyBindings::SetAction
+                            (s_keyBindings + (int)localClientNum,(InputContext)iVar4,(keyNum_t)iVar5
+                             ,BIND_VOID,local_res10);
+          s_activeInputContext[(int)localClientNum] = COUNT;
+          if (CVar2 != COUNT) {
+            s_dirtyKeyBindingsUI[(int)localClientNum] = true;
+            s_dirtyKeyBindingsFile[(int)localClientNum] = true;
           }
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 0xf);
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < 0xf);
     }
-    iVar6 = iVar6 + 1;
-    lVar7 = lVar7 + 0x10;
-  } while (iVar6 < 0xde);
+    iVar5 = iVar5 + 1;
+    lVar6 = lVar6 + 0x10;
+  } while (iVar5 < 0xde);
   return;
 }
 
@@ -4962,10 +4993,10 @@ void __cdecl CL_Keys_UnbindGamepadButtons(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-InputContext __cdecl CL_Keys_GetActiveInputContext(LocalClientNum_t param_1)
+InputContext __cdecl CL_Keys_GetActiveInputContext(LocalClientNum_t localClientNum)
 
 {
-  return s_activeInputContext[(int)param_1];
+  return s_activeInputContext[(int)localClientNum];
 }
 
 

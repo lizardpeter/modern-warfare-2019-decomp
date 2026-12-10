@@ -20,159 +20,159 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Removing unreachable block (ram,0x000140382d28) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysics::SaveToMemFile(BgVehiclePhysics *this,MemoryFile *param_1)
+void __thiscall BgVehiclePhysics::SaveToMemFile(BgVehiclePhysics *this,MemoryFile *memFile)
 
 {
   uint uVar1;
   VehiclePhysicsComponentId *pVVar2;
   float *pfVar3;
-  vec3_t *pvVar4;
+  vec3_t *p;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  uchar *puVar7;
-  ValuePolicy *pVVar8;
+  uchar *puVar6;
+  ValuePolicy *pVVar7;
   float local_res8 [2];
   
   local_res8[0] = 0.0;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_inUse;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_netcodeType;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_vehicleId;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_worldId;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0]._0_1_ = this->m_vehicleType;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_vehicleGameProfile);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)this->m_vehicleAnimProfile;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_vehicleDefIndex;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_entityNumber;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)this->m_simulationFrame;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,this->m_minTimeDynamic);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,this->m_minTimeDynamic);
   local_res8[0] = (float)this->m_driverEntNum;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_driverEnterLs);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_driverEnterLs);
   local_res8[0]._0_1_ = this->m_playerControlled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_inputControlsEnabled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_forcedKeyframe;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_physicsInitialized);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)this->m_collisionZone;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_linkedPlayers).weightFactor);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_linkedPlayers).weightFactor);
   local_res8[0] = (float)(this->m_linkedPlayers).playerCount;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)(this->m_linkedPlayers).frameCadence;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,(this->m_linkedPlayers).enabled);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
+  lVar4 = 2;
+  puVar6 = (this->m_linkedPlayers).playerSeats;
   lVar5 = 2;
-  puVar7 = (this->m_linkedPlayers).playerSeats;
-  lVar6 = 2;
   pfVar3 = (this->m_linkedPlayers).massFactors;
-  pvVar4 = (this->m_linkedPlayers).playerPositionsWs;
+  p = (this->m_linkedPlayers).playerPositionsWs;
   do {
-    MemFile_WriteData(param_1,0xc,pvVar4);
+    MemFile_WriteData(memFile,0xc,p);
     local_res8[0] = pfVar3[-2];
-    MemFile_WriteData(param_1,4,local_res8);
-    MemFile_WriteFloat(param_1,*pfVar3);
-    local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,*puVar7);
-    MemFile_WriteData(param_1,1,local_res8);
-    pvVar4 = pvVar4 + 1;
+    MemFile_WriteData(memFile,4,local_res8);
+    MemFile_WriteFloat(memFile,*pfVar3);
+    local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,*puVar6);
+    MemFile_WriteData(memFile,1,local_res8);
+    p = p + 1;
     pfVar3 = pfVar3 + 1;
-    puVar7 = puVar7 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    puVar6 = puVar6 + 1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   local_res8[0] = (float)(this->m_deferActionMgr).actionBits[0];
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&(this->m_deferActionMgr).m_deferredAngularImpWs);
-  MemFile_WriteData(param_1,0xc,&(this->m_deferActionMgr).m_deferredAngularPointWs);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&(this->m_deferActionMgr).m_deferredAngularImpWs);
+  MemFile_WriteData(memFile,0xc,&(this->m_deferActionMgr).m_deferredAngularPointWs);
   pVVar2 = this->m_components;
   do {
     local_res8[0] = (float)pVVar2->id;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     pVVar2 = pVVar2 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   local_res8[0] = (float)(this->m_controls).playerEnabledBits[0];
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)(this->m_controls).externalEnabledBits[0];
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_controls).policyWeight);
-  pVVar8 = (this->m_controls).valuePolicy;
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_controls).policyWeight);
+  pVVar7 = (this->m_controls).valuePolicy;
   pfVar3 = (this->m_controls).externalValues;
-  lVar5 = 8;
+  lVar4 = 8;
   do {
-    MemFile_WriteFloat(param_1,pfVar3[-8]);
-    MemFile_WriteFloat(param_1,*pfVar3);
-    local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,*pVVar8);
-    MemFile_WriteData(param_1,1,local_res8);
+    MemFile_WriteFloat(memFile,pfVar3[-8]);
+    MemFile_WriteFloat(memFile,*pfVar3);
+    local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,*pVVar7);
+    MemFile_WriteData(memFile,1,local_res8);
     pfVar3 = pfVar3 + 1;
-    pVVar8 = pVVar8 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  MemFile_WriteData(param_1,0xc,&this->m_playerViewAngles);
-  MemFile_WriteData(param_1,0xc,&this->m_history);
-  MemFile_WriteData(param_1,0xc,&(this->m_history).m_lastAngles);
-  MemFile_WriteData(param_1,0xc,&(this->m_history).m_lastLinearVel);
-  MemFile_WriteData(param_1,0xc,&(this->m_history).m_lastAngularVel);
-  MemFile_WriteData(param_1,0xc,&(this->m_history).m_linearAccel);
-  MemFile_WriteData(param_1,0xc,&(this->m_history).m_angularAccel);
-  MemFile_WriteFloat(param_1,this->m_timeToAcceptInputOnStart);
+    pVVar7 = pVVar7 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  MemFile_WriteData(memFile,0xc,&this->m_playerViewAngles);
+  MemFile_WriteData(memFile,0xc,&this->m_history);
+  MemFile_WriteData(memFile,0xc,&(this->m_history).m_lastAngles);
+  MemFile_WriteData(memFile,0xc,&(this->m_history).m_lastLinearVel);
+  MemFile_WriteData(memFile,0xc,&(this->m_history).m_lastAngularVel);
+  MemFile_WriteData(memFile,0xc,&(this->m_history).m_linearAccel);
+  MemFile_WriteData(memFile,0xc,&(this->m_history).m_angularAccel);
+  MemFile_WriteFloat(memFile,this->m_timeToAcceptInputOnStart);
   uVar1 = 0;
   do {
-    MemFile_WriteData(param_1,0xc,
+    MemFile_WriteData(memFile,0xc,
                       (void *)((longlong)(&this->m_controls + 1) + (longlong)(int)uVar1 * 0xc + 0x58
                               ));
     uVar1 = uVar1 + 1;
   } while (uVar1 < 4);
-  MemFile_WriteData(param_1,0xc,&this->m_linearVelocityWs);
-  MemFile_WriteData(param_1,0xc,&this->m_angularVelocityWs);
-  MemFile_WriteData(param_1,0xc,&this->m_surfaceVelocity);
-  MemFile_WriteData(param_1,0x10,&this->m_massFactorOnContact);
-  MemFile_WriteData(param_1,0xc,&this->m_manualIntegratedPos);
-  MemFile_WriteData(param_1,0x10,&this->m_manualIntegratedOrientation);
-  MemFile_WriteData(param_1,8,&this->m_topSpeedForward);
-  MemFile_WriteData(param_1,0xc,&this->m_topAngularSpeedLs);
+  MemFile_WriteData(memFile,0xc,&this->m_linearVelocityWs);
+  MemFile_WriteData(memFile,0xc,&this->m_angularVelocityWs);
+  MemFile_WriteData(memFile,0xc,&this->m_surfaceVelocity);
+  MemFile_WriteData(memFile,0x10,&this->m_massFactorOnContact);
+  MemFile_WriteData(memFile,0xc,&this->m_manualIntegratedPos);
+  MemFile_WriteData(memFile,0x10,&this->m_manualIntegratedOrientation);
+  MemFile_WriteData(memFile,8,&this->m_topSpeedForward);
+  MemFile_WriteData(memFile,0xc,&this->m_topAngularSpeedLs);
   uVar1 = 0;
   do {
-    MemFile_WriteData(param_1,0xc,
+    MemFile_WriteData(memFile,0xc,
                       (void *)((longlong)&this->m_invInertiaWs + (longlong)(int)uVar1 * 0xc));
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
-  MemFile_WriteData(param_1,0xc,&this->m_centerOfMassWs);
-  MemFile_WriteData(param_1,0xc,&this->m_centerOfMassOffsetOriginalLs);
-  MemFile_WriteData(param_1,0xc,&this->m_centerOfMassOffsetLs);
-  MemFile_WriteData(param_1,0x10,&this->m_invInertiaLs);
-  MemFile_WriteFloat(param_1,this->m_mass);
+  MemFile_WriteData(memFile,0xc,&this->m_centerOfMassWs);
+  MemFile_WriteData(memFile,0xc,&this->m_centerOfMassOffsetOriginalLs);
+  MemFile_WriteData(memFile,0xc,&this->m_centerOfMassOffsetLs);
+  MemFile_WriteData(memFile,0x10,&this->m_invInertiaLs);
+  MemFile_WriteFloat(memFile,this->m_mass);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_pmoveObject);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_pmoveTargetPosition);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_pmoveTargetPosition);
   local_res8[0] = (float)this->m_pmoveLastCmdTime;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_pmoveLastCmdPos);
-  MemFile_WriteData(param_1,0xc,&this->m_clientAuthOrg);
-  MemFile_WriteData(param_1,0xc,&this->m_clientAuthAngles);
-  MemFile_WriteFloat(param_1,this->m_clientDistanceXYFromPsAvg);
-  MemFile_WriteFloat(param_1,this->m_clientDistanceZFromPsAvg);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_pmoveLastCmdPos);
+  MemFile_WriteData(memFile,0xc,&this->m_clientAuthOrg);
+  MemFile_WriteData(memFile,0xc,&this->m_clientAuthAngles);
+  MemFile_WriteFloat(memFile,this->m_clientDistanceXYFromPsAvg);
+  MemFile_WriteFloat(memFile,this->m_clientDistanceZFromPsAvg);
   local_res8[0]._0_1_ = this->m_clientGeoLoaded;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_clientGeoTimeToCheck);
-  MemFile_WriteFloat(param_1,this->m_timeSinceLastCollision);
-  MemFile_WriteFloat(param_1,this->m_timeSinceLastCollisionBody);
-  MemFile_WriteData(param_1,0xc,&this->m_lastCollisionBodyPosLs);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_clientGeoTimeToCheck);
+  MemFile_WriteFloat(memFile,this->m_timeSinceLastCollision);
+  MemFile_WriteFloat(memFile,this->m_timeSinceLastCollisionBody);
+  MemFile_WriteData(memFile,0xc,&this->m_lastCollisionBodyPosLs);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_callbackScript);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -182,31 +182,32 @@ void __thiscall BgVehiclePhysics::SaveToMemFile(BgVehiclePhysics *this,MemoryFil
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 uint __thiscall
-BgVehiclePhysics::LoadFromMemFileHeader(BgVehiclePhysics *this,MemoryFile *param_1,uint param_2)
+BgVehiclePhysics::LoadFromMemFileHeader
+          (BgVehiclePhysics *this,MemoryFile *memFile,uint savedVersion)
 
 {
   VehiclePhysicsNetcodeType local_res18 [4];
   
-  if (3 < param_2) {
+  if (3 < savedVersion) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_serialize.cpp"
                        ,0xbb,ASSERT_TYPE_ASSERT,"( savedVersion <= 3 )",
                        "Version mismatch. Current code supports version %d. Tried to load version %d"
                       );
   }
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_inUse = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_netcodeType = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_vehicleId = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_worldId = local_res18[0];
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_vehicleType = (undefined1)local_res18[0];
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_vehicleGameProfile = (undefined1)local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_vehicleAnimProfile = local_res18[0];
   return 0x1c;
 }
@@ -219,7 +220,7 @@ BgVehiclePhysics::LoadFromMemFileHeader(BgVehiclePhysics *this,MemoryFile *param
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysics::LoadFromMemFile(BgVehiclePhysics *this,MemoryFile *param_1,uint param_2)
+BgVehiclePhysics::LoadFromMemFile(BgVehiclePhysics *this,MemoryFile *memFile,uint savedVersion)
 
 {
   VehiclePhysicsComponentId *pVVar1;
@@ -236,40 +237,40 @@ BgVehiclePhysics::LoadFromMemFile(BgVehiclePhysics *this,MemoryFile *param_1,uin
   VehiclePhysicsComponentId local_res18 [2];
   int local_res20 [2];
   
-  local_res18[0].id = param_2;
-  MemFile_ReadData(param_1,4,local_res8);
+  local_res18[0].id = savedVersion;
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_vehicleDefIndex = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_entityNumber = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_simulationFrame = local_res8[0];
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_minTimeDynamic = fVar10;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_driverEntNum = local_res8[0];
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_driverEnterLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_driverEnterLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_driverEnterLs).v[2] = fVar10;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_playerControlled = (bool)(uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_inputControlsEnabled = (bool)(uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_forcedKeyframe = (bool)(uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_physicsInitialized = (bool)(uchar)local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_collisionZone = local_res8[0];
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_linkedPlayers).weightFactor = fVar10;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   (this->m_linkedPlayers).playerCount = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   (this->m_linkedPlayers).frameCadence = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   puVar9 = (this->m_linkedPlayers).playerSeats;
   lVar3 = 2;
   (this->m_linkedPlayers).enabled = (bool)(uchar)local_res8[0];
@@ -277,257 +278,257 @@ BgVehiclePhysics::LoadFromMemFile(BgVehiclePhysics *this,MemoryFile *param_1,uin
   lVar4 = 2;
   pfVar2 = (this->m_linkedPlayers).playerPositionsWs[0].v + 2;
   do {
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     pfVar2[-2] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     pfVar2[-1] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *pfVar2 = fVar10;
-    MemFile_ReadData(param_1,4,local_res20);
+    MemFile_ReadData(memFile,4,local_res20);
     pfVar6[-2] = (float)local_res20[0];
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *pfVar6 = fVar10;
-    MemFile_ReadData(param_1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     pfVar2 = pfVar2 + 3;
     *puVar9 = (uchar)local_res8[0];
     puVar9 = puVar9 + 1;
     pfVar6 = pfVar6 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   (this->m_deferActionMgr).actionBits[0] = local_res8[0];
   if (1 < local_res18[0].id) {
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularImpWs.v[0] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularImpWs.v[1] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularImpWs.v[2] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularPointWs.v[0] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularPointWs.v[1] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     (this->m_deferActionMgr).m_deferredAngularPointWs.v[2] = fVar10;
   }
   pVVar1 = this->m_components;
   do {
-    MemFile_ReadData(param_1,4,local_res18);
+    MemFile_ReadData(memFile,4,local_res18);
     pVVar1->id = local_res18[0].id;
     pVVar1 = pVVar1 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   (this->m_controls).playerEnabledBits[0] = local_res18[0].id;
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   (this->m_controls).externalEnabledBits[0] = local_res18[0].id;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_controls).policyWeight = fVar10;
   pVVar7 = (this->m_controls).valuePolicy;
   pfVar2 = (this->m_controls).externalValues;
   lVar3 = 8;
   do {
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     pfVar2[-8] = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *pfVar2 = fVar10;
-    MemFile_ReadData(param_1,1,local_res18);
+    MemFile_ReadData(memFile,1,local_res18);
     pfVar2 = pfVar2 + 1;
     *pVVar7 = (ValuePolicy)local_res18[0].id;
     pVVar7 = pVVar7 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_playerViewAngles).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_playerViewAngles).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_playerViewAngles).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastPosition.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastPosition.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastPosition.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngles.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngles.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngles.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastLinearVel.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastLinearVel.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastLinearVel.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngularVel.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngularVel.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_lastAngularVel.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_linearAccel.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_linearAccel.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_linearAccel.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_angularAccel.v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_angularAccel.v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_history).m_angularAccel.v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   uVar5 = 0;
   uVar8 = 0;
   this->m_timeToAcceptInputOnStart = fVar10;
   do {
     lVar3 = (longlong)(int)uVar8;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *(float *)((longlong)(&this->m_controls + 1) + lVar3 * 0xc + 0x58) = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *(float *)((longlong)(&this->m_controls + 1) + lVar3 * 0xc + 0x5c) = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     uVar8 = uVar8 + 1;
     *(float *)((longlong)(&this->m_controls + 2) + lVar3 * 0xc) = fVar10;
   } while (uVar8 < 4);
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_linearVelocityWs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_linearVelocityWs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_linearVelocityWs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_angularVelocityWs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_angularVelocityWs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_angularVelocityWs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_surfaceVelocity).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_surfaceVelocity).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_surfaceVelocity).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_massFactorOnContact).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_massFactorOnContact).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_massFactorOnContact).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_massFactorOnContact).v[3] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedPos).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedPos).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedPos).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedOrientation).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedOrientation).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedOrientation).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_manualIntegratedOrientation).v[3] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_topSpeedForward).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_topSpeedForward).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_topAngularSpeedLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_topAngularSpeedLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_topAngularSpeedLs).v[2] = fVar10;
   do {
     lVar3 = (longlong)(int)uVar5;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *(float *)((longlong)&this->m_invInertiaWs + lVar3 * 0xc) = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     *(float *)((longlong)&this->m_invInertiaWs + lVar3 * 0xc + 4) = fVar10;
-    fVar10 = MemFile_ReadFloat(param_1);
+    fVar10 = MemFile_ReadFloat(memFile);
     uVar5 = uVar5 + 1;
     *(float *)((longlong)&this->m_invInertiaWs + lVar3 * 0xc + 8) = fVar10;
   } while (uVar5 < 3);
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassWs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassWs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassWs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetOriginalLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetOriginalLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetOriginalLs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_centerOfMassOffsetLs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_invInertiaLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_invInertiaLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_invInertiaLs).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_invInertiaLs).v[3] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_mass = fVar10;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_pmoveObject = (bool)(ValuePolicy)local_res18[0].id;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveTargetPosition).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveTargetPosition).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveTargetPosition).v[2] = fVar10;
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_pmoveLastCmdTime = local_res18[0].id;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveLastCmdPos).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveLastCmdPos).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_pmoveLastCmdPos).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthOrg).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthOrg).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthOrg).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthAngles).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthAngles).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_clientAuthAngles).v[2] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_clientDistanceXYFromPsAvg = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_clientDistanceZFromPsAvg = fVar10;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_clientGeoLoaded = (bool)(ValuePolicy)local_res18[0].id;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_clientGeoTimeToCheck = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_timeSinceLastCollision = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   this->m_timeSinceLastCollisionBody = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_lastCollisionBodyPosLs).v[0] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_lastCollisionBodyPosLs).v[1] = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
+  fVar10 = MemFile_ReadFloat(memFile);
   (this->m_lastCollisionBodyPosLs).v[2] = fVar10;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_callbackScript = (bool)(ValuePolicy)local_res18[0].id;
   this->m_lastColliderBodyId = 0xffffff;
   return;
@@ -539,99 +540,99 @@ BgVehiclePhysics::LoadFromMemFile(BgVehiclePhysics *this,MemoryFile *param_1,uin
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysics::FixUpLoad(BgVehiclePhysics *this,SaveGame *param_1,BGVehicles *param_2)
+BgVehiclePhysics::FixUpLoad(BgVehiclePhysics *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
-  this->m_vehicleSystem = param_2;
+  this->m_vehicleSystem = vehicleSystem;
   return;
 }
 
 
 // 140381FF0  MemFile_ReadWheel  (bgame/bg_vehicle_physics_serialize.cpp:345)
 
-void __cdecl MemFile_ReadWheel(uint param_1,MemoryFile *param_2,Wheel *param_3)
+void __cdecl MemFile_ReadWheel(uint savedVersion,MemoryFile *memFile,Wheel *wheel)
 
 {
   float fVar1;
   uint local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirLs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirLs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirLs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_hardPointWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_hardPointWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_hardPointWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_centerLs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_centerLs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_centerLs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactPointWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactPointWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactPointWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactNormalWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactNormalWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_contactNormalWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_suspDirWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_linearForceWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_linearForceWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_linearForceWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_lateralImpulseWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_lateralImpulseWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  (param_3->m_lateralImpulseWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_suspDeformRatio = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_suspRawFraction = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_suspForce = fVar1;
-  MemFile_ReadData(param_2,4,local_res8);
-  param_3->m_boneIndex = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_torqueRatio = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_steerRatio = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_spinAngle = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_spinSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_skid = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_blocked = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  param_3->m_timeInAir = fVar1;
-  MemFile_ReadData(param_2,4,local_res8);
-  param_3->m_surfFlags = local_res8[0];
-  if (2 < param_1) {
-    MemFile_ReadData(param_2,1,local_res8);
-    param_3->m_state = (uchar)local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirLs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirLs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirLs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_hardPointWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_hardPointWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_hardPointWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_centerLs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_centerLs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_centerLs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactPointWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactPointWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactPointWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactNormalWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactNormalWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_contactNormalWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_suspDirWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_linearForceWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_linearForceWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_linearForceWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_lateralImpulseWs).v[0] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_lateralImpulseWs).v[1] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  (wheel->m_lateralImpulseWs).v[2] = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_suspDeformRatio = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_suspRawFraction = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_suspForce = fVar1;
+  MemFile_ReadData(memFile,4,local_res8);
+  wheel->m_boneIndex = local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_torqueRatio = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_steerRatio = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_spinAngle = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_spinSpeed = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_skid = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_blocked = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  wheel->m_timeInAir = fVar1;
+  MemFile_ReadData(memFile,4,local_res8);
+  wheel->m_surfFlags = local_res8[0];
+  if (2 < savedVersion) {
+    MemFile_ReadData(memFile,1,local_res8);
+    wheel->m_state = (uchar)local_res8[0];
   }
-  param_3->m_contactBodyId = 0xffffff;
+  wheel->m_contactBodyId = 0xffffff;
   return;
 }
 
@@ -641,139 +642,139 @@ void __cdecl MemFile_ReadWheel(uint param_1,MemoryFile *param_2,Wheel *param_3)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsGround::SaveToMemFile(BgVehiclePhysicsGround *this,MemoryFile *param_1)
+BgVehiclePhysicsGround::SaveToMemFile(BgVehiclePhysicsGround *this,MemoryFile *memFile)
 
 {
-  vec3_t *pvVar1;
-  longlong lVar2;
+  vec3_t *p;
+  longlong lVar1;
   uint local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
-  pvVar1 = &this->m_wheels[0].m_centerLs;
-  lVar2 = 0xc;
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
+  p = &this->m_wheels[0].m_centerLs;
+  lVar1 = 0xc;
   do {
-    MemFile_WriteData(param_1,0xc,(Wheel *)(pvVar1 + -2));
-    MemFile_WriteData(param_1,0xc,pvVar1 + -1);
-    MemFile_WriteData(param_1,0xc,pvVar1);
-    MemFile_WriteData(param_1,0xc,pvVar1 + 1);
-    MemFile_WriteData(param_1,0xc,pvVar1 + 2);
-    MemFile_WriteData(param_1,0xc,pvVar1 + 3);
-    MemFile_WriteData(param_1,0xc,pvVar1 + 4);
-    MemFile_WriteData(param_1,0xc,pvVar1 + 5);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x4c));
-    MemFile_WriteFloat(param_1,pvVar1[6].v[0]);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x50));
-    local_res8[0] = (uint)pvVar1[7].v[0];
-    MemFile_WriteData(param_1,4,local_res8);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x58));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x5c));
-    MemFile_WriteFloat(param_1,pvVar1[8].v[0]);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 100));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x68));
-    MemFile_WriteFloat(param_1,pvVar1[9].v[0]);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x70));
-    local_res8[0] = *(uint *)((longlong)pvVar1 + 0x74);
-    MemFile_WriteData(param_1,4,local_res8);
-    local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(uchar *)((longlong)pvVar1 + 0x7c));
-    MemFile_WriteData(param_1,1,local_res8);
-    pvVar1 = (vec3_t *)((longlong)pvVar1 + 0x98);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(param_1,0xc,&this->m_wheelCommon);
-  MemFile_WriteFloat(param_1,(this->m_wheelCommon).m_suspStiffness);
-  MemFile_WriteFloat(param_1,(this->m_wheelCommon).m_suspDamping);
-  MemFile_WriteFloat(param_1,(this->m_wheelCommon).m_suspNoiseAmp);
-  MemFile_WriteFloat(param_1,(this->m_wheelCommon).m_radius);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).lastSteering);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).lastSteering);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).steeringTime);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).steeringTimeAdaptive);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).gasTime);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).handbrakingTime);
-  MemFile_WriteFloat(param_1,(this->m_controlEx).handbrakingFullTime);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_time);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_rpmSpeed);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_rpm);
+    MemFile_WriteData(memFile,0xc,(Wheel *)(p + -2));
+    MemFile_WriteData(memFile,0xc,p + -1);
+    MemFile_WriteData(memFile,0xc,p);
+    MemFile_WriteData(memFile,0xc,p + 1);
+    MemFile_WriteData(memFile,0xc,p + 2);
+    MemFile_WriteData(memFile,0xc,p + 3);
+    MemFile_WriteData(memFile,0xc,p + 4);
+    MemFile_WriteData(memFile,0xc,p + 5);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x4c));
+    MemFile_WriteFloat(memFile,p[6].v[0]);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x50));
+    local_res8[0] = (uint)p[7].v[0];
+    MemFile_WriteData(memFile,4,local_res8);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x58));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x5c));
+    MemFile_WriteFloat(memFile,p[8].v[0]);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 100));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x68));
+    MemFile_WriteFloat(memFile,p[9].v[0]);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x70));
+    local_res8[0] = *(uint *)((longlong)p + 0x74);
+    MemFile_WriteData(memFile,4,local_res8);
+    local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(uchar *)((longlong)p + 0x7c));
+    MemFile_WriteData(memFile,1,local_res8);
+    p = (vec3_t *)((longlong)p + 0x98);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(memFile,0xc,&this->m_wheelCommon);
+  MemFile_WriteFloat(memFile,(this->m_wheelCommon).m_suspStiffness);
+  MemFile_WriteFloat(memFile,(this->m_wheelCommon).m_suspDamping);
+  MemFile_WriteFloat(memFile,(this->m_wheelCommon).m_suspNoiseAmp);
+  MemFile_WriteFloat(memFile,(this->m_wheelCommon).m_radius);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).lastSteering);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).lastSteering);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).steeringTime);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).steeringTimeAdaptive);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).gasTime);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).handbrakingTime);
+  MemFile_WriteFloat(memFile,(this->m_controlEx).handbrakingFullTime);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_time);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_rpmSpeed);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_rpm);
   local_res8[0] = (this->m_revSound).m_gear;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_throttle);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_brake);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_mph);
-  MemFile_WriteData(param_1,0xc,&this->m_chassisNoise);
-  MemFile_WriteFloat(param_1,(this->m_chassisNoise).m_speedAtMaxNoise);
-  MemFile_WriteFloat(param_1,(this->m_chassisNoise).m_yawSpeedAtMaxNoise);
-  MemFile_WriteFloat(param_1,(this->m_chassisNoise).m_minDisp);
-  MemFile_WriteFloat(param_1,(this->m_chassisNoise).m_maxDisp);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_throttle);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_brake);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_mph);
+  MemFile_WriteData(memFile,0xc,&this->m_chassisNoise);
+  MemFile_WriteFloat(memFile,(this->m_chassisNoise).m_speedAtMaxNoise);
+  MemFile_WriteFloat(memFile,(this->m_chassisNoise).m_yawSpeedAtMaxNoise);
+  MemFile_WriteFloat(memFile,(this->m_chassisNoise).m_minDisp);
+  MemFile_WriteFloat(memFile,(this->m_chassisNoise).m_maxDisp);
   local_res8[0]._0_1_ = (this->m_chassisNoise).m_basedOnTime;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = (this->m_chassisNoise).m_reduceWhenNotControlled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = (this->m_chassisNoise).m_enabled;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_extraGravityFactor);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.baseFriction);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.tgtFricRecover);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.unused);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.amountLost);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.skidBaseFactor);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.speedToBlock);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.handbrakeFric);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.tgtFriction);
-  MemFile_WriteFloat(param_1,(this->m_friction).car.timeToRecover);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_force);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_yawMaxAngle);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_factor);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_maxYawSpeed);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_offsetPoint);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_offsetPointUp);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_returnSpeed);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_changeDirSpeed);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_handbrakeFactor);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_steerSpeed);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_steerSpeedIncrease);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_yawInterpolated);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_yawVisual);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_yaw);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_extraGravityFactor);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.baseFriction);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.tgtFricRecover);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.unused);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.amountLost);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.skidBaseFactor);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.speedToBlock);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.handbrakeFric);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.tgtFriction);
+  MemFile_WriteFloat(memFile,(this->m_friction).car.timeToRecover);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_force);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_yawMaxAngle);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_factor);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_maxYawSpeed);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_offsetPoint);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_offsetPointUp);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_returnSpeed);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_changeDirSpeed);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_handbrakeFactor);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_steerSpeed);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_steerSpeedIncrease);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_yawInterpolated);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_yawVisual);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_yaw);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,(this->m_steering).m_ignoreTime);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_yawLast);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_clutchTime);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_minTimeInGear);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_accelForce);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_gearPeriod);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_offsetPoint);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_reductionOnHB);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_lastNormalSpeed);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_clutching);
-  MemFile_WriteFloat(param_1,(this->m_rumble).m_scaleWithSpeed);
-  MemFile_WriteFloat(param_1,(this->m_rumble).m_intensity);
-  MemFile_WriteFloat(param_1,(this->m_rumble).m_duration);
-  MemFile_WriteFloat(param_1,(this->m_rumble).m_t);
-  MemFile_WriteData(param_1,0xc,&this->m_ragdollImpactVec);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_yawLast);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_clutchTime);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_minTimeInGear);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_accelForce);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_gearPeriod);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_offsetPoint);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_reductionOnHB);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_lastNormalSpeed);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_clutching);
+  MemFile_WriteFloat(memFile,(this->m_rumble).m_scaleWithSpeed);
+  MemFile_WriteFloat(memFile,(this->m_rumble).m_intensity);
+  MemFile_WriteFloat(memFile,(this->m_rumble).m_duration);
+  MemFile_WriteFloat(memFile,(this->m_rumble).m_t);
+  MemFile_WriteData(memFile,0xc,&this->m_ragdollImpactVec);
   local_res8[0] = this->m_ragdollImpactHitloc;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_wheelCount;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_wheelInContactCount;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,this->m_speedSqEMA);
-  MemFile_WriteFloat(param_1,this->m_rotSpeedSqEMA);
-  MemFile_WriteFloat(param_1,this->m_frontalSuspension);
-  MemFile_WriteFloat(param_1,this->m_avgSpinSpeed);
-  MemFile_WriteFloat(param_1,this->m_avgSkidRatio);
-  MemFile_WriteFloat(param_1,this->m_avgBlockRatio);
-  MemFile_WriteFloat(param_1,this->m_timeInAir);
-  MemFile_WriteFloat(param_1,this->m_timeInAirBeforeLanding);
-  MemFile_WriteFloat(param_1,this->m_timeToHitPlayer);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,this->m_speedSqEMA);
+  MemFile_WriteFloat(memFile,this->m_rotSpeedSqEMA);
+  MemFile_WriteFloat(memFile,this->m_frontalSuspension);
+  MemFile_WriteFloat(memFile,this->m_avgSpinSpeed);
+  MemFile_WriteFloat(memFile,this->m_avgSkidRatio);
+  MemFile_WriteFloat(memFile,this->m_avgBlockRatio);
+  MemFile_WriteFloat(memFile,this->m_timeInAir);
+  MemFile_WriteFloat(memFile,this->m_timeInAirBeforeLanding);
+  MemFile_WriteFloat(memFile,this->m_timeToHitPlayer);
   local_res8[0]._0_1_ = this->m_autoHandbrake;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_timeSinceLastFire);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_timeSinceLastFire);
   local_res8[0]._0_1_ = this->m_axleBodiesAllowed;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_flatTire);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = this->m_deferredBlowUpTireIndex;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 
@@ -784,210 +785,210 @@ BgVehiclePhysicsGround::SaveToMemFile(BgVehiclePhysicsGround *this,MemoryFile *p
 
 void __thiscall
 BgVehiclePhysicsGround::LoadFromMemFile
-          (BgVehiclePhysicsGround *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsGround *this,MemoryFile *memFile,uint savedVersion)
 
 {
-  Wheel *pWVar1;
-  longlong lVar2;
-  float fVar3;
+  Wheel *wheel;
+  longlong lVar1;
+  float fVar2;
   uint local_res18 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  pWVar1 = this->m_wheels;
-  lVar2 = 0xc;
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  wheel = this->m_wheels;
+  lVar1 = 0xc;
   do {
-    MemFile_ReadWheel(param_2,param_1,pWVar1);
-    pWVar1 = pWVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_hardPointOffCenterLs.v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_hardPointOffCenterLs.v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_hardPointOffCenterLs.v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_suspStiffness = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_suspDamping = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_suspNoiseAmp = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_wheelCommon).m_radius = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).lastSteering = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).lastSteering = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).steeringTime = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).steeringTimeAdaptive = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).gasTime = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).handbrakingTime = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_controlEx).handbrakingFullTime = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_time = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_rpmSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_rpm = fVar3;
-  MemFile_ReadData(param_1,4,local_res18);
+    MemFile_ReadWheel(savedVersion,memFile,wheel);
+    wheel = wheel + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_hardPointOffCenterLs.v[0] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_hardPointOffCenterLs.v[1] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_hardPointOffCenterLs.v[2] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_suspStiffness = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_suspDamping = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_suspNoiseAmp = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_wheelCommon).m_radius = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).lastSteering = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).lastSteering = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).steeringTime = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).steeringTimeAdaptive = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).gasTime = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).handbrakingTime = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_controlEx).handbrakingFullTime = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_time = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_rpmSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_rpm = fVar2;
+  MemFile_ReadData(memFile,4,local_res18);
   (this->m_revSound).m_gear = local_res18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_throttle = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_brake = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_revSound).m_mph = fVar3;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_throttle = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_brake = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_revSound).m_mph = fVar2;
   this->m_axleBodyIds[0] = 0xffffff;
   this->m_axleBodyIds[1] = 0xffffff;
   this->m_axleBodyIds[2] = 0xffffff;
   this->m_axleBodyIds[3] = 0xffffff;
   this->m_axleBodyIds[4] = 0xffffff;
   this->m_axleBodyIds[5] = 0xffffff;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_scale.v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_scale.v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_scale.v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_speedAtMaxNoise = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_yawSpeedAtMaxNoise = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_minDisp = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_chassisNoise).m_maxDisp = fVar3;
-  MemFile_ReadData(param_1,1,local_res18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_scale.v[0] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_scale.v[1] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_scale.v[2] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_speedAtMaxNoise = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_yawSpeedAtMaxNoise = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_minDisp = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_chassisNoise).m_maxDisp = fVar2;
+  MemFile_ReadData(memFile,1,local_res18);
   (this->m_chassisNoise).m_basedOnTime = local_res18[0]._0_1_;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   (this->m_chassisNoise).m_reduceWhenNotControlled = local_res18[0]._0_1_;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   (this->m_chassisNoise).m_enabled = local_res18[0]._0_1_;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_extraGravityFactor).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_extraGravityFactor).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_extraGravityFactor).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.baseFriction = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.tgtFricRecover = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.unused = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.amountLost = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.skidBaseFactor = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.speedToBlock = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.handbrakeFric = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.tgtFriction = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_friction).car.timeToRecover = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_force = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_yawMaxAngle = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_factor = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_maxYawSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_offsetPoint = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_offsetPointUp = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_returnSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_changeDirSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_handbrakeFactor = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_steerSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_steerSpeedIncrease = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_yawInterpolated = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_yawVisual = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_yaw = fVar3;
-  MemFile_ReadData(param_1,1,local_res18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_extraGravityFactor).v[0] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_extraGravityFactor).v[1] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_extraGravityFactor).v[2] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.baseFriction = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.tgtFricRecover = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.unused = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.amountLost = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.skidBaseFactor = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.speedToBlock = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.handbrakeFric = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.tgtFriction = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_friction).car.timeToRecover = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_force = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_yawMaxAngle = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_factor = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_maxYawSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_offsetPoint = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_offsetPointUp = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_returnSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_changeDirSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_handbrakeFactor = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_steerSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_steerSpeedIncrease = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_yawInterpolated = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_yawVisual = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_yaw = fVar2;
+  MemFile_ReadData(memFile,1,local_res18);
   (this->m_steering).m_ignoreTime = local_res18[0]._0_1_;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_steering).m_yawLast = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_clutchTime = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_minTimeInGear = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_accelForce = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_gearPeriod = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_offsetPoint = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_reductionOnHB = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_lastNormalSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_engine).m_clutching = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_rumble).m_scaleWithSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_rumble).m_intensity = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_rumble).m_duration = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_rumble).m_t = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_ragdollImpactVec).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_ragdollImpactVec).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  (this->m_ragdollImpactVec).v[2] = fVar3;
-  MemFile_ReadData(param_1,4,local_res18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_steering).m_yawLast = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_clutchTime = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_minTimeInGear = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_accelForce = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_gearPeriod = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_offsetPoint = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_reductionOnHB = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_lastNormalSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_engine).m_clutching = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_rumble).m_scaleWithSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_rumble).m_intensity = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_rumble).m_duration = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_rumble).m_t = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_ragdollImpactVec).v[0] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_ragdollImpactVec).v[1] = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  (this->m_ragdollImpactVec).v[2] = fVar2;
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_ragdollImpactHitloc = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_wheelCount = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   this->m_wheelInContactCount = local_res18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_speedSqEMA = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_rotSpeedSqEMA = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_frontalSuspension = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_avgSpinSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_avgSkidRatio = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_avgBlockRatio = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_timeInAir = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_timeInAirBeforeLanding = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_timeToHitPlayer = fVar3;
-  MemFile_ReadData(param_1,1,local_res18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_speedSqEMA = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_rotSpeedSqEMA = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_frontalSuspension = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_avgSpinSpeed = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_avgSkidRatio = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_avgBlockRatio = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_timeInAir = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_timeInAirBeforeLanding = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_timeToHitPlayer = fVar2;
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_autoHandbrake = local_res18[0]._0_1_;
-  fVar3 = MemFile_ReadFloat(param_1);
-  this->m_timeSinceLastFire = fVar3;
-  MemFile_ReadData(param_1,1,local_res18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  this->m_timeSinceLastFire = fVar2;
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_axleBodiesAllowed = local_res18[0]._0_1_;
-  MemFile_ReadData(param_1,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   this->m_flatTire = local_res18[0]._0_1_;
-  if (2 < param_2) {
-    MemFile_ReadData(param_1,4,local_res18);
+  if (2 < savedVersion) {
+    MemFile_ReadData(memFile,4,local_res18);
     this->m_deferredBlowUpTireIndex = local_res18[0];
   }
   return;
@@ -1014,21 +1015,21 @@ BgVehiclePhysicsGround::LoadFromMemFile
 
 void __thiscall
 BgVehiclePhysicsGround::FixUpLoad
-          (BgVehiclePhysicsGround *this,SaveGame *param_1,BGVehicles *param_2)
+          (BgVehiclePhysicsGround *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
-  VehicleDef *pVVar2;
+  VehicleDef *vehDef;
   
-  this->_padding_ = (longlong)param_2;
-  if (param_2 != (BGVehicles *)0x0) {
+  this->_padding_ = (longlong)vehicleSystem;
+  if (vehicleSystem != (BGVehicles *)0x0) {
     bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
     if (bVar1) {
-      pVVar2 = (VehicleDef *)
-               (**(code **)((longlong)*param_2 + 0x1a0))
-                         (param_2,*(undefined4 *)((longlong)&this->_padding_ + 4));
-      if (pVVar2 != (VehicleDef *)0x0) {
-        SoundData::Setup(&this->m_sound,pVVar2);
+      vehDef = (VehicleDef *)
+               (**(code **)((longlong)*vehicleSystem + 0x1a0))
+                         (vehicleSystem,*(undefined4 *)((longlong)&this->_padding_ + 4));
+      if (vehDef != (VehicleDef *)0x0) {
+        SoundData::Setup(&this->m_sound,vehDef);
       }
     }
   }
@@ -1038,12 +1039,12 @@ BgVehiclePhysicsGround::FixUpLoad
 
 // 1403844F0  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:663)
 
-void __thiscall BgVehiclePhysicsTank::SaveToMemFile(BgVehiclePhysicsTank *this,MemoryFile *param_1)
+void __thiscall BgVehiclePhysicsTank::SaveToMemFile(BgVehiclePhysicsTank *this,MemoryFile *memFile)
 
 {
-  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,param_1);
-  MemFile_WriteData(param_1,8,&this->m_treadTorqueRatio);
-  MemFile_WriteFloat(param_1,this->m_movDirection);
+  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,memFile);
+  MemFile_WriteData(memFile,8,&this->m_treadTorqueRatio);
+  MemFile_WriteFloat(memFile,this->m_movDirection);
   return;
 }
 
@@ -1051,17 +1052,18 @@ void __thiscall BgVehiclePhysicsTank::SaveToMemFile(BgVehiclePhysicsTank *this,M
 // 140380A80  LoadFromMemFile  (bgame/bg_vehicle_physics_serialize.cpp:672)
 
 void __thiscall
-BgVehiclePhysicsTank::LoadFromMemFile(BgVehiclePhysicsTank *this,MemoryFile *param_1,uint param_2)
+BgVehiclePhysicsTank::LoadFromMemFile
+          (BgVehiclePhysicsTank *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   
-  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,param_1,param_2);
-  fVar1 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,memFile,savedVersion);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_treadTorqueRatio).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_treadTorqueRatio).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_movDirection = fVar1;
   return;
 }
@@ -1070,11 +1072,11 @@ BgVehiclePhysicsTank::LoadFromMemFile(BgVehiclePhysicsTank *this,MemoryFile *par
 // 1403844B0  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:690)
 
 void __thiscall
-BgVehiclePhysicsSentryDrone::SaveToMemFile(BgVehiclePhysicsSentryDrone *this,MemoryFile *param_1)
+BgVehiclePhysicsSentryDrone::SaveToMemFile(BgVehiclePhysicsSentryDrone *this,MemoryFile *memFile)
 
 {
-  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,param_1);
-  MemFile_WriteFloat(param_1,this->m_acceleration);
+  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,memFile);
+  MemFile_WriteFloat(memFile,this->m_acceleration);
   return;
 }
 
@@ -1083,13 +1085,13 @@ BgVehiclePhysicsSentryDrone::SaveToMemFile(BgVehiclePhysicsSentryDrone *this,Mem
 
 void __thiscall
 BgVehiclePhysicsSentryDrone::LoadFromMemFile
-          (BgVehiclePhysicsSentryDrone *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsSentryDrone *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   
-  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,param_1,param_2);
-  fVar1 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,memFile,savedVersion);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_acceleration = fVar1;
   return;
 }
@@ -1098,21 +1100,21 @@ BgVehiclePhysicsSentryDrone::LoadFromMemFile
 // 140383330  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:714)
 
 void __thiscall
-BgVehiclePhysicsCarBase::SaveToMemFile(BgVehiclePhysicsCarBase *this,MemoryFile *param_1)
+BgVehiclePhysicsCarBase::SaveToMemFile(BgVehiclePhysicsCarBase *this,MemoryFile *memFile)
 
 {
-  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,param_1);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camFovDeltaMax);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camPitchBase);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camPitchDynamic);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camRangeAddMax);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camReturnFactor);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camPitchAdd);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camFovDelta);
-  MemFile_WriteFloat(param_1,(this->m_cameraConfig).m_camRangeAdd);
-  MemFile_WriteFloat(param_1,this->m_gravFactorAir);
-  MemFile_WriteFloat(param_1,this->m_stabilizeRoll);
-  MemFile_WriteFloat(param_1,this->m_stabilizePitch);
+  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,memFile);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camFovDeltaMax);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camPitchBase);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camPitchDynamic);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camRangeAddMax);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camReturnFactor);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camPitchAdd);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camFovDelta);
+  MemFile_WriteFloat(memFile,(this->m_cameraConfig).m_camRangeAdd);
+  MemFile_WriteFloat(memFile,this->m_gravFactorAir);
+  MemFile_WriteFloat(memFile,this->m_stabilizeRoll);
+  MemFile_WriteFloat(memFile,this->m_stabilizePitch);
   return;
 }
 
@@ -1121,33 +1123,33 @@ BgVehiclePhysicsCarBase::SaveToMemFile(BgVehiclePhysicsCarBase *this,MemoryFile 
 
 void __thiscall
 BgVehiclePhysicsCarBase::LoadFromMemFile
-          (BgVehiclePhysicsCarBase *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsCarBase *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   
-  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,param_1,param_2);
-  fVar1 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,memFile,savedVersion);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camFovDeltaMax = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camPitchBase = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camPitchDynamic = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camRangeAddMax = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camReturnFactor = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camPitchAdd = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camFovDelta = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_cameraConfig).m_camRangeAdd = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_gravFactorAir = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_stabilizeRoll = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_stabilizePitch = fVar1;
   return;
 }
@@ -1156,23 +1158,23 @@ BgVehiclePhysicsCarBase::LoadFromMemFile
 // 1403831F0  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:762)
 
 void __thiscall
-BgVehiclePhysicsAtvQuadNew::SaveToMemFile(BgVehiclePhysicsAtvQuadNew *this,MemoryFile *param_1)
+BgVehiclePhysicsAtvQuadNew::SaveToMemFile(BgVehiclePhysicsAtvQuadNew *this,MemoryFile *memFile)
 
 {
-  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,param_1);
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteData(param_1,0xc,&this->m_animPitch);
-  MemFile_WriteData(param_1,0xc,&this->m_animYaw);
+  BgVehiclePhysicsGround::SaveToMemFile((BgVehiclePhysicsGround *)this,memFile);
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteData(memFile,0xc,&this->m_animPitch);
+  MemFile_WriteData(memFile,0xc,&this->m_animYaw);
   return;
 }
 
@@ -1181,45 +1183,45 @@ BgVehiclePhysicsAtvQuadNew::SaveToMemFile(BgVehiclePhysicsAtvQuadNew *this,Memor
 
 void __thiscall
 BgVehiclePhysicsAtvQuadNew::LoadFromMemFile
-          (BgVehiclePhysicsAtvQuadNew *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsAtvQuadNew *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   
-  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,param_1,param_2);
-  fVar1 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysicsGround::LoadFromMemFile((BgVehiclePhysicsGround *)this,memFile,savedVersion);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animPitch).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animPitch).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animPitch).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animYaw).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animYaw).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_animYaw).v[2] = fVar1;
   return;
 }
@@ -1230,97 +1232,97 @@ BgVehiclePhysicsAtvQuadNew::LoadFromMemFile
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsRCPlane::SaveToMemFile(BgVehiclePhysicsRCPlane *this,MemoryFile *param_1)
+BgVehiclePhysicsRCPlane::SaveToMemFile(BgVehiclePhysicsRCPlane *this,MemoryFile *memFile)
 
 {
   uint local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
-  MemFile_WriteFloat(param_1,this->m_acceleration);
-  MemFile_WriteFloat(param_1,this->m_deceleration);
-  MemFile_WriteFloat(param_1,this->m_timeAfterColl);
-  MemFile_WriteFloat(param_1,this->m_minSpeed);
-  MemFile_WriteFloat(param_1,this->m_topSpeed);
-  MemFile_WriteFloat(param_1,this->m_topSpeedBoostReleased);
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
+  MemFile_WriteFloat(memFile,this->m_acceleration);
+  MemFile_WriteFloat(memFile,this->m_deceleration);
+  MemFile_WriteFloat(memFile,this->m_timeAfterColl);
+  MemFile_WriteFloat(memFile,this->m_minSpeed);
+  MemFile_WriteFloat(memFile,this->m_topSpeed);
+  MemFile_WriteFloat(memFile,this->m_topSpeedBoostReleased);
   local_res8[0]._0_1_ = this->m_stabilizeRoll;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_stabilizePitch);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_pitchInversion);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_pitchInversion);
   local_res8[0] = this->m_controlMode;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_boostButton;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,this->m_boostSpeed);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,this->m_boostSpeed);
   local_res8[0]._0_1_ = this->m_holdToBoost;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_hasMissileContents;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_useChangeDirLogic;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_useChangeDirLogicPitch;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_useRollForYawSpeed);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_overshootProtection);
-  MemFile_WriteFloat(param_1,this->m_pitchTurnSpeed);
-  MemFile_WriteFloat(param_1,this->m_pitchChangeDirFactor);
-  MemFile_WriteFloat(param_1,this->m_pitchLerpSpeed);
-  MemFile_WriteFloat(param_1,this->m_pitchLerpSpeedChangeDir);
-  MemFile_WriteFloat(param_1,this->m_pitchLerpSpeedReturning);
-  MemFile_WriteFloat(param_1,this->m_pitchMaxAngle);
-  MemFile_WriteFloat(param_1,this->m_yawTurnSpeed);
-  MemFile_WriteFloat(param_1,this->m_yawChangeDirFactor);
-  MemFile_WriteFloat(param_1,this->m_yawLerpSpeed);
-  MemFile_WriteFloat(param_1,this->m_yawLerpSpeedChangeDir);
-  MemFile_WriteFloat(param_1,this->m_yawLerpSpeedReturning);
-  MemFile_WriteFloat(param_1,this->m_rollTurnSpeed);
-  MemFile_WriteFloat(param_1,this->m_rollLerpSpeedSteering);
-  MemFile_WriteFloat(param_1,this->m_rollLerpSpeedChangeDir);
-  MemFile_WriteFloat(param_1,this->m_rollLerpSpeedReturning);
-  MemFile_WriteFloat(param_1,this->m_rollMaxAngle);
-  MemFile_WriteFloat(param_1,this->m_accelGoingDown);
-  MemFile_WriteFloat(param_1,this->m_decelGoingUp);
-  MemFile_WriteFloat(param_1,this->m_traceAhead);
-  MemFile_WriteFloat(param_1,(this->m_boostEvent).shakeScale);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_overshootProtection);
+  MemFile_WriteFloat(memFile,this->m_pitchTurnSpeed);
+  MemFile_WriteFloat(memFile,this->m_pitchChangeDirFactor);
+  MemFile_WriteFloat(memFile,this->m_pitchLerpSpeed);
+  MemFile_WriteFloat(memFile,this->m_pitchLerpSpeedChangeDir);
+  MemFile_WriteFloat(memFile,this->m_pitchLerpSpeedReturning);
+  MemFile_WriteFloat(memFile,this->m_pitchMaxAngle);
+  MemFile_WriteFloat(memFile,this->m_yawTurnSpeed);
+  MemFile_WriteFloat(memFile,this->m_yawChangeDirFactor);
+  MemFile_WriteFloat(memFile,this->m_yawLerpSpeed);
+  MemFile_WriteFloat(memFile,this->m_yawLerpSpeedChangeDir);
+  MemFile_WriteFloat(memFile,this->m_yawLerpSpeedReturning);
+  MemFile_WriteFloat(memFile,this->m_rollTurnSpeed);
+  MemFile_WriteFloat(memFile,this->m_rollLerpSpeedSteering);
+  MemFile_WriteFloat(memFile,this->m_rollLerpSpeedChangeDir);
+  MemFile_WriteFloat(memFile,this->m_rollLerpSpeedReturning);
+  MemFile_WriteFloat(memFile,this->m_rollMaxAngle);
+  MemFile_WriteFloat(memFile,this->m_accelGoingDown);
+  MemFile_WriteFloat(memFile,this->m_decelGoingUp);
+  MemFile_WriteFloat(memFile,this->m_traceAhead);
+  MemFile_WriteFloat(memFile,(this->m_boostEvent).shakeScale);
   local_res8[0] = (this->m_boostEvent).shakeDuration;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_boostEvent).shakeRadius);
-  MemFile_WriteFloat(param_1,this->m_boostAccel);
-  MemFile_WriteFloat(param_1,this->m_boostDecel);
-  MemFile_WriteFloat(param_1,this->m_currentSpeed);
-  MemFile_WriteFloat(param_1,this->m_pitchInput);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_boostEvent).shakeRadius);
+  MemFile_WriteFloat(memFile,this->m_boostAccel);
+  MemFile_WriteFloat(memFile,this->m_boostDecel);
+  MemFile_WriteFloat(memFile,this->m_currentSpeed);
+  MemFile_WriteFloat(memFile,this->m_pitchInput);
   local_res8[0]._0_1_ = this->m_pitchSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_wasPitchSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_pitchCounterSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_prevPlayerControlled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_wasControlled;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_euler);
-  MemFile_WriteData(param_1,0xc,&this->m_lerpEuler);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_euler);
+  MemFile_WriteData(memFile,0xc,&this->m_lerpEuler);
   local_res8[0]._0_1_ = this->m_lastDoBoost;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_doBoost;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_boostPressed;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_boostOneTimeEventDone;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_yawSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_wasYawSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_yawCounterSteering;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_rollSteering;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_eulerAngularVelocity);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_eulerAngularVelocity);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_gamepadInput);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -1331,146 +1333,146 @@ BgVehiclePhysicsRCPlane::SaveToMemFile(BgVehiclePhysicsRCPlane *this,MemoryFile 
 
 void __thiscall
 BgVehiclePhysicsRCPlane::LoadFromMemFile
-          (BgVehiclePhysicsRCPlane *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsRCPlane *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   uint local_res8 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  fVar1 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_acceleration = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_deceleration = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_timeAfterColl = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_minSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_topSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_topSpeedBoostReleased = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_stabilizeRoll = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_stabilizePitch = (bool)(undefined1)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchInversion = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_controlMode = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_boostButton = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_boostSpeed = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_holdToBoost = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_hasMissileContents = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_useChangeDirLogic = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_useChangeDirLogicPitch = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_useRollForYawSpeed = (bool)(undefined1)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_overshootProtection = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchTurnSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchChangeDirFactor = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchLerpSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchLerpSpeedChangeDir = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchLerpSpeedReturning = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchMaxAngle = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawTurnSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawChangeDirFactor = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawLerpSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawLerpSpeedChangeDir = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawLerpSpeedReturning = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_rollTurnSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_rollLerpSpeedSteering = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_rollLerpSpeedChangeDir = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_rollLerpSpeedReturning = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_rollMaxAngle = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_accelGoingDown = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_decelGoingUp = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_traceAhead = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_boostEvent).shakeScale = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   (this->m_boostEvent).shakeDuration = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_boostEvent).shakeRadius = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_boostAccel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_boostDecel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_currentSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pitchInput = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_pitchSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_wasPitchSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_pitchCounterSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_prevPlayerControlled = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_wasControlled = (bool)(undefined1)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_euler).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_euler).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_euler).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lerpEuler).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lerpEuler).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lerpEuler).v[2] = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_lastDoBoost = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_doBoost = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_boostPressed = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_boostOneTimeEventDone = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_yawSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_wasYawSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_yawCounterSteering = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_rollSteering = (bool)(undefined1)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_eulerAngularVelocity).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_eulerAngularVelocity).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_eulerAngularVelocity).v[2] = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_gamepadInput = (bool)(undefined1)local_res8[0];
   return;
 }
@@ -1482,7 +1484,7 @@ BgVehiclePhysicsRCPlane::LoadFromMemFile
 
 void __thiscall
 BgVehiclePhysicsRCPlane::FixUpLoad
-          (BgVehiclePhysicsRCPlane *this,SaveGame *param_1,BGVehicles *param_2)
+          (BgVehiclePhysicsRCPlane *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
@@ -1492,12 +1494,12 @@ BgVehiclePhysicsRCPlane::FixUpLoad
   uint uVar5;
   byte *pbVar6;
   
-  this->_padding_ = (longlong)param_2;
-  if (param_2 != (BGVehicles *)0x0) {
+  this->_padding_ = (longlong)vehicleSystem;
+  if (vehicleSystem != (BGVehicles *)0x0) {
     bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
     if (bVar1) {
-      lVar3 = (**(code **)((longlong)*param_2 + 0x1a0))
-                        (param_2,*(undefined4 *)((longlong)&this->_padding_ + 4));
+      lVar3 = (**(code **)((longlong)*vehicleSystem + 0x1a0))
+                        (vehicleSystem,*(undefined4 *)((longlong)&this->_padding_ + 4));
       if (((lVar3 != 0) && (pbVar6 = *(byte **)(lVar3 + 0x230), pbVar6 != (byte *)0x0)) &&
          (bVar2 = *pbVar6, bVar2 != 0)) {
         uVar5 = 0x1505;
@@ -1526,18 +1528,18 @@ BgVehiclePhysicsRCPlane::FixUpLoad
 // 140383440  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:957)
 
 void __thiscall
-BgVehiclePhysicsComponent::SaveToMemFile(BgVehiclePhysicsComponent *this,MemoryFile *param_1)
+BgVehiclePhysicsComponent::SaveToMemFile(BgVehiclePhysicsComponent *this,MemoryFile *memFile)
 
 {
   uint local_res8 [2];
   
   local_res8[0] = (this->m_id).id;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,this->m_pauseTime);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,this->m_pauseTime);
   local_res8[0] = this->m_simCount;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_autoRemove);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -1546,19 +1548,19 @@ BgVehiclePhysicsComponent::SaveToMemFile(BgVehiclePhysicsComponent *this,MemoryF
 
 uint __thiscall
 BgVehiclePhysicsComponent::LoadFromMemFileHeader
-          (BgVehiclePhysicsComponent *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsComponent *this,MemoryFile *memFile,uint savedVersion)
 
 {
   VehiclePhysicsComponentId local_res18 [4];
   
-  if (3 < param_2) {
+  if (3 < savedVersion) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_serialize.cpp"
                        ,0x3c7,ASSERT_TYPE_ASSERT,"( savedVersion <= 3 )",
                        "Version mismatch. Current code supports version %d. Tried to load version %d"
                       );
   }
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   (this->m_id).id = local_res18[0].id;
   return 4;
 }
@@ -1568,17 +1570,17 @@ BgVehiclePhysicsComponent::LoadFromMemFileHeader
 
 void __thiscall
 BgVehiclePhysicsComponent::LoadFromMemFile
-          (BgVehiclePhysicsComponent *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsComponent *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   uint local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_pauseTime = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_simCount = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_autoRemove = local_res8[0]._0_1_;
   return;
 }
@@ -1588,10 +1590,10 @@ BgVehiclePhysicsComponent::LoadFromMemFile
 
 void __thiscall
 BgVehiclePhysicsComponent::FixUpLoad
-          (BgVehiclePhysicsComponent *this,SaveGame *param_1,BGVehicles *param_2)
+          (BgVehiclePhysicsComponent *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
-  this->m_vehicleSystem = param_2;
+  this->m_vehicleSystem = vehicleSystem;
   return;
 }
 
@@ -1600,25 +1602,25 @@ BgVehiclePhysicsComponent::FixUpLoad
 
 void __thiscall
 BgVehicleComponentGoStraightTo::SaveToMemFile
-          (BgVehicleComponentGoStraightTo *this,MemoryFile *param_1)
+          (BgVehicleComponentGoStraightTo *this,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
-  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,param_1);
-  MemFile_WriteData(param_1,0x20,this->m_inputMults);
-  MemFile_WriteData(param_1,0xc,&this->m_goalPos);
-  MemFile_WriteData(param_1,0xc,&this->m_lookAheadPos);
-  MemFile_WriteFloat(param_1,this->m_goalPosTol);
-  MemFile_WriteFloat(param_1,this->m_goalPosTolSq);
+  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,memFile);
+  MemFile_WriteData(memFile,0x20,this->m_inputMults);
+  MemFile_WriteData(memFile,0xc,&this->m_goalPos);
+  MemFile_WriteData(memFile,0xc,&this->m_lookAheadPos);
+  MemFile_WriteFloat(memFile,this->m_goalPosTol);
+  MemFile_WriteFloat(memFile,this->m_goalPosTolSq);
   local_res8[0] = this->m_notifyOnGoal;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = this->m_goingStraightTo;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = this->m_endOnGoal;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = this->m_stopOnArriving;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -1627,42 +1629,42 @@ BgVehicleComponentGoStraightTo::SaveToMemFile
 
 void __thiscall
 BgVehicleComponentGoStraightTo::LoadFromMemFile
-          (BgVehicleComponentGoStraightTo *this,MemoryFile *param_1,uint param_2)
+          (BgVehicleComponentGoStraightTo *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   undefined4 local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   *(undefined4 *)((longlong)&this->_padding_ + 4) = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(undefined1 *)&this->_padding_ = (undefined1)local_res8[0];
-  MemFile_ReadData(param_1,0x20,this->m_inputMults);
-  fVar1 = MemFile_ReadFloat(param_1);
+  MemFile_ReadData(memFile,0x20,this->m_inputMults);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_goalPos).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_goalPos).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_goalPos).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lookAheadPos).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lookAheadPos).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_lookAheadPos).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_goalPosTol = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_goalPosTolSq = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_notifyOnGoal = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_goingStraightTo = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_endOnGoal = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_stopOnArriving = (bool)(undefined1)local_res8[0];
   return;
 }
@@ -1671,41 +1673,41 @@ BgVehicleComponentGoStraightTo::LoadFromMemFile
 // 1403823E0  SaveToMemFile  (bgame/bg_vehicle_physics_serialize.cpp:1041)
 
 void __thiscall
-BgVehicleComponentPathFinder::SaveToMemFile(BgVehicleComponentPathFinder *this,MemoryFile *param_1)
+BgVehicleComponentPathFinder::SaveToMemFile(BgVehicleComponentPathFinder *this,MemoryFile *memFile)
 
 {
   uint local_res8 [2];
   
-  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,param_1);
-  MemFile_WriteData(param_1,0x20,&this->_padding_);
-  MemFile_WriteData(param_1,0xc,&this->_padding_);
-  MemFile_WriteData(param_1,0xc,(void *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
+  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,memFile);
+  MemFile_WriteData(memFile,0x20,&this->_padding_);
+  MemFile_WriteData(memFile,0xc,&this->_padding_);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
   local_res8[0]._0_1_ = (char)this->_padding_;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = *(undefined1 *)((longlong)&this->_padding_ + 1);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = *(undefined1 *)((longlong)&this->_padding_ + 2);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)&this->_padding_ + 3));
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_finalGoalPos);
-  MemFile_WriteData(param_1,0x70,this->m_pathNodes);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_finalGoalPos);
+  MemFile_WriteData(memFile,0x70,this->m_pathNodes);
   local_res8[0]._0_2_ = this->m_originalPathNumNodes;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = CONCAT22(local_res8[0]._2_2_,this->m_overallCurNode);
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = this->m_notifiedNodeBits[0];
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0]._0_2_ = this->m_numNodes;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = CONCAT22(local_res8[0]._2_2_,this->m_curNode);
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0]._0_1_ = this->m_layer;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_partial);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -1714,63 +1716,63 @@ BgVehicleComponentPathFinder::SaveToMemFile(BgVehicleComponentPathFinder *this,M
 
 void __thiscall
 BgVehicleComponentPathFinder::LoadFromMemFile
-          (BgVehicleComponentPathFinder *this,MemoryFile *param_1,uint param_2)
+          (BgVehicleComponentPathFinder *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   uint local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   *(uint *)((longlong)&this->_padding_ + 4) = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(uchar *)&this->_padding_ = (uchar)local_res8[0];
-  MemFile_ReadData(param_1,0x20,&this->_padding_);
-  fVar1 = MemFile_ReadFloat(param_1);
+  MemFile_ReadData(memFile,0x20,&this->_padding_);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(uchar *)&this->_padding_ = (uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(uchar *)((longlong)&this->_padding_ + 1) = (uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(uchar *)((longlong)&this->_padding_ + 2) = (uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(uchar *)((longlong)&this->_padding_ + 3) = (uchar)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_finalGoalPos).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_finalGoalPos).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_finalGoalPos).v[2] = fVar1;
-  MemFile_ReadData(param_1,0x70,this->m_pathNodes);
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,0x70,this->m_pathNodes);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_originalPathNumNodes = (ushort)local_res8[0];
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_overallCurNode = (ushort)local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_notifiedNodeBits[0] = local_res8[0];
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_numNodes = (ushort)local_res8[0];
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_curNode = (ushort)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_layer = (uchar)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_partial = (bool)(uchar)local_res8[0];
   return;
 }
@@ -1781,7 +1783,7 @@ BgVehicleComponentPathFinder::LoadFromMemFile
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl WriteVehiclePathNode(MemoryFile *param_1,VehiclePathNode *param_2)
+void __cdecl WriteVehiclePathNode(MemoryFile *memFile,VehiclePathNode *node)
 
 {
   undefined1 auStackY_98 [32];
@@ -1798,25 +1800,25 @@ void __cdecl WriteVehiclePathNode(MemoryFile *param_1,VehiclePathNode *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_68._0_4_ = param_2->name;
-  local_68._4_4_ = param_2->target;
-  uStack_60._0_4_ = param_2->script_linkname;
-  uStack_60._4_4_ = param_2->script_noteworthy;
-  uStack_58._0_2_ = param_2->index;
-  uStack_58._2_2_ = param_2->flags;
-  uStack_58._4_4_ = param_2->speed;
-  uStack_50 = *(undefined8 *)&param_2->lookAhead;
-  local_48 = *(undefined8 *)((longlong)&param_2->origin + 4);
-  uStack_40 = *(undefined8 *)&param_2->dir;
-  uStack_38 = *(undefined8 *)((longlong)&param_2->dir + 8);
-  uStack_30 = *(undefined8 *)((longlong)&param_2->angles + 4);
-  local_20 = *(undefined4 *)&param_2->notifyIdx;
-  local_28._0_4_ = param_2->length;
-  local_28._4_2_ = param_2->nextIdx;
-  local_28._6_2_ = param_2->prevIdx;
+  local_68._0_4_ = node->name;
+  local_68._4_4_ = node->target;
+  uStack_60._0_4_ = node->script_linkname;
+  uStack_60._4_4_ = node->script_noteworthy;
+  uStack_58._0_2_ = node->index;
+  uStack_58._2_2_ = node->flags;
+  uStack_58._4_4_ = node->speed;
+  uStack_50 = *(undefined8 *)&node->lookAhead;
+  local_48 = *(undefined8 *)((longlong)&node->origin + 4);
+  uStack_40 = *(undefined8 *)&node->dir;
+  uStack_38 = *(undefined8 *)((longlong)&node->dir + 8);
+  uStack_30 = *(undefined8 *)((longlong)&node->angles + 4);
+  local_20 = *(undefined4 *)&node->notifyIdx;
+  local_28._0_4_ = node->length;
+  local_28._4_2_ = node->nextIdx;
+  local_28._6_2_ = node->prevIdx;
   G_SaveField_WriteStruct
-            (BG_VEHICLE_COMPONENT_PATH_FOLLOWER_SAVE_FIELDS,(uchar *)param_2,(uchar *)&local_68,0x4c
-             ,param_1);
+            (BG_VEHICLE_COMPONENT_PATH_FOLLOWER_SAVE_FIELDS,(uchar *)node,(uchar *)&local_68,0x4c,
+             memFile);
   return;
 }
 
@@ -1825,49 +1827,49 @@ void __cdecl WriteVehiclePathNode(MemoryFile *param_1,VehiclePathNode *param_2)
 
 void __thiscall
 BgVehicleComponentPathFollower::SaveToMemFile
-          (BgVehicleComponentPathFollower *this,MemoryFile *param_1)
+          (BgVehicleComponentPathFollower *this,MemoryFile *memFile)
 
 {
   float local_res8 [2];
   
-  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,param_1);
-  MemFile_WriteData(param_1,0xdc,&this->m_path);
+  BgVehiclePhysicsComponent::SaveToMemFile((BgVehiclePhysicsComponent *)this,memFile);
+  MemFile_WriteData(memFile,0xdc,&this->m_path);
   local_res8[0] = (float)this->m_pathType;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_pathPosInterpolated);
-  MemFile_WriteData(param_1,0xc,&this->m_pathAnglesInterpolated);
-  MemFile_WriteData(param_1,0xc,&this->m_previousLinearVelocityWs);
-  MemFile_WriteData(param_1,0xc,&this->m_previousLinearAccelerationWs);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_pathPosInterpolated);
+  MemFile_WriteData(memFile,0xc,&this->m_pathAnglesInterpolated);
+  MemFile_WriteData(memFile,0xc,&this->m_previousLinearVelocityWs);
+  MemFile_WriteData(memFile,0xc,&this->m_previousLinearAccelerationWs);
   local_res8[0]._0_2_ = this->m_numNodes;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = (float)CONCAT22(local_res8[0]._2_2_,this->m_startNode);
-  MemFile_WriteData(param_1,2,local_res8);
-  MemFile_WriteFloat(param_1,this->m_yawVel);
-  MemFile_WriteFloat(param_1,this->m_destYawVel);
-  MemFile_WriteFloat(param_1,this->m_lookAheadTime);
-  MemFile_WriteFloat(param_1,this->m_yawAccel);
-  MemFile_WriteFloat(param_1,this->m_manualSpeed);
-  MemFile_WriteFloat(param_1,this->m_manualSpeedTarget);
-  MemFile_WriteFloat(param_1,this->m_manualAccel);
-  MemFile_WriteFloat(param_1,this->m_manualDecel);
+  MemFile_WriteData(memFile,2,local_res8);
+  MemFile_WriteFloat(memFile,this->m_yawVel);
+  MemFile_WriteFloat(memFile,this->m_destYawVel);
+  MemFile_WriteFloat(memFile,this->m_lookAheadTime);
+  MemFile_WriteFloat(memFile,this->m_yawAccel);
+  MemFile_WriteFloat(memFile,this->m_manualSpeed);
+  MemFile_WriteFloat(memFile,this->m_manualSpeedTarget);
+  MemFile_WriteFloat(memFile,this->m_manualAccel);
+  MemFile_WriteFloat(memFile,this->m_manualDecel);
   local_res8[0]._0_1_ = this->m_maxSpeedReached;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_stopOnEnd);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_manualTime);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_manualTime);
   if (this->m_pathType == PATH_RADIANT) {
-    WriteVehiclePathNode(param_1,(this->m_path).m_vpp.switchNode);
-    WriteVehiclePathNode(param_1,(this->m_path).m_vpp.switchNode + 1);
+    WriteVehiclePathNode(memFile,(this->m_path).m_vpp.switchNode);
+    WriteVehiclePathNode(memFile,(this->m_path).m_vpp.switchNode + 1);
     return;
   }
   if (this->m_pathType == PATH_CATMULLROM) {
     local_res8[0] = (float)(this->m_path).m_catmullRom.splineIndex;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     local_res8[0] = (this->m_path).m_vpp.frac;
-    MemFile_WriteData(param_1,4,local_res8);
-    MemFile_WriteFloat(param_1,(this->m_path).m_vpp.speed);
-    MemFile_WriteFloat(param_1,(this->m_path).m_vpp.speedOverride);
-    MemFile_WriteFloat(param_1,(this->m_path).m_vpp.lookAhead);
+    MemFile_WriteData(memFile,4,local_res8);
+    MemFile_WriteFloat(memFile,(this->m_path).m_vpp.speed);
+    MemFile_WriteFloat(memFile,(this->m_path).m_vpp.speedOverride);
+    MemFile_WriteFloat(memFile,(this->m_path).m_vpp.lookAhead);
   }
   return;
 }
@@ -1877,81 +1879,81 @@ BgVehicleComponentPathFollower::SaveToMemFile
 
 void __thiscall
 BgVehicleComponentPathFollower::LoadFromMemFile
-          (BgVehicleComponentPathFollower *this,MemoryFile *param_1,uint param_2)
+          (BgVehicleComponentPathFollower *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float fVar1;
   PathType local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar1;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   *(PathType *)((longlong)&this->_padding_ + 4) = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(undefined1 *)&this->_padding_ = (undefined1)local_res8[0];
-  MemFile_ReadData(param_1,0xdc,&this->m_path);
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,0xdc,&this->m_path);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_pathType = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathPosInterpolated).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathPosInterpolated).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathPosInterpolated).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathAnglesInterpolated).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathAnglesInterpolated).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_pathAnglesInterpolated).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearVelocityWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearVelocityWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearVelocityWs).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearAccelerationWs).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearAccelerationWs).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_previousLinearAccelerationWs).v[2] = fVar1;
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_numNodes = (undefined2)local_res8[0];
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   this->m_startNode = (undefined2)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawVel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_destYawVel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_lookAheadTime = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_yawAccel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_manualSpeed = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_manualSpeedTarget = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_manualAccel = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_manualDecel = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_maxSpeedReached = (bool)(undefined1)local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_stopOnEnd = (bool)(undefined1)local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_manualTime = fVar1;
   if (this->m_pathType == PATH_CATMULLROM) {
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     (this->m_path).m_catmullRom.splineIndex = local_res8[0];
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     (this->m_path).m_catmullRom.curNodeIndex = local_res8[0];
-    fVar1 = MemFile_ReadFloat(param_1);
+    fVar1 = MemFile_ReadFloat(memFile);
     (this->m_path).m_vpp.speed = fVar1;
-    fVar1 = MemFile_ReadFloat(param_1);
+    fVar1 = MemFile_ReadFloat(memFile);
     (this->m_path).m_vpp.speedOverride = fVar1;
-    fVar1 = MemFile_ReadFloat(param_1);
+    fVar1 = MemFile_ReadFloat(memFile);
     (this->m_path).m_vpp.lookAhead = fVar1;
   }
   return;
@@ -1962,17 +1964,17 @@ BgVehicleComponentPathFollower::LoadFromMemFile
 
 void __thiscall
 BgVehicleComponentPathFollower::FixUpLoad
-          (BgVehicleComponentPathFollower *this,SaveGame *param_1,BGVehicles *param_2)
+          (BgVehicleComponentPathFollower *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)vehicleSystem;
   if (this->m_pathType == PATH_RADIANT) {
     G_SaveField_ReadStruct
               (BG_VEHICLE_COMPONENT_PATH_FOLLOWER_SAVE_FIELDS,
-               (uchar *)((longlong)&this->m_path + 0x44),0x4c,param_1);
+               (uchar *)((longlong)&this->m_path + 0x44),0x4c,save);
     G_SaveField_ReadStruct
               (BG_VEHICLE_COMPONENT_PATH_FOLLOWER_SAVE_FIELDS,
-               (uchar *)((longlong)&this->m_path + 0x90),0x4c,param_1);
+               (uchar *)((longlong)&this->m_path + 0x90),0x4c,save);
   }
   return;
 }
@@ -1982,43 +1984,43 @@ BgVehicleComponentPathFollower::FixUpLoad
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall FlightDynamics::SaveToMemFile(FlightDynamics *this,MemoryFile *param_1)
+void __thiscall FlightDynamics::SaveToMemFile(FlightDynamics *this,MemoryFile *memFile)
 
 {
   float *pfVar1;
   longlong lVar2;
   FlightDynamicsStatus local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
-  MemFile_WriteData(param_1,0xc,&this->m_PreviousVelocity);
-  MemFile_WriteFloat(param_1,this->m_AverageDT);
-  MemFile_WriteFloat(param_1,this->m_AccumulatedDT);
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
+  MemFile_WriteData(memFile,0xc,&this->m_PreviousVelocity);
+  MemFile_WriteFloat(memFile,this->m_AverageDT);
+  MemFile_WriteFloat(memFile,this->m_AccumulatedDT);
   local_res8[0] = this->m_Status;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_DynamicsModel;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0x10,&this->m_RotationInertiaQuat);
-  MemFile_WriteData(param_1,0x10,&this->m_PreviousRotationQuaternion);
-  MemFile_WriteData(param_1,0x10,&this->m_PreviousRotationVelocity);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0x10,&this->m_RotationInertiaQuat);
+  MemFile_WriteData(memFile,0x10,&this->m_PreviousRotationQuaternion);
+  MemFile_WriteData(memFile,0x10,&this->m_PreviousRotationVelocity);
   local_res8[0] = this->m_StickMode;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_EnableInputDeadZone);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_InputStrengthModifier);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_InputStrengthModifier);
   pfVar1 = this->m_FBWControlInputs;
   lVar2 = 0xe;
   do {
-    MemFile_WriteFloat(param_1,pfVar1[-0x1c]);
-    MemFile_WriteFloat(param_1,*pfVar1);
+    MemFile_WriteFloat(memFile,pfVar1[-0x1c]);
+    MemFile_WriteFloat(memFile,*pfVar1);
     pfVar1 = pfVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  MemFile_WriteFloat(param_1,this->m_TurbineRPM);
+  MemFile_WriteFloat(memFile,this->m_TurbineRPM);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_EnableFlyByWire);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_FlyByWireInputVector);
-  MemFile_WriteData(param_1,0xc,&this->m_FlyByWireNormalizedVector);
-  MemFile_WriteData(param_1,0xc,&this->m_GyroRudderForwardVector);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_FlyByWireInputVector);
+  MemFile_WriteData(memFile,0xc,&this->m_FlyByWireNormalizedVector);
+  MemFile_WriteData(memFile,0xc,&this->m_GyroRudderForwardVector);
   return;
 }
 
@@ -2028,7 +2030,7 @@ void __thiscall FlightDynamics::SaveToMemFile(FlightDynamics *this,MemoryFile *p
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamics::LoadFromMemFile(FlightDynamics *this,MemoryFile *param_1,uint param_2)
+FlightDynamics::LoadFromMemFile(FlightDynamics *this,MemoryFile *memFile,uint savedVersion)
 
 {
   longlong lVar1;
@@ -2036,82 +2038,82 @@ FlightDynamics::LoadFromMemFile(FlightDynamics *this,MemoryFile *param_1,uint pa
   float fVar3;
   FlightDynamicsStatus local_res8 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  fVar3 = MemFile_ReadFloat(param_1);
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousVelocity).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousVelocity).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousVelocity).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   this->m_AverageDT = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   this->m_AccumulatedDT = fVar3;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_Status = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_DynamicsModel = local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_RotationInertiaQuat).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_RotationInertiaQuat).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_RotationInertiaQuat).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_RotationInertiaQuat).v[3] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationQuaternion).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationQuaternion).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationQuaternion).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationQuaternion).v[3] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationVelocity).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationVelocity).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationVelocity).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_PreviousRotationVelocity).v[3] = fVar3;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_StickMode = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_EnableInputDeadZone = (bool)(undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   this->m_InputStrengthModifier = fVar3;
   pfVar2 = this->m_FBWControlInputs;
   lVar1 = 0xe;
   do {
-    fVar3 = MemFile_ReadFloat(param_1);
+    fVar3 = MemFile_ReadFloat(memFile);
     pfVar2[-0x1c] = fVar3;
-    fVar3 = MemFile_ReadFloat(param_1);
+    fVar3 = MemFile_ReadFloat(memFile);
     *pfVar2 = fVar3;
     pfVar2 = pfVar2 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   this->m_TurbineRPM = fVar3;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_EnableFlyByWire = (bool)(undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireInputVector).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireInputVector).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireInputVector).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireNormalizedVector).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireNormalizedVector).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_FlyByWireNormalizedVector).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_GyroRudderForwardVector).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_GyroRudderForwardVector).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_GyroRudderForwardVector).v[2] = fVar3;
   return;
 }
@@ -2136,21 +2138,21 @@ FlightDynamics::LoadFromMemFile(FlightDynamics *this,MemoryFile *param_1,uint pa
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __thiscall
-FlightDynamics::FixUpLoad(FlightDynamics *this,SaveGame *param_1,BGVehicles *param_2)
+FlightDynamics::FixUpLoad(FlightDynamics *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
-  VehicleDef *pVVar2;
+  VehicleDef *vehDef;
   
-  this->_padding_ = (longlong)param_2;
-  if (param_2 != (BGVehicles *)0x0) {
+  this->_padding_ = (longlong)vehicleSystem;
+  if (vehicleSystem != (BGVehicles *)0x0) {
     bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
     if (bVar1) {
-      pVVar2 = (VehicleDef *)
-               (**(code **)((longlong)*param_2 + 0x1a0))
-                         (param_2,*(undefined4 *)((longlong)&this->_padding_ + 4));
-      if (pVVar2 != (VehicleDef *)0x0) {
-        SoundData::Setup(&this->m_sound,pVVar2);
+      vehDef = (VehicleDef *)
+               (**(code **)((longlong)*vehicleSystem + 0x1a0))
+                         (vehicleSystem,*(undefined4 *)((longlong)&this->_padding_ + 4));
+      if (vehDef != (VehicleDef *)0x0) {
+        SoundData::Setup(&this->m_sound,vehDef);
       }
     }
   }
@@ -2162,158 +2164,158 @@ FlightDynamics::FixUpLoad(FlightDynamics *this,SaveGame *param_1,BGVehicles *par
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::SaveToMemFile(HelicopterDynamics *this,MemoryFile *param_1)
+void __thiscall HelicopterDynamics::SaveToMemFile(HelicopterDynamics *this,MemoryFile *memFile)
 
 {
-  void *pvVar1;
-  longlong lVar2;
-  float *pfVar3;
+  void *p;
+  longlong lVar1;
+  float *pfVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   undefined4 local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
-  MemFile_WriteData(param_1,0xc,&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
+  MemFile_WriteData(memFile,0xc,&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
   local_res8[0] = *(undefined4 *)((longlong)&this->_padding_ + 4);
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (undefined4)this->_padding_;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0x10,&this->_padding_);
-  MemFile_WriteData(param_1,0x10,&this->_padding_);
-  MemFile_WriteData(param_1,0x10,&this->_padding_);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0x10,&this->_padding_);
+  MemFile_WriteData(memFile,0x10,&this->_padding_);
+  MemFile_WriteData(memFile,0x10,&this->_padding_);
   local_res8[0] = (undefined4)this->_padding_;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  pfVar3 = (float *)((longlong)&this->_padding_ + 4);
-  lVar2 = 0xe;
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  pfVar2 = (float *)((longlong)&this->_padding_ + 4);
+  lVar1 = 0xe;
   do {
-    MemFile_WriteFloat(param_1,pfVar3[-0x1c]);
-    MemFile_WriteFloat(param_1,*pfVar3);
-    pfVar3 = pfVar3 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
+    MemFile_WriteFloat(memFile,pfVar2[-0x1c]);
+    MemFile_WriteFloat(memFile,*pfVar2);
+    pfVar2 = pfVar2 + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
   local_res8[0]._0_1_ = (char)this->_padding_;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,(void *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteData(param_1,0xc,&this->_padding_);
-  MemFile_WriteData(param_1,0xc,(void *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteData(memFile,0xc,&this->_padding_);
+  MemFile_WriteData(memFile,0xc,(void *)((longlong)&this->_padding_ + 4));
   local_res8[0]._0_1_ = this->m_PreviousUserControlled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_TurbineStarter;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_TurbineAudioIgniter;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_TurbineAudioShutdown;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_GovernorRPM);
-  MemFile_WriteFloat(param_1,this->m_TurbineTorque);
-  MemFile_WriteFloat(param_1,this->m_GyroAileronRate);
-  MemFile_WriteFloat(param_1,this->m_GyroElevatorRate);
-  MemFile_WriteFloat(param_1,this->m_GyroFBWEnhancerBackwardsAccumulator);
-  MemFile_WriteFloat(param_1,this->m_GyroFBWEnhancerRudderAccumulator);
-  MemFile_WriteFloat(param_1,this->m_GyroFBWEnhancerAileronAccumulator);
-  MemFile_WriteFloat(param_1,this->m_GyroFBWEnhancerAileronAccumulatorVelocity);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_GovernorRPM);
+  MemFile_WriteFloat(memFile,this->m_TurbineTorque);
+  MemFile_WriteFloat(memFile,this->m_GyroAileronRate);
+  MemFile_WriteFloat(memFile,this->m_GyroElevatorRate);
+  MemFile_WriteFloat(memFile,this->m_GyroFBWEnhancerBackwardsAccumulator);
+  MemFile_WriteFloat(memFile,this->m_GyroFBWEnhancerRudderAccumulator);
+  MemFile_WriteFloat(memFile,this->m_GyroFBWEnhancerAileronAccumulator);
+  MemFile_WriteFloat(memFile,this->m_GyroFBWEnhancerAileronAccumulatorVelocity);
   local_res8[0]._0_1_ = this->m_GyroGPSlocationSet;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0x10,&this->m_GyroGPSlocation);
-  MemFile_WriteData(param_1,0xc,&this->m_GyroVelocityDelta);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0x10,&this->m_GyroGPSlocation);
+  MemFile_WriteData(memFile,0xc,&this->m_GyroVelocityDelta);
   local_res8[0]._0_1_ = this->m_GyroAltitudeSet;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_GyroAltiudeStrength);
-  MemFile_WriteFloat(param_1,this->m_GyroAltitude);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_GyroAltiudeStrength);
+  MemFile_WriteFloat(memFile,this->m_GyroAltitude);
   local_res8[0]._0_1_ = this->m_GyroRudderForwardVectorSet;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_GyroRudderStrength);
-  MemFile_WriteFloat(param_1,this->m_DesiredAngularYawVelocity);
-  MemFile_WriteFloat(param_1,this->m_TailRotorAirflowLiftMultiplier);
-  MemFile_WriteFloat(param_1,this->m_CollectiveSmoothingValue);
-  MemFile_WriteFloat(param_1,this->m_GyroManualLimiterAileron);
-  MemFile_WriteFloat(param_1,this->m_GyroManualLimiterElevator);
-  MemFile_WriteFloat(param_1,this->m_MainRotorSwashplateDriverOffset);
-  MemFile_WriteFloat(param_1,this->m_EmergencyLevelForCollective);
-  MemFile_WriteFloat(param_1,this->m_LandingTimer);
-  MemFile_WriteFloat(param_1,this->m_ManualControlTimer);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_GyroRudderStrength);
+  MemFile_WriteFloat(memFile,this->m_DesiredAngularYawVelocity);
+  MemFile_WriteFloat(memFile,this->m_TailRotorAirflowLiftMultiplier);
+  MemFile_WriteFloat(memFile,this->m_CollectiveSmoothingValue);
+  MemFile_WriteFloat(memFile,this->m_GyroManualLimiterAileron);
+  MemFile_WriteFloat(memFile,this->m_GyroManualLimiterElevator);
+  MemFile_WriteFloat(memFile,this->m_MainRotorSwashplateDriverOffset);
+  MemFile_WriteFloat(memFile,this->m_EmergencyLevelForCollective);
+  MemFile_WriteFloat(memFile,this->m_LandingTimer);
+  MemFile_WriteFloat(memFile,this->m_ManualControlTimer);
   local_res8[0]._0_1_ = this->m_PreviousEnableFlyByWire;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_HandleFBWtoggle;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_NumberOfRotors;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->m_applyCollisionExtraImpulse;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_applyCollisionExtraAngularImpulse);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_collisionExtraImpulse);
-  iVar5 = 0;
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_collisionExtraImpulse);
+  iVar4 = 0;
   if (this->m_NumberOfRotors != '\0') {
     do {
-      if (iVar5 == 0) {
-        lVar2 = 0x520;
+      if (iVar4 == 0) {
+        lVar1 = 0x520;
       }
       else {
-        if (iVar5 != 1) {
+        if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_serialize.cpp"
                              ,0x56c,ASSERT_TYPE_ASSERT,"(false)","%s");
         }
-        lVar2 = 0x6f0;
+        lVar1 = 0x6f0;
       }
-      pvVar1 = (void *)((longlong)&this->_padding_ + lVar2);
-      MemFile_WriteData(param_1,0xc,pvVar1);
-      local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)pvVar1 + 0xc));
-      MemFile_WriteData(param_1,1,local_res8);
-      local_res8[0] = *(undefined4 *)((longlong)pvVar1 + 0x10);
-      MemFile_WriteData(param_1,4,local_res8);
-      MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x14));
-      MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x20));
-      MemFile_WriteData(param_1,0x10,(void *)((longlong)pvVar1 + 0x2c));
-      MemFile_WriteData(param_1,0x10,(void *)((longlong)pvVar1 + 0x3c));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x4c));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x50));
-      MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x54));
-      MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x60));
-      local_res8[0] = *(undefined4 *)((longlong)pvVar1 + 0x6c);
-      MemFile_WriteData(param_1,4,local_res8);
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x70));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x74));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x78));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x7c));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x80));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x84));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x88));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x8c));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x90));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x94));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x98));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x9c));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0xa0));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0xa4));
-      local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)pvVar1 + 0xa8));
-      MemFile_WriteData(param_1,1,local_res8);
-      MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0xac));
-      MemFile_WriteData(param_1,0x10,(void *)((longlong)pvVar1 + 0xb8));
-      iVar4 = 0;
-      if (0 < *(int *)((longlong)pvVar1 + 0x6c)) {
-        pfVar3 = (float *)((longlong)pvVar1 + 0xe0);
+      p = (void *)((longlong)&this->_padding_ + lVar1);
+      MemFile_WriteData(memFile,0xc,p);
+      local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)p + 0xc));
+      MemFile_WriteData(memFile,1,local_res8);
+      local_res8[0] = *(undefined4 *)((longlong)p + 0x10);
+      MemFile_WriteData(memFile,4,local_res8);
+      MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x14));
+      MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x20));
+      MemFile_WriteData(memFile,0x10,(void *)((longlong)p + 0x2c));
+      MemFile_WriteData(memFile,0x10,(void *)((longlong)p + 0x3c));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x4c));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x50));
+      MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x54));
+      MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x60));
+      local_res8[0] = *(undefined4 *)((longlong)p + 0x6c);
+      MemFile_WriteData(memFile,4,local_res8);
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x70));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x74));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x78));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x7c));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x80));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x84));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x88));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x8c));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x90));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x94));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x98));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x9c));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0xa0));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0xa4));
+      local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)p + 0xa8));
+      MemFile_WriteData(memFile,1,local_res8);
+      MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0xac));
+      MemFile_WriteData(memFile,0x10,(void *)((longlong)p + 0xb8));
+      iVar3 = 0;
+      if (0 < *(int *)((longlong)p + 0x6c)) {
+        pfVar2 = (float *)((longlong)p + 0xe0);
         do {
-          MemFile_WriteData(param_1,0xc,pfVar3 + -6);
-          MemFile_WriteData(param_1,0xc,pfVar3 + -3);
-          MemFile_WriteFloat(param_1,*pfVar3);
-          MemFile_WriteFloat(param_1,pfVar3[1]);
-          MemFile_WriteFloat(param_1,pfVar3[2]);
-          MemFile_WriteFloat(param_1,pfVar3[3]);
-          MemFile_WriteFloat(param_1,pfVar3[4]);
-          iVar4 = iVar4 + 1;
-          pfVar3 = pfVar3 + 0xb;
-        } while (iVar4 < *(int *)((longlong)pvVar1 + 0x6c));
+          MemFile_WriteData(memFile,0xc,pfVar2 + -6);
+          MemFile_WriteData(memFile,0xc,pfVar2 + -3);
+          MemFile_WriteFloat(memFile,*pfVar2);
+          MemFile_WriteFloat(memFile,pfVar2[1]);
+          MemFile_WriteFloat(memFile,pfVar2[2]);
+          MemFile_WriteFloat(memFile,pfVar2[3]);
+          MemFile_WriteFloat(memFile,pfVar2[4]);
+          iVar3 = iVar3 + 1;
+          pfVar2 = pfVar2 + 0xb;
+        } while (iVar3 < *(int *)((longlong)p + 0x6c));
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)(uint)this->m_NumberOfRotors);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)(uint)this->m_NumberOfRotors);
   }
   return;
 }
@@ -2324,7 +2326,7 @@ void __thiscall HelicopterDynamics::SaveToMemFile(HelicopterDynamics *this,Memor
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::LoadFromMemFile(HelicopterDynamics *this,MemoryFile *param_1,uint param_2)
+HelicopterDynamics::LoadFromMemFile(HelicopterDynamics *this,MemoryFile *memFile,uint savedVersion)
 
 {
   float *pfVar1;
@@ -2337,90 +2339,90 @@ HelicopterDynamics::LoadFromMemFile(HelicopterDynamics *this,MemoryFile *param_1
   undefined4 local_48;
   undefined4 local_44 [3];
   
-  FlightDynamics::LoadFromMemFile((FlightDynamics *)this,param_1,param_2);
-  MemFile_ReadData(param_1,1,local_res8);
+  FlightDynamics::LoadFromMemFile((FlightDynamics *)this,memFile,savedVersion);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_PreviousUserControlled = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_TurbineStarter = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_TurbineAudioIgniter = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_TurbineAudioShutdown = local_res8[0];
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GovernorRPM = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_TurbineTorque = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroAileronRate = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroElevatorRate = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroFBWEnhancerBackwardsAccumulator = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroFBWEnhancerRudderAccumulator = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroFBWEnhancerAileronAccumulator = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar5;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_GyroGPSlocationSet = local_res8[0];
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroGPSlocation).v[0] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroGPSlocation).v[1] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroGPSlocation).v[2] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroGPSlocation).v[3] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroVelocityDelta).v[0] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroVelocityDelta).v[1] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_GyroVelocityDelta).v[2] = fVar5;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_GyroAltitudeSet = local_res8[0];
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroAltiudeStrength = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroAltitude = fVar5;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_GyroRudderForwardVectorSet = local_res8[0];
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroRudderStrength = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_DesiredAngularYawVelocity = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_TailRotorAirflowLiftMultiplier = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_CollectiveSmoothingValue = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroManualLimiterAileron = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_GyroManualLimiterElevator = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_MainRotorSwashplateDriverOffset = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_EmergencyLevelForCollective = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_LandingTimer = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   this->m_ManualControlTimer = fVar5;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_PreviousEnableFlyByWire = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_HandleFBWtoggle = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_NumberOfRotors = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_applyCollisionExtraImpulse = local_res8[0];
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_applyCollisionExtraAngularImpulse = local_res8[0];
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_collisionExtraImpulse).v[0] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   (this->m_collisionExtraImpulse).v[1] = fVar5;
-  fVar5 = MemFile_ReadFloat(param_1);
+  fVar5 = MemFile_ReadFloat(memFile);
   iVar3 = 0;
   (this->m_collisionExtraImpulse).v[2] = fVar5;
   if (this->m_NumberOfRotors != '\0') {
@@ -2436,131 +2438,131 @@ HelicopterDynamics::LoadFromMemFile(HelicopterDynamics *this,MemoryFile *param_1
         }
         lVar4 = 0x6f0;
       }
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      MemFile_ReadData(param_1,1,local_res8);
+      MemFile_ReadData(memFile,1,local_res8);
       *(bool *)((longlong)&this->_padding_ + lVar4 + 4) = local_res8[0];
-      MemFile_ReadData(param_1,4,&local_48);
+      MemFile_ReadData(memFile,4,&local_48);
       *(undefined4 *)((longlong)&this->_padding_ + lVar4) = local_48;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      MemFile_ReadData(param_1,4,local_44);
+      MemFile_ReadData(memFile,4,local_44);
       *(undefined4 *)((longlong)&this->_padding_ + lVar4 + 4) = local_44[0];
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      MemFile_ReadData(param_1,1,local_res20);
+      MemFile_ReadData(memFile,1,local_res20);
       *(undefined1 *)((longlong)&this->_padding_ + lVar4) = local_res20[0];
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
+      fVar5 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)&this->_padding_ + lVar4 + 4) = fVar5;
       iVar2 = 0;
       if (0 < *(int *)((longlong)&this->_padding_ + lVar4 + 4)) {
         pfVar1 = (float *)((longlong)&this->_padding_ + lVar4 + 4);
         do {
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[-5] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[-4] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[-3] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[-2] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[-1] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           *pfVar1 = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[1] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[2] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[3] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[4] = fVar5;
-          fVar5 = MemFile_ReadFloat(param_1);
+          fVar5 = MemFile_ReadFloat(memFile);
           pfVar1[5] = fVar5;
           iVar2 = iVar2 + 1;
           pfVar1 = pfVar1 + 0xb;
@@ -2579,44 +2581,44 @@ HelicopterDynamics::LoadFromMemFile(HelicopterDynamics *this,MemoryFile *param_1
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::SaveToMemFile
-          (BgVehiclePhysicsWaterBuoyancy *this,MemoryFile *param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,MemoryFile *memFile)
 
 {
   int iVar1;
   float *pfVar2;
   int local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
   local_res8[0] = this->m_buoyancySphereCount;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   iVar1 = 0;
   if (0 < this->m_buoyancySphereCount) {
     pfVar2 = &this->m_buoyancySpheres[0].m_radius;
     do {
-      MemFile_WriteData(param_1,0xc,(BuoyancySphere *)(pfVar2 + -6));
-      MemFile_WriteData(param_1,0xc,(vec3_t *)(pfVar2 + -3));
-      MemFile_WriteFloat(param_1,*pfVar2);
-      MemFile_WriteFloat(param_1,pfVar2[1]);
-      MemFile_WriteFloat(param_1,pfVar2[2]);
-      MemFile_WriteFloat(param_1,pfVar2[3]);
+      MemFile_WriteData(memFile,0xc,(BuoyancySphere *)(pfVar2 + -6));
+      MemFile_WriteData(memFile,0xc,(vec3_t *)(pfVar2 + -3));
+      MemFile_WriteFloat(memFile,*pfVar2);
+      MemFile_WriteFloat(memFile,pfVar2[1]);
+      MemFile_WriteFloat(memFile,pfVar2[2]);
+      MemFile_WriteFloat(memFile,pfVar2[3]);
       local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(bool *)(pfVar2 + 4));
-      MemFile_WriteData(param_1,1,local_res8);
+      MemFile_WriteData(memFile,1,local_res8);
       iVar1 = iVar1 + 1;
       pfVar2 = pfVar2 + 0xb;
     } while (iVar1 < this->m_buoyancySphereCount);
   }
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_time);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_rpmSpeed);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_rpm);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_time);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_rpmSpeed);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_rpm);
   local_res8[0] = (this->m_revSound).m_gear;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_throttle);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_brake);
-  MemFile_WriteFloat(param_1,(this->m_revSound).m_mph);
-  MemFile_WriteFloat(param_1,this->m_timeInAir);
-  MemFile_WriteData(param_1,0x10,&this->m_waterPlane);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_throttle);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_brake);
+  MemFile_WriteFloat(memFile,(this->m_revSound).m_mph);
+  MemFile_WriteFloat(memFile,this->m_timeInAir);
+  MemFile_WriteData(memFile,0x10,&this->m_waterPlane);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_waterPlaneFound);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -2627,7 +2629,7 @@ BgVehiclePhysicsWaterBuoyancy::SaveToMemFile
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::LoadFromMemFile
-          (BgVehiclePhysicsWaterBuoyancy *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,MemoryFile *memFile,uint savedVersion)
 
 {
   int iVar1;
@@ -2635,64 +2637,64 @@ BgVehiclePhysicsWaterBuoyancy::LoadFromMemFile
   float fVar3;
   int local_res8 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  MemFile_ReadData(param_1,4,local_res8);
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  MemFile_ReadData(memFile,4,local_res8);
   iVar1 = 0;
   this->m_buoyancySphereCount = local_res8[0];
   if (0 < local_res8[0]) {
     pfVar2 = this->m_buoyancySpheres[0].m_pointWs.v + 2;
     do {
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[-5] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[-4] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[-3] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[-2] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[-1] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *pfVar2 = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[1] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[2] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[3] = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       pfVar2[4] = fVar3;
-      MemFile_ReadData(param_1,1,local_res8);
+      MemFile_ReadData(memFile,1,local_res8);
       iVar1 = iVar1 + 1;
       *(undefined1 *)(pfVar2 + 5) = (undefined1)local_res8[0];
       pfVar2 = pfVar2 + 0xb;
     } while (iVar1 < this->m_buoyancySphereCount);
   }
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_time = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_rpmSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_rpm = fVar3;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   (this->m_revSound).m_gear = local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_throttle = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_brake = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_revSound).m_mph = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   this->m_timeInAir = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_waterPlane).v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_waterPlane).v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_waterPlane).v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_waterPlane).v[3] = fVar3;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_waterPlaneFound = (bool)(undefined1)local_res8[0];
   return;
 }
@@ -2718,21 +2720,21 @@ BgVehiclePhysicsWaterBuoyancy::LoadFromMemFile
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::FixUpLoad
-          (BgVehiclePhysicsWaterBuoyancy *this,SaveGame *param_1,BGVehicles *param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,SaveGame *save,BGVehicles *vehicleSystem)
 
 {
   bool bVar1;
-  VehicleDef *pVVar2;
+  VehicleDef *vehDef;
   
-  this->_padding_ = (longlong)param_2;
-  if (param_2 != (BGVehicles *)0x0) {
+  this->_padding_ = (longlong)vehicleSystem;
+  if (vehicleSystem != (BGVehicles *)0x0) {
     bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
     if (bVar1) {
-      pVVar2 = (VehicleDef *)
-               (**(code **)((longlong)*param_2 + 0x1a0))
-                         (param_2,*(undefined4 *)((longlong)&this->_padding_ + 4));
-      if (pVVar2 != (VehicleDef *)0x0) {
-        SoundData::Setup(&this->m_sound,pVVar2);
+      vehDef = (VehicleDef *)
+               (**(code **)((longlong)*vehicleSystem + 0x1a0))
+                         (vehicleSystem,*(undefined4 *)((longlong)&this->_padding_ + 4));
+      if (vehDef != (VehicleDef *)0x0) {
+        SoundData::Setup(&this->m_sound,vehDef);
       }
     }
   }
@@ -2745,47 +2747,47 @@ BgVehiclePhysicsWaterBuoyancy::FixUpLoad
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsZodiac::SaveToMemFile(BgVehiclePhysicsZodiac *this,MemoryFile *param_1)
+BgVehiclePhysicsZodiac::SaveToMemFile(BgVehiclePhysicsZodiac *this,MemoryFile *memFile)
 
 {
   longlong *plVar1;
   int iVar2;
   undefined4 local_res8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
   local_res8[0] = (undefined4)this->_padding_;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   iVar2 = 0;
   if (0 < (int)this->_padding_) {
     plVar1 = &this->_padding_;
     do {
-      MemFile_WriteData(param_1,0xc,plVar1 + -3);
-      MemFile_WriteData(param_1,0xc,(float *)((longlong)plVar1 + -0xc));
-      MemFile_WriteFloat(param_1,*(float *)plVar1);
-      MemFile_WriteFloat(param_1,*(float *)((longlong)plVar1 + 4));
-      MemFile_WriteFloat(param_1,*(float *)(plVar1 + 1));
-      MemFile_WriteFloat(param_1,*(float *)((longlong)plVar1 + 0xc));
+      MemFile_WriteData(memFile,0xc,plVar1 + -3);
+      MemFile_WriteData(memFile,0xc,(float *)((longlong)plVar1 + -0xc));
+      MemFile_WriteFloat(memFile,*(float *)plVar1);
+      MemFile_WriteFloat(memFile,*(float *)((longlong)plVar1 + 4));
+      MemFile_WriteFloat(memFile,*(float *)(plVar1 + 1));
+      MemFile_WriteFloat(memFile,*(float *)((longlong)plVar1 + 0xc));
       local_res8[0] = CONCAT31(local_res8[0]._1_3_,(char)plVar1[2]);
-      MemFile_WriteData(param_1,1,local_res8);
+      MemFile_WriteData(memFile,1,local_res8);
       iVar2 = iVar2 + 1;
       plVar1 = (longlong *)((longlong)plVar1 + 0x2c);
     } while (iVar2 < (int)this->_padding_);
   }
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
   local_res8[0] = (undefined4)this->_padding_;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)&this->_padding_);
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteFloat(param_1,*(float *)((longlong)&this->_padding_ + 4));
-  MemFile_WriteData(param_1,0x10,&this->_padding_);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)&this->_padding_);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteFloat(memFile,*(float *)((longlong)&this->_padding_ + 4));
+  MemFile_WriteData(memFile,0x10,&this->_padding_);
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,(char)this->_padding_);
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,(this->m_steering).m_steerSpeed);
-  MemFile_WriteFloat(param_1,(this->m_engine).m_accelForce);
-  MemFile_WriteData(param_1,0xc,&(this->m_engine).m_offsetPointLs);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,(this->m_steering).m_steerSpeed);
+  MemFile_WriteFloat(memFile,(this->m_engine).m_accelForce);
+  MemFile_WriteData(memFile,0xc,&(this->m_engine).m_offsetPointLs);
   return;
 }
 
@@ -2796,7 +2798,7 @@ BgVehiclePhysicsZodiac::SaveToMemFile(BgVehiclePhysicsZodiac *this,MemoryFile *p
 
 void __thiscall
 BgVehiclePhysicsZodiac::LoadFromMemFile
-          (BgVehiclePhysicsZodiac *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsZodiac *this,MemoryFile *memFile,uint savedVersion)
 
 {
   longlong *plVar1;
@@ -2804,74 +2806,74 @@ BgVehiclePhysicsZodiac::LoadFromMemFile
   float fVar3;
   int local_res8 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  MemFile_ReadData(param_1,4,local_res8);
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  MemFile_ReadData(memFile,4,local_res8);
   iVar2 = 0;
   *(int *)&this->_padding_ = local_res8[0];
   if (0 < local_res8[0]) {
     plVar1 = (longlong *)((longlong)&this->_padding_ + 4);
     do {
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)plVar1 + -0x14) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)(plVar1 + -2) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)plVar1 + -0xc) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)(plVar1 + -1) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)plVar1 + -4) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)plVar1 = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)plVar1 + 4) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)(plVar1 + 1) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)((longlong)plVar1 + 0xc) = fVar3;
-      fVar3 = MemFile_ReadFloat(param_1);
+      fVar3 = MemFile_ReadFloat(memFile);
       *(float *)(plVar1 + 2) = fVar3;
-      MemFile_ReadData(param_1,1,local_res8);
+      MemFile_ReadData(memFile,1,local_res8);
       iVar2 = iVar2 + 1;
       *(undefined1 *)((longlong)plVar1 + 0x14) = (undefined1)local_res8[0];
       plVar1 = (longlong *)((longlong)plVar1 + 0x2c);
     } while (iVar2 < (int)this->_padding_);
   }
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   *(int *)&this->_padding_ = local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)&this->_padding_ = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   *(float *)((longlong)&this->_padding_ + 4) = fVar3;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   *(undefined1 *)&this->_padding_ = (undefined1)local_res8[0];
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_steering).m_steerSpeed = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_engine).m_offsetPointLs.v[0] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_engine).m_offsetPointLs.v[1] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_engine).m_offsetPointLs.v[2] = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
+  fVar3 = MemFile_ReadFloat(memFile);
   (this->m_engine).m_accelForce = fVar3;
   return;
 }
@@ -2882,139 +2884,139 @@ BgVehiclePhysicsZodiac::LoadFromMemFile
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsTwoWheeled::SaveToMemFile(BgVehiclePhysicsTwoWheeled *this,MemoryFile *param_1)
+BgVehiclePhysicsTwoWheeled::SaveToMemFile(BgVehiclePhysicsTwoWheeled *this,MemoryFile *memFile)
 
 {
-  void *pvVar1;
-  longlong lVar2;
+  void *p;
+  longlong lVar1;
   undefined4 auStackX_8 [2];
   
-  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,param_1);
-  pvVar1 = &this->field_0x2f0;
-  lVar2 = 0xc;
+  BgVehiclePhysics::SaveToMemFile((BgVehiclePhysics *)this,memFile);
+  p = &this->field_0x2f0;
+  lVar1 = 0xc;
   do {
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + -0x18));
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + -0xc));
-    MemFile_WriteData(param_1,0xc,pvVar1);
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0xc));
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x18));
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x24));
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x30));
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)pvVar1 + 0x3c));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x4c));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x48));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x50));
-    auStackX_8[0] = *(undefined4 *)((longlong)pvVar1 + 0x54);
-    MemFile_WriteData(param_1,4,auStackX_8);
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x58));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x5c));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x60));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 100));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x68));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x6c));
-    MemFile_WriteFloat(param_1,*(float *)((longlong)pvVar1 + 0x70));
-    auStackX_8[0] = *(undefined4 *)((longlong)pvVar1 + 0x74);
-    MemFile_WriteData(param_1,4,auStackX_8);
-    auStackX_8[0] = CONCAT31(auStackX_8[0]._1_3_,*(undefined1 *)((longlong)pvVar1 + 0x7c));
-    MemFile_WriteData(param_1,1,auStackX_8);
-    pvVar1 = (void *)((longlong)pvVar1 + 0x98);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(param_1,0xc,&this->field_0x9f8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa04);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa0c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa14);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa18);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa1c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa1c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa20);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa24);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa28);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa2c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa30);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa34);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa38);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa3c);
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + -0x18));
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + -0xc));
+    MemFile_WriteData(memFile,0xc,p);
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0xc));
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x18));
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x24));
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x30));
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)p + 0x3c));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x4c));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x48));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x50));
+    auStackX_8[0] = *(undefined4 *)((longlong)p + 0x54);
+    MemFile_WriteData(memFile,4,auStackX_8);
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x58));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x5c));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x60));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 100));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x68));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x6c));
+    MemFile_WriteFloat(memFile,*(float *)((longlong)p + 0x70));
+    auStackX_8[0] = *(undefined4 *)((longlong)p + 0x74);
+    MemFile_WriteData(memFile,4,auStackX_8);
+    auStackX_8[0] = CONCAT31(auStackX_8[0]._1_3_,*(undefined1 *)((longlong)p + 0x7c));
+    MemFile_WriteData(memFile,1,auStackX_8);
+    p = (void *)((longlong)p + 0x98);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(memFile,0xc,&this->field_0x9f8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa04);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa0c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa14);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa18);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa1c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa1c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa20);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa24);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa28);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa2c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa30);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa34);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa38);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa3c);
   auStackX_8[0] = *(undefined4 *)&this->field_0xa40;
-  MemFile_WriteData(param_1,4,auStackX_8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa44);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa48);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa4c);
-  MemFile_WriteData(param_1,0xc,&this->field_0xa6c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa78);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa7c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa80);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa84);
+  MemFile_WriteData(memFile,4,auStackX_8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa44);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa48);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa4c);
+  MemFile_WriteData(memFile,0xc,&this->field_0xa6c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa78);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa7c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa80);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa84);
   auStackX_8[0]._0_1_ = this->field_0xa88;
-  MemFile_WriteData(param_1,1,auStackX_8);
+  MemFile_WriteData(memFile,1,auStackX_8);
   auStackX_8[0]._0_1_ = this->field_0xa89;
-  MemFile_WriteData(param_1,1,auStackX_8);
+  MemFile_WriteData(memFile,1,auStackX_8);
   auStackX_8[0]._0_1_ = this->field_0xa8a;
-  MemFile_WriteData(param_1,1,auStackX_8);
-  MemFile_WriteData(param_1,0xc,&this->field_0xa8c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa98);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa9c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaa0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaa4);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaa8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaac);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xab0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xab8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xab4);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xabc);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xac0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xac4);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xac8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xacc);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xad0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xad4);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xad8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xadc);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xae0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xae4);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xae8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaec);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaf0);
+  MemFile_WriteData(memFile,1,auStackX_8);
+  MemFile_WriteData(memFile,0xc,&this->field_0xa8c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa98);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa9c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaa0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaa4);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaa8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaac);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xab0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xab8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xab4);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xabc);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xac0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xac4);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xac8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xacc);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xad0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xad4);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xad8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xadc);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xae0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xae4);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xae8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaec);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaf0);
   auStackX_8[0] = CONCAT31(auStackX_8[0]._1_3_,this->field_0xaf4);
-  MemFile_WriteData(param_1,1,auStackX_8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xaf8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb04);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb08);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb0c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb10);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb14);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb18);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb1c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb20);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb24);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb28);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb2c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xb30);
-  MemFile_WriteData(param_1,0xc,&this->field_0xb70);
+  MemFile_WriteData(memFile,1,auStackX_8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xaf8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb04);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb08);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb0c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb10);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb14);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb18);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb1c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb20);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb24);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb28);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb2c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xb30);
+  MemFile_WriteData(memFile,0xc,&this->field_0xb70);
   auStackX_8[0] = *(undefined4 *)&this->field_0xb7c;
-  MemFile_WriteData(param_1,4,auStackX_8);
+  MemFile_WriteData(memFile,4,auStackX_8);
   auStackX_8[0] = *(undefined4 *)&this->field_0xc68;
-  MemFile_WriteData(param_1,4,auStackX_8);
+  MemFile_WriteData(memFile,4,auStackX_8);
   auStackX_8[0] = *(undefined4 *)&this->field_0xc6c;
-  MemFile_WriteData(param_1,4,auStackX_8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc70);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc74);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc78);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc7c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc80);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc84);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc88);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc8c);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc90);
+  MemFile_WriteData(memFile,4,auStackX_8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc70);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc74);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc78);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc7c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc80);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc84);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc88);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc8c);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc90);
   auStackX_8[0]._0_1_ = this->field_0xca0;
-  MemFile_WriteData(param_1,1,auStackX_8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xc94);
+  MemFile_WriteData(memFile,1,auStackX_8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xc94);
   auStackX_8[0]._0_1_ = this->field_0xca1;
-  MemFile_WriteData(param_1,1,auStackX_8);
+  MemFile_WriteData(memFile,1,auStackX_8);
   auStackX_8[0] = CONCAT31(auStackX_8[0]._1_3_,this->field_0xca2);
-  MemFile_WriteData(param_1,1,auStackX_8);
+  MemFile_WriteData(memFile,1,auStackX_8);
   auStackX_8[0] = *(undefined4 *)&this->field_0xc9c;
-  MemFile_WriteData(param_1,4,auStackX_8);
+  MemFile_WriteData(memFile,4,auStackX_8);
   return;
 }
 
@@ -3025,210 +3027,210 @@ BgVehiclePhysicsTwoWheeled::SaveToMemFile(BgVehiclePhysicsTwoWheeled *this,Memor
 
 void __thiscall
 BgVehiclePhysicsTwoWheeled::LoadFromMemFile
-          (BgVehiclePhysicsTwoWheeled *this,MemoryFile *param_1,uint param_2)
+          (BgVehiclePhysicsTwoWheeled *this,MemoryFile *memFile,uint savedVersion)
 
 {
-  Wheel *pWVar1;
-  longlong lVar2;
-  float fVar3;
+  Wheel *wheel;
+  longlong lVar1;
+  float fVar2;
   undefined4 auStackX_18 [2];
   
-  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,param_1,param_2);
-  pWVar1 = (Wheel *)&this->field_0x2d8;
-  lVar2 = 0xc;
+  BgVehiclePhysics::LoadFromMemFile((BgVehiclePhysics *)this,memFile,savedVersion);
+  wheel = (Wheel *)&this->field_0x2d8;
+  lVar1 = 0xc;
   do {
-    MemFile_ReadWheel(param_2,param_1,pWVar1);
-    pWVar1 = pWVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0x9f8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0x9fc = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa00 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa04 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa0c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa14 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa18 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa1c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa1c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa20 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa24 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa28 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa2c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa30 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa34 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa38 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa3c = fVar3;
-  MemFile_ReadData(param_1,4,auStackX_18);
+    MemFile_ReadWheel(savedVersion,memFile,wheel);
+    wheel = wheel + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0x9f8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0x9fc = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa00 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa04 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa0c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa14 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa18 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa1c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa1c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa20 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa24 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa28 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa2c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa30 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa34 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa38 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa3c = fVar2;
+  MemFile_ReadData(memFile,4,auStackX_18);
   *(undefined4 *)&this->field_0xa40 = auStackX_18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa44 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa48 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa4c = fVar3;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa44 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa48 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa4c = fVar2;
   *(undefined4 *)&this->field_0xa54 = 0xffffff;
   *(undefined4 *)&this->field_0xa58 = 0xffffff;
   *(undefined4 *)&this->field_0xa5c = 0xffffff;
   *(undefined4 *)&this->field_0xa60 = 0xffffff;
   *(undefined4 *)&this->field_0xa64 = 0xffffff;
   *(undefined4 *)&this->field_0xa68 = 0xffffff;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa6c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa70 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa74 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa78 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa7c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa80 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa84 = fVar3;
-  MemFile_ReadData(param_1,1,auStackX_18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa6c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa70 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa74 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa78 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa7c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa80 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa84 = fVar2;
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xa88 = (undefined1)auStackX_18[0];
-  MemFile_ReadData(param_1,1,auStackX_18);
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xa89 = (undefined1)auStackX_18[0];
-  MemFile_ReadData(param_1,1,auStackX_18);
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xa8a = (undefined1)auStackX_18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa8c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa90 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa94 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa98 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xa9c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaa0 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaa4 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaa8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaac = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xab0 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xab8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xab4 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xabc = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xac0 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xac4 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xac8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xacc = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xad0 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xad4 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xad8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xadc = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xae0 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xae4 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xae8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaec = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaf0 = fVar3;
-  MemFile_ReadData(param_1,1,auStackX_18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa8c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa90 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa94 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa98 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xa9c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaa0 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaa4 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaa8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaac = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xab0 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xab8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xab4 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xabc = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xac0 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xac4 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xac8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xacc = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xad0 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xad4 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xad8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xadc = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xae0 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xae4 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xae8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaec = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaf0 = fVar2;
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xaf4 = (undefined1)auStackX_18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xaf8 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb04 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb08 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb0c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb10 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb14 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb18 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb1c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb20 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb24 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb28 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb2c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb30 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb70 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb74 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xb78 = fVar3;
-  MemFile_ReadData(param_1,4,auStackX_18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xaf8 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb04 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb08 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb0c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb10 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb14 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb18 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb1c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb20 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb24 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb28 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb2c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb30 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb70 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb74 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xb78 = fVar2;
+  MemFile_ReadData(memFile,4,auStackX_18);
   *(undefined4 *)&this->field_0xb7c = auStackX_18[0];
-  MemFile_ReadData(param_1,4,auStackX_18);
+  MemFile_ReadData(memFile,4,auStackX_18);
   *(undefined4 *)&this->field_0xc68 = auStackX_18[0];
-  MemFile_ReadData(param_1,4,auStackX_18);
+  MemFile_ReadData(memFile,4,auStackX_18);
   *(undefined4 *)&this->field_0xc6c = auStackX_18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc70 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc74 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc78 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc7c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc80 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc84 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc88 = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc8c = fVar3;
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc90 = fVar3;
-  MemFile_ReadData(param_1,1,auStackX_18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc70 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc74 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc78 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc7c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc80 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc84 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc88 = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc8c = fVar2;
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc90 = fVar2;
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xca0 = (undefined1)auStackX_18[0];
-  fVar3 = MemFile_ReadFloat(param_1);
-  *(float *)&this->field_0xc94 = fVar3;
-  MemFile_ReadData(param_1,1,auStackX_18);
+  fVar2 = MemFile_ReadFloat(memFile);
+  *(float *)&this->field_0xc94 = fVar2;
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xca1 = (undefined1)auStackX_18[0];
-  MemFile_ReadData(param_1,1,auStackX_18);
+  MemFile_ReadData(memFile,1,auStackX_18);
   this->field_0xca2 = (undefined1)auStackX_18[0];
-  if (2 < param_2) {
-    MemFile_ReadData(param_1,4,auStackX_18);
+  if (2 < savedVersion) {
+    MemFile_ReadData(memFile,4,auStackX_18);
     *(undefined4 *)&this->field_0xc9c = auStackX_18[0];
   }
   return;

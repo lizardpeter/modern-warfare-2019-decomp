@@ -2,16 +2,16 @@
 
 // 1417BF490  StreamDistance  (stream/stream_distance.h:52)
 
-StreamDistance * __thiscall StreamDistance::StreamDistance(StreamDistance *this,float param_1)
+StreamDistance * __thiscall StreamDistance::StreamDistance(StreamDistance *this,float distance)
 
 {
   this->mValue = 0xffffffff;
-  if (((uint)param_1 & 0x7f800000) == 0x7f800000) {
+  if (((uint)distance & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
   }
-  this->mValue = (uint)param_1 >> 7;
+  this->mValue = (uint)distance >> 7;
   return this;
 }
 
@@ -56,7 +56,7 @@ void __thiscall ScopedStreamTreeLock::~ScopedStreamTreeLock(ScopedStreamTreeLock
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader param_1,void *param_2)
+void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader header,void *data)
 
 {
   float *pfVar1;
@@ -71,14 +71,14 @@ void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader param_1,void *par
   
   auVar8 = ZEXT1264(ZEXT812(0));
   local_res8 = 0;
-  if ((param_1.physicsLibrary)->isMotionPropertiesList != false) {
+  if ((header.physicsLibrary)->isMotionPropertiesList != false) {
     puVar7 = (ushort *)
-             ((longlong)&((param_1.soundBankResident)->bank).soundTable.timeScaleSettings + 4);
+             ((longlong)&((header.soundBankResident)->bank).soundTable.timeScaleSettings + 4);
     do {
       iVar5 = 0;
       if (*puVar7 != 0) {
         do {
-          uVar4 = DB_GetMaterialIndex((param_1.model)->materialHandles
+          uVar4 = DB_GetMaterialIndex((header.model)->materialHandles
                                       [(int)((uint)puVar7[1] + iVar5)]);
           if (0xb3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -87,7 +87,7 @@ void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader param_1,void *par
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-          if ((*(uint *)((longlong)param_2 + (ulonglong)(uVar4 >> 5) * 4 + 8) & uVar6) == 0) {
+          if ((*(uint *)((longlong)data + (ulonglong)(uVar4 >> 5) * 4 + 8) & uVar6) == 0) {
             s_minDistSqForMaterials[(int)uVar4] = auVar8._0_4_;
             if (0xb3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -95,7 +95,7 @@ void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader param_1,void *par
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar2 = (uint *)((longlong)param_2 + (ulonglong)(uVar4 >> 5) * 4 + 8);
+            puVar2 = (uint *)((longlong)data + (ulonglong)(uVar4 >> 5) * 4 + 8);
             *puVar2 = *puVar2 | uVar6;
           }
           else {
@@ -109,7 +109,7 @@ void __cdecl ComputeMaterialMinDistancesForXModel(XAssetHeader param_1,void *par
       local_res8 = local_res8 + 1;
       puVar7 = puVar7 + 0x20;
       auVar8 = ZEXT464((uint)(*pfVar1 * *pfVar1));
-    } while (local_res8 < (int)(uint)(param_1.model)->numLods);
+    } while (local_res8 < (int)(uint)(header.model)->numLods);
   }
   return;
 }
@@ -193,7 +193,7 @@ void __cdecl Stream_MaterialMinDistancesTable_Recompute(void)
 
 // 1417BFBA0  Byte4PackVertexColor  (universal/com_color.h:199)
 
-void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
+void __cdecl Byte4PackVertexColor(vec4_t *from,uchar *to)
 
 {
   undefined1 auVar1 [16];
@@ -203,7 +203,7 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
   
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[0] * 255.0 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[0] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < (int)auVar1._0_4_) {
     iVar3 = 0xff;
@@ -212,8 +212,8 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  *param_2 = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[1] * 255.0 + 0.5)),1);
+  *to = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[1] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -222,8 +222,8 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[1] = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[2] * 255.0 + 0.5)),1);
+  to[1] = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[2] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -232,8 +232,8 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[2] = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[3] * 255.0 + 0.5)),1);
+  to[2] = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[3] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -242,7 +242,7 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[3] = uVar2;
+  to[3] = uVar2;
   return;
 }
 
@@ -253,7 +253,7 @@ void __cdecl Byte4PackVertexColor(vec4_t *param_1,uchar *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl Stream_DistanceSqToAABB(StreamTreeContext *param_1,ExtentBounds *param_2)
+float __cdecl Stream_DistanceSqToAABB(StreamTreeContext *context,ExtentBounds *aabb)
 
 {
   float fVar1;
@@ -270,32 +270,32 @@ float __cdecl Stream_DistanceSqToAABB(StreamTreeContext *param_1,ExtentBounds *p
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   auVar4._4_8_ = local_48._4_8_;
-  auVar4._0_4_ = (param_2->maxs).v[0];
+  auVar4._0_4_ = (aabb->maxs).v[0];
   auVar4._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)(param_2->maxs).v[1]),0x10);
-  local_68 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(param_2->maxs).v[2]),0x20);
+  auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)(aabb->maxs).v[1]),0x10);
+  local_68 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(aabb->maxs).v[2]),0x20);
   auVar3._4_8_ = local_68._4_8_;
-  auVar3._0_4_ = (param_2->mins).v[0];
+  auVar3._0_4_ = (aabb->mins).v[0];
   auVar3._12_4_ = 0;
-  auVar2 = vminps_avx((undefined1  [16])local_68,(undefined1  [16])(param_1->viewPos).v);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_2->mins).v[1]),0x10);
-  local_58 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(param_2->mins).v[2]),0x20);
+  auVar2 = vminps_avx((undefined1  [16])local_68,(undefined1  [16])(context->viewPos).v);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(aabb->mins).v[1]),0x10);
+  local_58 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(aabb->mins).v[2]),0x20);
   local_78 = (__m128)vmaxps_avx(auVar2,(undefined1  [16])local_58);
-  auVar3 = vsubps_avx((undefined1  [16])local_78,(undefined1  [16])(param_1->viewPos).v);
+  auVar3 = vsubps_avx((undefined1  [16])local_78,(undefined1  [16])(context->viewPos).v);
   auVar2._0_4_ = auVar3._0_4_ * auVar3._0_4_;
   auVar2._4_4_ = auVar3._4_4_ * auVar3._4_4_;
   auVar2._8_4_ = auVar3._8_4_ * auVar3._8_4_;
   auVar2._12_4_ = auVar3._12_4_ * auVar3._12_4_;
   auVar3 = vinsertps_avx(auVar2,auVar2,8);
   auVar3 = vhaddps_avx(auVar3,auVar3);
-  local_48 = (param_1->viewDir).v;
+  local_48 = (context->viewDir).v;
   auVar3 = vhaddps_avx(auVar3,auVar3);
-  local_88.m128_u64[0] = (param_1->viewPos).v.m128_u64[0];
-  local_88.m128_u64[1] = (param_1->viewPos).v.m128_u64[1];
+  local_88.m128_u64[0] = (context->viewPos).v.m128_u64[0];
+  local_88.m128_u64[1] = (context->viewPos).v.m128_u64[1];
   fVar1 = Stream_CalculateDistanceSq_ApplyZoomFactor
                     ((float4 *)&local_58,(float4 *)&local_68,auVar3._0_4_,(float4 *)&local_78,
-                     (float4 *)&local_88,(float4 *)&local_48,param_1->zoomFactor,
-                     param_1->cosFovLimit,1.0);
+                     (float4 *)&local_88,(float4 *)&local_48,context->zoomFactor,
+                     context->cosFovLimit,1.0);
   return fVar1;
 }
 
@@ -331,52 +331,53 @@ float __cdecl Stream_DistanceSqToAABB(StreamTreeContext *param_1,ExtentBounds *p
 
 void __cdecl
 Stream_ProcessVolumeSpan<StreamMtlGroup>
-          (StreamMtlGroup *param_1,MaterialStreamTreeContext *param_2,float param_3,float param_4)
+          (StreamMtlGroup *mtlGroup,MaterialStreamTreeContext *context,float nodeDistSq,
+          float nodeStreamDistance)
 
 {
   float fVar1;
   ushort uVar2;
   int iVar3;
-  StreamKey *pSVar4;
-  StreamMtlImgInfo *pSVar5;
-  StreamFrontendGlob *pSVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
+  StreamKey *streamKey;
+  StreamMtlImgInfo *pSVar4;
+  StreamFrontendGlob *pSVar5;
+  dvar_t *pdVar6;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  GfxImage *pGVar12;
-  uint uVar13;
+  ulonglong uVar10;
+  GfxImage *pGVar11;
+  uint uVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  ushort *puVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  ushort *puVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
   undefined1 in_register_00001284 [60];
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar30 [64];
   undefined1 in_ZMM9 [64];
+  undefined1 auVar31 [64];
   undefined1 auVar32 [64];
   undefined1 auVar33 [64];
+  float viewDistanceScaleSq;
   undefined1 auVar34 [64];
-  float fVar35;
+  undefined1 auVar35 [64];
   undefined1 auVar36 [64];
-  undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
   undefined1 auStackY_1d8 [32];
   uint local_180;
   uint local_17c;
@@ -396,49 +397,49 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
   undefined1 local_48 [16];
   undefined1 extraout_var [60];
   
-  auVar36._4_60_ = in_register_000012c4;
-  auVar36._0_4_ = param_4;
-  auVar38._4_60_ = in_register_00001284;
-  auVar38._0_4_ = param_3;
+  auVar34._4_60_ = in_register_000012c4;
+  auVar34._0_4_ = nodeStreamDistance;
+  auVar36._4_60_ = in_register_00001284;
+  auVar36._0_4_ = nodeDistSq;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  pSVar4 = param_1->volumesKey;
+  streamKey = mtlGroup->volumesKey;
+  auVar34 = ZEXT1664(auVar34._0_16_);
   auVar36 = ZEXT1664(auVar36._0_16_);
-  auVar38 = ZEXT1664(auVar38._0_16_);
-  if (pSVar4 != (StreamKey *)0x0) {
-    local_158 = param_1;
-    Stream_RequestGeneric(pSVar4);
-    bVar8 = Stream_GenericIsSafeToUse(pSVar4);
+  if (streamKey != (StreamKey *)0x0) {
+    local_158 = mtlGroup;
+    Stream_RequestGeneric(streamKey);
+    bVar7 = Stream_GenericIsSafeToUse(streamKey);
     local_78 = in_ZMM9._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_48 = in_ZMM6._0_16_;
-    if (bVar8) {
-      if ((pSVar4->flags & 2) == 0) {
-        local_168 = Stream_AddressSpace_ResolveHandle(&(pSVar4->data).dataHandle);
+    if (bVar7) {
+      if ((streamKey->flags & 2) == 0) {
+        local_168 = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
         local_78 = in_ZMM9._0_16_;
         local_68 = in_ZMM8._0_16_;
         local_48 = in_ZMM6._0_16_;
       }
       else {
-        local_168 = (pSVar4->data).residentData;
+        local_168 = (streamKey->data).residentData;
       }
-      auVar37 = ZEXT464(0x7f7fff80);
-      fVar35 = 1.0;
-      local_160 = (ulonglong)pSVar4->dataSize / 0x18;
-      uVar16 = 0;
+      auVar35 = ZEXT464(0x7f7fff80);
+      viewDistanceScaleSq = 1.0;
+      local_160 = (ulonglong)streamKey->dataSize / 0x18;
+      uVar15 = 0;
       local_17c = 0;
       local_180 = 0;
-      if (param_1->mtlInfoCount != 0) {
-        auVar34 = ZEXT464(0x7f7fffff);
+      if (mtlGroup->mtlInfoCount != 0) {
+        auVar33 = ZEXT464(0x7f7fffff);
         do {
-          pSVar5 = param_1->infos;
-          uVar15 = (ulonglong)local_180;
-          uVar2 = pSVar5[uVar15].volumeCount;
+          pSVar4 = mtlGroup->infos;
+          uVar14 = (ulonglong)local_180;
+          uVar2 = pSVar4[uVar14].volumeCount;
           if ((uVar2 & 0x7fff) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x15e
                                ,ASSERT_TYPE_ASSERT,"(volumeCount > 0)","%s");
           }
-          if (param_2->streamTree->materialCount <= (uint)pSVar5[uVar15].assetIndex) {
+          if (context->streamTree->materialCount <= (uint)pSVar4[uVar14].assetIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x15f
                                ,ASSERT_TYPE_ASSERT,
@@ -447,14 +448,14 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
                                "mtlInfo.assetIndex doesn\'t index context.streamTree->materialCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar9 = (uVar2 & 0xffff7fff) + uVar16;
-          uVar13 = (uint)local_160;
-          if (uVar9 < (uint)local_160) {
-            uVar13 = uVar9;
+          uVar8 = (uVar2 & 0xffff7fff) + uVar15;
+          uVar12 = (uint)local_160;
+          if (uVar8 < (uint)local_160) {
+            uVar12 = uVar8;
           }
-          uVar9 = DB_GetMaterialIndex(param_2->streamTree->materials[pSVar5[uVar15].assetIndex]);
+          uVar8 = DB_GetMaterialIndex(context->streamTree->materials[pSVar4[uVar14].assetIndex]);
           local_178.m128_u64[0] = (ulong64)streamFrontendGlob;
-          if (0xb3ff < uVar9) {
+          if (0xb3ff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -466,79 +467,79 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
           iVar3 = *(int *)((longlong)
                            &((StreamSortDistanceTracked<46080> *)
                             (&streamFrontendGlob->modelDistance + 1))->_padding_ +
-                          (longlong)(int)uVar9 * 4);
+                          (longlong)(int)uVar8 * 4);
           if (iVar3 == -1) {
-            auVar32 = ZEXT1664(auVar37._0_16_);
+            auVar31 = ZEXT1664(auVar35._0_16_);
           }
           else {
-            auVar32 = ZEXT464((uint)(iVar3 << 7));
+            auVar31 = ZEXT464((uint)(iVar3 << 7));
           }
-          fVar19 = auVar32._0_4_;
-          if (auVar36._0_4_ < fVar19) {
-            fVar1 = s_minDistSqForMaterials[uVar9];
-            auVar33 = ZEXT464((uint)fVar1);
-            auVar23 = ZEXT416((uint)fVar1);
-            auVar21 = vmaxss_avx(ZEXT416((uint)fVar1),auVar38._0_16_);
-            if ((auVar21._0_4_ + fVar35) * pSVar5[uVar15].minHimipInvSqRadii *
-                *(float *)&param_2->field_0x28 < fVar19) {
-              uVar15 = (ulonglong)uVar16;
-              auVar21 = auVar34._0_16_;
-              if (uVar16 < uVar13) {
-                uVar14 = (ulonglong)(uVar13 - uVar16);
-                uVar11 = (ulonglong)uVar16;
-                uVar16 = uVar16 + (uVar13 - uVar16);
-                puVar18 = (ushort *)(local_168 + uVar11 * 0x18 + 0x12);
+          fVar18 = auVar31._0_4_;
+          if (auVar34._0_4_ < fVar18) {
+            fVar1 = s_minDistSqForMaterials[uVar8];
+            auVar32 = ZEXT464((uint)fVar1);
+            auVar22 = ZEXT416((uint)fVar1);
+            auVar20 = vmaxss_avx(ZEXT416((uint)fVar1),auVar36._0_16_);
+            if ((auVar20._0_4_ + viewDistanceScaleSq) * pSVar4[uVar14].minHimipInvSqRadii *
+                *(float *)&context->field_0x28 < fVar18) {
+              uVar14 = (ulonglong)uVar15;
+              auVar20 = auVar33._0_16_;
+              if (uVar15 < uVar12) {
+                uVar13 = (ulonglong)(uVar12 - uVar15);
+                uVar10 = (ulonglong)uVar15;
+                uVar15 = uVar15 + (uVar12 - uVar15);
+                puVar17 = (ushort *)(local_168 + uVar10 * 0x18 + 0x12);
                 do {
-                  auVar31 = ZEXT1664(auVar21);
-                  auVar21._0_4_ = (float)*puVar18;
-                  auVar21._4_8_ = SUB128(ZEXT812(0),4);
-                  auVar21._12_4_ = 0;
-                  auVar23._0_4_ = (float)puVar18[1];
-                  auVar23._4_8_ = SUB128(ZEXT812(0),4);
-                  auVar23._12_4_ = 0;
-                  auVar29._4_8_ = local_108._4_8_;
-                  auVar29._0_4_ = (float)puVar18[-1];
-                  auVar29._12_4_ = 0;
-                  auVar21 = vinsertps_avx(auVar29,auVar21,0x10);
-                  local_108 = vinsertps_avx(auVar21,auVar23,0x20);
-                  auVar27._4_8_ = local_f8._4_8_;
-                  auVar27._0_4_ = *(undefined4 *)(puVar18 + -9);
-                  auVar27._12_4_ = 0;
-                  auVar21 = vinsertps_avx(auVar27,ZEXT416(*(uint *)(puVar18 + -7)),0x10);
-                  local_f8 = vinsertps_avx(auVar21,ZEXT416(*(uint *)(puVar18 + -5)),0x20);
+                  auVar30 = ZEXT1664(auVar20);
+                  auVar20._0_4_ = (float)*puVar17;
+                  auVar20._4_8_ = SUB128(ZEXT812(0),4);
+                  auVar20._12_4_ = 0;
+                  auVar22._0_4_ = (float)puVar17[1];
+                  auVar22._4_8_ = SUB128(ZEXT812(0),4);
+                  auVar22._12_4_ = 0;
+                  auVar28._4_8_ = local_108._4_8_;
+                  auVar28._0_4_ = (float)puVar17[-1];
+                  auVar28._12_4_ = 0;
+                  auVar20 = vinsertps_avx(auVar28,auVar20,0x10);
+                  local_108 = vinsertps_avx(auVar20,auVar22,0x20);
+                  auVar26._4_8_ = local_f8._4_8_;
+                  auVar26._0_4_ = *(undefined4 *)(puVar17 + -9);
+                  auVar26._12_4_ = 0;
+                  auVar20 = vinsertps_avx(auVar26,ZEXT416(*(uint *)(puVar17 + -7)),0x10);
+                  local_f8 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(puVar17 + -5)),0x20);
                   local_128._0_4_ = local_f8._0_4_ + local_108._0_4_;
                   local_128._4_4_ = local_f8._4_4_ + local_108._4_4_;
                   local_128._8_4_ = local_f8._8_4_ + local_108._8_4_;
                   local_128._12_4_ = local_f8._12_4_ + local_108._12_4_;
-                  auVar21 = vminps_avx((undefined1  [16])local_128,*(undefined1 (*) [16])param_2);
+                  auVar20 = vminps_avx((undefined1  [16])local_128,*(undefined1 (*) [16])context);
                   local_118 = (__m128)vsubps_avx(local_f8,local_108);
-                  local_138 = (__m128)vmaxps_avx(auVar21,(undefined1  [16])local_118);
-                  auVar21 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])param_2);
-                  auVar24._0_4_ = auVar21._0_4_ * auVar21._0_4_;
-                  auVar24._4_4_ = auVar21._4_4_ * auVar21._4_4_;
-                  auVar24._8_4_ = auVar21._8_4_ * auVar21._8_4_;
-                  auVar24._12_4_ = auVar21._12_4_ * auVar21._12_4_;
-                  auVar21 = vinsertps_avx(auVar24,auVar24,8);
-                  auVar21 = vhaddps_avx(auVar21,auVar21);
-                  local_178 = *(__m128 *)&param_2->field_0x10;
-                  auVar21 = vhaddps_avx(auVar21,auVar21);
-                  local_148 = *(__m128 *)param_2;
-                  auVar20._0_4_ =
+                  local_138 = (__m128)vmaxps_avx(auVar20,(undefined1  [16])local_118);
+                  auVar20 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])context);
+                  auVar23._0_4_ = auVar20._0_4_ * auVar20._0_4_;
+                  auVar23._4_4_ = auVar20._4_4_ * auVar20._4_4_;
+                  auVar23._8_4_ = auVar20._8_4_ * auVar20._8_4_;
+                  auVar23._12_4_ = auVar20._12_4_ * auVar20._12_4_;
+                  auVar20 = vinsertps_avx(auVar23,auVar23,8);
+                  auVar20 = vhaddps_avx(auVar20,auVar20);
+                  local_178 = *(__m128 *)&context->field_0x10;
+                  auVar20 = vhaddps_avx(auVar20,auVar20);
+                  local_148 = *(__m128 *)context;
+                  auVar19._0_4_ =
                        Stream_CalculateDistanceSq_ApplyZoomFactor
-                                 ((float4 *)&local_118,(float4 *)&local_128,auVar21._0_4_,
+                                 ((float4 *)&local_118,(float4 *)&local_128,auVar20._0_4_,
                                   (float4 *)&local_138,(float4 *)&local_148,(float4 *)&local_178,
-                                  *(float *)&param_2->field_0x20,*(float *)&param_2->field_0x24,
-                                  fVar35);
-                  fVar19 = auVar32._0_4_;
-                  auVar23 = auVar33._0_16_;
-                  auVar20._4_60_ = extraout_var;
-                  puVar18 = puVar18 + 0xc;
-                  auVar21 = vminss_avx(auVar20._0_16_,auVar31._0_16_);
-                  uVar14 = uVar14 - 1;
-                } while (uVar14 != 0);
+                                  *(float *)&context->field_0x20,*(float *)&context->field_0x24,
+                                  viewDistanceScaleSq);
+                  fVar18 = auVar31._0_4_;
+                  auVar22 = auVar32._0_16_;
+                  auVar19._4_60_ = extraout_var;
+                  puVar17 = puVar17 + 0xc;
+                  auVar20 = vminss_avx(auVar19._0_16_,auVar30._0_16_);
+                  uVar13 = uVar13 - 1;
+                } while (uVar13 != 0);
               }
               if ((short)uVar2 < 0) {
-                if (1 < *(uint *)&param_2->field_0x34) {
+                if (1 < *(uint *)&context->field_0x34) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp"
                                      ,0x185,ASSERT_TYPE_ASSERT,
@@ -547,48 +548,48 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
                                      "context.localClientIndex doesn\'t index streamFrontendGlob->minDistanceToClutter\n\t%i not in [0, %i)"
                                     );
                 }
-                auVar21 = vmaxss_avx(ZEXT416((uint)(streamFrontendGlob->minDistanceToClutter
-                                                    [*(int *)&param_2->field_0x34] *
+                auVar20 = vmaxss_avx(ZEXT416((uint)(streamFrontendGlob->minDistanceToClutter
+                                                    [*(int *)&context->field_0x34] *
                                                    streamFrontendGlob->minDistanceToClutter
-                                                   [*(int *)&param_2->field_0x34])),auVar21);
+                                                   [*(int *)&context->field_0x34])),auVar20);
               }
-              auVar21 = vmaxss_avx(auVar21,auVar23);
-              fVar1 = (auVar21._0_4_ + fVar35) * *(float *)(local_168 + uVar15 * 0x18 + 0xc) *
-                      *(float *)&param_2->field_0x28;
-              uVar13 = uVar16;
-              if (fVar1 < fVar19) {
+              auVar20 = vmaxss_avx(auVar20,auVar22);
+              fVar1 = (auVar20._0_4_ + viewDistanceScaleSq) *
+                      *(float *)(local_168 + uVar14 * 0x18 + 0xc) * *(float *)&context->field_0x28;
+              uVar12 = uVar15;
+              if (fVar1 < fVar18) {
                 local_178.m128_f32[0] = fVar1;
                 if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                      ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
                 }
-                Stream_AddMaterialDistance(uVar9,(StreamDistance)((uint)fVar1 >> 7));
+                Stream_AddMaterialDistance(uVar8,(StreamDistance)((uint)fVar1 >> 7));
               }
             }
           }
-          uVar16 = uVar13;
+          uVar15 = uVar12;
           local_180 = local_180 + 1;
-          param_1 = local_158;
+          mtlGroup = local_158;
         } while (local_180 < local_158->mtlInfoCount);
       }
-      if (param_1->imgInfoCount != 0) {
+      if (mtlGroup->imgInfoCount != 0) {
         do {
-          pSVar5 = param_1->infos;
-          uVar9 = param_1->mtlInfoCount + local_17c;
-          if ((short)pSVar5[uVar9].volumeCount < 0) {
+          pSVar4 = mtlGroup->infos;
+          uVar8 = mtlGroup->mtlInfoCount + local_17c;
+          if ((short)pSVar4[uVar8].volumeCount < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x193
                                ,ASSERT_TYPE_ASSERT,
                                "(( imgInfo.volumeCount & STREAM_MATERIAL_TREE_CLUTTER_BIT ) == 0)",
                                "%s");
           }
-          if (pSVar5[uVar9].volumeCount == 0) {
+          if (pSVar4[uVar8].volumeCount == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x194
                                ,ASSERT_TYPE_ASSERT,"(imgInfo.volumeCount > 0)","%s");
           }
-          if (param_2->streamTree->imageCount <= (uint)pSVar5[uVar9].assetIndex) {
+          if (context->streamTree->imageCount <= (uint)pSVar4[uVar8].assetIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x195
                                ,ASSERT_TYPE_ASSERT,
@@ -597,13 +598,13 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
                                "imgInfo.assetIndex doesn\'t index context.streamTree->imageCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar10 = pSVar5[uVar9].volumeCount + uVar16;
-          uVar13 = (uint)local_160;
-          if (uVar10 < (uint)local_160) {
-            uVar13 = uVar10;
+          uVar9 = pSVar4[uVar8].volumeCount + uVar15;
+          uVar12 = (uint)local_160;
+          if (uVar9 < (uint)local_160) {
+            uVar12 = uVar9;
           }
-          uVar10 = DB_GetGfxImageIndex(param_2->streamTree->images[pSVar5[uVar9].assetIndex]);
-          if (0x13fff < uVar10) {
+          uVar9 = DB_GetGfxImageIndex(context->streamTree->images[pSVar4[uVar8].assetIndex]);
+          if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -615,77 +616,78 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
           iVar3 = *(int *)((longlong)
                            &((StreamSortDistanceTracked<81920> *)
                             (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                          (longlong)(int)uVar10 * 4);
+                          (longlong)(int)uVar9 * 4);
           if (iVar3 == -1) {
-            auVar34 = ZEXT1664(auVar37._0_16_);
+            auVar33 = ZEXT1664(auVar35._0_16_);
           }
           else {
-            uVar17 = iVar3 << 7;
-            local_178.m128_u32[0] = uVar17;
-            auVar34 = ZEXT464(uVar17);
+            uVar16 = iVar3 << 7;
+            local_178.m128_u32[0] = uVar16;
+            auVar33 = ZEXT464(uVar16);
           }
-          uVar17 = uVar13;
-          if (((auVar36._0_4_ < auVar34._0_4_) &&
-              ((auVar38._0_4_ + fVar35) * pSVar5[uVar9].minHimipInvSqRadii *
-               *(float *)&param_2->field_0x28 < auVar34._0_4_)) &&
-             (auVar32 = ZEXT1664(auVar34._0_16_), uVar17 = uVar16, uVar16 < uVar13)) {
-            uVar15 = (ulonglong)(uVar13 - uVar16);
-            uVar17 = uVar16 + (uVar13 - uVar16);
-            puVar18 = (ushort *)(local_168 + (ulonglong)uVar16 * 0x18 + 0x12);
+          uVar16 = uVar12;
+          if (((auVar34._0_4_ < auVar33._0_4_) &&
+              ((auVar36._0_4_ + viewDistanceScaleSq) * pSVar4[uVar8].minHimipInvSqRadii *
+               *(float *)&context->field_0x28 < auVar33._0_4_)) &&
+             (auVar31 = ZEXT1664(auVar33._0_16_), uVar16 = uVar15, uVar15 < uVar12)) {
+            uVar14 = (ulonglong)(uVar12 - uVar15);
+            uVar16 = uVar15 + (uVar12 - uVar15);
+            puVar17 = (ushort *)(local_168 + (ulonglong)uVar15 * 0x18 + 0x12);
             do {
-              auVar22._0_4_ = (float)*puVar18;
-              auVar22._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
-              auVar25._0_4_ = (float)puVar18[1];
-              auVar25._4_8_ = SUB128(ZEXT812(0),4);
-              auVar25._12_4_ = 0;
-              auVar30._4_8_ = local_f8._4_8_;
-              auVar30._0_4_ = (float)puVar18[-1];
-              auVar30._12_4_ = 0;
-              auVar21 = vinsertps_avx(auVar30,auVar22,0x10);
-              local_f8 = vinsertps_avx(auVar21,auVar25,0x20);
-              auVar28._4_8_ = local_108._4_8_;
-              auVar28._0_4_ = *(undefined4 *)(puVar18 + -9);
-              auVar28._12_4_ = 0;
-              auVar21 = vinsertps_avx(auVar28,ZEXT416(*(uint *)(puVar18 + -7)),0x10);
-              local_108 = vinsertps_avx(auVar21,ZEXT416(*(uint *)(puVar18 + -5)),0x20);
+              auVar21._0_4_ = (float)*puVar17;
+              auVar21._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
+              auVar24._0_4_ = (float)puVar17[1];
+              auVar24._4_8_ = SUB128(ZEXT812(0),4);
+              auVar24._12_4_ = 0;
+              auVar29._4_8_ = local_f8._4_8_;
+              auVar29._0_4_ = (float)puVar17[-1];
+              auVar29._12_4_ = 0;
+              auVar20 = vinsertps_avx(auVar29,auVar21,0x10);
+              local_f8 = vinsertps_avx(auVar20,auVar24,0x20);
+              auVar27._4_8_ = local_108._4_8_;
+              auVar27._0_4_ = *(undefined4 *)(puVar17 + -9);
+              auVar27._12_4_ = 0;
+              auVar20 = vinsertps_avx(auVar27,ZEXT416(*(uint *)(puVar17 + -7)),0x10);
+              local_108 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(puVar17 + -5)),0x20);
               local_148._0_4_ = local_108._0_4_ + local_f8._0_4_;
               local_148._4_4_ = local_108._4_4_ + local_f8._4_4_;
               local_148._8_4_ = local_108._8_4_ + local_f8._8_4_;
               local_148._12_4_ = local_108._12_4_ + local_f8._12_4_;
-              auVar21 = vminps_avx((undefined1  [16])local_148,*(undefined1 (*) [16])param_2);
+              auVar20 = vminps_avx((undefined1  [16])local_148,*(undefined1 (*) [16])context);
               local_178 = (__m128)vsubps_avx(local_108,local_f8);
-              local_138 = (__m128)vmaxps_avx(auVar21,(undefined1  [16])local_178);
-              auVar21 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])param_2);
-              auVar26._0_4_ = auVar21._0_4_ * auVar21._0_4_;
-              auVar26._4_4_ = auVar21._4_4_ * auVar21._4_4_;
-              auVar26._8_4_ = auVar21._8_4_ * auVar21._8_4_;
-              auVar26._12_4_ = auVar21._12_4_ * auVar21._12_4_;
-              auVar21 = vinsertps_avx(auVar26,auVar26,8);
-              auVar21 = vhaddps_avx(auVar21,auVar21);
-              local_118 = *(__m128 *)&param_2->field_0x10;
-              auVar21 = vhaddps_avx(auVar21,auVar21);
-              local_128 = *(__m128 *)param_2;
-              fVar19 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                                 ((float4 *)&local_178,(float4 *)&local_148,auVar21._0_4_,
+              local_138 = (__m128)vmaxps_avx(auVar20,(undefined1  [16])local_178);
+              auVar20 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])context);
+              auVar25._0_4_ = auVar20._0_4_ * auVar20._0_4_;
+              auVar25._4_4_ = auVar20._4_4_ * auVar20._4_4_;
+              auVar25._8_4_ = auVar20._8_4_ * auVar20._8_4_;
+              auVar25._12_4_ = auVar20._12_4_ * auVar20._12_4_;
+              auVar20 = vinsertps_avx(auVar25,auVar25,8);
+              auVar20 = vhaddps_avx(auVar20,auVar20);
+              local_118 = *(__m128 *)&context->field_0x10;
+              auVar20 = vhaddps_avx(auVar20,auVar20);
+              local_128 = *(__m128 *)context;
+              fVar18 = Stream_CalculateDistanceSq_ApplyZoomFactor
+                                 ((float4 *)&local_178,(float4 *)&local_148,auVar20._0_4_,
                                   (float4 *)&local_138,(float4 *)&local_128,(float4 *)&local_118,
-                                  *(float *)&param_2->field_0x20,*(float *)&param_2->field_0x24,
-                                  fVar35);
-              pdVar7 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-              auVar21 = vminss_avx(ZEXT416((uint)((fVar19 + fVar35) * *(float *)(puVar18 + -3) *
-                                                 *(float *)&param_2->field_0x28)),auVar34._0_16_);
-              auVar34 = ZEXT1664(auVar21);
-              uVar15 = uVar15 - 1;
-              puVar18 = puVar18 + 0xc;
-            } while (uVar15 != 0);
-            fVar19 = auVar21._0_4_;
-            if (fVar19 < auVar32._0_4_) {
-              local_178.m128_u32[0] = (uint)fVar19;
-              if (((uint)fVar19 & 0x7f800000) == 0x7f800000) {
+                                  *(float *)&context->field_0x20,*(float *)&context->field_0x24,
+                                  viewDistanceScaleSq);
+              pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+              auVar20 = vminss_avx(ZEXT416((uint)((fVar18 + viewDistanceScaleSq) *
+                                                  *(float *)(puVar17 + -3) *
+                                                 *(float *)&context->field_0x28)),auVar33._0_16_);
+              auVar33 = ZEXT1664(auVar20);
+              uVar14 = uVar14 - 1;
+              puVar17 = puVar17 + 0xc;
+            } while (uVar14 != 0);
+            fVar18 = auVar20._0_4_;
+            if (fVar18 < auVar31._0_4_) {
+              local_178.m128_u32[0] = (uint)fVar18;
+              if (((uint)fVar18 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x13fff < uVar10) {
+              if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -700,14 +702,14 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-              if (((pdVar7->current).enabled != false) &&
-                 (pGVar12 = DB_GetGfxImageAtIndex(uVar10), (pGVar12->flags >> 6 & 1) == 0)) {
+              if (((pdVar6->current).enabled != false) &&
+                 (pGVar11 = DB_GetGfxImageAtIndex(uVar9), (pGVar11->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              pSVar6 = streamFrontendGlob;
-              if (0x13fff < uVar10) {
+              pSVar5 = streamFrontendGlob;
+              if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x16e,ASSERT_TYPE_ASSERT,
@@ -716,32 +718,32 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if ((uint)fVar19 >> 7 <
+              if ((uint)fVar18 >> 7 <
                   *(uint *)((longlong)
                             &((StreamSortDistanceTracked<81920> *)
                              (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                           (ulonglong)uVar10 * 4)) {
+                           (ulonglong)uVar9 * 4)) {
                 *(uint *)((longlong)
                           &((StreamSortDistanceTracked<81920> *)
                            (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                         (ulonglong)uVar10 * 4) = (uint)fVar19 >> 7;
+                         (ulonglong)uVar9 * 4) = (uint)fVar18 >> 7;
               }
-              Com_BitSetAssert((pSVar6->imageDistance).mValueSet,uVar10,0x2800);
+              Com_BitSetAssert((pSVar5->imageDistance).mValueSet,uVar9,0x2800);
             }
           }
-          uVar16 = uVar17;
+          uVar15 = uVar16;
           local_17c = local_17c + 1;
-          param_1 = local_158;
+          mtlGroup = local_158;
         } while (local_17c < local_158->imgInfoCount);
       }
-      if (uVar16 != (uint)local_160) {
+      if (uVar15 != (uint)local_160) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x1bd,
                            ASSERT_TYPE_ASSERT,"(volumeIndex == totalVolumeCount)","%s");
       }
     }
     else {
-      Stream_BoostGeneric(pSVar4,*(int *)&param_2->field_0x30);
+      Stream_BoostGeneric(streamKey,*(int *)&context->field_0x30);
     }
   }
   return;
@@ -779,52 +781,53 @@ Stream_ProcessVolumeSpan<StreamMtlGroup>
 
 void __cdecl
 Stream_ProcessVolumeSpan<StreamTreeNode>
-          (StreamTreeNode *param_1,MaterialStreamTreeContext *param_2,float param_3,float param_4)
+          (StreamTreeNode *mtlGroup,MaterialStreamTreeContext *context,float nodeDistSq,
+          float nodeStreamDistance)
 
 {
   float fVar1;
   ushort uVar2;
   int iVar3;
-  StreamKey *pSVar4;
-  StreamMtlImgInfo *pSVar5;
-  StreamFrontendGlob *pSVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
+  StreamKey *streamKey;
+  StreamMtlImgInfo *pSVar4;
+  StreamFrontendGlob *pSVar5;
+  dvar_t *pdVar6;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  GfxImage *pGVar12;
-  uint uVar13;
+  ulonglong uVar10;
+  GfxImage *pGVar11;
+  uint uVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  ushort *puVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  ushort *puVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
   undefined1 in_register_00001284 [60];
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar30 [64];
   undefined1 in_ZMM9 [64];
+  undefined1 auVar31 [64];
   undefined1 auVar32 [64];
   undefined1 auVar33 [64];
+  float viewDistanceScaleSq;
   undefined1 auVar34 [64];
-  float fVar35;
+  undefined1 auVar35 [64];
   undefined1 auVar36 [64];
-  undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
   undefined1 auStackY_1d8 [32];
   uint local_180;
   uint local_17c;
@@ -844,49 +847,49 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
   undefined1 local_48 [16];
   undefined1 extraout_var [60];
   
-  auVar36._4_60_ = in_register_000012c4;
-  auVar36._0_4_ = param_4;
-  auVar38._4_60_ = in_register_00001284;
-  auVar38._0_4_ = param_3;
+  auVar34._4_60_ = in_register_000012c4;
+  auVar34._0_4_ = nodeStreamDistance;
+  auVar36._4_60_ = in_register_00001284;
+  auVar36._0_4_ = nodeDistSq;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  pSVar4 = param_1->volumesKey;
+  streamKey = mtlGroup->volumesKey;
+  auVar34 = ZEXT1664(auVar34._0_16_);
   auVar36 = ZEXT1664(auVar36._0_16_);
-  auVar38 = ZEXT1664(auVar38._0_16_);
-  if (pSVar4 != (StreamKey *)0x0) {
-    local_158 = param_1;
-    Stream_RequestGeneric(pSVar4);
-    bVar8 = Stream_GenericIsSafeToUse(pSVar4);
+  if (streamKey != (StreamKey *)0x0) {
+    local_158 = mtlGroup;
+    Stream_RequestGeneric(streamKey);
+    bVar7 = Stream_GenericIsSafeToUse(streamKey);
     local_78 = in_ZMM9._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_48 = in_ZMM6._0_16_;
-    if (bVar8) {
-      if ((pSVar4->flags & 2) == 0) {
-        local_168 = Stream_AddressSpace_ResolveHandle(&(pSVar4->data).dataHandle);
+    if (bVar7) {
+      if ((streamKey->flags & 2) == 0) {
+        local_168 = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
         local_78 = in_ZMM9._0_16_;
         local_68 = in_ZMM8._0_16_;
         local_48 = in_ZMM6._0_16_;
       }
       else {
-        local_168 = (pSVar4->data).residentData;
+        local_168 = (streamKey->data).residentData;
       }
-      auVar37 = ZEXT464(0x7f7fff80);
-      fVar35 = 1.0;
-      local_160 = (ulonglong)pSVar4->dataSize / 0x18;
-      uVar16 = 0;
+      auVar35 = ZEXT464(0x7f7fff80);
+      viewDistanceScaleSq = 1.0;
+      local_160 = (ulonglong)streamKey->dataSize / 0x18;
+      uVar15 = 0;
       local_17c = 0;
       local_180 = 0;
-      if (param_1->mtlInfoCount != 0) {
-        auVar34 = ZEXT464(0x7f7fffff);
+      if (mtlGroup->mtlInfoCount != 0) {
+        auVar33 = ZEXT464(0x7f7fffff);
         do {
-          pSVar5 = param_1->infos;
-          uVar15 = (ulonglong)local_180;
-          uVar2 = pSVar5[uVar15].volumeCount;
+          pSVar4 = mtlGroup->infos;
+          uVar14 = (ulonglong)local_180;
+          uVar2 = pSVar4[uVar14].volumeCount;
           if ((uVar2 & 0x7fff) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x15e
                                ,ASSERT_TYPE_ASSERT,"(volumeCount > 0)","%s");
           }
-          if (param_2->streamTree->materialCount <= (uint)pSVar5[uVar15].assetIndex) {
+          if (context->streamTree->materialCount <= (uint)pSVar4[uVar14].assetIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x15f
                                ,ASSERT_TYPE_ASSERT,
@@ -895,14 +898,14 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
                                "mtlInfo.assetIndex doesn\'t index context.streamTree->materialCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar9 = (uVar2 & 0xffff7fff) + uVar16;
-          uVar13 = (uint)local_160;
-          if (uVar9 < (uint)local_160) {
-            uVar13 = uVar9;
+          uVar8 = (uVar2 & 0xffff7fff) + uVar15;
+          uVar12 = (uint)local_160;
+          if (uVar8 < (uint)local_160) {
+            uVar12 = uVar8;
           }
-          uVar9 = DB_GetMaterialIndex(param_2->streamTree->materials[pSVar5[uVar15].assetIndex]);
+          uVar8 = DB_GetMaterialIndex(context->streamTree->materials[pSVar4[uVar14].assetIndex]);
           local_178.m128_u64[0] = (ulong64)streamFrontendGlob;
-          if (0xb3ff < uVar9) {
+          if (0xb3ff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -914,79 +917,79 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
           iVar3 = *(int *)((longlong)
                            &((StreamSortDistanceTracked<46080> *)
                             (&streamFrontendGlob->modelDistance + 1))->_padding_ +
-                          (longlong)(int)uVar9 * 4);
+                          (longlong)(int)uVar8 * 4);
           if (iVar3 == -1) {
-            auVar32 = ZEXT1664(auVar37._0_16_);
+            auVar31 = ZEXT1664(auVar35._0_16_);
           }
           else {
-            auVar32 = ZEXT464((uint)(iVar3 << 7));
+            auVar31 = ZEXT464((uint)(iVar3 << 7));
           }
-          fVar19 = auVar32._0_4_;
-          if (auVar36._0_4_ < fVar19) {
-            fVar1 = s_minDistSqForMaterials[uVar9];
-            auVar33 = ZEXT464((uint)fVar1);
-            auVar23 = ZEXT416((uint)fVar1);
-            auVar21 = vmaxss_avx(ZEXT416((uint)fVar1),auVar38._0_16_);
-            if ((auVar21._0_4_ + fVar35) * pSVar5[uVar15].minHimipInvSqRadii *
-                *(float *)&param_2->field_0x28 < fVar19) {
-              uVar15 = (ulonglong)uVar16;
-              auVar21 = auVar34._0_16_;
-              if (uVar16 < uVar13) {
-                uVar14 = (ulonglong)(uVar13 - uVar16);
-                uVar11 = (ulonglong)uVar16;
-                uVar16 = uVar16 + (uVar13 - uVar16);
-                puVar18 = (ushort *)(local_168 + uVar11 * 0x18 + 0x12);
+          fVar18 = auVar31._0_4_;
+          if (auVar34._0_4_ < fVar18) {
+            fVar1 = s_minDistSqForMaterials[uVar8];
+            auVar32 = ZEXT464((uint)fVar1);
+            auVar22 = ZEXT416((uint)fVar1);
+            auVar20 = vmaxss_avx(ZEXT416((uint)fVar1),auVar36._0_16_);
+            if ((auVar20._0_4_ + viewDistanceScaleSq) * pSVar4[uVar14].minHimipInvSqRadii *
+                *(float *)&context->field_0x28 < fVar18) {
+              uVar14 = (ulonglong)uVar15;
+              auVar20 = auVar33._0_16_;
+              if (uVar15 < uVar12) {
+                uVar13 = (ulonglong)(uVar12 - uVar15);
+                uVar10 = (ulonglong)uVar15;
+                uVar15 = uVar15 + (uVar12 - uVar15);
+                puVar17 = (ushort *)(local_168 + uVar10 * 0x18 + 0x12);
                 do {
-                  auVar31 = ZEXT1664(auVar21);
-                  auVar21._0_4_ = (float)*puVar18;
-                  auVar21._4_8_ = SUB128(ZEXT812(0),4);
-                  auVar21._12_4_ = 0;
-                  auVar23._0_4_ = (float)puVar18[1];
-                  auVar23._4_8_ = SUB128(ZEXT812(0),4);
-                  auVar23._12_4_ = 0;
-                  auVar29._4_8_ = local_108._4_8_;
-                  auVar29._0_4_ = (float)puVar18[-1];
-                  auVar29._12_4_ = 0;
-                  auVar21 = vinsertps_avx(auVar29,auVar21,0x10);
-                  local_108 = vinsertps_avx(auVar21,auVar23,0x20);
-                  auVar27._4_8_ = local_f8._4_8_;
-                  auVar27._0_4_ = *(undefined4 *)(puVar18 + -9);
-                  auVar27._12_4_ = 0;
-                  auVar21 = vinsertps_avx(auVar27,ZEXT416(*(uint *)(puVar18 + -7)),0x10);
-                  local_f8 = vinsertps_avx(auVar21,ZEXT416(*(uint *)(puVar18 + -5)),0x20);
+                  auVar30 = ZEXT1664(auVar20);
+                  auVar20._0_4_ = (float)*puVar17;
+                  auVar20._4_8_ = SUB128(ZEXT812(0),4);
+                  auVar20._12_4_ = 0;
+                  auVar22._0_4_ = (float)puVar17[1];
+                  auVar22._4_8_ = SUB128(ZEXT812(0),4);
+                  auVar22._12_4_ = 0;
+                  auVar28._4_8_ = local_108._4_8_;
+                  auVar28._0_4_ = (float)puVar17[-1];
+                  auVar28._12_4_ = 0;
+                  auVar20 = vinsertps_avx(auVar28,auVar20,0x10);
+                  local_108 = vinsertps_avx(auVar20,auVar22,0x20);
+                  auVar26._4_8_ = local_f8._4_8_;
+                  auVar26._0_4_ = *(undefined4 *)(puVar17 + -9);
+                  auVar26._12_4_ = 0;
+                  auVar20 = vinsertps_avx(auVar26,ZEXT416(*(uint *)(puVar17 + -7)),0x10);
+                  local_f8 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(puVar17 + -5)),0x20);
                   local_128._0_4_ = local_f8._0_4_ + local_108._0_4_;
                   local_128._4_4_ = local_f8._4_4_ + local_108._4_4_;
                   local_128._8_4_ = local_f8._8_4_ + local_108._8_4_;
                   local_128._12_4_ = local_f8._12_4_ + local_108._12_4_;
-                  auVar21 = vminps_avx((undefined1  [16])local_128,*(undefined1 (*) [16])param_2);
+                  auVar20 = vminps_avx((undefined1  [16])local_128,*(undefined1 (*) [16])context);
                   local_118 = (__m128)vsubps_avx(local_f8,local_108);
-                  local_138 = (__m128)vmaxps_avx(auVar21,(undefined1  [16])local_118);
-                  auVar21 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])param_2);
-                  auVar24._0_4_ = auVar21._0_4_ * auVar21._0_4_;
-                  auVar24._4_4_ = auVar21._4_4_ * auVar21._4_4_;
-                  auVar24._8_4_ = auVar21._8_4_ * auVar21._8_4_;
-                  auVar24._12_4_ = auVar21._12_4_ * auVar21._12_4_;
-                  auVar21 = vinsertps_avx(auVar24,auVar24,8);
-                  auVar21 = vhaddps_avx(auVar21,auVar21);
-                  local_178 = *(__m128 *)&param_2->field_0x10;
-                  auVar21 = vhaddps_avx(auVar21,auVar21);
-                  local_148 = *(__m128 *)param_2;
-                  auVar20._0_4_ =
+                  local_138 = (__m128)vmaxps_avx(auVar20,(undefined1  [16])local_118);
+                  auVar20 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])context);
+                  auVar23._0_4_ = auVar20._0_4_ * auVar20._0_4_;
+                  auVar23._4_4_ = auVar20._4_4_ * auVar20._4_4_;
+                  auVar23._8_4_ = auVar20._8_4_ * auVar20._8_4_;
+                  auVar23._12_4_ = auVar20._12_4_ * auVar20._12_4_;
+                  auVar20 = vinsertps_avx(auVar23,auVar23,8);
+                  auVar20 = vhaddps_avx(auVar20,auVar20);
+                  local_178 = *(__m128 *)&context->field_0x10;
+                  auVar20 = vhaddps_avx(auVar20,auVar20);
+                  local_148 = *(__m128 *)context;
+                  auVar19._0_4_ =
                        Stream_CalculateDistanceSq_ApplyZoomFactor
-                                 ((float4 *)&local_118,(float4 *)&local_128,auVar21._0_4_,
+                                 ((float4 *)&local_118,(float4 *)&local_128,auVar20._0_4_,
                                   (float4 *)&local_138,(float4 *)&local_148,(float4 *)&local_178,
-                                  *(float *)&param_2->field_0x20,*(float *)&param_2->field_0x24,
-                                  fVar35);
-                  fVar19 = auVar32._0_4_;
-                  auVar23 = auVar33._0_16_;
-                  auVar20._4_60_ = extraout_var;
-                  puVar18 = puVar18 + 0xc;
-                  auVar21 = vminss_avx(auVar20._0_16_,auVar31._0_16_);
-                  uVar14 = uVar14 - 1;
-                } while (uVar14 != 0);
+                                  *(float *)&context->field_0x20,*(float *)&context->field_0x24,
+                                  viewDistanceScaleSq);
+                  fVar18 = auVar31._0_4_;
+                  auVar22 = auVar32._0_16_;
+                  auVar19._4_60_ = extraout_var;
+                  puVar17 = puVar17 + 0xc;
+                  auVar20 = vminss_avx(auVar19._0_16_,auVar30._0_16_);
+                  uVar13 = uVar13 - 1;
+                } while (uVar13 != 0);
               }
               if ((short)uVar2 < 0) {
-                if (1 < *(uint *)&param_2->field_0x34) {
+                if (1 < *(uint *)&context->field_0x34) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp"
                                      ,0x185,ASSERT_TYPE_ASSERT,
@@ -995,48 +998,48 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
                                      "context.localClientIndex doesn\'t index streamFrontendGlob->minDistanceToClutter\n\t%i not in [0, %i)"
                                     );
                 }
-                auVar21 = vmaxss_avx(ZEXT416((uint)(streamFrontendGlob->minDistanceToClutter
-                                                    [*(int *)&param_2->field_0x34] *
+                auVar20 = vmaxss_avx(ZEXT416((uint)(streamFrontendGlob->minDistanceToClutter
+                                                    [*(int *)&context->field_0x34] *
                                                    streamFrontendGlob->minDistanceToClutter
-                                                   [*(int *)&param_2->field_0x34])),auVar21);
+                                                   [*(int *)&context->field_0x34])),auVar20);
               }
-              auVar21 = vmaxss_avx(auVar21,auVar23);
-              fVar1 = (auVar21._0_4_ + fVar35) * *(float *)(local_168 + uVar15 * 0x18 + 0xc) *
-                      *(float *)&param_2->field_0x28;
-              uVar13 = uVar16;
-              if (fVar1 < fVar19) {
+              auVar20 = vmaxss_avx(auVar20,auVar22);
+              fVar1 = (auVar20._0_4_ + viewDistanceScaleSq) *
+                      *(float *)(local_168 + uVar14 * 0x18 + 0xc) * *(float *)&context->field_0x28;
+              uVar12 = uVar15;
+              if (fVar1 < fVar18) {
                 local_178.m128_f32[0] = fVar1;
                 if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                      ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
                 }
-                Stream_AddMaterialDistance(uVar9,(StreamDistance)((uint)fVar1 >> 7));
+                Stream_AddMaterialDistance(uVar8,(StreamDistance)((uint)fVar1 >> 7));
               }
             }
           }
-          uVar16 = uVar13;
+          uVar15 = uVar12;
           local_180 = local_180 + 1;
-          param_1 = local_158;
+          mtlGroup = local_158;
         } while (local_180 < local_158->mtlInfoCount);
       }
-      if (param_1->imgInfoCount != 0) {
+      if (mtlGroup->imgInfoCount != 0) {
         do {
-          pSVar5 = param_1->infos;
-          uVar9 = param_1->mtlInfoCount + local_17c;
-          if ((short)pSVar5[uVar9].volumeCount < 0) {
+          pSVar4 = mtlGroup->infos;
+          uVar8 = mtlGroup->mtlInfoCount + local_17c;
+          if ((short)pSVar4[uVar8].volumeCount < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x193
                                ,ASSERT_TYPE_ASSERT,
                                "(( imgInfo.volumeCount & STREAM_MATERIAL_TREE_CLUTTER_BIT ) == 0)",
                                "%s");
           }
-          if (pSVar5[uVar9].volumeCount == 0) {
+          if (pSVar4[uVar8].volumeCount == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x194
                                ,ASSERT_TYPE_ASSERT,"(imgInfo.volumeCount > 0)","%s");
           }
-          if (param_2->streamTree->imageCount <= (uint)pSVar5[uVar9].assetIndex) {
+          if (context->streamTree->imageCount <= (uint)pSVar4[uVar8].assetIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x195
                                ,ASSERT_TYPE_ASSERT,
@@ -1045,13 +1048,13 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
                                "imgInfo.assetIndex doesn\'t index context.streamTree->imageCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar10 = pSVar5[uVar9].volumeCount + uVar16;
-          uVar13 = (uint)local_160;
-          if (uVar10 < (uint)local_160) {
-            uVar13 = uVar10;
+          uVar9 = pSVar4[uVar8].volumeCount + uVar15;
+          uVar12 = (uint)local_160;
+          if (uVar9 < (uint)local_160) {
+            uVar12 = uVar9;
           }
-          uVar10 = DB_GetGfxImageIndex(param_2->streamTree->images[pSVar5[uVar9].assetIndex]);
-          if (0x13fff < uVar10) {
+          uVar9 = DB_GetGfxImageIndex(context->streamTree->images[pSVar4[uVar8].assetIndex]);
+          if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -1063,77 +1066,78 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
           iVar3 = *(int *)((longlong)
                            &((StreamSortDistanceTracked<81920> *)
                             (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                          (longlong)(int)uVar10 * 4);
+                          (longlong)(int)uVar9 * 4);
           if (iVar3 == -1) {
-            auVar34 = ZEXT1664(auVar37._0_16_);
+            auVar33 = ZEXT1664(auVar35._0_16_);
           }
           else {
-            uVar17 = iVar3 << 7;
-            local_178.m128_u32[0] = uVar17;
-            auVar34 = ZEXT464(uVar17);
+            uVar16 = iVar3 << 7;
+            local_178.m128_u32[0] = uVar16;
+            auVar33 = ZEXT464(uVar16);
           }
-          uVar17 = uVar13;
-          if (((auVar36._0_4_ < auVar34._0_4_) &&
-              ((auVar38._0_4_ + fVar35) * pSVar5[uVar9].minHimipInvSqRadii *
-               *(float *)&param_2->field_0x28 < auVar34._0_4_)) &&
-             (auVar32 = ZEXT1664(auVar34._0_16_), uVar17 = uVar16, uVar16 < uVar13)) {
-            uVar15 = (ulonglong)(uVar13 - uVar16);
-            uVar17 = uVar16 + (uVar13 - uVar16);
-            puVar18 = (ushort *)(local_168 + (ulonglong)uVar16 * 0x18 + 0x12);
+          uVar16 = uVar12;
+          if (((auVar34._0_4_ < auVar33._0_4_) &&
+              ((auVar36._0_4_ + viewDistanceScaleSq) * pSVar4[uVar8].minHimipInvSqRadii *
+               *(float *)&context->field_0x28 < auVar33._0_4_)) &&
+             (auVar31 = ZEXT1664(auVar33._0_16_), uVar16 = uVar15, uVar15 < uVar12)) {
+            uVar14 = (ulonglong)(uVar12 - uVar15);
+            uVar16 = uVar15 + (uVar12 - uVar15);
+            puVar17 = (ushort *)(local_168 + (ulonglong)uVar15 * 0x18 + 0x12);
             do {
-              auVar22._0_4_ = (float)*puVar18;
-              auVar22._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
-              auVar25._0_4_ = (float)puVar18[1];
-              auVar25._4_8_ = SUB128(ZEXT812(0),4);
-              auVar25._12_4_ = 0;
-              auVar30._4_8_ = local_f8._4_8_;
-              auVar30._0_4_ = (float)puVar18[-1];
-              auVar30._12_4_ = 0;
-              auVar21 = vinsertps_avx(auVar30,auVar22,0x10);
-              local_f8 = vinsertps_avx(auVar21,auVar25,0x20);
-              auVar28._4_8_ = local_108._4_8_;
-              auVar28._0_4_ = *(undefined4 *)(puVar18 + -9);
-              auVar28._12_4_ = 0;
-              auVar21 = vinsertps_avx(auVar28,ZEXT416(*(uint *)(puVar18 + -7)),0x10);
-              local_108 = vinsertps_avx(auVar21,ZEXT416(*(uint *)(puVar18 + -5)),0x20);
+              auVar21._0_4_ = (float)*puVar17;
+              auVar21._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
+              auVar24._0_4_ = (float)puVar17[1];
+              auVar24._4_8_ = SUB128(ZEXT812(0),4);
+              auVar24._12_4_ = 0;
+              auVar29._4_8_ = local_f8._4_8_;
+              auVar29._0_4_ = (float)puVar17[-1];
+              auVar29._12_4_ = 0;
+              auVar20 = vinsertps_avx(auVar29,auVar21,0x10);
+              local_f8 = vinsertps_avx(auVar20,auVar24,0x20);
+              auVar27._4_8_ = local_108._4_8_;
+              auVar27._0_4_ = *(undefined4 *)(puVar17 + -9);
+              auVar27._12_4_ = 0;
+              auVar20 = vinsertps_avx(auVar27,ZEXT416(*(uint *)(puVar17 + -7)),0x10);
+              local_108 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(puVar17 + -5)),0x20);
               local_148._0_4_ = local_108._0_4_ + local_f8._0_4_;
               local_148._4_4_ = local_108._4_4_ + local_f8._4_4_;
               local_148._8_4_ = local_108._8_4_ + local_f8._8_4_;
               local_148._12_4_ = local_108._12_4_ + local_f8._12_4_;
-              auVar21 = vminps_avx((undefined1  [16])local_148,*(undefined1 (*) [16])param_2);
+              auVar20 = vminps_avx((undefined1  [16])local_148,*(undefined1 (*) [16])context);
               local_178 = (__m128)vsubps_avx(local_108,local_f8);
-              local_138 = (__m128)vmaxps_avx(auVar21,(undefined1  [16])local_178);
-              auVar21 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])param_2);
-              auVar26._0_4_ = auVar21._0_4_ * auVar21._0_4_;
-              auVar26._4_4_ = auVar21._4_4_ * auVar21._4_4_;
-              auVar26._8_4_ = auVar21._8_4_ * auVar21._8_4_;
-              auVar26._12_4_ = auVar21._12_4_ * auVar21._12_4_;
-              auVar21 = vinsertps_avx(auVar26,auVar26,8);
-              auVar21 = vhaddps_avx(auVar21,auVar21);
-              local_118 = *(__m128 *)&param_2->field_0x10;
-              auVar21 = vhaddps_avx(auVar21,auVar21);
-              local_128 = *(__m128 *)param_2;
-              fVar19 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                                 ((float4 *)&local_178,(float4 *)&local_148,auVar21._0_4_,
+              local_138 = (__m128)vmaxps_avx(auVar20,(undefined1  [16])local_178);
+              auVar20 = vsubps_avx((undefined1  [16])local_138,*(undefined1 (*) [16])context);
+              auVar25._0_4_ = auVar20._0_4_ * auVar20._0_4_;
+              auVar25._4_4_ = auVar20._4_4_ * auVar20._4_4_;
+              auVar25._8_4_ = auVar20._8_4_ * auVar20._8_4_;
+              auVar25._12_4_ = auVar20._12_4_ * auVar20._12_4_;
+              auVar20 = vinsertps_avx(auVar25,auVar25,8);
+              auVar20 = vhaddps_avx(auVar20,auVar20);
+              local_118 = *(__m128 *)&context->field_0x10;
+              auVar20 = vhaddps_avx(auVar20,auVar20);
+              local_128 = *(__m128 *)context;
+              fVar18 = Stream_CalculateDistanceSq_ApplyZoomFactor
+                                 ((float4 *)&local_178,(float4 *)&local_148,auVar20._0_4_,
                                   (float4 *)&local_138,(float4 *)&local_128,(float4 *)&local_118,
-                                  *(float *)&param_2->field_0x20,*(float *)&param_2->field_0x24,
-                                  fVar35);
-              pdVar7 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-              auVar21 = vminss_avx(ZEXT416((uint)((fVar19 + fVar35) * *(float *)(puVar18 + -3) *
-                                                 *(float *)&param_2->field_0x28)),auVar34._0_16_);
-              auVar34 = ZEXT1664(auVar21);
-              uVar15 = uVar15 - 1;
-              puVar18 = puVar18 + 0xc;
-            } while (uVar15 != 0);
-            fVar19 = auVar21._0_4_;
-            if (fVar19 < auVar32._0_4_) {
-              local_178.m128_u32[0] = (uint)fVar19;
-              if (((uint)fVar19 & 0x7f800000) == 0x7f800000) {
+                                  *(float *)&context->field_0x20,*(float *)&context->field_0x24,
+                                  viewDistanceScaleSq);
+              pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+              auVar20 = vminss_avx(ZEXT416((uint)((fVar18 + viewDistanceScaleSq) *
+                                                  *(float *)(puVar17 + -3) *
+                                                 *(float *)&context->field_0x28)),auVar33._0_16_);
+              auVar33 = ZEXT1664(auVar20);
+              uVar14 = uVar14 - 1;
+              puVar17 = puVar17 + 0xc;
+            } while (uVar14 != 0);
+            fVar18 = auVar20._0_4_;
+            if (fVar18 < auVar31._0_4_) {
+              local_178.m128_u32[0] = (uint)fVar18;
+              if (((uint)fVar18 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x13fff < uVar10) {
+              if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -1148,14 +1152,14 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-              if (((pdVar7->current).enabled != false) &&
-                 (pGVar12 = DB_GetGfxImageAtIndex(uVar10), (pGVar12->flags >> 6 & 1) == 0)) {
+              if (((pdVar6->current).enabled != false) &&
+                 (pGVar11 = DB_GetGfxImageAtIndex(uVar9), (pGVar11->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              pSVar6 = streamFrontendGlob;
-              if (0x13fff < uVar10) {
+              pSVar5 = streamFrontendGlob;
+              if (0x13fff < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x16e,ASSERT_TYPE_ASSERT,
@@ -1164,32 +1168,32 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if ((uint)fVar19 >> 7 <
+              if ((uint)fVar18 >> 7 <
                   *(uint *)((longlong)
                             &((StreamSortDistanceTracked<81920> *)
                              (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                           (ulonglong)uVar10 * 4)) {
+                           (ulonglong)uVar9 * 4)) {
                 *(uint *)((longlong)
                           &((StreamSortDistanceTracked<81920> *)
                            (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                         (ulonglong)uVar10 * 4) = (uint)fVar19 >> 7;
+                         (ulonglong)uVar9 * 4) = (uint)fVar18 >> 7;
               }
-              Com_BitSetAssert((pSVar6->imageDistance).mValueSet,uVar10,0x2800);
+              Com_BitSetAssert((pSVar5->imageDistance).mValueSet,uVar9,0x2800);
             }
           }
-          uVar16 = uVar17;
+          uVar15 = uVar16;
           local_17c = local_17c + 1;
-          param_1 = local_158;
+          mtlGroup = local_158;
         } while (local_17c < local_158->imgInfoCount);
       }
-      if (uVar16 != (uint)local_160) {
+      if (uVar15 != (uint)local_160) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x1bd,
                            ASSERT_TYPE_ASSERT,"(volumeIndex == totalVolumeCount)","%s");
       }
     }
     else {
-      Stream_BoostGeneric(pSVar4,*(int *)&param_2->field_0x30);
+      Stream_BoostGeneric(streamKey,*(int *)&context->field_0x30);
     }
   }
   return;
@@ -1219,35 +1223,35 @@ Stream_ProcessVolumeSpan<StreamTreeNode>
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AddMaterialDistance(uint param_1,StreamDistance param_2)
+void __cdecl Stream_AddMaterialDistance(uint materialIndex,StreamDistance distance)
 
 {
   StreamFrontendGlob *pSVar1;
   
   pSVar1 = streamFrontendGlob;
-  if (0xb3ff < param_1) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x1b3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( materialIndex ) < (unsigned)( ((( 43 * 1024 ) + 1024 + MATERIAL_POOL_SIZE_PRELOAD_PROCESS) + 1024) )"
                        ,"materialIndex doesn\'t index MATERIAL_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (0xb3ff < param_1) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x16e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( assetIndex ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                        ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)");
   }
-  if (param_2.mValue <
+  if (distance.mValue <
       *(uint *)((longlong)
                 &((StreamSortDistanceTracked<46080> *)(&streamFrontendGlob->modelDistance + 1))->
-                 _padding_ + (ulonglong)param_1 * 4)) {
+                 _padding_ + (ulonglong)materialIndex * 4)) {
     *(uint *)((longlong)
               &((StreamSortDistanceTracked<46080> *)(&streamFrontendGlob->modelDistance + 1))->
-               _padding_ + (ulonglong)param_1 * 4) = param_2.mValue;
+               _padding_ + (ulonglong)materialIndex * 4) = distance.mValue;
   }
-  Com_BitSetAssert((pSVar1->materialDistance).mValueSet,param_1,0x1680);
+  Com_BitSetAssert((pSVar1->materialDistance).mValueSet,materialIndex,0x1680);
   return;
 }
 
@@ -1263,48 +1267,50 @@ void __cdecl Stream_AddMaterialDistance(uint param_1,StreamDistance param_2)
 
 void __cdecl
 Stream_TraverseStreamTreeRecursive
-          (StreamTreeNode *param_1,MaterialStreamTreeContext *param_2,float param_3,float param_4)
+          (StreamTreeNode *node,MaterialStreamTreeContext *context,float distToNodeSq,
+          float streamDist)
 
 {
-  float fVar1;
-  ulonglong uVar2;
-  StreamTreeNode *pSVar3;
-  ulonglong uVar4;
-  longlong lVar5;
+  float streamDist_00;
+  ulonglong uVar1;
+  StreamTreeNode *pSVar2;
+  ulonglong uVar3;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   float local_res8 [2];
   StreamTreeNode *local_28 [4];
   
-  Stream_ProcessVolumeSpan<StreamTreeNode>(param_1,param_2,param_3,param_4);
-  if (param_1->childNodes[0] != 0xffff) {
-    if (param_1->childNodes[1] == 0xffff) {
+  Stream_ProcessVolumeSpan<StreamTreeNode>(node,context,distToNodeSq,streamDist);
+  if (node->childNodes[0] != 0xffff) {
+    if (node->childNodes[1] == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x1cf,
                          ASSERT_TYPE_ASSERT,"(child1Index != c_streamTreeNoChildIndex)","%s");
     }
-    pSVar3 = param_2->streamTree->nodes;
-    local_28[0] = pSVar3 + param_1->childNodes[0];
-    pSVar3 = pSVar3 + param_1->childNodes[1];
-    local_28[1] = pSVar3;
-    fVar6 = Stream_DistanceSqToAABB((StreamTreeContext *)param_2,&local_28[0]->aabb);
-    local_res8[0] = fVar6;
-    fVar7 = Stream_DistanceSqToAABB((StreamTreeContext *)param_2,&pSVar3->aabb);
-    uVar4 = 0;
-    fVar8 = 1.0;
-    lVar5 = 2;
-    local_res8[1] = fVar7;
+    pSVar2 = context->streamTree->nodes;
+    local_28[0] = pSVar2 + node->childNodes[0];
+    pSVar2 = pSVar2 + node->childNodes[1];
+    local_28[1] = pSVar2;
+    fVar5 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&local_28[0]->aabb);
+    local_res8[0] = fVar5;
+    fVar6 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&pSVar2->aabb);
+    uVar3 = 0;
+    fVar7 = 1.0;
+    lVar4 = 2;
+    local_res8[1] = fVar6;
     do {
-      uVar2 = uVar4 ^ fVar7 < fVar6;
-      fVar1 = (local_res8[uVar2] + fVar8) * local_28[uVar2]->minLomipInvSqRadiiOfChildren *
-              *(float *)&param_2->field_0x28;
-      if (fVar1 <= *(float *)&param_2->field_0x2c) {
-        Stream_TraverseStreamTreeRecursive(local_28[uVar2],param_2,local_res8[uVar2],fVar1);
+      uVar1 = uVar3 ^ fVar6 < fVar5;
+      streamDist_00 =
+           (local_res8[uVar1] + fVar7) * local_28[uVar1]->minLomipInvSqRadiiOfChildren *
+           *(float *)&context->field_0x28;
+      if (streamDist_00 <= *(float *)&context->field_0x2c) {
+        Stream_TraverseStreamTreeRecursive(local_28[uVar1],context,local_res8[uVar1],streamDist_00);
       }
-      uVar4 = uVar4 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      uVar3 = uVar3 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return;
 }
@@ -1378,8 +1384,9 @@ float __cdecl GetHimipDistanceFactor(void)
 
 void __cdecl
 Stream_TraverseStreamTree
-          (StreamTree *param_1,LocalClientNum_t param_2,float4 *param_3,float4 *param_4,
-          float param_5,float param_6,float param_7,bitarray<1536> *param_8)
+          (StreamTree *streamTree,LocalClientNum_t localClientIndex,float4 *viewPos,float4 *viewDir,
+          float zoomFactor,float cosFovLimit,float distanceScale,bitarray<1536> *transientVisibility
+          )
 
 {
   dvar_t *pdVar1;
@@ -1396,13 +1403,13 @@ Stream_TraverseStreamTree
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TraverseStreamTree");
-  local_88._0_8_ = (param_3->v).m128_u64[0];
-  local_88._8_8_ = (param_3->v).m128_u64[1];
-  local_88._16_8_ = (param_4->v).m128_u64[0];
-  local_88._24_8_ = (param_4->v).m128_u64[1];
-  local_88._32_4_ = param_5;
-  local_64 = param_6;
-  local_60 = param_7;
+  local_88._0_8_ = (viewPos->v).m128_u64[0];
+  local_88._8_8_ = (viewPos->v).m128_u64[1];
+  local_88._16_8_ = (viewDir->v).m128_u64[0];
+  local_88._24_8_ = (viewDir->v).m128_u64[1];
+  local_88._32_4_ = zoomFactor;
+  local_64 = cosFovLimit;
+  local_60 = distanceScale;
   local_5c = GetHimipDistanceFactor();
   pdVar1 = DVARINT_stream_treeSpanBoost;
   if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
@@ -1412,14 +1419,14 @@ Stream_TraverseStreamTree
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
   local_58 = (pdVar1->current).integer;
-  local_50 = param_8;
-  local_54 = param_2;
-  local_48 = param_1;
+  local_50 = transientVisibility;
+  local_54 = localClientIndex;
+  local_48 = streamTree;
   Stream_ProcessVolumeSpan<StreamMtlGroup>
-            (&param_1->largeMtlGroup,(MaterialStreamTreeContext *)local_88,0.0,0.0);
-  if (param_1->nodes != (StreamTreeNode *)0x0) {
-    Stream_TraverseStreamTreeRecursive(param_1->nodes,(MaterialStreamTreeContext *)local_88,0.0,0.0)
-    ;
+            (&streamTree->largeMtlGroup,(MaterialStreamTreeContext *)local_88,0.0,0.0);
+  if (streamTree->nodes != (StreamTreeNode *)0x0) {
+    Stream_TraverseStreamTreeRecursive
+              (streamTree->nodes,(MaterialStreamTreeContext *)local_88,0.0,0.0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1434,7 +1441,7 @@ Stream_TraverseStreamTree
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl Stream_TraverseFixOverrideImages(StreamTree *param_1,StreamTreeOverride *param_2)
+void __cdecl Stream_TraverseFixOverrideImages(StreamTree *tree,StreamTreeOverride *treeOverride)
 
 {
   int iVar1;
@@ -1448,10 +1455,10 @@ void __cdecl Stream_TraverseFixOverrideImages(StreamTree *param_1,StreamTreeOver
   char *pcVar9;
   
   uVar7 = 0;
-  if (param_1->imageCount != 0) {
+  if (tree->imageCount != 0) {
     do {
       uVar8 = 0;
-      pcVar9 = param_1->images[uVar7]->name;
+      pcVar9 = tree->images[uVar7]->name;
       if (pcVar9 != (char *)0x0) {
         cVar5 = *pcVar9;
         if (cVar5 == '\0') {
@@ -1474,20 +1481,20 @@ void __cdecl Stream_TraverseFixOverrideImages(StreamTree *param_1,StreamTreeOver
         uVar8 = uVar8 & 0x7fffffffffffffff;
       }
       uVar3 = 0;
-      if (param_2->imageNodeCount != 0) {
+      if (treeOverride->imageNodeCount != 0) {
         do {
-          if ((param_2->imageNodes[uVar3].srcName.field1_0x8.hashPacked & 0x7fffffffffffffff) ==
-              uVar8) {
-            param_1->images[uVar7] = param_2->imageNodes[uVar3].desImage;
+          if ((treeOverride->imageNodes[uVar3].srcName.field1_0x8.hashPacked & 0x7fffffffffffffff)
+              == uVar8) {
+            tree->images[uVar7] = treeOverride->imageNodes[uVar3].desImage;
             break;
           }
           uVar2 = (int)uVar3 + 1;
           uVar3 = (ulonglong)uVar2;
-        } while (uVar2 < param_2->imageNodeCount);
+        } while (uVar2 < treeOverride->imageNodeCount);
       }
       uVar2 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->imageCount);
+    } while (uVar2 < tree->imageCount);
   }
   return;
 }
@@ -1525,8 +1532,9 @@ void __cdecl Stream_TraverseFixOverrideImages(StreamTree *param_1,StreamTreeOver
 
 void __cdecl
 Stream_ProcessMatImgInstanceGroups
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,float param_6,
-          float param_7,MaterialStreamTreeCellContext *param_8)
+          (uint instanceStartIndex,uint instanceGroupStartIndex,uint materialGroupCount,
+          uint imageGroupCount,uint totalInstanceCount,float nodeDistSq,float nodeStreamDistance,
+          MaterialStreamTreeCellContext *context)
 
 {
   uint uVar1;
@@ -1565,11 +1573,11 @@ Stream_ProcessMatImgInstanceGroups
   undefined1 auVar29 [64];
   undefined1 auVar30 [64];
   undefined1 auVar31 [16];
-  float fVar32;
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [16];
+  float viewDistanceScaleSq;
+  undefined1 auVar32 [64];
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [64];
   undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
   undefined1 auStackY_208 [32];
   ulonglong local_188;
   __m128 local_138;
@@ -1585,31 +1593,31 @@ Stream_ProcessMatImgInstanceGroups
   undefined1 extraout_var [60];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_188 = (ulonglong)param_3;
-  if (param_5 != 0) {
-    if (param_8->streamTreeGrid == (StreamTreeGrid *)0x0) {
+  local_188 = (ulonglong)materialGroupCount;
+  if (totalInstanceCount != 0) {
+    if (context->streamTreeGrid == (StreamTreeGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x249,
                          ASSERT_TYPE_ASSERT,"(context.streamTreeGrid != nullptr)","%s");
     }
-    pSVar6 = param_8->streamTreeGrid;
-    if (param_8->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+    pSVar6 = context->streamTreeGrid;
+    if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x24c,
                          ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
     }
-    pMVar7 = param_8->gridCell;
+    pMVar7 = context->gridCell;
     uVar17 = 0;
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_78 = in_ZMM9._0_16_;
-    auVar36 = ZEXT464((uint)param_6);
-    auVar33 = ZEXT464(0x7f7fff80);
-    fVar32 = 1.0;
-    auVar35 = ZEXT464(0x7f7fffff);
-    uVar15 = param_2;
-    if (param_3 != 0) {
+    auVar35 = ZEXT464((uint)nodeDistSq);
+    auVar32 = ZEXT464(0x7f7fff80);
+    viewDistanceScaleSq = 1.0;
+    auVar34 = ZEXT464(0x7f7fffff);
+    uVar15 = instanceGroupStartIndex;
+    if (materialGroupCount != 0) {
       do {
         if (pMVar7->instanceGroupCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
@@ -1637,8 +1645,8 @@ Stream_ProcessMatImgInstanceGroups
                             );
         }
         uVar12 = (uVar4 & 0xffff7fff) + uVar17;
-        uVar13 = param_5;
-        if (uVar12 < param_5) {
+        uVar13 = totalInstanceCount;
+        if (uVar12 < totalInstanceCount) {
           uVar13 = uVar12;
         }
         uVar12 = DB_GetMaterialIndex(pSVar6->materials[pMVar8[uVar15].assetIndex]);
@@ -1657,70 +1665,70 @@ Stream_ProcessMatImgInstanceGroups
                           (&streamFrontendGlob->modelDistance + 1))->_padding_ +
                         (longlong)(int)uVar12 * 4);
         if (iVar5 == -1) {
-          auVar29 = ZEXT1664(auVar33._0_16_);
+          auVar29 = ZEXT1664(auVar32._0_16_);
         }
         else {
           auVar29 = ZEXT464((uint)(iVar5 << 7));
         }
         fVar27 = auVar29._0_4_;
-        if (param_7 < fVar27) {
+        if (nodeStreamDistance < fVar27) {
           fVar25 = s_minDistSqForMaterials[uVar16];
           auVar30 = ZEXT464((uint)fVar25);
           auVar31 = ZEXT416((uint)fVar25);
-          auVar34 = vmaxss_avx(ZEXT416((uint)fVar25),auVar36._0_16_);
-          if ((auVar34._0_4_ + fVar32) * pMVar8[uVar15].himipInvSqRadii *
-              *(float *)&param_8->_padding_ < fVar27) {
-            auVar34 = auVar35._0_16_;
+          auVar33 = vmaxss_avx(ZEXT416((uint)fVar25),auVar35._0_16_);
+          if ((auVar33._0_4_ + viewDistanceScaleSq) * pMVar8[uVar15].himipInvSqRadii *
+              *(float *)&context->_padding_ < fVar27) {
+            auVar33 = auVar34._0_16_;
             pSVar10 = streamFrontendGlob;
             while (streamFrontendGlob = pSVar10, uVar17 < uVar13) {
-              auVar28 = ZEXT1664(auVar34);
+              auVar28 = ZEXT1664(auVar33);
               pMVar9 = pMVar7->instances;
-              uVar1 = uVar17 + param_1;
+              uVar1 = uVar17 + instanceStartIndex;
               auVar19._8_8_ = 0;
               auVar19._0_8_ = *(ulonglong *)&pMVar9[uVar1].bounds.mins;
               auVar31 = vshufps_avx(auVar19,auVar19,0x55);
-              auVar34 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar19,0);
+              auVar33 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar19,0);
               auVar20._8_8_ = 0;
               auVar20._0_8_ = *(ulonglong *)&pMVar9[uVar1].bounds.maxs;
-              auVar34 = vinsertps_avx(auVar34,auVar31,0x10);
+              auVar33 = vinsertps_avx(auVar33,auVar31,0x10);
               auVar31 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar20,0);
               auVar19 = vshufps_avx(auVar20,auVar20,0x55);
-              local_f8 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)pMVar9[uVar1].bounds.mins.v[2])
+              local_f8 = (__m128)vinsertps_avx(auVar33,ZEXT416((uint)pMVar9[uVar1].bounds.mins.v[2])
                                                ,0x20);
-              auVar34 = vinsertps_avx(auVar31,auVar19,0x10);
-              local_108 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)pMVar9[uVar1].bounds.maxs.v[2]
+              auVar33 = vinsertps_avx(auVar31,auVar19,0x10);
+              local_108 = (__m128)vinsertps_avx(auVar33,ZEXT416((uint)pMVar9[uVar1].bounds.maxs.v[2]
                                                                ),0x20);
-              auVar34._0_8_ = param_8->_padding_;
-              auVar34._8_8_ = param_8->_padding_;
-              auVar34 = vminps_avx((undefined1  [16])local_108,auVar34);
-              local_118 = (__m128)vmaxps_avx(auVar34,(undefined1  [16])local_f8);
-              auVar31._0_8_ = param_8->_padding_;
-              auVar31._8_8_ = param_8->_padding_;
-              auVar34 = vsubps_avx((undefined1  [16])local_118,auVar31);
-              auVar23._0_4_ = auVar34._0_4_ * auVar34._0_4_;
-              auVar23._4_4_ = auVar34._4_4_ * auVar34._4_4_;
-              auVar23._8_4_ = auVar34._8_4_ * auVar34._8_4_;
-              auVar23._12_4_ = auVar34._12_4_ * auVar34._12_4_;
-              auVar34 = vinsertps_avx(auVar23,auVar23,8);
-              auVar34 = vhaddps_avx(auVar34,auVar34);
-              local_138 = *(__m128 *)&param_8->_padding_;
-              auVar34 = vhaddps_avx(auVar34,auVar34);
-              local_128 = *(__m128 *)param_8;
+              auVar33._0_8_ = context->_padding_;
+              auVar33._8_8_ = context->_padding_;
+              auVar33 = vminps_avx((undefined1  [16])local_108,auVar33);
+              local_118 = (__m128)vmaxps_avx(auVar33,(undefined1  [16])local_f8);
+              auVar31._0_8_ = context->_padding_;
+              auVar31._8_8_ = context->_padding_;
+              auVar33 = vsubps_avx((undefined1  [16])local_118,auVar31);
+              auVar23._0_4_ = auVar33._0_4_ * auVar33._0_4_;
+              auVar23._4_4_ = auVar33._4_4_ * auVar33._4_4_;
+              auVar23._8_4_ = auVar33._8_4_ * auVar33._8_4_;
+              auVar23._12_4_ = auVar33._12_4_ * auVar33._12_4_;
+              auVar33 = vinsertps_avx(auVar23,auVar23,8);
+              auVar33 = vhaddps_avx(auVar33,auVar33);
+              local_138 = *(__m128 *)&context->_padding_;
+              auVar33 = vhaddps_avx(auVar33,auVar33);
+              local_128 = *(__m128 *)context;
               auVar18._0_4_ =
                    Stream_CalculateDistanceSq_ApplyZoomFactor
-                             ((float4 *)&local_f8,(float4 *)&local_108,auVar34._0_4_,
+                             ((float4 *)&local_f8,(float4 *)&local_108,auVar33._0_4_,
                               (float4 *)&local_118,(float4 *)&local_128,(float4 *)&local_138,
-                              *(float *)&param_8->_padding_,
-                              *(float *)((longlong)&param_8->_padding_ + 4),fVar32);
+                              *(float *)&context->_padding_,
+                              *(float *)((longlong)&context->_padding_ + 4),viewDistanceScaleSq);
               fVar27 = auVar29._0_4_;
               auVar31 = auVar30._0_16_;
               auVar18._4_60_ = extraout_var;
               uVar17 = uVar17 + 1;
-              auVar34 = vminss_avx(auVar18._0_16_,auVar28._0_16_);
+              auVar33 = vminss_avx(auVar18._0_16_,auVar28._0_16_);
               pSVar10 = streamFrontendGlob;
             }
             if ((short)uVar4 < 0) {
-              if (1 < *(uint *)((longlong)&param_8->_padding_ + 4)) {
+              if (1 < *(uint *)((longlong)&context->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",
                                    0x283,ASSERT_TYPE_ASSERT,
@@ -1729,15 +1737,15 @@ Stream_ProcessMatImgInstanceGroups
                                    "context.localClientIndex doesn\'t index streamFrontendGlob->minDistanceToClutter\n\t%i not in [0, %i)"
                                   );
               }
-              auVar34 = vmaxss_avx(ZEXT416((uint)(pSVar10->minDistanceToClutter
-                                                  [*(int *)((longlong)&param_8->_padding_ + 4)] *
+              auVar33 = vmaxss_avx(ZEXT416((uint)(pSVar10->minDistanceToClutter
+                                                  [*(int *)((longlong)&context->_padding_ + 4)] *
                                                  pSVar10->minDistanceToClutter
-                                                 [*(int *)((longlong)&param_8->_padding_ + 4)])),
-                                   auVar34);
+                                                 [*(int *)((longlong)&context->_padding_ + 4)])),
+                                   auVar33);
             }
-            auVar34 = vmaxss_avx(auVar34,auVar31);
-            fVar25 = (auVar34._0_4_ + fVar32) * pMVar8[uVar15].himipInvSqRadii *
-                     *(float *)&param_8->_padding_;
+            auVar33 = vmaxss_avx(auVar33,auVar31);
+            fVar25 = (auVar33._0_4_ + viewDistanceScaleSq) * pMVar8[uVar15].himipInvSqRadii *
+                     *(float *)&context->_padding_;
             uVar13 = uVar17;
             if (fVar25 < fVar27) {
               if (((uint)fVar25 & 0x7f800000) == 0x7f800000) {
@@ -1780,9 +1788,9 @@ Stream_ProcessMatImgInstanceGroups
         uVar15 = uVar15 + 1;
       } while (local_188 != 0);
     }
-    uVar15 = param_2 + param_3;
-    if (param_4 != 0) {
-      local_188 = (ulonglong)param_4;
+    uVar15 = instanceGroupStartIndex + materialGroupCount;
+    if (imageGroupCount != 0) {
+      local_188 = (ulonglong)imageGroupCount;
       do {
         if (pMVar7->instanceGroupCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
@@ -1816,8 +1824,8 @@ Stream_ProcessMatImgInstanceGroups
                             );
         }
         uVar13 = pMVar8[uVar15].instanceCount + uVar17;
-        uVar12 = param_5;
-        if (uVar13 < param_5) {
+        uVar12 = totalInstanceCount;
+        if (uVar13 < totalInstanceCount) {
           uVar12 = uVar13;
         }
         uVar13 = DB_GetGfxImageIndex(pSVar6->images[pMVar8[uVar15].assetIndex]);
@@ -1835,68 +1843,68 @@ Stream_ProcessMatImgInstanceGroups
                           (&streamFrontendGlob->materialDistance + 1))->_padding_ +
                         (longlong)(int)uVar13 * 4);
         if (iVar5 == -1) {
-          auVar29 = ZEXT1664(auVar33._0_16_);
+          auVar29 = ZEXT1664(auVar32._0_16_);
         }
         else {
           auVar29 = ZEXT464((uint)(iVar5 << 7));
         }
         fVar27 = auVar29._0_4_;
-        if (param_7 < fVar27) {
+        if (nodeStreamDistance < fVar27) {
           fVar25 = pMVar8[uVar15].himipInvSqRadii;
-          fVar26 = *(float *)&param_8->_padding_;
-          if ((auVar36._0_4_ + fVar32) * fVar25 * fVar26 < fVar27) {
-            auVar30 = ZEXT1664(auVar35._0_16_);
+          fVar26 = *(float *)&context->_padding_;
+          if ((auVar35._0_4_ + viewDistanceScaleSq) * fVar25 * fVar26 < fVar27) {
+            auVar30 = ZEXT1664(auVar34._0_16_);
             if (uVar17 < uVar12) {
               do {
                 pMVar9 = pMVar7->instances;
-                uVar1 = uVar17 + param_1;
+                uVar1 = uVar17 + instanceStartIndex;
                 auVar21._8_8_ = 0;
                 auVar21._0_8_ = *(ulonglong *)&pMVar9[uVar1].bounds.mins;
                 auVar31 = vshufps_avx(auVar21,auVar21,0x55);
-                auVar34 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar21,0);
+                auVar33 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar21,0);
                 auVar22._8_8_ = 0;
                 auVar22._0_8_ = *(ulonglong *)&pMVar9[uVar1].bounds.maxs;
-                auVar34 = vinsertps_avx(auVar34,auVar31,0x10);
+                auVar33 = vinsertps_avx(auVar33,auVar31,0x10);
                 auVar31 = vinsertps_avx(___xmm_3f800000000000000000000000000000,auVar22,0);
                 auVar19 = vshufps_avx(auVar22,auVar22,0x55);
-                local_138 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)pMVar9[uVar1].bounds.mins.v
+                local_138 = (__m128)vinsertps_avx(auVar33,ZEXT416((uint)pMVar9[uVar1].bounds.mins.v
                                                                         [2]),0x20);
-                auVar34 = vinsertps_avx(auVar31,auVar19,0x10);
-                local_128 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)pMVar9[uVar1].bounds.maxs.v
+                auVar33 = vinsertps_avx(auVar31,auVar19,0x10);
+                local_128 = (__m128)vinsertps_avx(auVar33,ZEXT416((uint)pMVar9[uVar1].bounds.maxs.v
                                                                         [2]),0x20);
-                auVar2._0_8_ = param_8->_padding_;
-                auVar2._8_8_ = param_8->_padding_;
-                auVar34 = vminps_avx((undefined1  [16])local_128,auVar2);
-                local_118 = (__m128)vmaxps_avx(auVar34,(undefined1  [16])local_138);
-                auVar3._0_8_ = param_8->_padding_;
-                auVar3._8_8_ = param_8->_padding_;
-                auVar34 = vsubps_avx((undefined1  [16])local_118,auVar3);
-                auVar24._0_4_ = auVar34._0_4_ * auVar34._0_4_;
-                auVar24._4_4_ = auVar34._4_4_ * auVar34._4_4_;
-                auVar24._8_4_ = auVar34._8_4_ * auVar34._8_4_;
-                auVar24._12_4_ = auVar34._12_4_ * auVar34._12_4_;
-                auVar34 = vinsertps_avx(auVar24,auVar24,8);
-                auVar34 = vhaddps_avx(auVar34,auVar34);
-                local_f8 = *(__m128 *)&param_8->_padding_;
-                auVar34 = vhaddps_avx(auVar34,auVar34);
-                local_108 = *(__m128 *)param_8;
+                auVar2._0_8_ = context->_padding_;
+                auVar2._8_8_ = context->_padding_;
+                auVar33 = vminps_avx((undefined1  [16])local_128,auVar2);
+                local_118 = (__m128)vmaxps_avx(auVar33,(undefined1  [16])local_138);
+                auVar3._0_8_ = context->_padding_;
+                auVar3._8_8_ = context->_padding_;
+                auVar33 = vsubps_avx((undefined1  [16])local_118,auVar3);
+                auVar24._0_4_ = auVar33._0_4_ * auVar33._0_4_;
+                auVar24._4_4_ = auVar33._4_4_ * auVar33._4_4_;
+                auVar24._8_4_ = auVar33._8_4_ * auVar33._8_4_;
+                auVar24._12_4_ = auVar33._12_4_ * auVar33._12_4_;
+                auVar33 = vinsertps_avx(auVar24,auVar24,8);
+                auVar33 = vhaddps_avx(auVar33,auVar33);
+                local_f8 = *(__m128 *)&context->_padding_;
+                auVar33 = vhaddps_avx(auVar33,auVar33);
+                local_108 = *(__m128 *)context;
                 auVar28._0_4_ =
                      Stream_CalculateDistanceSq_ApplyZoomFactor
-                               ((float4 *)&local_138,(float4 *)&local_128,auVar34._0_4_,
+                               ((float4 *)&local_138,(float4 *)&local_128,auVar33._0_4_,
                                 (float4 *)&local_118,(float4 *)&local_108,(float4 *)&local_f8,
-                                *(float *)&param_8->_padding_,
-                                *(float *)((longlong)&param_8->_padding_ + 4),fVar32);
+                                *(float *)&context->_padding_,
+                                *(float *)((longlong)&context->_padding_ + 4),viewDistanceScaleSq);
                 fVar27 = auVar29._0_4_;
                 auVar28._4_60_ = extraout_var_00;
                 uVar17 = uVar17 + 1;
-                auVar34 = vminss_avx(auVar28._0_16_,auVar30._0_16_);
-                auVar30 = ZEXT1664(auVar34);
+                auVar33 = vminss_avx(auVar28._0_16_,auVar30._0_16_);
+                auVar30 = ZEXT1664(auVar33);
               } while (uVar17 < uVar12);
-              fVar26 = *(float *)&param_8->_padding_;
+              fVar26 = *(float *)&context->_padding_;
               fVar25 = pMVar8[uVar15].himipInvSqRadii;
             }
             pdVar11 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-            fVar26 = (auVar30._0_4_ + fVar32) * fVar25 * fVar26;
+            fVar26 = (auVar30._0_4_ + viewDistanceScaleSq) * fVar25 * fVar26;
             uVar12 = uVar17;
             if (fVar26 < fVar27) {
               if (((uint)fVar26 & 0x7f800000) == 0x7f800000) {
@@ -1954,7 +1962,7 @@ Stream_ProcessMatImgInstanceGroups
         local_188 = local_188 - 1;
       } while (local_188 != 0);
     }
-    if (uVar17 != param_5) {
+    if (uVar17 != totalInstanceCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x2c3,
                          ASSERT_TYPE_ASSERT,"(instanceIndex == totalInstanceCount)","%s");
@@ -1985,8 +1993,8 @@ Stream_ProcessMatImgInstanceGroups
 
 void __cdecl
 Stream_TraverseMaterialStreamTreeRecursive
-          (MaterialStreamTreeNode *param_1,MaterialStreamTreeCellContext *param_2,float param_3,
-          float param_4)
+          (MaterialStreamTreeNode *node,MaterialStreamTreeCellContext *context,float distToNodeSq,
+          float nodeStreamDistance)
 
 {
   ushort uVar1;
@@ -2006,7 +2014,7 @@ Stream_TraverseMaterialStreamTreeRecursive
   float fVar13;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  float fVar14;
+  float viewDistanceScaleSq;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
   undefined1 auStackY_158 [32];
@@ -2028,28 +2036,28 @@ Stream_TraverseMaterialStreamTreeRecursive
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_158;
   Stream_ProcessMatImgInstanceGroups
-            (param_1->instanceStartIndex,param_1->instanceGroupStartIndex,
-             param_1->materialInstanceGroupCount,param_1->imageInstanceGroupCount,
-             param_1->instanceCount,param_3,param_4,param_2);
-  if ((param_1->childNodes[0] != 0xffff) || (param_1->childNodes[1] != 0xffff)) {
+            (node->instanceStartIndex,node->instanceGroupStartIndex,node->materialInstanceGroupCount
+             ,node->imageInstanceGroupCount,node->instanceCount,distToNodeSq,nodeStreamDistance,
+             context);
+  if ((node->childNodes[0] != 0xffff) || (node->childNodes[1] != 0xffff)) {
     local_68 = unaff_XMM8_Qa;
     uStack_60 = unaff_XMM8_Qb;
     local_78 = unaff_XMM9_Qa;
     uStack_70 = unaff_XMM9_Qb;
-    if (param_2->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+    if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x2dd,
                          ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
     }
-    pMVar2 = param_2->gridCell;
+    pMVar2 = context->gridCell;
     uVar8 = 0;
-    fVar14 = 1.0;
+    viewDistanceScaleSq = 1.0;
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
     uVar6 = uVar8;
     fVar9 = 3.4028235e+38;
     do {
-      uVar1 = param_1->childNodes[uVar6];
+      uVar1 = node->childNodes[uVar6];
       fVar13 = fVar9;
       if (uVar1 != 0xffff) {
         pMVar5 = pMVar2->nodes;
@@ -2061,14 +2069,14 @@ Stream_TraverseMaterialStreamTreeRecursive
         auVar11._4_8_ = local_98._4_8_;
         auVar11._0_4_ = pMVar5[uVar1].bounds.mins.v[0];
         auVar11._12_4_ = 0;
-        auVar3._0_8_ = param_2->_padding_;
-        auVar3._8_8_ = param_2->_padding_;
+        auVar3._0_8_ = context->_padding_;
+        auVar3._8_8_ = context->_padding_;
         auVar4 = vminps_avx((undefined1  [16])local_c8,auVar3);
         auVar3 = vinsertps_avx(auVar11,ZEXT416((uint)pMVar5[uVar1].bounds.mins.v[1]),0x10);
         local_b8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)pMVar5[uVar1].bounds.mins.v[2]),0x20);
         local_d8 = (__m128)vmaxps_avx(auVar4,(undefined1  [16])local_b8);
-        auVar4._0_8_ = param_2->_padding_;
-        auVar4._8_8_ = param_2->_padding_;
+        auVar4._0_8_ = context->_padding_;
+        auVar4._8_8_ = context->_padding_;
         auVar3 = vsubps_avx((undefined1  [16])local_d8,auVar4);
         auVar10._0_4_ = auVar3._0_4_ * auVar3._0_4_;
         auVar10._4_4_ = auVar3._4_4_ * auVar3._4_4_;
@@ -2076,17 +2084,17 @@ Stream_TraverseMaterialStreamTreeRecursive
         auVar10._12_4_ = auVar3._12_4_ * auVar3._12_4_;
         auVar3 = vinsertps_avx(auVar10,auVar10,8);
         auVar3 = vhaddps_avx(auVar3,auVar3);
-        local_f8.m128_u64[0] = param_2->_padding_;
-        local_f8.m128_u64[1] = param_2->_padding_;
+        local_f8.m128_u64[0] = context->_padding_;
+        local_f8.m128_u64[1] = context->_padding_;
         auVar3 = vhaddps_avx(auVar3,auVar3);
-        local_e8.m128_u64[0] = param_2->_padding_;
-        local_e8.m128_u64[1] = param_2->_padding_;
+        local_e8.m128_u64[0] = context->_padding_;
+        local_e8.m128_u64[1] = context->_padding_;
         local_a8 = local_c8;
         local_98 = local_b8;
         fVar9 = Stream_CalculateDistanceSq_ApplyZoomFactor
                           ((float4 *)&local_b8,(float4 *)&local_c8,auVar3._0_4_,(float4 *)&local_d8,
-                           (float4 *)&local_e8,(float4 *)&local_f8,*(float *)&param_2->_padding_,
-                           *(float *)((longlong)&param_2->_padding_ + 4),fVar14);
+                           (float4 *)&local_e8,(float4 *)&local_f8,*(float *)&context->_padding_,
+                           *(float *)((longlong)&context->_padding_ + 4),viewDistanceScaleSq);
       }
       local_108[uVar6] = fVar9;
       uVar6 = uVar6 + 1;
@@ -2095,12 +2103,12 @@ Stream_TraverseMaterialStreamTreeRecursive
     lVar7 = 2;
     do {
       uVar6 = uVar8 ^ local_108[1] < local_108[0];
-      if (param_1->childNodes[uVar6] != 0xffff) {
-        pMVar5 = pMVar2->nodes + param_1->childNodes[uVar6];
-        fVar9 = (local_108[uVar6] + fVar14) * pMVar5->minHimipInvSqRadiiOfChildren *
-                *(float *)&param_2->_padding_;
-        if (fVar9 <= *(float *)((longlong)&param_2->_padding_ + 4)) {
-          Stream_TraverseMaterialStreamTreeRecursive(pMVar5,param_2,local_108[uVar6],fVar9);
+      if (node->childNodes[uVar6] != 0xffff) {
+        pMVar5 = pMVar2->nodes + node->childNodes[uVar6];
+        fVar9 = (local_108[uVar6] + viewDistanceScaleSq) * pMVar5->minHimipInvSqRadiiOfChildren *
+                *(float *)&context->_padding_;
+        if (fVar9 <= *(float *)((longlong)&context->_padding_ + 4)) {
+          Stream_TraverseMaterialStreamTreeRecursive(pMVar5,context,local_108[uVar6],fVar9);
         }
       }
       uVar8 = uVar8 + 1;
@@ -2129,41 +2137,41 @@ Stream_TraverseMaterialStreamTreeRecursive
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TraverseMaterialStreamTree(MaterialStreamTreeCellContext *param_1)
+void __cdecl Stream_TraverseMaterialStreamTree(MaterialStreamTreeCellContext *context)
 
 {
-  MaterialStreamTreeGridCell *pMVar1;
-  float fVar2;
+  MaterialStreamTreeGridCell *aabb;
+  float nodeDistSq;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TraverseMaterialStreamTree");
-  if (param_1->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+  if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x310,
                        ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
   }
-  if (param_1->streamTreeGrid == (StreamTreeGrid *)0x0) {
+  if (context->streamTreeGrid == (StreamTreeGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(context.streamTreeGrid != nullptr)","%s");
   }
-  pMVar1 = param_1->gridCell;
-  fVar2 = Stream_DistanceSqToAABB((StreamTreeContext *)param_1,&pMVar1->bounds);
+  aabb = context->gridCell;
+  nodeDistSq = Stream_DistanceSqToAABB((StreamTreeContext *)context,&aabb->bounds);
   Sys_ProfBeginNamedEvent(0xff808080,"Process large materials");
   Stream_ProcessMatImgInstanceGroups
-            (0,0,pMVar1->largeMaterialInstanceGroupCount,pMVar1->largeImageInstanceGroupCount,
-             pMVar1->largeInstanceCount,fVar2,0.0,param_1);
+            (0,0,aabb->largeMaterialInstanceGroupCount,aabb->largeImageInstanceGroupCount,
+             aabb->largeInstanceCount,nodeDistSq,0.0,context);
   Sys_ProfEndNamedEvent();
-  if (pMVar1->nodes != (MaterialStreamTreeNode *)0x0) {
+  if (aabb->nodes != (MaterialStreamTreeNode *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"Process materials in tree");
-    if (pMVar1->nodeCount == 0) {
+    if (aabb->nodeCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x32d,
                          ASSERT_TYPE_ASSERT,"(materialStreamTreeCell.nodeCount > 0)","%s");
     }
     Stream_TraverseMaterialStreamTreeRecursive
-              (pMVar1->nodes,param_1,fVar2,
-               (fVar2 + 1.0) * pMVar1->nodes->minHimipInvSqRadiiOfChildren *
-               *(float *)&param_1->_padding_);
+              (aabb->nodes,context,nodeDistSq,
+               (nodeDistSq + 1.0) * aabb->nodes->minHimipInvSqRadiiOfChildren *
+               *(float *)&context->_padding_);
     Sys_ProfEndNamedEvent();
   }
   Sys_ProfEndNamedEvent();
@@ -2191,19 +2199,19 @@ void __cdecl Stream_TraverseMaterialStreamTree(MaterialStreamTreeCellContext *pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_TraverseMaterialZoneCmd(void *param_1)
+void __cdecl Stream_TraverseMaterialZoneCmd(void *data)
 
 {
-  MaterialStreamTreeGridCell *pMVar1;
-  ulonglong uVar2;
+  MaterialStreamTreeGridCell *gridCell;
+  ulonglong uVar1;
   uint local_res8 [2];
   
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x364,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  local_res8[0] = *(uint *)param_1;
+  local_res8[0] = *(uint *)data;
   if (0xf < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x366,
@@ -2211,44 +2219,44 @@ void __cdecl Stream_TraverseMaterialZoneCmd(void *param_1)
                        "(viewIndex < ( sizeof( *array_counter( s_streamTreeGridTraversalContexts ) ) + 0 ))"
                        ,"%s");
   }
-  uVar2 = (ulonglong)local_res8[0];
-  if ((uint)s_streamTreeGridTraversalContexts[uVar2].currentIndex ==
-      s_streamTreeGridTraversalContexts[uVar2].materialSortGridList.sortCellCount) {
+  uVar1 = (ulonglong)local_res8[0];
+  if ((uint)s_streamTreeGridTraversalContexts[uVar1].currentIndex ==
+      s_streamTreeGridTraversalContexts[uVar1].materialSortGridList.sortCellCount) {
     Stream_TraverseStreamTree
-              (s_streamTreeGridTraversalContexts[uVar2].soloTree,
+              (s_streamTreeGridTraversalContexts[uVar1].soloTree,
                *(LocalClientNum_t *)
-                ((longlong)&s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_ +
-                4),(float4 *)&s_streamTreeGridTraversalContexts[uVar2].materialCellContext,
-               (float4 *)&s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_,
-               *(float *)&s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_,
+                ((longlong)&s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_ +
+                4),(float4 *)&s_streamTreeGridTraversalContexts[uVar1].materialCellContext,
+               (float4 *)&s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_,
+               *(float *)&s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_,
                *(float *)((longlong)
-                          &s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_ +
+                          &s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_ +
                          4),
-               *(float *)&s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_,
+               *(float *)&s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_,
                (bitarray<1536> *)
-               s_streamTreeGridTraversalContexts[uVar2].materialCellContext._padding_);
+               s_streamTreeGridTraversalContexts[uVar1].materialCellContext._padding_);
     return;
   }
   Sys_EnterCriticalSection(CRITSECT_STREAM_TREE_DRAW);
-  if (s_streamTreeGridTraversalContexts[uVar2].materialSortGridList.sortCellCount <=
-      (uint)s_streamTreeGridTraversalContexts[uVar2].currentIndex) {
+  if (s_streamTreeGridTraversalContexts[uVar1].materialSortGridList.sortCellCount <=
+      (uint)s_streamTreeGridTraversalContexts[uVar1].currentIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x378,
                        ASSERT_TYPE_ASSERT,
                        "(traversalContext.currentIndex < materialSortGridList.sortCellCount)","%s");
   }
-  pMVar1 = *(MaterialStreamTreeGridCell **)
-            (uVar2 * 0x870 + 0x14f7a9198 +
-            (ulonglong)s_streamTreeGridTraversalContexts[uVar2].currentIndex * 0x10);
-  s_streamTreeGridTraversalContexts[uVar2].materialCellContext.gridCell = pMVar1;
-  MaterialStreamTreeGridCell::DeserializeBegin(pMVar1);
-  Stream_TraverseMaterialStreamTree(&s_streamTreeGridTraversalContexts[uVar2].materialCellContext);
+  gridCell = *(MaterialStreamTreeGridCell **)
+              (uVar1 * 0x870 + 0x14f7a9198 +
+              (ulonglong)s_streamTreeGridTraversalContexts[uVar1].currentIndex * 0x10);
+  s_streamTreeGridTraversalContexts[uVar1].materialCellContext.gridCell = gridCell;
+  MaterialStreamTreeGridCell::DeserializeBegin(gridCell);
+  Stream_TraverseMaterialStreamTree(&s_streamTreeGridTraversalContexts[uVar1].materialCellContext);
   MaterialStreamTreeGridCell::DeserializeEnd
             (*(MaterialStreamTreeGridCell **)
-              (uVar2 * 0x870 + 0x14f7a9198 +
-              (ulonglong)s_streamTreeGridTraversalContexts[uVar2].currentIndex * 0x10));
-  s_streamTreeGridTraversalContexts[uVar2].currentIndex =
-       s_streamTreeGridTraversalContexts[uVar2].currentIndex + 1;
+              (uVar1 * 0x870 + 0x14f7a9198 +
+              (ulonglong)s_streamTreeGridTraversalContexts[uVar1].currentIndex * 0x10));
+  s_streamTreeGridTraversalContexts[uVar1].currentIndex =
+       s_streamTreeGridTraversalContexts[uVar1].currentIndex + 1;
   Sys_AddWorkerCmd(WRKCMD_STREAM_TRAVERSE_MATERIAL_ZONE,local_res8);
   Sys_LeaveCriticalSection(CRITSECT_STREAM_TREE_DRAW);
   return;
@@ -2287,28 +2295,28 @@ void __cdecl Stream_TraverseMaterialZoneCmd(void *param_1)
 
 void __cdecl
 Stream_TraverseMaterialStreamTreeGrid
-          (StreamTreeGrid *param_1,uint param_2,LocalClientNum_t param_3,float4 *param_4,
-          float4 *param_5,float param_6,float param_7,float param_8,bitarray<1536> *param_9,
-          bool param_10)
+          (StreamTreeGrid *materialStreamTreeGrid,uint viewIndex,LocalClientNum_t localClientIndex,
+          float4 *viewPos,float4 *viewDir,float zoomFactor,float cosFovLimit,float distanceScale,
+          bitarray<1536> *transientVisibility,bool useWorkers)
 
 {
   uint *puVar1;
-  StreamMaterialSortGridList *_Dst;
-  MaterialStreamTreeCellContext *pMVar2;
-  StreamKey **ppSVar3;
-  StreamKey *pSVar4;
-  undefined1 auVar5 [16];
-  ulong64 uVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
+  StreamMaterialSortGridList *_First;
+  MaterialStreamTreeCellContext *context;
+  StreamKey **ppSVar2;
+  StreamKey *streamKey;
+  undefined1 auVar3 [16];
+  ulong64 uVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  ulonglong uVar7;
+  MaterialStreamTreeGridCell *pMVar8;
   ulonglong uVar9;
-  MaterialStreamTreeGridCell *pMVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
-  ushort uVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  ulonglong uVar10;
+  ushort uVar11;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
   <lambda_103be8987fb214e831bfdf2d62fe101e> local_118;
@@ -2326,163 +2334,165 @@ Stream_TraverseMaterialStreamTreeGrid
   local_100 = 0xfffffffffffffffe;
   local_58 = in_ZMM7._0_16_;
   local_68 = in_ZMM8._0_16_;
-  local_110[0] = param_2;
-  local_108 = &param_4->v;
+  local_110[0] = viewIndex;
+  local_108 = &viewPos->v;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TraverseMaterialStreamTreeGrid");
   Sys_EnterCriticalSection(CRITSECT_STREAM_TREE_DRAW);
-  if (param_9 == (bitarray<1536> *)0x0) {
+  if (transientVisibility == (bitarray<1536> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x391,
                        ASSERT_TYPE_ASSERT,"(transientVisibility != nullptr)","%s");
   }
-  if (param_1->version != 1) {
+  if (materialStreamTreeGrid->version != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x393,
                        ASSERT_TYPE_ASSERT,
                        "(materialStreamTreeGrid.version == STREAM_MATERIAL_TREE_VERSION)","%s");
   }
-  ppSVar3 = param_1->cellKeys;
-  if (ppSVar3 != (StreamKey **)0x0) {
-    if (param_1->rowCount == 0) {
+  ppSVar2 = materialStreamTreeGrid->cellKeys;
+  if (ppSVar2 != (StreamKey **)0x0) {
+    if (materialStreamTreeGrid->rowCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x39b,
                          ASSERT_TYPE_ASSERT,"(materialStreamTreeGrid.rowCount > 0)","%s");
     }
-    if (param_1->columnCount != 1) {
+    if (materialStreamTreeGrid->columnCount != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x39c,
                          ASSERT_TYPE_ASSERT,"(materialStreamTreeGrid.columnCount == 1)","%s");
     }
-    fVar14 = GetHimipDistanceFactor();
-    uVar9 = (ulonglong)local_110[0];
-    _Dst = &s_streamTreeGridTraversalContexts[uVar9].materialSortGridList;
-    pMVar2 = &s_streamTreeGridTraversalContexts[uVar9].materialCellContext;
-    memset(_Dst,0,0x808);
-    uVar6 = (param_4->v).m128_u64[1];
-    pMVar2->_padding_ = (param_4->v).m128_u64[0];
-    s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ = uVar6;
-    uVar6 = (param_5->v).m128_u64[1];
-    s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ =
-         (param_5->v).m128_u64[0];
-    s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ = uVar6;
-    *(float *)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ = param_6;
-    *(float *)((longlong)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ + 4
-              ) = param_7;
-    *(float *)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ = param_8;
-    *(float *)((longlong)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ + 4
-              ) = fVar14;
-    pdVar7 = DVARINT_stream_treeSpanBoost;
+    fVar12 = GetHimipDistanceFactor();
+    uVar7 = (ulonglong)local_110[0];
+    _First = &s_streamTreeGridTraversalContexts[uVar7].materialSortGridList;
+    context = &s_streamTreeGridTraversalContexts[uVar7].materialCellContext;
+    memset(_First,0,0x808);
+    uVar4 = (viewPos->v).m128_u64[1];
+    context->_padding_ = (viewPos->v).m128_u64[0];
+    s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ = uVar4;
+    uVar4 = (viewDir->v).m128_u64[1];
+    s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ =
+         (viewDir->v).m128_u64[0];
+    s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ = uVar4;
+    *(float *)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ = zoomFactor;
+    *(float *)((longlong)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ + 4
+              ) = cosFovLimit;
+    *(float *)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ =
+         distanceScale;
+    *(float *)((longlong)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ + 4
+              ) = fVar12;
+    pdVar5 = DVARINT_stream_treeSpanBoost;
     if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-    *(int *)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ =
-         (pdVar7->current).integer;
+    *(int *)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ =
+         (pdVar5->current).integer;
     *(LocalClientNum_t *)
-     ((longlong)&s_streamTreeGridTraversalContexts[uVar9].materialCellContext._padding_ + 4) =
-         param_3;
-    s_streamTreeGridTraversalContexts[uVar9].materialCellContext.streamTreeGrid = param_1;
-    s_streamTreeGridTraversalContexts[uVar9].materialCellContext.gridCell =
+     ((longlong)&s_streamTreeGridTraversalContexts[uVar7].materialCellContext._padding_ + 4) =
+         localClientIndex;
+    s_streamTreeGridTraversalContexts[uVar7].materialCellContext.streamTreeGrid =
+         materialStreamTreeGrid;
+    s_streamTreeGridTraversalContexts[uVar7].materialCellContext.gridCell =
          (MaterialStreamTreeGridCell *)0x0;
-    s_streamTreeGridTraversalContexts[uVar9].currentIndex = 0;
-    uVar12 = 0;
-    if (param_1->rowCount != 0) {
-      fVar14 = 1.0;
+    s_streamTreeGridTraversalContexts[uVar7].currentIndex = 0;
+    uVar10 = 0;
+    if (materialStreamTreeGrid->rowCount != 0) {
+      fVar12 = 1.0;
       do {
-        streamFrontendGlob->transientZoneStreamingQuality[streamFrontendGlob->sortListWrite][uVar12]
+        streamFrontendGlob->transientZoneStreamingQuality[streamFrontendGlob->sortListWrite][uVar10]
              = HIDDEN;
-        if (0x5ff < (uint)uVar12) {
+        if (0x5ff < (uint)uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_9->array[uVar12 >> 5] & 0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) &&
-           (pSVar4 = ppSVar3[uVar12], pSVar4 != (StreamKey *)0x0)) {
-          bVar8 = Stream_GenericIsSafeToUse(pSVar4);
-          if (bVar8) {
-            Stream_UsedGeneric(pSVar4);
+        if (((transientVisibility->array[uVar10 >> 5] & 0x80000000U >> ((byte)uVar10 & 0x1f)) != 0)
+           && (streamKey = ppSVar2[uVar10], streamKey != (StreamKey *)0x0)) {
+          bVar6 = Stream_GenericIsSafeToUse(streamKey);
+          if (bVar6) {
+            Stream_UsedGeneric(streamKey);
             streamFrontendGlob->transientZoneStreamingQuality[streamFrontendGlob->sortListWrite]
-            [uVar12] = UNSET;
+            [uVar10] = UNSET;
             Sys_ProfBeginNamedEvent(0xffff6347,"Deserialize material stream grid cell");
-            if ((pSVar4->flags & 2) == 0) {
-              pMVar10 = (MaterialStreamTreeGridCell *)
-                        Stream_AddressSpace_ResolveHandle(&(pSVar4->data).dataHandle);
+            if ((streamKey->flags & 2) == 0) {
+              pMVar8 = (MaterialStreamTreeGridCell *)
+                       Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
             }
             else {
-              pMVar10 = (MaterialStreamTreeGridCell *)(pSVar4->data).residentData;
+              pMVar8 = (MaterialStreamTreeGridCell *)(streamKey->data).residentData;
             }
-            if (pMVar10 == (MaterialStreamTreeGridCell *)0x0) {
+            if (pMVar8 == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",
                                  0x3d9,ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
             }
             Sys_ProfEndNamedEvent();
-            if (pMVar10->transientZone != (ushort)uVar12) {
+            if (pMVar8->transientZone != (ushort)uVar10) {
               Com_PrintError(0,
                              "Stream_TraverseMaterialStreamTreeGrid - Corrupt stream key detected. Bailing out to avoid crashing\n"
                             );
-              Stream_Logger_Dump((uchar *)pMVar10);
+              Stream_Logger_Dump((uchar *)pMVar8);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",
                                  0x3e0,ASSERT_TYPE_ASSERT,"",
                                  "Stream_TraverseMaterialStreamTreeGrid - Corrupt stream key detected"
                                 );
             }
-            if (pMVar10->imageInstanceCount + pMVar10->materialInstanceCount < 0x1a) {
-              s_streamTreeGridTraversalContexts[uVar9].materialCellContext.gridCell = pMVar10;
-              MaterialStreamTreeGridCell::DeserializeBegin(pMVar10);
-              Stream_TraverseMaterialStreamTree(pMVar2);
-              MaterialStreamTreeGridCell::DeserializeEnd(pMVar10);
+            if (pMVar8->imageInstanceCount + pMVar8->materialInstanceCount < 0x1a) {
+              s_streamTreeGridTraversalContexts[uVar7].materialCellContext.gridCell = pMVar8;
+              MaterialStreamTreeGridCell::DeserializeBegin(pMVar8);
+              Stream_TraverseMaterialStreamTree(context);
+              MaterialStreamTreeGridCell::DeserializeEnd(pMVar8);
             }
             else {
-              if (0x7f < s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount
+              if (0x7f < s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount
                  ) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",
                                    0x3f1,ASSERT_TYPE_ASSERT,
                                    "(sortList.sortCellCount < STREAM_MAX_SORTED_GRID_CELLS)","%s");
               }
-              uVar11 = (ulonglong)
-                       s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount;
-              _Dst->sortCells[uVar11].gridCell = pMVar10;
+              uVar9 = (ulonglong)
+                      s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount;
+              _First->sortCells[uVar9].gridCell = pMVar8;
               local_e8 = *local_108;
-              auVar5 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                                     ZEXT416((uint)(pMVar10->bounds).maxs.v[0]),0);
-              auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(pMVar10->bounds).maxs.v[1]),0x10);
-              local_c8 = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)(pMVar10->bounds).maxs.v[2]),
-                                               0x20);
-              auVar5 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                                     ZEXT416((uint)(pMVar10->bounds).mins.v[0]),0);
-              auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(pMVar10->bounds).mins.v[1]),0x10);
-              local_b8[0] = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)(pMVar10->bounds).mins.v[2]),
+              auVar3 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
+                                     ZEXT416((uint)(pMVar8->bounds).maxs.v[0]),0);
+              auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(pMVar8->bounds).maxs.v[1]),0x10);
+              local_c8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(pMVar8->bounds).maxs.v[2]),0x20
+                                              );
+              auVar3 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
+                                     ZEXT416((uint)(pMVar8->bounds).mins.v[0]),0);
+              auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(pMVar8->bounds).mins.v[1]),0x10);
+              local_b8[0] = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(pMVar8->bounds).mins.v[2]),
                                                   0x20);
-              auVar5 = vminps_avx((undefined1  [16])local_c8,(undefined1  [16])local_e8);
-              local_d8 = (__m128)vmaxps_avx(auVar5,(undefined1  [16])local_b8[0]);
-              auVar5 = vsubps_avx((undefined1  [16])local_d8,(undefined1  [16])local_e8);
-              auVar16._0_4_ = auVar5._0_4_ * auVar5._0_4_;
-              auVar16._4_4_ = auVar5._4_4_ * auVar5._4_4_;
-              auVar16._8_4_ = auVar5._8_4_ * auVar5._8_4_;
-              auVar16._12_4_ = auVar5._12_4_ * auVar5._12_4_;
-              auVar5 = vinsertps_avx(auVar16,auVar16,8);
-              auVar5 = vhaddps_avx(auVar5,auVar5);
-              auVar5 = vhaddps_avx(auVar5,auVar5);
-              local_f8.m128_u64[0] = (param_5->v).m128_u64[0];
-              local_f8.m128_u64[1] = (param_5->v).m128_u64[1];
-              fVar15 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                                 ((float4 *)local_b8,(float4 *)&local_c8,auVar5._0_4_,
+              auVar3 = vminps_avx((undefined1  [16])local_c8,(undefined1  [16])local_e8);
+              local_d8 = (__m128)vmaxps_avx(auVar3,(undefined1  [16])local_b8[0]);
+              auVar3 = vsubps_avx((undefined1  [16])local_d8,(undefined1  [16])local_e8);
+              auVar14._0_4_ = auVar3._0_4_ * auVar3._0_4_;
+              auVar14._4_4_ = auVar3._4_4_ * auVar3._4_4_;
+              auVar14._8_4_ = auVar3._8_4_ * auVar3._8_4_;
+              auVar14._12_4_ = auVar3._12_4_ * auVar3._12_4_;
+              auVar3 = vinsertps_avx(auVar14,auVar14,8);
+              auVar3 = vhaddps_avx(auVar3,auVar3);
+              auVar3 = vhaddps_avx(auVar3,auVar3);
+              local_f8.m128_u64[0] = (viewDir->v).m128_u64[0];
+              local_f8.m128_u64[1] = (viewDir->v).m128_u64[1];
+              fVar13 = Stream_CalculateDistanceSq_ApplyZoomFactor
+                                 ((float4 *)local_b8,(float4 *)&local_c8,auVar3._0_4_,
                                   (float4 *)&local_d8,(float4 *)&local_e8,(float4 *)&local_f8,
-                                  param_6,param_7,fVar14);
-              *(float *)(uVar9 * 0x870 + 0x14f7a91a0 + uVar11 * 0x10) = fVar15;
-              puVar1 = &s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount;
+                                  zoomFactor,cosFovLimit,fVar12);
+              *(float *)(uVar7 * 0x870 + 0x14f7a91a0 + uVar9 * 0x10) = fVar13;
+              puVar1 = &s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount;
               *puVar1 = *puVar1 + 1;
             }
           }
           else {
-            Stream_RequestGeneric(pSVar4);
-            pdVar7 = DVARINT_stream_treeSpanBoost;
+            Stream_RequestGeneric(streamKey);
+            pdVar5 = DVARINT_stream_treeSpanBoost;
             if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2490,31 +2500,31 @@ Stream_TraverseMaterialStreamTreeGrid
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-            Stream_BoostGeneric(pSVar4,(pdVar7->current).integer);
+            Stream_BoostGeneric(streamKey,(pdVar5->current).integer);
           }
         }
-        uVar13 = (ushort)uVar12 + 1;
-        uVar12 = (ulonglong)uVar13;
-      } while (uVar13 < param_1->rowCount);
+        uVar11 = (ushort)uVar10 + 1;
+        uVar10 = (ulonglong)uVar11;
+      } while (uVar11 < materialStreamTreeGrid->rowCount);
     }
-    uVar13 = 0;
-    uVar12 = (ulonglong)s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount;
+    uVar11 = 0;
+    uVar10 = (ulonglong)s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount;
     std::_Sort_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-              (_Dst->sortCells,_Dst->sortCells + uVar12,uVar12,local_118);
-    if (param_10) {
+              (_First->sortCells,_First->sortCells + uVar10,uVar10,local_118);
+    if (useWorkers) {
       Sys_AddWorkerCmd(WRKCMD_STREAM_TRAVERSE_MATERIAL_ZONE,local_110);
     }
-    else if (s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount != 0) {
+    else if (s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount != 0) {
       do {
-        pMVar10 = _Dst->sortCells[uVar13].gridCell;
-        s_streamTreeGridTraversalContexts[uVar9].materialCellContext.gridCell = pMVar10;
-        MaterialStreamTreeGridCell::DeserializeBegin(pMVar10);
-        Stream_TraverseMaterialStreamTree(pMVar2);
+        pMVar8 = _First->sortCells[uVar11].gridCell;
+        s_streamTreeGridTraversalContexts[uVar7].materialCellContext.gridCell = pMVar8;
+        MaterialStreamTreeGridCell::DeserializeBegin(pMVar8);
+        Stream_TraverseMaterialStreamTree(context);
         MaterialStreamTreeGridCell::DeserializeEnd
-                  (s_streamTreeGridTraversalContexts[uVar9].materialCellContext.gridCell);
-        uVar13 = uVar13 + 1;
-      } while ((uint)uVar13 <
-               s_streamTreeGridTraversalContexts[uVar9].materialSortGridList.sortCellCount);
+                  (s_streamTreeGridTraversalContexts[uVar7].materialCellContext.gridCell);
+        uVar11 = uVar11 + 1;
+      } while ((uint)uVar11 <
+               s_streamTreeGridTraversalContexts[uVar7].materialSortGridList.sortCellCount);
     }
   }
   Sys_LeaveCriticalSection(CRITSECT_STREAM_TREE_DRAW);
@@ -2544,29 +2554,32 @@ Stream_TraverseMaterialStreamTreeGrid
 
 void __cdecl
 Stream_TraverseMaterialHybridStreamTree
-          (StreamTree *param_1,StreamTreeGrid *param_2,uint param_3,LocalClientNum_t param_4,
-          float4 *param_5,float4 *param_6,float param_7,float param_8,float param_9,
-          bitarray<1536> *param_10)
+          (StreamTree *materialStreamTree,StreamTreeGrid *materialStreamTreeGrid,uint viewIndex,
+          LocalClientNum_t localClientIndex,float4 *viewPos,float4 *viewDir,float zoomFactor,
+          float cosFovLimit,float distanceScale,bitarray<1536> *transientVisibility)
 
 {
-  bool bVar1;
-  dvar_t *pdVar2;
+  bool useWorkers;
+  dvar_t *pdVar1;
   
-  pdVar2 = DCONST_DVARBOOL_stream_treeEnableMaterialGridWorkers;
+  pdVar1 = DCONST_DVARBOOL_stream_treeEnableMaterialGridWorkers;
   if (DCONST_DVARBOOL_stream_treeEnableMaterialGridWorkers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_treeEnableMaterialGridWorkers);
-  bVar1 = (pdVar2->current).enabled;
-  if (bVar1 != false) {
-    s_streamTreeGridTraversalContexts[param_3].soloTree = param_1;
+  useWorkers = (pdVar1->current).enabled;
+  if (useWorkers != false) {
+    s_streamTreeGridTraversalContexts[viewIndex].soloTree = materialStreamTree;
   }
   Stream_TraverseMaterialStreamTreeGrid
-            (param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,bVar1);
-  if (bVar1 == false) {
-    Stream_TraverseStreamTree(param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10);
+            (materialStreamTreeGrid,viewIndex,localClientIndex,viewPos,viewDir,zoomFactor,
+             cosFovLimit,distanceScale,transientVisibility,useWorkers);
+  if (useWorkers == false) {
+    Stream_TraverseStreamTree
+              (materialStreamTree,localClientIndex,viewPos,viewDir,zoomFactor,cosFovLimit,
+               distanceScale,transientVisibility);
   }
   return;
 }
@@ -2595,43 +2608,43 @@ Stream_TraverseMaterialHybridStreamTree
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall <lambda_5e523690c768b8c6eccfdb556e501c88>::operator()(void *this,Material *param_1)
+void __thiscall <lambda_5e523690c768b8c6eccfdb556e501c88>::operator()(void *this,Material *material)
 
 {
-  GfxImage *pGVar1;
-  undefined8 *puVar2;
-  uint *puVar3;
+  GfxImage *image;
+  undefined8 *puVar1;
+  uint *puVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ushort uVar6;
+  ushort uVar5;
   
-  uVar6 = 0;
-  if (param_1->textureCount != '\0') {
+  uVar5 = 0;
+  if (material->textureCount != '\0') {
     do {
       if (**(char **)this == '\0') {
         return;
       }
-      pGVar1 = param_1->textureTable[uVar6].image;
-      if ((pGVar1->flags >> 6 & 1) != 0) {
-        puVar2 = *(undefined8 **)((longlong)this + 8);
-        uVar4 = DB_GetGfxImageIndex(pGVar1);
-        if (pGVar1->streamedPartCount != '\0') {
-          uVar5 = uVar4 * 4;
+      image = material->textureTable[uVar5].image;
+      if ((image->flags >> 6 & 1) != 0) {
+        puVar1 = *(undefined8 **)((longlong)this + 8);
+        uVar3 = DB_GetGfxImageIndex(image);
+        if (image->streamedPartCount != '\0') {
+          uVar4 = uVar3 * 4;
           do {
-            if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+            if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )"
                                  ,"index doesn\'t index mBitCount\n\t%i not in [0, %i)");
             }
-            puVar3 = (streamFrontendGlob->imageBits).mUse;
-            if (puVar3 == (uint *)0x0) {
+            puVar2 = (streamFrontendGlob->imageBits).mUse;
+            if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            if ((puVar3[(longlong)(int)uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
-              if (0x4ffff < uVar5) {
+            if ((puVar2[(longlong)(int)uVar4 >> 5] >> (uVar4 & 0x1f) & 1) == 0) {
+              if (0x4ffff < uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x162,ASSERT_TYPE_ASSERT,
@@ -2640,17 +2653,17 @@ void __thiscall <lambda_5e523690c768b8c6eccfdb556e501c88>::operator()(void *this
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if (*(uint *)(*(longlong *)*puVar2 + (longlong)(int)uVar5 * 4) < *(uint *)puVar2[1]) {
-                *(undefined1 *)puVar2[2] = 0;
+              if (*(uint *)(*(longlong *)*puVar1 + (longlong)(int)uVar4 * 4) < *(uint *)puVar1[1]) {
+                *(undefined1 *)puVar1[2] = 0;
               }
               break;
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar4 * -4 + uVar5 < (uint)pGVar1->streamedPartCount);
+            uVar4 = uVar4 + 1;
+          } while (uVar3 * -4 + uVar4 < (uint)image->streamedPartCount);
         }
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < param_1->textureCount);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < material->textureCount);
   }
   return;
 }
@@ -2681,23 +2694,26 @@ void __thiscall <lambda_5e523690c768b8c6eccfdb556e501c88>::operator()(void *this
 
 void __thiscall
 <lambda_c61fc1d736f22d4f58b3f923e6e6bf39>::operator()
-          (void *this,uint param_1,uint param_2,uint param_3)
+          (void *this,uint instanceGroupStartIndex,uint materialInstanceGroupCount,
+          uint imageInstanceGroupCount)
 
 {
-  GfxImage *pGVar1;
-  undefined8 *puVar2;
-  uint *puVar3;
-  uint uVar4;
-  longlong lVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  GfxImage *image;
+  undefined8 *puVar1;
+  uint *puVar2;
+  uint uVar3;
+  longlong lVar4;
+  uint uVar5;
+  ulonglong uVar6;
   
-  uVar7 = 0;
-  if (param_2 != 0) {
+  uVar6 = 0;
+  if (materialInstanceGroupCount != 0) {
     do {
       if (**(char **)this == '\0') break;
       if (*(uint *)(*(longlong *)((longlong)this + 0x10) + 0x48) <=
-          (uint)*(ushort *)(**(longlong **)((longlong)this + 8) + 4 + (uVar7 + param_1) * 8)) {
+          (uint)*(ushort *)
+                 (**(longlong **)((longlong)this + 8) + 4 + (uVar6 + instanceGroupStartIndex) * 8))
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x462,
                            ASSERT_TYPE_ASSERT,
@@ -2711,20 +2727,21 @@ void __thiscall
                  *(Material **)
                   (*(longlong *)(*(longlong *)((longlong)this + 0x10) + 8) +
                   (ulonglong)
-                  *(ushort *)(**(longlong **)((longlong)this + 8) + (uVar7 + param_1) * 8 + 4) * 8))
-      ;
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_2);
+                  *(ushort *)
+                   (**(longlong **)((longlong)this + 8) + (uVar6 + instanceGroupStartIndex) * 8 + 4)
+                  * 8));
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < materialInstanceGroupCount);
   }
-  uVar7 = 0;
-  if (param_3 != 0) {
+  uVar6 = 0;
+  if (imageInstanceGroupCount != 0) {
     do {
       if (**(char **)this == '\0') {
         return;
       }
-      lVar5 = (param_1 + param_2) + uVar7;
+      lVar4 = (instanceGroupStartIndex + materialInstanceGroupCount) + uVar6;
       if (*(uint *)(*(longlong *)((longlong)this + 0x10) + 0x4c) <=
-          (uint)*(ushort *)(**(longlong **)((longlong)this + 8) + 4 + lVar5 * 8)) {
+          (uint)*(ushort *)(**(longlong **)((longlong)this + 8) + 4 + lVar4 * 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x46c,
                            ASSERT_TYPE_ASSERT,
@@ -2733,33 +2750,33 @@ void __thiscall
                            "instanceGroup.assetIndex doesn\'t index materialStreamTreeGrid.imageCount\n\t%i not in [0, %i)"
                           );
       }
-      pGVar1 = *(GfxImage **)
-                (*(longlong *)(*(longlong *)((longlong)this + 0x10) + 0x10) +
-                (ulonglong)*(ushort *)(**(longlong **)((longlong)this + 8) + lVar5 * 8 + 4) * 8);
-      if ((pGVar1->flags >> 6 & 1) == 0) {
+      image = *(GfxImage **)
+               (*(longlong *)(*(longlong *)((longlong)this + 0x10) + 0x10) +
+               (ulonglong)*(ushort *)(**(longlong **)((longlong)this + 8) + lVar4 * 8 + 4) * 8);
+      if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x46f,
                            ASSERT_TYPE_SANITY,"( R_IsStreamedImage( image ) )","%s");
       }
-      puVar2 = *(undefined8 **)((longlong)this + 0x20);
-      uVar4 = DB_GetGfxImageIndex(pGVar1);
-      if (pGVar1->streamedPartCount != '\0') {
-        uVar6 = uVar4 * 4;
+      puVar1 = *(undefined8 **)((longlong)this + 0x20);
+      uVar3 = DB_GetGfxImageIndex(image);
+      if (image->streamedPartCount != '\0') {
+        uVar5 = uVar3 * 4;
         do {
-          if ((streamFrontendGlob->imageBits).mBitCount <= uVar6) {
+          if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          puVar3 = (streamFrontendGlob->imageBits).mUse;
-          if (puVar3 == (uint *)0x0) {
+          puVar2 = (streamFrontendGlob->imageBits).mUse;
+          if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          if ((puVar3[(longlong)(int)uVar6 >> 5] >> (uVar6 & 0x1f) & 1) == 0) {
-            if (0x4ffff < uVar6) {
+          if ((puVar2[(longlong)(int)uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
+            if (0x4ffff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                  0x162,ASSERT_TYPE_ASSERT,
@@ -2768,16 +2785,16 @@ void __thiscall
                                  "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                 );
             }
-            if (*(uint *)(*(longlong *)*puVar2 + (longlong)(int)uVar6 * 4) < *(uint *)puVar2[1]) {
-              *(undefined1 *)puVar2[2] = 0;
+            if (*(uint *)(*(longlong *)*puVar1 + (longlong)(int)uVar5 * 4) < *(uint *)puVar1[1]) {
+              *(undefined1 *)puVar1[2] = 0;
             }
             break;
           }
-          uVar6 = uVar6 + 1;
-        } while (uVar4 * -4 + uVar6 < (uint)pGVar1->streamedPartCount);
+          uVar5 = uVar5 + 1;
+        } while (uVar3 * -4 + uVar5 < (uint)image->streamedPartCount);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_3);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < imageInstanceGroupCount);
   }
   return;
 }
@@ -2816,18 +2833,18 @@ void __thiscall
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint param_1)
+bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint transientZoneIndex)
 
 {
   StreamQuality SVar1;
   StreamKey **ppSVar2;
-  StreamKey *pSVar3;
-  bool bVar4;
-  uchar *puVar5;
-  longlong lVar6;
-  uint uVar7;
-  StreamTreeGrid *pSVar8;
-  float fVar9;
+  StreamKey *streamKey;
+  bool bVar3;
+  uchar *puVar4;
+  longlong lVar5;
+  uint uVar6;
+  StreamTreeGrid *pSVar7;
+  float fVar8;
   char local_res8 [8];
   StreamDistance local_res10 [2];
   StreamSortListFrame *local_res18;
@@ -2843,23 +2860,23 @@ bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint param_1)
   char **local_48;
   longlong **local_40;
   
-  if (param_1 == 0) {
+  if (transientZoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x482,
                        ASSERT_TYPE_SANITY,"( transientZoneIndex != 0 )","%s");
   }
   SVar1 = streamFrontendGlob->transientZoneStreamingQuality[streamFrontendGlob->sortListRead]
-          [param_1];
+          [transientZoneIndex];
   if (SVar1 != HIDDEN) {
     if (SVar1 != UNSET) {
       return SVar1 == SUFFICIENT;
     }
     if (rgp.world != (GfxWorld *)0x0) {
-      pSVar8 = &(rgp.world)->materialStreamTreeGrid;
-      ppSVar2 = pSVar8->cellKeys;
+      pSVar7 = &(rgp.world)->materialStreamTreeGrid;
+      ppSVar2 = pSVar7->cellKeys;
       if (ppSVar2 != (StreamKey **)0x0) {
         if ((uint)((rgp.world)->materialStreamTreeGrid).columnCount *
-            (uint)((rgp.world)->materialStreamTreeGrid).rowCount <= param_1) {
+            (uint)((rgp.world)->materialStreamTreeGrid).rowCount <= transientZoneIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x49c,
                              ASSERT_TYPE_ASSERT,
@@ -2868,19 +2885,20 @@ bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint param_1)
                              "transientZoneIndex doesn\'t index materialStreamTreeGrid.rowCount * materialStreamTreeGrid.columnCount\n\t%i not in [0, %i)"
                             );
         }
-        pSVar3 = ppSVar2[param_1];
-        if ((pSVar3 != (StreamKey *)0x0) && (bVar4 = Stream_GenericIsSafeToUse(pSVar3), bVar4)) {
-          fVar9 = Dvar_GetFloat_Internal_DebugName
+        streamKey = ppSVar2[transientZoneIndex];
+        if ((streamKey != (StreamKey *)0x0) && (bVar3 = Stream_GenericIsSafeToUse(streamKey), bVar3)
+           ) {
+          fVar8 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_stream_distanceImageNeededForTransientZone,
                              "stream_distanceImageNeededForTransientZone");
-          StreamDistance::StreamDistance(local_res10,fVar9 * fVar9);
-          if ((pSVar3->flags & 2) == 0) {
-            puVar5 = Stream_AddressSpace_ResolveHandle(&(pSVar3->data).dataHandle);
+          StreamDistance::StreamDistance(local_res10,fVar8 * fVar8);
+          if ((streamKey->flags & 2) == 0) {
+            puVar4 = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
           }
           else {
-            puVar5 = (pSVar3->data).residentData;
+            puVar4 = (streamKey->data).residentData;
           }
-          if (puVar5 == (uchar *)0x0) {
+          if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x4ac
                                ,ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
@@ -2888,7 +2906,7 @@ bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint param_1)
           local_res8[0] = '\x01';
           local_res18 = streamFrontendGlob->sortLists + streamFrontendGlob->sortListRead;
           local_78 = &local_res18;
-          local_res20 = puVar5 + (ulonglong)*(uint *)(puVar5 + 0x30) * 0x34 + 0x50;
+          local_res20 = puVar4 + (ulonglong)*(uint *)(puVar4 + 0x30) * 0x34 + 0x50;
           local_70 = local_res10;
           local_68 = local_res8;
           local_88 = local_res8;
@@ -2897,25 +2915,25 @@ bool __cdecl Stream_TransientZoneStreamingQualitySufficient(uint param_1)
           local_58 = &local_res20;
           local_48 = &local_88;
           local_40 = (longlong **)&local_78;
-          local_50 = pSVar8;
+          local_50 = pSVar7;
           <lambda_c61fc1d736f22d4f58b3f923e6e6bf39>::operator()
-                    (&local_60,0,*(uint *)(puVar5 + 0x44),*(uint *)(puVar5 + 0x48));
-          uVar7 = 0;
-          if (*(int *)(puVar5 + 0x30) != 0) {
+                    (&local_60,0,*(uint *)(puVar4 + 0x44),*(uint *)(puVar4 + 0x48));
+          uVar6 = 0;
+          if (*(int *)(puVar4 + 0x30) != 0) {
             do {
-              bVar4 = true;
+              bVar3 = true;
               if (local_res8[0] == '\0') goto LAB_1417c50fe;
-              lVar6 = (ulonglong)uVar7 * 0x34;
+              lVar5 = (ulonglong)uVar6 * 0x34;
               <lambda_c61fc1d736f22d4f58b3f923e6e6bf39>::operator()
-                        (&local_60,*(uint *)(puVar5 + lVar6 + 0x74),*(uint *)(puVar5 + lVar6 + 0x78)
-                         ,*(uint *)(puVar5 + lVar6 + 0x7c));
-              uVar7 = uVar7 + 1;
-            } while (uVar7 < *(uint *)(puVar5 + 0x30));
+                        (&local_60,*(uint *)(puVar4 + lVar5 + 0x74),*(uint *)(puVar4 + lVar5 + 0x78)
+                         ,*(uint *)(puVar4 + lVar5 + 0x7c));
+              uVar6 = uVar6 + 1;
+            } while (uVar6 < *(uint *)(puVar4 + 0x30));
           }
-          bVar4 = local_res8[0] == '\0';
+          bVar3 = local_res8[0] == '\0';
 LAB_1417c50fe:
           streamFrontendGlob->transientZoneStreamingQuality[streamFrontendGlob->sortListRead]
-          [param_1] = bVar4 + SUFFICIENT;
+          [transientZoneIndex] = bVar3 + SUFFICIENT;
           return local_res8[0] != '\0';
         }
       }
@@ -2945,8 +2963,8 @@ LAB_1417c50fe:
 
 void __cdecl
 ComputeInstanceLodExtentBounds
-          (ExtentBounds *param_1,ulong64 param_2,XModelInstance *param_3,XModel *param_4,
-          XModelStreamTreeContext *param_5)
+          (ExtentBounds *lodExtentBounds,ulong64 lodIndex,XModelInstance *instance,XModel *xmodel,
+          XModelStreamTreeContext *context)
 
 {
   float fVar1;
@@ -2956,24 +2974,24 @@ ComputeInstanceLodExtentBounds
   float fVar5;
   float fStack_54;
   
-  if (param_4->numLods <= param_2) {
+  if (xmodel->numLods <= lodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(lodIndex < xmodel.numLods)","%s");
   }
-  fVar1 = (param_3->position).v[2];
-  fVar4 = param_4->lodInfo[param_2].dist * *(float *)&param_5->field_0x20;
-  fVar2 = (float)(param_3->halfExtents).x + fVar4;
-  fVar3 = (float)(param_3->halfExtents).y + fVar4;
-  fStack_54 = (float)((ulonglong)*(undefined8 *)&param_3->position >> 0x20);
-  fVar4 = (float)(param_3->halfExtents).z + fVar4;
-  fVar5 = (float)*(undefined8 *)&param_3->position;
-  (param_1->mins).v[0] = fVar5 - fVar2;
-  (param_1->mins).v[1] = fStack_54 - fVar3;
-  (param_1->mins).v[2] = fVar1 - fVar4;
-  (param_1->maxs).v[0] = fVar2 + fVar5;
-  (param_1->maxs).v[2] = fVar4 + fVar1;
-  (param_1->maxs).v[1] = fVar3 + fStack_54;
+  fVar1 = (instance->position).v[2];
+  fVar4 = xmodel->lodInfo[lodIndex].dist * *(float *)&context->field_0x20;
+  fVar2 = (float)(instance->halfExtents).x + fVar4;
+  fVar3 = (float)(instance->halfExtents).y + fVar4;
+  fStack_54 = (float)((ulonglong)*(undefined8 *)&instance->position >> 0x20);
+  fVar4 = (float)(instance->halfExtents).z + fVar4;
+  fVar5 = (float)*(undefined8 *)&instance->position;
+  (lodExtentBounds->mins).v[0] = fVar5 - fVar2;
+  (lodExtentBounds->mins).v[1] = fStack_54 - fVar3;
+  (lodExtentBounds->mins).v[2] = fVar1 - fVar4;
+  (lodExtentBounds->maxs).v[0] = fVar2 + fVar5;
+  (lodExtentBounds->maxs).v[2] = fVar4 + fVar1;
+  (lodExtentBounds->maxs).v[1] = fVar3 + fStack_54;
   return;
 }
 
@@ -3006,7 +3024,7 @@ ComputeInstanceLodExtentBounds
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTreeContext *param_2)
+void __cdecl Stream_ProcessXModelInstance(XModelInstance *instance,XModelStreamTreeContext *context)
 
 {
   XModelLodInfo *pXVar1;
@@ -3014,27 +3032,27 @@ void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTr
   ushort uVar3;
   ushort uVar4;
   StreamTreeGrid *pSVar5;
-  XModel *pXVar6;
-  XModelSurfs *pXVar7;
-  bool bVar8;
-  StreamFrontendGlob *pSVar9;
-  dvar_t *pdVar10;
-  bool bVar11;
-  uint uVar12;
-  float fVar13;
-  int iVar14;
-  int iVar15;
-  byte bVar16;
-  uint uVar17;
-  undefined8 uVar18;
+  XModel *model;
+  XModelSurfs *mesh;
+  bool bVar6;
+  StreamFrontendGlob *pSVar7;
+  dvar_t *pdVar8;
+  bool bVar9;
+  uint uVar10;
+  float fVar11;
+  int iVar12;
+  int iVar13;
+  byte bVar14;
+  uint uVar15;
+  undefined8 uVar16;
+  XModelLodInfo *pXVar17;
+  int iVar18;
   XModelLodInfo *pXVar19;
-  int iVar20;
-  XModelLodInfo *pXVar21;
-  float fVar22;
+  float fVar20;
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  float fVar26;
+  float zoomFactor;
   undefined1 auStackY_178 [32];
   longlong local_118;
   __m128 local_f8;
@@ -3047,76 +3065,76 @@ void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTr
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_2->streamTreeGrid == (StreamTreeGrid *)0x0) {
+  if (context->streamTreeGrid == (StreamTreeGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(context.streamTreeGrid != nullptr)","%s");
   }
-  if ((uint)param_1->xmodelIndex < param_2->streamTreeGrid->xmodelCount) {
-    pSVar5 = param_2->streamTreeGrid;
-    pXVar6 = pSVar5->xmodels[param_1->xmodelIndex];
-    if (pXVar6 == (XModel *)0x0) {
+  if ((uint)instance->xmodelIndex < context->streamTreeGrid->xmodelCount) {
+    pSVar5 = context->streamTreeGrid;
+    model = pSVar5->xmodels[instance->xmodelIndex];
+    if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x4eb,
                          ASSERT_TYPE_ASSERT,"(xmodel != nullptr)","%s");
     }
-    uVar12 = XModelHighLod(pXVar6);
-    iVar14 = pXVar6->numLods - 2;
-    iVar20 = param_2->forceLod;
-    if (iVar20 == -1) {
-      if (iVar14 < (int)uVar12) {
+    uVar10 = XModelHighLod(model);
+    iVar12 = model->numLods - 2;
+    iVar18 = context->forceLod;
+    if (iVar18 == -1) {
+      if (iVar12 < (int)uVar10) {
         return;
       }
-      fVar26 = 1.0;
-      iVar20 = -1;
+      zoomFactor = 1.0;
+      iVar18 = -1;
       do {
-        iVar15 = iVar14;
+        iVar13 = iVar12;
         ComputeInstanceLodExtentBounds
-                  ((ExtentBounds *)local_a8,(longlong)iVar15,param_1,pXVar6,param_2);
-        auVar25._4_8_ = local_b8._4_8_;
-        auVar25._0_4_ = local_a8._12_4_;
-        auVar25._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar25,ZEXT416((uint)local_a8._16_4_),0x10);
-        local_c8 = (__m128)vinsertps_avx(auVar24,ZEXT416((uint)local_a8._20_4_),0x20);
-        auVar24._4_8_ = local_88._4_8_;
-        auVar24._0_4_ = local_a8._0_4_;
-        auVar24._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)local_a8._4_4_),0x10);
-        local_a8._0_16_ = vinsertps_avx(auVar24,ZEXT416((uint)local_a8._8_4_),0x20);
-        auVar24 = vminps_avx((undefined1  [16])local_c8,*(undefined1 (*) [16])param_2);
-        local_d8 = (__m128)vmaxps_avx(auVar24,local_a8._0_16_);
-        auVar24 = vsubps_avx((undefined1  [16])local_d8,*(undefined1 (*) [16])param_2);
-        auVar23._0_4_ = auVar24._0_4_ * auVar24._0_4_;
-        auVar23._4_4_ = auVar24._4_4_ * auVar24._4_4_;
-        auVar23._8_4_ = auVar24._8_4_ * auVar24._8_4_;
-        auVar23._12_4_ = auVar24._12_4_ * auVar24._12_4_;
-        auVar24 = vinsertps_avx(auVar23,auVar23,8);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        local_f8.m128_u64[0] = *(undefined8 *)&param_2->field_0x10;
-        local_f8.m128_u64[1] = *(undefined8 *)&param_2->field_0x18;
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        local_e8.m128_u64[0] = *(undefined8 *)param_2;
-        local_e8.m128_u64[1] = *(undefined8 *)&param_2->field_0x8;
+                  ((ExtentBounds *)local_a8,(longlong)iVar13,instance,model,context);
+        auVar23._4_8_ = local_b8._4_8_;
+        auVar23._0_4_ = local_a8._12_4_;
+        auVar23._12_4_ = 0;
+        auVar22 = vinsertps_avx(auVar23,ZEXT416((uint)local_a8._16_4_),0x10);
+        local_c8 = (__m128)vinsertps_avx(auVar22,ZEXT416((uint)local_a8._20_4_),0x20);
+        auVar22._4_8_ = local_88._4_8_;
+        auVar22._0_4_ = local_a8._0_4_;
+        auVar22._12_4_ = 0;
+        auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)local_a8._4_4_),0x10);
+        local_a8._0_16_ = vinsertps_avx(auVar22,ZEXT416((uint)local_a8._8_4_),0x20);
+        auVar22 = vminps_avx((undefined1  [16])local_c8,*(undefined1 (*) [16])context);
+        local_d8 = (__m128)vmaxps_avx(auVar22,local_a8._0_16_);
+        auVar22 = vsubps_avx((undefined1  [16])local_d8,*(undefined1 (*) [16])context);
+        auVar21._0_4_ = auVar22._0_4_ * auVar22._0_4_;
+        auVar21._4_4_ = auVar22._4_4_ * auVar22._4_4_;
+        auVar21._8_4_ = auVar22._8_4_ * auVar22._8_4_;
+        auVar21._12_4_ = auVar22._12_4_ * auVar22._12_4_;
+        auVar22 = vinsertps_avx(auVar21,auVar21,8);
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        local_f8.m128_u64[0] = *(undefined8 *)&context->field_0x10;
+        local_f8.m128_u64[1] = *(undefined8 *)&context->field_0x18;
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        local_e8.m128_u64[0] = *(undefined8 *)context;
+        local_e8.m128_u64[1] = *(undefined8 *)&context->field_0x8;
         local_b8 = local_c8;
         local_88 = (__m128)local_a8._0_16_;
-        fVar22 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                           ((float4 *)local_a8,(float4 *)&local_c8,auVar24._0_4_,(float4 *)&local_d8
-                            ,(float4 *)&local_e8,(float4 *)&local_f8,fVar26,
-                            *(float *)&param_2->field_0x24,*(float *)&param_2->field_0x28);
-        fVar13 = (float)(0x80000000 - (int)fVar22);
-        if (-1 < (int)fVar22) {
-          fVar13 = fVar22;
+        fVar20 = Stream_CalculateDistanceSq_ApplyZoomFactor
+                           ((float4 *)local_a8,(float4 *)&local_c8,auVar22._0_4_,(float4 *)&local_d8
+                            ,(float4 *)&local_e8,(float4 *)&local_f8,zoomFactor,
+                            *(float *)&context->field_0x24,*(float *)&context->field_0x28);
+        fVar11 = (float)(0x80000000 - (int)fVar20);
+        if (-1 < (int)fVar20) {
+          fVar11 = fVar20;
         }
-      } while (((int)(((uint)fVar13 ^ (int)fVar13 >> 0x1f) - ((int)fVar13 >> 0x1f)) < 9) &&
-              (iVar14 = iVar15 + -1, iVar20 = iVar15, (int)uVar12 <= iVar15 + -1));
+      } while (((int)(((uint)fVar11 ^ (int)fVar11 >> 0x1f) - ((int)fVar11 >> 0x1f)) < 9) &&
+              (iVar12 = iVar13 + -1, iVar18 = iVar13, (int)uVar10 <= iVar13 + -1));
     }
-    else if (iVar14 < iVar20) {
+    else if (iVar12 < iVar18) {
       return;
     }
-    pSVar9 = streamFrontendGlob;
-    if (iVar20 != -1) {
-      bVar16 = '\x01' << ((byte)iVar20 & 0x1f);
-      if (pSVar5->smodelCollectionIndexCount <= (uint)param_1->collectionIndirectIndex) {
+    pSVar7 = streamFrontendGlob;
+    if (iVar18 != -1) {
+      bVar14 = '\x01' << ((byte)iVar18 & 0x1f);
+      if (pSVar5->smodelCollectionIndexCount <= (uint)instance->collectionIndirectIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x510,
                            ASSERT_TYPE_ASSERT,
@@ -3125,88 +3143,88 @@ void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTr
                            "instance.collectionIndirectIndex doesn\'t index streamTreeGrid.smodelCollectionIndexCount\n\t%i not in [0, %i)"
                           );
       }
-      uVar3 = pSVar5->smodelCollectionIndices[param_1->collectionIndirectIndex];
-      uVar4 = param_1->xmodelIndex;
-      if ((bVar16 & streamFrontendGlob->smodelsCollectionLodsTemp[uVar3]) == 0) {
-        if ((streamFrontendGlob->xmodelLodsAvailableTemp[uVar4] & bVar16) == 0) {
-          local_118 = (longlong)iVar20;
-          pXVar19 = pXVar6->lodInfo + local_118;
-          pXVar7 = pXVar19->modelSurfsStaging;
-          if (pXVar7 == (XModelSurfs *)0x0) {
+      uVar3 = pSVar5->smodelCollectionIndices[instance->collectionIndirectIndex];
+      uVar4 = instance->xmodelIndex;
+      if ((bVar14 & streamFrontendGlob->smodelsCollectionLodsTemp[uVar3]) == 0) {
+        if ((streamFrontendGlob->xmodelLodsAvailableTemp[uVar4] & bVar14) == 0) {
+          local_118 = (longlong)iVar18;
+          pXVar17 = model->lodInfo + local_118;
+          mesh = pXVar17->modelSurfsStaging;
+          if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x526
                                ,ASSERT_TYPE_ASSERT,"(chosenModelSurfsStaging != nullptr)","%s");
           }
-          if ((((streamFrontendGlob->xmodelLodsTestedTemp[uVar4] & bVar16) == 0) &&
-              (pXVar19->surfs != (XSurface *)0x0)) &&
-             (bVar11 = Stream_MeshIsSafeToUse(pXVar7), bVar11)) {
-            pSVar9->smodelsCollectionLodsTemp[uVar3] =
-                 pSVar9->smodelsCollectionLodsTemp[uVar3] | bVar16;
-            pSVar9->xmodelLodsAvailableTemp[uVar4] = pSVar9->xmodelLodsAvailableTemp[uVar4] | bVar16
+          if ((((streamFrontendGlob->xmodelLodsTestedTemp[uVar4] & bVar14) == 0) &&
+              (pXVar17->surfs != (XSurface *)0x0)) && (bVar9 = Stream_MeshIsSafeToUse(mesh), bVar9))
+          {
+            pSVar7->smodelsCollectionLodsTemp[uVar3] =
+                 pSVar7->smodelsCollectionLodsTemp[uVar3] | bVar14;
+            pSVar7->xmodelLodsAvailableTemp[uVar4] = pSVar7->xmodelLodsAvailableTemp[uVar4] | bVar14
             ;
-            pSVar9->xmodelLodsTestedTemp[uVar4] = pSVar9->xmodelLodsTestedTemp[uVar4] | bVar16;
-            Stream_UsedMesh(pXVar7);
+            pSVar7->xmodelLodsTestedTemp[uVar4] = pSVar7->xmodelLodsTestedTemp[uVar4] | bVar14;
+            Stream_UsedMesh(mesh);
           }
           else {
-            pSVar9->xmodelLodsTestedTemp[uVar4] = pSVar9->xmodelLodsTestedTemp[uVar4] | bVar16;
-            bVar11 = false;
-            local_b8.m128_i64[0] = (longlong)(int)uVar12;
-            bVar8 = false;
-            uVar17 = 0;
-            uVar18 = (longlong)(int)uVar12;
-            pXVar21 = pXVar19;
-            iVar14 = iVar20;
+            pSVar7->xmodelLodsTestedTemp[uVar4] = pSVar7->xmodelLodsTestedTemp[uVar4] | bVar14;
+            bVar9 = false;
+            local_b8.m128_i64[0] = (longlong)(int)uVar10;
+            bVar6 = false;
+            uVar15 = 0;
+            uVar16 = (longlong)(int)uVar10;
+            pXVar19 = pXVar17;
+            iVar12 = iVar18;
             do {
-              pXVar1 = pXVar21 + 1;
+              pXVar1 = pXVar19 + 1;
               local_118 = local_118 + -1;
-              pXVar2 = pXVar19 + -1;
-              uVar17 = uVar17 + 1;
-              iVar14 = iVar14 + -1;
-              iVar20 = iVar20 + 1;
-              if ((longlong)uVar18 <= local_118) {
-                bVar16 = '\x01' << ((byte)iVar14 & 0x1f);
-                if ((pSVar9->xmodelLodsTestedTemp[uVar4] & bVar16) == 0) {
-                  if ((*(short **)((longlong)(pXVar19 + -1) + 8) != (short *)0x0) &&
-                     (bVar11 = Stream_MeshIsSafeToUse(pXVar2->modelSurfsStaging), bVar11)) {
+              pXVar2 = pXVar17 + -1;
+              uVar15 = uVar15 + 1;
+              iVar12 = iVar12 + -1;
+              iVar18 = iVar18 + 1;
+              if ((longlong)uVar16 <= local_118) {
+                bVar14 = '\x01' << ((byte)iVar12 & 0x1f);
+                if ((pSVar7->xmodelLodsTestedTemp[uVar4] & bVar14) == 0) {
+                  if ((*(short **)((longlong)(pXVar17 + -1) + 8) != (short *)0x0) &&
+                     (bVar9 = Stream_MeshIsSafeToUse(pXVar2->modelSurfsStaging), bVar9)) {
                     Stream_UsedMesh(pXVar2->modelSurfsStaging);
-                    pSVar9->xmodelLodsAvailableTemp[uVar4] =
-                         pSVar9->xmodelLodsAvailableTemp[uVar4] | bVar16;
+                    pSVar7->xmodelLodsAvailableTemp[uVar4] =
+                         pSVar7->xmodelLodsAvailableTemp[uVar4] | bVar14;
                   }
-                  pSVar9->xmodelLodsTestedTemp[uVar4] = pSVar9->xmodelLodsTestedTemp[uVar4] | bVar16
+                  pSVar7->xmodelLodsTestedTemp[uVar4] = pSVar7->xmodelLodsTestedTemp[uVar4] | bVar14
                   ;
                 }
-                bVar11 = bVar8;
-                if ((pSVar9->xmodelLodsAvailableTemp[uVar4] & bVar16) != 0) {
-                  pSVar9->smodelsCollectionLodsTemp[uVar3] =
-                       pSVar9->smodelsCollectionLodsTemp[uVar3] | bVar16;
-                  bVar8 = true;
-                  bVar11 = bVar8;
+                bVar9 = bVar6;
+                if ((pSVar7->xmodelLodsAvailableTemp[uVar4] & bVar14) != 0) {
+                  pSVar7->smodelsCollectionLodsTemp[uVar3] =
+                       pSVar7->smodelsCollectionLodsTemp[uVar3] | bVar14;
+                  bVar6 = true;
+                  bVar9 = bVar6;
                 }
               }
-              if (iVar20 < (int)(pXVar6->numLods - 1)) {
-                bVar16 = '\x01' << ((byte)iVar20 & 0x1f);
-                if ((pSVar9->xmodelLodsTestedTemp[uVar4] & bVar16) == 0) {
-                  if ((pXVar21[1].surfs != (XSurface *)0x0) &&
-                     (bVar11 = Stream_MeshIsSafeToUse(pXVar1->modelSurfsStaging), bVar11)) {
+              if (iVar18 < (int)(model->numLods - 1)) {
+                bVar14 = '\x01' << ((byte)iVar18 & 0x1f);
+                if ((pSVar7->xmodelLodsTestedTemp[uVar4] & bVar14) == 0) {
+                  if ((pXVar19[1].surfs != (XSurface *)0x0) &&
+                     (bVar9 = Stream_MeshIsSafeToUse(pXVar1->modelSurfsStaging), bVar9)) {
                     Stream_UsedMesh(pXVar1->modelSurfsStaging);
-                    pSVar9->xmodelLodsAvailableTemp[uVar4] =
-                         pSVar9->xmodelLodsAvailableTemp[uVar4] | bVar16;
+                    pSVar7->xmodelLodsAvailableTemp[uVar4] =
+                         pSVar7->xmodelLodsAvailableTemp[uVar4] | bVar14;
                   }
-                  pSVar9->xmodelLodsTestedTemp[uVar4] = pSVar9->xmodelLodsTestedTemp[uVar4] | bVar16
+                  pSVar7->xmodelLodsTestedTemp[uVar4] = pSVar7->xmodelLodsTestedTemp[uVar4] | bVar14
                   ;
                 }
-                bVar11 = bVar8;
-                if ((pSVar9->xmodelLodsAvailableTemp[uVar4] & bVar16) != 0) {
-                  pSVar9->smodelsCollectionLodsTemp[uVar3] =
-                       pSVar9->smodelsCollectionLodsTemp[uVar3] | bVar16;
-                  bVar8 = true;
-                  bVar11 = bVar8;
+                bVar9 = bVar6;
+                if ((pSVar7->xmodelLodsAvailableTemp[uVar4] & bVar14) != 0) {
+                  pSVar7->smodelsCollectionLodsTemp[uVar3] =
+                       pSVar7->smodelsCollectionLodsTemp[uVar3] | bVar14;
+                  bVar6 = true;
+                  bVar9 = bVar6;
                 }
               }
-            } while ((uVar17 != pXVar6->numLods) &&
-                    (uVar18 = local_b8._0_8_, pXVar19 = pXVar2, pXVar21 = pXVar1, !bVar11));
-            Stream_RequestMesh(pXVar7);
-            pdVar10 = DVARINT_stream_missingXModelLodBoost;
+            } while ((uVar15 != model->numLods) &&
+                    (uVar16 = local_b8._0_8_, pXVar17 = pXVar2, pXVar19 = pXVar1, !bVar9));
+            Stream_RequestMesh(mesh);
+            pdVar8 = DVARINT_stream_missingXModelLodBoost;
             if (DVARINT_stream_missingXModelLodBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3214,12 +3232,12 @@ void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTr
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARINT_stream_missingXModelLodBoost);
-            Stream_BoostMesh(pXVar7,1 << ((char)(pdVar10->current).integer * (char)uVar17 & 0x1fU));
+            Stream_BoostMesh(mesh,1 << ((char)(pdVar8->current).integer * (char)uVar15 & 0x1fU));
           }
         }
         else {
           streamFrontendGlob->smodelsCollectionLodsTemp[uVar3] =
-               streamFrontendGlob->smodelsCollectionLodsTemp[uVar3] | bVar16;
+               streamFrontendGlob->smodelsCollectionLodsTemp[uVar3] | bVar14;
         }
       }
     }
@@ -3253,36 +3271,37 @@ void __cdecl Stream_ProcessXModelInstance(XModelInstance *param_1,XModelStreamTr
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Stream_ProcessXModelInstances(uint param_1,uint param_2,XModelStreamTreeContext *param_3)
+Stream_ProcessXModelInstances(uint startIndex,uint indexCount,XModelStreamTreeContext *context)
 
 {
   XModelStreamTreeGridCell *pXVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)indexCount;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_ProcessXModelInstances");
-  if (param_2 != 0) {
-    if (param_3->gridCell == (XModelStreamTreeGridCell *)0x0) {
+  if (indexCount != 0) {
+    if (context->gridCell == (XModelStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x589,
                          ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
     }
-    pXVar1 = param_3->gridCell;
-    if (param_2 != 0) {
+    pXVar1 = context->gridCell;
+    if (indexCount != 0) {
       do {
-        if (pXVar1->instanceIndexCount <= param_1) {
+        if (pXVar1->instanceIndexCount <= startIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x58f,
                              ASSERT_TYPE_ASSERT,"(instanceIndexIndex < gridCell.instanceIndexCount)"
                              ,"%s");
         }
-        if (pXVar1->instanceCount <= (uint)pXVar1->instanceIndices[param_1]) {
+        if (pXVar1->instanceCount <= (uint)pXVar1->instanceIndices[startIndex]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x592,
                              ASSERT_TYPE_ASSERT,"(instanceIndex < gridCell.instanceCount)","%s");
         }
-        Stream_ProcessXModelInstance(pXVar1->instances + pXVar1->instanceIndices[param_1],param_3);
-        param_1 = param_1 + 1;
+        Stream_ProcessXModelInstance
+                  (pXVar1->instances + pXVar1->instanceIndices[startIndex],context);
+        startIndex = startIndex + 1;
         uVar2 = uVar2 - 1;
       } while (uVar2 != 0);
     }
@@ -3312,7 +3331,7 @@ Stream_ProcessXModelInstances(uint param_1,uint param_2,XModelStreamTreeContext 
 
 void __cdecl
 Stream_TraverseXModelStreamTreeRecursive
-          (XModelStreamTreeNode *param_1,XModelStreamTreeContext *param_2)
+          (XModelStreamTreeNode *node,XModelStreamTreeContext *context)
 
 {
   ushort uVar1;
@@ -3321,22 +3340,22 @@ Stream_TraverseXModelStreamTreeRecursive
   float fVar4;
   float fVar5;
   
-  fVar4 = Stream_DistanceSqToAABB((StreamTreeContext *)param_2,&param_1->bounds);
+  fVar4 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&node->bounds);
   fVar5 = 0.0;
   if (fVar4 <= 0.0) {
     do {
-      pXVar3 = param_2->gridCell;
-      uVar1 = param_1->childNodes[0];
-      uVar2 = param_1->childNodes[1];
-      Stream_ProcessXModelInstances(param_1->instanceStartIndex,param_1->instanceCount,param_2);
+      pXVar3 = context->gridCell;
+      uVar1 = node->childNodes[0];
+      uVar2 = node->childNodes[1];
+      Stream_ProcessXModelInstances(node->instanceStartIndex,node->instanceCount,context);
       if (uVar1 != 0xffff) {
-        Stream_TraverseXModelStreamTreeRecursive(pXVar3->nodes + uVar1,param_2);
+        Stream_TraverseXModelStreamTreeRecursive(pXVar3->nodes + uVar1,context);
       }
       if (uVar2 == 0xffff) {
         return;
       }
-      param_1 = pXVar3->nodes + uVar2;
-      fVar4 = Stream_DistanceSqToAABB((StreamTreeContext *)param_2,&param_1->bounds);
+      node = pXVar3->nodes + uVar2;
+      fVar4 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&node->bounds);
     } while (fVar4 <= fVar5);
   }
   return;
@@ -3374,9 +3393,10 @@ Stream_TraverseXModelStreamTreeRecursive
 
 void __cdecl
 Stream_TraverseXModelStreamTree
-          (XModelStreamTreeGridCell *param_1,StreamTreeGrid *param_2,uint param_3,
-          LocalClientNum_t param_4,float4 *param_5,float4 *param_6,float param_7,float param_8,
-          float param_9,bitarray<1536> *param_10)
+          (XModelStreamTreeGridCell *xmodelStreamTreeCell,StreamTreeGrid *streamTreeGrid,
+          uint viewIndex,LocalClientNum_t localClientIndex,float4 *viewPos,float4 *viewDir,
+          float zoomFactor,float cosFovLimit,float distanceScale,bitarray<1536> *transientVisibility
+          )
 
 {
   dvar_t *pdVar1;
@@ -3395,13 +3415,13 @@ Stream_TraverseXModelStreamTree
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TraverseXModelStreamTree");
-  local_a8._0_8_ = (param_5->v).m128_u64[0];
-  local_a8._8_8_ = (param_5->v).m128_u64[1];
-  local_a8._16_8_ = (param_6->v).m128_u64[0];
-  local_a8._24_8_ = (param_6->v).m128_u64[1];
-  local_a8._32_4_ = param_7;
-  local_84 = param_8;
-  local_80 = param_9;
+  local_a8._0_8_ = (viewPos->v).m128_u64[0];
+  local_a8._8_8_ = (viewPos->v).m128_u64[1];
+  local_a8._16_8_ = (viewDir->v).m128_u64[0];
+  local_a8._24_8_ = (viewDir->v).m128_u64[1];
+  local_a8._32_4_ = zoomFactor;
+  local_84 = cosFovLimit;
+  local_80 = distanceScale;
   local_7c = GetHimipDistanceFactor();
   pdVar1 = DVARINT_stream_treeSpanBoost;
   if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
@@ -3411,15 +3431,15 @@ Stream_TraverseXModelStreamTree
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
   local_78 = (pdVar1->current).integer;
-  local_70 = param_10;
+  local_70 = transientVisibility;
   if ((r_forceLod == (dvar_t *)0x0) || (local_58 = (r_forceLod->current).unsignedInt, 5 < local_58))
   {
     local_58 = 0xffffffff;
   }
-  local_74 = param_4;
-  local_68 = param_2;
-  local_60 = param_1;
-  if (param_3 == 0) {
+  local_74 = localClientIndex;
+  local_68 = streamTreeGrid;
+  local_60 = xmodelStreamTreeCell;
+  if (viewIndex == 0) {
     if (streamFrontendGlob == (StreamFrontendGlob *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x5e4,
@@ -3431,11 +3451,12 @@ Stream_TraverseXModelStreamTree
   }
   Sys_ProfBeginNamedEvent(0xffff6347,"Process large models");
   Stream_ProcessXModelInstances
-            (0,param_1->largeInstanceIndexCount,(XModelStreamTreeContext *)local_a8);
+            (0,xmodelStreamTreeCell->largeInstanceIndexCount,(XModelStreamTreeContext *)local_a8);
   Sys_ProfEndNamedEvent();
-  if (param_1->nodes != (XModelStreamTreeNode *)0x0) {
+  if (xmodelStreamTreeCell->nodes != (XModelStreamTreeNode *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"Process models in tree");
-    Stream_TraverseXModelStreamTreeRecursive(param_1->nodes,(XModelStreamTreeContext *)local_a8);
+    Stream_TraverseXModelStreamTreeRecursive
+              (xmodelStreamTreeCell->nodes,(XModelStreamTreeContext *)local_a8);
     Sys_ProfEndNamedEvent();
   }
   Sys_ProfEndNamedEvent();
@@ -3460,7 +3481,8 @@ Stream_TraverseXModelStreamTree
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl FindGridCellIndex(StreamTreeGrid *param_1,float param_2,float4 *param_3)
+uint __cdecl
+FindGridCellIndex(StreamTreeGrid *streamTreeGrid,float streamTreeGridCellSize,float4 *viewPos)
 
 {
   undefined1 auVar1 [16];
@@ -3471,36 +3493,38 @@ uint __cdecl FindGridCellIndex(StreamTreeGrid *param_1,float param_2,float4 *par
   int iVar6;
   
   Sys_ProfBeginNamedEvent(0xff808080,"FindGridCellIndex");
-  auVar1 = *(undefined1 (*) [16])(param_3->v).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(viewPos->v).m128_f32;
   auVar2 = vshufps_avx(auVar1,auVar1,0x55);
-  iVar5 = (int)((1.0 / param_2) * (auVar1._0_4_ - (param_1->bounds).mins.v[0]));
-  iVar6 = (int)((1.0 / param_2) * (auVar2._0_4_ - (param_1->bounds).mins.v[1]));
-  iVar3 = param_1->columnCount - 1;
+  iVar5 = (int)((1.0 / streamTreeGridCellSize) * (auVar1._0_4_ - (streamTreeGrid->bounds).mins.v[0])
+               );
+  iVar6 = (int)((1.0 / streamTreeGridCellSize) * (auVar2._0_4_ - (streamTreeGrid->bounds).mins.v[1])
+               );
+  iVar3 = streamTreeGrid->columnCount - 1;
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  if ((int)(uint)param_1->columnCount <= iVar5) {
+  if ((int)(uint)streamTreeGrid->columnCount <= iVar5) {
     iVar5 = iVar3;
   }
   if (iVar5 < 0) {
     iVar5 = 0;
   }
-  iVar3 = param_1->rowCount - 1;
+  iVar3 = streamTreeGrid->rowCount - 1;
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  if ((int)(uint)param_1->rowCount <= iVar6) {
+  if ((int)(uint)streamTreeGrid->rowCount <= iVar6) {
     iVar6 = iVar3;
   }
   if (iVar6 < 0) {
     iVar6 = 0;
   }
-  uVar4 = (uint)param_1->columnCount * iVar6 + iVar5;
-  if ((uint)param_1->rowCount * (uint)param_1->columnCount <= uVar4) {
+  uVar4 = (uint)streamTreeGrid->columnCount * iVar6 + iVar5;
+  if ((uint)streamTreeGrid->rowCount * (uint)streamTreeGrid->columnCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x608,
                        ASSERT_TYPE_ASSERT,
@@ -3529,99 +3553,99 @@ uint __cdecl FindGridCellIndex(StreamTreeGrid *param_1,float param_2,float4 *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-StreamKey * __cdecl FindClosestGridCell(StreamTreeGrid *param_1,float4 *param_2)
+StreamKey * __cdecl FindClosestGridCell(StreamTreeGrid *xmodelStreamTreeGrid,float4 *viewPos)
 
 {
   undefined1 auVar1 [16];
   __m128 _Var2;
-  StreamKey *pSVar3;
+  StreamKey *streamKey;
+  float fVar3;
   float fVar4;
-  float fVar5;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
-  bool bVar11;
-  StreamKey *pSVar12;
-  ushort uVar13;
+  float fVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
+  bool bVar10;
+  StreamKey *pSVar11;
+  ushort uVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  float fVar16;
+  float fVar15;
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
+  float fVar18;
   
-  pSVar12 = (StreamKey *)0x0;
-  uVar15 = 0;
-  fVar16 = 3.4028235e+38;
-  auVar18 = ZEXT1264(ZEXT812(0));
+  pSVar11 = (StreamKey *)0x0;
+  uVar14 = 0;
+  fVar15 = 3.4028235e+38;
   auVar17 = ZEXT1264(ZEXT812(0));
-  if (param_1->rowCount == 0) {
-    pSVar12 = (StreamKey *)0x0;
+  auVar16 = ZEXT1264(ZEXT812(0));
+  if (xmodelStreamTreeGrid->rowCount == 0) {
+    pSVar11 = (StreamKey *)0x0;
   }
   else {
-    fVar19 = 0.001;
+    fVar18 = 0.001;
     do {
-      uVar13 = param_1->columnCount;
-      uVar14 = 0;
-      if (uVar13 != 0) {
+      uVar12 = xmodelStreamTreeGrid->columnCount;
+      uVar13 = 0;
+      if (uVar12 != 0) {
         do {
-          pSVar3 = param_1->cellKeys[uVar13 * uVar15 + uVar14];
-          if (pSVar3 != (StreamKey *)0x0) {
-            bVar11 = Stream_GenericIsSafeToUse(pSVar3);
-            if (bVar11) {
-              fVar4 = (float)uVar14 * 5000.0 + (param_1->bounds).mins.v[0];
-              fVar8 = fVar19 * 5000.0;
-              fVar5 = (float)uVar15 * 5000.0 + (param_1->bounds).mins.v[1];
-              fVar10 = (fVar4 + 5000.0) - fVar8;
-              fVar4 = fVar4 + fVar8;
-              if (fVar10 < fVar4) {
+          streamKey = xmodelStreamTreeGrid->cellKeys[uVar12 * uVar14 + uVar13];
+          if (streamKey != (StreamKey *)0x0) {
+            bVar10 = Stream_GenericIsSafeToUse(streamKey);
+            if (bVar10) {
+              fVar3 = (float)uVar13 * 5000.0 + (xmodelStreamTreeGrid->bounds).mins.v[0];
+              fVar7 = fVar18 * 5000.0;
+              fVar4 = (float)uVar14 * 5000.0 + (xmodelStreamTreeGrid->bounds).mins.v[1];
+              fVar9 = (fVar3 + 5000.0) - fVar7;
+              fVar3 = fVar3 + fVar7;
+              if (fVar9 < fVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                                    ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
               }
-              auVar6 = vmaxss_avx((undefined1  [16])param_2->v,ZEXT416((uint)fVar4));
-              auVar6 = vminss_avx(auVar6,ZEXT416((uint)fVar10));
-              fVar4 = (fVar5 + 5000.0) - fVar8;
-              fVar5 = fVar5 + fVar8;
-              if (fVar4 < fVar5) {
+              auVar5 = vmaxss_avx((undefined1  [16])viewPos->v,ZEXT416((uint)fVar3));
+              auVar5 = vminss_avx(auVar5,ZEXT416((uint)fVar9));
+              fVar3 = (fVar4 + 5000.0) - fVar7;
+              fVar4 = fVar4 + fVar7;
+              if (fVar3 < fVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                                    ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
               }
-              auVar1 = *(undefined1 (*) [16])(param_2->v).m128_f32;
-              auVar7 = vmaxss_avx(ZEXT416((param_2->v).m128_u32[1]),ZEXT416((uint)fVar5));
-              auVar7 = vminss_avx(auVar7,ZEXT416((uint)fVar4));
-              auVar9 = vshufps_avx(auVar1,auVar1,0x55);
-              fVar4 = auVar9._0_4_ - auVar7._0_4_;
-              fVar5 = auVar1._0_4_ - auVar6._0_4_;
-              fVar4 = fVar4 * fVar4 + fVar5 * fVar5;
-              if (fVar4 < fVar16) {
+              auVar1 = *(undefined1 (*) [16])(viewPos->v).m128_f32;
+              auVar6 = vmaxss_avx(ZEXT416((viewPos->v).m128_u32[1]),ZEXT416((uint)fVar4));
+              auVar6 = vminss_avx(auVar6,ZEXT416((uint)fVar3));
+              auVar8 = vshufps_avx(auVar1,auVar1,0x55);
+              fVar3 = auVar8._0_4_ - auVar6._0_4_;
+              fVar4 = auVar1._0_4_ - auVar5._0_4_;
+              fVar3 = fVar3 * fVar3 + fVar4 * fVar4;
+              if (fVar3 < fVar15) {
+                auVar16 = ZEXT1664(auVar5);
                 auVar17 = ZEXT1664(auVar6);
-                auVar18 = ZEXT1664(auVar7);
-                pSVar12 = pSVar3;
-                fVar16 = fVar4;
+                pSVar11 = streamKey;
+                fVar15 = fVar3;
               }
             }
           }
-          uVar13 = param_1->columnCount;
-          uVar14 = uVar14 + 1;
-        } while (uVar14 < uVar13);
+          uVar12 = xmodelStreamTreeGrid->columnCount;
+          uVar13 = uVar13 + 1;
+        } while (uVar13 < uVar12);
       }
-      uVar15 = uVar15 + 1;
-    } while (uVar15 < param_1->rowCount);
-    if (pSVar12 != (StreamKey *)0x0) {
-      _Var2 = param_2->v;
+      uVar14 = uVar14 + 1;
+    } while (uVar14 < xmodelStreamTreeGrid->rowCount);
+    if (pSVar11 != (StreamKey *)0x0) {
+      _Var2 = viewPos->v;
       auVar1 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xff);
-      auVar6 = vinsertps_avx(auVar17._0_16_,auVar18._0_16_,0x10);
-      auVar7 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
-      auVar6 = vinsertps_avx(auVar6,auVar7,0x20);
-      _Var2 = (__m128)vinsertps_avx(auVar6,auVar1,0x30);
-      param_2->v = _Var2;
+      auVar5 = vinsertps_avx(auVar16._0_16_,auVar17._0_16_,0x10);
+      auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
+      auVar5 = vinsertps_avx(auVar5,auVar6,0x20);
+      _Var2 = (__m128)vinsertps_avx(auVar5,auVar1,0x30);
+      viewPos->v = _Var2;
     }
   }
-  return pSVar12;
+  return pSVar11;
 }
 
 
@@ -3651,72 +3675,74 @@ StreamKey * __cdecl FindClosestGridCell(StreamTreeGrid *param_1,float4 *param_2)
 
 void __cdecl
 Stream_TraverseXModelStreamTreeGrid
-          (StreamTreeGrid *param_1,uint param_2,LocalClientNum_t param_3,float4 *param_4,
-          float4 *param_5,float param_6,float param_7,float param_8,bitarray<1536> *param_9)
+          (StreamTreeGrid *xmodelStreamTreeGrid,uint viewIndex,LocalClientNum_t localClientIndex,
+          float4 *viewPos,float4 *viewDir,float zoomFactor,float cosFovLimit,float distanceScale,
+          bitarray<1536> *transientVisibility)
 
 {
   StreamKey **ppSVar1;
   dvar_t *pdVar2;
   bool bVar3;
   uint uVar4;
-  StreamKey *pSVar5;
-  XModelStreamTreeGridCell *pXVar6;
+  StreamKey *streamKey;
+  XModelStreamTreeGridCell *xmodelStreamTreeCell;
   __m128 local_38 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TraverseXModelStreamTreeGrid");
-  if (param_1->version != 1) {
+  if (xmodelStreamTreeGrid->version != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x63a,
                        ASSERT_TYPE_ASSERT,
                        "(xmodelStreamTreeGrid.version == STREAM_XMODEL_TREE_VERSION)","%s");
   }
-  ppSVar1 = param_1->cellKeys;
+  ppSVar1 = xmodelStreamTreeGrid->cellKeys;
   if (ppSVar1 == (StreamKey **)0x0) goto LAB_1417c6ed6;
   Sys_EnterCriticalSection(CRITSECT_STREAM_TREE_DRAW);
-  if (param_1->rowCount == 0) {
+  if (xmodelStreamTreeGrid->rowCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x644,
                        ASSERT_TYPE_ASSERT,"(xmodelStreamTreeGrid.rowCount > 0)","%s");
   }
-  if (param_1->columnCount == 0) {
+  if (xmodelStreamTreeGrid->columnCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x645,
                        ASSERT_TYPE_ASSERT,"(xmodelStreamTreeGrid.columnCount > 0)","%s");
   }
-  uVar4 = FindGridCellIndex(param_1,5000.0,param_4);
-  if ((uint)param_1->columnCount * (uint)param_1->rowCount <= uVar4) {
+  uVar4 = FindGridCellIndex(xmodelStreamTreeGrid,5000.0,viewPos);
+  if ((uint)xmodelStreamTreeGrid->columnCount * (uint)xmodelStreamTreeGrid->rowCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x649,
                        ASSERT_TYPE_ASSERT,
                        "(gridCellIndex < static_cast<uint>( xmodelStreamTreeGrid.rowCount * xmodelStreamTreeGrid.columnCount ))"
                        ,"%s");
   }
-  pSVar5 = ppSVar1[uVar4];
-  if (pSVar5 == (StreamKey *)0x0) {
+  streamKey = ppSVar1[uVar4];
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x64c,
                        ASSERT_TYPE_ASSERT,"(gridCellKey != nullptr)","%s");
   }
-  local_38[0]._0_8_ = (param_4->v).m128_u64[0];
-  local_38[0]._8_8_ = (param_4->v).m128_u64[1];
-  bVar3 = Stream_GenericIsSafeToUse(pSVar5);
+  local_38[0]._0_8_ = (viewPos->v).m128_u64[0];
+  local_38[0]._8_8_ = (viewPos->v).m128_u64[1];
+  bVar3 = Stream_GenericIsSafeToUse(streamKey);
   if (bVar3) {
 LAB_1417c6dec:
-    Stream_UsedGeneric(pSVar5);
+    Stream_UsedGeneric(streamKey);
     Sys_ProfBeginNamedEvent(0xffff6347,"Deserialize xmodel stream grid cell");
-    pXVar6 = XModelStreamTreeGridCell::DeserializeBegin(pSVar5);
-    if (pXVar6 == (XModelStreamTreeGridCell *)0x0) {
+    xmodelStreamTreeCell = XModelStreamTreeGridCell::DeserializeBegin(streamKey);
+    if (xmodelStreamTreeCell == (XModelStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x66b,
                          ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
     }
     Sys_ProfEndNamedEvent();
     Stream_TraverseXModelStreamTree
-              (pXVar6,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
-    XModelStreamTreeGridCell::DeserializeEnd(pXVar6);
+              (xmodelStreamTreeCell,xmodelStreamTreeGrid,viewIndex,localClientIndex,viewPos,viewDir,
+               zoomFactor,cosFovLimit,distanceScale,transientVisibility);
+    XModelStreamTreeGridCell::DeserializeEnd(xmodelStreamTreeCell);
   }
   else {
-    Stream_RequestGeneric(pSVar5);
+    Stream_RequestGeneric(streamKey);
     pdVar2 = DVARINT_stream_treeSpanBoost;
     if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3724,9 +3750,9 @@ LAB_1417c6dec:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-    Stream_BoostGeneric(pSVar5,(pdVar2->current).integer);
-    pSVar5 = FindClosestGridCell(param_1,(float4 *)local_38);
-    if (pSVar5 != (StreamKey *)0x0) goto LAB_1417c6dec;
+    Stream_BoostGeneric(streamKey,(pdVar2->current).integer);
+    streamKey = FindClosestGridCell(xmodelStreamTreeGrid,(float4 *)local_38);
+    if (streamKey != (StreamKey *)0x0) goto LAB_1417c6dec;
     memset(streamFrontendGlob->smodelsCollectionLodsTemp,0,0x10000);
   }
   Sys_LeaveCriticalSection(CRITSECT_STREAM_TREE_DRAW);
@@ -3756,8 +3782,8 @@ LAB_1417c6ed6:
 
 void __cdecl
 RB_Stream_StreamTreeDebugBox
-          (GfxCmdBufContext *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,
-          GfxMatrix *param_5)
+          (GfxCmdBufContext *gfxContext,vec3_t *p0,vec3_t *p1,vec4_t *color,
+          GfxMatrix *viewProjectionMatrix)
 
 {
   undefined8 uVar1;
@@ -3799,13 +3825,13 @@ RB_Stream_StreamTreeDebugBox
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar1 = *(undefined8 *)param_2;
-  uVar2 = *(undefined8 *)param_3;
-  local_100 = param_2->v[2];
+  uVar1 = *(undefined8 *)p0;
+  uVar2 = *(undefined8 *)p1;
+  local_100 = p0->v[2];
   ppVar8 = iEdgePairs;
   local_e8[3] = ((float)uVar2 + (float)uVar1) * 0.5;
   local_fc._4_4_ = (float)((ulonglong)uVar2 >> 0x20);
-  local_f4 = param_3->v[2];
+  local_f4 = p1->v[2];
   local_108._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
   local_cc = (local_fc._4_4_ + local_108._4_4_) * 0.5;
   local_b0 = (local_f4 + local_100) * 0.5;
@@ -3822,7 +3848,7 @@ RB_Stream_StreamTreeDebugBox
   local_b0 = auVar3._0_4_ + local_b0;
   iVar9 = 0;
   pfVar7 = s_debugLineVerts[0].xyz.v + 2;
-  local_118.source = (GfxCmdBufSourceState *)param_1;
+  local_118.source = (GfxCmdBufSourceState *)gfxContext;
   local_108 = uVar1;
   local_fc = uVar2;
   local_d8 = local_e8[1];
@@ -3846,8 +3872,8 @@ RB_Stream_StreamTreeDebugBox
   do {
     lVar5 = (longlong)ppVar8->second;
     lVar6 = (longlong)ppVar8->first;
-    Byte4PackVertexColor(param_4,s_debugLineVerts[iVar9].color);
-    Byte4PackVertexColor(param_4,s_debugLineVerts[iVar9 + 1].color);
+    Byte4PackVertexColor(color,s_debugLineVerts[iVar9].color);
+    Byte4PackVertexColor(color,s_debugLineVerts[iVar9 + 1].color);
     iVar9 = iVar9 + 2;
     pfVar7[-2] = local_e8[lVar6 * 3];
     ppVar8 = ppVar8 + 1;
@@ -3885,7 +3911,8 @@ RB_Stream_StreamTreeDebugBox
 
 void __cdecl
 RB_Stream_DebugDrawStreamTreeVolume
-          (GfxCmdBufContext *param_1,StreamVolumeCompressed *param_2,GfxMatrix *param_3)
+          (GfxCmdBufContext *gfxContext,StreamVolumeCompressed *volume,
+          GfxMatrix *viewProjectionMatrix)
 
 {
   undefined1 auVar1 [16];
@@ -3901,24 +3928,24 @@ RB_Stream_DebugDrawStreamTreeVolume
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  auVar1._0_4_ = (float)(param_2->halfExtent).y;
+  auVar1._0_4_ = (float)(volume->halfExtent).y;
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
   auVar1._12_4_ = 0;
-  auVar3._0_4_ = (float)(param_2->halfExtent).z;
+  auVar3._0_4_ = (float)(volume->halfExtent).z;
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._12_4_ = 0;
   auVar5._4_8_ = local_38._4_8_;
-  auVar5._0_4_ = (float)(param_2->halfExtent).x;
+  auVar5._0_4_ = (float)(volume->halfExtent).x;
   auVar5._12_4_ = 0;
   auVar1 = vinsertps_avx(auVar5,auVar1,0x10);
   auVar1 = vinsertps_avx(auVar1,auVar3,0x20);
   auVar4._4_8_ = auVar1._4_8_;
-  auVar4._0_4_ = (param_2->wldCenter).v[0];
+  auVar4._0_4_ = (volume->wldCenter).v[0];
   auVar4._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)(param_2->wldCenter).v[1]),0x10);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_2->wldCenter).v[2]),0x20);
-  local_48.source = param_1->source;
-  local_48.state = param_1->state;
+  auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)(volume->wldCenter).v[1]),0x10);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(volume->wldCenter).v[2]),0x20);
+  local_48.source = gfxContext->source;
+  local_48.state = gfxContext->state;
   auVar4 = vsubps_avx(auVar3,auVar1);
   auVar2._0_4_ = auVar3._0_4_ + auVar1._0_4_;
   auVar2._4_4_ = auVar3._4_4_ + auVar1._4_4_;
@@ -3931,7 +3958,7 @@ RB_Stream_DebugDrawStreamTreeVolume
   local_38.v[2] = (float)vextractps_avx(auVar4,2);
   fStack_2c = auVar3._12_4_;
   local_28.v[0] = auVar2._0_4_;
-  RB_Stream_StreamTreeDebugBox(&local_48,&local_38,&local_28,&colorMagenta,param_3);
+  RB_Stream_StreamTreeDebugBox(&local_48,&local_38,&local_28,&colorMagenta,viewProjectionMatrix);
   return;
 }
 
@@ -3954,8 +3981,8 @@ RB_Stream_DebugDrawStreamTreeVolume
 
 void __cdecl
 RB_Stream_DebugDrawStreamTreeRecursive
-          (GfxCmdBufContext *param_1,StreamTreeNode *param_2,MaterialStreamTreeContext *param_3,
-          int param_4,int param_5,int param_6,GfxMatrix *param_7)
+          (GfxCmdBufContext *gfxContext,StreamTreeNode *node,MaterialStreamTreeContext *context,
+          int curDepth,int drawAssetIndex,int maxDepth,GfxMatrix *viewProjectionMatrix)
 
 {
   ushort uVar1;
@@ -3973,43 +4000,43 @@ RB_Stream_DebugDrawStreamTreeRecursive
   ushort uVar13;
   uint uVar14;
   uint uVar15;
-  vec4_t *pvVar16;
-  uint uVar17;
-  float fVar18;
+  vec4_t *color;
+  uint uVar16;
+  float fVar17;
   uint local_70;
   uint local_60;
   GfxCmdBufContext local_58;
   
-  fVar18 = Stream_DistanceSqToAABB((StreamTreeContext *)param_3,&param_2->aabb);
-  if ((fVar18 <= 2.5e+07) &&
-     ((fVar18 + 1.0) * param_2->minLomipInvSqRadiiOfChildren * *(float *)&param_3->field_0x28 <=
-      *(float *)&param_3->field_0x2c)) {
-    if (param_3->streamTree == (StreamTree *)0x0) {
+  fVar17 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&node->aabb);
+  if ((fVar17 <= 2.5e+07) &&
+     ((fVar17 + 1.0) * node->minLomipInvSqRadiiOfChildren * *(float *)&context->field_0x28 <=
+      *(float *)&context->field_0x2c)) {
+    if (context->streamTree == (StreamTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x6d0,
                          ASSERT_TYPE_ASSERT,"(context.streamTree != nullptr)","%s");
     }
-    uVar1 = param_2->childNodes[0];
-    pSVar4 = param_3->streamTree;
-    uVar2 = param_2->childNodes[1];
+    uVar1 = node->childNodes[0];
+    pSVar4 = context->streamTree;
+    uVar2 = node->childNodes[1];
     if ((uVar1 == 0xffff) && (uVar2 == 0xffff)) {
       bVar8 = true;
     }
     else {
       bVar8 = false;
     }
-    if (param_5 == -1) {
-      local_58 = *param_1;
-      pvVar16 = &colorGreen;
+    if (drawAssetIndex == -1) {
+      local_58 = *gfxContext;
+      color = &colorGreen;
       if (bVar8) {
-        pvVar16 = &colorBlue;
+        color = &colorBlue;
       }
       RB_Stream_StreamTreeDebugBox
-                (&local_58,&(param_2->aabb).mins,&(param_2->aabb).maxs,pvVar16,param_7);
+                (&local_58,&(node->aabb).mins,&(node->aabb).maxs,color,viewProjectionMatrix);
     }
-    else if ((param_2->volumesKey != (StreamKey *)0x0) &&
-            (bVar8 = Stream_GenericIsSafeToUse(param_2->volumesKey), bVar8)) {
-      pSVar5 = param_2->volumesKey;
+    else if ((node->volumesKey != (StreamKey *)0x0) &&
+            (bVar8 = Stream_GenericIsSafeToUse(node->volumesKey), bVar8)) {
+      pSVar5 = node->volumesKey;
       if ((pSVar5->flags & 2) == 0) {
         puVar11 = Stream_AddressSpace_ResolveHandle(&(pSVar5->data).dataHandle);
       }
@@ -4021,56 +4048,58 @@ RB_Stream_DebugDrawStreamTreeRecursive
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x6e0,
                            ASSERT_TYPE_ASSERT,"(volumes != nullptr)","%s");
       }
-      uVar13 = param_2->imgInfoCount;
+      uVar13 = node->imgInfoCount;
       local_60 = pSVar5->dataSize / 0x18;
-      uVar3 = param_2->mtlInfoCount;
+      uVar3 = node->mtlInfoCount;
       uVar7 = (uint)uVar13;
       uVar14 = 0;
       local_70 = 0;
-      uVar17 = uVar14;
+      uVar16 = uVar14;
       uVar15 = uVar14;
       if (uVar3 != 0) {
         do {
-          pSVar6 = param_2->infos;
-          uVar14 = uVar17 + 1;
-          uVar9 = DB_GetMaterialIndex(pSVar4->materials[pSVar6[uVar17].assetIndex]);
-          if (uVar9 == param_5) {
+          pSVar6 = node->infos;
+          uVar14 = uVar16 + 1;
+          uVar9 = DB_GetMaterialIndex(pSVar4->materials[pSVar6[uVar16].assetIndex]);
+          if (uVar9 == drawAssetIndex) {
             uVar9 = 0;
-            if (pSVar6[uVar17].volumeCount != 0) {
+            if (pSVar6[uVar16].volumeCount != 0) {
               do {
-                local_58 = *param_1;
+                local_58 = *gfxContext;
                 uVar12 = (ulonglong)uVar15;
                 uVar15 = uVar15 + 1;
                 RB_Stream_DebugDrawStreamTreeVolume
-                          (&local_58,(StreamVolumeCompressed *)(puVar11 + uVar12 * 0x18),param_7);
+                          (&local_58,(StreamVolumeCompressed *)(puVar11 + uVar12 * 0x18),
+                           viewProjectionMatrix);
                 uVar9 = uVar9 + 1;
-              } while (uVar9 < pSVar6[uVar17].volumeCount);
+              } while (uVar9 < pSVar6[uVar16].volumeCount);
             }
           }
           else {
-            uVar15 = uVar15 + pSVar6[uVar17].volumeCount;
+            uVar15 = uVar15 + pSVar6[uVar16].volumeCount;
           }
           local_70 = local_70 + 1;
-          uVar17 = uVar14;
-        } while (local_70 < param_2->mtlInfoCount);
-        uVar13 = param_2->imgInfoCount;
+          uVar16 = uVar14;
+        } while (local_70 < node->mtlInfoCount);
+        uVar13 = node->imgInfoCount;
       }
-      uVar17 = 0;
+      uVar16 = 0;
       uVar9 = uVar14;
       if (uVar13 != 0) {
         do {
-          pSVar6 = param_2->infos;
+          pSVar6 = node->infos;
           uVar14 = uVar9 + 1;
           uVar10 = DB_GetGfxImageIndex(pSVar4->images[pSVar6[uVar9].assetIndex]);
-          if (uVar10 == param_5) {
+          if (uVar10 == drawAssetIndex) {
             uVar10 = 0;
             if (pSVar6[uVar9].volumeCount != 0) {
               do {
-                local_58 = *param_1;
+                local_58 = *gfxContext;
                 uVar12 = (ulonglong)uVar15;
                 uVar15 = uVar15 + 1;
                 RB_Stream_DebugDrawStreamTreeVolume
-                          (&local_58,(StreamVolumeCompressed *)(puVar11 + uVar12 * 0x18),param_7);
+                          (&local_58,(StreamVolumeCompressed *)(puVar11 + uVar12 * 0x18),
+                           viewProjectionMatrix);
                 uVar10 = uVar10 + 1;
               } while (uVar10 < pSVar6[uVar9].volumeCount);
             }
@@ -4078,9 +4107,9 @@ RB_Stream_DebugDrawStreamTreeRecursive
           else {
             uVar15 = uVar15 + pSVar6[uVar9].volumeCount;
           }
-          uVar17 = uVar17 + 1;
+          uVar16 = uVar16 + 1;
           uVar9 = uVar14;
-        } while (uVar17 < param_2->imgInfoCount);
+        } while (uVar16 < node->imgInfoCount);
       }
       if (uVar14 != uVar3 + uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -4093,18 +4122,18 @@ RB_Stream_DebugDrawStreamTreeRecursive
                            ASSERT_TYPE_ASSERT,"(nodeVolumeIndex == totalVolumeCount)","%s");
       }
     }
-    if (param_4 < param_6) {
+    if (curDepth < maxDepth) {
       if (uVar1 != 0xffff) {
-        local_58 = *param_1;
+        local_58 = *gfxContext;
         RB_Stream_DebugDrawStreamTreeRecursive
-                  (&local_58,param_3->streamTree->nodes + uVar1,param_3,param_4 + 1,param_5,param_6,
-                   param_7);
+                  (&local_58,context->streamTree->nodes + uVar1,context,curDepth + 1,drawAssetIndex,
+                   maxDepth,viewProjectionMatrix);
       }
       if (uVar2 != 0xffff) {
-        local_58 = *param_1;
+        local_58 = *gfxContext;
         RB_Stream_DebugDrawStreamTreeRecursive
-                  (&local_58,param_3->streamTree->nodes + uVar2,param_3,param_4 + 1,param_5,param_6,
-                   param_7);
+                  (&local_58,context->streamTree->nodes + uVar2,context,curDepth + 1,drawAssetIndex,
+                   maxDepth,viewProjectionMatrix);
       }
     }
   }
@@ -4139,8 +4168,9 @@ RB_Stream_DebugDrawStreamTreeRecursive
 
 uint __cdecl
 RB_Stream_DebugDrawMaterials
-          (GfxCmdBufContext *param_1,MaterialStreamTreeCellContext *param_2,uint param_3,
-          uint param_4,uint param_5,int param_6,GfxMatrix *param_7)
+          (GfxCmdBufContext *gfxContext,MaterialStreamTreeCellContext *context,uint groupStartIndex,
+          uint instanceGroupCount,uint instanceIndex,int drawAssetIndex,
+          GfxMatrix *viewProjectionMatrix)
 
 {
   uint uVar1;
@@ -4153,26 +4183,26 @@ RB_Stream_DebugDrawMaterials
   ulonglong uVar8;
   GfxCmdBufContext local_48;
   
-  uVar8 = (ulonglong)param_4;
-  if (param_2->streamTreeGrid == (StreamTreeGrid *)0x0) {
+  uVar8 = (ulonglong)instanceGroupCount;
+  if (context->streamTreeGrid == (StreamTreeGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(context.streamTreeGrid != nullptr)","%s");
   }
-  pSVar3 = param_2->streamTreeGrid;
-  if (param_2->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+  pSVar3 = context->streamTreeGrid;
+  if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x76f,
                        ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
   }
-  pMVar4 = param_2->gridCell;
+  pMVar4 = context->gridCell;
   uVar1 = pMVar4->imageInstanceCount;
   uVar2 = pMVar4->materialInstanceCount;
-  if (param_4 == 0) {
-    return param_5;
+  if (instanceGroupCount == 0) {
+    return instanceIndex;
   }
   do {
-    if (pMVar4->instanceGroupCount <= param_3) {
+    if (pMVar4->instanceGroupCount <= groupStartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x779,
                          ASSERT_TYPE_ASSERT,
@@ -4182,12 +4212,12 @@ RB_Stream_DebugDrawMaterials
                         );
     }
     pMVar5 = pMVar4->instanceGroups;
-    if (pMVar5[param_3].instanceCount == 0) {
+    if (pMVar5[groupStartIndex].instanceCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x77d,
                          ASSERT_TYPE_ASSERT,"(mtlInstanceGroup.instanceCount > 0)","%s");
     }
-    if (pSVar3->materialCount <= (uint)pMVar5[param_3].assetIndex) {
+    if (pSVar3->materialCount <= (uint)pMVar5[groupStartIndex].assetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x77e,
                          ASSERT_TYPE_ASSERT,
@@ -4196,12 +4226,12 @@ RB_Stream_DebugDrawMaterials
                          "mtlInstanceGroup.assetIndex doesn\'t index streamTreeGrid.materialCount\n\t%i not in [0, %i)"
                         );
     }
-    uVar6 = DB_GetMaterialIndex(pSVar3->materials[pMVar5[param_3].assetIndex]);
-    if (uVar6 == param_6) {
+    uVar6 = DB_GetMaterialIndex(pSVar3->materials[pMVar5[groupStartIndex].assetIndex]);
+    if (uVar6 == drawAssetIndex) {
       uVar6 = 0;
-      if (pMVar5[param_3].instanceCount != 0) {
+      if (pMVar5[groupStartIndex].instanceCount != 0) {
         do {
-          if (uVar1 + uVar2 <= param_5) {
+          if (uVar1 + uVar2 <= instanceIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x78b
                                ,ASSERT_TYPE_ASSERT,
@@ -4209,24 +4239,24 @@ RB_Stream_DebugDrawMaterials
                                "instanceIndex doesn\'t index cellInstanceCount\n\t%i not in [0, %i)"
                               );
           }
-          local_48.source = param_1->source;
-          local_48.state = param_1->state;
-          uVar7 = (ulonglong)param_5;
-          param_5 = param_5 + 1;
+          local_48.source = gfxContext->source;
+          local_48.state = gfxContext->state;
+          uVar7 = (ulonglong)instanceIndex;
+          instanceIndex = instanceIndex + 1;
           RB_Stream_StreamTreeDebugBox
                     (&local_48,(vec3_t *)(pMVar4->instances + uVar7),
-                     (vec3_t *)(pMVar4->instances + uVar7) + 1,&colorMagenta,param_7);
+                     (vec3_t *)(pMVar4->instances + uVar7) + 1,&colorMagenta,viewProjectionMatrix);
           uVar6 = uVar6 + 1;
-        } while (uVar6 < pMVar5[param_3].instanceCount);
+        } while (uVar6 < pMVar5[groupStartIndex].instanceCount);
       }
     }
     else {
-      param_5 = param_5 + pMVar5[param_3].instanceCount;
+      instanceIndex = instanceIndex + pMVar5[groupStartIndex].instanceCount;
     }
-    param_3 = param_3 + 1;
+    groupStartIndex = groupStartIndex + 1;
     uVar8 = uVar8 - 1;
   } while (uVar8 != 0);
-  return param_5;
+  return instanceIndex;
 }
 
 
@@ -4257,8 +4287,9 @@ RB_Stream_DebugDrawMaterials
 
 uint __cdecl
 RB_Stream_DebugDrawImages
-          (GfxCmdBufContext *param_1,MaterialStreamTreeCellContext *param_2,uint param_3,
-          uint param_4,uint param_5,int param_6,GfxMatrix *param_7)
+          (GfxCmdBufContext *gfxContext,MaterialStreamTreeCellContext *context,uint groupStartIndex,
+          uint instanceGroupCount,uint instanceIndex,int drawAssetIndex,
+          GfxMatrix *viewProjectionMatrix)
 
 {
   uint uVar1;
@@ -4271,26 +4302,26 @@ RB_Stream_DebugDrawImages
   ulonglong uVar8;
   GfxCmdBufContext local_48;
   
-  uVar8 = (ulonglong)param_4;
-  if (param_2->streamTreeGrid == (StreamTreeGrid *)0x0) {
+  uVar8 = (ulonglong)instanceGroupCount;
+  if (context->streamTreeGrid == (StreamTreeGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x79c,
                        ASSERT_TYPE_ASSERT,"(context.streamTreeGrid != nullptr)","%s");
   }
-  pSVar3 = param_2->streamTreeGrid;
-  if (param_2->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+  pSVar3 = context->streamTreeGrid;
+  if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x79f,
                        ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
   }
-  pMVar4 = param_2->gridCell;
+  pMVar4 = context->gridCell;
   uVar1 = pMVar4->imageInstanceCount;
   uVar2 = pMVar4->materialInstanceCount;
-  if (param_4 == 0) {
-    return param_5;
+  if (instanceGroupCount == 0) {
+    return instanceIndex;
   }
   do {
-    if (pMVar4->instanceGroupCount <= param_3) {
+    if (pMVar4->instanceGroupCount <= groupStartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7a9,
                          ASSERT_TYPE_ASSERT,
@@ -4300,12 +4331,12 @@ RB_Stream_DebugDrawImages
                         );
     }
     pMVar5 = pMVar4->instanceGroups;
-    if (pMVar5[param_3].instanceCount == 0) {
+    if (pMVar5[groupStartIndex].instanceCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7ad,
                          ASSERT_TYPE_ASSERT,"(imgInstanceGroup.instanceCount > 0)","%s");
     }
-    if (pSVar3->imageCount <= (uint)pMVar5[param_3].assetIndex) {
+    if (pSVar3->imageCount <= (uint)pMVar5[groupStartIndex].assetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7ae,
                          ASSERT_TYPE_ASSERT,
@@ -4314,12 +4345,12 @@ RB_Stream_DebugDrawImages
                          "imgInstanceGroup.assetIndex doesn\'t index streamTreeGrid.imageCount\n\t%i not in [0, %i)"
                         );
     }
-    uVar6 = DB_GetGfxImageIndex(pSVar3->images[pMVar5[param_3].assetIndex]);
-    if (uVar6 == param_6) {
+    uVar6 = DB_GetGfxImageIndex(pSVar3->images[pMVar5[groupStartIndex].assetIndex]);
+    if (uVar6 == drawAssetIndex) {
       uVar6 = 0;
-      if (pMVar5[param_3].instanceCount != 0) {
+      if (pMVar5[groupStartIndex].instanceCount != 0) {
         do {
-          if (uVar1 + uVar2 <= param_5) {
+          if (uVar1 + uVar2 <= instanceIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7bb
                                ,ASSERT_TYPE_ASSERT,
@@ -4327,24 +4358,24 @@ RB_Stream_DebugDrawImages
                                "instanceIndex doesn\'t index cellInstanceCount\n\t%i not in [0, %i)"
                               );
           }
-          local_48.source = param_1->source;
-          local_48.state = param_1->state;
-          uVar7 = (ulonglong)param_5;
-          param_5 = param_5 + 1;
+          local_48.source = gfxContext->source;
+          local_48.state = gfxContext->state;
+          uVar7 = (ulonglong)instanceIndex;
+          instanceIndex = instanceIndex + 1;
           RB_Stream_StreamTreeDebugBox
                     (&local_48,(vec3_t *)(pMVar4->instances + uVar7),
-                     (vec3_t *)(pMVar4->instances + uVar7) + 1,&colorMagenta,param_7);
+                     (vec3_t *)(pMVar4->instances + uVar7) + 1,&colorMagenta,viewProjectionMatrix);
           uVar6 = uVar6 + 1;
-        } while (uVar6 < pMVar5[param_3].instanceCount);
+        } while (uVar6 < pMVar5[groupStartIndex].instanceCount);
       }
     }
     else {
-      param_5 = param_5 + pMVar5[param_3].instanceCount;
+      instanceIndex = instanceIndex + pMVar5[groupStartIndex].instanceCount;
     }
-    param_3 = param_3 + 1;
+    groupStartIndex = groupStartIndex + 1;
     uVar8 = uVar8 - 1;
   } while (uVar8 != 0);
-  return param_5;
+  return instanceIndex;
 }
 
 
@@ -4377,9 +4408,9 @@ RB_Stream_DebugDrawImages
 
 void __cdecl
 RB_Stream_DebugDrawStreamTreeZoneRecursive
-          (GfxCmdBufContext *param_1,MaterialStreamTreeNode *param_2,
-          MaterialStreamTreeCellContext *param_3,int param_4,int param_5,int param_6,
-          GfxMatrix *param_7)
+          (GfxCmdBufContext *gfxContext,MaterialStreamTreeNode *node,
+          MaterialStreamTreeCellContext *context,int curDepth,int drawAssetIndex,int maxDepth,
+          GfxMatrix *viewProjectionMatrix)
 
 {
   ushort uVar1;
@@ -4393,15 +4424,15 @@ RB_Stream_DebugDrawStreamTreeZoneRecursive
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_5 == -1) {
-    if ((param_2->childNodes[0] == 0xffff) && (param_2->childNodes[1] == 0xffff)) {
+  if (drawAssetIndex == -1) {
+    if ((node->childNodes[0] == 0xffff) && (node->childNodes[1] == 0xffff)) {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    local_78.source = param_1->source;
-    local_78.state = param_1->state;
+    local_78.source = gfxContext->source;
+    local_78.state = gfxContext->state;
     pvVar5 = &colorGreen;
     if (bVar3) {
       pvVar5 = &colorBlue;
@@ -4409,22 +4440,22 @@ RB_Stream_DebugDrawStreamTreeZoneRecursive
     local_68._0_8_ = *(undefined8 *)pvVar5;
     local_68._8_8_ = *(undefined8 *)((longlong)pvVar5 + 8);
     RB_Stream_StreamTreeDebugBox
-              (&local_78,&(param_2->bounds).mins,&(param_2->bounds).maxs,&local_68,param_7);
+              (&local_78,&(node->bounds).mins,&(node->bounds).maxs,&local_68,viewProjectionMatrix);
   }
   else {
-    local_68._0_8_ = param_1->source;
-    local_68._8_8_ = param_1->state;
+    local_68._0_8_ = gfxContext->source;
+    local_68._8_8_ = gfxContext->state;
     uVar4 = RB_Stream_DebugDrawMaterials
-                      ((GfxCmdBufContext *)&local_68._s_1,param_3,param_2->instanceGroupStartIndex,
-                       param_2->materialInstanceGroupCount,param_2->instanceStartIndex,param_5,
-                       param_7);
-    local_68._0_8_ = param_1->source;
-    local_68._8_8_ = param_1->state;
+                      ((GfxCmdBufContext *)&local_68._s_1,context,node->instanceGroupStartIndex,
+                       node->materialInstanceGroupCount,node->instanceStartIndex,drawAssetIndex,
+                       viewProjectionMatrix);
+    local_68._0_8_ = gfxContext->source;
+    local_68._8_8_ = gfxContext->state;
     uVar4 = RB_Stream_DebugDrawImages
-                      ((GfxCmdBufContext *)&local_68._s_1,param_3,
-                       param_2->materialInstanceGroupCount + param_2->instanceGroupStartIndex,
-                       param_2->imageInstanceGroupCount,uVar4,param_5,param_7);
-    if (uVar4 - param_2->instanceStartIndex != param_2->instanceCount) {
+                      ((GfxCmdBufContext *)&local_68._s_1,context,
+                       node->materialInstanceGroupCount + node->instanceGroupStartIndex,
+                       node->imageInstanceGroupCount,uVar4,drawAssetIndex,viewProjectionMatrix);
+    if (uVar4 - node->instanceStartIndex != node->instanceCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7d8,
                          ASSERT_TYPE_ASSERT,
@@ -4432,26 +4463,27 @@ RB_Stream_DebugDrawStreamTreeZoneRecursive
       ;
     }
   }
-  if (param_4 < param_6) {
-    if (param_3->gridCell == (MaterialStreamTreeGridCell *)0x0) {
+  if (curDepth < maxDepth) {
+    if (context->gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x7e4,
                          ASSERT_TYPE_ASSERT,"(context.gridCell != nullptr)","%s");
     }
-    pMVar2 = param_3->gridCell;
-    uVar1 = param_2->childNodes[1];
-    if (param_2->childNodes[0] != 0xffff) {
-      local_78.source = param_1->source;
-      local_78.state = param_1->state;
+    pMVar2 = context->gridCell;
+    uVar1 = node->childNodes[1];
+    if (node->childNodes[0] != 0xffff) {
+      local_78.source = gfxContext->source;
+      local_78.state = gfxContext->state;
       RB_Stream_DebugDrawStreamTreeZoneRecursive
-                (&local_78,pMVar2->nodes + param_2->childNodes[0],param_3,param_4 + 1,param_5,
-                 param_6,param_7);
+                (&local_78,pMVar2->nodes + node->childNodes[0],context,curDepth + 1,drawAssetIndex,
+                 maxDepth,viewProjectionMatrix);
     }
     if (uVar1 != 0xffff) {
-      local_78.source = param_1->source;
-      local_78.state = param_1->state;
+      local_78.source = gfxContext->source;
+      local_78.state = gfxContext->state;
       RB_Stream_DebugDrawStreamTreeZoneRecursive
-                (&local_78,pMVar2->nodes + uVar1,param_3,param_4 + 1,param_5,param_6,param_7);
+                (&local_78,pMVar2->nodes + uVar1,context,curDepth + 1,drawAssetIndex,maxDepth,
+                 viewProjectionMatrix);
     }
   }
   return;
@@ -4496,25 +4528,25 @@ RB_Stream_DebugDrawStreamTreeZoneRecursive
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   StreamTreeGrid *pSVar1;
-  GfxMatrix *pGVar2;
-  int iVar3;
-  StreamKey *pSVar4;
-  dvar_t *pdVar5;
-  GfxWorld *pGVar6;
-  bool bVar7;
-  uint uVar8;
-  MaterialStreamTreeGridCell *pMVar9;
-  StreamKey **ppSVar10;
-  ushort uVar11;
-  int iVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined4 uVar15;
-  undefined4 uVar16;
+  GfxMatrix *viewProjectionMatrix;
+  int iVar2;
+  StreamKey *streamKey;
+  dvar_t *pdVar3;
+  GfxWorld *pGVar4;
+  bool bVar5;
+  uint instanceIndex;
+  MaterialStreamTreeGridCell *gridCell;
+  StreamKey **ppSVar6;
+  ushort uVar7;
+  int drawAssetIndex;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
+  undefined4 uVar10;
+  undefined4 uVar11;
   undefined1 auStackY_158 [32];
   GfxCmdBufContext local_108;
   bitarray_base<bitarray<1536>_> *local_f8;
@@ -4532,7 +4564,7 @@ void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *param_1,GfxView
   undefined1 local_78 [16];
   ulonglong local_60;
   
-  pdVar5 = DCONST_DVARINT_stream_treeDraw;
+  pdVar3 = DCONST_DVARINT_stream_treeDraw;
   local_e8 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_158;
   if (DCONST_DVARINT_stream_treeDraw == (dvar_t *)0x0) {
@@ -4541,19 +4573,19 @@ void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *param_1,GfxView
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_treeDraw);
-  pGVar6 = rgp.world;
-  iVar3 = (pdVar5->current).integer;
-  if ((iVar3 != 0) && (rgp.world != (GfxWorld *)0x0)) {
+  pGVar4 = rgp.world;
+  iVar2 = (pdVar3->current).integer;
+  if ((iVar2 != 0) && (rgp.world != (GfxWorld *)0x0)) {
     pSVar1 = &(rgp.world)->materialStreamTreeGrid;
-    ppSVar10 = pSVar1->cellKeys;
-    if (ppSVar10 != (StreamKey **)0x0) {
-      local_f0 = ppSVar10;
+    ppSVar6 = pSVar1->cellKeys;
+    if (ppSVar6 != (StreamKey **)0x0) {
+      local_f0 = ppSVar6;
       Sys_EnterCriticalSection(CRITSECT_STREAM_TREE_DRAW);
-      pdVar5 = DCONST_DVARINT_stream_treeDrawMaxDepth;
+      pdVar3 = DCONST_DVARINT_stream_treeDrawMaxDepth;
       local_f8 = (bitarray_base<bitarray<1536>_> *)&streamFrontendGlob->transientVisibility;
-      iVar12 = -1;
-      if (1 < iVar3) {
-        iVar12 = iVar3;
+      drawAssetIndex = -1;
+      if (1 < iVar2) {
+        drawAssetIndex = iVar2;
       }
       if (DCONST_DVARINT_stream_treeDrawMaxDepth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4562,86 +4594,90 @@ void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *param_1,GfxView
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_treeDrawMaxDepth);
-      iVar3 = (pdVar5->current).integer;
-      R_Set3D(param_1->source);
-      uVar11 = 0;
-      if ((pGVar6->materialStreamTreeGrid).rowCount != 0) {
-        uVar15 = 0x3f800000;
-        uVar16 = 0;
+      iVar2 = (pdVar3->current).integer;
+      R_Set3D(gfxContext->source);
+      uVar7 = 0;
+      if ((pGVar4->materialStreamTreeGrid).rowCount != 0) {
+        uVar10 = 0x3f800000;
+        uVar11 = 0;
         do {
-          bVar7 = bitarray_base<bitarray<1536>_>::testBit(local_f8,(uint)uVar11);
-          if ((bVar7) && (pSVar4 = ppSVar10[uVar11], pSVar4 != (StreamKey *)0x0)) {
-            bVar7 = Stream_GenericIsSafeToUse(pSVar4);
-            if (bVar7) {
-              if ((pSVar4->flags & 2) == 0) {
-                pMVar9 = (MaterialStreamTreeGridCell *)
-                         Stream_AddressSpace_ResolveHandle(&(pSVar4->data).dataHandle);
+          bVar5 = bitarray_base<bitarray<1536>_>::testBit(local_f8,(uint)uVar7);
+          if ((bVar5) && (streamKey = ppSVar6[uVar7], streamKey != (StreamKey *)0x0)) {
+            bVar5 = Stream_GenericIsSafeToUse(streamKey);
+            if (bVar5) {
+              if ((streamKey->flags & 2) == 0) {
+                gridCell = (MaterialStreamTreeGridCell *)
+                           Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
               }
               else {
-                pMVar9 = (MaterialStreamTreeGridCell *)(pSVar4->data).residentData;
+                gridCell = (MaterialStreamTreeGridCell *)(streamKey->data).residentData;
               }
-              if (pMVar9 == (MaterialStreamTreeGridCell *)0x0) {
+              if (gridCell == (MaterialStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",
                                    0x82c,ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
               }
-              auVar13._4_8_ = local_88._4_8_;
-              auVar13._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x400);
-              auVar13._12_4_ = 0;
-              auVar13 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 +
-                                                               0x404)),0x10);
-              local_88 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 +
-                                                                0x408)),0x20);
+              auVar8._4_8_ = local_88._4_8_;
+              auVar8._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x400);
+              auVar8._12_4_ = 0;
+              auVar8 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 +
+                                                             0x404)),0x10);
+              local_88 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 +
+                                                               0x408)),0x20);
               local_d8._0_4_ = local_88._0_4_;
               local_d8._4_4_ = vextractps_avx(local_88,1);
               local_d8._8_4_ = vextractps_avx(local_88,2);
               local_d8._12_4_ = vextractps_avx(local_88,3);
-              auVar14._4_8_ = local_78._4_8_;
-              auVar14._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x418);
-              auVar14._12_4_ = 0;
-              auVar13 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 +
-                                                               0x41c)),0x10);
+              auVar9._4_8_ = local_78._4_8_;
+              auVar9._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x418);
+              auVar9._12_4_ = 0;
+              auVar8 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 +
+                                                             0x41c)),0x10);
               local_d8._16_16_ =
-                   vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x420)),
+                   vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x420)),
                                  0x20);
-              local_b8 = uVar15;
-              local_b4 = uVar16;
-              local_b0 = uVar15;
+              local_b8 = uVar10;
+              local_b4 = uVar11;
+              local_b0 = uVar10;
               local_78 = local_d8._16_16_;
               local_ac = GetHimipDistanceFactor();
               local_a8 = Dvar_GetInt_Internal_DebugName
                                    (DVARINT_stream_treeSpanBoost,"stream_treeSpanBoost");
               local_98 = pSVar1;
-              local_90 = pMVar9;
-              MaterialStreamTreeGridCell::DeserializeBegin(pMVar9);
-              pGVar2 = &(param_2->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix;
-              if (pMVar9->nodeCount != 0) {
-                local_108.source = param_1->source;
-                local_108.state = param_1->state;
+              local_90 = gridCell;
+              MaterialStreamTreeGridCell::DeserializeBegin(gridCell);
+              viewProjectionMatrix =
+                   &(viewInfo->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix;
+              if (gridCell->nodeCount != 0) {
+                local_108.source = gfxContext->source;
+                local_108.state = gfxContext->state;
                 RB_Stream_DebugDrawStreamTreeZoneRecursive
-                          (&local_108,pMVar9->nodes,(MaterialStreamTreeCellContext *)local_d8,0,
-                           iVar12,iVar3,pGVar2);
+                          (&local_108,gridCell->nodes,(MaterialStreamTreeCellContext *)local_d8,0,
+                           drawAssetIndex,iVar2,viewProjectionMatrix);
               }
-              local_108.source = param_1->source;
-              local_108.state = param_1->state;
-              uVar8 = RB_Stream_DebugDrawMaterials
-                                (&local_108,(MaterialStreamTreeCellContext *)local_d8,0,
-                                 pMVar9->largeMaterialInstanceGroupCount,0,iVar12,pGVar2);
-              local_108.source = param_1->source;
-              local_108.state = param_1->state;
+              local_108.source = gfxContext->source;
+              local_108.state = gfxContext->state;
+              instanceIndex =
+                   RB_Stream_DebugDrawMaterials
+                             (&local_108,(MaterialStreamTreeCellContext *)local_d8,0,
+                              gridCell->largeMaterialInstanceGroupCount,0,drawAssetIndex,
+                              viewProjectionMatrix);
+              local_108.source = gfxContext->source;
+              local_108.state = gfxContext->state;
               RB_Stream_DebugDrawImages
                         (&local_108,(MaterialStreamTreeCellContext *)local_d8,
-                         pMVar9->largeMaterialInstanceGroupCount,
-                         pMVar9->largeImageInstanceGroupCount,uVar8,iVar12,pGVar2);
-              MaterialStreamTreeGridCell::DeserializeEnd(pMVar9);
-              ppSVar10 = local_f0;
+                         gridCell->largeMaterialInstanceGroupCount,
+                         gridCell->largeImageInstanceGroupCount,instanceIndex,drawAssetIndex,
+                         viewProjectionMatrix);
+              MaterialStreamTreeGridCell::DeserializeEnd(gridCell);
+              ppSVar6 = local_f0;
             }
           }
-          uVar11 = uVar11 + 1;
-        } while (uVar11 < (pGVar6->materialStreamTreeGrid).rowCount);
+          uVar7 = uVar7 + 1;
+        } while (uVar7 < (pGVar4->materialStreamTreeGrid).rowCount);
       }
-      local_108.source = param_1->source;
-      local_108.state = param_1->state;
+      local_108.source = gfxContext->source;
+      local_108.state = gfxContext->state;
       RB_EndSurfaceIfNeeded(&local_108);
       Sys_LeaveCriticalSection(CRITSECT_STREAM_TREE_DRAW);
     }
@@ -4684,7 +4720,7 @@ void __cdecl RB_Stream_ZoneStreamTreeDebugDraw(GfxCmdBufContext *param_1,GfxView
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   StreamTree *pSVar1;
@@ -4692,10 +4728,10 @@ void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *para
   dvar_t *pdVar3;
   dvar_t *pdVar4;
   bool bVar5;
-  int iVar6;
-  undefined1 auVar7 [16];
-  GfxCmdBufSourceState *pGVar8;
-  GfxCmdBufState *pGVar9;
+  int drawAssetIndex;
+  undefined1 auVar6 [16];
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *pGVar7;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [64];
   StreamTree *local_68;
@@ -4711,8 +4747,8 @@ void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *para
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
   if (((rgp.world)->materialStreamTreeGrid).cellKeys == (StreamKey **)0x0) {
-    pGVar8 = param_1->source;
-    pGVar9 = param_1->state;
+    source = gfxContext->source;
+    pGVar7 = gfxContext->state;
     if (DCONST_DVARINT_stream_treeDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4723,9 +4759,9 @@ void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *para
     iVar2 = (pdVar3->current).integer;
     if (((iVar2 != 0) && (rgp.world != (GfxWorld *)0x0)) &&
        (pSVar1 = &(rgp.world)->streamTree, ((rgp.world)->streamTree).nodeCount != 0)) {
-      iVar6 = -1;
+      drawAssetIndex = -1;
       if (1 < iVar2) {
-        iVar6 = iVar2;
+        drawAssetIndex = iVar2;
       }
       if (DCONST_DVARINT_stream_treeDrawMaxDepth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4735,13 +4771,13 @@ void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *para
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_treeDrawMaxDepth);
       iVar2 = (pdVar4->current).integer;
-      auVar7._4_8_ = local_58._4_8_;
-      auVar7._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x400);
-      auVar7._12_4_ = 0;
-      auVar7 = vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x404)),0x10)
-      ;
+      auVar6._4_8_ = local_58._4_8_;
+      auVar6._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x400);
+      auVar6._12_4_ = 0;
+      auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x404)),0x10
+                            );
       local_58 = (GfxCmdBufContext)
-                 vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x408)),
+                 vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x408)),
                                0x20);
       local_a8._0_4_ = local_58.source._0_4_;
       local_a8._4_4_ = vextractps_avx((undefined1  [16])local_58,1);
@@ -4750,20 +4786,21 @@ void __cdecl RB_Stream_TreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *para
       local_a8._44_4_ = GetHimipDistanceFactor();
       local_a8._40_4_ = 0x3f800000;
       local_68 = pSVar1;
-      R_Set3D(pGVar8);
-      local_58.source = pGVar8;
-      local_58.state = pGVar9;
+      R_Set3D(source);
+      local_58.source = source;
+      local_58.state = pGVar7;
       RB_Stream_DebugDrawStreamTreeRecursive
-                (&local_58,pSVar1->nodes,(MaterialStreamTreeContext *)local_a8,0,iVar6,iVar2,
-                 &(param_2->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix);
-      local_58.state = pGVar9;
-      local_58.source = pGVar8;
+                (&local_58,pSVar1->nodes,(MaterialStreamTreeContext *)local_a8,0,drawAssetIndex,
+                 iVar2,&(viewInfo->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix
+                );
+      local_58.state = pGVar7;
+      local_58.source = source;
       RB_EndSurfaceIfNeeded(&local_58);
     }
   }
   else {
-    local_58 = *param_1;
-    RB_Stream_ZoneStreamTreeDebugDraw(&local_58,param_2);
+    local_58 = *gfxContext;
+    RB_Stream_ZoneStreamTreeDebugDraw(&local_58,viewInfo);
   }
   return;
 }
@@ -4817,8 +4854,8 @@ bool __cdecl RB_Stream_TreeDebugDrawEnabled(void)
 
 void __cdecl
 RB_Stream_DebugDrawXModelStreamTreeRecursive
-          (GfxCmdBufContext *param_1,XModelStreamTreeNode *param_2,XModelStreamTreeContext *param_3,
-          int param_4,bool param_5,int param_6,GfxMatrix *param_7)
+          (GfxCmdBufContext *gfxContext,XModelStreamTreeNode *node,XModelStreamTreeContext *context,
+          int curDepth,bool drawVolumes,int maxDepth,GfxMatrix *viewProjectionMatrix)
 
 {
   ushort uVar1;
@@ -4826,14 +4863,14 @@ RB_Stream_DebugDrawXModelStreamTreeRecursive
   XModelStreamTreeGridCell *pXVar3;
   uint uVar4;
   uint uVar5;
-  vec4_t *pvVar6;
+  vec4_t *color;
+  float fVar6;
   float fVar7;
-  float fVar8;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  float fVar12;
-  float fVar13;
+  float viewDistanceScaleSq;
+  float fVar11;
   undefined1 auStackY_188 [32];
   __m128 local_128;
   XModelStreamTreeContext *local_118;
@@ -4849,19 +4886,19 @@ RB_Stream_DebugDrawXModelStreamTreeRecursive
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_118 = param_3;
-  fVar7 = Stream_DistanceSqToAABB((StreamTreeContext *)param_3,&param_2->bounds);
-  fVar12 = 0.0;
-  if (fVar7 <= 0.0) {
-    local_110 = param_3->streamTreeGrid;
-    uVar1 = param_2->childNodes[0];
-    uVar2 = param_2->childNodes[1];
-    pXVar3 = param_3->gridCell;
-    if ((param_5) && (uVar4 = 0, param_2->instanceCount != 0)) {
-      fVar7 = 1.0;
-      fVar13 = 160000.0;
+  local_118 = context;
+  fVar6 = Stream_DistanceSqToAABB((StreamTreeContext *)context,&node->bounds);
+  viewDistanceScaleSq = 0.0;
+  if (fVar6 <= 0.0) {
+    local_110 = context->streamTreeGrid;
+    uVar1 = node->childNodes[0];
+    uVar2 = node->childNodes[1];
+    pXVar3 = context->gridCell;
+    if ((drawVolumes) && (uVar4 = 0, node->instanceCount != 0)) {
+      fVar6 = 1.0;
+      fVar11 = 160000.0;
       do {
-        uVar5 = param_2->instanceStartIndex + uVar4;
+        uVar5 = node->instanceStartIndex + uVar4;
         if (pXVar3->instanceIndexCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x882,
@@ -4890,66 +4927,67 @@ RB_Stream_DebugDrawXModelStreamTreeRecursive
                    pXVar3->instances + pXVar3->instanceIndices[uVar5],
                    local_110->xmodels[pXVar3->instances[pXVar3->instanceIndices[uVar5]].xmodelIndex]
                    ,local_118);
-        param_3 = local_118;
-        auVar11._4_8_ = local_a8._4_8_;
-        auVar11._0_4_ = local_bc.v[0];
-        auVar11._12_4_ = 0;
-        auVar10 = vinsertps_avx(auVar11,ZEXT416((uint)local_bc.v[1]),0x10);
-        local_d8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)local_bc.v[2]),0x20);
-        auVar10._4_8_ = local_98._4_8_;
-        auVar10._0_4_ = local_c8.v[0];
+        context = local_118;
+        auVar10._4_8_ = local_a8._4_8_;
+        auVar10._0_4_ = local_bc.v[0];
         auVar10._12_4_ = 0;
-        auVar9 = vminps_avx((undefined1  [16])local_d8,*(undefined1 (*) [16])local_118);
-        auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)local_c8.v[1]),0x10);
-        local_128 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)local_c8.v[2]),0x20);
-        local_e8 = (__m128)vmaxps_avx(auVar9,(undefined1  [16])local_128);
-        auVar10 = vsubps_avx((undefined1  [16])local_e8,*(undefined1 (*) [16])local_118);
-        auVar9._0_4_ = auVar10._0_4_ * auVar10._0_4_;
-        auVar9._4_4_ = auVar10._4_4_ * auVar10._4_4_;
-        auVar9._8_4_ = auVar10._8_4_ * auVar10._8_4_;
-        auVar9._12_4_ = auVar10._12_4_ * auVar10._12_4_;
-        auVar10 = vinsertps_avx(auVar9,auVar9,8);
-        auVar10 = vhaddps_avx(auVar10,auVar10);
+        auVar9 = vinsertps_avx(auVar10,ZEXT416((uint)local_bc.v[1]),0x10);
+        local_d8 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)local_bc.v[2]),0x20);
+        auVar9._4_8_ = local_98._4_8_;
+        auVar9._0_4_ = local_c8.v[0];
+        auVar9._12_4_ = 0;
+        auVar8 = vminps_avx((undefined1  [16])local_d8,*(undefined1 (*) [16])local_118);
+        auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)local_c8.v[1]),0x10);
+        local_128 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)local_c8.v[2]),0x20);
+        local_e8 = (__m128)vmaxps_avx(auVar8,(undefined1  [16])local_128);
+        auVar9 = vsubps_avx((undefined1  [16])local_e8,*(undefined1 (*) [16])local_118);
+        auVar8._0_4_ = auVar9._0_4_ * auVar9._0_4_;
+        auVar8._4_4_ = auVar9._4_4_ * auVar9._4_4_;
+        auVar8._8_4_ = auVar9._8_4_ * auVar9._8_4_;
+        auVar8._12_4_ = auVar9._12_4_ * auVar9._12_4_;
+        auVar9 = vinsertps_avx(auVar8,auVar8,8);
+        auVar9 = vhaddps_avx(auVar9,auVar9);
         local_108.m128_u64[0] = *(undefined8 *)&local_118->field_0x10;
         local_108.m128_u64[1] = *(undefined8 *)&local_118->field_0x18;
-        auVar10 = vhaddps_avx(auVar10,auVar10);
+        auVar9 = vhaddps_avx(auVar9,auVar9);
         local_f8.m128_u64[0] = *(undefined8 *)local_118;
         local_f8.m128_u64[1] = *(undefined8 *)&local_118->field_0x8;
         local_a8 = local_d8;
         local_98 = local_128;
-        fVar8 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                          ((float4 *)&local_128,(float4 *)&local_d8,auVar10._0_4_,
-                           (float4 *)&local_e8,(float4 *)&local_f8,(float4 *)&local_108,fVar7,fVar7,
-                           fVar12);
-        if (fVar8 < fVar13) {
-          local_128 = *(__m128 *)param_1;
+        fVar7 = Stream_CalculateDistanceSq_ApplyZoomFactor
+                          ((float4 *)&local_128,(float4 *)&local_d8,auVar9._0_4_,(float4 *)&local_e8
+                           ,(float4 *)&local_f8,(float4 *)&local_108,fVar6,fVar6,viewDistanceScaleSq
+                          );
+        if (fVar7 < fVar11) {
+          local_128 = *(__m128 *)gfxContext;
           RB_Stream_StreamTreeDebugBox
-                    ((GfxCmdBufContext *)&local_128,&local_c8,&local_bc,&colorRed,param_7);
+                    ((GfxCmdBufContext *)&local_128,&local_c8,&local_bc,&colorRed,
+                     viewProjectionMatrix);
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < param_2->instanceCount);
+      } while (uVar4 < node->instanceCount);
     }
-    if ((uVar1 != 0xffff) || (pvVar6 = &colorBlue, uVar2 != 0xffff)) {
-      pvVar6 = &colorGreen;
+    if ((uVar1 != 0xffff) || (color = &colorBlue, uVar2 != 0xffff)) {
+      color = &colorGreen;
     }
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
     RB_Stream_StreamTreeDebugBox
-              ((GfxCmdBufContext *)&local_128,&(param_2->bounds).mins,&(param_2->bounds).maxs,pvVar6
-               ,param_7);
-    if (param_4 < param_6) {
+              ((GfxCmdBufContext *)&local_128,&(node->bounds).mins,&(node->bounds).maxs,color,
+               viewProjectionMatrix);
+    if (curDepth < maxDepth) {
       if (uVar1 != 0xffff) {
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
         RB_Stream_DebugDrawXModelStreamTreeRecursive
-                  ((GfxCmdBufContext *)&local_128,pXVar3->nodes + uVar1,param_3,param_4 + 1,param_5,
-                   param_6,param_7);
+                  ((GfxCmdBufContext *)&local_128,pXVar3->nodes + uVar1,context,curDepth + 1,
+                   drawVolumes,maxDepth,viewProjectionMatrix);
       }
       if (uVar2 != 0xffff) {
-        local_128 = *(__m128 *)param_1;
+        local_128 = *(__m128 *)gfxContext;
         RB_Stream_DebugDrawXModelStreamTreeRecursive
-                  ((GfxCmdBufContext *)&local_128,pXVar3->nodes + uVar2,param_3,param_4 + 1,param_5,
-                   param_6,param_7);
+                  ((GfxCmdBufContext *)&local_128,pXVar3->nodes + uVar2,context,curDepth + 1,
+                   drawVolumes,maxDepth,viewProjectionMatrix);
       }
     }
   }
@@ -4988,14 +5026,14 @@ RB_Stream_DebugDrawXModelStreamTreeRecursive
 
 void __cdecl
 RB_Stream_DebugDrawXModelStreamTreeGridCell
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,int param_3,StreamTreeGrid *param_4,
-          XModelStreamTreeGridCell *param_5)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,int drawMode,
+          StreamTreeGrid *xmodelStreamTreeGrid,XModelStreamTreeGridCell *xmodelStreamTreeGridCell)
 
 {
-  XModelStreamTreeNode *pXVar1;
+  XModelStreamTreeNode *node;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  undefined1 auVar4 [16];
+  undefined1 auVar3 [16];
   undefined1 auStackY_f8 [32];
   undefined1 local_b8 [48];
   int local_88;
@@ -5006,14 +5044,14 @@ RB_Stream_DebugDrawXModelStreamTreeGridCell
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_5->nodes != (XModelStreamTreeNode *)0x0) {
-    auVar4._4_8_ = local_58._4_8_;
-    auVar4._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x400);
-    auVar4._12_4_ = 0;
-    auVar4 = vinsertps_avx(auVar4,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x404)),0x10);
+  if (xmodelStreamTreeGridCell->nodes != (XModelStreamTreeNode *)0x0) {
+    auVar3._4_8_ = local_58._4_8_;
+    auVar3._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x400);
+    auVar3._12_4_ = 0;
+    auVar3 = vinsertps_avx(auVar3,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x404)),0x10);
     local_58 = (GfxCmdBufContext)
-               vinsertps_avx(auVar4,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x408)),0x20)
-    ;
+               vinsertps_avx(auVar3,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x408)),0x20
+                            );
     local_b8._0_4_ = local_58.source._0_4_;
     local_b8._4_4_ = vextractps_avx((undefined1  [16])local_58,1);
     local_b8._8_4_ = vextractps_avx((undefined1  [16])local_58,2);
@@ -5022,30 +5060,30 @@ RB_Stream_DebugDrawXModelStreamTreeGridCell
     local_b8._36_4_ = 0;
     local_b8._40_4_ = 0x3f800000;
     local_b8._44_4_ = GetHimipDistanceFactor();
-    pdVar2 = DVARINT_stream_treeSpanBoost;
+    pdVar1 = DVARINT_stream_treeSpanBoost;
     if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-    pdVar3 = DCONST_DVARINT_stream_treeDrawMaxDepth;
-    local_88 = (pdVar2->current).integer;
-    pXVar1 = param_5->nodes;
-    local_70 = param_5;
+    pdVar2 = DCONST_DVARINT_stream_treeDrawMaxDepth;
+    local_88 = (pdVar1->current).integer;
+    node = xmodelStreamTreeGridCell->nodes;
+    local_70 = xmodelStreamTreeGridCell;
     local_80 = 0;
-    local_78 = param_4;
+    local_78 = xmodelStreamTreeGrid;
     if (DCONST_DVARINT_stream_treeDrawMaxDepth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_treeDrawMaxDepth);
-    local_58 = *param_1;
+    local_58 = *gfxContext;
     RB_Stream_DebugDrawXModelStreamTreeRecursive
-              (&local_58,pXVar1,(XModelStreamTreeContext *)local_b8,0,1 < param_3,
-               (pdVar3->current).integer,
-               &(param_2->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix);
+              (&local_58,node,(XModelStreamTreeContext *)local_b8,0,1 < drawMode,
+               (pdVar2->current).integer,
+               &(viewInfo->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix);
   }
   return;
 }
@@ -5083,21 +5121,22 @@ RB_Stream_DebugDrawXModelStreamTreeGridCell
 
 void __cdecl
 RB_Stream_DebugDrawXModelStreamTreeGrid
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,int param_3,StreamTreeGrid *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,int drawMode,
+          StreamTreeGrid *xmodelStreamTreeGrid)
 
 {
   StreamKey **ppSVar1;
-  StreamKey *pSVar2;
-  XModelStreamTreeNode *pXVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uint uVar7;
-  XModelStreamTreeGridCell *pXVar8;
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  GfxCmdBufSourceState *pGVar11;
-  GfxCmdBufState *pGVar12;
+  StreamKey *streamKey;
+  XModelStreamTreeNode *node;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  uint uVar5;
+  XModelStreamTreeGridCell *gridCell;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
+  GfxCmdBufSourceState *pGVar8;
+  GfxCmdBufState *pGVar9;
   undefined1 auStackY_118 [32];
   float local_c8 [8];
   undefined4 local_a8;
@@ -5112,69 +5151,69 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8dc,
                        ASSERT_TYPE_ASSERT,"(viewInfo != nullptr)","%s");
   }
-  if (param_4->version != 1) {
+  if (xmodelStreamTreeGrid->version != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8de,
                        ASSERT_TYPE_ASSERT,
                        "(xmodelStreamTreeGrid.version == STREAM_XMODEL_TREE_VERSION)","%s");
   }
-  ppSVar1 = param_4->cellKeys;
+  ppSVar1 = xmodelStreamTreeGrid->cellKeys;
   if (ppSVar1 != (StreamKey **)0x0) {
     Sys_EnterCriticalSection(CRITSECT_STREAM_TREE_DRAW);
-    if (param_4->rowCount == 0) {
+    if (xmodelStreamTreeGrid->rowCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8e8,
                          ASSERT_TYPE_ASSERT,"(xmodelStreamTreeGrid.rowCount > 0)","%s");
     }
-    if (param_4->columnCount == 0) {
+    if (xmodelStreamTreeGrid->columnCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8e9,
                          ASSERT_TYPE_ASSERT,"(xmodelStreamTreeGrid.columnCount > 0)","%s");
     }
-    auVar9._4_8_ = local_68._4_8_;
-    auVar9._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x400);
-    auVar9._12_4_ = 0;
-    auVar9 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x404)),0x10);
+    auVar6._4_8_ = local_68._4_8_;
+    auVar6._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x400);
+    auVar6._12_4_ = 0;
+    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x404)),0x10);
     local_68._0_16_ =
-         vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x408)),0x20);
-    uVar7 = FindGridCellIndex(param_4,5000.0,(float4 *)local_68);
-    if ((uint)param_4->columnCount * (uint)param_4->rowCount <= uVar7) {
+         vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x408)),0x20);
+    uVar5 = FindGridCellIndex(xmodelStreamTreeGrid,5000.0,(float4 *)local_68);
+    if ((uint)xmodelStreamTreeGrid->columnCount * (uint)xmodelStreamTreeGrid->rowCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8f0,
                          ASSERT_TYPE_ASSERT,
                          "(gridCellIndex < static_cast<uint>( xmodelStreamTreeGrid.rowCount * xmodelStreamTreeGrid.columnCount ))"
                          ,"%s");
     }
-    pSVar2 = ppSVar1[uVar7];
-    if (pSVar2 == (StreamKey *)0x0) {
+    streamKey = ppSVar1[uVar5];
+    if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x8f3,
                          ASSERT_TYPE_ASSERT,"(gridCellKey != nullptr)","%s");
     }
-    bVar6 = Stream_GenericIsSafeToUse(pSVar2);
-    if (bVar6) {
-      Stream_UsedGeneric(pSVar2);
-      pXVar8 = XModelStreamTreeGridCell::DeserializeBegin(pSVar2);
-      if (pXVar8 == (XModelStreamTreeGridCell *)0x0) {
+    bVar4 = Stream_GenericIsSafeToUse(streamKey);
+    if (bVar4) {
+      Stream_UsedGeneric(streamKey);
+      gridCell = XModelStreamTreeGridCell::DeserializeBegin(streamKey);
+      if (gridCell == (XModelStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x906,
                            ASSERT_TYPE_ASSERT,"(gridCell != nullptr)","%s");
       }
-      pGVar11 = param_1->source;
-      pGVar12 = param_1->state;
-      if (pXVar8->nodes != (XModelStreamTreeNode *)0x0) {
-        auVar10._4_8_ = local_68._4_8_;
-        auVar10._0_4_ = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x400);
-        auVar10._12_4_ = 0;
-        auVar9 = vinsertps_avx(auVar10,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x404)),
+      pGVar8 = gfxContext->source;
+      pGVar9 = gfxContext->state;
+      if (gridCell->nodes != (XModelStreamTreeNode *)0x0) {
+        auVar7._4_8_ = local_68._4_8_;
+        auVar7._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x400);
+        auVar7._12_4_ = 0;
+        auVar6 = vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x404)),
                                0x10);
         local_68._0_16_ =
-             vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&param_2->field0_0x0 + 0x408)),0x20);
+             vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x408)),0x20);
         local_c8[0] = local_68._0_4_;
         local_c8[1] = (float)vextractps_avx(local_68._0_16_,1);
         local_c8[2] = (float)vextractps_avx(local_68._0_16_,2);
@@ -5183,7 +5222,7 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
         local_a4 = 0;
         local_a0 = 0x3f800000;
         local_9c = GetHimipDistanceFactor();
-        pdVar4 = DVARINT_stream_treeSpanBoost;
+        pdVar2 = DVARINT_stream_treeSpanBoost;
         if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5191,12 +5230,12 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-        pdVar5 = DCONST_DVARINT_stream_treeDrawMaxDepth;
-        local_98 = (pdVar4->current).integer;
+        pdVar3 = DCONST_DVARINT_stream_treeDrawMaxDepth;
+        local_98 = (pdVar2->current).integer;
         local_90 = 0;
-        pXVar3 = pXVar8->nodes;
-        local_88 = param_4;
-        local_80 = pXVar8;
+        node = gridCell->nodes;
+        local_88 = xmodelStreamTreeGrid;
+        local_80 = gridCell;
         if (DCONST_DVARINT_stream_treeDrawMaxDepth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5204,18 +5243,18 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_treeDrawMaxDepth);
-        local_68._8_8_ = pGVar12;
-        local_68._0_8_ = pGVar11;
+        local_68._8_8_ = pGVar9;
+        local_68._0_8_ = pGVar8;
         RB_Stream_DebugDrawXModelStreamTreeRecursive
-                  ((GfxCmdBufContext *)local_68,pXVar3,(XModelStreamTreeContext *)local_c8,0,
-                   1 < param_3,(pdVar5->current).integer,
-                   &(param_2->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix);
+                  ((GfxCmdBufContext *)local_68,node,(XModelStreamTreeContext *)local_c8,0,
+                   1 < drawMode,(pdVar3->current).integer,
+                   &(viewInfo->field0_0x0).viewParmsSet.frames[2].viewParms.viewProjectionMatrix);
       }
-      XModelStreamTreeGridCell::DeserializeEnd(pXVar8);
+      XModelStreamTreeGridCell::DeserializeEnd(gridCell);
     }
     else {
-      Stream_RequestGeneric(pSVar2);
-      pdVar4 = DVARINT_stream_treeSpanBoost;
+      Stream_RequestGeneric(streamKey);
+      pdVar2 = DVARINT_stream_treeSpanBoost;
       if (DVARINT_stream_treeSpanBoost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5223,7 +5262,7 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_stream_treeSpanBoost);
-      Stream_BoostGeneric(pSVar2,(pdVar4->current).integer);
+      Stream_BoostGeneric(streamKey,(pdVar2->current).integer);
     }
     Sys_LeaveCriticalSection(CRITSECT_STREAM_TREE_DRAW);
   }
@@ -5261,18 +5300,18 @@ RB_Stream_DebugDrawXModelStreamTreeGrid
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_Stream_XModelTreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_Stream_XModelTreeDebugDraw(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
-  StreamTreeGrid *pSVar1;
-  int iVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  StreamTreeGrid *xmodelStreamTreeGrid;
+  int drawMode;
+  dvar_t *pdVar1;
+  bool bVar2;
   GfxCmdBufContext local_18;
   
-  bVar4 = Sys_IsBackendOwnerThread();
-  pdVar3 = DCONST_DVARINT_stream_xmodelTreeDraw;
-  if (!bVar4) {
+  bVar2 = Sys_IsBackendOwnerThread();
+  pdVar1 = DCONST_DVARINT_stream_xmodelTreeDraw;
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_tree.cpp",0x911,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
@@ -5283,16 +5322,17 @@ void __cdecl RB_Stream_XModelTreeDebugDraw(GfxCmdBufContext *param_1,GfxViewInfo
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_xmodelTreeDraw);
-  iVar2 = (pdVar3->current).integer;
-  if ((((iVar2 != 0) && (rgp.world != (GfxWorld *)0x0)) &&
-      (pSVar1 = &(rgp.world)->xmodelStreamTreeGrid, pSVar1 != (StreamTreeGrid *)0x0)) &&
+  drawMode = (pdVar1->current).integer;
+  if ((((drawMode != 0) && (rgp.world != (GfxWorld *)0x0)) &&
+      (xmodelStreamTreeGrid = &(rgp.world)->xmodelStreamTreeGrid,
+      xmodelStreamTreeGrid != (StreamTreeGrid *)0x0)) &&
      (((rgp.world)->xmodelStreamTreeGrid).version == 1)) {
-    R_Set3D(param_1->source);
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
-    RB_Stream_DebugDrawXModelStreamTreeGrid(&local_18,param_2,iVar2,pSVar1);
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    R_Set3D(gfxContext->source);
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
+    RB_Stream_DebugDrawXModelStreamTreeGrid(&local_18,viewInfo,drawMode,xmodelStreamTreeGrid);
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_EndSurfaceIfNeeded(&local_18);
   }
   return;
@@ -5323,8 +5363,8 @@ bool __cdecl RB_Stream_XModelTreeDebugDrawEnabled(void)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-          (StreamMaterialSortGridCell *param_1,long64 param_2,long64 param_3,
-          StreamMaterialSortGridCell *param_4,<lambda_103be8987fb214e831bfdf2d62fe101e> param_5)
+          (StreamMaterialSortGridCell *_First,long64 _Hole,long64 _Bottom,
+          StreamMaterialSortGridCell *_Val,<lambda_103be8987fb214e831bfdf2d62fe101e> _Pred)
 
 {
   StreamMaterialSortGridCell *pSVar1;
@@ -5335,47 +5375,46 @@ _Pop_heap_hole_by_index<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell,
   longlong lVar6;
   longlong lVar7;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar7) {
     lVar6 = lVar3 * 2 + 1;
-    if (param_1[lVar3 * 2 + 1].distance <= param_1[lVar3 * 2 + 2].distance) {
+    if (_First[lVar3 * 2 + 1].distance <= _First[lVar3 * 2 + 2].distance) {
       lVar6 = lVar3 * 2 + 2;
     }
-    pSVar1 = param_1 + lVar6;
+    pSVar1 = _First + lVar6;
     fVar4 = pSVar1->distance;
     uVar5 = *(undefined4 *)&pSVar1->field_0xc;
-    pSVar2 = param_1 + lVar3;
+    pSVar2 = _First + lVar3;
     pSVar2->gridCell = pSVar1->gridCell;
     pSVar2->distance = fVar4;
     *(undefined4 *)&pSVar2->field_0xc = uVar5;
     lVar3 = lVar6;
   }
-  if ((lVar3 == lVar7) && ((param_3 & 1U) == 0)) {
-    pSVar2 = param_1 + param_3 + -1;
+  if ((lVar3 == lVar7) && ((_Bottom & 1U) == 0)) {
+    pSVar2 = _First + _Bottom + -1;
     fVar4 = pSVar2->distance;
     uVar5 = *(undefined4 *)&pSVar2->field_0xc;
-    pSVar1 = param_1 + lVar3;
+    pSVar1 = _First + lVar3;
     pSVar1->gridCell = pSVar2->gridCell;
     pSVar1->distance = fVar4;
     *(undefined4 *)&pSVar1->field_0xc = uVar5;
-    lVar3 = param_3 + -1;
+    lVar3 = _Bottom + -1;
   }
-  while ((param_2 < lVar3 && (lVar7 = lVar3 + -1 >> 1, param_1[lVar7].distance < param_4->distance))
-        ) {
-    pSVar1 = param_1 + lVar7;
+  while ((_Hole < lVar3 && (lVar7 = lVar3 + -1 >> 1, _First[lVar7].distance < _Val->distance))) {
+    pSVar1 = _First + lVar7;
     fVar4 = pSVar1->distance;
     uVar5 = *(undefined4 *)&pSVar1->field_0xc;
-    pSVar2 = param_1 + lVar3;
+    pSVar2 = _First + lVar3;
     pSVar2->gridCell = pSVar1->gridCell;
     pSVar2->distance = fVar4;
     *(undefined4 *)&pSVar2->field_0xc = uVar5;
     lVar3 = lVar7;
   }
-  fVar4 = param_4->distance;
-  uVar5 = *(undefined4 *)&param_4->field_0xc;
-  pSVar1 = param_1 + lVar3;
-  pSVar1->gridCell = param_4->gridCell;
+  fVar4 = _Val->distance;
+  uVar5 = *(undefined4 *)&_Val->field_0xc;
+  pSVar1 = _First + lVar3;
+  pSVar1->gridCell = _Val->gridCell;
   pSVar1->distance = fVar4;
   *(undefined4 *)&pSVar1->field_0xc = uVar5;
   return;
@@ -5387,8 +5426,8 @@ _Pop_heap_hole_by_index<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell,
 void __cdecl
 std::
 _Guess_median_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-          (StreamMaterialSortGridCell *param_1,StreamMaterialSortGridCell *param_2,
-          StreamMaterialSortGridCell *param_3,<lambda_103be8987fb214e831bfdf2d62fe101e> param_4)
+          (StreamMaterialSortGridCell *_First,StreamMaterialSortGridCell *_Mid,
+          StreamMaterialSortGridCell *_Last,<lambda_103be8987fb214e831bfdf2d62fe101e> _Pred)
 
 {
   float fVar1;
@@ -5401,125 +5440,125 @@ _Guess_median_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831b
   StreamMaterialSortGridCell *pSVar8;
   StreamMaterialSortGridCell *pSVar9;
   
-  lVar7 = (longlong)param_3 - (longlong)param_1 >> 4;
+  lVar7 = (longlong)_Last - (longlong)_First >> 4;
   if (lVar7 < 0x29) {
-    fVar1 = param_2->distance;
-    if (fVar1 < param_1->distance) {
-      fVar1 = param_1->distance;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pMVar2 = param_2->gridCell;
-      fVar5 = param_2->distance;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->gridCell = param_1->gridCell;
-      param_2->distance = fVar1;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
-      param_1->gridCell = pMVar2;
-      param_1->distance = fVar5;
-      *(undefined4 *)&param_1->field_0xc = uVar6;
-      fVar1 = param_2->distance;
+    fVar1 = _Mid->distance;
+    if (fVar1 < _First->distance) {
+      fVar1 = _First->distance;
+      uVar4 = *(undefined4 *)&_First->field_0xc;
+      pMVar2 = _Mid->gridCell;
+      fVar5 = _Mid->distance;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->gridCell = _First->gridCell;
+      _Mid->distance = fVar1;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
+      _First->gridCell = pMVar2;
+      _First->distance = fVar5;
+      *(undefined4 *)&_First->field_0xc = uVar6;
+      fVar1 = _Mid->distance;
     }
-    if (param_3->distance < fVar1) {
-      fVar1 = param_2->distance;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
-      pMVar2 = param_3->gridCell;
-      uVar3 = *(undefined8 *)&param_3->distance;
-      param_3->gridCell = param_2->gridCell;
-      param_3->distance = fVar1;
-      *(undefined4 *)&param_3->field_0xc = uVar4;
-      param_2->gridCell = pMVar2;
-      *(undefined8 *)&param_2->distance = uVar3;
-      if (param_2->distance < param_1->distance) {
-        fVar1 = param_1->distance;
-        uVar4 = *(undefined4 *)&param_1->field_0xc;
-        param_2->gridCell = param_1->gridCell;
-        param_2->distance = fVar1;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
-        param_1->gridCell = pMVar2;
-        *(undefined8 *)&param_1->distance = uVar3;
+    if (_Last->distance < fVar1) {
+      fVar1 = _Mid->distance;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      pMVar2 = _Last->gridCell;
+      uVar3 = *(undefined8 *)&_Last->distance;
+      _Last->gridCell = _Mid->gridCell;
+      _Last->distance = fVar1;
+      *(undefined4 *)&_Last->field_0xc = uVar4;
+      _Mid->gridCell = pMVar2;
+      *(undefined8 *)&_Mid->distance = uVar3;
+      if (_Mid->distance < _First->distance) {
+        fVar1 = _First->distance;
+        uVar4 = *(undefined4 *)&_First->field_0xc;
+        _Mid->gridCell = _First->gridCell;
+        _Mid->distance = fVar1;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
+        _First->gridCell = pMVar2;
+        *(undefined8 *)&_First->distance = uVar3;
       }
     }
   }
   else {
     lVar7 = lVar7 + 1 >> 3;
-    fVar1 = param_1[lVar7].distance;
-    if (fVar1 < param_1->distance) {
-      fVar1 = param_1->distance;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pSVar8 = param_1 + lVar7;
+    fVar1 = _First[lVar7].distance;
+    if (fVar1 < _First->distance) {
+      fVar1 = _First->distance;
+      uVar4 = *(undefined4 *)&_First->field_0xc;
+      pSVar8 = _First + lVar7;
       pMVar2 = pSVar8->gridCell;
       fVar5 = pSVar8->distance;
       uVar6 = *(undefined4 *)&pSVar8->field_0xc;
-      pSVar8 = param_1 + lVar7;
-      pSVar8->gridCell = param_1->gridCell;
+      pSVar8 = _First + lVar7;
+      pSVar8->gridCell = _First->gridCell;
       pSVar8->distance = fVar1;
       *(undefined4 *)&pSVar8->field_0xc = uVar4;
-      param_1->gridCell = pMVar2;
-      param_1->distance = fVar5;
-      *(undefined4 *)&param_1->field_0xc = uVar6;
-      fVar1 = param_1[lVar7].distance;
+      _First->gridCell = pMVar2;
+      _First->distance = fVar5;
+      *(undefined4 *)&_First->field_0xc = uVar6;
+      fVar1 = _First[lVar7].distance;
     }
-    if (param_1[lVar7 * 2].distance < fVar1) {
-      pSVar8 = param_1 + lVar7;
+    if (_First[lVar7 * 2].distance < fVar1) {
+      pSVar8 = _First + lVar7;
       fVar1 = pSVar8->distance;
       uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-      pMVar2 = param_1[lVar7 * 2].gridCell;
-      uVar3 = *(undefined8 *)&param_1[lVar7 * 2].distance;
-      pSVar9 = param_1 + lVar7 * 2;
+      pMVar2 = _First[lVar7 * 2].gridCell;
+      uVar3 = *(undefined8 *)&_First[lVar7 * 2].distance;
+      pSVar9 = _First + lVar7 * 2;
       pSVar9->gridCell = pSVar8->gridCell;
       pSVar9->distance = fVar1;
       *(undefined4 *)&pSVar9->field_0xc = uVar4;
-      param_1[lVar7].gridCell = pMVar2;
-      *(undefined8 *)&param_1[lVar7].distance = uVar3;
-      if (param_1[lVar7].distance < param_1->distance) {
-        fVar1 = param_1->distance;
-        uVar4 = *(undefined4 *)&param_1->field_0xc;
-        pSVar8 = param_1 + lVar7;
-        pSVar8->gridCell = param_1->gridCell;
+      _First[lVar7].gridCell = pMVar2;
+      *(undefined8 *)&_First[lVar7].distance = uVar3;
+      if (_First[lVar7].distance < _First->distance) {
+        fVar1 = _First->distance;
+        uVar4 = *(undefined4 *)&_First->field_0xc;
+        pSVar8 = _First + lVar7;
+        pSVar8->gridCell = _First->gridCell;
         pSVar8->distance = fVar1;
         *(undefined4 *)&pSVar8->field_0xc = uVar4;
-        param_1->gridCell = pMVar2;
-        *(undefined8 *)&param_1->distance = uVar3;
+        _First->gridCell = pMVar2;
+        *(undefined8 *)&_First->distance = uVar3;
       }
     }
-    fVar1 = param_2->distance;
-    pSVar8 = param_2 + -lVar7;
+    fVar1 = _Mid->distance;
+    pSVar8 = _Mid + -lVar7;
     if (fVar1 < pSVar8->distance) {
       fVar1 = pSVar8->distance;
       uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-      pMVar2 = param_2->gridCell;
-      fVar5 = param_2->distance;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->gridCell = pSVar8->gridCell;
-      param_2->distance = fVar1;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
+      pMVar2 = _Mid->gridCell;
+      fVar5 = _Mid->distance;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->gridCell = pSVar8->gridCell;
+      _Mid->distance = fVar1;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
       pSVar8->gridCell = pMVar2;
       pSVar8->distance = fVar5;
       *(undefined4 *)&pSVar8->field_0xc = uVar6;
-      fVar1 = param_2->distance;
+      fVar1 = _Mid->distance;
     }
-    if (param_2[lVar7].distance < fVar1) {
-      fVar1 = param_2->distance;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
-      pMVar2 = param_2[lVar7].gridCell;
-      uVar3 = *(undefined8 *)&param_2[lVar7].distance;
-      pSVar9 = param_2 + lVar7;
-      pSVar9->gridCell = param_2->gridCell;
+    if (_Mid[lVar7].distance < fVar1) {
+      fVar1 = _Mid->distance;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      pMVar2 = _Mid[lVar7].gridCell;
+      uVar3 = *(undefined8 *)&_Mid[lVar7].distance;
+      pSVar9 = _Mid + lVar7;
+      pSVar9->gridCell = _Mid->gridCell;
       pSVar9->distance = fVar1;
       *(undefined4 *)&pSVar9->field_0xc = uVar4;
-      param_2->gridCell = pMVar2;
-      *(undefined8 *)&param_2->distance = uVar3;
-      if (param_2->distance < pSVar8->distance) {
+      _Mid->gridCell = pMVar2;
+      *(undefined8 *)&_Mid->distance = uVar3;
+      if (_Mid->distance < pSVar8->distance) {
         fVar1 = pSVar8->distance;
         uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-        param_2->gridCell = pSVar8->gridCell;
-        param_2->distance = fVar1;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
+        _Mid->gridCell = pSVar8->gridCell;
+        _Mid->distance = fVar1;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
         pSVar8->gridCell = pMVar2;
         *(undefined8 *)&pSVar8->distance = uVar3;
       }
     }
-    pSVar8 = param_3 + -lVar7;
-    pSVar9 = param_3 + lVar7 * -2;
+    pSVar8 = _Last + -lVar7;
+    pSVar9 = _Last + lVar7 * -2;
     fVar1 = pSVar8->distance;
     if (fVar1 < pSVar9->distance) {
       fVar1 = pSVar9->distance;
@@ -5535,14 +5574,14 @@ _Guess_median_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831b
       *(undefined4 *)&pSVar9->field_0xc = uVar6;
       fVar1 = pSVar8->distance;
     }
-    if (param_3->distance < fVar1) {
+    if (_Last->distance < fVar1) {
       fVar1 = pSVar8->distance;
       uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-      pMVar2 = param_3->gridCell;
-      uVar3 = *(undefined8 *)&param_3->distance;
-      param_3->gridCell = pSVar8->gridCell;
-      param_3->distance = fVar1;
-      *(undefined4 *)&param_3->field_0xc = uVar4;
+      pMVar2 = _Last->gridCell;
+      uVar3 = *(undefined8 *)&_Last->distance;
+      _Last->gridCell = pSVar8->gridCell;
+      _Last->distance = fVar1;
+      *(undefined4 *)&_Last->field_0xc = uVar4;
       pSVar8->gridCell = pMVar2;
       *(undefined8 *)&pSVar8->distance = uVar3;
       if (pSVar8->distance < pSVar9->distance) {
@@ -5555,42 +5594,42 @@ _Guess_median_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831b
         *(undefined8 *)&pSVar9->distance = uVar3;
       }
     }
-    fVar1 = param_2->distance;
-    if (fVar1 < param_1[lVar7].distance) {
-      pSVar9 = param_1 + lVar7;
+    fVar1 = _Mid->distance;
+    if (fVar1 < _First[lVar7].distance) {
+      pSVar9 = _First + lVar7;
       fVar1 = pSVar9->distance;
       uVar4 = *(undefined4 *)&pSVar9->field_0xc;
-      pMVar2 = param_2->gridCell;
-      fVar5 = param_2->distance;
-      uVar6 = *(undefined4 *)&param_2->field_0xc;
-      param_2->gridCell = pSVar9->gridCell;
-      param_2->distance = fVar1;
-      *(undefined4 *)&param_2->field_0xc = uVar4;
-      pSVar9 = param_1 + lVar7;
+      pMVar2 = _Mid->gridCell;
+      fVar5 = _Mid->distance;
+      uVar6 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->gridCell = pSVar9->gridCell;
+      _Mid->distance = fVar1;
+      *(undefined4 *)&_Mid->field_0xc = uVar4;
+      pSVar9 = _First + lVar7;
       pSVar9->gridCell = pMVar2;
       pSVar9->distance = fVar5;
       *(undefined4 *)&pSVar9->field_0xc = uVar6;
-      fVar1 = param_2->distance;
+      fVar1 = _Mid->distance;
     }
     if (pSVar8->distance < fVar1) {
-      fVar1 = param_2->distance;
-      uVar4 = *(undefined4 *)&param_2->field_0xc;
+      fVar1 = _Mid->distance;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
       pMVar2 = pSVar8->gridCell;
       uVar3 = *(undefined8 *)&pSVar8->distance;
-      pSVar8->gridCell = param_2->gridCell;
+      pSVar8->gridCell = _Mid->gridCell;
       pSVar8->distance = fVar1;
       *(undefined4 *)&pSVar8->field_0xc = uVar4;
-      param_2->gridCell = pMVar2;
-      *(undefined8 *)&param_2->distance = uVar3;
-      if (param_2->distance < param_1[lVar7].distance) {
-        pSVar8 = param_1 + lVar7;
+      _Mid->gridCell = pMVar2;
+      *(undefined8 *)&_Mid->distance = uVar3;
+      if (_Mid->distance < _First[lVar7].distance) {
+        pSVar8 = _First + lVar7;
         fVar1 = pSVar8->distance;
         uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-        param_2->gridCell = pSVar8->gridCell;
-        param_2->distance = fVar1;
-        *(undefined4 *)&param_2->field_0xc = uVar4;
-        param_1[lVar7].gridCell = pMVar2;
-        *(undefined8 *)&param_1[lVar7].distance = uVar3;
+        _Mid->gridCell = pSVar8->gridCell;
+        _Mid->distance = fVar1;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
+        _First[lVar7].gridCell = pMVar2;
+        *(undefined8 *)&_First[lVar7].distance = uVar3;
         return;
       }
     }
@@ -5616,127 +5655,127 @@ _Partition_by_median_guess_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8
   StreamMaterialSortGridCell *pSVar5;
   StreamMaterialSortGridCell *pSVar6;
   StreamMaterialSortGridCell *pSVar7;
+  StreamMaterialSortGridCell *_Mid;
   StreamMaterialSortGridCell *pSVar8;
   StreamMaterialSortGridCell *pSVar9;
   StreamMaterialSortGridCell *pSVar10;
-  StreamMaterialSortGridCell *pSVar11;
-  float fVar12;
+  float fVar11;
   
-  pSVar8 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
   _Guess_median_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-            (param_1,pSVar8,param_2 + -1,param_3);
-  pSVar5 = pSVar8 + 1;
-  for (; param_1 < pSVar8; pSVar8 = pSVar8 + -1) {
-    if ((pSVar8[-1].distance < pSVar8->distance) || (pSVar8->distance < pSVar8[-1].distance)) break;
+            (param_1,_Mid,param_2 + -1,param_3);
+  pSVar5 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].distance < _Mid->distance) || (_Mid->distance < _Mid[-1].distance)) break;
   }
   pSVar6 = pSVar5;
-  pSVar10 = pSVar8;
+  pSVar9 = _Mid;
   if (pSVar5 < param_2) {
     do {
       pSVar6 = pSVar5;
-      if ((pSVar5->distance < pSVar8->distance) || (pSVar8->distance < pSVar5->distance)) break;
+      if ((pSVar5->distance < _Mid->distance) || (_Mid->distance < pSVar5->distance)) break;
       pSVar5 = pSVar5 + 1;
       pSVar6 = pSVar5;
     } while (pSVar5 < param_2);
   }
 LAB_1417beca0:
-  pSVar11 = pSVar10;
+  pSVar10 = pSVar9;
   pSVar7 = pSVar6;
   if (pSVar6 < param_2) {
     if (0x3f < ((longlong)param_2 + (0xf - (longlong)pSVar6) & 0xfffffffffffffff0U)) {
-      pSVar9 = pSVar6 + 1;
+      pSVar8 = pSVar6 + 1;
       do {
-        fVar12 = pSVar8->distance;
-        if (pSVar9[-1].distance <= fVar12) {
+        fVar11 = _Mid->distance;
+        if (pSVar8[-1].distance <= fVar11) {
           pSVar7 = pSVar6;
-          if (pSVar9[-1].distance < fVar12) goto joined_r0x0001417bedf4;
+          if (pSVar8[-1].distance < fVar11) goto joined_r0x0001417bedf4;
           if (pSVar5 != pSVar6) {
-            fVar12 = pSVar6->distance;
+            fVar11 = pSVar6->distance;
             uVar2 = *(undefined4 *)&pSVar6->field_0xc;
             pMVar1 = pSVar5->gridCell;
             fVar3 = pSVar5->distance;
             uVar4 = *(undefined4 *)&pSVar5->field_0xc;
             pSVar5->gridCell = pSVar6->gridCell;
-            pSVar5->distance = fVar12;
+            pSVar5->distance = fVar11;
             *(undefined4 *)&pSVar5->field_0xc = uVar2;
             pSVar6->gridCell = pMVar1;
             pSVar6->distance = fVar3;
             *(undefined4 *)&pSVar6->field_0xc = uVar4;
-            fVar12 = pSVar8->distance;
+            fVar11 = _Mid->distance;
           }
           pSVar5 = pSVar5 + 1;
         }
-        if (pSVar9->distance <= fVar12) {
-          pSVar7 = pSVar9;
-          if (pSVar9->distance < fVar12) goto joined_r0x0001417bedf4;
-          if (pSVar5 != pSVar9) {
-            fVar12 = pSVar9->distance;
-            uVar2 = *(undefined4 *)&pSVar9->field_0xc;
+        if (pSVar8->distance <= fVar11) {
+          pSVar7 = pSVar8;
+          if (pSVar8->distance < fVar11) goto joined_r0x0001417bedf4;
+          if (pSVar5 != pSVar8) {
+            fVar11 = pSVar8->distance;
+            uVar2 = *(undefined4 *)&pSVar8->field_0xc;
             pMVar1 = pSVar5->gridCell;
             fVar3 = pSVar5->distance;
             uVar4 = *(undefined4 *)&pSVar5->field_0xc;
-            pSVar5->gridCell = pSVar9->gridCell;
-            pSVar5->distance = fVar12;
+            pSVar5->gridCell = pSVar8->gridCell;
+            pSVar5->distance = fVar11;
             *(undefined4 *)&pSVar5->field_0xc = uVar2;
-            pSVar9->gridCell = pMVar1;
-            pSVar9->distance = fVar3;
-            *(undefined4 *)&pSVar9->field_0xc = uVar4;
-            fVar12 = pSVar8->distance;
+            pSVar8->gridCell = pMVar1;
+            pSVar8->distance = fVar3;
+            *(undefined4 *)&pSVar8->field_0xc = uVar4;
+            fVar11 = _Mid->distance;
           }
           pSVar5 = pSVar5 + 1;
         }
-        if (pSVar9[1].distance <= fVar12) {
-          pSVar7 = pSVar9 + 1;
-          if (pSVar9[1].distance < fVar12) goto joined_r0x0001417bedf4;
+        if (pSVar8[1].distance <= fVar11) {
+          pSVar7 = pSVar8 + 1;
+          if (pSVar8[1].distance < fVar11) goto joined_r0x0001417bedf4;
           if (pSVar5 != pSVar7) {
-            fVar12 = pSVar9[1].distance;
-            uVar2 = *(undefined4 *)&pSVar9[1].field_0xc;
+            fVar11 = pSVar8[1].distance;
+            uVar2 = *(undefined4 *)&pSVar8[1].field_0xc;
             pMVar1 = pSVar5->gridCell;
             fVar3 = pSVar5->distance;
             uVar4 = *(undefined4 *)&pSVar5->field_0xc;
             pSVar5->gridCell = pSVar7->gridCell;
-            pSVar5->distance = fVar12;
+            pSVar5->distance = fVar11;
             *(undefined4 *)&pSVar5->field_0xc = uVar2;
             pSVar7->gridCell = pMVar1;
-            pSVar9[1].distance = fVar3;
-            *(undefined4 *)&pSVar9[1].field_0xc = uVar4;
-            fVar12 = pSVar8->distance;
+            pSVar8[1].distance = fVar3;
+            *(undefined4 *)&pSVar8[1].field_0xc = uVar4;
+            fVar11 = _Mid->distance;
           }
           pSVar5 = pSVar5 + 1;
         }
-        if (pSVar9[2].distance <= fVar12) {
-          pSVar7 = pSVar9 + 2;
-          if (pSVar9[2].distance < fVar12) goto joined_r0x0001417bedf4;
+        if (pSVar8[2].distance <= fVar11) {
+          pSVar7 = pSVar8 + 2;
+          if (pSVar8[2].distance < fVar11) goto joined_r0x0001417bedf4;
           if (pSVar5 != pSVar7) {
-            fVar12 = pSVar9[2].distance;
-            uVar2 = *(undefined4 *)&pSVar9[2].field_0xc;
+            fVar11 = pSVar8[2].distance;
+            uVar2 = *(undefined4 *)&pSVar8[2].field_0xc;
             pMVar1 = pSVar5->gridCell;
             fVar3 = pSVar5->distance;
             uVar4 = *(undefined4 *)&pSVar5->field_0xc;
             pSVar5->gridCell = pSVar7->gridCell;
-            pSVar5->distance = fVar12;
+            pSVar5->distance = fVar11;
             *(undefined4 *)&pSVar5->field_0xc = uVar2;
             pSVar7->gridCell = pMVar1;
-            pSVar9[2].distance = fVar3;
-            *(undefined4 *)&pSVar9[2].field_0xc = uVar4;
+            pSVar8[2].distance = fVar3;
+            *(undefined4 *)&pSVar8[2].field_0xc = uVar4;
           }
           pSVar5 = pSVar5 + 1;
         }
         pSVar6 = pSVar6 + 4;
-        pSVar9 = pSVar9 + 4;
+        pSVar8 = pSVar8 + 4;
       } while (pSVar6 < param_2 + -3);
     }
     for (; pSVar7 = pSVar6, pSVar6 < param_2; pSVar6 = pSVar6 + 1) {
-      if (pSVar6->distance <= pSVar8->distance) {
-        if (pSVar6->distance < pSVar8->distance) break;
+      if (pSVar6->distance <= _Mid->distance) {
+        if (pSVar6->distance < _Mid->distance) break;
         if (pSVar5 != pSVar6) {
-          fVar12 = pSVar6->distance;
+          fVar11 = pSVar6->distance;
           uVar2 = *(undefined4 *)&pSVar6->field_0xc;
           pMVar1 = pSVar5->gridCell;
           fVar3 = pSVar5->distance;
           uVar4 = *(undefined4 *)&pSVar5->field_0xc;
           pSVar5->gridCell = pSVar6->gridCell;
-          pSVar5->distance = fVar12;
+          pSVar5->distance = fVar11;
           *(undefined4 *)&pSVar5->field_0xc = uVar2;
           pSVar6->gridCell = pMVar1;
           pSVar6->distance = fVar3;
@@ -5748,111 +5787,111 @@ LAB_1417beca0:
   }
 joined_r0x0001417bedf4:
   do {
-    if (pSVar10 <= param_1) break;
-    pSVar9 = pSVar11 + -1;
-    pSVar6 = pSVar8;
-    if (pSVar8->distance <= pSVar11[-1].distance) {
-      if (pSVar8->distance < pSVar11[-1].distance) break;
-      pSVar6 = pSVar8 + -1;
-      if (pSVar6 != pSVar9) {
-        fVar12 = pSVar11[-1].distance;
-        uVar2 = *(undefined4 *)&pSVar11[-1].field_0xc;
+    if (pSVar9 <= param_1) break;
+    pSVar8 = pSVar10 + -1;
+    pSVar6 = _Mid;
+    if (_Mid->distance <= pSVar10[-1].distance) {
+      if (_Mid->distance < pSVar10[-1].distance) break;
+      pSVar6 = _Mid + -1;
+      if (pSVar6 != pSVar8) {
+        fVar11 = pSVar10[-1].distance;
+        uVar2 = *(undefined4 *)&pSVar10[-1].field_0xc;
         pMVar1 = pSVar6->gridCell;
-        fVar3 = pSVar8[-1].distance;
-        uVar4 = *(undefined4 *)&pSVar8[-1].field_0xc;
-        pSVar6->gridCell = pSVar9->gridCell;
-        pSVar8[-1].distance = fVar12;
-        *(undefined4 *)&pSVar8[-1].field_0xc = uVar2;
-        pSVar9->gridCell = pMVar1;
-        pSVar11[-1].distance = fVar3;
-        *(undefined4 *)&pSVar11[-1].field_0xc = uVar4;
+        fVar3 = _Mid[-1].distance;
+        uVar4 = *(undefined4 *)&_Mid[-1].field_0xc;
+        pSVar6->gridCell = pSVar8->gridCell;
+        _Mid[-1].distance = fVar11;
+        *(undefined4 *)&_Mid[-1].field_0xc = uVar2;
+        pSVar8->gridCell = pMVar1;
+        pSVar10[-1].distance = fVar3;
+        *(undefined4 *)&pSVar10[-1].field_0xc = uVar4;
       }
     }
-    pSVar10 = pSVar10 + -1;
-    pSVar8 = pSVar6;
-    pSVar11 = pSVar9;
+    pSVar9 = pSVar9 + -1;
+    _Mid = pSVar6;
+    pSVar10 = pSVar8;
   } while( true );
-  if (pSVar10 == param_1) {
+  if (pSVar9 == param_1) {
     if (pSVar7 == param_2) {
-      __return_storage_ptr__->first = pSVar8;
+      __return_storage_ptr__->first = _Mid;
       __return_storage_ptr__->second = pSVar5;
       return __return_storage_ptr__;
     }
     if (pSVar5 != pSVar7) {
-      fVar12 = pSVar5->distance;
+      fVar11 = pSVar5->distance;
       uVar2 = *(undefined4 *)&pSVar5->field_0xc;
-      pMVar1 = pSVar8->gridCell;
-      fVar3 = pSVar8->distance;
-      uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-      pSVar8->gridCell = pSVar5->gridCell;
-      pSVar8->distance = fVar12;
-      *(undefined4 *)&pSVar8->field_0xc = uVar2;
+      pMVar1 = _Mid->gridCell;
+      fVar3 = _Mid->distance;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->gridCell = pSVar5->gridCell;
+      _Mid->distance = fVar11;
+      *(undefined4 *)&_Mid->field_0xc = uVar2;
       pSVar5->gridCell = pMVar1;
       pSVar5->distance = fVar3;
       *(undefined4 *)&pSVar5->field_0xc = uVar4;
     }
-    fVar12 = pSVar7->distance;
+    fVar11 = pSVar7->distance;
     uVar2 = *(undefined4 *)&pSVar7->field_0xc;
-    pMVar1 = pSVar8->gridCell;
-    fVar3 = pSVar8->distance;
-    uVar4 = *(undefined4 *)&pSVar8->field_0xc;
-    pSVar8->gridCell = pSVar7->gridCell;
-    pSVar8->distance = fVar12;
-    *(undefined4 *)&pSVar8->field_0xc = uVar2;
+    pMVar1 = _Mid->gridCell;
+    fVar3 = _Mid->distance;
+    uVar4 = *(undefined4 *)&_Mid->field_0xc;
+    _Mid->gridCell = pSVar7->gridCell;
+    _Mid->distance = fVar11;
+    *(undefined4 *)&_Mid->field_0xc = uVar2;
     pSVar7->gridCell = pMVar1;
     pSVar7->distance = fVar3;
     *(undefined4 *)&pSVar7->field_0xc = uVar4;
     pSVar5 = pSVar5 + 1;
     pSVar6 = pSVar7 + 1;
-    pSVar8 = pSVar8 + 1;
+    _Mid = _Mid + 1;
   }
   else {
-    pSVar11 = pSVar10 + -1;
+    pSVar10 = pSVar9 + -1;
     if (pSVar7 == param_2) {
-      pSVar9 = pSVar8 + -1;
-      if (pSVar11 != pSVar9) {
-        fVar12 = pSVar8[-1].distance;
-        uVar2 = *(undefined4 *)&pSVar8[-1].field_0xc;
-        pMVar1 = pSVar11->gridCell;
-        fVar3 = pSVar10[-1].distance;
-        uVar4 = *(undefined4 *)&pSVar10[-1].field_0xc;
-        pSVar11->gridCell = pSVar9->gridCell;
-        pSVar10[-1].distance = fVar12;
-        *(undefined4 *)&pSVar10[-1].field_0xc = uVar2;
-        pSVar9->gridCell = pMVar1;
-        pSVar8[-1].distance = fVar3;
-        *(undefined4 *)&pSVar8[-1].field_0xc = uVar4;
+      pSVar8 = _Mid + -1;
+      if (pSVar10 != pSVar8) {
+        fVar11 = _Mid[-1].distance;
+        uVar2 = *(undefined4 *)&_Mid[-1].field_0xc;
+        pMVar1 = pSVar10->gridCell;
+        fVar3 = pSVar9[-1].distance;
+        uVar4 = *(undefined4 *)&pSVar9[-1].field_0xc;
+        pSVar10->gridCell = pSVar8->gridCell;
+        pSVar9[-1].distance = fVar11;
+        *(undefined4 *)&pSVar9[-1].field_0xc = uVar2;
+        pSVar8->gridCell = pMVar1;
+        _Mid[-1].distance = fVar3;
+        *(undefined4 *)&_Mid[-1].field_0xc = uVar4;
       }
-      fVar12 = pSVar5[-1].distance;
+      fVar11 = pSVar5[-1].distance;
       uVar2 = *(undefined4 *)&pSVar5[-1].field_0xc;
-      pMVar1 = pSVar9->gridCell;
-      fVar3 = pSVar8[-1].distance;
-      uVar4 = *(undefined4 *)&pSVar8[-1].field_0xc;
-      pSVar9->gridCell = pSVar5[-1].gridCell;
-      pSVar8[-1].distance = fVar12;
-      *(undefined4 *)&pSVar8[-1].field_0xc = uVar2;
+      pMVar1 = pSVar8->gridCell;
+      fVar3 = _Mid[-1].distance;
+      uVar4 = *(undefined4 *)&_Mid[-1].field_0xc;
+      pSVar8->gridCell = pSVar5[-1].gridCell;
+      _Mid[-1].distance = fVar11;
+      *(undefined4 *)&_Mid[-1].field_0xc = uVar2;
       pSVar5[-1].gridCell = pMVar1;
       pSVar5[-1].distance = fVar3;
       *(undefined4 *)&pSVar5[-1].field_0xc = uVar4;
       pSVar5 = pSVar5 + -1;
       pSVar6 = pSVar7;
-      pSVar8 = pSVar9;
-      pSVar10 = pSVar11;
+      _Mid = pSVar8;
+      pSVar9 = pSVar10;
     }
     else {
       pMVar1 = pSVar7->gridCell;
       fVar3 = pSVar7->distance;
       uVar4 = *(undefined4 *)&pSVar7->field_0xc;
-      fVar12 = pSVar10[-1].distance;
-      uVar2 = *(undefined4 *)&pSVar10[-1].field_0xc;
-      pSVar7->gridCell = pSVar11->gridCell;
-      pSVar7->distance = fVar12;
+      fVar11 = pSVar9[-1].distance;
+      uVar2 = *(undefined4 *)&pSVar9[-1].field_0xc;
+      pSVar7->gridCell = pSVar10->gridCell;
+      pSVar7->distance = fVar11;
       *(undefined4 *)&pSVar7->field_0xc = uVar2;
-      pSVar11->gridCell = pMVar1;
-      pSVar10[-1].distance = fVar3;
-      *(undefined4 *)&pSVar10[-1].field_0xc = uVar4;
+      pSVar10->gridCell = pMVar1;
+      pSVar9[-1].distance = fVar3;
+      *(undefined4 *)&pSVar9[-1].field_0xc = uVar4;
       pSVar6 = pSVar7 + 1;
-      pSVar10 = pSVar11;
+      pSVar9 = pSVar10;
     }
   }
   goto LAB_1417beca0;
@@ -5863,8 +5902,8 @@ joined_r0x0001417bedf4:
 
 void __cdecl
 std::_Sort_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-          (StreamMaterialSortGridCell *param_1,StreamMaterialSortGridCell *param_2,long64 param_3,
-          <lambda_103be8987fb214e831bfdf2d62fe101e> param_4)
+          (StreamMaterialSortGridCell *_First,StreamMaterialSortGridCell *_Last,long64 _Ideal,
+          <lambda_103be8987fb214e831bfdf2d62fe101e> _Pred)
 
 {
   MaterialStreamTreeGridCell **ppMVar1;
@@ -5893,24 +5932,24 @@ std::_Sort_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf
   undefined1 local_38 [8];
   MaterialStreamTreeGridCell *pMStack_30;
   
-  lVar13 = (longlong)param_2 - (longlong)param_1;
+  lVar13 = (longlong)_Last - (longlong)_First;
   do {
     lVar13 = lVar13 >> 4;
     if (lVar13 < 0x21) {
 LAB_1417bf1bf:
-      if (((1 < lVar13) && (param_1 != param_2)) &&
+      if (((1 < lVar13) && (_First != _Last)) &&
          (pMVar7 = (MaterialStreamTreeGridCell *)
-                   ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).maxs + 4),
-         pMVar7 != (MaterialStreamTreeGridCell *)param_2)) {
+                   ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).maxs + 4),
+         pMVar7 != (MaterialStreamTreeGridCell *)_Last)) {
         _Size = 0x10;
         pMVar15 = pMVar7;
         do {
           auVar5 = *(undefined1 (*) [16])&pMVar15->bounds;
           auVar22 = ZEXT1664(auVar5);
           auVar6 = vshufps_avx(auVar5,auVar5,0xaa);
-          if ((((MaterialStreamTreeGridCell *)param_1)->bounds).mins.v[2] <= auVar6._0_4_) {
-            fVar4 = *(float *)((longlong)param_1 + (_Size - 8));
-            pMVar12 = (MaterialStreamTreeGridCell *)((longlong)param_1 + (_Size - 0x10));
+          if ((((MaterialStreamTreeGridCell *)_First)->bounds).mins.v[2] <= auVar6._0_4_) {
+            fVar4 = *(float *)((longlong)_First + (_Size - 8));
+            pMVar12 = (MaterialStreamTreeGridCell *)((longlong)_First + (_Size - 0x10));
             pMVar11 = pMVar15;
             while (pMVar10 = pMVar12, auVar6._0_4_ < fVar4) {
               uVar8 = *(undefined8 *)((longlong)&(pMVar10->bounds).mins + 8);
@@ -5924,23 +5963,23 @@ LAB_1417bf1bf:
             *(undefined1 (*) [16])&pMVar11->bounds = auVar5;
           }
           else {
-            memmove(pMVar7,param_1,_Size);
-            *(undefined1 (*) [16])&((MaterialStreamTreeGridCell *)param_1)->bounds = auVar22._0_16_;
+            memmove(pMVar7,_First,_Size);
+            *(undefined1 (*) [16])&((MaterialStreamTreeGridCell *)_First)->bounds = auVar22._0_16_;
           }
           pMVar15 = (MaterialStreamTreeGridCell *)((longlong)&(pMVar15->bounds).maxs + 4);
           _Size = _Size + 0x10;
-        } while (pMVar15 != (MaterialStreamTreeGridCell *)param_2);
+        } while (pMVar15 != (MaterialStreamTreeGridCell *)_Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar13) {
-        uVar20 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar13 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar20 = (longlong)_Last - (longlong)_First >> 4;
+        lVar13 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar13) {
           lVar21 = (longlong)(uVar20 - 1) >> 1;
           ppMVar17 = (MaterialStreamTreeGridCell **)
-                     ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                     ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                      lVar13 * 0x10);
           do {
             lVar13 = lVar13 + -1;
@@ -5949,26 +5988,26 @@ LAB_1417bf1bf:
             lVar19 = lVar13;
             while (lVar19 < lVar21) {
               lVar14 = lVar19 * 2 + 1;
-              if (*(float *)(&((MaterialStreamTreeGridCell *)param_1)->nodes + lVar19 * 4) <=
-                  *(float *)(&((MaterialStreamTreeGridCell *)param_1)->instances + lVar19 * 4)) {
+              if (*(float *)(&((MaterialStreamTreeGridCell *)_First)->nodes + lVar19 * 4) <=
+                  *(float *)(&((MaterialStreamTreeGridCell *)_First)->instances + lVar19 * 4)) {
                 lVar14 = lVar19 * 2 + 2;
               }
               ppMVar1 = (MaterialStreamTreeGridCell **)
-                        ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                        ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                         lVar14 * 0x10);
               uVar9 = ppMVar1[1];
               ppMVar2 = (MaterialStreamTreeGridCell **)
-                        ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                        ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                         lVar19 * 0x10);
               *ppMVar2 = *ppMVar1;
               ppMVar2[1] = (MaterialStreamTreeGridCell *)uVar9;
               lVar19 = lVar14;
             }
             if ((lVar19 == lVar21) && ((uVar20 & 1) == 0)) {
-              puVar3 = (undefined8 *)((longlong)param_1 + uVar20 * 0x10 + -0x10);
+              puVar3 = (undefined8 *)((longlong)_First + uVar20 * 0x10 + -0x10);
               uVar9 = puVar3[1];
               ppMVar1 = (MaterialStreamTreeGridCell **)
-                        ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                        ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                         lVar19 * 0x10);
               *ppMVar1 = (MaterialStreamTreeGridCell *)*puVar3;
               ppMVar1[1] = (MaterialStreamTreeGridCell *)uVar9;
@@ -5979,14 +6018,14 @@ LAB_1417bf1bf:
               do {
                 lVar14 = lVar19 + -1 >> 1;
                 if (pMStack_30._0_4_ <=
-                    *(float *)((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                    *(float *)((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                               lVar14 * 0x10 + 8)) break;
                 ppMVar1 = (MaterialStreamTreeGridCell **)
-                          ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                          ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                           lVar14 * 0x10);
                 uVar9 = ppMVar1[1];
                 ppMVar2 = (MaterialStreamTreeGridCell **)
-                          ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                          ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                           lVar19 * 0x10);
                 *ppMVar2 = *ppMVar1;
                 ppMVar2[1] = (MaterialStreamTreeGridCell *)uVar9;
@@ -5994,7 +6033,7 @@ LAB_1417bf1bf:
               } while (lVar13 < lVar14);
             }
             ppMVar1 = (MaterialStreamTreeGridCell **)
-                      ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins +
+                      ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins +
                       lVar19 * 0x10);
             *ppMVar1 = pMVar7;
             ppMVar1[1] = (MaterialStreamTreeGridCell *)uVar8;
@@ -6004,47 +6043,47 @@ LAB_1417bf1bf:
         if ((longlong)uVar20 < 2) {
           return;
         }
-        puVar18 = &((MaterialStreamTreeGridCell *)((longlong)param_2 + -0x50))->largeInstanceCount;
+        puVar18 = &((MaterialStreamTreeGridCell *)((longlong)_Last + -0x50))->largeInstanceCount;
         do {
           if (1 < (longlong)uVar20) {
             local_38 = *(undefined1 (*) [8])puVar18;
             pMStack_30 = *(MaterialStreamTreeGridCell **)(puVar18 + 2);
             uVar8 = *(undefined8 *)
-                     ((longlong)&(((MaterialStreamTreeGridCell *)param_1)->bounds).mins + 8);
+                     ((longlong)&(((MaterialStreamTreeGridCell *)_First)->bounds).mins + 8);
             *(MaterialStreamTreeGridCell **)puVar18 =
                  *(MaterialStreamTreeGridCell **)
-                  &(((MaterialStreamTreeGridCell *)param_1)->bounds).mins;
+                  &(((MaterialStreamTreeGridCell *)_First)->bounds).mins;
             *(undefined8 *)(puVar18 + 2) = uVar8;
             _Pop_heap_hole_by_index<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-                      (param_1,0,(longlong)puVar18 - (longlong)param_1 >> 4,
-                       (StreamMaterialSortGridCell *)local_38,param_4);
+                      (_First,0,(longlong)puVar18 - (longlong)_First >> 4,
+                       (StreamMaterialSortGridCell *)local_38,_Pred);
           }
           puVar18 = puVar18 + -4;
-          uVar20 = (longlong)puVar18 + (0x10 - (longlong)param_1) >> 4;
+          uVar20 = (longlong)puVar18 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar20);
         return;
       }
       goto LAB_1417bf1bf;
     }
     _Partition_by_median_guess_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-              ((pair<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell_*> *)local_38,param_1,
-               param_2,param_4);
+              ((pair<StreamMaterialSortGridCell_*,StreamMaterialSortGridCell_*> *)local_38,_First,
+               _Last,_Pred);
     pMVar7 = pMStack_30;
     auVar16 = local_38;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38 - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)pMStack_30 & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38 - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)pMStack_30 & 0xfffffffffffffff0U)) {
       _Sort_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-                (param_1,(StreamMaterialSortGridCell *)local_38,param_3,param_4);
-      auVar16 = (undefined1  [8])param_2;
-      param_1 = (StreamMaterialSortGridCell *)pMVar7;
+                (_First,(StreamMaterialSortGridCell *)local_38,_Ideal,_Pred);
+      auVar16 = (undefined1  [8])_Last;
+      _First = (StreamMaterialSortGridCell *)pMVar7;
     }
     else {
       _Sort_unchecked<StreamMaterialSortGridCell_*,<lambda_103be8987fb214e831bfdf2d62fe101e>_>
-                ((StreamMaterialSortGridCell *)pMStack_30,param_2,param_3,param_4);
+                ((StreamMaterialSortGridCell *)pMStack_30,_Last,_Ideal,_Pred);
     }
-    lVar13 = (longlong)auVar16 - (longlong)param_1;
-    param_2 = (StreamMaterialSortGridCell *)auVar16;
+    lVar13 = (longlong)auVar16 - (longlong)_First;
+    _Last = (StreamMaterialSortGridCell *)auVar16;
   } while( true );
 }
 

@@ -3,14 +3,14 @@
 // 1428DB500  ConvertToWindowsXboxMultiplayerSessionReference  (xb3/xb3_utils.cpp:20)
 
 MultiplayerSessionReference * __cdecl
-ConvertToWindowsXboxMultiplayerSessionReference(MultiplayerSessionReference *param_1)
+ConvertToWindowsXboxMultiplayerSessionReference(MultiplayerSessionReference *sessionRef)
 
 {
   int iVar1;
   MultiplayerSessionReference *pMVar2;
-  String *pSVar3;
-  String *pSVar4;
-  String *pSVar5;
+  String *__param2;
+  String *__param1;
+  String *__param0;
   longlong local_res8;
   longlong local_res10;
   longlong local_res18;
@@ -24,58 +24,58 @@ ConvertToWindowsXboxMultiplayerSessionReference(MultiplayerSessionReference *par
   String *local_48;
   
   local_60 = 0xfffffffffffffffe;
-  pSVar5 = (String *)0x0;
+  __param0 = (String *)0x0;
   local_68 = 0;
   local_res8 = 0;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,&local_res8);
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x38))(sessionRef,&local_res8);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
-  pSVar3 = pSVar5;
+  __param2 = __param0;
   if ((local_res8 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res8,&local_res20), pSVar3 = local_res20,
+     (iVar1 = __Platform_WindowsDuplicateString(local_res8,&local_res20), __param2 = local_res20,
      iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res8);
   local_res10 = 0;
-  local_58 = pSVar3;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,&local_res10);
+  local_58 = __param2;
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x30))(sessionRef,&local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
-  pSVar4 = pSVar5;
+  __param1 = __param0;
   if ((local_res10 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res10,&local_78), pSVar4 = local_78, iVar1 < 0
-     )) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_res10,&local_78), __param1 = local_78,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res10);
   local_res18 = 0;
-  local_50 = pSVar4;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res18);
+  local_50 = __param1;
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x40))(sessionRef,&local_res18);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if ((local_res18 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res18,&local_70), pSVar5 = local_70, iVar1 < 0
-     )) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_res18,&local_70), __param0 = local_70,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString();
-  local_48 = pSVar5;
+  local_48 = __param0;
   pMVar2 = Windows::Xbox::Multiplayer::MultiplayerSessionReference::MultiplayerSessionReference
-                     ((MultiplayerSessionReference *)0x0,pSVar5,pSVar4,pSVar3);
+                     ((MultiplayerSessionReference *)0x0,__param0,__param1,__param2);
   local_68 = 0;
-  __Platform_WindowsDeleteString(pSVar5);
-  __Platform_WindowsDeleteString(pSVar4);
-  __Platform_WindowsDeleteString(pSVar3);
+  __Platform_WindowsDeleteString(__param0);
+  __Platform_WindowsDeleteString(__param1);
+  __Platform_WindowsDeleteString(__param2);
   return pMVar2;
 }
 
@@ -83,14 +83,14 @@ ConvertToWindowsXboxMultiplayerSessionReference(MultiplayerSessionReference *par
 // 1428DB330  ConvertToMicrosoftXboxServicesMultiplayerSessionReference  (xb3/xb3_utils.cpp:27)
 
 MultiplayerSessionReference * __cdecl
-ConvertToMicrosoftXboxServicesMultiplayerSessionReference(MultiplayerSessionReference *param_1)
+ConvertToMicrosoftXboxServicesMultiplayerSessionReference(MultiplayerSessionReference *sessionRef)
 
 {
   int iVar1;
   MultiplayerSessionReference *pMVar2;
-  String *pSVar3;
-  String *pSVar4;
-  String *pSVar5;
+  String *__param2;
+  String *__param1;
+  String *__param0;
   longlong local_res8;
   longlong local_res10;
   longlong local_res18;
@@ -104,58 +104,59 @@ ConvertToMicrosoftXboxServicesMultiplayerSessionReference(MultiplayerSessionRefe
   String *local_48;
   
   local_60 = 0xfffffffffffffffe;
-  pSVar5 = (String *)0x0;
+  __param0 = (String *)0x0;
   local_68 = 0;
   local_res8 = 0;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,&local_res8);
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x30))(sessionRef,&local_res8);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
-  pSVar3 = pSVar5;
+  __param2 = __param0;
   if ((local_res8 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res8,&local_res20), pSVar3 = local_res20,
+     (iVar1 = __Platform_WindowsDuplicateString(local_res8,&local_res20), __param2 = local_res20,
      iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res8);
   local_res10 = 0;
-  local_58 = pSVar3;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res10);
+  local_58 = __param2;
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x40))(sessionRef,&local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
-  pSVar4 = pSVar5;
+  __param1 = __param0;
   if ((local_res10 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res10,&local_78), pSVar4 = local_78, iVar1 < 0
-     )) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_res10,&local_78), __param1 = local_78,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res10);
   local_res18 = 0;
-  local_50 = pSVar4;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,&local_res18);
+  local_50 = __param1;
+  iVar1 = (**(code **)(*(longlong *)sessionRef + 0x38))(sessionRef,&local_res18);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if ((local_res18 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_res18,&local_70), pSVar5 = local_70, iVar1 < 0
-     )) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_res18,&local_70), __param0 = local_70,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString();
-  local_48 = pSVar5;
+  local_48 = __param0;
   pMVar2 = Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionReference::
-           MultiplayerSessionReference((MultiplayerSessionReference *)0x0,pSVar5,pSVar4,pSVar3);
+           MultiplayerSessionReference
+                     ((MultiplayerSessionReference *)0x0,__param0,__param1,__param2);
   local_68 = 0;
-  __Platform_WindowsDeleteString(pSVar5);
-  __Platform_WindowsDeleteString(pSVar4);
-  __Platform_WindowsDeleteString(pSVar3);
+  __Platform_WindowsDeleteString(__param0);
+  __Platform_WindowsDeleteString(__param1);
+  __Platform_WindowsDeleteString(__param2);
   return pMVar2;
 }
 
@@ -176,26 +177,27 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1428DADC0  ConvertPlatformStringToCharArray  (xb3/xb3_utils.cpp:34)
 
-bool __cdecl ConvertPlatformStringToCharArray(String *param_1,char *param_2,ulong64 param_3)
+bool __cdecl
+ConvertPlatformStringToCharArray(String *srcRef,char *pDestBuffer,ulong64 destBufferMax)
 
 {
   wchar_t *_Source;
   size_t sVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (pDestBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(pDestBuffer)","%s");
   }
-  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
-  sVar1 = wcstombs(param_2,_Source,param_3 - 1);
-  if (sVar1 < param_3) {
-    param_2[sVar1] = '\0';
+  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(srcRef,0);
+  sVar1 = wcstombs(pDestBuffer,_Source,destBufferMax - 1);
+  if (sVar1 < destBufferMax) {
+    pDestBuffer[sVar1] = '\0';
   }
   else {
-    param_2[param_3 - 1] = '\0';
+    pDestBuffer[destBufferMax - 1] = '\0';
   }
-  if ((sVar1 != 0) && (sVar1 < param_3)) {
+  if ((sVar1 != 0) && (sVar1 < destBufferMax)) {
     return true;
   }
   return false;
@@ -204,28 +206,29 @@ bool __cdecl ConvertPlatformStringToCharArray(String *param_1,char *param_2,ulon
 
 // 1428DAAD0  ConvertCharArrayToWideCharArray  (xb3/xb3_utils.cpp:52)
 
-bool __cdecl ConvertCharArrayToWideCharArray(char *param_1,wchar_t *param_2,ulong64 param_3)
+bool __cdecl
+ConvertCharArrayToWideCharArray(char *pSrcBuffer,wchar_t *pDestBuffer,ulong64 destBufferMax)
 
 {
   size_t sVar1;
   size_t sVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (pSrcBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(pSrcBuffer)","%s");
   }
-  if (param_2 == (wchar_t *)0x0) {
+  if (pDestBuffer == (wchar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(pDestBuffer)","%s");
   }
-  sVar1 = mbstowcs(param_2,param_1,param_3);
+  sVar1 = mbstowcs(pDestBuffer,pSrcBuffer,destBufferMax);
   sVar2 = 0xffffffffffffffff;
   do {
     sVar2 = sVar2 + 1;
-  } while (param_1[sVar2] != '\0');
-  param_2[param_3 - 1] = L'\0';
+  } while (pSrcBuffer[sVar2] != '\0');
+  pDestBuffer[destBufferMax - 1] = L'\0';
   return sVar1 == sVar2;
 }
 
@@ -235,7 +238,7 @@ bool __cdecl ConvertCharArrayToWideCharArray(char *param_1,wchar_t *param_2,ulon
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ConvertPlatformStringToPlatformId(String *param_1,ulong64 *param_2)
+void __cdecl ConvertPlatformStringToPlatformId(String *stringXUID,ulong64 *platformId)
 
 {
   wchar_t *_Source;
@@ -246,16 +249,16 @@ void __cdecl ConvertPlatformStringToPlatformId(String *param_1,ulong64 *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(stringXUID,0);
   wcstombs(local_28,_Source,0x15);
   local_14 = 0;
-  if (param_2 == (ulong64 *)0x0) {
+  if (platformId == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(platformId)","%s");
   }
   uVar1 = I_atoui64(local_28);
-  *param_2 = uVar1;
+  *platformId = uVar1;
   return;
 }
 
@@ -265,7 +268,7 @@ void __cdecl ConvertPlatformStringToPlatformId(String *param_1,ulong64 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ConvertPCWStringToPlatformId(wchar_t *param_1,ulong64 *param_2)
+void __cdecl ConvertPCWStringToPlatformId(wchar_t *stringXUID,ulong64 *platformId)
 
 {
   ulong64 uVar1;
@@ -275,15 +278,15 @@ void __cdecl ConvertPCWStringToPlatformId(wchar_t *param_1,ulong64 *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  wcstombs(local_28,param_1,0x15);
+  wcstombs(local_28,stringXUID,0x15);
   local_14 = 0;
-  if (param_2 == (ulong64 *)0x0) {
+  if (platformId == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(platformId)","%s");
   }
   uVar1 = I_atoui64(local_28);
-  *param_2 = uVar1;
+  *platformId = uVar1;
   return;
 }
 
@@ -293,11 +296,11 @@ void __cdecl ConvertPCWStringToPlatformId(wchar_t *param_1,ulong64 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ConvertPlatformIdToPlatformString(ulong64 param_1,String **param_2)
+void __cdecl ConvertPlatformIdToPlatformString(ulong64 platformId,String **stringXUID)
 
 {
-  int iVar1;
-  String *pSVar2;
+  int __hrArg;
+  String *pSVar1;
   undefined1 auStack_98 [32];
   String *local_78;
   undefined8 local_70;
@@ -311,33 +314,33 @@ void __cdecl ConvertPlatformIdToPlatformString(ulong64 param_1,String **param_2)
   Com_sprintf(local_60,0x15,"%llu");
   mbstowcs(local_48,local_60,0x2a);
   local_78 = (String *)0x0;
-  pSVar2 = Platform::String::String((String *)0x0,local_48);
-  local_68 = pSVar2;
-  if (*param_2 != pSVar2) {
-    if (*param_2 != (String *)0x0) {
+  pSVar1 = Platform::String::String((String *)0x0,local_48);
+  local_68 = pSVar1;
+  if (*stringXUID != pSVar1) {
+    if (*stringXUID != (String *)0x0) {
       __Platform_WindowsDeleteString();
     }
-    *param_2 = (String *)0x0;
-    if (pSVar2 != (String *)0x0) {
-      iVar1 = __Platform_WindowsDuplicateString(pSVar2,&local_78);
-      if (iVar1 < 0) {
+    *stringXUID = (String *)0x0;
+    if (pSVar1 != (String *)0x0) {
+      __hrArg = __Platform_WindowsDuplicateString(pSVar1,&local_78);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
-      *param_2 = local_78;
+      *stringXUID = local_78;
     }
   }
-  __Platform_WindowsDeleteString(pSVar2);
+  __Platform_WindowsDeleteString(pSVar1);
   return;
 }
 
 
 // 1428DADA0  ConvertPlatformIdToWCHAR  (xb3/xb3_utils.cpp:112)
 
-void __cdecl ConvertPlatformIdToWCHAR(ulong64 param_1,wchar_t *param_2,int param_3)
+void __cdecl ConvertPlatformIdToWCHAR(ulong64 platformId,wchar_t *wcharArray,int bufferSize)
 
 {
-  swprintf_s(param_2,(longlong)param_3,L"%llu");
+  swprintf_s(wcharArray,(longlong)bufferSize,L"%llu");
   return;
 }
 
@@ -347,7 +350,7 @@ void __cdecl ConvertPlatformIdToWCHAR(ulong64 param_1,wchar_t *param_2,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-String * __cdecl RemoveBracesFromGuidString(String *param_1)
+String * __cdecl RemoveBracesFromGuidString(String *guid)
 
 {
   void *pvVar1;
@@ -355,12 +358,12 @@ String * __cdecl RemoveBracesFromGuidString(String *param_1)
   String *pSVar3;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  void *pvVar6;
-  ulonglong uVar7;
-  ulong64 uVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
-  ulonglong uVar10;
-  bool bVar11;
+  void *ptr;
+  ulonglong uVar6;
+  ulong64 _Count;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
+  ulonglong uVar8;
+  bool bVar9;
   undefined1 auStack_68 [32];
   String *local_48;
   undefined8 local_40;
@@ -370,7 +373,7 @@ String * __cdecl RemoveBracesFromGuidString(String *param_1)
   local_40 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   local_48 = (String *)0x0;
-  pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+  pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(guid,0);
   pSVar3 = Platform::String::String((String *)0x0,pwVar2);
   local_48 = (String *)0x0;
   __Platform_WindowsDeleteString(0);
@@ -379,70 +382,70 @@ String * __cdecl RemoveBracesFromGuidString(String *param_1)
   local_38._16_8_ = 0;
   local_38._24_8_ = 7;
   local_38._0_2_ = 0;
-  uVar8 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar8 = uVar8 + 1;
-  } while (pwVar2[uVar8] != L'\0');
+    _Count = _Count + 1;
+  } while (pwVar2[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_38,pwVar2,uVar8);
+            (&local_38,pwVar2,_Count);
   __Platform_WindowsDeleteString();
-  pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+  pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
            CONCAT62(local_38._2_6_,local_38._0_2_);
   if (local_38._16_8_ != 0) {
     pbVar5 = &local_38;
     if (7 < (ulonglong)local_38._24_8_) {
-      pbVar5 = pbVar9;
+      pbVar5 = pbVar7;
     }
     if (*(wchar_t *)pbVar5 == L'{') {
-      bVar11 = local_38._16_8_ != 0;
+      bVar9 = local_38._16_8_ != 0;
       pbVar5 = &local_38;
       if (7 < (ulonglong)local_38._24_8_) {
-        pbVar5 = pbVar9;
+        pbVar5 = pbVar7;
       }
-      local_38._16_8_ = local_38._16_8_ - (ulonglong)bVar11;
-      memmove(pbVar5,(wchar_t *)((longlong)&pbVar5->field_0x0 + (ulonglong)bVar11 * 2),
+      local_38._16_8_ = local_38._16_8_ - (ulonglong)bVar9;
+      memmove(pbVar5,(wchar_t *)((longlong)&pbVar5->field_0x0 + (ulonglong)bVar9 * 2),
               local_38._16_8_ * 2 + 2);
-      pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+      pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
     if (local_38._16_8_ != 0) {
       pbVar5 = &local_38;
       if (7 < (ulonglong)local_38._24_8_) {
-        pbVar5 = pbVar9;
+        pbVar5 = pbVar7;
       }
       if (*(wchar_t *)((longlong)pbVar5 + (local_38._16_8_ - 1) * 2) == L'}') {
-        bVar11 = 7 < (ulonglong)local_38._24_8_;
+        bVar9 = 7 < (ulonglong)local_38._24_8_;
         pbVar5 = &local_38;
-        if (bVar11) {
-          pbVar5 = pbVar9;
+        if (bVar9) {
+          pbVar5 = pbVar7;
         }
         pbVar4 = &local_38;
-        if (bVar11) {
-          pbVar4 = pbVar9;
+        if (bVar9) {
+          pbVar4 = pbVar7;
         }
         pwVar2 = (wchar_t *)((longlong)pbVar4 + (local_38._16_8_ - 1) * 2);
         pbVar4 = &local_38;
-        if (bVar11) {
-          pbVar4 = pbVar9;
+        if (bVar9) {
+          pbVar4 = pbVar7;
         }
-        uVar7 = (longlong)pwVar2 - (longlong)pbVar4 >> 1;
-        if ((ulonglong)local_38._16_8_ < uVar7) {
+        uVar6 = (longlong)pwVar2 - (longlong)pbVar4 >> 1;
+        if ((ulonglong)local_38._16_8_ < uVar6) {
                     /* WARNING: Subroutine does not return */
           std::_String_val<std::_Simple_types<wchar_t>_>::_Xran();
         }
-        uVar10 = (longlong)pbVar5 + (local_38._16_8_ * 2 - (longlong)pwVar2) >> 1;
-        if (local_38._16_8_ - uVar7 < uVar10) {
-          uVar10 = local_38._16_8_ - uVar7;
+        uVar8 = (longlong)pbVar5 + (local_38._16_8_ * 2 - (longlong)pwVar2) >> 1;
+        if (local_38._16_8_ - uVar6 < uVar8) {
+          uVar8 = local_38._16_8_ - uVar6;
         }
         pbVar5 = &local_38;
         if (7 < (ulonglong)local_38._24_8_) {
-          pbVar5 = pbVar9;
+          pbVar5 = pbVar7;
         }
-        local_38._16_8_ = local_38._16_8_ - uVar10;
-        memmove((wchar_t *)((longlong)&pbVar5->field_0x0 + uVar7 * 2),
-                (wchar_t *)((longlong)&pbVar5->field_0x0 + uVar7 * 2) + uVar10,
-                (local_38._16_8_ - uVar7) * 2 + 2);
-        pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        local_38._16_8_ = local_38._16_8_ - uVar8;
+        memmove((wchar_t *)((longlong)&pbVar5->field_0x0 + uVar6 * 2),
+                (wchar_t *)((longlong)&pbVar5->field_0x0 + uVar6 * 2) + uVar8,
+                (local_38._16_8_ - uVar6) * 2 + 2);
+        pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  CONCAT62(local_38._2_6_,local_38._0_2_);
       }
     }
@@ -450,24 +453,24 @@ String * __cdecl RemoveBracesFromGuidString(String *param_1)
   local_48 = (String *)0x0;
   pbVar5 = &local_38;
   if (7 < (ulonglong)local_38._24_8_) {
-    pbVar5 = pbVar9;
+    pbVar5 = pbVar7;
   }
   pSVar3 = Platform::String::String((String *)0x0,(wchar_t *)pbVar5);
   local_48 = (String *)0x0;
   __Platform_WindowsDeleteString(0);
   if (7 < (ulonglong)local_38._24_8_) {
-    uVar7 = local_38._24_8_ * 2 + 2;
+    uVar6 = local_38._24_8_ * 2 + 2;
     pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      uVar7 = local_38._24_8_ * 2 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+    ptr = pvVar1;
+    if (0xfff < uVar6) {
+      uVar6 = local_38._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    operator_delete(pvVar6,uVar7);
+    operator_delete(ptr,uVar6);
   }
   return pSVar3;
 }
@@ -475,61 +478,61 @@ String * __cdecl RemoveBracesFromGuidString(String *param_1)
 
 // 1428DBF00  MPSDIDToPlatformString  (xb3/xb3_utils.cpp:137)
 
-String * __cdecl MPSDIDToPlatformString(_GUID *param_1)
+String * __cdecl MPSDIDToPlatformString(_GUID *mpsdID)
 
 {
+  String *guid;
   String *pSVar1;
-  String *pSVar2;
   Guid local_20;
   
-  local_20.__a = param_1->Data1;
-  local_20.__b = param_1->Data2;
-  local_20.__c = param_1->Data3;
-  local_20.__d = param_1->Data4[0];
-  local_20.__e = param_1->Data4[1];
-  local_20.__f = param_1->Data4[2];
-  local_20.__g = param_1->Data4[3];
-  local_20.__h = param_1->Data4[4];
-  local_20.__i = param_1->Data4[5];
-  local_20.__j = param_1->Data4[6];
-  local_20.__k = param_1->Data4[7];
-  pSVar1 = Platform::Guid::ToString(&local_20);
-  pSVar2 = RemoveBracesFromGuidString(pSVar1);
+  local_20.__a = mpsdID->Data1;
+  local_20.__b = mpsdID->Data2;
+  local_20.__c = mpsdID->Data3;
+  local_20.__d = mpsdID->Data4[0];
+  local_20.__e = mpsdID->Data4[1];
+  local_20.__f = mpsdID->Data4[2];
+  local_20.__g = mpsdID->Data4[3];
+  local_20.__h = mpsdID->Data4[4];
+  local_20.__i = mpsdID->Data4[5];
+  local_20.__j = mpsdID->Data4[6];
+  local_20.__k = mpsdID->Data4[7];
+  guid = Platform::Guid::ToString(&local_20);
+  pSVar1 = RemoveBracesFromGuidString(guid);
   __Platform_WindowsDeleteString(0);
-  __Platform_WindowsDeleteString(pSVar1);
-  return pSVar2;
+  __Platform_WindowsDeleteString(guid);
+  return pSVar1;
 }
 
 
 // 1428DBFF0  MPSDIDToString  (xb3/xb3_utils.cpp:144)
 
-void __cdecl MPSDIDToString(_GUID *param_1,char *param_2)
+void __cdecl MPSDIDToString(_GUID *mpsdId,char *str)
 
 {
+  String *guid;
   String *pSVar1;
-  String *pSVar2;
   wchar_t *_Source;
   Guid local_20;
   
-  local_20.__a = param_1->Data1;
-  local_20.__b = param_1->Data2;
-  local_20.__c = param_1->Data3;
-  local_20.__d = param_1->Data4[0];
-  local_20.__e = param_1->Data4[1];
-  local_20.__f = param_1->Data4[2];
-  local_20.__g = param_1->Data4[3];
-  local_20.__h = param_1->Data4[4];
-  local_20.__i = param_1->Data4[5];
-  local_20.__j = param_1->Data4[6];
-  local_20.__k = param_1->Data4[7];
-  pSVar1 = Platform::Guid::ToString(&local_20);
-  pSVar2 = RemoveBracesFromGuidString(pSVar1);
+  local_20.__a = mpsdId->Data1;
+  local_20.__b = mpsdId->Data2;
+  local_20.__c = mpsdId->Data3;
+  local_20.__d = mpsdId->Data4[0];
+  local_20.__e = mpsdId->Data4[1];
+  local_20.__f = mpsdId->Data4[2];
+  local_20.__g = mpsdId->Data4[3];
+  local_20.__h = mpsdId->Data4[4];
+  local_20.__i = mpsdId->Data4[5];
+  local_20.__j = mpsdId->Data4[6];
+  local_20.__k = mpsdId->Data4[7];
+  guid = Platform::Guid::ToString(&local_20);
+  pSVar1 = RemoveBracesFromGuidString(guid);
   __Platform_WindowsDeleteString(0);
+  __Platform_WindowsDeleteString(guid);
+  __Platform_WindowsDeleteString(0);
+  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar1,0);
+  wcstombs(str,_Source,0x25);
   __Platform_WindowsDeleteString(pSVar1);
-  __Platform_WindowsDeleteString(0);
-  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-  wcstombs(param_2,_Source,0x25);
-  __Platform_WindowsDeleteString(pSVar2);
   return;
 }
 
@@ -541,10 +544,10 @@ MPSDIDToWString(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wc
                 *__return_storage_ptr__,_GUID *param_1)
 
 {
+  String *guid;
   String *pSVar1;
-  String *pSVar2;
-  wchar_t *pwVar3;
-  ulong64 uVar4;
+  wchar_t *_Ptr;
+  ulong64 _Count;
   Guid local_20;
   
   local_20.__a = param_1->Data1;
@@ -558,20 +561,20 @@ MPSDIDToWString(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wc
   local_20.__i = param_1->Data4[5];
   local_20.__j = param_1->Data4[6];
   local_20.__k = param_1->Data4[7];
-  pSVar1 = Platform::Guid::ToString(&local_20);
-  pSVar2 = RemoveBracesFromGuidString(pSVar1);
-  pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
+  guid = Platform::Guid::ToString(&local_20);
+  pSVar1 = RemoveBracesFromGuidString(guid);
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar1,0);
   *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x18 = 7;
   *(undefined2 *)__return_storage_ptr__ = 0;
-  uVar4 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (pwVar3[uVar4] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (__return_storage_ptr__,pwVar3,uVar4);
-  __Platform_WindowsDeleteString(pSVar2);
+            (__return_storage_ptr__,_Ptr,_Count);
   __Platform_WindowsDeleteString(pSVar1);
+  __Platform_WindowsDeleteString(guid);
   return __return_storage_ptr__;
 }
 
@@ -581,7 +584,7 @@ MPSDIDToWString(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wc
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl StringToMPSDID(char *param_1,_GUID *param_2)
+void __cdecl StringToMPSDID(char *str,_GUID *mpsdId)
 
 {
   undefined1 auStack_88 [32];
@@ -589,8 +592,8 @@ void __cdecl StringToMPSDID(char *param_1,_GUID *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
-  mbstowcs(local_68,param_1,0x27);
-  IIDFromString(local_68,(LPIID)param_2);
+  mbstowcs(local_68,str,0x27);
+  IIDFromString(local_68,(LPIID)mpsdId);
   return;
 }
 
@@ -601,13 +604,13 @@ void __cdecl StringToMPSDID(char *param_1,_GUID *param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl EncodeDataToPlatformString(void *param_1,int param_2,String **param_3)
+void __cdecl EncodeDataToPlatformString(void *data,int dataSize,String **string)
 
 {
   longlong lVar1;
-  int iVar2;
-  String *pSVar3;
-  longlong lVar4;
+  int __hrArg;
+  String *pSVar2;
+  longlong lVar3;
   undefined1 auStackY_1098 [32];
   String *local_1068;
   undefined8 local_1060;
@@ -621,37 +624,37 @@ void __cdecl EncodeDataToPlatformString(void *param_1,int param_2,String **param
   uStack_20 = 0x1428dbb8e;
   local_1060 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1098;
-  if (0x400 < param_2) {
+  if (0x400 < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(dataSize <= MAX_DATASIZE)","%s");
   }
-  bdBase64::encode(param_1,param_2,local_1048,0x559);
+  bdBase64::encode(data,dataSize,local_1048,0x559);
   mbstowcs(local_ae8,local_1048,0x559);
-  lVar4 = -1;
+  lVar3 = -1;
   do {
-    lVar1 = lVar4 + 1;
-    lVar4 = lVar4 + 1;
+    lVar1 = lVar3 + 1;
+    lVar3 = lVar3 + 1;
   } while (local_1048[lVar1] != '\0');
   local_38 = 0;
   local_1068 = (String *)0x0;
-  pSVar3 = Platform::String::String((String *)0x0,local_ae8);
-  local_1058 = pSVar3;
-  if (*param_3 != pSVar3) {
-    if (*param_3 != (String *)0x0) {
+  pSVar2 = Platform::String::String((String *)0x0,local_ae8);
+  local_1058 = pSVar2;
+  if (*string != pSVar2) {
+    if (*string != (String *)0x0) {
       __Platform_WindowsDeleteString();
     }
-    *param_3 = (String *)0x0;
-    if (pSVar3 != (String *)0x0) {
-      iVar2 = __Platform_WindowsDuplicateString(pSVar3,&local_1068);
-      if (iVar2 < 0) {
+    *string = (String *)0x0;
+    if (pSVar2 != (String *)0x0) {
+      __hrArg = __Platform_WindowsDuplicateString(pSVar2,&local_1068);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar2);
+        __abi_WinRTraiseException(__hrArg);
       }
-      *param_3 = local_1068;
+      *string = local_1068;
     }
   }
-  __Platform_WindowsDeleteString(pSVar3);
+  __Platform_WindowsDeleteString(pSVar2);
   return;
 }
 
@@ -661,33 +664,33 @@ void __cdecl EncodeDataToPlatformString(void *param_1,int param_2,String **param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl DecodeDataFromPlatformString(String *param_1,void *param_2,int param_3)
+int __cdecl DecodeDataFromPlatformString(String *string,void *data,int expectedSize)
 
 {
   longlong lVar1;
   uint uVar2;
   wchar_t *_Source;
   size_t sVar3;
-  ulong64 uVar4;
+  ulong64 val;
   undefined1 auStackY_5b8 [32];
   char local_588 [1368];
   undefined1 local_30;
   ulonglong local_28;
-  ulong64 uVar5;
+  ulong64 uVar4;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_5b8;
-  if (0x400 < param_3) {
+  if (0x400 < expectedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(expectedSize <= MAX_DATASIZE)","%s");
   }
-  uVar2 = __Platform_WindowsGetStringLen(param_1);
+  uVar2 = __Platform_WindowsGetStringLen(string);
   if (0x558 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(string->Length() < MAX_ENCODED_DATA_SIZE)","%s");
   }
-  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+  _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(string,0);
   sVar3 = wcstombs(local_588,_Source,0x558);
   if (sVar3 < 0x559) {
     local_588[sVar3] = '\0';
@@ -695,27 +698,27 @@ int __cdecl DecodeDataFromPlatformString(String *param_1,void *param_2,int param
   else {
     local_30 = 0;
   }
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    val = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = val;
   } while (local_588[lVar1] != '\0');
-  uVar2 = truncate_cast<int,unsigned___int64>(uVar4);
-  if (((param_3 + 2) / 3) * 4 != uVar2) {
+  uVar2 = truncate_cast<int,unsigned___int64>(val);
+  if (((expectedSize + 2) / 3) * 4 != uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,
                        "((((((expectedSize) + 2) / 3) * 4) + 1) == encodedStringLength + 1)","%s");
   }
-  uVar2 = bdBase64::decode(local_588,uVar2,param_2,param_3);
+  uVar2 = bdBase64::decode(local_588,uVar2,data,expectedSize);
   return uVar2;
 }
 
 
 // 1428DB7C0  CountGlyphsInUTF8String  (xb3/xb3_utils.cpp:206)
 
-int __cdecl CountGlyphsInUTF8String(char *param_1)
+int __cdecl CountGlyphsInUTF8String(char *pString)
 
 {
   byte bVar1;
@@ -723,12 +726,12 @@ int __cdecl CountGlyphsInUTF8String(char *param_1)
   int iVar3;
   byte bVar4;
   
-  bVar1 = *param_1;
+  bVar1 = *pString;
   iVar3 = 0;
   while (iVar2 = iVar3, bVar1 != 0) {
     bVar4 = bVar1 & 0xc0;
-    param_1 = param_1 + 1;
-    bVar1 = *param_1;
+    pString = pString + 1;
+    bVar1 = *pString;
     iVar3 = iVar2 + 1;
     if (bVar4 == 0x80) {
       iVar3 = iVar2;
@@ -743,7 +746,8 @@ int __cdecl CountGlyphsInUTF8String(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ConvertStringGamertagToDisplayableBuffer(String *param_1,char *param_2,ulong64 param_3)
+void __cdecl
+ConvertStringGamertagToDisplayableBuffer(String *string,char *pDestBuffer,ulong64 destBufferMax)
 
 {
   byte bVar1;
@@ -754,15 +758,15 @@ void __cdecl ConvertStringGamertagToDisplayableBuffer(String *param_1,char *para
   undefined8 uVar6;
   bool bVar7;
   uint uVar8;
-  wchar_t *pwVar9;
-  byte *pbVar10;
-  longlong lVar11;
+  wchar_t *name;
+  byte *pbVar9;
+  longlong lVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
   ulonglong uVar13;
-  ulonglong uVar14;
-  byte *pbVar15;
-  int iVar16;
-  ulonglong uVar17;
+  byte *pbVar14;
+  int iVar15;
+  ulonglong uVar16;
   undefined1 auStackY_388 [32];
   uint local_358 [4];
   byte local_348 [256];
@@ -772,111 +776,111 @@ void __cdecl ConvertStringGamertagToDisplayableBuffer(String *param_1,char *para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_388;
-  if (param_2 == (char *)0x0) {
+  if (pDestBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(pDestBuffer)","%s");
   }
   memset(&local_248,0,0x100);
-  memset(param_2,0,param_3);
-  pwVar9 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
-  bVar7 = MakeWideCharNameSafeForAllLanguages((char *)&local_248,pwVar9,(int)param_3);
+  memset(pDestBuffer,0,destBufferMax);
+  name = (wchar_t *)__Platform_WindowsGetStringRawBuffer(string,0);
+  bVar7 = MakeWideCharNameSafeForAllLanguages((char *)&local_248,name,(int)destBufferMax);
   if (!bVar7) {
     return;
   }
-  uVar14 = 0;
+  uVar13 = 0;
   if (local_248 != 0) {
-    pbVar15 = &local_248;
-    uVar13 = uVar14;
+    pbVar14 = &local_248;
+    uVar12 = uVar13;
     do {
-      pbVar15 = pbVar15 + 1;
-      uVar8 = (uint)uVar13 + 1;
+      pbVar14 = pbVar14 + 1;
+      uVar8 = (uint)uVar12 + 1;
       if ((local_248 & 0xc0) == 0x80) {
-        uVar8 = (uint)uVar13;
+        uVar8 = (uint)uVar12;
       }
-      uVar13 = (ulonglong)uVar8;
-      local_248 = *pbVar15;
+      uVar12 = (ulonglong)uVar8;
+      local_248 = *pbVar14;
     } while (local_248 != 0);
     if (0x10 < (int)uVar8) {
       memset(local_348,0,0x100);
-      lVar11 = 2;
-      pbVar15 = local_148;
-      pbVar10 = &local_248;
+      lVar10 = 2;
+      pbVar14 = local_148;
+      pbVar9 = &local_248;
       do {
-        uVar4 = *(undefined8 *)(pbVar10 + 8);
-        uVar5 = *(undefined8 *)(pbVar10 + 0x10);
-        uVar6 = *(undefined8 *)(pbVar10 + 0x18);
-        uVar2 = *(undefined8 *)(pbVar10 + 0x70);
-        uVar3 = *(undefined8 *)(pbVar10 + 0x78);
-        *(undefined8 *)pbVar15 = *(undefined8 *)pbVar10;
-        *(undefined8 *)(pbVar15 + 8) = uVar4;
-        *(undefined8 *)(pbVar15 + 0x10) = uVar5;
-        *(undefined8 *)(pbVar15 + 0x18) = uVar6;
-        uVar4 = *(undefined8 *)(pbVar10 + 0x28);
-        uVar5 = *(undefined8 *)(pbVar10 + 0x30);
-        uVar6 = *(undefined8 *)(pbVar10 + 0x38);
-        *(undefined8 *)(pbVar15 + 0x20) = *(undefined8 *)(pbVar10 + 0x20);
-        *(undefined8 *)(pbVar15 + 0x28) = uVar4;
-        *(undefined8 *)(pbVar15 + 0x30) = uVar5;
-        *(undefined8 *)(pbVar15 + 0x38) = uVar6;
-        uVar4 = *(undefined8 *)(pbVar10 + 0x48);
-        uVar5 = *(undefined8 *)(pbVar10 + 0x50);
-        uVar6 = *(undefined8 *)(pbVar10 + 0x58);
-        *(undefined8 *)(pbVar15 + 0x40) = *(undefined8 *)(pbVar10 + 0x40);
-        *(undefined8 *)(pbVar15 + 0x48) = uVar4;
-        *(undefined8 *)(pbVar15 + 0x50) = uVar5;
-        *(undefined8 *)(pbVar15 + 0x58) = uVar6;
-        uVar4 = *(undefined8 *)(pbVar10 + 0x68);
-        *(undefined8 *)(pbVar15 + 0x60) = *(undefined8 *)(pbVar10 + 0x60);
-        *(undefined8 *)(pbVar15 + 0x68) = uVar4;
-        *(undefined8 *)(pbVar15 + 0x70) = uVar2;
-        *(undefined8 *)(pbVar15 + 0x78) = uVar3;
-        lVar11 = lVar11 + -1;
-        pbVar15 = pbVar15 + 0x80;
-        pbVar10 = pbVar10 + 0x80;
-      } while (lVar11 != 0);
-      pbVar15 = local_148;
-      uVar13 = uVar14;
-      uVar17 = uVar14;
+        uVar4 = *(undefined8 *)(pbVar9 + 8);
+        uVar5 = *(undefined8 *)(pbVar9 + 0x10);
+        uVar6 = *(undefined8 *)(pbVar9 + 0x18);
+        uVar2 = *(undefined8 *)(pbVar9 + 0x70);
+        uVar3 = *(undefined8 *)(pbVar9 + 0x78);
+        *(undefined8 *)pbVar14 = *(undefined8 *)pbVar9;
+        *(undefined8 *)(pbVar14 + 8) = uVar4;
+        *(undefined8 *)(pbVar14 + 0x10) = uVar5;
+        *(undefined8 *)(pbVar14 + 0x18) = uVar6;
+        uVar4 = *(undefined8 *)(pbVar9 + 0x28);
+        uVar5 = *(undefined8 *)(pbVar9 + 0x30);
+        uVar6 = *(undefined8 *)(pbVar9 + 0x38);
+        *(undefined8 *)(pbVar14 + 0x20) = *(undefined8 *)(pbVar9 + 0x20);
+        *(undefined8 *)(pbVar14 + 0x28) = uVar4;
+        *(undefined8 *)(pbVar14 + 0x30) = uVar5;
+        *(undefined8 *)(pbVar14 + 0x38) = uVar6;
+        uVar4 = *(undefined8 *)(pbVar9 + 0x48);
+        uVar5 = *(undefined8 *)(pbVar9 + 0x50);
+        uVar6 = *(undefined8 *)(pbVar9 + 0x58);
+        *(undefined8 *)(pbVar14 + 0x40) = *(undefined8 *)(pbVar9 + 0x40);
+        *(undefined8 *)(pbVar14 + 0x48) = uVar4;
+        *(undefined8 *)(pbVar14 + 0x50) = uVar5;
+        *(undefined8 *)(pbVar14 + 0x58) = uVar6;
+        uVar4 = *(undefined8 *)(pbVar9 + 0x68);
+        *(undefined8 *)(pbVar14 + 0x60) = *(undefined8 *)(pbVar9 + 0x60);
+        *(undefined8 *)(pbVar14 + 0x68) = uVar4;
+        *(undefined8 *)(pbVar14 + 0x70) = uVar2;
+        *(undefined8 *)(pbVar14 + 0x78) = uVar3;
+        lVar10 = lVar10 + -1;
+        pbVar14 = pbVar14 + 0x80;
+        pbVar9 = pbVar9 + 0x80;
+      } while (lVar10 != 0);
+      pbVar14 = local_148;
+      uVar12 = uVar13;
+      uVar16 = uVar13;
       do {
-        iVar16 = (int)uVar17;
-        if (0xf < (int)uVar13) break;
-        uVar8 = GetGlyphFromUTF8(pbVar15,(int *)local_358);
-        if (param_3 - 4 < (ulonglong)(longlong)(int)(local_358[0] + iVar16)) break;
+        iVar15 = (int)uVar16;
+        if (0xf < (int)uVar12) break;
+        uVar8 = GetGlyphFromUTF8(pbVar14,(int *)local_358);
+        if (destBufferMax - 4 < (ulonglong)(longlong)(int)(local_358[0] + iVar15)) break;
         if ((((uVar8 < 0x3c) && ((0x800002400000000U >> ((ulonglong)uVar8 & 0x3f) & 1) != 0)) ||
             (uVar8 == 0x152)) || (uVar8 == 0xd2)) {
-          uVar17 = (ulonglong)(iVar16 + 1);
-          local_348[uVar14] = 0x2e;
-          uVar14 = uVar14 + 1;
+          uVar16 = (ulonglong)(iVar15 + 1);
+          local_348[uVar13] = 0x2e;
+          uVar13 = uVar13 + 1;
         }
         else if (0 < (int)local_358[0]) {
-          uVar12 = (ulonglong)local_358[0];
-          uVar17 = (ulonglong)(iVar16 + local_358[0]);
-          pbVar10 = pbVar15;
+          uVar11 = (ulonglong)local_358[0];
+          uVar16 = (ulonglong)(iVar15 + local_358[0]);
+          pbVar9 = pbVar14;
           do {
-            bVar1 = *pbVar10;
-            pbVar10 = pbVar10 + 1;
-            local_348[uVar14] = bVar1;
-            uVar14 = uVar14 + 1;
-            uVar12 = uVar12 - 1;
-          } while (uVar12 != 0);
+            bVar1 = *pbVar9;
+            pbVar9 = pbVar9 + 1;
+            local_348[uVar13] = bVar1;
+            uVar13 = uVar13 + 1;
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
-        iVar16 = (int)uVar17;
-        pbVar15 = pbVar15 + (int)local_358[0];
-        uVar13 = (ulonglong)((int)uVar13 + 1);
-      } while (*pbVar15 != 0);
-      if (0xff < (ulonglong)(longlong)iVar16) {
+        iVar15 = (int)uVar16;
+        pbVar14 = pbVar14 + (int)local_358[0];
+        uVar12 = (ulonglong)((int)uVar12 + 1);
+      } while (*pbVar14 != 0);
+      if (0xff < (ulonglong)(longlong)iVar15) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      local_348[iVar16] = 0;
-      uVar14 = 0xffffffffffffffff;
+      local_348[iVar15] = 0;
+      uVar13 = 0xffffffffffffffff;
       do {
-        uVar13 = uVar14 + 1;
-        lVar11 = uVar14 + 1;
-        uVar14 = uVar13;
-      } while (local_348[lVar11] != 0);
-      if (param_3 - 4 < uVar13) {
+        uVar12 = uVar13 + 1;
+        lVar10 = uVar13 + 1;
+        uVar13 = uVar12;
+      } while (local_348[lVar10] != 0);
+      if (destBufferMax - 4 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_utils.cpp",0x12e,
                            ASSERT_TYPE_ASSERT,
@@ -884,32 +888,32 @@ void __cdecl ConvertStringGamertagToDisplayableBuffer(String *param_1,char *para
                            "%s");
       }
       I_strcat((char *)local_348,0x100,"...");
-      pbVar15 = local_348;
+      pbVar14 = local_348;
       goto LAB_1428db22e;
     }
   }
-  pbVar15 = &local_248;
+  pbVar14 = &local_248;
 LAB_1428db22e:
-  Core_strcpy(param_2,param_3,(char *)pbVar15);
+  Core_strcpy(pDestBuffer,destBufferMax,(char *)pbVar14);
   return;
 }
 
 
 // 1428DBD90  GetUserFromControllerIndex  (xb3/xb3_utils.cpp:316)
 
-User * __cdecl GetUserFromControllerIndex(int param_1)
+User * __cdecl GetUserFromControllerIndex(int controllerIndex)
 
 {
   bool bVar1;
   User *pUVar2;
   uint local_res10 [6];
   
-  bVar1 = Live_IsUserSignedIn(param_1);
+  bVar1 = Live_IsUserSignedIn(controllerIndex);
   if (bVar1) {
-    pUVar2 = Live_GetCachedXboxUser(param_1);
+    pUVar2 = Live_GetCachedXboxUser(controllerIndex);
     return pUVar2;
   }
-  bVar1 = GPad_GetUserIndexForPort(param_1,(int *)local_res10);
+  bVar1 = GPad_GetUserIndexForPort(controllerIndex,(int *)local_res10);
   if (bVar1) {
     pUVar2 = Users_GetUser(local_res10[0]);
     return pUVar2;
@@ -920,33 +924,33 @@ User * __cdecl GetUserFromControllerIndex(int param_1)
 
 // 1428DBE20  GetUserFromPlatformId  (xb3/xb3_utils.cpp:334)
 
-User * __cdecl GetUserFromPlatformId(ulong64 param_1)
+User * __cdecl GetUserFromPlatformId(ulong64 platformId)
 
 {
   bool bVar1;
-  ulong64 uVar2;
-  User *pUVar3;
-  int iVar4;
+  ulong64 platformId_00;
+  User *pUVar2;
+  int controllerIndex;
   
-  iVar4 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedIn(iVar4);
+    bVar1 = Live_IsUserSignedIn(controllerIndex);
     if (bVar1) {
-      uVar2 = Live_GetPlatformUserId(iVar4);
-      if (uVar2 == param_1) {
-        pUVar3 = Users_GetUserByPlatformId(uVar2);
-        return pUVar3;
+      platformId_00 = Live_GetPlatformUserId(controllerIndex);
+      if (platformId_00 == platformId) {
+        pUVar2 = Users_GetUserByPlatformId(platformId_00);
+        return pUVar2;
       }
     }
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return (User *)0x0;
 }
 
 
 // 1428DA7B0  ArrayToBuffer  (xb3/xb3_utils.cpp:356)
 
-IBuffer * __cdecl ArrayToBuffer(Array<unsigned_char,1> *param_1)
+IBuffer * __cdecl ArrayToBuffer(Array<unsigned_char,1> *array)
 
 {
   IBuffer *pIVar1;
@@ -965,9 +969,9 @@ IBuffer * __cdecl ArrayToBuffer(Array<unsigned_char,1> *param_1)
   pDVar3 = Windows::Storage::Streams::DataWriter::DataWriter((DataWriter *)0x0);
   local_res8 = (IBuffer *)0x0;
   uVar5 = uVar4;
-  if (param_1 != (Array<unsigned_char,1> *)0x0) {
-    uVar4 = (ulonglong)(uint)param_1->_padding_;
-    uVar5 = param_1->_padding_;
+  if (array != (Array<unsigned_char,1> *)0x0) {
+    uVar4 = (ulonglong)(uint)array->_padding_;
+    uVar5 = array->_padding_;
   }
   local_res10 = pDVar3;
   iVar2 = (**(code **)(*(longlong *)pDVar3 + 0x60))(pDVar3,uVar4,uVar5,in_R9,uVar6);
@@ -996,7 +1000,7 @@ IBuffer * __cdecl ArrayToBuffer(Array<unsigned_char,1> *param_1)
 
 // 1428DB6D0  CopyBuffer  (xb3/xb3_utils.cpp:364)
 
-IBuffer * __cdecl CopyBuffer(IBuffer *param_1)
+IBuffer * __cdecl CopyBuffer(IBuffer *buffer)
 
 {
   IBuffer *pIVar1;
@@ -1013,7 +1017,7 @@ IBuffer * __cdecl CopyBuffer(IBuffer *param_1)
   pDVar3 = Windows::Storage::Streams::DataWriter::DataWriter((DataWriter *)0x0);
   local_res8 = (IBuffer *)0x0;
   local_res10 = pDVar3;
-  iVar2 = (**(code **)(*(longlong *)pDVar3 + 0x68))(pDVar3,param_1,in_R8,in_R9,uVar4);
+  iVar2 = (**(code **)(*(longlong *)pDVar3 + 0x68))(pDVar3,buffer,in_R8,in_R9,uVar4);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -1039,29 +1043,29 @@ IBuffer * __cdecl CopyBuffer(IBuffer *param_1)
 
 // 1428DA8C0  BufferToArray  (xb3/xb3_utils.cpp:372)
 
-Array<unsigned_char,1> * __cdecl BufferToArray(IBuffer *param_1)
+Array<unsigned_char,1> * __cdecl BufferToArray(IBuffer *buffer)
 
 {
   longlong *plVar1;
   int iVar2;
-  long lVar3;
-  Array<unsigned_char,1> *pAVar4;
+  long __hrArg;
+  Array<unsigned_char,1> *pAVar3;
+  longlong *plVar4;
   longlong *plVar5;
   longlong *plVar6;
-  longlong *plVar7;
   undefined8 in_R8;
-  longlong *plVar8;
+  longlong *plVar7;
   undefined8 in_R9;
   longlong *local_res8;
   Array<unsigned_char,1> *local_res10;
   undefined8 local_res18;
   Array<unsigned_char,1> *local_res20;
-  undefined8 uVar9;
+  undefined8 uVar8;
   Guid local_38;
   
-  uVar9 = 0xfffffffffffffffe;
-  iVar2 = (**(code **)((longlong)*param_1 + 0x38))
-                    (param_1,&local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  uVar8 = 0xfffffffffffffffe;
+  iVar2 = (**(code **)((longlong)*buffer + 0x38))(buffer,&local_res8,in_R8,in_R9,0xfffffffffffffffe)
+  ;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -1069,15 +1073,15 @@ Array<unsigned_char,1> * __cdecl BufferToArray(IBuffer *param_1)
   if ((uint)local_res8 == 0) {
     return (Array<unsigned_char,1> *)0x0;
   }
-  pAVar4 = Platform::Details::Heap::Allocate(0x58,0x88);
-  local_res10 = pAVar4;
-  iVar2 = (**(code **)((longlong)*param_1 + 0x38))(param_1,&local_res8);
+  pAVar3 = Platform::Details::Heap::Allocate(0x58,0x88);
+  local_res10 = pAVar3;
+  iVar2 = (**(code **)((longlong)*buffer + 0x38))(buffer,&local_res8);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  pAVar4 = Platform::Array<unsigned_char,1>::Array<unsigned_char,1>(pAVar4,(uint)local_res8);
-  plVar7 = (longlong *)0x0;
+  pAVar3 = Platform::Array<unsigned_char,1>::Array<unsigned_char,1>(pAVar3,(uint)local_res8);
+  plVar6 = (longlong *)0x0;
   local_res8 = (longlong *)0x0;
   local_38.__a = 0x11fcbfc8;
   local_38.__b = 0xf93a;
@@ -1091,15 +1095,15 @@ Array<unsigned_char,1> * __cdecl BufferToArray(IBuffer *param_1)
   local_38.__j = '1';
   local_38.__k = '<';
   local_res10 = (Array<unsigned_char,1> *)0x0;
-  local_res20 = pAVar4;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Storage.Streams.DataReader",&local_38,&local_res10);
-  if (lVar3 < 0) {
+  local_res20 = pAVar3;
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Storage.Streams.DataReader",&local_38,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (longlong *)0x0;
-  iVar2 = (**(code **)(local_res10->_padding_ + 0x30))(local_res10,param_1,&local_res8);
+  iVar2 = (**(code **)(local_res10->_padding_ + 0x30))(local_res10,buffer,&local_res8);
   plVar1 = local_res8;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1116,41 +1120,41 @@ Array<unsigned_char,1> * __cdecl BufferToArray(IBuffer *param_1)
     (**(code **)(local_res10->_padding_ + 0x10))();
   }
   local_res18 = 0;
-  if (pAVar4 == (Array<unsigned_char,1> *)0x0) {
-    plVar6 = (longlong *)&DAT_00000030;
-    plVar5 = plVar7;
+  if (pAVar3 == (Array<unsigned_char,1> *)0x0) {
+    plVar5 = (longlong *)&DAT_00000030;
+    plVar4 = plVar6;
   }
   else {
-    plVar6 = &pAVar4->_padding_;
-    plVar5 = &pAVar4->_padding_;
+    plVar5 = &pAVar3->_padding_;
+    plVar4 = &pAVar3->_padding_;
   }
-  plVar8 = plVar7;
-  if (plVar5 != (longlong *)0x0) {
-    plVar7 = (longlong *)(ulonglong)(uint)plVar5[5];
-    plVar8 = (longlong *)*plVar6;
+  plVar7 = plVar6;
+  if (plVar4 != (longlong *)0x0) {
+    plVar6 = (longlong *)(ulonglong)(uint)plVar4[5];
+    plVar7 = (longlong *)*plVar5;
   }
-  iVar2 = (**(code **)(*plVar1 + 0x70))(plVar1,plVar7,plVar8,in_R9,uVar9,plVar1);
+  iVar2 = (**(code **)(*plVar1 + 0x70))(plVar1,plVar6,plVar7,in_R9,uVar8,plVar1);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
   local_res20 = (Array<unsigned_char,1> *)0x0;
   (**(code **)(*plVar1 + 0x10))(plVar1);
-  return pAVar4;
+  return pAVar3;
 }
 
 
 // 1428DBEA0  IsStringEqualCaseInsenstive  (xb3/xb3_utils.cpp:386)
 
-bool __cdecl IsStringEqualCaseInsenstive(String *param_1,String *param_2)
+bool __cdecl IsStringEqualCaseInsenstive(String *val1,String *val2)
 
 {
   int iVar1;
   wchar_t *_Str2;
   wchar_t *_Str1;
   
-  _Str2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_2,0);
-  _Str1 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+  _Str2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(val2,0);
+  _Str1 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(val1,0);
   iVar1 = _wcsicmp(_Str1,_Str2);
   return iVar1 == 0;
 }
@@ -1171,7 +1175,7 @@ void __cdecl std::_String_val<std::_Simple_types<wchar_t>_>::_Xran(void)
 
 WriteOnlyArray<unsigned_char,1> * __thiscall
 Platform::WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
-          (WriteOnlyArray<unsigned_char,1> *this,uint param_1)
+          (WriteOnlyArray<unsigned_char,1> *this,uint __sizeArg)
 
 {
   code *pcVar1;
@@ -1192,17 +1196,17 @@ Platform::WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (uchar *)0x0;
-  if (param_1 != 0) {
-    _Dst = __Platform_CoTaskMemAlloc((ulonglong)param_1);
+  if (__sizeArg != 0) {
+    _Dst = __Platform_CoTaskMemAlloc((ulonglong)__sizeArg);
     if (_Dst == (uchar *)0x0) {
       __abi_WinRTraiseOutOfMemoryException();
       pcVar1 = (code *)swi(3);
       pWVar2 = (WriteOnlyArray<unsigned_char,1> *)(*pcVar1)();
       return pWVar2;
     }
-    memset(_Dst,0,(ulonglong)param_1);
+    memset(_Dst,0,(ulonglong)__sizeArg);
     this->__data = _Dst;
-    this->__size = param_1;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -1211,13 +1215,14 @@ Platform::WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
 // 1428DA1B0  Array<unsigned_char,1>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:2359)
 
 Array<unsigned_char,1> * __thiscall
-Platform::Array<unsigned_char,1>::Array<unsigned_char,1>(Array<unsigned_char,1> *this,uint param_1)
+Platform::Array<unsigned_char,1>::Array<unsigned_char,1>
+          (Array<unsigned_char,1> *this,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<unsigned_char,1>::WriteOnlyArray<unsigned_char,1>
-            ((WriteOnlyArray<unsigned_char,1> *)&this->_padding_,param_1);
+            ((WriteOnlyArray<unsigned_char,1> *)&this->_padding_,__sizeArg);
   this->_padding_ = (longlong)vftable_for_Platform__Objects_Platform__IBoxArray<unsigned_char>_;
   this->_padding_ = (longlong)vftable_for_Platform__IValueType_;
   this->_padding_ = (longlong)vftable;
@@ -1248,9 +1253,9 @@ DataWriter * __thiscall Windows::Storage::Streams::DataWriter::DataWriter(DataWr
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  DataWriter *pDVar4;
+  long __hrArg;
+  int iVar2;
+  DataWriter *pDVar3;
   longlong *local_res10;
   longlong *local_res18;
   DataWriter *local_res20;
@@ -1268,16 +1273,16 @@ DataWriter * __thiscall Windows::Storage::Streams::DataWriter::DataWriter(DataWr
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Storage.Streams.DataWriter",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Storage.Streams.DataWriter",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -1285,31 +1290,31 @@ DataWriter * __thiscall Windows::Storage::Streams::DataWriter::DataWriter(DataWr
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (DataWriter *)0x0;
-    pDVar4 = (DataWriter *)0x0;
+    pDVar3 = (DataWriter *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVDataWriter_Streams_Storage_Windows__,&local_res20),
-       iVar3 == 0)) {
-      pDVar4 = local_res20;
+       iVar2 == 0)) {
+      pDVar3 = local_res20;
     }
-    if (pDVar4 != (DataWriter *)0x0) {
-      (**(code **)(*(longlong *)pDVar4 + 8))(pDVar4);
-      (**(code **)(*(longlong *)pDVar4 + 0x10))(pDVar4);
+    if (pDVar3 != (DataWriter *)0x0) {
+      (**(code **)(*(longlong *)pDVar3 + 8))(pDVar3);
+      (**(code **)(*(longlong *)pDVar3 + 0x10))(pDVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pDVar4 != (DataWriter *)0x0) {
-      (**(code **)(*(longlong *)pDVar4 + 8))(pDVar4);
-      (**(code **)(*(longlong *)pDVar4 + 0x10))(pDVar4);
+    if (pDVar3 != (DataWriter *)0x0) {
+      (**(code **)(*(longlong *)pDVar3 + 8))(pDVar3);
+      (**(code **)(*(longlong *)pDVar3 + 0x10))(pDVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pDVar4;
+    return pDVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -1317,12 +1322,12 @@ DataWriter * __thiscall Windows::Storage::Streams::DataWriter::DataWriter(DataWr
 
 MultiplayerSessionReference * __thiscall
 Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionReference::MultiplayerSessionReference
-          (MultiplayerSessionReference *this,String *param_1,String *param_2,String *param_3)
+          (MultiplayerSessionReference *this,String *__param0,String *__param1,String *__param2)
 
 {
   MultiplayerSessionReference *pMVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   MultiplayerSessionReference *local_38;
   longlong *local_30;
   undefined8 local_28;
@@ -1341,17 +1346,17 @@ Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionReference::Multiplayer
   local_20.__j = '\x02';
   local_20.__k = '\x03';
   local_30 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Microsoft.Xbox.Services.Multiplayer.MultiplayerSessionReference",&local_20,
-                     &local_30);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Microsoft.Xbox.Services.Multiplayer.MultiplayerSessionReference",&local_20,
+                       &local_30);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_38 = (MultiplayerSessionReference *)0x0;
-  iVar3 = (**(code **)(*local_30 + 0x30))(local_30,param_1,param_2,param_3,&local_38);
+  __hrArg_00 = (**(code **)(*local_30 + 0x30))(local_30,__param0,__param1,__param2,&local_38);
   pMVar1 = local_38;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_38 != (MultiplayerSessionReference *)0x0) {
       (**(code **)(*(longlong *)local_38 + 8))();
     }
@@ -1365,7 +1370,7 @@ Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionReference::Multiplayer
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1373,12 +1378,12 @@ Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionReference::Multiplayer
 
 MultiplayerSessionReference * __thiscall
 Windows::Xbox::Multiplayer::MultiplayerSessionReference::MultiplayerSessionReference
-          (MultiplayerSessionReference *this,String *param_1,String *param_2,String *param_3)
+          (MultiplayerSessionReference *this,String *__param0,String *__param1,String *__param2)
 
 {
   MultiplayerSessionReference *pMVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   MultiplayerSessionReference *local_38;
   longlong *local_30;
   undefined8 local_28;
@@ -1397,16 +1402,16 @@ Windows::Xbox::Multiplayer::MultiplayerSessionReference::MultiplayerSessionRefer
   local_20.__j = 'T';
   local_20.__k = '\"';
   local_30 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Multiplayer.MultiplayerSessionReference",&local_20,&local_30);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Multiplayer.MultiplayerSessionReference",&local_20,&local_30);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_38 = (MultiplayerSessionReference *)0x0;
-  iVar3 = (**(code **)(*local_30 + 0x30))(local_30,param_1,param_2,param_3,&local_38);
+  __hrArg_00 = (**(code **)(*local_30 + 0x30))(local_30,__param0,__param1,__param2,&local_38);
   pMVar1 = local_38;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_38 != (MultiplayerSessionReference *)0x0) {
       (**(code **)(*(longlong *)local_38 + 8))();
     }
@@ -1420,7 +1425,7 @@ Windows::Xbox::Multiplayer::MultiplayerSessionReference::MultiplayerSessionRefer
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1431,16 +1436,16 @@ Windows::Xbox::Multiplayer::MultiplayerSessionReference::MultiplayerSessionRefer
 
 MultiplayerSessionReference * __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionReferenceFactory::CreateInstance
-          (__IMultiplayerSessionReferenceFactory *this,String *param_1,String *param_2,
-          String *param_3)
+          (__IMultiplayerSessionReferenceFactory *this,String *__param0,String *__param1,
+          String *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (MultiplayerSessionReference *)0x0;
 }
@@ -1453,16 +1458,16 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionReferenceFactory::C
 
 MultiplayerSessionReference * __thiscall
 Windows::Xbox::Multiplayer::IMultiplayerSessionReferenceFactory::CreateMultiplayerSessionReference
-          (IMultiplayerSessionReferenceFactory *this,String *param_1,String *param_2,String *param_3
-          )
+          (IMultiplayerSessionReferenceFactory *this,String *__param0,String *__param1,
+          String *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (MultiplayerSessionReference *)0x0;
 }
@@ -1474,15 +1479,15 @@ IBuffer * __thiscall Windows::Storage::Streams::IDataWriter::DetachBuffer(IDataW
 
 {
   IBuffer *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IBuffer *local_res8 [4];
   
   local_res8[0] = (IBuffer *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0xf8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0xf8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IBuffer *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -1492,25 +1497,27 @@ IBuffer * __thiscall Windows::Storage::Streams::IDataWriter::DetachBuffer(IDataW
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428DBD10  FromBuffer  (line unknown)
 
 DataReader * __thiscall
-Windows::Storage::Streams::IDataReaderStatics::FromBuffer(IDataReaderStatics *this,IBuffer *param_1)
+Windows::Storage::Streams::IDataReaderStatics::FromBuffer
+          (IDataReaderStatics *this,IBuffer *__param0)
 
 {
   DataReader *pDVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   DataReader *local_res8 [4];
   
   local_res8[0] = (DataReader *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pDVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (DataReader *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1520,7 +1527,7 @@ Windows::Storage::Streams::IDataReaderStatics::FromBuffer(IDataReaderStatics *th
     return pDVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1528,44 +1535,44 @@ Windows::Storage::Streams::IDataReaderStatics::FromBuffer(IDataReaderStatics *th
 
 void __thiscall
 Windows::Storage::Streams::IDataReader::ReadBytes
-          (IDataReader *this,WriteOnlyArray<unsigned_char,1> *param_1)
+          (IDataReader *this,WriteOnlyArray<unsigned_char,1> *__param0)
 
 {
   uint uVar1;
-  int iVar2;
-  uchar *puVar3;
+  int __hrArg;
+  uchar *puVar2;
   
-  if (param_1 == (WriteOnlyArray<unsigned_char,1> *)0x0) {
+  if (__param0 == (WriteOnlyArray<unsigned_char,1> *)0x0) {
     uVar1 = 0;
-    puVar3 = (uchar *)0x0;
+    puVar2 = (uchar *)0x0;
   }
   else {
-    puVar3 = param_1->__data;
-    uVar1 = param_1->__size;
+    puVar2 = __param0->__data;
+    uVar1 = __param0->__size;
   }
-  iVar2 = (**(code **)((longlong)*this + 0x70))(this,uVar1,puVar3);
-  if (-1 < iVar2) {
+  __hrArg = (**(code **)((longlong)*this + 0x70))(this,uVar1,puVar2);
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1428DC5F0  WriteBuffer  (line unknown)
 
 void __thiscall
-Windows::Storage::Streams::IDataWriter::WriteBuffer(IDataWriter *this,IBuffer *param_1)
+Windows::Storage::Streams::IDataWriter::WriteBuffer(IDataWriter *this,IBuffer *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1573,27 +1580,27 @@ Windows::Storage::Streams::IDataWriter::WriteBuffer(IDataWriter *this,IBuffer *p
 
 void __thiscall
 Windows::Storage::Streams::IDataWriter::WriteBytes
-          (IDataWriter *this,Array<unsigned_char,1> *param_1)
+          (IDataWriter *this,Array<unsigned_char,1> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
   
-  if (param_1 == (Array<unsigned_char,1> *)0x0) {
-    uVar2 = 0;
-    uVar3 = uVar2;
+  if (__param0 == (Array<unsigned_char,1> *)0x0) {
+    uVar1 = 0;
+    uVar2 = uVar1;
   }
   else {
-    uVar3 = param_1->_padding_;
-    uVar2 = (ulonglong)(uint)param_1->_padding_;
+    uVar2 = __param0->_padding_;
+    uVar1 = (ulonglong)(uint)__param0->_padding_;
   }
-  iVar1 = (**(code **)((longlong)*this + 0x60))(this,uVar2,uVar3);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x60))(this,uVar1,uVar2);
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

@@ -2,14 +2,14 @@
 
 // 1438729E0  start_pass_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:70)
 
-void __cdecl start_pass_upsample(jpeg_decompress_struct *param_1)
+void __cdecl start_pass_upsample(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_upsampler *pjVar1;
   
-  pjVar1 = param_1->upsample;
-  *(int *)&pjVar1[7].need_context_rows = param_1->max_v_samp_factor;
-  *(uint *)&pjVar1[7].field_0x14 = param_1->output_height;
+  pjVar1 = cinfo->upsample;
+  *(int *)&pjVar1[7].need_context_rows = cinfo->max_v_samp_factor;
+  *(uint *)&pjVar1[7].field_0x14 = cinfo->output_height;
   return;
 }
 
@@ -17,8 +17,8 @@ void __cdecl start_pass_upsample(jpeg_decompress_struct *param_1)
 // 143872840  sep_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:94)
 
 void __cdecl
-sep_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-            uchar **param_5,uint *param_6,uint param_7)
+sep_upsample(jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+            uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
   jpeg_upsampler *pjVar1;
@@ -30,43 +30,43 @@ sep_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint
   jpeg_component_info *pjVar7;
   jpeg_upsampler *pjVar8;
   
-  pjVar1 = param_1->upsample;
+  pjVar1 = cinfo->upsample;
   uVar6 = *(uint *)&pjVar1[7].need_context_rows;
-  if (param_1->max_v_samp_factor <= (int)uVar6) {
+  if (cinfo->max_v_samp_factor <= (int)uVar6) {
     iVar5 = 0;
-    pjVar7 = param_1->comp_info;
-    if (0 < param_1->num_components) {
+    pjVar7 = cinfo->comp_info;
+    if (0 < cinfo->num_components) {
       pjVar8 = pjVar1 + 8;
-      pppuVar4 = param_2;
+      pppuVar4 = input_buf;
       do {
-        (**(code **)((longlong)pppuVar4 + (longlong)pjVar1 + (0x68 - (longlong)param_2)))
-                  (param_1,pjVar7,*pppuVar4 + *param_3 * *(int *)&pjVar8->start_pass,
+        (**(code **)((longlong)pppuVar4 + (longlong)pjVar1 + (0x68 - (longlong)input_buf)))
+                  (cinfo,pjVar7,*pppuVar4 + *in_row_group_ctr * *(int *)&pjVar8->start_pass,
                    &pjVar1[1].start_pass + iVar5);
         iVar5 = iVar5 + 1;
         pjVar8 = (jpeg_upsampler *)((longlong)&pjVar8->start_pass + 4);
         pjVar7 = pjVar7 + 1;
         pppuVar4 = pppuVar4 + 1;
-      } while (iVar5 < param_1->num_components);
+      } while (iVar5 < cinfo->num_components);
     }
     uVar6 = 0;
     *(undefined4 *)&pjVar1[7].need_context_rows = 0;
   }
-  uVar3 = param_1->max_v_samp_factor - uVar6;
+  uVar3 = cinfo->max_v_samp_factor - uVar6;
   uVar2 = *(uint *)&pjVar1[7].field_0x14;
   if (uVar3 <= *(uint *)&pjVar1[7].field_0x14) {
     uVar2 = uVar3;
   }
-  uVar3 = param_7 - *param_6;
+  uVar3 = out_rows_avail - *out_row_ctr;
   if (uVar2 <= uVar3) {
     uVar3 = uVar2;
   }
-  (*param_1->cconvert->color_convert)
-            (param_1,(uchar ***)(pjVar1 + 1),uVar6,param_5 + *param_6,uVar3);
-  *param_6 = *param_6 + uVar3;
+  (*cinfo->cconvert->color_convert)
+            (cinfo,(uchar ***)(pjVar1 + 1),uVar6,output_buf + *out_row_ctr,uVar3);
+  *out_row_ctr = *out_row_ctr + uVar3;
   *(uint *)&pjVar1[7].need_context_rows = *(int *)&pjVar1[7].need_context_rows + uVar3;
   *(uint *)&pjVar1[7].field_0x14 = *(int *)&pjVar1[7].field_0x14 - uVar3;
-  if (param_1->max_v_samp_factor <= *(int *)&pjVar1[7].need_context_rows) {
-    *param_3 = *param_3 + 1;
+  if (cinfo->max_v_samp_factor <= *(int *)&pjVar1[7].need_context_rows) {
+    *in_row_group_ctr = *in_row_group_ctr + 1;
   }
   return;
 }
@@ -75,11 +75,11 @@ sep_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint
 // 143871FB0  fullsize_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:159)
 
 void __cdecl
-fullsize_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-                 uchar ***param_4)
+fullsize_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+                 uchar ***output_data_ptr)
 
 {
-  *param_4 = param_3;
+  *output_data_ptr = input_data;
   return;
 }
 
@@ -87,11 +87,11 @@ fullsize_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,u
 // 143872830  noop_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:172)
 
 void __cdecl
-noop_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-             uchar ***param_4)
+noop_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+             uchar ***output_data_ptr)
 
 {
-  *param_4 = (uchar **)0x0;
+  *output_data_ptr = (uchar **)0x0;
   return;
 }
 
@@ -99,60 +99,61 @@ noop_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar
 // 143872420  int_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:191)
 
 void __cdecl
-int_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-            uchar ***param_4)
+int_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+            uchar ***output_data_ptr)
 
 {
   byte bVar1;
   byte bVar2;
   uchar uVar3;
-  uchar **ppuVar4;
-  ulonglong uVar5;
+  uchar **input_array;
+  ulonglong uVar4;
+  uchar *puVar5;
+  int source_row;
   uchar *puVar6;
-  int iVar7;
+  longlong lVar7;
   uchar *puVar8;
-  longlong lVar9;
-  uchar *puVar10;
-  uchar *puVar11;
-  ulonglong uVar12;
-  uchar **ppuVar13;
+  uchar *puVar9;
+  ulonglong uVar10;
+  uchar **ppuVar11;
   
-  iVar7 = 0;
-  ppuVar4 = *param_4;
-  bVar1 = (&param_1->upsample[9].need_context_rows)[param_2->component_index];
-  bVar2 = *(byte *)((longlong)&param_1->upsample[10].start_pass +
-                   (longlong)param_2->component_index + 2);
-  if (0 < param_1->max_v_samp_factor) {
-    uVar12 = (ulonglong)(int)(uint)bVar2;
-    lVar9 = uVar12 * 8;
-    ppuVar13 = ppuVar4;
+  source_row = 0;
+  input_array = *output_data_ptr;
+  bVar1 = (&cinfo->upsample[9].need_context_rows)[compptr->component_index];
+  bVar2 = *(byte *)((longlong)&cinfo->upsample[10].start_pass +
+                   (longlong)compptr->component_index + 2);
+  if (0 < cinfo->max_v_samp_factor) {
+    uVar10 = (ulonglong)(int)(uint)bVar2;
+    lVar7 = uVar10 * 8;
+    ppuVar11 = input_array;
     do {
-      puVar6 = *ppuVar13;
-      puVar10 = *param_3;
-      puVar11 = puVar6 + param_1->output_width;
-      if (puVar6 < puVar11) {
+      puVar5 = *ppuVar11;
+      puVar8 = *input_data;
+      puVar9 = puVar5 + cinfo->output_width;
+      if (puVar5 < puVar9) {
         do {
-          uVar3 = *puVar10;
-          puVar10 = puVar10 + 1;
+          uVar3 = *puVar8;
+          puVar8 = puVar8 + 1;
           if (bVar1 != 0) {
-            puVar8 = puVar6;
-            for (uVar5 = (ulonglong)bVar1; uVar5 != 0; uVar5 = uVar5 - 1) {
-              *puVar8 = uVar3;
-              puVar8 = puVar8 + 1;
+            puVar6 = puVar5;
+            for (uVar4 = (ulonglong)bVar1; uVar4 != 0; uVar4 = uVar4 - 1) {
+              *puVar6 = uVar3;
+              puVar6 = puVar6 + 1;
             }
-            puVar6 = puVar6 + bVar1;
+            puVar5 = puVar5 + bVar1;
           }
-        } while (puVar6 < puVar11);
-        lVar9 = uVar12 * 8;
+        } while (puVar5 < puVar9);
+        lVar7 = uVar10 * 8;
       }
-      if (1 < uVar12) {
-        jcopy_sample_rows(ppuVar4,iVar7,ppuVar4,iVar7 + 1,bVar2 - 1,param_1->output_width);
-        uVar12 = (ulonglong)bVar2;
+      if (1 < uVar10) {
+        jcopy_sample_rows(input_array,source_row,input_array,source_row + 1,bVar2 - 1,
+                          cinfo->output_width);
+        uVar10 = (ulonglong)bVar2;
       }
-      param_3 = param_3 + 1;
-      iVar7 = iVar7 + (uint)bVar2;
-      ppuVar13 = (uchar **)((longlong)ppuVar13 + lVar9);
-    } while (iVar7 < param_1->max_v_samp_factor);
+      input_data = input_data + 1;
+      source_row = source_row + (uint)bVar2;
+      ppuVar11 = (uchar **)((longlong)ppuVar11 + lVar7);
+    } while (source_row < cinfo->max_v_samp_factor);
   }
   return;
 }
@@ -161,8 +162,8 @@ int_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar 
 // 1438720E0  h2v1_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:235)
 
 void __cdecl
-h2v1_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-             uchar ***param_4)
+h2v1_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+             uchar ***output_data_ptr)
 
 {
   uchar uVar1;
@@ -173,14 +174,14 @@ h2v1_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar
   int iVar6;
   uchar **ppuVar7;
   
-  ppuVar7 = *param_4;
+  ppuVar7 = *output_data_ptr;
   iVar6 = 0;
-  if (0 < param_1->max_v_samp_factor) {
-    lVar4 = (longlong)param_3 - (longlong)ppuVar7;
+  if (0 < cinfo->max_v_samp_factor) {
+    lVar4 = (longlong)input_data - (longlong)ppuVar7;
     do {
       puVar3 = *ppuVar7;
       puVar2 = *(uchar **)(lVar4 + (longlong)ppuVar7);
-      puVar5 = puVar3 + param_1->output_width;
+      puVar5 = puVar3 + cinfo->output_width;
       for (; puVar3 < puVar5; puVar3 = puVar3 + 2) {
         uVar1 = *puVar2;
         puVar2 = puVar2 + 1;
@@ -189,7 +190,7 @@ h2v1_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar
       }
       iVar6 = iVar6 + 1;
       ppuVar7 = ppuVar7 + 1;
-    } while (iVar6 < param_1->max_v_samp_factor);
+    } while (iVar6 < cinfo->max_v_samp_factor);
   }
   return;
 }
@@ -198,43 +199,43 @@ h2v1_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar
 // 143872340  h2v2_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:263)
 
 void __cdecl
-h2v2_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-             uchar ***param_4)
+h2v2_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+             uchar ***output_data_ptr)
 
 {
   uchar *puVar1;
   uchar uVar2;
-  uchar **ppuVar3;
+  uchar **input_array;
+  uchar *puVar3;
+  uint num_cols;
   uchar *puVar4;
-  uint uVar5;
-  uchar *puVar6;
-  int iVar7;
-  uchar **ppuVar8;
+  int source_row;
+  uchar **ppuVar5;
   
-  ppuVar3 = *param_4;
-  iVar7 = 0;
-  ppuVar8 = ppuVar3;
-  if (0 < param_1->max_v_samp_factor) {
+  input_array = *output_data_ptr;
+  source_row = 0;
+  ppuVar5 = input_array;
+  if (0 < cinfo->max_v_samp_factor) {
     do {
-      puVar4 = *ppuVar8;
-      uVar5 = param_1->output_width;
-      puVar6 = *param_3;
-      puVar1 = puVar4 + uVar5;
-      if (puVar4 < puVar1) {
+      puVar3 = *ppuVar5;
+      num_cols = cinfo->output_width;
+      puVar4 = *input_data;
+      puVar1 = puVar3 + num_cols;
+      if (puVar3 < puVar1) {
         do {
-          uVar2 = *puVar6;
-          puVar6 = puVar6 + 1;
-          *puVar4 = uVar2;
-          puVar4[1] = uVar2;
-          puVar4 = puVar4 + 2;
-        } while (puVar4 < puVar1);
-        uVar5 = param_1->output_width;
+          uVar2 = *puVar4;
+          puVar4 = puVar4 + 1;
+          *puVar3 = uVar2;
+          puVar3[1] = uVar2;
+          puVar3 = puVar3 + 2;
+        } while (puVar3 < puVar1);
+        num_cols = cinfo->output_width;
       }
-      jcopy_sample_rows(ppuVar3,iVar7,ppuVar3,iVar7 + 1,1,uVar5);
-      param_3 = param_3 + 1;
-      iVar7 = iVar7 + 2;
-      ppuVar8 = ppuVar8 + 2;
-    } while (iVar7 < param_1->max_v_samp_factor);
+      jcopy_sample_rows(input_array,source_row,input_array,source_row + 1,1,num_cols);
+      input_data = input_data + 1;
+      source_row = source_row + 2;
+      ppuVar5 = ppuVar5 + 2;
+    } while (source_row < cinfo->max_v_samp_factor);
   }
   return;
 }
@@ -243,8 +244,8 @@ h2v2_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar
 // 143871FC0  h2v1_fancy_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:306)
 
 void __cdecl
-h2v1_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-                   uchar ***param_4)
+h2v1_fancy_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+                   uchar ***output_data_ptr)
 
 {
   byte bVar1;
@@ -257,10 +258,10 @@ h2v1_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
   byte *pbVar8;
   uchar **ppuVar9;
   
-  ppuVar9 = *param_4;
+  ppuVar9 = *output_data_ptr;
   iVar4 = 0;
-  if (0 < param_1->max_v_samp_factor) {
-    lVar5 = (longlong)param_3 - (longlong)ppuVar9;
+  if (0 < cinfo->max_v_samp_factor) {
+    lVar5 = (longlong)input_data - (longlong)ppuVar9;
     do {
       pbVar8 = *(byte **)(lVar5 + (longlong)ppuVar9);
       pbVar2 = *ppuVar9;
@@ -268,7 +269,7 @@ h2v1_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
       pbVar8 = pbVar8 + 1;
       *pbVar2 = bVar1;
       pbVar2[1] = (byte)((uint)bVar1 + (uint)bVar1 * 2 + 2 + (uint)*pbVar8 >> 2);
-      for (iVar7 = param_2->downsampled_width - 2; pbVar3 = pbVar2 + 2, iVar7 != 0;
+      for (iVar7 = compptr->downsampled_width - 2; pbVar3 = pbVar2 + 2, iVar7 != 0;
           iVar7 = iVar7 + -1) {
         iVar6 = (uint)*pbVar8 + (uint)*pbVar8 * 2;
         *pbVar3 = (byte)(pbVar8[-1] + 1 + iVar6 >> 2);
@@ -281,7 +282,7 @@ h2v1_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
       ppuVar9 = ppuVar9 + 1;
       *pbVar3 = (byte)((uint)bVar1 + (uint)bVar1 * 2 + 1 + (uint)pbVar8[-1] >> 2);
       pbVar2[3] = bVar1;
-    } while (iVar4 < param_1->max_v_samp_factor);
+    } while (iVar4 < cinfo->max_v_samp_factor);
   }
   return;
 }
@@ -290,8 +291,8 @@ h2v1_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
 // 143872170  h2v2_fancy_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:347)
 
 void __cdecl
-h2v2_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-                   uchar ***param_4)
+h2v2_fancy_upsample(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,uchar **input_data,
+                   uchar ***output_data_ptr)
 
 {
   byte bVar1;
@@ -310,20 +311,20 @@ h2v2_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
   longlong lVar14;
   int iVar15;
   
-  ppuVar2 = *param_4;
+  ppuVar2 = *output_data_ptr;
   iVar15 = 0;
-  if (0 < param_1->max_v_samp_factor) {
+  if (0 < cinfo->max_v_samp_factor) {
     lVar14 = 0;
     lVar7 = 0;
     do {
       iVar8 = 0;
       do {
-        pbVar3 = param_3[lVar7];
+        pbVar3 = input_data[lVar7];
         if (iVar8 == 0) {
-          pbVar12 = param_3[lVar7 + -1];
+          pbVar12 = input_data[lVar7 + -1];
         }
         else {
-          pbVar12 = param_3[lVar7 + 1];
+          pbVar12 = input_data[lVar7 + 1];
         }
         iVar15 = iVar15 + 1;
         puVar4 = ppuVar2[lVar14];
@@ -334,7 +335,7 @@ h2v2_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
         *puVar4 = (uchar)(iVar6 * 4 + 8U >> 4);
         puVar4[1] = (uchar)((uint)(iVar6 * 3 + 7 + iVar10) >> 4);
         pbVar3 = pbVar12 + 2;
-        for (iVar9 = param_2->downsampled_width - 2; puVar5 = puVar4 + 2, iVar9 != 0;
+        for (iVar9 = compptr->downsampled_width - 2; puVar5 = puVar4 + 2, iVar9 != 0;
             iVar9 = iVar9 + -1) {
           bVar1 = *pbVar13;
           pbVar13 = pbVar13 + 1;
@@ -351,7 +352,7 @@ h2v2_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
         puVar4[3] = (uchar)(iVar10 * 4 + 7U >> 4);
       } while (iVar8 < 2);
       lVar7 = lVar7 + 1;
-    } while (iVar15 < param_1->max_v_samp_factor);
+    } while (iVar15 < cinfo->max_v_samp_factor);
   }
   return;
 }
@@ -359,7 +360,7 @@ h2v2_fancy_upsample(jpeg_decompress_struct *param_1,jpeg_component_info *param_2
 
 // 143872560  jinit_upsampler  (<external>/workspace/iw8/code_source/libs/libjpeg/jdsample.c:400)
 
-void __cdecl jinit_upsampler(jpeg_decompress_struct *param_1)
+void __cdecl jinit_upsampler(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
@@ -379,32 +380,32 @@ void __cdecl jinit_upsampler(jpeg_decompress_struct *param_1)
   int iVar14;
   longlong lVar15;
   
-  pjVar7 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
-  param_1->upsample = pjVar7;
+  pjVar7 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
+  cinfo->upsample = pjVar7;
   pjVar7->start_pass = start_pass_upsample;
   pjVar7->upsample = sep_upsample;
   pjVar7->need_context_rows = '\0';
-  if (param_1->CCIR601_sampling != '\0') {
-    param_1->err->msg_code = 0x19;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->CCIR601_sampling != '\0') {
+    cinfo->err->msg_code = 0x19;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if ((param_1->do_fancy_upsampling == '\0') || (param_1->min_DCT_scaled_size < 2)) {
+  if ((cinfo->do_fancy_upsampling == '\0') || (cinfo->min_DCT_scaled_size < 2)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   iVar14 = 0;
-  if (0 < param_1->num_components) {
+  if (0 < cinfo->num_components) {
     pjVar13 = pjVar7 + 8;
     pp_Var11 = &pjVar7[4].upsample;
     lVar15 = 0;
-    piVar10 = &param_1->comp_info->h_samp_factor;
+    piVar10 = &cinfo->comp_info->h_samp_factor;
     do {
-      iVar12 = (piVar10[7] * *piVar10) / param_1->min_DCT_scaled_size;
-      iVar5 = (piVar10[1] * piVar10[7]) / param_1->min_DCT_scaled_size;
-      iVar1 = param_1->max_h_samp_factor;
-      iVar2 = param_1->max_v_samp_factor;
+      iVar12 = (piVar10[7] * *piVar10) / cinfo->min_DCT_scaled_size;
+      iVar5 = (piVar10[1] * piVar10[7]) / cinfo->min_DCT_scaled_size;
+      iVar1 = cinfo->max_h_samp_factor;
+      iVar2 = cinfo->max_v_samp_factor;
       *(int *)&pjVar13->start_pass = iVar5;
       if (*(uchar *)(piVar10 + 10) == '\0') {
         *pp_Var11 = noop_upsample;
@@ -439,14 +440,14 @@ LAB_1438726cf:
             *(char *)((longlong)&pjVar7[10].start_pass + lVar15 + 2) = (char)(iVar2 / iVar5);
           }
           else {
-            param_1->err->msg_code = 0x26;
-            (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+            cinfo->err->msg_code = 0x26;
+            (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
           }
         }
-        pjVar3 = param_1->mem;
-        uVar6 = jround_up(param_1->output_width,param_1->max_h_samp_factor);
+        pjVar3 = cinfo->mem;
+        uVar6 = jround_up(cinfo->output_width,cinfo->max_h_samp_factor);
         ppuVar9 = (*pjVar3->alloc_sarray)
-                            ((jpeg_common_struct *)param_1,1,uVar6,param_1->max_v_samp_factor);
+                            ((jpeg_common_struct *)cinfo,1,uVar6,cinfo->max_v_samp_factor);
         pp_Var11[-10] =
              (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
               *)ppuVar9;
@@ -456,7 +457,7 @@ LAB_1438726cf:
       lVar15 = lVar15 + 1;
       pp_Var11 = pp_Var11 + 1;
       piVar10 = piVar10 + 0x18;
-    } while (iVar14 < param_1->num_components);
+    } while (iVar14 < cinfo->num_components);
   }
   return;
 }

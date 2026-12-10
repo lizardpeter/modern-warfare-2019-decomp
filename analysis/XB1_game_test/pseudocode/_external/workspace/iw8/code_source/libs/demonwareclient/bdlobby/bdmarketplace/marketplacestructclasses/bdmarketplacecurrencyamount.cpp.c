@@ -28,7 +28,7 @@ bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount(bdMarketplaceCurrencyAm
 
 bdMarketplaceCurrencyAmount * __thiscall
 bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount
-          (bdMarketplaceCurrencyAmount *this,uchar param_1,long64 param_2,ushort param_3)
+          (bdMarketplaceCurrencyAmount *this,uchar currencyId,long64 amount,ushort collisionField)
 
 {
   int in_stack_00000028;
@@ -42,9 +42,9 @@ bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_currencyId = param_1;
-  this->m_amount = param_2;
-  this->m_collisionField = param_3;
+  this->m_currencyId = currencyId;
+  this->m_amount = amount;
+  this->m_collisionField = collisionField;
   return this;
 }
 
@@ -53,16 +53,16 @@ bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount
 
 bool __thiscall
 bdMarketplaceCurrencyAmount::serialize
-          (bdMarketplaceCurrencyAmount *this,bdStructBufferSerializer *param_1)
+          (bdMarketplaceCurrencyAmount *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUByte8(param_1,1,this->m_currencyId);
+  bVar1 = bdStructBufferSerializer::writeUByte8(serializer,1,this->m_currencyId);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeInt64(param_1,2,this->m_amount);
+    bVar1 = bdStructBufferSerializer::writeInt64(serializer,2,this->m_amount);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt16(param_1,3,this->m_collisionField);
+      bVar1 = bdStructBufferSerializer::writeUInt16(serializer,3,this->m_collisionField);
       if (bVar1) {
         return true;
       }
@@ -76,16 +76,16 @@ bdMarketplaceCurrencyAmount::serialize
 
 bool __thiscall
 bdMarketplaceCurrencyAmount::deserialize
-          (bdMarketplaceCurrencyAmount *this,bdStructBufferDeserializer *param_1)
+          (bdMarketplaceCurrencyAmount *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUByte8(param_1,1,&this->m_currencyId);
+  bVar1 = bdStructBufferDeserializer::readUByte8(deserializer,1,&this->m_currencyId);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readInt64(param_1,2,&this->m_amount);
+    bVar1 = bdStructBufferDeserializer::readInt64(deserializer,2,&this->m_amount);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt16(param_1,3,&this->m_collisionField);
+      bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,3,&this->m_collisionField);
       if (bVar1) {
         return true;
       }
@@ -128,10 +128,10 @@ long64 __thiscall bdMarketplaceCurrencyAmount::getAmount(bdMarketplaceCurrencyAm
 // 1436A3060  setAmount  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdmarketplacecurrencyamount.cpp:63)
 
 void __thiscall
-bdMarketplaceCurrencyAmount::setAmount(bdMarketplaceCurrencyAmount *this,long64 param_1)
+bdMarketplaceCurrencyAmount::setAmount(bdMarketplaceCurrencyAmount *this,long64 amount)
 
 {
-  this->m_amount = param_1;
+  this->m_amount = amount;
   return;
 }
 

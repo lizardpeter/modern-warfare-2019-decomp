@@ -28,7 +28,7 @@ bdSessionID * __thiscall bdSessionID::bdSessionID(bdSessionID *this)
 
 // 1435D8BD0  bdSessionID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdsessionid.cpp:18)
 
-bdSessionID * __thiscall bdSessionID::bdSessionID(bdSessionID *this,bdSessionID *param_1)
+bdSessionID * __thiscall bdSessionID::bdSessionID(bdSessionID *this,bdSessionID *other)
 
 {
   int in_R8D;
@@ -47,14 +47,14 @@ bdSessionID * __thiscall bdSessionID::bdSessionID(bdSessionID *this,bdSessionID 
    ((longlong)(&this->m_sessionID + -3) + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
   bdSecurityID::bdSecurityID(&this->m_sessionID);
-  *(undefined8 *)(this->m_sessionID).ab = *(undefined8 *)(param_1->m_sessionID).ab;
+  *(undefined8 *)(this->m_sessionID).ab = *(undefined8 *)(other->m_sessionID).ab;
   return this;
 }
 
 
 // 1435D8E50  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdsessionid.cpp:23)
 
-bool __thiscall bdSessionID::deserialize(bdSessionID *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdSessionID::deserialize(bdSessionID *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -65,21 +65,21 @@ bool __thiscall bdSessionID::deserialize(bdSessionID *this,bdReference<bdByteBuf
   bdByteBuffer *local_res10;
   
   local_res8[0] = 8;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = bdByteBuffer::readBlob
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(this->m_sessionID).ab,local_res8);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(this->m_sessionID).ab,local_res8);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -88,12 +88,12 @@ bool __thiscall bdSessionID::deserialize(bdSessionID *this,bdReference<bdByteBuf
 
 // 1435D8EF0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdsessionid.cpp:33)
 
-bool __thiscall bdSessionID::serialize(bdSessionID *this,bdByteBuffer *param_1)
+bool __thiscall bdSessionID::serialize(bdSessionID *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeBlob(param_1,&this->field_0x10,8);
+  bVar1 = bdByteBuffer::writeBlob(buffer,&this->field_0x10,8);
   return bVar1;
 }
 

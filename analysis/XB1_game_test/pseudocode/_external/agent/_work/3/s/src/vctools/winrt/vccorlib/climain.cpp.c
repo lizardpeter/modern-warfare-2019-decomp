@@ -7,8 +7,8 @@ int __cdecl _main(void)
 {
   int iVar1;
   wchar_t **ppwVar2;
-  Array<Platform::String__,1> *pAVar3;
-  uint uVar4;
+  Array<Platform::String__,1> *__formal;
+  uint __positionArg;
   uint local_res8 [2];
   Array<Platform::String__,1> *local_res10;
   Array<Platform::String__,1> *local_res18;
@@ -16,25 +16,25 @@ int __cdecl _main(void)
   local_res8[0] = 0;
   ppwVar2 = Platform::Details::GetCmdArguments((int *)local_res8);
   local_res10 = Platform::Details::Heap::Allocate(0x58,0x88);
-  pAVar3 = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
-                     (local_res10,local_res8[0]);
+  __formal = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
+                       (local_res10,local_res8[0]);
   local_res10 = (Array<Platform::String__,1> *)0x0;
-  uVar4 = 0;
-  local_res18 = pAVar3;
+  __positionArg = 0;
+  local_res18 = __formal;
   if (0 < (int)local_res8[0]) {
     do {
       local_res10 = (Array<Platform::String__,1> *)0x0;
       local_res10 = (Array<Platform::String__,1> *)Platform::String::String((String *)0x0,*ppwVar2);
       Platform::WriteOnlyArray<Platform::String_^,1>::set
-                ((WriteOnlyArray<Platform::String__,1> *)&pAVar3->_padding_,uVar4,
+                ((WriteOnlyArray<Platform::String__,1> *)&__formal->_padding_,__positionArg,
                  (String *)local_res10);
       __Platform_WindowsDeleteString();
-      uVar4 = uVar4 + 1;
+      __positionArg = __positionArg + 1;
       ppwVar2 = ppwVar2 + 1;
-    } while ((int)uVar4 < (int)local_res8[0]);
+    } while ((int)__positionArg < (int)local_res8[0]);
   }
-  iVar1 = main(pAVar3);
-  if (pAVar3 != (Array<Platform::String__,1> *)0x0) {
+  iVar1 = main(__formal);
+  if (__formal != (Array<Platform::String__,1> *)0x0) {
     _guard_dispatch_icall_nop();
   }
   return iVar1;
@@ -106,7 +106,7 @@ long __thiscall Platform::Details::ControlBlock::GetRefcount(ControlBlock *this)
 // global __abi_module 156782728 HighGlobal __abi_Module * (8)
 
 __abi_FTMWeakRefData * __thiscall
-__abi_FTMWeakRefData::__abi_FTMWeakRefData(__abi_FTMWeakRefData *this,Object *param_1)
+__abi_FTMWeakRefData::__abi_FTMWeakRefData(__abi_FTMWeakRefData *this,Object *__targetArg)
 
 {
   this->__pUnkMarshal = (__abi_IUnknown *)0xffffffffffffffff;
@@ -185,56 +185,57 @@ void __thiscall __abi_FTMWeakRefData::ReleaseControlBlock(__abi_FTMWeakRefData *
 // 143A95FF8  __abi_winrt_ptrto_array_ctor<Platform::String_^,1>  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1006)
 
 void * __cdecl
-__abi_winrt_ptrto_array_ctor<Platform::String__,1>(Array<Platform::String__,1> *param_1)
+__abi_winrt_ptrto_array_ctor<Platform::String__,1>(Array<Platform::String__,1> *__arrArg)
 
 {
   Array<Platform::String__,1> *this;
   
-  if (param_1 != (Array<Platform::String__,1> *)0x0) {
-    if (*(char *)((longlong)&param_1->_padding_ + 4) == '\0') {
+  if (__arrArg != (Array<Platform::String__,1> *)0x0) {
+    if (*(char *)((longlong)&__arrArg->_padding_ + 4) == '\0') {
       _guard_dispatch_icall_nop();
     }
     else {
       this = Platform::Details::Heap::Allocate(0x58,0x88);
-      param_1 = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
-                          (this,(String **)param_1->_padding_,(uint)param_1->_padding_);
+      __arrArg = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
+                           (this,(String **)__arrArg->_padding_,(uint)__arrArg->_padding_);
     }
   }
-  return param_1;
+  return __arrArg;
 }
 
 
 // 143A9642C  CreateString  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1210)
 
-void __cdecl Platform::Details::CreateString(wchar_t *param_1,uint param_2,HSTRING__ **param_3)
+void __cdecl
+Platform::Details::CreateString(wchar_t *__bufferArg,uint __lengthArg,HSTRING__ **__destArg)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = __Platform_WindowsCreateString();
-  if (-1 < iVar1) {
+  __hrArg = __Platform_WindowsCreateString();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 143A964C0  DuplicateString  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1220)
 
-void __cdecl Platform::Details::DuplicateString(HSTRING__ *param_1,HSTRING__ **param_2)
+void __cdecl Platform::Details::DuplicateString(HSTRING__ *__sourceArg,HSTRING__ **__destArg)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  if (param_1 == (HSTRING__ *)0x0) {
-    *param_2 = (HSTRING__ *)0x0;
+  if (__sourceArg == (HSTRING__ *)0x0) {
+    *__destArg = (HSTRING__ *)0x0;
   }
   else {
-    iVar1 = __Platform_WindowsDuplicateString();
-    if (iVar1 < 0) {
+    __hrArg = __Platform_WindowsDuplicateString();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -243,7 +244,7 @@ void __cdecl Platform::Details::DuplicateString(HSTRING__ *param_1,HSTRING__ **p
 
 // 143A965D8  __abi_delete_String  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1381)
 
-void __cdecl __abi_details::__abi_delete_String(String *param_1)
+void __cdecl __abi_details::__abi_delete_String(String *__strArg)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438b409a. Too many branches */
@@ -255,7 +256,7 @@ void __cdecl __abi_details::__abi_delete_String(String *param_1)
 
 // 143A964EC  Equals  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1651)
 
-bool __thiscall Platform::Guid::Equals(Guid *this,_GUID *param_1)
+bool __thiscall Platform::Guid::Equals(Guid *this,_GUID *__guidArg)
 
 {
   int iVar1;
@@ -263,13 +264,13 @@ bool __thiscall Platform::Guid::Equals(Guid *this,_GUID *param_1)
   int iVar3;
   int iVar4;
   
-  if ((((this->__a == param_1->Data1) &&
-       (iVar1._0_2_ = param_1->Data2, iVar1._2_2_ = param_1->Data3, iVar2._0_2_ = this->__b,
+  if ((((this->__a == __guidArg->Data1) &&
+       (iVar1._0_2_ = __guidArg->Data2, iVar1._2_2_ = __guidArg->Data3, iVar2._0_2_ = this->__b,
        iVar2._2_2_ = this->__c, iVar2 == iVar1)) &&
       (iVar3._0_1_ = this->__d, iVar3._1_1_ = this->__e, iVar3._2_1_ = this->__f,
-      iVar3._3_1_ = this->__g, iVar3 == *(int *)param_1->Data4)) &&
+      iVar3._3_1_ = this->__g, iVar3 == *(int *)__guidArg->Data4)) &&
      (iVar4._0_1_ = this->__h, iVar4._1_1_ = this->__i, iVar4._2_1_ = this->__j,
-     iVar4._3_1_ = this->__k, iVar4 == *(int *)(param_1->Data4 + 4))) {
+     iVar4._3_1_ = this->__k, iVar4 == *(int *)(__guidArg->Data4 + 4))) {
     return true;
   }
   return false;
@@ -278,10 +279,11 @@ bool __thiscall Platform::Guid::Equals(Guid *this,_GUID *param_1)
 
 // 143A962BC  Allocate  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:1732)
 
-void * __cdecl Platform::Details::Heap::Allocate(ulong64 param_1,ulong64 param_2,void *param_3)
+void * __cdecl
+Platform::Details::Heap::Allocate(ulong64 __formal,ulong64 __formal_2,void *__pPlacementArg)
 
 {
-  return param_3;
+  return __pPlacementArg;
 }
 
 
@@ -289,15 +291,15 @@ void * __cdecl Platform::Details::Heap::Allocate(ulong64 param_1,ulong64 param_2
 
 void __cdecl
 Platform::Details::__abi_array_copy_to_and_release<Platform::String__,1>
-          (Array<Platform::String__,1> *param_1,void **param_2,uint *param_3)
+          (Array<Platform::String__,1> *__arrArg,void **__destArg,uint *__sizeArg)
 
 {
-  if (param_1 == (Array<Platform::String__,1> *)0x0) {
-    *param_2 = (void *)0x0;
-    *param_3 = 0;
+  if (__arrArg == (Array<Platform::String__,1> *)0x0) {
+    *__destArg = (void *)0x0;
+    *__sizeArg = 0;
     return;
   }
-  Array<Platform::String_^,1>::CopyToOrDetach(param_1,param_2,param_3);
+  Array<Platform::String_^,1>::CopyToOrDetach(__arrArg,__destArg,__sizeArg);
   _guard_dispatch_icall_nop();
   return;
 }
@@ -307,15 +309,15 @@ Platform::Details::__abi_array_copy_to_and_release<Platform::String__,1>
 
 void __cdecl
 Platform::Details::array_helper<Platform::String_^,0>::DestructElementsAndFree
-          (String **param_1,uint param_2)
+          (String **__srcArg,uint __countArg)
 
 {
   String **ppSVar1;
   ulonglong uVar2;
   
-  if (param_2 != 0) {
-    uVar2 = (ulonglong)param_2;
-    ppSVar1 = param_1;
+  if (__countArg != 0) {
+    uVar2 = (ulonglong)__countArg;
+    ppSVar1 = __srcArg;
     do {
       __Platform_WindowsDeleteString(*ppSVar1);
       ppSVar1 = ppSVar1 + 1;
@@ -324,7 +326,7 @@ Platform::Details::array_helper<Platform::String_^,0>::DestructElementsAndFree
   }
                     /* WARNING: Could not recover jumptable at 0x000143a964a7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CoTaskMemFree(param_1);
+  CoTaskMemFree(__srcArg);
   return;
 }
 
@@ -334,7 +336,7 @@ Platform::Details::array_helper<Platform::String_^,0>::DestructElementsAndFree
 
 WriteOnlyArray<Platform::String__,1> * __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String__,1>
-          (WriteOnlyArray<Platform::String__,1> *this,uint param_1)
+          (WriteOnlyArray<Platform::String__,1> *this,uint __sizeArg)
 
 {
   code *pcVar1;
@@ -360,15 +362,15 @@ Platform::WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String_
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (String **)0x0;
-  if (param_1 == 0) {
+  if (__sizeArg == 0) {
     return this;
   }
-  if (param_1 < 0x20000000) {
-    _Dst = CoTaskMemAlloc((ulonglong)param_1 << 3);
+  if (__sizeArg < 0x20000000) {
+    _Dst = CoTaskMemAlloc((ulonglong)__sizeArg << 3);
     if (_Dst != (String **)0x0) {
-      memset(_Dst,0,(ulonglong)param_1 << 3);
+      memset(_Dst,0,(ulonglong)__sizeArg << 3);
       this->__data = _Dst;
-      this->__size = param_1;
+      this->__size = __sizeArg;
       return this;
     }
     __abi_WinRTraiseOutOfMemoryException();
@@ -384,42 +386,42 @@ Platform::WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String_
 
 String ** __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::set
-          (WriteOnlyArray<Platform::String__,1> *this,uint param_1,String *param_2)
+          (WriteOnlyArray<Platform::String__,1> *this,uint __positionArg,String *__valueArg)
 
 {
   code *pcVar1;
-  int iVar2;
-  String **ppSVar3;
+  int __hrArg;
+  String **ppSVar2;
   String *local_res8;
   
-  ppSVar3 = this->__data;
-  if (ppSVar3 == (String **)0x0) {
+  ppSVar2 = this->__data;
+  if (ppSVar2 == (String **)0x0) {
     __abi_WinRTraiseNullReferenceException();
     pcVar1 = (code *)swi(3);
-    ppSVar3 = (String **)(*pcVar1)();
-    return ppSVar3;
+    ppSVar2 = (String **)(*pcVar1)();
+    return ppSVar2;
   }
-  if (param_1 < this->__size) {
-    if (ppSVar3[param_1] != param_2) {
-      if (ppSVar3[param_1] != (String *)0x0) {
+  if (__positionArg < this->__size) {
+    if (ppSVar2[__positionArg] != __valueArg) {
+      if (ppSVar2[__positionArg] != (String *)0x0) {
         __Platform_WindowsDeleteString();
       }
-      ppSVar3[param_1] = (String *)0x0;
-      if (param_2 != (String *)0x0) {
-        iVar2 = __Platform_WindowsDuplicateString(param_2,&local_res8);
-        if (iVar2 < 0) {
+      ppSVar2[__positionArg] = (String *)0x0;
+      if (__valueArg != (String *)0x0) {
+        __hrArg = __Platform_WindowsDuplicateString(__valueArg,&local_res8);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
-        ppSVar3[param_1] = local_res8;
+        ppSVar2[__positionArg] = local_res8;
       }
     }
-    return this->__data + param_1;
+    return this->__data + __positionArg;
   }
   __abi_WinRTraiseOutOfBoundsException();
   pcVar1 = (code *)swi(3);
-  ppSVar3 = (String **)(*pcVar1)();
-  return ppSVar3;
+  ppSVar2 = (String **)(*pcVar1)();
+  return ppSVar2;
 }
 
 
@@ -476,30 +478,30 @@ Platform::WriteOnlyArray<Platform::String_^,1>::Clear(WriteOnlyArray<Platform::S
 // 143A962C0  AllocateAndZeroInitialize  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:2309)
 
 String ** __cdecl
-Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndZeroInitialize(uint param_1)
+Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndZeroInitialize(uint __countArg)
 
 {
   code *pcVar1;
   String **ppSVar2;
   
-  if (param_1 == 0) {
+  if (__countArg == 0) {
     ppSVar2 = (String **)0x0;
   }
   else {
-    if (0x1fffffff < param_1) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar1 = (code *)swi(3);
       ppSVar2 = (String **)(*pcVar1)();
       return ppSVar2;
     }
-    ppSVar2 = CoTaskMemAlloc((ulonglong)param_1 << 3);
+    ppSVar2 = CoTaskMemAlloc((ulonglong)__countArg << 3);
     if (ppSVar2 == (String **)0x0) {
       __abi_WinRTraiseOutOfMemoryException();
       pcVar1 = (code *)swi(3);
       ppSVar2 = (String **)(*pcVar1)();
       return ppSVar2;
     }
-    memset(ppSVar2,0,(ulonglong)param_1 << 3);
+    memset(ppSVar2,0,(ulonglong)__countArg << 3);
   }
   return ppSVar2;
 }
@@ -509,13 +511,13 @@ Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndZeroInitialize(uint p
 
 Array<Platform::String__,1> * __thiscall
 Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
-          (Array<Platform::String__,1> *this,uint param_1)
+          (Array<Platform::String__,1> *this,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String__,1>
-            ((WriteOnlyArray<Platform::String__,1> *)&this->_padding_,param_1);
+            ((WriteOnlyArray<Platform::String__,1> *)&this->_padding_,__sizeArg);
   this->_padding_ =
        (longlong)
        Array<Platform::String_^___ptr64,1>::
@@ -561,21 +563,21 @@ Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
 
 void __thiscall
 Platform::Array<Platform::String_^,1>::CopyToOrDetach
-          (Array<Platform::String__,1> *this,String ***param_1,uint *param_2)
+          (Array<Platform::String__,1> *this,String ***__destArg,uint *__sizeArg)
 
 {
   code *pcVar1;
   String **ppSVar2;
   
-  if ((param_1 == (String ***)0x0) || (param_2 == (uint *)0x0)) {
+  if ((__destArg == (String ***)0x0) || (__sizeArg == (uint *)0x0)) {
     __abi_WinRTraiseNullReferenceException();
     pcVar1 = (code *)swi(3);
     (*pcVar1)();
     return;
   }
   if ((int)this->_padding_ == 0) {
-    *param_1 = (String **)0x0;
-    *param_2 = 0;
+    *__destArg = (String **)0x0;
+    *__sizeArg = 0;
   }
   else {
     if (this->_padding_ == 0) {
@@ -587,8 +589,8 @@ LAB_143a963f6:
     }
     if (((*(char *)((longlong)&this->_padding_ + 4) == '\0') && (this->_padding_ != 0)) &&
        (*(int *)(this->_padding_ + 0xc) == 1)) {
-      *param_1 = (String **)this->_padding_;
-      *param_2 = (uint)this->_padding_;
+      *__destArg = (String **)this->_padding_;
+      *__sizeArg = (uint)this->_padding_;
       *(undefined4 *)&this->_padding_ = 0;
       *(undefined1 *)((longlong)&this->_padding_ + 4) = 0;
       this->_padding_ = 0;
@@ -598,8 +600,8 @@ LAB_143a963f6:
          ((this->_padding_ == 0 || (*(int *)(this->_padding_ + 0xc) < 2)))) goto LAB_143a963f6;
       ppSVar2 = WriteOnlyArray<Platform::String_^,1>::AllocateAndCopyElements
                           ((String **)this->_padding_,(uint)this->_padding_);
-      *param_1 = ppSVar2;
-      *param_2 = (uint)this->_padding_;
+      *__destArg = ppSVar2;
+      *__sizeArg = (uint)this->_padding_;
     }
   }
   return;

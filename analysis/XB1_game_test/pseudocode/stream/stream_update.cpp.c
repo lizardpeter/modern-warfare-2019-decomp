@@ -9,7 +9,7 @@
 
 void __cdecl
 Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
-          (StreamUpdateMultiView *param_1,<lambda_008c2e1acdafeb250ed2f4918c1e72f6> *param_2)
+          (StreamUpdateMultiView *multiView,<lambda_008c2e1acdafeb250ed2f4918c1e72f6> *iterator)
 
 {
   __m128 *p_Var1;
@@ -22,32 +22,32 @@ Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
   undefined1 auVar8 [16];
   undefined1 extraout_var [60];
   undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  ulong64 uVar13;
-  ulong64 uVar14;
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
+  float viewDistanceScaleSq;
+  float cosFovLimit;
+  float zoomFactor;
+  ulong64 uVar10;
+  ulong64 uVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   __m128 local_e8;
   __m128 local_d8;
   __m128 local_c8;
   __m128 local_b8;
   __m128 local_a8 [8];
   
-  lVar7 = (longlong)param_1->viewCount;
+  lVar7 = (longlong)multiView->viewCount;
   if (0 < lVar7) {
-    pfVar6 = param_1->viewCosFovLimit;
+    pfVar6 = multiView->viewCosFovLimit;
     do {
       pdVar5 = DVARFLT_stream_superTerrainHeightScaling;
-      fVar10 = pfVar6[0x10];
-      fVar11 = *pfVar6;
-      auVar15 = ZEXT1664((undefined1  [16])param_2->maxBound->v);
-      fVar12 = pfVar6[-0x20];
-      uVar13 = param_1->viewDir[0].v.m128_u64[0];
-      uVar14 = param_1->viewDir[0].v.m128_u64[1];
-      auVar9 = ZEXT1664((undefined1  [16])param_1->viewPos[0].v);
-      auVar16 = ZEXT1664((undefined1  [16])param_2->minBound->v);
+      viewDistanceScaleSq = pfVar6[0x10];
+      cosFovLimit = *pfVar6;
+      auVar12 = ZEXT1664((undefined1  [16])iterator->maxBound->v);
+      zoomFactor = pfVar6[-0x20];
+      uVar10 = multiView->viewDir[0].v.m128_u64[0];
+      uVar11 = multiView->viewDir[0].v.m128_u64[1];
+      auVar9 = ZEXT1664((undefined1  [16])multiView->viewPos[0].v);
+      auVar13 = ZEXT1664((undefined1  [16])iterator->minBound->v);
       if (DVARFLT_stream_superTerrainHeightScaling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -55,12 +55,12 @@ Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_stream_superTerrainHeightScaling);
-      p_Var1 = &param_2->maxBound->v;
-      p_Var2 = &param_2->minBound->v;
+      p_Var1 = &iterator->maxBound->v;
+      p_Var2 = &iterator->minBound->v;
       auVar3 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
                              ZEXT416((pdVar5->current).unsignedInt),0x20);
-      auVar8 = vminps_avx(auVar15._0_16_,auVar9._0_16_);
-      auVar8 = vmaxps_avx(auVar8,auVar16._0_16_);
+      auVar8 = vminps_avx(auVar12._0_16_,auVar9._0_16_);
+      auVar8 = vmaxps_avx(auVar8,auVar13._0_16_);
       auVar4 = vsubps_avx(auVar9._0_16_,auVar8);
       local_d8._0_4_ = auVar3._0_4_ * auVar4._0_4_ + auVar8._0_4_;
       local_d8._4_4_ = auVar3._4_4_ * auVar4._4_4_ + auVar8._4_4_;
@@ -80,17 +80,17 @@ Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
       auVar3 = vhaddps_avx(auVar3,auVar3);
       local_a8[0]._0_8_ = p_Var2->m128_u64[0];
       local_a8[0]._8_8_ = p_Var2->m128_u64[1];
-      local_e8.m128_u64[0] = uVar13;
-      local_e8.m128_u64[1] = uVar14;
+      local_e8.m128_u64[0] = uVar10;
+      local_e8.m128_u64[1] = uVar11;
       auVar9._0_4_ = Stream_CalculateDistanceSq_ApplyZoomFactor
                                ((float4 *)local_a8,(float4 *)&local_b8,auVar3._0_4_,
-                                (float4 *)&local_c8,(float4 *)&local_d8,(float4 *)&local_e8,fVar12,
-                                fVar11,fVar10);
+                                (float4 *)&local_c8,(float4 *)&local_d8,(float4 *)&local_e8,
+                                zoomFactor,cosFovLimit,viewDistanceScaleSq);
       auVar9._4_60_ = extraout_var;
       pfVar6 = pfVar6 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
-      auVar3 = vminss_avx(auVar9._0_16_,ZEXT416((uint)*param_2->combinedMapStreamDistSqMin));
-      *param_2->combinedMapStreamDistSqMin = auVar3._0_4_;
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
+      auVar3 = vminss_avx(auVar9._0_16_,ZEXT416((uint)*iterator->combinedMapStreamDistSqMin));
+      *iterator->combinedMapStreamDistSqMin = auVar3._0_4_;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
@@ -104,7 +104,7 @@ Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
 
 void __cdecl
 Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
-          (StreamUpdateMultiView *param_1,<lambda_18498cb6dbb513596de459c1976c7623> *param_2)
+          (StreamUpdateMultiView *multiView,<lambda_18498cb6dbb513596de459c1976c7623> *iterator)
 
 {
   undefined1 auVar1 [16];
@@ -134,14 +134,15 @@ Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
   __m128 local_88 [8];
   undefined1 extraout_var [60];
   
-  lVar8 = (longlong)param_1->viewCount;
+  lVar8 = (longlong)multiView->viewCount;
   if (0 < lVar8) {
-    pfVar7 = param_1->viewCosFovLimit;
+    pfVar7 = multiView->viewCosFovLimit;
     do {
-      pauVar2 = *(undefined1 (**) [16])(param_2 + 0x18);
-      auVar13 = vsubps_avx((undefined1  [16])param_1->viewPos[0].v,**(undefined1 (**) [16])param_2);
+      pauVar2 = *(undefined1 (**) [16])(iterator + 0x18);
+      auVar13 = vsubps_avx((undefined1  [16])multiView->viewPos[0].v,
+                           **(undefined1 (**) [16])iterator);
       auVar9 = vshufps_avx(auVar13,auVar13,0xc9);
-      auVar1 = **(undefined1 (**) [16])(param_2 + 8);
+      auVar1 = **(undefined1 (**) [16])(iterator + 8);
       auVar4 = vshufps_avx(auVar1,auVar1,0xd2);
       auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
       auVar6 = vshufps_avx(auVar1,auVar1,0xff);
@@ -159,14 +160,14 @@ Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
       auVar19._4_4_ = auVar1._4_4_ + auVar1._4_4_;
       auVar19._8_4_ = auVar1._8_4_ + auVar1._8_4_;
       auVar19._12_4_ = auVar1._12_4_ + auVar1._12_4_;
-      auVar1 = *(undefined1 (*) [16])param_1->viewDir[0].v.m128_f32;
+      auVar1 = *(undefined1 (*) [16])multiView->viewDir[0].v.m128_f32;
       auVar9 = vshufps_avx(auVar19,auVar19,0xc9);
       auVar12._0_4_ = auVar9._0_4_ * auVar4._0_4_;
       auVar12._4_4_ = auVar9._4_4_ * auVar4._4_4_;
       auVar12._8_4_ = auVar9._8_4_ * auVar4._8_4_;
       auVar12._12_4_ = auVar9._12_4_ * auVar4._12_4_;
-      auVar9 = **(undefined1 (**) [16])(param_2 + 8);
-      pauVar3 = *(undefined1 (**) [16])(param_2 + 0x10);
+      auVar9 = **(undefined1 (**) [16])(iterator + 8);
+      pauVar3 = *(undefined1 (**) [16])(iterator + 0x10);
       auVar4 = vshufps_avx(auVar9,auVar9,0xd2);
       auVar11 = vshufps_avx(auVar19,auVar19,0xd2);
       auVar16._0_4_ = auVar11._0_4_ * auVar5._0_4_;
@@ -230,9 +231,9 @@ Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
                       (float4 *)&local_b8,(float4 *)&local_c8,pfVar7[-0x20],*pfVar7,pfVar7[0x10]);
       auVar10._4_60_ = extraout_var;
       pfVar7 = pfVar7 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
-      auVar1 = vminss_avx(auVar10._0_16_,ZEXT416(**(uint **)(param_2 + 0x20)));
-      **(uint **)(param_2 + 0x20) = auVar1._0_4_;
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
+      auVar1 = vminss_avx(auVar10._0_16_,ZEXT416(**(uint **)(iterator + 0x20)));
+      **(uint **)(iterator + 0x20) = auVar1._0_4_;
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
   }
@@ -246,7 +247,7 @@ Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
 
 void __cdecl
 Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
-          (StreamUpdateMultiView *param_1,<lambda_39682bb01d9ba848b5c64abf36f8d3e5> *param_2)
+          (StreamUpdateMultiView *multiView,<lambda_39682bb01d9ba848b5c64abf36f8d3e5> *iterator)
 
 {
   __m128 *p_Var1;
@@ -263,13 +264,13 @@ Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
   float fVar12;
   float fVar13;
   
-  lVar4 = (longlong)param_1->viewCount;
+  lVar4 = (longlong)multiView->viewCount;
   if (0 < lVar4) {
-    p_Var1 = &param_2->scriptableOriginFloat4->v;
-    pfVar3 = param_1->viewZoomFactors;
-    pfVar2 = param_2->baseDistSq;
+    p_Var1 = &iterator->scriptableOriginFloat4->v;
+    pfVar3 = multiView->viewZoomFactors;
+    pfVar2 = iterator->baseDistSq;
     do {
-      auVar6 = vsubps_avx((undefined1  [16])*p_Var1,(undefined1  [16])param_1->viewPos[0].v);
+      auVar6 = vsubps_avx((undefined1  [16])*p_Var1,(undefined1  [16])multiView->viewPos[0].v);
       auVar8._0_4_ = auVar6._0_4_ * auVar6._0_4_;
       auVar8._4_4_ = auVar6._4_4_ * auVar6._4_4_;
       auVar8._8_4_ = auVar6._8_4_ * auVar6._8_4_;
@@ -279,15 +280,15 @@ Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
       auVar6 = vhaddps_avx(auVar6,auVar6);
       fVar12 = auVar6._0_4_;
       if ((1.0 < *pfVar3) && (0.0 < fVar12)) {
-        auVar6 = vsubps_avx((undefined1  [16])*p_Var1,(undefined1  [16])param_1->viewPos[0].v);
+        auVar6 = vsubps_avx((undefined1  [16])*p_Var1,(undefined1  [16])multiView->viewPos[0].v);
         fVar7 = auVar6._0_4_;
-        auVar5._0_4_ = fVar7 * param_1->viewDir[0].v.m128_f32[0];
+        auVar5._0_4_ = fVar7 * multiView->viewDir[0].v.m128_f32[0];
         fVar9 = auVar6._4_4_;
-        auVar5._4_4_ = fVar9 * param_1->viewDir[0].v.m128_f32[1];
+        auVar5._4_4_ = fVar9 * multiView->viewDir[0].v.m128_f32[1];
         fVar10 = auVar6._8_4_;
-        auVar5._8_4_ = fVar10 * param_1->viewDir[0].v.m128_f32[2];
+        auVar5._8_4_ = fVar10 * multiView->viewDir[0].v.m128_f32[2];
         fVar11 = auVar6._12_4_;
-        auVar5._12_4_ = fVar11 * param_1->viewDir[0].v.m128_f32[3];
+        auVar5._12_4_ = fVar11 * multiView->viewDir[0].v.m128_f32[3];
         auVar6 = vhaddps_avx(auVar5,auVar5);
         auVar6 = vhaddps_avx(auVar6,auVar6);
         fVar13 = auVar6._0_4_;
@@ -310,7 +311,7 @@ Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
       }
       auVar6 = vminss_avx(ZEXT416((uint)(fVar12 * pfVar3[0x30])),ZEXT416((uint)*pfVar2));
       pfVar3 = pfVar3 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
       *pfVar2 = auVar6._0_4_;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
@@ -328,7 +329,7 @@ Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
 
 void __cdecl
 Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
-          (StreamUpdateMultiView *param_1,<lambda_8133dd63ba336d8a21070153c3a07a07> *param_2)
+          (StreamUpdateMultiView *multiView,<lambda_8133dd63ba336d8a21070153c3a07a07> *iterator)
 
 {
   __m128 *p_Var1;
@@ -341,30 +342,30 @@ Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
   longlong lVar8;
   float fVar9;
   undefined1 auVar10 [16];
-  float fVar11;
-  __m128 _Var12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
+  float distanceSq;
+  __m128 _Var11;
+  float cosFovLimit;
+  float zoomFactor;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
   __m128 local_d8;
   __m128 local_c8;
   __m128 local_b8;
   __m128 local_a8;
   __m128 local_98 [7];
   
-  lVar8 = (longlong)param_1->viewCount;
+  lVar8 = (longlong)multiView->viewCount;
   if (0 < lVar8) {
-    pfVar7 = param_1->viewCosFovLimit;
+    pfVar7 = multiView->viewCosFovLimit;
     do {
       pdVar6 = DVARFLT_stream_superTerrainHeightScaling;
       fVar9 = pfVar7[0x10];
-      fVar13 = *pfVar7;
-      auVar16 = ZEXT1664((undefined1  [16])param_2->maxBound->v);
-      fVar14 = pfVar7[-0x20];
-      auVar15 = ZEXT1664((undefined1  [16])param_1->viewPos[0].v);
-      auVar17 = ZEXT1664((undefined1  [16])param_2->minBound->v);
+      cosFovLimit = *pfVar7;
+      auVar13 = ZEXT1664((undefined1  [16])iterator->maxBound->v);
+      zoomFactor = pfVar7[-0x20];
+      auVar12 = ZEXT1664((undefined1  [16])multiView->viewPos[0].v);
+      auVar14 = ZEXT1664((undefined1  [16])iterator->minBound->v);
       if (DVARFLT_stream_superTerrainHeightScaling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -374,18 +375,18 @@ Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
       Dvar_CheckFrontendServerThread(DVARFLT_stream_superTerrainHeightScaling);
       auVar3 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
                              ZEXT416((pdVar6->current).unsignedInt),0x20);
-      p_Var1 = &param_2->maxBound->v;
-      p_Var2 = &param_2->minBound->v;
-      auVar10 = vminps_avx(auVar16._0_16_,auVar15._0_16_);
-      auVar10 = vmaxps_avx(auVar10,auVar17._0_16_);
-      auVar5 = vsubps_avx(auVar15._0_16_,auVar10);
-      _Var12._0_4_ = auVar3._0_4_ * auVar5._0_4_ + auVar10._0_4_;
-      _Var12._4_4_ = auVar3._4_4_ * auVar5._4_4_ + auVar10._4_4_;
-      _Var12._8_4_ = auVar3._8_4_ * auVar5._8_4_ + auVar10._8_4_;
-      _Var12._12_4_ = auVar3._12_4_ * auVar5._12_4_ + auVar10._12_4_;
-      auVar3 = vminps_avx((undefined1  [16])*p_Var1,(undefined1  [16])_Var12);
+      p_Var1 = &iterator->maxBound->v;
+      p_Var2 = &iterator->minBound->v;
+      auVar10 = vminps_avx(auVar13._0_16_,auVar12._0_16_);
+      auVar10 = vmaxps_avx(auVar10,auVar14._0_16_);
+      auVar5 = vsubps_avx(auVar12._0_16_,auVar10);
+      _Var11._0_4_ = auVar3._0_4_ * auVar5._0_4_ + auVar10._0_4_;
+      _Var11._4_4_ = auVar3._4_4_ * auVar5._4_4_ + auVar10._4_4_;
+      _Var11._8_4_ = auVar3._8_4_ * auVar5._8_4_ + auVar10._8_4_;
+      _Var11._12_4_ = auVar3._12_4_ * auVar5._12_4_ + auVar10._12_4_;
+      auVar3 = vminps_avx((undefined1  [16])*p_Var1,(undefined1  [16])_Var11);
       _Var4.m128_f32 = (float  [4])vmaxps_avx(auVar3,*p_Var2);
-      auVar3 = vsubps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var12);
+      auVar3 = vsubps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var11);
       auVar10._0_4_ = auVar3._0_4_ * auVar3._0_4_;
       auVar10._4_4_ = auVar3._4_4_ * auVar3._4_4_;
       auVar10._8_4_ = auVar3._8_4_ * auVar3._8_4_;
@@ -393,24 +394,24 @@ Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
       auVar3 = vinsertps_avx(auVar10,auVar10,8);
       auVar3 = vhaddps_avx(auVar3,auVar3);
       auVar3 = vhaddps_avx(auVar3,auVar3);
-      fVar11 = auVar3._0_4_;
-      if (fVar11 < *param_2->realDistanceSq) {
-        *param_2->realDistanceSq = fVar11;
-        local_d8.m128_u64[0] = param_1->viewDir[0].v.m128_u64[0];
-        local_d8.m128_u64[1] = param_1->viewDir[0].v.m128_u64[1];
+      distanceSq = auVar3._0_4_;
+      if (distanceSq < *iterator->realDistanceSq) {
+        *iterator->realDistanceSq = distanceSq;
+        local_d8.m128_u64[0] = multiView->viewDir[0].v.m128_u64[0];
+        local_d8.m128_u64[1] = multiView->viewDir[0].v.m128_u64[1];
         local_98[0]._0_8_ = p_Var2->m128_u64[0];
         local_98[0]._8_8_ = *(undefined8 *)((longlong)p_Var2 + 8);
         local_a8.m128_u64[0] = p_Var1->m128_u64[0];
         local_a8.m128_u64[1] = p_Var1->m128_u64[1];
-        local_c8 = _Var12;
+        local_c8 = _Var11;
         local_b8 = _Var4;
         fVar9 = Stream_CalculateDistanceSq_ApplyZoomFactor
-                          ((float4 *)local_98,(float4 *)&local_a8,fVar11,(float4 *)&local_b8,
-                           (float4 *)&local_c8,(float4 *)&local_d8,fVar14,fVar13,fVar9);
-        *param_2->streamDistanceSq = fVar9;
+                          ((float4 *)local_98,(float4 *)&local_a8,distanceSq,(float4 *)&local_b8,
+                           (float4 *)&local_c8,(float4 *)&local_d8,zoomFactor,cosFovLimit,fVar9);
+        *iterator->streamDistanceSq = fVar9;
       }
       pfVar7 = pfVar7 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
   }
@@ -424,7 +425,7 @@ Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
 
 void __cdecl
 Stream_ViewPos_Iterate<<lambda_c6c915e342a84512cd7b9ee4a8ee367b>_>
-          (StreamUpdateMultiView *param_1,<lambda_c6c915e342a84512cd7b9ee4a8ee367b> *param_2)
+          (StreamUpdateMultiView *multiView,<lambda_c6c915e342a84512cd7b9ee4a8ee367b> *iterator)
 
 {
   undefined1 auVar1 [16];
@@ -454,14 +455,15 @@ Stream_ViewPos_Iterate<<lambda_c6c915e342a84512cd7b9ee4a8ee367b>_>
   __m128 local_88 [8];
   undefined1 extraout_var [60];
   
-  lVar8 = (longlong)param_1->viewCount;
+  lVar8 = (longlong)multiView->viewCount;
   if (0 < lVar8) {
-    pfVar7 = param_1->viewCosFovLimit;
+    pfVar7 = multiView->viewCosFovLimit;
     do {
-      pauVar2 = *(undefined1 (**) [16])(param_2 + 0x18);
-      auVar13 = vsubps_avx((undefined1  [16])param_1->viewPos[0].v,**(undefined1 (**) [16])param_2);
+      pauVar2 = *(undefined1 (**) [16])(iterator + 0x18);
+      auVar13 = vsubps_avx((undefined1  [16])multiView->viewPos[0].v,
+                           **(undefined1 (**) [16])iterator);
       auVar9 = vshufps_avx(auVar13,auVar13,0xc9);
-      auVar1 = **(undefined1 (**) [16])(param_2 + 8);
+      auVar1 = **(undefined1 (**) [16])(iterator + 8);
       auVar4 = vshufps_avx(auVar1,auVar1,0xd2);
       auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
       auVar6 = vshufps_avx(auVar1,auVar1,0xff);
@@ -479,14 +481,14 @@ Stream_ViewPos_Iterate<<lambda_c6c915e342a84512cd7b9ee4a8ee367b>_>
       auVar19._4_4_ = auVar1._4_4_ + auVar1._4_4_;
       auVar19._8_4_ = auVar1._8_4_ + auVar1._8_4_;
       auVar19._12_4_ = auVar1._12_4_ + auVar1._12_4_;
-      auVar1 = *(undefined1 (*) [16])param_1->viewDir[0].v.m128_f32;
+      auVar1 = *(undefined1 (*) [16])multiView->viewDir[0].v.m128_f32;
       auVar9 = vshufps_avx(auVar19,auVar19,0xc9);
       auVar12._0_4_ = auVar9._0_4_ * auVar4._0_4_;
       auVar12._4_4_ = auVar9._4_4_ * auVar4._4_4_;
       auVar12._8_4_ = auVar9._8_4_ * auVar4._8_4_;
       auVar12._12_4_ = auVar9._12_4_ * auVar4._12_4_;
-      auVar9 = **(undefined1 (**) [16])(param_2 + 8);
-      pauVar3 = *(undefined1 (**) [16])(param_2 + 0x10);
+      auVar9 = **(undefined1 (**) [16])(iterator + 8);
+      pauVar3 = *(undefined1 (**) [16])(iterator + 0x10);
       auVar4 = vshufps_avx(auVar9,auVar9,0xd2);
       auVar11 = vshufps_avx(auVar19,auVar19,0xd2);
       auVar16._0_4_ = auVar11._0_4_ * auVar5._0_4_;
@@ -550,9 +552,9 @@ Stream_ViewPos_Iterate<<lambda_c6c915e342a84512cd7b9ee4a8ee367b>_>
                       (float4 *)&local_b8,(float4 *)&local_c8,pfVar7[-0x20],*pfVar7,pfVar7[0x10]);
       auVar10._4_60_ = extraout_var;
       pfVar7 = pfVar7 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
-      auVar1 = vminss_avx(auVar10._0_16_,ZEXT416(**(uint **)(param_2 + 0x20)));
-      **(uint **)(param_2 + 0x20) = auVar1._0_4_;
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
+      auVar1 = vminss_avx(auVar10._0_16_,ZEXT416(**(uint **)(iterator + 0x20)));
+      **(uint **)(iterator + 0x20) = auVar1._0_4_;
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
   }
@@ -576,7 +578,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417D0840  UNUSED_VAR<float>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<float>(float *param_1)
+void __cdecl UNUSED_VAR<float>(float *__formal)
 
 {
   return;
@@ -585,7 +587,7 @@ void __cdecl UNUSED_VAR<float>(float *param_1)
 
 // 1417D0850  UNUSED_VAR<vec3_t>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<vec3_t>(vec3_t *param_1)
+void __cdecl UNUSED_VAR<vec3_t>(vec3_t *__formal)
 
 {
   return;
@@ -598,8 +600,8 @@ void __cdecl UNUSED_VAR<vec3_t>(vec3_t *param_1)
 
 void __cdecl
 Stream_CombineTables_IterateModelToMaterial<void_(__cdecl*)(unsigned_int,StreamDistance)>
-          (StreamSortDistanceTracked<24576> *param_1,_func___cdecl_void_uint_StreamDistance *param_2
-          )
+          (StreamSortDistanceTracked<24576> *modelDistances,
+          _func___cdecl_void_uint_StreamDistance *iterateFunc)
 
 {
   ushort uVar1;
@@ -631,7 +633,7 @@ Stream_CombineTables_IterateModelToMaterial<void_(__cdecl*)(unsigned_int,StreamD
       uVar1 = *(ushort *)((longlong)pfVar6 + 2);
       uVar8 = (ulonglong)uVar1;
       uVar9 = (ulonglong)(uVar1 + 1 & 0xfffffffe);
-      bVar4 = Com_BitCheckAssert(param_1->mValueSet,(uint)*(ushort *)pfVar6,0xc00);
+      bVar4 = Com_BitCheckAssert(modelDistances->mValueSet,(uint)*(ushort *)pfVar6,0xc00);
       if (bVar4) {
         if (0x5fff < *(ushort *)pfVar6) {
                     /* WARNING: Subroutine does not return */
@@ -642,7 +644,7 @@ Stream_CombineTables_IterateModelToMaterial<void_(__cdecl*)(unsigned_int,StreamD
                              "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                             );
         }
-        iVar3 = *(int *)((longlong)&param_1->_padding_ + (ulonglong)*(ushort *)pfVar6 * 4);
+        iVar3 = *(int *)((longlong)&modelDistances->_padding_ + (ulonglong)*(ushort *)pfVar6 * 4);
         fVar11 = fVar12;
         if (iVar3 != -1) {
           fVar11 = (float)(iVar3 << 7);
@@ -660,7 +662,7 @@ Stream_CombineTables_IterateModelToMaterial<void_(__cdecl*)(unsigned_int,StreamD
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",
                                  0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
             }
-            (*param_2)((uint)uVar2,(StreamDistance)((uint)(fVar11 * *pfVar6) >> 7));
+            (*iterateFunc)((uint)uVar2,(StreamDistance)((uint)(fVar11 * *pfVar6) >> 7));
             uVar8 = uVar8 - 1;
           } while (uVar8 != 0);
         }
@@ -722,19 +724,19 @@ bool __cdecl Stream_ShouldUseXModelStreamTree(void)
 
 // 1417D1AD0  EnableSubFrames  (stream/stream_update.cpp:96)
 
-void __thiscall StreamUpdateScheduler::EnableSubFrames(StreamUpdateScheduler *this,bool param_1)
+void __thiscall StreamUpdateScheduler::EnableSubFrames(StreamUpdateScheduler *this,bool enable)
 
 {
   uint uVar1;
   
   uVar1 = 4;
-  if (!param_1) {
+  if (!enable) {
     uVar1 = 1;
   }
   this->mUpdateSubFrameCount = uVar1;
-  this->mCombineSubFrameCount = (uint)param_1 * 2;
-  this->mSortSubframeCount = (uint)param_1;
-  if (this->mCombineSubFrameCount + this->mUpdateSubFrameCount + (uint)param_1 == 0) {
+  this->mCombineSubFrameCount = (uint)enable * 2;
+  this->mSortSubframeCount = (uint)enable;
+  if (this->mCombineSubFrameCount + this->mUpdateSubFrameCount + (uint)enable == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(TotalSubFrameCount() >= 1)","%s");
@@ -749,8 +751,8 @@ void __thiscall StreamUpdateScheduler::EnableSubFrames(StreamUpdateScheduler *th
 
 float __cdecl
 Stream_CalculateDistanceSq_Sphere
-          (vec3_t *param_1,float param_2,float4 *param_3,float4 *param_4,float param_5,float param_6
-          ,float param_7)
+          (vec3_t *sphereCenter,float sphereRadius,float4 *viewPos,float4 *viewDir,float zoomFactor,
+          float cosFovLimit,float viewDistanceScaleSq)
 
 {
   undefined1 auVar1 [16];
@@ -767,11 +769,11 @@ Stream_CalculateDistanceSq_Sphere
   undefined1 local_48 [12];
   
   auVar2._4_8_ = local_48._4_8_;
-  auVar2._0_4_ = param_1->v[0];
+  auVar2._0_4_ = sphereCenter->v[0];
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar2 = vsubps_avx(auVar2,(undefined1  [16])param_3->v);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)sphereCenter->v[1]),0x10);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)sphereCenter->v[2]),0x20);
+  auVar2 = vsubps_avx(auVar2,(undefined1  [16])viewPos->v);
   fVar5 = auVar2._0_4_;
   auVar1._0_4_ = fVar5 * fVar5;
   fVar6 = auVar2._4_4_;
@@ -784,24 +786,24 @@ Stream_CalculateDistanceSq_Sphere
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar2 = vsqrtps_avx(auVar2);
-  fVar11 = auVar2._0_4_ - param_2;
+  fVar11 = auVar2._0_4_ - sphereRadius;
   auVar2 = ZEXT416((uint)(fVar11 / auVar2._0_4_));
   auVar2 = vshufps_avx(auVar2,auVar2,0);
-  auVar10._0_4_ = auVar2._0_4_ * fVar5 + (param_3->v).m128_f32[0];
-  auVar10._4_4_ = auVar2._4_4_ * fVar6 + (param_3->v).m128_f32[1];
-  auVar10._8_4_ = auVar2._8_4_ * fVar7 + (param_3->v).m128_f32[2];
-  auVar10._12_4_ = auVar2._12_4_ * fVar8 + (param_3->v).m128_f32[3];
+  auVar10._0_4_ = auVar2._0_4_ * fVar5 + (viewPos->v).m128_f32[0];
+  auVar10._4_4_ = auVar2._4_4_ * fVar6 + (viewPos->v).m128_f32[1];
+  auVar10._8_4_ = auVar2._8_4_ * fVar7 + (viewPos->v).m128_f32[2];
+  auVar10._12_4_ = auVar2._12_4_ * fVar8 + (viewPos->v).m128_f32[3];
   fVar11 = fVar11 * fVar11;
-  if ((1.0 < param_5) && (0.0 < fVar11)) {
-    auVar2 = vsubps_avx(auVar10,(undefined1  [16])param_3->v);
+  if ((1.0 < zoomFactor) && (0.0 < fVar11)) {
+    auVar2 = vsubps_avx(auVar10,(undefined1  [16])viewPos->v);
     fVar5 = auVar2._0_4_;
-    auVar3._0_4_ = fVar5 * (param_4->v).m128_f32[0];
+    auVar3._0_4_ = fVar5 * (viewDir->v).m128_f32[0];
     fVar6 = auVar2._4_4_;
-    auVar3._4_4_ = fVar6 * (param_4->v).m128_f32[1];
+    auVar3._4_4_ = fVar6 * (viewDir->v).m128_f32[1];
     fVar7 = auVar2._8_4_;
-    auVar3._8_4_ = fVar7 * (param_4->v).m128_f32[2];
+    auVar3._8_4_ = fVar7 * (viewDir->v).m128_f32[2];
     fVar8 = auVar2._12_4_;
-    auVar3._12_4_ = fVar8 * (param_4->v).m128_f32[3];
+    auVar3._12_4_ = fVar8 * (viewDir->v).m128_f32[3];
     auVar2 = vhaddps_avx(auVar3,auVar3);
     auVar2 = vhaddps_avx(auVar2,auVar2);
     fVar9 = auVar2._0_4_;
@@ -813,16 +815,16 @@ Stream_CalculateDistanceSq_Sphere
       auVar2 = vhaddps_avx(auVar4,auVar4);
       auVar2 = vhaddps_avx(auVar2,auVar2);
       auVar2 = vsqrtps_avx(auVar2);
-      fVar5 = auVar2._0_4_ * param_6;
+      fVar5 = auVar2._0_4_ * cosFovLimit;
       if (fVar5 < fVar9) {
         fVar5 = (fVar9 - fVar5) / (auVar2._0_4_ - fVar5);
         fVar5 = fVar5 * fVar5;
-        fVar5 = fVar5 * param_5 + (1.0 - fVar5);
+        fVar5 = fVar5 * zoomFactor + (1.0 - fVar5);
         fVar11 = fVar11 / (fVar5 * fVar5);
       }
     }
   }
-  return fVar11 * param_7;
+  return fVar11 * viewDistanceScaleSq;
 }
 
 
@@ -1053,8 +1055,8 @@ bool __thiscall StreamUpdateScheduler::ShouldCombineModelsToImages(StreamUpdateS
 
 void __cdecl
 Stream_CombineTables_IterateMaterialToImage<void_(__cdecl*)(unsigned_int,StreamDistance)>
-          (StreamSortDistanceTracked<46080> *param_1,_func___cdecl_void_uint_StreamDistance *param_2
-          )
+          (StreamSortDistanceTracked<46080> *materialDistancesSq,
+          _func___cdecl_void_uint_StreamDistance *iterateFunc)
 
 {
   ushort uVar1;
@@ -1095,7 +1097,7 @@ Stream_CombineTables_IterateMaterialToImage<void_(__cdecl*)(unsigned_int,StreamD
                           );
       }
       uVar1 = puVar7[1];
-      bVar4 = Com_BitCheckAssert(param_1->mValueSet,(uint)*puVar7,0x1680);
+      bVar4 = Com_BitCheckAssert(materialDistancesSq->mValueSet,(uint)*puVar7,0x1680);
       if (bVar4) {
         if (0xb3ff < *puVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1106,9 +1108,10 @@ Stream_CombineTables_IterateMaterialToImage<void_(__cdecl*)(unsigned_int,StreamD
                              "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                             );
         }
-        SVar2.mValue = *(uint *)((longlong)&param_1->_padding_ + (ulonglong)*puVar7 * 4);
+        SVar2.mValue = *(uint *)((longlong)&materialDistancesSq->_padding_ + (ulonglong)*puVar7 * 4)
+        ;
         if (uVar1 == 1) {
-          (*param_2)(*puVar8 & 0x3ffff,SVar2);
+          (*iterateFunc)(*puVar8 & 0x3ffff,SVar2);
         }
         else {
           fVar9 = fVar13;
@@ -1138,7 +1141,7 @@ Stream_CombineTables_IterateMaterialToImage<void_(__cdecl*)(unsigned_int,StreamD
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              (*param_2)(*puVar8 & 0x3ffff,(StreamDistance)((uint)fVar3 >> 7));
+              (*iterateFunc)(*puVar8 & 0x3ffff,(StreamDistance)((uint)fVar3 >> 7));
               puVar8 = puVar8 + 1;
               uVar6 = uVar6 - 1;
             } while (uVar6 != 0);
@@ -1232,34 +1235,33 @@ uint __cdecl Stream_CurrentFrameIndex(void)
 // 1417DB2A0  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<245760>_>::testBit(bitarray_base<bitarray<245760>_> *this,uint param_1)
+bitarray_base<bitarray<245760>_>::testBit(bitarray_base<bitarray<245760>_> *this,uint pos)
 
 {
-  if (0x3bfff < param_1) {
+  if (0x3bfff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 1417DB1F0  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<245760>_>::setBit(bitarray_base<bitarray<245760>_> *this,uint param_1)
+bitarray_base<bitarray<245760>_>::setBit(bitarray_base<bitarray<245760>_> *this,uint pos)
 
 {
-  if (0x3bfff < param_1) {
+  if (0x3bfff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -1288,7 +1290,7 @@ bitarray_base<bitarray<245760>_>::setBit(bitarray_base<bitarray<245760>_> *this,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_UpdateAllRequestFlags(StreamableBits *param_1,RequestBits *param_2,CriticalSection param_3)
+Stream_UpdateAllRequestFlags(StreamableBits *bits,RequestBits *request,CriticalSection critSec)
 
 {
   uint uVar1;
@@ -1297,69 +1299,69 @@ Stream_UpdateAllRequestFlags(StreamableBits *param_1,RequestBits *param_2,Critic
   uint uVar4;
   bool bVar5;
   int iVar6;
+  uint index;
   uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  ulonglong uVar10;
   uint local_res20;
   ScopedCriticalSection local_58 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateAllRequestFlags");
   uVar1 = (streamFrontendGlob->globalScheduler).mFrame;
-  ScopedCriticalSection::ScopedCriticalSection(local_58,param_3,SCOPED_CRITSECT_NORMAL);
-  uVar11 = 0;
+  ScopedCriticalSection::ScopedCriticalSection(local_58,critSec,SCOPED_CRITSECT_NORMAL);
+  uVar10 = 0;
   local_res20 = 0;
-  if (param_1->mWordCount != 0) {
-    if (param_1->mWordCount == 0) {
+  if (bits->mWordCount != 0) {
+    if (bits->mWordCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                          "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
     }
     do {
-      uVar10 = (uint)uVar11;
-      uVar8 = param_1->mUse[(int)uVar10];
-      if (param_1->mWordCount <= uVar10) {
+      uVar9 = (uint)uVar10;
+      uVar7 = bits->mUse[(int)uVar9];
+      if (bits->mWordCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar2 = param_1->mStaticForced[(int)uVar10];
-      uVar3 = param_1->mLoaded[(int)uVar10];
-      uVar4 = param_2->bitsStable[uVar11];
-      if (uVar8 != 0) {
+      uVar2 = bits->mStaticForced[(int)uVar9];
+      uVar3 = bits->mLoaded[(int)uVar9];
+      uVar4 = request->bitsStable[uVar10];
+      if (uVar7 != 0) {
         do {
-          iVar6 = LZCOUNT(uVar8);
-          uVar9 = 1 << ((byte)(0x1f - iVar6) & 0x1f);
-          if ((uVar8 & uVar9) == 0) {
+          iVar6 = LZCOUNT(uVar7);
+          uVar8 = 1 << ((byte)(0x1f - iVar6) & 0x1f);
+          if ((uVar7 & uVar8) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x118,ASSERT_TYPE_ASSERT,"(useBits & mask)","%s");
           }
-          uVar8 = uVar8 & ~uVar9;
-          uVar7 = (0x1f - iVar6) + uVar10 * 0x20;
-          if (((uVar4 | uVar2) & uVar3 & uVar9) == 0) {
-            if (0xf < uVar1 - param_2->frame[uVar7]) {
-              bVar5 = RequestBits::CheckDanger(param_2,uVar7);
+          uVar7 = uVar7 & ~uVar8;
+          index = (0x1f - iVar6) + uVar9 * 0x20;
+          if (((uVar4 | uVar2) & uVar3 & uVar8) == 0) {
+            if (0xf < uVar1 - request->frame[index]) {
+              bVar5 = RequestBits::CheckDanger(request,index);
               if (!bVar5) {
-                StreamableBitArray_InterlockedSetArray(param_2->mFreeable,uVar7);
+                StreamableBitArray_InterlockedSetArray(request->mFreeable,index);
               }
             }
           }
           else {
-            bVar5 = RequestBits::CheckDanger(param_2,uVar7);
+            bVar5 = RequestBits::CheckDanger(request,index);
             if (!bVar5) {
-              StreamableBitArray_InterlockedClearArray(param_2->mFreeable,uVar7);
+              StreamableBitArray_InterlockedClearArray(request->mFreeable,index);
             }
           }
-        } while (uVar8 != 0);
-        uVar11 = (ulonglong)local_res20;
+        } while (uVar7 != 0);
+        uVar10 = (ulonglong)local_res20;
       }
-      local_res20 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)local_res20;
-    } while (local_res20 < param_1->mWordCount);
+      local_res20 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)local_res20;
+    } while (local_res20 < bits->mWordCount);
   }
   ScopedCriticalSection::~ScopedCriticalSection(local_58);
   Sys_ProfEndNamedEvent();
@@ -1471,45 +1473,45 @@ Stream_UpdateAllRequestFlags(StreamableBits *param_1,RequestBits *param_2,Critic
 void __cdecl Stream_UpdateRequests_Internal<1>(void)
 
 {
-  int iVar1;
-  uint uVar2;
-  int iVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  dvar_t *pdVar6;
-  StreamFrontendGlob *pSVar7;
-  bool bVar8;
-  int iVar9;
-  GfxImage *pGVar10;
-  XModelSurfs *pXVar11;
-  ulong64 uVar12;
-  ulonglong uVar13;
-  ulong64 uVar14;
+  int bufferIndex;
+  uint uVar1;
+  int iVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  dvar_t *pdVar5;
+  StreamFrontendGlob *pSVar6;
+  bool bVar7;
+  int iVar8;
+  GfxImage *pGVar9;
+  XModelSurfs *pXVar10;
+  ulong64 uVar11;
+  ulonglong uVar12;
+  ulong64 uVar13;
+  uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  ulonglong uVar18;
+  ulonglong uVar17;
+  ulong64 uVar18;
   ulong64 uVar19;
-  ulong64 uVar20;
+  uint uVar20;
   uint uVar21;
   uint uVar22;
-  uint uVar23;
-  ulong64 uVar24;
+  ulong64 uVar23;
+  uint uVar24;
   uint uVar25;
-  uint uVar26;
-  ulong64 uVar27;
+  ulong64 uVar26;
+  float fVar27;
   float fVar28;
   float fVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
+  undefined1 auVar30 [64];
+  float fVar31;
   float fVar32;
   float fVar33;
-  float fVar34;
   uint local_res10;
   ulong64 local_c8;
   
   streamFrontendGlob->touchBufferIndexCounter = streamFrontendGlob->touchBufferIndexCounter + 1;
-  iVar1 = streamFrontendGlob->touchBufferIndex;
+  bufferIndex = streamFrontendGlob->touchBufferIndex;
   if (((ulonglong)&streamFrontendGlob->touchBufferIndex & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
@@ -1519,24 +1521,24 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
   LOCK();
   streamFrontendGlob->touchBufferIndex = streamFrontendGlob->touchBufferIndexCounter & 1;
   UNLOCK();
-  bVar5 = false;
-  uVar2 = (streamFrontendGlob->globalScheduler).mFrame;
-  bVar8 = CL_TransientsWorldMP_IsBRMode();
-  pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBegin;
-  if (bVar8) {
-    pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBeginBR;
+  bVar4 = false;
+  uVar1 = (streamFrontendGlob->globalScheduler).mFrame;
+  bVar7 = CL_TransientsWorldMP_IsBRMode();
+  pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBegin;
+  if (bVar7) {
+    pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBeginBR;
   }
-  if (pdVar6 == (dvar_t *)0x0) {
+  if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar6);
-  fVar32 = (float)(pdVar6->current).integer;
-  bVar8 = CL_TransientsWorldMP_UseLowAlwaysloadedFlagging();
-  pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBias;
-  fVar34 = 0.0;
-  if (((bVar8) && ((streamFrontendGlob->loadSync).startTimeMs < 1)) &&
+  Dvar_CheckFrontendServerThread(pdVar5);
+  fVar31 = (float)(pdVar5->current).integer;
+  bVar7 = CL_TransientsWorldMP_UseLowAlwaysloadedFlagging();
+  pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBias;
+  fVar33 = 0.0;
+  if (((bVar7) && ((streamFrontendGlob->loadSync).startTimeMs < 1)) &&
      ((streamFrontendGlob->loadSync).isActiveInFrontend == false)) {
     if (DVARFLT_stream_distanceCulledImagesDeprioBias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1544,60 +1546,60 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceCulledImagesDeprioBias);
-    fVar30 = (float)(pdVar6->current).integer;
+    fVar29 = (float)(pdVar5->current).integer;
   }
   else {
-    fVar30 = 0.0;
+    fVar29 = 0.0;
   }
-  pdVar6 = DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames;
+  pdVar5 = DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames;
   if (DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames);
-  uVar16 = (pdVar6->current).unsignedInt;
-  uVar13 = 0;
+  uVar15 = (pdVar5->current).unsignedInt;
+  uVar12 = 0;
   local_res10 = 0;
   if ((streamFrontendGlob->imageBits).mWordCount != 0) {
-    auVar31 = ZEXT464(0x7f7fff00);
-    fVar33 = 3.4027977e+38;
+    auVar30 = ZEXT464(0x7f7fff00);
+    fVar32 = 3.4027977e+38;
     do {
-      uVar26 = (uint)uVar13;
-      uVar23 = streamFrontendGlob->imageTouchBits[0][uVar13] |
-               streamFrontendGlob->imageTouchBits[1][uVar13];
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar26) {
+      uVar25 = (uint)uVar12;
+      uVar22 = streamFrontendGlob->imageTouchBits[0][uVar12] |
+               streamFrontendGlob->imageTouchBits[1][uVar12];
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar25) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xf5,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar26) {
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar25) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar25 = ~(streamFrontendGlob->imageBits).mUse[(int)uVar26] &
-               (streamFrontendGlob->imageBits).mStaticForced[(int)uVar26];
-      bVar5 = (bool)(bVar5 | uVar25 != 0);
-      iVar9 = uVar26 * 0x20;
-      uVar25 = uVar25 | uVar23;
-      uVar18 = uVar13;
-      if (uVar25 != 0) {
+      uVar24 = ~(streamFrontendGlob->imageBits).mUse[(int)uVar25] &
+               (streamFrontendGlob->imageBits).mStaticForced[(int)uVar25];
+      bVar4 = (bool)(bVar4 | uVar24 != 0);
+      iVar8 = uVar25 * 0x20;
+      uVar24 = uVar24 | uVar22;
+      uVar17 = uVar12;
+      if (uVar24 != 0) {
         do {
-          pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-          uVar17 = 0x1f - LZCOUNT(uVar25);
-          uVar15 = 1 << ((byte)uVar17 & 0x1f);
-          if ((uVar25 & uVar15) == 0) {
+          pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+          uVar16 = 0x1f - LZCOUNT(uVar24);
+          uVar14 = 1 << ((byte)uVar16 & 0x1f);
+          if ((uVar24 & uVar14) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x150,ASSERT_TYPE_ASSERT,"(touchOrForceBits & mask)","%s");
           }
-          uVar21 = uVar17 + iVar9;
-          uVar25 = uVar25 & ~uVar15;
-          uVar15 = (uVar17 & 3) + 0x10006;
-          if (0x4ffff < uVar21) {
+          uVar20 = uVar16 + iVar8;
+          uVar24 = uVar24 & ~uVar14;
+          uVar14 = (uVar16 & 3) + 0x10006;
+          if (0x4ffff < uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x197,ASSERT_TYPE_ASSERT,
@@ -1612,15 +1614,15 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-          if (((pdVar6->current).enabled != false) &&
-             (pGVar10 = DB_GetGfxImageAtIndex(uVar21 >> 2), (pGVar10->flags >> 6 & 1) == 0)) {
+          if (((pdVar5->current).enabled != false) &&
+             (pGVar9 = DB_GetGfxImageAtIndex(uVar20 >> 2), (pGVar9->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x19c,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          pSVar7 = streamFrontendGlob;
-          uVar17 = streamFrontendGlob->sortListWrite;
-          if (0x4ffff < uVar21) {
+          pSVar6 = streamFrontendGlob;
+          uVar16 = streamFrontendGlob->sortListWrite;
+          if (0x4ffff < uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x16e,ASSERT_TYPE_ASSERT,
@@ -1629,44 +1631,44 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          if (uVar15 < *(uint *)((longlong)
-                                 &streamFrontendGlob->sortLists[uVar17].imagePartDistance._padding_
-                                + (ulonglong)uVar21 * 4)) {
-            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar17].imagePartDistance._padding_ +
-                     (ulonglong)uVar21 * 4) = uVar15;
+          if (uVar14 < *(uint *)((longlong)
+                                 &streamFrontendGlob->sortLists[uVar16].imagePartDistance._padding_
+                                + (ulonglong)uVar20 * 4)) {
+            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar16].imagePartDistance._padding_ +
+                     (ulonglong)uVar20 * 4) = uVar14;
           }
-          Com_BitSetAssert(pSVar7->sortLists[uVar17].imagePartDistance.mValueSet,uVar21,0xa000);
-        } while (uVar25 != 0);
-        uVar18 = (ulonglong)local_res10;
+          Com_BitSetAssert(pSVar6->sortLists[uVar16].imagePartDistance.mValueSet,uVar20,0xa000);
+        } while (uVar24 != 0);
+        uVar17 = (ulonglong)local_res10;
       }
-      uVar25 = (uint)uVar18;
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar25) {
+      uVar24 = (uint)uVar17;
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xfc,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar25) {
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar15 = ~((streamFrontendGlob->imageBits).mStaticForced[(int)uVar26] | uVar23) &
-               (streamFrontendGlob->imageBits).mUse[(int)uVar26];
-      pSVar7 = streamFrontendGlob;
-      pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-      while (streamFrontendGlob = pSVar7, DCONST_DVARBOOL_stream_pedanticAddImageChecks = pdVar6,
-            uVar15 != 0) {
-        uVar25 = 1 << ((byte)(0x1f - LZCOUNT(uVar15)) & 0x1f);
-        if ((uVar15 & uVar25) == 0) {
+      uVar14 = ~((streamFrontendGlob->imageBits).mStaticForced[(int)uVar25] | uVar22) &
+               (streamFrontendGlob->imageBits).mUse[(int)uVar25];
+      pSVar6 = streamFrontendGlob;
+      pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+      while (streamFrontendGlob = pSVar6, DCONST_DVARBOOL_stream_pedanticAddImageChecks = pdVar5,
+            uVar14 != 0) {
+        uVar24 = 1 << ((byte)(0x1f - LZCOUNT(uVar14)) & 0x1f);
+        if ((uVar14 & uVar24) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x168
                              ,ASSERT_TYPE_ASSERT,"(useBits & mask)","%s");
         }
-        uVar17 = (0x1f - LZCOUNT(uVar15)) + iVar9;
-        uVar15 = uVar15 & ~uVar25;
-        if (0x4ffff < uVar17) {
+        uVar16 = (0x1f - LZCOUNT(uVar14)) + iVar8;
+        uVar14 = uVar14 & ~uVar24;
+        if (0x4ffff < uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x197
                              ,ASSERT_TYPE_ASSERT,
@@ -1674,22 +1676,22 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                              "imagePartIndex doesn\'t index TOTAL_IMAGE_PARTS\n\t%i not in [0, %i)")
           ;
         }
-        if (pdVar6 == (dvar_t *)0x0) {
+        if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar6);
-        if (((pdVar6->current).enabled != false) &&
-           (pGVar10 = DB_GetGfxImageAtIndex(uVar17 >> 2), (pGVar10->flags >> 6 & 1) == 0)) {
+        Dvar_CheckFrontendServerThread(pdVar5);
+        if (((pdVar5->current).enabled != false) &&
+           (pGVar9 = DB_GetGfxImageAtIndex(uVar16 >> 2), (pGVar9->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x19c
                              ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        pSVar7 = streamFrontendGlob;
-        uVar25 = streamFrontendGlob->sortListWrite;
-        if (0x4ffff < uVar17) {
+        pSVar6 = streamFrontendGlob;
+        uVar24 = streamFrontendGlob->sortListWrite;
+        if (0x4ffff < uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x16e
                              ,ASSERT_TYPE_ASSERT,
@@ -1699,26 +1701,26 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                             );
         }
         if (0xfefffe <
-            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar25].imagePartDistance._padding_ +
-                     (ulonglong)uVar17 * 4)) {
+            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar24].imagePartDistance._padding_ +
+                     (ulonglong)uVar16 * 4)) {
           *(undefined4 *)
-           ((longlong)&streamFrontendGlob->sortLists[uVar25].imagePartDistance._padding_ +
-           (ulonglong)uVar17 * 4) = 0xfefffe;
+           ((longlong)&streamFrontendGlob->sortLists[uVar24].imagePartDistance._padding_ +
+           (ulonglong)uVar16 * 4) = 0xfefffe;
         }
-        Com_BitSetAssert(pSVar7->sortLists[uVar25].imagePartDistance.mValueSet,uVar17,0xa000);
-        uVar25 = local_res10;
-        pSVar7 = streamFrontendGlob;
-        pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+        Com_BitSetAssert(pSVar6->sortLists[uVar24].imagePartDistance.mValueSet,uVar16,0xa000);
+        uVar24 = local_res10;
+        pSVar6 = streamFrontendGlob;
+        pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
       }
-      if (fVar34 < fVar30) {
-        if ((pSVar7->imageBits).mWordCount <= uVar25) {
+      if (fVar33 < fVar29) {
+        if ((pSVar6->imageBits).mWordCount <= uVar24) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar15 = pSVar7->sortListWrite;
-        if (0x27ff < uVar25) {
+        uVar14 = pSVar6->sortListWrite;
+        if (0x27ff < uVar24) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x1a8
                              ,ASSERT_TYPE_ASSERT,
@@ -1727,18 +1729,18 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                              "dwordIndex doesn\'t index ARRAY_COUNT( mValueSet )\n\t%i not in [0, %i)"
                             );
         }
-        uVar26 = pSVar7->sortLists[uVar15].imagePartDistance.mValueSet[uVar13] &
-                 ~((pSVar7->imageBits).mStaticForced[(int)uVar26] | uVar23);
-        while (uVar26 != 0) {
-          uVar23 = 1 << ((byte)(0x1f - LZCOUNT(uVar26)) & 0x1f);
-          if ((uVar26 & uVar23) == 0) {
+        uVar25 = pSVar6->sortLists[uVar14].imagePartDistance.mValueSet[uVar12] &
+                 ~((pSVar6->imageBits).mStaticForced[(int)uVar25] | uVar22);
+        while (uVar25 != 0) {
+          uVar22 = 1 << ((byte)(0x1f - LZCOUNT(uVar25)) & 0x1f);
+          if ((uVar25 & uVar22) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x17d,ASSERT_TYPE_ASSERT,"(deprioBits & mask)","%s");
           }
-          uVar17 = (0x1f - LZCOUNT(uVar26)) + iVar9;
-          uVar26 = uVar26 & ~uVar23;
-          if (0x4ffff < uVar17) {
+          uVar16 = (0x1f - LZCOUNT(uVar25)) + iVar8;
+          uVar25 = uVar25 & ~uVar22;
+          if (0x4ffff < uVar16) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -1747,33 +1749,33 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          iVar3 = *(int *)((longlong)&pSVar7->sortLists[uVar15].imagePartDistance._padding_ +
-                          (longlong)(int)uVar17 * 4);
-          fVar29 = fVar33;
-          if (iVar3 != -1) {
-            fVar29 = (float)(iVar3 << 7);
+          iVar2 = *(int *)((longlong)&pSVar6->sortLists[uVar14].imagePartDistance._padding_ +
+                          (longlong)(int)uVar16 * 4);
+          fVar28 = fVar32;
+          if (iVar2 != -1) {
+            fVar28 = (float)(iVar2 << 7);
           }
-          uVar25 = local_res10;
-          if ((fVar32 < fVar29) && (fVar29 < auVar31._0_4_)) {
-            if (uVar2 < streamFrontendGlob->imageUsedFrame[uVar17 >> 2]) {
+          uVar24 = local_res10;
+          if ((fVar31 < fVar28) && (fVar28 < auVar30._0_4_)) {
+            if (uVar1 < streamFrontendGlob->imageUsedFrame[uVar16 >> 2]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x186,ASSERT_TYPE_ASSERT,"( frame ) >= ( lastUsedFrame )",
                                  "%s >= %s\n\t%u, %u");
             }
-            uVar23 = uVar2 - streamFrontendGlob->imageUsedFrame[uVar17 >> 2];
-            if (0xf < uVar23) {
-              fVar28 = fVar30;
-              if (uVar23 <= uVar16 + 0xf) {
-                fVar28 = (fVar30 / (float)uVar16) * (float)(uVar23 - 0xf);
+            uVar22 = uVar1 - streamFrontendGlob->imageUsedFrame[uVar16 >> 2];
+            if (0xf < uVar22) {
+              fVar27 = fVar29;
+              if (uVar22 <= uVar15 + 0xf) {
+                fVar27 = (fVar29 / (float)uVar15) * (float)(uVar22 - 0xf);
               }
-              auVar4 = vminss_avx(ZEXT416((uint)(fVar28 + fVar29)),auVar31._0_16_);
-              if ((auVar4._0_4_ & 0x7f800000) == 0x7f800000) {
+              auVar3 = vminss_avx(ZEXT416((uint)(fVar27 + fVar28)),auVar30._0_16_);
+              if ((auVar3._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x4ffff < uVar17) {
+              if (0x4ffff < uVar16) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x168,ASSERT_TYPE_ASSERT,
@@ -1782,217 +1784,217 @@ void __cdecl Stream_UpdateRequests_Internal<1>(void)
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              *(uint *)((longlong)&pSVar7->sortLists[uVar15].imagePartDistance._padding_ +
-                       (ulonglong)uVar17 * 4) = auVar4._0_4_ >> 7;
-              Com_BitSetAssert(pSVar7->sortLists[uVar15].imagePartDistance.mValueSet,uVar17,0xa000);
+              *(uint *)((longlong)&pSVar6->sortLists[uVar14].imagePartDistance._padding_ +
+                       (ulonglong)uVar16 * 4) = auVar3._0_4_ >> 7;
+              Com_BitSetAssert(pSVar6->sortLists[uVar14].imagePartDistance.mValueSet,uVar16,0xa000);
             }
           }
         }
       }
-      local_res10 = uVar25 + 1;
-      uVar13 = (ulonglong)local_res10;
+      local_res10 = uVar24 + 1;
+      uVar12 = (ulonglong)local_res10;
     } while (local_res10 < (streamFrontendGlob->imageBits).mWordCount);
-    if (bVar5) goto LAB_1417cd7ca;
+    if (bVar4) goto LAB_1417cd7ca;
   }
   streamFrontendGlob->forcedState = AllLoaded;
 LAB_1417cd7ca:
-  memset(streamFrontendGlob->imageTouchBits + iVar1,0,0xa000);
-  uVar14 = 0;
-  uVar27 = 0;
-  uVar20 = 0;
-  uVar24 = 0;
+  memset(streamFrontendGlob->imageTouchBits + bufferIndex,0,0xa000);
   uVar13 = 0;
+  uVar26 = 0;
+  uVar19 = 0;
+  uVar23 = 0;
+  uVar12 = 0;
   local_c8 = 0;
   if ((streamFrontendGlob->meshBits).mWordCount != 0) {
     do {
-      uVar16 = (uint)uVar13;
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      uVar15 = (uint)uVar12;
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar26 = (streamFrontendGlob->meshBits).mUse[(int)uVar16];
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      uVar25 = (streamFrontendGlob->meshBits).mUse[(int)uVar15];
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar23 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar16];
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      uVar22 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar15];
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ba,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar25 = ~((streamFrontendGlob->meshBits).mStaticForced[(int)uVar16] &
-                (streamFrontendGlob->meshBits).mUse[(int)uVar16]) &
-               (uVar23 | (streamFrontendGlob->meshRequest).bits[1][uVar13] |
-                         (streamFrontendGlob->meshRequest).bits[0][uVar13]) &
-               (streamFrontendGlob->meshBits).mValid[(int)uVar16];
-      (streamFrontendGlob->meshRequest).bitsStable[uVar13] = uVar25;
-      uVar14 = local_c8;
-      for (; uVar25 != 0; uVar25 = uVar25 & ~uVar17) {
-        uVar17 = 1 << ((byte)(0x1f - LZCOUNT(uVar25)) & 0x1f);
-        uVar22 = (0x1f - LZCOUNT(uVar25)) + uVar16 * 0x20;
-        uVar21 = (streamFrontendGlob->meshRequest).count[0][uVar22] |
-                 (streamFrontendGlob->meshRequest).count[1][uVar22];
-        uVar15 = uVar21 | 0x200000;
-        if ((uVar17 & uVar23) == 0) {
-          uVar15 = uVar21;
+      uVar24 = ~((streamFrontendGlob->meshBits).mStaticForced[(int)uVar15] &
+                (streamFrontendGlob->meshBits).mUse[(int)uVar15]) &
+               (uVar22 | (streamFrontendGlob->meshRequest).bits[1][uVar12] |
+                         (streamFrontendGlob->meshRequest).bits[0][uVar12]) &
+               (streamFrontendGlob->meshBits).mValid[(int)uVar15];
+      (streamFrontendGlob->meshRequest).bitsStable[uVar12] = uVar24;
+      uVar13 = local_c8;
+      for (; uVar24 != 0; uVar24 = uVar24 & ~uVar16) {
+        uVar16 = 1 << ((byte)(0x1f - LZCOUNT(uVar24)) & 0x1f);
+        uVar21 = (0x1f - LZCOUNT(uVar24)) + uVar15 * 0x20;
+        uVar20 = (streamFrontendGlob->meshRequest).count[0][uVar21] |
+                 (streamFrontendGlob->meshRequest).count[1][uVar21];
+        uVar14 = uVar20 | 0x200000;
+        if ((uVar16 & uVar22) == 0) {
+          uVar14 = uVar20;
         }
-        (streamFrontendGlob->meshRequest).countStable[uVar22] = uVar15;
-        (streamFrontendGlob->meshRequest).frame[uVar22] = uVar2;
-        pXVar11 = DB_GetXModelSurfsAtIndex(uVar22);
-        if (pXVar11->shared == (XSurfaceShared *)0x0) {
-          uVar15 = 0;
+        (streamFrontendGlob->meshRequest).countStable[uVar21] = uVar14;
+        (streamFrontendGlob->meshRequest).frame[uVar21] = uVar1;
+        pXVar10 = DB_GetXModelSurfsAtIndex(uVar21);
+        if (pXVar10->shared == (XSurfaceShared *)0x0) {
+          uVar14 = 0;
         }
         else {
-          uVar15 = pXVar11->shared->dataSize;
+          uVar14 = pXVar10->shared->dataSize;
         }
-        if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+        if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar19 = uVar15 + uVar20;
-        if (((streamFrontendGlob->meshBits).mUse[(int)uVar16] & uVar17) == 0) {
-          uVar19 = uVar20;
+        uVar18 = uVar14 + uVar19;
+        if (((streamFrontendGlob->meshBits).mUse[(int)uVar15] & uVar16) == 0) {
+          uVar18 = uVar19;
         }
-        uVar27 = uVar27 + uVar15;
-        uVar12 = uVar24 + 1;
-        if ((uVar26 & uVar17) == 0) {
-          uVar12 = uVar24;
+        uVar26 = uVar26 + uVar14;
+        uVar11 = uVar23 + 1;
+        if ((uVar25 & uVar16) == 0) {
+          uVar11 = uVar23;
         }
-        uVar14 = uVar14 + 1;
-        uVar20 = uVar19;
-        uVar24 = uVar12;
+        uVar13 = uVar13 + 1;
+        uVar19 = uVar18;
+        uVar23 = uVar11;
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      for (uVar26 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar16] &
-                    (streamFrontendGlob->meshBits).mUse[(int)uVar16]; uVar26 != 0;
-          uVar26 = uVar26 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar26)) & 0x1f))) {
-        pXVar11 = DB_GetXModelSurfsAtIndex((0x1f - LZCOUNT(uVar26)) + uVar16 * 0x20);
-        if (pXVar11->shared == (XSurfaceShared *)0x0) {
-          uVar13 = 0;
+      for (uVar25 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar15] &
+                    (streamFrontendGlob->meshBits).mUse[(int)uVar15]; uVar25 != 0;
+          uVar25 = uVar25 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar25)) & 0x1f))) {
+        pXVar10 = DB_GetXModelSurfsAtIndex((0x1f - LZCOUNT(uVar25)) + uVar15 * 0x20);
+        if (pXVar10->shared == (XSurfaceShared *)0x0) {
+          uVar12 = 0;
         }
         else {
-          uVar13 = (ulonglong)pXVar11->shared->dataSize;
+          uVar12 = (ulonglong)pXVar10->shared->dataSize;
         }
-        uVar20 = uVar20 + uVar13;
-        uVar27 = uVar27 + uVar13;
+        uVar19 = uVar19 + uVar12;
+        uVar26 = uVar26 + uVar12;
       }
-      uVar13 = (ulonglong)(uVar16 + 1);
-      local_c8 = uVar14;
-    } while (uVar16 + 1 < (streamFrontendGlob->meshBits).mWordCount);
+      uVar12 = (ulonglong)(uVar15 + 1);
+      local_c8 = uVar13;
+    } while (uVar15 + 1 < (streamFrontendGlob->meshBits).mWordCount);
   }
-  RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,iVar1);
+  RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,bufferIndex);
+  uVar18 = 0;
+  (streamFrontendGlob->desiredStats).desiredAndInuseMeshBytes = uVar19;
+  (streamFrontendGlob->desiredStats).desiredMeshBytes = uVar26;
   uVar19 = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseMeshBytes = uVar20;
-  (streamFrontendGlob->desiredStats).desiredMeshBytes = uVar27;
-  uVar20 = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseMeshCount = uVar24;
-  (streamFrontendGlob->desiredStats).desiredMeshCount = uVar14;
-  uVar13 = 0;
+  (streamFrontendGlob->desiredStats).desiredAndInuseMeshCount = uVar23;
+  (streamFrontendGlob->desiredStats).desiredMeshCount = uVar13;
+  uVar12 = 0;
   if ((streamFrontendGlob->genericBits).mWordCount != 0) {
     do {
-      uVar16 = (uint)uVar13;
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+      uVar15 = (uint)uVar12;
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar26 = (streamFrontendGlob->genericBits).mUse[(int)uVar16];
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+      uVar25 = (streamFrontendGlob->genericBits).mUse[(int)uVar15];
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar23 = (streamFrontendGlob->genericBits).mStaticForced[(int)uVar16];
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+      uVar22 = (streamFrontendGlob->genericBits).mStaticForced[(int)uVar15];
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ba,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar25 = ~((streamFrontendGlob->genericBits).mStaticForced[(int)uVar16] &
-                (streamFrontendGlob->genericBits).mUse[(int)uVar16]) &
-               (uVar23 | (streamFrontendGlob->genericRequest).bits[0][uVar13] |
-                         (streamFrontendGlob->genericRequest).bits[1][uVar13]) &
-               (streamFrontendGlob->genericBits).mValid[(int)uVar16];
-      (streamFrontendGlob->genericRequest).bitsStable[uVar13] = uVar25;
-      for (; uVar25 != 0; uVar25 = uVar25 & ~uVar21) {
-        uVar21 = 1 << ((byte)(0x1f - LZCOUNT(uVar25)) & 0x1f);
-        uVar15 = (0x1f - LZCOUNT(uVar25)) + uVar16 * 0x20;
-        uVar22 = (streamFrontendGlob->genericRequest).count[0][uVar15] |
-                 (streamFrontendGlob->genericRequest).count[1][uVar15];
-        uVar17 = uVar22 | 0x200000;
-        if ((uVar21 & uVar23) == 0) {
-          uVar17 = uVar22;
+      uVar24 = ~((streamFrontendGlob->genericBits).mStaticForced[(int)uVar15] &
+                (streamFrontendGlob->genericBits).mUse[(int)uVar15]) &
+               (uVar22 | (streamFrontendGlob->genericRequest).bits[0][uVar12] |
+                         (streamFrontendGlob->genericRequest).bits[1][uVar12]) &
+               (streamFrontendGlob->genericBits).mValid[(int)uVar15];
+      (streamFrontendGlob->genericRequest).bitsStable[uVar12] = uVar24;
+      for (; uVar24 != 0; uVar24 = uVar24 & ~uVar20) {
+        uVar20 = 1 << ((byte)(0x1f - LZCOUNT(uVar24)) & 0x1f);
+        uVar14 = (0x1f - LZCOUNT(uVar24)) + uVar15 * 0x20;
+        uVar21 = (streamFrontendGlob->genericRequest).count[0][uVar14] |
+                 (streamFrontendGlob->genericRequest).count[1][uVar14];
+        uVar16 = uVar21 | 0x200000;
+        if ((uVar20 & uVar22) == 0) {
+          uVar16 = uVar21;
         }
-        (streamFrontendGlob->genericRequest).countStable[uVar15] = uVar17;
-        (streamFrontendGlob->genericRequest).frame[uVar15] = uVar2;
-        DB_GetStreamKeyAtIndex(uVar15);
-        if ((streamFrontendGlob->genericBits).mWordCount <= uVar16) {
+        (streamFrontendGlob->genericRequest).countStable[uVar14] = uVar16;
+        (streamFrontendGlob->genericRequest).frame[uVar14] = uVar1;
+        DB_GetStreamKeyAtIndex(uVar14);
+        if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar14 = uVar19 + 1;
-        if ((uVar26 & uVar21) == 0) {
-          uVar14 = uVar19;
+        uVar13 = uVar18 + 1;
+        if ((uVar25 & uVar20) == 0) {
+          uVar13 = uVar18;
         }
-        uVar20 = uVar20 + 1;
-        uVar19 = uVar14;
+        uVar19 = uVar19 + 1;
+        uVar18 = uVar13;
       }
-      uVar13 = (ulonglong)(uVar16 + 1);
-    } while (uVar16 + 1 < (streamFrontendGlob->genericBits).mWordCount);
+      uVar12 = (ulonglong)(uVar15 + 1);
+    } while (uVar15 + 1 < (streamFrontendGlob->genericBits).mWordCount);
   }
-  RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,iVar1);
+  RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,bufferIndex);
   (streamFrontendGlob->desiredStats).desiredAndInuseGenericBytes = 0;
   (streamFrontendGlob->desiredStats).desiredGenericBytes = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseGenericCount = uVar19;
-  (streamFrontendGlob->desiredStats).desiredGenericCount = uVar20;
+  (streamFrontendGlob->desiredStats).desiredAndInuseGenericCount = uVar18;
+  (streamFrontendGlob->desiredStats).desiredGenericCount = uVar19;
   Stream_UpdateAllRequestFlags
             (&streamFrontendGlob->meshBits,&streamFrontendGlob->meshRequest,
              CRITSECT_STREAM_MESH_FREEABLE);
@@ -2105,45 +2107,45 @@ LAB_1417cd7ca:
 void __cdecl Stream_UpdateRequests_Internal<0>(void)
 
 {
-  int iVar1;
-  uint uVar2;
-  int iVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  dvar_t *pdVar6;
-  StreamFrontendGlob *pSVar7;
-  bool bVar8;
-  GfxImage *pGVar9;
-  XModelSurfs *pXVar10;
+  int bufferIndex;
+  uint uVar1;
+  int iVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  dvar_t *pdVar5;
+  StreamFrontendGlob *pSVar6;
+  bool bVar7;
+  GfxImage *pGVar8;
+  XModelSurfs *pXVar9;
+  ulong64 uVar10;
   ulong64 uVar11;
-  ulong64 uVar12;
+  uint uVar12;
   uint uVar13;
   uint uVar14;
   uint uVar15;
-  uint uVar16;
-  ulong64 uVar17;
-  uint uVar18;
-  ulong64 uVar19;
+  ulong64 uVar16;
+  uint uVar17;
+  ulong64 uVar18;
+  uint uVar19;
   uint uVar20;
-  uint uVar21;
-  ulonglong uVar22;
-  int iVar23;
-  ulong64 uVar24;
-  uint uVar25;
-  ulong64 uVar26;
-  ulonglong uVar27;
+  ulonglong uVar21;
+  int iVar22;
+  ulong64 uVar23;
+  uint uVar24;
+  ulong64 uVar25;
+  ulonglong uVar26;
+  float fVar27;
   float fVar28;
   float fVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
+  undefined1 auVar30 [64];
+  float fVar31;
   float fVar32;
   float fVar33;
-  float fVar34;
   uint local_res10;
   ulong64 local_c0;
   
   streamFrontendGlob->touchBufferIndexCounter = streamFrontendGlob->touchBufferIndexCounter + 1;
-  iVar1 = streamFrontendGlob->touchBufferIndex;
+  bufferIndex = streamFrontendGlob->touchBufferIndex;
   if (((ulonglong)&streamFrontendGlob->touchBufferIndex & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
@@ -2153,24 +2155,24 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
   LOCK();
   streamFrontendGlob->touchBufferIndex = streamFrontendGlob->touchBufferIndexCounter & 1;
   UNLOCK();
-  bVar5 = false;
-  uVar2 = (streamFrontendGlob->globalScheduler).mFrame;
-  bVar8 = CL_TransientsWorldMP_IsBRMode();
-  pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBegin;
-  if (bVar8) {
-    pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBeginBR;
+  bVar4 = false;
+  uVar1 = (streamFrontendGlob->globalScheduler).mFrame;
+  bVar7 = CL_TransientsWorldMP_IsBRMode();
+  pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBegin;
+  if (bVar7) {
+    pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBeginBR;
   }
-  if (pdVar6 == (dvar_t *)0x0) {
+  if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar6);
-  fVar32 = (float)(pdVar6->current).integer;
-  bVar8 = CL_TransientsWorldMP_UseLowAlwaysloadedFlagging();
-  pdVar6 = DVARFLT_stream_distanceCulledImagesDeprioBias;
-  fVar34 = 0.0;
-  if (((bVar8) && ((streamFrontendGlob->loadSync).startTimeMs < 1)) &&
+  Dvar_CheckFrontendServerThread(pdVar5);
+  fVar31 = (float)(pdVar5->current).integer;
+  bVar7 = CL_TransientsWorldMP_UseLowAlwaysloadedFlagging();
+  pdVar5 = DVARFLT_stream_distanceCulledImagesDeprioBias;
+  fVar33 = 0.0;
+  if (((bVar7) && ((streamFrontendGlob->loadSync).startTimeMs < 1)) &&
      ((streamFrontendGlob->loadSync).isActiveInFrontend == false)) {
     if (DVARFLT_stream_distanceCulledImagesDeprioBias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2178,57 +2180,57 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceCulledImagesDeprioBias);
-    fVar30 = (float)(pdVar6->current).integer;
+    fVar29 = (float)(pdVar5->current).integer;
   }
   else {
-    fVar30 = 0.0;
+    fVar29 = 0.0;
   }
-  pdVar6 = DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames;
+  pdVar5 = DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames;
   if (DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames);
-  uVar15 = (pdVar6->current).unsignedInt;
-  uVar22 = 0;
+  uVar14 = (pdVar5->current).unsignedInt;
+  uVar21 = 0;
   local_res10 = 0;
   if ((streamFrontendGlob->imageBits).mWordCount != 0) {
-    auVar31 = ZEXT464(0x7f7fff00);
-    fVar33 = 3.4027977e+38;
+    auVar30 = ZEXT464(0x7f7fff00);
+    fVar32 = 3.4027977e+38;
     do {
-      uVar14 = (uint)uVar22;
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar14) {
+      uVar13 = (uint)uVar21;
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xf5,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->imageBits).mWordCount <= uVar14) {
+      if ((streamFrontendGlob->imageBits).mWordCount <= uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar27 = (ulonglong)(int)uVar14;
-      uVar25 = ~(streamFrontendGlob->imageBits).mUse[uVar27] &
-               (streamFrontendGlob->imageBits).mStaticForced[uVar27];
-      iVar23 = uVar14 * 0x20;
-      bVar5 = (bool)(bVar5 | uVar25 != 0);
-      if (uVar25 != 0) {
+      uVar26 = (ulonglong)(int)uVar13;
+      uVar24 = ~(streamFrontendGlob->imageBits).mUse[uVar26] &
+               (streamFrontendGlob->imageBits).mStaticForced[uVar26];
+      iVar22 = uVar13 * 0x20;
+      bVar4 = (bool)(bVar4 | uVar24 != 0);
+      if (uVar24 != 0) {
         do {
-          pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-          uVar18 = 0x1f - LZCOUNT(uVar25);
-          uVar14 = 1 << ((byte)uVar18 & 0x1f);
-          if ((uVar25 & uVar14) == 0) {
+          pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+          uVar17 = 0x1f - LZCOUNT(uVar24);
+          uVar13 = 1 << ((byte)uVar17 & 0x1f);
+          if ((uVar24 & uVar13) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x150,ASSERT_TYPE_ASSERT,"(touchOrForceBits & mask)","%s");
           }
-          uVar16 = uVar18 + iVar23;
-          uVar25 = uVar25 & ~uVar14;
-          uVar14 = (uVar18 & 3) + 0x10006;
-          if (0x4ffff < uVar16) {
+          uVar15 = uVar17 + iVar22;
+          uVar24 = uVar24 & ~uVar13;
+          uVar13 = (uVar17 & 3) + 0x10006;
+          if (0x4ffff < uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x197,ASSERT_TYPE_ASSERT,
@@ -2243,15 +2245,15 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-          if (((pdVar6->current).enabled != false) &&
-             (pGVar9 = DB_GetGfxImageAtIndex(uVar16 >> 2), (pGVar9->flags >> 6 & 1) == 0)) {
+          if (((pdVar5->current).enabled != false) &&
+             (pGVar8 = DB_GetGfxImageAtIndex(uVar15 >> 2), (pGVar8->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x19c,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          pSVar7 = streamFrontendGlob;
-          uVar18 = streamFrontendGlob->sortListWrite;
-          if (0x4ffff < uVar16) {
+          pSVar6 = streamFrontendGlob;
+          uVar17 = streamFrontendGlob->sortListWrite;
+          if (0x4ffff < uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x16e,ASSERT_TYPE_ASSERT,
@@ -2260,43 +2262,43 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          if (uVar14 < *(uint *)((longlong)
-                                 &streamFrontendGlob->sortLists[uVar18].imagePartDistance._padding_
-                                + (ulonglong)uVar16 * 4)) {
-            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar18].imagePartDistance._padding_ +
-                     (ulonglong)uVar16 * 4) = uVar14;
+          if (uVar13 < *(uint *)((longlong)
+                                 &streamFrontendGlob->sortLists[uVar17].imagePartDistance._padding_
+                                + (ulonglong)uVar15 * 4)) {
+            *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar17].imagePartDistance._padding_ +
+                     (ulonglong)uVar15 * 4) = uVar13;
           }
-          Com_BitSetAssert(pSVar7->sortLists[uVar18].imagePartDistance.mValueSet,uVar16,0xa000);
-        } while (uVar25 != 0);
-        uVar22 = (ulonglong)(int)local_res10;
-        uVar27 = uVar22;
+          Com_BitSetAssert(pSVar6->sortLists[uVar17].imagePartDistance.mValueSet,uVar15,0xa000);
+        } while (uVar24 != 0);
+        uVar21 = (ulonglong)(int)local_res10;
+        uVar26 = uVar21;
       }
-      if ((streamFrontendGlob->imageBits).mWordCount <= (uint)uVar22) {
+      if ((streamFrontendGlob->imageBits).mWordCount <= (uint)uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xfc,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->imageBits).mWordCount <= (uint)uVar22) {
+      if ((streamFrontendGlob->imageBits).mWordCount <= (uint)uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar14 = ~(streamFrontendGlob->imageBits).mStaticForced[uVar27] &
-               (streamFrontendGlob->imageBits).mUse[uVar27];
-      if (uVar14 != 0) {
+      uVar13 = ~(streamFrontendGlob->imageBits).mStaticForced[uVar26] &
+               (streamFrontendGlob->imageBits).mUse[uVar26];
+      if (uVar13 != 0) {
         do {
-          pdVar6 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-          uVar25 = 1 << ((byte)(0x1f - LZCOUNT(uVar14)) & 0x1f);
-          if ((uVar14 & uVar25) == 0) {
+          pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+          uVar24 = 1 << ((byte)(0x1f - LZCOUNT(uVar13)) & 0x1f);
+          if ((uVar13 & uVar24) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x168,ASSERT_TYPE_ASSERT,"(useBits & mask)","%s");
           }
-          uVar18 = (0x1f - LZCOUNT(uVar14)) + iVar23;
-          uVar14 = uVar14 & ~uVar25;
-          if (0x4ffff < uVar18) {
+          uVar17 = (0x1f - LZCOUNT(uVar13)) + iVar22;
+          uVar13 = uVar13 & ~uVar24;
+          if (0x4ffff < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x197,ASSERT_TYPE_ASSERT,
@@ -2311,15 +2313,15 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-          if (((pdVar6->current).enabled != false) &&
-             (pGVar9 = DB_GetGfxImageAtIndex(uVar18 >> 2), (pGVar9->flags >> 6 & 1) == 0)) {
+          if (((pdVar5->current).enabled != false) &&
+             (pGVar8 = DB_GetGfxImageAtIndex(uVar17 >> 2), (pGVar8->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x19c,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          pSVar7 = streamFrontendGlob;
-          uVar25 = streamFrontendGlob->sortListWrite;
-          if (0x4ffff < uVar18) {
+          pSVar6 = streamFrontendGlob;
+          uVar24 = streamFrontendGlob->sortListWrite;
+          if (0x4ffff < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x16e,ASSERT_TYPE_ASSERT,
@@ -2329,28 +2331,28 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                               );
           }
           if (0xfefffe <
-              *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar25].imagePartDistance._padding_
-                       + (ulonglong)uVar18 * 4)) {
+              *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar24].imagePartDistance._padding_
+                       + (ulonglong)uVar17 * 4)) {
             *(undefined4 *)
-             ((longlong)&streamFrontendGlob->sortLists[uVar25].imagePartDistance._padding_ +
-             (ulonglong)uVar18 * 4) = 0xfefffe;
+             ((longlong)&streamFrontendGlob->sortLists[uVar24].imagePartDistance._padding_ +
+             (ulonglong)uVar17 * 4) = 0xfefffe;
           }
-          Com_BitSetAssert(pSVar7->sortLists[uVar25].imagePartDistance.mValueSet,uVar18,0xa000);
-        } while (uVar14 != 0);
-        uVar22 = (ulonglong)(int)local_res10;
-        uVar27 = uVar22;
+          Com_BitSetAssert(pSVar6->sortLists[uVar24].imagePartDistance.mValueSet,uVar17,0xa000);
+        } while (uVar13 != 0);
+        uVar21 = (ulonglong)(int)local_res10;
+        uVar26 = uVar21;
       }
-      pSVar7 = streamFrontendGlob;
-      uVar14 = (uint)uVar22;
-      if (fVar34 < fVar30) {
-        if ((streamFrontendGlob->imageBits).mWordCount <= uVar14) {
+      pSVar6 = streamFrontendGlob;
+      uVar13 = (uint)uVar21;
+      if (fVar33 < fVar29) {
+        if ((streamFrontendGlob->imageBits).mWordCount <= uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar25 = streamFrontendGlob->sortListWrite;
-        if (0x27ff < uVar14) {
+        uVar24 = streamFrontendGlob->sortListWrite;
+        if (0x27ff < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x1a8
                              ,ASSERT_TYPE_ASSERT,
@@ -2359,18 +2361,18 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                              "dwordIndex doesn\'t index ARRAY_COUNT( mValueSet )\n\t%i not in [0, %i)"
                             );
         }
-        uVar18 = streamFrontendGlob->sortLists[uVar25].imagePartDistance.mValueSet
-                 [uVar22 & 0xffffffff] & ~(streamFrontendGlob->imageBits).mStaticForced[uVar27];
-        while (uVar18 != 0) {
-          uVar14 = 1 << ((byte)(0x1f - LZCOUNT(uVar18)) & 0x1f);
-          if ((uVar18 & uVar14) == 0) {
+        uVar17 = streamFrontendGlob->sortLists[uVar24].imagePartDistance.mValueSet
+                 [uVar21 & 0xffffffff] & ~(streamFrontendGlob->imageBits).mStaticForced[uVar26];
+        while (uVar17 != 0) {
+          uVar13 = 1 << ((byte)(0x1f - LZCOUNT(uVar17)) & 0x1f);
+          if ((uVar17 & uVar13) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x17d,ASSERT_TYPE_ASSERT,"(deprioBits & mask)","%s");
           }
-          uVar16 = (0x1f - LZCOUNT(uVar18)) + iVar23;
-          uVar18 = uVar18 & ~uVar14;
-          if (0x4ffff < uVar16) {
+          uVar15 = (0x1f - LZCOUNT(uVar17)) + iVar22;
+          uVar17 = uVar17 & ~uVar13;
+          if (0x4ffff < uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -2379,33 +2381,33 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          iVar3 = *(int *)((longlong)&pSVar7->sortLists[uVar25].imagePartDistance._padding_ +
-                          (longlong)(int)uVar16 * 4);
-          fVar29 = fVar33;
-          if (iVar3 != -1) {
-            fVar29 = (float)(iVar3 << 7);
+          iVar2 = *(int *)((longlong)&pSVar6->sortLists[uVar24].imagePartDistance._padding_ +
+                          (longlong)(int)uVar15 * 4);
+          fVar28 = fVar32;
+          if (iVar2 != -1) {
+            fVar28 = (float)(iVar2 << 7);
           }
-          uVar14 = local_res10;
-          if ((fVar32 < fVar29) && (fVar29 < auVar31._0_4_)) {
-            if (uVar2 < streamFrontendGlob->imageUsedFrame[uVar16 >> 2]) {
+          uVar13 = local_res10;
+          if ((fVar31 < fVar28) && (fVar28 < auVar30._0_4_)) {
+            if (uVar1 < streamFrontendGlob->imageUsedFrame[uVar15 >> 2]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x186,ASSERT_TYPE_ASSERT,"( frame ) >= ( lastUsedFrame )",
                                  "%s >= %s\n\t%u, %u");
             }
-            uVar13 = uVar2 - streamFrontendGlob->imageUsedFrame[uVar16 >> 2];
-            if (0xf < uVar13) {
-              fVar28 = fVar30;
-              if (uVar13 <= uVar15 + 0xf) {
-                fVar28 = (fVar30 / (float)uVar15) * (float)(uVar13 - 0xf);
+            uVar12 = uVar1 - streamFrontendGlob->imageUsedFrame[uVar15 >> 2];
+            if (0xf < uVar12) {
+              fVar27 = fVar29;
+              if (uVar12 <= uVar14 + 0xf) {
+                fVar27 = (fVar29 / (float)uVar14) * (float)(uVar12 - 0xf);
               }
-              auVar4 = vminss_avx(ZEXT416((uint)(fVar28 + fVar29)),auVar31._0_16_);
-              if ((auVar4._0_4_ & 0x7f800000) == 0x7f800000) {
+              auVar3 = vminss_avx(ZEXT416((uint)(fVar27 + fVar28)),auVar30._0_16_);
+              if ((auVar3._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x4ffff < uVar16) {
+              if (0x4ffff < uVar15) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x168,ASSERT_TYPE_ASSERT,
@@ -2414,213 +2416,213 @@ void __cdecl Stream_UpdateRequests_Internal<0>(void)
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              *(uint *)((longlong)&pSVar7->sortLists[uVar25].imagePartDistance._padding_ +
-                       (ulonglong)uVar16 * 4) = auVar4._0_4_ >> 7;
-              Com_BitSetAssert(pSVar7->sortLists[uVar25].imagePartDistance.mValueSet,uVar16,0xa000);
+              *(uint *)((longlong)&pSVar6->sortLists[uVar24].imagePartDistance._padding_ +
+                       (ulonglong)uVar15 * 4) = auVar3._0_4_ >> 7;
+              Com_BitSetAssert(pSVar6->sortLists[uVar24].imagePartDistance.mValueSet,uVar15,0xa000);
             }
           }
         }
       }
-      local_res10 = uVar14 + 1;
-      uVar22 = (ulonglong)local_res10;
+      local_res10 = uVar13 + 1;
+      uVar21 = (ulonglong)local_res10;
     } while (local_res10 < (streamFrontendGlob->imageBits).mWordCount);
-    if (bVar5) goto LAB_1417cef73;
+    if (bVar4) goto LAB_1417cef73;
   }
   streamFrontendGlob->forcedState = AllLoaded;
 LAB_1417cef73:
-  memset(streamFrontendGlob->imageTouchBits + iVar1,0,0xa000);
-  uVar12 = 0;
-  uVar26 = 0;
-  uVar19 = 0;
-  uVar24 = 0;
-  uVar22 = 0;
+  memset(streamFrontendGlob->imageTouchBits + bufferIndex,0,0xa000);
+  uVar11 = 0;
+  uVar25 = 0;
+  uVar18 = 0;
+  uVar23 = 0;
+  uVar21 = 0;
   local_c0 = 0;
   if ((streamFrontendGlob->meshBits).mWordCount != 0) {
     do {
-      uVar15 = (uint)uVar22;
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      uVar14 = (uint)uVar21;
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar14 = (streamFrontendGlob->meshBits).mUse[(int)uVar15];
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      uVar13 = (streamFrontendGlob->meshBits).mUse[(int)uVar14];
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar25 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar15];
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      uVar24 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar14];
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ba,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar18 = ~((streamFrontendGlob->meshBits).mStaticForced[(int)uVar15] &
-                (streamFrontendGlob->meshBits).mUse[(int)uVar15]) &
-               (streamFrontendGlob->meshBits).mValid[(int)uVar15] & uVar25;
-      (streamFrontendGlob->meshRequest).bitsStable[uVar22] = uVar18;
-      uVar12 = local_c0;
-      for (; uVar18 != 0; uVar18 = uVar18 & ~uVar20) {
-        uVar20 = 1 << ((byte)(0x1f - LZCOUNT(uVar18)) & 0x1f);
-        uVar16 = (0x1f - LZCOUNT(uVar18)) + uVar15 * 0x20;
-        uVar21 = (streamFrontendGlob->meshRequest).count[0][uVar16] |
-                 (streamFrontendGlob->meshRequest).count[1][uVar16];
-        uVar13 = uVar21 | 0x200000;
-        if ((uVar20 & uVar25) == 0) {
-          uVar13 = uVar21;
+      uVar17 = ~((streamFrontendGlob->meshBits).mStaticForced[(int)uVar14] &
+                (streamFrontendGlob->meshBits).mUse[(int)uVar14]) &
+               (streamFrontendGlob->meshBits).mValid[(int)uVar14] & uVar24;
+      (streamFrontendGlob->meshRequest).bitsStable[uVar21] = uVar17;
+      uVar11 = local_c0;
+      for (; uVar17 != 0; uVar17 = uVar17 & ~uVar19) {
+        uVar19 = 1 << ((byte)(0x1f - LZCOUNT(uVar17)) & 0x1f);
+        uVar15 = (0x1f - LZCOUNT(uVar17)) + uVar14 * 0x20;
+        uVar20 = (streamFrontendGlob->meshRequest).count[0][uVar15] |
+                 (streamFrontendGlob->meshRequest).count[1][uVar15];
+        uVar12 = uVar20 | 0x200000;
+        if ((uVar19 & uVar24) == 0) {
+          uVar12 = uVar20;
         }
-        (streamFrontendGlob->meshRequest).countStable[uVar16] = uVar13;
-        (streamFrontendGlob->meshRequest).frame[uVar16] = uVar2;
-        pXVar10 = DB_GetXModelSurfsAtIndex(uVar16);
-        if (pXVar10->shared == (XSurfaceShared *)0x0) {
-          uVar16 = 0;
+        (streamFrontendGlob->meshRequest).countStable[uVar15] = uVar12;
+        (streamFrontendGlob->meshRequest).frame[uVar15] = uVar1;
+        pXVar9 = DB_GetXModelSurfsAtIndex(uVar15);
+        if (pXVar9->shared == (XSurfaceShared *)0x0) {
+          uVar15 = 0;
         }
         else {
-          uVar16 = pXVar10->shared->dataSize;
+          uVar15 = pXVar9->shared->dataSize;
         }
-        if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+        if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar17 = uVar16 + uVar19;
-        if (((streamFrontendGlob->meshBits).mUse[(int)uVar15] & uVar20) == 0) {
-          uVar17 = uVar19;
+        uVar16 = uVar15 + uVar18;
+        if (((streamFrontendGlob->meshBits).mUse[(int)uVar14] & uVar19) == 0) {
+          uVar16 = uVar18;
         }
-        uVar26 = uVar26 + uVar16;
-        uVar11 = uVar24 + 1;
-        if ((uVar14 & uVar20) == 0) {
-          uVar11 = uVar24;
+        uVar25 = uVar25 + uVar15;
+        uVar10 = uVar23 + 1;
+        if ((uVar13 & uVar19) == 0) {
+          uVar10 = uVar23;
         }
-        uVar12 = uVar12 + 1;
-        uVar19 = uVar17;
-        uVar24 = uVar11;
+        uVar11 = uVar11 + 1;
+        uVar18 = uVar16;
+        uVar23 = uVar10;
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->meshBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->meshBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      for (uVar14 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar15] &
-                    (streamFrontendGlob->meshBits).mUse[(int)uVar15]; uVar14 != 0;
-          uVar14 = uVar14 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar14)) & 0x1f))) {
-        pXVar10 = DB_GetXModelSurfsAtIndex((0x1f - LZCOUNT(uVar14)) + uVar15 * 0x20);
-        if (pXVar10->shared == (XSurfaceShared *)0x0) {
-          uVar22 = 0;
+      for (uVar13 = (streamFrontendGlob->meshBits).mStaticForced[(int)uVar14] &
+                    (streamFrontendGlob->meshBits).mUse[(int)uVar14]; uVar13 != 0;
+          uVar13 = uVar13 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar13)) & 0x1f))) {
+        pXVar9 = DB_GetXModelSurfsAtIndex((0x1f - LZCOUNT(uVar13)) + uVar14 * 0x20);
+        if (pXVar9->shared == (XSurfaceShared *)0x0) {
+          uVar21 = 0;
         }
         else {
-          uVar22 = (ulonglong)pXVar10->shared->dataSize;
+          uVar21 = (ulonglong)pXVar9->shared->dataSize;
         }
-        uVar19 = uVar19 + uVar22;
-        uVar26 = uVar26 + uVar22;
+        uVar18 = uVar18 + uVar21;
+        uVar25 = uVar25 + uVar21;
       }
-      uVar22 = (ulonglong)(uVar15 + 1);
-      local_c0 = uVar12;
-    } while (uVar15 + 1 < (streamFrontendGlob->meshBits).mWordCount);
+      uVar21 = (ulonglong)(uVar14 + 1);
+      local_c0 = uVar11;
+    } while (uVar14 + 1 < (streamFrontendGlob->meshBits).mWordCount);
   }
-  RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,iVar1);
-  uVar17 = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseMeshBytes = uVar19;
-  (streamFrontendGlob->desiredStats).desiredMeshBytes = uVar26;
-  uVar19 = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseMeshCount = uVar24;
-  (streamFrontendGlob->desiredStats).desiredMeshCount = uVar12;
-  uVar22 = 0;
+  RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,bufferIndex);
+  uVar16 = 0;
+  (streamFrontendGlob->desiredStats).desiredAndInuseMeshBytes = uVar18;
+  (streamFrontendGlob->desiredStats).desiredMeshBytes = uVar25;
+  uVar18 = 0;
+  (streamFrontendGlob->desiredStats).desiredAndInuseMeshCount = uVar23;
+  (streamFrontendGlob->desiredStats).desiredMeshCount = uVar11;
+  uVar21 = 0;
   if ((streamFrontendGlob->genericBits).mWordCount != 0) {
     do {
-      uVar15 = (uint)uVar22;
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+      uVar14 = (uint)uVar21;
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar14 = (streamFrontendGlob->genericBits).mUse[(int)uVar15];
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+      uVar13 = (streamFrontendGlob->genericBits).mUse[(int)uVar14];
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar25 = (streamFrontendGlob->genericBits).mStaticForced[(int)uVar15];
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+      uVar24 = (streamFrontendGlob->genericBits).mStaticForced[(int)uVar14];
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ba,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+      if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar18 = ~((streamFrontendGlob->genericBits).mStaticForced[(int)uVar15] &
-                (streamFrontendGlob->genericBits).mUse[(int)uVar15]) &
-               (streamFrontendGlob->genericBits).mValid[(int)uVar15] & uVar25;
-      (streamFrontendGlob->genericRequest).bitsStable[uVar22] = uVar18;
-      for (; uVar18 != 0; uVar18 = uVar18 & ~uVar20) {
-        uVar20 = 1 << ((byte)(0x1f - LZCOUNT(uVar18)) & 0x1f);
-        uVar16 = (0x1f - LZCOUNT(uVar18)) + uVar15 * 0x20;
-        uVar21 = (streamFrontendGlob->genericRequest).count[0][uVar16] |
-                 (streamFrontendGlob->genericRequest).count[1][uVar16];
-        uVar13 = uVar21 | 0x200000;
-        if ((uVar20 & uVar25) == 0) {
-          uVar13 = uVar21;
+      uVar17 = ~((streamFrontendGlob->genericBits).mStaticForced[(int)uVar14] &
+                (streamFrontendGlob->genericBits).mUse[(int)uVar14]) &
+               (streamFrontendGlob->genericBits).mValid[(int)uVar14] & uVar24;
+      (streamFrontendGlob->genericRequest).bitsStable[uVar21] = uVar17;
+      for (; uVar17 != 0; uVar17 = uVar17 & ~uVar19) {
+        uVar19 = 1 << ((byte)(0x1f - LZCOUNT(uVar17)) & 0x1f);
+        uVar15 = (0x1f - LZCOUNT(uVar17)) + uVar14 * 0x20;
+        uVar20 = (streamFrontendGlob->genericRequest).count[0][uVar15] |
+                 (streamFrontendGlob->genericRequest).count[1][uVar15];
+        uVar12 = uVar20 | 0x200000;
+        if ((uVar19 & uVar24) == 0) {
+          uVar12 = uVar20;
         }
-        (streamFrontendGlob->genericRequest).countStable[uVar16] = uVar13;
-        (streamFrontendGlob->genericRequest).frame[uVar16] = uVar2;
-        DB_GetStreamKeyAtIndex(uVar16);
-        if ((streamFrontendGlob->genericBits).mWordCount <= uVar15) {
+        (streamFrontendGlob->genericRequest).countStable[uVar15] = uVar12;
+        (streamFrontendGlob->genericRequest).frame[uVar15] = uVar1;
+        DB_GetStreamKeyAtIndex(uVar15);
+        if ((streamFrontendGlob->genericBits).mWordCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        uVar12 = uVar17 + 1;
-        if ((uVar14 & uVar20) == 0) {
-          uVar12 = uVar17;
+        uVar11 = uVar16 + 1;
+        if ((uVar13 & uVar19) == 0) {
+          uVar11 = uVar16;
         }
-        uVar19 = uVar19 + 1;
-        uVar17 = uVar12;
+        uVar18 = uVar18 + 1;
+        uVar16 = uVar11;
       }
-      uVar22 = (ulonglong)(uVar15 + 1);
-    } while (uVar15 + 1 < (streamFrontendGlob->genericBits).mWordCount);
+      uVar21 = (ulonglong)(uVar14 + 1);
+    } while (uVar14 + 1 < (streamFrontendGlob->genericBits).mWordCount);
   }
-  RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,iVar1);
+  RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,bufferIndex);
   (streamFrontendGlob->desiredStats).desiredAndInuseGenericBytes = 0;
   (streamFrontendGlob->desiredStats).desiredGenericBytes = 0;
-  (streamFrontendGlob->desiredStats).desiredAndInuseGenericCount = uVar17;
-  (streamFrontendGlob->desiredStats).desiredGenericCount = uVar19;
+  (streamFrontendGlob->desiredStats).desiredAndInuseGenericCount = uVar16;
+  (streamFrontendGlob->desiredStats).desiredGenericCount = uVar18;
   Stream_UpdateAllRequestFlags
             (&streamFrontendGlob->meshBits,&streamFrontendGlob->meshRequest,
              CRITSECT_STREAM_MESH_FREEABLE);
@@ -2656,7 +2658,7 @@ LAB_1417cef73:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AddImagePartDistance(uint param_1,StreamDistance param_2)
+void __cdecl Stream_AddImagePartDistance(uint imagePartIndex,StreamDistance distance)
 
 {
   uint uVar1;
@@ -2665,7 +2667,7 @@ void __cdecl Stream_AddImagePartDistance(uint param_1,StreamDistance param_2)
   GfxImage *pGVar4;
   
   pdVar3 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-  if (0x4ffff < param_1) {
+  if (0x4ffff < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x197,
                        ASSERT_TYPE_ASSERT,
@@ -2679,7 +2681,7 @@ void __cdecl Stream_AddImagePartDistance(uint param_1,StreamDistance param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
   if ((pdVar3->current).enabled != false) {
-    pGVar4 = DB_GetGfxImageAtIndex(param_1 >> 2);
+    pGVar4 = DB_GetGfxImageAtIndex(imagePartIndex >> 2);
     if ((pGVar4->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x19c,
@@ -2688,20 +2690,20 @@ void __cdecl Stream_AddImagePartDistance(uint param_1,StreamDistance param_2)
   }
   pSVar2 = streamFrontendGlob;
   uVar1 = streamFrontendGlob->sortListWrite;
-  if (0x4ffff < param_1) {
+  if (0x4ffff < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x16e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( assetIndex ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                        ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)");
   }
-  if (param_2.mValue <
+  if (distance.mValue <
       *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar1].imagePartDistance._padding_ +
-               (ulonglong)param_1 * 4)) {
+               (ulonglong)imagePartIndex * 4)) {
     *(uint *)((longlong)&streamFrontendGlob->sortLists[uVar1].imagePartDistance._padding_ +
-             (ulonglong)param_1 * 4) = param_2.mValue;
+             (ulonglong)imagePartIndex * 4) = distance.mValue;
   }
-  Com_BitSetAssert(pSVar2->sortLists[uVar1].imagePartDistance.mValueSet,param_1,0xa000);
+  Com_BitSetAssert(pSVar2->sortLists[uVar1].imagePartDistance.mValueSet,imagePartIndex,0xa000);
   return;
 }
 
@@ -2730,7 +2732,7 @@ void __cdecl Stream_AddImagePartDistance(uint param_1,StreamDistance param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AddImageDistance(uint param_1,StreamDistance param_2)
+void __cdecl Stream_AddImageDistance(uint imageIndex,StreamDistance distance)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -2738,7 +2740,7 @@ void __cdecl Stream_AddImageDistance(uint param_1,StreamDistance param_2)
   GfxImage *pGVar3;
   
   pdVar2 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-  if (0x13fff < param_1) {
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x1a5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )"
@@ -2751,7 +2753,7 @@ void __cdecl Stream_AddImageDistance(uint param_1,StreamDistance param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
   if ((pdVar2->current).enabled != false) {
-    pGVar3 = DB_GetGfxImageAtIndex(param_1);
+    pGVar3 = DB_GetGfxImageAtIndex(imageIndex);
     if ((pGVar3->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x1aa,
@@ -2759,22 +2761,22 @@ void __cdecl Stream_AddImageDistance(uint param_1,StreamDistance param_2)
     }
   }
   pSVar1 = streamFrontendGlob;
-  if (0x13fff < param_1) {
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x16e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( assetIndex ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                        ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)");
   }
-  if (param_2.mValue <
+  if (distance.mValue <
       *(uint *)((longlong)
                 &((StreamSortDistanceTracked<81920> *)(&streamFrontendGlob->materialDistance + 1))->
-                 _padding_ + (ulonglong)param_1 * 4)) {
+                 _padding_ + (ulonglong)imageIndex * 4)) {
     *(uint *)((longlong)
               &((StreamSortDistanceTracked<81920> *)(&streamFrontendGlob->materialDistance + 1))->
-               _padding_ + (ulonglong)param_1 * 4) = param_2.mValue;
+               _padding_ + (ulonglong)imageIndex * 4) = distance.mValue;
   }
-  Com_BitSetAssert((pSVar1->imageDistance).mValueSet,param_1,0x2800);
+  Com_BitSetAssert((pSVar1->imageDistance).mValueSet,imageIndex,0x2800);
   return;
 }
 
@@ -2802,32 +2804,32 @@ void __cdecl Stream_AddImageDistance(uint param_1,StreamDistance param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AddModelDistance(uint param_1,StreamDistance param_2)
+void __cdecl Stream_AddModelDistance(uint modelIndex,StreamDistance distance)
 
 {
   StreamFrontendGlob *pSVar1;
   
   pSVar1 = streamFrontendGlob;
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",0x1ba,
                        ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( (24064 + 512) )",
                        "modelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x16e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( assetIndex ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                        ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)");
   }
-  if (param_2.mValue <
-      *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)param_1 * 4))
-  {
-    *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)param_1 * 4) =
-         param_2.mValue;
+  if (distance.mValue <
+      *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)modelIndex * 4
+               )) {
+    *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)modelIndex * 4)
+         = distance.mValue;
   }
-  Com_BitSetAssert((pSVar1->modelDistance).mValueSet,param_1,0xc00);
+  Com_BitSetAssert((pSVar1->modelDistance).mValueSet,modelIndex,0xc00);
   return;
 }
 
@@ -2884,7 +2886,7 @@ void __cdecl Stream_AddModelDistance(uint param_1,StreamDistance param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_EndUpdateFrameInternal(bool param_1)
+void __cdecl Stream_EndUpdateFrameInternal(bool forPushSyncDisable)
 
 {
   uint uVar1;
@@ -2899,7 +2901,7 @@ void __cdecl Stream_EndUpdateFrameInternal(bool param_1)
   ScopedTempReleaseStreamerFrontendLock local_res10 [8];
   
   tVar6 = Sys_GetCurrentThreadId();
-  if ((s_beginScreenUpdateFrameThread != tVar6) && (!param_1)) {
+  if ((s_beginScreenUpdateFrameThread != tVar6) && (!forPushSyncDisable)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x294,
                        ASSERT_TYPE_ASSERT,
@@ -2924,7 +2926,7 @@ void __cdecl Stream_EndUpdateFrameInternal(bool param_1)
   uVar9 = (streamFrontendGlob->globalScheduler).mSortSubframeCount +
           (streamFrontendGlob->globalScheduler).mCombineSubFrameCount + -1 +
           (streamFrontendGlob->globalScheduler).mUpdateSubFrameCount;
-  if ((uVar1 == uVar9) || (param_1)) {
+  if ((uVar1 == uVar9) || (forPushSyncDisable)) {
     bVar2 = true;
   }
   else {
@@ -2961,7 +2963,7 @@ void __cdecl Stream_EndUpdateFrameInternal(bool param_1)
   if (bVar2) {
     if (uVar1 == uVar9) {
       Stream_Debug_EndOfFullUpdateFrame();
-      if (!param_1) {
+      if (!forPushSyncDisable) {
         Stream_ImageRecord_CopyImagePartDistances
                   (streamFrontendGlob->sortLists + streamFrontendGlob->sortListRead);
         Stream_ImageRecord_TriggerTimedReportIfReady();
@@ -3054,7 +3056,7 @@ void __cdecl Stream_EndUpdateFrameInternal(bool param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall <lambda_9173c41b1d59d5cbd7146a335a292d51>::operator()(void *this,void *param_1)
+bool __thiscall <lambda_9173c41b1d59d5cbd7146a335a292d51>::operator()(void *this,void *__formal)
 
 {
   bool bVar1;
@@ -3077,12 +3079,12 @@ bool __thiscall <lambda_9173c41b1d59d5cbd7146a335a292d51>::operator()(void *this
 
 // 1417CC500  <lambda_invoker_cdecl>  (stream/stream_update.cpp:723)
 
-bool __cdecl <lambda_9173c41b1d59d5cbd7146a335a292d51>::<lambda_invoker_cdecl>(void *param_1)
+bool __cdecl <lambda_9173c41b1d59d5cbd7146a335a292d51>::<lambda_invoker_cdecl>(void *__p1)
 
 {
   bool bVar1;
   
-  bVar1 = operator()((void *)0x0,param_1);
+  bVar1 = operator()((void *)0x0,__p1);
   return bVar1;
 }
 
@@ -3115,7 +3117,7 @@ bool __cdecl <lambda_9173c41b1d59d5cbd7146a335a292d51>::<lambda_invoker_cdecl>(v
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_EndUpdateFrame(bool param_1)
+void __cdecl Stream_EndUpdateFrame(bool forPushSyncDisable)
 
 {
   int iVar1;
@@ -3123,7 +3125,7 @@ void __cdecl Stream_EndUpdateFrame(bool param_1)
   long *plVar3;
   
   tVar2 = Sys_GetCurrentThreadId();
-  if ((s_beginScreenUpdateFrameThread != tVar2) && (!param_1)) {
+  if ((s_beginScreenUpdateFrameThread != tVar2) && (!forPushSyncDisable)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x30c,
                        ASSERT_TYPE_ASSERT,
@@ -3143,7 +3145,7 @@ void __cdecl Stream_EndUpdateFrame(bool param_1)
     *plVar3 = *plVar3 + 1;
     UNLOCK();
     if (iVar1 == 0) {
-      Stream_EndUpdateFrameInternal(param_1);
+      Stream_EndUpdateFrameInternal(forPushSyncDisable);
       if (streamFrontendGlob->isEndingUpdateFrame < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x31b,
@@ -3189,7 +3191,7 @@ void __cdecl Stream_EndUpdateFrame(bool param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl <lambda_4c6a582810900cddbcadf2959537b505>::<lambda_invoker_cdecl>(void *param_1)
+bool __cdecl <lambda_4c6a582810900cddbcadf2959537b505>::<lambda_invoker_cdecl>(void *__p1)
 
 {
   if (((ulonglong)&streamFrontendGlob->isEndingUpdateFrame & 3) != 0) {
@@ -3205,7 +3207,7 @@ bool __cdecl <lambda_4c6a582810900cddbcadf2959537b505>::<lambda_invoker_cdecl>(v
 // 1417D48C0  Stream_BeginScreenUpdateFrameCmd  (stream/stream_update.cpp:809)
 // global s_beginScreenUpdateFrameThread 14f7bc570 HighGlobal threadId_t (4)
 
-void __cdecl Stream_BeginScreenUpdateFrameCmd(void *param_1)
+void __cdecl Stream_BeginScreenUpdateFrameCmd(void *data)
 
 {
   threadId_t tVar1;
@@ -3217,7 +3219,7 @@ void __cdecl Stream_BeginScreenUpdateFrameCmd(void *param_1)
                        "%s");
   }
   s_beginScreenUpdateFrameThread = Sys_GetCurrentThreadId();
-  Stream_BeginUpdateStaticAllClients(*(GameModeType *)param_1);
+  Stream_BeginUpdateStaticAllClients(*(GameModeType *)data);
   tVar1 = Sys_GetCurrentThreadId();
   if (s_beginScreenUpdateFrameThread != tVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3348,29 +3350,29 @@ void __cdecl Stream_EndScreenUpdateFrame(void)
 
 void __cdecl
 Stream_AddBspSurfaceDistance
-          (StreamUpdateMultiView *param_1,float *param_2,uint param_3,Bounds *param_4,
-          Material *param_5)
+          (StreamUpdateMultiView *multiView,float *himipRadiusInvSqPtr,uint himipRadiusInvSqCount,
+          Bounds *bounds,Material *material)
 
 {
   uchar uVar1;
   MaterialTextureDef *pMVar2;
-  GfxImage *pGVar3;
-  float fVar4;
-  byte bVar5;
-  uint uVar6;
-  longlong lVar7;
-  float *pfVar8;
-  ulonglong uVar9;
-  undefined1 auVar10 [64];
+  GfxImage *image;
+  float fVar3;
+  byte bVar4;
+  uint uVar5;
+  longlong lVar6;
+  float *pfVar7;
+  ulonglong uVar8;
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  float fVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
   undefined1 auStackY_148 [32];
   __m128 local_d8;
   __m128 local_c8;
@@ -3381,101 +3383,101 @@ Stream_AddBspSurfaceDistance
   undefined1 extraout_var [60];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_148;
-  auVar13._4_8_ = local_98._4_8_;
-  auVar13._0_4_ = (param_4->midPoint).v[0];
-  auVar13._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_4->midPoint).v[1]),0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_4->midPoint).v[2]),0x20);
-  uVar1 = param_5->layerCount;
-  auVar12._4_8_ = auVar13._4_8_;
-  auVar12._0_4_ = (param_4->halfSize).v[0];
+  auVar12._4_8_ = local_98._4_8_;
+  auVar12._0_4_ = (bounds->midPoint).v[0];
   auVar12._12_4_ = 0;
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_4->halfSize).v[1]),0x10);
-  local_98 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)(param_4->halfSize).v[2]),0x20);
-  auVar12 = vsubps_avx(auVar13,(undefined1  [16])local_98);
-  auVar18 = ZEXT1664(auVar12);
-  auVar19 = ZEXT1664(CONCAT412(auVar13._12_4_ + local_98.m128_f32[3],
-                               CONCAT48(auVar13._8_4_ + local_98.m128_f32[2],
-                                        CONCAT44(auVar13._4_4_ + local_98.m128_f32[1],
-                                                 auVar13._0_4_ + local_98.m128_f32[0]))));
-  if ((uVar1 != '\0') != (bool)((byte)(param_5->materialType >> 6) & 1)) {
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
+  uVar1 = material->layerCount;
+  auVar11._4_8_ = auVar12._4_8_;
+  auVar11._0_4_ = (bounds->halfSize).v[0];
+  auVar11._12_4_ = 0;
+  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+  local_98 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
+  auVar11 = vsubps_avx(auVar12,(undefined1  [16])local_98);
+  auVar17 = ZEXT1664(auVar11);
+  auVar18 = ZEXT1664(CONCAT412(auVar12._12_4_ + local_98.m128_f32[3],
+                               CONCAT48(auVar12._8_4_ + local_98.m128_f32[2],
+                                        CONCAT44(auVar12._4_4_ + local_98.m128_f32[1],
+                                                 auVar12._0_4_ + local_98.m128_f32[0]))));
+  if ((uVar1 != '\0') != (bool)((byte)(material->materialType >> 6) & 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3a3,
                        ASSERT_TYPE_ASSERT,
                        "( ( isLayeredMaterial == static_cast<bool>( material->materialType & MTL_GEOMETRY_FEATURE_LAYERED ) ) )"
                        ,"( material->name ) = %s");
   }
-  lVar7 = (longlong)param_1->viewCount;
-  auVar17 = ZEXT464(0x7f7fffff);
-  auVar13 = auVar17._0_16_;
-  if (0 < lVar7) {
-    pfVar8 = param_1->viewCosFovLimit;
+  lVar6 = (longlong)multiView->viewCount;
+  auVar16 = ZEXT464(0x7f7fffff);
+  auVar12 = auVar16._0_16_;
+  if (0 < lVar6) {
+    pfVar7 = multiView->viewCosFovLimit;
     do {
-      auVar15 = ZEXT1664(auVar13);
-      local_b8 = auVar19._0_16_;
-      auVar13 = vminps_avx((undefined1  [16])local_b8,(undefined1  [16])param_1->viewPos[0].v);
-      local_a8 = auVar18._0_16_;
-      local_c8.m128_f32 = (float  [4])vmaxps_avx(auVar13,local_a8.m128_f32);
-      auVar13 = vsubps_avx((undefined1  [16])local_c8,(undefined1  [16])param_1->viewPos[0].v);
-      auVar11._0_4_ = auVar13._0_4_ * auVar13._0_4_;
-      auVar11._4_4_ = auVar13._4_4_ * auVar13._4_4_;
-      auVar11._8_4_ = auVar13._8_4_ * auVar13._8_4_;
-      auVar11._12_4_ = auVar13._12_4_ * auVar13._12_4_;
-      auVar13 = vinsertps_avx(auVar11,auVar11,8);
-      auVar13 = vhaddps_avx(auVar13,auVar13);
-      local_98 = param_1->viewDir[0].v;
-      auVar13 = vhaddps_avx(auVar13,auVar13);
-      local_d8.m128_u64[0] = param_1->viewPos[0].v.m128_u64[0];
-      local_d8.m128_u64[1] = param_1->viewPos[0].v.m128_u64[1];
-      auVar10._0_4_ =
-           Stream_CalculateDistanceSq_ApplyZoomFactor
-                     ((float4 *)&local_a8,(float4 *)&local_b8,auVar13._0_4_,(float4 *)&local_c8,
-                      (float4 *)&local_d8,(float4 *)&local_98,pfVar8[-0x20],*pfVar8,pfVar8[0x10]);
-      auVar10._4_60_ = extraout_var;
-      pfVar8 = pfVar8 + 1;
-      param_1 = (StreamUpdateMultiView *)(param_1->viewPos + 1);
-      auVar13 = vminss_avx(auVar10._0_16_,auVar15._0_16_);
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
-    if (auVar13._0_4_ != auVar17._0_4_) {
-      auVar13 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),auVar13);
-      auVar18 = ZEXT1664(auVar13);
+      auVar14 = ZEXT1664(auVar12);
+      local_b8 = auVar18._0_16_;
+      auVar12 = vminps_avx((undefined1  [16])local_b8,(undefined1  [16])multiView->viewPos[0].v);
+      local_a8 = auVar17._0_16_;
+      local_c8.m128_f32 = (float  [4])vmaxps_avx(auVar12,local_a8.m128_f32);
+      auVar12 = vsubps_avx((undefined1  [16])local_c8,(undefined1  [16])multiView->viewPos[0].v);
+      auVar10._0_4_ = auVar12._0_4_ * auVar12._0_4_;
+      auVar10._4_4_ = auVar12._4_4_ * auVar12._4_4_;
+      auVar10._8_4_ = auVar12._8_4_ * auVar12._8_4_;
+      auVar10._12_4_ = auVar12._12_4_ * auVar12._12_4_;
+      auVar12 = vinsertps_avx(auVar10,auVar10,8);
+      auVar12 = vhaddps_avx(auVar12,auVar12);
+      local_98 = multiView->viewDir[0].v;
+      auVar12 = vhaddps_avx(auVar12,auVar12);
+      local_d8.m128_u64[0] = multiView->viewPos[0].v.m128_u64[0];
+      local_d8.m128_u64[1] = multiView->viewPos[0].v.m128_u64[1];
+      auVar9._0_4_ = Stream_CalculateDistanceSq_ApplyZoomFactor
+                               ((float4 *)&local_a8,(float4 *)&local_b8,auVar12._0_4_,
+                                (float4 *)&local_c8,(float4 *)&local_d8,(float4 *)&local_98,
+                                pfVar7[-0x20],*pfVar7,pfVar7[0x10]);
+      auVar9._4_60_ = extraout_var;
+      pfVar7 = pfVar7 + 1;
+      multiView = (StreamUpdateMultiView *)(multiView->viewPos + 1);
+      auVar12 = vminss_avx(auVar9._0_16_,auVar14._0_16_);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    if (auVar12._0_4_ != auVar16._0_4_) {
+      auVar12 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),auVar12);
+      auVar17 = ZEXT1664(auVar12);
       if (uVar1 == '\0') {
-        if (param_3 == 0) {
+        if (himipRadiusInvSqCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3b0
                              ,ASSERT_TYPE_ASSERT,"(himipRadiusInvSqCount > 0)","%s");
         }
-        fVar14 = *param_2;
-        if (fVar14 != 0.0) {
-          uVar6 = DB_GetMaterialIndex(param_5);
-          fVar14 = (auVar18._0_4_ + 1.0) * fVar14;
-          if (((uint)fVar14 & 0x7f800000) == 0x7f800000) {
+        fVar13 = *himipRadiusInvSqPtr;
+        if (fVar13 != 0.0) {
+          uVar5 = DB_GetMaterialIndex(material);
+          fVar13 = (auVar17._0_4_ + 1.0) * fVar13;
+          if (((uint)fVar13 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",
                                0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
           }
-          Stream_AddMaterialDistance(uVar6,(StreamDistance)((uint)fVar14 >> 7));
+          Stream_AddMaterialDistance(uVar5,(StreamDistance)((uint)fVar13 >> 7));
         }
       }
-      else if (param_5->textureCount != 0) {
-        fVar16 = 1.0;
-        uVar9 = (ulonglong)param_5->textureCount;
-        lVar7 = 0;
-        fVar14 = 0.0;
+      else if (material->textureCount != 0) {
+        fVar15 = 1.0;
+        uVar8 = (ulonglong)material->textureCount;
+        lVar6 = 0;
+        fVar13 = 0.0;
         do {
-          pMVar2 = param_5->textureTable;
-          pGVar3 = *(GfxImage **)((longlong)&pMVar2->image + lVar7);
-          if (pGVar3 == (GfxImage *)0x0) {
+          pMVar2 = material->textureTable;
+          image = *(GfxImage **)((longlong)&pMVar2->image + lVar6);
+          if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x3c3,ASSERT_TYPE_ASSERT,"( ( image != nullptr ) )","( image ) = %p")
             ;
           }
-          if ((pGVar3->flags >> 6 & 1) != 0) {
-            uVar6 = DB_GetGfxImageIndex(pGVar3);
-            bVar5 = Material_GetTextureLayerIndexFromID((&pMVar2->index)[lVar7]);
-            if (param_5->layerCount <= bVar5) {
+          if ((image->flags >> 6 & 1) != 0) {
+            uVar5 = DB_GetGfxImageIndex(image);
+            bVar4 = Material_GetTextureLayerIndexFromID((&pMVar2->index)[lVar6]);
+            if (material->layerCount <= bVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x3ca,ASSERT_TYPE_ASSERT,
@@ -3483,26 +3485,26 @@ Stream_AddBspSurfaceDistance
                                  "layerIndex doesn\'t index material->layerCount\n\t%i not in [0, %i)"
                                 );
             }
-            if (7 < bVar5) {
+            if (7 < bVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x3cc,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( layerIndex ) < (unsigned)( 8 )",
                                  "layerIndex doesn\'t index MTL_LAYER_LIMIT\n\t%i not in [0, %i)");
             }
-            if ((bVar5 < param_3) && (param_2[bVar5] != fVar14)) {
-              fVar4 = (auVar18._0_4_ + fVar16) * param_2[bVar5];
-              if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
+            if ((bVar4 < himipRadiusInvSqCount) && (himipRadiusInvSqPtr[bVar4] != fVar13)) {
+              fVar3 = (auVar17._0_4_ + fVar15) * himipRadiusInvSqPtr[bVar4];
+              if (((uint)fVar3 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              Stream_AddImageDistance(uVar6,(StreamDistance)((uint)fVar4 >> 7));
+              Stream_AddImageDistance(uVar5,(StreamDistance)((uint)fVar3 >> 7));
             }
           }
-          lVar7 = lVar7 + 0x10;
-          uVar9 = uVar9 - 1;
-        } while (uVar9 != 0);
+          lVar6 = lVar6 + 0x10;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
       return;
     }
@@ -3542,20 +3544,20 @@ Stream_AddBspSurfaceDistance
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Stream_AddBModelDistance(StreamUpdateMultiView *param_1,GfxBrushModel *param_2,vec3_t *param_3)
+Stream_AddBModelDistance(StreamUpdateMultiView *multiView,GfxBrushModel *bmodel,vec3_t *origin)
 
 {
   uint uVar1;
-  Material *pMVar2;
-  uint *puVar3;
-  GfxWorld *pGVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  Material *material;
+  uint *puVar2;
+  GfxWorld *pGVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   
-  pGVar4 = rgp.world;
-  puVar3 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
-  if (param_2 == (GfxBrushModel *)0x0) {
+  pGVar3 = rgp.world;
+  puVar2 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
+  if (bmodel == (GfxBrushModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(bmodel)","%s");
@@ -3565,24 +3567,25 @@ Stream_AddBModelDistance(StreamUpdateMultiView *param_1,GfxBrushModel *param_2,v
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if ((s_world.models + 1 <= param_2) && (param_2 <= s_world.models + s_world.modelCount)) {
-    uVar7 = param_2->startSurfIndex;
-    uVar6 = 0;
+  if ((s_world.models + 1 <= bmodel) && (bmodel <= s_world.models + s_world.modelCount)) {
+    uVar6 = bmodel->startSurfIndex;
+    uVar5 = 0;
     uVar1 = s_world.surfaces.himipRadiusInvSqBmodelIndirection
-            [((longlong)param_2 - (longlong)s_world.models) / 0x60 + -1];
-    if (param_2->surfaceCount != 0) {
+            [((longlong)bmodel - (longlong)s_world.models) / 0x60 + -1];
+    if (bmodel->surfaceCount != 0) {
       do {
-        pMVar2 = (pGVar4->surfaces).surfaces[uVar7].material;
-        if ((pMVar2 != (Material *)0x0) && (pMVar2->textureCount != '\0')) {
+        material = (pGVar3->surfaces).surfaces[uVar6].material;
+        if ((material != (Material *)0x0) && (material->textureCount != '\0')) {
           Stream_AddBspSurfaceDistance
-                    (param_1,s_world.surfaces.himipRadiusInvSqBModelCompacted +
-                             (puVar3[uVar1 + uVar6] & 0xfffffff),puVar3[uVar1 + uVar6] >> 0x1c,
-                     (Bounds *)param_2,pMVar2);
+                    (multiView,
+                     s_world.surfaces.himipRadiusInvSqBModelCompacted +
+                     (puVar2[uVar1 + uVar5] & 0xfffffff),puVar2[uVar1 + uVar5] >> 0x1c,
+                     (Bounds *)bmodel,material);
         }
-        uVar7 = uVar7 + 1;
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-      } while (uVar5 < param_2->surfaceCount);
+        uVar6 = uVar6 + 1;
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+      } while (uVar4 < bmodel->surfaceCount);
     }
     return;
   }
@@ -3612,19 +3615,19 @@ Stream_AddBModelDistance(StreamUpdateMultiView *param_1,GfxBrushModel *param_2,v
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_AddDynamicModelDistance(XModel *param_1,float param_2)
+void __cdecl Stream_AddDynamicModelDistance(XModel *model,float distSq)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
+  uint modelIndex;
   
-  uVar2 = DB_GetXModelIndex(param_1);
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  modelIndex = DB_GetXModelIndex(model);
+  if (((uint)distSq & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
   }
-  Stream_AddModelDistance(uVar2,(StreamDistance)((uint)param_2 >> 7));
+  Stream_AddModelDistance(modelIndex,(StreamDistance)((uint)distSq >> 7));
   pdVar1 = DVARBOOL_stream_hintDynamicXModelsMeshes;
   if (DVARBOOL_stream_hintDynamicXModelsMeshes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3633,7 +3636,7 @@ void __cdecl Stream_AddDynamicModelDistance(XModel *param_1,float param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_hintDynamicXModelsMeshes);
   if ((pdVar1->current).enabled != false) {
-    XModelGetUsableLodForDist(param_1,SQRT(param_2),SQRT(param_2));
+    XModelGetUsableLodForDist(model,SQRT(distSq),SQRT(distSq));
   }
   return;
 }
@@ -3665,7 +3668,7 @@ void __cdecl Stream_AddDynamicModelDistance(XModel *param_1,float param_2)
 
 float __cdecl
 Stream_AddDynamicModelDistanceForMultiView
-          (StreamUpdateMultiView *param_1,XModel *param_2,GfxPlacement *param_3,float param_4)
+          (StreamUpdateMultiView *multiView,XModel *model,GfxPlacement *placement,float scale)
 
 {
   undefined8 uVar1;
@@ -3699,30 +3702,30 @@ Stream_AddDynamicModelDistanceForMultiView
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_58 = (param_3->quat).v[0] * -1.0;
-  fStack_54 = (param_3->quat).v[1] * -1.0;
-  fStack_50 = (param_3->quat).v[2] * -1.0;
-  fStack_4c = (param_3->quat).v[3] * 1.0;
+  local_58 = (placement->quat).v[0] * -1.0;
+  fStack_54 = (placement->quat).v[1] * -1.0;
+  fStack_50 = (placement->quat).v[2] * -1.0;
+  fStack_4c = (placement->quat).v[3] * 1.0;
   auVar4._4_8_ = local_88._4_8_;
-  auVar4._0_4_ = (param_3->origin).v[0];
+  auVar4._0_4_ = (placement->origin).v[0];
   auVar4._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_3->origin).v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_3->origin).v[2]),0x20);
-  if (param_4 == 1.0) {
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(placement->origin).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(placement->origin).v[2]),0x20);
+  if (scale == 1.0) {
     fVar8 = 3.4028235e+38;
     auVar7._4_8_ = auVar4._4_8_;
-    auVar7._0_4_ = (param_2->bounds).midPoint.v[0];
+    auVar7._0_4_ = (model->bounds).midPoint.v[0];
     auVar7._12_4_ = 0;
-    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_2->bounds).midPoint.v[1]),0x10);
-    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_2->bounds).midPoint.v[2]),0x20);
+    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(model->bounds).midPoint.v[1]),0x10);
+    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(model->bounds).midPoint.v[2]),0x20);
     local_b0 = local_78;
     local_a8 = &local_58;
     local_a0 = local_88;
     auVar5._4_8_ = auVar7._4_8_;
-    auVar5._0_4_ = (param_2->bounds).halfSize.v[0];
+    auVar5._0_4_ = (model->bounds).halfSize.v[0];
     auVar5._12_4_ = 0;
-    auVar6 = vinsertps_avx(auVar5,ZEXT416((uint)(param_2->bounds).halfSize.v[1]),0x10);
-    auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_2->bounds).halfSize.v[2]),0x20);
+    auVar6 = vinsertps_avx(auVar5,ZEXT416((uint)(model->bounds).halfSize.v[1]),0x10);
+    auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(model->bounds).halfSize.v[2]),0x20);
     local_98 = local_48;
     local_90 = local_b8;
     _local_88 = vsubps_avx(auVar7,auVar6);
@@ -3733,12 +3736,12 @@ Stream_AddDynamicModelDistanceForMultiView
     fStack_3c = auVar7._12_4_ + auVar6._12_4_;
     local_78 = auVar4;
     Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
-              (param_1,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_b0);
+              (multiView,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_b0);
     bVar2 = local_b8[0] == fVar8;
   }
   else {
-    uVar1 = *(undefined8 *)((longlong)&(param_2->bounds).halfSize + 4);
-    auVar7 = *(undefined1 (*) [16])&param_2->bounds;
+    uVar1 = *(undefined8 *)((longlong)&(model->bounds).halfSize + 4);
+    auVar7 = *(undefined1 (*) [16])&model->bounds;
     local_78._0_4_ = auVar7._0_4_;
     auVar6._4_8_ = auVar4._4_8_;
     auVar6._0_4_ = local_78._0_4_;
@@ -3750,10 +3753,10 @@ Stream_AddDynamicModelDistanceForMultiView
     auVar7 = vshufps_avx(auVar7,auVar7,0xff);
     local_68._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
     auVar3._4_8_ = auVar6._4_8_;
-    auVar3._0_4_ = auVar7._0_4_ * param_4;
+    auVar3._0_4_ = auVar7._0_4_ * scale;
     auVar3._12_4_ = 0;
-    auVar7 = vinsertps_avx(auVar3,ZEXT416((uint)((float)uVar1 * param_4)),0x10);
-    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_4 * local_68._4_4_)),0x20);
+    auVar7 = vinsertps_avx(auVar3,ZEXT416((uint)((float)uVar1 * scale)),0x10);
+    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(scale * local_68._4_4_)),0x20);
     local_78 = vsubps_avx(auVar6,auVar7);
     local_b0 = local_48;
     fVar8 = 3.4028235e+38;
@@ -3769,7 +3772,7 @@ Stream_AddDynamicModelDistanceForMultiView
     local_68 = uVar1;
     _local_48 = auVar4;
     Stream_ViewPos_Iterate<<lambda_c6c915e342a84512cd7b9ee4a8ee367b>_>
-              (param_1,(<lambda_c6c915e342a84512cd7b9ee4a8ee367b> *)&local_b0);
+              (multiView,(<lambda_c6c915e342a84512cd7b9ee4a8ee367b> *)&local_b0);
     bVar2 = local_b8[0] == fVar8;
   }
   if (bVar2) {
@@ -3780,7 +3783,7 @@ Stream_AddDynamicModelDistanceForMultiView
   auVar4 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),ZEXT416((uint)local_b8[0]))
   ;
   auVar9 = ZEXT1664(auVar4);
-  Stream_AddDynamicModelDistance(param_2,auVar4._0_4_);
+  Stream_AddDynamicModelDistance(model,auVar4._0_4_);
   return auVar9._0_4_;
 }
 
@@ -3812,7 +3815,8 @@ Stream_AddDynamicModelDistanceForMultiView
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *param_2,float param_3)
+Stream_AddDynamicWeaponCamoDistance
+          (XModelMaterialOverride *modelOverride,XModel *model,float modelDistSq)
 
 {
   MaterialOverride *pMVar1;
@@ -3838,41 +3842,41 @@ Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *para
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_AddDynamicWeaponCamoDistance");
   uVar15 = 0;
   local_res20 = 0;
-  if (param_1->materialOverrideCount != 0) {
+  if (modelOverride->materialOverrideCount != 0) {
     auVar17 = ZEXT464(0x7f7fffff);
     fVar18 = 1.0;
     do {
-      pMVar1 = param_1->materialOverride[uVar15];
+      pMVar1 = modelOverride->materialOverride[uVar15];
       if (pMVar1 != (MaterialOverride *)0x0) {
         bVar6 = false;
         auVar16 = ZEXT1664(auVar17._0_16_);
         lVar11 = 0;
-        uVar14 = (ulonglong)param_2->numsurfs;
+        uVar14 = (ulonglong)model->numsurfs;
         if (3 < uVar14) {
           pMVar2 = pMVar1->originalMaterial;
-          ppMVar12 = param_2->materialHandles + 2;
+          ppMVar12 = model->materialHandles + 2;
           do {
             if (ppMVar12[-2] == pMVar2) {
               bVar6 = true;
-              auVar4 = vminss_avx(ZEXT416((uint)param_2->himipRadiusInvSq[lVar11]),auVar16._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)model->himipRadiusInvSq[lVar11]),auVar16._0_16_);
               auVar16 = ZEXT1664(auVar4);
             }
             if (ppMVar12[-1] == pMVar2) {
               bVar6 = true;
-              auVar4 = vminss_avx(ZEXT416((uint)param_2->himipRadiusInvSq[lVar11 + 1]),
-                                  auVar16._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)model->himipRadiusInvSq[lVar11 + 1]),auVar16._0_16_)
+              ;
               auVar16 = ZEXT1664(auVar4);
             }
             if (*ppMVar12 == pMVar2) {
               bVar6 = true;
-              auVar4 = vminss_avx(ZEXT416((uint)param_2->himipRadiusInvSq[lVar11 + 2]),
-                                  auVar16._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)model->himipRadiusInvSq[lVar11 + 2]),auVar16._0_16_)
+              ;
               auVar16 = ZEXT1664(auVar4);
             }
             if (ppMVar12[1] == pMVar2) {
               bVar6 = true;
-              auVar4 = vminss_avx(ZEXT416((uint)param_2->himipRadiusInvSq[lVar11 + 3]),
-                                  auVar16._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)model->himipRadiusInvSq[lVar11 + 3]),auVar16._0_16_)
+              ;
               auVar16 = ZEXT1664(auVar4);
             }
             lVar11 = lVar11 + 4;
@@ -3880,11 +3884,11 @@ Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *para
           } while (lVar11 < (longlong)(uVar14 - 3));
         }
         if (lVar11 < (longlong)uVar14) {
-          ppMVar12 = param_2->materialHandles + lVar11;
+          ppMVar12 = model->materialHandles + lVar11;
           do {
             if (*ppMVar12 == pMVar1->originalMaterial) {
               bVar6 = true;
-              auVar4 = vminss_avx(ZEXT416((uint)param_2->himipRadiusInvSq[lVar11]),auVar16._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)model->himipRadiusInvSq[lVar11]),auVar16._0_16_);
               auVar16 = ZEXT1664(auVar4);
             }
             lVar11 = lVar11 + 1;
@@ -3892,7 +3896,7 @@ Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *para
           } while (lVar11 < (longlong)uVar14);
         }
         if (bVar6) {
-          fVar5 = (param_3 + fVar18) * auVar16._0_4_;
+          fVar5 = (modelDistSq + fVar18) * auVar16._0_4_;
           if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",
@@ -4002,7 +4006,7 @@ Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *para
       }
       local_res20 = (int)uVar15 + 1;
       uVar15 = (ulonglong)local_res20;
-    } while (local_res20 < param_1->materialOverrideCount);
+    } while (local_res20 < modelOverride->materialOverrideCount);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4031,20 +4035,20 @@ Stream_AddDynamicWeaponCamoDistance(XModelMaterialOverride *param_1,XModel *para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *cmd)
 
 {
   byte bVar1;
   longlong lVar2;
   longlong lVar3;
-  XModel *pXVar4;
-  dvar_t *pdVar5;
-  int iVar6;
-  longlong lVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
+  XModel *model;
+  dvar_t *pdVar4;
+  int iVar5;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  float modelDistSq;
+  undefined1 auVar9 [64];
   undefined1 auStackY_e8 [32];
   float *local_90;
   vec4_t local_70;
@@ -4053,8 +4057,8 @@ void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_SceneDObjs");
-  pdVar5 = DCONST_DVARBOOL_stream_hintDobjs;
-  if (param_1->iterateSceneEntities == false) {
+  pdVar4 = DCONST_DVARBOOL_stream_hintDobjs;
+  if (cmd->iterateSceneEntities == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x49d,
                        ASSERT_TYPE_ASSERT,"(cmd->iterateSceneEntities)","%s");
@@ -4065,12 +4069,12 @@ void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintDobjs);
-  iVar6 = scene.sceneDObjCount;
-  if ((pdVar5->current).enabled != false) {
-    lVar7 = (longlong)scene.sceneDObjCount;
+  iVar5 = scene.sceneDObjCount;
+  if ((pdVar4->current).enabled != false) {
+    lVar6 = (longlong)scene.sceneDObjCount;
     if (0 < scene.sceneDObjCount) {
       local_90 = scene.sceneDObj[0].placement.placement.quat.v + 2;
-      auVar11 = ZEXT464(0x3f800000);
+      auVar9 = ZEXT464(0x3f800000);
       do {
         lVar2 = *(longlong *)(local_90 + 0x157);
         if (lVar2 == 0) {
@@ -4093,31 +4097,31 @@ void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *param_1)
         GfxSceneEntity_GetPlacementOrigin((GfxSceneEntity *)(local_90 + -5),local_60);
         local_70._0_8_ = *(undefined8 *)(local_90 + -2);
         local_70._8_8_ = *(undefined8 *)local_90;
-        uVar9 = 0;
+        uVar8 = 0;
         if (bVar1 != 0) {
           do {
-            pXVar4 = *(XModel **)(lVar3 + uVar9 * 8);
-            if (pXVar4 == (XModel *)0x0) {
+            model = *(XModel **)(lVar3 + uVar8 * 8);
+            if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x4c4,ASSERT_TYPE_ASSERT,"(model)","%s");
             }
-            fVar10 = Stream_AddDynamicModelDistanceForMultiView
-                               (&param_1->multiView,pXVar4,(GfxPlacement *)&local_70._s_1,
-                                auVar11._0_4_);
+            modelDistSq = Stream_AddDynamicModelDistanceForMultiView
+                                    (&cmd->multiView,model,(GfxPlacement *)&local_70._s_1,
+                                     auVar9._0_4_);
             if (*(longlong *)(lVar2 + 0x110) != 0) {
               Stream_AddDynamicWeaponCamoDistance
-                        ((XModelMaterialOverride *)(*(longlong *)(lVar2 + 0x110) + uVar9 * 0x10),
-                         pXVar4,fVar10);
+                        ((XModelMaterialOverride *)(*(longlong *)(lVar2 + 0x110) + uVar8 * 0x10),
+                         model,modelDistSq);
             }
-            uVar8 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar8;
-          } while (uVar8 != bVar1);
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+          } while (uVar7 != bVar1);
         }
         local_90 = local_90 + 0x164;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
-      if (iVar6 != scene.sceneDObjCount) {
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
+      if (iVar5 != scene.sceneDObjCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x4ca,
                            ASSERT_TYPE_ASSERT,"( sceneDObjCount ) == ( scene.sceneDObjCount )",
@@ -4175,32 +4179,32 @@ void __cdecl Stream_UpdateDynamic_SceneDObjs(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *param_1)
+void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *cmd)
 
 {
   ulong64 uVar1;
   dvar_t *pdVar2;
-  StreamUpdateMultiView *pSVar3;
-  bool bVar4;
-  int iVar5;
-  ulong64 uVar6;
-  GfxBrushModel *pGVar7;
-  DObj *pDVar8;
-  XModel *pXVar9;
-  int iVar10;
-  gentity_s *pgVar11;
-  longlong lVar12;
-  longlong lVar13;
-  StreamUpdateMultiView *pSVar14;
-  uint uVar15;
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  StreamUpdateMultiView *multiView;
+  bool bVar3;
+  int iVar4;
+  ulong64 uVar5;
+  GfxBrushModel *bmodel;
+  DObj *obj;
+  XModel *model;
+  int modelIndex;
+  gentity_s *ent;
+  longlong lVar6;
+  longlong lVar7;
+  StreamUpdateMultiView *multiView_00;
+  uint uVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_188 [32];
   float local_148;
   uint local_144;
@@ -4244,18 +4248,18 @@ void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *param
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintDobjs);
   if ((pdVar2->current).enabled != false) {
-    pSVar14 = &param_1->multiView;
-    uVar6 = (ulong64)level.num_entities;
+    multiView_00 = &cmd->multiView;
+    uVar5 = (ulong64)level.num_entities;
     local_144 = 0;
-    local_138 = pSVar14;
+    local_138 = multiView_00;
     if (0 < level.num_entities) {
       local_130 = 0;
       local_128 = 0;
-      fVar23 = 3.4028235e+38;
+      fVar16 = 3.4028235e+38;
       do {
-        lVar12 = local_128;
-        lVar13 = local_130;
-        uVar15 = local_144;
+        lVar6 = local_128;
+        lVar7 = local_130;
+        uVar8 = local_144;
         if (0x7ff < local_144) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -4276,57 +4280,55 @@ void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *param
                              ,"%s");
         }
         if (g_entityIsInUse[local_130] != '\0') {
-          pgVar11 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + local_128);
-          if (((pgVar11->s).eType == ET_SCRIPTMOVER) &&
-             (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                      ::TestFlagInternal(&(pgVar11->s).lerp,ACTIVE,1), bVar4)) {
-            local_144 = (pgVar11->s).index.brushModel;
-            pGVar7 = R_GetBrushModel(local_144);
-            Stream_AddBModelDistance(pSVar14,pGVar7,&(pgVar11->r).currentOrigin);
-            uVar6 = CoD_XXH64(&local_144,4,uVar6);
-            uVar6 = CoD_XXH64(&(pgVar11->r).currentOrigin,0xc,uVar6);
+          ent = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + local_128);
+          if (((ent->s).eType == ET_SCRIPTMOVER) &&
+             (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                      ::TestFlagInternal(&(ent->s).lerp,ACTIVE,1), bVar3)) {
+            local_144 = (ent->s).index.brushModel;
+            bmodel = R_GetBrushModel(local_144);
+            Stream_AddBModelDistance(multiView_00,bmodel,&(ent->r).currentOrigin);
+            uVar5 = CoD_XXH64(&local_144,4,uVar5);
+            uVar5 = CoD_XXH64(&(ent->r).currentOrigin,0xc,uVar5);
           }
           else {
-            pDVar8 = Com_GetServerDObjForEnt(pgVar11);
-            if (pDVar8 != (DObj *)0x0) {
-              local_e0 = (pgVar11->r).currentOrigin.v[0];
-              local_dc = (pgVar11->r).currentOrigin.v[1];
-              local_d8 = (pgVar11->r).currentOrigin.v[2];
-              AnglesToQuat(&(pgVar11->r).currentAngles,&local_f0);
-              iVar5 = DObjGetNumModels(pDVar8);
-              pSVar3 = local_138;
-              iVar10 = 0;
-              pSVar14 = local_138;
-              if (iVar5 != 0) {
-                fVar19 = -1.0;
-                fVar20 = -1.0;
-                fVar21 = -1.0;
-                fVar22 = 1.0;
+            obj = Com_GetServerDObjForEnt(ent);
+            if (obj != (DObj *)0x0) {
+              local_e0 = (ent->r).currentOrigin.v[0];
+              local_dc = (ent->r).currentOrigin.v[1];
+              local_d8 = (ent->r).currentOrigin.v[2];
+              AnglesToQuat(&(ent->r).currentAngles,&local_f0);
+              iVar4 = DObjGetNumModels(obj);
+              multiView = local_138;
+              modelIndex = 0;
+              multiView_00 = local_138;
+              if (iVar4 != 0) {
+                fVar12 = -1.0;
+                fVar13 = -1.0;
+                fVar14 = -1.0;
+                fVar15 = 1.0;
                 do {
-                  pXVar9 = DObjGetModel(pDVar8,iVar10);
-                  local_88 = fVar19 * local_f0.v[0];
-                  fStack_84 = fVar20 * local_f0.v[1];
-                  fStack_80 = fVar21 * local_f0.v[2];
-                  fStack_7c = fVar22 * local_f0.v[3];
-                  auVar16._4_8_ = local_c8._4_8_;
-                  auVar16._0_4_ = local_e0;
-                  auVar16._12_4_ = 0;
-                  auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)local_dc),0x10);
-                  local_c8 = vinsertps_avx(auVar16,ZEXT416((uint)local_d8),0x20);
-                  auVar18._4_8_ = local_b8._4_8_;
-                  auVar18._0_4_ = (pXVar9->bounds).midPoint.v[0];
-                  auVar18._12_4_ = 0;
-                  auVar16 = vinsertps_avx(auVar18,ZEXT416((uint)(pXVar9->bounds).midPoint.v[1]),0x10
-                                         );
-                  local_b8 = vinsertps_avx(auVar16,ZEXT416((uint)(pXVar9->bounds).midPoint.v[2]),
-                                           0x20);
-                  auVar17._4_8_ = local_a8._4_8_;
-                  auVar17._0_4_ = (pXVar9->bounds).halfSize.v[0];
-                  auVar17._12_4_ = 0;
-                  auVar16 = vinsertps_avx(auVar17,ZEXT416((uint)(pXVar9->bounds).halfSize.v[1]),0x10
-                                         );
-                  local_a8 = vinsertps_avx(auVar16,ZEXT416((uint)(pXVar9->bounds).halfSize.v[2]),
-                                           0x20);
+                  model = DObjGetModel(obj,modelIndex);
+                  local_88 = fVar12 * local_f0.v[0];
+                  fStack_84 = fVar13 * local_f0.v[1];
+                  fStack_80 = fVar14 * local_f0.v[2];
+                  fStack_7c = fVar15 * local_f0.v[3];
+                  auVar9._4_8_ = local_c8._4_8_;
+                  auVar9._0_4_ = local_e0;
+                  auVar9._12_4_ = 0;
+                  auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)local_dc),0x10);
+                  local_c8 = vinsertps_avx(auVar9,ZEXT416((uint)local_d8),0x20);
+                  auVar11._4_8_ = local_b8._4_8_;
+                  auVar11._0_4_ = (model->bounds).midPoint.v[0];
+                  auVar11._12_4_ = 0;
+                  auVar9 = vinsertps_avx(auVar11,ZEXT416((uint)(model->bounds).midPoint.v[1]),0x10);
+                  local_b8 = vinsertps_avx(auVar9,ZEXT416((uint)(model->bounds).midPoint.v[2]),0x20)
+                  ;
+                  auVar10._4_8_ = local_a8._4_8_;
+                  auVar10._0_4_ = (model->bounds).halfSize.v[0];
+                  auVar10._12_4_ = 0;
+                  auVar9 = vinsertps_avx(auVar10,ZEXT416((uint)(model->bounds).halfSize.v[1]),0x10);
+                  local_a8 = vinsertps_avx(auVar9,ZEXT416((uint)(model->bounds).halfSize.v[2]),0x20)
+                  ;
                   local_78 = vsubps_avx(local_b8,local_a8);
                   local_68 = local_b8._0_4_ + local_a8._0_4_;
                   fStack_64 = local_b8._4_4_ + local_a8._4_4_;
@@ -4336,48 +4338,48 @@ void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *param
                   local_110 = local_78;
                   local_108 = &local_68;
                   local_100 = &local_148;
-                  local_148 = fVar23;
+                  local_148 = fVar16;
                   local_118 = &local_88;
                   local_98 = local_c8;
                   Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
-                            (pSVar3,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_120);
-                  if (local_148 == fVar23) {
+                            (multiView,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_120);
+                  if (local_148 == fVar16) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                        ,0x423,ASSERT_TYPE_ASSERT,"(distSq != 3.402823466e+38F)","%s"
                                       );
                   }
-                  auVar16 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),
-                                       ZEXT416((uint)local_148));
-                  local_148 = auVar16._0_4_;
-                  Stream_AddDynamicModelDistance(pXVar9,local_148);
-                  local_140[0] = DB_GetXModelIndex(pXVar9);
-                  uVar6 = CoD_XXH64(local_140,4,uVar6);
-                  uVar6 = CoD_XXH64(&local_f0,0x1c,uVar6);
-                  iVar10 = iVar10 + 1;
-                  lVar12 = local_128;
-                  lVar13 = local_130;
-                  pSVar14 = local_138;
-                  uVar15 = local_144;
-                } while (iVar10 != iVar5);
+                  auVar9 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),
+                                      ZEXT416((uint)local_148));
+                  local_148 = auVar9._0_4_;
+                  Stream_AddDynamicModelDistance(model,local_148);
+                  local_140[0] = DB_GetXModelIndex(model);
+                  uVar5 = CoD_XXH64(local_140,4,uVar5);
+                  uVar5 = CoD_XXH64(&local_f0,0x1c,uVar5);
+                  modelIndex = modelIndex + 1;
+                  lVar6 = local_128;
+                  lVar7 = local_130;
+                  multiView_00 = local_138;
+                  uVar8 = local_144;
+                } while (modelIndex != iVar4);
               }
             }
           }
         }
-        local_144 = uVar15 + 1;
-        local_130 = lVar13 + 1;
-        local_128 = lVar12 + 0x5b0;
+        local_144 = uVar8 + 1;
+        local_130 = lVar7 + 1;
+        local_128 = lVar6 + 0x5b0;
       } while ((int)local_144 < level.num_entities);
     }
     uVar1 = (streamFrontendGlob->loadSync).serverEntitiesCheck;
-    if ((uVar1 != 0) && (uVar1 != uVar6)) {
+    if ((uVar1 != 0) && (uVar1 != uVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x50a,
                          ASSERT_TYPE_ASSERT,
                          "(streamFrontendGlob->loadSync.serverEntitiesCheck == 0 || streamFrontendGlob->loadSync.serverEntitiesCheck == hash)"
                          ,"%s");
     }
-    (streamFrontendGlob->loadSync).serverEntitiesCheck = uVar6;
+    (streamFrontendGlob->loadSync).serverEntitiesCheck = uVar5;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4407,22 +4409,22 @@ void __cdecl StreamSP_UpdateDynamic_ServerEntities(StreamDynamicUpdateCmd *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_SceneModels(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_SceneModels(StreamDynamicUpdateCmd *cmd)
 
 {
-  XModel *pXVar1;
-  DObj *pDVar2;
-  XModelMaterialOverride *pXVar3;
-  dvar_t *pdVar4;
-  long lVar5;
-  XModel **ppXVar6;
-  ulonglong uVar7;
-  float fVar8;
-  float fVar9;
+  XModel *model;
+  DObj *pDVar1;
+  XModelMaterialOverride *modelOverride;
+  dvar_t *pdVar2;
+  long lVar3;
+  XModel **ppXVar4;
+  ulonglong uVar5;
+  float modelDistSq;
+  float fVar6;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_SceneModels");
-  pdVar4 = DCONST_DVARBOOL_stream_hintSceneModels;
-  if (param_1->iterateSceneEntities == false) {
+  pdVar2 = DCONST_DVARBOOL_stream_hintSceneModels;
+  if (cmd->iterateSceneEntities == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"(cmd->iterateSceneEntities)","%s");
@@ -4433,34 +4435,35 @@ void __cdecl Stream_UpdateDynamic_SceneModels(StreamDynamicUpdateCmd *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintSceneModels);
-  lVar5 = scene.sceneModelCount;
-  if ((pdVar4->current).enabled != false) {
+  lVar3 = scene.sceneModelCount;
+  if ((pdVar2->current).enabled != false) {
     if (scene.sceneModelCount != 0) {
-      ppXVar6 = &scene.sceneModel[0].model;
-      uVar7 = (ulonglong)(uint)scene.sceneModelCount;
-      fVar9 = 0.0;
+      ppXVar4 = &scene.sceneModel[0].model;
+      uVar5 = (ulonglong)(uint)scene.sceneModelCount;
+      fVar6 = 0.0;
       do {
-        if (fVar9 < *(float *)((longlong)ppXVar6 + 0x4c)) {
-          pXVar1 = *ppXVar6;
-          if (pXVar1 == (XModel *)0x0) {
+        if (fVar6 < *(float *)((longlong)ppXVar4 + 0x4c)) {
+          model = *ppXVar4;
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x525,ASSERT_TYPE_ASSERT,"(model)","%s");
           }
-          pDVar2 = (DObj *)ppXVar6[1];
-          fVar8 = Stream_AddDynamicModelDistanceForMultiView
-                            (&param_1->multiView,pXVar1,(GfxPlacement *)(ppXVar6 + 6),
-                             *(float *)((longlong)ppXVar6 + 0x4c));
-          if ((pDVar2 != (DObj *)0x0) &&
-             (pXVar3 = pDVar2->modelMaterialOverrides, pXVar3 != (XModelMaterialOverride *)0x0)) {
-            Stream_AddDynamicWeaponCamoDistance(pXVar3,pXVar1,fVar8);
+          pDVar1 = (DObj *)ppXVar4[1];
+          modelDistSq = Stream_AddDynamicModelDistanceForMultiView
+                                  (&cmd->multiView,model,(GfxPlacement *)(ppXVar4 + 6),
+                                   *(float *)((longlong)ppXVar4 + 0x4c));
+          if ((pDVar1 != (DObj *)0x0) &&
+             (modelOverride = pDVar1->modelMaterialOverrides,
+             modelOverride != (XModelMaterialOverride *)0x0)) {
+            Stream_AddDynamicWeaponCamoDistance(modelOverride,model,modelDistSq);
           }
         }
-        ppXVar6 = ppXVar6 + 0x13;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppXVar4 = ppXVar4 + 0x13;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    if (lVar5 != scene.sceneModelCount) {
+    if (lVar3 != scene.sceneModelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x52b,
                          ASSERT_TYPE_ASSERT,
@@ -4503,25 +4506,25 @@ void __cdecl Stream_UpdateDynamic_SceneModels(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_SceneBrushes(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_SceneBrushes(StreamDynamicUpdateCmd *cmd)
 
 {
   uint uVar1;
-  GfxBrushModel *pGVar2;
-  Material *pMVar3;
-  dvar_t *pdVar4;
-  uint *puVar5;
-  GfxWorld *pGVar6;
-  long lVar7;
+  GfxBrushModel *bounds;
+  Material *material;
+  dvar_t *pdVar2;
+  uint *puVar3;
+  GfxWorld *pGVar4;
+  long lVar5;
+  uint uVar6;
+  ulonglong uVar7;
   uint uVar8;
   ulonglong uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  GfxBrushModel **ppGVar12;
+  GfxBrushModel **ppGVar10;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_SceneBrushes");
-  pdVar4 = DCONST_DVARBOOL_stream_hintSceneBrushes;
-  if (param_1->iterateSceneEntities == false) {
+  pdVar2 = DCONST_DVARBOOL_stream_hintSceneBrushes;
+  if (cmd->iterateSceneEntities == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x532,
                        ASSERT_TYPE_ASSERT,"(cmd->iterateSceneEntities)","%s");
@@ -4532,16 +4535,16 @@ void __cdecl Stream_UpdateDynamic_SceneBrushes(StreamDynamicUpdateCmd *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintSceneBrushes);
-  lVar7 = scene.sceneBrushCount;
-  if ((pdVar4->current).enabled != false) {
+  lVar5 = scene.sceneBrushCount;
+  if ((pdVar2->current).enabled != false) {
     if (scene.sceneBrushCount != 0) {
-      ppGVar12 = &scene.sceneBrush[0].bmodel;
-      uVar11 = (ulonglong)(uint)scene.sceneBrushCount;
+      ppGVar10 = &scene.sceneBrush[0].bmodel;
+      uVar9 = (ulonglong)(uint)scene.sceneBrushCount;
       do {
-        pGVar6 = rgp.world;
-        puVar5 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
-        pGVar2 = *ppGVar12;
-        if (pGVar2 == (GfxBrushModel *)0x0) {
+        pGVar4 = rgp.world;
+        puVar3 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
+        bounds = *ppGVar10;
+        if (bounds == (GfxBrushModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3da
                              ,ASSERT_TYPE_ASSERT,"(bmodel)","%s");
@@ -4551,37 +4554,37 @@ void __cdecl Stream_UpdateDynamic_SceneBrushes(StreamDynamicUpdateCmd *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3db
                              ,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
         }
-        if ((pGVar2 < s_world.models + 1) || (s_world.models + s_world.modelCount < pGVar2)) {
+        if ((bounds < s_world.models + 1) || (s_world.models + s_world.modelCount < bounds)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x3de
                              ,ASSERT_TYPE_ASSERT,
                              "(s_world.models + 1) <= (bmodel) && (bmodel) <= (s_world.models + s_world.modelCount)"
                              ,"%s\n\t0x%p not in [0x%p, 0x%p]");
         }
-        uVar10 = pGVar2->startSurfIndex;
+        uVar8 = bounds->startSurfIndex;
         uVar1 = s_world.surfaces.himipRadiusInvSqBmodelIndirection
-                [((longlong)pGVar2 - (longlong)s_world.models) / 0x60 + -1];
-        uVar9 = 0;
-        if (pGVar2->surfaceCount != 0) {
+                [((longlong)bounds - (longlong)s_world.models) / 0x60 + -1];
+        uVar7 = 0;
+        if (bounds->surfaceCount != 0) {
           do {
-            pMVar3 = (pGVar6->surfaces).surfaces[uVar10].material;
-            if ((pMVar3 != (Material *)0x0) && (pMVar3->textureCount != '\0')) {
+            material = (pGVar4->surfaces).surfaces[uVar8].material;
+            if ((material != (Material *)0x0) && (material->textureCount != '\0')) {
               Stream_AddBspSurfaceDistance
-                        (&param_1->multiView,
+                        (&cmd->multiView,
                          s_world.surfaces.himipRadiusInvSqBModelCompacted +
-                         (puVar5[uVar1 + uVar9] & 0xfffffff),puVar5[uVar1 + uVar9] >> 0x1c,
-                         (Bounds *)pGVar2,pMVar3);
+                         (puVar3[uVar1 + uVar7] & 0xfffffff),puVar3[uVar1 + uVar7] >> 0x1c,
+                         (Bounds *)bounds,material);
             }
-            uVar10 = uVar10 + 1;
-            uVar8 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar8;
-          } while (uVar8 < pGVar2->surfaceCount);
+            uVar8 = uVar8 + 1;
+            uVar6 = (int)uVar7 + 1;
+            uVar7 = (ulonglong)uVar6;
+          } while (uVar6 < bounds->surfaceCount);
         }
-        ppGVar12 = ppGVar12 + 0xb;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        ppGVar10 = ppGVar10 + 0xb;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    if (lVar7 != scene.sceneBrushCount) {
+    if (lVar5 != scene.sceneBrushCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x543,
                          ASSERT_TYPE_ASSERT,
@@ -4624,38 +4627,38 @@ void __cdecl Stream_UpdateDynamic_SceneBrushes(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *cmd)
 
 {
   ushort uVar1;
   LocalClientNum_t LVar2;
   uint uVar3;
-  Material *pMVar4;
-  dvar_t *pdVar5;
-  uint *puVar6;
-  GfxWorld *pGVar7;
-  DynEntityDef *pDVar8;
-  GfxBrushModel *pGVar9;
+  Material *material;
+  dvar_t *pdVar4;
+  uint *puVar5;
+  GfxWorld *pGVar6;
+  DynEntityDef *pDVar7;
+  GfxBrushModel *bounds;
+  uint uVar8;
+  ulonglong uVar9;
   uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ushort uVar13;
-  uint *puVar14;
-  LocalClientNum_t LVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
+  ushort uVar11;
+  uint *puVar12;
+  LocalClientNum_t LVar13;
+  ulonglong uVar14;
+  ulonglong uVar15;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_DynBrushesForClient");
-  pdVar5 = DCONST_DVARBOOL_stream_hintDynEnts;
+  pdVar4 = DCONST_DVARBOOL_stream_hintDynEnts;
   if (DCONST_DVARBOOL_stream_hintDynEnts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintDynEnts);
-  if ((pdVar5->current).enabled != false) {
-    LVar2 = param_1->localClientNum;
-    uVar16 = (ulonglong)(int)LVar2;
+  if ((pdVar4->current).enabled != false) {
+    LVar2 = cmd->localClientNum;
+    uVar14 = (ulonglong)(int)LVar2;
     if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x137
@@ -4670,30 +4673,30 @@ void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *pa
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = g_dynEntClientEntsAllocCount[uVar16][1];
-    uVar13 = 0;
-    LVar15 = LVar2;
+    uVar1 = g_dynEntClientEntsAllocCount[uVar14][1];
+    uVar11 = 0;
+    LVar13 = LVar2;
     if (uVar1 != 0) {
-      puVar14 = &g_dynEntClientLists[uVar16][1]->dynEntDefId;
-      uVar17 = uVar16;
+      puVar12 = &g_dynEntClientLists[uVar14][1]->dynEntDefId;
+      uVar15 = uVar14;
       do {
-        if ((*(ushort *)(puVar14 + 5) & 1) != 0) {
-          pDVar8 = DynEnt_GetDef((DynEntityListId)(*puVar14 >> 0x13),*puVar14 & 0x7ffff,
+        if ((*(ushort *)(puVar12 + 5) & 1) != 0) {
+          pDVar7 = DynEnt_GetDef((DynEntityListId)(*puVar12 >> 0x13),*puVar12 & 0x7ffff,
                                  DYNENT_BASIS_BRUSH);
-          if (pDVar8 == (DynEntityDef *)0x0) {
+          if (pDVar7 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x55f,ASSERT_TYPE_ASSERT,"(def)","%s");
           }
-          if (pDVar8->brushModel == 0) {
+          if (pDVar7->brushModel == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x562,ASSERT_TYPE_ASSERT,"(brushModel)","%s");
           }
-          pGVar9 = R_GetBrushModel((uint)pDVar8->brushModel);
-          pGVar7 = rgp.world;
-          puVar6 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
-          if (1 < (uint)uVar17) {
+          bounds = R_GetBrushModel((uint)pDVar7->brushModel);
+          pGVar6 = rgp.world;
+          puVar5 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
+          if (1 < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xb8,ASSERT_TYPE_ASSERT,
@@ -4701,13 +4704,13 @@ void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *pa
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (g_dynEntPoseLists[uVar16][1] == (DynEntityPose *)0x0) {
+          if (g_dynEntPoseLists[uVar14][1] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])"
                                ,"%s");
           }
-          if (g_dynEntClientEntsAllocCount[uVar16][1] <= uVar13) {
+          if (g_dynEntClientEntsAllocCount[uVar14][1] <= uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xbb,ASSERT_TYPE_ASSERT,
@@ -4716,7 +4719,7 @@ void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *pa
                                "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                               );
           }
-          if (pGVar9 == (GfxBrushModel *)0x0) {
+          if (bounds == (GfxBrushModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x3da,ASSERT_TYPE_ASSERT,"(bmodel)","%s");
@@ -4726,48 +4729,48 @@ void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *pa
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x3db,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
           }
-          if ((pGVar9 < s_world.models + 1) || (s_world.models + s_world.modelCount < pGVar9)) {
+          if ((bounds < s_world.models + 1) || (s_world.models + s_world.modelCount < bounds)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x3de,ASSERT_TYPE_ASSERT,
                                "(s_world.models + 1) <= (bmodel) && (bmodel) <= (s_world.models + s_world.modelCount)"
                                ,"%s\n\t0x%p not in [0x%p, 0x%p]");
           }
-          uVar12 = pGVar9->startSurfIndex;
+          uVar10 = bounds->startSurfIndex;
           uVar3 = s_world.surfaces.himipRadiusInvSqBmodelIndirection
-                  [((longlong)pGVar9 - (longlong)s_world.models) / 0x60 + -1];
-          uVar11 = 0;
-          if (pGVar9->surfaceCount != 0) {
+                  [((longlong)bounds - (longlong)s_world.models) / 0x60 + -1];
+          uVar9 = 0;
+          if (bounds->surfaceCount != 0) {
             do {
-              pMVar4 = (pGVar7->surfaces).surfaces[uVar12].material;
-              if ((pMVar4 != (Material *)0x0) && (pMVar4->textureCount != '\0')) {
+              material = (pGVar6->surfaces).surfaces[uVar10].material;
+              if ((material != (Material *)0x0) && (material->textureCount != '\0')) {
                 Stream_AddBspSurfaceDistance
-                          (&param_1->multiView,
+                          (&cmd->multiView,
                            s_world.surfaces.himipRadiusInvSqBModelCompacted +
-                           (puVar6[uVar3 + uVar11] & 0xfffffff),puVar6[uVar3 + uVar11] >> 0x1c,
-                           (Bounds *)pGVar9,pMVar4);
+                           (puVar5[uVar3 + uVar9] & 0xfffffff),puVar5[uVar3 + uVar9] >> 0x1c,
+                           (Bounds *)bounds,material);
               }
-              uVar12 = uVar12 + 1;
-              uVar10 = (int)uVar11 + 1;
-              uVar11 = (ulonglong)uVar10;
-            } while (uVar10 < pGVar9->surfaceCount);
-            uVar17 = (ulonglong)LVar2;
+              uVar10 = uVar10 + 1;
+              uVar8 = (int)uVar9 + 1;
+              uVar9 = (ulonglong)uVar8;
+            } while (uVar8 < bounds->surfaceCount);
+            uVar15 = (ulonglong)LVar2;
           }
         }
-        LVar15 = (LocalClientNum_t)uVar17;
-        uVar13 = uVar13 + 1;
-        puVar14 = puVar14 + 0xe;
-      } while (uVar13 < uVar1);
+        LVar13 = (LocalClientNum_t)uVar15;
+        uVar11 = uVar11 + 1;
+        puVar12 = puVar12 + 0xe;
+      } while (uVar11 < uVar1);
     }
-    if (LOCAL_CLIENT_1 < LVar15) {
+    if (LOCAL_CLIENT_1 < LVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (uVar1 != g_dynEntClientEntsAllocCount[uVar16][1]) {
-      if (LVar15 < LOCAL_CLIENT_COUNT) {
+    if (uVar1 != g_dynEntClientEntsAllocCount[uVar14][1]) {
+      if (LVar13 < LOCAL_CLIENT_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x56a,
                            ASSERT_TYPE_ASSERT,
@@ -4805,66 +4808,66 @@ void __cdecl Stream_UpdateDynamic_DynBrushesForClient(StreamDynamicUpdateCmd *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_DynModelsForClient(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_DynModelsForClient(StreamDynamicUpdateCmd *cmd)
 
 {
   ushort uVar1;
-  LocalClientNum_t LVar2;
-  XModel *pXVar3;
-  dvar_t *pdVar4;
-  DynEntityPose *pDVar5;
-  DynEntityClient *pDVar6;
-  ushort uVar7;
-  undefined1 auVar8 [64];
+  LocalClientNum_t localClientNum;
+  XModel *model;
+  dvar_t *pdVar2;
+  DynEntityPose *pDVar3;
+  DynEntityClient *pDVar4;
+  ushort clientId;
+  undefined1 auVar5 [64];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_DynModelsForClient");
-  pdVar4 = DCONST_DVARBOOL_stream_hintDynEnts;
+  pdVar2 = DCONST_DVARBOOL_stream_hintDynEnts;
   if (DCONST_DVARBOOL_stream_hintDynEnts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintDynEnts);
-  if ((pdVar4->current).enabled != false) {
-    LVar2 = param_1->localClientNum;
-    if (LOCAL_CLIENT_1 < LVar2) {
+  if ((pdVar2->current).enabled != false) {
+    localClientNum = cmd->localClientNum;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x137
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pDVar6 = g_dynEntClientLists[(int)LVar2][0];
-    if (LOCAL_CLIENT_1 < LVar2) {
+    pDVar4 = g_dynEntClientLists[(int)localClientNum][0];
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = g_dynEntClientEntsAllocCount[(int)LVar2][0];
-    uVar7 = 0;
+    uVar1 = g_dynEntClientEntsAllocCount[(int)localClientNum][0];
+    clientId = 0;
     if (uVar1 != 0) {
-      auVar8 = ZEXT464(0x3f800000);
+      auVar5 = ZEXT464(0x3f800000);
       do {
-        if (((pDVar6->flags & 1) != 0) && (pXVar3 = pDVar6->activeModel, pXVar3 != (XModel *)0x0)) {
-          pDVar5 = DynEnt_GetPoseFromClientId(LVar2,uVar7,DYNENT_BASIS_MODEL);
+        if (((pDVar4->flags & 1) != 0) && (model = pDVar4->activeModel, model != (XModel *)0x0)) {
+          pDVar3 = DynEnt_GetPoseFromClientId(localClientNum,clientId,DYNENT_BASIS_MODEL);
           Stream_AddDynamicModelDistanceForMultiView
-                    (&param_1->multiView,pXVar3,&pDVar5->pose,auVar8._0_4_);
+                    (&cmd->multiView,model,&pDVar3->pose,auVar5._0_4_);
         }
-        uVar7 = uVar7 + 1;
-        pDVar6 = pDVar6 + 1;
-      } while (uVar7 < uVar1);
+        clientId = clientId + 1;
+        pDVar4 = pDVar4 + 1;
+      } while (clientId < uVar1);
     }
-    if (LOCAL_CLIENT_1 < LVar2) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (uVar1 != g_dynEntClientEntsAllocCount[(int)LVar2][0]) {
-      if (LVar2 < LOCAL_CLIENT_COUNT) {
+    if (uVar1 != g_dynEntClientEntsAllocCount[(int)localClientNum][0]) {
+      if (localClientNum < LOCAL_CLIENT_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x58e,
                            ASSERT_TYPE_ASSERT,
@@ -4925,31 +4928,31 @@ void __cdecl Stream_UpdateDynamic_DynModelsForClient(StreamDynamicUpdateCmd *par
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *cmd)
 
 {
   ushort uVar1;
-  Material *pMVar2;
-  XModel *pXVar3;
-  dvar_t *pdVar4;
-  uint *puVar5;
-  GfxWorld *pGVar6;
-  DynEntityList *pDVar7;
-  GfxBrushModel *pGVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uint uVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  uint uVar15;
-  undefined8 *puVar16;
-  float fVar17;
-  StreamUpdateMultiView *pSVar18;
-  DynEntityListId DVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  float fVar23;
+  Material *material;
+  XModel *model;
+  dvar_t *pdVar2;
+  uint *puVar3;
+  GfxWorld *pGVar4;
+  DynEntityList *pDVar5;
+  GfxBrushModel *bounds;
+  ulonglong uVar6;
+  uint uVar7;
+  uint uVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  uint uVar12;
+  undefined8 *puVar13;
+  float fVar14;
+  StreamUpdateMultiView *pSVar15;
+  DynEntityListId DVar16;
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [16];
+  float fVar20;
   undefined1 auStackY_168 [32];
   DynEntityListId local_118;
   float local_114;
@@ -4978,21 +4981,21 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
   float fStack_50;
   float fStack_4c;
   ulonglong local_40;
-  ulonglong uVar14;
+  ulonglong uVar11;
   
   local_c8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_168;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_DynEntsAll");
-  pdVar4 = DCONST_DVARBOOL_stream_hintDynEnts;
+  pdVar2 = DCONST_DVARBOOL_stream_hintDynEnts;
   if (DCONST_DVARBOOL_stream_hintDynEnts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintDynEnts);
-  if ((pdVar4->current).enabled != false) {
-    pSVar18 = &param_1->multiView;
-    local_100 = pSVar18;
+  if ((pdVar2->current).enabled != false) {
+    pSVar15 = &cmd->multiView;
+    local_100 = pSVar15;
     if (cm.mapEnts == (MapEnts *)0x0) {
       local_118 = 0;
       local_110 = (DynEntityListId *)0x0;
@@ -5008,10 +5011,10 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
     }
     local_104 = (uint)local_118;
     if (local_104 != 0) {
-      fVar23 = 3.4028235e+38;
+      fVar20 = 3.4028235e+38;
       local_f8 = (ulonglong)local_118;
       do {
-        uVar14 = 0;
+        uVar11 = 0;
         if (0x5ff < *local_110) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xaf,
@@ -5019,22 +5022,22 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
                              "(unsigned)( listId ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                              "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
         }
-        uVar9 = (ulonglong)*local_110;
-        if ((1 < (ushort)(g_dynEntityLists[uVar9].index - DEFAULT_DYNENTITY_LIST_ID)) &&
-           (uVar9 != 0x3fffffffadbdc21)) {
-          local_108 = (float)g_dynEntityLists[uVar9].dynEntCount[1];
+        uVar6 = (ulonglong)*local_110;
+        if ((1 < (ushort)(g_dynEntityLists[uVar6].index - DEFAULT_DYNENTITY_LIST_ID)) &&
+           (uVar6 != 0x3fffffffadbdc21)) {
+          local_108 = (float)g_dynEntityLists[uVar6].dynEntCount[1];
           local_114 = 0.0;
-          pSVar18 = local_100;
-          uVar9 = uVar14;
+          pSVar15 = local_100;
+          uVar6 = uVar11;
           if (local_108 != 0.0) {
             do {
-              pDVar7 = DynEnt_GetDynEntityList(*local_110);
-              if (pDVar7 == (DynEntityList *)0x0) {
+              pDVar5 = DynEnt_GetDynEntityList(*local_110);
+              if (pDVar5 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                    0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
               }
-              if (pDVar7->dynEntCount[1] <= (uint)(float)uVar14) {
+              if (pDVar5->dynEntCount[1] <= (uint)(float)uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                    0xef,ASSERT_TYPE_ASSERT,
@@ -5043,23 +5046,23 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
                                    "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                   );
               }
-              lVar12 = (longlong)pDVar7->dynEntDefList[1]->clientId + (uVar9 - 0x38);
-              if (lVar12 == 0) {
+              lVar9 = (longlong)pDVar5->dynEntDefList[1]->clientId + (uVar6 - 0x38);
+              if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x5a8,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
               }
-              uVar1 = *(ushort *)(lVar12 + 0x42);
+              uVar1 = *(ushort *)(lVar9 + 0x42);
               if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x5ab,ASSERT_TYPE_ASSERT,"(brushModel)","%s");
               }
-              pGVar8 = R_GetBrushModel((uint)uVar1);
-              pSVar18 = local_100;
-              pGVar6 = rgp.world;
-              puVar5 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
-              if (pGVar8 == (GfxBrushModel *)0x0) {
+              bounds = R_GetBrushModel((uint)uVar1);
+              pSVar15 = local_100;
+              pGVar4 = rgp.world;
+              puVar3 = s_world.surfaces.himipRadiusInvSqBmodelSurfaceIndirection;
+              if (bounds == (GfxBrushModel *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x5ae,ASSERT_TYPE_ASSERT,"(bmodel)","%s");
@@ -5069,41 +5072,41 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x3db,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
               }
-              if ((pGVar8 < s_world.models + 1) || (s_world.models + s_world.modelCount < pGVar8)) {
+              if ((bounds < s_world.models + 1) || (s_world.models + s_world.modelCount < bounds)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x3de,ASSERT_TYPE_ASSERT,
                                    "(s_world.models + 1) <= (bmodel) && (bmodel) <= (s_world.models + s_world.modelCount)"
                                    ,"%s\n\t0x%p not in [0x%p, 0x%p]");
               }
-              uVar15 = pGVar8->startSurfIndex;
-              uVar11 = s_world.surfaces.himipRadiusInvSqBmodelIndirection
-                       [((longlong)pGVar8 - (longlong)s_world.models) / 0x60 + -1];
-              uVar13 = 0;
-              fVar17 = (float)uVar14;
-              if (pGVar8->surfaceCount != 0) {
+              uVar12 = bounds->startSurfIndex;
+              uVar8 = s_world.surfaces.himipRadiusInvSqBmodelIndirection
+                      [((longlong)bounds - (longlong)s_world.models) / 0x60 + -1];
+              uVar10 = 0;
+              fVar14 = (float)uVar11;
+              if (bounds->surfaceCount != 0) {
                 do {
-                  pMVar2 = (pGVar6->surfaces).surfaces[uVar15].material;
-                  if ((pMVar2 != (Material *)0x0) && (pMVar2->textureCount != '\0')) {
+                  material = (pGVar4->surfaces).surfaces[uVar12].material;
+                  if ((material != (Material *)0x0) && (material->textureCount != '\0')) {
                     Stream_AddBspSurfaceDistance
-                              (pSVar18,s_world.surfaces.himipRadiusInvSqBModelCompacted +
-                                       (puVar5[uVar11 + uVar13] & 0xfffffff),
-                               puVar5[uVar11 + uVar13] >> 0x1c,(Bounds *)pGVar8,pMVar2);
+                              (pSVar15,s_world.surfaces.himipRadiusInvSqBModelCompacted +
+                                       (puVar3[uVar8 + uVar10] & 0xfffffff),
+                               puVar3[uVar8 + uVar10] >> 0x1c,(Bounds *)bounds,material);
                   }
-                  uVar15 = uVar15 + 1;
-                  uVar10 = (int)uVar13 + 1;
-                  uVar13 = (ulonglong)uVar10;
-                  fVar17 = local_114;
-                } while (uVar10 < pGVar8->surfaceCount);
+                  uVar12 = uVar12 + 1;
+                  uVar7 = (int)uVar10 + 1;
+                  uVar10 = (ulonglong)uVar7;
+                  fVar14 = local_114;
+                } while (uVar7 < bounds->surfaceCount);
               }
-              local_114 = (float)((int)fVar17 + 1);
-              uVar14 = (ulonglong)(uint)local_114;
-              pSVar18 = local_100;
-              uVar9 = uVar9 + 0x50;
+              local_114 = (float)((int)fVar14 + 1);
+              uVar11 = (ulonglong)(uint)local_114;
+              pSVar15 = local_100;
+              uVar6 = uVar6 + 0x50;
             } while ((uint)local_114 < (uint)local_108);
           }
         }
-        uVar14 = 0;
+        uVar11 = 0;
         if (0x5ff < *local_110) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xaf,
@@ -5111,18 +5114,18 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
                              "(unsigned)( listId ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                              "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
         }
-        uVar9 = (ulonglong)*local_110;
-        if (((1 < (ushort)(g_dynEntityLists[uVar9].index - DEFAULT_DYNENTITY_LIST_ID)) &&
-            (uVar9 != 0x3fffffffadbdc21)) &&
-           (uVar15 = g_dynEntityLists[uVar9].dynEntCount[0], uVar9 = uVar14, uVar15 != 0)) {
+        uVar6 = (ulonglong)*local_110;
+        if (((1 < (ushort)(g_dynEntityLists[uVar6].index - DEFAULT_DYNENTITY_LIST_ID)) &&
+            (uVar6 != 0x3fffffffadbdc21)) &&
+           (uVar12 = g_dynEntityLists[uVar6].dynEntCount[0], uVar6 = uVar11, uVar12 != 0)) {
           do {
-            pDVar7 = DynEnt_GetDynEntityList(*local_110);
-            if (pDVar7 == (DynEntityList *)0x0) {
+            pDVar5 = DynEnt_GetDynEntityList(*local_110);
+            if (pDVar5 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee
                                  ,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
             }
-            if (pDVar7->dynEntCount[0] <= (uint)uVar14) {
+            if (pDVar5->dynEntCount[0] <= (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef
                                  ,ASSERT_TYPE_ASSERT,
@@ -5131,33 +5134,33 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
                                  "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                 );
             }
-            puVar16 = (undefined8 *)((longlong)pDVar7->dynEntDefList[0]->clientId + (uVar9 - 0x38));
-            if (puVar16 == (undefined8 *)0x0) {
+            puVar13 = (undefined8 *)((longlong)pDVar5->dynEntDefList[0]->clientId + (uVar6 - 0x38));
+            if (puVar13 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x5b7,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
             }
-            pXVar3 = (XModel *)*puVar16;
-            if (pXVar3 != (XModel *)0x0) {
-              local_78 = *(float *)(puVar16 + 2) * -1.0;
-              fStack_74 = *(float *)((longlong)puVar16 + 0x14) * -1.0;
-              fStack_70 = *(float *)(puVar16 + 3) * -1.0;
-              fStack_6c = *(float *)((longlong)puVar16 + 0x1c) * 1.0;
-              auVar20._4_8_ = local_b8._4_8_;
-              auVar20._0_4_ = *(undefined4 *)(puVar16 + 4);
-              auVar20._12_4_ = 0;
-              auVar20 = vinsertps_avx(auVar20,ZEXT416(*(uint *)((longlong)puVar16 + 0x24)),0x10);
-              local_b8 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(puVar16 + 5)),0x20);
-              auVar22._4_8_ = local_a8._4_8_;
-              auVar22._0_4_ = (pXVar3->bounds).midPoint.v[0];
-              auVar22._12_4_ = 0;
-              auVar20 = vinsertps_avx(auVar22,ZEXT416((uint)(pXVar3->bounds).midPoint.v[1]),0x10);
-              local_a8 = vinsertps_avx(auVar20,ZEXT416((uint)(pXVar3->bounds).midPoint.v[2]),0x20);
-              auVar21._4_8_ = local_98._4_8_;
-              auVar21._0_4_ = (pXVar3->bounds).halfSize.v[0];
-              auVar21._12_4_ = 0;
-              auVar20 = vinsertps_avx(auVar21,ZEXT416((uint)(pXVar3->bounds).halfSize.v[1]),0x10);
-              local_98 = vinsertps_avx(auVar20,ZEXT416((uint)(pXVar3->bounds).halfSize.v[2]),0x20);
+            model = (XModel *)*puVar13;
+            if (model != (XModel *)0x0) {
+              local_78 = *(float *)(puVar13 + 2) * -1.0;
+              fStack_74 = *(float *)((longlong)puVar13 + 0x14) * -1.0;
+              fStack_70 = *(float *)(puVar13 + 3) * -1.0;
+              fStack_6c = *(float *)((longlong)puVar13 + 0x1c) * 1.0;
+              auVar17._4_8_ = local_b8._4_8_;
+              auVar17._0_4_ = *(undefined4 *)(puVar13 + 4);
+              auVar17._12_4_ = 0;
+              auVar17 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)puVar13 + 0x24)),0x10);
+              local_b8 = vinsertps_avx(auVar17,ZEXT416(*(uint *)(puVar13 + 5)),0x20);
+              auVar19._4_8_ = local_a8._4_8_;
+              auVar19._0_4_ = (model->bounds).midPoint.v[0];
+              auVar19._12_4_ = 0;
+              auVar17 = vinsertps_avx(auVar19,ZEXT416((uint)(model->bounds).midPoint.v[1]),0x10);
+              local_a8 = vinsertps_avx(auVar17,ZEXT416((uint)(model->bounds).midPoint.v[2]),0x20);
+              auVar18._4_8_ = local_98._4_8_;
+              auVar18._0_4_ = (model->bounds).halfSize.v[0];
+              auVar18._12_4_ = 0;
+              auVar17 = vinsertps_avx(auVar18,ZEXT416((uint)(model->bounds).halfSize.v[1]),0x10);
+              local_98 = vinsertps_avx(auVar17,ZEXT416((uint)(model->bounds).halfSize.v[2]),0x20);
               local_68 = vsubps_avx(local_a8,local_98);
               local_58 = local_a8._0_4_ + local_98._0_4_;
               fStack_54 = local_a8._4_4_ + local_98._4_4_;
@@ -5167,36 +5170,36 @@ void __cdecl Stream_UpdateDynamic_DynEntsAll(StreamDynamicUpdateCmd *param_1)
               local_e8 = &local_78;
               local_d8 = &local_58;
               local_d0 = &local_114;
-              local_114 = fVar23;
+              local_114 = fVar20;
               local_e0 = local_68;
               local_88 = local_b8;
               Stream_ViewPos_Iterate<<lambda_18498cb6dbb513596de459c1976c7623>_>
-                        (pSVar18,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_f0);
-              if (local_114 == fVar23) {
+                        (pSVar15,(<lambda_18498cb6dbb513596de459c1976c7623> *)&local_f0);
+              if (local_114 == fVar20) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x423,ASSERT_TYPE_ASSERT,"(distSq != 3.402823466e+38F)","%s");
               }
-              auVar20 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),
+              auVar17 = vmaxss_avx(ZEXT416((uint)streamFrontendGlob->zNearDistanceSq),
                                    ZEXT416((uint)local_114));
-              local_114 = auVar20._0_4_;
-              Stream_AddDynamicModelDistance(pXVar3,local_114);
+              local_114 = auVar17._0_4_;
+              Stream_AddDynamicModelDistance(model,local_114);
             }
-            uVar11 = (uint)uVar14 + 1;
-            uVar14 = (ulonglong)uVar11;
-            uVar9 = uVar9 + 0x50;
-          } while (uVar11 < uVar15);
+            uVar8 = (uint)uVar11 + 1;
+            uVar11 = (ulonglong)uVar8;
+            uVar6 = uVar6 + 0x50;
+          } while (uVar8 < uVar12);
         }
         local_110 = local_110 + 1;
         local_f8 = local_f8 - 1;
       } while (local_f8 != 0);
       local_f8 = 0;
     }
-    DVar19 = 0;
+    DVar16 = 0;
     if (cm.mapEnts != (MapEnts *)0x0) {
-      DVar19 = (cm.mapEnts)->dynEntityListsCount;
+      DVar16 = (cm.mapEnts)->dynEntityListsCount;
     }
-    if (local_118 != DVar19) {
+    if (local_118 != DVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x5c0,
                          ASSERT_TYPE_ASSERT,
@@ -5324,10 +5327,10 @@ Stream_AdjustViewPosForSTVec3
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl Stream_GetMinViewDistanceToClutter(uint param_1)
+float __cdecl Stream_GetMinViewDistanceToClutter(uint viewIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x62a,
                        ASSERT_TYPE_ASSERT,
@@ -5336,7 +5339,7 @@ float __cdecl Stream_GetMinViewDistanceToClutter(uint param_1)
                        "viewIndex doesn\'t index streamFrontendGlob->minDistanceToClutter\n\t%i not in [0, %i)"
                       );
   }
-  return streamFrontendGlob->minDistanceToClutter[param_1];
+  return streamFrontendGlob->minDistanceToClutter[viewIndex];
 }
 
 
@@ -5392,44 +5395,49 @@ float __cdecl Stream_GetMinViewDistanceToClutter(uint param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *cmd)
 
 {
-  StTerrainNode *pSVar1;
-  undefined1 auVar2 [16];
-  StreamFrontendGlob *pSVar3;
+  StTerrainNode *node;
+  undefined1 auVar1 [16];
+  StreamFrontendGlob *pSVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  uint uVar8;
-  int iVar9;
+  uint uVar7;
+  int iVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  StreamDistance *pSVar14;
+  StreamDistance *pSVar13;
+  GfxImage *pGVar14;
   GfxImage *pGVar15;
-  GfxImage *pGVar16;
-  uint uVar17;
-  longlong lVar18;
-  StreamDistance SVar19;
-  uint uVar20;
-  __m128 *p_Var21;
-  StTerrainMaterialLayer *pSVar22;
-  __m128 *p_Var23;
-  StTerrain *pSVar24;
-  uint uVar25;
-  StTerrainGridLevel *pSVar26;
-  float *pfVar27;
-  StreamUpdateMultiView *pSVar28;
-  bool bVar29;
-  uint uVar30;
-  StDiskTerrainSurface *pSVar31;
-  GfxImage **ppGVar32;
-  longlong lVar33;
-  float fVar34;
-  float fVar35;
+  uint uVar16;
+  longlong lVar17;
+  StreamDistance distance;
+  uint uVar18;
+  __m128 *p_Var19;
+  StTerrainMaterialLayer *materialLayer;
+  __m128 *p_Var20;
+  StTerrain *pSVar21;
+  uint uVar22;
+  StTerrainGridLevel *pSVar23;
+  float *pfVar24;
+  StreamUpdateMultiView *multiView;
+  bool bVar25;
+  uint uVar26;
+  StDiskTerrainSurface *surface;
+  GfxImage **ppGVar27;
+  longlong lVar28;
+  float fVar29;
+  float fVar30;
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
   undefined1 auVar38 [16];
@@ -5439,22 +5447,17 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
   undefined1 auVar42 [16];
   undefined1 auVar43 [16];
   undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
-  undefined1 auVar46 [16];
-  undefined1 auVar47 [16];
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar50 [64];
+  undefined1 auVar45 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar51 [64];
+  undefined1 auVar46 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar52 [64];
-  undefined1 auVar53 [64];
-  undefined1 auVar54 [64];
-  float fVar55;
-  float fVar56;
-  undefined1 auVar57 [16];
+  undefined1 auVar47 [64];
+  undefined1 auVar48 [64];
+  undefined1 auVar49 [64];
+  float fVar50;
+  float fVar51;
+  undefined1 auVar52 [16];
   undefined1 auStackY_318 [32];
   uint local_2c4;
   float local_2bc;
@@ -5532,71 +5535,71 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
   local_48 = in_ZMM7._0_16_;
   local_58 = in_ZMM8._0_16_;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_318;
-  local_278 = (__m128 *)param_1;
+  local_278 = (__m128 *)cmd;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_SuperTerrain");
-  pSVar24 = s_stGlob.terrain;
-  p_Var21 = (__m128 *)&param_1->multiView;
-  local_288 = (StreamUpdateMultiView *)p_Var21;
-  if ((param_1->multiView).viewCount == 0) {
+  pSVar21 = s_stGlob.terrain;
+  p_Var19 = (__m128 *)&cmd->multiView;
+  local_288 = (StreamUpdateMultiView *)p_Var19;
+  if ((cmd->multiView).viewCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x634,
                        ASSERT_TYPE_ASSERT,"(multiView.viewCount)","%s");
   }
   local_2a0 = s_stGlob.terrain;
   if (s_stGlob.terrain != (StTerrain *)0x0) {
-    auVar53 = ZEXT464(0x7f7fffff);
-    auVar54 = ZEXT1664(auVar53._0_16_);
+    auVar48 = ZEXT464(0x7f7fffff);
+    auVar49 = ZEXT1664(auVar48._0_16_);
     local_2c4 = 0x7f7fffff;
-    fVar34 = CL_StreamViews_ParametricVelocity(param_1->localClientNum);
-    local_290 = fVar34;
-    fVar35 = R_ST_CombinedMapDistanceSqThreshold(true);
-    pdVar4 = DVARFLT_stream_combinedMapDistanceSqThresholdScaler;
-    local_298 = fVar35;
+    fVar29 = CL_StreamViews_ParametricVelocity(cmd->localClientNum);
+    local_290 = fVar29;
+    fVar30 = R_ST_CombinedMapDistanceSqThreshold(true);
+    pdVar3 = DVARFLT_stream_combinedMapDistanceSqThresholdScaler;
+    local_298 = fVar30;
     if (DVARFLT_stream_combinedMapDistanceSqThresholdScaler == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_combinedMapDistanceSqThresholdScaler);
-    fVar10 = auVar54._0_4_;
-    fVar56 = (pdVar4->current).value * (pdVar4->current).value * fVar35;
-    local_28c = pSVar24->surfaceCount;
+    fVar9 = auVar49._0_4_;
+    fVar51 = (pdVar3->current).value * (pdVar3->current).value * fVar30;
+    local_28c = pSVar21->surfaceCount;
     local_2ac = 0;
-    local_294 = fVar56;
+    local_294 = fVar51;
     if (local_28c != 0) {
       local_240 = 0;
-      fVar55 = 0.5;
+      fVar50 = 0.5;
       do {
-        uVar12 = local_2ac;
-        pSVar31 = pSVar24->surfaces + local_240;
-        local_2a8 = pSVar31;
+        uVar11 = local_2ac;
+        surface = pSVar21->surfaces + local_240;
+        local_2a8 = surface;
         if (((r_st_drawSingleSurface->current).integer == 0xffffffff) ||
            ((r_st_drawSingleSurface->current).integer == local_2ac)) {
-          pSVar26 = (pSVar31->grid).levels + ((pSVar31->grid).numLevels - 1);
-          if ((pSVar26->width != 1) || (pSVar26->height != 1)) {
+          pSVar23 = (surface->grid).levels + ((surface->grid).numLevels - 1);
+          if ((pSVar23->width != 1) || (pSVar23->height != 1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x60a,ASSERT_TYPE_ASSERT,
                                "(lowDetailLodLevel.width == 1 && lowDetailLodLevel.height == 1)",
                                "%s");
           }
-          if (pSVar26->nodes == (StTerrainNode *)0x0) {
+          if (pSVar23->nodes == (StTerrainNode *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                0x60b,ASSERT_TYPE_ASSERT,"(lowDetailLodLevel.nodes)","%s");
           }
-          pSVar1 = pSVar26->nodes;
-          bVar6 = R_ST_NodeRequiresHeightmap(pSVar1);
-          if ((bVar6) && ((pSVar31->heightMap->flags >> 6 & 1) != 0)) {
-            uVar8 = DB_GetGfxImageIndex(pSVar31->heightMap);
-            Stream_AddImageDistance(uVar8,(StreamDistance)0x10006);
+          node = pSVar23->nodes;
+          bVar5 = R_ST_NodeRequiresHeightmap(node);
+          if ((bVar5) && ((surface->heightMap->flags >> 6 & 1) != 0)) {
+            uVar7 = DB_GetGfxImageIndex(surface->heightMap);
+            Stream_AddImageDistance(uVar7,(StreamDistance)0x10006);
           }
-          bVar6 = R_ST_NodeRequiresCutoutmap(pSVar1);
-          if ((bVar6) && ((pSVar31->cutoutMap->flags >> 6 & 1) != 0)) {
-            uVar8 = DB_GetGfxImageIndex(pSVar31->cutoutMap);
-            Stream_AddImageDistance(uVar8,(StreamDistance)0x10006);
+          bVar5 = R_ST_NodeRequiresCutoutmap(node);
+          if ((bVar5) && ((surface->cutoutMap->flags >> 6 & 1) != 0)) {
+            uVar7 = DB_GetGfxImageIndex(surface->cutoutMap);
+            Stream_AddImageDistance(uVar7,(StreamDistance)0x10006);
           }
-          pdVar4 = DCONST_DVARBOOL_stream_hintTerrain;
+          pdVar3 = DCONST_DVARBOOL_stream_hintTerrain;
           if (DCONST_DVARBOOL_stream_hintTerrain == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5604,82 +5607,82 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintTerrain);
-          if ((pdVar4->current).enabled != false) {
-            auVar44._4_8_ = local_1d8._4_8_;
-            auVar44._0_4_ = (pSVar31->wldBounds).midPoint.v[0];
-            auVar44._12_4_ = 0;
-            auVar42 = vinsertps_avx(auVar44,ZEXT416((uint)(pSVar31->wldBounds).midPoint.v[1]),0x10);
-            local_1d8 = vinsertps_avx(auVar42,ZEXT416((uint)(pSVar31->wldBounds).midPoint.v[2]),0x20
+          if ((pdVar3->current).enabled != false) {
+            auVar39._4_8_ = local_1d8._4_8_;
+            auVar39._0_4_ = (surface->wldBounds).midPoint.v[0];
+            auVar39._12_4_ = 0;
+            auVar37 = vinsertps_avx(auVar39,ZEXT416((uint)(surface->wldBounds).midPoint.v[1]),0x10);
+            local_1d8 = vinsertps_avx(auVar37,ZEXT416((uint)(surface->wldBounds).midPoint.v[2]),0x20
                                      );
-            auVar42._4_8_ = local_1c8._4_8_;
-            auVar42._0_4_ = (pSVar31->wldBounds).halfSize.v[0];
-            auVar42._12_4_ = 0;
-            auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)(pSVar31->wldBounds).halfSize.v[1]),0x10);
-            local_1c8 = vinsertps_avx(auVar42,ZEXT416((uint)(pSVar31->wldBounds).halfSize.v[2]),0x20
+            auVar37._4_8_ = local_1c8._4_8_;
+            auVar37._0_4_ = (surface->wldBounds).halfSize.v[0];
+            auVar37._12_4_ = 0;
+            auVar37 = vinsertps_avx(auVar37,ZEXT416((uint)(surface->wldBounds).halfSize.v[1]),0x10);
+            local_1c8 = vinsertps_avx(auVar37,ZEXT416((uint)(surface->wldBounds).halfSize.v[2]),0x20
                                      );
             local_1e8 = vsubps_avx(local_1d8,local_1c8);
             local_1f8._0_4_ = local_1d8._0_4_ + local_1c8._0_4_;
             local_1f8._4_4_ = local_1d8._4_4_ + local_1c8._4_4_;
             fStack_1f0 = local_1d8._8_4_ + local_1c8._8_4_;
             fStack_1ec = local_1d8._12_4_ + local_1c8._12_4_;
-            iVar9 = R_Umbra_IsBoxVisible
-                              (&pSVar31->wldBounds,0,*(uint *)((longlong)param_1 + 0x464),false);
-            local_2b0 = auVar53._0_4_;
+            iVar8 = R_Umbra_IsBoxVisible
+                              (&surface->wldBounds,0,*(uint *)((longlong)cmd + 0x464),false);
+            local_2b0 = auVar48._0_4_;
             local_268._8_8_ = local_1f8;
             local_268._0_8_ = local_1e8;
             local_258 = (float4 *)&local_280;
             local_250 = &local_2b0;
             local_280 = local_2b0;
             Stream_ViewPos_Iterate<<lambda_8133dd63ba336d8a21070153c3a07a07>_>
-                      ((StreamUpdateMultiView *)p_Var21,
+                      ((StreamUpdateMultiView *)p_Var19,
                        (<lambda_8133dd63ba336d8a21070153c3a07a07> *)local_268);
-            if ((iVar9 == 1) || (local_2b0 <= 4e+06)) {
-              bVar6 = true;
-              bVar29 = true;
-              if (((pSVar31->heightMap->flags >> 6 & 1) != 0) &&
-                 (bVar7 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
-                                    (pSVar31,ST_SURFACE_STREAM_REQUEST_GEO_HEIGHTMAP), bVar7)) {
-                uVar12 = DB_GetGfxImageIndex(pSVar31->heightMap);
-                if (fVar35 <= local_2b0) {
-                  fVar10 = Dvar_GetFloat_Internal_DebugName
-                                     (DVARFLT_stream_farAwayHeightmapsStreamingDistance,
-                                      "stream_farAwayHeightmapsStreamingDistance");
-                  pSVar14 = StreamDistance::StreamDistance(local_238,fVar10 * fVar10);
-                  SVar19.mValue = pSVar14->mValue;
+            if ((iVar8 == 1) || (local_2b0 <= 4e+06)) {
+              bVar5 = true;
+              bVar25 = true;
+              if (((surface->heightMap->flags >> 6 & 1) != 0) &&
+                 (bVar6 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
+                                    (surface,ST_SURFACE_STREAM_REQUEST_GEO_HEIGHTMAP), bVar6)) {
+                uVar11 = DB_GetGfxImageIndex(surface->heightMap);
+                if (fVar30 <= local_2b0) {
+                  fVar9 = Dvar_GetFloat_Internal_DebugName
+                                    (DVARFLT_stream_farAwayHeightmapsStreamingDistance,
+                                     "stream_farAwayHeightmapsStreamingDistance");
+                  pSVar13 = StreamDistance::StreamDistance(local_238,fVar9 * fVar9);
+                  distance.mValue = pSVar13->mValue;
                 }
                 else {
-                  SVar19.mValue = 0x10006;
+                  distance.mValue = 0x10006;
                 }
-                Stream_AddImageDistance(uVar12,SVar19);
+                Stream_AddImageDistance(uVar11,distance);
               }
-              if ((pSVar31->cutoutMap->flags >> 6 & 1) != 0) {
-                bVar7 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
-                                  (pSVar31,ST_SURFACE_STREAM_REQUEST_GEO_CUTOUTMAP);
-                if (bVar7) {
-                  uVar12 = DB_GetGfxImageIndex(pSVar31->cutoutMap);
-                  Stream_AddImageDistance(uVar12,(StreamDistance)0x10006);
-                  bVar6 = true;
+              if ((surface->cutoutMap->flags >> 6 & 1) != 0) {
+                bVar6 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
+                                  (surface,ST_SURFACE_STREAM_REQUEST_GEO_CUTOUTMAP);
+                if (bVar6) {
+                  uVar11 = DB_GetGfxImageIndex(surface->cutoutMap);
+                  Stream_AddImageDistance(uVar11,(StreamDistance)0x10006);
+                  bVar5 = true;
                 }
               }
             }
             else {
-              bVar6 = false;
-              bVar29 = false;
+              bVar5 = false;
+              bVar25 = false;
             }
-            pdVar4 = DVARFLT_stream_superTerrainHeightScaling;
-            auVar42 = *(undefined1 (*) [16])p_Var21->m128_f32;
-            auVar44 = vshufps_avx(auVar42,auVar42,0x55);
-            auVar48 = vshufps_avx(auVar42,auVar42,0xaa);
-            auVar47._4_8_ = local_1b8._4_8_;
-            auVar47._0_4_ = auVar42._0_4_;
-            auVar47._12_4_ = 0;
-            auVar42 = vinsertps_avx(auVar47,auVar44,0x10);
-            local_1b8 = vinsertps_avx(auVar42,auVar48,0x20);
-            auVar50 = ZEXT1664(local_1b8);
-            auVar51 = ZEXT1664(CONCAT412(fStack_1ec,
+            pdVar3 = DVARFLT_stream_superTerrainHeightScaling;
+            auVar37 = *(undefined1 (*) [16])p_Var19->m128_f32;
+            auVar39 = vshufps_avx(auVar37,auVar37,0x55);
+            auVar43 = vshufps_avx(auVar37,auVar37,0xaa);
+            auVar42._4_8_ = local_1b8._4_8_;
+            auVar42._0_4_ = auVar37._0_4_;
+            auVar42._12_4_ = 0;
+            auVar37 = vinsertps_avx(auVar42,auVar39,0x10);
+            local_1b8 = vinsertps_avx(auVar37,auVar43,0x20);
+            auVar45 = ZEXT1664(local_1b8);
+            auVar46 = ZEXT1664(CONCAT412(fStack_1ec,
                                          CONCAT48(fStack_1f0,
                                                   CONCAT44(local_1f8._4_4_,local_1f8._0_4_))));
-            auVar52 = ZEXT1664(local_1e8);
+            auVar47 = ZEXT1664(local_1e8);
             if (DVARFLT_stream_superTerrainHeightScaling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5687,42 +5690,42 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_stream_superTerrainHeightScaling);
-            auVar42 = vminps_avx(auVar51._0_16_,auVar50._0_16_);
-            auVar44 = vmaxps_avx(auVar42,auVar52._0_16_);
-            auVar48 = vsubps_avx(auVar50._0_16_,auVar44);
-            auVar42 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
-                                    ZEXT416((pdVar4->current).unsignedInt),0x20);
-            auVar37._0_4_ = auVar48._0_4_ * auVar42._0_4_ + auVar44._0_4_;
-            auVar37._4_4_ = auVar48._4_4_ * auVar42._4_4_ + auVar44._4_4_;
-            auVar37._8_4_ = auVar48._8_4_ * auVar42._8_4_ + auVar44._8_4_;
-            auVar37._12_4_ = auVar48._12_4_ * auVar42._12_4_ + auVar44._12_4_;
-            auVar42 = vshufps_avx(auVar37,auVar37,0x55);
-            local_228 = (float)vextractps_avx(auVar37,2);
-            auVar42 = vunpcklps_avx(auVar37,auVar42);
-            local_188._0_8_ = auVar42._0_8_;
+            auVar37 = vminps_avx(auVar46._0_16_,auVar45._0_16_);
+            auVar39 = vmaxps_avx(auVar37,auVar47._0_16_);
+            auVar43 = vsubps_avx(auVar45._0_16_,auVar39);
+            auVar37 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
+                                    ZEXT416((pdVar3->current).unsignedInt),0x20);
+            auVar32._0_4_ = auVar43._0_4_ * auVar37._0_4_ + auVar39._0_4_;
+            auVar32._4_4_ = auVar43._4_4_ * auVar37._4_4_ + auVar39._4_4_;
+            auVar32._8_4_ = auVar43._8_4_ * auVar37._8_4_ + auVar39._8_4_;
+            auVar32._12_4_ = auVar43._12_4_ * auVar37._12_4_ + auVar39._12_4_;
+            auVar37 = vshufps_avx(auVar32,auVar32,0x55);
+            local_228 = (float)vextractps_avx(auVar32,2);
+            auVar37 = vunpcklps_avx(auVar32,auVar37);
+            local_188._0_8_ = auVar37._0_8_;
             local_188.v[2] = local_228;
-            fVar10 = (float)R_ST_CombinedMapUsageForSurface(pSVar31,&local_188);
-            iVar9 = 1;
+            fVar9 = (float)R_ST_CombinedMapUsageForSurface(surface,&local_188);
+            iVar8 = 1;
             if (1 < local_278[0x45].m128_i32[0]) {
-              p_Var21 = local_278 + 2;
-              local_2bc = fVar10;
+              p_Var19 = local_278 + 2;
+              local_2bc = fVar9;
               do {
-                pdVar4 = DVARFLT_stream_superTerrainHeightScaling;
-                bVar6 = bVar29;
-                if (fVar10 == 1.4013e-45) break;
-                local_268 = *(undefined1 (*) [16])p_Var21->m128_f32;
-                auVar42 = vshufps_avx(local_268,local_268,0x55);
-                auVar44 = vshufps_avx(local_268,local_268,0xaa);
-                auVar48._4_8_ = local_1a8._4_8_;
-                auVar48._0_4_ = local_268._0_4_;
-                auVar48._12_4_ = 0;
-                auVar42 = vinsertps_avx(auVar48,auVar42,0x10);
-                local_1a8 = vinsertps_avx(auVar42,auVar44,0x20);
-                auVar50 = ZEXT1664(local_1a8);
-                auVar51 = ZEXT1664(CONCAT412(fStack_1ec,
+                pdVar3 = DVARFLT_stream_superTerrainHeightScaling;
+                bVar5 = bVar25;
+                if (fVar9 == 1.4013e-45) break;
+                local_268 = *(undefined1 (*) [16])p_Var19->m128_f32;
+                auVar37 = vshufps_avx(local_268,local_268,0x55);
+                auVar39 = vshufps_avx(local_268,local_268,0xaa);
+                auVar43._4_8_ = local_1a8._4_8_;
+                auVar43._0_4_ = local_268._0_4_;
+                auVar43._12_4_ = 0;
+                auVar37 = vinsertps_avx(auVar43,auVar37,0x10);
+                local_1a8 = vinsertps_avx(auVar37,auVar39,0x20);
+                auVar45 = ZEXT1664(local_1a8);
+                auVar46 = ZEXT1664(CONCAT412(fStack_1ec,
                                              CONCAT48(fStack_1f0,
                                                       CONCAT44(local_1f8._4_4_,local_1f8._0_4_))));
-                auVar52 = ZEXT1664(local_1e8);
+                auVar47 = ZEXT1664(local_1e8);
                 if (DVARFLT_stream_superTerrainHeightScaling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -5730,310 +5733,311 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARFLT_stream_superTerrainHeightScaling);
-                auVar42 = vminps_avx(auVar51._0_16_,auVar50._0_16_);
-                auVar44 = vmaxps_avx(auVar42,auVar52._0_16_);
-                auVar48 = vsubps_avx(auVar50._0_16_,auVar44);
-                auVar42 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
-                                        ZEXT416((pdVar4->current).unsignedInt),0x20);
-                auVar38._0_4_ = auVar48._0_4_ * auVar42._0_4_ + auVar44._0_4_;
-                auVar38._4_4_ = auVar48._4_4_ * auVar42._4_4_ + auVar44._4_4_;
-                auVar38._8_4_ = auVar48._8_4_ * auVar42._8_4_ + auVar44._8_4_;
-                auVar38._12_4_ = auVar48._12_4_ * auVar42._12_4_ + auVar44._12_4_;
-                auVar42 = vshufps_avx(auVar38,auVar38,0x55);
-                local_218 = (float)vextractps_avx(auVar38,2);
-                auVar42 = vunpcklps_avx(auVar38,auVar42);
-                local_178._0_8_ = auVar42._0_8_;
+                auVar37 = vminps_avx(auVar46._0_16_,auVar45._0_16_);
+                auVar39 = vmaxps_avx(auVar37,auVar47._0_16_);
+                auVar43 = vsubps_avx(auVar45._0_16_,auVar39);
+                auVar37 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
+                                        ZEXT416((pdVar3->current).unsignedInt),0x20);
+                auVar33._0_4_ = auVar43._0_4_ * auVar37._0_4_ + auVar39._0_4_;
+                auVar33._4_4_ = auVar43._4_4_ * auVar37._4_4_ + auVar39._4_4_;
+                auVar33._8_4_ = auVar43._8_4_ * auVar37._8_4_ + auVar39._8_4_;
+                auVar33._12_4_ = auVar43._12_4_ * auVar37._12_4_ + auVar39._12_4_;
+                auVar37 = vshufps_avx(auVar33,auVar33,0x55);
+                local_218 = (float)vextractps_avx(auVar33,2);
+                auVar37 = vunpcklps_avx(auVar33,auVar37);
+                local_178._0_8_ = auVar37._0_8_;
                 local_178.v[2] = local_218;
-                fVar11 = (float)R_ST_CombinedMapUsageForSurface(pSVar31,&local_178);
-                if (fVar11 != fVar10) {
-                  fVar10 = 1.4013e-45;
+                fVar10 = (float)R_ST_CombinedMapUsageForSurface(surface,&local_178);
+                if (fVar10 != fVar9) {
+                  fVar9 = 1.4013e-45;
                 }
-                iVar9 = iVar9 + 1;
-                p_Var21 = p_Var21 + 1;
-              } while (iVar9 < local_278[0x45].m128_i32[0]);
+                iVar8 = iVar8 + 1;
+                p_Var19 = p_Var19 + 1;
+              } while (iVar8 < local_278[0x45].m128_i32[0]);
             }
-            local_2bc = fVar10;
-            pSVar28 = local_288;
-            bVar29 = false;
+            local_2bc = fVar9;
+            multiView = local_288;
+            bVar25 = false;
             if (((streamFrontendGlob->loadSync).startTimeMs < 1) &&
                ((streamFrontendGlob->loadSync).isActiveInFrontend == false)) {
-              bVar7 = false;
+              bVar6 = false;
             }
             else {
-              bVar7 = true;
+              bVar6 = true;
             }
-            if ((local_2bc != 2.8026e-45) && ((bVar6 || (bVar7)))) {
-              pfVar27 = local_158;
-              for (lVar18 = 0x20; lVar18 != 0; lVar18 = lVar18 + -1) {
-                *pfVar27 = 3.4028235e+38;
-                pfVar27 = pfVar27 + 1;
+            if ((local_2bc != 2.8026e-45) && ((bVar5 || (bVar6)))) {
+              pfVar24 = local_158;
+              for (lVar17 = 0x20; lVar17 != 0; lVar17 = lVar17 + -1) {
+                *pfVar24 = 3.4028235e+38;
+                pfVar24 = pfVar24 + 1;
               }
-              uVar12 = R_ST_Stream_UpdateMaterialDistances(pSVar31,local_288,local_158);
-              if (bVar7) {
-                uVar12 = (1 << ((byte)pSVar31->layerCount & 0x1f)) - 1;
-                auVar39._0_12_ = ZEXT812(0);
-                auVar39._12_4_ = 0;
-                auVar36._0_12_ = ZEXT812(0);
-                auVar36._12_4_ = 0;
-                fVar35 = auVar53._0_4_;
-                if (local_158[0] != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_158[0]),auVar39);
+              uVar11 = R_ST_Stream_UpdateMaterialDistances(surface,local_288,local_158);
+              if (bVar6) {
+                uVar11 = (1 << ((byte)surface->layerCount & 0x1f)) - 1;
+                auVar34._0_12_ = ZEXT812(0);
+                auVar34._12_4_ = 0;
+                auVar31._0_12_ = ZEXT812(0);
+                auVar31._12_4_ = 0;
+                fVar30 = auVar48._0_4_;
+                if (local_158[0] != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_158[0]),auVar34);
                 }
-                if (local_158[1] != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_158[1]),auVar36);
+                if (local_158[1] != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_158[1]),auVar31);
                 }
-                if (local_158[2] != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_158[2]),auVar36);
+                if (local_158[2] != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_158[2]),auVar31);
                 }
-                if (local_158[3] != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_158[3]),auVar36);
+                if (local_158[3] != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_158[3]),auVar31);
                 }
-                if (local_148 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_148),auVar36);
+                if (local_148 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_148),auVar31);
                 }
-                if (local_144 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_144),auVar36);
+                if (local_144 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_144),auVar31);
                 }
-                if (local_140 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_140),auVar36);
+                if (local_140 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_140),auVar31);
                 }
-                if (local_13c != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_13c),auVar36);
+                if (local_13c != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_13c),auVar31);
                 }
-                if (local_138 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_138),auVar36);
+                if (local_138 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_138),auVar31);
                 }
-                if (local_134 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_134),auVar36);
+                if (local_134 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_134),auVar31);
                 }
-                if (local_130 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_130),auVar36);
+                if (local_130 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_130),auVar31);
                 }
-                if (local_12c != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_12c),auVar36);
+                if (local_12c != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_12c),auVar31);
                 }
-                if (local_128 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_128),auVar36);
+                if (local_128 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_128),auVar31);
                 }
-                if (local_124 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_124),auVar36);
+                if (local_124 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_124),auVar31);
                 }
-                if (local_120 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_120),auVar36);
+                if (local_120 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_120),auVar31);
                 }
-                if (local_11c != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_11c),auVar36);
+                if (local_11c != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_11c),auVar31);
                 }
-                if (local_118 != fVar35) {
-                  auVar36 = vmaxss_avx(ZEXT416((uint)local_118),auVar36);
+                if (local_118 != fVar30) {
+                  auVar31 = vmaxss_avx(ZEXT416((uint)local_118),auVar31);
                 }
-                if (local_114 != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,ZEXT416((uint)local_114));
+                if (local_114 != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,ZEXT416((uint)local_114));
                 }
-                if (local_110 != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,ZEXT416((uint)local_110));
+                if (local_110 != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,ZEXT416((uint)local_110));
                 }
-                auVar42 = ZEXT416((uint)local_10c);
-                if (local_10c != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,auVar42);
+                auVar37 = ZEXT416((uint)local_10c);
+                if (local_10c != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,auVar37);
                 }
-                auVar44 = ZEXT416((uint)local_108);
-                if (local_108 != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,auVar44);
+                auVar39 = ZEXT416((uint)local_108);
+                if (local_108 != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,auVar39);
                 }
-                auVar48 = ZEXT416((uint)local_104);
-                if (local_104 != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,auVar48);
+                auVar43 = ZEXT416((uint)local_104);
+                if (local_104 != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,auVar43);
                 }
-                auVar47 = ZEXT416((uint)local_100);
-                if (local_100 != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,auVar47);
+                auVar42 = ZEXT416((uint)local_100);
+                if (local_100 != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,auVar42);
                 }
-                auVar37 = ZEXT416((uint)local_fc);
-                if (local_fc != fVar35) {
-                  auVar36 = vmaxss_avx(auVar36,auVar37);
+                auVar32 = ZEXT416((uint)local_fc);
+                if (local_fc != fVar30) {
+                  auVar31 = vmaxss_avx(auVar31,auVar32);
                 }
-                auVar38 = ZEXT416((uint)local_f8);
+                auVar33 = ZEXT416((uint)local_f8);
                 if (local_f8 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar38);
+                  auVar31 = vmaxss_avx(auVar31,auVar33);
                 }
-                auVar39 = ZEXT416((uint)local_f4);
+                auVar34 = ZEXT416((uint)local_f4);
                 if (local_f4 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar39);
+                  auVar31 = vmaxss_avx(auVar31,auVar34);
                 }
-                auVar49 = ZEXT416((uint)local_f0);
+                auVar44 = ZEXT416((uint)local_f0);
                 if (local_f0 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar49);
+                  auVar31 = vmaxss_avx(auVar31,auVar44);
                 }
-                auVar41 = ZEXT416((uint)local_ec);
+                auVar36 = ZEXT416((uint)local_ec);
                 if (local_ec != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar41);
+                  auVar31 = vmaxss_avx(auVar31,auVar36);
                 }
-                auVar46 = ZEXT416((uint)local_e8);
+                auVar41 = ZEXT416((uint)local_e8);
                 if (local_e8 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar46);
+                  auVar31 = vmaxss_avx(auVar31,auVar41);
                 }
-                auVar45 = ZEXT416((uint)local_e4);
+                auVar40 = ZEXT416((uint)local_e4);
                 if (local_e4 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar45);
+                  auVar31 = vmaxss_avx(auVar31,auVar40);
                 }
-                auVar43 = ZEXT416((uint)local_e0);
+                auVar38 = ZEXT416((uint)local_e0);
                 if (local_e0 != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar43);
+                  auVar31 = vmaxss_avx(auVar31,auVar38);
                 }
-                auVar40 = ZEXT416((uint)local_dc);
+                auVar35 = ZEXT416((uint)local_dc);
                 if (local_dc != 3.4028235e+38) {
-                  auVar36 = vmaxss_avx(auVar36,auVar40);
+                  auVar31 = vmaxss_avx(auVar31,auVar35);
                 }
-                if (auVar36._0_4_ <= 0.0) {
-                  auVar53 = ZEXT464(0x7f7fffff);
+                if (auVar31._0_4_ <= 0.0) {
+                  auVar48 = ZEXT464(0x7f7fffff);
                 }
                 else {
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_158[0]),SUB6416(ZEXT464(0x7f7fffff),0),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_158[0]),auVar36,auVar2);
-                  local_158[0] = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_158[1]),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_158[1]),auVar36,auVar2);
-                  local_158[1] = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_158[2]),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_158[2]),auVar36,auVar2);
-                  local_158[2] = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_158[3]),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_158[3]),auVar36,auVar2);
-                  local_158[3] = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_148),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_148),auVar36,auVar2);
-                  local_148 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_144),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_144),auVar36,auVar2);
-                  local_144 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_140),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_140),auVar36,auVar2);
-                  local_140 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_13c),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_13c),auVar36,auVar2);
-                  local_13c = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_138),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_138),auVar36,auVar2);
-                  local_138 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_134),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_134),auVar36,auVar2);
-                  local_134 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_130),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_130),auVar36,auVar2);
-                  local_130 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_12c),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_12c),auVar36,auVar2);
-                  local_12c = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_128),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_128),auVar36,auVar2);
-                  local_128 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_124),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_124),auVar36,auVar2);
-                  local_124 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_120),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_120),auVar36,auVar2);
-                  local_120 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_11c),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_11c),auVar36,auVar2);
-                  local_11c = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_118),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_118),auVar36,auVar2);
-                  local_118 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_114),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_114),auVar36,auVar2);
-                  local_114 = auVar2._0_4_;
-                  auVar2 = vcmpss_avx(ZEXT416((uint)local_110),ZEXT416(0x7f7fffff),0);
-                  auVar2 = vblendvps_avx(ZEXT416((uint)local_110),auVar36,auVar2);
-                  local_110 = auVar2._0_4_;
-                  auVar57 = SUB6416(ZEXT464(0x7f7fffff),0);
-                  auVar2 = vcmpss_avx(auVar42,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar42,auVar36,auVar2);
-                  local_10c = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar44,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar44,auVar36,auVar42);
-                  local_108 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar48,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar48,auVar36,auVar42);
-                  local_104 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar47,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar47,auVar36,auVar42);
-                  local_100 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar37,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar37,auVar36,auVar42);
-                  local_fc = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar38,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar38,auVar36,auVar42);
-                  local_f8 = auVar42._0_4_;
-                  auVar53 = ZEXT1664(auVar57);
-                  auVar42 = vcmpss_avx(auVar39,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar39,auVar36,auVar42);
-                  local_f4 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar49,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar49,auVar36,auVar42);
-                  local_f0 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar41,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar41,auVar36,auVar42);
-                  local_ec = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar46,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar46,auVar36,auVar42);
-                  local_e8 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar45,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar45,auVar36,auVar42);
-                  local_e4 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar43,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar43,auVar36,auVar42);
-                  local_e0 = auVar42._0_4_;
-                  auVar42 = vcmpss_avx(auVar40,auVar57,0);
-                  auVar42 = vblendvps_avx(auVar40,auVar36,auVar42);
-                  local_dc = auVar42._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_158[0]),SUB6416(ZEXT464(0x7f7fffff),0),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_158[0]),auVar31,auVar1);
+                  local_158[0] = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_158[1]),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_158[1]),auVar31,auVar1);
+                  local_158[1] = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_158[2]),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_158[2]),auVar31,auVar1);
+                  local_158[2] = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_158[3]),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_158[3]),auVar31,auVar1);
+                  local_158[3] = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_148),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_148),auVar31,auVar1);
+                  local_148 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_144),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_144),auVar31,auVar1);
+                  local_144 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_140),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_140),auVar31,auVar1);
+                  local_140 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_13c),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_13c),auVar31,auVar1);
+                  local_13c = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_138),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_138),auVar31,auVar1);
+                  local_138 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_134),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_134),auVar31,auVar1);
+                  local_134 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_130),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_130),auVar31,auVar1);
+                  local_130 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_12c),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_12c),auVar31,auVar1);
+                  local_12c = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_128),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_128),auVar31,auVar1);
+                  local_128 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_124),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_124),auVar31,auVar1);
+                  local_124 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_120),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_120),auVar31,auVar1);
+                  local_120 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_11c),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_11c),auVar31,auVar1);
+                  local_11c = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_118),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_118),auVar31,auVar1);
+                  local_118 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_114),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_114),auVar31,auVar1);
+                  local_114 = auVar1._0_4_;
+                  auVar1 = vcmpss_avx(ZEXT416((uint)local_110),ZEXT416(0x7f7fffff),0);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)local_110),auVar31,auVar1);
+                  local_110 = auVar1._0_4_;
+                  auVar52 = SUB6416(ZEXT464(0x7f7fffff),0);
+                  auVar1 = vcmpss_avx(auVar37,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar37,auVar31,auVar1);
+                  local_10c = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar39,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar39,auVar31,auVar37);
+                  local_108 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar43,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar43,auVar31,auVar37);
+                  local_104 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar42,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar42,auVar31,auVar37);
+                  local_100 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar32,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar32,auVar31,auVar37);
+                  local_fc = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar33,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar33,auVar31,auVar37);
+                  local_f8 = auVar37._0_4_;
+                  auVar48 = ZEXT1664(auVar52);
+                  auVar37 = vcmpss_avx(auVar34,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar34,auVar31,auVar37);
+                  local_f4 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar44,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar44,auVar31,auVar37);
+                  local_f0 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar36,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar36,auVar31,auVar37);
+                  local_ec = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar41,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar41,auVar31,auVar37);
+                  local_e8 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar40,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar40,auVar31,auVar37);
+                  local_e4 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar38,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar38,auVar31,auVar37);
+                  local_e0 = auVar37._0_4_;
+                  auVar37 = vcmpss_avx(auVar35,auVar52,0);
+                  auVar37 = vblendvps_avx(auVar35,auVar31,auVar37);
+                  local_dc = auVar37._0_4_;
                 }
-                fVar55 = 0.5;
-                auVar54 = ZEXT464(local_2c4);
-                fVar35 = local_298;
-                fVar56 = local_294;
-                fVar34 = local_290;
+                fVar50 = 0.5;
+                auVar49 = ZEXT464(local_2c4);
+                fVar30 = local_298;
+                fVar51 = local_294;
+                fVar29 = local_290;
               }
-              bVar29 = true;
-              bVar6 = true;
-              if (uVar12 != 0) {
-                fVar10 = 1.0;
+              bVar25 = true;
+              bVar5 = true;
+              if (uVar11 != 0) {
+                fVar9 = 1.0;
                 do {
-                  uVar8 = 0;
-                  for (uVar30 = uVar12; (uVar30 & 1) == 0; uVar30 = uVar30 >> 1 | 0x80000000) {
-                    uVar8 = uVar8 + 1;
+                  uVar7 = 0;
+                  for (uVar26 = uVar11; (uVar26 & 1) == 0; uVar26 = uVar26 >> 1 | 0x80000000) {
+                    uVar7 = uVar7 + 1;
                   }
-                  uVar12 = uVar12 & ~(1 << (uVar8 & 0x1f));
-                  local_248 = (ulonglong)uVar8;
-                  fVar11 = local_158[local_248];
-                  if (fVar11 < fVar56) {
-                    auVar42 = vminss_avx(ZEXT416((uint)fVar11),auVar54._0_16_);
-                    auVar54 = ZEXT1664(auVar42);
-                    pSVar22 = pSVar31->layerMaterials + local_248;
-                    local_268._0_8_ = pSVar22;
-                    lVar18 = 0;
-                    auVar42 = vpcmpeqd_avx(ZEXT116(pSVar22->dynamicUvs),ZEXT416(0));
-                    auVar42 = vblendvps_avx(ZEXT816(0),ZEXT416((uint)fVar11),auVar42);
-                    local_27c = (auVar42._0_4_ + fVar10) * pSVar22->himipRadiusInvSq;
-                    auVar53 = ZEXT464((uint)local_27c);
+                  uVar11 = uVar11 & ~(1 << (uVar7 & 0x1f));
+                  local_248 = (ulonglong)uVar7;
+                  fVar10 = local_158[local_248];
+                  if (fVar10 < fVar51) {
+                    auVar37 = vminss_avx(ZEXT416((uint)fVar10),auVar49._0_16_);
+                    auVar49 = ZEXT1664(auVar37);
+                    materialLayer = surface->layerMaterials + local_248;
+                    local_268._0_8_ = materialLayer;
+                    lVar17 = 0;
+                    auVar37 = vpcmpeqd_avx(ZEXT116(materialLayer->dynamicUvs),ZEXT416(0));
+                    auVar37 = vblendvps_avx(ZEXT816(0),ZEXT416((uint)fVar10),auVar37);
+                    local_27c = (auVar37._0_4_ + fVar9) * materialLayer->himipRadiusInvSq;
+                    auVar48 = ZEXT464((uint)local_27c);
                     local_2b8 = CONCAT44((int)((ulonglong)local_2b8 >> 0x20),local_27c);
                     if (((uint)local_27c & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                          ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
                     }
-                    uVar25 = (uint)local_27c >> 7;
-                    uVar30 = 0xffffffff;
+                    uVar22 = (uint)local_27c >> 7;
+                    uVar26 = 0xffffffff;
                     local_2b8 = 4;
                     do {
-                      lVar33 = local_2b8;
-                      pGVar15 = R_ST_GetBindlessImageFromFlattenedIndex
+                      lVar28 = local_2b8;
+                      pGVar14 = R_ST_GetBindlessImageFromFlattenedIndex
                                           (*(ushort *)
-                                            ((longlong)pSVar22->materialTextureIdxs + lVar18));
-                      if ((pGVar15 != (GfxImage *)0x0) && ((pGVar15->flags >> 6 & 1) != 0)) {
-                        uVar13 = DB_GetGfxImageIndex(pGVar15);
-                        pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-                        if (0x13fff < uVar13) {
+                                            ((longlong)materialLayer->materialTextureIdxs + lVar17))
+                      ;
+                      if ((pGVar14 != (GfxImage *)0x0) && ((pGVar14->flags >> 6 & 1) != 0)) {
+                        uVar12 = DB_GetGfxImageIndex(pGVar14);
+                        pdVar3 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+                        if (0x13fff < uVar12) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                              ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -6050,16 +6054,16 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                         }
                         Dvar_CheckFrontendServerThread
                                   (DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-                        if (((pdVar4->current).enabled != false) &&
-                           (pGVar16 = DB_GetGfxImageAtIndex(uVar13), (pGVar16->flags >> 6 & 1) == 0)
+                        if (((pdVar3->current).enabled != false) &&
+                           (pGVar15 = DB_GetGfxImageAtIndex(uVar12), (pGVar15->flags >> 6 & 1) == 0)
                            ) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                              ,0x1aa,ASSERT_TYPE_ASSERT,
                                              "(R_IsStreamedImage( image ))","%s");
                         }
-                        pSVar3 = streamFrontendGlob;
-                        if (0x13fff < uVar13) {
+                        pSVar2 = streamFrontendGlob;
+                        if (0x13fff < uVar12) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                              ,0x16e,ASSERT_TYPE_ASSERT,
@@ -6068,56 +6072,56 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                              "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                             );
                         }
-                        if (uVar25 < *(uint *)((longlong)
+                        if (uVar22 < *(uint *)((longlong)
                                                &((StreamSortDistanceTracked<81920> *)
                                                 (&streamFrontendGlob->materialDistance + 1))->
-                                                _padding_ + (ulonglong)uVar13 * 4)) {
+                                                _padding_ + (ulonglong)uVar12 * 4)) {
                           *(uint *)((longlong)
                                     &((StreamSortDistanceTracked<81920> *)
                                      (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                                   (ulonglong)uVar13 * 4) = uVar25;
+                                   (ulonglong)uVar12 * 4) = uVar22;
                         }
-                        Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar13,0x2800);
-                        uVar13 = (uint)pGVar15->height;
-                        if ((uint)pGVar15->height < (uint)pGVar15->width) {
-                          uVar13 = (uint)pGVar15->width;
+                        Com_BitSetAssert((pSVar2->imageDistance).mValueSet,uVar12,0x2800);
+                        uVar12 = (uint)pGVar14->height;
+                        if ((uint)pGVar14->height < (uint)pGVar14->width) {
+                          uVar12 = (uint)pGVar14->width;
                         }
-                        uVar17 = LZCOUNT(uVar13) ^ 0x1f;
-                        uVar20 = uVar17 + 1;
-                        if ((uVar13 & ~(1 << ((byte)uVar17 & 0x1f))) == 0) {
-                          uVar20 = uVar17;
+                        uVar16 = LZCOUNT(uVar12) ^ 0x1f;
+                        uVar18 = uVar16 + 1;
+                        if ((uVar12 & ~(1 << ((byte)uVar16 & 0x1f))) == 0) {
+                          uVar18 = uVar16;
                         }
-                        if (uVar20 < 5) {
+                        if (uVar18 < 5) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                              ,0x6e5,ASSERT_TYPE_ASSERT,"(mipCount >= 5)","%s");
                         }
-                        if (uVar30 < uVar20) {
-                          uVar20 = uVar30;
+                        if (uVar26 < uVar18) {
+                          uVar18 = uVar26;
                         }
-                        uVar30 = uVar20;
-                        pSVar22 = (StTerrainMaterialLayer *)local_268._0_8_;
-                        lVar33 = local_2b8;
+                        uVar26 = uVar18;
+                        materialLayer = (StTerrainMaterialLayer *)local_268._0_8_;
+                        lVar28 = local_2b8;
                       }
-                      pSVar24 = local_2a0;
-                      lVar18 = lVar18 + 2;
-                      local_2b8 = lVar33 + -1;
+                      pSVar21 = local_2a0;
+                      lVar17 = lVar17 + 2;
+                      local_2b8 = lVar28 + -1;
                     } while (local_2b8 != 0);
-                    if ((bVar6) &&
-                       (bVar6 = R_ST_AreAllMaterialLayerBaseMipsAvailable(pSVar22), bVar6)) {
-                      bVar6 = true;
+                    if ((bVar5) &&
+                       (bVar5 = R_ST_AreAllMaterialLayerBaseMipsAvailable(materialLayer), bVar5)) {
+                      bVar5 = true;
                     }
                     else {
-                      bVar6 = false;
+                      bVar5 = false;
                     }
-                    if (uVar30 == 0xffffffff) {
+                    if (uVar26 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                          ,0x6f0,ASSERT_TYPE_ASSERT,
                                          "(smallestMipCount != std::numeric_limits<uint>::max())",
                                          "%s");
                     }
-                    if (local_2a8->layerMaskMapIdxsCount <= uVar8) {
+                    if (local_2a8->layerMaskMapIdxsCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                          ,0x6f1,ASSERT_TYPE_ASSERT,
@@ -6126,7 +6130,7 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                          "matLayerIndex doesn\'t index surface.layerMaskMapIdxsCount\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (pSVar24->flattenedImagesCount <=
+                    if (pSVar21->flattenedImagesCount <=
                         (uint)local_2a8->layerMaskMapIdxs[local_248]) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
@@ -6136,21 +6140,21 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                          "layerMaskIndex doesn\'t index terrain->flattenedImagesCount\n\t%i not in [0, %i)"
                                         );
                     }
-                    pGVar15 = pSVar24->flattenedImages[local_2a8->layerMaskMapIdxs[local_248]];
-                    if (pGVar15 == (GfxImage *)0x0) {
+                    pGVar14 = pSVar21->flattenedImages[local_2a8->layerMaskMapIdxs[local_248]];
+                    if (pGVar14 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                          ,0x6f5,ASSERT_TYPE_ASSERT,"(layerMaskImage)","%s");
                     }
-                    pSVar31 = local_2a8;
-                    bVar29 = bVar6;
-                    if ((pGVar15->flags >> 6 & 1) != 0) {
-                      uVar8 = DB_GetGfxImageIndex(pGVar15);
-                      pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasGray;
-                      fVar11 = (float)(1 << ((char)uVar30 - 5U & 0x1f));
-                      auVar50 = ZEXT464((uint)(fVar11 * fVar11));
-                      if (((pGVar15 != rgp.whiteImage) && (pGVar15 != rgp.blackImage)) &&
-                         (pGVar15->semantic != TS_GRAY_MAP)) {
+                    surface = local_2a8;
+                    bVar25 = bVar5;
+                    if ((pGVar14->flags >> 6 & 1) != 0) {
+                      uVar7 = DB_GetGfxImageIndex(pGVar14);
+                      pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBiasGray;
+                      fVar10 = (float)(1 << ((char)uVar26 - 5U & 0x1f));
+                      auVar45 = ZEXT464((uint)(fVar10 * fVar10));
+                      if (((pGVar14 != rgp.whiteImage) && (pGVar14 != rgp.blackImage)) &&
+                         (pGVar14->semantic != TS_GRAY_MAP)) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                            ,0x6fe,ASSERT_TYPE_ASSERT,
@@ -6165,19 +6169,19 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                       }
                       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasGray)
                       ;
-                      pdVar5 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-                      fVar11 = ((fVar10 - fVar34) *
-                               (auVar53._0_4_ /
-                               ((pdVar4->current).value * (pdVar4->current).value * auVar50._0_4_)))
-                               / (float)(1 << (('\x04' - pGVar15->streamedPartCount) * '\x02' & 0x1f
+                      pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+                      fVar10 = ((fVar9 - fVar29) *
+                               (auVar48._0_4_ /
+                               ((pdVar3->current).value * (pdVar3->current).value * auVar45._0_4_)))
+                               / (float)(1 << (('\x04' - pGVar14->streamedPartCount) * '\x02' & 0x1f
                                               ));
-                      local_2b8 = CONCAT44(local_2b8._4_4_,fVar11);
-                      if (((uint)fVar11 & 0x7f800000) == 0x7f800000) {
+                      local_2b8 = CONCAT44(local_2b8._4_4_,fVar10);
+                      if (((uint)fVar10 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                            ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
                       }
-                      if (0x13fff < uVar8) {
+                      if (0x13fff < uVar7) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                            ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -6193,15 +6197,15 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                            "%s\n\tDvar %s accessed after deregistration");
                       }
                       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-                      if (((pdVar5->current).enabled != false) &&
-                         (pGVar16 = DB_GetGfxImageAtIndex(uVar8), (pGVar16->flags >> 6 & 1) == 0)) {
+                      if (((pdVar4->current).enabled != false) &&
+                         (pGVar15 = DB_GetGfxImageAtIndex(uVar7), (pGVar15->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                            ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))",
                                            "%s");
                       }
-                      pSVar3 = streamFrontendGlob;
-                      if (0x13fff < uVar8) {
+                      pSVar2 = streamFrontendGlob;
+                      if (0x13fff < uVar7) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                            ,0x16e,ASSERT_TYPE_ASSERT,
@@ -6210,57 +6214,57 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                            "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                           );
                       }
-                      if ((uint)fVar11 >> 7 <
+                      if ((uint)fVar10 >> 7 <
                           *(uint *)((longlong)
                                     &((StreamSortDistanceTracked<81920> *)
                                      (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                                   (ulonglong)uVar8 * 4)) {
+                                   (ulonglong)uVar7 * 4)) {
                         *(uint *)((longlong)
                                   &((StreamSortDistanceTracked<81920> *)
                                    (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                                 (ulonglong)uVar8 * 4) = (uint)fVar11 >> 7;
+                                 (ulonglong)uVar7 * 4) = (uint)fVar10 >> 7;
                       }
-                      Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar8,0x2800);
-                      bVar7 = Stream_CheckImageLowMipUsable(pGVar15);
-                      if ((bVar6) && (bVar7)) {
-                        bVar6 = true;
+                      Com_BitSetAssert((pSVar2->imageDistance).mValueSet,uVar7,0x2800);
+                      bVar6 = Stream_CheckImageLowMipUsable(pGVar14);
+                      if ((bVar5) && (bVar6)) {
+                        bVar5 = true;
                       }
                       else {
-                        bVar6 = false;
+                        bVar5 = false;
                       }
-                      pSVar31 = local_2a8;
-                      bVar29 = bVar6;
-                      if ((!bVar7) && (local_158[local_248] < fVar35 * fVar55)) {
+                      surface = local_2a8;
+                      bVar25 = bVar5;
+                      if ((!bVar6) && (local_158[local_248] < fVar30 * fVar50)) {
                         R_WarnOncePerFrame(R_WARN_ST_FRAME_WAITING_ON_LAYER_MASK);
-                        pSVar31 = local_2a8;
+                        surface = local_2a8;
                       }
                     }
                   }
-                } while (uVar12 != 0);
-                local_2c4 = auVar54._0_4_;
-                auVar53 = ZEXT464(0x7f7fffff);
-                pSVar28 = local_288;
+                } while (uVar11 != 0);
+                local_2c4 = auVar49._0_4_;
+                auVar48 = ZEXT464(0x7f7fffff);
+                multiView = local_288;
               }
             }
-            if ((local_2bc != 0.0) || (!bVar29)) {
-              local_2bc = auVar53._0_4_;
+            if ((local_2bc != 0.0) || (!bVar25)) {
+              local_2bc = auVar48._0_4_;
               local_268._8_8_ = local_1e8;
               local_268._0_8_ = &local_2bc;
               local_258 = (float4 *)local_1f8;
               Stream_ViewPos_Iterate<<lambda_008c2e1acdafeb250ed2f4918c1e72f6>_>
-                        (pSVar28,(<lambda_008c2e1acdafeb250ed2f4918c1e72f6> *)local_268);
-              auVar50 = ZEXT464((uint)((local_2bc + 1.0) * pSVar31->combinedMapStreamRadiusInvSq *
+                        (multiView,(<lambda_008c2e1acdafeb250ed2f4918c1e72f6> *)local_268);
+              auVar45 = ZEXT464((uint)((local_2bc + 1.0) * surface->combinedMapStreamRadiusInvSq *
                                       (r_st_combinedMapStreamMetricScale->current).value));
-              uVar12 = DB_GetGfxImageIndex(pSVar31->combinedAlbedoMap);
-              pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-              uVar8 = auVar50._0_4_;
-              local_2b8 = CONCAT44(local_2b8._4_4_,uVar8);
-              if ((uVar8 & 0x7f800000) == 0x7f800000) {
+              uVar11 = DB_GetGfxImageIndex(surface->combinedAlbedoMap);
+              pdVar3 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+              uVar7 = auVar45._0_4_;
+              local_2b8 = CONCAT44(local_2b8._4_4_,uVar7);
+              if ((uVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x13fff < uVar12) {
+              if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -6275,14 +6279,14 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-              if (((pdVar4->current).enabled != false) &&
-                 (pGVar15 = DB_GetGfxImageAtIndex(uVar12), (pGVar15->flags >> 6 & 1) == 0)) {
+              if (((pdVar3->current).enabled != false) &&
+                 (pGVar14 = DB_GetGfxImageAtIndex(uVar11), (pGVar14->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              pSVar3 = streamFrontendGlob;
-              if (0x13fff < uVar12) {
+              pSVar2 = streamFrontendGlob;
+              if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x16e,ASSERT_TYPE_ASSERT,
@@ -6291,27 +6295,27 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if (uVar8 >> 7 <
+              if (uVar7 >> 7 <
                   *(uint *)((longlong)
                             &((StreamSortDistanceTracked<81920> *)
                              (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                           (ulonglong)uVar12 * 4)) {
+                           (ulonglong)uVar11 * 4)) {
                 *(uint *)((longlong)
                           &((StreamSortDistanceTracked<81920> *)
                            (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                         (ulonglong)uVar12 * 4) = uVar8 >> 7;
+                         (ulonglong)uVar11 * 4) = uVar7 >> 7;
               }
-              Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar12,0x2800);
-              uVar12 = DB_GetGfxImageIndex(pSVar31->combinedNogMap);
-              pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-              uVar8 = auVar50._0_4_;
-              local_2b8 = CONCAT44(local_2b8._4_4_,uVar8);
-              if ((uVar8 & 0x7f800000) == 0x7f800000) {
+              Com_BitSetAssert((pSVar2->imageDistance).mValueSet,uVar11,0x2800);
+              uVar11 = DB_GetGfxImageIndex(surface->combinedNogMap);
+              pdVar3 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+              uVar7 = auVar45._0_4_;
+              local_2b8 = CONCAT44(local_2b8._4_4_,uVar7);
+              if ((uVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h"
                                    ,0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
               }
-              if (0x13fff < uVar12) {
+              if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -6326,14 +6330,14 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-              if (((pdVar4->current).enabled != false) &&
-                 (pGVar15 = DB_GetGfxImageAtIndex(uVar12), (pGVar15->flags >> 6 & 1) == 0)) {
+              if (((pdVar3->current).enabled != false) &&
+                 (pGVar14 = DB_GetGfxImageAtIndex(uVar11), (pGVar14->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              pSVar3 = streamFrontendGlob;
-              if (0x13fff < uVar12) {
+              pSVar2 = streamFrontendGlob;
+              if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x16e,ASSERT_TYPE_ASSERT,
@@ -6342,35 +6346,35 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if (uVar8 >> 7 <
+              if (uVar7 >> 7 <
                   *(uint *)((longlong)
                             &((StreamSortDistanceTracked<81920> *)
                              (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                           (ulonglong)uVar12 * 4)) {
+                           (ulonglong)uVar11 * 4)) {
                 *(uint *)((longlong)
                           &((StreamSortDistanceTracked<81920> *)
                            (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                         (ulonglong)uVar12 * 4) = uVar8 >> 7;
+                         (ulonglong)uVar11 * 4) = uVar7 >> 7;
               }
-              Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar12,0x2800);
+              Com_BitSetAssert((pSVar2->imageDistance).mValueSet,uVar11,0x2800);
             }
-            bVar6 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
-                              (pSVar31,ST_SURFACE_STREAM_REQUEST_LIGHTMAP);
-            if (bVar6) {
-              if ((pSVar31->lightmapIndex == 0x1fe) ||
-                 (local_2a0->lightmapCount <= pSVar31->lightmapIndex)) {
+            bVar5 = R_ST_QueryAndClearSurfaceBaseResourceStreamRequest
+                              (surface,ST_SURFACE_STREAM_REQUEST_LIGHTMAP);
+            if (bVar5) {
+              if ((surface->lightmapIndex == 0x1fe) ||
+                 (local_2a0->lightmapCount <= surface->lightmapIndex)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x744,ASSERT_TYPE_ASSERT,
                                    "(surface.lightmapIndex != LIGHTMAP_NONE && surface.lightmapIndex < terrain->lightmapCount)"
                                    ,"%s");
               }
-              ppGVar32 = local_2a0->lightmaps[pSVar31->lightmapIndex].images;
-              lVar18 = 3;
+              ppGVar27 = local_2a0->lightmaps[surface->lightmapIndex].images;
+              lVar17 = 3;
               do {
-                uVar12 = DB_GetGfxImageIndex(*ppGVar32);
-                pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-                if (0x13fff < uVar12) {
+                uVar11 = DB_GetGfxImageIndex(*ppGVar27);
+                pdVar3 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+                if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                      ,0x1a5,ASSERT_TYPE_ASSERT,
@@ -6385,14 +6389,14 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-                if (((pdVar4->current).enabled != false) &&
-                   (pGVar15 = DB_GetGfxImageAtIndex(uVar12), (pGVar15->flags >> 6 & 1) == 0)) {
+                if (((pdVar3->current).enabled != false) &&
+                   (pGVar14 = DB_GetGfxImageAtIndex(uVar11), (pGVar14->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                      ,0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
                 }
-                pSVar3 = streamFrontendGlob;
-                if (0x13fff < uVar12) {
+                pSVar2 = streamFrontendGlob;
+                if (0x13fff < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                      ,0x16e,ASSERT_TYPE_ASSERT,
@@ -6404,40 +6408,40 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                 if (0x10006 < *(uint *)((longlong)
                                         &((StreamSortDistanceTracked<81920> *)
                                          (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                                       (ulonglong)uVar12 * 4)) {
+                                       (ulonglong)uVar11 * 4)) {
                   *(undefined4 *)
                    ((longlong)
                     &((StreamSortDistanceTracked<81920> *)
-                     (&streamFrontendGlob->materialDistance + 1))->_padding_ + (ulonglong)uVar12 * 4
+                     (&streamFrontendGlob->materialDistance + 1))->_padding_ + (ulonglong)uVar11 * 4
                    ) = 0x10006;
                 }
-                Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar12,0x2800);
-                ppGVar32 = ppGVar32 + 1;
-                lVar18 = lVar18 + -1;
-                pSVar31 = local_2a8;
-              } while (lVar18 != 0);
+                Com_BitSetAssert((pSVar2->imageDistance).mValueSet,uVar11,0x2800);
+                ppGVar27 = ppGVar27 + 1;
+                lVar17 = lVar17 + -1;
+                surface = local_2a8;
+              } while (lVar17 != 0);
             }
-            param_1 = (StreamDynamicUpdateCmd *)local_278;
-            iVar9 = 0;
+            cmd = (StreamDynamicUpdateCmd *)local_278;
+            iVar8 = 0;
             if (0 < local_278[0x45].m128_i32[0]) {
-              p_Var21 = local_278 + 0x31;
-              p_Var23 = local_278;
+              p_Var19 = local_278 + 0x31;
+              p_Var20 = local_278;
               do {
-                pdVar4 = DVARFLT_stream_superTerrainHeightScaling;
-                p_Var23 = p_Var23 + 1;
-                local_268 = *(undefined1 (*) [16])p_Var23->m128_f32;
-                auVar42 = vshufps_avx(local_268,local_268,0x55);
-                auVar44 = vshufps_avx(local_268,local_268,0xaa);
-                auVar49._4_8_ = local_198._4_8_;
-                auVar49._0_4_ = local_268._0_4_;
-                auVar49._12_4_ = 0;
-                auVar42 = vinsertps_avx(auVar49,auVar42,0x10);
-                local_198 = vinsertps_avx(auVar42,auVar44,0x20);
-                auVar50 = ZEXT1664(local_198);
-                auVar51 = ZEXT1664(CONCAT412(fStack_1ec,
+                pdVar3 = DVARFLT_stream_superTerrainHeightScaling;
+                p_Var20 = p_Var20 + 1;
+                local_268 = *(undefined1 (*) [16])p_Var20->m128_f32;
+                auVar37 = vshufps_avx(local_268,local_268,0x55);
+                auVar39 = vshufps_avx(local_268,local_268,0xaa);
+                auVar44._4_8_ = local_198._4_8_;
+                auVar44._0_4_ = local_268._0_4_;
+                auVar44._12_4_ = 0;
+                auVar37 = vinsertps_avx(auVar44,auVar37,0x10);
+                local_198 = vinsertps_avx(auVar37,auVar39,0x20);
+                auVar45 = ZEXT1664(local_198);
+                auVar46 = ZEXT1664(CONCAT412(fStack_1ec,
                                              CONCAT48(fStack_1f0,
                                                       CONCAT44(local_1f8._4_4_,local_1f8._0_4_))));
-                auVar52 = ZEXT1664(local_1e8);
+                auVar47 = ZEXT1664(local_1e8);
                 if (DVARFLT_stream_superTerrainHeightScaling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -6445,36 +6449,36 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARFLT_stream_superTerrainHeightScaling);
-                auVar42 = vminps_avx(auVar51._0_16_,auVar50._0_16_);
-                auVar44 = vmaxps_avx(auVar42,auVar52._0_16_);
-                auVar48 = vsubps_avx(auVar50._0_16_,auVar44);
-                auVar42 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
-                                        ZEXT416((pdVar4->current).unsignedInt),0x20);
-                auVar41._0_4_ = auVar44._0_4_ + auVar48._0_4_ * auVar42._0_4_;
-                auVar41._4_4_ = auVar44._4_4_ + auVar48._4_4_ * auVar42._4_4_;
-                auVar41._8_4_ = auVar44._8_4_ + auVar48._8_4_ * auVar42._8_4_;
-                auVar41._12_4_ = auVar44._12_4_ + auVar48._12_4_ * auVar42._12_4_;
-                auVar42 = vshufps_avx(auVar41,auVar41,0x55);
-                local_208 = (float)vextractps_avx(auVar41,2);
-                auVar42 = vunpcklps_avx(auVar41,auVar42);
-                local_168._0_8_ = auVar42._0_8_;
+                auVar37 = vminps_avx(auVar46._0_16_,auVar45._0_16_);
+                auVar39 = vmaxps_avx(auVar37,auVar47._0_16_);
+                auVar43 = vsubps_avx(auVar45._0_16_,auVar39);
+                auVar37 = vinsertps_avx(___xmm_3f800000000000003f8000003f800000,
+                                        ZEXT416((pdVar3->current).unsignedInt),0x20);
+                auVar36._0_4_ = auVar39._0_4_ + auVar43._0_4_ * auVar37._0_4_;
+                auVar36._4_4_ = auVar39._4_4_ + auVar43._4_4_ * auVar37._4_4_;
+                auVar36._8_4_ = auVar39._8_4_ + auVar43._8_4_ * auVar37._8_4_;
+                auVar36._12_4_ = auVar39._12_4_ + auVar43._12_4_ * auVar37._12_4_;
+                auVar37 = vshufps_avx(auVar36,auVar36,0x55);
+                local_208 = (float)vextractps_avx(auVar36,2);
+                auVar37 = vunpcklps_avx(auVar36,auVar37);
+                local_168._0_8_ = auVar37._0_8_;
                 local_168.v[2] = local_208;
-                R_ST_GeomStreamTerrainSurface(pSVar31,&local_168,p_Var21->m128_f32[0]);
-                iVar9 = iVar9 + 1;
-                p_Var21 = (__m128 *)(p_Var21->m128_f32 + 1);
-              } while (iVar9 < ((__m128 *)((longlong)param_1 + 0x450))->m128_i32[0]);
+                R_ST_GeomStreamTerrainSurface(surface,&local_168,p_Var19->m128_f32[0]);
+                iVar8 = iVar8 + 1;
+                p_Var19 = (__m128 *)(p_Var19->m128_f32 + 1);
+              } while (iVar8 < ((__m128 *)((longlong)cmd + 0x450))->m128_i32[0]);
             }
-            p_Var21 = (__m128 *)((longlong)param_1 + 0x10);
-            pSVar24 = local_2a0;
-            uVar12 = local_2ac;
+            p_Var19 = (__m128 *)((longlong)cmd + 0x10);
+            pSVar21 = local_2a0;
+            uVar11 = local_2ac;
           }
         }
-        fVar10 = auVar54._0_4_;
-        local_2ac = uVar12 + 1;
+        fVar9 = auVar49._0_4_;
+        local_2ac = uVar11 + 1;
         local_240 = local_240 + 1;
       } while (local_2ac < local_28c);
     }
-    if (LOCAL_CLIENT_1 < ((__m128 *)((longlong)param_1 + 0x460))->m128_u32[0]) {
+    if (LOCAL_CLIENT_1 < ((__m128 *)((longlong)cmd + 0x460))->m128_u32[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x758,
                          ASSERT_TYPE_ASSERT,
@@ -6483,9 +6487,9 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
                          "cmd->localClientNum doesn\'t index streamFrontendGlob->minDistanceToClutter\n\t%i not in [0, %i)"
                         );
     }
-    streamFrontendGlob->minDistanceToClutter[((__m128 *)((longlong)param_1 + 0x460))->m128_i32[0]] =
-         SQRT(fVar10);
-    if (local_28c != pSVar24->surfaceCount) {
+    streamFrontendGlob->minDistanceToClutter[((__m128 *)((longlong)cmd + 0x460))->m128_i32[0]] =
+         SQRT(fVar9);
+    if (local_28c != pSVar21->surfaceCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x75b,
                          ASSERT_TYPE_ASSERT,"( surfaceCount ) == ( terrain->surfaceCount )",
@@ -6534,7 +6538,7 @@ void __cdecl Stream_UpdateDynamic_SuperTerrain(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *cmd)
 
 {
   float fVar1;
@@ -6545,35 +6549,35 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
   GfxStaticModelCollection *pGVar6;
   Bounds *pBVar7;
   StDiskTerrainSurface *pSVar8;
-  XModel *pXVar9;
-  StreamKey *pSVar10;
-  bool bVar11;
-  StTerrain *pSVar12;
-  float fVar13;
-  bool bVar14;
-  longlong lVar15;
-  StreamDynamicUpdateCmd *pSVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  float fVar19;
+  XModel *model;
+  StreamKey *pSVar9;
+  bool bVar10;
+  StTerrain *pSVar11;
+  float fVar12;
+  bool bVar13;
+  longlong lVar14;
+  StreamDynamicUpdateCmd *pSVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  float fVar18;
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [64];
+  undefined1 auVar24 [64];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  undefined1 auVar28 [16];
-  float fVar29;
+  undefined1 auVar27 [16];
+  float fVar28;
   int local_138;
   undefined1 local_108 [16];
   undefined1 local_f8 [16];
   undefined1 local_e8 [16];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_ClutterLayers");
-  fVar13 = rg.correctedLodParms.clutterRamp.biasWithoutFovScale;
-  pSVar12 = s_stGlob.terrain;
+  fVar12 = rg.correctedLodParms.clutterRamp.biasWithoutFovScale;
+  pSVar11 = s_stGlob.terrain;
   if (s_stGlob.terrain != (StTerrain *)0x0) {
     bVar2 = (r_st_clutterBitmaskStreamingEnabled->current).enabled;
     if (bVar2 == false) {
@@ -6584,17 +6588,17 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
     }
     fVar1 = (r_st_clutterStreamDistance->current).value;
     if (rg.correctedLodParms.clutterRamp.scaleWithoutFovScale <= 0.0) {
-      fVar29 = 1.0;
+      fVar28 = 1.0;
     }
     else {
-      fVar29 = 1.0 / rg.correctedLodParms.clutterRamp.scaleWithoutFovScale;
+      fVar28 = 1.0 / rg.correctedLodParms.clutterRamp.scaleWithoutFovScale;
     }
-    uVar18 = 0;
-    fVar27 = fVar1;
+    uVar17 = 0;
+    fVar26 = fVar1;
     if (((rgp.world)->smodels).clutterCollectionCount != 0) {
       do {
         pGVar5 = ((rgp.world)->smodels).clutterCollections;
-        if (((rgp.world)->smodels).collectionCount <= (uint)pGVar5[uVar18].smodelCollectionIndex) {
+        if (((rgp.world)->smodels).collectionCount <= (uint)pGVar5[uVar17].smodelCollectionIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x779
                              ,ASSERT_TYPE_ASSERT,
@@ -6603,10 +6607,10 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
                              "clutterCollection.smodelCollectionIndex doesn\'t index rgp.world->smodels.collectionCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar3 = pGVar5[uVar18].smodelCollectionIndex;
+        uVar3 = pGVar5[uVar17].smodelCollectionIndex;
         pGVar6 = ((rgp.world)->smodels).collections;
         pBVar7 = ((rgp.world)->smodels).collectionBounds;
-        if (pSVar12->surfaceCount <= (uint)pGVar5[uVar18].terrainSurfaceIndex) {
+        if (pSVar11->surfaceCount <= (uint)pGVar5[uVar17].terrainSurfaceIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x77d
                              ,ASSERT_TYPE_ASSERT,
@@ -6615,8 +6619,8 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
                              "clutterCollection.terrainSurfaceIndex doesn\'t index terrain->surfaceCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar4 = pGVar5[uVar18].terrainSurfaceIndex;
-        pSVar8 = pSVar12->surfaces;
+        uVar4 = pGVar5[uVar17].terrainSurfaceIndex;
+        pSVar8 = pSVar11->surfaces;
         if (((rgp.world)->smodels).modelCount <= (uint)pGVar6[uVar3].smodelIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x781
@@ -6626,92 +6630,92 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
                              "smodelCollection.smodelIndex doesn\'t index rgp.world->smodels.modelCount\n\t%i not in [0, %i)"
                             );
         }
-        pXVar9 = ((rgp.world)->smodels).models[pGVar6[uVar3].smodelIndex].model;
-        if (pXVar9 == (XModel *)0x0) {
+        model = ((rgp.world)->smodels).models[pGVar6[uVar3].smodelIndex].model;
+        if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x784
                              ,ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        fVar26 = fVar13;
-        fVar19 = XModelGetLodOutDist(pXVar9);
-        fVar26 = (fVar19 - fVar26) * fVar29;
-        auVar25 = ZEXT464(0x7f7fffff);
-        lVar15 = (longlong)(param_1->multiView).viewCount;
-        fVar19 = fVar27;
-        if (0 < lVar15) {
-          auVar28._0_12_ = ZEXT812(0);
-          auVar28._12_4_ = 0;
-          pSVar16 = param_1;
+        fVar25 = fVar12;
+        fVar18 = XModelGetLodOutDist(model);
+        fVar25 = (fVar18 - fVar25) * fVar28;
+        auVar24 = ZEXT464(0x7f7fffff);
+        lVar14 = (longlong)(cmd->multiView).viewCount;
+        fVar18 = fVar26;
+        if (0 < lVar14) {
+          auVar27._0_12_ = ZEXT812(0);
+          auVar27._12_4_ = 0;
+          pSVar15 = cmd;
           do {
-            pSVar16 = (StreamDynamicUpdateCmd *)&pSVar16->multiView;
-            auVar20 = *(undefined1 (*) [16])
-                       ((StreamUpdateMultiView *)pSVar16)->viewPos[0].v.m128_f32;
-            auVar21 = vshufps_avx(auVar20,auVar20,0x55);
-            auVar22 = vshufps_avx(auVar20,auVar20,0xaa);
-            auVar24._4_8_ = local_108._4_8_;
-            auVar24._0_4_ = auVar20._0_4_;
-            auVar24._12_4_ = 0;
-            auVar20 = vinsertps_avx(auVar24,auVar21,0x10);
-            local_108 = vinsertps_avx(auVar20,auVar22,0x20);
-            auVar20._4_8_ = local_f8._4_8_;
-            auVar20._0_4_ = pBVar7[uVar3].midPoint.v[0];
-            auVar20._12_4_ = 0;
-            auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)pBVar7[uVar3].midPoint.v[1]),0x10);
-            local_f8 = vinsertps_avx(auVar20,ZEXT416((uint)pBVar7[uVar3].midPoint.v[2]),0x20);
-            auVar23._4_8_ = local_e8._4_8_;
-            auVar23._0_4_ = pBVar7[uVar3].halfSize.v[0];
+            pSVar15 = (StreamDynamicUpdateCmd *)&pSVar15->multiView;
+            auVar19 = *(undefined1 (*) [16])
+                       ((StreamUpdateMultiView *)pSVar15)->viewPos[0].v.m128_f32;
+            auVar20 = vshufps_avx(auVar19,auVar19,0x55);
+            auVar21 = vshufps_avx(auVar19,auVar19,0xaa);
+            auVar23._4_8_ = local_108._4_8_;
+            auVar23._0_4_ = auVar19._0_4_;
             auVar23._12_4_ = 0;
-            auVar20 = vinsertps_avx(auVar23,ZEXT416((uint)pBVar7[uVar3].halfSize.v[1]),0x10);
-            local_e8 = vinsertps_avx(auVar20,ZEXT416((uint)pBVar7[uVar3].halfSize.v[2]),0x20);
-            auVar20 = vsubps_avx(local_108,local_f8);
-            auVar21._0_4_ = ~g_negativeZero.v._0_4_ & auVar20._0_4_;
-            auVar21._4_4_ = ~g_negativeZero.v._4_4_ & auVar20._4_4_;
-            auVar21._8_4_ = ~g_negativeZero.v._8_4_ & auVar20._8_4_;
-            auVar21._12_4_ = ~g_negativeZero.v._12_4_ & auVar20._12_4_;
-            auVar20 = vsubps_avx(auVar21,local_e8);
-            auVar20 = vmaxps_avx(auVar20,auVar28);
-            auVar22._0_4_ = auVar20._0_4_ * auVar20._0_4_;
-            auVar22._4_4_ = auVar20._4_4_ * auVar20._4_4_;
-            auVar22._8_4_ = auVar20._8_4_ * auVar20._8_4_;
-            auVar22._12_4_ = auVar20._12_4_ * auVar20._12_4_;
-            auVar20 = vhaddps_avx(auVar22,auVar22);
-            auVar20 = vhaddps_avx(auVar20,auVar20);
-            auVar20 = vminss_avx(auVar20,auVar25._0_16_);
-            auVar25 = ZEXT1664(auVar20);
-            lVar15 = lVar15 + -1;
-            fVar19 = fVar1;
-          } while (lVar15 != 0);
+            auVar19 = vinsertps_avx(auVar23,auVar20,0x10);
+            local_108 = vinsertps_avx(auVar19,auVar21,0x20);
+            auVar19._4_8_ = local_f8._4_8_;
+            auVar19._0_4_ = pBVar7[uVar3].midPoint.v[0];
+            auVar19._12_4_ = 0;
+            auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)pBVar7[uVar3].midPoint.v[1]),0x10);
+            local_f8 = vinsertps_avx(auVar19,ZEXT416((uint)pBVar7[uVar3].midPoint.v[2]),0x20);
+            auVar22._4_8_ = local_e8._4_8_;
+            auVar22._0_4_ = pBVar7[uVar3].halfSize.v[0];
+            auVar22._12_4_ = 0;
+            auVar19 = vinsertps_avx(auVar22,ZEXT416((uint)pBVar7[uVar3].halfSize.v[1]),0x10);
+            local_e8 = vinsertps_avx(auVar19,ZEXT416((uint)pBVar7[uVar3].halfSize.v[2]),0x20);
+            auVar19 = vsubps_avx(local_108,local_f8);
+            auVar20._0_4_ = ~g_negativeZero.v._0_4_ & auVar19._0_4_;
+            auVar20._4_4_ = ~g_negativeZero.v._4_4_ & auVar19._4_4_;
+            auVar20._8_4_ = ~g_negativeZero.v._8_4_ & auVar19._8_4_;
+            auVar20._12_4_ = ~g_negativeZero.v._12_4_ & auVar19._12_4_;
+            auVar19 = vsubps_avx(auVar20,local_e8);
+            auVar19 = vmaxps_avx(auVar19,auVar27);
+            auVar21._0_4_ = auVar19._0_4_ * auVar19._0_4_;
+            auVar21._4_4_ = auVar19._4_4_ * auVar19._4_4_;
+            auVar21._8_4_ = auVar19._8_4_ * auVar19._8_4_;
+            auVar21._12_4_ = auVar19._12_4_ * auVar19._12_4_;
+            auVar19 = vhaddps_avx(auVar21,auVar21);
+            auVar19 = vhaddps_avx(auVar19,auVar19);
+            auVar19 = vminss_avx(auVar19,auVar24._0_16_);
+            auVar24 = ZEXT1664(auVar19);
+            lVar14 = lVar14 + -1;
+            fVar18 = fVar1;
+          } while (lVar14 != 0);
         }
-        if ((auVar25._0_4_ <= (fVar26 + fVar27) * (fVar26 + fVar27)) || (bVar2 == false)) {
-          bVar14 = true;
+        if ((auVar24._0_4_ <= (fVar25 + fVar26) * (fVar25 + fVar26)) || (bVar2 == false)) {
+          bVar13 = true;
         }
         else {
-          bVar14 = false;
+          bVar13 = false;
         }
-        if ((auVar25._0_4_ <= fVar26 * fVar26) || (bVar2 == false)) {
-          bVar11 = true;
+        if ((auVar24._0_4_ <= fVar25 * fVar25) || (bVar2 == false)) {
+          bVar10 = true;
         }
         else {
-          bVar11 = false;
+          bVar10 = false;
         }
-        pSVar10 = pSVar8[uVar4].clutterSampleBitmask.streamKey;
-        if ((pSVar10 != (StreamKey *)0x0) && (bVar14)) {
-          bVar14 = Stream_GenericIsSafeToUse(pSVar10);
-          pSVar10 = pSVar8[uVar4].clutterSampleBitmask.streamKey;
-          if (bVar14) {
-            Stream_UsedGeneric(pSVar10);
+        pSVar9 = pSVar8[uVar4].clutterSampleBitmask.streamKey;
+        if ((pSVar9 != (StreamKey *)0x0) && (bVar13)) {
+          bVar13 = Stream_GenericIsSafeToUse(pSVar9);
+          pSVar9 = pSVar8[uVar4].clutterSampleBitmask.streamKey;
+          if (bVar13) {
+            Stream_UsedGeneric(pSVar9);
           }
           else {
-            Stream_RequestGeneric(pSVar10);
-            if (bVar11) {
+            Stream_RequestGeneric(pSVar9);
+            if (bVar10) {
               Stream_BoostGeneric(pSVar8[uVar4].clutterSampleBitmask.streamKey,local_138);
             }
           }
         }
-        uVar17 = (int)uVar18 + 1;
-        uVar18 = (ulonglong)uVar17;
-        fVar27 = fVar19;
-      } while (uVar17 < ((rgp.world)->smodels).clutterCollectionCount);
+        uVar16 = (int)uVar17 + 1;
+        uVar17 = (ulonglong)uVar16;
+        fVar26 = fVar18;
+      } while (uVar16 < ((rgp.world)->smodels).clutterCollectionCount);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -6747,27 +6751,27 @@ void __cdecl Stream_UpdateDynamic_ClutterLayers(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *cmd)
 
 {
-  LocalClientNum_t LVar1;
-  ScriptableDef *pSVar2;
-  XModel *pXVar3;
-  float fVar4;
-  uint uVar5;
-  dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  int iVar9;
+  LocalClientNum_t localClientNum;
+  ScriptableDef *pSVar1;
+  XModel *model;
+  float fVar2;
+  uint uVar3;
+  dvar_t *pdVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  int iVar7;
   ScriptableInstanceContextSecure *this;
-  uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  undefined1 auVar13 [16];
+  uint uVar8;
+  ulonglong uVar9;
+  uint scriptableIndex;
+  undefined1 auVar10 [16];
+  float fVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   undefined1 auStackY_118 [32];
   float local_c8 [2];
   <lambda_39682bb01d9ba848b5c64abf36f8d3e5> local_c0;
@@ -6780,8 +6784,8 @@ void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *p
   local_b0 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_118;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamic_ScriptablesForClient");
-  pdVar6 = DCONST_DVARBOOL_stream_hintScriptables;
-  LVar1 = param_1->localClientNum;
+  pdVar4 = DCONST_DVARBOOL_stream_hintScriptables;
+  localClientNum = cmd->localClientNum;
   if (streamFrontendGlob->gameMode == SP) {
     if (DCONST_DVARBOOL_stream_hintScriptables == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6789,8 +6793,8 @@ void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *p
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintScriptables);
-    pdVar7 = DCONST_DVARFLT_stream_scriptableMaxDistanceSq;
-    if ((pdVar6->current).enabled != false) {
+    pdVar5 = DCONST_DVARFLT_stream_scriptableMaxDistanceSq;
+    if ((pdVar4->current).enabled != false) {
       if (DCONST_DVARFLT_stream_scriptableMaxDistanceSq == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6798,8 +6802,8 @@ void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *p
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_scriptableMaxDistanceSq);
-      pdVar6 = DCONST_DVARFLT_stream_scriptableDistanceOffset;
-      fVar17 = (float)(pdVar7->current).integer;
+      pdVar4 = DCONST_DVARFLT_stream_scriptableDistanceOffset;
+      fVar14 = (float)(pdVar5->current).integer;
       if (DCONST_DVARFLT_stream_scriptableDistanceOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6807,63 +6811,63 @@ void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *p
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_scriptableDistanceOffset);
-      fVar15 = (float)(pdVar6->current).integer;
+      fVar12 = (float)(pdVar4->current).integer;
       ScriptableCommon_AssertCountsInitialized();
-      uVar5 = g_scriptableWorldCounts.totalInstanceCount;
-      uVar12 = 0;
+      uVar3 = g_scriptableWorldCounts.totalInstanceCount;
+      scriptableIndex = 0;
       if (g_scriptableWorldCounts.totalInstanceCount != 0) {
-        fVar16 = 3.4028235e+38;
+        fVar13 = 3.4028235e+38;
         do {
-          bVar8 = ScriptableCl_GetInstanceInUse(LVar1,uVar12);
-          if (bVar8) {
-            iVar9 = ScriptableCl_IsLinked(LVar1,uVar12);
-            if (iVar9 != 0) {
-              this = ScriptableCl_GetInstanceCommonContext(LVar1,uVar12);
-              pSVar2 = this->def;
-              if (pSVar2 == (ScriptableDef *)0x0) {
+          bVar6 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+          if (bVar6) {
+            iVar7 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
+            if (iVar7 != 0) {
+              this = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+              pSVar1 = this->def;
+              if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                    ,0x7c4,ASSERT_TYPE_ASSERT,"(def)","%s");
               }
-              ScriptableInstanceContextSecure::GetOrigin(this,uVar12,&local_a8);
-              auVar13._4_8_ = local_98._4_8_;
-              auVar13._0_4_ = local_a8.v[0];
-              auVar13._12_4_ = 0;
-              auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)local_a8.v[1]),0x10);
-              local_98 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)local_a8.v[2]),0x20);
+              ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,&local_a8);
+              auVar10._4_8_ = local_98._4_8_;
+              auVar10._0_4_ = local_a8.v[0];
+              auVar10._12_4_ = 0;
+              auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)local_a8.v[1]),0x10);
+              local_98 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)local_a8.v[2]),0x20);
               local_c0.scriptableOriginFloat4 = (float4 *)&local_88;
               local_c0.baseDistSq = local_c8;
-              local_c8[0] = fVar16;
+              local_c8[0] = fVar13;
               local_88 = local_98;
               Stream_ViewPos_Iterate<<lambda_39682bb01d9ba848b5c64abf36f8d3e5>_>
-                        (&param_1->multiView,&local_c0);
-              if (local_c8[0] <= fVar17) {
-                fVar14 = SQRT(local_c8[0]) + fVar15;
-                uVar11 = 0;
-                if (pSVar2->numXModels != 0) {
+                        (&cmd->multiView,&local_c0);
+              if (local_c8[0] <= fVar14) {
+                fVar11 = SQRT(local_c8[0]) + fVar12;
+                uVar9 = 0;
+                if (pSVar1->numXModels != 0) {
                   do {
-                    pXVar3 = pSVar2->models[uVar11];
-                    if (pXVar3 == (XModel *)0x0) {
+                    model = pSVar1->models[uVar9];
+                    if (model == (XModel *)0x0) {
                       Com_PrintWarning(0x1d,
                                        "Scriptable Def %s has an invalid model - this normally implies a bad convert or link - check errors there\n"
                                       );
                     }
                     else {
-                      fVar4 = fVar14 - pXVar3->radius;
-                      Stream_AddDynamicModelDistance(pXVar3,fVar4 * fVar4);
+                      fVar2 = fVar11 - model->radius;
+                      Stream_AddDynamicModelDistance(model,fVar2 * fVar2);
                     }
-                    uVar10 = (int)uVar11 + 1;
-                    uVar11 = (ulonglong)uVar10;
-                  } while (uVar10 < pSVar2->numXModels);
+                    uVar8 = (int)uVar9 + 1;
+                    uVar9 = (ulonglong)uVar8;
+                  } while (uVar8 < pSVar1->numXModels);
                 }
               }
             }
           }
-          uVar12 = uVar12 + 1;
-        } while (uVar12 < uVar5);
+          scriptableIndex = scriptableIndex + 1;
+        } while (scriptableIndex < uVar3);
       }
       ScriptableCommon_AssertCountsInitialized();
-      if (uVar5 != g_scriptableWorldCounts.totalInstanceCount) {
+      if (uVar3 != g_scriptableWorldCounts.totalInstanceCount) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x7e9,
@@ -6910,7 +6914,7 @@ void __cdecl Stream_UpdateDynamic_ScriptablesForClient(StreamDynamicUpdateCmd *p
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamic_Glass(StreamDynamicUpdateCmd *param_1)
+void __cdecl Stream_UpdateDynamic_Glass(StreamDynamicUpdateCmd *__formal)
 
 {
   float fVar1;
@@ -7082,29 +7086,29 @@ void __cdecl Stream_UpdateDynamic_Glass(StreamDynamicUpdateCmd *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AnalyzeImage(XAssetHeader param_1,void *param_2)
+void __cdecl Stream_AnalyzeImage(XAssetHeader header,void *data)
 
 {
   bool bVar1;
   uint uVar2;
   char *pcVar3;
   
-  if ((0xfff < (param_1.image)->width) || (0xfff < (param_1.image)->height)) {
-    bVar1 = I_StartsWith((param_1.physicsLibrary)->name,"body_mp_");
+  if ((0xfff < (header.image)->width) || (0xfff < (header.image)->height)) {
+    bVar1 = I_StartsWith((header.physicsLibrary)->name,"body_mp_");
     if (bVar1) {
-      uVar2 = DB_GetGfxImageIndex(param_1.image);
+      uVar2 = DB_GetGfxImageIndex(header.image);
       bitarray_base<bitarray<245760>_>::setBit
                 ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable,
                  uVar2 * 3);
       return;
     }
   }
-  bVar1 = I_StartsWith((param_1.physicsLibrary)->name,"li_i_mtl_");
+  bVar1 = I_StartsWith((header.physicsLibrary)->name,"li_i_mtl_");
   if (bVar1) {
-    pcVar3 = I_strstr((param_1.physicsLibrary)->name,"_foliage_");
+    pcVar3 = I_strstr((header.physicsLibrary)->name,"_foliage_");
     if (pcVar3 != (char *)0x0) {
-      uVar2 = DB_GetGfxImageIndex(param_1.image);
-      bVar1 = I_EndsWith((param_1.physicsLibrary)->name,"_proxy_normal");
+      uVar2 = DB_GetGfxImageIndex(header.image);
+      bVar1 = I_EndsWith((header.physicsLibrary)->name,"_proxy_normal");
       bitarray_base<bitarray<245760>_>::setBit
                 ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable,
                  (2 - (uint)bVar1) + uVar2 * 3);
@@ -7206,7 +7210,7 @@ void __cdecl Stream_OnNewImagesAdded(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl Stream_GetCustomImageDistanceSqBias(uint param_1)
+float __cdecl Stream_GetCustomImageDistanceSqBias(uint imageIndex)
 
 {
   dvar_t *pdVar1;
@@ -7214,7 +7218,7 @@ float __cdecl Stream_GetCustomImageDistanceSqBias(uint param_1)
   
   bVar2 = bitarray_base<bitarray<245760>_>::testBit
                     ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable,
-                     param_1 * 3 + 1);
+                     imageIndex * 3 + 1);
   pdVar1 = DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter;
   if (bVar2) {
     if (DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter == (dvar_t *)0x0) {
@@ -7227,7 +7231,7 @@ float __cdecl Stream_GetCustomImageDistanceSqBias(uint param_1)
   }
   bVar2 = bitarray_base<bitarray<245760>_>::testBit
                     ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable,
-                     param_1 * 3 + 2);
+                     imageIndex * 3 + 2);
   pdVar1 = DVARFLT_stream_distanceBiasOtherFoliageCardImposter;
   if (!bVar2) {
     return 1.0;
@@ -7246,7 +7250,7 @@ float __cdecl Stream_GetCustomImageDistanceSqBias(uint param_1)
 // global DCONST_DVARFLT_stream_freqDomainMetricHighDistScale 14ec411d8 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_stream_freqDomainMetricLowDistScale 14ec411d0 HighGlobal dvar_t * (8)
 
-float __cdecl Stream_DecodeFreqDomainMetricBias(schar param_1)
+float __cdecl Stream_DecodeFreqDomainMetricBias(schar freqDomainMetricBias)
 
 {
   dvar_t *pdVar1;
@@ -7255,7 +7259,7 @@ float __cdecl Stream_DecodeFreqDomainMetricBias(schar param_1)
   
   pdVar2 = DCONST_DVARFLT_stream_freqDomainMetricHighDistScale;
   pdVar1 = DCONST_DVARFLT_stream_freqDomainMetricLowDistScale;
-  if (param_1 < '\0') {
+  if (freqDomainMetricBias < '\0') {
     if (DCONST_DVARFLT_stream_freqDomainMetricHighDistScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7270,9 +7274,9 @@ float __cdecl Stream_DecodeFreqDomainMetricBias(schar param_1)
                          "( 0.0f ) <= ( highFreqBiasDistanceScaleMin ) && ( highFreqBiasDistanceScaleMin ) <= ( 1.0f )"
                          ,"highFreqBiasDistanceScaleMin not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    fVar3 = 1.0 - (float)-(int)param_1 * 0.0078125 * (1.0 - fVar3);
+    fVar3 = 1.0 - (float)-(int)freqDomainMetricBias * 0.0078125 * (1.0 - fVar3);
   }
-  else if (param_1 < '\x01') {
+  else if (freqDomainMetricBias < '\x01') {
     fVar3 = 1.0;
   }
   else {
@@ -7288,7 +7292,7 @@ float __cdecl Stream_DecodeFreqDomainMetricBias(schar param_1)
                          ASSERT_TYPE_ASSERT,"( lowFreqBiasDistanceScaleMax ) >= ( 1.0f )",
                          "%s >= %s\n\t%g, %g");
     }
-    fVar3 = (float)(int)param_1 * 0.007874016 * ((pdVar1->current).value - 1.0) + 1.0;
+    fVar3 = (float)(int)freqDomainMetricBias * 0.007874016 * ((pdVar1->current).value - 1.0) + 1.0;
   }
   return fVar3;
 }
@@ -7342,18 +7346,18 @@ float __cdecl Stream_DecodeFreqDomainMetricBias(schar param_1)
 void __cdecl Stream_CombineDistanceImageToParts(void)
 
 {
-  uint uVar1;
-  undefined1 auVar2 [16];
-  StreamFrontendGlob *pSVar3;
+  uint index;
+  undefined1 auVar1 [16];
+  StreamFrontendGlob *pSVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uint *puVar9;
+  uint *puVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_c8 [32];
   undefined1 local_88;
   undefined1 local_87 [3];
@@ -7378,13 +7382,13 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar6 = (ulonglong)_tls_index;
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x6ec) <
+  uVar5 = (ulonglong)_tls_index;
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x6ec) <
        DAT_14f7bc57c) && (_Init_thread_header(&DAT_14f7bc57c), DAT_14f7bc57c == -1)) {
     naturalMin.mValue = 0x7000a;
     _Init_thread_footer(&DAT_14f7bc57c);
   }
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x6ec) <
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x6ec) <
        DAT_14f7bc584) && (_Init_thread_header(&DAT_14f7bc584), DAT_14f7bc584 == -1)) {
     if (naturalMin.mValue == 0xffffffff) {
       naturalMinFloat = 3.4027977e+38;
@@ -7395,30 +7399,30 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
     }
     _Init_thread_footer(&DAT_14f7bc584);
   }
-  pdVar4 = DVARBOOL_stream_freqDomainMetricBiasEnable;
+  pdVar3 = DVARBOOL_stream_freqDomainMetricBiasEnable;
   if (DVARBOOL_stream_freqDomainMetricBiasEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_freqDomainMetricBiasEnable);
-  local_87[0] = (pdVar4->current).enabled;
+  local_87[0] = (pdVar3->current).enabled;
   fStack_50 = 0.25;
   fStack_4c = 1.0;
   local_58._0_4_ = 0.015625;
   local_58._4_4_ = 0.0625;
   local_88 = CL_TransientsWorldMP_UseLowAlwaysloadedFlagging();
-  pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBias2D;
+  pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBias2D;
   if ((0 < (streamFrontendGlob->loadSync).startTimeMs) ||
      ((streamFrontendGlob->loadSync).isActiveInFrontend != false)) {
-    auVar2 = vinsertps_avx(___xmm_3f8000003f8000003f80000000000000,_local_58,0);
-    fVar10 = local_58._0_4_;
-    fVar11 = local_58._8_4_;
-    fVar12 = local_58._12_4_;
-    local_58._4_4_ = local_58._4_4_ * auVar2._4_4_;
-    local_58._0_4_ = fVar10 * auVar2._0_4_;
-    fStack_50 = fVar11 * auVar2._8_4_;
-    fStack_4c = fVar12 * auVar2._12_4_;
+    auVar1 = vinsertps_avx(___xmm_3f8000003f8000003f80000000000000,_local_58,0);
+    fVar9 = local_58._0_4_;
+    fVar10 = local_58._8_4_;
+    fVar11 = local_58._12_4_;
+    local_58._4_4_ = local_58._4_4_ * auVar1._4_4_;
+    local_58._0_4_ = fVar9 * auVar1._0_4_;
+    fStack_50 = fVar10 * auVar1._8_4_;
+    fStack_4c = fVar11 * auVar1._12_4_;
   }
   if (DCONST_DVARFLT_stream_distanceSemanticBias2D == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7426,64 +7430,64 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBias2D);
-  pdVar5 = DCONST_DVARFLT_stream_distanceSemanticBiasFunction;
-  local_48 = (pdVar4->current).value * (pdVar4->current).value;
+  pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasFunction;
+  local_48 = (pdVar3->current).value * (pdVar3->current).value;
   if (DCONST_DVARFLT_stream_distanceSemanticBiasFunction == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasFunction);
-  pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasColor;
-  local_44 = (pdVar5->current).value * (pdVar5->current).value;
+  pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBiasColor;
+  local_44 = (pdVar4->current).value * (pdVar4->current).value;
   if (DCONST_DVARFLT_stream_distanceSemanticBiasColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasColor);
-  pdVar5 = DCONST_DVARFLT_stream_distanceSemanticBiasGray;
-  local_40 = (pdVar4->current).value * (pdVar4->current).value;
+  pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasGray;
+  local_40 = (pdVar3->current).value * (pdVar3->current).value;
   if (DCONST_DVARFLT_stream_distanceSemanticBiasGray == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasGray);
-  pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasSignedVelocity;
-  local_3c = (pdVar5->current).value * (pdVar5->current).value;
+  pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBiasSignedVelocity;
+  local_3c = (pdVar4->current).value * (pdVar4->current).value;
   if (DCONST_DVARFLT_stream_distanceSemanticBiasSignedVelocity != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasSignedVelocity);
-    pdVar5 = DCONST_DVARFLT_stream_distanceSemanticBiasNormal;
-    local_38 = (pdVar4->current).value * (pdVar4->current).value;
+    pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasNormal;
+    local_38 = (pdVar3->current).value * (pdVar3->current).value;
     if (DCONST_DVARFLT_stream_distanceSemanticBiasNormal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasNormal);
-    pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasMetalness;
-    local_34 = (pdVar5->current).value * (pdVar5->current).value;
+    pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBiasMetalness;
+    local_34 = (pdVar4->current).value * (pdVar4->current).value;
     if (DCONST_DVARFLT_stream_distanceSemanticBiasMetalness == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasMetalness);
-    pdVar5 = DCONST_DVARFLT_stream_distanceSemanticBiasNormalOcclusionGloss;
-    local_30 = (pdVar4->current).value * (pdVar4->current).value;
+    pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasNormalOcclusionGloss;
+    local_30 = (pdVar3->current).value * (pdVar3->current).value;
     if (DCONST_DVARFLT_stream_distanceSemanticBiasNormalOcclusionGloss == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasNormalOcclusionGloss);
-    pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasSignedDistanceField;
-    local_2c = (pdVar5->current).value * (pdVar5->current).value;
+    pdVar3 = DCONST_DVARFLT_stream_distanceSemanticBiasSignedDistanceField;
+    local_2c = (pdVar4->current).value * (pdVar4->current).value;
     if (DCONST_DVARFLT_stream_distanceSemanticBiasSignedDistanceField != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasSignedDistanceField);
-      pdVar5 = DCONST_DVARFLT_stream_distanceSemanticBiasCardImposterNormal;
-      local_28 = (pdVar4->current).value * (pdVar4->current).value;
+      pdVar4 = DCONST_DVARFLT_stream_distanceSemanticBiasCardImposterNormal;
+      local_28 = (pdVar3->current).value * (pdVar3->current).value;
       if (DCONST_DVARFLT_stream_distanceSemanticBiasCardImposterNormal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7491,20 +7495,20 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_distanceSemanticBiasCardImposterNormal);
-      pSVar3 = streamFrontendGlob;
+      pSVar2 = streamFrontendGlob;
       local_78 = &local_88;
       pfStack_70 = &local_48;
-      uVar8 = 0;
+      uVar7 = 0;
       puStack_68 = local_87;
-      puVar9 = (streamFrontendGlob->imageDistance).mValueSet;
-      local_24 = (pdVar5->current).value * (pdVar5->current).value;
+      puVar8 = (streamFrontendGlob->imageDistance).mValueSet;
+      local_24 = (pdVar4->current).value * (pdVar4->current).value;
       puStack_60 = local_58;
       do {
-        for (uVar7 = *puVar9; uVar7 != 0;
-            uVar7 = uVar7 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar7)) & 0x1f))) {
+        for (uVar6 = *puVar8; uVar6 != 0;
+            uVar6 = uVar6 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar6)) & 0x1f))) {
                     /* WARNING: Read-only address (ram,0x000143e3a820) is written */
-          uVar1 = uVar8 + (0x1f - LZCOUNT(uVar7));
-          if (0x13fff < uVar1) {
+          index = uVar7 + (0x1f - LZCOUNT(uVar6));
+          if (0x13fff < index) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -7514,16 +7518,16 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
                               );
           }
           <lambda_823bfb93df7c3d5e73323f4e7b5982a8>::operator()
-                    (&local_78,uVar1,
+                    (&local_78,index,
                      (StreamDistance)
                      *(uint *)((longlong)
-                               &((StreamSortDistanceTracked<81920> *)(&pSVar3->materialDistance + 1)
-                                )->_padding_ + (longlong)(int)uVar1 * 4));
+                               &((StreamSortDistanceTracked<81920> *)(&pSVar2->materialDistance + 1)
+                                )->_padding_ + (longlong)(int)index * 4));
         }
                     /* WARNING: Read-only address (ram,0x000143e3a820) is written */
-        uVar8 = uVar8 + 0x20;
-        puVar9 = puVar9 + 1;
-      } while (uVar8 < 0x14000);
+        uVar7 = uVar7 + 0x20;
+        puVar8 = puVar8 + 1;
+      } while (uVar7 < 0x14000);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -7567,88 +7571,87 @@ void __cdecl Stream_CombineDistanceImageToParts(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-<lambda_823bfb93df7c3d5e73323f4e7b5982a8>::operator()
-          (void *this,uint param_1,StreamDistance param_2)
+<lambda_823bfb93df7c3d5e73323f4e7b5982a8>::operator()(void *this,uint index,StreamDistance distSq)
 
 {
-  uint uVar1;
-  float fVar2;
-  char cVar3;
-  GfxImageFallback *pGVar4;
-  float *pfVar5;
-  undefined1 auVar6 [16];
+  uint imagePartIndex;
+  float fVar1;
+  char cVar2;
+  GfxImageFallback *pGVar3;
+  float *pfVar4;
+  undefined1 auVar5 [16];
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  int iVar10;
-  GfxImage *pGVar11;
-  ushort uVar12;
+  bool bVar8;
+  int iVar9;
+  GfxImage *pGVar10;
+  ushort uVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
+  undefined1 auVar15 [64];
+  float fVar16;
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
+  float fVar19;
   
-  pGVar11 = DB_GetGfxImageAtIndex(param_1);
-  if (pGVar11->textureId == NULLID) {
+  pGVar10 = DB_GetGfxImageAtIndex(index);
+  if (pGVar10->textureId == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x8d7,
                        ASSERT_TYPE_ASSERT,"( ( image->textureId != GfxTextureId::NULLID ) )",
                        "( image->name ) = %s");
   }
-  if (pGVar11->textureId != NULLID) {
-    pGVar4 = pGVar11->fallback;
-    iVar10 = 0;
-    if (pGVar4 != (GfxImageFallback *)0x0) {
-      uVar12 = pGVar4->height;
-      if (pGVar4->height < pGVar4->width) {
-        uVar12 = pGVar4->width;
+  if (pGVar10->textureId != NULLID) {
+    pGVar3 = pGVar10->fallback;
+    iVar9 = 0;
+    if (pGVar3 != (GfxImageFallback *)0x0) {
+      uVar11 = pGVar3->height;
+      if (pGVar3->height < pGVar3->width) {
+        uVar11 = pGVar3->width;
       }
-      if (uVar12 == 0) {
+      if (uVar11 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x8e7,
                            ASSERT_TYPE_ASSERT,"( fallbackSize ) != ( 0 )","%s != %s\n\t%u, %u");
       }
-      if (uVar12 == 0) {
+      if (uVar11 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                            ASSERT_TYPE_ASSERT,"(value > 0)","%s");
       }
-      iVar10 = 0x21 - LZCOUNT(uVar12 - 1);
+      iVar9 = 0x21 - LZCOUNT(uVar11 - 1);
     }
-    auVar16 = ZEXT464(0x3f800000);
-    iVar10 = ((pGVar11->streams[0].levelCountAndSize & 0xf) - iVar10) + -1;
-    if (iVar10 < 0) {
-      iVar10 = 0;
+    auVar15 = ZEXT464(0x3f800000);
+    iVar9 = ((pGVar10->streams[0].levelCountAndSize & 0xf) - iVar9) + -1;
+    if (iVar9 < 0) {
+      iVar9 = 0;
     }
-    fVar13 = 1.0 / (float)(1 << ((byte)iVar10 & 0x1f));
-    fVar13 = fVar13 * fVar13;
-    auVar19 = ZEXT1664(auVar16._0_16_);
+    fVar12 = 1.0 / (float)(1 << ((byte)iVar9 & 0x1f));
+    fVar12 = fVar12 * fVar12;
+    auVar18 = ZEXT1664(auVar15._0_16_);
     if (**(char **)this != '\0') {
-      auVar6 = vmaxss_avx(ZEXT416((uint)((float)((uint)pGVar11->width * (uint)pGVar11->height) *
-                                        2.3841858e-07)),auVar16._0_16_);
-      auVar19 = ZEXT1664(auVar6);
-      bVar9 = bitarray_base<bitarray<245760>_>::testBit
+      auVar5 = vmaxss_avx(ZEXT416((uint)((float)((uint)pGVar10->width * (uint)pGVar10->height) *
+                                        2.3841858e-07)),auVar15._0_16_);
+      auVar18 = ZEXT1664(auVar5);
+      bVar8 = bitarray_base<bitarray<245760>_>::testBit
                         ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable
-                         ,param_1 * 3);
-      if (bVar9) {
-        auVar19 = ZEXT464((uint)(auVar19._0_4_ * 4.0));
+                         ,index * 3);
+      if (bVar8) {
+        auVar18 = ZEXT464((uint)(auVar18._0_4_ * 4.0));
       }
     }
-    if (param_2.mValue == 0xffffffff) {
-      fVar15 = 3.4027977e+38;
+    if (distSq.mValue == 0xffffffff) {
+      fVar14 = 3.4027977e+38;
     }
     else {
-      fVar15 = (float)(param_2.mValue << 7);
+      fVar14 = (float)(distSq.mValue << 7);
     }
-    bVar9 = bitarray_base<bitarray<245760>_>::testBit
+    bVar8 = bitarray_base<bitarray<245760>_>::testBit
                       ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable,
-                       param_1 * 3 + 1);
-    pdVar7 = DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter;
-    if (bVar9) {
+                       index * 3 + 1);
+    pdVar6 = DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter;
+    if (bVar8) {
       if (DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7656,14 +7659,14 @@ void __thiscall
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter);
-      auVar18 = ZEXT464((pdVar7->current).unsignedInt);
+      auVar17 = ZEXT464((pdVar6->current).unsignedInt);
     }
     else {
-      bVar9 = bitarray_base<bitarray<245760>_>::testBit
+      bVar8 = bitarray_base<bitarray<245760>_>::testBit
                         ((bitarray_base<bitarray<245760>_> *)&streamFrontendGlob->specialImagesTable
-                         ,param_1 * 3 + 2);
-      pdVar7 = DVARFLT_stream_distanceBiasOtherFoliageCardImposter;
-      if (bVar9) {
+                         ,index * 3 + 2);
+      pdVar6 = DVARFLT_stream_distanceBiasOtherFoliageCardImposter;
+      if (bVar8) {
         if (DVARFLT_stream_distanceBiasOtherFoliageCardImposter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7671,20 +7674,20 @@ void __thiscall
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceBiasOtherFoliageCardImposter);
-        auVar18 = ZEXT464((pdVar7->current).unsignedInt);
+        auVar17 = ZEXT464((pdVar6->current).unsignedInt);
       }
       else {
-        auVar18 = ZEXT1664(auVar16._0_16_);
+        auVar17 = ZEXT1664(auVar15._0_16_);
       }
     }
-    pdVar8 = DCONST_DVARFLT_stream_freqDomainMetricHighDistScale;
-    pdVar7 = DCONST_DVARFLT_stream_freqDomainMetricLowDistScale;
-    fVar14 = auVar16._0_4_;
-    fVar17 = auVar18._0_4_;
-    fVar20 = *(float *)(*(longlong *)((longlong)this + 8) + (ulonglong)pGVar11->semantic * 4);
+    pdVar7 = DCONST_DVARFLT_stream_freqDomainMetricHighDistScale;
+    pdVar6 = DCONST_DVARFLT_stream_freqDomainMetricLowDistScale;
+    fVar13 = auVar15._0_4_;
+    fVar16 = auVar17._0_4_;
+    fVar19 = *(float *)(*(longlong *)((longlong)this + 8) + (ulonglong)pGVar10->semantic * 4);
     if (**(char **)((longlong)this + 0x10) != '\0') {
-      cVar3 = pGVar11->freqDomainMetricBias;
-      if (cVar3 < '\0') {
+      cVar2 = pGVar10->freqDomainMetricBias;
+      if (cVar2 < '\0') {
         if (DCONST_DVARFLT_stream_freqDomainMetricHighDistScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7692,9 +7695,9 @@ void __thiscall
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_freqDomainMetricHighDistScale);
-        fVar17 = auVar18._0_4_;
-        fVar2 = (pdVar8->current).value;
-        if ((fVar2 < 0.0) || (fVar14 = auVar16._0_4_, fVar14 < fVar2)) {
+        fVar16 = auVar17._0_4_;
+        fVar1 = (pdVar7->current).value;
+        if ((fVar1 < 0.0) || (fVar13 = auVar15._0_4_, fVar13 < fVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x88f
                              ,ASSERT_TYPE_ASSERT,
@@ -7703,9 +7706,9 @@ void __thiscall
                              "highFreqBiasDistanceScaleMin not in [0.0f, 1.0f]\n\t%g not in [%g, %g]"
                             );
         }
-        fVar14 = fVar14 - (float)-(int)cVar3 * 0.0078125 * (fVar14 - fVar2);
+        fVar13 = fVar13 - (float)-(int)cVar2 * 0.0078125 * (fVar13 - fVar1);
       }
-      else if ('\0' < cVar3) {
+      else if ('\0' < cVar2) {
         if (DCONST_DVARFLT_stream_freqDomainMetricLowDistScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7713,57 +7716,57 @@ void __thiscall
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_freqDomainMetricLowDistScale);
-        fVar17 = auVar18._0_4_;
-        fVar14 = auVar16._0_4_;
-        if ((pdVar7->current).value < fVar14) {
+        fVar16 = auVar17._0_4_;
+        fVar13 = auVar15._0_4_;
+        if ((pdVar6->current).value < fVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x899
                              ,ASSERT_TYPE_ASSERT,"( lowFreqBiasDistanceScaleMax ) >= ( 1.0f )",
                              "%s >= %s\n\t%g, %g");
         }
-        fVar14 = (float)(int)cVar3 * 0.007874016 * ((pdVar7->current).value - fVar14) + fVar14;
+        fVar13 = (float)(int)cVar2 * 0.007874016 * ((pdVar6->current).value - fVar13) + fVar13;
       }
-      fVar14 = fVar14 * fVar14;
+      fVar13 = fVar13 * fVar13;
     }
-    pfVar5 = *(float **)((longlong)this + 0x18);
-    uVar1 = param_1 * 4;
-    auVar6 = vmaxss_avx(ZEXT416((uint)((float)(1 << (('\x04' - pGVar11->streamedPartCount) * '\x02'
-                                                    & 0x1f)) * fVar20 * fVar15 * fVar14 * fVar17)),
+    pfVar4 = *(float **)((longlong)this + 0x18);
+    imagePartIndex = index * 4;
+    auVar5 = vmaxss_avx(ZEXT416((uint)((float)(1 << (('\x04' - pGVar10->streamedPartCount) * '\x02'
+                                                    & 0x1f)) * fVar19 * fVar14 * fVar13 * fVar16)),
                         ZEXT416((uint)naturalMinFloat));
-    auVar6 = vshufps_avx(auVar6,auVar6,0);
-    fVar15 = auVar6._0_4_ * *pfVar5;
-    auVar16 = ZEXT1664(CONCAT412(auVar6._12_4_ * pfVar5[3],
-                                 CONCAT48(auVar6._8_4_ * pfVar5[2],
-                                          CONCAT44(auVar6._4_4_ * pfVar5[1],fVar15))));
-    fVar15 = fVar15 * fVar13;
-    if (((uint)fVar15 & 0x7f800000) == 0x7f800000) {
+    auVar5 = vshufps_avx(auVar5,auVar5,0);
+    fVar14 = auVar5._0_4_ * *pfVar4;
+    auVar15 = ZEXT1664(CONCAT412(auVar5._12_4_ * pfVar4[3],
+                                 CONCAT48(auVar5._8_4_ * pfVar4[2],
+                                          CONCAT44(auVar5._4_4_ * pfVar4[1],fVar14))));
+    fVar14 = fVar14 * fVar12;
+    if (((uint)fVar14 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
     }
-    Stream_AddImagePartDistance(uVar1,(StreamDistance)((uint)fVar15 >> 7));
-    auVar6 = vshufps_avx(auVar16._0_16_,auVar16._0_16_,0x55);
-    if ((auVar6._0_4_ & 0x7f800000) == 0x7f800000) {
+    Stream_AddImagePartDistance(imagePartIndex,(StreamDistance)((uint)fVar14 >> 7));
+    auVar5 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0x55);
+    if ((auVar5._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
     }
-    Stream_AddImagePartDistance(uVar1 + 1,(StreamDistance)(auVar6._0_4_ >> 7));
-    auVar6 = vshufps_avx(auVar16._0_16_,auVar16._0_16_,0xaa);
-    if ((auVar6._0_4_ & 0x7f800000) == 0x7f800000) {
+    Stream_AddImagePartDistance(imagePartIndex + 1,(StreamDistance)(auVar5._0_4_ >> 7));
+    auVar5 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0xaa);
+    if ((auVar5._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
     }
-    Stream_AddImagePartDistance(uVar1 + 2,(StreamDistance)(auVar6._0_4_ >> 7));
-    auVar6 = vshufps_avx(auVar16._0_16_,auVar16._0_16_,0xff);
-    fVar13 = auVar6._0_4_ * auVar19._0_4_;
-    if (((uint)fVar13 & 0x7f800000) == 0x7f800000) {
+    Stream_AddImagePartDistance(imagePartIndex + 2,(StreamDistance)(auVar5._0_4_ >> 7));
+    auVar5 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0xff);
+    fVar12 = auVar5._0_4_ * auVar18._0_4_;
+    if (((uint)fVar12 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
     }
-    Stream_AddImagePartDistance(uVar1 + 3,(StreamDistance)((uint)fVar13 >> 7));
+    Stream_AddImagePartDistance(imagePartIndex + 3,(StreamDistance)((uint)fVar12 >> 7));
   }
   return;
 }
@@ -7843,38 +7846,38 @@ void __thiscall
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
+void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType gameMode)
 
 {
   long *plVar1;
   bitarray<1536> *pbVar2;
   uint uVar3;
-  Material *pMVar4;
-  undefined1 auVar5 [16];
-  ulong64 uVar6;
-  undefined8 uVar7;
+  Material *material;
+  undefined1 auVar4 [16];
+  ulong64 uVar5;
+  undefined8 uVar6;
+  ulong64 uVar7;
   ulong64 uVar8;
-  ulong64 uVar9;
-  StreamFrontendGlob *pSVar10;
+  StreamFrontendGlob *pSVar9;
+  dvar_t *pdVar10;
   dvar_t *pdVar11;
-  dvar_t *pdVar12;
-  ulong64 *puVar13;
-  StreamUpdateMultiView *pSVar14;
+  ulong64 *puVar12;
+  StreamUpdateMultiView *pSVar13;
+  bool bVar14;
   bool bVar15;
-  bool bVar16;
-  threadId_t tVar17;
-  int iVar18;
-  bitarray<1536> *pbVar19;
-  uint *puVar20;
-  ulong64 *puVar21;
-  WorkerCmdType WVar22;
-  bitarray<1536> *pbVar23;
-  StreamUpdateMultiView *pSVar24;
-  longlong lVar25;
-  longlong lVar26;
-  uint uVar27;
-  ulonglong uVar28;
-  LocalClientNum_t LVar29;
+  threadId_t tVar16;
+  int iVar17;
+  bitarray<1536> *pbVar18;
+  uint *puVar19;
+  ulong64 *puVar20;
+  WorkerCmdType type;
+  bitarray<1536> *pbVar21;
+  StreamUpdateMultiView *pSVar22;
+  longlong lVar23;
+  longlong lVar24;
+  uint uVar25;
+  ulonglong uVar26;
+  LocalClientNum_t localClientNum;
   undefined1 auStackY_db8 [32];
   ScopedStreamFrontendUpdateLock local_d68 [8];
   undefined8 local_d60;
@@ -7891,29 +7894,29 @@ void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
   local_d60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_db8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_BeginUpdateStaticAllClients");
-  bVar15 = Stream_IsInitialized();
-  if (!bVar15) {
+  bVar14 = Stream_IsInitialized();
+  if (!bVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x954,
                        ASSERT_TYPE_ASSERT,"(Stream_IsInitialized())","%s");
   }
-  tVar17 = Sys_GetCurrentThreadId();
-  if (s_beginScreenUpdateFrameThread != tVar17) {
+  tVar16 = Sys_GetCurrentThreadId();
+  if (s_beginScreenUpdateFrameThread != tVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x955,
                        ASSERT_TYPE_ASSERT,"(Stream_IsBeginScreenUpdateFrameThread())","%s");
   }
   Stream_AlwaysLoaded_Update();
   ScopedStreamFrontendUpdateLock::ScopedStreamFrontendUpdateLock(local_d68);
-  tVar17 = Sys_GetCurrentThreadId();
-  if (s_beginScreenUpdateFrameThread != tVar17) {
+  tVar16 = Sys_GetCurrentThreadId();
+  if (s_beginScreenUpdateFrameThread != tVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x30c,
                        ASSERT_TYPE_ASSERT,
                        "(Stream_IsBeginScreenUpdateFrameThread() || forPushSyncDisable)","%s");
   }
   Stream_CheckFrontendUpdateLocks();
-  LVar29 = LOCAL_CLIENT_1;
+  localClientNum = LOCAL_CLIENT_1;
   if (streamFrontendGlob->updateFrameInProgress != false) {
     plVar1 = &streamFrontendGlob->isEndingUpdateFrame;
     if (((ulonglong)plVar1 & 3) != 0) {
@@ -7923,10 +7926,10 @@ void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    iVar18 = *plVar1;
+    iVar17 = *plVar1;
     *plVar1 = *plVar1 + 1;
     UNLOCK();
-    if (iVar18 == 0) {
+    if (iVar17 == 0) {
       Stream_EndUpdateFrameInternal(false);
       if (streamFrontendGlob->isEndingUpdateFrame < 1) {
                     /* WARNING: Subroutine does not return */
@@ -7948,12 +7951,12 @@ void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
                 (<lambda_4c6a582810900cddbcadf2959537b505>::<lambda_invoker_cdecl>,(void *)0x0);
     }
   }
-  streamFrontendGlob->gameMode = param_1;
+  streamFrontendGlob->gameMode = gameMode;
   streamFrontendGlob->canStreamMore = streamFrontendGlob->canStreamMoreForWrite;
   streamFrontendGlob->canStreamMoreForWrite = true;
   Stream_QueueFileBlockUpdate();
   Stream_LevelInit_StepStateMachine();
-  pdVar11 = DCONST_DVARINT_stream_yieldFrameCount;
+  pdVar10 = DCONST_DVARINT_stream_yieldFrameCount;
   if ((int)(streamFrontendGlob->levelInit).state < 3) goto LAB_1417d5511;
   if (((ulonglong)&streamFrontendGlob->yieldRequestCount & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -7963,7 +7966,7 @@ void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
   }
   if (streamFrontendGlob->yieldRequestCount < 1) {
     if (streamFrontendGlob->yieldFrameCount != 0) {
-      iVar18 = Sys_InterlockedDecrement(&streamFrontendGlob->yieldFrameCount);
+      iVar17 = Sys_InterlockedDecrement(&streamFrontendGlob->yieldFrameCount);
       goto LAB_1417d4d72;
     }
   }
@@ -7974,26 +7977,26 @@ void __cdecl Stream_BeginUpdateStaticAllClients(GameModeType param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_yieldFrameCount);
-    iVar18 = (pdVar11->current).integer;
-    Sys_InterlockedExchange(&streamFrontendGlob->yieldFrameCount,iVar18);
+    iVar17 = (pdVar10->current).integer;
+    Sys_InterlockedExchange(&streamFrontendGlob->yieldFrameCount,iVar17);
 LAB_1417d4d72:
-    if (iVar18 < 0) {
+    if (iVar17 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x979,
                          ASSERT_TYPE_ASSERT,"(yieldFrameCount >= 0)","%s");
     }
   }
-  pdVar11 = DVARBOOL_stream_freezeState;
+  pdVar10 = DVARBOOL_stream_freezeState;
   if (DVARBOOL_stream_freezeState == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_freezeState);
-  bVar15 = (pdVar11->current).enabled;
-  streamFrontendGlob->frozenState = bVar15;
-  bVar16 = Stream_IsEnabled();
-  if ((!bVar16) || (bVar15 != false)) goto LAB_1417d5511;
+  bVar14 = (pdVar10->current).enabled;
+  streamFrontendGlob->frozenState = bVar14;
+  bVar15 = Stream_IsEnabled();
+  if ((!bVar15) || (bVar14 != false)) goto LAB_1417d5511;
   if (streamFrontendGlob->numClientsThisFrame != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x983,
@@ -8005,52 +8008,52 @@ LAB_1417d4d72:
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDeferredTouchXModels");
   Stream_CheckFrontendUpdateLocks();
   if (streamFrontendGlob->deferredTouchXModelCount != 0) {
-    lVar25 = 0;
-    uVar28 = (ulonglong)streamFrontendGlob->deferredTouchXModelCount;
+    lVar23 = 0;
+    uVar26 = (ulonglong)streamFrontendGlob->deferredTouchXModelCount;
     do {
       Stream_TouchXModel_Internal
-                (*(XModel **)((longlong)&streamFrontendGlob->deferredTouchXModels[0].model + lVar25)
+                (*(XModel **)((longlong)&streamFrontendGlob->deferredTouchXModels[0].model + lVar23)
                  ,*(StreamModelLod *)
-                   ((longlong)&streamFrontendGlob->deferredTouchXModels[0].streamLod + lVar25),
+                   ((longlong)&streamFrontendGlob->deferredTouchXModels[0].streamLod + lVar23),
                  *(StreamImageMip *)
-                  ((longlong)&streamFrontendGlob->deferredTouchXModels[0].streamMip + lVar25));
-      lVar25 = lVar25 + 0x10;
-      uVar28 = uVar28 - 1;
-    } while (uVar28 != 0);
+                  ((longlong)&streamFrontendGlob->deferredTouchXModels[0].streamMip + lVar23));
+      lVar23 = lVar23 + 0x10;
+      uVar26 = uVar26 - 1;
+    } while (uVar26 != 0);
   }
   streamFrontendGlob->deferredTouchXModelCount = 0;
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateTouchMaterialsUntilLoad");
   Stream_CheckFrontendUpdateLocks();
-  uVar27 = 0;
+  uVar25 = 0;
   if (streamFrontendGlob->touchMaterialUntilLoadCount != 0) {
     do {
-      pMVar4 = streamFrontendGlob->touchMaterialsUntilLoad[uVar27];
-      if (pMVar4 == (Material *)0x0) {
+      material = streamFrontendGlob->touchMaterialsUntilLoad[uVar25];
+      if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x918,
                            ASSERT_TYPE_ASSERT,"(material)","%s");
       }
-      if ((*(byte *)&pMVar4->field7_0x1a >> 4 & 1) == 0) {
+      if ((*(byte *)&material->field7_0x1a >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0x919,
                            ASSERT_TYPE_ASSERT,"(Material_HasStreamedImages( material ))","%s");
       }
-      bVar15 = Stream_TouchMaterialAndCheck(pMVar4);
-      if (bVar15) {
-        streamFrontendGlob->touchMaterialsUntilLoad[uVar27] =
+      bVar14 = Stream_TouchMaterialAndCheck(material);
+      if (bVar14) {
+        streamFrontendGlob->touchMaterialsUntilLoad[uVar25] =
              streamFrontendGlob->touchMaterialsUntilLoad
              [streamFrontendGlob->touchMaterialUntilLoadCount - 1];
         streamFrontendGlob->touchMaterialUntilLoadCount =
              streamFrontendGlob->touchMaterialUntilLoadCount - 1;
-        uVar27 = uVar27 - 1;
+        uVar25 = uVar25 - 1;
       }
-      uVar27 = uVar27 + 1;
-    } while (uVar27 < streamFrontendGlob->touchMaterialUntilLoadCount);
+      uVar25 = uVar25 + 1;
+    } while (uVar25 < streamFrontendGlob->touchMaterialUntilLoadCount);
   }
   Sys_ProfEndNamedEvent();
-  pdVar11 = DCONST_DVARBOOL_stream_forceFullUpdateEveryFrame;
-  pSVar10 = streamFrontendGlob;
+  pdVar10 = DCONST_DVARBOOL_stream_forceFullUpdateEveryFrame;
+  pSVar9 = streamFrontendGlob;
   if ((((streamFrontendGlob->levelInit).state == DONE) &&
       ((streamFrontendGlob->loadSync).startTimeMs < 1)) &&
      ((streamFrontendGlob->loadSync).isActiveInFrontend == false)) {
@@ -8060,45 +8063,44 @@ LAB_1417d4d72:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_forceFullUpdateEveryFrame);
-    pdVar12 = DVARBOOL_stream_drawMetrics;
-    if ((pdVar11->current).enabled != false) goto LAB_1417d5120;
+    pdVar11 = DVARBOOL_stream_drawMetrics;
+    if ((pdVar10->current).enabled != false) goto LAB_1417d5120;
     if (DVARBOOL_stream_drawMetrics == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawMetrics);
-    if ((pdVar12->current).enabled != false) goto LAB_1417d5120;
-    (pSVar10->globalScheduler).mUpdateSubFrameCount = 4;
-    (pSVar10->globalScheduler).mCombineSubFrameCount = 2;
-    (pSVar10->globalScheduler).mSortSubframeCount = 1;
+    if ((pdVar11->current).enabled != false) goto LAB_1417d5120;
+    (pSVar9->globalScheduler).mUpdateSubFrameCount = 4;
+    (pSVar9->globalScheduler).mCombineSubFrameCount = 2;
+    (pSVar9->globalScheduler).mSortSubframeCount = 1;
   }
   else {
 LAB_1417d5120:
-    (pSVar10->globalScheduler).mUpdateSubFrameCount = 1;
-    (pSVar10->globalScheduler).mCombineSubFrameCount = 0;
-    (pSVar10->globalScheduler).mSortSubframeCount = 0;
+    (pSVar9->globalScheduler).mUpdateSubFrameCount = 1;
+    (pSVar9->globalScheduler).mCombineSubFrameCount = 0;
+    (pSVar9->globalScheduler).mSortSubframeCount = 0;
   }
-  pSVar10 = streamFrontendGlob;
-  puVar20 = &(streamFrontendGlob->globalScheduler).mSubFrame;
-  *puVar20 = *puVar20 + 1;
-  if ((pSVar10->globalScheduler).mSortSubframeCount +
-      (pSVar10->globalScheduler).mCombineSubFrameCount +
-      (pSVar10->globalScheduler).mUpdateSubFrameCount <= (pSVar10->globalScheduler).mSubFrame) {
-    puVar20 = &(pSVar10->globalScheduler).mFrame;
-    *puVar20 = *puVar20 + 1;
-    (pSVar10->globalScheduler).mSubFrame = 0;
-    pdVar11 = DCONST_DVARBOOL_stream_treeEnable;
+  pSVar9 = streamFrontendGlob;
+  puVar19 = &(streamFrontendGlob->globalScheduler).mSubFrame;
+  *puVar19 = *puVar19 + 1;
+  if ((pSVar9->globalScheduler).mSortSubframeCount + (pSVar9->globalScheduler).mCombineSubFrameCount
+      + (pSVar9->globalScheduler).mUpdateSubFrameCount <= (pSVar9->globalScheduler).mSubFrame) {
+    puVar19 = &(pSVar9->globalScheduler).mFrame;
+    *puVar19 = *puVar19 + 1;
+    (pSVar9->globalScheduler).mSubFrame = 0;
+    pdVar10 = DCONST_DVARBOOL_stream_treeEnable;
     if (DCONST_DVARBOOL_stream_treeEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_treeEnable);
-    (pSVar10->globalScheduler).mUseStreamTree = (pdVar11->current).enabled;
-    bVar15 = Stream_ShouldUseXModelStreamTree();
-    (pSVar10->globalScheduler).mUseXModelStreamTree = bVar15;
-    if (!bVar15) {
+    (pSVar9->globalScheduler).mUseStreamTree = (pdVar10->current).enabled;
+    bVar14 = Stream_ShouldUseXModelStreamTree();
+    (pSVar9->globalScheduler).mUseXModelStreamTree = bVar14;
+    if (!bVar14) {
       if (streamFrontendGlob == (StreamFrontendGlob *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xa4,
@@ -8107,222 +8109,222 @@ LAB_1417d5120:
       memset(streamFrontendGlob->smodelsCollectionLods,0,0x10000);
     }
   }
-  uVar27 = (streamFrontendGlob->globalScheduler).mSubFrame;
+  uVar25 = (streamFrontendGlob->globalScheduler).mSubFrame;
   uVar3 = (streamFrontendGlob->globalScheduler).mUpdateSubFrameCount;
   if (((rgp.world != (GfxWorld *)0x0) && (0 < streamFrontendGlob->numClientsLastFrame)) &&
-     ((uVar27 < uVar3 &&
-      (Stream_ViewPos_GetStaticMultiView(&local_488), pSVar10 = streamFrontendGlob,
+     ((uVar25 < uVar3 &&
+      (Stream_ViewPos_GetStaticMultiView(&local_488), pSVar9 = streamFrontendGlob,
       local_488.viewCount != 0)))) {
-    lVar25 = 8;
+    lVar23 = 8;
     if ((streamFrontendGlob->globalScheduler).mUseStreamTree == false) {
-      puVar13 = local_8d8;
-      pSVar14 = &local_488;
+      puVar12 = local_8d8;
+      pSVar13 = &local_488;
       do {
-        pSVar24 = pSVar14;
-        puVar21 = puVar13;
-        uVar6 = pSVar24->viewPos[0].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[1].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[1].v.m128_u64[1];
-        *puVar21 = pSVar24->viewPos[0].v.m128_u64[0];
-        puVar21[1] = uVar6;
-        puVar21[2] = uVar8;
-        puVar21[3] = uVar9;
-        uVar6 = pSVar24->viewPos[2].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[3].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[3].v.m128_u64[1];
-        puVar21[4] = pSVar24->viewPos[2].v.m128_u64[0];
-        puVar21[5] = uVar6;
-        puVar21[6] = uVar8;
-        puVar21[7] = uVar9;
-        uVar6 = pSVar24->viewPos[4].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[5].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[5].v.m128_u64[1];
-        puVar21[8] = pSVar24->viewPos[4].v.m128_u64[0];
-        puVar21[9] = uVar6;
-        puVar21[10] = uVar8;
-        puVar21[0xb] = uVar9;
-        uVar6 = pSVar24->viewPos[6].v.m128_u64[1];
-        puVar21[0xc] = pSVar24->viewPos[6].v.m128_u64[0];
-        puVar21[0xd] = uVar6;
-        uVar6 = pSVar24->viewPos[7].v.m128_u64[1];
-        puVar21[0xe] = pSVar24->viewPos[7].v.m128_u64[0];
-        puVar21[0xf] = uVar6;
-        lVar25 = lVar25 + -1;
-        puVar13 = puVar21 + 0x10;
-        pSVar14 = (StreamUpdateMultiView *)(pSVar24->viewPos + 8);
-      } while (lVar25 != 0);
-      uVar6 = pSVar24->viewPos[8].v.m128_u64[1];
-      uVar8 = pSVar24->viewPos[9].v.m128_u64[0];
-      uVar9 = pSVar24->viewPos[9].v.m128_u64[1];
-      puVar21[0x10] = ((StreamUpdateMultiView *)(pSVar24->viewPos + 8))->viewPos[0].v.m128_u64[0];
-      puVar21[0x11] = uVar6;
-      puVar21[0x12] = uVar8;
-      puVar21[0x13] = uVar9;
-      uVar6 = pSVar24->viewPos[10].v.m128_u64[1];
-      uVar8 = pSVar24->viewPos[0xb].v.m128_u64[0];
-      uVar9 = pSVar24->viewPos[0xb].v.m128_u64[1];
-      puVar21[0x14] = pSVar24->viewPos[10].v.m128_u64[0];
-      puVar21[0x15] = uVar6;
-      puVar21[0x16] = uVar8;
-      puVar21[0x17] = uVar9;
-      uVar6 = pSVar24->viewPos[0xc].v.m128_u64[1];
-      puVar21[0x18] = pSVar24->viewPos[0xc].v.m128_u64[0];
-      puVar21[0x19] = uVar6;
-      local_8e8 = uVar27;
+        pSVar22 = pSVar13;
+        puVar20 = puVar12;
+        uVar5 = pSVar22->viewPos[0].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[1].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[1].v.m128_u64[1];
+        *puVar20 = pSVar22->viewPos[0].v.m128_u64[0];
+        puVar20[1] = uVar5;
+        puVar20[2] = uVar7;
+        puVar20[3] = uVar8;
+        uVar5 = pSVar22->viewPos[2].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[3].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[3].v.m128_u64[1];
+        puVar20[4] = pSVar22->viewPos[2].v.m128_u64[0];
+        puVar20[5] = uVar5;
+        puVar20[6] = uVar7;
+        puVar20[7] = uVar8;
+        uVar5 = pSVar22->viewPos[4].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[5].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[5].v.m128_u64[1];
+        puVar20[8] = pSVar22->viewPos[4].v.m128_u64[0];
+        puVar20[9] = uVar5;
+        puVar20[10] = uVar7;
+        puVar20[0xb] = uVar8;
+        uVar5 = pSVar22->viewPos[6].v.m128_u64[1];
+        puVar20[0xc] = pSVar22->viewPos[6].v.m128_u64[0];
+        puVar20[0xd] = uVar5;
+        uVar5 = pSVar22->viewPos[7].v.m128_u64[1];
+        puVar20[0xe] = pSVar22->viewPos[7].v.m128_u64[0];
+        puVar20[0xf] = uVar5;
+        lVar23 = lVar23 + -1;
+        puVar12 = puVar20 + 0x10;
+        pSVar13 = (StreamUpdateMultiView *)(pSVar22->viewPos + 8);
+      } while (lVar23 != 0);
+      uVar5 = pSVar22->viewPos[8].v.m128_u64[1];
+      uVar7 = pSVar22->viewPos[9].v.m128_u64[0];
+      uVar8 = pSVar22->viewPos[9].v.m128_u64[1];
+      puVar20[0x10] = ((StreamUpdateMultiView *)(pSVar22->viewPos + 8))->viewPos[0].v.m128_u64[0];
+      puVar20[0x11] = uVar5;
+      puVar20[0x12] = uVar7;
+      puVar20[0x13] = uVar8;
+      uVar5 = pSVar22->viewPos[10].v.m128_u64[1];
+      uVar7 = pSVar22->viewPos[0xb].v.m128_u64[0];
+      uVar8 = pSVar22->viewPos[0xb].v.m128_u64[1];
+      puVar20[0x14] = pSVar22->viewPos[10].v.m128_u64[0];
+      puVar20[0x15] = uVar5;
+      puVar20[0x16] = uVar7;
+      puVar20[0x17] = uVar8;
+      uVar5 = pSVar22->viewPos[0xc].v.m128_u64[1];
+      puVar20[0x18] = pSVar22->viewPos[0xc].v.m128_u64[0];
+      puVar20[0x19] = uVar5;
+      local_8e8 = uVar25;
       local_8e4 = uVar3;
       Sys_AddWorkerCmd(WRKCMD_FIRST_STREAM_FRONTEND_UPDATE,&local_8e8);
-      puVar20 = &local_8e8;
-      WVar22 = WRKCMD_STREAM_UPDATE_STATIC_MODELS;
+      puVar19 = &local_8e8;
+      type = WRKCMD_STREAM_UPDATE_STATIC_MODELS;
     }
     else {
-      puVar13 = local_d48;
-      pSVar14 = &local_488;
+      puVar12 = local_d48;
+      pSVar13 = &local_488;
       do {
-        pSVar24 = pSVar14;
-        puVar21 = puVar13;
-        uVar6 = pSVar24->viewPos[0].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[1].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[1].v.m128_u64[1];
-        *puVar21 = pSVar24->viewPos[0].v.m128_u64[0];
-        puVar21[1] = uVar6;
-        puVar21[2] = uVar8;
-        puVar21[3] = uVar9;
-        uVar6 = pSVar24->viewPos[2].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[3].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[3].v.m128_u64[1];
-        puVar21[4] = pSVar24->viewPos[2].v.m128_u64[0];
-        puVar21[5] = uVar6;
-        puVar21[6] = uVar8;
-        puVar21[7] = uVar9;
-        uVar6 = pSVar24->viewPos[4].v.m128_u64[1];
-        uVar8 = pSVar24->viewPos[5].v.m128_u64[0];
-        uVar9 = pSVar24->viewPos[5].v.m128_u64[1];
-        puVar21[8] = pSVar24->viewPos[4].v.m128_u64[0];
-        puVar21[9] = uVar6;
-        puVar21[10] = uVar8;
-        puVar21[0xb] = uVar9;
-        uVar6 = pSVar24->viewPos[6].v.m128_u64[1];
-        puVar21[0xc] = pSVar24->viewPos[6].v.m128_u64[0];
-        puVar21[0xd] = uVar6;
-        uVar6 = pSVar24->viewPos[7].v.m128_u64[1];
-        puVar21[0xe] = pSVar24->viewPos[7].v.m128_u64[0];
-        puVar21[0xf] = uVar6;
-        lVar25 = lVar25 + -1;
-        puVar13 = puVar21 + 0x10;
-        pSVar14 = (StreamUpdateMultiView *)(pSVar24->viewPos + 8);
-      } while (lVar25 != 0);
-      uVar6 = pSVar24->viewPos[8].v.m128_u64[1];
-      uVar8 = pSVar24->viewPos[9].v.m128_u64[0];
-      uVar9 = pSVar24->viewPos[9].v.m128_u64[1];
-      puVar21[0x10] = ((StreamUpdateMultiView *)(pSVar24->viewPos + 8))->viewPos[0].v.m128_u64[0];
-      puVar21[0x11] = uVar6;
-      puVar21[0x12] = uVar8;
-      puVar21[0x13] = uVar9;
-      uVar6 = pSVar24->viewPos[10].v.m128_u64[1];
-      uVar8 = pSVar24->viewPos[0xb].v.m128_u64[0];
-      uVar9 = pSVar24->viewPos[0xb].v.m128_u64[1];
-      puVar21[0x14] = pSVar24->viewPos[10].v.m128_u64[0];
-      puVar21[0x15] = uVar6;
-      puVar21[0x16] = uVar8;
-      puVar21[0x17] = uVar9;
-      uVar6 = pSVar24->viewPos[0xc].v.m128_u64[1];
-      puVar21[0x18] = pSVar24->viewPos[0xc].v.m128_u64[0];
-      puVar21[0x19] = uVar6;
+        pSVar22 = pSVar13;
+        puVar20 = puVar12;
+        uVar5 = pSVar22->viewPos[0].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[1].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[1].v.m128_u64[1];
+        *puVar20 = pSVar22->viewPos[0].v.m128_u64[0];
+        puVar20[1] = uVar5;
+        puVar20[2] = uVar7;
+        puVar20[3] = uVar8;
+        uVar5 = pSVar22->viewPos[2].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[3].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[3].v.m128_u64[1];
+        puVar20[4] = pSVar22->viewPos[2].v.m128_u64[0];
+        puVar20[5] = uVar5;
+        puVar20[6] = uVar7;
+        puVar20[7] = uVar8;
+        uVar5 = pSVar22->viewPos[4].v.m128_u64[1];
+        uVar7 = pSVar22->viewPos[5].v.m128_u64[0];
+        uVar8 = pSVar22->viewPos[5].v.m128_u64[1];
+        puVar20[8] = pSVar22->viewPos[4].v.m128_u64[0];
+        puVar20[9] = uVar5;
+        puVar20[10] = uVar7;
+        puVar20[0xb] = uVar8;
+        uVar5 = pSVar22->viewPos[6].v.m128_u64[1];
+        puVar20[0xc] = pSVar22->viewPos[6].v.m128_u64[0];
+        puVar20[0xd] = uVar5;
+        uVar5 = pSVar22->viewPos[7].v.m128_u64[1];
+        puVar20[0xe] = pSVar22->viewPos[7].v.m128_u64[0];
+        puVar20[0xf] = uVar5;
+        lVar23 = lVar23 + -1;
+        puVar12 = puVar20 + 0x10;
+        pSVar13 = (StreamUpdateMultiView *)(pSVar22->viewPos + 8);
+      } while (lVar23 != 0);
+      uVar5 = pSVar22->viewPos[8].v.m128_u64[1];
+      uVar7 = pSVar22->viewPos[9].v.m128_u64[0];
+      uVar8 = pSVar22->viewPos[9].v.m128_u64[1];
+      puVar20[0x10] = ((StreamUpdateMultiView *)(pSVar22->viewPos + 8))->viewPos[0].v.m128_u64[0];
+      puVar20[0x11] = uVar5;
+      puVar20[0x12] = uVar7;
+      puVar20[0x13] = uVar8;
+      uVar5 = pSVar22->viewPos[10].v.m128_u64[1];
+      uVar7 = pSVar22->viewPos[0xb].v.m128_u64[0];
+      uVar8 = pSVar22->viewPos[0xb].v.m128_u64[1];
+      puVar20[0x14] = pSVar22->viewPos[10].v.m128_u64[0];
+      puVar20[0x15] = uVar5;
+      puVar20[0x16] = uVar7;
+      puVar20[0x17] = uVar8;
+      uVar5 = pSVar22->viewPos[0xc].v.m128_u64[1];
+      puVar20[0x18] = pSVar22->viewPos[0xc].v.m128_u64[0];
+      puVar20[0x19] = uVar5;
       pbVar2 = &streamFrontendGlob->transientVisibility;
-      local_d58 = uVar27;
+      local_d58 = uVar25;
       local_d54 = uVar3;
       local_8f8 = pbVar2;
-      pbVar19 = CL_TransientsWorld_GetVisibilityHintBitArray(LOCAL_CLIENT_0);
-      uVar7 = *(undefined8 *)(pbVar19->array + 2);
-      *(undefined8 *)pbVar2->array = *(undefined8 *)pbVar19->array;
-      *(undefined8 *)((pSVar10->transientVisibility).array + 2) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 6);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 4) =
-           *(undefined8 *)(pbVar19->array + 4);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 6) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 10);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 8) =
-           *(undefined8 *)(pbVar19->array + 8);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 10) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0xe);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0xc) =
-           *(undefined8 *)(pbVar19->array + 0xc);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0xe) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x12);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x10) =
-           *(undefined8 *)(pbVar19->array + 0x10);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x12) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x16);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x14) =
-           *(undefined8 *)(pbVar19->array + 0x14);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x16) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x1a);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x18) =
-           *(undefined8 *)(pbVar19->array + 0x18);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x1a) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x1e);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x1c) =
-           *(undefined8 *)(pbVar19->array + 0x1c);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x1e) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x22);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x20) =
-           *(undefined8 *)(pbVar19->array + 0x20);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x22) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x26);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x24) =
-           *(undefined8 *)(pbVar19->array + 0x24);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x26) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x2a);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x28) =
-           *(undefined8 *)(pbVar19->array + 0x28);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x2a) = uVar7;
-      uVar7 = *(undefined8 *)(pbVar19->array + 0x2e);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x2c) =
-           *(undefined8 *)(pbVar19->array + 0x2c);
-      *(undefined8 *)((pSVar10->transientVisibility).array + 0x2e) = uVar7;
+      pbVar18 = CL_TransientsWorld_GetVisibilityHintBitArray(LOCAL_CLIENT_0);
+      uVar6 = *(undefined8 *)(pbVar18->array + 2);
+      *(undefined8 *)pbVar2->array = *(undefined8 *)pbVar18->array;
+      *(undefined8 *)((pSVar9->transientVisibility).array + 2) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 6);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 4) = *(undefined8 *)(pbVar18->array + 4)
+      ;
+      *(undefined8 *)((pSVar9->transientVisibility).array + 6) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 10);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 8) = *(undefined8 *)(pbVar18->array + 8)
+      ;
+      *(undefined8 *)((pSVar9->transientVisibility).array + 10) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0xe);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0xc) =
+           *(undefined8 *)(pbVar18->array + 0xc);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0xe) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x12);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x10) =
+           *(undefined8 *)(pbVar18->array + 0x10);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x12) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x16);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x14) =
+           *(undefined8 *)(pbVar18->array + 0x14);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x16) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x1a);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x18) =
+           *(undefined8 *)(pbVar18->array + 0x18);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x1a) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x1e);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x1c) =
+           *(undefined8 *)(pbVar18->array + 0x1c);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x1e) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x22);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x20) =
+           *(undefined8 *)(pbVar18->array + 0x20);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x22) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x26);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x24) =
+           *(undefined8 *)(pbVar18->array + 0x24);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x26) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x2a);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x28) =
+           *(undefined8 *)(pbVar18->array + 0x28);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x2a) = uVar6;
+      uVar6 = *(undefined8 *)(pbVar18->array + 0x2e);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x2c) =
+           *(undefined8 *)(pbVar18->array + 0x2c);
+      *(undefined8 *)((pSVar9->transientVisibility).array + 0x2e) = uVar6;
       if (1 < cl_maxLocalClients) {
         do {
-          pbVar19 = CL_TransientsWorld_GetVisibilityHintBitArray(LVar29);
-          if ((pbVar19->array + 0x2f < pbVar2) ||
-             ((pSVar10->transientVisibility).array + 0x2f < pbVar19)) {
-            puVar20 = (pSVar10->transientVisibility).array + 4;
-            lVar26 = (longlong)pbVar19 - (longlong)pbVar2;
-            lVar25 = 3;
+          pbVar18 = CL_TransientsWorld_GetVisibilityHintBitArray(localClientNum);
+          if ((pbVar18->array + 0x2f < pbVar2) ||
+             ((pSVar9->transientVisibility).array + 0x2f < pbVar18)) {
+            puVar19 = (pSVar9->transientVisibility).array + 4;
+            lVar24 = (longlong)pbVar18 - (longlong)pbVar2;
+            lVar23 = 3;
             do {
-              auVar5 = vpor_avx(*(undefined1 (*) [16])(lVar26 + -0x10 + (longlong)puVar20),
-                                *(undefined1 (*) [16])((bitarray<1536> *)(puVar20 + -4))->array);
-              *(undefined1 (*) [16])((bitarray<1536> *)(puVar20 + -4))->array = auVar5;
-              auVar5 = vpor_avx(*(undefined1 (*) [16])(lVar26 + (longlong)puVar20),
-                                *(undefined1 (*) [16])puVar20);
-              *(undefined1 (*) [16])puVar20 = auVar5;
-              auVar5 = vpor_avx(*(undefined1 (*) [16])(lVar26 + 0x10 + (longlong)puVar20),
-                                *(undefined1 (*) [16])(puVar20 + 4));
-              *(undefined1 (*) [16])(puVar20 + 4) = auVar5;
-              auVar5 = vpor_avx(*(undefined1 (*) [16])(lVar26 + 0x20 + (longlong)puVar20),
-                                *(undefined1 (*) [16])(puVar20 + 8));
-              *(undefined1 (*) [16])(puVar20 + 8) = auVar5;
-              puVar20 = puVar20 + 0x10;
-              lVar25 = lVar25 + -1;
-            } while (lVar25 != 0);
+              auVar4 = vpor_avx(*(undefined1 (*) [16])(lVar24 + -0x10 + (longlong)puVar19),
+                                *(undefined1 (*) [16])((bitarray<1536> *)(puVar19 + -4))->array);
+              *(undefined1 (*) [16])((bitarray<1536> *)(puVar19 + -4))->array = auVar4;
+              auVar4 = vpor_avx(*(undefined1 (*) [16])(lVar24 + (longlong)puVar19),
+                                *(undefined1 (*) [16])puVar19);
+              *(undefined1 (*) [16])puVar19 = auVar4;
+              auVar4 = vpor_avx(*(undefined1 (*) [16])(lVar24 + 0x10 + (longlong)puVar19),
+                                *(undefined1 (*) [16])(puVar19 + 4));
+              *(undefined1 (*) [16])(puVar19 + 4) = auVar4;
+              auVar4 = vpor_avx(*(undefined1 (*) [16])(lVar24 + 0x20 + (longlong)puVar19),
+                                *(undefined1 (*) [16])(puVar19 + 8));
+              *(undefined1 (*) [16])(puVar19 + 8) = auVar4;
+              puVar19 = puVar19 + 0x10;
+              lVar23 = lVar23 + -1;
+            } while (lVar23 != 0);
           }
           else {
-            lVar25 = 0x30;
-            pbVar23 = pbVar2;
+            lVar23 = 0x30;
+            pbVar21 = pbVar2;
             do {
-              pbVar23->array[0] =
-                   pbVar23->array[0] |
-                   *(uint *)((longlong)pbVar23 + ((longlong)pbVar19 - (longlong)pbVar2));
-              pbVar23 = (bitarray<1536> *)(pbVar23->array + 1);
-              lVar25 = lVar25 + -1;
-            } while (lVar25 != 0);
+              pbVar21->array[0] =
+                   pbVar21->array[0] |
+                   *(uint *)((longlong)pbVar21 + ((longlong)pbVar18 - (longlong)pbVar2));
+              pbVar21 = (bitarray<1536> *)(pbVar21->array + 1);
+              lVar23 = lVar23 + -1;
+            } while (lVar23 != 0);
           }
-          LVar29 = LVar29 + LOCAL_CLIENT_1;
-        } while ((int)LVar29 < cl_maxLocalClients);
+          localClientNum = localClientNum + LOCAL_CLIENT_1;
+        } while ((int)localClientNum < cl_maxLocalClients);
       }
-      puVar20 = &local_d58;
-      WVar22 = WRKCMD_STREAM_UPDATE_STREAM_TREE;
+      puVar19 = &local_d58;
+      type = WRKCMD_STREAM_UPDATE_STREAM_TREE;
     }
-    Sys_AddWorkerCmd(WVar22,puVar20);
+    Sys_AddWorkerCmd(type,puVar19);
   }
   Stream_ViewPos_MoveToNextFrame();
 LAB_1417d5511:
@@ -8443,7 +8445,7 @@ void __cdecl Stream_KickoffCombineAndSort(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl StreamSP_TouchWeaponModels(uint param_1)
+void __cdecl StreamSP_TouchWeaponModels(uint clientIndex)
 
 {
   WeaponAttachment *pWVar1;
@@ -8451,13 +8453,13 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
   WeaponCompleteDef *pWVar3;
   bool bVar4;
   ushort uVar5;
-  Weapon *pWVar6;
-  XModel *pXVar7;
-  uchar *puVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  AttachmentSlot AVar11;
-  ushort uVar12;
+  Weapon *weapon;
+  XModel *pXVar6;
+  uchar *puVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  AttachmentSlot AVar10;
+  ushort uVar11;
   AttachmentSlot local_res10 [2];
   WeaponCompleteDef *local_res18;
   
@@ -8468,30 +8470,30 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
                        ASSERT_TYPE_ASSERT,"(streamFrontendGlob->gameMode == GameModeType::SP)","%s")
     ;
   }
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
-     (bVar4 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,param_1), bVar4)) {
-    pWVar6 = CL_StreamViewsSP_GetAutoViewWeapon(DEFAULT,param_1);
-    uVar12 = pWVar6->weaponIdx;
-    if (uVar12 != 0) {
-      if (bg_lastParsedWeaponIndex < uVar12) {
+  if ((clientUIActives[(int)clientIndex].connectionState == CA_ACTIVE) &&
+     (bVar4 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,clientIndex), bVar4)) {
+    weapon = CL_StreamViewsSP_GetAutoViewWeapon(DEFAULT,clientIndex);
+    uVar11 = weapon->weaponIdx;
+    if (uVar11 != 0) {
+      if (bg_lastParsedWeaponIndex < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
                            ASSERT_TYPE_ASSERT,"( weaponIdx ) <= ( bg_lastParsedWeaponIndex )",
                            "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
       }
-      if (bg_weaponDefs[uVar12] == (WeaponDef *)0x0) {
+      if (bg_weaponDefs[uVar11] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      uVar5 = pWVar6->weaponIdx;
+      uVar5 = weapon->weaponIdx;
       if (bg_lastParsedWeaponIndex < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
@@ -8504,15 +8506,15 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
                            ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
       }
       local_res18 = bg_weaponCompleteDefs[uVar5];
-      if (bg_weaponDefs[uVar12]->gunXModel != (XModel *)0x0) {
-        Stream_TouchXModel(bg_weaponDefs[uVar12]->gunXModel);
+      if (bg_weaponDefs[uVar11]->gunXModel != (XModel *)0x0) {
+        Stream_TouchXModel(bg_weaponDefs[uVar11]->gunXModel);
         pWVar2 = local_res18;
-        puVar8 = pWVar6->attachmentVariationIndices;
-        AVar11 = ATT_SLOT_RECEIVER;
-        uVar12 = 1;
+        puVar7 = weapon->attachmentVariationIndices;
+        AVar10 = ATT_SLOT_RECEIVER;
+        uVar11 = 1;
         do {
-          local_res10[0] = AVar11;
-          uVar5 = BG_Weapon_GetPrimaryAttachmentIndex(pWVar6,local_res10);
+          local_res10[0] = AVar10;
+          uVar5 = BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_res10);
           if (uVar5 != 0) {
             if ((uVar5 == 0) ||
                (pWVar2->attachments[(int)local_res10[0]].attachmentCount < (uint)uVar5)) {
@@ -8528,17 +8530,17 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
                                  0x9e9,ASSERT_TYPE_ASSERT,"(attachment)","%s");
             }
-            pXVar7 = BG_GetAttachmentModel(pWVar1,(uint)*puVar8,true);
-            if (pXVar7 != (XModel *)0x0) {
-              Stream_TouchXModel(pXVar7);
+            pXVar6 = BG_GetAttachmentModel(pWVar1,(uint)*puVar7,true);
+            if (pXVar6 != (XModel *)0x0) {
+              Stream_TouchXModel(pXVar6);
             }
           }
           pWVar3 = local_res18;
-          AVar11 = AVar11 + ATT_SLOT_FRONT_PIECE;
-          puVar8 = puVar8 + 1;
-        } while (AVar11 < ATT_SLOT_OTHER);
-        uVar10 = 0;
-        if (pWVar6->weaponOthers != 0) {
+          AVar10 = AVar10 + ATT_SLOT_FRONT_PIECE;
+          puVar7 = puVar7 + 1;
+        } while (AVar10 < ATT_SLOT_OTHER);
+        uVar9 = 0;
+        if (weapon->weaponOthers != 0) {
           if (0x10 < local_res18->attachments[0xd].attachmentCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",
@@ -8548,15 +8550,15 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
           }
           if (local_res18->attachments[0xd].attachmentCount != 0) {
             do {
-              uVar9 = (uint)uVar10;
-              if ((uVar12 & pWVar6->weaponOthers) != 0) {
-                pWVar1 = pWVar3->attachments[0xd].attachments[uVar10];
+              uVar8 = (uint)uVar9;
+              if ((uVar11 & weapon->weaponOthers) != 0) {
+                pWVar1 = pWVar3->attachments[0xd].attachments[uVar9];
                 if (pWVar1 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp"
                                      ,0xa1d,ASSERT_TYPE_ASSERT,"(attachment)","%s");
                 }
-                if (0xf < uVar9) {
+                if (0xf < uVar8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",
                                      0x711,ASSERT_TYPE_ASSERT,
@@ -8564,29 +8566,29 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
                                      "otherIndex doesn\'t index MAX_ATTACHMENT_OTHERS\n\t%i not in [0, %i)"
                                     );
                 }
-                if (0xff < uVar9 + 0xd) {
+                if (0xff < uVar8 + 0xd) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                pXVar7 = BG_GetAttachmentModel
-                                   (pWVar1,(uint)pWVar6->attachmentVariationIndices
-                                                 [uVar9 + 0xd & 0xff],true);
-                if (pXVar7 != (XModel *)0x0) {
-                  Stream_TouchXModel(pXVar7);
+                pXVar6 = BG_GetAttachmentModel
+                                   (pWVar1,(uint)weapon->attachmentVariationIndices
+                                                 [uVar8 + 0xd & 0xff],true);
+                if (pXVar6 != (XModel *)0x0) {
+                  Stream_TouchXModel(pXVar6);
                 }
               }
-              uVar10 = (ulonglong)(uVar9 + 1);
-              uVar12 = uVar12 * 2;
-            } while (uVar9 + 1 < pWVar3->attachments[0xd].attachmentCount);
+              uVar9 = (ulonglong)(uVar8 + 1);
+              uVar11 = uVar11 * 2;
+            } while (uVar8 + 1 < pWVar3->attachments[0xd].attachmentCount);
           }
         }
       }
     }
-    pXVar7 = CL_StreamViewsSP_GetAutoViewHandModel(DEFAULT,param_1);
-    if (pXVar7 != (XModel *)0x0) {
-      Stream_TouchXModel(pXVar7);
+    pXVar6 = CL_StreamViewsSP_GetAutoViewHandModel(DEFAULT,clientIndex);
+    if (pXVar6 != (XModel *)0x0) {
+      Stream_TouchXModel(pXVar6);
     }
   }
   return;
@@ -8623,7 +8625,8 @@ void __cdecl StreamSP_TouchWeaponModels(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_KickoffDynamicUpdate(uint param_1,uint param_2,bool param_3)
+void __cdecl
+Stream_KickoffDynamicUpdate(uint clientIndex,uint viewInfoIndex,bool iterateSceneEntities)
 
 {
   undefined1 auStack_4b8 [32];
@@ -8642,11 +8645,11 @@ void __cdecl Stream_KickoffDynamicUpdate(uint param_1,uint param_2,bool param_3)
     local_494 = (streamFrontendGlob->globalScheduler).mUpdateSubFrameCount;
     if ((local_498 < local_494) &&
        (streamFrontendGlob->numClientsThisFrame < streamFrontendGlob->numClientsLastFrame)) {
-      local_38 = param_1;
-      local_34 = param_2;
-      local_30 = param_3;
+      local_38 = clientIndex;
+      local_34 = viewInfoIndex;
+      local_30 = iterateSceneEntities;
       memset(&local_488,0,0x450);
-      Stream_ViewPos_GetDynamicMultiView(param_1,&local_488);
+      Stream_ViewPos_GetDynamicMultiView(clientIndex,&local_488);
       if (local_488.viewCount != 0) {
         Sys_AddWorkerCmd(WRKCMD_STREAM_UPDATE_DYNAMIC_MODELS,&local_498);
         R_DecalVolumes_SetStreamMultiview(&local_488);
@@ -8796,29 +8799,29 @@ void __cdecl Stream_UpdateForFrontendUI(void)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_UpdateForClient(GfxViewInfo *param_1)
+void __cdecl Stream_UpdateForClient(GfxViewInfo *viewInfo)
 
 {
-  LocalClientNum_t LVar1;
-  bool bVar2;
-  uint uVar3;
-  float fVar4;
+  LocalClientNum_t clientIndex;
+  bool bVar1;
+  uint uVar2;
+  float fVar3;
   ScopedStreamFrontendUpdateLock local_res8 [8];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateForClient");
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xa88,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  bVar2 = Stream_IsInitialized();
-  if (!bVar2) {
+  bVar1 = Stream_IsInitialized();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xa89,
                        ASSERT_TYPE_ASSERT,"(Stream_IsInitialized())","%s");
   }
-  bVar2 = Sys_IsUpdateScreenThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsUpdateScreenThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xa8a,
                        ASSERT_TYPE_ASSERT,"(Sys_IsUpdateScreenThread())","%s");
@@ -8836,35 +8839,35 @@ void __cdecl Stream_UpdateForClient(GfxViewInfo *param_1)
   streamFrontendGlob->frameState = UPDATE_FOR_CLIENT;
   if ((streamFrontendGlob->updateFrameInProgress != false) &&
      (streamFrontendGlob->numClientsThisFrame != -1)) {
-    bVar2 = Stream_IsEnabled();
-    if (bVar2) {
+    bVar1 = Stream_IsEnabled();
+    if (bVar1) {
       if (streamFrontendGlob->frozenState != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xaa0,
                            ASSERT_TYPE_ASSERT,"(!streamFrontendGlob->frozenState)","%s");
       }
-      fVar4 = *(float *)((longlong)&param_1->field0_0x0 + 0x148);
+      fVar3 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x148);
       if ((byte)(streamFrontendGlob->gameMode - MP) < 2) {
-        fVar4 = Dvar_GetFloat_Internal_DebugName
+        fVar3 = Dvar_GetFloat_Internal_DebugName
                           (DVARFLT_stream_zNearDistanceInMP,"stream_zNearDistanceInMP");
       }
-      streamFrontendGlob->zNearDistanceSq = fVar4 * fVar4;
+      streamFrontendGlob->zNearDistanceSq = fVar3 * fVar3;
       if (streamFrontendGlob->numClientsThisFrame < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xaa9,
                            ASSERT_TYPE_ASSERT,"( streamFrontendGlob->numClientsThisFrame ) >= ( 0 )"
                            ,"%s >= %s\n\t%i, %i");
       }
-      LVar1 = param_1->clientIndex;
-      uVar3 = Stream_ViewPos_UpdateForClient(LVar1);
-      if (uVar3 == 0) {
+      clientIndex = viewInfo->clientIndex;
+      uVar2 = Stream_ViewPos_UpdateForClient(clientIndex);
+      if (uVar2 == 0) {
         Com_PrintError(0x23,
                        "Stream_UpdateForClient: There is no view position set. (clientIndex: %d)\n")
         ;
       }
-      Stream_KickoffDynamicUpdate(LVar1,param_1->viewInfoIndex,true);
+      Stream_KickoffDynamicUpdate(clientIndex,viewInfo->viewInfoIndex,true);
       if (streamFrontendGlob->gameMode == SP) {
-        StreamSP_TouchWeaponModels(LVar1);
+        StreamSP_TouchWeaponModels(clientIndex);
       }
       streamFrontendGlob->numClientsThisFrame = streamFrontendGlob->numClientsThisFrame + 1;
       Stream_KickoffCombineAndSort();
@@ -8911,7 +8914,8 @@ void __cdecl Stream_UpdateForClient(GfxViewInfo *param_1)
 
 void __cdecl
 Stream_UpdateDynamicModels_ScheduleSubtasks
-          (StreamDynamicUpdateCmd *param_1,uint param_2,uint (*param_3) [9])
+          (StreamDynamicUpdateCmd *cmd,uint needToExecuteFlags,
+          uint (*subframeIndexForEachDynamicSubtask) [9])
 
 {
   uint uVar1;
@@ -8932,13 +8936,13 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  uVar1 = (param_1->schedule).m_subFrameCount;
+  uVar1 = (cmd->schedule).m_subFrameCount;
   puVar6 = local_98;
   uVar8 = 0;
   uVar7 = 1;
   do {
     *puVar6 = 0;
-    if ((param_2 & uVar7) != 0) {
+    if ((needToExecuteFlags & uVar7) != 0) {
       switch(uVar8) {
       case 0:
         *puVar6 = (longlong)scene.sceneDObjCount;
@@ -8969,7 +8973,7 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
         }
         break;
       case 7:
-        if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+        if (LOCAL_CLIENT_1 < cmd->localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -8977,10 +8981,10 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        *puVar6 = (ulonglong)g_dynEntClientEntsAllocCount[(int)param_1->localClientNum][1];
+        *puVar6 = (ulonglong)g_dynEntClientEntsAllocCount[(int)cmd->localClientNum][1];
         break;
       case 8:
-        if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+        if (LOCAL_CLIENT_1 < cmd->localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -8988,7 +8992,7 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        *puVar6 = (ulonglong)g_dynEntClientEntsAllocCount[(int)param_1->localClientNum][0];
+        *puVar6 = (ulonglong)g_dynEntClientEntsAllocCount[(int)cmd->localClientNum][0];
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -9049,7 +9053,7 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
       } while (uVar8 < uVar1);
     }
     pDVar11 = pDVar11 + 1;
-    (*param_3)[(int)DVar2] = uVar7;
+    (*subframeIndexForEachDynamicSubtask)[(int)DVar2] = uVar7;
     local_108[uVar7] = local_108[uVar7] + uVar3;
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
@@ -9081,10 +9085,10 @@ Stream_UpdateDynamicModels_ScheduleSubtasks
 
 bool __cdecl
 Stream_UpdateDynamicModels_ScheduledForSubtask
-          (LocalClientNum_t param_1,int param_2,DynamicSubtask param_3)
+          (LocalClientNum_t localClientNum,int subframeIndex,DynamicSubtask subtask)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xb37,
                        ASSERT_TYPE_ASSERT,
@@ -9093,7 +9097,7 @@ Stream_UpdateDynamicModels_ScheduledForSubtask
                        "clientIndex doesn\'t index ARRAY_COUNT( streamFrontendGlob->globalScheduler.m_subframeIndicesForEachDynamicSubtask )\n\t%i not in [0, %i)"
                       );
   }
-  if (DYN_MODEL_FOR_CLIENT < param_3) {
+  if (DYN_MODEL_FOR_CLIENT < subtask) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xb3a,
                        ASSERT_TYPE_ASSERT,
@@ -9101,9 +9105,9 @@ Stream_UpdateDynamicModels_ScheduledForSubtask
                        ,"subtask doesn\'t index ARRAY_COUNT( subframeIndices )\n\t%i not in [0, %i)"
                       );
   }
-  return param_2 ==
-         (streamFrontendGlob->globalScheduler).m_subframeIndicesForEachDynamicSubtask[(int)param_1]
-         [(int)param_3];
+  return subframeIndex ==
+         (streamFrontendGlob->globalScheduler).m_subframeIndicesForEachDynamicSubtask
+         [(int)localClientNum][(int)subtask];
 }
 
 
@@ -9134,15 +9138,15 @@ Stream_UpdateDynamicModels_ScheduledForSubtask
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_UpdateDynamicModelsNeedsToWait(void *param_1)
+bool __cdecl Stream_UpdateDynamicModelsNeedsToWait(void *data)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  uVar1 = *(uint *)param_1;
-  uVar2 = *(uint *)((longlong)param_1 + 0x460);
+  uVar1 = *(uint *)data;
+  uVar2 = *(uint *)((longlong)data + 0x460);
   bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_FIRST_STREAM_FRONTEND_UPDATE);
   if (((bVar3) || (bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_STREAM_UPDATE_STREAM_TREE), bVar3))
      || (bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_STREAM_TRAVERSE_MATERIAL_ZONE), bVar3)) {
@@ -9150,7 +9154,7 @@ LAB_1417d85f2:
     bVar3 = true;
   }
   else {
-    if (*(char *)((longlong)param_1 + 0x468) != '\0') {
+    if (*(char *)((longlong)data + 0x468) != '\0') {
       if (uVar1 != 0) {
         if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -9219,8 +9223,8 @@ LAB_1417d85e0:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<enum_StreamUpdateScheduler::DynamicSubtask_*,enum_StreamUpdateScheduler::DynamicSubtask,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-          (DynamicSubtask *param_1,long64 param_2,long64 param_3,DynamicSubtask *param_4,
-          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> param_5)
+          (DynamicSubtask *_First,long64 _Hole,long64 _Bottom,DynamicSubtask *_Val,
+          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> _Pred)
 
 {
   longlong lVar1;
@@ -9230,44 +9234,44 @@ _Pop_heap_hole_by_index<enum_StreamUpdateScheduler::DynamicSubtask_*,enum_Stream
   longlong lVar5;
   bool bVar6;
   
-  lVar5 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar5 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar5) {
-    bVar6 = (*param_5.iterationCounts)[(int)param_1[lVar4 * 2 + 1]] <=
-            (*param_5.iterationCounts)[(int)param_1[lVar4 * 2 + 2]];
-    if ((*param_5.iterationCounts)[(int)param_1[lVar4 * 2 + 2]] ==
-        (*param_5.iterationCounts)[(int)param_1[lVar4 * 2 + 1]]) {
-      bVar6 = (int)param_1[lVar4 * 2 + 2] < (int)param_1[lVar4 * 2 + 1];
+    bVar6 = (*_Pred.iterationCounts)[(int)_First[lVar4 * 2 + 1]] <=
+            (*_Pred.iterationCounts)[(int)_First[lVar4 * 2 + 2]];
+    if ((*_Pred.iterationCounts)[(int)_First[lVar4 * 2 + 2]] ==
+        (*_Pred.iterationCounts)[(int)_First[lVar4 * 2 + 1]]) {
+      bVar6 = (int)_First[lVar4 * 2 + 2] < (int)_First[lVar4 * 2 + 1];
     }
     lVar1 = ((ulonglong)bVar6 ^ 1) + 1 + lVar4 * 2;
-    param_1[lVar4] = param_1[lVar1];
+    _First[lVar4] = _First[lVar1];
     lVar4 = lVar1;
   }
-  if ((lVar4 == lVar5) && ((param_3 & 1U) == 0)) {
-    param_1[lVar4] = param_1[param_3 + -1];
-    lVar4 = param_3 + -1;
+  if ((lVar4 == lVar5) && ((_Bottom & 1U) == 0)) {
+    _First[lVar4] = _First[_Bottom + -1];
+    lVar4 = _Bottom + -1;
   }
-  if (param_2 < lVar4) {
+  if (_Hole < lVar4) {
     while( true ) {
-      DVar2 = *param_4;
+      DVar2 = *_Val;
       lVar5 = lVar4 + -1 >> 1;
-      DVar3 = param_1[lVar5];
-      bVar6 = (*param_5.iterationCounts)[(int)DVar2] <= (*param_5.iterationCounts)[(int)DVar3];
-      if ((*param_5.iterationCounts)[(int)DVar3] == (*param_5.iterationCounts)[(int)DVar2]) {
+      DVar3 = _First[lVar5];
+      bVar6 = (*_Pred.iterationCounts)[(int)DVar2] <= (*_Pred.iterationCounts)[(int)DVar3];
+      if ((*_Pred.iterationCounts)[(int)DVar3] == (*_Pred.iterationCounts)[(int)DVar2]) {
         bVar6 = (int)DVar3 < (int)DVar2;
       }
       if (!bVar6) break;
-      param_1[lVar4] = DVar3;
+      _First[lVar4] = DVar3;
       lVar4 = lVar5;
-      if (lVar5 <= param_2) {
-        param_1[lVar5] = *param_4;
+      if (lVar5 <= _Hole) {
+        _First[lVar5] = *_Val;
         return;
       }
     }
-    param_1[lVar4] = DVar2;
+    _First[lVar4] = DVar2;
     return;
   }
-  param_1[lVar4] = *param_4;
+  _First[lVar4] = *_Val;
   return;
 }
 
@@ -9278,12 +9282,12 @@ _Pop_heap_hole_by_index<enum_StreamUpdateScheduler::DynamicSubtask_*,enum_Stream
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-Stream_UpdateDynamicModelsCmd_AddImageDistanceHint(uint param_1,StreamMiniDistance param_2)
+Stream_UpdateDynamicModelsCmd_AddImageDistanceHint(uint imageIndex,StreamMiniDistance distance)
 
 {
   GfxImage *pGVar1;
   
-  pGVar1 = DB_GetGfxImageAtIndex(param_1);
+  pGVar1 = DB_GetGfxImageAtIndex(imageIndex);
   if (pGVar1 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbad,
@@ -9294,13 +9298,13 @@ Stream_UpdateDynamicModelsCmd_AddImageDistanceHint(uint param_1,StreamMiniDistan
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbae,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if (((uint)((float)param_2.mValue * 0.009803922) & 0x7f800000) == 0x7f800000) {
+  if (((uint)((float)distance.mValue * 0.009803922) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
   }
   Stream_AddImageDistance
-            (param_1,(StreamDistance)((uint)((float)param_2.mValue * 0.009803922) >> 7));
+            (imageIndex,(StreamDistance)((uint)((float)distance.mValue * 0.009803922) >> 7));
   return;
 }
 
@@ -9337,23 +9341,23 @@ Stream_UpdateDynamicModelsCmd_AddImageDistanceHint(uint param_1,StreamMiniDistan
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
+void __cdecl Stream_UpdateDynamicModelsCmd(void *data)
 
 {
-  int iVar1;
-  LocalClientNum_t LVar2;
-  StreamFrontendGlob *pSVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  uint uVar6;
-  GfxImage *pGVar7;
-  DynamicSubtask DVar8;
-  ulonglong uVar9;
+  int subframeIndex;
+  LocalClientNum_t localClientNum;
+  StreamFrontendGlob *pSVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  uint uVar4;
+  GfxImage *pGVar5;
+  DynamicSubtask subtask;
+  ulonglong uVar6;
+  float index;
+  ulonglong uVar7;
+  uint uVar8;
+  uint uVar9;
   float fVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  uint uVar13;
-  float fVar14;
   uint local_res8 [2];
   uint local_res10 [2];
   float local_res18 [2];
@@ -9366,12 +9370,12 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
   
   local_70 = 0xfffffffffffffffe;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateDynamicModelsCmd");
-  if (*(int *)((longlong)param_1 + 0x450) == 0) {
+  if (*(int *)((longlong)data + 0x450) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbb9,
                        ASSERT_TYPE_ASSERT,"(cmd->multiView.viewCount)","%s");
   }
-  if (0x10 < *(uint *)((longlong)param_1 + 0x450)) {
+  if (0x10 < *(uint *)((longlong)data + 0x450)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbba,
                        ASSERT_TYPE_ASSERT,
@@ -9381,17 +9385,17 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
   if ((0 < (streamFrontendGlob->loadSync).startTimeMs) ||
      ((streamFrontendGlob->loadSync).isActiveInFrontend != false)) {
     if (streamFrontendGlob->gameMode == SP) {
-      StreamSP_UpdateDynamic_ServerEntities(param_1);
+      StreamSP_UpdateDynamic_ServerEntities(data);
     }
-    Stream_UpdateDynamic_DynEntsAll(param_1);
+    Stream_UpdateDynamic_DynEntsAll(data);
   }
-  uVar6 = 0x1ff;
-  if (*(char *)((longlong)param_1 + 0x468) == '\0') {
-    uVar6 = 0x1b8;
+  uVar4 = 0x1ff;
+  if (*(char *)((longlong)data + 0x468) == '\0') {
+    uVar4 = 0x1b8;
   }
-  iVar1 = *(int *)param_1;
-  LVar2 = *(LocalClientNum_t *)((longlong)param_1 + 0x460);
-  if (LOCAL_CLIENT_1 < LVar2) {
+  subframeIndex = *(int *)data;
+  localClientNum = *(LocalClientNum_t *)((longlong)data + 0x460);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbda,
                        ASSERT_TYPE_ASSERT,
@@ -9400,40 +9404,41 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                        "clientIndex doesn\'t index ARRAY_COUNT( streamFrontendGlob->globalScheduler.m_subframeIndicesForEachDynamicSubtask )\n\t%i not in [0, %i)"
                       );
   }
-  if (iVar1 == 0) {
+  if (subframeIndex == 0) {
     Stream_UpdateDynamicModels_ScheduleSubtasks
-              (param_1,uVar6,
+              (data,uVar4,
                (streamFrontendGlob->globalScheduler).m_subframeIndicesForEachDynamicSubtask +
-               (int)LVar2);
+               (int)localClientNum);
   }
-  uVar11 = 0;
-  uVar9 = uVar11;
-  while (DVar8 = (DynamicSubtask)uVar9, DVar8 < COUNT) {
-    if (((uVar6 >> (DVar8 & 0x1f) & 1) != 0) &&
-       (bVar5 = Stream_UpdateDynamicModels_ScheduledForSubtask(LVar2,iVar1,DVar8), bVar5)) {
-      (*s_streamUpdateDynamicFuncs[uVar9])(param_1);
+  uVar7 = 0;
+  uVar6 = uVar7;
+  while (subtask = (DynamicSubtask)uVar6, subtask < COUNT) {
+    if (((uVar4 >> (subtask & 0x1f) & 1) != 0) &&
+       (bVar3 = Stream_UpdateDynamicModels_ScheduledForSubtask(localClientNum,subframeIndex,subtask)
+       , bVar3)) {
+      (*s_streamUpdateDynamicFuncs[uVar6])(data);
     }
-    uVar9 = (ulonglong)(DVar8 + SCENE_MODEL);
+    uVar6 = (ulonglong)(subtask + SCENE_MODEL);
   }
   R_DecalVolumes_ManageAtlas();
-  uVar6 = R_DecalVolumes_BeginRequestImageMips();
+  uVar4 = R_DecalVolumes_BeginRequestImageMips();
   local_res20 = 0.0;
-  local_84 = uVar6;
-  if (uVar6 != 0) {
-    fVar14 = 0.0;
+  local_84 = uVar4;
+  if (uVar4 != 0) {
+    fVar10 = 0.0;
     do {
-      fVar10 = (float)uVar11;
-      bVar5 = R_DecalVolumes_GetRequestedImageMip((uint)fVar10,&local_78,&local_88,local_res18);
-      if (bVar5) {
+      index = (float)uVar7;
+      bVar3 = R_DecalVolumes_GetRequestedImageMip((uint)index,&local_78,&local_88,local_res18);
+      if (bVar3) {
         if (local_78 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xbff
                              ,ASSERT_TYPE_ASSERT,"(image != nullptr)","%s");
         }
         Stream_UsedImage(local_78);
-        if (fVar14 <= local_res18[0]) {
-          uVar12 = DB_GetGfxImageIndex(local_78);
-          pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+        if (fVar10 <= local_res18[0]) {
+          uVar8 = DB_GetGfxImageIndex(local_78);
+          pdVar2 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
           local_80 = local_res18[0];
           local_res20 = local_res18[0];
           if (((uint)local_res18[0] & 0x7f800000) == 0x7f800000) {
@@ -9441,8 +9446,8 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",
                                0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
           }
-          uVar13 = (uint)local_res18[0] >> 7;
-          if (0x13fff < uVar12) {
+          uVar9 = (uint)local_res18[0] >> 7;
+          if (0x13fff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x1a5,ASSERT_TYPE_ASSERT,
@@ -9456,14 +9461,14 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-          if (((pdVar4->current).enabled != false) &&
-             (pGVar7 = DB_GetGfxImageAtIndex(uVar12), (pGVar7->flags >> 6 & 1) == 0)) {
+          if (((pdVar2->current).enabled != false) &&
+             (pGVar5 = DB_GetGfxImageAtIndex(uVar8), (pGVar5->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h",
                                0x1aa,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          pSVar3 = streamFrontendGlob;
-          if (0x13fff < uVar12) {
+          pSVar1 = streamFrontendGlob;
+          if (0x13fff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x16e,ASSERT_TYPE_ASSERT,
@@ -9472,16 +9477,16 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          if (uVar13 < *(uint *)((longlong)
-                                 &((StreamSortDistanceTracked<81920> *)
-                                  (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                                (ulonglong)uVar12 * 4)) {
+          if (uVar9 < *(uint *)((longlong)
+                                &((StreamSortDistanceTracked<81920> *)
+                                 (&streamFrontendGlob->materialDistance + 1))->_padding_ +
+                               (ulonglong)uVar8 * 4)) {
             *(uint *)((longlong)
                       &((StreamSortDistanceTracked<81920> *)
                        (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                     (ulonglong)uVar12 * 4) = uVar13;
+                     (ulonglong)uVar8 * 4) = uVar9;
           }
-          Com_BitSetAssert((pSVar3->imageDistance).mValueSet,uVar12,0x2800);
+          Com_BitSetAssert((pSVar1->imageDistance).mValueSet,uVar8,0x2800);
         }
         else {
           Stream_GetImageStreamedPartsRange(local_78,local_88,local_res10,local_res8);
@@ -9501,12 +9506,12 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                                "highPartIndex doesn\'t index TOTAL_IMAGE_PARTS\n\t%i not in [0, %i)"
                               );
           }
-          uVar12 = local_res10[0];
+          uVar8 = local_res10[0];
           if (local_res10[0] < local_res8[0]) {
             do {
-              pdVar4 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
-              uVar6 = (uVar12 & 3) + 0x10006;
-              if (0x4ffff < uVar12) {
+              pdVar2 = DCONST_DVARBOOL_stream_pedanticAddImageChecks;
+              uVar4 = (uVar8 & 3) + 0x10006;
+              if (0x4ffff < uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x197,ASSERT_TYPE_ASSERT,
@@ -9521,15 +9526,15 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_pedanticAddImageChecks);
-              if (((pdVar4->current).enabled != false) &&
-                 (pGVar7 = DB_GetGfxImageAtIndex(uVar12 >> 2), (pGVar7->flags >> 6 & 1) == 0)) {
+              if (((pdVar2->current).enabled != false) &&
+                 (pGVar5 = DB_GetGfxImageAtIndex(uVar8 >> 2), (pGVar5->flags >> 6 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_internal.h"
                                    ,0x19c,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              pSVar3 = streamFrontendGlob;
-              uVar13 = streamFrontendGlob->sortListWrite;
-              if (0x4ffff < uVar12) {
+              pSVar1 = streamFrontendGlob;
+              uVar9 = streamFrontendGlob->sortListWrite;
+              if (0x4ffff < uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h"
                                    ,0x16e,ASSERT_TYPE_ASSERT,
@@ -9538,57 +9543,57 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
                                    "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                                   );
               }
-              if (uVar6 < *(uint *)((longlong)
-                                    &streamFrontendGlob->sortLists[uVar13].imagePartDistance.
-                                     _padding_ + (ulonglong)uVar12 * 4)) {
+              if (uVar4 < *(uint *)((longlong)
+                                    &streamFrontendGlob->sortLists[uVar9].imagePartDistance.
+                                     _padding_ + (ulonglong)uVar8 * 4)) {
                 *(uint *)((longlong)
-                          &streamFrontendGlob->sortLists[uVar13].imagePartDistance._padding_ +
-                         (ulonglong)uVar12 * 4) = uVar6;
+                          &streamFrontendGlob->sortLists[uVar9].imagePartDistance._padding_ +
+                         (ulonglong)uVar8 * 4) = uVar4;
               }
-              Com_BitSetAssert(pSVar3->sortLists[uVar13].imagePartDistance.mValueSet,uVar12,0xa000);
-              uVar12 = uVar12 + 1;
-              uVar6 = local_84;
-              fVar10 = local_res20;
-            } while (uVar12 < local_res8[0]);
+              Com_BitSetAssert(pSVar1->sortLists[uVar9].imagePartDistance.mValueSet,uVar8,0xa000);
+              uVar8 = uVar8 + 1;
+              uVar4 = local_84;
+              index = local_res20;
+            } while (uVar8 < local_res8[0]);
           }
         }
       }
-      local_res20 = (float)((int)fVar10 + 1);
-      uVar11 = (ulonglong)(uint)local_res20;
-    } while ((uint)local_res20 < uVar6);
+      local_res20 = (float)((int)index + 1);
+      uVar7 = (ulonglong)(uint)local_res20;
+    } while ((uint)local_res20 < uVar4);
   }
-  uVar9 = 0;
+  uVar6 = 0;
   R_DecalVolumes_EndRequestImageMips();
-  pSVar3 = streamFrontendGlob;
-  uVar6 = (streamFrontendGlob->imageDistanceHint).mValueSet.array[0];
+  pSVar1 = streamFrontendGlob;
+  uVar4 = (streamFrontendGlob->imageDistanceHint).mValueSet.array[0];
   while( true ) {
-    while (uVar6 == 0) {
-      uVar6 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar6;
-      if (0x9ff < uVar6) {
+    while (uVar4 == 0) {
+      uVar4 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar4;
+      if (0x9ff < uVar4) {
         Sys_ProfEndNamedEvent();
         return;
       }
-      uVar6 = (pSVar3->imageDistanceHint).mValueSet.array[uVar9];
+      uVar4 = (pSVar1->imageDistanceHint).mValueSet.array[uVar6];
     }
-    uVar12 = LZCOUNT(uVar6);
-    uVar13 = (int)uVar9 * 0x20 + uVar12;
-    if (0x1f < uVar12) {
+    uVar8 = LZCOUNT(uVar4);
+    uVar9 = (int)uVar6 * 0x20 + uVar8;
+    if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-    if ((uVar12 & uVar6) == 0) {
+    uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+    if ((uVar8 & uVar4) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar6 = uVar6 & ~uVar12;
-    if (0x13fff < uVar13) break;
+    uVar4 = uVar4 & ~uVar8;
+    if (0x13fff < uVar9) break;
     Stream_UpdateDynamicModelsCmd_AddImageDistanceHint
-              (uVar13,(StreamMiniDistance)(pSVar3->imageDistanceHint).mDistances[uVar13].mValue);
+              (uVar9,(StreamMiniDistance)(pSVar1->imageDistanceHint).mDistances[uVar9].mValue);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_hint.h",0x2c,
@@ -9628,7 +9633,7 @@ void __cdecl Stream_UpdateDynamicModelsCmd(void *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
 void __cdecl
-Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiView *param_2)
+Stream_UpdateStaticModels(StreamUpdateFrameSchedule *schedule,StreamUpdateMultiView *multiView)
 
 {
   uint uVar1;
@@ -9680,16 +9685,16 @@ Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiVi
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
   uVar8 = ((rgp.world)->smodels).collectionCount;
-  if (param_1->m_subFrameCount != 0) {
-    if (param_1->m_subFrameCount <= param_1->m_subFrameIndex) {
+  if (schedule->m_subFrameCount != 0) {
+    if (schedule->m_subFrameCount <= schedule->m_subFrameIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_workers.h",0x31,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( m_subFrameIndex ) < (unsigned)( m_subFrameCount )",
                          "m_subFrameIndex doesn\'t index m_subFrameCount\n\t%i not in [0, %i)");
     }
-    uVar14 = param_1->m_subFrameCount;
-    uVar1 = param_1->m_subFrameIndex;
+    uVar14 = schedule->m_subFrameCount;
+    uVar1 = schedule->m_subFrameIndex;
     if (uVar14 < uVar8) {
       uVar7 = uVar1 * (uVar8 / uVar14);
       if (uVar1 != uVar14 - 1) {
@@ -9738,11 +9743,11 @@ Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiVi
               R_StaticModelInstance_GetPlacement
                         (*(int *)((longlong)&pGVar2->firstInstance + lVar13) + uVar14,
                          (GfxPlacement *)&local_a8,local_128);
-              lVar12 = (longlong)param_2->viewCount;
+              lVar12 = (longlong)multiView->viewCount;
               auVar22 = ZEXT464((uint)(fVar21 * local_128[0]));
               if (0 < lVar12) {
-                pfVar11 = param_2->viewCosFovLimit;
-                p_Var10 = (__m128 *)param_2;
+                pfVar11 = multiView->viewCosFovLimit;
+                p_Var10 = (__m128 *)multiView;
                 do {
                   local_f8 = *p_Var10;
                   local_e8 = p_Var10[0x10];
@@ -9765,7 +9770,7 @@ Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiVi
           uVar15 = local_118._0_8_;
         }
         else {
-          lVar12 = (longlong)param_2->viewCount;
+          lVar12 = (longlong)multiView->viewCount;
           pBVar3 = (pGVar6->smodels).collectionBounds;
           auVar19._4_8_ = local_c8._4_8_;
           auVar19._0_4_ = *(undefined4 *)((longlong)&pBVar3->midPoint + uVar15);
@@ -9788,8 +9793,8 @@ Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiVi
                                                 CONCAT44(local_c8._4_4_ + local_b8._4_4_,
                                                          local_c8._0_4_ + local_b8._0_4_))));
           if (0 < lVar12) {
-            pfVar11 = param_2->viewCosFovLimit;
-            p_Var10 = (__m128 *)param_2;
+            pfVar11 = multiView->viewCosFovLimit;
+            p_Var10 = (__m128 *)multiView;
             do {
               local_f8 = auVar23._0_16_;
               auVar18 = vminps_avx((undefined1  [16])local_f8,(undefined1  [16])*p_Var10);
@@ -9889,19 +9894,19 @@ Stream_UpdateStaticModels(StreamUpdateFrameSchedule *param_1,StreamUpdateMultiVi
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UpdateStaticModelsCmd(void *param_1)
+void __cdecl Stream_UpdateStaticModelsCmd(void *data)
 
 {
   dvar_t *pdVar1;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateStaticModelsCmd");
   pdVar1 = DCONST_DVARBOOL_stream_hintSModels;
-  if (*(int *)((longlong)param_1 + 0x450) == 0) {
+  if (*(int *)((longlong)data + 0x450) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc5a,
                        ASSERT_TYPE_ASSERT,"(cmd->multiView.viewCount)","%s");
   }
-  if (0x10 < *(uint *)((longlong)param_1 + 0x450)) {
+  if (0x10 < *(uint *)((longlong)data + 0x450)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc5b,
                        ASSERT_TYPE_ASSERT,
@@ -9921,7 +9926,7 @@ void __cdecl Stream_UpdateStaticModelsCmd(void *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintSModels);
   if ((pdVar1->current).enabled != false) {
-    Stream_UpdateStaticModels(param_1,(StreamUpdateMultiView *)((longlong)param_1 + 0x10));
+    Stream_UpdateStaticModels(data,(StreamUpdateMultiView *)((longlong)data + 0x10));
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -9954,7 +9959,7 @@ void __cdecl Stream_UpdateStaticModelsCmd(void *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl Stream_UpdateWorldBspSurfsCmd(void *param_1)
+void __cdecl Stream_UpdateWorldBspSurfsCmd(void *data)
 
 {
   uint uVar1;
@@ -9965,12 +9970,12 @@ void __cdecl Stream_UpdateWorldBspSurfsCmd(void *param_1)
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateWorldBspSurfsCmd");
   pdVar3 = DCONST_DVARBOOL_stream_hintWorldSurfaces;
-  if (*(int *)((longlong)param_1 + 0x450) == 0) {
+  if (*(int *)((longlong)data + 0x450) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc6a,
                        ASSERT_TYPE_ASSERT,"(cmd->multiView.viewCount)","%s");
   }
-  if (0x10 < *(uint *)((longlong)param_1 + 0x450)) {
+  if (0x10 < *(uint *)((longlong)data + 0x450)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc6b,
                        ASSERT_TYPE_ASSERT,
@@ -9991,29 +9996,29 @@ void __cdecl Stream_UpdateWorldBspSurfsCmd(void *param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hintWorldSurfaces);
   if ((pdVar3->current).enabled == false) goto LAB_1417db0bc;
   uVar5 = (rgp.world)->models->surfaceCount;
-  if (*(uint *)((longlong)param_1 + 4) == 0) {
+  if (*(uint *)((longlong)data + 4) == 0) {
 LAB_1417daf45:
     uVar4 = 0;
     uVar5 = 0;
   }
   else {
-    if (*(uint *)((longlong)param_1 + 4) <= *(uint *)param_1) {
+    if (*(uint *)((longlong)data + 4) <= *(uint *)data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_workers.h",0x31,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( m_subFrameIndex ) < (unsigned)( m_subFrameCount )",
                          "m_subFrameIndex doesn\'t index m_subFrameCount\n\t%i not in [0, %i)");
     }
-    uVar1 = *(uint *)((longlong)param_1 + 4);
+    uVar1 = *(uint *)((longlong)data + 4);
     if (uVar1 < uVar5) {
-      iVar2 = *(int *)param_1;
+      iVar2 = *(int *)data;
       uVar4 = iVar2 * (uVar5 / uVar1);
       if (iVar2 != uVar1 - 1) {
         uVar5 = (iVar2 + 1) * (uVar5 / uVar1);
       }
     }
     else {
-      uVar4 = *(uint *)param_1;
+      uVar4 = *(uint *)data;
       if (uVar5 <= uVar4) goto LAB_1417daf45;
       uVar5 = uVar4 + 1;
     }
@@ -10044,7 +10049,7 @@ LAB_1417daf45:
     }
     uVar1 = ((rgp.world)->surfaces).himipRadiusInvSqIndirection[(int)uVar4];
     Stream_AddBspSurfaceDistance
-              ((StreamUpdateMultiView *)((longlong)param_1 + 0x10),
+              ((StreamUpdateMultiView *)((longlong)data + 0x10),
                ((rgp.world)->surfaces).himipRadiusInvSqCompacted + (uVar1 & 0xfffffff),uVar1 >> 0x1c
                ,&((rgp.world)->surfaces).surfaceBounds[(int)uVar4].bounds,
                ((rgp.world)->surfaces).surfaces[(int)uVar4].material);
@@ -10082,39 +10087,39 @@ LAB_1417db0bc:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl Stream_UpdateStreamTreeCmd(void *param_1)
+void __cdecl Stream_UpdateStreamTreeCmd(void *data)
 
 {
+  float zoomFactor;
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  int iVar5;
-  LocalClientNum_t LVar6;
-  bitarray<1536> *pbVar7;
+  float cosFovLimit;
+  float distanceScale;
+  int iVar2;
+  LocalClientNum_t localClientIndex;
+  bitarray<1536> *transientVisibility;
+  ulonglong uVar3;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
+  uint uVar7;
   ulonglong uVar8;
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  uint uVar12;
-  ulonglong uVar13;
-  float4 *pfVar14;
-  uint uVar15;
-  uint uVar16;
-  uint uVar17;
-  __m128 *p_Var18;
+  float4 *viewPos;
+  uint uVar9;
+  uint uVar10;
+  uint uVar11;
+  __m128 *viewDir;
   undefined1 auStackY_e8 [32];
   __m128 local_78;
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateStreamTreeCmd");
-  if (*(int *)((longlong)param_1 + 0x450) == 0) {
+  if (*(int *)((longlong)data + 0x450) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc83,
                        ASSERT_TYPE_ASSERT,"(cmd->multiView.viewCount)","%s");
   }
-  if (0x10 < *(uint *)((longlong)param_1 + 0x450)) {
+  if (0x10 < *(uint *)((longlong)data + 0x450)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc84,
                        ASSERT_TYPE_ASSERT,
@@ -10127,54 +10132,54 @@ void __cdecl Stream_UpdateStreamTreeCmd(void *param_1)
                        ASSERT_TYPE_ASSERT,"(streamFrontendGlob->globalScheduler.UseStreamTree())",
                        "%s");
   }
-  pbVar7 = *(bitarray<1536> **)((longlong)param_1 + 0x460);
-  if (pbVar7 == (bitarray<1536> *)0x0) {
+  transientVisibility = *(bitarray<1536> **)((longlong)data + 0x460);
+  if (transientVisibility == (bitarray<1536> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc88,
                        ASSERT_TYPE_ASSERT,"(transientVisibility != nullptr)","%s");
   }
-  uVar17 = ((streamFrontendGlob->globalScheduler).mUseXModelStreamTree != false) + 1;
-  uVar15 = *(int *)((longlong)param_1 + 0x450) * uVar17;
-  if (*(uint *)((longlong)param_1 + 4) != 0) {
-    if (*(uint *)((longlong)param_1 + 4) <= *(uint *)param_1) {
+  uVar11 = ((streamFrontendGlob->globalScheduler).mUseXModelStreamTree != false) + 1;
+  uVar9 = *(int *)((longlong)data + 0x450) * uVar11;
+  if (*(uint *)((longlong)data + 4) != 0) {
+    if (*(uint *)((longlong)data + 4) <= *(uint *)data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_workers.h",0x31,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( m_subFrameIndex ) < (unsigned)( m_subFrameCount )",
                          "m_subFrameIndex doesn\'t index m_subFrameCount\n\t%i not in [0, %i)");
     }
-    uVar12 = *(uint *)((longlong)param_1 + 4);
-    if (uVar12 < uVar15) {
-      iVar5 = *(int *)param_1;
-      uVar13 = (ulonglong)(iVar5 * (uVar15 / uVar12));
-      if (iVar5 != uVar12 - 1) {
-        uVar15 = (iVar5 + 1) * (uVar15 / uVar12);
+    uVar7 = *(uint *)((longlong)data + 4);
+    if (uVar7 < uVar9) {
+      iVar2 = *(int *)data;
+      uVar8 = (ulonglong)(iVar2 * (uVar9 / uVar7));
+      if (iVar2 != uVar7 - 1) {
+        uVar9 = (iVar2 + 1) * (uVar9 / uVar7);
       }
       goto LAB_1417da934;
     }
-    uVar12 = *(uint *)param_1;
-    uVar13 = (ulonglong)uVar12;
-    if (uVar12 < uVar15) {
-      uVar15 = uVar12 + 1;
+    uVar7 = *(uint *)data;
+    uVar8 = (ulonglong)uVar7;
+    if (uVar7 < uVar9) {
+      uVar9 = uVar7 + 1;
       goto LAB_1417da934;
     }
   }
-  uVar15 = 0;
-  uVar13 = 0;
+  uVar9 = 0;
+  uVar8 = 0;
 LAB_1417da934:
-  uVar12 = (uint)uVar13;
+  uVar7 = (uint)uVar8;
   do {
-    if (uVar15 <= uVar12) {
-      if (*(int *)((longlong)param_1 + 0x450) * uVar17 == uVar15) {
+    if (uVar9 <= uVar7) {
+      if (*(int *)((longlong)data + 0x450) * uVar11 == uVar9) {
         memcpy(streamFrontendGlob->smodelsCollectionLods,
                streamFrontendGlob->smodelsCollectionLodsTemp,0x10000);
       }
       Sys_ProfEndNamedEvent();
       return;
     }
-    uVar8 = uVar13 / uVar17;
-    uVar12 = (uint)uVar8;
-    if (0xf < uVar12) {
+    uVar3 = uVar8 / uVar11;
+    uVar7 = (uint)uVar3;
+    if (0xf < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc9a,
                          ASSERT_TYPE_ASSERT,
@@ -10183,44 +10188,46 @@ LAB_1417da934:
                          "viewIndex doesn\'t index ARRAY_COUNT( multiView.viewPos )\n\t%i not in [0, %i)"
                         );
     }
-    uVar16 = (uint)(uVar13 % (ulonglong)uVar17);
-    if (uVar17 <= uVar16) {
+    uVar10 = (uint)(uVar8 % (ulonglong)uVar11);
+    if (uVar11 <= uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xc9b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( treeIndex ) < (unsigned)( treeTypeCount )",
                          "treeIndex doesn\'t index treeTypeCount\n\t%i not in [0, %i)");
     }
-    pfVar14 = (float4 *)((longlong)param_1 + uVar8 * 0x10 + 0x10);
-    p_Var18 = (__m128 *)((longlong)param_1 + (uVar8 + 0x10) * 0x10 + 0x10);
-    fVar1 = *(float *)((longlong)param_1 + uVar8 * 4 + 0x310);
-    fVar2 = *(float *)((longlong)param_1 + uVar8 * 4 + 0x350);
-    fVar3 = *(float *)((longlong)param_1 + uVar8 * 4 + 0x390);
-    fVar4 = *(float *)((longlong)param_1 + uVar8 * 4 + 0x3d0);
-    LVar6 = *(LocalClientNum_t *)((longlong)param_1 + uVar8 * 4 + 0x410);
-    if (uVar16 == 0) {
-      auVar9 = vmaxss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1));
-      local_78 = *(__m128 *)((longlong)param_1 + (uVar8 + 0x20) * 0x10 + 0x10);
-      if (fVar2 < fVar1) {
-        auVar11 = vsubps_avx((undefined1  [16])local_78,(undefined1  [16])*p_Var18);
-        auVar10 = vshufps_avx(ZEXT416((uint)(fVar2 / fVar1)),ZEXT416((uint)(fVar2 / fVar1)),0);
-        local_78._0_4_ = auVar10._0_4_ * auVar11._0_4_ + p_Var18->m128_f32[0];
-        local_78._4_4_ = auVar10._4_4_ * auVar11._4_4_ + p_Var18->m128_f32[1];
-        local_78._8_4_ = auVar10._8_4_ * auVar11._8_4_ + p_Var18->m128_f32[2];
-        local_78._12_4_ = auVar10._12_4_ * auVar11._12_4_ + p_Var18->m128_f32[3];
+    viewPos = (float4 *)((longlong)data + uVar3 * 0x10 + 0x10);
+    viewDir = (__m128 *)((longlong)data + (uVar3 + 0x10) * 0x10 + 0x10);
+    zoomFactor = *(float *)((longlong)data + uVar3 * 4 + 0x310);
+    fVar1 = *(float *)((longlong)data + uVar3 * 4 + 0x350);
+    cosFovLimit = *(float *)((longlong)data + uVar3 * 4 + 0x390);
+    distanceScale = *(float *)((longlong)data + uVar3 * 4 + 0x3d0);
+    localClientIndex = *(LocalClientNum_t *)((longlong)data + uVar3 * 4 + 0x410);
+    if (uVar10 == 0) {
+      auVar4 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)zoomFactor));
+      local_78 = *(__m128 *)((longlong)data + (uVar3 + 0x20) * 0x10 + 0x10);
+      if (fVar1 < zoomFactor) {
+        auVar6 = vsubps_avx((undefined1  [16])local_78,(undefined1  [16])*viewDir);
+        auVar5 = vshufps_avx(ZEXT416((uint)(fVar1 / zoomFactor)),ZEXT416((uint)(fVar1 / zoomFactor))
+                             ,0);
+        local_78._0_4_ = auVar5._0_4_ * auVar6._0_4_ + viewDir->m128_f32[0];
+        local_78._4_4_ = auVar5._4_4_ * auVar6._4_4_ + viewDir->m128_f32[1];
+        local_78._8_4_ = auVar5._8_4_ * auVar6._8_4_ + viewDir->m128_f32[2];
+        local_78._12_4_ = auVar5._12_4_ * auVar6._12_4_ + viewDir->m128_f32[3];
       }
       if (((rgp.world)->materialStreamTreeGrid).cellKeys == (StreamKey **)0x0) {
         Stream_TraverseStreamTree
-                  (&(rgp.world)->streamTree,LVar6,pfVar14,(float4 *)&local_78,auVar9._0_4_,fVar3,
-                   fVar4,pbVar7);
+                  (&(rgp.world)->streamTree,localClientIndex,viewPos,(float4 *)&local_78,
+                   auVar4._0_4_,cosFovLimit,distanceScale,transientVisibility);
       }
       else {
         Stream_TraverseMaterialHybridStreamTree
-                  (&(rgp.world)->streamTree,&(rgp.world)->materialStreamTreeGrid,uVar12,LVar6,
-                   pfVar14,(float4 *)&local_78,auVar9._0_4_,fVar3,fVar4,pbVar7);
+                  (&(rgp.world)->streamTree,&(rgp.world)->materialStreamTreeGrid,uVar7,
+                   localClientIndex,viewPos,(float4 *)&local_78,auVar4._0_4_,cosFovLimit,
+                   distanceScale,transientVisibility);
       }
     }
     else {
-      if (uVar16 != 1) {
+      if (uVar10 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_update.cpp",0xccc,
                            ASSERT_TYPE_ASSERT,"(treeIndex == 1)","%s");
@@ -10231,11 +10238,11 @@ LAB_1417da934:
                            ASSERT_TYPE_ASSERT,"(xmodelStreamTreeGrid.cellKeys != nullptr)","%s");
       }
       Stream_TraverseXModelStreamTreeGrid
-                (&(rgp.world)->xmodelStreamTreeGrid,uVar12,LVar6,pfVar14,(float4 *)p_Var18,fVar1,
-                 fVar3,fVar4,pbVar7);
+                (&(rgp.world)->xmodelStreamTreeGrid,uVar7,localClientIndex,viewPos,(float4 *)viewDir
+                 ,zoomFactor,cosFovLimit,distanceScale,transientVisibility);
     }
-    uVar12 = (int)uVar13 + 1;
-    uVar13 = (ulonglong)uVar12;
+    uVar7 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar7;
   } while( true );
 }
 
@@ -10265,7 +10272,7 @@ LAB_1417da934:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_CombineCmd(void *param_1)
+void __cdecl Stream_CombineCmd(void *data)
 
 {
   dvar_t *pdVar1;
@@ -10273,26 +10280,26 @@ void __cdecl Stream_CombineCmd(void *param_1)
   uint local_res8 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_CombineCmd");
-  local_res8[0] = *(uint *)param_1;
+  local_res8[0] = *(uint *)data;
   cVar2 = (char)(local_res8[0] >> 8);
   if ((char)local_res8[0] != '\0') {
     Sys_ProfBeginNamedEvent(0xff808080,"Stream_Combine: model to material");
     Stream_CombineTables_IterateModelToMaterial<void_(__cdecl*)(unsigned_int,StreamDistance)>
               (&streamFrontendGlob->modelDistance,Stream_AddMaterialDistance);
-    if (*(char *)((longlong)param_1 + 1) != '\0') {
+    if (*(char *)((longlong)data + 1) != '\0') {
       local_res8[0] = local_res8[0] & 0xffffff00;
       Sys_AddWorkerCmd(WRKCMD_STREAM_COMBINE,local_res8);
       Sys_ProfEndNamedEvent();
       goto LAB_1417d5bb0;
     }
     Sys_ProfEndNamedEvent();
-    cVar2 = *(char *)((longlong)param_1 + 1);
+    cVar2 = *(char *)((longlong)data + 1);
   }
   if (cVar2 != '\0') {
     Sys_ProfBeginNamedEvent(0xff808080,"Stream_Combine: material to image");
     Stream_CombineTables_IterateMaterialToImage<void_(__cdecl*)(unsigned_int,StreamDistance)>
               (&streamFrontendGlob->materialDistance,Stream_AddImageDistance);
-    if (*(char *)((longlong)param_1 + 2) != '\0') {
+    if (*(char *)((longlong)data + 2) != '\0') {
       local_res8[0]._0_2_ = (ushort)(byte)local_res8[0];
       Sys_AddWorkerCmd(WRKCMD_STREAM_COMBINE,local_res8);
       Sys_ProfEndNamedEvent();
@@ -10301,7 +10308,7 @@ void __cdecl Stream_CombineCmd(void *param_1)
     Sys_ProfEndNamedEvent();
   }
   pdVar1 = DCONST_DVARBOOL_stream_enableHinting;
-  if (*(char *)((longlong)param_1 + 2) != '\0') {
+  if (*(char *)((longlong)data + 2) != '\0') {
     if (DCONST_DVARBOOL_stream_enableHinting == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -10311,7 +10318,7 @@ void __cdecl Stream_CombineCmd(void *param_1)
     if ((pdVar1->current).enabled != false) {
       Sys_ProfBeginNamedEvent(0xff808080,"Stream_Combine: image to parts");
       Stream_CombineDistanceImageToParts();
-      if (*(char *)((longlong)param_1 + 3) != '\0') {
+      if (*(char *)((longlong)data + 3) != '\0') {
         local_res8[0]._0_3_ = (uint3)(ushort)local_res8[0];
         Sys_AddWorkerCmd(WRKCMD_STREAM_COMBINE,local_res8);
         Sys_ProfEndNamedEvent();
@@ -10320,7 +10327,7 @@ void __cdecl Stream_CombineCmd(void *param_1)
       Sys_ProfEndNamedEvent();
     }
   }
-  if (*(char *)((longlong)param_1 + 3) != '\0') {
+  if (*(char *)((longlong)data + 3) != '\0') {
     Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateRequests");
     pdVar1 = DCONST_DVARBOOL_stream_enableHinting;
     if (DCONST_DVARBOOL_stream_enableHinting == (dvar_t *)0x0) {
@@ -10348,41 +10355,41 @@ LAB_1417d5bb0:
 void __cdecl
 std::
 _Med3_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-          (DynamicSubtask *param_1,DynamicSubtask *param_2,DynamicSubtask *param_3,
-          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> param_4)
+          (DynamicSubtask *_First,DynamicSubtask *_Mid,DynamicSubtask *_Last,
+          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> _Pred)
 
 {
   DynamicSubtask DVar1;
   DynamicSubtask DVar2;
   bool bVar3;
   
-  DVar2 = *param_2;
-  DVar1 = *param_1;
-  bVar3 = (*param_4.iterationCounts)[(int)DVar1] <= (*param_4.iterationCounts)[(int)DVar2];
-  if ((*param_4.iterationCounts)[(int)DVar2] == (*param_4.iterationCounts)[(int)DVar1]) {
+  DVar2 = *_Mid;
+  DVar1 = *_First;
+  bVar3 = (*_Pred.iterationCounts)[(int)DVar1] <= (*_Pred.iterationCounts)[(int)DVar2];
+  if ((*_Pred.iterationCounts)[(int)DVar2] == (*_Pred.iterationCounts)[(int)DVar1]) {
     bVar3 = (int)DVar2 < (int)DVar1;
   }
   if (bVar3) {
-    *param_2 = DVar1;
-    *param_1 = DVar2;
-    DVar2 = *param_2;
+    *_Mid = DVar1;
+    *_First = DVar2;
+    DVar2 = *_Mid;
   }
-  DVar1 = *param_3;
-  bVar3 = (*param_4.iterationCounts)[(int)DVar2] <= (*param_4.iterationCounts)[(int)DVar1];
-  if ((*param_4.iterationCounts)[(int)DVar1] == (*param_4.iterationCounts)[(int)DVar2]) {
+  DVar1 = *_Last;
+  bVar3 = (*_Pred.iterationCounts)[(int)DVar2] <= (*_Pred.iterationCounts)[(int)DVar1];
+  if ((*_Pred.iterationCounts)[(int)DVar1] == (*_Pred.iterationCounts)[(int)DVar2]) {
     bVar3 = (int)DVar1 < (int)DVar2;
   }
   if (bVar3) {
-    *param_3 = DVar2;
-    *param_2 = DVar1;
-    DVar2 = *param_1;
-    bVar3 = (*param_4.iterationCounts)[(int)DVar2] <= (*param_4.iterationCounts)[(int)DVar1];
-    if ((*param_4.iterationCounts)[(int)DVar1] == (*param_4.iterationCounts)[(int)DVar2]) {
+    *_Last = DVar2;
+    *_Mid = DVar1;
+    DVar2 = *_First;
+    bVar3 = (*_Pred.iterationCounts)[(int)DVar2] <= (*_Pred.iterationCounts)[(int)DVar1];
+    if ((*_Pred.iterationCounts)[(int)DVar1] == (*_Pred.iterationCounts)[(int)DVar2]) {
       bVar3 = (int)DVar1 < (int)DVar2;
     }
     if (bVar3) {
-      *param_2 = DVar2;
-      *param_1 = DVar1;
+      *_Mid = DVar2;
+      *_First = DVar1;
     }
   }
   return;
@@ -10408,10 +10415,10 @@ _Partition_by_median_guess_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_
   DynamicSubtask *pDVar7;
   DynamicSubtask *pDVar8;
   DynamicSubtask *pDVar9;
-  DynamicSubtask *pDVar10;
-  bool bVar11;
+  DynamicSubtask *_Mid;
+  bool bVar10;
   
-  pDVar10 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar5 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar5 < 0x29) {
     pDVar7 = param_2 + -1;
@@ -10422,52 +10429,52 @@ _Partition_by_median_guess_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_
     _Med3_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
               (param_1,param_1 + lVar5,param_1 + lVar5 * 2,param_3);
     _Med3_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-              (pDVar10 + -lVar5,pDVar10,pDVar10 + lVar5,param_3);
+              (_Mid + -lVar5,_Mid,_Mid + lVar5,param_3);
     pDVar7 = param_2 + (-1 - lVar5);
     _Med3_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
               (param_2 + lVar5 * -2 + -1,pDVar7,param_2 + -1,param_3);
     pDVar6 = param_1 + lVar5;
   }
   _Med3_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-            (pDVar6,pDVar10,pDVar7,param_3);
-  pDVar6 = pDVar10 + 1;
-  if (param_1 < pDVar10) {
+            (pDVar6,_Mid,pDVar7,param_3);
+  pDVar6 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      DVar1 = *pDVar10;
-      DVar2 = pDVar10[-1];
+      DVar1 = *_Mid;
+      DVar2 = _Mid[-1];
       uVar3 = (*param_3.iterationCounts)[(int)DVar1];
       uVar4 = (*param_3.iterationCounts)[(int)DVar2];
-      bVar11 = uVar3 <= uVar4;
+      bVar10 = uVar3 <= uVar4;
       if (uVar4 == uVar3) {
-        bVar11 = (int)DVar2 < (int)DVar1;
+        bVar10 = (int)DVar2 < (int)DVar1;
       }
-      if (bVar11) break;
-      bVar11 = uVar4 <= uVar3;
+      if (bVar10) break;
+      bVar10 = uVar4 <= uVar3;
       if (uVar3 == uVar4) {
-        bVar11 = (int)DVar1 < (int)DVar2;
+        bVar10 = (int)DVar1 < (int)DVar2;
       }
-      if ((bVar11) || (pDVar10 = pDVar10 + -1, pDVar10 <= param_1)) break;
+      if ((bVar10) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   pDVar7 = pDVar6;
-  pDVar9 = pDVar10;
+  pDVar9 = _Mid;
   if (pDVar6 < param_2) {
-    DVar1 = *pDVar10;
+    DVar1 = *_Mid;
     uVar3 = (*param_3.iterationCounts)[(int)DVar1];
     while( true ) {
       DVar2 = *pDVar6;
       uVar4 = (*param_3.iterationCounts)[(int)DVar2];
-      bVar11 = uVar3 <= uVar4;
+      bVar10 = uVar3 <= uVar4;
       if (uVar4 == uVar3) {
-        bVar11 = (int)DVar2 < (int)DVar1;
+        bVar10 = (int)DVar2 < (int)DVar1;
       }
       pDVar7 = pDVar6;
-      if (bVar11) break;
-      bVar11 = uVar4 <= uVar3;
+      if (bVar10) break;
+      bVar10 = uVar4 <= uVar3;
       if (uVar3 == uVar4) {
-        bVar11 = (int)DVar1 < (int)DVar2;
+        bVar10 = (int)DVar1 < (int)DVar2;
       }
-      if ((bVar11) || (pDVar6 = pDVar6 + 1, pDVar7 = pDVar6, param_2 <= pDVar6)) break;
+      if ((bVar10) || (pDVar6 = pDVar6 + 1, pDVar7 = pDVar6, param_2 <= pDVar6)) break;
     }
   }
 joined_r0x0001417d0a60:
@@ -10477,42 +10484,42 @@ joined_r0x0001417d0a60:
 joined_r0x0001417d0ab6:
       for (; param_1 < pDVar9; pDVar9 = pDVar9 + -1) {
         pDVar8 = pDVar8 + -1;
-        DVar1 = *pDVar10;
+        DVar1 = *_Mid;
         DVar2 = *pDVar8;
         uVar3 = (*param_3.iterationCounts)[(int)DVar1];
         uVar4 = (*param_3.iterationCounts)[(int)DVar2];
-        bVar11 = uVar3 <= uVar4;
+        bVar10 = uVar3 <= uVar4;
         if (uVar4 == uVar3) {
-          bVar11 = (int)DVar2 < (int)DVar1;
+          bVar10 = (int)DVar2 < (int)DVar1;
         }
-        if (!bVar11) {
-          bVar11 = uVar4 <= uVar3;
+        if (!bVar10) {
+          bVar10 = uVar4 <= uVar3;
           if (uVar3 == uVar4) {
-            bVar11 = (int)DVar1 < (int)DVar2;
+            bVar10 = (int)DVar1 < (int)DVar2;
           }
-          if (bVar11) break;
-          pDVar10 = pDVar10 + -1;
-          if (pDVar10 != pDVar8) {
-            DVar1 = *pDVar10;
-            *pDVar10 = DVar2;
+          if (bVar10) break;
+          _Mid = _Mid + -1;
+          if (_Mid != pDVar8) {
+            DVar1 = *_Mid;
+            *_Mid = DVar2;
             *pDVar8 = DVar1;
           }
         }
       }
       if (pDVar9 == param_1) {
         if (pDVar6 == param_2) {
-          __return_storage_ptr__->first = pDVar10;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pDVar7;
           return __return_storage_ptr__;
         }
         if (pDVar7 != pDVar6) {
-          DVar1 = *pDVar10;
-          *pDVar10 = *pDVar7;
+          DVar1 = *_Mid;
+          *_Mid = *pDVar7;
           *pDVar7 = DVar1;
         }
-        DVar1 = *pDVar10;
-        *pDVar10 = *pDVar6;
-        pDVar10 = pDVar10 + 1;
+        DVar1 = *_Mid;
+        *_Mid = *pDVar6;
+        _Mid = _Mid + 1;
         *pDVar6 = DVar1;
         pDVar6 = pDVar6 + 1;
         pDVar7 = pDVar7 + 1;
@@ -10520,14 +10527,14 @@ joined_r0x0001417d0ab6:
       else {
         pDVar9 = pDVar9 + -1;
         if (pDVar6 == param_2) {
-          pDVar10 = pDVar10 + -1;
-          if (pDVar9 != pDVar10) {
+          _Mid = _Mid + -1;
+          if (pDVar9 != _Mid) {
             DVar1 = *pDVar9;
-            *pDVar9 = *pDVar10;
-            *pDVar10 = DVar1;
+            *pDVar9 = *_Mid;
+            *_Mid = DVar1;
           }
-          DVar1 = *pDVar10;
-          *pDVar10 = pDVar7[-1];
+          DVar1 = *_Mid;
+          *_Mid = pDVar7[-1];
           pDVar7[-1] = DVar1;
           pDVar7 = pDVar7 + -1;
         }
@@ -10541,19 +10548,19 @@ joined_r0x0001417d0ab6:
       goto joined_r0x0001417d0a60;
     }
     DVar1 = *pDVar6;
-    DVar2 = *pDVar10;
+    DVar2 = *_Mid;
     uVar3 = (*param_3.iterationCounts)[(int)DVar1];
     uVar4 = (*param_3.iterationCounts)[(int)DVar2];
-    bVar11 = uVar3 <= uVar4;
+    bVar10 = uVar3 <= uVar4;
     if (uVar4 == uVar3) {
-      bVar11 = (int)DVar2 < (int)DVar1;
+      bVar10 = (int)DVar2 < (int)DVar1;
     }
-    if (!bVar11) {
-      bVar11 = uVar4 <= uVar3;
+    if (!bVar10) {
+      bVar10 = uVar4 <= uVar3;
       if (uVar3 == uVar4) {
-        bVar11 = (int)DVar1 < (int)DVar2;
+        bVar10 = (int)DVar1 < (int)DVar2;
       }
-      if (bVar11) goto joined_r0x0001417d0ab6;
+      if (bVar10) goto joined_r0x0001417d0ab6;
       if (pDVar7 != pDVar6) {
         DVar2 = *pDVar7;
         *pDVar7 = DVar1;
@@ -10571,8 +10578,8 @@ joined_r0x0001417d0ab6:
 void __cdecl
 std::
 _Sort_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-          (DynamicSubtask *param_1,DynamicSubtask *param_2,long64 param_3,
-          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> param_4)
+          (DynamicSubtask *_First,DynamicSubtask *_Last,long64 _Ideal,
+          <lambda_00bc3dbfeda74bd24a3d52abe74c862c> _Pred)
 
 {
   longlong lVar1;
@@ -10590,33 +10597,30 @@ _Sort_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda
   DynamicSubtask local_res8 [2];
   pair<StreamUpdateScheduler::DynamicSubtask_*,StreamUpdateScheduler::DynamicSubtask_*> local_38;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 >> 2;
     if (lVar4 < 0x21) {
 LAB_1417d0e66:
-      if (((1 < lVar4) && (param_1 != param_2)) && (pDVar8 = param_1 + 1, pDVar8 != param_2)) {
+      if (((1 < lVar4) && (_First != _Last)) && (pDVar8 = _First + 1, pDVar8 != _Last)) {
         _Size = 4;
         pDVar9 = pDVar8;
         do {
           DVar2 = *pDVar9;
-          bVar11 = (*param_4.iterationCounts)[(int)*param_1] <=
-                   (*param_4.iterationCounts)[(int)DVar2];
-          if ((*param_4.iterationCounts)[(int)DVar2] == (*param_4.iterationCounts)[(int)*param_1]) {
-            bVar11 = (int)DVar2 < (int)*param_1;
+          bVar11 = (*_Pred.iterationCounts)[(int)*_First] <= (*_Pred.iterationCounts)[(int)DVar2];
+          if ((*_Pred.iterationCounts)[(int)DVar2] == (*_Pred.iterationCounts)[(int)*_First]) {
+            bVar11 = (int)DVar2 < (int)*_First;
           }
           pDVar6 = pDVar9;
           if (bVar11) {
-            memmove(pDVar8,param_1,_Size);
-            *param_1 = DVar2;
+            memmove(pDVar8,_First,_Size);
+            *_First = DVar2;
           }
           else {
             while( true ) {
               DVar3 = pDVar6[-1];
-              bVar11 = (*param_4.iterationCounts)[(int)DVar3] <=
-                       (*param_4.iterationCounts)[(int)DVar2];
-              if ((*param_4.iterationCounts)[(int)DVar2] == (*param_4.iterationCounts)[(int)DVar3])
-              {
+              bVar11 = (*_Pred.iterationCounts)[(int)DVar3] <= (*_Pred.iterationCounts)[(int)DVar2];
+              if ((*_Pred.iterationCounts)[(int)DVar2] == (*_Pred.iterationCounts)[(int)DVar3]) {
                 bVar11 = (int)DVar2 < (int)DVar3;
               }
               if (!bVar11) break;
@@ -10627,87 +10631,85 @@ LAB_1417d0e66:
           }
           pDVar9 = pDVar9 + 1;
           _Size = _Size + 4;
-        } while (pDVar9 != param_2);
+        } while (pDVar9 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        uVar7 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar4 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar7 = (longlong)_Last - (longlong)_First >> 2;
+        lVar4 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar4) {
           lVar10 = (longlong)(uVar7 - 1) >> 1;
           do {
-            DVar2 = param_1[lVar4 + -1];
+            DVar2 = _First[lVar4 + -1];
             lVar4 = lVar4 + -1;
             lVar1 = lVar4;
             while (lVar1 < lVar10) {
-              bVar11 = (*param_4.iterationCounts)[(int)param_1[lVar1 * 2 + 1]] <=
-                       (*param_4.iterationCounts)[(int)param_1[lVar1 * 2 + 2]];
-              if ((*param_4.iterationCounts)[(int)param_1[lVar1 * 2 + 2]] ==
-                  (*param_4.iterationCounts)[(int)param_1[lVar1 * 2 + 1]]) {
-                bVar11 = (int)param_1[lVar1 * 2 + 2] < (int)param_1[lVar1 * 2 + 1];
+              bVar11 = (*_Pred.iterationCounts)[(int)_First[lVar1 * 2 + 1]] <=
+                       (*_Pred.iterationCounts)[(int)_First[lVar1 * 2 + 2]];
+              if ((*_Pred.iterationCounts)[(int)_First[lVar1 * 2 + 2]] ==
+                  (*_Pred.iterationCounts)[(int)_First[lVar1 * 2 + 1]]) {
+                bVar11 = (int)_First[lVar1 * 2 + 2] < (int)_First[lVar1 * 2 + 1];
               }
               lVar5 = ((ulonglong)bVar11 ^ 1) + 1 + lVar1 * 2;
-              param_1[lVar1] = param_1[lVar5];
+              _First[lVar1] = _First[lVar5];
               lVar1 = lVar5;
             }
             if ((lVar1 == lVar10) && ((uVar7 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar7 - 1];
+              _First[lVar1] = _First[uVar7 - 1];
               lVar1 = uVar7 - 1;
             }
             while (lVar4 < lVar1) {
               lVar5 = lVar1 + -1 >> 1;
-              DVar3 = param_1[lVar5];
-              bVar11 = (*param_4.iterationCounts)[(int)DVar2] <=
-                       (*param_4.iterationCounts)[(int)DVar3];
-              if ((*param_4.iterationCounts)[(int)DVar3] == (*param_4.iterationCounts)[(int)DVar2])
-              {
+              DVar3 = _First[lVar5];
+              bVar11 = (*_Pred.iterationCounts)[(int)DVar2] <= (*_Pred.iterationCounts)[(int)DVar3];
+              if ((*_Pred.iterationCounts)[(int)DVar3] == (*_Pred.iterationCounts)[(int)DVar2]) {
                 bVar11 = (int)DVar3 < (int)DVar2;
               }
               if (!bVar11) break;
-              param_1[lVar1] = DVar3;
+              _First[lVar1] = DVar3;
               lVar1 = lVar5;
             }
-            param_1[lVar1] = DVar2;
+            _First[lVar1] = DVar2;
           } while (0 < lVar4);
         }
         if ((longlong)uVar7 < 2) {
           return;
         }
-        pDVar8 = param_2 + -1;
+        pDVar8 = _Last + -1;
         do {
           if (1 < (longlong)uVar7) {
             local_res8[0] = *pDVar8;
-            *pDVar8 = *param_1;
+            *pDVar8 = *_First;
             _Pop_heap_hole_by_index<enum_StreamUpdateScheduler::DynamicSubtask_*,enum_StreamUpdateScheduler::DynamicSubtask,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-                      (param_1,0,(longlong)pDVar8 - (longlong)param_1 >> 2,local_res8,param_4);
+                      (_First,0,(longlong)pDVar8 - (longlong)_First >> 2,local_res8,_Pred);
           }
           pDVar8 = pDVar8 + -1;
-          uVar7 = (4 - (longlong)param_1) + (longlong)pDVar8 >> 2;
+          uVar7 = (4 - (longlong)_First) + (longlong)pDVar8 >> 2;
         } while (1 < (longlong)uVar7);
         return;
       }
       goto LAB_1417d0e66;
     }
     _Partition_by_median_guess_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     pDVar9 = local_38.second;
     pDVar8 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-                (param_1,local_38.first,param_3,param_4);
-      param_1 = pDVar9;
-      pDVar8 = param_2;
+                (_First,local_38.first,_Ideal,_Pred);
+      _First = pDVar9;
+      pDVar8 = _Last;
     }
     else {
       _Sort_unchecked<enum_StreamUpdateScheduler::DynamicSubtask_*,<lambda_00bc3dbfeda74bd24a3d52abe74c862c>_>
-                (local_38.second,param_2,param_3,param_4);
+                (local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)pDVar8 - (longlong)param_1;
-    param_2 = pDVar8;
+    lVar4 = (longlong)pDVar8 - (longlong)_First;
+    _Last = pDVar8;
   } while( true );
 }
 

@@ -7,7 +7,7 @@
 
 hknpCollisionCache * __cdecl
 `anonymous_namespace'::unregisteredCacheCreator
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriter)
 
 {
   code *pcVar1;
@@ -37,7 +37,7 @@ hknpCollisionCache * __cdecl
 
 hknpCollisionCache * __cdecl
 `anonymous_namespace'::nullCacheCreator
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriter)
 
 {
   return (hknpCollisionCache *)0x0;
@@ -48,12 +48,12 @@ hknpCollisionCache * __cdecl
 
 hknpCollisionCache * __cdecl
 constructFlipped<&hknpConvexCompositeCollisionCache::construct>
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   hknpCollisionCache *phVar1;
   
-  phVar1 = hknpConvexCompositeCollisionCache::construct(param_1,param_2);
+  phVar1 = hknpConvexCompositeCollisionCache::construct(input,cacheWriterInOut);
   (phVar1->m_scratch).m_storage = (phVar1->m_scratch).m_storage | 4;
   return phVar1;
 }
@@ -63,12 +63,12 @@ constructFlipped<&hknpConvexCompositeCollisionCache::construct>
 
 hknpCollisionCache * __cdecl
 constructFlipped<&hknpSignedDistanceFieldCollisionCache::construct>
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   hknpCollisionCache *phVar1;
   
-  phVar1 = hknpSignedDistanceFieldCollisionCache::construct(param_1,param_2);
+  phVar1 = hknpSignedDistanceFieldCollisionCache::construct(input,cacheWriterInOut);
   (phVar1->m_scratch).m_storage = (phVar1->m_scratch).m_storage | 4;
   return phVar1;
 }
@@ -148,9 +148,9 @@ hknpCollisionDispatcher::hknpCollisionDispatcher(hknpCollisionDispatcher *this)
 
 void __thiscall
 hknpCollisionDispatcher::dispatchBodyPairs
-          (hknpCollisionDispatcher *this,hknpWorldEx *param_1,Range *param_2,
-          hknpCollisionCacheWriter *param_3,
-          hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *param_4)
+          (hknpCollisionDispatcher *this,hknpWorldEx *world,Range *newPairsRange,
+          hknpCollisionCacheWriter *cacheWriter,
+          hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *cacheRangesOut)
 
 {
   longlong lVar1;
@@ -159,175 +159,176 @@ hknpCollisionDispatcher::dispatchBodyPairs
   longlong lVar4;
   hknpShape *phVar5;
   Block *pBVar6;
-  hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *phVar7;
-  byte bVar8;
-  hkMemoryAllocator *phVar9;
-  ulonglong uVar10;
-  uchar *puVar11;
-  byte bVar12;
-  hknpCollisionFlags hVar13;
-  longlong lVar14;
-  hknpBody *phVar15;
-  int iVar16;
-  hknpBody *phVar17;
-  hknpBody *phVar18;
-  byte bVar19;
-  Range *pRVar20;
+  hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *array;
+  byte bVar7;
+  hkMemoryAllocator *mem;
+  ulonglong uVar8;
+  uchar *puVar9;
+  byte bVar10;
+  hknpCollisionFlags hVar11;
+  longlong lVar12;
+  hknpBody *bodyA;
+  int iVar13;
+  hknpBody *phVar14;
+  hknpBody *bodyB;
+  byte bVar15;
+  Range *pRVar16;
   byte local_res10 [8];
   byte local_res18 [16];
   Reader local_a0;
   hknpCreateCollisionCacheInput local_88;
   
-  phVar7 = param_4;
-  iVar16 = param_2->m_numElements;
-  if (iVar16 != 0) {
-    local_a0.m_currentBlock = param_2->m_startBlock;
-    local_a0.m_numElementsToReadInThisBlock = (int)param_2->m_startBlockNumElements;
+  array = cacheRangesOut;
+  iVar13 = newPairsRange->m_numElements;
+  if (iVar13 != 0) {
+    local_a0.m_currentBlock = newPairsRange->m_startBlock;
+    local_a0.m_numElementsToReadInThisBlock = (int)newPairsRange->m_startBlockNumElements;
     local_a0.m_currentByteLocation =
-         (char *)((local_a0.m_currentBlock)->m_data + param_2->m_startByteOffset);
-    local_a0.m_numElementsToReadInOtherBlocks = iVar16 - local_a0.m_numElementsToReadInThisBlock;
-    if (param_2->m_startBlockNumElements != 0) goto LAB_142f7072d;
+         (char *)((local_a0.m_currentBlock)->m_data + newPairsRange->m_startByteOffset);
+    local_a0.m_numElementsToReadInOtherBlocks = iVar13 - local_a0.m_numElementsToReadInThisBlock;
+    if (newPairsRange->m_startBlockNumElements != 0) goto LAB_142f7072d;
   }
   local_a0.m_currentByteLocation = (char *)0x0;
 LAB_142f7072d:
-  if (param_4 != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
-    iVar16 = *(int *)&param_4->field_0x8 + iVar16;
-    phVar9 = hkMemHeapAllocator();
-    if ((int)(*(uint *)&phVar7->field_0xc & 0x3fffffff) < iVar16) {
-      hkArrayUtil::_reserve(phVar9,phVar7,iVar16,0x10);
+  if (cacheRangesOut != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
+    iVar13 = *(int *)&cacheRangesOut->field_0x8 + iVar13;
+    mem = hkMemHeapAllocator();
+    if ((int)(*(uint *)&array->field_0xc & 0x3fffffff) < iVar13) {
+      hkArrayUtil::_reserve(mem,array,iVar13,0x10);
     }
   }
-  local_88.m_materialLibrary = *(hknpMaterialLibrary **)&param_1->field_0xae0;
-  local_88.m_qualityLibrary = *(hknpBodyQualityLibrary **)&param_1->field_0xaf0;
+  local_88.m_materialLibrary = *(hknpMaterialLibrary **)&world->field_0xae0;
+  local_88.m_qualityLibrary = *(hknpBodyQualityLibrary **)&world->field_0xaf0;
   lVar4 = *(longlong *)&((local_88.m_materialLibrary)->m_materials).m_objects;
-  local_88.m_collisionDispatcher = *(hknpCollisionDispatcher **)&param_1->field_0x618;
-  local_88.m_solverInfo = (hknpSolverInfo *)&param_1->field_0x750;
+  local_88.m_collisionDispatcher = *(hknpCollisionDispatcher **)&world->field_0x618;
+  local_88.m_solverInfo = (hknpSolverInfo *)&world->field_0x750;
   local_88.m_allowBodySwap.m_bool = '\x01';
-  puVar11 = (uchar *)local_a0.m_currentByteLocation;
-  while (puVar11 != (uchar *)0x0) {
-    phVar18 = (hknpBody *)
-              ((ulonglong)(*(uint *)(puVar11 + 4) & 0xffffff) * 0xb0 +
-              *(longlong *)&param_1->field_0x38);
-    phVar17 = (hknpBody *)
-              ((ulonglong)(*(uint *)puVar11 & 0xffffff) * 0xb0 + *(longlong *)&param_1->field_0x38);
-    if ((*(char *)((ulonglong)(ushort)phVar18->m_materialId * 0x70 + 0x30 + lVar4) == '\x01') ||
-       (*(char *)((ulonglong)(ushort)phVar17->m_materialId * 0x70 + 0x30 + lVar4) == '\x01')) {
-      hVar13 = phVar18->m_flags;
-      if ((((uint)hVar13 | (uint)phVar17->m_flags) & 0x10) != 0) {
-        pRVar20 = (Range *)0x0;
-        if (phVar7 != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
-          iVar16 = *(int *)&phVar7->field_0x8;
-          *(int *)&phVar7->field_0x8 = iVar16 + 1;
-          lVar14 = *(longlong *)phVar7;
-          lVar1 = lVar14 + (longlong)iVar16 * 0x10;
+  puVar9 = (uchar *)local_a0.m_currentByteLocation;
+  while (puVar9 != (uchar *)0x0) {
+    bodyB = (hknpBody *)
+            ((ulonglong)(*(uint *)(puVar9 + 4) & 0xffffff) * 0xb0 + *(longlong *)&world->field_0x38)
+    ;
+    phVar14 = (hknpBody *)
+              ((ulonglong)(*(uint *)puVar9 & 0xffffff) * 0xb0 + *(longlong *)&world->field_0x38);
+    if ((*(char *)((ulonglong)(ushort)bodyB->m_materialId * 0x70 + 0x30 + lVar4) == '\x01') ||
+       (*(char *)((ulonglong)(ushort)phVar14->m_materialId * 0x70 + 0x30 + lVar4) == '\x01')) {
+      hVar11 = bodyB->m_flags;
+      if ((((uint)hVar11 | (uint)phVar14->m_flags) & 0x10) != 0) {
+        pRVar16 = (Range *)0x0;
+        if (array != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
+          iVar13 = *(int *)&array->field_0x8;
+          *(int *)&array->field_0x8 = iVar13 + 1;
+          lVar12 = *(longlong *)array;
+          lVar1 = lVar12 + (longlong)iVar13 * 0x10;
           if (lVar1 != 0) {
             *(undefined4 *)(lVar1 + 0xc) = 0;
-            lVar14 = *(longlong *)phVar7;
+            lVar12 = *(longlong *)array;
           }
-          uVar2 = *(ushort *)&param_3->field_0x18;
-          pRVar20 = (Range *)(lVar14 + (longlong)iVar16 * 0x10);
-          uVar3 = *(ushort *)&param_3->field_0x1c;
-          pBVar6 = *(Block **)&param_3->field_0x10;
-          pRVar20->m_numElements =
-               -(*(int *)(*(longlong *)param_3 + 8) + *(int *)&param_3->field_0x1c);
-          pRVar20->m_startBlock = pBVar6;
-          pRVar20->m_startByteOffset = uVar2;
-          pRVar20->m_startBlockNumElements = uVar3;
-          hVar13 = phVar18->m_flags;
+          uVar2 = *(ushort *)&cacheWriter->field_0x18;
+          pRVar16 = (Range *)(lVar12 + (longlong)iVar13 * 0x10);
+          uVar3 = *(ushort *)&cacheWriter->field_0x1c;
+          pBVar6 = *(Block **)&cacheWriter->field_0x10;
+          pRVar16->m_numElements =
+               -(*(int *)(*(longlong *)cacheWriter + 8) + *(int *)&cacheWriter->field_0x1c);
+          pRVar16->m_startBlock = pBVar6;
+          pRVar16->m_startByteOffset = uVar2;
+          pRVar16->m_startBlockNumElements = uVar3;
+          hVar11 = bodyB->m_flags;
         }
-        if ((((uint)hVar13 & 1) == 0) &&
-           (((*(byte *)&phVar17->m_flags & 2) == 0 ||
-            ((*(uint *)(puVar11 + 4) & 0xffffff) <= (*(uint *)puVar11 & 0xffffff))))) {
-          (**(code **)(**(longlong **)&param_1->field_0x730 + 0x18))
-                    (*(longlong **)&param_1->field_0x730,local_res10,phVar18,phVar17);
-          bVar19 = phVar18->m_lodTypeToVariant[local_res10[0] >> 4].m_data &
-                   phVar17->m_lodTypeToVariant[local_res10[0] & 7].m_data;
-          phVar15 = phVar18;
-          phVar18 = phVar17;
-          bVar8 = local_res10[0];
+        if ((((uint)hVar11 & 1) == 0) &&
+           (((*(byte *)&phVar14->m_flags & 2) == 0 ||
+            ((*(uint *)(puVar9 + 4) & 0xffffff) <= (*(uint *)puVar9 & 0xffffff))))) {
+          (**(code **)(**(longlong **)&world->field_0x730 + 0x18))
+                    (*(longlong **)&world->field_0x730,local_res10,bodyB,phVar14);
+          bVar15 = bodyB->m_lodTypeToVariant[local_res10[0] >> 4].m_data &
+                   phVar14->m_lodTypeToVariant[local_res10[0] & 7].m_data;
+          bodyA = bodyB;
+          bodyB = phVar14;
+          bVar7 = local_res10[0];
         }
         else {
-          (**(code **)(**(longlong **)&param_1->field_0x730 + 0x18))
-                    (*(longlong **)&param_1->field_0x730,local_res18,phVar18,phVar17);
-          bVar19 = phVar18->m_lodTypeToVariant[local_res18[0] >> 4].m_data &
-                   phVar17->m_lodTypeToVariant[local_res18[0] & 7].m_data;
-          phVar15 = phVar17;
-          bVar8 = local_res18[0];
+          (**(code **)(**(longlong **)&world->field_0x730 + 0x18))
+                    (*(longlong **)&world->field_0x730,local_res18,bodyB,phVar14);
+          bVar15 = bodyB->m_lodTypeToVariant[local_res18[0] >> 4].m_data &
+                   phVar14->m_lodTypeToVariant[local_res18[0] & 7].m_data;
+          bodyA = phVar14;
+          bVar7 = local_res18[0];
         }
         hknpBroadphaseTriggerCollisionCache::construct
-                  ((hknpWorld *)param_1,phVar15,phVar18,
-                   (hknpLodCollisionInfo)(bVar19 & 0x80 | bVar8),param_3);
-        if (pRVar20 != (Range *)0x0) {
-          hkBlockStream::Range::setEndPoint(pRVar20,(Writer *)param_3);
+                  ((hknpWorld *)world,bodyA,bodyB,(hknpLodCollisionInfo)(bVar15 & 0x80 | bVar7),
+                   cacheWriter);
+        if (pRVar16 != (Range *)0x0) {
+          hkBlockStream::Range::setEndPoint(pRVar16,(Writer *)cacheWriter);
         }
       }
     }
-    else if (((((uint)phVar18->m_flags & 5) == 0) || (((uint)phVar17->m_flags & 5) == 0)) ||
+    else if (((((uint)bodyB->m_flags & 5) == 0) || (((uint)phVar14->m_flags & 5) == 0)) ||
             (((uint)this->m_keyframeCacheCreationMask &
-             ((uint)phVar17->m_flags | (uint)phVar18->m_flags)) != 0)) {
-      (**(code **)(**(longlong **)&param_1->field_0x730 + 0x18))
-                (*(longlong **)&param_1->field_0x730,&param_4,phVar18,phVar17);
-      pRVar20 = (Range *)0x0;
-      bVar8 = phVar17->m_lodTypeToVariant[(byte)param_4 & 7].m_data;
-      bVar19 = phVar18->m_lodTypeToVariant[(byte)param_4 >> 4].m_data;
-      bVar12 = bVar19 & bVar8 & 0x80;
-      local_88.m_lodInfo.m_data = bVar12 | (byte)param_4;
-      phVar5 = phVar18->m_lodVariantTable[bVar19 & 7];
-      local_88.m_shapeB = phVar17->m_lodVariantTable[bVar8 & 7];
-      if (phVar7 != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
-        iVar16 = *(int *)&phVar7->field_0x8;
-        *(int *)&phVar7->field_0x8 = iVar16 + 1;
-        lVar14 = *(longlong *)phVar7;
-        lVar1 = lVar14 + (longlong)iVar16 * 0x10;
+             ((uint)phVar14->m_flags | (uint)bodyB->m_flags)) != 0)) {
+      (**(code **)(**(longlong **)&world->field_0x730 + 0x18))
+                (*(longlong **)&world->field_0x730,&cacheRangesOut,bodyB,phVar14);
+      pRVar16 = (Range *)0x0;
+      bVar7 = phVar14->m_lodTypeToVariant[(byte)cacheRangesOut & 7].m_data;
+      bVar15 = bodyB->m_lodTypeToVariant[(byte)cacheRangesOut >> 4].m_data;
+      bVar10 = bVar15 & bVar7 & 0x80;
+      local_88.m_lodInfo.m_data = bVar10 | (byte)cacheRangesOut;
+      phVar5 = bodyB->m_lodVariantTable[bVar15 & 7];
+      local_88.m_shapeB = phVar14->m_lodVariantTable[bVar7 & 7];
+      if (array != (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0) {
+        iVar13 = *(int *)&array->field_0x8;
+        *(int *)&array->field_0x8 = iVar13 + 1;
+        lVar12 = *(longlong *)array;
+        lVar1 = lVar12 + (longlong)iVar13 * 0x10;
         if (lVar1 != 0) {
           *(undefined4 *)(lVar1 + 0xc) = 0;
-          lVar14 = *(longlong *)phVar7;
+          lVar12 = *(longlong *)array;
         }
-        uVar2 = *(ushort *)&param_3->field_0x18;
-        pRVar20 = (Range *)(lVar14 + (longlong)iVar16 * 0x10);
-        uVar3 = *(ushort *)&param_3->field_0x1c;
-        pBVar6 = *(Block **)&param_3->field_0x10;
-        pRVar20->m_numElements =
-             -(*(int *)(*(longlong *)param_3 + 8) + *(int *)&param_3->field_0x1c);
-        pRVar20->m_startBlock = pBVar6;
-        pRVar20->m_startByteOffset = uVar2;
-        pRVar20->m_startBlockNumElements = uVar3;
+        uVar2 = *(ushort *)&cacheWriter->field_0x18;
+        pRVar16 = (Range *)(lVar12 + (longlong)iVar13 * 0x10);
+        uVar3 = *(ushort *)&cacheWriter->field_0x1c;
+        pBVar6 = *(Block **)&cacheWriter->field_0x10;
+        pRVar16->m_numElements =
+             -(*(int *)(*(longlong *)cacheWriter + 8) + *(int *)&cacheWriter->field_0x1c);
+        pRVar16->m_startBlock = pBVar6;
+        pRVar16->m_startByteOffset = uVar2;
+        pRVar16->m_startBlockNumElements = uVar3;
       }
-      bVar8 = (phVar5->m_dispatchType).m_storage;
-      local_88.m_typeA = (Enum)bVar8;
-      uVar10 = (ulonglong)local_88.m_typeA;
-      bVar19 = ((local_88.m_shapeB)->m_dispatchType).m_storage;
-      local_88.m_typeB = (Enum)bVar19;
-      local_88.m_bodyA = phVar18;
-      local_88.m_bodyB = phVar17;
+      bVar7 = (phVar5->m_dispatchType).m_storage;
+      local_88.m_typeA = (Enum)bVar7;
+      uVar8 = (ulonglong)local_88.m_typeA;
+      bVar15 = ((local_88.m_shapeB)->m_dispatchType).m_storage;
+      local_88.m_typeB = (Enum)bVar15;
+      local_88.m_bodyA = bodyB;
+      local_88.m_bodyB = phVar14;
       local_88.m_shapeA = phVar5;
       if ((local_88.m_allowBodySwap.m_bool != '\0') &&
-         (((*(byte *)&phVar18->m_flags & 1) != 0 ||
-          (((*(byte *)&phVar17->m_flags & 2) != 0 && (phVar17 < phVar18)))))) {
+         (((*(byte *)&bodyB->m_flags & 1) != 0 ||
+          (((*(byte *)&phVar14->m_flags & 2) != 0 && (phVar14 < bodyB)))))) {
         local_88.m_lodInfo.m_data =
-             ((byte)param_4 & 7) << 4 | ((byte)param_4 & 0x70) >> 4 | bVar12 | (byte)param_4 & 0x80;
-        local_88.m_typeA = (Enum)bVar19;
-        local_88.m_typeB = (Enum)bVar8;
-        uVar10 = (ulonglong)bVar19;
-        local_88.m_bodyA = phVar17;
-        local_88.m_bodyB = phVar18;
+             ((byte)cacheRangesOut & 7) << 4 | ((byte)cacheRangesOut & 0x70) >> 4 |
+             bVar10 | (byte)cacheRangesOut & 0x80;
+        local_88.m_typeA = (Enum)bVar15;
+        local_88.m_typeB = (Enum)bVar7;
+        uVar8 = (ulonglong)bVar15;
+        local_88.m_bodyA = phVar14;
+        local_88.m_bodyB = bodyB;
         local_88.m_shapeA = local_88.m_shapeB;
         local_88.m_shapeB = phVar5;
       }
-      (*this->m_dispatchTable[uVar10][local_88.m_typeB])(&local_88,param_3);
-      if ((pRVar20 != (Range *)0x0) &&
-         (hkBlockStream::Range::setEndPoint(pRVar20,(Writer *)param_3), pRVar20->m_numElements == 0)
-         ) {
-        *(int *)&phVar7->field_0x8 = *(int *)&phVar7->field_0x8 + -1;
+      (*this->m_dispatchTable[uVar8][local_88.m_typeB])(&local_88,cacheWriter);
+      if ((pRVar16 != (Range *)0x0) &&
+         (hkBlockStream::Range::setEndPoint(pRVar16,(Writer *)cacheWriter),
+         pRVar16->m_numElements == 0)) {
+        *(int *)&array->field_0x8 = *(int *)&array->field_0x8 + -1;
       }
     }
     local_a0.m_numElementsToReadInThisBlock = local_a0.m_numElementsToReadInThisBlock - 1;
     if (local_a0.m_numElementsToReadInThisBlock < 1) {
-      puVar11 = hkBlockStream::Reader::advanceToNewBlock(&local_a0);
+      puVar9 = hkBlockStream::Reader::advanceToNewBlock(&local_a0);
     }
     else {
-      puVar11 = (uchar *)(local_a0.m_currentByteLocation + 8);
-      local_a0.m_currentByteLocation = (char *)puVar11;
+      puVar9 = (uchar *)(local_a0.m_currentByteLocation + 8);
+      local_a0.m_currentByteLocation = (char *)puVar9;
     }
   }
   return;

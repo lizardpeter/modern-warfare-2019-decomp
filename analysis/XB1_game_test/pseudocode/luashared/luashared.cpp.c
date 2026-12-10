@@ -2,12 +2,12 @@
 
 // 142421B20  lua_tointeger32  (luashared/luashared.cpp:22)
 
-int __cdecl lua_tointeger32(lua_State *param_1,int param_2)
+int __cdecl lua_tointeger32(lua_State *luaVM,int index)
 
 {
   long64 lVar1;
   
-  lVar1 = lua_tointeger(param_1,param_2);
+  lVar1 = lua_tointeger(luaVM,index);
   if (0xffffffff < lVar1 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -19,25 +19,25 @@ int __cdecl lua_tointeger32(lua_State *param_1,int param_2)
 
 // 142421BC0  lua_tonumber32  (luashared/luashared.cpp:28)
 
-float __cdecl lua_tonumber32(lua_State *param_1,int param_2)
+float __cdecl lua_tonumber32(lua_State *luaVM,int index)
 
 {
   short sVar1;
   double dVar2;
   double local_res18 [2];
   
-  dVar2 = lua_tonumber(param_1,param_2);
+  dVar2 = lua_tonumber(luaVM,index);
   local_res18[0] = dVar2;
   sVar1 = _dtest(local_res18);
   if (0 < sVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"value is infinite");
+    luaL_error(luaVM,"value is infinite");
   }
   if ((-3.4028234663852886e+38 <= dVar2) && (dVar2 <= 3.4028234663852886e+38)) {
     return (float)dVar2;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"value is out of range for 32-bit floating point type");
+  luaL_error(luaVM,"value is out of range for 32-bit floating point type");
 }
 
 
@@ -58,103 +58,103 @@ void __cdecl LuaShared_Init(void)
 
 // 142421880  LuaShared_SetTableBool  (luashared/luashared.cpp:51)
 
-void __cdecl LuaShared_SetTableBool(char *param_1,bool param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableBool(char *key,bool value,lua_State *luaVM)
 
 {
-  lua_pushboolean(param_3,(uint)param_2);
-  lua_setfield(param_3,-2,param_1);
+  lua_pushboolean(luaVM,(uint)value);
+  lua_setfield(luaVM,-2,key);
   return;
 }
 
 
 // 1424218D0  LuaShared_SetTableBool  (luashared/luashared.cpp:58)
 
-void __cdecl LuaShared_SetTableBool(long64 param_1,bool param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableBool(long64 key,bool value,lua_State *luaVM)
 
 {
-  lua_pushinteger(param_3,param_1);
-  lua_pushboolean(param_3,(uint)param_2);
-  lua_settable(param_3,-3);
+  lua_pushinteger(luaVM,key);
+  lua_pushboolean(luaVM,(uint)value);
+  lua_settable(luaVM,-3);
   return;
 }
 
 
 // 142421920  LuaShared_SetTableInt  (luashared/luashared.cpp:66)
 
-void __cdecl LuaShared_SetTableInt(char *param_1,long64 param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableInt(char *key,long64 value,lua_State *luaVM)
 
 {
-  lua_pushinteger(param_3,param_2);
-  lua_setfield(param_3,-2,param_1);
+  lua_pushinteger(luaVM,value);
+  lua_setfield(luaVM,-2,key);
   return;
 }
 
 
 // 142421960  LuaShared_SetTableInt  (luashared/luashared.cpp:73)
 
-void __cdecl LuaShared_SetTableInt(long64 param_1,long64 param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableInt(long64 key,long64 value,lua_State *luaVM)
 
 {
-  lua_pushinteger(param_3,param_1);
-  lua_pushinteger(param_3,param_2);
-  lua_settable(param_3,-3);
+  lua_pushinteger(luaVM,key);
+  lua_pushinteger(luaVM,value);
+  lua_settable(luaVM,-3);
   return;
 }
 
 
 // 1424219F0  LuaShared_SetTableNumber  (luashared/luashared.cpp:81)
 
-void __cdecl LuaShared_SetTableNumber(char *param_1,double param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableNumber(char *key,double value,lua_State *luaVM)
 
 {
-  lua_pushnumber(param_3,param_2);
-  lua_setfield(param_3,-2,param_1);
+  lua_pushnumber(luaVM,value);
+  lua_setfield(luaVM,-2,key);
   return;
 }
 
 
 // 142421A30  LuaShared_SetTableNumber  (luashared/luashared.cpp:88)
 
-void __cdecl LuaShared_SetTableNumber(long64 param_1,double param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableNumber(long64 key,double value,lua_State *luaVM)
 
 {
-  lua_pushinteger(param_3,param_1);
-  lua_pushnumber(param_3,param_2);
-  lua_settable(param_3,-3);
+  lua_pushinteger(luaVM,key);
+  lua_pushnumber(luaVM,value);
+  lua_settable(luaVM,-3);
   return;
 }
 
 
 // 142421A90  LuaShared_SetTableString  (luashared/luashared.cpp:96)
 
-void __cdecl LuaShared_SetTableString(char *param_1,char *param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableString(char *key,char *value,lua_State *luaVM)
 
 {
-  lua_pushstring(param_3,param_2);
-  lua_setfield(param_3,-2,param_1);
+  lua_pushstring(luaVM,value);
+  lua_setfield(luaVM,-2,key);
   return;
 }
 
 
 // 142421AD0  LuaShared_SetTableString  (luashared/luashared.cpp:103)
 
-void __cdecl LuaShared_SetTableString(long64 param_1,char *param_2,lua_State *param_3)
+void __cdecl LuaShared_SetTableString(long64 key,char *value,lua_State *luaVM)
 
 {
-  lua_pushinteger(param_3,param_1);
-  lua_pushstring(param_3,param_2);
-  lua_settable(param_3,-3);
+  lua_pushinteger(luaVM,key);
+  lua_pushstring(luaVM,value);
+  lua_settable(luaVM,-3);
   return;
 }
 
 
 // 1424219B0  LuaShared_SetTableNil  (luashared/luashared.cpp:111)
 
-void __cdecl LuaShared_SetTableNil(char *param_1,lua_State *param_2)
+void __cdecl LuaShared_SetTableNil(char *key,lua_State *luaVM)
 
 {
-  lua_pushnil(param_2);
-  lua_setfield(param_2,-2,param_1);
+  lua_pushnil(luaVM);
+  lua_setfield(luaVM,-2,key);
   return;
 }
 
@@ -162,18 +162,18 @@ void __cdecl LuaShared_SetTableNil(char *param_1,lua_State *param_2)
 // 1424215B0  LuaShared_GetComPrintChannelForVM  (luashared/luashared.cpp:118)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LuaShared_GetComPrintChannelForVM(lua_State *param_1)
+int __cdecl LuaShared_GetComPrintChannelForVM(lua_State *luaVM)
 
 {
   int iVar1;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
   iVar1 = 0x19;
-  if (param_1 == LUI_luaVM) {
+  if (luaVM == LUI_luaVM) {
     iVar1 = 0xd;
   }
   return iVar1;
@@ -182,50 +182,50 @@ int __cdecl LuaShared_GetComPrintChannelForVM(lua_State *param_1)
 
 // 142421700  LuaShared_PCall  (luashared/luashared.cpp:132)
 
-int __cdecl LuaShared_PCall(lua_State *param_1,int param_2,int param_3)
+int __cdecl LuaShared_PCall(lua_State *luaVM,int nargs,int nresults)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  int iVar4;
+  uint idx;
+  int idx_00;
   
   bVar1 = false;
-  iVar4 = 0;
-  lua_getfield(param_1,-0x2712,"mobdebug");
-  iVar2 = lua_type(param_1,-1);
+  idx_00 = 0;
+  lua_getfield(luaVM,-0x2712,"mobdebug");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    iVar2 = LuaShared_GetComPrintChannelForVM(param_1);
+    iVar2 = LuaShared_GetComPrintChannelForVM(luaVM);
     Com_Printf(iVar2,
                "%s: Could not find %s. (Probably hasn\'t been loaded yet, most likely can ignore.)\n"
               );
     iVar2 = -2;
   }
   else {
-    lua_getfield(param_1,-1,"onError");
-    iVar2 = lua_type(param_1,-1);
+    lua_getfield(luaVM,-1,"onError");
+    iVar2 = lua_type(luaVM,-1);
     if (iVar2 != 0) {
-      lua_remove(param_1,-2);
-      iVar4 = -2 - param_2;
-      lua_insert(param_1,iVar4);
+      lua_remove(luaVM,-2);
+      idx_00 = -2 - nargs;
+      lua_insert(luaVM,idx_00);
       bVar1 = true;
       goto LAB_1424217e1;
     }
-    iVar2 = LuaShared_GetComPrintChannelForVM(param_1);
+    iVar2 = LuaShared_GetComPrintChannelForVM(luaVM);
     Com_Printf(iVar2,"%s: Could not find %s in %s.\n");
     iVar2 = -3;
   }
-  lua_settop(param_1,iVar2);
+  lua_settop(luaVM,iVar2);
 LAB_1424217e1:
-  iVar2 = lua_pcall(param_1,param_2,param_3,iVar4);
+  iVar2 = lua_pcall(luaVM,nargs,nresults,idx_00);
   if (bVar1) {
     if (iVar2 == 0) {
-      uVar3 = ~param_3;
+      idx = ~nresults;
     }
     else {
-      uVar3 = 0xfffffffe;
+      idx = 0xfffffffe;
     }
-    lua_remove(param_1,uVar3);
+    lua_remove(luaVM,idx);
   }
   return iVar2;
 }
@@ -234,73 +234,73 @@ LAB_1424217e1:
 // 1424213C0  LuaShared_CopyTableToVM  (luashared/luashared.cpp:206)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-void __cdecl LuaShared_CopyTableToVM(lua_State *param_1,lua_State *param_2,int param_3)
+void __cdecl LuaShared_CopyTableToVM(lua_State *sourceVM,lua_State *destVM,int stackIndexForTable)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  double dVar4;
+  char *k;
+  char *str;
+  double n;
   
-  lua_pushnil(param_1);
-  iVar1 = lua_next(param_1,param_3);
+  lua_pushnil(sourceVM);
+  iVar1 = lua_next(sourceVM,stackIndexForTable);
   do {
     if (iVar1 == 0) {
       return;
     }
-    iVar1 = lua_type(param_1,-1);
-    pcVar2 = lua_tolstring(param_1,-2,(ulong64 *)0x0);
+    iVar1 = lua_type(sourceVM,-1);
+    k = lua_tolstring(sourceVM,-2,(ulong64 *)0x0);
     if (iVar1 == 1) {
-      iVar1 = lua_toboolean(param_1,-1);
-      lua_pushboolean(param_2,(uint)(iVar1 != 0));
+      iVar1 = lua_toboolean(sourceVM,-1);
+      lua_pushboolean(destVM,(uint)(iVar1 != 0));
 LAB_1424214f5:
-      lua_setfield(param_2,-2,pcVar2);
+      lua_setfield(destVM,-2,k);
     }
     else {
       if (iVar1 == 3) {
-        dVar4 = lua_tonumber(param_1,-1);
-        lua_pushnumber(param_2,dVar4);
+        n = lua_tonumber(sourceVM,-1);
+        lua_pushnumber(destVM,n);
         goto LAB_1424214f5;
       }
       if (iVar1 == 4) {
-        pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-        lua_pushstring(param_2,pcVar3);
+        str = lua_tolstring(sourceVM,-1,(ulong64 *)0x0);
+        lua_pushstring(destVM,str);
         goto LAB_1424214f5;
       }
-      lua_typename(param_1,iVar1);
-      if (param_1 == (lua_State *)0x0) {
+      lua_typename(sourceVM,iVar1);
+      if (sourceVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared.cpp",0x77,
                            ASSERT_TYPE_ASSERT,"(luaVM)","%s");
       }
       iVar1 = 0x19;
-      if (param_1 == LUI_luaVM) {
+      if (sourceVM == LUI_luaVM) {
         iVar1 = 0xd;
       }
       Com_PrintError(iVar1,"SendEventToLUI - Unsupported type %s used for key %s");
     }
-    lua_settop(param_1,-2);
-    iVar1 = lua_next(param_1,param_3);
+    lua_settop(sourceVM,-2);
+    iVar1 = lua_next(sourceVM,stackIndexForTable);
   } while( true );
 }
 
 
 // 142421680  LuaShared_LuaAssert  (luashared/luashared.cpp:235)
 
-int __cdecl LuaShared_LuaAssert(lua_State *param_1)
+int __cdecl LuaShared_LuaAssert(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *fmt;
   
-  luaL_checkany(param_1,1);
-  iVar1 = lua_toboolean(param_1,1);
-  pcVar2 = luaL_optlstring(param_1,2,"Assertion failed",(ulong64 *)0x0);
+  luaL_checkany(luaVM,1);
+  iVar1 = lua_toboolean(luaVM,1);
+  fmt = luaL_optlstring(luaVM,2,"Assertion failed",(ulong64 *)0x0);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,pcVar2);
+    luaL_error(luaVM,fmt);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   return iVar1;
 }
 

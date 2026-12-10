@@ -2,7 +2,7 @@
 
 // 140DF5A70  HexStringToByteBuffer  (online/online_common.cpp:28)
 
-bool __cdecl HexStringToByteBuffer(char *param_1,int param_2,uchar *param_3,int param_4)
+bool __cdecl HexStringToByteBuffer(char *inHexString,int inSize,uchar *outByteBuffer,int outSize)
 
 {
   int iVar1;
@@ -11,24 +11,24 @@ bool __cdecl HexStringToByteBuffer(char *param_1,int param_2,uchar *param_3,int 
   ulonglong uVar3;
   uchar local_res10;
   
-  uVar3 = (ulonglong)(uint)param_4;
-  if (param_2 < param_4 * 2) {
+  uVar3 = (ulonglong)(uint)outSize;
+  if (inSize < outSize * 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_common.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(inSize >= 2 * outSize)","%s");
   }
   iVar2 = 0;
-  if (0 < param_4) {
+  if (0 < outSize) {
     do {
-      iVar1 = sscanf(param_1,"%2hhx");
+      iVar1 = sscanf(inHexString,"%2hhx");
       iVar2 = iVar2 + iVar1;
-      param_1 = param_1 + 2;
-      *param_3 = local_res10;
+      inHexString = inHexString + 2;
+      *outByteBuffer = local_res10;
       uVar3 = uVar3 - 1;
-      param_3 = param_3 + 1;
+      outByteBuffer = outByteBuffer + 1;
     } while (uVar3 != 0);
   }
-  if (iVar2 == param_4) {
+  if (iVar2 == outSize) {
     return true;
   }
   this = Online_ErrorReporting::GetInstancePtr();
@@ -39,7 +39,7 @@ bool __cdecl HexStringToByteBuffer(char *param_1,int param_2,uchar *param_3,int 
 
 // 140DF54F0  ByteBufferToHexString  (online/online_common.cpp:58)
 
-bool __cdecl ByteBufferToHexString(uchar *param_1,int param_2,char *param_3,int param_4)
+bool __cdecl ByteBufferToHexString(uchar *inByteBuffer,int inSize,char *outHexString,int outSize)
 
 {
   int iVar1;
@@ -47,23 +47,23 @@ bool __cdecl ByteBufferToHexString(uchar *param_1,int param_2,char *param_3,int 
   ulonglong uVar2;
   int iVar3;
   
-  uVar2 = (ulonglong)(uint)param_2;
-  if (param_4 <= param_2 * 2) {
+  uVar2 = (ulonglong)(uint)inSize;
+  if (outSize <= inSize * 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_common.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(inSize * 2 < outSize)","%s");
   }
-  memset(param_3,0,(longlong)param_4);
+  memset(outHexString,0,(longlong)outSize);
   iVar3 = 0;
-  if (0 < param_2) {
+  if (0 < inSize) {
     do {
-      iVar1 = sprintf_s(param_3,3,"%02hhx");
+      iVar1 = sprintf_s(outHexString,3,"%02hhx");
       iVar3 = iVar3 + iVar1;
-      param_3 = param_3 + 2;
+      outHexString = outHexString + 2;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
-  if (iVar3 == param_4 + -1) {
+  if (iVar3 == outSize + -1) {
     return true;
   }
   this = Online_ErrorReporting::GetInstancePtr();
@@ -74,18 +74,18 @@ bool __cdecl ByteBufferToHexString(uchar *param_1,int param_2,char *param_3,int 
 
 // 140DF58D0  GuidToStr  (online/online_common.cpp:100)
 
-void __cdecl GuidToStr(OnlineGUID *param_1,char *param_2,uint param_3)
+void __cdecl GuidToStr(OnlineGUID *guid,char *toStr,uint len)
 
 {
   int iVar1;
   
-  if (param_2 != (char *)0x0) {
-    if (param_3 < 0x25) {
+  if (toStr != (char *)0x0) {
+    if (len < 0x25) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_common.cpp",0x67,
                          ASSERT_TYPE_ASSERT,"(len >= ( ONLINE_GUID_STRING_LENGTH + 1 ))","%s");
     }
-    iVar1 = Com_sprintf(param_2,(ulonglong)param_3,
+    iVar1 = Com_sprintf(toStr,(ulonglong)len,
                         "%08X-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX");
     if (iVar1 != 0x24) {
                     /* WARNING: Subroutine does not return */
@@ -130,16 +130,17 @@ ulong64 __cdecl Online_GetEpochTimeFromAuth_ms(void)
 // global s_baseAuthTokenCreateEpochTimeDelta_s register:00000000 HighGlobal long64 (8)
 // global s_baseAuthTokenCreateEpochTimeDelta_ms 14b342fb8 HighGlobal long64 (8)
 
-void __cdecl Online_SetAuthTicketCreationTime(ulong64 param_1)
+void __cdecl Online_SetAuthTicketCreationTime(ulong64 authTicketCreateTime)
 
 {
   longlong lVar1;
   
   lVar1 = _Xtime_get_ticks();
   lVar1 = SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar1),8) + lVar1;
-  s_baseAuthTokenCreateEpochTimeDelta_s = param_1 - ((lVar1 >> 0x17) - (lVar1 >> 0x3f));
+  s_baseAuthTokenCreateEpochTimeDelta_s = authTicketCreateTime - ((lVar1 >> 0x17) - (lVar1 >> 0x3f))
+  ;
   lVar1 = _Xtime_get_ticks();
-  s_baseAuthTokenCreateEpochTimeDelta_ms = param_1 * 1000 - lVar1 / 10000;
+  s_baseAuthTokenCreateEpochTimeDelta_ms = authTicketCreateTime * 1000 - lVar1 / 10000;
   return;
 }
 
@@ -173,7 +174,7 @@ ulong64 __cdecl Online_GetSystemTime_us(void)
 // global firstFileTime 14b342fcc HighGlobal ulong (4)
 // global s_guidGenerator 14b342ff0 HighGlobal ulong64 (8)
 
-bool __cdecl GenerateGUID_Type1(OnlineGUID *param_1)
+bool __cdecl GenerateGUID_Type1(OnlineGUID *guidToBeFilledIn)
 
 {
   bool bVar1;
@@ -181,12 +182,12 @@ bool __cdecl GenerateGUID_Type1(OnlineGUID *param_1)
   ulonglong uVar3;
   bdRandom local_res8 [8];
   
-  if (param_1 == (OnlineGUID *)0x0) {
+  if (guidToBeFilledIn == (OnlineGUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_common.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(guidToBeFilledIn)","%s");
   }
-  if (param_1 != (OnlineGUID *)0x0) {
+  if (guidToBeFilledIn != (OnlineGUID *)0x0) {
     if (!s_guidGenerator.m_hasMacAddr) {
       bVar1 = Live_GetMACAddress(s_guidGenerator.m_MACAddr);
       if (bVar1) {
@@ -220,17 +221,17 @@ bool __cdecl GenerateGUID_Type1(OnlineGUID *param_1)
       s_guidGenerator.m_uniqueifier = s_guidGenerator.m_uniqueifier + 1;
     }
     s_guidGenerator.m_lastSeenTimestamp = uVar3;
-    (param_1->u).s.data1 = (uint)uVar3;
-    (param_1->u).s.data2 = (ushort)(uVar3 >> 0x20);
-    (param_1->u).s.data3 = (ushort)(uVar3 >> 0x30) & 0xfff | 0x1000;
-    (param_1->u).s.data4[0] = (uchar)(s_guidGenerator.m_uniqueifier >> 8);
-    (param_1->u).s.data4[1] = (uchar)s_guidGenerator.m_uniqueifier;
-    (param_1->u).s.data4[2] = s_guidGenerator.m_MACAddr[0];
-    (param_1->u).s.data4[3] = s_guidGenerator.m_MACAddr[1];
-    (param_1->u).s.data4[4] = s_guidGenerator.m_MACAddr[2];
-    (param_1->u).s.data4[5] = s_guidGenerator.m_MACAddr[3];
-    (param_1->u).s.data4[6] = s_guidGenerator.m_MACAddr[4];
-    (param_1->u).s.data4[7] = s_guidGenerator.m_MACAddr[5];
+    (guidToBeFilledIn->u).s.data1 = (uint)uVar3;
+    (guidToBeFilledIn->u).s.data2 = (ushort)(uVar3 >> 0x20);
+    (guidToBeFilledIn->u).s.data3 = (ushort)(uVar3 >> 0x30) & 0xfff | 0x1000;
+    (guidToBeFilledIn->u).s.data4[0] = (uchar)(s_guidGenerator.m_uniqueifier >> 8);
+    (guidToBeFilledIn->u).s.data4[1] = (uchar)s_guidGenerator.m_uniqueifier;
+    (guidToBeFilledIn->u).s.data4[2] = s_guidGenerator.m_MACAddr[0];
+    (guidToBeFilledIn->u).s.data4[3] = s_guidGenerator.m_MACAddr[1];
+    (guidToBeFilledIn->u).s.data4[4] = s_guidGenerator.m_MACAddr[2];
+    (guidToBeFilledIn->u).s.data4[5] = s_guidGenerator.m_MACAddr[3];
+    (guidToBeFilledIn->u).s.data4[6] = s_guidGenerator.m_MACAddr[4];
+    (guidToBeFilledIn->u).s.data4[7] = s_guidGenerator.m_MACAddr[5];
     return true;
   }
   return false;
@@ -246,7 +247,7 @@ bool __cdecl GenerateGUID_Type1(OnlineGUID *param_1)
 // global firstFileTime 14b342fcc HighGlobal ulong (4)
 // global s_guidGenerator 14b342ff0 HighGlobal ulong64 (8)
 
-bool __cdecl GetGUID(OnlineGUID *param_1)
+bool __cdecl GetGUID(OnlineGUID *guidToBeFilledIn)
 
 {
   bool bVar1;
@@ -254,12 +255,12 @@ bool __cdecl GetGUID(OnlineGUID *param_1)
   ulonglong uVar3;
   bdRandom abStackX_8 [8];
   
-  if (param_1 == (OnlineGUID *)0x0) {
+  if (guidToBeFilledIn == (OnlineGUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_common.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(guidToBeFilledIn)","%s");
   }
-  if (param_1 != (OnlineGUID *)0x0) {
+  if (guidToBeFilledIn != (OnlineGUID *)0x0) {
     if (!s_guidGenerator.m_hasMacAddr) {
       bVar1 = Live_GetMACAddress(s_guidGenerator.m_MACAddr);
       if (bVar1) {
@@ -293,17 +294,17 @@ bool __cdecl GetGUID(OnlineGUID *param_1)
       s_guidGenerator.m_uniqueifier = s_guidGenerator.m_uniqueifier + 1;
     }
     s_guidGenerator.m_lastSeenTimestamp = uVar3;
-    (param_1->u).s.data1 = (uint)uVar3;
-    (param_1->u).s.data2 = (ushort)(uVar3 >> 0x20);
-    (param_1->u).s.data3 = (ushort)(uVar3 >> 0x30) & 0xfff | 0x1000;
-    (param_1->u).s.data4[0] = (uchar)(s_guidGenerator.m_uniqueifier >> 8);
-    (param_1->u).s.data4[1] = (uchar)s_guidGenerator.m_uniqueifier;
-    (param_1->u).s.data4[2] = s_guidGenerator.m_MACAddr[0];
-    (param_1->u).s.data4[3] = s_guidGenerator.m_MACAddr[1];
-    (param_1->u).s.data4[4] = s_guidGenerator.m_MACAddr[2];
-    (param_1->u).s.data4[5] = s_guidGenerator.m_MACAddr[3];
-    (param_1->u).s.data4[6] = s_guidGenerator.m_MACAddr[4];
-    (param_1->u).s.data4[7] = s_guidGenerator.m_MACAddr[5];
+    (guidToBeFilledIn->u).s.data1 = (uint)uVar3;
+    (guidToBeFilledIn->u).s.data2 = (ushort)(uVar3 >> 0x20);
+    (guidToBeFilledIn->u).s.data3 = (ushort)(uVar3 >> 0x30) & 0xfff | 0x1000;
+    (guidToBeFilledIn->u).s.data4[0] = (uchar)(s_guidGenerator.m_uniqueifier >> 8);
+    (guidToBeFilledIn->u).s.data4[1] = (uchar)s_guidGenerator.m_uniqueifier;
+    (guidToBeFilledIn->u).s.data4[2] = s_guidGenerator.m_MACAddr[0];
+    (guidToBeFilledIn->u).s.data4[3] = s_guidGenerator.m_MACAddr[1];
+    (guidToBeFilledIn->u).s.data4[4] = s_guidGenerator.m_MACAddr[2];
+    (guidToBeFilledIn->u).s.data4[5] = s_guidGenerator.m_MACAddr[3];
+    (guidToBeFilledIn->u).s.data4[6] = s_guidGenerator.m_MACAddr[4];
+    (guidToBeFilledIn->u).s.data4[7] = s_guidGenerator.m_MACAddr[5];
     return true;
   }
   return false;
@@ -312,7 +313,7 @@ bool __cdecl GetGUID(OnlineGUID *param_1)
 
 // 140DF5CA0  Online_GetUtcOffset  (online/online_common.cpp:267)
 
-int __cdecl Online_GetUtcOffset(int param_1)
+int __cdecl Online_GetUtcOffset(int utcStart)
 
 {
   bool bVar1;
@@ -323,7 +324,7 @@ int __cdecl Online_GetUtcOffset(int param_1)
   bVar1 = LiveStorage_IsTimeSynced();
   if (bVar1) {
     uVar2 = LiveStorage_GetUTC();
-    iVar3 = uVar2 - param_1;
+    iVar3 = uVar2 - utcStart;
     if (iVar3 < 0) {
       return 0;
     }

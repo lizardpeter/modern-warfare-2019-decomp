@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar * __cdecl Protobuf_WriteVarInt(uchar *param_1,ulong64 param_2,ulong64 param_3)
+uchar * __cdecl Protobuf_WriteVarInt(uchar *dest,ulong64 destSize,ulong64 value)
 
 {
   uchar *puVar1;
@@ -16,18 +16,18 @@ uchar * __cdecl Protobuf_WriteVarInt(uchar *param_1,ulong64 param_2,ulong64 para
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   pbVar2 = local_28;
-  for (; 0x7f < param_3; param_3 = param_3 >> 7) {
-    *pbVar2 = (byte)param_3 | 0x80;
+  for (; 0x7f < value; value = value >> 7) {
+    *pbVar2 = (byte)value | 0x80;
     pbVar2 = pbVar2 + 1;
   }
-  *pbVar2 = (byte)param_3 & 0x7f;
+  *pbVar2 = (byte)value & 0x7f;
   pbVar2 = pbVar2 + (1 - (longlong)local_28);
-  if ((param_1 == (uchar *)0x0) || (param_2 < pbVar2)) {
+  if ((dest == (uchar *)0x0) || (destSize < pbVar2)) {
     puVar1 = (uchar *)0x0;
   }
   else {
-    memcpy(param_1,local_28,(size_t)pbVar2);
-    puVar1 = param_1 + (longlong)pbVar2;
+    memcpy(dest,local_28,(size_t)pbVar2);
+    puVar1 = dest + (longlong)pbVar2;
   }
   return puVar1;
 }
@@ -35,37 +35,36 @@ uchar * __cdecl Protobuf_WriteVarInt(uchar *param_1,ulong64 param_2,ulong64 para
 
 // 14377B210  Protobuf_WriteZigZag  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:27)
 
-uchar * __cdecl Protobuf_WriteZigZag(uchar *param_1,ulong64 param_2,long64 param_3)
+uchar * __cdecl Protobuf_WriteZigZag(uchar *dest,ulong64 destSize,long64 value)
 
 {
   uchar *puVar1;
   
-  puVar1 = Protobuf_WriteVarInt(param_1,param_2,param_3 >> 0x3f ^ param_3 * 2);
+  puVar1 = Protobuf_WriteVarInt(dest,destSize,value >> 0x3f ^ value * 2);
   return puVar1;
 }
 
 
 // 14377B130  Protobuf_WriteTag  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:34)
 
-uchar * __cdecl
-Protobuf_WriteTag(uchar *param_1,ulong64 param_2,ulong64 param_3,ProtobufTagType param_4)
+uchar * __cdecl Protobuf_WriteTag(uchar *dest,ulong64 destSize,ulong64 tag,ProtobufTagType type)
 
 {
   uchar *puVar1;
   
-  puVar1 = Protobuf_WriteVarInt(param_1,param_2,param_3 * 8 | (longlong)(int)param_4);
+  puVar1 = Protobuf_WriteVarInt(dest,destSize,tag * 8 | (longlong)(int)type);
   return puVar1;
 }
 
 
 // 14377B0D0  Protobuf_Write  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:40)
 
-uchar * __cdecl Protobuf_Write(uchar *param_1,ulong64 param_2,void *param_3,ulong64 param_4)
+uchar * __cdecl Protobuf_Write(uchar *dest,ulong64 destSize,void *bytes,ulong64 byteCount)
 
 {
-  if ((param_1 != (uchar *)0x0) && (param_4 <= param_2)) {
-    memcpy(param_1,param_3,param_4);
-    return param_1 + param_4;
+  if ((dest != (uchar *)0x0) && (byteCount <= destSize)) {
+    memcpy(dest,bytes,byteCount);
+    return dest + byteCount;
   }
   return (uchar *)0x0;
 }
@@ -74,12 +73,12 @@ uchar * __cdecl Protobuf_Write(uchar *param_1,ulong64 param_2,void *param_3,ulon
 // 14377A760  ProtobufSerializer  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:57)
 
 ProtobufSerializer * __thiscall
-ProtobufSerializer::ProtobufSerializer(ProtobufSerializer *this,void *param_1,ulong64 param_2)
+ProtobufSerializer::ProtobufSerializer(ProtobufSerializer *this,void *output,ulong64 outputSize)
 
 {
-  this->m_buffer = param_1;
-  this->m_end = (uchar *)((longlong)param_1 + param_2);
-  this->m_pos = param_1;
+  this->m_buffer = output;
+  this->m_end = (uchar *)((longlong)output + outputSize);
+  this->m_pos = output;
   this->m_parentCount = 0;
   this->m_packed = false;
   return this;
@@ -100,14 +99,14 @@ ulong64 __thiscall ProtobufSerializer::Size(ProtobufSerializer *this)
 
 // 14377A790  BeginMessage  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:72)
 
-bool __thiscall ProtobufSerializer::BeginMessage(ProtobufSerializer *this,ulong64 param_1)
+bool __thiscall ProtobufSerializer::BeginMessage(ProtobufSerializer *this,ulong64 tag)
 
 {
   uchar *puVar1;
   bool bVar2;
   
   puVar1 = Protobuf_WriteVarInt
-                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 2);
+                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 2);
   this->m_pos = puVar1;
   bVar2 = puVar1 == (uchar *)0x0;
   if (!bVar2) {
@@ -182,7 +181,7 @@ bool __thiscall ProtobufSerializer::EndMessage(ProtobufSerializer *this)
 
 // 14377A810  BeginPacked  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:119)
 
-bool __thiscall ProtobufSerializer::BeginPacked(ProtobufSerializer *this,ulong64 param_1)
+bool __thiscall ProtobufSerializer::BeginPacked(ProtobufSerializer *this,ulong64 tag)
 
 {
   uchar *puVar1;
@@ -190,9 +189,9 @@ bool __thiscall ProtobufSerializer::BeginPacked(ProtobufSerializer *this,ulong64
   
   puVar2 = this->m_pos;
   if ((puVar2 != (uchar *)0x0) && (this->m_packed == false)) {
-    this->m_packedTag = param_1;
+    this->m_packedTag = tag;
     this->m_packed = true;
-    puVar1 = Protobuf_WriteVarInt(puVar2,(longlong)this->m_end - (longlong)puVar2,param_1 * 8 | 2);
+    puVar1 = Protobuf_WriteVarInt(puVar2,(longlong)this->m_end - (longlong)puVar2,tag * 8 | 2);
     this->m_pos = puVar1;
     puVar2 = (uchar *)0x0;
     if (puVar1 != (uchar *)0x0) {
@@ -267,21 +266,21 @@ bool __thiscall ProtobufSerializer::EndPacked(ProtobufSerializer *this)
 
 // 14377AFB0  Int32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:183)
 
-bool __thiscall ProtobufSerializer::Int32(ProtobufSerializer *this,ulong64 param_1,int param_2)
+bool __thiscall ProtobufSerializer::Int32(ProtobufSerializer *this,ulong64 tag,int value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = Protobuf_WriteVarInt
-                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,(longlong)param_2);
+                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,(longlong)value);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -289,20 +288,20 @@ bool __thiscall ProtobufSerializer::Int32(ProtobufSerializer *this,ulong64 param
 
 // 14377B040  Int64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:200)
 
-bool __thiscall ProtobufSerializer::Int64(ProtobufSerializer *this,ulong64 param_1,long64 param_2)
+bool __thiscall ProtobufSerializer::Int64(ProtobufSerializer *this,ulong64 tag,long64 value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
-  puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_2);
+  puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -310,21 +309,21 @@ bool __thiscall ProtobufSerializer::Int64(ProtobufSerializer *this,ulong64 param
 
 // 14377B5F0  UInt32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:217)
 
-bool __thiscall ProtobufSerializer::UInt32(ProtobufSerializer *this,ulong64 param_1,uint param_2)
+bool __thiscall ProtobufSerializer::UInt32(ProtobufSerializer *this,ulong64 tag,uint value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = Protobuf_WriteVarInt
-                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,(ulonglong)param_2);
+                     (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,(ulonglong)value);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -332,20 +331,20 @@ bool __thiscall ProtobufSerializer::UInt32(ProtobufSerializer *this,ulong64 para
 
 // 14377B680  UInt64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:234)
 
-bool __thiscall ProtobufSerializer::UInt64(ProtobufSerializer *this,ulong64 param_1,ulong64 param_2)
+bool __thiscall ProtobufSerializer::UInt64(ProtobufSerializer *this,ulong64 tag,ulong64 value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
-  puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_2);
+  puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,value);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -353,22 +352,22 @@ bool __thiscall ProtobufSerializer::UInt64(ProtobufSerializer *this,ulong64 para
 
 // 14377B390  SInt32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:251)
 
-bool __thiscall ProtobufSerializer::SInt32(ProtobufSerializer *this,ulong64 param_1,int param_2)
+bool __thiscall ProtobufSerializer::SInt32(ProtobufSerializer *this,ulong64 tag,int value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = Protobuf_WriteVarInt
                      (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,
-                      (longlong)param_2 >> 0x3f ^ (longlong)param_2 * 2);
+                      (longlong)value >> 0x3f ^ (longlong)value * 2);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -376,22 +375,22 @@ bool __thiscall ProtobufSerializer::SInt32(ProtobufSerializer *this,ulong64 para
 
 // 14377B430  SInt64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:268)
 
-bool __thiscall ProtobufSerializer::SInt64(ProtobufSerializer *this,ulong64 param_1,long64 param_2)
+bool __thiscall ProtobufSerializer::SInt64(ProtobufSerializer *this,ulong64 tag,long64 value)
 
 {
   uchar *puVar1;
   
   if (this->m_packed == false) {
-    puVar1 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8);
+    puVar1 = Protobuf_WriteVarInt(this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8)
+    ;
     this->m_pos = puVar1;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = Protobuf_WriteVarInt
                      (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,
-                      param_2 >> 0x3f ^ param_2 * 2);
+                      value >> 0x3f ^ value * 2);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -399,7 +398,7 @@ bool __thiscall ProtobufSerializer::SInt64(ProtobufSerializer *this,ulong64 para
 
 // 14377ACF0  Fixed32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:285)
 
-bool __thiscall ProtobufSerializer::Fixed32(ProtobufSerializer *this,ulong64 param_1,uint param_2)
+bool __thiscall ProtobufSerializer::Fixed32(ProtobufSerializer *this,ulong64 tag,uint value)
 
 {
   uint *puVar1;
@@ -409,15 +408,15 @@ bool __thiscall ProtobufSerializer::Fixed32(ProtobufSerializer *this,ulong64 par
   puVar3 = (uint *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 5);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 5);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = (uint *)this->m_pos;
   if ((puVar1 != (uint *)0x0) && (3 < (ulonglong)((longlong)this->m_end - (longlong)puVar1))) {
-    *puVar1 = param_2;
+    *puVar1 = value;
     puVar3 = puVar1 + 1;
   }
   this->m_pos = (uchar *)puVar3;
@@ -427,8 +426,7 @@ bool __thiscall ProtobufSerializer::Fixed32(ProtobufSerializer *this,ulong64 par
 
 // 14377ADA0  Fixed64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:302)
 
-bool __thiscall
-ProtobufSerializer::Fixed64(ProtobufSerializer *this,ulong64 param_1,ulong64 param_2)
+bool __thiscall ProtobufSerializer::Fixed64(ProtobufSerializer *this,ulong64 tag,ulong64 value)
 
 {
   ulong64 *puVar1;
@@ -438,15 +436,15 @@ ProtobufSerializer::Fixed64(ProtobufSerializer *this,ulong64 param_1,ulong64 par
   puVar3 = (ulong64 *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 1);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 1);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   puVar1 = (ulong64 *)this->m_pos;
   if ((puVar1 != (ulong64 *)0x0) && (7 < (ulonglong)((longlong)this->m_end - (longlong)puVar1))) {
-    *puVar1 = param_2;
+    *puVar1 = value;
     puVar3 = puVar1 + 1;
   }
   this->m_pos = (uchar *)puVar3;
@@ -456,7 +454,7 @@ ProtobufSerializer::Fixed64(ProtobufSerializer *this,ulong64 param_1,ulong64 par
 
 // 14377B230  SFixed32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:319)
 
-bool __thiscall ProtobufSerializer::SFixed32(ProtobufSerializer *this,ulong64 param_1,int param_2)
+bool __thiscall ProtobufSerializer::SFixed32(ProtobufSerializer *this,ulong64 tag,int value)
 
 {
   int *piVar1;
@@ -466,15 +464,15 @@ bool __thiscall ProtobufSerializer::SFixed32(ProtobufSerializer *this,ulong64 pa
   piVar3 = (int *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 5);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 5);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   piVar1 = (int *)this->m_pos;
   if ((piVar1 != (int *)0x0) && (3 < (ulonglong)((longlong)this->m_end - (longlong)piVar1))) {
-    *piVar1 = param_2;
+    *piVar1 = value;
     piVar3 = piVar1 + 1;
   }
   this->m_pos = (uchar *)piVar3;
@@ -484,8 +482,7 @@ bool __thiscall ProtobufSerializer::SFixed32(ProtobufSerializer *this,ulong64 pa
 
 // 14377B2E0  SFixed64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:336)
 
-bool __thiscall
-ProtobufSerializer::SFixed64(ProtobufSerializer *this,ulong64 param_1,long64 param_2)
+bool __thiscall ProtobufSerializer::SFixed64(ProtobufSerializer *this,ulong64 tag,long64 value)
 
 {
   long64 *plVar1;
@@ -495,15 +492,15 @@ ProtobufSerializer::SFixed64(ProtobufSerializer *this,ulong64 param_1,long64 par
   plVar3 = (long64 *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 1);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 1);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   plVar1 = (long64 *)this->m_pos;
   if ((plVar1 != (long64 *)0x0) && (7 < (ulonglong)((longlong)this->m_end - (longlong)plVar1))) {
-    *plVar1 = param_2;
+    *plVar1 = value;
     plVar3 = plVar1 + 1;
   }
   this->m_pos = (uchar *)plVar3;
@@ -513,7 +510,7 @@ ProtobufSerializer::SFixed64(ProtobufSerializer *this,ulong64 param_1,long64 par
 
 // 14377AE50  Float32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:353)
 
-bool __thiscall ProtobufSerializer::Float32(ProtobufSerializer *this,ulong64 param_1,float param_2)
+bool __thiscall ProtobufSerializer::Float32(ProtobufSerializer *this,ulong64 tag,float value)
 
 {
   float *pfVar1;
@@ -523,16 +520,16 @@ bool __thiscall ProtobufSerializer::Float32(ProtobufSerializer *this,ulong64 par
   pfVar3 = (float *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 5);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 5);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   pfVar1 = (float *)this->m_pos;
   if ((pfVar1 != (float *)0x0) && (3 < (ulonglong)((longlong)this->m_end - (longlong)pfVar1))) {
     pfVar3 = pfVar1 + 1;
-    *pfVar1 = param_2;
+    *pfVar1 = value;
   }
   this->m_pos = (uchar *)pfVar3;
   return pfVar3 != (float *)0x0;
@@ -541,7 +538,7 @@ bool __thiscall ProtobufSerializer::Float32(ProtobufSerializer *this,ulong64 par
 
 // 14377AF00  Float64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:370)
 
-bool __thiscall ProtobufSerializer::Float64(ProtobufSerializer *this,ulong64 param_1,double param_2)
+bool __thiscall ProtobufSerializer::Float64(ProtobufSerializer *this,ulong64 tag,double value)
 
 {
   double *pdVar1;
@@ -551,15 +548,15 @@ bool __thiscall ProtobufSerializer::Float64(ProtobufSerializer *this,ulong64 par
   pdVar3 = (double *)0x0;
   if (this->m_packed == false) {
     puVar2 = Protobuf_WriteVarInt
-                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,param_1 * 8 | 1);
+                       (this->m_pos,(longlong)this->m_end - (longlong)this->m_pos,tag * 8 | 1);
     this->m_pos = puVar2;
   }
-  else if (param_1 != this->m_packedTag) {
+  else if (tag != this->m_packedTag) {
     this->m_pos = (uchar *)0x0;
   }
   pdVar1 = (double *)this->m_pos;
   if ((pdVar1 != (double *)0x0) && (7 < (ulonglong)((longlong)this->m_end - (longlong)pdVar1))) {
-    *pdVar1 = param_2;
+    *pdVar1 = value;
     pdVar3 = pdVar1 + 1;
   }
   this->m_pos = (uchar *)pdVar3;
@@ -569,7 +566,7 @@ bool __thiscall ProtobufSerializer::Float64(ProtobufSerializer *this,ulong64 par
 
 // 14377A8B0  Bool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:387)
 
-bool __thiscall ProtobufSerializer::Bool(ProtobufSerializer *this,ulong64 param_1,bool param_2)
+bool __thiscall ProtobufSerializer::Bool(ProtobufSerializer *this,ulong64 tag,bool value)
 
 {
   uchar *puVar1;
@@ -580,8 +577,8 @@ bool __thiscall ProtobufSerializer::Bool(ProtobufSerializer *this,ulong64 param_
   else {
     puVar1 = (uchar *)0x0;
   }
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,param_1 * 8);
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,(ulonglong)param_2);
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,tag * 8);
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,(ulonglong)value);
   this->m_pos = puVar1;
   return puVar1 != (uchar *)0x0;
 }
@@ -589,11 +586,11 @@ bool __thiscall ProtobufSerializer::Bool(ProtobufSerializer *this,ulong64 param_
 
 // 14377B4F0  String  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:400)
 
-bool __thiscall ProtobufSerializer::String(ProtobufSerializer *this,ulong64 param_1,char *param_2)
+bool __thiscall ProtobufSerializer::String(ProtobufSerializer *this,ulong64 tag,char *value)
 
 {
   uchar *puVar1;
-  ulonglong _Size;
+  ulonglong value_00;
   uchar *puVar2;
   
   puVar2 = (uchar *)0x0;
@@ -601,18 +598,18 @@ bool __thiscall ProtobufSerializer::String(ProtobufSerializer *this,ulong64 para
   if (this->m_packed == false) {
     puVar1 = this->m_pos;
   }
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,param_1 * 8 | 2);
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,tag * 8 | 2);
   this->m_pos = puVar1;
-  _Size = 0xffffffffffffffff;
+  value_00 = 0xffffffffffffffff;
   do {
-    _Size = _Size + 1;
-  } while (param_2[_Size] != '\0');
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,_Size);
+    value_00 = value_00 + 1;
+  } while (value[value_00] != '\0');
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,value_00);
   this->m_pos = puVar1;
-  if ((puVar1 != (uchar *)0x0) && (_Size <= (ulonglong)((longlong)this->m_end - (longlong)puVar1)))
-  {
-    memcpy(puVar1,param_2,_Size);
-    puVar2 = puVar1 + _Size;
+  if ((puVar1 != (uchar *)0x0) &&
+     (value_00 <= (ulonglong)((longlong)this->m_end - (longlong)puVar1))) {
+    memcpy(puVar1,value,value_00);
+    puVar2 = puVar1 + value_00;
   }
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;
@@ -622,7 +619,7 @@ bool __thiscall ProtobufSerializer::String(ProtobufSerializer *this,ulong64 para
 // 14377A930  Bytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuprotobuf.cpp:415)
 
 bool __thiscall
-ProtobufSerializer::Bytes(ProtobufSerializer *this,ulong64 param_1,void *param_2,ulong64 param_3)
+ProtobufSerializer::Bytes(ProtobufSerializer *this,ulong64 tag,void *value,ulong64 valueSize)
 
 {
   uchar *puVar1;
@@ -633,13 +630,13 @@ ProtobufSerializer::Bytes(ProtobufSerializer *this,ulong64 param_1,void *param_2
   if (this->m_packed == false) {
     puVar1 = this->m_pos;
   }
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,param_1 * 8 | 2);
-  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,param_3);
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,tag * 8 | 2);
+  puVar1 = Protobuf_WriteVarInt(puVar1,(longlong)this->m_end - (longlong)puVar1,valueSize);
   this->m_pos = puVar1;
-  if ((puVar1 != (uchar *)0x0) && (param_3 <= (ulonglong)((longlong)this->m_end - (longlong)puVar1))
-     ) {
-    memcpy(puVar1,param_2,param_3);
-    puVar2 = puVar1 + param_3;
+  if ((puVar1 != (uchar *)0x0) &&
+     (valueSize <= (ulonglong)((longlong)this->m_end - (longlong)puVar1))) {
+    memcpy(puVar1,value,valueSize);
+    puVar2 = puVar1 + valueSize;
   }
   this->m_pos = puVar2;
   return puVar2 != (uchar *)0x0;

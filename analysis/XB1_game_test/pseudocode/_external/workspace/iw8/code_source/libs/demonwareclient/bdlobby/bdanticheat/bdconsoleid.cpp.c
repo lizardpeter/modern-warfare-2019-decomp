@@ -60,19 +60,19 @@ void __thiscall bdConsoleID::~bdConsoleID(bdConsoleID *this)
 
 // 1435E2DF0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdconsoleid.cpp:38)
 
-bool __thiscall bdConsoleID::serialize(bdConsoleID *this,bdByteBuffer *param_1)
+bool __thiscall bdConsoleID::serialize(bdConsoleID *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeBlob(param_1,&this->field_0x10,0x14);
+  bVar1 = bdByteBuffer::writeBlob(buffer,&this->field_0x10,0x14);
   return bVar1;
 }
 
 
 // 1435E2C80  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdconsoleid.cpp:52)
 
-bool __thiscall bdConsoleID::deserialize(bdConsoleID *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdConsoleID::deserialize(bdConsoleID *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -83,20 +83,20 @@ bool __thiscall bdConsoleID::deserialize(bdConsoleID *this,bdReference<bdByteBuf
   bdByteBuffer *local_res10;
   
   local_res8[0] = 0x14;
-  local_res10 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_id,local_res8);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  local_res10 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_id,local_res8);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

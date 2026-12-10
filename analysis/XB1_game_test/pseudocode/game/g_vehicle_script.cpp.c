@@ -36,24 +36,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_ReadOnly(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_ReadOnly(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("Vehicle field %s is read-only");
-  Scr_Error(COM_ERR_2645,param_1,pcVar1);
+  SL_ConvertToString(*field->name);
+  error = va("Vehicle field %s is read-only");
+  Scr_Error(COM_ERR_2645,scrContext,error);
   return;
 }
 
@@ -80,20 +80,20 @@ G_VehicleScriptField_ReadOnly(scrContext_t *param_1,Vehicle *param_2,VehicleScri
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetSpeed(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  Scr_AddFloat(param_1,param_2->speed * 0.056818184);
+  Scr_AddFloat(scrContext,veh->speed * 0.056818184);
   return;
 }
 
@@ -120,21 +120,20 @@ G_VehicleScriptField_GetSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleScri
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetPathSpeed
-          (scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetPathSpeed(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  Scr_AddFloat(param_1,param_2->pathSpeed * 0.056818184);
+  Scr_AddFloat(scrContext,veh->pathSpeed * 0.056818184);
   return;
 }
 
@@ -163,35 +162,35 @@ G_VehicleScriptField_GetPathSpeed
 
 void __cdecl
 G_VehicleScriptField_SetTransmission
-          (scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+          (scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *error;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",99,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.forward) {
-    param_2->transMode = VEH_TRANS_FORWARD;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.forward) {
+    veh->transMode = VEH_TRANS_FORWARD;
   }
-  else if (sVar1 == scr_const.reverse) {
-    param_2->transMode = VEH_TRANS_REVERSE;
+  else if (stringValue == scr_const.reverse) {
+    veh->transMode = VEH_TRANS_REVERSE;
   }
   else {
-    SL_ConvertToString(sVar1);
-    pcVar2 = va(
-               "Trying to set vehicle transmission to \'%s\'.  Must be \'forward\' or \'reverse\'.\n"
-               );
-    Scr_Error(COM_ERR_2646,param_1,pcVar2);
+    SL_ConvertToString(stringValue);
+    error = va(
+              "Trying to set vehicle transmission to \'%s\'.  Must be \'forward\' or \'reverse\'.\n"
+              );
+    Scr_Error(COM_ERR_2646,scrContext,error);
   }
   return;
 }
@@ -221,26 +220,26 @@ G_VehicleScriptField_SetTransmission
 
 void __cdecl
 G_VehicleScriptField_GetTransmission
-          (scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+          (scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  sVar1 = scr_const.forward;
-  if (param_2->transMode != VEH_TRANS_FORWARD) {
-    sVar1 = scr_const.reverse;
+  value = scr_const.forward;
+  if (veh->transMode != VEH_TRANS_FORWARD) {
+    value = scr_const.reverse;
   }
-  Scr_AddConstString(param_1,sVar1);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -268,35 +267,35 @@ G_VehicleScriptField_GetTransmission
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_SetPathDir(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_SetPathDir(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *error;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.forward) {
-    param_2->pathDir = VEH_PATH_FORWARD;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.forward) {
+    veh->pathDir = VEH_PATH_FORWARD;
   }
-  else if (sVar1 == scr_const.reverse) {
-    param_2->pathDir = VEH_PATH_REVERSE;
+  else if (stringValue == scr_const.reverse) {
+    veh->pathDir = VEH_PATH_REVERSE;
   }
   else {
-    SL_ConvertToString(sVar1);
-    pcVar2 = va(
-               "Trying to set vehicle path direction to \'%s\'.  Must be \'forward\' or \'reverse\'.\n"
-               );
-    Scr_Error(COM_ERR_2647,param_1,pcVar2);
+    SL_ConvertToString(stringValue);
+    error = va(
+              "Trying to set vehicle path direction to \'%s\'.  Must be \'forward\' or \'reverse\'.\n"
+              );
+    Scr_Error(COM_ERR_2647,scrContext,error);
   }
   return;
 }
@@ -325,26 +324,26 @@ G_VehicleScriptField_SetPathDir(scrContext_t *param_1,Vehicle *param_2,VehicleSc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetPathDir(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetPathDir(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  sVar1 = scr_const.forward;
-  if (param_2->pathDir != VEH_PATH_FORWARD) {
-    sVar1 = scr_const.reverse;
+  value = scr_const.forward;
+  if (veh->pathDir != VEH_PATH_FORWARD) {
+    value = scr_const.reverse;
   }
-  Scr_AddConstString(param_1,sVar1);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -372,54 +371,54 @@ G_VehicleScriptField_GetPathDir(scrContext_t *param_1,Vehicle *param_2,VehicleSc
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_SetPathType(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_SetPathType(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t stringValue;
+  char *pcVar2;
   GVehicles *this;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  if (sVar2 == scr_const.constrained) {
-    param_2->pathType = VEH_PATH_CONSTRAINED;
-    if (param_2->drivingState == VEH_DRIVE_PATH_FOLLOW) {
-      param_2->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.constrained) {
+    veh->pathType = VEH_PATH_CONSTRAINED;
+    if (veh->drivingState == VEH_DRIVE_PATH_FOLLOW) {
+      veh->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
     }
   }
-  else if (sVar2 == scr_const.follow) {
-    bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  else if (stringValue == scr_const.follow) {
+    bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
     if (!bVar1) {
       SL_ConvertToString(scr_const.follow);
-      pcVar3 = va(
+      pcVar2 = va(
                  "This vehicle does not use physics.  Path type \'%s\' is allowed only on vehicles that use physics"
                  );
-      Scr_Error(COM_ERR_2648,param_1,pcVar3);
+      Scr_Error(COM_ERR_2648,scrContext,pcVar2);
     }
-    param_2->pathType = VEH_PATH_FOLLOW;
-    if (param_2->drivingState == VEH_DRIVE_PATH_CONSTRAINED) {
-      param_2->drivingState = VEH_DRIVE_PATH_FOLLOW;
+    veh->pathType = VEH_PATH_FOLLOW;
+    if (veh->drivingState == VEH_DRIVE_PATH_CONSTRAINED) {
+      veh->drivingState = VEH_DRIVE_PATH_FOLLOW;
       this = GVehicles::GetVehicleSystem();
-      GVehicles::PhysicsSetInputControl(this,param_2->physicsVehicle,0,1.0);
-      GVehicles::PhysicsSetInputControl(this,param_2->physicsVehicle,1,0.0);
+      GVehicles::PhysicsSetInputControl(this,veh->physicsVehicle,0,1.0);
+      GVehicles::PhysicsSetInputControl(this,veh->physicsVehicle,1,0.0);
     }
   }
   else {
     SL_ConvertToString(scr_const.follow);
     SL_ConvertToString(scr_const.constrained);
-    SL_ConvertToString(sVar2);
-    pcVar3 = va("\'%s\' is an illegal path type.  Must be \'%s\' or \'%s\'");
-    Scr_Error(COM_ERR_2649,param_1,pcVar3);
+    SL_ConvertToString(stringValue);
+    pcVar2 = va("\'%s\' is an illegal path type.  Must be \'%s\' or \'%s\'");
+    Scr_Error(COM_ERR_2649,scrContext,pcVar2);
   }
   return;
 }
@@ -429,19 +428,19 @@ G_VehicleScriptField_SetPathType(scrContext_t *param_1,Vehicle *param_2,VehicleS
 
 BgVehiclePhysicsComponent * __thiscall
 BgVehiclePhysicsManager::GetComponentById<BgVehiclePhysicsComponent>
-          (BgVehiclePhysicsManager *this,VehiclePhysicsComponentId param_1)
+          (BgVehiclePhysicsManager *this,VehiclePhysicsComponentId compId)
 
 {
   uint uVar1;
   longlong lVar2;
   BgVehiclePhysicsComponent *pBVar3;
   
-  if ((param_1.id == 0) || (1 < (byte)(param_1.id >> 0x10))) {
+  if ((compId.id == 0) || (1 < (byte)(compId.id >> 0x10))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0xbc,ASSERT_TYPE_ASSERT,"(compId.IsValid())","%s");
   }
-  uVar1 = (param_1.id & 0xffff) - 1;
+  uVar1 = (compId.id & 0xffff) - 1;
   if (0x7f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
@@ -454,9 +453,9 @@ BgVehiclePhysicsManager::GetComponentById<BgVehiclePhysicsComponent>
   }
   pBVar3 = (BgVehiclePhysicsComponent *)
            (this->m_vehiclePhysicsObjects[0].buffer +
-           lVar2 + ((ulonglong)(param_1.id >> 0x10 & 0xff) + (ulonglong)(param_1.id & 0xffff) * 2) *
+           lVar2 + ((ulonglong)(compId.id >> 0x10 & 0xff) + (ulonglong)(compId.id & 0xffff) * 2) *
                    0x180 + -8);
-  if ((pBVar3->m_id).id == param_1.id) {
+  if ((pBVar3->m_id).id == compId.id) {
     return pBVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -488,25 +487,25 @@ BgVehiclePhysicsManager::GetComponentById<BgVehiclePhysicsComponent>
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetPathType(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetPathType(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 != (VehicleScriptField *)0x0) {
-    sVar1 = scr_const.follow;
-    if ((param_2->pathType != VEH_PATH_FOLLOW) &&
-       (sVar1 = scr_const.constrained, param_2->pathType != VEH_PATH_CONSTRAINED)) {
+  if (field != (VehicleScriptField *)0x0) {
+    value = scr_const.follow;
+    if ((veh->pathType != VEH_PATH_FOLLOW) &&
+       (value = scr_const.constrained, veh->pathType != VEH_PATH_CONSTRAINED)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xde,
                          ASSERT_TYPE_ASSERT,"","Unknown vehicle path type %i");
     }
-    Scr_AddConstString(param_1,sVar1);
+    Scr_AddConstString(scrContext,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -538,31 +537,31 @@ G_VehicleScriptField_GetPathType(scrContext_t *param_1,Vehicle *param_2,VehicleS
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_SetTopSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_SetTopSpeed(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
   float fVar2;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   fVar2 = fVar2 * 17.6;
   if (fVar2 < 0.0) {
-    Scr_ParamError(COM_ERR_2650,param_1,0,"Top speed must not be negative");
+    Scr_ParamError(COM_ERR_2650,scrContext,0,"Top speed must not be negative");
   }
-  param_2->topSpeedForward = fVar2;
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  veh->topSpeedForward = fVar2;
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    GVehicles::PhysicsSetTopSpeedFwd(GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle,fVar2);
+    GVehicles::PhysicsSetTopSpeedFwd(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,fVar2);
   }
   return;
 }
@@ -591,30 +590,30 @@ G_VehicleScriptField_SetTopSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleS
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetTopSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetTopSpeed(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
   float fVar2;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    fVar2 = GVehicles::PhysicsGetTopSpeedFwd(GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle);
+    fVar2 = GVehicles::PhysicsGetTopSpeedFwd(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle);
   }
   else {
-    fVar2 = param_2->topSpeedForward;
+    fVar2 = veh->topSpeedForward;
   }
-  Scr_AddFloat(param_1,fVar2 * 0.056818184);
+  Scr_AddFloat(scrContext,fVar2 * 0.056818184);
   return;
 }
 
@@ -642,40 +641,40 @@ G_VehicleScriptField_GetTopSpeed(scrContext_t *param_1,Vehicle *param_2,VehicleS
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_SetBrake(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_SetBrake(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
-  float fVar2;
+  float value;
   undefined1 extraout_var [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (!bVar1) {
-    Scr_Error(COM_ERR_2651,param_1,"Braking can only be set on physics vehicles");
+    Scr_Error(COM_ERR_2651,scrContext,"Braking can only be set on physics vehicles");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
-  auVar3 = ZEXT1664(CONCAT124(extraout_var,fVar2));
-  if ((fVar2 < 0.0) || (1.0 < fVar2)) {
-    Scr_Error(COM_ERR_2652,param_1,"Brake must be a value from 0 to 1");
-    fVar2 = auVar3._0_4_;
+  value = Scr_GetFloat(scrContext,0);
+  auVar2 = ZEXT1664(CONCAT124(extraout_var,value));
+  if ((value < 0.0) || (1.0 < value)) {
+    Scr_Error(COM_ERR_2652,scrContext,"Brake must be a value from 0 to 1");
+    value = auVar2._0_4_;
   }
   if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                        ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
   }
-  GVehicles::PhysicsSetInputControl(GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle,1,fVar2);
+  GVehicles::PhysicsSetInputControl(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,1,value);
   return;
 }
 
@@ -703,31 +702,30 @@ G_VehicleScriptField_SetBrake(scrContext_t *param_1,Vehicle *param_2,VehicleScri
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetBrake(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetBrake(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
-  float fVar2;
+  float value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    fVar2 = GVehicles::PhysicsGetInputControl
-                      (GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle,1);
+    value = GVehicles::PhysicsGetInputControl(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,1);
   }
   else {
-    fVar2 = 0.0;
+    value = 0.0;
   }
-  Scr_AddFloat(param_1,fVar2);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -766,53 +764,52 @@ G_VehicleScriptField_GetBrake(scrContext_t *param_1,Vehicle *param_2,VehicleScri
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_SetThrottle(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_SetThrottle(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
   VehicleDef *pVVar2;
-  float fVar3;
+  float value;
   undefined1 extraout_var [12];
-  undefined1 auVar4 [64];
+  undefined1 auVar3 [64];
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleScriptField *)0x0) {
+  if (field == (VehicleScriptField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (!bVar1) {
-    Scr_Error(COM_ERR_2653,param_1,"Throttle can be set only on physics vehicles");
+    Scr_Error(COM_ERR_2653,scrContext,"Throttle can be set only on physics vehicles");
   }
-  pVVar2 = G_Vehicle_GetServerDef(param_2->defIndex);
+  pVVar2 = G_Vehicle_GetServerDef(veh->defIndex);
   if (pVVar2 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if (param_2->drivingState == VEH_DRIVE_AI) {
+  if (veh->drivingState == VEH_DRIVE_AI) {
     if ((pVVar2->vehiclePhysicsDef).physicsEnabled == 0) {
 LAB_140d492ea:
-      Scr_Error(COM_ERR_2655,param_1,
+      Scr_Error(COM_ERR_2655,scrContext,
                 "Throttle can be set only on vehicles on a path in follow mode.");
       return;
     }
   }
-  else if (param_2->drivingState != VEH_DRIVE_PATH_FOLLOW) goto LAB_140d492ea;
-  fVar3 = Scr_GetFloat(param_1,0);
-  auVar4 = ZEXT1664(CONCAT124(extraout_var,fVar3));
-  if (fVar3 < 0.0) {
-    Scr_Error(COM_ERR_2654,param_1,"Throttle must be nonnegative");
-    fVar3 = auVar4._0_4_;
+  else if (veh->drivingState != VEH_DRIVE_PATH_FOLLOW) goto LAB_140d492ea;
+  value = Scr_GetFloat(scrContext,0);
+  auVar3 = ZEXT1664(CONCAT124(extraout_var,value));
+  if (value < 0.0) {
+    Scr_Error(COM_ERR_2654,scrContext,"Throttle must be nonnegative");
+    value = auVar3._0_4_;
   }
   if (GVehicles::ms_gVehiclesSystem != (GVehicles *)0x0) {
-    GVehicles::PhysicsSetInputControl(GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle,0,fVar3)
-    ;
+    GVehicles::PhysicsSetInputControl(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,0,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -844,31 +841,30 @@ LAB_140d492ea:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetThrottle(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetThrottle(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
-  float fVar2;
+  float value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    fVar2 = GVehicles::PhysicsGetInputControl
-                      (GVehicles::ms_gVehiclesSystem,param_2->physicsVehicle,0);
+    value = GVehicles::PhysicsGetInputControl(GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,0);
   }
   else {
-    fVar2 = 0.0;
+    value = 0.0;
   }
-  Scr_AddFloat(param_1,fVar2);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -898,20 +894,20 @@ G_VehicleScriptField_GetThrottle(scrContext_t *param_1,Vehicle *param_2,VehicleS
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptField_GetOrigin(scrContext_t *param_1,Vehicle *param_2,VehicleScriptField *param_3)
+G_VehicleScriptField_GetOrigin(scrContext_t *scrContext,Vehicle *veh,VehicleScriptField *field)
 
 {
   bool bVar1;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *pBVar2;
-  vehicle_physic_t *pvVar3;
+  vehicle_physic_t *value;
   
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_2->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -920,13 +916,13 @@ G_VehicleScriptField_GetOrigin(scrContext_t *param_1,Vehicle *param_2,VehicleScr
     }
     this = (BgVehiclePhysicsManager *)
            (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x170))();
-    pBVar2 = BgVehiclePhysicsManager::GetObjectById(this,param_2->physicsVehicle);
-    pvVar3 = (vehicle_physic_t *)((longlong)&pBVar2->m_transform + 0x24);
+    pBVar2 = BgVehiclePhysicsManager::GetObjectById(this,veh->physicsVehicle);
+    value = (vehicle_physic_t *)((longlong)&pBVar2->m_transform + 0x24);
   }
   else {
-    pvVar3 = &param_2->phys;
+    value = &veh->phys;
   }
-  Scr_AddVector(param_1,(float *)pvVar3);
+  Scr_AddVector(scrContext,(float *)value);
   return;
 }
 
@@ -953,7 +949,7 @@ G_VehicleScriptField_GetOrigin(scrContext_t *param_1,Vehicle *param_2,VehicleScr
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehicleScript_AddFields(scrContext_t *param_1)
+void __cdecl G_VehicleScript_AddFields(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -970,7 +966,7 @@ void __cdecl G_VehicleScript_AddFields(scrContext_t *param_1)
                          ASSERT_TYPE_ASSERT,"(!((field - vehicleFields) & ENTFIELD_MASK))","%s");
     }
     if (uVar2 != (uVar2 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*pVVar3->name,pVVar3->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*pVVar3->name,pVVar3->canonicalString,
                       (uint)(uVar2 & 0xffff) | 0x8000);
     pVVar3 = pVVar3 + 1;
     if (pVVar3->name == (scr_string_t *)0x0) {
@@ -1005,38 +1001,38 @@ void __cdecl G_VehicleScript_AddFields(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScript_SetField(scrContext_t *param_1,Vehicle *param_2,int param_3)
+void __cdecl G_VehicleScript_SetField(scrContext_t *scrContext,Vehicle *veh,int offset)
 
 {
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (8 < (uint)param_3) {
+  if (8 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x284,
                        ASSERT_TYPE_ASSERT,
                        "(static_cast< unsigned int >( offset ) < ( sizeof( *array_counter( vehicleFields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (param_3 < 0) {
+  if (offset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x285,
                        ASSERT_TYPE_ASSERT,"(offset >= 0)","%s");
   }
-  if (vehicleFields[param_3].setter ==
+  if (vehicleFields[offset].setter ==
       (_func___cdecl_void_scrContext_t_ptr_Vehicle_ptr_VehicleScriptField_ptr *)0x0) {
-    if (vehicleFields[param_3].ofs == 0) {
+    if (vehicleFields[offset].ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x28f,
                          ASSERT_TYPE_ASSERT,"(field->ofs)","%s");
     }
-    Scr_SetGenericField(param_1,(uchar *)param_2,vehicleFields[param_3].type,
-                        vehicleFields[param_3].ofs);
+    Scr_SetGenericField(scrContext,(uchar *)veh,vehicleFields[offset].type,vehicleFields[offset].ofs
+                       );
   }
   else {
-    (*vehicleFields[param_3].setter)(param_1,param_2,vehicleFields + param_3);
+    (*vehicleFields[offset].setter)(scrContext,veh,vehicleFields + offset);
   }
   return;
 }
@@ -1063,38 +1059,38 @@ void __cdecl G_VehicleScript_SetField(scrContext_t *param_1,Vehicle *param_2,int
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScript_GetField(scrContext_t *param_1,Vehicle *param_2,int param_3)
+void __cdecl G_VehicleScript_GetField(scrContext_t *scrContext,Vehicle *veh,int offset)
 
 {
-  if (param_2 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (8 < (uint)param_3) {
+  if (8 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x29a,
                        ASSERT_TYPE_ASSERT,
                        "(static_cast< unsigned int >( offset ) < ( sizeof( *array_counter( vehicleFields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (param_3 < 0) {
+  if (offset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x29b,
                        ASSERT_TYPE_ASSERT,"(offset >= 0)","%s");
   }
-  if (vehicleFields[param_3].getter ==
+  if (vehicleFields[offset].getter ==
       (_func___cdecl_void_scrContext_t_ptr_Vehicle_ptr_VehicleScriptField_ptr *)0x0) {
-    if (vehicleFields[param_3].ofs == 0) {
+    if (vehicleFields[offset].ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x2a5,
                          ASSERT_TYPE_ASSERT,"(field->ofs)","%s");
     }
-    Scr_GetGenericField(param_1,(uchar *)param_2,vehicleFields[param_3].type,
-                        vehicleFields[param_3].ofs);
+    Scr_GetGenericField(scrContext,(uchar *)veh,vehicleFields[offset].type,vehicleFields[offset].ofs
+                       );
   }
   else {
-    (*vehicleFields[param_3].getter)(param_1,param_2,vehicleFields + param_3);
+    (*vehicleFields[offset].getter)(scrContext,veh,vehicleFields + offset);
   }
   return;
 }
@@ -1120,17 +1116,17 @@ void __cdecl G_VehicleScript_GetField(scrContext_t *param_1,Vehicle *param_2,int
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_VehicleScript_IsVehicleSuspended(scr_entref_t param_1)
+bool __cdecl G_VehicleScript_IsVehicleSuspended(scr_entref_t entref)
 
 {
   bool bVar1;
   GVehicles *this;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  if ((param_1.entclass == ENTITY_CLASS_GENTITY) && (param_1.entnum < 0x800)) {
-    pgVar2 = g_entities + ((ulonglong)param_1 & 0xffffffff);
+  if ((entref.entclass == ENTITY_CLASS_GENTITY) && (entref.entnum < 0x800)) {
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
     this = GVehicles::GetVehicleSystem();
-    bVar1 = GVehicles::IsSuspended(this,pgVar2);
+    bVar1 = GVehicles::IsSuspended(this,ent);
     return bVar1;
   }
   return false;
@@ -1162,18 +1158,18 @@ bool __cdecl G_VehicleScript_IsVehicleSuspended(scr_entref_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl G_VehicleScript_CheckVehicleSuspended(scrContext_t *param_1,scr_entref_t param_2)
+bool __cdecl G_VehicleScript_CheckVehicleSuspended(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   GVehicles *this;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
-  if ((param_2.entclass == ENTITY_CLASS_GENTITY) && (param_2.entnum < 0x800)) {
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+  if ((entref.entclass == ENTITY_CLASS_GENTITY) && (entref.entnum < 0x800)) {
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
     this = GVehicles::GetVehicleSystem();
-    bVar2 = GVehicles::IsSuspended(this,pgVar3);
+    bVar2 = GVehicles::IsSuspended(this,ent);
   }
   else {
     bVar2 = false;
@@ -1186,7 +1182,7 @@ bool __cdecl G_VehicleScript_CheckVehicleSuspended(scrContext_t *param_1,scr_ent
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_vehScriptCheckSuspended);
   if (((pdVar1->current).enabled != false) && (bVar2 != false)) {
-    Scr_ObjectError(COM_ERR_5847,param_1,"Can call it on a Suspended Vehicle");
+    Scr_ObjectError(COM_ERR_5847,scrContext,"Can call it on a Suspended Vehicle");
   }
   return bVar2;
 }
@@ -1217,18 +1213,18 @@ bool __cdecl G_VehicleScript_CheckVehicleSuspended(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-gentity_s * __cdecl G_VehicleScript_GetVehicleEntity(scrContext_t *param_1,scr_entref_t param_2)
+gentity_s * __cdecl G_VehicleScript_GetVehicleEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   char *pcVar1;
   gentity_s *pgVar2;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5848,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_5848,scrContext,"not an entity");
     return (gentity_s *)0x0;
   }
-  if ((int)param_2.entnum < 0x800) {
-    pgVar2 = g_entities + (int)param_2.entnum;
+  if ((int)entref.entnum < 0x800) {
+    pgVar2 = g_entities + (int)entref.entnum;
     if ((pgVar2->s).eType == ET_VEHICLE_SPAWNER) {
       SL_ConvertToString(pgVar2->classname);
       if (pgVar2->targetname != 0) {
@@ -1237,7 +1233,7 @@ gentity_s * __cdecl G_VehicleScript_GetVehicleEntity(scrContext_t *param_1,scr_e
       pcVar1 = va(
                  "Trying to call a vehicle command on a spawner.\nEntity \'%s\' Classname \'%s\' at (%.0f %.0f %.0f)\n"
                  );
-      Scr_Error(COM_ERR_2657,param_1,pcVar1);
+      Scr_Error(COM_ERR_2657,scrContext,pcVar1);
     }
     if (pgVar2->classname != scr_const.script_vehicle) {
       SL_ConvertToString(pgVar2->classname);
@@ -1247,7 +1243,7 @@ gentity_s * __cdecl G_VehicleScript_GetVehicleEntity(scrContext_t *param_1,scr_e
       pcVar1 = va(
                  "Trying to call a vehicle command on a non-script_vehicle entity.\nEntity \'%s\' Classname \'%s\' at (%.0f %.0f %.0f)\n"
                  );
-      Scr_Error(COM_ERR_2658,param_1,pcVar1);
+      Scr_Error(COM_ERR_2658,scrContext,pcVar1);
     }
     if (pgVar2->vehicle != (Vehicle *)0x0) {
       return pgVar2;
@@ -1283,26 +1279,26 @@ gentity_s * __cdecl G_VehicleScript_GetVehicleEntity(scrContext_t *param_1,scr_e
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetActiveCount(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_GetActiveCount(scrContext_t *scrContext)
 
 {
   int iVar1;
   Vehicle *pVVar2;
-  int iVar3;
-  int iVar4;
+  int value;
+  int vehIndex;
   
-  iVar3 = 0;
-  iVar4 = 0;
+  value = 0;
+  vehIndex = 0;
   do {
-    pVVar2 = G_Vehicle_Get(iVar4);
-    iVar1 = iVar3 + 1;
+    pVVar2 = G_Vehicle_Get(vehIndex);
+    iVar1 = value + 1;
     if (pVVar2->ent == (gentity_s *)0x0) {
-      iVar1 = iVar3;
+      iVar1 = value;
     }
-    iVar3 = iVar1;
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 0x80);
-  Scr_AddInt(param_1,iVar3);
+    value = iVar1;
+    vehIndex = vehIndex + 1;
+  } while (vehIndex < 0x80);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -1316,7 +1312,7 @@ void __cdecl G_VehicleScriptCmd_GetActiveCount(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_Precache(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_Precache(scrContext_t *scrContext)
 
 {
   return;
@@ -1347,18 +1343,18 @@ void __cdecl G_VehicleScriptCmd_Precache(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_Spawn(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_Spawn(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
-  gentity_s *pgVar8;
-  double dVar9;
+  scr_string_t from;
+  scr_string_t stringValue;
+  uint uVar3;
+  char *pcVar4;
+  gentity_s *player;
+  gentity_s *ent;
+  double dVar5;
   undefined1 auStack_b8 [32];
   double local_98;
   char *local_90;
@@ -1368,58 +1364,58 @@ void __cdecl G_VehicleScriptCmd_Spawn(scrContext_t *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_b8;
-  pcVar6 = Scr_GetString(param_1,0);
-  sVar3 = Scr_GetConstString(param_1,1);
-  sVar4 = Scr_GetConstString(param_1,2);
-  Scr_GetVector(param_1,3,&local_88);
-  Scr_GetVector(param_1,4,&local_78);
-  pgVar7 = (gentity_s *)0x0;
-  uVar5 = Scr_GetNumParam(param_1);
-  if (5 < uVar5) {
-    VVar1 = Scr_GetType(param_1,5);
+  pcVar4 = Scr_GetString(scrContext,0);
+  from = Scr_GetConstString(scrContext,1);
+  stringValue = Scr_GetConstString(scrContext,2);
+  Scr_GetVector(scrContext,3,&local_88);
+  Scr_GetVector(scrContext,4,&local_78);
+  player = (gentity_s *)0x0;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (5 < uVar3) {
+    VVar1 = Scr_GetType(scrContext,5);
     if (VVar1 != VAR_UNDEFINED) {
-      pgVar7 = GScr_GetEntity(5);
-      if ((pgVar7 != (gentity_s *)0x0) && (pgVar7->client == (gclient_s *)0x0)) {
-        Scr_ParamError(COM_ERR_2662,param_1,5,"Owner entity is not a player");
+      player = GScr_GetEntity(5);
+      if ((player != (gentity_s *)0x0) && (player->client == (gclient_s *)0x0)) {
+        Scr_ParamError(COM_ERR_2662,scrContext,5,"Owner entity is not a player");
       }
     }
   }
-  pgVar8 = G_Utils_SpawnEntity();
-  Scr_SetString(&pgVar8->classname,scr_const.script_vehicle);
-  Scr_SetString(&pgVar8->script_classname,scr_const.script_vehicle);
-  bVar2 = G_Utils_IsNameCompositeModel(pcVar6);
+  ent = G_Utils_SpawnEntity();
+  Scr_SetString(&ent->classname,scr_const.script_vehicle);
+  Scr_SetString(&ent->script_classname,scr_const.script_vehicle);
+  bVar2 = G_Utils_IsNameCompositeModel(pcVar4);
   if (bVar2) {
-    G_Utils_SetCompositeModel(pgVar8,ET_VEHICLE,pcVar6);
+    G_Utils_SetCompositeModel(ent,ET_VEHICLE,pcVar4);
   }
   else {
-    G_Utils_SetModel(pgVar8,pcVar6);
-    if (pgVar8->model == 0) {
-      dVar9 = (double)local_88.v[2];
-      SL_ConvertToString(sVar4);
-      local_98 = dVar9;
-      local_90 = pcVar6;
-      pcVar6 = va("A vehicle of type %s spawned at (%f, %f, %f ) when its model %s was not loaded.")
+    G_Utils_SetModel(ent,pcVar4);
+    if (ent->model == 0) {
+      dVar5 = (double)local_88.v[2];
+      SL_ConvertToString(stringValue);
+      local_98 = dVar5;
+      local_90 = pcVar4;
+      pcVar4 = va("A vehicle of type %s spawned at (%f, %f, %f ) when its model %s was not loaded.")
       ;
-      Scr_Error(COM_ERR_2663,param_1,pcVar6);
+      Scr_Error(COM_ERR_2663,scrContext,pcVar4);
     }
   }
-  Scr_SetString(&pgVar8->targetname,sVar3);
-  (pgVar8->r).currentOrigin.v[0] = local_88.v[0];
-  (pgVar8->r).currentOrigin.v[1] = local_88.v[1];
-  (pgVar8->r).currentOrigin.v[2] = local_88.v[2];
-  (pgVar8->r).currentAngles.v[0] = local_78.v[0];
-  (pgVar8->r).currentAngles.v[1] = local_78.v[1];
-  (pgVar8->r).currentAngles.v[2] = local_78.v[2];
-  uVar5 = Scr_GetNumParam(param_1);
-  if (6 < uVar5) {
-    Scr_GetVector(param_1,6,&local_68);
-    (pgVar8->s).lerp.pos.trDelta.v[0] = local_68.v[0];
-    (pgVar8->s).lerp.pos.trDelta.v[1] = local_68.v[1];
-    (pgVar8->s).lerp.pos.trDelta.v[2] = local_68.v[2];
+  Scr_SetString(&ent->targetname,from);
+  (ent->r).currentOrigin.v[0] = local_88.v[0];
+  (ent->r).currentOrigin.v[1] = local_88.v[1];
+  (ent->r).currentOrigin.v[2] = local_88.v[2];
+  (ent->r).currentAngles.v[0] = local_78.v[0];
+  (ent->r).currentAngles.v[1] = local_78.v[1];
+  (ent->r).currentAngles.v[2] = local_78.v[2];
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (6 < uVar3) {
+    Scr_GetVector(scrContext,6,&local_68);
+    (ent->s).lerp.pos.trDelta.v[0] = local_68.v[0];
+    (ent->s).lerp.pos.trDelta.v[1] = local_68.v[1];
+    (ent->s).lerp.pos.trDelta.v[2] = local_68.v[2];
   }
-  pcVar6 = SL_ConvertToString(sVar4);
-  G_Vehicle_Create(pgVar8,pcVar6,pgVar7,0);
-  GScr_AddEntity(pgVar8);
+  pcVar4 = SL_ConvertToString(stringValue);
+  G_Vehicle_Create(ent,pcVar4,player,0);
+  GScr_AddEntity(ent);
   return;
 }
 
@@ -1447,7 +1443,7 @@ void __cdecl G_VehicleScriptCmd_Spawn(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_IsOnGround(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_IsOnGround(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -1458,7 +1454,7 @@ void __cdecl G_VehicleScriptCmd_IsOnGround(scrContext_t *param_1,scr_entref_t pa
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *pBVar6;
   
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar4->vehicle;
   if (pVVar1 != (Vehicle *)0x0) {
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
@@ -1472,12 +1468,12 @@ void __cdecl G_VehicleScriptCmd_IsOnGround(scrContext_t *param_1,scr_entref_t pa
                            ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
       cVar3 = (**(code **)(pBVar6->_padding_ + 0x40))(pBVar6);
-      Scr_AddInt(param_1,(uint)(cVar3 == '\0'));
+      Scr_AddInt(scrContext,(uint)(cVar3 == '\0'));
       return;
     }
   }
-  Scr_Error(COM_ERR_2664,param_1,"Vehicle_IsOnGround() must be called on a physics enabled vehicle")
-  ;
+  Scr_Error(COM_ERR_2664,scrContext,
+            "Vehicle_IsOnGround() must be called on a physics enabled vehicle");
   return;
 }
 
@@ -1503,29 +1499,29 @@ void __cdecl G_VehicleScriptCmd_IsOnGround(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetArray(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_GetArray(scrContext_t *scrContext)
 
 {
-  gentity_s *pgVar1;
-  uint uVar2;
-  Vehicle *pVVar3;
-  int iVar4;
+  gentity_s *ent;
+  uint uVar1;
+  Vehicle *pVVar2;
+  int vehIndex;
   
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 != 0) {
-    Scr_Error(COM_ERR_6203,param_1,"Cannot call Vehicle_GetArray() with parameters");
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 != 0) {
+    Scr_Error(COM_ERR_6203,scrContext,"Cannot call Vehicle_GetArray() with parameters");
   }
-  Scr_MakeArray(param_1);
-  iVar4 = 0;
+  Scr_MakeArray(scrContext);
+  vehIndex = 0;
   do {
-    pVVar3 = G_Vehicle_Get(iVar4);
-    pgVar1 = pVVar3->ent;
-    if ((pgVar1 != (gentity_s *)0x0) && ((pgVar1->s).eType != ET_VEHICLE_SPAWNER)) {
-      GScr_AddEntity(pgVar1);
-      Scr_AddArray(param_1);
+    pVVar2 = G_Vehicle_Get(vehIndex);
+    ent = pVVar2->ent;
+    if ((ent != (gentity_s *)0x0) && ((ent->s).eType != ET_VEHICLE_SPAWNER)) {
+      GScr_AddEntity(ent);
+      Scr_AddArray(scrContext);
     }
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 0x80);
+    vehIndex = vehIndex + 1;
+  } while (vehIndex < 0x80);
   return;
 }
 
@@ -1571,7 +1567,7 @@ void __cdecl G_VehicleScriptCmd_GetArray(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetSpawnerArray(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_GetSpawnerArray(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1579,25 +1575,25 @@ void __cdecl G_VehicleScriptCmd_GetSpawnerArray(scrContext_t *param_1)
   ulonglong uVar3;
   ulonglong uVar4;
   ulonglong uVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
   
   uVar3 = 0;
   sVar2 = 0;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (1 < uVar1) {
-    Scr_Error(COM_ERR_2665,param_1,
+    Scr_Error(COM_ERR_2665,scrContext,
               "Vehicle_GetSpawnerArray() must provide 0 arguments or a targetname.");
   }
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 1) {
-    sVar2 = Scr_GetConstString(param_1,0);
+    sVar2 = Scr_GetConstString(scrContext,0);
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar4 = uVar3;
   uVar5 = uVar3;
   if (0 < level.num_entities) {
     do {
-      pgVar6 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar5);
+      ent = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar5);
       if (0x7ff < (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1616,12 +1612,12 @@ void __cdecl G_VehicleScriptCmd_GetSpawnerArray(scrContext_t *param_1)
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (((g_entityIsInUse[uVar4] != '\0') && ((pgVar6->s).eType == ET_VEHICLE_SPAWNER)) &&
+      if (((g_entityIsInUse[uVar4] != '\0') && ((ent->s).eType == ET_VEHICLE_SPAWNER)) &&
          ((sVar2 == 0 ||
           (*(scr_string_t *)((longlong)((level.gentities)->flags).m_flags + (uVar5 - 0xc)) == sVar2)
           ))) {
-        GScr_AddEntity(pgVar6);
-        Scr_AddArray(param_1);
+        GScr_AddEntity(ent);
+        Scr_AddArray(scrContext);
       }
       uVar1 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar1;
@@ -1663,27 +1659,27 @@ void __cdecl G_VehicleScriptCmd_GetSpawnerArray(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetArrayInRadius(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_GetArrayInRadius(scrContext_t *scrContext)
 
 {
   ushort uVar1;
   undefined1 auVar2 [16];
   float fVar3;
   uint uVar4;
-  gentity_s *pgVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  gentity_s *ent;
+  uint uVar5;
+  ulonglong uVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  undefined1 auVar10 [64];
+  undefined1 auVar9 [64];
   undefined1 extraout_var_00 [60];
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
+  float fVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_228 [32];
   PhysicsQuery_Collected<unsigned_short> local_1d8;
   vec3_t local_1c8;
@@ -1694,42 +1690,42 @@ void __cdecl G_VehicleScriptCmd_GetArrayInRadius(scrContext_t *param_1)
   undefined1 extraout_var [60];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_228;
-  Scr_GetVector(param_1,0,&local_1c8);
-  auVar10._0_4_ = Scr_GetFloat(param_1,1);
-  auVar10._4_60_ = extraout_var;
-  auVar15 = ZEXT464(0xbf800000);
-  auVar13 = ZEXT1664(auVar10._0_16_);
-  fVar16 = auVar10._0_4_ * auVar10._0_4_;
-  uVar4 = Scr_GetNumParam(param_1);
-  auVar12 = auVar13._0_16_;
+  Scr_GetVector(scrContext,0,&local_1c8);
+  auVar9._0_4_ = Scr_GetFloat(scrContext,1);
+  auVar9._4_60_ = extraout_var;
+  auVar14 = ZEXT464(0xbf800000);
+  auVar12 = ZEXT1664(auVar9._0_16_);
+  fVar15 = auVar9._0_4_ * auVar9._0_4_;
+  uVar4 = Scr_GetNumParam(scrContext);
+  auVar11 = auVar12._0_16_;
   if (2 < (int)uVar4) {
-    auVar15._0_4_ = Scr_GetFloat(param_1,2);
-    auVar12 = auVar13._0_16_;
-    auVar15._4_60_ = extraout_var_00;
-    auVar15 = ZEXT1664(auVar15._0_16_);
+    auVar14._0_4_ = Scr_GetFloat(scrContext,2);
+    auVar11 = auVar12._0_16_;
+    auVar14._4_60_ = extraout_var_00;
+    auVar14 = ZEXT1664(auVar14._0_16_);
   }
-  uVar7 = 0;
-  auVar2 = vmaxss_avx(auVar15._0_16_,auVar12);
-  fVar17 = auVar2._0_4_ * 0.5;
-  fVar11 = auVar12._0_4_;
-  local_1a8[0]._0_4_ = local_1c8.v[0] - fVar11;
-  local_1a8[0]._4_4_ = local_1c8.v[1] - fVar11;
-  local_1a8[0]._8_4_ = (fVar17 + local_1c8.v[2]) - fVar17;
-  local_1b8.v[0] = local_1c8.v[0] + fVar11;
+  uVar6 = 0;
+  auVar2 = vmaxss_avx(auVar14._0_16_,auVar11);
+  fVar16 = auVar2._0_4_ * 0.5;
+  fVar10 = auVar11._0_4_;
+  local_1a8[0]._0_4_ = local_1c8.v[0] - fVar10;
+  local_1a8[0]._4_4_ = local_1c8.v[1] - fVar10;
+  local_1a8[0]._8_4_ = (fVar16 + local_1c8.v[2]) - fVar16;
+  local_1b8.v[0] = local_1c8.v[0] + fVar10;
   local_1d8.ids = local_178;
   local_1d8.count = 0;
-  local_1b8.v[1] = local_1c8.v[1] + fVar11;
-  local_1b8.v[2] = fVar17 + local_1c8.v[2] + fVar17;
+  local_1b8.v[1] = local_1c8.v[1] + fVar10;
+  local_1b8.v[2] = fVar16 + local_1c8.v[2] + fVar16;
   local_1d8.countMax = 0x80;
   PhysicsQuery_ImmediateAABBBroadphaseQuery
             (PHYSICS_WORLD_ID_FIRST,local_1a8,&local_1b8,0x800000,0,(int *)0x0,&local_1d8,
              (PhysicsQuery_Collected<unsigned_int> *)0x0,true);
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   if (local_1d8.count != 0) {
     uVar4 = 0x7fffffff;
-    fVar17 = 0.0;
+    fVar16 = 0.0;
     do {
-      uVar1 = local_1d8.ids[uVar7];
+      uVar1 = local_1d8.ids[uVar6];
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1749,32 +1745,32 @@ void __cdecl G_VehicleScriptCmd_GetArrayInRadius(scrContext_t *param_1)
                            "%s");
       }
       if ((g_entityIsInUse[uVar1] != '\0') &&
-         (pgVar5 = g_entities + uVar1, pgVar5->vehicle != (Vehicle *)0x0)) {
-        fVar14 = auVar15._0_4_;
-        fVar11 = local_1c8.v[1] - (pgVar5->r).currentOrigin.v[1];
-        if (fVar14 <= fVar17) {
-          fVar14 = local_1c8.v[0] - (pgVar5->r).currentOrigin.v[0];
-          fVar3 = local_1c8.v[2] - (pgVar5->r).currentOrigin.v[2];
-          fVar11 = fVar11 * fVar11 + fVar14 * fVar14 + fVar3 * fVar3;
-          bVar9 = fVar11 == fVar16;
-          bVar8 = fVar11 < fVar16;
+         (ent = g_entities + uVar1, ent->vehicle != (Vehicle *)0x0)) {
+        fVar13 = auVar14._0_4_;
+        fVar10 = local_1c8.v[1] - (ent->r).currentOrigin.v[1];
+        if (fVar13 <= fVar16) {
+          fVar13 = local_1c8.v[0] - (ent->r).currentOrigin.v[0];
+          fVar3 = local_1c8.v[2] - (ent->r).currentOrigin.v[2];
+          fVar10 = fVar10 * fVar10 + fVar13 * fVar13 + fVar3 * fVar3;
+          bVar8 = fVar10 == fVar15;
+          bVar7 = fVar10 < fVar15;
         }
         else {
-          fVar3 = local_1c8.v[0] - (pgVar5->r).currentOrigin.v[0];
-          if (fVar16 < fVar11 * fVar11 + fVar3 * fVar3) goto LAB_140d4b0ce;
-          fVar11 = (float)((uint)(local_1c8.v[2] - (pgVar5->r).currentOrigin.v[2]) & uVar4);
-          bVar9 = fVar11 == fVar14;
-          bVar8 = fVar11 < fVar14;
+          fVar3 = local_1c8.v[0] - (ent->r).currentOrigin.v[0];
+          if (fVar15 < fVar10 * fVar10 + fVar3 * fVar3) goto LAB_140d4b0ce;
+          fVar10 = (float)((uint)(local_1c8.v[2] - (ent->r).currentOrigin.v[2]) & uVar4);
+          bVar8 = fVar10 == fVar13;
+          bVar7 = fVar10 < fVar13;
         }
-        if (bVar8 || bVar9) {
-          GScr_AddEntity(pgVar5);
-          Scr_AddArray(param_1);
+        if (bVar7 || bVar8) {
+          GScr_AddEntity(ent);
+          Scr_AddArray(scrContext);
         }
       }
 LAB_140d4b0ce:
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < local_1d8.count);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < local_1d8.count);
   }
   return;
 }
@@ -1812,62 +1808,62 @@ LAB_140d4b0ce:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScript_TeleportInternal(Vehicle *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_VehicleScript_TeleportInternal(Vehicle *veh,vec3_t *origin,vec3_t *angles)
 
 {
   LerpEntityState *pLVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
+  uint instanceId;
+  gentity_s *ent;
   GVehicles *this;
-  bool bVar4;
-  VehicleDef *pVVar5;
-  G_PhysicsObject *pGVar6;
+  bool bVar2;
+  VehicleDef *pVVar3;
+  G_PhysicsObject *pGVar4;
   undefined1 auStackY_88 [32];
   vec4_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x431,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar5 = G_Vehicle_GetServerDef(param_1->defIndex);
-  pgVar3 = param_1->ent;
-  if (pgVar3 == (gentity_s *)0x0) {
+  pVVar3 = G_Vehicle_GetServerDef(veh->defIndex);
+  ent = veh->ent;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x437,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pLVar1 = &(pgVar3->s).lerp;
+  pLVar1 = &(ent->s).lerp;
   (pLVar1->eFlags).m_flags[0] = (pLVar1->eFlags).m_flags[0] ^ 4;
-  (param_1->phys).origin.v[0] = param_2->v[0];
-  (param_1->phys).origin.v[1] = param_2->v[1];
-  (param_1->phys).origin.v[2] = param_2->v[2];
-  (param_1->phys).angles.v[0] = param_3->v[0];
-  (param_1->phys).angles.v[1] = param_3->v[1];
-  (param_1->phys).angles.v[2] = param_3->v[2];
-  G_Vehicle_SetPosition(pgVar3,param_2,&(param_1->phys).vel,param_3,false);
-  (param_1->phys).prevOrigin.v[0] = param_2->v[0];
-  (param_1->phys).prevOrigin.v[1] = param_2->v[1];
-  (param_1->phys).prevOrigin.v[2] = param_2->v[2];
-  (param_1->phys).prevAngles.v[0] = param_3->v[0];
-  (param_1->phys).prevAngles.v[1] = param_3->v[1];
-  (param_1->phys).prevAngles.v[2] = param_3->v[2];
-  G_Vehicle_ResetWheels(pgVar3,&param_1->phys);
-  if ((pVVar5->type == VEH_WHEELS_4) || (pVVar5->type == VEH_TREADED)) {
-    G_Vehicle_GroundPlant(pgVar3,&param_1->phys,0);
+  (veh->phys).origin.v[0] = origin->v[0];
+  (veh->phys).origin.v[1] = origin->v[1];
+  (veh->phys).origin.v[2] = origin->v[2];
+  (veh->phys).angles.v[0] = angles->v[0];
+  (veh->phys).angles.v[1] = angles->v[1];
+  (veh->phys).angles.v[2] = angles->v[2];
+  G_Vehicle_SetPosition(ent,origin,&(veh->phys).vel,angles,false);
+  (veh->phys).prevOrigin.v[0] = origin->v[0];
+  (veh->phys).prevOrigin.v[1] = origin->v[1];
+  (veh->phys).prevOrigin.v[2] = origin->v[2];
+  (veh->phys).prevAngles.v[0] = angles->v[0];
+  (veh->phys).prevAngles.v[1] = angles->v[1];
+  (veh->phys).prevAngles.v[2] = angles->v[2];
+  G_Vehicle_ResetWheels(ent,&veh->phys);
+  if ((pVVar3->type == VEH_WHEELS_4) || (pVVar3->type == VEH_TREADED)) {
+    G_Vehicle_GroundPlant(ent,&veh->phys,0);
   }
-  G_Vehicle_SetPosition(pgVar3,&(param_1->phys).origin,&vec3_origin,&(param_1->phys).angles,true);
-  (param_1->phys).prevOrigin.v[0] = (param_1->phys).origin.v[0];
-  (param_1->phys).prevOrigin.v[1] = (param_1->phys).origin.v[1];
-  (param_1->phys).prevOrigin.v[2] = (param_1->phys).origin.v[2];
-  (param_1->phys).prevAngles.v[0] = (param_1->phys).angles.v[0];
-  (param_1->phys).prevAngles.v[1] = (param_1->phys).angles.v[1];
-  (param_1->phys).prevAngles.v[2] = (param_1->phys).angles.v[2];
-  bVar4 = BGVehicles::PhysicsIsValid(param_1->physicsVehicle);
-  if (bVar4) {
-    AnglesToQuat(&(param_1->phys).angles,&local_58);
+  G_Vehicle_SetPosition(ent,&(veh->phys).origin,&vec3_origin,&(veh->phys).angles,true);
+  (veh->phys).prevOrigin.v[0] = (veh->phys).origin.v[0];
+  (veh->phys).prevOrigin.v[1] = (veh->phys).origin.v[1];
+  (veh->phys).prevOrigin.v[2] = (veh->phys).origin.v[2];
+  (veh->phys).prevAngles.v[0] = (veh->phys).angles.v[0];
+  (veh->phys).prevAngles.v[1] = (veh->phys).angles.v[1];
+  (veh->phys).prevAngles.v[2] = (veh->phys).angles.v[2];
+  bVar2 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
+  if (bVar2) {
+    AnglesToQuat(&(veh->phys).angles,&local_58);
     this = GVehicles::ms_gVehiclesSystem;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1875,19 +1871,19 @@ void __cdecl G_VehicleScript_TeleportInternal(Vehicle *param_1,vec3_t *param_2,v
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
     GVehicles::PhysicsSetLinearVelocity
-              (GVehicles::ms_gVehiclesSystem,param_1->physicsVehicle,&vec3_origin);
-    GVehicles::PhysicsSetAngularVelocity(this,param_1->physicsVehicle,&vec3_origin);
+              (GVehicles::ms_gVehiclesSystem,veh->physicsVehicle,&vec3_origin);
+    GVehicles::PhysicsSetAngularVelocity(this,veh->physicsVehicle,&vec3_origin);
   }
-  pGVar6 = G_PhysicsObject_Get(pgVar3);
-  if (pGVar6 == (G_PhysicsObject *)0x0) {
+  pGVar4 = G_PhysicsObject_Get(ent);
+  if (pGVar4 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x458,
                        ASSERT_TYPE_ASSERT,"( physObj )","%s");
   }
-  uVar2 = *(uint *)((longlong)&pGVar6->_padding_ + 4);
-  if (uVar2 != 0xffffffff) {
-    AnglesToQuat(param_3,&local_58);
-    Physics_WarpInstanceTo(PHYSICS_WORLD_ID_FIRST,uVar2,param_2,&local_58,false);
+  instanceId = *(uint *)((longlong)&pGVar4->_padding_ + 4);
+  if (instanceId != 0xffffffff) {
+    AnglesToQuat(angles,&local_58);
+    Physics_WarpInstanceTo(PHYSICS_WORLD_ID_FIRST,instanceId,origin,&local_58,false);
   }
   return;
 }
@@ -1918,14 +1914,14 @@ void __cdecl G_VehicleScript_TeleportInternal(Vehicle *param_1,vec3_t *param_2,v
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_Teleport(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_Teleport(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  bool bVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  playerState_s *ppVar5;
+  Vehicle *veh;
+  bool bVar1;
+  int iVar2;
+  gentity_s *pgVar3;
+  playerState_s *ppVar4;
   BgVehicleComponentPathFollower *this;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
@@ -1933,38 +1929,38 @@ void __cdecl G_VehicleScriptCmd_Teleport(scrContext_t *param_1,scr_entref_t para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar4->vehicle;
-    if (pVVar1 == (Vehicle *)0x0) {
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar1) {
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    veh = pgVar3->vehicle;
+    if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x47d,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    Scr_GetVector(param_1,0,&local_48);
-    Scr_GetVector(param_1,1,&local_38);
-    iVar3 = EntHandle::isDefined(&(pgVar4->r).ownerNum);
-    if (iVar3 != 0) {
-      pgVar4 = EntHandle::ent(&(pgVar4->r).ownerNum);
-      ppVar5 = G_GetEntityPlayerState(pgVar4);
-      if ((ppVar5 != (playerState_s *)0x0) && ((ppVar5->vehicleState).entity != 0x7ff)) {
-        (ppVar5->vehicleState).origin.v[0] = local_48.v[0];
-        (ppVar5->vehicleState).origin.v[1] = local_48.v[1];
-        (ppVar5->vehicleState).origin.v[2] = local_48.v[2];
-        (ppVar5->vehicleState).angles.v[0] = local_38.v[0];
-        (ppVar5->vehicleState).angles.v[1] = local_38.v[1];
-        (ppVar5->vehicleState).angles.v[2] = local_38.v[2];
+    Scr_GetVector(scrContext,0,&local_48);
+    Scr_GetVector(scrContext,1,&local_38);
+    iVar2 = EntHandle::isDefined(&(pgVar3->r).ownerNum);
+    if (iVar2 != 0) {
+      pgVar3 = EntHandle::ent(&(pgVar3->r).ownerNum);
+      ppVar4 = G_GetEntityPlayerState(pgVar3);
+      if ((ppVar4 != (playerState_s *)0x0) && ((ppVar4->vehicleState).entity != 0x7ff)) {
+        (ppVar4->vehicleState).origin.v[0] = local_48.v[0];
+        (ppVar4->vehicleState).origin.v[1] = local_48.v[1];
+        (ppVar4->vehicleState).origin.v[2] = local_48.v[2];
+        (ppVar4->vehicleState).angles.v[0] = local_38.v[0];
+        (ppVar4->vehicleState).angles.v[1] = local_38.v[1];
+        (ppVar4->vehicleState).angles.v[2] = local_38.v[2];
       }
     }
-    G_VehicleScript_TeleportInternal(pVVar1,&local_48,&local_38);
-    if (pVVar1->drivingState - VEH_DRIVE_PATH_CONSTRAINED < 2) {
-      (pVVar1->pathPos).origin.v[0] = local_48.v[0];
-      (pVVar1->pathPos).origin.v[1] = local_48.v[1];
-      (pVVar1->pathPos).origin.v[2] = local_48.v[2];
-      (pVVar1->pathPos).angles.v[0] = local_38.v[0];
-      (pVVar1->pathPos).angles.v[1] = local_38.v[1];
-      (pVVar1->pathPos).angles.v[2] = local_38.v[2];
+    G_VehicleScript_TeleportInternal(veh,&local_48,&local_38);
+    if (veh->drivingState - VEH_DRIVE_PATH_CONSTRAINED < 2) {
+      (veh->pathPos).origin.v[0] = local_48.v[0];
+      (veh->pathPos).origin.v[1] = local_48.v[1];
+      (veh->pathPos).origin.v[2] = local_48.v[2];
+      (veh->pathPos).angles.v[0] = local_38.v[0];
+      (veh->pathPos).angles.v[1] = local_38.v[1];
+      (veh->pathPos).angles.v[2] = local_38.v[2];
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1972,7 +1968,7 @@ void __cdecl G_VehicleScriptCmd_Teleport(scrContext_t *param_1,scr_entref_t para
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
     this = GVehicles::PhysicsGetComponentPathFollower
-                     (GVehicles::ms_gVehiclesSystem,pVVar1->physicsVehicle);
+                     (GVehicles::ms_gVehiclesSystem,veh->physicsVehicle);
     if (this != (BgVehicleComponentPathFollower *)0x0) {
       BgVehiclePhysicsComponent::SetPause((BgVehiclePhysicsComponent *)this,3.4028235e+38);
     }
@@ -2006,29 +2002,29 @@ void __cdecl G_VehicleScriptCmd_Teleport(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_AttachPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_AttachPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  short sVar5;
-  gentity_s *pgVar6;
+  Vehicle *veh;
+  float fVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  short nodeIdx;
+  gentity_s *pgVar4;
   BgVehicleComponentPathFollower *this;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar4 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar4) {
-    pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar6->vehicle;
-    sVar5 = G_VehiclePathScr_GetNodeIndex(param_1,0);
-    bVar4 = G_VehiclePath_AttachPathPos(&pVVar1->pathPos,sVar5);
-    if (!bVar4) {
-      Scr_Error(COM_ERR_2666,param_1,"AttachPath: Unable to attach to path node");
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar3) {
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    veh = pgVar4->vehicle;
+    nodeIdx = G_VehiclePathScr_GetNodeIndex(scrContext,0);
+    bVar3 = G_VehiclePath_AttachPathPos(&veh->pathPos,nodeIdx);
+    if (!bVar3) {
+      Scr_Error(COM_ERR_2666,scrContext,"AttachPath: Unable to attach to path node");
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2036,19 +2032,19 @@ void __cdecl G_VehicleScriptCmd_AttachPath(scrContext_t *param_1,scr_entref_t pa
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
     this = GVehicles::PhysicsGetComponentPathFollower
-                     (GVehicles::ms_gVehiclesSystem,pVVar1->physicsVehicle);
+                     (GVehicles::ms_gVehiclesSystem,veh->physicsVehicle);
     if (this != (BgVehicleComponentPathFollower *)0x0) {
-      BgVehicleComponentPathFollower::StartPath(this,sVar5);
+      BgVehicleComponentPathFollower::StartPath(this,nodeIdx);
     }
-    local_28.v[0] = (pVVar1->pathPos).angles.v[0];
-    local_28.v[1] = (pVVar1->pathPos).angles.v[1];
-    local_28.v[2] = (pVVar1->pathPos).angles.v[2];
-    if (pVVar1->transMode == VEH_TRANS_REVERSE) {
-      fVar2 = (local_28.v[1] + 180.0) * 0.0027777778;
-      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 + 0.5)),1);
-      local_28.v[1] = (fVar2 - auVar3._0_4_) * 360.0;
+    local_28.v[0] = (veh->pathPos).angles.v[0];
+    local_28.v[1] = (veh->pathPos).angles.v[1];
+    local_28.v[2] = (veh->pathPos).angles.v[2];
+    if (veh->transMode == VEH_TRANS_REVERSE) {
+      fVar1 = (local_28.v[1] + 180.0) * 0.0027777778;
+      auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
+      local_28.v[1] = (fVar1 - auVar2._0_4_) * 360.0;
     }
-    G_VehicleScript_TeleportInternal(pVVar1,&(pVVar1->pathPos).origin,&local_28);
+    G_VehicleScript_TeleportInternal(veh,&(veh->pathPos).origin,&local_28);
   }
   return;
 }
@@ -2089,7 +2085,7 @@ void __cdecl G_VehicleScriptCmd_AttachPath(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2098,13 +2094,13 @@ void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *param_1,scr_entref_t 
   undefined8 uVar4;
   vehicle_physic_t *pvVar5;
   bool bVar6;
-  short sVar7;
-  gentity_s *pgVar8;
-  VehicleDef *pVVar9;
-  vehicle_physic_t *pvVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  vec3_t *pvVar13;
+  short nodeIdx;
+  gentity_s *ent;
+  VehicleDef *pVVar7;
+  vehicle_physic_t *pvVar8;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  vec3_t *pvVar11;
   undefined1 auStackY_2d8 [32];
   VehiclePathPos local_2a8;
   vec3_t local_1c8 [2];
@@ -2112,67 +2108,66 @@ void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *param_1,scr_entref_t 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  bVar6 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar6 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar6) {
-    pvVar12 = &vec3_origin;
-    pvVar13 = &vec3_origin;
+    pvVar10 = &vec3_origin;
+    pvVar11 = &vec3_origin;
   }
   else {
-    pgVar8 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar8->vehicle;
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = ent->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x4ed,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar9 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-    sVar7 = G_VehiclePathScr_GetNodeIndex(param_1,0);
-    bVar6 = G_VehiclePath_AttachPathPos(&local_2a8,sVar7);
+    pVVar7 = G_Vehicle_GetServerDef(pVVar1->defIndex);
+    nodeIdx = G_VehiclePathScr_GetNodeIndex(scrContext,0);
+    bVar6 = G_VehiclePath_AttachPathPos(&local_2a8,nodeIdx);
     if (!bVar6) {
-      Scr_Error(COM_ERR_2667,param_1,"GetAttachPos: Unable to attach to path node");
+      Scr_Error(COM_ERR_2667,scrContext,"GetAttachPos: Unable to attach to path node");
     }
-    lVar11 = 3;
+    lVar9 = 3;
     pvVar5 = &pVVar1->phys;
-    pvVar12 = local_1c8;
+    pvVar10 = local_1c8;
     do {
-      pvVar13 = pvVar12;
-      pvVar10 = pvVar5;
-      uVar4 = *(undefined8 *)((longlong)&pvVar10->origin + 8);
-      *(undefined8 *)pvVar13 = *(undefined8 *)&pvVar10->origin;
-      *(undefined8 *)((longlong)pvVar13 + 8) = uVar4;
-      uVar4 = *(undefined8 *)&pvVar10->angles;
-      *(undefined8 *)((longlong)pvVar13 + 0x10) =
-           *(undefined8 *)((longlong)&pvVar10->prevOrigin + 4);
-      *(undefined8 *)(pvVar13 + 2) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pvVar10->prevAngles + 4);
-      *(undefined8 *)((longlong)pvVar13 + 0x20) = *(undefined8 *)((longlong)&pvVar10->angles + 8);
-      *(undefined8 *)((longlong)pvVar13 + 0x28) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&(pvVar10->bounds).midPoint + 8);
-      *(undefined8 *)(pvVar13 + 4) = *(undefined8 *)&(pvVar10->bounds).midPoint;
-      *(undefined8 *)((longlong)pvVar13 + 0x38) = uVar4;
-      uVar4 = *(undefined8 *)&pvVar10->vel;
-      *(undefined8 *)((longlong)pvVar13 + 0x40) =
-           *(undefined8 *)((longlong)&(pvVar10->bounds).halfSize + 4);
-      *(undefined8 *)(pvVar13 + 6) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pvVar10->bodyVel + 4);
-      *(undefined8 *)((longlong)pvVar13 + 0x50) = *(undefined8 *)((longlong)&pvVar10->vel + 8);
-      *(undefined8 *)((longlong)pvVar13 + 0x58) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pvVar10->accel + 8);
-      *(undefined8 *)(pvVar13 + 8) = *(undefined8 *)&pvVar10->accel;
-      *(undefined8 *)((longlong)pvVar13 + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)&pvVar10->rotVel;
-      *(undefined8 *)((longlong)pvVar13 + 0x70) = *(undefined8 *)((longlong)&pvVar10->bodyAccel + 4)
+      pvVar11 = pvVar10;
+      pvVar8 = pvVar5;
+      uVar4 = *(undefined8 *)((longlong)&pvVar8->origin + 8);
+      *(undefined8 *)pvVar11 = *(undefined8 *)&pvVar8->origin;
+      *(undefined8 *)((longlong)pvVar11 + 8) = uVar4;
+      uVar4 = *(undefined8 *)&pvVar8->angles;
+      *(undefined8 *)((longlong)pvVar11 + 0x10) = *(undefined8 *)((longlong)&pvVar8->prevOrigin + 4)
       ;
-      *(undefined8 *)(pvVar13 + 10) = uVar4;
-      lVar11 = lVar11 + -1;
-      pvVar5 = (vehicle_physic_t *)((pvVar10->rotVel).v + 2);
-      pvVar12 = (vec3_t *)((longlong)pvVar13 + 0x80);
-    } while (lVar11 != 0);
-    uVar4 = *(undefined8 *)&pvVar10->bodyRollVel;
-    *(undefined8 *)((longlong)pvVar13 + 0x80) =
-         *(undefined8 *)&((vehicle_physic_t *)((pvVar10->rotVel).v + 2))->origin;
-    *(undefined8 *)((longlong)pvVar13 + 0x88) = uVar4;
-    pvVar13[0xc].v[0] = pvVar10->wheelZVel[1];
+      *(undefined8 *)(pvVar11 + 2) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pvVar8->prevAngles + 4);
+      *(undefined8 *)((longlong)pvVar11 + 0x20) = *(undefined8 *)((longlong)&pvVar8->angles + 8);
+      *(undefined8 *)((longlong)pvVar11 + 0x28) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&(pvVar8->bounds).midPoint + 8);
+      *(undefined8 *)(pvVar11 + 4) = *(undefined8 *)&(pvVar8->bounds).midPoint;
+      *(undefined8 *)((longlong)pvVar11 + 0x38) = uVar4;
+      uVar4 = *(undefined8 *)&pvVar8->vel;
+      *(undefined8 *)((longlong)pvVar11 + 0x40) =
+           *(undefined8 *)((longlong)&(pvVar8->bounds).halfSize + 4);
+      *(undefined8 *)(pvVar11 + 6) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pvVar8->bodyVel + 4);
+      *(undefined8 *)((longlong)pvVar11 + 0x50) = *(undefined8 *)((longlong)&pvVar8->vel + 8);
+      *(undefined8 *)((longlong)pvVar11 + 0x58) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pvVar8->accel + 8);
+      *(undefined8 *)(pvVar11 + 8) = *(undefined8 *)&pvVar8->accel;
+      *(undefined8 *)((longlong)pvVar11 + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)&pvVar8->rotVel;
+      *(undefined8 *)((longlong)pvVar11 + 0x70) = *(undefined8 *)((longlong)&pvVar8->bodyAccel + 4);
+      *(undefined8 *)(pvVar11 + 10) = uVar4;
+      lVar9 = lVar9 + -1;
+      pvVar5 = (vehicle_physic_t *)((pvVar8->rotVel).v + 2);
+      pvVar10 = (vec3_t *)((longlong)pvVar11 + 0x80);
+    } while (lVar9 != 0);
+    uVar4 = *(undefined8 *)&pvVar8->bodyRollVel;
+    *(undefined8 *)((longlong)pvVar11 + 0x80) =
+         *(undefined8 *)&((vehicle_physic_t *)((pvVar8->rotVel).v + 2))->origin;
+    *(undefined8 *)((longlong)pvVar11 + 0x88) = uVar4;
+    pvVar11[0xc].v[0] = pvVar8->wheelZVel[1];
     local_1c8[0].v[0] = local_2a8.origin.v[0];
     local_1c8[0].v[2] = local_2a8.origin.v[2];
     local_1c8[0].v[1] = local_2a8.origin.v[1];
@@ -2184,18 +2179,18 @@ void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *param_1,scr_entref_t 
       auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 + 0.5)),1);
       avStack_1b0[0]._4_4_ = (fVar2 - auVar3._0_4_) * 360.0;
     }
-    G_Vehicle_ResetWheels(pgVar8,(vehicle_physic_t *)&local_1c8[0]._s_1);
-    if ((pVVar9->type == VEH_WHEELS_4) || (pVVar9->type == VEH_TREADED)) {
-      G_Vehicle_GroundPlant(pgVar8,(vehicle_physic_t *)&local_1c8[0]._s_1,0);
+    G_Vehicle_ResetWheels(ent,(vehicle_physic_t *)&local_1c8[0]._s_1);
+    if ((pVVar7->type == VEH_WHEELS_4) || (pVVar7->type == VEH_TREADED)) {
+      G_Vehicle_GroundPlant(ent,(vehicle_physic_t *)&local_1c8[0]._s_1,0);
     }
-    pvVar12 = avStack_1b0;
-    pvVar13 = local_1c8;
+    pvVar10 = avStack_1b0;
+    pvVar11 = local_1c8;
   }
-  Scr_MakeArray(param_1);
-  Scr_AddVector(param_1,pvVar13->v);
-  Scr_AddArray(param_1);
-  Scr_AddVector(param_1,pvVar12->v);
-  Scr_AddArray(param_1);
+  Scr_MakeArray(scrContext);
+  Scr_AddVector(scrContext,pvVar11->v);
+  Scr_AddArray(scrContext);
+  Scr_AddVector(scrContext,pvVar10->v);
+  Scr_AddArray(scrContext);
   return;
 }
 
@@ -2222,41 +2217,41 @@ void __cdecl G_VehicleScriptCmd_GetAttachPos(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_StartPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_StartPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   bool bVar3;
-  short sVar4;
-  uint uVar5;
-  int iVar6;
-  gentity_s *pgVar7;
-  GVehicles *pGVar8;
+  short nodeIdx;
+  uint uVar4;
+  int iVar5;
+  gentity_s *pgVar6;
+  GVehicles *pGVar7;
   undefined1 local_res18 [16];
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar7 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar7->vehicle;
+    pgVar6 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = pgVar6->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x528,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 == 0) {
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 == 0) {
       if ((pVVar1->pathPos).nodeIdx < 0) {
-        Scr_Error(COM_ERR_2669,param_1,
+        Scr_Error(COM_ERR_2669,scrContext,
                   "StartPath: Can\'t start vehicle on path.  Vehicle must already be attached if no node is specified"
                  );
       }
     }
     else {
-      sVar4 = G_VehiclePathScr_GetNodeIndex(param_1,0);
-      bVar2 = G_VehiclePath_AttachPathPos(&pVVar1->pathPos,sVar4);
+      nodeIdx = G_VehiclePathScr_GetNodeIndex(scrContext,0);
+      bVar2 = G_VehiclePath_AttachPathPos(&pVVar1->pathPos,nodeIdx);
       if (!bVar2) {
-        Scr_Error(COM_ERR_2668,param_1,"StartPath: Unable to attach to path node");
+        Scr_Error(COM_ERR_2668,scrContext,"StartPath: Unable to attach to path node");
       }
       (pVVar1->pathPos).origin.v[0] = (pVVar1->phys).origin.v[0];
       (pVVar1->pathPos).origin.v[1] = (pVVar1->phys).origin.v[1];
@@ -2267,22 +2262,22 @@ void __cdecl G_VehicleScriptCmd_StartPath(scrContext_t *param_1,scr_entref_t par
     }
     G_VehiclePath_StartPathPos(&pVVar1->pathPos);
     pVVar1->pathSpeed = pVVar1->speed;
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 < 2) {
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 < 2) {
       bVar2 = false;
     }
     else {
-      iVar6 = Scr_GetInt(param_1,1);
-      bVar2 = iVar6 != 0;
+      iVar5 = Scr_GetInt(scrContext,1);
+      bVar2 = iVar5 != 0;
     }
     bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (bVar3) {
       if (1 < pVVar1->drivingState - VEH_DRIVE_PATH_CONSTRAINED) {
         pVVar1->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
       }
-      pGVar8 = GVehicles::GetVehicleSystem();
-      (**(code **)(pGVar8->_padding_ + 0x100))
-                (pGVar8,local_res18,pVVar1->physicsVehicle,(pVVar1->pathPos).nodeIdx,bVar2);
+      pGVar7 = GVehicles::GetVehicleSystem();
+      (**(code **)(pGVar7->_padding_ + 0x100))
+                (pGVar7,local_res18,pVVar1->physicsVehicle,(pVVar1->pathPos).nodeIdx,bVar2);
       return;
     }
     pVVar1->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
@@ -2315,26 +2310,26 @@ void __cdecl G_VehicleScriptCmd_StartPath(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_StartPathNodes(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_StartPathNodes(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
-  VariableUnion VVar2;
-  bool bVar3;
+  VariableUnion u;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  gentity_s *pgVar8;
-  char *pcVar9;
+  gentity_s *pgVar7;
+  char *pcVar8;
   GVehicles *this;
-  BgVehicleComponentPathFollower *pBVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  undefined4 uVar13;
+  BgVehicleComponentPathFollower *pBVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  undefined4 uVar12;
   undefined1 extraout_var [60];
-  float fVar14;
-  undefined1 auVar15 [64];
+  float fVar13;
+  undefined1 auVar14 [64];
   undefined1 auStackY_2d8 [32];
   VariableUnion local_298;
   byte local_290;
@@ -2345,115 +2340,115 @@ void __cdecl G_VehicleScriptCmd_StartPathNodes(scrContext_t *param_1,scr_entref_
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar3) {
-    pgVar8 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar8->vehicle;
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar2) {
+    pgVar7 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = pgVar7->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x571,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 < 2) {
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 < 2) {
       Com_PrintError(0x14,"StartPathNodes: Invalid number of arguments");
     }
     else {
-      bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
-      if (bVar3) {
-        uVar12 = 0;
-        uVar4 = BGScr_Main_GetArrayObject(param_1,0);
-        uVar5 = BGScr_Main_GetArrayObject(param_1,1);
-        uVar6 = GetArraySize(param_1,uVar4);
-        if (uVar6 < 0x21) {
-          uVar4 = FindFirstSibling(param_1,uVar4);
-          uVar5 = FindFirstSibling(param_1,uVar5);
-          if (uVar4 != 0) {
-            fVar14 = 0.0;
+      bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
+      if (bVar2) {
+        uVar11 = 0;
+        uVar3 = BGScr_Main_GetArrayObject(scrContext,0);
+        uVar4 = BGScr_Main_GetArrayObject(scrContext,1);
+        uVar5 = GetArraySize(scrContext,uVar3);
+        if (uVar5 < 0x21) {
+          uVar3 = FindFirstSibling(scrContext,uVar3);
+          uVar4 = FindFirstSibling(scrContext,uVar4);
+          if (uVar3 != 0) {
+            fVar13 = 0.0;
             do {
-              if (uVar5 == 0) {
-                Scr_Error(COM_ERR_5849,param_1,
+              if (uVar4 == 0) {
+                Scr_Error(COM_ERR_5849,scrContext,
                           "StartPathNodes: Times array is not the same length as points array");
                 return;
               }
-              Scr_EvalVariable_Out(param_1,uVar4,(VariableValue *)&local_288);
+              Scr_EvalVariable_Out(scrContext,uVar3,(VariableValue *)&local_288);
               if (local_280 != 4) {
-                RemoveRefToValue(param_1,(uint)local_280,local_288);
-                pcVar9 = va("StartPathNodes: Element %d of points array is not a vector 3");
-                Scr_Error(COM_ERR_3826,param_1,pcVar9);
+                RemoveRefToValue(scrContext,(uint)local_280,local_288);
+                pcVar8 = va("StartPathNodes: Element %d of points array is not a vector 3");
+                Scr_Error(COM_ERR_3826,scrContext,pcVar8);
                 return;
               }
-              Scr_EvalVariable_Out(param_1,uVar5,(VariableValue *)&local_298);
+              Scr_EvalVariable_Out(scrContext,uVar4,(VariableValue *)&local_298);
               if (1 < (byte)(local_290 - 5)) {
-                RemoveRefToVector(param_1,local_288.vectorValue);
-                VVar2.scriptCodePosValue._4_4_ = local_298.scriptCodePosValue._4_4_;
-                VVar2.intValue = local_298.intValue;
-                RemoveRefToValue(param_1,(uint)local_290,VVar2);
-                pcVar9 = va("StartPathNodes: Element %d of times array is not a float");
-                Scr_Error(COM_ERR_5850,param_1,pcVar9);
+                RemoveRefToVector(scrContext,local_288.vectorValue);
+                u.scriptCodePosValue._4_4_ = local_298.scriptCodePosValue._4_4_;
+                u.intValue = local_298.intValue;
+                RemoveRefToValue(scrContext,(uint)local_290,u);
+                pcVar8 = va("StartPathNodes: Element %d of times array is not a float");
+                Scr_Error(COM_ERR_5850,scrContext,pcVar8);
                 return;
               }
-              uVar7 = I_clamp((uVar6 - uVar12) + -1,0,uVar6 - 1);
-              uVar11 = (ulonglong)uVar7;
-              local_268[uVar11 * 4] = *local_288.vectorValue;
-              local_268[uVar11 * 4 + 1] =
+              uVar6 = I_clamp((uVar5 - uVar11) + -1,0,uVar5 - 1);
+              uVar10 = (ulonglong)uVar6;
+              local_268[uVar10 * 4] = *local_288.vectorValue;
+              local_268[uVar10 * 4 + 1] =
                    *(float *)((longlong)&((local_288.stackValue)->codePos).field0_0x0 + 4);
-              local_268[uVar11 * 4 + 2] = *(float *)&(local_288.stackValue)->size;
-              uVar13 = local_298.intValue;
+              local_268[uVar10 * 4 + 2] = *(float *)&(local_288.stackValue)->size;
+              uVar12 = local_298.intValue;
               if (local_290 != 5) {
-                uVar13 = (float)local_298.intValue;
+                uVar12 = (float)local_298.intValue;
               }
-              local_268[uVar11 * 4 + 3] = (float)uVar13;
-              if ((float)uVar13 <= fVar14) {
+              local_268[uVar10 * 4 + 3] = (float)uVar12;
+              if ((float)uVar12 <= fVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp"
                                    ,0x5ac,ASSERT_TYPE_ASSERT,"( pointTimes[indexInOrder].w > 0.0f )"
                                    ,"StartPathNodes: Duration must be > 0");
               }
-              uVar12 = uVar12 + 1;
-              uVar4 = FindNextSibling(param_1,uVar4);
-              uVar5 = FindNextSibling(param_1,uVar5);
-              RemoveRefToVector(param_1,local_288.vectorValue);
-            } while (uVar4 != 0);
-            if (3 < uVar12) {
-              auVar15 = ZEXT464(0x3f000000);
-              uVar4 = Scr_GetNumParam(param_1);
-              if (2 < uVar4) {
-                Scr_GetInt(param_1,2);
+              uVar11 = uVar11 + 1;
+              uVar3 = FindNextSibling(scrContext,uVar3);
+              uVar4 = FindNextSibling(scrContext,uVar4);
+              RemoveRefToVector(scrContext,local_288.vectorValue);
+            } while (uVar3 != 0);
+            if (3 < uVar11) {
+              auVar14 = ZEXT464(0x3f000000);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (2 < uVar3) {
+                Scr_GetInt(scrContext,2);
               }
-              uVar4 = Scr_GetNumParam(param_1);
-              if (3 < uVar4) {
-                auVar15._0_4_ = Scr_GetFloat(param_1,3);
-                auVar15._4_60_ = extraout_var;
-                auVar15 = ZEXT1664(auVar15._0_16_);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (3 < uVar3) {
+                auVar14._0_4_ = Scr_GetFloat(scrContext,3);
+                auVar14._4_60_ = extraout_var;
+                auVar14 = ZEXT1664(auVar14._0_16_);
               }
-              uVar4 = Scr_GetNumParam(param_1);
-              if (4 < uVar4) {
-                Scr_GetFloat(param_1,4);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (4 < uVar3) {
+                Scr_GetFloat(scrContext,4);
               }
-              uVar4 = Scr_GetNumParam(param_1);
-              if (5 < uVar4) {
-                Scr_GetInt(param_1,5);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (5 < uVar3) {
+                Scr_GetInt(scrContext,5);
               }
-              uVar4 = Scr_GetNumParam(param_1);
-              if (6 < uVar4) {
-                Scr_GetInt(param_1,6);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (6 < uVar3) {
+                Scr_GetInt(scrContext,6);
               }
-              uVar4 = Scr_GetNumParam(param_1);
-              if (7 < uVar4) {
-                Scr_GetInt(param_1,7);
+              uVar3 = Scr_GetNumParam(scrContext);
+              if (7 < uVar3) {
+                Scr_GetInt(scrContext,7);
               }
               this = GVehicles::GetVehicleSystem();
               (**(code **)(this->_padding_ + 0x100))
                         (this,local_278,pVVar1->physicsVehicle,0xffffffff);
-              pBVar10 = GVehicles::PhysicsGetComponentPathFollower(this,pVVar1->physicsVehicle);
-              if (pBVar10 == (BgVehicleComponentPathFollower *)0x0) {
+              pBVar9 = GVehicles::PhysicsGetComponentPathFollower(this,pVVar1->physicsVehicle);
+              if (pBVar9 == (BgVehicleComponentPathFollower *)0x0) {
                 Com_PrintError(0x14,
                                "StartPathNodes: Could not create or retrieve vehicle Path Follower component"
                               );
                 return;
               }
-              (**(code **)(pBVar10->_padding_ + 0x48))(pBVar10,local_268,uVar12,auVar15._0_8_);
+              (**(code **)(pBVar9->_padding_ + 0x48))(pBVar9,local_268,uVar11,auVar14._0_8_);
               pVVar1->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
               return;
             }
@@ -2463,8 +2458,8 @@ void __cdecl G_VehicleScriptCmd_StartPathNodes(scrContext_t *param_1,scr_entref_
                              0x5b4,ASSERT_TYPE_ASSERT,"( pointCount >= 4 )",
                              "StartPathNodes(): Need at least 4 points in the arrays");
         }
-        pcVar9 = va("StartPathNodes: Exceeded max number of elements (%d).");
-        Scr_ParamError(COM_ERR_3825,param_1,0,pcVar9);
+        pcVar8 = va("StartPathNodes: Exceeded max number of elements (%d).");
+        Scr_ParamError(COM_ERR_3825,scrContext,0,pcVar8);
       }
       else {
         Com_PrintError(0x14,"StartPathNodes: Can be only called on a physics-enabled vehicle.");
@@ -2497,7 +2492,7 @@ void __cdecl G_VehicleScriptCmd_StartPathNodes(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_PathGetCurrentNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_PathGetCurrentNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2507,9 +2502,9 @@ void __cdecl G_VehicleScriptCmd_PathGetCurrentNode(scrContext_t *param_1,scr_ent
   GVehicles *this;
   BgVehicleComponentPathFollower *this_00;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2532,12 +2527,12 @@ void __cdecl G_VehicleScriptCmd_PathGetCurrentNode(scrContext_t *param_1,scr_ent
     this_00 = GVehicles::PhysicsGetComponentPathFollower(this,pVVar1->physicsVehicle);
     if (this_00 != (BgVehicleComponentPathFollower *)0x0) {
       uVar3 = BgVehicleComponentPathFollower::GetCurrentNodeIndex(this_00);
-      Scr_AddInt(param_1,uVar3);
+      Scr_AddInt(scrContext,uVar3);
       return;
     }
     Com_PrintError(0x14,"Path_GetCurrentNode() only works for physics-vehicles following a path");
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -2566,51 +2561,51 @@ void __cdecl G_VehicleScriptCmd_PathGetCurrentNode(scrContext_t *param_1,scr_ent
 
 void __cdecl
 G_VehicleScriptCmd_PathGetterFloatProperty
-          (scrContext_t *param_1,scr_entref_t param_2,pmf_22f6190a param_3)
+          (scrContext_t *scrContext,scr_entref_t entref,pmf_22f6190a getter)
 
 {
-  uint uVar1;
-  Vehicle *pVVar2;
-  bool bVar3;
-  gentity_s *pgVar4;
+  uint id;
+  Vehicle *pVVar1;
+  bool bVar2;
+  gentity_s *pgVar3;
   GVehicles *this;
-  BgVehicleComponentPathFollower *pBVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
+  BgVehicleComponentPathFollower *pBVar4;
+  float value;
+  undefined1 auVar5 [64];
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (bVar3) {
-    Scr_AddFloat(param_1,0.0);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (bVar2) {
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  pVVar2 = pgVar4->vehicle;
-  if (pVVar2 == (Vehicle *)0x0) {
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  pVVar1 = pgVar3->vehicle;
+  if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x610,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  uVar1 = pVVar2->physicsVehicle;
-  bVar3 = BGVehicles::PhysicsIsValid(uVar1);
-  if (!bVar3) {
+  id = pVVar1->physicsVehicle;
+  bVar2 = BGVehicles::PhysicsIsValid(id);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x613,
                        ASSERT_TYPE_ASSERT,"( BGVehicles::PhysicsIsValid( vehId ) )",
                        "Path getter property only works for physics-vehicles.");
   }
-  bVar3 = BGVehicles::PhysicsIsValid(uVar1);
-  if (bVar3) {
+  bVar2 = BGVehicles::PhysicsIsValid(id);
+  if (bVar2) {
     this = GVehicles::GetVehicleSystem();
-    pBVar5 = GVehicles::PhysicsGetComponentPathFollower(this,pVVar2->physicsVehicle);
-    auVar7 = ZEXT1264(ZEXT812(0));
-    if (pBVar5 == (BgVehicleComponentPathFollower *)0x0) {
+    pBVar4 = GVehicles::PhysicsGetComponentPathFollower(this,pVVar1->physicsVehicle);
+    auVar5 = ZEXT1264(ZEXT812(0));
+    if (pBVar4 == (BgVehicleComponentPathFollower *)0x0) {
       Com_PrintError(0x14,"Path getter property only works for physics-vehicles following a path");
-      fVar6 = auVar7._0_4_;
+      value = auVar5._0_4_;
     }
     else {
-      fVar6 = (float)(*(code *)param_3)(pBVar5);
+      value = (float)(*(code *)getter)(pBVar4);
     }
-    Scr_AddFloat(param_1,fVar6);
+    Scr_AddFloat(scrContext,value);
   }
   return;
 }
@@ -2626,10 +2621,10 @@ G_VehicleScriptCmd_PathGetterFloatProperty
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_PathGetCurrentTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_PathGetCurrentTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_VehicleScriptCmd_PathGetterFloatProperty(param_1,param_2,(pmf_22f6190a)0x14001c297);
+  G_VehicleScriptCmd_PathGetterFloatProperty(scrContext,entref,(pmf_22f6190a)0x14001c297);
   return;
 }
 
@@ -2644,10 +2639,10 @@ void __cdecl G_VehicleScriptCmd_PathGetCurrentTime(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_PathGetCurrentNodeTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_PathGetCurrentNodeTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_VehicleScriptCmd_PathGetterFloatProperty(param_1,param_2,(pmf_22f6190a)0x14005b398);
+  G_VehicleScriptCmd_PathGetterFloatProperty(scrContext,entref,(pmf_22f6190a)0x14005b398);
   return;
 }
 
@@ -2677,7 +2672,7 @@ void __cdecl G_VehicleScriptCmd_PathGetCurrentNodeTime(scrContext_t *param_1,scr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2686,19 +2681,19 @@ void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *param_1,scr_entref_t
   uint uVar4;
   gentity_s *pgVar5;
   nav_space_s *pnVar6;
-  int iVar7;
+  int value;
   undefined1 auStackY_68 [32];
   uint local_38 [2];
   vec3_t local_30;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar3) {
-    iVar7 = 0;
+    value = 0;
   }
   else {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar5->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2707,22 +2702,22 @@ void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *param_1,scr_entref_t
     }
     bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar3) {
-      Scr_Error(COM_ERR_2670,param_1,"StartPathFind: Only available for physics vehicles");
+      Scr_Error(COM_ERR_2670,scrContext,"StartPathFind: Only available for physics vehicles");
     }
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (uVar4 == 0) {
-      Scr_Error(COM_ERR_2671,param_1,"StartPathFind: A goal position is needed");
+      Scr_Error(COM_ERR_2671,scrContext,"StartPathFind: A goal position is needed");
     }
     pnVar6 = Nav_GetDefaultSpace();
     if (pnVar6 == (nav_space_s *)0x0) {
       Com_PrintWarning(0xf,"StartPathFind: No Navigation mesh found");
-      Scr_AddBool(param_1,0);
+      Scr_AddBool(scrContext,0);
     }
-    Scr_GetVector(param_1,0,&local_30);
-    uVar4 = Scr_GetNumParam(param_1);
-    iVar7 = 0;
+    Scr_GetVector(scrContext,0,&local_30);
+    uVar4 = Scr_GetNumParam(scrContext);
+    value = 0;
     if (1 < uVar4) {
-      Scr_GetInt(param_1,1);
+      Scr_GetInt(scrContext,1);
     }
     pGVar2 = GVehicles::ms_gVehiclesSystem;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -2733,10 +2728,10 @@ void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *param_1,scr_entref_t
     pVVar1->drivingState = VEH_DRIVE_PATH_CONSTRAINED;
     (**(code **)(pGVar2->_padding_ + 0x108))(pGVar2,local_38,pVVar1->physicsVehicle,&local_30);
     if ((local_38[0] != 0) && ((local_38[0] & 0xff0000) < 0x20000)) {
-      iVar7 = 1;
+      value = 1;
     }
   }
-  Scr_AddBool(param_1,iVar7);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2765,7 +2760,7 @@ void __cdecl G_VehicleScriptCmd_StartPathFind(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_StopPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_StopPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2781,9 +2776,9 @@ void __cdecl G_VehicleScriptCmd_StopPath(scrContext_t *param_1,scr_entref_t para
   uint local_res20 [2];
   VehiclePhysicsComponentId local_48 [4];
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar7 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar7 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar7->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2795,9 +2790,9 @@ void __cdecl G_VehicleScriptCmd_StopPath(scrContext_t *param_1,scr_entref_t para
       return;
     }
     bVar2 = false;
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (uVar4 != 0) {
-      iVar5 = Scr_GetInt(param_1,0);
+      iVar5 = Scr_GetInt(scrContext,0);
       bVar2 = iVar5 != 0;
     }
     bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
@@ -2861,7 +2856,7 @@ void __cdecl G_VehicleScriptCmd_StopPath(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_PausePath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_PausePath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2880,9 +2875,9 @@ void __cdecl G_VehicleScriptCmd_PausePath(scrContext_t *param_1,scr_entref_t par
   VehiclePhysicsComponentId local_res20 [2];
   undefined1 extraout_var [60];
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar3) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar5->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2891,9 +2886,9 @@ void __cdecl G_VehicleScriptCmd_PausePath(scrContext_t *param_1,scr_entref_t par
     }
     if (pVVar1->drivingState - VEH_DRIVE_PATH_CONSTRAINED < 2) {
       auVar10 = ZEXT464(0x7f7fffff);
-      uVar4 = Scr_GetNumParam(param_1);
+      uVar4 = Scr_GetNumParam(scrContext);
       if (uVar4 != 0) {
-        auVar9._0_4_ = Scr_GetFloat(param_1,0);
+        auVar9._0_4_ = Scr_GetFloat(scrContext,0);
         auVar9._4_60_ = extraout_var;
         if (((uint)auVar9._0_4_ & 0x7f800000) == 0x7f800000) {
           local_res18[0] = auVar9._0_4_;
@@ -2967,7 +2962,7 @@ void __cdecl G_VehicleScriptCmd_PausePath(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ResumePath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ResumePath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -2982,9 +2977,9 @@ void __cdecl G_VehicleScriptCmd_ResumePath(scrContext_t *param_1,scr_entref_t pa
   uint local_res18 [2];
   VehiclePhysicsComponentId local_res20 [2];
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3058,46 +3053,46 @@ void __cdecl G_VehicleScriptCmd_ResumePath(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetSwitchNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetSwitchNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
-  short sVar3;
-  short sVar4;
-  gentity_s *pgVar5;
-  BgVehicleComponentPathFollower *pBVar6;
-  VehiclePathPos *pVVar7;
+  short srcNodeIdx;
+  short dstNodeIdx;
+  gentity_s *pgVar3;
+  BgVehicleComponentPathFollower *pBVar4;
+  VehiclePathPos *vpp;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar5->vehicle;
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x764,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    sVar3 = G_VehiclePathScr_GetNodeIndex(param_1,0);
-    sVar4 = G_VehiclePathScr_GetNodeIndex(param_1,1);
-    pVVar7 = &pVVar1->pathPos;
+    srcNodeIdx = G_VehiclePathScr_GetNodeIndex(scrContext,0);
+    dstNodeIdx = G_VehiclePathScr_GetNodeIndex(scrContext,1);
+    vpp = &pVVar1->pathPos;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    pBVar6 = GVehicles::PhysicsGetComponentPathFollower
+    pBVar4 = GVehicles::PhysicsGetComponentPathFollower
                        (GVehicles::ms_gVehiclesSystem,pVVar1->physicsVehicle);
-    if (pBVar6 != (BgVehicleComponentPathFollower *)0x0) {
-      if (pBVar6->m_pathType != PATH_RADIANT) {
+    if (pBVar4 != (BgVehicleComponentPathFollower *)0x0) {
+      if (pBVar4->m_pathType != PATH_RADIANT) {
         Com_PrintWarning(0xf,
                          "SetSwitchNode called on a non-radiant spline BgVehicleComponentPathFollower. No effect."
                         );
         return;
       }
-      pVVar7 = (VehiclePathPos *)&pBVar6->m_path;
+      vpp = (VehiclePathPos *)&pBVar4->m_path;
     }
-    G_VehiclePath_SetPathPosSwitchNode(pVVar7,sVar3,sVar4);
+    G_VehiclePath_SetPathPosSwitchNode(vpp,srcNodeIdx,dstNodeIdx);
   }
   return;
 }
@@ -3125,7 +3120,7 @@ void __cdecl G_VehicleScriptCmd_SetSwitchNode(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetWaitSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetWaitSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3133,14 +3128,14 @@ void __cdecl G_VehicleScriptCmd_SetWaitSpeed(scrContext_t *param_1,scr_entref_t 
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     pVVar1->waitSpeed = fVar4 * 17.6;
     if (fVar4 * 17.6 < 0.0) {
-      Scr_ParamError(COM_ERR_2672,param_1,0,"Cannot have a negative wait speed on a vehicle");
+      Scr_ParamError(COM_ERR_2672,scrContext,0,"Cannot have a negative wait speed on a vehicle");
     }
   }
   return;
@@ -3179,7 +3174,7 @@ void __cdecl G_VehicleScriptCmd_SetWaitSpeed(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScript_SetSpeedInternal(scrContext_t *param_1,gentity_s *param_2)
+void __cdecl G_VehicleScript_SetSpeedInternal(scrContext_t *scrContext,gentity_s *ent)
 
 {
   Vehicle *pVVar1;
@@ -3189,12 +3184,12 @@ void __cdecl G_VehicleScript_SetSpeedInternal(scrContext_t *param_1,gentity_s *p
   float fVar5;
   float fVar6;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x79f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pVVar1 = param_2->vehicle;
+  pVVar1 = ent->vehicle;
   if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x7a2,
@@ -3202,27 +3197,27 @@ void __cdecl G_VehicleScript_SetSpeedInternal(scrContext_t *param_1,gentity_s *p
   }
   pVVar3 = G_Vehicle_GetServerDef(pVVar1->defIndex);
   pVVar1->manualMode = VEH_MANUAL_ON;
-  fVar4 = Scr_GetFloat(param_1,0);
+  fVar4 = Scr_GetFloat(scrContext,0);
   fVar5 = 17.6;
   fVar6 = 0.0;
   pVVar1->manualSpeed = fVar4 * 17.6;
   if (fVar4 * 17.6 < 0.0) {
-    Scr_ParamError(COM_ERR_2673,param_1,0,"Cannot set negative speed on vehicle");
+    Scr_ParamError(COM_ERR_2673,scrContext,0,"Cannot set negative speed on vehicle");
     pVVar1->manualSpeed = 0.0;
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
     fVar4 = pVVar1->manualAccel;
     if (fVar6 < fVar4) goto LAB_140d4c589;
     fVar4 = fVar5;
-    Scr_Error(COM_ERR_2675,param_1,"Acceleration must be > 0 when setting speed");
+    Scr_Error(COM_ERR_2675,scrContext,"Acceleration must be > 0 when setting speed");
   }
   else {
-    fVar4 = Scr_GetFloat(param_1,1);
+    fVar4 = Scr_GetFloat(scrContext,1);
     fVar4 = fVar4 * fVar5;
     pVVar1->manualAccel = fVar4;
     if (fVar6 < fVar4) goto LAB_140d4c589;
-    Scr_ParamError(COM_ERR_2674,param_1,1,"Acceleration must be > 0");
+    Scr_ParamError(COM_ERR_2674,scrContext,1,"Acceleration must be > 0");
     fVar4 = fVar5;
   }
   pVVar1->manualAccel = 17.6;
@@ -3233,15 +3228,15 @@ LAB_140d4c589:
     Com_PrintWarning(0xf,"WARNING: capping acceleration to speed / sec for vehicle \'%d\'\n");
     pVVar1->manualAccel = pVVar1->manualSpeed;
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 3) {
     pVVar1->manualDecel = pVVar1->manualAccel * 0.5;
   }
   else {
-    fVar4 = Scr_GetFloat(param_1,2);
+    fVar4 = Scr_GetFloat(scrContext,2);
     pVVar1->manualDecel = fVar4 * fVar5;
     if (fVar4 * fVar5 <= fVar6) {
-      Scr_ParamError(COM_ERR_2676,param_1,2,"Deceleration must be > 0");
+      Scr_ParamError(COM_ERR_2676,scrContext,2,"Deceleration must be > 0");
       pVVar1->manualDecel = 17.6;
     }
   }
@@ -3272,31 +3267,31 @@ LAB_140d4c589:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   uint uVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent;
   BgVehicleComponentPathFollower *this;
   GVehicles *this_00;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar4->vehicle;
-    fVar5 = Scr_GetFloat(param_1,0);
-    auVar8._0_12_ = ZEXT812(0);
-    auVar8._12_4_ = 0;
-    auVar9 = ZEXT1664(auVar8);
-    auVar8 = vmaxss_avx(ZEXT416((uint)(fVar5 * 17.6)),auVar8);
-    auVar7 = ZEXT1664(auVar8);
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = ent->vehicle;
+    fVar4 = Scr_GetFloat(scrContext,0);
+    auVar7._0_12_ = ZEXT812(0);
+    auVar7._12_4_ = 0;
+    auVar8 = ZEXT1664(auVar7);
+    auVar7 = vmaxss_avx(ZEXT416((uint)(fVar4 * 17.6)),auVar7);
+    auVar6 = ZEXT1664(auVar7);
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
@@ -3308,32 +3303,32 @@ void __cdecl G_VehicleScriptCmd_SetSpeed(scrContext_t *param_1,scr_entref_t para
       bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
       if (bVar2) {
         this_00 = GVehicles::GetVehicleSystem();
-        GVehicles::PhysicsSetSpeed(this_00,pVVar1->physicsVehicle,auVar7._0_4_);
+        GVehicles::PhysicsSetSpeed(this_00,pVVar1->physicsVehicle,auVar6._0_4_);
       }
       else {
-        G_VehicleScript_SetSpeedInternal(param_1,pgVar4);
+        G_VehicleScript_SetSpeedInternal(scrContext,ent);
       }
     }
     else {
-      BgVehicleComponentPathFollower::SetSpeed(this,auVar7._0_4_);
-      uVar3 = Scr_GetNumParam(param_1);
+      BgVehicleComponentPathFollower::SetSpeed(this,auVar6._0_4_);
+      uVar3 = Scr_GetNumParam(scrContext);
       if (1 < uVar3) {
-        fVar5 = Scr_GetFloat(param_1,1);
-        auVar8 = vmaxss_avx(ZEXT416((uint)(fVar5 * 17.6)),auVar9._0_16_);
-        auVar7 = ZEXT1664(auVar8);
-        uVar3 = Scr_GetNumParam(param_1);
-        fVar5 = auVar7._0_4_;
+        fVar4 = Scr_GetFloat(scrContext,1);
+        auVar7 = vmaxss_avx(ZEXT416((uint)(fVar4 * 17.6)),auVar8._0_16_);
+        auVar6 = ZEXT1664(auVar7);
+        uVar3 = Scr_GetNumParam(scrContext);
+        fVar4 = auVar6._0_4_;
         if (uVar3 < 3) {
-          auVar7 = ZEXT464((uint)(fVar5 * 0.5));
+          auVar6 = ZEXT464((uint)(fVar4 * 0.5));
         }
         else {
-          fVar6 = Scr_GetFloat(param_1,2);
-          fVar5 = auVar7._0_4_;
-          auVar8 = vmaxss_avx(ZEXT416((uint)(fVar6 * 17.6)),auVar9._0_16_);
-          auVar7 = ZEXT1664(auVar8);
+          fVar5 = Scr_GetFloat(scrContext,2);
+          fVar4 = auVar6._0_4_;
+          auVar7 = vmaxss_avx(ZEXT416((uint)(fVar5 * 17.6)),auVar8._0_16_);
+          auVar6 = ZEXT1664(auVar7);
         }
-        BgVehicleComponentPathFollower::SetAcceleration(this,fVar5);
-        BgVehicleComponentPathFollower::SetDeceleration(this,auVar7._0_4_);
+        BgVehicleComponentPathFollower::SetAcceleration(this,fVar4);
+        BgVehicleComponentPathFollower::SetDeceleration(this,auVar6._0_4_);
       }
     }
   }
@@ -3377,7 +3372,7 @@ void __cdecl G_VehicleScriptCmd_SetSpeed(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetSpeedImmediate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetSpeedImmediate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   float fVar1;
@@ -3385,23 +3380,23 @@ void __cdecl G_VehicleScriptCmd_SetSpeedImmediate(scrContext_t *param_1,scr_entr
   undefined1 auVar3 [16];
   float fVar4;
   bool bVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
   BgVehicleComponentPathFollower *this;
-  VehicleDef *pVVar7;
+  VehicleDef *pVVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar5 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar5 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar5) {
     return;
   }
-  pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  pVVar2 = pgVar6->vehicle;
+  ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  pVVar2 = ent->vehicle;
   if (pVVar2 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x827,
@@ -3415,39 +3410,39 @@ void __cdecl G_VehicleScriptCmd_SetSpeedImmediate(scrContext_t *param_1,scr_entr
   this = GVehicles::PhysicsGetComponentPathFollower
                    (GVehicles::ms_gVehiclesSystem,pVVar2->physicsVehicle);
   if (this != (BgVehicleComponentPathFollower *)0x0) {
-    fVar8 = Scr_GetFloat(param_1,0);
-    BgVehicleComponentPathFollower::SetSpeedImmediate(this,fVar8 * 17.6);
+    fVar7 = Scr_GetFloat(scrContext,0);
+    BgVehicleComponentPathFollower::SetSpeedImmediate(this,fVar7 * 17.6);
     return;
   }
-  pVVar7 = G_Vehicle_GetServerDef(pVVar2->defIndex);
-  G_VehicleScript_SetSpeedInternal(param_1,pgVar6);
-  if ((pVVar7->type == VEH_HELICOPTER) && (pVVar2->drivingState == VEH_DRIVE_AI)) {
-    fVar8 = (pVVar2->heliPathPos).goalPosition.v[0];
-    fVar1 = (pgVar6->r).currentOrigin.v[0];
-    if ((fVar8 != fVar1) ||
-       (((pgVar6->r).currentOrigin.v[1] != (pVVar2->heliPathPos).goalPosition.v[1] ||
-        ((pgVar6->r).currentOrigin.v[2] != (pVVar2->heliPathPos).goalPosition.v[2])))) {
-      fVar4 = (pVVar2->heliPathPos).goalPosition.v[1] - (pgVar6->r).currentOrigin.v[1];
-      fVar8 = fVar8 - fVar1;
-      fVar1 = (pVVar2->heliPathPos).goalPosition.v[2] - (pgVar6->r).currentOrigin.v[2];
-      auVar10 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar8 * fVar8 + fVar1 * fVar1));
-      auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar9 = 1.0 / auVar3._0_4_;
-      local_58.v[0] = fVar8 * fVar9;
-      local_58.v[1] = fVar4 * fVar9;
-      local_58.v[2] = fVar1 * fVar9;
+  pVVar6 = G_Vehicle_GetServerDef(pVVar2->defIndex);
+  G_VehicleScript_SetSpeedInternal(scrContext,ent);
+  if ((pVVar6->type == VEH_HELICOPTER) && (pVVar2->drivingState == VEH_DRIVE_AI)) {
+    fVar7 = (pVVar2->heliPathPos).goalPosition.v[0];
+    fVar1 = (ent->r).currentOrigin.v[0];
+    if ((fVar7 != fVar1) ||
+       (((ent->r).currentOrigin.v[1] != (pVVar2->heliPathPos).goalPosition.v[1] ||
+        ((ent->r).currentOrigin.v[2] != (pVVar2->heliPathPos).goalPosition.v[2])))) {
+      fVar4 = (pVVar2->heliPathPos).goalPosition.v[1] - (ent->r).currentOrigin.v[1];
+      fVar7 = fVar7 - fVar1;
+      fVar1 = (pVVar2->heliPathPos).goalPosition.v[2] - (ent->r).currentOrigin.v[2];
+      auVar9 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar7 * fVar7 + fVar1 * fVar1));
+      auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+      fVar8 = 1.0 / auVar3._0_4_;
+      local_58.v[0] = fVar7 * fVar8;
+      local_58.v[1] = fVar4 * fVar8;
+      local_58.v[2] = fVar1 * fVar8;
       goto LAB_140d4120d;
     }
   }
-  AngleVectors(&(pgVar6->r).currentAngles,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(&(ent->r).currentAngles,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
 LAB_140d4120d:
-  fVar8 = pVVar2->manualSpeed;
-  pVVar2->speed = fVar8;
-  pVVar2->pathSpeed = fVar8;
-  (pVVar2->phys).vel.v[0] = fVar8 * local_58.v[0];
-  (pVVar2->phys).vel.v[1] = fVar8 * local_58.v[1];
-  (pVVar2->phys).vel.v[2] = fVar8 * local_58.v[2];
+  fVar7 = pVVar2->manualSpeed;
+  pVVar2->speed = fVar7;
+  pVVar2->pathSpeed = fVar7;
+  (pVVar2->phys).vel.v[0] = fVar7 * local_58.v[0];
+  (pVVar2->phys).vel.v[1] = fVar7 * local_58.v[1];
+  (pVVar2->phys).vel.v[2] = fVar7 * local_58.v[2];
   return;
 }
 
@@ -3477,7 +3472,7 @@ LAB_140d4120d:
 
 void __cdecl
 G_VehicleScriptCmd_RCPlaneSetPropertyMPH
-          (scrContext_t *param_1,scr_entref_t param_2,pmf_8dc3abc3 param_3)
+          (scrContext_t *scrContext,scr_entref_t entref,pmf_8dc3abc3 propFunc)
 
 {
   Vehicle *pVVar1;
@@ -3487,23 +3482,23 @@ G_VehicleScriptCmd_RCPlaneSetPropertyMPH
   GVehicles *pGVar5;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *pBVar6;
-  ComErrorCode CVar7;
-  char *pcVar8;
-  float fVar9;
+  ComErrorCode uniqueErrorCode;
+  char *error;
+  float fVar7;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x856,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 == 0) {
-      pcVar8 = "RCPlane set property needs a parameter";
-      CVar7 = COM_ERR_5851;
+      error = "RCPlane set property needs a parameter";
+      uniqueErrorCode = COM_ERR_5851;
     }
     else {
       bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
@@ -3512,17 +3507,17 @@ G_VehicleScriptCmd_RCPlaneSetPropertyMPH
         this = (BgVehiclePhysicsManager *)(**(code **)(pGVar5->_padding_ + 0x170))(pGVar5);
         pBVar6 = BgVehiclePhysicsManager::GetObjectById(this,pVVar1->physicsVehicle);
         if (pBVar6->m_vehicleGameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE) {
-          fVar9 = Scr_GetFloat(param_1,0);
+          fVar7 = Scr_GetFloat(scrContext,0);
                     /* WARNING: Could not recover jumptable at 0x000140d4b70d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-          (*(code *)param_3)(pBVar6,fVar9 * 17.6);
+          (*(code *)propFunc)(pBVar6,fVar7 * 17.6);
           return;
         }
       }
-      pcVar8 = "RCPlane set property must be called on a physics RCPlane vehicle";
-      CVar7 = COM_ERR_5852;
+      error = "RCPlane set property must be called on a physics RCPlane vehicle";
+      uniqueErrorCode = COM_ERR_5852;
     }
-    Scr_Error(CVar7,param_1,pcVar8);
+    Scr_Error(uniqueErrorCode,scrContext,error);
   }
   return;
 }
@@ -3538,10 +3533,10 @@ G_VehicleScriptCmd_RCPlaneSetPropertyMPH
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_RCPlaneSetTopSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_RCPlaneSetTopSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_VehicleScriptCmd_RCPlaneSetPropertyMPH(param_1,param_2,(pmf_8dc3abc3)0x140056744);
+  G_VehicleScriptCmd_RCPlaneSetPropertyMPH(scrContext,entref,(pmf_8dc3abc3)0x140056744);
   return;
 }
 
@@ -3556,10 +3551,11 @@ void __cdecl G_VehicleScriptCmd_RCPlaneSetTopSpeed(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_RCPlaneSetTopSpeedBoost(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_VehicleScriptCmd_RCPlaneSetTopSpeedBoost(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_VehicleScriptCmd_RCPlaneSetPropertyMPH(param_1,param_2,(pmf_8dc3abc3)0x140088ed8);
+  G_VehicleScriptCmd_RCPlaneSetPropertyMPH(scrContext,entref,(pmf_8dc3abc3)0x140088ed8);
   return;
 }
 
@@ -3574,14 +3570,14 @@ void __cdecl G_VehicleScriptCmd_RCPlaneSetTopSpeedBoost(scrContext_t *param_1,sc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_RCPlaneSetMinSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_RCPlaneSetMinSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    G_VehicleScriptCmd_RCPlaneSetPropertyMPH(param_1,param_2,(pmf_8dc3abc3)0x1400027fc);
+    G_VehicleScriptCmd_RCPlaneSetPropertyMPH(scrContext,entref,(pmf_8dc3abc3)0x1400027fc);
   }
   return;
 }
@@ -3620,7 +3616,7 @@ void __cdecl G_VehicleScriptCmd_RCPlaneSetMinSpeed(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_InvokeTriggers(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_InvokeTriggers(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3629,9 +3625,9 @@ void __cdecl G_VehicleScriptCmd_InvokeTriggers(scrContext_t *param_1,scr_entref_
   gentity_s *pgVar4;
   VehicleDef *pVVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3649,7 +3645,7 @@ void __cdecl G_VehicleScriptCmd_InvokeTriggers(scrContext_t *param_1,scr_entref_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x8c2,
                          ASSERT_TYPE_ASSERT,"(vehDef->type == VEH_HELICOPTER)","%s");
     }
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     (pVVar1->heliPathPos).touchTriggers = iVar3 == 1;
   }
   return;
@@ -3689,7 +3685,7 @@ void __cdecl G_VehicleScriptCmd_InvokeTriggers(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_BreakGlass(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_BreakGlass(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3698,9 +3694,9 @@ void __cdecl G_VehicleScriptCmd_BreakGlass(scrContext_t *param_1,scr_entref_t pa
   gentity_s *pgVar4;
   VehicleDef *pVVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3718,7 +3714,7 @@ void __cdecl G_VehicleScriptCmd_BreakGlass(scrContext_t *param_1,scr_entref_t pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x8e5,
                          ASSERT_TYPE_ASSERT,"(vehDef->type == VEH_HELICOPTER)","%s");
     }
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     (pVVar1->heliPathPos).breakGlass = iVar3 == 1;
   }
   return;
@@ -3758,7 +3754,7 @@ void __cdecl G_VehicleScriptCmd_BreakGlass(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3770,9 +3766,9 @@ void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *param_1,scr_entref_t par
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3781,10 +3777,10 @@ void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *param_1,scr_entref_t par
     }
     pVVar5 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if ((pVVar5->type != VEH_TREADED) || (pVVar1->drivingState != VEH_DRIVE_PATH_CONSTRAINED)) {
-      Scr_Error(COM_ERR_2678,param_1,"Vehicle_RotateYaw() only works with tanks on paths\n");
+      Scr_Error(COM_ERR_2678,scrContext,"Vehicle_RotateYaw() only works with tanks on paths\n");
     }
     pVVar1->rotateToYawMode = VEH_ROTATE_TO_ACCEL;
-    fVar6 = Scr_GetFloat(param_1,0);
+    fVar6 = Scr_GetFloat(scrContext,0);
     auVar8._4_8_ = SUB128(ZEXT812(0),4);
     auVar8._0_4_ = fVar6 * 0.0027777778 + 0.5;
     auVar8._12_4_ = 0;
@@ -3792,15 +3788,15 @@ void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *param_1,scr_entref_t par
     auVar7._12_4_ = 0;
     auVar7 = vroundss_avx(auVar7,auVar8,1);
     pVVar1->rotateToYaw = (fVar6 * 0.0027777778 - auVar7._0_4_) * 360.0;
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 2) {
       pVVar1->rotateToYawAccel = pVVar5->rotAccel;
     }
     else {
-      fVar6 = Scr_GetFloat(param_1,1);
+      fVar6 = Scr_GetFloat(scrContext,1);
       pVVar1->rotateToYawAccel = fVar6;
       if (fVar6 < 0.0) {
-        Scr_ParamError(COM_ERR_2679,param_1,1,"Accel must be positive\n");
+        Scr_ParamError(COM_ERR_2679,scrContext,1,"Accel must be positive\n");
         return;
       }
     }
@@ -3842,7 +3838,7 @@ void __cdecl G_VehicleScriptCmd_RotateYaw(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetTopSpeedForward(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetTopSpeedForward(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3854,17 +3850,17 @@ void __cdecl G_VehicleScriptCmd_GetTopSpeedForward(scrContext_t *param_1,scr_ent
   GVehicles *this;
   float fVar7;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar5->vehicle;
   pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 0) {
-    iVar4 = Scr_GetInt(param_1,0);
+    iVar4 = Scr_GetInt(scrContext,0);
     if (iVar4 != 0) {
       fVar7 = pVVar6->topSpeed;
       goto LAB_140d418b1;
@@ -3879,7 +3875,7 @@ void __cdecl G_VehicleScriptCmd_GetTopSpeedForward(scrContext_t *param_1,scr_ent
     fVar7 = pVVar1->topSpeedForward;
   }
 LAB_140d418b1:
-  Scr_AddFloat(param_1,fVar7 * 0.056818184);
+  Scr_AddFloat(scrContext,fVar7 * 0.056818184);
   return;
 }
 
@@ -3917,7 +3913,7 @@ LAB_140d418b1:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetTopSpeedReverse(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetTopSpeedReverse(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -3929,17 +3925,17 @@ void __cdecl G_VehicleScriptCmd_GetTopSpeedReverse(scrContext_t *param_1,scr_ent
   GVehicles *this;
   float fVar7;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar5->vehicle;
   pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 0) {
-    iVar4 = Scr_GetInt(param_1,0);
+    iVar4 = Scr_GetInt(scrContext,0);
     if (iVar4 != 0) {
       fVar7 = pVVar6->topSpeed;
       goto LAB_140d419a1;
@@ -3954,7 +3950,7 @@ void __cdecl G_VehicleScriptCmd_GetTopSpeedReverse(scrContext_t *param_1,scr_ent
     fVar7 = pVVar1->topSpeedReverse;
   }
 LAB_140d419a1:
-  Scr_AddFloat(param_1,fVar7 * 0.056818184);
+  Scr_AddFloat(scrContext,fVar7 * 0.056818184);
   return;
 }
 
@@ -3992,7 +3988,7 @@ LAB_140d419a1:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetTopSpeedRotational(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetTopSpeedRotational(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4001,33 +3997,33 @@ void __cdecl G_VehicleScriptCmd_GetTopSpeedRotational(scrContext_t *param_1,scr_
   int iVar4;
   gentity_s *pgVar5;
   VehicleDef *pVVar6;
-  float fVar7;
+  float value;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar5->vehicle;
   pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 0) {
-    iVar4 = Scr_GetInt(param_1,0);
+    iVar4 = Scr_GetInt(scrContext,0);
     if (iVar4 != 0) {
-      fVar7 = pVVar6->rotRate;
+      value = pVVar6->rotRate;
       goto LAB_140d41a82;
     }
   }
   bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
   if (bVar2) {
-    fVar7 = 0.0;
+    value = 0.0;
   }
   else {
-    fVar7 = pVVar1->topSpeedYawRate;
+    value = pVVar1->topSpeedYawRate;
   }
 LAB_140d41a82:
-  Scr_AddFloat(param_1,fVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -4055,7 +4051,7 @@ LAB_140d41a82:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4065,15 +4061,15 @@ void __cdecl G_VehicleScriptCmd_GetSpeed(scrContext_t *param_1,scr_entref_t para
   GVehicles *pGVar5;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *pBVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  float value;
+  undefined1 auVar7 [16];
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar3) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar4->vehicle;
   if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4090,19 +4086,19 @@ void __cdecl G_VehicleScriptCmd_GetSpeed(scrContext_t *param_1,scr_entref_t para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x9c2,
                          ASSERT_TYPE_ASSERT,"(vehObj)","%s");
     }
-    auVar8 = ZEXT416((uint)(ABS(*(float *)((longlong)&pBVar6->m_transform + 4) *
+    auVar7 = ZEXT416((uint)(ABS(*(float *)((longlong)&pBVar6->m_transform + 4) *
                                 (pBVar6->m_linearVelocityWs).v[1] +
                                 *(float *)&pBVar6->m_transform * (pBVar6->m_linearVelocityWs).v[0] +
                                 *(float *)((longlong)&pBVar6->m_transform + 8) *
                                 (pBVar6->m_linearVelocityWs).v[2]) * 0.056818184));
-    auVar2 = vcmpss_avx(auVar8,ZEXT416(0x3d4ccccd),2);
-    auVar2 = vblendvps_avx(auVar8,ZEXT816(0),auVar2);
-    fVar7 = auVar2._0_4_;
+    auVar2 = vcmpss_avx(auVar7,ZEXT416(0x3d4ccccd),2);
+    auVar2 = vblendvps_avx(auVar7,ZEXT816(0),auVar2);
+    value = auVar2._0_4_;
   }
   else {
-    fVar7 = pVVar1->speed * 0.056818184;
+    value = pVVar1->speed * 0.056818184;
   }
-  Scr_AddFloat(param_1,fVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -4131,25 +4127,25 @@ void __cdecl G_VehicleScriptCmd_GetSpeed(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   GVehicles *this;
-  vec3_t *pvVar4;
+  vec3_t *value;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    pvVar4 = &vec3_origin;
+    value = &vec3_origin;
   }
   else {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4160,13 +4156,13 @@ void __cdecl G_VehicleScriptCmd_GetVelocity(scrContext_t *param_1,scr_entref_t p
     if (bVar2) {
       this = GVehicles::GetVehicleSystem();
       GVehicles::PhysicsGetLinearVelocity(this,pVVar1->physicsVehicle,&local_28);
-      pvVar4 = &local_28;
+      value = &local_28;
     }
     else {
-      pvVar4 = &(pVVar1->phys).vel;
+      value = &(pVVar1->phys).vel;
     }
   }
-  Scr_AddVector(param_1,pvVar4->v);
+  Scr_AddVector(scrContext,value->v);
   return;
 }
 
@@ -4196,7 +4192,7 @@ void __cdecl G_VehicleScriptCmd_GetVelocity(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4208,7 +4204,7 @@ void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_ent
   GVehicles *pGVar7;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *this_00;
-  vec3_t *pvVar8;
+  vec3_t *value;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -4217,12 +4213,12 @@ void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_ent
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    pvVar8 = &vec3_origin;
+    value = &vec3_origin;
   }
   else {
-    pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar6 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar6->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4230,9 +4226,9 @@ void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_ent
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
     bVar2 = false;
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (uVar4 != 0) {
-      iVar5 = Scr_GetInt(param_1,0);
+      iVar5 = Scr_GetInt(scrContext,0);
       bVar2 = iVar5 != 0;
     }
     bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
@@ -4264,9 +4260,9 @@ void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_ent
       local_78.v[1] = (pVVar1->phys).rotVel.v[1];
       local_78.v[2] = (pVVar1->phys).rotVel.v[2];
     }
-    pvVar8 = &local_78;
+    value = &local_78;
   }
-  Scr_AddVector(param_1,pvVar8->v);
+  Scr_AddVector(scrContext,value->v);
   return;
 }
 
@@ -4293,19 +4289,19 @@ void __cdecl G_VehicleScriptCmd_GetAngularVelocity(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetBodyVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetBodyVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
-    Scr_AddVector(param_1,vec3_origin.v);
+    Scr_AddVector(scrContext,vec3_origin.v);
     return;
   }
-  pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  Scr_AddVector(param_1,(pgVar2->vehicle->phys).bodyVel.v);
+  pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  Scr_AddVector(scrContext,(pgVar2->vehicle->phys).bodyVel.v);
   return;
 }
 
@@ -4343,33 +4339,33 @@ void __cdecl G_VehicleScriptCmd_GetBodyVelocity(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetSteering(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetSteering(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   float fVar1;
   bool bVar2;
   gentity_s *pgVar3;
   VehicleDef *pVVar4;
-  float fVar5;
+  float value;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   if (pgVar3->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xa7d,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
   pVVar4 = G_Vehicle_GetServerDef(pgVar3->vehicle->defIndex);
-  fVar5 = 0.0;
+  value = 0.0;
   fVar1 = (pVVar4->vehiclePhysicsDef).maxSteeringAngle;
   if (0.0 < fVar1) {
-    fVar5 = (pgVar3->s).lerp.u.primaryLight.radius / fVar1;
+    value = (pgVar3->s).lerp.u.primaryLight.radius / fVar1;
   }
-  Scr_AddFloat(param_1,fVar5);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -4397,19 +4393,19 @@ void __cdecl G_VehicleScriptCmd_GetSteering(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetThrottle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetThrottle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
-  float fVar3;
+  float value;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
-    fVar3 = 0.0;
+    value = 0.0;
   }
   else {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar2->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xa9f,
@@ -4420,10 +4416,10 @@ void __cdecl G_VehicleScriptCmd_GetThrottle(scrContext_t *param_1,scr_entref_t p
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    fVar3 = GVehicles::PhysicsGetInputControl
+    value = GVehicles::PhysicsGetInputControl
                       (GVehicles::ms_gVehiclesSystem,pgVar2->vehicle->physicsVehicle,0);
   }
-  Scr_AddFloat(param_1,fVar3);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -4450,16 +4446,16 @@ void __cdecl G_VehicleScriptCmd_GetThrottle(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_TurnEngineOff(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_TurnEngineOff(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xaba,
@@ -4494,16 +4490,16 @@ void __cdecl G_VehicleScriptCmd_TurnEngineOff(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_TurnEngineOn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_TurnEngineOn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xad6,
@@ -4538,16 +4534,16 @@ void __cdecl G_VehicleScriptCmd_TurnEngineOn(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetGoalSpeedMPH(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetGoalSpeedMPH(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    Scr_AddFloat(param_1,pgVar2->vehicle->manualSpeed * 0.056818184);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    Scr_AddFloat(scrContext,pgVar2->vehicle->manualSpeed * 0.056818184);
   }
   return;
 }
@@ -4575,7 +4571,7 @@ void __cdecl G_VehicleScriptCmd_GetGoalSpeedMPH(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetAcceleration(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetAcceleration(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4583,9 +4579,9 @@ void __cdecl G_VehicleScriptCmd_SetAcceleration(scrContext_t *param_1,scr_entref
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xb0a,
@@ -4597,7 +4593,7 @@ void __cdecl G_VehicleScriptCmd_SetAcceleration(scrContext_t *param_1,scr_entref
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xb0d,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     pVVar1->manualAccel = fVar4 * 17.6;
   }
   return;
@@ -4626,7 +4622,7 @@ void __cdecl G_VehicleScriptCmd_SetAcceleration(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetDeceleration(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetDeceleration(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4634,9 +4630,9 @@ void __cdecl G_VehicleScriptCmd_SetDeceleration(scrContext_t *param_1,scr_entref
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xb26,
@@ -4648,7 +4644,7 @@ void __cdecl G_VehicleScriptCmd_SetDeceleration(scrContext_t *param_1,scr_entref
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xb29,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     pVVar1->manualDecel = fVar4 * 17.6;
   }
   return;
@@ -4678,7 +4674,7 @@ void __cdecl G_VehicleScriptCmd_SetDeceleration(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ResumeSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ResumeSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4687,9 +4683,9 @@ void __cdecl G_VehicleScriptCmd_ResumeSpeed(scrContext_t *param_1,scr_entref_t p
   BgVehicleComponentPathFollower *this;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4703,10 +4699,10 @@ void __cdecl G_VehicleScriptCmd_ResumeSpeed(scrContext_t *param_1,scr_entref_t p
       return;
     }
     pVVar1->manualMode = VEH_MANUAL_TRANS;
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     pVVar1->manualAccel = fVar4 * 17.6;
     if (fVar4 * 17.6 < 0.0) {
-      Scr_ParamError(COM_ERR_2680,param_1,0,"Cannot set negative acceleration on vehicle");
+      Scr_ParamError(COM_ERR_2680,scrContext,0,"Cannot set negative acceleration on vehicle");
     }
   }
   return;
@@ -4736,7 +4732,7 @@ void __cdecl G_VehicleScriptCmd_ResumeSpeed(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetLookAheadTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetLookAheadTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -4746,9 +4742,9 @@ void __cdecl G_VehicleScriptCmd_SetLookAheadTime(scrContext_t *param_1,scr_entre
   undefined1 auVar5 [16];
   undefined1 extraout_var [60];
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
@@ -4757,7 +4753,7 @@ void __cdecl G_VehicleScriptCmd_SetLookAheadTime(scrContext_t *param_1,scr_entre
     pBVar3 = GVehicles::PhysicsGetComponentPathFollower
                        (GVehicles::ms_gVehiclesSystem,pgVar2->vehicle->physicsVehicle);
     if (pBVar3 != (BgVehicleComponentPathFollower *)0x0) {
-      auVar4._0_4_ = Scr_GetFloat(param_1,0);
+      auVar4._0_4_ = Scr_GetFloat(scrContext,0);
       auVar4._4_60_ = extraout_var;
       auVar5._0_12_ = ZEXT812(0);
       auVar5._12_4_ = 0;
@@ -4795,22 +4791,22 @@ void __cdecl G_VehicleScriptCmd_SetLookAheadTime(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetLookAheadTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetLookAheadTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   BgVehicleComponentPathFollower *pBVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
+  float value;
+  undefined1 auVar4 [64];
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
-    fVar4 = 0.0;
+    value = 0.0;
   }
   else {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    auVar5 = ZEXT1264(ZEXT812(0));
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    auVar4 = ZEXT1264(ZEXT812(0));
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
@@ -4822,13 +4818,13 @@ void __cdecl G_VehicleScriptCmd_GetLookAheadTime(scrContext_t *param_1,scr_entre
       Com_PrintWarning(0xf,
                        "GetLookAheadTime() called on a non-physics vehicle or not following a path")
       ;
-      fVar4 = auVar5._0_4_;
+      value = auVar4._0_4_;
     }
     else {
-      fVar4 = pBVar3->m_lookAheadTime;
+      value = pBVar3->m_lookAheadTime;
     }
   }
-  Scr_AddFloat(param_1,fVar4);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -4866,7 +4862,7 @@ void __cdecl G_VehicleScriptCmd_GetLookAheadTime(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetYawSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetYawSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -4874,50 +4870,50 @@ void __cdecl G_VehicleScriptCmd_SetYawSpeed(scrContext_t *param_1,scr_entref_t p
   uint uVar3;
   gentity_s *pgVar4;
   VehicleDef *pVVar5;
+  float speed;
+  float decel;
+  float overshootPercent;
   float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  float accel;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     pVVar5 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar5->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_2681,param_1,"Vehicle must be a helicopter.");
+      Scr_ObjectError(COM_ERR_2681,scrContext,"Vehicle must be a helicopter.");
     }
-    fVar6 = Scr_GetFloat(param_1,0);
-    fVar7 = Scr_GetFloat(param_1,1);
-    uVar3 = Scr_GetNumParam(param_1);
-    fVar10 = fVar7;
+    speed = Scr_GetFloat(scrContext,0);
+    decel = Scr_GetFloat(scrContext,1);
+    uVar3 = Scr_GetNumParam(scrContext);
+    accel = decel;
     if (2 < uVar3) {
-      fVar7 = Scr_GetFloat(param_1,2);
+      decel = Scr_GetFloat(scrContext,2);
     }
-    uVar3 = Scr_GetNumParam(param_1);
-    fVar9 = 0.0;
+    uVar3 = Scr_GetNumParam(scrContext);
+    fVar6 = 0.0;
     if (uVar3 < 4) {
-      fVar8 = 0.1;
+      overshootPercent = 0.1;
     }
     else {
-      fVar8 = Scr_GetFloat(param_1,3);
-      if ((fVar8 < fVar9) || (1.0 < fVar8)) {
-        Scr_ParamError(COM_ERR_2682,param_1,3,"Overshoot must be in 0 to 1 range");
+      overshootPercent = Scr_GetFloat(scrContext,3);
+      if ((overshootPercent < fVar6) || (1.0 < overshootPercent)) {
+        Scr_ParamError(COM_ERR_2682,scrContext,3,"Overshoot must be in 0 to 1 range");
       }
     }
-    if (fVar6 < fVar9) {
-      Scr_ParamError(COM_ERR_2683,param_1,0,"Cannot set negative yaw speed on vehicle");
+    if (speed < fVar6) {
+      Scr_ParamError(COM_ERR_2683,scrContext,0,"Cannot set negative yaw speed on vehicle");
     }
-    if (fVar10 < fVar9) {
-      Scr_ParamError(COM_ERR_2684,param_1,1,"Cannot set negative yaw acceleration on vehicle");
+    if (accel < fVar6) {
+      Scr_ParamError(COM_ERR_2684,scrContext,1,"Cannot set negative yaw acceleration on vehicle");
     }
-    if (fVar7 <= fVar9) {
-      uVar3 = Scr_GetNumParam(param_1);
-      Scr_ParamError(COM_ERR_2685,param_1,(2 < uVar3) + 1,
+    if (decel <= fVar6) {
+      uVar3 = Scr_GetNumParam(scrContext);
+      Scr_ParamError(COM_ERR_2685,scrContext,(2 < uVar3) + 1,
                      "Cannot set zero yaw deceleration on vehicle");
     }
-    G_VehicleHeli_PathSetYawSpeed(&pVVar1->heliPathPos,fVar6,fVar10,fVar7,fVar8);
+    G_VehicleHeli_PathSetYawSpeed(&pVVar1->heliPathPos,speed,accel,decel,overshootPercent);
   }
   return;
 }
@@ -4945,23 +4941,23 @@ void __cdecl G_VehicleScriptCmd_SetYawSpeed(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetYawSpeedByName(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetYawSpeedByName(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
-  char *pcVar4;
+  char *yawMode;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddFloat(param_1,0.0);
+    Scr_AddFloat(scrContext,0.0);
     return;
   }
-  pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar3->vehicle;
-  pcVar4 = Scr_GetString(param_1,0);
-  G_VehicleHeli_PathSetYawSpeedMode(&pVVar1->heliPathPos,pcVar4);
+  yawMode = Scr_GetString(scrContext,0);
+  G_VehicleHeli_PathSetYawSpeedMode(&pVVar1->heliPathPos,yawMode);
   return;
 }
 
@@ -4999,7 +4995,7 @@ void __cdecl G_VehicleScriptCmd_SetYawSpeedByName(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetMaxPitchRoll(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetMaxPitchRoll(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5009,9 +5005,9 @@ void __cdecl G_VehicleScriptCmd_SetMaxPitchRoll(scrContext_t *param_1,scr_entref
   float fVar5;
   float fVar6;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5020,19 +5016,19 @@ void __cdecl G_VehicleScriptCmd_SetMaxPitchRoll(scrContext_t *param_1,scr_entref
     }
     pVVar4 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar4->type != VEH_HELICOPTER) {
-      Scr_Error(COM_ERR_2686,param_1,"Max Pitch Roll only valid for helicopters");
+      Scr_Error(COM_ERR_2686,scrContext,"Max Pitch Roll only valid for helicopters");
     }
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar5 = Scr_GetFloat(scrContext,0);
     (pVVar1->heliPathPos).maxPitchAngle = fVar5;
-    fVar6 = Scr_GetFloat(param_1,1);
+    fVar6 = Scr_GetFloat(scrContext,1);
     fVar5 = 0.0;
     (pVVar1->heliPathPos).maxRollAngle = fVar6;
     if ((pVVar1->heliPathPos).maxPitchAngle < 0.0) {
       fVar5 = 0.0;
-      Scr_ParamError(COM_ERR_2687,param_1,0,"Cannot set negative max pitch");
+      Scr_ParamError(COM_ERR_2687,scrContext,0,"Cannot set negative max pitch");
     }
     if ((pVVar1->heliPathPos).maxRollAngle < fVar5) {
-      Scr_ParamError(COM_ERR_2688,param_1,1,"Cannot set negative max roll");
+      Scr_ParamError(COM_ERR_2688,scrContext,1,"Cannot set negative max roll");
     }
   }
   return;
@@ -5061,24 +5057,24 @@ void __cdecl G_VehicleScriptCmd_SetMaxPitchRoll(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetAirResitance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetAirResitance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
-  float fVar4;
+  float speed;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
-    fVar4 = Scr_GetFloat(param_1,0);
-    if (fVar4 < 1.0) {
-      Scr_ParamError(COM_ERR_2689,param_1,0,"Max air resistance speed must be >= 1 MPH");
-      fVar4 = 1.0;
+    speed = Scr_GetFloat(scrContext,0);
+    if (speed < 1.0) {
+      Scr_ParamError(COM_ERR_2689,scrContext,0,"Max air resistance speed must be >= 1 MPH");
+      speed = 1.0;
     }
-    G_VehicleHeli_PathSetAirResistance(&pVVar1->heliPathPos,fVar4);
+    G_VehicleHeli_PathSetAirResistance(&pVVar1->heliPathPos,speed);
   }
   return;
 }
@@ -5106,7 +5102,7 @@ void __cdecl G_VehicleScriptCmd_SetAirResitance(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTurningAbility(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTurningAbility(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5114,11 +5110,11 @@ void __cdecl G_VehicleScriptCmd_SetTurningAbility(scrContext_t *param_1,scr_entr
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     (pVVar1->heliPathPos).turningAbility = fVar4;
     fVar4 = I_fclamp(fVar4,0.001,1.0);
     (pVVar1->heliPathPos).turningAbility = fVar4;
@@ -5149,7 +5145,7 @@ void __cdecl G_VehicleScriptCmd_SetTurningAbility(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetJitterParams(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetJitterParams(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5158,25 +5154,25 @@ void __cdecl G_VehicleScriptCmd_SetJitterParams(scrContext_t *param_1,scr_entref
   gentity_s *pgVar4;
   float fVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
-    Scr_GetVector(param_1,0,&(pVVar1->jitter).jitterOffsetRange);
-    uVar3 = Scr_GetNumParam(param_1);
+    Scr_GetVector(scrContext,0,&(pVVar1->jitter).jitterOffsetRange);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 2) {
       fVar5 = 0.5;
     }
     else {
-      fVar5 = Scr_GetFloat(param_1,1);
+      fVar5 = Scr_GetFloat(scrContext,1);
     }
     (pVVar1->jitter).jitterPeriodMin = (int)(fVar5 * 1000.0);
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 3) {
       fVar5 = 1.0;
     }
     else {
-      fVar5 = Scr_GetFloat(param_1,2);
+      fVar5 = Scr_GetFloat(scrContext,2);
     }
     (pVVar1->jitter).jitterPeriodMax = (int)(fVar5 * 1000.0);
     (pVVar1->jitter).jitterEndTime = 0;
@@ -5207,7 +5203,7 @@ void __cdecl G_VehicleScriptCmd_SetJitterParams(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetHoverParams(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetHoverParams(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5216,19 +5212,19 @@ void __cdecl G_VehicleScriptCmd_SetHoverParams(scrContext_t *param_1,scr_entref_
   gentity_s *pgVar4;
   float fVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar5 = Scr_GetFloat(scrContext,0);
     (pVVar1->heliPathPos).hover.hoverRadius = fVar5;
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (1 < uVar3) {
-      fVar5 = Scr_GetFloat(param_1,1);
+      fVar5 = Scr_GetFloat(scrContext,1);
       (pVVar1->heliPathPos).hover.hoverSpeed = fVar5;
-      uVar3 = Scr_GetNumParam(param_1);
+      uVar3 = Scr_GetNumParam(scrContext);
       if (2 < uVar3) {
-        fVar5 = Scr_GetFloat(param_1,2);
+        fVar5 = Scr_GetFloat(scrContext,2);
         (pVVar1->heliPathPos).hover.hoverAccel = fVar5;
       }
     }
@@ -5261,7 +5257,7 @@ void __cdecl G_VehicleScriptCmd_SetHoverParams(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_JoltBody(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_JoltBody(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined1 auVar1 [16];
@@ -5269,18 +5265,18 @@ void __cdecl G_VehicleScriptCmd_JoltBody(scrContext_t *param_1,scr_entref_t para
   float fVar3;
   bool bVar4;
   uint uVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  float fVar6;
+  undefined1 auVar7 [64];
   undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
+  float speedFrac;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [16];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -5289,51 +5285,51 @@ void __cdecl G_VehicleScriptCmd_JoltBody(scrContext_t *param_1,scr_entref_t para
   undefined1 extraout_var_00 [60];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar4 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar4 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar4) {
-    pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    uVar5 = Scr_GetNumParam(param_1);
-    Scr_GetVector(param_1,0,&local_78);
-    auVar8._0_4_ = Scr_GetFloat(param_1,1);
-    auVar8._4_60_ = extraout_var;
-    auVar16 = ZEXT464(0x3f800000);
-    auVar15 = auVar16._0_16_;
-    auVar17 = ZEXT1664(auVar8._0_16_);
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    uVar5 = Scr_GetNumParam(scrContext);
+    Scr_GetVector(scrContext,0,&local_78);
+    auVar7._0_4_ = Scr_GetFloat(scrContext,1);
+    auVar7._4_60_ = extraout_var;
+    auVar14 = ZEXT464(0x3f800000);
+    auVar13 = auVar14._0_16_;
+    auVar15 = ZEXT1664(auVar7._0_16_);
     if ((int)uVar5 < 3) {
-      fVar13 = 0.0;
-      fVar7 = 0.0;
+      speedFrac = 0.0;
+      fVar6 = 0.0;
     }
     else {
-      auVar9._0_4_ = Scr_GetFloat(param_1,2);
-      auVar9._4_60_ = extraout_var_00;
-      fVar12 = 0.0;
-      auVar14 = ZEXT1664(auVar9._0_16_);
-      if ((auVar9._0_4_ < 0.0) || (auVar16._0_4_ < auVar9._0_4_)) {
-        Scr_ParamError(COM_ERR_2690,param_1,2,"Speed fraction must be between [0,1]");
+      auVar8._0_4_ = Scr_GetFloat(scrContext,2);
+      auVar8._4_60_ = extraout_var_00;
+      fVar11 = 0.0;
+      auVar12 = ZEXT1664(auVar8._0_16_);
+      if ((auVar8._0_4_ < 0.0) || (auVar14._0_4_ < auVar8._0_4_)) {
+        Scr_ParamError(COM_ERR_2690,scrContext,2,"Speed fraction must be between [0,1]");
       }
-      fVar7 = Scr_GetFloat(param_1,3);
-      fVar13 = auVar14._0_4_;
-      auVar8._0_4_ = auVar17._0_4_;
-      auVar15 = auVar16._0_16_;
-      fVar7 = fVar7 * 17.6;
-      if (fVar7 < fVar12) {
-        Scr_ParamError(COM_ERR_2691,param_1,3,"Deceleration can\'t be negative");
-        fVar13 = auVar14._0_4_;
-        auVar8._0_4_ = auVar17._0_4_;
-        auVar15 = auVar16._0_16_;
+      fVar6 = Scr_GetFloat(scrContext,3);
+      speedFrac = auVar12._0_4_;
+      auVar7._0_4_ = auVar15._0_4_;
+      auVar13 = auVar14._0_16_;
+      fVar6 = fVar6 * 17.6;
+      if (fVar6 < fVar11) {
+        Scr_ParamError(COM_ERR_2691,scrContext,3,"Deceleration can\'t be negative");
+        speedFrac = auVar12._0_4_;
+        auVar7._0_4_ = auVar15._0_4_;
+        auVar13 = auVar14._0_16_;
       }
     }
-    fVar12 = (pgVar6->r).currentOrigin.v[0] - local_78.v[0];
-    fVar2 = (pgVar6->r).currentOrigin.v[1] - local_78.v[1];
-    fVar3 = (pgVar6->r).currentOrigin.v[2] - local_78.v[2];
-    auVar10 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar12 * fVar12 + fVar3 * fVar3));
-    auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar10,auVar15,auVar1);
-    fVar11 = auVar15._0_4_ / auVar1._0_4_;
-    local_88.v[0] = fVar12 * fVar11;
-    local_88.v[1] = fVar2 * fVar11;
-    local_88.v[2] = fVar3 * fVar11;
-    G_Vehicle_JoltBody(pgVar6,&local_88,auVar8._0_4_,fVar13,fVar7);
+    fVar11 = (ent->r).currentOrigin.v[0] - local_78.v[0];
+    fVar2 = (ent->r).currentOrigin.v[1] - local_78.v[1];
+    fVar3 = (ent->r).currentOrigin.v[2] - local_78.v[2];
+    auVar9 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar11 * fVar11 + fVar3 * fVar3));
+    auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar9,auVar13,auVar1);
+    fVar10 = auVar13._0_4_ / auVar1._0_4_;
+    local_88.v[0] = fVar11 * fVar10;
+    local_88.v[1] = fVar2 * fVar10;
+    local_88.v[2] = fVar3 * fVar10;
+    G_Vehicle_JoltBody(ent,&local_88,auVar7._0_4_,speedFrac,fVar6);
   }
   return;
 }
@@ -5361,33 +5357,33 @@ void __cdecl G_VehicleScriptCmd_JoltBody(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_MakeCorpse(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_MakeCorpse(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   uint uVar2;
   bool bVar3;
   int iVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
-  GVehicles *pGVar7;
+  gentity_s *ent;
+  char *error;
+  GVehicles *pGVar5;
   Ai_Asm *this;
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar3) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    iVar4 = EntHandle::isDefined(&(pgVar5->r).ownerNum);
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    iVar4 = EntHandle::isDefined(&(ent->r).ownerNum);
     if (iVar4 != 0) {
-      pcVar6 = va("Can\'t make corpse on a vehicle that a player is using");
-      Scr_Error(COM_ERR_2692,param_1,pcVar6);
+      error = va("Can\'t make corpse on a vehicle that a player is using");
+      Scr_Error(COM_ERR_2692,scrContext,error);
       return;
     }
-    uVar2 = pgVar5->vehicle->defIndex;
-    G_Vehicle_FreeEntity(pgVar5);
-    pGVar7 = GVehicles::GetVehicleSystem();
-    (**(code **)(pGVar7->_padding_ + 0x220))(pGVar7,pgVar5,uVar2);
-    AI_BT_FreeTreeInstance((int)(pgVar5->s).number);
-    sVar1 = (pgVar5->s).number;
+    uVar2 = ent->vehicle->defIndex;
+    G_Vehicle_FreeEntity(ent);
+    pGVar5 = GVehicles::GetVehicleSystem();
+    (**(code **)(pGVar5->_padding_ + 0x220))(pGVar5,ent,uVar2);
+    AI_BT_FreeTreeInstance((int)(ent->s).number);
+    sVar1 = (ent->s).number;
     this = Ai_Asm::Singleton();
     Ai_Asm::FreeInstance(this,(ASM_Context *)0x0,(int)sVar1);
   }
@@ -5417,14 +5413,14 @@ void __cdecl G_VehicleScriptCmd_MakeCorpse(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SuspendVehicle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SuspendVehicle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GameModeType GVar1;
   bool bVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  char *pcVar5;
+  gentity_s *ent;
+  char *error;
   GVehicles *this;
   GVehicleSuspendManager *this_00;
   
@@ -5439,18 +5435,18 @@ void __cdecl G_VehicleScriptCmd_SuspendVehicle(scrContext_t *param_1,scr_entref_
                          ,"SuspendVehicle() only supported in multiplayer");
     }
   }
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    iVar3 = EntHandle::isDefined(&(pgVar4->r).ownerNum);
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    iVar3 = EntHandle::isDefined(&(ent->r).ownerNum);
     if (iVar3 != 0) {
-      pcVar5 = va("Can\'t suspend vehicle that a player is using");
-      Scr_Error(COM_ERR_5853,param_1,pcVar5);
+      error = va("Can\'t suspend vehicle that a player is using");
+      Scr_Error(COM_ERR_5853,scrContext,error);
       return;
     }
     this = GVehicles::GetVehicleSystem();
     this_00 = GVehicles::GetSuspendManager(this);
-    GVehicleSuspendManager::SuspendVehicle(this_00,pgVar4);
+    GVehicleSuspendManager::SuspendVehicle(this_00,ent);
   }
   return;
 }
@@ -5481,14 +5477,14 @@ void __cdecl G_VehicleScriptCmd_SuspendVehicle(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_WakeUpVehicle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_WakeUpVehicle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GameModeType GVar1;
   GVehicles *this;
   GVehicleSuspendManager *this_00;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  char *error;
+  gentity_s *ent;
   EntityClass EStackX_14;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
@@ -5499,29 +5495,29 @@ void __cdecl G_VehicleScriptCmd_WakeUpVehicle(scrContext_t *param_1,scr_entref_t
                        "( Com_GameMode_GetActiveGameMode() == GameModeType::MP || Com_GameMode_GetActiveGameMode() == GameModeType::CP )"
                        ,"WakeUpVehicle() only supported in multiplayer");
   }
-  EStackX_14 = param_2.entclass;
+  EStackX_14 = entref.entclass;
   if (EStackX_14 != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5854,param_1,"Not an entity");
+    Scr_ObjectError(COM_ERR_5854,scrContext,"Not an entity");
     return;
   }
-  if (param_2.entnum < 0x800) {
+  if (entref.entnum < 0x800) {
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    pgVar3 = g_entities + (int)param_2.entnum;
-    if (((pgVar3->s).eType == ET_SCRIPTMOVER) && (pgVar3->classname == scr_const.script_model)) {
+    ent = g_entities + (int)entref.entnum;
+    if (((ent->s).eType == ET_SCRIPTMOVER) && (ent->classname == scr_const.script_model)) {
       this = GVehicles::GetVehicleSystem();
       this_00 = GVehicles::GetSuspendManager(this);
-      GVehicleSuspendManager::WakeUpVehicle(this_00,pgVar3);
+      GVehicleSuspendManager::WakeUpVehicle(this_00,ent);
       return;
     }
-    if (pgVar3->classname != 0) {
-      SL_ConvertToString(pgVar3->classname);
+    if (ent->classname != 0) {
+      SL_ConvertToString(ent->classname);
     }
-    pcVar2 = va("Trying to call WakeUpVehicle() on an entity that is not a Script Model. \'%s\'");
-    Scr_Error(COM_ERR_5855,param_1,pcVar2);
+    error = va("Trying to call WakeUpVehicle() on an entity that is not a Script Model. \'%s\'");
+    Scr_Error(COM_ERR_5855,scrContext,error);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5555,13 +5551,13 @@ void __cdecl G_VehicleScriptCmd_WakeUpVehicle(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_IsSuspended(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_IsSuspended(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GameModeType GVar1;
   bool bVar2;
   GVehicles *this;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   EntityClass EStackX_14;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
@@ -5575,18 +5571,18 @@ void __cdecl G_VehicleScriptCmd_IsSuspended(scrContext_t *param_1,scr_entref_t p
                          ,"IsSuspended() only supported in multiplayer");
     }
   }
-  EStackX_14 = param_2.entclass;
-  if ((EStackX_14 == ENTITY_CLASS_GENTITY) && (param_2.entnum < 0x800)) {
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+  EStackX_14 = entref.entclass;
+  if ((EStackX_14 == ENTITY_CLASS_GENTITY) && (entref.entnum < 0x800)) {
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
     this = GVehicles::GetVehicleSystem();
-    bVar2 = GVehicles::IsSuspended(this,pgVar3);
+    bVar2 = GVehicles::IsSuspended(this,ent);
     if (bVar2) {
-      Scr_AddBool(param_1,1);
+      Scr_AddBool(scrContext,1);
       return;
     }
   }
-  G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  Scr_AddBool(param_1,0);
+  G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -5625,77 +5621,77 @@ void __cdecl G_VehicleScriptCmd_IsSuspended(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetWheelSurface(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetWheelSurface(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  Vehicle *pVVar2;
-  bool bVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  VehicleDef *pVVar6;
-  char *pcVar7;
-  longlong lVar8;
-  uint uVar9;
+  int iTypeIndex;
+  Vehicle *pVVar1;
+  bool bVar2;
+  scr_string_t sVar3;
+  gentity_s *pgVar4;
+  VehicleDef *pVVar5;
+  char *pcVar6;
+  longlong lVar7;
+  uint uVar8;
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar3) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar2 = pgVar5->vehicle;
-    if (pVVar2 == (Vehicle *)0x0) {
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar2) {
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar1 = pgVar4->vehicle;
+    if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xd9a,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar6 = G_Vehicle_GetServerDef(pVVar2->defIndex);
-    sVar4 = Scr_GetConstString(param_1,0);
-    uVar9 = 0;
-    if (((pVVar6->type - VEH_PLANE & 0xfc) == 0) && (pVVar6->type != VEH_BOAT)) {
-      pcVar7 = va("GetWheelSurface() is not set up to work with vehicle type [%s]\n");
-      Scr_Error(COM_ERR_2693,param_1,pcVar7);
+    pVVar5 = G_Vehicle_GetServerDef(pVVar1->defIndex);
+    sVar3 = Scr_GetConstString(scrContext,0);
+    uVar8 = 0;
+    if (((pVVar5->type - VEH_PLANE & 0xfc) == 0) && (pVVar5->type != VEH_BOAT)) {
+      pcVar6 = va("GetWheelSurface() is not set up to work with vehicle type [%s]\n");
+      Scr_Error(COM_ERR_2693,scrContext,pcVar6);
     }
-    if (sVar4 == scr_const.front_left) {
+    if (sVar3 == scr_const.front_left) {
 LAB_140d4396b:
-      lVar8 = 0x1dc;
+      lVar7 = 0x1dc;
     }
-    else if (sVar4 == scr_const.front_right) {
-      uVar9 = 1;
-      lVar8 = 0x1e0;
+    else if (sVar3 == scr_const.front_right) {
+      uVar8 = 1;
+      lVar7 = 0x1e0;
     }
-    else if (sVar4 == scr_const.back_left) {
-      uVar9 = 2;
-      lVar8 = 0x1e4;
+    else if (sVar3 == scr_const.back_left) {
+      uVar8 = 2;
+      lVar7 = 0x1e4;
     }
-    else if (sVar4 == scr_const.back_right) {
-      uVar9 = 3;
-      lVar8 = 0x1e8;
+    else if (sVar3 == scr_const.back_right) {
+      uVar8 = 3;
+      lVar7 = 0x1e8;
     }
-    else if (sVar4 == scr_const.middle_left) {
-      uVar9 = 4;
-      lVar8 = 0x1ec;
+    else if (sVar3 == scr_const.middle_left) {
+      uVar8 = 4;
+      lVar7 = 0x1ec;
     }
     else {
-      if (sVar4 != scr_const.middle_right) {
-        Scr_ParamError(COM_ERR_2694,param_1,0,
+      if (sVar3 != scr_const.middle_right) {
+        Scr_ParamError(COM_ERR_2694,scrContext,0,
                        "Valid wheel names are: [front_left, front_right, back_left, back_right, middle_left, middle_right]\n"
                       );
         goto LAB_140d4396b;
       }
-      uVar9 = 5;
-      lVar8 = 0x1f0;
+      uVar8 = 5;
+      lVar7 = 0x1f0;
     }
-    if ((pVVar6->type == VEH_WHEELS_4) && (3 < uVar9)) {
-      Scr_ParamError(COM_ERR_2695,param_1,0,"Vehicle has no middle wheels\n");
+    if ((pVVar5->type == VEH_WHEELS_4) && (3 < uVar8)) {
+      Scr_ParamError(COM_ERR_2695,scrContext,0,"Vehicle has no middle wheels\n");
     }
-    iVar1 = *(int *)((longlong)(pVVar2->pathPos).switchNode + lVar8 + -0x54);
-    if (iVar1 != 0) {
-      pcVar7 = Com_SurfaceTypeToName(iVar1);
+    iTypeIndex = *(int *)((longlong)(pVVar1->pathPos).switchNode + lVar7 + -0x54);
+    if (iTypeIndex != 0) {
+      pcVar6 = Com_SurfaceTypeToName(iTypeIndex);
       goto LAB_140d439b7;
     }
   }
-  pcVar7 = "none";
+  pcVar6 = "none";
 LAB_140d439b7:
-  Scr_AddString(param_1,pcVar7);
+  Scr_AddString(scrContext,pcVar6);
   return;
 }
 
@@ -5722,7 +5718,7 @@ LAB_140d439b7:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_GetVehicleOwner(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_GetVehicleOwner(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   EntHandle *this;
@@ -5730,9 +5726,9 @@ void __cdecl G_VehicleScriptCmd_GetVehicleOwner(scrContext_t *param_1,scr_entref
   int iVar2;
   gentity_s *pgVar3;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     this = &(pgVar3->r).ownerNum;
     iVar2 = EntHandle::isDefined(this);
     if (iVar2 != 0) {
@@ -5766,7 +5762,7 @@ void __cdecl G_VehicleScriptCmd_GetVehicleOwner(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetVehicleLookatText(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetVehicleLookatText(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5775,15 +5771,15 @@ void __cdecl G_VehicleScriptCmd_SetVehicleLookatText(scrContext_t *param_1,scr_e
   uint uVar4;
   gentity_s *pgVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar5->vehicle;
-    sVar3 = Scr_GetConstString(param_1,0);
+    sVar3 = Scr_GetConstString(scrContext,0);
     Scr_SetString(&pVVar1->lookAtText0,sVar3);
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (1 < uVar4) {
-      sVar3 = Scr_GetConstIString(param_1,1);
+      sVar3 = Scr_GetConstIString(scrContext,1);
       Scr_SetString(&pVVar1->lookAtText1,sVar3);
     }
   }
@@ -5814,51 +5810,51 @@ void __cdecl G_VehicleScriptCmd_SetVehicleLookatText(scrContext_t *param_1,scr_e
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetVehicleTeam(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetVehicleTeam(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  char *pcVar5;
-  uint uVar6;
-  uint uVar7;
-  scr_string_t **ppsVar8;
+  scr_string_t stringValue;
+  int iVar2;
+  gentity_s *vehicle;
+  char *error;
+  uint uVar3;
+  uint uVar4;
+  scr_string_t **ppsVar5;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    if (pgVar4 == (gentity_s *)0x0) {
+    vehicle = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    if (vehicle == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xe0d,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    if (pgVar4->vehicle == (Vehicle *)0x0) {
+    if (vehicle->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0xe11,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    sVar2 = Scr_GetConstString(param_1,0);
+    stringValue = Scr_GetConstString(scrContext,0);
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar1) {
-      uVar6 = 1;
-      ppsVar8 = S_TEAMS_SP_SCR_STRINGS;
+      uVar3 = 1;
+      ppsVar5 = S_TEAMS_SP_SCR_STRINGS;
       do {
-        ppsVar8 = ppsVar8 + 1;
-        if (sVar2 == **ppsVar8) goto LAB_140d43d2c;
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 5);
-      if (sVar2 != scr_const.only_sky) {
+        ppsVar5 = ppsVar5 + 1;
+        if (stringValue == **ppsVar5) goto LAB_140d43d2c;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 5);
+      if (stringValue != scr_const.only_sky) {
 LAB_140d43cf5:
-        SL_ConvertToString(sVar2);
-        pcVar5 = va("unknown team \'%s\'");
-        Scr_Error(COM_ERR_2696,param_1,pcVar5);
+        SL_ConvertToString(stringValue);
+        error = va("unknown team \'%s\'");
+        Scr_Error(COM_ERR_2696,scrContext,error);
         return;
       }
-      uVar6 = 0;
+      uVar3 = 0;
     }
-    else if (sVar2 == scr_const.freelook) {
+    else if (stringValue == scr_const.freelook) {
       bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5867,28 +5863,28 @@ LAB_140d43cf5:
                            "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                            ,"%s\n\tFreeLook is MP only");
       }
-      uVar6 = 0xcb;
+      uVar3 = 0xcb;
     }
     else {
-      uVar7 = 0;
-      ppsVar8 = S_TEAMS_MP_SCR_STRINGS;
-      uVar6 = 0;
+      uVar4 = 0;
+      ppsVar5 = S_TEAMS_MP_SCR_STRINGS;
+      uVar3 = 0;
       do {
-        if (sVar2 == **ppsVar8) goto LAB_140d43d2c;
-        uVar6 = uVar6 + 1;
-        ppsVar8 = ppsVar8 + 1;
-      } while (uVar6 < 0xcb);
-      uVar6 = uVar7;
-      if (((sVar2 != scr_const.none) && (sVar2 != scr_const.neutral)) &&
-         (sVar2 != scr_const.only_sky)) goto LAB_140d43cf5;
+        if (stringValue == **ppsVar5) goto LAB_140d43d2c;
+        uVar3 = uVar3 + 1;
+        ppsVar5 = ppsVar5 + 1;
+      } while (uVar3 < 0xcb);
+      uVar3 = uVar4;
+      if (((stringValue != scr_const.none) && (stringValue != scr_const.neutral)) &&
+         (stringValue != scr_const.only_sky)) goto LAB_140d43cf5;
     }
 LAB_140d43d2c:
-    pgVar4->vehicle->team = uVar6;
-    iVar3 = EntHandle::isDefined(&(pgVar4->r).ownerNum);
-    if (iVar3 != 0) {
-      EntHandle::ent(&(pgVar4->r).ownerNum);
+    vehicle->vehicle->team = uVar3;
+    iVar2 = EntHandle::isDefined(&(vehicle->r).ownerNum);
+    if (iVar2 != 0) {
+      EntHandle::ent(&(vehicle->r).ownerNum);
     }
-    G_Vehicle_SetEntityStateTeam(pgVar4,(team_t)pgVar4->vehicle->team);
+    G_Vehicle_SetEntityStateTeam(vehicle,(team_t)vehicle->vehicle->team);
   }
   return;
 }
@@ -5916,7 +5912,7 @@ LAB_140d43d2c:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_NearGoalNotifyDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_NearGoalNotifyDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5924,11 +5920,11 @@ void __cdecl G_VehicleScriptCmd_NearGoalNotifyDist(scrContext_t *param_1,scr_ent
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     (pVVar1->heliPathPos).nearGoalNotifyDist = fVar4;
   }
   return;
@@ -5970,7 +5966,7 @@ void __cdecl G_VehicleScriptCmd_NearGoalNotifyDist(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -5987,33 +5983,33 @@ void __cdecl G_VehicleScriptCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t pa
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
     return;
   }
-  pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar6 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar6->vehicle;
   if (pVVar1 != (Vehicle *)0x0) {
-    Scr_GetVector(param_1,0,&local_20);
+    Scr_GetVector(scrContext,0,&local_20);
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
       pVVar8 = G_Vehicle_GetServerDef(pVVar1->defIndex);
       if (pVVar8->type != VEH_HELICOPTER) {
-        Scr_ObjectError(COM_ERR_2697,param_1,"Vehicle must be a helicopter.");
+        Scr_ObjectError(COM_ERR_2697,scrContext,"Vehicle must be a helicopter.");
       }
       if (((pVVar1->manualSpeed == 0.0) || (pVVar1->manualAccel == 0.0)) ||
          (pVVar1->manualDecel == 0.0)) {
-        Scr_Error(COM_ERR_2698,param_1,
+        Scr_Error(COM_ERR_2698,scrContext,
                   "Speed and acceleration must not be zero before setting goal pos");
       }
       pVVar1->manualMode = VEH_MANUAL_ON;
       pVVar1->drivingState = VEH_DRIVE_AI;
-      uVar4 = Scr_GetNumParam(param_1);
-      if ((uVar4 < 2) || (VVar3 = Scr_GetType(param_1,1), VVar3 == VAR_UNDEFINED)) {
+      uVar4 = Scr_GetNumParam(scrContext);
+      if ((uVar4 < 2) || (VVar3 = Scr_GetType(scrContext,1), VVar3 == VAR_UNDEFINED)) {
         bVar2 = false;
       }
       else {
-        iVar5 = Scr_GetInt(param_1,1);
+        iVar5 = Scr_GetInt(scrContext,1);
         bVar2 = iVar5 != 0;
       }
       pVVar1->useDroneLogic = 0;
@@ -6054,7 +6050,8 @@ void __cdecl G_VehicleScriptCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_EnableCollisionCallback(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_VehicleScriptCmd_EnableCollisionCallback(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6065,9 +6062,9 @@ void __cdecl G_VehicleScriptCmd_EnableCollisionCallback(scrContext_t *param_1,sc
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *pBVar6;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (bVar2) {
@@ -6079,7 +6076,7 @@ void __cdecl G_VehicleScriptCmd_EnableCollisionCallback(scrContext_t *param_1,sc
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x124e
                            ,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
-      iVar3 = Scr_GetInt(param_1,0);
+      iVar3 = Scr_GetInt(scrContext,0);
       pBVar6->m_callbackScript = iVar3 != 0;
       return;
     }
@@ -6113,7 +6110,7 @@ void __cdecl G_VehicleScriptCmd_EnableCollisionCallback(scrContext_t *param_1,sc
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetHornSound(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetHornSound(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6127,9 +6124,9 @@ void __cdecl G_VehicleScriptCmd_SetHornSound(scrContext_t *param_1,scr_entref_t 
   byte bVar8;
   int iVar9;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (bVar2) {
@@ -6141,7 +6138,7 @@ void __cdecl G_VehicleScriptCmd_SetHornSound(scrContext_t *param_1,scr_entref_t 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1271
                            ,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
-      pbVar7 = (byte *)Scr_GetString(param_1,0);
+      pbVar7 = (byte *)Scr_GetString(scrContext,0);
       iVar9 = 0;
       if ((pbVar7 != (byte *)0x0) && (bVar3 = *pbVar7, bVar3 != 0)) {
         iVar9 = 0x1505;
@@ -6202,25 +6199,25 @@ void __cdecl G_VehicleScriptCmd_SetHornSound(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetGoalYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetGoalYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   VehicleDef *pVVar4;
-  float fVar5;
+  float yaw;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     pVVar4 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar4->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_2737,param_1,"Vehicle must be a helicopter.");
+      Scr_ObjectError(COM_ERR_2737,scrContext,"Vehicle must be a helicopter.");
     }
-    fVar5 = Scr_GetFloat(param_1,0);
-    G_VehicleHeli_PathSetGoalYaw(&pVVar1->heliPathPos,fVar5);
+    yaw = Scr_GetFloat(scrContext,0);
+    G_VehicleHeli_PathSetGoalYaw(&pVVar1->heliPathPos,yaw);
   }
   return;
 }
@@ -6259,7 +6256,7 @@ void __cdecl G_VehicleScriptCmd_SetGoalYaw(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ClearGoalYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ClearGoalYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6267,13 +6264,13 @@ void __cdecl G_VehicleScriptCmd_ClearGoalYaw(scrContext_t *param_1,scr_entref_t 
   gentity_s *pgVar3;
   VehicleDef *pVVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     pVVar4 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar4->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_2738,param_1,"Vehicle must be a helicopter.");
+      Scr_ObjectError(COM_ERR_2738,scrContext,"Vehicle must be a helicopter.");
     }
     G_VehicleHeli_PathClearGoalYaw(&pVVar1->heliPathPos);
   }
@@ -6314,25 +6311,25 @@ void __cdecl G_VehicleScriptCmd_ClearGoalYaw(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTargetYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTargetYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   VehicleDef *pVVar4;
-  float fVar5;
+  float yaw;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     pVVar4 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar4->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_2739,param_1,"Vehicle must be a helicopter.");
+      Scr_ObjectError(COM_ERR_2739,scrContext,"Vehicle must be a helicopter.");
     }
-    fVar5 = Scr_GetFloat(param_1,0);
-    G_VehicleHeli_PathSetTargetYaw(&pVVar1->heliPathPos,fVar5);
+    yaw = Scr_GetFloat(scrContext,0);
+    G_VehicleHeli_PathSetTargetYaw(&pVVar1->heliPathPos,yaw);
   }
   return;
 }
@@ -6371,7 +6368,7 @@ void __cdecl G_VehicleScriptCmd_SetTargetYaw(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ClearTargetYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ClearTargetYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6379,13 +6376,13 @@ void __cdecl G_VehicleScriptCmd_ClearTargetYaw(scrContext_t *param_1,scr_entref_
   gentity_s *pgVar3;
   VehicleDef *pVVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     pVVar4 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar4->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_2740,param_1,"Vehicle must be a helicopter.");
+      Scr_ObjectError(COM_ERR_2740,scrContext,"Vehicle must be a helicopter.");
     }
     G_VehicleHeli_PathClearTargetYaw(&pVVar1->heliPathPos);
   }
@@ -6428,84 +6425,84 @@ void __cdecl G_VehicleScriptCmd_ClearTargetYaw(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_HeliSetGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_HeliSetGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  bool bVar2;
-  VariableType VVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  VehicleDef *pVVar6;
+  Vehicle *veh;
+  bool bVar1;
+  VariableType VVar2;
+  int iVar3;
+  gentity_s *pgVar4;
+  VehicleDef *pVVar5;
   undefined1 auStack_78 [32];
   HeliPathNodeData local_58;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (bVar2) {
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (bVar1) {
     return;
   }
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  pVVar1 = pgVar5->vehicle;
-  pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-  if (pVVar6->type != VEH_HELICOPTER) {
-    Scr_ObjectError(COM_ERR_2741,param_1,"Vehicle must be a helicopter.");
+  pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  veh = pgVar4->vehicle;
+  pVVar5 = G_Vehicle_GetServerDef(veh->defIndex);
+  if (pVVar5->type != VEH_HELICOPTER) {
+    Scr_ObjectError(COM_ERR_2741,scrContext,"Vehicle must be a helicopter.");
   }
-  Scr_GetVector(param_1,0,&local_58.origin);
+  Scr_GetVector(scrContext,0,&local_58.origin);
   local_58.setSpeed = false;
-  VVar3 = Scr_GetType(param_1,1);
-  if (VVar3 != VAR_UNDEFINED) {
+  VVar2 = Scr_GetType(scrContext,1);
+  if (VVar2 != VAR_UNDEFINED) {
     local_58.setSpeed = true;
-    local_58.speed = Scr_GetFloat(param_1,1);
+    local_58.speed = Scr_GetFloat(scrContext,1);
   }
   local_58.hasAccel = false;
-  VVar3 = Scr_GetType(param_1,2);
-  if (VVar3 != VAR_UNDEFINED) {
+  VVar2 = Scr_GetType(scrContext,2);
+  if (VVar2 != VAR_UNDEFINED) {
     local_58.hasAccel = true;
-    local_58.accel = Scr_GetFloat(param_1,2);
+    local_58.accel = Scr_GetFloat(scrContext,2);
   }
   local_58.hasDecel = false;
-  VVar3 = Scr_GetType(param_1,3);
-  if (VVar3 != VAR_UNDEFINED) {
+  VVar2 = Scr_GetType(scrContext,3);
+  if (VVar2 != VAR_UNDEFINED) {
     local_58.hasDecel = true;
-    local_58.decel = Scr_GetFloat(param_1,3);
+    local_58.decel = Scr_GetFloat(scrContext,3);
   }
-  VVar3 = Scr_GetType(param_1,4);
-  local_58.goalYawDefined = VVar3 != VAR_UNDEFINED;
-  if (VVar3 != VAR_UNDEFINED) {
-    iVar4 = Scr_GetInt(param_1,4);
+  VVar2 = Scr_GetType(scrContext,4);
+  local_58.goalYawDefined = VVar2 != VAR_UNDEFINED;
+  if (VVar2 != VAR_UNDEFINED) {
+    iVar3 = Scr_GetInt(scrContext,4);
     local_58.setGoalYaw = true;
-    if (iVar4 != 0) goto LAB_140d4467a;
+    if (iVar3 != 0) goto LAB_140d4467a;
   }
   local_58.setGoalYaw = false;
 LAB_140d4467a:
-  VVar3 = Scr_GetType(param_1,5);
-  local_58.angleVehicleDefined = VVar3 != VAR_UNDEFINED;
-  local_58.yaw = Scr_GetFloat(param_1,6);
+  VVar2 = Scr_GetType(scrContext,5);
+  local_58.angleVehicleDefined = VVar2 != VAR_UNDEFINED;
+  local_58.yaw = Scr_GetFloat(scrContext,6);
   local_58.setAirResistance = false;
-  VVar3 = Scr_GetType(param_1,7);
-  if (VVar3 != VAR_UNDEFINED) {
+  VVar2 = Scr_GetType(scrContext,7);
+  if (VVar2 != VAR_UNDEFINED) {
     local_58.setAirResistance = true;
-    local_58.airResistance = Scr_GetFloat(param_1,7);
+    local_58.airResistance = Scr_GetFloat(scrContext,7);
   }
-  iVar4 = Scr_GetInt(param_1,8);
-  local_58.hasDelay = iVar4 != 0;
-  iVar4 = Scr_GetInt(param_1,9);
-  local_58.stopNode = iVar4 != 0;
-  iVar4 = Scr_GetInt(param_1,10);
-  local_58.unload = iVar4 != 0;
-  iVar4 = Scr_GetInt(param_1,0xb);
-  local_58.flagWait = iVar4 != 0;
-  iVar4 = Scr_GetInt(param_1,0xc);
-  local_58.endOfPath = iVar4 != 0;
-  G_VehicleHeli_PathFromVeh(&pVVar1->heliPathPos,pVVar1);
-  pVVar1->manualMode = VEH_MANUAL_ON;
-  pVVar1->drivingState = VEH_DRIVE_AI;
-  G_VehicleHeli_PathSetGoal(&pVVar1->heliPathPos,&local_58);
-  pVVar1->manualAccel = (pVVar1->heliPathPos).manualAccel;
-  pVVar1->manualDecel = (pVVar1->heliPathPos).manualDecel;
-  pVVar1->manualSpeed = (pVVar1->heliPathPos).manualSpeed;
+  iVar3 = Scr_GetInt(scrContext,8);
+  local_58.hasDelay = iVar3 != 0;
+  iVar3 = Scr_GetInt(scrContext,9);
+  local_58.stopNode = iVar3 != 0;
+  iVar3 = Scr_GetInt(scrContext,10);
+  local_58.unload = iVar3 != 0;
+  iVar3 = Scr_GetInt(scrContext,0xb);
+  local_58.flagWait = iVar3 != 0;
+  iVar3 = Scr_GetInt(scrContext,0xc);
+  local_58.endOfPath = iVar3 != 0;
+  G_VehicleHeli_PathFromVeh(&veh->heliPathPos,veh);
+  veh->manualMode = VEH_MANUAL_ON;
+  veh->drivingState = VEH_DRIVE_AI;
+  G_VehicleHeli_PathSetGoal(&veh->heliPathPos,&local_58);
+  veh->manualAccel = (veh->heliPathPos).manualAccel;
+  veh->manualDecel = (veh->heliPathPos).manualDecel;
+  veh->manualSpeed = (veh->heliPathPos).manualSpeed;
   return;
 }
 
@@ -6534,7 +6531,7 @@ LAB_140d4467a:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTurretTargetVec(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTurretTargetVec(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6546,9 +6543,9 @@ void __cdecl G_VehicleScriptCmd_SetTurretTargetVec(scrContext_t *param_1,scr_ent
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6557,15 +6554,15 @@ void __cdecl G_VehicleScriptCmd_SetTurretTargetVec(scrContext_t *param_1,scr_ent
     }
     if (pVVar1->drivingState == VEH_DRIVE_PLAYER) {
       pcVar4 = va("Can\'t set target position on player\'s vehicle");
-      Scr_Error(COM_ERR_2742,param_1,pcVar4);
+      Scr_Error(COM_ERR_2742,scrContext,pcVar4);
     }
     if ((float)pgVar3->health <= 0.0) {
       pcVar4 = va("Vehicle must have health to control the turret");
-      Scr_Error(COM_ERR_2743,param_1,pcVar4);
+      Scr_Error(COM_ERR_2743,scrContext,pcVar4);
     }
     pVVar1->hasTarget = 1;
     pVVar1->targetEnt = 0x7ff;
-    Scr_GetVector(param_1,0,&local_28);
+    Scr_GetVector(scrContext,0,&local_28);
     (pVVar1->targetOrigin).v[0] = local_28.v[0];
     (pVVar1->targetOrigin).v[1] = local_28.v[1];
     (pVVar1->targetOrigin).v[2] = local_28.v[2];
@@ -6600,7 +6597,7 @@ void __cdecl G_VehicleScriptCmd_SetTurretTargetVec(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTurretTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTurretTargetEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6610,35 +6607,35 @@ void __cdecl G_VehicleScriptCmd_SetTurretTargetEnt(scrContext_t *param_1,scr_ent
   uint uVar5;
   int iVar6;
   gentity_s *pgVar7;
-  char *pcVar8;
-  undefined4 uVar9;
+  char *error;
+  undefined4 uVar8;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar4 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar4 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar4) {
-    pgVar7 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    uVar9 = 0.0;
+    pgVar7 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    uVar8 = 0.0;
     pVVar1 = pgVar7->vehicle;
     if ((float)pgVar7->health <= 0.0) {
-      pcVar8 = va("Vehicle must have health to control the turret");
-      Scr_Error(COM_ERR_2744,param_1,pcVar8);
+      error = va("Vehicle must have health to control the turret");
+      Scr_Error(COM_ERR_2744,scrContext,error);
     }
     pgVar7 = GScr_GetEntity(0);
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar2 = uVar9;
-    uVar3 = uVar9;
+    uVar5 = Scr_GetNumParam(scrContext);
+    uVar2 = uVar8;
+    uVar3 = uVar8;
     if (1 < uVar5) {
-      Scr_GetVector(param_1,1,&local_38);
-      uVar9 = local_38.v[0];
+      Scr_GetVector(scrContext,1,&local_38);
+      uVar8 = local_38.v[0];
       uVar2 = local_38.v[1];
       uVar3 = local_38.v[2];
     }
     local_38.v[2] = (float)uVar3;
     local_38.v[1] = (float)uVar2;
-    local_38.v[0] = (float)uVar9;
+    local_38.v[0] = (float)uVar8;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1064,
@@ -6687,16 +6684,16 @@ void __cdecl G_VehicleScriptCmd_SetTurretTargetEnt(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ClearTurretTargetEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ClearTurretTargetEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6751,7 +6748,7 @@ void __cdecl G_VehicleScriptCmd_ClearTurretTargetEnt(scrContext_t *param_1,scr_e
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_CanTurretTargetPoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_CanTurretTargetPoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
@@ -6763,12 +6760,12 @@ void __cdecl G_VehicleScriptCmd_CanTurretTargetPoint(scrContext_t *param_1,scr_e
   bool bVar7;
   uint uVar8;
   int iVar9;
-  gentity_s *pgVar10;
-  VehicleDef *pVVar11;
-  gentity_s *pgVar12;
-  int iVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
+  gentity_s *ent;
+  VehicleDef *pVVar10;
+  gentity_s *pgVar11;
+  int skipEntity1;
+  float fVar12;
+  undefined1 auVar13 [16];
   undefined1 auStackY_1a8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -6781,73 +6778,73 @@ void __cdecl G_VehicleScriptCmd_CanTurretTargetPoint(scrContext_t *param_1,scr_e
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  bVar7 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar7 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar7) {
-    pgVar10 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar2 = pgVar10->vehicle;
+    ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pVVar2 = ent->vehicle;
     if (pVVar2 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x144f,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar11 = G_Vehicle_GetServerDef(pVVar2->defIndex);
-    Scr_GetVector(param_1,0,&local_158);
+    pVVar10 = G_Vehicle_GetServerDef(pVVar2->defIndex);
+    Scr_GetVector(scrContext,0,&local_158);
     iVar9 = 0;
-    uVar8 = Scr_GetNumParam(param_1);
+    uVar8 = Scr_GetNumParam(scrContext);
     if (1 < uVar8) {
-      iVar9 = Scr_GetInt(param_1,1);
+      iVar9 = Scr_GetInt(scrContext,1);
     }
-    iVar13 = 0x7ff;
-    uVar8 = Scr_GetNumParam(param_1);
+    skipEntity1 = 0x7ff;
+    uVar8 = Scr_GetNumParam(scrContext);
     if (2 < uVar8) {
-      pgVar12 = GScr_GetEntity(2);
-      iVar13 = (int)(pgVar12->s).number;
+      pgVar11 = GScr_GetEntity(2);
+      skipEntity1 = (int)(pgVar11->s).number;
     }
     iVar1 = (pVVar2->boneIndex).barrel;
     if (iVar1 < 0) {
-      Scr_Error(COM_ERR_2745,param_1,"Vehicle has no tag [tag_barrel]\n");
+      Scr_Error(COM_ERR_2745,scrContext,"Vehicle has no tag [tag_barrel]\n");
       return;
     }
-    G_Utils_DObjGetWorldBoneIndexPos(pgVar10,iVar1,&local_148);
+    G_Utils_DObjGetWorldBoneIndexPos(ent,iVar1,&local_148);
     iVar1 = (pVVar2->boneIndex).turret_base;
     if (iVar1 == -1) {
       AnglesToAxis(&(pVVar2->phys).angles,(tmat33_t<vec3_t> *)&local_128);
     }
     else {
-      G_Utils_DObjGetWorldBoneIndexMatrix(pgVar10,iVar1,&local_128);
+      G_Utils_DObjGetWorldBoneIndexMatrix(ent,iVar1,&local_128);
     }
     fVar4 = local_158.v[0] - local_148.v[0];
     fVar5 = local_158.v[1] - local_148.v[1];
     fVar6 = local_158.v[2] - local_148.v[2];
-    auVar15 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
-    auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar14 = 1.0 / auVar3._0_4_;
-    local_138.v[0] = fVar4 * fVar14;
-    local_138.v[2] = fVar6 * fVar14;
-    local_138.v[1] = fVar5 * fVar14;
+    auVar13 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+    auVar3 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar12 = 1.0 / auVar3._0_4_;
+    local_138.v[0] = fVar4 * fVar12;
+    local_138.v[2] = fVar6 * fVar12;
+    local_138.v[1] = fVar5 * fVar12;
     vectoangles(&local_138,&local_168);
     AnglesToAxis(&local_168,&local_a8);
     MatrixTranspose((tmat33_t<vec3_t> *)&local_128,&local_f8);
     MatrixMultiply(&local_a8,&local_f8,&local_d0);
     AxisToAngles(&local_d0,&local_168);
-    auVar15._0_12_ = ZEXT812(0);
-    auVar15._12_4_ = 0;
-    auVar3 = vroundss_avx(auVar15,ZEXT416((uint)(local_168.v[0] * 0.0027777778 + 0.5)),1);
+    auVar13._0_12_ = ZEXT812(0);
+    auVar13._12_4_ = 0;
+    auVar3 = vroundss_avx(auVar13,ZEXT416((uint)(local_168.v[0] * 0.0027777778 + 0.5)),1);
     local_168.v[0] = (local_168.v[0] * 0.0027777778 - auVar3._0_4_) * 360.0;
-    auVar3 = vroundss_avx(auVar15,ZEXT416((uint)(local_168.v[1] * 0.0027777778 + 0.5)),1);
+    auVar3 = vroundss_avx(auVar13,ZEXT416((uint)(local_168.v[1] * 0.0027777778 + 0.5)),1);
     local_168.v[1] = (local_168.v[1] * 0.0027777778 - auVar3._0_4_) * 360.0;
-    if ((((-pVVar11->turretVertSpanUp <= local_168.v[0]) &&
-         (local_168.v[0] <= pVVar11->turretVertSpanDown)) &&
-        (-pVVar11->turretHorizSpanRight <= local_168.v[1])) &&
-       (local_168.v[1] <= pVVar11->turretHorizSpanLeft)) {
+    if ((((-pVVar10->turretVertSpanUp <= local_168.v[0]) &&
+         (local_168.v[0] <= pVVar10->turretVertSpanDown)) &&
+        (-pVVar10->turretHorizSpanRight <= local_168.v[1])) &&
+       (local_168.v[1] <= pVVar10->turretHorizSpanLeft)) {
       if (iVar9 == 0) {
         uVar8 = 1;
       }
       else {
         iVar9 = PhysicsQuery_LegacySightTrace
                           (PHYSICS_WORLD_ID_FIRST,&local_148,&local_158,&bounds_origin,
-                           (int)(pgVar10->s).number,iVar13,0x801);
+                           (int)(ent->s).number,skipEntity1,0x801);
         uVar8 = (uint)(iVar9 == 0);
       }
       goto LAB_140d44fb4;
@@ -6855,7 +6852,7 @@ void __cdecl G_VehicleScriptCmd_CanTurretTargetPoint(scrContext_t *param_1,scr_e
   }
   uVar8 = 0;
 LAB_140d44fb4:
-  Scr_AddInt(param_1,uVar8);
+  Scr_AddInt(scrContext,uVar8);
   return;
 }
 
@@ -6882,7 +6879,7 @@ LAB_140d44fb4:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetLookAtEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetLookAtEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -6890,9 +6887,9 @@ void __cdecl G_VehicleScriptCmd_SetLookAtEnt(scrContext_t *param_1,scr_entref_t 
   gentity_s *pgVar3;
   char *pcVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6901,16 +6898,16 @@ void __cdecl G_VehicleScriptCmd_SetLookAtEnt(scrContext_t *param_1,scr_entref_t 
     }
     if (pVVar1->drivingState == VEH_DRIVE_PLAYER) {
       pcVar4 = va("Can\'t set target on player\'s vehicle");
-      Scr_Error(COM_ERR_2746,param_1,pcVar4);
+      Scr_Error(COM_ERR_2746,scrContext,pcVar4);
     }
     if ((float)pgVar3->health <= 0.0) {
       pcVar4 = va("Vehicle must have health to control");
-      Scr_Error(COM_ERR_2747,param_1,pcVar4);
+      Scr_Error(COM_ERR_2747,scrContext,pcVar4);
     }
     pgVar3 = GScr_GetEntity(0);
     if (pgVar3 == (gentity_s *)0x0) {
       pcVar4 = va("Invalid entity");
-      Scr_Error(COM_ERR_2748,param_1,pcVar4);
+      Scr_Error(COM_ERR_2748,scrContext,pcVar4);
     }
     EntHandle::setEnt(&pVVar1->lookAtEnt,pgVar3);
   }
@@ -6940,15 +6937,15 @@ void __cdecl G_VehicleScriptCmd_SetLookAtEnt(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_ClearLookAtEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_ClearLookAtEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     EntHandle::setEnt(&pgVar2->vehicle->lookAtEnt,(gentity_s *)0x0);
   }
   return;
@@ -6979,7 +6976,7 @@ void __cdecl G_VehicleScriptCmd_ClearLookAtEnt(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -7000,10 +6997,10 @@ void __cdecl G_VehicleScriptCmd_SetWeapon(scrContext_t *param_1,scr_entref_t par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pcVar3 = Scr_GetString(param_1,0);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    pcVar3 = Scr_GetString(scrContext,0);
     pWVar4 = BG_FindBaseWeaponForName(&local_98,pcVar3);
     local_58._0_2_ = pWVar4->weaponIdx;
     local_58._2_2_ = pWVar4->stickerIndices[0];
@@ -7058,7 +7055,7 @@ void __cdecl G_VehicleScriptCmd_SetWeapon(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetVehicleDef(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetVehicleDef(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -7066,18 +7063,18 @@ void __cdecl G_VehicleScriptCmd_SetVehicleDef(scrContext_t *param_1,scr_entref_t
   char *pcVar3;
   uint local_res18 [4];
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = GetEntity(param_2);
+    pgVar2 = GetEntity(entref);
     if (pgVar2->vehicle == (Vehicle *)0x0) {
-      Scr_Error(COM_ERR_2751,param_1,"SetVehicleDef must be called on a vehicle.\n");
+      Scr_Error(COM_ERR_2751,scrContext,"SetVehicleDef must be called on a vehicle.\n");
       return;
     }
-    pcVar3 = Scr_GetString(param_1,0);
+    pcVar3 = Scr_GetString(scrContext,0);
     bVar1 = G_Vehicle_GetServerDefIndex(pcVar3,local_res18);
     if (!bVar1) {
       pcVar3 = va("SetVehicleDef: Can\'t find vehicle def \'%s\'");
-      Scr_ParamError(COM_ERR_2752,param_1,0,pcVar3);
+      Scr_ParamError(COM_ERR_2752,scrContext,0,pcVar3);
     }
     pgVar2->vehicle->defIndex = local_res18[0];
     (pgVar2->s).lerp.u.primaryLight.packedColorRG =
@@ -7128,7 +7125,7 @@ void __cdecl G_VehicleScriptCmd_SetVehicleDef(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
@@ -7145,21 +7142,21 @@ void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t pa
   int iVar12;
   uint uVar13;
   int iVar14;
-  gentity_s *pgVar15;
-  VehicleDef *pVVar16;
-  char *pcVar17;
+  gentity_s *ent;
+  VehicleDef *pVVar15;
+  char *pcVar16;
   GWeaponMap *this;
-  Weapon *pWVar18;
-  gentity_s *pgVar19;
-  playerState_s *ppVar20;
-  vec3_t *pvVar21;
-  float fVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
+  Weapon *weapon;
+  gentity_s *pgVar17;
+  playerState_s *ppVar18;
+  vec3_t *angles;
+  float spread;
+  float fVar19;
+  undefined1 auVar20 [16];
+  float fVar21;
+  float decel;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
   undefined1 auStackY_258 [32];
   BgMissileFireParms *local_200;
   int local_1f8;
@@ -7190,22 +7187,22 @@ void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t pa
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_258;
-  bVar6 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar6 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar6) {
     return;
   }
-  pgVar15 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  pVVar2 = pgVar15->vehicle;
+  ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  pVVar2 = ent->vehicle;
   if (pVVar2 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x157e,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar16 = G_Vehicle_GetServerDef(pVVar2->defIndex);
-  fVar26 = 0.0;
-  if ((float)pgVar15->health <= 0.0) {
-    pcVar17 = va("Vehicle must have health to control the turret");
-    Scr_Error(COM_ERR_2753,param_1,pcVar17);
+  pVVar15 = G_Vehicle_GetServerDef(pVVar2->defIndex);
+  decel = 0.0;
+  if ((float)ent->health <= 0.0) {
+    pcVar16 = va("Vehicle must have health to control the turret");
+    Scr_Error(COM_ERR_2753,scrContext,pcVar16);
   }
   this = GWeaponMap::GetInstance();
   if (this == (GWeaponMap *)0x0) {
@@ -7213,32 +7210,32 @@ void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar18 = BgWeaponMap::GetWeapon
-                      ((BgWeaponMap *)this,(BgWeaponHandle)(pgVar15->s).weaponHandle.m_mapEntryId);
-  if (pWVar18->weaponIdx == 0) {
-    SL_ConvertToString(pgVar15->targetname);
-    pcVar17 = va("Invalid weapon specified for [%s]\n");
-    Scr_Error(COM_ERR_2754,param_1,pcVar17);
+  weapon = BgWeaponMap::GetWeapon
+                     ((BgWeaponMap *)this,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
+  if (weapon->weaponIdx == 0) {
+    SL_ConvertToString(ent->targetname);
+    pcVar16 = va("Invalid weapon specified for [%s]\n");
+    Scr_Error(COM_ERR_2754,scrContext,pcVar16);
   }
-  local_1a0.weaponIdx = pWVar18->weaponIdx;
-  local_1a0.stickerIndices[0] = pWVar18->stickerIndices[0];
-  local_1a0.stickerIndices[1] = pWVar18->stickerIndices[1];
-  local_1a0.stickerIndices[2] = pWVar18->stickerIndices[2];
-  local_1a0._8_8_ = *(undefined8 *)(pWVar18->stickerIndices + 3);
-  local_1a0.weaponAttachments._2_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 2);
-  local_1a0._24_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 10);
+  local_1a0.weaponIdx = weapon->weaponIdx;
+  local_1a0.stickerIndices[0] = weapon->stickerIndices[0];
+  local_1a0.stickerIndices[1] = weapon->stickerIndices[1];
+  local_1a0.stickerIndices[2] = weapon->stickerIndices[2];
+  local_1a0._8_8_ = *(undefined8 *)(weapon->stickerIndices + 3);
+  local_1a0.weaponAttachments._2_8_ = *(undefined8 *)(weapon->weaponAttachments + 2);
+  local_1a0._24_8_ = *(undefined8 *)(weapon->weaponAttachments + 10);
   local_1a0.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
   local_1a0.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
   local_1a0.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-  local_1a0.weaponCamo = pWVar18->weaponCamo;
-  local_1a0.weaponLootId = pWVar18->weaponLootId;
-  local_1a0.scopeVariation = pWVar18->scopeVariation;
-  local_1a0.visualAttachmentHighAddr = pWVar18->visualAttachmentHighAddr;
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  local_1a0.weaponCamo = weapon->weaponCamo;
+  local_1a0.weaponLootId = weapon->weaponLootId;
+  local_1a0.scopeVariation = weapon->scopeVariation;
+  local_1a0.visualAttachmentHighAddr = weapon->visualAttachmentHighAddr;
   local_164 = false;
-  uVar1 = pWVar18->weaponIdx;
+  uVar1 = weapon->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -7251,67 +7248,67 @@ void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t pa
                        ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
   }
   local_1a8 = bg_weaponDefs[uVar1];
-  fVar22 = BG_ADSSpread(&local_1a0,false,false,false);
+  spread = BG_ADSSpread(&local_1a0,false,false,false);
   wVar8 = BG_GetWeaponType(&local_1a0,local_164);
   if ((wVar8 != WEAPTYPE_BULLET) &&
      (wVar8 = BG_GetWeaponType(&local_1a0,local_164), wVar8 != WEAPTYPE_PROJECTILE)) {
-    pcVar17 = va("Vehicles only support bullet and projectile weapons\n");
-    Scr_Error(COM_ERR_2755,param_1,pcVar17);
+    pcVar16 = va("Vehicles only support bullet and projectile weapons\n");
+    Scr_Error(COM_ERR_2755,scrContext,pcVar16);
   }
   uVar13 = 0x80000000;
-  auVar28 = ZEXT464(0x3f800000);
-  if ((pVVar16->type != VEH_PLANE) && (pVVar16->type != VEH_HELICOPTER)) {
+  auVar23 = ZEXT464(0x3f800000);
+  if ((pVVar15->type != VEH_PLANE) && (pVVar15->type != VEH_HELICOPTER)) {
     iVar12 = (pVVar2->boneIndex).barrel;
     if (iVar12 < 0) {
-      SL_ConvertToString(pgVar15->targetname);
-      pcVar17 = va("No tag_barrel for [%s]\n");
-      Scr_Error(COM_ERR_2756,param_1,pcVar17);
+      SL_ConvertToString(ent->targetname);
+      pcVar16 = va("No tag_barrel for [%s]\n");
+      Scr_Error(COM_ERR_2756,scrContext,pcVar16);
       iVar12 = (pVVar2->boneIndex).barrel;
     }
-    G_Utils_DObjGetWorldBoneIndexMatrix(pgVar15,iVar12,&local_c8);
-    uVar9 = Scr_GetNumParam(param_1);
-    if ((uVar9 < 4) || (VVar7 = Scr_GetType(param_1,3), VVar7 == VAR_UNDEFINED)) {
-      fVar23 = auVar28._0_4_;
+    G_Utils_DObjGetWorldBoneIndexMatrix(ent,iVar12,&local_c8);
+    uVar9 = Scr_GetNumParam(scrContext);
+    if ((uVar9 < 4) || (VVar7 = Scr_GetType(scrContext,3), VVar7 == VAR_UNDEFINED)) {
+      fVar19 = auVar23._0_4_;
     }
     else {
-      fVar23 = Scr_GetFloat(param_1,3);
+      fVar19 = Scr_GetFloat(scrContext,3);
     }
     local_e8.v[0] = (float)(local_c8._0_4_ ^ uVar13);
     local_e8.v[1] = (float)(local_c8._4_4_ ^ uVar13);
     local_e8.v[2] = (float)(local_c8._8_4_ ^ uVar13);
-    G_Vehicle_JoltBody(pgVar15,&local_e8,fVar23,0.0,fVar26);
+    G_Vehicle_JoltBody(ent,&local_e8,fVar19,0.0,decel);
   }
-  uVar9 = Scr_GetNumParam(param_1);
+  uVar9 = Scr_GetNumParam(scrContext);
   iVar12 = -1;
-  if ((uVar9 != 0) && (VVar7 = Scr_GetType(param_1,0), VVar7 != VAR_UNDEFINED)) {
-    sVar10 = Scr_GetConstLowercaseString(param_1,0);
-    iVar11 = SV_Game_DObjGetBoneIndex(pgVar15,sVar10);
+  if ((uVar9 != 0) && (VVar7 = Scr_GetType(scrContext,0), VVar7 != VAR_UNDEFINED)) {
+    sVar10 = Scr_GetConstLowercaseString(scrContext,0);
+    iVar11 = SV_Game_DObjGetBoneIndex(ent,sVar10);
     if (iVar11 < 0) {
       SL_ConvertToString(sVar10);
-      pcVar17 = va("unknown tag \'%s\'");
-      Scr_ParamError(COM_ERR_2757,param_1,0,pcVar17);
+      pcVar16 = va("unknown tag \'%s\'");
+      Scr_ParamError(COM_ERR_2757,scrContext,0,pcVar16);
     }
   }
-  uVar9 = Scr_GetNumParam(param_1);
+  uVar9 = Scr_GetNumParam(scrContext);
   iVar11 = -1;
-  if ((uVar9 != 0) && (pcVar17 = Scr_GetString(param_1,0), iVar11 = -1, *pcVar17 != '\0')) {
-    sVar10 = Scr_GetConstLowercaseString(param_1,0);
-    iVar11 = SV_Game_DObjGetBoneIndex(pgVar15,sVar10);
+  if ((uVar9 != 0) && (pcVar16 = Scr_GetString(scrContext,0), iVar11 = -1, *pcVar16 != '\0')) {
+    sVar10 = Scr_GetConstLowercaseString(scrContext,0);
+    iVar11 = SV_Game_DObjGetBoneIndex(ent,sVar10);
     if (iVar11 < 0) {
-      SL_ConvertToString(pgVar15->targetname);
-      pcVar17 = va("No tag %s for [%s]\n");
-      Scr_Error(COM_ERR_2758,param_1,pcVar17);
+      SL_ConvertToString(ent->targetname);
+      pcVar16 = va("No tag %s for [%s]\n");
+      Scr_Error(COM_ERR_2758,scrContext,pcVar16);
     }
   }
-  uVar9 = Scr_GetNumParam(param_1);
+  uVar9 = Scr_GetNumParam(scrContext);
   if ((uVar9 == 0) || (iVar11 < 0)) {
     iVar14 = (pVVar2->boneIndex).flash[0];
     if (iVar14 < 0) {
-      SL_ConvertToString(pgVar15->targetname);
+      SL_ConvertToString(ent->targetname);
       sVar10 = BG_Vehicle_GetFlashTag(0);
       SL_ConvertToString(sVar10);
-      pcVar17 = va("No %s for [%s]\n");
-      Scr_Error(COM_ERR_2759,param_1,pcVar17);
+      pcVar16 = va("No %s for [%s]\n");
+      Scr_Error(COM_ERR_2759,scrContext,pcVar16);
       iVar14 = iVar11;
     }
     iVar11 = iVar14;
@@ -7321,44 +7318,44 @@ void __cdecl G_VehicleScriptCmd_FireWeapon(scrContext_t *param_1,scr_entref_t pa
                          ASSERT_TYPE_SANITY,"( boneIndex >= 0 )","%s");
     }
   }
-  G_Utils_DObjGetWorldBoneIndexMatrix(pgVar15,iVar11,&local_118);
-  iVar11 = EntHandle::isDefined(&(pgVar15->r).ownerNum);
+  G_Utils_DObjGetWorldBoneIndexMatrix(ent,iVar11,&local_118);
+  iVar11 = EntHandle::isDefined(&(ent->r).ownerNum);
   if (((iVar11 == 0) || ((pVVar2->turret).barrelBlocked != 0)) || (pVVar2->targetEnt != 0x7ff)) {
     local_1b8.v[0] = (float)local_118._0_4_;
     local_1b8.v[1] = (float)local_118._4_4_;
     local_1b8.v[2] = (float)local_118._8_4_;
     goto LAB_140d45c7b;
   }
-  pgVar19 = EntHandle::ent(&(pgVar15->r).ownerNum);
-  ppVar20 = G_GetEntityPlayerStateConst(pgVar19);
-  if (ppVar20 == (playerState_s *)0x0) {
+  pgVar17 = EntHandle::ent(&(ent->r).ownerNum);
+  ppVar18 = G_GetEntityPlayerStateConst(pgVar17);
+  if (ppVar18 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x15d9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&ppVar20->eFlags,GameModeFlagValues::ms_spValue,0x1c);
-  auVar27 = auVar28._0_16_;
+          ::TestFlagInternal(&ppVar18->eFlags,GameModeFlagValues::ms_spValue,0x1c);
+  auVar22 = auVar23._0_16_;
   if (bVar6) {
     bVar6 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_vehHelicopterHeadSwayDontSwayTheTurret,
                        "vehHelicopterHeadSwayDontSwayTheTurret");
-    auVar27 = auVar28._0_16_;
-    if ((!bVar6) || (pVVar16->type != VEH_HELICOPTER)) goto LAB_140d45b26;
-    pvVar21 = &(pgVar15->r).currentAngles;
+    auVar22 = auVar23._0_16_;
+    if ((!bVar6) || (pVVar15->type != VEH_HELICOPTER)) goto LAB_140d45b26;
+    angles = &(ent->r).currentAngles;
   }
   else {
 LAB_140d45b26:
-    fVar23 = (pVVar2->targetOrigin).v[0] - (float)local_118._36_4_;
+    fVar19 = (pVVar2->targetOrigin).v[0] - (float)local_118._36_4_;
     fVar4 = (pVVar2->targetOrigin).v[1] - (float)local_118._40_4_;
     fVar5 = (pVVar2->targetOrigin).v[2] - (float)local_118._44_4_;
-    auVar24 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar4 * fVar4 + fVar5 * fVar5));
-    auVar3 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar24,auVar27,auVar3);
-    fVar25 = auVar27._0_4_ / auVar3._0_4_;
-    local_1b8.v[0] = fVar25 * fVar23;
-    local_1b8.v[2] = fVar5 * fVar25;
-    local_1b8.v[1] = fVar25 * fVar4;
+    auVar20 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar4 * fVar4 + fVar5 * fVar5));
+    auVar3 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar20,auVar22,auVar3);
+    fVar21 = auVar22._0_4_ / auVar3._0_4_;
+    local_1b8.v[0] = fVar21 * fVar19;
+    local_1b8.v[2] = fVar5 * fVar21;
+    local_1b8.v[1] = fVar21 * fVar4;
     vectoangles(local_118.m,&local_128);
     vectoangles(&local_1b8,&local_d8);
     AnglesSubtract(&local_128,&local_d8,&local_158);
@@ -7368,11 +7365,11 @@ LAB_140d45b26:
     local_158.v[1] =
          I_fclamp(local_158.v[1],(float)((uint)local_1a8->aimPadding ^ uVar13),local_1a8->aimPadding
                  );
-    local_158.v[2] = fVar26;
+    local_158.v[2] = decel;
     AnglesSubtract(&local_128,&local_158,&local_128);
-    pvVar21 = &local_128;
+    angles = &local_128;
   }
-  AngleVectors(pvVar21,&local_1b8,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(angles,&local_1b8,(vec3_t *)0x0,(vec3_t *)0x0);
 LAB_140d45c7b:
   local_1dc = local_118._12_8_;
   uStack_1d4 = local_118._20_8_;
@@ -7382,10 +7379,10 @@ LAB_140d45c7b:
     local_1c4 = (float)local_118._36_4_;
   }
   else {
-    fVar23 = (float)((uint)(pVVar2->turret).barrelOffset ^ uVar13);
-    local_1c4 = local_1b8.v[0] * fVar23 + (float)local_118._36_4_;
-    local_118._40_4_ = local_1b8.v[1] * fVar23 + (float)local_118._40_4_;
-    local_118._44_4_ = local_1b8.v[2] * fVar23 + (float)local_118._44_4_;
+    fVar19 = (float)((uint)(pVVar2->turret).barrelOffset ^ uVar13);
+    local_1c4 = local_1b8.v[0] * fVar19 + (float)local_118._36_4_;
+    local_118._40_4_ = local_1b8.v[1] * fVar19 + (float)local_118._40_4_;
+    local_118._44_4_ = local_1b8.v[2] * fVar19 + (float)local_118._44_4_;
   }
   local_1e8.v[0] = local_1b8.v[0];
   local_1e8.v[1] = local_1b8.v[1];
@@ -7394,12 +7391,12 @@ LAB_140d45c7b:
   local_1bc = (float)local_118._44_4_;
   wVar8 = BG_GetWeaponType(&local_1a0,local_164);
   if (wVar8 == WEAPTYPE_BULLET) {
-    iVar12 = G_Bullet_Fire(pgVar15,fVar22,(BgWeaponParms *)&local_1e8._s_1,pgVar15,
-                           WEAPON_HAND_DEFAULT,level.time);
+    iVar12 = G_Bullet_Fire(ent,spread,(BgWeaponParms *)&local_1e8._s_1,ent,WEAPON_HAND_DEFAULT,
+                           level.time);
   }
   else {
-    uVar13 = Scr_GetNumParam(param_1);
-    if ((uVar13 < 2) || (VVar7 = Scr_GetType(param_1,1), VVar7 == VAR_UNDEFINED)) {
+    uVar13 = Scr_GetNumParam(scrContext);
+    if ((uVar13 < 2) || (VVar7 = Scr_GetType(scrContext,1), VVar7 == VAR_UNDEFINED)) {
       local_200 = (BgMissileFireParms *)0x0;
     }
     else {
@@ -7411,31 +7408,31 @@ LAB_140d45c7b:
       local_130._1_1_ = false;
       local_130._2_1_ = false;
       local_130._3_1_ = 0;
-      pgVar19 = GScr_GetEntity(1);
-      if (pgVar19 == (gentity_s *)0x0) {
+      pgVar17 = GScr_GetEntity(1);
+      if (pgVar17 == (gentity_s *)0x0) {
         local_148 = (undefined1  [4])0x7ff;
       }
       else {
-        local_148 = (undefined1  [4])(int)(pgVar19->s).number;
+        local_148 = (undefined1  [4])(int)(pgVar17->s).number;
       }
-      uVar13 = Scr_GetNumParam(param_1);
-      if ((uVar13 < 3) || (VVar7 = Scr_GetType(param_1,2), VVar7 == VAR_UNDEFINED)) {
-        auStack_144._0_4_ = fVar26;
-        fStack_13c = fVar26;
-        auStack_144._4_4_ = fVar26;
+      uVar13 = Scr_GetNumParam(scrContext);
+      if ((uVar13 < 3) || (VVar7 = Scr_GetType(scrContext,2), VVar7 == VAR_UNDEFINED)) {
+        auStack_144._0_4_ = decel;
+        fStack_13c = decel;
+        auStack_144._4_4_ = decel;
       }
       else {
-        Scr_GetVector(param_1,2,(vec3_t *)(local_148 + 4));
+        Scr_GetVector(scrContext,2,(vec3_t *)(local_148 + 4));
       }
-      uVar13 = Scr_GetNumParam(param_1);
-      if ((uVar13 < 5) || (VVar7 = Scr_GetType(param_1,4), VVar7 == VAR_UNDEFINED)) {
+      uVar13 = Scr_GetNumParam(scrContext);
+      if ((uVar13 < 5) || (VVar7 = Scr_GetType(scrContext,4), VVar7 == VAR_UNDEFINED)) {
         local_138 = local_138 & 0xffffffff;
       }
       else {
-        iVar11 = Scr_GetInt(param_1,4);
+        iVar11 = Scr_GetInt(scrContext,4);
         if (0x13 < iVar11 + 0xd) {
-          pcVar17 = va("Invalid lock strength provided to FireWeapon(). (%i)\n");
-          Scr_Error(COM_ERR_2760,param_1,pcVar17);
+          pcVar16 = va("Invalid lock strength provided to FireWeapon(). (%i)\n");
+          Scr_Error(COM_ERR_2760,scrContext,pcVar16);
         }
         iVar14 = 0;
         if (0 < iVar11) {
@@ -7444,22 +7441,22 @@ LAB_140d45c7b:
         local_138 = CONCAT44(iVar14,(float)local_138);
       }
     }
-    pgVar19 = G_Weapon_RocketLauncher_Fire
-                        (pgVar15,pWVar18,false,WEAPON_HAND_DEFAULT,fVar22,
+    pgVar17 = G_Weapon_RocketLauncher_Fire
+                        (ent,weapon,false,WEAPON_HAND_DEFAULT,spread,
                          (BgWeaponParms *)&local_1e8._s_1,&(pVVar2->phys).vel,level.time,local_200,
                          false);
-    if (pgVar19 == (gentity_s *)0x0) {
+    if (pgVar17 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1631,
                          ASSERT_TYPE_ASSERT,"(missile)","%s");
     }
-    GScr_AddEntity(pgVar19);
+    GScr_AddEntity(pgVar17);
   }
   if (GWeapon::ms_gWeaponSystem != (GWeapon *)0x0) {
     (**(code **)((longlong)*GWeapon::ms_gWeaponSystem + 0x38))
-              (GWeapon::ms_gWeaponSystem,pgVar15,0x28,iVar12);
-    GScr_Weapon_AddParam(param_1,pWVar18,false);
-    GScr_Notify(pgVar15,scr_const.weapon_fired,1);
+              (GWeapon::ms_gWeaponSystem,ent,0x28,iVar12);
+    GScr_Weapon_AddParam(scrContext,weapon,false);
+    GScr_Notify(ent,scr_const.weapon_fired,1);
     BG_GetFireTime((BgWeaponMap *)0x0,(playerState_s *)0x0,&local_1a0,local_164,false,0,&local_1f8,
                    local_1f4);
     (pVVar2->turret).fireBarrel = (uint)((pVVar2->turret).fireBarrel == 0);
@@ -7494,18 +7491,18 @@ LAB_140d45c7b:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehicleTurretControlOn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehicleTurretControlOn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  gentity_s *pgVar3;
+  gentity_s *vehEnt;
+  gentity_s *player;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pgVar3 = GScr_GetEntity(0);
-    G_Vehicle_LinkPlayerTurretControlOnly(pgVar2,pgVar3);
+    vehEnt = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    player = GScr_GetEntity(0);
+    G_Vehicle_LinkPlayerTurretControlOnly(vehEnt,player);
   }
   return;
 }
@@ -7538,32 +7535,33 @@ void __cdecl G_VehicleScriptCmd_VehicleTurretControlOn(scrContext_t *param_1,scr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehicleTurretControlOff(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_VehicleScriptCmd_VehicleTurretControlOff(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
   bool bVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  gentity_s *pgVar5;
-  longlong lVar6;
+  gentity_s *vehEnt;
+  gentity_s *player;
+  longlong lVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pgVar5 = GScr_GetEntity(0);
-    iVar3 = EntHandle::isDefined(&(pgVar5->r).ownerNum);
+    vehEnt = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    player = GScr_GetEntity(0);
+    iVar3 = EntHandle::isDefined(&(player->r).ownerNum);
     if (iVar3 != 0) {
-      iVar3 = EntHandle::isDefined(&(pgVar4->r).ownerNum);
+      iVar3 = EntHandle::isDefined(&(vehEnt->r).ownerNum);
       if (iVar3 != 0) {
-        if (0x7fe < (pgVar5->r).ownerNum.number - 1) {
+        if (0x7fe < (player->r).ownerNum.number - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                              "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
         }
-        uVar1 = (pgVar5->r).ownerNum.number;
+        uVar1 = (player->r).ownerNum.number;
         if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7575,22 +7573,22 @@ void __cdecl G_VehicleScriptCmd_VehicleTurretControlOff(scrContext_t *param_1,sc
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar6 = (ulonglong)uVar1 - 1;
-        if (g_entities[lVar6].r.isInUse != g_entityIsInUse[lVar6]) {
+        lVar4 = (ulonglong)uVar1 - 1;
+        if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar6] == '\0') {
+        if (g_entityIsInUse[lVar4] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                              ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        if ((ushort)((pgVar5->r).ownerNum.number - 1) == (pgVar4->s).number) {
-          G_Vehicle_UnlinkPlayer(pgVar4,pgVar5);
+        if ((ushort)((player->r).ownerNum.number - 1) == (vehEnt->s).number) {
+          G_Vehicle_UnlinkPlayer(vehEnt,player);
           return;
         }
       }
@@ -7625,20 +7623,20 @@ void __cdecl G_VehicleScriptCmd_VehicleTurretControlOff(scrContext_t *param_1,sc
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_IsTurretReady(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_IsTurretReady(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
-  char *pcVar4;
+  char *error;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
-    Scr_AddInt(param_1,0);
+    Scr_AddInt(scrContext,0);
     return;
   }
-  pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar3->vehicle;
   if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7646,10 +7644,10 @@ void __cdecl G_VehicleScriptCmd_IsTurretReady(scrContext_t *param_1,scr_entref_t
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
   if (pVVar1->drivingState != VEH_DRIVE_PLAYER) {
-    pcVar4 = va("Must be called on a player controlled vehicle");
-    Scr_ObjectError(COM_ERR_2761,param_1,pcVar4);
+    error = va("Must be called on a player controlled vehicle");
+    Scr_ObjectError(COM_ERR_2761,scrContext,error);
   }
-  Scr_AddInt(param_1,(uint)((pVVar1->turret).fireTime < 1));
+  Scr_AddInt(scrContext,(uint)((pVVar1->turret).fireTime < 1));
   return;
 }
 
@@ -7676,7 +7674,7 @@ void __cdecl G_VehicleScriptCmd_IsTurretReady(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehicleDriveTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehicleDriveTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -7684,9 +7682,9 @@ void __cdecl G_VehicleScriptCmd_VehicleDriveTo(scrContext_t *param_1,scr_entref_
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7695,15 +7693,15 @@ void __cdecl G_VehicleScriptCmd_VehicleDriveTo(scrContext_t *param_1,scr_entref_
     }
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (bVar2) {
-      G_VehicleScriptCmd_StartPathFind(param_1,param_2);
+      G_VehicleScriptCmd_StartPathFind(scrContext,entref);
     }
     else {
-      Scr_GetVector(param_1,0,&pVVar1->goalPosition);
+      Scr_GetVector(scrContext,0,&pVVar1->goalPosition);
       pVVar1->manualMode = VEH_MANUAL_ON;
-      fVar4 = Scr_GetFloat(param_1,1);
+      fVar4 = Scr_GetFloat(scrContext,1);
       pVVar1->manualSpeed = fVar4 * 17.6;
       if (fVar4 * 17.6 < 0.0) {
-        Scr_ParamError(COM_ERR_2762,param_1,1,"Speed can\'t be negative");
+        Scr_ParamError(COM_ERR_2762,scrContext,1,"Speed can\'t be negative");
       }
       if (pVVar1->drivingState == VEH_DRIVE_PLAYER) {
         Com_PrintWarning(0xf,
@@ -7742,60 +7740,60 @@ void __cdecl G_VehicleScriptCmd_VehicleDriveTo(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_DoSpawn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_DoSpawn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
-  gentity_s *pgVar5;
+  scr_string_t targetName;
+  char *pcVar2;
+  gentity_s *player;
+  gentity_s *pgVar3;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_2659,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_2659,scrContext,"not an entity");
   }
-  if (0x7ff < param_2.entnum) {
+  if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
   }
-  pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-  if ((pgVar5->s).eType != ET_VEHICLE_SPAWNER) {
-    SL_ConvertToString(pgVar5->classname);
-    if (pgVar5->targetname != 0) {
-      SL_ConvertToString(pgVar5->targetname);
+  pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
+  if ((pgVar3->s).eType != ET_VEHICLE_SPAWNER) {
+    SL_ConvertToString(pgVar3->classname);
+    if (pgVar3->targetname != 0) {
+      SL_ConvertToString(pgVar3->targetname);
     }
-    pcVar3 = va(
+    pcVar2 = va(
                "Trying to call a vehicle spawner command on a vehicle.\nEntity \'%s\' Classname \'%s\' at (%.0f %.0f %.0f)\n"
                );
-    Scr_Error(COM_ERR_2660,param_1,pcVar3);
+    Scr_Error(COM_ERR_2660,scrContext,pcVar2);
   }
-  if (pgVar5->classname != scr_const.script_vehicle) {
-    SL_ConvertToString(pgVar5->classname);
-    if (pgVar5->targetname != 0) {
-      SL_ConvertToString(pgVar5->targetname);
+  if (pgVar3->classname != scr_const.script_vehicle) {
+    SL_ConvertToString(pgVar3->classname);
+    if (pgVar3->targetname != 0) {
+      SL_ConvertToString(pgVar3->targetname);
     }
-    pcVar3 = va(
+    pcVar2 = va(
                "Trying to call a vehicle spawner command on a non-script_vehicle entity.\nEntity \'%s\' Classname \'%s\' at (%.0f %.0f %.0f)\n"
                );
-    Scr_Error(COM_ERR_2661,param_1,pcVar3);
+    Scr_Error(COM_ERR_2661,scrContext,pcVar2);
   }
-  pgVar4 = (gentity_s *)0x0;
-  sVar2 = 0;
-  uVar1 = Scr_GetNumParam(param_1);
+  player = (gentity_s *)0x0;
+  targetName = 0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    sVar2 = Scr_GetConstString(param_1,0);
+    targetName = Scr_GetConstString(scrContext,0);
   }
-  uVar1 = Scr_GetNumParam(param_1);
-  if (((1 < uVar1) && (pgVar4 = GScr_GetEntity(1), pgVar4 != (gentity_s *)0x0)) &&
-     (pgVar4->client == (gclient_s *)0x0)) {
-    Scr_ParamError(COM_ERR_2763,param_1,1,"Parameter must be a valid client");
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (((1 < uVar1) && (player = GScr_GetEntity(1), player != (gentity_s *)0x0)) &&
+     (player->client == (gclient_s *)0x0)) {
+    Scr_ParamError(COM_ERR_2763,scrContext,1,"Parameter must be a valid client");
   }
-  pgVar5 = G_VehicleSpawner_DoSpawn(pgVar5,sVar2,pgVar4);
-  if (pgVar5 == (gentity_s *)0x0) {
+  pgVar3 = G_VehicleSpawner_DoSpawn(pgVar3,targetName,player);
+  if (pgVar3 == (gentity_s *)0x0) {
     return;
   }
-  GScr_AddEntity(pgVar5);
+  GScr_AddEntity(pgVar3);
   return;
 }
 
@@ -7833,21 +7831,21 @@ void __cdecl G_VehicleScriptCmd_DoSpawn(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_IsPhysVeh(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_IsPhysVeh(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   VehicleDef *pVVar3;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
-    Scr_AddBool(param_1,0);
+    Scr_AddBool(scrContext,0);
     return;
   }
-  pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar3 = G_Vehicle_GetServerDef(pgVar2->vehicle->defIndex);
-  Scr_AddBool(param_1,(pVVar3->vehiclePhysicsDef).physicsEnabled);
+  Scr_AddBool(scrContext,(pVVar3->vehiclePhysicsDef).physicsEnabled);
   return;
 }
 
@@ -7875,7 +7873,7 @@ void __cdecl G_VehicleScriptPhysCmd_IsPhysVeh(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_Crash(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_Crash(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
@@ -7887,9 +7885,9 @@ void __cdecl G_VehicleScriptPhysCmd_Crash(scrContext_t *param_1,scr_entref_t par
   gentity_s *pgVar6;
   uint uVar7;
   
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar3 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar3) {
-    pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar6 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar6 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1739,
@@ -7903,14 +7901,14 @@ void __cdecl G_VehicleScriptPhysCmd_Crash(scrContext_t *param_1,scr_entref_t par
     pVVar2 = pgVar6->vehicle;
     bVar3 = BGVehicles::PhysicsIsValid(pVVar2->physicsVehicle);
     if (!bVar3) {
-      Scr_ObjectError(COM_ERR_2764,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2764,scrContext,"This vehicle is not a physics vehicle.");
     }
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (uVar4 == 0) {
       iVar5 = 0;
     }
     else {
-      iVar5 = Scr_GetInt(param_1,0);
+      iVar5 = Scr_GetInt(scrContext,0);
     }
     this = GVehicles::ms_gVehiclesSystem;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -7964,7 +7962,7 @@ void __cdecl G_VehicleScriptPhysCmd_Crash(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTopSpeedForward(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTopSpeedForward(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -7974,11 +7972,11 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedForward(scrContext_t *param_1,scr_ent
   GVehicles *this;
   float fVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
     return;
   }
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   if (pgVar4 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",6000,
@@ -7990,15 +7988,15 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedForward(scrContext_t *param_1,scr_ent
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
   pVVar1 = pgVar4->vehicle;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 == 0) {
     fVar5 = -1.0;
   }
   else {
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar5 = Scr_GetFloat(scrContext,0);
     if (0.0 <= fVar5) goto LAB_140d46f07;
   }
-  Scr_ObjectError(COM_ERR_2765,param_1,"Top speed forward must be >= 0");
+  Scr_ObjectError(COM_ERR_2765,scrContext,"Top speed forward must be >= 0");
 LAB_140d46f07:
   fVar5 = fVar5 * 17.6;
   pgVar4->vehicle->topSpeedForward = fVar5;
@@ -8033,7 +8031,7 @@ LAB_140d46f07:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTopSpeedReverse(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTopSpeedReverse(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8043,11 +8041,11 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedReverse(scrContext_t *param_1,scr_ent
   GVehicles *this;
   float fVar5;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
     return;
   }
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   if (pgVar4 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x179e,
@@ -8059,15 +8057,15 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedReverse(scrContext_t *param_1,scr_ent
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
   pVVar1 = pgVar4->vehicle;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 == 0) {
     fVar5 = -1.0;
   }
   else {
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar5 = Scr_GetFloat(scrContext,0);
     if (0.0 <= fVar5) goto LAB_140d470ac;
   }
-  Scr_ObjectError(COM_ERR_2766,param_1,"Top speed reverse must be >= 0");
+  Scr_ObjectError(COM_ERR_2766,scrContext,"Top speed reverse must be >= 0");
 LAB_140d470ac:
   fVar5 = fVar5 * 17.6;
   pVVar1->topSpeedReverse = fVar5;
@@ -8102,7 +8100,7 @@ LAB_140d470ac:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetTopSpeedRotational(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetTopSpeedRotational(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -8110,11 +8108,11 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedRotational(scrContext_t *param_1,scr_
   gentity_s *pgVar3;
   float fVar4;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
     return;
   }
-  pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x17cc,
@@ -8125,15 +8123,15 @@ void __cdecl G_VehicleScriptCmd_SetTopSpeedRotational(scrContext_t *param_1,scr_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x17cd,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
     fVar4 = -1.0;
   }
   else {
-    fVar4 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
     if (0.0 <= fVar4) goto LAB_140d47245;
   }
-  Scr_ObjectError(COM_ERR_2767,param_1,"Top rotational speed must be >= 0");
+  Scr_ObjectError(COM_ERR_2767,scrContext,"Top rotational speed must be >= 0");
 LAB_140d47245:
   pgVar3->vehicle->topSpeedYawRate = fVar4;
   return;
@@ -8162,15 +8160,15 @@ LAB_140d47245:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_Vehicle_ClearDrivingState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_Vehicle_ClearDrivingState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pgVar2->vehicle->drivingState = VEH_DRIVE_NONE;
   }
   return;
@@ -8202,7 +8200,7 @@ void __cdecl G_Vehicle_ClearDrivingState(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_Launch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_Launch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8218,15 +8216,15 @@ void __cdecl G_VehicleScriptPhysCmd_Launch(scrContext_t *param_1,scr_entref_t pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar4->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2768,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2768,scrContext,"This vehicle is not a physics vehicle.");
     }
-    Scr_GetVector(param_1,0,&local_48);
+    Scr_GetVector(scrContext,0,&local_48);
     this = GVehicles::ms_gVehiclesSystem;
     local_48.v[0] = local_48.v[0] * 17.6;
     local_48.v[1] = local_48.v[1] * 17.6;
@@ -8236,19 +8234,19 @@ void __cdecl G_VehicleScriptPhysCmd_Launch(scrContext_t *param_1,scr_entref_t pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 3) {
-      uVar3 = Scr_GetNumParam(param_1);
+      uVar3 = Scr_GetNumParam(scrContext);
       if (uVar3 < 2) {
         fVar5 = 0.0;
       }
       else {
-        fVar5 = Scr_GetFloat(param_1,1);
+        fVar5 = Scr_GetFloat(scrContext,1);
       }
       GVehicles::PhysicsLaunch(this,pVVar1->physicsVehicle,&local_48,fVar5);
     }
     else {
-      Scr_GetVector(param_1,2,&local_28);
+      Scr_GetVector(scrContext,2,&local_28);
       fVar5 = GVehicles::PhysicsGetMass(this,pVVar1->physicsVehicle);
       local_38.v[0] = fVar5 * local_48.v[0];
       local_38.v[1] = fVar5 * local_48.v[1];
@@ -8283,7 +8281,7 @@ void __cdecl G_VehicleScriptPhysCmd_Launch(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_DisableCrashing(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_DisableCrashing(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8291,13 +8289,13 @@ void __cdecl G_VehicleScriptPhysCmd_DisableCrashing(scrContext_t *param_1,scr_en
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2769,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2769,scrContext,"This vehicle is not a physics vehicle.");
     }
     this = GVehicles::ms_gVehiclesSystem;
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -8307,7 +8305,7 @@ void __cdecl G_VehicleScriptPhysCmd_DisableCrashing(scrContext_t *param_1,scr_en
     }
     bVar2 = GVehicles::PhysicsIsWrecked(GVehicles::ms_gVehiclesSystem,pVVar1->physicsVehicle);
     if (bVar2) {
-      Scr_ObjectError(COM_ERR_2770,param_1,"This vehicle at is already wrecked.");
+      Scr_ObjectError(COM_ERR_2770,scrContext,"This vehicle at is already wrecked.");
     }
     GVehicles::PhysicsEnableCrashing(this,pVVar1->physicsVehicle,false);
   }
@@ -8338,20 +8336,20 @@ void __cdecl G_VehicleScriptPhysCmd_DisableCrashing(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_EnableCrashing(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_EnableCrashing(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2771,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2771,scrContext,"This vehicle is not a physics vehicle.");
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8389,7 +8387,7 @@ void __cdecl G_VehicleScriptPhysCmd_EnableCrashing(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_SetConveyorBelt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_SetConveyorBelt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8402,21 +8400,21 @@ void __cdecl G_VehicleScriptPhysCmd_SetConveyorBelt(scrContext_t *param_1,scr_en
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2772,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2772,scrContext,"This vehicle is not a physics vehicle.");
     }
-    fVar4 = Scr_GetFloat(param_1,1);
+    fVar4 = Scr_GetFloat(scrContext,1);
     fVar4 = fVar4 * 17.6;
     if (fVar4 < 0.0) {
-      Scr_ParamError(COM_ERR_2773,param_1,1,"Cannot set negative speed on vehicle");
+      Scr_ParamError(COM_ERR_2773,scrContext,1,"Cannot set negative speed on vehicle");
       fVar4 = 0.0;
     }
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar5 = Scr_GetFloat(scrContext,0);
     FastSinCos(fVar5 * 0.017453292,(float *)((longlong)&local_38 + 4),(float *)&local_38);
     local_38._0_4_ = fVar4 * (float)(undefined4)local_38;
     local_38._4_4_ = fVar4 * (float)local_38._4_4_;
@@ -8455,20 +8453,21 @@ void __cdecl G_VehicleScriptPhysCmd_SetConveyorBelt(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_ForceKeyframedMotion(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_VehicleScriptPhysCmd_ForceKeyframedMotion(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2774,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2774,scrContext,"This vehicle is not a physics vehicle.");
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8504,20 +8503,20 @@ void __cdecl G_VehicleScriptPhysCmd_ForceKeyframedMotion(scrContext_t *param_1,s
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_SetDefaultMotion(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_SetDefaultMotion(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2775,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2775,scrContext,"This vehicle is not a physics vehicle.");
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8553,20 +8552,20 @@ void __cdecl G_VehicleScriptPhysCmd_SetDefaultMotion(scrContext_t *param_1,scr_e
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptPhysCmd_Deactivate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptPhysCmd_Deactivate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     pVVar1 = pgVar3->vehicle;
     bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (!bVar2) {
-      Scr_ObjectError(COM_ERR_2776,param_1,"This vehicle is not a physics vehicle.");
+      Scr_ObjectError(COM_ERR_2776,scrContext,"This vehicle is not a physics vehicle.");
     }
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8601,16 +8600,16 @@ void __cdecl G_VehicleScriptPhysCmd_Deactivate(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetDriftVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetDriftVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   gentity_s *pgVar3;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x190e,
@@ -8622,7 +8621,7 @@ void __cdecl G_VehicleScriptCmd_SetDriftVelocity(scrContext_t *param_1,scr_entre
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1911,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    Scr_GetVector(param_1,0,&pVVar1->driftVelocity);
+    Scr_GetVector(scrContext,0,&pVVar1->driftVelocity);
     (pVVar1->driftVelocity).v[0] = (pVVar1->driftVelocity).v[0] * 17.6;
     (pVVar1->driftVelocity).v[1] = (pVVar1->driftVelocity).v[1] * 17.6;
     (pVVar1->driftVelocity).v[2] = (pVVar1->driftVelocity).v[2] * 17.6;
@@ -8653,15 +8652,15 @@ void __cdecl G_VehicleScriptCmd_SetDriftVelocity(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetDriftOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_SetDriftOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar2 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x192c,
@@ -8672,7 +8671,7 @@ void __cdecl G_VehicleScriptCmd_SetDriftOffset(scrContext_t *param_1,scr_entref_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x192f,
                          ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    Scr_GetVector(param_1,0,&(pgVar2->vehicle->pathPos).driftOffset);
+    Scr_GetVector(scrContext,0,&(pgVar2->vehicle->pathPos).driftOffset);
   }
   return;
 }
@@ -8700,7 +8699,8 @@ void __cdecl G_VehicleScriptCmd_SetDriftOffset(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_SetWorldCollisionCapsule(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_VehicleScriptCmd_SetWorldCollisionCapsule(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8711,27 +8711,27 @@ void __cdecl G_VehicleScriptCmd_SetWorldCollisionCapsule(scrContext_t *param_1,s
   float fVar6;
   float fVar7;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar2) {
-    pgVar4 = GetEntity(param_2);
+    pgVar4 = GetEntity(entref);
     if (pgVar4 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_script.cpp",0x1951,
                          ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
     if (pgVar4->vehicle == (Vehicle *)0x0) {
-      Scr_Error(COM_ERR_2777,param_1,
+      Scr_Error(COM_ERR_2777,scrContext,
                 "Vehicle_SetWorldCollisionCapsule must be called on a vehicle entity.\n");
       return;
     }
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 3) {
-      Scr_Error(COM_ERR_2778,param_1,
+      Scr_Error(COM_ERR_2778,scrContext,
                 "Usage: Vehicle_SetWorldCollisionCapsule( <radius>, <midz>, <height> ).");
     }
-    fVar5 = Scr_GetFloat(param_1,0);
-    fVar6 = Scr_GetFloat(param_1,1);
-    fVar7 = Scr_GetFloat(param_1,2);
+    fVar5 = Scr_GetFloat(scrContext,0);
+    fVar6 = Scr_GetFloat(scrContext,1);
+    fVar7 = Scr_GetFloat(scrContext,2);
     pVVar1 = pgVar4->vehicle;
     (pVVar1->phys).bounds.midPoint.v[2] = fVar6;
     *(undefined8 *)&(pVVar1->phys).bounds.midPoint = 0;
@@ -8764,7 +8764,7 @@ void __cdecl G_VehicleScriptCmd_SetWorldCollisionCapsule(scrContext_t *param_1,s
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_AllowPlayerUse(scrContext_t *param_1)
+void __cdecl G_VehicleScriptCmd_AllowPlayerUse(scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -8777,9 +8777,9 @@ void __cdecl G_VehicleScriptCmd_AllowPlayerUse(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   if (pgVar2->client == (gclient_s *)0x0) {
-    Scr_ParamError(COM_ERR_5856,param_1,0,"Must pass in a player");
+    Scr_ParamError(COM_ERR_5856,scrContext,0,"Must pass in a player");
   }
-  iVar1 = Scr_GetInt(param_1,1);
+  iVar1 = Scr_GetInt(scrContext,1);
   (pgVar2->client->sess).unusableVehicles = (uint)(iVar1 == 0);
   return;
 }
@@ -8807,7 +8807,7 @@ void __cdecl G_VehicleScriptCmd_AllowPlayerUse(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_AllowPlayerStandOn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_AllowPlayerStandOn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
@@ -8815,12 +8815,12 @@ void __cdecl G_VehicleScriptCmd_AllowPlayerStandOn(scrContext_t *param_1,scr_ent
   gentity_s *pgVar3;
   uint uVar4;
   
-  pgVar3 = GetEntity(param_2);
+  pgVar3 = GetEntity(entref);
   if (pgVar3->vehicle == (Vehicle *)0x0) {
-    Scr_ParamError(COM_ERR_6150,param_1,0,
+    Scr_ParamError(COM_ERR_6150,scrContext,0,
                    "Vehicle_AllowPlayerStandOn - must be called on a vehicle.");
   }
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = (pgVar3->s).lerp.u.primaryLight.packedColorB_Fov;
   uVar4 = uVar1 | 0x40000;
   if (iVar2 != 0) {
@@ -8854,7 +8854,7 @@ void __cdecl G_VehicleScriptCmd_AllowPlayerStandOn(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehicleGetInputValue(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehicleGetInputValue(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -8862,50 +8862,50 @@ void __cdecl G_VehicleScriptCmd_VehicleGetInputValue(scrContext_t *param_1,scr_e
   bool bVar3;
   uint uVar4;
   gentity_s *pgVar5;
-  char *pcVar6;
-  GVehicles *pGVar7;
+  char *error;
+  GVehicles *pGVar6;
   BgVehiclePhysicsManager *this;
-  BgVehiclePhysics *pBVar8;
-  float fVar9;
+  BgVehiclePhysics *pBVar7;
+  float fVar8;
   undefined4 extraout_XMM0_Db;
   uint extraout_XMM0_Dc;
   uint extraout_XMM0_Dd;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
   
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  uVar4 = Scr_GetNumParam(param_1);
+  pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 == 0) {
-    Scr_ParamError(COM_ERR_6204,param_1,0,
+    Scr_ParamError(COM_ERR_6204,scrContext,0,
                    "Vehicle_GetInputValue - must be called with the input control.");
   }
-  uVar4 = Scr_GetInt(param_1,0);
+  uVar4 = Scr_GetInt(scrContext,0);
   if (7 < uVar4) {
-    pcVar6 = va("Vehicle_GetInputValue - control must be [0..%d]");
-    Scr_ParamError(COM_ERR_6205,param_1,0,pcVar6);
+    error = va("Vehicle_GetInputValue - control must be [0..%d]");
+    Scr_ParamError(COM_ERR_6205,scrContext,0,error);
   }
   pVVar1 = pgVar5->vehicle;
   if (pVVar1 != (Vehicle *)0x0) {
     bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle);
     if (bVar3) {
-      pGVar7 = GVehicles::GetVehicleSystem();
-      this = (BgVehiclePhysicsManager *)(**(code **)(pGVar7->_padding_ + 0x170))(pGVar7);
-      pBVar8 = BgVehiclePhysicsManager::GetObjectById(this,pVVar1->physicsVehicle);
-      fVar9 = BgVehiclePhysicsControls::GetValue(&pBVar8->m_controls,uVar4);
-      fVar9 = I_fclamp(fVar9,-1.0,1.0);
-      auVar10._0_8_ = CONCAT44(extraout_XMM0_Db,fVar9) & 0x7fffffff7fffffff;
-      auVar10._8_4_ = extraout_XMM0_Dc & 0x7fffffff;
-      auVar10._12_4_ = extraout_XMM0_Dd & 0x7fffffff;
-      auVar10 = vcmpss_avx(auVar10,ZEXT416(0x3c23d70a),1);
+      pGVar6 = GVehicles::GetVehicleSystem();
+      this = (BgVehiclePhysicsManager *)(**(code **)(pGVar6->_padding_ + 0x170))(pGVar6);
+      pBVar7 = BgVehiclePhysicsManager::GetObjectById(this,pVVar1->physicsVehicle);
+      fVar8 = BgVehiclePhysicsControls::GetValue(&pBVar7->m_controls,uVar4);
+      fVar8 = I_fclamp(fVar8,-1.0,1.0);
+      auVar9._0_8_ = CONCAT44(extraout_XMM0_Db,fVar8) & 0x7fffffff7fffffff;
+      auVar9._8_4_ = extraout_XMM0_Dc & 0x7fffffff;
+      auVar9._12_4_ = extraout_XMM0_Dd & 0x7fffffff;
+      auVar9 = vcmpss_avx(auVar9,ZEXT416(0x3c23d70a),1);
       auVar2._4_4_ = extraout_XMM0_Db;
-      auVar2._0_4_ = fVar9;
+      auVar2._0_4_ = fVar8;
       auVar2._8_4_ = extraout_XMM0_Dc;
       auVar2._12_4_ = extraout_XMM0_Dd;
-      auVar10 = vblendvps_avx(auVar2,ZEXT416(0) << 0x20,auVar10);
-      Scr_AddFloat(param_1,auVar10._0_4_);
+      auVar9 = vblendvps_avx(auVar2,ZEXT416(0) << 0x20,auVar9);
+      Scr_AddFloat(scrContext,auVar9._0_4_);
       return;
     }
   }
-  Scr_Error(COM_ERR_6206,param_1,
+  Scr_Error(COM_ERR_6206,scrContext,
             "Vehicle_GetInputValue() must be called on a physics enabled vehicle");
   return;
 }

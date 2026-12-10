@@ -20,18 +20,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_IsEnabled(PartyData *param_1)
+bool __cdecl PeerMesh_IsEnabled(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (0x18 < iVar2) {
     return false;
   }
-  bVar1 = Party_IsHostDedicated(param_1);
-  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+  bVar1 = Party_IsHostDedicated(party);
+  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
     return false;
   }
   return true;
@@ -44,53 +44,53 @@ bool __cdecl PeerMesh_IsEnabled(PartyData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PeerMesh_Frame(PartyData *param_1,LocalClientNum_t param_2)
+void __cdecl PeerMesh_Frame(PartyData *party,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *string;
   
-  bVar1 = CL_Mgr_IsClientActive(param_2);
+  bVar1 = CL_Mgr_IsClientActive(localClientNum);
   if (!bVar1) {
     return;
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     return;
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (0x18 < iVar2) {
     return;
   }
-  bVar1 = Party_IsHostDedicated(param_1);
-  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+  bVar1 = Party_IsHostDedicated(party);
+  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
     return;
   }
-  iVar2 = Party_AreWeHost(param_1);
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 != 0) {
     return;
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x5cb,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  iVar2 = Party_IsRunning(param_1);
-  if (((iVar2 != 0) && (iVar2 = PartyMigrate_MigrateActive(param_1), iVar2 == 0)) &&
-     (iVar2 = Sys_Milliseconds(), 399 < iVar2 - param_1->connectivityUpdateTime)) {
-    param_1->connectivityUpdateTime = iVar2;
-    iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_IsRunning(party);
+  if (((iVar2 != 0) && (iVar2 = PartyMigrate_MigrateActive(party), iVar2 == 0)) &&
+     (iVar2 = Sys_Milliseconds(), 399 < iVar2 - party->connectivityUpdateTime)) {
+    party->connectivityUpdateTime = iVar2;
+    iVar2 = Party_GetNumGameSlots(party);
     if (0x18 < iVar2) {
       return;
     }
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return;
     }
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (bVar1) {
         return;
       }
@@ -98,21 +98,21 @@ void __cdecl PeerMesh_Frame(PartyData *param_1,LocalClientNum_t param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1b5,
                          ASSERT_TYPE_ASSERT,"(Party_IsPrivateDSMatch( party ))","%s");
     }
-    iVar2 = CL_Mgr_GetControllerFromClient(param_2);
-    iVar2 = Live_GetOurClientNum(iVar2,param_1);
-    iVar2 = PeerMesh_GetClientConnectivity(param_1,iVar2);
-    iVar3 = PeerMesh_GetLocalConnectivity(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+    iVar2 = Live_GetOurClientNum(iVar2,party);
+    iVar2 = PeerMesh_GetClientConnectivity(party,iVar2);
+    iVar3 = PeerMesh_GetLocalConnectivity(party);
     if (iVar3 != iVar2) {
       Com_Printf(0x19,"Syncing connectivity with server: local=0x%x, server=0x%x\n");
-      pcVar4 = va("%iihear %i");
+      string = va("%iihear %i");
       iVar2 = NetConnection::SendUnreliable
-                        ((param_1->currentHost).connections + (int)param_2,pcVar4);
+                        ((party->currentHost).connections + (int)localClientNum,string);
       if (iVar2 < 1) {
         return;
       }
     }
   }
-  PeerMesh_TestConnectivity(param_1,param_2);
+  PeerMesh_TestConnectivity(party,localClientNum);
   return;
 }
 
@@ -128,20 +128,20 @@ void __cdecl PeerMesh_Frame(PartyData *param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-PeerMesh_Send(PartyData *param_1,LocalClientNum_t param_2,int param_3,uchar *param_4,int param_5,
-             bool param_6,bool param_7)
+PeerMesh_Send(PartyData *party,LocalClientNum_t localClientNum,int clientNum,uchar *data,int len,
+             bool voiceData,bool canRelay)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
-  netsrc_t nVar4;
-  int iVar5;
-  uint uVar6;
-  char *pcVar7;
-  uint uVar8;
+  netsrc_t sock;
+  int iVar4;
+  uint uVar5;
+  char *s;
+  uint memberIndex;
   undefined1 auStackY_1488 [32];
-  msg_t *pmVar9;
+  msg_t *msg;
   msg_t local_1430;
   msg_t local_13f8;
   uchar local_13b8 [2480];
@@ -149,103 +149,104 @@ PeerMesh_Send(PartyData *param_1,LocalClientNum_t param_2,int param_3,uchar *par
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1488;
-  if (199 < (uint)param_3) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                        "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  iVar5 = Party_GetNumGameSlots(param_1);
-  if ((0x18 < iVar5) ||
-     ((bVar2 = Party_IsHostDedicated(param_1), bVar2 &&
-      (bVar2 = Party_IsPrivateDSMatch(param_1), !bVar2)))) {
+  iVar4 = Party_GetNumGameSlots(party);
+  if ((0x18 < iVar4) ||
+     ((bVar2 = Party_IsHostDedicated(party), bVar2 &&
+      (bVar2 = Party_IsPrivateDSMatch(party), !bVar2)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(PeerMesh_IsEnabled( party ))","%s");
   }
-  bVar2 = Party_IsMemberRegistered(param_1,param_3);
+  bVar2 = Party_IsMemberRegistered(party,clientNum);
   if (!bVar2) {
     Com_PrintWarning(0x19,"PeerMesh_Send - Trying to send a packet to an unregistered user (%i)\n");
     return false;
   }
-  bVar2 = Party_MemberHasLoopbackAddr(param_1,param_3);
+  bVar2 = Party_MemberHasLoopbackAddr(party,clientNum);
   if (bVar2) {
     Com_PrintError(0x19,"PeerMesh_Send - Trying to send a packet to a local client (%i)\n");
     return false;
   }
-  iVar5 = CL_Mgr_GetControllerFromClient(param_2);
-  bVar2 = Live_IsSignedIn(iVar5);
+  iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar2 = Live_IsSignedIn(iVar4);
   if (!bVar2) {
     Com_PrintWarning(0x19,
                      "PeerMesh_Send - Trying to send a packet from a non-signed-in controller (%i).\n"
                     );
     return false;
   }
-  uVar6 = Live_GetOurClientNum(iVar5,param_1);
-  if (uVar6 == param_3) {
+  uVar5 = Live_GetOurClientNum(iVar4,party);
+  if (uVar5 == clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"( ourClientNum ) != ( clientNum )","%s != %s\n\t%i, %i");
   }
   MSG_Init(&local_13f8,local_13b8,0x9aa);
-  MSG_WriteData(&local_13f8,param_4,param_5);
-  if (param_7) {
-    bVar2 = PeerMesh_CanClientConnect(param_1,param_3);
+  MSG_WriteData(&local_13f8,data,len);
+  if (canRelay) {
+    bVar2 = PeerMesh_CanClientConnect(party,clientNum);
     if ((!bVar2) ||
-       (bVar2 = PeerMesh_IsConnectionEstablished(param_1,param_3), uVar8 = uVar6, !bVar2)) {
+       (bVar2 = PeerMesh_IsConnectionEstablished(party,clientNum), memberIndex = uVar5, !bVar2)) {
       bVar2 = false;
-      iVar5 = 0;
+      iVar4 = 0;
       do {
-        uVar8 = iVar5 + 1 + uVar6 & 0x8000001f;
-        if ((int)uVar8 < 0) {
-          uVar8 = (uVar8 - 1 | 0xffffffe0) + 1;
+        memberIndex = iVar4 + 1 + uVar5 & 0x8000001f;
+        if ((int)memberIndex < 0) {
+          memberIndex = (memberIndex - 1 | 0xffffffe0) + 1;
         }
-        if (uVar8 == uVar6) {
+        if (memberIndex == uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",
                              0x51d,ASSERT_TYPE_ASSERT,"(routeClientNum != ourClientNum)","%s");
         }
-        if ((((uVar8 != param_3) && (bVar3 = Party_IsMemberRegistered(param_1,uVar8), bVar3)) &&
-            (bVar3 = Party_MemberHasLoopbackAddr(param_1,uVar8), !bVar3)) &&
-           (((bVar3 = PeerMesh_CanClientConnect(param_1,uVar8), bVar3 &&
-             (bVar3 = PeerMesh_CanClient1ConnectToClient2(param_1,uVar8,param_3), bVar3)) &&
-            (bVar3 = PeerMesh_IsConnectionEstablished(param_1,uVar8), bVar3)))) {
-          bVar2 = Party_IsHost(param_1,uVar8);
+        if ((((memberIndex != clientNum) &&
+             (bVar3 = Party_IsMemberRegistered(party,memberIndex), bVar3)) &&
+            (bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex), !bVar3)) &&
+           (((bVar3 = PeerMesh_CanClientConnect(party,memberIndex), bVar3 &&
+             (bVar3 = PeerMesh_CanClient1ConnectToClient2(party,memberIndex,clientNum), bVar3)) &&
+            (bVar3 = PeerMesh_IsConnectionEstablished(party,memberIndex), bVar3)))) {
+          bVar2 = Party_IsHost(party,memberIndex);
           if (!bVar2) goto LAB_142689553;
           bVar2 = true;
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 0x1f);
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < 0x1f);
       if (bVar2) {
-        Party_HostNum(param_1);
+        Party_HostNum(party);
         Com_PrintWarning(0x19,
                          "We have no client route to get a packet from us to client %i.  We\'ll fire the packet through the host (%i)\n"
                         );
-        uVar8 = Party_HostNum(param_1);
+        memberIndex = Party_HostNum(party);
       }
       else {
         Com_PrintWarning(0x19,
                          "We have no client route to get a packet from us to client %i, not even the host. We\'ll fire the packet blindly and hope it makes it\n"
                         );
-        uVar8 = uVar6;
+        memberIndex = uVar5;
       }
     }
 LAB_142689553:
-    if (param_3 == uVar8) {
+    if (clientNum == memberIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x9f,
                          ASSERT_TYPE_ASSERT,"(clientNum != clientWhoCanRelay)",
                          "%s\n\tTried to relay a packet through the user it\'s meant for");
     }
-    if (uVar6 != uVar8) {
-      bVar2 = Party_IsMemberRegistered(param_1,uVar8);
+    if (uVar5 != memberIndex) {
+      bVar2 = Party_IsMemberRegistered(party,memberIndex);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xa3,
                            ASSERT_TYPE_ASSERT,
                            "(Party_IsMemberRegistered( party, clientWhoCanRelay ))","%s");
       }
-      bVar2 = Party_MemberHasLoopbackAddr(param_1,uVar8);
+      bVar2 = Party_MemberHasLoopbackAddr(party,memberIndex);
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xa4,
@@ -254,9 +255,9 @@ LAB_142689553:
       }
       Com_Printf(0x19,"Sending a relayed packet to client %i through relay client %i\n");
       MSG_Init(&local_1430,local_a08,0x9aa);
-      pcVar7 = va("relay %i %i");
-      MSG_WriteString(&local_1430,pcVar7);
-      MSG_WriteData(&local_1430,param_4,param_5);
+      s = va("relay %i %i");
+      MSG_WriteString(&local_1430,s);
+      MSG_WriteData(&local_1430,data,len);
       pdVar1 = DVARBOOL_cl_showSend;
       if (DVARBOOL_cl_showSend == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -268,9 +269,9 @@ LAB_142689553:
       if ((pdVar1->current).enabled != false) {
         Com_Printf(0x19,"oob: %i\n");
       }
-      nVar4 = PeerMesh_GetLocalClientSock(param_2,CA_PRIMED);
-      pmVar9 = &local_1430;
-      param_3 = uVar8;
+      sock = PeerMesh_GetLocalClientSock(localClientNum,CA_PRIMED);
+      msg = &local_1430;
+      clientNum = memberIndex;
       goto LAB_142689782;
     }
     Com_Printf(0x19,"Sending an OOB packet directly to client %i\n");
@@ -279,10 +280,10 @@ LAB_142689553:
   if (bVar2) {
     Com_Printf(0x19,"oob: %i\n");
   }
-  nVar4 = PeerMesh_GetLocalClientSock(param_2,CA_PRIMED);
-  pmVar9 = &local_13f8;
+  sock = PeerMesh_GetLocalClientSock(localClientNum,CA_PRIMED);
+  msg = &local_13f8;
 LAB_142689782:
-  bVar2 = PeerMesh_SendPacket(param_1,param_2,nVar4,param_3,pmVar9,param_6);
+  bVar2 = PeerMesh_SendPacket(party,localClientNum,sock,clientNum,msg,voiceData);
   return bVar2;
 }
 
@@ -294,60 +295,61 @@ LAB_142689782:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-PeerMesh_Receive(PartyData *param_1,LocalClientNum_t param_2,char *param_3,msg_t *param_4,
-                netadr_t *param_5)
+PeerMesh_Receive(PartyData *party,LocalClientNum_t localClientNum,char *cmd,msg_t *msg,
+                netadr_t *from)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
   int iVar4;
+  int memberIndex;
   int iVar5;
-  int iVar6;
-  char *pcVar7;
-  longlong lVar8;
+  char *pcVar6;
+  longlong lVar7;
   Mem_LargeLocal local_30;
   
-  iVar4 = I_stricmp(param_3,"vt");
+  iVar4 = I_stricmp(cmd,"vt");
   if (iVar4 == 0) {
-    PeerMesh_HandleConnectionTestPacket(param_1,param_2,param_4,param_5);
+    PeerMesh_HandleConnectionTestPacket(party,localClientNum,msg,from);
   }
   else {
-    pcVar7 = "voicefail";
-    if (param_3 == (char *)0x0) {
+    pcVar6 = "voicefail";
+    if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar8 = 0x7fffffff;
+    lVar7 = 0x7fffffff;
     do {
-      pcVar1 = param_3 + -0x143f606b8 + (longlong)pcVar7;
-      cVar2 = *pcVar7;
-      pcVar7 = pcVar7 + 1;
-      if (lVar8 == 0) break;
+      pcVar1 = cmd + -0x143f606b8 + (longlong)pcVar6;
+      cVar2 = *pcVar6;
+      pcVar6 = pcVar6 + 1;
+      if (lVar7 == 0) break;
       if (*pcVar1 != cVar2) {
-        iVar4 = I_stricmp(param_3,"relay");
+        iVar4 = I_stricmp(cmd,"relay");
         if (iVar4 == 0) {
           Mem_LargeLocal::Mem_LargeLocal(&local_30,0x243d8,"msg_buf_t dataBuf");
           iVar4 = Cmd_ArgInt(1);
-          iVar5 = Cmd_ArgInt(2);
-          iVar6 = Party_GetNumGameSlots(param_1);
-          if ((0x18 < iVar6) ||
-             ((bVar3 = Party_IsHostDedicated(param_1), bVar3 &&
-              (bVar3 = Party_IsPrivateDSMatch(param_1), !bVar3)))) {
+          memberIndex = Cmd_ArgInt(2);
+          iVar5 = Party_GetNumGameSlots(party);
+          if ((0x18 < iVar5) ||
+             ((bVar3 = Party_IsHostDedicated(party), bVar3 &&
+              (bVar3 = Party_IsPrivateDSMatch(party), !bVar3)))) {
             Com_Printf(0x19,"We were asked to relay a packet to but peer mesh is disabled (%i).\n");
           }
           else {
-            bVar3 = Party_IsMemberRegistered(param_1,iVar5);
+            bVar3 = Party_IsMemberRegistered(party,memberIndex);
             if (bVar3) {
-              bVar3 = Party_MemberHasLoopbackAddr(param_1,iVar5);
+              bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex);
               if (bVar3) {
                 Com_PrintWarning(0xe,"We were asked to relay a packet to a local client (%i)\n");
               }
               else {
-                iVar6 = param_4->cursize - param_4->readcount;
-                MSG_ReadData(param_4,iVar6,local_30.m_ptr,0x243d8);
-                PeerMesh_Send(param_1,param_2,iVar5,local_30.m_ptr,iVar6,0 < iVar4,false);
+                iVar5 = msg->cursize - msg->readcount;
+                MSG_ReadData(msg,iVar5,local_30.m_ptr,0x243d8);
+                PeerMesh_Send(party,localClientNum,memberIndex,local_30.m_ptr,iVar5,0 < iVar4,false)
+                ;
               }
             }
             else {
@@ -360,10 +362,10 @@ PeerMesh_Receive(PartyData *param_1,LocalClientNum_t param_2,char *param_3,msg_t
         }
         return false;
       }
-      lVar8 = lVar8 + -1;
+      lVar7 = lVar7 + -1;
     } while (*pcVar1 != '\0');
     iVar4 = Cmd_ArgInt(1);
-    PeerMesh_ClientDisconnected(param_1,iVar4);
+    PeerMesh_ClientDisconnected(party,iVar4);
   }
   return true;
 }
@@ -380,7 +382,8 @@ PeerMesh_Receive(PartyData *param_1,LocalClientNum_t param_2,char *param_3,msg_t
 
 void __cdecl
 PeerMesh_BuildRouteList
-          (PartyData *param_1,LocalClientNum_t param_2,int param_3,int *param_4,uint param_5)
+          (PartyData *party,LocalClientNum_t localClientNum,int ourClientNum,int *routeList,
+          uint routeListSize)
 
 {
   undefined4 uVar1;
@@ -410,20 +413,20 @@ PeerMesh_BuildRouteList
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_180._0_4_ = param_2;
-  local_180._8_8_ = param_4;
-  local_170 = param_1;
-  if (param_1 == (PartyData *)0x0) {
+  local_180._0_4_ = localClientNum;
+  local_180._8_8_ = routeList;
+  local_170 = party;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (routeList == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(routeList)","%s");
   }
-  if (param_5 < 0x20) {
+  if (routeListSize < 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"( routeListSize ) >= ( 32 )","%s >= %s\n\t%i, %i");
@@ -435,10 +438,10 @@ PeerMesh_BuildRouteList
   lVar11 = 0;
   lVar19 = 0;
   do {
-    bVar6 = CL_CGameMP_ShouldSendPeerVoiceData(param_1,param_2,uVar15);
-    iVar9 = (int)param_1;
+    bVar6 = CL_CGameMP_ShouldSendPeerVoiceData(party,localClientNum,uVar15);
+    iVar9 = (int)party;
     if (bVar6) {
-      bVar6 = Party_IsMemberRegistered(param_1,uVar15);
+      bVar6 = Party_IsMemberRegistered(party,uVar15);
       if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0xee,
@@ -449,7 +452,7 @@ PeerMesh_BuildRouteList
       if (0 < lVar19) {
         do {
           bVar6 = Party_CompareMemberAddrs
-                            (param_1,uVar15,*(uint *)(&stack0xfffffffffffffea8 + lVar10 * 4));
+                            (party,uVar15,*(uint *)(&stack0xfffffffffffffea8 + lVar10 * 4));
           if (bVar6) break;
           iVar12 = iVar12 + 1;
           lVar10 = lVar10 + 1;
@@ -461,7 +464,7 @@ PeerMesh_BuildRouteList
         if (0 < lVar11) {
           do {
             bVar6 = Party_CompareMemberAddrs
-                              (param_1,uVar15,*(uint *)(&stack0xffffffffffffff28 + lVar10 * 4));
+                              (party,uVar15,*(uint *)(&stack0xffffffffffffff28 + lVar10 * 4));
             if (bVar6) break;
             iVar12 = iVar12 + 1;
             lVar10 = lVar10 + 1;
@@ -481,7 +484,7 @@ PeerMesh_BuildRouteList
             XUID::ToDevString((XUID *)XVar8.m_id);
             Com_Printf(0x19,"Client %i (XUID %s) can hear us\n");
           }
-          bVar6 = PeerMesh_CanClientConnect(param_1,uVar15);
+          bVar6 = PeerMesh_CanClientConnect(party,uVar15);
           if (bVar6) {
             if (0x1f < local_188) {
                     /* WARNING: Subroutine does not return */
@@ -492,10 +495,10 @@ PeerMesh_BuildRouteList
                                  "totalPackets doesn\'t index ARRAY_COUNT( destinationClientList )\n\t%i not in [0, %i)"
                                 );
             }
-            uVar16 = *param_4;
+            uVar16 = *routeList;
             local_188 = local_188 + 1;
             *(uint *)(&stack0xfffffffffffffea8 + lVar19 * 4) = uVar15;
-            *param_4 = uVar16 | 1 << (uVar15 & 0x1f);
+            *routeList = uVar16 | 1 << (uVar15 & 0x1f);
             lVar19 = lVar19 + 1;
           }
           else {
@@ -505,22 +508,21 @@ PeerMesh_BuildRouteList
           }
         }
       }
-      param_2 = local_180._0_4_;
+      localClientNum = local_180._0_4_;
       uVar16 = local_188;
     }
     uVar3 = local_180._8_8_;
     uVar15 = uVar15 + 1;
-    param_4 = param_4 + 1;
+    routeList = routeList + 1;
   } while ((int)uVar15 < 0x20);
   if (0 < iVar17) {
     lVar11 = 0;
     puVar14 = (uint *)(&stack0xfffffffffffffea8 + (longlong)(int)uVar16 * 4);
     do {
       uVar16 = *(uint *)(&stack0xffffffffffffff28 + lVar11 * 4);
-      uVar15 = PeerMesh_FindRoutesToClient(param_1,param_3,(int *)uVar3,uVar16);
+      uVar15 = PeerMesh_FindRoutesToClient(party,ourClientNum,(int *)uVar3,uVar16);
       if (((int)uVar15 < 0) ||
-         (bVar6 = Party_IsMemberRegistered(param_1,uVar15), pdVar2 = DVARBOOL_voice_debug, !bVar6))
-      {
+         (bVar6 = Party_IsMemberRegistered(party,uVar15), pdVar2 = DVARBOOL_voice_debug, !bVar6)) {
         Com_Printf(0x19,
                    "We have no route to client %i.  We\'ll try to blindly fire off the packet\n");
         uVar15 = *(uint *)(uVar3 + (longlong)(int)uVar16 * 4);
@@ -538,7 +540,7 @@ PeerMesh_BuildRouteList
                              "clientWhoCanRelay doesn\'t index MAX_CLIENTS_PEERMESH\n\t%i not in [0, %i)"
                             );
         }
-        if (uVar15 == param_3) {
+        if (uVar15 == ourClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",
                              0x121,ASSERT_TYPE_ASSERT,"(clientWhoCanRelay != ourClientNum)","%s");
@@ -573,7 +575,7 @@ PeerMesh_BuildRouteList
       lVar11 = lVar11 + 1;
     } while (lVar11 < iVar17);
   }
-  bVar6 = Party_IsHost(param_1,param_3);
+  bVar6 = Party_IsHost(party,ourClientNum);
   uVar16 = 8;
   if (bVar6) {
     uVar16 = 2;
@@ -598,7 +600,7 @@ LAB_1426860bf:
           lVar19 = lVar19 + 1;
         }
         else {
-          uVar7 = PeerMesh_FindRoutesToClient(local_170,param_3,piVar13,uVar15);
+          uVar7 = PeerMesh_FindRoutesToClient(local_170,ourClientNum,piVar13,uVar15);
           uVar16 = local_188;
           if ((int)uVar7 < 0) {
             Com_Printf(0x19,"We have no way of talking to clientNum %i\n");
@@ -620,7 +622,7 @@ LAB_1426860bf:
                                0x143,ASSERT_TYPE_ASSERT,
                                "(Party_IsMemberRegistered( party, clientWhoCanRelay ))","%s");
           }
-          if (((uVar7 == param_3) || (uVar7 == uVar15)) ||
+          if (((uVar7 == ourClientNum) || (uVar7 == uVar15)) ||
              (piVar20 = (int *)local_180._8_8_, piVar13[(int)uVar7] == 0)) goto LAB_1426860bf;
           if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -657,7 +659,7 @@ LAB_1426860bf:
         iVar17 = iVar17 + 1;
         if ((uint)POPCOUNT(piVar13[*(int *)(&stack0xfffffffffffffea8 + lVar19 * 4)]) < 3) {
           uVar15 = PeerMesh_FindRoutesToClients
-                             (local_170,param_3,piVar13,
+                             (local_170,ourClientNum,piVar13,
                               piVar13[*(int *)(&stack0xfffffffffffffea8 + lVar19 * 4)]);
           if (0x1f < uVar15) {
                     /* WARNING: Subroutine does not return */
@@ -676,7 +678,7 @@ LAB_1426860bf:
                                "(Party_IsMemberRegistered( party, clientWhoCanRelay ))","%s");
           }
           uVar16 = local_188;
-          if ((uVar15 == param_3) ||
+          if ((uVar15 == ourClientNum) ||
              (puVar14 = (uint *)(piVar13 + (int)uVar15), piVar13[(int)uVar15] == 0))
           goto LAB_1426862c4;
           if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
@@ -719,7 +721,7 @@ LAB_1426862c4:
     }
     pPVar5 = local_170;
     uVar3 = local_180._0_8_;
-    bVar6 = Party_IsHost(local_170,param_3);
+    bVar6 = Party_IsHost(local_170,ourClientNum);
     uVar4 = local_180._8_8_;
     if ((!bVar6) && (lVar11 = (longlong)(int)uVar16, (longlong)uVar3 < lVar11)) {
       puVar14 = (uint *)(&stack0xfffffffffffffea4 + lVar11 * 4);
@@ -785,46 +787,46 @@ LAB_1426862c4:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_InitLocalConnectivity(PartyData *param_1,int param_2)
+void __cdecl PeerMesh_InitLocalConnectivity(PartyData *party,int initConnectivity)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  uint uVar4;
-  uchar *puVar5;
-  uint uVar6;
+  uint clientNum;
+  uchar *puVar4;
+  uint uVar5;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return;
     }
-    iVar2 = Party_AreWeHost(param_1);
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 == 0) {
-      uVar3 = PeerMesh_GetConnectivityBitsForHost(param_1);
-      uVar6 = 0;
-      puVar5 = &param_1->partyMembers[0].status;
-      uVar4 = 0;
+      uVar3 = PeerMesh_GetConnectivityBitsForHost(party);
+      uVar5 = 0;
+      puVar4 = &party->partyMembers[0].status;
+      clientNum = 0;
       do {
-        bVar1 = Party_IsMemberPresent(param_1,uVar4);
-        if (((bVar1) && (*puVar5 != '\x06')) &&
-           (bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar4), bVar1)) {
-          uVar6 = uVar6 | 1 << (uVar4 & 0x1f);
+        bVar1 = Party_IsMemberPresent(party,clientNum);
+        if (((bVar1) && (*puVar4 != '\x06')) &&
+           (bVar1 = Party_MemberHasLoopbackAddr(party,clientNum), bVar1)) {
+          uVar5 = uVar5 | 1 << (clientNum & 0x1f);
         }
-        uVar4 = uVar4 + 1;
-        puVar5 = puVar5 + 0x1f8;
-      } while ((int)uVar4 < 0x20);
-      if (uVar6 == 0) {
+        clientNum = clientNum + 1;
+        puVar4 = puVar4 + 0x1f8;
+      } while ((int)clientNum < 0x20);
+      if (uVar5 == 0) {
         Com_PrintError(0x19,"[%s] No local clients found for connectivity!\n");
       }
-      uVar3 = uVar3 | uVar6;
+      uVar3 = uVar3 | uVar5;
     }
     else {
       uVar3 = 0xffffffff;
     }
-    PeerMesh_SetLocalConnectivity(param_1,uVar3 | param_2);
+    PeerMesh_SetLocalConnectivity(party,uVar3 | initConnectivity);
   }
   return;
 }
@@ -836,39 +838,39 @@ void __cdecl PeerMesh_InitLocalConnectivity(PartyData *param_1,int param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl PeerMesh_SyncLocalConnectivity(PartyData *param_1,LocalClientNum_t param_2)
+bool __cdecl PeerMesh_SyncLocalConnectivity(PartyData *party,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *string;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return false;
     }
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (!bVar1) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_2);
-      iVar2 = Live_GetOurClientNum(iVar2,param_1);
-      iVar2 = PeerMesh_GetClientConnectivity(param_1,iVar2);
-      iVar3 = PeerMesh_GetLocalConnectivity(param_1);
+      iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+      iVar2 = Live_GetOurClientNum(iVar2,party);
+      iVar2 = PeerMesh_GetClientConnectivity(party,iVar2);
+      iVar3 = PeerMesh_GetLocalConnectivity(party);
       if (iVar3 == iVar2) {
         bVar1 = true;
       }
       else {
         Com_Printf(0x19,"Syncing connectivity with server: local=0x%x, server=0x%x\n");
-        pcVar4 = va("%iihear %i");
+        string = va("%iihear %i");
         iVar2 = NetConnection::SendUnreliable
-                          ((param_1->currentHost).connections + (int)param_2,pcVar4);
+                          ((party->currentHost).connections + (int)localClientNum,string);
         bVar1 = 0 < iVar2;
       }
       return bVar1;
     }
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1b5,
@@ -885,32 +887,32 @@ bool __cdecl PeerMesh_SyncLocalConnectivity(PartyData *param_1,LocalClientNum_t 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetLocalConnectivity(PartyData *param_1)
+int __cdecl PeerMesh_GetLocalConnectivity(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (!bVar1) goto LAB_142688569;
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (bVar1) goto LAB_142688569;
   }
-  if (param_1->connectivityBits != 0) {
+  if (party->connectivityBits != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,
                        "(PeerMesh_IsEnabled( party ) || party->connectivityBits == 0)","%s");
   }
 LAB_142688569:
-  return param_1->connectivityBits;
+  return party->connectivityBits;
 }
 
 
@@ -920,35 +922,35 @@ LAB_142688569:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_SetLocalConnectivity(PartyData *param_1,int param_2)
+bool __cdecl PeerMesh_SetLocalConnectivity(PartyData *party,int connectivityBits)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1d9,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return false;
     }
-    iVar2 = PeerMesh_GetLocalConnectivity(param_1);
-    if (iVar2 != param_2) {
+    iVar2 = PeerMesh_GetLocalConnectivity(party);
+    if (iVar2 != connectivityBits) {
       Com_Printf(0x19,"[%s] Local connectivity changed: 0x%x => 0x%x\n");
-      if (((param_2 != 0) && (bVar1 = Party_IsHostRegistered(param_1), bVar1)) &&
-         (bVar1 = PeerMesh_IsHostConnectivitySet(param_1,param_2), !bVar1)) {
+      if (((connectivityBits != 0) && (bVar1 = Party_IsHostRegistered(party), bVar1)) &&
+         (bVar1 = PeerMesh_IsHostConnectivitySet(party,connectivityBits), !bVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1e6
                            ,ASSERT_TYPE_ASSERT,
                            "(PeerMesh_IsHostConnectivitySet( party, connectivityBits ))",
                            "%s\n\tShould be able to receive from the host");
       }
-      param_1->connectivityBits = param_2;
+      party->connectivityBits = connectivityBits;
       return true;
     }
   }
@@ -962,32 +964,32 @@ bool __cdecl PeerMesh_SetLocalConnectivity(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetClientConnectivity(PartyData *param_1,int param_2)
+int __cdecl PeerMesh_GetClientConnectivity(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar2 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  iVar2 = Party_IsMemberIndexDataAvailable(party,clientNum);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(Party_IsMemberIndexDataAvailable( party, clientNum ))",
                        "%s");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (!bVar1) goto LAB_142687cf8;
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (bVar1) goto LAB_142687cf8;
   }
-  if (param_1->partyMembers[param_2].connectivityBits != 0) {
+  if (party->partyMembers[clientNum].connectivityBits != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",499,
                        ASSERT_TYPE_ASSERT,
@@ -995,7 +997,7 @@ int __cdecl PeerMesh_GetClientConnectivity(PartyData *param_1,int param_2)
                        ,"%s");
   }
 LAB_142687cf8:
-  return param_1->partyMembers[param_2].connectivityBits;
+  return party->partyMembers[clientNum].connectivityBits;
 }
 
 
@@ -1005,7 +1007,7 @@ LAB_142687cf8:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_SetClientConnectivity(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_SetClientConnectivity(PartyData *party,int clientNum,int connectivityBits)
 
 {
   int *piVar1;
@@ -1013,39 +1015,39 @@ bool __cdecl PeerMesh_SetClientConnectivity(PartyData *param_1,int param_2,int p
   int iVar3;
   uint uVar4;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar3 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  iVar3 = Party_IsMemberIndexDataAvailable(party,clientNum);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(Party_IsMemberIndexDataAvailable( party, clientNum ))",
                        "%s");
   }
-  iVar3 = Party_GetNumGameSlots(param_1);
+  iVar3 = Party_GetNumGameSlots(party);
   if ((0x18 < iVar3) ||
-     (((bVar2 = Party_IsHostDedicated(param_1), bVar2 &&
-       (bVar2 = Party_IsPrivateDSMatch(param_1), !bVar2)) ||
-      (piVar1 = &param_1->partyMembers[param_2].connectivityBits, *piVar1 == param_3)))) {
+     (((bVar2 = Party_IsHostDedicated(party), bVar2 &&
+       (bVar2 = Party_IsPrivateDSMatch(party), !bVar2)) ||
+      (piVar1 = &party->partyMembers[clientNum].connectivityBits, *piVar1 == connectivityBits)))) {
     return false;
   }
   Com_Printf(0x19,"[%s] Client %i connectivity changed: 0x%x => 0x%x\n");
-  iVar3 = Party_GetNumGameSlots(param_1);
+  iVar3 = Party_GetNumGameSlots(party);
   if ((0x18 < iVar3) ||
-     (((bVar2 = Party_IsHostDedicated(param_1), bVar2 &&
-       (bVar2 = Party_IsPrivateDSMatch(param_1), !bVar2)) ||
-      (bVar2 = Party_IsPrivateDSMatch(param_1), bVar2)))) {
+     (((bVar2 = Party_IsHostDedicated(party), bVar2 &&
+       (bVar2 = Party_IsPrivateDSMatch(party), !bVar2)) ||
+      (bVar2 = Party_IsPrivateDSMatch(party), bVar2)))) {
     uVar4 = 0;
   }
   else {
-    iVar3 = Party_HostNum(param_1);
-    uVar4 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar3);
+    iVar3 = Party_HostNum(party);
+    uVar4 = PeerMesh_GetConnectivityBitsForClient(party,iVar3);
   }
-  if ((uVar4 & param_3) == uVar4) {
-    *piVar1 = param_3;
+  if ((uVar4 & connectivityBits) == uVar4) {
+    *piVar1 = connectivityBits;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -1062,7 +1064,7 @@ bool __cdecl PeerMesh_SetClientConnectivity(PartyData *param_1,int param_2,int p
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_InitClientConnectivity(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_InitClientConnectivity(PartyData *party,int clientNum,int initConnectivity)
 
 {
   bool bVar1;
@@ -1071,38 +1073,38 @@ bool __cdecl PeerMesh_InitClientConnectivity(PartyData *param_1,int param_2,int 
   uint uVar4;
   uint uVar5;
   
-  iVar2 = Party_AreWeHost(param_1);
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(Party_AreWeHost( party ))","%s");
   }
-  bVar1 = Party_IsMemberHost(param_1,param_2);
+  bVar1 = Party_IsMemberHost(party,clientNum);
   if (bVar1) {
     uVar3 = 0xffffffff;
     goto LAB_142688ab8;
   }
-  uVar3 = PeerMesh_GetConnectivityBitsForParty(param_1,param_2);
-  iVar2 = Party_GetNumGameSlots(param_1);
+  uVar3 = PeerMesh_GetConnectivityBitsForParty(party,clientNum);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_142688a9b;
     }
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (bVar1) goto LAB_142688a9b;
-    iVar2 = Party_HostNum(param_1);
-    uVar4 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar2);
+    iVar2 = Party_HostNum(party);
+    uVar4 = PeerMesh_GetConnectivityBitsForClient(party,iVar2);
   }
   else {
 LAB_142688a9b:
     uVar4 = 0;
   }
-  uVar5 = PeerMesh_GetConnectivityBitsForClient(param_1,param_2);
-  uVar3 = uVar5 | uVar4 | uVar3 | param_3;
+  uVar5 = PeerMesh_GetConnectivityBitsForClient(party,clientNum);
+  uVar3 = uVar5 | uVar4 | uVar3 | initConnectivity;
 LAB_142688ab8:
-  bVar1 = PeerMesh_SetClientConnectivity(param_1,param_2,uVar3);
+  bVar1 = PeerMesh_SetClientConnectivity(party,clientNum,uVar3);
   return bVar1;
 }
 
@@ -1113,34 +1115,35 @@ LAB_142688ab8:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_AddClientConnectivity(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_AddClientConnectivity(PartyData *party,int clientNum,int addConnectivityBits)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = Party_AreWeHost(param_1);
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"(Party_AreWeHost( party ))","%s");
   }
-  iVar2 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  iVar2 = Party_IsMemberIndexDataAvailable(party,clientNum);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(Party_IsMemberIndexDataAvailable( party, clientNum ))",
                        "%s");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_142685950;
     }
     bVar1 = PeerMesh_SetClientConnectivity
-                      (param_1,param_2,param_1->partyMembers[param_2].connectivityBits | param_3);
+                      (party,clientNum,
+                       party->partyMembers[clientNum].connectivityBits | addConnectivityBits);
   }
   else {
 LAB_142685950:
@@ -1156,26 +1159,27 @@ LAB_142685950:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_RemoveClientConnectivity(PartyData *param_1,int param_2,int param_3)
+bool __cdecl
+PeerMesh_RemoveClientConnectivity(PartyData *party,int clientNum,int removeConnectivityBits)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = Party_AreWeHost(param_1);
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(Party_AreWeHost( party ))","%s");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_142689192;
     }
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+    iVar2 = Party_IsMemberIndexDataAvailable(party,clientNum);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x237,
@@ -1183,7 +1187,8 @@ bool __cdecl PeerMesh_RemoveClientConnectivity(PartyData *param_1,int param_2,in
                          ,"%s");
     }
     bVar1 = PeerMesh_SetClientConnectivity
-                      (param_1,param_2,param_1->partyMembers[param_2].connectivityBits & ~param_3);
+                      (party,clientNum,
+                       party->partyMembers[clientNum].connectivityBits & ~removeConnectivityBits);
   }
   else {
 LAB_142689192:
@@ -1200,24 +1205,24 @@ LAB_142689192:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 int __cdecl
-PeerMesh_GetConnectivityTestTime(PartyData *param_1,int param_2,LocalClientNum_t param_3)
+PeerMesh_GetConnectivityTestTime(PartyData *party,int clientNum,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar1 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  iVar1 = Party_IsMemberIndexDataAvailable(party,clientNum);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(Party_IsMemberIndexDataAvailable( party, clientNum ))",
                        "%s");
   }
-  return param_1->partyMembers[param_2].nextConnectivityTestTime[(int)param_3];
+  return party->partyMembers[clientNum].nextConnectivityTestTime[(int)localClientNum];
 }
 
 
@@ -1229,16 +1234,16 @@ PeerMesh_GetConnectivityTestTime(PartyData *param_1,int param_2,LocalClientNum_t
 
 int __cdecl
 PeerMesh_SetConnectivityTestTime
-          (PartyData *param_1,int param_2,LocalClientNum_t param_3,int param_4)
+          (PartyData *party,int clientNum,LocalClientNum_t localClientNum,int nextTime)
 
 {
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  param_1->partyMembers[param_2].nextConnectivityTestTime[(int)param_3] = param_4;
-  return param_4;
+  party->partyMembers[clientNum].nextConnectivityTestTime[(int)localClientNum] = nextTime;
+  return nextTime;
 }
 
 
@@ -1248,35 +1253,35 @@ PeerMesh_SetConnectivityTestTime
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetConnectivityBitsForClient(PartyData *param_1,int param_2)
+int __cdecl PeerMesh_GetConnectivityBitsForClient(PartyData *party,int clientNum)
 
 {
   bool bVar1;
+  uint memberIndex2;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
   
-  uVar4 = 1 << ((byte)param_2 & 0x1f);
-  if (param_1 == (PartyData *)0x0) {
+  uVar3 = 1 << ((byte)clientNum & 0x1f);
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x251,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if ((uint)param_2 < 0x20) {
-    bVar1 = Party_IsMemberRegistered(param_1,param_2);
-    uVar3 = uVar4;
+  if ((uint)clientNum < 0x20) {
+    bVar1 = Party_IsMemberRegistered(party,clientNum);
+    uVar2 = uVar3;
     if (bVar1) {
-      uVar2 = 0;
+      memberIndex2 = 0;
       do {
-        bVar1 = Party_IsMemberRegistered(param_1,uVar2);
-        if ((bVar1) && (bVar1 = Party_CompareMemberAddrs(param_1,param_2,uVar2), bVar1)) {
-          uVar3 = uVar3 | 1 << (uVar2 & 0x1f);
+        bVar1 = Party_IsMemberRegistered(party,memberIndex2);
+        if ((bVar1) && (bVar1 = Party_CompareMemberAddrs(party,clientNum,memberIndex2), bVar1)) {
+          uVar2 = uVar2 | 1 << (memberIndex2 & 0x1f);
         }
-        uVar2 = uVar2 + 1;
-      } while ((int)uVar2 < 0x20);
+        memberIndex2 = memberIndex2 + 1;
+      } while ((int)memberIndex2 < 0x20);
     }
-    if ((uVar3 & uVar4) != 0) {
-      return uVar3;
+    if ((uVar2 & uVar3) != 0) {
+      return uVar2;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x262,
@@ -1295,22 +1300,22 @@ int __cdecl PeerMesh_GetConnectivityBitsForClient(PartyData *param_1,int param_2
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetConnectivityBitsForHost(PartyData *param_1)
+int __cdecl PeerMesh_GetConnectivityBitsForHost(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return 0;
     }
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (!bVar1) {
-      iVar2 = Party_HostNum(param_1);
-      iVar2 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar2);
+      iVar2 = Party_HostNum(party);
+      iVar2 = PeerMesh_GetConnectivityBitsForClient(party,iVar2);
       return iVar2;
     }
   }
@@ -1324,32 +1329,32 @@ int __cdecl PeerMesh_GetConnectivityBitsForHost(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetConnectivityBitsForLocalClients(PartyData *param_1)
+int __cdecl PeerMesh_GetConnectivityBitsForLocalClients(PartyData *party)
 
 {
   bool bVar1;
-  uint uVar2;
-  uchar *puVar3;
-  uint uVar4;
+  uint clientNum;
+  uchar *puVar2;
+  uint uVar3;
   
-  uVar4 = 0;
-  puVar3 = &param_1->partyMembers[0].status;
-  uVar2 = 0;
+  uVar3 = 0;
+  puVar2 = &party->partyMembers[0].status;
+  clientNum = 0;
   do {
-    bVar1 = Party_IsMemberPresent(param_1,uVar2);
-    if ((bVar1) && (*puVar3 != '\x06')) {
-      bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar2);
+    bVar1 = Party_IsMemberPresent(party,clientNum);
+    if ((bVar1) && (*puVar2 != '\x06')) {
+      bVar1 = Party_MemberHasLoopbackAddr(party,clientNum);
       if (bVar1) {
-        uVar4 = uVar4 | 1 << (uVar2 & 0x1f);
+        uVar3 = uVar3 | 1 << (clientNum & 0x1f);
       }
     }
-    uVar2 = uVar2 + 1;
-    puVar3 = puVar3 + 0x1f8;
-  } while ((int)uVar2 < 0x20);
-  if (uVar4 == 0) {
+    clientNum = clientNum + 1;
+    puVar2 = puVar2 + 0x1f8;
+  } while ((int)clientNum < 0x20);
+  if (uVar3 == 0) {
     Com_PrintError(0x19,"[%s] No local clients found for connectivity!\n");
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -1359,26 +1364,26 @@ int __cdecl PeerMesh_GetConnectivityBitsForLocalClients(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetConnectivityBitsForRemoteClients(PartyData *param_1)
+int __cdecl PeerMesh_GetConnectivityBitsForRemoteClients(PartyData *party)
 
 {
   bool bVar1;
+  uint clientNum;
   uint uVar2;
-  uint uVar3;
   
-  uVar3 = 0;
   uVar2 = 0;
+  clientNum = 0;
   do {
-    bVar1 = Party_IsMemberPresent(param_1,uVar2);
+    bVar1 = Party_IsMemberPresent(party,clientNum);
     if (bVar1) {
-      bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar2);
+      bVar1 = Party_MemberHasLoopbackAddr(party,clientNum);
       if (!bVar1) {
-        uVar3 = uVar3 | 1 << (uVar2 & 0x1f);
+        uVar2 = uVar2 | 1 << (clientNum & 0x1f);
       }
     }
-    uVar2 = uVar2 + 1;
-  } while ((int)uVar2 < 0x20);
-  return uVar3;
+    clientNum = clientNum + 1;
+  } while ((int)clientNum < 0x20);
+  return uVar2;
 }
 
 
@@ -1389,7 +1394,7 @@ int __cdecl PeerMesh_GetConnectivityBitsForRemoteClients(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_GetConnectivityBitsForParty(PartyData *param_1,int param_2)
+int __cdecl PeerMesh_GetConnectivityBitsForParty(PartyData *party,int lobbyMemberIndex)
 
 {
   bool bVar1;
@@ -1401,28 +1406,28 @@ int __cdecl PeerMesh_GetConnectivityBitsForParty(PartyData *param_1,int param_2)
   XUID local_res8;
   XUID local_res18;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if ((uint)param_2 < 200) {
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  if ((uint)lobbyMemberIndex < 200) {
+    iVar2 = Party_IsMemberIndexDataAvailable(party,lobbyMemberIndex);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x2a7,
                          ASSERT_TYPE_ASSERT,
                          "(Party_IsMemberIndexDataAvailable( party, lobbyMemberIndex ))","%s");
     }
-    iVar2 = Party_GetNumGameSlots(param_1);
+    iVar2 = Party_GetNumGameSlots(party);
     if (iVar2 < 0x19) {
-      bVar1 = Party_IsHostDedicated(param_1);
-      if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+      bVar1 = Party_IsHostDedicated(party);
+      if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
         return 0;
       }
-      bVar1 = Party_IsGameLobby(param_1);
+      bVar1 = Party_IsGameLobby(party);
       if ((bVar1) && (g_partyData.inParty != 0)) {
-        Party_GetXuid((PartyData *)&local_res8,(int)param_1);
+        Party_GetXuid((PartyData *)&local_res8,(int)party);
         iVar2 = Party_FindMemberByXUID(&g_partyData,local_res8);
         if (-1 < iVar2) {
           uVar3 = PeerMesh_GetClientConnectivity(&g_partyData,iVar2);
@@ -1433,7 +1438,7 @@ int __cdecl PeerMesh_GetConnectivityBitsForParty(PartyData *param_1,int param_2)
             if (((uVar3 & uVar5) != 0) &&
                (bVar1 = Party_IsMemberRegistered(&g_partyData,iVar2), bVar1)) {
               Party_GetXuid((PartyData *)&local_res18,0x4bc2bee0);
-              uVar4 = Party_FindMemberByXUID_AllowNotPresent(param_1,local_res18);
+              uVar4 = Party_FindMemberByXUID_AllowNotPresent(party,local_res18);
               if (-1 < (int)uVar4) {
                 uVar6 = uVar6 | 1 << (uVar4 & 0x1f);
               }
@@ -1460,31 +1465,31 @@ int __cdecl PeerMesh_GetConnectivityBitsForParty(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_IsHostConnectivitySet(PartyData *param_1,int param_2)
+bool __cdecl PeerMesh_IsHostConnectivitySet(PartyData *party,int connectivityBits)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_142688da3;
     }
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (!bVar1) {
-      iVar2 = Party_HostNum(param_1);
-      uVar3 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar2);
+      iVar2 = Party_HostNum(party);
+      uVar3 = PeerMesh_GetConnectivityBitsForClient(party,iVar2);
       goto LAB_142688da5;
     }
   }
 LAB_142688da3:
   uVar3 = 0;
 LAB_142688da5:
-  return (uVar3 & param_2) == uVar3;
+  return (uVar3 & connectivityBits) == uVar3;
 }
 
 
@@ -1494,34 +1499,34 @@ LAB_142688da5:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_CanClientConnect(PartyData *param_1,int param_2)
+bool __cdecl PeerMesh_CanClientConnect(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (199 < (uint)param_2) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x2db,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                        "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (0x18 < iVar2) {
     return false;
   }
-  bVar1 = Party_IsHostDedicated(param_1);
-  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+  bVar1 = Party_IsHostDedicated(party);
+  if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
     return false;
   }
-  iVar2 = Party_AreWeHost(param_1);
-  if ((iVar2 == 0) && (bVar1 = Party_IsHost(param_1,param_2), !bVar1)) {
-    if (0x1f < param_2) {
+  iVar2 = Party_AreWeHost(party);
+  if ((iVar2 == 0) && (bVar1 = Party_IsHost(party,clientNum), !bVar1)) {
+    if (0x1f < clientNum) {
       return false;
     }
-    uVar3 = PeerMesh_GetLocalConnectivity(param_1);
-    return (uVar3 >> (param_2 & 0x1fU) & 1) != 0;
+    uVar3 = PeerMesh_GetLocalConnectivity(party);
+    return (uVar3 >> (clientNum & 0x1fU) & 1) != 0;
   }
   return true;
 }
@@ -1533,24 +1538,24 @@ bool __cdecl PeerMesh_CanClientConnect(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_CanClientsConnect(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_CanClientsConnect(PartyData *party,int client1Num,int client2Num)
 
 {
   bool bVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == param_3) {
+  if (client1Num == client2Num) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"( client1Num ) != ( client2Num )","%s != %s\n\t%i, %i");
   }
-  bVar1 = PeerMesh_CanClient1ConnectToClient2(param_1,param_2,param_3);
+  bVar1 = PeerMesh_CanClient1ConnectToClient2(party,client1Num,client2Num);
   if (bVar1) {
-    bVar1 = PeerMesh_CanClient1ConnectToClient2(param_1,param_3,param_2);
+    bVar1 = PeerMesh_CanClient1ConnectToClient2(party,client2Num,client1Num);
     if (bVar1) {
       return true;
     }
@@ -1584,25 +1589,25 @@ bool __cdecl PeerMesh_CanClientsConnect(PartyData *param_1,int param_2,int param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_Draw(LocalClientNum_t param_1)
+void __cdecl PeerMesh_Draw(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   connstate_t cVar4;
-  PartyData *pPVar5;
-  int iVar6;
-  int iVar7;
-  ScreenPlacement *pSVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  char *pcVar13;
+  PartyData *party;
+  int memberIndex;
+  int iVar5;
+  ScreenPlacement *scrPlace;
+  float fVar6;
+  float fVar7;
+  float x;
+  float y;
+  char *fmt;
   
   pdVar1 = DVARBOOL_estrangedClientList;
-  iVar7 = 0;
+  iVar5 = 0;
   if (DVARBOOL_estrangedClientList == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1610,12 +1615,12 @@ void __cdecl PeerMesh_Draw(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_estrangedClientList);
   if ((pdVar1->current).enabled != false) {
-    pPVar5 = Live_GetCurrentParty();
-    iVar3 = Party_GetNumGameSlots(pPVar5);
+    party = Live_GetCurrentParty();
+    iVar3 = Party_GetNumGameSlots(party);
     if ((iVar3 < 0x19) &&
-       ((bVar2 = Party_IsHostDedicated(pPVar5), !bVar2 ||
-        (bVar2 = Party_IsPrivateDSMatch(pPVar5), bVar2)))) {
-      iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+       ((bVar2 = Party_IsHostDedicated(party), !bVar2 ||
+        (bVar2 = Party_IsPrivateDSMatch(party), bVar2)))) {
+      iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar2 = Live_IsSignedIn(iVar3);
       pdVar1 = DVARBOOL_onlinegame;
       if (bVar2) {
@@ -1627,29 +1632,28 @@ void __cdecl PeerMesh_Draw(LocalClientNum_t param_1)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
         if (((pdVar1->current).enabled != false) ||
-           ((cVar4 = CL_GetLocalClientGameConnectionState(param_1), cVar4 == CA_ACTIVE &&
+           ((cVar4 = CL_GetLocalClientGameConnectionState(localClientNum), cVar4 == CA_ACTIVE &&
             (bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_systemlink,"systemlink"), bVar2)))) {
           if (activeScreenPlacementMode == SCRMODE_FULL) {
-            pSVar8 = &scrPlaceFull;
+            scrPlace = &scrPlaceFull;
           }
           else {
             if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
               if (activeScreenPlacementMode == SCRMODE_INVALID) {
-                iVar7 = 0x7f;
-                pcVar13 = 
-                "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+                iVar5 = 0x7f;
+                fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
               }
               else {
-                iVar7 = 0x82;
-                pcVar13 = "Unsupported activeScreenPlacementMode";
+                iVar5 = 0x82;
+                fmt = "Unsupported activeScreenPlacementMode";
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                                 iVar7,ASSERT_TYPE_ASSERT,"",pcVar13);
+                                 iVar5,ASSERT_TYPE_ASSERT,"",fmt);
             }
-            pSVar8 = scrPlaceViewDisplay + (int)param_1;
+            scrPlace = scrPlaceViewDisplay + (int)localClientNum;
           }
-          iVar3 = Live_GetOurClientNum(iVar3,pPVar5);
+          iVar3 = Live_GetOurClientNum(iVar3,party);
           pdVar1 = DVARVEC2_estrangedClientPos;
           if (DVARVEC2_estrangedClientPos == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1658,37 +1662,37 @@ void __cdecl PeerMesh_Draw(LocalClientNum_t param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARVEC2_estrangedClientPos);
-          fVar11 = (pdVar1->current).value;
-          fVar12 = *(float *)((longlong)&pdVar1->current + 4);
+          x = (pdVar1->current).value;
+          y = *(float *)((longlong)&pdVar1->current + 4);
           if (iVar3 < 0) {
             if ((g_partyData.inParty != 0) || (bVar2 = Lobby_IsInLobby(), bVar2)) {
-              fVar9 = Dvar_GetFloat_Internal_DebugName
+              fVar6 = Dvar_GetFloat_Internal_DebugName
                                 (DVARFLT_estrangedClientSize,"estrangedClientSize");
-              fVar10 = Dvar_GetFloat_Internal_DebugName
-                                 (DVARFLT_estrangedClientSize,"estrangedClientSize");
-              CL_DrawText(pSVar8,"We don\'t know our client num",0x7fffffff,cls.smallDevFont,fVar11,
-                          fVar12,1,1,fVar10,fVar9,&colorRedFaded,0);
+              fVar7 = Dvar_GetFloat_Internal_DebugName
+                                (DVARFLT_estrangedClientSize,"estrangedClientSize");
+              CL_DrawText(scrPlace,"We don\'t know our client num",0x7fffffff,cls.smallDevFont,x,y,1
+                          ,1,fVar7,fVar6,&colorRedFaded,0);
             }
           }
           else {
-            iVar6 = 0;
+            memberIndex = 0;
             do {
-              bVar2 = Party_IsMemberRegistered(pPVar5,iVar6);
-              if (((bVar2) && (iVar3 != iVar6)) &&
-                 (bVar2 = PeerMesh_CanClientConnect(pPVar5,iVar6), !bVar2)) {
-                if (iVar7 == 0) {
-                  fVar9 = Dvar_GetFloat_Internal_DebugName
+              bVar2 = Party_IsMemberRegistered(party,memberIndex);
+              if (((bVar2) && (iVar3 != memberIndex)) &&
+                 (bVar2 = PeerMesh_CanClientConnect(party,memberIndex), !bVar2)) {
+                if (iVar5 == 0) {
+                  fVar6 = Dvar_GetFloat_Internal_DebugName
                                     (DVARFLT_estrangedClientSize,"estrangedClientSize");
-                  fVar10 = Dvar_GetFloat_Internal_DebugName
-                                     (DVARFLT_estrangedClientSize,"estrangedClientSize");
-                  CL_DrawText(pSVar8,"Can\'t get packets to:",0x7fffffff,cls.smallDevFont,fVar11,
-                              fVar12,1,1,fVar10,fVar9,&colorRedFaded,0);
+                  fVar7 = Dvar_GetFloat_Internal_DebugName
+                                    (DVARFLT_estrangedClientSize,"estrangedClientSize");
+                  CL_DrawText(scrPlace,"Can\'t get packets to:",0x7fffffff,cls.smallDevFont,x,y,1,1,
+                              fVar7,fVar6,&colorRedFaded,0);
                 }
-                PeerMesh_DrawEstrangedClient(pSVar8,param_1,iVar6,iVar7);
-                iVar7 = iVar7 + 1;
+                PeerMesh_DrawEstrangedClient(scrPlace,localClientNum,memberIndex,iVar5);
+                iVar5 = iVar5 + 1;
               }
-              iVar6 = iVar6 + 1;
-            } while (iVar6 < 0x20);
+              memberIndex = memberIndex + 1;
+            } while (memberIndex < 0x20);
           }
         }
       }
@@ -1704,38 +1708,38 @@ void __cdecl PeerMesh_Draw(LocalClientNum_t param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_ClientConnected(PartyData *param_1,int param_2)
+void __cdecl PeerMesh_ClientConnected(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   uint uVar4;
-  LocalClientNum_t LVar5;
+  LocalClientNum_t localClientNum;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if ((iVar2 < 0x19) &&
-     (((bVar1 = Party_IsHostDedicated(param_1), !bVar1 ||
-       (bVar1 = Party_IsPrivateDSMatch(param_1), bVar1)) &&
-      (iVar2 = Party_AreWeHost(param_1), iVar2 == 0)))) {
-    LVar5 = LOCAL_CLIENT_0;
+     (((bVar1 = Party_IsHostDedicated(party), !bVar1 ||
+       (bVar1 = Party_IsPrivateDSMatch(party), bVar1)) &&
+      (iVar2 = Party_AreWeHost(party), iVar2 == 0)))) {
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      PeerMesh_SetConnectivityTestTime(param_1,param_2,LVar5,0);
-      LVar5 = LVar5 + LOCAL_CLIENT_1;
-    } while ((int)LVar5 < 2);
-    bVar1 = Party_IsMemberHost(param_1,param_2);
+      PeerMesh_SetConnectivityTestTime(party,clientNum,localClientNum,0);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
+    bVar1 = Party_IsMemberHost(party,clientNum);
     if (bVar1) {
-      iVar2 = Party_GetNumGameSlots(param_1);
+      iVar2 = Party_GetNumGameSlots(party);
       uVar3 = 0;
       if (((iVar2 < 0x19) &&
-          ((bVar1 = Party_IsHostDedicated(param_1), uVar3 = 0, !bVar1 ||
-           (bVar1 = Party_IsPrivateDSMatch(param_1), bVar1)))) &&
-         (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
-        iVar2 = Party_HostNum(param_1);
-        uVar3 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar2);
+          ((bVar1 = Party_IsHostDedicated(party), uVar3 = 0, !bVar1 ||
+           (bVar1 = Party_IsPrivateDSMatch(party), bVar1)))) &&
+         (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
+        iVar2 = Party_HostNum(party);
+        uVar3 = PeerMesh_GetConnectivityBitsForClient(party,iVar2);
       }
-      uVar4 = PeerMesh_GetLocalConnectivity(param_1);
-      PeerMesh_SetLocalConnectivity(param_1,uVar4 | uVar3);
+      uVar4 = PeerMesh_GetLocalConnectivity(party);
+      PeerMesh_SetLocalConnectivity(party,uVar4 | uVar3);
     }
   }
   return;
@@ -1748,30 +1752,30 @@ void __cdecl PeerMesh_ClientConnected(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_ClientDisconnected(PartyData *param_1,int param_2)
+void __cdecl PeerMesh_ClientDisconnected(PartyData *party,int remoteClient)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (199 < (uint)param_2) {
+  if (199 < (uint)remoteClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"(unsigned)( remoteClient ) < (unsigned)( 200 )",
                        "remoteClient doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
-    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) {
+    bVar1 = Party_IsHostDedicated(party);
+    if ((bVar1) && (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) {
       return;
     }
-    iVar2 = Party_AreWeHost(param_1);
-    if (((iVar2 == 0) && (bVar1 = Party_IsMemberHost(param_1,param_2), !bVar1)) && (param_2 < 0x20))
-    {
-      uVar3 = PeerMesh_GetLocalConnectivity(param_1);
-      PeerMesh_SetLocalConnectivity(param_1,uVar3 & ~(1 << (param_2 & 0x1fU)));
+    iVar2 = Party_AreWeHost(party);
+    if (((iVar2 == 0) && (bVar1 = Party_IsMemberHost(party,remoteClient), !bVar1)) &&
+       (remoteClient < 0x20)) {
+      uVar3 = PeerMesh_GetLocalConnectivity(party);
+      PeerMesh_SetLocalConnectivity(party,uVar3 & ~(1 << (remoteClient & 0x1fU)));
     }
   }
   return;
@@ -1784,7 +1788,7 @@ void __cdecl PeerMesh_ClientDisconnected(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_HostMigrated(PartyData *param_1,int param_2)
+void __cdecl PeerMesh_HostMigrated(PartyData *party,int newHost)
 
 {
   bool bVar1;
@@ -1792,16 +1796,16 @@ void __cdecl PeerMesh_HostMigrated(PartyData *param_1,int param_2)
   uint uVar3;
   uint uVar4;
   
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_142688936;
     }
-    uVar3 = PeerMesh_GetLocalConnectivity(param_1);
-    uVar4 = PeerMesh_GetConnectivityBitsForClient(param_1,param_2);
-    PeerMesh_SetLocalConnectivity(param_1,uVar4 | uVar3);
+    uVar3 = PeerMesh_GetLocalConnectivity(party);
+    uVar4 = PeerMesh_GetConnectivityBitsForClient(party,newHost);
+    PeerMesh_SetLocalConnectivity(party,uVar4 | uVar3);
     return;
   }
 LAB_142688936:
@@ -1816,25 +1820,26 @@ LAB_142688936:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-netsrc_t __cdecl PeerMesh_GetLocalClientSock(LocalClientNum_t param_1,connstate_t param_2)
+netsrc_t __cdecl
+PeerMesh_GetLocalClientSock(LocalClientNum_t localClientNum,connstate_t minConnState)
 
 {
   connstate_t cVar1;
   ClConnectionDataMP *pCVar2;
   
-  cVar1 = CL_GetLocalClientGameConnectionState(param_1);
-  if ((int)cVar1 < (int)param_2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if ((int)cVar1 < (int)minConnState) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x395,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( NS_MAXCLIENTS )",
                          "localClientNum doesn\'t index NS_MAXCLIENTS\n\t%i not in [0, %i)");
     }
-    return (netsrc_t)param_1;
+    return (netsrc_t)localClientNum;
   }
-  pCVar2 = ClConnectionMP::GetClientConnectionData(param_1);
-  if (*(LocalClientNum_t *)&(pCVar2->netchan).sock != param_1) {
+  pCVar2 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  if (*(LocalClientNum_t *)&(pCVar2->netchan).sock != localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x391,
                        ASSERT_TYPE_ASSERT,
@@ -1851,22 +1856,22 @@ netsrc_t __cdecl PeerMesh_GetLocalClientSock(LocalClientNum_t param_1,connstate_
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_IsConnectionEstablished(PartyData *param_1,int param_2)
+bool __cdecl PeerMesh_IsConnectionEstablished(PartyData *party,int clientNum)
 
 {
   bool bVar1;
   NetConnection *this;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,clientNum);
   if (!bVar1) {
     return false;
   }
-  this = Party_GetMemberConnection(param_1,param_2);
+  this = Party_GetMemberConnection(party,clientNum);
   bVar1 = NetConnection::IsConnected(this);
   return bVar1;
 }
@@ -1878,20 +1883,20 @@ bool __cdecl PeerMesh_IsConnectionEstablished(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_CanClient1ConnectToClient2(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_CanClient1ConnectToClient2(PartyData *party,int client1Num,int client2Num)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = Party_IsHost(param_1,param_2);
+  bVar1 = Party_IsHost(party,client1Num);
   if (!bVar1) {
-    bVar1 = Party_IsHost(param_1,param_3);
+    bVar1 = Party_IsHost(party,client2Num);
     if (!bVar1) {
-      bVar1 = Party_IsMemberRegistered(param_1,param_3);
-      if ((bVar1) && (param_2 < 0x20)) {
-        uVar2 = PeerMesh_GetClientConnectivity(param_1,param_3);
-        return (uVar2 >> (param_2 & 0x1fU) & 1) != 0;
+      bVar1 = Party_IsMemberRegistered(party,client2Num);
+      if ((bVar1) && (client1Num < 0x20)) {
+        uVar2 = PeerMesh_GetClientConnectivity(party,client2Num);
+        return (uVar2 >> (client1Num & 0x1fU) & 1) != 0;
       }
       return false;
     }
@@ -1906,24 +1911,24 @@ bool __cdecl PeerMesh_CanClient1ConnectToClient2(PartyData *param_1,int param_2,
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PeerMesh_CanClientConnectToClients(PartyData *param_1,int param_2,int param_3)
+bool __cdecl PeerMesh_CanClientConnectToClients(PartyData *party,int sender,int otherClients)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint memberIndex;
   
-  if (param_2 < 0x20) {
-    uVar3 = 0;
+  if (sender < 0x20) {
+    memberIndex = 0;
     do {
-      if (((uint)param_3 >> (uVar3 & 0x1f) & 1) != 0) {
-        bVar1 = Party_IsMemberRegistered(param_1,uVar3);
+      if (((uint)otherClients >> (memberIndex & 0x1f) & 1) != 0) {
+        bVar1 = Party_IsMemberRegistered(party,memberIndex);
         if (!bVar1) goto LAB_142686980;
-        uVar2 = PeerMesh_GetClientConnectivity(param_1,uVar3);
-        if ((uVar2 >> (param_2 & 0x1fU) & 1) == 0) goto LAB_142686980;
+        uVar2 = PeerMesh_GetClientConnectivity(party,memberIndex);
+        if ((uVar2 >> (sender & 0x1fU) & 1) == 0) goto LAB_142686980;
       }
-      uVar3 = uVar3 + 1;
-    } while ((int)uVar3 < 0x20);
+      memberIndex = memberIndex + 1;
+    } while ((int)memberIndex < 0x20);
     bVar1 = true;
   }
   else {
@@ -1945,25 +1950,25 @@ LAB_142686980:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PeerMesh_TestConnectivity(PartyData *param_1,LocalClientNum_t param_2)
+void __cdecl PeerMesh_TestConnectivity(PartyData *party,LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  netsrc_t nVar4;
+  netsrc_t localId;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  uint uVar8;
+  uint uVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  PartyData *pPVar11;
+  PartyData *pPVar10;
   NetConnection *this;
-  bdSecurityID *pbVar12;
+  bdSecurityID *other;
   XUID this_00;
-  int iVar13;
-  uint uVar14;
+  int memberIndex;
+  uint uVar11;
   undefined1 auStackY_a88 [32];
   undefined1 local_a40 [8];
   msg_t local_a38;
@@ -1972,15 +1977,15 @@ void __cdecl PeerMesh_TestConnectivity(PartyData *param_1,LocalClientNum_t param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a88;
-  bVar3 = Session_IsValid(param_1->session);
+  bVar3 = Session_IsValid(party->session);
   if (bVar3) {
-    bVar3 = Party_IsHostRegistered(param_1);
+    bVar3 = Party_IsHostRegistered(party);
     pdVar2 = DVARBOOL_voice_debug;
     if (bVar3) {
-      iVar5 = CL_Mgr_GetControllerFromClient(param_2);
-      iVar5 = Live_GetOurClientNum(iVar5,param_1);
+      iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+      iVar4 = Live_GetOurClientNum(iVar4,party);
       pdVar2 = DVARBOOL_voice_debug;
-      if (iVar5 < 0) {
+      if (iVar4 < 0) {
         if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1994,79 +1999,79 @@ void __cdecl PeerMesh_TestConnectivity(PartyData *param_1,LocalClientNum_t param
         }
       }
       else {
-        bVar3 = Party_IsMemberRegistered(param_1,iVar5);
+        bVar3 = Party_IsMemberRegistered(party,iVar4);
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",
                              0x3f0,ASSERT_TYPE_ASSERT,
                              "(Party_IsMemberRegistered( party, ourClientNum ))","%s");
         }
-        bVar3 = Party_IsHost(param_1,iVar5);
+        bVar3 = Party_IsHost(party,iVar4);
         if (bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",
                              0x3f1,ASSERT_TYPE_ASSERT,"( ( !Party_IsHost( party, ourClientNum ) ) )"
                              ,"( ourClientNum ) = %i");
         }
-        iVar6 = Sys_Milliseconds();
-        iVar13 = 0;
-        uVar14 = 1;
-        bVar1 = (byte)iVar5 & 0x1f;
+        iVar5 = Sys_Milliseconds();
+        memberIndex = 0;
+        uVar11 = 1;
+        bVar1 = (byte)iVar4 & 0x1f;
         do {
-          if (iVar13 != iVar5) {
-            bVar3 = Party_IsMemberRegistered(param_1,iVar13);
+          if (memberIndex != iVar4) {
+            bVar3 = Party_IsMemberRegistered(party,memberIndex);
             if (bVar3) {
-              iVar7 = PeerMesh_GetConnectivityTestTime(param_1,iVar13,param_2);
-              if (iVar7 <= iVar6) {
-                bVar3 = Party_MemberHasLoopbackAddr(param_1,iVar13);
+              iVar6 = PeerMesh_GetConnectivityTestTime(party,memberIndex,localClientNum);
+              if (iVar6 <= iVar5) {
+                bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex);
                 if (!bVar3) {
-                  bVar3 = Party_IsMemberHost(param_1,iVar13);
+                  bVar3 = Party_IsMemberHost(party,memberIndex);
                   if (bVar3) {
-                    uVar8 = PeerMesh_GetClientConnectivity(param_1,iVar13);
-                    if (((1 << bVar1 | 1U >> 0x20 - bVar1) & uVar8) == 0) {
+                    uVar7 = PeerMesh_GetClientConnectivity(party,memberIndex);
+                    if (((1 << bVar1 | 1U >> 0x20 - bVar1) & uVar7) == 0) {
                       Com_PrintWarning(0x19,
                                        "SendVoiceTestPackets - The host doesn\'t think he can receive packets from us (%i <- %i)!\n"
                                       );
                     }
-                    uVar8 = PeerMesh_GetClientConnectivity(param_1,iVar5);
-                    if ((uVar14 & uVar8) == 0) {
+                    uVar7 = PeerMesh_GetClientConnectivity(party,iVar4);
+                    if ((uVar11 & uVar7) == 0) {
                       Com_PrintWarning(0x19,
                                        "SendVoiceTestPackets - We don\'t think we can receive packets from the host (%i <- %i)!\n"
                                       );
                     }
                   }
                   else {
-                    bVar3 = PeerMesh_IsConnectionEstablished(param_1,iVar13);
+                    bVar3 = PeerMesh_IsConnectionEstablished(party,memberIndex);
                     if (bVar3) {
-                      pPVar11 = Lobby_GetPartyData();
-                      if ((pPVar11->migrateData).migrateActive != false) {
+                      pPVar10 = Lobby_GetPartyData();
+                      if ((pPVar10->migrateData).migrateActive != false) {
                         bVar3 = Lobby_IsInLobby();
                         if (bVar3) goto LAB_14268a7f6;
                       }
                       if ((g_partyData.migrateData.migrateActive == false) ||
                          (g_partyData.inParty == 0)) {
-                        this = Party_GetMemberConnection(param_1,iVar13);
+                        this = Party_GetMemberConnection(party,memberIndex);
                         MSG_Init(&local_a38,local_9f8,0x9aa);
                         NetConnection::GetString(this);
                         Com_Printf(0x19,"Sending voice connectivity test packet to %s\n");
                         MSG_WriteString(&local_a38,"vt");
-                        pbVar12 = XSESSION_INFO::GetSecurityId(&(param_1->session->dyn).sessionInfo)
-                        ;
-                        bdSecurityID::bdSecurityID(&local_a00,pbVar12);
+                        other = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
+                        bdSecurityID::bdSecurityID(&local_a00,other);
                         MSG_WriteData(&local_a38,&local_a00,8);
-                        MSG_WriteByte(&local_a38,(longlong)iVar5);
-                        CL_Mgr_GetControllerFromClient(param_2);
+                        MSG_WriteByte(&local_a38,(longlong)iVar4);
+                        CL_Mgr_GetControllerFromClient(localClientNum);
                         this_00 = Live_GetXuid((int)local_a40);
                         XUID::Serialize((XUID *)this_00.m_id,&local_a38);
-                        nVar4 = PeerMesh_GetLocalClientSock(param_2,CA_CONNECTED);
-                        NetConnection::SendP2P(this,nVar4,local_a38.data,local_a38.cursize);
-                        iVar9 = Sys_Milliseconds();
-                        iVar10 = PeerMesh_GetConnectivityTestTime(param_1,iVar13,param_2);
-                        iVar7 = 10000;
-                        if (iVar10 == 0) {
-                          iVar7 = 600;
+                        localId = PeerMesh_GetLocalClientSock(localClientNum,CA_CONNECTED);
+                        NetConnection::SendP2P(this,localId,local_a38.data,local_a38.cursize);
+                        iVar8 = Sys_Milliseconds();
+                        iVar9 = PeerMesh_GetConnectivityTestTime(party,memberIndex,localClientNum);
+                        iVar6 = 10000;
+                        if (iVar9 == 0) {
+                          iVar6 = 600;
                         }
-                        PeerMesh_SetConnectivityTestTime(param_1,iVar13,param_2,iVar7 + iVar9);
+                        PeerMesh_SetConnectivityTestTime
+                                  (party,memberIndex,localClientNum,iVar6 + iVar8);
                         bdSecurityID::~bdSecurityID(&local_a00);
                       }
                     }
@@ -2076,9 +2081,9 @@ void __cdecl PeerMesh_TestConnectivity(PartyData *param_1,LocalClientNum_t param
             }
           }
 LAB_14268a7f6:
-          iVar13 = iVar13 + 1;
-          uVar14 = uVar14 << 1 | (uint)((int)uVar14 < 0);
-        } while (iVar13 < 0x20);
+          memberIndex = memberIndex + 1;
+          uVar11 = uVar11 << 1 | (uint)((int)uVar11 < 0);
+        } while (memberIndex < 0x20);
       }
     }
     else {
@@ -2109,46 +2114,46 @@ LAB_14268a7f6:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-PeerMesh_SendPacket(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,int param_4,
-                   msg_t *param_5,bool param_6)
+PeerMesh_SendPacket(PartyData *party,LocalClientNum_t localClientNum,netsrc_t sock,int clientNum,
+                   msg_t *msg,bool voiceData)
 
 {
   NetConnection *this;
   bool bVar1;
   connstate_t cVar2;
-  char *pcVar3;
-  ClConnectionDataMP *pCVar4;
+  char *string;
+  ClConnectionDataMP *pCVar3;
   undefined1 auStackY_a58 [32];
   msg_t local_a28;
   uchar local_9e8 [2480];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a58;
-  bVar1 = PeerMesh_SendOOB(param_1,param_2,param_3,param_4,param_5,param_6);
+  bVar1 = PeerMesh_SendOOB(party,localClientNum,sock,clientNum,msg,voiceData);
   if (bVar1) {
     bVar1 = true;
   }
   else {
-    bVar1 = Party_IsHost(param_1,param_4);
+    bVar1 = Party_IsHost(party,clientNum);
     if (!bVar1) {
-      if (param_1->inParty == 0) {
+      if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x45b
                            ,ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
       }
-      this = (param_1->currentHost).connections + (int)param_2;
+      this = (party->currentHost).connections + (int)localClientNum;
       bVar1 = NetConnection::IsConnected(this);
       if (bVar1) {
-        pcVar3 = va("%icanthear %i");
-        NetConnection::SendUnreliable(this,pcVar3);
+        string = va("%icanthear %i");
+        NetConnection::SendUnreliable(this,string);
       }
-      cVar2 = CL_GetLocalClientGameConnectionState(param_2);
+      cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
       if (2 < (int)cVar2) {
-        pCVar4 = ClConnectionMP::GetClientConnectionData(param_2);
+        pCVar3 = ClConnectionMP::GetClientConnectionData(localClientNum);
         MSG_Init(&local_a28,local_9e8,0x9aa);
         MSG_WriteString(&local_a28,"icanthear");
-        MSG_WriteByte(&local_a28,(longlong)param_4);
-        NetConnection::SendUnreliable(&pCVar4->serverConnection,local_a28.data,local_a28.cursize);
+        MSG_WriteByte(&local_a28,(longlong)clientNum);
+        NetConnection::SendUnreliable(&pCVar3->serverConnection,local_a28.data,local_a28.cursize);
       }
     }
     bVar1 = false;
@@ -2167,8 +2172,8 @@ PeerMesh_SendPacket(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-PeerMesh_SendOOB(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,int param_4,
-                msg_t *param_5,bool param_6)
+PeerMesh_SendOOB(PartyData *party,LocalClientNum_t localClientNum,netsrc_t sock,int clientNum,
+                msg_t *msg,bool voiceData)
 
 {
   dvar_t *pdVar1;
@@ -2177,13 +2182,13 @@ PeerMesh_SendOOB(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,in
   int iVar4;
   NetConnection *this;
   
-  if (199 < (uint)param_4) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x475,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                        "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_2) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_voice_mp.h",0x53,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2199,23 +2204,23 @@ PeerMesh_SendOOB(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,in
     Dvar_CheckFrontendServerThread(pdVar1);
     iVar4 = (pdVar1->current).integer;
     iVar3 = Sys_Milliseconds();
-    if (1000 < iVar3 - cl_voiceCommunication[(int)param_2].packetsPerSecStart) {
-      cl_voiceCommunication[(int)param_2].packetsPerSec = 0;
+    if (1000 < iVar3 - cl_voiceCommunication[(int)localClientNum].packetsPerSecStart) {
+      cl_voiceCommunication[(int)localClientNum].packetsPerSec = 0;
       iVar3 = Sys_Milliseconds();
-      cl_voiceCommunication[(int)param_2].packetsPerSecStart = iVar3;
+      cl_voiceCommunication[(int)localClientNum].packetsPerSecStart = iVar3;
     }
-    cl_voiceCommunication[(int)param_2].packetsPerSec =
-         cl_voiceCommunication[(int)param_2].packetsPerSec + 1;
-    if ((iVar4 < cl_voiceCommunication[(int)param_2].packetsPerSec) && (param_6)) {
+    cl_voiceCommunication[(int)localClientNum].packetsPerSec =
+         cl_voiceCommunication[(int)localClientNum].packetsPerSec + 1;
+    if ((iVar4 < cl_voiceCommunication[(int)localClientNum].packetsPerSec) && (voiceData)) {
       Com_PrintWarning(0x19,
                        "Dropping voice packet to client %i because we\'re trying to send too many this frame\n"
                       );
       bVar2 = true;
     }
     else {
-      bVar2 = Party_IsMemberRegistered(param_1,param_4);
+      bVar2 = Party_IsMemberRegistered(party,clientNum);
       if (bVar2) {
-        this = Party_GetMemberConnection(param_1,param_4);
+        this = Party_GetMemberConnection(party,clientNum);
         pdVar1 = DVARBOOL_voice_debug;
         if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2228,9 +2233,9 @@ PeerMesh_SendOOB(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,in
           NetConnection::GetString(this);
           Com_Printf(0x19,"Sending voice packet to %s (client %i)\n");
         }
-        iVar4 = NetConnection::SendP2P(this,param_3,param_5->data,param_5->cursize,(uint)param_6);
+        iVar4 = NetConnection::SendP2P(this,sock,msg->data,msg->cursize,(uint)voiceData);
         if (iVar4 < 0) {
-          PeerMesh_ClientDisconnected(param_1,param_4);
+          PeerMesh_ClientDisconnected(party,clientNum);
         }
         bVar2 = 0 < iVar4;
       }
@@ -2257,16 +2262,16 @@ PeerMesh_SendOOB(PartyData *param_1,LocalClientNum_t param_2,netsrc_t param_3,in
 
 void __cdecl
 PeerMesh_HandleConnectionTestPacket
-          (PartyData *param_1,LocalClientNum_t param_2,msg_t *param_3,netadr_t *param_4)
+          (PartyData *party,LocalClientNum_t localClientNum,msg_t *msg,netadr_t *from)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  uint uVar4;
+  uint memberIndex;
+  int iVar2;
+  uint uVar3;
   bdSecurityID *this;
   XUID this_00;
-  char *pcVar5;
+  char *pcVar4;
   undefined1 auStack_98 [32];
   uint local_78;
   char *local_70;
@@ -2281,47 +2286,47 @@ PeerMesh_HandleConnectionTestPacket
   local_38._4_4_ = 0xffffffff;
   local_20 = __security_cookie ^ (ulonglong)auStack_98;
   bdSecurityID::bdSecurityID((bdSecurityID *)(local_30 + 8));
-  MSG_ReadData(param_3,8,local_30 + 8,8);
-  uVar2 = MSG_ReadByte(param_3);
+  MSG_ReadData(msg,8,local_30 + 8,8);
+  memberIndex = MSG_ReadByte(msg);
   XUID::FromMsg((msg_t *)local_68);
-  if (param_3->overflowed != 0) {
-    local_68._16_8_ = *(undefined8 *)param_4;
-    local_68._24_8_ = *(undefined8 *)&param_4->port;
-    local_48 = param_4->addrHandleIndex;
+  if (msg->overflowed != 0) {
+    local_68._16_8_ = *(undefined8 *)from;
+    local_68._24_8_ = *(undefined8 *)&from->port;
+    local_48 = from->addrHandleIndex;
     NET_AdrToString((netadr_t *)(local_68 + 0x10));
     Com_Printf(0x19,"Invalid voice test packet - overflowed (%s)\n");
     goto LAB_14268882c;
   }
-  iVar3 = Party_GetNumGameSlots(param_1);
-  if (iVar3 < 0x19) {
-    bVar1 = Party_IsHostDedicated(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
+  if (iVar2 < 0x19) {
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      bVar1 = Party_IsPrivateDSMatch(param_1);
+      bVar1 = Party_IsPrivateDSMatch(party);
       if (!bVar1) goto LAB_14268881a;
     }
-    if (0x1f < uVar2) {
+    if (0x1f < memberIndex) {
       Com_Printf(0x19,"Invalid voice test packet - talker index was %i\n");
       goto LAB_14268882c;
     }
-    this = XSESSION_INFO::GetSecurityId(&(param_1->session->dyn).sessionInfo);
+    this = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
     bVar1 = bdSecurityID::operator!=(this,(bdSecurityID *)(local_30 + 8));
     if (bVar1) {
       Com_Printf(0x19,
                  "Got a voice connectivity test packet for an unknown session ID from client %i\n");
       goto LAB_14268882c;
     }
-    bVar1 = Party_IsMemberRegistered(param_1,uVar2);
+    bVar1 = Party_IsMemberRegistered(party,memberIndex);
     if (!bVar1) {
       Com_Printf(0x19,"Got a voice connectivity test packet from unregistered client %i\n");
       goto LAB_14268882c;
     }
-    bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar2);
+    bVar1 = Party_MemberHasLoopbackAddr(party,memberIndex);
     if (bVar1) {
       Com_PrintWarning(0x19,
                        "Got a voice connectivity test packet from a local client %i, ignoring.\n");
       goto LAB_14268882c;
     }
-    this_00 = Party_GetXuid((PartyData *)local_30,(int)param_1);
+    this_00 = Party_GetXuid((PartyData *)local_30,(int)party);
     bVar1 = XUID::operator!=((XUID *)this_00.m_id,(XUID *)local_68);
     if (bVar1) {
       XUID::ToDevString((XUID *)local_68);
@@ -2329,34 +2334,34 @@ PeerMesh_HandleConnectionTestPacket
       ;
       goto LAB_14268882c;
     }
-    iVar3 = Party_AreWeHost(param_1);
-    if (iVar3 == 0) {
-      bVar1 = Party_IsHost(param_1,uVar2);
+    iVar2 = Party_AreWeHost(party);
+    if (iVar2 == 0) {
+      bVar1 = Party_IsHost(party,memberIndex);
       if (bVar1) {
         XUID::ToDevString((XUID *)local_68);
         Com_Printf(0x19,"Invalid voice test packet, from the host (%s, %i)\n");
       }
       else {
-        local_68._16_8_ = *(undefined8 *)param_4;
-        local_68._24_8_ = *(undefined8 *)&param_4->port;
-        local_48 = param_4->addrHandleIndex;
-        pcVar5 = NET_AdrToString((netadr_t *)(local_68 + 0x10));
-        Party_GetMemberName(param_1,uVar2);
-        local_78 = uVar2;
-        local_70 = pcVar5;
+        local_68._16_8_ = *(undefined8 *)from;
+        local_68._24_8_ = *(undefined8 *)&from->port;
+        local_48 = from->addrHandleIndex;
+        pcVar4 = NET_AdrToString((netadr_t *)(local_68 + 0x10));
+        Party_GetMemberName(party,memberIndex);
+        local_78 = memberIndex;
+        local_70 = pcVar4;
         Com_Printf(0x19,"[%s] We can hear \'%s\' (%i) at addr %s\n");
-        uVar4 = PeerMesh_GetLocalConnectivity(param_1);
-        PeerMesh_SetLocalConnectivity(param_1,uVar4 | 1 << (uVar2 & 0x1f));
+        uVar3 = PeerMesh_GetLocalConnectivity(party);
+        PeerMesh_SetLocalConnectivity(party,uVar3 | 1 << (memberIndex & 0x1f));
       }
       goto LAB_14268882c;
     }
-    pcVar5 = "Invalid voice test packet, we\'re the host.\n";
+    pcVar4 = "Invalid voice test packet, we\'re the host.\n";
   }
   else {
 LAB_14268881a:
-    pcVar5 = "Invalid voice test packet - Peermesh is disabled.\n";
+    pcVar4 = "Invalid voice test packet - Peermesh is disabled.\n";
   }
-  Com_Printf(0x19,pcVar5);
+  Com_Printf(0x19,pcVar4);
 LAB_14268882c:
   bdSecurityID::~bdSecurityID((bdSecurityID *)(local_30 + 8));
   return;
@@ -2369,55 +2374,56 @@ LAB_14268882c:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_FindRoutesToClients(PartyData *param_1,int param_2,int *param_3,int param_4)
+int __cdecl
+PeerMesh_FindRoutesToClients(PartyData *party,int ourClientNum,int *routeList,int clientBits)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
+  uint memberIndex;
+  int iVar4;
   
-  iVar5 = 0;
+  iVar4 = 0;
   while( true ) {
-    uVar3 = iVar5 + param_2 + 1 & 0x8000001f;
+    uVar3 = iVar4 + ourClientNum + 1 & 0x8000001f;
     if ((int)uVar3 < 0) {
       uVar3 = (uVar3 - 1 | 0xffffffe0) + 1;
     }
-    bVar1 = Party_IsHost(param_1,uVar3);
-    if ((((!bVar1) && (bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1)) &&
-        (bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3), !bVar1)) &&
-       ((((param_4 & param_4 - 1U) != 0 || (param_4 != 1 << ((byte)uVar3 & 0x1f))) &&
-        ((param_3[(int)uVar3] != 0 &&
-         (bVar1 = PeerMesh_CanClientConnectToClients(param_1,uVar3,param_4), bVar1)))))) break;
-    iVar5 = iVar5 + 1;
-    if (0x1f < iVar5) {
-      iVar5 = 0;
+    bVar1 = Party_IsHost(party,uVar3);
+    if ((((!bVar1) && (bVar1 = Party_IsMemberRegistered(party,uVar3), bVar1)) &&
+        (bVar1 = Party_MemberHasLoopbackAddr(party,uVar3), !bVar1)) &&
+       ((((clientBits & clientBits - 1U) != 0 || (clientBits != 1 << ((byte)uVar3 & 0x1f))) &&
+        ((routeList[(int)uVar3] != 0 &&
+         (bVar1 = PeerMesh_CanClientConnectToClients(party,uVar3,clientBits), bVar1)))))) break;
+    iVar4 = iVar4 + 1;
+    if (0x1f < iVar4) {
+      iVar4 = 0;
       do {
-        uVar3 = iVar5 + param_2 + 1 & 0x8000001f;
+        uVar3 = iVar4 + ourClientNum + 1 & 0x8000001f;
         if ((int)uVar3 < 0) {
           uVar3 = (uVar3 - 1 | 0xffffffe0) + 1;
         }
-        bVar1 = Party_IsHost(param_1,uVar3);
-        if (((!bVar1) && (bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1)) &&
-           ((bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3), !bVar1 &&
-            (((((param_4 & param_4 - 1U) != 0 || (param_4 != 1 << ((byte)uVar3 & 0x1f))) &&
-              (param_3[(int)uVar3] == 0)) && ((int)uVar3 < 0x20)))))) {
-          uVar4 = 0;
-          while ((((uint)param_4 >> (uVar4 & 0x1f) & 1) == 0 ||
-                 ((bVar1 = Party_IsMemberRegistered(param_1,uVar4), bVar1 &&
-                  (uVar2 = PeerMesh_GetClientConnectivity(param_1,uVar4),
+        bVar1 = Party_IsHost(party,uVar3);
+        if (((!bVar1) && (bVar1 = Party_IsMemberRegistered(party,uVar3), bVar1)) &&
+           ((bVar1 = Party_MemberHasLoopbackAddr(party,uVar3), !bVar1 &&
+            (((((clientBits & clientBits - 1U) != 0 || (clientBits != 1 << ((byte)uVar3 & 0x1f))) &&
+              (routeList[(int)uVar3] == 0)) && ((int)uVar3 < 0x20)))))) {
+          memberIndex = 0;
+          while ((((uint)clientBits >> (memberIndex & 0x1f) & 1) == 0 ||
+                 ((bVar1 = Party_IsMemberRegistered(party,memberIndex), bVar1 &&
+                  (uVar2 = PeerMesh_GetClientConnectivity(party,memberIndex),
                   (uVar2 >> (uVar3 & 0x1f) & 1) != 0))))) {
-            uVar4 = uVar4 + 1;
-            if (0x1f < (int)uVar4) {
+            memberIndex = memberIndex + 1;
+            if (0x1f < (int)memberIndex) {
               return uVar3;
             }
           }
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 0x20);
-      iVar5 = Party_HostNum(param_1);
-      return iVar5;
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < 0x20);
+      iVar4 = Party_HostNum(party);
+      return iVar4;
     }
   }
   return uVar3;
@@ -2430,83 +2436,84 @@ int __cdecl PeerMesh_FindRoutesToClients(PartyData *param_1,int param_2,int *par
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PeerMesh_FindRoutesToClient(PartyData *param_1,int param_2,int *param_3,int param_4)
+int __cdecl
+PeerMesh_FindRoutesToClient(PartyData *party,int ourClientNum,int *routeList,int clientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int memberIndex;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  uint uVar6;
-  int iVar7;
+  int iVar4;
+  uint uVar5;
+  int iVar6;
   
-  bVar1 = Party_IsMemberRegistered(param_1,param_4);
+  bVar1 = Party_IsMemberRegistered(party,clientNum);
   if (bVar1) {
-    if (((uint)param_3[param_4] >> (param_2 & 0x1fU) & 1) != 0) {
+    if (((uint)routeList[clientNum] >> (ourClientNum & 0x1fU) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_peermesh.cpp",0x581,
                          ASSERT_TYPE_ASSERT,"(( routeList[clientNum] & (1 << ourClientNum) ) == 0)",
                          "%s");
     }
-    bVar1 = Party_IsHostDedicated(param_1);
+    bVar1 = Party_IsHostDedicated(party);
     if (bVar1) {
-      iVar2 = -2;
+      memberIndex = -2;
     }
     else {
-      iVar2 = Party_HostNum(param_1);
+      memberIndex = Party_HostNum(party);
     }
-    uVar3 = PeerMesh_GetClientConnectivity(param_1,param_2);
-    uVar4 = PeerMesh_GetClientConnectivity(param_1,param_4);
-    iVar7 = 0;
-    if ((-1 < iVar2) && (bVar1 = Party_IsHostRegistered(param_1), bVar1)) {
-      iVar5 = Party_GetNumGameSlots(param_1);
-      if ((0x18 < iVar5) ||
-         (((bVar1 = Party_IsHostDedicated(param_1), bVar1 &&
-           (bVar1 = Party_IsPrivateDSMatch(param_1), !bVar1)) ||
-          (bVar1 = Party_IsPrivateDSMatch(param_1), bVar1)))) {
-        uVar6 = 0;
+    uVar2 = PeerMesh_GetClientConnectivity(party,ourClientNum);
+    uVar3 = PeerMesh_GetClientConnectivity(party,clientNum);
+    iVar6 = 0;
+    if ((-1 < memberIndex) && (bVar1 = Party_IsHostRegistered(party), bVar1)) {
+      iVar4 = Party_GetNumGameSlots(party);
+      if ((0x18 < iVar4) ||
+         (((bVar1 = Party_IsHostDedicated(party), bVar1 &&
+           (bVar1 = Party_IsPrivateDSMatch(party), !bVar1)) ||
+          (bVar1 = Party_IsPrivateDSMatch(party), bVar1)))) {
+        uVar5 = 0;
       }
       else {
-        iVar5 = Party_HostNum(param_1);
-        uVar6 = PeerMesh_GetConnectivityBitsForClient(param_1,iVar5);
+        iVar4 = Party_HostNum(party);
+        uVar5 = PeerMesh_GetConnectivityBitsForClient(party,iVar4);
       }
-      if ((uVar4 & uVar3) == uVar6) {
-        return iVar2;
+      if ((uVar3 & uVar2) == uVar5) {
+        return memberIndex;
       }
     }
-    iVar5 = 0;
+    iVar4 = 0;
     do {
-      uVar3 = iVar5 + param_2 + 1 & 0x8000001f;
-      if ((int)uVar3 < 0) {
-        uVar3 = (uVar3 - 1 | 0xffffffe0) + 1;
+      uVar2 = iVar4 + ourClientNum + 1 & 0x8000001f;
+      if ((int)uVar2 < 0) {
+        uVar2 = (uVar2 - 1 | 0xffffffe0) + 1;
       }
-      bVar1 = Party_IsHost(param_1,uVar3);
-      if (((((!bVar1) && (bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1)) &&
-           ((bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3), !bVar1 &&
-            ((uVar3 != param_4 && (param_3[(int)uVar3] != 0)))))) &&
-          ((uint)POPCOUNT(param_3[(int)uVar3]) < 3)) && ((uVar4 >> (uVar3 & 0x1f) & 1) != 0)) {
-        return uVar3;
+      bVar1 = Party_IsHost(party,uVar2);
+      if (((((!bVar1) && (bVar1 = Party_IsMemberRegistered(party,uVar2), bVar1)) &&
+           ((bVar1 = Party_MemberHasLoopbackAddr(party,uVar2), !bVar1 &&
+            ((uVar2 != clientNum && (routeList[(int)uVar2] != 0)))))) &&
+          ((uint)POPCOUNT(routeList[(int)uVar2]) < 3)) && ((uVar3 >> (uVar2 & 0x1f) & 1) != 0)) {
+        return uVar2;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 0x20);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 0x20);
     do {
-      uVar3 = iVar7 + param_2 + 1 & 0x8000001f;
-      if ((int)uVar3 < 0) {
-        uVar3 = (uVar3 - 1 | 0xffffffe0) + 1;
+      uVar2 = iVar6 + ourClientNum + 1 & 0x8000001f;
+      if ((int)uVar2 < 0) {
+        uVar2 = (uVar2 - 1 | 0xffffffe0) + 1;
       }
-      bVar1 = Party_IsHost(param_1,uVar3);
-      if (((((!bVar1) && (bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1)) &&
-           (bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3), !bVar1)) &&
-          ((uVar3 != param_4 && (param_3[(int)uVar3] == 0)))) &&
-         ((bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1 &&
-          ((uVar4 >> (uVar3 & 0x1f) & 1) != 0)))) {
-        return uVar3;
+      bVar1 = Party_IsHost(party,uVar2);
+      if (((((!bVar1) && (bVar1 = Party_IsMemberRegistered(party,uVar2), bVar1)) &&
+           (bVar1 = Party_MemberHasLoopbackAddr(party,uVar2), !bVar1)) &&
+          ((uVar2 != clientNum && (routeList[(int)uVar2] == 0)))) &&
+         ((bVar1 = Party_IsMemberRegistered(party,uVar2), bVar1 &&
+          ((uVar3 >> (uVar2 & 0x1f) & 1) != 0)))) {
+        return uVar2;
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < 0x20);
-    if ((-1 < iVar2) && (bVar1 = Party_IsMemberRegistered(param_1,iVar2), bVar1)) {
-      return iVar2;
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < 0x20);
+    if ((-1 < memberIndex) && (bVar1 = Party_IsMemberRegistered(party,memberIndex), bVar1)) {
+      return memberIndex;
     }
   }
   return -1;
@@ -2537,22 +2544,23 @@ int __cdecl PeerMesh_FindRoutesToClient(PartyData *param_1,int param_2,int *para
 
 void __cdecl
 PeerMesh_DrawEstrangedClient
-          (ScreenPlacement *param_1,LocalClientNum_t param_2,int param_3,int param_4)
+          (ScreenPlacement *scrPlace,LocalClientNum_t localClientNum,int estrangedClientNum,
+          int drawPos)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   int iVar3;
+  float xScale;
+  float yScale;
+  float x;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
   undefined1 auStackY_128 [32];
   char local_c8 [64];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_128;
-  iVar3 = CL_GetClientName(param_2,param_3,local_c8,0x40);
+  iVar3 = CL_GetClientName(localClientNum,estrangedClientNum,local_c8,0x40);
   if (iVar3 == 0) {
     Com_sprintf(local_c8,0x40,"client %i");
   }
@@ -2564,8 +2572,8 @@ PeerMesh_DrawEstrangedClient
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_estrangedClientPos);
   pdVar2 = DVARFLT_estrangedClientSize;
-  fVar6 = (pdVar1->current).value;
-  fVar7 = *(float *)((longlong)&pdVar1->current + 4);
+  x = (pdVar1->current).value;
+  fVar4 = *(float *)((longlong)&pdVar1->current + 4);
   if (DVARFLT_estrangedClientSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2573,7 +2581,7 @@ PeerMesh_DrawEstrangedClient
   }
   Dvar_CheckFrontendServerThread(DVARFLT_estrangedClientSize);
   pdVar1 = DVARFLT_estrangedClientSize;
-  fVar5 = (pdVar2->current).value;
+  yScale = (pdVar2->current).value;
   if (DVARFLT_estrangedClientSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2581,15 +2589,15 @@ PeerMesh_DrawEstrangedClient
   }
   Dvar_CheckFrontendServerThread(DVARFLT_estrangedClientSize);
   pdVar2 = DVARINT_estrangedClientHeight;
-  fVar4 = (pdVar1->current).value;
+  xScale = (pdVar1->current).value;
   if (DVARINT_estrangedClientHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_estrangedClientHeight);
-  CL_DrawText(param_1,local_c8,0x7fffffff,cls.smallDevFont,fVar6,
-              (float)((param_4 + 1) * (pdVar2->current).integer) + fVar7,1,1,fVar4,fVar5,
+  CL_DrawText(scrPlace,local_c8,0x7fffffff,cls.smallDevFont,x,
+              (float)((drawPos + 1) * (pdVar2->current).integer) + fVar4,1,1,xScale,yScale,
               &colorRedFaded,0);
   return;
 }

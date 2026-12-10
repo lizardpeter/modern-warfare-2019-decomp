@@ -26,7 +26,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B45860  UNUSED_VAR<lua_State_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<lua_State_*>(lua_State **param_1)
+void __cdecl UNUSED_VAR<lua_State_*>(lua_State **__formal)
 
 {
   return;
@@ -39,7 +39,7 @@ void __cdecl UNUSED_VAR<lua_State_*>(lua_State **param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Social_SetChatID(OnlineChatId param_1)
+void __cdecl LUI_Social_SetChatID(OnlineChatId chatId)
 
 {
   undefined1 auStack_48 [32];
@@ -58,22 +58,22 @@ void __cdecl LUI_Social_SetChatID(OnlineChatId param_1)
 // 140B486A0  LUI_Social_GetChatID  (lui/lui_cod_social.cpp:93)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-void __cdecl LUI_Social_GetChatID(int param_1,OnlineChatId *param_2)
+void __cdecl LUI_Social_GetChatID(int luaVMTableIndex,OnlineChatId *outChatId)
 
 {
-  char *pcVar1;
+  char *_Buffer;
   ulong64 local_res10;
   
-  lua_getfield(LUI_luaVM,param_1,"id");
-  pcVar1 = lua_tolstring(LUI_luaVM,-1,(ulong64 *)0x0);
-  sscanf(pcVar1,"%llu");
+  lua_getfield(LUI_luaVM,luaVMTableIndex,"id");
+  _Buffer = lua_tolstring(LUI_luaVM,-1,(ulong64 *)0x0);
+  sscanf(_Buffer,"%llu");
   if (local_res10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat_types.h",0x10,
                        ASSERT_TYPE_ASSERT,"(_id != 0)",
                        "%s\n\tShould call OnlineChatId.Clear() instead of SetID()");
   }
-  param_2->m_id = local_res10;
+  outChatId->m_id = local_res10;
   lua_settop(LUI_luaVM,-2);
   return;
 }
@@ -84,7 +84,7 @@ void __cdecl LUI_Social_GetChatID(int param_1,OnlineChatId *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl LUI_Social_FormatTime(tm *param_1)
+char * __cdecl LUI_Social_FormatTime(tm *local_time)
 
 {
   char *pcVar1;
@@ -125,18 +125,18 @@ char * __cdecl LUI_Social_FormatTime(tm *param_1)
 
 void __cdecl
 LUI_Social_SendChannelAddedEvent
-          (int param_1,OnlineChatType param_2,OnlineChatId param_3,bool param_4)
+          (int controllerIndex,OnlineChatType chatType,OnlineChatId chatId,bool initiatedChat)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClient;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = LUI_BeginEvent(LVar2,"lui_social_channel_added",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"lui_social_channel_added",LUI_luaVM);
   if (bVar1) {
-    LUI_SetTableInt("chatType",(longlong)(int)param_2,LUI_luaVM);
-    LUI_Social_SetChatID(param_3);
-    LUI_SetTableBool("initiatedChat",param_4,LUI_luaVM);
+    LUI_SetTableInt("chatType",(longlong)(int)chatType,LUI_luaVM);
+    LUI_Social_SetChatID(chatId);
+    LUI_SetTableBool("initiatedChat",initiatedChat,LUI_luaVM);
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -150,20 +150,20 @@ LUI_Social_SendChannelAddedEvent
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Social_SendChannelRemovedEvent(int param_1,OnlineChatType param_2,OnlineChatId param_3)
+LUI_Social_SendChannelRemovedEvent(int controllerIndex,OnlineChatType chatType,OnlineChatId chatId)
 
 {
   bool bVar1;
   CLIENT_MANAGER_MODE CVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClient;
   
   CVar2 = CL_Mgr_GetMode();
   if (CVar2 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
-    bVar1 = LUI_BeginEvent(LVar3,"lui_social_channel_removed",LUI_luaVM);
+    localClient = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"lui_social_channel_removed",LUI_luaVM);
     if (bVar1) {
-      LUI_SetTableInt("chatType",(longlong)(int)param_2,LUI_luaVM);
-      LUI_Social_SetChatID(param_3);
+      LUI_SetTableInt("chatType",(longlong)(int)chatType,LUI_luaVM);
+      LUI_Social_SetChatID(chatId);
       LUI_EndEvent(LUI_luaVM);
     }
   }
@@ -177,29 +177,30 @@ LUI_Social_SendChannelRemovedEvent(int param_1,OnlineChatType param_2,OnlineChat
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Social_SendMemberAddedEvent(int param_1,OnlineChatId param_2,ulong64 param_3,char *param_4)
+LUI_Social_SendMemberAddedEvent
+          (int controllerIndex,OnlineChatId chatId,ulong64 memberId,char *gamertag)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   OnlineChatManager *this;
-  double dVar4;
+  double value;
   
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"lui_social_member_added",LUI_luaVM);
-  if (bVar2) {
-    LUI_SetTableString("gamertag",param_4,LUI_luaVM);
-    LUI_Social_SetChatID(param_2);
-    dVar4 = (double)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      dVar4 = dVar4 + 1.8446744073709552e+19;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"lui_social_member_added",LUI_luaVM);
+  if (bVar1) {
+    LUI_SetTableString("gamertag",gamertag,LUI_luaVM);
+    LUI_Social_SetChatID(chatId);
+    value = (double)(longlong)memberId;
+    if ((longlong)memberId < 0) {
+      value = value + 1.8446744073709552e+19;
     }
-    LUI_SetTableNumber("memberId",dVar4,LUI_luaVM);
-    plVar1 = LUI_luaVM;
+    LUI_SetTableNumber("memberId",value,LUI_luaVM);
+    luaVM = LUI_luaVM;
     this = OnlineChatManager::GetInstance();
-    bVar2 = OnlineChatManager::IsLocalPlayer(this,param_3);
-    LUI_SetTableBool("localPlayer",bVar2,plVar1);
+    bVar1 = OnlineChatManager::IsLocalPlayer(this,memberId);
+    LUI_SetTableBool("localPlayer",bVar1,luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -211,22 +212,23 @@ LUI_Social_SendMemberAddedEvent(int param_1,OnlineChatId param_2,ulong64 param_3
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Social_SendMemberRemovedEvent(int param_1,OnlineChatId param_2,ulong64 param_3)
+void __cdecl
+LUI_Social_SendMemberRemovedEvent(int controllerIndex,OnlineChatId chatId,ulong64 memberId)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  double dVar3;
+  LocalClientNum_t localClient;
+  double value;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = LUI_BeginEvent(LVar2,"lui_social_member_removed",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"lui_social_member_removed",LUI_luaVM);
   if (bVar1) {
-    LUI_Social_SetChatID(param_2);
-    dVar3 = (double)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      dVar3 = dVar3 + 1.8446744073709552e+19;
+    LUI_Social_SetChatID(chatId);
+    value = (double)(longlong)memberId;
+    if ((longlong)memberId < 0) {
+      value = value + 1.8446744073709552e+19;
     }
-    LUI_SetTableNumber("memberId",dVar3,LUI_luaVM);
+    LUI_SetTableNumber("memberId",value,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -239,18 +241,18 @@ void __cdecl LUI_Social_SendMemberRemovedEvent(int param_1,OnlineChatId param_2,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Social_SendIsTypingEvent(int param_1,OnlineChatId param_2,char *param_3,bool param_4)
+LUI_Social_SendIsTypingEvent(int controllerIndex,OnlineChatId chatId,char *gamertag,bool isTyping)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClient;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = LUI_BeginEvent(LVar2,"lui_social_is_typing",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"lui_social_is_typing",LUI_luaVM);
   if (bVar1) {
-    LUI_Social_SetChatID(param_2);
-    LUI_SetTableBool("isTyping",param_4,LUI_luaVM);
-    LUI_SetTableString("gamertag",param_3,LUI_luaVM);
+    LUI_Social_SetChatID(chatId);
+    LUI_SetTableBool("isTyping",isTyping,LUI_luaVM);
+    LUI_SetTableString("gamertag",gamertag,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -260,7 +262,8 @@ LUI_Social_SendIsTypingEvent(int param_1,OnlineChatId param_2,char *param_3,bool
 // 140B48AA0  LUI_Social_SendGameChangePresence  (lui/lui_cod_social.cpp:201)
 
 void __cdecl
-LUI_Social_SendGameChangePresence(int param_1,ulong64 param_2,ulong64 param_3,char *param_4)
+LUI_Social_SendGameChangePresence
+          (int controllerIndex,ulong64 platformId,ulong64 clientProgramID,char *gamerTag)
 
 {
   return;
@@ -273,7 +276,7 @@ LUI_Social_SendGameChangePresence(int param_1,ulong64 param_2,ulong64 param_3,ch
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Social_SetPresenceBattletag(XUID param_1,ulong64 param_2)
+void __cdecl LUI_Social_SetPresenceBattletag(XUID xuid,ulong64 platformId)
 
 {
   undefined1 auStack_58 [32];
@@ -324,10 +327,10 @@ void __cdecl LUI_Social_SetPresenceBattletag(XUID param_1,ulong64 param_2)
 
 // 140B45850  Core_strcpy<6>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<6>(char (*param_1) [6],char *param_2)
+void __cdecl Core_strcpy<6>(char (*dest) [6],char *src)
 
 {
-  Core_strcpy(*param_1,6,param_2);
+  Core_strcpy(*dest,6,src);
   return;
 }
 
@@ -339,16 +342,16 @@ void __cdecl Core_strcpy<6>(char (*param_1) [6],char *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-LUI_Social_SetMessageData(OnlineChatId *param_1,OnlineChatType *param_2,OnlineChatMessage *param_3)
+LUI_Social_SetMessageData(OnlineChatId *chatId,OnlineChatType *chatType,OnlineChatMessage *message)
 
 {
-  uint uVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  char *pcVar4;
-  OnlineChatManager *pOVar5;
-  int iVar6;
-  OnlineChatMemberInfo *pOVar7;
+  uint baseTime;
+  lua_State *plVar1;
+  bool bVar2;
+  char *pcVar3;
+  OnlineChatManager *pOVar4;
+  int iVar5;
+  OnlineChatMemberInfo *pOVar6;
   undefined1 auStackY_f8 [32];
   int local_c8 [2];
   OnlineChatMemberInfo *local_c0;
@@ -361,49 +364,49 @@ LUI_Social_SetMessageData(OnlineChatId *param_1,OnlineChatType *param_2,OnlineCh
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar1 = param_3->m_receivedTime;
-  Com_RealTime(uVar1,&local_a8);
+  baseTime = message->m_receivedTime;
+  Com_RealTime(baseTime,&local_a8);
   Com_sprintf(local_80,10,"%d:%02d");
-  LUI_SetTableInt("receivedTimeInt",(ulonglong)uVar1,LUI_luaVM);
+  LUI_SetTableInt("receivedTimeInt",(ulonglong)baseTime,LUI_luaVM);
   LUI_SetTableString("receivedTime",local_80,LUI_luaVM);
-  if (param_3->m_fromId == 0) {
-    bVar3 = true;
+  if (message->m_fromId == 0) {
+    bVar2 = true;
   }
   else {
-    pOVar5 = OnlineChatManager::GetInstance();
-    bVar3 = OnlineChatManager::IsLocalPlayer(pOVar5,param_3->m_fromId);
+    pOVar4 = OnlineChatManager::GetInstance();
+    bVar2 = OnlineChatManager::IsLocalPlayer(pOVar4,message->m_fromId);
   }
-  LUI_SetTableBool("localPlayer",bVar3,LUI_luaVM);
-  LUI_Social_SetChatID((OnlineChatId)param_1->m_id);
-  LUI_SetTableInt("chatType",(longlong)(int)*param_2,LUI_luaVM);
-  LUI_SetTableString("message",param_3->m_message,LUI_luaVM);
-  Com_TruncatePlayerName(param_3->m_fromGamerTag,local_70,0x24);
+  LUI_SetTableBool("localPlayer",bVar2,LUI_luaVM);
+  LUI_Social_SetChatID((OnlineChatId)chatId->m_id);
+  LUI_SetTableInt("chatType",(longlong)(int)*chatType,LUI_luaVM);
+  LUI_SetTableString("message",message->m_message,LUI_luaVM);
+  Com_TruncatePlayerName(message->m_fromGamerTag,local_70,0x24);
   LUI_SetTableString("gamertag",local_70,LUI_luaVM);
   XUID::FromUniversalId((ulong64)&local_b8);
-  plVar2 = LUI_luaVM;
-  pcVar4 = XUID::ToString(&local_b8);
-  LUI_SetTableString("xuid",pcVar4,plVar2);
-  if ((param_1->m_id != 0) && (*param_2 == PRIVATE_CHAT)) {
-    iVar6 = 0;
+  plVar1 = LUI_luaVM;
+  pcVar3 = XUID::ToString(&local_b8);
+  LUI_SetTableString("xuid",pcVar3,plVar1);
+  if ((chatId->m_id != 0) && (*chatType == PRIVATE_CHAT)) {
+    iVar5 = 0;
     local_c0 = (OnlineChatMemberInfo *)0x0;
     local_c8[0] = 0;
-    pOVar5 = OnlineChatManager::GetInstance();
-    bVar3 = OnlineChatManager::GetMembersListFromChat(pOVar5,param_1,param_2,&local_c0,local_c8);
-    if ((bVar3) && (0 < local_c8[0])) {
-      pOVar7 = local_c0;
+    pOVar4 = OnlineChatManager::GetInstance();
+    bVar2 = OnlineChatManager::GetMembersListFromChat(pOVar4,chatId,chatType,&local_c0,local_c8);
+    if ((bVar2) && (0 < local_c8[0])) {
+      pOVar6 = local_c0;
       do {
-        if (param_1->m_id == pOVar7->id) {
-          Com_TruncatePlayerName(pOVar7->gamerTag,local_48,0x24);
+        if (chatId->m_id == pOVar6->id) {
+          Com_TruncatePlayerName(pOVar6->gamerTag,local_48,0x24);
           LUI_SetTableString("whisperTarget",local_48,LUI_luaVM);
           XUID::FromUniversalId((ulong64)&local_b0);
-          plVar2 = LUI_luaVM;
-          pcVar4 = XUID::ToString(&local_b0);
-          LUI_SetTableString("whisperTargetXUID",pcVar4,plVar2);
+          plVar1 = LUI_luaVM;
+          pcVar3 = XUID::ToString(&local_b0);
+          LUI_SetTableString("whisperTargetXUID",pcVar3,plVar1);
           return;
         }
-        iVar6 = iVar6 + 1;
-        pOVar7 = pOVar7 + 1;
-      } while (iVar6 < local_c8[0]);
+        iVar5 = iVar5 + 1;
+        pOVar6 = pOVar6 + 1;
+      } while (iVar5 < local_c8[0]);
     }
   }
   return;
@@ -417,18 +420,19 @@ LUI_Social_SetMessageData(OnlineChatId *param_1,OnlineChatType *param_2,OnlineCh
 
 void __cdecl
 LUI_Social_SendReceivedMessageEvent
-          (int param_1,OnlineChatId *param_2,OnlineChatType *param_3,OnlineChatMessage *param_4)
+          (int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,
+          OnlineChatMessage *message)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClient;
   
-  if (param_4->m_state != PENDING) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    bVar1 = LUI_BeginEvent(LVar2,"lui_social_received_message",LUI_luaVM);
+  if (message->m_state != PENDING) {
+    localClient = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"lui_social_received_message",LUI_luaVM);
     if (bVar1) {
-      LUI_Social_SetMessageData(param_2,param_3,param_4);
-      LUI_SetTableBool("isTransmitted",param_4->m_state == TRANSMITTED,LUI_luaVM);
+      LUI_Social_SetMessageData(chatId,chatType,message);
+      LUI_SetTableBool("isTransmitted",message->m_state == TRANSMITTED,LUI_luaVM);
       LUI_SetTableBool("isThrottled",false,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
@@ -445,7 +449,7 @@ LUI_Social_SendReceivedMessageEvent
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUI_Social_SetPlayerCardTableData(XUID param_1,char *param_2)
+void __cdecl LUI_Social_SetPlayerCardTableData(XUID xuid,char *gamerTag)
 
 {
   PlayerCardCache PVar1;
@@ -456,7 +460,7 @@ void __cdecl LUI_Social_SetPlayerCardTableData(XUID param_1,char *param_2)
   
   uStack_10 = 0x140b492cc;
   local_18 = __security_cookie ^ (ulonglong)auStack_b0f8;
-  PlayercardCache_GetPlayercard(param_1,param_2,&local_b0d8);
+  PlayercardCache_GetPlayercard(xuid,gamerTag,&local_b0d8);
   PVar1 = PlayerCardData_GetCacheLocation();
   LUI_SetTableInt("emblemIndex",(longlong)local_b0d8.customization_patch[(int)PVar1],LUI_luaVM);
   LUI_SetTableInt("background",(longlong)local_b0d8.customization_background[(int)PVar1],LUI_luaVM);
@@ -471,10 +475,10 @@ void __cdecl LUI_Social_SetPlayerCardTableData(XUID param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Social_SendKoreaOverIndulgenceMessageEvent(int param_1,int param_2)
+void __cdecl LUI_Social_SendKoreaOverIndulgenceMessageEvent(int controllerIndex,int warningHour)
 
 {
-  char *pcVar1;
+  char *sourceString;
   OnlineChatManager *this;
   undefined1 auStack_4a8 [32];
   ConversionArguments local_488;
@@ -483,47 +487,47 @@ void __cdecl LUI_Social_SendKoreaOverIndulgenceMessageEvent(int param_1,int para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_4a8;
-  pcVar1 = SEH_StringEd_GetString("LUA_MENU/KOREA_OVER_INDULGENCE_DESCRIPTION");
+  sourceString = SEH_StringEd_GetString("LUA_MENU/KOREA_OVER_INDULGENCE_DESCRIPTION");
   Com_sprintf(local_438,0x20,"%i");
   local_488.args[0] = local_438;
   local_488.argCount = 1;
-  UI_ReplaceConversions(pcVar1,&local_488,local_418,0x400);
+  UI_ReplaceConversions(sourceString,&local_488,local_418,0x400);
   this = OnlineChatManager::GetInstance();
-  OnlineChatManager::SendSystemEvent(this,param_1,local_418);
+  OnlineChatManager::SendSystemEvent(this,controllerIndex,local_418);
   return;
 }
 
 
 // 140B3E560  LUI_LuaCall_Social_SendSystemEventToChat  (lui/lui_cod_social.cpp:597)
 
-int __cdecl LUI_LuaCall_Social_SendSystemEventToChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SendSystemEventToChat(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *message;
   OnlineChatManager *this;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lua_isstring(param_1,2);
+          iVar1 = lua_isstring(luaVM,2);
           if (iVar1 != 0) {
-            iVar1 = lui_tointeger32(param_1,1);
-            pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+            iVar1 = lui_tointeger32(luaVM,1);
+            message = lua_tolstring(luaVM,2,(ulong64 *)0x0);
             this = OnlineChatManager::GetInstance();
-            OnlineChatManager::SendSystemEvent(this,iVar1,pcVar2);
+            OnlineChatManager::SendSystemEvent(this,iVar1,message);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -532,40 +536,40 @@ int __cdecl LUI_LuaCall_Social_SendSystemEventToChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.SendSystemEventToChat( <controllerIndex>, <message> )");
+  luaL_error(luaVM,"USAGE: Social.SendSystemEventToChat( <controllerIndex>, <message> )");
 }
 
 
 // 140B3E680  LUI_LuaCall_Social_SendSystemErrorToChat  (lui/lui_cod_social.cpp:625)
 
-int __cdecl LUI_LuaCall_Social_SendSystemErrorToChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SendSystemErrorToChat(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *message;
   OnlineChatManager *this;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lua_isstring(param_1,2);
+          iVar1 = lua_isstring(luaVM,2);
           if (iVar1 != 0) {
-            iVar1 = lui_tointeger32(param_1,1);
-            pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+            iVar1 = lui_tointeger32(luaVM,1);
+            message = lua_tolstring(luaVM,2,(ulong64 *)0x0);
             this = OnlineChatManager::GetInstance();
-            OnlineChatManager::SendSystemError(this,iVar1,pcVar2);
+            OnlineChatManager::SendSystemError(this,iVar1,message);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -574,7 +578,7 @@ int __cdecl LUI_LuaCall_Social_SendSystemErrorToChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.SendSystemErrorToChat( <controllerIndex>, <message> )");
+  luaL_error(luaVM,"USAGE: Social.SendSystemErrorToChat( <controllerIndex>, <message> )");
 }
 
 
@@ -583,43 +587,43 @@ int __cdecl LUI_LuaCall_Social_SendSystemErrorToChat(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_SendPlayerEventToChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SendPlayerEventToChat(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *message;
+  char *src;
   OnlineChatManager *this;
-  longlong lVar5;
-  double dVar6;
+  longlong lVar3;
+  double dVar4;
   undefined1 auStackY_78 [32];
   char local_48 [40];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (2 < iVar1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
           if (2 < iVar1) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isstring(param_1,2);
+              iVar2 = lua_isstring(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isnumber(param_1,3);
+                iVar2 = lua_isnumber(luaVM,3);
                 if (iVar2 != 0) {
-                  iVar2 = lui_tointeger32(param_1,1);
-                  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-                  dVar6 = lua_tonumber(param_1,3);
-                  lVar5 = 0;
-                  if ((9.223372036854776e+18 <= dVar6) &&
-                     (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
-                    lVar5 = -0x8000000000000000;
+                  iVar2 = lui_tointeger32(luaVM,1);
+                  message = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+                  dVar4 = lua_tonumber(luaVM,3);
+                  lVar3 = 0;
+                  if ((9.223372036854776e+18 <= dVar4) &&
+                     (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
+                    lVar3 = -0x8000000000000000;
                   }
                   local_48[0] = '\0';
                   local_48[1] = '\0';
@@ -658,21 +662,21 @@ int __cdecl LUI_LuaCall_Social_SendPlayerEventToChat(lua_State *param_1)
                   local_48[0x22] = '\0';
                   local_48[0x23] = '\0';
                   if (3 < iVar1) {
-                    pcVar4 = lua_tolstring(param_1,4,(ulong64 *)0x0);
-                    Core_strcpy(local_48,0x24,pcVar4);
+                    src = lua_tolstring(luaVM,4,(ulong64 *)0x0);
+                    Core_strcpy(local_48,0x24,src);
                   }
                   this = OnlineChatManager::GetInstance();
                   OnlineChatManager::SendPlayerEvent
-                            (this,iVar2,pcVar3,(longlong)dVar6 + lVar5,local_48);
+                            (this,iVar2,message,(longlong)dVar4 + lVar3,local_48);
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -682,22 +686,22 @@ int __cdecl LUI_LuaCall_Social_SendPlayerEventToChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.SendPlayerEventToChat( <controllerIndex>, <message>, <xuid> )");
+  luaL_error(luaVM,"USAGE: Social.SendPlayerEventToChat( <controllerIndex>, <message>, <xuid> )");
 }
 
 
 // 140B3EA00  LUI_LuaCall_Social_IsChatBattleNetWhisper  (lui/lui_cod_social.cpp:691)
 
-int __cdecl LUI_LuaCall_Social_IsChatBattleNetWhisper(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IsChatBattleNetWhisper(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -712,21 +716,21 @@ red_black_tree_iterator<char_const_*,ntl::red_black_tree_node<ntl::pair<char_con
 ntl::
 red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
 ::insert_node(red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
-              *this,red_black_tree_node_base *param_1,pair<char_const_*,bool> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<char_const_*,bool> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  red_black_tree_node_base *prVar2;
-  ulonglong uVar3;
-  red_black_tree_node_base *prVar4;
+  red_black_tree_node_base *p_node;
+  ulonglong uVar2;
+  red_black_tree_node_base *prVar3;
   undefined7 in_register_00000089;
-  ulonglong *puVar5;
+  ulonglong *puVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar5 = (ulonglong *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<char_const_*,bool> *)0x0) {
+  puVar4 = (ulonglong *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<char_const_*,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -744,38 +748,39 @@ red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocat
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar2 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar2;
-  uVar3 = *puVar5;
-  prVar4 = (red_black_tree_node_base *)puVar5[1];
-  *(ulonglong *)prVar2 = (ulonglong)uStack_44 << 0x20;
-  prVar2->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar2->mp_left = (red_black_tree_node_base *)0x0;
-  prVar2->mp_right = (red_black_tree_node_base *)0x0;
-  *(ulonglong *)(prVar2 + 1) = uVar3;
-  prVar2[1].mp_parent = prVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar2;
-    (this->m_endNodeBase).mp_parent = prVar2;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = *puVar4;
+  prVar3 = (red_black_tree_node_base *)puVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  *(ulonglong *)(p_node + 1) = uVar2;
+  p_node[1].mp_parent = prVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || ((char *)*puVar5 < param_2[2].first)))) {
-      param_2[1].first = (char *)prVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || ((char *)*puVar4 < r_element[2].first)))) {
+      r_element[1].first = (char *)p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_140b4961b;
     }
-    *(red_black_tree_node_base **)&param_2[1].second = prVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140b4961b;
+    *(red_black_tree_node_base **)&r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140b4961b;
   }
-  (this->m_endNodeBase).mp_right = prVar2;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_140b4961b:
-  red_black_tree_node_base::rebalance(prVar2,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar2;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<char_const_*,ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,ntl::pair<char_const_*,bool>_*,ntl::pair<char_const_*,bool>_&>
-          )(red_black_tree_node<ntl::pair<char_const_*,bool>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<char_const_*,bool>_> *)p_insert;
 }
 
 
@@ -784,14 +789,14 @@ LAB_140b4961b:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Social_SendThrottleSendMessageEvent(int param_1)
+void __cdecl LUI_Social_SendThrottleSendMessageEvent(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClient;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = LUI_BeginEvent(LVar2,"lui_social_received_message",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"lui_social_received_message",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("isTransmitted",false,LUI_luaVM);
     LUI_SetTableBool("isThrottled",true,LUI_luaVM);
@@ -807,7 +812,7 @@ void __cdecl LUI_Social_SendThrottleSendMessageEvent(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetCurrentTimeString(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetCurrentTimeString(lua_State *luaVM)
 
 {
   int iVar1;
@@ -819,26 +824,26 @@ int __cdecl LUI_LuaCall_Social_GetCurrentTimeString(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetCurrentTimeString()");
+    luaL_error(luaVM,"USAGE: Social.GetCurrentTimeString()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     Com_RealTime(0,&local_48);
     local_58 = local_48.tm_min;
     Com_sprintf(local_20,10,"%d:%02d");
-    lua_pushstring(param_1,local_20);
+    lua_pushstring(luaVM,local_20);
   }
   uVar2 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar2 <= iVar1) {
     return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -850,17 +855,17 @@ void __thiscall
 ntl::
 red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
 ::erase_tree(red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
-             *this,red_black_tree_node<ntl::pair<char_const_*,bool>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<char_const_*,bool>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<char_const_*,bool>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<char_const_*,bool>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<char_const_*,bool>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -868,55 +873,55 @@ red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocat
 
 // 140B3EB50  LUI_LuaCall_Social_SendMessageToChat  (lui/lui_cod_social.cpp:763)
 
-int __cdecl LUI_LuaCall_Social_SendMessageToChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SendMessageToChat(lua_State *luaVM)
 
 {
   int iVar1;
   long64 lVar2;
-  char *pcVar3;
+  char *message;
   OnlineChatManager *this;
   OnlineChatType local_res10 [2];
   OnlineChatId local_res18;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 5) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isstring(param_1,4);
+          iVar1 = lua_isstring(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isnumber(param_1,1);
+              iVar1 = lua_isnumber(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_type(param_1,2);
+                iVar1 = lua_type(luaVM,2);
                 if (iVar1 == 5) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isstring(param_1,4);
+                    iVar1 = lua_isstring(luaVM,4);
                     if (iVar1 != 0) {
-                      iVar1 = lui_tointeger32(param_1,1);
+                      iVar1 = lui_tointeger32(luaVM,1);
                       local_res18.m_id = 0;
                       LUI_Social_GetChatID(2,&local_res18);
-                      lVar2 = lua_tointeger(param_1,3);
+                      lVar2 = lua_tointeger(luaVM,3);
                       local_res10[0] = (OnlineChatType)lVar2;
-                      pcVar3 = lua_tolstring(param_1,4,(ulong64 *)0x0);
+                      message = lua_tolstring(luaVM,4,(ulong64 *)0x0);
                       this = OnlineChatManager::GetInstance();
                       OnlineChatManager::SendMessageToChat
-                                (this,iVar1,&local_res18,local_res10,pcVar3);
+                                (this,iVar1,&local_res18,local_res10,message);
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -927,7 +932,7 @@ int __cdecl LUI_LuaCall_Social_SendMessageToChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Social.SendMessageToChat( <controllerIndex>, <chatID>, <chatType>, <message> )"
             );
 }
@@ -939,7 +944,7 @@ int __cdecl LUI_LuaCall_Social_SendMessageToChat(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetJoinedChats(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetJoinedChats(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -956,12 +961,12 @@ int __cdecl LUI_LuaCall_Social_GetJoinedChats(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetJoinedChats()");
+    luaL_error(luaVM,"USAGE: Social.GetJoinedChats()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     this_00 = local_a8;
     lVar5 = 0x12;
@@ -973,14 +978,14 @@ int __cdecl LUI_LuaCall_Social_GetJoinedChats(lua_State *param_1)
     this = OnlineChatManager::GetInstance();
     bVar1 = OnlineChatManager::GetJoinedChats(this,local_a8,local_f8,0x12,local_108);
     if (bVar1) {
-      lua_createtable(param_1,local_108[0],0);
+      lua_createtable(luaVM,local_108[0],0);
       if (0 < local_108[0]) {
         pOVar4 = local_f8;
         iVar2 = 0;
         do {
           iVar3 = iVar2 + 1;
           lua_pushnumber(LUI_luaVM,(double)iVar3);
-          lua_createtable(param_1,0,3);
+          lua_createtable(luaVM,0,3);
           LUI_Social_SetChatID((OnlineChatId)local_a8[iVar2].m_id);
           LUI_SetTableInt("chatType",(longlong)(int)*pOVar4,LUI_luaVM);
           lua_settable(LUI_luaVM,-3);
@@ -994,13 +999,13 @@ int __cdecl LUI_LuaCall_Social_GetJoinedChats(lua_State *param_1)
   }
   iVar2 = 0;
 LAB_140b3ee5b:
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar2 <= iVar3) {
     return iVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1008,18 +1013,18 @@ LAB_140b3ee5b:
 
 // 140B3EF20  LUI_LuaCall_Social_GetMembersListFromChat  (lui/lui_cod_social.cpp:832)
 
-int __cdecl LUI_LuaCall_Social_GetMembersListFromChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetMembersListFromChat(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Social_GetMembersListFromChat_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Social_GetMembersListFromChat_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1033,7 +1038,7 @@ int __cdecl LUI_LuaCall_Social_GetMembersListFromChat(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetMembersListFromChat_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetMembersListFromChat_impl(lua_State *luaVM)
 
 {
   OnlineChatMemberInfo *pOVar1;
@@ -1044,8 +1049,8 @@ int __cdecl LUI_LuaCall_Social_GetMembersListFromChat_impl(lua_State *param_1)
   uint uVar6;
   ulonglong uVar7;
   ulonglong uVar8;
+  double value;
   double dVar9;
-  double dVar10;
   undefined1 auStackY_98 [32];
   int local_68;
   OnlineChatType local_64;
@@ -1055,43 +1060,43 @@ int __cdecl LUI_LuaCall_Social_GetMembersListFromChat_impl(lua_State *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar3 = lua_gettop(param_1);
-  if (((iVar3 == 2) && (iVar3 = lua_type(param_1,1), iVar3 == 5)) &&
-     (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-    iVar3 = lua_gettop(param_1);
-    if (((iVar3 == 2) && (iVar3 = lua_type(param_1,1), iVar3 == 5)) &&
-       (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 == 2) && (iVar3 = lua_type(luaVM,1), iVar3 == 5)) &&
+     (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+    iVar3 = lua_gettop(luaVM);
+    if (((iVar3 == 2) && (iVar3 = lua_type(luaVM,1), iVar3 == 5)) &&
+       (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
       uVar7 = 0;
       local_60.m_id = 0;
       LUI_Social_GetChatID(1,&local_60);
-      lVar4 = lua_tointeger(param_1,2);
+      lVar4 = lua_tointeger(luaVM,2);
       local_64 = (OnlineChatType)lVar4;
       pOVar5 = OnlineChatManager::GetInstance();
       bVar2 = OnlineChatManager::GetMembersListFromChat
                         (pOVar5,&local_60,&local_64,&local_58,&local_68);
       if (bVar2) {
-        lua_createtable(param_1,local_68,0);
+        lua_createtable(luaVM,local_68,0);
         if (0 < local_68) {
-          dVar10 = 1.8446744073709552e+19;
+          dVar9 = 1.8446744073709552e+19;
           uVar8 = uVar7;
           do {
             pOVar1 = local_58;
             uVar6 = (int)uVar7 + 1;
             uVar7 = (ulonglong)uVar6;
             lua_pushnumber(LUI_luaVM,(double)(int)uVar6);
-            lua_createtable(param_1,0,3);
+            lua_createtable(luaVM,0,3);
             Com_TruncatePlayerName(pOVar1->gamerTag + uVar8,local_50,0x24);
-            LUI_SetTableString("gamertag",local_50,param_1);
-            dVar9 = (double)*(longlong *)(pOVar1->gamerTag + (uVar8 - 8));
+            LUI_SetTableString("gamertag",local_50,luaVM);
+            value = (double)*(longlong *)(pOVar1->gamerTag + (uVar8 - 8));
             if (*(longlong *)(pOVar1->gamerTag + (uVar8 - 8)) < 0) {
-              dVar9 = dVar9 + dVar10;
+              value = value + dVar9;
             }
-            LUI_SetTableNumber("memberId",dVar9,LUI_luaVM);
-            LUI_SetTableBool("isTyping",(bool)pOVar1->gamerTag[uVar8 + 0x29],param_1);
+            LUI_SetTableNumber("memberId",value,LUI_luaVM);
+            LUI_SetTableBool("isTyping",(bool)pOVar1->gamerTag[uVar8 + 0x29],luaVM);
             pOVar5 = OnlineChatManager::GetInstance();
             bVar2 = OnlineChatManager::IsLocalPlayer
                               (pOVar5,*(ulong64 *)(pOVar1->gamerTag + (uVar8 - 8)));
-            LUI_SetTableBool("isLocalPlayer",bVar2,param_1);
+            LUI_SetTableBool("isLocalPlayer",bVar2,luaVM);
             lua_settable(LUI_luaVM,-3);
             uVar8 = uVar8 + 0x38;
           } while ((int)uVar6 < local_68);
@@ -1102,77 +1107,77 @@ int __cdecl LUI_LuaCall_Social_GetMembersListFromChat_impl(lua_State *param_1)
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.GetMembersListFromChat( <chatID>, <chatType> )");
+  luaL_error(luaVM,"USAGE: Social.GetMembersListFromChat( <chatID>, <chatType> )");
 }
 
 
 // 140B3EF80  LUI_LuaCall_Social_GetMessagesFromChat  (lui/lui_cod_social.cpp:888)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Social_GetMessagesFromChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetMessagesFromChat(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   long64 lVar3;
   OnlineChatManager *pOVar4;
+  int messageIndex;
   int iVar5;
-  int iVar6;
   OnlineChatType local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   OnlineChatId local_38;
   OnlineChatMessage *local_30;
   
-  iVar2 = lua_gettop(param_1);
-  iVar6 = 1;
-  if (((iVar2 != 2) || (iVar2 = lua_type(param_1,1), iVar2 != 5)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if (((iVar2 != 2) || (iVar2 = lua_type(luaVM,1), iVar2 != 5)) ||
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetMessagesFromChat( <chatID>, <chatType> )");
+    luaL_error(luaVM,"USAGE: Social.GetMessagesFromChat( <chatID>, <chatType> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_type(param_1,1), iVar2 == 5)) &&
-     (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_type(luaVM,1), iVar2 == 5)) &&
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) {
     local_38.m_id = 0;
     iVar2 = 1;
     LUI_Social_GetChatID(1,&local_38);
-    lVar3 = lua_tointeger(param_1,2);
+    lVar3 = lua_tointeger(luaVM,2);
     local_res10[0] = (OnlineChatType)lVar3;
     pOVar4 = OnlineChatManager::GetInstance();
     bVar1 = OnlineChatManager::GetMessageIndicesFromChat
                       (pOVar4,&local_38,local_res10,local_res20,local_res18);
     if (bVar1) {
-      lua_createtable(param_1,local_res18[0],0);
-      iVar5 = local_res20[0];
+      lua_createtable(luaVM,local_res18[0],0);
+      messageIndex = local_res20[0];
       if (local_res20[0] < local_res18[0] + local_res20[0]) {
         do {
           local_30 = (OnlineChatMessage *)0x0;
           pOVar4 = OnlineChatManager::GetInstance();
           bVar1 = OnlineChatManager::GetMessageFromIndex
-                            (pOVar4,&local_38,local_res10,iVar5,&local_30);
+                            (pOVar4,&local_38,local_res10,messageIndex,&local_30);
           if (bVar1) {
             lua_pushnumber(LUI_luaVM,(double)iVar2);
             iVar2 = iVar2 + 1;
-            lua_createtable(param_1,0,5);
+            lua_createtable(luaVM,0,5);
             LUI_Social_SetMessageData(&local_38,local_res10,local_30);
             lua_settable(LUI_luaVM,-3);
           }
-          iVar5 = iVar5 + 1;
-        } while (iVar5 < local_res18[0] + local_res20[0]);
+          messageIndex = messageIndex + 1;
+        } while (messageIndex < local_res18[0] + local_res20[0]);
       }
       goto LAB_140b3f128;
     }
   }
-  iVar6 = 0;
+  iVar5 = 0;
 LAB_140b3f128:
-  iVar2 = lua_gettop(param_1);
-  if (iVar6 <= iVar2) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar5 <= iVar2) {
+    return iVar5;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1181,65 +1186,65 @@ LAB_140b3f128:
 // 140B3F1E0  LUI_LuaCall_Social_GetMessagesFromChatType  (lui/lui_cod_social.cpp:939)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Social_GetMessagesFromChatType(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetMessagesFromChatType(lua_State *luaVM)
 
 {
-  OnlineChatMessage *pOVar1;
-  OnlineChat *pOVar2;
-  int iVar3;
-  long64 lVar4;
+  OnlineChatMessage *message;
+  OnlineChat *pOVar1;
+  int iVar2;
+  long64 lVar3;
   OnlineChatManager *this;
-  OnlineChatHistory *pOVar5;
-  int iVar6;
-  uint uVar7;
-  int iVar8;
+  OnlineChatHistory *pOVar4;
+  int iVar5;
+  uint uVar6;
+  int iVar7;
   OnlineChatType local_res10 [2];
   OnlineChatId local_res18 [2];
   
-  iVar3 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar3 != 1) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetMessagesFromChatType( <chatType> )");
+    luaL_error(luaVM,"USAGE: Social.GetMessagesFromChatType( <chatType> )");
   }
-  iVar3 = lua_gettop(param_1);
-  iVar8 = 1;
-  if ((iVar3 == 1) && (iVar3 = lua_isnumber(param_1,1), iVar3 != 0)) {
-    lVar4 = lua_tointeger(param_1,1);
-    local_res10[0] = (OnlineChatType)lVar4;
+  iVar2 = lua_gettop(luaVM);
+  iVar7 = 1;
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    lVar3 = lua_tointeger(luaVM,1);
+    local_res10[0] = (OnlineChatType)lVar3;
     this = OnlineChatManager::GetInstance();
-    pOVar5 = OnlineChatManager::GetChatHistoryForType(this,local_res10[0]);
-    lua_createtable(param_1,pOVar5->count,0);
-    uVar7 = pOVar5->startIndex;
-    if (uVar7 < pOVar5->count + uVar7) {
+    pOVar4 = OnlineChatManager::GetChatHistoryForType(this,local_res10[0]);
+    lua_createtable(luaVM,pOVar4->count,0);
+    uVar6 = pOVar4->startIndex;
+    if (uVar6 < pOVar4->count + uVar6) {
       do {
-        pOVar1 = pOVar5->messages[uVar7 % 200];
-        lua_pushnumber(LUI_luaVM,(double)iVar8);
-        iVar8 = iVar8 + 1;
-        lua_createtable(param_1,0,5);
-        pOVar2 = pOVar1->m_chat;
-        if ((pOVar2 == (OnlineChat *)0x0) || (pOVar2->m_chatType != PRIVATE_CHAT)) {
+        message = pOVar4->messages[uVar6 % 200];
+        lua_pushnumber(LUI_luaVM,(double)iVar7);
+        iVar7 = iVar7 + 1;
+        lua_createtable(luaVM,0,5);
+        pOVar1 = message->m_chat;
+        if ((pOVar1 == (OnlineChat *)0x0) || (pOVar1->m_chatType != PRIVATE_CHAT)) {
           local_res18[0].m_id = 0;
         }
         else {
-          local_res18[0].m_id = (pOVar2->m_chatId).m_id;
+          local_res18[0].m_id = (pOVar1->m_chatId).m_id;
         }
-        LUI_Social_SetMessageData(local_res18,local_res10,pOVar1);
+        LUI_Social_SetMessageData(local_res18,local_res10,message);
         lua_settable(LUI_luaVM,-3);
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < pOVar5->count + pOVar5->startIndex);
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < pOVar4->count + pOVar4->startIndex);
     }
   }
   else {
-    iVar6 = 0;
+    iVar5 = 0;
   }
-  iVar3 = lua_gettop(param_1);
-  if (iVar6 <= iVar3) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar5 <= iVar2) {
+    return iVar5;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1252,30 +1257,30 @@ int __cdecl LUI_LuaCall_Social_GetMessagesFromChatType(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Social_GetXUIDFromBNetAccountID(OnlineChatType param_1,ulong64 param_2,char *param_3)
+LUI_Social_GetXUIDFromBNetAccountID(OnlineChatType chatType,ulong64 platformId,char *outXUIDString)
 
 {
   int iVar1;
   XUID XVar2;
-  char *pcVar3;
-  PartyData *pPVar4;
-  bool bVar5;
+  char *src;
+  PartyData *party;
+  bool bVar3;
   undefined1 local_18 [16];
   
   XUID::XUID((XUID *)&stack0x00000020);
-  if (param_1 == PARTY_CHAT) {
-    iVar1 = Party_FindMemberByPlatformId(&g_partyData,param_2);
-    bVar5 = -1 < iVar1;
+  if (chatType == PARTY_CHAT) {
+    iVar1 = Party_FindMemberByPlatformId(&g_partyData,platformId);
+    bVar3 = -1 < iVar1;
     if (-1 < iVar1) {
-      pPVar4 = &g_partyData;
+      party = &g_partyData;
 LAB_140b4882e:
-      XVar2 = Party_GetXuid((PartyData *)local_18,(int)pPVar4);
+      XVar2 = Party_GetXuid((PartyData *)local_18,(int)party);
       XUID::operator=((XUID *)&stack0x00000020,(XUID *)XVar2.m_id);
     }
   }
   else {
-    if (param_1 != GAME_CHAT) {
-      if (param_1 != PRIVATE_CHAT) {
+    if (chatType != GAME_CHAT) {
+      if (chatType != PRIVATE_CHAT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_social.cpp",0x3fb,
                            ASSERT_TYPE_ASSERT,"","Unknown chat type!");
@@ -1284,22 +1289,22 @@ LAB_140b4882e:
       XUID::operator=((XUID *)&stack0x00000020,(XUID *)XVar2.m_id);
       goto LAB_140b4886e;
     }
-    pPVar4 = Lobby_GetPartyData();
-    if (pPVar4 == (PartyData *)0x0) {
+    party = Lobby_GetPartyData();
+    if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_social.cpp",0x3ea,
                          ASSERT_TYPE_ASSERT,"(party != nullptr)","%s");
     }
-    iVar1 = Party_FindMemberByPlatformId(pPVar4,param_2);
-    bVar5 = -1 < iVar1;
+    iVar1 = Party_FindMemberByPlatformId(party,platformId);
+    bVar3 = -1 < iVar1;
     if (-1 < iVar1) goto LAB_140b4882e;
   }
-  if (!bVar5) {
+  if (!bVar3) {
     return;
   }
 LAB_140b4886e:
-  pcVar3 = XUID::ToString((XUID *)&stack0x00000020);
-  Core_strcpy(param_3,0x15,pcVar3);
+  src = XUID::ToString((XUID *)&stack0x00000020);
+  Core_strcpy(outXUIDString,0x15,src);
   return;
 }
 
@@ -1309,70 +1314,70 @@ LAB_140b4886e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetXUIDFromBNetAccountID(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetXUIDFromBNetAccountID(lua_State *luaVM)
 
 {
   int iVar1;
-  OnlineChatType OVar2;
-  int iVar3;
-  double dVar4;
+  OnlineChatType chatType;
+  int iVar2;
+  double dVar3;
   undefined1 auStack_48 [32];
   char local_28 [24];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
-  iVar3 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
   if (iVar1 != 2) {
 LAB_140b3f438:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetXUIDFromBNetAccountID( <chatType>, <gameAccountId> )");
+    luaL_error(luaVM,"USAGE: Social.GetXUIDFromBNetAccountID( <chatType>, <gameAccountId> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b3f438;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140b3f438;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        OVar2 = lui_tointeger32(param_1,1);
-        dVar4 = lua_tonumber(param_1,2);
+        chatType = lui_tointeger32(luaVM,1);
+        dVar3 = lua_tonumber(luaVM,2);
         local_28[0] = '\0';
-        LUI_Social_GetXUIDFromBNetAccountID(OVar2,(longlong)(int)dVar4,local_28);
-        lua_pushstring(param_1,local_28);
+        LUI_Social_GetXUIDFromBNetAccountID(chatType,(longlong)(int)dVar3,local_28);
+        lua_pushstring(luaVM,local_28);
         goto LAB_140b3f4bf;
       }
     }
   }
-  iVar3 = 0;
+  iVar2 = 0;
 LAB_140b3f4bf:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar3;
+  return iVar2;
 }
 
 
 // 140B3F550  LUI_LuaCall_Social_GetXUIDFromBNetPrivateChatId  (lui/lui_cod_social.cpp:1070)
 
-int __cdecl LUI_LuaCall_Social_GetXUIDFromBNetPrivateChatId(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetXUIDFromBNetPrivateChatId(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1382,18 +1387,18 @@ int __cdecl LUI_LuaCall_Social_GetXUIDFromBNetPrivateChatId(lua_State *param_1)
 
 // 140B3F5A0  LUI_LuaCall_Social_FindPlayersWithGamertag  (lui/lui_cod_social.cpp:1134)
 
-int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Social_FindPlayersWithGamertag_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Social_FindPlayersWithGamertag_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1407,35 +1412,35 @@ int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag_impl(lua_State *luaVM)
 
 {
   char cVar1;
   char cVar2;
   int iVar3;
-  ulong64 uVar4;
-  lua_State *plVar5;
-  undefined8 uVar6;
-  longlong *plVar7;
-  int iVar8;
-  char *pcVar9;
-  Online_Friends *pOVar10;
-  FriendListGlobal *pFVar11;
-  OnlineChatManager *pOVar12;
-  char *pcVar13;
-  red_black_tree_node_base *prVar14;
+  ulong64 platformId;
+  lua_State *luaVM_00;
+  undefined8 uVar4;
+  longlong *plVar5;
+  int iVar6;
+  char *pcVar7;
+  Online_Friends *pOVar8;
+  FriendListGlobal *pFVar9;
+  OnlineChatManager *pOVar10;
+  char *pcVar11;
+  red_black_tree_node_base *prVar12;
+  red_black_tree_node_base *prVar13;
+  longlong *plVar14;
   red_black_tree_node_base *prVar15;
-  longlong *plVar16;
-  red_black_tree_node_base *prVar17;
   OnlineChatId *this;
-  red_black_tree_node_base *prVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  int iVar21;
-  longlong lVar22;
-  OnlineChatType *pOVar23;
-  bool bVar24;
-  bool bVar25;
+  red_black_tree_node_base *prVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  int iVar19;
+  longlong lVar20;
+  OnlineChatType *chatType;
+  bool bVar21;
+  bool bVar22;
   undefined1 auStackY_448 [32];
   bool local_407 [3];
   int local_404;
@@ -1465,27 +1470,27 @@ int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag_impl(lua_State *param_1)
   
   local_3e8.mp_parent = (red_black_tree_node_base *)0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_448;
-  local_3f0 = param_1;
-  iVar8 = lua_gettop(param_1);
-  if (((iVar8 != 2) || (iVar8 = lua_isnumber(param_1,1), iVar8 == 0)) ||
-     (iVar8 = lua_isstring(param_1,1), iVar8 == 0)) {
+  local_3f0 = luaVM;
+  iVar6 = lua_gettop(luaVM);
+  if (((iVar6 != 2) || (iVar6 = lua_isnumber(luaVM,1), iVar6 == 0)) ||
+     (iVar6 = lua_isstring(luaVM,1), iVar6 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.FindPlayersWithGamertag( <controllerIndex>, <gamertag> )");
+    luaL_error(luaVM,"USAGE: Social.FindPlayersWithGamertag( <controllerIndex>, <gamertag> )");
   }
-  iVar8 = lua_gettop(param_1);
-  if (((iVar8 == 2) && (iVar8 = lua_isnumber(param_1,1), iVar8 != 0)) &&
-     (iVar8 = lua_isstring(param_1,1), iVar8 != 0)) {
-    iVar8 = lui_tointeger32(param_1,1);
-    local_3f8 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-    pcVar9 = strchr(local_3f8,0x23);
-    bVar25 = pcVar9 != (char *)0x0;
-    plVar7 = (longlong *)(local_3a8 + 0xc0);
-    plVar16 = (longlong *)local_2b8;
+  iVar6 = lua_gettop(luaVM);
+  if (((iVar6 == 2) && (iVar6 = lua_isnumber(luaVM,1), iVar6 != 0)) &&
+     (iVar6 = lua_isstring(luaVM,1), iVar6 != 0)) {
+    iVar6 = lui_tointeger32(luaVM,1);
+    local_3f8 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    pcVar7 = strchr(local_3f8,0x23);
+    bVar22 = pcVar7 != (char *)0x0;
+    plVar5 = (longlong *)(local_3a8 + 0xc0);
+    plVar14 = (longlong *)local_2b8;
     do {
-      local_2b8._0_8_ = plVar7;
-      *(longlong **)local_2b8._0_8_ = plVar16;
-      plVar7 = (longlong *)(local_2b8._0_8_ + -0x30);
-      plVar16 = (longlong *)local_2b8._0_8_;
+      local_2b8._0_8_ = plVar5;
+      *(longlong **)local_2b8._0_8_ = plVar14;
+      plVar5 = (longlong *)(local_2b8._0_8_ + -0x30);
+      plVar14 = (longlong *)local_2b8._0_8_;
     } while (local_3a8 < (ulonglong)local_2b8._0_8_);
     if ((longlong *)local_2b8._0_8_ == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1498,14 +1503,14 @@ int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag_impl(lua_State *param_1)
     local_2a8 = (red_black_tree_node_base *)0x0;
     local_2a0 = (red_black_tree_node_base *)(local_2b8 + 8);
     local_298 = (red_black_tree_node_base *)(local_2b8 + 8);
-    prVar18 = (red_black_tree_node_base *)(local_3a8 + 0xc0);
-    prVar14 = (red_black_tree_node_base *)local_2b8;
+    prVar16 = (red_black_tree_node_base *)(local_3a8 + 0xc0);
+    prVar12 = (red_black_tree_node_base *)local_2b8;
     do {
-      local_2b8._0_8_ = prVar18;
-      *(red_black_tree_node_base **)local_2b8._0_8_ = prVar14;
-      prVar18 = (red_black_tree_node_base *)
+      local_2b8._0_8_ = prVar16;
+      *(red_black_tree_node_base **)local_2b8._0_8_ = prVar12;
+      prVar16 = (red_black_tree_node_base *)
                 &((red_black_tree_node_base *)(local_2b8._0_8_ + -0x40))->mp_left;
-      prVar14 = (red_black_tree_node_base *)local_2b8._0_8_;
+      prVar12 = (red_black_tree_node_base *)local_2b8._0_8_;
     } while ((red_black_tree_node_base *)local_3a8 < (ulonglong)local_2b8._0_8_);
     if ((red_black_tree_node_base *)local_2b8._0_8_ == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1518,105 +1523,105 @@ int __cdecl LUI_LuaCall_Social_FindPlayersWithGamertag_impl(lua_State *param_1)
     local_2a8 = (red_black_tree_node_base *)0x0;
     local_2a0 = (red_black_tree_node_base *)(local_2b8 + 8);
     local_298 = (red_black_tree_node_base *)(local_2b8 + 8);
-    pOVar10 = Online_Friends::GetInstance();
-    pFVar11 = Online_Friends::GetFriends(pOVar10,iVar8);
+    pOVar8 = Online_Friends::GetInstance();
+    pFVar9 = Online_Friends::GetFriends(pOVar8,iVar6);
     local_407[0] = false;
     local_b8[0] = '\0';
     local_138[0] = '\0';
-    iVar21 = 1;
+    iVar19 = 1;
     local_404 = 1;
-    lua_createtable(param_1,0,0);
-    uVar20 = 0;
-    if (pFVar11->count != 0) {
+    lua_createtable(luaVM,0,0);
+    uVar18 = 0;
+    if (pFVar9->count != 0) {
       do {
-        iVar3 = pFVar11->sortedFriends[uVar20];
-        if (pFVar11->status[iVar3] != FRIEND_STATUS_PRESENT) break;
-        uVar4 = pFVar11->friendPlatformIds[iVar3];
-        pOVar10 = Online_Friends::GetInstance();
+        iVar3 = pFVar9->sortedFriends[uVar18];
+        if (pFVar9->status[iVar3] != FRIEND_STATUS_PRESENT) break;
+        platformId = pFVar9->friendPlatformIds[iVar3];
+        pOVar8 = Online_Friends::GetInstance();
         Online_Friends::GetFriendsDetailsForUI
-                  (pOVar10,iVar8,(XUID)pFVar11->friends[iVar3].m_id,uVar4,local_b8,local_138,
+                  (pOVar8,iVar6,(XUID)pFVar9->friends[iVar3].m_id,platformId,local_b8,local_138,
                    local_407);
         Com_TruncatePlayerName(local_138,local_180,0x24);
-        if (bVar25) {
-          pcVar9 = local_3f8;
+        if (bVar22) {
+          pcVar7 = local_3f8;
           do {
-            cVar1 = *pcVar9;
-            cVar2 = pcVar9[(longlong)(local_138 + -(longlong)local_3f8)];
+            cVar1 = *pcVar7;
+            cVar2 = pcVar7[(longlong)(local_138 + -(longlong)local_3f8)];
             if (cVar1 != cVar2) break;
-            pcVar9 = pcVar9 + 1;
+            pcVar7 = pcVar7 + 1;
           } while (cVar2 != '\0');
           if (cVar1 != cVar2) goto LAB_140b47777;
 LAB_140b477a1:
-          lua_pushnumber(LUI_luaVM,(double)iVar21);
+          lua_pushnumber(LUI_luaVM,(double)iVar19);
           lua_createtable(local_3f0,0,3);
           LUI_SetTableBool("isFriend",true,LUI_luaVM);
           LUI_SetTableString("gamertag",local_138,LUI_luaVM);
-          uVar6 = local_2b8._0_8_;
-          if ((!bVar25) && (local_290 < 5)) {
+          uVar4 = local_2b8._0_8_;
+          if ((!bVar22) && (local_290 < 5)) {
             local_198 = local_138;
             prStack_190 = (red_black_tree_node_base *)CONCAT71(prStack_190._1_7_,1);
-            prVar15 = prStack_190;
-            bVar24 = true;
-            prVar18 = (red_black_tree_node_base *)(local_2b8 + 8);
-            prVar14 = local_2a8;
-            while (prVar14 != (red_black_tree_node_base *)0x0) {
-              bVar24 = local_138 < *(char **)(prVar14 + 1);
-              prVar18 = prVar14;
-              if (local_138 < *(char **)(prVar14 + 1)) {
-                prVar14 = prVar14->mp_left;
+            prVar13 = prStack_190;
+            bVar21 = true;
+            prVar16 = (red_black_tree_node_base *)(local_2b8 + 8);
+            prVar12 = local_2a8;
+            while (prVar12 != (red_black_tree_node_base *)0x0) {
+              bVar21 = local_138 < *(char **)(prVar12 + 1);
+              prVar16 = prVar12;
+              if (local_138 < *(char **)(prVar12 + 1)) {
+                prVar12 = prVar12->mp_left;
               }
               else {
-                prVar14 = prVar14->mp_right;
+                prVar12 = prVar12->mp_right;
               }
             }
-            prVar14 = prVar18;
-            if (bVar24) {
-              if (prVar18 == local_2a0) {
+            prVar12 = prVar16;
+            if (bVar21) {
+              if (prVar16 == local_2a0) {
                 ntl::
                 red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                 ::insert_node((red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
-                               *)local_3a8,&local_3e8,(pair<char_const_*,bool> *)prVar18,
+                               *)local_3a8,&local_3e8,(pair<char_const_*,bool> *)prVar16,
                               SUB81(&local_198,0),true);
-                iVar21 = local_404;
+                iVar19 = local_404;
                 goto LAB_140b47b1b;
               }
-              if (prVar18 == (red_black_tree_node_base *)0x0) {
+              if (prVar16 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              if ((prVar18->m_color == 0) && (prVar18->mp_parent->mp_parent == prVar18)) {
-                prVar14 = prVar18->mp_right;
+              if ((prVar16->m_color == 0) && (prVar16->mp_parent->mp_parent == prVar16)) {
+                prVar12 = prVar16->mp_right;
               }
               else {
-                prVar14 = prVar18->mp_left;
-                if (prVar14 == (red_black_tree_node_base *)0x0) {
-                  prVar14 = prVar18->mp_parent;
-                  prVar17 = prVar14;
-                  if (prVar18 == prVar14->mp_left) {
+                prVar12 = prVar16->mp_left;
+                if (prVar12 == (red_black_tree_node_base *)0x0) {
+                  prVar12 = prVar16->mp_parent;
+                  prVar15 = prVar12;
+                  if (prVar16 == prVar12->mp_left) {
                     do {
-                      prVar14 = prVar17->mp_parent;
-                      bVar24 = prVar17 == prVar14->mp_left;
-                      prVar17 = prVar14;
-                    } while (bVar24);
+                      prVar12 = prVar15->mp_parent;
+                      bVar21 = prVar15 == prVar12->mp_left;
+                      prVar15 = prVar12;
+                    } while (bVar21);
                   }
                 }
                 else {
-                  for (prVar17 = prVar14->mp_right; prVar17 != (red_black_tree_node_base *)0x0;
-                      prVar17 = prVar17->mp_right) {
-                    prVar14 = prVar17;
+                  for (prVar15 = prVar12->mp_right; prVar15 != (red_black_tree_node_base *)0x0;
+                      prVar15 = prVar15->mp_right) {
+                    prVar12 = prVar15;
                   }
                 }
               }
             }
-            if (prVar14 == (red_black_tree_node_base *)0x0) {
+            if (prVar12 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                  0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            iVar21 = local_404;
-            if (*(char **)(prVar14 + 1) < local_138) {
-              if (prVar18 == (red_black_tree_node_base *)0x0) {
+            iVar19 = local_404;
+            if (*(char **)(prVar12 + 1) < local_138) {
+              if (prVar16 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x2b6,ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1638,164 +1643,164 @@ LAB_140b477a1:
               local_2b8._0_8_ = *(red_black_tree_node_base **)local_2b8._0_8_;
               local_3e8.mp_left._0_4_ = 0;
               auStack_3c8 = (undefined1  [16])0x0;
-              *(ulonglong *)uVar6 = (ulonglong)local_3e8.mp_left._4_4_ << 0x20;
-              *(red_black_tree_node_base **)(uVar6 + 8) = prVar18;
-              *(red_black_tree_node_base **)(uVar6 + 0x10) = (red_black_tree_node_base *)0x0;
-              *(red_black_tree_node_base **)(uVar6 + 0x18) = (red_black_tree_node_base *)0x0;
-              *(char **)(uVar6 + 0x20) = local_138;
-              ((red_black_tree_node_base *)(uVar6 + 0x20))->mp_parent = prVar15;
-              if (prVar18 == (red_black_tree_node_base *)(local_2b8 + 8)) {
-                local_2a0 = (red_black_tree_node_base *)uVar6;
-                local_2a8 = (red_black_tree_node_base *)uVar6;
-                local_298 = (red_black_tree_node_base *)uVar6;
+              *(ulonglong *)uVar4 = (ulonglong)local_3e8.mp_left._4_4_ << 0x20;
+              *(red_black_tree_node_base **)(uVar4 + 8) = prVar16;
+              *(red_black_tree_node_base **)(uVar4 + 0x10) = (red_black_tree_node_base *)0x0;
+              *(red_black_tree_node_base **)(uVar4 + 0x18) = (red_black_tree_node_base *)0x0;
+              *(char **)(uVar4 + 0x20) = local_138;
+              ((red_black_tree_node_base *)(uVar4 + 0x20))->mp_parent = prVar13;
+              if (prVar16 == (red_black_tree_node_base *)(local_2b8 + 8)) {
+                local_2a0 = (red_black_tree_node_base *)uVar4;
+                local_2a8 = (red_black_tree_node_base *)uVar4;
+                local_298 = (red_black_tree_node_base *)uVar4;
               }
-              else if (local_138 < *(char **)(prVar18 + 1)) {
-                prVar18->mp_left = (red_black_tree_node_base *)uVar6;
-                if (prVar18 == local_2a0) {
-                  local_2a0 = (red_black_tree_node_base *)uVar6;
+              else if (local_138 < *(char **)(prVar16 + 1)) {
+                prVar16->mp_left = (red_black_tree_node_base *)uVar4;
+                if (prVar16 == local_2a0) {
+                  local_2a0 = (red_black_tree_node_base *)uVar4;
                 }
               }
               else {
-                prVar18->mp_right = (red_black_tree_node_base *)uVar6;
-                if (prVar18 == local_298) {
-                  local_298 = (red_black_tree_node_base *)uVar6;
+                prVar16->mp_right = (red_black_tree_node_base *)uVar4;
+                if (prVar16 == local_298) {
+                  local_298 = (red_black_tree_node_base *)uVar4;
                 }
               }
-              local_3e8.mp_right = prVar18;
-              ntl::red_black_tree_node_base::rebalance((red_black_tree_node_base *)uVar6,&local_2a8)
+              local_3e8.mp_right = prVar16;
+              ntl::red_black_tree_node_base::rebalance((red_black_tree_node_base *)uVar4,&local_2a8)
               ;
               local_290 = local_290 + 1;
-              iVar21 = local_404;
+              iVar19 = local_404;
             }
           }
 LAB_140b47b1b:
-          plVar5 = LUI_luaVM;
-          pcVar9 = XUID::ToString(pFVar11->friends + iVar3);
-          LUI_SetTableString("xuidString",pcVar9,plVar5);
+          luaVM_00 = LUI_luaVM;
+          pcVar7 = XUID::ToString(pFVar9->friends + iVar3);
+          LUI_SetTableString("xuidString",pcVar7,luaVM_00);
           Com_sprintf<21>((char (*) [21])local_158,"%zu");
           LUI_SetTableString("platformIdString",local_158,LUI_luaVM);
           lua_settable(LUI_luaVM,-3);
-          if (bVar25) {
-            prVar18 = local_2a8;
+          if (bVar22) {
+            prVar16 = local_2a8;
             if (local_290 != 0) {
-              while (prVar18 != (red_black_tree_node_base *)0x0) {
+              while (prVar16 != (red_black_tree_node_base *)0x0) {
                 ntl::
                 red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                 ::erase_tree((red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                               *)local_3a8,
-                             (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)prVar18->mp_right
+                             (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)prVar16->mp_right
                             );
-                *(undefined8 *)prVar18 = local_2b8._0_8_;
-                local_2b8._0_8_ = prVar18;
-                prVar18 = prVar18->mp_left;
+                *(undefined8 *)prVar16 = local_2b8._0_8_;
+                local_2b8._0_8_ = prVar16;
+                prVar16 = prVar16->mp_left;
               }
             }
             return 1;
           }
-          iVar21 = iVar21 + 1;
-          local_404 = iVar21;
+          iVar19 = iVar19 + 1;
+          local_404 = iVar19;
         }
         else {
 LAB_140b47777:
-          pcVar9 = local_3f8;
+          pcVar7 = local_3f8;
           do {
-            cVar1 = *pcVar9;
-            cVar2 = pcVar9[(longlong)(local_180 + -(longlong)local_3f8)];
+            cVar1 = *pcVar7;
+            cVar2 = pcVar7[(longlong)(local_180 + -(longlong)local_3f8)];
             if (cVar1 != cVar2) break;
-            pcVar9 = pcVar9 + 1;
+            pcVar7 = pcVar7 + 1;
           } while (cVar2 != '\0');
           if (cVar1 == cVar2) goto LAB_140b477a1;
         }
-        uVar19 = (int)uVar20 + 1;
-        uVar20 = (ulonglong)uVar19;
-      } while (uVar19 < pFVar11->count);
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+      } while (uVar17 < pFVar9->count);
     }
     this = local_228;
-    lVar22 = 0x12;
+    lVar20 = 0x12;
     do {
       OnlineChatId::OnlineChatId(this);
       this = this + 1;
-      lVar22 = lVar22 + -1;
-    } while (lVar22 != 0);
-    pOVar12 = OnlineChatManager::GetInstance();
-    bVar24 = OnlineChatManager::GetJoinedChats(pOVar12,local_228,local_278,0x12,&local_3fc);
-    if ((bVar24) && (iVar8 = 0, 0 < local_3fc)) {
-      pOVar23 = local_278;
+      lVar20 = lVar20 + -1;
+    } while (lVar20 != 0);
+    pOVar10 = OnlineChatManager::GetInstance();
+    bVar21 = OnlineChatManager::GetJoinedChats(pOVar10,local_228,local_278,0x12,&local_3fc);
+    if ((bVar21) && (iVar6 = 0, 0 < local_3fc)) {
+      chatType = local_278;
       do {
-        pOVar12 = OnlineChatManager::GetInstance();
-        bVar24 = OnlineChatManager::GetMembersListFromChat
-                           (pOVar12,local_228 + iVar8,pOVar23,(OnlineChatMemberInfo **)&local_3e8,
+        pOVar10 = OnlineChatManager::GetInstance();
+        bVar21 = OnlineChatManager::GetMembersListFromChat
+                           (pOVar10,local_228 + iVar6,chatType,(OnlineChatMemberInfo **)&local_3e8,
                             &local_400);
-        if ((bVar24) && (iVar21 = 0, 0 < local_400)) {
-          lVar22 = 0;
+        if ((bVar21) && (iVar19 = 0, 0 < local_400)) {
+          lVar20 = 0;
           do {
-            uVar6 = local_3e8._0_8_;
-            pcVar9 = (char *)(local_3e8._0_8_ + 8 + lVar22);
-            Com_TruncatePlayerName(pcVar9,local_180,0x24);
+            uVar4 = local_3e8._0_8_;
+            pcVar7 = (char *)(local_3e8._0_8_ + 8 + lVar20);
+            Com_TruncatePlayerName(pcVar7,local_180,0x24);
             iVar3 = local_404;
-            if (bVar25) {
-              pcVar13 = local_3f8;
+            if (bVar22) {
+              pcVar11 = local_3f8;
               do {
-                cVar1 = *pcVar13;
-                cVar2 = pcVar13[(longlong)pcVar9 - (longlong)local_3f8];
+                cVar1 = *pcVar11;
+                cVar2 = pcVar11[(longlong)pcVar7 - (longlong)local_3f8];
                 if (cVar1 != cVar2) break;
-                pcVar13 = pcVar13 + 1;
+                pcVar11 = pcVar11 + 1;
               } while (cVar2 != '\0');
               if (cVar1 != cVar2) goto LAB_140b47c97;
 LAB_140b47cc1:
-              if (!bVar25) {
-                prVar18 = (red_black_tree_node_base *)(local_2b8 + 8);
-                prVar14 = local_2a8;
+              if (!bVar22) {
+                prVar16 = (red_black_tree_node_base *)(local_2b8 + 8);
+                prVar12 = local_2a8;
                 if (local_2a8 != (red_black_tree_node_base *)0x0) {
                   do {
-                    if (*(char **)(prVar14 + 1) < pcVar9) {
-                      prVar15 = prVar14->mp_right;
+                    if (*(char **)(prVar12 + 1) < pcVar7) {
+                      prVar13 = prVar12->mp_right;
                     }
                     else {
-                      prVar15 = prVar14->mp_left;
-                      prVar18 = prVar14;
+                      prVar13 = prVar12->mp_left;
+                      prVar16 = prVar12;
                     }
-                    prVar14 = prVar15;
-                  } while (prVar15 != (red_black_tree_node_base *)0x0);
-                  if ((prVar18 == (red_black_tree_node_base *)(local_2b8 + 8)) ||
-                     (*(char **)(prVar18 + 1) <= pcVar9)) {
-                    if (prVar18 == (red_black_tree_node_base *)0x0) {
+                    prVar12 = prVar13;
+                  } while (prVar13 != (red_black_tree_node_base *)0x0);
+                  if ((prVar16 == (red_black_tree_node_base *)(local_2b8 + 8)) ||
+                     (*(char **)(prVar16 + 1) <= pcVar7)) {
+                    if (prVar16 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                          ,0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                     }
                   }
                   else {
-                    prVar18 = (red_black_tree_node_base *)(local_2b8 + 8);
+                    prVar16 = (red_black_tree_node_base *)(local_2b8 + 8);
                   }
                 }
-                if (*(bool *)&prVar18[1].mp_parent != false) goto LAB_140b47e5e;
+                if (*(bool *)&prVar16[1].mp_parent != false) goto LAB_140b47e5e;
               }
               lua_pushnumber(LUI_luaVM,(double)local_404);
               lua_createtable(local_3f0,0,3);
               LUI_SetTableBool("isFriend",false,LUI_luaVM);
-              LUI_SetTableString("gamertag",pcVar9,LUI_luaVM);
+              LUI_SetTableString("gamertag",pcVar7,LUI_luaVM);
               local_198 = (char *)0x0;
               prStack_190 = (red_black_tree_node_base *)0x0;
               local_188 = 0;
               local_184 = 0;
               LUI_Social_GetXUIDFromBNetAccountID
-                        (*pOVar23,(longlong)*(int *)(uVar6 + lVar22),(char *)&local_198);
+                        (*chatType,(longlong)*(int *)(uVar4 + lVar20),(char *)&local_198);
               LUI_SetTableString("xuidString",(char *)&local_198,LUI_luaVM);
               lua_settable(LUI_luaVM,-3);
-              if (bVar25) {
-                prVar18 = local_2a8;
+              if (bVar22) {
+                prVar16 = local_2a8;
                 if (local_290 != 0) {
-                  while (prVar18 != (red_black_tree_node_base *)0x0) {
+                  while (prVar16 != (red_black_tree_node_base *)0x0) {
                     ntl::
                     red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                     ::erase_tree((red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                                   *)local_3a8,
                                  (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)
-                                 prVar18->mp_right);
-                    *(undefined8 *)prVar18 = local_2b8._0_8_;
-                    local_2b8._0_8_ = prVar18;
-                    prVar18 = prVar18->mp_left;
+                                 prVar16->mp_right);
+                    *(undefined8 *)prVar16 = local_2b8._0_8_;
+                    local_2b8._0_8_ = prVar16;
+                    prVar16 = prVar16->mp_left;
                   }
                 }
                 return 1;
@@ -1804,60 +1809,60 @@ LAB_140b47cc1:
             }
             else {
 LAB_140b47c97:
-              pcVar13 = local_3f8;
+              pcVar11 = local_3f8;
               do {
-                cVar1 = *pcVar13;
-                cVar2 = pcVar13[(longlong)(local_180 + -(longlong)local_3f8)];
+                cVar1 = *pcVar11;
+                cVar2 = pcVar11[(longlong)(local_180 + -(longlong)local_3f8)];
                 if (cVar1 != cVar2) break;
-                pcVar13 = pcVar13 + 1;
+                pcVar11 = pcVar11 + 1;
               } while (cVar2 != '\0');
               if (cVar1 == cVar2) goto LAB_140b47cc1;
             }
 LAB_140b47e5e:
-            iVar21 = iVar21 + 1;
-            lVar22 = lVar22 + 0x38;
-          } while (iVar21 < local_400);
+            iVar19 = iVar19 + 1;
+            lVar20 = lVar20 + 0x38;
+          } while (iVar19 < local_400);
         }
-        iVar8 = iVar8 + 1;
-        pOVar23 = pOVar23 + 1;
-      } while (iVar8 < local_3fc);
+        iVar6 = iVar6 + 1;
+        chatType = chatType + 1;
+      } while (iVar6 < local_3fc);
     }
-    prVar18 = local_2a8;
+    prVar16 = local_2a8;
     if (local_290 != 0) {
-      while (prVar18 != (red_black_tree_node_base *)0x0) {
+      while (prVar16 != (red_black_tree_node_base *)0x0) {
         ntl::
         red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
         ::erase_tree((red_black_tree<char_const_*,ntl::pair<char_const_*,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<char_const_*,bool>_>,5,8>,ntl::return_pair_first<char_const_*,bool>,ntl::less<char_const_*,char_const_*>_>
                       *)local_3a8,
-                     (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)prVar18->mp_right);
-        *(undefined8 *)prVar18 = local_2b8._0_8_;
-        local_2b8._0_8_ = prVar18;
-        prVar18 = prVar18->mp_left;
+                     (red_black_tree_node<ntl::pair<char_const_*,bool>_> *)prVar16->mp_right);
+        *(undefined8 *)prVar16 = local_2b8._0_8_;
+        local_2b8._0_8_ = prVar16;
+        prVar16 = prVar16->mp_left;
       }
     }
-    iVar8 = 1;
+    iVar6 = 1;
   }
   else {
-    iVar8 = 0;
+    iVar6 = 0;
   }
-  return iVar8;
+  return iVar6;
 }
 
 
 // 140B3F600  LUI_LuaCall_Social_CreatePrivateChat  (lui/lui_cod_social.cpp:1292)
 
-int __cdecl LUI_LuaCall_Social_CreatePrivateChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_CreatePrivateChat(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Social_CreatePrivateChat_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Social_CreatePrivateChat_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1867,64 +1872,64 @@ int __cdecl LUI_LuaCall_Social_CreatePrivateChat(lua_State *param_1)
 
 // 140B47200  LUI_LuaCall_Social_CreatePrivateChat_impl  (lui/lui_cod_social.cpp:1293)
 
-int __cdecl LUI_LuaCall_Social_CreatePrivateChat_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_CreatePrivateChat_impl(lua_State *luaVM)
 
 {
-  XUID XVar1;
-  bool bVar2;
+  XUID xuid;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  char *pcVar5;
-  ulong64 uVar6;
-  OnlineChatManager *pOVar7;
+  char *pcVar4;
+  ulong64 uVar5;
+  OnlineChatManager *pOVar6;
   OnlineChatType local_res10;
   undefined4 uStackX_14;
   OnlineChatId local_res18 [2];
   
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 4) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isstring(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lua_isstring(param_1,3);
-        if (iVar3 != 0) {
-          iVar3 = lua_type(param_1,4);
-          if (iVar3 == 1) {
-            iVar3 = lua_gettop(param_1);
-            if (iVar3 == 4) {
-              iVar3 = lua_isnumber(param_1,1);
-              if (iVar3 != 0) {
-                iVar3 = lua_isstring(param_1,2);
-                if (iVar3 != 0) {
-                  iVar3 = lua_isstring(param_1,3);
-                  if (iVar3 != 0) {
-                    iVar3 = lua_type(param_1,4);
-                    if (iVar3 == 1) {
-                      iVar3 = lui_tointeger32(param_1,1);
-                      pcVar5 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-                      uVar6 = I_atoui64(pcVar5);
-                      pcVar5 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-                      iVar4 = lua_toboolean(param_1,4);
-                      if (uVar6 == 0) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 4) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isstring(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isstring(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lua_type(luaVM,4);
+          if (iVar2 == 1) {
+            iVar2 = lua_gettop(luaVM);
+            if (iVar2 == 4) {
+              iVar2 = lua_isnumber(luaVM,1);
+              if (iVar2 != 0) {
+                iVar2 = lua_isstring(luaVM,2);
+                if (iVar2 != 0) {
+                  iVar2 = lua_isstring(luaVM,3);
+                  if (iVar2 != 0) {
+                    iVar2 = lua_type(luaVM,4);
+                    if (iVar2 == 1) {
+                      iVar2 = lui_tointeger32(luaVM,1);
+                      pcVar4 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+                      uVar5 = I_atoui64(pcVar4);
+                      pcVar4 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+                      iVar3 = lua_toboolean(luaVM,4);
+                      if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat_types.h"
                                            ,0x10,ASSERT_TYPE_ASSERT,"(_id != 0)",
                                            "%s\n\tShould call OnlineChatId.Clear() instead of SetID()"
                                           );
                       }
-                      local_res18[0].m_id = uVar6;
+                      local_res18[0].m_id = uVar5;
                       OnlineChatManager::GetInstance();
-                      pOVar7 = OnlineChatManager::GetInstance();
+                      pOVar6 = OnlineChatManager::GetInstance();
                       local_res10 = PRIVATE_CHAT;
-                      bVar2 = OnlineChatManager::IsChatActive(pOVar7,local_res18,&local_res10);
-                      if (!bVar2) {
+                      bVar1 = OnlineChatManager::IsChatActive(pOVar6,local_res18,&local_res10);
+                      if (!bVar1) {
                         XUID::FromUInt64((ulong64)&local_res10);
-                        pOVar7 = OnlineChatManager::GetInstance();
-                        XVar1.m_id._4_4_ = uStackX_14;
-                        XVar1.m_id._0_4_ = local_res10;
+                        pOVar6 = OnlineChatManager::GetInstance();
+                        xuid.m_id._4_4_ = uStackX_14;
+                        xuid.m_id._0_4_ = local_res10;
                         OnlineChatManager::CreatePrivateChatByXUID
-                                  (pOVar7,iVar3,XVar1,pcVar5,iVar4 != 0);
+                                  (pOVar6,iVar2,xuid,pcVar4,iVar3 != 0);
                       }
                       return 0;
                     }
@@ -1939,7 +1944,7 @@ int __cdecl LUI_LuaCall_Social_CreatePrivateChat_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Social.CreatePrivateChat( <controllerIndex>, <xuidString>, <gamertag>, <shouldSwitchChannel> )"
             );
 }
@@ -1947,7 +1952,7 @@ int __cdecl LUI_LuaCall_Social_CreatePrivateChat_impl(lua_State *param_1)
 
 // 140B3F660  LUI_LuaCall_Social_LeaveChat  (lui/lui_cod_social.cpp:1343)
 
-int __cdecl LUI_LuaCall_Social_LeaveChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_LeaveChat(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1956,21 +1961,21 @@ int __cdecl LUI_LuaCall_Social_LeaveChat(lua_State *param_1)
   OnlineChatType local_res10 [2];
   OnlineChatId local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_type(param_1,1);
+    iVar1 = lua_type(luaVM,1);
     if (iVar1 == 5) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_type(param_1,1);
+          iVar1 = lua_type(luaVM,1);
           if (iVar1 == 5) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
               local_res18[0].m_id = 0;
               LUI_Social_GetChatID(1,local_res18);
-              lVar2 = lua_tointeger(param_1,2);
+              lVar2 = lua_tointeger(luaVM,2);
               local_res10[0] = (OnlineChatType)lVar2;
               OnlineChatManager::GetInstance();
               this = OnlineChatManager::GetInstance();
@@ -1978,11 +1983,11 @@ int __cdecl LUI_LuaCall_Social_LeaveChat(lua_State *param_1)
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1991,13 +1996,13 @@ int __cdecl LUI_LuaCall_Social_LeaveChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.LeaveChat( <chatID>, <chatType> )");
+  luaL_error(luaVM,"USAGE: Social.LeaveChat( <chatID>, <chatType> )");
 }
 
 
 // 140B3F780  LUI_LuaCall_Social_SetTypingIndicatorForChat  (lui/lui_cod_social.cpp:1371)
 
-int __cdecl LUI_LuaCall_Social_SetTypingIndicatorForChat(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SetTypingIndicatorForChat(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2006,27 +2011,27 @@ int __cdecl LUI_LuaCall_Social_SetTypingIndicatorForChat(lua_State *param_1)
   OnlineChatType local_res10 [2];
   OnlineChatId local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_type(param_1,1);
+    iVar1 = lua_type(luaVM,1);
     if (iVar1 == 5) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_type(param_1,3);
+        iVar1 = lua_type(luaVM,3);
         if (iVar1 == 1) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_type(param_1,1);
+            iVar1 = lua_type(luaVM,1);
             if (iVar1 == 5) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_type(param_1,3);
+                iVar1 = lua_type(luaVM,3);
                 if (iVar1 == 1) {
                   local_res18[0].m_id = 0;
                   LUI_Social_GetChatID(1,local_res18);
-                  lVar2 = lua_tointeger(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,2);
                   local_res10[0] = (OnlineChatType)lVar2;
-                  iVar1 = lua_toboolean(param_1,3);
+                  iVar1 = lua_toboolean(luaVM,3);
                   this = OnlineChatManager::GetInstance();
                   OnlineChatManager::SetTypingIndicatorForChat
                             (this,local_res18,local_res10,iVar1 != 0);
@@ -2034,11 +2039,11 @@ int __cdecl LUI_LuaCall_Social_SetTypingIndicatorForChat(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2048,13 +2053,13 @@ int __cdecl LUI_LuaCall_Social_SetTypingIndicatorForChat(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.SetTypingIndicatorForChat( <chatID>, <chatType>, <isTyping> )");
+  luaL_error(luaVM,"USAGE: Social.SetTypingIndicatorForChat( <chatID>, <chatType>, <isTyping> )");
 }
 
 
 // 140B3F8F0  LUI_LuaCall_Social_IsLocalPlayer  (lui/lui_cod_social.cpp:1402)
 
-int __cdecl LUI_LuaCall_Social_IsLocalPlayer(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IsLocalPlayer(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2064,20 +2069,20 @@ int __cdecl LUI_LuaCall_Social_IsLocalPlayer(lua_State *param_1)
   int iVar4;
   double dVar5;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar4 = 1;
   if (iVar2 != 1) {
 LAB_140b3f919:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.IsLocalPlayer( <memberId> )");
+    luaL_error(luaVM,"USAGE: Social.IsLocalPlayer( <memberId> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b3f919;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      dVar5 = lua_tonumber(param_1,1);
+      dVar5 = lua_tonumber(luaVM,1);
       lVar3 = 0;
       if ((9.223372036854776e+18 <= dVar5) &&
          (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
@@ -2085,17 +2090,17 @@ LAB_140b3f919:
       }
       this = OnlineChatManager::GetInstance();
       bVar1 = OnlineChatManager::IsLocalPlayer(this,(longlong)dVar5 + lVar3);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_140b3f9a4;
     }
   }
   iVar4 = 0;
 LAB_140b3f9a4:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2105,29 +2110,29 @@ LAB_140b3f9a4:
 
 // 140B3FA20  LUI_LuaCall_Social_SetOnlineStatus  (lui/lui_cod_social.cpp:1427)
 
-int __cdecl LUI_LuaCall_Social_SetOnlineStatus(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_SetOnlineStatus(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            lua_isnumber(param_1,2);
+            lua_isnumber(luaVM,2);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2136,102 +2141,101 @@ int __cdecl LUI_LuaCall_Social_SetOnlineStatus(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.SetOnlineStatus( <onlineStatusEnum> )");
+  luaL_error(luaVM,"USAGE: Social.SetOnlineStatus( <onlineStatusEnum> )");
 }
 
 
 // 140B3FAF0  LUI_LuaCall_Social_GetOnlineStatus  (lui/lui_cod_social.cpp:1457)
 
-int __cdecl LUI_LuaCall_Social_GetOnlineStatus(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetOnlineStatus(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  long64 lVar3;
-  int iVar4;
+  long64 n;
+  int iVar3;
   GCRef local_res10;
   
-  iVar2 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 3) {
 LAB_140b3fb3f:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetOnlineStatus( <controllerIndex>, <xuidString>, <isBnet> )")
-    ;
+    luaL_error(luaVM,"USAGE: Social.GetOnlineStatus( <controllerIndex>, <xuidString>, <isBnet> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b3fb3f;
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) goto LAB_140b3fb3f;
-  iVar2 = lua_type(param_1,3);
+  iVar2 = lua_type(luaVM,3);
   if (iVar2 != 1) goto LAB_140b3fb3f;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_type(param_1,3);
+        iVar2 = lua_type(luaVM,3);
         if (iVar2 == 1) {
-          iVar2 = lui_tointeger32(param_1,1);
-          LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+          iVar2 = lui_tointeger32(luaVM,1);
+          LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
           bVar1 = Social_IsRemotePlayerOnline(iVar2,(XUID)local_res10.gcptr64);
-          lVar3 = 4;
+          n = 4;
           if (bVar1) {
-            lVar3 = 2;
+            n = 2;
           }
-          lua_pushinteger(param_1,lVar3);
+          lua_pushinteger(luaVM,n);
           goto LAB_140b3fbd1;
         }
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b3fbd1:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 140B3FC60  LUI_LuaCall_Social_GetOnlineStatusForBNet  (lui/lui_cod_social.cpp:1507)
 
-int __cdecl LUI_LuaCall_Social_GetOnlineStatusForBNet(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetOnlineStatusForBNet(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 1) {
 LAB_140b3fc89:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetOnlineStatusForBNet( <platformIdString> )");
+    luaL_error(luaVM,"USAGE: Social.GetOnlineStatusForBNet( <platformIdString> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b3fc89;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      lua_pushinteger(param_1,4);
+      lua_pushinteger(luaVM,4);
       goto LAB_140b3fcc3;
     }
   }
   iVar2 = 0;
 LAB_140b3fcc3:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2241,7 +2245,7 @@ LAB_140b3fcc3:
 
 // 140B3FD20  LUI_LuaCall_Social_IsRemotePlayerOnline  (lui/lui_cod_social.cpp:1542)
 
-int __cdecl LUI_LuaCall_Social_IsRemotePlayerOnline(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IsRemotePlayerOnline(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2249,38 +2253,38 @@ int __cdecl LUI_LuaCall_Social_IsRemotePlayerOnline(lua_State *param_1)
   int iVar3;
   GCRef local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 2) {
 LAB_140b3fd59:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.IsRemotePlayerOnline( <controllerIndex>, <xuidString> )");
+    luaL_error(luaVM,"USAGE: Social.IsRemotePlayerOnline( <controllerIndex>, <xuidString> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b3fd59;
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) goto LAB_140b3fd59;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lui_tointeger32(param_1,1);
-        LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+        iVar2 = lui_tointeger32(luaVM,1);
+        LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
         bVar1 = Social_IsRemotePlayerOnline(iVar2,(XUID)local_res10.gcptr64);
-        lua_pushboolean(param_1,(uint)bVar1);
+        lua_pushboolean(luaVM,(uint)bVar1);
         goto LAB_140b3fdd8;
       }
     }
   }
   iVar3 = 0;
 LAB_140b3fdd8:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2294,7 +2298,7 @@ LAB_140b3fdd8:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetPresenceFields(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPresenceFields(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2304,21 +2308,21 @@ int __cdecl LUI_LuaCall_Social_GetPresenceFields(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 1) {
 LAB_140b3fe8e:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetPresenceFields( <xuidString> )");
+    luaL_error(luaVM,"USAGE: Social.GetPresenceFields( <xuidString> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) goto LAB_140b3fe8e;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      LUI_ToXUID(local_118,(int)param_1);
-      lua_createtable(param_1,0,9);
+      LUI_ToXUID(local_118,(int)luaVM);
+      lua_createtable(luaVM,0,9);
       local_118[0].maxstack.ptr64._0_1_ = 0;
       LUI_SetTableString("fullName",(char *)&local_118[0].maxstack,LUI_luaVM);
       local_118[0].marked = '\0';
@@ -2341,11 +2345,11 @@ LAB_140b3fe8e:
   }
   iVar2 = 0;
 LAB_140b3ff96:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2359,42 +2363,42 @@ LAB_140b3ff96:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetPresenceFieldsByPlatformId(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPresenceFieldsByPlatformId(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  XUID XVar4;
-  int iVar5;
+  char *str;
+  ulong64 platformId;
+  XUID XVar2;
+  int iVar3;
   undefined1 auStack_118 [48];
   char local_e8 [208];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_118;
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b4008e:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetPresenceFieldsByPlatformId( <platformIdString> )");
+    luaL_error(luaVM,"USAGE: Social.GetPresenceFieldsByPlatformId( <platformIdString> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) goto LAB_140b4008e;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      uVar3 = I_atoui64(pcVar2);
-      lua_createtable(param_1,0,9);
+      str = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      platformId = I_atoui64(str);
+      lua_createtable(luaVM,0,9);
       XUID::NullXUID();
       local_e8[0] = '\0';
       LUI_SetTableString("fullName",local_e8,LUI_luaVM);
       XUID::NullXUID();
-      XVar4 = XUID::NullXUID();
+      XVar2 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-      LUI_Social_SetPresenceBattletag((XUID)*XVar4.m_id,uVar3);
+      LUI_Social_SetPresenceBattletag((XUID)*XVar2.m_id,platformId);
       XUID::NullXUID();
       XUID::NullXUID();
       XUID::NullXUID();
@@ -2409,45 +2413,45 @@ LAB_140b4008e:
       goto LAB_140b401e1;
     }
   }
-  iVar5 = 0;
+  iVar3 = 0;
 LAB_140b401e1:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar3;
 }
 
 
 // 140B402B0  LUI_LuaCall_Social_RemoveFriend  (lui/lui_cod_social.cpp:1649)
 
-int __cdecl LUI_LuaCall_Social_RemoveFriend(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_RemoveFriend(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            lua_isstring(param_1,2);
+            lua_isstring(luaVM,2);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2456,22 +2460,22 @@ int __cdecl LUI_LuaCall_Social_RemoveFriend(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.RemoveFriend( <controllerIndex>, <platformIdString> )");
+  luaL_error(luaVM,"USAGE: Social.RemoveFriend( <controllerIndex>, <platformIdString> )");
 }
 
 
 // 140B40380  LUI_LuaCall_Social_HasFriendRequestFromPlatformId  (lui/lui_cod_social.cpp:1678)
 
-int __cdecl LUI_LuaCall_Social_HasFriendRequestFromPlatformId(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_HasFriendRequestFromPlatformId(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2481,16 +2485,16 @@ int __cdecl LUI_LuaCall_Social_HasFriendRequestFromPlatformId(lua_State *param_1
 
 // 140B403D0  LUI_LuaCall_Social_AcceptFriendRequest  (lui/lui_cod_social.cpp:1736)
 
-int __cdecl LUI_LuaCall_Social_AcceptFriendRequest(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_AcceptFriendRequest(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2500,16 +2504,16 @@ int __cdecl LUI_LuaCall_Social_AcceptFriendRequest(lua_State *param_1)
 
 // 140B40420  LUI_LuaCall_Social_RevokeFriendRequest  (lui/lui_cod_social.cpp:1780)
 
-int __cdecl LUI_LuaCall_Social_RevokeFriendRequest(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_RevokeFriendRequest(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2519,16 +2523,16 @@ int __cdecl LUI_LuaCall_Social_RevokeFriendRequest(lua_State *param_1)
 
 // 140B40470  LUI_LuaCall_Social_IgnoreFriendRequest  (lui/lui_cod_social.cpp:1820)
 
-int __cdecl LUI_LuaCall_Social_IgnoreFriendRequest(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IgnoreFriendRequest(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2538,16 +2542,16 @@ int __cdecl LUI_LuaCall_Social_IgnoreFriendRequest(lua_State *param_1)
 
 // 140B404C0  LUI_LuaCall_Social_GetAllRequestsSent  (lui/lui_cod_social.cpp:1879)
 
-int __cdecl LUI_LuaCall_Social_GetAllRequestsSent(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllRequestsSent(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2557,16 +2561,16 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsSent(lua_State *param_1)
 
 // 140B40510  LUI_LuaCall_Social_GetAllRequestsReceived  (lui/lui_cod_social.cpp:1929)
 
-int __cdecl LUI_LuaCall_Social_GetAllRequestsReceived(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllRequestsReceived(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2576,16 +2580,16 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsReceived(lua_State *param_1)
 
 // 140B40560  LUI_LuaCall_Social_GetAllBlockedPlayers  (lui/lui_cod_social.cpp:1968)
 
-int __cdecl LUI_LuaCall_Social_GetAllBlockedPlayers(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllBlockedPlayers(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2595,29 +2599,29 @@ int __cdecl LUI_LuaCall_Social_GetAllBlockedPlayers(lua_State *param_1)
 
 // 140B405B0  LUI_LuaCall_Social_BlockPlayer  (lui/lui_cod_social.cpp:2013)
 
-int __cdecl LUI_LuaCall_Social_BlockPlayer(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_BlockPlayer(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            lua_isstring(param_1,2);
+            lua_isstring(luaVM,2);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2626,30 +2630,30 @@ int __cdecl LUI_LuaCall_Social_BlockPlayer(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.BlockPlayer( <controllerIndex>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Social.BlockPlayer( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B40680  LUI_LuaCall_Social_UnblockPlayer  (lui/lui_cod_social.cpp:2081)
 
-int __cdecl LUI_LuaCall_Social_UnblockPlayer(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_UnblockPlayer(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        lua_isstring(param_1,1);
+        lua_isstring(luaVM,1);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2657,47 +2661,47 @@ int __cdecl LUI_LuaCall_Social_UnblockPlayer(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.UnblockPlayer( <platformIdString> )");
+  luaL_error(luaVM,"USAGE: Social.UnblockPlayer( <platformIdString> )");
 }
 
 
 // 140B40720  LUI_LuaCall_Social_CanWhisperUser  (lui/lui_cod_social.cpp:2119)
 
-int __cdecl LUI_LuaCall_Social_CanWhisperUser(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_CanWhisperUser(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   GCRef local_res10;
   
-  uVar3 = 1;
-  iVar2 = lua_gettop(param_1);
+  b = 1;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,1);
-              LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+              iVar2 = lui_tointeger32(luaVM,1);
+              LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
               bVar1 = OnlineChatManager::CanCommunicateWithUser
                                 (iVar2,PRIVATE_CHAT,(XUID)local_res10.gcptr64);
-              uVar3 = (uint)bVar1;
+              b = (uint)bVar1;
             }
           }
         }
-        lua_pushboolean(param_1,uVar3);
-        iVar2 = lua_gettop(param_1);
+        lua_pushboolean(luaVM,b);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 1) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2706,7 +2710,7 @@ int __cdecl LUI_LuaCall_Social_CanWhisperUser(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.CanWhisperUser( <controllerIndex>, <XUID> )");
+  luaL_error(luaVM,"USAGE: Social.CanWhisperUser( <controllerIndex>, <XUID> )");
 }
 
 
@@ -2714,45 +2718,44 @@ int __cdecl LUI_LuaCall_Social_CanWhisperUser(lua_State *param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Social_AddFriendCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_AddFriendCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  long64 lVar3;
+  char *name;
+  long64 lVar2;
   Online_Friends *this;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isstring(param_1,2);
+              iVar1 = lua_isstring(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  iVar1 = lui_tointeger32(param_1,1);
-                  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-                  lVar3 = lua_tointeger(param_1,3);
+                  iVar1 = lui_tointeger32(luaVM,1);
+                  name = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+                  lVar2 = lua_tointeger(luaVM,3);
                   this = Online_Friends::GetInstance();
-                  Online_Friends::Crossplay_AddPlayerByName(this,iVar1,pcVar2,(ClientPlatform)lVar3)
-                  ;
+                  Online_Friends::Crossplay_AddPlayerByName(this,iVar1,name,(ClientPlatform)lVar2);
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2762,44 +2765,44 @@ int __cdecl LUI_LuaCall_Social_AddFriendCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Social.AddFriendCrossplay( <controllerIndex>, <gamertag>, <searchPlatform> )");
 }
 
 
 // 140B409D0  LUI_LuaCall_Social_RemoveFriendCrossplay  (lui/lui_cod_social.cpp:2369)
 
-int __cdecl LUI_LuaCall_Social_RemoveFriendCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_RemoveFriendCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
   Online_Friends *this;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+              iVar1 = lui_tointeger32(luaVM,1);
+              LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
               this = Online_Friends::GetInstance();
               Online_Friends::Crossplay_RemoveFriend(this,iVar1,(XUID)local_res10.gcptr64);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2808,46 +2811,46 @@ int __cdecl LUI_LuaCall_Social_RemoveFriendCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.RemoveFriendCrossplay( <controllerIndex>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Social.RemoveFriendCrossplay( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B40AF0  LUI_LuaCall_Social_AcceptFriendRequestCrossplay  (lui/lui_cod_social.cpp:2396)
 
-int __cdecl LUI_LuaCall_Social_AcceptFriendRequestCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_AcceptFriendRequestCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
-  XUID XVar2;
+  XUID xuid;
   Online_Friends *this;
   XUID local_res10 [3];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
+              iVar1 = lui_tointeger32(luaVM,1);
               XUID::XUID(local_res10);
-              XVar2 = LUI_ToXUID((lua_State *)(local_res10 + 1),(int)param_1);
-              XUID::operator=(local_res10,(XUID *)XVar2.m_id);
+              xuid = LUI_ToXUID((lua_State *)(local_res10 + 1),(int)luaVM);
+              XUID::operator=(local_res10,(XUID *)xuid.m_id);
               this = Online_Friends::GetInstance();
               Online_Friends::Crossplay_AcceptFriendRequests(this,iVar1,local_res10,1);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2856,47 +2859,46 @@ int __cdecl LUI_LuaCall_Social_AcceptFriendRequestCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.AcceptFriendRequestCrossplay( <controllerIndex>, <xuidString> )"
-            );
+  luaL_error(luaVM,"USAGE: Social.AcceptFriendRequestCrossplay( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B40C30  LUI_LuaCall_Social_AddFriendCrossplayByXuid  (lui/lui_cod_social.cpp:2415)
 
-int __cdecl LUI_LuaCall_Social_AddFriendCrossplayByXuid(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_AddFriendCrossplayByXuid(lua_State *luaVM)
 
 {
   int iVar1;
-  XUID XVar2;
+  XUID xuid;
   Online_Friends *this;
   XUID local_res10 [3];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
+              iVar1 = lui_tointeger32(luaVM,1);
               XUID::XUID(local_res10);
-              XVar2 = LUI_ToXUID((lua_State *)(local_res10 + 1),(int)param_1);
-              XUID::operator=(local_res10,(XUID *)XVar2.m_id);
+              xuid = LUI_ToXUID((lua_State *)(local_res10 + 1),(int)luaVM);
+              XUID::operator=(local_res10,(XUID *)xuid.m_id);
               this = Online_Friends::GetInstance();
               Online_Friends::Crossplay_AddFriendsByXUID(this,iVar1,local_res10,1);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2905,43 +2907,43 @@ int __cdecl LUI_LuaCall_Social_AddFriendCrossplayByXuid(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.AddFriendCrossplayByXuid( <controllerIndex>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Social.AddFriendCrossplayByXuid( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B40D70  LUI_LuaCall_Social_RevokeFriendRequestCrossplay  (lui/lui_cod_social.cpp:2443)
 
-int __cdecl LUI_LuaCall_Social_RevokeFriendRequestCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_RevokeFriendRequestCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
   Online_Friends *this;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+              iVar1 = lui_tointeger32(luaVM,1);
+              LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
               this = Online_Friends::GetInstance();
               Online_Friends::Crossplay_CancelFriendRequest(this,iVar1,(XUID)local_res10.gcptr64);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2950,44 +2952,43 @@ int __cdecl LUI_LuaCall_Social_RevokeFriendRequestCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.RevokeFriendRequestCrossplay( <controllerIndex>, <xuidString> )"
-            );
+  luaL_error(luaVM,"USAGE: Social.RevokeFriendRequestCrossplay( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B40E90  LUI_LuaCall_Social_IgnoreFriendRequestCrossplay  (lui/lui_cod_social.cpp:2470)
 
-int __cdecl LUI_LuaCall_Social_IgnoreFriendRequestCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IgnoreFriendRequestCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
   Online_Friends *this;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+              iVar1 = lui_tointeger32(luaVM,1);
+              LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
               this = Online_Friends::GetInstance();
               Online_Friends::Crossplay_CancelFriendRequest(this,iVar1,(XUID)local_res10.gcptr64);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2996,8 +2997,7 @@ int __cdecl LUI_LuaCall_Social_IgnoreFriendRequestCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.IgnoreFriendRequestCrossplay( <controllerIndex>, <xuidString> )"
-            );
+  luaL_error(luaVM,"USAGE: Social.IgnoreFriendRequestCrossplay( <controllerIndex>, <xuidString> )");
 }
 
 
@@ -3007,17 +3007,17 @@ int __cdecl LUI_LuaCall_Social_IgnoreFriendRequestCrossplay(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetAllRequestsSentCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllRequestsSentCrossplay(lua_State *luaVM)
 
 {
   uint uVar1;
   DWFriend *pDVar2;
-  lua_State *plVar3;
-  int iVar4;
+  lua_State *luaVM_00;
+  int iVar3;
   Online_Friends *this;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
+  char *pcVar4;
+  int iVar5;
+  uint uVar6;
   undefined1 auStack_108 [32];
   uint local_e8 [2];
   DWFriend *local_e0;
@@ -3043,67 +3043,67 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsSentCrossplay(lua_State *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_108;
-  iVar4 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar4 != 1) || (iVar4 = lua_isnumber(param_1,1), iVar4 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if ((iVar3 != 1) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetAllRequestsSentCrossplay( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetAllRequestsSentCrossplay( <controllerIndex> )");
   }
-  iVar4 = lua_gettop(param_1);
-  if ((iVar4 == 1) && (iVar4 = lua_isnumber(param_1,1), iVar4 != 0)) {
-    iVar4 = lui_tointeger32(param_1,1);
-    uVar7 = 0;
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 == 1) && (iVar3 = lua_isnumber(luaVM,1), iVar3 != 0)) {
+    iVar3 = lui_tointeger32(luaVM,1);
+    uVar6 = 0;
     local_e8[0] = 0;
     this = Online_Friends::GetInstance();
-    Online_Friends::Crossplay_GetOutgoingFriendRequests(this,iVar4,&local_e0,local_e8);
-    lua_createtable(param_1,local_e8[0],0);
+    Online_Friends::Crossplay_GetOutgoingFriendRequests(this,iVar3,&local_e0,local_e8);
+    lua_createtable(luaVM,local_e8[0],0);
     if (local_e8[0] != 0) {
       do {
-        uVar1 = uVar7 + 1;
+        uVar1 = uVar6 + 1;
         lua_pushnumber(LUI_luaVM,(double)uVar1);
-        lua_createtable(param_1,0,4);
-        pDVar2 = local_e0 + uVar7;
+        lua_createtable(luaVM,0,4);
+        pDVar2 = local_e0 + uVar6;
         local_d8.m_id = (pDVar2->xuid).m_id;
         uStack_d0 = *(undefined8 *)pDVar2->name;
         uStack_c8 = *(undefined8 *)(pDVar2->name + 8);
         uStack_c0 = *(undefined8 *)(pDVar2->name + 0x10);
-        pcVar5 = local_e0[uVar7].name + 0x18;
-        local_b8 = *(undefined8 *)pcVar5;
-        uStack_b0 = *(undefined8 *)(pcVar5 + 8);
-        uStack_a8 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_a0 = *(undefined8 *)(pcVar5 + 0x18);
-        pcVar5 = local_e0[uVar7].name + 0x38;
-        local_98 = *(undefined8 *)pcVar5;
-        uStack_90 = *(undefined8 *)(pcVar5 + 8);
-        uStack_88 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_80 = *(undefined8 *)(pcVar5 + 0x18);
-        pcVar5 = local_e0[uVar7].nameWithHash + 0x18;
-        local_78 = *(undefined8 *)pcVar5;
-        uStack_70 = *(undefined8 *)(pcVar5 + 8);
-        uStack_68 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_60 = *(undefined8 *)(pcVar5 + 0x18);
-        local_58 = *(undefined8 *)(local_e0[uVar7].nameWithHash + 0x38);
-        uStack_50 = *(undefined8 *)(local_e0[uVar7].nameWithHash + 0x38 + 8);
+        pcVar4 = local_e0[uVar6].name + 0x18;
+        local_b8 = *(undefined8 *)pcVar4;
+        uStack_b0 = *(undefined8 *)(pcVar4 + 8);
+        uStack_a8 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_a0 = *(undefined8 *)(pcVar4 + 0x18);
+        pcVar4 = local_e0[uVar6].name + 0x38;
+        local_98 = *(undefined8 *)pcVar4;
+        uStack_90 = *(undefined8 *)(pcVar4 + 8);
+        uStack_88 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_80 = *(undefined8 *)(pcVar4 + 0x18);
+        pcVar4 = local_e0[uVar6].nameWithHash + 0x18;
+        local_78 = *(undefined8 *)pcVar4;
+        uStack_70 = *(undefined8 *)(pcVar4 + 8);
+        uStack_68 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_60 = *(undefined8 *)(pcVar4 + 0x18);
+        local_58 = *(undefined8 *)(local_e0[uVar6].nameWithHash + 0x38);
+        uStack_50 = *(undefined8 *)(local_e0[uVar6].nameWithHash + 0x38 + 8);
         Com_TruncatePlayerName((char *)&uStack_d0,local_48,0x24);
         LUI_SetTableString("subjectName",local_48,LUI_luaVM);
-        plVar3 = LUI_luaVM;
-        pcVar5 = XUID::ToString(&local_d8);
-        LUI_SetTableString("xuidString",pcVar5,plVar3);
+        luaVM_00 = LUI_luaVM;
+        pcVar4 = XUID::ToString(&local_d8);
+        LUI_SetTableString("xuidString",pcVar4,luaVM_00);
         lua_settable(LUI_luaVM,-3);
-        uVar7 = uVar1;
+        uVar6 = uVar1;
       } while (uVar1 < local_e8[0]);
     }
   }
   else {
-    iVar6 = 0;
+    iVar5 = 0;
   }
-  iVar4 = lua_gettop(param_1);
-  if (iVar6 <= iVar4) {
-    return iVar6;
+  iVar3 = lua_gettop(luaVM);
+  if (iVar5 <= iVar3) {
+    return iVar5;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3115,17 +3115,17 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsSentCrossplay(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetAllRequestsReceivedCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllRequestsReceivedCrossplay(lua_State *luaVM)
 
 {
   uint uVar1;
   DWFriend *pDVar2;
-  lua_State *plVar3;
-  int iVar4;
+  lua_State *luaVM_00;
+  int iVar3;
   Online_Friends *this;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
+  char *pcVar4;
+  int iVar5;
+  uint uVar6;
   undefined1 auStack_108 [32];
   uint local_e8 [2];
   DWFriend *local_e0;
@@ -3151,67 +3151,67 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsReceivedCrossplay(lua_State *param_
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_108;
-  iVar4 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar4 != 1) || (iVar4 = lua_isnumber(param_1,1), iVar4 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if ((iVar3 != 1) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetAllRequestsReceivedCrossplay( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetAllRequestsReceivedCrossplay( <controllerIndex> )");
   }
-  iVar4 = lua_gettop(param_1);
-  if ((iVar4 == 1) && (iVar4 = lua_isnumber(param_1,1), iVar4 != 0)) {
-    iVar4 = lui_tointeger32(param_1,1);
-    uVar7 = 0;
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 == 1) && (iVar3 = lua_isnumber(luaVM,1), iVar3 != 0)) {
+    iVar3 = lui_tointeger32(luaVM,1);
+    uVar6 = 0;
     local_e8[0] = 0;
     this = Online_Friends::GetInstance();
-    Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar4,&local_e0,local_e8);
-    lua_createtable(param_1,local_e8[0],0);
+    Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar3,&local_e0,local_e8);
+    lua_createtable(luaVM,local_e8[0],0);
     if (local_e8[0] != 0) {
       do {
-        uVar1 = uVar7 + 1;
+        uVar1 = uVar6 + 1;
         lua_pushnumber(LUI_luaVM,(double)uVar1);
-        lua_createtable(param_1,0,4);
-        pDVar2 = local_e0 + uVar7;
+        lua_createtable(luaVM,0,4);
+        pDVar2 = local_e0 + uVar6;
         local_d8.m_id = (pDVar2->xuid).m_id;
         uStack_d0 = *(undefined8 *)pDVar2->name;
         uStack_c8 = *(undefined8 *)(pDVar2->name + 8);
         uStack_c0 = *(undefined8 *)(pDVar2->name + 0x10);
-        pcVar5 = local_e0[uVar7].name + 0x18;
-        local_b8 = *(undefined8 *)pcVar5;
-        uStack_b0 = *(undefined8 *)(pcVar5 + 8);
-        uStack_a8 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_a0 = *(undefined8 *)(pcVar5 + 0x18);
-        pcVar5 = local_e0[uVar7].name + 0x38;
-        local_98 = *(undefined8 *)pcVar5;
-        uStack_90 = *(undefined8 *)(pcVar5 + 8);
-        uStack_88 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_80 = *(undefined8 *)(pcVar5 + 0x18);
-        pcVar5 = local_e0[uVar7].nameWithHash + 0x18;
-        local_78 = *(undefined8 *)pcVar5;
-        uStack_70 = *(undefined8 *)(pcVar5 + 8);
-        uStack_68 = *(undefined8 *)(pcVar5 + 0x10);
-        uStack_60 = *(undefined8 *)(pcVar5 + 0x18);
-        local_58 = *(undefined8 *)(local_e0[uVar7].nameWithHash + 0x38);
-        uStack_50 = *(undefined8 *)(local_e0[uVar7].nameWithHash + 0x38 + 8);
+        pcVar4 = local_e0[uVar6].name + 0x18;
+        local_b8 = *(undefined8 *)pcVar4;
+        uStack_b0 = *(undefined8 *)(pcVar4 + 8);
+        uStack_a8 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_a0 = *(undefined8 *)(pcVar4 + 0x18);
+        pcVar4 = local_e0[uVar6].name + 0x38;
+        local_98 = *(undefined8 *)pcVar4;
+        uStack_90 = *(undefined8 *)(pcVar4 + 8);
+        uStack_88 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_80 = *(undefined8 *)(pcVar4 + 0x18);
+        pcVar4 = local_e0[uVar6].nameWithHash + 0x18;
+        local_78 = *(undefined8 *)pcVar4;
+        uStack_70 = *(undefined8 *)(pcVar4 + 8);
+        uStack_68 = *(undefined8 *)(pcVar4 + 0x10);
+        uStack_60 = *(undefined8 *)(pcVar4 + 0x18);
+        local_58 = *(undefined8 *)(local_e0[uVar6].nameWithHash + 0x38);
+        uStack_50 = *(undefined8 *)(local_e0[uVar6].nameWithHash + 0x38 + 8);
         Com_TruncatePlayerName((char *)&uStack_d0,local_48,0x24);
         LUI_SetTableString("subjectName",local_48,LUI_luaVM);
-        plVar3 = LUI_luaVM;
-        pcVar5 = XUID::ToString(&local_d8);
-        LUI_SetTableString("xuidString",pcVar5,plVar3);
+        luaVM_00 = LUI_luaVM;
+        pcVar4 = XUID::ToString(&local_d8);
+        LUI_SetTableString("xuidString",pcVar4,luaVM_00);
         lua_settable(LUI_luaVM,-3);
-        uVar7 = uVar1;
+        uVar6 = uVar1;
       } while (uVar1 < local_e8[0]);
     }
   }
   else {
-    iVar6 = 0;
+    iVar5 = 0;
   }
-  iVar4 = lua_gettop(param_1);
-  if (iVar6 <= iVar4) {
-    return iVar6;
+  iVar3 = lua_gettop(luaVM);
+  if (iVar5 <= iVar3) {
+    return iVar5;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3220,64 +3220,64 @@ int __cdecl LUI_LuaCall_Social_GetAllRequestsReceivedCrossplay(lua_State *param_
 // 140B41510  LUI_LuaCall_Social_GetAllBlockedPlayersCrossplay  (lui/lui_cod_social.cpp:2586)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Social_GetAllBlockedPlayersCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetAllBlockedPlayersCrossplay(lua_State *luaVM)
 
 {
-  uint uVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  int iVar4;
+  uint narray;
+  lua_State *luaVM_00;
+  bool bVar1;
+  int iVar2;
   OnlineUserLists *this;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
+  char *value;
+  int iVar3;
+  uint index;
   UserList *local_res10;
   User *local_res18 [2];
   
-  iVar4 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar4 != 1) || (iVar4 = lua_isnumber(param_1,1), iVar4 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetAllBlockedPlayersCrossplay( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetAllBlockedPlayersCrossplay( <controllerIndex> )");
   }
-  iVar4 = lua_gettop(param_1);
-  uVar7 = 0;
-  if ((iVar4 == 1) && (iVar4 = lua_isnumber(param_1,1), iVar4 != 0)) {
-    iVar4 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  index = 0;
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     local_res10 = (UserList *)0x0;
     this = OnlineUserLists::GetInstance();
-    bVar3 = OnlineUserLists::GetUserList(this,iVar4,BLOCKED_PLAYERS,&local_res10);
-    if (bVar3) {
-      uVar1 = local_res10->m_numUsers;
-      lua_createtable(param_1,uVar1,0);
-      if (0 < (int)uVar1) {
+    bVar1 = OnlineUserLists::GetUserList(this,iVar2,BLOCKED_PLAYERS,&local_res10);
+    if (bVar1) {
+      narray = local_res10->m_numUsers;
+      lua_createtable(luaVM,narray,0);
+      if (0 < (int)narray) {
         do {
           local_res18[0] = (User *)0x0;
-          bVar3 = UserList::GetUserByIndex(local_res10,uVar7,local_res18);
-          if (bVar3) {
-            lua_pushnumber(param_1,(double)(int)(uVar7 + 1));
-            lua_createtable(param_1,0,2);
+          bVar1 = UserList::GetUserByIndex(local_res10,index,local_res18);
+          if (bVar1) {
+            lua_pushnumber(luaVM,(double)(int)(index + 1));
+            lua_createtable(luaVM,0,2);
             LUI_SetTableString("name",local_res18[0]->name,LUI_luaVM);
-            plVar2 = LUI_luaVM;
-            pcVar5 = XUID::ToString(&local_res18[0]->xuid);
-            LUI_SetTableString("xuidString",pcVar5,plVar2);
-            lua_settable(param_1,-3);
+            luaVM_00 = LUI_luaVM;
+            value = XUID::ToString(&local_res18[0]->xuid);
+            LUI_SetTableString("xuidString",value,luaVM_00);
+            lua_settable(luaVM,-3);
           }
-          uVar7 = uVar7 + 1;
-        } while ((int)uVar7 < (int)uVar1);
+          index = index + 1;
+        } while ((int)index < (int)narray);
       }
       goto LAB_140b41675;
     }
   }
-  iVar6 = 0;
+  iVar3 = 0;
 LAB_140b41675:
-  iVar4 = lua_gettop(param_1);
-  if (iVar6 <= iVar4) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar3 <= iVar2) {
+    return iVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3285,44 +3285,44 @@ LAB_140b41675:
 
 // 140B41720  LUI_LuaCall_Social_BlockPlayerCrossplay  (lui/lui_cod_social.cpp:2632)
 
-int __cdecl LUI_LuaCall_Social_BlockPlayerCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_BlockPlayerCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *name;
   Online_BlockList *this;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isstring(param_1,2);
+              iVar1 = lua_isstring(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  iVar1 = lui_tointeger32(param_1,1);
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
-                  pcVar2 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                  iVar1 = lui_tointeger32(luaVM,1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
+                  name = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                   this = Online_BlockList::GetInstance();
-                  Online_BlockList::BlockPlayerOnDW(this,iVar1,(XUID)local_res10.gcptr64,pcVar2);
+                  Online_BlockList::BlockPlayerOnDW(this,iVar1,(XUID)local_res10.gcptr64,name);
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -3332,44 +3332,43 @@ int __cdecl LUI_LuaCall_Social_BlockPlayerCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.BlockPlayerCrossplay( <controllerIndex>, <xuidString>, <name> )"
-            );
+  luaL_error(luaVM,"USAGE: Social.BlockPlayerCrossplay( <controllerIndex>, <xuidString>, <name> )");
 }
 
 
 // 140B418A0  LUI_LuaCall_Social_UnblockPlayerCrossplay  (lui/lui_cod_social.cpp:2662)
 
-int __cdecl LUI_LuaCall_Social_UnblockPlayerCrossplay(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_UnblockPlayerCrossplay(lua_State *luaVM)
 
 {
   int iVar1;
   Online_BlockList *this;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,2);
+            iVar1 = lua_isstring(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+              iVar1 = lui_tointeger32(luaVM,1);
+              LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
               this = Online_BlockList::GetInstance();
               Online_BlockList::UnblockPlayerOnDW(this,iVar1,(XUID)local_res10.gcptr64);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -3378,13 +3377,13 @@ int __cdecl LUI_LuaCall_Social_UnblockPlayerCrossplay(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.UnblockPlayerCrossplay( <controllerIndex>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Social.UnblockPlayerCrossplay( <controllerIndex>, <xuidString> )");
 }
 
 
 // 140B419C0  LUI_LuaCall_Social_GetFriendTab  (lui/lui_cod_social.cpp:2689)
 
-int __cdecl LUI_LuaCall_Social_GetFriendTab(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetFriendTab(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3396,30 +3395,30 @@ int __cdecl LUI_LuaCall_Social_GetFriendTab(lua_State *param_1)
   int iVar6;
   GCRef local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar6 = 1;
   if (iVar2 != 2) {
 LAB_140b419f9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetFriendTab( <controllerIndex>, <xuidString> )");
+    luaL_error(luaVM,"USAGE: Social.GetFriendTab( <controllerIndex>, <xuidString> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b419f9;
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) goto LAB_140b419f9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        lVar4 = lua_tointeger(param_1,1);
-        LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+        lVar4 = lua_tointeger(luaVM,1);
+        LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
         pOVar5 = Online_Friends::GetInstance();
         iVar2 = (int)lVar4;
         bVar1 = Online_Friends::IsFriendByID(pOVar5,iVar2,(XUID)local_res10.gcptr64);
         if (bVar1) {
-          lua_pushinteger(param_1,0);
+          lua_pushinteger(luaVM,0);
         }
         else {
           pOVar5 = Online_Friends::GetInstance();
@@ -3428,14 +3427,14 @@ LAB_140b419f9:
             this = Online_MetPlayer::GetInstance();
             iVar2 = Online_MetPlayer::GetPositionByXuid(this,iVar2,(XUID)local_res10.gcptr64);
             if (iVar2 == -1) {
-              lua_pushinteger(param_1,-1);
+              lua_pushinteger(luaVM,-1);
             }
             else {
-              lua_pushinteger(param_1,3);
+              lua_pushinteger(luaVM,3);
             }
           }
           else {
-            lua_pushinteger(param_1,4);
+            lua_pushinteger(luaVM,4);
           }
         }
         goto LAB_140b41ae9;
@@ -3444,11 +3443,11 @@ LAB_140b419f9:
   }
   iVar6 = 0;
 LAB_140b41ae9:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar6) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3458,35 +3457,35 @@ LAB_140b41ae9:
 
 // 140B41B80  LUI_LuaCall_Social_GetPlayerCrossplayGamertag  (lui/lui_cod_social.cpp:2734)
 
-int __cdecl LUI_LuaCall_Social_GetPlayerCrossplayGamertag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPlayerCrossplayGamertag(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *str;
   
-  pcVar3 = "";
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  str = "";
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetPlayerCrossplayGamertag( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetPlayerCrossplayGamertag( <controllerIndex> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     bVar1 = Live_IsUserSignedInToDemonware(iVar2);
     if (bVar1) {
-      pcVar3 = Live_GetLocalClientName(iVar2);
+      str = Live_GetLocalClientName(iVar2);
     }
   }
-  lua_pushstring(param_1,pcVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,str);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3497,7 +3496,7 @@ int __cdecl LUI_LuaCall_Social_GetPlayerCrossplayGamertag(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetPlatformFriendCrossplayGamertag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPlatformFriendCrossplayGamertag(lua_State *luaVM)
 
 {
   int iVar1;
@@ -3507,12 +3506,12 @@ int __cdecl LUI_LuaCall_Social_GetPlatformFriendCrossplayGamertag(lua_State *par
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   local_38[0] = '\0';
-  lua_pushstring(param_1,local_38);
-  iVar1 = lua_gettop(param_1);
+  lua_pushstring(luaVM,local_38);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3522,111 +3521,111 @@ int __cdecl LUI_LuaCall_Social_GetPlatformFriendCrossplayGamertag(lua_State *par
 
 // 140B41D10  LUI_LuaCall_Social_GetXuidFromFriendPlatformId  (lui/lui_cod_social.cpp:2802)
 
-int __cdecl LUI_LuaCall_Social_GetXuidFromFriendPlatformId(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetXuidFromFriendPlatformId(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  ulong64 uVar4;
-  Online_Friends *pOVar5;
-  XUID XVar6;
-  int iVar7;
+  uint friendIndex;
+  char *pcVar2;
+  ulong64 platformId;
+  Online_Friends *pOVar3;
+  XUID xuid;
+  int iVar4;
   XUID local_res10;
   undefined1 local_res18 [16];
   
-  iVar1 = lua_gettop(param_1);
-  iVar7 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 2) {
 LAB_140b41d46:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Social.GetXuidFromFriendPlatformId( <controllerIndex>, <platformIdString> )")
     ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b41d46;
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) goto LAB_140b41d46;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        uVar2 = lui_tointeger32(param_1,1);
-        pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-        uVar4 = I_atoui64(pcVar3);
+        friendIndex = lui_tointeger32(luaVM,1);
+        pcVar2 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+        platformId = I_atoui64(pcVar2);
         XUID::NullXUID();
-        pOVar5 = Online_Friends::GetInstance();
-        iVar1 = Online_Friends::FindIndexByPlatformId(pOVar5,uVar2,uVar4);
+        pOVar3 = Online_Friends::GetInstance();
+        iVar1 = Online_Friends::FindIndexByPlatformId(pOVar3,friendIndex,platformId);
         if (iVar1 != -1) {
-          pOVar5 = Online_Friends::GetInstance();
-          XVar6 = Online_Friends::GetUserId(pOVar5,(int)local_res18,uVar2);
-          XUID::operator=(&local_res10,(XUID *)XVar6.m_id);
+          pOVar3 = Online_Friends::GetInstance();
+          xuid = Online_Friends::GetUserId(pOVar3,(int)local_res18,friendIndex);
+          XUID::operator=(&local_res10,(XUID *)xuid.m_id);
         }
-        pcVar3 = XUID::ToString(&local_res10);
-        lua_pushstring(param_1,pcVar3);
+        pcVar2 = XUID::ToString(&local_res10);
+        lua_pushstring(luaVM,pcVar2);
         goto LAB_140b41e28;
       }
     }
   }
-  iVar7 = 0;
+  iVar4 = 0;
 LAB_140b41e28:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar7) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar7;
+  return iVar4;
 }
 
 
 // 140B41EB0  LUI_LuaCall_Social_GetPartyInvitationsCount  (lui/lui_cod_social.cpp:2838)
 
-int __cdecl LUI_LuaCall_Social_GetPartyInvitationsCount(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPartyInvitationsCount(lua_State *luaVM)
 
 {
   int iVar1;
-  InvitationType IVar2;
-  uint uVar3;
+  InvitationType type;
+  uint uVar2;
   Online_InvitationManager *this;
-  int iVar4;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b41ed9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetPartyInvitationsCount( invitationType )");
+    luaL_error(luaVM,"USAGE: Social.GetPartyInvitationsCount( invitationType )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b41ed9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      IVar2 = lui_tointeger32(param_1,1);
+      type = lui_tointeger32(luaVM,1);
       this = Online_InvitationManager::GetInstance();
-      uVar3 = Online_InvitationManager::GetInviteCount(this,IVar2);
-      lua_pushinteger(param_1,(ulonglong)uVar3);
+      uVar2 = Online_InvitationManager::GetInviteCount(this,type);
+      lua_pushinteger(luaVM,(ulonglong)uVar2);
       goto LAB_140b41f35;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b41f35:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -3636,76 +3635,76 @@ LAB_140b41f35:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetPartyInvitations(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPartyInvitations(lua_State *luaVM)
 
 {
   int iVar1;
-  InvitationType IVar2;
-  uint uVar3;
+  InvitationType type;
+  uint narray;
   Online_InvitationManager *this;
-  tm *ptVar4;
-  char *pcVar5;
-  char *pcVar6;
+  tm *ptVar2;
+  char *pcVar3;
+  char *replaceString;
   Online_Invitation *this_00;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
-  uint *puVar10;
+  int iVar4;
+  longlong lVar5;
+  uint uVar6;
+  uint *puVar7;
   undefined1 auStack_568 [32];
   ulonglong local_548 [2];
   Online_Invitation local_538 [16];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_568;
-  iVar1 = lua_gettop(param_1);
-  iVar7 = 1;
-  if ((iVar1 != 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar1 != 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetPartyInvitations( invitationType )");
+    luaL_error(luaVM,"USAGE: Social.GetPartyInvitations( invitationType )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 1) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) {
-    IVar2 = lui_tointeger32(param_1,1);
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) {
+    type = lui_tointeger32(luaVM,1);
     this_00 = local_538;
-    lVar8 = 0x10;
+    lVar5 = 0x10;
     do {
       Online_Invitation::Online_Invitation(this_00);
       this_00 = this_00 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
     this = Online_InvitationManager::GetInstance();
-    uVar3 = Online_InvitationManager::GetInvites(this,IVar2,local_538,0x10);
-    lua_createtable(param_1,uVar3,0);
-    uVar9 = 0;
-    if (uVar3 != 0) {
-      puVar10 = &local_538[0].m_invitationId;
+    narray = Online_InvitationManager::GetInvites(this,type,local_538,0x10);
+    lua_createtable(luaVM,narray,0);
+    uVar6 = 0;
+    if (narray != 0) {
+      puVar7 = &local_538[0].m_invitationId;
       do {
-        uVar9 = uVar9 + 1;
-        lua_pushnumber(param_1,(double)uVar9);
-        lua_createtable(param_1,0,2);
-        LUI_SetTableString("inviterName",(char *)(puVar10 + -0xb),LUI_luaVM);
-        LUI_SetTableInt("invitationID",(ulonglong)*puVar10,LUI_luaVM);
-        local_548[0] = (ulonglong)puVar10[-2];
-        ptVar4 = _localtime64((__time64_t *)local_548);
-        pcVar5 = SEH_StringEd_GetString("LUA_MENU/REQUEST_SENT");
-        pcVar6 = LUI_Social_FormatTime((tm *)ptVar4);
-        pcVar5 = UI_ReplaceConversionString(pcVar5,pcVar6);
-        LUI_SetTableString("timeSent",pcVar5,LUI_luaVM);
-        lua_settable(param_1,-3);
-        puVar10 = puVar10 + 0x14;
-      } while (uVar9 < uVar3);
+        uVar6 = uVar6 + 1;
+        lua_pushnumber(luaVM,(double)uVar6);
+        lua_createtable(luaVM,0,2);
+        LUI_SetTableString("inviterName",(char *)(puVar7 + -0xb),LUI_luaVM);
+        LUI_SetTableInt("invitationID",(ulonglong)*puVar7,LUI_luaVM);
+        local_548[0] = (ulonglong)puVar7[-2];
+        ptVar2 = _localtime64((__time64_t *)local_548);
+        pcVar3 = SEH_StringEd_GetString("LUA_MENU/REQUEST_SENT");
+        replaceString = LUI_Social_FormatTime((tm *)ptVar2);
+        pcVar3 = UI_ReplaceConversionString(pcVar3,replaceString);
+        LUI_SetTableString("timeSent",pcVar3,LUI_luaVM);
+        lua_settable(luaVM,-3);
+        puVar7 = puVar7 + 0x14;
+      } while (uVar6 < narray);
     }
   }
   else {
-    iVar7 = 0;
+    iVar4 = 0;
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar7 <= iVar1) {
-    return iVar7;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar4 <= iVar1) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3717,63 +3716,63 @@ int __cdecl LUI_LuaCall_Social_GetPartyInvitations(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetPartyInvitationsAllPlatform(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetPartyInvitationsAllPlatform(lua_State *luaVM)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint narray;
+  int iVar1;
   Online_InvitationManager *this;
-  tm *ptVar3;
-  char *pcVar4;
-  char *pcVar5;
+  tm *ptVar2;
+  char *pcVar3;
+  char *replaceString;
   Online_Invitation *this_00;
-  char *pcVar6;
-  longlong lVar7;
-  uint uVar8;
+  char *value;
+  longlong lVar4;
+  uint uVar5;
   char acStack_558 [32];
   ulonglong local_538 [2];
   Online_Invitation local_528 [16];
   ulonglong local_28;
   
-  pcVar4 = acStack_558;
+  pcVar3 = acStack_558;
   local_28 = __security_cookie ^ (ulonglong)acStack_558;
   this_00 = local_528;
-  lVar7 = 0x10;
+  lVar4 = 0x10;
   do {
     Online_Invitation::Online_Invitation(this_00);
     this_00 = this_00 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   this = Online_InvitationManager::GetInstance();
-  uVar1 = Online_InvitationManager::GetInvites(this,INVITE_ALL,local_528,0x10);
-  lua_createtable(param_1,uVar1,0);
-  uVar8 = 0;
-  if (uVar1 != 0) {
+  narray = Online_InvitationManager::GetInvites(this,INVITE_ALL,local_528,0x10);
+  lua_createtable(luaVM,narray,0);
+  uVar5 = 0;
+  if (narray != 0) {
     do {
-      pcVar6 = pcVar4 + 0x50;
-      uVar8 = uVar8 + 1;
-      lua_pushnumber(param_1,(double)uVar8);
-      lua_createtable(param_1,0,7);
-      LUI_SetTableString("fullName",pcVar6,LUI_luaVM);
-      LUI_SetTableInt("invitationID",(ulonglong)*(uint *)(pcVar4 + 0x7c),LUI_luaVM);
-      LUI_Social_SetPlayerCardTableData((XUID)*(ulong64 *)(pcVar4 + 0x48),pcVar6);
-      local_538[0] = (ulonglong)*(uint *)(pcVar4 + 0x74);
-      ptVar3 = _localtime64((__time64_t *)local_538);
-      pcVar4 = SEH_StringEd_GetString("LUA_MENU/REQUEST_SENT");
-      pcVar5 = LUI_Social_FormatTime((tm *)ptVar3);
-      pcVar4 = UI_ReplaceConversionString(pcVar4,pcVar5);
-      LUI_SetTableString("timeInfo",pcVar4,LUI_luaVM);
-      lua_settable(param_1,-3);
-      pcVar4 = pcVar6;
-    } while (uVar8 < uVar1);
+      value = pcVar3 + 0x50;
+      uVar5 = uVar5 + 1;
+      lua_pushnumber(luaVM,(double)uVar5);
+      lua_createtable(luaVM,0,7);
+      LUI_SetTableString("fullName",value,LUI_luaVM);
+      LUI_SetTableInt("invitationID",(ulonglong)*(uint *)(pcVar3 + 0x7c),LUI_luaVM);
+      LUI_Social_SetPlayerCardTableData((XUID)*(ulong64 *)(pcVar3 + 0x48),value);
+      local_538[0] = (ulonglong)*(uint *)(pcVar3 + 0x74);
+      ptVar2 = _localtime64((__time64_t *)local_538);
+      pcVar3 = SEH_StringEd_GetString("LUA_MENU/REQUEST_SENT");
+      replaceString = LUI_Social_FormatTime((tm *)ptVar2);
+      pcVar3 = UI_ReplaceConversionString(pcVar3,replaceString);
+      LUI_SetTableString("timeInfo",pcVar3,LUI_luaVM);
+      lua_settable(luaVM,-3);
+      pcVar3 = value;
+    } while (uVar5 < narray);
   }
-  iVar2 = lua_gettop(param_1);
-  if (0 < iVar2) {
+  iVar1 = lua_gettop(luaVM);
+  if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3781,51 +3780,51 @@ int __cdecl LUI_LuaCall_Social_GetPartyInvitationsAllPlatform(lua_State *param_1
 
 // 140B42490  LUI_LuaCall_Social_ResolveXuidToPlatformIdAsync  (lui/lui_cod_social.cpp:2958)
 
-int __cdecl LUI_LuaCall_Social_ResolveXuidToPlatformIdAsync(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_ResolveXuidToPlatformIdAsync(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   long64 lVar3;
-  char *pcVar4;
+  char *luiCallbackName;
   UIUserIdResolver *this;
-  uint uVar5;
+  uint b;
   XUID local_res10;
   
-  uVar5 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isstring(param_1,2);
+              iVar2 = lua_isstring(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isstring(param_1,3);
+                iVar2 = lua_isstring(luaVM,3);
                 if (iVar2 != 0) {
-                  lVar3 = lua_tointeger(param_1,1);
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
-                  pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                  lVar3 = lua_tointeger(luaVM,1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
+                  luiCallbackName = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                   this = UIUserIdResolver::GetInstance();
                   bVar1 = UIUserIdResolver::QueuePlatformIdResolveRequest
-                                    (this,(int)lVar3,&local_res10,pcVar4);
-                  uVar5 = (uint)bVar1;
+                                    (this,(int)lVar3,&local_res10,luiCallbackName);
+                  b = (uint)bVar1;
                 }
               }
             }
           }
-          lua_pushboolean(param_1,uVar5);
-          iVar2 = lua_gettop(param_1);
+          lua_pushboolean(luaVM,b);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 1) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -3835,7 +3834,7 @@ int __cdecl LUI_LuaCall_Social_ResolveXuidToPlatformIdAsync(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Social.ResolveXuidToPlatformIdAsync( <controllerIndex>, <xuidString>, <eventCallbackString> )"
             );
 }
@@ -3845,51 +3844,51 @@ int __cdecl LUI_LuaCall_Social_ResolveXuidToPlatformIdAsync(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Social_ResolveXuidToUsernameAsync(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_ResolveXuidToUsernameAsync(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   long64 lVar3;
-  char *pcVar4;
+  char *luiCallbackName;
   UIUsernameResolver *this;
-  uint uVar5;
+  uint b;
   XUID local_res10;
   
-  uVar5 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isstring(param_1,2);
+              iVar2 = lua_isstring(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isstring(param_1,3);
+                iVar2 = lua_isstring(luaVM,3);
                 if (iVar2 != 0) {
-                  lVar3 = lua_tointeger(param_1,1);
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
-                  pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                  lVar3 = lua_tointeger(luaVM,1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
+                  luiCallbackName = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                   this = UIUsernameResolver::GetInstance();
                   bVar1 = UIUsernameResolver::QueueUsernameResolveRequest
-                                    (this,(int)lVar3,&local_res10,pcVar4);
-                  uVar5 = (uint)bVar1;
+                                    (this,(int)lVar3,&local_res10,luiCallbackName);
+                  b = (uint)bVar1;
                 }
               }
             }
           }
-          lua_pushboolean(param_1,uVar5);
-          iVar2 = lua_gettop(param_1);
+          lua_pushboolean(luaVM,b);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 1) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -3899,7 +3898,7 @@ int __cdecl LUI_LuaCall_Social_ResolveXuidToUsernameAsync(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Social.ResolveXuidToUsernameAsync( <controllerIndex>, <xuidString>, <eventCallbackString> )"
             );
 }
@@ -3907,7 +3906,7 @@ int __cdecl LUI_LuaCall_Social_ResolveXuidToUsernameAsync(lua_State *param_1)
 
 // 140B427B0  LUI_LuaCall_Social_IsRecentPlayerListFetched  (lui/lui_cod_social.cpp:3000)
 
-int __cdecl LUI_LuaCall_Social_IsRecentPlayerListFetched(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_IsRecentPlayerListFetched(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3915,33 +3914,33 @@ int __cdecl LUI_LuaCall_Social_IsRecentPlayerListFetched(lua_State *param_1)
   OnlineUserLists *this;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_140b427d9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.IsRecentPlayerListFetched( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.IsRecentPlayerListFetched( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b427d9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
+      iVar2 = lui_tointeger32(luaVM,1);
       this = OnlineUserLists::GetInstance();
       bVar1 = OnlineUserLists::IsListFetched(this,iVar2,RECENT_PLAYERS);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_140b42839;
     }
   }
   iVar3 = 0;
 LAB_140b42839:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3951,25 +3950,25 @@ LAB_140b42839:
 
 // 140B428A0  LUI_LuaCall_Social_CheckChatBlocked  (lui/lui_cod_social.cpp:3040)
 
-int __cdecl LUI_LuaCall_Social_CheckChatBlocked(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_CheckChatBlocked(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      lua_pushboolean(param_1,0);
-      lua_pushinteger(param_1,0);
-      lua_pushinteger(param_1,0);
-      lua_pushinteger(param_1,0);
-      lua_pushinteger(param_1,0);
-      iVar1 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,0);
+      lua_pushinteger(luaVM,0);
+      lua_pushinteger(luaVM,0);
+      lua_pushinteger(luaVM,0);
+      lua_pushinteger(luaVM,0);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 5) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -3977,7 +3976,7 @@ int __cdecl LUI_LuaCall_Social_CheckChatBlocked(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Social.CheckChatBlocked()\n");
+  luaL_error(luaVM,"USAGE: Social.CheckChatBlocked()\n");
 }
 
 
@@ -3987,17 +3986,17 @@ int __cdecl LUI_LuaCall_Social_CheckChatBlocked(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetSentInvitesAllPlatform(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetSentInvitesAllPlatform(lua_State *luaVM)
 
 {
   uint uVar1;
-  lua_State *plVar2;
-  int iVar3;
+  lua_State *luaVM_00;
+  int iVar2;
   Online_Friends *this;
-  char *pcVar4;
-  uint uVar5;
+  char *value;
+  uint uVar3;
   DWFriend *this_00;
-  int iVar6;
+  int iVar4;
   undefined1 auStack_78 [32];
   uint local_58 [2];
   DWFriend *local_50;
@@ -4005,48 +4004,48 @@ int __cdecl LUI_LuaCall_Social_GetSentInvitesAllPlatform(lua_State *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar3 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar3 != 1) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetSentInvitesAllPlatform( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetSentInvitesAllPlatform( <controllerIndex> )");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 == 1) && (iVar3 = lua_isnumber(param_1,1), iVar3 != 0)) {
-    iVar3 = lui_tointeger32(param_1,1);
-    uVar5 = 0;
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
+    uVar3 = 0;
     local_58[0] = 0;
     this = Online_Friends::GetInstance();
-    Online_Friends::Crossplay_GetOutgoingFriendRequests(this,iVar3,&local_50,local_58);
-    lua_createtable(param_1,local_58[0],0);
+    Online_Friends::Crossplay_GetOutgoingFriendRequests(this,iVar2,&local_50,local_58);
+    lua_createtable(luaVM,local_58[0],0);
     if (local_58[0] != 0) {
       do {
-        uVar1 = uVar5 + 1;
+        uVar1 = uVar3 + 1;
         lua_pushnumber(LUI_luaVM,(double)uVar1);
-        lua_createtable(param_1,0,7);
-        Com_TruncatePlayerName(local_50[uVar5].name,local_48,0x24);
+        lua_createtable(luaVM,0,7);
+        Com_TruncatePlayerName(local_50[uVar3].name,local_48,0x24);
         LUI_SetTableString("fullName",local_48,LUI_luaVM);
-        plVar2 = LUI_luaVM;
-        this_00 = local_50 + uVar5;
-        pcVar4 = XUID::ToString(&this_00->xuid);
-        LUI_SetTableString("xuid",pcVar4,plVar2);
+        luaVM_00 = LUI_luaVM;
+        this_00 = local_50 + uVar3;
+        value = XUID::ToString(&this_00->xuid);
+        LUI_SetTableString("xuid",value,luaVM_00);
         LUI_Social_SetPlayerCardTableData((XUID)(this_00->xuid).m_id,local_48);
         LUI_SetTableInt("playerDataType",1,LUI_luaVM);
         lua_settable(LUI_luaVM,-3);
-        uVar5 = uVar1;
+        uVar3 = uVar1;
       } while (uVar1 < local_58[0]);
     }
   }
   else {
-    iVar6 = 0;
+    iVar4 = 0;
   }
-  iVar3 = lua_gettop(param_1);
-  if (iVar6 <= iVar3) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar4 <= iVar2) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4058,16 +4057,16 @@ int __cdecl LUI_LuaCall_Social_GetSentInvitesAllPlatform(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Social_GetReceivedRequestsAllPlatform(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetReceivedRequestsAllPlatform(lua_State *luaVM)
 
 {
   uint uVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  int iVar4;
+  lua_State *luaVM_00;
+  bool bVar2;
+  int iVar3;
   Online_Friends *this;
-  char *pcVar5;
-  uint uVar6;
+  char *value;
+  uint uVar4;
   DWFriend *this_00;
   undefined1 auStack_68 [32];
   uint local_48 [2];
@@ -4076,50 +4075,50 @@ int __cdecl LUI_LuaCall_Social_GetReceivedRequestsAllPlatform(lua_State *param_1
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  iVar4 = lua_gettop(param_1);
-  if ((iVar4 != 1) || (iVar4 = lua_isnumber(param_1,1), iVar4 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 != 1) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetReceivedRequestsAllPlatform( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetReceivedRequestsAllPlatform( <controllerIndex> )");
   }
-  iVar4 = lua_gettop(param_1);
-  if ((iVar4 == 1) && (iVar4 = lua_isnumber(param_1,1), iVar4 != 0)) {
-    iVar4 = lui_tointeger32(param_1,1);
-    uVar6 = 0;
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 == 1) && (iVar3 = lua_isnumber(luaVM,1), iVar3 != 0)) {
+    iVar3 = lui_tointeger32(luaVM,1);
+    uVar4 = 0;
     local_48[0] = 0;
     this = Online_Friends::GetInstance();
-    bVar3 = Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar4,&local_40,local_48);
-    if (bVar3) {
-      lua_createtable(param_1,local_48[0],0);
+    bVar2 = Online_Friends::Crossplay_GetIncomingFriendRequests(this,iVar3,&local_40,local_48);
+    if (bVar2) {
+      lua_createtable(luaVM,local_48[0],0);
       if (local_48[0] != 0) {
         do {
-          uVar1 = uVar6 + 1;
+          uVar1 = uVar4 + 1;
           lua_pushnumber(LUI_luaVM,(double)uVar1);
-          lua_createtable(param_1,0,7);
-          Com_TruncatePlayerName(local_40[uVar6].name,local_38,0x24);
+          lua_createtable(luaVM,0,7);
+          Com_TruncatePlayerName(local_40[uVar4].name,local_38,0x24);
           LUI_SetTableString("fullName",local_38,LUI_luaVM);
-          plVar2 = LUI_luaVM;
-          this_00 = local_40 + uVar6;
-          pcVar5 = XUID::ToString(&this_00->xuid);
-          LUI_SetTableString("xuid",pcVar5,plVar2);
+          luaVM_00 = LUI_luaVM;
+          this_00 = local_40 + uVar4;
+          value = XUID::ToString(&this_00->xuid);
+          LUI_SetTableString("xuid",value,luaVM_00);
           LUI_Social_SetPlayerCardTableData((XUID)(this_00->xuid).m_id,local_38);
           LUI_SetTableInt("playerDataType",1,LUI_luaVM);
           lua_settable(LUI_luaVM,-3);
-          uVar6 = uVar1;
+          uVar4 = uVar1;
         } while (uVar1 < local_48[0]);
       }
-      uVar6 = 1;
+      uVar4 = 1;
     }
   }
   else {
-    uVar6 = 0;
+    uVar4 = 0;
   }
-  iVar4 = lua_gettop(param_1);
-  if ((int)uVar6 <= iVar4) {
-    return uVar6;
+  iVar3 = lua_gettop(luaVM);
+  if ((int)uVar4 <= iVar3) {
+    return uVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4128,66 +4127,66 @@ int __cdecl LUI_LuaCall_Social_GetReceivedRequestsAllPlatform(lua_State *param_1
 // 140B42E40  LUI_LuaCall_Social_GetBlockedPlayersAllPlatform  (lui/lui_cod_social.cpp:3267)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Social_GetBlockedPlayersAllPlatform(lua_State *param_1)
+int __cdecl LUI_LuaCall_Social_GetBlockedPlayersAllPlatform(lua_State *luaVM)
 
 {
-  uint uVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  int iVar4;
+  uint narray;
+  lua_State *luaVM_00;
+  bool bVar1;
+  int iVar2;
   OnlineUserLists *this;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
+  char *value;
+  int iVar3;
+  uint index;
   User *local_res10;
   UserList *local_res18 [2];
   
-  iVar4 = lua_gettop(param_1);
-  iVar6 = 1;
-  if ((iVar4 != 1) || (iVar4 = lua_isnumber(param_1,1), iVar4 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Social.GetBlockedPlayersAllPlatform( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Social.GetBlockedPlayersAllPlatform( <controllerIndex> )");
   }
-  iVar4 = lua_gettop(param_1);
-  if ((iVar4 == 1) && (iVar4 = lua_isnumber(param_1,1), iVar4 != 0)) {
-    iVar4 = lui_tointeger32(param_1,1);
-    uVar7 = 0;
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
+    index = 0;
     local_res18[0] = (UserList *)0x0;
     this = OnlineUserLists::GetInstance();
-    bVar3 = OnlineUserLists::GetUserList(this,iVar4,BLOCKED_PLAYERS,local_res18);
-    if (bVar3) {
-      uVar1 = local_res18[0]->m_numUsers;
-      lua_createtable(param_1,uVar1,0);
-      if (0 < (int)uVar1) {
+    bVar1 = OnlineUserLists::GetUserList(this,iVar2,BLOCKED_PLAYERS,local_res18);
+    if (bVar1) {
+      narray = local_res18[0]->m_numUsers;
+      lua_createtable(luaVM,narray,0);
+      if (0 < (int)narray) {
         do {
           local_res10 = (User *)0x0;
-          bVar3 = UserList::GetUserByIndex(local_res18[0],uVar7,&local_res10);
-          if (bVar3) {
-            lua_pushnumber(param_1,(double)(int)(uVar7 + 1));
-            lua_createtable(param_1,0,7);
+          bVar1 = UserList::GetUserByIndex(local_res18[0],index,&local_res10);
+          if (bVar1) {
+            lua_pushnumber(luaVM,(double)(int)(index + 1));
+            lua_createtable(luaVM,0,7);
             LUI_SetTableString("fullName",local_res10->name,LUI_luaVM);
-            plVar2 = LUI_luaVM;
-            pcVar5 = XUID::ToString(&local_res10->xuid);
-            LUI_SetTableString("xuid",pcVar5,plVar2);
+            luaVM_00 = LUI_luaVM;
+            value = XUID::ToString(&local_res10->xuid);
+            LUI_SetTableString("xuid",value,luaVM_00);
             LUI_Social_SetPlayerCardTableData((XUID)(local_res10->xuid).m_id,local_res10->name);
             LUI_SetTableInt("playerDataType",1,LUI_luaVM);
-            lua_settable(param_1,-3);
+            lua_settable(luaVM,-3);
           }
-          uVar7 = uVar7 + 1;
-        } while ((int)uVar7 < (int)uVar1);
+          index = index + 1;
+        } while ((int)index < (int)narray);
       }
     }
   }
   else {
-    iVar6 = 0;
+    iVar3 = 0;
   }
-  iVar4 = lua_gettop(param_1);
-  if (iVar6 <= iVar4) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar3 <= iVar2) {
+    return iVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4195,18 +4194,18 @@ int __cdecl LUI_LuaCall_Social_GetBlockedPlayersAllPlatform(lua_State *param_1)
 
 // 140B43090  LUI_LuaCall_Clans_CreateClan  (lui/lui_cod_social.cpp:3345)
 
-int __cdecl LUI_LuaCall_Clans_CreateClan(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_CreateClan(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_CreateClan_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_CreateClan_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4219,18 +4218,18 @@ int __cdecl LUI_LuaCall_Clans_CreateClan(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Clans_CreateClan_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_CreateClan_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   long64 lVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *src;
+  char *src_00;
   OnlineClansManager *this;
-  longlong lVar6;
-  uint uVar7;
-  longlong lVar8;
+  longlong lVar4;
+  uint b;
+  longlong lVar5;
   undefined1 auStackY_b8 [32];
   char local_88 [8];
   char local_80 [40];
@@ -4238,35 +4237,33 @@ int __cdecl LUI_LuaCall_Clans_CreateClan_impl(lua_State *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  iVar2 = lua_gettop(param_1);
-  if ((((iVar2 != 3) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-      (iVar2 = lua_isstring(param_1,2), iVar2 == 0)) ||
-     (iVar2 = lua_isstring(param_1,3), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((((iVar2 != 3) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+      (iVar2 = lua_isstring(luaVM,2), iVar2 == 0)) || (iVar2 = lua_isstring(luaVM,3), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.CreateClan( <controllerIndex>, <clanName>, <clanTag> )");
+    luaL_error(luaVM,"USAGE: Clans.CreateClan( <controllerIndex>, <clanName>, <clanTag> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 3) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     ((iVar2 = lua_isstring(param_1,2), iVar2 == 0 || (iVar2 = lua_isstring(param_1,3), iVar2 == 0))
-     )) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 3) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+     ((iVar2 = lua_isstring(luaVM,2), iVar2 == 0 || (iVar2 = lua_isstring(luaVM,3), iVar2 == 0)))) {
     return 0;
   }
-  lVar3 = lua_tointeger(param_1,1);
-  pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  pcVar5 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-  lVar8 = -1;
-  lVar6 = -1;
+  lVar3 = lua_tointeger(luaVM,1);
+  src = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  src_00 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+  lVar5 = -1;
+  lVar4 = -1;
   do {
-    lVar6 = lVar6 + 1;
-  } while (pcVar4[lVar6] != '\0');
-  if ((uint)lVar6 < 0x24) {
+    lVar4 = lVar4 + 1;
+  } while (src[lVar4] != '\0');
+  if ((uint)lVar4 < 0x24) {
     do {
-      lVar8 = lVar8 + 1;
-    } while (pcVar5[lVar8] != '\0');
-    if ((uint)lVar8 < 6) {
-      uVar7 = 0;
-      Core_strcpy(local_80,0x24,pcVar4);
-      Core_strcpy(local_88,6,pcVar5);
+      lVar5 = lVar5 + 1;
+    } while (src_00[lVar5] != '\0');
+    if ((uint)lVar5 < 6) {
+      b = 0;
+      Core_strcpy(local_80,0x24,src);
+      Core_strcpy(local_88,6,src_00);
       CL_PlayerData_SanitizeClanName(local_80);
       CL_PlayerData_SanitizeClanName(local_88);
       sprintf(local_58,"%s%s");
@@ -4274,9 +4271,9 @@ int __cdecl LUI_LuaCall_Clans_CreateClan_impl(lua_State *param_1)
       if (!bVar1) {
         this = OnlineClansManager::GetInstance();
         bVar1 = OnlineClansManager::CreateClan(this,(int)lVar3,local_80,local_88);
-        uVar7 = (uint)bVar1;
+        b = (uint)bVar1;
       }
-      lua_pushboolean(param_1,uVar7);
+      lua_pushboolean(luaVM,b);
       return 1;
     }
                     /* WARNING: Subroutine does not return */
@@ -4298,7 +4295,7 @@ int __cdecl LUI_LuaCall_Clans_CreateClan_impl(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Clans_GetJoinedClans(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetJoinedClans(lua_State *luaVM)
 
 {
   uint uVar1;
@@ -4307,39 +4304,39 @@ int __cdecl LUI_LuaCall_Clans_GetJoinedClans(lua_State *param_1)
   OnlineClansManager *this;
   int iVar4;
   uint uVar5;
+  double n;
   double dVar6;
-  double dVar7;
   undefined1 auStackY_b8 [32];
   uint local_88 [4];
   ulong64 local_78 [10];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar4 = 1;
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetJoinedClans( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Clans.GetJoinedClans( <controllerIndex> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    lVar3 = lua_tointeger(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    lVar3 = lua_tointeger(luaVM,1);
     local_88[0] = 0;
     this = OnlineClansManager::GetInstance();
     OnlineClansManager::GetJoinedClans(this,(int)lVar3,local_78,10,local_88);
-    lua_createtable(param_1,local_88[0],0);
+    lua_createtable(luaVM,local_88[0],0);
     if (local_88[0] != 0) {
-      dVar7 = 1.8446744073709552e+19;
+      dVar6 = 1.8446744073709552e+19;
       uVar5 = 0;
       do {
         uVar1 = uVar5 + 1;
-        lua_pushnumber(param_1,(double)uVar1);
-        dVar6 = (double)(longlong)local_78[uVar5];
+        lua_pushnumber(luaVM,(double)uVar1);
+        n = (double)(longlong)local_78[uVar5];
         if ((longlong)local_78[uVar5] < 0) {
-          dVar6 = dVar6 + dVar7;
+          n = n + dVar6;
         }
-        lua_pushnumber(param_1,dVar6);
-        lua_settable(param_1,-3);
+        lua_pushnumber(luaVM,n);
+        lua_settable(luaVM,-3);
         uVar5 = uVar1;
       } while (uVar1 < local_88[0]);
     }
@@ -4347,13 +4344,13 @@ int __cdecl LUI_LuaCall_Clans_GetJoinedClans(lua_State *param_1)
   else {
     iVar4 = 0;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar4 <= iVar2) {
     return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4361,17 +4358,17 @@ int __cdecl LUI_LuaCall_Clans_GetJoinedClans(lua_State *param_1)
 
 // 140B459A0  CompareClanMember  (lui/lui_cod_social.cpp:3413)
 
-int __cdecl CompareClanMember(void *param_1,void *param_2)
+int __cdecl CompareClanMember(void *m1,void *m2)
 
 {
   int iVar1;
   bool bVar2;
   
-  bVar2 = *(ushort *)((longlong)param_1 + 0x70) < *(ushort *)((longlong)param_2 + 0x70);
-  if ((*(ushort *)((longlong)param_1 + 0x70) == *(ushort *)((longlong)param_2 + 0x70)) &&
-     (bVar2 = *(byte *)((longlong)param_1 + 0x73) < *(byte *)((longlong)param_2 + 0x73),
-     *(byte *)((longlong)param_1 + 0x73) == *(byte *)((longlong)param_2 + 0x73))) {
-    iVar1 = Com_PlayerUtils_SocialMenu_Stricmp(param_1,param_2);
+  bVar2 = *(ushort *)((longlong)m1 + 0x70) < *(ushort *)((longlong)m2 + 0x70);
+  if ((*(ushort *)((longlong)m1 + 0x70) == *(ushort *)((longlong)m2 + 0x70)) &&
+     (bVar2 = *(byte *)((longlong)m1 + 0x73) < *(byte *)((longlong)m2 + 0x73),
+     *(byte *)((longlong)m1 + 0x73) == *(byte *)((longlong)m2 + 0x73))) {
+    iVar1 = Com_PlayerUtils_SocialMenu_Stricmp(m1,m2);
     return iVar1;
   }
   iVar1 = -1;
@@ -4384,18 +4381,18 @@ int __cdecl CompareClanMember(void *param_1,void *param_2)
 
 // 140B432F0  LUI_LuaCall_Clans_GetClanMembers  (lui/lui_cod_social.cpp:3431)
 
-int __cdecl LUI_LuaCall_Clans_GetClanMembers(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanMembers(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_GetClanMembers_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_GetClanMembers_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4412,34 +4409,34 @@ int __cdecl LUI_LuaCall_Clans_GetClanMembers(lua_State *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Clans_GetClanMembers_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanMembers_impl(lua_State *luaVM)
 
 {
   lua_State *plVar1;
   bool bVar2;
-  bool bVar3;
+  bool value;
+  PresencePlatform PVar3;
   PresencePlatform PVar4;
-  PresencePlatform PVar5;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  LocalClientNum_t LVar8;
-  long64 lVar9;
+  LocalClientNum_t LVar7;
+  long64 lVar8;
   OnlineClansManager *this;
   OnlineClan *this_00;
-  SocialPresence *pSVar10;
-  ulonglong uVar11;
-  char *pcVar12;
-  longlong lVar13;
-  OnlineClanMember *pOVar14;
-  uint uVar15;
+  SocialPresence *pSVar9;
+  ulonglong uVar10;
+  char *pcVar11;
+  longlong lVar12;
+  OnlineClanMember *value_00;
+  uint uVar13;
   XUID *this_01;
-  OnlineClanMember *pOVar16;
+  OnlineClanMember *pOVar14;
   size_t _NumOfElements;
+  uint uVar15;
+  longlong lVar16;
   uint uVar17;
-  longlong lVar18;
-  uint uVar19;
-  double dVar20;
-  double dVar21;
+  double dVar18;
+  double dVar19;
   undefined1 auStackY_12f18 [32];
   uint uStack_12ed8;
   uint uStack_12ed4;
@@ -4457,49 +4454,48 @@ int __cdecl LUI_LuaCall_Clans_GetClanMembers_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_12f18;
-  iVar6 = lua_gettop(param_1);
-  if ((((iVar6 != 2) || (iVar6 = lua_isnumber(param_1,1), iVar6 == 0)) ||
-      (iVar6 = lua_isnumber(param_1,2), iVar6 == 0)) &&
-     (((iVar6 = lua_gettop(param_1), iVar6 != 3 || (iVar6 = lua_isnumber(param_1,1), iVar6 == 0)) ||
-      ((iVar6 = lua_isnumber(param_1,2), iVar6 == 0 || (iVar6 = lua_isnumber(param_1,3), iVar6 == 0)
-       ))))) {
+  iVar5 = lua_gettop(luaVM);
+  if ((((iVar5 != 2) || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) ||
+      (iVar5 = lua_isnumber(luaVM,2), iVar5 == 0)) &&
+     (((iVar5 = lua_gettop(luaVM), iVar5 != 3 || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) ||
+      ((iVar5 = lua_isnumber(luaVM,2), iVar5 == 0 || (iVar5 = lua_isnumber(luaVM,3), iVar5 == 0)))))
+     ) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetClanMembers( <controllerIndex>, <clanID>, [memberFilter] )")
-    ;
+    luaL_error(luaVM,"USAGE: Clans.GetClanMembers( <controllerIndex>, <clanID>, [memberFilter] )");
   }
-  iVar6 = lua_gettop(param_1);
-  if ((((iVar6 == 2) && (iVar6 = lua_isnumber(param_1,1), iVar6 != 0)) &&
-      (iVar6 = lua_isnumber(param_1,2), iVar6 != 0)) ||
-     ((((iVar6 = lua_gettop(param_1), iVar6 == 3 && (iVar6 = lua_isnumber(param_1,1), iVar6 != 0))
-       && (iVar6 = lua_isnumber(param_1,2), iVar6 != 0)) &&
-      (iVar6 = lua_isnumber(param_1,3), iVar6 != 0)))) {
-    lVar9 = lua_tointeger(param_1,1);
-    dVar20 = lua_tonumber(param_1,2);
-    lVar13 = 0;
-    if ((9.223372036854776e+18 <= dVar20) &&
-       (dVar20 = dVar20 - 9.223372036854776e+18, dVar20 < 9.223372036854776e+18)) {
-      lVar13 = -0x8000000000000000;
+  iVar5 = lua_gettop(luaVM);
+  if ((((iVar5 == 2) && (iVar5 = lua_isnumber(luaVM,1), iVar5 != 0)) &&
+      (iVar5 = lua_isnumber(luaVM,2), iVar5 != 0)) ||
+     ((((iVar5 = lua_gettop(luaVM), iVar5 == 3 && (iVar5 = lua_isnumber(luaVM,1), iVar5 != 0)) &&
+       (iVar5 = lua_isnumber(luaVM,2), iVar5 != 0)) && (iVar5 = lua_isnumber(luaVM,3), iVar5 != 0)))
+     ) {
+    lVar8 = lua_tointeger(luaVM,1);
+    dVar18 = lua_tonumber(luaVM,2);
+    lVar12 = 0;
+    if ((9.223372036854776e+18 <= dVar18) &&
+       (dVar18 = dVar18 - 9.223372036854776e+18, dVar18 < 9.223372036854776e+18)) {
+      lVar12 = -0x8000000000000000;
     }
-    uVar17 = 0;
+    uVar15 = 0;
     uStack_12ecc = 0;
-    iVar6 = lua_gettop(param_1);
-    if (iVar6 == 3) {
-      dVar21 = lua_tonumber(param_1,3);
-      uVar17 = (uint)dVar21;
-      uStack_12ecc = uVar17;
+    iVar5 = lua_gettop(luaVM);
+    if (iVar5 == 3) {
+      dVar19 = lua_tonumber(luaVM,3);
+      uVar15 = (uint)dVar19;
+      uStack_12ecc = uVar15;
     }
     this = OnlineClansManager::GetInstance();
-    iVar6 = (int)lVar9;
-    this_00 = OnlineClansManager::GetClanById(this,iVar6,(longlong)dVar20 + lVar13);
+    iVar5 = (int)lVar8;
+    this_00 = OnlineClansManager::GetClanById(this,iVar5,(longlong)dVar18 + lVar12);
     if (this_00 != (OnlineClan *)0x0) {
-      lVar13 = 0xfa;
+      lVar12 = 0xfa;
       this_01 = local_7de8;
-      lVar18 = 0xfa;
+      lVar16 = 0xfa;
       do {
         XUID::XUID(this_01);
         this_01 = this_01 + 1;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        lVar16 = lVar16 + -1;
+      } while (lVar16 != 0);
       uStack_12ed8 = 0;
       OnlineClan::GetMembers(this_00,&pOStack_12ec0,&uStack_12ed8);
       if (0xfa < uStack_12ed8) {
@@ -4509,65 +4505,65 @@ int __cdecl LUI_LuaCall_Clans_GetClanMembers_impl(lua_State *param_1)
                            "(numMembers <= ( sizeof( *array_counter( cacheXuidList ) ) + 0 ))","%s")
         ;
       }
-      pOVar16 = local_7618;
+      pOVar14 = local_7618;
       do {
-        OnlineClanMember::OnlineClanMember(pOVar16);
-        uVar15 = uStack_12ed8;
-        pOVar16 = pOVar16 + 1;
-        lVar13 = lVar13 + -1;
-      } while (lVar13 != 0);
+        OnlineClanMember::OnlineClanMember(pOVar14);
+        uVar13 = uStack_12ed8;
+        pOVar14 = pOVar14 + 1;
+        lVar12 = lVar12 + -1;
+      } while (lVar12 != 0);
       _NumOfElements = (size_t)uStack_12ed8;
       memcpy(local_7618,pOStack_12ec0,_NumOfElements * 0x78);
-      if (uVar15 != 0) {
-        uVar11 = 0;
-        if (uVar15 == 0) {
+      if (uVar13 != 0) {
+        uVar10 = 0;
+        if (uVar13 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_social.cpp",0xd85,
                              ASSERT_TYPE_ASSERT,"(memberIndex < numMembers)","%s");
         }
         do {
-          pSVar10 = Social_GetPresence(iVar6,(XUID)local_7618[uVar11].xuid.m_id);
-          if (pSVar10 != (SocialPresence *)0x0) {
-            local_7618[uVar11].isOnline = pSVar10->m_context != '\0';
+          pSVar9 = Social_GetPresence(iVar5,(XUID)local_7618[uVar10].xuid.m_id);
+          if (pSVar9 != (SocialPresence *)0x0) {
+            local_7618[uVar10].isOnline = pSVar9->m_context != '\0';
           }
           _NumOfElements = (size_t)uStack_12ed8;
-          uVar15 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar15;
-        } while (uVar15 < uStack_12ed8);
+          uVar13 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar13;
+        } while (uVar13 < uStack_12ed8);
       }
       qsort(local_7618,_NumOfElements,0x78,CompareClanMember);
-      lua_createtable(param_1,uStack_12ed8,0);
+      lua_createtable(luaVM,uStack_12ed8,0);
       iStack_12ed0 = 1;
       uStack_12ed4 = 0;
       if (uStack_12ed8 != 0) {
-        uVar15 = uVar17 & 4;
-        uStack_12ec8 = uVar15;
+        uVar13 = uVar15 & 4;
+        uStack_12ec8 = uVar13;
         do {
-          uVar19 = uStack_12ed4;
-          uVar11 = (ulonglong)uStack_12ed4;
-          pOVar16 = local_7618 + uVar11;
+          uVar17 = uStack_12ed4;
+          uVar10 = (ulonglong)uStack_12ed4;
+          pOVar14 = local_7618 + uVar10;
           memset(&local_b8,0,0x80);
-          if ((uVar15 == 0) || (local_7618[uVar11].role != OWNER)) {
-            if (((uVar17 & 1) != 0) && (local_7618[uVar11].role == MEMBER)) break;
-            if ((((uVar17 & 2) == 0) || (local_7618[uVar11].role != OFFICER)) &&
-               (bVar2 = XUID::IsNull(&local_7618[uVar11].xuid), iVar7 = iStack_12ed0, !bVar2)) {
-              XUID::operator=(local_7de8 + (iStack_12ed0 + -1),&local_7618[uVar11].xuid);
-              lua_pushnumber(param_1,(double)iVar7);
-              iStack_12ed0 = iVar7 + 1;
-              lua_createtable(param_1,0,7);
+          if ((uVar13 == 0) || (local_7618[uVar10].role != OWNER)) {
+            if (((uVar15 & 1) != 0) && (local_7618[uVar10].role == MEMBER)) break;
+            if ((((uVar15 & 2) == 0) || (local_7618[uVar10].role != OFFICER)) &&
+               (bVar2 = XUID::IsNull(&local_7618[uVar10].xuid), iVar6 = iStack_12ed0, !bVar2)) {
+              XUID::operator=(local_7de8 + (iStack_12ed0 + -1),&local_7618[uVar10].xuid);
+              lua_pushnumber(luaVM,(double)iVar6);
+              iStack_12ed0 = iVar6 + 1;
+              lua_createtable(luaVM,0,7);
               plVar1 = LUI_luaVM;
-              pcVar12 = XUID::ToString(&local_7618[uVar11].xuid);
-              LUI_SetTableString("xuid",pcVar12,plVar1);
-              LUI_SetTableNumber("role",(double)local_7618[uVar11].role,LUI_luaVM);
-              bVar3 = false;
-              bVar2 = Live_IsUserSignedIn(iVar6);
+              pcVar11 = XUID::ToString(&local_7618[uVar10].xuid);
+              LUI_SetTableString("xuid",pcVar11,plVar1);
+              LUI_SetTableNumber("role",(double)local_7618[uVar10].role,LUI_luaVM);
+              value = false;
+              bVar2 = Live_IsUserSignedIn(iVar5);
               if (bVar2) {
                 Live_GetXuid((int)aXStack_12eb8);
-                bVar3 = XUID::operator==(aXStack_12eb8,&local_7618[uVar11].xuid);
+                value = XUID::operator==(aXStack_12eb8,&local_7618[uVar10].xuid);
               }
-              LUI_SetTableBool("isMyPlayer",bVar3,LUI_luaVM);
+              LUI_SetTableBool("isMyPlayer",value,LUI_luaVM);
               bVar2 = PlayercardCache_GetPlayercard
-                                ((XUID)local_7618[uVar11].xuid.m_id,pOVar16->name,&PStack_12ea8);
+                                ((XUID)local_7618[uVar10].xuid.m_id,pOVar14->name,&PStack_12ea8);
               if ((bVar2) && (PStack_12ea8.clanAbbrev[0] != '\0')) {
                 local_e8[0] = '\0';
                 local_e8[1] = '\0';
@@ -4581,37 +4577,37 @@ int __cdecl LUI_LuaCall_Clans_GetClanMembers_impl(lua_State *param_1)
                 local_e8[9] = '\0';
                 local_e8[10] = '\0';
                 local_e8[0xb] = '\0';
-                if (bVar3 == false) {
-                  pcVar12 = PStack_12ea8.clanAbbrev;
+                if (value == false) {
+                  pcVar11 = PStack_12ea8.clanAbbrev;
                 }
                 else {
-                  pcVar12 = CL_PlayerData_GetClanTag(iVar6);
+                  pcVar11 = CL_PlayerData_GetClanTag(iVar5);
                 }
-                Com_PlayerUtils_ColorizeClanTag(pcVar12,PStack_12ea8.clanTagType,local_e8,0xc,'7');
+                Com_PlayerUtils_ColorizeClanTag(pcVar11,PStack_12ea8.clanTagType,local_e8,0xc,'7');
                 Com_sprintf<128>(local_b8.name,"[%s]%s");
-                LUI_SetTableString("name",local_b8.name,param_1);
-                if (local_7618[uVar11].nameWithHash[0] != '\0') {
+                LUI_SetTableString("name",local_b8.name,luaVM);
+                if (local_7618[uVar10].nameWithHash[0] != '\0') {
                   memset(&local_b8,0,0x80);
                   Com_sprintf<128>(local_b8.name,"[%s]%s");
-                  pcVar12 = "fullNameWithHash";
-                  pOVar14 = &local_b8;
+                  pcVar11 = "fullNameWithHash";
+                  value_00 = &local_b8;
                   goto LAB_140b4661d;
                 }
               }
               else {
-                if (local_7618[uVar11].nameWithHash[0] != '\0') {
-                  LUI_SetTableString("fullNameWithHash",local_7618[uVar11].nameWithHash,param_1);
+                if (local_7618[uVar10].nameWithHash[0] != '\0') {
+                  LUI_SetTableString("fullNameWithHash",local_7618[uVar10].nameWithHash,luaVM);
                 }
-                pcVar12 = "name";
-                pOVar14 = pOVar16;
+                pcVar11 = "name";
+                value_00 = pOVar14;
 LAB_140b4661d:
-                LUI_SetTableString(pcVar12,pOVar14->name,param_1);
+                LUI_SetTableString(pcVar11,value_00->name,luaVM);
               }
-              bVar2 = Live_XUIDIsLocalPlayer((XUID)local_7618[uVar11].xuid.m_id);
+              bVar2 = Live_XUIDIsLocalPlayer((XUID)local_7618[uVar10].xuid.m_id);
               if (bVar2) {
-                iVar7 = Live_GetPortForLocalXUID((XUID)local_7618[uVar11].xuid.m_id);
-                LVar8 = CL_Mgr_GetClientFromController(iVar7);
-                if (LOCAL_CLIENT_1 < LVar8) {
+                iVar6 = Live_GetPortForLocalXUID((XUID)local_7618[uVar10].xuid.m_id);
+                LVar7 = CL_Mgr_GetClientFromController(iVar6);
+                if (LOCAL_CLIENT_1 < LVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
                                      ,0x9e,ASSERT_TYPE_ASSERT,
@@ -4620,44 +4616,44 @@ LAB_140b4661d:
                                     );
                 }
                 LUI_SetTableNumber("inputType",
-                                   (double)(int)clientUIActives[(int)LVar8].lastInputType,LUI_luaVM)
+                                   (double)(int)clientUIActives[(int)LVar7].lastInputType,LUI_luaVM)
                 ;
               }
               else {
-                pSVar10 = Social_GetPresence(iVar6,(XUID)local_7618[uVar11].xuid.m_id);
-                uVar19 = uStack_12ed4;
-                if (pSVar10 != (SocialPresence *)0x0) {
-                  pcVar12 = Social_GetPresenceString
-                                      (iVar6,(XUID)local_7618[uVar11].xuid.m_id,
+                pSVar9 = Social_GetPresence(iVar5,(XUID)local_7618[uVar10].xuid.m_id);
+                uVar17 = uStack_12ed4;
+                if (pSVar9 != (SocialPresence *)0x0) {
+                  pcVar11 = Social_GetPresenceString
+                                      (iVar5,(XUID)local_7618[uVar10].xuid.m_id,
                                        (bdUserAccountID *)0x0);
-                  LUI_SetTableString("presence",pcVar12,LUI_luaVM);
+                  LUI_SetTableString("presence",pcVar11,LUI_luaVM);
                   plVar1 = LUI_luaVM;
-                  PVar4 = SocialPresence::GetPlatform(pSVar10);
-                  LUI_SetTableNumber("platform",(double)PVar4,plVar1);
-                  LUI_SetTableNumber("inputType",(double)(int)pSVar10->m_inputType,LUI_luaVM);
-                  PVar4 = SocialPresence::GetPlatform(pSVar10);
-                  PVar5 = Social_GetPresencePlatform();
-                  if (PVar4 == PVar5) {
-                    SocialPresence::GetPlatformId(pSVar10);
+                  PVar3 = SocialPresence::GetPlatform(pSVar9);
+                  LUI_SetTableNumber("platform",(double)PVar3,plVar1);
+                  LUI_SetTableNumber("inputType",(double)(int)pSVar9->m_inputType,LUI_luaVM);
+                  PVar3 = SocialPresence::GetPlatform(pSVar9);
+                  PVar4 = Social_GetPresencePlatform();
+                  if (PVar3 == PVar4) {
+                    SocialPresence::GetPlatformId(pSVar9);
                   }
-                  LUI_SetTableBool("isOnline",local_7618[uVar11].isOnline,param_1);
-                  PVar4 = SocialPresence::GetPlatform(pSVar10);
-                  LUI_SetTableInt("presencePlatform",(ulonglong)PVar4,param_1);
-                  uVar19 = uStack_12ed4;
+                  LUI_SetTableBool("isOnline",local_7618[uVar10].isOnline,luaVM);
+                  PVar3 = SocialPresence::GetPlatform(pSVar9);
+                  LUI_SetTableInt("presencePlatform",(ulonglong)PVar3,luaVM);
+                  uVar17 = uStack_12ed4;
                 }
               }
               Com_sprintf<21>((char (*) [21])local_d8,"%zu");
-              LUI_SetTableString("platformId",local_d8,param_1);
-              LUI_Social_SetPlayerCardTableData((XUID)local_7618[uVar11].xuid.m_id,pOVar16->name);
-              lua_settable(param_1,-3);
-              uVar17 = uStack_12ecc;
-              uVar15 = uStack_12ec8;
+              LUI_SetTableString("platformId",local_d8,luaVM);
+              LUI_Social_SetPlayerCardTableData((XUID)local_7618[uVar10].xuid.m_id,pOVar14->name);
+              lua_settable(luaVM,-3);
+              uVar15 = uStack_12ecc;
+              uVar13 = uStack_12ec8;
             }
           }
-          uStack_12ed4 = uVar19 + 1;
+          uStack_12ed4 = uVar17 + 1;
         } while (uStack_12ed4 < uStack_12ed8);
       }
-      PlayercardCache_UpdateOnlineFriendsCaching_Raw(iVar6,local_7de8,uStack_12ed8);
+      PlayercardCache_UpdateOnlineFriendsCaching_Raw(iVar5,local_7de8,uStack_12ed8);
       return 1;
     }
   }
@@ -4668,7 +4664,7 @@ LAB_140b4661d:
 // 140B43350  LUI_LuaCall_Clans_GetClanDetails  (lui/lui_cod_social.cpp:3610)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Clans_GetClanDetails(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanDetails(lua_State *luaVM)
 
 {
   int iVar1;
@@ -4679,25 +4675,25 @@ int __cdecl LUI_LuaCall_Clans_GetClanDetails(lua_State *param_1)
   int iVar5;
   double dVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar1 != 2) {
 LAB_140b43389:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetClanDetails( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetClanDetails( <controllerIndex>, <clanID> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b43389;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140b43389;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        lVar2 = lua_tointeger(param_1,1);
-        dVar6 = lua_tonumber(param_1,2);
+        lVar2 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar6) &&
            (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
@@ -4706,7 +4702,7 @@ LAB_140b43389:
         this = OnlineClansManager::GetInstance();
         pOVar3 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar6 + lVar4);
         if (pOVar3 != (OnlineClan *)0x0) {
-          lua_createtable(param_1,0,2);
+          lua_createtable(luaVM,0,2);
           LUI_SetTableString("name",pOVar3->m_name,LUI_luaVM);
           LUI_SetTableString("clanTag",pOVar3->m_clanTag,LUI_luaVM);
           goto LAB_140b43482;
@@ -4716,11 +4712,11 @@ LAB_140b43389:
   }
   iVar5 = 0;
 LAB_140b43482:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4730,7 +4726,7 @@ LAB_140b43482:
 
 // 140B43520  LUI_LuaCall_Clans_GetClanNumMembers  (lui/lui_cod_social.cpp:3634)
 
-int __cdecl LUI_LuaCall_Clans_GetClanNumMembers(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanNumMembers(lua_State *luaVM)
 
 {
   int iVar1;
@@ -4741,25 +4737,25 @@ int __cdecl LUI_LuaCall_Clans_GetClanNumMembers(lua_State *param_1)
   longlong lVar4;
   double dVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 2) {
 LAB_140b43559:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetClanNumMembers( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetClanNumMembers( <controllerIndex>, <clanID> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b43559;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140b43559;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar5 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar5 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar5) &&
            (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
@@ -4768,11 +4764,11 @@ LAB_140b43559:
         this = OnlineClansManager::GetInstance();
         this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar5 + lVar4);
         if (this_00 == (OnlineClan *)0x0) {
-          lua_pushinteger(param_1,0);
+          lua_pushinteger(luaVM,0);
         }
         else {
           iVar1 = OnlineClan::GetNumMembers(this_00);
-          lua_pushinteger(param_1,(longlong)iVar1);
+          lua_pushinteger(luaVM,(longlong)iVar1);
         }
         goto LAB_140b4363a;
       }
@@ -4780,11 +4776,11 @@ LAB_140b43559:
   }
   iVar2 = 0;
 LAB_140b4363a:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4794,7 +4790,7 @@ LAB_140b4363a:
 
 // 140B436D0  LUI_LuaCall_Clans_GetClanNumOnlineMembers  (lui/lui_cod_social.cpp:3652)
 
-int __cdecl LUI_LuaCall_Clans_GetClanNumOnlineMembers(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanNumOnlineMembers(lua_State *luaVM)
 
 {
   int iVar1;
@@ -4805,25 +4801,25 @@ int __cdecl LUI_LuaCall_Clans_GetClanNumOnlineMembers(lua_State *param_1)
   longlong lVar4;
   double dVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 2) {
 LAB_140b43709:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetClanNumOnlineMembers( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetClanNumOnlineMembers( <controllerIndex>, <clanID> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b43709;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140b43709;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar5 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar5 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar5) &&
            (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
@@ -4832,11 +4828,11 @@ LAB_140b43709:
         this = OnlineClansManager::GetInstance();
         this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar5 + lVar4);
         if (this_00 == (OnlineClan *)0x0) {
-          lua_pushinteger(param_1,0);
+          lua_pushinteger(luaVM,0);
         }
         else {
           iVar1 = OnlineClan::GetNumOnlineMembers(this_00);
-          lua_pushinteger(param_1,(longlong)iVar1);
+          lua_pushinteger(luaVM,(longlong)iVar1);
         }
         goto LAB_140b437ea;
       }
@@ -4844,11 +4840,11 @@ LAB_140b43709:
   }
   iVar2 = 0;
 LAB_140b437ea:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4858,7 +4854,7 @@ LAB_140b437ea:
 
 // 140B43880  LUI_LuaCall_Clans_GetClanOwner  (lui/lui_cod_social.cpp:3670)
 
-int __cdecl LUI_LuaCall_Clans_GetClanOwner(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanOwner(lua_State *luaVM)
 
 {
   int iVar1;
@@ -4866,38 +4862,38 @@ int __cdecl LUI_LuaCall_Clans_GetClanOwner(lua_State *param_1)
   OnlineClansManager *this;
   OnlineClan *pOVar3;
   XUID this_00;
-  char *pcVar4;
-  longlong lVar5;
-  int iVar6;
-  double dVar7;
+  char *str;
+  longlong lVar4;
+  int iVar5;
+  double dVar6;
   XUID local_res10 [3];
   
-  iVar1 = lua_gettop(param_1);
-  iVar6 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar5 = 1;
   if (iVar1 != 2) {
 LAB_140b438b6:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetClanOwner( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetClanOwner( <controllerIndex>, <clanID> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b438b6;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140b438b6;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        lVar2 = lua_tointeger(param_1,1);
-        dVar7 = lua_tonumber(param_1,2);
-        lVar5 = 0;
-        if ((9.223372036854776e+18 <= dVar7) &&
-           (dVar7 = dVar7 - 9.223372036854776e+18, dVar7 < 9.223372036854776e+18)) {
-          lVar5 = -0x8000000000000000;
+        lVar2 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
+        lVar4 = 0;
+        if ((9.223372036854776e+18 <= dVar6) &&
+           (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
+          lVar4 = -0x8000000000000000;
         }
         this = OnlineClansManager::GetInstance();
-        pOVar3 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar7 + lVar5);
+        pOVar3 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar6 + lVar4);
         if (pOVar3 == (OnlineClan *)0x0) {
           this_00 = XUID::NullXUID();
         }
@@ -4905,29 +4901,29 @@ LAB_140b438b6:
           local_res10[0].m_id = (pOVar3->m_owner).m_id;
           this_00.m_id = (ulong64)local_res10;
         }
-        pcVar4 = XUID::ToString((XUID *)this_00.m_id);
-        lua_pushstring(param_1,pcVar4);
+        str = XUID::ToString((XUID *)this_00.m_id);
+        lua_pushstring(luaVM,str);
         goto LAB_140b439a2;
       }
     }
   }
-  iVar6 = 0;
+  iVar5 = 0;
 LAB_140b439a2:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar6) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 140B43A30  LUI_LuaCall_Clans_SetActiveClan  (lui/lui_cod_social.cpp:3688)
 
-int __cdecl LUI_LuaCall_Clans_SetActiveClan(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_SetActiveClan(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -4938,25 +4934,25 @@ int __cdecl LUI_LuaCall_Clans_SetActiveClan(lua_State *param_1)
   int iVar5;
   double dVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar2 != 2) {
 LAB_140b43a69:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.SetActiveClan( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.SetActiveClan( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b43a69;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b43a69;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar6 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar6) &&
            (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
@@ -4964,18 +4960,18 @@ LAB_140b43a69:
         }
         this = OnlineClansManager::GetInstance();
         bVar1 = OnlineClansManager::SetActiveClan(this,(int)lVar3,(longlong)dVar6 + lVar4);
-        lua_pushboolean(param_1,(uint)bVar1);
+        lua_pushboolean(luaVM,(uint)bVar1);
         goto LAB_140b43b2a;
       }
     }
   }
   iVar5 = 0;
 LAB_140b43b2a:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4985,7 +4981,7 @@ LAB_140b43b2a:
 
 // 140B43BB0  LUI_LuaCall_Clans_GetActiveClan  (lui/lui_cod_social.cpp:3706)
 
-int __cdecl LUI_LuaCall_Clans_GetActiveClan(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetActiveClan(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -4993,45 +4989,45 @@ int __cdecl LUI_LuaCall_Clans_GetActiveClan(lua_State *param_1)
   long64 lVar3;
   OnlineClansManager *this;
   int iVar4;
-  double dVar5;
+  double n;
   ulong64 local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar4 = 1;
   if (iVar2 != 1) {
 LAB_140b43bd9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetActiveClan( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Clans.GetActiveClan( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b43bd9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      lVar3 = lua_tointeger(param_1,1);
+      lVar3 = lua_tointeger(luaVM,1);
       this = OnlineClansManager::GetInstance();
       bVar1 = OnlineClansManager::GetActiveClan(this,(int)lVar3,&local_res10);
       if (bVar1) {
-        dVar5 = (double)(longlong)local_res10;
+        n = (double)(longlong)local_res10;
         if ((longlong)local_res10 < 0) {
-          dVar5 = dVar5 + 1.8446744073709552e+19;
+          n = n + 1.8446744073709552e+19;
         }
-        lua_pushnumber(param_1,dVar5);
+        lua_pushnumber(luaVM,n);
       }
       else {
-        lua_pushnil(param_1);
+        lua_pushnil(luaVM);
       }
       goto LAB_140b43c62;
     }
   }
   iVar4 = 0;
 LAB_140b43c62:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5041,7 +5037,7 @@ LAB_140b43c62:
 
 // 140B43CE0  LUI_LuaCall_Clans_LeaveClan  (lui/lui_cod_social.cpp:3732)
 
-int __cdecl LUI_LuaCall_Clans_LeaveClan(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_LeaveClan(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5050,63 +5046,63 @@ int __cdecl LUI_LuaCall_Clans_LeaveClan(lua_State *param_1)
   OnlineClansManager *this;
   OnlineClan *this_00;
   longlong lVar4;
-  uint uVar5;
-  int iVar6;
-  double dVar7;
+  uint b;
+  int iVar5;
+  double dVar6;
   
-  iVar2 = lua_gettop(param_1);
-  iVar6 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar5 = 1;
   if (iVar2 != 2) {
 LAB_140b43d19:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.LeaveClan( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.LeaveClan( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b43d19;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b43d19;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar7 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
         lVar4 = 0;
-        if ((9.223372036854776e+18 <= dVar7) &&
-           (dVar7 = dVar7 - 9.223372036854776e+18, dVar7 < 9.223372036854776e+18)) {
+        if ((9.223372036854776e+18 <= dVar6) &&
+           (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
           lVar4 = -0x8000000000000000;
         }
-        uVar5 = 0;
+        b = 0;
         this = OnlineClansManager::GetInstance();
-        this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar7 + lVar4);
+        this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar6 + lVar4);
         if (this_00 != (OnlineClan *)0x0) {
           bVar1 = OnlineClan::LeaveClan(this_00);
-          uVar5 = (uint)bVar1;
+          b = (uint)bVar1;
         }
-        lua_pushboolean(param_1,uVar5);
+        lua_pushboolean(luaVM,b);
         goto LAB_140b43dfd;
       }
     }
   }
-  iVar6 = 0;
+  iVar5 = 0;
 LAB_140b43dfd:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar6) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 140B43E90  LUI_LuaCall_Clans_IsActiveClan  (lui/lui_cod_social.cpp:3756)
 
-int __cdecl LUI_LuaCall_Clans_IsActiveClan(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_IsActiveClan(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5118,25 +5114,25 @@ int __cdecl LUI_LuaCall_Clans_IsActiveClan(lua_State *param_1)
   int iVar5;
   double dVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar2 != 2) {
 LAB_140b43ec9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.IsActiveClan( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.IsActiveClan( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b43ec9;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b43ec9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar6 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar6) &&
            (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
@@ -5145,11 +5141,11 @@ LAB_140b43ec9:
         this = OnlineClansManager::GetInstance();
         this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar6 + lVar4);
         if (this_00 == (OnlineClan *)0x0) {
-          lua_pushboolean(param_1,0);
+          lua_pushboolean(luaVM,0);
         }
         else {
           bVar1 = OnlineClan::IsActiveClan(this_00);
-          lua_pushboolean(param_1,(uint)bVar1);
+          lua_pushboolean(luaVM,(uint)bVar1);
         }
         goto LAB_140b43fa8;
       }
@@ -5157,11 +5153,11 @@ LAB_140b43ec9:
   }
   iVar5 = 0;
 LAB_140b43fa8:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5171,18 +5167,18 @@ LAB_140b43fa8:
 
 // 140B44040  LUI_LuaCall_Clans_SetHappyHour  (lui/lui_cod_social.cpp:3773)
 
-int __cdecl LUI_LuaCall_Clans_SetHappyHour(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_SetHappyHour(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_SetHappyHour_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_SetHappyHour_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5192,7 +5188,7 @@ int __cdecl LUI_LuaCall_Clans_SetHappyHour(lua_State *param_1)
 
 // 140B46FA0  LUI_LuaCall_Clans_SetHappyHour_impl  (lui/lui_cod_social.cpp:3774)
 
-int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5209,35 +5205,35 @@ int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *param_1)
   ulonglong local_res10;
   __time64_t local_res18;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 4) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_isnumber(param_1,4);
+          iVar2 = lua_isnumber(luaVM,4);
           if (iVar2 != 0) {
-            iVar2 = lua_gettop(param_1);
+            iVar2 = lua_gettop(luaVM);
             if (iVar2 == 4) {
-              iVar2 = lua_isnumber(param_1,1);
+              iVar2 = lua_isnumber(luaVM,1);
               if (iVar2 != 0) {
-                iVar2 = lua_isnumber(param_1,2);
+                iVar2 = lua_isnumber(luaVM,2);
                 if (iVar2 != 0) {
-                  iVar2 = lua_isnumber(param_1,3);
+                  iVar2 = lua_isnumber(luaVM,3);
                   if (iVar2 != 0) {
-                    iVar2 = lua_isnumber(param_1,4);
+                    iVar2 = lua_isnumber(luaVM,4);
                     if (iVar2 != 0) {
-                      lVar4 = lua_tointeger(param_1,1);
-                      dVar9 = lua_tonumber(param_1,2);
+                      lVar4 = lua_tointeger(luaVM,1);
+                      dVar9 = lua_tonumber(luaVM,2);
                       lVar8 = 0;
                       if ((9.223372036854776e+18 <= dVar9) &&
                          (dVar9 = dVar9 - 9.223372036854776e+18, dVar9 < 9.223372036854776e+18)) {
                         lVar8 = -0x8000000000000000;
                       }
-                      lVar5 = lua_tointeger(param_1,3);
-                      lVar6 = lua_tointeger(param_1,4);
+                      lVar5 = lua_tointeger(luaVM,3);
+                      lVar6 = lua_tointeger(luaVM,4);
                       this = OnlineClansManager::GetInstance();
                       this_00 = OnlineClansManager::GetClanById
                                           (this,(int)lVar4,(longlong)dVar9 + lVar8);
@@ -5252,7 +5248,7 @@ int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *param_1)
                         bVar1 = OnlineClan::SetHappyHour
                                           (this_00,(short)ptVar7->tm_hour * 0x3c + (short)lVar6);
                       }
-                      lua_pushboolean(param_1,(uint)bVar1);
+                      lua_pushboolean(luaVM,(uint)bVar1);
                       return 1;
                     }
                   }
@@ -5266,7 +5262,7 @@ int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Clans.SetHappyHour( <controllerIndex>, <clanID>, <startHour>, <startMinutes> )"
             );
 }
@@ -5274,18 +5270,18 @@ int __cdecl LUI_LuaCall_Clans_SetHappyHour_impl(lua_State *param_1)
 
 // 140B440A0  LUI_LuaCall_Clans_GetHappyHour  (lui/lui_cod_social.cpp:3812)
 
-int __cdecl LUI_LuaCall_Clans_GetHappyHour(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetHappyHour(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_GetHappyHour_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_GetHappyHour_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5296,7 +5292,7 @@ int __cdecl LUI_LuaCall_Clans_GetHappyHour(lua_State *param_1)
 // 140B46A40  LUI_LuaCall_Clans_GetHappyHour_impl  (lui/lui_cod_social.cpp:3813)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Clans_GetHappyHour_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetHappyHour_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5314,17 +5310,17 @@ int __cdecl LUI_LuaCall_Clans_GetHappyHour_impl(lua_State *param_1)
   int local_res18 [2];
   longlong local_res20;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetHappyHour( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetHappyHour( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) {
-    lVar4 = lua_tointeger(param_1,1);
-    dVar9 = lua_tonumber(param_1,2);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) {
+    lVar4 = lua_tointeger(luaVM,1);
+    dVar9 = lua_tonumber(luaVM,2);
     lVar6 = 0;
     if ((9.223372036854776e+18 <= dVar9) &&
        (dVar9 = dVar9 - 9.223372036854776e+18, dVar9 < 9.223372036854776e+18)) {
@@ -5332,7 +5328,7 @@ int __cdecl LUI_LuaCall_Clans_GetHappyHour_impl(lua_State *param_1)
     }
     this = OnlineClansManager::GetInstance();
     this_00 = OnlineClansManager::GetClanById(this,(int)lVar4,(longlong)dVar9 + lVar6);
-    lua_createtable(param_1,0,4);
+    lua_createtable(luaVM,0,4);
     if ((this_00 != (OnlineClan *)0x0) &&
        (bVar1 = OnlineClan::GetHappyHour(this_00,local_res10,local_res18), bVar1)) {
       uVar3 = LiveStorage_GetUTC();
@@ -5365,18 +5361,18 @@ int __cdecl LUI_LuaCall_Clans_GetHappyHour_impl(lua_State *param_1)
 
 // 140B44100  LUI_LuaCall_Clans_GetClanInvites  (lui/lui_cod_social.cpp:3866)
 
-int __cdecl LUI_LuaCall_Clans_GetClanInvites(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanInvites(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_GetClanInvites_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_GetClanInvites_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5390,7 +5386,7 @@ int __cdecl LUI_LuaCall_Clans_GetClanInvites(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *luaVM)
 
 {
   lua_State *plVar1;
@@ -5410,11 +5406,11 @@ int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_518;
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    iVar2 = lua_gettop(param_1);
-    if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-      lVar3 = lua_tointeger(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lua_gettop(luaVM);
+    if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+      lVar3 = lua_tointeger(luaVM,1);
       this_00 = local_4e8;
       lVar7 = 10;
       do {
@@ -5425,14 +5421,14 @@ int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *param_1)
       local_4f8[0] = 0;
       this = OnlineClansManager::GetInstance();
       OnlineClansManager::GetClanInvites(this,(int)lVar3,local_4e8,local_4f8);
-      lua_createtable(param_1,local_4f8[0],0);
+      lua_createtable(luaVM,local_4f8[0],0);
       if (local_4f8[0] != 0) {
         dVar9 = 1.8446744073709552e+19;
         uVar5 = 0;
         do {
           uVar6 = uVar5 + 1;
-          lua_pushnumber(param_1,(double)uVar6);
-          lua_createtable(param_1,0,0xd);
+          lua_pushnumber(luaVM,(double)uVar6);
+          lua_createtable(luaVM,0,0xd);
           plVar1 = LUI_luaVM;
           pcVar4 = XUID::ToString(&local_4e8[uVar5].inviter);
           LUI_SetTableString("inviterXuid",pcVar4,plVar1);
@@ -5455,7 +5451,7 @@ int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *param_1)
           LUI_SetTableBool("nameFetched",local_4e8[uVar5].dataFetched,LUI_luaVM);
           LUI_Social_SetPlayerCardTableData
                     ((XUID)local_4e8[uVar5].inviter.m_id,local_4e8[uVar5].inviterName);
-          lua_settable(param_1,-3);
+          lua_settable(luaVM,-3);
           uVar5 = uVar6;
         } while (uVar6 < local_4f8[0]);
       }
@@ -5467,24 +5463,24 @@ int __cdecl LUI_LuaCall_Clans_GetClanInvites_impl(lua_State *param_1)
     return iVar2;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.GetClanInvites( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Clans.GetClanInvites( <controllerIndex> )");
 }
 
 
 // 140B44160  LUI_LuaCall_Clans_GetOutgoingClanInvites  (lui/lui_cod_social.cpp:3907)
 
-int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Clans_GetOutgoingClanInvites_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Clans_GetOutgoingClanInvites_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5495,65 +5491,65 @@ int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites(lua_State *param_1)
 // 140B46CF0  LUI_LuaCall_Clans_GetOutgoingClanInvites_impl  (lui/lui_cod_social.cpp:3908)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites_impl(lua_State *luaVM)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  long64 lVar3;
+  lua_State *luaVM_00;
+  int iVar1;
+  long64 lVar2;
   OnlineClansManager *this;
   OnlineClan *this_00;
-  char *pcVar4;
-  longlong lVar5;
-  OnlineClanMember *pOVar6;
-  uint uVar7;
-  double dVar8;
-  double dVar9;
+  char *value;
+  longlong lVar3;
+  OnlineClanMember *value_00;
+  uint uVar4;
+  double dVar5;
+  double value_01;
   uint local_res10 [2];
   OnlineClanMember *local_res18 [2];
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetOutgoingClanInvites( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.GetOutgoingClanInvites( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) {
-    lVar3 = lua_tointeger(param_1,1);
-    dVar8 = lua_tonumber(param_1,2);
-    lVar5 = 0;
-    if ((9.223372036854776e+18 <= dVar8) &&
-       (dVar8 = dVar8 - 9.223372036854776e+18, dVar8 < 9.223372036854776e+18)) {
-      lVar5 = -0x8000000000000000;
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) &&
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 != 0)) {
+    lVar2 = lua_tointeger(luaVM,1);
+    dVar5 = lua_tonumber(luaVM,2);
+    lVar3 = 0;
+    if ((9.223372036854776e+18 <= dVar5) &&
+       (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
+      lVar3 = -0x8000000000000000;
     }
     this = OnlineClansManager::GetInstance();
-    this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar8 + lVar5);
+    this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar5 + lVar3);
     if (this_00 != (OnlineClan *)0x0) {
-      uVar7 = 0;
+      uVar4 = 0;
       local_res10[0] = 0;
       OnlineClan::GetOutgoingInvites(this_00,local_res18,local_res10);
-      lua_createtable(param_1,local_res10[0],0);
+      lua_createtable(luaVM,local_res10[0],0);
       if (local_res10[0] != 0) {
-        dVar8 = 1.8446744073709552e+19;
+        dVar5 = 1.8446744073709552e+19;
         do {
-          pOVar6 = local_res18[0] + uVar7;
-          uVar7 = uVar7 + 1;
-          lua_pushnumber(param_1,(double)uVar7);
-          lua_createtable(param_1,0,7);
-          plVar1 = LUI_luaVM;
-          pcVar4 = XUID::ToString(&pOVar6->xuid);
-          LUI_SetTableString("xuid",pcVar4,plVar1);
-          LUI_SetTableString("name",pOVar6->name,LUI_luaVM);
-          dVar9 = (double)(longlong)this_00->m_id;
+          value_00 = local_res18[0] + uVar4;
+          uVar4 = uVar4 + 1;
+          lua_pushnumber(luaVM,(double)uVar4);
+          lua_createtable(luaVM,0,7);
+          luaVM_00 = LUI_luaVM;
+          value = XUID::ToString(&value_00->xuid);
+          LUI_SetTableString("xuid",value,luaVM_00);
+          LUI_SetTableString("name",value_00->name,LUI_luaVM);
+          value_01 = (double)(longlong)this_00->m_id;
           if ((longlong)this_00->m_id < 0) {
-            dVar9 = dVar9 + dVar8;
+            value_01 = value_01 + dVar5;
           }
-          LUI_SetTableNumber("clanId",dVar9,LUI_luaVM);
-          LUI_Social_SetPlayerCardTableData((XUID)(pOVar6->xuid).m_id,pOVar6->name);
-          lua_settable(param_1,-3);
-        } while (uVar7 < local_res10[0]);
+          LUI_SetTableNumber("clanId",value_01,LUI_luaVM);
+          LUI_Social_SetPlayerCardTableData((XUID)(value_00->xuid).m_id,value_00->name);
+          lua_settable(luaVM,-3);
+        } while (uVar4 < local_res10[0]);
       }
       return 1;
     }
@@ -5564,7 +5560,7 @@ int __cdecl LUI_LuaCall_Clans_GetOutgoingClanInvites_impl(lua_State *param_1)
 
 // 140B441C0  LUI_LuaCall_Clans_InviteMember  (lui/lui_cod_social.cpp:3948)
 
-int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *luaVM)
 
 {
   int iVar1;
@@ -5575,30 +5571,30 @@ int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *param_1)
   double dVar4;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  lVar2 = lua_tointeger(param_1,1);
-                  dVar4 = lua_tonumber(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,1);
+                  dVar4 = lua_tonumber(luaVM,2);
                   lVar3 = 0;
                   if ((9.223372036854776e+18 <= dVar4) &&
                      (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
                     lVar3 = -0x8000000000000000;
                   }
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
                   this = OnlineClansManager::GetInstance();
                   this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar4 + lVar3)
                   ;
@@ -5609,11 +5605,11 @@ int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -5623,7 +5619,7 @@ int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.InviteMember( <controllerIndex>, <clanID>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Clans.InviteMember( <controllerIndex>, <clanID>, <xuidString> )");
 }
 
 
@@ -5631,60 +5627,60 @@ int __cdecl LUI_LuaCall_Clans_InviteMember(lua_State *param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Clans_InviteMemberByName(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_InviteMemberByName(lua_State *luaVM)
 
 {
   int iVar1;
   long64 lVar2;
-  char *pcVar3;
-  long64 lVar4;
+  char *name;
+  long64 lVar3;
   OnlineClansManager *this;
-  longlong lVar5;
-  double dVar6;
+  longlong lVar4;
+  double dVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isnumber(param_1,1);
+              iVar1 = lua_isnumber(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isstring(param_1,3);
+                  iVar1 = lua_isstring(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      lVar2 = lua_tointeger(param_1,1);
-                      dVar6 = lua_tonumber(param_1,2);
-                      lVar5 = 0;
-                      if ((9.223372036854776e+18 <= dVar6) &&
-                         (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
-                        lVar5 = -0x8000000000000000;
+                      lVar2 = lua_tointeger(luaVM,1);
+                      dVar5 = lua_tonumber(luaVM,2);
+                      lVar4 = 0;
+                      if ((9.223372036854776e+18 <= dVar5) &&
+                         (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
+                        lVar4 = -0x8000000000000000;
                       }
-                      pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-                      lVar4 = lua_tointeger(param_1,4);
+                      name = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+                      lVar3 = lua_tointeger(luaVM,4);
                       this = OnlineClansManager::GetInstance();
                       OnlineClansManager::InviteMemberByName
-                                (this,(int)lVar2,(longlong)dVar6 + lVar5,pcVar3,
-                                 (ClientPlatform)lVar4);
+                                (this,(int)lVar2,(longlong)dVar5 + lVar4,name,(ClientPlatform)lVar3)
+                      ;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -5695,7 +5691,7 @@ int __cdecl LUI_LuaCall_Clans_InviteMemberByName(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Clans.InviteMemberByName( <controllerIndex>, <clanID>, <name>, <searchPlatform> )"
             );
 }
@@ -5703,7 +5699,7 @@ int __cdecl LUI_LuaCall_Clans_InviteMemberByName(lua_State *param_1)
 
 // 140B445B0  LUI_LuaCall_Clans_RevokeInvitation  (lui/lui_cod_social.cpp:3985)
 
-int __cdecl LUI_LuaCall_Clans_RevokeInvitation(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_RevokeInvitation(lua_State *luaVM)
 
 {
   int iVar1;
@@ -5714,30 +5710,30 @@ int __cdecl LUI_LuaCall_Clans_RevokeInvitation(lua_State *param_1)
   double dVar4;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  lVar2 = lua_tointeger(param_1,1);
-                  dVar4 = lua_tonumber(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,1);
+                  dVar4 = lua_tonumber(luaVM,2);
                   lVar3 = 0;
                   if ((9.223372036854776e+18 <= dVar4) &&
                      (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
                     lVar3 = -0x8000000000000000;
                   }
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
                   this = OnlineClansManager::GetInstance();
                   this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar4 + lVar3)
                   ;
@@ -5748,11 +5744,11 @@ int __cdecl LUI_LuaCall_Clans_RevokeInvitation(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -5762,13 +5758,13 @@ int __cdecl LUI_LuaCall_Clans_RevokeInvitation(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.RevokeInvitation( <controllerIndex>, <clanID>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Clans.RevokeInvitation( <controllerIndex>, <clanID>, <xuidString> )");
 }
 
 
 // 140B44780  LUI_LuaCall_Clans_RemoveMember  (lui/lui_cod_social.cpp:4005)
 
-int __cdecl LUI_LuaCall_Clans_RemoveMember(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_RemoveMember(lua_State *luaVM)
 
 {
   int iVar1;
@@ -5779,30 +5775,30 @@ int __cdecl LUI_LuaCall_Clans_RemoveMember(lua_State *param_1)
   double dVar4;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  lVar2 = lua_tointeger(param_1,1);
-                  dVar4 = lua_tonumber(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,1);
+                  dVar4 = lua_tonumber(luaVM,2);
                   lVar3 = 0;
                   if ((9.223372036854776e+18 <= dVar4) &&
                      (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
                     lVar3 = -0x8000000000000000;
                   }
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
                   this = OnlineClansManager::GetInstance();
                   this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar4 + lVar3)
                   ;
@@ -5813,11 +5809,11 @@ int __cdecl LUI_LuaCall_Clans_RemoveMember(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -5827,13 +5823,13 @@ int __cdecl LUI_LuaCall_Clans_RemoveMember(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.RemoveMember( <controllerIndex>, <clanID>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Clans.RemoveMember( <controllerIndex>, <clanID>, <xuidString> )");
 }
 
 
 // 140B44950  LUI_LuaCall_Clans_PromoteToOwner  (lui/lui_cod_social.cpp:4025)
 
-int __cdecl LUI_LuaCall_Clans_PromoteToOwner(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_PromoteToOwner(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5846,45 +5842,45 @@ int __cdecl LUI_LuaCall_Clans_PromoteToOwner(lua_State *param_1)
   double dVar6;
   GCRef local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 3) {
 LAB_140b44998:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.PromoteToOwner( <controllerIndex>, <clanID>, <xuidString> )");
+    luaL_error(luaVM,"USAGE: Clans.PromoteToOwner( <controllerIndex>, <clanID>, <xuidString> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b44998;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b44998;
-  iVar2 = lua_isstring(param_1,3);
+  iVar2 = lua_isstring(luaVM,3);
   if (iVar2 == 0) goto LAB_140b44998;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          lVar4 = lua_tointeger(param_1,1);
-          dVar6 = lua_tonumber(param_1,2);
+          lVar4 = lua_tointeger(luaVM,1);
+          dVar6 = lua_tonumber(luaVM,2);
           lVar5 = 0;
           if ((9.223372036854776e+18 <= dVar6) &&
              (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
             lVar5 = -0x8000000000000000;
           }
-          LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+          LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
           this = OnlineClansManager::GetInstance();
           this_00 = OnlineClansManager::GetClanById(this,(int)lVar4,(longlong)dVar6 + lVar5);
           if (this_00 != (OnlineClan *)0x0) {
             bVar1 = OnlineClan::PromoteToOwner(this_00,(XUID)local_res10.gcptr64);
             if (bVar1) {
-              lua_pushboolean(param_1,1);
+              lua_pushboolean(luaVM,1);
               goto LAB_140b44aac;
             }
           }
-          lua_pushboolean(param_1,0);
+          lua_pushboolean(luaVM,0);
           goto LAB_140b44aac;
         }
       }
@@ -5892,11 +5888,11 @@ LAB_140b44998:
   }
   iVar3 = 0;
 LAB_140b44aac:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5906,7 +5902,7 @@ LAB_140b44aac:
 
 // 140B44B50  LUI_LuaCall_Clans_PromoteToOfficer  (lui/lui_cod_social.cpp:4045)
 
-int __cdecl LUI_LuaCall_Clans_PromoteToOfficer(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_PromoteToOfficer(lua_State *luaVM)
 
 {
   int iVar1;
@@ -5917,30 +5913,30 @@ int __cdecl LUI_LuaCall_Clans_PromoteToOfficer(lua_State *param_1)
   double dVar4;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  lVar2 = lua_tointeger(param_1,1);
-                  dVar4 = lua_tonumber(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,1);
+                  dVar4 = lua_tonumber(luaVM,2);
                   lVar3 = 0;
                   if ((9.223372036854776e+18 <= dVar4) &&
                      (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
                     lVar3 = -0x8000000000000000;
                   }
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
                   this = OnlineClansManager::GetInstance();
                   this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar4 + lVar3)
                   ;
@@ -5951,11 +5947,11 @@ int __cdecl LUI_LuaCall_Clans_PromoteToOfficer(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -5965,13 +5961,13 @@ int __cdecl LUI_LuaCall_Clans_PromoteToOfficer(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.PromoteToOfficer( <controllerIndex>, <clanID>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Clans.PromoteToOfficer( <controllerIndex>, <clanID>, <xuidString> )");
 }
 
 
 // 140B44D20  LUI_LuaCall_Clans_DemoteToMember  (lui/lui_cod_social.cpp:4065)
 
-int __cdecl LUI_LuaCall_Clans_DemoteToMember(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_DemoteToMember(lua_State *luaVM)
 
 {
   int iVar1;
@@ -5982,30 +5978,30 @@ int __cdecl LUI_LuaCall_Clans_DemoteToMember(lua_State *param_1)
   double dVar4;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,3);
+                iVar1 = lua_isstring(luaVM,3);
                 if (iVar1 != 0) {
-                  lVar2 = lua_tointeger(param_1,1);
-                  dVar4 = lua_tonumber(param_1,2);
+                  lVar2 = lua_tointeger(luaVM,1);
+                  dVar4 = lua_tonumber(luaVM,2);
                   lVar3 = 0;
                   if ((9.223372036854776e+18 <= dVar4) &&
                      (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
                     lVar3 = -0x8000000000000000;
                   }
-                  LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+                  LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
                   this = OnlineClansManager::GetInstance();
                   this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar4 + lVar3)
                   ;
@@ -6016,11 +6012,11 @@ int __cdecl LUI_LuaCall_Clans_DemoteToMember(lua_State *param_1)
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -6030,69 +6026,69 @@ int __cdecl LUI_LuaCall_Clans_DemoteToMember(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.DemoteToMember( <controllerIndex>, <clanID>, <xuidString> )");
+  luaL_error(luaVM,"USAGE: Clans.DemoteToMember( <controllerIndex>, <clanID>, <xuidString> )");
 }
 
 
 // 140B44EF0  LUI_LuaCall_Clans_GetMember  (lui/lui_cod_social.cpp:4085)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_Clans_GetMember(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetMember(lua_State *luaVM)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  int iVar3;
-  long64 lVar4;
+  lua_State *luaVM_00;
+  bool value;
+  int iVar1;
+  long64 lVar2;
   OnlineClansManager *this;
   OnlineClan *this_00;
-  char *pcVar5;
-  longlong lVar6;
-  int iVar7;
-  double dVar8;
+  char *value_00;
+  longlong lVar3;
+  int iVar4;
+  double dVar5;
   OnlineClanMember *local_res10;
   GCRef local_res18;
   
-  iVar3 = lua_gettop(param_1);
-  iVar7 = 1;
-  if (iVar3 != 3) {
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if (iVar1 != 3) {
 LAB_140b44f35:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetMember( <controllerIndex>, <clanID>, <xuidString> )");
+    luaL_error(luaVM,"USAGE: Clans.GetMember( <controllerIndex>, <clanID>, <xuidString> )");
   }
-  iVar3 = lua_isnumber(param_1,1);
-  if (iVar3 == 0) goto LAB_140b44f35;
-  iVar3 = lua_isnumber(param_1,2);
-  if (iVar3 == 0) goto LAB_140b44f35;
-  iVar3 = lua_isstring(param_1,3);
-  if (iVar3 == 0) goto LAB_140b44f35;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 3) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isnumber(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lua_isstring(param_1,3);
-        if (iVar3 != 0) {
-          lVar4 = lua_tointeger(param_1,1);
-          dVar8 = lua_tonumber(param_1,2);
-          lVar6 = 0;
-          if ((9.223372036854776e+18 <= dVar8) &&
-             (dVar8 = dVar8 - 9.223372036854776e+18, dVar8 < 9.223372036854776e+18)) {
-            lVar6 = -0x8000000000000000;
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_140b44f35;
+  iVar1 = lua_isnumber(luaVM,2);
+  if (iVar1 == 0) goto LAB_140b44f35;
+  iVar1 = lua_isstring(luaVM,3);
+  if (iVar1 == 0) goto LAB_140b44f35;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 3) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lua_isnumber(luaVM,2);
+      if (iVar1 != 0) {
+        iVar1 = lua_isstring(luaVM,3);
+        if (iVar1 != 0) {
+          lVar2 = lua_tointeger(luaVM,1);
+          dVar5 = lua_tonumber(luaVM,2);
+          lVar3 = 0;
+          if ((9.223372036854776e+18 <= dVar5) &&
+             (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
+            lVar3 = -0x8000000000000000;
           }
-          LUI_ToXUID((lua_State *)&local_res18,(int)param_1);
+          LUI_ToXUID((lua_State *)&local_res18,(int)luaVM);
           this = OnlineClansManager::GetInstance();
-          this_00 = OnlineClansManager::GetClanById(this,(int)lVar4,(longlong)dVar8 + lVar6);
+          this_00 = OnlineClansManager::GetClanById(this,(int)lVar2,(longlong)dVar5 + lVar3);
           if (this_00 != (OnlineClan *)0x0) {
-            bVar2 = OnlineClan::GetMember(this_00,(XUID)local_res18.gcptr64,&local_res10);
-            lua_createtable(param_1,0,4);
-            LUI_SetTableBool("memberFound",bVar2,LUI_luaVM);
-            if (bVar2) {
+            value = OnlineClan::GetMember(this_00,(XUID)local_res18.gcptr64,&local_res10);
+            lua_createtable(luaVM,0,4);
+            LUI_SetTableBool("memberFound",value,LUI_luaVM);
+            if (value) {
               LUI_SetTableString("name",local_res10->name,LUI_luaVM);
-              plVar1 = LUI_luaVM;
-              pcVar5 = XUID::ToString(&local_res10->xuid);
-              LUI_SetTableString("xuid",pcVar5,plVar1);
+              luaVM_00 = LUI_luaVM;
+              value_00 = XUID::ToString(&local_res10->xuid);
+              LUI_SetTableString("xuid",value_00,luaVM_00);
               LUI_SetTableNumber("role",(double)local_res10->role,LUI_luaVM);
             }
             goto LAB_140b450bb;
@@ -6101,23 +6097,23 @@ LAB_140b44f35:
       }
     }
   }
-  iVar7 = 0;
+  iVar4 = 0;
 LAB_140b450bb:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar7) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar7;
+  return iVar4;
 }
 
 
 // 140B45180  LUI_LuaCall_Clans_GetMemberRole  (lui/lui_cod_social.cpp:4119)
 
-int __cdecl LUI_LuaCall_Clans_GetMemberRole(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_GetMemberRole(lua_State *luaVM)
 
 {
   OnlineClanRole OVar1;
@@ -6130,40 +6126,40 @@ int __cdecl LUI_LuaCall_Clans_GetMemberRole(lua_State *param_1)
   double dVar6;
   GCRef local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar2 != 3) {
 LAB_140b451c8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetMemberRole( <controllerIndex>, <clanID>, <xuidString> )");
+    luaL_error(luaVM,"USAGE: Clans.GetMemberRole( <controllerIndex>, <clanID>, <xuidString> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b451c8;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b451c8;
-  iVar2 = lua_isstring(param_1,3);
+  iVar2 = lua_isstring(luaVM,3);
   if (iVar2 == 0) goto LAB_140b451c8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          lVar3 = lua_tointeger(param_1,1);
-          dVar6 = lua_tonumber(param_1,2);
+          lVar3 = lua_tointeger(luaVM,1);
+          dVar6 = lua_tonumber(luaVM,2);
           lVar4 = 0;
           if ((9.223372036854776e+18 <= dVar6) &&
              (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
             lVar4 = -0x8000000000000000;
           }
-          LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
+          LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
           this = OnlineClansManager::GetInstance();
           this_00 = OnlineClansManager::GetClanById(this,(int)lVar3,(longlong)dVar6 + lVar4);
           if (this_00 != (OnlineClan *)0x0) {
             OVar1 = OnlineClan::GetMemberRole(this_00,(XUID)local_res10.gcptr64);
-            lua_pushinteger(param_1,(ulonglong)OVar1);
+            lua_pushinteger(luaVM,(ulonglong)OVar1);
             goto LAB_140b452c7;
           }
         }
@@ -6172,11 +6168,11 @@ LAB_140b451c8:
   }
   iVar5 = 0;
 LAB_140b452c7:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6186,7 +6182,7 @@ LAB_140b452c7:
 
 // 140B45360  LUI_LuaCall_Clans_AcceptClanInvite  (lui/lui_cod_social.cpp:4142)
 
-int __cdecl LUI_LuaCall_Clans_AcceptClanInvite(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_AcceptClanInvite(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -6197,25 +6193,25 @@ int __cdecl LUI_LuaCall_Clans_AcceptClanInvite(lua_State *param_1)
   int iVar5;
   double dVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar2 != 2) {
 LAB_140b45399:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.AcceptClanInvite( <controllerIndex>, <clanID> )");
+    luaL_error(luaVM,"USAGE: Clans.AcceptClanInvite( <controllerIndex>, <clanID> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b45399;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_140b45399;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        lVar3 = lua_tointeger(param_1,1);
-        dVar6 = lua_tonumber(param_1,2);
+        lVar3 = lua_tointeger(luaVM,1);
+        dVar6 = lua_tonumber(luaVM,2);
         lVar4 = 0;
         if ((9.223372036854776e+18 <= dVar6) &&
            (dVar6 = dVar6 - 9.223372036854776e+18, dVar6 < 9.223372036854776e+18)) {
@@ -6223,18 +6219,18 @@ LAB_140b45399:
         }
         this = OnlineClansManager::GetInstance();
         bVar1 = OnlineClansManager::AcceptClanInvite(this,(int)lVar3,(longlong)dVar6 + lVar4);
-        lua_pushboolean(param_1,(uint)bVar1);
+        lua_pushboolean(luaVM,(uint)bVar1);
         goto LAB_140b4545a;
       }
     }
   }
   iVar5 = 0;
 LAB_140b4545a:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6244,7 +6240,7 @@ LAB_140b4545a:
 
 // 140B454E0  LUI_LuaCall_Clans_DeclineClanInvite  (lui/lui_cod_social.cpp:4159)
 
-int __cdecl LUI_LuaCall_Clans_DeclineClanInvite(lua_State *param_1)
+int __cdecl LUI_LuaCall_Clans_DeclineClanInvite(lua_State *luaVM)
 
 {
   int iVar1;
@@ -6253,20 +6249,20 @@ int __cdecl LUI_LuaCall_Clans_DeclineClanInvite(lua_State *param_1)
   longlong lVar3;
   double dVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              lVar2 = lua_tointeger(param_1,1);
-              dVar4 = lua_tonumber(param_1,2);
+              lVar2 = lua_tointeger(luaVM,1);
+              dVar4 = lua_tonumber(luaVM,2);
               lVar3 = 0;
               if ((9.223372036854776e+18 <= dVar4) &&
                  (dVar4 = dVar4 - 9.223372036854776e+18, dVar4 < 9.223372036854776e+18)) {
@@ -6278,11 +6274,11 @@ int __cdecl LUI_LuaCall_Clans_DeclineClanInvite(lua_State *param_1)
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -6291,13 +6287,13 @@ int __cdecl LUI_LuaCall_Clans_DeclineClanInvite(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Clans.DeclineClanInvite( <controllerIndex>, <clanID> )");
+  luaL_error(luaVM,"USAGE: Clans.DeclineClanInvite( <controllerIndex>, <clanID> )");
 }
 
 
 // 140B45640  LUI_CoD_LuaCall_GetAlwaysBlockClanInvites  (lui/lui_cod_social.cpp:4174)
 
-int __cdecl LUI_CoD_LuaCall_GetAlwaysBlockClanInvites(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAlwaysBlockClanInvites(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -6305,32 +6301,32 @@ int __cdecl LUI_CoD_LuaCall_GetAlwaysBlockClanInvites(lua_State *param_1)
   int iVar3;
   float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_140b45669:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.GetAlwaysBlockClanInvites( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Clans.GetAlwaysBlockClanInvites( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140b45669;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      fVar4 = lui_tonumber32(param_1,1);
+      fVar4 = lui_tonumber32(luaVM,1);
       bVar1 = GamerProfile_GetAlwaysBlockClanInvites((int)fVar4);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_140b456b4;
     }
   }
   iVar3 = 0;
 LAB_140b456b4:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6340,38 +6336,37 @@ LAB_140b456b4:
 
 // 140B45720  LUI_CoD_LuaCall_SetAlwaysBlockClanInvites  (lui/lui_cod_social.cpp:4190)
 
-int __cdecl LUI_CoD_LuaCall_SetAlwaysBlockClanInvites(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetAlwaysBlockClanInvites(lua_State *luaVM)
 
 {
   int iVar1;
   OnlineClansManager *this;
   float fVar2;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_type(param_1,2), iVar1 != 1)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_type(luaVM,2), iVar1 != 1)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Clans.SetAlwaysBlockClanInvites( <controllerIndex>, <alwaysBlock> )")
-    ;
+    luaL_error(luaVM,"USAGE: Clans.SetAlwaysBlockClanInvites( <controllerIndex>, <alwaysBlock> )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-     (iVar1 = lua_type(param_1,2), iVar1 == 1)) {
-    fVar2 = lui_tonumber32(param_1,1);
-    iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) &&
+     (iVar1 = lua_type(luaVM,2), iVar1 == 1)) {
+    fVar2 = lui_tonumber32(luaVM,1);
+    iVar1 = lua_toboolean(luaVM,2);
     GamerProfile_SetAlwaysBlockClanInvites((int)fVar2,iVar1 != 0);
     if (iVar1 != 0) {
       this = OnlineClansManager::GetInstance();
       OnlineClansManager::SetAllInvitesToBeDeclined(this,(int)fVar2);
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -6379,22 +6374,22 @@ int __cdecl LUI_CoD_LuaCall_SetAlwaysBlockClanInvites(lua_State *param_1)
 
 // 140B45A20  LUI_CoD_RegisterSocialFunctions  (lui/lui_cod_social.cpp:4295)
 
-void __cdecl LUI_CoD_RegisterSocialFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterSocialFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Social",s_Social_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Social",s_Social_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
 
 // 140B459E0  LUI_CoD_RegisterClanFunctions  (lui/lui_cod_social.cpp:4336)
 
-void __cdecl LUI_CoD_RegisterClanFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterClanFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Clans",s_Clans_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Clans",s_Clans_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl indyfs_io_queue_thread_start(void *param_1)
+uint __cdecl indyfs_io_queue_thread_start(void *arg)
 
 {
   undefined1 auStack_68 [32];
@@ -13,8 +13,8 @@ uint __cdecl indyfs_io_queue_thread_start(void *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  indyfs_strlcpy(local_48,(char *)((longlong)param_1 + 4),0x32);
-  indyfs_atomic_exchange(param_1,1);
+  indyfs_strlcpy(local_48,(char *)((longlong)arg + 4),0x32);
+  indyfs_atomic_exchange(arg,1);
   indyfs_io_queue_thread_main(local_48);
   return 0;
 }
@@ -25,7 +25,7 @@ uint __cdecl indyfs_io_queue_thread_start(void *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl indyfs_http_queue_thread_start(void *param_1)
+uint __cdecl indyfs_http_queue_thread_start(void *arg)
 
 {
   undefined1 auStack_68 [32];
@@ -33,8 +33,8 @@ uint __cdecl indyfs_http_queue_thread_start(void *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  indyfs_strlcpy(local_48,(char *)((longlong)param_1 + 4),0x32);
-  indyfs_atomic_exchange(param_1,1);
+  indyfs_strlcpy(local_48,(char *)((longlong)arg + 4),0x32);
+  indyfs_atomic_exchange(arg,1);
   indyfs_http_queue_thread_main(local_48);
   return 0;
 }
@@ -42,7 +42,7 @@ uint __cdecl indyfs_http_queue_thread_start(void *param_1)
 
 // 14387D0A0  parse_storage_server_url  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:95)
 
-int __cdecl parse_storage_server_url(char *param_1,IndyFsStorageServerInfo *param_2)
+int __cdecl parse_storage_server_url(char *storageServerUrl,IndyFsStorageServerInfo *info)
 
 {
   bool bVar1;
@@ -55,17 +55,17 @@ int __cdecl parse_storage_server_url(char *param_1,IndyFsStorageServerInfo *para
   SimpleHttpUrlParts local_38;
   size_t sVar7;
   
-  uVar4 = indyfs_strlcpy(param_2->url,param_1,0x400);
+  uVar4 = indyfs_strlcpy(info->url,storageServerUrl,0x400);
   if (uVar4 < 0x400) {
-    bVar1 = indyfs_string_startswith(param_2->url,"http://");
+    bVar1 = indyfs_string_startswith(info->url,"http://");
     if (!bVar1) {
-      param_2->type = File;
+      info->type = File;
       return 0;
     }
-    param_2->type = Http;
-    simplehttp_parse_url(param_2->url,&local_38);
+    info->type = Http;
+    simplehttp_parse_url(info->url,&local_38);
     if ((local_38.absolute == (char *)0x0) || (*local_38.absolute == '\0')) {
-      uVar3 = snprintf(param_2->basePath,0x200,"/");
+      uVar3 = snprintf(info->basePath,0x200,"/");
       if (0x1ff < uVar3) {
         indyfs_log_message(Error,
                            "Storage Sever base path is too long. There is only space for %zu chars. Given: %zu chars"
@@ -74,31 +74,31 @@ int __cdecl parse_storage_server_url(char *param_1,IndyFsStorageServerInfo *para
       }
       goto LAB_14387d1a1;
     }
-    iVar2 = snprintf(param_2->basePath,0x200,"/%s");
+    iVar2 = snprintf(info->basePath,0x200,"/%s");
     uVar5 = (ulonglong)iVar2;
     if (uVar5 < 0x200) {
-      if (param_2->basePath[uVar5 - 1] == '/') {
+      if (info->basePath[uVar5 - 1] == '/') {
 LAB_14387d1a1:
         _Size = 0xffffffffffffffff;
         do {
           sVar7 = _Size;
           _Size = sVar7 + 1;
         } while (local_38.host[_Size] != '\0');
-        memmove(param_2->url,local_38.host,_Size);
-        param_2->url[sVar7 + 1] = '\0';
-        pcVar6 = strrchr(param_2->url,0x3a);
+        memmove(info->url,local_38.host,_Size);
+        info->url[sVar7 + 1] = '\0';
+        pcVar6 = strrchr(info->url,0x3a);
         if (pcVar6 != (char *)0x0) {
           *pcVar6 = '\0';
           iVar2 = atoi(pcVar6 + 1);
-          param_2->port = iVar2;
+          info->port = iVar2;
           return 0;
         }
-        param_2->port = 0x50;
+        info->port = 0x50;
         return 0;
       }
       if (uVar5 + 1 < 0x200) {
-        (param_2->basePath + uVar5)[0] = '/';
-        (param_2->basePath + uVar5)[1] = '\0';
+        (info->basePath + uVar5)[0] = '/';
+        (info->basePath + uVar5)[1] = '\0';
         goto LAB_14387d1a1;
       }
     }
@@ -115,18 +115,18 @@ LAB_14387d1a1:
 
 // 14387CEE0  indyfs_simplehttp_log_callback  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:172)
 
-void __cdecl indyfs_simplehttp_log_callback(SimpleHttpLogLevel param_1,char *param_2)
+void __cdecl indyfs_simplehttp_log_callback(SimpleHttpLogLevel level,char *line)
 
 {
-  if (param_1 == Debug) {
-    indyfs_log_message(Debug,param_2);
+  if (level == Debug) {
+    indyfs_log_message(Debug,line);
     return;
   }
-  if (param_1 != Error) {
-    indyfs_log_message(Info,param_2);
+  if (level != Error) {
+    indyfs_log_message(Info,line);
     return;
   }
-  indyfs_log_message(Error,param_2);
+  indyfs_log_message(Error,line);
   return;
 }
 
@@ -159,8 +159,10 @@ void __cdecl indyfs_simplehttp_log_callback(SimpleHttpLogLevel param_1,char *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-indyfs_init(char *param_1,char *param_2,void *param_3,ulong64 param_4,char *param_5,char *param_6,
-           uint param_7,ulong64 param_8,char *param_9,char *param_10,IndyFsInitOptions *param_11)
+indyfs_init(char *storageServerUrl,char *localFileCachePath,void *memoryBlock,
+           ulong64 memoryBlockSize,char *imageFilePath,char *workingDirectoryInImage,uint fileCount,
+           ulong64 chunkCount,char *profilerOutputFile,char *statisticsOutputFile,
+           IndyFsInitOptions *options)
 
 {
   undefined8 uVar1;
@@ -182,13 +184,13 @@ indyfs_init(char *param_1,char *param_2,void *param_3,ulong64 param_4,char *para
   int iVar17;
   ulonglong uVar18;
   longlong lVar19;
-  IndyFsLocalCaching IVar20;
+  IndyFsLocalCaching cachingBehavior;
+  ulonglong uVar20;
   ulonglong uVar21;
-  ulonglong uVar22;
-  void *pvVar23;
-  bool *pbVar24;
-  IndyFsFile *pIVar25;
-  IndyFsFile *pIVar26;
+  void *buffer;
+  bool *pbVar22;
+  IndyFsFile *pIVar23;
+  IndyFsFile *chunkArray;
   undefined1 auStackY_498 [32];
   ulong64 local_468;
   undefined8 local_3f8;
@@ -206,10 +208,10 @@ indyfs_init(char *param_1,char *param_2,void *param_3,ulong64 param_4,char *para
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_498;
-  uVar16 = (ulonglong)param_7;
+  uVar16 = (ulonglong)fileCount;
   indyfs_time_init();
   IndyFsScopedEvent::IndyFsScopedEvent(&local_378,"IndyFs","Init");
-  if ((param_11->cachingBehavior == PartialDownload_NoCaching) && (param_11->arkVersion == V1)) {
+  if ((options->cachingBehavior == PartialDownload_NoCaching) && (options->arkVersion == V1)) {
     pcVar12 = 
     "Failed to init IndyFs: Invalid cachingBehavior option. PartialDownload_NoCaching can not be used with Ark V1"
     ;
@@ -217,16 +219,16 @@ LAB_14387c67d:
     indyfs_log_message(Error,pcVar12);
   }
   else {
-    local_3f8._0_4_ = param_11->fileCacheFileHandleCount;
-    local_3f8._4_4_ = param_11->decompressionScratchPadCount;
-    uStack_3f0._0_4_ = param_11->httpQueueThreadsToCreate;
-    uStack_3f0._4_4_ = param_11->ioQueueThreadsToCreate;
-    uStack_3e8 = *(undefined8 *)&param_11->profilerEnabled;
-    uStack_3e0 = param_11->profilerBufferSize;
-    local_3d8 = *(undefined8 *)&param_11->statisticsEnabled;
-    uStack_3d0 = param_11->statisticsBufferSize;
-    uVar1._0_4_ = param_11->arkVersion;
-    uVar1._4_4_ = param_11->cachingBehavior;
+    local_3f8._0_4_ = options->fileCacheFileHandleCount;
+    local_3f8._4_4_ = options->decompressionScratchPadCount;
+    uStack_3f0._0_4_ = options->httpQueueThreadsToCreate;
+    uStack_3f0._4_4_ = options->ioQueueThreadsToCreate;
+    uStack_3e8 = *(undefined8 *)&options->profilerEnabled;
+    uStack_3e0 = options->profilerBufferSize;
+    local_3d8 = *(undefined8 *)&options->statisticsEnabled;
+    uStack_3d0 = options->statisticsBufferSize;
+    uVar1._0_4_ = options->arkVersion;
+    uVar1._4_4_ = options->cachingBehavior;
     uVar18 = 0;
     iVar17 = 0;
     uVar5 = 0;
@@ -235,87 +237,89 @@ LAB_14387c67d:
     if (uVar1._4_4_ == 1) {
       local_468 = indyfs_filecache_size((undefined4)local_3f8);
     }
-    uVar22 = uVar18;
-    if ((int)local_3c8 == 0) {
-      uVar22 = (longlong)(local_3f8._4_4_ * 0x20004) + (longlong)local_3f8._4_4_;
-    }
     uVar21 = uVar18;
+    if ((int)local_3c8 == 0) {
+      uVar21 = (longlong)(local_3f8._4_4_ * 0x20004) + (longlong)local_3f8._4_4_;
+    }
+    uVar20 = uVar18;
     if (uVar1._4_4_ == 1) {
-      uVar21 = (longlong)(int)uStack_3f0 << 3;
+      uVar20 = (longlong)(int)uStack_3f0 << 3;
     }
     lVar19 = (longlong)uStack_3f0._4_4_;
     uVar7 = indyfs_profiler_size(uStack_3e8._0_1_,uStack_3e0);
     uVar8 = indyfs_statistics_size(local_3d8._0_1_,uStack_3d0);
-    if (uVar8 + uVar7 + lVar19 * 8 + uVar21 + param_8 * 0x20 + uVar16 * 0x118 + uVar22 + 0x2900 +
-        local_468 <= param_4) {
-      pvVar23 = (void *)((longlong)param_3 + 0x2900);
-      g_indyfs = param_3;
-      if ((param_2 == (char *)0x0) || (param_11->cachingBehavior == PartialDownload_NoCaching)) {
-        *(undefined8 *)((longlong)param_3 + 0x610) = 0;
-        pIVar11 = param_3;
+    if (uVar8 + uVar7 + lVar19 * 8 + uVar20 + chunkCount * 0x20 + uVar16 * 0x118 + uVar21 + 0x2900 +
+        local_468 <= memoryBlockSize) {
+      buffer = (void *)((longlong)memoryBlock + 0x2900);
+      g_indyfs = memoryBlock;
+      if ((localFileCachePath == (char *)0x0) ||
+         (options->cachingBehavior == PartialDownload_NoCaching)) {
+        *(undefined8 *)((longlong)memoryBlock + 0x610) = 0;
+        pIVar11 = memoryBlock;
       }
       else {
-        uVar7 = indyfs_filecache_size(param_11->fileCacheFileHandleCount);
-        pIVar9 = indyfs_filecache_init(param_2,param_11->fileCacheFileHandleCount,pvVar23,uVar7);
+        uVar7 = indyfs_filecache_size(options->fileCacheFileHandleCount);
+        pIVar9 = indyfs_filecache_init
+                           (localFileCachePath,options->fileCacheFileHandleCount,buffer,uVar7);
         pIVar11 = g_indyfs;
         g_indyfs->fileCache = pIVar9;
         if (pIVar9 == (IndyFsFileCache *)0x0) {
           pcVar12 = "Failed to initialize FileCache";
           goto LAB_14387c67d;
         }
-        pvVar23 = (void *)((longlong)pvVar23 + uVar7);
+        buffer = (void *)((longlong)buffer + uVar7);
       }
-      if (param_1 == (char *)0x0) {
+      if (storageServerUrl == (char *)0x0) {
         memset(pIVar11,0,0x60c);
       }
       else {
-        iVar4 = parse_storage_server_url(param_1,&pIVar11->storageServerInfo);
+        iVar4 = parse_storage_server_url(storageServerUrl,&pIVar11->storageServerInfo);
         pIVar11 = g_indyfs;
         if (iVar4 != 0) goto LAB_14387c687;
       }
-      IVar2 = param_11->arkVersion;
+      IVar2 = options->arkVersion;
       (pIVar11->storageServerInfo).arkVersion = IVar2;
-      IVar20 = param_11->cachingBehavior;
-      pIVar11->cachingBehavior = IVar20;
+      cachingBehavior = options->cachingBehavior;
+      pIVar11->cachingBehavior = cachingBehavior;
       indyfs_io_queue_init(&pIVar11->ioTaskQueue);
       indyfs_http_queue_init(&g_indyfs->httpTaskQueue);
       if (IVar2 == V2) {
-        param_11->decompressionScratchPadCount = 0;
-        uVar22 = uVar18;
+        options->decompressionScratchPadCount = 0;
+        uVar21 = uVar18;
         uVar14 = uVar5;
       }
       else {
-        uVar14 = param_11->decompressionScratchPadCount;
-        uVar22 = (ulonglong)uVar14;
+        uVar14 = options->decompressionScratchPadCount;
+        uVar21 = (ulonglong)uVar14;
       }
       pIVar11 = g_indyfs;
-      g_indyfs->decompressionScratchPadPool = pvVar23;
+      g_indyfs->decompressionScratchPadPool = buffer;
       pIVar11->decompressionScratchPadCount = uVar14;
-      pbVar24 = (bool *)((longlong)pvVar23 + (longlong)(int)(uVar14 * 0x20004));
+      pbVar22 = (bool *)((longlong)buffer + (longlong)(int)(uVar14 * 0x20004));
       indyfs_mutex_init(&pIVar11->decompressionScratchPadLock);
       indyfs_condition_variable_init(&g_indyfs->decompressionScratchPadsNotAllClaimed);
       pIVar11 = g_indyfs;
-      g_indyfs->decompressionScratchPadsInUse = pbVar24;
-      uVar21 = uVar18;
-      uVar13 = uVar22;
+      g_indyfs->decompressionScratchPadsInUse = pbVar22;
+      uVar20 = uVar18;
+      uVar13 = uVar21;
       if (0 < (int)uVar14) {
         do {
-          pIVar11->decompressionScratchPadsInUse[uVar21] = false;
+          pIVar11->decompressionScratchPadsInUse[uVar20] = false;
           uVar13 = uVar13 - 1;
-          uVar21 = uVar21 + 1;
+          uVar20 = uVar20 + 1;
         } while (uVar13 != 0);
-        uVar14 = (uint)uVar22;
+        uVar14 = (uint)uVar21;
       }
-      pIVar25 = (IndyFsFile *)(pbVar24 + (int)uVar14);
-      pIVar11->files = pIVar25;
-      pIVar26 = pIVar25 + uVar16;
-      pIVar11->chunks = (IndyFsChunk *)pIVar26;
-      pcVar12 = pIVar26->path + param_8 * 0x20;
-      iVar4 = indyfs_image_parse(&pIVar11->image,pIVar25,uVar16,(IndyFsChunk *)pIVar26,param_8,
-                                 param_5);
+      pIVar23 = (IndyFsFile *)(pbVar22 + (int)uVar14);
+      pIVar11->files = pIVar23;
+      chunkArray = pIVar23 + uVar16;
+      pIVar11->chunks = (IndyFsChunk *)chunkArray;
+      pcVar12 = chunkArray->path + chunkCount * 0x20;
+      iVar4 = indyfs_image_parse(&pIVar11->image,pIVar23,uVar16,(IndyFsChunk *)chunkArray,chunkCount
+                                 ,imageFilePath);
       if (iVar4 == 0) {
-        if ((param_6 != (char *)0x0) && (*param_6 != '\0')) {
-          uVar7 = indyfs_strlcpy(&local_168,param_6,0x104);
+        if ((workingDirectoryInImage != (char *)0x0) && (*workingDirectoryInImage != '\0')) {
+          uVar7 = indyfs_strlcpy(&local_168,workingDirectoryInImage,0x104);
           if (0x103 < uVar7) {
 LAB_14387c34b:
             indyfs_log_message(Error,
@@ -334,15 +338,15 @@ LAB_14387c34b:
           if ((g_indyfs->image).fileCount != 0) {
             do {
               iVar4 = (int)uVar16;
-              pIVar25 = (pIVar11->image).files + uVar16;
-              bVar3 = indyfs_string_startswith(pIVar25->path,&local_168);
+              pIVar23 = (pIVar11->image).files + uVar16;
+              bVar3 = indyfs_string_startswith(pIVar23->path,&local_168);
               pIVar11 = g_indyfs;
               if (bVar3) {
-                memmove(pIVar25,pIVar25->path + uVar7,0x104 - uVar7);
-                if (pIVar25->path[0] != '/') {
-                  sVar10 = strnlen(pIVar25->path,0x104);
-                  memmove(pIVar25->path + 1,pIVar25,sVar10 + 1);
-                  pIVar25->path[0] = '/';
+                memmove(pIVar23,pIVar23->path + uVar7,0x104 - uVar7);
+                if (pIVar23->path[0] != '/') {
+                  sVar10 = strnlen(pIVar23->path,0x104);
+                  memmove(pIVar23->path + 1,pIVar23,sVar10 + 1);
+                  pIVar23->path[0] = '/';
                 }
                 uVar16 = (ulonglong)(iVar4 + 1);
                 pIVar11 = g_indyfs;
@@ -350,8 +354,8 @@ LAB_14387c34b:
               else {
                 uVar14 = (g_indyfs->image).fileCount;
                 if (iVar4 + 1U < uVar14) {
-                  pIVar25 = (g_indyfs->image).files;
-                  memmove(pIVar25 + uVar16,pIVar25 + (iVar4 + 1U),
+                  pIVar23 = (g_indyfs->image).files;
+                  memmove(pIVar23 + uVar16,pIVar23 + (iVar4 + 1U),
                           (ulonglong)((uVar14 - iVar4) - 1) * 0x118);
                   uVar14 = (pIVar11->image).fileCount;
                 }
@@ -359,23 +363,22 @@ LAB_14387c34b:
               }
             } while ((uint)uVar16 < (pIVar11->image).fileCount);
           }
-          IVar20 = param_11->cachingBehavior;
+          cachingBehavior = options->cachingBehavior;
         }
-        uVar7 = indyfs_profiler_size(param_11->profilerEnabled,param_11->profilerBufferSize);
-        iVar4 = indyfs_profiler_init(param_11->profilerEnabled,param_9,pcVar12,uVar7);
+        uVar7 = indyfs_profiler_size(options->profilerEnabled,options->profilerBufferSize);
+        iVar4 = indyfs_profiler_init(options->profilerEnabled,profilerOutputFile,pcVar12,uVar7);
         if (iVar4 == 0) {
-          uVar8 = indyfs_statistics_size(param_11->statisticsEnabled,param_11->statisticsBufferSize)
-          ;
-          iVar4 = indyfs_statistics_init(param_11->statisticsEnabled,param_10,pcVar12 + uVar7,uVar8)
-          ;
+          uVar8 = indyfs_statistics_size(options->statisticsEnabled,options->statisticsBufferSize);
+          iVar4 = indyfs_statistics_init
+                            (options->statisticsEnabled,statisticsOutputFile,pcVar12 + uVar7,uVar8);
           if (iVar4 == 0) {
             pcVar12 = pcVar12 + uVar7 + uVar8;
-            indyfs_statistics_internal_record_caching_info(param_11->arkVersion,IVar20);
-            if (IVar20 == PartialDownload_NoCaching) {
-              param_11->httpQueueThreadsToCreate = 0;
+            indyfs_statistics_internal_record_caching_info(options->arkVersion,cachingBehavior);
+            if (cachingBehavior == PartialDownload_NoCaching) {
+              options->httpQueueThreadsToCreate = 0;
             }
             else {
-              uVar5 = param_11->httpQueueThreadsToCreate;
+              uVar5 = options->httpQueueThreadsToCreate;
             }
             pIVar11 = g_indyfs;
             g_indyfs->httpQueueThreadCount = uVar5;
@@ -405,7 +408,7 @@ LAB_14387c50c:
               goto LAB_14387c67d;
             }
 LAB_14387c5a6:
-            iVar4 = param_11->ioQueueThreadsToCreate;
+            iVar4 = options->ioQueueThreadsToCreate;
             pIVar11->ioQueueThreadCount = iVar4;
             if (0 < iVar4) {
               pIVar11->ioQueueThreads = (void **)pcVar12;
@@ -444,7 +447,8 @@ LAB_14387c5c7:
 LAB_14387c659:
             simplehttp_log_init(indyfs_simplehttp_log_callback);
             simplehttp_init();
-            if ((ulonglong)((longlong)pcVar12 - (longlong)param_3) <= param_4) goto LAB_14387c68c;
+            if ((ulonglong)((longlong)pcVar12 - (longlong)memoryBlock) <= memoryBlockSize)
+            goto LAB_14387c68c;
             pcVar12 = "Failed to init IndyFs - Overran the memory buffer";
           }
           else {
@@ -477,7 +481,7 @@ code_r0x00014387c562:
     pIVar11 = g_indyfs;
   }
   uVar16 = (ulonglong)(iVar6 + 1U);
-  if (param_11->httpQueueThreadsToCreate <= (int)(iVar6 + 1U)) goto LAB_14387c5a6;
+  if (options->httpQueueThreadsToCreate <= (int)(iVar6 + 1U)) goto LAB_14387c5a6;
   goto LAB_14387c50c;
 code_r0x00014387c61d:
   uVar5 = indyfs_atomic_compare_and_exchange(&local_3b8,1,1);
@@ -559,7 +563,7 @@ int __cdecl indyfs_term(void)
 
 // 14387CA40  indyfs_memory_size  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:504)
 
-ulong64 __cdecl indyfs_memory_size(uint param_1,ulong64 param_2,IndyFsInitOptions *param_3)
+ulong64 __cdecl indyfs_memory_size(uint fileCount,ulong64 chunkCount,IndyFsInitOptions *options)
 
 {
   IndyFsLocalCaching IVar1;
@@ -569,24 +573,24 @@ ulong64 __cdecl indyfs_memory_size(uint param_1,ulong64 param_2,IndyFsInitOption
   ulong64 uVar5;
   ulong64 uVar6;
   
-  IVar1 = param_3->cachingBehavior;
+  IVar1 = options->cachingBehavior;
   uVar6 = 0;
   uVar2 = uVar6;
   if (IVar1 == ChunkDownload_LocalCaching) {
-    uVar2 = indyfs_filecache_size(param_3->fileCacheFileHandleCount);
+    uVar2 = indyfs_filecache_size(options->fileCacheFileHandleCount);
   }
   uVar5 = uVar6;
-  if (param_3->arkVersion == V1) {
-    uVar5 = (longlong)(param_3->decompressionScratchPadCount * 0x20004) +
-            (longlong)param_3->decompressionScratchPadCount;
+  if (options->arkVersion == V1) {
+    uVar5 = (longlong)(options->decompressionScratchPadCount * 0x20004) +
+            (longlong)options->decompressionScratchPadCount;
   }
   if (IVar1 == ChunkDownload_LocalCaching) {
-    uVar6 = (longlong)param_3->httpQueueThreadsToCreate << 3;
+    uVar6 = (longlong)options->httpQueueThreadsToCreate << 3;
   }
-  uVar3 = indyfs_profiler_size(param_3->profilerEnabled,param_3->profilerBufferSize);
-  uVar4 = indyfs_statistics_size(param_3->statisticsEnabled,param_3->statisticsBufferSize);
-  return uVar4 + uVar3 + 0x2900 + (longlong)param_3->ioQueueThreadsToCreate * 8 + uVar6 +
-         param_2 * 0x20 + (ulonglong)param_1 * 0x118 + uVar5 + uVar2;
+  uVar3 = indyfs_profiler_size(options->profilerEnabled,options->profilerBufferSize);
+  uVar4 = indyfs_statistics_size(options->statisticsEnabled,options->statisticsBufferSize);
+  return uVar4 + uVar3 + 0x2900 + (longlong)options->ioQueueThreadsToCreate * 8 + uVar6 +
+         chunkCount * 0x20 + (ulonglong)fileCount * 0x118 + uVar5 + uVar2;
 }
 
 
@@ -663,18 +667,18 @@ LAB_14387ba14:
 // ptradd PTRSUB 1567826c8 10224 1
 // ptradd PTRSUB 1567826c8 10352 1
 
-void __cdecl indyfs_free_decompression_scratchpad(void *param_1)
+void __cdecl indyfs_free_decompression_scratchpad(void *scratchPad)
 
 {
   void *pvVar1;
-  IndyFsMutex *pIVar2;
+  IndyFsMutex *mutex;
   
   pvVar1 = g_indyfs->decompressionScratchPadPool;
   indyfs_mutex_lock(&g_indyfs->decompressionScratchPadLock);
-  pIVar2 = &g_indyfs->decompressionScratchPadLock;
+  mutex = &g_indyfs->decompressionScratchPadLock;
   g_indyfs->decompressionScratchPadsInUse
-  [(ulonglong)((longlong)param_1 - (longlong)pvVar1) / 0x20004] = false;
-  indyfs_mutex_unlock(pIVar2);
+  [(ulonglong)((longlong)scratchPad - (longlong)pvVar1) / 0x20004] = false;
+  indyfs_mutex_unlock(mutex);
   indyfs_condition_variable_signal_one(&g_indyfs->decompressionScratchPadsNotAllClaimed);
   return;
 }
@@ -744,39 +748,39 @@ IndyFsLocalCaching __cdecl indyfs_get_caching_behavior(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-IndyFsFile * __cdecl indyfs_open(char *param_1)
+IndyFsFile * __cdecl indyfs_open(char *filePath)
 
 {
   int iVar1;
-  char *pcVar2;
-  uint uVar3;
-  ulong64 uVar4;
+  char *dest;
+  uint uVar2;
+  ulong64 destSize;
   undefined1 auStack_148 [32];
   char local_128;
   char local_127 [271];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  if ((*param_1 == '/') || (*param_1 == '\\')) {
-    pcVar2 = &local_128;
-    uVar4 = 0x104;
+  if ((*filePath == '/') || (*filePath == '\\')) {
+    dest = &local_128;
+    destSize = 0x104;
   }
   else {
     local_128 = '/';
-    pcVar2 = local_127;
-    uVar4 = 0x103;
+    dest = local_127;
+    destSize = 0x103;
   }
-  indyfs_strlcpy(pcVar2,param_1,uVar4);
+  indyfs_strlcpy(dest,filePath,destSize);
   indyfs_path_to_unix(&local_128);
-  uVar3 = 0;
+  uVar2 = 0;
   if ((g_indyfs->image).fileCount != 0) {
     do {
-      iVar1 = strncmp(&local_128,(g_indyfs->image).files[uVar3].path,0x104);
+      iVar1 = strncmp(&local_128,(g_indyfs->image).files[uVar2].path,0x104);
       if (iVar1 == 0) {
-        return (g_indyfs->image).files + uVar3;
+        return (g_indyfs->image).files + uVar2;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < (g_indyfs->image).fileCount);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < (g_indyfs->image).fileCount);
   }
   return (IndyFsFile *)0x0;
 }
@@ -784,7 +788,7 @@ IndyFsFile * __cdecl indyfs_open(char *param_1)
 
 // 14387BAA0  indyfs_close  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:631)
 
-int __cdecl indyfs_close(IndyFsFile *param_1)
+int __cdecl indyfs_close(IndyFsFile *file)
 
 {
   return 0;
@@ -800,39 +804,39 @@ int __cdecl indyfs_close(IndyFsFile *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl indyfs_exists(char *param_1)
+bool __cdecl indyfs_exists(char *filePath)
 
 {
   int iVar1;
-  char *pcVar2;
-  uint uVar3;
-  ulong64 uVar4;
+  char *dest;
+  uint uVar2;
+  ulong64 destSize;
   undefined1 auStack_148 [32];
   char local_128;
   char local_127 [271];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  uVar3 = 0;
+  uVar2 = 0;
   if ((g_indyfs->image).fileCount != 0) {
     do {
-      if ((*param_1 == '/') || (*param_1 == '\\')) {
-        pcVar2 = &local_128;
-        uVar4 = 0x104;
+      if ((*filePath == '/') || (*filePath == '\\')) {
+        dest = &local_128;
+        destSize = 0x104;
       }
       else {
         local_128 = '/';
-        pcVar2 = local_127;
-        uVar4 = 0x103;
+        dest = local_127;
+        destSize = 0x103;
       }
-      indyfs_strlcpy(pcVar2,param_1,uVar4);
+      indyfs_strlcpy(dest,filePath,destSize);
       indyfs_path_to_unix(&local_128);
-      iVar1 = strncmp(&local_128,(g_indyfs->image).files[uVar3].path,0x104);
+      iVar1 = strncmp(&local_128,(g_indyfs->image).files[uVar2].path,0x104);
       if (iVar1 == 0) {
         return true;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < (g_indyfs->image).fileCount);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < (g_indyfs->image).fileCount);
   }
   return false;
 }
@@ -840,7 +844,7 @@ bool __cdecl indyfs_exists(char *param_1)
 
 // 14387BBE0  indyfs_filesize  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:666)
 
-ulong64 __cdecl indyfs_filesize(IndyFsFile *param_1)
+ulong64 __cdecl indyfs_filesize(IndyFsFile *file)
 
 {
   ulonglong uVar1;
@@ -857,12 +861,12 @@ ulong64 __cdecl indyfs_filesize(IndyFsFile *param_1)
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   
-  uVar1 = param_1->chunkCount;
+  uVar1 = file->chunkCount;
   uVar5 = 0;
   uVar6 = uVar5;
   uVar8 = uVar5;
   if (3 < uVar1) {
-    pIVar2 = param_1->chunks;
+    pIVar2 = file->chunks;
     auVar12 = ZEXT1664((undefined1  [16])0x0);
     auVar13 = ZEXT1664((undefined1  [16])0x0);
     do {
@@ -893,14 +897,14 @@ ulong64 __cdecl indyfs_filesize(IndyFsFile *param_1)
     lVar3 = ((uVar1 - uVar6) - 2 >> 1) + 1;
     uVar6 = uVar6 + lVar3 * 2;
     do {
-      uVar5 = uVar5 + *(longlong *)(param_1->chunks->sha1 + lVar4 + 0x18);
-      uVar7 = uVar7 + *(longlong *)(param_1->chunks[1].sha1 + lVar4 + 0x18);
+      uVar5 = uVar5 + *(longlong *)(file->chunks->sha1 + lVar4 + 0x18);
+      uVar7 = uVar7 + *(longlong *)(file->chunks[1].sha1 + lVar4 + 0x18);
       lVar4 = lVar4 + 0x40;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
   }
   if (uVar6 < uVar1) {
-    uVar8 = uVar8 + param_1->chunks[uVar6].size;
+    uVar8 = uVar8 + file->chunks[uVar6].size;
   }
   return uVar7 + uVar5 + uVar8;
 }
@@ -908,73 +912,73 @@ ulong64 __cdecl indyfs_filesize(IndyFsFile *param_1)
 
 // 14387BBC0  indyfs_filepath  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:677)
 
-char * __cdecl indyfs_filepath(IndyFsFile *param_1)
+char * __cdecl indyfs_filepath(IndyFsFile *file)
 
 {
-  return param_1->path;
+  return file->path;
 }
 
 
 // 14387CC60  indyfs_prefetch  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:682)
 
-int __cdecl indyfs_prefetch(IndyFsFile *param_1)
+int __cdecl indyfs_prefetch(IndyFsFile *file)
 
 {
   int iVar1;
-  ulong64 uVar2;
+  ulong64 endIndex;
   
-  uVar2 = param_1->chunkCount - 1;
-  if (param_1->chunkCount == 0) {
-    uVar2 = 0;
+  endIndex = file->chunkCount - 1;
+  if (file->chunkCount == 0) {
+    endIndex = 0;
   }
-  iVar1 = indyfs_filecache_fetch_chunks(param_1,0,uVar2);
+  iVar1 = indyfs_filecache_fetch_chunks(file,0,endIndex);
   return iVar1;
 }
 
 
 // 14387CC80  indyfs_prefetch  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:687)
 
-int __cdecl indyfs_prefetch(IndyFsFile *param_1,ulong64 param_2,ulong64 param_3)
+int __cdecl indyfs_prefetch(IndyFsFile *file,ulong64 offset,ulong64 size)
 
 {
   ulonglong uVar1;
   int iVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong endIndex;
+  ulonglong startIndex;
+  ulong64 *puVar4;
   ulonglong uVar5;
-  ulong64 *puVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar1 = param_1->chunkCount;
-  uVar4 = 0;
-  uVar3 = uVar4;
-  uVar5 = uVar4;
-  uVar8 = uVar4;
+  uVar1 = file->chunkCount;
+  endIndex = 0;
+  uVar3 = endIndex;
+  startIndex = endIndex;
+  uVar6 = endIndex;
   if (uVar1 != 0) {
-    puVar6 = &param_1->chunks->size;
+    puVar4 = &file->chunks->size;
     do {
-      uVar7 = uVar8 + *puVar6;
-      uVar5 = uVar3;
-      if (param_2 < uVar7) break;
+      uVar5 = uVar6 + *puVar4;
+      startIndex = uVar3;
+      if (offset < uVar5) break;
       uVar3 = uVar3 + 1;
-      puVar6 = puVar6 + 4;
-      uVar5 = uVar4;
-      uVar8 = uVar7;
+      puVar4 = puVar4 + 4;
+      startIndex = endIndex;
+      uVar6 = uVar5;
     } while (uVar3 < uVar1);
   }
   if (uVar3 < uVar1) {
-    puVar6 = &param_1->chunks[uVar3].size;
+    puVar4 = &file->chunks[uVar3].size;
     do {
-      uVar8 = uVar8 + *puVar6;
-      uVar4 = uVar3;
-      if (param_2 + param_3 <= uVar8) break;
+      uVar6 = uVar6 + *puVar4;
+      endIndex = uVar3;
+      if (offset + size <= uVar6) break;
       uVar3 = uVar3 + 1;
-      puVar6 = puVar6 + 4;
-      uVar4 = 0;
+      puVar4 = puVar4 + 4;
+      endIndex = 0;
     } while (uVar3 < uVar1);
   }
-  iVar2 = indyfs_filecache_fetch_chunks(param_1,uVar5,uVar4);
+  iVar2 = indyfs_filecache_fetch_chunks(file,startIndex,endIndex);
   return iVar2;
 }
 
@@ -989,8 +993,8 @@ int __cdecl indyfs_prefetch(IndyFsFile *param_1,ulong64 param_2,ulong64 param_3)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-indyfs_read(IndyFsFile *param_1,void *param_2,ulong64 param_3,ulong64 param_4,ulong64 *param_5,
-           IndyFsTaskState *param_6,int param_7)
+indyfs_read(IndyFsFile *file,void *dest,ulong64 offset,ulong64 size,ulong64 *bytesRead,
+           IndyFsTaskState *taskResult,int deadline)
 
 {
   int iVar1;
@@ -1002,14 +1006,14 @@ indyfs_read(IndyFsFile *param_1,void *param_2,ulong64 param_3,ulong64 param_4,ul
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   iVar1 = indyfs_io_queue_push
-                    (&g_indyfs->ioTaskQueue,param_1,param_3,param_4,param_2,param_7,&local_38,
+                    (&g_indyfs->ioTaskQueue,file,offset,size,dest,deadline,&local_38,
                      (_func___cdecl_void_IndyFsTaskState_ulong64_void_ptr *)0x0,(void *)0x0,
                      g_indyfs->cachingBehavior,&g_indyfs->httpTaskQueue);
   if (iVar1 == 0) {
     IVar2 = indyfs_io_queue_wait_until_finished(&local_38);
-    *param_6 = IVar2;
+    *taskResult = IVar2;
     uVar3 = indyfs_io_queue_get_bytes_read(&local_38);
-    *param_5 = uVar3;
+    *bytesRead = uVar3;
     iVar1 = 0;
   }
   return iVar1;
@@ -1023,33 +1027,33 @@ indyfs_read(IndyFsFile *param_1,void *param_2,ulong64 param_3,ulong64 param_4,ul
 // ptradd PTRSUB 1567826c8 1548 1
 
 int __cdecl
-indyfs_read_async(IndyFsFile *param_1,void *param_2,ulong64 param_3,ulong64 param_4,int param_5,
-                 IndyFsTaskHandle *param_6,
-                 _func___cdecl_void_IndyFsTaskState_ulong64_void_ptr *param_7,void *param_8)
+indyfs_read_async(IndyFsFile *file,void *dest,ulong64 offset,ulong64 size,int deadline,
+                 IndyFsTaskHandle *handle,
+                 _func___cdecl_void_IndyFsTaskState_ulong64_void_ptr *callback,void *callbackData)
 
 {
   int iVar1;
   
   iVar1 = indyfs_io_queue_push
-                    (&g_indyfs->ioTaskQueue,param_1,param_3,param_4,param_2,param_5,param_6,param_7,
-                     param_8,g_indyfs->cachingBehavior,&g_indyfs->httpTaskQueue);
+                    (&g_indyfs->ioTaskQueue,file,offset,size,dest,deadline,handle,callback,
+                     callbackData,g_indyfs->cachingBehavior,&g_indyfs->httpTaskQueue);
   return iVar1;
 }
 
 
 // 14387BA90  indyfs_cancel  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:745)
 
-void __cdecl indyfs_cancel(IndyFsTaskHandle *param_1)
+void __cdecl indyfs_cancel(IndyFsTaskHandle *handle)
 
 {
   IndyFsIOTaskQueue *pIVar1;
   
   pIVar1 = indyfs_get_io_task_queue();
   indyfs_mutex_lock(&pIVar1->lock);
-  param_1->impl[0] = '\x04';
-  param_1->impl[1] = '\0';
-  param_1->impl[2] = '\0';
-  param_1->impl[3] = '\0';
+  handle->impl[0] = '\x04';
+  handle->impl[1] = '\0';
+  handle->impl[2] = '\0';
+  handle->impl[3] = '\0';
   indyfs_mutex_unlock(&pIVar1->lock);
   indyfs_condition_variable_signal_all(&pIVar1->notFinishedCV);
   return;
@@ -1061,13 +1065,13 @@ void __cdecl indyfs_cancel(IndyFsTaskHandle *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-IndyFsTaskState __cdecl indyfs_wait_until_finished(IndyFsTaskHandle *param_1)
+IndyFsTaskState __cdecl indyfs_wait_until_finished(IndyFsTaskHandle *handle)
 
 {
-  IndyFsMutex *pIVar1;
-  longlong lVar2;
-  IndyFsIOTaskQueue *pIVar3;
-  IndyFsTaskState IVar4;
+  IndyFsMutex *mutex;
+  longlong lVar1;
+  IndyFsIOTaskQueue *pIVar2;
+  IndyFsTaskState IVar3;
   undefined1 auStack_468 [32];
   undefined8 uStack_448;
   IndyFsScopedEvent IStack_438;
@@ -1077,37 +1081,37 @@ IndyFsTaskState __cdecl indyfs_wait_until_finished(IndyFsTaskHandle *param_1)
   uStack_448 = 0xfffffffffffffffe;
   uStack_18 = __security_cookie ^ (ulonglong)auStack_468;
   IndyFsScopedEvent::IndyFsScopedEvent(&IStack_228,"IOQueue","WaitUntilFinished");
-  pIVar3 = indyfs_get_io_task_queue();
-  pIVar1 = &pIVar3->lock;
-  indyfs_mutex_lock(pIVar1);
-  lVar2 = *(longlong *)(param_1->impl + 8);
+  pIVar2 = indyfs_get_io_task_queue();
+  mutex = &pIVar2->lock;
+  indyfs_mutex_lock(mutex);
+  lVar1 = *(longlong *)(handle->impl + 8);
   do {
-    if (lVar2 == 0) {
-      IVar4 = *(IndyFsTaskState *)param_1->impl;
-      indyfs_mutex_unlock(pIVar1);
+    if (lVar1 == 0) {
+      IVar3 = *(IndyFsTaskState *)handle->impl;
+      indyfs_mutex_unlock(mutex);
 LAB_143882f78:
       IndyFsScopedEvent::~IndyFsScopedEvent(&IStack_228);
-      return IVar4;
+      return IVar3;
     }
     IndyFsScopedEvent::IndyFsScopedEvent(&IStack_438,"IOQueue","WaitUntilFinished_Wait");
-    if (pIVar3->shouldQuit != false) {
-      indyfs_mutex_unlock(pIVar1);
+    if (pIVar2->shouldQuit != false) {
+      indyfs_mutex_unlock(mutex);
       indyfs_log_message(Info,
                          "io_queue_quit() called during a indyfs_io_queue_wait_until_finished()");
       IndyFsScopedEvent::~IndyFsScopedEvent(&IStack_438);
-      IVar4 = Error;
+      IVar3 = Error;
       goto LAB_143882f78;
     }
-    indyfs_condition_variable_wait(&pIVar3->notFinishedCV,pIVar1);
+    indyfs_condition_variable_wait(&pIVar2->notFinishedCV,mutex);
     IndyFsScopedEvent::~IndyFsScopedEvent(&IStack_438);
-    lVar2 = *(longlong *)(param_1->impl + 8);
+    lVar1 = *(longlong *)(handle->impl + 8);
   } while( true );
 }
 
 
 // 14387BEF0  indyfs_get_state  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:755)
 
-IndyFsTaskState __cdecl indyfs_get_state(IndyFsTaskHandle *param_1)
+IndyFsTaskState __cdecl indyfs_get_state(IndyFsTaskHandle *handle)
 
 {
   IndyFsTaskState IVar1;
@@ -1115,7 +1119,7 @@ IndyFsTaskState __cdecl indyfs_get_state(IndyFsTaskHandle *param_1)
   
   pIVar2 = indyfs_get_io_task_queue();
   indyfs_mutex_lock(&pIVar2->lock);
-  IVar1 = *(IndyFsTaskState *)param_1->impl;
+  IVar1 = *(IndyFsTaskState *)handle->impl;
   indyfs_mutex_unlock(&pIVar2->lock);
   return IVar1;
 }
@@ -1123,7 +1127,7 @@ IndyFsTaskState __cdecl indyfs_get_state(IndyFsTaskHandle *param_1)
 
 // 14387BE60  indyfs_get_bytes_read  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs.cpp:760)
 
-ulong64 __cdecl indyfs_get_bytes_read(IndyFsTaskHandle *param_1)
+ulong64 __cdecl indyfs_get_bytes_read(IndyFsTaskHandle *handle)
 
 {
   ulong64 uVar1;
@@ -1131,7 +1135,7 @@ ulong64 __cdecl indyfs_get_bytes_read(IndyFsTaskHandle *param_1)
   
   pIVar2 = indyfs_get_io_task_queue();
   indyfs_mutex_lock(&pIVar2->lock);
-  uVar1 = *(ulong64 *)(param_1->impl + 0x10);
+  uVar1 = *(ulong64 *)(handle->impl + 0x10);
   indyfs_mutex_unlock(&pIVar2->lock);
   return uVar1;
 }
@@ -1143,7 +1147,7 @@ ulong64 __cdecl indyfs_get_bytes_read(IndyFsTaskHandle *param_1)
 // ptradd PTRSUB 1567826c8 10424 1
 // ptradd PTRSUB 1567826c8 10424 1
 
-int __cdecl indyfs_foreach_file(_func___cdecl_int_void_ptr_IndyFsFile_ptr *param_1,void *param_2)
+int __cdecl indyfs_foreach_file(_func___cdecl_int_void_ptr_IndyFsFile_ptr *callback,void *userData)
 
 {
   int iVar1;
@@ -1156,7 +1160,7 @@ int __cdecl indyfs_foreach_file(_func___cdecl_int_void_ptr_IndyFsFile_ptr *param
   if ((g_indyfs->image).fileCount != 0) {
     lVar4 = 0;
     do {
-      iVar1 = (*param_1)(param_2,(IndyFsFile *)(((g_indyfs->image).files)->path + lVar4));
+      iVar1 = (*callback)(userData,(IndyFsFile *)(((g_indyfs->image).files)->path + lVar4));
       if (iVar1 != 0) {
         iVar2 = -1;
       }

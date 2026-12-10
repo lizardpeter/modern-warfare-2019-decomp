@@ -8,12 +8,12 @@
 leaderboard_row * __thiscall
 xbox::services::leaderboard::leaderboard_row::leaderboard_row
           (leaderboard_row *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          double param_3,uint param_4,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *gamertag,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          double percentile,uint rank,
           vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          *param_5,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_6
-          )
+          *columnValues,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *metadata)
 
 {
   void *pvVar1;
@@ -37,48 +37,48 @@ xbox::services::leaderboard::leaderboard_row::leaderboard_row
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_98;
-  local_60 = param_5;
-  local_48 = param_6;
+  local_60 = columnValues;
+  local_48 = metadata;
   *(undefined8 *)&(this->m_gamertag).field_0x10 = 0;
   *(undefined8 *)&(this->m_gamertag).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_gamertag = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&gamertag->field_0x8;
+  uVar4 = *(undefined8 *)&gamertag->field_0x10;
+  uVar5 = *(undefined8 *)&gamertag->field_0x18;
+  *(undefined8 *)&this->m_gamertag = *(undefined8 *)gamertag;
   *(undefined8 *)&(this->m_gamertag).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_gamertag).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_gamertag).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&gamertag->field_0x10 = 0;
+  *(undefined8 *)&gamertag->field_0x18 = 7;
+  *(undefined2 *)gamertag = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  this->m_percentile = param_3;
-  this->m_rank = param_4;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  this->m_percentile = percentile;
+  this->m_rank = rank;
   *(undefined8 *)&this->m_columnValues = 0;
   *(undefined8 *)&(this->m_columnValues).field_0x8 = 0;
   *(undefined8 *)&(this->m_columnValues).field_0x10 = 0;
-  *(undefined8 *)&this->m_columnValues = *(undefined8 *)param_5;
-  *(undefined8 *)&(this->m_columnValues).field_0x8 = *(undefined8 *)&param_5->field_0x8;
-  *(undefined8 *)&(this->m_columnValues).field_0x10 = *(undefined8 *)&param_5->field_0x10;
-  *(undefined8 *)param_5 = 0;
-  *(undefined8 *)&param_5->field_0x8 = 0;
-  *(undefined8 *)&param_5->field_0x10 = 0;
+  *(undefined8 *)&this->m_columnValues = *(undefined8 *)columnValues;
+  *(undefined8 *)&(this->m_columnValues).field_0x8 = *(undefined8 *)&columnValues->field_0x8;
+  *(undefined8 *)&(this->m_columnValues).field_0x10 = *(undefined8 *)&columnValues->field_0x10;
+  *(undefined8 *)columnValues = 0;
+  *(undefined8 *)&columnValues->field_0x8 = 0;
+  *(undefined8 *)&columnValues->field_0x10 = 0;
   local_68 = this;
-  local_58 = param_1;
-  local_50 = param_2;
+  local_58 = gamertag;
+  local_50 = xboxUserId;
   web::json::value::value(&this->m_metadata);
-  if (*(longlong *)&param_6->field_0x10 != 0) {
+  if (*(longlong *)&metadata->field_0x10 != 0) {
     vVar6 = web::json::value::parse
                       ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                        &local_78);
@@ -87,9 +87,9 @@ xbox::services::leaderboard::leaderboard_row::leaderboard_row
       (**(code **)(*local_78 + 0xc0))(local_78,1);
     }
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&gamertag->field_0x18) {
+    pvVar1 = *(void **)gamertag;
+    lVar2 = *(ulonglong *)&gamertag->field_0x18 * 2;
     uVar8 = lVar2 + 2;
     pvVar7 = pvVar1;
     if (0xfff < uVar8) {
@@ -102,12 +102,12 @@ xbox::services::leaderboard::leaderboard_row::leaderboard_row
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&gamertag->field_0x10 = 0;
+  *(undefined8 *)&gamertag->field_0x18 = 7;
+  *(undefined2 *)gamertag = 0;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar1 = *(void **)xboxUserId;
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
     uVar8 = lVar2 + 2;
     pvVar7 = pvVar1;
     if (0xfff < uVar8) {
@@ -120,18 +120,18 @@ xbox::services::leaderboard::leaderboard_row::leaderboard_row
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   ~vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (param_5);
-  if (7 < *(ulonglong *)&param_6->field_0x18) {
-    lVar2 = *(ulonglong *)&param_6->field_0x18 * 2;
+            (columnValues);
+  if (7 < *(ulonglong *)&metadata->field_0x18) {
+    lVar2 = *(ulonglong *)&metadata->field_0x18 * 2;
     uVar8 = lVar2 + 2;
-    pvVar1 = *(void **)param_6;
+    pvVar1 = *(void **)metadata;
     pvVar7 = pvVar1;
     if (0xfff < uVar8) {
       uVar8 = lVar2 + 0x29;
@@ -143,9 +143,9 @@ xbox::services::leaderboard::leaderboard_row::leaderboard_row
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&metadata->field_0x10 = 0;
+  *(undefined8 *)&metadata->field_0x18 = 7;
+  *(undefined2 *)metadata = 0;
   return this;
 }
 

@@ -2,13 +2,13 @@
 
 // 1437B3510  der_object_identifier_bits  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/object_identifier/der_length_object_identifier.c:19)
 
-ulong __cdecl der_object_identifier_bits(ulong param_1)
+ulong __cdecl der_object_identifier_bits(ulong x)
 
 {
   ulong uVar1;
   
   uVar1 = 0;
-  for (; param_1 != 0; param_1 = param_1 >> 1) {
+  for (; x != 0; x = x >> 1) {
     uVar1 = uVar1 + 1;
   }
   return uVar1;
@@ -17,7 +17,7 @@ ulong __cdecl der_object_identifier_bits(ulong param_1)
 
 // 1437B3390  der_length_object_identifier  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/object_identifier/der_length_object_identifier.c:39)
 
-int __cdecl der_length_object_identifier(ulong *param_1,ulong param_2,ulong *param_3)
+int __cdecl der_length_object_identifier(ulong *words,ulong nwords,ulong *outlen)
 
 {
   uint uVar1;
@@ -26,37 +26,37 @@ int __cdecl der_length_object_identifier(ulong *param_1,ulong param_2,ulong *par
   uint uVar4;
   uint uVar5;
   
-  if (((param_2 < 2) || (uVar4 = *param_1, 3 < uVar4)) || ((uVar4 < 2 && (0x27 < param_1[1])))) {
+  if (((nwords < 2) || (uVar4 = *words, 3 < uVar4)) || ((uVar4 < 2 && (0x27 < words[1])))) {
     return 0x10;
   }
   uVar5 = 0;
   uVar3 = 1;
-  uVar4 = param_1[1] + uVar4 * 0x28;
-  if (1 < param_2) {
+  uVar4 = words[1] + uVar4 * 0x28;
+  if (1 < nwords) {
     do {
       uVar2 = 0;
       for (uVar1 = uVar4; uVar1 != 0; uVar1 = uVar1 >> 1) {
         uVar2 = uVar2 + 1;
       }
       uVar5 = uVar5 + (uint)(uVar4 == 0) + uVar2 / 7 + (uint)(uVar2 != (uVar2 / 7) * 7);
-      if (uVar3 < param_2 - 1) {
-        uVar4 = param_1[uVar3 + 1];
+      if (uVar3 < nwords - 1) {
+        uVar4 = words[uVar3 + 1];
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_2);
+    } while (uVar3 < nwords);
     if (0x7f < uVar5) {
       if (uVar5 < 0x100) {
-        *param_3 = uVar5 + 3;
+        *outlen = uVar5 + 3;
         return 0;
       }
       if (0xffff < uVar5) {
         return 0x10;
       }
-      *param_3 = uVar5 + 4;
+      *outlen = uVar5 + 4;
       return 0;
     }
   }
-  *param_3 = uVar5 + 2;
+  *outlen = uVar5 + 2;
   return 0;
 }
 

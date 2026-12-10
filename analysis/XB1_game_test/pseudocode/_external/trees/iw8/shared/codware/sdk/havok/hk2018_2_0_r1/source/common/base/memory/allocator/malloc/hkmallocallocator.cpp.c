@@ -12,21 +12,21 @@ void __cdecl _dynamic_initializer_for__s_defaultMallocAllocator__(void)
 
 // 142BCAE80  tryAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/malloc/hkmallocallocator.cpp:84)
 
-void * __thiscall hkMallocAllocator::tryAlloc(hkMallocAllocator *this,int param_1)
+void * __thiscall hkMallocAllocator::tryAlloc(hkMallocAllocator *this,int numBytes)
 
 {
   uint *puVar1;
   uint uVar2;
   void *pvVar3;
   
-  pvVar3 = _aligned_malloc((longlong)param_1,(longlong)this->m_align);
+  pvVar3 = _aligned_malloc((longlong)numBytes,(longlong)this->m_align);
   if (pvVar3 != (void *)0x0) {
     LOCK();
     puVar1 = &this->m_currentUsed;
     uVar2 = *puVar1;
-    *puVar1 = *puVar1 + param_1;
+    *puVar1 = *puVar1 + numBytes;
     UNLOCK();
-    if (this->m_peakUse < uVar2 + param_1) {
+    if (this->m_peakUse < uVar2 + numBytes) {
       this->m_peakUse = this->m_currentUsed;
       return pvVar3;
     }
@@ -37,14 +37,14 @@ void * __thiscall hkMallocAllocator::tryAlloc(hkMallocAllocator *this,int param_
 
 // 142BCAEE0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/malloc/hkmallocallocator.cpp:98)
 
-void * __thiscall hkMallocAllocator::blockAlloc(hkMallocAllocator *this,int param_1)
+void * __thiscall hkMallocAllocator::blockAlloc(hkMallocAllocator *this,int numBytes)
 
 {
   void *pvVar1;
   
   pvVar1 = (void *)(**(code **)(*(longlong *)this + 0x78))();
   if (pvVar1 == (void *)0x0) {
-    if (param_1 != 0) {
+    if (numBytes != 0) {
       pvVar1 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,(char *)0x0);
       return pvVar1;
     }
@@ -56,28 +56,27 @@ void * __thiscall hkMallocAllocator::blockAlloc(hkMallocAllocator *this,int para
 
 // 142BCAF30  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/malloc/hkmallocallocator.cpp:116)
 
-void __thiscall hkMallocAllocator::blockFree(hkMallocAllocator *this,void *param_1,int param_2)
+void __thiscall hkMallocAllocator::blockFree(hkMallocAllocator *this,void *p,int numBytes)
 
 {
   LOCK();
-  this->m_currentUsed = this->m_currentUsed - param_2;
+  this->m_currentUsed = this->m_currentUsed - numBytes;
   UNLOCK();
                     /* WARNING: Could not recover jumptable at 0x000142bcaf3c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  _aligned_free(param_1);
+  _aligned_free(p);
   return;
 }
 
 
 // 142BCAF50  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/malloc/hkmallocallocator.cpp:123)
 
-void __thiscall
-hkMallocAllocator::getMemoryStatistics(hkMallocAllocator *this,MemoryStatistics *param_1)
+void __thiscall hkMallocAllocator::getMemoryStatistics(hkMallocAllocator *this,MemoryStatistics *u)
 
 {
-  param_1->m_allocated = (ulonglong)this->m_currentUsed;
-  param_1->m_inUse = (ulonglong)this->m_currentUsed;
-  param_1->m_peakInUse = (ulonglong)this->m_peakUse;
+  u->m_allocated = (ulonglong)this->m_currentUsed;
+  u->m_inUse = (ulonglong)this->m_currentUsed;
+  u->m_peakInUse = (ulonglong)this->m_peakUse;
   return;
 }
 
@@ -94,11 +93,10 @@ void __thiscall hkMallocAllocator::resetPeakMemoryStatistics(hkMallocAllocator *
 
 // 142BCAF70  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/malloc/hkmallocallocator.cpp:135)
 
-int __thiscall
-hkMallocAllocator::getAllocatedSize(hkMallocAllocator *this,void *param_1,int param_2)
+int __thiscall hkMallocAllocator::getAllocatedSize(hkMallocAllocator *this,void *obj,int numBytes)
 
 {
-  return param_2;
+  return numBytes;
 }
 
 

@@ -11,8 +11,9 @@
 
 void __cdecl
 FX_DrawMarkProfile_MarkPrint
-          (LocalClientNum_t param_1,FxMarksSystem *param_2,ushort param_3,char *param_4,int param_5,
-          _func___cdecl_void_LocalClientNum_t_char_ptr_vec2_t_ptr *param_6,vec2_t *param_7)
+          (LocalClientNum_t localClientNum,FxMarksSystem *marksSystem,ushort head,char *name,
+          int index,_func___cdecl_void_LocalClientNum_t_char_ptr_vec2_t_ptr *drawFunc,
+          vec2_t *inOutProfilePos)
 
 {
   GfxMarkContext *pGVar1;
@@ -27,21 +28,21 @@ FX_DrawMarkProfile_MarkPrint
   iVar8 = 0;
   bVar5 = 0;
   uVar2 = 0xffff;
-  if (param_3 != 0xffff) {
+  if (head != 0xffff) {
     do {
-      uVar6 = param_3;
+      uVar6 = head;
       if (0x1ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (param_2 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar7 = param_2->marks + uVar6;
+      pFVar7 = marksSystem->marks + uVar6;
       if (pFVar7->timeDrawn == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_profile.cpp",0x5f,
@@ -73,7 +74,7 @@ FX_DrawMarkProfile_MarkPrint
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x850,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if ((uint)*(ushort *)&(pFVar7->context).typeSpecificIndex != param_5) {
+        if ((uint)*(ushort *)&(pFVar7->context).typeSpecificIndex != index) {
           if (pGVar1 != (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_profile.cpp",
@@ -87,7 +88,7 @@ FX_DrawMarkProfile_MarkPrint
         }
       }
       iVar8 = iVar8 + 1;
-      param_3 = pFVar7->nextMark;
+      head = pFVar7->nextMark;
       uVar2 = uVar6;
       bVar5 = bVar4;
     } while (pFVar7->nextMark != 0xffff);
@@ -98,7 +99,7 @@ FX_DrawMarkProfile_MarkPrint
                            ASSERT_TYPE_ASSERT,"","unpossible");
       }
       pcVar3 = va("%s%5i %s %i (%i pts, %i tris)");
-      (*param_6)(param_1,pcVar3,param_7);
+      (*drawFunc)(localClientNum,pcVar3,inOutProfilePos);
     }
   }
   return;
@@ -115,113 +116,117 @@ FX_DrawMarkProfile_MarkPrint
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-FX_DrawMarkProfile(LocalClientNum_t param_1,
-                  _func___cdecl_void_LocalClientNum_t_char_ptr_vec2_t_ptr *param_2,vec2_t *param_3)
+FX_DrawMarkProfile(LocalClientNum_t localClientNum,
+                  _func___cdecl_void_LocalClientNum_t_char_ptr_vec2_t_ptr *drawFunc,
+                  vec2_t *inOutProfilePos)
 
 {
-  FxMarksSystem *pFVar1;
-  char *pcVar2;
-  FxMark *pFVar3;
-  GfxMarkContext *pGVar4;
-  ushort *puVar5;
-  int iVar6;
-  ushort uVar7;
-  int iVar8;
+  FxMarksSystem *marksSystem;
+  char *pcVar1;
+  FxMark *pFVar2;
+  GfxMarkContext *pGVar3;
+  ushort *puVar4;
+  int iVar5;
+  ushort uVar6;
+  int index;
   int local_54;
   
-  pFVar1 = FX_GetMarksSystem(param_1);
+  marksSystem = FX_GetMarksSystem(localClientNum);
   local_54 = 0;
-  iVar6 = 0;
-  uVar7 = pFVar1->firstFreeMarkHandle;
-  if (uVar7 == 0xffff) {
-    pFVar3 = pFVar1->marks;
+  iVar5 = 0;
+  uVar6 = marksSystem->firstFreeMarkHandle;
+  if (uVar6 == 0xffff) {
+    pFVar2 = marksSystem->marks;
   }
   else {
     do {
-      iVar6 = iVar6 + 1;
-      if (0x1ff < uVar7) {
+      iVar5 = iVar5 + 1;
+      if (0x1ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      pFVar3 = pFVar1->marks;
-      uVar7 = pFVar3[uVar7].nextMark;
-      local_54 = iVar6;
-    } while (uVar7 != 0xffff);
+      pFVar2 = marksSystem->marks;
+      uVar6 = pFVar2[uVar6].nextMark;
+      local_54 = iVar5;
+    } while (uVar6 != 0xffff);
   }
-  iVar6 = 0;
-  if (pFVar3 != pFVar3 + 0x200) {
-    pGVar4 = &pFVar3->context;
+  iVar5 = 0;
+  if (pFVar2 != pFVar2 + 0x200) {
+    pGVar3 = &pFVar2->context;
     do {
-      if (*(int *)(pGVar4 + -9) == -1) {
-        iVar6 = iVar6 + 1;
+      if (*(int *)(pGVar3 + -9) == -1) {
+        iVar5 = iVar5 + 1;
       }
-      else if (pGVar4 == (GfxMarkContext *)0x0) {
+      else if (pGVar3 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      pGVar4 = pGVar4 + 0x14;
-    } while (pGVar4 != &pFVar1->marks[0x200].context);
+      pGVar3 = pGVar3 + 0x14;
+    } while (pGVar3 != &marksSystem->marks[0x200].context);
   }
-  iVar8 = 0;
-  if (local_54 != iVar6) {
+  index = 0;
+  if (local_54 != iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_profile.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(freeMarks == freeMarks2)","%s\n\t%i %i");
   }
-  pcVar2 = va("%4i of %4i marks in use (%i alloced, %i freed)");
-  (*param_2)(param_1,pcVar2,param_3);
-  (*param_2)(param_1," ",param_3);
-  pcVar2 = va("%4i World Brush Marks");
-  (*param_2)(param_1,pcVar2,param_3);
-  pcVar2 = va("%4i World Model Marks");
-  (*param_2)(param_1,pcVar2,param_3);
-  pcVar2 = va("%4i Glass Marks");
-  (*param_2)(param_1,pcVar2,param_3);
-  pcVar2 = va("%4i Ent Brush Marks");
-  (*param_2)(param_1,pcVar2,param_3);
-  pcVar2 = va("%4i Ent Model");
-  (*param_2)(param_1,pcVar2,param_3);
+  pcVar1 = va("%4i of %4i marks in use (%i alloced, %i freed)");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
+  (*drawFunc)(localClientNum," ",inOutProfilePos);
+  pcVar1 = va("%4i World Brush Marks");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
+  pcVar1 = va("%4i World Model Marks");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
+  pcVar1 = va("%4i Glass Marks");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
+  pcVar1 = va("%4i Ent Brush Marks");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
+  pcVar1 = va("%4i Ent Model");
+  (*drawFunc)(localClientNum,pcVar1,inOutProfilePos);
   FX_DrawMarkProfile_MarkPrint
-            (param_1,pFVar1,pFVar1->firstActiveWorldMarkHandle,"world",0,param_2,param_3);
-  puVar5 = pFVar1->entFirstMarkHandles;
+            (localClientNum,marksSystem,marksSystem->firstActiveWorldMarkHandle,"world",0,drawFunc,
+             inOutProfilePos);
+  puVar4 = marksSystem->entFirstMarkHandles;
   do {
-    FX_DrawMarkProfile_MarkPrint(param_1,pFVar1,*puVar5,"ent",iVar8,param_2,param_3);
-    iVar8 = iVar8 + 1;
-    puVar5 = puVar5 + 1;
-  } while (iVar8 != 0x800);
-  pFVar3 = pFVar1->marks;
-  if (pFVar3 != pFVar3 + 0x200) {
+    FX_DrawMarkProfile_MarkPrint
+              (localClientNum,marksSystem,*puVar4,"ent",index,drawFunc,inOutProfilePos);
+    index = index + 1;
+    puVar4 = puVar4 + 1;
+  } while (index != 0x800);
+  pFVar2 = marksSystem->marks;
+  if (pFVar2 != pFVar2 + 0x200) {
     do {
-      if ((pFVar3->timeDrawn != -1) && (pFVar3->prevMark == 0xffff)) {
-        pGVar4 = &pFVar3->context;
-        if (pGVar4 == (GfxMarkContext *)0x0) {
+      if ((pFVar2->timeDrawn != -1) && (pFVar2->prevMark == 0xffff)) {
+        pGVar3 = &pFVar2->context;
+        if (pGVar3 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if (pGVar4->modelType == '\x02') {
-          if (pGVar4 == (GfxMarkContext *)0x0) {
+        if (pGVar3->modelType == '\x02') {
+          if (pGVar3 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x850,
                                ASSERT_TYPE_ASSERT,"(context)","%s");
           }
-          uVar7 = (ushort)(((longlong)pFVar3 - (longlong)pFVar1->marks) / 0xa0);
-          if (0x1ff < uVar7) {
+          uVar6 = (ushort)(((longlong)pFVar2 - (longlong)marksSystem->marks) / 0xa0);
+          if (0x1ff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xaf,
                                ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                                "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
           }
           FX_DrawMarkProfile_MarkPrint
-                    (param_1,pFVar1,uVar7,"sm",(uint)*(ushort *)&(pFVar3->context).typeSpecificIndex
-                     ,param_2,param_3);
+                    (localClientNum,marksSystem,uVar6,"sm",
+                     (uint)*(ushort *)&(pFVar2->context).typeSpecificIndex,drawFunc,inOutProfilePos)
+          ;
         }
       }
-      pFVar3 = pFVar3 + 1;
-    } while (pFVar3 != pFVar1->marks + 0x200);
+      pFVar2 = pFVar2 + 1;
+    } while (pFVar2 != marksSystem->marks + 0x200);
   }
   return;
 }

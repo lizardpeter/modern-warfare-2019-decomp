@@ -10,15 +10,15 @@
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIWeaponModelData * __cdecl
-LUIElement_WeaponModel_GetModelData(LUIElement *param_1,lua_State *param_2)
+LUIElement_WeaponModel_GetModelData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -56,37 +56,37 @@ LUIElement_WeaponModel_GetModelData(LUIElement *param_1,lua_State *param_2)
 
 void __cdecl
 LUIElement_WeaponModel_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   cg_t *pcVar1;
   undefined1 auVar2 [16];
   ScreenPlacement *pSVar3;
   LUIWeaponModelData *pLVar4;
-  int iVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
+  int line;
+  float fVar5;
+  undefined1 auVar6 [16];
+  float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_128 [32];
-  char *pcVar10;
+  char *fmt;
   vec3_t local_e8;
   vec3_t local_d8;
   vec3_t local_c8;
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_128;
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
-  if (LOCAL_CLIENT_1 < param_1) {
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)param_1 < cg_t::ms_allocatedCount) {
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((int)localClientNum < cg_t::ms_allocatedCount) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -94,7 +94,7 @@ LUIElement_WeaponModel_Layout
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -109,8 +109,8 @@ LUIElement_WeaponModel_Layout
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar1 = cg_t::ms_cgArray[(int)param_1];
-    pLVar4 = LUIElement_WeaponModel_GetModelData(param_2,param_5);
+    pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
+    pLVar4 = LUIElement_WeaponModel_GetModelData(element,luaVM);
     if (-1 < pLVar4->weaponIndex) {
       if (activeScreenPlacementMode == SCRMODE_FULL) {
         pSVar3 = &scrPlaceFull;
@@ -118,47 +118,48 @@ LUIElement_WeaponModel_Layout
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
-            iVar5 = 0x7f;
-            pcVar10 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            line = 0x7f;
+            fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           }
           else {
-            iVar5 = 0x82;
-            pcVar10 = "Unsupported activeScreenPlacementMode";
+            line = 0x82;
+            fmt = "Unsupported activeScreenPlacementMode";
           }
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar5,ASSERT_TYPE_ASSERT,"",pcVar10);
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line
+                             ,ASSERT_TYPE_ASSERT,"",fmt);
         }
-        pSVar3 = scrPlaceViewDisplay + (int)param_1;
+        pSVar3 = scrPlaceViewDisplay + (int)localClientNum;
       }
-      fVar6 = 30.240002 / (pSVar3->realViewportSize).v[1];
-      fVar8 = param_3 * (pLVar4->base2DPosition).v[0] * fVar6;
-      fVar9 = -(param_3 * (pLVar4->base2DPosition).v[1] * fVar6);
+      fVar5 = 30.240002 / (pSVar3->realViewportSize).v[1];
+      fVar7 = unitScale * (pLVar4->base2DPosition).v[0] * fVar5;
+      fVar8 = -(unitScale * (pLVar4->base2DPosition).v[1] * fVar5);
       AngleVectors(&pcVar1->refdefViewAngles,(vec3_t *)0x0,&local_e8,&local_d8);
-      auVar7 = ZEXT416((uint)SQRT(local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
+      auVar6 = ZEXT416((uint)SQRT(local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
                                   local_e8.v[2] * local_e8.v[2]));
-      auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar6 = 1.0 / auVar2._0_4_;
-      local_e8.v[0] = local_e8.v[0] * fVar6;
-      local_e8.v[2] = local_e8.v[2] * fVar6;
-      local_e8.v[1] = local_e8.v[1] * fVar6;
-      auVar7 = ZEXT416((uint)SQRT(local_d8.v[0] * local_d8.v[0] + local_d8.v[1] * local_d8.v[1] +
+      auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar5 = 1.0 / auVar2._0_4_;
+      local_e8.v[0] = local_e8.v[0] * fVar5;
+      local_e8.v[2] = local_e8.v[2] * fVar5;
+      local_e8.v[1] = local_e8.v[1] * fVar5;
+      auVar6 = ZEXT416((uint)SQRT(local_d8.v[0] * local_d8.v[0] + local_d8.v[1] * local_d8.v[1] +
                                   local_d8.v[2] * local_d8.v[2]));
-      auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar6 = 1.0 / auVar2._0_4_;
-      local_d8.v[2] = local_d8.v[2] * fVar6;
-      local_d8.v[0] = local_d8.v[0] * fVar6;
-      local_d8.v[1] = local_d8.v[1] * fVar6;
-      fVar6 = fVar9 * local_d8.v[2];
-      local_c8.v[0] = fVar9 * local_d8.v[0] + local_e8.v[0] * fVar8 + (pLVar4->offset).v[0];
-      local_c8.v[1] = fVar9 * local_d8.v[1] + local_e8.v[1] * fVar8 + (pLVar4->offset).v[1];
-      fVar8 = local_e8.v[2] * fVar8;
-      local_c8.v[2] = fVar8 + (pLVar4->offset).v[2] + fVar6;
-      CL_UIWeapon_SetOriginOffset(param_1,pLVar4->weaponIndex,&local_c8);
+      auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar5 = 1.0 / auVar2._0_4_;
+      local_d8.v[2] = local_d8.v[2] * fVar5;
+      local_d8.v[0] = local_d8.v[0] * fVar5;
+      local_d8.v[1] = local_d8.v[1] * fVar5;
+      fVar5 = fVar8 * local_d8.v[2];
+      local_c8.v[0] = fVar8 * local_d8.v[0] + local_e8.v[0] * fVar7 + (pLVar4->offset).v[0];
+      local_c8.v[1] = fVar8 * local_d8.v[1] + local_e8.v[1] * fVar7 + (pLVar4->offset).v[1];
+      fVar7 = local_e8.v[2] * fVar7;
+      local_c8.v[2] = fVar7 + (pLVar4->offset).v[2] + fVar5;
+      CL_UIWeapon_SetOriginOffset(localClientNum,pLVar4->weaponIndex,&local_c8);
       CL_UIWeapon_SetCollisionPlaneHeightOffset
-                (param_1,pLVar4->weaponIndex,fVar8 + pLVar4->collisionPlaneHeightOffset + fVar6);
+                (localClientNum,pLVar4->weaponIndex,
+                 fVar7 + pLVar4->collisionPlaneHeightOffset + fVar5);
     }
   }
   return;
@@ -189,28 +190,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIWeaponModelData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIWeaponModelData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIWeaponModelData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIWeaponModelData *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x1c);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x1c);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   *(undefined8 *)&pLVar2->offset = 0;
   *(undefined8 *)((longlong)&pLVar2->offset + 8) = 0;
   *(undefined8 *)((longlong)&pLVar2->base2DPosition + 4) = 0;
@@ -228,37 +229,37 @@ LUI_LUIElement_AllocateCustomElementData<LUIWeaponModelData>(LUIElement *param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_WeaponModel_SetWeaponIndex(lua_State *param_1)
+int __cdecl LUIElement_WeaponModel_SetWeaponIndex(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIWeaponModelData *pLVar3;
+  LUIElement *element;
+  LUIWeaponModelData *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lui_tointeger32(param_1,2);
-              pLVar3 = LUIElement_WeaponModel_GetModelData(pLVar2,param_1);
-              pLVar3->weaponIndex = iVar1;
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lui_tointeger32(luaVM,2);
+              pLVar2 = LUIElement_WeaponModel_GetModelData(element,luaVM);
+              pLVar2->weaponIndex = iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -267,7 +268,7 @@ int __cdecl LUIElement_WeaponModel_SetWeaponIndex(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetWeaponIndex( <weaponIndex> )");
+  luaL_error(luaVM,"USAGE: element:SetWeaponIndex( <weaponIndex> )");
 }
 
 
@@ -281,15 +282,15 @@ int __cdecl LUIElement_WeaponModel_SetWeaponIndex(lua_State *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIWeaponModelData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIWeaponModelData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIWeaponModelData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -302,44 +303,44 @@ LUI_LUIElement_RetrieveCustomElementData<LUIWeaponModelData>(LUIElement *param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_WeaponModel_GetWeaponIndex(lua_State *param_1)
+int __cdecl LUIElement_WeaponModel_GetWeaponIndex(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIWeaponModelData *pLVar3;
-  int iVar4;
+  LUIElement *element;
+  LUIWeaponModelData *pLVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_142608c09:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetWeaponIndex()");
+    luaL_error(luaVM,"USAGE: element:GetWeaponIndex()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_142608c09;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_WeaponModel_GetModelData(pLVar2,param_1);
-      lua_pushinteger(param_1,(longlong)pLVar3->weaponIndex);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_WeaponModel_GetModelData(element,luaVM);
+      lua_pushinteger(luaVM,(longlong)pLVar2->weaponIndex);
       goto LAB_142608c57;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_142608c57:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -352,54 +353,54 @@ LAB_142608c57:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_WeaponModel_SetWeaponOffset(lua_State *param_1)
+int __cdecl LUIElement_WeaponModel_SetWeaponOffset(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIWeaponModelData *pLVar3;
+  LUIElement *element;
+  LUIWeaponModelData *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_1,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      pLVar2 = LUI_ToElement(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar5 = lui_tonumber32(param_1,3);
-                      fVar6 = lui_tonumber32(param_1,4);
-                      pLVar3 = LUIElement_WeaponModel_GetModelData(pLVar2,param_1);
-                      (pLVar3->offset).v[0] = fVar4;
-                      (pLVar3->offset).v[1] = fVar5;
-                      (pLVar3->offset).v[2] = fVar6;
+                      element = LUI_ToElement(luaVM,1);
+                      fVar3 = lui_tonumber32(luaVM,2);
+                      fVar4 = lui_tonumber32(luaVM,3);
+                      fVar5 = lui_tonumber32(luaVM,4);
+                      pLVar2 = LUIElement_WeaponModel_GetModelData(element,luaVM);
+                      (pLVar2->offset).v[0] = fVar3;
+                      (pLVar2->offset).v[1] = fVar4;
+                      (pLVar2->offset).v[2] = fVar5;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -410,7 +411,7 @@ int __cdecl LUIElement_WeaponModel_SetWeaponOffset(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetWeaponOffset( <xOffset>, <yOffset>, <zOffset> )");
+  luaL_error(luaVM,"USAGE: element:SetWeaponOffset( <xOffset>, <yOffset>, <zOffset> )");
 }
 
 
@@ -423,38 +424,38 @@ int __cdecl LUIElement_WeaponModel_SetWeaponOffset(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_WeaponModel_SetCollisionPlaneHeightOffset(lua_State *param_1)
+int __cdecl LUIElement_WeaponModel_SetCollisionPlaneHeightOffset(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIWeaponModelData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIWeaponModelData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_WeaponModel_GetModelData(pLVar2,param_1);
-              pLVar3->collisionPlaneHeightOffset = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_WeaponModel_GetModelData(element,luaVM);
+              pLVar2->collisionPlaneHeightOffset = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -463,7 +464,7 @@ int __cdecl LUIElement_WeaponModel_SetCollisionPlaneHeightOffset(lua_State *para
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetCollisionPlaneHeightOffset( <zOffset> )");
+  luaL_error(luaVM,"USAGE: element:SetCollisionPlaneHeightOffset( <zOffset> )");
 }
 
 
@@ -482,18 +483,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupWeaponModel__(voi
 
 // 142609740  LUI_LuaCall_LUIElement_SetupWeaponModel  (lui/lui_customelement_weaponmodel.cpp:154)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupWeaponModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupWeaponModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupWeaponModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupWeaponModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -510,146 +511,146 @@ int __cdecl LUI_LuaCall_LUIElement_SetupWeaponModel(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupWeaponModel_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupWeaponModel_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIWeaponModelData *pLVar4;
+  LUIElement *element;
+  LUIWeaponModelData *pLVar3;
+  uint uVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  LUIWeaponModelData *pLVar8;
-  vec2_t *pvVar9;
-  float fVar10;
+  LUIWeaponModelData *pLVar7;
+  vec2_t *pvVar8;
+  float fVar9;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->layoutFunction = LUIElement_WeaponModel_Layout;
-  pLVar3->usageFlags = pLVar3->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  LUI_LUIElement_RegisterMethods(pLVar3,param_1,s_weaponModelMethods);
-  if (pLVar3->customElementData == (void *)0x0) {
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_WeaponModel_Layout;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_weaponModelMethods);
+  if (element->customElementData == (void *)0x0) {
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar3,param_1);
-    pLVar4 = lua_newuserdata(param_1,0x1c);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar3->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    pLVar3 = lua_newuserdata(luaVM,0x1c);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar3->customElementData = pLVar4;
-    *(undefined8 *)&pLVar4->offset = 0;
-    *(undefined8 *)((longlong)&pLVar4->offset + 8) = 0;
-    *(undefined8 *)((longlong)&pLVar4->base2DPosition + 4) = 0;
-    pLVar4->weaponIndex = 0;
+    element->customElementData = pLVar3;
+    *(undefined8 *)&pLVar3->offset = 0;
+    *(undefined8 *)((longlong)&pLVar3->offset + 8) = 0;
+    *(undefined8 *)((longlong)&pLVar3->base2DPosition + 4) = 0;
+    pLVar3->weaponIndex = 0;
   }
   else {
-    pLVar4 = LUI_LUIElement_RetrieveCustomElementData<LUIWeaponModelData>(pLVar3,param_1);
+    pLVar3 = LUI_LUIElement_RetrieveCustomElementData<LUIWeaponModelData>(element,luaVM);
   }
-  uVar7 = 0;
-  pvVar9 = &pLVar4->base2DPosition;
-  *pvVar9 = (vec2_t)0x0;
-  lua_getfield(param_1,2,"base2DPosition");
-  iVar2 = lua_type(param_1,-1);
-  uVar6 = uVar7;
+  uVar6 = 0;
+  pvVar8 = &pLVar3->base2DPosition;
+  *pvVar8 = (vec2_t)0x0;
+  lua_getfield(luaVM,2,"base2DPosition");
+  iVar2 = lua_type(luaVM,-1);
+  uVar5 = uVar6;
   if (iVar2 == 5) {
     do {
-      uVar5 = uVar6 + 1;
-      lua_pushinteger(param_1,(longlong)(int)uVar5);
-      lua_gettable(param_1,-2);
-      iVar2 = lua_isnumber(param_1,-1);
+      uVar4 = uVar5 + 1;
+      lua_pushinteger(luaVM,(longlong)(int)uVar4);
+      lua_gettable(luaVM,-2);
+      iVar2 = lua_isnumber(luaVM,-1);
       if (iVar2 == 0) {
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
         break;
       }
-      fVar10 = lui_tonumber32(param_1,-1);
-      if (1 < uVar6) {
+      fVar9 = lui_tonumber32(luaVM,-1);
+      if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      pvVar9->v[0] = fVar10;
-      lua_settop(param_1,-2);
-      pvVar9 = (vec2_t *)(pvVar9->v + 1);
-      uVar6 = uVar5;
-    } while ((int)uVar5 < 2);
+      pvVar8->v[0] = fVar9;
+      lua_settop(luaVM,-2);
+      pvVar8 = (vec2_t *)(pvVar8->v + 1);
+      uVar5 = uVar4;
+    } while ((int)uVar4 < 2);
   }
-  lua_settop(param_1,-2);
-  *(undefined8 *)&pLVar4->offset = 0;
-  (pLVar4->offset).v[2] = 0.0;
-  lua_getfield(param_1,2,"offset");
-  iVar2 = lua_type(param_1,-1);
-  pLVar8 = pLVar4;
+  lua_settop(luaVM,-2);
+  *(undefined8 *)&pLVar3->offset = 0;
+  (pLVar3->offset).v[2] = 0.0;
+  lua_getfield(luaVM,2,"offset");
+  iVar2 = lua_type(luaVM,-1);
+  pLVar7 = pLVar3;
   if (iVar2 == 5) {
     do {
-      uVar6 = uVar7 + 1;
-      lua_pushinteger(param_1,(longlong)(int)uVar6);
-      lua_gettable(param_1,-2);
-      iVar2 = lua_isnumber(param_1,-1);
+      uVar5 = uVar6 + 1;
+      lua_pushinteger(luaVM,(longlong)(int)uVar5);
+      lua_gettable(luaVM,-2);
+      iVar2 = lua_isnumber(luaVM,-1);
       if (iVar2 == 0) {
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
         break;
       }
-      fVar10 = lui_tonumber32(param_1,-1);
-      if (2 < uVar7) {
+      fVar9 = lui_tonumber32(luaVM,-1);
+      if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      (pLVar8->offset).v[0] = fVar10;
-      lua_settop(param_1,-2);
-      pLVar8 = (LUIWeaponModelData *)((longlong)&pLVar8->offset + 4);
-      uVar7 = uVar6;
-    } while ((int)uVar6 < 3);
+      (pLVar7->offset).v[0] = fVar9;
+      lua_settop(luaVM,-2);
+      pLVar7 = (LUIWeaponModelData *)((longlong)&pLVar7->offset + 4);
+      uVar6 = uVar5;
+    } while ((int)uVar5 < 3);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"weaponIndex");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"weaponIndex");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = -1;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  pLVar4->weaponIndex = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"collisionPlaneHeightOffset");
-  iVar2 = lua_isnumber(param_1,-1);
+  pLVar3->weaponIndex = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"collisionPlaneHeightOffset");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar10 = 0.0;
+    fVar9 = 0.0;
   }
   else {
-    fVar10 = lui_tonumber32(param_1,-1);
+    fVar9 = lui_tonumber32(luaVM,-1);
   }
-  pLVar4->collisionPlaneHeightOffset = fVar10;
-  lua_settop(param_1,-2);
+  pLVar3->collisionPlaneHeightOffset = fVar9;
+  lua_settop(luaVM,-2);
   return 0;
 }
 

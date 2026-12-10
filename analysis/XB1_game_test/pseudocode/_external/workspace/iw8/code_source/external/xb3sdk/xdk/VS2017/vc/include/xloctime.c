@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140198310  _Maklocwcs  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xlocnum:97)
 
-wchar_t * __cdecl std::_Maklocwcs(wchar_t *param_1)
+wchar_t * __cdecl std::_Maklocwcs(wchar_t *_Ptr)
 
 {
   longlong lVar1;
@@ -28,10 +28,10 @@ wchar_t * __cdecl std::_Maklocwcs(wchar_t *param_1)
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_1[lVar2 + 1] != L'\0');
+  } while (_Ptr[lVar2 + 1] != L'\0');
   _Dst = calloc(lVar2 + 2,2);
   if (_Dst != (wchar_t *)0x0) {
-    memcpy(_Dst,param_1,lVar2 + 3 + lVar2 + 1);
+    memcpy(_Dst,_Ptr,lVar2 + 3 + lVar2 + 1);
     return _Dst;
   }
   _Xbad_alloc();
@@ -47,7 +47,7 @@ wchar_t * __cdecl std::_Maklocwcs(wchar_t *param_1)
 void __thiscall
 std::time_get<char,std::istreambuf_iterator<char,std::char_traits<char>_>_>::_Getvals<wchar_t>
           (time_get<char,std::istreambuf_iterator<char,std::char_traits<char>_>_> *this,
-          wchar_t param_1,_Locinfo *param_2)
+          wchar_t __formal,_Locinfo *_Lobj)
 
 {
   undefined8 uVar1;
@@ -66,7 +66,7 @@ std::time_get<char,std::istreambuf_iterator<char,std::char_traits<char>_>_>::_Ge
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  p_Var9 = std::_Locinfo::_Getcvt(param_2,&local_48);
+  p_Var9 = std::_Locinfo::_Getcvt(_Lobj,&local_48);
   uVar3 = p_Var9->_Mbcurmax;
   iVar4 = p_Var9->_Isclocale;
   uVar5 = p_Var9->_Isleadbyte[0];
@@ -86,10 +86,10 @@ std::time_get<char,std::istreambuf_iterator<char,std::char_traits<char>_>_>::_Ge
   *(undefined8 *)((this->_Cvt)._Isleadbyte + 0xc) = uVar2;
   *(undefined8 *)((this->_Cvt)._Isleadbyte + 0x14) = *(undefined8 *)(p_Var9->_Isleadbyte + 0x14);
   *(undefined4 *)((this->_Cvt)._Isleadbyte + 0x1c) = *(undefined4 *)(p_Var9->_Isleadbyte + 0x1c);
-  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getdays(param_2);
+  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getdays(_Lobj);
   pwVar10 = _Maklocwcs(pwVar10);
   this->_Days = (char *)pwVar10;
-  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getmonths(param_2);
+  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getmonths(_Lobj);
   pwVar10 = _Maklocwcs(pwVar10);
   this->_Months = (char *)pwVar10;
   pcVar11 = calloc(0xd,2);
@@ -136,7 +136,7 @@ std::time_get<char,std::istreambuf_iterator<char,std::char_traits<char>_>_>::_Ge
 void __thiscall
 std::time_get<wchar_t,std::istreambuf_iterator<wchar_t,std::char_traits<wchar_t>_>_>::
 _Getvals<wchar_t>(time_get<wchar_t,std::istreambuf_iterator<wchar_t,std::char_traits<wchar_t>_>_>
-                  *this,wchar_t param_1,_Locinfo *param_2)
+                  *this,wchar_t __formal,_Locinfo *_Lobj)
 
 {
   undefined8 uVar1;
@@ -154,7 +154,7 @@ _Getvals<wchar_t>(time_get<wchar_t,std::istreambuf_iterator<wchar_t,std::char_tr
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  p_Var9 = std::_Locinfo::_Getcvt(param_2,&local_48);
+  p_Var9 = std::_Locinfo::_Getcvt(_Lobj,&local_48);
   uVar3 = p_Var9->_Mbcurmax;
   iVar4 = p_Var9->_Isclocale;
   uVar5 = p_Var9->_Isleadbyte[0];
@@ -174,10 +174,10 @@ _Getvals<wchar_t>(time_get<wchar_t,std::istreambuf_iterator<wchar_t,std::char_tr
   *(undefined8 *)((this->_Cvt)._Isleadbyte + 0xc) = uVar2;
   *(undefined8 *)((this->_Cvt)._Isleadbyte + 0x14) = *(undefined8 *)(p_Var9->_Isleadbyte + 0x14);
   *(undefined4 *)((this->_Cvt)._Isleadbyte + 0x1c) = *(undefined4 *)(p_Var9->_Isleadbyte + 0x1c);
-  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getdays(param_2);
+  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getdays(_Lobj);
   pwVar10 = _Maklocwcs(pwVar10);
   this->_Days = pwVar10;
-  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getmonths(param_2);
+  pwVar10 = (wchar_t *)std::_Locinfo::_W_Getmonths(_Lobj);
   pwVar10 = _Maklocwcs(pwVar10);
   this->_Months = pwVar10;
   pwVar10 = calloc(0xd,2);

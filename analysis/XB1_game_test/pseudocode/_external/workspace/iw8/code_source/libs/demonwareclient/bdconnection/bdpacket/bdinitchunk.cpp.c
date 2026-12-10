@@ -18,16 +18,17 @@ bdInitChunk * __thiscall bdInitChunk::bdInitChunk(bdInitChunk *this)
 
 // 143A8ACF0  bdInitChunk  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdinitchunk.cpp:26)
 
-bdInitChunk * __thiscall bdInitChunk::bdInitChunk(bdInitChunk *this,uint param_1,long64 param_2)
+bdInitChunk * __thiscall
+bdInitChunk::bdInitChunk(bdInitChunk *this,uint initTag,long64 windowCredit)
 
 {
   bdChunk::bdChunk((bdChunk *)this,BD_CT_INIT);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_initTag = param_1;
+  this->m_initTag = initTag;
   this->m_flags = BD_IC_NO_FLAGS;
   bdSecurityID::bdSecurityID(&this->m_id);
   (this->m_theirKey).m_ptr = (bdByteBuffer *)0x0;
-  this->m_windowCredit = param_2;
+  this->m_windowCredit = windowCredit;
   return this;
 }
 
@@ -92,7 +93,7 @@ long64 __thiscall bdInitChunk::getWindowCredit(bdInitChunk *this)
 
 // 143A8B1B0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdinitchunk.cpp:50)
 
-uint __thiscall bdInitChunk::serialize(bdInitChunk *this,uchar *param_1,uint param_2)
+uint __thiscall bdInitChunk::serialize(bdInitChunk *this,uchar *data,uint size)
 
 {
   bdInitChunkFlags bVar1;
@@ -101,10 +102,10 @@ uint __thiscall bdInitChunk::serialize(bdInitChunk *this,uchar *param_1,uint par
   uint uVar4;
   uint uVar5;
   
-  uVar2 = bdChunk::serialize((bdChunk *)this,param_1,param_2);
+  uVar2 = bdChunk::serialize((bdChunk *)this,data,size);
   bVar1 = this->m_flags;
   uVar5 = uVar2 + 1;
-  if ((param_2 < uVar5) && (param_1 != (uchar *)0x0)) {
+  if ((size < uVar5) && (data != (uchar *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -113,22 +114,22 @@ uint __thiscall bdInitChunk::serialize(bdInitChunk *this,uchar *param_1,uint par
   bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8b23b:
-    if (param_2 < uVar5) goto LAB_143a8b23f;
+    if (size < uVar5) goto LAB_143a8b23f;
   }
   else {
-    if (uVar5 <= param_2) {
-      param_1[uVar2] = (char)bVar1;
+    if (uVar5 <= size) {
+      data[uVar2] = (char)bVar1;
       goto LAB_143a8b23b;
     }
 LAB_143a8b23f:
-    if (param_1 != (uchar *)0x0) {
+    if (data != (uchar *)0x0) {
       return uVar5;
     }
   }
   uVar4 = uVar2 + 3;
-  if ((param_2 < uVar4) && (param_1 != (uchar *)0x0)) {
+  if ((size < uVar4) && (data != (uchar *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -137,21 +138,21 @@ LAB_143a8b23f:
   bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8b29c:
-    if (uVar4 <= param_2) goto LAB_143a8b2a9;
+    if (uVar4 <= size) goto LAB_143a8b2a9;
   }
-  else if (uVar4 <= param_2) {
-    (param_1 + uVar5)[0] = '\0';
-    (param_1 + uVar5)[1] = '\0';
+  else if (uVar4 <= size) {
+    (data + uVar5)[0] = '\0';
+    (data + uVar5)[1] = '\0';
     goto LAB_143a8b29c;
   }
-  if (param_1 != (uchar *)0x0) {
+  if (data != (uchar *)0x0) {
     return uVar4;
   }
 LAB_143a8b2a9:
   uVar2 = uVar2 + 7;
-  if ((param_2 < uVar2) && (param_1 != (uchar *)0x0)) {
+  if ((size < uVar2) && (data != (uchar *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -160,8 +161,8 @@ LAB_143a8b2a9:
   bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if ((param_1 != (uchar *)0x0) && (uVar2 <= param_2)) {
-    *(uint *)(param_1 + uVar4) = this->m_initTag;
+  if ((data != (uchar *)0x0) && (uVar2 <= size)) {
+    *(uint *)(data + uVar4) = this->m_initTag;
   }
   return uVar2;
 }
@@ -169,8 +170,7 @@ LAB_143a8b2a9:
 
 // 143A8AF40  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdinitchunk.cpp:72)
 
-bool __thiscall
-bdInitChunk::deserialize(bdInitChunk *this,uchar *param_1,uint param_2,uint *param_3)
+bool __thiscall bdInitChunk::deserialize(bdInitChunk *this,uchar *data,uint size,uint *offset)
 
 {
   bool bVar1;
@@ -179,31 +179,31 @@ bdInitChunk::deserialize(bdInitChunk *this,uchar *param_1,uint param_2,uint *par
   byte bVar4;
   uint local_res18 [2];
   
-  local_res18[0] = *param_3;
-  if (param_2 - local_res18[0] < 5) {
+  local_res18[0] = *offset;
+  if (size - local_res18[0] < 5) {
 LAB_143a8b0ee:
-    *param_3 = local_res18[0];
+    *offset = local_res18[0];
     bVar1 = true;
   }
   else {
     bVar4 = 0;
-    bVar1 = bdChunk::deserialize((bdChunk *)this,param_1,param_2,local_res18);
+    bVar1 = bdChunk::deserialize((bdChunk *)this,data,size,local_res18);
     if (bVar1) {
       uVar2 = (ulonglong)local_res18[0];
       uVar3 = local_res18[0] + 1;
       local_res18[0] = uVar3;
-      if (param_1 != (uchar *)0x0) {
-        if (param_2 < uVar3) {
+      if (data != (uchar *)0x0) {
+        if (size < uVar3) {
           bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::removeBasicType",0xa2,
                        "Not enough data left to read %u bytes.");
         }
         else {
-          bVar4 = param_1[uVar2];
+          bVar4 = data[uVar2];
         }
       }
-      if ((param_2 < uVar3) && (param_1 != (uchar *)0x0)) goto LAB_143a8b005;
+      if ((size < uVar3) && (data != (uchar *)0x0)) goto LAB_143a8b005;
       bVar1 = true;
     }
     else {
@@ -214,11 +214,11 @@ LAB_143a8b005:
     if (bVar1) {
       uVar3 = local_res18[0] + 2;
       uVar2 = (ulonglong)uVar3;
-      if (param_1 == (uchar *)0x0) {
+      if (data == (uchar *)0x0) {
 LAB_143a8b078:
-        if ((param_2 < uVar3) && (param_1 != (uchar *)0x0)) goto LAB_143a8b0ea;
+        if ((size < uVar3) && (data != (uchar *)0x0)) goto LAB_143a8b0ea;
       }
-      else if (param_2 < uVar3) {
+      else if (size < uVar3) {
         local_res18[0] = uVar3;
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -229,18 +229,18 @@ LAB_143a8b078:
       }
       uVar3 = (int)uVar2 + 4;
       local_res18[0] = uVar3;
-      if (param_1 != (uchar *)0x0) {
-        if (param_2 < uVar3) {
+      if (data != (uchar *)0x0) {
+        if (size < uVar3) {
           bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::removeBasicType",0xa2,
                        "Not enough data left to read %u bytes.");
         }
         else {
-          this->m_initTag = *(uint *)(param_1 + uVar2);
+          this->m_initTag = *(uint *)(data + uVar2);
         }
       }
-      if ((uVar3 <= param_2) || (param_1 == (uchar *)0x0)) goto LAB_143a8b0ee;
+      if ((uVar3 <= size) || (data == (uchar *)0x0)) goto LAB_143a8b0ee;
     }
 LAB_143a8b0ea:
     bVar1 = false;

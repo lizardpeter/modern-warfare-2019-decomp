@@ -4,12 +4,12 @@
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl SV_TransientsMP_IsTransientModel(char *param_1)
+bool __cdecl SV_TransientsMP_IsTransientModel(char *name)
 
 {
   bool bVar1;
   
-  bVar1 = CL_TransientsMP_IsTransientAsset(param_1,ASSET_TYPE_XMODEL);
+  bVar1 = CL_TransientsMP_IsTransientAsset(name,ASSET_TYPE_XMODEL);
   return bVar1;
 }
 

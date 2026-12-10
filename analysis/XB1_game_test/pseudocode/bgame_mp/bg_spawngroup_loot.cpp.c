@@ -16,18 +16,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1403A50B0  BG_SpawnGroup_Loot_ComputeIntegralPercentage  (bgame_mp/bg_spawngroup_loot.cpp:159)
 
-ushort __cdecl
-BG_SpawnGroup_Loot_ComputeIntegralPercentage(uint param_1,uint param_2,ushort param_3)
+ushort __cdecl BG_SpawnGroup_Loot_ComputeIntegralPercentage(uint chance,uint chanceMax,ushort count)
 
 {
   ushort uVar1;
   
-  if (param_2 < param_1) {
+  if (chanceMax < chance) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xa0
                        ,ASSERT_TYPE_ASSERT,"(chance <= chanceMax)","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>((param_3 * param_1 + -1 + param_2) / param_2);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>((count * chance + -1 + chanceMax) / chanceMax);
   return uVar1;
 }
 
@@ -50,22 +49,21 @@ BG_SpawnGroup_Loot_ComputeIntegralPercentage(uint param_1,uint param_2,ushort pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-BG_SpawnGroup_Loot_ReqMatchesDef
-          (BG_SpawnGroup_Loot_SetReq *param_1,BG_SpawnGroup_Loot_ItemDef *param_2)
+BG_SpawnGroup_Loot_ReqMatchesDef(BG_SpawnGroup_Loot_SetReq *req,BG_SpawnGroup_Loot_ItemDef *def)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_SetReq *)0x0) {
+  if (req == (BG_SpawnGroup_Loot_SetReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xa9
                        ,ASSERT_TYPE_ASSERT,"(req)","%s");
   }
-  if (param_2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xaa
                        ,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if ((param_1->def != param_2) &&
-     ((param_1->def != (BG_SpawnGroup_Loot_ItemDef *)0x0 || (param_1->type != param_2->type)))) {
+  if ((req->def != def) &&
+     ((req->def != (BG_SpawnGroup_Loot_ItemDef *)0x0 || (req->type != def->type)))) {
     return false;
   }
   return true;
@@ -74,28 +72,29 @@ BG_SpawnGroup_Loot_ReqMatchesDef
 
 // 1403AC1E0  BG_SpawnGroup_Loot_UshortArrayRemove  (bgame_mp/bg_spawngroup_loot.cpp:176)
 
-void __cdecl BG_SpawnGroup_Loot_UshortArrayRemove(ushort *param_1,ushort *param_2,ushort param_3)
+void __cdecl
+BG_SpawnGroup_Loot_UshortArrayRemove(ushort *valueArray,ushort *valueArrayCount,ushort index)
 
 {
-  if (param_1 == (ushort *)0x0) {
+  if (valueArray == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xb1
                        ,ASSERT_TYPE_ASSERT,"(valueArray)","%s");
   }
-  if (*param_2 == 0) {
+  if (*valueArrayCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xb2
                        ,ASSERT_TYPE_ASSERT,"(valueArrayCount > 0)","%s");
   }
-  if (*param_2 <= param_3) {
+  if (*valueArrayCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xb3
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( valueArrayCount )",
                        "index doesn\'t index valueArrayCount\n\t%i not in [0, %i)");
   }
-  param_1[param_3] = param_1[(ulonglong)*param_2 - 1];
-  *param_2 = *param_2 - 1;
-  param_1[*param_2] = 0;
+  valueArray[index] = valueArray[(ulonglong)*valueArrayCount - 1];
+  *valueArrayCount = *valueArrayCount - 1;
+  valueArray[*valueArrayCount] = 0;
   return;
 }
 
@@ -118,26 +117,26 @@ void __cdecl BG_SpawnGroup_Loot_UshortArrayRemove(ushort *param_1,ushort *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_Set * __cdecl
-BG_SpawnGroup_Loot_GetSet(BG_SpawnGroup_Loot_Table *param_1,uchar param_2)
+BG_SpawnGroup_Loot_GetSet(BG_SpawnGroup_Loot_Table *table,uchar setIndex)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (table == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xc1
                        ,ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if (param_1->setCount <= param_2) {
+  if (table->setCount <= setIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xc2
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( setIndex ) < (unsigned)( table->setCount )",
                        "setIndex doesn\'t index table->setCount\n\t%i not in [0, %i)");
   }
-  if (param_2 == '\0') {
+  if (setIndex == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xc3
                        ,ASSERT_TYPE_ASSERT,"(setIndex != 0)","%s");
   }
-  return param_1->sets + param_2;
+  return table->sets + setIndex;
 }
 
 
@@ -159,28 +158,28 @@ BG_SpawnGroup_Loot_GetSet(BG_SpawnGroup_Loot_Table *param_1,uchar param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_SetItem * __cdecl
-BG_SpawnGroup_Loot_GetSetItem(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2)
+BG_SpawnGroup_Loot_GetSetItem(BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort itemIndex)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xca
                        ,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_1->itemCount <= param_2) {
+  if (currentZone->itemCount <= itemIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xcc
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( itemIndex ) < (unsigned)( currentZone->itemCount )",
                        "itemIndex doesn\'t index currentZone->itemCount\n\t%i not in [0, %i)");
   }
-  if (199 < param_1->items[param_2]) {
+  if (199 < currentZone->items[itemIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xcf
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( itemid ) < (unsigned)( 200 )",
                        "itemid doesn\'t index SPAWNGROUP_LOOT_MAX_ITEM_DEFS\n\t%i not in [0, %i)");
   }
-  return param_1->set->items + param_1->items[param_2];
+  return currentZone->set->items + currentZone->items[itemIndex];
 }
 
 
@@ -203,40 +202,41 @@ BG_SpawnGroup_Loot_GetSetItem(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort par
 
 void __cdecl
 BG_SpawnGroup_Loot_RemoveZoneItem
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_SetItem *param_2,
-          ushort param_3)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_SetItem *item,ushort index
+          )
 
 {
   uint *puVar1;
   byte bVar2;
   ushort uVar3;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xd6
                        ,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_2 == (BG_SpawnGroup_Loot_SetItem *)0x0) {
+  if (item == (BG_SpawnGroup_Loot_SetItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xd7
                        ,ASSERT_TYPE_ASSERT,"(item)","%s");
   }
-  if (param_2->chance == 0) {
+  if (item->chance == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",0xd8
                        ,ASSERT_TYPE_ASSERT,"(item->chance > 0)","%s");
   }
-  bVar2 = param_2->def->type;
-  uVar3 = param_2->def->rarity;
-  param_1->chanceTotal = param_1->chanceTotal - (uint)param_2->chance;
-  param_1->chanceTotalPerType[bVar2] = param_1->chanceTotalPerType[bVar2] - (uint)param_2->chance;
-  puVar1 = param_1->chanceTotalPerTypeAndRarity[bVar2] + uVar3;
-  *puVar1 = *puVar1 - (uint)param_2->chance;
-  if (param_1->chanceTotalPerType[bVar2] == 0) {
-    param_1->typeChanceTotal = param_1->typeChanceTotal - param_1->typeChances[bVar2];
-    param_1->typeChances[bVar2] = 0;
+  bVar2 = item->def->type;
+  uVar3 = item->def->rarity;
+  currentZone->chanceTotal = currentZone->chanceTotal - (uint)item->chance;
+  currentZone->chanceTotalPerType[bVar2] =
+       currentZone->chanceTotalPerType[bVar2] - (uint)item->chance;
+  puVar1 = currentZone->chanceTotalPerTypeAndRarity[bVar2] + uVar3;
+  *puVar1 = *puVar1 - (uint)item->chance;
+  if (currentZone->chanceTotalPerType[bVar2] == 0) {
+    currentZone->typeChanceTotal = currentZone->typeChanceTotal - currentZone->typeChances[bVar2];
+    currentZone->typeChances[bVar2] = 0;
   }
-  BG_SpawnGroup_Loot_UshortArrayRemove(param_1->items,&param_1->itemCount,param_3);
+  BG_SpawnGroup_Loot_UshortArrayRemove(currentZone->items,&currentZone->itemCount,index);
   return;
 }
 
@@ -260,27 +260,27 @@ BG_SpawnGroup_Loot_RemoveZoneItem
 
 void __cdecl
 BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_ItemDef *param_2)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_ItemDef *def)
 
 {
-  BG_SpawnGroup_Loot_SetItem *pBVar1;
-  uint uVar2;
+  BG_SpawnGroup_Loot_SetItem *item;
+  uint uVar1;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x107,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x108,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  uVar2 = (uint)param_1->itemCount;
-  while (uVar2 = uVar2 - 1, -1 < (int)uVar2) {
-    pBVar1 = BG_SpawnGroup_Loot_GetSetItem(param_1,(ushort)uVar2);
-    if (pBVar1->def == param_2) {
-      BG_SpawnGroup_Loot_RemoveZoneItem(param_1,pBVar1,(ushort)uVar2);
+  uVar1 = (uint)currentZone->itemCount;
+  while (uVar1 = uVar1 - 1, -1 < (int)uVar1) {
+    item = BG_SpawnGroup_Loot_GetSetItem(currentZone,(ushort)uVar1);
+    if (item->def == def) {
+      BG_SpawnGroup_Loot_RemoveZoneItem(currentZone,item,(ushort)uVar1);
     }
   }
   return;
@@ -306,61 +306,60 @@ BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef
 
 void __cdecl
 BG_SpawnGroup_Loot_TrackItemCounts
-          (BG_SpawnGroup_Loot_Counts *param_1,uchar param_2,BG_SpawnGroup_Loot_ItemDef *param_3)
+          (BG_SpawnGroup_Loot_Counts *counts,uchar itemDefIndex,BG_SpawnGroup_Loot_ItemDef *def)
 
 {
-  if (199 < param_2) {
+  if (199 < itemDefIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x119,ASSERT_TYPE_ASSERT,"(unsigned)( itemDefIndex ) < (unsigned)( 200 )",
                        "itemDefIndex doesn\'t index SPAWNGROUP_LOOT_MAX_ITEM_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == '\0') {
+  if (itemDefIndex == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x11a,ASSERT_TYPE_ASSERT,"(itemDefIndex != 0)","%s");
   }
-  if (param_3 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x11b,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  param_1->itemCount = param_1->itemCount + 1;
-  param_1->itemCountByDef[param_2] = param_1->itemCountByDef[param_2] + 1;
-  param_1->itemCountByType[param_3->type] = param_1->itemCountByType[param_3->type] + 1;
-  param_1->itemCountByRarity[param_3->rarity] = param_1->itemCountByRarity[param_3->rarity] + 1;
+  counts->itemCount = counts->itemCount + 1;
+  counts->itemCountByDef[itemDefIndex] = counts->itemCountByDef[itemDefIndex] + 1;
+  counts->itemCountByType[def->type] = counts->itemCountByType[def->type] + 1;
+  counts->itemCountByRarity[def->rarity] = counts->itemCountByRarity[def->rarity] + 1;
   return;
 }
 
 
 // 1403ABF90  BG_SpawnGroup_Loot_TrackCacheSpawned  (bgame_mp/bg_spawngroup_loot.cpp:292)
 
-void __cdecl
-BG_SpawnGroup_Loot_TrackCacheSpawned(BG_SpawnGroup_Loot *param_1,SpawnGroupPoint *param_2)
+void __cdecl BG_SpawnGroup_Loot_TrackCacheSpawned(BG_SpawnGroup_Loot *loot,SpawnGroupPoint *point)
 
 {
   ushort *puVar1;
   
-  if (param_1 == (BG_SpawnGroup_Loot *)0x0) {
+  if (loot == (BG_SpawnGroup_Loot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x125,ASSERT_TYPE_ASSERT,"(loot)","%s");
   }
-  if (param_2 == (SpawnGroupPoint *)0x0) {
+  if (point == (SpawnGroupPoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x126,ASSERT_TYPE_ASSERT,"(point)","%s");
   }
-  puVar1 = &(param_1->itemCounts).itemCountCache;
+  puVar1 = &(loot->itemCounts).itemCountCache;
   *puVar1 = *puVar1 + 1;
-  (param_1->itemCounts).itemCount = (param_1->itemCounts).itemCount + 1;
-  if (param_2->zone == 0) {
-    param_1->cacheCountInGlobalZone = param_1->cacheCountInGlobalZone + 1;
+  (loot->itemCounts).itemCount = (loot->itemCounts).itemCount + 1;
+  if (point->zone == 0) {
+    loot->cacheCountInGlobalZone = loot->cacheCountInGlobalZone + 1;
     return;
   }
-  param_1->itemCountByZone[(ulonglong)param_2->zone + 999] =
-       param_1->itemCountByZone[(ulonglong)param_2->zone + 999] + 1;
+  loot->itemCountByZone[(ulonglong)point->zone + 999] =
+       loot->itemCountByZone[(ulonglong)point->zone + 999] + 1;
   return;
 }
 
@@ -388,10 +387,10 @@ BG_SpawnGroup_Loot_TrackCacheSpawned(BG_SpawnGroup_Loot *param_1,SpawnGroupPoint
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-SpawnGroupCluster * __cdecl BG_SpawnGroup_Loot_GetCluster(ushort param_1)
+SpawnGroupCluster * __cdecl BG_SpawnGroup_Loot_GetCluster(ushort clusterid)
 
 {
-  if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= param_1) {
+  if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= clusterid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x14a,ASSERT_TYPE_ASSERT,
@@ -400,7 +399,7 @@ SpawnGroupCluster * __cdecl BG_SpawnGroup_Loot_GetCluster(ushort param_1)
                        "clusterid doesn\'t index cm.mapEnts->spawnGroupLoot.clusterCount\n\t%i not in [0, %i)"
                       );
   }
-  return ((cm.mapEnts)->spawnGroupLoot).clusters + param_1;
+  return ((cm.mapEnts)->spawnGroupLoot).clusters + clusterid;
 }
 
 
@@ -427,10 +426,10 @@ SpawnGroupCluster * __cdecl BG_SpawnGroup_Loot_GetCluster(ushort param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-SpawnGroupPoint * __cdecl BG_SpawnGroup_Loot_GetPoint(ushort param_1)
+SpawnGroupPoint * __cdecl BG_SpawnGroup_Loot_GetPoint(ushort pointid)
 
 {
-  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= param_1) {
+  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= pointid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -439,7 +438,7 @@ SpawnGroupPoint * __cdecl BG_SpawnGroup_Loot_GetPoint(ushort param_1)
                        "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                       );
   }
-  return ((cm.mapEnts)->spawnGroupLoot).points + param_1;
+  return ((cm.mapEnts)->spawnGroupLoot).points + pointid;
 }
 
 
@@ -451,8 +450,8 @@ SpawnGroupPoint * __cdecl BG_SpawnGroup_Loot_GetPoint(ushort param_1)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,unsigned_short>
-          (ulong64 param_1,char *param_2,char *param_3,ushort param_4,char *param_5,ushort param_6,
-          char *param_7,ushort param_8)
+          (ulong64 userId,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,ushort <args_5>)
 
 {
   bool bVar1;
@@ -465,13 +464,13 @@ DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,ch
   uStack_38 = 0x1403a3c63;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt16(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt16(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -488,8 +487,8 @@ DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,ch
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,ushort param_4,char *param_5,ushort param_6,
-          char *param_7,float param_8)
+          (ulong64 userId,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
@@ -502,13 +501,13 @@ DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,ch
   uStack_38 = 0x1403a3db3;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_Float32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_Float32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -525,8 +524,8 @@ DLog_RecordEvent<4096,char_const_*,unsigned_short,char_const_*,unsigned_short,ch
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,ushort param_6,
-          char *param_7,float param_8)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
@@ -539,13 +538,13 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_short,char
   uStack_38 = 0x1403a3f03;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_Float32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_Float32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -562,8 +561,8 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_short,char
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,ushort param_8,char *param_9,float param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ushort <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
@@ -576,14 +575,14 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_c
   uStack_48 = 0x1403a4067;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt16(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Float32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt16(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Float32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -616,15 +615,15 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_c
 
 bool __cdecl
 BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
-          (BG_SpawnGroup_Loot_PointMap *param_1,ushort param_2)
+          (BG_SpawnGroup_Loot_PointMap *pointToDefBuffer,ushort pointid)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_PointMap *)0x0) {
+  if (pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x158,ASSERT_TYPE_ASSERT,"(pointToDefBuffer)","%s");
   }
-  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= param_2) {
+  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= pointid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x159,ASSERT_TYPE_ASSERT,
@@ -633,7 +632,7 @@ BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
                        "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->points[param_2] != '\0';
+  return pointToDefBuffer->points[pointid] != '\0';
 }
 
 
@@ -645,8 +644,8 @@ BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,unsigned_short>
-          (ulong64 param_1,char *param_2,char *param_3,ushort param_4,char *param_5,ushort param_6,
-          char *param_7,ushort param_8)
+          (ulong64 userId,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,ushort <args_5>)
 
 {
   bool bVar1;
@@ -659,13 +658,13 @@ DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_co
   uStack_38 = 0x1403a4203;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt16(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt16(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -682,8 +681,8 @@ DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_co
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,ushort param_4,char *param_5,ushort param_6,
-          char *param_7,float param_8)
+          (ulong64 userId,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
@@ -696,13 +695,13 @@ DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_co
   uStack_38 = 0x1403a4353;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_Float32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt16(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_Float32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -719,8 +718,8 @@ DLog_RecordEvent<char_const_*,unsigned_short,char_const_*,unsigned_short,char_co
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,ushort param_6,
-          char *param_7,float param_8)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,ushort <args_3>,
+          char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
@@ -733,13 +732,13 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_short,char_cons
   uStack_38 = 0x1403a44a3;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt16(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_Float32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt16(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_Float32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -756,8 +755,8 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_short,char_cons
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,ushort param_8,char *param_9,float param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ushort <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
@@ -770,14 +769,14 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_
   uStack_48 = 0x1403a4607;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt16(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Float32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt16(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Float32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -810,60 +809,61 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 void __cdecl
 BG_SpawnGroup_Loot_SpawnItem
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_CurrentZoneItem *param_2)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_CurrentZoneItem *item)
 
 {
   ushort *puVar1;
-  BG_SpawnGroup_Loot_SetReq *pBVar2;
-  BG_SpawnGroup_Loot *pBVar3;
-  bool bVar4;
-  byte bVar5;
-  BG_SpawnGroup_Loot_SetItem *pBVar6;
-  uint uVar7;
-  ushort uVar8;
+  BG_SpawnGroup_Loot_SetReq *req;
+  BG_SpawnGroup_Loot *pBVar2;
+  bool bVar3;
+  byte itemDefIndex;
+  BG_SpawnGroup_Loot_SetItem *item_00;
+  uint uVar4;
+  ushort uVar5;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x17f,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->loot->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0)) ||
-      (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-     ((param_1->table == (BG_SpawnGroup_Loot_Table *)0x0 || (param_1->seed == (uint *)0x0)))) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->loot->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0)) ||
+      (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+     ((currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0 || (currentZone->seed == (uint *)0x0)))
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x180,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->loot->pointToDefBuffer && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if (param_2->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (item->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x181,ASSERT_TYPE_ASSERT,"(item->def)","%s");
   }
-  if (param_2->pointFound == false) {
+  if (item->pointFound == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x182,ASSERT_TYPE_ASSERT,"(item->pointFound)","%s");
   }
-  bVar4 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
-                    (param_1->loot->pointToDefBuffer,param_2->point);
-  if (bVar4) {
+  bVar3 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
+                    (currentZone->loot->pointToDefBuffer,item->point);
+  if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x183,ASSERT_TYPE_ASSERT,
                        "(!BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem( currentZone->loot->pointToDefBuffer, item->point ))"
                        ,"%s");
   }
-  if (0x31 < param_2->def->type) {
+  if (0x31 < item->def->type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x184,ASSERT_TYPE_ASSERT,"(unsigned)( item->def->type ) < (unsigned)( 50 )",
                        "item->def->type doesn\'t index SPAWNGROUP_LOOT_MAX_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->table->setCount <= param_1->set->index) {
+  if (currentZone->table->setCount <= currentZone->set->index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x185,ASSERT_TYPE_ASSERT,
@@ -872,8 +872,8 @@ BG_SpawnGroup_Loot_SpawnItem
                        "currentZone->set->index doesn\'t index currentZone->table->setCount\n\t%i not in [0, %i)"
                       );
   }
-  bVar5 = BG_SpawnGroup_Loot_GetItemDefIndex(param_1->table,param_2->def);
-  if (param_1->table->itemDefCount <= bVar5) {
+  itemDefIndex = BG_SpawnGroup_Loot_GetItemDefIndex(currentZone->table,item->def);
+  if (currentZone->table->itemDefCount <= itemDefIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x197,ASSERT_TYPE_ASSERT,
@@ -882,24 +882,24 @@ BG_SpawnGroup_Loot_SpawnItem
                        "itemDefIndex doesn\'t index currentZone->table->itemDefCount\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < bVar5) {
+  if (199 < itemDefIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x198,ASSERT_TYPE_ASSERT,"(unsigned)( itemDefIndex ) < (unsigned)( 200 )",
                        "itemDefIndex doesn\'t index SPAWNGROUP_LOOT_MAX_ITEM_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->zoneid != -2) {
-    BG_SpawnGroup_Loot_TrackItemCounts(&param_1->loot->itemCounts,bVar5,param_2->def);
+  if (currentZone->zoneid != -2) {
+    BG_SpawnGroup_Loot_TrackItemCounts(&currentZone->loot->itemCounts,itemDefIndex,item->def);
     BG_SpawnGroup_Loot_TrackItemCounts
-              (param_1->loot->itemCountsBySet + param_1->set->index,bVar5,param_2->def);
-    uVar7 = param_1->zoneid;
-    if (uVar7 == 0xffffffff) {
-      puVar1 = &param_1->loot->itemCountInGlobalZone;
+              (currentZone->loot->itemCountsBySet + currentZone->set->index,itemDefIndex,item->def);
+    uVar4 = currentZone->zoneid;
+    if (uVar4 == 0xffffffff) {
+      puVar1 = &currentZone->loot->itemCountInGlobalZone;
       *puVar1 = *puVar1 + 1;
     }
-    else if (uVar7 != 0xfffffffe) {
-      if (999 < uVar7) {
+    else if (uVar4 != 0xfffffffe) {
+      if (999 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x1a4,ASSERT_TYPE_ASSERT,
@@ -907,22 +907,22 @@ BG_SpawnGroup_Loot_SpawnItem
                            "currentZone->zoneid doesn\'t index SPAWNGROUP_LOOT_MAX_ZONES\n\t%i not in [0, %i)"
                           );
       }
-      puVar1 = param_1->loot->itemCountByZone + param_1->zoneid;
+      puVar1 = currentZone->loot->itemCountByZone + currentZone->zoneid;
       *puVar1 = *puVar1 + 1;
     }
   }
-  pBVar3 = param_1->loot;
-  if ((pBVar3->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
-     (20000 < (pBVar3->itemCounts).itemCount)) {
+  pBVar2 = currentZone->loot;
+  if ((pBVar2->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
+     (20000 < (pBVar2->itemCounts).itemCount)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce40c0);
     return;
   }
-  if (pBVar3->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0) {
+  if (pBVar2->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x160,ASSERT_TYPE_ASSERT,"(pointToDefBuffer)","%s");
   }
-  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= param_2->point) {
+  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= item->point) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x161,ASSERT_TYPE_ASSERT,
@@ -931,30 +931,29 @@ BG_SpawnGroup_Loot_SpawnItem
                        "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                       );
   }
-  pBVar3->pointToDefBuffer->points[param_2->point] = bVar5;
-  if ((param_1->zoneid != -2) && (uVar8 = 0, param_1->set->reqCount != 0)) {
+  pBVar2->pointToDefBuffer->points[item->point] = itemDefIndex;
+  if ((currentZone->zoneid != -2) && (uVar5 = 0, currentZone->set->reqCount != 0)) {
     do {
-      if (9 < uVar8) {
+      if (9 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x1b8,ASSERT_TYPE_ASSERT,"(reqIndex < 10)","%s");
       }
-      pBVar2 = param_1->set->reqs + uVar8;
-      if (((pBVar2->max != 0) &&
-          (bVar4 = BG_SpawnGroup_Loot_ReqMatchesDef(pBVar2,param_2->def), bVar4)) &&
-         (param_1->reqCounts[uVar8] = param_1->reqCounts[uVar8] + 1,
-         pBVar2->max <= param_1->reqCounts[uVar8])) {
-        uVar7 = (uint)param_1->itemCount;
-        while (uVar7 = uVar7 - 1, -1 < (int)uVar7) {
-          pBVar6 = BG_SpawnGroup_Loot_GetSetItem(param_1,(ushort)uVar7);
-          bVar4 = BG_SpawnGroup_Loot_ReqMatchesDef(pBVar2,pBVar6->def);
-          if (bVar4) {
-            BG_SpawnGroup_Loot_RemoveZoneItem(param_1,pBVar6,(ushort)uVar7);
+      req = currentZone->set->reqs + uVar5;
+      if (((req->max != 0) && (bVar3 = BG_SpawnGroup_Loot_ReqMatchesDef(req,item->def), bVar3)) &&
+         (currentZone->reqCounts[uVar5] = currentZone->reqCounts[uVar5] + 1,
+         req->max <= currentZone->reqCounts[uVar5])) {
+        uVar4 = (uint)currentZone->itemCount;
+        while (uVar4 = uVar4 - 1, -1 < (int)uVar4) {
+          item_00 = BG_SpawnGroup_Loot_GetSetItem(currentZone,(ushort)uVar4);
+          bVar3 = BG_SpawnGroup_Loot_ReqMatchesDef(req,item_00->def);
+          if (bVar3) {
+            BG_SpawnGroup_Loot_RemoveZoneItem(currentZone,item_00,(ushort)uVar4);
           }
         }
       }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < param_1->set->reqCount);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < currentZone->set->reqCount);
   }
   return;
 }
@@ -978,52 +977,53 @@ BG_SpawnGroup_Loot_SpawnItem
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-BG_SpawnGroup_Loot_PickItemDefForType(BG_SpawnGroup_Loot_CurrentZone *param_1,uchar param_2)
+BG_SpawnGroup_Loot_PickItemDefForType(BG_SpawnGroup_Loot_CurrentZone *currentZone,uchar type)
 
 {
   BG_SpawnGroup_Loot_ItemDef *pBVar1;
   uint uVar2;
   BG_SpawnGroup_Loot_SetItem *pBVar3;
   uint uVar4;
-  ushort uVar5;
+  ushort itemIndex;
   
-  if (param_2 == '\0') {
+  if (type == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x1d1,ASSERT_TYPE_ASSERT,"(type != 0)","%s");
   }
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x1d2,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x1d3,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if (param_1->itemCount == 0) {
+  if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x1d4,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
   }
-  if (param_1->chanceTotalPerType[param_2] != 0) {
-    uVar2 = BG_irand(0,param_1->chanceTotalPerType[param_2],param_1->seed);
+  if (currentZone->chanceTotalPerType[type] != 0) {
+    uVar2 = BG_irand(0,currentZone->chanceTotalPerType[type],currentZone->seed);
     uVar4 = 0;
-    uVar5 = 0;
-    if (param_1->itemCount != 0) {
+    itemIndex = 0;
+    if (currentZone->itemCount != 0) {
       do {
-        pBVar3 = BG_SpawnGroup_Loot_GetSetItem(param_1,uVar5);
+        pBVar3 = BG_SpawnGroup_Loot_GetSetItem(currentZone,itemIndex);
         if (((pBVar3->chance != 0) && (pBVar1 = pBVar3->def, pBVar1->disabled == false)) &&
-           ((pBVar1->type == param_2 && (uVar4 = uVar4 + pBVar3->chance, uVar2 < uVar4)))) {
+           ((pBVar1->type == type && (uVar4 = uVar4 + pBVar3->chance, uVar2 < uVar4)))) {
           return pBVar1;
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < param_1->itemCount);
+        itemIndex = itemIndex + 1;
+      } while (itemIndex < currentZone->itemCount);
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce4360);
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
@@ -1053,7 +1053,7 @@ BG_SpawnGroup_Loot_PickItemDefForType(BG_SpawnGroup_Loot_CurrentZone *param_1,uc
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
 BG_SpawnGroup_Loot_PickItemDefForTypeAndRarityRange
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,uchar param_2,ushort param_3,ushort param_4)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,uchar type,ushort rarityMin,ushort rarityMax)
 
 {
   BG_SpawnGroup_Loot_ItemDef *pBVar1;
@@ -1063,61 +1063,61 @@ BG_SpawnGroup_Loot_PickItemDefForTypeAndRarityRange
   uint *puVar5;
   ushort uVar6;
   uint uVar7;
-  ushort uVar8;
-  int iVar9;
+  ushort itemIndex;
+  int max;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",499,
                        ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",500,
                        ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if (param_1->itemCount == 0) {
+  if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x1f5,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
   }
-  if (param_2 < param_1->table->itemTypeCount) {
+  if (type < currentZone->table->itemTypeCount) {
     uVar6 = 8;
-    if (param_4 != 0) {
-      uVar6 = param_4;
+    if (rarityMax != 0) {
+      uVar6 = rarityMax;
     }
     uVar7 = 0;
-    iVar9 = 0;
-    if (param_3 < uVar6) {
-      puVar5 = param_1->chanceTotalPerTypeAndRarity[param_2] + param_3;
-      uVar4 = (ulonglong)(ushort)(uVar6 - param_3);
+    max = 0;
+    if (rarityMin < uVar6) {
+      puVar5 = currentZone->chanceTotalPerTypeAndRarity[type] + rarityMin;
+      uVar4 = (ulonglong)(ushort)(uVar6 - rarityMin);
       do {
-        iVar9 = iVar9 + *puVar5;
+        max = max + *puVar5;
         puVar5 = puVar5 + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    if (iVar9 == 0) {
+    if (max == 0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce44b0);
     }
     else {
-      uVar2 = BG_irand(0,iVar9,param_1->seed);
-      uVar8 = 0;
-      if (param_1->itemCount != 0) {
+      uVar2 = BG_irand(0,max,currentZone->seed);
+      itemIndex = 0;
+      if (currentZone->itemCount != 0) {
         do {
-          pBVar3 = BG_SpawnGroup_Loot_GetSetItem(param_1,uVar8);
+          pBVar3 = BG_SpawnGroup_Loot_GetSetItem(currentZone,itemIndex);
           if ((((pBVar3->chance != 0) && (pBVar1 = pBVar3->def, pBVar1->disabled == false)) &&
-              ((pBVar1->type == param_2 &&
-               ((param_3 <= pBVar1->rarity && (pBVar1->rarity <= uVar6)))))) &&
-             (uVar7 = uVar7 + pBVar3->chance, uVar2 < uVar7)) {
+              ((pBVar1->type == type && ((rarityMin <= pBVar1->rarity && (pBVar1->rarity <= uVar6)))
+               ))) && (uVar7 = uVar7 + pBVar3->chance, uVar2 < uVar7)) {
             return pBVar1;
           }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < param_1->itemCount);
+          itemIndex = itemIndex + 1;
+        } while (itemIndex < currentZone->itemCount);
       }
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce4530);
     }
@@ -1133,12 +1133,12 @@ BG_SpawnGroup_Loot_PickItemDefForTypeAndRarityRange
 
 // 1403A35C0  DLog_Columns<unsigned_short>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<unsigned_short>(DLogContext *param_1,char *param_2,ushort param_3)
+bool __cdecl DLog_Columns<unsigned_short>(DLogContext *context,char *name,ushort value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16(param_1,param_2,param_3);
+  bVar1 = DLog_UInt16(context,name,value);
   return bVar1;
 }
 
@@ -1147,14 +1147,14 @@ bool __cdecl DLog_Columns<unsigned_short>(DLogContext *param_1,char *param_2,ush
 
 bool __cdecl
 DLog_Columns<unsigned_short,char_const_*,unsigned_short>
-          (DLogContext *param_1,char *param_2,ushort param_3,char *param_4,ushort param_5)
+          (DLogContext *context,char *name,ushort value,char *<args_0>,ushort <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16(param_1,param_2,param_3);
+  bVar1 = DLog_UInt16(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt16(param_1,param_4,param_5);
+    bVar1 = DLog_UInt16(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1167,17 +1167,17 @@ DLog_Columns<unsigned_short,char_const_*,unsigned_short>
 
 bool __cdecl
 DLog_Columns<unsigned_short,char_const_*,unsigned_short,char_const_*,unsigned_short>
-          (DLogContext *param_1,char *param_2,ushort param_3,char *param_4,ushort param_5,
-          char *param_6,ushort param_7)
+          (DLogContext *context,char *name,ushort value,char *<args_0>,ushort <args_1>,
+          char *<args_2>,ushort <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16(param_1,param_2,param_3);
+  bVar1 = DLog_UInt16(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt16(param_1,param_4,param_5);
+    bVar1 = DLog_UInt16(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt16(param_1,param_6,param_7);
+      bVar1 = DLog_UInt16(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1191,17 +1191,17 @@ DLog_Columns<unsigned_short,char_const_*,unsigned_short,char_const_*,unsigned_sh
 
 bool __cdecl
 DLog_Columns<unsigned_short,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,ushort param_3,char *param_4,ushort param_5,
-          char *param_6,float param_7)
+          (DLogContext *context,char *name,ushort value,char *<args_0>,ushort <args_1>,
+          char *<args_2>,float <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16(param_1,param_2,param_3);
+  bVar1 = DLog_UInt16(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt16(param_1,param_4,param_5);
+    bVar1 = DLog_UInt16(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1215,14 +1215,14 @@ DLog_Columns<unsigned_short,char_const_*,unsigned_short,char_const_*,float>
 
 bool __cdecl
 DLog_Columns<unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,ushort param_3,char *param_4,float param_5)
+          (DLogContext *context,char *name,ushort value,char *<args_0>,float <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16(param_1,param_2,param_3);
+  bVar1 = DLog_UInt16(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1233,12 +1233,12 @@ DLog_Columns<unsigned_short,char_const_*,float>
 
 // 1403A37A0  DLog_Columns<float>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<float>(DLogContext *param_1,char *param_2,float param_3)
+bool __cdecl DLog_Columns<float>(DLogContext *context,char *name,float value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   return bVar1;
 }
 
@@ -1247,17 +1247,17 @@ bool __cdecl DLog_Columns<float>(DLogContext *param_1,char *param_2,float param_
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ushort param_5,
-          char *param_6,float param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ushort <args_1>,char *<args_2>
+          ,float <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt16(param_1,param_4,param_5);
+    bVar1 = DLog_UInt16(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1271,19 +1271,19 @@ DLog_Columns<char_const_*,char_const_*,unsigned_short,char_const_*,float>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,ushort param_7,char *param_8,float param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          ushort <args_3>,char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt16(param_1,param_6,param_7);
+      bVar1 = DLog_UInt16(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1315,7 +1315,7 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,unsigned_short,
 
 uchar __cdecl
 BG_SpawnGroup_Loot_PickItemTypeForRarityRange
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2,ushort param_3)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort rarityMin,ushort rarityMax)
 
 {
   ushort uVar1;
@@ -1326,47 +1326,48 @@ BG_SpawnGroup_Loot_PickItemTypeForRarityRange
   ulonglong uVar6;
   uint uVar7;
   byte bVar8;
-  int iVar9;
+  int max;
   undefined1 auStackY_98 [32];
   byte abStack_68 [56];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x224,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x225,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if (param_1->itemCount == 0) {
+  if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x226,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
   }
-  uVar1 = param_1->typeCount;
+  uVar1 = currentZone->typeCount;
   uVar5 = 8;
-  if (param_3 != 0) {
-    uVar5 = param_3;
+  if (rarityMax != 0) {
+    uVar5 = rarityMax;
   }
   bVar8 = 1;
   uVar7 = 0;
   uVar6 = 0;
-  iVar9 = 0;
+  max = 0;
   if (1 < uVar1) {
     do {
-      if (param_2 < uVar5) {
-        uVar3 = param_2;
+      if (rarityMin < uVar5) {
+        uVar3 = rarityMin;
         do {
-          if (param_1->chanceTotalPerTypeAndRarity[bVar8][uVar3] != 0) {
-            iVar9 = iVar9 + param_1->set->typeChances[bVar8];
+          if (currentZone->chanceTotalPerTypeAndRarity[bVar8][uVar3] != 0) {
+            max = max + currentZone->set->typeChances[bVar8];
             abStack_68[uVar6] = bVar8;
             uVar6 = (ulonglong)(byte)((char)uVar6 + 1);
             break;
@@ -1378,11 +1379,11 @@ BG_SpawnGroup_Loot_PickItemTypeForRarityRange
     } while (bVar8 < uVar1);
     bVar8 = (byte)uVar6;
     if (bVar8 != 0) {
-      uVar2 = BG_irand(0,iVar9,param_1->seed);
+      uVar2 = BG_irand(0,max,currentZone->seed);
       uVar6 = 0;
       if (bVar8 != 0) {
         do {
-          uVar7 = uVar7 + param_1->typeChances[abStack_68[uVar6]];
+          uVar7 = uVar7 + currentZone->typeChances[abStack_68[uVar6]];
           if (uVar2 < uVar7) {
             return abStack_68[uVar6];
           }
@@ -1403,24 +1404,24 @@ BG_SpawnGroup_Loot_PickItemTypeForRarityRange
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,unsigned_short>
-          (DLogContext *param_1,char *param_2,char *param_3,ushort param_4,char *param_5,
-          ushort param_6,char *param_7,ushort param_8)
+          (DLogContext *context,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,
+          ushort <args_3>,char *<args_4>,ushort <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt16(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt16(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_UInt16(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt16(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt16(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_UInt16(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1430,24 +1431,24 @@ DLog_Event<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,ushort param_4,char *param_5,
-          ushort param_6,char *param_7,float param_8)
+          (DLogContext *context,char *name,char *<args_0>,ushort <args_1>,char *<args_2>,
+          ushort <args_3>,char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt16(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt16(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_Float32(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt16(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt16(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_Float32(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1457,24 +1458,24 @@ DLog_Event<char_const_*,unsigned_short,char_const_*,unsigned_short,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          ushort param_6,char *param_7,float param_8)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          ushort <args_3>,char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_UInt16(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_Float32(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_UInt16(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_Float32(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1484,25 +1485,25 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,fl
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned_short,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,ushort param_8,char *param_9,float param_10)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,ushort <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_UInt16(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_Float32(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt16(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_Float32(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1527,7 +1528,7 @@ DLog_Event<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsi
 
 void __cdecl
 BG_SpawnGroup_Loot_PickItem
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_SetReq *param_2)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_SetReq *req)
 
 {
   BG_SpawnGroup_Loot_Set *pBVar1;
@@ -1537,39 +1538,40 @@ BG_SpawnGroup_Loot_PickItem
   BG_SpawnGroup_Loot_SetItem *pBVar5;
   uint uVar6;
   byte bVar7;
-  ushort uVar8;
+  ushort itemIndex;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x28d,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_2 != (BG_SpawnGroup_Loot_SetReq *)0x0) {
-    bVar7 = param_2->type;
+  if (req != (BG_SpawnGroup_Loot_SetReq *)0x0) {
+    bVar7 = req->type;
     if (bVar7 != 0) {
-      if (((param_1->typeChances[bVar7] == 0) || (param_1->table->itemTypesDisabled[bVar7] != false)
-          ) && (bVar7 = 0, param_1->printResultsToConsole != false)) {
+      if (((currentZone->typeChances[bVar7] == 0) ||
+          (currentZone->table->itemTypesDisabled[bVar7] != false)) &&
+         (bVar7 = 0, currentZone->printResultsToConsole != false)) {
         Com_PrintWarning(0x1d,
                          "[SPAWNGROUP_LOOT] Set \'%s\' requires type \'%s\', but there are no items available\n"
                         );
       }
     }
-    if (param_2->def != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      if (param_2->def->disabled != false) {
+    if (req->def != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+      if (req->def->disabled != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x2a4,ASSERT_TYPE_ASSERT,"(!req->def->disabled)","%s");
       }
-      pBVar4 = param_2->def;
+      pBVar4 = req->def;
       goto LAB_1403a6bf1;
     }
-    if ((bVar7 != 0) && ((param_2->rarityMin != 0 || (param_2->rarityMax != 0)))) {
+    if ((bVar7 != 0) && ((req->rarityMin != 0 || (req->rarityMax != 0)))) {
       pBVar4 = BG_SpawnGroup_Loot_PickItemDefForTypeAndRarityRange
-                         (param_1,bVar7,param_2->rarityMin,param_2->rarityMax);
+                         (currentZone,bVar7,req->rarityMin,req->rarityMax);
       goto LAB_1403a6bf1;
     }
-    if ((param_2->rarityMin != 0) || (param_2->rarityMax != 0)) {
-      if ((param_1->set->flags & 2) == 0) {
+    if ((req->rarityMin != 0) || (req->rarityMax != 0)) {
+      if ((currentZone->set->flags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x2ad,ASSERT_TYPE_ASSERT,
@@ -1577,98 +1579,103 @@ BG_SpawnGroup_Loot_PickItem
                            ,"%s");
       }
       uVar2 = BG_SpawnGroup_Loot_PickItemTypeForRarityRange
-                        (param_1,param_2->rarityMin,param_2->rarityMax);
+                        (currentZone,req->rarityMin,req->rarityMax);
       pBVar4 = BG_SpawnGroup_Loot_PickItemDefForTypeAndRarityRange
-                         (param_1,uVar2,param_2->rarityMin,param_2->rarityMax);
+                         (currentZone,uVar2,req->rarityMin,req->rarityMax);
       goto LAB_1403a6bf1;
     }
     if (bVar7 != 0) {
-      pBVar4 = BG_SpawnGroup_Loot_PickItemDefForType(param_1,bVar7);
+      pBVar4 = BG_SpawnGroup_Loot_PickItemDefForType(currentZone,bVar7);
       goto LAB_1403a6bf1;
     }
   }
-  pBVar1 = param_1->set;
+  pBVar1 = currentZone->set;
   if ((pBVar1->flags & 2) == 0) {
-    if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) || (pBVar1 == (BG_SpawnGroup_Loot_Set *)0x0))
-        || (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+    if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+         (pBVar1 == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+        (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) ||
+       (currentZone->seed == (uint *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x271,ASSERT_TYPE_ASSERT,
                          "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                          ,"%s");
     }
-    if (param_1->itemCount == 0) {
+    if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x272,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
     }
-    if (param_1->chanceTotal == 0) {
+    if (currentZone->chanceTotal == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x273,ASSERT_TYPE_ASSERT,"(currentZone->chanceTotal > 0)","%s");
     }
-    uVar3 = BG_irand(0,param_1->chanceTotal,param_1->seed);
+    uVar3 = BG_irand(0,currentZone->chanceTotal,currentZone->seed);
     uVar6 = 0;
-    uVar8 = 0;
-    if (param_1->itemCount != 0) {
+    itemIndex = 0;
+    if (currentZone->itemCount != 0) {
       do {
-        pBVar5 = BG_SpawnGroup_Loot_GetSetItem(param_1,uVar8);
+        pBVar5 = BG_SpawnGroup_Loot_GetSetItem(currentZone,itemIndex);
         pBVar4 = pBVar5->def;
         if ((pBVar4->disabled == false) && (uVar6 = uVar6 + pBVar5->chance, uVar3 < uVar6))
         goto LAB_1403a6bf1;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < param_1->itemCount);
+        itemIndex = itemIndex + 1;
+      } while (itemIndex < currentZone->itemCount);
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce48b0);
     pBVar4 = (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
   else {
-    if (((param_1->loot == (BG_SpawnGroup_Loot *)0x0) || (pBVar1 == (BG_SpawnGroup_Loot_Set *)0x0))
-       || ((param_1->table == (BG_SpawnGroup_Loot_Table *)0x0 || (param_1->seed == (uint *)0x0)))) {
+    if (((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+        (pBVar1 == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+       ((currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0 || (currentZone->seed == (uint *)0x0)
+        ))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x259,ASSERT_TYPE_ASSERT,
                          "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                          ,"%s");
     }
-    if (param_1->typeCount == 0) {
+    if (currentZone->typeCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x25a,ASSERT_TYPE_ASSERT,"(currentZone->typeCount > 0)","%s");
     }
-    if (param_1->typeChanceTotal == 0) {
+    if (currentZone->typeChanceTotal == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x25b,ASSERT_TYPE_ASSERT,"(currentZone->typeChanceTotal > 0)","%s");
     }
-    uVar3 = BG_irand(0,param_1->typeChanceTotal,param_1->seed);
+    uVar3 = BG_irand(0,currentZone->typeChanceTotal,currentZone->seed);
     uVar6 = 0;
     bVar7 = 0;
-    if (param_1->typeCount != 0) {
+    if (currentZone->typeCount != 0) {
       do {
-        if ((param_1->typeChances[bVar7] != 0) && (param_1->chanceTotalPerType[bVar7] == 0)) {
+        if ((currentZone->typeChances[bVar7] != 0) && (currentZone->chanceTotalPerType[bVar7] == 0))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x261,ASSERT_TYPE_ASSERT,
                              "(currentZone->typeChances[typeIndex] == 0 || currentZone->chanceTotalPerType[typeIndex] > 0)"
                              ,"%s");
         }
-        uVar6 = uVar6 + param_1->typeChances[bVar7];
+        uVar6 = uVar6 + currentZone->typeChances[bVar7];
         if (uVar3 < uVar6) goto LAB_1403a6aa2;
         bVar7 = bVar7 + 1;
-      } while ((ushort)bVar7 < param_1->typeCount);
+      } while ((ushort)bVar7 < currentZone->typeCount);
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce4660);
     bVar7 = 0;
 LAB_1403a6aa2:
-    pBVar4 = BG_SpawnGroup_Loot_PickItemDefForType(param_1,bVar7);
+    pBVar4 = BG_SpawnGroup_Loot_PickItemDefForType(currentZone,bVar7);
   }
 LAB_1403a6bf1:
-  (param_1->item).def = pBVar4;
+  (currentZone->item).def = pBVar4;
   if (pBVar4 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-    uVar2 = BG_SpawnGroup_Loot_GetItemDefIndex(param_1->table,(param_1->item).def);
-    (param_1->item).defIndex = uVar2;
-    (param_1->item).required = param_2 != (BG_SpawnGroup_Loot_SetReq *)0x0;
+    uVar2 = BG_SpawnGroup_Loot_GetItemDefIndex(currentZone->table,(currentZone->item).def);
+    (currentZone->item).defIndex = uVar2;
+    (currentZone->item).required = req != (BG_SpawnGroup_Loot_SetReq *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1700,7 +1707,7 @@ LAB_1403a6bf1:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2)
+BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort clusterid)
 
 {
   byte bVar1;
@@ -1709,23 +1716,23 @@ BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *param_1,ush
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x2cb,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (((param_1->item).def)->type == '\0') {
+  if (((currentZone->item).def)->type == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x2cc,ASSERT_TYPE_ASSERT,"(currentZone->item.def->type)","%s");
   }
-  pSVar2 = BG_SpawnGroup_Loot_GetCluster(param_2);
+  pSVar2 = BG_SpawnGroup_Loot_GetCluster(clusterid);
   if (pSVar2 == (SpawnGroupCluster *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x2cf,ASSERT_TYPE_ASSERT,"(cluster)","%s");
   }
-  if (((param_1->set->flags & 1) == 0) && (uVar5 = 0, pSVar2->pointCount != 0)) {
+  if (((currentZone->set->flags & 1) == 0) && (uVar5 = 0, pSVar2->pointCount != 0)) {
     do {
       if (((cm.mapEnts)->spawnGroupLoot).pointCount <= pSVar2->points[uVar5]) {
                     /* WARNING: Subroutine does not return */
@@ -1736,8 +1743,8 @@ BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *param_1,ush
                            "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                           );
       }
-      bVar1 = param_1->loot->pointToDefBuffer->points[pSVar2->points[uVar5]];
-      if (param_1->table->itemDefCount <= bVar1) {
+      bVar1 = currentZone->loot->pointToDefBuffer->points[pSVar2->points[uVar5]];
+      if (currentZone->table->itemDefCount <= bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x16c,ASSERT_TYPE_ASSERT,
@@ -1750,9 +1757,9 @@ BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *param_1,ush
         uVar3 = '\0';
       }
       else {
-        uVar3 = param_1->table->itemDefs[bVar1].type;
+        uVar3 = currentZone->table->itemDefs[bVar1].type;
       }
-      if (uVar3 == ((param_1->item).def)->type) {
+      if (uVar3 == ((currentZone->item).def)->type) {
         return false;
       }
       uVar4 = (int)uVar5 + 1;
@@ -1782,35 +1789,35 @@ BG_SpawnGroup_Loot_GetClusterIsValid(BG_SpawnGroup_Loot_CurrentZone *param_1,ush
 
 ushort __cdecl
 BG_SpawnGroup_Loot_GetClusterOpenPoints
-          (ushort param_1,BG_SpawnGroup_Loot_CurrentZone *param_2,
-          BG_SpawnGroup_Loot_PointMap *param_3)
+          (ushort clusterid,BG_SpawnGroup_Loot_CurrentZone *currentZone,
+          BG_SpawnGroup_Loot_PointMap *pointToDefBuffer)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  SpawnGroupCluster *pSVar3;
-  uint uVar4;
-  ulonglong uVar6;
+  ushort pointid;
+  bool bVar1;
+  SpawnGroupCluster *pSVar2;
+  uint uVar3;
   ulonglong uVar5;
+  ulonglong uVar4;
   
-  pSVar3 = BG_SpawnGroup_Loot_GetCluster(param_1);
-  if (pSVar3 == (SpawnGroupCluster *)0x0) {
+  pSVar2 = BG_SpawnGroup_Loot_GetCluster(clusterid);
+  if (pSVar2 == (SpawnGroupCluster *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x2f1,ASSERT_TYPE_ASSERT,"(cluster)","%s");
   }
-  uVar5 = 0;
-  if (param_2 != (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
-    param_2->clusterPointCount = 0;
+  uVar4 = 0;
+  if (currentZone != (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+    currentZone->clusterPointCount = 0;
   }
-  uVar6 = uVar5;
-  if (pSVar3->pointCount != 0) {
+  uVar5 = uVar4;
+  if (pSVar2->pointCount != 0) {
     do {
-      uVar1 = pSVar3->points[uVar5];
-      bVar2 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem(param_3,uVar1);
-      if (!bVar2) {
-        if (param_2 != (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
-          if (0x31 < param_2->clusterPointCount) {
+      pointid = pSVar2->points[uVar4];
+      bVar1 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem(pointToDefBuffer,pointid);
+      if (!bVar1) {
+        if (currentZone != (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+          if (0x31 < currentZone->clusterPointCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                ,0x301,ASSERT_TYPE_ASSERT,
@@ -1818,16 +1825,16 @@ BG_SpawnGroup_Loot_GetClusterOpenPoints
                                "currentZone->clusterPointCount doesn\'t index SPAWNGROUP_LOOT_MAX_CLUSTER_POINTS\n\t%i not in [0, %i)"
                               );
           }
-          param_2->clusterPoints[param_2->clusterPointCount] = uVar1;
-          param_2->clusterPointCount = param_2->clusterPointCount + 1;
+          currentZone->clusterPoints[currentZone->clusterPointCount] = pointid;
+          currentZone->clusterPointCount = currentZone->clusterPointCount + 1;
         }
-        uVar6 = (ulonglong)(ushort)((short)uVar6 + 1);
+        uVar5 = (ulonglong)(ushort)((short)uVar5 + 1);
       }
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < pSVar3->pointCount);
-    if ((ushort)uVar6 != 0) {
-      return (ushort)uVar6;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < pSVar2->pointCount);
+    if ((ushort)uVar5 != 0) {
+      return (ushort)uVar5;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1859,51 +1866,52 @@ BG_SpawnGroup_Loot_GetClusterOpenPoints
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-ushort __cdecl BG_SpawnGroup_Loot_PickItemCluster(BG_SpawnGroup_Loot_CurrentZone *param_1)
+ushort __cdecl BG_SpawnGroup_Loot_PickItemCluster(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
   SpawnGroupCluster *pSVar1;
-  BG_SpawnGroup_Loot_PointMap *pBVar2;
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  ushort uVar7;
-  ulonglong uVar6;
+  BG_SpawnGroup_Loot_PointMap *pointToDefBuffer;
+  bool bVar2;
+  ushort uVar3;
+  uint uVar4;
+  ushort uVar6;
+  ulonglong uVar5;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x311,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x312,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if (param_1->clusterCount == 0) {
+  if (currentZone->clusterCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x313,ASSERT_TYPE_ASSERT,"(currentZone->clusterCount > 0)","%s");
   }
-  if (15000 < param_1->clusterCount) {
+  if (15000 < currentZone->clusterCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x314,ASSERT_TYPE_ASSERT,"(currentZone->clusterCount <= 15000)","%s");
   }
-  param_1->clustersViableCount = 0;
-  param_1->clustersPreferredCount = 0;
-  uVar7 = 0;
-  if (param_1->clusterCount != 0) {
+  currentZone->clustersViableCount = 0;
+  currentZone->clustersPreferredCount = 0;
+  uVar6 = 0;
+  if (currentZone->clusterCount != 0) {
     do {
-      uVar4 = param_1->clusters[uVar7];
-      bVar3 = BG_SpawnGroup_Loot_GetClusterIsValid(param_1,uVar4);
-      if (bVar3) {
-        pBVar2 = param_1->loot->pointToDefBuffer;
-        if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= uVar4) {
+      uVar3 = currentZone->clusters[uVar6];
+      bVar2 = BG_SpawnGroup_Loot_GetClusterIsValid(currentZone,uVar3);
+      if (bVar2) {
+        pointToDefBuffer = currentZone->loot->pointToDefBuffer;
+        if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x14a,ASSERT_TYPE_ASSERT,
@@ -1912,14 +1920,14 @@ ushort __cdecl BG_SpawnGroup_Loot_PickItemCluster(BG_SpawnGroup_Loot_CurrentZone
                              "clusterid doesn\'t index cm.mapEnts->spawnGroupLoot.clusterCount\n\t%i not in [0, %i)"
                             );
         }
-        pSVar1 = ((cm.mapEnts)->spawnGroupLoot).clusters + uVar4;
+        pSVar1 = ((cm.mapEnts)->spawnGroupLoot).clusters + uVar3;
         if (pSVar1 == (SpawnGroupCluster *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x2f1,ASSERT_TYPE_ASSERT,"(cluster)","%s");
         }
-        uVar6 = 0;
-        uVar4 = 0;
+        uVar5 = 0;
+        uVar3 = 0;
         if (pSVar1->pointCount == 0) {
 LAB_1403a6fe3:
                     /* WARNING: Subroutine does not return */
@@ -1927,16 +1935,17 @@ LAB_1403a6fe3:
                              ,0x309,ASSERT_TYPE_ASSERT,"(clusterOpenPointCount > 0)","%s");
         }
         do {
-          bVar3 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem(pBVar2,pSVar1->points[uVar6]);
-          if (!bVar3) {
-            uVar4 = uVar4 + 1;
+          bVar2 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
+                            (pointToDefBuffer,pSVar1->points[uVar5]);
+          if (!bVar2) {
+            uVar3 = uVar3 + 1;
           }
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < pSVar1->pointCount);
-        if (uVar4 == 0) goto LAB_1403a6fe3;
-        if (param_1->dependCount < uVar4) {
-          if (14999 < param_1->clustersPreferredCount) {
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+        } while (uVar4 < pSVar1->pointCount);
+        if (uVar3 == 0) goto LAB_1403a6fe3;
+        if (currentZone->dependCount < uVar3) {
+          if (14999 < currentZone->clustersPreferredCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                ,0x325,ASSERT_TYPE_ASSERT,
@@ -1945,11 +1954,11 @@ LAB_1403a6fe3:
                                "currentZone->clustersPreferredCount doesn\'t index SPAWNGROUP_LOOT_MAX_ZONE_CLUSTERS\n\t%i not in [0, %i)"
                               );
           }
-          param_1->clustersPreferred[param_1->clustersPreferredCount] = uVar7;
-          param_1->clustersPreferredCount = param_1->clustersPreferredCount + 1;
+          currentZone->clustersPreferred[currentZone->clustersPreferredCount] = uVar6;
+          currentZone->clustersPreferredCount = currentZone->clustersPreferredCount + 1;
         }
-        else if (param_1->dependCountRequired < uVar4) {
-          if (14999 < param_1->clustersViableCount) {
+        else if (currentZone->dependCountRequired < uVar3) {
+          if (14999 < currentZone->clustersViableCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                ,0x32b,ASSERT_TYPE_ASSERT,
@@ -1958,15 +1967,15 @@ LAB_1403a6fe3:
                                "currentZone->clustersViableCount doesn\'t index SPAWNGROUP_LOOT_MAX_ZONE_CLUSTERS\n\t%i not in [0, %i)"
                               );
           }
-          param_1->clustersViable[param_1->clustersViableCount] = uVar7;
-          param_1->clustersViableCount = param_1->clustersViableCount + 1;
+          currentZone->clustersViable[currentZone->clustersViableCount] = uVar6;
+          currentZone->clustersViableCount = currentZone->clustersViableCount + 1;
         }
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->clusterCount);
-    if (param_1->clustersPreferredCount != 0) {
-      uVar5 = BG_irand(0,(uint)param_1->clustersPreferredCount,param_1->seed);
-      if (param_1->clustersPreferredCount <= uVar5) {
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < currentZone->clusterCount);
+    if (currentZone->clustersPreferredCount != 0) {
+      uVar4 = BG_irand(0,(uint)currentZone->clustersPreferredCount,currentZone->seed);
+      if (currentZone->clustersPreferredCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x33e,ASSERT_TYPE_ASSERT,
@@ -1975,8 +1984,8 @@ LAB_1403a6fe3:
                            "picked doesn\'t index currentZone->clustersPreferredCount\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1->clustersPreferred[(int)uVar5] < param_1->clusterCount) {
-        return param_1->clustersPreferred[(int)uVar5];
+      if (currentZone->clustersPreferred[(int)uVar4] < currentZone->clusterCount) {
+        return currentZone->clustersPreferred[(int)uVar4];
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
@@ -1987,13 +1996,13 @@ LAB_1403a6fe3:
                         );
     }
   }
-  if (param_1->clustersViableCount == 0) {
+  if (currentZone->clustersViableCount == 0) {
     return 15000;
   }
-  uVar5 = BG_irand(0,(uint)param_1->clustersViableCount,param_1->seed);
-  if (uVar5 < param_1->clustersViableCount) {
-    if (param_1->clustersViable[(int)uVar5] < param_1->clusterCount) {
-      return param_1->clustersViable[(int)uVar5];
+  uVar4 = BG_irand(0,(uint)currentZone->clustersViableCount,currentZone->seed);
+  if (uVar4 < currentZone->clustersViableCount) {
+    if (currentZone->clustersViable[(int)uVar4] < currentZone->clusterCount) {
+      return currentZone->clustersViable[(int)uVar4];
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
@@ -2029,40 +2038,41 @@ LAB_1403a6fe3:
 
 void __cdecl
 BG_SpawnGroup_Loot_PickClusterPoint
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2,
-          BG_SpawnGroup_Loot_CurrentZoneItem *param_3)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort clusterid,
+          BG_SpawnGroup_Loot_CurrentZoneItem *item)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  uint uVar3;
+  ushort pointid;
+  bool bVar1;
+  uint uVar2;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x359,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_1->seed == (uint *)0x0) {
+  if (currentZone->seed == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x35a,ASSERT_TYPE_ASSERT,"(currentZone->seed)","%s");
   }
-  if (param_1->clusterPointCount == 0) {
+  if (currentZone->clusterPointCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x35b,ASSERT_TYPE_ASSERT,"(currentZone->clusterPointCount > 0)","%s");
   }
-  uVar3 = BG_irand(0,(uint)param_1->clusterPointCount,param_1->seed);
-  if (param_1->clusterPointCount <= (ushort)uVar3) {
+  uVar2 = BG_irand(0,(uint)currentZone->clusterPointCount,currentZone->seed);
+  if (currentZone->clusterPointCount <= (ushort)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x35e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( picked ) < (unsigned)( currentZone->clusterPointCount )",
                        "picked doesn\'t index currentZone->clusterPointCount\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->clusterPoints[uVar3 & 0xffff];
-  bVar2 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem(param_1->loot->pointToDefBuffer,uVar1);
-  if (bVar2) {
+  pointid = currentZone->clusterPoints[uVar2 & 0xffff];
+  bVar1 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
+                    (currentZone->loot->pointToDefBuffer,pointid);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x361,ASSERT_TYPE_ASSERT,
@@ -2070,11 +2080,11 @@ BG_SpawnGroup_Loot_PickClusterPoint
                        ,"%s");
   }
   BG_SpawnGroup_Loot_UshortArrayRemove
-            (param_1->clusterPoints,&param_1->clusterPointCount,(ushort)uVar3);
-  param_3->point = uVar1;
-  param_3->pointFound = true;
-  param_3->cluster = param_2;
-  param_3->clusterFound = true;
+            (currentZone->clusterPoints,&currentZone->clusterPointCount,(ushort)uVar2);
+  item->point = pointid;
+  item->pointFound = true;
+  item->cluster = clusterid;
+  item->clusterFound = true;
   return;
 }
 
@@ -2098,18 +2108,19 @@ BG_SpawnGroup_Loot_PickClusterPoint
 
 void __cdecl
 BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,SpawnGroupPoint *param_2,float param_3)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,SpawnGroupPoint *point,
+          float disable_distance2)
 
 {
-  ushort uVar1;
+  ushort index;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  SpawnGroupPoint *pSVar5;
+  SpawnGroupPoint *pSVar4;
   
-  if ((param_2 != (SpawnGroupPoint *)0x0) && (uVar1 = param_1->pointCount, uVar1 != 0)) {
-    while (uVar1 = uVar1 - 1, uVar1 != 0) {
-      if (param_1->pointCount <= uVar1) {
+  if ((point != (SpawnGroupPoint *)0x0) && (index = currentZone->pointCount, index != 0)) {
+    while (index = index - 1, index != 0) {
+      if (currentZone->pointCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x387,ASSERT_TYPE_ASSERT,
@@ -2118,12 +2129,12 @@ BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2
                            "distanceCheckIndex doesn\'t index currentZone.pointCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar5 = BG_SpawnGroup_Loot_GetPoint(param_1->points[uVar1]);
-      fVar2 = (pSVar5->origin).v[0] - (param_2->origin).v[0];
-      fVar3 = (pSVar5->origin).v[1] - (param_2->origin).v[1];
-      fVar4 = (pSVar5->origin).v[2] - (param_2->origin).v[2];
-      if (fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < param_3) {
-        BG_SpawnGroup_Loot_UshortArrayRemove(param_1->points,&param_1->pointCount,uVar1);
+      pSVar4 = BG_SpawnGroup_Loot_GetPoint(currentZone->points[index]);
+      fVar1 = (pSVar4->origin).v[0] - (point->origin).v[0];
+      fVar2 = (pSVar4->origin).v[1] - (point->origin).v[1];
+      fVar3 = (pSVar4->origin).v[2] - (point->origin).v[2];
+      if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < disable_distance2) {
+        BG_SpawnGroup_Loot_UshortArrayRemove(currentZone->points,&currentZone->pointCount,index);
       }
     }
   }
@@ -2148,95 +2159,96 @@ BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_SpawnGroup_Loot_PickSpawnPoints(BG_SpawnGroup_Loot_CurrentZone *param_1)
+bool __cdecl BG_SpawnGroup_Loot_PickSpawnPoints(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
-  ushort *puVar1;
-  ushort uVar2;
+  ushort *valueArrayCount;
+  ushort clusterid;
+  ushort uVar1;
+  uint uVar2;
   ushort uVar3;
-  uint uVar4;
+  ulonglong uVar4;
   ushort uVar5;
-  ulonglong uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  bool bVar9;
+  ushort uVar6;
+  bool bVar7;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x395,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x396,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  puVar1 = &param_1->pointCount;
-  if ((*puVar1 == 0) && (param_1->clusterCount == 0)) {
+  valueArrayCount = &currentZone->pointCount;
+  if ((*valueArrayCount == 0) && (currentZone->clusterCount == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x397,ASSERT_TYPE_ASSERT,
                        "(currentZone->pointCount > 0 || currentZone->clusterCount > 0)","%s");
   }
-  uVar8 = 0;
-  (param_1->item).point = 0;
-  (param_1->item).pointFound = false;
-  (param_1->item).cluster = 0xffff;
-  (param_1->item).clusterFound = false;
   uVar6 = 0;
-  if (param_1->dependCount != 0) {
+  (currentZone->item).point = 0;
+  (currentZone->item).pointFound = false;
+  (currentZone->item).cluster = 0xffff;
+  (currentZone->item).clusterFound = false;
+  uVar4 = 0;
+  if (currentZone->dependCount != 0) {
     do {
-      uVar5 = (short)uVar6 + 1;
-      param_1->depends[uVar6].point = 0;
-      param_1->depends[uVar6].pointFound = false;
-      param_1->depends[uVar6].cluster = 0xffff;
-      param_1->depends[uVar6].clusterFound = false;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < param_1->dependCount);
+      uVar3 = (short)uVar4 + 1;
+      currentZone->depends[uVar4].point = 0;
+      currentZone->depends[uVar4].pointFound = false;
+      currentZone->depends[uVar4].cluster = 0xffff;
+      currentZone->depends[uVar4].clusterFound = false;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < currentZone->dependCount);
   }
-  if ((param_1->clusterCount == 0) ||
-     (uVar5 = BG_SpawnGroup_Loot_PickItemCluster(param_1), uVar5 == 15000)) {
-    if (*puVar1 == 0) {
-      if ((param_1->item).pointFound != false) {
+  if ((currentZone->clusterCount == 0) ||
+     (uVar3 = BG_SpawnGroup_Loot_PickItemCluster(currentZone), uVar3 == 15000)) {
+    if (*valueArrayCount == 0) {
+      if ((currentZone->item).pointFound != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x40b,ASSERT_TYPE_ASSERT,"(!currentZone->item.pointFound)","%s");
       }
-      BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef(param_1,(param_1->item).def);
-      bVar9 = false;
+      BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef(currentZone,(currentZone->item).def);
+      bVar7 = false;
     }
     else {
-      uVar4 = BG_irand(0,(uint)*puVar1,param_1->seed);
-      if (*puVar1 <= (ushort)uVar4) {
+      uVar2 = BG_irand(0,(uint)*valueArrayCount,currentZone->seed);
+      if (*valueArrayCount <= (ushort)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x3ec,ASSERT_TYPE_ASSERT,
                            "(unsigned)( picked ) < (unsigned)( currentZone->pointCount )",
                            "picked doesn\'t index currentZone->pointCount\n\t%i not in [0, %i)");
       }
-      uVar8 = param_1->points[uVar4 & 0xffff];
-      bVar9 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
-                        (param_1->loot->pointToDefBuffer,uVar8);
-      if (bVar9) {
+      uVar6 = currentZone->points[uVar2 & 0xffff];
+      bVar7 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
+                        (currentZone->loot->pointToDefBuffer,uVar6);
+      if (bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x3ef,ASSERT_TYPE_ASSERT,
                            "(!BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem( currentZone->loot->pointToDefBuffer, pointid ))"
                            ,"%s");
       }
-      BG_SpawnGroup_Loot_UshortArrayRemove(param_1->points,puVar1,(ushort)uVar4);
-      bVar9 = true;
-      (param_1->item).point = uVar8;
-      (param_1->item).pointFound = true;
-      param_1->dependCount = 0;
+      BG_SpawnGroup_Loot_UshortArrayRemove(currentZone->points,valueArrayCount,(ushort)uVar2);
+      bVar7 = true;
+      (currentZone->item).point = uVar6;
+      (currentZone->item).pointFound = true;
+      currentZone->dependCount = 0;
     }
-    return bVar9;
+    return bVar7;
   }
-  if (param_1->clusterCount <= uVar5) {
+  if (currentZone->clusterCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x3a4,ASSERT_TYPE_ASSERT,
@@ -2244,41 +2256,42 @@ bool __cdecl BG_SpawnGroup_Loot_PickSpawnPoints(BG_SpawnGroup_Loot_CurrentZone *
                        "clusterIndexPicked doesn\'t index currentZone->clusterCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = param_1->clusters[uVar5];
-  BG_SpawnGroup_Loot_GetClusterOpenPoints(uVar2,param_1,param_1->loot->pointToDefBuffer);
-  BG_SpawnGroup_Loot_PickClusterPoint(param_1,uVar2,&param_1->item);
-  uVar3 = param_1->dependCount;
-  uVar6 = 0;
-  if (uVar3 != 0) {
+  clusterid = currentZone->clusters[uVar3];
+  BG_SpawnGroup_Loot_GetClusterOpenPoints(clusterid,currentZone,currentZone->loot->pointToDefBuffer)
+  ;
+  BG_SpawnGroup_Loot_PickClusterPoint(currentZone,clusterid,&currentZone->item);
+  uVar1 = currentZone->dependCount;
+  uVar4 = 0;
+  if (uVar1 != 0) {
     do {
-      if (param_1->clusterPointCount == 0) break;
-      if (param_1->depends[uVar6].required != false) {
-        BG_SpawnGroup_Loot_PickClusterPoint(param_1,uVar2,param_1->depends + uVar6);
+      if (currentZone->clusterPointCount == 0) break;
+      if (currentZone->depends[uVar4].required != false) {
+        BG_SpawnGroup_Loot_PickClusterPoint(currentZone,clusterid,currentZone->depends + uVar4);
       }
-      uVar3 = param_1->dependCount;
-      uVar7 = (short)uVar6 + 1;
-      uVar6 = (ulonglong)uVar7;
-    } while (uVar7 < uVar3);
-    if (uVar3 != 0) {
+      uVar1 = currentZone->dependCount;
+      uVar5 = (short)uVar4 + 1;
+      uVar4 = (ulonglong)uVar5;
+    } while (uVar5 < uVar1);
+    if (uVar1 != 0) {
       do {
-        bVar9 = true;
-        if (param_1->clusterPointCount == 0) goto LAB_1403a838e;
-        if (param_1->depends[uVar8].pointFound == false) {
-          BG_SpawnGroup_Loot_PickClusterPoint(param_1,uVar2,param_1->depends + uVar8);
+        bVar7 = true;
+        if (currentZone->clusterPointCount == 0) goto LAB_1403a838e;
+        if (currentZone->depends[uVar6].pointFound == false) {
+          BG_SpawnGroup_Loot_PickClusterPoint(currentZone,clusterid,currentZone->depends + uVar6);
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < param_1->dependCount);
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < currentZone->dependCount);
     }
   }
-  bVar9 = param_1->clusterPointCount == 0;
+  bVar7 = currentZone->clusterPointCount == 0;
 LAB_1403a838e:
-  if (bVar9) {
-    BG_SpawnGroup_Loot_UshortArrayRemove(param_1->clusters,&param_1->clusterCount,uVar5);
+  if (bVar7) {
+    BG_SpawnGroup_Loot_UshortArrayRemove(currentZone->clusters,&currentZone->clusterCount,uVar3);
     return true;
   }
-  if (param_1->clusterSoloCount != 0) {
-    BG_SpawnGroup_Loot_UshortArrayRemove(param_1->clusters,&param_1->clusterCount,uVar5);
-    param_1->clusterSoloCount = param_1->clusterSoloCount - 1;
+  if (currentZone->clusterSoloCount != 0) {
+    BG_SpawnGroup_Loot_UshortArrayRemove(currentZone->clusters,&currentZone->clusterCount,uVar3);
+    currentZone->clusterSoloCount = currentZone->clusterSoloCount - 1;
   }
   return true;
 }
@@ -2301,7 +2314,7 @@ LAB_1403a838e:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_PickItemDepends(BG_SpawnGroup_Loot_CurrentZone *param_1)
+void __cdecl BG_SpawnGroup_Loot_PickItemDepends(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
   BG_SpawnGroup_Loot_SetItem *pBVar1;
@@ -2310,35 +2323,36 @@ void __cdecl BG_SpawnGroup_Loot_PickItemDepends(BG_SpawnGroup_Loot_CurrentZone *
   ushort uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x418,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x419,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if ((param_1->item).def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if ((currentZone->item).def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x41a,ASSERT_TYPE_ASSERT,"(currentZone->item.def)","%s");
   }
-  pBVar3 = (param_1->item).def;
+  pBVar3 = (currentZone->item).def;
   uVar5 = 0;
-  param_1->dependCount = 0;
-  param_1->dependCountRequired = 0;
+  currentZone->dependCount = 0;
+  currentZone->dependCountRequired = 0;
   if (pBVar3->dependCount != 0) {
     do {
       pBVar1 = pBVar3->depends + uVar5;
       if ((99 < pBVar3->depends[uVar5].chance) ||
-         (iVar2 = BG_irand(0,100,param_1->seed), iVar2 < (int)(uint)pBVar1->chance)) {
-        if (9 < param_1->dependCount) {
+         (iVar2 = BG_irand(0,100,currentZone->seed), iVar2 < (int)(uint)pBVar1->chance)) {
+        if (9 < currentZone->dependCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x424,ASSERT_TYPE_ASSERT,"(currentZone->dependCount < 10)","%s");
@@ -2348,14 +2362,14 @@ void __cdecl BG_SpawnGroup_Loot_PickItemDepends(BG_SpawnGroup_Loot_CurrentZone *
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x425,ASSERT_TYPE_ASSERT,"(depend->def)","%s");
         }
-        param_1->depends[param_1->dependCount].required = 99 < pBVar1->chance;
-        param_1->depends[param_1->dependCount].def = pBVar1->def;
-        param_1->dependCount = param_1->dependCount + 1;
-        if (param_1->depends[param_1->dependCount].required != false) {
-          param_1->dependCountRequired = param_1->dependCountRequired + 1;
+        currentZone->depends[currentZone->dependCount].required = 99 < pBVar1->chance;
+        currentZone->depends[currentZone->dependCount].def = pBVar1->def;
+        currentZone->dependCount = currentZone->dependCount + 1;
+        if (currentZone->depends[currentZone->dependCount].required != false) {
+          currentZone->dependCountRequired = currentZone->dependCountRequired + 1;
         }
       }
-      pBVar3 = (param_1->item).def;
+      pBVar3 = (currentZone->item).def;
       uVar4 = (short)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < pBVar3->dependCount);
@@ -2383,57 +2397,58 @@ void __cdecl BG_SpawnGroup_Loot_PickItemDepends(BG_SpawnGroup_Loot_CurrentZone *
 
 void __cdecl
 BG_SpawnGroup_Loot_SpawnAnItem
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_SetReq *param_2)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_SetReq *req)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x440,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x441,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if ((param_1->pointCount == 0) && (param_1->clusterCount == 0)) {
+  if ((currentZone->pointCount == 0) && (currentZone->clusterCount == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x442,ASSERT_TYPE_ASSERT,
                        "(currentZone->pointCount > 0 || currentZone->clusterCount > 0)","%s");
   }
-  if (param_1->itemCount == 0) {
+  if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x443,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
   }
-  if (param_1->chanceTotal == 0) {
+  if (currentZone->chanceTotal == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x444,ASSERT_TYPE_ASSERT,"(currentZone->chanceTotal > 0)","%s");
   }
-  BG_SpawnGroup_Loot_PickItem(param_1,param_2);
-  BG_SpawnGroup_Loot_PickItemDepends(param_1);
-  BG_SpawnGroup_Loot_PickSpawnPoints(param_1);
-  if ((param_1->item).pointFound != false) {
-    BG_SpawnGroup_Loot_SpawnItem(param_1,&param_1->item);
+  BG_SpawnGroup_Loot_PickItem(currentZone,req);
+  BG_SpawnGroup_Loot_PickItemDepends(currentZone);
+  BG_SpawnGroup_Loot_PickSpawnPoints(currentZone);
+  if ((currentZone->item).pointFound != false) {
+    BG_SpawnGroup_Loot_SpawnItem(currentZone,&currentZone->item);
   }
   uVar2 = 0;
-  if (param_1->dependCount != 0) {
+  if (currentZone->dependCount != 0) {
     do {
-      if (param_1->depends[uVar2].pointFound != false) {
-        BG_SpawnGroup_Loot_SpawnItem(param_1,param_1->depends + uVar2);
+      if (currentZone->depends[uVar2].pointFound != false) {
+        BG_SpawnGroup_Loot_SpawnItem(currentZone,currentZone->depends + uVar2);
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->dependCount);
+    } while (uVar1 < currentZone->dependCount);
   }
   return;
 }
@@ -2456,35 +2471,36 @@ BG_SpawnGroup_Loot_SpawnAnItem
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_ValidateZone(BG_SpawnGroup_Loot_CurrentZone *param_1)
+void __cdecl BG_SpawnGroup_Loot_ValidateZone(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
   ushort uVar1;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x473,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0) {
+  if (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x474,ASSERT_TYPE_ASSERT,"(currentZone->set)","%s");
   }
-  if (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x475,ASSERT_TYPE_ASSERT,"(currentZone->table)","%s");
   }
   uVar1 = 0;
-  if (param_1->typeCount != 0) {
+  if (currentZone->typeCount != 0) {
     do {
-      if ((param_1->typeChances[uVar1] != 0) && (param_1->chanceTotalPerType[uVar1] == 0)) {
-        param_1->typeChanceTotal = param_1->typeChanceTotal - param_1->typeChances[uVar1];
-        param_1->typeChances[uVar1] = 0;
+      if ((currentZone->typeChances[uVar1] != 0) && (currentZone->chanceTotalPerType[uVar1] == 0)) {
+        currentZone->typeChanceTotal =
+             currentZone->typeChanceTotal - currentZone->typeChances[uVar1];
+        currentZone->typeChances[uVar1] = 0;
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_1->typeCount);
+    } while (uVar1 < currentZone->typeCount);
   }
   return;
 }
@@ -2507,89 +2523,90 @@ void __cdecl BG_SpawnGroup_Loot_ValidateZone(BG_SpawnGroup_Loot_CurrentZone *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_SpawnZoneItems(BG_SpawnGroup_Loot_CurrentZone *param_1)
+void __cdecl BG_SpawnGroup_Loot_SpawnZoneItems(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
-  BG_SpawnGroup_Loot_SetReq *pBVar1;
-  int iVar2;
-  BG_SpawnGroup_Loot_Set *pBVar3;
+  BG_SpawnGroup_Loot_SetReq *req;
+  int iVar1;
+  BG_SpawnGroup_Loot_Set *pBVar2;
+  ushort uVar3;
   ushort uVar4;
-  ushort uVar5;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x485,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if ((((param_1->loot == (BG_SpawnGroup_Loot *)0x0) ||
-       (param_1->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
-      (param_1->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (param_1->seed == (uint *)0x0)) {
+  if ((((currentZone->loot == (BG_SpawnGroup_Loot *)0x0) ||
+       (currentZone->set == (BG_SpawnGroup_Loot_Set *)0x0)) ||
+      (currentZone->table == (BG_SpawnGroup_Loot_Table *)0x0)) || (currentZone->seed == (uint *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x486,ASSERT_TYPE_ASSERT,
                        "(currentZone->loot && currentZone->set && currentZone->table && currentZone->seed)"
                        ,"%s");
   }
-  if ((param_1->pointCount == 0) && (param_1->clusterCount == 0)) {
+  if ((currentZone->pointCount == 0) && (currentZone->clusterCount == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x487,ASSERT_TYPE_ASSERT,
                        "(currentZone->pointCount > 0 || currentZone->clusterCount > 0)","%s");
   }
-  if (param_1->chanceTotal == 0) {
+  if (currentZone->chanceTotal == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x488,ASSERT_TYPE_ASSERT,"(currentZone->chanceTotal > 0)","%s");
   }
-  if (param_1->itemCount == 0) {
+  if (currentZone->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x489,ASSERT_TYPE_ASSERT,"(currentZone->itemCount > 0)","%s");
   }
-  BG_SpawnGroup_Loot_ValidateZone(param_1);
-  pBVar3 = param_1->set;
-  uVar4 = 0;
-  if (pBVar3->reqCount != 0) {
+  BG_SpawnGroup_Loot_ValidateZone(currentZone);
+  pBVar2 = currentZone->set;
+  uVar3 = 0;
+  if (pBVar2->reqCount != 0) {
     do {
-      if (param_1->itemCount == 0) break;
-      if (param_1->typeChanceTotal == 0) {
+      if (currentZone->itemCount == 0) break;
+      if (currentZone->typeChanceTotal == 0) {
         Com_PrintWarning(0x1d,
                          "[SPAWNGROUP_LOOT] Zone[%3d] Depleted all loot types: %d clusters/%d points remaining after spawning %d items.\n"
                         );
         break;
       }
-      if ((param_1->clusterCount == 0) && (param_1->pointCount == 0)) break;
-      pBVar1 = pBVar3->reqs + uVar4;
-      if (((pBVar1->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) || (pBVar1->def->disabled == false))
-         && (((0x62 < (ushort)(pBVar1->chance - 1) ||
-              (iVar2 = BG_irand(0,100,param_1->seed), iVar2 < (int)(uint)pBVar1->chance)) &&
-             (uVar5 = 0, pBVar1->min != 0)))) {
+      if ((currentZone->clusterCount == 0) && (currentZone->pointCount == 0)) break;
+      req = pBVar2->reqs + uVar3;
+      if (((req->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) || (req->def->disabled == false)) &&
+         (((0x62 < (ushort)(req->chance - 1) ||
+           (iVar1 = BG_irand(0,100,currentZone->seed), iVar1 < (int)(uint)req->chance)) &&
+          (uVar4 = 0, req->min != 0)))) {
         do {
-          if (param_1->itemCount == 0) break;
-          if (param_1->typeChanceTotal == 0) {
+          if (currentZone->itemCount == 0) break;
+          if (currentZone->typeChanceTotal == 0) {
             Com_PrintWarning(0x1d,
                              "[SPAWNGROUP_LOOT] Zone[%3d] Depleted all loot types: %d clusters/%d points remaining after spawning %d items.\n"
                             );
             break;
           }
-          if ((param_1->clusterCount == 0) && (param_1->pointCount == 0)) break;
-          BG_SpawnGroup_Loot_SpawnAnItem(param_1,pBVar1);
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < pBVar1->min);
+          if ((currentZone->clusterCount == 0) && (currentZone->pointCount == 0)) break;
+          BG_SpawnGroup_Loot_SpawnAnItem(currentZone,req);
+          uVar4 = uVar4 + 1;
+        } while (uVar4 < req->min);
       }
-      pBVar3 = param_1->set;
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < pBVar3->reqCount);
+      pBVar2 = currentZone->set;
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < pBVar2->reqCount);
   }
   while( true ) {
-    if (param_1->itemCount == 0) {
+    if (currentZone->itemCount == 0) {
       return;
     }
-    if (param_1->typeChanceTotal == 0) break;
-    if ((param_1->clusterCount == 0) && (param_1->pointCount == 0)) {
+    if (currentZone->typeChanceTotal == 0) break;
+    if ((currentZone->clusterCount == 0) && (currentZone->pointCount == 0)) {
       return;
     }
-    BG_SpawnGroup_Loot_SpawnAnItem(param_1,(BG_SpawnGroup_Loot_SetReq *)0x0);
+    BG_SpawnGroup_Loot_SpawnAnItem(currentZone,(BG_SpawnGroup_Loot_SetReq *)0x0);
   }
   Com_PrintWarning(0x1d,
                    "[SPAWNGROUP_LOOT] Zone[%3d] Depleted all loot types: %d clusters/%d points remaining after spawning %d items.\n"
@@ -2622,15 +2639,15 @@ void __cdecl BG_SpawnGroup_Loot_SpawnZoneItems(BG_SpawnGroup_Loot_CurrentZone *p
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-BG_SpawnGroup_Loot_AddZoneCluster(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2)
+BG_SpawnGroup_Loot_AddZoneCluster(BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort clusterid)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x4d6,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= param_2) {
+  if (((cm.mapEnts)->spawnGroupLoot).clusterCount <= clusterid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x4d7,ASSERT_TYPE_ASSERT,
@@ -2639,10 +2656,10 @@ BG_SpawnGroup_Loot_AddZoneCluster(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort
                        "clusterid doesn\'t index cm.mapEnts->spawnGroupLoot.clusterCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1->clusterCount < 15000) &&
-     (((cm.mapEnts)->spawnGroupLoot).clusters[param_2].pointCount != 0)) {
-    param_1->clusters[param_1->clusterCount] = param_2;
-    param_1->clusterCount = param_1->clusterCount + 1;
+  if ((currentZone->clusterCount < 15000) &&
+     (((cm.mapEnts)->spawnGroupLoot).clusters[clusterid].pointCount != 0)) {
+    currentZone->clusters[currentZone->clusterCount] = clusterid;
+    currentZone->clusterCount = currentZone->clusterCount + 1;
   }
   return;
 }
@@ -2670,15 +2687,16 @@ BG_SpawnGroup_Loot_AddZoneCluster(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_AddZonePoint(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2)
+void __cdecl
+BG_SpawnGroup_Loot_AddZonePoint(BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort pointid)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x4f6,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= param_2) {
+  if (((cm.mapEnts)->spawnGroupLoot).pointCount <= pointid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x4f7,ASSERT_TYPE_ASSERT,
@@ -2687,9 +2705,9 @@ void __cdecl BG_SpawnGroup_Loot_AddZonePoint(BG_SpawnGroup_Loot_CurrentZone *par
                        "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->pointCount < 15000) {
-    param_1->points[param_1->pointCount] = param_2;
-    param_1->pointCount = param_1->pointCount + 1;
+  if (currentZone->pointCount < 15000) {
+    currentZone->points[currentZone->pointCount] = pointid;
+    currentZone->pointCount = currentZone->pointCount + 1;
   }
   return;
 }
@@ -2699,7 +2717,7 @@ void __cdecl BG_SpawnGroup_Loot_AddZonePoint(BG_SpawnGroup_Loot_CurrentZone *par
 
 void __cdecl
 BG_SpawnGroup_Loot_RandomizeUshortArray
-          (ushort *param_1,ushort *param_2,uint param_3,uint param_4,uint *param_5)
+          (ushort *valueArray,ushort *valueArrayCount,uint chance,uint chanceMax,uint *randSeed)
 
 {
   ushort uVar1;
@@ -2708,20 +2726,20 @@ BG_SpawnGroup_Loot_RandomizeUshortArray
   ushort uVar4;
   ushort *puVar5;
   
-  if ((param_3 != 0) && (*param_2 != 0)) {
-    uVar2 = BG_SpawnGroup_Loot_ComputeIntegralPercentage(param_3,param_4,*param_2);
-    if (*param_2 < uVar2) {
+  if ((chance != 0) && (*valueArrayCount != 0)) {
+    uVar2 = BG_SpawnGroup_Loot_ComputeIntegralPercentage(chance,chanceMax,*valueArrayCount);
+    if (*valueArrayCount < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x50f,ASSERT_TYPE_ASSERT,"(totalElementsToPopulate <= valueArrayCount)",
                          "%s");
     }
     uVar4 = 0;
-    puVar5 = param_1;
+    puVar5 = valueArray;
     if (uVar2 != 0) {
       do {
-        uVar3 = BG_irand((uint)uVar4,(uint)*param_2,param_5);
-        if (*param_2 <= uVar3) {
+        uVar3 = BG_irand((uint)uVar4,(uint)*valueArrayCount,randSeed);
+        if (*valueArrayCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x514,ASSERT_TYPE_ASSERT,
@@ -2730,15 +2748,15 @@ BG_SpawnGroup_Loot_RandomizeUshortArray
         }
         uVar1 = *puVar5;
         uVar4 = uVar4 + 1;
-        *puVar5 = param_1[(int)uVar3];
-        param_1[(int)uVar3] = uVar1;
+        *puVar5 = valueArray[(int)uVar3];
+        valueArray[(int)uVar3] = uVar1;
         puVar5 = puVar5 + 1;
       } while (uVar4 < uVar2);
     }
-    *param_2 = uVar2;
+    *valueArrayCount = uVar2;
     return;
   }
-  *param_2 = 0;
+  *valueArrayCount = 0;
   return;
 }
 
@@ -2760,16 +2778,16 @@ BG_SpawnGroup_Loot_RandomizeUshortArray
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_SpawnGroup_Loot_ResetZonePoints(BG_SpawnGroup_Loot_CurrentZone *param_1)
+void __cdecl BG_SpawnGroup_Loot_ResetZonePoints(BG_SpawnGroup_Loot_CurrentZone *currentZone)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x523,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  memset(param_1->points,0,30000);
-  param_1->pointCount = 0;
+  memset(currentZone->points,0,30000);
+  currentZone->pointCount = 0;
   return;
 }
 
@@ -2800,66 +2818,67 @@ void __cdecl BG_SpawnGroup_Loot_ResetZonePoints(BG_SpawnGroup_Loot_CurrentZone *
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-BG_SpawnGroup_Loot_AddZoneStandalonePoints(BG_SpawnGroup_Loot_CurrentZone *param_1,ushort param_2)
+BG_SpawnGroup_Loot_AddZoneStandalonePoints
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,ushort standaloneClusterId)
 
 {
-  ushort uVar1;
-  int iVar2;
-  SpawnGroupZone *pSVar3;
-  SpawnGroupPoint *pSVar4;
-  ushort uVar5;
+  ushort pointid;
+  int iVar1;
+  SpawnGroupZone *pSVar2;
+  SpawnGroupPoint *pSVar3;
+  ushort uVar4;
   
-  if (param_1 == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
+  if (currentZone == (BG_SpawnGroup_Loot_CurrentZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x547,ASSERT_TYPE_ASSERT,"(currentZone)","%s");
   }
-  iVar2 = param_1->zoneid;
-  if (iVar2 == -1) {
-    uVar5 = 0;
+  iVar1 = currentZone->zoneid;
+  if (iVar1 == -1) {
+    uVar4 = 0;
     if (((cm.mapEnts)->spawnGroupLoot).pointCount != 0) {
       do {
-        if (14999 < uVar5) {
+        if (14999 < uVar4) {
           return;
         }
-        pSVar4 = BG_SpawnGroup_Loot_GetPoint(uVar5);
-        if ((pSVar4->zone == 0) && (pSVar4->cluster == param_2)) {
-          BG_SpawnGroup_Loot_AddZonePoint(param_1,uVar5);
+        pSVar3 = BG_SpawnGroup_Loot_GetPoint(uVar4);
+        if ((pSVar3->zone == 0) && (pSVar3->cluster == standaloneClusterId)) {
+          BG_SpawnGroup_Loot_AddZonePoint(currentZone,uVar4);
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < ((cm.mapEnts)->spawnGroupLoot).pointCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < ((cm.mapEnts)->spawnGroupLoot).pointCount);
     }
   }
   else {
-    if ((iVar2 < 0) || ((int)(uint)((cm.mapEnts)->spawnGroupLoot).zoneCount <= iVar2)) {
+    if ((iVar1 < 0) || ((int)(uint)((cm.mapEnts)->spawnGroupLoot).zoneCount <= iVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x556,ASSERT_TYPE_ASSERT,
                          "(currentZone->zoneid >= 0 && currentZone->zoneid < cm.mapEnts->spawnGroupLoot.zoneCount)"
                          ,"%s");
     }
-    iVar2 = param_1->zoneid;
-    uVar5 = 0;
-    pSVar3 = ((cm.mapEnts)->spawnGroupLoot).zones;
-    if (pSVar3[iVar2].pointCount != 0) {
+    iVar1 = currentZone->zoneid;
+    uVar4 = 0;
+    pSVar2 = ((cm.mapEnts)->spawnGroupLoot).zones;
+    if (pSVar2[iVar1].pointCount != 0) {
       do {
-        if (14999 < param_1->pointCount) {
+        if (14999 < currentZone->pointCount) {
           return;
         }
-        uVar1 = pSVar3[iVar2].points[uVar5];
-        pSVar4 = BG_SpawnGroup_Loot_GetPoint(uVar1);
-        if ((pSVar4->cluster != 0xfffb) && (pSVar4->zone - 1 != param_1->zoneid)) {
+        pointid = pSVar2[iVar1].points[uVar4];
+        pSVar3 = BG_SpawnGroup_Loot_GetPoint(pointid);
+        if ((pSVar3->cluster != 0xfffb) && (pSVar3->zone - 1 != currentZone->zoneid)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x55e,ASSERT_TYPE_ASSERT,
                              "(point->cluster == SPAWN_GROUP_CLUSTER_QUEST || ( point->zone - 1 ) == currentZone->zoneid)"
                              ,"%s");
         }
-        if (pSVar4->cluster == param_2) {
-          BG_SpawnGroup_Loot_AddZonePoint(param_1,uVar1);
+        if (pSVar3->cluster == standaloneClusterId) {
+          BG_SpawnGroup_Loot_AddZonePoint(currentZone,pointid);
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < pSVar3[iVar2].pointCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < pSVar2[iVar1].pointCount);
     }
   }
   return;
@@ -2885,7 +2904,7 @@ BG_SpawnGroup_Loot_AddZoneStandalonePoints(BG_SpawnGroup_Loot_CurrentZone *param
 
 void __cdecl
 BG_SpawnGroup_Loot_BeginCurrentZoneForSet
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,BG_SpawnGroup_Loot_Set *param_2)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,BG_SpawnGroup_Loot_Set *set)
 
 {
   BG_SpawnGroup_Loot_SetItem *pBVar1;
@@ -2898,16 +2917,16 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
   ushort uVar8;
   ulonglong uVar9;
   
-  if (param_2 == (BG_SpawnGroup_Loot_Set *)0x0) {
+  if (set == (BG_SpawnGroup_Loot_Set *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x56a,ASSERT_TYPE_ASSERT,"(set)","%s");
   }
-  param_1->set = param_2;
-  pauVar3 = param_1->chanceTotalPerTypeAndRarity;
+  currentZone->set = set;
+  pauVar3 = currentZone->chanceTotalPerTypeAndRarity;
   uVar7 = 0;
-  puVar5 = param_1->chanceTotalPerType;
-  param_1->chanceTotal = 0;
+  puVar5 = currentZone->chanceTotalPerType;
+  currentZone->chanceTotal = 0;
   lVar6 = 0x32;
   do {
     *puVar5 = 0;
@@ -2923,22 +2942,22 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
     pauVar3 = pauVar3 + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  pBVar4 = param_1->set;
+  pBVar4 = currentZone->set;
   uVar2 = 0;
-  uVar8 = (ushort)param_1->table->itemTypeCount;
-  param_1->typeCount = uVar8;
-  param_1->typeChanceTotal = 0;
+  uVar8 = (ushort)currentZone->table->itemTypeCount;
+  currentZone->typeCount = uVar8;
+  currentZone->typeChanceTotal = 0;
   uVar9 = 0;
   if (uVar8 != 0) {
     do {
       uVar8 = (short)uVar9 + 1;
-      uVar2 = param_1->set->typeChances[uVar9];
-      param_1->typeChances[uVar9] = uVar2;
-      uVar2 = param_1->typeChanceTotal + uVar2;
-      param_1->typeChanceTotal = uVar2;
+      uVar2 = currentZone->set->typeChances[uVar9];
+      currentZone->typeChances[uVar9] = uVar2;
+      uVar2 = currentZone->typeChanceTotal + uVar2;
+      currentZone->typeChanceTotal = uVar2;
       uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < param_1->typeCount);
-    pBVar4 = param_1->set;
+    } while (uVar8 < currentZone->typeCount);
+    pBVar4 = currentZone->set;
   }
   if (uVar2 != pBVar4->typeChanceTotal) {
                     /* WARNING: Subroutine does not return */
@@ -2946,8 +2965,8 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
                        0x580,ASSERT_TYPE_ASSERT,
                        "(currentZone.typeChanceTotal == currentZone.set->typeChanceTotal)","%s");
   }
-  pBVar4 = param_1->set;
-  param_1->itemCount = 0;
+  pBVar4 = currentZone->set;
+  currentZone->itemCount = 0;
   if (pBVar4->itemCount != 0) {
     do {
       if (pBVar4 == (BG_SpawnGroup_Loot_Set *)0x0) {
@@ -2955,7 +2974,7 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x4bb,ASSERT_TYPE_ASSERT,"(currentZone->set)","%s");
       }
-      if (param_1->set->itemCount <= uVar7) {
+      if (currentZone->set->itemCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x4bc,ASSERT_TYPE_ASSERT,
@@ -2963,26 +2982,26 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
                            "setItemIndex doesn\'t index currentZone->set->itemCount\n\t%i not in [0, %i)"
                           );
       }
-      pBVar1 = param_1->set->items + uVar7;
-      if (param_1->set->items[uVar7].def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+      pBVar1 = currentZone->set->items + uVar7;
+      if (currentZone->set->items[uVar7].def == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x4bf,ASSERT_TYPE_ASSERT,"(item->def)","%s");
       }
       if ((pBVar1->chance != 0) && (pBVar1->def->disabled == false)) {
-        param_1->items[param_1->itemCount] = uVar7;
-        param_1->itemCount = param_1->itemCount + 1;
-        param_1->chanceTotal = param_1->chanceTotal + (uint)pBVar1->chance;
-        param_1->chanceTotalPerType[pBVar1->def->type] =
-             param_1->chanceTotalPerType[pBVar1->def->type] + (uint)pBVar1->chance;
-        puVar5 = param_1->chanceTotalPerTypeAndRarity[pBVar1->def->type] + pBVar1->def->rarity;
+        currentZone->items[currentZone->itemCount] = uVar7;
+        currentZone->itemCount = currentZone->itemCount + 1;
+        currentZone->chanceTotal = currentZone->chanceTotal + (uint)pBVar1->chance;
+        currentZone->chanceTotalPerType[pBVar1->def->type] =
+             currentZone->chanceTotalPerType[pBVar1->def->type] + (uint)pBVar1->chance;
+        puVar5 = currentZone->chanceTotalPerTypeAndRarity[pBVar1->def->type] + pBVar1->def->rarity;
         *puVar5 = *puVar5 + (uint)pBVar1->chance;
       }
-      pBVar4 = param_1->set;
+      pBVar4 = currentZone->set;
       uVar7 = uVar7 + 1;
     } while (uVar7 < pBVar4->itemCount);
   }
-  if (param_1->chanceTotal == pBVar4->chanceTotal) {
+  if (currentZone->chanceTotal == pBVar4->chanceTotal) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3030,30 +3049,30 @@ BG_SpawnGroup_Loot_BeginCurrentZoneForSet
 
 void __cdecl
 BG_SpawnGroup_Loot_SpawnCachesMatchingSet
-          (uchar param_1,BG_SpawnGroup_Loot *param_2,BG_SpawnGroup_Loot_Table *param_3,uint *param_4
-          ,bool param_5)
+          (uchar cacheSetIndex,BG_SpawnGroup_Loot *loot,BG_SpawnGroup_Loot_Table *table,uint *seed,
+          bool printResultsToConsole)
 
 {
-  BG_SpawnGroup_Loot_Set *pBVar1;
-  BG_SpawnGroup_Loot_SetReq *pBVar2;
-  uchar uVar3;
-  ushort uVar4;
-  SpawnGroupZone *pSVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  uint uVar9;
-  SpawnGroupPoint *pSVar10;
-  ulonglong uVar11;
-  ushort uVar12;
-  uint uVar13;
-  int iVar14;
-  ulonglong uVar15;
-  ushort uVar16;
-  ushort *puVar17;
-  ushort uVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  BG_SpawnGroup_Loot_Set *set;
+  BG_SpawnGroup_Loot_SetReq *req;
+  uchar uVar1;
+  ushort uVar2;
+  SpawnGroupZone *pSVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  uint uVar7;
+  SpawnGroupPoint *pSVar8;
+  ulonglong uVar9;
+  ushort uVar10;
+  uint uVar11;
+  int iVar12;
+  ulonglong uVar13;
+  ushort pointid;
+  ushort *puVar14;
+  ushort uVar15;
+  float fVar16;
+  undefined1 auVar17 [64];
   undefined1 auStackY_8b8 [32];
   ushort local_876;
   ushort local_874;
@@ -3063,46 +3082,46 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_8b8;
-  if (param_3->setCount <= param_1) {
+  if (table->setCount <= cacheSetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x59c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheSetIndex ) < (unsigned)( table->setCount )",
                        "cacheSetIndex doesn\'t index table->setCount\n\t%i not in [0, %i)");
   }
-  pBVar1 = param_3->sets + param_1;
+  set = table->sets + cacheSetIndex;
   Mem_LargeLocal::Mem_LargeLocal(&local_850,0x1e040,"BG_SpawnGroup_Loot_CurrentZone currentZone");
+  uVar13 = 0;
   uVar15 = 0;
-  uVar18 = 0;
   local_876 = 0;
   memset(local_850.m_ptr,0,0x1e040);
-  *(BG_SpawnGroup_Loot **)local_850.m_ptr = param_2;
-  *(BG_SpawnGroup_Loot_Table **)((longlong)local_850.m_ptr + 8) = param_3;
-  *(uint **)((longlong)local_850.m_ptr + 0x20) = param_4;
+  *(BG_SpawnGroup_Loot **)local_850.m_ptr = loot;
+  *(BG_SpawnGroup_Loot_Table **)((longlong)local_850.m_ptr + 8) = table;
+  *(uint **)((longlong)local_850.m_ptr + 0x20) = seed;
   *(int *)((longlong)local_850.m_ptr + 0x18) = -2;
-  *(bool *)((longlong)local_850.m_ptr + 0x28) = param_5;
-  *(ushort *)((longlong)local_850.m_ptr + 0x994) = (ushort)param_3->itemTypeCount;
-  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(local_850.m_ptr,pBVar1);
+  *(bool *)((longlong)local_850.m_ptr + 0x28) = printResultsToConsole;
+  *(ushort *)((longlong)local_850.m_ptr + 0x994) = (ushort)table->itemTypeCount;
+  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(local_850.m_ptr,set);
   BG_SpawnGroup_Loot_ValidateZone(local_850.m_ptr);
-  pdVar6 = DCONST_DVARFLT_bg_spawngroup_loot_disable_cache_distance;
+  pdVar4 = DCONST_DVARFLT_bg_spawngroup_loot_disable_cache_distance;
   if (DCONST_DVARFLT_bg_spawngroup_loot_disable_cache_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_spawngroup_loot_disable_cache_distance);
-  auVar20 = ZEXT464((pdVar6->current).unsignedInt);
-  if ((pBVar1->reqCount != 0) && (local_870 = 0, ((cm.mapEnts)->spawnGroupLoot).zoneCount != 0)) {
+  auVar17 = ZEXT464((pdVar4->current).unsignedInt);
+  if ((set->reqCount != 0) && (local_870 = 0, ((cm.mapEnts)->spawnGroupLoot).zoneCount != 0)) {
     do {
-      uVar9 = (uint)uVar15;
-      if (param_3->cacheSetForZone[uVar15] == param_1) {
-        pSVar5 = ((cm.mapEnts)->spawnGroupLoot).zones;
+      uVar7 = (uint)uVar13;
+      if (table->cacheSetForZone[uVar13] == cacheSetIndex) {
+        pSVar3 = ((cm.mapEnts)->spawnGroupLoot).zones;
         BG_SpawnGroup_Loot_ResetZonePoints(local_850.m_ptr);
-        uVar11 = 0;
-        if (pSVar5[uVar15].pointCount != 0) {
+        uVar9 = 0;
+        if (pSVar3[uVar13].pointCount != 0) {
           do {
-            uVar18 = pSVar5[uVar15].points[uVar11];
-            if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar18) {
+            uVar15 = pSVar3[uVar13].points[uVar9];
+            if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                  ,0x151,ASSERT_TYPE_ASSERT,
@@ -3111,43 +3130,42 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
                                  "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                                 );
             }
-            if ((ushort)(((cm.mapEnts)->spawnGroupLoot).points[uVar18].cluster + 4) < 2) {
-              BG_SpawnGroup_Loot_AddZonePoint(local_850.m_ptr,uVar18);
+            if ((ushort)(((cm.mapEnts)->spawnGroupLoot).points[uVar15].cluster + 4) < 2) {
+              BG_SpawnGroup_Loot_AddZonePoint(local_850.m_ptr,uVar15);
             }
-            uVar13 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar13;
-            uVar18 = local_876;
-          } while (uVar13 < pSVar5[uVar15].pointCount);
+            uVar11 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar11;
+            uVar15 = local_876;
+          } while (uVar11 < pSVar3[uVar13].pointCount);
         }
         if ((*(ushort *)((longlong)local_850.m_ptr + 0x7eda) != 0) &&
-           (local_874 = 0, pBVar1->reqCount != 0)) {
+           (local_874 = 0, set->reqCount != 0)) {
           do {
-            iVar14 = 0;
-            pBVar2 = pBVar1->reqs + local_874;
-            if (((pBVar2->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) ||
-                (pBVar2->def->disabled == false)) &&
-               ((0x62 < (ushort)(pBVar2->chance - 1) ||
-                (iVar8 = BG_irand(0,100,*(uint **)((longlong)local_850.m_ptr + 0x20)),
-                iVar8 < (int)(uint)pBVar2->chance)))) {
-              if (pBVar2->max == 0) {
-                uVar9 = (uint)pBVar2->min;
+            iVar12 = 0;
+            req = set->reqs + local_874;
+            if (((req->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) || (req->def->disabled == false))
+               && ((0x62 < (ushort)(req->chance - 1) ||
+                   (iVar6 = BG_irand(0,100,*(uint **)((longlong)local_850.m_ptr + 0x20)),
+                   iVar6 < (int)(uint)req->chance)))) {
+              if (req->max == 0) {
+                uVar7 = (uint)req->min;
               }
               else {
-                uVar9 = BG_irand((uint)pBVar2->min,(uint)pBVar2->max,
+                uVar7 = BG_irand((uint)req->min,(uint)req->max,
                                  *(uint **)((longlong)local_850.m_ptr + 0x20));
               }
-              if (0 < (int)uVar9) {
+              if (0 < (int)uVar7) {
                 do {
-                  local_876 = uVar18;
+                  local_876 = uVar15;
                   if (*(ushort *)((longlong)local_850.m_ptr + 0x7eda) == 0) break;
-                  BG_SpawnGroup_Loot_SpawnAnItem(local_850.m_ptr,pBVar2);
+                  BG_SpawnGroup_Loot_SpawnAnItem(local_850.m_ptr,req);
                   if (((BG_SpawnGroup_Loot_CurrentZoneItem *)((longlong)local_850.m_ptr + 0xf410))->
                       pointFound != false) {
-                    uVar12 = ((BG_SpawnGroup_Loot_CurrentZoneItem *)
+                    uVar10 = ((BG_SpawnGroup_Loot_CurrentZoneItem *)
                              ((longlong)local_850.m_ptr + 0xf410))->point;
-                    local_838[uVar18] = uVar12;
-                    uVar18 = uVar18 + 1;
-                    if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar12) {
+                    local_838[uVar15] = uVar10;
+                    uVar15 = uVar15 + 1;
+                    if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar10) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                          ,0x151,ASSERT_TYPE_ASSERT,
@@ -3157,31 +3175,31 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
                                         );
                     }
                     BG_SpawnGroup_Loot_TrackCacheSpawned
-                              (param_2,((cm.mapEnts)->spawnGroupLoot).points + uVar12);
+                              (loot,((cm.mapEnts)->spawnGroupLoot).points + uVar10);
                   }
-                  iVar14 = iVar14 + 1;
-                  local_876 = uVar18;
-                } while (iVar14 < (int)uVar9);
+                  iVar12 = iVar12 + 1;
+                  local_876 = uVar15;
+                } while (iVar12 < (int)uVar7);
               }
             }
             local_874 = local_874 + 1;
-            uVar9 = local_870;
-          } while (local_874 < pBVar1->reqCount);
+            uVar7 = local_870;
+          } while (local_874 < set->reqCount);
         }
       }
-      local_870 = uVar9 + 1;
-      uVar15 = (ulonglong)local_870;
+      local_870 = uVar7 + 1;
+      uVar13 = (ulonglong)local_870;
     } while (local_870 < ((cm.mapEnts)->spawnGroupLoot).zoneCount);
   }
-  uVar12 = 0;
-  if (((pBVar1->chanceLootCache != 0) && (*(ushort *)((longlong)local_850.m_ptr + 0x1ba) != 0)) &&
-     ((*(uint *)((longlong)local_850.m_ptr + 0x990) != 0 || ((pBVar1->flags & 2) == 0)))) {
+  uVar10 = 0;
+  if (((set->chanceLootCache != 0) && (*(ushort *)((longlong)local_850.m_ptr + 0x1ba) != 0)) &&
+     ((*(uint *)((longlong)local_850.m_ptr + 0x990) != 0 || ((set->flags & 2) == 0)))) {
     BG_SpawnGroup_Loot_ResetZonePoints(local_850.m_ptr);
-    uVar16 = 0;
-    uVar4 = ((cm.mapEnts)->spawnGroupLoot).pointCount;
-    if (uVar4 != 0) {
-      uVar12 = 0;
-      if (uVar4 == 0) {
+    pointid = 0;
+    uVar2 = ((cm.mapEnts)->spawnGroupLoot).pointCount;
+    if (uVar2 != 0) {
+      uVar10 = 0;
+      if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                            0x151,ASSERT_TYPE_ASSERT,
@@ -3191,57 +3209,57 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
                           );
       }
       do {
-        pSVar10 = ((cm.mapEnts)->spawnGroupLoot).points;
-        if ((ushort)(pSVar10[uVar16].cluster + 4) < 2) {
-          if (pSVar10[uVar16].zone == 0) {
-            uVar3 = param_3->cacheSetForZoneDefault;
+        pSVar8 = ((cm.mapEnts)->spawnGroupLoot).points;
+        if ((ushort)(pSVar8[pointid].cluster + 4) < 2) {
+          if (pSVar8[pointid].zone == 0) {
+            uVar1 = table->cacheSetForZoneDefault;
           }
           else {
-            uVar3 = param_3->setForZone[(ulonglong)pSVar10[uVar16].zone + 999];
+            uVar1 = table->setForZone[(ulonglong)pSVar8[pointid].zone + 999];
           }
-          if (uVar3 == param_1) {
-            uVar12 = uVar12 + 1;
-            if (param_2 == (BG_SpawnGroup_Loot *)0x0) {
+          if (uVar1 == cacheSetIndex) {
+            uVar10 = uVar10 + 1;
+            if (loot == (BG_SpawnGroup_Loot *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                  ,0x137,ASSERT_TYPE_ASSERT,"(loot)","%s");
             }
-            if (pSVar10[uVar16].zone == 0) {
-              param_2->cachePointCountInGlobalZone = param_2->cachePointCountInGlobalZone + 1;
+            if (pSVar8[pointid].zone == 0) {
+              loot->cachePointCountInGlobalZone = loot->cachePointCountInGlobalZone + 1;
             }
             else {
-              param_2->cacheCountByZone[(ulonglong)pSVar10[uVar16].zone + 999] =
-                   param_2->cacheCountByZone[(ulonglong)pSVar10[uVar16].zone + 999] + 1;
+              loot->cacheCountByZone[(ulonglong)pSVar8[pointid].zone + 999] =
+                   loot->cacheCountByZone[(ulonglong)pSVar8[pointid].zone + 999] + 1;
             }
-            bVar7 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
-                              (param_2->pointToDefBuffer,uVar16);
-            if (!bVar7) {
-              BG_SpawnGroup_Loot_AddZonePoint(local_850.m_ptr,uVar16);
+            bVar5 = BG_SpawnGroup_Loot_GetPointHasCurrentlySpawnedItem
+                              (loot->pointToDefBuffer,pointid);
+            if (!bVar5) {
+              BG_SpawnGroup_Loot_AddZonePoint(local_850.m_ptr,pointid);
             }
           }
         }
-        uVar16 = uVar16 + 1;
-        uVar18 = local_876;
-      } while (uVar16 < ((cm.mapEnts)->spawnGroupLoot).pointCount);
+        pointid = pointid + 1;
+        uVar15 = local_876;
+      } while (pointid < ((cm.mapEnts)->spawnGroupLoot).pointCount);
     }
     if ((*(ushort *)((longlong)local_850.m_ptr + 0x7eda) != 0) &&
-       (uVar12 = BG_SpawnGroup_Loot_ComputeIntegralPercentage
+       (uVar10 = BG_SpawnGroup_Loot_ComputeIntegralPercentage
                            ((*(BG_SpawnGroup_Loot_Set **)((longlong)local_850.m_ptr + 0x10))->
                             chanceLootCache,
                             (*(BG_SpawnGroup_Loot_Set **)((longlong)local_850.m_ptr + 0x10))->
-                            chanceLocationMax,uVar12), uVar18 <= uVar12)) {
-      fVar19 = 0.0;
-      if ((0.0 < auVar20._0_4_) && (uVar18 != 0)) {
-        puVar17 = local_838;
-        uVar15 = (ulonglong)uVar18;
+                            chanceLocationMax,uVar10), uVar15 <= uVar10)) {
+      fVar16 = 0.0;
+      if ((0.0 < auVar17._0_4_) && (uVar15 != 0)) {
+        puVar14 = local_838;
+        uVar13 = (ulonglong)uVar15;
         do {
-          pSVar10 = BG_SpawnGroup_Loot_GetPoint(*puVar17);
-          BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2(local_850.m_ptr,pSVar10,auVar20._0_4_);
-          puVar17 = puVar17 + 1;
-          uVar15 = uVar15 - 1;
-        } while (uVar15 != 0);
+          pSVar8 = BG_SpawnGroup_Loot_GetPoint(*puVar14);
+          BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2(local_850.m_ptr,pSVar8,auVar17._0_4_);
+          puVar14 = puVar14 + 1;
+          uVar13 = uVar13 - 1;
+        } while (uVar13 != 0);
       }
-      while ((uVar18 < uVar12 && (*(ushort *)((longlong)local_850.m_ptr + 0x7eda) != 0))) {
+      while ((uVar15 < uVar10 && (*(ushort *)((longlong)local_850.m_ptr + 0x7eda) != 0))) {
         BG_SpawnGroup_Loot_SpawnAnItem(local_850.m_ptr,(BG_SpawnGroup_Loot_SetReq *)0x0);
         if (((BG_SpawnGroup_Loot_CurrentZoneItem *)((longlong)local_850.m_ptr + 0xf410))->pointFound
             == false) {
@@ -3249,8 +3267,8 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x630,ASSERT_TYPE_ASSERT,"(currentZone.item.pointFound)","%s");
         }
-        uVar4 = ((BG_SpawnGroup_Loot_CurrentZoneItem *)((longlong)local_850.m_ptr + 0xf410))->point;
-        if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar4) {
+        uVar2 = ((BG_SpawnGroup_Loot_CurrentZoneItem *)((longlong)local_850.m_ptr + 0xf410))->point;
+        if (((cm.mapEnts)->spawnGroupLoot).pointCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x151,ASSERT_TYPE_ASSERT,
@@ -3259,11 +3277,11 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
                              "pointid doesn\'t index cm.mapEnts->spawnGroupLoot.pointCount\n\t%i not in [0, %i)"
                             );
         }
-        pSVar10 = ((cm.mapEnts)->spawnGroupLoot).points + uVar4;
-        BG_SpawnGroup_Loot_TrackCacheSpawned(param_2,pSVar10);
-        uVar18 = uVar18 + 1;
-        if (fVar19 < auVar20._0_4_) {
-          BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2(local_850.m_ptr,pSVar10,auVar20._0_4_);
+        pSVar8 = ((cm.mapEnts)->spawnGroupLoot).points + uVar2;
+        BG_SpawnGroup_Loot_TrackCacheSpawned(loot,pSVar8);
+        uVar15 = uVar15 + 1;
+        if (fVar16 < auVar17._0_4_) {
+          BG_SpawnGroup_Loot_DisableAllPointsWithinRadius2(local_850.m_ptr,pSVar8,auVar17._0_4_);
         }
       }
     }
@@ -3300,58 +3318,58 @@ BG_SpawnGroup_Loot_SpawnCachesMatchingSet
 
 void __cdecl
 BG_SpawnGroup_Loot_SpawnZone
-          (BG_SpawnGroup_Loot *param_1,BG_SpawnGroup_Loot_Table *param_2,int param_3,uint *param_4,
-          bool param_5)
+          (BG_SpawnGroup_Loot *loot,BG_SpawnGroup_Loot_Table *table,int zoneid,uint *seed,
+          bool printResultsToConsole)
 
 {
   int iVar1;
   SpawnGroupZone *pSVar2;
-  BG_SpawnGroup_Loot_Set *pBVar3;
-  SpawnGroupCluster *pSVar4;
-  uchar uVar5;
-  ushort uVar6;
+  BG_SpawnGroup_Loot_Set *set;
+  SpawnGroupCluster *pSVar3;
+  uchar setIndex;
+  ushort uVar4;
   Mem_LargeLocal local_30;
   
-  if (((param_1 == (BG_SpawnGroup_Loot *)0x0) || (param_2 == (BG_SpawnGroup_Loot_Table *)0x0)) ||
-     (param_4 == (uint *)0x0)) {
+  if (((loot == (BG_SpawnGroup_Loot *)0x0) || (table == (BG_SpawnGroup_Loot_Table *)0x0)) ||
+     (seed == (uint *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x662,ASSERT_TYPE_ASSERT,"(loot && table && seed)","%s");
   }
-  if (param_3 != -1) {
-    if (999 < (uint)param_3) {
+  if (zoneid != -1) {
+    if (999 < (uint)zoneid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x663,ASSERT_TYPE_ASSERT,
                          "(zoneid == -1 || ( zoneid >= 0 && zoneid < 1000 ))","%s");
     }
-    uVar5 = param_2->setForZone[param_3];
-    if (uVar5 != '\0') goto LAB_1403ab7f9;
+    setIndex = table->setForZone[zoneid];
+    if (setIndex != '\0') goto LAB_1403ab7f9;
   }
-  uVar5 = param_2->setForZoneDefault;
+  setIndex = table->setForZoneDefault;
 LAB_1403ab7f9:
-  pBVar3 = BG_SpawnGroup_Loot_GetSet(param_2,uVar5);
+  set = BG_SpawnGroup_Loot_GetSet(table,setIndex);
   Mem_LargeLocal::Mem_LargeLocal(&local_30,0x1e040,"BG_SpawnGroup_Loot_CurrentZone currentZone");
   memset(local_30.m_ptr,0,0x1e040);
-  *(BG_SpawnGroup_Loot **)local_30.m_ptr = param_1;
-  *(BG_SpawnGroup_Loot_Table **)((longlong)local_30.m_ptr + 8) = param_2;
-  *(uint **)((longlong)local_30.m_ptr + 0x20) = param_4;
-  *(int *)((longlong)local_30.m_ptr + 0x18) = param_3;
-  *(bool *)((longlong)local_30.m_ptr + 0x28) = param_5;
-  *(ushort *)((longlong)local_30.m_ptr + 0x994) = (ushort)param_2->itemTypeCount;
-  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(local_30.m_ptr,pBVar3);
+  *(BG_SpawnGroup_Loot **)local_30.m_ptr = loot;
+  *(BG_SpawnGroup_Loot_Table **)((longlong)local_30.m_ptr + 8) = table;
+  *(uint **)((longlong)local_30.m_ptr + 0x20) = seed;
+  *(int *)((longlong)local_30.m_ptr + 0x18) = zoneid;
+  *(bool *)((longlong)local_30.m_ptr + 0x28) = printResultsToConsole;
+  *(ushort *)((longlong)local_30.m_ptr + 0x994) = (ushort)table->itemTypeCount;
+  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(local_30.m_ptr,set);
   iVar1 = *(int *)((longlong)local_30.m_ptr + 0x18);
   if (iVar1 == -1) {
-    uVar6 = 0;
+    uVar4 = 0;
     if (((cm.mapEnts)->spawnGroupLoot).clusterCount != 0) {
       do {
-        if (14999 < uVar6) break;
-        pSVar4 = BG_SpawnGroup_Loot_GetCluster(uVar6);
-        if (pSVar4->zone == 0) {
-          BG_SpawnGroup_Loot_AddZoneCluster(local_30.m_ptr,uVar6);
+        if (14999 < uVar4) break;
+        pSVar3 = BG_SpawnGroup_Loot_GetCluster(uVar4);
+        if (pSVar3->zone == 0) {
+          BG_SpawnGroup_Loot_AddZoneCluster(local_30.m_ptr,uVar4);
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < ((cm.mapEnts)->spawnGroupLoot).clusterCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < ((cm.mapEnts)->spawnGroupLoot).clusterCount);
     }
   }
   else {
@@ -3364,13 +3382,13 @@ LAB_1403ab7f9:
     }
     iVar1 = *(int *)((longlong)local_30.m_ptr + 0x18);
     pSVar2 = ((cm.mapEnts)->spawnGroupLoot).zones;
-    uVar6 = 0;
+    uVar4 = 0;
     if (pSVar2[iVar1].clusterCount != 0) {
       do {
         if (14999 < *(ushort *)((longlong)local_30.m_ptr + 0xf40c)) break;
-        BG_SpawnGroup_Loot_AddZoneCluster(local_30.m_ptr,pSVar2[iVar1].clusters[uVar6]);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < pSVar2[iVar1].clusterCount);
+        BG_SpawnGroup_Loot_AddZoneCluster(local_30.m_ptr,pSVar2[iVar1].clusters[uVar4]);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < pSVar2[iVar1].clusterCount);
     }
   }
   BG_SpawnGroup_Loot_AddZoneStandalonePoints(local_30.m_ptr,0xffff);
@@ -3388,13 +3406,13 @@ LAB_1403ab7f9:
              *(uint **)((longlong)local_30.m_ptr + 0x20));
   if ((*(ushort *)((longlong)local_30.m_ptr + 0x7eda) != 0) ||
      (*(ushort *)((longlong)local_30.m_ptr + 0xf40c) != 0)) {
-    uVar6 = BG_SpawnGroup_Loot_ComputeIntegralPercentage
+    uVar4 = BG_SpawnGroup_Loot_ComputeIntegralPercentage
                       ((*(BG_SpawnGroup_Loot_Set **)((longlong)local_30.m_ptr + 0x10))->
                        chanceClusterSolo,
                        (*(BG_SpawnGroup_Loot_Set **)((longlong)local_30.m_ptr + 0x10))->
                        chanceLocationMax,*(ushort *)((longlong)local_30.m_ptr + 0xf40c));
-    *(ushort *)((longlong)local_30.m_ptr + 0xf40e) = uVar6;
-    if (*(ushort *)((longlong)local_30.m_ptr + 0xf40c) < uVar6) {
+    *(ushort *)((longlong)local_30.m_ptr + 0xf40e) = uVar4;
+    if (*(ushort *)((longlong)local_30.m_ptr + 0xf40c) < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                          0x675,ASSERT_TYPE_ASSERT,
@@ -3427,50 +3445,51 @@ LAB_1403ab7f9:
 
 void __cdecl
 BG_SpawnGroup_Loot_PickCacheContents
-          (BG_SpawnGroup_Loot_CurrentZone *param_1,uchar param_2,BG_SpawnGroup_Loot_Cache *param_3,
-          BG_SpawnGroup_Loot_CacheType *param_4)
+          (BG_SpawnGroup_Loot_CurrentZone *currentZone,uchar setIndex,
+          BG_SpawnGroup_Loot_Cache *cache,BG_SpawnGroup_Loot_CacheType *cacheType)
 
 {
-  BG_SpawnGroup_Loot_SetReq *pBVar1;
-  byte bVar2;
-  BG_SpawnGroup_Loot_ItemDef *pBVar3;
-  int iVar4;
-  BG_SpawnGroup_Loot_Set *pBVar5;
-  ushort uVar6;
-  ushort uVar7;
+  BG_SpawnGroup_Loot_SetReq *req;
+  byte bVar1;
+  BG_SpawnGroup_Loot_ItemDef *def;
+  int iVar2;
+  BG_SpawnGroup_Loot_Set *set;
+  ushort uVar3;
+  ushort uVar4;
   
-  pBVar5 = BG_SpawnGroup_Loot_GetSet(param_1->table,param_2);
-  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(param_1,pBVar5);
-  BG_SpawnGroup_Loot_ValidateZone(param_1);
-  uVar7 = 0;
-  bVar2 = param_1->set->flags;
-  param_3->itemCount = '\0';
-  if (pBVar5->reqCount != 0) {
+  set = BG_SpawnGroup_Loot_GetSet(currentZone->table,setIndex);
+  BG_SpawnGroup_Loot_BeginCurrentZoneForSet(currentZone,set);
+  BG_SpawnGroup_Loot_ValidateZone(currentZone);
+  uVar4 = 0;
+  bVar1 = currentZone->set->flags;
+  cache->itemCount = '\0';
+  if (set->reqCount != 0) {
     do {
-      pBVar1 = pBVar5->reqs + uVar7;
-      if ((((pBVar1->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) || (pBVar1->def->disabled == false))
-          && ((0x62 < (ushort)(pBVar1->chance - 1) ||
-              (iVar4 = BG_irand(0,100,param_1->seed), iVar4 < (int)(uint)pBVar1->chance)))) &&
-         (uVar6 = 0, pBVar1->min != 0)) {
+      req = set->reqs + uVar4;
+      if ((((req->def == (BG_SpawnGroup_Loot_ItemDef *)0x0) || (req->def->disabled == false)) &&
+          ((0x62 < (ushort)(req->chance - 1) ||
+           (iVar2 = BG_irand(0,100,currentZone->seed), iVar2 < (int)(uint)req->chance)))) &&
+         (uVar3 = 0, req->min != 0)) {
         do {
-          if (0x17 < param_3->itemCount) {
+          if (0x17 < cache->itemCount) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce5f90);
             return;
           }
-          BG_SpawnGroup_Loot_PickItem(param_1,pBVar1);
+          BG_SpawnGroup_Loot_PickItem(currentZone,req);
           BG_SpawnGroup_Loot_TrackItemCounts
-                    (&param_4->contents,(param_1->item).defIndex,(param_1->item).def);
-          param_3->items[param_3->itemCount] = (param_1->item).defIndex;
-          param_3->itemCount = param_3->itemCount + '\x01';
-          if (((bVar2 & 1) == 0) &&
-             (pBVar3 = (param_1->item).def, pBVar3->type == param_1->table->itemTypeIndexWeapon)) {
-            BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef(param_1,pBVar3);
+                    (&cacheType->contents,(currentZone->item).defIndex,(currentZone->item).def);
+          cache->items[cache->itemCount] = (currentZone->item).defIndex;
+          cache->itemCount = cache->itemCount + '\x01';
+          if (((bVar1 & 1) == 0) &&
+             (def = (currentZone->item).def, def->type == currentZone->table->itemTypeIndexWeapon))
+          {
+            BG_SpawnGroup_Loot_RemoveAllItemsMatchingDef(currentZone,def);
           }
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < pBVar1->min);
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < req->min);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < pBVar5->reqCount);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < set->reqCount);
   }
   return;
 }
@@ -3478,22 +3497,22 @@ BG_SpawnGroup_Loot_PickCacheContents
 
 // 1403A4C50  BG_SpawnGroup_Loot_AllocCacheIndex  (bgame_mp/bg_spawngroup_loot.cpp:1705)
 
-ushort __cdecl BG_SpawnGroup_Loot_AllocCacheIndex(BG_SpawnGroup_Loot *param_1)
+ushort __cdecl BG_SpawnGroup_Loot_AllocCacheIndex(BG_SpawnGroup_Loot *loot)
 
 {
   ushort uVar1;
   
-  if (param_1->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) {
+  if (loot->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x6aa,ASSERT_TYPE_ASSERT,"(loot->cacheBuffer)","%s");
   }
-  uVar1 = param_1->cacheBuffer->cacheCount;
+  uVar1 = loot->cacheBuffer->cacheCount;
   if (7999 < uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ce6060);
     return 0;
   }
-  param_1->cacheBuffer->cacheCount = uVar1 + 1;
+  loot->cacheBuffer->cacheCount = uVar1 + 1;
   return uVar1;
 }
 
@@ -3523,7 +3542,8 @@ ushort __cdecl BG_SpawnGroup_Loot_AllocCacheIndex(BG_SpawnGroup_Loot *param_1)
 
 void __cdecl
 BG_SpawnGroup_Loot_PickAllCacheContents
-          (BG_SpawnGroup_Loot *param_1,BG_SpawnGroup_Loot_Table *param_2,uint *param_3,bool param_4)
+          (BG_SpawnGroup_Loot *loot,BG_SpawnGroup_Loot_Table *table,uint *seed,
+          bool printResultsToConsole)
 
 {
   uchar *puVar1;
@@ -3539,40 +3559,40 @@ BG_SpawnGroup_Loot_PickAllCacheContents
   byte local_res20;
   Mem_LargeLocal local_50;
   
-  if ((param_1 == (BG_SpawnGroup_Loot *)0x0) ||
-     (param_1->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0)) {
+  if ((loot == (BG_SpawnGroup_Loot *)0x0) || (loot->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x6b9,ASSERT_TYPE_ASSERT,"(loot && loot->cacheBuffer)","%s");
   }
-  if (param_1->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0) {
+  if (loot->pointToDefBuffer == (BG_SpawnGroup_Loot_PointMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x6ba,ASSERT_TYPE_ASSERT,"(loot->pointToDefBuffer)","%s");
   }
-  if ((param_2 != (BG_SpawnGroup_Loot_Table *)0x0) && (param_3 != (uint *)0x0)) {
-    param_1->cacheBuffer->cacheCount = 1;
-    memset(param_1->cacheBuffer->itemSpawnedIndexToCacheIndex,0,40000);
+  if ((table != (BG_SpawnGroup_Loot_Table *)0x0) && (seed != (uint *)0x0)) {
+    loot->cacheBuffer->cacheCount = 1;
+    memset(loot->cacheBuffer->itemSpawnedIndexToCacheIndex,0,40000);
     Mem_LargeLocal::Mem_LargeLocal(&local_50,0x1e040,"BG_SpawnGroup_Loot_CurrentZone currentZone");
     memset(local_50.m_ptr,0,0x1e040);
-    *(BG_SpawnGroup_Loot **)local_50.m_ptr = param_1;
-    *(BG_SpawnGroup_Loot_Table **)((longlong)local_50.m_ptr + 8) = param_2;
-    *(uint **)((longlong)local_50.m_ptr + 0x20) = param_3;
+    *(BG_SpawnGroup_Loot **)local_50.m_ptr = loot;
+    *(BG_SpawnGroup_Loot_Table **)((longlong)local_50.m_ptr + 8) = table;
+    *(uint **)((longlong)local_50.m_ptr + 0x20) = seed;
     *(int *)((longlong)local_50.m_ptr + 0x18) = -2;
-    *(bool *)((longlong)local_50.m_ptr + 0x28) = param_4;
-    *(ushort *)((longlong)local_50.m_ptr + 0x994) = (ushort)param_2->itemTypeCount;
+    *(bool *)((longlong)local_50.m_ptr + 0x28) = printResultsToConsole;
+    *(ushort *)((longlong)local_50.m_ptr + 0x994) = (ushort)table->itemTypeCount;
     uVar7 = 0;
     uVar10 = uVar7;
     if (((cm.mapEnts)->spawnGroupLoot).pointCount != 0) {
       do {
-        bVar6 = param_1->pointToDefBuffer->points[uVar10];
+        bVar6 = loot->pointToDefBuffer->points[uVar10];
         uVar8 = uVar7;
         if (bVar6 != 0) {
           uVar8 = (ulonglong)((int)uVar7 + 1);
-          puVar1 = &param_2->itemDefs[bVar6].cacheTypeIndex;
+          puVar1 = &table->itemDefs[bVar6].cacheTypeIndex;
           bVar6 = *puVar1;
           if (bVar6 != 0) {
-            if (param_1->cacheBuffer->cacheTypeCount <= bVar6) {
+            if (loot->cacheBuffer->cacheTypeCount <= bVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                  ,0x6d7,ASSERT_TYPE_ASSERT,
@@ -3581,16 +3601,16 @@ BG_SpawnGroup_Loot_PickAllCacheContents
                                  "itemDef.cacheTypeIndex doesn\'t index loot->cacheBuffer->cacheTypeCount\n\t%i not in [0, %i)"
                                 );
             }
-            pBVar2 = param_1->cacheBuffer->cacheTypes + *puVar1;
+            pBVar2 = loot->cacheBuffer->cacheTypes + *puVar1;
             uVar5 = 0;
             if (pBVar2->cacheSetCount != '\0') {
               do {
-                uVar3 = BG_SpawnGroup_Loot_AllocCacheIndex(param_1);
+                uVar3 = BG_SpawnGroup_Loot_AllocCacheIndex(loot);
                 if ((uVar3 != 0) &&
                    (BG_SpawnGroup_Loot_PickCacheContents
                               (local_50.m_ptr,pBVar2->cacheSets[uVar5],
-                               param_1->cacheBuffer->caches + uVar3,pBVar2), uVar5 == 0)) {
-                  param_1->cacheBuffer->itemSpawnedIndexToCacheIndex[uVar7] = uVar3;
+                               loot->cacheBuffer->caches + uVar3,pBVar2), uVar5 == 0)) {
+                  loot->cacheBuffer->itemSpawnedIndexToCacheIndex[uVar7] = uVar3;
                 }
                 uVar5 = uVar5 + 1;
               } while (uVar5 < pBVar2->cacheSetCount);
@@ -3604,7 +3624,7 @@ BG_SpawnGroup_Loot_PickAllCacheContents
     }
     uVar7 = 1;
     local_res20 = 1;
-    pBVar4 = param_1->cacheBuffer;
+    pBVar4 = loot->cacheBuffer;
     if (1 < pBVar4->cacheTypeCount) {
       do {
         uVar5 = 0;
@@ -3612,18 +3632,18 @@ BG_SpawnGroup_Loot_PickAllCacheContents
         bVar6 = (byte)uVar7;
         if (pBVar2->scriptPoolCount != 0) {
           do {
-            if (param_1->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) {
+            if (loot->cacheBuffer == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                  ,0x6aa,ASSERT_TYPE_ASSERT,"(loot->cacheBuffer)","%s");
             }
-            uVar3 = param_1->cacheBuffer->cacheCount;
+            uVar3 = loot->cacheBuffer->cacheCount;
             if (uVar3 < 8000) {
-              param_1->cacheBuffer->cacheCount = uVar3 + 1;
+              loot->cacheBuffer->cacheCount = uVar3 + 1;
               if ((uVar3 != 0) &&
                  (BG_SpawnGroup_Loot_PickCacheContents
-                            (local_50.m_ptr,pBVar2->cacheSets[0],
-                             param_1->cacheBuffer->caches + uVar3,pBVar2), uVar5 == 0)) {
+                            (local_50.m_ptr,pBVar2->cacheSets[0],loot->cacheBuffer->caches + uVar3,
+                             pBVar2), uVar5 == 0)) {
                 pBVar2->scriptPoolFirst = uVar3;
               }
             }
@@ -3632,7 +3652,7 @@ BG_SpawnGroup_Loot_PickAllCacheContents
             }
             uVar5 = uVar5 + 1;
           } while (uVar5 < pBVar2->scriptPoolCount);
-          pBVar4 = param_1->cacheBuffer;
+          pBVar4 = loot->cacheBuffer;
           bVar6 = local_res20;
         }
         local_res20 = bVar6 + 1;
@@ -3676,48 +3696,48 @@ BG_SpawnGroup_Loot_PickAllCacheContents
 
 void __cdecl
 BG_SpawnGroup_Loot_ReportCounts
-          (BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot *param_2,
-          BG_SpawnGroup_Loot_Counts *param_3,uchar param_4,uchar param_5,bool param_6)
+          (BG_SpawnGroup_Loot_Table *table,BG_SpawnGroup_Loot *loot,
+          BG_SpawnGroup_Loot_Counts *counts,uchar cacheTypeIndex,uchar setIndex,bool writeToDlog)
 
 {
   BG_SpawnGroup_Loot_Caches *pBVar1;
-  char *pcVar2;
-  bool bVar3;
-  ulonglong uVar4;
-  byte bVar5;
-  ushort *puVar6;
-  ushort uVar7;
+  char *value;
+  bool bVar2;
+  ulonglong uVar3;
+  byte bVar4;
+  ushort *puVar5;
+  ushort uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  undefined1 auVar10 [64];
+  undefined1 auVar9 [64];
+  float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_1238 [32];
   DLogContext local_11e8;
   undefined1 local_1088 [4096];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1238;
-  uVar7 = param_3->itemCount;
-  if ((uVar7 != 0) && (param_3->itemCountCache <= uVar7)) {
-    fVar11 = 100.0;
-    uVar9 = 0;
-    fVar12 = (float)(ushort)(uVar7 - param_3->itemCountCache);
-    if (param_4 == '\0') {
-      if ((param_5 != '\0') && (((cm.mapEnts)->spawnGroupLoot).zoneCount != 0)) {
-        if (param_1->setCount <= param_5) {
+  uVar6 = counts->itemCount;
+  if ((uVar6 != 0) && (counts->itemCountCache <= uVar6)) {
+    fVar10 = 100.0;
+    uVar8 = 0;
+    fVar11 = (float)(ushort)(uVar6 - counts->itemCountCache);
+    if (cacheTypeIndex == '\0') {
+      if ((setIndex != '\0') && (((cm.mapEnts)->spawnGroupLoot).zoneCount != 0)) {
+        if (table->setCount <= setIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                              ,0x754,ASSERT_TYPE_ASSERT,
                              "(unsigned)( setIndex ) < (unsigned)( table->setCount )",
                              "setIndex doesn\'t index table->setCount\n\t%i not in [0, %i)");
         }
-        uVar8 = (ulonglong)((cm.mapEnts)->spawnGroupLoot).zoneCount;
-        uVar4 = uVar9;
-        if (uVar8 != 0) {
+        uVar7 = (ulonglong)((cm.mapEnts)->spawnGroupLoot).zoneCount;
+        uVar3 = uVar8;
+        if (uVar7 != 0) {
           do {
-            uVar4 = uVar4 + 1;
-          } while ((longlong)uVar4 < (longlong)uVar8);
+            uVar3 = uVar3 + 1;
+          } while ((longlong)uVar3 < (longlong)uVar7);
         }
         Com_Printf(0x1d,"\n\nSet %s\n");
         Com_Printf(0x1d,"==============================================================\n");
@@ -3726,44 +3746,44 @@ BG_SpawnGroup_Loot_ReportCounts
       }
     }
     else {
-      pBVar1 = param_2->cacheBuffer;
+      pBVar1 = loot->cacheBuffer;
       Com_Printf(0x1d,"\n\nCache Pre-Selection\n");
       Com_Printf(0x1d,"==============================================================\n");
       Com_Printf(0x1d," CacheType = %s\n");
-      bVar5 = 0;
-      if (pBVar1->cacheTypes[param_4].cacheSetCount != '\0') {
+      bVar4 = 0;
+      if (pBVar1->cacheTypes[cacheTypeIndex].cacheSetCount != '\0') {
         do {
-          if (param_1->sets[pBVar1->cacheTypes[param_4].cacheSets[bVar5]].inheritance == (char *)0x0
-             ) {
+          if (table->sets[pBVar1->cacheTypes[cacheTypeIndex].cacheSets[bVar4]].inheritance ==
+              (char *)0x0) {
             Com_Printf(0x1d," CacheSet[%d] = %s\n");
           }
           else {
             Com_Printf(0x1d," CacheSet[%d] = %s (inherits from %s)\n");
           }
-          bVar5 = bVar5 + 1;
-        } while (bVar5 < pBVar1->cacheTypes[param_4].cacheSetCount);
+          bVar4 = bVar4 + 1;
+        } while (bVar4 < pBVar1->cacheTypes[cacheTypeIndex].cacheSetCount);
       }
       Com_Printf(0x1d," Total Items Choosen For All Caches = %d\n");
     }
     Com_Printf(0x2001d,"\nItems %s\n");
     Com_Printf(0x2001d,"--------------------------------------------------------------\n");
-    uVar4 = 0;
-    if (param_1->itemDefCount != '\0') {
+    uVar3 = 0;
+    if (table->itemDefCount != '\0') {
       do {
-        uVar7 = param_3->itemCountByDef[uVar4];
-        if (uVar7 != 0) {
-          auVar10 = ZEXT464((uint)(((float)uVar7 / fVar12) * fVar11));
-          if (param_6) {
-            pcVar2 = param_1->itemDefs[uVar4].name;
-            bVar3 = DLog_IsActive();
-            if (((bVar3) && (bVar3 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar3)) &&
-               (bVar3 = DLog_IsActive(), bVar3)) {
-              bVar3 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_item");
+        uVar6 = counts->itemCountByDef[uVar3];
+        if (uVar6 != 0) {
+          auVar9 = ZEXT464((uint)(((float)uVar6 / fVar11) * fVar10));
+          if (writeToDlog) {
+            value = table->itemDefs[uVar3].name;
+            bVar2 = DLog_IsActive();
+            if (((bVar2) && (bVar2 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar2)) &&
+               (bVar2 = DLog_IsActive(), bVar2)) {
+              bVar2 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_item");
               local_11e8.autoEndEvent = true;
-              if ((bVar3) && (bVar3 = DLog_String(&local_11e8,"loot_name",pcVar2,false), bVar3)) {
-                bVar3 = DLog_UInt16(&local_11e8,"loot_count",uVar7);
-                if ((bVar3) &&
-                   (bVar3 = DLog_Float32(&local_11e8,"loot_spawn_percent",auVar10._0_4_), bVar3)) {
+              if ((bVar2) && (bVar2 = DLog_String(&local_11e8,"loot_name",value,false), bVar2)) {
+                bVar2 = DLog_UInt16(&local_11e8,"loot_count",uVar6);
+                if ((bVar2) &&
+                   (bVar2 = DLog_Float32(&local_11e8,"loot_spawn_percent",auVar9._0_4_), bVar2)) {
                   DLog_RecordContext(&local_11e8);
                 }
               }
@@ -3771,62 +3791,62 @@ BG_SpawnGroup_Loot_ReportCounts
           }
           Com_Printf(0x2001d," Item %30s %5d (%5.1f percent)\n");
         }
-        uVar7 = (short)uVar4 + 1;
-        uVar4 = (ulonglong)uVar7;
-      } while (uVar7 < param_1->itemDefCount);
+        uVar6 = (short)uVar3 + 1;
+        uVar3 = (ulonglong)uVar6;
+      } while (uVar6 < table->itemDefCount);
     }
     Com_Printf(0x2001d,"\nTypes %s\n");
     Com_Printf(0x2001d,"--------------------------------------------------------------\n");
-    bVar5 = 1;
-    if (1 < param_1->itemTypeCount) {
+    bVar4 = 1;
+    if (1 < table->itemTypeCount) {
       do {
-        uVar7 = param_3->itemCountByType[bVar5];
-        if (uVar7 != 0) {
-          auVar10 = ZEXT464((uint)(((float)uVar7 / fVar12) * fVar11));
-          if (((param_6) && (bVar3 = DLog_IsActive(), bVar3)) &&
-             ((bVar3 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar3 &&
-              (bVar3 = DLog_IsActive(), bVar3)))) {
-            bVar3 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_type");
+        uVar6 = counts->itemCountByType[bVar4];
+        if (uVar6 != 0) {
+          auVar9 = ZEXT464((uint)(((float)uVar6 / fVar11) * fVar10));
+          if (((writeToDlog) && (bVar2 = DLog_IsActive(), bVar2)) &&
+             ((bVar2 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar2 &&
+              (bVar2 = DLog_IsActive(), bVar2)))) {
+            bVar2 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_type");
             local_11e8.autoEndEvent = true;
-            if ((bVar3) && (bVar3 = DLog_UInt16(&local_11e8,"loot_type",(ushort)bVar5), bVar3)) {
-              bVar3 = DLog_UInt16(&local_11e8,"loot_type_count",uVar7);
-              if ((bVar3) &&
-                 (bVar3 = DLog_Float32(&local_11e8,"loot_type_percent",auVar10._0_4_), bVar3)) {
+            if ((bVar2) && (bVar2 = DLog_UInt16(&local_11e8,"loot_type",(ushort)bVar4), bVar2)) {
+              bVar2 = DLog_UInt16(&local_11e8,"loot_type_count",uVar6);
+              if ((bVar2) &&
+                 (bVar2 = DLog_Float32(&local_11e8,"loot_type_percent",auVar9._0_4_), bVar2)) {
                 DLog_RecordContext(&local_11e8);
               }
             }
           }
           Com_Printf(0x2001d," Type %30s %5d (%5.1f percent)\n");
         }
-        bVar5 = bVar5 + 1;
-      } while (bVar5 < param_1->itemTypeCount);
+        bVar4 = bVar4 + 1;
+      } while (bVar4 < table->itemTypeCount);
     }
     Com_Printf(0x2001d,"\nRarities %s\n");
     Com_Printf(0x2001d,"--------------------------------------------------------------\n");
-    puVar6 = param_3->itemCountByRarity;
+    puVar5 = counts->itemCountByRarity;
     do {
-      uVar7 = *puVar6;
-      if (uVar7 != 0) {
-        auVar10 = ZEXT464((uint)(((float)uVar7 / fVar12) * fVar11));
-        if ((((param_6) && (bVar3 = DLog_IsActive(), bVar3)) &&
-            (bVar3 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar3)) &&
-           (bVar3 = DLog_IsActive(), bVar3)) {
-          bVar3 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_rarity");
+      uVar6 = *puVar5;
+      if (uVar6 != 0) {
+        auVar9 = ZEXT464((uint)(((float)uVar6 / fVar11) * fVar10));
+        if ((((writeToDlog) && (bVar2 = DLog_IsActive(), bVar2)) &&
+            (bVar2 = DLog_CreateContext(&local_11e8,0,local_1088,0x1000), bVar2)) &&
+           (bVar2 = DLog_IsActive(), bVar2)) {
+          bVar2 = DLog_BeginEvent(&local_11e8,"dlog_event_loot_spawn_summary_rarity");
           local_11e8.autoEndEvent = true;
-          if ((bVar3) && (bVar3 = DLog_UInt16(&local_11e8,"loot_rarity",(ushort)uVar9), bVar3)) {
-            bVar3 = DLog_UInt16(&local_11e8,"loot_rarity_count",uVar7);
-            if ((bVar3) &&
-               (bVar3 = DLog_Float32(&local_11e8,"loot_rarity_percent",auVar10._0_4_), bVar3)) {
+          if ((bVar2) && (bVar2 = DLog_UInt16(&local_11e8,"loot_rarity",(ushort)uVar8), bVar2)) {
+            bVar2 = DLog_UInt16(&local_11e8,"loot_rarity_count",uVar6);
+            if ((bVar2) &&
+               (bVar2 = DLog_Float32(&local_11e8,"loot_rarity_percent",auVar9._0_4_), bVar2)) {
               DLog_RecordContext(&local_11e8);
             }
           }
         }
         Com_Printf(0x2001d," Rarity level %2d                      %5d (%5.1f percent)\n");
       }
-      uVar7 = (ushort)uVar9 + 1;
-      uVar9 = (ulonglong)uVar7;
-      puVar6 = puVar6 + 1;
-    } while (uVar7 < 8);
+      uVar6 = (ushort)uVar8 + 1;
+      uVar8 = (ulonglong)uVar6;
+      puVar5 = puVar5 + 1;
+    } while (uVar6 < 8);
   }
   return;
 }
@@ -3857,26 +3877,26 @@ BG_SpawnGroup_Loot_ReportCounts
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_Loot *param_2)
+BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *table,BG_SpawnGroup_Loot *loot)
 
 {
-  uchar uVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  SpawnGroupZone *pSVar4;
-  bool bVar5;
-  BG_SpawnGroup_Loot_Set *pBVar6;
-  ushort *puVar7;
-  ushort uVar8;
-  longlong lVar9;
-  longlong lVar10;
-  longlong lVar11;
-  char *pcVar12;
-  MapEnts *pMVar13;
+  uchar setIndex;
+  scr_string_t stringValue;
+  char *value;
+  SpawnGroupZone *pSVar1;
+  bool bVar2;
+  BG_SpawnGroup_Loot_Set *pBVar3;
+  ushort *puVar4;
+  ushort uVar5;
+  longlong lVar6;
+  longlong lVar7;
+  longlong lVar8;
+  char *pcVar9;
+  MapEnts *pMVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
   float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
-  float fVar17;
   undefined1 auStack_1248 [32];
   uint local_1228;
   uint local_1220;
@@ -3891,45 +3911,45 @@ BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_L
   undefined1 local_1078 [4096];
   ulonglong local_78;
   
-  pMVar13 = cm.mapEnts;
+  pMVar10 = cm.mapEnts;
   local_78 = __security_cookie ^ (ulonglong)auStack_1248;
-  fVar16 = (float)(ushort)((param_2->itemCounts).itemCount - (param_2->itemCounts).itemCountCache);
+  fVar13 = (float)(ushort)((loot->itemCounts).itemCount - (loot->itemCounts).itemCountCache);
   local_11e8 = cm.mapEnts;
   Com_Printf(0x2001d,"\nSpawned Zones\n");
   Com_Printf(0x2001d,"==============================================================\n");
-  fVar17 = 100.0;
-  if (param_2->itemCountInGlobalZone != 0) {
-    pBVar6 = BG_SpawnGroup_Loot_GetSet(param_1,param_1->setForZoneDefault);
-    uVar8 = param_2->itemCountInGlobalZone;
-    pcVar12 = pBVar6->name;
-    auVar15 = ZEXT464((uint)(((float)uVar8 / fVar16) * fVar17));
-    bVar5 = DLog_IsActive();
-    fVar14 = auVar15._0_4_;
-    if (bVar5) {
-      bVar5 = DLog_CreateContext(&local_11d8,0,local_1078,0x1000);
-      fVar14 = auVar15._0_4_;
-      if (bVar5) {
-        bVar5 = DLog_IsActive();
-        fVar14 = auVar15._0_4_;
-        if (bVar5) {
-          bVar5 = DLog_BeginEvent(&local_11d8,"dlog_event_loot_spawn_summary_zone");
-          fVar14 = auVar15._0_4_;
+  fVar14 = 100.0;
+  if (loot->itemCountInGlobalZone != 0) {
+    pBVar3 = BG_SpawnGroup_Loot_GetSet(table,table->setForZoneDefault);
+    uVar5 = loot->itemCountInGlobalZone;
+    pcVar9 = pBVar3->name;
+    auVar12 = ZEXT464((uint)(((float)uVar5 / fVar13) * fVar14));
+    bVar2 = DLog_IsActive();
+    fVar11 = auVar12._0_4_;
+    if (bVar2) {
+      bVar2 = DLog_CreateContext(&local_11d8,0,local_1078,0x1000);
+      fVar11 = auVar12._0_4_;
+      if (bVar2) {
+        bVar2 = DLog_IsActive();
+        fVar11 = auVar12._0_4_;
+        if (bVar2) {
+          bVar2 = DLog_BeginEvent(&local_11d8,"dlog_event_loot_spawn_summary_zone");
+          fVar11 = auVar12._0_4_;
           local_11d8.autoEndEvent = true;
-          if (bVar5) {
-            bVar5 = DLog_String(&local_11d8,"loot_zone_name","global",false);
-            fVar14 = auVar15._0_4_;
-            if (bVar5) {
-              bVar5 = DLog_String(&local_11d8,"loot_set_name",pcVar12,false);
-              fVar14 = auVar15._0_4_;
-              if (bVar5) {
-                bVar5 = DLog_UInt16(&local_11d8,"loot_zone_count",uVar8);
-                fVar14 = auVar15._0_4_;
-                if (bVar5) {
-                  bVar5 = DLog_Float32(&local_11d8,"loot_zone_percent",fVar14);
-                  fVar14 = auVar15._0_4_;
-                  if (bVar5) {
+          if (bVar2) {
+            bVar2 = DLog_String(&local_11d8,"loot_zone_name","global",false);
+            fVar11 = auVar12._0_4_;
+            if (bVar2) {
+              bVar2 = DLog_String(&local_11d8,"loot_set_name",pcVar9,false);
+              fVar11 = auVar12._0_4_;
+              if (bVar2) {
+                bVar2 = DLog_UInt16(&local_11d8,"loot_zone_count",uVar5);
+                fVar11 = auVar12._0_4_;
+                if (bVar2) {
+                  bVar2 = DLog_Float32(&local_11d8,"loot_zone_percent",fVar11);
+                  fVar11 = auVar12._0_4_;
+                  if (bVar2) {
                     DLog_RecordContext(&local_11d8);
-                    fVar14 = auVar15._0_4_;
+                    fVar11 = auVar12._0_4_;
                   }
                 }
               }
@@ -3938,61 +3958,61 @@ BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_L
         }
       }
     }
-    local_1210 = pBVar6->name;
-    local_1218 = (double)fVar14;
-    local_1220 = (uint)param_2->cachePointCountInGlobalZone;
-    local_1228 = (uint)param_2->cacheCountInGlobalZone;
+    local_1210 = pBVar3->name;
+    local_1218 = (double)fVar11;
+    local_1220 = (uint)loot->cachePointCountInGlobalZone;
+    local_1228 = (uint)loot->cacheCountInGlobalZone;
     Com_Printf(0x2001d," Zone %30s %5d items %23d caches (%5d cp) (%5.1f percent) with set %s\n");
   }
-  lVar9 = 0;
-  puVar7 = param_2->itemCountByZone;
-  lVar11 = 1000;
-  lVar10 = lVar9;
+  lVar6 = 0;
+  puVar4 = loot->itemCountByZone;
+  lVar8 = 1000;
+  lVar7 = lVar6;
   do {
-    if (*puVar7 != 0) {
-      uVar1 = param_1->setForZone[lVar9];
-      if (uVar1 == '\0') {
-        uVar1 = param_1->setForZoneDefault;
+    if (*puVar4 != 0) {
+      setIndex = table->setForZone[lVar6];
+      if (setIndex == '\0') {
+        setIndex = table->setForZoneDefault;
       }
-      pBVar6 = BG_SpawnGroup_Loot_GetSet(param_1,uVar1);
-      uVar8 = *puVar7;
-      sVar2 = *(scr_string_t *)((longlong)&((pMVar13->spawnGroupLoot).zones)->name + lVar10);
-      auVar15 = ZEXT464((uint)(((float)uVar8 / fVar16) * fVar17));
-      if (sVar2 == 0) {
-        pcVar12 = "unnamed";
+      pBVar3 = BG_SpawnGroup_Loot_GetSet(table,setIndex);
+      uVar5 = *puVar4;
+      stringValue = *(scr_string_t *)((longlong)&((pMVar10->spawnGroupLoot).zones)->name + lVar7);
+      auVar12 = ZEXT464((uint)(((float)uVar5 / fVar13) * fVar14));
+      if (stringValue == 0) {
+        pcVar9 = "unnamed";
       }
       else {
-        pcVar12 = SL_ConvertToString(sVar2);
-        uVar8 = *puVar7;
+        pcVar9 = SL_ConvertToString(stringValue);
+        uVar5 = *puVar4;
       }
-      pcVar3 = pBVar6->name;
-      bVar5 = DLog_IsActive();
-      fVar14 = auVar15._0_4_;
-      if (bVar5) {
-        bVar5 = DLog_CreateContext(&local_11d8,0,local_1078,0x1000);
-        fVar14 = auVar15._0_4_;
-        if (bVar5) {
-          bVar5 = DLog_IsActive();
-          fVar14 = auVar15._0_4_;
-          if (bVar5) {
-            bVar5 = DLog_BeginEvent(&local_11d8,"dlog_event_loot_spawn_summary_zone");
-            fVar14 = auVar15._0_4_;
+      value = pBVar3->name;
+      bVar2 = DLog_IsActive();
+      fVar11 = auVar12._0_4_;
+      if (bVar2) {
+        bVar2 = DLog_CreateContext(&local_11d8,0,local_1078,0x1000);
+        fVar11 = auVar12._0_4_;
+        if (bVar2) {
+          bVar2 = DLog_IsActive();
+          fVar11 = auVar12._0_4_;
+          if (bVar2) {
+            bVar2 = DLog_BeginEvent(&local_11d8,"dlog_event_loot_spawn_summary_zone");
+            fVar11 = auVar12._0_4_;
             local_11d8.autoEndEvent = true;
-            if (bVar5) {
-              bVar5 = DLog_String(&local_11d8,"loot_zone_name",pcVar12,false);
-              fVar14 = auVar15._0_4_;
-              if (bVar5) {
-                bVar5 = DLog_String(&local_11d8,"loot_set_name",pcVar3,false);
-                fVar14 = auVar15._0_4_;
-                if (bVar5) {
-                  bVar5 = DLog_UInt16(&local_11d8,"loot_zone_count",uVar8);
-                  fVar14 = auVar15._0_4_;
-                  if (bVar5) {
-                    bVar5 = DLog_Float32(&local_11d8,"loot_zone_percent",fVar14);
-                    fVar14 = auVar15._0_4_;
-                    if (bVar5) {
+            if (bVar2) {
+              bVar2 = DLog_String(&local_11d8,"loot_zone_name",pcVar9,false);
+              fVar11 = auVar12._0_4_;
+              if (bVar2) {
+                bVar2 = DLog_String(&local_11d8,"loot_set_name",value,false);
+                fVar11 = auVar12._0_4_;
+                if (bVar2) {
+                  bVar2 = DLog_UInt16(&local_11d8,"loot_zone_count",uVar5);
+                  fVar11 = auVar12._0_4_;
+                  if (bVar2) {
+                    bVar2 = DLog_Float32(&local_11d8,"loot_zone_percent",fVar11);
+                    fVar11 = auVar12._0_4_;
+                    if (bVar2) {
                       DLog_RecordContext(&local_11d8);
-                      fVar14 = auVar15._0_4_;
+                      fVar11 = auVar12._0_4_;
                     }
                   }
                 }
@@ -4001,27 +4021,27 @@ BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_L
           }
         }
       }
-      local_1200 = (double)fVar14;
-      pSVar4 = (local_11e8->spawnGroupLoot).zones;
-      local_1208 = (uint)puVar7[2000];
-      local_1210 = (char *)CONCAT44(local_1210._4_4_,(uint)puVar7[1000]);
+      local_1200 = (double)fVar11;
+      pSVar1 = (local_11e8->spawnGroupLoot).zones;
+      local_1208 = (uint)puVar4[2000];
+      local_1210 = (char *)CONCAT44(local_1210._4_4_,(uint)puVar4[1000]);
       local_1218 = (double)CONCAT44(local_1218._4_4_,
-                                    (uint)(ushort)(*(short *)((longlong)&pSVar4->pointCount + lVar10
-                                                             ) - puVar7[2000]));
-      local_1220 = (uint)*(ushort *)((longlong)&pSVar4->clusterCount + lVar10);
-      local_1228 = (uint)(ushort)(*puVar7 - puVar7[1000]);
-      local_11f8 = pcVar12;
-      local_11f0 = pcVar3;
+                                    (uint)(ushort)(*(short *)((longlong)&pSVar1->pointCount + lVar7)
+                                                  - puVar4[2000]));
+      local_1220 = (uint)*(ushort *)((longlong)&pSVar1->clusterCount + lVar7);
+      local_1228 = (uint)(ushort)(*puVar4 - puVar4[1000]);
+      local_11f8 = pcVar9;
+      local_11f0 = value;
       Com_Printf(0x2001d,
                  " Zone at  %12.3f %12.3f  %5d items (%5d c %5d p) %5d caches (%5d cp) (%5.1f percent) %s with set %s\n"
                 );
-      pMVar13 = local_11e8;
+      pMVar10 = local_11e8;
     }
-    lVar9 = lVar9 + 1;
-    puVar7 = puVar7 + 1;
-    lVar10 = lVar10 + 0x38;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
+    lVar6 = lVar6 + 1;
+    puVar4 = puVar4 + 1;
+    lVar7 = lVar7 + 0x38;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   return;
 }
 
@@ -4056,32 +4076,32 @@ BG_SpawnGroup_Loot_ReportZones(BG_SpawnGroup_Loot_Table *param_1,BG_SpawnGroup_L
 
 void __cdecl
 BG_SpawnGroup_Loot_Spawn
-          (BG_SpawnGroup_Loot *param_1,uint param_2,StringTable *param_3,StringTable *param_4,
-          char *param_5,BG_SpawnGroup_Loot_Table *param_6,bool param_7)
+          (BG_SpawnGroup_Loot *loot,uint seed,StringTable *lootTable,StringTable *zoneMapTable,
+          char *lootTableFilter,BG_SpawnGroup_Loot_Table *table,bool printResultsToConsole)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  BG_SpawnGroup_Loot_Caches *pBVar3;
-  SpawnGroupZone *pSVar4;
-  SpawnGroupPoint *pSVar5;
-  BG_SpawnGroup_Loot_CacheType *pBVar6;
-  MapEnts *pMVar7;
-  BG_SpawnGroup_Loot *pBVar8;
-  BG_SpawnGroup_Loot_Counts *pBVar9;
-  bool bVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
-  int iVar13;
-  byte bVar14;
-  ushort uVar15;
-  uint uVar16;
-  uint uVar17;
+  ushort value;
+  ushort value_00;
+  BG_SpawnGroup_Loot_Caches *pBVar1;
+  SpawnGroupZone *pSVar2;
+  SpawnGroupPoint *pSVar3;
+  BG_SpawnGroup_Loot_CacheType *pBVar4;
+  MapEnts *pMVar5;
+  BG_SpawnGroup_Loot *loot_00;
+  BG_SpawnGroup_Loot_Counts *counts;
+  bool bVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  int iVar9;
+  byte bVar10;
+  ushort uVar11;
+  uint uVar12;
+  uint uVar13;
   ushort *_Dst;
-  uchar *puVar18;
+  uchar *puVar14;
   ushort *_Dst_00;
-  longlong lVar20;
-  ulonglong uVar21;
+  longlong lVar16;
+  ulonglong uVar17;
   undefined1 auStackY_1228 [32];
   uint local_11e8 [2];
   uint local_11e0;
@@ -4091,44 +4111,45 @@ BG_SpawnGroup_Loot_Spawn
   DLogContext local_11b8;
   undefined1 local_1058 [4096];
   ulonglong local_58;
-  ulonglong uVar19;
+  ulonglong uVar15;
   
-  pMVar7 = cm.mapEnts;
+  pMVar5 = cm.mapEnts;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1228;
-  local_11c8 = param_6;
-  local_11e8[0] = param_2;
-  local_11d8 = param_1;
-  if (((param_6 == (BG_SpawnGroup_Loot_Table *)0x0) || (param_1 == (BG_SpawnGroup_Loot *)0x0)) ||
-     (param_3 == (StringTable *)0x0)) {
+  local_11c8 = table;
+  local_11e8[0] = seed;
+  local_11d8 = loot;
+  if (((table == (BG_SpawnGroup_Loot_Table *)0x0) || (loot == (BG_SpawnGroup_Loot *)0x0)) ||
+     (lootTable == (StringTable *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x7f7,ASSERT_TYPE_ASSERT,"(table && loot && lootTable)","%s");
   }
   if (((cm.mapEnts)->spawnGroupLoot).pointCount != 0) {
-    if (param_7) {
+    if (printResultsToConsole) {
       Com_Printf(0x2001d,"\n==============================================================\n");
       Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Seed: %d\n");
       Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Table: %s\n");
       Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Filter: %s\n");
       Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] ZoneMap: %s\n");
     }
-    bVar10 = BG_SpawnGroup_Loot_ParseTable(param_6,param_3,param_4,param_5,param_1->cacheBuffer);
-    if (bVar10) {
-      local_11d0 = &param_1->itemCounts;
-      uVar11 = 0;
+    bVar6 = BG_SpawnGroup_Loot_ParseTable
+                      (table,lootTable,zoneMapTable,lootTableFilter,loot->cacheBuffer);
+    if (bVar6) {
+      local_11d0 = &loot->itemCounts;
+      uVar7 = 0;
       local_11d0->itemCount = 0;
       local_11d0->itemCountCache = 0;
-      memset((param_1->itemCounts).itemCountByType,0,0x204);
-      memset(param_1->itemCountByZone,0,2000);
-      _Dst_00 = param_1->cacheCountByZone;
+      memset((loot->itemCounts).itemCountByType,0,0x204);
+      memset(loot->itemCountByZone,0,2000);
+      _Dst_00 = loot->cacheCountByZone;
       memset(_Dst_00,0,2000);
-      memset(param_1->cachePointCountByZone,0,2000);
-      param_1->itemCountInGlobalZone = 0;
-      param_1->cacheCountInGlobalZone = 0;
-      _Dst = param_1->itemCountsBySet[1].itemCountByDef;
-      uVar15 = 0;
-      param_1->cachePointCountInGlobalZone = 0;
-      lVar20 = 0x1d;
+      memset(loot->cachePointCountByZone,0,2000);
+      loot->itemCountInGlobalZone = 0;
+      loot->cacheCountInGlobalZone = 0;
+      _Dst = loot->itemCountsBySet[1].itemCountByDef;
+      uVar11 = 0;
+      loot->cachePointCountInGlobalZone = 0;
+      lVar16 = 0x1d;
       do {
         ((BG_SpawnGroup_Loot_Counts *)(_Dst + -0x34))->itemCount = 0;
         ((BG_SpawnGroup_Loot_Counts *)(_Dst + -0x34))->itemCountCache = 0;
@@ -4143,21 +4164,21 @@ BG_SpawnGroup_Loot_Spawn
         _Dst[0xce] = 0;
         _Dst[0xcf] = 0;
         _Dst = _Dst + 0x104;
-        lVar20 = lVar20 + -1;
-      } while (lVar20 != 0);
-      if ((param_1->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
-         (bVar14 = 0, param_1->cacheBuffer->cacheTypeCount != '\0')) {
+        lVar16 = lVar16 + -1;
+      } while (lVar16 != 0);
+      if ((loot->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
+         (bVar10 = 0, loot->cacheBuffer->cacheTypeCount != '\0')) {
         do {
-          pBVar3 = param_1->cacheBuffer;
-          pBVar6 = pBVar3->cacheTypes + bVar14;
-          (pBVar6->contents).itemCount = 0;
-          (pBVar6->contents).itemCountCache = 0;
-          memset(pBVar3->cacheTypes[bVar14].contents.itemCountByType,0,0x204);
-          bVar14 = bVar14 + 1;
-        } while (bVar14 < param_1->cacheBuffer->cacheTypeCount);
+          pBVar1 = loot->cacheBuffer;
+          pBVar4 = pBVar1->cacheTypes + bVar10;
+          (pBVar4->contents).itemCount = 0;
+          (pBVar4->contents).itemCountCache = 0;
+          memset(pBVar1->cacheTypes[bVar10].contents.itemCountByType,0,0x204);
+          bVar10 = bVar10 + 1;
+        } while (bVar10 < loot->cacheBuffer->cacheTypeCount);
       }
       BG_srand(local_11e8);
-      if (param_7) {
+      if (printResultsToConsole) {
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Table Has %d itemDefs\n");
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Table Has %d types\n");
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Table Has %d sets\n");
@@ -4166,38 +4187,39 @@ BG_SpawnGroup_Loot_Spawn
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Map Has %d points\n");
       }
       Sys_ProfBeginNamedEvent(0xfff5f5dc,"BG_SpawnGroup_Loot_SpawnZone");
-      BG_SpawnGroup_Loot_SpawnZone(param_1,param_6,-1,local_11e8,param_7);
-      if ((pMVar7->spawnGroupLoot).zoneCount != 0) {
+      BG_SpawnGroup_Loot_SpawnZone(loot,table,-1,local_11e8,printResultsToConsole);
+      if ((pMVar5->spawnGroupLoot).zoneCount != 0) {
         do {
-          BG_SpawnGroup_Loot_SpawnZone(param_1,param_6,(uint)uVar15,local_11e8,param_7);
-          uVar15 = uVar15 + 1;
-        } while (uVar15 < (pMVar7->spawnGroupLoot).zoneCount);
+          BG_SpawnGroup_Loot_SpawnZone(loot,table,(uint)uVar11,local_11e8,printResultsToConsole);
+          uVar11 = uVar11 + 1;
+        } while (uVar11 < (pMVar5->spawnGroupLoot).zoneCount);
       }
-      iVar13 = 1;
-      (param_1->itemCounts).itemCountCache = 0;
-      if (1 < param_6->cacheSetCount) {
-        puVar18 = param_6->cacheSets;
+      iVar9 = 1;
+      (loot->itemCounts).itemCountCache = 0;
+      if (1 < table->cacheSetCount) {
+        puVar14 = table->cacheSets;
         do {
-          puVar18 = puVar18 + 1;
-          BG_SpawnGroup_Loot_SpawnCachesMatchingSet(*puVar18,param_1,param_6,local_11e8,param_7);
-          iVar13 = iVar13 + 1;
-        } while (iVar13 < (int)(uint)param_6->cacheSetCount);
+          puVar14 = puVar14 + 1;
+          BG_SpawnGroup_Loot_SpawnCachesMatchingSet
+                    (*puVar14,loot,table,local_11e8,printResultsToConsole);
+          iVar9 = iVar9 + 1;
+        } while (iVar9 < (int)(uint)table->cacheSetCount);
       }
-      pMVar7 = cm.mapEnts;
+      pMVar5 = cm.mapEnts;
       local_11e0 = 0;
-      uVar12 = uVar11;
-      uVar21 = uVar11;
+      uVar8 = uVar7;
+      uVar17 = uVar7;
       if (((cm.mapEnts)->spawnGroupLoot).zoneCount != 0) {
         do {
-          uVar19 = 0;
-          if (55999 < (longlong)uVar21) break;
-          uVar17 = (uint)uVar11;
-          if ((param_6->cacheFixedForZone[uVar12] != false) &&
-             (pSVar4 = (pMVar7->spawnGroupLoot).zones,
-             *(short *)((longlong)&pSVar4->pointCount + uVar21) != 0)) {
+          uVar15 = 0;
+          if (55999 < (longlong)uVar17) break;
+          uVar13 = (uint)uVar7;
+          if ((table->cacheFixedForZone[uVar8] != false) &&
+             (pSVar2 = (pMVar5->spawnGroupLoot).zones,
+             *(short *)((longlong)&pSVar2->pointCount + uVar17) != 0)) {
             do {
-              uVar15 = *(ushort *)(*(longlong *)((longlong)&pSVar4->points + uVar21) + uVar19 * 2);
-              if ((pMVar7->spawnGroupLoot).pointCount <= uVar15) {
+              uVar11 = *(ushort *)(*(longlong *)((longlong)&pSVar2->points + uVar17) + uVar15 * 2);
+              if ((pMVar5->spawnGroupLoot).pointCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp"
                                    ,0x655,ASSERT_TYPE_ASSERT,
@@ -4205,85 +4227,85 @@ BG_SpawnGroup_Loot_Spawn
                                    "pointIndex doesn\'t index group.pointCount\n\t%i not in [0, %i)"
                                   );
               }
-              pSVar5 = (pMVar7->spawnGroupLoot).points;
-              if (pSVar5[uVar15].cluster == 0xfffd) {
-                pSVar5[uVar15].cluster = 0xfffc;
+              pSVar3 = (pMVar5->spawnGroupLoot).points;
+              if (pSVar3[uVar11].cluster == 0xfffd) {
+                pSVar3[uVar11].cluster = 0xfffc;
               }
-              uVar16 = (int)uVar19 + 1;
-              uVar19 = (ulonglong)uVar16;
-              param_6 = local_11c8;
-              uVar17 = local_11e0;
-            } while (uVar16 < *(ushort *)((longlong)&pSVar4->pointCount + uVar21));
+              uVar12 = (int)uVar15 + 1;
+              uVar15 = (ulonglong)uVar12;
+              table = local_11c8;
+              uVar13 = local_11e0;
+            } while (uVar12 < *(ushort *)((longlong)&pSVar2->pointCount + uVar17));
           }
-          local_11e0 = uVar17 + 1;
-          uVar11 = (ulonglong)local_11e0;
-          uVar12 = uVar12 + 1;
-          uVar21 = uVar21 + 0x38;
-        } while ((int)local_11e0 < (int)(uint)(pMVar7->spawnGroupLoot).zoneCount);
+          local_11e0 = uVar13 + 1;
+          uVar7 = (ulonglong)local_11e0;
+          uVar8 = uVar8 + 1;
+          uVar17 = uVar17 + 0x38;
+        } while ((int)local_11e0 < (int)(uint)(pMVar5->spawnGroupLoot).zoneCount);
         _Dst_00 = local_11d8->cacheCountByZone;
-        param_1 = local_11d8;
+        loot = local_11d8;
       }
-      if (param_1->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) {
-        BG_SpawnGroup_Loot_PickAllCacheContents(param_1,param_6,local_11e8,param_7);
+      if (loot->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) {
+        BG_SpawnGroup_Loot_PickAllCacheContents(loot,table,local_11e8,printResultsToConsole);
       }
       Sys_ProfEndNamedEvent();
-      if (param_7) {
-        uVar17 = (uint)param_1->cachePointCountInGlobalZone;
-        lVar20 = 1000;
+      if (printResultsToConsole) {
+        uVar13 = (uint)loot->cachePointCountInGlobalZone;
+        lVar16 = 1000;
         local_11e0 = 1;
         do {
-          uVar17 = uVar17 + _Dst_00[1000];
+          uVar13 = uVar13 + _Dst_00[1000];
           if (_Dst_00[1000] != 0) {
             local_11e0 = local_11e0 + 1;
           }
           _Dst_00 = _Dst_00 + 1;
-          lVar20 = lVar20 + -1;
-        } while (lVar20 != 0);
+          lVar16 = lVar16 + -1;
+        } while (lVar16 != 0);
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Map Has %d cache points\n");
-        pBVar9 = local_11d0;
+        counts = local_11d0;
         Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Spawned %d items\n");
-        pBVar8 = local_11d8;
-        if (uVar17 != 0) {
+        loot_00 = local_11d8;
+        if (uVar13 != 0) {
           Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Spawned %d caches (%5.1f percent)\n");
           Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Average %5.1f caches per zone\n");
           Com_Printf(0x2001d,"[SPAWNGROUP_LOOT] Cache Zones Empty = %d\n");
         }
-        BG_SpawnGroup_Loot_ReportCounts(param_6,pBVar8,pBVar9,'\0','\0',true);
-        BG_SpawnGroup_Loot_ReportZones(param_6,pBVar8);
-        uVar11 = 1;
-        if (1 < param_6->setCount) {
+        BG_SpawnGroup_Loot_ReportCounts(table,loot_00,counts,'\0','\0',true);
+        BG_SpawnGroup_Loot_ReportZones(table,loot_00);
+        uVar7 = 1;
+        if (1 < table->setCount) {
           do {
-            if ((param_6->sets[uVar11].flags & 4) == 0) {
+            if ((table->sets[uVar7].flags & 4) == 0) {
               BG_SpawnGroup_Loot_ReportCounts
-                        (param_6,pBVar8,pBVar8->itemCountsBySet + uVar11,'\0',(uchar)uVar11,true);
+                        (table,loot_00,loot_00->itemCountsBySet + uVar7,'\0',(uchar)uVar7,true);
             }
-            bVar14 = (uchar)uVar11 + 1;
-            uVar11 = (ulonglong)bVar14;
-          } while (bVar14 < param_6->setCount);
+            bVar10 = (uchar)uVar7 + 1;
+            uVar7 = (ulonglong)bVar10;
+          } while (bVar10 < table->setCount);
         }
-        uVar15 = pBVar9->itemCount;
-        uVar1 = ((cm.mapEnts)->spawnGroupLoot).zoneCount;
-        uVar2 = ((cm.mapEnts)->spawnGroupLoot).pointCount;
-        bVar10 = DLog_IsActive();
-        if (((bVar10) && (bVar10 = DLog_CreateContext(&local_11b8,0,local_1058,0x1000), bVar10)) &&
-           (bVar10 = DLog_IsActive(), bVar10)) {
-          bVar10 = DLog_BeginEvent(&local_11b8,"dlog_event_loot_spawn_summary_total");
+        uVar11 = counts->itemCount;
+        value = ((cm.mapEnts)->spawnGroupLoot).zoneCount;
+        value_00 = ((cm.mapEnts)->spawnGroupLoot).pointCount;
+        bVar6 = DLog_IsActive();
+        if (((bVar6) && (bVar6 = DLog_CreateContext(&local_11b8,0,local_1058,0x1000), bVar6)) &&
+           (bVar6 = DLog_IsActive(), bVar6)) {
+          bVar6 = DLog_BeginEvent(&local_11b8,"dlog_event_loot_spawn_summary_total");
           local_11b8.autoEndEvent = true;
-          if (((bVar10) && (bVar10 = DLog_UInt16(&local_11b8,"total_count_items",uVar15), bVar10))
-             && ((bVar10 = DLog_UInt16(&local_11b8,"total_count_points",uVar2), bVar10 &&
-                 (bVar10 = DLog_UInt16(&local_11b8,"total_count_zones",uVar1), bVar10)))) {
+          if (((bVar6) && (bVar6 = DLog_UInt16(&local_11b8,"total_count_items",uVar11), bVar6)) &&
+             ((bVar6 = DLog_UInt16(&local_11b8,"total_count_points",value_00), bVar6 &&
+              (bVar6 = DLog_UInt16(&local_11b8,"total_count_zones",value), bVar6)))) {
             DLog_RecordContext(&local_11b8);
           }
         }
-        if ((pBVar8->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
-           (uVar11 = 1, 1 < pBVar8->cacheBuffer->cacheTypeCount)) {
+        if ((loot_00->cacheBuffer != (BG_SpawnGroup_Loot_Caches *)0x0) &&
+           (uVar7 = 1, 1 < loot_00->cacheBuffer->cacheTypeCount)) {
           do {
             BG_SpawnGroup_Loot_ReportCounts
-                      (param_6,pBVar8,&pBVar8->cacheBuffer->cacheTypes[uVar11].contents,
-                       (uchar)uVar11,'\0',false);
-            bVar14 = (uchar)uVar11 + 1;
-            uVar11 = (ulonglong)bVar14;
-          } while (bVar14 < pBVar8->cacheBuffer->cacheTypeCount);
+                      (table,loot_00,&loot_00->cacheBuffer->cacheTypes[uVar7].contents,(uchar)uVar7,
+                       '\0',false);
+            bVar10 = (uchar)uVar7 + 1;
+            uVar7 = (ulonglong)bVar10;
+          } while (bVar10 < loot_00->cacheBuffer->cacheTypeCount);
         }
       }
       Com_Printf(0x1d,
@@ -4323,31 +4345,31 @@ BG_SpawnGroup_Loot_Spawn
 
 uchar __cdecl
 BG_SpawnGroup_Loot_PickSingleItem
-          (BG_SpawnGroup_Loot_Table *param_1,char *param_2,int param_3,int param_4,char *param_5,
-          uint *param_6)
+          (BG_SpawnGroup_Loot_Table *lootTable,char *typeName,int rarityMin,int rarityMax,
+          char *setName,uint *seed)
 
 {
   undefined8 uVar1;
   uchar uVar2;
-  BG_SpawnGroup_Loot_Set *pBVar3;
+  BG_SpawnGroup_Loot_Set *set;
   BG_SpawnGroup_Loot_SetReq local_38;
   
-  if ((param_1 != (BG_SpawnGroup_Loot_Table *)0x0) && (param_6 != (uint *)0x0)) {
-    uVar2 = BG_SpawnGroup_Loot_FindSetIndex(param_1,param_5);
+  if ((lootTable != (BG_SpawnGroup_Loot_Table *)0x0) && (seed != (uint *)0x0)) {
+    uVar2 = BG_SpawnGroup_Loot_FindSetIndex(lootTable,setName);
     if (uVar2 == '\0') {
-      uVar2 = param_1->setForZoneDefault;
+      uVar2 = lootTable->setForZoneDefault;
     }
-    pBVar3 = BG_SpawnGroup_Loot_GetSet(param_1,uVar2);
+    set = BG_SpawnGroup_Loot_GetSet(lootTable,uVar2);
     singleItemZone.set = (BG_SpawnGroup_Loot_Set *)0x0;
     singleItemZone._28_4_ = 0;
     memset(&singleItemZone.field_0x29,0,0x1e017);
     singleItemZone.loot = &singleItemLoot;
-    singleItemZone.seed = param_6;
+    singleItemZone.seed = seed;
     singleItemZone.zoneid = -2;
     singleItemZone.printResultsToConsole = false;
-    singleItemZone.typeCount = (ushort)param_1->itemTypeCount;
-    singleItemZone.table = param_1;
-    BG_SpawnGroup_Loot_BeginCurrentZoneForSet(&singleItemZone,pBVar3);
+    singleItemZone.typeCount = (ushort)lootTable->itemTypeCount;
+    singleItemZone.table = lootTable;
+    BG_SpawnGroup_Loot_BeginCurrentZoneForSet(&singleItemZone,set);
     local_38.def = (BG_SpawnGroup_Loot_ItemDef *)0x0;
     local_38.type = '\0';
     local_38._9_1_ = 0;
@@ -4358,13 +4380,13 @@ BG_SpawnGroup_Loot_PickSingleItem
     local_38.max = 0;
     local_38.num = 0;
     local_38._22_2_ = 0;
-    uVar2 = BG_SpawnGroup_Loot_FindTypeIndex(param_1,param_2);
+    uVar2 = BG_SpawnGroup_Loot_FindTypeIndex(lootTable,typeName);
     uVar1 = local_38._8_8_;
     local_38.type = uVar2;
-    local_38.rarityMin = (ushort)param_3;
+    local_38.rarityMin = (ushort)rarityMin;
     local_38.min = 1;
     local_38.chance = SUB82(uVar1,6);
-    local_38.rarityMax = (ushort)param_4;
+    local_38.rarityMax = (ushort)rarityMax;
     BG_SpawnGroup_Loot_PickItem(&singleItemZone,&local_38);
     return singleItemZone.item.defIndex;
   }
@@ -4376,34 +4398,34 @@ BG_SpawnGroup_Loot_PickSingleItem
 
 // 1403A4790  BG_SpawnGroup_IsPointLootCacheCluster  (bgame_mp/bg_spawngroup_loot.cpp:2194)
 
-bool __cdecl BG_SpawnGroup_IsPointLootCacheCluster(SpawnGroupPoint *param_1)
+bool __cdecl BG_SpawnGroup_IsPointLootCacheCluster(SpawnGroupPoint *point)
 
 {
-  return (ushort)(param_1->cluster + 4) < 2;
+  return (ushort)(point->cluster + 4) < 2;
 }
 
 
 // 1403A8680  BG_SpawnGroup_Loot_PrintNodeError  (bgame_mp/bg_spawngroup_loot.cpp:2207)
 
-void __cdecl BG_SpawnGroup_Loot_PrintNodeError(SpawnGroupPoint *param_1,LootNodeErrorCode param_2)
+void __cdecl BG_SpawnGroup_Loot_PrintNodeError(SpawnGroupPoint *point,LootNodeErrorCode error)
 
 {
   ushort uVar1;
-  char *pcVar2;
+  char *fmt;
   
-  uVar1 = param_1->cluster;
+  uVar1 = point->cluster;
   if ((ushort)(uVar1 + 4) < 2) {
-    pcVar2 = "[SPAWNGROUP_LOOT] ERROR: Cache node %s at %s.\n";
-    vtos(&param_1->origin);
+    fmt = "[SPAWNGROUP_LOOT] ERROR: Cache node %s at %s.\n";
+    vtos(&point->origin);
   }
   else {
-    vtos(&param_1->origin);
-    pcVar2 = "[SPAWNGROUP_LOOT] ERROR: Quest node %s at %s.\n";
+    vtos(&point->origin);
+    fmt = "[SPAWNGROUP_LOOT] ERROR: Quest node %s at %s.\n";
     if (uVar1 != 0xfffb) {
-      pcVar2 = "[SPAWNGROUP_LOOT] ERROR: Loot  node %s at %s.\n";
+      fmt = "[SPAWNGROUP_LOOT] ERROR: Loot  node %s at %s.\n";
     }
   }
-  Com_PrintError(0x1d,pcVar2);
+  Com_PrintError(0x1d,fmt);
   return;
 }
 
@@ -4435,77 +4457,77 @@ void __cdecl BG_SpawnGroup_Loot_PrintNodeError(SpawnGroupPoint *param_1,LootNode
 void __cdecl BG_SpawnGroup_Loot_FindOverlappingNodes(void)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *v;
+  short sVar1;
   short sVar2;
-  short sVar3;
+  SpawnGroupPoint *pSVar3;
   SpawnGroupPoint *pSVar4;
-  SpawnGroupPoint *pSVar5;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  char *pcVar9;
+  char *fmt;
+  longlong lVar8;
+  longlong lVar9;
   longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  longlong lVar13;
-  ulonglong uVar14;
+  ulonglong uVar12;
+  float fVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
   
-  uVar14 = (ulonglong)((cm.mapEnts)->spawnGroupLoot).pointCount;
-  if (uVar14 != 0) {
+  uVar12 = (ulonglong)((cm.mapEnts)->spawnGroupLoot).pointCount;
+  if (uVar12 != 0) {
+    lVar9 = 0;
     lVar11 = 0;
-    lVar13 = 0;
-    fVar16 = 4900.0;
-    fVar17 = 256.0;
-    fVar18 = 2025.0;
+    fVar14 = 4900.0;
+    fVar15 = 256.0;
+    fVar16 = 2025.0;
     do {
-      pSVar4 = ((cm.mapEnts)->spawnGroupLoot).points;
-      if (*(short *)((longlong)&pSVar4->cluster + lVar13) != -5) {
+      pSVar3 = ((cm.mapEnts)->spawnGroupLoot).points;
+      if (*(short *)((longlong)&pSVar3->cluster + lVar11) != -5) {
+        lVar8 = 0;
         lVar10 = 0;
-        lVar12 = 0;
         do {
-          if (lVar10 != lVar11) {
-            pSVar5 = ((cm.mapEnts)->spawnGroupLoot).points;
-            sVar2 = *(short *)((longlong)&pSVar5->cluster + lVar12);
-            pvVar1 = (vec3_t *)((longlong)&pSVar5->origin + lVar12);
-            if (sVar2 != -5) {
-              fVar6 = *(float *)((longlong)&pSVar4->origin + lVar13) - pvVar1->v[0];
-              fVar7 = *(float *)((longlong)&pSVar4->origin + lVar13 + 4) - pvVar1->v[1];
-              sVar3 = *(short *)((longlong)&pSVar4->cluster + lVar13);
-              fVar8 = *(float *)((longlong)&pSVar4->origin + lVar13 + 8) - pvVar1->v[2];
-              if (((1 < (ushort)(sVar3 + 4U)) || (fVar15 = fVar16, 1 < (ushort)(sVar2 + 4U))) &&
-                 (((ushort)(sVar3 + 4U) < 2 || (fVar15 = fVar18, (ushort)(sVar2 + 4U) < 2)))) {
-                fVar15 = fVar17;
+          if (lVar8 != lVar9) {
+            pSVar4 = ((cm.mapEnts)->spawnGroupLoot).points;
+            sVar1 = *(short *)((longlong)&pSVar4->cluster + lVar10);
+            v = (vec3_t *)((longlong)&pSVar4->origin + lVar10);
+            if (sVar1 != -5) {
+              fVar5 = *(float *)((longlong)&pSVar3->origin + lVar11) - v->v[0];
+              fVar6 = *(float *)((longlong)&pSVar3->origin + lVar11 + 4) - v->v[1];
+              sVar2 = *(short *)((longlong)&pSVar3->cluster + lVar11);
+              fVar7 = *(float *)((longlong)&pSVar3->origin + lVar11 + 8) - v->v[2];
+              if (((1 < (ushort)(sVar2 + 4U)) || (fVar13 = fVar14, 1 < (ushort)(sVar1 + 4U))) &&
+                 (((ushort)(sVar2 + 4U) < 2 || (fVar13 = fVar16, (ushort)(sVar1 + 4U) < 2)))) {
+                fVar13 = fVar15;
               }
-              if (fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8 < fVar15) {
-                if (s_lootNodeErrorsPerPoint[lVar10] == NONE) {
-                  s_lootNodeErrorsPerPoint[lVar10] = IS_DUPLICATE;
+              if (fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7 < fVar13) {
+                if (s_lootNodeErrorsPerPoint[lVar8] == NONE) {
+                  s_lootNodeErrorsPerPoint[lVar8] = IS_DUPLICATE;
                 }
-                if ((ushort)(sVar2 + 4U) < 2) {
-                  vtos(pvVar1);
-                  pcVar9 = "[SPAWNGROUP_LOOT] ERROR: Cache node %s at %s.\n";
+                if ((ushort)(sVar1 + 4U) < 2) {
+                  vtos(v);
+                  fmt = "[SPAWNGROUP_LOOT] ERROR: Cache node %s at %s.\n";
                 }
                 else {
-                  vtos(pvVar1);
-                  pcVar9 = "[SPAWNGROUP_LOOT] ERROR: Quest node %s at %s.\n";
-                  if (sVar2 != -5) {
-                    pcVar9 = "[SPAWNGROUP_LOOT] ERROR: Loot  node %s at %s.\n";
+                  vtos(v);
+                  fmt = "[SPAWNGROUP_LOOT] ERROR: Quest node %s at %s.\n";
+                  if (sVar1 != -5) {
+                    fmt = "[SPAWNGROUP_LOOT] ERROR: Loot  node %s at %s.\n";
                   }
                 }
-                Com_PrintError(0x1d,pcVar9);
+                Com_PrintError(0x1d,fmt);
               }
             }
           }
-          lVar10 = lVar10 + 1;
-          lVar12 = lVar12 + 0x1c;
-        } while (lVar10 < (longlong)uVar14);
+          lVar8 = lVar8 + 1;
+          lVar10 = lVar10 + 0x1c;
+        } while (lVar8 < (longlong)uVar12);
       }
-      lVar11 = lVar11 + 1;
-      lVar13 = lVar13 + 0x1c;
-    } while (lVar11 < (longlong)uVar14);
+      lVar9 = lVar9 + 1;
+      lVar11 = lVar11 + 0x1c;
+    } while (lVar9 < (longlong)uVar12);
   }
   return;
 }
@@ -4514,10 +4536,10 @@ void __cdecl BG_SpawnGroup_Loot_FindOverlappingNodes(void)
 // 1403A8630  BG_SpawnGroup_Loot_PrintClusterError  (bgame_mp/bg_spawngroup_loot.cpp:2317)
 
 void __cdecl
-BG_SpawnGroup_Loot_PrintClusterError(SpawnGroupCluster *param_1,LootClusterErrorCode param_2)
+BG_SpawnGroup_Loot_PrintClusterError(SpawnGroupCluster *cluster,LootClusterErrorCode error)
 
 {
-  vtos(&(param_1->bounds).midPoint);
+  vtos(&(cluster->bounds).midPoint);
   Com_PrintError(0x1d,"[SPAWNGROUP_LOOT] ERROR: Loot cluster centered at %s %s.\n");
   return;
 }
@@ -4731,16 +4753,16 @@ LAB_1403ac579:
 
 // 1403A5A20  BG_SpawnGroup_Loot_GetNodeError  (bgame_mp/bg_spawngroup_loot.cpp:2354)
 
-LootNodeErrorCode __cdecl BG_SpawnGroup_Loot_GetNodeError(uint param_1)
+LootNodeErrorCode __cdecl BG_SpawnGroup_Loot_GetNodeError(uint pointIndex)
 
 {
-  if (0xfffe < param_1) {
+  if (0xfffe < pointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_spawngroup_loot.cpp",
                        0x933,ASSERT_TYPE_ASSERT,"(unsigned)( pointIndex ) < (unsigned)( 65535 )",
                        "pointIndex doesn\'t index SPAWNGROUP_LOOT_MAX_POINTS\n\t%i not in [0, %i)");
   }
-  return s_lootNodeErrorsPerPoint[param_1];
+  return s_lootNodeErrorsPerPoint[pointIndex];
 }
 
 

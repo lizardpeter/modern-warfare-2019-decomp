@@ -103,15 +103,15 @@ bool __cdecl CG_HaveMapEntsEffectsMultipleRoots(void)
 
 // 141BF9690  CG_IsSoundAliasInRange  (cgame/cg_client_side_effects.cpp:91)
 
-bool __cdecl CG_IsSoundAliasInRange(vec3_t *param_1,SndAliasList *param_2)
+bool __cdecl CG_IsSoundAliasInRange(vec3_t *origin,SndAliasList *list)
 
 {
   float fVar1;
   float fVar2;
   
-  if ((param_2 != (SndAliasList *)0x0) && (param_2->head != (SndAlias *)0x0)) {
-    fVar2 = param_2->head->distMax;
-    fVar1 = SND_DistSqToNearestListener(param_1);
+  if ((list != (SndAliasList *)0x0) && (list->head != (SndAlias *)0x0)) {
+    fVar2 = list->head->distMax;
+    fVar1 = SND_DistSqToNearestListener(origin);
     return fVar1 <= fVar2 * fVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -122,13 +122,14 @@ bool __cdecl CG_IsSoundAliasInRange(vec3_t *param_1,SndAliasList *param_2)
 
 // 141BFF240  CG_SetIntervalSoundTimer  (cgame/cg_client_side_effects.cpp:101)
 
-uint __cdecl CG_SetIntervalSoundTimer(ClientIntervalSoundDef *param_1,uint param_2,uint *param_3)
+uint __cdecl
+CG_SetIntervalSoundTimer(ClientIntervalSoundDef *intervalSoundDef,uint currentTime,uint *randSeed)
 
 {
   int iVar1;
   
-  iVar1 = BG_irand(param_1->delayMinMsec,param_1->delayMaxMsec,param_3);
-  return iVar1 + param_2;
+  iVar1 = BG_irand(intervalSoundDef->delayMinMsec,intervalSoundDef->delayMaxMsec,randSeed);
+  return iVar1 + currentTime;
 }
 
 
@@ -159,38 +160,38 @@ uint __cdecl CG_SetIntervalSoundTimer(ClientIntervalSoundDef *param_1,uint param
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_PlayOneshotEffect(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_PlayOneshotEffect(LocalClientNum_t localClientNum,uint oneshotIndex)
 
 {
   ParticleSystemHandle PVar1;
   CgClientSideEffectsSystem *this;
-  vec3_t *pvVar2;
+  vec3_t *origin;
   undefined1 auStackY_a8 [32];
   FXRegisteredDef local_68;
   tmat33_t<vec3_t> local_60;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= oneshotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x6d,ASSERT_TYPE_ASSERT,"(oneshotIndex < effectsData->oneshotEffectCount)",
                        "%s");
   }
-  pvVar2 = &((cm.mapEnts)->clientSideEffects).oneshotEffects[param_2].origin;
-  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(param_1);
-  local_68.m_particleSystemDef = *(ParticleSystemDef **)((longlong)pvVar2 + 0x20);
+  origin = &((cm.mapEnts)->clientSideEffects).oneshotEffects[oneshotIndex].origin;
+  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(localClientNum);
+  local_68.m_particleSystemDef = *(ParticleSystemDef **)((longlong)origin + 0x20);
   PVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
   if (local_68.m_particleSystemDef != (ParticleSystemDef *)0x0) {
-    AnglesToAxis(pvVar2 + 1,&local_60);
+    AnglesToAxis(origin + 1,&local_60);
     PVar1 = FX_PlayOrientedEffect
-                      (param_1,&local_68,*(int *)((longlong)pvVar2 + 0x1c),pvVar2,&local_60);
+                      (localClientNum,&local_68,*(int *)((longlong)origin + 0x1c),origin,&local_60);
     if (PVar1 == PARTICLE_SYSTEM_INVALID_HANDLE) {
       FXRegisteredDef::GetName(&local_68);
       Com_PrintWarning(0,"WARNING: failed to spawn CreateFX ID %d with fx \'%s\'.");
     }
   }
-  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= oneshotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xb00,ASSERT_TYPE_ASSERT,
@@ -199,9 +200,9 @@ void __cdecl CG_PlayOneshotEffect(LocalClientNum_t param_1,uint param_2)
                        "index doesn\'t index cm.mapEnts->clientSideEffects.oneshotEffectCount\n\t%i not in [0, %i)"
                       );
   }
-  this->m_activeOneshotFXHandles[param_2] = PVar1;
-  if (*(longlong *)((longlong)pvVar2 + 0x28) != 0) {
-    CgClientSideEffectsSystem::ActiveSounds_Add(this,OneshotEffect,param_2);
+  this->m_activeOneshotFXHandles[oneshotIndex] = PVar1;
+  if (*(longlong *)((longlong)origin + 0x28) != 0) {
+    CgClientSideEffectsSystem::ActiveSounds_Add(this,OneshotEffect,oneshotIndex);
   }
   return;
 }
@@ -211,10 +212,10 @@ void __cdecl CG_PlayOneshotEffect(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_SpatialFX_Activate(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_SpatialFX_Activate(LocalClientNum_t localClientNum,uint oneshotIndex)
 
 {
-  CG_PlayOneshotEffect(param_1,param_2);
+  CG_PlayOneshotEffect(localClientNum,oneshotIndex);
   return true;
 }
 
@@ -246,7 +247,7 @@ bool __cdecl CG_SpatialFX_Activate(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t localClientNum,uint id)
 
 {
   uint uVar1;
@@ -254,16 +255,16 @@ bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t param_1,uint param_2)
   uint uVar3;
   CgClientSideEffectsSystem *this;
   ParticleManager *this_00;
-  ParticleSystem *pPVar4;
+  ParticleSystem *pSystem;
   
   pMVar2 = cm.mapEnts;
-  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(param_1);
-  if ((pMVar2->clientSideEffects).oneshotEffectCount <= param_2) {
+  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(localClientNum);
+  if ((pMVar2->clientSideEffects).oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x9f,ASSERT_TYPE_ASSERT,"(id < effectsData->oneshotEffectCount)","%s");
   }
-  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xb22,ASSERT_TYPE_ASSERT,
@@ -272,26 +273,26 @@ bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t param_1,uint param_2)
                        "index doesn\'t index cm.mapEnts->clientSideEffects.oneshotEffectCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = this->m_activeOneshotFXHandles[param_2];
+  uVar1 = this->m_activeOneshotFXHandles[id];
   if (uVar1 != 0) {
     uVar3 = 0;
-    if (g_particleSystemsGeneration[(int)param_1][uVar1 & 0xfff].__all32 == uVar1) {
+    if (g_particleSystemsGeneration[(int)localClientNum][uVar1 & 0xfff].__all32 == uVar1) {
       uVar3 = uVar1 & 0xfff;
     }
-    pPVar4 = (ParticleSystem *)0x0;
-    if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][uVar3]) {
-      pPVar4 = g_particleSystems[(int)param_1][uVar3];
+    pSystem = (ParticleSystem *)0x0;
+    if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][uVar3]) {
+      pSystem = g_particleSystems[(int)localClientNum][uVar3];
     }
-    if (pPVar4 != (ParticleSystem *)0x0) {
-      this_00 = ParticleManager::GetParticleManager(param_1);
+    if (pSystem != (ParticleSystem *)0x0) {
+      this_00 = ParticleManager::GetParticleManager(localClientNum);
       if (this_00 == (ParticleManager *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xa9,ASSERT_TYPE_ASSERT,"(particleManager)","%s");
       }
-      ParticleManager::StopSystem(this_00,pPVar4);
+      ParticleManager::StopSystem(this_00,pSystem);
     }
-    if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+    if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xb00,ASSERT_TYPE_ASSERT,
@@ -300,10 +301,10 @@ bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t param_1,uint param_2)
                          "index doesn\'t index cm.mapEnts->clientSideEffects.oneshotEffectCount\n\t%i not in [0, %i)"
                         );
     }
-    this->m_activeOneshotFXHandles[param_2] = 0;
+    this->m_activeOneshotFXHandles[id] = 0;
   }
-  if ((pMVar2->clientSideEffects).oneshotEffects[param_2].effectSound.name != (char *)0x0) {
-    CgClientSideEffectsSystem::ActiveSounds_Remove(this,OneshotEffect,param_2);
+  if ((pMVar2->clientSideEffects).oneshotEffects[id].effectSound.name != (char *)0x0) {
+    CgClientSideEffectsSystem::ActiveSounds_Remove(this,OneshotEffect,id);
   }
   return true;
 }
@@ -333,15 +334,15 @@ bool __cdecl CG_SpatialFX_Deactivate(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl CG_SpatialFX_GetRadius(LocalClientNum_t param_1,uint param_2)
+float __cdecl CG_SpatialFX_GetRadius(LocalClientNum_t localClientNum,uint id)
 
 {
-  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xbb,ASSERT_TYPE_ASSERT,"(id < effectsData->oneshotEffectCount)","%s");
   }
-  return ((cm.mapEnts)->clientSideEffects).oneshotEffects[param_2].radius;
+  return ((cm.mapEnts)->clientSideEffects).oneshotEffects[id].radius;
 }
 
 
@@ -369,20 +370,20 @@ float __cdecl CG_SpatialFX_GetRadius(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_SpatialFX_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl CG_SpatialFX_GetOrigin(LocalClientNum_t localClientNum,uint id,vec3_t *origin)
 
 {
   ClientOneshotEffectDef *pCVar1;
   
-  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xc4,ASSERT_TYPE_ASSERT,"(id < effectsData->oneshotEffectCount)","%s");
   }
-  pCVar1 = ((cm.mapEnts)->clientSideEffects).oneshotEffects + param_2;
-  param_3->v[0] = (pCVar1->origin).v[0];
-  param_3->v[1] = (pCVar1->origin).v[1];
-  param_3->v[2] = (pCVar1->origin).v[2];
+  pCVar1 = ((cm.mapEnts)->clientSideEffects).oneshotEffects + id;
+  origin->v[0] = (pCVar1->origin).v[0];
+  origin->v[1] = (pCVar1->origin).v[1];
+  origin->v[2] = (pCVar1->origin).v[2];
   return;
 }
 
@@ -415,20 +416,21 @@ void __cdecl CG_SpatialFX_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t
 void __thiscall CgClientSideEffectsSystem::SpatialFX_Update(CgClientSideEffectsSystem *this)
 
 {
-  SpatialPartition_Tree *pSVar1;
-  bool bVar2;
+  SpatialPartition_Tree *ssrTree;
+  bool bVar1;
   undefined1 auStackY_78 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = GetViewPos(this,&local_28);
-  if ((bVar2) &&
-     (pSVar1 = ((cm.mapEnts)->clientSideEffects).oneshotEffectsTree,
-     pSVar1 != (SpatialPartition_Tree *)0x0)) {
+  bVar1 = GetViewPos(this,&local_28);
+  if ((bVar1) &&
+     (ssrTree = ((cm.mapEnts)->clientSideEffects).oneshotEffectsTree,
+     ssrTree != (SpatialPartition_Tree *)0x0)) {
     ActiveSet::Update(&this->m_spatialFX,this->m_localClientNum,&local_28,10.0,
                       (_func___cdecl_bool_LocalClientNum_t_uint *)0x0,CG_SpatialFX_Activate,
-                      CG_SpatialFX_Deactivate,CG_SpatialFX_GetOrigin,CG_SpatialFX_GetRadius,pSVar1);
+                      CG_SpatialFX_Deactivate,CG_SpatialFX_GetOrigin,CG_SpatialFX_GetRadius,ssrTree)
+    ;
   }
   return;
 }
@@ -456,7 +458,7 @@ void __thiscall CgClientSideEffectsSystem::SpatialFX_Update(CgClientSideEffectsS
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_SpatialSound_Activate(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_SpatialSound_Activate(LocalClientNum_t localClientNum,uint id)
 
 {
   MapEnts *pMVar1;
@@ -465,30 +467,30 @@ bool __cdecl CG_SpatialSound_Activate(LocalClientNum_t param_1,uint param_2)
   uint uVar3;
   
   pMVar1 = cm.mapEnts;
-  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(param_1);
+  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(localClientNum);
   if ((pMVar1->clientSideEffects).intervalSoundCount + (pMVar1->clientSideEffects).loopSoundCount <=
-      param_2) {
+      id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xf2,ASSERT_TYPE_ASSERT,
                        "(id < ( effectsData->intervalSoundCount + effectsData->loopSoundCount ))",
                        "%s");
   }
-  bVar2 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,param_2);
+  bVar2 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,id);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xf3,ASSERT_TYPE_ASSERT,"(!cseSystem->IsSpatialSoundGlobal( id ))","%s");
   }
   uVar3 = (pMVar1->clientSideEffects).intervalSoundCount;
-  if (param_2 < uVar3) {
-    if ((pMVar1->clientSideEffects).intervalSounds[param_2].effectSound.name != (char *)0x0) {
-      bVar2 = CgClientSideEffectsSystem::ActiveSounds_Add(this,IntervalSound,param_2);
+  if (id < uVar3) {
+    if ((pMVar1->clientSideEffects).intervalSounds[id].effectSound.name != (char *)0x0) {
+      bVar2 = CgClientSideEffectsSystem::ActiveSounds_Add(this,IntervalSound,id);
       return bVar2;
     }
   }
   else {
-    uVar3 = param_2 - uVar3;
+    uVar3 = id - uVar3;
     if ((pMVar1->clientSideEffects).loopSoundCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -528,41 +530,41 @@ bool __cdecl CG_SpatialSound_Activate(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_SpatialSound_Deactivate(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_SpatialSound_Deactivate(LocalClientNum_t localClientNum,uint id)
 
 {
   uint uVar1;
   MapEnts *pMVar2;
   bool bVar3;
   CgClientSideEffectsSystem *this;
-  ClientSideEffectType CVar4;
+  ClientSideEffectType type;
   
   pMVar2 = cm.mapEnts;
-  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(param_1);
+  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(localClientNum);
   if ((pMVar2->clientSideEffects).intervalSoundCount + (pMVar2->clientSideEffects).loopSoundCount <=
-      param_2) {
+      id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x10f,ASSERT_TYPE_ASSERT,
                        "(id < ( effectsData->intervalSoundCount + effectsData->loopSoundCount ))",
                        "%s");
   }
-  bVar3 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,param_2);
+  bVar3 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,id);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x110,ASSERT_TYPE_ASSERT,"(!cseSystem->IsSpatialSoundGlobal( id ))","%s");
   }
   uVar1 = (pMVar2->clientSideEffects).intervalSoundCount;
-  if (param_2 < uVar1) {
-    if ((pMVar2->clientSideEffects).intervalSounds[param_2].effectSound.name == (char *)0x0) {
+  if (id < uVar1) {
+    if ((pMVar2->clientSideEffects).intervalSounds[id].effectSound.name == (char *)0x0) {
       return true;
     }
-    CVar4 = IntervalSound;
+    type = IntervalSound;
   }
   else {
-    param_2 = param_2 - uVar1;
-    if ((pMVar2->clientSideEffects).loopSoundCount <= param_2) {
+    id = id - uVar1;
+    if ((pMVar2->clientSideEffects).loopSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0x11d,ASSERT_TYPE_ASSERT,
@@ -570,12 +572,12 @@ bool __cdecl CG_SpatialSound_Deactivate(LocalClientNum_t param_1,uint param_2)
                          "loopSoundIndex doesn\'t index effectsData->loopSoundCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((pMVar2->clientSideEffects).loopSounds[param_2].effectSound.name == (char *)0x0) {
+    if ((pMVar2->clientSideEffects).loopSounds[id].effectSound.name == (char *)0x0) {
       return true;
     }
-    CVar4 = LoopSound;
+    type = LoopSound;
   }
-  CgClientSideEffectsSystem::ActiveSounds_Remove(this,CVar4,param_2);
+  CgClientSideEffectsSystem::ActiveSounds_Remove(this,type,id);
   return true;
 }
 
@@ -584,14 +586,14 @@ bool __cdecl CG_SpatialSound_Deactivate(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_SpatialSound_IsValid(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_SpatialSound_IsValid(LocalClientNum_t localClientNum,uint id)
 
 {
   bool bVar1;
   CgClientSideEffectsSystem *this;
   
-  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(param_1);
-  bVar1 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,param_2);
+  this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(localClientNum);
+  bVar1 = CgClientSideEffectsSystem::IsSpatialSoundGlobal(this,id);
   return !bVar1;
 }
 
@@ -624,7 +626,7 @@ bool __cdecl CG_SpatialSound_IsValid(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t localClientNum,uint id,vec3_t *origin)
 
 {
   ClientLoopSoundDef *pCVar1;
@@ -633,7 +635,7 @@ void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t param_1,uint param_2,vec
   float fVar4;
   
   if (((cm.mapEnts)->clientSideEffects).intervalSoundCount +
-      ((cm.mapEnts)->clientSideEffects).loopSoundCount <= param_2) {
+      ((cm.mapEnts)->clientSideEffects).loopSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x131,ASSERT_TYPE_ASSERT,
@@ -641,14 +643,14 @@ void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t param_1,uint param_2,vec
                        "%s");
   }
   uVar3 = ((cm.mapEnts)->clientSideEffects).intervalSoundCount;
-  if (param_2 < uVar3) {
-    pCVar2 = ((cm.mapEnts)->clientSideEffects).intervalSounds + param_2;
-    param_3->v[0] = (pCVar2->origin).v[0];
-    param_3->v[1] = (pCVar2->origin).v[1];
+  if (id < uVar3) {
+    pCVar2 = ((cm.mapEnts)->clientSideEffects).intervalSounds + id;
+    origin->v[0] = (pCVar2->origin).v[0];
+    origin->v[1] = (pCVar2->origin).v[1];
     fVar4 = (pCVar2->origin).v[2];
   }
   else {
-    uVar3 = param_2 - uVar3;
+    uVar3 = id - uVar3;
     if (((cm.mapEnts)->clientSideEffects).loopSoundCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -658,11 +660,11 @@ void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t param_1,uint param_2,vec
                         );
     }
     pCVar1 = ((cm.mapEnts)->clientSideEffects).loopSounds;
-    param_3->v[0] = pCVar1[uVar3].origin.v[0];
-    param_3->v[1] = pCVar1[uVar3].origin.v[1];
+    origin->v[0] = pCVar1[uVar3].origin.v[0];
+    origin->v[1] = pCVar1[uVar3].origin.v[1];
     fVar4 = pCVar1[uVar3].origin.v[2];
   }
-  param_3->v[2] = fVar4;
+  origin->v[2] = fVar4;
   return;
 }
 
@@ -674,7 +676,7 @@ void __cdecl CG_SpatialSound_GetOrigin(LocalClientNum_t param_1,uint param_2,vec
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgClientSideEffectsSystem * __cdecl
-CgClientSideEffectsSystem::GetClientSideEffectsSystem(LocalClientNum_t param_1)
+CgClientSideEffectsSystem::GetClientSideEffectsSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -684,21 +686,21 @@ CgClientSideEffectsSystem::GetClientSideEffectsSystem(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the client-side effects system for localClientNum %d but the client-side effects system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x137
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_cseSystemArray[(int)param_1] == (CgClientSideEffectsSystem *)0x0) {
+  if (ms_cseSystemArray[(int)localClientNum] == (CgClientSideEffectsSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x138
                        ,ASSERT_TYPE_ASSERT,"(ms_cseSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client-side effects system for localClientNum %d\n"
                       );
   }
-  return ms_cseSystemArray[(int)param_1];
+  return ms_cseSystemArray[(int)localClientNum];
 }
 
 
@@ -730,14 +732,14 @@ CgClientSideEffectsSystem::GetClientSideEffectsSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl CG_SpatialSound_GetRadius(LocalClientNum_t param_1,uint param_2)
+float __cdecl CG_SpatialSound_GetRadius(LocalClientNum_t localClientNum,uint id)
 
 {
   SndAliasList *pSVar1;
   uint uVar2;
   
   if (((cm.mapEnts)->clientSideEffects).intervalSoundCount +
-      ((cm.mapEnts)->clientSideEffects).loopSoundCount <= param_2) {
+      ((cm.mapEnts)->clientSideEffects).loopSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x143,ASSERT_TYPE_ASSERT,
@@ -745,11 +747,11 @@ float __cdecl CG_SpatialSound_GetRadius(LocalClientNum_t param_1,uint param_2)
                        "%s");
   }
   uVar2 = ((cm.mapEnts)->clientSideEffects).intervalSoundCount;
-  if (param_2 < uVar2) {
-    pSVar1 = ((cm.mapEnts)->clientSideEffects).intervalSounds[param_2].aliasList;
+  if (id < uVar2) {
+    pSVar1 = ((cm.mapEnts)->clientSideEffects).intervalSounds[id].aliasList;
   }
   else {
-    uVar2 = param_2 - uVar2;
+    uVar2 = id - uVar2;
     if (((cm.mapEnts)->clientSideEffects).loopSoundCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -769,12 +771,12 @@ float __cdecl CG_SpatialSound_GetRadius(LocalClientNum_t param_1,uint param_2)
 
 // 141BF7410  Core_strcpy_truncate<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<128>(char (*param_1) [128],char *param_2)
+bool __cdecl Core_strcpy_truncate<128>(char (*dest) [128],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x80,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x80,src);
   return bVar1;
 }
 
@@ -807,20 +809,20 @@ bool __cdecl Core_strcpy_truncate<128>(char (*param_1) [128],char *param_2)
 void __thiscall CgClientSideEffectsSystem::SpatialSound_Update(CgClientSideEffectsSystem *this)
 
 {
-  SpatialPartition_Tree *pSVar1;
-  bool bVar2;
+  SpatialPartition_Tree *ssrTree;
+  bool bVar1;
   undefined1 auStackY_78 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = GetViewPos(this,&local_28);
-  if ((bVar2) &&
-     (pSVar1 = ((cm.mapEnts)->clientSideEffects).soundsSpatialTree,
-     pSVar1 != (SpatialPartition_Tree *)0x0)) {
+  bVar1 = GetViewPos(this,&local_28);
+  if ((bVar1) &&
+     (ssrTree = ((cm.mapEnts)->clientSideEffects).soundsSpatialTree,
+     ssrTree != (SpatialPartition_Tree *)0x0)) {
     ActiveSet::Update(&this->m_spatialSound,this->m_localClientNum,&local_28,1500.0,
                       CG_SpatialSound_IsValid,CG_SpatialSound_Activate,CG_SpatialSound_Deactivate,
-                      CG_SpatialSound_GetOrigin,CG_SpatialSound_GetRadius,pSVar1);
+                      CG_SpatialSound_GetOrigin,CG_SpatialSound_GetRadius,ssrTree);
   }
   return;
 }
@@ -887,12 +889,12 @@ void __cdecl _dynamic_initializer_for__s_clientExploders__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClearPendingExploders(LocalClientNum_t param_1)
+void __cdecl CG_ClearPendingExploders(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1 == (cg_t *)0xfffffffffff48118) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -907,7 +909,8 @@ void __cdecl CG_ClearPendingExploders(LocalClientNum_t param_1)
 // 141BF89C0  CG_AddClientEntSound  (cgame/cg_client_side_effects.cpp:474)
 // global s_clientEntSoundCount 150ebab18 HighGlobal int (4)
 
-int __cdecl CG_AddClientEntSound(vec3_t *param_1,char *param_2,vec3_t *param_3,bool param_4)
+int __cdecl
+CG_AddClientEntSound(vec3_t *origin,char *soundalias,vec3_t *angles,bool initiallyActive)
 
 {
   int iVar1;
@@ -921,17 +924,17 @@ int __cdecl CG_AddClientEntSound(vec3_t *param_1,char *param_2,vec3_t *param_3,b
                   );
     return -1;
   }
-  s_clientEntSounds[lVar2].origin.v[0] = param_1->v[0];
-  s_clientEntSounds[lVar2].origin.v[1] = param_1->v[1];
-  s_clientEntSounds[lVar2].origin.v[2] = param_1->v[2];
-  pSVar3 = SND_FindAlias(param_2);
+  s_clientEntSounds[lVar2].origin.v[0] = origin->v[0];
+  s_clientEntSounds[lVar2].origin.v[1] = origin->v[1];
+  s_clientEntSounds[lVar2].origin.v[2] = origin->v[2];
+  pSVar3 = SND_FindAlias(soundalias);
   lVar2 = (longlong)s_clientEntSoundCount;
   s_clientEntSounds[lVar2].aliasList = pSVar3;
-  s_clientEntSounds[lVar2].angles.v[0] = param_3->v[0];
-  s_clientEntSounds[lVar2].angles.v[1] = param_3->v[1];
-  s_clientEntSounds[lVar2].angles.v[2] = param_3->v[2];
+  s_clientEntSounds[lVar2].angles.v[0] = angles->v[0];
+  s_clientEntSounds[lVar2].angles.v[1] = angles->v[1];
+  s_clientEntSounds[lVar2].angles.v[2] = angles->v[2];
   iVar1 = s_clientEntSoundCount;
-  *(bool *)(lVar2 * 0x28 + 0x150ebab44) = param_4;
+  *(bool *)(lVar2 * 0x28 + 0x150ebab44) = initiallyActive;
   s_clientEntSoundCount = s_clientEntSoundCount + 1;
   return iVar1;
 }
@@ -942,28 +945,28 @@ int __cdecl CG_AddClientEntSound(vec3_t *param_1,char *param_2,vec3_t *param_3,b
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_SkipText_Internal(char *param_1,char *param_2,bool param_3)
+char * __cdecl CG_SkipText_Internal(char *line,char *skipText,bool bOptional)
 
 {
   int iVar1;
   char *pcVar2;
-  ulong64 uVar3;
+  ulong64 n;
   undefined1 auStack_c8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar3 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar3 = uVar3 + 1;
-  } while (param_2[uVar3] != '\0');
-  iVar1 = I_strncmp(param_2,param_1,uVar3);
+    n = n + 1;
+  } while (skipText[n] != '\0');
+  iVar1 = I_strncmp(skipText,line,n);
   if (iVar1 == 0) {
-    pcVar2 = param_1 + uVar3;
+    pcVar2 = line + n;
   }
   else {
-    if (!param_3) {
-      Core_strcpy_truncate(local_a8,0x80,param_1);
+    if (!bOptional) {
+      Core_strcpy_truncate(local_a8,0x80,line);
       Com_PrintError(1,"Unexpected text \'%s\' when trying to find \'%s\' in map\'s effect file\n");
     }
     pcVar2 = (char *)0x0;
@@ -974,34 +977,34 @@ char * __cdecl CG_SkipText_Internal(char *param_1,char *param_2,bool param_3)
 
 // 141BFF300  CG_SkipRestOfLine  (cgame/cg_client_side_effects.cpp:654)
 
-char * __cdecl CG_SkipRestOfLine(char *param_1)
+char * __cdecl CG_SkipRestOfLine(char *line)
 
 {
   byte *pbVar1;
   byte bVar2;
   
-  bVar2 = *param_1;
+  bVar2 = *line;
   while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-    pbVar1 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
+    pbVar1 = (byte *)(line + 1);
+    line = line + 1;
     bVar2 = *pbVar1;
   }
-  for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1) {
+  for (; ((bVar2 = *line, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); line = line + 1) {
   }
-  return (char *)(byte *)param_1;
+  return (char *)(byte *)line;
 }
 
 
 // 141BFF280  CG_SkipLineStartingWith  (cgame/cg_client_side_effects.cpp:663)
 
-char * __cdecl CG_SkipLineStartingWith(char *param_1,char *param_2)
+char * __cdecl CG_SkipLineStartingWith(char *line,char *skipLine)
 
 {
   byte *pbVar1;
   byte bVar2;
   byte *pbVar3;
   
-  pbVar3 = (byte *)CG_SkipText_Internal(param_1,param_2,false);
+  pbVar3 = (byte *)CG_SkipText_Internal(line,skipLine,false);
   if (pbVar3 != (byte *)0x0) {
     bVar2 = *pbVar3;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
@@ -1021,7 +1024,7 @@ char * __cdecl CG_SkipLineStartingWith(char *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_ParseVec3x2Finish(char *param_1,vec3_t *param_2,vec3_t *param_3)
+char * __cdecl CG_ParseVec3x2Finish(char *line,vec3_t *origin,vec3_t *angles)
 
 {
   byte *pbVar1;
@@ -1036,28 +1039,27 @@ char * __cdecl CG_ParseVec3x2Finish(char *param_1,vec3_t *param_2,vec3_t *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  local_a0 = param_3->v + 2;
-  local_a8 = param_3->v + 1;
-  local_b8 = param_2->v + 2;
-  local_b0 = param_3;
-  iVar3 = sscanf(param_1,"( %f, %f, %f ), ( %f, %f, %f )");
+  local_a0 = angles->v + 2;
+  local_a8 = angles->v + 1;
+  local_b8 = origin->v + 2;
+  local_b0 = angles;
+  iVar3 = sscanf(line,"( %f, %f, %f ), ( %f, %f, %f )");
   if (iVar3 == 6) {
-    bVar2 = *param_1;
+    bVar2 = *line;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-      pbVar1 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar1 = (byte *)(line + 1);
+      line = line + 1;
       bVar2 = *pbVar1;
     }
-    for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar2 = *line, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); line = line + 1) {
     }
   }
   else {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"Expected 6 floats instead of \'%s\'\n");
-    param_1 = (char *)0x0;
+    line = (char *)0x0;
   }
-  return param_1;
+  return line;
 }
 
 
@@ -1066,7 +1068,7 @@ char * __cdecl CG_ParseVec3x2Finish(char *param_1,vec3_t *param_2,vec3_t *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_ParseVec3Finish(char *param_1,vec3_t *param_2)
+char * __cdecl CG_ParseVec3Finish(char *line,vec3_t *origin)
 
 {
   byte *pbVar1;
@@ -1078,25 +1080,24 @@ char * __cdecl CG_ParseVec3Finish(char *param_1,vec3_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_a8 = param_2->v + 2;
-  iVar3 = sscanf(param_1,"%f, %f, %f");
+  local_a8 = origin->v + 2;
+  iVar3 = sscanf(line,"%f, %f, %f");
   if (iVar3 == 3) {
-    bVar2 = *param_1;
+    bVar2 = *line;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-      pbVar1 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar1 = (byte *)(line + 1);
+      line = line + 1;
       bVar2 = *pbVar1;
     }
-    for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar2 = *line, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); line = line + 1) {
     }
   }
   else {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"Expected 3 floats instead of \'%s\'\n");
-    param_1 = (char *)0x0;
+    line = (char *)0x0;
   }
-  return param_1;
+  return line;
 }
 
 
@@ -1105,7 +1106,7 @@ char * __cdecl CG_ParseVec3Finish(char *param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_ParseString(char *param_1,char *param_2,uint param_3)
+char * __cdecl CG_ParseString(char *line,char *text,uint bufferSize)
 
 {
   char cVar1;
@@ -1117,25 +1118,25 @@ char * __cdecl CG_ParseString(char *param_1,char *param_2,uint param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  if (*param_1 != '\"') {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+  if (*line != '\"') {
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"Expected a quoted string instead of \'%s\'\n");
   }
-  cVar1 = param_1[1];
+  cVar1 = line[1];
   uVar4 = 0;
-  while (((uVar3 = (uint)uVar4, cVar1 != '\"' && (cVar1 != '\0')) && (uVar3 < param_3))) {
-    param_2[uVar4] = cVar1;
-    cVar1 = param_1[uVar3 + 2];
+  while (((uVar3 = (uint)uVar4, cVar1 != '\"' && (cVar1 != '\0')) && (uVar3 < bufferSize))) {
+    text[uVar4] = cVar1;
+    cVar1 = line[uVar3 + 2];
     uVar4 = (ulonglong)(uVar3 + 1);
   }
-  if (uVar3 == param_3) {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+  if (uVar3 == bufferSize) {
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"String was longer than expected \'%s\'\n");
     pcVar2 = (char *)0x0;
   }
   else {
-    param_2[uVar4] = '\0';
-    pcVar2 = param_1 + (uVar3 + 2);
+    text[uVar4] = '\0';
+    pcVar2 = line + (uVar3 + 2);
   }
   return pcVar2;
 }
@@ -1160,7 +1161,7 @@ char * __cdecl CG_ParseString(char *param_1,char *param_2,uint param_3)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-char * __cdecl CG_ParseSound(LocalClientNum_t param_1,char *param_2)
+char * __cdecl CG_ParseSound(LocalClientNum_t localClientNum,char *line)
 
 {
   byte *pbVar1;
@@ -1185,25 +1186,25 @@ char * __cdecl CG_ParseSound(LocalClientNum_t param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if (param_2 == (char *)0x0) {
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar5 = param_2;
+  pcVar5 = line;
   lVar12 = 0x18;
   do {
-    pcVar8 = pcVar5 + ((longlong)"ent = createLoopSound();" - (longlong)param_2);
+    pcVar8 = pcVar5 + ((longlong)"ent = createLoopSound();" - (longlong)line);
     cVar3 = *pcVar5;
     pcVar5 = pcVar5 + 1;
     if (lVar12 == 0) break;
     if (*pcVar8 != cVar3) {
-      Core_strcpy_truncate(local_1c8,0x80,param_2);
+      Core_strcpy_truncate(local_1c8,0x80,line);
       goto LAB_141bfe5da;
     }
     lVar12 = lVar12 + -1;
   } while (*pcVar8 != '\0');
-  pbVar10 = (byte *)(param_2 + 0x18);
+  pbVar10 = (byte *)(line + 0x18);
   if (pbVar10 == (byte *)0x0) {
     return (char *)0x0;
   }
@@ -1274,7 +1275,7 @@ LAB_141bfe5da:
       for (; ((bVar7 = *pbVar10, 8 < bVar7 && (bVar7 < 0x21)) && (bVar7 != 0));
           pbVar10 = pbVar10 + 1) {
       }
-      bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,param_1);
+      bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
       if (bVar4) {
         lVar12 = (longlong)s_clientEntSoundCount;
         if (s_clientEntSoundCount == 0x400) {
@@ -1346,7 +1347,7 @@ LAB_141bfe66d:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_ParseIntFinish(char *param_1,int *param_2)
+char * __cdecl CG_ParseIntFinish(char *line,int *value)
 
 {
   byte *pbVar1;
@@ -1357,24 +1358,23 @@ char * __cdecl CG_ParseIntFinish(char *param_1,int *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  iVar3 = sscanf(param_1,"%i");
+  iVar3 = sscanf(line,"%i");
   if (iVar3 == 1) {
-    bVar2 = *param_1;
+    bVar2 = *line;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-      pbVar1 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar1 = (byte *)(line + 1);
+      line = line + 1;
       bVar2 = *pbVar1;
     }
-    for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar2 = *line, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); line = line + 1) {
     }
   }
   else {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"Expected an int instead of \'%s\'\n");
-    param_1 = (char *)0x0;
+    line = (char *)0x0;
   }
-  return param_1;
+  return line;
 }
 
 
@@ -1383,7 +1383,7 @@ char * __cdecl CG_ParseIntFinish(char *param_1,int *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl CG_ParseFloatFinish(char *param_1,float *param_2)
+char * __cdecl CG_ParseFloatFinish(char *line,float *value)
 
 {
   byte *pbVar1;
@@ -1394,24 +1394,23 @@ char * __cdecl CG_ParseFloatFinish(char *param_1,float *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  iVar3 = sscanf(param_1,"%f");
+  iVar3 = sscanf(line,"%f");
   if (iVar3 == 1) {
-    bVar2 = *param_1;
+    bVar2 = *line;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-      pbVar1 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar1 = (byte *)(line + 1);
+      line = line + 1;
       bVar2 = *pbVar1;
     }
-    for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar2 = *line, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); line = line + 1) {
     }
   }
   else {
-    Core_strcpy_truncate(local_98,0x80,param_1);
+    Core_strcpy_truncate(local_98,0x80,line);
     Com_PrintError(1,"Expected a float instead of \'%s\'\n");
-    param_1 = (char *)0x0;
+    line = (char *)0x0;
   }
-  return param_1;
+  return line;
 }
 
 
@@ -1434,7 +1433,7 @@ char * __cdecl CG_ParseFloatFinish(char *param_1,float *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-char * __cdecl CG_ParseReactiveSound(LocalClientNum_t param_1,char *param_2)
+char * __cdecl CG_ParseReactiveSound(LocalClientNum_t localClientNum,char *line)
 
 {
   byte *pbVar1;
@@ -1460,25 +1459,25 @@ char * __cdecl CG_ParseReactiveSound(LocalClientNum_t param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_2 == (char *)0x0) {
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar5 = param_2;
+  pcVar5 = line;
   lVar12 = 0x1a;
   do {
-    pcVar8 = pcVar5 + ((longlong)"ent = createReactiveEnt();" - (longlong)param_2);
+    pcVar8 = pcVar5 + ((longlong)"ent = createReactiveEnt();" - (longlong)line);
     cVar3 = *pcVar5;
     pcVar5 = pcVar5 + 1;
     if (lVar12 == 0) break;
     if (*pcVar8 != cVar3) {
-      Core_strcpy_truncate(local_1c8,0x80,param_2);
+      Core_strcpy_truncate(local_1c8,0x80,line);
       goto LAB_141bfdf3a;
     }
     lVar12 = lVar12 + -1;
   } while (*pcVar8 != '\0');
-  pbVar10 = (byte *)(param_2 + 0x1a);
+  pbVar10 = (byte *)(line + 0x1a);
   if (pbVar10 == (byte *)0x0) {
     return (char *)0x0;
   }
@@ -1567,7 +1566,7 @@ LAB_141bfdf3a:
       if ((pbVar10 + 0x1d != (byte *)0x0) &&
          (pcVar5 = CG_ParseFloatFinish((char *)(pbVar10 + 0x1d),local_278), pcVar5 != (char *)0x0))
       {
-        bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,param_1);
+        bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
         if (!bVar4) {
           return pcVar5;
         }
@@ -1654,7 +1653,7 @@ LAB_141bfdfce:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-char * __cdecl CG_ParseIntervalSound(LocalClientNum_t param_1,char *param_2)
+char * __cdecl CG_ParseIntervalSound(LocalClientNum_t localClientNum,char *line)
 
 {
   byte *pbVar1;
@@ -1682,25 +1681,25 @@ char * __cdecl CG_ParseIntervalSound(LocalClientNum_t param_1,char *param_2)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  if (param_2 == (char *)0x0) {
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar6 = param_2;
+  pcVar6 = line;
   lVar13 = 0x1c;
   do {
-    pcVar10 = pcVar6 + ((longlong)"ent = createIntervalSound();" - (longlong)param_2);
+    pcVar10 = pcVar6 + ((longlong)"ent = createIntervalSound();" - (longlong)line);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar13 == 0) break;
     if (*pcVar10 != cVar3) {
-      Core_strcpy_truncate(local_1e8,0x80,param_2);
+      Core_strcpy_truncate(local_1e8,0x80,line);
       goto LAB_141bfd79a;
     }
     lVar13 = lVar13 + -1;
   } while (*pcVar10 != '\0');
-  pbVar11 = (byte *)(param_2 + 0x1c);
+  pbVar11 = (byte *)(line + 0x1c);
   if (pbVar11 == (byte *)0x0) {
     return (char *)0x0;
   }
@@ -1803,7 +1802,7 @@ LAB_141bfd79a:
           for (; ((bVar8 = *pbVar11, 8 < bVar8 && (bVar8 < 0x21)) && (bVar8 != 0));
               pbVar11 = pbVar11 + 1) {
           }
-          bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,param_1);
+          bVar4 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
           if (bVar4) {
             lVar13 = (longlong)s_clientEntIntervalSoundCount;
             if (s_clientEntIntervalSoundCount != 0x80) {
@@ -1905,7 +1904,8 @@ LAB_141bfd82c:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 char * __cdecl
-CG_ParseEffect(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,int *param_4)
+CG_ParseEffect(LocalClientNum_t localClientNum,char *line,EffectDefMap *effectDefMap,
+              int *effectDefMapEntries)
 
 {
   byte *pbVar1;
@@ -1941,30 +1941,30 @@ CG_ParseEffect(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,int 
   iVar15 = 0;
   lVar12 = 0x1b;
   local_420.m_particleSystemDef = (ParticleSystemDef *)0x0;
-  local_424 = param_1;
-  local_418 = param_3;
-  if (param_2 == (char *)0x0) {
+  local_424 = localClientNum;
+  local_418 = effectDefMap;
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar7 = param_2;
+  pcVar7 = line;
   lVar13 = 0x1b;
   do {
-    pcVar9 = pcVar7 + ((longlong)"ent = createOneshotEffect( " - (longlong)param_2);
+    pcVar9 = pcVar7 + ((longlong)"ent = createOneshotEffect( " - (longlong)line);
     cVar4 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar13 == 0) break;
     if (*pcVar9 != cVar4) {
-      Core_strcpy_truncate(local_3c8,0x80,param_2);
+      Core_strcpy_truncate(local_3c8,0x80,line);
       goto LAB_141bfa60e;
     }
     lVar13 = lVar13 + -1;
   } while (*pcVar9 != '\0');
-  if (param_2 + 0x1b == (char *)0x0) {
+  if (line + 0x1b == (char *)0x0) {
     return (char *)0x0;
   }
-  pbVar6 = (byte *)CG_ParseString(param_2 + 0x1b,local_348,0x100);
+  pbVar6 = (byte *)CG_ParseString(line + 0x1b,local_348,0x100);
   if (pbVar6 == (byte *)0x0) {
     return (char *)0x0;
   }
@@ -2167,7 +2167,7 @@ LAB_141bfa60e:
             }
           }
 LAB_141bfacbe:
-          if (0 < *param_4) {
+          if (0 < *effectDefMapEntries) {
             do {
               pcVar7 = local_348;
               pEVar3 = local_418 + iVar15;
@@ -2195,7 +2195,7 @@ LAB_141bfad58:
                 }
               }
               iVar15 = iVar15 + 1;
-            } while (iVar15 < *param_4);
+            } while (iVar15 < *effectDefMapEntries);
           }
           Com_PrintError(1,"Couldn\'t find \'%s\' in _fx.gsc map.\n");
           return (char *)pbVar6;
@@ -2273,7 +2273,8 @@ LAB_141bfa69f:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 char * __cdecl
-CG_ParseExploderEx(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,int *param_4)
+CG_ParseExploderEx(LocalClientNum_t localClientNum,char *line,EffectDefMap *effectDefMap,
+                  int *effectDefMapEntries)
 
 {
   char *pcVar1;
@@ -2320,29 +2321,29 @@ CG_ParseExploderEx(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
   local_260.m_particleSystemDef = (ParticleSystemDef *)0x0;
   local_268 = 0.0;
-  local_258 = param_1;
-  local_250 = param_4;
-  local_238 = param_3;
-  if (param_2 == (char *)0x0) {
+  local_258 = localClientNum;
+  local_250 = effectDefMapEntries;
+  local_238 = effectDefMap;
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar8 = param_2;
+  pcVar8 = line;
   lVar16 = 0x18;
   do {
-    pcVar12 = pcVar8 + ((longlong)"ent = createExploderEx( " - (longlong)param_2);
+    pcVar12 = pcVar8 + ((longlong)"ent = createExploderEx( " - (longlong)line);
     cVar3 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar16 == 0) break;
     if (*pcVar12 != cVar3) {
-      Core_strcpy_truncate(local_1c8,0x80,param_2);
+      Core_strcpy_truncate(local_1c8,0x80,line);
       goto LAB_141bfc4f8;
     }
     lVar16 = lVar16 + -1;
   } while (*pcVar12 != '\0');
-  if ((param_2 + 0x18 != (char *)0x0) &&
-     (pcVar8 = CG_ParseString(param_2 + 0x18,(char *)local_208,0x40), pcVar8 != (char *)0x0)) {
+  if ((line + 0x18 != (char *)0x0) &&
+     (pcVar8 = CG_ParseString(line + 0x18,(char *)local_208,0x40), pcVar8 != (char *)0x0)) {
     pcVar12 = pcVar8;
     lVar16 = 2;
     do {
@@ -2868,7 +2869,8 @@ LAB_141bfcf3f:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 char * __cdecl
-CG_ParseExploder(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,int *param_4)
+CG_ParseExploder(LocalClientNum_t localClientNum,char *line,EffectDefMap *effectDefMap,
+                int *effectDefMapEntries)
 
 {
   byte *pbVar1;
@@ -2913,28 +2915,28 @@ CG_ParseExploder(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,in
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2d8;
   local_290.m_particleSystemDef = (ParticleSystemDef *)0x0;
-  local_284 = param_1;
-  local_280 = param_4;
-  local_270 = param_3;
-  if (param_2 == (char *)0x0) {
+  local_284 = localClientNum;
+  local_280 = effectDefMapEntries;
+  local_270 = effectDefMap;
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar8 = param_2;
+  pcVar8 = line;
   lVar16 = 0x16;
   do {
-    pcVar12 = pcVar8 + ((longlong)"ent = createExploder( " - (longlong)param_2);
+    pcVar12 = pcVar8 + ((longlong)"ent = createExploder( " - (longlong)line);
     cVar4 = *pcVar8;
     pcVar8 = pcVar8 + 1;
     if (lVar16 == 0) break;
     if (*pcVar12 != cVar4) {
-      Core_strcpy_truncate(local_108,0x80,param_2);
+      Core_strcpy_truncate(local_108,0x80,line);
       goto LAB_141bfb15b;
     }
     lVar16 = lVar16 + -1;
   } while (*pcVar12 != '\0');
-  pbVar11 = (byte *)(param_2 + 0x16);
+  pbVar11 = (byte *)(line + 0x16);
   if (pbVar11 == (byte *)0x0) {
     return (char *)0x0;
   }
@@ -3492,7 +3494,9 @@ LAB_141bfbd5f:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_ParseClientEffects(LocalClientNum_t param_1,char *param_2,EffectDefMap *param_3,int *param_4)
+CG_ParseClientEffects
+          (LocalClientNum_t localClientNum,char *buffer,EffectDefMap *effectDefMap,
+          int *effectDefMapEntries)
 
 {
   char *pcVar1;
@@ -3512,25 +3516,25 @@ CG_ParseClientEffects(LocalClientNum_t param_1,char *param_2,EffectDefMap *param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_308;
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar6 = param_2;
+  pcVar6 = buffer;
   lVar8 = 0x25;
   do {
-    pcVar1 = pcVar6 + ((longlong)"//_createfx generated. Do not touch!!" - (longlong)param_2);
+    pcVar1 = pcVar6 + ((longlong)"//_createfx generated. Do not touch!!" - (longlong)buffer);
     cVar3 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar8 == 0) break;
     if (*pcVar1 != cVar3) {
-      Core_strcpy_truncate(local_258,0x80,param_2);
+      Core_strcpy_truncate(local_258,0x80,buffer);
       goto LAB_141bf9d9a;
     }
     lVar8 = lVar8 + -1;
   } while (*pcVar1 != '\0');
-  pbVar7 = (byte *)(param_2 + 0x25);
+  pbVar7 = (byte *)(buffer + 0x25);
   if (pbVar7 != (byte *)0x0) {
     for (; ((bVar4 = *pbVar7, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); pbVar7 = pbVar7 + 1) {
     }
@@ -3670,7 +3674,7 @@ LAB_141bfa0a5:
                 bVar4 = *pbVar5;
                 lVar8 = lVar8 + -1;
               }
-              pbVar7 = (byte *)CG_ParseSound(param_1,(char *)pbVar7);
+              pbVar7 = (byte *)CG_ParseSound(localClientNum,(char *)pbVar7);
               if (pbVar7 == (byte *)0x0) {
                 return;
               }
@@ -3702,7 +3706,7 @@ LAB_141bfa10b:
     pbVar5 = pbVar5 + 1;
     if (lVar8 == 0) break;
   }
-  pbVar7 = (byte *)CG_ParseEffect(param_1,(char *)pbVar7,param_3,param_4);
+  pbVar7 = (byte *)CG_ParseEffect(localClientNum,(char *)pbVar7,effectDefMap,effectDefMapEntries);
   goto joined_r0x000141bfa23f;
   while( true ) {
     if (*pbVar2 != bVar4) {
@@ -3718,7 +3722,7 @@ LAB_141bfa161:
     pbVar5 = pbVar5 + 1;
     if (lVar8 == 0) break;
   }
-  pbVar7 = (byte *)CG_ParseExploder(param_1,(char *)pbVar7,param_3,param_4);
+  pbVar7 = (byte *)CG_ParseExploder(localClientNum,(char *)pbVar7,effectDefMap,effectDefMapEntries);
   goto joined_r0x000141bfa23f;
   while( true ) {
     if (*pbVar2 != bVar4) {
@@ -3734,7 +3738,8 @@ LAB_141bfa1b7:
     pbVar5 = pbVar5 + 1;
     if (lVar8 == 0) break;
   }
-  pbVar7 = (byte *)CG_ParseExploderEx(param_1,(char *)pbVar7,param_3,param_4);
+  pbVar7 = (byte *)CG_ParseExploderEx(localClientNum,(char *)pbVar7,effectDefMap,effectDefMapEntries
+                                     );
   goto joined_r0x000141bfa23f;
   while( true ) {
     if (*pbVar2 != bVar4) {
@@ -3750,7 +3755,7 @@ LAB_141bfa20d:
     pbVar5 = pbVar5 + 1;
     if (lVar8 == 0) break;
   }
-  pbVar7 = (byte *)CG_ParseReactiveSound(param_1,(char *)pbVar7);
+  pbVar7 = (byte *)CG_ParseReactiveSound(localClientNum,(char *)pbVar7);
   goto joined_r0x000141bfa23f;
   while( true ) {
     if (*pbVar2 != bVar4) {
@@ -3768,7 +3773,7 @@ LAB_141bfa25d:
     pbVar5 = pbVar5 + 1;
     if (lVar8 == 0) break;
   }
-  pbVar7 = (byte *)CG_ParseIntervalSound(param_1,(char *)pbVar7);
+  pbVar7 = (byte *)CG_ParseIntervalSound(localClientNum,(char *)pbVar7);
 joined_r0x000141bfa23f:
   if (pbVar7 == (byte *)0x0) {
     return;
@@ -3779,7 +3784,8 @@ joined_r0x000141bfa23f:
 
 // 141BF8AF0  CG_AddPairToMap  (cgame/cg_client_side_effects.cpp:1595)
 
-void __cdecl CG_AddPairToMap(char *param_1,char *param_2,EffectDefMap *param_3,int *param_4)
+void __cdecl
+CG_AddPairToMap(char *name,char *filename,EffectDefMap *effectDefMap,int *effectDefMapEntries)
 
 {
   byte bVar1;
@@ -3792,14 +3798,14 @@ void __cdecl CG_AddPairToMap(char *param_1,char *param_2,EffectDefMap *param_3,i
   longlong lVar8;
   
   pbVar7 = &s_fx_;
-  if (param_2 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar8 = 3;
   do {
-    bVar1 = (param_2 + -0x143fd1328)[(longlong)pbVar7];
+    bVar1 = (filename + -0x143fd1328)[(longlong)pbVar7];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -3815,7 +3821,7 @@ void __cdecl CG_AddPairToMap(char *param_1,char *param_2,EffectDefMap *param_3,i
       }
       if (uVar5 != uVar4) {
         pbVar7 = &s_vfx_;
-        if (param_2 == (char *)0x0) {
+        if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -3848,27 +3854,27 @@ void __cdecl CG_AddPairToMap(char *param_1,char *param_2,EffectDefMap *param_3,i
     lVar8 = lVar8 + -1;
     if (uVar5 == 0) break;
 LAB_141bf8bf5:
-    bVar1 = (param_2 + -0x143fd132c)[(longlong)pbVar7];
+    bVar1 = (filename + -0x143fd132c)[(longlong)pbVar7];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
     if (lVar8 == 0) break;
   }
 LAB_141bf8c6a:
-  iVar3 = *param_4;
+  iVar3 = *effectDefMapEntries;
   iVar6 = 0;
   if (0 < iVar3) {
     do {
-      iVar3 = I_strncmp(param_3[iVar6].name,param_1,0x7fffffff);
+      iVar3 = I_strncmp(effectDefMap[iVar6].name,name,0x7fffffff);
       if (iVar3 == 0) {
-        iVar3 = I_strncmp(param_3[iVar6].filename,param_2,0x7fffffff);
+        iVar3 = I_strncmp(effectDefMap[iVar6].filename,filename,0x7fffffff);
         if (iVar3 == 0) {
           return;
         }
         Com_PrintError(1,"Tried to remap \'%s\' to \'%s\' previously mapped to \'%s\'\n");
         return;
       }
-      iVar3 = *param_4;
+      iVar3 = *effectDefMapEntries;
       iVar6 = iVar6 + 1;
     } while (iVar6 < iVar3);
   }
@@ -3878,9 +3884,9 @@ LAB_141bf8c6a:
                   );
   }
   else {
-    Core_strcpy(param_3[iVar3].name,0x40,param_1);
-    Core_strcpy(param_3[*param_4].filename,0x100,param_2);
-    *param_4 = *param_4 + 1;
+    Core_strcpy(effectDefMap[iVar3].name,0x40,name);
+    Core_strcpy(effectDefMap[*effectDefMapEntries].filename,0x100,filename);
+    *effectDefMapEntries = *effectDefMapEntries + 1;
   }
   return;
 }
@@ -3891,7 +3897,8 @@ LAB_141bf8c6a:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_ParseClientEffectMapping(char *param_1,EffectDefMap *param_2,int *param_3)
+void __cdecl
+CG_ParseClientEffectMapping(char *buffer,EffectDefMap *effectDefMap,int *effectDefMapEntries)
 
 {
   byte *pbVar1;
@@ -3911,19 +3918,19 @@ void __cdecl CG_ParseClientEffectMapping(char *param_1,EffectDefMap *param_2,int
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_388;
-  *param_3 = 0;
-  for (; (bVar4 = *param_1, 8 < bVar4 && (bVar4 < 0x21)); param_1 = param_1 + 1) {
+  *effectDefMapEntries = 0;
+  for (; (bVar4 = *buffer, 8 < bVar4 && (bVar4 < 0x21)); buffer = buffer + 1) {
     if (bVar4 == 0) {
       return;
     }
   }
 LAB_141bf979a:
   if (bVar4 != 0) {
-    pbVar5 = (byte *)param_1;
+    pbVar5 = (byte *)buffer;
     lVar6 = 0xe;
     bVar2 = bVar4;
     while( true ) {
-      pbVar7 = pbVar5 + ((longlong)"level._effect[" - (longlong)param_1);
+      pbVar7 = pbVar5 + ((longlong)"level._effect[" - (longlong)buffer);
       pbVar5 = pbVar5 + 1;
       if (lVar6 == 0) break;
       if (*pbVar7 != bVar2) goto joined_r0x000141bf97df;
@@ -3931,20 +3938,20 @@ LAB_141bf979a:
       bVar2 = *pbVar5;
       lVar6 = lVar6 + -1;
     }
-    pbVar5 = (byte *)param_1;
+    pbVar5 = (byte *)buffer;
     lVar6 = 0xe;
     do {
-      pbVar7 = pbVar5 + ((longlong)"level._effect[" - (longlong)param_1);
+      pbVar7 = pbVar5 + ((longlong)"level._effect[" - (longlong)buffer);
       bVar4 = *pbVar5;
       pbVar5 = pbVar5 + 1;
       if (lVar6 == 0) break;
       if (*pbVar7 != bVar4) {
-        Core_strcpy_truncate(local_228,0x80,param_1);
+        Core_strcpy_truncate(local_228,0x80,buffer);
         goto LAB_141bf9b50;
       }
       lVar6 = lVar6 + -1;
     } while (*pbVar7 != 0);
-    pbVar5 = (byte *)(param_1 + 0xe);
+    pbVar5 = (byte *)(buffer + 0xe);
     if (pbVar5 != (byte *)0x0) {
       for (; ((bVar4 = *pbVar5, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); pbVar5 = pbVar5 + 1)
       {
@@ -4018,18 +4025,18 @@ LAB_141bf979a:
                   for (; ((bVar4 = *pbVar5, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0));
                       pbVar5 = pbVar5 + 1) {
                   }
-                  param_1 = CG_ParseString((char *)pbVar5,local_328,0x100);
-                  if ((byte *)param_1 != (byte *)0x0) {
-                    bVar4 = *param_1;
+                  buffer = CG_ParseString((char *)pbVar5,local_328,0x100);
+                  if ((byte *)buffer != (byte *)0x0) {
+                    bVar4 = *buffer;
                     while (((bVar4 != 10 && (bVar4 != 0xd)) && (bVar4 != 0))) {
-                      pbVar5 = (byte *)(param_1 + 1);
-                      param_1 = param_1 + 1;
+                      pbVar5 = (byte *)(buffer + 1);
+                      buffer = buffer + 1;
                       bVar4 = *pbVar5;
                     }
-                    for (; ((bVar4 = *param_1, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0));
-                        param_1 = param_1 + 1) {
+                    for (; ((bVar4 = *buffer, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0));
+                        buffer = buffer + 1) {
                     }
-                    CG_AddPairToMap(local_368,local_328,param_2,param_3);
+                    CG_AddPairToMap(local_368,local_328,effectDefMap,effectDefMapEntries);
                     goto LAB_141bf9a89;
                   }
                 }
@@ -4050,32 +4057,33 @@ LAB_141bf9b50:
   return;
 joined_r0x000141bf97df:
   while (((bVar4 != 10 && (bVar4 != 0xd)) && (bVar4 != 0))) {
-    pbVar5 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
+    pbVar5 = (byte *)(buffer + 1);
+    buffer = buffer + 1;
     bVar4 = *pbVar5;
   }
-  for (; ((bVar4 = *param_1, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); param_1 = param_1 + 1) {
+  for (; ((bVar4 = *buffer, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); buffer = buffer + 1) {
   }
 LAB_141bf9a89:
-  if ((byte *)param_1 == (byte *)0x0) {
+  if ((byte *)buffer == (byte *)0x0) {
     return;
   }
-  bVar4 = *param_1;
+  bVar4 = *buffer;
   goto LAB_141bf979a;
 }
 
 
 // 141BF8E70  CG_CopySoundEntityOrientation  (cgame/cg_client_side_effects.cpp:1727)
 
-void __cdecl CG_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+void __cdecl
+CG_CopySoundEntityOrientation(int clientSoundEntIndex,vec3_t *origin_out,tmat33_t<vec3_t> *axis_out)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  float fVar3;
+  vec3_t *angles;
+  uint uVar1;
+  float fVar2;
   
-  if (param_1 < 0x400) {
-    if (0x3ff < (uint)param_1) {
+  if (clientSoundEntIndex < 0x400) {
+    if (0x3ff < (uint)clientSoundEntIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0x6c2,ASSERT_TYPE_ASSERT,
@@ -4084,15 +4092,15 @@ void __cdecl CG_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<
                          "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntSounds )\n\t%i not in [0, %i)"
                         );
     }
-    param_2->v[0] = s_clientEntSounds[param_1].origin.v[0];
-    param_2->v[1] = s_clientEntSounds[param_1].origin.v[1];
-    pvVar1 = &s_clientEntSounds[param_1].angles;
-    fVar3 = s_clientEntSounds[param_1].origin.v[2];
+    origin_out->v[0] = s_clientEntSounds[clientSoundEntIndex].origin.v[0];
+    origin_out->v[1] = s_clientEntSounds[clientSoundEntIndex].origin.v[1];
+    angles = &s_clientEntSounds[clientSoundEntIndex].angles;
+    fVar2 = s_clientEntSounds[clientSoundEntIndex].origin.v[2];
   }
   else {
-    uVar2 = param_1 - 0x400;
-    if ((int)uVar2 < 0x80) {
-      if (0x7f < uVar2) {
+    uVar1 = clientSoundEntIndex - 0x400;
+    if ((int)uVar1 < 0x80) {
+      if (0x7f < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0x6cc,ASSERT_TYPE_ASSERT,
@@ -4101,14 +4109,14 @@ void __cdecl CG_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<
                            "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntReactiveSounds )\n\t%i not in [0, %i)"
                           );
       }
-      param_2->v[0] = s_clientEntReactiveSounds[(int)uVar2].origin.v[0];
-      param_2->v[1] = s_clientEntReactiveSounds[(int)uVar2].origin.v[1];
-      pvVar1 = &s_clientEntReactiveSounds[(int)uVar2].angles;
-      fVar3 = s_clientEntReactiveSounds[(int)uVar2].origin.v[2];
+      origin_out->v[0] = s_clientEntReactiveSounds[(int)uVar1].origin.v[0];
+      origin_out->v[1] = s_clientEntReactiveSounds[(int)uVar1].origin.v[1];
+      angles = &s_clientEntReactiveSounds[(int)uVar1].angles;
+      fVar2 = s_clientEntReactiveSounds[(int)uVar1].origin.v[2];
     }
     else {
-      uVar2 = param_1 - 0x480;
-      if (0x7f < uVar2) {
+      uVar1 = clientSoundEntIndex - 0x480;
+      if (0x7f < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0x6d3,ASSERT_TYPE_ASSERT,
@@ -4117,14 +4125,14 @@ void __cdecl CG_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<
                            "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntIntervalSounds )\n\t%i not in [0, %i)"
                           );
       }
-      param_2->v[0] = s_clientEntIntervalSounds[(int)uVar2].origin.v[0];
-      param_2->v[1] = s_clientEntIntervalSounds[(int)uVar2].origin.v[1];
-      pvVar1 = &s_clientEntIntervalSounds[(int)uVar2].angles;
-      fVar3 = s_clientEntIntervalSounds[(int)uVar2].origin.v[2];
+      origin_out->v[0] = s_clientEntIntervalSounds[(int)uVar1].origin.v[0];
+      origin_out->v[1] = s_clientEntIntervalSounds[(int)uVar1].origin.v[1];
+      angles = &s_clientEntIntervalSounds[(int)uVar1].angles;
+      fVar2 = s_clientEntIntervalSounds[(int)uVar1].origin.v[2];
     }
   }
-  param_2->v[2] = fVar3;
-  AnglesToAxis(pvVar1,param_3);
+  origin_out->v[2] = fVar2;
+  AnglesToAxis(angles,axis_out);
   return;
 }
 
@@ -4133,7 +4141,8 @@ void __cdecl CG_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_UpdateClientSideSound(LocalClientNum_t param_1,int param_2,ClientEntSound *param_3)
+void __cdecl
+CG_UpdateClientSideSound(LocalClientNum_t localClientNum,int index,ClientEntSound *sound)
 
 {
   SndAlias *pSVar1;
@@ -4141,20 +4150,20 @@ void __cdecl CG_UpdateClientSideSound(LocalClientNum_t param_1,int param_2,Clien
   float fVar2;
   float fVar3;
   
-  if (0xd00 < param_2 + 0x801) {
+  if (0xd00 < index + 0x801) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x6dc,ASSERT_TYPE_ASSERT,
                        "(soundClientEntIndex < ( ( ( ( 2048 ) ) ) + ( 1 ) ) + ( 1024 ) + ( 128 ) + ( 128 ))"
                        ,"%s");
   }
-  this = CgSoundSystem::GetSoundSystem(param_1);
-  if (((param_3->active != false) && (param_3->aliasList != (SndAliasList *)0x0)) &&
-     (pSVar1 = param_3->aliasList->head, pSVar1 != (SndAlias *)0x0)) {
+  this = CgSoundSystem::GetSoundSystem(localClientNum);
+  if (((sound->active != false) && (sound->aliasList != (SndAliasList *)0x0)) &&
+     (pSVar1 = sound->aliasList->head, pSVar1 != (SndAlias *)0x0)) {
     fVar3 = pSVar1->distMax;
-    fVar2 = SND_DistSqToNearestListener(&param_3->origin);
+    fVar2 = SND_DistSqToNearestListener(&sound->origin);
     if (fVar2 <= fVar3 * fVar3) {
-      CgSoundSystem::PlaySoundAliasAsync(this,param_2 + 0x801,&param_3->origin,param_3->aliasList);
+      CgSoundSystem::PlaySoundAliasAsync(this,index + 0x801,&sound->origin,sound->aliasList);
     }
   }
   return;
@@ -4180,8 +4189,8 @@ void __cdecl CG_UpdateClientSideSound(LocalClientNum_t param_1,int param_2,Clien
 
 void __cdecl
 CG_InsertClientReactiveEntSort
-          (ClientSideEffectsData *param_1,ClientReactiveEntDef *param_2,int param_3,int param_4,
-          float param_5,float param_6)
+          (ClientSideEffectsData *cseData,ClientReactiveEntDef *reactiveEntDef,int index,
+          int currentTime,float distToPlayer,float timeDelay)
 
 {
   undefined1 auVar1 [16];
@@ -4195,7 +4204,7 @@ CG_InsertClientReactiveEntSort
   undefined4 uStack_1c;
   
   uVar6 = 0;
-  pCVar4 = param_1->reactiveEntDefsActive;
+  pCVar4 = cseData->reactiveEntDefsActive;
   auVar8 = ZEXT864(0);
   uVar7 = uVar6;
   do {
@@ -4215,15 +4224,15 @@ CG_InsertClientReactiveEntSort
     auVar1 = vmaxss_avx(ZEXT416((uint)*pfVar2),auVar8._0_16_);
     auVar8 = ZEXT1664(auVar1);
   } while ((int)(iVar5 + 1U) < 0xc);
-  if (param_5 < auVar1._0_4_) {
+  if (distToPlayer < auVar1._0_4_) {
 LAB_141bf9647:
-    pCVar4 = param_1->reactiveEntDefsActive + uVar7;
-    pCVar4->distToPlayer = param_5;
-    pCVar4->soundIndex = param_3;
-    pCVar4->startTime = param_4 - (int)(param_6 * -1000.0);
+    pCVar4 = cseData->reactiveEntDefsActive + uVar7;
+    pCVar4->distToPlayer = distToPlayer;
+    pCVar4->soundIndex = index;
+    pCVar4->startTime = currentTime - (int)(timeDelay * -1000.0);
     pCVar4->inUse = true;
     *(undefined3 *)&pCVar4->field_0xd = uStack_1c._1_3_;
-    param_1->reactiveEntDefsActive[uVar7].reactiveEntDef = param_2;
+    cseData->reactiveEntDefsActive[uVar7].reactiveEntDef = reactiveEntDef;
   }
   return;
 }
@@ -4250,7 +4259,7 @@ LAB_141bf9647:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int param_3)
+void __cdecl CG_RunExploder(LocalClientNum_t localClientNum,ClientExploder *pExploder,int startTime)
 
 {
   ParticleSystemDef *pPVar1;
@@ -4259,7 +4268,7 @@ void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int
   int iVar4;
   CgSoundSystem *this;
   int *piVar5;
-  int iVar6;
+  int startMsec;
   undefined1 auStackY_88 [32];
   undefined8 local_58;
   float local_50;
@@ -4267,27 +4276,28 @@ void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (ClientExploder *)0x0) {
+  if (pExploder == (ClientExploder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x7d5,ASSERT_TYPE_ASSERT,"(pExploder)","%s");
   }
-  iVar6 = param_3 + param_2->delay;
-  pPVar1 = (param_2->fxDef).m_particleSystemDef;
+  startMsec = startTime + pExploder->delay;
+  pPVar1 = (pExploder->fxDef).m_particleSystemDef;
   if (pPVar1 != (ParticleSystemDef *)0x0) {
     local_58 = pPVar1;
-    AnglesToAxis(&param_2->angles,&local_48);
+    AnglesToAxis(&pExploder->angles,&local_48);
     PVar3 = FX_PlayOrientedEffect
-                      (param_1,(FXRegisteredDef *)&local_58,iVar6,&param_2->origin,&local_48);
-    param_2->effectHandle[(int)param_1] = PVar3;
+                      (localClientNum,(FXRegisteredDef *)&local_58,startMsec,&pExploder->origin,
+                       &local_48);
+    pExploder->effectHandle[(int)localClientNum] = PVar3;
   }
-  if (param_2->aliasList != (SndAliasList *)0x0) {
-    this = CgSoundSystem::GetSoundSystem(param_1);
-    iVar4 = CG_Utils_TimeIsInThePast(param_1,iVar6);
+  if (pExploder->aliasList != (SndAliasList *)0x0) {
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
+    iVar4 = CG_Utils_TimeIsInThePast(localClientNum,startMsec);
     if (iVar4 == 0) {
-      local_50 = (param_2->origin).v[2];
-      local_58 = *(ParticleSystemDef **)&param_2->origin;
-      pSVar2 = param_2->aliasList;
+      local_50 = (pExploder->origin).v[2];
+      local_58 = *(ParticleSystemDef **)&pExploder->origin;
+      pSVar2 = pExploder->aliasList;
       iVar4 = 0;
       piVar5 = &s_pendingExploderSounds[0].startTime;
       do {
@@ -4299,7 +4309,7 @@ void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int
           s_pendingExploderSounds[iVar4].origin.v[2] = local_50;
           s_pendingExploderSounds[iVar4].origin.v[1] = local_58._4_4_;
           s_pendingExploderSounds[iVar4].aliasList = pSVar2;
-          s_pendingExploderSounds[iVar4].startTime = iVar6;
+          s_pendingExploderSounds[iVar4].startTime = startMsec;
           return;
         }
         iVar4 = iVar4 + 1;
@@ -4308,7 +4318,7 @@ void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int
       Com_PrintError(1,"CG_AddPendingSoundAlias ran out of pending slots trying to add %s");
     }
     else {
-      CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,&param_2->origin,param_2->aliasList);
+      CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,&pExploder->origin,pExploder->aliasList);
     }
   }
   return;
@@ -4357,7 +4367,8 @@ void __cdecl CG_RunExploder(LocalClientNum_t param_1,ClientExploder *param_2,int
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_InitClientSideFx(LocalClientNum_t param_1,char *param_2,char *param_3)
+void __cdecl
+CG_InitClientSideFx(LocalClientNum_t localClientNum,char *mapname,char *scriptDirectory)
 
 {
   dvar_t *pdVar1;
@@ -4385,7 +4396,7 @@ void __cdecl CG_InitClientSideFx(LocalClientNum_t param_1,char *param_2,char *pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_clientSideEffects_noScriptParse);
   if ((pdVar1->current).enabled == false) {
-    bVar2 = ClStatic::IsFirstActiveGameLocalClient(&cls,param_1);
+    bVar2 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
     if ((bVar2) && (s_clientEntSoundCount != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -4413,7 +4424,7 @@ void __cdecl CG_InitClientSideFx(LocalClientNum_t param_1,char *param_2,char *pa
       iVar3 = DB_GetRawFileLen(XVar5.rawfile);
       pcVar4 = Mem_Virtual_Alloc((longlong)iVar3,"CG_LoadClientEffects",TRACK_MISC);
       DB_GetRawBuffer(XVar5.rawfile,pcVar4,iVar3);
-      CG_ParseClientEffects(param_1,pcVar4,aEStack_14138,aiStack_14168);
+      CG_ParseClientEffects(localClientNum,pcVar4,aEStack_14138,aiStack_14168);
       Mem_Virtual_Free(pcVar4);
     }
     else {
@@ -4426,7 +4437,7 @@ void __cdecl CG_InitClientSideFx(LocalClientNum_t param_1,char *param_2,char *pa
       iVar3 = DB_GetRawFileLen(XVar5.rawfile);
       pcVar4 = Mem_Virtual_Alloc((longlong)iVar3,"CG_LoadClientEffects",TRACK_MISC);
       DB_GetRawBuffer(XVar5.rawfile,pcVar4,iVar3);
-      CG_ParseClientEffects(param_1,pcVar4,aEStack_14138,aiStack_14168);
+      CG_ParseClientEffects(localClientNum,pcVar4,aEStack_14138,aiStack_14168);
       Mem_Virtual_Free(pcVar4);
     }
     else {
@@ -4474,30 +4485,30 @@ void __thiscall CgClientSideEffectsSystem::Update(CgClientSideEffectsSystem *thi
 {
   LocalClientNum_t LVar1;
   uint uVar2;
-  vec3_t *pvVar3;
-  bool bVar4;
-  uint uVar5;
-  cg_t *pcVar6;
+  vec3_t *origin;
+  bool bVar3;
+  uint uVar4;
+  cg_t *pcVar5;
   CgSoundSystem *this_00;
-  ClientEntReactiveSound **ppCVar7;
-  uint *puVar8;
-  longlong lVar9;
-  int iVar10;
+  ClientEntReactiveSound **ppCVar6;
+  uint *puVar7;
+  longlong lVar8;
+  int iVar9;
   
-  bVar4 = SystemEnabled(this);
-  if ((bVar4) && (bVar4 = CG_CreateFx_HasBeenEnabled(), !bVar4)) {
+  bVar3 = SystemEnabled(this);
+  if ((bVar3) && (bVar3 = CG_CreateFx_HasBeenEnabled(), !bVar3)) {
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
+      pcVar5 = CG_GetLocalClientGlobals(this->m_localClientNum);
       LVar1 = this->m_localClientNum;
-      uVar2 = pcVar6->time;
-      pcVar6 = CG_GetLocalClientGlobals(LVar1);
-      lVar9 = 0xc;
-      ppCVar7 = &(pcVar6->cseData).reactiveSoundsActive[0].reactiveSound;
+      uVar2 = pcVar5->time;
+      pcVar5 = CG_GetLocalClientGlobals(LVar1);
+      lVar8 = 0xc;
+      ppCVar6 = &(pcVar5->cseData).reactiveSoundsActive[0].reactiveSound;
       do {
-        if ((*(bool *)((longlong)ppCVar7 + -4) != false) && (*(uint *)(ppCVar7 + -1) <= uVar2)) {
-          pvVar3 = &(*ppCVar7)->origin;
-          iVar10 = *(int *)((longlong)ppCVar7 + -0xc) + 0xc01;
-          if (0x7b6e2 < iVar10) {
+        if ((*(bool *)((longlong)ppCVar6 + -4) != false) && (*(uint *)(ppCVar6 + -1) <= uVar2)) {
+          origin = &(*ppCVar6)->origin;
+          iVar9 = *(int *)((longlong)ppCVar6 + -0xc) + 0xc01;
+          if (0x7b6e2 < iVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0x77f,ASSERT_TYPE_ASSERT,
@@ -4505,51 +4516,51 @@ void __thiscall CgClientSideEffectsSystem::Update(CgClientSideEffectsSystem *thi
                                ,"%s");
           }
           this_00 = CgSoundSystem::GetSoundSystem(LVar1);
-          CgSoundSystem::PlaySoundAliasAsync(this_00,iVar10,pvVar3,*(SndAliasList **)(pvVar3 + 2));
-          (*ppCVar7)->nextTime = uVar2 + 3000;
-          *(bool *)((longlong)ppCVar7 + -4) = false;
+          CgSoundSystem::PlaySoundAliasAsync(this_00,iVar9,origin,*(SndAliasList **)(origin + 2));
+          (*ppCVar6)->nextTime = uVar2 + 3000;
+          *(bool *)((longlong)ppCVar6 + -4) = false;
         }
-        ppCVar7 = ppCVar7 + 3;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        ppCVar6 = ppCVar6 + 3;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
       LVar1 = this->m_localClientNum;
-      pcVar6 = CG_GetLocalClientGlobals(LVar1);
-      if (pcVar6 == (cg_t *)0xfffffffffff48118) {
+      pcVar5 = CG_GetLocalClientGlobals(LVar1);
+      if (pcVar5 == (cg_t *)0xfffffffffff48118) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0x855,ASSERT_TYPE_ASSERT,"(cseData)","%s");
       }
-      if ((pcVar6->cseData).bPendingExploders != false) {
-        bVar4 = false;
-        puVar8 = &(pcVar6->cseData).pendingExploders[0].startTime;
-        lVar9 = 0x200;
+      if ((pcVar5->cseData).bPendingExploders != false) {
+        bVar3 = false;
+        puVar7 = &(pcVar5->cseData).pendingExploders[0].startTime;
+        lVar8 = 0x200;
         do {
-          if (*puVar8 != 0) {
-            iVar10 = CG_Utils_TimeIsInThePast(LVar1,*puVar8);
-            if (iVar10 == 0) {
-              bVar4 = true;
+          if (*puVar7 != 0) {
+            iVar9 = CG_Utils_TimeIsInThePast(LVar1,*puVar7);
+            if (iVar9 == 0) {
+              bVar3 = true;
             }
             else {
               CG_RunExploder(LVar1,s_clientExploders.exploders +
-                                   ((PendingClientExploder *)(puVar8 + -1))->exploderIndex,*puVar8);
-              *puVar8 = 0;
+                                   ((PendingClientExploder *)(puVar7 + -1))->exploderIndex,*puVar7);
+              *puVar7 = 0;
             }
           }
-          puVar8 = puVar8 + 2;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
-        (pcVar6->cseData).bPendingExploders = bVar4;
+          puVar7 = puVar7 + 2;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
+        (pcVar5->cseData).bPendingExploders = bVar3;
       }
     }
     else {
-      iVar10 = this->m_pendingCount - 1;
-      lVar9 = (longlong)iVar10;
-      if (-1 < iVar10) {
-        puVar8 = &this->m_pending[lVar9].index;
+      iVar9 = this->m_pendingCount - 1;
+      lVar8 = (longlong)iVar9;
+      if (-1 < iVar9) {
+        puVar7 = &this->m_pending[lVar8].index;
         do {
-          iVar10 = CG_Utils_TimeIsInThePast(this->m_localClientNum,puVar8[1]);
-          if (iVar10 != 0) {
-            switch(((ClientSidePendingEffect *)(puVar8 + -1))->type) {
+          iVar9 = CG_Utils_TimeIsInThePast(this->m_localClientNum,puVar7[1]);
+          if (iVar9 != 0) {
+            switch(((ClientSidePendingEffect *)(puVar7 + -1))->type) {
             case None:
             case Count:
                     /* WARNING: Subroutine does not return */
@@ -4564,25 +4575,25 @@ void __thiscall CgClientSideEffectsSystem::Update(CgClientSideEffectsSystem *thi
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                  ,0xe4e,ASSERT_TYPE_ASSERT,"","LoopSound can not be delayed");
             case Exploder:
-              Exploder_ActivateSingle(this,*puVar8,puVar8[1]);
+              Exploder_ActivateSingle(this,*puVar7,puVar7[1]);
               break;
             case IntervalSound:
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                  ,0xe56,ASSERT_TYPE_ASSERT,"","IntervalSound can not be delayed");
             case ReactiveEnt:
-              ReactiveEnt_ActivateSingle(this,*puVar8);
+              ReactiveEnt_ActivateSingle(this,*puVar7);
             }
-            uVar5 = this->m_pendingCount - 1;
-            uVar2 = this->m_pending[uVar5].index;
-            ((ClientSidePendingEffect *)(puVar8 + -1))->type = this->m_pending[uVar5].type;
-            ((ClientSidePendingEffect *)(puVar8 + -1))->index = uVar2;
-            puVar8[1] = this->m_pending[uVar5].startTime;
+            uVar4 = this->m_pendingCount - 1;
+            uVar2 = this->m_pending[uVar4].index;
+            ((ClientSidePendingEffect *)(puVar7 + -1))->type = this->m_pending[uVar4].type;
+            ((ClientSidePendingEffect *)(puVar7 + -1))->index = uVar2;
+            puVar7[1] = this->m_pending[uVar4].startTime;
             this->m_pendingCount = this->m_pendingCount - 1;
           }
-          puVar8 = puVar8 + -3;
-          lVar9 = lVar9 + -1;
-        } while (-1 < lVar9);
+          puVar7 = puVar7 + -3;
+          lVar8 = lVar8 + -1;
+        } while (-1 < lVar8);
       }
     }
   }
@@ -4633,115 +4644,115 @@ void __thiscall CgClientSideEffectsSystem::AddSounds(CgClientSideEffectsSystem *
 {
   uint uVar1;
   SndAlias *pSVar2;
-  SpatialPartition_Tree *pSVar3;
-  bool bVar4;
-  int iVar5;
-  CgSoundSystem *pCVar6;
-  cg_t *pcVar7;
-  int iVar8;
-  int *piVar9;
-  longlong lVar10;
-  ExploderSound *pEVar11;
-  ClientEntSound *pCVar12;
-  LocalClientNum_t LVar13;
-  float fVar14;
-  float fVar15;
+  SpatialPartition_Tree *ssrTree;
+  bool bVar3;
+  int iVar4;
+  CgSoundSystem *pCVar5;
+  cg_t *pcVar6;
+  int iVar7;
+  int *piVar8;
+  longlong lVar9;
+  ExploderSound *origin;
+  ClientEntSound *sound;
+  LocalClientNum_t localClientNum;
+  float fVar10;
+  float fVar11;
   undefined1 auStackY_a8 [32];
   uint local_58 [2];
   vec3_t local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar4 = SystemEnabled(this);
-  if ((bVar4) && (bVar4 = CG_CreateFx_HasBeenEnabled(), !bVar4)) {
+  bVar3 = SystemEnabled(this);
+  if ((bVar3) && (bVar3 = CG_CreateFx_HasBeenEnabled(), !bVar3)) {
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      iVar8 = 0;
-      bVar4 = false;
-      LVar13 = this->m_localClientNum;
+      iVar7 = 0;
+      bVar3 = false;
+      localClientNum = this->m_localClientNum;
       if (s_bPendingExploderSounds != false) {
-        piVar9 = &s_pendingExploderSounds[0].startTime;
-        pEVar11 = s_pendingExploderSounds;
-        lVar10 = 0x40;
+        piVar8 = &s_pendingExploderSounds[0].startTime;
+        origin = s_pendingExploderSounds;
+        lVar9 = 0x40;
         do {
-          if (0 < *piVar9) {
-            iVar5 = CG_Utils_TimeIsInThePast(LVar13,*piVar9);
-            if (iVar5 == 0) {
-              bVar4 = true;
+          if (0 < *piVar8) {
+            iVar4 = CG_Utils_TimeIsInThePast(localClientNum,*piVar8);
+            if (iVar4 == 0) {
+              bVar3 = true;
             }
             else {
-              pCVar6 = CgSoundSystem::GetSoundSystem(LVar13);
+              pCVar5 = CgSoundSystem::GetSoundSystem(localClientNum);
               CgSoundSystem::PlaySoundAliasAsync
-                        (pCVar6,piVar9[-3],&pEVar11->origin,*(SndAliasList **)(piVar9 + -2));
-              *piVar9 = 0;
+                        (pCVar5,piVar8[-3],&origin->origin,*(SndAliasList **)(piVar8 + -2));
+              *piVar8 = 0;
             }
           }
-          pEVar11 = (ExploderSound *)((longlong)pEVar11 + 0x20);
-          piVar9 = piVar9 + 8;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
-        LVar13 = this->m_localClientNum;
-        s_bPendingExploderSounds = bVar4;
+          origin = (ExploderSound *)((longlong)origin + 0x20);
+          piVar8 = piVar8 + 8;
+          lVar9 = lVar9 + -1;
+        } while (lVar9 != 0);
+        localClientNum = this->m_localClientNum;
+        s_bPendingExploderSounds = bVar3;
       }
-      pcVar7 = CG_GetLocalClientGlobals(LVar13);
-      uVar1 = pcVar7->time;
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      uVar1 = pcVar6->time;
       local_58[0] = Sys_Milliseconds();
       BG_srand(local_58);
       if (0 < s_clientEntSoundCount) {
-        pCVar12 = s_clientEntSounds;
-        iVar5 = s_clientEntSoundCount;
+        sound = s_clientEntSounds;
+        iVar4 = s_clientEntSoundCount;
         do {
-          if (pCVar12->active != false) {
-            CG_UpdateClientSideSound(LVar13,iVar8,pCVar12);
-            iVar5 = s_clientEntSoundCount;
+          if (sound->active != false) {
+            CG_UpdateClientSideSound(localClientNum,iVar7,sound);
+            iVar4 = s_clientEntSoundCount;
           }
-          iVar8 = iVar8 + 1;
-          pCVar12 = pCVar12 + 1;
-        } while (iVar8 < iVar5);
+          iVar7 = iVar7 + 1;
+          sound = sound + 1;
+        } while (iVar7 < iVar4);
       }
       if (0 < s_clientEntIntervalSoundCount) {
-        piVar9 = &s_clientEntIntervalSounds[0].delayMinMS;
-        iVar8 = 0xc81;
+        piVar8 = &s_clientEntIntervalSounds[0].delayMinMS;
+        iVar7 = 0xc81;
         do {
-          if ((*(SndAliasList **)(piVar9 + -2) != (SndAliasList *)0x0) &&
-             (pSVar2 = (*(SndAliasList **)(piVar9 + -2))->head, pSVar2 != (SndAlias *)0x0)) {
-            fVar15 = pSVar2->distMax;
-            fVar14 = SND_DistSqToNearestListener((vec3_t *)(piVar9 + -8));
-            if (fVar14 <= fVar15 * fVar15) {
-              if (piVar9[2] == 0) {
-                iVar5 = BG_irand(*piVar9,piVar9[1],local_58);
-                piVar9[2] = iVar5 + uVar1;
+          if ((*(SndAliasList **)(piVar8 + -2) != (SndAliasList *)0x0) &&
+             (pSVar2 = (*(SndAliasList **)(piVar8 + -2))->head, pSVar2 != (SndAlias *)0x0)) {
+            fVar11 = pSVar2->distMax;
+            fVar10 = SND_DistSqToNearestListener((vec3_t *)(piVar8 + -8));
+            if (fVar10 <= fVar11 * fVar11) {
+              if (piVar8[2] == 0) {
+                iVar4 = BG_irand(*piVar8,piVar8[1],local_58);
+                piVar8[2] = iVar4 + uVar1;
               }
-              else if ((uint)piVar9[2] <= uVar1) {
-                iVar5 = BG_irand(*piVar9,piVar9[1],local_58);
-                piVar9[2] = iVar5 + uVar1;
-                if (0x7b6e2 < iVar8) {
+              else if ((uint)piVar8[2] <= uVar1) {
+                iVar4 = BG_irand(*piVar8,piVar8[1],local_58);
+                piVar8[2] = iVar4 + uVar1;
+                if (0x7b6e2 < iVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                      ,0x7c6,ASSERT_TYPE_ASSERT,
                                      "(soundClientEntIndex < ( ( ( 2048 ) ) + ( 1 ) + ( 1024 ) + ( 128 ) + ( 128 ) + 1024 + ( 2 ) + ( 32 ) + ( 1024 ) + ( 32 ) + ( 128 ) + ( 500000 ) ))"
                                      ,"%s");
                 }
-                pCVar6 = CgSoundSystem::GetSoundSystem(LVar13);
+                pCVar5 = CgSoundSystem::GetSoundSystem(localClientNum);
                 CgSoundSystem::PlaySoundAliasAsync
-                          (pCVar6,iVar8,(vec3_t *)(piVar9 + -8),*(SndAliasList **)(piVar9 + -2));
+                          (pCVar5,iVar7,(vec3_t *)(piVar8 + -8),*(SndAliasList **)(piVar8 + -2));
               }
             }
           }
-          piVar9 = piVar9 + 0xc;
-          iVar5 = iVar8 + -0xc80;
-          iVar8 = iVar8 + 1;
-        } while (iVar5 < s_clientEntIntervalSoundCount);
+          piVar8 = piVar8 + 0xc;
+          iVar4 = iVar7 + -0xc80;
+          iVar7 = iVar7 + 1;
+        } while (iVar4 < s_clientEntIntervalSoundCount);
       }
     }
     else {
-      bVar4 = GetViewPos(this,&local_50);
-      if ((bVar4) &&
-         (pSVar3 = ((cm.mapEnts)->clientSideEffects).soundsSpatialTree,
-         pSVar3 != (SpatialPartition_Tree *)0x0)) {
+      bVar3 = GetViewPos(this,&local_50);
+      if ((bVar3) &&
+         (ssrTree = ((cm.mapEnts)->clientSideEffects).soundsSpatialTree,
+         ssrTree != (SpatialPartition_Tree *)0x0)) {
         ActiveSet::Update(&this->m_spatialSound,this->m_localClientNum,&local_50,1500.0,
                           CG_SpatialSound_IsValid,CG_SpatialSound_Activate,
                           CG_SpatialSound_Deactivate,CG_SpatialSound_GetOrigin,
-                          CG_SpatialSound_GetRadius,pSVar3);
+                          CG_SpatialSound_GetRadius,ssrTree);
       }
       ActiveSounds_Update(this);
     }
@@ -4779,25 +4790,25 @@ void __thiscall CgClientSideEffectsSystem::AddSounds(CgClientSideEffectsSystem *
 void __thiscall CgClientSideEffectsSystem::UpdateEffects(CgClientSideEffectsSystem *this)
 
 {
-  SpatialPartition_Tree *pSVar1;
-  bool bVar2;
+  SpatialPartition_Tree *ssrTree;
+  bool bVar1;
   undefined1 auStackY_78 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = SystemEnabled(this);
-  if (bVar2) {
-    bVar2 = CG_CreateFx_HasBeenEnabled();
-    if ((!bVar2) && ((cm.mapEnts)->createFxEffectTotal != 0)) {
-      bVar2 = GetViewPos(this,&local_28);
-      if ((bVar2) &&
-         (pSVar1 = ((cm.mapEnts)->clientSideEffects).oneshotEffectsTree,
-         pSVar1 != (SpatialPartition_Tree *)0x0)) {
+  bVar1 = SystemEnabled(this);
+  if (bVar1) {
+    bVar1 = CG_CreateFx_HasBeenEnabled();
+    if ((!bVar1) && ((cm.mapEnts)->createFxEffectTotal != 0)) {
+      bVar1 = GetViewPos(this,&local_28);
+      if ((bVar1) &&
+         (ssrTree = ((cm.mapEnts)->clientSideEffects).oneshotEffectsTree,
+         ssrTree != (SpatialPartition_Tree *)0x0)) {
         ActiveSet::Update(&this->m_spatialFX,this->m_localClientNum,&local_28,10.0,
                           (_func___cdecl_bool_LocalClientNum_t_uint *)0x0,CG_SpatialFX_Activate,
                           CG_SpatialFX_Deactivate,CG_SpatialFX_GetOrigin,CG_SpatialFX_GetRadius,
-                          pSVar1);
+                          ssrTree);
       }
     }
   }
@@ -4851,29 +4862,29 @@ void __thiscall CgClientSideEffectsSystem::UpdateEffects(CgClientSideEffectsSyst
 void __thiscall CgClientSideEffectsSystem::Shutdown(CgClientSideEffectsSystem *this)
 
 {
-  LocalClientNum_t LVar1;
-  MapEnts *pMVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  uint uVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  MapEnts *pMVar1;
+  bool bVar2;
+  cg_t *pcVar3;
+  uint uVar4;
+  uint id;
   
-  bVar3 = SystemEnabled(this);
-  if (bVar3) {
+  bVar2 = SystemEnabled(this);
+  if (bVar2) {
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      LVar1 = this->m_localClientNum;
-      bVar3 = ClStatic::IsFirstActiveGameLocalClient(&cls,LVar1);
-      if (bVar3) {
+      localClientNum = this->m_localClientNum;
+      bVar2 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
+      if (bVar2) {
         s_clientEntSoundCount = 0;
         s_clientEntReactiveSoundCount = 0;
         s_clientEntIntervalSoundCount = 0;
         memset(s_pendingExploderSounds,0,0x800);
         s_bPendingExploderSounds = false;
       }
-      pcVar4 = CG_GetLocalClientGlobals(LVar1);
-      if (pcVar4 != (cg_t *)0xfffffffffff48118) {
-        memset((pcVar4->cseData).pendingExploders,0,0x1000);
-        (pcVar4->cseData).bPendingExploders = false;
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      if (pcVar3 != (cg_t *)0xfffffffffff48118) {
+        memset((pcVar3->cseData).pendingExploders,0,0x1000);
+        (pcVar3->cseData).bPendingExploders = false;
         memset(s_pendingExploderSounds,0,0x800);
         s_bPendingExploderSounds = false;
         return;
@@ -4882,40 +4893,40 @@ void __thiscall CgClientSideEffectsSystem::Shutdown(CgClientSideEffectsSystem *t
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0x1d2,ASSERT_TYPE_ASSERT,"(cseData)","%s");
     }
-    bVar3 = SystemEnabled(this);
-    pMVar2 = cm.mapEnts;
-    if ((bVar3) && ((cm.mapEnts)->createFxEffectTotal != 0)) {
-      uVar6 = 0;
-      uVar5 = 0;
+    bVar2 = SystemEnabled(this);
+    pMVar1 = cm.mapEnts;
+    if ((bVar2) && ((cm.mapEnts)->createFxEffectTotal != 0)) {
+      id = 0;
+      uVar4 = 0;
       if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount != 0) {
         do {
-          CG_SpatialFX_Deactivate(this->m_localClientNum,uVar5);
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < (pMVar2->clientSideEffects).oneshotEffectCount);
+          CG_SpatialFX_Deactivate(this->m_localClientNum,uVar4);
+          uVar4 = uVar4 + 1;
+        } while (uVar4 < (pMVar1->clientSideEffects).oneshotEffectCount);
       }
-      uVar5 = 0;
-      if ((pMVar2->clientSideEffects).intervalSoundCount != 0) {
+      uVar4 = 0;
+      if ((pMVar1->clientSideEffects).intervalSoundCount != 0) {
         do {
-          ActiveSounds_Remove(this,IntervalSound,uVar5);
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < (pMVar2->clientSideEffects).intervalSoundCount);
+          ActiveSounds_Remove(this,IntervalSound,uVar4);
+          uVar4 = uVar4 + 1;
+        } while (uVar4 < (pMVar1->clientSideEffects).intervalSoundCount);
       }
-      uVar5 = 0;
-      if ((pMVar2->clientSideEffects).loopSoundCount != 0) {
+      uVar4 = 0;
+      if ((pMVar1->clientSideEffects).loopSoundCount != 0) {
         do {
-          ActiveSounds_Remove(this,LoopSound,uVar5);
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < (pMVar2->clientSideEffects).loopSoundCount);
+          ActiveSounds_Remove(this,LoopSound,uVar4);
+          uVar4 = uVar4 + 1;
+        } while (uVar4 < (pMVar1->clientSideEffects).loopSoundCount);
       }
-      if ((pMVar2->clientSideEffects).exploderCount != 0) {
+      if ((pMVar1->clientSideEffects).exploderCount != 0) {
         do {
-          Exploder_DeactivateSingle(this,uVar6,true);
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < (pMVar2->clientSideEffects).exploderCount);
+          Exploder_DeactivateSingle(this,id,true);
+          id = id + 1;
+        } while (id < (pMVar1->clientSideEffects).exploderCount);
       }
     }
-    bVar3 = Com_GameMode_SupportsFeature(CLIENT_SIDE_EFFECTS);
-    if (!bVar3) {
+    bVar2 = Com_GameMode_SupportsFeature(CLIENT_SIDE_EFFECTS);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xf28,ASSERT_TYPE_ASSERT,
@@ -4924,21 +4935,21 @@ void __thiscall CgClientSideEffectsSystem::Shutdown(CgClientSideEffectsSystem *t
     }
     ActiveSet::Clear(&this->m_spatialFX);
     ActiveSet::Clear(&this->m_spatialSound);
-    uVar5 = ((cm.mapEnts)->clientSideEffects).oneshotEffectCount;
-    if ((this->m_activeOneshotFXHandles != (uint *)0x0) && (uVar5 != 0)) {
-      memset(this->m_activeOneshotFXHandles,0,(ulonglong)uVar5 << 2);
+    uVar4 = ((cm.mapEnts)->clientSideEffects).oneshotEffectCount;
+    if ((this->m_activeOneshotFXHandles != (uint *)0x0) && (uVar4 != 0)) {
+      memset(this->m_activeOneshotFXHandles,0,(ulonglong)uVar4 << 2);
     }
-    uVar5 = ((cm.mapEnts)->clientSideEffects).exploderCount;
-    if ((this->m_activeExploderFXHandles != (uint *)0x0) && (uVar5 != 0)) {
-      memset(this->m_activeExploderFXHandles,0,(ulonglong)uVar5 << 2);
+    uVar4 = ((cm.mapEnts)->clientSideEffects).exploderCount;
+    if ((this->m_activeExploderFXHandles != (uint *)0x0) && (uVar4 != 0)) {
+      memset(this->m_activeExploderFXHandles,0,(ulonglong)uVar4 << 2);
     }
-    uVar5 = ((cm.mapEnts)->clientSideEffects).intervalSoundCount;
-    if ((this->m_intervalSoundTimers != (uint *)0x0) && (uVar5 != 0)) {
-      memset(this->m_intervalSoundTimers,0,(ulonglong)uVar5 << 2);
+    uVar4 = ((cm.mapEnts)->clientSideEffects).intervalSoundCount;
+    if ((this->m_intervalSoundTimers != (uint *)0x0) && (uVar4 != 0)) {
+      memset(this->m_intervalSoundTimers,0,(ulonglong)uVar4 << 2);
     }
-    uVar5 = ((cm.mapEnts)->clientSideEffects).reactiveEntCount;
-    if ((this->m_reactiveEntTimers != (uint *)0x0) && (uVar5 != 0)) {
-      memset(this->m_reactiveEntTimers,0,(ulonglong)uVar5 << 2);
+    uVar4 = ((cm.mapEnts)->clientSideEffects).reactiveEntCount;
+    if ((this->m_reactiveEntTimers != (uint *)0x0) && (uVar4 != 0)) {
+      memset(this->m_reactiveEntTimers,0,(ulonglong)uVar4 << 2);
     }
     if ((this->m_spatialSoundGlobalBits != (uint *)0x0) && (this->m_spatialSoundGlobalBitSize != 0))
     {
@@ -5067,39 +5078,38 @@ void __thiscall CgClientSideEffectsSystem::Restart(CgClientSideEffectsSystem *th
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::Exploder_ActivateGroup
-          (CgClientSideEffectsSystem *this,uint param_1,int param_2)
+CgClientSideEffectsSystem::Exploder_ActivateGroup(CgClientSideEffectsSystem *this,uint id,int time)
 
 {
-  LocalClientNum_t LVar1;
-  scr_string_t sVar2;
-  ClientExploderDef *pCVar3;
-  MapEnts *pMVar4;
-  bool bVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  LocalClientNum_t localClientNum;
+  scr_string_t sVar1;
+  ClientExploderDef *pCVar2;
+  MapEnts *pMVar3;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  int msecWhenPlayed;
   
-  bVar5 = SystemEnabled(this);
-  if (bVar5) {
-    bVar5 = CG_CreateFx_HasBeenEnabled();
-    pMVar4 = cm.mapEnts;
-    if (bVar5) {
-      CG_CreateFx_ActivateExploder(param_1,param_2);
+  bVar4 = SystemEnabled(this);
+  if (bVar4) {
+    bVar4 = CG_CreateFx_HasBeenEnabled();
+    pMVar3 = cm.mapEnts;
+    if (bVar4) {
+      CG_CreateFx_ActivateExploder(id,time);
       return;
     }
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      LVar1 = this->m_localClientNum;
-      uVar8 = 0;
+      localClientNum = this->m_localClientNum;
+      uVar7 = 0;
       if (s_clientExploders.numExploders != 0) {
         do {
-          if (s_clientExploders.name[uVar8] == param_1) {
-            CG_RunExploder(LVar1,s_clientExploders.exploders + uVar8,param_2);
-            uVar7 = s_clientExploders.exploders[uVar8].loopSoundIndex;
-            if (uVar7 != 0xffffffff) {
-              if ((int)uVar7 < s_clientEntSoundCount) {
-                if (0x3ff < uVar7) {
+          if (s_clientExploders.name[uVar7] == id) {
+            CG_RunExploder(localClientNum,s_clientExploders.exploders + uVar7,time);
+            uVar6 = s_clientExploders.exploders[uVar7].loopSoundIndex;
+            if (uVar6 != 0xffffffff) {
+              if ((int)uVar6 < s_clientEntSoundCount) {
+                if (0x3ff < uVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                      ,0x708,ASSERT_TYPE_ASSERT,
@@ -5108,44 +5118,44 @@ CgClientSideEffectsSystem::Exploder_ActivateGroup
                                      "index doesn\'t index ARRAY_COUNT( s_clientEntSounds )\n\t%i not in [0, %i)"
                                     );
                 }
-                s_clientEntSounds[(int)uVar7].active = true;
-                CG_UpdateClientSideSound(LVar1,uVar7,s_clientEntSounds + (int)uVar7);
+                s_clientEntSounds[(int)uVar6].active = true;
+                CG_UpdateClientSideSound(localClientNum,uVar6,s_clientEntSounds + (int)uVar6);
               }
               else {
                 Com_PrintError(1,"CG_ActivateClientEntSound index out of range\n");
               }
             }
           }
-          uVar7 = (int)uVar8 + 1;
-          uVar8 = (ulonglong)uVar7;
-        } while (uVar7 < s_clientExploders.numExploders);
+          uVar6 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+        } while (uVar6 < s_clientExploders.numExploders);
       }
     }
     else {
-      if ((cm.mapEnts)->exploderNameTotal <= param_1) {
+      if ((cm.mapEnts)->exploderNameTotal <= id) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0x95a,ASSERT_TYPE_ASSERT,
                            "(unsigned)( id ) < (unsigned)( cm.mapEnts->exploderNameTotal )",
                            "id doesn\'t index cm.mapEnts->exploderNameTotal\n\t%i not in [0, %i)");
       }
-      uVar7 = 0;
-      sVar2 = (cm.mapEnts)->exploderNames[param_1];
+      uVar6 = 0;
+      sVar1 = (cm.mapEnts)->exploderNames[id];
       if (((cm.mapEnts)->clientSideEffects).exploderCount != 0) {
         do {
-          pCVar3 = (pMVar4->clientSideEffects).exploders;
-          if (pCVar3[uVar7].name == sVar2) {
-            iVar9 = pCVar3[uVar7].delayMsec + param_2;
-            iVar6 = CG_Utils_TimeIsInThePast(this->m_localClientNum,iVar9);
-            if (iVar6 == 0) {
-              Pending_Add(this,Exploder,uVar7,iVar9);
+          pCVar2 = (pMVar3->clientSideEffects).exploders;
+          if (pCVar2[uVar6].name == sVar1) {
+            msecWhenPlayed = pCVar2[uVar6].delayMsec + time;
+            iVar5 = CG_Utils_TimeIsInThePast(this->m_localClientNum,msecWhenPlayed);
+            if (iVar5 == 0) {
+              Pending_Add(this,Exploder,uVar6,msecWhenPlayed);
             }
             else {
-              Exploder_ActivateSingle(this,uVar7,iVar9);
+              Exploder_ActivateSingle(this,uVar6,msecWhenPlayed);
             }
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < (pMVar4->clientSideEffects).exploderCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < (pMVar3->clientSideEffects).exploderCount);
       }
     }
   }
@@ -5186,63 +5196,63 @@ CgClientSideEffectsSystem::Exploder_ActivateGroup
 
 void __thiscall
 CgClientSideEffectsSystem::Exploder_DeactivateGroup
-          (CgClientSideEffectsSystem *this,uint param_1,bool param_2)
+          (CgClientSideEffectsSystem *this,uint id,bool kill)
 
 {
-  LocalClientNum_t LVar1;
-  scr_string_t sVar2;
-  MapEnts *pMVar3;
-  bool bVar4;
+  LocalClientNum_t localClientNum;
+  scr_string_t sVar1;
+  MapEnts *pMVar2;
+  bool bVar3;
   ParticleManager *this_00;
+  ParticleSystem *pPVar4;
   ParticleSystem *pPVar5;
-  ParticleSystem *pPVar6;
+  ParticleSystem *pSystem;
+  uint uVar6;
   ParticleSystem *pPVar7;
-  uint uVar8;
-  ParticleSystem *pPVar9;
-  longlong lVar10;
+  longlong lVar8;
   
-  bVar4 = SystemEnabled(this);
-  if (bVar4) {
-    bVar4 = CG_CreateFx_HasBeenEnabled();
-    pMVar3 = cm.mapEnts;
-    if (bVar4) {
-      CG_CreateFx_DeactivateExploder(param_1,param_2);
+  bVar3 = SystemEnabled(this);
+  if (bVar3) {
+    bVar3 = CG_CreateFx_HasBeenEnabled();
+    pMVar2 = cm.mapEnts;
+    if (bVar3) {
+      CG_CreateFx_DeactivateExploder(id,kill);
       return;
     }
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      LVar1 = this->m_localClientNum;
-      lVar10 = (longlong)(int)LVar1;
-      pPVar6 = (ParticleSystem *)0x0;
-      pPVar9 = pPVar6;
+      localClientNum = this->m_localClientNum;
+      lVar8 = (longlong)(int)localClientNum;
+      pPVar5 = (ParticleSystem *)0x0;
+      pPVar7 = pPVar5;
       if (s_clientExploders.numExploders != 0) {
         do {
-          if (s_clientExploders.name[(longlong)pPVar9] == param_1) {
-            if (s_clientExploders.exploders[(longlong)pPVar9].fxDef.m_particleSystemDef !=
+          if (s_clientExploders.name[(longlong)pPVar7] == id) {
+            if (s_clientExploders.exploders[(longlong)pPVar7].fxDef.m_particleSystemDef !=
                 (ParticleSystemDef *)0x0) {
-              uVar8 = *(uint *)((longlong)pPVar9 * 0x40 + 0x150eb6b4c + lVar10 * 4);
-              pPVar5 = pPVar6;
-              if (g_particleSystemsGeneration[lVar10][uVar8 & 0xfff].__all32 == uVar8) {
-                pPVar5 = (ParticleSystem *)(ulonglong)(uVar8 & 0xfff);
+              uVar6 = *(uint *)((longlong)pPVar7 * 0x40 + 0x150eb6b4c + lVar8 * 4);
+              pPVar4 = pPVar5;
+              if (g_particleSystemsGeneration[lVar8][uVar6 & 0xfff].__all32 == uVar6) {
+                pPVar4 = (ParticleSystem *)(ulonglong)(uVar6 & 0xfff);
               }
-              pPVar7 = pPVar6;
-              if ((ParticleSystem *)0xfff < g_particleSystems[lVar10][(longlong)pPVar5]) {
-                pPVar7 = g_particleSystems[lVar10][(longlong)pPVar5];
+              pSystem = pPVar5;
+              if ((ParticleSystem *)0xfff < g_particleSystems[lVar8][(longlong)pPVar4]) {
+                pSystem = g_particleSystems[lVar8][(longlong)pPVar4];
               }
-              if (pPVar7 != (ParticleSystem *)0x0) {
-                this_00 = ParticleManager::GetParticleManager(LVar1);
-                if (param_2) {
-                  ParticleManager::KillSystem(this_00,pPVar7);
+              if (pSystem != (ParticleSystem *)0x0) {
+                this_00 = ParticleManager::GetParticleManager(localClientNum);
+                if (kill) {
+                  ParticleManager::KillSystem(this_00,pSystem);
                 }
                 else {
-                  ParticleManager::StopSystem(this_00,pPVar7);
+                  ParticleManager::StopSystem(this_00,pSystem);
                 }
-                *(undefined4 *)((longlong)pPVar9 * 0x40 + 0x150eb6b4c + lVar10 * 4) = 0;
+                *(undefined4 *)((longlong)pPVar7 * 0x40 + 0x150eb6b4c + lVar8 * 4) = 0;
               }
             }
-            uVar8 = s_clientExploders.exploders[(longlong)pPVar9].loopSoundIndex;
-            if (uVar8 != 0xffffffff) {
-              if ((int)uVar8 < s_clientEntSoundCount) {
-                if (0x3ff < uVar8) {
+            uVar6 = s_clientExploders.exploders[(longlong)pPVar7].loopSoundIndex;
+            if (uVar6 != 0xffffffff) {
+              if ((int)uVar6 < s_clientEntSoundCount) {
+                if (0x3ff < uVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                      ,0x6f9,ASSERT_TYPE_ASSERT,
@@ -5251,36 +5261,36 @@ CgClientSideEffectsSystem::Exploder_DeactivateGroup
                                      "index doesn\'t index ARRAY_COUNT( s_clientEntSounds )\n\t%i not in [0, %i)"
                                     );
                 }
-                s_clientEntSounds[(int)uVar8].active = false;
-                CG_UpdateClientSideSound(LVar1,uVar8,s_clientEntSounds + (int)uVar8);
+                s_clientEntSounds[(int)uVar6].active = false;
+                CG_UpdateClientSideSound(localClientNum,uVar6,s_clientEntSounds + (int)uVar6);
               }
               else {
                 Com_PrintError(1,"CG_DeactivateClientEntSound index out of range\n");
               }
             }
           }
-          uVar8 = (int)pPVar9 + 1;
-          pPVar9 = (ParticleSystem *)(ulonglong)uVar8;
-        } while (uVar8 < s_clientExploders.numExploders);
+          uVar6 = (int)pPVar7 + 1;
+          pPVar7 = (ParticleSystem *)(ulonglong)uVar6;
+        } while (uVar6 < s_clientExploders.numExploders);
       }
     }
     else {
-      if ((cm.mapEnts)->exploderNameTotal <= param_1) {
+      if ((cm.mapEnts)->exploderNameTotal <= id) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0x98a,ASSERT_TYPE_ASSERT,
                            "(unsigned)( id ) < (unsigned)( cm.mapEnts->exploderNameTotal )",
                            "id doesn\'t index cm.mapEnts->exploderNameTotal\n\t%i not in [0, %i)");
       }
-      uVar8 = 0;
-      sVar2 = (cm.mapEnts)->exploderNames[param_1];
+      uVar6 = 0;
+      sVar1 = (cm.mapEnts)->exploderNames[id];
       if (((cm.mapEnts)->clientSideEffects).exploderCount != 0) {
         do {
-          if ((pMVar3->clientSideEffects).exploders[uVar8].name == sVar2) {
-            Exploder_DeactivateSingle(this,uVar8,param_2);
+          if ((pMVar2->clientSideEffects).exploders[uVar6].name == sVar1) {
+            Exploder_DeactivateSingle(this,uVar6,kill);
           }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < (pMVar3->clientSideEffects).exploderCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < (pMVar2->clientSideEffects).exploderCount);
       }
     }
   }
@@ -5312,20 +5322,20 @@ CgClientSideEffectsSystem::Exploder_DeactivateGroup
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_SpatialReactiveEnt_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl CG_SpatialReactiveEnt_GetOrigin(LocalClientNum_t localClientNum,uint id,vec3_t *origin)
 
 {
   ClientReactiveEntDef *pCVar1;
   
-  if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= param_2) {
+  if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0x9a3,ASSERT_TYPE_ASSERT,"(id < effectsData->reactiveEntCount)","%s");
   }
-  pCVar1 = ((cm.mapEnts)->clientSideEffects).reactiveEnts + param_2;
-  param_3->v[0] = (pCVar1->origin).v[0];
-  param_3->v[1] = (pCVar1->origin).v[1];
-  param_3->v[2] = (pCVar1->origin).v[2];
+  pCVar1 = ((cm.mapEnts)->clientSideEffects).reactiveEnts + id;
+  origin->v[0] = (pCVar1->origin).v[0];
+  origin->v[1] = (pCVar1->origin).v[1];
+  origin->v[2] = (pCVar1->origin).v[2];
   return;
 }
 
@@ -5349,7 +5359,8 @@ void __cdecl CG_SpatialReactiveEnt_GetOrigin(LocalClientNum_t param_1,uint param
 
 bool __cdecl
 CG_SpatialReactiveEnt_IsValid
-          (ClientReactiveEntDef *param_1,uint param_2,uint param_3,vec3_t *param_4,float param_5)
+          (ClientReactiveEntDef *reactiveEntDef,uint timeNext,uint currentTime,vec3_t *eventOrigin,
+          float eventRadius)
 
 {
   float fVar1;
@@ -5357,9 +5368,11 @@ CG_SpatialReactiveEnt_IsValid
   float fVar3;
   float fVar4;
   
-  if ((param_2 <= param_3) &&
-     (fVar2 = param_4->v[0] - (param_1->origin).v[0], fVar3 = param_4->v[1] - (param_1->origin).v[1]
-     , fVar4 = param_4->v[2] - (param_1->origin).v[2], fVar1 = param_5 + param_1->radius,
+  if ((timeNext <= currentTime) &&
+     (fVar2 = eventOrigin->v[0] - (reactiveEntDef->origin).v[0],
+     fVar3 = eventOrigin->v[1] - (reactiveEntDef->origin).v[1],
+     fVar4 = eventOrigin->v[2] - (reactiveEntDef->origin).v[2],
+     fVar1 = eventRadius + reactiveEntDef->radius,
      fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar1 * fVar1)) {
     return true;
   }
@@ -5407,37 +5420,37 @@ CG_SpatialReactiveEnt_IsValid
 
 void __thiscall
 CgClientSideEffectsSystem::ReactiveEnts_Fire
-          (CgClientSideEffectsSystem *this,vec3_t *param_1,float param_2,float param_3,
-          ReactiveEntEvent param_4)
+          (CgClientSideEffectsSystem *this,vec3_t *eventOrigin,float eventRadius,float timeDelay,
+          ReactiveEntEvent ev)
 
 {
   ClientEntReactiveSoundsActive *pCVar1;
-  LocalClientNum_t LVar2;
-  uint uVar3;
-  SpatialPartition_Tree *pSVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  MapEnts *pMVar9;
-  int iVar10;
-  bool bVar11;
-  cg_t *pcVar12;
-  cg_t *pcVar13;
-  longlong lVar14;
-  longlong lVar15;
-  int iVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  longlong lVar19;
-  float *pfVar20;
-  int iVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
-  float fVar24;
-  undefined4 uVar25;
-  undefined4 uVar26;
-  undefined4 uVar27;
+  LocalClientNum_t localClientNum;
+  uint currentTime;
+  SpatialPartition_Tree *tree;
+  undefined1 auVar2 [16];
+  float fVar3;
+  float fVar4;
+  float fVar5;
+  MapEnts *pMVar6;
+  int iVar7;
+  bool bVar8;
+  cg_t *pcVar9;
+  cg_t *pcVar10;
+  longlong lVar11;
+  longlong lVar12;
+  int iVar13;
+  uint uVar14;
+  ulonglong uVar15;
+  longlong lVar16;
+  float *pfVar17;
+  int iVar18;
+  undefined1 auVar19 [64];
+  float fVar20;
+  float fVar21;
+  undefined4 uVar22;
+  undefined4 uVar23;
+  undefined4 uVar24;
   undefined1 auStackY_1248 [32];
   vec3_t local_1200;
   undefined4 uStack_11f4;
@@ -5448,103 +5461,104 @@ CgClientSideEffectsSystem::ReactiveEnts_Fire
   
   local_48 = 0x141c04277;
   local_100 = __security_cookie ^ (ulonglong)auStackY_1248;
-  bVar11 = SystemEnabled(this);
-  if (((bVar11) && (bVar11 = GetViewPos(this,&local_1200), bVar11)) &&
-     ((param_1->v[1] - local_1200.v[1]) * (param_1->v[1] - local_1200.v[1]) +
-      (param_1->v[0] - local_1200.v[0]) * (param_1->v[0] - local_1200.v[0]) +
-      (param_1->v[2] - local_1200.v[2]) * (param_1->v[2] - local_1200.v[2]) <=
-      (param_2 + 5000.0) * (param_2 + 5000.0))) {
-    uVar25 = local_1200.v[0];
-    uVar26 = local_1200.v[1];
-    uVar27 = local_1200.v[2];
-    bVar11 = CG_CreateFx_HasBeenEnabled();
-    if (bVar11) {
-      CG_CreateFx_PlayReactiveSounds(param_1,param_2,param_3);
+  bVar8 = SystemEnabled(this);
+  if (((bVar8) && (bVar8 = GetViewPos(this,&local_1200), bVar8)) &&
+     ((eventOrigin->v[1] - local_1200.v[1]) * (eventOrigin->v[1] - local_1200.v[1]) +
+      (eventOrigin->v[0] - local_1200.v[0]) * (eventOrigin->v[0] - local_1200.v[0]) +
+      (eventOrigin->v[2] - local_1200.v[2]) * (eventOrigin->v[2] - local_1200.v[2]) <=
+      (eventRadius + 5000.0) * (eventRadius + 5000.0))) {
+    uVar22 = local_1200.v[0];
+    uVar23 = local_1200.v[1];
+    uVar24 = local_1200.v[2];
+    bVar8 = CG_CreateFx_HasBeenEnabled();
+    if (bVar8) {
+      CG_CreateFx_PlayReactiveSounds(eventOrigin,eventRadius,timeDelay);
     }
     else {
-      LVar2 = this->m_localClientNum;
+      localClientNum = this->m_localClientNum;
       if ((cm.mapEnts)->createFxEffectTotal == 0) {
-        pcVar12 = CG_GetLocalClientGlobals(LVar2);
-        pcVar13 = CG_GetLocalClientGlobals(LVar2);
-        iVar10 = s_clientEntReactiveSoundCount;
-        fVar23 = (float)pcVar13->time;
+        pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+        pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+        iVar7 = s_clientEntReactiveSoundCount;
+        fVar20 = (float)pcVar10->time;
         if (0 < s_clientEntReactiveSoundCount) {
-          pfVar20 = s_clientEntReactiveSounds[0].origin.v + 1;
-          iVar21 = 0;
+          pfVar17 = s_clientEntReactiveSounds[0].origin.v + 1;
+          iVar18 = 0;
           do {
-            if ((uint)pfVar20[8] <= (uint)fVar23) {
-              fVar6 = param_1->v[1] - *pfVar20;
-              fVar24 = (((ClientEntReactiveSound *)(pfVar20 + -1))->origin).v[0];
-              fVar7 = param_1->v[0] - fVar24;
-              fVar8 = param_1->v[2] - pfVar20[1];
-              if (fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8 <=
-                  (param_2 + pfVar20[7]) * (param_2 + pfVar20[7])) {
-                fVar24 = fVar24 - (float)uVar25;
-                fVar6 = *pfVar20 - (float)uVar26;
-                fVar7 = pfVar20[1] - (float)uVar27;
-                fVar24 = fVar24 * fVar24 + fVar6 * fVar6 + fVar7 * fVar7;
+            if ((uint)pfVar17[8] <= (uint)fVar20) {
+              fVar3 = eventOrigin->v[1] - *pfVar17;
+              fVar21 = (((ClientEntReactiveSound *)(pfVar17 + -1))->origin).v[0];
+              fVar4 = eventOrigin->v[0] - fVar21;
+              fVar5 = eventOrigin->v[2] - pfVar17[1];
+              if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 <=
+                  (eventRadius + pfVar17[7]) * (eventRadius + pfVar17[7])) {
+                fVar21 = fVar21 - (float)uVar22;
+                fVar3 = *pfVar17 - (float)uVar23;
+                fVar4 = pfVar17[1] - (float)uVar24;
+                fVar21 = fVar21 * fVar21 + fVar3 * fVar3 + fVar4 * fVar4;
                 uStack_11f4 = CONCAT31(uStack_11f4._1_3_,1);
-                auVar22 = ZEXT864(0);
-                lVar15 = 0;
-                lVar19 = 0;
-                iVar16 = 0;
+                auVar19 = ZEXT864(0);
+                lVar12 = 0;
+                lVar16 = 0;
+                iVar13 = 0;
                 do {
-                  lVar14 = lVar15;
-                  if (((ClientSideEffectsData *)(pcVar12->patternCacheList + 0xc))->
-                      reactiveSoundsActive[lVar15].inUse == false) goto LAB_141c044d9;
-                  fVar6 = (pcVar12->cseData).reactiveSoundsActive[lVar15].distToPlayer;
-                  if (fVar6 <= auVar22._0_4_) {
-                    lVar14 = lVar19;
+                  lVar11 = lVar12;
+                  if (((ClientSideEffectsData *)(pcVar9->patternCacheList + 0xc))->
+                      reactiveSoundsActive[lVar12].inUse == false) goto LAB_141c044d9;
+                  fVar3 = (pcVar9->cseData).reactiveSoundsActive[lVar12].distToPlayer;
+                  if (fVar3 <= auVar19._0_4_) {
+                    lVar11 = lVar16;
                   }
-                  iVar16 = iVar16 + 1;
-                  lVar15 = lVar15 + 1;
-                  auVar5 = vmaxss_avx(ZEXT416((uint)fVar6),auVar22._0_16_);
-                  auVar22 = ZEXT1664(auVar5);
-                  lVar19 = lVar14;
-                } while (iVar16 < 0xc);
-                if (fVar24 < auVar5._0_4_) {
+                  iVar13 = iVar13 + 1;
+                  lVar12 = lVar12 + 1;
+                  auVar2 = vmaxss_avx(ZEXT416((uint)fVar3),auVar19._0_16_);
+                  auVar19 = ZEXT1664(auVar2);
+                  lVar16 = lVar11;
+                } while (iVar13 < 0xc);
+                if (fVar21 < auVar2._0_4_) {
 LAB_141c044d9:
-                  pCVar1 = (pcVar12->cseData).reactiveSoundsActive + lVar14;
-                  pCVar1->distToPlayer = fVar24;
-                  pCVar1->soundIndex = iVar21;
-                  pCVar1->startTime = (int)fVar23 - (int)(param_3 * -1000.0);
+                  pCVar1 = (pcVar9->cseData).reactiveSoundsActive + lVar11;
+                  pCVar1->distToPlayer = fVar21;
+                  pCVar1->soundIndex = iVar18;
+                  pCVar1->startTime = (int)fVar20 - (int)(timeDelay * -1000.0);
                   pCVar1->inUse = true;
                   *(undefined3 *)&pCVar1->field_0xd = uStack_11f4._1_3_;
-                  ((ClientSideEffectsData *)(pcVar12->patternCacheList + 0xc))->reactiveSoundsActive
-                  [lVar14].reactiveSound = (ClientEntReactiveSound *)(pfVar20 + -1);
+                  ((ClientSideEffectsData *)(pcVar9->patternCacheList + 0xc))->reactiveSoundsActive
+                  [lVar11].reactiveSound = (ClientEntReactiveSound *)(pfVar17 + -1);
                 }
               }
             }
-            iVar21 = iVar21 + 1;
-            pfVar20 = pfVar20 + 10;
-          } while (iVar21 < iVar10);
+            iVar18 = iVar18 + 1;
+            pfVar17 = pfVar17 + 10;
+          } while (iVar18 < iVar7);
         }
       }
       else {
-        pcVar12 = CG_GetLocalClientGlobals(LVar2);
-        pMVar9 = cm.mapEnts;
-        uVar18 = 0;
-        uVar3 = pcVar12->time;
-        pSVar4 = ((cm.mapEnts)->clientSideEffects).reactiveSpatialTree;
-        if (pSVar4 == (SpatialPartition_Tree *)0x0) {
+        pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+        pMVar6 = cm.mapEnts;
+        uVar15 = 0;
+        currentTime = pcVar9->time;
+        tree = ((cm.mapEnts)->clientSideEffects).reactiveSpatialTree;
+        if (tree == (SpatialPartition_Tree *)0x0) {
           if (((cm.mapEnts)->clientSideEffects).reactiveEntCount != 0) {
-            fVar24 = -1000.0;
-            fVar23 = 0.0;
+            fVar21 = -1000.0;
+            fVar20 = 0.0;
             do {
-              uVar17 = (uint)uVar18;
-              bVar11 = CG_SpatialReactiveEnt_IsValid
-                                 ((pMVar9->clientSideEffects).reactiveEnts + uVar18,
-                                  this->m_reactiveEntTimers[uVar18],uVar3,param_1,param_2);
-              if (bVar11) {
-                if (param_3 <= fVar23) {
-                  Pending_Add(this,ReactiveEnt,uVar17,uVar3 - (int)(param_3 * fVar24));
+              uVar14 = (uint)uVar15;
+              bVar8 = CG_SpatialReactiveEnt_IsValid
+                                ((pMVar6->clientSideEffects).reactiveEnts + uVar15,
+                                 this->m_reactiveEntTimers[uVar15],currentTime,eventOrigin,
+                                 eventRadius);
+              if (bVar8) {
+                if (timeDelay <= fVar20) {
+                  Pending_Add(this,ReactiveEnt,uVar14,currentTime - (int)(timeDelay * fVar21));
                 }
                 else {
-                  ReactiveEnt_ActivateSingle(this,uVar17);
+                  ReactiveEnt_ActivateSingle(this,uVar14);
                 }
               }
-              uVar18 = (ulonglong)(uVar17 + 1);
-            } while (uVar17 + 1 < (pMVar9->clientSideEffects).reactiveEntCount);
+              uVar15 = (ulonglong)(uVar14 + 1);
+            } while (uVar14 + 1 < (pMVar6->clientSideEffects).reactiveEntCount);
           }
         }
         else {
@@ -5553,12 +5567,13 @@ LAB_141c044d9:
           local_11e0._208_8_ = 0;
           local_1108 = (byte *)0x0;
           SpatialPartition_Tree_SphereIterator::Init
-                    ((SpatialPartition_Tree_SphereIterator *)local_11e0,pSVar4,param_1,param_2);
-          bVar11 = SpatialPartition_Tree_SphereIterator::Advance
-                             ((SpatialPartition_Tree_SphereIterator *)local_11e0);
-          if (bVar11) {
-            fVar24 = -1000.0;
-            fVar23 = 0.0;
+                    ((SpatialPartition_Tree_SphereIterator *)local_11e0,tree,eventOrigin,eventRadius
+                    );
+          bVar8 = SpatialPartition_Tree_SphereIterator::Advance
+                            ((SpatialPartition_Tree_SphereIterator *)local_11e0);
+          if (bVar8) {
+            fVar21 = -1000.0;
+            fVar20 = 0.0;
             do {
               if (local_11e0._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5583,7 +5598,7 @@ LAB_141c044d9:
                                      ,0x15,ASSERT_TYPE_ASSERT,
                                      "(m_leafIndex < m_currentNode->childCount)","%s");
                 }
-                uVar17 = *(uint *)(local_1108 + (local_11e0._192_8_ & 0xffffffff) * 4 + 4);
+                uVar14 = *(uint *)(local_1108 + (local_11e0._192_8_ & 0xffffffff) * 4 + 4);
               }
               else {
                 if (*(uint *)(local_11e0._208_8_ + 0x14) <= (uint)local_11e0._200_4_) {
@@ -5592,10 +5607,10 @@ LAB_141c044d9:
                                      ,0x1a,ASSERT_TYPE_ASSERT,
                                      "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
                 }
-                uVar17 = *(uint *)(*(longlong *)(local_11e0._208_8_ + 8) +
+                uVar14 = *(uint *)(*(longlong *)(local_11e0._208_8_ + 8) +
                                   (ulonglong)(uint)local_11e0._200_4_ * 4);
               }
-              if ((pMVar9->clientSideEffects).reactiveEntCount <= uVar17) {
+              if ((pMVar6->clientSideEffects).reactiveEntCount <= uVar14) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                    ,0x9e5,ASSERT_TYPE_ASSERT,
@@ -5604,20 +5619,21 @@ LAB_141c044d9:
                                    "reactiveEntIndex doesn\'t index effectsData->reactiveEntCount\n\t%i not in [0, %i)"
                                   );
               }
-              bVar11 = CG_SpatialReactiveEnt_IsValid
-                                 ((pMVar9->clientSideEffects).reactiveEnts + uVar17,
-                                  this->m_reactiveEntTimers[uVar17],uVar3,param_1,param_2);
-              if (bVar11) {
-                if (param_3 <= fVar23) {
-                  Pending_Add(this,ReactiveEnt,uVar17,uVar3 - (int)(param_3 * fVar24));
+              bVar8 = CG_SpatialReactiveEnt_IsValid
+                                ((pMVar6->clientSideEffects).reactiveEnts + uVar14,
+                                 this->m_reactiveEntTimers[uVar14],currentTime,eventOrigin,
+                                 eventRadius);
+              if (bVar8) {
+                if (timeDelay <= fVar20) {
+                  Pending_Add(this,ReactiveEnt,uVar14,currentTime - (int)(timeDelay * fVar21));
                 }
                 else {
-                  ReactiveEnt_ActivateSingle(this,uVar17);
+                  ReactiveEnt_ActivateSingle(this,uVar14);
                 }
               }
-              bVar11 = SpatialPartition_Tree_SphereIterator::Advance
-                                 ((SpatialPartition_Tree_SphereIterator *)local_11e0);
-            } while (bVar11);
+              bVar8 = SpatialPartition_Tree_SphereIterator::Advance
+                                ((SpatialPartition_Tree_SphereIterator *)local_11e0);
+            } while (bVar8);
           }
         }
       }
@@ -5654,12 +5670,13 @@ LAB_141c044d9:
 
 void __thiscall
 CgClientSideEffectsSystem::CopySoundEntityOrientation
-          (CgClientSideEffectsSystem *this,int param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+          (CgClientSideEffectsSystem *this,int clientSoundEntIndex,vec3_t *origin_out,
+          tmat33_t<vec3_t> *axis_out)
 
 {
   bool bVar1;
-  vec3_t *pvVar2;
-  uint uVar3;
+  vec3_t *angles;
+  uint uVar2;
   undefined1 auStackY_98 [32];
   ClientSideTypeData local_58;
   ulonglong local_30;
@@ -5669,12 +5686,12 @@ CgClientSideEffectsSystem::CopySoundEntityOrientation
   if (bVar1) {
     bVar1 = CG_CreateFx_HasBeenEnabled();
     if (bVar1) {
-      CG_CreateFx_CopySoundEntityOrientation(param_1,param_2,param_3);
+      CG_CreateFx_CopySoundEntityOrientation(clientSoundEntIndex,origin_out,axis_out);
       return;
     }
     if ((cm.mapEnts)->createFxEffectTotal == 0) {
-      if (param_1 < 0x400) {
-        if (0x3ff < (uint)param_1) {
+      if (clientSoundEntIndex < 0x400) {
+        if (0x3ff < (uint)clientSoundEntIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                              ,0x6c2,ASSERT_TYPE_ASSERT,
@@ -5683,15 +5700,15 @@ CgClientSideEffectsSystem::CopySoundEntityOrientation
                              "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntSounds )\n\t%i not in [0, %i)"
                             );
         }
-        param_2->v[0] = s_clientEntSounds[param_1].origin.v[0];
-        param_2->v[1] = s_clientEntSounds[param_1].origin.v[1];
-        pvVar2 = &s_clientEntSounds[param_1].angles;
-        local_58.origin.v[2] = s_clientEntSounds[param_1].origin.v[2];
+        origin_out->v[0] = s_clientEntSounds[clientSoundEntIndex].origin.v[0];
+        origin_out->v[1] = s_clientEntSounds[clientSoundEntIndex].origin.v[1];
+        angles = &s_clientEntSounds[clientSoundEntIndex].angles;
+        local_58.origin.v[2] = s_clientEntSounds[clientSoundEntIndex].origin.v[2];
       }
       else {
-        uVar3 = param_1 - 0x400;
-        if ((int)uVar3 < 0x80) {
-          if (0x7f < uVar3) {
+        uVar2 = clientSoundEntIndex - 0x400;
+        if ((int)uVar2 < 0x80) {
+          if (0x7f < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0x6cc,ASSERT_TYPE_ASSERT,
@@ -5700,14 +5717,14 @@ CgClientSideEffectsSystem::CopySoundEntityOrientation
                                "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntReactiveSounds )\n\t%i not in [0, %i)"
                               );
           }
-          param_2->v[0] = s_clientEntReactiveSounds[(int)uVar3].origin.v[0];
-          param_2->v[1] = s_clientEntReactiveSounds[(int)uVar3].origin.v[1];
-          pvVar2 = &s_clientEntReactiveSounds[(int)uVar3].angles;
-          local_58.origin.v[2] = s_clientEntReactiveSounds[(int)uVar3].origin.v[2];
+          origin_out->v[0] = s_clientEntReactiveSounds[(int)uVar2].origin.v[0];
+          origin_out->v[1] = s_clientEntReactiveSounds[(int)uVar2].origin.v[1];
+          angles = &s_clientEntReactiveSounds[(int)uVar2].angles;
+          local_58.origin.v[2] = s_clientEntReactiveSounds[(int)uVar2].origin.v[2];
         }
         else {
-          uVar3 = param_1 - 0x480;
-          if (0x7f < uVar3) {
+          uVar2 = clientSoundEntIndex - 0x480;
+          if (0x7f < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0x6d3,ASSERT_TYPE_ASSERT,
@@ -5716,34 +5733,34 @@ CgClientSideEffectsSystem::CopySoundEntityOrientation
                                "clientSoundEntIndex doesn\'t index ARRAY_COUNT( s_clientEntIntervalSounds )\n\t%i not in [0, %i)"
                               );
           }
-          param_2->v[0] = s_clientEntIntervalSounds[(int)uVar3].origin.v[0];
-          param_2->v[1] = s_clientEntIntervalSounds[(int)uVar3].origin.v[1];
-          pvVar2 = &s_clientEntIntervalSounds[(int)uVar3].angles;
-          local_58.origin.v[2] = s_clientEntIntervalSounds[(int)uVar3].origin.v[2];
+          origin_out->v[0] = s_clientEntIntervalSounds[(int)uVar2].origin.v[0];
+          origin_out->v[1] = s_clientEntIntervalSounds[(int)uVar2].origin.v[1];
+          angles = &s_clientEntIntervalSounds[(int)uVar2].angles;
+          local_58.origin.v[2] = s_clientEntIntervalSounds[(int)uVar2].origin.v[2];
         }
       }
     }
     else {
-      if (param_1 < 0) {
+      if (clientSoundEntIndex < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xa2c,ASSERT_TYPE_ASSERT,"(clientSoundEntIndex >= 0)","%s");
       }
-      if (this->m_activeSoundCount <= (uint)param_1) goto LAB_141c001fd;
-      GetTypeData(this,this->m_activeSounds[param_1].type,this->m_activeSounds[param_1].index,
-                  &local_58);
-      param_2->v[0] = local_58.origin.v[0];
-      param_2->v[1] = local_58.origin.v[1];
-      pvVar2 = &local_58.angles;
+      if (this->m_activeSoundCount <= (uint)clientSoundEntIndex) goto LAB_141c001fd;
+      GetTypeData(this,this->m_activeSounds[clientSoundEntIndex].type,
+                  this->m_activeSounds[clientSoundEntIndex].index,&local_58);
+      origin_out->v[0] = local_58.origin.v[0];
+      origin_out->v[1] = local_58.origin.v[1];
+      angles = &local_58.angles;
     }
-    param_2->v[2] = local_58.origin.v[2];
-    AnglesToAxis(pvVar2,param_3);
+    origin_out->v[2] = local_58.origin.v[2];
+    AnglesToAxis(angles,axis_out);
   }
   else {
 LAB_141c001fd:
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    AxisClear(param_3);
+    *(undefined8 *)origin_out = 0;
+    origin_out->v[2] = 0.0;
+    AxisClear(axis_out);
   }
   return;
 }
@@ -5757,7 +5774,7 @@ LAB_141c001fd:
 
 bool __thiscall
 CgClientSideEffectsSystem::ActiveSounds_Add
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index)
 
 {
   undefined1 auStack_78 [32];
@@ -5769,12 +5786,12 @@ CgClientSideEffectsSystem::ActiveSounds_Add
   
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
   if (this->m_activeSoundCount < 0x400) {
-    this->m_activeSounds[this->m_activeSoundCount].type = param_1;
-    this->m_activeSounds[this->m_activeSoundCount].index = param_2;
+    this->m_activeSounds[this->m_activeSoundCount].type = type;
+    this->m_activeSounds[this->m_activeSoundCount].index = index;
     this->m_activeSoundCount = this->m_activeSoundCount + 1;
     return true;
   }
-  GetTypeData(this,param_1,param_2,&local_38);
+  GetTypeData(this,type,index,&local_38);
   local_50 = (double)local_38.origin.v[2];
   local_58 = (double)local_38.origin.v[1];
   local_48 = 0x400;
@@ -5791,7 +5808,7 @@ CgClientSideEffectsSystem::ActiveSounds_Add
 
 void __thiscall
 CgClientSideEffectsSystem::ActiveSounds_Remove
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index)
 
 {
   uint uVar1;
@@ -5809,8 +5826,8 @@ CgClientSideEffectsSystem::ActiveSounds_Remove
   uVar2 = 0;
   if (uVar1 != 0) {
     do {
-      if ((this->m_activeSounds[uVar2].type == param_1) &&
-         (this->m_activeSounds[uVar2].index == param_2)) {
+      if ((this->m_activeSounds[uVar2].type == type) && (this->m_activeSounds[uVar2].index == index)
+         ) {
         uVar3 = uVar1 - 1;
         this->m_activeSounds[uVar2].type = this->m_activeSounds[uVar3].type;
         this->m_activeSounds[uVar2].index = this->m_activeSounds[uVar3].index;
@@ -5865,34 +5882,34 @@ CgClientSideEffectsSystem::ActiveSounds_Remove
 void __thiscall CgClientSideEffectsSystem::ActiveSounds_Update(CgClientSideEffectsSystem *this)
 
 {
-  uint uVar1;
-  ClientOneshotEffectDef *pCVar2;
-  ClientLoopSoundDef *pCVar3;
-  MapEnts *pMVar4;
-  bool bVar5;
-  int iVar6;
-  cg_t *pcVar7;
+  uint id;
+  ClientOneshotEffectDef *pCVar1;
+  ClientLoopSoundDef *pCVar2;
+  MapEnts *pMVar3;
+  bool bVar4;
+  int iVar5;
+  cg_t *pcVar6;
   CgSoundSystem *this_00;
-  uint *puVar8;
-  SndAliasList *pSVar9;
-  ushort uVar10;
-  ulonglong uVar12;
-  ClientExploderDef *pCVar13;
-  vec3_t *pvVar14;
-  int iVar15;
-  longlong lVar16;
-  ClientSideEffects *pCVar17;
+  uint *puVar7;
+  SndAliasList *pSVar8;
+  ushort uVar9;
+  ulonglong uVar11;
+  ClientExploderDef *pCVar12;
+  vec3_t *origin;
+  int entitynum;
+  longlong lVar13;
+  ClientSideEffects *pCVar14;
   uint local_res8 [2];
   uint local_res10;
-  ulonglong uVar11;
+  ulonglong uVar10;
   
-  pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  local_res10 = pcVar7->time;
+  pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  local_res10 = pcVar6->time;
   local_res8[0] = Sys_Milliseconds();
   BG_srand(local_res8);
-  pMVar4 = cm.mapEnts;
-  pCVar17 = &(cm.mapEnts)->clientSideEffects;
-  if (pCVar17 == (ClientSideEffects *)0x0) {
+  pMVar3 = cm.mapEnts;
+  pCVar14 = &(cm.mapEnts)->clientSideEffects;
+  if (pCVar14 == (ClientSideEffects *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xa86,ASSERT_TYPE_ASSERT,"(effectsData)","%s");
@@ -5903,20 +5920,20 @@ void __thiscall CgClientSideEffectsSystem::ActiveSounds_Update(CgClientSideEffec
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xa89,ASSERT_TYPE_ASSERT,"(soundSystem)","%s");
   }
-  uVar11 = 0;
+  uVar10 = 0;
   if (this->m_activeSoundCount != 0) {
     do {
-      iVar15 = (int)uVar11 + 0x801;
-      uVar1 = this->m_activeSounds[uVar11].index;
-      uVar12 = (ulonglong)uVar1;
-      switch(this->m_activeSounds[uVar11].type) {
+      entitynum = (int)uVar10 + 0x801;
+      id = this->m_activeSounds[uVar10].index;
+      uVar11 = (ulonglong)id;
+      switch(this->m_activeSounds[uVar10].type) {
       case None:
       case Count:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xa95,ASSERT_TYPE_ASSERT,"","Invalid ClientSideEffectType");
       case OneshotEffect:
-        if (pCVar17->oneshotEffectCount <= uVar1) {
+        if (pCVar14->oneshotEffectCount <= id) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                              ,0xa9a,ASSERT_TYPE_ASSERT,
@@ -5925,24 +5942,24 @@ void __thiscall CgClientSideEffectsSystem::ActiveSounds_Update(CgClientSideEffec
                              "typeIndex doesn\'t index effectsData->oneshotEffectCount\n\t%i not in [0, %i)"
                             );
         }
-        pCVar2 = (pMVar4->clientSideEffects).oneshotEffects;
-        lVar16 = uVar12 * 0x38;
-        pSVar9 = pCVar2[uVar12].aliasList;
-        if (((pSVar9 != (SndAliasList *)0x0) ||
-            (pSVar9 = SND_TryFindAlias(pCVar2[uVar12].effectSound.name),
-            pSVar9 != (SndAliasList *)0x0)) &&
-           ((pSVar9->head != (SndAlias *)0x0 &&
-            (bVar5 = CG_IsSoundAliasInRange
-                               (&(pMVar4->clientSideEffects).oneshotEffects[uVar12].origin,pSVar9),
-            bVar5)))) {
-          pCVar13 = (ClientExploderDef *)(pMVar4->clientSideEffects).oneshotEffects;
+        pCVar1 = (pMVar3->clientSideEffects).oneshotEffects;
+        lVar13 = uVar11 * 0x38;
+        pSVar8 = pCVar1[uVar11].aliasList;
+        if (((pSVar8 != (SndAliasList *)0x0) ||
+            (pSVar8 = SND_TryFindAlias(pCVar1[uVar11].effectSound.name),
+            pSVar8 != (SndAliasList *)0x0)) &&
+           ((pSVar8->head != (SndAlias *)0x0 &&
+            (bVar4 = CG_IsSoundAliasInRange
+                               (&(pMVar3->clientSideEffects).oneshotEffects[uVar11].origin,pSVar8),
+            bVar4)))) {
+          pCVar12 = (ClientExploderDef *)(pMVar3->clientSideEffects).oneshotEffects;
 LAB_141bf7c0b:
           CgSoundSystem::PlaySoundAliasAsync
-                    (this_00,iVar15,(vec3_t *)((longlong)&pCVar13->origin + lVar16),pSVar9);
+                    (this_00,entitynum,(vec3_t *)((longlong)&pCVar12->origin + lVar13),pSVar8);
         }
         break;
       case LoopSound:
-        if ((pMVar4->clientSideEffects).loopSoundCount <= uVar1) {
+        if ((pMVar3->clientSideEffects).loopSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                              ,0xaa6,ASSERT_TYPE_ASSERT,
@@ -5950,25 +5967,24 @@ LAB_141bf7c0b:
                              "typeIndex doesn\'t index effectsData->loopSoundCount\n\t%i not in [0, %i)"
                             );
         }
-        pCVar3 = (pMVar4->clientSideEffects).loopSounds;
-        pSVar9 = pCVar3[uVar12].aliasList;
-        if ((((pSVar9 != (SndAliasList *)0x0) ||
-             (pSVar9 = SND_TryFindAlias(pCVar3[uVar12].effectSound.name),
-             pSVar9 != (SndAliasList *)0x0)) && (pSVar9->head != (SndAlias *)0x0)) &&
+        pCVar2 = (pMVar3->clientSideEffects).loopSounds;
+        pSVar8 = pCVar2[uVar11].aliasList;
+        if ((((pSVar8 != (SndAliasList *)0x0) ||
+             (pSVar8 = SND_TryFindAlias(pCVar2[uVar11].effectSound.name),
+             pSVar8 != (SndAliasList *)0x0)) && (pSVar8->head != (SndAlias *)0x0)) &&
            (((((cm.mapEnts)->clientSideEffects).soundsSpatialTree != (SpatialPartition_Tree *)0x0 &&
-             (bVar5 = IsSpatialSoundGlobal
-                                (this,(pMVar4->clientSideEffects).intervalSoundCount + uVar1),
-             !bVar5)) ||
-            (bVar5 = CG_IsSoundAliasInRange
-                               (&(pMVar4->clientSideEffects).loopSounds[uVar12].origin,pSVar9),
-            bVar5)))) {
-          pvVar14 = &(pMVar4->clientSideEffects).loopSounds[uVar12].origin;
+             (bVar4 = IsSpatialSoundGlobal(this,(pMVar3->clientSideEffects).intervalSoundCount + id)
+             , !bVar4)) ||
+            (bVar4 = CG_IsSoundAliasInRange
+                               (&(pMVar3->clientSideEffects).loopSounds[uVar11].origin,pSVar8),
+            bVar4)))) {
+          origin = &(pMVar3->clientSideEffects).loopSounds[uVar11].origin;
 LAB_141bf7ebc:
-          CgSoundSystem::PlaySoundAliasAsync(this_00,iVar15,pvVar14,pSVar9);
+          CgSoundSystem::PlaySoundAliasAsync(this_00,entitynum,origin,pSVar8);
         }
         break;
       case Exploder:
-        if ((pMVar4->clientSideEffects).exploderCount <= uVar1) {
+        if ((pMVar3->clientSideEffects).exploderCount <= id) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                              ,0xab4,ASSERT_TYPE_ASSERT,
@@ -5976,22 +5992,22 @@ LAB_141bf7ebc:
                              "typeIndex doesn\'t index effectsData->exploderCount\n\t%i not in [0, %i)"
                             );
         }
-        pCVar13 = (pMVar4->clientSideEffects).exploders;
-        lVar16 = uVar12 * 0x40;
-        pSVar9 = pCVar13[uVar12].aliasList;
-        if (((pSVar9 != (SndAliasList *)0x0) ||
-            (pSVar9 = SND_TryFindAlias(pCVar13[uVar12].effectSound.name),
-            pSVar9 != (SndAliasList *)0x0)) &&
-           ((pSVar9->head != (SndAlias *)0x0 &&
-            (bVar5 = CG_IsSoundAliasInRange
-                               (&(pMVar4->clientSideEffects).exploders[uVar12].origin,pSVar9), bVar5
+        pCVar12 = (pMVar3->clientSideEffects).exploders;
+        lVar13 = uVar11 * 0x40;
+        pSVar8 = pCVar12[uVar11].aliasList;
+        if (((pSVar8 != (SndAliasList *)0x0) ||
+            (pSVar8 = SND_TryFindAlias(pCVar12[uVar11].effectSound.name),
+            pSVar8 != (SndAliasList *)0x0)) &&
+           ((pSVar8->head != (SndAlias *)0x0 &&
+            (bVar4 = CG_IsSoundAliasInRange
+                               (&(pMVar3->clientSideEffects).exploders[uVar11].origin,pSVar8), bVar4
             )))) {
-          pCVar13 = (pMVar4->clientSideEffects).exploders;
+          pCVar12 = (pMVar3->clientSideEffects).exploders;
           goto LAB_141bf7c0b;
         }
         break;
       case IntervalSound:
-        if ((pMVar4->clientSideEffects).intervalSoundCount <= uVar1) {
+        if ((pMVar3->clientSideEffects).intervalSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                              ,0xac0,ASSERT_TYPE_ASSERT,
@@ -6000,25 +6016,25 @@ LAB_141bf7ebc:
                              "typeIndex doesn\'t index effectsData->intervalSoundCount\n\t%i not in [0, %i)"
                             );
         }
-        puVar8 = this->m_intervalSoundTimers;
-        pvVar14 = &(pMVar4->clientSideEffects).intervalSounds[uVar12].origin;
-        if (puVar8[uVar12] == 0) {
-          iVar6 = BG_irand(*(int *)((longlong)pvVar14 + 0x28),*(int *)((longlong)pvVar14 + 0x2c),
+        puVar7 = this->m_intervalSoundTimers;
+        origin = &(pMVar3->clientSideEffects).intervalSounds[uVar11].origin;
+        if (puVar7[uVar11] == 0) {
+          iVar5 = BG_irand(*(int *)((longlong)origin + 0x28),*(int *)((longlong)origin + 0x2c),
                            local_res8);
-          this->m_intervalSoundTimers[uVar12] = iVar6 + local_res10;
-          puVar8 = this->m_intervalSoundTimers;
+          this->m_intervalSoundTimers[uVar11] = iVar5 + local_res10;
+          puVar7 = this->m_intervalSoundTimers;
         }
-        if (puVar8[uVar12] <= local_res10) {
-          iVar6 = BG_irand(*(int *)((longlong)pvVar14 + 0x28),*(int *)((longlong)pvVar14 + 0x2c),
+        if (puVar7[uVar11] <= local_res10) {
+          iVar5 = BG_irand(*(int *)((longlong)origin + 0x28),*(int *)((longlong)origin + 0x2c),
                            local_res8);
-          this->m_intervalSoundTimers[uVar12] = iVar6 + local_res10;
-          pSVar9 = *(SndAliasList **)((longlong)pvVar14 + 0x20);
-          if ((((pSVar9 != (SndAliasList *)0x0) ||
-               (pSVar9 = SND_TryFindAlias(*(char **)(pvVar14 + 2)), pSVar9 != (SndAliasList *)0x0))
-              && (pSVar9->head != (SndAlias *)0x0)) &&
+          this->m_intervalSoundTimers[uVar11] = iVar5 + local_res10;
+          pSVar8 = *(SndAliasList **)((longlong)origin + 0x20);
+          if ((((pSVar8 != (SndAliasList *)0x0) ||
+               (pSVar8 = SND_TryFindAlias(*(char **)(origin + 2)), pSVar8 != (SndAliasList *)0x0))
+              && (pSVar8->head != (SndAlias *)0x0)) &&
              (((((cm.mapEnts)->clientSideEffects).soundsSpatialTree != (SpatialPartition_Tree *)0x0
-               && (bVar5 = IsSpatialSoundGlobal(this,uVar1), !bVar5)) ||
-              (bVar5 = CG_IsSoundAliasInRange(pvVar14,pSVar9), bVar5)))) goto LAB_141bf7ebc;
+               && (bVar4 = IsSpatialSoundGlobal(this,id), !bVar4)) ||
+              (bVar4 = CG_IsSoundAliasInRange(origin,pSVar8), bVar4)))) goto LAB_141bf7ebc;
         }
         break;
       case ReactiveEnt:
@@ -6026,9 +6042,9 @@ LAB_141bf7ebc:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xad8,ASSERT_TYPE_ASSERT,"","ReactiveEnt cannot have a looping sound");
       }
-      uVar10 = (short)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-    } while ((uint)uVar10 < this->m_activeSoundCount);
+      uVar9 = (short)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+    } while ((uint)uVar9 < this->m_activeSoundCount);
   }
   return;
 }
@@ -6059,7 +6075,7 @@ LAB_141bf7ebc:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::AddSpatialSoundGlobal(CgClientSideEffectsSystem *this,uint param_1)
+CgClientSideEffectsSystem::AddSpatialSoundGlobal(CgClientSideEffectsSystem *this,uint id)
 
 {
   uint *puVar1;
@@ -6070,7 +6086,7 @@ CgClientSideEffectsSystem::AddSpatialSoundGlobal(CgClientSideEffectsSystem *this
                        0xae2,ASSERT_TYPE_ASSERT,"(m_spatialSoundGlobalBits)","%s");
   }
   if (((cm.mapEnts)->clientSideEffects).loopSoundCount +
-      ((cm.mapEnts)->clientSideEffects).intervalSoundCount <= param_1) {
+      ((cm.mapEnts)->clientSideEffects).intervalSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xae3,ASSERT_TYPE_ASSERT,
@@ -6082,8 +6098,8 @@ CgClientSideEffectsSystem::AddSpatialSoundGlobal(CgClientSideEffectsSystem *this
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->m_spatialSoundGlobalBits + ((longlong)(int)param_1 >> 5);
-  *puVar1 = *puVar1 | 1 << ((byte)param_1 & 0x1f);
+  puVar1 = this->m_spatialSoundGlobalBits + ((longlong)(int)id >> 5);
+  *puVar1 = *puVar1 | 1 << ((byte)id & 0x1f);
   return;
 }
 
@@ -6113,7 +6129,7 @@ CgClientSideEffectsSystem::AddSpatialSoundGlobal(CgClientSideEffectsSystem *this
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __thiscall
-CgClientSideEffectsSystem::IsSpatialSoundGlobal(CgClientSideEffectsSystem *this,uint param_1)
+CgClientSideEffectsSystem::IsSpatialSoundGlobal(CgClientSideEffectsSystem *this,uint id)
 
 {
   if (this->m_spatialSoundGlobalBits == (uint *)0x0) {
@@ -6122,7 +6138,7 @@ CgClientSideEffectsSystem::IsSpatialSoundGlobal(CgClientSideEffectsSystem *this,
                        0xaea,ASSERT_TYPE_ASSERT,"(m_spatialSoundGlobalBits)","%s");
   }
   if (((cm.mapEnts)->clientSideEffects).loopSoundCount +
-      ((cm.mapEnts)->clientSideEffects).intervalSoundCount <= param_1) {
+      ((cm.mapEnts)->clientSideEffects).intervalSoundCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xaeb,ASSERT_TYPE_ASSERT,
@@ -6134,7 +6150,7 @@ CgClientSideEffectsSystem::IsSpatialSoundGlobal(CgClientSideEffectsSystem *this,
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->m_spatialSoundGlobalBits[(longlong)(int)param_1 >> 5] >> (param_1 & 0x1f) & 1) != 0;
+  return (this->m_spatialSoundGlobalBits[(longlong)(int)id >> 5] >> (id & 0x1f) & 1) != 0;
 }
 
 
@@ -6164,23 +6180,23 @@ CgClientSideEffectsSystem::IsSpatialSoundGlobal(CgClientSideEffectsSystem *this,
 
 void __thiscall
 CgClientSideEffectsSystem::ActiveFX_Set
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2,
-          ParticleSystemHandle param_3)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index,
+          ParticleSystemHandle handle)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *fmt;
+  int line;
   
-  if (Count < param_1) {
+  if (Count < type) {
     return;
   }
-  switch(param_1) {
+  switch(type) {
   default:
-    pcVar1 = "Invalid ClientSideEffectType";
-    iVar2 = 0xafc;
+    fmt = "Invalid ClientSideEffectType";
+    line = 0xafc;
     break;
   case OneshotEffect:
-    if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+    if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xb00,ASSERT_TYPE_ASSERT,
@@ -6189,14 +6205,14 @@ CgClientSideEffectsSystem::ActiveFX_Set
                          "index doesn\'t index cm.mapEnts->clientSideEffects.oneshotEffectCount\n\t%i not in [0, %i)"
                         );
     }
-    this->m_activeOneshotFXHandles[param_2] = param_3;
+    this->m_activeOneshotFXHandles[index] = handle;
     return;
   case LoopSound:
-    pcVar1 = "LoopSound does not use FX";
-    iVar2 = 0xb05;
+    fmt = "LoopSound does not use FX";
+    line = 0xb05;
     break;
   case Exploder:
-    if (((cm.mapEnts)->clientSideEffects).exploderCount <= param_2) {
+    if (((cm.mapEnts)->clientSideEffects).exploderCount <= index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xb09,ASSERT_TYPE_ASSERT,
@@ -6205,21 +6221,21 @@ CgClientSideEffectsSystem::ActiveFX_Set
                          "index doesn\'t index cm.mapEnts->clientSideEffects.exploderCount\n\t%i not in [0, %i)"
                         );
     }
-    this->m_activeExploderFXHandles[param_2] = param_3;
+    this->m_activeExploderFXHandles[index] = handle;
     return;
   case IntervalSound:
-    pcVar1 = "IntervalSound does not use FX";
-    iVar2 = 0xb0e;
+    fmt = "IntervalSound does not use FX";
+    line = 0xb0e;
     break;
   case ReactiveEnt:
-    pcVar1 = 
+    fmt = 
     "ReactiveEnt does use FX, but they are not stored because they can\'t be killed (unlike oneshot and exploder)"
     ;
-    iVar2 = 0xb12;
+    line = 0xb12;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",iVar2
-                     ,ASSERT_TYPE_ASSERT,"",pcVar1);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",line,
+                     ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -6249,21 +6265,21 @@ CgClientSideEffectsSystem::ActiveFX_Set
 
 ParticleSystemHandle __thiscall
 CgClientSideEffectsSystem::ActiveFX_Get
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *fmt;
+  int line;
   
-  switch(param_1) {
+  switch(type) {
   case None:
   case Count:
-    pcVar1 = "Invalid ClientSideEffectType";
-    iVar2 = 0xb1e;
+    fmt = "Invalid ClientSideEffectType";
+    line = 0xb1e;
     break;
   case OneshotEffect:
-    if (param_2 < ((cm.mapEnts)->clientSideEffects).oneshotEffectCount) {
-      return this->m_activeOneshotFXHandles[param_2];
+    if (index < ((cm.mapEnts)->clientSideEffects).oneshotEffectCount) {
+      return this->m_activeOneshotFXHandles[index];
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -6273,12 +6289,12 @@ CgClientSideEffectsSystem::ActiveFX_Get
                        "index doesn\'t index cm.mapEnts->clientSideEffects.oneshotEffectCount\n\t%i not in [0, %i)"
                       );
   case LoopSound:
-    pcVar1 = "LoopSound does not use FX";
-    iVar2 = 0xb27;
+    fmt = "LoopSound does not use FX";
+    line = 0xb27;
     break;
   case Exploder:
-    if (param_2 < ((cm.mapEnts)->clientSideEffects).exploderCount) {
-      return this->m_activeExploderFXHandles[param_2];
+    if (index < ((cm.mapEnts)->clientSideEffects).exploderCount) {
+      return this->m_activeExploderFXHandles[index];
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
@@ -6288,21 +6304,21 @@ CgClientSideEffectsSystem::ActiveFX_Get
                        "index doesn\'t index cm.mapEnts->clientSideEffects.exploderCount\n\t%i not in [0, %i)"
                       );
   case IntervalSound:
-    pcVar1 = "IntervalSound does not use FX";
-    iVar2 = 0xb30;
+    fmt = "IntervalSound does not use FX";
+    line = 0xb30;
     break;
   case ReactiveEnt:
-    pcVar1 = 
+    fmt = 
     "ReactiveEnt does use FX, but they are not stored because they can\'t be killed (unlike oneshot and exploder)"
     ;
-    iVar2 = 0xb34;
+    line = 0xb34;
     break;
   default:
     return PARTICLE_SYSTEM_INVALID_HANDLE;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",iVar2
-                     ,ASSERT_TYPE_ASSERT,"",pcVar1);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",line,
+                     ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -6330,7 +6346,8 @@ CgClientSideEffectsSystem::ActiveFX_Get
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __thiscall CgClientSideEffectsSystem::GetRootIndex(CgClientSideEffectsSystem *this,uint param_1)
+int __thiscall
+CgClientSideEffectsSystem::GetRootIndex(CgClientSideEffectsSystem *this,uint parentIndex)
 
 {
   ushort uVar1;
@@ -6338,7 +6355,7 @@ int __thiscall CgClientSideEffectsSystem::GetRootIndex(CgClientSideEffectsSystem
   
   uVar2 = ((cm.mapEnts)->clientSideEffects).parentCount;
   if (uVar2 != 0) {
-    if (uVar2 <= param_1) {
+    if (uVar2 <= parentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xb47,ASSERT_TYPE_ASSERT,
@@ -6346,7 +6363,7 @@ int __thiscall CgClientSideEffectsSystem::GetRootIndex(CgClientSideEffectsSystem
                          "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)")
       ;
     }
-    uVar1 = ((cm.mapEnts)->clientSideEffects).parents[param_1];
+    uVar1 = ((cm.mapEnts)->clientSideEffects).parents[parentIndex];
     if (uVar1 != 0) {
       return uVar1 - 1;
     }
@@ -6360,14 +6377,15 @@ int __thiscall CgClientSideEffectsSystem::GetRootIndex(CgClientSideEffectsSystem
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-CgClientSideEffectsSystem::GetRootIgnored(CgClientSideEffectsSystem *this,uint param_1,int param_2)
+CgClientSideEffectsSystem::GetRootIgnored
+          (CgClientSideEffectsSystem *this,uint parentIndex,int ignoreRootIndex)
 
 {
   int iVar1;
   
-  if (param_2 != -1) {
-    iVar1 = GetRootIndex(this,param_1);
-    if (iVar1 == param_2) {
+  if (ignoreRootIndex != -1) {
+    iVar1 = GetRootIndex(this,parentIndex);
+    if (iVar1 == ignoreRootIndex) {
       return true;
     }
   }
@@ -6400,8 +6418,8 @@ CgClientSideEffectsSystem::GetRootIgnored(CgClientSideEffectsSystem *this,uint p
 
 void __thiscall
 CgClientSideEffectsSystem::ParseRootAddChild
-          (CgClientSideEffectsSystem *this,uint param_1,vec3_t *param_2,ClientSideEffectType param_3
-          )
+          (CgClientSideEffectsSystem *this,uint parentIndex,vec3_t *childOrigin,
+          ClientSideEffectType type)
 
 {
   uint *puVar1;
@@ -6409,7 +6427,7 @@ CgClientSideEffectsSystem::ParseRootAddChild
   uint uVar3;
   ExtentBounds *pEVar4;
   
-  uVar3 = GetRootIndex(this,param_1);
+  uVar3 = GetRootIndex(this,parentIndex);
   if (uVar3 < 0x400) {
     if (((cm.mapEnts)->clientSideEffects).rootCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -6433,49 +6451,49 @@ CgClientSideEffectsSystem::ParseRootAddChild
       this->m_roots[uVar3].bounds.maxs.v[0] = -3.4028235e+38;
       this->m_roots[uVar3].bounds.maxs.v[1] = -3.4028235e+38;
       this->m_roots[uVar3].bounds.maxs.v[2] = -3.4028235e+38;
-      auVar2 = vminss_avx(ZEXT416((uint)param_2->v[0]),
+      auVar2 = vminss_avx(ZEXT416((uint)childOrigin->v[0]),
                           ZEXT416((uint)this->m_roots[uVar3].bounds.mins.v[0]));
       this->m_roots[uVar3].bounds.mins.v[0] = auVar2._0_4_;
       auVar2 = vmaxss_avx(ZEXT416((uint)this->m_roots[uVar3].bounds.maxs.v[0]),
-                          ZEXT416((uint)param_2->v[0]));
+                          ZEXT416((uint)childOrigin->v[0]));
       this->m_roots[uVar3].bounds.maxs.v[0] = auVar2._0_4_;
       auVar2 = vminss_avx(ZEXT416((uint)this->m_roots[uVar3].bounds.mins.v[1]),
-                          ZEXT416((uint)param_2->v[1]));
+                          ZEXT416((uint)childOrigin->v[1]));
       this->m_roots[uVar3].bounds.mins.v[1] = auVar2._0_4_;
       auVar2 = vmaxss_avx(ZEXT416((uint)this->m_roots[uVar3].bounds.maxs.v[1]),
-                          ZEXT416((uint)param_2->v[1]));
+                          ZEXT416((uint)childOrigin->v[1]));
       this->m_roots[uVar3].bounds.maxs.v[1] = auVar2._0_4_;
       auVar2 = vminss_avx(ZEXT416((uint)this->m_roots[uVar3].bounds.mins.v[2]),
-                          ZEXT416((uint)param_2->v[2]));
+                          ZEXT416((uint)childOrigin->v[2]));
       this->m_roots[uVar3].bounds.mins.v[2] = auVar2._0_4_;
       auVar2 = vmaxss_avx(ZEXT416((uint)this->m_roots[uVar3].bounds.maxs.v[2]),
-                          ZEXT416((uint)param_2->v[2]));
+                          ZEXT416((uint)childOrigin->v[2]));
       this->m_roots[uVar3].bounds.maxs.v[2] = auVar2._0_4_;
-      this->m_roots[uVar3].origin.v[0] = param_2->v[0];
-      this->m_roots[uVar3].origin.v[1] = param_2->v[1];
-      this->m_roots[uVar3].origin.v[2] = param_2->v[2];
+      this->m_roots[uVar3].origin.v[0] = childOrigin->v[0];
+      this->m_roots[uVar3].origin.v[1] = childOrigin->v[1];
+      this->m_roots[uVar3].origin.v[2] = childOrigin->v[2];
     }
     else {
       pEVar4 = &this->m_roots[uVar3].bounds;
-      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[0]),ZEXT416((uint)param_2->v[0]));
+      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[0]),ZEXT416((uint)childOrigin->v[0]));
       (pEVar4->mins).v[0] = auVar2._0_4_;
-      auVar2 = vmaxss_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)(pEVar4->maxs).v[0]));
+      auVar2 = vmaxss_avx(ZEXT416((uint)childOrigin->v[0]),ZEXT416((uint)(pEVar4->maxs).v[0]));
       (pEVar4->maxs).v[0] = auVar2._0_4_;
-      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[1]),ZEXT416((uint)param_2->v[1]));
+      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[1]),ZEXT416((uint)childOrigin->v[1]));
       (pEVar4->mins).v[1] = auVar2._0_4_;
-      auVar2 = vmaxss_avx(ZEXT416((uint)(pEVar4->maxs).v[1]),ZEXT416((uint)param_2->v[1]));
+      auVar2 = vmaxss_avx(ZEXT416((uint)(pEVar4->maxs).v[1]),ZEXT416((uint)childOrigin->v[1]));
       (pEVar4->maxs).v[1] = auVar2._0_4_;
-      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[2]),ZEXT416((uint)param_2->v[2]));
+      auVar2 = vminss_avx(ZEXT416((uint)(pEVar4->mins).v[2]),ZEXT416((uint)childOrigin->v[2]));
       (pEVar4->mins).v[2] = auVar2._0_4_;
-      auVar2 = vmaxss_avx(ZEXT416((uint)(pEVar4->maxs).v[2]),ZEXT416((uint)param_2->v[2]));
+      auVar2 = vmaxss_avx(ZEXT416((uint)(pEVar4->maxs).v[2]),ZEXT416((uint)childOrigin->v[2]));
       (pEVar4->maxs).v[2] = auVar2._0_4_;
-      this->m_roots[uVar3].origin.v[0] = this->m_roots[uVar3].origin.v[0] + param_2->v[0];
-      this->m_roots[uVar3].origin.v[1] = this->m_roots[uVar3].origin.v[1] + param_2->v[1];
-      this->m_roots[uVar3].origin.v[2] = this->m_roots[uVar3].origin.v[2] + param_2->v[2];
+      this->m_roots[uVar3].origin.v[0] = this->m_roots[uVar3].origin.v[0] + childOrigin->v[0];
+      this->m_roots[uVar3].origin.v[1] = this->m_roots[uVar3].origin.v[1] + childOrigin->v[1];
+      this->m_roots[uVar3].origin.v[2] = this->m_roots[uVar3].origin.v[2] + childOrigin->v[2];
     }
     puVar1 = &this->m_roots[uVar3].count;
     *puVar1 = *puVar1 + 1;
-    puVar1 = this->m_roots[uVar3].countPerType + (int)param_3;
+    puVar1 = this->m_roots[uVar3].countPerType + (int)type;
     *puVar1 = *puVar1 + 1;
   }
   return;
@@ -6554,7 +6572,7 @@ int __thiscall CgClientSideEffectsSystem::GetRootLookAt(CgClientSideEffectsSyste
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacement *param_1)
+CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacement *scrPlace)
 
 {
   float fVar1;
@@ -6572,28 +6590,28 @@ CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacemen
   int iVar13;
   char *pcVar14;
   uint *puVar15;
-  char *pcVar16;
-  longlong lVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  ClientRootDef *pCVar20;
+  char *s0;
+  longlong lVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  ClientRootDef *pCVar19;
+  uint uVar20;
   uint uVar21;
   uint uVar22;
-  uint uVar23;
-  int iVar24;
-  uint uVar25;
-  vec3_t *pvVar26;
-  uint uVar27;
-  float fVar28;
-  undefined1 auVar29 [16];
+  int iVar23;
+  uint uVar24;
+  vec3_t *pvVar25;
+  uint uVar26;
+  float fVar27;
+  undefined1 auVar28 [16];
+  float fVar29;
   float fVar30;
-  float fVar31;
-  undefined1 auVar32 [64];
+  undefined1 auVar31 [64];
+  float fVar32;
   float fVar33;
   float fVar34;
   float fVar35;
-  float fVar36;
-  float fVar37;
+  float scale;
   undefined1 auStackY_1b8 [32];
   int local_168;
   float local_150;
@@ -6610,14 +6628,14 @@ CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacemen
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  _local_130 = param_1;
+  _local_130 = scrPlace;
   bVar12 = SystemEnabled(this);
   if (!bVar12) {
     return;
   }
   bVar12 = CG_CreateFx_HasBeenEnabled();
-  if ((bVar12) && (uVar27 = ((cm.mapEnts)->clientSideEffects).rootCount, uVar27 < 2)) {
-    if (uVar27 != 1) {
+  if ((bVar12) && (uVar26 = ((cm.mapEnts)->clientSideEffects).rootCount, uVar26 < 2)) {
+    if (uVar26 != 1) {
       return;
     }
     if (cls.m_activeGameMapName[0] == '\0') {
@@ -6664,63 +6682,63 @@ CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacemen
     return;
   }
   _local_150 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  uVar27 = (pMVar9->clientSideEffects).oneshotEffectCount;
-  uVar25 = (pMVar9->clientSideEffects).loopSoundCount;
-  uVar18 = (pMVar9->clientSideEffects).intervalSoundCount;
-  uVar23 = uVar25 + uVar27;
-  uVar21 = uVar18 + uVar25 + uVar27 + (pMVar9->clientSideEffects).reactiveEntCount;
-  uVar25 = uVar18 + uVar25 + uVar27;
+  uVar26 = (pMVar9->clientSideEffects).oneshotEffectCount;
+  uVar24 = (pMVar9->clientSideEffects).loopSoundCount;
+  uVar17 = (pMVar9->clientSideEffects).intervalSoundCount;
+  uVar22 = uVar24 + uVar26;
+  uVar20 = uVar17 + uVar24 + uVar26 + (pMVar9->clientSideEffects).reactiveEntCount;
+  uVar24 = uVar17 + uVar24 + uVar26;
   if (this->m_rootsParsed == false) {
     Com_Printf(0xe,"[CreateFx] Parsing compiled client-side effects data\n");
     puVar15 = &this->m_roots[0].count;
-    lVar17 = 0x400;
+    lVar16 = 0x400;
     do {
       *puVar15 = 0;
       puVar15 = puVar15 + 0x10;
-      lVar17 = lVar17 + -1;
-    } while (lVar17 != 0);
-    uVar18 = 0;
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
+    uVar17 = 0;
     if ((pMVar9->clientSideEffects).oneshotEffectCount != 0) {
       do {
-        ParseRootAddChild(this,uVar18,&(pMVar9->clientSideEffects).oneshotEffects[uVar18].origin,
+        ParseRootAddChild(this,uVar17,&(pMVar9->clientSideEffects).oneshotEffects[uVar17].origin,
                           OneshotEffect);
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < (pMVar9->clientSideEffects).oneshotEffectCount);
-    }
-    uVar19 = 0;
-    if ((pMVar9->clientSideEffects).loopSoundCount != 0) {
-      do {
-        ParseRootAddChild(this,(int)uVar19 + uVar27,
-                          &(pMVar9->clientSideEffects).loopSounds[uVar19].origin,LoopSound);
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while (uVar18 < (pMVar9->clientSideEffects).loopSoundCount);
-    }
-    uVar19 = 0;
-    if ((pMVar9->clientSideEffects).intervalSoundCount != 0) {
-      do {
-        ParseRootAddChild(this,(int)uVar19 + uVar23,
-                          &(pMVar9->clientSideEffects).intervalSounds[uVar19].origin,IntervalSound);
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while (uVar18 < (pMVar9->clientSideEffects).intervalSoundCount);
+        uVar17 = uVar17 + 1;
+      } while (uVar17 < (pMVar9->clientSideEffects).oneshotEffectCount);
     }
     uVar18 = 0;
+    if ((pMVar9->clientSideEffects).loopSoundCount != 0) {
+      do {
+        ParseRootAddChild(this,(int)uVar18 + uVar26,
+                          &(pMVar9->clientSideEffects).loopSounds[uVar18].origin,LoopSound);
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+      } while (uVar17 < (pMVar9->clientSideEffects).loopSoundCount);
+    }
+    uVar18 = 0;
+    if ((pMVar9->clientSideEffects).intervalSoundCount != 0) {
+      do {
+        ParseRootAddChild(this,(int)uVar18 + uVar22,
+                          &(pMVar9->clientSideEffects).intervalSounds[uVar18].origin,IntervalSound);
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+      } while (uVar17 < (pMVar9->clientSideEffects).intervalSoundCount);
+    }
+    uVar17 = 0;
     if ((pMVar9->clientSideEffects).reactiveEntCount != 0) {
       do {
-        ParseRootAddChild(this,uVar18 + uVar25,
-                          &(pMVar9->clientSideEffects).reactiveEnts[uVar18].origin,ReactiveEnt);
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < (pMVar9->clientSideEffects).reactiveEntCount);
+        ParseRootAddChild(this,uVar17 + uVar24,
+                          &(pMVar9->clientSideEffects).reactiveEnts[uVar17].origin,ReactiveEnt);
+        uVar17 = uVar17 + 1;
+      } while (uVar17 < (pMVar9->clientSideEffects).reactiveEntCount);
     }
-    uVar19 = 0;
+    uVar18 = 0;
     if ((pMVar9->clientSideEffects).exploderCount != 0) {
       do {
-        ParseRootAddChild(this,(int)uVar19 + uVar21,
-                          &(pMVar9->clientSideEffects).exploders[uVar19].origin,Exploder);
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while (uVar18 < (pMVar9->clientSideEffects).exploderCount);
+        ParseRootAddChild(this,(int)uVar18 + uVar20,
+                          &(pMVar9->clientSideEffects).exploders[uVar18].origin,Exploder);
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+      } while (uVar17 < (pMVar9->clientSideEffects).exploderCount);
     }
     Com_Printf(0xe,"[CreateFx] Totals\n");
     Com_Printf(0xe,"[CreateFx]  %5d oneshotEffects\n");
@@ -6729,18 +6747,18 @@ CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacemen
     Com_Printf(0xe,"[CreateFx]  %5d reactiveEnts\n");
     Com_Printf(0xe,"[CreateFx]  %5d exploders\n");
     Com_Printf(0xe,"[CreateFx]  %5d roots\n");
-    uVar18 = (pMVar9->clientSideEffects).rootCount;
-    if ((1 < uVar18) && (uVar22 = 0, uVar18 != 0)) {
-      auVar32 = ZEXT464(0x3f800000);
+    uVar17 = (pMVar9->clientSideEffects).rootCount;
+    if ((1 < uVar17) && (uVar21 = 0, uVar17 != 0)) {
+      auVar31 = ZEXT464(0x3f800000);
       do {
-        SL_ConvertToStringSafe((pMVar9->clientSideEffects).roots[uVar22].path);
+        SL_ConvertToStringSafe((pMVar9->clientSideEffects).roots[uVar21].path);
         Com_Printf(0xe,"[CreateFx]\n");
         Com_Printf(0xe,"[CreateFx] Root %s\n");
-        if ((uVar22 < 0x400) && (uVar18 = this->m_roots[uVar22].count, uVar18 != 0)) {
-          fVar28 = auVar32._0_4_ / (float)uVar18;
-          this->m_roots[uVar22].origin.v[0] = fVar28 * this->m_roots[uVar22].origin.v[0];
-          this->m_roots[uVar22].origin.v[1] = fVar28 * this->m_roots[uVar22].origin.v[1];
-          this->m_roots[uVar22].origin.v[2] = fVar28 * this->m_roots[uVar22].origin.v[2];
+        if ((uVar21 < 0x400) && (uVar17 = this->m_roots[uVar21].count, uVar17 != 0)) {
+          fVar27 = auVar31._0_4_ / (float)uVar17;
+          this->m_roots[uVar21].origin.v[0] = fVar27 * this->m_roots[uVar21].origin.v[0];
+          this->m_roots[uVar21].origin.v[1] = fVar27 * this->m_roots[uVar21].origin.v[1];
+          this->m_roots[uVar21].origin.v[2] = fVar27 * this->m_roots[uVar21].origin.v[2];
           Com_Printf(0xe,"[CreateFx]  %4d oneshotEffects\n");
           Com_Printf(0xe,"[CreateFx]  %4d loopSounds\n");
           Com_Printf(0xe,"[CreateFx]  %4d intervalSounds\n");
@@ -6748,42 +6766,42 @@ CgClientSideEffectsSystem::Draw3D(CgClientSideEffectsSystem *this,ScreenPlacemen
           Com_Printf(0xe,"[CreateFx]  %4d exploders\n");
           Com_Printf(0xe,"[CreateFx]  %4d ALL\n");
         }
-        uVar22 = uVar22 + 1;
-      } while (uVar22 < (pMVar9->clientSideEffects).rootCount);
+        uVar21 = uVar21 + 1;
+      } while (uVar21 < (pMVar9->clientSideEffects).rootCount);
     }
     this->m_rootsParsed = true;
   }
   local_168 = -1;
   pcVar14 = CG_CreateFx_GetCurrentRootName();
-  iVar24 = local_168;
+  iVar23 = local_168;
   if ((((pcVar14 != (char *)0x0) && (*pcVar14 != '\0')) &&
-      (uVar18 = (pMVar9->clientSideEffects).rootCount, 1 < uVar18)) && (uVar19 = 0, uVar18 != 0)) {
+      (uVar17 = (pMVar9->clientSideEffects).rootCount, 1 < uVar17)) && (uVar18 = 0, uVar17 != 0)) {
     do {
-      pcVar16 = CG_CreateFx_GetRootName((pMVar9->clientSideEffects).roots + uVar19);
-      iVar13 = I_strncmp(pcVar16,pcVar14,0x7fffffff);
-      iVar24 = (int)uVar19;
+      s0 = CG_CreateFx_GetRootName((pMVar9->clientSideEffects).roots + uVar18);
+      iVar13 = I_strncmp(s0,pcVar14,0x7fffffff);
+      iVar23 = (int)uVar18;
       if (iVar13 == 0) break;
-      uVar18 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar18;
-      iVar24 = local_168;
-    } while (uVar18 < (pMVar9->clientSideEffects).rootCount);
+      uVar17 = (int)uVar18 + 1;
+      uVar18 = (ulonglong)uVar17;
+      iVar23 = local_168;
+    } while (uVar17 < (pMVar9->clientSideEffects).rootCount);
   }
-  local_168 = iVar24;
-  fVar28 = 4000.0;
-  uVar19 = 0;
+  local_168 = iVar23;
+  fVar27 = 4000.0;
+  uVar18 = 0;
   if ((pMVar9->clientSideEffects).oneshotEffectCount != 0) {
     do {
-      uVar18 = (uint)uVar19;
+      uVar17 = (uint)uVar18;
       if (local_168 == -1) {
 LAB_141c00bb8:
-        pvVar26 = &(pMVar9->clientSideEffects).oneshotEffects[uVar19].origin;
-        bVar12 = ActiveSet::CheckActive(&this->m_spatialFX,uVar18);
-        uVar22 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar22 == 0) {
-          iVar24 = -1;
+        pvVar25 = &(pMVar9->clientSideEffects).oneshotEffects[uVar18].origin;
+        bVar12 = ActiveSet::CheckActive(&this->m_spatialFX,uVar17);
+        uVar21 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar21 == 0) {
+          iVar23 = -1;
         }
         else {
-          if (uVar22 <= uVar18) {
+          if (uVar21 <= uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6791,15 +6809,15 @@ LAB_141c00bb8:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar19];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar18];
           if (uVar3 == 0) {
-            iVar24 = -1;
+            iVar23 = -1;
           }
           else {
-            iVar24 = uVar3 - 1;
+            iVar23 = uVar3 - 1;
           }
         }
-        puVar4 = *(undefined8 **)((longlong)pvVar26 + 0x20);
+        puVar4 = *(undefined8 **)((longlong)pvVar25 + 0x20);
         if (puVar4 == (undefined8 *)0x0) {
           pcVar14 = "";
         }
@@ -6807,16 +6825,16 @@ LAB_141c00bb8:
           pcVar14 = (char *)*puVar4;
         }
         CG_CreateFx_Draw3DEmitter
-                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar26,&local_140,fVar28,
-                   pcVar14,OneshotEffect,bVar12,iVar24);
+                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar25,&local_140,fVar27,
+                   pcVar14,OneshotEffect,bVar12,iVar23);
       }
       else {
-        uVar22 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar22 == 0) {
-          iVar24 = -1;
+        uVar21 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar21 == 0) {
+          iVar23 = -1;
         }
         else {
-          if (uVar22 <= uVar18) {
+          if (uVar21 <= uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6824,33 +6842,33 @@ LAB_141c00bb8:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar19];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar18];
           if (uVar3 == 0) {
-            iVar24 = -1;
+            iVar23 = -1;
           }
           else {
-            iVar24 = uVar3 - 1;
+            iVar23 = uVar3 - 1;
           }
         }
-        if (iVar24 != local_168) goto LAB_141c00bb8;
+        if (iVar23 != local_168) goto LAB_141c00bb8;
       }
-      uVar19 = (ulonglong)(uVar18 + 1);
-    } while (uVar18 + 1 < (pMVar9->clientSideEffects).oneshotEffectCount);
+      uVar18 = (ulonglong)(uVar17 + 1);
+    } while (uVar17 + 1 < (pMVar9->clientSideEffects).oneshotEffectCount);
   }
   if ((pMVar9->clientSideEffects).loopSoundCount != 0) {
-    iVar24 = -uVar27;
+    iVar23 = -uVar26;
     do {
       if (local_168 == -1) {
 LAB_141c00d49:
-        uVar18 = iVar24 + uVar27;
-        pvVar26 = &(pMVar9->clientSideEffects).loopSounds[uVar18].origin;
-        bVar12 = ActiveSet::CheckActive(&this->m_spatialSound,uVar18);
-        uVar18 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar18 == 0) {
+        uVar17 = iVar23 + uVar26;
+        pvVar25 = &(pMVar9->clientSideEffects).loopSounds[uVar17].origin;
+        bVar12 = ActiveSet::CheckActive(&this->m_spatialSound,uVar17);
+        uVar17 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar17 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar18 <= uVar27) {
+          if (uVar17 <= uVar26) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6858,7 +6876,7 @@ LAB_141c00d49:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar27];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar26];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -6867,16 +6885,16 @@ LAB_141c00d49:
           }
         }
         CG_CreateFx_Draw3DEmitter
-                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar26,&local_140,fVar28,
-                   *(char **)(pvVar26 + 2),LoopSound,bVar12,iVar13);
+                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar25,&local_140,fVar27,
+                   *(char **)(pvVar25 + 2),LoopSound,bVar12,iVar13);
       }
       else {
-        uVar18 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar18 == 0) {
+        uVar17 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar17 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar18 <= uVar27) {
+          if (uVar17 <= uVar26) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6884,7 +6902,7 @@ LAB_141c00d49:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar27];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar26];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -6894,25 +6912,25 @@ LAB_141c00d49:
         }
         if (iVar13 != local_168) goto LAB_141c00d49;
       }
-      uVar27 = uVar27 + 1;
-    } while (iVar24 + uVar27 < (pMVar9->clientSideEffects).loopSoundCount);
+      uVar26 = uVar26 + 1;
+    } while (iVar23 + uVar26 < (pMVar9->clientSideEffects).loopSoundCount);
   }
   if ((pMVar9->clientSideEffects).intervalSoundCount != 0) {
-    iVar24 = -uVar23;
+    iVar23 = -uVar22;
     do {
       if (local_168 == -1) {
 LAB_141c00ebb:
-        uVar27 = iVar24 + uVar23;
-        pvVar26 = &(pMVar9->clientSideEffects).intervalSounds[uVar27].origin;
+        uVar26 = iVar23 + uVar22;
+        pvVar25 = &(pMVar9->clientSideEffects).intervalSounds[uVar26].origin;
         bVar12 = ActiveSet::CheckActive
                            (&this->m_spatialSound,
-                            (pMVar9->clientSideEffects).loopSoundCount + uVar27);
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar27 == 0) {
+                            (pMVar9->clientSideEffects).loopSoundCount + uVar26);
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar23) {
+          if (uVar26 <= uVar22) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6920,7 +6938,7 @@ LAB_141c00ebb:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar23];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar22];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -6929,16 +6947,16 @@ LAB_141c00ebb:
           }
         }
         CG_CreateFx_Draw3DEmitter
-                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar26,&local_140,fVar28,
-                   *(char **)(pvVar26 + 2),IntervalSound,bVar12,iVar13);
+                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar25,&local_140,fVar27,
+                   *(char **)(pvVar25 + 2),IntervalSound,bVar12,iVar13);
       }
       else {
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar27 == 0) {
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar23) {
+          if (uVar26 <= uVar22) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6946,7 +6964,7 @@ LAB_141c00ebb:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar23];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar22];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -6956,21 +6974,21 @@ LAB_141c00ebb:
         }
         if (iVar13 != local_168) goto LAB_141c00ebb;
       }
-      uVar23 = uVar23 + 1;
-    } while (iVar24 + uVar23 < (pMVar9->clientSideEffects).intervalSoundCount);
+      uVar22 = uVar22 + 1;
+    } while (iVar23 + uVar22 < (pMVar9->clientSideEffects).intervalSoundCount);
   }
   if ((pMVar9->clientSideEffects).reactiveEntCount != 0) {
-    iVar24 = -uVar25;
+    iVar23 = -uVar24;
     do {
       if (local_168 == -1) {
 LAB_141c01031:
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        pvVar26 = &(pMVar9->clientSideEffects).reactiveEnts[iVar24 + uVar25].origin;
-        if (uVar27 == 0) {
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        pvVar25 = &(pMVar9->clientSideEffects).reactiveEnts[iVar23 + uVar24].origin;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar25) {
+          if (uVar26 <= uVar24) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -6978,7 +6996,7 @@ LAB_141c01031:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar25];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar24];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -6986,23 +7004,23 @@ LAB_141c01031:
             iVar13 = uVar3 - 1;
           }
         }
-        if (*(undefined8 **)(pvVar26 + 2) == (undefined8 *)0x0) {
-          pcVar14 = *(char **)((longlong)pvVar26 + 0x20);
+        if (*(undefined8 **)(pvVar25 + 2) == (undefined8 *)0x0) {
+          pcVar14 = *(char **)((longlong)pvVar25 + 0x20);
         }
         else {
-          pcVar14 = (char *)**(undefined8 **)(pvVar26 + 2);
+          pcVar14 = (char *)**(undefined8 **)(pvVar25 + 2);
         }
         CG_CreateFx_Draw3DEmitter
-                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar26,&local_140,fVar28,
+                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar25,&local_140,fVar27,
                    pcVar14,ReactiveEnt,true,iVar13);
       }
       else {
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar27 == 0) {
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar25) {
+          if (uVar26 <= uVar24) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -7010,7 +7028,7 @@ LAB_141c01031:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar25];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar24];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -7020,22 +7038,22 @@ LAB_141c01031:
         }
         if (iVar13 != local_168) goto LAB_141c01031;
       }
-      uVar25 = uVar25 + 1;
-    } while (iVar24 + uVar25 < (pMVar9->clientSideEffects).reactiveEntCount);
+      uVar24 = uVar24 + 1;
+    } while (iVar23 + uVar24 < (pMVar9->clientSideEffects).reactiveEntCount);
   }
   if ((pMVar9->clientSideEffects).exploderCount != 0) {
-    iVar24 = -uVar21;
+    iVar23 = -uVar20;
     do {
       if (local_168 == -1) {
 LAB_141c0119c:
-        pvVar26 = &(pMVar9->clientSideEffects).exploders[iVar24 + uVar21].origin;
-        pcVar14 = SL_ConvertToStringSafe(*(scr_string_t *)((longlong)pvVar26 + 0x38));
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar27 == 0) {
+        pvVar25 = &(pMVar9->clientSideEffects).exploders[iVar23 + uVar20].origin;
+        pcVar14 = SL_ConvertToStringSafe(*(scr_string_t *)((longlong)pvVar25 + 0x38));
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar21) {
+          if (uVar26 <= uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -7043,7 +7061,7 @@ LAB_141c0119c:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar21];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar20];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -7052,16 +7070,16 @@ LAB_141c0119c:
           }
         }
         CG_CreateFx_Draw3DEmitter
-                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar26,&local_140,fVar28,
+                  (this->m_localClientNum,(ScreenPlacement *)_local_130,pvVar25,&local_140,fVar27,
                    pcVar14,Exploder,true,iVar13);
       }
       else {
-        uVar27 = ((cm.mapEnts)->clientSideEffects).parentCount;
-        if (uVar27 == 0) {
+        uVar26 = ((cm.mapEnts)->clientSideEffects).parentCount;
+        if (uVar26 == 0) {
           iVar13 = -1;
         }
         else {
-          if (uVar27 <= uVar21) {
+          if (uVar26 <= uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                ,0xb47,ASSERT_TYPE_ASSERT,
@@ -7069,7 +7087,7 @@ LAB_141c0119c:
                                "parentIndex doesn\'t index effectsData->parentCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar21];
+          uVar3 = ((cm.mapEnts)->clientSideEffects).parents[uVar20];
           if (uVar3 == 0) {
             iVar13 = -1;
           }
@@ -7079,33 +7097,33 @@ LAB_141c0119c:
         }
         if (iVar13 != local_168) goto LAB_141c0119c;
       }
-      uVar21 = uVar21 + 1;
-    } while (iVar24 + uVar21 < (pMVar9->clientSideEffects).exploderCount);
+      uVar20 = uVar20 + 1;
+    } while (iVar23 + uVar20 < (pMVar9->clientSideEffects).exploderCount);
   }
   this->m_rootLookAt = -1;
-  uVar19 = 0;
-  uVar27 = (pMVar9->clientSideEffects).rootCount;
-  if (1 < uVar27) {
-    fVar28 = *(float *)(_local_150 + 0x6944);
+  uVar18 = 0;
+  uVar26 = (pMVar9->clientSideEffects).rootCount;
+  if (1 < uVar26) {
+    fVar27 = *(float *)(_local_150 + 0x6944);
     fVar1 = *(float *)(_local_150 + 0x6948);
     fVar2 = *(float *)(_local_150 + 0x694c);
-    if (uVar27 != 0) {
-      fVar34 = 8000.0;
-      fVar35 = 250000.0;
-      fVar36 = 10.0;
-      fVar37 = 0.25;
-      fVar33 = 0.0;
+    if (uVar26 != 0) {
+      fVar33 = 8000.0;
+      fVar34 = 250000.0;
+      fVar35 = 10.0;
+      scale = 0.25;
+      fVar32 = 0.0;
       do {
-        uVar27 = (uint)uVar19;
-        pCVar20 = (pMVar9->clientSideEffects).roots + uVar19;
-        if (uVar27 < 0x400) {
-          local_148 = this->m_roots[uVar19].origin.v[2];
-          local_100.v[0] = this->m_roots[uVar19].bounds.mins.v[0];
-          local_100.v[1] = this->m_roots[uVar19].bounds.mins.v[1];
-          local_110.v[1] = this->m_roots[uVar19].bounds.maxs.v[1];
-          local_120.v[0] = this->m_roots[uVar19].origin.v[0];
-          local_120.v[1] = this->m_roots[uVar19].origin.v[1];
-          local_110.v[0] = this->m_roots[uVar19].bounds.maxs.v[0];
+        uVar26 = (uint)uVar18;
+        pCVar19 = (pMVar9->clientSideEffects).roots + uVar18;
+        if (uVar26 < 0x400) {
+          local_148 = this->m_roots[uVar18].origin.v[2];
+          local_100.v[0] = this->m_roots[uVar18].bounds.mins.v[0];
+          local_100.v[1] = this->m_roots[uVar18].bounds.mins.v[1];
+          local_110.v[1] = this->m_roots[uVar18].bounds.maxs.v[1];
+          local_120.v[0] = this->m_roots[uVar18].origin.v[0];
+          local_120.v[1] = this->m_roots[uVar18].origin.v[1];
+          local_110.v[0] = this->m_roots[uVar18].bounds.maxs.v[0];
           fStack_14c = local_120.v[1];
           local_150 = local_120.v[0];
           fStack_12c = local_110.v[1];
@@ -7118,59 +7136,59 @@ LAB_141c0119c:
           local_f0.v[2] = (float)local_148;
         }
         else {
-          local_120.v[0] = (pCVar20->origin).v[0];
-          local_120.v[1] = (pCVar20->origin).v[1];
-          _local_150 = *(undefined8 *)&pCVar20->origin;
-          local_148 = (pCVar20->origin).v[2];
+          local_120.v[0] = (pCVar19->origin).v[0];
+          local_120.v[1] = (pCVar19->origin).v[1];
+          _local_150 = *(undefined8 *)&pCVar19->origin;
+          local_148 = (pCVar19->origin).v[2];
         }
-        local_120.v[2] = (float)local_148 + fVar34;
+        local_120.v[2] = (float)local_148 + fVar33;
         CG_DebugLine((vec3_t *)&local_150,&local_120,&colorCyan,0,0);
-        if (uVar27 < 0x400) {
+        if (uVar26 < 0x400) {
           CG_DebugLine(&local_100,(vec3_t *)&local_130,&colorCyan,0,0);
           CG_DebugLine((vec3_t *)&local_130,&local_110,&colorCyan,0,0);
           CG_DebugLine(&local_110,&local_f0,&colorCyan,0,0);
           CG_DebugLine(&local_f0,&local_100,&colorCyan,0,0);
         }
-        fVar31 = (fStack_14c - local_140.v[1]) * (fStack_14c - local_140.v[1]) +
+        fVar30 = (fStack_14c - local_140.v[1]) * (fStack_14c - local_140.v[1]) +
                  (local_150 - local_140.v[0]) * (local_150 - local_140.v[0]) +
                  ((float)local_148 - local_140.v[2]) * ((float)local_148 - local_140.v[2]);
-        if (fVar31 < 1.6e+07) {
-          SL_ConvertToStringSafe(pCVar20->path);
-          if ((fVar31 < fVar35) && ((this->m_rootLookAt == -1 || (fVar31 < fVar33)))) {
-            fVar31 = fStack_14c - local_140.v[1];
+        if (fVar30 < 1.6e+07) {
+          SL_ConvertToStringSafe(pCVar19->path);
+          if ((fVar30 < fVar34) && ((this->m_rootLookAt == -1 || (fVar30 < fVar32)))) {
+            fVar30 = fStack_14c - local_140.v[1];
             fVar7 = local_150 - local_140.v[0];
             fVar8 = (float)local_148 - local_140.v[2];
-            auVar29 = ZEXT416((uint)SQRT(fVar31 * fVar31 + fVar7 * fVar7 + fVar8 * fVar8));
-            auVar6 = vcmpss_avx(auVar29,ZEXT416(0x80000000),2);
-            auVar6 = vblendvps_avx(auVar29,SUB6416(ZEXT464(0x3f800000),0),auVar6);
-            fVar30 = 1.0 / auVar6._0_4_;
-            if (0.9 < fVar31 * fVar30 * fVar1 + fVar7 * fVar30 * fVar28 + fVar8 * fVar30 * fVar2) {
-              this->m_rootLookAt = uVar27;
+            auVar28 = ZEXT416((uint)SQRT(fVar30 * fVar30 + fVar7 * fVar7 + fVar8 * fVar8));
+            auVar6 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
+            auVar6 = vblendvps_avx(auVar28,SUB6416(ZEXT464(0x3f800000),0),auVar6);
+            fVar29 = 1.0 / auVar6._0_4_;
+            if (0.9 < fVar30 * fVar29 * fVar1 + fVar7 * fVar29 * fVar27 + fVar8 * fVar29 * fVar2) {
+              this->m_rootLookAt = uVar26;
             }
           }
-          local_120.v[2] = (float)local_148 - fVar36;
+          local_120.v[2] = (float)local_148 - fVar35;
           local_120.v[0] = local_150;
           local_120.v[1] = fStack_14c;
-          pcVar14 = va("%s");
-          CL_AddDebugStringCentered(&local_120,&colorCyan,fVar37,pcVar14,0,0);
+          pcVar14 = ::va("%s");
+          CL_AddDebugStringCentered(&local_120,&colorCyan,scale,pcVar14,0,0);
         }
-        uVar19 = (ulonglong)(uVar27 + 1);
-      } while (uVar27 + 1 < (pMVar9->clientSideEffects).rootCount);
-      uVar27 = this->m_rootLookAt;
-      if (uVar27 != 0xffffffff) {
-        if (uVar27 < 0x400) {
-          fStack_14c = this->m_roots[(int)uVar27].origin.v[1];
-          local_150 = this->m_roots[(int)uVar27].origin.v[0];
-          fVar28 = this->m_roots[(int)uVar27].origin.v[2];
+        uVar18 = (ulonglong)(uVar26 + 1);
+      } while (uVar26 + 1 < (pMVar9->clientSideEffects).rootCount);
+      uVar26 = this->m_rootLookAt;
+      if (uVar26 != 0xffffffff) {
+        if (uVar26 < 0x400) {
+          fStack_14c = this->m_roots[(int)uVar26].origin.v[1];
+          local_150 = this->m_roots[(int)uVar26].origin.v[0];
+          fVar27 = this->m_roots[(int)uVar26].origin.v[2];
         }
         else {
-          pCVar20 = (pMVar9->clientSideEffects).roots;
-          fStack_14c = pCVar20[(int)uVar27].origin.v[1];
-          local_150 = pCVar20[(int)uVar27].origin.v[0];
-          fVar28 = pCVar20[(int)uVar27].origin.v[2];
+          pCVar19 = (pMVar9->clientSideEffects).roots;
+          fStack_14c = pCVar19[(int)uVar26].origin.v[1];
+          local_150 = pCVar19[(int)uVar26].origin.v[0];
+          fVar27 = pCVar19[(int)uVar26].origin.v[2];
         }
-        local_148 = fVar28 + -25.0;
-        pcVar14 = va("CreateFX Enter");
+        local_148 = fVar27 + -25.0;
+        pcVar14 = ::va("CreateFX Enter");
         CL_AddDebugStringCentered((vec3_t *)&local_150,&colorGreen,0.3,pcVar14,0,0);
       }
     }
@@ -7300,52 +7318,53 @@ void __thiscall CgClientSideEffectsSystem::DrawOverlay(CgClientSideEffectsSystem
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::LoadEffects(CgClientSideEffectsSystem *this,char *param_1,char *param_2)
+CgClientSideEffectsSystem::LoadEffects
+          (CgClientSideEffectsSystem *this,char *mapname,char *scriptDirectory)
 
 {
-  SndAliasList **ppSVar1;
-  float fVar2;
-  ClientOneshotEffectDef *pCVar3;
-  char *pcVar4;
-  ClientLoopSoundDef *pCVar5;
-  ClientIntervalSoundDef *pCVar6;
-  ClientReactiveEntDef *pCVar7;
-  ClientExploderDef *pCVar8;
-  MapEnts *pMVar9;
-  dvar_t *pdVar10;
-  bool bVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  SndAliasList *pSVar14;
-  ulonglong uVar15;
+  SndAliasList **outAlias;
+  float fVar1;
+  ClientOneshotEffectDef *pCVar2;
+  char *pcVar3;
+  ClientLoopSoundDef *pCVar4;
+  ClientIntervalSoundDef *pCVar5;
+  ClientReactiveEntDef *pCVar6;
+  ClientExploderDef *pCVar7;
+  MapEnts *pMVar8;
+  dvar_t *pdVar9;
+  bool bVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  SndAliasList *pSVar13;
+  ulonglong uVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
   bool local_res20 [8];
   
-  bVar11 = SystemEnabled(this);
-  pdVar10 = DCONST_DVARBOOL_developer_createfx;
-  pMVar9 = cm.mapEnts;
-  if (bVar11) {
+  bVar10 = SystemEnabled(this);
+  pdVar9 = DCONST_DVARBOOL_developer_createfx;
+  pMVar8 = cm.mapEnts;
+  if (bVar10) {
     if (DCONST_DVARBOOL_developer_createfx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_createfx);
-    if (((pdVar10->current).enabled == false) || (1 < (pMVar9->clientSideEffects).rootCount)) {
+    if (((pdVar9->current).enabled == false) || (1 < (pMVar8->clientSideEffects).rootCount)) {
       if ((cm.mapEnts)->createFxEffectTotal == 0) {
-        CG_InitClientSideFx(this->m_localClientNum,param_1,param_2);
+        CG_InitClientSideFx(this->m_localClientNum,mapname,scriptDirectory);
       }
       else {
         this->m_rootsParsed = false;
         this->m_rootLookAt = -1;
         CG_CreateFx_SetupColors();
-        uVar15 = 0;
-        uVar13 = uVar15;
-        if ((pMVar9->clientSideEffects).oneshotSoundCount != 0) {
+        uVar14 = 0;
+        uVar12 = uVar14;
+        if ((pMVar8->clientSideEffects).oneshotSoundCount != 0) {
           do {
-            uVar12 = (pMVar9->clientSideEffects).oneshotSoundIndices[uVar13];
-            if ((pMVar9->clientSideEffects).oneshotEffectCount <= uVar12) {
+            uVar11 = (pMVar8->clientSideEffects).oneshotSoundIndices[uVar12];
+            if ((pMVar8->clientSideEffects).oneshotEffectCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                                  ,0xd0f,ASSERT_TYPE_ASSERT,
@@ -7354,13 +7373,13 @@ CgClientSideEffectsSystem::LoadEffects(CgClientSideEffectsSystem *this,char *par
                                  "oneshotEffectIndex doesn\'t index effectsData->oneshotEffectCount\n\t%i not in [0, %i)"
                                 );
             }
-            pCVar3 = (pMVar9->clientSideEffects).oneshotEffects;
-            pcVar4 = pCVar3[uVar12].effectSound.name;
-            if ((pcVar4 != (char *)0x0) &&
-               (bVar11 = SND_TryFindAliasForCaching(pcVar4,&pCVar3[uVar12].aliasList,local_res20),
-               bVar11)) {
-              bVar11 = Com_IsSoundAliasLooping(pCVar3[uVar12].aliasList);
-              if (bVar11) {
+            pCVar2 = (pMVar8->clientSideEffects).oneshotEffects;
+            pcVar3 = pCVar2[uVar11].effectSound.name;
+            if ((pcVar3 != (char *)0x0) &&
+               (bVar10 = SND_TryFindAliasForCaching(pcVar3,&pCVar2[uVar11].aliasList,local_res20),
+               bVar10)) {
+              bVar10 = Com_IsSoundAliasLooping(pCVar2[uVar11].aliasList);
+              if (bVar10) {
                 if (local_res20[0] != false) goto LAB_141c03495;
                 Com_Printf(0,
                            "CreateFX oneshot entity reference to sound %s can\'t be cached (transient bank)\n"
@@ -7370,141 +7389,141 @@ CgClientSideEffectsSystem::LoadEffects(CgClientSideEffectsSystem *this,char *par
                 Com_PrintError(0,
                                "Soundalias \'%s\' is not looping but assigned to a oneshotFX emitter\n"
                               );
-                pCVar3[uVar12].effectSound.name = (char *)0x0;
+                pCVar2[uVar11].effectSound.name = (char *)0x0;
               }
-              pCVar3[uVar12].aliasList = (SndAliasList *)0x0;
+              pCVar2[uVar11].aliasList = (SndAliasList *)0x0;
             }
 LAB_141c03495:
-            uVar12 = (int)uVar13 + 1;
-            uVar13 = (ulonglong)uVar12;
-          } while (uVar12 < (pMVar9->clientSideEffects).oneshotSoundCount);
+            uVar11 = (int)uVar12 + 1;
+            uVar12 = (ulonglong)uVar11;
+          } while (uVar11 < (pMVar8->clientSideEffects).oneshotSoundCount);
         }
-        fVar16 = 1500.0;
-        fVar17 = 0.0;
-        if ((pMVar9->clientSideEffects).loopSoundCount != 0) {
+        fVar15 = 1500.0;
+        fVar16 = 0.0;
+        if ((pMVar8->clientSideEffects).loopSoundCount != 0) {
           do {
-            pCVar5 = (pMVar9->clientSideEffects).loopSounds;
-            pcVar4 = pCVar5[uVar15].effectSound.name;
-            if (pcVar4 == (char *)0x0) {
+            pCVar4 = (pMVar8->clientSideEffects).loopSounds;
+            pcVar3 = pCVar4[uVar14].effectSound.name;
+            if (pcVar3 == (char *)0x0) {
               Com_PrintError(9,
                              "No soundalias assigned to createFX looping sound located at (%f, %f, %f)\n"
                             );
             }
             else {
-              ppSVar1 = &pCVar5[uVar15].aliasList;
-              bVar11 = SND_TryFindAliasForCaching(pcVar4,ppSVar1,local_res20);
-              if (bVar11) {
-                pSVar14 = *ppSVar1;
-                fVar2 = pSVar14->head->distMax;
-                if ((fVar2 <= fVar17) || (fVar16 <= fVar2)) {
+              outAlias = &pCVar4[uVar14].aliasList;
+              bVar10 = SND_TryFindAliasForCaching(pcVar3,outAlias,local_res20);
+              if (bVar10) {
+                pSVar13 = *outAlias;
+                fVar1 = pSVar13->head->distMax;
+                if ((fVar1 <= fVar16) || (fVar15 <= fVar1)) {
                   AddSpatialSoundGlobal
-                            (this,(pMVar9->clientSideEffects).intervalSoundCount + (int)uVar15);
-                  pSVar14 = pCVar5[uVar15].aliasList;
+                            (this,(pMVar8->clientSideEffects).intervalSoundCount + (int)uVar14);
+                  pSVar13 = pCVar4[uVar14].aliasList;
                 }
-                if (pSVar14 == (SndAliasList *)0x0) {
+                if (pSVar13 == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",
                                      0x153,ASSERT_TYPE_ASSERT,"(aliasList)","%s");
                 }
-                if (pSVar14->head == (SndAlias *)0x0) {
+                if (pSVar13->head == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",
                                      0x154,ASSERT_TYPE_ASSERT,"(aliasList->head)","%s");
                 }
-                if ((pSVar14->head->flags & 1) == 0) {
+                if ((pSVar13->head->flags & 1) == 0) {
                   Com_PrintError(0,
                                  "Soundalias \'%s\' is not looping but assigned to a looping emitter\n"
                                 );
-                  pCVar5[uVar15].effectSound.name = (char *)0x0;
-                  *ppSVar1 = (SndAliasList *)0x0;
+                  pCVar4[uVar14].effectSound.name = (char *)0x0;
+                  *outAlias = (SndAliasList *)0x0;
                 }
               }
               else {
                 Com_PrintError(0,"Missing soundalias \'%s\' -- is it loaded?\n");
               }
             }
-            uVar12 = (int)uVar15 + 1;
-            uVar15 = (ulonglong)uVar12;
-          } while (uVar12 < (pMVar9->clientSideEffects).loopSoundCount);
+            uVar11 = (int)uVar14 + 1;
+            uVar14 = (ulonglong)uVar11;
+          } while (uVar11 < (pMVar8->clientSideEffects).loopSoundCount);
         }
-        uVar15 = 0;
-        uVar13 = uVar15;
-        if ((pMVar9->clientSideEffects).intervalSoundCount != 0) {
+        uVar14 = 0;
+        uVar12 = uVar14;
+        if ((pMVar8->clientSideEffects).intervalSoundCount != 0) {
           do {
-            pCVar6 = (pMVar9->clientSideEffects).intervalSounds;
-            pcVar4 = pCVar6[uVar13].effectSound.name;
-            if (pcVar4 == (char *)0x0) {
+            pCVar5 = (pMVar8->clientSideEffects).intervalSounds;
+            pcVar3 = pCVar5[uVar12].effectSound.name;
+            if (pcVar3 == (char *)0x0) {
               Com_PrintError(9,
                              "No soundalias assigned to createFX interval sound located at (%f, %f, %f)\n"
                             );
             }
             else {
-              bVar11 = SND_TryFindAliasForCaching(pcVar4,&pCVar6[uVar13].aliasList,local_res20);
-              if (bVar11) {
-                fVar2 = (pCVar6[uVar13].aliasList)->head->distMax;
-                if ((fVar2 <= fVar17) || (fVar16 <= fVar2)) {
-                  AddSpatialSoundGlobal(this,(uint)uVar13);
+              bVar10 = SND_TryFindAliasForCaching(pcVar3,&pCVar5[uVar12].aliasList,local_res20);
+              if (bVar10) {
+                fVar1 = (pCVar5[uVar12].aliasList)->head->distMax;
+                if ((fVar1 <= fVar16) || (fVar15 <= fVar1)) {
+                  AddSpatialSoundGlobal(this,(uint)uVar12);
                 }
               }
               else {
                 Com_PrintError(0,"Missing soundalias \'%s\' -- is it loaded?\n");
               }
             }
-            uVar12 = (uint)uVar13 + 1;
-            uVar13 = (ulonglong)uVar12;
-          } while (uVar12 < (pMVar9->clientSideEffects).intervalSoundCount);
+            uVar11 = (uint)uVar12 + 1;
+            uVar12 = (ulonglong)uVar11;
+          } while (uVar11 < (pMVar8->clientSideEffects).intervalSoundCount);
         }
-        uVar13 = uVar15;
-        if ((pMVar9->clientSideEffects).reactiveEntCount != 0) {
+        uVar12 = uVar14;
+        if ((pMVar8->clientSideEffects).reactiveEntCount != 0) {
           do {
-            pCVar7 = (pMVar9->clientSideEffects).reactiveEnts;
-            pcVar4 = pCVar7[uVar13].effectSound.name;
-            if (pcVar4 != (char *)0x0) {
-              bVar11 = SND_TryFindAliasForCaching(pcVar4,&pCVar7[uVar13].aliasList,local_res20);
-              if (bVar11) {
+            pCVar6 = (pMVar8->clientSideEffects).reactiveEnts;
+            pcVar3 = pCVar6[uVar12].effectSound.name;
+            if (pcVar3 != (char *)0x0) {
+              bVar10 = SND_TryFindAliasForCaching(pcVar3,&pCVar6[uVar12].aliasList,local_res20);
+              if (bVar10) {
                 if (local_res20[0] == false) {
                   Com_Printf(0,
                              "CreateFX reactive entity reference to sound %s can\'t be cached (transient bank)\n"
                             );
-                  pCVar7[uVar13].aliasList = (SndAliasList *)0x0;
+                  pCVar6[uVar12].aliasList = (SndAliasList *)0x0;
                 }
               }
               else {
                 Com_PrintError(0,"Missing soundalias \'%s\' -- is it loaded?\n");
               }
             }
-            uVar12 = (int)uVar13 + 1;
-            uVar13 = (ulonglong)uVar12;
-          } while (uVar12 < (pMVar9->clientSideEffects).reactiveEntCount);
+            uVar11 = (int)uVar12 + 1;
+            uVar12 = (ulonglong)uVar11;
+          } while (uVar11 < (pMVar8->clientSideEffects).reactiveEntCount);
         }
-        if ((pMVar9->clientSideEffects).exploderCount != 0) {
+        if ((pMVar8->clientSideEffects).exploderCount != 0) {
           do {
-            pCVar8 = (pMVar9->clientSideEffects).exploders;
-            pcVar4 = pCVar8[uVar15].effectSound.name;
-            if (pcVar4 != (char *)0x0) {
-              bVar11 = SND_TryFindAliasForCaching(pcVar4,&pCVar8[uVar15].aliasList,local_res20);
-              if (bVar11) {
+            pCVar7 = (pMVar8->clientSideEffects).exploders;
+            pcVar3 = pCVar7[uVar14].effectSound.name;
+            if (pcVar3 != (char *)0x0) {
+              bVar10 = SND_TryFindAliasForCaching(pcVar3,&pCVar7[uVar14].aliasList,local_res20);
+              if (bVar10) {
                 if (local_res20[0] == false) {
                   Com_Printf(0,
                              "CreateFX exploder entity reference to sound %s can\'t be cached (transient bank)\n"
                             );
-                  pCVar8[uVar15].aliasList = (SndAliasList *)0x0;
+                  pCVar7[uVar14].aliasList = (SndAliasList *)0x0;
                 }
               }
               else {
                 Com_PrintError(0,"Missing soundalias \'%s\' -- is it loaded?\n");
               }
             }
-            uVar12 = (int)uVar15 + 1;
-            uVar15 = (ulonglong)uVar12;
-          } while (uVar12 < (pMVar9->clientSideEffects).exploderCount);
+            uVar11 = (int)uVar14 + 1;
+            uVar14 = (ulonglong)uVar11;
+          } while (uVar11 < (pMVar8->clientSideEffects).exploderCount);
         }
       }
     }
     else {
       CG_CreateFx_LoadLoose();
-      bVar11 = CG_CreateFx_HasBeenEnabled();
-      if (!bVar11) {
+      bVar10 = CG_CreateFx_HasBeenEnabled();
+      if (!bVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xcf3,ASSERT_TYPE_ASSERT,"(CG_CreateFx_HasBeenEnabled())","%s");
@@ -7626,39 +7645,39 @@ void __thiscall CgClientSideEffectsSystem::StartSounds(CgClientSideEffectsSystem
 {
   MapEnts *pMVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
+  uint id;
+  uint index;
   
   pMVar1 = cm.mapEnts;
-  uVar4 = 0;
-  uVar3 = uVar4;
+  index = 0;
+  id = index;
   if (((cm.mapEnts)->clientSideEffects).intervalSoundCount != 0) {
     do {
       if ((pMVar1->clientSideEffects).soundsSpatialTree == (SpatialPartition_Tree *)0x0) {
 LAB_141c05361:
         ActiveSet::AddGlobal(&this->m_spatialSound);
-        ActiveSounds_Add(this,IntervalSound,uVar3);
+        ActiveSounds_Add(this,IntervalSound,id);
       }
       else {
-        bVar2 = IsSpatialSoundGlobal(this,uVar3);
+        bVar2 = IsSpatialSoundGlobal(this,id);
         if (bVar2) goto LAB_141c05361;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < (pMVar1->clientSideEffects).intervalSoundCount);
+      id = id + 1;
+    } while (id < (pMVar1->clientSideEffects).intervalSoundCount);
   }
   if ((pMVar1->clientSideEffects).loopSoundCount != 0) {
     do {
       if ((pMVar1->clientSideEffects).soundsSpatialTree == (SpatialPartition_Tree *)0x0) {
 LAB_141c053aa:
         ActiveSet::AddGlobal(&this->m_spatialSound);
-        ActiveSounds_Add(this,LoopSound,uVar4);
+        ActiveSounds_Add(this,LoopSound,index);
       }
       else {
-        bVar2 = IsSpatialSoundGlobal(this,(pMVar1->clientSideEffects).intervalSoundCount + uVar4);
+        bVar2 = IsSpatialSoundGlobal(this,(pMVar1->clientSideEffects).intervalSoundCount + index);
         if (bVar2) goto LAB_141c053aa;
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < (pMVar1->clientSideEffects).loopSoundCount);
+      index = index + 1;
+    } while (index < (pMVar1->clientSideEffects).loopSoundCount);
   }
   return;
 }
@@ -7694,12 +7713,12 @@ void __thiscall CgClientSideEffectsSystem::StopEffects(CgClientSideEffectsSystem
   MapEnts *pMVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
+  uint id;
   
   bVar2 = SystemEnabled(this);
   pMVar1 = cm.mapEnts;
   if ((bVar2) && ((cm.mapEnts)->createFxEffectTotal != 0)) {
-    uVar4 = 0;
+    id = 0;
     uVar3 = 0;
     if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount != 0) {
       do {
@@ -7723,9 +7742,9 @@ void __thiscall CgClientSideEffectsSystem::StopEffects(CgClientSideEffectsSystem
     }
     if ((pMVar1->clientSideEffects).exploderCount != 0) {
       do {
-        Exploder_DeactivateSingle(this,uVar4,true);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < (pMVar1->clientSideEffects).exploderCount);
+        Exploder_DeactivateSingle(this,id,true);
+        id = id + 1;
+      } while (id < (pMVar1->clientSideEffects).exploderCount);
     }
   }
   return;
@@ -7738,7 +7757,7 @@ void __thiscall CgClientSideEffectsSystem::StopEffects(CgClientSideEffectsSystem
 
 void __thiscall
 CgClientSideEffectsSystem::Pending_Remove
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index)
 
 {
   uint uVar1;
@@ -7753,7 +7772,7 @@ CgClientSideEffectsSystem::Pending_Remove
   if (-1 < iVar6) {
     puVar4 = &this->m_pending[lVar5].index;
     do {
-      if ((((ClientSidePendingEffect *)(puVar4 + -1))->type == param_1) && (*puVar4 == param_2)) {
+      if ((((ClientSidePendingEffect *)(puVar4 + -1))->type == type) && (*puVar4 == index)) {
         uVar1 = this->m_pendingCount - 1;
         uVar3 = this->m_pending[uVar1].index;
         pCVar2 = this->m_pending + iVar6;
@@ -7780,7 +7799,7 @@ CgClientSideEffectsSystem::Pending_Remove
 
 void __thiscall
 CgClientSideEffectsSystem::Pending_Add
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2,int param_3)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index,int activateTime)
 
 {
   undefined1 auStack_68 [32];
@@ -7791,13 +7810,13 @@ CgClientSideEffectsSystem::Pending_Add
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
   if (this->m_pendingCount < 0x200) {
-    this->m_pending[this->m_pendingCount].type = param_1;
-    this->m_pending[this->m_pendingCount].index = param_2;
-    this->m_pending[this->m_pendingCount].startTime = param_3;
+    this->m_pending[this->m_pendingCount].type = type;
+    this->m_pending[this->m_pendingCount].index = index;
+    this->m_pending[this->m_pendingCount].startTime = activateTime;
     this->m_pendingCount = this->m_pendingCount + 1;
     return;
   }
-  GetTypeData(this,param_1,param_2,&local_38);
+  GetTypeData(this,type,index,&local_38);
   local_48 = (double)local_38.origin.v[2];
   local_40 = 0x200;
   Com_PrintError(1,
@@ -7918,52 +7937,53 @@ void __thiscall CgClientSideEffectsSystem::Pending_Update(CgClientSideEffectsSys
 
 void __thiscall
 CgClientSideEffectsSystem::Exploder_ActivateSingle
-          (CgClientSideEffectsSystem *this,uint param_1,int param_2)
+          (CgClientSideEffectsSystem *this,uint id,int startTimeMsec)
 
 {
   bool bVar1;
   ParticleSystemHandle PVar2;
-  SndAliasList *pSVar3;
+  SndAliasList *aliasList;
   CgSoundSystem *this_00;
-  vec3_t *pvVar4;
+  vec3_t *origin;
   undefined1 auStackY_a8 [32];
   FXRegisteredDef local_68;
   tmat33_t<vec3_t> local_60;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (((cm.mapEnts)->clientSideEffects).exploderCount <= param_1) {
+  if (((cm.mapEnts)->clientSideEffects).exploderCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xe72,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( effectsData->exploderCount )",
                        "id doesn\'t index effectsData->exploderCount\n\t%i not in [0, %i)");
   }
-  pvVar4 = &((cm.mapEnts)->clientSideEffects).exploders[param_1].origin;
-  if (pvVar4 != (vec3_t *)0x0) {
-    if (*(ParticleSystemDef **)((longlong)pvVar4 + 0x20) == (ParticleSystemDef *)0x0) {
-      this->m_activeExploderFXHandles[param_1] = 0;
+  origin = &((cm.mapEnts)->clientSideEffects).exploders[id].origin;
+  if (origin != (vec3_t *)0x0) {
+    if (*(ParticleSystemDef **)((longlong)origin + 0x20) == (ParticleSystemDef *)0x0) {
+      this->m_activeExploderFXHandles[id] = 0;
     }
     else {
-      local_68.m_particleSystemDef = *(ParticleSystemDef **)((longlong)pvVar4 + 0x20);
-      AnglesToAxis(pvVar4 + 1,&local_60);
-      PVar2 = FX_PlayOrientedEffect(this->m_localClientNum,&local_68,param_2,pvVar4,&local_60);
-      this->m_activeExploderFXHandles[param_1] = PVar2;
+      local_68.m_particleSystemDef = *(ParticleSystemDef **)((longlong)origin + 0x20);
+      AnglesToAxis(origin + 1,&local_60);
+      PVar2 = FX_PlayOrientedEffect(this->m_localClientNum,&local_68,startTimeMsec,origin,&local_60)
+      ;
+      this->m_activeExploderFXHandles[id] = PVar2;
     }
-    pSVar3 = *(SndAliasList **)(pvVar4 + 4);
-    if ((pSVar3 == (SndAliasList *)0x0) &&
-       (pSVar3 = SND_TryFindAlias(*(char **)((longlong)pvVar4 + 0x28)),
-       pSVar3 == (SndAliasList *)0x0)) {
+    aliasList = *(SndAliasList **)(origin + 4);
+    if ((aliasList == (SndAliasList *)0x0) &&
+       (aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x28)),
+       aliasList == (SndAliasList *)0x0)) {
       return;
     }
-    if (pSVar3->head != (SndAlias *)0x0) {
-      bVar1 = Com_IsSoundAliasLooping(pSVar3);
+    if (aliasList->head != (SndAlias *)0x0) {
+      bVar1 = Com_IsSoundAliasLooping(aliasList);
       if (bVar1) {
-        ActiveSounds_Add(this,Exploder,param_1);
+        ActiveSounds_Add(this,Exploder,id);
       }
       else {
         this_00 = CgSoundSystem::GetSoundSystem(this->m_localClientNum);
-        CgSoundSystem::PlaySoundAliasAsync(this_00,0x7fe,pvVar4,pSVar3);
+        CgSoundSystem::PlaySoundAliasAsync(this_00,0x7fe,origin,aliasList);
       }
     }
     return;
@@ -8003,72 +8023,71 @@ CgClientSideEffectsSystem::Exploder_ActivateSingle
 
 void __thiscall
 CgClientSideEffectsSystem::Exploder_DeactivateSingle
-          (CgClientSideEffectsSystem *this,uint param_1,bool param_2)
+          (CgClientSideEffectsSystem *this,uint id,bool kill)
 
 {
   ClientSidePendingEffect *pCVar1;
-  LocalClientNum_t LVar2;
-  uint uVar3;
+  LocalClientNum_t localClientNum;
+  uint uVar2;
   ParticleManager *this_00;
-  uint *puVar4;
-  longlong lVar5;
-  uint uVar6;
-  int iVar7;
-  ParticleSystem *pPVar8;
-  ClientExploderDef *pCVar9;
+  uint *puVar3;
+  longlong lVar4;
+  uint uVar5;
+  int iVar6;
+  ParticleSystem *pSystem;
+  ClientExploderDef *pCVar7;
   
-  if (((cm.mapEnts)->clientSideEffects).exploderCount <= param_1) {
+  if (((cm.mapEnts)->clientSideEffects).exploderCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xe9b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( effectsData->exploderCount )",
                        "id doesn\'t index effectsData->exploderCount\n\t%i not in [0, %i)");
   }
-  pCVar9 = ((cm.mapEnts)->clientSideEffects).exploders + param_1;
-  if (pCVar9 != (ClientExploderDef *)0x0) {
-    LVar2 = this->m_localClientNum;
-    uVar3 = this->m_activeExploderFXHandles[param_1];
-    uVar6 = 0;
-    if (g_particleSystemsGeneration[(int)LVar2][uVar3 & 0xfff].__all32 == uVar3) {
-      uVar6 = uVar3 & 0xfff;
+  pCVar7 = ((cm.mapEnts)->clientSideEffects).exploders + id;
+  if (pCVar7 != (ClientExploderDef *)0x0) {
+    localClientNum = this->m_localClientNum;
+    uVar2 = this->m_activeExploderFXHandles[id];
+    uVar5 = 0;
+    if (g_particleSystemsGeneration[(int)localClientNum][uVar2 & 0xfff].__all32 == uVar2) {
+      uVar5 = uVar2 & 0xfff;
     }
-    pPVar8 = (ParticleSystem *)0x0;
-    if ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar2][uVar6]) {
-      pPVar8 = g_particleSystems[(int)LVar2][uVar6];
+    pSystem = (ParticleSystem *)0x0;
+    if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][uVar5]) {
+      pSystem = g_particleSystems[(int)localClientNum][uVar5];
     }
-    if (pPVar8 != (ParticleSystem *)0x0) {
-      this_00 = ParticleManager::GetParticleManager(LVar2);
-      if (param_2) {
-        ParticleManager::KillSystem(this_00,pPVar8);
+    if (pSystem != (ParticleSystem *)0x0) {
+      this_00 = ParticleManager::GetParticleManager(localClientNum);
+      if (kill) {
+        ParticleManager::KillSystem(this_00,pSystem);
       }
       else {
-        ParticleManager::StopSystem(this_00,pPVar8);
+        ParticleManager::StopSystem(this_00,pSystem);
       }
     }
-    this->m_activeExploderFXHandles[param_1] = 0;
-    if ((pCVar9->effectSound).name != (char *)0x0) {
-      ActiveSounds_Remove(this,Exploder,param_1);
+    this->m_activeExploderFXHandles[id] = 0;
+    if ((pCVar7->effectSound).name != (char *)0x0) {
+      ActiveSounds_Remove(this,Exploder,id);
     }
-    iVar7 = this->m_pendingCount - 1;
-    lVar5 = (longlong)iVar7;
-    if (-1 < iVar7) {
-      puVar4 = &this->m_pending[lVar5].index;
+    iVar6 = this->m_pendingCount - 1;
+    lVar4 = (longlong)iVar6;
+    if (-1 < iVar6) {
+      puVar3 = &this->m_pending[lVar4].index;
       do {
-        if ((((ClientSidePendingEffect *)(puVar4 + -1))->type == Exploder) && (*puVar4 == param_1))
-        {
-          uVar3 = this->m_pendingCount - 1;
-          uVar6 = this->m_pending[uVar3].index;
-          pCVar1 = this->m_pending + iVar7;
-          pCVar1->type = this->m_pending[uVar3].type;
-          pCVar1->index = uVar6;
-          pCVar1->startTime = this->m_pending[uVar3].startTime;
+        if ((((ClientSidePendingEffect *)(puVar3 + -1))->type == Exploder) && (*puVar3 == id)) {
+          uVar2 = this->m_pendingCount - 1;
+          uVar5 = this->m_pending[uVar2].index;
+          pCVar1 = this->m_pending + iVar6;
+          pCVar1->type = this->m_pending[uVar2].type;
+          pCVar1->index = uVar5;
+          pCVar1->startTime = this->m_pending[uVar2].startTime;
           this->m_pendingCount = this->m_pendingCount - 1;
           return;
         }
-        iVar7 = iVar7 + -1;
-        puVar4 = puVar4 + -3;
-        lVar5 = lVar5 + -1;
-      } while (-1 < lVar5);
+        iVar6 = iVar6 + -1;
+        puVar3 = puVar3 + -3;
+        lVar4 = lVar4 + -1;
+      } while (-1 < lVar4);
     }
     return;
   }
@@ -8114,48 +8133,48 @@ CgClientSideEffectsSystem::Exploder_DeactivateSingle
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::ReactiveEnt_ActivateSingle(CgClientSideEffectsSystem *this,uint param_1)
+CgClientSideEffectsSystem::ReactiveEnt_ActivateSingle(CgClientSideEffectsSystem *this,uint id)
 
 {
   cg_t *pcVar1;
-  SndAliasList *pSVar2;
+  SndAliasList *aliasList;
   CgSoundSystem *this_00;
-  vec3_t *pvVar3;
+  vec3_t *origin;
   undefined1 auStackY_98 [32];
   FXRegisteredDef local_58;
   tmat33_t<vec3_t> local_50;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= param_1) {
+  if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xebd,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( effectsData->reactiveEntCount )",
                        "id doesn\'t index effectsData->reactiveEntCount\n\t%i not in [0, %i)");
   }
-  pvVar3 = &((cm.mapEnts)->clientSideEffects).reactiveEnts[param_1].origin;
-  if (pvVar3 == (vec3_t *)0x0) {
+  origin = &((cm.mapEnts)->clientSideEffects).reactiveEnts[id].origin;
+  if (origin == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xebf,ASSERT_TYPE_ASSERT,"(reactiveEntDef)","%s");
   }
-  if (*(ParticleSystemDef **)(pvVar3 + 2) != (ParticleSystemDef *)0x0) {
-    local_58.m_particleSystemDef = *(ParticleSystemDef **)(pvVar3 + 2);
-    AnglesToAxis(pvVar3 + 1,&local_50);
+  if (*(ParticleSystemDef **)(origin + 2) != (ParticleSystemDef *)0x0) {
+    local_58.m_particleSystemDef = *(ParticleSystemDef **)(origin + 2);
+    AnglesToAxis(origin + 1,&local_50);
     pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
-    FX_PlayOrientedEffect(this->m_localClientNum,&local_58,pcVar1->time,pvVar3,&local_50);
+    FX_PlayOrientedEffect(this->m_localClientNum,&local_58,pcVar1->time,origin,&local_50);
   }
-  pSVar2 = *(SndAliasList **)((longlong)pvVar3 + 0x28);
-  if (pSVar2 == (SndAliasList *)0x0) {
-    pSVar2 = SND_TryFindAlias(*(char **)((longlong)pvVar3 + 0x20));
-    if (pSVar2 == (SndAliasList *)0x0) goto LAB_141c041ba;
+  aliasList = *(SndAliasList **)((longlong)origin + 0x28);
+  if (aliasList == (SndAliasList *)0x0) {
+    aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x20));
+    if (aliasList == (SndAliasList *)0x0) goto LAB_141c041ba;
   }
   this_00 = CgSoundSystem::GetSoundSystem(this->m_localClientNum);
-  CgSoundSystem::PlaySoundAliasAsync(this_00,0x7fe,pvVar3,pSVar2);
+  CgSoundSystem::PlaySoundAliasAsync(this_00,0x7fe,origin,aliasList);
 LAB_141c041ba:
   pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  this->m_reactiveEntTimers[param_1] = pcVar1->time + 3000;
+  this->m_reactiveEntTimers[id] = pcVar1->time + 3000;
   return;
 }
 
@@ -8196,7 +8215,7 @@ LAB_141c041ba:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __thiscall
-CgClientSideEffectsSystem::AllocateMemory(CgClientSideEffectsSystem *this,HunkUser *param_1)
+CgClientSideEffectsSystem::AllocateMemory(CgClientSideEffectsSystem *this,HunkUser *hunkUser)
 
 {
   uint uVar1;
@@ -8204,16 +8223,16 @@ CgClientSideEffectsSystem::AllocateMemory(CgClientSideEffectsSystem *this,HunkUs
   uint *puVar3;
   uint *puVar4;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                        0xef8,ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
   }
   bVar2 = Com_GameMode_SupportsFeature(CLIENT_SIDE_EFFECTS);
   if (bVar2) {
-    ActiveSet::Allocate(&this->m_spatialFX,param_1,
+    ActiveSet::Allocate(&this->m_spatialFX,hunkUser,
                         ((cm.mapEnts)->clientSideEffects).oneshotEffectCount,0);
-    ActiveSet::Allocate(&this->m_spatialSound,param_1,
+    ActiveSet::Allocate(&this->m_spatialSound,hunkUser,
                         ((cm.mapEnts)->clientSideEffects).loopSoundCount +
                         ((cm.mapEnts)->clientSideEffects).intervalSoundCount,0);
     puVar4 = (uint *)0x0;
@@ -8221,33 +8240,34 @@ CgClientSideEffectsSystem::AllocateMemory(CgClientSideEffectsSystem *this,HunkUs
     puVar3 = puVar4;
     if (uVar1 != 0) {
       puVar3 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
+                         (hunkUser,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
     }
     this->m_activeOneshotFXHandles = puVar3;
     uVar1 = ((cm.mapEnts)->clientSideEffects).exploderCount;
     puVar3 = puVar4;
     if (uVar1 != 0) {
       puVar3 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
+                         (hunkUser,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
     }
     this->m_activeExploderFXHandles = puVar3;
     uVar1 = ((cm.mapEnts)->clientSideEffects).intervalSoundCount;
     puVar3 = puVar4;
     if (uVar1 != 0) {
       puVar3 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
+                         (hunkUser,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
     }
     this->m_intervalSoundTimers = puVar3;
     uVar1 = ((cm.mapEnts)->clientSideEffects).reactiveEntCount;
     if (uVar1 != 0) {
       puVar4 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
+                         (hunkUser,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
     }
     this->m_reactiveEntTimers = puVar4;
     uVar1 = (((cm.mapEnts)->clientSideEffects).loopSoundCount +
              ((cm.mapEnts)->clientSideEffects).intervalSoundCount >> 5) + 1;
     this->m_spatialSoundGlobalBitSize = uVar1;
-    puVar3 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray");
+    puVar3 = Mem_HunkUser_AllocInternal(hunkUser,(ulonglong)uVar1 << 2,4,"CG_CSE_AllocateUintArray")
+    ;
     this->m_spatialSoundGlobalBits = puVar3;
     uVar1 = ((cm.mapEnts)->clientSideEffects).oneshotEffectCount;
     if ((this->m_activeOneshotFXHandles != (uint *)0x0) && (uVar1 != 0)) {
@@ -8470,7 +8490,7 @@ bool __thiscall CgClientSideEffectsSystem::SystemEnabled(CgClientSideEffectsSyst
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-CgClientSideEffectsSystem::GetViewPos(CgClientSideEffectsSystem *this,vec3_t *param_1)
+CgClientSideEffectsSystem::GetViewPos(CgClientSideEffectsSystem *this,vec3_t *out_pos)
 
 {
   cg_t *pcVar1;
@@ -8478,18 +8498,18 @@ CgClientSideEffectsSystem::GetViewPos(CgClientSideEffectsSystem *this,vec3_t *pa
   
   pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
   if ((pcVar1->renderingThirdPerson == 0) || (pcVar1->playerTeleported != false)) {
-    param_1->v[0] = (pcVar1->refdef).viewOffset.v[0];
-    param_1->v[1] = (pcVar1->refdef).viewOffset.v[1];
+    out_pos->v[0] = (pcVar1->refdef).viewOffset.v[0];
+    out_pos->v[1] = (pcVar1->refdef).viewOffset.v[1];
     fVar2 = (pcVar1->refdef).viewOffset.v[2];
   }
   else {
-    param_1->v[0] = (pcVar1->lastFrameViewPos).v[0];
-    param_1->v[1] = (pcVar1->lastFrameViewPos).v[1];
+    out_pos->v[0] = (pcVar1->lastFrameViewPos).v[0];
+    out_pos->v[1] = (pcVar1->lastFrameViewPos).v[1];
     fVar2 = (pcVar1->lastFrameViewPos).v[2];
   }
-  param_1->v[2] = fVar2;
-  if (((((uint)param_1->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_1->v[1] & 0x7f800000) != 0x7f800000)) &&
+  out_pos->v[2] = fVar2;
+  if (((((uint)out_pos->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)out_pos->v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar2 & 0x7f800000) != 0x7f800000)) {
     return true;
   }
@@ -8531,8 +8551,8 @@ CgClientSideEffectsSystem::GetViewPos(CgClientSideEffectsSystem *this,vec3_t *pa
 
 void __thiscall
 CgClientSideEffectsSystem::GetTypeData
-          (CgClientSideEffectsSystem *this,ClientSideEffectType param_1,uint param_2,
-          ClientSideTypeData *param_3)
+          (CgClientSideEffectsSystem *this,ClientSideEffectType type,uint index,
+          ClientSideTypeData *data_out)
 
 {
   ClientLoopSoundDef *pCVar1;
@@ -8544,14 +8564,14 @@ CgClientSideEffectsSystem::GetTypeData
   ClientReactiveEntDef *pCVar7;
   
   pMVar2 = cm.mapEnts;
-  if (param_1 < (Count|OneshotEffect)) {
-    switch(param_1) {
+  if (type < (Count|OneshotEffect)) {
+    switch(type) {
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp",
                          0xf83,ASSERT_TYPE_ASSERT,"","Invalid ClientSideEffectType");
     case OneshotEffect:
-      if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= param_2) {
+      if (((cm.mapEnts)->clientSideEffects).oneshotEffectCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xf88,ASSERT_TYPE_ASSERT,
@@ -8559,18 +8579,18 @@ CgClientSideEffectsSystem::GetTypeData
                            "index doesn\'t index effectsData->oneshotEffectCount\n\t%i not in [0, %i)"
                           );
       }
-      pCVar4 = ((cm.mapEnts)->clientSideEffects).oneshotEffects + param_2;
-      (param_3->origin).v[0] = (pCVar4->origin).v[0];
-      (param_3->origin).v[1] = (pCVar4->origin).v[1];
-      (param_3->origin).v[2] = (pCVar4->origin).v[2];
-      (param_3->angles).v[0] = (pCVar4->angles).v[0];
-      (param_3->angles).v[1] = (pCVar4->angles).v[1];
-      (param_3->angles).v[2] = (pCVar4->angles).v[2];
-      param_3->aliasName = (pCVar4->effectSound).name;
+      pCVar4 = ((cm.mapEnts)->clientSideEffects).oneshotEffects + index;
+      (data_out->origin).v[0] = (pCVar4->origin).v[0];
+      (data_out->origin).v[1] = (pCVar4->origin).v[1];
+      (data_out->origin).v[2] = (pCVar4->origin).v[2];
+      (data_out->angles).v[0] = (pCVar4->angles).v[0];
+      (data_out->angles).v[1] = (pCVar4->angles).v[1];
+      (data_out->angles).v[2] = (pCVar4->angles).v[2];
+      data_out->aliasName = (pCVar4->effectSound).name;
       pSVar3 = (pMVar2->clientSideEffects).oneshotEffectsTree;
       break;
     case LoopSound:
-      if (((cm.mapEnts)->clientSideEffects).loopSoundCount <= param_2) {
+      if (((cm.mapEnts)->clientSideEffects).loopSoundCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xf93,ASSERT_TYPE_ASSERT,
@@ -8578,35 +8598,35 @@ CgClientSideEffectsSystem::GetTypeData
                            "index doesn\'t index effectsData->loopSoundCount\n\t%i not in [0, %i)");
       }
       pCVar1 = ((cm.mapEnts)->clientSideEffects).loopSounds;
-      (param_3->origin).v[0] = pCVar1[param_2].origin.v[0];
-      (param_3->origin).v[1] = pCVar1[param_2].origin.v[1];
-      (param_3->origin).v[2] = pCVar1[param_2].origin.v[2];
-      (param_3->angles).v[0] = pCVar1[param_2].angles.v[0];
-      (param_3->angles).v[1] = pCVar1[param_2].angles.v[1];
-      (param_3->angles).v[2] = pCVar1[param_2].angles.v[2];
-      param_3->aliasName = pCVar1[param_2].effectSound.name;
+      (data_out->origin).v[0] = pCVar1[index].origin.v[0];
+      (data_out->origin).v[1] = pCVar1[index].origin.v[1];
+      (data_out->origin).v[2] = pCVar1[index].origin.v[2];
+      (data_out->angles).v[0] = pCVar1[index].angles.v[0];
+      (data_out->angles).v[1] = pCVar1[index].angles.v[1];
+      (data_out->angles).v[2] = pCVar1[index].angles.v[2];
+      data_out->aliasName = pCVar1[index].effectSound.name;
       pSVar3 = (pMVar2->clientSideEffects).soundsSpatialTree;
       break;
     case Exploder:
-      if (((cm.mapEnts)->clientSideEffects).exploderCount <= param_2) {
+      if (((cm.mapEnts)->clientSideEffects).exploderCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xf9e,ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( effectsData->exploderCount )",
                            "index doesn\'t index effectsData->exploderCount\n\t%i not in [0, %i)");
       }
-      pCVar5 = ((cm.mapEnts)->clientSideEffects).exploders + param_2;
-      (param_3->origin).v[0] = (pCVar5->origin).v[0];
-      (param_3->origin).v[1] = (pCVar5->origin).v[1];
-      (param_3->origin).v[2] = (pCVar5->origin).v[2];
-      (param_3->angles).v[0] = (pCVar5->angles).v[0];
-      (param_3->angles).v[1] = (pCVar5->angles).v[1];
-      (param_3->angles).v[2] = (pCVar5->angles).v[2];
-      param_3->aliasName = (pCVar5->effectSound).name;
-      param_3->spatialTree = (SpatialPartition_Tree *)0x0;
+      pCVar5 = ((cm.mapEnts)->clientSideEffects).exploders + index;
+      (data_out->origin).v[0] = (pCVar5->origin).v[0];
+      (data_out->origin).v[1] = (pCVar5->origin).v[1];
+      (data_out->origin).v[2] = (pCVar5->origin).v[2];
+      (data_out->angles).v[0] = (pCVar5->angles).v[0];
+      (data_out->angles).v[1] = (pCVar5->angles).v[1];
+      (data_out->angles).v[2] = (pCVar5->angles).v[2];
+      data_out->aliasName = (pCVar5->effectSound).name;
+      data_out->spatialTree = (SpatialPartition_Tree *)0x0;
       return;
     case IntervalSound:
-      if (((cm.mapEnts)->clientSideEffects).intervalSoundCount <= param_2) {
+      if (((cm.mapEnts)->clientSideEffects).intervalSoundCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xfa9,ASSERT_TYPE_ASSERT,
@@ -8614,18 +8634,18 @@ CgClientSideEffectsSystem::GetTypeData
                            "index doesn\'t index effectsData->intervalSoundCount\n\t%i not in [0, %i)"
                           );
       }
-      pCVar6 = ((cm.mapEnts)->clientSideEffects).intervalSounds + param_2;
-      (param_3->origin).v[0] = (pCVar6->origin).v[0];
-      (param_3->origin).v[1] = (pCVar6->origin).v[1];
-      (param_3->origin).v[2] = (pCVar6->origin).v[2];
-      (param_3->angles).v[0] = (pCVar6->angles).v[0];
-      (param_3->angles).v[1] = (pCVar6->angles).v[1];
-      (param_3->angles).v[2] = (pCVar6->angles).v[2];
-      param_3->aliasName = (pCVar6->effectSound).name;
+      pCVar6 = ((cm.mapEnts)->clientSideEffects).intervalSounds + index;
+      (data_out->origin).v[0] = (pCVar6->origin).v[0];
+      (data_out->origin).v[1] = (pCVar6->origin).v[1];
+      (data_out->origin).v[2] = (pCVar6->origin).v[2];
+      (data_out->angles).v[0] = (pCVar6->angles).v[0];
+      (data_out->angles).v[1] = (pCVar6->angles).v[1];
+      (data_out->angles).v[2] = (pCVar6->angles).v[2];
+      data_out->aliasName = (pCVar6->effectSound).name;
       pSVar3 = (pMVar2->clientSideEffects).soundsSpatialTree;
       break;
     case ReactiveEnt:
-      if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= param_2) {
+      if (((cm.mapEnts)->clientSideEffects).reactiveEntCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.cpp"
                            ,0xfb4,ASSERT_TYPE_ASSERT,
@@ -8633,17 +8653,17 @@ CgClientSideEffectsSystem::GetTypeData
                            "index doesn\'t index effectsData->reactiveEntCount\n\t%i not in [0, %i)"
                           );
       }
-      pCVar7 = ((cm.mapEnts)->clientSideEffects).reactiveEnts + param_2;
-      (param_3->origin).v[0] = (pCVar7->origin).v[0];
-      (param_3->origin).v[1] = (pCVar7->origin).v[1];
-      (param_3->origin).v[2] = (pCVar7->origin).v[2];
-      (param_3->angles).v[0] = (pCVar7->angles).v[0];
-      (param_3->angles).v[1] = (pCVar7->angles).v[1];
-      (param_3->angles).v[2] = (pCVar7->angles).v[2];
-      param_3->aliasName = (pCVar7->effectSound).name;
+      pCVar7 = ((cm.mapEnts)->clientSideEffects).reactiveEnts + index;
+      (data_out->origin).v[0] = (pCVar7->origin).v[0];
+      (data_out->origin).v[1] = (pCVar7->origin).v[1];
+      (data_out->origin).v[2] = (pCVar7->origin).v[2];
+      (data_out->angles).v[0] = (pCVar7->angles).v[0];
+      (data_out->angles).v[1] = (pCVar7->angles).v[1];
+      (data_out->angles).v[2] = (pCVar7->angles).v[2];
+      data_out->aliasName = (pCVar7->effectSound).name;
       pSVar3 = (pMVar2->clientSideEffects).reactiveSpatialTree;
     }
-    param_3->spatialTree = pSVar3;
+    data_out->spatialTree = pSVar3;
   }
   return;
 }

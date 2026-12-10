@@ -35,13 +35,13 @@ void __cdecl _dynamic_initializer_for__g_RESTRequests__(void)
 
 // 141449600  GetTaskByIndexAndThreadID  (restrequestmgr/restrequestmgr.cpp:58)
 
-RESTTask * __cdecl GetTaskByIndexAndThreadID(uint param_1)
+RESTTask * __cdecl GetTaskByIndexAndThreadID(uint TaskIndex)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  if (0x1f < param_1) {
+  if (0x1f < TaskIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                        0x3e,ASSERT_TYPE_ASSERT,"(unsigned)( TaskIndex ) < (unsigned)( 32 )",
@@ -68,7 +68,7 @@ RESTTask * __cdecl GetTaskByIndexAndThreadID(uint param_1)
       lVar2 = 1;
     }
   }
-  return g_RESTRequests[param_1] + lVar2;
+  return g_RESTRequests[TaskIndex] + lVar2;
 }
 
 
@@ -109,8 +109,8 @@ void __thiscall RESTTask::Reset(RESTTask *this)
 
 bool __cdecl
 RESTPrepareTaskForRequest
-          (uint param_1,RESTTask *param_2,RESTTaskCreateRequest *param_3,
-          RESTTaskCreateResult *param_4,bool param_5)
+          (uint controllerID,RESTTask *pTask,RESTTaskCreateRequest *Request,
+          RESTTaskCreateResult *RESTResult,bool isRetry)
 
 {
   wchar_t *pwVar1;
@@ -125,80 +125,80 @@ RESTPrepareTaskForRequest
   char *pcVar10;
   HttpRequest *pHVar11;
   HttpRequest *this;
-  User *pUVar12;
+  User *currentUser;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
   uint local_res10 [2];
   
   iVar7 = Sys_Milliseconds();
-  bVar6 = param_5;
+  bVar6 = isRetry;
   this = (HttpRequest *)0x0;
-  if (param_2->pPlatformTransaction != (HttpRequest *)0x0) {
-    if (param_5 == false) {
+  if (pTask->pPlatformTransaction != (HttpRequest *)0x0) {
+    if (isRetry == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                          0xfe,ASSERT_TYPE_ASSERT,"(isRetry)","%s");
     }
     Com_Printf(0x19,"Cleaning up a previous platform transaction for task id [%d] retry\n");
-    pHVar11 = param_2->pPlatformTransaction;
+    pHVar11 = pTask->pPlatformTransaction;
     if (pHVar11 != (HttpRequest *)0x0) {
       HttpRequest::~HttpRequest(pHVar11);
       HttpRequest::operator_delete(pHVar11);
     }
-    param_2->pPlatformTransaction = (HttpRequest *)0x0;
+    pTask->pPlatformTransaction = (HttpRequest *)0x0;
   }
-  if ((bVar6 == false) && (param_3->RequestBodyDataLength != 0)) {
-    pcVar10 = HttpHeapMalloc(param_3->RequestBodyDataLength);
-    param_2->pRequestBodyData = pcVar10;
+  if ((bVar6 == false) && (Request->RequestBodyDataLength != 0)) {
+    pcVar10 = HttpHeapMalloc(Request->RequestBodyDataLength);
+    pTask->pRequestBodyData = pcVar10;
     if (pcVar10 == (char *)0x0) {
-      param_4->RequestResult = REST_REQUEST_CREATE_FAILED_MEMORY_ERROR;
+      RESTResult->RequestResult = REST_REQUEST_CREATE_FAILED_MEMORY_ERROR;
       return false;
     }
-    param_2->RequestBodyDataLength = param_3->RequestBodyDataLength;
-    memcpy(pcVar10,param_3->pRequestBodyData,param_3->RequestBodyDataLength);
+    pTask->RequestBodyDataLength = Request->RequestBodyDataLength;
+    memcpy(pcVar10,Request->pRequestBodyData,Request->RequestBodyDataLength);
   }
-  uVar2 = param_2->RequestBodyDataLength;
-  pcVar10 = param_2->pRequestBodyData;
-  param_2->pPlatformTransaction = (HttpRequest *)0x0;
+  uVar2 = pTask->RequestBodyDataLength;
+  pcVar10 = pTask->pRequestBodyData;
+  pTask->pPlatformTransaction = (HttpRequest *)0x0;
   pHVar11 = HttpRequest::operator_new(0x30);
   if (pHVar11 != (HttpRequest *)0x0) {
     this = HttpRequest::HttpRequest
-                     (pHVar11,param_3->pAppDataBuffer,param_3->AppDataMaxByteLength,
-                      param_3->XContractType);
+                     (pHVar11,Request->pAppDataBuffer,Request->AppDataMaxByteLength,
+                      Request->XContractType);
   }
-  lVar14 = -1;
+  lVar13 = -1;
   if (this == (HttpRequest *)0x0) {
     RVar8 = REST_REQUEST_CREATE_FAILED_MEMORY_ERROR;
   }
   else {
     local_res10[0] = 0xffffffff;
-    bVar5 = GPad_GetUserIndexForPort(param_1,(int *)local_res10);
+    bVar5 = GPad_GetUserIndexForPort(controllerID,(int *)local_res10);
     if (bVar5) {
-      pUVar12 = Users_GetUser(local_res10[0]);
-      iVar9 = (**(code **)(*(longlong *)pUVar12 + 0x58))(pUVar12,&param_5);
+      currentUser = Users_GetUser(local_res10[0]);
+      iVar9 = (**(code **)(*(longlong *)currentUser + 0x58))(currentUser,&isRetry);
       if (iVar9 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar9);
       }
-      if (param_5 == false) {
+      if (isRetry == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp"
                            ,0x8f,ASSERT_TYPE_ASSERT,"(currentUser->IsSignedIn)","%s");
       }
-      iVar9 = HttpRequest::Open(this,param_3->RESTverb,param_3->RESTurl,pcVar10,(uint)uVar2,pUVar12)
-      ;
+      iVar9 = HttpRequest::Open(this,Request->RESTverb,Request->RESTurl,pcVar10,(uint)uVar2,
+                                currentUser);
       if (iVar9 < 0) {
         HttpRequest::~HttpRequest(this);
         HttpRequest::operator_delete(this);
-        if (pUVar12 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar12 + 0x10))(pUVar12);
+        if (currentUser != (User *)0x0) {
+          (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
         }
         RVar8 = REST_REQUEST_CREATE_FAILED_PLATFORM_ERROR;
       }
       else {
-        param_2->pPlatformTransaction = this;
-        if (pUVar12 != (User *)0x0) {
-          (**(code **)(*(longlong *)pUVar12 + 0x10))(pUVar12);
+        pTask->pPlatformTransaction = this;
+        if (currentUser != (User *)0x0) {
+          (**(code **)(*(longlong *)currentUser + 0x10))(currentUser);
         }
         RVar8 = REST_REQUEST_CREATE_SUCCESS;
       }
@@ -212,86 +212,86 @@ RESTPrepareTaskForRequest
       RVar8 = REST_REQUEST_CREATE_FAILED_PLATFORM_ERROR;
     }
   }
-  param_4->RequestResult = RVar8;
-  if (param_2->pPlatformTransaction == (HttpRequest *)0x0) {
+  RESTResult->RequestResult = RVar8;
+  if (pTask->pPlatformTransaction == (HttpRequest *)0x0) {
     if (bVar6 != false) {
-      param_2->RequestState = REST_TASK_RESULT_PLATFORM_ERROR;
+      pTask->RequestState = REST_TASK_RESULT_PLATFORM_ERROR;
     }
-    if (param_2->pRequestBodyData != (char *)0x0) {
-      HttpHeapFree(param_2->pRequestBodyData);
-      param_2->pRequestBodyData = (char *)0x0;
-      param_2->RequestBodyDataLength = 0;
+    if (pTask->pRequestBodyData != (char *)0x0) {
+      HttpHeapFree(pTask->pRequestBodyData);
+      pTask->pRequestBodyData = (char *)0x0;
+      pTask->RequestBodyDataLength = 0;
     }
     bVar6 = false;
   }
   else {
     if (bVar6 == false) {
-      param_2->UserCallback = param_3->Callback;
-      param_2->SuppressCallbackOnCancel = param_3->SuppressCallbackOnCancel;
-      param_2->pApplicationData = param_3->pApplicationData;
-      param_2->pAppDataBuffer = param_3->pAppDataBuffer;
-      param_2->AppDataMaxByteLength = param_3->AppDataMaxByteLength;
-      param_2->retryLimit = param_3->retryLimit;
-      param_2->RequestState = REST_TASK_RESULT_PENDING;
-      param_2->ControllerIndex = (char)param_1;
-      pwVar1 = param_2->RESTurl;
-      pwVar3 = param_3->RESTurl;
+      pTask->UserCallback = Request->Callback;
+      pTask->SuppressCallbackOnCancel = Request->SuppressCallbackOnCancel;
+      pTask->pApplicationData = Request->pApplicationData;
+      pTask->pAppDataBuffer = Request->pAppDataBuffer;
+      pTask->AppDataMaxByteLength = Request->AppDataMaxByteLength;
+      pTask->retryLimit = Request->retryLimit;
+      pTask->RequestState = REST_TASK_RESULT_PENDING;
+      pTask->ControllerIndex = (char)controllerID;
+      pwVar1 = pTask->RESTurl;
+      pwVar3 = Request->RESTurl;
       if (pwVar3 != pwVar1) {
-        lVar13 = -1;
+        lVar12 = -1;
         do {
-          lVar13 = lVar13 + 1;
-        } while (pwVar3[lVar13] != L'\0');
-        if ((ulonglong)((longlong)(int)lVar13 * 2) < 0x1ff) {
-          lVar13 = -1;
+          lVar12 = lVar12 + 1;
+        } while (pwVar3[lVar12] != L'\0');
+        if ((ulonglong)((longlong)(int)lVar12 * 2) < 0x1ff) {
+          lVar12 = -1;
           do {
-            lVar13 = lVar13 + 1;
-          } while (pwVar3[lVar13] != L'\0');
-          iVar9 = (int)lVar13 * 2;
+            lVar12 = lVar12 + 1;
+          } while (pwVar3[lVar12] != L'\0');
+          iVar9 = (int)lVar12 * 2;
         }
         else {
           iVar9 = 0x1ff;
         }
         memset(pwVar1,0,0x200);
-        memcpy(pwVar1,param_3->RESTurl,(longlong)iVar9);
-        lVar13 = -1;
+        memcpy(pwVar1,Request->RESTurl,(longlong)iVar9);
+        lVar12 = -1;
         do {
-          lVar13 = lVar13 + 1;
-        } while (param_3->RESTverb[lVar13] != L'\0');
-        if ((ulonglong)((longlong)(int)lVar13 * 2) < 0x1f) {
+          lVar12 = lVar12 + 1;
+        } while (Request->RESTverb[lVar12] != L'\0');
+        if ((ulonglong)((longlong)(int)lVar12 * 2) < 0x1f) {
           do {
-            lVar14 = lVar14 + 1;
-          } while (param_3->RESTverb[lVar14] != L'\0');
-          iVar9 = (int)lVar14 * 2;
+            lVar13 = lVar13 + 1;
+          } while (Request->RESTverb[lVar13] != L'\0');
+          iVar9 = (int)lVar13 * 2;
         }
         else {
           iVar9 = 0x1f;
         }
-        pwVar1 = param_2->RESTverb;
+        pwVar1 = pTask->RESTverb;
         pwVar1[0] = L'\0';
         pwVar1[1] = L'\0';
         pwVar1[2] = L'\0';
         pwVar1[3] = L'\0';
-        param_2->RESTverb[4] = L'\0';
-        param_2->RESTverb[5] = L'\0';
-        param_2->RESTverb[6] = L'\0';
-        param_2->RESTverb[7] = L'\0';
-        param_2->RESTverb[8] = L'\0';
-        param_2->RESTverb[9] = L'\0';
-        param_2->RESTverb[10] = L'\0';
-        param_2->RESTverb[0xb] = L'\0';
-        param_2->RESTverb[0xc] = L'\0';
-        param_2->RESTverb[0xd] = L'\0';
-        param_2->RESTverb[0xe] = L'\0';
-        param_2->RESTverb[0xf] = L'\0';
-        memcpy(pwVar1,param_3->RESTverb,(longlong)iVar9);
+        pTask->RESTverb[4] = L'\0';
+        pTask->RESTverb[5] = L'\0';
+        pTask->RESTverb[6] = L'\0';
+        pTask->RESTverb[7] = L'\0';
+        pTask->RESTverb[8] = L'\0';
+        pTask->RESTverb[9] = L'\0';
+        pTask->RESTverb[10] = L'\0';
+        pTask->RESTverb[0xb] = L'\0';
+        pTask->RESTverb[0xc] = L'\0';
+        pTask->RESTverb[0xd] = L'\0';
+        pTask->RESTverb[0xe] = L'\0';
+        pTask->RESTverb[0xf] = L'\0';
+        memcpy(pwVar1,Request->RESTverb,(longlong)iVar9);
       }
     }
-    param_2->TaskStartTime = iVar7;
+    pTask->TaskStartTime = iVar7;
     if (bVar6 == false) {
       LOCK();
       UNLOCK();
       uVar4 = g_NextRESTTaskID + 1;
-      param_2->TaskID = g_NextRESTTaskID;
+      pTask->TaskID = g_NextRESTTaskID;
       g_NextRESTTaskID = uVar4;
       pcVar10 = "REST Task id [%d] created for application\n";
     }
@@ -299,12 +299,12 @@ RESTPrepareTaskForRequest
       pcVar10 = "Updating Task id [%d] for retry\n";
     }
     Com_Printf(0x19,pcVar10);
-    if (param_3->TimeoutInMS != 0) {
-      param_2->TimeoutTime = param_3->TimeoutInMS + iVar7;
+    if (Request->TimeoutInMS != 0) {
+      pTask->TimeoutTime = Request->TimeoutInMS + iVar7;
       Com_Printf(0x19,"\n\tTask setup to expire %d milliseconds from now (current time %d)\n");
     }
-    param_4->pTask = param_2;
-    param_4->RequestResult = REST_REQUEST_CREATE_SUCCESS;
+    RESTResult->pTask = pTask;
+    RESTResult->RequestResult = REST_REQUEST_CREATE_SUCCESS;
     bVar6 = true;
   }
   return bVar6;
@@ -313,27 +313,27 @@ RESTPrepareTaskForRequest
 
 // 141449710  RESTCleanupTask  (restrequestmgr/restrequestmgr.cpp:345)
 
-void __cdecl RESTCleanupTask(RESTTask *param_1)
+void __cdecl RESTCleanupTask(RESTTask *pTask)
 
 {
   HttpRequest *this;
   
-  if (param_1 != (RESTTask *)0x0) {
+  if (pTask != (RESTTask *)0x0) {
     Sys_Milliseconds();
     Com_Printf(0x19,"\n\tRESTCleanupTask called for REST task id [%d] (current time %d)\n");
   }
-  this = param_1->pPlatformTransaction;
+  this = pTask->pPlatformTransaction;
   if (this != (HttpRequest *)0x0) {
     HttpRequest::~HttpRequest(this);
     HttpRequest::operator_delete(this);
-    param_1->pPlatformTransaction = (HttpRequest *)0x0;
+    pTask->pPlatformTransaction = (HttpRequest *)0x0;
   }
-  if (param_1->pRequestBodyData != (char *)0x0) {
-    HttpHeapFree(param_1->pRequestBodyData);
-    param_1->pRequestBodyData = (char *)0x0;
-    param_1->RequestBodyDataLength = 0;
+  if (pTask->pRequestBodyData != (char *)0x0) {
+    HttpHeapFree(pTask->pRequestBodyData);
+    pTask->pRequestBodyData = (char *)0x0;
+    pTask->RequestBodyDataLength = 0;
   }
-  RESTTask::Reset(param_1);
+  RESTTask::Reset(pTask);
   return;
 }
 
@@ -341,43 +341,45 @@ void __cdecl RESTCleanupTask(RESTTask *param_1)
 // 14144A110  RESTRequest_CreateTask  (restrequestmgr/restrequestmgr.cpp:369)
 
 bool __cdecl
-RESTRequest_CreateTask(uint param_1,RESTTaskCreateRequest *param_2,RESTTaskCreateResult *param_3)
+RESTRequest_CreateTask
+          (uint controllerID,RESTTaskCreateRequest *Request,RESTTaskCreateResult *RESTResult)
 
 {
   bool bVar1;
   RESTTask *this;
-  uint uVar2;
+  uint TaskIndex;
   
-  if (7 < param_1) {
+  if (7 < controllerID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                        0x174,ASSERT_TYPE_ASSERT,"( ( controllerID >= 0 && controllerID < 8 ) )",
                        "( controllerID ) = %i");
   }
-  if (param_2->RESTurl == (wchar_t *)0x0) {
+  if (Request->RESTurl == (wchar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                        0x175,ASSERT_TYPE_ASSERT,"(Request.RESTurl)","%s");
   }
-  if (param_2->RESTverb == (wchar_t *)0x0) {
+  if (Request->RESTverb == (wchar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                        0x177,ASSERT_TYPE_ASSERT,"(Request.RESTverb)","%s");
   }
-  uVar2 = 0;
-  while (this = GetTaskByIndexAndThreadID(uVar2), this->RequestState != REST_TASK_RESULT_NOT_USED) {
-    uVar2 = uVar2 + 1;
-    if (0x1f < (int)uVar2) {
-      param_3->RequestResult = REST_REQUEST_CREATE_FAILED_TOO_MANY_TASKS;
+  TaskIndex = 0;
+  while (this = GetTaskByIndexAndThreadID(TaskIndex),
+        this->RequestState != REST_TASK_RESULT_NOT_USED) {
+    TaskIndex = TaskIndex + 1;
+    if (0x1f < (int)TaskIndex) {
+      RESTResult->RequestResult = REST_REQUEST_CREATE_FAILED_TOO_MANY_TASKS;
       return false;
     }
   }
   RESTTask::Reset(this);
   if (this == (RESTTask *)0x0) {
-    param_3->RequestResult = REST_REQUEST_CREATE_FAILED_TOO_MANY_TASKS;
+    RESTResult->RequestResult = REST_REQUEST_CREATE_FAILED_TOO_MANY_TASKS;
     return false;
   }
-  bVar1 = RESTPrepareTaskForRequest(param_1,this,param_2,param_3,false);
+  bVar1 = RESTPrepareTaskForRequest(controllerID,this,Request,RESTResult,false);
   if (bVar1) {
     return true;
   }
@@ -388,7 +390,7 @@ RESTRequest_CreateTask(uint param_1,RESTTaskCreateRequest *param_2,RESTTaskCreat
 
 // 141449890  RESTIssueUserCallback  (restrequestmgr/restrequestmgr.cpp:407)
 
-void __cdecl RESTIssueUserCallback(RESTTask *param_1)
+void __cdecl RESTIssueUserCallback(RESTTask *pTask)
 
 {
   RESTTaskState RVar1;
@@ -397,53 +399,53 @@ void __cdecl RESTIssueUserCallback(RESTTask *param_1)
   ulong64 local_18;
   RESTTask *local_10;
   
-  if (param_1 == (RESTTask *)0x0) {
+  if (pTask == (RESTTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp",
                        0x19d,ASSERT_TYPE_ASSERT,"(pTask)","%s");
   }
-  RVar1 = param_1->RequestState;
-  if (param_1->pPlatformTransaction == (HttpRequest *)0x0) {
+  RVar1 = pTask->RequestState;
+  if (pTask->pPlatformTransaction == (HttpRequest *)0x0) {
     local_28 = (undefined1  [16])0x0;
     local_18 = 0;
   }
   else {
-    pwVar2 = HttpRequest::GetHeaders(param_1->pPlatformTransaction);
+    pwVar2 = HttpRequest::GetHeaders(pTask->pPlatformTransaction);
     local_28._0_8_ = pwVar2;
-    pwVar2 = HttpRequest::GetData(param_1->pPlatformTransaction);
+    pwVar2 = HttpRequest::GetData(pTask->pPlatformTransaction);
     local_28._8_8_ = pwVar2;
-    local_18 = HttpRequest::GetDataLength(param_1->pPlatformTransaction);
+    local_18 = HttpRequest::GetDataLength(pTask->pPlatformTransaction);
   }
-  param_1->isInApplicationCallback = true;
-  if (param_1->UserCallback != (_func___cdecl_void_RESTTaskResponse_ptr_RESTTaskState *)0x0) {
-    local_10 = param_1;
-    (*param_1->UserCallback)((RESTTaskResponse *)local_28,RVar1);
+  pTask->isInApplicationCallback = true;
+  if (pTask->UserCallback != (_func___cdecl_void_RESTTaskResponse_ptr_RESTTaskState *)0x0) {
+    local_10 = pTask;
+    (*pTask->UserCallback)((RESTTaskResponse *)local_28,RVar1);
   }
-  param_1->isInApplicationCallback = false;
+  pTask->isInApplicationCallback = false;
   return;
 }
 
 
 // 141449810  RESTHandleError  (restrequestmgr/restrequestmgr.cpp:488)
 
-void __cdecl RESTHandleError(RESTTask *param_1)
+void __cdecl RESTHandleError(RESTTask *pTask)
 
 {
   int iVar1;
   int iVar2;
   
-  if ((param_1->retryLimit != 0xffffffff) && ((uint)param_1->retryLimit <= param_1->RetryCount)) {
-    RESTIssueUserCallback(param_1);
-    RESTCleanupTask(param_1);
+  if ((pTask->retryLimit != 0xffffffff) && ((uint)pTask->retryLimit <= pTask->RetryCount)) {
+    RESTIssueUserCallback(pTask);
+    RESTCleanupTask(pTask);
     return;
   }
-  iVar2 = (param_1->RetryCount + 1) * 1000;
+  iVar2 = (pTask->RetryCount + 1) * 1000;
   if (16000 < iVar2) {
     iVar2 = 16000;
   }
   iVar1 = Sys_Milliseconds();
-  param_1->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
-  param_1->retryTime = iVar1 + iVar2;
+  pTask->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
+  pTask->retryTime = iVar1 + iVar2;
   return;
 }
 
@@ -452,15 +454,15 @@ void __cdecl RESTHandleError(RESTTask *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001414497d5) */
 
-void __cdecl RESTHandleAuthFailure(RESTTask *param_1)
+void __cdecl RESTHandleAuthFailure(RESTTask *pTask)
 
 {
   int iVar1;
   
-  if (param_1->RetryCount == 0) {
+  if (pTask->RetryCount == 0) {
     iVar1 = Sys_Milliseconds();
-    param_1->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
-    param_1->retryTime = iVar1 + 1000;
+    pTask->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
+    pTask->retryTime = iVar1 + 1000;
   }
   return;
 }
@@ -468,17 +470,17 @@ void __cdecl RESTHandleAuthFailure(RESTTask *param_1)
 
 // 14144A040  RESTRequest_CancelTask  (restrequestmgr/restrequestmgr.cpp:556)
 
-void __cdecl RESTRequest_CancelTask(uint param_1)
+void __cdecl RESTRequest_CancelTask(uint taskID)
 
 {
   RESTTask *pRVar1;
-  uint uVar2;
+  uint TaskIndex;
   
   Com_Printf(0x19,"REST task id [%d] being canceled\n");
-  uVar2 = 0;
+  TaskIndex = 0;
   do {
-    pRVar1 = GetTaskByIndexAndThreadID(uVar2);
-    if (pRVar1->TaskID == param_1) {
+    pRVar1 = GetTaskByIndexAndThreadID(TaskIndex);
+    if (pRVar1->TaskID == taskID) {
       if (pRVar1 != (RESTTask *)0x0) {
         Com_Printf(0x19,"REST task id [%d] being canceled switching to state %d\n");
         pRVar1->RequestState = REST_TASK_RESULT_CANCELED;
@@ -487,8 +489,8 @@ void __cdecl RESTRequest_CancelTask(uint param_1)
       }
       break;
     }
-    uVar2 = uVar2 + 1;
-  } while ((int)uVar2 < 0x20);
+    TaskIndex = TaskIndex + 1;
+  } while ((int)TaskIndex < 0x20);
   Com_PrintError(0x19,"REST task id [%d] not found in list, cancel not performed\n");
   return;
 }
@@ -551,8 +553,8 @@ void __cdecl RESTRequest_UpdateAll(void)
   bool bVar2;
   int iVar3;
   int iVar4;
-  RESTTask *pRVar5;
-  uint uVar6;
+  RESTTask *pTask;
+  uint TaskIndex;
   RESTTaskCreateResult RStack_88;
   RESTTaskCreateRequest RStack_78;
   
@@ -564,85 +566,85 @@ void __cdecl RESTRequest_UpdateAll(void)
                        "((Sys_IsMainThread() == true) || (Sys_IsServerThread() == true))","%s");
   }
   iVar3 = Sys_Milliseconds();
-  uVar6 = 0;
+  TaskIndex = 0;
   do {
-    pRVar5 = GetTaskByIndexAndThreadID(uVar6);
-    if (pRVar5->isInApplicationCallback == true) {
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+    pTask = GetTaskByIndexAndThreadID(TaskIndex);
+    if (pTask->isInApplicationCallback == true) {
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp"
                            ,0x1c4,ASSERT_TYPE_ASSERT,"(pTask->pPlatformTransaction->IsFinished())",
                            "%s");
       }
-      RESTCleanupTask(pRVar5);
+      RESTCleanupTask(pTask);
     }
-    switch(pRVar5->RequestState) {
+    switch(pTask->RequestState) {
     case REST_TASK_RESULT_SUCCESS:
 switchD_14144a3a1_caseD_1:
-      RESTIssueUserCallback(pRVar5);
+      RESTIssueUserCallback(pTask);
 LAB_14144a4c7:
-      RESTCleanupTask(pRVar5);
+      RESTCleanupTask(pTask);
       break;
     case REST_TASK_RESULT_PENDING:
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 == 0) {
-        if ((pRVar5->TimeoutTime != 0) && (pRVar5->TimeoutTime < iVar3)) goto LAB_14144a4df;
+        if ((pTask->TimeoutTime != 0) && (pTask->TimeoutTime < iVar3)) goto LAB_14144a4df;
       }
       else {
-        uVar1 = ((pRVar5->pPlatformTransaction->m_pHttpCallback).ptr_)->m_httpStatus;
-        pRVar5->HttpStatusCode = uVar1;
+        uVar1 = ((pTask->pPlatformTransaction->m_pHttpCallback).ptr_)->m_httpStatus;
+        pTask->HttpStatusCode = uVar1;
         if (uVar1 < 200) {
 LAB_14144a41b:
-          pRVar5->RequestState = REST_TASK_RESULT_HTTP_ERROR;
-          pRVar5->ErrorCode = uVar1;
+          pTask->RequestState = REST_TASK_RESULT_HTTP_ERROR;
+          pTask->ErrorCode = uVar1;
           Com_PrintError(0x19,"REST task id [%d] encountered HTTP ERROR %d\n");
         }
         else if ((uVar1 < 0xcb) || (uVar1 == 0xcc)) {
-          pRVar5->RequestState = REST_TASK_RESULT_SUCCESS;
-          pRVar5->ErrorCode = 0;
+          pTask->RequestState = REST_TASK_RESULT_SUCCESS;
+          pTask->ErrorCode = 0;
         }
         else {
           if (uVar1 != 0x191) goto LAB_14144a41b;
-          pRVar5->RequestState = REST_TASK_RESULT_AUTH_FAILED_ERROR;
-          pRVar5->ErrorCode = 0x191;
+          pTask->RequestState = REST_TASK_RESULT_AUTH_FAILED_ERROR;
+          pTask->ErrorCode = 0x191;
           Com_PrintError(0x19,"REST task id [%d] encountered HTTP AUTH ERROR %d (retry count %d)\n")
           ;
         }
-        pRVar5->TaskCompleteTime = iVar3;
+        pTask->TaskCompleteTime = iVar3;
         Com_Printf(0x19,"REST task id [%d] finished in %d milliseconds\n");
       }
       break;
     case REST_TASK_RESULT_CANCELED:
     case REST_TASK_RESULT_TIMED_OUT:
-      iVar4 = HttpRequest::IsFinished(pRVar5->pPlatformTransaction);
+      iVar4 = HttpRequest::IsFinished(pTask->pPlatformTransaction);
       if (iVar4 != 0) {
-        if (pRVar5->SuppressCallbackOnCancel == false) goto switchD_14144a3a1_caseD_1;
+        if (pTask->SuppressCallbackOnCancel == false) goto switchD_14144a3a1_caseD_1;
         goto LAB_14144a4c7;
       }
       break;
     case REST_TASK_RESULT_AUTH_FAILED_ERROR:
-      if (pRVar5->RetryCount == 0) {
+      if (pTask->RetryCount == 0) {
         iVar4 = Sys_Milliseconds();
-        pRVar5->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
-        pRVar5->retryTime = iVar4 + 1000;
+        pTask->RequestState = REST_TASK_RESULT_AWAITING_RETRY;
+        pTask->retryTime = iVar4 + 1000;
       }
       break;
     case REST_TASK_RESULT_MEMORY_ERROR:
 switchD_14144a3a1_caseD_7:
-      pRVar5->retryLimit = 0;
+      pTask->retryLimit = 0;
     case REST_TASK_RESULT_HTTP_ERROR:
     case REST_TASK_RESULT_PLATFORM_ERROR:
-      RESTHandleError(pRVar5);
+      RESTHandleError(pTask);
       break;
     case REST_TASK_RESULT_AWAITING_RETRY:
-      if ((pRVar5->TimeoutTime == 0) || (iVar3 <= pRVar5->TimeoutTime)) {
-        if (pRVar5->retryTime <= iVar3) {
-          RStack_78.pRequestBodyData = pRVar5->pRequestBodyData;
-          RStack_78.RESTurl = pRVar5->RESTurl;
-          pRVar5->RetryCount = pRVar5->RetryCount + 1;
-          RStack_78.RESTverb = pRVar5->RESTverb;
-          RStack_78.RequestBodyDataLength = pRVar5->RequestBodyDataLength;
+      if ((pTask->TimeoutTime == 0) || (iVar3 <= pTask->TimeoutTime)) {
+        if (pTask->retryTime <= iVar3) {
+          RStack_78.pRequestBodyData = pTask->pRequestBodyData;
+          RStack_78.RESTurl = pTask->RESTurl;
+          pTask->RetryCount = pTask->RetryCount + 1;
+          RStack_78.RESTverb = pTask->RESTverb;
+          RStack_78.RequestBodyDataLength = pTask->RequestBodyDataLength;
           RStack_78.SuppressCallbackOnCancel = false;
           RStack_78._21_3_ = 0;
           RStack_78.Callback._0_4_ = 0;
@@ -666,21 +668,21 @@ switchD_14144a3a1_caseD_7:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\restrequestmgr.cpp"
                                ,0xe8,ASSERT_TYPE_ASSERT,"(Request.RESTverb)","%s");
           }
-          RStack_78.Callback._0_4_ = SUB84(pRVar5->UserCallback,0);
-          RStack_78.Callback._4_4_ = (undefined4)((ulonglong)pRVar5->UserCallback >> 0x20);
+          RStack_78.Callback._0_4_ = SUB84(pTask->UserCallback,0);
+          RStack_78.Callback._4_4_ = (undefined4)((ulonglong)pTask->UserCallback >> 0x20);
           RStack_78._21_3_ = 0;
-          RStack_78.SuppressCallbackOnCancel = pRVar5->SuppressCallbackOnCancel;
-          RStack_78.pApplicationData._0_4_ = SUB84(pRVar5->pApplicationData,0);
+          RStack_78.SuppressCallbackOnCancel = pTask->SuppressCallbackOnCancel;
+          RStack_78.pApplicationData._0_4_ = SUB84(pTask->pApplicationData,0);
           RStack_78.pApplicationData._4_4_ =
-               (undefined4)((ulonglong)pRVar5->pApplicationData >> 0x20);
-          RStack_78.pAppDataBuffer._0_4_ = SUB84(pRVar5->pAppDataBuffer,0);
-          RStack_78.pAppDataBuffer._4_4_ = (undefined4)((ulonglong)pRVar5->pAppDataBuffer >> 0x20);
-          RStack_78.AppDataMaxByteLength._0_4_ = (undefined4)pRVar5->AppDataMaxByteLength;
-          RStack_78.AppDataMaxByteLength._4_4_ = (undefined4)(pRVar5->AppDataMaxByteLength >> 0x20);
-          RStack_78.TimeoutInMS = pRVar5->TimeoutTime - iVar3;
-          pRVar5->RequestState = REST_TASK_RESULT_PENDING;
+               (undefined4)((ulonglong)pTask->pApplicationData >> 0x20);
+          RStack_78.pAppDataBuffer._0_4_ = SUB84(pTask->pAppDataBuffer,0);
+          RStack_78.pAppDataBuffer._4_4_ = (undefined4)((ulonglong)pTask->pAppDataBuffer >> 0x20);
+          RStack_78.AppDataMaxByteLength._0_4_ = (undefined4)pTask->AppDataMaxByteLength;
+          RStack_78.AppDataMaxByteLength._4_4_ = (undefined4)(pTask->AppDataMaxByteLength >> 0x20);
+          RStack_78.TimeoutInMS = pTask->TimeoutTime - iVar3;
+          pTask->RequestState = REST_TASK_RESULT_PENDING;
           bVar2 = RESTPrepareTaskForRequest
-                            ((int)pRVar5->ControllerIndex,pRVar5,&RStack_78,&RStack_88,true);
+                            ((int)pTask->ControllerIndex,pTask,&RStack_78,&RStack_88,true);
           if (!bVar2) goto switchD_14144a3a1_caseD_7;
           Com_Printf(0x19,"REST task id [%d] is being retried (retry count %d)\n");
         }
@@ -691,12 +693,12 @@ LAB_14144a4df:
                        "REST task id [%d] timed out after %d milliseconds, canceling platform task\n"
                       );
         Com_Printf(0x19,"REST task id [%d] being canceled switching to state %d\n");
-        pRVar5->RequestState = REST_TASK_RESULT_TIMED_OUT;
-        HttpRequest::CancelTransaction(pRVar5->pPlatformTransaction);
+        pTask->RequestState = REST_TASK_RESULT_TIMED_OUT;
+        HttpRequest::CancelTransaction(pTask->pPlatformTransaction);
       }
     }
-    uVar6 = uVar6 + 1;
-    if (0x1f < (int)uVar6) {
+    TaskIndex = TaskIndex + 1;
+    if (0x1f < (int)TaskIndex) {
       return;
     }
   } while( true );
@@ -708,15 +710,15 @@ LAB_14144a4df:
 bool __thiscall Windows::Xbox::System::IUser::IsSignedIn::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

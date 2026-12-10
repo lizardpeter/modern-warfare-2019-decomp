@@ -29,7 +29,7 @@ bdUmbrellaCrossplayAccessInfo::~bdUmbrellaCrossplayAccessInfo(bdUmbrellaCrosspla
 
 bool __thiscall
 bdUmbrellaCrossplayAccessInfo::operator==
-          (bdUmbrellaCrossplayAccessInfo *this,bdUmbrellaCrossplayAccessInfo *param_1)
+          (bdUmbrellaCrossplayAccessInfo *this,bdUmbrellaCrossplayAccessInfo *other)
 
 {
   char cVar1;
@@ -37,16 +37,16 @@ bdUmbrellaCrossplayAccessInfo::operator==
   longlong lVar3;
   char *pcVar4;
   
-  if (this->m_tokenExpiry == param_1->m_tokenExpiry) {
+  if (this->m_tokenExpiry == other->m_tokenExpiry) {
     pcVar4 = this->m_accessToken;
     lVar3 = 8 - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
-      cVar2 = pcVar4[(longlong)param_1 + lVar3];
+      cVar2 = pcVar4[(longlong)other + lVar3];
       if (cVar1 != cVar2) break;
       pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
-    if ((cVar1 == cVar2) && (this->m_tokenIssuedAt == param_1->m_tokenIssuedAt)) {
+    if ((cVar1 == cVar2) && (this->m_tokenIssuedAt == other->m_tokenIssuedAt)) {
       return true;
     }
   }
@@ -58,17 +58,15 @@ bdUmbrellaCrossplayAccessInfo::operator==
 
 bool __thiscall
 bdUmbrellaCrossplayAccessInfo::deserializeFromJSON
-          (bdUmbrellaCrossplayAccessInfo *this,bdJSONDeserializer *param_1)
+          (bdUmbrellaCrossplayAccessInfo *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  if ((((param_1->m_type == BD_JSON_OBJECT) &&
-       (bVar1 = bdJSONDeserializer::getString(param_1,"accessToken",this->m_accessToken,0x1000),
-       bVar1)) &&
-      (bVar1 = bdJSONDeserializer::getUInt64(param_1,"expires",&this->m_tokenExpiry), bVar1)) &&
-     (bVar1 = bdJSONDeserializer::getUInt64(param_1,"accessIssuedAt",&this->m_tokenIssuedAt), bVar1)
-     ) {
+  if ((((json->m_type == BD_JSON_OBJECT) &&
+       (bVar1 = bdJSONDeserializer::getString(json,"accessToken",this->m_accessToken,0x1000), bVar1)
+       ) && (bVar1 = bdJSONDeserializer::getUInt64(json,"expires",&this->m_tokenExpiry), bVar1)) &&
+     (bVar1 = bdJSONDeserializer::getUInt64(json,"accessIssuedAt",&this->m_tokenIssuedAt), bVar1)) {
     return true;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdSingleIdentity/bdUmbrellaCrossplayAccessInfo",

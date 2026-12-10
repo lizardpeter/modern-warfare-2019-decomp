@@ -59,7 +59,7 @@ hknpBodyCinfo * __thiscall hknpBodyCinfo::hknpBodyCinfo(hknpBodyCinfo *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpBodyCinfo::setDensity(hknpBodyCinfo *this,float param_1)
+void __thiscall hknpBodyCinfo::setDensity(hknpBodyCinfo *this,float density)
 
 {
   hknpRefMassDistribution *phVar1;
@@ -95,10 +95,10 @@ void __thiscall hknpBodyCinfo::setDensity(hknpBodyCinfo *this,float param_1)
     else {
       hkCompressedMassProperties::unpack((hkCompressedMassProperties *)(phVar3 + 1),&local_68);
     }
-    this->m_mass = param_1 * local_68.m_volume;
+    this->m_mass = density * local_68.m_volume;
     return;
   }
-  this->m_mass = param_1 * (phVar1->m_massDistribution).m_centerOfMassAndVolume.m_quad.m128_f32[3];
+  this->m_mass = density * (phVar1->m_massDistribution).m_centerOfMassAndVolume.m_quad.m128_f32[3];
   return;
 }
 

@@ -136,7 +136,7 @@ Online_BlockList * __cdecl Online_BlockList::GetInstancePtr(void)
 
 // 142656E80  OnDisconnect  (online/online_blocklistsystem.h:37)
 
-void __thiscall Online_BlockList::OnDisconnect(Online_BlockList *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_BlockList::OnDisconnect(Online_BlockList *this,ONLINE_DISCONNECT __formal)
 
 {
   return;
@@ -145,7 +145,7 @@ void __thiscall Online_BlockList::OnDisconnect(Online_BlockList *this,ONLINE_DIS
 
 // 142656FA0  RegisterLuaFunctions  (online/online_blocklistsystem.h:40)
 
-void __thiscall Online_BlockList::RegisterLuaFunctions(Online_BlockList *this,lua_State *param_1)
+void __thiscall Online_BlockList::RegisterLuaFunctions(Online_BlockList *this,lua_State *__formal)
 
 {
   return;
@@ -163,7 +163,7 @@ Online_BlockList * __cdecl Online_BlockList::GetInstance(void)
 
 // 142656FB0  OutputCurrentState  (online/online_blocklistsystem.h:43)
 
-void __thiscall Online_BlockList::OutputCurrentState(Online_BlockList *this,int param_1)
+void __thiscall Online_BlockList::OutputCurrentState(Online_BlockList *this,int __formal)
 
 {
   return;
@@ -176,19 +176,19 @@ bool __thiscall Online_BlockList::Init(Online_BlockList *this)
 
 {
   OnlineUserLists *this_00;
-  int iVar1;
-  bool *pbVar2;
+  int controllerIndex;
+  bool *pbVar1;
   
-  iVar1 = 0;
-  pbVar2 = this->m_processedPlatformBlocklist;
+  controllerIndex = 0;
+  pbVar1 = this->m_processedPlatformBlocklist;
   do {
-    *pbVar2 = false;
+    *pbVar1 = false;
     this_00 = OnlineUserLists::GetInstance();
-    OnlineUserLists::RegisterUserListUpdatedCallback(this_00,iVar1,BLOCKED_PLAYERS,BlockListUpdated)
-    ;
-    iVar1 = iVar1 + 1;
-    pbVar2 = pbVar2 + 1;
-  } while (iVar1 < 8);
+    OnlineUserLists::RegisterUserListUpdatedCallback
+              (this_00,controllerIndex,BLOCKED_PLAYERS,BlockListUpdated);
+    controllerIndex = controllerIndex + 1;
+    pbVar1 = pbVar1 + 1;
+  } while (controllerIndex < 8);
   return true;
 }
 
@@ -196,14 +196,15 @@ bool __thiscall Online_BlockList::Init(Online_BlockList *this)
 // 142656E20  OnSignedIn  (online/online_blocklistsystem.cpp:59)
 
 void __thiscall
-Online_BlockList::OnSignedIn(Online_BlockList *this,int param_1,GenericSignInState param_2)
+Online_BlockList::OnSignedIn
+          (Online_BlockList *this,int controllerIndex,GenericSignInState signinState)
 
 {
   bool bVar1;
   
-  if (param_2 == SignedInToFirstParty) {
-    bVar1 = ProcessPlatformBlockList(this,param_1);
-    this->m_processedPlatformBlocklist[param_1] = bVar1;
+  if (signinState == SignedInToFirstParty) {
+    bVar1 = ProcessPlatformBlockList(this,controllerIndex);
+    this->m_processedPlatformBlocklist[controllerIndex] = bVar1;
   }
   return;
 }
@@ -212,11 +213,12 @@ Online_BlockList::OnSignedIn(Online_BlockList *this,int param_1,GenericSignInSta
 // 142656E60  OnSignedOut  (online/online_blocklistsystem.cpp:68)
 
 void __thiscall
-Online_BlockList::OnSignedOut(Online_BlockList *this,int param_1,GenericSignOutState param_2)
+Online_BlockList::OnSignedOut
+          (Online_BlockList *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  this->m_processedPlatformBlocklist[param_1] = false;
-  PlatformBlocklist::Clear(this->m_platformBlocklist + param_1);
+  this->m_processedPlatformBlocklist[controllerIndex] = false;
+  PlatformBlocklist::Clear(this->m_platformBlocklist + controllerIndex);
   return;
 }
 
@@ -225,7 +227,7 @@ Online_BlockList::OnSignedOut(Online_BlockList *this,int param_1,GenericSignOutS
 
 void __thiscall
 Online_BlockList::OnDWMail
-          (Online_BlockList *this,int param_1,char *param_2,int param_3,bdMailInfo *param_4)
+          (Online_BlockList *this,int controllerIndex,char *msg,int msg_size,bdMailInfo *mailInfo)
 
 {
   char *pcVar1;
@@ -236,7 +238,7 @@ Online_BlockList::OnDWMail
   char *pcVar6;
   longlong lVar5;
   
-  if (param_3 == 0x18) {
+  if (msg_size == 0x18) {
     pcVar6 = "BLK:";
     lVar5 = -1;
     do {
@@ -244,14 +246,14 @@ Online_BlockList::OnDWMail
       lVar3 = lVar5 + 1;
       lVar5 = lVar4;
     } while ("BLK:"[lVar3] != '\0');
-    if (param_2 == (char *)0x0) {
+    if (msg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar5 = (longlong)(int)lVar4;
     do {
-      pcVar1 = param_2 + -0x1444a9ad0 + (longlong)pcVar6;
+      pcVar1 = msg + -0x1444a9ad0 + (longlong)pcVar6;
       cVar2 = *pcVar6;
       pcVar6 = pcVar6 + 1;
       if (lVar5 == 0) break;
@@ -261,7 +263,7 @@ Online_BlockList::OnDWMail
       lVar5 = lVar5 + -1;
     } while (*pcVar1 != '\0');
     this_00 = Online_MetPlayer::GetInstance();
-    Online_MetPlayer::BlackListPlayer(this_00,param_1,(XUID)*(ulong64 *)(param_2 + 0x10));
+    Online_MetPlayer::BlackListPlayer(this_00,controllerIndex,(XUID)*(ulong64 *)(msg + 0x10));
   }
   return;
 }
@@ -269,34 +271,34 @@ Online_BlockList::OnDWMail
 
 // 142656FC0  ControllerFrame  (online/online_blocklistsystem.cpp:93)
 
-void __thiscall Online_BlockList::ControllerFrame(Online_BlockList *this,int param_1)
+void __thiscall Online_BlockList::ControllerFrame(Online_BlockList *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  if (this->m_processedPlatformBlocklist[param_1] == false) {
-    bVar1 = ProcessPlatformBlockList(this,param_1);
-    this->m_processedPlatformBlocklist[param_1] = bVar1;
+  if (this->m_processedPlatformBlocklist[controllerIndex] == false) {
+    bVar1 = ProcessPlatformBlockList(this,controllerIndex);
+    this->m_processedPlatformBlocklist[controllerIndex] = bVar1;
   }
-  PlatformBlocklist::ControllerFrame(this->m_platformBlocklist + param_1,param_1);
+  PlatformBlocklist::ControllerFrame(this->m_platformBlocklist + controllerIndex,controllerIndex);
   return;
 }
 
 
 // 142657B40  Reset  (online/online_blocklistsystem.cpp:106)
 
-bool __thiscall Online_BlockList::Reset(Online_BlockList *this,int param_1)
+bool __thiscall Online_BlockList::Reset(Online_BlockList *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < param_1) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,"(controllerIndex < 8)","%s");
   }
-  PlatformBlocklist::Clear(this->m_platformBlocklist + param_1);
-  bVar1 = ProcessPlatformBlockList(this,param_1);
+  PlatformBlocklist::Clear(this->m_platformBlocklist + controllerIndex);
+  bVar1 = ProcessPlatformBlockList(this,controllerIndex);
   return bVar1;
 }
 
@@ -304,35 +306,36 @@ bool __thiscall Online_BlockList::Reset(Online_BlockList *this,int param_1)
 // 1426575F0  IsBlocked  (online/online_blocklistsystem.cpp:116)
 
 bool __thiscall
-Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,XUID param_2,ulong64 param_3)
+Online_BlockList::IsBlocked(Online_BlockList *this,int controllerIndex,XUID xuid,ulong64 platformId)
 
 {
-  XUID XVar1;
-  bool bVar2;
+  XUID xuid_00;
+  bool bVar1;
   OnlineUserLists *this_00;
   XUID local_res18;
   User *local_18 [2];
   
-  local_res18.m_id = param_2.m_id;
-  bVar2 = XUID::IsValid(&local_res18);
-  XVar1 = local_res18;
-  if (bVar2) {
+  local_res18.m_id = xuid.m_id;
+  bVar1 = XUID::IsValid(&local_res18);
+  xuid_00 = local_res18;
+  if (bVar1) {
     local_18[0] = (User *)0x0;
     this_00 = OnlineUserLists::GetInstance();
-    bVar2 = OnlineUserLists::GetUserByXUID(this_00,param_1,BLOCKED_PLAYERS,XVar1,local_18);
-    if (bVar2) {
+    bVar1 = OnlineUserLists::GetUserByXUID(this_00,controllerIndex,BLOCKED_PLAYERS,xuid_00,local_18)
+    ;
+    if (bVar1) {
       return true;
     }
   }
-  if (param_3 == 0) {
+  if (platformId == 0) {
     local_18[0] = (User *)((ulonglong)local_18[0] & 0xffffffff00000000);
-    bVar2 = PlatformBlocklist::GetPlayerIndex
-                      (this->m_platformBlocklist + param_1,local_res18,(uint *)local_18);
+    bVar1 = PlatformBlocklist::GetPlayerIndex
+                      (this->m_platformBlocklist + controllerIndex,local_res18,(uint *)local_18);
   }
   else {
-    bVar2 = IsBlockedOnPlatform(this,param_1,param_3);
+    bVar1 = IsBlockedOnPlatform(this,controllerIndex,platformId);
   }
-  if (bVar2) {
+  if (bVar1) {
     return true;
   }
   return false;
@@ -341,31 +344,32 @@ Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,XUID param_2,ulon
 
 // 142657520  IsBlocked  (online/online_blocklistsystem.cpp:130)
 
-bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,XUID param_2)
+bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int controllerIndex,XUID xuid)
 
 {
-  XUID XVar1;
-  bool bVar2;
+  XUID xuid_00;
+  bool bVar1;
   OnlineUserLists *this_00;
   uint local_res18 [2];
   XUID local_res20;
   User *local_18 [2];
   
-  local_res20.m_id = param_2.m_id;
-  bVar2 = XUID::IsValid(&local_res20);
-  XVar1 = local_res20;
-  if (bVar2) {
+  local_res20.m_id = xuid.m_id;
+  bVar1 = XUID::IsValid(&local_res20);
+  xuid_00 = local_res20;
+  if (bVar1) {
     local_18[0] = (User *)0x0;
     this_00 = OnlineUserLists::GetInstance();
-    bVar2 = OnlineUserLists::GetUserByXUID(this_00,param_1,BLOCKED_PLAYERS,XVar1,local_18);
-    if (bVar2) {
+    bVar1 = OnlineUserLists::GetUserByXUID(this_00,controllerIndex,BLOCKED_PLAYERS,xuid_00,local_18)
+    ;
+    if (bVar1) {
       return true;
     }
   }
   local_res18[0] = 0;
-  bVar2 = PlatformBlocklist::GetPlayerIndex
-                    (this->m_platformBlocklist + param_1,local_res20,local_res18);
-  if (bVar2) {
+  bVar1 = PlatformBlocklist::GetPlayerIndex
+                    (this->m_platformBlocklist + controllerIndex,local_res20,local_res18);
+  if (bVar1) {
     return true;
   }
   return false;
@@ -374,7 +378,8 @@ bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,X
 
 // 1426576F0  IsBlocked  (online/online_blocklistsystem.cpp:136)
 
-bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,ulong64 param_2)
+bool __thiscall
+Online_BlockList::IsBlocked(Online_BlockList *this,int controllerIndex,ulong64 platformId)
 
 {
   bool bVar1;
@@ -382,7 +387,7 @@ bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,u
   
   XVar2 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-  bVar1 = IsBlocked(this,param_1,(XUID)*XVar2.m_id,param_2);
+  bVar1 = IsBlocked(this,controllerIndex,(XUID)*XVar2.m_id,platformId);
   return bVar1;
 }
 
@@ -394,19 +399,19 @@ bool __thiscall Online_BlockList::IsBlocked(Online_BlockList *this,int param_1,u
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_BlockList::NotifyBlockedPlayer(Online_BlockList *this,int param_1,XUID param_2)
+Online_BlockList::NotifyBlockedPlayer(Online_BlockList *this,int controllerIndex,XUID blockedPlayer)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   DWServicesAccess *pDVar4;
-  XUID XVar5;
-  bdUserAccountID *pbVar6;
+  XUID xuid;
+  bdUserAccountID *other;
   DWMail *this_00;
   XUID local_res18 [2];
   undefined1 auStackY_138 [32];
-  code *pcVar7;
+  code *pcVar5;
   undefined4 in_stack_fffffffffffffefc;
   undefined8 *local_f8;
   ulong64 local_f0 [2];
@@ -419,27 +424,27 @@ Online_BlockList::NotifyBlockedPlayer(Online_BlockList *this,int param_1,XUID pa
   
   local_f0[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_res18[0].m_id = param_2.m_id;
+  local_res18[0].m_id = blockedPlayer.m_id;
   XUID::XUID(local_c8);
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1);
+  bVar3 = DWServicesAccess::isReady(pDVar4,controllerIndex);
   if (bVar3) {
     Core_strcpy(local_d8,9,"BLK:");
-    XVar5 = Live_GetXuid((int)local_e0);
-    XUID::operator=(local_c8,(XUID *)XVar5.m_id);
-    pcVar7 = bdUserAccountID::_vbase_destructor_;
+    xuid = Live_GetXuid((int)local_e0);
+    XUID::operator=(local_c8,(XUID *)xuid.m_id);
+    pcVar5 = bdUserAccountID::_vbase_destructor_;
     _eh_vector_vbase_constructor_iterator_
               (local_80 + 0x18,0x48,1,bdUserAccountID::bdUserAccountID,
                bdUserAccountID::_vbase_destructor_);
     local_f0[0] = XUID::GetUniversalId(local_res18);
-    pbVar6 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_b8,local_f0);
-    bdUserAccountID::operator=((bdUserAccountID *)(local_80 + 0x18),pbVar6);
+    other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_b8,local_f0);
+    bdUserAccountID::operator=((bdUserAccountID *)(local_80 + 0x18),other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_80);
     bdReferencable::~bdReferencable((bdReferencable *)local_80);
     pDVar4 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetMail(pDVar4,param_1);
+    this_00 = DWServicesAccess::GetMail(pDVar4,controllerIndex);
     DWMail::sendMail(this_00,&local_f8,(uint)local_d8,0x18,
-                     (bdUserAccountID *)((ulonglong)pcVar7 & 0xffffffffffff0000),
+                     (bdUserAccountID *)((ulonglong)pcVar5 & 0xffffffffffff0000),
                      (int)local_80 + 0x18,(bdUserAccountID *)CONCAT44(in_stack_fffffffffffffefc,1));
     if (local_f8 != (undefined8 *)0x0) {
       LOCK();
@@ -465,7 +470,7 @@ Online_BlockList::NotifyBlockedPlayer(Online_BlockList *this,int param_1,XUID pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_BlockList::BlockPlayerOnDW(Online_BlockList *this,int param_1,XUID param_2,char *param_3)
+Online_BlockList::BlockPlayerOnDW(Online_BlockList *this,int controllerIndex,XUID xuid,char *name)
 
 {
   bool bVar1;
@@ -478,24 +483,24 @@ Online_BlockList::BlockPlayerOnDW(Online_BlockList *this,int param_1,XUID param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_res18[0].m_id = param_2.m_id;
-  bVar1 = IsBlocked(this,param_1,param_2);
+  local_res18[0].m_id = xuid.m_id;
+  bVar1 = IsBlocked(this,controllerIndex,xuid);
   if (!bVar1) {
     UserList::User::User(&local_c8);
     XUID::operator=(&local_c8.xuid,local_res18);
-    Core_strcpy(local_c8.name,0x40,param_3);
+    Core_strcpy(local_c8.name,0x40,name);
     this_00 = OnlineUserLists::GetInstance();
-    bVar1 = OnlineUserLists::AddUsersToList(this_00,param_1,BLOCKED_PLAYERS,&local_c8,1);
+    bVar1 = OnlineUserLists::AddUsersToList(this_00,controllerIndex,BLOCKED_PLAYERS,&local_c8,1);
     if (bVar1) {
       pOVar3 = Online_Friends::GetInstance();
-      iVar2 = Online_Friends::Crossplay_FindIndex(pOVar3,param_1,local_res18[0]);
+      iVar2 = Online_Friends::Crossplay_FindIndex(pOVar3,controllerIndex,local_res18[0]);
       if (iVar2 != -1) {
         XUID::ToString(local_res18);
         Com_Printf(0xe,
                    "%s: Blocking friend %s so we have to remove the player from our frineds list\n")
         ;
         pOVar3 = Online_Friends::GetInstance();
-        Online_Friends::Crossplay_RemoveFriend(pOVar3,param_1,local_res18[0]);
+        Online_Friends::Crossplay_RemoveFriend(pOVar3,controllerIndex,local_res18[0]);
       }
       bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
       if (bVar1) {
@@ -522,7 +527,8 @@ Online_BlockList::BlockPlayerOnDW(Online_BlockList *this,int param_1,XUID param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_BlockList::UnblockPlayerOnDW(Online_BlockList *this,int param_1,XUID param_2)
+bool __thiscall
+Online_BlockList::UnblockPlayerOnDW(Online_BlockList *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -533,13 +539,14 @@ bool __thiscall Online_BlockList::UnblockPlayerOnDW(Online_BlockList *this,int p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_res18[0].m_id = param_2.m_id;
-  bVar1 = IsBlocked(this,param_1,param_2);
+  local_res18[0].m_id = xuid.m_id;
+  bVar1 = IsBlocked(this,controllerIndex,xuid);
   if (bVar1) {
     UserList::User::User(&local_b8);
     XUID::operator=(&local_b8.xuid,local_res18);
     this_00 = OnlineUserLists::GetInstance();
-    bVar1 = OnlineUserLists::RemoveUsersFromList(this_00,param_1,BLOCKED_PLAYERS,&local_b8,1);
+    bVar1 = OnlineUserLists::RemoveUsersFromList
+                      (this_00,controllerIndex,BLOCKED_PLAYERS,&local_b8,1);
     if (bVar1) {
       bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
       if (bVar1) {
@@ -559,7 +566,8 @@ bool __thiscall Online_BlockList::UnblockPlayerOnDW(Online_BlockList *this,int p
 
 // 142657750  IsBlockedOnDW  (online/online_blocklistsystem.cpp:228)
 
-bool __thiscall Online_BlockList::IsBlockedOnDW(Online_BlockList *this,int param_1,XUID param_2)
+bool __thiscall
+Online_BlockList::IsBlockedOnDW(Online_BlockList *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -568,7 +576,7 @@ bool __thiscall Online_BlockList::IsBlockedOnDW(Online_BlockList *this,int param
   
   local_res20 = (User *)0x0;
   this_00 = OnlineUserLists::GetInstance();
-  bVar1 = OnlineUserLists::GetUserByXUID(this_00,param_1,BLOCKED_PLAYERS,param_2,&local_res20);
+  bVar1 = OnlineUserLists::GetUserByXUID(this_00,controllerIndex,BLOCKED_PLAYERS,xuid,&local_res20);
   return bVar1;
 }
 
@@ -578,20 +586,20 @@ bool __thiscall Online_BlockList::IsBlockedOnDW(Online_BlockList *this,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Online_BlockList::BlockListUpdated(int param_1)
+void __cdecl Online_BlockList::BlockListUpdated(int controllerIndex)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
   Com_Printf(0x19,"Sending player unblocked event to LUI.\n");
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"NotifyBlocklistUpdated",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"NotifyBlocklistUpdated",luaVM);
+  if (bVar1) {
     LUI_SetTableBool("success",true,LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -601,15 +609,15 @@ void __cdecl Online_BlockList::BlockListUpdated(int param_1)
 // 1426577B0  IsBlockedOnPlatform  (online/online_blocklistsystem.cpp:250)
 
 bool __thiscall
-Online_BlockList::IsBlockedOnPlatform(Online_BlockList *this,int param_1,XUID param_2)
+Online_BlockList::IsBlockedOnPlatform(Online_BlockList *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   uint local_res10 [6];
   
   local_res10[0] = 0;
-  bVar1 = PlatformBlocklist::GetPlayerIndex(this->m_platformBlocklist + param_1,param_2,local_res10)
-  ;
+  bVar1 = PlatformBlocklist::GetPlayerIndex
+                    (this->m_platformBlocklist + controllerIndex,xuid,local_res10);
   return bVar1;
 }
 
@@ -617,15 +625,16 @@ Online_BlockList::IsBlockedOnPlatform(Online_BlockList *this,int param_1,XUID pa
 // 142657180  AddPlayerToPlatformList  (online/online_blocklistsystem.cpp:259)
 
 void __thiscall
-Online_BlockList::AddPlayerToPlatformList(Online_BlockList *this,int param_1,ulong64 param_2)
+Online_BlockList::AddPlayerToPlatformList
+          (Online_BlockList *this,int controllerIndex,ulong64 platformId)
 
 {
-  if (param_2 == 0) {
+  if (platformId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem.cpp",
                        0x104,ASSERT_TYPE_ASSERT,"(platformId != 0)","%s");
   }
-  PlatformBlocklist::AddPlayer(this->m_platformBlocklist + param_1,param_2);
+  PlatformBlocklist::AddPlayer(this->m_platformBlocklist + controllerIndex,platformId);
   return;
 }
 
@@ -633,32 +642,34 @@ Online_BlockList::AddPlayerToPlatformList(Online_BlockList *this,int param_1,ulo
 // 142657AA0  RemovePlayerFromPlatformList  (online/online_blocklistsystem.cpp:269)
 
 void __thiscall
-Online_BlockList::RemovePlayerFromPlatformList(Online_BlockList *this,int param_1,ulong64 param_2)
+Online_BlockList::RemovePlayerFromPlatformList
+          (Online_BlockList *this,int controllerIndex,ulong64 platformId)
 
 {
-  if (param_2 == 0) {
+  if (platformId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem.cpp",
                        0x10e,ASSERT_TYPE_ASSERT,"(platformId != 0)","%s");
   }
-  PlatformBlocklist::RemovePlayer(this->m_platformBlocklist + param_1,param_2);
+  PlatformBlocklist::RemovePlayer(this->m_platformBlocklist + controllerIndex,platformId);
   return;
 }
 
 
 // 142657A10  RefetchPlatformBlocklist  (online/online_blocklistsystem.cpp:279)
 
-void __thiscall Online_BlockList::RefetchPlatformBlocklist(Online_BlockList *this,int param_1)
+void __thiscall
+Online_BlockList::RefetchPlatformBlocklist(Online_BlockList *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem.cpp",
                        0x118,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  PlatformBlocklist::Clear(this->m_platformBlocklist + param_1);
-  this->m_processedPlatformBlocklist[param_1] = false;
+  PlatformBlocklist::Clear(this->m_platformBlocklist + controllerIndex);
+  this->m_processedPlatformBlocklist[controllerIndex] = false;
   return;
 }
 

@@ -3,15 +3,16 @@
 // 14376E3D0  bdRelayBasePacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaypackets/bdrelaybasepacket.cpp:22)
 
 bdRelayBasePacket * __thiscall
-bdRelayBasePacket::bdRelayBasePacket(bdRelayBasePacket *this,bdRelayPacketType param_1,uint param_2)
+bdRelayBasePacket::bdRelayBasePacket
+          (bdRelayBasePacket *this,bdRelayPacketType packetType,uint hmacLength)
 
 {
-  this->m_packetType = param_1;
+  this->m_packetType = packetType;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_hmacLength = param_2;
+  this->m_hmacLength = hmacLength;
   this->m_routingID = 0;
   this->m_counter = 0;
-  bdHandleAssert(param_2 < 0x11,"hmacLength <= bdRelayConfig::HMAC_SIZE",
+  bdHandleAssert(hmacLength < 0x11,"hmacLength <= bdRelayConfig::HMAC_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
                  ,"bdRelayBasePacket::bdRelayBasePacket",0x17,
                  "hmacLength cannot be greater than bdRelayConfig::HMAC_SIZE");
@@ -24,15 +25,16 @@ bdRelayBasePacket::bdRelayBasePacket(bdRelayBasePacket *this,bdRelayPacketType p
 
 bdRelayBasePacket * __thiscall
 bdRelayBasePacket::bdRelayBasePacket
-          (bdRelayBasePacket *this,bdRelayPacketType param_1,uint param_2,uint param_3,uint param_4)
+          (bdRelayBasePacket *this,bdRelayPacketType packetType,uint counter,uint routingID,
+          uint hmacLength)
 
 {
-  this->m_packetType = param_1;
+  this->m_packetType = packetType;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_routingID = param_3;
-  this->m_counter = param_2;
-  this->m_hmacLength = param_4;
-  bdHandleAssert(param_4 < 0x11,"hmacLength <= bdRelayConfig::HMAC_SIZE",
+  this->m_routingID = routingID;
+  this->m_counter = counter;
+  this->m_hmacLength = hmacLength;
+  bdHandleAssert(hmacLength < 0x11,"hmacLength <= bdRelayConfig::HMAC_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
                  ,"bdRelayBasePacket::bdRelayBasePacket",0x27,
                  "hmacLength cannot be greater than bdRelayConfig::HMAC_SIZE");
@@ -55,7 +57,7 @@ void __thiscall bdRelayBasePacket::~bdRelayBasePacket(bdRelayBasePacket *this)
 
 bool __thiscall
 bdRelayBasePacket::serializeHeader
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bdRelayPacketType bVar1;
@@ -65,8 +67,8 @@ bdRelayBasePacket::serializeHeader
   ulonglong uVar5;
   
   bVar1 = this->m_packetType;
-  uVar4 = param_3 + 1;
-  if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+  uVar4 = offset + 1;
+  if ((dataSize < uVar4) && (data != (void *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -75,13 +77,13 @@ bdRelayBasePacket::serializeHeader
   bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14376e979:
-    if (param_2 < uVar4) goto LAB_14376e97d;
+    if (dataSize < uVar4) goto LAB_14376e97d;
 LAB_14376e986:
     uVar5 = (ulonglong)uVar4;
-    uVar4 = param_3 + 5;
-    if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+    uVar4 = offset + 5;
+    if ((dataSize < uVar4) && (data != (void *)0x0)) {
       bVar3 = false;
     }
     else {
@@ -90,22 +92,22 @@ LAB_14376e986:
     bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_14376e9e1:
-      if (param_2 < uVar4) goto LAB_14376e9e5;
+      if (dataSize < uVar4) goto LAB_14376e9e5;
     }
     else {
-      if (uVar4 <= param_2) {
-        *(uint *)((longlong)param_1 + uVar5) = this->m_routingID;
+      if (uVar4 <= dataSize) {
+        *(uint *)((longlong)data + uVar5) = this->m_routingID;
         goto LAB_14376e9e1;
       }
 LAB_14376e9e5:
-      if (param_1 != (void *)0x0) goto LAB_14376ea51;
+      if (data != (void *)0x0) goto LAB_14376ea51;
     }
     uVar2 = this->m_counter;
     uVar5 = (ulonglong)uVar4;
-    uVar4 = param_3 + 7;
-    if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+    uVar4 = offset + 7;
+    if ((dataSize < uVar4) && (data != (void *)0x0)) {
       bVar3 = false;
     }
     else {
@@ -114,34 +116,34 @@ LAB_14376e9e5:
     bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_14376ea48:
-      if (param_2 < uVar4) goto LAB_14376ea4c;
+      if (dataSize < uVar4) goto LAB_14376ea4c;
     }
     else {
-      if (uVar4 <= param_2) {
-        *(short *)((longlong)param_1 + uVar5) = (short)uVar2;
+      if (uVar4 <= dataSize) {
+        *(short *)((longlong)data + uVar5) = (short)uVar2;
         goto LAB_14376ea48;
       }
 LAB_14376ea4c:
-      if (param_1 != (void *)0x0) goto LAB_14376ea51;
+      if (data != (void *)0x0) goto LAB_14376ea51;
     }
     bVar3 = true;
   }
   else {
-    if (uVar4 <= param_2) {
-      *(char *)((longlong)param_1 + (ulonglong)param_3) = (char)bVar1;
+    if (uVar4 <= dataSize) {
+      *(char *)((longlong)data + (ulonglong)offset) = (char)bVar1;
       goto LAB_14376e979;
     }
 LAB_14376e97d:
-    if (param_1 == (void *)0x0) goto LAB_14376e986;
+    if (data == (void *)0x0) goto LAB_14376e986;
 LAB_14376ea51:
     bVar3 = false;
   }
   if (bVar3 != false) {
-    param_3 = uVar4;
+    offset = uVar4;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar3;
 }
 
@@ -150,8 +152,8 @@ LAB_14376ea51:
 
 bool __thiscall
 bdRelayBasePacket::serialize
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          uchar *param_5)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint offset,uint *newOffset,
+          uchar *hmacKey)
 
 {
   char cVar1;
@@ -160,12 +162,12 @@ bdRelayBasePacket::serialize
   undefined4 uVar3;
   
   uVar3 = (undefined4)((ulonglong)local_res20 >> 0x20);
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   cVar1 = (**(code **)(this->_padding_ + 0x30))(this);
   if (cVar1 != '\0') {
     cVar1 = (**(code **)(this->_padding_ + 0x38))
-                      (this,param_1,param_2,local_res20[0] - param_3,CONCAT44(uVar3,param_3),
-                       local_res20,param_5);
+                      (this,data,dataSize,local_res20[0] - offset,CONCAT44(uVar3,offset),local_res20
+                       ,hmacKey);
     if (cVar1 != '\0') {
       bVar2 = true;
       goto LAB_14376e898;
@@ -174,9 +176,9 @@ bdRelayBasePacket::serialize
   bVar2 = false;
 LAB_14376e898:
   if (bVar2 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar2;
 }
 
@@ -185,8 +187,8 @@ LAB_14376e898:
 
 bool __thiscall
 bdRelayBasePacket::sign
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uint param_4,
-          uint *param_5,uchar *param_6)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint payloadSize,uint payloadOffset,
+          uint *newPayloadOffset,uchar *hmacKey)
 
 {
   bool bVar1;
@@ -195,12 +197,12 @@ bdRelayBasePacket::sign
   uint local_res18 [4];
   bdHMacSHA256 local_40;
   
-  bdHandleAssert(param_3 < param_2,"dataSize > payloadSize",
+  bdHandleAssert(payloadSize < dataSize,"dataSize > payloadSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
                  ,"bdRelayBasePacket::sign",0x5f,"Payload is bigger than available data size.");
-  uVar3 = param_3 + param_4;
+  uVar3 = payloadSize + payloadOffset;
   uVar2 = uVar3 + 4;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  if ((dataSize < uVar2) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -209,33 +211,33 @@ bdRelayBasePacket::sign
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14376ebba:
-    if (param_2 < uVar2) goto LAB_14376ebbe;
+    if (dataSize < uVar2) goto LAB_14376ebbe;
 LAB_14376ebc8:
     bVar1 = true;
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uint *)((ulonglong)uVar3 + (longlong)param_1) = this->m_counter;
+    if (uVar2 <= dataSize) {
+      *(uint *)((ulonglong)uVar3 + (longlong)data) = this->m_counter;
       goto LAB_14376ebba;
     }
 LAB_14376ebbe:
-    if (param_1 == (void *)0x0) goto LAB_14376ebc8;
+    if (data == (void *)0x0) goto LAB_14376ebc8;
     bVar1 = false;
   }
-  bdHMacSHA256::bdHMacSHA256(&local_40,param_6,0x10);
+  bdHMacSHA256::bdHMacSHA256(&local_40,hmacKey,0x10);
   if ((bVar1) &&
      (bVar1 = bdHMacSHA256::process
-                        (&local_40,(uchar *)((longlong)param_1 + (ulonglong)param_4),param_3 + 4),
-     bVar1)) {
+                        (&local_40,(uchar *)((longlong)data + (ulonglong)payloadOffset),
+                         payloadSize + 4), bVar1)) {
     local_res18[0] = this->m_hmacLength;
-    if ((local_res18[0] <= param_2 - uVar3) &&
+    if ((local_res18[0] <= dataSize - uVar3) &&
        (bVar1 = bdHMacSHA256::getData
-                          (&local_40,(uchar *)((ulonglong)uVar3 + (longlong)param_1),local_res18),
+                          (&local_40,(uchar *)((ulonglong)uVar3 + (longlong)data),local_res18),
        bVar1)) {
       bVar1 = true;
-      param_4 = this->m_hmacLength + uVar3;
+      payloadOffset = this->m_hmacLength + uVar3;
       goto LAB_14376ec44;
     }
   }
@@ -244,7 +246,7 @@ LAB_14376ebbe:
   }
   bVar1 = false;
 LAB_14376ec44:
-  *param_5 = param_4;
+  *newPayloadOffset = payloadOffset;
   bdHMacSHA256::~bdHMacSHA256(&local_40);
   return bVar1;
 }
@@ -254,7 +256,7 @@ LAB_14376ec44:
 
 bool __thiscall
 bdRelayBasePacket::deserialize
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -264,41 +266,41 @@ bdRelayBasePacket::deserialize
   bdRelayPacketType bVar5;
   
   bVar5 = BD_RELAY_PACKET_INIT_BIND;
-  uVar3 = param_3 + 1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar3) {
+  uVar3 = offset + 1;
+  if (data != (void *)0x0) {
+    if (dataSize < uVar3) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      bVar5 = (bdRelayPacketType)*(byte *)((longlong)param_1 + (ulonglong)param_3);
+      bVar5 = (bdRelayPacketType)*(byte *)((longlong)data + (ulonglong)offset);
     }
   }
-  if (((param_2 < uVar3) && (param_1 != (void *)0x0)) || (bVar5 != this->m_packetType)) {
+  if (((dataSize < uVar3) && (data != (void *)0x0)) || (bVar5 != this->m_packetType)) {
 LAB_14376e6a4:
     uVar4 = 0;
   }
   else {
     uVar2 = (ulonglong)uVar3;
-    uVar3 = param_3 + 5;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    uVar3 = offset + 5;
+    if (data != (void *)0x0) {
+      if (dataSize < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_routingID = *(uint *)(uVar2 + (longlong)param_1);
+        this->m_routingID = *(uint *)(uVar2 + (longlong)data);
       }
     }
-    if ((param_2 < uVar3) && (param_1 != (void *)0x0)) goto LAB_14376e6a4;
+    if ((dataSize < uVar3) && (data != (void *)0x0)) goto LAB_14376e6a4;
     uVar2 = (ulonglong)uVar3;
-    uVar3 = param_3 + 7;
+    uVar3 = offset + 7;
     uVar4 = 0;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    if (data != (void *)0x0) {
+      if (dataSize < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
@@ -306,10 +308,10 @@ LAB_14376e6a4:
         uVar4 = 0;
       }
       else {
-        uVar4 = *(ushort *)(uVar2 + (longlong)param_1);
+        uVar4 = *(ushort *)(uVar2 + (longlong)data);
       }
     }
-    if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
+    if ((uVar3 <= dataSize) || (data == (void *)0x0)) {
       bVar1 = true;
       goto LAB_14376e6a8;
     }
@@ -318,9 +320,9 @@ LAB_14376e6a4:
 LAB_14376e6a8:
   this->m_counter = (uint)uVar4;
   if (bVar1 != false) {
-    param_3 = uVar3;
+    offset = uVar3;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -328,22 +330,22 @@ LAB_14376e6a8:
 // 14376EF10  verifySeqNum  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaypackets/bdrelaybasepacket.cpp:142)
 
 bool __thiscall
-bdRelayBasePacket::verifySeqNum(bdRelayBasePacket *this,bdSequenceNumberStore *param_1)
+bdRelayBasePacket::verifySeqNum(bdRelayBasePacket *this,bdSequenceNumberStore *seqNumStore)
 
 {
   bdSequenceStatus bVar1;
-  bdSequenceNumber *this_00;
+  bdSequenceNumber *last;
   bdSequenceNumber local_res8 [2];
   uint uVar2;
-  char *pcVar3;
+  char *format;
   
-  this_00 = bdSequenceNumberStore::getLastSequenceNumber(param_1);
-  bdSequenceNumber::bdSequenceNumber(local_res8,this_00,this->m_counter,0x10);
-  bVar1 = bdSequenceNumberStore::check(param_1,local_res8);
+  last = bdSequenceNumberStore::getLastSequenceNumber(seqNumStore);
+  bdSequenceNumber::bdSequenceNumber(local_res8,last,this->m_counter,0x10);
+  bVar1 = bdSequenceNumberStore::check(seqNumStore,local_res8);
   if (bVar1 == BD_SN_INVALID_SMALLER) {
-    bdSequenceNumber::getValue(this_00);
+    bdSequenceNumber::getValue(last);
     bdSequenceNumber::getValue(local_res8);
-    pcVar3 = "Invalid seq num (%u) is smaller than last (%u).";
+    format = "Invalid seq num (%u) is smaller than last (%u).";
     uVar2 = 0xa1;
   }
   else {
@@ -353,14 +355,14 @@ bdRelayBasePacket::verifySeqNum(bdRelayBasePacket *this,bdSequenceNumberStore *p
       this->m_seqNumVerified = true;
       return true;
     }
-    bdSequenceNumber::getValue(this_00);
+    bdSequenceNumber::getValue(last);
     bdSequenceNumber::getValue(local_res8);
-    pcVar3 = "Invalid seq num (%u) is a duplicate of the last (%u).";
+    format = "Invalid seq num (%u) is a duplicate of the last (%u).";
     uVar2 = 0xa7;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdRelayBasePacket",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
-               ,"bdRelayBasePacket::verifySeqNum",uVar2,pcVar3);
+               ,"bdRelayBasePacket::verifySeqNum",uVar2,format);
   return false;
 }
 
@@ -372,7 +374,7 @@ bdRelayBasePacket::verifySeqNum(bdRelayBasePacket *this,bdSequenceNumberStore *p
 
 bool __thiscall
 bdRelayBasePacket::verifyHmac
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uchar *param_4)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint payloadSize,uchar *hmacKey)
 
 {
   uint uVar1;
@@ -391,18 +393,18 @@ bdRelayBasePacket::verifyHmac
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
                  ,"bdRelayBasePacket::verifyHmac",0xb6,
                  "Missed seqnum verification before verifying hmac.");
-  bdHandleAssert(param_3 < param_2,"dataSize > payloadSize",
+  bdHandleAssert(payloadSize < dataSize,"dataSize > payloadSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaypackets\\bdrelaybasepacket.cpp"
                  ,"bdRelayBasePacket::verifyHmac",0xb8,"Payload is bigger than available data size."
                 );
   uVar1 = this->m_hmacLength;
-  bdHMacSHA256::bdHMacSHA256(&local_70,param_4,0x10);
-  if (param_2 - param_3 < uVar1) {
+  bdHMacSHA256::bdHMacSHA256(&local_70,hmacKey,0x10);
+  if (dataSize - payloadSize < uVar1) {
 LAB_14376edbb:
     bVar2 = false;
   }
   else {
-    bVar2 = bdHMacSHA256::process(&local_70,param_1,param_3);
+    bVar2 = bdHMacSHA256::process(&local_70,data,payloadSize);
     if (!bVar2) goto LAB_14376edbb;
     bVar2 = true;
   }
@@ -424,7 +426,7 @@ LAB_14376ee21:
     bVar2 = bdHMacSHA256::getData(&local_70,local_50,&local_78);
     if ((bVar2) && (local_78 == this->m_hmacLength)) {
       bVar2 = bdCryptoUtils::constTimeCompare
-                        (local_50,(uchar *)((longlong)param_1 + (ulonglong)param_3),
+                        (local_50,(uchar *)((longlong)data + (ulonglong)payloadSize),
                          (ulonglong)this->m_hmacLength);
       if (bVar2) {
         bVar2 = true;
@@ -443,16 +445,16 @@ LAB_14376ee6a:
 
 bool __thiscall
 bdRelayBasePacket::rewrite
-          (bdRelayBasePacket *this,void *param_1,uint param_2,uint param_3,uchar *param_4)
+          (bdRelayBasePacket *this,void *data,uint dataSize,uint counter,uchar *hmacKey)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  this->m_counter = param_3;
-  bVar1 = serializeHeader(this,param_1,param_2,0,local_res18);
+  this->m_counter = counter;
+  bVar1 = serializeHeader(this,data,dataSize,0,local_res18);
   if (bVar1) {
-    bVar1 = sign(this,param_1,param_2,param_2 - this->m_hmacLength,0,local_res18,param_4);
+    bVar1 = sign(this,data,dataSize,dataSize - this->m_hmacLength,0,local_res18,hmacKey);
     if (bVar1) {
       return true;
     }

@@ -163,31 +163,31 @@ bdFastArray<bdPushMessageHandler_*>::~bdFastArray<bdPushMessageHandler_*>
 
 bdLoginConfig * __thiscall
 bdLoginConfig::bdLoginConfig
-          (bdLoginConfig *this,bdPlatformUser *param_1,uint param_2,char *param_3,char *param_4,
-          ushort param_5,ushort param_6)
+          (bdLoginConfig *this,bdPlatformUser *user,uint titleID,char *authAddress,char *lsgAddress,
+          ushort authPort,ushort lsgPort)
 
 {
   char *pcVar1;
   char *pcVar2;
   bdWinRTPtr *pbVar3;
   longlong lVar4;
-  bool bVar5;
-  bdPushMessageHandler **ppbVar6;
+  bool expr;
+  bdPushMessageHandler **ppbVar5;
+  ulonglong uVar6;
+  size_t sVar8;
   ulonglong uVar7;
-  size_t sVar9;
-  ulonglong uVar8;
   
   this->_padding_ = (longlong)&_vftable_;
   *(undefined4 *)&this->m_environment = 3;
-  pbVar3 = (param_1->m_user).m_ptr;
+  pbVar3 = (user->m_user).m_ptr;
   (this->m_user).m_user.m_ptr = pbVar3;
   if (pbVar3 != (bdWinRTPtr *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  this->m_authPort = param_5;
-  this->m_lsgPort = param_6;
+  this->m_authPort = authPort;
+  this->m_lsgPort = lsgPort;
   this->m_titleVersion = 0;
   this->m_loginType = AUTO_DETECT_LOGIN_FLOW;
   bdMACAddr::bdMACAddr(&this->m_macAddr);
@@ -197,23 +197,23 @@ bdLoginConfig::bdLoginConfig
   (this->m_pushHandlers).m_data = (bdPushMessageHandler **)0x0;
   (this->m_pushHandlers).m_capacity = 10;
   (this->m_pushHandlers).m_size = 0;
-  ppbVar6 = bdMemory::allocate(0x50);
-  (this->m_pushHandlers).m_data = ppbVar6;
+  ppbVar5 = bdMemory::allocate(0x50);
+  (this->m_pushHandlers).m_data = ppbVar5;
   this->m_maxInitialLoginDelayMS = 0;
   this->m_clientSetQueueID = false;
   this->m_queueID = '\0';
-  if ((param_3 == (char *)0x0) || (param_4 == (char *)0x0)) {
-    bVar5 = false;
+  if ((authAddress == (char *)0x0) || (lsgAddress == (char *)0x0)) {
+    expr = false;
   }
   else {
-    bVar5 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar5,"(authAddress != BD_NULL) && (lsgAddress != BD_NULL)",
+  bdHandleAssert(expr,"(authAddress != BD_NULL) && (lsgAddress != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::bdLoginConfig",0x49,
                  "Must instantiate bdLoginConfig with a valid Auth and LSG address.");
-  bdStrlcpy(this->m_authAddress,param_3,0x400);
-  bdStrlcpy(this->m_lsgAddress,param_4,0x400);
+  bdStrlcpy(this->m_authAddress,authAddress,0x400);
+  bdStrlcpy(this->m_lsgAddress,lsgAddress,0x400);
   this->m_desiredUserName[0] = '\0';
   this->m_desiredUserName[1] = '\0';
   this->m_desiredUserName[2] = '\0';
@@ -287,41 +287,41 @@ bdLoginConfig::bdLoginConfig
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar8 = 0xffffffffffffffff;
+  uVar7 = 0xffffffffffffffff;
   do {
-    uVar7 = uVar8 + 1;
-    lVar4 = uVar8 + 1;
-    uVar8 = uVar7;
+    uVar6 = uVar7 + 1;
+    lVar4 = uVar7 + 1;
+    uVar7 = uVar6;
   } while ("global"[lVar4] != '\0');
   if (pcVar1 != (char *)0x0) {
-    sVar9 = 6;
-    if (uVar7 < 6) {
-      sVar9 = uVar7;
+    sVar8 = 6;
+    if (uVar6 < 6) {
+      sVar8 = uVar6;
     }
-    memcpy(pcVar1,"global",sVar9);
-    pcVar1[sVar9] = '\0';
+    memcpy(pcVar1,"global",sVar8);
+    pcVar1[sVar8] = '\0';
   }
   pcVar1 = this->m_serviceLevel;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar8 = 0xffffffffffffffff;
+  uVar7 = 0xffffffffffffffff;
   do {
-    uVar7 = uVar8 + 1;
-    pcVar2 = &DAT_143e0b6d9 + uVar8;
-    uVar8 = uVar7;
+    uVar6 = uVar7 + 1;
+    pcVar2 = &DAT_143e0b6d9 + uVar7;
+    uVar7 = uVar6;
   } while (*pcVar2 != '\0');
   if (pcVar1 != (char *)0x0) {
-    sVar9 = 4;
-    if (uVar7 < 4) {
-      sVar9 = uVar7;
+    sVar8 = 4;
+    if (uVar6 < 4) {
+      sVar8 = uVar6;
     }
-    memcpy(pcVar1,&s_paid,sVar9);
-    pcVar1[sVar9] = '\0';
+    memcpy(pcVar1,&s_paid,sVar8);
+    pcVar1[sVar8] = '\0';
   }
-  this->m_titleIDs[0] = param_2;
-  this->m_titleIDs[1] = param_2;
-  this->m_titleIDs[2] = param_2;
+  this->m_titleIDs[0] = titleID;
+  this->m_titleIDs[1] = titleID;
+  this->m_titleIDs[2] = titleID;
   memset(this->m_thunderpantsToken,0,0x800);
   return this;
 }
@@ -366,13 +366,13 @@ void __thiscall bdLoginConfig::~bdLoginConfig(bdLoginConfig *this)
 
 // 14364FC90  getTitleID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:112)
 
-uint __thiscall bdLoginConfig::getTitleID(bdLoginConfig *this,bdEnvironment param_1)
+uint __thiscall bdLoginConfig::getTitleID(bdLoginConfig *this,bdEnvironment environment)
 
 {
   int iVar1;
   undefined7 in_register_00000011;
   
-  iVar1 = (int)CONCAT71(in_register_00000011,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000011,environment);
   bdHandleAssert(iVar1 < 3,"environment < BD_ENVIRONMENT_MAX",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::getTitleID",0x71,"getTitleID called with invalid environment.");
@@ -637,10 +637,10 @@ bdLoginConfig::getLobbyPushMessageHandlers(bdLoginConfig *this)
 
 // 1436501E0  setTitleVersion  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:343)
 
-void __thiscall bdLoginConfig::setTitleVersion(bdLoginConfig *this,uint param_1)
+void __thiscall bdLoginConfig::setTitleVersion(bdLoginConfig *this,uint version)
 
 {
-  this->m_titleVersion = param_1;
+  this->m_titleVersion = version;
   return;
 }
 
@@ -648,14 +648,14 @@ void __thiscall bdLoginConfig::setTitleVersion(bdLoginConfig *this,uint param_1)
 // 14364FD50  setAuthAddressAndPort  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:349)
 
 void __thiscall
-bdLoginConfig::setAuthAddressAndPort(bdLoginConfig *this,char *param_1,ushort param_2)
+bdLoginConfig::setAuthAddressAndPort(bdLoginConfig *this,char *authAddress,ushort authPort)
 
 {
   bdHandleAssert(this->m_authAddress != (char *)0x0,"(m_authAddress != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::setAuthAddressAndPort",0x15e,"Must provide valid auth address");
-  bdStrlcpy(this->m_authAddress,param_1,0x400);
-  this->m_authPort = param_2;
+  bdStrlcpy(this->m_authAddress,authAddress,0x400);
+  this->m_authPort = authPort;
   return;
 }
 
@@ -663,14 +663,14 @@ bdLoginConfig::setAuthAddressAndPort(bdLoginConfig *this,char *param_1,ushort pa
 // 14364FE00  setLSGAddressAndPort  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:357)
 
 void __thiscall
-bdLoginConfig::setLSGAddressAndPort(bdLoginConfig *this,char *param_1,ushort param_2)
+bdLoginConfig::setLSGAddressAndPort(bdLoginConfig *this,char *lsgAddress,ushort lsgPort)
 
 {
   bdHandleAssert(this->m_lsgAddress != (char *)0x0,"(m_lsgAddress != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::setLSGAddressAndPort",0x166,"Must provide valid lsg address");
-  bdStrlcpy(this->m_lsgAddress,param_1,0x400);
-  this->m_lsgPort = param_2;
+  bdStrlcpy(this->m_lsgAddress,lsgAddress,0x400);
+  this->m_lsgPort = lsgPort;
   return;
 }
 
@@ -678,39 +678,40 @@ bdLoginConfig::setLSGAddressAndPort(bdLoginConfig *this,char *param_1,ushort par
 // 14364FEB0  setLoginQueueAddressAndPort  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:365)
 
 void __thiscall
-bdLoginConfig::setLoginQueueAddressAndPort(bdLoginConfig *this,char *param_1,ushort param_2)
+bdLoginConfig::setLoginQueueAddressAndPort
+          (bdLoginConfig *this,char *loginQueueAddress,ushort loginQueuePort)
 
 {
   bdHandleAssert(this->m_loginQueueAddress != (char *)0x0,"(m_loginQueueAddress != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::setLoginQueueAddressAndPort",0x16e,
                  "Must provide valid login queue address");
-  bdStrlcpy(this->m_loginQueueAddress,param_1,0x400);
-  this->m_loginQueuePort = param_2;
+  bdStrlcpy(this->m_loginQueueAddress,loginQueueAddress,0x400);
+  this->m_loginQueuePort = loginQueuePort;
   return;
 }
 
 
 // 1436501C0  setTitleIDs  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:372)
 
-void __thiscall bdLoginConfig::setTitleIDs(bdLoginConfig *this,uint *param_1)
+void __thiscall bdLoginConfig::setTitleIDs(bdLoginConfig *this,uint *titleIDs)
 
 {
-  this->m_titleIDs[0] = *param_1;
-  this->m_titleIDs[1] = param_1[1];
-  this->m_titleIDs[2] = param_1[2];
+  this->m_titleIDs[0] = *titleIDs;
+  this->m_titleIDs[1] = titleIDs[1];
+  this->m_titleIDs[2] = titleIDs[2];
   return;
 }
 
 
 // 1436501B0  setTitleID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:380)
 
-void __thiscall bdLoginConfig::setTitleID(bdLoginConfig *this,uint param_1)
+void __thiscall bdLoginConfig::setTitleID(bdLoginConfig *this,uint titleID)
 
 {
-  this->m_titleIDs[0] = param_1;
-  this->m_titleIDs[1] = param_1;
-  this->m_titleIDs[2] = param_1;
+  this->m_titleIDs[0] = titleID;
+  this->m_titleIDs[1] = titleID;
+  this->m_titleIDs[2] = titleID;
   return;
 }
 
@@ -718,7 +719,7 @@ void __thiscall bdLoginConfig::setTitleID(bdLoginConfig *this,uint param_1)
 // 14364FF60  setPushMessageHandler  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:388)
 
 void __thiscall
-bdLoginConfig::setPushMessageHandler(bdLoginConfig *this,bdPushMessageHandler *param_1)
+bdLoginConfig::setPushMessageHandler(bdLoginConfig *this,bdPushMessageHandler *handler)
 
 {
   uint *puVar1;
@@ -726,7 +727,7 @@ bdLoginConfig::setPushMessageHandler(bdLoginConfig *this,bdPushMessageHandler *p
   bdPushMessageHandler **_Dst;
   uint uVar3;
   
-  if (param_1 != (bdPushMessageHandler *)0x0) {
+  if (handler != (bdPushMessageHandler *)0x0) {
     uVar2 = (this->m_pushHandlers).m_capacity;
     if ((this->m_pushHandlers).m_size == uVar2) {
       uVar3 = uVar2;
@@ -749,7 +750,7 @@ bdLoginConfig::setPushMessageHandler(bdLoginConfig *this,bdPushMessageHandler *p
     else {
       _Dst = (this->m_pushHandlers).m_data;
     }
-    _Dst[(this->m_pushHandlers).m_size] = param_1;
+    _Dst[(this->m_pushHandlers).m_size] = handler;
     puVar1 = &(this->m_pushHandlers).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -759,41 +760,41 @@ bdLoginConfig::setPushMessageHandler(bdLoginConfig *this,bdPushMessageHandler *p
 
 // 143650080  setServiceLevel  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:396)
 
-void __thiscall bdLoginConfig::setServiceLevel(bdLoginConfig *this,char *param_1)
+void __thiscall bdLoginConfig::setServiceLevel(bdLoginConfig *this,char *sl)
 
 {
-  bool bVar1;
+  bool expr;
+  longlong lVar1;
   longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   
-  bdHandleAssert(param_1 != (char *)0x0,"(sl != BD_NULL)",
+  bdHandleAssert(sl != (char *)0x0,"(sl != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::setServiceLevel",0x18d,"Must provide valid service level value");
-  lVar2 = 0;
-  lVar3 = lVar2;
-  do {
-    lVar4 = lVar3 + 1;
-    if (param_1[lVar3] != (&s_paid)[lVar3]) goto LAB_143650117;
-    lVar3 = lVar4;
-  } while (lVar4 != 5);
+  lVar1 = 0;
+  lVar2 = lVar1;
   do {
     lVar3 = lVar2 + 1;
-    if (param_1[lVar2] != (&s_free)[lVar2]) goto LAB_143650117;
+    if (sl[lVar2] != (&s_paid)[lVar2]) goto LAB_143650117;
     lVar2 = lVar3;
   } while (lVar3 != 5);
-  bVar1 = false;
+  do {
+    lVar2 = lVar1 + 1;
+    if (sl[lVar1] != (&s_free)[lVar1]) goto LAB_143650117;
+    lVar1 = lVar2;
+  } while (lVar2 != 5);
+  expr = false;
 LAB_143650119:
-  bdHandleAssert(bVar1,
+  bdHandleAssert(expr,
                  "(bdStrcmp(sl, BD_LOGIN_SERVICE_LEVEL_PAID) != 0 || bdStrcmp(sl, BD_LOGIN_SERVICE_LEVEL_FREE) != 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginconfig.cpp"
                  ,"bdLoginConfig::setServiceLevel",0x192,
                  "Service level must be \'paid\' or \'free\'");
-  bdStrlcpy(this->m_serviceLevel,param_1,5);
+  bdStrlcpy(this->m_serviceLevel,sl,5);
   return;
 LAB_143650117:
-  bVar1 = true;
+  expr = true;
   goto LAB_143650119;
 }
 
@@ -833,10 +834,10 @@ uchar __thiscall bdLoginConfig::getEffectiveQueueID(bdLoginConfig *this)
 
 // 143650050  setQueueID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginconfig.cpp:430)
 
-void __thiscall bdLoginConfig::setQueueID(bdLoginConfig *this,uchar param_1)
+void __thiscall bdLoginConfig::setQueueID(bdLoginConfig *this,uchar queueID)
 
 {
-  this->m_queueID = param_1;
+  this->m_queueID = queueID;
   this->m_clientSetQueueID = true;
   return;
 }

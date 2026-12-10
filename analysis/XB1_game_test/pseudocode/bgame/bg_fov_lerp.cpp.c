@@ -17,13 +17,13 @@
 // global DCONST_DVARSTR_fovLerpPreset14_name 14bb2f818 HighGlobal dvar_t * (8)
 // global DCONST_DVARSTR_fovLerpPreset15_name 14bb2f838 HighGlobal dvar_t * (8)
 
-char * __cdecl BG_FovLerp_GetPresetName(int param_1)
+char * __cdecl BG_FovLerp_GetPresetName(int presetIndex)
 
 {
   char *pcVar1;
   
-  if (param_1 - 1U < 0xf) {
-    switch(param_1) {
+  if (presetIndex - 1U < 0xf) {
+    switch(presetIndex) {
     case 1:
       pcVar1 = Dvar_GetString_Internal_DebugName
                          (DCONST_DVARSTR_fovLerpPreset1_name,"fovLerpPreset1_name");
@@ -128,13 +128,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global DCONST_DVARFLT_fovLerpPreset14_targetFov 14bb2f820 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_fovLerpPreset15_targetFov 14bb2f840 HighGlobal dvar_t * (8)
 
-float __cdecl BG_FovLerp_GetTargetFov(int param_1)
+float __cdecl BG_FovLerp_GetTargetFov(int presetIndex)
 
 {
   float fVar1;
   
-  if (param_1 - 1U < 0xf) {
-    switch(param_1) {
+  if (presetIndex - 1U < 0xf) {
+    switch(presetIndex) {
     case 1:
       fVar1 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_fovLerpPreset1_targetFov,"fovLerpPreset1_targetFov");
@@ -225,13 +225,13 @@ float __cdecl BG_FovLerp_GetTargetFov(int param_1)
 // global DCONST_DVARINT_fovLerpPreset14_durationMs 14bb2f828 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_fovLerpPreset15_durationMs 14bb2f848 HighGlobal dvar_t * (8)
 
-int __cdecl BG_FovLerp_GetDuration(int param_1)
+int __cdecl BG_FovLerp_GetDuration(int presetIndex)
 
 {
   int iVar1;
   
-  if (param_1 - 1U < 0xf) {
-    switch(param_1) {
+  if (presetIndex - 1U < 0xf) {
+    switch(presetIndex) {
     case 1:
       iVar1 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_fovLerpPreset1_durationMs,"fovLerpPreset1_durationMs");
@@ -322,13 +322,13 @@ int __cdecl BG_FovLerp_GetDuration(int param_1)
 // global DCONST_DVARBOOL_fovLerpPreset14_scalesWithUserFov 14bb2f830 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_fovLerpPreset15_scalesWithUserFov 14bb2f850 HighGlobal dvar_t * (8)
 
-bool __cdecl BG_FovLerp_IsAbsoluteValue(int param_1)
+bool __cdecl BG_FovLerp_IsAbsoluteValue(int presetIndex)
 
 {
   bool bVar1;
   
-  if (param_1 - 1U < 0xf) {
-    switch(param_1) {
+  if (presetIndex - 1U < 0xf) {
+    switch(presetIndex) {
     case 1:
       bVar1 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_fovLerpPreset1_scalesWithUserFov,
@@ -419,7 +419,7 @@ bool __cdecl BG_FovLerp_IsAbsoluteValue(int param_1)
 
 // 1402B1D60  BG_FovLerp_GetPresetIndex  (bgame/bg_fov_lerp.cpp:186)
 
-int __cdecl BG_FovLerp_GetPresetIndex(char *param_1)
+int __cdecl BG_FovLerp_GetPresetIndex(char *presetName)
 
 {
   char *pcVar1;
@@ -427,8 +427,8 @@ int __cdecl BG_FovLerp_GetPresetIndex(char *param_1)
   bool bVar3;
   char *pcVar4;
   char *pcVar5;
-  int iVar6;
-  longlong lVar7;
+  int presetIndex;
+  longlong lVar6;
   
   bVar3 = Com_GameMode_SupportsFeature(VIEW_FOV_LERP_BY_PRESET);
   if (!bVar3) {
@@ -438,37 +438,37 @@ int __cdecl BG_FovLerp_GetPresetIndex(char *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_FOV_LERP_BY_PRESET ))"
                        ,"%s");
   }
-  iVar6 = 1;
+  presetIndex = 1;
   while( true ) {
-    pcVar4 = BG_FovLerp_GetPresetName(iVar6);
-    if (param_1 == (char *)0x0) {
+    pcVar4 = BG_FovLerp_GetPresetName(presetIndex);
+    if (presetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xc1,
                          ASSERT_TYPE_ASSERT,"(presetName)","%s");
     }
     if (pcVar4 == (char *)0x0) break;
-    if (param_1 == (char *)0x0) {
+    if (presetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar5 = param_1;
-    lVar7 = 0x7fffffff;
+    pcVar5 = presetName;
+    lVar6 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)param_1);
+      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)presetName);
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
-      if (lVar7 == 0) {
-        return iVar6;
+      if (lVar6 == 0) {
+        return presetIndex;
       }
       if (*pcVar1 != cVar2) break;
-      lVar7 = lVar7 + -1;
+      lVar6 = lVar6 + -1;
       if (*pcVar1 == '\0') {
-        return iVar6;
+        return presetIndex;
       }
     }
-    bVar3 = 0xe < iVar6;
-    iVar6 = iVar6 + 1;
+    bVar3 = 0xe < presetIndex;
+    presetIndex = presetIndex + 1;
     if (bVar3) {
       return 0;
     }
@@ -486,15 +486,15 @@ int __cdecl BG_FovLerp_GetPresetIndex(char *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_FovLerp_GetCurrentPresetIndex(playerState_s *param_1)
+int __cdecl BG_FovLerp_GetCurrentPresetIndex(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->fovLerpState).presetIndex;
+  return (ps->fovLerpState).presetIndex;
 }
 
 
@@ -505,7 +505,7 @@ int __cdecl BG_FovLerp_GetCurrentPresetIndex(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_FovLerp_SetPreset(playerState_s *param_1,char *param_2,int param_3)
+bool __cdecl BG_FovLerp_SetPreset(playerState_s *ps,char *presetName,int gameTime)
 
 {
   char *pcVar1;
@@ -513,10 +513,10 @@ bool __cdecl BG_FovLerp_SetPreset(playerState_s *param_1,char *param_2,int param
   bool bVar3;
   char *pcVar4;
   char *pcVar5;
-  int iVar6;
-  longlong lVar7;
+  int presetIndex;
+  longlong lVar6;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -529,10 +529,10 @@ bool __cdecl BG_FovLerp_SetPreset(playerState_s *param_1,char *param_2,int param
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_FOV_LERP_BY_PRESET ))"
                        ,"%s");
   }
-  iVar6 = 1;
+  presetIndex = 1;
   do {
-    pcVar4 = BG_FovLerp_GetPresetName(iVar6);
-    if (param_2 == (char *)0x0) {
+    pcVar4 = BG_FovLerp_GetPresetName(presetIndex);
+    if (presetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xc1,
                          ASSERT_TYPE_ASSERT,"(presetName)","%s");
@@ -542,31 +542,31 @@ bool __cdecl BG_FovLerp_SetPreset(playerState_s *param_1,char *param_2,int param
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_2 == (char *)0x0) {
+    if (presetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar5 = param_2;
-    lVar7 = 0x7fffffff;
+    pcVar5 = presetName;
+    lVar6 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)param_2);
+      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)presetName);
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
-      if (lVar7 == 0) goto LAB_1402b2a1e;
+      if (lVar6 == 0) goto LAB_1402b2a1e;
       if (*pcVar1 != cVar2) break;
-      lVar7 = lVar7 + -1;
+      lVar6 = lVar6 + -1;
       if (*pcVar1 == '\0') {
 LAB_1402b2a1e:
-        if (iVar6 == 0) {
+        if (presetIndex == 0) {
           return false;
         }
-        (param_1->fovLerpState).presetIndex = iVar6;
+        (ps->fovLerpState).presetIndex = presetIndex;
         return true;
       }
     }
-    bVar3 = 0xe < iVar6;
-    iVar6 = iVar6 + 1;
+    bVar3 = 0xe < presetIndex;
+    presetIndex = presetIndex + 1;
     if (bVar3) {
       return false;
     }
@@ -587,7 +587,7 @@ LAB_1402b2a1e:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl BG_FovLerp_Update(pmove_t *param_1)
+void __cdecl BG_FovLerp_Update(pmove_t *pm)
 
 {
   char *pcVar1;
@@ -602,12 +602,12 @@ void __cdecl BG_FovLerp_Update(pmove_t *param_1)
   int iVar10;
   longlong lVar11;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
+  ppVar4 = pm->ps;
   if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_fov_lerp.cpp",0xe8,
@@ -680,15 +680,15 @@ LAB_1402b2d3e:
 
 // 1402B2E20  Dvar_GetString_Internal_DebugName  (universal/dvar.h:747)
 
-char * __cdecl Dvar_GetString_Internal_DebugName(dvar_t *param_1,char *param_2)
+char * __cdecl Dvar_GetString_Internal_DebugName(dvar_t *dvar,char *dvarName)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (char *)(param_1->current).integer64;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (char *)(dvar->current).integer64;
 }
 

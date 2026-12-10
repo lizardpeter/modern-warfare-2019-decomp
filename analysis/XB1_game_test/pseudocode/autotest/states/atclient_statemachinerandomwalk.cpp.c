@@ -8,7 +8,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineRandomWalkEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineRandomWalkEnter(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -22,7 +22,7 @@ void __cdecl ATClient_StateMachineRandomWalkEnter(LocalClientNum_t param_1)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinerandomwalk.cpp"
                        ,0xf,ASSERT_TYPE_ASSERT,
@@ -41,7 +41,7 @@ void __cdecl ATClient_StateMachineRandomWalkEnter(LocalClientNum_t param_1)
   iVar2 = rand();
   local_78.holdTimeSeconds = (float)iVar2 * 3.051851e-05 * auVar4._0_4_ + fVar3;
   fVar5 = 0.0;
-  s_durationSeconds[(int)param_1] = local_78.holdTimeSeconds;
+  s_durationSeconds[(int)localClientNum] = local_78.holdTimeSeconds;
   local_78.deferTimeSeconds = 0.0;
   local_78.keys.keyBits.array[0] = 0;
   local_78.keys.keyBits.array[1] = 0;
@@ -68,7 +68,7 @@ void __cdecl ATClient_StateMachineRandomWalkEnter(LocalClientNum_t param_1)
   local_78.moveStick.v[1] = I_fclamp(local_78.moveStick.v[1],-0.9,0.9);
   local_78.lookStick.v[0] = fVar5;
   local_78.lookStick.v[1] = fVar5;
-  CL_Input_AddAutomatedSequence(param_1,&local_78,1);
+  CL_Input_AddAutomatedSequence(localClientNum,&local_78,1);
   return;
 }
 
@@ -91,10 +91,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineRandomWalkUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineRandomWalkUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinerandomwalk.cpp"
                        ,0x27,ASSERT_TYPE_ASSERT,
@@ -103,7 +103,8 @@ void __cdecl ATClient_StateMachineRandomWalkUpdate(LocalClientNum_t param_1,int 
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationSeconds )\n\t%i not in [0, %i)"
                       );
   }
-  s_durationSeconds[(int)param_1] = s_durationSeconds[(int)param_1] - (float)param_2 * 0.001;
+  s_durationSeconds[(int)localClientNum] =
+       s_durationSeconds[(int)localClientNum] - (float)msec * 0.001;
   return;
 }
 
@@ -112,10 +113,11 @@ void __cdecl ATClient_StateMachineRandomWalkUpdate(LocalClientNum_t param_1,int 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineRandomWalkTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineRandomWalkTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinerandomwalk.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,
@@ -124,8 +126,8 @@ bool __cdecl ATClient_StateMachineRandomWalkTransition(LocalClientNum_t param_1,
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationSeconds )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_durationSeconds[(int)param_1] < 0.0) {
-    *param_2 = 0;
+  if (s_durationSeconds[(int)localClientNum] < 0.0) {
+    *outNewState = 0;
     return true;
   }
   return false;

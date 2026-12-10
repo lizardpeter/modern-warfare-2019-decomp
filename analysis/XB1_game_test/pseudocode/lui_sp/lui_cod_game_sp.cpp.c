@@ -2,7 +2,7 @@
 
 // 14264F750  LUI_CoD_GameSP_RegisterFunctions  (lui_sp/lui_cod_game_sp.cpp:15)
 
-void __cdecl LUI_CoD_GameSP_RegisterFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_GameSP_RegisterFunctions(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -13,8 +13,8 @@ void __cdecl LUI_CoD_GameSP_RegisterFunctions(lua_State *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_sp\\lui_cod_game_sp.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(!LUI_CoD_InFrontend())","%s");
   }
-  luaL_register(param_1,"Game",SP_Game_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Game",SP_Game_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

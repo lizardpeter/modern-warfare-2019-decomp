@@ -2,7 +2,7 @@
 
 // 1437C2680  block_remove  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:629)
 
-void __cdecl block_remove(control_t *param_1,block_header_t *param_2)
+void __cdecl block_remove(control_t *control,block_header_t *block)
 
 {
   uint *puVar1;
@@ -14,7 +14,7 @@ void __cdecl block_remove(control_t *param_1,block_header_t *param_2)
   ulonglong uVar7;
   int iVar8;
   
-  uVar2 = param_2->size;
+  uVar2 = block->size;
   uVar7 = uVar2 & 0xfffffffffffffffc;
   uVar6 = (uint)uVar7;
   if (uVar7 < 0x100) {
@@ -49,16 +49,16 @@ void __cdecl block_remove(control_t *param_1,block_header_t *param_2)
     iVar8 = iVar5 + -7;
     uVar6 = (uint)(uVar7 >> ((char)iVar5 - 5U & 0x3f)) ^ 0x20;
   }
-  pbVar3 = param_2->prev_free;
-  pcVar4 = (control_t *)param_2->next_free;
+  pbVar3 = block->prev_free;
+  pcVar4 = (control_t *)block->next_free;
   (pcVar4->block_null).prev_free = pbVar3;
   pbVar3->next_free = (block_header_t *)pcVar4;
-  if ((param_1->blocks[iVar8][(int)uVar6] == param_2) &&
-     (param_1->blocks[iVar8][(int)uVar6] = (block_header_t *)pcVar4, pcVar4 == param_1)) {
-    puVar1 = param_1->sl_bitmap + iVar8;
+  if ((control->blocks[iVar8][(int)uVar6] == block) &&
+     (control->blocks[iVar8][(int)uVar6] = (block_header_t *)pcVar4, pcVar4 == control)) {
+    puVar1 = control->sl_bitmap + iVar8;
     *puVar1 = *puVar1 & ~(1 << ((byte)uVar6 & 0x1f));
     if (*puVar1 == 0) {
-      param_1->fl_bitmap = param_1->fl_bitmap & ~(1 << ((byte)iVar8 & 0x1f));
+      control->fl_bitmap = control->fl_bitmap & ~(1 << ((byte)iVar8 & 0x1f));
     }
   }
   return;
@@ -67,7 +67,7 @@ void __cdecl block_remove(control_t *param_1,block_header_t *param_2)
 
 // 1437C2310  block_insert  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:637)
 
-void __cdecl block_insert(control_t *param_1,block_header_t *param_2)
+void __cdecl block_insert(control_t *control,block_header_t *block)
 
 {
   ulonglong uVar1;
@@ -77,7 +77,7 @@ void __cdecl block_insert(control_t *param_1,block_header_t *param_2)
   uint uVar5;
   ulonglong uVar6;
   
-  uVar1 = param_2->size;
+  uVar1 = block->size;
   uVar6 = uVar1 & 0xfffffffffffffffc;
   uVar5 = (uint)uVar6;
   if (uVar6 < 0x100) {
@@ -112,20 +112,20 @@ void __cdecl block_insert(control_t *param_1,block_header_t *param_2)
     iVar3 = iVar4 + -7;
     uVar5 = (uint)(uVar6 >> ((char)iVar4 - 5U & 0x3f)) ^ 0x20;
   }
-  pbVar2 = param_1->blocks[iVar3][(int)uVar5];
-  param_2->next_free = pbVar2;
-  param_2->prev_free = &param_1->block_null;
-  pbVar2->prev_free = param_2;
-  param_1->blocks[iVar3][(int)uVar5] = param_2;
-  param_1->fl_bitmap = param_1->fl_bitmap | 1 << ((byte)iVar3 & 0x1f);
-  param_1->sl_bitmap[iVar3] = param_1->sl_bitmap[iVar3] | 1 << ((byte)uVar5 & 0x1f);
+  pbVar2 = control->blocks[iVar3][(int)uVar5];
+  block->next_free = pbVar2;
+  block->prev_free = &control->block_null;
+  pbVar2->prev_free = block;
+  control->blocks[iVar3][(int)uVar5] = block;
+  control->fl_bitmap = control->fl_bitmap | 1 << ((byte)iVar3 & 0x1f);
+  control->sl_bitmap[iVar3] = control->sl_bitmap[iVar3] | 1 << ((byte)uVar5 & 0x1f);
   return;
 }
 
 
 // 1437C23E0  block_locate_free  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:756)
 
-block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
+block_header_t * __cdecl block_locate_free(control_t *control,ulong64 size)
 
 {
   uint *puVar1;
@@ -141,13 +141,13 @@ block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
   int iVar11;
   int iVar12;
   
-  if (param_2 == 0) {
+  if (size == 0) {
     return (block_header_t *)0x0;
   }
-  if (0xff < param_2) {
-    if (param_2 >> 0x20 == 0) {
+  if (0xff < size) {
+    if (size >> 0x20 == 0) {
       iVar12 = 0x1f;
-      uVar8 = (uint)param_2;
+      uVar8 = (uint)size;
       if (uVar8 != 0) {
         for (; uVar8 >> iVar12 == 0; iVar12 = iVar12 + -1) {
         }
@@ -159,7 +159,7 @@ block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
     }
     else {
       iVar12 = 0x1f;
-      uVar8 = (uint)(param_2 >> 0x20);
+      uVar8 = (uint)(size >> 0x20);
       if (uVar8 != 0) {
         for (; uVar8 >> iVar12 == 0; iVar12 = iVar12 + -1) {
         }
@@ -170,11 +170,11 @@ block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
       }
       cVar7 = cVar7 + ' ';
     }
-    param_2 = (longlong)((1 << (cVar7 - 5U & 0x1f)) + -1) + param_2;
-    if (0xff < param_2) {
-      if (param_2 >> 0x20 == 0) {
+    size = (longlong)((1 << (cVar7 - 5U & 0x1f)) + -1) + size;
+    if (0xff < size) {
+      if (size >> 0x20 == 0) {
         iVar12 = 0x1f;
-        uVar8 = (uint)param_2;
+        uVar8 = (uint)size;
         if (uVar8 != 0) {
           for (; uVar8 >> iVar12 == 0; iVar12 = iVar12 + -1) {
           }
@@ -184,11 +184,11 @@ block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
           iVar11 = iVar12;
         }
         iVar12 = iVar11 + -7;
-        bVar9 = (byte)(param_2 >> ((char)iVar11 - 5U & 0x3f));
+        bVar9 = (byte)(size >> ((char)iVar11 - 5U & 0x3f));
       }
       else {
         iVar12 = 0x1f;
-        uVar8 = (uint)(param_2 >> 0x20);
+        uVar8 = (uint)(size >> 0x20);
         if (uVar8 != 0) {
           for (; uVar8 >> iVar12 == 0; iVar12 = iVar12 + -1) {
           }
@@ -198,18 +198,18 @@ block_header_t * __cdecl block_locate_free(control_t *param_1,ulong64 param_2)
           iVar11 = iVar12;
         }
         iVar12 = iVar11 + 0x19;
-        bVar9 = (byte)(param_2 >> ((char)iVar11 + 0x1bU & 0x3f));
+        bVar9 = (byte)(size >> ((char)iVar11 + 0x1bU & 0x3f));
       }
       goto LAB_1437c248a;
     }
   }
   iVar12 = 0;
-  bVar9 = (byte)((int)(((int)param_2 >> 0x1f & 7U) + (int)param_2) >> 3);
+  bVar9 = (byte)((int)(((int)size >> 0x1f & 7U) + (int)size) >> 3);
 LAB_1437c248a:
   lVar10 = (longlong)iVar12;
-  uVar8 = param_1->sl_bitmap[lVar10] & -1 << (bVar9 & 0x1f);
+  uVar8 = control->sl_bitmap[lVar10] & -1 << (bVar9 & 0x1f);
   if (uVar8 == 0) {
-    uVar8 = -1 << ((char)iVar12 + 1U & 0x1f) & param_1->fl_bitmap;
+    uVar8 = -1 << ((char)iVar12 + 1U & 0x1f) & control->fl_bitmap;
     if (uVar8 == 0) {
       return (block_header_t *)0x0;
     }
@@ -223,7 +223,7 @@ LAB_1437c248a:
       iVar12 = iVar11;
     }
     lVar10 = (longlong)iVar12;
-    uVar8 = param_1->sl_bitmap[lVar10];
+    uVar8 = control->sl_bitmap[lVar10];
   }
   iVar11 = 0;
   if (uVar8 != 0) {
@@ -234,20 +234,20 @@ LAB_1437c248a:
   if (uVar8 != 0) {
     iVar6 = iVar11;
   }
-  ppbVar2 = param_1->blocks[lVar10] + iVar6;
+  ppbVar2 = control->blocks[lVar10] + iVar6;
   pbVar3 = *ppbVar2;
   if (pbVar3 != (block_header_t *)0x0) {
     pcVar4 = (control_t *)pbVar3->next_free;
     pbVar5 = pbVar3->prev_free;
     (pcVar4->block_null).prev_free = pbVar5;
     pbVar5->next_free = (block_header_t *)pcVar4;
-    if ((*ppbVar2 == pbVar3) && (*ppbVar2 = (block_header_t *)pcVar4, pcVar4 == param_1)) {
-      puVar1 = param_1->sl_bitmap + lVar10;
+    if ((*ppbVar2 == pbVar3) && (*ppbVar2 = (block_header_t *)pcVar4, pcVar4 == control)) {
+      puVar1 = control->sl_bitmap + lVar10;
       *puVar1 = *puVar1 & ~(1 << ((byte)iVar6 & 0x1f));
       if (*puVar1 != 0) {
         return pbVar3;
       }
-      param_1->fl_bitmap = param_1->fl_bitmap & ~(1 << ((byte)iVar12 & 0x1f));
+      control->fl_bitmap = control->fl_bitmap & ~(1 << ((byte)iVar12 & 0x1f));
       return pbVar3;
     }
   }
@@ -257,37 +257,36 @@ LAB_1437c248a:
 
 // 1437C25C0  block_prepare_used  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:776)
 
-void * __cdecl block_prepare_used(control_t *param_1,block_header_t *param_2,ulong64 param_3)
+void * __cdecl block_prepare_used(control_t *control,block_header_t *block,ulong64 size)
 
 {
   ulonglong *puVar1;
-  block_header_t *pbVar2;
-  ulonglong uVar3;
+  block_header_t *block_00;
+  ulonglong uVar2;
   
-  if (param_2 != (block_header_t *)0x0) {
-    uVar3 = param_2->size;
-    if (param_3 + 0x20 <= (uVar3 & 0xfffffffffffffffc)) {
-      puVar1 = (ulonglong *)((longlong)&param_2->next_free + param_3);
+  if (block != (block_header_t *)0x0) {
+    uVar2 = block->size;
+    if (size + 0x20 <= (uVar2 & 0xfffffffffffffffc)) {
+      puVar1 = (ulonglong *)((longlong)&block->next_free + size);
       *puVar1 = *puVar1 & 3;
-      pbVar2 = (block_header_t *)((longlong)&param_2->size + param_3);
-      pbVar2->size = pbVar2->size | ((uVar3 & 0xfffffffffffffffc) - param_3) - 8;
-      param_2->size = param_2->size & 3;
-      param_2->size = param_2->size | param_3;
-      uVar3 = pbVar2->size & 0xfffffffffffffffc;
-      puVar1 = (ulonglong *)((longlong)&pbVar2->next_free + uVar3);
+      block_00 = (block_header_t *)((longlong)&block->size + size);
+      block_00->size = block_00->size | ((uVar2 & 0xfffffffffffffffc) - size) - 8;
+      block->size = block->size & 3;
+      block->size = block->size | size;
+      uVar2 = block_00->size & 0xfffffffffffffffc;
+      puVar1 = (ulonglong *)((longlong)&block_00->next_free + uVar2);
       *puVar1 = *puVar1 | 2;
-      *(block_header_t **)((longlong)&pbVar2->size + uVar3) = pbVar2;
-      pbVar2->size = pbVar2->size | 1;
-      *(block_header_t **)((longlong)&param_2->size + (param_2->size & 0xfffffffffffffffc)) =
-           param_2;
-      pbVar2->size = pbVar2->size | 2;
-      block_insert(param_1,pbVar2);
-      uVar3 = param_2->size;
+      *(block_header_t **)((longlong)&block_00->size + uVar2) = block_00;
+      block_00->size = block_00->size | 1;
+      *(block_header_t **)((longlong)&block->size + (block->size & 0xfffffffffffffffc)) = block;
+      block_00->size = block_00->size | 2;
+      block_insert(control,block_00);
+      uVar2 = block->size;
     }
-    puVar1 = (ulonglong *)((longlong)&param_2->next_free + (uVar3 & 0xfffffffffffffffc));
+    puVar1 = (ulonglong *)((longlong)&block->next_free + (uVar2 & 0xfffffffffffffffc));
     *puVar1 = *puVar1 & 0xfffffffffffffffd;
-    param_2->size = param_2->size & 0xfffffffffffffffe;
-    return &param_2->next_free;
+    block->size = block->size & 0xfffffffffffffffe;
+    return &block->next_free;
   }
   return (void *)0x0;
 }
@@ -295,7 +294,7 @@ void * __cdecl block_prepare_used(control_t *param_1,block_header_t *param_2,ulo
 
 // 1437C27C0  integrity_walker  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:820)
 
-void __cdecl integrity_walker(void *param_1,ulong64 param_2,int param_3,void *param_4)
+void __cdecl integrity_walker(void *ptr,ulong64 size,int used,void *user)
 
 {
   uint uVar1;
@@ -303,22 +302,22 @@ void __cdecl integrity_walker(void *param_1,ulong64 param_2,int param_3,void *pa
   int iVar3;
   int iVar4;
   
-  uVar2 = *(ulonglong *)((longlong)param_1 + -8);
-  uVar1 = *(uint *)param_4;
-  *(uint *)param_4 = *(uint *)((longlong)param_1 + -8) & 1;
+  uVar2 = *(ulonglong *)((longlong)ptr + -8);
+  uVar1 = *(uint *)user;
+  *(uint *)user = *(uint *)((longlong)ptr + -8) & 1;
   iVar3 = -(uint)(uVar1 != ((uint)(uVar2 >> 1) & 1));
   iVar4 = iVar3 + -1;
-  if (param_2 == (uVar2 & 0xfffffffffffffffc)) {
+  if (size == (uVar2 & 0xfffffffffffffffc)) {
     iVar4 = iVar3;
   }
-  *(int *)((longlong)param_4 + 4) = *(int *)((longlong)param_4 + 4) + iVar4;
+  *(int *)((longlong)user + 4) = *(int *)((longlong)user + 4) + iVar4;
   return;
 }
 
 
 // 1437C2940  tlsf_check  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:837)
 
-int __cdecl tlsf_check(void *param_1)
+int __cdecl tlsf_check(void *tlsf)
 
 {
   uint uVar1;
@@ -337,16 +336,16 @@ int __cdecl tlsf_check(void *param_1)
   longlong *plVar14;
   uint uVar15;
   
-  puVar13 = (uint *)((longlong)param_1 + 0x24);
+  puVar13 = (uint *)((longlong)tlsf + 0x24);
   iVar11 = 0;
-  plVar14 = (longlong *)((longlong)param_1 + 0x90);
+  plVar14 = (longlong *)((longlong)tlsf + 0x90);
   iVar8 = 0;
   do {
     uVar1 = *puVar13;
     uVar6 = 0;
     bVar3 = (byte)iVar8 & 0x1f;
     uVar7 = 1;
-    uVar15 = (1 << bVar3 | 1U >> 0x20 - bVar3) & *(uint *)((longlong)param_1 + 0x20);
+    uVar15 = (1 << bVar3 | 1U >> 0x20 - bVar3) & *(uint *)((longlong)tlsf + 0x20);
     do {
       pvVar12 = (void *)plVar14[-1];
       if (uVar15 == 0) {
@@ -356,7 +355,7 @@ int __cdecl tlsf_check(void *param_1)
         }
 LAB_1437c29a4:
         iVar9 = iVar11 + -1;
-        if (pvVar12 == param_1) {
+        if (pvVar12 == tlsf) {
           iVar9 = iVar11;
         }
       }
@@ -367,7 +366,7 @@ LAB_1437c29a0:
         if (uVar1 != 0) {
           iVar9 = iVar11;
         }
-        if (pvVar12 == param_1) {
+        if (pvVar12 == tlsf) {
           iVar9 = iVar9 + -1;
         }
         else {
@@ -432,7 +431,7 @@ LAB_1437c29a0:
               iVar9 = iVar9 + -1;
             }
             pvVar12 = *(void **)((longlong)pvVar12 + 0x10);
-          } while (pvVar12 != param_1);
+          } while (pvVar12 != tlsf);
         }
       }
       pvVar12 = (void *)*plVar14;
@@ -444,7 +443,7 @@ LAB_1437c29a0:
         }
 LAB_1437c2a81:
         iVar11 = iVar9 + -1;
-        if (pvVar12 == param_1) {
+        if (pvVar12 == tlsf) {
           iVar11 = iVar9;
         }
       }
@@ -455,7 +454,7 @@ LAB_1437c2a7d:
         if (uVar1 != 0) {
           iVar11 = iVar9;
         }
-        if (pvVar12 == param_1) {
+        if (pvVar12 == tlsf) {
           iVar11 = iVar11 + -1;
         }
         else {
@@ -520,7 +519,7 @@ LAB_1437c2a7d:
               iVar11 = iVar11 + -1;
             }
             pvVar12 = *(void **)((longlong)pvVar12 + 0x10);
-          } while (pvVar12 != param_1);
+          } while (pvVar12 != tlsf);
         }
       }
       uVar6 = uVar6 + 2;
@@ -538,7 +537,7 @@ LAB_1437c2a7d:
 
 // 1437C2770  default_walker  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:891)
 
-void __cdecl default_walker(void *param_1,ulong64 param_2,int param_3,void *param_4)
+void __cdecl default_walker(void *ptr,ulong64 size,int used,void *user)
 
 {
   printf("\t%p %s size: %x (%p)\n");
@@ -549,8 +548,7 @@ void __cdecl default_walker(void *param_1,ulong64 param_2,int param_3,void *para
 // 1437C3760  tlsf_walk_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:897)
 
 void __cdecl
-tlsf_walk_pool(void *param_1,_func___cdecl_void_void_ptr_ulong64_int_void_ptr *param_2,void *param_3
-              )
+tlsf_walk_pool(void *pool,_func___cdecl_void_void_ptr_ulong64_int_void_ptr *walker,void *user)
 
 {
   longlong lVar1;
@@ -558,9 +556,9 @@ tlsf_walk_pool(void *param_1,_func___cdecl_void_void_ptr_ulong64_int_void_ptr *p
   code *pcVar3;
   
   pcVar3 = default_walker;
-  lVar1 = (longlong)param_1 + -8;
-  if (param_2 != (_func___cdecl_void_void_ptr_ulong64_int_void_ptr *)0x0) {
-    pcVar3 = param_2;
+  lVar1 = (longlong)pool + -8;
+  if (walker != (_func___cdecl_void_void_ptr_ulong64_int_void_ptr *)0x0) {
+    pcVar3 = walker;
   }
   while( true ) {
     if (lVar1 == 0) {
@@ -568,7 +566,7 @@ tlsf_walk_pool(void *param_1,_func___cdecl_void_void_ptr_ulong64_int_void_ptr *p
     }
     uVar2 = *(ulonglong *)(lVar1 + 8) & 0xfffffffffffffffc;
     if (uVar2 == 0) break;
-    (*pcVar3)((void *)(lVar1 + 0x10),uVar2,~(uint)*(ulonglong *)(lVar1 + 8) & 1,param_3);
+    (*pcVar3)((void *)(lVar1 + 0x10),uVar2,~(uint)*(ulonglong *)(lVar1 + 8) & 1,user);
     lVar1 = lVar1 + 8 + (*(ulonglong *)(lVar1 + 8) & 0xfffffffffffffffc);
   }
   return;
@@ -577,11 +575,11 @@ tlsf_walk_pool(void *param_1,_func___cdecl_void_void_ptr_ulong64_int_void_ptr *p
 
 // 1437C2900  tlsf_block_size  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:914)
 
-ulong64 __cdecl tlsf_block_size(void *param_1)
+ulong64 __cdecl tlsf_block_size(void *ptr)
 
 {
-  if (param_1 != (void *)0x0) {
-    return *(ulonglong *)((longlong)param_1 + -8) & 0xfffffffffffffffc;
+  if (ptr != (void *)0x0) {
+    return *(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffc;
   }
   return 0;
 }
@@ -589,24 +587,24 @@ ulong64 __cdecl tlsf_block_size(void *param_1)
 
 // 1437C2C30  tlsf_check_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:925)
 
-int __cdecl tlsf_check_pool(void *param_1)
+int __cdecl tlsf_check_pool(void *pool)
 
 {
-  ulonglong uVar1;
-  longlong lVar2;
+  ulonglong size;
+  longlong lVar1;
   undefined8 local_res8;
   
   local_res8._4_4_ = 0;
-  lVar2 = (longlong)param_1 + -8;
+  lVar1 = (longlong)pool + -8;
   local_res8 = 0;
-  if (lVar2 != 0) {
+  if (lVar1 != 0) {
     do {
-      uVar1 = *(ulonglong *)(lVar2 + 8) & 0xfffffffffffffffc;
-      if (uVar1 == 0) break;
-      integrity_walker((void *)(lVar2 + 0x10),uVar1,~(uint)*(ulonglong *)(lVar2 + 8) & 1,&local_res8
-                      );
-      lVar2 = lVar2 + 8 + (*(ulonglong *)(lVar2 + 8) & 0xfffffffffffffffc);
-    } while (lVar2 != 0);
+      size = *(ulonglong *)(lVar1 + 8) & 0xfffffffffffffffc;
+      if (size == 0) break;
+      integrity_walker((void *)(lVar1 + 0x10),size,~(uint)*(ulonglong *)(lVar1 + 8) & 1,&local_res8)
+      ;
+      lVar1 = lVar1 + 8 + (*(ulonglong *)(lVar1 + 8) & 0xfffffffffffffffc);
+    } while (lVar1 != 0);
   }
   return local_res8._4_4_;
 }
@@ -668,26 +666,26 @@ ulong64 __cdecl tlsf_alloc_overhead(void)
 
 // 1437C2800  tlsf_add_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:973)
 
-void * __cdecl tlsf_add_pool(void *param_1,void *param_2,ulong64 param_3)
+void * __cdecl tlsf_add_pool(void *tlsf,void *mem,ulong64 bytes)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = (uint)((longlong)param_2 >> 0x3f) & 7;
-  uVar2 = param_3 - 0x10 & 0xfffffffffffffff8;
-  if (((int)param_2 + uVar1 & 7) != uVar1) {
+  uVar1 = (uint)((longlong)mem >> 0x3f) & 7;
+  uVar2 = bytes - 0x10 & 0xfffffffffffffff8;
+  if (((int)mem + uVar1 & 7) != uVar1) {
     printf("tlsf_add_pool: Memory must be aligned by %u bytes.\n");
     return (void *)0x0;
   }
   if (uVar2 - 0x18 < 0xffffffe9) {
-    *(ulonglong *)param_2 = uVar2 | 1;
-    block_insert(param_1,(block_header_t *)((longlong)param_2 + -8));
-    uVar2 = *(ulonglong *)param_2;
-    *(block_header_t **)((uVar2 & 0xfffffffffffffffc) + (longlong)param_2) =
-         (block_header_t *)((longlong)param_2 + -8);
-    *(undefined8 *)((uVar2 & 0xfffffffffffffffc) + 8 + (longlong)param_2) = 2;
-    return param_2;
+    *(ulonglong *)mem = uVar2 | 1;
+    block_insert(tlsf,(block_header_t *)((longlong)mem + -8));
+    uVar2 = *(ulonglong *)mem;
+    *(block_header_t **)((uVar2 & 0xfffffffffffffffc) + (longlong)mem) =
+         (block_header_t *)((longlong)mem + -8);
+    *(undefined8 *)((uVar2 & 0xfffffffffffffffc) + 8 + (longlong)mem) = 2;
+    return mem;
   }
   printf("tlsf_add_pool: Memory size must be between 0x%x and 0x%x00 bytes.\n");
   return (void *)0x0;
@@ -696,7 +694,7 @@ void * __cdecl tlsf_add_pool(void *param_1,void *param_2,ulong64 param_3)
 
 // 1437C3660  tlsf_remove_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1022)
 
-void __cdecl tlsf_remove_pool(void *param_1,void *param_2)
+void __cdecl tlsf_remove_pool(void *tlsf,void *pool)
 
 {
   uint *puVar1;
@@ -708,7 +706,7 @@ void __cdecl tlsf_remove_pool(void *param_1,void *param_2)
   ulonglong uVar7;
   int iVar8;
   
-  uVar2 = *(ulonglong *)param_2;
+  uVar2 = *(ulonglong *)pool;
   uVar7 = uVar2 & 0xfffffffffffffffc;
   uVar6 = (uint)uVar7;
   if (uVar7 < 0x100) {
@@ -743,18 +741,18 @@ void __cdecl tlsf_remove_pool(void *param_1,void *param_2)
     iVar8 = iVar5 + -7;
     uVar6 = (uint)(uVar7 >> ((char)iVar5 - 5U & 0x3f)) ^ 0x20;
   }
-  lVar4 = *(longlong *)((longlong)param_2 + 0x10);
-  pvVar3 = *(void **)((longlong)param_2 + 8);
+  lVar4 = *(longlong *)((longlong)pool + 0x10);
+  pvVar3 = *(void **)((longlong)pool + 8);
   *(longlong *)((longlong)pvVar3 + 0x18) = lVar4;
   *(void **)(lVar4 + 0x10) = pvVar3;
   lVar4 = (longlong)iVar8 * 0x20 + (longlong)(int)uVar6;
-  if ((*(longlong *)((longlong)param_1 + lVar4 * 8 + 0x88) == (longlong)param_2 + -8) &&
-     (*(void **)((longlong)param_1 + lVar4 * 8 + 0x88) = pvVar3, pvVar3 == param_1)) {
-    puVar1 = (uint *)((longlong)param_1 + (longlong)iVar8 * 4 + 0x24);
+  if ((*(longlong *)((longlong)tlsf + lVar4 * 8 + 0x88) == (longlong)pool + -8) &&
+     (*(void **)((longlong)tlsf + lVar4 * 8 + 0x88) = pvVar3, pvVar3 == tlsf)) {
+    puVar1 = (uint *)((longlong)tlsf + (longlong)iVar8 * 4 + 0x24);
     *puVar1 = *puVar1 & ~(1 << ((byte)uVar6 & 0x1f));
     if (*puVar1 == 0) {
-      *(uint *)((longlong)param_1 + 0x20) =
-           *(uint *)((longlong)param_1 + 0x20) & ~(1 << ((byte)iVar8 & 0x1f));
+      *(uint *)((longlong)tlsf + 0x20) =
+           *(uint *)((longlong)tlsf + 0x20) & ~(1 << ((byte)iVar8 & 0x1f));
     }
   }
   return;
@@ -763,7 +761,7 @@ void __cdecl tlsf_remove_pool(void *param_1,void *param_2)
 
 // 1437C2CA0  tlsf_create  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1069)
 
-void * __cdecl tlsf_create(void *param_1)
+void * __cdecl tlsf_create(void *mem)
 
 {
   undefined8 *puVar1;
@@ -771,62 +769,62 @@ void * __cdecl tlsf_create(void *param_1)
   undefined4 *puVar3;
   longlong lVar4;
   
-  uVar2 = (uint)((longlong)param_1 >> 0x3f) & 7;
-  if (((int)param_1 + uVar2 & 7) != uVar2) {
+  uVar2 = (uint)((longlong)mem >> 0x3f) & 7;
+  if (((int)mem + uVar2 & 7) != uVar2) {
     printf("tlsf_create: Memory must be aligned to %u bytes.\n");
     return (void *)0x0;
   }
-  *(void **)((longlong)param_1 + 0x10) = param_1;
-  *(void **)((longlong)param_1 + 0x18) = param_1;
-  puVar3 = (undefined4 *)((longlong)param_1 + 0x24);
-  *(undefined4 *)((longlong)param_1 + 0x20) = 0;
-  puVar1 = (undefined8 *)((longlong)param_1 + 0x90);
+  *(void **)((longlong)mem + 0x10) = mem;
+  *(void **)((longlong)mem + 0x18) = mem;
+  puVar3 = (undefined4 *)((longlong)mem + 0x24);
+  *(undefined4 *)((longlong)mem + 0x20) = 0;
+  puVar1 = (undefined8 *)((longlong)mem + 0x90);
   lVar4 = 0x19;
   do {
     *puVar3 = 0;
     puVar3 = puVar3 + 1;
-    puVar1[-1] = param_1;
-    *puVar1 = param_1;
-    puVar1[1] = param_1;
-    puVar1[2] = param_1;
-    puVar1[3] = param_1;
-    puVar1[4] = param_1;
-    puVar1[5] = param_1;
-    puVar1[6] = param_1;
-    puVar1[7] = param_1;
-    puVar1[8] = param_1;
-    puVar1[9] = param_1;
-    puVar1[10] = param_1;
-    puVar1[0xb] = param_1;
-    puVar1[0xc] = param_1;
-    puVar1[0xd] = param_1;
-    puVar1[0xe] = param_1;
-    puVar1[0xf] = param_1;
-    puVar1[0x10] = param_1;
-    puVar1[0x11] = param_1;
-    puVar1[0x12] = param_1;
-    puVar1[0x13] = param_1;
-    puVar1[0x14] = param_1;
-    puVar1[0x15] = param_1;
-    puVar1[0x16] = param_1;
-    puVar1[0x17] = param_1;
-    puVar1[0x18] = param_1;
-    puVar1[0x19] = param_1;
-    puVar1[0x1a] = param_1;
-    puVar1[0x1b] = param_1;
-    puVar1[0x1c] = param_1;
-    puVar1[0x1d] = param_1;
-    puVar1[0x1e] = param_1;
+    puVar1[-1] = mem;
+    *puVar1 = mem;
+    puVar1[1] = mem;
+    puVar1[2] = mem;
+    puVar1[3] = mem;
+    puVar1[4] = mem;
+    puVar1[5] = mem;
+    puVar1[6] = mem;
+    puVar1[7] = mem;
+    puVar1[8] = mem;
+    puVar1[9] = mem;
+    puVar1[10] = mem;
+    puVar1[0xb] = mem;
+    puVar1[0xc] = mem;
+    puVar1[0xd] = mem;
+    puVar1[0xe] = mem;
+    puVar1[0xf] = mem;
+    puVar1[0x10] = mem;
+    puVar1[0x11] = mem;
+    puVar1[0x12] = mem;
+    puVar1[0x13] = mem;
+    puVar1[0x14] = mem;
+    puVar1[0x15] = mem;
+    puVar1[0x16] = mem;
+    puVar1[0x17] = mem;
+    puVar1[0x18] = mem;
+    puVar1[0x19] = mem;
+    puVar1[0x1a] = mem;
+    puVar1[0x1b] = mem;
+    puVar1[0x1c] = mem;
+    puVar1[0x1d] = mem;
+    puVar1[0x1e] = mem;
     puVar1 = puVar1 + 0x20;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  return param_1;
+  return mem;
 }
 
 
 // 1437C2E00  tlsf_create_with_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1090)
 
-void * __cdecl tlsf_create_with_pool(void *param_1,ulong64 param_2)
+void * __cdecl tlsf_create_with_pool(void *mem,ulong64 bytes)
 
 {
   ulonglong *puVar1;
@@ -835,84 +833,84 @@ void * __cdecl tlsf_create_with_pool(void *param_1,ulong64 param_2)
   ulonglong uVar4;
   uint uVar5;
   longlong lVar6;
-  control_t *pcVar7;
+  control_t *control;
   
-  uVar5 = (uint)((longlong)param_1 >> 0x3f) & 7;
-  if (((int)param_1 + uVar5 & 7) == uVar5) {
-    *(void **)((longlong)param_1 + 0x10) = param_1;
-    *(void **)((longlong)param_1 + 0x18) = param_1;
-    puVar2 = (undefined8 *)((longlong)param_1 + 0x90);
-    *(undefined4 *)((longlong)param_1 + 0x20) = 0;
-    puVar3 = (undefined4 *)((longlong)param_1 + 0x24);
+  uVar5 = (uint)((longlong)mem >> 0x3f) & 7;
+  if (((int)mem + uVar5 & 7) == uVar5) {
+    *(void **)((longlong)mem + 0x10) = mem;
+    *(void **)((longlong)mem + 0x18) = mem;
+    puVar2 = (undefined8 *)((longlong)mem + 0x90);
+    *(undefined4 *)((longlong)mem + 0x20) = 0;
+    puVar3 = (undefined4 *)((longlong)mem + 0x24);
     lVar6 = 0x19;
     do {
       *puVar3 = 0;
       puVar3 = puVar3 + 1;
-      puVar2[-1] = param_1;
-      *puVar2 = param_1;
-      puVar2[1] = param_1;
-      puVar2[2] = param_1;
-      puVar2[3] = param_1;
-      puVar2[4] = param_1;
-      puVar2[5] = param_1;
-      puVar2[6] = param_1;
-      puVar2[7] = param_1;
-      puVar2[8] = param_1;
-      puVar2[9] = param_1;
-      puVar2[10] = param_1;
-      puVar2[0xb] = param_1;
-      puVar2[0xc] = param_1;
-      puVar2[0xd] = param_1;
-      puVar2[0xe] = param_1;
-      puVar2[0xf] = param_1;
-      puVar2[0x10] = param_1;
-      puVar2[0x11] = param_1;
-      puVar2[0x12] = param_1;
-      puVar2[0x13] = param_1;
-      puVar2[0x14] = param_1;
-      puVar2[0x15] = param_1;
-      puVar2[0x16] = param_1;
-      puVar2[0x17] = param_1;
-      puVar2[0x18] = param_1;
-      puVar2[0x19] = param_1;
-      puVar2[0x1a] = param_1;
-      puVar2[0x1b] = param_1;
-      puVar2[0x1c] = param_1;
-      puVar2[0x1d] = param_1;
-      puVar2[0x1e] = param_1;
+      puVar2[-1] = mem;
+      *puVar2 = mem;
+      puVar2[1] = mem;
+      puVar2[2] = mem;
+      puVar2[3] = mem;
+      puVar2[4] = mem;
+      puVar2[5] = mem;
+      puVar2[6] = mem;
+      puVar2[7] = mem;
+      puVar2[8] = mem;
+      puVar2[9] = mem;
+      puVar2[10] = mem;
+      puVar2[0xb] = mem;
+      puVar2[0xc] = mem;
+      puVar2[0xd] = mem;
+      puVar2[0xe] = mem;
+      puVar2[0xf] = mem;
+      puVar2[0x10] = mem;
+      puVar2[0x11] = mem;
+      puVar2[0x12] = mem;
+      puVar2[0x13] = mem;
+      puVar2[0x14] = mem;
+      puVar2[0x15] = mem;
+      puVar2[0x16] = mem;
+      puVar2[0x17] = mem;
+      puVar2[0x18] = mem;
+      puVar2[0x19] = mem;
+      puVar2[0x1a] = mem;
+      puVar2[0x1b] = mem;
+      puVar2[0x1c] = mem;
+      puVar2[0x1d] = mem;
+      puVar2[0x1e] = mem;
       puVar2 = puVar2 + 0x20;
       lVar6 = lVar6 + -1;
-      pcVar7 = param_1;
+      control = mem;
     } while (lVar6 != 0);
   }
   else {
     printf("tlsf_create: Memory must be aligned to %u bytes.\n");
-    pcVar7 = (control_t *)0x0;
+    control = (control_t *)0x0;
   }
-  puVar1 = (ulonglong *)((longlong)param_1 + 0x1988);
-  uVar4 = param_2 - 0x1998 & 0xfffffffffffffff8;
+  puVar1 = (ulonglong *)((longlong)mem + 0x1988);
+  uVar4 = bytes - 0x1998 & 0xfffffffffffffff8;
   uVar5 = (uint)((longlong)puVar1 >> 0x3f) & 7;
   if (((int)puVar1 + uVar5 & 7) == uVar5) {
     if (0xffffffe8 < uVar4 - 0x18) {
       printf("tlsf_add_pool: Memory size must be between 0x%x and 0x%x00 bytes.\n");
-      return pcVar7;
+      return control;
     }
     *puVar1 = uVar4 | 1;
-    block_insert(pcVar7,(block_header_t *)((longlong)param_1 + 0x1980));
+    block_insert(control,(block_header_t *)((longlong)mem + 0x1980));
     uVar4 = *puVar1;
     *(block_header_t **)((uVar4 & 0xfffffffffffffffc) + (longlong)puVar1) =
-         (block_header_t *)((longlong)param_1 + 0x1980);
+         (block_header_t *)((longlong)mem + 0x1980);
     *(undefined8 *)((uVar4 & 0xfffffffffffffffc) + 8 + (longlong)puVar1) = 2;
-    return pcVar7;
+    return control;
   }
   printf("tlsf_add_pool: Memory must be aligned by %u bytes.\n");
-  return pcVar7;
+  return control;
 }
 
 
 // 1437C3070  tlsf_destroy  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1097)
 
-void __cdecl tlsf_destroy(void *param_1)
+void __cdecl tlsf_destroy(void *tlsf)
 
 {
   return;
@@ -921,141 +919,142 @@ void __cdecl tlsf_destroy(void *param_1)
 
 // 1437C3170  tlsf_get_pool  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1103)
 
-void * __cdecl tlsf_get_pool(void *param_1)
+void * __cdecl tlsf_get_pool(void *tlsf)
 
 {
-  return (void *)((longlong)param_1 + 0x1988);
+  return (void *)((longlong)tlsf + 0x1988);
 }
 
 
 // 1437C3180  tlsf_malloc  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1108)
 
-void * __cdecl tlsf_malloc(void *param_1,ulong64 param_2)
+void * __cdecl tlsf_malloc(void *tlsf,ulong64 size)
 
 {
   ulonglong uVar1;
-  block_header_t *pbVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  block_header_t *block;
+  void *pvVar2;
+  ulong64 size_00;
   
-  uVar4 = 0;
-  if (param_2 - 1 < 0xffffffff) {
-    uVar1 = param_2 + 7 & 0xfffffffffffffff8;
-    uVar4 = 0x18;
+  size_00 = 0;
+  if (size - 1 < 0xffffffff) {
+    uVar1 = size + 7 & 0xfffffffffffffff8;
+    size_00 = 0x18;
     if (0x18 < uVar1) {
-      uVar4 = uVar1;
+      size_00 = uVar1;
     }
   }
-  pbVar2 = block_locate_free(param_1,uVar4);
-  pvVar3 = block_prepare_used(param_1,pbVar2,uVar4);
-  return pvVar3;
+  block = block_locate_free(tlsf,size_00);
+  pvVar2 = block_prepare_used(tlsf,block,size_00);
+  return pvVar2;
 }
 
 
 // 1437C31F0  tlsf_memalign  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1116)
 
-void * __cdecl tlsf_memalign(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl tlsf_memalign(void *tlsf,ulong64 align,ulong64 size)
 
 {
   longlong lVar1;
   ulonglong *puVar2;
   ulonglong uVar3;
-  block_header_t *pbVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
-  block_header_t *pbVar8;
-  ulonglong uVar9;
+  block_header_t *block;
+  void *pvVar4;
+  ulonglong uVar5;
+  ulong64 uVar6;
+  block_header_t *block_00;
+  ulonglong size_00;
   
-  uVar9 = 0;
-  if (param_3 - 1 < 0xffffffff) {
-    uVar3 = param_3 + 7 & 0xfffffffffffffff8;
-    uVar9 = 0x18;
+  size_00 = 0;
+  if (size - 1 < 0xffffffff) {
+    uVar3 = size + 7 & 0xfffffffffffffff8;
+    size_00 = 0x18;
     if (0x18 < uVar3) {
-      uVar9 = uVar3;
+      size_00 = uVar3;
     }
   }
-  lVar1 = uVar9 + 0x20 + param_2;
+  lVar1 = size_00 + 0x20 + align;
   uVar3 = 0;
   if (lVar1 - 1U < 0xffffffff) {
-    uVar6 = lVar1 + -1 + param_2 & ~(param_2 - 1);
+    uVar5 = lVar1 + -1 + align & ~(align - 1);
     uVar3 = 0x18;
-    if (0x18 < uVar6) {
-      uVar3 = uVar6;
+    if (0x18 < uVar5) {
+      uVar3 = uVar5;
     }
   }
-  if ((uVar9 == 0) || (param_2 < 9)) {
-    uVar3 = uVar9;
+  if ((size_00 == 0) || (align < 9)) {
+    uVar3 = size_00;
   }
-  pbVar4 = block_locate_free(param_1,uVar3);
-  pbVar8 = pbVar4;
-  if (pbVar4 != (block_header_t *)0x0) {
-    uVar6 = (longlong)&pbVar4->size + param_2 + 7 & -param_2;
-    uVar3 = uVar6 - (longlong)&pbVar4->next_free;
+  block = block_locate_free(tlsf,uVar3);
+  block_00 = block;
+  if (block != (block_header_t *)0x0) {
+    uVar5 = (longlong)&block->size + align + 7 & -align;
+    uVar3 = uVar5 - (longlong)&block->next_free;
     if (uVar3 != 0) {
       if (uVar3 < 0x20) {
-        uVar7 = param_2;
-        if (param_2 < 0x20 - uVar3) {
-          uVar7 = 0x20 - uVar3;
+        uVar6 = align;
+        if (align < 0x20 - uVar3) {
+          uVar6 = 0x20 - uVar3;
         }
-        uVar3 = (uVar7 + uVar6 + -1 + param_2 & ~(param_2 - 1)) - (longlong)&pbVar4->next_free;
+        uVar3 = (uVar6 + uVar5 + -1 + align & ~(align - 1)) - (longlong)&block->next_free;
       }
-      if ((uVar3 != 0) && (uVar6 = pbVar4->size & 0xfffffffffffffffc, uVar3 + 0x20 <= uVar6)) {
-        puVar2 = (ulonglong *)((longlong)&pbVar4->size + uVar3);
+      if ((uVar3 != 0) && (uVar5 = block->size & 0xfffffffffffffffc, uVar3 + 0x20 <= uVar5)) {
+        puVar2 = (ulonglong *)((longlong)&block->size + uVar3);
         *puVar2 = *puVar2 & 3;
-        pbVar8 = (block_header_t *)((longlong)&pbVar4->prev_phys_block + uVar3);
-        pbVar8->size = pbVar8->size | (uVar6 - (uVar3 - 8)) - 8;
-        pbVar4->size = pbVar4->size & 3;
-        pbVar4->size = pbVar4->size | uVar3 - 8;
-        uVar3 = pbVar8->size & 0xfffffffffffffffc;
-        puVar2 = (ulonglong *)((longlong)&pbVar8->next_free + uVar3);
+        block_00 = (block_header_t *)((longlong)&block->prev_phys_block + uVar3);
+        block_00->size = block_00->size | (uVar5 - (uVar3 - 8)) - 8;
+        block->size = block->size & 3;
+        block->size = block->size | uVar3 - 8;
+        uVar3 = block_00->size & 0xfffffffffffffffc;
+        puVar2 = (ulonglong *)((longlong)&block_00->next_free + uVar3);
         *puVar2 = *puVar2 | 2;
-        *(block_header_t **)((longlong)&pbVar8->size + uVar3) = pbVar8;
-        pbVar8->size = pbVar8->size | 3;
-        *(block_header_t **)((longlong)&pbVar4->size + (pbVar4->size & 0xfffffffffffffffc)) = pbVar4
-        ;
-        block_insert(param_1,pbVar4);
+        *(block_header_t **)((longlong)&block_00->size + uVar3) = block_00;
+        block_00->size = block_00->size | 3;
+        *(block_header_t **)((longlong)&block->size + (block->size & 0xfffffffffffffffc)) = block;
+        block_insert(tlsf,block);
       }
     }
   }
-  pvVar5 = block_prepare_used(param_1,pbVar8,uVar9);
-  return pvVar5;
+  pvVar4 = block_prepare_used(tlsf,block_00,size_00);
+  return pvVar4;
 }
 
 
 // 1437C3080  tlsf_free  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1173)
 
-void __cdecl tlsf_free(void *param_1,void *param_2)
+void __cdecl tlsf_free(void *tlsf,void *ptr)
 
 {
   ulonglong *puVar1;
   ulonglong *puVar2;
-  block_header_t *pbVar3;
-  ulonglong uVar4;
-  block_header_t *pbVar5;
+  block_header_t *block;
+  ulonglong uVar3;
+  block_header_t *block_00;
   
-  if (param_2 != (void *)0x0) {
-    pbVar5 = (block_header_t *)((longlong)param_2 + -0x10);
-    puVar1 = (ulonglong *)((longlong)param_2 + -8);
-    uVar4 = *(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffc;
-    puVar2 = (ulonglong *)((longlong)&pbVar5->next_free + uVar4);
+  if (ptr != (void *)0x0) {
+    block_00 = (block_header_t *)((longlong)ptr + -0x10);
+    puVar1 = (ulonglong *)((longlong)ptr + -8);
+    uVar3 = *(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffc;
+    puVar2 = (ulonglong *)((longlong)&block_00->next_free + uVar3);
     *puVar2 = *puVar2 | 2;
-    *(block_header_t **)((longlong)&pbVar5->size + uVar4) = pbVar5;
+    *(block_header_t **)((longlong)&block_00->size + uVar3) = block_00;
     *puVar1 = *puVar1 | 1;
     if ((*(byte *)puVar1 & 2) != 0) {
-      pbVar5 = pbVar5->prev_phys_block;
-      block_remove(param_1,pbVar5);
-      pbVar5->size = pbVar5->size + (*puVar1 & 0xfffffffffffffffc) + 8;
-      *(block_header_t **)((longlong)&pbVar5->size + (pbVar5->size & 0xfffffffffffffffc)) = pbVar5;
+      block_00 = block_00->prev_phys_block;
+      block_remove(tlsf,block_00);
+      block_00->size = block_00->size + (*puVar1 & 0xfffffffffffffffc) + 8;
+      *(block_header_t **)((longlong)&block_00->size + (block_00->size & 0xfffffffffffffffc)) =
+           block_00;
     }
-    uVar4 = pbVar5->size & 0xfffffffffffffffc;
-    pbVar3 = (block_header_t *)((longlong)&pbVar5->size + uVar4);
-    if ((*(byte *)((longlong)&pbVar5->next_free + uVar4) & 1) != 0) {
-      block_remove(param_1,pbVar3);
-      pbVar5->size = pbVar5->size + (pbVar3->size & 0xfffffffffffffffc) + 8;
-      *(block_header_t **)((longlong)&pbVar5->size + (pbVar5->size & 0xfffffffffffffffc)) = pbVar5;
+    uVar3 = block_00->size & 0xfffffffffffffffc;
+    block = (block_header_t *)((longlong)&block_00->size + uVar3);
+    if ((*(byte *)((longlong)&block_00->next_free + uVar3) & 1) != 0) {
+      block_remove(tlsf,block);
+      block_00->size = block_00->size + (block->size & 0xfffffffffffffffc) + 8;
+      *(block_header_t **)((longlong)&block_00->size + (block_00->size & 0xfffffffffffffffc)) =
+           block_00;
     }
-    block_insert(param_1,pbVar5);
+    block_insert(tlsf,block_00);
   }
   return;
 }
@@ -1063,102 +1062,102 @@ void __cdecl tlsf_free(void *param_1,void *param_2)
 
 // 1437C33B0  tlsf_realloc  (<external>/workspace/iw8/code_source/libs/tlsf/tlsf.c:1201)
 
-void * __cdecl tlsf_realloc(void *param_1,void *param_2,ulong64 param_3)
+void * __cdecl tlsf_realloc(void *tlsf,void *ptr,ulong64 size)
 
 {
   longlong lVar1;
   ulonglong *puVar2;
-  block_header_t *pbVar3;
-  ulonglong uVar4;
-  void *pvVar5;
+  block_header_t *block;
+  ulonglong uVar3;
+  void *pvVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  block_header_t *pbVar8;
+  block_header_t *pbVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   
-  if (param_2 == (void *)0x0) {
-    uVar6 = 0;
-    if (param_3 - 1 < 0xffffffff) {
-      uVar7 = param_3 + 7 & 0xfffffffffffffff8;
-      uVar6 = 0x18;
-      if (0x18 < uVar7) {
-        uVar6 = uVar7;
+  if (ptr == (void *)0x0) {
+    uVar5 = 0;
+    if (size - 1 < 0xffffffff) {
+      uVar6 = size + 7 & 0xfffffffffffffff8;
+      uVar5 = 0x18;
+      if (0x18 < uVar6) {
+        uVar5 = uVar6;
       }
     }
-    pbVar8 = block_locate_free(param_1,uVar6);
-    pvVar5 = block_prepare_used(param_1,pbVar8,uVar6);
-    return pvVar5;
+    pbVar7 = block_locate_free(tlsf,uVar5);
+    pvVar4 = block_prepare_used(tlsf,pbVar7,uVar5);
+    return pvVar4;
   }
-  if (param_3 != 0) {
-    uVar6 = *(ulonglong *)((longlong)param_2 + -8);
-    lVar1 = (longlong)param_2 + -0x10;
-    uVar10 = uVar6 & 0xfffffffffffffffc;
-    uVar7 = *(ulonglong *)(uVar10 + 0x10 + lVar1);
-    uVar9 = 0;
-    if (param_3 < 0x100000000) {
-      uVar4 = param_3 + 7 & 0xfffffffffffffff8;
-      uVar9 = 0x18;
-      if (0x18 < uVar4) {
-        uVar9 = uVar4;
+  if (size != 0) {
+    uVar5 = *(ulonglong *)((longlong)ptr + -8);
+    lVar1 = (longlong)ptr + -0x10;
+    uVar9 = uVar5 & 0xfffffffffffffffc;
+    uVar6 = *(ulonglong *)(uVar9 + 0x10 + lVar1);
+    uVar8 = 0;
+    if (size < 0x100000000) {
+      uVar3 = size + 7 & 0xfffffffffffffff8;
+      uVar8 = 0x18;
+      if (0x18 < uVar3) {
+        uVar8 = uVar3;
       }
     }
-    if (uVar10 < uVar9) {
-      if (((uVar7 & 1) == 0) || ((uVar7 & 0xfffffffffffffffc) + 8 + uVar10 < uVar9)) {
-        pvVar5 = tlsf_malloc(param_1,param_3);
-        if (pvVar5 == (void *)0x0) {
+    if (uVar9 < uVar8) {
+      if (((uVar6 & 1) == 0) || ((uVar6 & 0xfffffffffffffffc) + 8 + uVar9 < uVar8)) {
+        pvVar4 = tlsf_malloc(tlsf,size);
+        if (pvVar4 == (void *)0x0) {
           return (void *)0x0;
         }
-        if (uVar10 < param_3) {
-          param_3 = uVar10;
+        if (uVar9 < size) {
+          size = uVar9;
         }
-        memcpy(pvVar5,param_2,param_3);
-        tlsf_free(param_1,param_2);
-        return pvVar5;
+        memcpy(pvVar4,ptr,size);
+        tlsf_free(tlsf,ptr);
+        return pvVar4;
       }
-      if (uVar10 < uVar9) {
-        pbVar8 = (block_header_t *)(uVar10 + 8 + lVar1);
-        if ((uVar7 & 1) != 0) {
-          block_remove(param_1,pbVar8);
-          *(longlong *)((longlong)param_2 + -8) =
-               *(longlong *)((longlong)param_2 + -8) + (pbVar8->size & 0xfffffffffffffffc) + 8;
-          *(longlong *)((*(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffc) + 8 + lVar1) =
+      if (uVar9 < uVar8) {
+        pbVar7 = (block_header_t *)(uVar9 + 8 + lVar1);
+        if ((uVar6 & 1) != 0) {
+          block_remove(tlsf,pbVar7);
+          *(longlong *)((longlong)ptr + -8) =
+               *(longlong *)((longlong)ptr + -8) + (pbVar7->size & 0xfffffffffffffffc) + 8;
+          *(longlong *)((*(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffc) + 8 + lVar1) =
                lVar1;
-          uVar6 = *(ulonglong *)((longlong)param_2 + -8);
+          uVar5 = *(ulonglong *)((longlong)ptr + -8);
         }
-        puVar2 = (ulonglong *)((uVar6 & 0xfffffffffffffffc) + 0x10 + lVar1);
+        puVar2 = (ulonglong *)((uVar5 & 0xfffffffffffffffc) + 0x10 + lVar1);
         *puVar2 = *puVar2 & 0xfffffffffffffffd;
-        *(ulonglong *)((longlong)param_2 + -8) =
-             *(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffe;
-        uVar6 = *(ulonglong *)((longlong)param_2 + -8);
+        *(ulonglong *)((longlong)ptr + -8) = *(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffe
+        ;
+        uVar5 = *(ulonglong *)((longlong)ptr + -8);
       }
     }
-    if (uVar9 + 0x20 <= (uVar6 & 0xfffffffffffffffc)) {
-      puVar2 = (ulonglong *)(uVar9 + 0x10 + lVar1);
+    if (uVar8 + 0x20 <= (uVar5 & 0xfffffffffffffffc)) {
+      puVar2 = (ulonglong *)(uVar8 + 0x10 + lVar1);
       *puVar2 = *puVar2 & 3;
-      pbVar8 = (block_header_t *)(uVar9 + 8 + lVar1);
-      pbVar8->size = pbVar8->size | ((uVar6 & 0xfffffffffffffffc) - uVar9) - 8;
-      *(ulonglong *)((longlong)param_2 + -8) = *(ulonglong *)((longlong)param_2 + -8) & 3;
-      *(ulonglong *)((longlong)param_2 + -8) = *(ulonglong *)((longlong)param_2 + -8) | uVar9;
-      uVar6 = pbVar8->size & 0xfffffffffffffffc;
-      puVar2 = (ulonglong *)((longlong)&pbVar8->next_free + uVar6);
+      pbVar7 = (block_header_t *)(uVar8 + 8 + lVar1);
+      pbVar7->size = pbVar7->size | ((uVar5 & 0xfffffffffffffffc) - uVar8) - 8;
+      *(ulonglong *)((longlong)ptr + -8) = *(ulonglong *)((longlong)ptr + -8) & 3;
+      *(ulonglong *)((longlong)ptr + -8) = *(ulonglong *)((longlong)ptr + -8) | uVar8;
+      uVar5 = pbVar7->size & 0xfffffffffffffffc;
+      puVar2 = (ulonglong *)((longlong)&pbVar7->next_free + uVar5);
       *puVar2 = *puVar2 | 2;
-      *(block_header_t **)((longlong)&pbVar8->size + uVar6) = pbVar8;
-      uVar6 = pbVar8->size;
-      pbVar8->size = uVar6 & 0xfffffffffffffffd | 1;
-      uVar6 = uVar6 & 0xfffffffffffffffc;
-      pbVar3 = (block_header_t *)((longlong)&pbVar8->size + uVar6);
-      if ((*(byte *)((longlong)&pbVar8->next_free + uVar6) & 1) != 0) {
-        block_remove(param_1,pbVar3);
-        pbVar8->size = pbVar8->size + (pbVar3->size & 0xfffffffffffffffc) + 8;
-        *(block_header_t **)((longlong)&pbVar8->size + (pbVar8->size & 0xfffffffffffffffc)) = pbVar8
+      *(block_header_t **)((longlong)&pbVar7->size + uVar5) = pbVar7;
+      uVar5 = pbVar7->size;
+      pbVar7->size = uVar5 & 0xfffffffffffffffd | 1;
+      uVar5 = uVar5 & 0xfffffffffffffffc;
+      block = (block_header_t *)((longlong)&pbVar7->size + uVar5);
+      if ((*(byte *)((longlong)&pbVar7->next_free + uVar5) & 1) != 0) {
+        block_remove(tlsf,block);
+        pbVar7->size = pbVar7->size + (block->size & 0xfffffffffffffffc) + 8;
+        *(block_header_t **)((longlong)&pbVar7->size + (pbVar7->size & 0xfffffffffffffffc)) = pbVar7
         ;
       }
-      block_insert(param_1,pbVar8);
+      block_insert(tlsf,pbVar7);
     }
-    return param_2;
+    return ptr;
   }
-  tlsf_free(param_1,param_2);
+  tlsf_free(tlsf,ptr);
   return (void *)0x0;
 }
 

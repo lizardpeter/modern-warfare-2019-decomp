@@ -38,11 +38,11 @@ void __thiscall Umbra::PatchWriter::~PatchWriter(PatchWriter *this)
 
 // 1438C0450  init  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrapatcher.cpp:23)
 
-void __thiscall Umbra::PatchWriter::init(PatchWriter *this,OutputStream *param_1,uchar *param_2)
+void __thiscall Umbra::PatchWriter::init(PatchWriter *this,OutputStream *stream,uchar *output)
 
 {
-  this->m_stream = param_1;
-  this->m_output = param_2;
+  this->m_stream = stream;
+  this->m_output = output;
   return;
 }
 
@@ -53,7 +53,8 @@ void __thiscall Umbra::PatchWriter::init(PatchWriter *this,OutputStream *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-Umbra::PatchWriter::patch(PatchWriter *this,void *param_1,int param_2,void *param_3,void *param_4)
+Umbra::PatchWriter::patch
+          (PatchWriter *this,void *input,int inputIdx,void *patchValueAddr,void *patchTargetAddr)
 
 {
   int iVar1;
@@ -65,21 +66,21 @@ Umbra::PatchWriter::patch(PatchWriter *this,void *param_1,int param_2,void *para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_3 < param_1) {
+  if (patchValueAddr < input) {
     _wassert(L"(const Umbra::UINT8*)patchValueAddr >= (const Umbra::UINT8*)input",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.cpp",
              0x1e);
   }
   puVar2 = this->m_output;
-  if (param_4 < puVar2) {
+  if (patchTargetAddr < puVar2) {
     _wassert(L"(const Umbra::UINT8*)patchTargetAddr >= m_output",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.cpp",
              0x1f);
     puVar2 = (uchar *)(ulonglong)*(uint *)&this->m_output;
   }
-  local_40 = (int)param_4 - (int)puVar2;
-  local_44 = (int)param_3 - (int)param_1;
-  local_48 = param_2;
+  local_40 = (int)patchTargetAddr - (int)puVar2;
+  local_44 = (int)patchValueAddr - (int)input;
+  local_48 = inputIdx;
   iVar1 = (**(code **)((longlong)*this->m_stream + 8))(this->m_stream,&local_48,0xc);
   return iVar1 == 0xc;
 }
@@ -90,7 +91,8 @@ Umbra::PatchWriter::patch(PatchWriter *this,void *param_1,int param_2,void *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall Umbra::PatchWriter::patch(PatchWriter *this,void *param_1,void *param_2)
+bool __thiscall
+Umbra::PatchWriter::patch(PatchWriter *this,void *patchValueAddr,void *patchTargetAddr)
 
 {
   int iVar1;
@@ -103,21 +105,21 @@ bool __thiscall Umbra::PatchWriter::patch(PatchWriter *this,void *param_1,void *
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
   puVar2 = this->m_output;
-  if (param_1 < puVar2) {
+  if (patchValueAddr < puVar2) {
     _wassert(L"(const Umbra::UINT8*)patchValueAddr >= m_output",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.cpp",
              0x2a);
     puVar2 = this->m_output;
   }
-  if (param_2 < puVar2) {
+  if (patchTargetAddr < puVar2) {
     _wassert(L"(const Umbra::UINT8*)patchTargetAddr >= m_output",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrapatcher.cpp",
              0x2b);
     puVar2 = (uchar *)(ulonglong)*(uint *)&this->m_output;
   }
-  local_34 = (int)param_1 - (int)puVar2;
+  local_34 = (int)patchValueAddr - (int)puVar2;
   local_38 = 0xffffffff;
-  local_30 = (int)param_2 - (int)puVar2;
+  local_30 = (int)patchTargetAddr - (int)puVar2;
   iVar1 = (**(code **)((longlong)*this->m_stream + 8))(this->m_stream,&local_38,0xc);
   return iVar1 == 0xc;
 }
@@ -146,10 +148,10 @@ bool __thiscall Umbra::PatchWriter::finish(PatchWriter *this)
 
 // 1438C03D0  computeSize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrapatcher.cpp:61)
 
-ulong64 __cdecl Umbra::PatchWriter::computeSize(int param_1)
+ulong64 __cdecl Umbra::PatchWriter::computeSize(int patches)
 
 {
-  return (longlong)(param_1 + 1) * 0xc;
+  return (longlong)(patches + 1) * 0xc;
 }
 
 

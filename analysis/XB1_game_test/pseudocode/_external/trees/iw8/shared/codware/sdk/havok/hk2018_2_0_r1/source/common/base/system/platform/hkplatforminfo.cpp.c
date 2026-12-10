@@ -32,7 +32,7 @@ char * __cdecl hkPlatformInfo::getArchitectureName(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl hkPlatformInfo::getDeviceName(hkStringPtr *param_1)
+char * __cdecl hkPlatformInfo::getDeviceName(hkStringPtr *nameOut)
 
 {
   int iVar1;
@@ -56,7 +56,7 @@ char * __cdecl hkPlatformInfo::getDeviceName(hkStringPtr *param_1)
       ;
     }
     hkStringBuf::append(&local_208," (XboxOne)",-1);
-    hkStringPtr::operator=(param_1,&local_208);
+    hkStringPtr::operator=(nameOut,&local_208);
     local_208.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_208.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -66,9 +66,9 @@ char * __cdecl hkPlatformInfo::getDeviceName(hkStringPtr *param_1)
     }
   }
   else {
-    hkStringPtr::operator=(param_1,"Unknown \"XboxOne\"");
+    hkStringPtr::operator=(nameOut,"Unknown \"XboxOne\"");
   }
-  return (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
+  return (char *)((ulonglong)nameOut->m_stringAndFlag & 0xfffffffffffffffe);
 }
 
 

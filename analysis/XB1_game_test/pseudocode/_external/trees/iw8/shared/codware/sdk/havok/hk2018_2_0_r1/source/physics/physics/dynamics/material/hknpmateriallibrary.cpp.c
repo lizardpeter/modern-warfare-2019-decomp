@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpMaterialLibrary * __thiscall
-hknpMaterialLibrary::hknpMaterialLibrary(hknpMaterialLibrary *this,int param_1)
+hknpMaterialLibrary::hknpMaterialLibrary(hknpMaterialLibrary *this,int initialCapacity)
 
 {
   hkMemoryRouter *phVar1;
@@ -83,45 +83,45 @@ LAB_142ee72b6:
 
 int __thiscall
 hkArrayView<hknpMaterial_const_>::indexOf<hknpMaterial>
-          (hkArrayView<hknpMaterial_const_> *this,hknpMaterial *param_1)
+          (hkArrayView<hknpMaterial_const_> *this,hknpMaterial *needle)
 
 {
   hknpMaterial *phVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *b;
+  char *a;
+  ulonglong uVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
   
-  uVar6 = 0;
+  uVar4 = 0;
   iVar2 = (int)(((longlong)this->m_end - (longlong)this->m_begin) / 0x70);
-  uVar7 = uVar6;
-  uVar8 = uVar6;
+  uVar5 = uVar4;
+  uVar6 = uVar4;
   if (0 < iVar2) {
     do {
       phVar1 = this->m_begin;
-      pcVar4 = (char *)((ulonglong)(param_1->m_name).m_stringAndFlag & 0xfffffffffffffffe);
-      pcVar5 = (char *)(*(ulonglong *)((longlong)&(phVar1->m_name).m_stringAndFlag + uVar7) &
-                       0xfffffffffffffffe);
-      if (pcVar5 == (char *)0x0) {
-        iVar3 = -(uint)(pcVar4 != (char *)0x0);
+      b = (char *)((ulonglong)(needle->m_name).m_stringAndFlag & 0xfffffffffffffffe);
+      a = (char *)(*(ulonglong *)((longlong)&(phVar1->m_name).m_stringAndFlag + uVar5) &
+                  0xfffffffffffffffe);
+      if (a == (char *)0x0) {
+        iVar3 = -(uint)(b != (char *)0x0);
 LAB_142ee70fe:
         if ((iVar3 == 0) &&
-           (iVar3 = hkString::memCmp((void *)((longlong)&phVar1->m_isExclusive + uVar7),
-                                     &param_1->m_isExclusive,0x48), iVar3 == 0)) {
-          return (int)uVar8;
+           (iVar3 = hkString::memCmp((void *)((longlong)&phVar1->m_isExclusive + uVar5),
+                                     &needle->m_isExclusive,0x48), iVar3 == 0)) {
+          return (int)uVar6;
         }
       }
-      else if (pcVar4 != (char *)0x0) {
-        iVar3 = hkString::strCmp(pcVar5,pcVar4);
+      else if (b != (char *)0x0) {
+        iVar3 = hkString::strCmp(a,b);
         goto LAB_142ee70fe;
       }
-      uVar6 = uVar6 + 1;
-      uVar7 = uVar7 + 0x70;
-      uVar8 = (ulonglong)((int)uVar8 + 1);
-    } while ((longlong)uVar6 < (longlong)iVar2);
+      uVar4 = uVar4 + 1;
+      uVar5 = uVar5 + 0x70;
+      uVar6 = (ulonglong)((int)uVar6 + 1);
+    } while ((longlong)uVar4 < (longlong)iVar2);
   }
   return -1;
 }
@@ -159,18 +159,18 @@ void __thiscall hknpMaterialLibrary::afterReflectNew(hknpMaterialLibrary *this)
 void __thiscall hknpMaterialLibrary::~hknpMaterialLibrary(hknpMaterialLibrary *this)
 
 {
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkMemoryRouter *phVar1;
   
-  lpCriticalSection = (LPCRITICAL_SECTION)this->m_lock;
+  this_00 = (LPCRITICAL_SECTION)this->m_lock;
   this->_padding_ = (longlong)vftable;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,this_00,0x28);
   }
   hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::
   ~hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>(&this->m_materials);
@@ -186,33 +186,33 @@ void __thiscall hknpMaterialLibrary::~hknpMaterialLibrary(hknpMaterialLibrary *t
 
 // 142EE7F50  setCapacity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:68)
 
-hkResult __thiscall hknpMaterialLibrary::setCapacity(hknpMaterialLibrary *this,int param_1)
+hkResult __thiscall hknpMaterialLibrary::setCapacity(hknpMaterialLibrary *this,int capacity)
 
 {
-  uint uVar1;
-  hkResult hVar2;
+  uint p1;
+  hkResult hVar1;
   undefined4 extraout_var;
   undefined4 in_register_00000014;
   
-  uVar1 = *(uint *)&(this->m_materials).m_objects.field_0x8;
-  hVar2 = hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::relocateBuffer
+  p1 = *(uint *)&(this->m_materials).m_objects.field_0x8;
+  hVar1 = hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::relocateBuffer
                     (&this->m_materials,(hknpMaterial *)&stack0x00000008,0);
-  if (-1 < *(int *)CONCAT44(extraout_var,hVar2.m_code)) {
+  if (-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) {
     hkSignal2<hknpMaterialLibrary_*,unsigned_int>::fire
               ((hkSignal2<hknpMaterialLibrary_*,unsigned_int> *)&this->m_capacityChangedSignal,this,
-               uVar1);
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    return (hkResult)param_1;
+               p1);
+    *(undefined4 *)CONCAT44(in_register_00000014,capacity) = 0;
+    return (hkResult)capacity;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,capacity) = 0x80040200;
+  return (hkResult)capacity;
 }
 
 
 // 142EE7560  addEntry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:80)
 
 hknpMaterialId __thiscall
-hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterial *param_1)
+hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterial *inMaterial)
 
 {
   FreeListHead *pFVar1;
@@ -249,10 +249,10 @@ hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterial *param_1)
     iVar8 = hkArrayView<hknpMaterial_const_>::indexOf<hknpMaterial>(&local_a8,&local_98);
     if (iVar8 != -1) {
       LeaveCriticalSection((LPCRITICAL_SECTION)this->m_lock);
-      *(short *)&param_1->_padding_ = (short)iVar8;
+      *(short *)&inMaterial->_padding_ = (short)iVar8;
       hkStringPtr::~hkStringPtr(&local_98.m_name);
       hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_98);
-      return SUB82(param_1,0);
+      return SUB82(inMaterial,0);
     }
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_lock);
@@ -340,22 +340,22 @@ LAB_142ee7715:
       hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
                 ((hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *)&this->m_materialAddedSignal,
                  this,SUB42(uVar14,0));
-      *(hknpMaterialId *)&param_1->_padding_ = SUB42(uVar14,0);
+      *(hknpMaterialId *)&inMaterial->_padding_ = SUB42(uVar14,0);
       goto LAB_142ee7751;
     }
 LAB_142ee774d:
-    *(undefined2 *)&param_1->_padding_ = 0xffff;
+    *(undefined2 *)&inMaterial->_padding_ = 0xffff;
 LAB_142ee7751:
     LeaveCriticalSection(lpCriticalSection);
     hkStringPtr::~hkStringPtr(&local_98.m_name);
     hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_98);
   }
   else {
-    *(undefined2 *)&param_1->_padding_ = 0xffff;
+    *(undefined2 *)&inMaterial->_padding_ = 0xffff;
     hkStringPtr::~hkStringPtr(&local_98.m_name);
     hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_98);
   }
-  return SUB82(param_1,0);
+  return SUB82(inMaterial,0);
 code_r0x000142ee773a:
   uVar9 = (this->m_materials).m_freeListHead.m_serialAndIndex;
   uVar14 = uVar9 & 0xffffff;
@@ -367,7 +367,7 @@ code_r0x000142ee773a:
 // 142EE7450  addEntry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:137)
 
 hknpMaterialId __thiscall
-hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterialDescriptor *param_1)
+hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterialDescriptor *descriptor)
 
 {
   ushort uVar1;
@@ -381,31 +381,31 @@ hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterialDescriptor *
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_lock);
   uVar1 = *(ushort *)&in_R8[2].m_stringAndFlag;
-  *(ushort *)&(param_1->m_name).m_stringAndFlag = uVar1;
+  *(ushort *)&(descriptor->m_name).m_stringAndFlag = uVar1;
   if (((uVar1 == 0xffff) || (*(int *)&(this->m_materials).m_objects.field_0x8 <= (int)(uint)uVar1))
      || (*(float *)((ulonglong)uVar1 * 0x70 + 0x40 + *(longlong *)&(this->m_materials).m_objects) <
          0.0)) {
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_lock);
-    *(undefined2 *)&(param_1->m_name).m_stringAndFlag = 0xffff;
+    *(undefined2 *)&(descriptor->m_name).m_stringAndFlag = 0xffff;
     iVar3 = hkStringPtr::getLength(in_R8);
     if (iVar3 < 1) {
-      sVar4 = *(short *)&(param_1->m_name).m_stringAndFlag;
+      sVar4 = *(short *)&(descriptor->m_name).m_stringAndFlag;
     }
     else {
       hVar2 = findEntryByName(this,local_res8);
       sVar4 = *(short *)CONCAT62(extraout_var,hVar2);
-      *(short *)&(param_1->m_name).m_stringAndFlag = sVar4;
+      *(short *)&(descriptor->m_name).m_stringAndFlag = sVar4;
     }
     if ((sVar4 == -1) && (in_R8[1].m_stringAndFlag != (char *)0x0)) {
       hVar2 = addEntry(this,(hknpMaterial *)local_res8);
-      *(undefined2 *)&(param_1->m_name).m_stringAndFlag =
+      *(undefined2 *)&(descriptor->m_name).m_stringAndFlag =
            *(undefined2 *)CONCAT62(extraout_var_00,hVar2);
     }
   }
   else {
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_lock);
   }
-  return SUB82(param_1,0);
+  return SUB82(descriptor,0);
 }
 
 
@@ -413,8 +413,7 @@ hknpMaterialLibrary::addEntry(hknpMaterialLibrary *this,hknpMaterialDescriptor *
 
 void __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::fire
-          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpMaterialLibrary *param_1,
-          uint param_2)
+          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpMaterialLibrary *p0,uint p1)
 
 {
   hkSignal2<hknpMaterialLibrary_*,unsigned_int> hVar1;
@@ -435,7 +434,7 @@ hkSignal2<hknpMaterialLibrary_*,unsigned_int>::fire
       phVar6 = (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -457,8 +456,8 @@ hkSignal2<hknpMaterialLibrary_*,unsigned_int>::fire
 
 void __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
-          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpMaterialLibrary *param_1,
-          hknpMaterialId param_2)
+          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpMaterialLibrary *p0,
+          hknpMaterialId p1)
 
 {
   hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> hVar1;
@@ -479,7 +478,7 @@ hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
       phVar6 = (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -501,42 +500,42 @@ hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
 
 void __thiscall
 hknpMaterialLibrary::updateEntry
-          (hknpMaterialLibrary *this,hknpMaterialId param_1,hknpMaterial *param_2)
+          (hknpMaterialLibrary *this,hknpMaterialId id,hknpMaterial *inMaterial)
 
 {
   LPCRITICAL_SECTION lpCriticalSection;
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
-  char *pcVar4;
-  longlong lVar5;
+  char *b;
+  char *a;
+  longlong lVar3;
   hknpMaterial local_78;
   
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_lock;
   EnterCriticalSection(lpCriticalSection);
-  hknpMaterial::hknpMaterial(&local_78,param_2);
+  hknpMaterial::hknpMaterial(&local_78,inMaterial);
   hknpMaterial::synchronizeFlags(&local_78);
   lVar1 = *(longlong *)&(this->m_materials).m_objects;
-  lVar5 = (ulonglong)(ushort)param_1 * 0x70;
-  pcVar3 = local_78.m_name.m_stringAndFlag & 0xfffffffffffffffe;
-  pcVar4 = (char *)(*(ulonglong *)(lVar1 + 0x20 + lVar5) & 0xfffffffffffffffe);
-  if (pcVar4 == (char *)0x0) {
-    iVar2 = -(uint)(pcVar3 != (char *)0x0);
+  lVar3 = (ulonglong)(ushort)id * 0x70;
+  b = local_78.m_name.m_stringAndFlag & 0xfffffffffffffffe;
+  a = (char *)(*(ulonglong *)(lVar1 + 0x20 + lVar3) & 0xfffffffffffffffe);
+  if (a == (char *)0x0) {
+    iVar2 = -(uint)(b != (char *)0x0);
 LAB_142ee805a:
     if (iVar2 == 0) {
-      iVar2 = hkString::memCmp((void *)(lVar1 + 0x28 + lVar5),&local_78.m_isExclusive,0x48);
+      iVar2 = hkString::memCmp((void *)(lVar1 + 0x28 + lVar3),&local_78.m_isExclusive,0x48);
       if (iVar2 == 0) goto LAB_142ee8096;
     }
   }
-  else if (pcVar3 != (char *)0x0) {
-    iVar2 = hkString::strCmp(pcVar4,pcVar3);
+  else if (b != (char *)0x0) {
+    iVar2 = hkString::strCmp(a,b);
     goto LAB_142ee805a;
   }
   hknpMaterial::operator=
-            ((hknpMaterial *)(*(longlong *)&(this->m_materials).m_objects + lVar5),&local_78);
+            ((hknpMaterial *)(*(longlong *)&(this->m_materials).m_objects + lVar3),&local_78);
   hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
             ((hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *)&this->m_materialModifiedSignal,this
-             ,param_1);
+             ,id);
 LAB_142ee8096:
   hkStringPtr::~hkStringPtr(&local_78.m_name);
   hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_78);
@@ -547,7 +546,7 @@ LAB_142ee8096:
 
 // 142EE7E30  removeEntry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:188)
 
-void __thiscall hknpMaterialLibrary::removeEntry(hknpMaterialLibrary *this,hknpMaterialId param_1)
+void __thiscall hknpMaterialLibrary::removeEntry(hknpMaterialLibrary *this,hknpMaterialId id)
 
 {
   FreeListHead *pFVar1;
@@ -563,10 +562,10 @@ void __thiscall hknpMaterialLibrary::removeEntry(hknpMaterialLibrary *this,hknpM
   
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_lock;
   EnterCriticalSection(lpCriticalSection);
-  uVar6 = (uint)(ushort)param_1;
+  uVar6 = (uint)(ushort)id;
   hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::fire
             ((hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *)&this->m_materialRemovedSignal,this,
-             param_1);
+             id);
   if ((int)uVar6 < *(int *)&(this->m_materials).m_objects.field_0x8) {
     lVar7 = (ulonglong)uVar6 * 0x70;
     plVar4 = (longlong *)(*(longlong *)&(this->m_materials).m_objects + lVar7);
@@ -607,47 +606,46 @@ void __thiscall hknpMaterialLibrary::removeEntry(hknpMaterialLibrary *this,hknpM
 
 // 142EE7AE0  findEntryByName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:201)
 
-hknpMaterialId __thiscall
-hknpMaterialLibrary::findEntryByName(hknpMaterialLibrary *this,char *param_1)
+hknpMaterialId __thiscall hknpMaterialLibrary::findEntryByName(hknpMaterialLibrary *this,char *name)
 
 {
   LPCRITICAL_SECTION lpCriticalSection;
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *a;
+  uint uVar3;
   char *in_R8;
-  float fVar5;
+  float fVar4;
   uint local_3c;
   
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_lock;
   EnterCriticalSection(lpCriticalSection);
   lVar1 = *(longlong *)&(this->m_materials).m_objects;
-  uVar4 = (this->m_materials).m_peakIndex + 1;
+  uVar3 = (this->m_materials).m_peakIndex + 1;
   local_3c = 0;
   if ((this->m_materials).m_numAllocated != 0) {
-    fVar5 = 0.0;
+    fVar4 = 0.0;
     if (0.0 <= *(float *)(lVar1 + 0x40)) goto LAB_142ee7bb6;
     local_3c = 1;
-    if (1 < uVar4) {
+    if (1 < uVar3) {
       do {
         if (0.0 <= *(float *)((ulonglong)local_3c * 0x70 + 0x40 + lVar1))
         goto joined_r0x000142ee7bb4;
         local_3c = local_3c + 1;
-      } while (local_3c < uVar4);
+      } while (local_3c < uVar3);
     }
   }
 LAB_142ee7b7b:
   local_3c._0_2_ = 0xffff;
 LAB_142ee7b80:
-  *(undefined2 *)param_1 = (undefined2)local_3c;
+  *(undefined2 *)name = (undefined2)local_3c;
   LeaveCriticalSection(lpCriticalSection);
-  return SUB82(param_1,0);
+  return SUB82(name,0);
 joined_r0x000142ee7bb4:
   if (local_3c == 0xffffffff) goto LAB_142ee7b7b;
 LAB_142ee7bb6:
-  pcVar3 = (char *)(*(ulonglong *)((ulonglong)local_3c * 0x70 + 0x20 + lVar1) & 0xfffffffffffffffe);
-  if (pcVar3 == (char *)0x0) {
+  a = (char *)(*(ulonglong *)((ulonglong)local_3c * 0x70 + 0x20 + lVar1) & 0xfffffffffffffffe);
+  if (a == (char *)0x0) {
     iVar2 = -(uint)(in_R8 != (char *)0x0);
 LAB_142ee7bde:
     if (iVar2 == 0) {
@@ -655,25 +653,24 @@ LAB_142ee7bde:
     }
   }
   else if (in_R8 != (char *)0x0) {
-    iVar2 = hkString::strCmp(pcVar3,in_R8);
+    iVar2 = hkString::strCmp(a,in_R8);
     goto LAB_142ee7bde;
   }
   do {
     local_3c = local_3c + 1;
-    if (uVar4 <= local_3c) goto LAB_142ee7b7b;
-  } while (*(float *)((ulonglong)local_3c * 0x70 + 0x40 + lVar1) < fVar5);
+    if (uVar3 <= local_3c) goto LAB_142ee7b7b;
+  } while (*(float *)((ulonglong)local_3c * 0x70 + 0x40 + lVar1) < fVar4);
   goto joined_r0x000142ee7bb4;
 }
 
 
 // 142EE7AD0  copyFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmateriallibrary.cpp:216)
 
-void __thiscall
-hknpMaterialLibrary::copyFrom(hknpMaterialLibrary *this,hknpMaterialLibrary *param_1)
+void __thiscall hknpMaterialLibrary::copyFrom(hknpMaterialLibrary *this,hknpMaterialLibrary *other)
 
 {
   hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::copyFrom
-            (&this->m_materials,&param_1->m_materials);
+            (&this->m_materials,&other->m_materials);
   return;
 }
 
@@ -683,7 +680,7 @@ hknpMaterialLibrary::copyFrom(hknpMaterialLibrary *this,hknpMaterialLibrary *par
 void __thiscall
 hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::copyFrom
           (hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations> *this,
-          hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations> *param_1)
+          hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations> *other)
 
 {
   longlong *plVar1;
@@ -696,14 +693,14 @@ hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::copyFro
   float fVar7;
   
   relocateBuffer(this,(hknpMaterial *)&stack0x00000008,0);
-  uVar2 = *(uint *)&(param_1->m_objects).field_0x8;
+  uVar2 = *(uint *)&(other->m_objects).field_0x8;
   uVar3 = 0;
   if (uVar2 != 0) {
     fVar7 = 0.0;
     do {
       lVar4 = (longlong)(int)uVar3;
       if ((int)uVar3 < (int)uVar2) {
-        lVar6 = *(longlong *)&param_1->m_objects;
+        lVar6 = *(longlong *)&other->m_objects;
         lVar5 = lVar4 * 0x70;
         if (*(float *)(lVar5 + 0x40 + lVar6) < fVar7) goto LAB_142ee79fe;
         lVar4 = *(longlong *)&this->m_objects;
@@ -712,7 +709,7 @@ hknpThreadSafeObjectPool<hknpMaterial,hknpMaterial::FreeListOperations>::copyFro
            ((hknpMaterial *)(lVar5 + lVar4) != (hknpMaterial *)0x0)) {
           hknpMaterial::hknpMaterial((hknpMaterial *)(lVar5 + lVar4));
           lVar4 = *(longlong *)&this->m_objects;
-          lVar6 = *(longlong *)&param_1->m_objects;
+          lVar6 = *(longlong *)&other->m_objects;
         }
         hknpMaterial::operator=((hknpMaterial *)(lVar5 + lVar4),(hknpMaterial *)(lVar5 + lVar6));
       }
@@ -731,15 +728,15 @@ LAB_142ee79fe:
           }
         }
         *(undefined4 *)(lVar4 * 0x70 + 0x28 + *(longlong *)&this->m_objects) =
-             *(undefined4 *)((ulonglong)uVar3 * 0x70 + 0x28 + *(longlong *)&param_1->m_objects);
+             *(undefined4 *)((ulonglong)uVar3 * 0x70 + 0x28 + *(longlong *)&other->m_objects);
       }
-      uVar2 = *(uint *)&(param_1->m_objects).field_0x8;
+      uVar2 = *(uint *)&(other->m_objects).field_0x8;
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar2);
   }
-  this->m_peakIndex = param_1->m_peakIndex;
-  (this->m_freeListHead).m_serialAndIndex = (param_1->m_freeListHead).m_serialAndIndex;
-  this->m_numAllocated = param_1->m_numAllocated;
+  this->m_peakIndex = other->m_peakIndex;
+  (this->m_freeListHead).m_serialAndIndex = (other->m_freeListHead).m_serialAndIndex;
+  this->m_numAllocated = other->m_numAllocated;
   return;
 }
 

@@ -32,10 +32,10 @@ void __thiscall bdBandwidthTestResults::clear(bdBandwidthTestResults *this)
 // 1436A1F70  initializeFromBitsPerSecond  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlsgservices/bdbandwidthtestresults.cpp:30)
 
 void __thiscall
-bdBandwidthTestResults::initializeFromBitsPerSecond(bdBandwidthTestResults *this,uint param_1)
+bdBandwidthTestResults::initializeFromBitsPerSecond(bdBandwidthTestResults *this,uint bitsPerSecond)
 
 {
-  this->m_bytesReceived = param_1 >> 3;
+  this->m_bytesReceived = bitsPerSecond >> 3;
   this->m_receivePeriodMs = 1000;
   this->m_avgSeqNumber = 500;
   this->m_minSeqNumber = 0;
@@ -47,12 +47,12 @@ bdBandwidthTestResults::initializeFromBitsPerSecond(bdBandwidthTestResults *this
 // 1436A1FA0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlsgservices/bdbandwidthtestresults.cpp:42)
 
 bool __thiscall
-bdBandwidthTestResults::serialize(bdBandwidthTestResults *this,uchar *param_1,uint param_2)
+bdBandwidthTestResults::serialize(bdBandwidthTestResults *this,uchar *buffer,uint bufferSize)
 
 {
   bool bVar1;
   
-  if ((param_2 < 4) && (param_1 != (uchar *)0x0)) {
+  if ((bufferSize < 4) && (buffer != (uchar *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -61,11 +61,11 @@ bdBandwidthTestResults::serialize(bdBandwidthTestResults *this,uchar *param_1,ui
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
 LAB_1436a2016:
-    if (param_2 < 4) goto LAB_1436a201b;
+    if (bufferSize < 4) goto LAB_1436a201b;
 LAB_1436a2024:
-    if ((param_2 < 8) && (param_1 != (uchar *)0x0)) {
+    if ((bufferSize < 8) && (buffer != (uchar *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -74,19 +74,19 @@ LAB_1436a2024:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
 LAB_1436a2077:
-      if (param_2 < 8) goto LAB_1436a207c;
+      if (bufferSize < 8) goto LAB_1436a207c;
     }
     else {
-      if (7 < param_2) {
-        *(uint *)(param_1 + 4) = this->m_receivePeriodMs;
+      if (7 < bufferSize) {
+        *(uint *)(buffer + 4) = this->m_receivePeriodMs;
         goto LAB_1436a2077;
       }
 LAB_1436a207c:
-      if (param_1 != (uchar *)0x0) goto LAB_1436a21a0;
+      if (buffer != (uchar *)0x0) goto LAB_1436a21a0;
     }
-    if ((param_2 < 0xc) && (param_1 != (uchar *)0x0)) {
+    if ((bufferSize < 0xc) && (buffer != (uchar *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -95,19 +95,19 @@ LAB_1436a207c:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
 LAB_1436a20d8:
-      if (param_2 < 0xc) goto LAB_1436a20dd;
+      if (bufferSize < 0xc) goto LAB_1436a20dd;
     }
     else {
-      if (0xb < param_2) {
-        *(uint *)(param_1 + 8) = this->m_avgSeqNumber;
+      if (0xb < bufferSize) {
+        *(uint *)(buffer + 8) = this->m_avgSeqNumber;
         goto LAB_1436a20d8;
       }
 LAB_1436a20dd:
-      if (param_1 != (uchar *)0x0) goto LAB_1436a21a0;
+      if (buffer != (uchar *)0x0) goto LAB_1436a21a0;
     }
-    if ((param_2 < 0x10) && (param_1 != (uchar *)0x0)) {
+    if ((bufferSize < 0x10) && (buffer != (uchar *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -116,19 +116,19 @@ LAB_1436a20dd:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
 LAB_1436a2139:
-      if (param_2 < 0x10) goto LAB_1436a213e;
+      if (bufferSize < 0x10) goto LAB_1436a213e;
     }
     else {
-      if (0xf < param_2) {
-        *(uint *)(param_1 + 0xc) = this->m_minSeqNumber;
+      if (0xf < bufferSize) {
+        *(uint *)(buffer + 0xc) = this->m_minSeqNumber;
         goto LAB_1436a2139;
       }
 LAB_1436a213e:
-      if (param_1 != (uchar *)0x0) goto LAB_1436a21a0;
+      if (buffer != (uchar *)0x0) goto LAB_1436a21a0;
     }
-    if ((param_2 < 0x14) && (param_1 != (uchar *)0x0)) {
+    if ((bufferSize < 0x14) && (buffer != (uchar *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -137,27 +137,27 @@ LAB_1436a213e:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
 LAB_1436a2196:
-      if (param_2 < 0x14) goto LAB_1436a219b;
+      if (bufferSize < 0x14) goto LAB_1436a219b;
     }
     else {
-      if (0x13 < param_2) {
-        *(uint *)(param_1 + 0x10) = this->m_maxSeqNumber;
+      if (0x13 < bufferSize) {
+        *(uint *)(buffer + 0x10) = this->m_maxSeqNumber;
         goto LAB_1436a2196;
       }
 LAB_1436a219b:
-      if (param_1 != (uchar *)0x0) goto LAB_1436a21a0;
+      if (buffer != (uchar *)0x0) goto LAB_1436a21a0;
     }
     bVar1 = true;
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_bytesReceived;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_bytesReceived;
       goto LAB_1436a2016;
     }
 LAB_1436a201b:
-    if (param_1 == (uchar *)0x0) goto LAB_1436a2024;
+    if (buffer == (uchar *)0x0) goto LAB_1436a2024;
 LAB_1436a21a0:
     bVar1 = false;
   }
@@ -172,7 +172,7 @@ LAB_1436a21a0:
 // 1436A1DA0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlsgservices/bdbandwidthtestresults.cpp:54)
 
 bool __thiscall
-bdBandwidthTestResults::deserialize(bdBandwidthTestResults *this,bdReference<bdByteBuffer> param_1)
+bdBandwidthTestResults::deserialize(bdBandwidthTestResults *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -187,19 +187,19 @@ bdBandwidthTestResults::deserialize(bdBandwidthTestResults *this,bdReference<bdB
   undefined8 local_18;
   
   local_18 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18,4);
+  bVar4 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res18,4);
   if (bVar4) {
     this->m_bytesReceived = local_res18[0];
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res20,4);
     if (bVar4) {
       this->m_receivePeriodMs = local_res20[0];
-      bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_28,4);
+      bVar4 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_28,4);
       if (bVar4) {
         this->m_avgSeqNumber = local_28;
-        bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_24,4);
+        bVar4 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_24,4);
         if (bVar4) {
           this->m_minSeqNumber = local_24;
-          bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_20,4);
+          bVar4 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_20,4);
           if (bVar4) {
             this->m_maxSeqNumber = local_20[0];
             bVar4 = true;
@@ -215,18 +215,18 @@ LAB_1436a1e5d:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtestresults.cpp"
                  ,"bdBandwidthTestResults::deserialize",0x3c,
                  "bdBandwidthTestResults failed to deserialize.");
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

@@ -59,7 +59,7 @@ hclUpdateSomeVertexFramesOperator::hclUpdateSomeVertexFramesOperator
 
 void __thiscall
 hclUpdateSomeVertexFramesOperator::getBufferUsage
-          (hclUpdateSomeVertexFramesOperator *this,hclBufferUsageTracker *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBufferUsageTracker *tracker)
 
 {
   longlong lVar1;
@@ -77,7 +77,7 @@ hclUpdateSomeVertexFramesOperator::getBufferUsage
       uVar2 = uVar3;
       do {
         hclBufferUsageTracker::flagVertexRead
-                  (param_1,this->m_bufferIdx,(uint)*(ushort *)(lVar1 + uVar4 + uVar2 * 2),
+                  (tracker,this->m_bufferIdx,(uint)*(ushort *)(lVar1 + uVar4 + uVar2 * 2),
                    COMPONENT_POSITION);
         uVar2 = uVar2 + 1;
       } while ((longlong)uVar2 < 3);
@@ -95,18 +95,18 @@ hclUpdateSomeVertexFramesOperator::getBufferUsage
                      *(ushort *)(*(longlong *)&this->m_selectionVertexToInvolvedVertex + uVar3) * 2)
       ;
       if ((this->m_updateNormals).m_bool != '\0') {
-        hclBufferUsageTracker::flagVertexWritten(param_1,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
+        hclBufferUsageTracker::flagVertexWritten(tracker,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
       }
       if ((this->m_updateTangents).m_bool != '\0') {
-        hclBufferUsageTracker::flagVertexRead(param_1,this->m_bufferIdx,uVar5,COMPONENT_POSITION);
-        hclBufferUsageTracker::flagVertexRead(param_1,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
-        hclBufferUsageTracker::flagVertexWritten(param_1,this->m_bufferIdx,uVar5,COMPONENT_TANGENT);
+        hclBufferUsageTracker::flagVertexRead(tracker,this->m_bufferIdx,uVar5,COMPONENT_POSITION);
+        hclBufferUsageTracker::flagVertexRead(tracker,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
+        hclBufferUsageTracker::flagVertexWritten(tracker,this->m_bufferIdx,uVar5,COMPONENT_TANGENT);
       }
       if ((this->m_updateBiTangents).m_bool != '\0') {
-        hclBufferUsageTracker::flagVertexRead(param_1,this->m_bufferIdx,uVar5,COMPONENT_POSITION);
-        hclBufferUsageTracker::flagVertexRead(param_1,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
+        hclBufferUsageTracker::flagVertexRead(tracker,this->m_bufferIdx,uVar5,COMPONENT_POSITION);
+        hclBufferUsageTracker::flagVertexRead(tracker,this->m_bufferIdx,uVar5,COMPONENT_NORMAL);
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,this->m_bufferIdx,uVar5,COMPONENT_BITANGENT);
+                  (tracker,this->m_bufferIdx,uVar5,COMPONENT_BITANGENT);
       }
       uVar5 = (int)uVar4 + 1;
       uVar3 = uVar3 + 2;
@@ -121,7 +121,7 @@ hclUpdateSomeVertexFramesOperator::getBufferUsage
 
 void __thiscall
 hclUpdateSomeVertexFramesOperator::getTransformSetUsage
-          (hclUpdateSomeVertexFramesOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;
@@ -132,12 +132,12 @@ hclUpdateSomeVertexFramesOperator::getTransformSetUsage
 
 void __thiscall
 hclUpdateSomeVertexFramesOperator::execute
-          (hclUpdateSomeVertexFramesOperator *this,hclOperatorExecutionData *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)(lVar1 + (longlong)(int)this->m_bufferIdx * 8) +
@@ -150,7 +150,7 @@ hclUpdateSomeVertexFramesOperator::execute
 
 void __thiscall
 hclUpdateSomeVertexFramesOperator::executeCpu
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   bool bVar1;
@@ -158,35 +158,35 @@ hclUpdateSomeVertexFramesOperator::executeCpu
   byte bVar3;
   byte bVar4;
   
-  bVar4 = (byte)(param_1->m_positions).m_flags & 1;
-  bVar3 = (byte)(param_1->m_normals).m_flags & 1;
+  bVar4 = (byte)(meshInOut->m_positions).m_flags & 1;
+  bVar3 = (byte)(meshInOut->m_normals).m_flags & 1;
   if ((this->m_updateNormals).m_bool != '\0') {
     cVar2 = bVar4 * '\x02' + bVar3;
     if (((cVar2 == '\0') || (cVar2 == '\x01')) || (cVar2 == '\x02')) {
-      _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>(this,param_1);
+      _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>(this,meshInOut);
     }
     else if (cVar2 == '\x03') {
-      _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>(this,param_1);
+      _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>(this,meshInOut);
     }
   }
   if ((this->m_updateTangents).m_bool == '\0') {
     return;
   }
-  if ((param_1->m_tangents).m_bufferStart == (void *)0x0) {
+  if ((meshInOut->m_tangents).m_bufferStart == (void *)0x0) {
     return;
   }
   if (((this->m_updateBiTangents).m_bool == '\0') ||
-     ((param_1->m_biTangents).m_bufferStart == (void *)0x0)) {
+     ((meshInOut->m_biTangents).m_bufferStart == (void *)0x0)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  cVar2 = (bVar4 * '\x02' + bVar3) * '\x02' + ((byte)(param_1->m_tangents).m_flags & 1);
+  cVar2 = (bVar4 * '\x02' + bVar3) * '\x02' + ((byte)(meshInOut->m_tangents).m_flags & 1);
   if (bVar1) {
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-    switch(((byte)(param_1->m_biTangents).m_flags & 1) + cVar2 * '\x02') {
+    switch(((byte)(meshInOut->m_biTangents).m_flags & 1) + cVar2 * '\x02') {
     case 8:
     case 9:
     case 10:
@@ -202,7 +202,7 @@ hclUpdateSomeVertexFramesOperator::executeCpu
     }
 switchD_142cf8d1b_caseD_8:
     _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-              (this,param_1);
+              (this,meshInOut);
   }
   else {
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
@@ -213,20 +213,20 @@ switchD_142cf8d1b_caseD_8:
     case '\x02':
     case '\x03':
       _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x04':
     case '\x05':
       _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x06':
       _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\a':
       _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     default:
       goto switchD_142cf8d1b_caseD_8;
@@ -235,24 +235,24 @@ switchD_142cf8d1b_caseD_8:
     case '\x12':
 switchD_142cf8d1b_caseD_10:
       _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x13':
 switchD_142cf8d1b_caseD_13:
       _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x14':
     case '\x15':
     case '\x16':
 switchD_142cf8d1b_caseD_14:
       _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x17':
 switchD_142cf8d1b_caseD_17:
       _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
     }
   }
   return;
@@ -268,7 +268,7 @@ switchD_142cf8d1b_caseD_17:
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   ushort *puVar1;
@@ -452,8 +452,8 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
     p_Var18 = p_Var18 + 1;
   }
   uVar24 = *(uint *)&(this->m_involvedTriangles).field_0x8;
-  pvVar7 = (param_1->m_positions).m_bufferStart;
-  uVar8 = (param_1->m_positions).m_stride;
+  pvVar7 = (meshInOut->m_positions).m_bufferStart;
+  uVar8 = (meshInOut->m_positions).m_stride;
   local_1f0 = *(byte **)&this->m_triangleFlips;
   local_res20 = *(ushort **)&this->m_involvedTriangles;
   if (0 < (int)uVar24 >> 3) {
@@ -1064,10 +1064,10 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
       p_Var18->m128_f32[3] = (float)(~auVar32._12_4_ & auVar38._12_4_) * auVar31._12_4_;
     } while (uVar24 < (this->m_numUniqueNormalIDs & 3));
   }
-  local_208 = (param_1->m_normals).m_bufferStart;
-  uStack_200._0_4_ = (param_1->m_normals).m_numElements;
-  uStack_200._4_1_ = (param_1->m_normals).m_stride;
-  uStack_200._5_3_ = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  local_208 = (meshInOut->m_normals).m_bufferStart;
+  uStack_200._0_4_ = (meshInOut->m_normals).m_numElements;
+  uStack_200._4_1_ = (meshInOut->m_normals).m_stride;
+  uStack_200._5_3_ = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   if (0 < *(int *)&(this->m_selectionVertexToInvolvedVertex).field_0x8) {
     uVar20 = uVar23;
     do {
@@ -1127,7 +1127,7 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   ushort *puVar1;
@@ -1303,8 +1303,8 @@ _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
     p_Var25 = p_Var25 + 1;
   }
   uVar29 = *(uint *)&(this->m_involvedTriangles).field_0x8;
-  pvVar15 = (param_1->m_positions).m_bufferStart;
-  uVar16 = (param_1->m_positions).m_stride;
+  pvVar15 = (meshInOut->m_positions).m_bufferStart;
+  uVar16 = (meshInOut->m_positions).m_stride;
   local_1a8 = *(byte **)&this->m_triangleFlips;
   local_res20 = *(ushort **)&this->m_involvedTriangles;
   if (0 < (int)uVar29 >> 3) {
@@ -1883,10 +1883,10 @@ _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
       p_Var25->m128_f32[3] = (float)(~auVar46._12_4_ & auVar39._12_4_) * auVar34._12_4_;
     } while (uVar29 < (this->m_numUniqueNormalIDs & 3));
   }
-  local_1a0 = (param_1->m_normals).m_bufferStart;
-  uStack_198._0_4_ = (param_1->m_normals).m_numElements;
-  uStack_198._4_1_ = (param_1->m_normals).m_stride;
-  uStack_198._5_3_ = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  local_1a0 = (meshInOut->m_normals).m_bufferStart;
+  uStack_198._0_4_ = (meshInOut->m_normals).m_numElements;
+  uStack_198._4_1_ = (meshInOut->m_normals).m_stride;
+  uStack_198._5_3_ = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   if (0 < *(int *)&(this->m_selectionVertexToInvolvedVertex).field_0x8) {
     uVar28 = uVar31;
     do {
@@ -1944,7 +1944,7 @@ _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -2009,14 +2009,14 @@ _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
   if (phVar18 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar18,"TtUpdate Some Vertex Frames (T)");
   }
-  pvVar13 = (param_1->m_positions).m_bufferStart;
-  uVar14 = (param_1->m_positions).m_stride;
+  pvVar13 = (meshInOut->m_positions).m_bufferStart;
+  uVar14 = (meshInOut->m_positions).m_stride;
   uVar22 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar26 = 0;
-  pvVar15 = (param_1->m_normals).m_bufferStart;
-  uVar16 = (param_1->m_normals).m_stride;
-  pvVar11 = (param_1->m_tangents).m_bufferStart;
-  uVar12 = (param_1->m_tangents).m_stride;
+  pvVar15 = (meshInOut->m_normals).m_bufferStart;
+  uVar16 = (meshInOut->m_normals).m_stride;
+  pvVar11 = (meshInOut->m_tangents).m_bufferStart;
+  uVar12 = (meshInOut->m_tangents).m_stride;
   uVar17 = (int)(uVar22 + ((int)uVar22 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar17) {
     lVar24 = 8;
@@ -2292,7 +2292,7 @@ _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -2356,14 +2356,14 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFram
   if (phVar18 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar18,"TtUpdate Some Vertex Frames (T)");
   }
-  pvVar13 = (param_1->m_positions).m_bufferStart;
-  uVar14 = (param_1->m_positions).m_stride;
+  pvVar13 = (meshInOut->m_positions).m_bufferStart;
+  uVar14 = (meshInOut->m_positions).m_stride;
   uVar20 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar25 = 0;
-  pvVar15 = (param_1->m_normals).m_bufferStart;
-  uVar16 = (param_1->m_normals).m_stride;
-  pvVar11 = (param_1->m_tangents).m_bufferStart;
-  uVar12 = (param_1->m_tangents).m_stride;
+  pvVar15 = (meshInOut->m_normals).m_bufferStart;
+  uVar16 = (meshInOut->m_normals).m_stride;
+  pvVar11 = (meshInOut->m_tangents).m_bufferStart;
+  uVar12 = (meshInOut->m_tangents).m_stride;
   uVar17 = (int)(uVar20 + ((int)uVar20 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar17) {
     lVar24 = 8;
@@ -2633,7 +2633,7 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFram
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float *pfVar1;
@@ -2696,14 +2696,14 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrame
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtUpdate Some Vertex Frames (T)");
   }
-  pvVar15 = (param_1->m_positions).m_bufferStart;
-  uVar16 = (param_1->m_positions).m_stride;
+  pvVar15 = (meshInOut->m_positions).m_bufferStart;
+  uVar16 = (meshInOut->m_positions).m_stride;
   uVar23 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar28 = 0;
-  pvVar17 = (param_1->m_normals).m_bufferStart;
-  uVar18 = (param_1->m_normals).m_stride;
-  pvVar13 = (param_1->m_tangents).m_bufferStart;
-  uVar14 = (param_1->m_tangents).m_stride;
+  pvVar17 = (meshInOut->m_normals).m_bufferStart;
+  uVar18 = (meshInOut->m_normals).m_stride;
+  pvVar13 = (meshInOut->m_tangents).m_bufferStart;
+  uVar14 = (meshInOut->m_tangents).m_stride;
   uVar19 = (int)(uVar23 + ((int)uVar23 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar19) {
     iVar28 = uVar19 * 4;
@@ -2959,7 +2959,7 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrame
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -3023,14 +3023,14 @@ _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFra
   if (phVar18 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar18,"TtUpdate Some Vertex Frames (T)");
   }
-  pvVar13 = (param_1->m_positions).m_bufferStart;
-  uVar14 = (param_1->m_positions).m_stride;
+  pvVar13 = (meshInOut->m_positions).m_bufferStart;
+  uVar14 = (meshInOut->m_positions).m_stride;
   uVar21 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar25 = 0;
-  pvVar15 = (param_1->m_normals).m_bufferStart;
-  uVar16 = (param_1->m_normals).m_stride;
-  pvVar11 = (param_1->m_tangents).m_bufferStart;
-  uVar12 = (param_1->m_tangents).m_stride;
+  pvVar15 = (meshInOut->m_normals).m_bufferStart;
+  uVar16 = (meshInOut->m_normals).m_stride;
+  pvVar11 = (meshInOut->m_tangents).m_bufferStart;
+  uVar12 = (meshInOut->m_tangents).m_stride;
   uVar17 = (int)(uVar21 + ((int)uVar21 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar17) {
     lVar24 = 8;
@@ -3302,7 +3302,7 @@ _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFra
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -3404,16 +3404,16 @@ _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexF
   if (phVar36 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar36,"TtUpdate Some Vertex Frames (TB)");
   }
-  pvVar29 = (param_1->m_positions).m_bufferStart;
-  uVar30 = (param_1->m_positions).m_stride;
+  pvVar29 = (meshInOut->m_positions).m_bufferStart;
+  uVar30 = (meshInOut->m_positions).m_stride;
   uVar40 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar47 = 0;
-  pvVar31 = (param_1->m_normals).m_bufferStart;
-  uVar32 = (param_1->m_normals).m_stride;
-  pvVar33 = (param_1->m_tangents).m_bufferStart;
-  uVar34 = (param_1->m_tangents).m_stride;
-  pvVar27 = (param_1->m_biTangents).m_bufferStart;
-  uVar28 = (param_1->m_biTangents).m_stride;
+  pvVar31 = (meshInOut->m_normals).m_bufferStart;
+  uVar32 = (meshInOut->m_normals).m_stride;
+  pvVar33 = (meshInOut->m_tangents).m_bufferStart;
+  uVar34 = (meshInOut->m_tangents).m_stride;
+  pvVar27 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar28 = (meshInOut->m_biTangents).m_stride;
   uVar35 = (int)(uVar40 + ((int)uVar40 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar35) {
     lVar46 = 8;
@@ -3817,7 +3817,7 @@ _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexF
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -3919,16 +3919,16 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFra
   if (phVar35 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar35,"TtUpdate Some Vertex Frames (TB)");
   }
-  pvVar28 = (param_1->m_positions).m_bufferStart;
-  uVar29 = (param_1->m_positions).m_stride;
+  pvVar28 = (meshInOut->m_positions).m_bufferStart;
+  uVar29 = (meshInOut->m_positions).m_stride;
   uVar38 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar46 = 0;
-  pvVar30 = (param_1->m_normals).m_bufferStart;
-  uVar31 = (param_1->m_normals).m_stride;
-  pvVar32 = (param_1->m_tangents).m_bufferStart;
-  uVar33 = (param_1->m_tangents).m_stride;
-  pvVar26 = (param_1->m_biTangents).m_bufferStart;
-  uVar27 = (param_1->m_biTangents).m_stride;
+  pvVar30 = (meshInOut->m_normals).m_bufferStart;
+  uVar31 = (meshInOut->m_normals).m_stride;
+  pvVar32 = (meshInOut->m_tangents).m_bufferStart;
+  uVar33 = (meshInOut->m_tangents).m_stride;
+  pvVar26 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar27 = (meshInOut->m_biTangents).m_stride;
   uVar34 = (int)(uVar38 + ((int)uVar38 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar34) {
     iVar46 = uVar34 * 4;
@@ -4329,7 +4329,7 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFra
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float *pfVar1;
@@ -4423,16 +4423,16 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFram
   if (phVar34 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar34,"TtUpdate Some Vertex Frames (TB)");
   }
-  pvVar27 = (param_1->m_positions).m_bufferStart;
-  uVar28 = (param_1->m_positions).m_stride;
+  pvVar27 = (meshInOut->m_positions).m_bufferStart;
+  uVar28 = (meshInOut->m_positions).m_stride;
   uVar37 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar43 = 0;
-  pvVar29 = (param_1->m_normals).m_bufferStart;
-  uVar30 = (param_1->m_normals).m_stride;
-  pvVar31 = (param_1->m_tangents).m_bufferStart;
-  uVar32 = (param_1->m_tangents).m_stride;
-  pvVar25 = (param_1->m_biTangents).m_bufferStart;
-  uVar26 = (param_1->m_biTangents).m_stride;
+  pvVar29 = (meshInOut->m_normals).m_bufferStart;
+  uVar30 = (meshInOut->m_normals).m_stride;
+  pvVar31 = (meshInOut->m_tangents).m_bufferStart;
+  uVar32 = (meshInOut->m_tangents).m_stride;
+  pvVar25 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar26 = (meshInOut->m_biTangents).m_stride;
   uVar33 = (int)(uVar37 + ((int)uVar37 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar33) {
     iVar43 = uVar33 * 4;
@@ -4797,7 +4797,7 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFram
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float fVar1;
@@ -4899,16 +4899,16 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
   if (phVar35 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar35,"TtUpdate Some Vertex Frames (TB)");
   }
-  pvVar28 = (param_1->m_positions).m_bufferStart;
-  uVar29 = (param_1->m_positions).m_stride;
+  pvVar28 = (meshInOut->m_positions).m_bufferStart;
+  uVar29 = (meshInOut->m_positions).m_stride;
   uVar38 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar46 = 0;
-  pvVar30 = (param_1->m_normals).m_bufferStart;
-  uVar31 = (param_1->m_normals).m_stride;
-  pvVar32 = (param_1->m_tangents).m_bufferStart;
-  uVar33 = (param_1->m_tangents).m_stride;
-  pvVar26 = (param_1->m_biTangents).m_bufferStart;
-  uVar27 = (param_1->m_biTangents).m_stride;
+  pvVar30 = (meshInOut->m_normals).m_bufferStart;
+  uVar31 = (meshInOut->m_normals).m_stride;
+  pvVar32 = (meshInOut->m_tangents).m_bufferStart;
+  uVar33 = (meshInOut->m_tangents).m_stride;
+  pvVar26 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar27 = (meshInOut->m_biTangents).m_stride;
   uVar34 = (int)(uVar38 + ((int)uVar38 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar34) {
     iVar46 = uVar34 * 4;
@@ -5311,7 +5311,7 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
 void __thiscall
 hclUpdateSomeVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateSomeVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   float *pfVar1;
@@ -5404,16 +5404,16 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFra
   if (phVar31 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar31,"TtUpdate Some Vertex Frames (TB)");
   }
-  pvVar24 = (param_1->m_positions).m_bufferStart;
-  uVar25 = (param_1->m_positions).m_stride;
+  pvVar24 = (meshInOut->m_positions).m_bufferStart;
+  uVar25 = (meshInOut->m_positions).m_stride;
   uVar35 = *(uint *)&(this->m_selectionVertexToInvolvedVertex).field_0x8;
   iVar41 = 0;
-  pvVar26 = (param_1->m_normals).m_bufferStart;
-  uVar27 = (param_1->m_normals).m_stride;
-  pvVar28 = (param_1->m_tangents).m_bufferStart;
-  uVar29 = (param_1->m_tangents).m_stride;
-  pvVar22 = (param_1->m_biTangents).m_bufferStart;
-  uVar23 = (param_1->m_biTangents).m_stride;
+  pvVar26 = (meshInOut->m_normals).m_bufferStart;
+  uVar27 = (meshInOut->m_normals).m_stride;
+  pvVar28 = (meshInOut->m_tangents).m_bufferStart;
+  uVar29 = (meshInOut->m_tangents).m_stride;
+  pvVar22 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar23 = (meshInOut->m_biTangents).m_stride;
   uVar30 = (int)(uVar35 + ((int)uVar35 >> 0x1f & 3U)) >> 2;
   if (0 < (int)uVar30) {
     iVar41 = uVar30 * 4;

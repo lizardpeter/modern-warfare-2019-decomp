@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -137,16 +137,16 @@ void __cdecl _dynamic_initializer_for__s_traceRunners__(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUITraceRunner::Initialize(LocalClientNum_t param_1)
+void __cdecl LUITraceRunner::Initialize(LocalClientNum_t localClientNum)
 
 {
-  if (s_traceRunners[(int)param_1].m_initialized != false) {
+  if (s_traceRunners[(int)localClientNum].m_initialized != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(!m_initialized)","%s");
   }
-  s_traceRunners[(int)param_1].m_localClientNum = param_1;
-  Initialize(s_traceRunners + (int)param_1);
+  s_traceRunners[(int)localClientNum].m_localClientNum = localClientNum;
+  Initialize(s_traceRunners + (int)localClientNum);
   return;
 }
 
@@ -172,10 +172,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUITraceRunner::Shutdown(LocalClientNum_t param_1)
+void __cdecl LUITraceRunner::Shutdown(LocalClientNum_t localClientNum)
 
 {
-  Shutdown(s_traceRunners + (int)param_1);
+  Shutdown(s_traceRunners + (int)localClientNum);
   return;
 }
 
@@ -187,13 +187,13 @@ void __cdecl LUITraceRunner::Shutdown(LocalClientNum_t param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUITraceRunner::Frame(LocalClientNum_t param_1)
+void __cdecl LUITraceRunner::Frame(LocalClientNum_t localClientNum)
 
 {
-  if (s_traceRunners[(int)param_1].m_initialized != false) {
+  if (s_traceRunners[(int)localClientNum].m_initialized != false) {
     Profile_Begin(0x242);
-    CompleteRequests(s_traceRunners + (int)param_1);
-    StartRequests(s_traceRunners + (int)param_1);
+    CompleteRequests(s_traceRunners + (int)localClientNum);
+    StartRequests(s_traceRunners + (int)localClientNum);
     Profile_EndInternal((double *)0x0);
     return;
   }
@@ -210,15 +210,17 @@ void __cdecl LUITraceRunner::Frame(LocalClientNum_t param_1)
 
 LUITraceRequest * __cdecl
 LUITraceRunner::RequestTraceToEntityOffset
-          (LocalClientNum_t param_1,int param_2,char *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,uint param_7,bool param_8,bool *param_9,bool param_10)
+          (LocalClientNum_t localClientNum,int entityNum,char *tagName,vec3_t *tagOffset,
+          vec3_t *entityOffset,vec3_t *worldOffset,uint ignoreOffsetsForTraces,bool highPriority,
+          bool *outTriviallyNotInSight,bool useClientDetailWorld)
 
 {
   LUITraceRequest *pLVar1;
   
   pLVar1 = RequestTraceToEntityOffset
-                     (s_traceRunners + (int)param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                      param_8,param_9,param_10);
+                     (s_traceRunners + (int)localClientNum,entityNum,tagName,tagOffset,entityOffset,
+                      worldOffset,ignoreOffsetsForTraces,highPriority,outTriviallyNotInSight,
+                      useClientDetailWorld);
   return pLVar1;
 }
 
@@ -232,12 +234,15 @@ LUITraceRunner::RequestTraceToEntityOffset
 
 LUITraceRequest * __cdecl
 LUITraceRunner::RequestTraceToPosition
-          (LocalClientNum_t param_1,vec3_t *param_2,int param_3,bool param_4,bool param_5)
+          (LocalClientNum_t localClientNum,vec3_t *position,int ignoreEntityNum,bool highPriority,
+          bool useClientDetailWorld)
 
 {
   LUITraceRequest *pLVar1;
   
-  pLVar1 = RequestTraceToPosition(s_traceRunners + (int)param_1,param_2,param_3,param_4,param_5);
+  pLVar1 = RequestTraceToPosition
+                     (s_traceRunners + (int)localClientNum,position,ignoreEntityNum,highPriority,
+                      useClientDetailWorld);
   return pLVar1;
 }
 
@@ -249,26 +254,26 @@ LUITraceRunner::RequestTraceToPosition
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUITraceRunner::HasTraceResult(LocalClientNum_t param_1,LUITraceRequest *param_2)
+bool __cdecl LUITraceRunner::HasTraceResult(LocalClientNum_t localClientNum,LUITraceRequest *ticket)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
+  lVar2 = (longlong)(int)localClientNum;
   if (s_traceRunners[lVar2].m_initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  if (param_2 != (LUITraceRequest *)0x0) {
+  if (ticket != (LUITraceRequest *)0x0) {
     lVar1 = *(longlong *)&s_traceRunners[lVar2].m_activeRequests.field_0x12d0;
     while( true ) {
       if (lVar1 == lVar2 * 0x93c8 + 0x15493f590) {
         return false;
       }
       if (lVar1 == 0) break;
-      if (*(LUITraceRequest **)(lVar1 + 0x10) == param_2) {
+      if (*(LUITraceRequest **)(lVar1 + 0x10) == ticket) {
         return (*(LUITraceRequest **)(lVar1 + 0x10))->hasResult != false;
       }
       lVar1 = *(longlong *)(lVar1 + 8);
@@ -291,20 +296,20 @@ bool __cdecl LUITraceRunner::HasTraceResult(LocalClientNum_t param_1,LUITraceReq
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-LUITraceRunner::GetTraceResult(LocalClientNum_t param_1,LUITraceRequest *param_2,bool *param_3)
+LUITraceRunner::GetTraceResult(LocalClientNum_t localClientNum,LUITraceRequest *ticket,bool *outHit)
 
 {
   longlong lVar1;
   LUITraceRequest *pLVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)param_1;
+  lVar3 = (longlong)(int)localClientNum;
   if (s_traceRunners[lVar3].m_initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  if (param_2 != (LUITraceRequest *)0x0) {
+  if (ticket != (LUITraceRequest *)0x0) {
     lVar1 = *(longlong *)&s_traceRunners[lVar3].m_activeRequests.field_0x12d0;
     while( true ) {
       if (lVar1 == lVar3 * 0x93c8 + 0x15493f590) {
@@ -312,11 +317,11 @@ LUITraceRunner::GetTraceResult(LocalClientNum_t param_1,LUITraceRequest *param_2
       }
       if (lVar1 == 0) break;
       pLVar2 = *(LUITraceRequest **)(lVar1 + 0x10);
-      if (pLVar2 == param_2) {
+      if (pLVar2 == ticket) {
         if (pLVar2->hasResult == false) {
           return false;
         }
-        *param_3 = pLVar2->result;
+        *outHit = pLVar2->result;
         pLVar2->ripeForCleanup = true;
         return true;
       }
@@ -339,7 +344,8 @@ LUITraceRunner::GetTraceResult(LocalClientNum_t param_1,LUITraceRequest *param_2
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall LUITraceRunner::SetLocalClientNum(LUITraceRunner *this,LocalClientNum_t param_1)
+void __thiscall
+LUITraceRunner::SetLocalClientNum(LUITraceRunner *this,LocalClientNum_t localClientNum)
 
 {
   if (this->m_initialized != false) {
@@ -347,7 +353,7 @@ void __thiscall LUITraceRunner::SetLocalClientNum(LUITraceRunner *this,LocalClie
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(!m_initialized)","%s");
   }
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   return;
 }
 
@@ -359,19 +365,19 @@ void __thiscall LUITraceRunner::SetLocalClientNum(LUITraceRunner *this,LocalClie
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl LUITraceRunner::HasActiveRequests(LocalClientNum_t param_1)
+bool __cdecl LUITraceRunner::HasActiveRequests(LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
   
-  if (s_traceRunners[(int)param_1].m_initialized == false) {
+  if (s_traceRunners[(int)localClientNum].m_initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  puVar1 = &s_traceRunners[(int)param_1].m_activeRequests.field_0x12c8;
-  puVar2 = *(undefined1 **)&s_traceRunners[(int)param_1].m_activeRequests.field_0x12d0;
+  puVar1 = &s_traceRunners[(int)localClientNum].m_activeRequests.field_0x12c8;
+  puVar2 = *(undefined1 **)&s_traceRunners[(int)localClientNum].m_activeRequests.field_0x12d0;
   if (puVar2 == puVar1) {
     if (puVar2 != *(undefined1 **)puVar1) {
                     /* WARNING: Subroutine does not return */
@@ -392,13 +398,13 @@ bool __cdecl LUITraceRunner::HasActiveRequests(LocalClientNum_t param_1)
 
 bool __thiscall
 LUIPool<LUITraceQueryResource,8,0>::Free
-          (LUIPool<LUITraceQueryResource,8,0> *this,LUITraceQueryResource *param_1)
+          (LUIPool<LUITraceQueryResource,8,0> *this,LUITraceQueryResource *data)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  uVar1 = (longlong)param_1 - (longlong)this >> 5;
+  uVar1 = (longlong)data - (longlong)this >> 5;
   if (7 < uVar1) {
     return false;
   }
@@ -426,13 +432,13 @@ LUIPool<LUITraceQueryResource,8,0>::Free
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-LUIPool<LUITraceRequest,200,1>::Free(LUIPool<LUITraceRequest,200,1> *this,LUITraceRequest *param_1)
+LUIPool<LUITraceRequest,200,1>::Free(LUIPool<LUITraceRequest,200,1> *this,LUITraceRequest *data)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  uVar1 = ((longlong)param_1 - (longlong)this) / 0x88;
+  uVar1 = ((longlong)data - (longlong)this) / 0x88;
   if (199 < uVar1) {
     return false;
   }
@@ -449,7 +455,7 @@ LUIPool<LUITraceRequest,200,1>::Free(LUIPool<LUITraceRequest,200,1> *this,LUITra
   }
   this->m_poolData[uVar2] = this->m_firstFree;
   this->m_firstFree = (ushort)uVar1;
-  memset(param_1,0,0x88);
+  memset(data,0,0x88);
   return true;
 }
 
@@ -476,13 +482,13 @@ void __thiscall LUITraceRunner::Initialize(LUITraceRunner *this)
   HavokPhysics_CollisionQueryResult *pHVar8;
   HavokPhysics_IgnoreBodies *pHVar9;
   ulonglong uVar10;
-  char *pcVar11;
-  ushort *puVar12;
-  int iVar13;
-  longlong lVar14;
-  ulonglong uVar15;
-  LUITraceQueryResource *pLVar16;
-  char *pcVar17;
+  char *filename;
+  ushort *puVar11;
+  int line;
+  longlong lVar12;
+  ulonglong uVar13;
+  LUITraceQueryResource *pLVar14;
+  char *expr;
   undefined1 auStackY_f8 [32];
   longlong alStack_b8 [8];
   longlong alStack_78 [8];
@@ -498,30 +504,30 @@ void __thiscall LUITraceRunner::Initialize(LUITraceRunner *this)
   puVar3 = *(undefined1 **)&(this->m_activeRequests).field_0x12d0;
   if (puVar3 == puVar1) {
     if (puVar3 == *(undefined1 **)puVar1) {
-      lVar14 = 0;
+      lVar12 = 0;
       uVar7 = 0;
-      puVar12 = (this->m_physicsPredictiveResourcePool).m_poolData;
+      puVar11 = (this->m_physicsPredictiveResourcePool).m_poolData;
       uVar6 = uVar7;
       do {
         uVar6 = uVar6 + 1;
-        *puVar12 = uVar6;
-        puVar12 = puVar12 + 1;
+        *puVar11 = uVar6;
+        puVar11 = puVar11 + 1;
       } while (uVar6 < 8);
       (this->m_physicsPredictiveResourcePool).m_firstFree = 0;
-      puVar12 = (this->m_physicsDetailResourcePool).m_poolData;
+      puVar11 = (this->m_physicsDetailResourcePool).m_poolData;
       uVar6 = uVar7;
       do {
         uVar6 = uVar6 + 1;
-        *puVar12 = uVar6;
-        puVar12 = puVar12 + 1;
+        *puVar11 = uVar6;
+        puVar11 = puVar11 + 1;
       } while (uVar6 < 8);
       (this->m_physicsDetailResourcePool).m_firstFree = 0;
       memset(&this->m_requestPool,0,0x6a40);
-      puVar12 = (this->m_requestPool).m_poolData;
+      puVar11 = (this->m_requestPool).m_poolData;
       do {
         uVar7 = uVar7 + 1;
-        *puVar12 = uVar7;
-        puVar12 = puVar12 + 1;
+        *puVar11 = uVar7;
+        puVar11 = puVar11 + 1;
       } while (uVar7 < 200);
       (this->m_requestPool).m_firstFree = 0;
       puVar1 = &(this->m_activeRequests).field_0x12c8;
@@ -549,16 +555,16 @@ void __thiscall LUITraceRunner::Initialize(LUITraceRunner *this)
         (this->m_physicsPredictiveResourcePool).m_firstFree =
              (this->m_physicsPredictiveResourcePool).m_poolData[uVar6];
         (this->m_physicsPredictiveResourcePool).m_poolData[uVar6] = 9;
-        pLVar16 = (this->m_physicsPredictiveResourcePool).m_pool + uVar6;
-        if (pLVar16 == (LUITraceQueryResource *)0x0) break;
+        pLVar14 = (this->m_physicsPredictiveResourcePool).m_pool + uVar6;
+        if (pLVar14 == (LUITraceQueryResource *)0x0) break;
         pHVar8 = Physics_AllocateCollisionQueryResult
                            (LVar2 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
                             PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-        (pLVar16->physicsQuery).result = pHVar8;
+        (pLVar14->physicsQuery).result = pHVar8;
         pHVar9 = Physics_AllocateIgnoreBodies(0,0);
-        pLVar16->ignoreBodies = pHVar9;
+        pLVar14->ignoreBodies = pHVar9;
         uVar6 = (this->m_physicsDetailResourcePool).m_firstFree;
-        *(LUITraceQueryResource **)((longlong)alStack_b8 + lVar14) = pLVar16;
+        *(LUITraceQueryResource **)((longlong)alStack_b8 + lVar12) = pLVar14;
         if (7 < uVar6) {
 LAB_1426235d1:
                     /* WARNING: Subroutine does not return */
@@ -568,57 +574,57 @@ LAB_1426235d1:
         (this->m_physicsDetailResourcePool).m_firstFree =
              (this->m_physicsDetailResourcePool).m_poolData[uVar6];
         (this->m_physicsDetailResourcePool).m_poolData[uVar6] = 9;
-        pLVar16 = (this->m_physicsDetailResourcePool).m_pool + uVar6;
-        if (pLVar16 == (LUITraceQueryResource *)0x0) goto LAB_1426235d1;
+        pLVar14 = (this->m_physicsDetailResourcePool).m_pool + uVar6;
+        if (pLVar14 == (LUITraceQueryResource *)0x0) goto LAB_1426235d1;
         pHVar8 = Physics_AllocateCollisionQueryResult
                            (LVar2 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,
                             PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-        (pLVar16->physicsQuery).result = pHVar8;
+        (pLVar14->physicsQuery).result = pHVar8;
         pHVar9 = Physics_AllocateIgnoreBodies(0,0);
-        *(LUITraceQueryResource **)((longlong)alStack_78 + lVar14) = pLVar16;
-        lVar14 = lVar14 + 8;
-        pLVar16->ignoreBodies = pHVar9;
-        if (0x3f < lVar14) {
-          lVar14 = 0;
+        *(LUITraceQueryResource **)((longlong)alStack_78 + lVar12) = pLVar14;
+        lVar12 = lVar12 + 8;
+        pLVar14->ignoreBodies = pHVar9;
+        if (0x3f < lVar12) {
+          lVar12 = 0;
           do {
-            uVar10 = *(longlong *)((longlong)alStack_b8 + lVar14) -
+            uVar10 = *(longlong *)((longlong)alStack_b8 + lVar12) -
                      (longlong)&this->m_physicsPredictiveResourcePool >> 5;
             if (uVar10 < 8) {
-              uVar15 = uVar10 & 0xffff;
-              if (7 < uVar15) {
+              uVar13 = uVar10 & 0xffff;
+              if (7 < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,
                                    ASSERT_TYPE_ASSERT,"(poolIndex < PoolSize)","%s");
               }
-              if ((this->m_physicsPredictiveResourcePool).m_poolData[uVar15] < 9) {
+              if ((this->m_physicsPredictiveResourcePool).m_poolData[uVar13] < 9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                                    ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
               }
-              (this->m_physicsPredictiveResourcePool).m_poolData[uVar15] =
+              (this->m_physicsPredictiveResourcePool).m_poolData[uVar13] =
                    (this->m_physicsPredictiveResourcePool).m_firstFree;
               (this->m_physicsPredictiveResourcePool).m_firstFree = (ushort)uVar10;
             }
-            uVar10 = *(longlong *)((longlong)alStack_78 + lVar14) -
+            uVar10 = *(longlong *)((longlong)alStack_78 + lVar12) -
                      (longlong)&this->m_physicsDetailResourcePool >> 5;
             if (uVar10 < 8) {
-              uVar15 = uVar10 & 0xffff;
-              if (7 < uVar15) {
+              uVar13 = uVar10 & 0xffff;
+              if (7 < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,
                                    ASSERT_TYPE_ASSERT,"(poolIndex < PoolSize)","%s");
               }
-              if ((this->m_physicsDetailResourcePool).m_poolData[uVar15] < 9) {
+              if ((this->m_physicsDetailResourcePool).m_poolData[uVar13] < 9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                                    ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
               }
-              (this->m_physicsDetailResourcePool).m_poolData[uVar15] =
+              (this->m_physicsDetailResourcePool).m_poolData[uVar13] =
                    (this->m_physicsDetailResourcePool).m_firstFree;
               (this->m_physicsDetailResourcePool).m_firstFree = (ushort)uVar10;
             }
-            lVar14 = lVar14 + 8;
-            if (0x3f < lVar14) {
+            lVar12 = lVar12 + 8;
+            if (0x3f < lVar12) {
               this->m_numActiveRequests = 0;
               this->m_initialized = true;
               return;
@@ -630,17 +636,17 @@ LAB_1426235d1:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x67,
                          ASSERT_TYPE_ASSERT,"(physicsPredictiveResource)","%s");
     }
-    iVar13 = 0x5f;
-    pcVar17 = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
-    pcVar11 = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
+    line = 0x5f;
+    expr = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
+    filename = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
   }
   else {
-    iVar13 = 0x58;
-    pcVar17 = "(m_activeRequests.empty())";
-    pcVar11 = "c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp";
+    line = 0x58;
+    expr = "(m_activeRequests.empty())";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar11,iVar13,ASSERT_TYPE_ASSERT,pcVar17,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -659,12 +665,12 @@ void __thiscall LUITraceRunner::Shutdown(LUITraceRunner *this)
   undefined1 *puVar2;
   undefined1 *puVar3;
   void *_Dst;
-  list_node<LUITraceRequest_*> *plVar4;
-  ulonglong uVar5;
-  LUIPool<LUITraceQueryResource,8,0> *pLVar6;
-  ulonglong uVar7;
-  LUITraceQueryResource *pLVar8;
-  longlong lVar9;
+  list_node<LUITraceRequest_*> *p_node;
+  ulonglong uVar4;
+  LUIPool<LUITraceQueryResource,8,0> *pLVar5;
+  ulonglong uVar6;
+  LUITraceQueryResource *pLVar7;
+  longlong lVar8;
   
   if (this->m_initialized != false) {
     this_00 = &(this->m_activeRequests).field_0x12c8;
@@ -686,59 +692,59 @@ void __thiscall LUITraceRunner::Shutdown(LUITraceRunner *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
       }
-      plVar4 = *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12d0;
-      if (plVar4 == (list_node<LUITraceRequest_*> *)0x0) {
+      p_node = *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12d0;
+      if (p_node == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x13f,
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
       ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::remove
-                ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,plVar4);
-      if (plVar4 == (list_node<LUITraceRequest_*> *)0x0) {
+                ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,p_node);
+      if (p_node == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
       }
-      plVar4->_padding_ = *(longlong *)&(this->m_activeRequests).field_0x12c0;
-      *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12c0 = plVar4;
+      p_node->_padding_ = *(longlong *)&(this->m_activeRequests).field_0x12c0;
+      *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12c0 = p_node;
       if (*(longlong *)((longlong)_Dst + 0x80) != 0) {
-        pLVar6 = &this->m_physicsDetailResourcePool;
+        pLVar5 = &this->m_physicsDetailResourcePool;
         if (*(char *)((longlong)_Dst + 0x6c) == '\0') {
-          pLVar6 = &this->m_physicsPredictiveResourcePool;
+          pLVar5 = &this->m_physicsPredictiveResourcePool;
         }
-        uVar5 = *(longlong *)((longlong)_Dst + 0x80) - (longlong)pLVar6 >> 5;
-        if (uVar5 < 8) {
-          uVar7 = uVar5 & 0xffff;
-          if (7 < uVar7) {
+        uVar4 = *(longlong *)((longlong)_Dst + 0x80) - (longlong)pLVar5 >> 5;
+        if (uVar4 < 8) {
+          uVar6 = uVar4 & 0xffff;
+          if (7 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,
                                ASSERT_TYPE_ASSERT,"(poolIndex < PoolSize)","%s");
           }
-          if (pLVar6->m_poolData[uVar7] < 9) {
+          if (pLVar5->m_poolData[uVar6] < 9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                                ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
           }
-          pLVar6->m_poolData[uVar7] = pLVar6->m_firstFree;
-          pLVar6->m_firstFree = (ushort)uVar5;
+          pLVar5->m_poolData[uVar6] = pLVar5->m_firstFree;
+          pLVar5->m_firstFree = (ushort)uVar4;
         }
         *(undefined8 *)((longlong)_Dst + 0x80) = 0;
       }
-      uVar5 = ((longlong)_Dst - (longlong)&this->m_requestPool) / 0x88;
-      if (uVar5 < 200) {
-        uVar7 = uVar5 & 0xffff;
-        if (199 < uVar7) {
+      uVar4 = ((longlong)_Dst - (longlong)&this->m_requestPool) / 0x88;
+      if (uVar4 < 200) {
+        uVar6 = uVar4 & 0xffff;
+        if (199 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,
                              ASSERT_TYPE_ASSERT,"(poolIndex < PoolSize)","%s");
         }
-        if ((this->m_requestPool).m_poolData[uVar7] < 0xc9) {
+        if ((this->m_requestPool).m_poolData[uVar6] < 0xc9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                              ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
         }
-        (this->m_requestPool).m_poolData[uVar7] = (this->m_requestPool).m_firstFree;
-        (this->m_requestPool).m_firstFree = (ushort)uVar5;
+        (this->m_requestPool).m_poolData[uVar6] = (this->m_requestPool).m_firstFree;
+        (this->m_requestPool).m_firstFree = (ushort)uVar4;
         memset(_Dst,0,0x88);
       }
     }
@@ -747,7 +753,7 @@ void __thiscall LUITraceRunner::Shutdown(LUITraceRunner *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f,
                          ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
     }
-    lVar9 = 8;
+    lVar8 = 8;
     do {
       uVar1 = (this->m_physicsPredictiveResourcePool).m_firstFree;
       if (7 < uVar1) {
@@ -759,21 +765,21 @@ LAB_142624975:
       (this->m_physicsPredictiveResourcePool).m_firstFree =
            (this->m_physicsPredictiveResourcePool).m_poolData[uVar1];
       (this->m_physicsPredictiveResourcePool).m_poolData[uVar1] = 9;
-      pLVar8 = (this->m_physicsPredictiveResourcePool).m_pool + uVar1;
-      if (pLVar8 == (LUITraceQueryResource *)0x0) goto LAB_142624975;
-      if ((pLVar8->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
+      pLVar7 = (this->m_physicsPredictiveResourcePool).m_pool + uVar1;
+      if (pLVar7 == (LUITraceQueryResource *)0x0) goto LAB_142624975;
+      if ((pLVar7->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xa0,
                            ASSERT_TYPE_ASSERT,"(physicsPredictiveResource->physicsQuery.result)",
                            "%s");
       }
-      Physics_FreeCollisionQueryResult((pLVar8->physicsQuery).result);
-      if (pLVar8->ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
+      Physics_FreeCollisionQueryResult((pLVar7->physicsQuery).result);
+      if (pLVar7->ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xa2,
                            ASSERT_TYPE_ASSERT,"(physicsPredictiveResource->ignoreBodies)","%s");
       }
-      Physics_FreeIgnoreBodies(pLVar8->ignoreBodies);
+      Physics_FreeIgnoreBodies(pLVar7->ignoreBodies);
       uVar1 = (this->m_physicsDetailResourcePool).m_firstFree;
       if (7 < uVar1) {
 LAB_142624a4f:
@@ -784,22 +790,22 @@ LAB_142624a4f:
       (this->m_physicsDetailResourcePool).m_firstFree =
            (this->m_physicsDetailResourcePool).m_poolData[uVar1];
       (this->m_physicsDetailResourcePool).m_poolData[uVar1] = 9;
-      pLVar8 = (this->m_physicsDetailResourcePool).m_pool + uVar1;
-      if (pLVar8 == (LUITraceQueryResource *)0x0) goto LAB_142624a4f;
-      if ((pLVar8->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
+      pLVar7 = (this->m_physicsDetailResourcePool).m_pool + uVar1;
+      if (pLVar7 == (LUITraceQueryResource *)0x0) goto LAB_142624a4f;
+      if ((pLVar7->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xa7,
                            ASSERT_TYPE_ASSERT,"(physicsDetailResource->physicsQuery.result)","%s");
       }
-      Physics_FreeCollisionQueryResult((pLVar8->physicsQuery).result);
-      if (pLVar8->ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
+      Physics_FreeCollisionQueryResult((pLVar7->physicsQuery).result);
+      if (pLVar7->ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xa9,
                            ASSERT_TYPE_ASSERT,"(physicsDetailResource->ignoreBodies)","%s");
       }
-      Physics_FreeIgnoreBodies(pLVar8->ignoreBodies);
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      Physics_FreeIgnoreBodies(pLVar7->ignoreBodies);
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
     this->m_initialized = false;
   }
   return;
@@ -815,7 +821,7 @@ LAB_142624a4f:
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::remove
           (list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *this,
-          list_node<LUITraceRequest_*> *param_1)
+          list_node<LUITraceRequest_*> *p_node)
 
 {
   list_node_base *plVar1;
@@ -831,33 +837,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::rem
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<LUITraceRequest_*> *)this) {
+  if (p_node == (list_node<LUITraceRequest_*> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -907,13 +913,13 @@ void __thiscall LUITraceRunner::CompleteRequests(LUITraceRunner *this)
   uint uVar6;
   LUIPool<LUITraceQueryResource,8,0> *this_01;
   longlong lVar7;
+  list_node<LUITraceRequest_*> *p_node;
   list_node<LUITraceRequest_*> *plVar8;
-  list_node<LUITraceRequest_*> *plVar9;
-  ulonglong uVar10;
-  RefdefViewOrg *pRVar11;
-  vec3_t *pvVar12;
+  ulonglong uVar9;
+  RefdefViewOrg *pRVar10;
+  vec3_t *pvVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
   vec3_t local_50 [3];
   
   if (this->m_initialized == false) {
@@ -921,17 +927,17 @@ void __thiscall LUITraceRunner::CompleteRequests(LUITraceRunner *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  plVar8 = *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12d0;
+  p_node = *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12d0;
   this_00 = &(this->m_activeRequests).field_0x12c8;
-  if (plVar8 != (list_node<LUITraceRequest_*> *)this_00) {
-    fVar14 = 0.0001;
+  if (p_node != (list_node<LUITraceRequest_*> *)this_00) {
+    fVar13 = 0.0001;
     do {
-      if (plVar8 == (list_node<LUITraceRequest_*> *)0x0) {
+      if (p_node == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      _Dst = plVar8->m_data;
+      _Dst = p_node->m_data;
       if (_Dst->ripeForCleanup == false) {
         if ((_Dst->hasResult != false) ||
            ((_Dst->physicsResource->physicsQuery).isComplete != false)) {
@@ -996,65 +1002,65 @@ void __thiscall LUITraceRunner::CompleteRequests(LUITraceRunner *this)
                                  ASSERT_TYPE_ASSERT,"(refdefView)","%s");
             }
             uVar6 = (pcVar2->refdef).view.refdefViewOrg_aab;
-            pRVar11 = &(pcVar2->refdef).view.org;
-            if (pRVar11 == (RefdefViewOrg *)0x0) {
+            pRVar10 = &(pcVar2->refdef).view.org;
+            if (pRVar10 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                                  ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
             }
-            uVar5 = (uint)pRVar11 ^ uVar6;
-            local_50[0]._0_4_ = (uVar5 + 2) * uVar5 ^ (uint)(pRVar11->org).v[0];
+            uVar5 = (uint)pRVar10 ^ uVar6;
+            local_50[0]._0_4_ = (uVar5 + 2) * uVar5 ^ (uint)(pRVar10->org).v[0];
             uVar5 = (int)pcVar2 + 0x693cU ^ uVar6;
             local_50[0]._4_4_ = (uVar5 + 2) * uVar5 ^ (uint)(pcVar2->refdef).view.org.org.v[1];
             uVar6 = (int)pcVar2 + 0x6940U ^ uVar6;
             local_50[0]._8_4_ = (uint)(pcVar2->refdef).view.org.org.v[2] ^ (uVar6 + 2) * uVar6;
-            fVar13 = FX_GetClientVisibility(this->m_localClientNum,local_50,&_Dst->targetPosition);
-            _Dst->result = fVar13 < fVar14;
-            pvVar12 = local_50;
+            fVar12 = FX_GetClientVisibility(this->m_localClientNum,local_50,&_Dst->targetPosition);
+            _Dst->result = fVar12 < fVar13;
+            pvVar11 = local_50;
             for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-              *(undefined1 *)pvVar12 = 0;
-              pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+              *(undefined1 *)pvVar11 = 0;
+              pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
             }
           }
         }
-        if (plVar8 == (list_node<LUITraceRequest_*> *)0x0) {
+        if (p_node == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x74,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        plVar9 = (list_node<LUITraceRequest_*> *)plVar8->_padding_;
+        plVar8 = (list_node<LUITraceRequest_*> *)p_node->_padding_;
       }
       else {
-        if (plVar8 == (list_node<LUITraceRequest_*> *)0x0) {
+        if (p_node == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
         }
-        plVar9 = (list_node<LUITraceRequest_*> *)plVar8->_padding_;
+        plVar8 = (list_node<LUITraceRequest_*> *)p_node->_padding_;
         ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::remove
-                  ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,plVar8);
-        plVar8->_padding_ = *(longlong *)&(this->m_activeRequests).field_0x12c0;
-        *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12c0 = plVar8;
+                  ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,p_node);
+        p_node->_padding_ = *(longlong *)&(this->m_activeRequests).field_0x12c0;
+        *(list_node<LUITraceRequest_*> **)&(this->m_activeRequests).field_0x12c0 = p_node;
         uVar3 = ((longlong)_Dst - (longlong)&this->m_requestPool) / 0x88;
         if (uVar3 < 200) {
-          uVar10 = uVar3 & 0xffff;
-          if (199 < uVar10) {
+          uVar9 = uVar3 & 0xffff;
+          if (199 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,
                                ASSERT_TYPE_ASSERT,"(poolIndex < PoolSize)","%s");
           }
-          if ((this->m_requestPool).m_poolData[uVar10] < 0xc9) {
+          if ((this->m_requestPool).m_poolData[uVar9] < 0xc9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                                ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
           }
-          (this->m_requestPool).m_poolData[uVar10] = (this->m_requestPool).m_firstFree;
+          (this->m_requestPool).m_poolData[uVar9] = (this->m_requestPool).m_firstFree;
           (this->m_requestPool).m_firstFree = (ushort)uVar3;
           memset(_Dst,0,0x88);
         }
       }
-      plVar8 = plVar9;
-    } while (plVar9 != (list_node<LUITraceRequest_*> *)this_00);
+      p_node = plVar8;
+    } while (plVar8 != (list_node<LUITraceRequest_*> *)this_00);
   }
   return;
 }
@@ -1069,38 +1075,38 @@ void __thiscall LUITraceRunner::CompleteRequests(LUITraceRunner *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::insert_before
           (list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *this,
-          list_node<LUITraceRequest_*> *param_1,list_node<LUITraceRequest_*> *param_2)
+          list_node<LUITraceRequest_*> *p_posNode,list_node<LUITraceRequest_*> *p_newNode)
 
 {
-  if (param_2 == (list_node<LUITraceRequest_*> *)0x0) {
+  if (p_newNode == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<LUITraceRequest_*> *)0x0) {
+  if (p_posNode == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<LUITraceRequest_*> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<LUITraceRequest_*> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -1144,23 +1150,23 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
   ushort uVar2;
   LocalClientNum_t LVar3;
   undefined1 *puVar4;
-  LUITraceRequest *pLVar5;
-  list_node<LUITraceRequest_*> *plVar6;
+  LUITraceRequest *traceRequest;
+  list_node<LUITraceRequest_*> *plVar5;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  GameModeType GVar9;
+  GameModeType GVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  cg_t *pcVar12;
-  centity_t *pcVar13;
-  uchar *puVar14;
-  longlong lVar15;
-  int iVar16;
-  Physics_WorldId PVar17;
-  LUITraceQueryResource *pLVar18;
-  RefdefViewOrg *pRVar19;
-  vec3_t *pvVar20;
-  float fVar21;
+  cg_t *pcVar11;
+  centity_t *pcVar12;
+  uchar *detailPriorityMap;
+  longlong lVar13;
+  int iVar14;
+  Physics_WorldId worldId;
+  LUITraceQueryResource *pLVar15;
+  RefdefViewOrg *pRVar16;
+  vec3_t *pvVar17;
+  float fVar18;
   vec3_t local_70;
   Physics_RaycastExtendedData local_60;
   
@@ -1181,19 +1187,19 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( m_localClientNum ))","%s");
   }
-  pcVar12 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  iVar16 = (pcVar12->predictedPlayerState).vehicleState.entity;
-  bVar8 = false;
-  if (iVar16 != 0x7ff) {
-    pcVar13 = CG_GetEntity(this->m_localClientNum,iVar16);
-    bVar8 = false;
-    if ((pcVar13->flags & 1) != 0) {
-      bVar8 = true;
+  pcVar11 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  iVar14 = (pcVar11->predictedPlayerState).vehicleState.entity;
+  bVar7 = false;
+  if (iVar14 != 0x7ff) {
+    pcVar12 = CG_GetEntity(this->m_localClientNum,iVar14);
+    bVar7 = false;
+    if ((pcVar12->flags & 1) != 0) {
+      bVar7 = true;
     }
   }
   if (this->m_numActiveRequests < 8) {
     this_00 = &(this->m_requestQueue).field_0x12c8;
-    fVar21 = 0.0;
+    fVar18 = 0.0;
     do {
       puVar4 = *(undefined1 **)&(this->m_requestQueue).field_0x12d0;
       if (puVar4 == this_00) {
@@ -1203,12 +1209,12 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
                              0x5f,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )",
                              "%s");
         }
-        bVar7 = true;
+        bVar6 = true;
       }
       else {
-        bVar7 = false;
+        bVar6 = false;
       }
-      if (bVar7) {
+      if (bVar6) {
         return;
       }
       puVar4 = *(undefined1 **)&(this->m_requestQueue).field_0x12d0;
@@ -1222,13 +1228,13 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
       }
-      lVar15 = *(longlong *)&(this->m_requestQueue).field_0x12d0;
-      if (lVar15 == 0) {
+      lVar13 = *(longlong *)&(this->m_requestQueue).field_0x12d0;
+      if (lVar13 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164,
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
-      pLVar5 = *(LUITraceRequest **)(lVar15 + 0x10);
+      traceRequest = *(LUITraceRequest **)(lVar13 + 0x10);
       puVar4 = *(undefined1 **)&(this->m_requestQueue).field_0x12d0;
       if (puVar4 == this_00) {
         if (puVar4 == *(undefined1 **)this_00) {
@@ -1240,21 +1246,21 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
       }
-      plVar6 = *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12d0;
-      if (plVar6 == (list_node<LUITraceRequest_*> *)0x0) {
+      plVar5 = *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12d0;
+      if (plVar5 == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x13f,
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
       ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::remove
-                ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,plVar6);
-      if (plVar6 == (list_node<LUITraceRequest_*> *)0x0) {
+                ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)this_00,plVar5);
+      if (plVar5 == (list_node<LUITraceRequest_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
       }
-      plVar6->_padding_ = *(longlong *)&(this->m_requestQueue).field_0x12c0;
-      *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12c0 = plVar6;
+      plVar5->_padding_ = *(longlong *)&(this->m_requestQueue).field_0x12c0;
+      *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12c0 = plVar5;
       puVar4 = &(this->m_activeRequests).field_0x12c0;
       if (*(longlong *)puVar4 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1268,30 +1274,30 @@ void __thiscall LUITraceRunner::StartRequests(LUITraceRunner *this)
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      plVar6 = *(list_node<LUITraceRequest_*> **)puVar4;
-      *(longlong *)puVar4 = plVar6->_padding_;
-      plVar6->_padding_ = 0;
-      plVar6->_padding_ = 0;
-      plVar6->m_data = pLVar5;
+      plVar5 = *(list_node<LUITraceRequest_*> **)puVar4;
+      *(longlong *)puVar4 = plVar5->_padding_;
+      plVar5->_padding_ = 0;
+      plVar5->_padding_ = 0;
+      plVar5->m_data = traceRequest;
       puVar4 = &(this->m_activeRequests).field_0x12c8;
       ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)puVar4,
-                 (list_node<LUITraceRequest_*> *)puVar4,plVar6);
-      uVar11 = pLVar5->entityNum;
-      if (uVar11 == 0x7ff) {
+                 (list_node<LUITraceRequest_*> *)puVar4,plVar5);
+      uVar10 = traceRequest->entityNum;
+      if (uVar10 == 0x7ff) {
 LAB_142625224:
-        if (pLVar5->useClientDetailWorld == false) {
+        if (traceRequest->useClientDetailWorld == false) {
           uVar2 = (this->m_physicsPredictiveResourcePool).m_firstFree;
           if (uVar2 < 8) {
             (this->m_physicsPredictiveResourcePool).m_firstFree =
                  (this->m_physicsPredictiveResourcePool).m_poolData[uVar2];
             (this->m_physicsPredictiveResourcePool).m_poolData[uVar2] = 9;
-            pLVar18 = (this->m_physicsPredictiveResourcePool).m_pool + uVar2;
+            pLVar15 = (this->m_physicsPredictiveResourcePool).m_pool + uVar2;
           }
           else {
-            pLVar18 = (LUITraceQueryResource *)0x0;
+            pLVar15 = (LUITraceQueryResource *)0x0;
           }
-          PVar17 = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+          worldId = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
         }
         else {
           uVar2 = (this->m_physicsDetailResourcePool).m_firstFree;
@@ -1299,38 +1305,38 @@ LAB_142625224:
             (this->m_physicsDetailResourcePool).m_firstFree =
                  (this->m_physicsDetailResourcePool).m_poolData[uVar2];
             (this->m_physicsDetailResourcePool).m_poolData[uVar2] = 9;
-            pLVar18 = (this->m_physicsDetailResourcePool).m_pool + uVar2;
-            PVar17 = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+            pLVar15 = (this->m_physicsDetailResourcePool).m_pool + uVar2;
+            worldId = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
           }
           else {
-            pLVar18 = (LUITraceQueryResource *)0x0;
-            PVar17 = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+            pLVar15 = (LUITraceQueryResource *)0x0;
+            worldId = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
           }
         }
-        if (pLVar18 == (LUITraceQueryResource *)0x0) {
+        if (pLVar15 == (LUITraceQueryResource *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x116,
                              ASSERT_TYPE_ASSERT,"(physicsResource)","%s");
         }
-        if ((pLVar18->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
+        if ((pLVar15->physicsQuery).result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x117,
                              ASSERT_TYPE_ASSERT,"(physicsResource->physicsQuery.result)","%s");
         }
-        pLVar5->physicsResource = pLVar18;
-        (pLVar18->physicsQuery).isComplete = false;
+        traceRequest->physicsResource = pLVar15;
+        (pLVar15->physicsQuery).isComplete = false;
         HavokPhysics_CollisionQueryResult::Reset
-                  ((pLVar5->physicsResource->physicsQuery).result,true);
-        HavokPhysics_IgnoreBodies::Reset(pLVar5->physicsResource->ignoreBodies);
-        if (pLVar5->ignoreEntityNum != 0x7ff) {
+                  ((traceRequest->physicsResource->physicsQuery).result,true);
+        HavokPhysics_IgnoreBodies::Reset(traceRequest->physicsResource->ignoreBodies);
+        if (traceRequest->ignoreEntityNum != 0x7ff) {
           HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                    (pLVar5->physicsResource->ignoreBodies,pLVar5->ignoreEntityNum,true,true,false,
-                     true,true);
+                    (traceRequest->physicsResource->ignoreBodies,traceRequest->ignoreEntityNum,true,
+                     true,false,true,true);
         }
-        if (bVar8) {
+        if (bVar7) {
           HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                    (pLVar5->physicsResource->ignoreBodies,
-                     (pcVar12->predictedPlayerState).vehicleState.entity,true,true,false,true,true);
+                    (traceRequest->physicsResource->ignoreBodies,
+                     (pcVar11->predictedPlayerState).vehicleState.entity,true,true,false,true,true);
         }
         local_60.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
         local_60.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
@@ -1339,47 +1345,48 @@ LAB_142625224:
         local_60.collectInsideHits = false;
         local_60.disableBackFacingTriangleHits = true;
         local_60.contents = 0x808821;
-        local_60.collisionBuffer = fVar21;
-        GVar9 = Com_GameMode_GetActiveGameMode();
-        if (GVar9 == CP) {
+        local_60.collisionBuffer = fVar18;
+        GVar8 = Com_GameMode_GetActiveGameMode();
+        if (GVar8 == CP) {
           local_60.contents = local_60.contents | 2;
         }
-        local_60.ignoreBodies = pLVar5->physicsResource->ignoreBodies;
+        local_60.ignoreBodies = traceRequest->physicsResource->ignoreBodies;
         local_60._32_2_ = local_60._32_2_ & 0xff;
         local_60.insideHitType = Physics_RaycastInsideHitType_InitialInsideHits;
-        if (pLVar5->useClientDetailWorld != false) {
-          puVar14 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-          Physics_AddDetailTrace((pLVar5->physicsResource->physicsQuery).result,puVar14);
+        if (traceRequest->useClientDetailWorld != false) {
+          detailPriorityMap = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+          Physics_AddDetailTrace
+                    ((traceRequest->physicsResource->physicsQuery).result,detailPriorityMap);
         }
-        pRVar1 = &(pcVar12->refdef).view;
+        pRVar1 = &(pcVar11->refdef).view;
         if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                              ASSERT_TYPE_ASSERT,"(refdefView)","%s");
         }
-        uVar11 = (pcVar12->refdef).view.refdefViewOrg_aab;
-        pRVar19 = &(pcVar12->refdef).view.org;
-        if (pRVar19 == (RefdefViewOrg *)0x0) {
+        uVar10 = (pcVar11->refdef).view.refdefViewOrg_aab;
+        pRVar16 = &(pcVar11->refdef).view.org;
+        if (pRVar16 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                              ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
         }
-        uVar10 = (uint)pRVar19 ^ uVar11;
-        local_70.v[0] = (float)((uVar10 + 2) * uVar10 ^ (uint)(pRVar19->org).v[0]);
-        iVar16 = (int)pRVar1;
-        uVar10 = iVar16 + 0xcU ^ uVar11;
-        local_70.v[1] = (float)((uVar10 + 2) * uVar10 ^ (uint)(pcVar12->refdef).view.org.org.v[1]);
-        uVar11 = iVar16 + 0x10U ^ uVar11;
-        local_70.v[2] = (float)((uint)(pcVar12->refdef).view.org.org.v[2] ^ (uVar11 + 2) * uVar11);
+        uVar9 = (uint)pRVar16 ^ uVar10;
+        local_70.v[0] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pRVar16->org).v[0]);
+        iVar14 = (int)pRVar1;
+        uVar9 = iVar14 + 0xcU ^ uVar10;
+        local_70.v[1] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pcVar11->refdef).view.org.org.v[1]);
+        uVar10 = iVar14 + 0x10U ^ uVar10;
+        local_70.v[2] = (float)((uint)(pcVar11->refdef).view.org.org.v[2] ^ (uVar10 + 2) * uVar10);
         Physics_DeferredRaycast
-                  (PVar17,&local_70,&pLVar5->targetPosition,&local_60,
-                   &pLVar5->physicsResource->physicsQuery);
+                  (worldId,&local_70,&traceRequest->targetPosition,&local_60,
+                   &traceRequest->physicsResource->physicsQuery);
         this->m_numActiveRequests = this->m_numActiveRequests + 1;
-        iVar16 = this->m_numActiveRequests;
-        pvVar20 = &local_70;
-        for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        iVar14 = this->m_numActiveRequests;
+        pvVar17 = &local_70;
+        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+          *(undefined1 *)pvVar17 = 0;
+          pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
         }
       }
       else {
@@ -1406,23 +1413,23 @@ LAB_142625224:
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar11) {
+        if (0x7ff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        if ((CgEntitySystem::ms_entitySystemArray[(int)LVar3]->m_entities[(int)uVar11].flags & 1) !=
+        if ((CgEntitySystem::ms_entitySystemArray[(int)LVar3]->m_entities[(int)uVar10].flags & 1) !=
             0) {
-          GetTraceTargetPosition(this,pLVar5,&pLVar5->targetPosition);
+          GetTraceTargetPosition(this,traceRequest,&traceRequest->targetPosition);
           goto LAB_142625224;
         }
-        pLVar5->hasResult = true;
-        pLVar5->result = true;
-        iVar16 = this->m_numActiveRequests;
+        traceRequest->hasResult = true;
+        traceRequest->result = true;
+        iVar14 = this->m_numActiveRequests;
       }
-    } while (iVar16 < 8);
+    } while (iVar14 < 8);
   }
   return;
 }
@@ -1480,23 +1487,23 @@ void __thiscall LUITraceRunner::Frame(LUITraceRunner *this)
 
 void __thiscall
 LUITraceRunner::GetTraceTargetPosition
-          (LUITraceRunner *this,LUITraceRequest *param_1,vec3_t *param_2)
+          (LUITraceRunner *this,LUITraceRequest *traceRequest,vec3_t *outTargetPosition)
 
 {
   short sVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  scr_string_t sVar4;
-  centity_t *pcVar5;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
-  uint uVar7;
+  scr_string_t tagName;
+  centity_t *pose;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
+  uint uVar5;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_68;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (LUITraceRequest *)0x0) {
+  if (traceRequest == (LUITraceRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(traceRequest)","%s");
@@ -1513,32 +1520,32 @@ LUITraceRunner::GetTraceTargetPosition
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( m_localClientNum ))","%s");
   }
-  pcVar5 = CG_GetEntity(this->m_localClientNum,param_1->entityNum);
-  if ((pcVar5->flags & 1) == 0) {
+  pose = CG_GetEntity(this->m_localClientNum,traceRequest->entityNum);
+  if ((pose->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
   MatrixClear33(&local_68);
-  if ((pcVar5->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var6 = ObfuscateGetFunctionPointer_origin((pcVar5->pose).origin.Get_origin,&pcVar5->pose);
-  (*p_Var6)(&(pcVar5->pose).origin.origin.origin,param_2);
-  if ((pcVar5->pose).isPosePrecise != '\0') {
-    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[0]));
-    auVar3 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[1]));
-    param_2->v[0] = (float)(auVar2._0_8_ * 0.000244140625);
-    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)param_2->v[2]));
-    param_2->v[1] = (float)(auVar3._0_8_ * 0.000244140625);
-    param_2->v[2] = (float)(auVar2._0_8_ * 0.000244140625);
+  p_Var4 = ObfuscateGetFunctionPointer_origin((pose->pose).origin.Get_origin,&pose->pose);
+  (*p_Var4)(&(pose->pose).origin.origin.origin,outTargetPosition);
+  if ((pose->pose).isPosePrecise != '\0') {
+    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)outTargetPosition->v[0]));
+    auVar3 = vcvtdq2pd_avx(ZEXT416((uint)outTargetPosition->v[1]));
+    outTargetPosition->v[0] = (float)(auVar2._0_8_ * 0.000244140625);
+    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)outTargetPosition->v[2]));
+    outTargetPosition->v[1] = (float)(auVar3._0_8_ * 0.000244140625);
+    outTargetPosition->v[2] = (float)(auVar2._0_8_ * 0.000244140625);
   }
-  if (param_1->tagName[0] != '\0') {
-    sVar4 = SL_GetString(param_1->tagName,0);
-    uVar7 = (uint)(pcVar5->nextState).number;
-    if (0x9e4 < uVar7) {
+  if (traceRequest->tagName[0] != '\0') {
+    tagName = SL_GetString(traceRequest->tagName,0);
+    uVar5 = (uint)(pose->nextState).number;
+    if (0x9e4 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
@@ -1551,15 +1558,15 @@ LUITraceRunner::GetTraceTargetPosition
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar7 = uVar7 + this->m_localClientNum * 0x9e5;
-    if (0x13c9 < uVar7) {
+    uVar5 = uVar5 + this->m_localClientNum * 0x9e5;
+    if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar1 = clientObjMap[(int)uVar7];
+    sVar1 = clientObjMap[(int)uVar5];
     if (sVar1 != 0) {
       if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1570,17 +1577,18 @@ LUITraceRunner::GetTraceTargetPosition
       }
       if ((DObj *)(s_objBuf + (uint)(int)sVar1) != (DObj *)0x0) {
         CG_DObjGetWorldTagMatrix
-                  (&pcVar5->pose,(DObj *)(s_objBuf + (uint)(int)sVar1),sVar4,&local_68,param_2);
+                  (&pose->pose,(DObj *)(s_objBuf + (uint)(int)sVar1),tagName,&local_68,
+                   outTargetPosition);
       }
     }
-    SL_RemoveRefToString(sVar4);
+    SL_RemoveRefToString(tagName);
   }
   LUI_ComputeWorldOffset
-            (this->m_localClientNum,param_1->entityNum,&local_68,&param_1->tagOffset,
-             &param_1->entityOffset,&param_1->worldOffset,&local_78);
-  param_2->v[0] = local_78.v[0] + param_2->v[0];
-  param_2->v[1] = local_78.v[1] + param_2->v[1];
-  param_2->v[2] = local_78.v[2] + param_2->v[2];
+            (this->m_localClientNum,traceRequest->entityNum,&local_68,&traceRequest->tagOffset,
+             &traceRequest->entityOffset,&traceRequest->worldOffset,&local_78);
+  outTargetPosition->v[0] = local_78.v[0] + outTargetPosition->v[0];
+  outTargetPosition->v[1] = local_78.v[1] + outTargetPosition->v[1];
+  outTargetPosition->v[2] = local_78.v[2] + outTargetPosition->v[2];
   return;
 }
 
@@ -1616,20 +1624,20 @@ LUITraceRunner::GetTraceTargetPosition
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-bool __thiscall LUITraceRunner::IsTargetInFOV(LUITraceRunner *this,LUITraceRequest *param_1)
+bool __thiscall LUITraceRunner::IsTargetInFOV(LUITraceRunner *this,LUITraceRequest *traceRequest)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
-  cg_t *pcVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  cg_t *pcVar2;
+  longlong lVar3;
+  vec3_t *pvVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
+  undefined1 auVar7 [16];
+  float fVar8;
+  undefined1 auVar9 [64];
+  float fVar10;
   undefined1 auStack_b8 [32];
   vec3_t local_98 [2];
   undefined8 local_80;
@@ -1638,32 +1646,32 @@ bool __thiscall LUITraceRunner::IsTargetInFOV(LUITraceRunner *this,LUITraceReque
   
   local_80 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStack_b8;
-  GetTraceTargetPosition(this,param_1,&local_78);
-  pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  pRVar1 = &(pcVar3->refdef).view;
-  RefdefView_GetOrg(pRVar1,local_98);
-  fVar6 = local_78.v[0] - (float)local_98[0]._0_4_;
-  fVar7 = local_78.v[1] - (float)local_98[0]._4_4_;
-  fVar11 = local_78.v[2] - (float)local_98[0]._8_4_;
-  auVar8 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar11 * fVar11));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar10 = ZEXT464(0x3f800000);
-  auVar2 = vblendvps_avx(auVar8,auVar10._0_16_,auVar2);
-  fVar9 = 1.0 / auVar2._0_4_;
-  pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  fVar6 = I_fclamp(fVar7 * fVar9 * *(float *)((longlong)&(pcVar3->refdef).view.axis + 4) +
-                   fVar6 * fVar9 * *(float *)&(pcVar3->refdef).view.axis +
-                   fVar11 * fVar9 * *(float *)((longlong)&(pcVar3->refdef).view.axis + 8),0.0,
-                   auVar10._0_4_);
-  fVar6 = acosf(fVar6);
-  fVar6 = fVar6 * 57.295776;
-  fVar7 = atanf((pRVar1->field0_0x0).fov.tanHalfFovX);
-  pvVar5 = local_98;
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *(undefined1 *)pvVar5 = 0;
-    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+  GetTraceTargetPosition(this,traceRequest,&local_78);
+  pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  refdefView = &(pcVar2->refdef).view;
+  RefdefView_GetOrg(refdefView,local_98);
+  fVar5 = local_78.v[0] - (float)local_98[0]._0_4_;
+  fVar6 = local_78.v[1] - (float)local_98[0]._4_4_;
+  fVar10 = local_78.v[2] - (float)local_98[0]._8_4_;
+  auVar7 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar10 * fVar10));
+  auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar9 = ZEXT464(0x3f800000);
+  auVar1 = vblendvps_avx(auVar7,auVar9._0_16_,auVar1);
+  fVar8 = 1.0 / auVar1._0_4_;
+  pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  fVar5 = I_fclamp(fVar6 * fVar8 * *(float *)((longlong)&(pcVar2->refdef).view.axis + 4) +
+                   fVar5 * fVar8 * *(float *)&(pcVar2->refdef).view.axis +
+                   fVar10 * fVar8 * *(float *)((longlong)&(pcVar2->refdef).view.axis + 8),0.0,
+                   auVar9._0_4_);
+  fVar5 = acosf(fVar5);
+  fVar5 = fVar5 * 57.295776;
+  fVar6 = atanf((refdefView->field0_0x0).fov.tanHalfFovX);
+  pvVar4 = local_98;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar4 = 0;
+    pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
   }
-  return fVar6 <= fVar7 * 57.295776 + 5.0;
+  return fVar5 <= fVar6 * 57.295776 + 5.0;
 }
 
 
@@ -1701,26 +1709,27 @@ bool __thiscall LUITraceRunner::IsTargetInFOV(LUITraceRunner *this,LUITraceReque
 
 LUITraceRequest * __thiscall
 LUITraceRunner::RequestTraceToEntityOffset
-          (LUITraceRunner *this,int param_1,char *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5,uint param_6,bool param_7,bool *param_8,bool param_9)
+          (LUITraceRunner *this,int entityNum,char *tagName,vec3_t *tagOffset,vec3_t *entityOffset,
+          vec3_t *worldOffset,uint ignoreOffsetsForTraces,bool highPriority,
+          bool *outTriviallyNotInSight,bool useClientDetailWorld)
 
 {
-  RefdefView *pRVar1;
-  undefined1 *puVar2;
-  ushort uVar3;
-  list_node<LUITraceRequest_*> *plVar4;
-  undefined1 auVar5 [16];
-  centity_t *pcVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  LUITraceRequest *pLVar9;
-  vec3_t *pvVar10;
-  float fVar11;
+  RefdefView *refdefView;
+  undefined1 *puVar1;
+  ushort uVar2;
+  list_node<LUITraceRequest_*> *plVar3;
+  undefined1 auVar4 [16];
+  centity_t *pcVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  LUITraceRequest *traceRequest;
+  vec3_t *pvVar8;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
   float fVar12;
-  undefined1 auVar13 [16];
+  undefined1 auVar13 [64];
   float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
   undefined1 auStackY_108 [32];
   vec3_t local_c8 [2];
   undefined8 local_b0;
@@ -1746,117 +1755,117 @@ LUITraceRunner::RequestTraceToEntityOffset
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( m_localClientNum ))","%s");
   }
-  pcVar6 = CG_GetEntity(this->m_localClientNum,param_1);
-  if ((pcVar6->flags & 1) == 0) {
-    *param_8 = true;
+  pcVar5 = CG_GetEntity(this->m_localClientNum,entityNum);
+  if ((pcVar5->flags & 1) == 0) {
+    *outTriviallyNotInSight = true;
   }
   else {
-    *param_8 = false;
-    uVar3 = (this->m_requestPool).m_firstFree;
-    if (uVar3 < 200) {
-      (this->m_requestPool).m_firstFree = (this->m_requestPool).m_poolData[uVar3];
-      (this->m_requestPool).m_poolData[uVar3] = 0xc9;
-      pLVar9 = (this->m_requestPool).m_pool + uVar3;
-      if (pLVar9 != (LUITraceRequest *)0x0) {
-        pLVar9->entityNum = param_1;
-        pLVar9->ignoreEntityNum = param_1;
-        Core_strcpy(pLVar9->tagName,0x40,param_2);
-        if ((param_6 & 1) == 0) {
-          (pLVar9->worldOffset).v[0] = param_5->v[0];
-          (pLVar9->worldOffset).v[1] = param_5->v[1];
-          (pLVar9->worldOffset).v[2] = param_5->v[2];
+    *outTriviallyNotInSight = false;
+    uVar2 = (this->m_requestPool).m_firstFree;
+    if (uVar2 < 200) {
+      (this->m_requestPool).m_firstFree = (this->m_requestPool).m_poolData[uVar2];
+      (this->m_requestPool).m_poolData[uVar2] = 0xc9;
+      traceRequest = (this->m_requestPool).m_pool + uVar2;
+      if (traceRequest != (LUITraceRequest *)0x0) {
+        traceRequest->entityNum = entityNum;
+        traceRequest->ignoreEntityNum = entityNum;
+        Core_strcpy(traceRequest->tagName,0x40,tagName);
+        if ((ignoreOffsetsForTraces & 1) == 0) {
+          (traceRequest->worldOffset).v[0] = worldOffset->v[0];
+          (traceRequest->worldOffset).v[1] = worldOffset->v[1];
+          (traceRequest->worldOffset).v[2] = worldOffset->v[2];
         }
-        if ((param_6 & 2) == 0) {
-          (pLVar9->tagOffset).v[0] = param_3->v[0];
-          (pLVar9->tagOffset).v[1] = param_3->v[1];
-          (pLVar9->tagOffset).v[2] = param_3->v[2];
+        if ((ignoreOffsetsForTraces & 2) == 0) {
+          (traceRequest->tagOffset).v[0] = tagOffset->v[0];
+          (traceRequest->tagOffset).v[1] = tagOffset->v[1];
+          (traceRequest->tagOffset).v[2] = tagOffset->v[2];
         }
-        if ((param_6 & 4) == 0) {
-          (pLVar9->entityOffset).v[0] = param_4->v[0];
-          (pLVar9->entityOffset).v[1] = param_4->v[1];
-          (pLVar9->entityOffset).v[2] = param_4->v[2];
+        if ((ignoreOffsetsForTraces & 4) == 0) {
+          (traceRequest->entityOffset).v[0] = entityOffset->v[0];
+          (traceRequest->entityOffset).v[1] = entityOffset->v[1];
+          (traceRequest->entityOffset).v[2] = entityOffset->v[2];
         }
-        pLVar9->useClientDetailWorld = param_9;
-        pLVar9->physicsResource = (LUITraceQueryResource *)0x0;
-        pLVar9->hasResult = false;
-        pLVar9->ripeForCleanup = false;
-        GetTraceTargetPosition(this,pLVar9,&local_a8);
-        pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        pRVar1 = &(pcVar7->refdef).view;
-        RefdefView_GetOrg(pRVar1,local_c8);
-        fVar11 = local_a8.v[0] - (float)local_c8[0]._0_4_;
-        fVar12 = local_a8.v[1] - (float)local_c8[0]._4_4_;
-        fVar16 = local_a8.v[2] - (float)local_c8[0]._8_4_;
-        auVar13 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar16 * fVar16));
-        auVar5 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-        auVar15 = ZEXT464(0x3f800000);
-        auVar5 = vblendvps_avx(auVar13,auVar15._0_16_,auVar5);
-        fVar14 = 1.0 / auVar5._0_4_;
-        pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        fVar11 = I_fclamp(fVar12 * fVar14 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 4) +
-                          fVar11 * fVar14 * *(float *)&(pcVar7->refdef).view.axis +
-                          fVar16 * fVar14 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 8),
-                          0.0,auVar15._0_4_);
-        fVar11 = acosf(fVar11);
-        fVar11 = fVar11 * 57.295776;
-        fVar12 = atanf((pRVar1->field0_0x0).fov.tanHalfFovX);
-        pvVar10 = local_c8;
-        for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+        traceRequest->useClientDetailWorld = useClientDetailWorld;
+        traceRequest->physicsResource = (LUITraceQueryResource *)0x0;
+        traceRequest->hasResult = false;
+        traceRequest->ripeForCleanup = false;
+        GetTraceTargetPosition(this,traceRequest,&local_a8);
+        pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
+        refdefView = &(pcVar6->refdef).view;
+        RefdefView_GetOrg(refdefView,local_c8);
+        fVar9 = local_a8.v[0] - (float)local_c8[0]._0_4_;
+        fVar10 = local_a8.v[1] - (float)local_c8[0]._4_4_;
+        fVar14 = local_a8.v[2] - (float)local_c8[0]._8_4_;
+        auVar11 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar14 * fVar14));
+        auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+        auVar13 = ZEXT464(0x3f800000);
+        auVar4 = vblendvps_avx(auVar11,auVar13._0_16_,auVar4);
+        fVar12 = 1.0 / auVar4._0_4_;
+        pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
+        fVar9 = I_fclamp(fVar10 * fVar12 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 4) +
+                         fVar9 * fVar12 * *(float *)&(pcVar6->refdef).view.axis +
+                         fVar14 * fVar12 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 8),0.0
+                         ,auVar13._0_4_);
+        fVar9 = acosf(fVar9);
+        fVar9 = fVar9 * 57.295776;
+        fVar10 = atanf((refdefView->field0_0x0).fov.tanHalfFovX);
+        pvVar8 = local_c8;
+        for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
         }
-        if (fVar11 <= fVar12 * 57.295776 + 5.0) {
-          puVar2 = &(this->m_requestQueue).field_0x12c0;
-          if (!param_7) {
-            if (*(longlong *)puVar2 == 0) {
+        if (fVar9 <= fVar10 * 57.295776 + 5.0) {
+          puVar1 = &(this->m_requestQueue).field_0x12c0;
+          if (!highPriority) {
+            if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                  ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                  "This container was memset to zero");
             }
-            if (*(undefined1 **)puVar2 != puVar2) {
-              plVar4 = *(list_node<LUITraceRequest_*> **)puVar2;
-              *(longlong *)puVar2 = plVar4->_padding_;
-              plVar4->_padding_ = 0;
-              plVar4->_padding_ = 0;
-              plVar4->m_data = pLVar9;
-              puVar2 = &(this->m_requestQueue).field_0x12c8;
+            if (*(undefined1 **)puVar1 != puVar1) {
+              plVar3 = *(list_node<LUITraceRequest_*> **)puVar1;
+              *(longlong *)puVar1 = plVar3->_padding_;
+              plVar3->_padding_ = 0;
+              plVar3->_padding_ = 0;
+              plVar3->m_data = traceRequest;
+              puVar1 = &(this->m_requestQueue).field_0x12c8;
               ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::
-              insert_before((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)puVar2,
-                            (list_node<LUITraceRequest_*> *)puVar2,plVar4);
-              return pLVar9;
+              insert_before((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)puVar1,
+                            (list_node<LUITraceRequest_*> *)puVar1,plVar3);
+              return traceRequest;
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          if (*(longlong *)puVar2 == 0) {
+          if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                "This container was memset to zero");
           }
-          if (*(undefined1 **)puVar2 != puVar2) {
-            plVar4 = *(list_node<LUITraceRequest_*> **)puVar2;
-            *(longlong *)puVar2 = plVar4->_padding_;
-            plVar4->_padding_ = 0;
-            plVar4->_padding_ = 0;
-            plVar4->m_data = pLVar9;
+          if (*(undefined1 **)puVar1 != puVar1) {
+            plVar3 = *(list_node<LUITraceRequest_*> **)puVar1;
+            *(longlong *)puVar1 = plVar3->_padding_;
+            plVar3->_padding_ = 0;
+            plVar3->_padding_ = 0;
+            plVar3->m_data = traceRequest;
             ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::
             insert_before((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)
                           &(this->m_requestQueue).field_0x12c8,
                           *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12d0,
-                          plVar4);
-            return pLVar9;
+                          plVar3);
+            return traceRequest;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        *param_8 = true;
-        LUIPool<LUITraceRequest,200,1>::Free(&this->m_requestPool,pLVar9);
+        *outTriviallyNotInSight = true;
+        LUIPool<LUITraceRequest,200,1>::Free(&this->m_requestPool,traceRequest);
       }
     }
   }
@@ -1873,38 +1882,39 @@ LUITraceRunner::RequestTraceToEntityOffset
 
 LUITraceRequest * __thiscall
 LUITraceRunner::RequestTraceToPosition
-          (LUITraceRunner *this,vec3_t *param_1,int param_2,bool param_3,bool param_4)
+          (LUITraceRunner *this,vec3_t *position,int ignoreEntityNum,bool highPriority,
+          bool useClientDetailWorld)
 
 {
   undefined1 *puVar1;
   ushort uVar2;
-  list_node<LUITraceRequest_*> *plVar3;
-  LUITraceRequest *pLVar4;
-  list_node<LUITraceRequest_*> *plVar5;
+  list_node<LUITraceRequest_*> *p_posNode;
+  LUITraceRequest *pLVar3;
+  list_node<LUITraceRequest_*> *p_newNode;
   
   uVar2 = (this->m_requestPool).m_firstFree;
   if (uVar2 < 200) {
     (this->m_requestPool).m_firstFree = (this->m_requestPool).m_poolData[uVar2];
     (this->m_requestPool).m_poolData[uVar2] = 0xc9;
-    pLVar4 = (this->m_requestPool).m_pool + uVar2;
-    if (pLVar4 != (LUITraceRequest *)0x0) {
-      pLVar4->entityNum = 0x7ff;
-      pLVar4->ignoreEntityNum = param_2;
-      pLVar4->tagName[0] = '\0';
+    pLVar3 = (this->m_requestPool).m_pool + uVar2;
+    if (pLVar3 != (LUITraceRequest *)0x0) {
+      pLVar3->entityNum = 0x7ff;
+      pLVar3->ignoreEntityNum = ignoreEntityNum;
+      pLVar3->tagName[0] = '\0';
       puVar1 = &(this->m_requestQueue).field_0x12c0;
-      *(undefined8 *)&pLVar4->tagOffset = 0;
-      *(undefined8 *)((longlong)&pLVar4->tagOffset + 8) = 0;
-      *(undefined8 *)((longlong)&pLVar4->entityOffset + 4) = 0;
-      *(undefined8 *)&pLVar4->worldOffset = 0;
-      (pLVar4->worldOffset).v[2] = 0.0;
-      pLVar4->useClientDetailWorld = param_4;
-      pLVar4->physicsResource = (LUITraceQueryResource *)0x0;
-      pLVar4->hasResult = false;
-      pLVar4->ripeForCleanup = false;
-      (pLVar4->targetPosition).v[0] = param_1->v[0];
-      (pLVar4->targetPosition).v[1] = param_1->v[1];
-      (pLVar4->targetPosition).v[2] = param_1->v[2];
-      if (param_3) {
+      *(undefined8 *)&pLVar3->tagOffset = 0;
+      *(undefined8 *)((longlong)&pLVar3->tagOffset + 8) = 0;
+      *(undefined8 *)((longlong)&pLVar3->entityOffset + 4) = 0;
+      *(undefined8 *)&pLVar3->worldOffset = 0;
+      (pLVar3->worldOffset).v[2] = 0.0;
+      pLVar3->useClientDetailWorld = useClientDetailWorld;
+      pLVar3->physicsResource = (LUITraceQueryResource *)0x0;
+      pLVar3->hasResult = false;
+      pLVar3->ripeForCleanup = false;
+      (pLVar3->targetPosition).v[0] = position->v[0];
+      (pLVar3->targetPosition).v[1] = position->v[1];
+      (pLVar3->targetPosition).v[2] = position->v[2];
+      if (highPriority) {
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1923,12 +1933,12 @@ LUITraceRunner::RequestTraceToPosition
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar5 = *(list_node<LUITraceRequest_*> **)puVar1;
-        *(longlong *)puVar1 = plVar5->_padding_;
-        plVar5->_padding_ = 0;
-        plVar5->_padding_ = 0;
-        plVar5->m_data = pLVar4;
-        plVar3 = *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12d0;
+        p_newNode = *(list_node<LUITraceRequest_*> **)puVar1;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        p_newNode->m_data = pLVar3;
+        p_posNode = *(list_node<LUITraceRequest_*> **)&(this->m_requestQueue).field_0x12d0;
       }
       else {
         if (*(longlong *)puVar1 == 0) {
@@ -1949,17 +1959,17 @@ LUITraceRunner::RequestTraceToPosition
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar5 = *(list_node<LUITraceRequest_*> **)puVar1;
-        plVar3 = (list_node<LUITraceRequest_*> *)&(this->m_requestQueue).field_0x12c8;
-        *(longlong *)puVar1 = plVar5->_padding_;
-        plVar5->_padding_ = 0;
-        plVar5->_padding_ = 0;
-        plVar5->m_data = pLVar4;
+        p_newNode = *(list_node<LUITraceRequest_*> **)puVar1;
+        p_posNode = (list_node<LUITraceRequest_*> *)&(this->m_requestQueue).field_0x12c8;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        p_newNode->m_data = pLVar3;
       }
       ntl::internal::list_head_base<ntl::internal::list_node<LUITraceRequest_*>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<LUITraceRequest_*>_> *)
-                 &(this->m_requestQueue).field_0x12c8,plVar3,plVar5);
-      return pLVar4;
+                 &(this->m_requestQueue).field_0x12c8,p_posNode,p_newNode);
+      return pLVar3;
     }
   }
   return (LUITraceRequest *)0x0;
@@ -1973,7 +1983,7 @@ LUITraceRunner::RequestTraceToPosition
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall LUITraceRunner::HasTraceResult(LUITraceRunner *this,LUITraceRequest *param_1)
+bool __thiscall LUITraceRunner::HasTraceResult(LUITraceRunner *this,LUITraceRequest *ticket)
 
 {
   undefined1 *puVar1;
@@ -1983,14 +1993,14 @@ bool __thiscall LUITraceRunner::HasTraceResult(LUITraceRunner *this,LUITraceRequ
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  if (param_1 != (LUITraceRequest *)0x0) {
+  if (ticket != (LUITraceRequest *)0x0) {
     puVar1 = *(undefined1 **)&(this->m_activeRequests).field_0x12d0;
     while( true ) {
       if (puVar1 == &(this->m_activeRequests).field_0x12c8) {
         return false;
       }
       if (puVar1 == (undefined1 *)0x0) break;
-      if (*(LUITraceRequest **)(puVar1 + 0x10) == param_1) {
+      if (*(LUITraceRequest **)(puVar1 + 0x10) == ticket) {
         if ((*(LUITraceRequest **)(puVar1 + 0x10))->hasResult == false) {
           return false;
         }
@@ -2016,7 +2026,7 @@ bool __thiscall LUITraceRunner::HasTraceResult(LUITraceRunner *this,LUITraceRequ
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-LUITraceRunner::GetTraceResult(LUITraceRunner *this,LUITraceRequest *param_1,bool *param_2)
+LUITraceRunner::GetTraceResult(LUITraceRunner *this,LUITraceRequest *ticket,bool *outHit)
 
 {
   undefined1 *puVar1;
@@ -2027,7 +2037,7 @@ LUITraceRunner::GetTraceResult(LUITraceRunner *this,LUITraceRequest *param_1,boo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_traces.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
   }
-  if (param_1 != (LUITraceRequest *)0x0) {
+  if (ticket != (LUITraceRequest *)0x0) {
     puVar1 = *(undefined1 **)&(this->m_activeRequests).field_0x12d0;
     while( true ) {
       if (puVar1 == &(this->m_activeRequests).field_0x12c8) {
@@ -2035,11 +2045,11 @@ LUITraceRunner::GetTraceResult(LUITraceRunner *this,LUITraceRequest *param_1,boo
       }
       if (puVar1 == (undefined1 *)0x0) break;
       pLVar2 = *(LUITraceRequest **)(puVar1 + 0x10);
-      if (pLVar2 == param_1) {
+      if (pLVar2 == ticket) {
         if (pLVar2->hasResult == false) {
           return false;
         }
-        *param_2 = pLVar2->result;
+        *outHit = pLVar2->result;
         pLVar2->ripeForCleanup = true;
         return true;
       }

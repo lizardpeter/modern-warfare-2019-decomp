@@ -92,19 +92,19 @@ bool __thiscall Online_Friends::PlatformInit(Online_Friends *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Friends::UpdateNeeded(Online_Friends *this,int param_1)
+bool __thiscall Online_Friends::UpdateNeeded(Online_Friends *this,int localControllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(localControllerIndex);
   if (this->m_friendClientListGlobal[(int)LVar2].dirty != false) {
     bVar1 = Live_IsSystemUiActive();
     if (!bVar1) {
@@ -120,7 +120,7 @@ bool __thiscall Online_Friends::UpdateNeeded(Online_Friends *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -129,27 +129,27 @@ void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int param_1
   int iVar4;
   uint uVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_friendClientListGlobal[(int)LVar3].dirty != false) {
     bVar2 = Live_IsSystemUiActive();
     if (!bVar2) {
       iVar4 = Sys_Milliseconds();
-      bVar2 = Live_UserIsGuest(param_1);
+      bVar2 = Live_UserIsGuest(controllerIndex);
       if (!bVar2) {
-        bVar2 = Live_IsUserSignedInToLive(param_1);
+        bVar2 = Live_IsUserSignedInToLive(controllerIndex);
         if (bVar2) {
-          LVar3 = CL_Mgr_GetClientFromController(param_1);
+          LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
           if ((this->m_friendClientLists[(int)LVar3][1].isUpdating == false) &&
              (this->m_friendEnumerateRetryTime <= iVar4)) {
             bVar2 = Live_HasWANConnectivity();
             if (bVar2) {
-              RequestPresenceForPeopleGroup(this,param_1);
+              RequestPresenceForPeopleGroup(this,controllerIndex);
             }
             else {
               this->m_friendEnumerateRetryCount = this->m_friendEnumerateRetryCount + 1;
@@ -163,11 +163,11 @@ void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int param_1
       LiveParty_ForceSystemPartyPresenceRefresh();
     }
   }
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_friendClientListGlobal[(int)LVar3].refreshRequired != false) {
-    OnFriendsRefreshRequired(this,param_1);
+    OnFriendsRefreshRequired(this,controllerIndex);
   }
-  LUI_DataBindingLive_UpdateFriends(param_1);
+  LUI_DataBindingLive_UpdateFriends(controllerIndex);
   pdVar1 = DVARBOOL_online_crossplay_friends_enabled;
   if (DVARBOOL_online_crossplay_friends_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -176,9 +176,9 @@ void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int param_1
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_crossplay_friends_enabled);
   if ((pdVar1->current).enabled != false) {
-    Crossplay_FetchFriendsList(this,param_1);
-    Crossplay_FetchIncomingFriendRequests(this,param_1);
-    Crossplay_FetchOutgoingFriendRequests(this,param_1);
+    Crossplay_FetchFriendsList(this,controllerIndex);
+    Crossplay_FetchIncomingFriendRequests(this,controllerIndex);
+    Crossplay_FetchOutgoingFriendRequests(this,controllerIndex);
   }
   return;
 }
@@ -188,7 +188,7 @@ void __thiscall Online_Friends::ControllerFrame(Online_Friends *this,int param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::EnumerateFriends(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::EnumerateFriends(Online_Friends *this,int localControllerIndex)
 
 {
   bool bVar1;
@@ -197,11 +197,11 @@ void __thiscall Online_Friends::EnumerateFriends(Online_Friends *this,int param_
   uint uVar4;
   
   iVar2 = Sys_Milliseconds();
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(localControllerIndex);
   if (!bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
     if (bVar1) {
-      LVar3 = CL_Mgr_GetClientFromController(param_1);
+      LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
       if ((this->m_friendClientLists[(int)LVar3][1].isUpdating == false) &&
          (this->m_friendEnumerateRetryTime <= iVar2)) {
         bVar1 = Live_HasWANConnectivity();
@@ -211,7 +211,7 @@ void __thiscall Online_Friends::EnumerateFriends(Online_Friends *this,int param_
           this->m_friendEnumerateRetryTime = uVar4 * 1000 + iVar2;
           return;
         }
-        RequestPresenceForPeopleGroup(this,param_1);
+        RequestPresenceForPeopleGroup(this,localControllerIndex);
       }
     }
   }
@@ -223,14 +223,14 @@ void __thiscall Online_Friends::EnumerateFriends(Online_Friends *this,int param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall Online_Friends::RetryEnumerateFriends(Online_Friends *this,int param_1)
+int __thiscall Online_Friends::RetryEnumerateFriends(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   uint uVar2;
   int iVar3;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   this->m_friendEnumerateRetryCount = this->m_friendEnumerateRetryCount + 1;
   uVar2 = Live_GenerateRandomTimeToRetryInSeconds(this->m_friendEnumerateRetryCount,0x1e);
   iVar3 = Sys_Milliseconds();
@@ -247,15 +247,15 @@ int __thiscall Online_Friends::RetryEnumerateFriends(Online_Friends *this,int pa
 
 void __thiscall
 Online_Friends::OnRequestBatchProfileInformationComplete
-          (Online_Friends *this,int param_1,
-          IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *param_2)
+          (Online_Friends *this,int localControllerIndex,
+          IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *userProfiles)
 
 {
   longlong *plVar1;
   int iVar2;
   LocalClientNum_t LVar3;
   String *pSVar4;
-  String *pSVar5;
+  String *string;
   uint local_res10 [2];
   longlong *local_res18;
   longlong *local_res20;
@@ -265,25 +265,25 @@ Online_Friends::OnRequestBatchProfileInformationComplete
   String *local_40;
   
   local_50 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
+  if (userProfiles == (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(userProfiles)","%s");
   }
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,local_res10);
+  iVar2 = (**(code **)(*(longlong *)userProfiles + 0x38))(userProfiles,local_res10);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
   Com_Printf(0x19,"OnRequestBatchProfileInformationComplete returned %d profiles\n");
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,local_res10);
+  LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
+  iVar2 = (**(code **)(*(longlong *)userProfiles + 0x38))(userProfiles,local_res10);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -291,14 +291,14 @@ Online_Friends::OnRequestBatchProfileInformationComplete
   pSVar4 = (String *)0x0;
   if (local_res10[0] != 0) {
     while( true ) {
-      iVar2 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,local_res10);
+      iVar2 = (**(code **)(*(longlong *)userProfiles + 0x38))(userProfiles,local_res10);
       if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
       }
       if (local_res10[0] <= (uint)pSVar4) break;
       local_res18 = (longlong *)0x0;
-      iVar2 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,pSVar4,&local_res18);
+      iVar2 = (**(code **)(*(longlong *)userProfiles + 0x30))(userProfiles,pSVar4,&local_res18);
       plVar1 = local_res18;
       if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -324,31 +324,31 @@ Online_Friends::OnRequestBatchProfileInformationComplete
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
       }
-      pSVar5 = (String *)0x0;
+      string = (String *)0x0;
       if ((local_res20 != (longlong *)0x0) &&
-         (iVar2 = __Platform_WindowsDuplicateString(local_res20,&local_58), pSVar5 = local_58,
+         (iVar2 = __Platform_WindowsDuplicateString(local_res20,&local_58), string = local_58,
          iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
       }
       __Platform_WindowsDeleteString(local_res20);
-      local_40 = pSVar5;
+      local_40 = string;
       ConvertStringGamertagToDisplayableBuffer
-                (pSVar5,this->m_friendClientLists[(int)LVar3][1].friends[(longlong)pSVar4].
+                (string,this->m_friendClientLists[(int)LVar3][1].friends[(longlong)pSVar4].
                         szGamertag,0x44);
-      __Platform_WindowsDeleteString(pSVar5);
+      __Platform_WindowsDeleteString(string);
       (**(code **)(*plVar1 + 0x10))(plVar1);
       pSVar4 = (String *)(ulonglong)((uint)pSVar4 + 1);
     }
   }
   this->m_friendClientLists[(int)LVar3][1].isUpdating = false;
-  (**(code **)(this->_padding_ + 0x78))(this,param_1);
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  (**(code **)(this->_padding_ + 0x78))(this,localControllerIndex);
+  LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
   this->m_friendClientLists[(int)LVar3][1].isUpdating = false;
   this->m_friendClientListGlobal[(int)LVar3].refreshRequired = true;
   this->m_friendEnumerateRetryTime = 0;
   this->m_friendEnumerateRetryCount = 0;
-  ProcessPreviousXUIDsForUnsubscribe(param_1);
+  ProcessPreviousXUIDsForUnsubscribe(localControllerIndex);
   return;
 }
 
@@ -357,28 +357,29 @@ Online_Friends::OnRequestBatchProfileInformationComplete
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::RequestBatchProfileInformation(Online_Friends *this,int param_1)
+void __thiscall
+Online_Friends::RequestBatchProfileInformation(Online_Friends *this,int localControllerIndex)
 
 {
   uint uVar1;
-  ulong64 uVar2;
-  String *pSVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  XboxLiveContext *pXVar8;
+  ulong64 platformId;
+  String *pSVar2;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  int iVar5;
+  LocalClientNum_t LVar6;
+  XboxLiveContext *pXVar7;
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this_00;
-  friendList_t *pfVar9;
-  IVectorView<Platform::String__> *pIVar10;
+  friendList_t *pfVar8;
+  IVectorView<Platform::String__> *pIVar9;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-  *pAVar11;
-  String *pSVar12;
+  *pAVar10;
+  String *pSVar11;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-  *pAVar13;
-  uint uVar14;
-  uint uVar15;
-  String *pSVar16;
+  *pAVar12;
+  uint friendIndex;
+  uint uVar13;
+  String *pSVar14;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
   *local_res20;
   String *local_a8;
@@ -397,37 +398,37 @@ void __thiscall Online_Friends::RequestBatchProfileInformation(Online_Friends *t
   *local_48;
   
   local_60 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  pSVar16 = (String *)
-            (this->m_friendClientListGlobal[(longlong)(int)LVar5 + -1].userIdResolveState + 0x4a0);
-  local_a8 = pSVar16;
-  pXVar8 = Live_GetUsersXboxLiveContext(param_1);
-  local_90 = pXVar8;
-  local_58 = pXVar8;
-  if (pXVar8 != (XboxLiveContext *)0x0) {
-    (**(code **)(*(longlong *)pXVar8 + 8))(pXVar8);
-    (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
+  LVar4 = CL_Mgr_GetClientFromController(localControllerIndex);
+  pSVar14 = (String *)
+            (this->m_friendClientListGlobal[(longlong)(int)LVar4 + -1].userIdResolveState + 0x4a0);
+  local_a8 = pSVar14;
+  pXVar7 = Live_GetUsersXboxLiveContext(localControllerIndex);
+  local_90 = pXVar7;
+  local_58 = pXVar7;
+  if (pXVar7 != (XboxLiveContext *)0x0) {
+    (**(code **)(*(longlong *)pXVar7 + 8))(pXVar7);
+    (**(code **)(*(longlong *)pXVar7 + 0x10))(pXVar7);
   }
-  if (((*(int *)&pSVar16[1].__abi_reference_count.__pUnkMarshal == 0) ||
-      (bVar4 = Live_UserIsGuest(param_1), bVar4)) ||
-     (bVar4 = Live_IsUserSignedInToLive(param_1), !bVar4)) {
-    if (pXVar8 == (XboxLiveContext *)0x0) {
+  if (((*(int *)&pSVar14[1].__abi_reference_count.__pUnkMarshal == 0) ||
+      (bVar3 = Live_UserIsGuest(localControllerIndex), bVar3)) ||
+     (bVar3 = Live_IsUserSignedInToLive(localControllerIndex), !bVar3)) {
+    if (pXVar7 == (XboxLiveContext *)0x0) {
       return;
     }
   }
   else {
-    if (pXVar8 == (XboxLiveContext *)0x0) {
+    if (pXVar7 == (XboxLiveContext *)0x0) {
       return;
     }
-    pSVar12 = (String *)(this->m_friendClientLists[(int)LVar5] + 1);
-    local_a0 = pSVar12;
-    if (*(bool *)&pSVar12[0x12c0]._padding_ == false) {
+    pSVar11 = (String *)(this->m_friendClientLists[(int)LVar4] + 1);
+    local_a0 = pSVar11;
+    if (*(bool *)&pSVar11[0x12c0]._padding_ == false) {
       local_res20 = Platform::Details::Heap::Allocate(0x68,0x90);
       this_00 = Platform::Collections::
                 Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
@@ -442,11 +443,11 @@ void __thiscall Online_Friends::RequestBatchProfileInformation(Online_Friends *t
       }
       local_res20 = (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
                      *)0x0;
-      iVar6 = (**(code **)(*(longlong *)pXVar8 + 0x38))(pXVar8,&local_res20);
-      pAVar13 = local_res20;
-      if (iVar6 < 0) {
+      iVar5 = (**(code **)(*(longlong *)pXVar7 + 0x38))(pXVar7,&local_res20);
+      pAVar12 = local_res20;
+      if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar6);
+        __abi_WinRTraiseException(iVar5);
       }
       local_88 = local_res20;
       if (local_res20 !=
@@ -459,75 +460,76 @@ void __thiscall Online_Friends::RequestBatchProfileInformation(Online_Friends *t
            *)0x0) {
         (**(code **)(local_res20->_padding_ + 0x10))();
       }
-      local_98 = pAVar13;
-      if (pAVar13 !=
+      local_98 = pAVar12;
+      if (pAVar12 !=
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
            *)0x0) {
-        (**(code **)(pAVar13->_padding_ + 8))(pAVar13);
+        (**(code **)(pAVar12->_padding_ + 8))(pAVar12);
       }
-      local_48 = pAVar13;
-      if (pAVar13 !=
+      local_48 = pAVar12;
+      if (pAVar12 !=
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
            *)0x0) {
-        (**(code **)(pAVar13->_padding_ + 0x10))(pAVar13);
+        (**(code **)(pAVar12->_padding_ + 0x10))(pAVar12);
       }
-      pSVar3 = local_a8;
-      uVar15 = 0;
-      if (*(int *)&pSVar16[1].__abi_reference_count.__pUnkMarshal != 0) {
+      pSVar2 = local_a8;
+      uVar13 = 0;
+      if (*(int *)&pSVar14[1].__abi_reference_count.__pUnkMarshal != 0) {
         do {
           local_a8 = (String *)0x0;
           local_98 = (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                      *)(pSVar12 + (ulonglong)uVar15 * 4);
-          uVar2 = local_98->_padding_;
-          pfVar9 = GetFriendList(this,param_1);
-          LVar7 = CL_Mgr_GetClientFromController(param_1);
-          uVar14 = 0;
-          uVar1 = this->m_friendClientListGlobal[(int)LVar7].count;
+                      *)(pSVar11 + (ulonglong)uVar13 * 4);
+          platformId = local_98->_padding_;
+          pfVar8 = GetFriendList(this,localControllerIndex);
+          LVar6 = CL_Mgr_GetClientFromController(localControllerIndex);
+          friendIndex = 0;
+          uVar1 = this->m_friendClientListGlobal[(int)LVar6].count;
           if (uVar1 != 0) {
             do {
-              if (uVar2 == pfVar9->friends[0].platformId) {
-                if (uVar14 != 0xffffffff) {
-                  GetGamertag(this,param_1,uVar14,(char *)&local_98->_padding_,0x44);
+              if (platformId == pfVar8->friends[0].platformId) {
+                if (friendIndex != 0xffffffff) {
+                  GetGamertag(this,localControllerIndex,friendIndex,(char *)&local_98->_padding_,
+                              0x44);
                   goto LAB_1426768f4;
                 }
                 break;
               }
-              uVar14 = uVar14 + 1;
-              pfVar9 = (friendList_t *)(pfVar9->friends + 1);
-            } while (uVar14 < uVar1);
+              friendIndex = friendIndex + 1;
+              pfVar8 = (friendList_t *)(pfVar8->friends + 1);
+            } while (friendIndex < uVar1);
           }
-          ConvertPlatformIdToPlatformString(uVar2,&local_a8);
+          ConvertPlatformIdToPlatformString(platformId,&local_a8);
           Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
           [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(this_00,local_a8);
 LAB_1426768f4:
           __Platform_WindowsDeleteString(local_a8);
-          uVar15 = uVar15 + 1;
-          pSVar12 = local_a0;
-          pAVar13 = local_88;
-          pXVar8 = local_90;
-        } while (uVar15 < *(uint *)&pSVar3[1].__abi_reference_count.__pUnkMarshal);
+          uVar13 = uVar13 + 1;
+          pSVar11 = local_a0;
+          pAVar12 = local_88;
+          pXVar7 = local_90;
+        } while (uVar13 < *(uint *)&pSVar2[1].__abi_reference_count.__pUnkMarshal);
       }
       if ((int)((*(longlong **)&this_00->m_vec)[1] - **(longlong **)&this_00->m_vec >> 3) == 0) {
-        CompleteEnumerateFriends(this,param_1);
+        CompleteEnumerateFriends(this,localControllerIndex);
       }
       else {
-        Live_GetPlatformUserId(param_1);
-        Live_GetLocalClientName(param_1);
+        Live_GetPlatformUserId(localControllerIndex);
+        Live_GetLocalClientName(localControllerIndex);
         Com_Printf(0x19,
                    "Calling GetUserProfilesAsync for %s platformId %llx controller %d, for %d platformIds\n"
                   );
         *(bool *)&local_a0[0x12c0]._padding_ = true;
-        pIVar10 = Platform::Collections::
-                  Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-                  Foundation::Collections::IVector<Platform::String_^>]::GetView(this_00);
+        pIVar9 = Platform::Collections::
+                 Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
+                 Foundation::Collections::IVector<Platform::String_^>]::GetView(this_00);
         local_a8 = (String *)0x0;
         local_98 = (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                    *)pIVar10;
-        iVar6 = (**(code **)(pAVar13->_padding_ + 0x38))(pAVar13,pIVar10,&local_a8);
-        pSVar16 = local_a8;
-        if (iVar6 < 0) {
+                    *)pIVar9;
+        iVar5 = (**(code **)(pAVar12->_padding_ + 0x38))(pAVar12,pIVar9,&local_a8);
+        pSVar14 = local_a8;
+        if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar6);
+          __abi_WinRTraiseException(iVar5);
         }
         if (local_a8 != (String *)0x0) {
           (**(code **)(((IW_XB3_FRIEND *)&local_a8->_padding_)->platformId + 8))();
@@ -535,48 +537,48 @@ LAB_1426768f4:
         if (local_a8 != (String *)0x0) {
           (**(code **)(((IW_XB3_FRIEND *)&local_a8->_padding_)->platformId + 0x10))();
         }
-        local_a0 = pSVar16;
-        if (pSVar16 != (String *)0x0) {
-          (**(code **)(((IW_XB3_FRIEND *)&pSVar16->_padding_)->platformId + 8))(pSVar16);
+        local_a0 = pSVar14;
+        if (pSVar14 != (String *)0x0) {
+          (**(code **)(((IW_XB3_FRIEND *)&pSVar14->_padding_)->platformId + 8))(pSVar14);
         }
-        local_a0 = pSVar16;
-        if (pSVar16 != (String *)0x0) {
-          (**(code **)(((IW_XB3_FRIEND *)&pSVar16->_padding_)->platformId + 0x10))(pSVar16);
+        local_a0 = pSVar14;
+        if (pSVar14 != (String *)0x0) {
+          (**(code **)(((IW_XB3_FRIEND *)&pSVar14->_padding_)->platformId + 0x10))(pSVar14);
         }
-        if (pIVar10 != (IVectorView<Platform::String__> *)0x0) {
-          (**(code **)(*(longlong *)pIVar10 + 0x10))(pIVar10);
+        if (pIVar9 != (IVectorView<Platform::String__> *)0x0) {
+          (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
         }
         local_98 = Platform::Details::Heap::Allocate(0x18,0x130);
-        local_78.localControllerIndex = param_1;
-        local_78.localClientNum = LVar5;
+        local_78.localControllerIndex = localControllerIndex;
+        local_78.localClientNum = LVar4;
         local_78.__this = this;
-        pAVar11 = Windows::Foundation::
+        pAVar10 = Windows::Foundation::
                   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
                   ::
                   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__><<lambda_4566892f595a03151501b28079b00ae0>_>
                             (local_98,&local_78,Any,false);
-        iVar6 = (**(code **)(((IW_XB3_FRIEND *)&pSVar16->_padding_)->platformId + 0x30))
-                          (pSVar16,pAVar11);
-        if (iVar6 < 0) {
+        iVar5 = (**(code **)(((IW_XB3_FRIEND *)&pSVar14->_padding_)->platformId + 0x30))
+                          (pSVar14,pAVar10);
+        if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar6);
+          __abi_WinRTraiseException(iVar5);
         }
-        if (pAVar11 !=
+        if (pAVar10 !=
             (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
              *)0x0) {
-          (**(code **)(pAVar11->_padding_ + 0x10))(pAVar11);
+          (**(code **)(pAVar10->_padding_ + 0x10))(pAVar10);
         }
-        (**(code **)(((IW_XB3_FRIEND *)&pSVar16->_padding_)->platformId + 0x10))(pSVar16);
+        (**(code **)(((IW_XB3_FRIEND *)&pSVar14->_padding_)->platformId + 0x10))(pSVar14);
       }
-      if (pAVar13 !=
+      if (pAVar12 !=
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
            *)0x0) {
-        (**(code **)(pAVar13->_padding_ + 0x10))(pAVar13);
+        (**(code **)(pAVar12->_padding_ + 0x10))(pAVar12);
       }
       (**(code **)(this_00->_padding_ + 0x10))(this_00);
     }
   }
-  (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
+  (**(code **)(*(longlong *)pXVar7 + 0x10))(pXVar7);
   return;
 }
 
@@ -587,24 +589,24 @@ void __thiscall
 <lambda_4566892f595a03151501b28079b00ae0>::operator()
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-          *param_1,AsyncStatus param_2)
+          *operation,AsyncStatus status)
 
 {
-  IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *pIVar1;
-  int iVar2;
+  IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *userProfiles;
+  int __hrArg;
   IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *local_res20;
   
   Com_Printf(0x19,"GetUserProfilesAsync completed successfully\n");
-  if (param_2 == Completed) {
+  if (status == Completed) {
     Com_Printf(0x19,"======================= GetUserProfilesAsync Completed\n");
     *(undefined1 *)((longlong)*(int *)((longlong)this + 8) * 0xbbc8 + 0xa928 + *(longlong *)this) =
          0;
     local_res20 = (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0;
-    iVar2 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
-    pIVar1 = local_res20;
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)(*(longlong *)operation + 0x40))(operation,&local_res20);
+    userProfiles = local_res20;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res20 != (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
       (**(code **)(*(longlong *)local_res20 + 8))();
@@ -613,12 +615,12 @@ void __thiscall
       (**(code **)(*(longlong *)local_res20 + 0x10))();
     }
     Online_Friends::OnRequestBatchProfileInformationComplete
-              (*(Online_Friends **)this,*(int *)((longlong)this + 0xc),pIVar1);
-    if (pIVar1 != (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
+              (*(Online_Friends **)this,*(int *)((longlong)this + 0xc),userProfiles);
+    if (userProfiles != (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
+      (**(code **)(*(longlong *)userProfiles + 0x10))(userProfiles);
     }
   }
-  if (param_2 == Error) {
+  if (status == Error) {
     Online_Friends::RetryEnumerateFriends(*(Online_Friends **)this,*(int *)((longlong)this + 0xc));
     Com_Printf(0x19,
                "======================= GetUserProfilesAsync asyncAction Error, next retry at %i.\n"
@@ -691,24 +693,25 @@ undefined *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::CompleteEnumerateFriends(Online_Friends *this,int param_1)
+void __thiscall
+Online_Friends::CompleteEnumerateFriends(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   this->m_friendClientLists[(int)LVar1][1].isUpdating = false;
   this->m_friendClientListGlobal[(int)LVar1].refreshRequired = true;
   this->m_friendEnumerateRetryTime = 0;
   this->m_friendEnumerateRetryCount = 0;
-  ProcessPreviousXUIDsForUnsubscribe(param_1);
+  ProcessPreviousXUIDsForUnsubscribe(localControllerIndex);
   return;
 }
 
 
 // 1426762C0  Online_Friends_PresenceCompare  (online/online_friends_xb3.cpp:373)
 
-int __cdecl Online_Friends_PresenceCompare(void *param_1,void *param_2)
+int __cdecl Online_Friends_PresenceCompare(void *arg0,void *arg1)
 
 {
   byte bVar1;
@@ -723,8 +726,8 @@ int __cdecl Online_Friends_PresenceCompare(void *param_1,void *param_2)
   
   pOVar5 = Online_Friends::GetInstance();
   pfVar3 = pOVar5->m_sortFriendList;
-  iVar8 = *(int *)param_1;
-  iVar2 = *(int *)param_2;
+  iVar8 = *(int *)arg0;
+  iVar2 = *(int *)arg1;
   Online_Friends::GetInstance();
   uVar7 = 8;
   if (pfVar3->friends[iVar8].dwTitleID == 0x24574a4b) {
@@ -772,72 +775,73 @@ int __cdecl Online_Friends_PresenceCompare(void *param_1,void *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::OnFriendsRefreshRequired(Online_Friends *this,int param_1)
+void __thiscall
+Online_Friends::OnFriendsRefreshRequired(Online_Friends *this,int localControllerIndex)
 
 {
-  FriendListGlobal *pFVar1;
+  FriendListGlobal *friendList;
   friendList_t *_Dst;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  FriendStatus FVar6;
-  int iVar7;
-  ulonglong uVar8;
-  IW_XB3_FRIEND *pIVar9;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  FriendStatus FVar5;
+  int friendIndex;
+  ulonglong uVar6;
+  IW_XB3_FRIEND *pIVar7;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",399,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  uVar2 = this->m_friendClientListGlobal[(int)LVar5].count;
-  pFVar1 = this->m_friendClientListGlobal + (int)LVar5;
-  if (uVar2 == 0) {
+  LVar4 = CL_Mgr_GetClientFromController(localControllerIndex);
+  uVar1 = this->m_friendClientListGlobal[(int)LVar4].count;
+  friendList = this->m_friendClientListGlobal + (int)LVar4;
+  if (uVar1 == 0) {
     return;
   }
-  uVar3 = pFVar1->oldFriendsCount;
-  _Dst = this->m_friendClientLists[(int)LVar5];
-  pFVar1->oldFriendsCount = uVar2;
-  memcpy(_Dst,this->m_friendClientLists[(int)LVar5] + 1,0x41a08);
-  uVar8 = 0;
-  if (pFVar1->count != 0) {
+  uVar2 = friendList->oldFriendsCount;
+  _Dst = this->m_friendClientLists[(int)LVar4];
+  friendList->oldFriendsCount = uVar1;
+  memcpy(_Dst,this->m_friendClientLists[(int)LVar4] + 1,0x41a08);
+  uVar6 = 0;
+  if (friendList->count != 0) {
     do {
-      iVar7 = (int)uVar8;
-      pIVar9 = ((friendList_t *)_Dst->friends)->friends + uVar8;
-      CheckNewFriendIdResolve(this,pFVar1,iVar7,pIVar9->platformId);
-      pFVar1->friendPlatformIds[uVar8] = pIVar9->platformId;
-      if (pIVar9->dwTitleID == 0x24574a4b) {
-        FVar6 = FRIEND_STATUS_PRESENT;
+      friendIndex = (int)uVar6;
+      pIVar7 = ((friendList_t *)_Dst->friends)->friends + uVar6;
+      CheckNewFriendIdResolve(this,friendList,friendIndex,pIVar7->platformId);
+      friendList->friendPlatformIds[uVar6] = pIVar7->platformId;
+      if (pIVar7->dwTitleID == 0x24574a4b) {
+        FVar5 = FRIEND_STATUS_PRESENT;
       }
-      else if ((pIVar9->dwFriendState & 4) == 0) {
-        FVar6 = (pIVar9->dwFriendState & 2 | 8) >> 1;
+      else if ((pIVar7->dwFriendState & 4) == 0) {
+        FVar5 = (pIVar7->dwFriendState & 2 | 8) >> 1;
       }
       else {
-        FVar6 = FRIEND_STATUS_AWAY;
+        FVar5 = FRIEND_STATUS_AWAY;
       }
-      pFVar1->status[uVar8] = FVar6;
-      pFVar1->sortedFriends[uVar8] = iVar7;
-      uVar8 = (ulonglong)(iVar7 + 1U);
-    } while (iVar7 + 1U < pFVar1->count);
+      friendList->status[uVar6] = FVar5;
+      friendList->sortedFriends[uVar6] = friendIndex;
+      uVar6 = (ulonglong)(friendIndex + 1U);
+    } while (friendIndex + 1U < friendList->count);
   }
   this->m_sortFriendList = _Dst;
-  qsort(pFVar1->sortedFriends,(ulonglong)pFVar1->count,4,Online_Friends_PresenceCompare);
-  pFVar1->refreshRequired = false;
-  bVar4 = FavoriteFriends_IsEnabled(this);
-  if (bVar4) {
-    if (pFVar1->checkResolve == false) {
-      if (uVar3 == uVar2) goto LAB_142674d68;
-      FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible(this,param_1);
+  qsort(friendList->sortedFriends,(ulonglong)friendList->count,4,Online_Friends_PresenceCompare);
+  friendList->refreshRequired = false;
+  bVar3 = FavoriteFriends_IsEnabled(this);
+  if (bVar3) {
+    if (friendList->checkResolve == false) {
+      if (uVar2 == uVar1) goto LAB_142674d68;
+      FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible(this,localControllerIndex);
     }
     else {
-      FavoriteFriends_SetPlatformFriendsListDoesNotExist(this,param_1);
+      FavoriteFriends_SetPlatformFriendsListDoesNotExist(this,localControllerIndex);
     }
   }
-  if (uVar3 != uVar2) {
-    Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend(this,param_1);
+  if (uVar2 != uVar1) {
+    Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend(this,localControllerIndex);
   }
 LAB_142674d68:
   Live_UpdateVoiceFriendSettings();
@@ -850,15 +854,15 @@ LAB_142674d68:
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142672438. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -868,7 +872,8 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 // 142677640  UserIdResolved  (online/online_friends_xb3.cpp:471)
 
 void __thiscall
-Online_Friends::UserIdResolved(Online_Friends *this,int param_1,ulong64 param_2,XUID param_3)
+Online_Friends::UserIdResolved
+          (Online_Friends *this,int controllerIndex,ulong64 platformId,XUID xuid)
 
 {
   return;
@@ -878,14 +883,14 @@ Online_Friends::UserIdResolved(Online_Friends *this,int param_1,ulong64 param_2,
 // 1426774D0  SendInviteMessage  (online/online_friends_xb3.cpp:480)
 
 eFriendPartyInviteError __thiscall
-Online_Friends::SendInviteMessage(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::SendInviteMessage(Online_Friends *this,int localControllerIndex,XUID friendId)
 
 {
   eFriendPartyInviteError eVar1;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
-  eVar1 = LiveParty_InviteToSession(param_1,true,local_res18,1);
+  local_res18[0].m_id = friendId.m_id;
+  eVar1 = LiveParty_InviteToSession(localControllerIndex,true,local_res18,1);
   return eVar1;
 }
 
@@ -895,7 +900,8 @@ Online_Friends::SendInviteMessage(Online_Friends *this,int param_1,XUID param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::GetIsSessionValid(Online_Friends *this,int param_1,int param_2,char **param_3)
+Online_Friends::GetIsSessionValid
+          (Online_Friends *this,int localControllerIndex,int friendIndex,char **errorString)
 
 {
   ulong64 uVar1;
@@ -906,32 +912,32 @@ Online_Friends::GetIsSessionValid(Online_Friends *this,int param_1,int param_2,c
   
   bVar2 = PlatformSessionsHSMEnabled();
   if (bVar2) {
-    if (param_3 == (char **)0x0) {
+    if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",
                          0x1f2,ASSERT_TYPE_ASSERT,"(errorString)","%s");
     }
-    if (0x4af < (uint)param_2) {
+    if (0x4af < (uint)friendIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",499,
                          ASSERT_TYPE_ASSERT,"(unsigned)( friendIndex ) < (unsigned)( 1200 )",
                          "friendIndex doesn\'t index MAX_FRIENDS\n\t%i not in [0, %i)");
     }
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
-    uVar1 = this->m_friendClientListGlobal[(int)LVar3].friendPlatformIds[param_2];
+    LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
+    uVar1 = this->m_friendClientListGlobal[(int)LVar3].friendPlatformIds[friendIndex];
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",
                          0x1f7,ASSERT_TYPE_ASSERT,"(friendPlatformId != (0))","%s");
     }
     lVar5 = 0;
-    pauVar4 = this->m_friendsWithJoinableSessions + param_1;
+    pauVar4 = this->m_friendsWithJoinableSessions + localControllerIndex;
     do {
       if ((*pauVar4)[0] == uVar1) goto LAB_142673940;
       lVar5 = lVar5 + 1;
       pauVar4 = (ulong64 (*) [64])(*pauVar4 + 1);
     } while (lVar5 < 0x40);
-    *param_3 = "MENU/JOIN_SESSION_INVALID";
+    *errorString = "MENU/JOIN_SESSION_INVALID";
     bVar2 = false;
   }
   else {
@@ -947,7 +953,7 @@ LAB_142673940:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_Friends_GetSessionsForUsersComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+Online_Friends_GetSessionsForUsersComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   ulong64 *puVar1;
@@ -975,7 +981,7 @@ Online_Friends_GetSessionsForUsersComplete(GenericTask *param_1,eTaskManagerTask
   longlong *local_48;
   
   local_50 = 0xfffffffffffffffe;
-  pIVar2 = param_1->m_asyncInfo;
+  pIVar2 = pTask->m_asyncInfo;
   local_70 = (longlong *)0x0;
   if ((pIVar2 != (IAsyncInfo *)0x0) &&
      (iVar6 = (**(code **)*pIVar2)
@@ -992,7 +998,7 @@ Online_Friends_GetSessionsForUsersComplete(GenericTask *param_1,eTaskManagerTask
     local_78 = plVar5;
     (**(code **)(*plVar5 + 0x10))(plVar5);
   }
-  uVar12 = param_1->m_controllerIndex;
+  uVar12 = pTask->m_controllerIndex;
   lVar10 = (longlong)(int)uVar12;
   if (7 < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -1004,7 +1010,7 @@ Online_Friends_GetSessionsForUsersComplete(GenericTask *param_1,eTaskManagerTask
   pOVar7->sessionFetchInProgress[lVar10] = false;
   pOVar7 = Online_Friends::GetInstance();
   Online_Friends::ResetCurrentFriendsSelections(pOVar7,uVar12);
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Online_Friends_GetSessionsForUsersComplete GetSessionsAsync Completed\n");
     uVar12 = 0;
     local_res20 = (longlong *)0x0;
@@ -1179,7 +1185,8 @@ undefined * `Online_Friends_GetSessionsForUsersComplete'::__l1::catch_13(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *param_2,int param_3)
+Online_Friends::GetSessionsForUsers
+          (Online_Friends *this,int localControllerIndex,ulong64 *userPlatformIds,int userCount)
 
 {
   longlong *plVar1;
@@ -1214,18 +1221,18 @@ Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *pa
   TaskCreateResult local_40;
   
   local_70 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x40 < param_3) {
+  if (0x40 < userCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(userCount <= 64)","%s");
   }
-  if ((this->sessionFetchInProgress[param_1] != true) && (0 < param_3)) {
+  if ((this->sessionFetchInProgress[localControllerIndex] != true) && (0 < userCount)) {
     iVar6 = Sys_Milliseconds();
     pdVar3 = DVARINT_xb3_friends_joinable_refresh_rate_ms;
     if (DVARINT_xb3_friends_joinable_refresh_rate_ms == (dvar_t *)0x0) {
@@ -1236,12 +1243,12 @@ Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *pa
     Dvar_CheckFrontendServerThread(DVARINT_xb3_friends_joinable_refresh_rate_ms);
     if (this->m_nextPlatformSessionUpdatedTime <= iVar6) {
       this->m_nextPlatformSessionUpdatedTime = (pdVar3->current).integer + iVar6;
-      this->sessionFetchInProgress[param_1] = true;
-      pXVar7 = Live_GetUsersXboxLiveContext(param_1);
+      this->sessionFetchInProgress[localControllerIndex] = true;
+      pXVar7 = Live_GetUsersXboxLiveContext(localControllerIndex);
       local_88 = pXVar7;
       if (pXVar7 == (XboxLiveContext *)0x0) {
-        this->sessionFetchInProgress[param_1] = false;
-        ResetCurrentFriendsSelections(this,param_1);
+        this->sessionFetchInProgress[localControllerIndex] = false;
+        ResetCurrentFriendsSelections(this,localControllerIndex);
         Com_Printf(0x19,"Friends_GetSessionsForUsers when controller %d has no LiveContext!\n");
       }
       else {
@@ -1289,15 +1296,15 @@ Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *pa
           local_f8 = local_100;
         }
         __Platform_WindowsDeleteString(pVVar8);
-        for (iVar6 = 0; iVar6 < param_3; iVar6 = iVar6 + 1) {
+        for (iVar6 = 0; iVar6 < userCount; iVar6 = iVar6 + 1) {
           local_f0 = (String *)0x0;
-          ConvertPlatformIdToPlatformString(param_2[iVar6],&local_f0);
+          ConvertPlatformIdToPlatformString(userPlatformIds[iVar6],&local_f0);
           Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
           [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(this_00,local_f0);
           __Platform_WindowsDeleteString(local_f0);
         }
-        Live_GetPlatformUserId(param_1);
-        Live_GetLocalClientName(param_1);
+        Live_GetPlatformUserId(localControllerIndex);
+        Live_GetLocalClientName(localControllerIndex);
         Com_Printf(0x19,
                    "Calling Friends_GetSessionsForUsers for %s platformId %llu controller %d context [%llx]\n"
                   );
@@ -1335,7 +1342,7 @@ Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *pa
         local_40.m_task = (GenericTask *)0x0;
         local_c8.m_onCompletionCallback = Online_Friends_GetSessionsForUsersComplete;
         local_108 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-        local_c8.m_controllerIndex = param_1;
+        local_c8.m_controllerIndex = localControllerIndex;
         pVVar9 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
                  Microsoft::Xbox::Services::Multiplayer::MultiplayerGetSessionsRequest::
                  MultiplayerGetSessionsRequest
@@ -1451,8 +1458,8 @@ Online_Friends::GetSessionsForUsers(Online_Friends *this,int param_1,ulong64 *pa
         bVar5 = TaskManager::CreateTask(this_01,&local_c8,&local_40);
         if (!bVar5) {
           Com_Printf(0x19,"Friends_GetSessionsForUsers CreateTask failed!\n");
-          this->sessionFetchInProgress[param_1] = false;
-          ResetCurrentFriendsSelections(this,param_1);
+          this->sessionFetchInProgress[localControllerIndex] = false;
+          ResetCurrentFriendsSelections(this,localControllerIndex);
         }
         (**(code **)(pVVar9->_padding_ + 0x10))(pVVar9);
         local_c8.m_onCompletionCallback =
@@ -1508,98 +1515,99 @@ undefined *
 `Online_Friends::GetSessionsForUsers'::__l1::catch_29(undefined8 param_1,longlong param_2)
 
 {
-  int iVar1;
+  int controllerIndex;
   Online_Friends *this;
-  String *pSVar2;
+  String *pSVar1;
   
-  pSVar2 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x100));
-  *(String **)(param_2 + 0xd0) = pSVar2;
-  __Platform_WindowsGetStringRawBuffer(pSVar2,0);
+  pSVar1 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x100));
+  *(String **)(param_2 + 0xd0) = pSVar1;
+  __Platform_WindowsGetStringRawBuffer(pSVar1,0);
   Com_Printf(0x19,"Friends_GetSessionsForUsers exception (0x%0.8X %ls).\n");
-  __Platform_WindowsDeleteString(pSVar2);
-  iVar1 = *(int *)(param_2 + 0x158);
+  __Platform_WindowsDeleteString(pSVar1);
+  controllerIndex = *(int *)(param_2 + 0x158);
   this = *(Online_Friends **)(param_2 + 0x150);
-  this->sessionFetchInProgress[iVar1] = false;
-  Online_Friends::ResetCurrentFriendsSelections(this,iVar1);
+  this->sessionFetchInProgress[controllerIndex] = false;
+  Online_Friends::ResetCurrentFriendsSelections(this,controllerIndex);
   return &DAT_142674484;
 }
 
 
 // 142677130  ResetCurrentFriendsSelections  (online/online_friends_xb3.cpp:673)
 
-void __thiscall Online_Friends::ResetCurrentFriendsSelections(Online_Friends *this,int param_1)
+void __thiscall
+Online_Friends::ResetCurrentFriendsSelections(Online_Friends *this,int controllerIndex)
 
 {
-  if (this->sessionFetchInProgress[param_1] != false) {
+  if (this->sessionFetchInProgress[controllerIndex] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x2a2,
                        ASSERT_TYPE_ASSERT,"(sessionFetchInProgress[controllerIndex] == false)","%s")
     ;
   }
-  this->m_friendsWithJoinableSessions[param_1][0] = 0;
-  this->m_friendsWithJoinableSessions[param_1][1] = 0;
-  this->m_friendsWithJoinableSessions[param_1][2] = 0;
-  this->m_friendsWithJoinableSessions[param_1][3] = 0;
-  this->m_friendsWithJoinableSessions[param_1][4] = 0;
-  this->m_friendsWithJoinableSessions[param_1][5] = 0;
-  this->m_friendsWithJoinableSessions[param_1][6] = 0;
-  this->m_friendsWithJoinableSessions[param_1][7] = 0;
-  this->m_friendsWithJoinableSessions[param_1][8] = 0;
-  this->m_friendsWithJoinableSessions[param_1][9] = 0;
-  this->m_friendsWithJoinableSessions[param_1][10] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0xb] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0xc] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0xd] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0xe] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0xf] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x10] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x11] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x12] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x13] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x14] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x15] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x16] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x17] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x18] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x19] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1a] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1b] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1c] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1d] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1e] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x1f] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x20] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x21] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x22] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x23] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x24] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x25] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x26] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x27] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x28] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x29] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2a] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2b] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2c] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2d] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2e] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x2f] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x30] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x31] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x32] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x33] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x34] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x35] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x36] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x37] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x38] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x39] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3a] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3b] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3c] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3d] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3e] = 0;
-  this->m_friendsWithJoinableSessions[param_1][0x3f] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][1] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][2] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][3] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][4] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][5] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][6] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][7] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][8] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][9] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][10] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0xb] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0xc] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0xd] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0xe] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0xf] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x10] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x11] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x12] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x13] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x14] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x15] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x16] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x17] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x18] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x19] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1a] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1b] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1c] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1d] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1e] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x1f] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x20] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x21] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x22] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x23] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x24] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x25] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x26] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x27] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x28] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x29] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2a] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2b] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2c] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2d] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2e] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x2f] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x30] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x31] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x32] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x33] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x34] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x35] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x36] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x37] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x38] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x39] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3a] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3b] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3c] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3d] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3e] = 0;
+  this->m_friendsWithJoinableSessions[controllerIndex][0x3f] = 0;
   return;
 }
 
@@ -1608,22 +1616,22 @@ void __thiscall Online_Friends::ResetCurrentFriendsSelections(Online_Friends *th
 
 void __thiscall
 Online_Friends::AddUserToFriendsSessionListAtIndex
-          (Online_Friends *this,int param_1,ulong64 param_2,int param_3)
+          (Online_Friends *this,int controllerIndex,ulong64 platformId,int index)
 
 {
-  if (this->sessionFetchInProgress[param_1] != false) {
+  if (this->sessionFetchInProgress[controllerIndex] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(sessionFetchInProgress[controllerIndex] == false)","%s")
     ;
   }
-  if (this->m_friendsWithJoinableSessions[param_1][param_3] != 0) {
+  if (this->m_friendsWithJoinableSessions[controllerIndex][index] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x2ae,
                        ASSERT_TYPE_ASSERT,
                        "(m_friendsWithJoinableSessions[controllerIndex][index] == (0))","%s");
   }
-  this->m_friendsWithJoinableSessions[param_1][param_3] = param_2;
+  this->m_friendsWithJoinableSessions[controllerIndex][index] = platformId;
   return;
 }
 
@@ -1632,7 +1640,7 @@ Online_Friends::AddUserToFriendsSessionListAtIndex
 
 int __thiscall
 Online_Friends::GetIndexOfPlatformIdInSessionsCache
-          (Online_Friends *this,int param_1,ulong64 param_2)
+          (Online_Friends *this,int controllerIndex,ulong64 platformId)
 
 {
   ulong64 (*pauVar1) [64];
@@ -1640,10 +1648,10 @@ Online_Friends::GetIndexOfPlatformIdInSessionsCache
   ulonglong uVar3;
   
   uVar2 = 0;
-  pauVar1 = this->m_friendsWithJoinableSessions + param_1;
+  pauVar1 = this->m_friendsWithJoinableSessions + controllerIndex;
   uVar3 = uVar2;
   do {
-    if ((*pauVar1)[0] == param_2) {
+    if ((*pauVar1)[0] == platformId) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -1657,26 +1665,27 @@ Online_Friends::GetIndexOfPlatformIdInSessionsCache
 // 1426749A0  IsSessionInfoValid  (online/online_friends_xb3.cpp:707)
 
 bool __thiscall
-Online_Friends::IsSessionInfoValid(Online_Friends *this,MultiplayerSessionReference *param_1)
+Online_Friends::IsSessionInfoValid(Online_Friends *this,MultiplayerSessionReference *sessionInfo)
 
 {
-  return param_1 != (MultiplayerSessionReference *)0x0;
+  return sessionInfo != (MultiplayerSessionReference *)0x0;
 }
 
 
 // 142672E20  DoesUserHaveValidLobbySession  (online/online_friends_xb3.cpp:717)
 
 bool __thiscall
-Online_Friends::DoesUserHaveValidLobbySession(Online_Friends *this,int param_1,ulong64 param_2)
+Online_Friends::DoesUserHaveValidLobbySession
+          (Online_Friends *this,int controllerIndex,ulong64 platformId)
 
 {
   ulong64 (*pauVar1) [64];
   longlong lVar2;
   
   lVar2 = 0;
-  pauVar1 = this->m_friendsWithJoinableSessions + param_1;
+  pauVar1 = this->m_friendsWithJoinableSessions + controllerIndex;
   do {
-    if ((*pauVar1)[0] == param_2) {
+    if ((*pauVar1)[0] == platformId) {
       return true;
     }
     lVar2 = lVar2 + 1;
@@ -1688,7 +1697,8 @@ Online_Friends::DoesUserHaveValidLobbySession(Online_Friends *this,int param_1,u
 
 // 1426737E0  GetIsSessionClosed  (online/online_friends_xb3.cpp:731)
 
-bool __thiscall Online_Friends::GetIsSessionClosed(Online_Friends *this,int param_1,int param_2)
+bool __thiscall
+Online_Friends::GetIsSessionClosed(Online_Friends *this,int localControllerIndex,int friendIndex)
 
 {
   return false;
@@ -1697,7 +1707,8 @@ bool __thiscall Online_Friends::GetIsSessionClosed(Online_Friends *this,int para
 
 // 1426737F0  GetIsSessionPrivate  (online/online_friends_xb3.cpp:737)
 
-bool __thiscall Online_Friends::GetIsSessionPrivate(Online_Friends *this,int param_1,int param_2)
+bool __thiscall
+Online_Friends::GetIsSessionPrivate(Online_Friends *this,int localControllerIndex,int friendIndex)
 
 {
   return false;
@@ -1712,9 +1723,9 @@ bool __thiscall Online_Friends::GetIsSessionPrivate(Online_Friends *this,int par
 
 void __thiscall
 Online_Friends::OnRequestPresenceForPeopleGroupComplete
-          (Online_Friends *this,int param_1,
-          IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *param_2,
-          eTaskManagerTaskState param_3)
+          (Online_Friends *this,int localControllerIndex,
+          IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *records,
+          eTaskManagerTaskState taskState)
 
 {
   friendList_t *pfVar1;
@@ -1725,22 +1736,22 @@ Online_Friends::OnRequestPresenceForPeopleGroupComplete
   bool bVar6;
   int iVar7;
   LocalClientNum_t LVar8;
-  long lVar9;
+  long __hrArg;
   Online_Friends *this_00;
-  FriendListGlobal *pFVar10;
+  FriendListGlobal *pFVar9;
   wchar_t *_Source;
   Online_MetPlayer *this_01;
-  uint uVar11;
-  longlong lVar12;
-  longlong *plVar13;
-  IW_XB3_FRIEND *pIVar14;
-  longlong *plVar15;
-  String *pSVar16;
-  friendList_t *pfVar17;
-  longlong *plVar18;
-  UserIdResolveState *pUVar19;
-  uint uVar20;
-  ulonglong uVar21;
+  uint uVar10;
+  longlong lVar11;
+  longlong *plVar12;
+  IW_XB3_FRIEND *pIVar13;
+  longlong *plVar14;
+  String *stringXUID;
+  friendList_t *pfVar15;
+  longlong *plVar16;
+  UserIdResolveState *pUVar17;
+  uint uVar18;
+  ulonglong uVar19;
   longlong *local_118;
   uint local_110;
   longlong *local_108;
@@ -1771,13 +1782,13 @@ Online_Friends::OnRequestPresenceForPeopleGroupComplete
   longlong *local_50;
   
   local_70 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar7 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_118);
+  iVar7 = (**(code **)(*(longlong *)records + 0x38))(records,&local_118);
   if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar7);
@@ -1785,65 +1796,65 @@ Online_Friends::OnRequestPresenceForPeopleGroupComplete
   Com_Printf(0x19,
              "OnRequestPresenceForPeopleGroupComplete( localControllerIndex %d ) returned %d records\n"
             );
-  LVar8 = CL_Mgr_GetClientFromController(param_1);
-  pUVar19 = this->m_friendClientListGlobal[(longlong)(int)LVar8 + -1].userIdResolveState;
-  *(undefined1 *)(pUVar19 + 0x2eea) = 0;
-  local_c8 = pUVar19 + 0x4a0;
+  LVar8 = CL_Mgr_GetClientFromController(localControllerIndex);
+  pUVar17 = this->m_friendClientListGlobal[(longlong)(int)LVar8 + -1].userIdResolveState;
+  *(undefined1 *)(pUVar17 + 0x2eea) = 0;
+  local_c8 = pUVar17 + 0x4a0;
   iVar7 = Sys_Milliseconds();
-  pUVar19[0x2eef] = iVar7;
+  pUVar17[0x2eef] = iVar7;
   this_00 = GetInstance();
-  pFVar10 = GetFriends(this_00,param_1);
+  pFVar9 = GetFriends(this_00,localControllerIndex);
   s_numPreviousXUIDs = 0;
-  uVar11 = 0;
-  pUVar19 = pUVar19 + 0x4a0;
-  if (pFVar10->count != 0) {
+  uVar10 = 0;
+  pUVar17 = pUVar17 + 0x4a0;
+  if (pFVar9->count != 0) {
     do {
-      bVar6 = XUID::IsValid(pFVar10->friends + uVar11);
+      bVar6 = XUID::IsValid(pFVar9->friends + uVar10);
       if (bVar6) {
-        XUID::operator=(&s_previousUsers[s_numPreviousXUIDs].xuid,pFVar10->friends + uVar11);
-        s_previousUsers[s_numPreviousXUIDs].platformId = pFVar10->friendPlatformIds[uVar11];
+        XUID::operator=(&s_previousUsers[s_numPreviousXUIDs].xuid,pFVar9->friends + uVar10);
+        s_previousUsers[s_numPreviousXUIDs].platformId = pFVar9->friendPlatformIds[uVar10];
         s_numPreviousXUIDs = s_numPreviousXUIDs + 1;
       }
-      uVar11 = uVar11 + 1;
-      pUVar19 = local_c8;
-    } while (uVar11 < pFVar10->count);
+      uVar10 = uVar10 + 1;
+      pUVar17 = local_c8;
+    } while (uVar10 < pFVar9->count);
   }
   pfVar1 = this->m_friendClientLists[(int)LVar8];
-  pfVar17 = pfVar1 + 1;
+  pfVar15 = pfVar1 + 1;
   pfVar1[1].isUpdating = false;
-  pUVar19[0x2a50] = pUVar19[0x18];
-  pUVar19[0x18] = 0;
-  local_78 = pfVar17;
-  if (param_3 == TASKSTATE_SUCCESS) {
-    iVar7 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_118);
+  pUVar17[0x2a50] = pUVar17[0x18];
+  pUVar17[0x18] = 0;
+  local_78 = pfVar15;
+  if (taskState == TASKSTATE_SUCCESS) {
+    iVar7 = (**(code **)(*(longlong *)records + 0x38))(records,&local_118);
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
     }
-    pUVar19[0x18] = (PresenceDeviceType)local_118;
+    pUVar17[0x18] = (PresenceDeviceType)local_118;
   }
-  iVar7 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_118);
+  iVar7 = (**(code **)(*(longlong *)records + 0x38))(records,&local_118);
   if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar7);
   }
   if ((PresenceDeviceType)local_118 == 0) {
-    bVar6 = Live_IsUserSignedInToLive(param_1);
+    bVar6 = Live_IsUserSignedInToLive(localControllerIndex);
     if (bVar6) {
-      ProcessPreviousXUIDsForUnsubscribe(param_1);
+      ProcessPreviousXUIDsForUnsubscribe(localControllerIndex);
       Com_Printf(0x19,"User has no friends, how sad :(\n");
     }
 LAB_1426759bb:
-    if (param_3 != TASKSTATE_SUCCESS) {
+    if (taskState != TASKSTATE_SUCCESS) {
       return;
     }
   }
   else {
-    if (param_3 != TASKSTATE_SUCCESS) {
+    if (taskState != TASKSTATE_SUCCESS) {
       Com_Printf(0x19,"OnRequestPresenceForPeopleGroupComplete handling task error %d\n");
       goto LAB_1426759bb;
     }
-    iVar7 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,&local_118);
+    iVar7 = (**(code **)(*(longlong *)records + 0x38))(records,&local_118);
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -1852,12 +1863,12 @@ LAB_1426759bb:
     if (0x4b0 < (int)(PresenceDeviceType)local_118) {
       local_e8 = 0x4b0;
     }
-    uVar21 = 0;
+    uVar19 = 0;
     local_110 = 0;
     if (local_e8 != 0) {
       do {
         local_e0 = (longlong *)0x0;
-        iVar7 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,uVar21,&local_e0);
+        iVar7 = (**(code **)(*(longlong *)records + 0x30))(records,uVar19,&local_e0);
         plVar4 = local_e0;
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1883,30 +1894,30 @@ LAB_1426759bb:
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
         }
-        lVar12 = 0;
+        lVar11 = 0;
         if ((local_118 != (longlong *)0x0) &&
-           (iVar7 = __Platform_WindowsDuplicateString(local_118,&local_b8), lVar12 = local_b8,
+           (iVar7 = __Platform_WindowsDuplicateString(local_118,&local_b8), lVar11 = local_b8,
            iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
         }
         __Platform_WindowsDeleteString(local_118);
-        local_100 = (IW_XB3_FRIEND *)lVar12;
-        if (lVar12 == 0) {
+        local_100 = (IW_XB3_FRIEND *)lVar11;
+        if (lVar11 == 0) {
           local_a8 = (String *)0x0;
         }
         else {
-          iVar7 = __Platform_WindowsDuplicateString(lVar12,&local_b0);
+          iVar7 = __Platform_WindowsDuplicateString(lVar11,&local_b0);
           if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
           local_a8 = local_b0;
         }
-        pSVar16 = local_a8;
+        stringXUID = local_a8;
         local_d0 = local_a8;
-        __Platform_WindowsDeleteString(lVar12);
-        plVar13 = (longlong *)0x0;
+        __Platform_WindowsDeleteString(lVar11);
+        plVar12 = (longlong *)0x0;
         local_118 = (longlong *)((ulonglong)local_118 & 0xffffffff00000000);
         iVar7 = (**(code **)(*plVar4 + 0x38))(plVar4,&local_118);
         if (iVar7 < 0) {
@@ -1935,35 +1946,35 @@ LAB_1426759bb:
           (**(code **)(*plVar5 + 0x10))(plVar5);
         }
         local_98 = (longlong *)0x0;
-        pIVar14 = pfVar17->friends + uVar21;
-        uVar11 = 0;
-        pIVar14->dwFriendState = 0;
+        pIVar13 = pfVar15->friends + uVar19;
+        uVar10 = 0;
+        pIVar13->dwFriendState = 0;
         if ((PresenceDeviceType)local_118 == 1) {
-          pIVar14->dwFriendState = 2;
+          pIVar13->dwFriendState = 2;
         }
         else if ((PresenceDeviceType)local_118 == 2) {
-          pIVar14->dwFriendState = 6;
+          pIVar13->dwFriendState = 6;
         }
-        local_100 = pIVar14;
-        ConvertPlatformStringToPlatformId(pSVar16,&local_a0);
-        pIVar14->platformId = local_a0;
-        pIVar14->dwTitleID = 0;
-        pIVar14->cchRichPresence = 0;
-        memset(pIVar14->wszRichPresence,0,0x82);
+        local_100 = pIVar13;
+        ConvertPlatformStringToPlatformId(stringXUID,&local_a0);
+        pIVar13->platformId = local_a0;
+        pIVar13->dwTitleID = 0;
+        pIVar13->cchRichPresence = 0;
+        memset(pIVar13->wszRichPresence,0,0x82);
         while( true ) {
           iVar7 = (**(code **)(*plVar5 + 0x38))(plVar5,&local_f8);
           if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
-          uVar20 = (uint)uVar21;
-          if (local_f8 <= uVar11) goto LAB_14267590f;
+          uVar18 = (uint)uVar19;
+          if (local_f8 <= uVar10) goto LAB_14267590f;
           local_108 = (longlong *)0x0;
-          lVar9 = (**(code **)(*plVar5 + 0x30))(plVar5,uVar11,&local_108);
+          __hrArg = (**(code **)(*plVar5 + 0x30))(plVar5,uVar10,&local_108);
           plVar3 = local_108;
-          if (lVar9 < 0) {
+          if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(lVar9);
+            __abi_WinRTraiseException(__hrArg);
           }
           if (local_108 != (longlong *)0x0) {
             (**(code **)(*local_108 + 8))();
@@ -1987,7 +1998,7 @@ LAB_1426759bb:
           }
           if ((PresenceDeviceType)local_118 == g_applicationDeviceType) break;
           (**(code **)(*plVar3 + 0x10))(plVar3);
-          uVar11 = uVar11 + 1;
+          uVar10 = uVar10 + 1;
         }
         local_118 = (longlong *)((ulonglong)local_118 & 0xffffffff00000000);
         iVar7 = (**(code **)(*plVar3 + 0x30))(plVar3,&local_118);
@@ -1998,7 +2009,7 @@ LAB_1426759bb:
         PVar2 = (PresenceDeviceType)local_118;
         local_118 = (longlong *)0x0;
         iVar7 = (**(code **)(*plVar3 + 0x38))(plVar3,&local_118);
-        plVar15 = local_118;
+        plVar14 = local_118;
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
@@ -2009,27 +2020,27 @@ LAB_1426759bb:
         if (local_118 != (longlong *)0x0) {
           (**(code **)(*local_118 + 0x10))();
         }
-        local_c0 = plVar15;
-        if (plVar15 != (longlong *)0x0) {
-          (**(code **)(*plVar15 + 8))(plVar15);
-          local_98 = plVar15;
-          (**(code **)(*plVar15 + 0x10))(plVar15);
-          plVar13 = plVar15;
+        local_c0 = plVar14;
+        if (plVar14 != (longlong *)0x0) {
+          (**(code **)(*plVar14 + 8))(plVar14);
+          local_98 = plVar14;
+          (**(code **)(*plVar14 + 0x10))(plVar14);
+          plVar12 = plVar14;
         }
         (**(code **)(*plVar3 + 0x10))(plVar3);
-        uVar11 = 0;
-        uVar20 = local_110;
-        if (plVar13 != (longlong *)0x0) {
+        uVar10 = 0;
+        uVar18 = local_110;
+        if (plVar12 != (longlong *)0x0) {
           while( true ) {
-            iVar7 = (**(code **)(*plVar13 + 0x38))(plVar13,&local_f4);
+            iVar7 = (**(code **)(*plVar12 + 0x38))(plVar12,&local_f4);
             if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
               __abi_WinRTraiseException(iVar7);
             }
-            uVar20 = local_110;
-            if (local_f4 <= uVar11) goto LAB_14267590f;
+            uVar18 = local_110;
+            if (local_f4 <= uVar10) goto LAB_14267590f;
             local_108 = (longlong *)0x0;
-            iVar7 = (**(code **)(*plVar13 + 0x30))(plVar13,uVar11);
+            iVar7 = (**(code **)(*plVar12 + 0x30))(plVar12,uVar10);
             plVar3 = local_108;
             if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2056,7 +2067,7 @@ LAB_1426759bb:
             }
             if (local_f0 == 0x24574a4b) break;
             (**(code **)(*plVar3 + 0x10))(plVar3);
-            uVar11 = uVar11 + 1;
+            uVar10 = uVar10 + 1;
           }
           local_118 = (longlong *)0x0;
           iVar7 = (**(code **)(*plVar3 + 0x50))(plVar3,&local_118);
@@ -2064,43 +2075,43 @@ LAB_1426759bb:
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
-          plVar15 = (longlong *)0x0;
+          plVar14 = (longlong *)0x0;
           if ((local_118 != (longlong *)0x0) &&
-             (iVar7 = __Platform_WindowsDuplicateString(local_118,&local_90), plVar15 = local_90,
+             (iVar7 = __Platform_WindowsDuplicateString(local_118,&local_90), plVar14 = local_90,
              iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
           __Platform_WindowsDeleteString(local_118);
-          plVar18 = (longlong *)0x0;
-          local_c0 = plVar15;
-          if ((plVar15 != (longlong *)0x0) &&
-             (iVar7 = __Platform_WindowsDuplicateString(plVar15,&local_88), plVar18 = local_88,
+          plVar16 = (longlong *)0x0;
+          local_c0 = plVar14;
+          if ((plVar14 != (longlong *)0x0) &&
+             (iVar7 = __Platform_WindowsDuplicateString(plVar14,&local_88), plVar16 = local_88,
              iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
-          local_80 = plVar18;
-          __Platform_WindowsDeleteString(plVar15);
+          local_80 = plVar16;
+          __Platform_WindowsDeleteString(plVar14);
           iVar7 = (**(code **)(*plVar3 + 0x30))(plVar3,&local_ec);
-          pIVar14 = local_100;
+          pIVar13 = local_100;
           if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
           local_100->dwTitleID = local_ec;
-          uVar11 = __Platform_WindowsGetStringLen(plVar18);
-          pIVar14->cchRichPresence = uVar11;
-          if (0x40 < uVar11) {
+          uVar10 = __Platform_WindowsGetStringLen(plVar16);
+          pIVar13->cchRichPresence = uVar10;
+          if (0x40 < uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp"
                                ,0x34f,ASSERT_TYPE_ASSERT,
                                "(flBack->friends[friendIndex].cchRichPresence <= 65 - 1)","%s");
           }
-          _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(plVar18,0);
-          wcsncpy(pIVar14->wszRichPresence,_Source,0x41);
-          pIVar14->wszRichPresence[0x40] = L'\0';
-          pIVar14->DeviceType = PVar2;
+          _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(plVar16,0);
+          wcsncpy(pIVar13->wszRichPresence,_Source,0x41);
+          pIVar13->wszRichPresence[0x40] = L'\0';
+          pIVar13->DeviceType = PVar2;
           if (PVar2 != g_applicationDeviceType) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp"
@@ -2108,50 +2119,50 @@ LAB_1426759bb:
                                "(flBack->friends[friendIndex].DeviceType == g_applicationDeviceType)"
                                ,"%s");
           }
-          __Platform_WindowsDeleteString(plVar18);
-          pSVar16 = local_d0;
-          uVar20 = local_110;
+          __Platform_WindowsDeleteString(plVar16);
+          stringXUID = local_d0;
+          uVar18 = local_110;
           if (plVar3 != (longlong *)0x0) {
             (**(code **)(*plVar3 + 0x10))(plVar3);
-            pSVar16 = local_d0;
-            uVar20 = local_110;
+            stringXUID = local_d0;
+            uVar18 = local_110;
           }
         }
 LAB_14267590f:
-        if (plVar13 != (longlong *)0x0) {
-          (**(code **)(*plVar13 + 0x10))(plVar13);
+        if (plVar12 != (longlong *)0x0) {
+          (**(code **)(*plVar12 + 0x10))(plVar12);
         }
         if (plVar5 != (longlong *)0x0) {
           (**(code **)(*plVar5 + 0x10))(plVar5);
         }
-        __Platform_WindowsDeleteString(pSVar16);
+        __Platform_WindowsDeleteString(stringXUID);
         if (plVar4 != (longlong *)0x0) {
           (**(code **)(*plVar4 + 0x10))(plVar4);
         }
-        local_110 = uVar20 + 1;
-        uVar21 = (ulonglong)local_110;
-        pfVar17 = local_78;
-        pUVar19 = local_c8;
+        local_110 = uVar18 + 1;
+        uVar19 = (ulonglong)local_110;
+        pfVar15 = local_78;
+        pUVar17 = local_c8;
       } while (local_110 < local_e8);
     }
     this_01 = Online_MetPlayer::GetInstance();
-    Online_MetPlayer::RemoveFriends(this_01,param_1);
+    Online_MetPlayer::RemoveFriends(this_01,localControllerIndex);
   }
-  if (pUVar19[0x18] == 0) {
+  if (pUVar17[0x18] == 0) {
     bVar6 = FavoriteFriends_IsEnabled(this);
     if (bVar6) {
-      if (*(char *)(pUVar19 + 0x2a51) != '\0') goto LAB_142675a07;
-      FavoriteFriends_SetPlatformFriendsListExists(this,param_1);
+      if (*(char *)(pUVar17 + 0x2a51) != '\0') goto LAB_142675a07;
+      FavoriteFriends_SetPlatformFriendsListExists(this,localControllerIndex);
     }
-    if (*(char *)(pUVar19 + 0x2a51) == '\0') {
-      Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend(this,param_1);
+    if (*(char *)(pUVar17 + 0x2a51) == '\0') {
+      Crossplay_UpdateIfAnyCrossplayFriendIsAlsoPlatformFriend(this,localControllerIndex);
     }
   }
   else {
-    RequestBatchProfileInformation(this,param_1);
+    RequestBatchProfileInformation(this,localControllerIndex);
   }
 LAB_142675a07:
-  *(undefined1 *)(pUVar19 + 0x2a51) = 1;
+  *(undefined1 *)(pUVar17 + 0x2a51) = 1;
   return;
 }
 
@@ -2163,11 +2174,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_4566892f595a03151501b28079b00ae0>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_4566892f595a03151501b28079b00ae0>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -2177,14 +2188,14 @@ __abi_FunctorCapture<<lambda_4566892f595a03151501b28079b00ae0>,void,Windows::Fou
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Live_OnRequestPresenceForPeopleGroupComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+Live_OnRequestPresenceForPeopleGroupComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   IAsyncInfo *pIVar1;
+  IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *records;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *pIVar2;
-  IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *pIVar3;
-  int iVar4;
-  Online_Friends *pOVar5;
+  int iVar3;
+  Online_Friends *pOVar4;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *local_res18;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *local_res20;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *local_48;
@@ -2193,64 +2204,64 @@ Live_OnRequestPresenceForPeopleGroupComplete(GenericTask *param_1,eTaskManagerTa
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *local_30;
   
   local_40 = 0xfffffffffffffffe;
-  pIVar1 = param_1->m_asyncInfo;
+  pIVar1 = pTask->m_asyncInfo;
   local_48 = (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0;
   if ((pIVar1 != (IAsyncInfo *)0x0) &&
-     (iVar4 = (**(code **)*pIVar1)
+     (iVar3 = (**(code **)*pIVar1)
                         (pIVar1,&
                                 __uuidof__AU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVPresenceRecord_Presence_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__
-                         ,&local_48), iVar4 < 0)) {
+                         ,&local_48), iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
-  pIVar3 = local_48;
+  pIVar2 = local_48;
   local_res18 = local_48;
   local_res20 = local_48;
   local_38 = local_48;
   if (local_48 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
     (**(code **)(*(longlong *)local_48 + 8))(local_48);
-    local_38 = pIVar3;
-    (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+    local_38 = pIVar2;
+    (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
   }
   Com_Printf(0x19,"======================= GetPresenceForSocialGroupAsync Completed\n");
   local_res18 = (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0;
-  iVar4 = (**(code **)(*(longlong *)pIVar3 + 0x40))(pIVar3,&local_res18);
-  pIVar2 = local_res18;
-  if (-1 < iVar4) {
+  iVar3 = (**(code **)(*(longlong *)pIVar2 + 0x40))(pIVar2,&local_res18);
+  records = local_res18;
+  if (-1 < iVar3) {
     if (local_res18 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
       (**(code **)(*(longlong *)local_res18 + 8))();
     }
     if (local_res18 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
       (**(code **)(*(longlong *)local_res18 + 0x10))();
     }
-    local_30 = pIVar2;
-    if (pIVar2 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
+    local_30 = records;
+    if (records != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
+      (**(code **)(*(longlong *)records + 8))(records);
     }
-    local_30 = pIVar2;
-    if (pIVar2 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
+    local_30 = records;
+    if (records != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
+      (**(code **)(*(longlong *)records + 0x10))(records);
     }
-    pOVar5 = Online_Friends::GetInstance();
+    pOVar4 = Online_Friends::GetInstance();
     Online_Friends::OnRequestPresenceForPeopleGroupComplete
-              (pOVar5,param_1->m_controllerIndex,pIVar2,param_2);
-    if (pIVar2 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
+              (pOVar4,pTask->m_controllerIndex,records,taskState);
+    if (records != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
+      (**(code **)(*(longlong *)records + 0x10))(records);
     }
-    if (param_2 != TASKSTATE_SUCCESS) {
-      pOVar5 = Online_Friends::GetInstance();
-      Online_Friends::RetryEnumerateFriends(pOVar5,param_1->m_controllerIndex);
+    if (taskState != TASKSTATE_SUCCESS) {
+      pOVar4 = Online_Friends::GetInstance();
+      Online_Friends::RetryEnumerateFriends(pOVar4,pTask->m_controllerIndex);
       Com_Printf(0x19,
                  "======================= GetPresenceForSocialGroupAsync asyncAction Error, next retry at %i.\n"
                 );
     }
-    if (pIVar3 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+    if (pIVar2 != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0) {
+      (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar4);
+  __abi_WinRTraiseException(iVar3);
 }
 
 
@@ -2296,7 +2307,8 @@ undefined * `Live_OnRequestPresenceForPeopleGroupComplete'::__l1::catch_8(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Friends::RequestPresenceForPeopleGroup(Online_Friends *this,int param_1)
+void __thiscall
+Online_Friends::RequestPresenceForPeopleGroup(Online_Friends *this,int localControllerIndex)
 
 {
   longlong *plVar1;
@@ -2327,11 +2339,11 @@ void __thiscall Online_Friends::RequestPresenceForPeopleGroup(Online_Friends *th
   TaskCreateResult local_50;
   
   local_88 = 0xfffffffffffffffe;
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
+  LVar6 = CL_Mgr_GetClientFromController(localControllerIndex);
   local_a0 = (longlong)(int)LVar6;
   lVar11 = (longlong)this->m_friendClientListGlobal + local_a0 * 0x83410 + -0x40;
   local_98 = lVar11;
-  pXVar9 = Live_GetUsersXboxLiveContext(param_1);
+  pXVar9 = Live_GetUsersXboxLiveContext(localControllerIndex);
   local_90 = pXVar9;
   local_80 = pXVar9;
   if (pXVar9 == (XboxLiveContext *)0x0) {
@@ -2340,8 +2352,8 @@ void __thiscall Online_Friends::RequestPresenceForPeopleGroup(Online_Friends *th
   else {
     (**(code **)(*(longlong *)pXVar9 + 8))(pXVar9);
     (**(code **)(*(longlong *)pXVar9 + 0x10))(pXVar9);
-    Live_GetPlatformUserId(param_1);
-    Live_GetLocalClientName(param_1);
+    Live_GetPlatformUserId(localControllerIndex);
+    Live_GetLocalClientName(localControllerIndex);
     Com_Printf(0x19,
                "Calling GetPresenceForSocialGroupAsync for %s platformID %llu controller %d context [%llx]\n"
               );
@@ -2380,7 +2392,7 @@ void __thiscall Online_Friends::RequestPresenceForPeopleGroup(Online_Friends *th
     local_50.m_task = (GenericTask *)0x0;
     local_e8.m_onCompletionCallback = Live_OnRequestPresenceForPeopleGroupComplete;
     local_res20 = (longlong *)0x0;
-    local_e8.m_controllerIndex = param_1;
+    local_e8.m_controllerIndex = localControllerIndex;
     pSVar10 = Platform::String::String((String *)0x0,L"People");
     local_res20 = (longlong *)0x0;
     local_70 = pSVar10;
@@ -2497,32 +2509,33 @@ undefined *
 
 void __thiscall
 Online_Friends::GetPresence
-          (Online_Friends *this,int param_1,int param_2,char *param_3,ulong64 param_4)
+          (Online_Friends *this,int localControllerIndex,int friendIndex,char *presenceOut,
+          ulong64 presenceOutSize)
 
 {
   uint uVar1;
   friendList_t *pfVar2;
   
-  if (param_3 == (char *)0x0) {
+  if (presenceOut == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(presenceOut)","%s");
   }
-  if (param_4 == 0) {
+  if (presenceOutSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x3e9,
                        ASSERT_TYPE_ASSERT,"(presenceOutSize > 0)","%s");
   }
-  pfVar2 = GetFriendList(this,param_1);
-  if (param_2 == -1) {
-    *param_3 = '\0';
+  pfVar2 = GetFriendList(this,localControllerIndex);
+  if (friendIndex == -1) {
+    *presenceOut = '\0';
   }
   else {
-    uVar1 = pfVar2->friends[param_2].dwFriendState;
+    uVar1 = pfVar2->friends[friendIndex].dwFriendState;
     Live_GetPresenceString
               ((bool)((byte)(uVar1 >> 2) & 1),(bool)((byte)(uVar1 >> 1) & 1),
-               pfVar2->friends[param_2].dwTitleID == 0x24574a4b,
-               pfVar2->friends[param_2].wszRichPresence,param_3,param_4);
+               pfVar2->friends[friendIndex].dwTitleID == 0x24574a4b,
+               pfVar2->friends[friendIndex].wszRichPresence,presenceOut,presenceOutSize);
   }
   return;
 }
@@ -2530,13 +2543,14 @@ Online_Friends::GetPresence
 
 // 142674970  IsFriendOnlineInTitle  (online/online_friends_xb3.cpp:1036)
 
-bool __thiscall Online_Friends::IsFriendOnlineInTitle(Online_Friends *this,int param_1,int param_2)
+bool __thiscall
+Online_Friends::IsFriendOnlineInTitle(Online_Friends *this,int controllerIndex,int friendIndex)
 
 {
   friendList_t *pfVar1;
   
-  pfVar1 = GetFriendList(this,param_1);
-  return pfVar1->friends[param_2].dwTitleID == 0x24574a4b;
+  pfVar1 = GetFriendList(this,controllerIndex);
+  return pfVar1->friends[friendIndex].dwTitleID == 0x24574a4b;
 }
 
 
@@ -2544,59 +2558,62 @@ bool __thiscall Online_Friends::IsFriendOnlineInTitle(Online_Friends *this,int p
 
 bool __thiscall
 Online_Friends::GetFriendsDetailsForUI
-          (Online_Friends *this,int param_1,XUID param_2,ulong64 param_3,char *param_4,char *param_5
-          ,bool *param_6)
+          (Online_Friends *this,int localControllerIndex,XUID xuid,ulong64 platformId,
+          char *presenceOut,char *gamertagOut,bool *isSessionPrivateOut)
 
 {
   uint uVar1;
-  int iVar2;
-  friendList_t *pfVar3;
+  int friendIndex;
+  friendList_t *pfVar2;
   XUID local_res18 [2];
   
-  *param_4 = '\0';
-  *param_5 = '\0';
-  *param_6 = true;
-  local_res18[0].m_id = param_2.m_id;
-  iVar2 = FindIndex(this,param_1,param_2);
-  if ((iVar2 == -1) && (iVar2 = FindIndexByPlatformId(this,param_1,param_3), iVar2 == -1)) {
+  *presenceOut = '\0';
+  *gamertagOut = '\0';
+  *isSessionPrivateOut = true;
+  local_res18[0].m_id = xuid.m_id;
+  friendIndex = FindIndex(this,localControllerIndex,xuid);
+  if ((friendIndex == -1) &&
+     (friendIndex = FindIndexByPlatformId(this,localControllerIndex,platformId), friendIndex == -1))
+  {
     XUID::ToDevString(local_res18);
     Com_PrintWarning(0x19,
                      "Friends_GetFriendsDetailsForUI_Platform : Could not find friend with xuid %s, platformId %zu\n"
                     );
     return false;
   }
-  pfVar3 = GetFriendList(this,param_1);
-  if (iVar2 == -1) {
-    *param_4 = '\0';
+  pfVar2 = GetFriendList(this,localControllerIndex);
+  if (friendIndex == -1) {
+    *presenceOut = '\0';
   }
   else {
-    uVar1 = pfVar3->friends[iVar2].dwFriendState;
+    uVar1 = pfVar2->friends[friendIndex].dwFriendState;
     Live_GetPresenceString
               ((bool)((byte)(uVar1 >> 2) & 1),(bool)((byte)(uVar1 >> 1) & 1),
-               pfVar3->friends[iVar2].dwTitleID == 0x24574a4b,pfVar3->friends[iVar2].wszRichPresence
-               ,param_4,0x80);
+               pfVar2->friends[friendIndex].dwTitleID == 0x24574a4b,
+               pfVar2->friends[friendIndex].wszRichPresence,presenceOut,0x80);
   }
-  GetGamertag(this,param_1,iVar2,param_5,0x80);
-  *param_6 = false;
+  GetGamertag(this,localControllerIndex,friendIndex,gamertagOut,0x80);
+  *isSessionPrivateOut = false;
   return true;
 }
 
 
 // 142677500  ShowPlayerCard  (online/online_friends_xb3.cpp:1075)
 
-void __thiscall Online_Friends::ShowPlayerCard(Online_Friends *this,int param_1,ulong64 param_2)
+void __thiscall
+Online_Friends::ShowPlayerCard(Online_Friends *this,int localControllerIndex,ulong64 platformId)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x434,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   if (bVar1) {
-    XShowGamerCardUI(param_1,param_2);
+    XShowGamerCardUI(localControllerIndex,platformId);
   }
   return;
 }
@@ -2606,27 +2623,28 @@ void __thiscall Online_Friends::ShowPlayerCard(Online_Friends *this,int param_1,
 
 void __thiscall
 Online_Friends::GetGamertag
-          (Online_Friends *this,int param_1,int param_2,char *param_3,ulong64 param_4)
+          (Online_Friends *this,int localControllerIndex,int friendIndex,char *gamertagOut,
+          ulong64 gamertagOutSize)
 
 {
   friendList_t *pfVar1;
   
-  if (param_3 == (char *)0x0) {
+  if (gamertagOut == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x441,
                        ASSERT_TYPE_ASSERT,"(gamertagOut)","%s");
   }
-  if (param_4 == 0) {
+  if (gamertagOutSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(gamertagOutSize > 0)","%s");
   }
-  pfVar1 = GetFriendList(this,param_1);
-  if (param_2 < 0) {
-    *param_3 = '\0';
+  pfVar1 = GetFriendList(this,localControllerIndex);
+  if (friendIndex < 0) {
+    *gamertagOut = '\0';
   }
   else {
-    Core_strcpy(param_3,param_4,pfVar1->friends[param_2].szGamertag);
+    Core_strcpy(gamertagOut,gamertagOutSize,pfVar1->friends[friendIndex].szGamertag);
   }
   return;
 }
@@ -2636,16 +2654,16 @@ Online_Friends::GetGamertag
 
 bool __thiscall
 Online_Friends::GetPlatformUserIdFromXuidIfPlatformFriend
-          (Online_Friends *this,int param_1,XUID param_2,ulong64 *param_3)
+          (Online_Friends *this,int controllerIndex,XUID xuid,ulong64 *outPlatformId)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  iVar1 = FindIndex(this,param_1,param_2);
+  iVar1 = FindIndex(this,controllerIndex,xuid);
   if (iVar1 != -1) {
-    uVar2 = XUID::GetPlatformIdFromXuid(param_2);
-    *param_3 = uVar2;
+    uVar2 = XUID::GetPlatformIdFromXuid(xuid);
+    *outPlatformId = uVar2;
     return true;
   }
   return false;
@@ -2662,27 +2680,27 @@ void __thiscall Online_Friends::HandleRefreshFriendsCommand(Online_Friends *this
 
 {
   LocalClientNum_t LVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
   Online_MetPlayer *this_00;
   
   LVar1 = Cmd_LocalClientNum();
-  uVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  uVar3 = Sys_Milliseconds();
-  if (7 < uVar2) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LVar1);
+  uVar2 = Sys_Milliseconds();
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(uVar2);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
-      (friendsMinimumRefreshTimer->current).integer < uVar3) {
+      (friendsMinimumRefreshTimer->current).integer < uVar2) {
     this->m_friendClientListGlobal[(int)LVar1].dirty = true;
   }
   LiveParty_Update_Platform();
   this_00 = Online_MetPlayer::GetInstance();
-  Online_MetPlayer::MarkForGamerTagRefresh(this_00,uVar2);
+  Online_MetPlayer::MarkForGamerTagRefresh(this_00,controllerIndex);
   return;
 }
 
@@ -2697,29 +2715,29 @@ void __cdecl FriendsRefresh_f(void)
 
 {
   LocalClientNum_t LVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
-  Online_Friends *pOVar4;
+  Online_Friends *pOVar3;
   Online_MetPlayer *this;
   
-  pOVar4 = Online_Friends::GetInstance();
+  pOVar3 = Online_Friends::GetInstance();
   LVar1 = Cmd_LocalClientNum();
-  uVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  uVar3 = Sys_Milliseconds();
-  if (7 < uVar2) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LVar1);
+  uVar2 = Sys_Milliseconds();
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(uVar2);
-  if (pOVar4->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
-      (friendsMinimumRefreshTimer->current).integer < uVar3) {
-    pOVar4->m_friendClientListGlobal[(int)LVar1].dirty = true;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  if (pOVar3->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
+      (friendsMinimumRefreshTimer->current).integer < uVar2) {
+    pOVar3->m_friendClientListGlobal[(int)LVar1].dirty = true;
   }
   LiveParty_Update_Platform();
   this = Online_MetPlayer::GetInstance();
-  Online_MetPlayer::MarkForGamerTagRefresh(this,uVar2);
+  Online_MetPlayer::MarkForGamerTagRefresh(this,controllerIndex);
   return;
 }
 
@@ -2734,21 +2752,21 @@ void __thiscall Online_Friends::HandleRefreshFriendsWidgetCommand(Online_Friends
 
 {
   LocalClientNum_t LVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
   
   LVar1 = Cmd_LocalClientNum();
-  uVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  uVar3 = Sys_Milliseconds();
-  if (7 < uVar2) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LVar1);
+  uVar2 = Sys_Milliseconds();
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(uVar2);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
-      (friendsWidgetMinimumRefreshTimer->current).integer < uVar3) {
+      (friendsWidgetMinimumRefreshTimer->current).integer < uVar2) {
     this->m_friendClientListGlobal[(int)LVar1].dirty = true;
   }
   return;
@@ -2765,24 +2783,24 @@ void __cdecl FriendsWidgetRefresh_f(void)
 
 {
   LocalClientNum_t LVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
-  Online_Friends *pOVar4;
+  Online_Friends *pOVar3;
   
-  pOVar4 = Online_Friends::GetInstance();
+  pOVar3 = Online_Friends::GetInstance();
   LVar1 = Cmd_LocalClientNum();
-  uVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-  uVar3 = Sys_Milliseconds();
-  if (7 < uVar2) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LVar1);
+  uVar2 = Sys_Milliseconds();
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(uVar2);
-  if (pOVar4->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
-      (friendsWidgetMinimumRefreshTimer->current).integer < uVar3) {
-    pOVar4->m_friendClientListGlobal[(int)LVar1].dirty = true;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  if (pOVar3->m_friendClientListGlobal[(int)LVar1].lastTimeFetched +
+      (friendsWidgetMinimumRefreshTimer->current).integer < uVar2) {
+    pOVar3->m_friendClientListGlobal[(int)LVar1].dirty = true;
   }
   return;
 }
@@ -2794,7 +2812,8 @@ void __cdecl FriendsWidgetRefresh_f(void)
 
 int __thiscall
 Online_Friends::FindFriendIndexByPlatformId
-          (Online_Friends *this,int param_1,friendList_t *param_2,ulong64 param_3)
+          (Online_Friends *this,int localControllerIndex,friendList_t *friendList,
+          ulong64 friendPlatformId)
 
 {
   uint uVar1;
@@ -2802,15 +2821,15 @@ Online_Friends::FindFriendIndexByPlatformId
   uint uVar3;
   
   uVar3 = 0;
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(localControllerIndex);
   uVar1 = this->m_friendClientListGlobal[(int)LVar2].count;
   if (uVar1 != 0) {
     do {
-      if (param_3 == param_2->friends[0].platformId) {
+      if (friendPlatformId == friendList->friends[0].platformId) {
         return uVar3;
       }
       uVar3 = uVar3 + 1;
-      param_2 = (friendList_t *)(param_2->friends + 1);
+      friendList = (friendList_t *)(friendList->friends + 1);
     } while (uVar3 < uVar1);
   }
   return -1;
@@ -2822,28 +2841,29 @@ Online_Friends::FindFriendIndexByPlatformId
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Friends::GetIsSameTitleID(Online_Friends *this,int param_1,int param_2,char **param_3)
+Online_Friends::GetIsSameTitleID
+          (Online_Friends *this,int localControllerIndex,int friendIndex,char **errorString)
 
 {
   LocalClientNum_t LVar1;
   friendList_t *pfVar2;
   bool bVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends_xb3.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  if ((uint)param_2 < this->m_friendClientListGlobal[(int)LVar1].count) {
-    pfVar2 = GetFriendList(this,param_1);
-    bVar3 = pfVar2->friends[param_2].dwTitleID == 0x24574a4b;
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
+  if ((uint)friendIndex < this->m_friendClientListGlobal[(int)LVar1].count) {
+    pfVar2 = GetFriendList(this,localControllerIndex);
+    bVar3 = pfVar2->friends[friendIndex].dwTitleID == 0x24574a4b;
     if (!bVar3) {
       Com_Printf(0x19,
                  "FriendsMenu_GetIsSessionValid_Platform returning false due to friendInfo->dwTitleID (%x) != TITLEID_CURRENT (%x)\n"
                 );
-      *param_3 = "MENU/JOIN_SESSION_INVALID";
+      *errorString = "MENU/JOIN_SESSION_INVALID";
     }
     return bVar3;
   }
@@ -2859,12 +2879,12 @@ Online_Friends::GetIsSameTitleID(Online_Friends *this,int param_1,int param_2,ch
 
 // 142674960  IsConnected  (online/online_friends_xb3.cpp:1215)
 
-bool __thiscall Online_Friends::IsConnected(Online_Friends *this,int param_1)
+bool __thiscall Online_Friends::IsConnected(Online_Friends *this,int localControllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   return bVar1;
 }
 
@@ -2873,7 +2893,8 @@ bool __thiscall Online_Friends::IsConnected(Online_Friends *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Online_Friends::AddFriendSessionList(Online_Friends *this,tFriendSession *param_1)
+void __thiscall
+Online_Friends::AddFriendSessionList(Online_Friends *this,tFriendSession *friendSession)
 
 {
   int *piVar1;
@@ -2897,25 +2918,25 @@ void __thiscall Online_Friends::AddFriendSessionList(Online_Friends *this,tFrien
               (*(longlong *)&(this->m_friendSessionList).field_0x300 * 6 + 6) * 8);
     *ppfVar4 = (friendList_t *)0x0;
     ppfVar4[1] = (friendList_t *)0x0;
-    lVar3 = *(longlong *)&(param_1->mp_session).field_0x8;
+    lVar3 = *(longlong *)&(friendSession->mp_session).field_0x8;
     if (lVar3 != 0) {
       LOCK();
       piVar1 = (int *)(lVar3 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    *ppfVar4 = *(friendList_t **)&param_1->mp_session;
+    *ppfVar4 = *(friendList_t **)&friendSession->mp_session;
     ppfVar4[1] = (friendList_t *)
                  *(IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerActivityDetails__>
-                   **)&(param_1->mp_session).field_0x8;
+                   **)&(friendSession->mp_session).field_0x8;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (ppfVar4 + 2),&param_1->handleId);
+               (ppfVar4 + 2),&friendSession->handleId);
     puVar2 = &(this->m_friendSessionList).field_0x300;
     *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
   }
-  tFriendSession::~tFriendSession(param_1);
+  tFriendSession::~tFriendSession(friendSession);
   return;
 }
 
@@ -2923,7 +2944,7 @@ void __thiscall Online_Friends::AddFriendSessionList(Online_Friends *this,tFrien
 // 1426765C0  ProcessPreviousXUIDsForUnsubscribe  (online/online_friends_xb3.cpp:1250)
 // global s_numPreviousXUIDs 154c74fd8 HighGlobal int (4)
 
-void __cdecl ProcessPreviousXUIDsForUnsubscribe(int param_1)
+void __cdecl ProcessPreviousXUIDsForUnsubscribe(int controllerIndex)
 
 {
   Online_Friends *this;
@@ -2936,7 +2957,7 @@ void __cdecl ProcessPreviousXUIDsForUnsubscribe(int param_1)
   int iVar6;
   
   this = Online_Friends::GetInstance();
-  pFVar1 = Online_Friends::GetFriends(this,param_1);
+  pFVar1 = Online_Friends::GetFriends(this,controllerIndex);
   iVar4 = 0;
   if (0 < s_numPreviousXUIDs) {
     pXVar5 = &s_previousUsers[0].xuid;
@@ -2953,7 +2974,7 @@ void __cdecl ProcessPreviousXUIDsForUnsubscribe(int param_1)
       }
       this_00 = OnlinePresenceNotifications::GetInstance();
       OnlinePresenceNotifications::UnsubscribeFromUser
-                (this_00,param_1,(XUID)pXVar5->m_id,PlatformFriend);
+                (this_00,controllerIndex,(XUID)pXVar5->m_id,PlatformFriend);
       iVar6 = s_numPreviousXUIDs;
 LAB_142676636:
       iVar4 = iVar4 + 1;
@@ -3013,8 +3034,8 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 ::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__><<lambda_4566892f595a03151501b28079b00ae0>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-           *this,<lambda_4566892f595a03151501b28079b00ae0> *param_1,CallbackContext param_2,
-          bool param_3)
+           *this,<lambda_4566892f595a03151501b28079b00ae0> *__param0,CallbackContext __param_context
+          ,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -3034,15 +3055,16 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
        (longlong)
        &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^___ptr64>_^___ptr64>
         ::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    pOVar2 = param_1->__this;
-    pcVar3 = *(char **)&param_1->localClientNum;
+    pOVar2 = __param0->__this;
+    pcVar3 = *(char **)&__param0->localClientNum;
     p_Var1->smallCapture[0] =
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_4566892f595a03151501b28079b00ae0>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
@@ -3070,12 +3092,12 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 
 MultiplayerGetSessionsRequest * __thiscall
 Microsoft::Xbox::Services::Multiplayer::MultiplayerGetSessionsRequest::MultiplayerGetSessionsRequest
-          (MultiplayerGetSessionsRequest *this,String *param_1,uint param_2)
+          (MultiplayerGetSessionsRequest *this,String *__param0,uint __param1)
 
 {
   MultiplayerGetSessionsRequest *pMVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   MultiplayerGetSessionsRequest *local_res20;
   longlong *local_28;
   undefined8 local_20;
@@ -3094,17 +3116,17 @@ Microsoft::Xbox::Services::Multiplayer::MultiplayerGetSessionsRequest::Multiplay
   local_18.__j = '\x1a';
   local_18.__k = 0xaa;
   local_28 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Microsoft.Xbox.Services.Multiplayer.MultiplayerGetSessionsRequest",&local_18,
-                     &local_28);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Microsoft.Xbox.Services.Multiplayer.MultiplayerGetSessionsRequest",
+                       &local_18,&local_28);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res20 = (MultiplayerGetSessionsRequest *)0x0;
-  iVar3 = (**(code **)(*local_28 + 0x30))(local_28,param_1,param_2,&local_res20);
+  __hrArg_00 = (**(code **)(*local_28 + 0x30))(local_28,__param0,__param1,&local_res20);
   pMVar1 = local_res20;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res20 != (MultiplayerGetSessionsRequest *)0x0) {
       (**(code **)(*(longlong *)local_res20 + 8))();
     }
@@ -3118,7 +3140,7 @@ Microsoft::Xbox::Services::Multiplayer::MultiplayerGetSessionsRequest::Multiplay
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -3133,24 +3155,24 @@ void __thiscall tFriendSession::~tFriendSession(tFriendSession *this)
   void *pvVar4;
   longlong *plVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
-  uVar8 = *(ulonglong *)&(this->handleId).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->handleId).field_0x18;
+  if (7 < uVar7) {
     pvVar4 = *(void **)&this->handleId;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar4;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar4;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->handleId).field_0x18 = 7;
   *(undefined8 *)&(this->handleId).field_0x10 = 0;
@@ -3201,15 +3223,15 @@ __abi_FunctorCapture<<lambda_4566892f595a03151501b28079b00ae0>,void,Windows::Fou
 
 MultiplayerGetSessionsRequest * __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestFactory::CreateInstance
-          (__IMultiplayerGetSessionsRequestFactory *this,String *param_1,uint param_2)
+          (__IMultiplayerGetSessionsRequestFactory *this,String *__param0,uint __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (MultiplayerGetSessionsRequest *)0x0;
 }
@@ -3221,21 +3243,21 @@ MultiplayerSessionStates * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   MultiplayerSessionStates *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   MultiplayerSessionStates *local_res8 [4];
   
   local_res8[0] = (MultiplayerSessionStates *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplayerSessionStates *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3245,7 +3267,7 @@ IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>:
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3255,21 +3277,21 @@ PresenceDeviceRecord * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   PresenceDeviceRecord *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   PresenceDeviceRecord *local_res8 [4];
   
   local_res8[0] = (PresenceDeviceRecord *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PresenceDeviceRecord *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3279,7 +3301,7 @@ IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord_^>::GetAt
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3287,21 +3309,21 @@ IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord_^>::GetAt
 
 PresenceRecord * __thiscall
 Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord_^>
-::GetAt(IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *this,uint param_1)
+::GetAt(IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *this,uint __param0)
 
 {
   PresenceRecord *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   PresenceRecord *local_res8 [4];
   
   local_res8[0] = (PresenceRecord *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PresenceRecord *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3311,7 +3333,7 @@ Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presenc
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3321,21 +3343,21 @@ PresenceTitleRecord * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   PresenceTitleRecord *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   PresenceTitleRecord *local_res8 [4];
   
   local_res8[0] = (PresenceTitleRecord *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PresenceTitleRecord *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3345,7 +3367,7 @@ IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord_^>::GetAt
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3354,12 +3376,12 @@ IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord_^>::GetAt
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__>__>
 * __thiscall
 Microsoft::Xbox::Services::Presence::__IPresenceServicePublicNonVirtuals::
-GetPresenceForSocialGroupAsync(__IPresenceServicePublicNonVirtuals *this,String *param_1)
+GetPresenceForSocialGroupAsync(__IPresenceServicePublicNonVirtuals *this,String *__param0)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__>__>
   *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__>__>
   *local_res8 [4];
@@ -3367,9 +3389,10 @@ GetPresenceForSocialGroupAsync(__IPresenceServicePublicNonVirtuals *this,String 
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__>__>
         *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x78))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x78))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__>__>
          *)0x0) {
@@ -3383,7 +3406,7 @@ GetPresenceForSocialGroupAsync(__IPresenceServicePublicNonVirtuals *this,String 
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3397,16 +3420,16 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 {
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *local_res8 [4];
   
   local_res8[0] =
        (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -3418,7 +3441,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3432,15 +3455,15 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 {
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Microsoft::Xbox::Services::Presence::PresenceRecord__> *)0x0)
     {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -3452,7 +3475,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3461,12 +3484,12 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
 * __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::GetSessionsAsync
-          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerGetSessionsRequest *param_1)
+          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerGetSessionsRequest *__param0)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
   *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
   *local_res8 [4];
@@ -3474,9 +3497,10 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
         *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x80))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x80))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
          *)0x0) {
@@ -3490,7 +3514,7 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3501,10 +3525,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
          *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^___ptr64>_^___ptr64>
@@ -3514,10 +3538,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -3531,17 +3555,17 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3629,7 +3653,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -3649,7 +3673,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -3711,14 +3735,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Foundation.Collections.IVectorView`1<Microsoft.Xbox.Services.Social.XboxUserProfile>>"
-                     ,0x91,param_1);
+                     ,0x91,__param0);
   return lVar1;
 }
 
@@ -3782,10 +3806,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -3847,7 +3871,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -3866,32 +3890,32 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xb6fa957 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5ab3706b)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x785e8cbc &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x15c18e90)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xb6fa957 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5ab3706b)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x785e8cbc &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x15c18e90)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -3907,7 +3931,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -4069,10 +4093,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVXboxUserProfile_Social_Services_Xbox_Microsoft___Collections_Foundation_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVXboxUserProfile_Social_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVXboxUserProfile_Social_Services_Xbox_Microsoft___Collections_Foundation_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -4081,10 +4105,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -4098,16 +4122,16 @@ Microsoft::Xbox::Services::Presence::__IPresenceDeviceRecordPublicNonVirtuals::D
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   PresenceDeviceType local_res8 [8];
   
   local_res8[0] = Unknown;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4118,15 +4142,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::MultiplayerServi
 
 {
   MultiplayerService *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   MultiplayerService *local_res8 [4];
   
   local_res8[0] = (MultiplayerService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x70))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x70))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplayerService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4136,7 +4160,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::MultiplayerServi
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4180,15 +4204,15 @@ Microsoft::Xbox::Services::Presence::__IPresenceRecordPublicNonVirtuals::Presenc
 
 {
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -4200,7 +4224,7 @@ Microsoft::Xbox::Services::Presence::__IPresenceRecordPublicNonVirtuals::Presenc
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4211,15 +4235,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::PresenceService:
 
 {
   PresenceService *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   PresenceService *local_res8 [4];
   
   local_res8[0] = (PresenceService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x88))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x88))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PresenceService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4229,7 +4253,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::PresenceService:
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4241,15 +4265,15 @@ Microsoft::Xbox::Services::Presence::__IPresenceDeviceRecordPublicNonVirtuals::P
 
 {
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -4261,7 +4285,7 @@ Microsoft::Xbox::Services::Presence::__IPresenceDeviceRecordPublicNonVirtuals::P
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4273,15 +4297,15 @@ IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>:
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4292,15 +4316,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Presence::PresenceDeviceRecord_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4311,15 +4335,15 @@ Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Presenc
 ::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4330,15 +4354,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Presence::PresenceTitleRecord_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4349,15 +4373,15 @@ Microsoft::Xbox::Services::Presence::__IPresenceTitleRecordPublicNonVirtuals::Ti
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4367,16 +4391,16 @@ UserPresenceState __thiscall
 Microsoft::Xbox::Services::Presence::__IPresenceRecordPublicNonVirtuals::UserState::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   UserPresenceState local_res8 [8];
   
   local_res8[0] = Unknown;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4450,17 +4474,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>
 ::Completed::set(void *this,
                 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                *param_1)
+                *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4468,17 +4492,17 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-ContractVersionFilter::set(void *this,uint param_1)
+ContractVersionFilter::set(void *this,uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 200))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 200))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4486,17 +4510,17 @@ ContractVersionFilter::set(void *this,uint param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-IncludeInactiveSessions::set(void *this,bool param_1)
+IncludeInactiveSessions::set(void *this,bool __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4504,17 +4528,17 @@ IncludeInactiveSessions::set(void *this,bool param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-IncludePrivateSessions::set(void *this,bool param_1)
+IncludePrivateSessions::set(void *this,bool __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4522,17 +4546,17 @@ IncludePrivateSessions::set(void *this,bool param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-IncludeReservations::set(void *this,bool param_1)
+IncludeReservations::set(void *this,bool __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4540,17 +4564,17 @@ IncludeReservations::set(void *this,bool param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-KeywordFilter::set(void *this,String *param_1)
+KeywordFilter::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x98))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x98))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4558,17 +4582,17 @@ KeywordFilter::set(void *this,String *param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-SessionTemplateNameFilter::set(void *this,String *param_1)
+SessionTemplateNameFilter::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xa8))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xa8))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4576,17 +4600,17 @@ SessionTemplateNameFilter::set(void *this,String *param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-VisibilityFilter::set(void *this,MultiplayerSessionVisibility param_1)
+VisibilityFilter::set(void *this,MultiplayerSessionVisibility __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xb8))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xb8))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4594,17 +4618,17 @@ VisibilityFilter::set(void *this,MultiplayerSessionVisibility param_1)
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-XboxUserIdsFilter::set(void *this,IVectorView<Platform::String__> *param_1)
+XboxUserIdsFilter::set(void *this,IVectorView<Platform::String__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x88))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x88))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

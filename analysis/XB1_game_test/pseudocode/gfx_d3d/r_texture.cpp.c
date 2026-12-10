@@ -2,7 +2,7 @@
 
 // 140AE5120  GetFreeIndex  (gfx_d3d/r_texture.cpp:140)
 
-uint __thiscall GfxTexturePool<89088>::GetFreeIndex(GfxTexturePool<89088> *this,bool param_1)
+uint __thiscall GfxTexturePool<89088>::GetFreeIndex(GfxTexturePool<89088> *this,bool resident)
 
 {
   int iVar1;
@@ -90,7 +90,7 @@ LAB_140ae5319:
             ((bitarray_base<bitarray<89088>_> *)&this->freeList,uVar2);
   this->entriesUsedCount = this->entriesUsedCount + 1;
   this->searchFreeIndex = (uVar2 + 1) % 0x15c00;
-  if (!param_1) {
+  if (!resident) {
     bitarray_base<bitarray<89088>_>::setBit
               ((bitarray_base<bitarray<89088>_> *)&this->streamedList,uVar2);
   }
@@ -102,7 +102,7 @@ LAB_140ae5319:
 // 140AEBFD0  ReturnFreeIndex  (gfx_d3d/r_texture.cpp:177)
 
 void __thiscall
-GfxTexturePool<89088>::ReturnFreeIndex(GfxTexturePool<89088> *this,uint param_1,bool param_2)
+GfxTexturePool<89088>::ReturnFreeIndex(GfxTexturePool<89088> *this,uint index,bool resident)
 
 {
   FastCriticalSectionScopeWrite local_res8;
@@ -112,18 +112,18 @@ GfxTexturePool<89088>::ReturnFreeIndex(GfxTexturePool<89088> *this,uint param_1,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(isInitialized)","%s");
   }
-  if (param_1 == 0) {
+  if (index == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"( index ) != ( 0 )","%s != %s\n\t%u, %u");
   }
-  if (0x15bff < param_1) {
+  if (0x15bff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( POOL_SIZE )",
                        "index doesn\'t index POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (((this->freeList).array[param_1 >> 5] & 0x80000000U >> ((byte)param_1 & 0x1f)) != 0) {
+  if (((this->freeList).array[index >> 5] & 0x80000000U >> ((byte)index & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(!freeList.testBit( index ))","%s");
@@ -136,12 +136,11 @@ GfxTexturePool<89088>::ReturnFreeIndex(GfxTexturePool<89088> *this,uint param_1,
   local_res8.cs = &this->lock;
   Sys_LockWrite(&this->lock);
   this->entriesUsedCount = this->entriesUsedCount - 1;
-  bitarray_base<bitarray<89088>_>::setBit
-            ((bitarray_base<bitarray<89088>_> *)&this->freeList,param_1);
-  this->searchFreeIndex = param_1;
-  if (!param_2) {
+  bitarray_base<bitarray<89088>_>::setBit((bitarray_base<bitarray<89088>_> *)&this->freeList,index);
+  this->searchFreeIndex = index;
+  if (!resident) {
     bitarray_base<bitarray<89088>_>::resetBit
-              ((bitarray_base<bitarray<89088>_> *)&this->streamedList,param_1);
+              ((bitarray_base<bitarray<89088>_> *)&this->streamedList,index);
   }
   FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res8);
   return;
@@ -166,34 +165,33 @@ GfxTexturePool<89088>::ReturnFreeIndex(GfxTexturePool<89088> *this,uint param_1,
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __thiscall GfxTexture::GfxTexture(GfxTexture *this,GfxTexture *param_1)
+GfxTexture * __thiscall GfxTexture::GfxTexture(GfxTexture *this,GfxTexture *other)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)&param_1->shaderView;
-  uVar2 = *(undefined8 *)&(param_1->shaderView).field_0x8;
-  uVar3 = *(undefined8 *)&param_1->shaderRWView;
-  this->field0_0x0 = param_1->field0_0x0;
+  uVar1 = *(undefined8 *)&other->shaderView;
+  uVar2 = *(undefined8 *)&(other->shaderView).field_0x8;
+  uVar3 = *(undefined8 *)&other->shaderRWView;
+  this->field0_0x0 = other->field0_0x0;
   *(undefined8 *)&this->shaderView = uVar1;
   *(undefined8 *)&(this->shaderView).field_0x8 = uVar2;
   *(undefined8 *)&this->shaderRWView = uVar3;
-  uVar1 = *(undefined8 *)&(param_1->shaderRWView).field_0x10;
-  *(undefined8 *)&(this->shaderRWView).field_0x8 = *(undefined8 *)&(param_1->shaderRWView).field_0x8
-  ;
+  uVar1 = *(undefined8 *)&(other->shaderRWView).field_0x10;
+  *(undefined8 *)&(this->shaderRWView).field_0x8 = *(undefined8 *)&(other->shaderRWView).field_0x8;
   *(undefined8 *)&(this->shaderRWView).field_0x10 = uVar1;
   uVar3 = s_textureGlob.nullTexture.shaderRWView._0_8_;
   uVar2 = s_textureGlob.nullTexture.shaderView._8_8_;
   uVar1 = s_textureGlob.nullTexture.shaderView._0_8_;
-  param_1->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
-  *(undefined8 *)&param_1->shaderView = uVar1;
-  *(undefined8 *)&(param_1->shaderView).field_0x8 = uVar2;
-  *(undefined8 *)&param_1->shaderRWView = uVar3;
+  other->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
+  *(undefined8 *)&other->shaderView = uVar1;
+  *(undefined8 *)&(other->shaderView).field_0x8 = uVar2;
+  *(undefined8 *)&other->shaderRWView = uVar3;
   uVar1 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x10 = uVar1;
+  *(undefined8 *)&(other->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
+  *(undefined8 *)&(other->shaderRWView).field_0x10 = uVar1;
   return this;
 }
 
@@ -201,17 +199,16 @@ GfxTexture * __thiscall GfxTexture::GfxTexture(GfxTexture *this,GfxTexture *para
 // 140AEC7C0  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<89088>_>::testBit(bitarray_base<bitarray<89088>_> *this,uint param_1)
+bitarray_base<bitarray<89088>_>::testBit(bitarray_base<bitarray<89088>_> *this,uint pos)
 
 {
-  if (0x15bff < param_1) {
+  if (0x15bff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
@@ -233,36 +230,35 @@ bitarray_base<bitarray<89088>_>::testBit(bitarray_base<bitarray<89088>_> *this,u
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __thiscall GfxTexture::operator=(GfxTexture *this,GfxTexture *param_1)
+GfxTexture * __thiscall GfxTexture::operator=(GfxTexture *this,GfxTexture *other)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (param_1 != this) {
-    uVar1 = *(undefined8 *)&param_1->shaderView;
-    uVar2 = *(undefined8 *)&(param_1->shaderView).field_0x8;
-    uVar3 = *(undefined8 *)&param_1->shaderRWView;
-    this->field0_0x0 = param_1->field0_0x0;
+  if (other != this) {
+    uVar1 = *(undefined8 *)&other->shaderView;
+    uVar2 = *(undefined8 *)&(other->shaderView).field_0x8;
+    uVar3 = *(undefined8 *)&other->shaderRWView;
+    this->field0_0x0 = other->field0_0x0;
     *(undefined8 *)&this->shaderView = uVar1;
     *(undefined8 *)&(this->shaderView).field_0x8 = uVar2;
     *(undefined8 *)&this->shaderRWView = uVar3;
-    uVar1 = *(undefined8 *)&(param_1->shaderRWView).field_0x10;
-    *(undefined8 *)&(this->shaderRWView).field_0x8 =
-         *(undefined8 *)&(param_1->shaderRWView).field_0x8;
+    uVar1 = *(undefined8 *)&(other->shaderRWView).field_0x10;
+    *(undefined8 *)&(this->shaderRWView).field_0x8 = *(undefined8 *)&(other->shaderRWView).field_0x8
+    ;
     *(undefined8 *)&(this->shaderRWView).field_0x10 = uVar1;
     uVar3 = s_textureGlob.nullTexture.shaderRWView._0_8_;
     uVar2 = s_textureGlob.nullTexture.shaderView._8_8_;
     uVar1 = s_textureGlob.nullTexture.shaderView._0_8_;
-    param_1->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
-    *(undefined8 *)&param_1->shaderView = uVar1;
-    *(undefined8 *)&(param_1->shaderView).field_0x8 = uVar2;
-    *(undefined8 *)&param_1->shaderRWView = uVar3;
+    other->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
+    *(undefined8 *)&other->shaderView = uVar1;
+    *(undefined8 *)&(other->shaderView).field_0x8 = uVar2;
+    *(undefined8 *)&other->shaderRWView = uVar3;
     uVar1 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-    *(undefined8 *)&(param_1->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_
-    ;
-    *(undefined8 *)&(param_1->shaderRWView).field_0x10 = uVar1;
+    *(undefined8 *)&(other->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
+    *(undefined8 *)&(other->shaderRWView).field_0x10 = uVar1;
   }
   return this;
 }
@@ -271,17 +267,17 @@ GfxTexture * __thiscall GfxTexture::operator=(GfxTexture *this,GfxTexture *param
 // 140AEC710  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<89088>_>::setBit(bitarray_base<bitarray<89088>_> *this,uint param_1)
+bitarray_base<bitarray<89088>_>::setBit(bitarray_base<bitarray<89088>_> *this,uint pos)
 
 {
-  if (0x15bff < param_1) {
+  if (0x15bff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -289,17 +285,17 @@ bitarray_base<bitarray<89088>_>::setBit(bitarray_base<bitarray<89088>_> *this,ui
 // 140AEC650  resetBit  (qcommon/bitarray.h:289)
 
 void __thiscall
-bitarray_base<bitarray<89088>_>::resetBit(bitarray_base<bitarray<89088>_> *this,uint param_1)
+bitarray_base<bitarray<89088>_>::resetBit(bitarray_base<bitarray<89088>_> *this,uint pos)
 
 {
-  if (0x15bff < param_1) {
+  if (0x15bff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
   return;
 }
 
@@ -327,8 +323,7 @@ bitarray_base<bitarray<89088>_>::resetBit(bitarray_base<bitarray<89088>_> *this,
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_Texture_CreateInternal
-          (GfxTexture_CreateParams *param_1,Image_SetupData *param_2,GfxTexture *param_3)
+R_Texture_CreateInternal(GfxTexture_CreateParams *params,Image_SetupData *data,GfxTexture *texture)
 
 {
   uint uVar1;
@@ -346,18 +341,18 @@ R_Texture_CreateInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  _Src = (param_1->params).customLayout;
+  _Src = (params->params).customLayout;
   if (_Src == (XG_RESOURCE_LAYOUT *)0x0) {
-    Image_GetTextureLayout_XB3(&param_1->params,&local_1758);
+    Image_GetTextureLayout_XB3(&params->params,&local_1758);
   }
   else {
     memcpy(&local_1758,_Src,0x1740);
   }
-  if ((((param_1->params).flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
-     ((param_1->params).maxLevelCount != 1)) {
-    uVar2 = Image_CountMipmaps((param_1->params).width,(param_1->params).height,
-                               (param_1->params).depth);
-    uVar1 = (param_1->params).maxLevelCount;
+  if ((((params->params).flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
+     ((params->params).maxLevelCount != 1)) {
+    uVar2 = Image_CountMipmaps((params->params).width,(params->params).height,(params->params).depth
+                              );
+    uVar1 = (params->params).maxLevelCount;
     if ((uVar1 != 0) && (uVar1 < uVar2)) {
       uVar2 = uVar1;
     }
@@ -366,9 +361,9 @@ R_Texture_CreateInternal
     uVar2 = 1;
   }
   if (uVar2 != local_1758.MipLevels) {
-    if ((((param_1->params).flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
-       ((param_1->params).maxLevelCount != 1)) {
-      Image_CountMipmaps((param_1->params).width,(param_1->params).height,(param_1->params).depth);
+    if ((((params->params).flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
+       ((params->params).maxLevelCount != 1)) {
+      Image_CountMipmaps((params->params).width,(params->params).height,(params->params).depth);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x17c,
@@ -382,7 +377,7 @@ R_Texture_CreateInternal
                        ASSERT_TYPE_ASSERT,"( layout.BaseAlignmentBytes == R_IMAGE_ALIGNMENT )",
                        "Unexpected alignment (%zu) for Image (%s)");
   }
-  Image_CreatePlacementTexture_XB3(param_1,param_3,0);
+  Image_CreatePlacementTexture_XB3(params,texture,0);
   return;
 }
 
@@ -397,7 +392,7 @@ R_Texture_CreateInternal
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl R_Texture_CreateDefault2D(GfxTexture *param_1)
+void __cdecl R_Texture_CreateDefault2D(GfxTexture *texture)
 
 {
   int iVar1;
@@ -696,7 +691,7 @@ void __cdecl R_Texture_CreateDefault2D(GfxTexture *param_1)
     _Dst = PMem_Alloc(0x4000,0x100,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"$default_2d_texture");
     memcpy(_Dst,local_4018,0x4000);
     GStack_34068.pixels = _Dst;
-    R_Texture_CreateInternal(&GStack_34068,&IStack_34018,param_1);
+    R_Texture_CreateInternal(&GStack_34068,&IStack_34018,texture);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -874,7 +869,7 @@ void __cdecl R_Texture_Shutdown(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_Texture_IsValidTextureId(GfxTextureId param_1)
+bool __cdecl R_Texture_IsValidTextureId(GfxTextureId id)
 
 {
   byte bVar1;
@@ -887,8 +882,8 @@ bool __cdecl R_Texture_IsValidTextureId(GfxTextureId param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  GVar3 = param_1 & 0x3fffffff;
-  bVar1 = (byte)(param_1 >> 0x18);
+  GVar3 = id & 0x3fffffff;
+  bVar1 = (byte)(id >> 0x18);
   bVar2 = (bool)(~(bVar1 >> 7) & 1);
   if (GVar3 < 0x15c00) {
     uVar4 = 0x80000000 >> ((byte)GVar3 & 0x1f);
@@ -919,7 +914,7 @@ bool __cdecl R_Texture_IsValidTextureId(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetFromId(GfxBackEndData *param_1,GfxTextureId param_2)
+GfxTexture * __cdecl R_Texture_GetFromId(GfxBackEndData *data,GfxTextureId id)
 
 {
   bool bVar1;
@@ -927,7 +922,7 @@ GfxTexture * __cdecl R_Texture_GetFromId(GfxBackEndData *param_1,GfxTextureId pa
   uint uVar3;
   longlong lVar4;
   
-  bVar1 = R_Texture_IsValidTextureId(param_2);
+  bVar1 = R_Texture_IsValidTextureId(id);
   if (!bVar1) {
     iVar2 = Sys_Milliseconds();
     if (nextPrintTime < iVar2) {
@@ -939,17 +934,17 @@ GfxTexture * __cdecl R_Texture_GetFromId(GfxBackEndData *param_1,GfxTextureId pa
     }
     return &s_textureGlob.nullTexture;
   }
-  if ((~(byte)(param_2 >> 0x1f) & 1) == 0) {
-    if (param_1 == (GfxBackEndData *)0x0) {
+  if ((~(byte)(id >> 0x1f) & 1) == 0) {
+    if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x238,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    uVar3 = R_GetBackEndDataIndex(param_1);
-    lVar4 = ((ulonglong)uVar3 + (ulonglong)(param_2 & 0x3fffffff) * 3) * 3;
+    uVar3 = R_GetBackEndDataIndex(data);
+    lVar4 = ((ulonglong)uVar3 + (ulonglong)(id & 0x3fffffff) * 3) * 3;
   }
   else {
-    lVar4 = (ulonglong)(param_2 & 0x3fffffff) * 9;
+    lVar4 = (ulonglong)(id & 0x3fffffff) * 9;
   }
   return (GfxTexture *)((longlong)s_textureGlob.pool.entries + lVar4 * 0x10);
 }
@@ -972,7 +967,7 @@ GfxTexture * __cdecl R_Texture_GetFromId(GfxBackEndData *param_1,GfxTextureId pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetFromIdMutable(GfxBackEndData *param_1,GfxTextureId param_2)
+GfxTexture * __cdecl R_Texture_GetFromIdMutable(GfxBackEndData *data,GfxTextureId id)
 
 {
   byte bVar1;
@@ -986,8 +981,8 @@ GfxTexture * __cdecl R_Texture_GetFromIdMutable(GfxBackEndData *param_1,GfxTextu
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  GVar4 = param_2 & 0x3fffffff;
-  bVar1 = (byte)(param_2 >> 0x18);
+  GVar4 = id & 0x3fffffff;
+  bVar1 = (byte)(id >> 0x18);
   bVar3 = (bool)(~(bVar1 >> 7) & 1);
   if (GVar4 < 0x15c00) {
     uVar5 = 0x80000000 >> ((byte)GVar4 & 0x1f);
@@ -995,12 +990,12 @@ GfxTexture * __cdecl R_Texture_GetFromIdMutable(GfxBackEndData *param_1,GfxTextu
        (((bVar3 != false || ((bVar1 >> 6 & 1) != 0)) &&
         ((s_textureGlob.pool.freeList.array[GVar4 >> 5] & uVar5) == 0)))) {
       if (bVar3 == false) {
-        if (param_1 == (GfxBackEndData *)0x0) {
+        if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x251,
                              ASSERT_TYPE_ASSERT,"(data)","%s");
         }
-        uVar5 = R_GetBackEndDataIndex(param_1);
+        uVar5 = R_GetBackEndDataIndex(data);
         lVar2 = ((ulonglong)uVar5 + (ulonglong)GVar4 * 3) * 3;
       }
       else {
@@ -1033,41 +1028,40 @@ GfxTexture * __cdecl R_Texture_GetFromIdMutable(GfxBackEndData *param_1,GfxTextu
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTextureId __cdecl
-R_Texture_CreateInternal(GfxTexture_CreateParams *param_1,Image_SetupData *param_2)
+GfxTextureId __cdecl R_Texture_CreateInternal(GfxTexture_CreateParams *params,Image_SetupData *data)
 
 {
   longlong lVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *texture;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  GfxTextureId GVar6;
-  bool bVar7;
+  GfxTextureId GVar5;
+  bool resident;
   
-  bVar7 = (bool)(~(byte)((param_1->params).flags >> 6) & 1);
-  GVar6 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,bVar7);
-  lVar1 = (ulonglong)GVar6 * 0x90;
-  pGVar2 = (GfxTexture *)(s_textureGlob.pool.entries + GVar6);
-  R_Texture_CreateInternal(param_1,param_2,pGVar2);
-  if (bVar7 == false) {
-    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
-    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
-    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = pGVar2->field0_0x0;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar3;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar4;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
+  resident = (bool)(~(byte)((params->params).flags >> 6) & 1);
+  GVar5 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,resident);
+  lVar1 = (ulonglong)GVar5 * 0x90;
+  texture = (GfxTexture *)(s_textureGlob.pool.entries + GVar5);
+  R_Texture_CreateInternal(params,data,texture);
+  if (resident == false) {
+    uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
+    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
+    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = texture->field0_0x0;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar2;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar3;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
     *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x50) =
          *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x20);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar3;
-    GVar6 = GVar6 | 0xc0000000;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar2;
+    GVar5 = GVar5 | 0xc0000000;
   }
   else {
-    GVar6 = GVar6 | 0x40000000;
+    GVar5 = GVar5 | 0x40000000;
   }
-  return GVar6;
+  return GVar5;
 }
 
 
@@ -1077,12 +1071,12 @@ R_Texture_CreateInternal(GfxTexture_CreateParams *param_1,Image_SetupData *param
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-GfxTextureId __cdecl R_Texture_Create(GfxTexture_CreateParams *param_1)
+GfxTextureId __cdecl R_Texture_Create(GfxTexture_CreateParams *params)
 
 {
   GfxTextureId GVar1;
   
-  GVar1 = R_Texture_CreateInternal(param_1,(Image_SetupData *)0x0);
+  GVar1 = R_Texture_CreateInternal(params,(Image_SetupData *)0x0);
   return GVar1;
 }
 
@@ -1106,40 +1100,40 @@ GfxTextureId __cdecl R_Texture_Create(GfxTexture_CreateParams *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 GfxTextureId __cdecl
-R_Texture_CreateWithSourceData(GfxTexture_CreateParams *param_1,Image_SetupData *param_2)
+R_Texture_CreateWithSourceData(GfxTexture_CreateParams *params,Image_SetupData *data)
 
 {
   longlong lVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *texture;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  GfxTextureId GVar6;
-  bool bVar7;
+  GfxTextureId GVar5;
+  bool resident;
   
-  bVar7 = (bool)(~(byte)((param_1->params).flags >> 6) & 1);
-  GVar6 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,bVar7);
-  lVar1 = (ulonglong)GVar6 * 0x90;
-  pGVar2 = (GfxTexture *)(s_textureGlob.pool.entries + GVar6);
-  R_Texture_CreateInternal(param_1,param_2,pGVar2);
-  if (bVar7 == false) {
-    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
-    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
-    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = pGVar2->field0_0x0;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar3;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar4;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
+  resident = (bool)(~(byte)((params->params).flags >> 6) & 1);
+  GVar5 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,resident);
+  lVar1 = (ulonglong)GVar5 * 0x90;
+  texture = (GfxTexture *)(s_textureGlob.pool.entries + GVar5);
+  R_Texture_CreateInternal(params,data,texture);
+  if (resident == false) {
+    uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
+    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
+    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = texture->field0_0x0;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar2;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar3;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar4;
+    uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
     *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x50) =
          *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x20);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar3;
-    GVar6 = GVar6 | 0xc0000000;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar2;
+    GVar5 = GVar5 | 0xc0000000;
   }
   else {
-    GVar6 = GVar6 | 0x40000000;
+    GVar5 = GVar5 | 0x40000000;
   }
-  return GVar6;
+  return GVar5;
 }
 
 
@@ -1149,22 +1143,22 @@ R_Texture_CreateWithSourceData(GfxTexture_CreateParams *param_1,Image_SetupData 
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-GfxTextureId __cdecl R_Texture_CreateWithTiledPixelsData(GfxTexture_CreateParams *param_1)
+GfxTextureId __cdecl R_Texture_CreateWithTiledPixelsData(GfxTexture_CreateParams *params)
 
 {
   GfxTextureId GVar1;
   
-  if (param_1->pixels == (uchar *)0x0) {
+  if (params->pixels == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(params.pixels)","%s");
   }
-  if (*(char *)&param_1->pixels != '\0') {
+  if (*(char *)&params->pixels != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,"(IsAligned( params.pixels, R_IMAGE_ALIGNMENT ))","%s");
   }
-  GVar1 = R_Texture_CreateInternal(param_1,(Image_SetupData *)0x0);
+  GVar1 = R_Texture_CreateInternal(params,(Image_SetupData *)0x0);
   return GVar1;
 }
 
@@ -1276,81 +1270,85 @@ GfxTextureId __cdecl R_Texture_CreateDefault(void)
 
 // 140AEC280  XB3_GetTextureMinLODClamp  (gfx_d3d/r_texture.cpp:792)
 
-uint __cdecl XB3_GetTextureMinLODClamp(D3D12_CPU_DESCRIPTOR_HANDLE param_1)
+uint __cdecl XB3_GetTextureMinLODClamp(D3D12_CPU_DESCRIPTOR_HANDLE viewHandle)
 
 {
-  if ((param_1.ptr & 7) != 0) {
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  return *(uint *)(param_1.ptr + 4) >> 8 & 0xfff;
+  return *(uint *)(viewHandle.ptr + 4) >> 8 & 0xfff;
 }
 
 
 // 140AEC3E0  XB3_SetTextureMinLODClamp  (gfx_d3d/r_texture.cpp:816)
 
 void __cdecl
-XB3_SetTextureMinLODClamp(D3D12_CPU_DESCRIPTOR_HANDLE param_1,uint param_2,uint param_3)
+XB3_SetTextureMinLODClamp(D3D12_CPU_DESCRIPTOR_HANDLE viewHandle,uint lodNatrual,uint lodFraction)
 
 {
-  if ((param_1.ptr & 7) != 0) {
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x331,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  if (0xf < param_2) {
+  if (0xf < lodNatrual) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x332,
                        ASSERT_TYPE_ASSERT,"( lodNatrual ) <= ( 0xf )","%s <= %s\n\t%u, %u");
   }
-  if (0xff < param_3) {
+  if (0xff < lodFraction) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"( lodFraction ) <= ( 0xff )","%s <= %s\n\t%u, %u");
   }
-  *(uint *)(param_1.ptr + 4) =
-       *(uint *)(param_1.ptr + 4) & 0xfff000ff | (param_2 * 0x100 + param_3) * 0x100;
+  *(uint *)(viewHandle.ptr + 4) =
+       *(uint *)(viewHandle.ptr + 4) & 0xfff000ff | (lodNatrual * 0x100 + lodFraction) * 0x100;
   return;
 }
 
 
 // 140AEC560  XB3_SetTextureMostDetailedMip  (gfx_d3d/r_texture.cpp:828)
 
-void __cdecl XB3_SetTextureMostDetailedMip(D3D12_CPU_DESCRIPTOR_HANDLE param_1,uint param_2)
+void __cdecl
+XB3_SetTextureMostDetailedMip(D3D12_CPU_DESCRIPTOR_HANDLE viewHandle,uint mostDetailedMip)
 
 {
-  if ((param_1.ptr & 7) != 0) {
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  if (0xf < param_2) {
+  if (0xf < mostDetailedMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,"( mostDetailedMip ) <= ( 0xf )","%s <= %s\n\t%u, %u");
   }
-  *(uint *)(param_1.ptr + 0xc) = *(uint *)(param_1.ptr + 0xc) & 0xffff0fff | param_2 << 0xc;
+  *(uint *)(viewHandle.ptr + 0xc) =
+       *(uint *)(viewHandle.ptr + 0xc) & 0xffff0fff | mostDetailedMip << 0xc;
   return;
 }
 
 
 // 140AEC2F0  XB3_SetTextureLeastDetailedMip  (gfx_d3d/r_texture.cpp:839)
 
-void __cdecl XB3_SetTextureLeastDetailedMip(D3D12_CPU_DESCRIPTOR_HANDLE param_1,uint param_2)
+void __cdecl
+XB3_SetTextureLeastDetailedMip(D3D12_CPU_DESCRIPTOR_HANDLE viewHandle,uint leastDetailedMip)
 
 {
-  if ((param_1.ptr & 7) != 0) {
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x348,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  if (0xf < param_2) {
+  if (0xf < leastDetailedMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x349,
                        ASSERT_TYPE_ASSERT,"( leastDetailedMip ) <= ( 0xf )","%s <= %s\n\t%u, %u");
   }
-  *(uint *)(param_1.ptr + 0xc) = *(uint *)(param_1.ptr + 0xc) & 0xfff0ffff | param_2 << 0x10;
+  *(uint *)(viewHandle.ptr + 0xc) =
+       *(uint *)(viewHandle.ptr + 0xc) & 0xfff0ffff | leastDetailedMip << 0x10;
   return;
 }
 
@@ -1363,37 +1361,39 @@ void __cdecl XB3_SetTextureLeastDetailedMip(D3D12_CPU_DESCRIPTOR_HANDLE param_1,
 // ptradd PTRSUB 151b69550 12 1
 // ptradd PTRSUB 151b69550 24 1
 
-void __cdecl R_Texture_UpdateForDebugShaderStreaming(GfxTexture *param_1,uint param_2,uint param_3)
+void __cdecl
+R_Texture_UpdateForDebugShaderStreaming(GfxTexture *texture,uint mostDetailedMip,uint basePartMip)
 
 {
-  D3D12_CPU_DESCRIPTOR_HANDLE DVar1;
+  D3D12_CPU_DESCRIPTOR_HANDLE viewHandle;
   
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if (param_3 < param_2) {
+  if (basePartMip < mostDetailedMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"( mostDetailedMip ) <= ( basePartMip )",
                        "%s <= %s\n\t%u, %u");
   }
   if ((r_deviceDebug->current).enabled == false) {
-    DVar1.ptr = (ulonglong)
-                ((*(int *)&(param_1->shaderView).field_0x8 +
-                 g_descriptorPools.shaderViewPool.handle.startSlot) *
-                (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
-                ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-    if ((DVar1.ptr & 7) != 0) {
+    viewHandle.ptr =
+         (ulonglong)
+         ((*(int *)&(texture->shaderView).field_0x8 +
+          g_descriptorPools.shaderViewPool.handle.startSlot) *
+         (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
+         ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
+    if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x360,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    *(uint *)(DVar1.ptr + 0xc) = *(uint *)(DVar1.ptr + 0xc) & 0xffff0fff;
-    XB3_SetTextureLeastDetailedMip(DVar1,param_3);
-    XB3_SetTextureMinLODClamp(DVar1,param_2,0);
+    *(uint *)(viewHandle.ptr + 0xc) = *(uint *)(viewHandle.ptr + 0xc) & 0xffff0fff;
+    XB3_SetTextureLeastDetailedMip(viewHandle,basePartMip);
+    XB3_SetTextureMinLODClamp(viewHandle,mostDetailedMip,0);
   }
   return;
 }
@@ -1417,13 +1417,13 @@ void __cdecl R_Texture_UpdateForDebugShaderStreaming(GfxTexture *param_1,uint pa
 
 void __cdecl
 RB_Texture_UpdateForDebugShaderStreaming
-          (GfxBackEndData *param_1,GfxTextureId param_2,uint param_3,uint param_4)
+          (GfxBackEndData *data,GfxTextureId id,uint mostDetailedMip,uint basePartMip)
 
 {
-  GfxTexture *pGVar1;
+  GfxTexture *texture;
   
-  pGVar1 = R_Texture_GetFromIdMutable(param_1,param_2);
-  R_Texture_UpdateForDebugShaderStreaming(pGVar1,param_3,param_4);
+  texture = R_Texture_GetFromIdMutable(data,id);
+  R_Texture_UpdateForDebugShaderStreaming(texture,mostDetailedMip,basePartMip);
   return;
 }
 
@@ -1450,31 +1450,31 @@ RB_Texture_UpdateForDebugShaderStreaming
 
 void __cdecl
 RB_Texture_ClearForDebugShaderStreaming
-          (GfxBackEndData *param_1,GfxTextureId param_2,uint param_3,uint param_4)
+          (GfxBackEndData *data,GfxTextureId id,uint mostDetailedMip,uint mipLevelCount)
 
 {
   GfxTexture *pGVar1;
-  D3D12_CPU_DESCRIPTOR_HANDLE DVar2;
+  D3D12_CPU_DESCRIPTOR_HANDLE viewHandle;
   
-  pGVar1 = R_Texture_GetFromIdMutable(param_1,param_2);
-  DVar2.ptr = (ulonglong)
-              ((*(int *)&(pGVar1->shaderView).field_0x8 +
-               g_descriptorPools.shaderViewPool.handle.startSlot) *
-              (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
-              ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-  if ((DVar2.ptr & 7) != 0) {
+  pGVar1 = R_Texture_GetFromIdMutable(data,id);
+  viewHandle.ptr =
+       (ulonglong)
+       ((*(int *)&(pGVar1->shaderView).field_0x8 + g_descriptorPools.shaderViewPool.handle.startSlot
+        ) * (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
+       ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x380,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  XB3_SetTextureMostDetailedMip(DVar2,param_3);
-  XB3_SetTextureLeastDetailedMip(DVar2,param_4 - 1);
-  if ((DVar2.ptr & 7) != 0) {
+  XB3_SetTextureMostDetailedMip(viewHandle,mostDetailedMip);
+  XB3_SetTextureLeastDetailedMip(viewHandle,mipLevelCount - 1);
+  if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x331,
                        ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s");
   }
-  *(uint *)(DVar2.ptr + 4) = *(uint *)(DVar2.ptr + 4) & 0xfff000ff;
+  *(uint *)(viewHandle.ptr + 4) = *(uint *)(viewHandle.ptr + 4) & 0xfff000ff;
   return;
 }
 
@@ -1486,7 +1486,7 @@ RB_Texture_ClearForDebugShaderStreaming
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl R_Texture_CreateFallback(GfxImage *param_1,GfxTexture *param_2)
+void __cdecl R_Texture_CreateFallback(GfxImage *image,GfxTexture *fallbackTexture)
 
 {
   ushort uVar1;
@@ -1496,32 +1496,32 @@ void __cdecl R_Texture_CreateFallback(GfxImage *param_1,GfxTexture *param_2)
   undefined4 uStack_5c;
   GfxTexture_CreateParams local_58;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_1->fallback == (GfxImageFallback *)0x0) {
+  if (image->fallback == (GfxImageFallback *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"(image->fallback)","%s");
   }
-  if (param_1->fallback->pixels == (uchar *)0x0) {
+  if (image->fallback->pixels == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x398,
                        ASSERT_TYPE_ASSERT,"(image->fallback->pixels)","%s");
   }
-  if (param_1->fallback->size != 0) {
-    if (param_1->fallback->width == 0) {
+  if (image->fallback->size != 0) {
+    if (image->fallback->width == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x39a,
                          ASSERT_TYPE_ASSERT,"(image->fallback->width > 0)","%s");
     }
-    if (param_1->fallback->height != 0) {
-      uVar1 = param_1->depth;
-      uVar2 = param_1->numElements;
-      Image_CountMipmaps((uint)param_1->width,(uint)param_1->height,(uint)uVar1);
-      pGVar3 = param_1->fallback;
+    if (image->fallback->height != 0) {
+      uVar1 = image->depth;
+      uVar2 = image->numElements;
+      Image_CountMipmaps((uint)image->width,(uint)image->height,(uint)uVar1);
+      pGVar3 = image->fallback;
       local_58.params._60_4_ = uStack_5c;
       local_58.params.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
       local_58.params.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
@@ -1529,15 +1529,15 @@ void __cdecl R_Texture_CreateFallback(GfxImage *param_1,GfxTexture *param_2)
       local_58.params.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
       local_58.params._8_8_ = ZEXT68(CONCAT24(uVar2,(uint)uVar1));
       local_58.params._28_4_ = uStack_7c;
-      local_58.params.format = param_1->format;
-      local_58.params._16_8_ = CONCAT44(param_1->flags,1) & 0xffffffbfffffffff | 0x200000000;
+      local_58.params.format = image->format;
+      local_58.params._16_8_ = CONCAT44(image->flags,1) & 0xffffffbfffffffff | 0x200000000;
       local_58.params.height._0_2_ = pGVar3->height;
       local_58.params.width = (uint)pGVar3->width;
       local_58.params.height._2_2_ = 0;
-      local_58.name = param_1->name;
+      local_58.name = image->name;
       local_58.pixels = pGVar3->pixels;
       if ((char)local_58.pixels == '\0') {
-        R_Texture_CreateInternal(&local_58,(Image_SetupData *)0x0,param_2);
+        R_Texture_CreateInternal(&local_58,(Image_SetupData *)0x0,fallbackTexture);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1573,78 +1573,78 @@ void __cdecl R_Texture_CreateFallback(GfxImage *param_1,GfxTexture *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_CreateStreamedDefault(GfxImage *param_1)
+void __cdecl R_Texture_CreateStreamedDefault(GfxImage *image)
 
 {
-  GfxTexture_u_0 *pGVar1;
+  GfxTexture_u_0 *fallbackTexture;
+  GfxTexture_u_0 GVar1;
   GfxTexture_u_0 GVar2;
   GfxTexture_u_0 GVar3;
-  GfxTexture_u_0 GVar4;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  GfxTextureId GVar8;
-  GfxTexture_u_0 *pGVar9;
-  longlong lVar10;
-  GfxTexture_u_0 *pGVar11;
+  GfxTextureId GVar7;
+  GfxTexture_u_0 *pGVar8;
+  longlong lVar9;
+  GfxTexture_u_0 *pGVar10;
   
   if (!s_textureGlob.isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_1->textureId != NULLID) {
+  if (image->textureId != NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3b8,
                        ASSERT_TYPE_ASSERT,"(image->textureId == GfxTextureId::NULLID)","%s");
   }
-  if ((param_1->flags >> 6 & 1) != 0) {
-    if ((param_1->pixels).residentData == (uchar *)0x0) {
-      GVar8 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,false);
-      uVar7 = s_textureGlob.default2DTexture.shaderRWView._0_8_;
-      uVar6 = s_textureGlob.default2DTexture.shaderView._8_8_;
-      uVar5 = s_textureGlob.default2DTexture.shaderView._0_8_;
-      lVar10 = (ulonglong)GVar8 * 0x90;
-      pGVar11 = (GfxTexture_u_0 *)(s_textureGlob.pool.entries + GVar8);
-      pGVar1 = (GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x60);
-      if (param_1->fallback == (GfxImageFallback *)0x0) {
-        *pGVar1 = s_textureGlob.default2DTexture.field0_0x0;
-        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x68) = uVar5;
-        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x70) = uVar6;
-        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x78) = uVar7;
-        uVar5 = s_textureGlob.default2DTexture.shaderRWView._16_8_;
-        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x80) =
+  if ((image->flags >> 6 & 1) != 0) {
+    if ((image->pixels).residentData == (uchar *)0x0) {
+      GVar7 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,false);
+      uVar6 = s_textureGlob.default2DTexture.shaderRWView._0_8_;
+      uVar5 = s_textureGlob.default2DTexture.shaderView._8_8_;
+      uVar4 = s_textureGlob.default2DTexture.shaderView._0_8_;
+      lVar9 = (ulonglong)GVar7 * 0x90;
+      pGVar10 = (GfxTexture_u_0 *)(s_textureGlob.pool.entries + GVar7);
+      fallbackTexture = (GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x60);
+      if (image->fallback == (GfxImageFallback *)0x0) {
+        *fallbackTexture = s_textureGlob.default2DTexture.field0_0x0;
+        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x68) = uVar4;
+        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x70) = uVar5;
+        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x78) = uVar6;
+        uVar4 = s_textureGlob.default2DTexture.shaderRWView._16_8_;
+        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x80) =
              s_textureGlob.default2DTexture.shaderRWView._8_8_;
-        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x88) = uVar5;
+        *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar9 + 0x88) = uVar4;
       }
       else {
-        R_Texture_CreateFallback(param_1,(GfxTexture *)pGVar1);
+        R_Texture_CreateFallback(image,(GfxTexture *)fallbackTexture);
       }
-      lVar10 = 2;
-      pGVar9 = &s_textureGlob.default2DTexture.field0_0x0;
+      lVar9 = 2;
+      pGVar8 = &s_textureGlob.default2DTexture.field0_0x0;
       if (s_textureGlob.useImageFallback != false) {
-        pGVar9 = pGVar1;
+        pGVar8 = fallbackTexture;
       }
       do {
-        GVar2 = pGVar9[1];
-        GVar3 = pGVar9[2];
-        GVar4 = pGVar9[3];
-        *pGVar11 = *pGVar9;
-        pGVar11[1] = GVar2;
-        pGVar11[2] = GVar3;
-        pGVar11[3] = GVar4;
-        GVar2 = pGVar9[5];
-        pGVar11[4] = pGVar9[4];
-        pGVar11[5] = GVar2;
-        lVar10 = lVar10 + -1;
-        pGVar11 = pGVar11 + 6;
-      } while (lVar10 != 0);
-      param_1->textureId = GVar8 | 0xc0000000;
+        GVar1 = pGVar8[1];
+        GVar2 = pGVar8[2];
+        GVar3 = pGVar8[3];
+        *pGVar10 = *pGVar8;
+        pGVar10[1] = GVar1;
+        pGVar10[2] = GVar2;
+        pGVar10[3] = GVar3;
+        GVar1 = pGVar8[5];
+        pGVar10[4] = pGVar8[4];
+        pGVar10[5] = GVar1;
+        lVar9 = lVar9 + -1;
+        pGVar10 = pGVar10 + 6;
+      } while (lVar9 != 0);
+      image->textureId = GVar7 | 0xc0000000;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1676,25 +1676,25 @@ void __cdecl R_Texture_CreateStreamedDefault(GfxImage *param_1)
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl R_Texture_CreateResident(GfxImage *param_1)
+void __cdecl R_Texture_CreateResident(GfxImage *image)
 
 {
   longlong lVar1;
-  GfxTexture *pGVar2;
-  byte bVar3;
+  GfxTexture *texture;
+  byte bVar2;
+  ushort uVar3;
   ushort uVar4;
   ushort uVar5;
   ushort uVar6;
-  ushort uVar7;
-  uchar *puVar8;
+  uchar *puVar7;
+  undefined8 uVar8;
   undefined8 uVar9;
   undefined8 uVar10;
-  undefined8 uVar11;
-  uint uVar12;
+  uint uVar11;
+  GfxTextureId GVar12;
   GfxTextureId GVar13;
-  GfxTextureId GVar14;
-  bool bVar15;
-  uint uVar16;
+  bool resident;
+  uint uVar14;
   undefined4 uStack_7c;
   undefined4 uStack_5c;
   GfxTexture_CreateParams local_58;
@@ -1704,78 +1704,78 @@ void __cdecl R_Texture_CreateResident(GfxImage *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_1->textureId != NULLID) {
+  if (image->textureId != NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",999,
                        ASSERT_TYPE_ASSERT,"(image->textureId == GfxTextureId::NULLID)","%s");
   }
-  if ((param_1->flags >> 6 & 1) != 0) {
+  if ((image->flags >> 6 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
   }
-  puVar8 = (uchar *)(param_1->pixels).streamedDataHandle.data;
-  if (puVar8 == (uchar *)0x0) {
+  puVar7 = (uchar *)(image->pixels).streamedDataHandle.data;
+  if (puVar7 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x3ef,
                        ASSERT_TYPE_ASSERT,"(pixels)","%s");
   }
-  uVar4 = param_1->width;
-  uVar5 = param_1->height;
-  uVar6 = param_1->depth;
-  uVar7 = param_1->numElements;
-  bVar3 = param_1->levelCount;
-  uVar12 = Image_CountMipmaps((uint)uVar4,(uint)uVar5,(uint)uVar6);
+  uVar3 = image->width;
+  uVar4 = image->height;
+  uVar5 = image->depth;
+  uVar6 = image->numElements;
+  bVar2 = image->levelCount;
+  uVar11 = Image_CountMipmaps((uint)uVar3,(uint)uVar4,(uint)uVar5);
   local_58.params._60_4_ = uStack_5c;
   local_58.params.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
-  uVar16 = (uint)bVar3;
-  if (uVar12 == bVar3) {
-    uVar16 = 0;
+  uVar14 = (uint)bVar2;
+  if (uVar11 == bVar2) {
+    uVar14 = 0;
   }
-  local_58.name = param_1->name;
-  local_58.params._0_8_ = ZEXT68(CONCAT24(uVar5,(uint)uVar4));
-  local_58.params._8_8_ = ZEXT68(CONCAT24(uVar7,(uint)uVar6));
-  local_58.params.flags = param_1->flags;
-  local_58.params.maxLevelCount = uVar16;
+  local_58.name = image->name;
+  local_58.params._0_8_ = ZEXT68(CONCAT24(uVar4,(uint)uVar3));
+  local_58.params._8_8_ = ZEXT68(CONCAT24(uVar6,(uint)uVar5));
+  local_58.params.flags = image->flags;
+  local_58.params.maxLevelCount = uVar14;
   local_58.params._28_4_ = uStack_7c;
-  local_58.params.format = param_1->format;
+  local_58.params.format = image->format;
   local_58.params.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
   local_58.params.customAllocUserData = (void *)0x0;
   local_58.params.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-  local_58.pixels = puVar8;
-  if ((char)puVar8 != '\0') {
+  local_58.pixels = puVar7;
+  if ((char)puVar7 != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,"(IsAligned( params.pixels, R_IMAGE_ALIGNMENT ))","%s");
   }
-  bVar15 = (bool)(~(byte)(param_1->flags >> 6) & 1);
-  GVar13 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,bVar15);
-  lVar1 = (ulonglong)GVar13 * 0x90;
-  pGVar2 = (GfxTexture *)(s_textureGlob.pool.entries + GVar13);
-  R_Texture_CreateInternal(&local_58,(Image_SetupData *)0x0,pGVar2);
-  if (bVar15 == false) {
-    uVar9 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
-    uVar10 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
-    uVar11 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
-    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = pGVar2->field0_0x0;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar9;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar10;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar11;
-    uVar9 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
+  resident = (bool)(~(byte)(image->flags >> 6) & 1);
+  GVar12 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,resident);
+  lVar1 = (ulonglong)GVar12 * 0x90;
+  texture = (GfxTexture *)(s_textureGlob.pool.entries + GVar12);
+  R_Texture_CreateInternal(&local_58,(Image_SetupData *)0x0,texture);
+  if (resident == false) {
+    uVar8 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 8);
+    uVar9 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x10);
+    uVar10 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x18);
+    *(GfxTexture_u_0 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x30) = texture->field0_0x0;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x38) = uVar8;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x40) = uVar9;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x48) = uVar10;
+    uVar8 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x28);
     *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x50) =
          *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x20);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar9;
-    GVar14 = 0xc0000000;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar1 + 0x58) = uVar8;
+    GVar13 = 0xc0000000;
   }
   else {
-    GVar14 = 0x40000000;
+    GVar13 = 0x40000000;
   }
-  param_1->textureId = GVar13 | GVar14;
+  image->textureId = GVar12 | GVar13;
   return;
 }
 
@@ -1799,7 +1799,8 @@ void __cdecl R_Texture_CreateResident(GfxImage *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_DestroyInternal(GfxTexture *param_1,bool param_2,bool param_3,bool param_4)
+void __cdecl
+R_Texture_DestroyInternal(GfxTexture *texture,bool isStreamed,bool isAlias,bool isOwner)
 
 {
   ID3D12Resource *pIVar1;
@@ -1814,23 +1815,23 @@ void __cdecl R_Texture_DestroyInternal(GfxTexture *param_1,bool param_2,bool par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x403,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x404,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if (param_2) {
+  if (isStreamed) {
     if (!s_textureGlob.isInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x644,
                          ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
     }
-    if (param_1 == (GfxTexture *)0x0) {
+    if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x645,
                          ASSERT_TYPE_ASSERT,"(texture)","%s");
     }
-    iVar6 = memcmp(param_1,&s_textureGlob.default2DTexture,0x30);
+    iVar6 = memcmp(texture,&s_textureGlob.default2DTexture,0x30);
     if (iVar6 == 0) {
       bVar5 = true;
       goto LAB_140ae97ac;
@@ -1838,16 +1839,16 @@ void __cdecl R_Texture_DestroyInternal(GfxTexture *param_1,bool param_2,bool par
   }
   bVar5 = false;
 LAB_140ae97ac:
-  if ((param_4) && (!bVar5)) {
-    if ((*(uint *)&(param_1->shaderView).field_0x8 & 0xfffffffd) != 0) {
-      R_ReleaseShaderTextureView(&param_1->shaderView);
+  if ((isOwner) && (!bVar5)) {
+    if ((*(uint *)&(texture->shaderView).field_0x8 & 0xfffffffd) != 0) {
+      R_ReleaseShaderTextureView(&texture->shaderView);
     }
-    if ((*(uint *)&(param_1->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
-      R_ReleaseShaderTextureRWView(&param_1->shaderRWView);
+    if ((*(uint *)&(texture->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
+      R_ReleaseShaderTextureRWView(&texture->shaderRWView);
     }
-    pIVar1 = (param_1->field0_0x0).basemap;
+    pIVar1 = (texture->field0_0x0).basemap;
     if (pIVar1 != (ID3D12Resource *)0x0) {
-      (param_1->field0_0x0).basemap = (ID3D12Resource *)0x0;
+      (texture->field0_0x0).basemap = (ID3D12Resource *)0x0;
       iVar6 = (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
       bVar5 = R_IsAnalysisToolPresent();
       if (!bVar5) {
@@ -1864,13 +1865,13 @@ LAB_140ae97ac:
   uVar4 = s_textureGlob.nullTexture.shaderRWView._0_8_;
   uVar3 = s_textureGlob.nullTexture.shaderView._8_8_;
   uVar2 = s_textureGlob.nullTexture.shaderView._0_8_;
-  param_1->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
-  *(undefined8 *)&param_1->shaderView = uVar2;
-  *(undefined8 *)&(param_1->shaderView).field_0x8 = uVar3;
-  *(undefined8 *)&param_1->shaderRWView = uVar4;
+  texture->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
+  *(undefined8 *)&texture->shaderView = uVar2;
+  *(undefined8 *)&(texture->shaderView).field_0x8 = uVar3;
+  *(undefined8 *)&texture->shaderRWView = uVar4;
   uVar2 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x10 = uVar2;
+  *(undefined8 *)&(texture->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
+  *(undefined8 *)&(texture->shaderRWView).field_0x10 = uVar2;
   return;
 }
 
@@ -1893,7 +1894,7 @@ LAB_140ae97ac:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_DestroyEntryInternal(GfxTextureId param_1)
+void __cdecl R_Texture_DestroyEntryInternal(GfxTextureId id)
 
 {
   byte bVar1;
@@ -1902,28 +1903,28 @@ void __cdecl R_Texture_DestroyEntryInternal(GfxTextureId param_1)
   undefined8 uVar4;
   bool bVar5;
   int iVar6;
-  bool bVar7;
+  bool isStreamed;
+  uint uVar7;
+  GfxTexture *texture;
   uint uVar8;
-  GfxTexture *_Buf2;
-  uint uVar9;
-  ulonglong uVar10;
-  GfxTexture_u_0 *_Buf1;
-  GfxTexture_u_0 *pGVar11;
-  longlong lVar12;
+  ulonglong uVar9;
+  GfxTexture_u_0 *texture_00;
+  GfxTexture_u_0 *pGVar10;
+  longlong lVar11;
   
-  if (param_1 == NULLID) {
+  if (id == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,"(id != GfxTextureId::NULLID)","%s");
   }
-  bVar5 = R_Texture_IsValidTextureId(param_1);
+  bVar5 = R_Texture_IsValidTextureId(id);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x43e,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( id ))","%s");
   }
-  uVar10 = (ulonglong)(param_1 & 0x3fffffff);
-  bVar1 = (byte)(param_1 >> 0x18);
+  uVar9 = (ulonglong)(id & 0x3fffffff);
+  bVar1 = (byte)(id >> 0x18);
   bVar5 = (bool)(bVar1 >> 6 & 1);
   if ((~(bVar1 >> 7) & 1) == 0) {
     if (bVar5 == false) {
@@ -1932,42 +1933,42 @@ void __cdecl R_Texture_DestroyEntryInternal(GfxTextureId param_1)
                          ASSERT_TYPE_ASSERT,"( isOwner )",
                          "streamed textures always own their resources");
     }
-    uVar9 = 2;
-    pGVar11 = (GfxTexture_u_0 *)(s_textureGlob.pool.entries + uVar10);
-    lVar12 = 2;
-    _Buf2 = (GfxTexture *)((longlong)s_textureGlob.pool.entries + uVar10 * 0x90 + 0x60);
-    _Buf1 = pGVar11;
+    uVar8 = 2;
+    pGVar10 = (GfxTexture_u_0 *)(s_textureGlob.pool.entries + uVar9);
+    lVar11 = 2;
+    texture = (GfxTexture *)((longlong)s_textureGlob.pool.entries + uVar9 * 0x90 + 0x60);
+    texture_00 = pGVar10;
     do {
-      for (uVar8 = uVar9 - 1; uVar8 < uVar9; uVar8 = uVar8 + 1) {
-        iVar6 = memcmp(_Buf1,pGVar11 + (ulonglong)(uVar8 & 1) * 6,0x30);
-        if ((iVar6 == 0) || (iVar6 = memcmp(_Buf1,_Buf2,0x30), iVar6 == 0)) {
+      for (uVar7 = uVar8 - 1; uVar7 < uVar8; uVar7 = uVar7 + 1) {
+        iVar6 = memcmp(texture_00,pGVar10 + (ulonglong)(uVar7 & 1) * 6,0x30);
+        if ((iVar6 == 0) || (iVar6 = memcmp(texture_00,texture,0x30), iVar6 == 0)) {
           uVar4 = s_textureGlob.nullTexture.shaderRWView._0_8_;
           uVar3 = s_textureGlob.nullTexture.shaderView._8_8_;
           uVar2 = s_textureGlob.nullTexture.shaderView._0_8_;
-          *_Buf1 = s_textureGlob.nullTexture.field0_0x0;
-          _Buf1[1] = (GfxTexture_u_0)uVar2;
-          _Buf1[2] = (GfxTexture_u_0)uVar3;
-          _Buf1[3] = (GfxTexture_u_0)uVar4;
+          *texture_00 = s_textureGlob.nullTexture.field0_0x0;
+          texture_00[1] = (GfxTexture_u_0)uVar2;
+          texture_00[2] = (GfxTexture_u_0)uVar3;
+          texture_00[3] = (GfxTexture_u_0)uVar4;
           uVar2 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-          _Buf1[4] = (GfxTexture_u_0)s_textureGlob.nullTexture.shaderRWView._8_8_;
-          _Buf1[5] = (GfxTexture_u_0)uVar2;
+          texture_00[4] = (GfxTexture_u_0)s_textureGlob.nullTexture.shaderRWView._8_8_;
+          texture_00[5] = (GfxTexture_u_0)uVar2;
           goto LAB_140ae95cb;
         }
       }
-      R_Texture_DestroyInternal((GfxTexture *)_Buf1,true,false,true);
+      R_Texture_DestroyInternal((GfxTexture *)texture_00,true,false,true);
 LAB_140ae95cb:
-      _Buf1 = _Buf1 + 6;
-      uVar9 = uVar9 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    bVar7 = true;
+      texture_00 = texture_00 + 6;
+      uVar8 = uVar8 + 1;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
+    isStreamed = true;
     bVar5 = true;
   }
   else {
-    _Buf2 = (GfxTexture *)(s_textureGlob.pool.entries + uVar10);
-    bVar7 = false;
+    texture = (GfxTexture *)(s_textureGlob.pool.entries + uVar9);
+    isStreamed = false;
   }
-  R_Texture_DestroyInternal(_Buf2,bVar7,false,bVar5);
+  R_Texture_DestroyInternal(texture,isStreamed,false,bVar5);
   return;
 }
 
@@ -1988,12 +1989,12 @@ LAB_140ae95cb:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_Destroy(GfxTextureId param_1)
+void __cdecl R_Texture_Destroy(GfxTextureId id)
 
 {
-  R_Texture_DestroyEntryInternal(param_1);
+  R_Texture_DestroyEntryInternal(id);
   GfxTexturePool<89088>::ReturnFreeIndex
-            (&s_textureGlob.pool,param_1 & 0x3fffffff,(bool)(~(byte)(param_1 >> 0x1f) & 1));
+            (&s_textureGlob.pool,id & 0x3fffffff,(bool)(~(byte)(id >> 0x1f) & 1));
   return;
 }
 
@@ -2014,7 +2015,7 @@ void __cdecl R_Texture_Destroy(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_Copy(GfxTextureId param_1,GfxTextureId *param_2)
+void __cdecl R_Texture_Copy(GfxTextureId fromId,GfxTextureId *toId)
 
 {
   longlong lVar1;
@@ -2026,23 +2027,23 @@ void __cdecl R_Texture_Copy(GfxTextureId param_1,GfxTextureId *param_2)
   ulonglong uVar7;
   ulonglong uVar8;
   
-  bVar5 = R_Texture_IsValidTextureId(param_1);
+  bVar5 = R_Texture_IsValidTextureId(fromId);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( fromId ))","%s");
   }
-  if ((~(byte)(param_1 >> 0x1f) & 1) == 0) {
+  if ((~(byte)(fromId >> 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( fromId ))","%s");
   }
-  GVar6 = *param_2;
-  uVar8 = (ulonglong)(param_1 & 0x3fffffff);
+  GVar6 = *toId;
+  uVar8 = (ulonglong)(fromId & 0x3fffffff);
   if (GVar6 == NULLID) {
     GVar6 = GfxTexturePool<89088>::GetFreeIndex(&s_textureGlob.pool,true);
     uVar7 = (ulonglong)GVar6;
-    *param_2 = GVar6;
+    *toId = GVar6;
   }
   else {
     uVar7 = (ulonglong)(GVar6 & 0x3fffffff);
@@ -2051,10 +2052,10 @@ void __cdecl R_Texture_Copy(GfxTextureId param_1,GfxTextureId *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x49f,
                          ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( toId ))","%s");
     }
-    if ((*param_2 >> 0x1e & 1) != 0) {
+    if ((*toId >> 0x1e & 1) != 0) {
       R_Texture_DestroyInternal((GfxTexture *)(s_textureGlob.pool.entries + uVar7),false,false,true)
       ;
-      *param_2 = GVar6 & 0x3fffffff;
+      *toId = GVar6 & 0x3fffffff;
     }
   }
   lVar1 = uVar8 * 0x90;
@@ -2091,15 +2092,16 @@ void __cdecl R_Texture_Copy(GfxTextureId param_1,GfxTextureId *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_Move(GfxTextureId *param_1,GfxTextureId *param_2)
+void __cdecl R_Texture_Move(GfxTextureId *fromId,GfxTextureId *toId)
 
 {
   uint *puVar1;
-  GfxTextureId GVar2;
+  GfxTextureId id;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  GfxTexture_u_0 GVar6;
+  GfxTexture_u_0 GVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
@@ -2116,138 +2118,137 @@ void __cdecl R_Texture_Move(GfxTextureId *param_1,GfxTextureId *param_2)
   undefined8 uVar20;
   undefined8 uVar21;
   undefined8 uVar22;
-  undefined8 uVar23;
-  bool bVar24;
-  longlong lVar25;
-  GfxTexturePoolEntry *pGVar26;
-  longlong lVar27;
-  GfxTexturePoolEntry *pGVar28;
+  bool bVar23;
+  longlong lVar24;
+  GfxTexturePoolEntry *pGVar25;
+  longlong lVar26;
+  GfxTexturePoolEntry *pGVar27;
+  GfxTextureId GVar28;
   GfxTextureId GVar29;
-  GfxTextureId GVar30;
   FastCriticalSectionScopeWrite local_res8;
   
-  bVar24 = R_Texture_IsValidTextureId(*param_1);
-  if (!bVar24) {
+  bVar23 = R_Texture_IsValidTextureId(*fromId);
+  if (!bVar23) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x4b4,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( fromId ))","%s");
   }
-  bVar24 = R_Texture_IsValidTextureId(*param_2);
-  if (!bVar24) {
+  bVar23 = R_Texture_IsValidTextureId(*toId);
+  if (!bVar23) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x4b5,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( toId ))","%s");
   }
-  GVar29 = *param_1;
-  GVar2 = *param_2;
-  if (GVar29 != GVar2) {
-    bVar24 = (bool)(~(byte)(GVar29 >> 0x1f) & 1);
-    GVar29 = GVar29 & 0x3fffffff;
-    GVar30 = GVar2 & 0x3fffffff;
-    R_Texture_DestroyEntryInternal(GVar2);
-    lVar27 = (ulonglong)GVar30 * 0x90;
-    pGVar28 = s_textureGlob.pool.entries + GVar30;
-    lVar25 = (ulonglong)GVar29 * 0x90;
-    pGVar26 = s_textureGlob.pool.entries + GVar29;
-    GVar6 = (pGVar26->resident).texture.field0_0x0;
-    uVar7 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 8);
-    uVar8 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x10);
-    uVar9 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x18);
-    uVar10 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x20);
-    uVar11 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x28);
-    uVar12 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x30);
-    uVar13 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x38);
-    uVar14 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x40);
-    uVar15 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x48);
-    uVar16 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x50);
-    uVar17 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x58);
-    uVar18 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x60);
-    uVar19 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x68);
-    uVar20 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x70);
-    uVar21 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x78);
-    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x80);
-    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x88);
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 8);
-    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x10);
-    uVar23 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x18);
-    (pGVar26->resident).texture.field0_0x0 = (pGVar28->resident).texture.field0_0x0;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 8) = uVar5;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x10) = uVar22;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x18) = uVar23;
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x28);
-    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x30);
-    uVar23 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x38);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x20) =
-         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x20);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x28) = uVar5;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x30) = uVar22;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x38) = uVar23;
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x48);
-    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x50);
-    uVar23 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x58);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x40) =
-         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x40);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x48) = uVar5;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x50) = uVar22;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x58) = uVar23;
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x68);
-    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x70);
-    uVar23 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x78);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x60) =
-         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x60);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x68) = uVar5;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x70) = uVar22;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x78) = uVar23;
-    uVar5 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x88);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x80) =
-         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x80);
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar25 + 0x88) = uVar5;
-    (pGVar28->resident).texture.field0_0x0 = GVar6;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 8) = uVar7;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x10) = uVar8;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x18) = uVar9;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x20) = uVar10;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x28) = uVar11;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x30) = uVar12;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x38) = uVar13;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x40) = uVar14;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x48) = uVar15;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x50) = uVar16;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x58) = uVar17;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x60) = uVar18;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x68) = uVar19;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x70) = uVar20;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x78) = uVar21;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x80) = uVar3;
-    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar27 + 0x88) = uVar4;
-    if (bVar24 != (bool)(~(byte)(GVar2 >> 0x1f) & 1)) {
+  GVar28 = *fromId;
+  id = *toId;
+  if (GVar28 != id) {
+    bVar23 = (bool)(~(byte)(GVar28 >> 0x1f) & 1);
+    GVar28 = GVar28 & 0x3fffffff;
+    GVar29 = id & 0x3fffffff;
+    R_Texture_DestroyEntryInternal(id);
+    lVar26 = (ulonglong)GVar29 * 0x90;
+    pGVar27 = s_textureGlob.pool.entries + GVar29;
+    lVar24 = (ulonglong)GVar28 * 0x90;
+    pGVar25 = s_textureGlob.pool.entries + GVar28;
+    GVar5 = (pGVar25->resident).texture.field0_0x0;
+    uVar6 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 8);
+    uVar7 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x10);
+    uVar8 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x18);
+    uVar9 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x20);
+    uVar10 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x28);
+    uVar11 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x30);
+    uVar12 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x38);
+    uVar13 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x40);
+    uVar14 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x48);
+    uVar15 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x50);
+    uVar16 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x58);
+    uVar17 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x60);
+    uVar18 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x68);
+    uVar19 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x70);
+    uVar20 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x78);
+    uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x80);
+    uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x88);
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 8);
+    uVar21 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x10);
+    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x18);
+    (pGVar25->resident).texture.field0_0x0 = (pGVar27->resident).texture.field0_0x0;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 8) = uVar4;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x10) = uVar21;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x18) = uVar22;
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x28);
+    uVar21 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x30);
+    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x38);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x20) =
+         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x20);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x28) = uVar4;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x30) = uVar21;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x38) = uVar22;
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x48);
+    uVar21 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x50);
+    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x58);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x40) =
+         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x40);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x48) = uVar4;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x50) = uVar21;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x58) = uVar22;
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x68);
+    uVar21 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x70);
+    uVar22 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x78);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x60) =
+         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x60);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x68) = uVar4;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x70) = uVar21;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x78) = uVar22;
+    uVar4 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x88);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x80) =
+         *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x80);
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar24 + 0x88) = uVar4;
+    (pGVar27->resident).texture.field0_0x0 = GVar5;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 8) = uVar6;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x10) = uVar7;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x18) = uVar8;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x20) = uVar9;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x28) = uVar10;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x30) = uVar11;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x38) = uVar12;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x40) = uVar13;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x48) = uVar14;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x50) = uVar15;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x58) = uVar16;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x60) = uVar17;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x68) = uVar18;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x70) = uVar19;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x78) = uVar20;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x80) = uVar2;
+    *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar26 + 0x88) = uVar3;
+    if (bVar23 != (bool)(~(byte)(id >> 0x1f) & 1)) {
       local_res8.cs = (FastCriticalSection *)&s_textureGlob;
       Sys_LockWrite((FastCriticalSection *)&s_textureGlob);
-      if (bVar24 == false) {
-        if (0x15bff < GVar30) {
+      if (bVar23 == false) {
+        if (0x15bff < GVar29) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = s_textureGlob.pool.streamedList.array + (GVar30 >> 5);
-        *puVar1 = *puVar1 | 0x80000000U >> ((byte)GVar30 & 0x1f);
+        puVar1 = s_textureGlob.pool.streamedList.array + (GVar29 >> 5);
+        *puVar1 = *puVar1 | 0x80000000U >> ((byte)GVar29 & 0x1f);
       }
       else {
-        if (0x15bff < GVar30) {
+        if (0x15bff < GVar29) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = s_textureGlob.pool.streamedList.array + (GVar30 >> 5);
-        *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)GVar30 & 0x1f));
+        puVar1 = s_textureGlob.pool.streamedList.array + (GVar29 >> 5);
+        *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)GVar29 & 0x1f));
       }
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res8);
     }
-    *param_2 = *param_1 & 0xc0000000 | GVar30;
-    *param_1 = NULLID;
-    GfxTexturePool<89088>::ReturnFreeIndex(&s_textureGlob.pool,GVar29,bVar24);
+    *toId = *fromId & 0xc0000000 | GVar29;
+    *fromId = NULLID;
+    GfxTexturePool<89088>::ReturnFreeIndex(&s_textureGlob.pool,GVar28,bVar23);
   }
   return;
 }
@@ -2269,7 +2270,7 @@ void __cdecl R_Texture_Move(GfxTextureId *param_1,GfxTextureId *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_Swap(GfxTextureId *param_1,GfxTextureId *param_2)
+void __cdecl R_Texture_Swap(GfxTextureId *fromId,GfxTextureId *toId)
 
 {
   uint *puVar1;
@@ -2305,20 +2306,20 @@ void __cdecl R_Texture_Swap(GfxTextureId *param_1,GfxTextureId *param_2)
   GfxTextureId GVar31;
   FastCriticalSectionScopeWrite local_res8;
   
-  bVar25 = R_Texture_IsValidTextureId(*param_1);
+  bVar25 = R_Texture_IsValidTextureId(*fromId);
   if (!bVar25) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x4e1,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( fromId ))","%s");
   }
-  bVar25 = R_Texture_IsValidTextureId(*param_2);
+  bVar25 = R_Texture_IsValidTextureId(*toId);
   if (!bVar25) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x4e2,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( toId ))","%s");
   }
-  GVar2 = *param_1;
-  GVar3 = *param_2;
+  GVar2 = *fromId;
+  GVar3 = *toId;
   GVar30 = GVar2 & 0x3fffffff;
   GVar31 = GVar3 & 0x3fffffff;
   lVar28 = (ulonglong)GVar31 * 0x90;
@@ -2417,9 +2418,9 @@ void __cdecl R_Texture_Swap(GfxTextureId *param_1,GfxTextureId *param_2)
     *puVar1 = *puVar1 ^ 0x80000000U >> ((byte)GVar31 & 0x1f);
     FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res8);
   }
-  GVar2 = *param_1;
-  *param_1 = *param_2 & 0xc0000000 | GVar30;
-  *param_2 = GVar2 & 0xc0000000 | GVar31;
+  GVar2 = *fromId;
+  *fromId = *toId & 0xc0000000 | GVar30;
+  *toId = GVar2 & 0xc0000000 | GVar31;
   return;
 }
 
@@ -2440,7 +2441,7 @@ void __cdecl R_Texture_Swap(GfxTextureId *param_1,GfxTextureId *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2)
+void __cdecl R_Texture_ResetFallback(GfxImage *image,GfxImageFallback *fallback)
 
 {
   GfxTextureId GVar1;
@@ -2454,22 +2455,22 @@ void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2
   GfxTexturePoolEntry *_Buf1;
   bool bVar9;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2 == (GfxImageFallback *)0x0) {
+  if (fallback == (GfxImageFallback *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x505,
                        ASSERT_TYPE_ASSERT,"(fallback)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x506,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if (param_1->fallback == (GfxImageFallback *)0x0) {
+  if (image->fallback == (GfxImageFallback *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x507,
                        ASSERT_TYPE_ASSERT,"(image->fallback)","%s");
@@ -2480,7 +2481,7 @@ void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x508,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  GVar1 = param_1->textureId;
+  GVar1 = image->textureId;
   if (-1 < (int)GVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x50b,
@@ -2493,7 +2494,7 @@ void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2
   }
   lVar8 = (ulonglong)(GVar1 & 0x3fffffff) * 0x90;
   _Buf1 = s_textureGlob.pool.entries + (GVar1 & 0x3fffffff);
-  if (param_1->fallback == (GfxImageFallback *)0x0) {
+  if (image->fallback == (GfxImageFallback *)0x0) {
     bVar5 = false;
     bVar9 = false;
   }
@@ -2506,9 +2507,9 @@ void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2
               ((GfxTexture *)((longlong)s_textureGlob.pool.entries + lVar8 + 0x60),true,false,true);
     bVar5 = iVar6 == 0;
   }
-  param_1->fallback = param_2;
+  image->fallback = fallback;
   R_Texture_CreateFallback
-            (param_1,(GfxTexture *)((longlong)s_textureGlob.pool.entries + lVar8 + 0x60));
+            (image,(GfxTexture *)((longlong)s_textureGlob.pool.entries + lVar8 + 0x60));
   if (bVar5) {
     uVar2 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar8 + 0x68);
     uVar3 = *(undefined8 *)((longlong)s_textureGlob.pool.entries + lVar8 + 0x70);
@@ -2557,27 +2558,27 @@ void __cdecl R_Texture_ResetFallback(GfxImage *param_1,GfxImageFallback *param_2
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_UnAlias(GfxTextureId param_1)
+void __cdecl R_Texture_UnAlias(GfxTextureId id)
 
 {
-  if (param_1 == NULLID) {
+  if (id == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x537,
                        ASSERT_TYPE_ASSERT,"(id != GfxTextureId::NULLID)","%s");
   }
-  if ((~(byte)(param_1 >> 0x1f) & 1) == 0) {
+  if ((~(byte)(id >> 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x539,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( id ))","%s");
   }
-  if ((param_1 >> 0x1e & 1) == 0) {
+  if ((id >> 0x1e & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x53a,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsOwnerId( id ))","%s");
   }
   R_Texture_DestroyInternal
-            ((GfxTexture *)(s_textureGlob.pool.entries + (param_1 & 0x3fffffff)),false,true,true);
-  GfxTexturePool<89088>::ReturnFreeIndex(&s_textureGlob.pool,param_1 & 0x3fffffff,true);
+            ((GfxTexture *)(s_textureGlob.pool.entries + (id & 0x3fffffff)),false,true,true);
+  GfxTexturePool<89088>::ReturnFreeIndex(&s_textureGlob.pool,id & 0x3fffffff,true);
   return;
 }
 
@@ -2598,31 +2599,31 @@ void __cdecl R_Texture_UnAlias(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_Texture_IsDestroyed(GfxTextureId param_1)
+bool __cdecl R_Texture_IsDestroyed(GfxTextureId id)
 
 {
   bool bVar1;
   GfxTexture *pGVar2;
   GfxBackEndData *pGVar3;
   
-  if (param_1 == NULLID) {
+  if (id == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x544,
                        ASSERT_TYPE_ASSERT,"(id != GfxTextureId::NULLID)","%s");
   }
-  if ((~(byte)(param_1 >> 0x1f) & 1) != 0) {
-    pGVar2 = R_Texture_GetFromId((GfxBackEndData *)0x0,param_1);
+  if ((~(byte)(id >> 0x1f) & 1) != 0) {
+    pGVar2 = R_Texture_GetFromId((GfxBackEndData *)0x0,id);
     bVar1 = R_Texture_HasNullAssigned(pGVar2);
     return bVar1;
   }
   pGVar3 = R_GetBackEndData(0);
-  pGVar2 = R_Texture_GetFromId(pGVar3,param_1);
+  pGVar2 = R_Texture_GetFromId(pGVar3,id);
   bVar1 = R_Texture_HasNullAssigned(pGVar2);
   if (!bVar1) {
     return false;
   }
   pGVar3 = R_GetBackEndData(1);
-  pGVar2 = R_Texture_GetFromId(pGVar3,param_1);
+  pGVar2 = R_Texture_GetFromId(pGVar3,id);
   bVar1 = R_Texture_HasNullAssigned(pGVar2);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2649,21 +2650,21 @@ bool __cdecl R_Texture_IsDestroyed(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_Texture_IsStreamed(GfxTexture *param_1)
+bool __cdecl R_Texture_IsStreamed(GfxTexture *texture)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if ((&s_textureGlob.pool.lock.field_0x1f < param_1) &&
-     (param_1 < &s_textureGlob.pool.entriesUsedCount)) {
+  if ((&s_textureGlob.pool.lock.field_0x1f < texture) &&
+     (texture < &s_textureGlob.pool.entriesUsedCount)) {
     bVar1 = bitarray_base<bitarray<89088>_>::testBit
                       ((bitarray_base<bitarray<89088>_> *)&s_textureGlob.pool.streamedList,
-                       (uint)((ulonglong)(param_1 + -0x6c582df) / 0x90));
+                       (uint)((ulonglong)(texture + -0x6c582df) / 0x90));
     return bVar1;
   }
   return false;
@@ -2687,7 +2688,7 @@ bool __cdecl R_Texture_IsStreamed(GfxTexture *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_DestroyResidentInPlace(GfxTexture *param_1)
+void __cdecl R_Texture_DestroyResidentInPlace(GfxTexture *texture)
 
 {
   if (!s_textureGlob.isInitialized) {
@@ -2695,72 +2696,72 @@ void __cdecl R_Texture_DestroyResidentInPlace(GfxTexture *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if ((&s_textureGlob.pool.lock.field_0x1f < param_1) &&
-     (param_1 < &s_textureGlob.pool.entriesUsedCount)) {
+  if ((&s_textureGlob.pool.lock.field_0x1f < texture) &&
+     (texture < &s_textureGlob.pool.entriesUsedCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x56b,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsInPool( texture ))","%s");
   }
-  R_Texture_DestroyInternal(param_1,false,false,true);
+  R_Texture_DestroyInternal(texture,false,false,true);
   return;
 }
 
 
 // 140AEAAF0  R_Texture_IsDestroyed  (gfx_d3d/r_texture.cpp:1393)
 
-bool __cdecl R_Texture_IsDestroyed(GfxTexture *param_1)
+bool __cdecl R_Texture_IsDestroyed(GfxTexture *texture)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  bVar1 = R_Texture_HasNullAssigned(param_1);
+  bVar1 = R_Texture_HasNullAssigned(texture);
   return bVar1;
 }
 
 
 // 140AEAD70  R_Texture_IsStreamedId  (gfx_d3d/r_texture.cpp:1400)
 
-bool __cdecl R_Texture_IsStreamedId(GfxTextureId param_1)
+bool __cdecl R_Texture_IsStreamedId(GfxTextureId id)
 
 {
-  return SUB41(param_1 >> 0x1f,0);
+  return SUB41(id >> 0x1f,0);
 }
 
 
 // 140AEACB0  R_Texture_IsResidentId  (gfx_d3d/r_texture.cpp:1406)
 
-bool __cdecl R_Texture_IsResidentId(GfxTextureId param_1)
+bool __cdecl R_Texture_IsResidentId(GfxTextureId id)
 
 {
-  return (bool)(~(byte)(param_1 >> 0x1f) & 1);
+  return (bool)(~(byte)(id >> 0x1f) & 1);
 }
 
 
 // 140AEACA0  R_Texture_IsOwnerId  (gfx_d3d/r_texture.cpp:1412)
 
-bool __cdecl R_Texture_IsOwnerId(GfxTextureId param_1)
+bool __cdecl R_Texture_IsOwnerId(GfxTextureId id)
 
 {
-  return (bool)((byte)(param_1 >> 0x1e) & 1);
+  return (bool)((byte)(id >> 0x1e) & 1);
 }
 
 
 // 140AEA700  R_Texture_GetTextureIdIndex  (gfx_d3d/r_texture.cpp:1418)
 
-uint __cdecl R_Texture_GetTextureIdIndex(GfxTextureId param_1)
+uint __cdecl R_Texture_GetTextureIdIndex(GfxTextureId id)
 
 {
-  return param_1 & 0x3fffffff;
+  return id & 0x3fffffff;
 }
 
 
@@ -2780,17 +2781,17 @@ uint __cdecl R_Texture_GetTextureIdIndex(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetStreamed(GfxBackEndData *param_1,GfxTextureId param_2)
+GfxTexture * __cdecl R_Texture_GetStreamed(GfxBackEndData *data,GfxTextureId id)
 
 {
   GfxTexture *pGVar1;
   
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x592,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  pGVar1 = R_Texture_GetFromId(param_1,param_2);
+  pGVar1 = R_Texture_GetFromId(data,id);
   return pGVar1;
 }
 
@@ -2812,7 +2813,7 @@ GfxTexture * __cdecl R_Texture_GetStreamed(GfxBackEndData *param_1,GfxTextureId 
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetStreamedFallback(GfxTextureId param_1)
+GfxTexture * __cdecl R_Texture_GetStreamedFallback(GfxTextureId id)
 
 {
   byte bVar1;
@@ -2825,13 +2826,13 @@ GfxTexture * __cdecl R_Texture_GetStreamedFallback(GfxTextureId param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  bVar1 = -(char)((int)param_1 >> 0x1f);
+  bVar1 = -(char)((int)id >> 0x1f);
   bVar2 = (bool)(~bVar1 & 1);
-  GVar3 = param_1 & 0x3fffffff;
+  GVar3 = id & 0x3fffffff;
   if (GVar3 < 0x15c00) {
     uVar4 = 0x80000000 >> ((byte)GVar3 & 0x1f);
     if ((bVar2 == ((s_textureGlob.pool.streamedList.array[GVar3 >> 5] & uVar4) == 0)) &&
-       (((bVar2 != false || ((param_1 >> 0x1e & 1) != 0)) &&
+       (((bVar2 != false || ((id >> 0x1e & 1) != 0)) &&
         ((s_textureGlob.pool.freeList.array[GVar3 >> 5] & uVar4) == 0)))) {
       if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2840,8 +2841,7 @@ GfxTexture * __cdecl R_Texture_GetStreamedFallback(GfxTextureId param_1)
       }
       if (s_textureGlob.useImageFallback) {
         return (GfxTexture *)
-               ((longlong)s_textureGlob.pool.entries +
-               (ulonglong)(param_1 & 0x3fffffff) * 0x90 + 0x60);
+               ((longlong)s_textureGlob.pool.entries + (ulonglong)(id & 0x3fffffff) * 0x90 + 0x60);
       }
       return &s_textureGlob.default2DTexture;
     }
@@ -2868,22 +2868,22 @@ GfxTexture * __cdecl R_Texture_GetStreamedFallback(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetResident(GfxTextureId param_1)
+GfxTexture * __cdecl R_Texture_GetResident(GfxTextureId id)
 
 {
   GfxTexture *pGVar1;
   
-  if (param_1 == NULLID) {
+  if (id == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5b6,
                        ASSERT_TYPE_ASSERT,"(id != GfxTextureId::NULLID)","%s");
   }
-  if ((~(byte)(param_1 >> 0x1f) & 1) == 0) {
+  if ((~(byte)(id >> 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5b7,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( id ))","%s");
   }
-  pGVar1 = R_Texture_GetFromIdMutable((GfxBackEndData *)0x0,param_1);
+  pGVar1 = R_Texture_GetFromIdMutable((GfxBackEndData *)0x0,id);
   return pGVar1;
 }
 
@@ -2904,22 +2904,22 @@ GfxTexture * __cdecl R_Texture_GetResident(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_GetResidentMutable(GfxTextureId param_1)
+GfxTexture * __cdecl R_Texture_GetResidentMutable(GfxTextureId id)
 
 {
   GfxTexture *pGVar1;
   
-  if (param_1 == NULLID) {
+  if (id == NULLID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5b6,
                        ASSERT_TYPE_ASSERT,"(id != GfxTextureId::NULLID)","%s");
   }
-  if ((~(byte)(param_1 >> 0x1f) & 1) == 0) {
+  if ((~(byte)(id >> 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5b7,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( id ))","%s");
   }
-  pGVar1 = R_Texture_GetFromIdMutable((GfxBackEndData *)0x0,param_1);
+  pGVar1 = R_Texture_GetFromIdMutable((GfxBackEndData *)0x0,id);
   return pGVar1;
 }
 
@@ -2941,7 +2941,7 @@ GfxTexture * __cdecl R_Texture_GetResidentMutable(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxTexture * __cdecl R_Texture_Get(GfxBackEndData *param_1,GfxTextureId param_2)
+GfxTexture * __cdecl R_Texture_Get(GfxBackEndData *data,GfxTextureId id)
 
 {
   bool bVar1;
@@ -2949,7 +2949,7 @@ GfxTexture * __cdecl R_Texture_Get(GfxBackEndData *param_1,GfxTextureId param_2)
   uint uVar3;
   longlong lVar4;
   
-  bVar1 = R_Texture_IsValidTextureId(param_2);
+  bVar1 = R_Texture_IsValidTextureId(id);
   if (!bVar1) {
     iVar2 = Sys_Milliseconds();
     if (nextPrintTime < iVar2) {
@@ -2961,17 +2961,17 @@ GfxTexture * __cdecl R_Texture_Get(GfxBackEndData *param_1,GfxTextureId param_2)
     }
     return &s_textureGlob.nullTexture;
   }
-  if ((~(byte)(param_2 >> 0x1f) & 1) == 0) {
-    if (param_1 == (GfxBackEndData *)0x0) {
+  if ((~(byte)(id >> 0x1f) & 1) == 0) {
+    if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x238,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    uVar3 = R_GetBackEndDataIndex(param_1);
-    lVar4 = ((ulonglong)uVar3 + (ulonglong)(param_2 & 0x3fffffff) * 3) * 3;
+    uVar3 = R_GetBackEndDataIndex(data);
+    lVar4 = ((ulonglong)uVar3 + (ulonglong)(id & 0x3fffffff) * 3) * 3;
   }
   else {
-    lVar4 = (ulonglong)(param_2 & 0x3fffffff) * 9;
+    lVar4 = (ulonglong)(id & 0x3fffffff) * 9;
   }
   return (GfxTexture *)((longlong)s_textureGlob.pool.entries + lVar4 * 0x10);
 }
@@ -2993,14 +2993,14 @@ GfxTexture * __cdecl R_Texture_Get(GfxBackEndData *param_1,GfxTextureId param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_Texture_GetResidentLevelCount(GfxTextureId param_1)
+uint __cdecl R_Texture_GetResidentLevelCount(GfxTextureId id)
 
 {
   uint uVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *texture;
   
-  pGVar2 = R_Texture_GetFromId((GfxBackEndData *)0x0,param_1);
-  uVar1 = R_Texture_GetLevelCount(pGVar2);
+  texture = R_Texture_GetFromId((GfxBackEndData *)0x0,id);
+  uVar1 = R_Texture_GetLevelCount(texture);
   return uVar1;
 }
 
@@ -3021,14 +3021,14 @@ uint __cdecl R_Texture_GetResidentLevelCount(GfxTextureId param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_Texture_GetStreamedLevelCount(GfxBackEndData *param_1,GfxTextureId param_2)
+uint __cdecl R_Texture_GetStreamedLevelCount(GfxBackEndData *data,GfxTextureId id)
 
 {
   uint uVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *texture;
   
-  pGVar2 = R_Texture_GetFromId(param_1,param_2);
-  uVar1 = R_Texture_GetLevelCount(pGVar2);
+  texture = R_Texture_GetFromId(data,id);
+  uVar1 = R_Texture_GetLevelCount(texture);
   return uVar1;
 }
 
@@ -3049,14 +3049,14 @@ uint __cdecl R_Texture_GetStreamedLevelCount(GfxBackEndData *param_1,GfxTextureI
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_Texture_GetLevelCount(GfxBackEndData *param_1,GfxTextureId param_2)
+uint __cdecl R_Texture_GetLevelCount(GfxBackEndData *data,GfxTextureId id)
 
 {
   uint uVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *texture;
   
-  pGVar2 = R_Texture_GetFromId(param_1,param_2);
-  uVar1 = R_Texture_GetLevelCount(pGVar2);
+  texture = R_Texture_GetFromId(data,id);
+  uVar1 = R_Texture_GetLevelCount(texture);
   return uVar1;
 }
 
@@ -3070,7 +3070,7 @@ uint __cdecl R_Texture_GetLevelCount(GfxBackEndData *param_1,GfxTextureId param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl R_Texture_GetLevelCount(GfxTexture *param_1)
+uint __cdecl R_Texture_GetLevelCount(GfxTexture *texture)
 
 {
   uint uVar1;
@@ -3081,20 +3081,20 @@ uint __cdecl R_Texture_GetLevelCount(GfxTexture *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5d8,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  (**(code **)(*(longlong *)(param_1->field0_0x0).basemap + 0x50))
-            ((param_1->field0_0x0).basemap,local_50);
-  if ((*(uint *)&(param_1->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
+  (**(code **)(*(longlong *)(texture->field0_0x0).basemap + 0x50))
+            ((texture->field0_0x0).basemap,local_50);
+  if ((*(uint *)&(texture->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5e1,
                        ASSERT_TYPE_ASSERT,"(texture->shaderRWView.IsNull())","%s");
   }
   uVar2 = (ulonglong)
-          ((*(int *)&(param_1->shaderView).field_0x8 +
+          ((*(int *)&(texture->shaderView).field_0x8 +
            g_descriptorPools.shaderViewPool.handle.startSlot) *
           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
           ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
@@ -3124,7 +3124,8 @@ uint __cdecl R_Texture_GetLevelCount(GfxTexture *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-R_Texture_GetDims(GfxTexture *param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5)
+R_Texture_GetDims(GfxTexture *texture,uint *outWidth,uint *outHeight,uint *outLevelCount,
+                 uint *outElementCount)
 
 {
   uint uVar1;
@@ -3140,40 +3141,40 @@ R_Texture_GetDims(GfxTexture *param_1,uint *param_2,uint *param_3,uint *param_4,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outWidth == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5f3,
                        ASSERT_TYPE_ASSERT,"(outWidth)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outHeight == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5f4,
                        ASSERT_TYPE_ASSERT,"(outHeight)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outLevelCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5f5,
                        ASSERT_TYPE_ASSERT,"(outLevelCount)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outElementCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x5f6,
                        ASSERT_TYPE_ASSERT,"(outElementCount)","%s");
   }
-  (**(code **)(*(longlong *)(param_1->field0_0x0).basemap + 0x50))
-            ((param_1->field0_0x0).basemap,local_80);
-  if ((*(uint *)&(param_1->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
+  (**(code **)(*(longlong *)(texture->field0_0x0).basemap + 0x50))
+            ((texture->field0_0x0).basemap,local_80);
+  if ((*(uint *)&(texture->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x605,
                        ASSERT_TYPE_ASSERT,"(texture->shaderRWView.IsNull())","%s");
   }
   uVar3 = (ulonglong)
-          ((*(int *)&(param_1->shaderView).field_0x8 +
+          ((*(int *)&(texture->shaderView).field_0x8 +
            g_descriptorPools.shaderViewPool.handle.startSlot) *
           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
           ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
@@ -3195,16 +3196,16 @@ R_Texture_GetDims(GfxTexture *param_1,uint *param_2,uint *param_3,uint *param_4,
   if ((int)uVar1 < 1) {
     uVar1 = 1;
   }
-  *param_2 = uVar1;
+  *outWidth = uVar1;
   uStack_a0 = (uint)uStack_68;
   uStack_a0 = uStack_a0 >> (sbyte)uVar2;
   if ((int)uStack_a0 < 1) {
     uStack_a0 = 1;
   }
-  *param_3 = uStack_a0;
-  *param_4 = uStack_9a - uVar2;
+  *outHeight = uStack_a0;
+  *outLevelCount = uStack_9a - uVar2;
   uStack_9c = (ushort)((ulonglong)uStack_68 >> 0x20);
-  *param_5 = (uint)uStack_9c;
+  *outElementCount = (uint)uStack_9c;
   return;
 }
 
@@ -3212,18 +3213,18 @@ R_Texture_GetDims(GfxTexture *param_1,uint *param_2,uint *param_3,uint *param_4,
 // 140AE4F70  R_ReleaseAndSetNULL<ID3D12Resource>  (gfx_d3d/r_types_d3d.h:1549)
 
 void __cdecl
-R_ReleaseAndSetNULL<ID3D12Resource>(ID3D12Resource *param_1,char *param_2,char *param_3,int param_4)
+R_ReleaseAndSetNULL<ID3D12Resource>(ID3D12Resource *var,char *fn,char *filename,int line)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (ID3D12Resource *)0x0) {
+  if (var == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  iVar2 = (**(code **)(*(longlong *)var + 0x10))(var);
   bVar1 = R_IsAnalysisToolPresent();
   if (!bVar1) {
     bVar1 = R_IsIncompatibleOverlayPresent();
@@ -3303,7 +3304,7 @@ GfxTexture * __cdecl R_Texture_GetDefault(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_AssignNull(GfxTexture *param_1)
+void __cdecl R_Texture_AssignNull(GfxTexture *texture)
 
 {
   undefined8 uVar1;
@@ -3318,18 +3319,18 @@ void __cdecl R_Texture_AssignNull(GfxTexture *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x62c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x62d,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  param_1->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
-  *(undefined8 *)&param_1->shaderView = uVar1;
-  *(undefined8 *)&(param_1->shaderView).field_0x8 = uVar2;
-  *(undefined8 *)&param_1->shaderRWView = uVar3;
+  texture->field0_0x0 = s_textureGlob.nullTexture.field0_0x0;
+  *(undefined8 *)&texture->shaderView = uVar1;
+  *(undefined8 *)&(texture->shaderView).field_0x8 = uVar2;
+  *(undefined8 *)&texture->shaderRWView = uVar3;
   uVar1 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x10 = uVar1;
+  *(undefined8 *)&(texture->shaderRWView).field_0x8 = s_textureGlob.nullTexture.shaderRWView._8_8_;
+  *(undefined8 *)&(texture->shaderRWView).field_0x10 = uVar1;
   return;
 }
 
@@ -3353,7 +3354,7 @@ void __cdecl R_Texture_AssignNull(GfxTexture *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_AssignDefault(GfxTexture *param_1)
+void __cdecl R_Texture_AssignDefault(GfxTexture *texture)
 
 {
   undefined8 uVar1;
@@ -3368,19 +3369,19 @@ void __cdecl R_Texture_AssignDefault(GfxTexture *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x634,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x635,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  param_1->field0_0x0 = s_textureGlob.default2DTexture.field0_0x0;
-  *(undefined8 *)&param_1->shaderView = uVar1;
-  *(undefined8 *)&(param_1->shaderView).field_0x8 = uVar2;
-  *(undefined8 *)&param_1->shaderRWView = uVar3;
+  texture->field0_0x0 = s_textureGlob.default2DTexture.field0_0x0;
+  *(undefined8 *)&texture->shaderView = uVar1;
+  *(undefined8 *)&(texture->shaderView).field_0x8 = uVar2;
+  *(undefined8 *)&texture->shaderRWView = uVar3;
   uVar1 = s_textureGlob.default2DTexture.shaderRWView._16_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x8 =
+  *(undefined8 *)&(texture->shaderRWView).field_0x8 =
        s_textureGlob.default2DTexture.shaderRWView._8_8_;
-  *(undefined8 *)&(param_1->shaderRWView).field_0x10 = uVar1;
+  *(undefined8 *)&(texture->shaderRWView).field_0x10 = uVar1;
   return;
 }
 
@@ -3402,7 +3403,7 @@ void __cdecl R_Texture_AssignDefault(GfxTexture *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_Texture_HasNullAssigned(GfxTexture *param_1)
+bool __cdecl R_Texture_HasNullAssigned(GfxTexture *texture)
 
 {
   int iVar1;
@@ -3412,12 +3413,12 @@ bool __cdecl R_Texture_HasNullAssigned(GfxTexture *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x63c,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x63d,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  iVar1 = memcmp(param_1,&s_textureGlob.nullTexture,0x30);
+  iVar1 = memcmp(texture,&s_textureGlob.nullTexture,0x30);
   return iVar1 == 0;
 }
 
@@ -3439,7 +3440,7 @@ bool __cdecl R_Texture_HasNullAssigned(GfxTexture *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_Texture_HasDefaultAssigned(GfxTexture *param_1)
+bool __cdecl R_Texture_HasDefaultAssigned(GfxTexture *texture)
 
 {
   int iVar1;
@@ -3449,12 +3450,12 @@ bool __cdecl R_Texture_HasDefaultAssigned(GfxTexture *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x644,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.isInitialized)","%s");
   }
-  if (param_1 == (GfxTexture *)0x0) {
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x645,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  iVar1 = memcmp(param_1,&s_textureGlob.default2DTexture,0x30);
+  iVar1 = memcmp(texture,&s_textureGlob.default2DTexture,0x30);
   return iVar1 == 0;
 }
 
@@ -3477,7 +3478,7 @@ bool __cdecl R_Texture_HasDefaultAssigned(GfxTexture *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Texture_UpdateStreamedFallbacks(bool param_1)
+void __cdecl R_Texture_UpdateStreamedFallbacks(bool useImageFallback)
 
 {
   GfxTexture_u_0 GVar1;
@@ -3505,7 +3506,7 @@ void __cdecl R_Texture_UpdateStreamedFallbacks(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x650,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.pool.isInitialized)","%s");
   }
-  if (s_textureGlob.useImageFallback != param_1) {
+  if (s_textureGlob.useImageFallback != useImageFallback) {
     R_SyncRenderThread();
     Stream_PushSyncDisable();
     local_res10.cs = (FastCriticalSection *)&s_textureGlob;
@@ -3516,7 +3517,7 @@ void __cdecl R_Texture_UpdateStreamedFallbacks(bool param_1)
     do {
       if ((s_textureGlob.pool.streamedList.array[uVar9 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f))
           != 0) {
-        if (param_1) {
+        if (useImageFallback) {
           pGVar7 = pGVar10;
           _Buf2 = &s_textureGlob.default2DTexture;
         }
@@ -3549,7 +3550,7 @@ void __cdecl R_Texture_UpdateStreamedFallbacks(bool param_1)
       pGVar10 = pGVar10 + 3;
     } while (uVar6 < 0x15c00);
     FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res10);
-    s_textureGlob.useImageFallback = param_1;
+    s_textureGlob.useImageFallback = useImageFallback;
     Stream_PopSyncDisable();
   }
   return;
@@ -3574,7 +3575,7 @@ void __cdecl R_Texture_UpdateStreamedFallbacks(bool param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Texture_BeginAllowStreamedTextureUpdate(GfxBackEndData *param_1)
+void __cdecl RB_Texture_BeginAllowStreamedTextureUpdate(GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -3597,7 +3598,7 @@ void __cdecl RB_Texture_BeginAllowStreamedTextureUpdate(GfxBackEndData *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x687,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
@@ -3608,7 +3609,7 @@ void __cdecl RB_Texture_BeginAllowStreamedTextureUpdate(GfxBackEndData *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(s_textureGlob.allowedStreamedTextureUpdateData == nullptr)","%s");
   }
-  s_textureGlob.allowedStreamedTextureUpdateData = param_1;
+  s_textureGlob.allowedStreamedTextureUpdateData = data;
   return;
 }
 
@@ -3631,7 +3632,7 @@ void __cdecl RB_Texture_BeginAllowStreamedTextureUpdate(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Texture_EndAllowStreamedTextureUpdate(GfxBackEndData *param_1)
+void __cdecl RB_Texture_EndAllowStreamedTextureUpdate(GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -3654,12 +3655,12 @@ void __cdecl RB_Texture_EndAllowStreamedTextureUpdate(GfxBackEndData *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x691,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x692,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
@@ -3689,7 +3690,7 @@ void __cdecl RB_Texture_EndAllowStreamedTextureUpdate(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-RB_Texture_AssignStreamedInternal(GfxBackEndData *param_1,GfxTextureId param_2,GfxTexture *param_3)
+RB_Texture_AssignStreamedInternal(GfxBackEndData *data,GfxTextureId id,GfxTexture *newTexture)
 
 {
   GfxTexture_u_0 GVar1;
@@ -3700,66 +3701,66 @@ RB_Texture_AssignStreamedInternal(GfxBackEndData *param_1,GfxTextureId param_2,G
   undefined8 uVar6;
   uint uVar7;
   int iVar8;
-  GfxTexture_u_0 *_Buf2;
+  GfxTexture_u_0 *texture;
   uint uVar9;
   longlong lVar10;
-  bool bVar11;
+  bool isOwner;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6c0,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6c2,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  if (param_3 == (GfxTexture *)0x0) {
+  if (newTexture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6c3,
                        ASSERT_TYPE_ASSERT,"(newTexture)","%s");
   }
-  _Buf2 = &R_Texture_GetFromIdMutable(param_1,param_2)->field0_0x0;
-  uVar7 = R_GetBackEndDataIndex(param_1);
-  lVar10 = (ulonglong)(param_2 & 0x3fffffff) * 0x90;
-  iVar8 = memcmp((void *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x60),_Buf2,0x30);
+  texture = &R_Texture_GetFromIdMutable(data,id)->field0_0x0;
+  uVar7 = R_GetBackEndDataIndex(data);
+  lVar10 = (ulonglong)(id & 0x3fffffff) * 0x90;
+  iVar8 = memcmp((void *)((longlong)s_textureGlob.pool.entries + lVar10 + 0x60),texture,0x30);
   uVar6 = s_textureGlob.nullTexture.shaderRWView._0_8_;
   uVar5 = s_textureGlob.nullTexture.shaderView._8_8_;
   uVar4 = s_textureGlob.nullTexture.shaderView._0_8_;
   if (iVar8 == 0) {
-    *_Buf2 = s_textureGlob.nullTexture.field0_0x0;
-    _Buf2[1] = (GfxTexture_u_0)uVar4;
-    _Buf2[2] = (GfxTexture_u_0)uVar5;
-    _Buf2[3] = (GfxTexture_u_0)uVar6;
+    *texture = s_textureGlob.nullTexture.field0_0x0;
+    texture[1] = (GfxTexture_u_0)uVar4;
+    texture[2] = (GfxTexture_u_0)uVar5;
+    texture[3] = (GfxTexture_u_0)uVar6;
     uVar4 = s_textureGlob.nullTexture.shaderRWView._16_8_;
-    _Buf2[4] = (GfxTexture_u_0)s_textureGlob.nullTexture.shaderRWView._8_8_;
-    _Buf2[5] = (GfxTexture_u_0)uVar4;
+    texture[4] = (GfxTexture_u_0)s_textureGlob.nullTexture.shaderRWView._8_8_;
+    texture[5] = (GfxTexture_u_0)uVar4;
   }
   else {
     uVar9 = 0;
-    bVar11 = true;
+    isOwner = true;
     do {
       if ((uVar9 != uVar7) &&
-         (iVar8 = memcmp(_Buf2,(void *)((ulonglong)uVar9 * 0x30 + lVar10 + 0x1450889d0),0x30),
+         (iVar8 = memcmp(texture,(void *)((ulonglong)uVar9 * 0x30 + lVar10 + 0x1450889d0),0x30),
          iVar8 == 0)) {
-        bVar11 = false;
+        isOwner = false;
         break;
       }
       uVar9 = uVar9 + 1;
     } while (uVar9 < 2);
-    R_Texture_DestroyInternal((GfxTexture *)_Buf2,true,false,bVar11);
+    R_Texture_DestroyInternal((GfxTexture *)texture,true,false,isOwner);
   }
-  GVar1 = *(GfxTexture_u_0 *)&param_3->shaderView;
-  GVar2 = *(GfxTexture_u_0 *)&(param_3->shaderView).field_0x8;
-  GVar3 = *(GfxTexture_u_0 *)&param_3->shaderRWView;
-  *_Buf2 = param_3->field0_0x0;
-  _Buf2[1] = GVar1;
-  _Buf2[2] = GVar2;
-  _Buf2[3] = GVar3;
-  GVar1 = *(GfxTexture_u_0 *)&(param_3->shaderRWView).field_0x10;
-  _Buf2[4] = *(GfxTexture_u_0 *)&(param_3->shaderRWView).field_0x8;
-  _Buf2[5] = GVar1;
+  GVar1 = *(GfxTexture_u_0 *)&newTexture->shaderView;
+  GVar2 = *(GfxTexture_u_0 *)&(newTexture->shaderView).field_0x8;
+  GVar3 = *(GfxTexture_u_0 *)&newTexture->shaderRWView;
+  *texture = newTexture->field0_0x0;
+  texture[1] = GVar1;
+  texture[2] = GVar2;
+  texture[3] = GVar3;
+  GVar1 = *(GfxTexture_u_0 *)&(newTexture->shaderRWView).field_0x10;
+  texture[4] = *(GfxTexture_u_0 *)&(newTexture->shaderRWView).field_0x8;
+  texture[5] = GVar1;
   return;
 }
 
@@ -3780,7 +3781,7 @@ RB_Texture_AssignStreamedInternal(GfxBackEndData *param_1,GfxTextureId param_2,G
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl RB_Texture_HasStreamedFallbackAssigned(GfxBackEndData *param_1,GfxTextureId param_2)
+bool __cdecl RB_Texture_HasStreamedFallbackAssigned(GfxBackEndData *data,GfxTextureId id)
 
 {
   bool bVar1;
@@ -3799,24 +3800,24 @@ bool __cdecl RB_Texture_HasStreamedFallbackAssigned(GfxBackEndData *param_1,GfxT
                          "%s");
     }
   }
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6d1,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_2);
+  bVar1 = R_Texture_IsDestroyed(id);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6d2,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( id ))","%s");
   }
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x592,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  _Buf2 = R_Texture_GetFromId(param_1,param_2);
-  _Buf1 = R_Texture_GetStreamedFallback(param_2);
+  _Buf2 = R_Texture_GetFromId(data,id);
+  _Buf1 = R_Texture_GetStreamedFallback(id);
   iVar2 = memcmp(_Buf1,_Buf2,0x30);
   return iVar2 == 0;
 }
@@ -3840,11 +3841,11 @@ bool __cdecl RB_Texture_HasStreamedFallbackAssigned(GfxBackEndData *param_1,GfxT
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Texture_AssignStreamedFallback(GfxBackEndData *param_1,GfxTextureId param_2)
+void __cdecl RB_Texture_AssignStreamedFallback(GfxBackEndData *data,GfxTextureId id)
 
 {
   bool bVar1;
-  GfxTexture *pGVar2;
+  GfxTexture *newTexture;
   
   bVar1 = Sys_IsBackendOwnerThread();
   if (!bVar1) {
@@ -3864,25 +3865,25 @@ void __cdecl RB_Texture_AssignStreamedFallback(GfxBackEndData *param_1,GfxTextur
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6dc,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
                        ,"%s");
   }
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6dd,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_2);
+  bVar1 = R_Texture_IsDestroyed(id);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6de,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( id ))","%s");
   }
-  pGVar2 = R_Texture_GetStreamedFallback(param_2);
-  RB_Texture_AssignStreamedInternal(param_1,param_2,pGVar2);
+  newTexture = R_Texture_GetStreamedFallback(id);
+  RB_Texture_AssignStreamedInternal(data,id,newTexture);
   return;
 }
 
@@ -3906,7 +3907,7 @@ void __cdecl RB_Texture_AssignStreamedFallback(GfxBackEndData *param_1,GfxTextur
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-RB_Texture_AssignNewStreamed(GfxBackEndData *param_1,GfxTextureId param_2,GfxTexture *param_3)
+RB_Texture_AssignNewStreamed(GfxBackEndData *data,GfxTextureId id,GfxTexture *newTexture)
 
 {
   bool bVar1;
@@ -3929,35 +3930,35 @@ RB_Texture_AssignNewStreamed(GfxBackEndData *param_1,GfxTextureId param_2,GfxTex
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6e8,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
                        ,"%s");
   }
-  if (-1 < (int)param_2) {
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6e9,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_2);
+  bVar1 = R_Texture_IsDestroyed(id);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6ea,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( id ))","%s");
   }
-  if (param_3 == (GfxTexture *)0x0) {
+  if (newTexture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  bVar1 = R_Texture_HasNullAssigned(param_3);
+  bVar1 = R_Texture_HasNullAssigned(newTexture);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6eb,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( &newTexture ))","%s");
   }
-  RB_Texture_AssignStreamedInternal(param_1,param_2,param_3);
+  RB_Texture_AssignStreamedInternal(data,id,newTexture);
   return;
 }
 
@@ -3994,7 +3995,7 @@ RB_Texture_AssignNewStreamed(GfxBackEndData *param_1,GfxTextureId param_2,GfxTex
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
 void __cdecl
-RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint param_3)
+RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *data,GfxImage *image,uint mostDetailedMip)
 
 {
   byte bVar1;
@@ -4008,12 +4009,12 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
   bool bVar9;
   uint uVar10;
   uint uVar11;
-  uchar *puVar12;
-  GfxTexture_u_0 *pGVar13;
-  GfxTexture *pGVar14;
-  GfxTextureId GVar15;
-  D3D12_CPU_DESCRIPTOR_HANDLE DVar16;
-  int *piVar17;
+  uchar *ptr;
+  GfxTexture_u_0 *newTexture;
+  GfxTexture *texture;
+  GfxTextureId id;
+  D3D12_CPU_DESCRIPTOR_HANDLE viewHandle;
+  int *piVar12;
   undefined1 auStackY_168 [32];
   undefined4 uStack_f4;
   undefined4 uStack_d4;
@@ -4042,35 +4043,35 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6f7,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
                        ,"%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6f8,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6f9,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_2->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6fa,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if (-1 < (int)param_2->textureId) {
+  if (-1 < (int)image->textureId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6fb,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( image->textureId ))","%s");
   }
-  puVar12 = Stream_AddressSpace_ResolveHandle(&(param_2->pixels).streamedDataHandle);
-  if (puVar12 == (uchar *)0x0) {
-    GVar15 = param_2->textureId;
+  ptr = Stream_AddressSpace_ResolveHandle(&(image->pixels).streamedDataHandle);
+  if (ptr == (uchar *)0x0) {
+    id = image->textureId;
     bVar8 = Sys_IsBackendOwnerThread();
     if ((!bVar8) && (bVar8 = Stream_BackendQueue_IsInForcedFlush(), !bVar8)) {
                     /* WARNING: Subroutine does not return */
@@ -4086,34 +4087,33 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
     }
-    if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+    if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6dc,
                          ASSERT_TYPE_ASSERT,
                          "(s_textureGlob.allowedStreamedTextureUpdateData == data)","%s");
     }
-    if (-1 < (int)GVar15) {
+    if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6dd,
                          ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
     }
-    bVar8 = R_Texture_IsDestroyed(GVar15);
+    bVar8 = R_Texture_IsDestroyed(id);
     if (bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6de,
                          ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( id ))","%s");
     }
-    pGVar13 = &R_Texture_GetStreamedFallback(GVar15)->field0_0x0;
+    newTexture = &R_Texture_GetStreamedFallback(id)->field0_0x0;
   }
   else {
-    if ((char)puVar12 != '\0') {
+    if ((char)ptr != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x704,
                          ASSERT_TYPE_ASSERT,"(IsAligned( pixels, R_IMAGE_ALIGNMENT ))","%s");
     }
-    bVar8 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_PRIVATE,puVar12);
-    if ((!bVar8) && (bVar8 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,puVar12), !bVar8))
-    {
+    bVar8 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_PRIVATE,ptr);
+    if ((!bVar8) && (bVar8 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,ptr), !bVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x705,
                          ASSERT_TYPE_ASSERT,"(Mem_Paged_IsWriteCombineMemory( pixels ))","%s");
@@ -4126,13 +4126,13 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
     }
     Dvar_CheckFrontendServerThread(r_debugShaderTexture);
     iVar6 = (pdVar7->current).integer;
-    pGVar14 = R_Texture_GetFromIdMutable(param_1,param_2->textureId);
-    if ((*(uint *)&(pGVar14->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
+    texture = R_Texture_GetFromIdMutable(data,image->textureId);
+    if ((*(uint *)&(texture->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x730,
                          ASSERT_TYPE_ASSERT,"(texture->shaderRWView.IsNull())","%s");
     }
-    if (puVar12 != (uchar *)(((ulonglong)puVar12 >> 8 & 0xffffffff) << 8)) {
+    if (ptr != (uchar *)(((ulonglong)ptr >> 8 & 0xffffffff) << 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x733,
                          ASSERT_TYPE_ASSERT,
@@ -4140,25 +4140,27 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          "%s == %s\n\t%p, %p");
     }
     bVar8 = (r_deviceDebug->current).enabled;
-    bVar9 = RB_Texture_HasStreamedFallbackAssigned(param_1,param_2->textureId);
+    bVar9 = RB_Texture_HasStreamedFallbackAssigned(data,image->textureId);
     if ((!bVar9) && (bVar8 == false)) {
-      DVar16.ptr = (ulonglong)
-                   ((*(int *)&(pGVar14->shaderView).field_0x8 +
-                    g_descriptorPools.shaderViewPool.handle.startSlot) *
-                   (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
-                   ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-      uVar10 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)puVar12 >> 8 & 0xffffffff);
-      *(uint *)DVar16.ptr = uVar10;
-      XB3_SetTextureMostDetailedMip(DVar16,param_3);
+      viewHandle.ptr =
+           (ulonglong)
+           ((*(int *)&(texture->shaderView).field_0x8 +
+            g_descriptorPools.shaderViewPool.handle.startSlot) *
+           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
+           ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
+      uVar10 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)ptr >> 8 & 0xffffffff);
+      *(uint *)viewHandle.ptr = uVar10;
+      XB3_SetTextureMostDetailedMip(viewHandle,mostDetailedMip);
       if (iVar6 == 10) {
-        R_Texture_UpdateForDebugShaderStreaming(pGVar14,param_3,param_2->streamedPartCount - 1);
+        R_Texture_UpdateForDebugShaderStreaming
+                  (texture,mostDetailedMip,image->streamedPartCount - 1);
         return;
       }
-      if ((DVar16.ptr & 7) == 0) {
-        if ((*(uint *)(DVar16.ptr + 4) & 0xfff00) == 0) {
+      if ((viewHandle.ptr & 7) == 0) {
+        if ((*(uint *)(viewHandle.ptr + 4) & 0xfff00) == 0) {
           return;
         }
-        XB3_GetTextureMinLODClamp(DVar16);
+        XB3_GetTextureMinLODClamp(viewHandle);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x767,
                            ASSERT_TYPE_ASSERT,"( XB3_GetTextureMinLODClamp( viewHandle ) ) == ( 0 )"
@@ -4169,11 +4171,11 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    uVar2 = param_2->width;
-    uVar3 = param_2->height;
-    uVar4 = param_2->depth;
-    uVar5 = param_2->numElements;
-    bVar1 = param_2->levelCount;
+    uVar2 = image->width;
+    uVar3 = image->height;
+    uVar4 = image->depth;
+    uVar5 = image->numElements;
+    bVar1 = image->levelCount;
     uVar11 = Image_CountMipmaps((uint)uVar2,(uint)uVar3,(uint)uVar4);
     local_c8.params._60_4_ = uStack_d4;
     local_c8.params.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
@@ -4181,13 +4183,13 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
     if (uVar11 == bVar1) {
       uVar10 = 0;
     }
-    local_c8.name = param_2->name;
+    local_c8.name = image->name;
     local_c8.params._0_8_ = ZEXT68(CONCAT24(uVar3,(uint)uVar2));
     local_c8.params._8_8_ = ZEXT68(CONCAT24(uVar5,(uint)uVar4));
-    local_c8.params.flags = param_2->flags;
+    local_c8.params.flags = image->flags;
     local_c8.params.maxLevelCount = uVar10;
     local_c8.params._28_4_ = uStack_f4;
-    local_c8.params.format = param_2->format;
+    local_c8.params.format = image->format;
     local_78.basemap = (ID3D12Resource *)0x0;
     local_70 = 0;
     local_68 = 0;
@@ -4197,33 +4199,33 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
     local_c8.params.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
     local_c8.params.customAllocUserData = (void *)0x0;
     local_c8.params.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-    local_c8.pixels = puVar12;
-    Image_CreatePlacementTexture_XB3(&local_c8,(GfxTexture *)&local_78,param_3);
-    piVar17 = (int *)((ulonglong)
+    local_c8.pixels = ptr;
+    Image_CreatePlacementTexture_XB3(&local_c8,(GfxTexture *)&local_78,mostDetailedMip);
+    piVar12 = (int *)((ulonglong)
                       ((g_descriptorPools.shaderViewPool.handle.startSlot + (int)local_68) *
                       (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                      ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr);
-    if (((ulonglong)piVar17 & 7) != 0) {
+    if (((ulonglong)piVar12 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x747,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (*piVar17 != (int)((ulonglong)puVar12 >> 8)) {
+    if (*piVar12 != (int)((ulonglong)ptr >> 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x748,
                          ASSERT_TYPE_ASSERT,
                          "( ( reinterpret_cast<const uint32_t*>( viewHandle.ptr )[0] ) ) == ( truncate_cast<uint32_t>( pixelsAddr ) )"
                          ,"%s == %s\n\t%u, %u");
     }
-    if (((ulonglong)piVar17 & 7) != 0) {
+    if (((ulonglong)piVar12 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x319,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (((uint)piVar17[1] >> 8 & 0xfff) != param_3 << 8) {
-      if (((ulonglong)piVar17 & 7) == 0) {
+    if (((uint)piVar12[1] >> 8 & 0xfff) != mostDetailedMip << 8) {
+      if (((ulonglong)piVar12 & 7) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x749,
                            ASSERT_TYPE_ASSERT,
@@ -4235,14 +4237,14 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (((ulonglong)piVar17 & 7) != 0) {
+    if (((ulonglong)piVar12 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x329,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (((uint)piVar17[3] >> 0xc & 0xf) != param_3) {
-      if (((ulonglong)piVar17 & 7) == 0) {
+    if (((uint)piVar12[3] >> 0xc & 0xf) != mostDetailedMip) {
+      if (((ulonglong)piVar12 & 7) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x74a,
                            ASSERT_TYPE_ASSERT,
@@ -4254,14 +4256,14 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (((ulonglong)piVar17 & 7) != 0) {
+    if (((ulonglong)piVar12 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x321,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if ((ushort)((*(ushort *)((longlong)piVar17 + 0xe) & 0xf) + 1) != (ushort)param_2->levelCount) {
-      if (((ulonglong)piVar17 & 7) == 0) {
+    if ((ushort)((*(ushort *)((longlong)piVar12 + 0xe) & 0xf) + 1) != (ushort)image->levelCount) {
+      if (((ulonglong)piVar12 & 7) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x74b,
                            ASSERT_TYPE_ASSERT,
@@ -4273,18 +4275,18 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if (((ulonglong)piVar17 & 7) != 0) {
+    if (((ulonglong)piVar12 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x331,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    piVar17[1] = piVar17[1] & 0xfff000ff;
+    piVar12[1] = piVar12[1] & 0xfff000ff;
     if (iVar6 == 10) {
       R_Texture_UpdateForDebugShaderStreaming
-                ((GfxTexture *)&local_78,param_3,param_2->streamedPartCount - 1);
+                ((GfxTexture *)&local_78,mostDetailedMip,image->streamedPartCount - 1);
     }
-    GVar15 = param_2->textureId;
+    id = image->textureId;
     bVar8 = Sys_IsBackendOwnerThread();
     if ((!bVar8) && (bVar8 = Stream_BackendQueue_IsInForcedFlush(), !bVar8)) {
                     /* WARNING: Subroutine does not return */
@@ -4300,18 +4302,18 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
     }
-    if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+    if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6e8,
                          ASSERT_TYPE_ASSERT,
                          "(s_textureGlob.allowedStreamedTextureUpdateData == data)","%s");
     }
-    if (-1 < (int)GVar15) {
+    if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6e9,
                          ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
     }
-    bVar8 = R_Texture_IsDestroyed(GVar15);
+    bVar8 = R_Texture_IsDestroyed(id);
     if (bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6ea,
@@ -4323,9 +4325,9 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x6eb,
                          ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( &newTexture ))","%s");
     }
-    pGVar13 = &local_78;
+    newTexture = &local_78;
   }
-  RB_Texture_AssignStreamedInternal(param_1,GVar15,(GfxTexture *)pGVar13);
+  RB_Texture_AssignStreamedInternal(data,id,(GfxTexture *)newTexture);
   return;
 }
 
@@ -4354,13 +4356,13 @@ RB_Texture_FixupStreamedPixelsPtr(GfxBackEndData *param_1,GfxImage *param_2,uint
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-RB_Texture_SetStreamedMostDetailedMip(GfxBackEndData *param_1,GfxImage *param_2,uint param_3)
+RB_Texture_SetStreamedMostDetailedMip(GfxBackEndData *data,GfxImage *image,uint mostDetailedMip)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  GfxTexture *pGVar3;
-  D3D12_CPU_DESCRIPTOR_HANDLE DVar4;
+  GfxTexture *texture;
+  D3D12_CPU_DESCRIPTOR_HANDLE viewHandle;
   
   bVar2 = Sys_IsBackendOwnerThread();
   if (!bVar2) {
@@ -4380,58 +4382,59 @@ RB_Texture_SetStreamedMostDetailedMip(GfxBackEndData *param_1,GfxImage *param_2,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x778,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
                        ,"%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x779,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x77a,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2->levelCount <= param_3) {
+  if (image->levelCount <= mostDetailedMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x77b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mostDetailedMip ) < (unsigned)( image->levelCount )",
                        "mostDetailedMip doesn\'t index image->levelCount\n\t%i not in [0, %i)");
   }
-  if ((param_2->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x77c,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if (-1 < (int)param_2->textureId) {
+  if (-1 < (int)image->textureId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x77d,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( image->textureId ))","%s");
   }
-  bVar2 = RB_Texture_HasStreamedFallbackAssigned(param_1,param_2->textureId);
+  bVar2 = RB_Texture_HasStreamedFallbackAssigned(data,image->textureId);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,
                        "(!RB_Texture_HasStreamedFallbackAssigned( data, image->textureId ))","%s");
   }
-  pGVar3 = R_Texture_GetFromIdMutable(param_1,param_2->textureId);
-  if ((*(uint *)&(pGVar3->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
+  texture = R_Texture_GetFromIdMutable(data,image->textureId);
+  if ((*(uint *)&(texture->shaderRWView).field_0x10 & 0xfffffffb) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x785,
                        ASSERT_TYPE_ASSERT,"(texture->shaderRWView.IsNull())","%s");
   }
-  DVar4.ptr = (ulonglong)
-              ((*(int *)&(pGVar3->shaderView).field_0x8 +
-               g_descriptorPools.shaderViewPool.handle.startSlot) *
-              (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
-              ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-  XB3_SetTextureMostDetailedMip(DVar4,param_3);
+  viewHandle.ptr =
+       (ulonglong)
+       ((*(int *)&(texture->shaderView).field_0x8 +
+        g_descriptorPools.shaderViewPool.handle.startSlot) *
+       (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
+       ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
+  XB3_SetTextureMostDetailedMip(viewHandle,mostDetailedMip);
   pdVar1 = r_debugShaderTexture;
   if (r_debugShaderTexture == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4440,17 +4443,17 @@ RB_Texture_SetStreamedMostDetailedMip(GfxBackEndData *param_1,GfxImage *param_2,
   }
   Dvar_CheckFrontendServerThread(r_debugShaderTexture);
   if ((pdVar1->current).integer == 10) {
-    R_Texture_UpdateForDebugShaderStreaming(pGVar3,param_3,param_2->streamedPartCount - 1);
+    R_Texture_UpdateForDebugShaderStreaming(texture,mostDetailedMip,image->streamedPartCount - 1);
   }
   else {
-    if ((DVar4.ptr & 7) != 0) {
+    if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x319,
                          ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))","%s"
                         );
     }
-    if ((*(uint *)(DVar4.ptr + 4) & 0xfff00) != 0) {
-      if ((DVar4.ptr & 7) != 0) {
+    if ((*(uint *)(viewHandle.ptr + 4) & 0xfff00) != 0) {
+      if ((viewHandle.ptr & 7) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x319,
                            ASSERT_TYPE_ASSERT,"(IsAligned( viewHandle.ptr, sizeof( uint64_t ) ))",
@@ -4484,20 +4487,20 @@ RB_Texture_SetStreamedMostDetailedMip(GfxBackEndData *param_1,GfxImage *param_2,
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Texture_CopyStreamedFromPrevBackendFrame(GfxBackEndData *param_1,GfxImage *param_2)
+void __cdecl RB_Texture_CopyStreamedFromPrevBackendFrame(GfxBackEndData *data,GfxImage *image)
 
 {
-  GfxTextureId GVar1;
-  bool bVar2;
-  uint uVar3;
-  GfxBackEndData *pGVar4;
-  GfxTexture *pGVar5;
-  uint uVar6;
+  GfxTextureId id;
+  bool bVar1;
+  uint uVar2;
+  GfxBackEndData *data_00;
+  GfxTexture *texture;
+  uint index;
   
-  bVar2 = Sys_IsBackendOwnerThread();
-  if (!bVar2) {
-    bVar2 = Stream_BackendQueue_IsInForcedFlush();
-    if (!bVar2) {
+  bVar1 = Sys_IsBackendOwnerThread();
+  if (!bVar1) {
+    bVar1 = Stream_BackendQueue_IsInForcedFlush();
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7a5,
                          ASSERT_TYPE_ASSERT,
@@ -4505,68 +4508,68 @@ void __cdecl RB_Texture_CopyStreamedFromPrevBackendFrame(GfxBackEndData *param_1
                          "%s");
     }
   }
-  bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
-  if (!bVar2) {
+  bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7a6,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (s_textureGlob.allowedStreamedTextureUpdateData != param_1) {
+  if (s_textureGlob.allowedStreamedTextureUpdateData != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7a7,
                        ASSERT_TYPE_ASSERT,"(s_textureGlob.allowedStreamedTextureUpdateData == data)"
                        ,"%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7a8,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7a9,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  GVar1 = param_2->textureId;
-  if (-1 < (int)GVar1) {
+  id = image->textureId;
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7ac,
                        ASSERT_TYPE_ASSERT,"( ( R_Texture_IsStreamedId( id ) ) )",
                        "( image->name ) = %s");
   }
-  bVar2 = R_Texture_IsDestroyed(GVar1);
-  if (bVar2) {
+  bVar1 = R_Texture_IsDestroyed(id);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7ad,
                        ASSERT_TYPE_ASSERT,"( ( !R_Texture_IsDestroyed( id ) ) )",
                        "( image->name ) = %s");
   }
-  uVar3 = R_GetBackEndDataIndex(param_1);
-  uVar6 = 1;
-  if (uVar3 != 0) {
-    uVar6 = uVar3 - 1;
+  uVar2 = R_GetBackEndDataIndex(data);
+  index = 1;
+  if (uVar2 != 0) {
+    index = uVar2 - 1;
   }
-  pGVar4 = R_GetBackEndData(uVar6);
-  if (-1 < (int)GVar1) {
+  data_00 = R_GetBackEndData(index);
+  if (-1 < (int)id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x592,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsStreamedId( id ))","%s");
   }
-  pGVar5 = R_Texture_GetFromId(pGVar4,GVar1);
-  if (pGVar5 == (GfxTexture *)0x0) {
+  texture = R_Texture_GetFromId(data_00,id);
+  if (texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  bVar2 = R_Texture_HasNullAssigned(pGVar5);
-  if (bVar2) {
+  bVar1 = R_Texture_HasNullAssigned(texture);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_texture.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"( ( !R_Texture_IsDestroyed( prevTexture ) ) )",
                        "( image->name ) = %s");
   }
-  RB_Texture_AssignStreamedInternal(param_1,GVar1,pGVar5);
+  RB_Texture_AssignStreamedInternal(data,id,texture);
   return;
 }
 

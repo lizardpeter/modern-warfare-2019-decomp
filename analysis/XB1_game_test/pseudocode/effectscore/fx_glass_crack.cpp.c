@@ -3,23 +3,23 @@
 // 141FF1150  Glass_ForceRandomSeed  (effectscore/fx_glass_crack.cpp:132)
 // global s_glassRandSeed 15193b8c0 HighGlobal int (4)
 
-void __cdecl Glass_ForceRandomSeed(int param_1)
+void __cdecl Glass_ForceRandomSeed(int seed)
 
 {
-  if (0x3fe8 < (uint)param_1) {
+  if (0x3fe8 < (uint)seed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(unsigned)( seed ) < (unsigned)( 16361 )",
                        "seed doesn\'t index FX_RANDOM_TABLE_SIZE\n\t%i not in [0, %i)");
   }
-  s_glassRandSeed = param_1;
+  s_glassRandSeed = seed;
   return;
 }
 
 
 // 141FF32D0  Glass_PackVertex  (<external>/workspace/iw8/shared/codware/iweffects/glass_crack_types.h:140)
 
-void __cdecl Glass_PackVertex(vec2_t *param_1,FxGlassVertex *param_2)
+void __cdecl Glass_PackVertex(vec2_t *expanded,FxGlassVertex *vert)
 
 {
   short sVar1;
@@ -27,12 +27,12 @@ void __cdecl Glass_PackVertex(vec2_t *param_1,FxGlassVertex *param_2)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(param_1->v[0] * 32.0 + 0.5)),1);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(expanded->v[0] * 32.0 + 0.5)),1);
   sVar1 = truncate_cast<short,int>((int)auVar2._0_4_);
-  param_2->x = sVar1;
-  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_1->v[1] * 32.0 + 0.5)),1);
+  vert->x = sVar1;
+  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(expanded->v[1] * 32.0 + 0.5)),1);
   sVar1 = truncate_cast<short,int>((int)auVar2._0_4_);
-  param_2->y = sVar1;
+  vert->y = sVar1;
   return;
 }
 
@@ -54,7 +54,7 @@ void __cdecl Glass_PackVertex(vec2_t *param_1,FxGlassVertex *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_SetCrackEdgeDelta(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2)
+void __cdecl Glass_SetCrackEdgeDelta(FxGlassCrackWork *work,FxGlassCrackEdge *edge)
 
 {
   undefined1 auVar1 [16];
@@ -64,21 +64,21 @@ void __cdecl Glass_SetCrackEdgeDelta(FxGlassCrackWork *param_1,FxGlassCrackEdge 
   float fVar5;
   float fVar6;
   
-  uVar3 = (ulonglong)(param_2->field0_0x0)._s_0.i1;
-  uVar4 = (ulonglong)(param_2->field0_0x0)._s_0.i0;
-  fVar2 = *(float *)((longlong)&param_1->_padding_ + uVar3 * 8 + 4) -
-          *(float *)((longlong)&param_1->_padding_ + uVar4 * 8 + 4);
-  *(float *)((longlong)&param_2->field0_0x0 + 8) = fVar2;
-  fVar5 = *(float *)(&param_1->_padding_ + uVar3) - *(float *)(&param_1->_padding_ + uVar4);
-  *(float *)((longlong)&param_2->field0_0x0 + 0xc) = fVar5;
+  uVar3 = (ulonglong)(edge->field0_0x0)._s_0.i1;
+  uVar4 = (ulonglong)(edge->field0_0x0)._s_0.i0;
+  fVar2 = *(float *)((longlong)&work->_padding_ + uVar3 * 8 + 4) -
+          *(float *)((longlong)&work->_padding_ + uVar4 * 8 + 4);
+  *(float *)((longlong)&edge->field0_0x0 + 8) = fVar2;
+  fVar5 = *(float *)(&work->_padding_ + uVar3) - *(float *)(&work->_padding_ + uVar4);
+  *(float *)((longlong)&edge->field0_0x0 + 0xc) = fVar5;
   fVar6 = SQRT(fVar2 * fVar2 + fVar5 * fVar5);
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar5 = 1.0 / auVar1._0_4_;
-  *(float *)((longlong)&param_2->field0_0x0 + 8) = fVar2 * fVar5;
-  *(float *)((longlong)&param_2->field0_0x0 + 0xc) =
-       fVar5 * *(float *)((longlong)&param_2->field0_0x0 + 0xc);
-  (param_2->field0_0x0)._s_0.len = fVar6;
+  *(float *)((longlong)&edge->field0_0x0 + 8) = fVar2 * fVar5;
+  *(float *)((longlong)&edge->field0_0x0 + 0xc) =
+       fVar5 * *(float *)((longlong)&edge->field0_0x0 + 0xc);
+  (edge->field0_0x0)._s_0.len = fVar6;
   if (fVar6 <= 0.0725) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xb2,
@@ -106,18 +106,18 @@ void __cdecl Glass_SetCrackEdgeDelta(FxGlassCrackWork *param_1,FxGlassCrackEdge 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-FxGlassCrackEdge * __cdecl Glass_GetFreeEdge(FxGlassCrackWork *param_1)
+FxGlassCrackEdge * __cdecl Glass_GetFreeEdge(FxGlassCrackWork *work)
 
 {
   uint uVar1;
   FxGlassCrackEdge *pFVar2;
   
-  pFVar2 = (FxGlassCrackEdge *)param_1->_padding_;
+  pFVar2 = (FxGlassCrackEdge *)work->_padding_;
   if (pFVar2 != (FxGlassCrackEdge *)0x0) {
-    param_1->_padding_ = (longlong)(pFVar2->field0_0x0).nextFree;
+    work->_padding_ = (longlong)(pFVar2->field0_0x0).nextFree;
     return pFVar2;
   }
-  if (0x1ff < (uint)param_1->_padding_) {
+  if (0x1ff < (uint)work->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,
@@ -126,9 +126,9 @@ FxGlassCrackEdge * __cdecl Glass_GetFreeEdge(FxGlassCrackWork *param_1)
                        "work->edgeCount doesn\'t index ARRAY_COUNT( work->edges )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (uint)param_1->_padding_;
-  *(uint *)&param_1->_padding_ = uVar1 + 1;
-  return (FxGlassCrackEdge *)(&param_1->_padding_ + (ulonglong)uVar1 * 4);
+  uVar1 = (uint)work->_padding_;
+  *(uint *)&work->_padding_ = uVar1 + 1;
+  return (FxGlassCrackEdge *)(&work->_padding_ + (ulonglong)uVar1 * 4);
 }
 
 
@@ -150,36 +150,36 @@ FxGlassCrackEdge * __cdecl Glass_GetFreeEdge(FxGlassCrackWork *param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 FxGlassCrackEdge * __cdecl
-Glass_AllocCrackEdge(FxGlassCrackWork *param_1,uint param_2,uint param_3,uint param_4,uchar param_5)
+Glass_AllocCrackEdge(FxGlassCrackWork *work,uint i0,uint i1,uint loopIndex,uchar edgeType)
 
 {
-  FxGlassCrackEdge *pFVar1;
+  FxGlassCrackEdge *edge;
   
-  if (param_2 == param_3) {
+  if (i0 == i1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(i0 != i1)","%s");
   }
-  if (*(uint *)((longlong)&param_1->_padding_ + 4) <= param_2) {
+  if (*(uint *)((longlong)&work->_padding_ + 4) <= i0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( i0 ) < (unsigned)( work->ptCount )",
                        "i0 doesn\'t index work->ptCount\n\t%i not in [0, %i)");
   }
-  if (*(uint *)((longlong)&param_1->_padding_ + 4) <= param_3) {
+  if (*(uint *)((longlong)&work->_padding_ + 4) <= i1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(unsigned)( i1 ) < (unsigned)( work->ptCount )",
                        "i1 doesn\'t index work->ptCount\n\t%i not in [0, %i)");
   }
-  pFVar1 = Glass_GetFreeEdge(param_1);
-  (pFVar1->field0_0x0)._s_0.type = param_5;
-  (pFVar1->field0_0x0)._s_0.i0 = (uchar)param_2;
-  (pFVar1->field0_0x0)._s_0.i1 = (uchar)param_3;
-  (pFVar1->field0_0x0)._s_0.loopIndex = (uchar)param_4;
-  (pFVar1->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)0x0;
-  Glass_SetCrackEdgeDelta(param_1,pFVar1);
-  return pFVar1;
+  edge = Glass_GetFreeEdge(work);
+  (edge->field0_0x0)._s_0.type = edgeType;
+  (edge->field0_0x0)._s_0.i0 = (uchar)i0;
+  (edge->field0_0x0)._s_0.i1 = (uchar)i1;
+  (edge->field0_0x0)._s_0.loopIndex = (uchar)loopIndex;
+  (edge->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)0x0;
+  Glass_SetCrackEdgeDelta(work,edge);
+  return edge;
 }
 
 
@@ -200,14 +200,14 @@ Glass_AllocCrackEdge(FxGlassCrackWork *param_1,uint param_2,uint param_3,uint pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-uint __cdecl Glass_UnpackAndAddVertex(FxGlassCrackWork *param_1,FxGlassVertex param_2)
+uint __cdecl Glass_UnpackAndAddVertex(FxGlassCrackWork *work,FxGlassVertex vert)
 
 {
   uint uVar1;
   ulonglong uVar2;
   short sStackX_12;
   
-  if (0xfe < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+  if (0xfe < *(uint *)((longlong)&work->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",299,
                        ASSERT_TYPE_ASSERT,
@@ -215,13 +215,13 @@ uint __cdecl Glass_UnpackAndAddVertex(FxGlassCrackWork *param_1,FxGlassVertex pa
                        ,"work->ptCount doesn\'t index ARRAY_COUNT( work->pts )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  uVar1 = *(uint *)((longlong)&work->_padding_ + 4);
   uVar2 = (ulonglong)uVar1;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = uVar1 + 1;
-  sStackX_12 = param_2.y;
-  *(FxGlassVertex *)((longlong)&param_1->_padding_ + uVar2 * 4) = param_2;
-  *(float *)((longlong)&param_1->_padding_ + uVar2 * 8 + 4) = (float)(int)param_2.x * 0.03125;
-  *(float *)(&param_1->_padding_ + uVar2) = (float)(int)sStackX_12 * 0.03125;
+  *(uint *)((longlong)&work->_padding_ + 4) = uVar1 + 1;
+  sStackX_12 = vert.y;
+  *(FxGlassVertex *)((longlong)&work->_padding_ + uVar2 * 4) = vert;
+  *(float *)((longlong)&work->_padding_ + uVar2 * 8 + 4) = (float)(int)vert.x * 0.03125;
+  *(float *)(&work->_padding_ + uVar2) = (float)(int)sStackX_12 * 0.03125;
   return uVar1;
 }
 
@@ -244,7 +244,7 @@ uint __cdecl Glass_UnpackAndAddVertex(FxGlassCrackWork *param_1,FxGlassVertex pa
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 FxGlassCrackEdge * __cdecl
-Glass_FindExistingEdgeBeforeNewEdge(FxGlassCrackWork *param_1,uint param_2,uint param_3)
+Glass_FindExistingEdgeBeforeNewEdge(FxGlassCrackWork *work,uint i0,uint i1)
 
 {
   FxGlassCrackEdge *pFVar1;
@@ -263,34 +263,33 @@ Glass_FindExistingEdgeBeforeNewEdge(FxGlassCrackWork *param_1,uint param_2,uint 
   undefined1 auVar14 [16];
   float local_res8;
   
-  uVar7 = (ulonglong)param_1->loopCount;
+  uVar7 = (ulonglong)work->loopCount;
   iVar8 = 0;
   pFVar4 = (FxGlassCrackEdge *)0x0;
   auVar13 = ZEXT464(0x7f7fffff);
-  if (param_1->loopCount != 0) {
+  if (work->loopCount != 0) {
     auVar14._0_12_ = ZEXT812(0);
     auVar14._12_4_ = 0;
     fVar10 = local_res8;
     do {
       uVar6 = (int)uVar7 - 1;
       uVar7 = (ulonglong)uVar6;
-      pFVar1 = param_1->loops[uVar7].firstEdge;
+      pFVar1 = work->loops[uVar7].firstEdge;
       pFVar5 = pFVar1;
       pFVar9 = pFVar4;
       do {
         auVar12 = auVar13._0_16_;
         pFVar4 = pFVar9;
-        if ((pFVar5->field0_0x0)._s_0.i1 == param_2) {
+        if ((pFVar5->field0_0x0)._s_0.i1 == i0) {
           pFVar4 = pFVar5;
           if (iVar8 == 0) {
             iVar8 = 1;
           }
           else {
             if (iVar8 == 1) {
-              fVar2 = *(float *)((longlong)&param_1->_padding_ + (ulonglong)param_3 * 8 + 4) -
-                      *(float *)((longlong)&param_1->_padding_ + (ulonglong)param_2 * 8 + 4);
-              fVar3 = *(float *)(&param_1->_padding_ + param_3) -
-                      *(float *)(&param_1->_padding_ + param_2);
+              fVar2 = *(float *)((longlong)&work->_padding_ + (ulonglong)i1 * 8 + 4) -
+                      *(float *)((longlong)&work->_padding_ + (ulonglong)i0 * 8 + 4);
+              fVar3 = *(float *)(&work->_padding_ + i1) - *(float *)(&work->_padding_ + i0);
               auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2));
               auVar12 = vcmpss_avx(auVar11,SUB6416(ZEXT464(0x80000000),0),2);
               auVar12 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar12);
@@ -355,7 +354,7 @@ Glass_FindExistingEdgeBeforeNewEdge(FxGlassCrackWork *param_1,uint param_2,uint 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_MakeOuterPieceLoop(FxGlassCrackWork *param_1)
+void __cdecl Glass_MakeOuterPieceLoop(FxGlassCrackWork *work)
 
 {
   byte bVar1;
@@ -366,27 +365,27 @@ void __cdecl Glass_MakeOuterPieceLoop(FxGlassCrackWork *param_1)
   FxGlassCrackEdge *pFVar6;
   FxGlassCrackEdge *pFVar7;
   ulonglong uVar8;
+  uint i1;
   uint uVar9;
-  uint uVar10;
-  FxGlassCrackLoop *pFVar11;
-  uint uVar12;
-  FxGlassGeometryData *pFVar13;
-  ulonglong uVar14;
+  FxGlassCrackLoop *pFVar10;
+  uint uVar11;
+  FxGlassGeometryData *pFVar12;
+  ulonglong uVar13;
   short sStackX_a;
   
-  pFVar3 = param_1->pieceState;
-  uVar9 = 0;
-  uVar12 = pFVar3->geoDataStart;
+  pFVar3 = work->pieceState;
+  i1 = 0;
+  uVar11 = pFVar3->geoDataStart;
   bVar1 = pFVar3->vertCount;
-  pFVar4 = param_1->glassSys;
-  *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
-  pFVar13 = pFVar4->geoData + uVar12;
-  uVar12 = (uint)bVar1;
+  pFVar4 = work->glassSys;
+  *(undefined4 *)((longlong)&work->_padding_ + 4) = 0;
+  pFVar12 = pFVar4->geoData + uVar11;
+  uVar11 = (uint)bVar1;
   if (bVar1 != 0) {
-    uVar14 = (ulonglong)uVar12;
+    uVar13 = (ulonglong)uVar11;
     do {
-      FVar2 = pFVar13->vert;
-      if (0xfe < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+      FVar2 = pFVar12->vert;
+      if (0xfe < *(uint *)((longlong)&work->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            299,ASSERT_TYPE_ASSERT,
@@ -395,45 +394,44 @@ void __cdecl Glass_MakeOuterPieceLoop(FxGlassCrackWork *param_1)
                            "work->ptCount doesn\'t index ARRAY_COUNT( work->pts )\n\t%i not in [0, %i)"
                           );
       }
-      uVar10 = *(uint *)((longlong)&param_1->_padding_ + 4);
-      uVar8 = (ulonglong)uVar10;
-      pFVar13 = pFVar13 + 1;
-      *(uint *)((longlong)&param_1->_padding_ + 4) = uVar10 + 1;
-      *(FxGlassVertex *)((longlong)&param_1->_padding_ + uVar8 * 4) = FVar2;
+      uVar9 = *(uint *)((longlong)&work->_padding_ + 4);
+      uVar8 = (ulonglong)uVar9;
+      pFVar12 = pFVar12 + 1;
+      *(uint *)((longlong)&work->_padding_ + 4) = uVar9 + 1;
+      *(FxGlassVertex *)((longlong)&work->_padding_ + uVar8 * 4) = FVar2;
       sStackX_a = FVar2.y;
-      *(float *)((longlong)&param_1->_padding_ + uVar8 * 8 + 4) = (float)(int)FVar2.x * 0.03125;
-      *(float *)(&param_1->_padding_ + uVar8) = (float)(int)sStackX_a * 0.03125;
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      *(float *)((longlong)&work->_padding_ + uVar8 * 8 + 4) = (float)(int)FVar2.x * 0.03125;
+      *(float *)(&work->_padding_ + uVar8) = (float)(int)sStackX_a * 0.03125;
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
   }
-  param_1->loopCount = 1;
-  pFVar11 = param_1->loops;
-  uVar10 = uVar9;
-  if (uVar12 != 1) {
+  work->loopCount = 1;
+  pFVar10 = work->loops;
+  uVar9 = i1;
+  if (uVar11 != 1) {
     do {
-      if (0x1f < uVar10) {
+      if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar9 = uVar10 + 1;
+      i1 = uVar9 + 1;
       pFVar6 = Glass_AllocCrackEdge
-                         (param_1,uVar10,uVar9,0,
-                          (pFVar3->supportMask & 0x80000000U >> ((byte)uVar10 & 0x1f)) == 0);
-      pFVar11->firstEdge = pFVar6;
-      pFVar11 = (FxGlassCrackLoop *)((longlong)&pFVar6->field0_0x0 + 0x18);
-      uVar10 = uVar9;
-    } while (uVar9 < uVar12 - 1);
+                         (work,uVar9,i1,0,
+                          (pFVar3->supportMask & 0x80000000U >> ((byte)uVar9 & 0x1f)) == 0);
+      pFVar10->firstEdge = pFVar6;
+      pFVar10 = (FxGlassCrackLoop *)((longlong)&pFVar6->field0_0x0 + 0x18);
+      uVar9 = i1;
+    } while (i1 < uVar11 - 1);
   }
-  if (uVar9 < 0x20) {
+  if (i1 < 0x20) {
     pFVar7 = Glass_AllocCrackEdge
-                       (param_1,uVar9,0,0,
-                        (pFVar3->supportMask & 0x80000000U >> ((byte)uVar9 & 0x1f)) == 0);
-    pFVar11->firstEdge = pFVar7;
-    pFVar6 = param_1->loops[0].firstEdge;
+                       (work,i1,0,0,(pFVar3->supportMask & 0x80000000U >> ((byte)i1 & 0x1f)) == 0);
+    pFVar10->firstEdge = pFVar7;
+    pFVar6 = work->loops[0].firstEdge;
     (pFVar7->field0_0x0)._s_0.next = pFVar6;
-    bVar5 = Glass_IsEdgeLoopBackwards((FxGlassCrackShardWork *)param_1,pFVar6);
+    bVar5 = Glass_IsEdgeLoopBackwards((FxGlassCrackShardWork *)work,pFVar6);
     if (!bVar5) {
       return;
     }
@@ -466,7 +464,7 @@ void __cdecl Glass_MakeOuterPieceLoop(FxGlassCrackWork *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
+void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *work)
 
 {
   byte bVar1;
@@ -490,15 +488,15 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
   float fVar19;
   short sStackX_a;
   
-  pFVar4 = param_1->pieceState;
+  pFVar4 = work->pieceState;
   bVar1 = pFVar4->holeDataCount;
   if (bVar1 != 0) {
     uVar16 = (uint)pFVar4->vertCount + pFVar4->geoDataStart;
-    pFVar5 = param_1->glassSys->geoData;
+    pFVar5 = work->glassSys->geoData;
     uVar15 = 0;
     fVar19 = 0.03125;
     do {
-      if (0x1f < param_1->loopCount) {
+      if (0x1f < work->loopCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x1c8,ASSERT_TYPE_ASSERT,
@@ -507,14 +505,14 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
                            "work->loopCount doesn\'t index ARRAY_COUNT( work->loops )\n\t%i not in [0, %i)"
                           );
       }
-      uVar12 = *(uint *)((longlong)&param_1->_padding_ + 4);
+      uVar12 = *(uint *)((longlong)&work->_padding_ + 4);
       uVar13 = 0;
       iVar18 = (int)uVar15 + 1;
       uVar2 = pFVar5[uVar16 + uVar15].hole.uniqueVertCount;
       if (uVar2 != 0) {
         do {
           FVar3 = pFVar5[(ulonglong)uVar16 + (ulonglong)(uVar13 + iVar18)].vert;
-          if (0xfe < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+          if (0xfe < *(uint *)((longlong)&work->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                ,299,ASSERT_TYPE_ASSERT,
@@ -523,39 +521,39 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
                                "work->ptCount doesn\'t index ARRAY_COUNT( work->pts )\n\t%i not in [0, %i)"
                               );
           }
-          uVar10 = *(uint *)((longlong)&param_1->_padding_ + 4);
+          uVar10 = *(uint *)((longlong)&work->_padding_ + 4);
           uVar11 = (ulonglong)uVar10;
           uVar13 = uVar13 + 1;
-          *(uint *)((longlong)&param_1->_padding_ + 4) = uVar10 + 1;
-          *(FxGlassVertex *)((longlong)&param_1->_padding_ + uVar11 * 4) = FVar3;
+          *(uint *)((longlong)&work->_padding_ + 4) = uVar10 + 1;
+          *(FxGlassVertex *)((longlong)&work->_padding_ + uVar11 * 4) = FVar3;
           sStackX_a = FVar3.y;
-          *(float *)((longlong)&param_1->_padding_ + uVar11 * 8 + 4) = (float)(int)FVar3.x * fVar19;
-          *(float *)(&param_1->_padding_ + uVar11) = (float)(int)sStackX_a * fVar19;
+          *(float *)((longlong)&work->_padding_ + uVar11 * 8 + 4) = (float)(int)FVar3.x * fVar19;
+          *(float *)(&work->_padding_ + uVar11) = (float)(int)sStackX_a * fVar19;
         } while (uVar13 < uVar2);
       }
       if (pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2] == 0xff) {
-        uVar13 = param_1->loopCount;
-        pFVar17 = param_1->loops + uVar13;
+        uVar13 = work->loopCount;
+        pFVar17 = work->loops + uVar13;
         uVar10 = uVar12;
         if (uVar2 - 1 != 0) {
           uVar15 = (ulonglong)(uVar2 - 1);
           uVar13 = uVar12;
           do {
             uVar10 = uVar13 + 1;
-            pFVar9 = Glass_AllocCrackEdge(param_1,uVar13,uVar10,param_1->loopCount,'\x01');
+            pFVar9 = Glass_AllocCrackEdge(work,uVar13,uVar10,work->loopCount,'\x01');
             pFVar17->firstEdge = pFVar9;
             pFVar17 = (FxGlassCrackLoop *)((longlong)&pFVar9->field0_0x0 + 0x18);
             uVar15 = uVar15 - 1;
             uVar13 = uVar10;
           } while (uVar15 != 0);
-          uVar13 = param_1->loopCount;
+          uVar13 = work->loopCount;
         }
-        pFVar9 = Glass_AllocCrackEdge(param_1,uVar10,uVar12,uVar13,'\x01');
+        pFVar9 = Glass_AllocCrackEdge(work,uVar10,uVar12,uVar13,'\x01');
         pFVar17->firstEdge = pFVar9;
-        uVar12 = param_1->loopCount;
-        (pFVar9->field0_0x0)._s_0.next = param_1->loops[uVar12].firstEdge;
+        uVar12 = work->loopCount;
+        (pFVar9->field0_0x0)._s_0.next = work->loops[uVar12].firstEdge;
         bVar6 = Glass_IsEdgeLoopBackwards
-                          ((FxGlassCrackShardWork *)param_1,param_1->loops[uVar12].firstEdge);
+                          ((FxGlassCrackShardWork *)work,work->loops[uVar12].firstEdge);
         if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
@@ -563,10 +561,10 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
                              "(Glass_IsEdgeLoopBackwards( work, work->loops[work->loopCount].firstEdge ))"
                              ,"%s");
         }
-        param_1->loopCount = param_1->loopCount + 1;
+        work->loopCount = work->loopCount + 1;
       }
       else {
-        if (*(uint *)((longlong)&param_1->_padding_ + 4) <=
+        if (*(uint *)((longlong)&work->_padding_ + 4) <=
             (uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
@@ -575,11 +573,11 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
                              "hole->touchVert doesn\'t index work->ptCount\n\t%i not in [0, %i)");
         }
         pFVar7 = Glass_FindExistingEdgeBeforeNewEdge
-                           (param_1,(uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2],
+                           (work,(uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2],
                             uVar12);
         pFVar9 = (pFVar7->field0_0x0)._s_0.next;
         pFVar8 = Glass_AllocCrackEdge
-                           (param_1,(uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2],
+                           (work,(uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2],
                             uVar12,(uint)(pFVar7->field0_0x0)._s_0.loopIndex,'\x01');
         (pFVar7->field0_0x0)._s_0.next = pFVar8;
         ppFVar14 = &(pFVar8->field0_0x0)._s_0.next;
@@ -589,8 +587,8 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
           do {
             uVar12 = uVar13 + 1;
             pFVar8 = Glass_AllocCrackEdge
-                               (param_1,uVar13,uVar12,(uint)(pFVar7->field0_0x0)._s_0.loopIndex,
-                                '\x01');
+                               (work,uVar13,uVar12,(uint)(pFVar7->field0_0x0)._s_0.loopIndex,'\x01')
+            ;
             *ppFVar14 = pFVar8;
             ppFVar14 = &(pFVar8->field0_0x0)._s_0.next;
             uVar11 = uVar11 - 1;
@@ -598,15 +596,15 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
           } while (uVar11 != 0);
         }
         pFVar7 = Glass_AllocCrackEdge
-                           (param_1,uVar12,
+                           (work,uVar12,
                             (uint)pFVar5->asBytes[uVar15 * 4 + (ulonglong)uVar16 * 4 + 2],
                             (uint)(pFVar7->field0_0x0)._s_0.loopIndex,'\x01');
         *ppFVar14 = pFVar7;
         (pFVar7->field0_0x0)._s_0.next = pFVar9;
         bVar6 = Glass_IsEdgeLoopBackwards
-                          ((FxGlassCrackShardWork *)param_1,
-                           param_1->loops[param_1->loopCount - 1].firstEdge);
-        if (bVar6 != (param_1->loopCount != 1)) {
+                          ((FxGlassCrackShardWork *)work,work->loops[work->loopCount - 1].firstEdge)
+        ;
+        if (bVar6 != (work->loopCount != 1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x1e7,ASSERT_TYPE_ASSERT,
@@ -624,17 +622,17 @@ void __cdecl Glass_MakeHolePieceLoops(FxGlassCrackWork *param_1)
 
 // 141FF51B0  Glass_RenumberLoop  (effectscore/fx_glass_crack.cpp:514)
 
-void __cdecl Glass_RenumberLoop(FxGlassCrackEdge *param_1,uchar param_2)
+void __cdecl Glass_RenumberLoop(FxGlassCrackEdge *edgeLoop,uchar newLoopIndex)
 
 {
   FxGlassCrackEdge *pFVar1;
   
-  pFVar1 = param_1;
-  if (param_1 != (FxGlassCrackEdge *)0x0) {
+  pFVar1 = edgeLoop;
+  if (edgeLoop != (FxGlassCrackEdge *)0x0) {
     do {
-      (pFVar1->field0_0x0)._s_0.loopIndex = param_2;
+      (pFVar1->field0_0x0)._s_0.loopIndex = newLoopIndex;
       pFVar1 = (pFVar1->field0_0x0)._s_0.next;
-    } while (pFVar1 != param_1);
+    } while (pFVar1 != edgeLoop);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -660,7 +658,7 @@ void __cdecl Glass_RenumberLoop(FxGlassCrackEdge *param_1,uchar param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
+void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *work)
 
 {
   byte bVar1;
@@ -669,50 +667,50 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
   FxGlassVertex FVar4;
   FxGlassPieceState *pFVar5;
   FxGlassGeometryData *pFVar6;
-  uint uVar7;
-  vec2_t vVar8;
-  uint uVar9;
+  uint i1;
+  vec2_t vVar7;
+  uint uVar8;
+  FxGlassCrackEdge *pFVar9;
   FxGlassCrackEdge *pFVar10;
   FxGlassCrackEdge *pFVar11;
-  FxGlassCrackEdge *pFVar12;
+  longlong *plVar12;
   longlong *plVar13;
-  longlong *plVar14;
+  uint uVar14;
   uint uVar15;
   uint uVar16;
   uint uVar17;
   uint uVar18;
-  uint uVar19;
+  ulonglong uVar19;
   ulonglong uVar20;
-  ulonglong uVar21;
-  uint uVar22;
-  float fVar23;
-  uint uVar24;
+  uint uVar21;
+  float fVar22;
+  uint uVar23;
   undefined8 local_res20;
   longlong *local_a0;
   longlong *local_98;
   FxGlassCrackEdge **local_88;
   FxGlassCrackEdge *local_80;
   
-  pFVar5 = param_1->pieceState;
+  pFVar5 = work->pieceState;
   bVar1 = pFVar5->crackDataCount;
   if (bVar1 != 0) {
-    uVar18 = (uint)pFVar5->holeDataCount + (uint)pFVar5->vertCount + pFVar5->geoDataStart;
-    pFVar6 = param_1->glassSys->geoData;
-    uVar9 = 0;
-    fVar23 = 0.03125;
-    uVar24 = 0x80000000;
+    uVar17 = (uint)pFVar5->holeDataCount + (uint)pFVar5->vertCount + pFVar5->geoDataStart;
+    pFVar6 = work->glassSys->geoData;
+    uVar8 = 0;
+    fVar22 = 0.03125;
+    uVar23 = 0x80000000;
     do {
-      uVar19 = *(uint *)((longlong)&param_1->_padding_ + 4);
-      uVar17 = 0;
-      uVar20 = (ulonglong)uVar9;
-      uVar3 = pFVar6[uVar18 + uVar20].hole.uniqueVertCount;
-      uVar22 = (uint)uVar3;
-      if (uVar22 != 0) {
+      uVar18 = *(uint *)((longlong)&work->_padding_ + 4);
+      uVar16 = 0;
+      uVar19 = (ulonglong)uVar8;
+      uVar3 = pFVar6[uVar17 + uVar19].hole.uniqueVertCount;
+      uVar21 = (uint)uVar3;
+      if (uVar21 != 0) {
         do {
-          FVar4 = pFVar6[(ulonglong)uVar18 + (ulonglong)(uVar17 + uVar9 + 1)].vert;
+          FVar4 = pFVar6[(ulonglong)uVar17 + (ulonglong)(uVar16 + uVar8 + 1)].vert;
           local_res20 = (FxGlassCrackEdge *)CONCAT44(local_res20._4_4_,FVar4);
-          pFVar10 = local_res20;
-          if (0xfe < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+          pFVar9 = local_res20;
+          if (0xfe < *(uint *)((longlong)&work->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                ,299,ASSERT_TYPE_ASSERT,
@@ -721,49 +719,49 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
                                "work->ptCount doesn\'t index ARRAY_COUNT( work->pts )\n\t%i not in [0, %i)"
                               );
           }
-          uVar16 = *(uint *)((longlong)&param_1->_padding_ + 4);
-          uVar21 = (ulonglong)uVar16;
-          uVar17 = uVar17 + 1;
-          *(uint *)((longlong)&param_1->_padding_ + 4) = uVar16 + 1;
-          *(FxGlassVertex *)((longlong)&param_1->_padding_ + uVar21 * 4) = FVar4;
+          uVar15 = *(uint *)((longlong)&work->_padding_ + 4);
+          uVar20 = (ulonglong)uVar15;
+          uVar16 = uVar16 + 1;
+          *(uint *)((longlong)&work->_padding_ + 4) = uVar15 + 1;
+          *(FxGlassVertex *)((longlong)&work->_padding_ + uVar20 * 4) = FVar4;
           local_res20._2_2_ = FVar4.y;
-          *(float *)((longlong)&param_1->_padding_ + uVar21 * 8 + 4) = (float)(int)FVar4.x * fVar23;
-          *(float *)(&param_1->_padding_ + uVar21) = (float)(int)local_res20._2_2_ * fVar23;
-          local_res20 = pFVar10;
-        } while (uVar17 < uVar3);
+          *(float *)((longlong)&work->_padding_ + uVar20 * 8 + 4) = (float)(int)FVar4.x * fVar22;
+          *(float *)(&work->_padding_ + uVar20) = (float)(int)local_res20._2_2_ * fVar22;
+          local_res20 = pFVar9;
+        } while (uVar16 < uVar3);
       }
-      bVar2 = pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 2];
+      bVar2 = pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 2];
       if (bVar2 == 0xff) {
-        uVar17 = param_1->loopCount;
+        uVar16 = work->loopCount;
         local_80 = (FxGlassCrackEdge *)0x0;
-        uVar15 = 1;
-        uVar16 = uVar19;
+        uVar14 = 1;
+        uVar15 = uVar18;
       }
       else {
-        uVar15 = 0;
-        uVar16 = (uint)bVar2;
-        uVar17 = uVar19;
+        uVar14 = 0;
+        uVar15 = (uint)bVar2;
+        uVar16 = uVar18;
         if (uVar3 == 0) {
-          uVar17 = (uint)pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 3];
+          uVar16 = (uint)pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 3];
         }
-        local_80 = Glass_FindExistingEdgeBeforeNewEdge(param_1,(uint)bVar2,uVar17);
-        uVar17 = (uint)(local_80->field0_0x0)._s_0.loopIndex;
+        local_80 = Glass_FindExistingEdgeBeforeNewEdge(work,(uint)bVar2,uVar16);
+        uVar16 = (uint)(local_80->field0_0x0)._s_0.loopIndex;
       }
       local_88 = (FxGlassCrackEdge **)&local_res20;
       local_res20 = (FxGlassCrackEdge *)0x0;
       local_98 = (longlong *)0x0;
       local_a0 = (longlong *)0x0;
-      if (uVar15 < uVar22) {
-        uVar21 = (ulonglong)(uVar22 - uVar15);
-        plVar14 = (longlong *)0x0;
+      if (uVar14 < uVar21) {
+        uVar20 = (ulonglong)(uVar21 - uVar14);
         plVar13 = (longlong *)0x0;
-        uVar15 = uVar15 + uVar19;
+        plVar12 = (longlong *)0x0;
+        uVar14 = uVar14 + uVar18;
         do {
-          uVar7 = uVar15;
-          pFVar10 = Glass_AllocCrackEdge(param_1,uVar16,uVar7,uVar17,'\x01');
-          local_98 = (longlong *)param_1->_padding_;
+          i1 = uVar14;
+          pFVar9 = Glass_AllocCrackEdge(work,uVar15,i1,uVar16,'\x01');
+          local_98 = (longlong *)work->_padding_;
           if (local_98 == (longlong *)0x0) {
-            if (0x1ff < (uint)param_1->_padding_) {
+            if (0x1ff < (uint)work->_padding_) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                  ,0xcf,ASSERT_TYPE_ASSERT,
@@ -772,46 +770,46 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
                                  "work->edgeCount doesn\'t index ARRAY_COUNT( work->edges )\n\t%i not in [0, %i)"
                                 );
             }
-            uVar16 = (uint)param_1->_padding_;
-            local_98 = &param_1->_padding_ + (ulonglong)uVar16 * 4;
-            *(uint *)&param_1->_padding_ = uVar16 + 1;
+            uVar15 = (uint)work->_padding_;
+            local_98 = &work->_padding_ + (ulonglong)uVar15 * 4;
+            *(uint *)&work->_padding_ = uVar15 + 1;
           }
           else {
-            param_1->_padding_ = *local_98;
+            work->_padding_ = *local_98;
           }
-          *(uchar *)local_98 = (pFVar10->field0_0x0)._s_0.i1;
-          *(uchar *)((longlong)local_98 + 1) = (pFVar10->field0_0x0)._s_0.i0;
-          *(uchar *)((longlong)local_98 + 2) = (pFVar10->field0_0x0)._s_0.loopIndex;
-          *(uchar *)((longlong)local_98 + 3) = (pFVar10->field0_0x0)._s_0.type;
-          local_98[2] = (longlong)pFVar10;
-          (pFVar10->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)local_98;
-          *(float *)((longlong)local_98 + 4) = (pFVar10->field0_0x0)._s_0.len;
-          *(uint *)(local_98 + 1) = *(uint *)((longlong)&pFVar10->field0_0x0 + 8) ^ uVar24;
-          uVar16 = *(uint *)((longlong)&pFVar10->field0_0x0 + 0xc);
-          *local_88 = pFVar10;
-          local_88 = &(pFVar10->field0_0x0)._s_0.next;
-          *(uint *)((longlong)local_98 + 0xc) = uVar16 ^ uVar24;
-          local_98[3] = (longlong)plVar14;
+          *(uchar *)local_98 = (pFVar9->field0_0x0)._s_0.i1;
+          *(uchar *)((longlong)local_98 + 1) = (pFVar9->field0_0x0)._s_0.i0;
+          *(uchar *)((longlong)local_98 + 2) = (pFVar9->field0_0x0)._s_0.loopIndex;
+          *(uchar *)((longlong)local_98 + 3) = (pFVar9->field0_0x0)._s_0.type;
+          local_98[2] = (longlong)pFVar9;
+          (pFVar9->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)local_98;
+          *(float *)((longlong)local_98 + 4) = (pFVar9->field0_0x0)._s_0.len;
+          *(uint *)(local_98 + 1) = *(uint *)((longlong)&pFVar9->field0_0x0 + 8) ^ uVar23;
+          uVar15 = *(uint *)((longlong)&pFVar9->field0_0x0 + 0xc);
+          *local_88 = pFVar9;
+          local_88 = &(pFVar9->field0_0x0)._s_0.next;
+          *(uint *)((longlong)local_98 + 0xc) = uVar15 ^ uVar23;
+          local_98[3] = (longlong)plVar13;
           local_a0 = local_98;
-          if (plVar13 != (longlong *)0x0) {
-            local_a0 = plVar13;
+          if (plVar12 != (longlong *)0x0) {
+            local_a0 = plVar12;
           }
-          uVar21 = uVar21 - 1;
-          plVar14 = local_98;
-          plVar13 = local_a0;
-          uVar15 = uVar7 + 1;
-          uVar16 = uVar7;
-        } while (uVar21 != 0);
+          uVar20 = uVar20 - 1;
+          plVar13 = local_98;
+          plVar12 = local_a0;
+          uVar14 = i1 + 1;
+          uVar15 = i1;
+        } while (uVar20 != 0);
       }
-      pFVar10 = local_res20;
-      bVar2 = pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 3];
-      if (pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 2] == 0xff) {
+      pFVar9 = local_res20;
+      bVar2 = pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 3];
+      if (pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 2] == 0xff) {
         if (bVar2 != 0xff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x262,ASSERT_TYPE_ASSERT,"(crack->endVertIndex == 0xff)","%s");
         }
-        if (0x1f < param_1->loopCount) {
+        if (0x1f < work->loopCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x263,ASSERT_TYPE_ASSERT,
@@ -832,8 +830,8 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
         }
         *local_88 = (FxGlassCrackEdge *)local_98;
         local_a0[3] = (longlong)local_res20;
-        param_1->loops[param_1->loopCount].firstEdge = local_res20;
-        param_1->loopCount = param_1->loopCount + 1;
+        work->loops[work->loopCount].firstEdge = local_res20;
+        work->loopCount = work->loopCount + 1;
       }
       else if (bVar2 == 0xff) {
         if (*(uchar *)((longlong)local_a0 + 1) !=
@@ -854,83 +852,83 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
         (local_80->field0_0x0)._s_0.next = local_res20;
       }
       else {
-        uVar19 = (uVar19 - 1) + uVar22;
-        if (uVar22 == 0) {
-          uVar19 = (uint)pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 2];
+        uVar18 = (uVar18 - 1) + uVar21;
+        if (uVar21 == 0) {
+          uVar18 = (uint)pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 2];
         }
-        pFVar11 = Glass_FindExistingEdgeBeforeNewEdge(param_1,(uint)bVar2,uVar19);
-        if ((local_80->field0_0x0)._s_0.loopIndex != uVar17) {
+        pFVar10 = Glass_FindExistingEdgeBeforeNewEdge(work,(uint)bVar2,uVar18);
+        if ((local_80->field0_0x0)._s_0.loopIndex != uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x278,ASSERT_TYPE_ASSERT,"( afterEdge->loopIndex ) == ( loopIndex )",
                              "%s == %s\n\t%i, %i");
         }
-        if ((pFVar11->field0_0x0)._s_0.loopIndex == uVar17) {
+        if ((pFVar10->field0_0x0)._s_0.loopIndex == uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x279,ASSERT_TYPE_ASSERT,"( beforeEdge->loopIndex ) != ( loopIndex )",
                              "%s != %s\n\t%i, %i");
         }
-        bVar2 = (pFVar11->field0_0x0)._s_0.loopIndex;
-        uVar16 = (uint)bVar2;
-        if (uVar17 < uVar16) {
-          uVar15 = (uint)bVar2;
-          uVar16 = uVar17;
+        bVar2 = (pFVar10->field0_0x0)._s_0.loopIndex;
+        uVar15 = (uint)bVar2;
+        if (uVar16 < uVar15) {
+          uVar14 = (uint)bVar2;
+          uVar15 = uVar16;
         }
         else {
-          uVar15 = uVar17;
-          if (pFVar10 != (FxGlassCrackEdge *)0x0) {
+          uVar14 = uVar16;
+          if (pFVar9 != (FxGlassCrackEdge *)0x0) {
             *local_88 = (FxGlassCrackEdge *)local_98;
             local_a0[3] = (longlong)local_res20;
-            pFVar10 = local_res20;
+            pFVar9 = local_res20;
             if (local_res20 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                  ,0x205,ASSERT_TYPE_ASSERT,"(edgeLoop)","%s");
             }
             do {
-              (pFVar10->field0_0x0)._s_0.loopIndex = bVar2;
-              pFVar10 = (pFVar10->field0_0x0)._s_0.next;
-            } while (pFVar10 != local_res20);
+              (pFVar9->field0_0x0)._s_0.loopIndex = bVar2;
+              pFVar9 = (pFVar9->field0_0x0)._s_0.next;
+            } while (pFVar9 != local_res20);
           }
         }
-        pFVar10 = param_1->loops[uVar15].firstEdge;
-        pFVar12 = pFVar10;
-        if (pFVar10 == (FxGlassCrackEdge *)0x0) {
+        pFVar9 = work->loops[uVar14].firstEdge;
+        pFVar11 = pFVar9;
+        if (pFVar9 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x205,ASSERT_TYPE_ASSERT,"(edgeLoop)","%s");
         }
         do {
-          (pFVar12->field0_0x0)._s_0.loopIndex = (uchar)uVar16;
-          pFVar12 = (pFVar12->field0_0x0)._s_0.next;
-        } while (pFVar12 != pFVar10);
-        param_1->loopCount = param_1->loopCount - 1;
-        uVar17 = param_1->loopCount;
-        if (uVar17 != uVar15) {
-          vVar8 = param_1->loops[uVar17].mins;
-          param_1->loops[uVar15].firstEdge = param_1->loops[uVar17].firstEdge;
-          param_1->loops[uVar15].mins = vVar8;
-          param_1->loops[uVar15].maxs = param_1->loops[uVar17].maxs;
-          pFVar10 = param_1->loops[uVar15].firstEdge;
-          pFVar12 = pFVar10;
-          if (pFVar10 == (FxGlassCrackEdge *)0x0) {
+          (pFVar11->field0_0x0)._s_0.loopIndex = (uchar)uVar15;
+          pFVar11 = (pFVar11->field0_0x0)._s_0.next;
+        } while (pFVar11 != pFVar9);
+        work->loopCount = work->loopCount - 1;
+        uVar16 = work->loopCount;
+        if (uVar16 != uVar14) {
+          vVar7 = work->loops[uVar16].mins;
+          work->loops[uVar14].firstEdge = work->loops[uVar16].firstEdge;
+          work->loops[uVar14].mins = vVar7;
+          work->loops[uVar14].maxs = work->loops[uVar16].maxs;
+          pFVar9 = work->loops[uVar14].firstEdge;
+          pFVar11 = pFVar9;
+          if (pFVar9 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                ,0x205,ASSERT_TYPE_ASSERT,"(edgeLoop)","%s");
           }
           do {
-            (pFVar12->field0_0x0)._s_0.loopIndex = (uchar)uVar15;
-            pFVar12 = (pFVar12->field0_0x0)._s_0.next;
-          } while (pFVar12 != pFVar10);
+            (pFVar11->field0_0x0)._s_0.loopIndex = (uchar)uVar14;
+            pFVar11 = (pFVar11->field0_0x0)._s_0.next;
+          } while (pFVar11 != pFVar9);
         }
-        pFVar10 = Glass_AllocCrackEdge
-                            (param_1,uVar19,
-                             (uint)pFVar6->asBytes[uVar20 * 4 + (ulonglong)uVar18 * 4 + 3],uVar16,
-                             '\x01');
-        plVar14 = (longlong *)param_1->_padding_;
-        if (plVar14 == (longlong *)0x0) {
-          if (0x1ff < (uint)param_1->_padding_) {
+        pFVar9 = Glass_AllocCrackEdge
+                           (work,uVar18,
+                            (uint)pFVar6->asBytes[uVar19 * 4 + (ulonglong)uVar17 * 4 + 3],uVar15,
+                            '\x01');
+        plVar13 = (longlong *)work->_padding_;
+        if (plVar13 == (longlong *)0x0) {
+          if (0x1ff < (uint)work->_padding_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                ,0xcf,ASSERT_TYPE_ASSERT,
@@ -939,36 +937,36 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
                                "work->edgeCount doesn\'t index ARRAY_COUNT( work->edges )\n\t%i not in [0, %i)"
                               );
           }
-          uVar19 = (uint)param_1->_padding_;
-          plVar14 = &param_1->_padding_ + (ulonglong)uVar19 * 4;
-          *(uint *)&param_1->_padding_ = uVar19 + 1;
+          uVar18 = (uint)work->_padding_;
+          plVar13 = &work->_padding_ + (ulonglong)uVar18 * 4;
+          *(uint *)&work->_padding_ = uVar18 + 1;
         }
         else {
-          param_1->_padding_ = *plVar14;
+          work->_padding_ = *plVar13;
         }
-        *(uchar *)plVar14 = (pFVar10->field0_0x0)._s_0.i1;
-        plVar13 = plVar14;
+        *(uchar *)plVar13 = (pFVar9->field0_0x0)._s_0.i1;
+        plVar12 = plVar13;
         if (local_a0 != (longlong *)0x0) {
-          plVar13 = local_a0;
+          plVar12 = local_a0;
         }
-        *(uchar *)((longlong)plVar14 + 1) = (pFVar10->field0_0x0)._s_0.i0;
-        *(uchar *)((longlong)plVar14 + 2) = (pFVar10->field0_0x0)._s_0.loopIndex;
-        *(uchar *)((longlong)plVar14 + 3) = (pFVar10->field0_0x0)._s_0.type;
-        plVar14[2] = (longlong)pFVar10;
-        (pFVar10->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)plVar14;
-        *(float *)((longlong)plVar14 + 4) = (pFVar10->field0_0x0)._s_0.len;
-        *(uint *)(plVar14 + 1) = *(uint *)((longlong)&pFVar10->field0_0x0 + 8) ^ uVar24;
-        uVar19 = *(uint *)((longlong)&pFVar10->field0_0x0 + 0xc);
-        *local_88 = pFVar10;
-        *(uint *)((longlong)plVar14 + 0xc) = uVar19 ^ uVar24;
-        plVar14[3] = (longlong)local_98;
-        plVar13[3] = (longlong)(local_80->field0_0x0)._s_0.next;
+        *(uchar *)((longlong)plVar13 + 1) = (pFVar9->field0_0x0)._s_0.i0;
+        *(uchar *)((longlong)plVar13 + 2) = (pFVar9->field0_0x0)._s_0.loopIndex;
+        *(uchar *)((longlong)plVar13 + 3) = (pFVar9->field0_0x0)._s_0.type;
+        plVar13[2] = (longlong)pFVar9;
+        (pFVar9->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)plVar13;
+        *(float *)((longlong)plVar13 + 4) = (pFVar9->field0_0x0)._s_0.len;
+        *(uint *)(plVar13 + 1) = *(uint *)((longlong)&pFVar9->field0_0x0 + 8) ^ uVar23;
+        uVar18 = *(uint *)((longlong)&pFVar9->field0_0x0 + 0xc);
+        *local_88 = pFVar9;
+        *(uint *)((longlong)plVar13 + 0xc) = uVar18 ^ uVar23;
+        plVar13[3] = (longlong)local_98;
+        plVar12[3] = (longlong)(local_80->field0_0x0)._s_0.next;
         (local_80->field0_0x0)._s_0.next = local_res20;
-        (pFVar10->field0_0x0)._s_0.next = (pFVar11->field0_0x0)._s_0.next;
-        (pFVar11->field0_0x0)._s_0.next = (FxGlassCrackEdge *)plVar14;
+        (pFVar9->field0_0x0)._s_0.next = (pFVar10->field0_0x0)._s_0.next;
+        (pFVar10->field0_0x0)._s_0.next = (FxGlassCrackEdge *)plVar13;
       }
-      uVar9 = uVar9 + 1 + uVar22;
-    } while (uVar9 != bVar1);
+      uVar8 = uVar8 + 1 + uVar21;
+    } while (uVar8 != bVar1);
   }
   return;
 }
@@ -991,26 +989,25 @@ void __cdecl Glass_MakeCrackPieceLoops(FxGlassCrackWork *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_CalcLoopBounds(FxGlassCrackWork *param_1,FxGlassCrackLoop *param_2)
+void __cdecl Glass_CalcLoopBounds(FxGlassCrackWork *work,FxGlassCrackLoop *loop)
 
 {
   FxGlassCrackEdge *pFVar1;
   ulonglong uVar2;
   FxGlassCrackEdge *pFVar3;
   
-  pFVar1 = param_2->firstEdge;
+  pFVar1 = loop->firstEdge;
   uVar2 = (ulonglong)(pFVar1->field0_0x0)._s_0.i0;
-  (param_2->mins).v[0] = *(float *)((longlong)&param_1->_padding_ + uVar2 * 8 + 4);
-  (param_2->mins).v[1] = *(float *)(&param_1->_padding_ + uVar2);
+  (loop->mins).v[0] = *(float *)((longlong)&work->_padding_ + uVar2 * 8 + 4);
+  (loop->mins).v[1] = *(float *)(&work->_padding_ + uVar2);
   uVar2 = (ulonglong)(pFVar1->field0_0x0)._s_0.i0;
-  (param_2->maxs).v[0] = *(float *)((longlong)&param_1->_padding_ + uVar2 * 8 + 4);
-  (param_2->maxs).v[1] = *(float *)(&param_1->_padding_ + uVar2);
+  (loop->maxs).v[0] = *(float *)((longlong)&work->_padding_ + uVar2 * 8 + 4);
+  (loop->maxs).v[1] = *(float *)(&work->_padding_ + uVar2);
   pFVar3 = (pFVar1->field0_0x0)._s_0.next;
   do {
     AddPointToBounds2D((vec2_t *)
-                       ((longlong)&param_1->_padding_ +
-                       (ulonglong)(pFVar3->field0_0x0)._s_0.i0 * 8 + 4),&param_2->mins,
-                       &param_2->maxs);
+                       ((longlong)&work->_padding_ + (ulonglong)(pFVar3->field0_0x0)._s_0.i0 * 8 + 4
+                       ),&loop->mins,&loop->maxs);
     pFVar3 = (pFVar3->field0_0x0)._s_0.next;
   } while (pFVar3 != pFVar1);
   return;
@@ -1019,13 +1016,13 @@ void __cdecl Glass_CalcLoopBounds(FxGlassCrackWork *param_1,FxGlassCrackLoop *pa
 
 // 141FF16C0  Glass_InertiaScale  (effectscore/fx_glass_crack.cpp:717)
 
-float __cdecl Glass_InertiaScale(float param_1)
+float __cdecl Glass_InertiaScale(float areaX2)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   
-  fVar1 = I_fclamp(param_1,128.0,2048.0);
+  fVar1 = I_fclamp(areaX2,128.0,2048.0);
   if (fVar1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
@@ -1047,7 +1044,7 @@ float __cdecl Glass_InertiaScale(float param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_CreatePieceJoint(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_CreatePieceJoint(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   FxGlassVertex FVar1;
@@ -1061,9 +1058,9 @@ void __cdecl Glass_CreatePieceJoint(FxGlassSystem *param_1,uint param_2)
   uint uVar9;
   uint uVar10;
   uint uVar11;
-  FxGlassPiecePlace *pFVar12;
+  FxGlassPiecePlace *quat;
+  float fVar12;
   float fVar13;
-  float fVar14;
   undefined1 auStackY_198 [32];
   vec3_t local_130;
   tmat33_t<vec3_t> local_120;
@@ -1074,18 +1071,18 @@ void __cdecl Glass_CreatePieceJoint(FxGlassSystem *param_1,uint param_2)
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_198;
-  pFVar2 = param_1->pieceStates;
-  pFVar3 = param_1->pieceDynamics;
-  pFVar12 = param_1->piecePlaces + param_2;
-  if (pFVar3[param_2].physicsDetailInstance == 0xffffffff) {
+  pFVar2 = glassSys->pieceStates;
+  pFVar3 = glassSys->pieceDynamics;
+  quat = glassSys->piecePlaces + pieceIndex;
+  if (pFVar3[pieceIndex].physicsDetailInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x35e
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsDetailInstance != 0xFFFFFFFF)",
                        "%s");
   }
-  UnitQuatToAxis((vec4_t *)pFVar12,&local_120);
+  UnitQuatToAxis((vec4_t *)quat,&local_120);
   uVar9 = 0;
-  uVar11 = pFVar2[param_2].supportMask;
+  uVar11 = pFVar2[pieceIndex].supportMask;
   do {
     uVar10 = LZCOUNT(uVar11);
     if (0x1f < uVar10) {
@@ -1095,16 +1092,16 @@ void __cdecl Glass_CreatePieceJoint(FxGlassSystem *param_1,uint param_2)
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
     uVar11 = uVar11 & ~(0x80000000U >> ((byte)uVar10 & 0x1f));
-    FVar1 = param_1->geoData[(ulonglong)pFVar2[param_2].geoDataStart + (ulonglong)uVar10].vert;
+    FVar1 = glassSys->geoData[(ulonglong)pFVar2[pieceIndex].geoDataStart + (ulonglong)uVar10].vert;
     auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)FVar1.y));
     fVar8 = auVar7._0_4_ * 0.03125;
     auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)FVar1.x));
-    fVar13 = auVar7._0_4_ * 0.03125;
-    fVar5 = (float)local_120._0_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[0] +
+    fVar12 = auVar7._0_4_ * 0.03125;
+    fVar5 = (float)local_120._0_4_ * fVar12 + (quat->_s_0).frame.origin.v[0] +
             (float)local_120._12_4_ * fVar8;
-    fVar6 = (float)local_120._4_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[1] +
+    fVar6 = (float)local_120._4_4_ * fVar12 + (quat->_s_0).frame.origin.v[1] +
             (float)local_120._16_4_ * fVar8;
-    fVar8 = (float)local_120._8_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[2] +
+    fVar8 = (float)local_120._8_4_ * fVar12 + (quat->_s_0).frame.origin.v[2] +
             (float)local_120._20_4_ * fVar8;
     if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -1139,24 +1136,24 @@ void __cdecl Glass_CreatePieceJoint(FxGlassSystem *param_1,uint param_2)
       uVar9 = 2;
     }
 LAB_141fee62e:
-    uVar4 = (ulonglong)(uVar10 + 1) % (ulonglong)pFVar2[param_2].vertCount;
+    uVar4 = (ulonglong)(uVar10 + 1) % (ulonglong)pFVar2[pieceIndex].vertCount;
     if (0x1f < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    if ((pFVar2[param_2].supportMask & 0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) {
-      FVar1 = param_1->geoData[pFVar2[param_2].geoDataStart + uVar4].vert;
+    if ((pFVar2[pieceIndex].supportMask & 0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) {
+      FVar1 = glassSys->geoData[pFVar2[pieceIndex].geoDataStart + uVar4].vert;
       auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)FVar1.y));
       fVar8 = auVar7._0_4_ * 0.03125;
       auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)FVar1.x));
-      fVar13 = auVar7._0_4_ * 0.03125;
-      fVar5 = (float)local_120._0_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[0] +
+      fVar12 = auVar7._0_4_ * 0.03125;
+      fVar5 = (float)local_120._0_4_ * fVar12 + (quat->_s_0).frame.origin.v[0] +
               (float)local_120._12_4_ * fVar8;
-      fVar6 = (float)local_120._4_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[1] +
+      fVar6 = (float)local_120._4_4_ * fVar12 + (quat->_s_0).frame.origin.v[1] +
               (float)local_120._16_4_ * fVar8;
-      fVar8 = (float)local_120._8_4_ * fVar13 + (pFVar12->_s_0).frame.origin.v[2] +
+      fVar8 = (float)local_120._8_4_ * fVar12 + (quat->_s_0).frame.origin.v[2] +
               (float)local_120._20_4_ * fVar8;
       if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -1197,23 +1194,23 @@ LAB_141fee79d:
         fVar5 = local_ec - local_f8.v[0];
         fVar6 = local_e8 - local_f8.v[1];
         fVar8 = local_e4 - local_f8.v[2];
-        fVar14 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar8 * fVar8);
-        auVar7 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-        auVar7 = vblendvps_avx(ZEXT416((uint)fVar14),SUB6416(ZEXT464(0x3f800000),0),auVar7);
-        fVar13 = 1.0 / auVar7._0_4_;
-        local_130.v[0] = fVar5 * fVar13;
-        local_130.v[1] = fVar6 * fVar13;
-        local_130.v[2] = fVar8 * fVar13;
-        fVar5 = ((pFVar12->_s_0).frame.origin.v[1] - local_f8.v[1]) * local_130.v[1] +
-                ((pFVar12->_s_0).frame.origin.v[0] - local_f8.v[0]) * local_130.v[0] +
-                ((pFVar12->_s_0).frame.origin.v[2] - local_f8.v[2]) * local_130.v[2];
-        if (((0.0 <= fVar5) && (fVar5 <= fVar14)) && (ABS(local_130.v[2]) < 0.5)) {
+        fVar13 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar8 * fVar8);
+        auVar7 = vcmpss_avx(ZEXT416((uint)fVar13),ZEXT416(0x80000000),2);
+        auVar7 = vblendvps_avx(ZEXT416((uint)fVar13),SUB6416(ZEXT464(0x3f800000),0),auVar7);
+        fVar12 = 1.0 / auVar7._0_4_;
+        local_130.v[0] = fVar5 * fVar12;
+        local_130.v[1] = fVar6 * fVar12;
+        local_130.v[2] = fVar8 * fVar12;
+        fVar5 = ((quat->_s_0).frame.origin.v[1] - local_f8.v[1]) * local_130.v[1] +
+                ((quat->_s_0).frame.origin.v[0] - local_f8.v[0]) * local_130.v[0] +
+                ((quat->_s_0).frame.origin.v[2] - local_f8.v[2]) * local_130.v[2];
+        if (((0.0 <= fVar5) && (fVar5 <= fVar13)) && (ABS(local_130.v[2]) < 0.5)) {
           Physics_InstantiateHingeConstraint
-                    (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar3[param_2].physicsInstance,0,
+                    (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar3[pieceIndex].physicsInstance,0,
                      &local_f8,&local_130,(glass_hinge_friction->current).value,-0.7853982,0.7853982
                      ,3.4028235e+38,(uint *)0x0);
         }
-        pFVar2[param_2].supportMask = 0;
+        pFVar2[pieceIndex].supportMask = 0;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1250,8 +1247,8 @@ LAB_141fee79d:
 
 void __cdecl
 Glass_RotatePieceAroundEdge
-          (FxGlassCrackWork *param_1,FxGlassShard *param_2,FxGlassPiecePlace *param_3,
-          FxGlassCrackEdge *param_4)
+          (FxGlassCrackWork *work,FxGlassShard *shard,FxGlassPiecePlace *piecePlace,
+          FxGlassCrackEdge *pivotEdge)
 
 {
   float fVar1;
@@ -1270,21 +1267,21 @@ Glass_RotatePieceAroundEdge
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar6 = Glass_InertiaScale(param_2->areaX2);
-  if ((param_4->field0_0x0)._s_0.type != '\0') {
+  fVar6 = Glass_InertiaScale(shard->areaX2);
+  if ((pivotEdge->field0_0x0)._s_0.type != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x38e
                        ,ASSERT_TYPE_ASSERT,"(pivotEdge->type == FX_GLASS_EDGE_SUPPORTING)","%s");
   }
-  fVar1 = *(float *)((longlong)&param_4->field0_0x0 + 0xc);
-  fVar8 = *(float *)((longlong)&param_4->field0_0x0 + 8);
+  fVar1 = *(float *)((longlong)&pivotEdge->field0_0x0 + 0xc);
+  fVar8 = *(float *)((longlong)&pivotEdge->field0_0x0 + 8);
   auVar9 = ZEXT464(0x3f800000);
   s_glassRandSeed = s_glassRandSeed + 1;
-  fVar2 = fVar1 * *(float *)((longlong)&param_1->axis + 0xc) + fVar8 * *(float *)&param_1->axis;
-  fVar3 = fVar1 * *(float *)((longlong)&param_1->axis + 0x10) +
-          fVar8 * *(float *)((longlong)&param_1->axis + 4);
-  fVar1 = fVar1 * *(float *)((longlong)&param_1->axis + 0x14) +
-          fVar8 * *(float *)((longlong)&param_1->axis + 8);
+  fVar2 = fVar1 * *(float *)((longlong)&work->axis + 0xc) + fVar8 * *(float *)&work->axis;
+  fVar3 = fVar1 * *(float *)((longlong)&work->axis + 0x10) +
+          fVar8 * *(float *)((longlong)&work->axis + 4);
+  fVar1 = fVar1 * *(float *)((longlong)&work->axis + 0x14) +
+          fVar8 * *(float *)((longlong)&work->axis + 8);
   auVar7 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1));
   auVar4 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
   auVar4 = vblendvps_avx(auVar7,auVar9._0_16_,auVar4);
@@ -1299,36 +1296,36 @@ Glass_RotatePieceAroundEdge
                     ((*(float *)((longlong)&glass_edge_angle->current + 4) -
                      (glass_edge_angle->current).value) *
                      *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) +
-                    (glass_edge_angle->current).value) * fVar6 * param_1->angleSign * 0.017453292);
-  MatrixMultiply(&param_1->axis,&local_b8,&local_90);
-  AxisToQuat(&local_90,(vec4_t *)param_3);
-  fVar6 = (param_3->_s_0).frame.quat.v[1];
-  fVar1 = (param_3->_s_0).frame.quat.v[2];
-  fVar8 = (param_3->_s_0).frame.quat.v[3];
-  if (0.002 <= ABS((*(float *)param_3 * *(float *)param_3 + fVar6 * fVar6 + fVar1 * fVar1 +
+                    (glass_edge_angle->current).value) * fVar6 * work->angleSign * 0.017453292);
+  MatrixMultiply(&work->axis,&local_b8,&local_90);
+  AxisToQuat(&local_90,(vec4_t *)piecePlace);
+  fVar6 = (piecePlace->_s_0).frame.quat.v[1];
+  fVar1 = (piecePlace->_s_0).frame.quat.v[2];
+  fVar8 = (piecePlace->_s_0).frame.quat.v[3];
+  if (0.002 <= ABS((*(float *)piecePlace * *(float *)piecePlace + fVar6 * fVar6 + fVar1 * fVar1 +
                    fVar8 * fVar8) - auVar9._0_4_)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x395
                        ,ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( piecePlace->frame.quat ) )",
                        "(%g, %g, %g, %g) len: %g");
   }
-  uVar5 = (ulonglong)(param_4->field0_0x0)._s_0.i0;
-  fVar8 = *(float *)((longlong)&param_1->_padding_ + uVar5 * 8 + 4) - (param_2->centroid).v[0];
-  fVar2 = *(float *)(&param_1->_padding_ + uVar5) - (param_2->centroid).v[1];
-  fVar6 = fVar2 * *(float *)((longlong)&param_1->axis + 0xc) + fVar8 * *(float *)&param_1->axis;
-  fVar1 = fVar2 * *(float *)((longlong)&param_1->axis + 0x10) +
-          fVar8 * *(float *)((longlong)&param_1->axis + 4);
-  fVar8 = fVar8 * *(float *)((longlong)&param_1->axis + 8) +
-          fVar2 * *(float *)((longlong)&param_1->axis + 0x14);
-  (param_3->_s_0).frame.origin.v[0] =
+  uVar5 = (ulonglong)(pivotEdge->field0_0x0)._s_0.i0;
+  fVar8 = *(float *)((longlong)&work->_padding_ + uVar5 * 8 + 4) - (shard->centroid).v[0];
+  fVar2 = *(float *)(&work->_padding_ + uVar5) - (shard->centroid).v[1];
+  fVar6 = fVar2 * *(float *)((longlong)&work->axis + 0xc) + fVar8 * *(float *)&work->axis;
+  fVar1 = fVar2 * *(float *)((longlong)&work->axis + 0x10) +
+          fVar8 * *(float *)((longlong)&work->axis + 4);
+  fVar8 = fVar8 * *(float *)((longlong)&work->axis + 8) +
+          fVar2 * *(float *)((longlong)&work->axis + 0x14);
+  (piecePlace->_s_0).frame.origin.v[0] =
        (fVar6 - (fVar1 * (float)local_b8._12_4_ + fVar6 * (float)local_b8._0_4_ +
-                fVar8 * (float)local_b8._24_4_)) + (param_3->_s_0).frame.origin.v[0];
-  (param_3->_s_0).frame.origin.v[1] =
+                fVar8 * (float)local_b8._24_4_)) + (piecePlace->_s_0).frame.origin.v[0];
+  (piecePlace->_s_0).frame.origin.v[1] =
        (fVar1 - (fVar1 * (float)local_b8._16_4_ + fVar6 * (float)local_b8._4_4_ +
-                fVar8 * (float)local_b8._28_4_)) + (param_3->_s_0).frame.origin.v[1];
-  (param_3->_s_0).frame.origin.v[2] =
+                fVar8 * (float)local_b8._28_4_)) + (piecePlace->_s_0).frame.origin.v[1];
+  (piecePlace->_s_0).frame.origin.v[2] =
        (fVar8 - (fVar1 * (float)local_b8._20_4_ + fVar6 * (float)local_b8._8_4_ +
-                fVar8 * (float)local_b8._32_4_)) + (param_3->_s_0).frame.origin.v[2];
+                fVar8 * (float)local_b8._32_4_)) + (piecePlace->_s_0).frame.origin.v[2];
   return;
 }
 
@@ -1358,45 +1355,47 @@ Glass_RotatePieceAroundEdge
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_CreatePhysics(FxGlassSystem *param_1,uint param_2,bool param_3,bool param_4)
+void __cdecl
+Glass_CreatePhysics(FxGlassSystem *glassSys,uint pieceIndex,bool addImmediate,bool trySpawnDeactived
+                   )
 
 {
   uint *puVar1;
-  vec3_t *pvVar2;
+  vec3_t *position;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  byte bVar6;
-  FxGlassVertex FVar7;
-  FxGlassPieceState *pFVar8;
-  FxGlassPiecePlace *pFVar9;
-  FxGlassPieceDynamics *pFVar10;
-  PhysicsAsset *pPVar11;
-  FxGlassGeometryData *pFVar12;
+  byte bVar5;
+  FxGlassVertex FVar6;
+  FxGlassPieceState *pFVar7;
+  FxGlassPiecePlace *pFVar8;
+  FxGlassPieceDynamics *pFVar9;
+  PhysicsAsset *physicsAsset;
+  FxGlassGeometryData *pFVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  FxGlassDef *pFVar17;
-  byte bVar18;
-  ushort uVar19;
-  int iVar20;
-  uint uVar21;
-  uint uVar22;
-  uint *puVar23;
+  FxGlassDef *pFVar15;
+  byte bVar16;
+  ushort id;
+  int ref;
+  uint uVar17;
+  uint uVar18;
+  uint *puVar19;
+  longlong lVar20;
+  ulonglong uVar21;
+  longlong lVar22;
+  FxGlassGeometryData *pFVar23;
   longlong lVar24;
-  ulonglong uVar25;
-  longlong lVar26;
-  FxGlassGeometryData *pFVar27;
-  longlong lVar28;
-  longlong lVar29;
-  ulonglong uVar30;
-  float fVar31;
+  longlong lVar25;
+  ulonglong uVar26;
+  float fVar27;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  float fVar32;
-  float fVar33;
-  float fVar34;
+  float fVar28;
+  float fVar29;
+  float fVar30;
   undefined1 auStackY_558 [32];
   Physics_InstantiateShapeOverride local_470;
   vec4_t local_440;
@@ -1408,152 +1407,152 @@ void __cdecl Glass_CreatePhysics(FxGlassSystem *param_1,uint param_2,bool param_
   undefined8 local_58;
   undefined8 uStack_50;
   
-  pFVar17 = fxWorld.glassGlob.defs;
+  pFVar15 = fxWorld.glassGlob.defs;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_558;
-  pFVar8 = param_1->pieceStates;
-  pFVar9 = param_1->piecePlaces;
-  pFVar10 = param_1->pieceDynamics;
-  uVar25 = (ulonglong)param_2;
-  lVar26 = uVar25 * 0x20;
-  local_440.v[0] = (float)pFVar9[uVar25].nextFree;
-  bVar6 = pFVar8[uVar25].defIndex;
-  local_440.v[1] = *(float *)(lVar26 + 4 + (longlong)pFVar9);
-  local_440.v[2] = *(float *)(lVar26 + 8 + (longlong)pFVar9);
-  local_440.v[3] = *(float *)(lVar26 + 0xc + (longlong)pFVar9);
-  if (pFVar10[param_2].pendingCreation == false) {
+  pFVar7 = glassSys->pieceStates;
+  pFVar8 = glassSys->piecePlaces;
+  pFVar9 = glassSys->pieceDynamics;
+  uVar21 = (ulonglong)pieceIndex;
+  lVar22 = uVar21 * 0x20;
+  local_440.v[0] = (float)pFVar8[uVar21].nextFree;
+  bVar5 = pFVar7[uVar21].defIndex;
+  local_440.v[1] = *(float *)(lVar22 + 4 + (longlong)pFVar8);
+  local_440.v[2] = *(float *)(lVar22 + 8 + (longlong)pFVar8);
+  local_440.v[3] = *(float *)(lVar22 + 0xc + (longlong)pFVar8);
+  if (pFVar9[pieceIndex].pendingCreation == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3ad
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->pendingCreation)","%s");
   }
-  if (0x3fffff < param_2) {
+  if (0x3fffff < pieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3b0
                        ,ASSERT_TYPE_ASSERT,"(pieceIndex < g_PhysicsMaxNumSupportedParticles)","%s");
   }
-  uVar19 = truncate_cast<unsigned_short,unsigned_int>(param_2 & 0xffff);
-  bVar18 = truncate_cast<unsigned_char,unsigned_int>(param_2 >> 0x10);
-  iVar20 = Physics_MakeRef(Physics_RefSystem_Particles,Physics_RelationshipSystem_None,bVar18 | 0x40
-                           ,uVar19);
-  bVar18 = pFVar8[uVar25].vertCount;
-  uVar30 = (ulonglong)bVar18;
-  uVar21 = pFVar8[uVar25].geoDataStart;
-  pPVar11 = pFVar17[bVar6].physicsAsset;
-  pFVar12 = param_1->geoData;
-  if (bVar18 < 3) {
+  id = truncate_cast<unsigned_short,unsigned_int>(pieceIndex & 0xffff);
+  bVar16 = truncate_cast<unsigned_char,unsigned_int>(pieceIndex >> 0x10);
+  ref = Physics_MakeRef(Physics_RefSystem_Particles,Physics_RelationshipSystem_None,bVar16 | 0x40,id
+                       );
+  bVar16 = pFVar7[uVar21].vertCount;
+  uVar26 = (ulonglong)bVar16;
+  uVar17 = pFVar7[uVar21].geoDataStart;
+  physicsAsset = pFVar15[bVar5].physicsAsset;
+  pFVar10 = glassSys->geoData;
+  if (bVar16 < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3b8
                        ,ASSERT_TYPE_ASSERT,"(vertexCount >= 3)","%s");
   }
-  if (0x20 < bVar18) {
+  if (0x20 < bVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3b9
                        ,ASSERT_TYPE_ASSERT,"(vertexCount <= 32)","%s");
   }
-  lVar28 = 0;
-  lVar24 = -4;
-  lVar29 = -8;
-  fVar34 = 0.0;
-  fVar31 = fxWorld.glassGlob.defs[pFVar8[uVar25].defIndex].halfThickness;
-  fVar32 = 0.0;
-  fVar33 = 0.0;
-  if (3 < uVar30) {
-    pFVar27 = pFVar12 + (ulonglong)uVar21 + 2;
+  lVar24 = 0;
+  lVar20 = -4;
+  lVar25 = -8;
+  fVar30 = 0.0;
+  fVar27 = fxWorld.glassGlob.defs[pFVar7[uVar21].defIndex].halfThickness;
+  fVar28 = 0.0;
+  fVar29 = 0.0;
+  if (3 < uVar26) {
+    pFVar23 = pFVar10 + (ulonglong)uVar17 + 2;
     local_58 = unaff_XMM6_Qa;
     uStack_50 = unaff_XMM6_Qb;
-    lVar24 = (uVar30 - 4 >> 2) + 1;
-    lVar28 = lVar24 * 4;
-    puVar23 = (uint *)((longlong)local_3c8 + uVar30 * 0xc + 8);
+    lVar20 = (uVar26 - 4 >> 2) + 1;
+    lVar24 = lVar20 * 4;
+    puVar19 = (uint *)((longlong)local_3c8 + uVar26 * 0xc + 8);
     do {
-      lVar29 = lVar24;
-      FVar7 = pFVar27[-2].vert;
-      puVar23[uVar30 * -3 + -2] = (uint)((float)(int)FVar7.x * 0.03125);
-      fVar13 = (float)(int)FVar7.y * 0.03125;
-      puVar23[uVar30 * -3 + -1] = (uint)fVar13;
-      fVar3 = (float)puVar23[uVar30 * -3 + -2];
-      puVar23[uVar30 * -3] = (uint)fVar31;
-      puVar23[-2] = puVar23[uVar30 * -3 + -2];
-      puVar23[-1] = puVar23[uVar30 * -3 + -1];
-      *puVar23 = puVar23[uVar30 * -3] ^ 0x80000000;
-      FVar7 = pFVar27[-1].vert;
-      puVar23[uVar30 * -3 + 1] = (uint)((float)(int)FVar7.x * 0.03125);
-      fVar14 = (float)(int)FVar7.y * 0.03125;
-      puVar23[uVar30 * -3 + 2] = (uint)fVar14;
-      fVar4 = (float)puVar23[uVar30 * -3 + 1];
-      puVar23[uVar30 * -3 + 3] = (uint)fVar31;
-      puVar23[1] = puVar23[uVar30 * -3 + 1];
-      puVar23[2] = puVar23[uVar30 * -3 + 2];
-      puVar23[3] = puVar23[uVar30 * -3 + 3] ^ 0x80000000;
-      FVar7 = pFVar27->vert;
-      puVar23[uVar30 * -3 + 4] = (uint)((float)(int)FVar7.x * 0.03125);
-      fVar15 = (float)(int)FVar7.y * 0.03125;
-      puVar23[uVar30 * -3 + 5] = (uint)fVar15;
-      fVar5 = (float)puVar23[uVar30 * -3 + 4];
-      puVar23[(2 - uVar30) * 3] = (uint)fVar31;
-      puVar23[4] = puVar23[uVar30 * -3 + 4];
-      puVar23[5] = puVar23[uVar30 * -3 + 5];
-      puVar23[6] = puVar23[(2 - uVar30) * 3] ^ 0x80000000;
-      FVar7 = pFVar27[1].vert;
-      puVar23[uVar30 * -3 + 7] = (uint)((float)(int)FVar7.x * 0.03125);
-      fVar16 = (float)(int)FVar7.y * 0.03125;
-      pFVar27 = pFVar27 + 4;
-      puVar23[uVar30 * -3 + 8] = (uint)fVar16;
-      fVar32 = fVar32 + fVar3 + fVar4 + fVar5 + (float)puVar23[uVar30 * -3 + 7];
-      fVar33 = fVar33 + fVar13 + fVar14 + fVar15 + fVar16;
-      puVar23[(3 - uVar30) * 3] = (uint)fVar31;
-      puVar23[7] = puVar23[uVar30 * -3 + 7];
-      puVar23[8] = puVar23[uVar30 * -3 + 8];
-      puVar23[9] = puVar23[(3 - uVar30) * 3] ^ 0x80000000;
-      puVar23 = puVar23 + 0xc;
-      lVar24 = lVar29 + -1;
-    } while (lVar29 + -1 != 0);
-    uVar30 = (ulonglong)(int)(uint)bVar18;
-    lVar24 = lVar29 + -5;
-    lVar29 = lVar29 + -9;
+      lVar25 = lVar20;
+      FVar6 = pFVar23[-2].vert;
+      puVar19[uVar26 * -3 + -2] = (uint)((float)(int)FVar6.x * 0.03125);
+      fVar11 = (float)(int)FVar6.y * 0.03125;
+      puVar19[uVar26 * -3 + -1] = (uint)fVar11;
+      fVar2 = (float)puVar19[uVar26 * -3 + -2];
+      puVar19[uVar26 * -3] = (uint)fVar27;
+      puVar19[-2] = puVar19[uVar26 * -3 + -2];
+      puVar19[-1] = puVar19[uVar26 * -3 + -1];
+      *puVar19 = puVar19[uVar26 * -3] ^ 0x80000000;
+      FVar6 = pFVar23[-1].vert;
+      puVar19[uVar26 * -3 + 1] = (uint)((float)(int)FVar6.x * 0.03125);
+      fVar12 = (float)(int)FVar6.y * 0.03125;
+      puVar19[uVar26 * -3 + 2] = (uint)fVar12;
+      fVar3 = (float)puVar19[uVar26 * -3 + 1];
+      puVar19[uVar26 * -3 + 3] = (uint)fVar27;
+      puVar19[1] = puVar19[uVar26 * -3 + 1];
+      puVar19[2] = puVar19[uVar26 * -3 + 2];
+      puVar19[3] = puVar19[uVar26 * -3 + 3] ^ 0x80000000;
+      FVar6 = pFVar23->vert;
+      puVar19[uVar26 * -3 + 4] = (uint)((float)(int)FVar6.x * 0.03125);
+      fVar13 = (float)(int)FVar6.y * 0.03125;
+      puVar19[uVar26 * -3 + 5] = (uint)fVar13;
+      fVar4 = (float)puVar19[uVar26 * -3 + 4];
+      puVar19[(2 - uVar26) * 3] = (uint)fVar27;
+      puVar19[4] = puVar19[uVar26 * -3 + 4];
+      puVar19[5] = puVar19[uVar26 * -3 + 5];
+      puVar19[6] = puVar19[(2 - uVar26) * 3] ^ 0x80000000;
+      FVar6 = pFVar23[1].vert;
+      puVar19[uVar26 * -3 + 7] = (uint)((float)(int)FVar6.x * 0.03125);
+      fVar14 = (float)(int)FVar6.y * 0.03125;
+      pFVar23 = pFVar23 + 4;
+      puVar19[uVar26 * -3 + 8] = (uint)fVar14;
+      fVar28 = fVar28 + fVar2 + fVar3 + fVar4 + (float)puVar19[uVar26 * -3 + 7];
+      fVar29 = fVar29 + fVar11 + fVar12 + fVar13 + fVar14;
+      puVar19[(3 - uVar26) * 3] = (uint)fVar27;
+      puVar19[7] = puVar19[uVar26 * -3 + 7];
+      puVar19[8] = puVar19[uVar26 * -3 + 8];
+      puVar19[9] = puVar19[(3 - uVar26) * 3] ^ 0x80000000;
+      puVar19 = puVar19 + 0xc;
+      lVar20 = lVar25 + -1;
+    } while (lVar25 + -1 != 0);
+    uVar26 = (ulonglong)(int)(uint)bVar16;
+    lVar20 = lVar25 + -5;
+    lVar25 = lVar25 + -9;
   }
-  if (lVar28 < (longlong)uVar30) {
-    lVar24 = lVar24 + uVar30 * -0xc;
-    lVar29 = lVar29 + uVar30 * -0xc;
-    puVar23 = (uint *)((longlong)local_3c8 + (lVar28 + uVar30) * 0xc + 8);
+  if (lVar24 < (longlong)uVar26) {
+    lVar20 = lVar20 + uVar26 * -0xc;
+    lVar25 = lVar25 + uVar26 * -0xc;
+    puVar19 = (uint *)((longlong)local_3c8 + (lVar24 + uVar26) * 0xc + 8);
     do {
-      FVar7 = pFVar12[(ulonglong)uVar21 + lVar28].vert;
-      puVar1 = puVar23 + 3;
-      lVar28 = lVar28 + 1;
-      fVar3 = (float)(int)FVar7.x * 0.03125;
-      *(float *)(lVar29 + -0xc + (longlong)puVar1) = fVar3;
-      fVar4 = (float)(int)FVar7.y * 0.03125;
-      *(float *)(lVar24 + -0xc + (longlong)puVar1) = fVar4;
-      puVar1[uVar30 * -3 + -3] = (uint)fVar31;
-      puVar23[-2] = *(uint *)(lVar29 + -0xc + (longlong)puVar1);
-      puVar23[-1] = *(uint *)(lVar24 + -0xc + (longlong)puVar1);
-      fVar33 = fVar33 + fVar4;
-      *puVar23 = puVar1[uVar30 * -3 + -3] ^ 0x80000000;
-      fVar32 = fVar32 + fVar3;
-      puVar23 = puVar1;
-    } while (lVar28 < (longlong)uVar30);
+      FVar6 = pFVar10[(ulonglong)uVar17 + lVar24].vert;
+      puVar1 = puVar19 + 3;
+      lVar24 = lVar24 + 1;
+      fVar2 = (float)(int)FVar6.x * 0.03125;
+      *(float *)(lVar25 + -0xc + (longlong)puVar1) = fVar2;
+      fVar3 = (float)(int)FVar6.y * 0.03125;
+      *(float *)(lVar20 + -0xc + (longlong)puVar1) = fVar3;
+      puVar1[uVar26 * -3 + -3] = (uint)fVar27;
+      puVar19[-2] = *(uint *)(lVar25 + -0xc + (longlong)puVar1);
+      puVar19[-1] = *(uint *)(lVar20 + -0xc + (longlong)puVar1);
+      fVar29 = fVar29 + fVar3;
+      *puVar19 = puVar1[uVar26 * -3 + -3] ^ 0x80000000;
+      fVar28 = fVar28 + fVar2;
+      puVar19 = puVar1;
+    } while (lVar24 < (longlong)uVar26);
   }
-  fVar31 = 1.0 / (float)bVar18;
-  local_430[0]._0_4_ = fVar32 * fVar31;
-  local_430[0]._4_4_ = fVar33 * fVar31;
+  fVar27 = 1.0 / (float)bVar16;
+  local_430[0]._0_4_ = fVar28 * fVar27;
+  local_430[0]._4_4_ = fVar29 * fVar27;
   local_430[0].v[2] = 0.0;
-  shape = Physics_CreateShapeConvexHull(local_3c8,(uint)bVar18 * 2,0,false);
+  shape = Physics_CreateShapeConvexHull(local_3c8,(uint)bVar16 * 2,0,false);
   if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3cb
                        ,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
   local_418._16_32_ = ZEXT1232(ZEXT812(0));
-  local_418._0_4_ = fVar34;
-  local_418._4_4_ = fVar34;
+  local_418._0_4_ = fVar30;
+  local_418._4_4_ = fVar30;
   local_3e8 = local_418._16_32_;
   Physics_CalculateMassProperties
             (shape,(glass_piece_mass->current).value,(hkMassProperties *)local_418);
   Physics_SetMassPropertiesCenterOfMass((hkMassProperties *)local_418,local_430);
-  if (pFVar10[param_2].physicsInstance != 0xffffffff) {
+  if (pFVar9[pieceIndex].physicsInstance != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3d1
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsInstance == 0xFFFFFFFF)","%s");
   }
-  if (pFVar10[param_2].physicsDetailInstance != 0xffffffff) {
+  if (pFVar9[pieceIndex].physicsDetailInstance != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3d2
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsDetailInstance == 0xFFFFFFFF)",
@@ -1563,35 +1562,36 @@ void __cdecl Glass_CreatePhysics(FxGlassSystem *param_1,uint param_2,bool param_
   local_470.massProperties = (hkMassProperties *)local_418;
   local_470.physicsAssetAddendum = (PhysicsAsset *)0x0;
   local_470.shapeOverride = -1;
-  pvVar2 = (vec3_t *)(lVar26 + 0x10 + (longlong)pFVar9);
+  position = (vec3_t *)(lVar22 + 0x10 + (longlong)pFVar8);
   local_470.shapeAddendum = -1;
   local_470.overrideMass = false;
   local_470.overrideCenterOfMass = true;
   local_470.overrideTensor = true;
-  uVar21 = Physics_InstantiateAsset
-                     (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,(XModel *)0x0,pPVar11,iVar20,pvVar2,
-                      &local_440,true,param_3,param_4,&local_470,Physics_InstantiationForceTypeNone,
+  uVar17 = Physics_InstantiateAsset
+                     (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,(XModel *)0x0,physicsAsset,ref,position
+                      ,&local_440,true,addImmediate,trySpawnDeactived,&local_470,
+                      Physics_InstantiationForceTypeNone,Physics_InstantiationFilterTypeNone,false);
+  pFVar9[pieceIndex].physicsInstance = uVar17;
+  uVar18 = Physics_InstantiateAsset
+                     (PHYSICS_WORLD_ID_CLIENT0_DETAIL,(XModel *)0x0,physicsAsset,ref,position,
+                      &local_440,true,addImmediate,trySpawnDeactived,&local_470,
+                      Physics_InstantiationForceTypeKeyframedAtMost,
                       Physics_InstantiationFilterTypeNone,false);
-  pFVar10[param_2].physicsInstance = uVar21;
-  uVar22 = Physics_InstantiateAsset
-                     (PHYSICS_WORLD_ID_CLIENT0_DETAIL,(XModel *)0x0,pPVar11,iVar20,pvVar2,&local_440
-                      ,true,param_3,param_4,&local_470,Physics_InstantiationForceTypeKeyframedAtMost
-                      ,Physics_InstantiationFilterTypeNone,false);
-  uVar21 = pFVar10[param_2].physicsInstance;
-  pFVar10[param_2].physicsDetailInstance = uVar22;
-  if (uVar21 == 0xffffffff) {
+  uVar17 = pFVar9[pieceIndex].physicsInstance;
+  pFVar9[pieceIndex].physicsDetailInstance = uVar18;
+  if (uVar17 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3da
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsInstance != 0xFFFFFFFF)","%s");
   }
-  if (pFVar10[param_2].physicsDetailInstance == 0xffffffff) {
+  if (pFVar9[pieceIndex].physicsDetailInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3db
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsDetailInstance != 0xFFFFFFFF)",
                        "%s");
   }
   Physics_ReleaseShape(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,shape,false);
-  pFVar10[param_2].pendingCreation = false;
+  pFVar9[pieceIndex].pendingCreation = false;
   return;
 }
 
@@ -1603,8 +1603,8 @@ void __cdecl Glass_CreatePhysics(FxGlassSystem *param_1,uint param_2,bool param_
 
 void __cdecl
 Particle_AddDeferredPhysicsGlassCreate
-          (LocalClientNum_t param_1,FxGlassSystem *param_2,uint param_3,vec3_t *param_4,
-          vec3_t *param_5,bool param_6)
+          (LocalClientNum_t localClientNum,FxGlassSystem *glassSys,uint pieceIndex,vec3_t *vel,
+          vec3_t *avel,bool createJoint)
 
 {
   uint *puVar1;
@@ -1613,19 +1613,19 @@ Particle_AddDeferredPhysicsGlassCreate
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)(int)param_1;
-  if (param_2 == (FxGlassSystem *)0x0) {
+  lVar5 = (longlong)(int)localClientNum;
+  if (glassSys == (FxGlassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",999,
                        ASSERT_TYPE_ASSERT,"(glassSys)","%s");
   }
-  if (param_2->pieceDynamics[param_3].physicsInstance != 0xffffffff) {
+  if (glassSys->pieceDynamics[pieceIndex].physicsInstance != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",1000,
                        ASSERT_TYPE_ASSERT,
                        "(glassSys->pieceDynamics[pieceIndex].physicsInstance == 0xFFFFFFFF)","%s");
   }
-  if (param_2->pieceDynamics[param_3].physicsDetailInstance != 0xffffffff) {
+  if (glassSys->pieceDynamics[pieceIndex].physicsDetailInstance != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3e9
                        ,ASSERT_TYPE_ASSERT,
@@ -1639,19 +1639,19 @@ Particle_AddDeferredPhysicsGlassCreate
   UNLOCK();
   if (uVar2 < 0x800) {
     lVar4 = (longlong)(int)uVar2;
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].glassSys = param_2;
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].pieceIndex = param_3;
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[0] = param_4->v[0];
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[1] = param_4->v[1];
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[2] = param_4->v[2];
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[0] = param_5->v[0];
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[1] = param_5->v[1];
-    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[2] = param_5->v[2];
-    *(bool *)((lVar5 * 0x800 + lVar4) * 0x28 + 0x151707504) = param_6;
-    pFVar3 = param_2->pieceDynamics;
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].glassSys = glassSys;
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].pieceIndex = pieceIndex;
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[0] = vel->v[0];
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[1] = vel->v[1];
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].vel.v[2] = vel->v[2];
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[0] = avel->v[0];
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[1] = avel->v[1];
+    g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].avel.v[2] = avel->v[2];
+    *(bool *)((lVar5 * 0x800 + lVar4) * 0x28 + 0x151707504) = createJoint;
+    pFVar3 = glassSys->pieceDynamics;
     g_particleDeferredPhysicsGlassCreateList[lVar5][lVar4].skipCreation = false;
-    if (pFVar3[param_3].pendingCreation == false) {
-      pFVar3[param_3].pendingCreation = true;
+    if (pFVar3[pieceIndex].pendingCreation == false) {
+      pFVar3[pieceIndex].pendingCreation = true;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1679,33 +1679,34 @@ Particle_AddDeferredPhysicsGlassCreate
 
 void __cdecl
 Glass_CreatePhysicsFromDeferredData
-          (ParticleDeferredPhysicsGlassCreateData *param_1,Physics_WorldId param_2)
+          (ParticleDeferredPhysicsGlassCreateData *pDeferredPhysicsGlassCreateData,
+          Physics_WorldId authWorldId)
 
 {
-  uint uVar1;
-  FxGlassSystem *pFVar2;
-  FxGlassPieceDynamics *pFVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  uint pieceIndex;
+  FxGlassSystem *glassSys;
+  FxGlassPieceDynamics *pFVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
   undefined4 extraout_var;
-  uint uVar6;
-  float fVar7;
+  uint uVar4;
+  float fVar5;
   undefined1 local_res20 [8];
   
-  if (param_1 == (ParticleDeferredPhysicsGlassCreateData *)0x0) {
+  if (pDeferredPhysicsGlassCreateData == (ParticleDeferredPhysicsGlassCreateData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x3ff
                        ,ASSERT_TYPE_ASSERT,"(pDeferredPhysicsGlassCreateData)","%s");
   }
-  fVar7 = Physics_GetFixedMemoryPoolUsage(param_2);
-  if (fVar7 <= (glass_physics_memory_threshold->current).value) {
-    uVar1 = param_1->pieceIndex;
-    pFVar2 = param_1->glassSys;
-    pFVar3 = pFVar2->pieceDynamics;
-    Glass_CreatePhysics(pFVar2,uVar1,false,false);
-    uVar4 = Physics_GetNumRigidBodys(param_2,pFVar3[uVar1].physicsInstance);
-    uVar6 = 0;
-    if (uVar4 != 0) {
+  fVar5 = Physics_GetFixedMemoryPoolUsage(authWorldId);
+  if (fVar5 <= (glass_physics_memory_threshold->current).value) {
+    pieceIndex = pDeferredPhysicsGlassCreateData->pieceIndex;
+    glassSys = pDeferredPhysicsGlassCreateData->glassSys;
+    pFVar1 = glassSys->pieceDynamics;
+    Glass_CreatePhysics(glassSys,pieceIndex,false,false);
+    uVar2 = Physics_GetNumRigidBodys(authWorldId,pFVar1[pieceIndex].physicsInstance);
+    uVar4 = 0;
+    if (uVar2 != 0) {
       do {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1714,7 +1715,7 @@ Glass_CreatePhysicsFromDeferredData
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_2) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < authWorldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -1723,14 +1724,15 @@ Glass_CreatePhysicsFromDeferredData
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (pFVar3[uVar1].physicsInstance == 0xffffffff) {
+        if (pFVar1[pieceIndex].physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) &&
+           (authWorldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -1739,7 +1741,8 @@ Glass_CreatePhysicsFromDeferredData
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) &&
+           (authWorldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -1748,27 +1751,28 @@ Glass_CreatePhysicsFromDeferredData
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar5 = HavokPhysics_GetRigidBodyID
-                          ((Physics_WorldId)local_res20,param_2,pFVar3[uVar1].physicsInstance);
-        if ((*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+        hVar3 = HavokPhysics_GetRigidBodyID
+                          ((Physics_WorldId)local_res20,authWorldId,
+                           pFVar1[pieceIndex].physicsInstance);
+        if ((*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x413,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s"
                             );
         }
         Physics_SetRigidBodyLinAngVel
-                  (param_2,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),&param_1->vel,
-                   &param_1->avel);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < uVar4);
+                  (authWorldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),
+                   &pDeferredPhysicsGlassCreateData->vel,&pDeferredPhysicsGlassCreateData->avel);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < uVar2);
     }
-    if (param_1->createJoint != false) {
-      if (pFVar3[uVar1].fallTime == 0x7fffffff) {
+    if (pDeferredPhysicsGlassCreateData->createJoint != false) {
+      if (pFVar1[pieceIndex].fallTime == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x41a,ASSERT_TYPE_ASSERT,"(pieceDynamics->fallTime != 2147483647)","%s");
       }
-      Glass_CreatePieceJoint(pFVar2,uVar1);
+      Glass_CreatePieceJoint(glassSys,pieceIndex);
     }
   }
   return;
@@ -1785,66 +1789,65 @@ Glass_CreatePhysicsFromDeferredData
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-Glass_SetupPieceFall(FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl Glass_SetupPieceFall(FxGlassSystem *glassSys,uint pieceIndex,vec3_t *vel,vec3_t *avel)
 
 {
-  FxGlassPieceDynamics *pFVar1;
-  FxGlassPieceState *pFVar2;
-  float fVar3;
+  FxGlassPieceDynamics *pieceDynamics;
+  FxGlassPieceState *pFVar1;
+  float fVar2;
   
-  if (param_1 == (FxGlassSystem *)0x0) {
+  if (glassSys == (FxGlassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x426
                        ,ASSERT_TYPE_ASSERT,"(glassSys)","%s");
   }
-  if (param_1->pieceLimit <= param_2) {
+  if (glassSys->pieceLimit <= pieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x427
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( pieceIndex ) < (unsigned)( glassSys->pieceLimit )",
                        "pieceIndex doesn\'t index glassSys->pieceLimit\n\t%i not in [0, %i)");
   }
-  pFVar1 = param_1->pieceDynamics + param_2;
-  pFVar2 = param_1->pieceStates + param_2;
-  if (pFVar2 == (FxGlassPieceState *)0x0) {
+  pieceDynamics = glassSys->pieceDynamics + pieceIndex;
+  pFVar1 = glassSys->pieceStates + pieceIndex;
+  if (pFVar1 == (FxGlassPieceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x42c
                        ,ASSERT_TYPE_ASSERT,"(pieceState)","%s");
   }
-  if (pFVar1 == (FxGlassPieceDynamics *)0x0) {
+  if (pieceDynamics == (FxGlassPieceDynamics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x42d
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics)","%s");
   }
   s_glassRandSeed = s_glassRandSeed + 1;
-  pFVar2->supportMask = 0;
+  pFVar1->supportMask = 0;
   if (s_glassRandSeed == 0x3fe9) {
     s_glassRandSeed = 0;
   }
-  if ((pFVar2->flags & 4) == 0 &&
-      ((pFVar2->flags & 8) != 0 ||
+  if ((pFVar1->flags & 4) == 0 &&
+      ((pFVar1->flags & 8) != 0 ||
       *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) <=
       (glass_physics_chance->current).value)) {
-    pFVar1->fallTime = 0x7fffffff;
-    fVar3 = Physics_GetFixedMemoryPoolUsage(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
-    if ((fVar3 <= (glass_physics_memory_threshold->current).value) &&
-       (pFVar1->physicsInstance == 0xffffffff)) {
-      Particle_AddDeferredPhysicsGlassCreate(LOCAL_CLIENT_0,param_1,param_2,param_3,param_4,false);
+    pieceDynamics->fallTime = 0x7fffffff;
+    fVar2 = Physics_GetFixedMemoryPoolUsage(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
+    if ((fVar2 <= (glass_physics_memory_threshold->current).value) &&
+       (pieceDynamics->physicsInstance == 0xffffffff)) {
+      Particle_AddDeferredPhysicsGlassCreate(LOCAL_CLIENT_0,glassSys,pieceIndex,vel,avel,false);
     }
   }
   else {
-    pFVar1->fallTime = param_1->time;
-    if (pFVar1->physicsInstance != 0xffffffff) {
-      Glass_FreePiecePhysicsObject(pFVar1);
+    pieceDynamics->fallTime = glassSys->time;
+    if (pieceDynamics->physicsInstance != 0xffffffff) {
+      Glass_FreePiecePhysicsObject(pieceDynamics);
     }
-    (pFVar1->vel).v[0] = param_3->v[0];
-    (pFVar1->vel).v[1] = param_3->v[1];
-    (pFVar1->vel).v[2] = param_3->v[2];
-    (pFVar1->avel).v[0] = param_4->v[0];
-    (pFVar1->avel).v[1] = param_4->v[1];
-    (pFVar1->avel).v[2] = param_4->v[2];
-    pFVar2->flags = pFVar2->flags | 0x40;
+    (pieceDynamics->vel).v[0] = vel->v[0];
+    (pieceDynamics->vel).v[1] = vel->v[1];
+    (pieceDynamics->vel).v[2] = vel->v[2];
+    (pieceDynamics->avel).v[0] = avel->v[0];
+    (pieceDynamics->avel).v[1] = avel->v[1];
+    (pieceDynamics->avel).v[2] = avel->v[2];
+    pFVar1->flags = pFVar1->flags | 0x40;
   }
   return;
 }
@@ -1882,7 +1885,7 @@ Glass_SetupPieceFall(FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uint param_3)
+void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *work,uint newPieceIndex,uint basePieceIndex)
 
 {
   vec3_t *pvVar1;
@@ -1909,14 +1912,14 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar12 = (ulonglong)param_2;
-  pFVar3 = param_1->glassSys;
+  uVar12 = (ulonglong)newPieceIndex;
+  pFVar3 = work->glassSys;
   lVar13 = uVar12 * 0x20;
   pFVar4 = pFVar3->pieceStates;
   pFVar5 = pFVar3->piecePlaces;
   pFVar6 = pFVar3->pieceDynamics;
   fVar14 = Glass_InertiaScale(pFVar4[uVar12].areaX2);
-  uVar10 = pFVar6[param_3].physicsInstance;
+  uVar10 = pFVar6[basePieceIndex].physicsInstance;
   fVar15 = 0.0;
   if (uVar10 == 0xffffffff) {
     local_b8.v[0] = 0.0;
@@ -1934,7 +1937,8 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
                          ,"%s");
     }
     uVar10 = Physics_GetRigidBodyID
-                       (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar6[param_3].physicsInstance,0);
+                       (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
+                        pFVar6[basePieceIndex].physicsInstance,0);
     if ((uVar10 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
@@ -1946,14 +1950,14 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
   if (s_glassRandSeed == 0x3fe9) {
     s_glassRandSeed = 0;
   }
-  fVar2 = (param_1->impactDir).v[0];
-  fVar17 = (param_1->impactDir).v[1];
+  fVar2 = (work->impactDir).v[0];
+  fVar17 = (work->impactDir).v[1];
   fVar8 = ((*(float *)((longlong)&glass_linear_vel->current + 4) - (glass_linear_vel->current).value
            ) * *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) +
           (glass_linear_vel->current).value) * fVar14;
   local_b8.v[0] = fVar2 * fVar8 + local_b8.v[0];
   local_b8.v[1] = fVar17 * fVar8 + local_b8.v[1];
-  fVar16 = (param_1->impactDir).v[2];
+  fVar16 = (work->impactDir).v[2];
   local_b8.v[2] = fVar16 * fVar8 + local_b8.v[2];
   if (fVar17 * fVar17 + fVar2 * fVar2 + fVar16 * fVar16 == fVar15) {
     iVar11 = 0;
@@ -1974,10 +1978,10 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
          (*(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * 3.0 - 1.5) * fVar14;
   }
   else {
-    fVar17 = (fVar8 * 0.5) / param_1->originalRadius;
-    fVar15 = (*(float *)(lVar13 + 0x14 + (longlong)pFVar5) - (param_1->impactPos).v[1]) * fVar17;
-    fVar2 = (*(float *)(lVar13 + 0x10 + (longlong)pFVar5) - (param_1->impactPos).v[0]) * fVar17;
-    fVar17 = (*(float *)(lVar13 + 0x18 + (longlong)pFVar5) - (param_1->impactPos).v[2]) * fVar17;
+    fVar17 = (fVar8 * 0.5) / work->originalRadius;
+    fVar15 = (*(float *)(lVar13 + 0x14 + (longlong)pFVar5) - (work->impactPos).v[1]) * fVar17;
+    fVar2 = (*(float *)(lVar13 + 0x10 + (longlong)pFVar5) - (work->impactPos).v[0]) * fVar17;
+    fVar17 = (*(float *)(lVar13 + 0x18 + (longlong)pFVar5) - (work->impactPos).v[2]) * fVar17;
     local_b8.v[0] = fVar2 + local_b8.v[0];
     local_b8.v[1] = fVar15 + local_b8.v[1];
     local_b8.v[2] = fVar17 + local_b8.v[2];
@@ -1985,7 +1989,7 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
     auVar7 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
     auVar7 = vblendvps_avx(auVar18,SUB6416(ZEXT464(0x3f800000),0),auVar7);
     fVar16 = 1.0 / auVar7._0_4_;
-    pvVar1 = (vec3_t *)((longlong)&param_1->axis + 0x18);
+    pvVar1 = (vec3_t *)((longlong)&work->axis + 0x18);
     if (pvVar1 == &local_a8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
@@ -1998,25 +2002,25 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
     fVar14 = ((*(float *)((longlong)&glass_angular_vel->current + 4) -
               (glass_angular_vel->current).value) *
               *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) +
-             (glass_angular_vel->current).value) * fVar14 * param_1->angleSign;
+             (glass_angular_vel->current).value) * fVar14 * work->angleSign;
     local_a8.v[0] =
-         fVar14 * (fVar17 * fVar16 * *(float *)((longlong)&param_1->axis + 0x1c) -
-                  fVar15 * fVar16 * *(float *)((longlong)&param_1->axis + 0x20));
+         fVar14 * (fVar17 * fVar16 * *(float *)((longlong)&work->axis + 0x1c) -
+                  fVar15 * fVar16 * *(float *)((longlong)&work->axis + 0x20));
     local_a8.v[2] =
          fVar14 * (fVar15 * fVar16 * pvVar1->v[0] -
-                  fVar2 * fVar16 * *(float *)((longlong)&param_1->axis + 0x1c));
+                  fVar2 * fVar16 * *(float *)((longlong)&work->axis + 0x1c));
     local_a8.v[1] =
-         fVar14 * (fVar2 * fVar16 * *(float *)((longlong)&param_1->axis + 0x20) -
+         fVar14 * (fVar2 * fVar16 * *(float *)((longlong)&work->axis + 0x20) -
                   fVar17 * fVar16 * pvVar1->v[0]);
   }
   if (pFVar4[uVar12].supportMask == 0) {
-    Glass_SetupPieceFall(param_1->glassSys,param_2,&local_b8,&local_a8);
+    Glass_SetupPieceFall(work->glassSys,newPieceIndex,&local_b8,&local_a8);
   }
   else {
     fVar15 = Physics_GetFixedMemoryPoolUsage(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
     if (fVar15 <= (glass_physics_memory_threshold->current).value) {
       Particle_AddDeferredPhysicsGlassCreate
-                (LOCAL_CLIENT_0,param_1->glassSys,param_2,&local_b8,&local_a8,true);
+                (LOCAL_CLIENT_0,work->glassSys,newPieceIndex,&local_b8,&local_a8,true);
     }
   }
   return;
@@ -2049,8 +2053,8 @@ void __cdecl Glass_StartImmediateFall(FxGlassCrackWork *param_1,uint param_2,uin
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Glass_SetupDynamics(FxGlassCrackWork *param_1,FxGlassShard *param_2,uint param_3,uint param_4,
-                   FxGlassCrackEdge *param_5)
+Glass_SetupDynamics(FxGlassCrackWork *work,FxGlassShard *shard,uint newPieceIndex,
+                   uint basePieceIndex,FxGlassCrackEdge *pivotEdge)
 
 {
   FxGlassSystem *pFVar1;
@@ -2063,83 +2067,83 @@ Glass_SetupDynamics(FxGlassCrackWork *param_1,FxGlassShard *param_2,uint param_3
   bool bVar8;
   FxGlassCrackEdge *pFVar9;
   int iVar10;
-  FxGlassPiecePlace *pFVar11;
-  float fVar12;
+  FxGlassPiecePlace *piecePlace;
+  float fVar11;
   
-  pFVar1 = param_1->glassSys;
+  pFVar1 = work->glassSys;
   pFVar2 = pFVar1->pieceDynamics;
   pFVar3 = pFVar1->pieceStates;
-  pFVar11 = pFVar1->piecePlaces + param_3;
-  if (pFVar2[param_3].physicsInstance != 0xffffffff) {
+  piecePlace = pFVar1->piecePlaces + newPieceIndex;
+  if (pFVar2[newPieceIndex].physicsInstance != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x4b7
                        ,ASSERT_TYPE_SANITY,"( newPieceDynamics->physicsInstance == 0xFFFFFFFF )",
                        "%s");
   }
-  fVar12 = (pFVar11->_s_0).frame.origin.v[0] - (param_1->playerOrigin).v[0];
-  fVar6 = (pFVar11->_s_0).frame.origin.v[1] - (param_1->playerOrigin).v[1];
-  fVar7 = (pFVar11->_s_0).frame.origin.v[2] - (param_1->playerOrigin).v[2];
+  fVar11 = (piecePlace->_s_0).frame.origin.v[0] - (work->playerOrigin).v[0];
+  fVar6 = (piecePlace->_s_0).frame.origin.v[1] - (work->playerOrigin).v[1];
+  fVar7 = (piecePlace->_s_0).frame.origin.v[2] - (work->playerOrigin).v[2];
   if ((glass_physics_maxdist->current).value * (glass_physics_maxdist->current).value <
-      fVar6 * fVar6 + fVar12 * fVar12 + fVar7 * fVar7) {
-    pFVar3[param_3].flags = pFVar3[param_3].flags | 4;
+      fVar6 * fVar6 + fVar11 * fVar11 + fVar7 * fVar7) {
+    pFVar3[newPieceIndex].flags = pFVar3[newPieceIndex].flags | 4;
   }
-  if (pFVar3[param_3].supportMask != 0) {
-    pFVar4 = param_2->loops[0].firstEdge;
-    fVar12 = 0.0;
+  if (pFVar3[newPieceIndex].supportMask != 0) {
+    pFVar4 = shard->loops[0].firstEdge;
+    fVar11 = 0.0;
     pFVar9 = pFVar4;
     do {
       if ((pFVar9->field0_0x0)._s_0.type == '\0') {
         fVar6 = *(float *)((longlong)&pFVar9->field0_0x0 + 8) *
-                *(float *)((longlong)&param_1->axis + 0x14) -
+                *(float *)((longlong)&work->axis + 0x14) -
                 *(float *)((longlong)&pFVar9->field0_0x0 + 0xc) *
-                *(float *)((longlong)&param_1->axis + 8);
-        fVar12 = fVar12 + (0.75 - fVar6 * 0.25 * fVar6 * fVar6) * (pFVar9->field0_0x0)._s_0.len;
+                *(float *)((longlong)&work->axis + 8);
+        fVar11 = fVar11 + (0.75 - fVar6 * 0.25 * fVar6 * fVar6) * (pFVar9->field0_0x0)._s_0.len;
       }
       pFVar9 = (pFVar9->field0_0x0)._s_0.next;
     } while (pFVar9 != pFVar4);
     fVar6 = (glass_fall_ratio->current).value;
     fVar7 = *(float *)((longlong)&glass_fall_ratio->current + 4);
-    fVar12 = param_2->radius / fVar12;
-    fVar12 = fVar12 * fVar12;
-    if (fVar6 < fVar12) {
-      if (fVar12 < fVar7) {
-        fVar12 = (fVar12 - fVar6) / (fVar7 - fVar6);
-        fVar12 = fVar12 * (2.0 - fVar12);
+    fVar11 = shard->radius / fVar11;
+    fVar11 = fVar11 * fVar11;
+    if (fVar6 < fVar11) {
+      if (fVar11 < fVar7) {
+        fVar11 = (fVar11 - fVar6) / (fVar7 - fVar6);
+        fVar11 = fVar11 * (2.0 - fVar11);
       }
       else {
-        fVar12 = 1.0;
+        fVar11 = 1.0;
       }
       bVar8 = true;
       fVar6 = *(float *)((longlong)&glass_fall_delay->current + 4);
       auVar5 = vroundss_avx(ZEXT816(0),
                             ZEXT416((uint)((fVar6 - (fVar6 - (glass_fall_delay->current).value) *
-                                                    fVar12) * 1000.0 + 0.5)),1);
-      iVar10 = (int)auVar5._0_4_ + param_1->glassSys->time;
+                                                    fVar11) * 1000.0 + 0.5)),1);
+      iVar10 = (int)auVar5._0_4_ + work->glassSys->time;
     }
     else {
       bVar8 = false;
       iVar10 = 0x7fffffff;
     }
-    pFVar2[param_3].fallTime = iVar10;
+    pFVar2[newPieceIndex].fallTime = iVar10;
     if (!bVar8) {
-      if (param_5 != (FxGlassCrackEdge *)0x0) {
-        Glass_RotatePieceAroundEdge(param_1,param_2,pFVar11,param_5);
+      if (pivotEdge != (FxGlassCrackEdge *)0x0) {
+        Glass_RotatePieceAroundEdge(work,shard,piecePlace,pivotEdge);
       }
-      Glass_LinkPiece_Static(param_1->glassSys,param_3);
+      Glass_LinkPiece_Static(work->glassSys,newPieceIndex);
       return;
     }
-    if (pFVar2[param_4].physicsInstance != 0xffffffff) {
-      pFVar3[param_3].supportMask = 0;
+    if (pFVar2[basePieceIndex].physicsInstance != 0xffffffff) {
+      pFVar3[newPieceIndex].supportMask = 0;
     }
   }
-  if (param_1->glassSys->time == 0) {
-    Glass_FreePiece(param_1->glassSys,param_3);
+  if (work->glassSys->time == 0) {
+    Glass_FreePiece(work->glassSys,newPieceIndex);
   }
   else {
-    if (((pFVar3[param_4].flags & 8) != 0) && (pFVar3[param_3].supportMask == 0)) {
-      pFVar3[param_3].flags = pFVar3[param_3].flags | 8;
+    if (((pFVar3[basePieceIndex].flags & 8) != 0) && (pFVar3[newPieceIndex].supportMask == 0)) {
+      pFVar3[newPieceIndex].flags = pFVar3[newPieceIndex].flags | 8;
     }
-    Glass_StartImmediateFall(param_1,param_3,param_4);
+    Glass_StartImmediateFall(work,newPieceIndex,basePieceIndex);
   }
   return;
 }
@@ -2153,15 +2157,15 @@ Glass_SetupDynamics(FxGlassCrackWork *param_1,FxGlassShard *param_2,uint param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_StartDelayedFall(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   ushort uVar1;
   FxGlassPieceDynamics *pFVar2;
   uint uVar3;
-  hknpBodyId hVar4;
+  hknpBodyId bodyId;
+  int iVar4;
   int iVar5;
-  int iVar6;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   __m128 local_58;
@@ -2169,29 +2173,29 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pFVar2 = param_1->pieceDynamics;
-  uVar1 = param_1->pieceStates[param_2].flags;
+  pFVar2 = glassSys->pieceDynamics;
+  uVar1 = glassSys->pieceStates[pieceIndex].flags;
   if ((uVar1 & 4) == 0) {
-    param_1->pieceStates[param_2].flags = uVar1 | 8;
+    glassSys->pieceStates[pieceIndex].flags = uVar1 | 8;
   }
-  uVar3 = pFVar2[param_2].physicsInstance;
+  uVar3 = pFVar2[pieceIndex].physicsInstance;
   if (uVar3 == 0xffffffff) {
-    iVar5 = 0;
+    iVar4 = 0;
     if (s_glassRandSeed + 1 != 0x3fe9) {
-      iVar5 = s_glassRandSeed + 1;
+      iVar4 = s_glassRandSeed + 1;
     }
-    local_68.v[0] = *(float *)(&fx_randomTable + (longlong)iVar5 * 4) * 3.0 - 1.5;
-    iVar6 = 0;
-    if (iVar5 + 1 != 0x3fe9) {
-      iVar6 = iVar5 + 1;
+    local_68.v[0] = *(float *)(&fx_randomTable + (longlong)iVar4 * 4) * 3.0 - 1.5;
+    iVar5 = 0;
+    if (iVar4 + 1 != 0x3fe9) {
+      iVar5 = iVar4 + 1;
     }
-    s_glassRandSeed = iVar6 + 1;
-    local_68.v[1] = *(float *)(&fx_randomTable + (longlong)iVar6 * 4) * 3.0 - 1.5;
+    s_glassRandSeed = iVar5 + 1;
+    local_68.v[1] = *(float *)(&fx_randomTable + (longlong)iVar5 * 4) * 3.0 - 1.5;
     if (s_glassRandSeed == 0x3fe9) {
       s_glassRandSeed = 0;
     }
     local_68.v[2] = *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * 3.0 - 1.5;
-    Glass_SetupPieceFall(param_1,param_2,&vec3_origin,&local_68);
+    Glass_SetupPieceFall(glassSys,pieceIndex,&vec3_origin,&local_68);
   }
   else {
     uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,uVar3);
@@ -2202,10 +2206,10 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
                          "(Physics_GetNumRigidBodys( authWorldId, pieceDynamics->physicsInstance ) >= 1)"
                          ,"%s");
     }
-    hVar4.m_serialAndIndex =
+    bodyId.m_serialAndIndex =
          Physics_GetRigidBodyID
-                   (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar2[param_2].physicsInstance,0);
-    if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
+                   (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar2[pieceIndex].physicsInstance,0);
+    if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x4f2,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
@@ -2217,7 +2221,7 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
                          "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel when system is not initialized"
                         );
     }
-    if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
+    if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x139,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
@@ -2225,7 +2229,7 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
                         );
     }
     HavokPhysics_GetRigidBodyLinAngVel
-              (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar4,(hkVector4f *)&local_58,
+              (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,bodyId,(hkVector4f *)&local_58,
                (hkVector4f *)&local_48);
     local_68.v[1] = local_58.m128_f32[1] * 32.0;
     local_68.v[0] = local_58.m128_f32[0] * 32.0;
@@ -2233,7 +2237,7 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
     local_58.m128_f32[0] = local_48.m128_f32[0];
     local_58.m128_f32[2] = local_48.m128_f32[2];
     local_58.m128_f32[1] = local_48.m128_f32[1];
-    Glass_SetupPieceFall(param_1,param_2,&local_68,(vec3_t *)&local_58);
+    Glass_SetupPieceFall(glassSys,pieceIndex,&local_68,(vec3_t *)&local_58);
   }
   return;
 }
@@ -2256,35 +2260,35 @@ void __cdecl Glass_StartDelayedFall(FxGlassSystem *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_ConsiderBreakingPiece(FxGlassCrackWork *param_1,uint param_2)
+void __cdecl Glass_ConsiderBreakingPiece(FxGlassCrackWork *work,uint pieceIndex)
 
 {
   float fVar1;
   FxGlassPieceState *pFVar2;
   ushort uVar3;
   
-  pFVar2 = param_1->glassSys->pieceStates;
-  if (pFVar2[param_2].areaX2 <= param_1->maxPieceArea) {
-    if (pFVar2[param_2].supportMask == 0) {
+  pFVar2 = work->glassSys->pieceStates;
+  if (pFVar2[pieceIndex].areaX2 <= work->maxPieceArea) {
+    if (pFVar2[pieceIndex].supportMask == 0) {
       return;
     }
-    if (pFVar2[param_2].areaX2 <= param_1->maxEdgePieceArea) goto LAB_141fec8aa;
+    if (pFVar2[pieceIndex].areaX2 <= work->maxEdgePieceArea) goto LAB_141fec8aa;
   }
-  if (param_1->pieceStackLevel < 0x20) {
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-    param_1->pieceStack[param_1->pieceStackLevel] = uVar3;
-    param_1->pieceStackLevel = param_1->pieceStackLevel + 1;
+  if (work->pieceStackLevel < 0x20) {
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(pieceIndex);
+    work->pieceStack[work->pieceStackLevel] = uVar3;
+    work->pieceStackLevel = work->pieceStackLevel + 1;
     return;
   }
 LAB_141fec8aa:
-  if (((pFVar2[param_2].supportMask != 0) &&
-      (param_1->glassSys->pieceDynamics[param_2].fallTime == 0x7fffffff)) &&
-     (param_1->fringePieceCount < 0x20)) {
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-    param_1->fringePieces[param_1->fringePieceCount] = uVar3;
-    fVar1 = pFVar2[param_2].areaX2;
-    param_1->fringePieceCount = param_1->fringePieceCount + 1;
-    param_1->fringeAreaX2 = fVar1 + param_1->fringeAreaX2;
+  if (((pFVar2[pieceIndex].supportMask != 0) &&
+      (work->glassSys->pieceDynamics[pieceIndex].fallTime == 0x7fffffff)) &&
+     (work->fringePieceCount < 0x20)) {
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(pieceIndex);
+    work->fringePieces[work->fringePieceCount] = uVar3;
+    fVar1 = pFVar2[pieceIndex].areaX2;
+    work->fringePieceCount = work->fringePieceCount + 1;
+    work->fringeAreaX2 = fVar1 + work->fringeAreaX2;
   }
   return;
 }
@@ -2312,120 +2316,120 @@ LAB_141fec8aa:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_FinalizeShard(FxGlassCrackWork *param_1,FxGlassShard *param_2)
+void __cdecl Glass_FinalizeShard(FxGlassCrackWork *work,FxGlassShard *shard)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  byte bVar4;
-  short sVar5;
-  uint uVar6;
-  uint uVar7;
-  FxGlassPieceState *pFVar8;
-  FxGlassPiecePlace *pFVar9;
-  FxGlassPiecePlace *pFVar10;
-  FxGlassPieceState *pFVar11;
-  FxGlassDef *pFVar12;
-  FxGlassSystem *pFVar13;
-  float *pfVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  dvar_t *pdVar17;
-  byte bVar18;
-  byte bVar19;
-  uchar uVar20;
-  uint uVar21;
-  longlong lVar22;
-  longlong lVar23;
-  ulonglong uVar24;
-  ulonglong uVar25;
-  float fVar26;
+  byte vertCount;
+  short sVar4;
+  uint basePieceIndex;
+  uint uVar5;
+  FxGlassPieceState *pFVar6;
+  FxGlassPiecePlace *pFVar7;
+  FxGlassPiecePlace *pFVar8;
+  FxGlassPieceState *pFVar9;
+  FxGlassDef *pFVar10;
+  FxGlassSystem *pFVar11;
+  float *pfVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [16];
+  dvar_t *pdVar15;
+  byte holeDataCount;
+  byte crackDataCount;
+  uchar fanDataCount;
+  uint newPieceIndex;
+  longlong lVar16;
+  longlong lVar17;
+  ulonglong uVar18;
+  ulonglong uVar19;
+  float fVar20;
   
-  uVar6 = param_1->pieceIndex;
-  uVar24 = (ulonglong)uVar6;
-  bVar4 = (byte)param_2->loops[0].vertCount;
-  bVar18 = truncate_cast<unsigned_char,unsigned_int>(param_2->holeDataCount);
-  bVar19 = truncate_cast<unsigned_char,unsigned_int>(param_2->crackDataCount);
-  uVar20 = truncate_cast<unsigned_char,unsigned_int>(param_2->fanDataCount);
-  if (0x80 < (((uint)bVar19 - param_2->crackCount) - param_2->loopCount) + (uint)bVar18 + 1 +
-             (uint)bVar4) {
+  basePieceIndex = work->pieceIndex;
+  uVar18 = (ulonglong)basePieceIndex;
+  vertCount = (byte)shard->loops[0].vertCount;
+  holeDataCount = truncate_cast<unsigned_char,unsigned_int>(shard->holeDataCount);
+  crackDataCount = truncate_cast<unsigned_char,unsigned_int>(shard->crackDataCount);
+  fanDataCount = truncate_cast<unsigned_char,unsigned_int>(shard->fanDataCount);
+  if (0x80 < (((uint)crackDataCount - shard->crackCount) - shard->loopCount) + (uint)holeDataCount +
+             1 + (uint)vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x53f
                        ,ASSERT_TYPE_ASSERT,"(totalVertCount <= 128)","%s");
   }
-  uVar21 = Glass_AllocPiece(param_1->glassSys,bVar4,bVar18,bVar19,uVar20);
-  uVar25 = (ulonglong)uVar21;
-  if (uVar21 != 0xffff) {
-    lVar23 = uVar25 * 0x20;
-    pFVar8 = param_1->glassSys->pieceStates;
-    pFVar9 = param_1->glassSys->piecePlaces;
-    if ((ushort)pFVar8[uVar25].vertCount != param_2->loops[0].vertCount) {
+  newPieceIndex =
+       Glass_AllocPiece(work->glassSys,vertCount,holeDataCount,crackDataCount,fanDataCount);
+  uVar19 = (ulonglong)newPieceIndex;
+  if (newPieceIndex != 0xffff) {
+    lVar17 = uVar19 * 0x20;
+    pFVar6 = work->glassSys->pieceStates;
+    pFVar7 = work->glassSys->piecePlaces;
+    if ((ushort)pFVar6[uVar19].vertCount != shard->loops[0].vertCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x548,ASSERT_TYPE_SANITY,
                          "( newPieceState->vertCount ) == ( shard->loops[0].vertCount )",
                          "newPieceState->vertCount == shard->loops[0].vertCount\n\t%i, %i");
     }
-    fVar26 = (param_2->centroid).v[0];
-    fVar1 = (param_2->centroid).v[1];
-    pFVar10 = param_1->glassSys->piecePlaces;
-    pFVar11 = param_1->glassSys->pieceStates;
-    lVar22 = uVar24 * 0x20;
-    fVar2 = *(float *)((longlong)&param_1->axis + 4);
-    *(float *)(lVar23 + 0x10 + (longlong)pFVar9) =
-         fVar26 * *(float *)&param_1->axis + *(float *)(lVar22 + 0x10 + (longlong)pFVar10) +
-         fVar1 * *(float *)((longlong)&param_1->axis + 0xc);
-    fVar3 = *(float *)((longlong)&param_1->axis + 8);
-    *(float *)(lVar23 + 0x14 + (longlong)pFVar9) =
-         fVar26 * fVar2 + *(float *)(lVar22 + 0x14 + (longlong)pFVar10) +
-         fVar1 * *(float *)((longlong)&param_1->axis + 0x10);
-    *(float *)(lVar23 + 0x18 + (longlong)pFVar9) =
-         fVar26 * fVar3 + *(float *)(lVar22 + 0x18 + (longlong)pFVar10) +
-         fVar1 * *(float *)((longlong)&param_1->axis + 0x14);
-    pFVar9[uVar25].nextFree = pFVar10[uVar24].nextFree;
-    *(undefined4 *)(lVar23 + 4 + (longlong)pFVar9) = *(undefined4 *)(lVar22 + 4 + (longlong)pFVar10)
-    ;
-    *(undefined4 *)(lVar23 + 8 + (longlong)pFVar9) = *(undefined4 *)(lVar22 + 8 + (longlong)pFVar10)
-    ;
-    *(undefined4 *)(lVar23 + 0xc + (longlong)pFVar9) =
-         *(undefined4 *)(lVar22 + 0xc + (longlong)pFVar10);
-    *(float *)(lVar23 + 0x1c + (longlong)pFVar9) = param_2->radius;
-    pdVar17 = glass_shattered_scale;
-    if (((pFVar11[uVar24].flags & 1) == 0) ||
-       (fxWorld.glassGlob.defs[pFVar11[uVar24].defIndex].materialShattered ==
-        fxWorld.glassGlob.defs[pFVar11[uVar24].defIndex].material)) {
-      pFVar12 = param_1->def;
-      auVar15 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->packedCentroid).x));
-      auVar16 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->packedCentroid).y));
-      pFVar8[uVar25].texCoordOrigin.v[0] =
-           auVar15._0_4_ * pFVar12->texVecs[0].v[0] + pFVar11[uVar24].texCoordOrigin.v[0] +
-           auVar16._0_4_ * pFVar12->texVecs[0].v[1];
-      fVar26 = auVar15._0_4_ * pFVar12->texVecs[1].v[0] + pFVar11[uVar24].texCoordOrigin.v[1] +
-               auVar16._0_4_ * *(float *)((longlong)pFVar12->texVecs + 0xc);
+    fVar20 = (shard->centroid).v[0];
+    fVar1 = (shard->centroid).v[1];
+    pFVar8 = work->glassSys->piecePlaces;
+    pFVar9 = work->glassSys->pieceStates;
+    lVar16 = uVar18 * 0x20;
+    fVar2 = *(float *)((longlong)&work->axis + 4);
+    *(float *)(lVar17 + 0x10 + (longlong)pFVar7) =
+         fVar20 * *(float *)&work->axis + *(float *)(lVar16 + 0x10 + (longlong)pFVar8) +
+         fVar1 * *(float *)((longlong)&work->axis + 0xc);
+    fVar3 = *(float *)((longlong)&work->axis + 8);
+    *(float *)(lVar17 + 0x14 + (longlong)pFVar7) =
+         fVar20 * fVar2 + *(float *)(lVar16 + 0x14 + (longlong)pFVar8) +
+         fVar1 * *(float *)((longlong)&work->axis + 0x10);
+    *(float *)(lVar17 + 0x18 + (longlong)pFVar7) =
+         fVar20 * fVar3 + *(float *)(lVar16 + 0x18 + (longlong)pFVar8) +
+         fVar1 * *(float *)((longlong)&work->axis + 0x14);
+    pFVar7[uVar19].nextFree = pFVar8[uVar18].nextFree;
+    *(undefined4 *)(lVar17 + 4 + (longlong)pFVar7) = *(undefined4 *)(lVar16 + 4 + (longlong)pFVar8);
+    *(undefined4 *)(lVar17 + 8 + (longlong)pFVar7) = *(undefined4 *)(lVar16 + 8 + (longlong)pFVar8);
+    *(undefined4 *)(lVar17 + 0xc + (longlong)pFVar7) =
+         *(undefined4 *)(lVar16 + 0xc + (longlong)pFVar8);
+    *(float *)(lVar17 + 0x1c + (longlong)pFVar7) = shard->radius;
+    pdVar15 = glass_shattered_scale;
+    if (((pFVar9[uVar18].flags & 1) == 0) ||
+       (fxWorld.glassGlob.defs[pFVar9[uVar18].defIndex].materialShattered ==
+        fxWorld.glassGlob.defs[pFVar9[uVar18].defIndex].material)) {
+      pFVar10 = work->def;
+      auVar13 = vcvtdq2ps_avx(ZEXT416((uint)(int)(shard->packedCentroid).x));
+      auVar14 = vcvtdq2ps_avx(ZEXT416((uint)(int)(shard->packedCentroid).y));
+      pFVar6[uVar19].texCoordOrigin.v[0] =
+           auVar13._0_4_ * pFVar10->texVecs[0].v[0] + pFVar9[uVar18].texCoordOrigin.v[0] +
+           auVar14._0_4_ * pFVar10->texVecs[0].v[1];
+      fVar20 = auVar13._0_4_ * pFVar10->texVecs[1].v[0] + pFVar9[uVar18].texCoordOrigin.v[1] +
+               auVar14._0_4_ * *(float *)((longlong)pFVar10->texVecs + 0xc);
     }
     else {
-      sVar5 = (param_2->packedCentroid).y;
-      pFVar8[uVar25].texCoordOrigin.v[0] =
-           ((float)(int)(param_2->packedCentroid).x * 0.03125) /
-           (glass_shattered_scale->current).value + pFVar11[uVar24].texCoordOrigin.v[0];
-      fVar26 = ((float)(int)sVar5 * 0.03125) / (pdVar17->current).value +
-               pFVar11[uVar24].texCoordOrigin.v[1];
+      sVar4 = (shard->packedCentroid).y;
+      pFVar6[uVar19].texCoordOrigin.v[0] =
+           ((float)(int)(shard->packedCentroid).x * 0.03125) /
+           (glass_shattered_scale->current).value + pFVar9[uVar18].texCoordOrigin.v[0];
+      fVar20 = ((float)(int)sVar4 * 0.03125) / (pdVar15->current).value +
+               pFVar9[uVar18].texCoordOrigin.v[1];
     }
-    pFVar8[uVar25].texCoordOrigin.v[1] = fVar26;
-    pFVar13 = param_1->glassSys;
-    pFVar8[uVar25].supportMask = param_2->supportMask;
-    pFVar8[uVar25].initIndex = pFVar11[uVar24].initIndex;
-    pFVar8[uVar25].defIndex = pFVar11[uVar24].defIndex;
-    uVar7 = param_2->geoDataUsed;
-    pFVar8[uVar25].flags = pFVar11[uVar24].flags & 0xfffb | 2;
-    pFVar8[uVar25].areaX2 = param_2->areaX2;
-    pfVar14 = pFVar13->halfThickness;
-    pfVar14[uVar25] = pfVar14[uVar24];
-    memcpy(pFVar13->geoData + pFVar8[uVar25].geoDataStart,param_2->geoData,(ulonglong)uVar7 << 2);
-    Glass_SetupDynamics(param_1,param_2,uVar21,uVar6,(FxGlassCrackEdge *)0x0);
-    if ((param_1->glassSys->isInUse[uVar21 >> 5] & 0x80000000U >> ((byte)uVar21 & 0x1f)) != 0) {
-      Glass_ConsiderBreakingPiece(param_1,uVar21);
+    pFVar6[uVar19].texCoordOrigin.v[1] = fVar20;
+    pFVar11 = work->glassSys;
+    pFVar6[uVar19].supportMask = shard->supportMask;
+    pFVar6[uVar19].initIndex = pFVar9[uVar18].initIndex;
+    pFVar6[uVar19].defIndex = pFVar9[uVar18].defIndex;
+    uVar5 = shard->geoDataUsed;
+    pFVar6[uVar19].flags = pFVar9[uVar18].flags & 0xfffb | 2;
+    pFVar6[uVar19].areaX2 = shard->areaX2;
+    pfVar12 = pFVar11->halfThickness;
+    pfVar12[uVar19] = pfVar12[uVar18];
+    memcpy(pFVar11->geoData + pFVar6[uVar19].geoDataStart,shard->geoData,(ulonglong)uVar5 << 2);
+    Glass_SetupDynamics(work,shard,newPieceIndex,basePieceIndex,(FxGlassCrackEdge *)0x0);
+    if ((work->glassSys->isInUse[newPieceIndex >> 5] & 0x80000000U >> ((byte)newPieceIndex & 0x1f))
+        != 0) {
+      Glass_ConsiderBreakingPiece(work,newPieceIndex);
     }
   }
   return;
@@ -2436,8 +2440,7 @@ void __cdecl Glass_FinalizeShard(FxGlassCrackWork *param_1,FxGlassShard *param_2
 // global s_glassRandSeed register:00000000 HighGlobal int (4)
 
 void __cdecl
-Glass_DeflectVectorWithSign
-          (float param_1,float param_2,float param_3,vec2_t *param_4,vec2_t *param_5)
+Glass_DeflectVectorWithSign(float cosMin,float cosMax,float sign,vec2_t *inDir,vec2_t *outDir)
 
 {
   float fVar1;
@@ -2445,7 +2448,7 @@ Glass_DeflectVectorWithSign
   float fVar3;
   float fVar4;
   
-  if (param_2 <= param_1) {
+  if (cosMax <= cosMin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x5b9
                        ,ASSERT_TYPE_ASSERT,"( cosMin ) < ( cosMax )","%s < %s\n\t%g, %g");
@@ -2454,14 +2457,13 @@ Glass_DeflectVectorWithSign
   if (s_glassRandSeed == 0x3fe9) {
     s_glassRandSeed = 0;
   }
-  fVar1 = param_4->v[1];
+  fVar1 = inDir->v[1];
   fVar3 = *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) *
-          *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * (param_1 - param_2) +
-          param_2;
-  fVar2 = param_4->v[0];
-  fVar4 = SQRT(1.0 - fVar3 * fVar3) * param_3;
-  param_5->v[0] = fVar3 * fVar2 - fVar4 * fVar1;
-  param_5->v[1] = fVar3 * fVar1 + fVar4 * fVar2;
+          *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * (cosMin - cosMax) + cosMax;
+  fVar2 = inDir->v[0];
+  fVar4 = SQRT(1.0 - fVar3 * fVar3) * sign;
+  outDir->v[0] = fVar3 * fVar2 - fVar4 * fVar1;
+  outDir->v[1] = fVar3 * fVar1 + fVar4 * fVar2;
   return;
 }
 
@@ -2485,8 +2487,8 @@ Glass_DeflectVectorWithSign
 
 bool __cdecl
 Glass_DoesSegmentIntersectEitherEdge
-          (FxGlassCrackWork *param_1,vec2_t *param_2,vec2_t *param_3,FxGlassCrackEdge *param_4,
-          FxGlassCrackEdge *param_5)
+          (FxGlassCrackWork *work,vec2_t *start,vec2_t *end,FxGlassCrackEdge *edgePrev,
+          FxGlassCrackEdge *edge)
 
 {
   float fVar1;
@@ -2501,47 +2503,46 @@ Glass_DoesSegmentIntersectEitherEdge
   bool bVar10;
   ulonglong uVar11;
   
-  if (param_4 == (FxGlassCrackEdge *)0x0) {
+  if (edgePrev == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x5d7
                        ,ASSERT_TYPE_ASSERT,"(edgePrev)","%s");
   }
-  if (param_5 == (FxGlassCrackEdge *)0x0) {
+  if (edge == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x5d8
                        ,ASSERT_TYPE_ASSERT,"(edge)","%s");
   }
-  bVar4 = (param_5->field0_0x0)._s_0.i0;
-  if ((param_4->field0_0x0)._s_0.i1 != bVar4) {
+  bVar4 = (edge->field0_0x0)._s_0.i0;
+  if ((edgePrev->field0_0x0)._s_0.i1 != bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x5d9
                        ,ASSERT_TYPE_ASSERT,"( edgePrev->i1 ) == ( edge->i0 )","%s == %s\n\t%i, %i");
   }
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  fVar3 = *(float *)((longlong)&param_1->_padding_ + (ulonglong)bVar4 * 8 + 4);
-  fVar5 = param_3->v[0] - fVar3;
+  fVar1 = start->v[0];
+  fVar2 = start->v[1];
+  fVar3 = *(float *)((longlong)&work->_padding_ + (ulonglong)bVar4 * 8 + 4);
+  fVar5 = end->v[0] - fVar3;
   fVar3 = fVar1 - fVar3;
-  fVar6 = param_3->v[1] - *(float *)(&param_1->_padding_ + bVar4);
-  fVar7 = fVar2 - *(float *)(&param_1->_padding_ + bVar4);
-  fVar8 = param_3->v[1] - fVar2;
-  fVar9 = param_3->v[0] - fVar1;
-  if ((((fVar5 * *(float *)((longlong)&param_5->field0_0x0 + 0xc) -
-        fVar6 * *(float *)((longlong)&param_5->field0_0x0 + 8)) *
-        (fVar3 * *(float *)((longlong)&param_5->field0_0x0 + 0xc) -
-        fVar7 * *(float *)((longlong)&param_5->field0_0x0 + 8)) < 0.0) &&
-      (uVar11 = (ulonglong)(param_5->field0_0x0)._s_0.i1,
-      ((*(float *)((longlong)&param_1->_padding_ + uVar11 * 8 + 4) - fVar1) * fVar8 -
-      (*(float *)(&param_1->_padding_ + uVar11) - fVar2) * fVar9) * (fVar9 * fVar7 - fVar3 * fVar8)
-      < 0.0)) ||
-     (((fVar5 * *(float *)((longlong)&param_4->field0_0x0 + 0xc) -
-       fVar6 * *(float *)((longlong)&param_4->field0_0x0 + 8)) *
-       (fVar3 * *(float *)((longlong)&param_4->field0_0x0 + 0xc) -
-       fVar7 * *(float *)((longlong)&param_4->field0_0x0 + 8)) < 0.0 &&
-      (uVar11 = (ulonglong)(param_4->field0_0x0)._s_0.i0,
-      ((*(float *)((longlong)&param_1->_padding_ + uVar11 * 8 + 4) - fVar1) * fVar8 -
-      (*(float *)(&param_1->_padding_ + uVar11) - fVar2) * fVar9) * (fVar7 * fVar9 - fVar3 * fVar8)
-      < 0.0)))) {
+  fVar6 = end->v[1] - *(float *)(&work->_padding_ + bVar4);
+  fVar7 = fVar2 - *(float *)(&work->_padding_ + bVar4);
+  fVar8 = end->v[1] - fVar2;
+  fVar9 = end->v[0] - fVar1;
+  if ((((fVar5 * *(float *)((longlong)&edge->field0_0x0 + 0xc) -
+        fVar6 * *(float *)((longlong)&edge->field0_0x0 + 8)) *
+        (fVar3 * *(float *)((longlong)&edge->field0_0x0 + 0xc) -
+        fVar7 * *(float *)((longlong)&edge->field0_0x0 + 8)) < 0.0) &&
+      (uVar11 = (ulonglong)(edge->field0_0x0)._s_0.i1,
+      ((*(float *)((longlong)&work->_padding_ + uVar11 * 8 + 4) - fVar1) * fVar8 -
+      (*(float *)(&work->_padding_ + uVar11) - fVar2) * fVar9) * (fVar9 * fVar7 - fVar3 * fVar8) <
+      0.0)) || (((fVar5 * *(float *)((longlong)&edgePrev->field0_0x0 + 0xc) -
+                 fVar6 * *(float *)((longlong)&edgePrev->field0_0x0 + 8)) *
+                 (fVar3 * *(float *)((longlong)&edgePrev->field0_0x0 + 0xc) -
+                 fVar7 * *(float *)((longlong)&edgePrev->field0_0x0 + 8)) < 0.0 &&
+                (uVar11 = (ulonglong)(edgePrev->field0_0x0)._s_0.i0,
+                ((*(float *)((longlong)&work->_padding_ + uVar11 * 8 + 4) - fVar1) * fVar8 -
+                (*(float *)(&work->_padding_ + uVar11) - fVar2) * fVar9) *
+                (fVar7 * fVar9 - fVar3 * fVar8) < 0.0)))) {
     bVar10 = true;
   }
   else {
@@ -2570,216 +2571,214 @@ Glass_DoesSegmentIntersectEitherEdge
 
 void __cdecl
 Glass_TraceCrackAgainstEdge
-          (FxGlassCrackWork *param_1,FxGlassClipSegment *param_2,vec2_t *param_3,
-          FxGlassCrackEdge *param_4,FxGlassCrackEdge *param_5)
+          (FxGlassCrackWork *work,FxGlassClipSegment *clip,vec2_t *start,FxGlassCrackEdge *edgeIter,
+          FxGlassCrackEdge *edgeIterPrev)
 
 {
-  vec2_t *pvVar1;
+  vec2_t *end;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  FxGlassCrackEdge *pFVar5;
+  FxGlassCrackEdge *pFVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  bool bVar11;
-  ulonglong uVar12;
-  FxGlassCrackEdge *pFVar13;
+  bool bVar10;
+  ulonglong uVar11;
+  FxGlassCrackEdge *pFVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  float fVar17;
   float fVar18;
-  float fVar19;
+  float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
+  undefined1 auVar23 [16];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
-  float fVar29;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  undefined1 auVar25 [64];
+  undefined1 auVar27 [64];
+  float fVar28;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
+  undefined1 auVar24 [64];
   
-  fVar2 = *(float *)((longlong)&param_4->field0_0x0 + 8);
-  fVar3 = *(float *)((longlong)&param_4->field0_0x0 + 0xc);
-  fVar26 = fVar2 * (param_2->dir).v[1] - fVar3 * (param_2->dir).v[0];
-  auVar24._0_12_ = ZEXT812(0);
-  auVar24._12_4_ = 0;
-  auVar25 = ZEXT1664(auVar24);
-  fVar23 = 0.0;
+  fVar1 = *(float *)((longlong)&edgeIter->field0_0x0 + 8);
+  fVar2 = *(float *)((longlong)&edgeIter->field0_0x0 + 0xc);
+  fVar25 = fVar1 * (clip->dir).v[1] - fVar2 * (clip->dir).v[0];
+  auVar23._0_12_ = ZEXT812(0);
+  auVar23._12_4_ = 0;
+  auVar24 = ZEXT1664(auVar23);
+  fVar22 = 0.0;
+  if (fVar25 <= 0.0) {
+    return;
+  }
+  uVar11 = (ulonglong)(edgeIter->field0_0x0)._s_0.i0;
+  fVar6 = start->v[0] - *(float *)((longlong)&work->_padding_ + uVar11 * 8 + 4);
+  fVar7 = start->v[1] - *(float *)(&work->_padding_ + uVar11);
+  fVar26 = fVar6 * fVar2 - fVar7 * fVar1;
+  auVar27 = ZEXT464((uint)fVar26);
   if (fVar26 <= 0.0) {
     return;
   }
-  uVar12 = (ulonglong)(param_4->field0_0x0)._s_0.i0;
-  fVar7 = param_3->v[0] - *(float *)((longlong)&param_1->_padding_ + uVar12 * 8 + 4);
-  fVar8 = param_3->v[1] - *(float *)(&param_1->_padding_ + uVar12);
-  fVar27 = fVar7 * fVar3 - fVar8 * fVar2;
-  auVar28 = ZEXT464((uint)fVar27);
-  if (fVar27 <= 0.0) {
+  fVar5 = fVar25 * 0.01;
+  fVar3 = clip->len;
+  fVar8 = fVar26 - fVar3 * fVar25;
+  if (fVar5 < fVar8) {
     return;
   }
-  fVar6 = fVar26 * 0.01;
-  fVar4 = param_2->len;
-  fVar9 = fVar27 - fVar4 * fVar26;
-  if (fVar6 < fVar9) {
+  fVar21 = fVar25 * 4.0;
+  fVar28 = fVar6 * (clip->dir).v[1] - fVar7 * (clip->dir).v[0];
+  if (fVar28 < -fVar21) {
     return;
   }
-  fVar22 = fVar26 * 4.0;
-  fVar29 = fVar7 * (param_2->dir).v[1] - fVar8 * (param_2->dir).v[0];
-  if (fVar29 < -fVar22) {
+  fVar17 = fVar25 * (edgeIter->field0_0x0)._s_0.len;
+  if (fVar17 + fVar21 < fVar28) {
     return;
   }
-  fVar18 = fVar26 * (param_4->field0_0x0)._s_0.len;
-  if (fVar18 + fVar22 < fVar29) {
+  fVar17 = fVar17 * 0.5;
+  fVar28 = fVar28 - fVar17;
+  fVar17 = fVar17 - ABS(fVar28);
+  if (fVar21 <= fVar17) {
+    clip->len = fVar26 / fVar25;
+    clip->hitEdgePrev = edgeIterPrev;
+    clip->isBad = 0;
+    clip->wasDeflected = 0;
+    clip->hitAtVertex = 0;
+    clip->hitEdge = edgeIter;
     return;
   }
-  fVar18 = fVar18 * 0.5;
-  fVar29 = fVar29 - fVar18;
-  fVar18 = fVar18 - ABS(fVar29);
-  if (fVar22 <= fVar18) {
-    param_2->len = fVar27 / fVar26;
-    param_2->hitEdgePrev = param_5;
-    param_2->isBad = 0;
-    param_2->wasDeflected = 0;
-    param_2->hitAtVertex = 0;
-    param_2->hitEdge = param_4;
-    return;
-  }
-  fVar14 = ABS(fVar18);
-  if (fVar6 < fVar14 == 0) {
-    if (param_2->hitAtVertex != 0) {
-      if (fVar29 <= 0.0) {
-        pFVar13 = param_2->hitEdge;
+  fVar13 = ABS(fVar17);
+  if (fVar5 < fVar13 == 0) {
+    if (clip->hitAtVertex != 0) {
+      if (fVar28 <= 0.0) {
+        pFVar12 = clip->hitEdge;
       }
       else {
-        pFVar13 = param_2->hitEdgePrev;
+        pFVar12 = clip->hitEdgePrev;
       }
-      if (param_4 == pFVar13) {
+      if (edgeIter == pFVar12) {
         return;
       }
-      if (fVar6 * -2.0 < fVar9) {
-        pFVar13 = param_4;
-        if (0.0 < fVar29) {
-          pFVar13 = (param_4->field0_0x0)._s_0.next;
+      if (fVar5 * -2.0 < fVar8) {
+        pFVar12 = edgeIter;
+        if (0.0 < fVar28) {
+          pFVar12 = (edgeIter->field0_0x0)._s_0.next;
         }
-        pFVar5 = param_2->hitEdge;
-        fVar2 = (param_2->dir).v[1];
-        fVar3 = (param_2->dir).v[0];
-        fVar7 = (fVar3 * *(float *)((longlong)&pFVar13->field0_0x0 + 8) +
-                fVar2 * *(float *)((longlong)&pFVar13->field0_0x0 + 0xc)) - 1.0;
+        pFVar4 = clip->hitEdge;
+        fVar1 = (clip->dir).v[1];
+        fVar2 = (clip->dir).v[0];
+        fVar6 = (fVar2 * *(float *)((longlong)&pFVar12->field0_0x0 + 8) +
+                fVar1 * *(float *)((longlong)&pFVar12->field0_0x0 + 0xc)) - 1.0;
+        auVar15._0_4_ = -fVar6;
+        auVar15._4_4_ = 0x80000000;
+        auVar15._8_4_ = 0x80000000;
+        auVar15._12_4_ = 0x80000000;
+        fVar7 = (fVar2 * *(float *)((longlong)&pFVar4->field0_0x0 + 8) +
+                fVar1 * *(float *)((longlong)&pFVar4->field0_0x0 + 0xc)) - 1.0;
+        auVar19 = vcmpss_avx(auVar23,ZEXT416((uint)(fVar1 * *(float *)((longlong)
+                                                                       &pFVar12->field0_0x0 + 8) -
+                                                   fVar2 * *(float *)((longlong)&pFVar12->field0_0x0
+                                                                     + 0xc))),2);
+        auVar19 = vblendvps_avx(auVar15,ZEXT416((uint)fVar6),auVar19);
         auVar16._0_4_ = -fVar7;
         auVar16._4_4_ = 0x80000000;
         auVar16._8_4_ = 0x80000000;
         auVar16._12_4_ = 0x80000000;
-        fVar8 = (fVar3 * *(float *)((longlong)&pFVar5->field0_0x0 + 8) +
-                fVar2 * *(float *)((longlong)&pFVar5->field0_0x0 + 0xc)) - 1.0;
-        auVar20 = vcmpss_avx(auVar24,ZEXT416((uint)(fVar2 * *(float *)((longlong)
-                                                                       &pFVar13->field0_0x0 + 8) -
-                                                   fVar3 * *(float *)((longlong)&pFVar13->field0_0x0
-                                                                     + 0xc))),2);
-        auVar20 = vblendvps_avx(auVar16,ZEXT416((uint)fVar7),auVar20);
-        auVar17._0_4_ = -fVar8;
-        auVar17._4_4_ = 0x80000000;
-        auVar17._8_4_ = 0x80000000;
-        auVar17._12_4_ = 0x80000000;
-        auVar24 = vcmpss_avx(auVar24,ZEXT416((uint)(fVar2 * *(float *)((longlong)&pFVar5->field0_0x0
+        auVar23 = vcmpss_avx(auVar23,ZEXT416((uint)(fVar1 * *(float *)((longlong)&pFVar4->field0_0x0
                                                                       + 8) -
-                                                   fVar3 * *(float *)((longlong)&pFVar5->field0_0x0
+                                                   fVar2 * *(float *)((longlong)&pFVar4->field0_0x0
                                                                      + 0xc))),2);
-        auVar24 = vblendvps_avx(auVar17,ZEXT416((uint)fVar8),auVar24);
-        if (auVar24._0_4_ < auVar20._0_4_) {
+        auVar23 = vblendvps_avx(auVar16,ZEXT416((uint)fVar7),auVar23);
+        if (auVar23._0_4_ < auVar19._0_4_) {
           return;
         }
       }
     }
   }
   else {
-    if ((param_2->wasDeflected == 0) && (fVar6 * -0.5 <= fVar18)) {
-      param_2->hitAtVertex = 0;
-      param_2->isBad = 1;
+    if ((clip->wasDeflected == 0) && (fVar5 * -0.5 <= fVar17)) {
+      clip->hitAtVertex = 0;
+      clip->isBad = 1;
     }
-    if (0.0 < fVar29) {
-      uVar12 = (ulonglong)(param_4->field0_0x0)._s_0.i1;
+    if (0.0 < fVar28) {
+      uVar11 = (ulonglong)(edgeIter->field0_0x0)._s_0.i1;
     }
-    pvVar1 = (vec2_t *)((longlong)&param_1->_padding_ + uVar12 * 8 + 4);
-    fVar9 = pvVar1->v[0] - param_3->v[0];
-    fVar10 = pvVar1->v[1] - param_3->v[1];
-    fVar19 = SQRT(fVar10 * fVar10 + fVar9 * fVar9);
-    auVar20 = ZEXT416((uint)fVar19);
-    auVar21 = ZEXT1664(auVar20);
-    auVar24 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-    auVar24 = vblendvps_avx(auVar20,SUB6416(ZEXT464(0x3f800000),0),auVar24);
-    fVar15 = 1.0 / auVar24._0_4_;
-    fVar9 = fVar9 * fVar15;
-    fVar10 = fVar10 * fVar15;
-    if ((fVar4 < fVar19) && (fVar18 <= 0.0)) {
+    end = (vec2_t *)((longlong)&work->_padding_ + uVar11 * 8 + 4);
+    fVar8 = end->v[0] - start->v[0];
+    fVar9 = end->v[1] - start->v[1];
+    fVar18 = SQRT(fVar9 * fVar9 + fVar8 * fVar8);
+    auVar19 = ZEXT416((uint)fVar18);
+    auVar20 = ZEXT1664(auVar19);
+    auVar23 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+    auVar23 = vblendvps_avx(auVar19,SUB6416(ZEXT464(0x3f800000),0),auVar23);
+    fVar14 = 1.0 / auVar23._0_4_;
+    fVar8 = fVar8 * fVar14;
+    fVar9 = fVar9 * fVar14;
+    if ((fVar3 < fVar18) && (fVar17 <= 0.0)) {
       return;
     }
-    if ((param_2->hitAtVertex != 0) && (fVar4 - 0.02 < fVar19)) {
-      if (param_2->wasDeflected == 0) {
+    if ((clip->hitAtVertex != 0) && (fVar3 - 0.02 < fVar18)) {
+      if (clip->wasDeflected == 0) {
         return;
       }
-      if (param_2->deflectLen < fVar19) {
-        fVar2 = fVar2 * (param_2->deflectDir).v[1] - fVar3 * (param_2->deflectDir).v[0];
-        if (fVar2 <= 0.0) {
+      if (clip->deflectLen < fVar18) {
+        fVar1 = fVar1 * (clip->deflectDir).v[1] - fVar2 * (clip->deflectDir).v[0];
+        if (fVar1 <= 0.0) {
           return;
         }
-        if (fVar2 * 0.01 < fVar27 - param_2->deflectLen * fVar2) {
+        if (fVar1 * 0.01 < fVar26 - clip->deflectLen * fVar1) {
           return;
         }
-        fVar3 = (param_2->deflectDir).v[1] * fVar7 - (param_2->deflectDir).v[0] * fVar8;
-        if (fVar3 < fVar2 * -4.0) {
+        fVar2 = (clip->deflectDir).v[1] * fVar6 - (clip->deflectDir).v[0] * fVar7;
+        if (fVar2 < fVar1 * -4.0) {
           return;
         }
-        if (((param_4->field0_0x0)._s_0.len + 4.0) * fVar2 < fVar3) {
+        if (((edgeIter->field0_0x0)._s_0.len + 4.0) * fVar1 < fVar2) {
           return;
         }
       }
     }
-    if (param_2->hitEdge != (FxGlassCrackEdge *)0x0) {
-      bVar11 = Glass_DoesSegmentIntersectEitherEdge
-                         (param_1,(vec2_t *)
-                                  ((longlong)&param_1->_padding_ +
-                                  (ulonglong)param_2->startIndex * 8 + 4),pvVar1,
-                          param_2->hitEdgePrev,param_2->hitEdge);
-      fVar23 = auVar25._0_4_;
-      fVar19 = auVar21._0_4_;
-      fVar27 = auVar28._0_4_;
-      if (bVar11) {
+    if (clip->hitEdge != (FxGlassCrackEdge *)0x0) {
+      bVar10 = Glass_DoesSegmentIntersectEitherEdge
+                         (work,(vec2_t *)
+                               ((longlong)&work->_padding_ + (ulonglong)clip->startIndex * 8 + 4),
+                          end,clip->hitEdgePrev,clip->hitEdge);
+      fVar22 = auVar24._0_4_;
+      fVar18 = auVar20._0_4_;
+      fVar26 = auVar27._0_4_;
+      if (bVar10) {
         return;
       }
     }
-    if (fVar10 * (param_2->baseDir).v[1] + fVar9 * (param_2->baseDir).v[0] < param_2->deflectLimit)
-    {
-      if (fVar18 <= fVar23) {
+    if (fVar9 * (clip->baseDir).v[1] + fVar8 * (clip->baseDir).v[0] < clip->deflectLimit) {
+      if (fVar17 <= fVar22) {
         return;
       }
-      param_2->wasDeflected = 0;
-      param_2->hitAtVertex = 0;
-      param_2->isBad = (uint)(fVar18 < fVar22 * 0.5);
-      param_2->len = fVar27 / fVar26;
+      clip->wasDeflected = 0;
+      clip->hitAtVertex = 0;
+      clip->isBad = (uint)(fVar17 < fVar21 * 0.5);
+      clip->len = fVar26 / fVar25;
       goto LAB_141ff74f8;
     }
-    param_2->deflectLen = fVar19;
-    (param_2->deflectDir).v[0] = fVar9;
-    (param_2->deflectDir).v[1] = fVar10;
+    clip->deflectLen = fVar18;
+    (clip->deflectDir).v[0] = fVar8;
+    (clip->deflectDir).v[1] = fVar9;
   }
-  param_2->len = fVar27 / fVar26;
-  param_2->isBad = 0;
-  param_2->hitAtVertex = 1;
-  param_2->wasDeflected = (uint)(fVar6 < fVar14);
-  if (fVar23 < fVar29) {
-    param_2->hitEdge = (param_4->field0_0x0)._s_0.next;
-    param_2->hitEdgePrev = param_4;
+  clip->len = fVar26 / fVar25;
+  clip->isBad = 0;
+  clip->hitAtVertex = 1;
+  clip->wasDeflected = (uint)(fVar5 < fVar13);
+  if (fVar22 < fVar28) {
+    clip->hitEdge = (edgeIter->field0_0x0)._s_0.next;
+    clip->hitEdgePrev = edgeIter;
     return;
   }
 LAB_141ff74f8:
-  param_2->hitEdgePrev = param_5;
-  param_2->hitEdge = param_4;
+  clip->hitEdgePrev = edgeIterPrev;
+  clip->hitEdge = edgeIter;
   return;
 }
 
@@ -2803,29 +2802,29 @@ LAB_141ff74f8:
 
 void __cdecl
 Glass_ClipSegmentWithinEdgeLoop
-          (FxGlassCrackWork *param_1,FxGlassClipSegment *param_2,FxGlassCrackEdge *param_3)
+          (FxGlassCrackWork *work,FxGlassClipSegment *clip,FxGlassCrackEdge *edgeLoop)
 
 {
   uint uVar1;
-  FxGlassCrackEdge *pFVar2;
-  FxGlassCrackEdge *pFVar3;
+  FxGlassCrackEdge *edgeIter;
+  FxGlassCrackEdge *edgeIterPrev;
   
-  if (param_1 == (FxGlassCrackWork *)0x0) {
+  if (work == (FxGlassCrackWork *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x6c4
                        ,ASSERT_TYPE_ASSERT,"(work)","%s");
   }
-  if (param_2 == (FxGlassClipSegment *)0x0) {
+  if (clip == (FxGlassClipSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x6c5
                        ,ASSERT_TYPE_ASSERT,"(clip)","%s");
   }
-  if (param_3 == (FxGlassCrackEdge *)0x0) {
+  if (edgeLoop == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x6c6
                        ,ASSERT_TYPE_ASSERT,"(edgeLoop)","%s");
   }
-  if ((uint)param_1->_padding_ <= (uint)((longlong)param_3 + (-0xbf8 - (longlong)param_1) >> 5)) {
+  if ((uint)work->_padding_ <= (uint)((longlong)edgeLoop + (-0xbf8 - (longlong)work) >> 5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x6c7
                        ,ASSERT_TYPE_ASSERT,
@@ -2833,26 +2832,24 @@ Glass_ClipSegmentWithinEdgeLoop
                        "edgeLoop - work->edges doesn\'t index work->edgeCount\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = param_2->startIndex;
-  pFVar3 = param_3;
+  uVar1 = clip->startIndex;
+  edgeIterPrev = edgeLoop;
   while( true ) {
-    pFVar2 = (pFVar3->field0_0x0)._s_0.next;
-    if (pFVar2 == (FxGlassCrackEdge *)0x0) {
+    edgeIter = (edgeIterPrev->field0_0x0)._s_0.next;
+    if (edgeIter == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x6cf,ASSERT_TYPE_ASSERT,"(edgeIter)","%s");
     }
-    if ((uint)param_1->_padding_ <= (uint)((longlong)pFVar2 + (-0xbf8 - (longlong)param_1) >> 5))
-    break;
-    if (((uint)(pFVar2->field0_0x0)._s_0.i0 != param_2->startIndex) &&
-       ((uint)(pFVar2->field0_0x0)._s_0.i1 != param_2->startIndex)) {
+    if ((uint)work->_padding_ <= (uint)((longlong)edgeIter + (-0xbf8 - (longlong)work) >> 5)) break;
+    if (((uint)(edgeIter->field0_0x0)._s_0.i0 != clip->startIndex) &&
+       ((uint)(edgeIter->field0_0x0)._s_0.i1 != clip->startIndex)) {
       Glass_TraceCrackAgainstEdge
-                (param_1,param_2,
-                 (vec2_t *)((longlong)&param_1->_padding_ + (ulonglong)uVar1 * 8 + 4),pFVar2,pFVar3)
-      ;
+                (work,clip,(vec2_t *)((longlong)&work->_padding_ + (ulonglong)uVar1 * 8 + 4),
+                 edgeIter,edgeIterPrev);
     }
-    pFVar3 = pFVar2;
-    if (pFVar2 == param_3) {
+    edgeIterPrev = edgeIter;
+    if (edgeIter == edgeLoop) {
       return;
     }
   }
@@ -2882,7 +2879,7 @@ Glass_ClipSegmentWithinEdgeLoop
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Glass_SplitTwin(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrackEdge *param_3)
+Glass_SplitTwin(FxGlassCrackWork *work,FxGlassCrackEdge *edge01,FxGlassCrackEdge *edge12)
 
 {
   FxGlassCrackEdge *pFVar1;
@@ -2891,45 +2888,45 @@ Glass_SplitTwin(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrack
   FxGlassCrackEdge *pFVar4;
   uint uVar5;
   
-  if (((param_2->field0_0x0)._s_0.next != param_3) ||
-     ((param_2->field0_0x0)._s_0.i1 != (param_3->field0_0x0)._s_0.i0)) {
+  if (((edge01->field0_0x0)._s_0.next != edge12) ||
+     ((edge01->field0_0x0)._s_0.i1 != (edge12->field0_0x0)._s_0.i0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x71a
                        ,ASSERT_TYPE_ASSERT,"(edge01->next == edge12 && edge01->i1 == edge12->i0)",
                        "%s");
   }
-  if (((param_2->field0_0x0)._s_0.twin == (FxGlassCrackEdge *)0x0) &&
-     ((param_3->field0_0x0)._s_0.twin != (FxGlassCrackEdge *)0x0)) {
-    pFVar1 = (param_3->field0_0x0)._s_0.twin;
-    if ((pFVar1->field0_0x0)._s_0.i1 != (param_2->field0_0x0)._s_0.i0) {
+  if (((edge01->field0_0x0)._s_0.twin == (FxGlassCrackEdge *)0x0) &&
+     ((edge12->field0_0x0)._s_0.twin != (FxGlassCrackEdge *)0x0)) {
+    pFVar1 = (edge12->field0_0x0)._s_0.twin;
+    if ((pFVar1->field0_0x0)._s_0.i1 != (edge01->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x71e,ASSERT_TYPE_ASSERT,"( twin10->i1 ) == ( edge01->i0 )",
                          "%s == %s\n\t%i, %i");
     }
     uVar5 = 0x80000000;
-    (pFVar1->field0_0x0)._s_0.i0 = (param_2->field0_0x0)._s_0.i1;
-    (pFVar1->field0_0x0)._s_0.len = (param_2->field0_0x0)._s_0.len;
+    (pFVar1->field0_0x0)._s_0.i0 = (edge01->field0_0x0)._s_0.i1;
+    (pFVar1->field0_0x0)._s_0.len = (edge01->field0_0x0)._s_0.len;
     *(uint *)((longlong)&pFVar1->field0_0x0 + 8) =
-         *(uint *)((longlong)&param_2->field0_0x0 + 8) ^ 0x80000000;
+         *(uint *)((longlong)&edge01->field0_0x0 + 8) ^ 0x80000000;
     *(uint *)((longlong)&pFVar1->field0_0x0 + 0xc) =
-         *(uint *)((longlong)&param_2->field0_0x0 + 0xc) ^ 0x80000000;
-    (pFVar1->field0_0x0)._s_0.twin = param_2;
-    (param_2->field0_0x0)._s_0.twin = pFVar1;
-    pFVar3 = Glass_GetFreeEdge(param_1);
-    (pFVar3->field0_0x0)._s_0.i0 = (param_3->field0_0x0)._s_0.i1;
-    (pFVar3->field0_0x0)._s_0.i1 = (param_3->field0_0x0)._s_0.i0;
-    (pFVar3->field0_0x0)._s_0.loopIndex = (param_3->field0_0x0)._s_0.loopIndex;
-    (pFVar3->field0_0x0)._s_0.type = (param_3->field0_0x0)._s_0.type;
-    (pFVar3->field0_0x0)._s_0.twin = param_3;
-    (param_3->field0_0x0)._s_0.twin = pFVar3;
-    (pFVar3->field0_0x0)._s_0.len = (param_3->field0_0x0)._s_0.len;
+         *(uint *)((longlong)&edge01->field0_0x0 + 0xc) ^ 0x80000000;
+    (pFVar1->field0_0x0)._s_0.twin = edge01;
+    (edge01->field0_0x0)._s_0.twin = pFVar1;
+    pFVar3 = Glass_GetFreeEdge(work);
+    (pFVar3->field0_0x0)._s_0.i0 = (edge12->field0_0x0)._s_0.i1;
+    (pFVar3->field0_0x0)._s_0.i1 = (edge12->field0_0x0)._s_0.i0;
+    (pFVar3->field0_0x0)._s_0.loopIndex = (edge12->field0_0x0)._s_0.loopIndex;
+    (pFVar3->field0_0x0)._s_0.type = (edge12->field0_0x0)._s_0.type;
+    (pFVar3->field0_0x0)._s_0.twin = edge12;
+    (edge12->field0_0x0)._s_0.twin = pFVar3;
+    (pFVar3->field0_0x0)._s_0.len = (edge12->field0_0x0)._s_0.len;
     *(uint *)((longlong)&pFVar3->field0_0x0 + 8) =
-         *(uint *)((longlong)&param_3->field0_0x0 + 8) ^ uVar5;
+         *(uint *)((longlong)&edge12->field0_0x0 + 8) ^ uVar5;
     *(uint *)((longlong)&pFVar3->field0_0x0 + 0xc) =
-         *(uint *)((longlong)&param_3->field0_0x0 + 0xc) ^ uVar5;
+         *(uint *)((longlong)&edge12->field0_0x0 + 0xc) ^ uVar5;
     (pFVar3->field0_0x0)._s_0.next = pFVar1;
-    pFVar4 = (((param_3->field0_0x0)._s_0.next)->field0_0x0)._s_0.twin;
+    pFVar4 = (((edge12->field0_0x0)._s_0.next)->field0_0x0)._s_0.twin;
     if ((pFVar4 == (FxGlassCrackEdge *)0x0) || ((pFVar4->field0_0x0)._s_0.next != pFVar1)) {
       pFVar4 = (pFVar1->field0_0x0)._s_0.next;
       for (pFVar2 = (pFVar4->field0_0x0)._s_0.next; pFVar2 != pFVar1;
@@ -2966,7 +2963,7 @@ Glass_SplitTwin(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrack
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl Glass_DoCrackWalk(FxGlassCrackWork *param_1,FxGlassCrackWalk *param_2)
+bool __cdecl Glass_DoCrackWalk(FxGlassCrackWork *work,FxGlassCrackWalk *walk)
 
 {
   vec2_t *pvVar1;
@@ -2993,12 +2990,12 @@ bool __cdecl Glass_DoCrackWalk(FxGlassCrackWork *param_1,FxGlassCrackWalk *param
   float fVar22;
   float fVar23;
   undefined1 auVar24 [64];
+  float cosMax;
+  float cosMin;
   float fVar25;
   float fVar26;
   float fVar27;
   float fVar28;
-  float fVar29;
-  float fVar30;
   undefined1 auStackY_148 [32];
   vec2_t local_108;
   vec2_t local_100;
@@ -3007,82 +3004,80 @@ bool __cdecl Glass_DoCrackWalk(FxGlassCrackWork *param_1,FxGlassCrackWalk *param
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_148;
-  fVar29 = 4.0;
+  fVar27 = 4.0;
   fVar22 = 0.01;
-  fVar30 = 32.0;
+  fVar28 = 32.0;
   auVar24 = ZEXT464(0x3f000000);
-  fVar27 = 0.4375;
-  fVar28 = 1.53125;
-  fVar25 = 0.9659258;
-  fVar26 = 0.70710677;
+  fVar25 = 0.4375;
+  fVar26 = 1.53125;
+  cosMax = 0.9659258;
+  cosMin = 0.70710677;
   auVar20 = ZEXT464(0x3f800000);
-  param_2->frontHead = (FxGlassCrackEdge *)0x0;
-  param_2->backHead = (FxGlassCrackEdge *)0x0;
-  param_2->frontTail = (FxGlassCrackEdge *)0x0;
-  param_2->backTail = (FxGlassCrackEdge *)0x0;
-  (param_2->clip).hitEdge = (FxGlassCrackEdge *)0x0;
-  (param_2->clip).hitAtVertex = 0;
+  walk->frontHead = (FxGlassCrackEdge *)0x0;
+  walk->backHead = (FxGlassCrackEdge *)0x0;
+  walk->frontTail = (FxGlassCrackEdge *)0x0;
+  walk->backTail = (FxGlassCrackEdge *)0x0;
+  (walk->clip).hitEdge = (FxGlassCrackEdge *)0x0;
+  (walk->clip).hitAtVertex = 0;
 LAB_141fefa24:
   bVar17 = 0;
   auVar21 = ZEXT464(0xbf800000);
   do {
     uVar16 = 0;
-    uVar10 = (ulonglong)(param_2->clip).startIndex;
-    (param_2->clip).len = fVar29 + (param_2->clip).len;
-    (param_2->clip).isBad = 0;
+    uVar10 = (ulonglong)(walk->clip).startIndex;
+    (walk->clip).len = fVar27 + (walk->clip).len;
+    (walk->clip).isBad = 0;
     do {
-      (param_2->clip).wasDeflected = 0;
-      Glass_ClipSegmentWithinEdgeLoop(param_1,&param_2->clip,param_1->loops[0].firstEdge);
-      if (1 < param_1->loopCount) {
-        fVar19 = (param_2->clip).len;
+      (walk->clip).wasDeflected = 0;
+      Glass_ClipSegmentWithinEdgeLoop(work,&walk->clip,work->loops[0].firstEdge);
+      if (1 < work->loopCount) {
+        fVar19 = (walk->clip).len;
         local_f8.v[0] =
-             fVar19 * (param_2->clip).dir.v[0] +
-             *(float *)((longlong)&param_1->_padding_ + uVar10 * 8 + 4);
-        local_f8.v[1] = fVar19 * (param_2->clip).dir.v[1] + *(float *)(&param_1->_padding_ + uVar10)
-        ;
-        local_100.v[0] = *(float *)((longlong)&param_1->_padding_ + uVar10 * 8 + 4);
-        local_100.v[1] = (float)*(undefined4 *)(&param_1->_padding_ + uVar10);
-        local_108.v[0] = *(float *)((longlong)&param_1->_padding_ + uVar10 * 8 + 4);
-        local_108.v[1] = (float)*(undefined4 *)(&param_1->_padding_ + uVar10);
+             fVar19 * (walk->clip).dir.v[0] +
+             *(float *)((longlong)&work->_padding_ + uVar10 * 8 + 4);
+        local_f8.v[1] = fVar19 * (walk->clip).dir.v[1] + *(float *)(&work->_padding_ + uVar10);
+        local_100.v[0] = *(float *)((longlong)&work->_padding_ + uVar10 * 8 + 4);
+        local_100.v[1] = (float)*(undefined4 *)(&work->_padding_ + uVar10);
+        local_108.v[0] = *(float *)((longlong)&work->_padding_ + uVar10 * 8 + 4);
+        local_108.v[1] = (float)*(undefined4 *)(&work->_padding_ + uVar10);
         AddPointToBounds2D(&local_f8,&local_100,&local_108);
         uVar15 = 1;
         do {
-          bVar6 = BoundsOverlap2D(&local_100,&local_108,&param_1->loops[uVar15].mins,
-                                  &param_1->loops[uVar15].maxs);
+          bVar6 = BoundsOverlap2D(&local_100,&local_108,&work->loops[uVar15].mins,
+                                  &work->loops[uVar15].maxs);
           if (bVar6) {
-            Glass_ClipSegmentWithinEdgeLoop(param_1,&param_2->clip,param_1->loops[uVar15].firstEdge)
-            ;
+            Glass_ClipSegmentWithinEdgeLoop(work,&walk->clip,work->loops[uVar15].firstEdge);
           }
           uVar14 = (int)uVar15 + 1;
           uVar15 = (ulonglong)uVar14;
-        } while (uVar14 < param_1->loopCount);
+        } while (uVar14 < work->loopCount);
       }
-      if ((param_2->clip).wasDeflected == 0) {
-        if ((param_2->clip).hitEdge == (FxGlassCrackEdge *)0x0) {
-          (param_2->clip).len = (param_2->clip).len - fVar29;
+      if ((walk->clip).wasDeflected == 0) {
+        if ((walk->clip).hitEdge == (FxGlassCrackEdge *)0x0) {
+          (walk->clip).len = (walk->clip).len - fVar27;
         }
         goto LAB_141fefbc4;
       }
-      if ((param_2->clip).hitAtVertex == 0) {
+      if ((walk->clip).hitAtVertex == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x701,ASSERT_TYPE_ASSERT,"(clip->hitAtVertex)","%s");
       }
       uVar16 = uVar16 + 1;
-      (param_2->clip).dir.v[0] = (param_2->clip).deflectDir.v[0];
-      (param_2->clip).dir.v[1] = (param_2->clip).deflectDir.v[1];
-      (param_2->clip).len = fVar22 + (param_2->clip).deflectLen;
-    } while (uVar16 <= *(uint *)((longlong)&param_1->_padding_ + 4));
-    (param_2->clip).isBad = 1;
+      (walk->clip).dir.v[0] = (walk->clip).deflectDir.v[0];
+      (walk->clip).dir.v[1] = (walk->clip).deflectDir.v[1];
+      (walk->clip).len = fVar22 + (walk->clip).deflectLen;
+    } while (uVar16 <= *(uint *)((longlong)&work->_padding_ + 4));
+    (walk->clip).isBad = 1;
 LAB_141fefbc4:
-    if (((param_2->clip).isBad != 0) ||
-       (((pFVar11 = (param_2->clip).hitEdge, pFVar11 != (FxGlassCrackEdge *)0x0 &&
-         ((uint)(pFVar11->field0_0x0)._s_0.loopIndex == param_2->loopIndex)) &&
-        (0x1f < param_1->loopCount)))) {
+    if (((walk->clip).isBad != 0) ||
+       (((pFVar11 = (walk->clip).hitEdge, pFVar11 != (FxGlassCrackEdge *)0x0 &&
+         ((uint)(pFVar11->field0_0x0)._s_0.loopIndex == walk->loopIndex)) &&
+        (0x1f < work->loopCount)))) {
       return false;
     }
-    if ((param_2->clip).hitAtVertex == 0) {
-      if (0xfe < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+    if ((walk->clip).hitAtVertex == 0) {
+      if (0xfe < *(uint *)((longlong)&work->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x75b,ASSERT_TYPE_ASSERT,
@@ -3091,41 +3086,40 @@ LAB_141fefbc4:
                            "work->ptCount doesn\'t index ARRAY_COUNT( work->pts )\n\t%i not in [0, %i)"
                           );
       }
-      uVar10 = (ulonglong)(param_2->clip).startIndex;
-      fVar19 = (param_2->clip).len;
-      uVar15 = (ulonglong)*(uint *)((longlong)&param_1->_padding_ + 4);
-      fVar3 = fVar19 * (param_2->clip).dir.v[0] +
-              *(float *)((longlong)&param_1->_padding_ + uVar10 * 8 + 4);
-      *(float *)((longlong)&param_1->_padding_ + uVar15 * 8 + 4) = fVar3;
-      fVar19 = fVar19 * (param_2->clip).dir.v[1] + *(float *)(&param_1->_padding_ + uVar10);
+      uVar10 = (ulonglong)(walk->clip).startIndex;
+      fVar19 = (walk->clip).len;
+      uVar15 = (ulonglong)*(uint *)((longlong)&work->_padding_ + 4);
+      fVar3 = fVar19 * (walk->clip).dir.v[0] +
+              *(float *)((longlong)&work->_padding_ + uVar10 * 8 + 4);
+      *(float *)((longlong)&work->_padding_ + uVar15 * 8 + 4) = fVar3;
+      fVar19 = fVar19 * (walk->clip).dir.v[1] + *(float *)(&work->_padding_ + uVar10);
       fVar23 = auVar24._0_4_;
-      auVar18 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * fVar30 + fVar23)),1);
+      auVar18 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * fVar28 + fVar23)),1);
       uVar16 = (int)auVar18._0_4_ >> 0x1f;
-      *(float *)(&param_1->_padding_ + uVar15) = fVar19;
+      *(float *)(&work->_padding_ + uVar15) = fVar19;
       if ((0x7fff < (int)(((int)auVar18._0_4_ ^ uVar16) - uVar16)) ||
-         (auVar18 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar19 * fVar30 + fVar23)),1),
+         (auVar18 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar19 * fVar28 + fVar23)),1),
          uVar16 = (int)auVar18._0_4_ >> 0x1f, 0x7fff < (int)(((int)auVar18._0_4_ ^ uVar16) - uVar16)
          )) {
         Com_PrintWarning(1,"Glass_DoCrackWalk: Failed to pack glass vertex, bailing out.\n");
         return false;
       }
-      piVar2 = (int *)((longlong)&param_1->_padding_ + 4);
+      piVar2 = (int *)((longlong)&work->_padding_ + 4);
       *piVar2 = *piVar2 + 1;
       auVar18 = vroundss_avx(ZEXT816(0),
-                             ZEXT416((uint)(fVar30 * *(float *)((longlong)&param_1->_padding_ +
+                             ZEXT416((uint)(fVar28 * *(float *)((longlong)&work->_padding_ +
                                                                uVar15 * 8 + 4) + fVar23)),1);
       sVar8 = truncate_cast<short,int>((int)auVar18._0_4_);
-      *(short *)((longlong)&param_1->_padding_ + uVar15 * 4) = sVar8;
+      *(short *)((longlong)&work->_padding_ + uVar15 * 4) = sVar8;
       auVar18._0_12_ = ZEXT812(0);
       auVar18._12_4_ = 0;
-      auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar30 * *(float *)(&param_1->_padding_ + uVar15
-                                                                       ) + auVar24._0_4_)),1);
+      auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar28 * *(float *)(&work->_padding_ + uVar15) +
+                                                   auVar24._0_4_)),1);
       sVar8 = truncate_cast<short,int>((int)auVar18._0_4_);
-      *(short *)((longlong)&param_1->_padding_ + uVar15 * 4 + 2) = sVar8;
-      uVar4 = *(undefined4 *)((longlong)&param_1->_padding_ + uVar15 * 4);
-      *(float *)((longlong)&param_1->_padding_ + uVar15 * 8 + 4) =
-           (float)(int)(short)uVar4 * 0.03125;
-      *(float *)(&param_1->_padding_ + uVar15) = (float)(int)(short)((uint)uVar4 >> 0x10) * 0.03125;
+      *(short *)((longlong)&work->_padding_ + uVar15 * 4 + 2) = sVar8;
+      uVar4 = *(undefined4 *)((longlong)&work->_padding_ + uVar15 * 4);
+      *(float *)((longlong)&work->_padding_ + uVar15 * 8 + 4) = (float)(int)(short)uVar4 * 0.03125;
+      *(float *)(&work->_padding_ + uVar15) = (float)(int)(short)((uint)uVar4 >> 0x10) * 0.03125;
     }
     else {
       if (pFVar11 == (FxGlassCrackEdge *)0x0) {
@@ -3133,15 +3127,13 @@ LAB_141fefbc4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x756,ASSERT_TYPE_ASSERT,"(walk->clip.hitEdge)","%s");
       }
-      uVar15 = (ulonglong)(((param_2->clip).hitEdge)->field0_0x0)._s_0.i0;
+      uVar15 = (ulonglong)(((walk->clip).hitEdge)->field0_0x0)._s_0.i0;
     }
-    AddPointToBounds2D((vec2_t *)((longlong)&param_1->_padding_ + uVar15 * 8 + 4),
-                       &param_1->loops[param_2->loopIndex].mins,
-                       &param_1->loops[param_2->loopIndex].maxs);
+    AddPointToBounds2D((vec2_t *)((longlong)&work->_padding_ + uVar15 * 8 + 4),
+                       &work->loops[walk->loopIndex].mins,&work->loops[walk->loopIndex].maxs);
     uVar16 = (uint)uVar15;
-    pFVar11 = Glass_AllocCrackEdge
-                        (param_1,(param_2->clip).startIndex,uVar16,param_2->loopIndex,'\x01');
-    pFVar12 = Glass_GetFreeEdge(param_1);
+    pFVar11 = Glass_AllocCrackEdge(work,(walk->clip).startIndex,uVar16,walk->loopIndex,'\x01');
+    pFVar12 = Glass_GetFreeEdge(work);
     (pFVar12->field0_0x0)._s_0.i0 = (pFVar11->field0_0x0)._s_0.i1;
     (pFVar12->field0_0x0)._s_0.i1 = (pFVar11->field0_0x0)._s_0.i0;
     (pFVar12->field0_0x0)._s_0.loopIndex = (pFVar11->field0_0x0)._s_0.loopIndex;
@@ -3153,60 +3145,60 @@ LAB_141fefbc4:
          *(uint *)((longlong)&pFVar11->field0_0x0 + 8) ^ 0x80000000;
     *(uint *)((longlong)&pFVar12->field0_0x0 + 0xc) =
          *(uint *)((longlong)&pFVar11->field0_0x0 + 0xc) ^ 0x80000000;
-    if (param_2->frontHead == (FxGlassCrackEdge *)0x0) {
-      param_2->frontHead = pFVar11;
-      param_2->backTail = pFVar12;
+    if (walk->frontHead == (FxGlassCrackEdge *)0x0) {
+      walk->frontHead = pFVar11;
+      walk->backTail = pFVar12;
     }
     else {
-      if ((param_2->frontTail->field0_0x0)._s_0.i1 != (pFVar11->field0_0x0)._s_0.i0) {
+      if ((walk->frontTail->field0_0x0)._s_0.i1 != (pFVar11->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x76d,ASSERT_TYPE_ASSERT,"(walk->frontTail->i1 == newFrontEdge->i0)","%s"
                           );
       }
-      if ((pFVar12->field0_0x0)._s_0.i1 != (param_2->backHead->field0_0x0)._s_0.i0) {
+      if ((pFVar12->field0_0x0)._s_0.i1 != (walk->backHead->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x76e,ASSERT_TYPE_ASSERT,"(newBackEdge->i1 == walk->backHead->i0)","%s");
       }
-      (param_2->frontTail->field0_0x0)._s_0.next = pFVar11;
-      (pFVar12->field0_0x0)._s_0.next = param_2->backHead;
+      (walk->frontTail->field0_0x0)._s_0.next = pFVar11;
+      (pFVar12->field0_0x0)._s_0.next = walk->backHead;
     }
-    pFVar5 = (param_2->clip).hitEdge;
-    param_2->frontTail = pFVar11;
-    param_2->backHead = pFVar12;
+    pFVar5 = (walk->clip).hitEdge;
+    walk->frontTail = pFVar11;
+    walk->backHead = pFVar12;
     if (pFVar5 != (FxGlassCrackEdge *)0x0) {
-      if ((param_2->clip).hitAtVertex != 0) {
-        param_2->clippedEdge = (param_2->clip).hitEdgePrev;
+      if ((walk->clip).hitAtVertex != 0) {
+        walk->clippedEdge = (walk->clip).hitEdgePrev;
         return true;
       }
       pFVar12 = Glass_AllocCrackEdge
-                          (param_1,(uint)(pFVar5->field0_0x0)._s_0.i0,uVar16,
+                          (work,(uint)(pFVar5->field0_0x0)._s_0.i0,uVar16,
                            (uint)(pFVar5->field0_0x0)._s_0.loopIndex,(pFVar5->field0_0x0)._s_0.type)
       ;
-      pFVar11 = (param_2->clip).hitEdgePrev;
-      param_2->clippedEdge = pFVar12;
+      pFVar11 = (walk->clip).hitEdgePrev;
+      walk->clippedEdge = pFVar12;
       if ((pFVar11->field0_0x0)._s_0.i1 != (pFVar12->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x784,ASSERT_TYPE_ASSERT,
                            "(walk->clip.hitEdgePrev->i1 == walk->clippedEdge->i0)","%s");
       }
-      (((param_2->clip).hitEdgePrev)->field0_0x0)._s_0.next = param_2->clippedEdge;
-      (param_2->clippedEdge->field0_0x0)._s_0.next = (param_2->clip).hitEdge;
+      (((walk->clip).hitEdgePrev)->field0_0x0)._s_0.next = walk->clippedEdge;
+      (walk->clippedEdge->field0_0x0)._s_0.next = (walk->clip).hitEdge;
       uVar7 = truncate_cast<unsigned_char,unsigned_int>(uVar16);
-      (((param_2->clip).hitEdge)->field0_0x0)._s_0.i0 = uVar7;
-      Glass_SetCrackEdgeDelta(param_1,(param_2->clip).hitEdge);
-      pFVar11 = (param_2->clip).hitEdge;
+      (((walk->clip).hitEdge)->field0_0x0)._s_0.i0 = uVar7;
+      Glass_SetCrackEdgeDelta(work,(walk->clip).hitEdge);
+      pFVar11 = (walk->clip).hitEdge;
       if ((pFVar11->field0_0x0)._s_0.twin != (FxGlassCrackEdge *)0x0) {
-        Glass_SplitTwin(param_1,param_2->clippedEdge,pFVar11);
+        Glass_SplitTwin(work,walk->clippedEdge,pFVar11);
       }
       return true;
     }
-    fVar19 = (param_2->clip).len;
+    fVar19 = (walk->clip).len;
     bVar17 = bVar17 + 1;
-    param_2->totalCrackLength = fVar19 + param_2->totalCrackLength;
-    if (param_1->branchStackLevel != 0x20) {
+    walk->totalCrackLength = fVar19 + walk->totalCrackLength;
+    if (work->branchStackLevel != 0x20) {
       s_glassRandSeed = s_glassRandSeed + 1;
       if (s_glassRandSeed == 0x3fe9) {
         s_glassRandSeed = 0;
@@ -3214,19 +3206,19 @@ LAB_141fefbc4:
       if ((int)((uint)*(ushort *)(&fx_randomTable + (longlong)(s_glassRandSeed * 2) * 2) << 4) >>
           0x10 < 1 << (bVar17 & 0x1f)) break;
     }
-    pvVar1 = &(param_2->clip).dir;
-    (param_2->clip).baseDir.v[0] = (param_2->clip).dir.v[0];
-    (param_2->clip).baseDir.v[1] = (param_2->clip).dir.v[1];
-    (param_2->clip).deflectLimit = 0.70710677;
-    (param_2->clip).startIndex = uVar16;
+    pvVar1 = &(walk->clip).dir;
+    (walk->clip).baseDir.v[0] = (walk->clip).dir.v[0];
+    (walk->clip).baseDir.v[1] = (walk->clip).dir.v[1];
+    (walk->clip).deflectLimit = 0.70710677;
+    (walk->clip).startIndex = uVar16;
     iVar9 = 0;
     if (s_glassRandSeed + 1 != 0x3fe9) {
       iVar9 = s_glassRandSeed + 1;
     }
     iVar13 = iVar9 + 1;
     s_glassRandSeed = iVar13;
-    (param_2->clip).len =
-         (fVar27 * *(float *)(&fx_randomTable + (longlong)iVar9 * 4) + fVar28) * fVar19;
+    (walk->clip).len =
+         (fVar25 * *(float *)(&fx_randomTable + (longlong)iVar9 * 4) + fVar26) * fVar19;
     if (iVar13 == 0x3fe9) {
       s_glassRandSeed = 0;
       iVar13 = 0;
@@ -3234,18 +3226,18 @@ LAB_141fefbc4:
     auVar18 = vcmpss_avx(auVar24._0_16_,ZEXT416(*(uint *)(&fx_randomTable + (longlong)iVar13 * 4)),2
                         );
     auVar18 = vblendvps_avx(auVar21._0_16_,auVar20._0_16_,auVar18);
-    Glass_DeflectVectorWithSign(fVar26,fVar25,auVar18._0_4_,pvVar1,pvVar1);
+    Glass_DeflectVectorWithSign(cosMin,cosMax,auVar18._0_4_,pvVar1,pvVar1);
   } while( true );
   s_glassRandSeed = s_glassRandSeed + 1;
   if (s_glassRandSeed == 0x3fe9) {
     s_glassRandSeed = 0;
   }
-  pvVar1 = &(param_2->clip).dir;
-  fVar19 = (fVar27 * *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) + fVar28) * fVar19;
-  Glass_DeflectVectorWithSign(fVar26,fVar25,-1.0,pvVar1,&local_f0);
-  pFVar11 = param_2->frontTail;
-  fVar3 = param_2->totalCrackLength;
-  if (0x1f < param_1->branchStackLevel) {
+  pvVar1 = &(walk->clip).dir;
+  fVar19 = (fVar25 * *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) + fVar26) * fVar19;
+  Glass_DeflectVectorWithSign(cosMin,cosMax,-1.0,pvVar1,&local_f0);
+  pFVar11 = walk->frontTail;
+  fVar3 = walk->totalCrackLength;
+  if (0x1f < work->branchStackLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x583
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( work->branchStackLevel ) < (unsigned)( 32 )"
@@ -3253,31 +3245,31 @@ LAB_141fefbc4:
                        "work->branchStackLevel doesn\'t index GLASS_CRACK_STACK_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  uVar14 = param_1->branchStackLevel;
-  param_1->branchStackLevel = uVar14 + 1;
-  param_1->branchStack[uVar14].afterEdge = pFVar11;
-  param_1->branchStack[uVar14].startIndex = (uint)(pFVar11->field0_0x0)._s_0.i1;
-  param_1->branchStack[uVar14].dir.v[0] = local_f0.v[0];
-  param_1->branchStack[uVar14].dir.v[1] = local_f0.v[1];
-  param_1->branchStack[uVar14].len = fVar19;
-  param_1->branchStack[uVar14].baseDir.v[0] = local_f0.v[0];
-  param_1->branchStack[uVar14].baseDir.v[1] = local_f0.v[1];
+  uVar14 = work->branchStackLevel;
+  work->branchStackLevel = uVar14 + 1;
+  work->branchStack[uVar14].afterEdge = pFVar11;
+  work->branchStack[uVar14].startIndex = (uint)(pFVar11->field0_0x0)._s_0.i1;
+  work->branchStack[uVar14].dir.v[0] = local_f0.v[0];
+  work->branchStack[uVar14].dir.v[1] = local_f0.v[1];
+  work->branchStack[uVar14].len = fVar19;
+  work->branchStack[uVar14].baseDir.v[0] = local_f0.v[0];
+  work->branchStack[uVar14].baseDir.v[1] = local_f0.v[1];
   iVar9 = s_glassRandSeed + 1;
-  param_1->branchStack[uVar14].deflectLimit = 0.9659258;
+  work->branchStack[uVar14].deflectLimit = 0.9659258;
   s_glassRandSeed = iVar9;
-  param_1->branchStack[uVar14].priorCrackLength = fVar3;
-  (param_2->clip).startIndex = uVar16;
+  work->branchStack[uVar14].priorCrackLength = fVar3;
+  (walk->clip).startIndex = uVar16;
   if (iVar9 == 0x3fe9) {
     iVar9 = 0;
     s_glassRandSeed = 0;
   }
   auVar20 = ZEXT464(0x3f800000);
-  (param_2->clip).len =
-       (fVar27 * *(float *)(&fx_randomTable + (longlong)iVar9 * 4) + fVar28) * (param_2->clip).len;
-  Glass_DeflectVectorWithSign(fVar26,fVar25,1.0,pvVar1,pvVar1);
-  (param_2->clip).baseDir.v[0] = pvVar1->v[0];
-  (param_2->clip).baseDir.v[1] = (param_2->clip).dir.v[1];
-  (param_2->clip).deflectLimit = 0.9659258;
+  (walk->clip).len =
+       (fVar25 * *(float *)(&fx_randomTable + (longlong)iVar9 * 4) + fVar26) * (walk->clip).len;
+  Glass_DeflectVectorWithSign(cosMin,cosMax,1.0,pvVar1,pvVar1);
+  (walk->clip).baseDir.v[0] = pvVar1->v[0];
+  (walk->clip).baseDir.v[1] = (walk->clip).dir.v[1];
+  (walk->clip).deflectLimit = 0.9659258;
   goto LAB_141fefa24;
 }
 
@@ -3301,7 +3293,7 @@ LAB_141fefbc4:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_MakePiece(FxGlassCrackWork *param_1,FxGlassCrackEdge **param_2,uint param_3)
+void __cdecl Glass_MakePiece(FxGlassCrackWork *work,FxGlassCrackEdge **loops,uint loopCount)
 
 {
   uchar uVar1;
@@ -3319,22 +3311,22 @@ void __cdecl Glass_MakePiece(FxGlassCrackWork *param_1,FxGlassCrackEdge **param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_858;
-  if (param_1 == (FxGlassCrackWork *)0x0) {
+  if (work == (FxGlassCrackWork *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x7e6
                        ,ASSERT_TYPE_ASSERT,"(work)","%s");
   }
-  if (param_2 == (FxGlassCrackEdge **)0x0) {
+  if (loops == (FxGlassCrackEdge **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x7e7
                        ,ASSERT_TYPE_ASSERT,"(loops)","%s");
   }
-  if (param_3 == 0) {
+  if (loopCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x7e8
                        ,ASSERT_TYPE_ASSERT,"(loopCount > 0)","%s");
   }
-  pFVar3 = *param_2;
+  pFVar3 = *loops;
   pFVar10 = (FxGlassCrackEdge *)0x0;
   if (pFVar3 != (FxGlassCrackEdge *)0x0) {
     uVar1 = (pFVar3->field0_0x0)._s_0.loopIndex;
@@ -3355,16 +3347,16 @@ void __cdecl Glass_MakePiece(FxGlassCrackWork *param_1,FxGlassCrackEdge **param_
       }
       pFVar3 = (pFVar3->field0_0x0)._s_0.next;
       pFVar4 = pFVar8;
-    } while (pFVar3 != *param_2);
+    } while (pFVar3 != *loops);
     if (pFVar8 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x800,ASSERT_TYPE_ASSERT,"(border)","%s");
     }
-    *param_2 = pFVar8;
-    if (1 < param_3) {
-      uVar6 = (ulonglong)(param_3 - 1);
-      ppFVar7 = param_2;
+    *loops = pFVar8;
+    if (1 < loopCount) {
+      uVar6 = (ulonglong)(loopCount - 1);
+      ppFVar7 = loops;
       do {
         ppFVar7 = ppFVar7 + 1;
         pFVar3 = *ppFVar7;
@@ -3402,9 +3394,9 @@ void __cdecl Glass_MakePiece(FxGlassCrackWork *param_1,FxGlassCrackEdge **param_
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    bVar2 = Glass_ConvertLoopsToPiece((FxGlassCrackShardWork *)param_1,param_2,param_3,&local_818);
+    bVar2 = Glass_ConvertLoopsToPiece((FxGlassCrackShardWork *)work,loops,loopCount,&local_818);
     if (bVar2) {
-      Glass_FinalizeShard(param_1,&local_818);
+      Glass_FinalizeShard(work,&local_818);
     }
     return;
   }
@@ -3433,7 +3425,7 @@ void __cdecl Glass_MakePiece(FxGlassCrackWork *param_1,FxGlassCrackEdge **param_
 
 bool __cdecl
 Glass_DoesLoopContainLoop
-          (FxGlassCrackWork *param_1,FxGlassCrackLoop *param_2,FxGlassCrackLoop *param_3)
+          (FxGlassCrackWork *work,FxGlassCrackLoop *outerLoop,FxGlassCrackLoop *innerLoop)
 
 {
   float *pfVar1;
@@ -3449,32 +3441,31 @@ Glass_DoesLoopContainLoop
   int iVar11;
   float *pfVar12;
   
-  if (((((param_2->mins).v[0] <= (param_3->mins).v[0]) &&
-       ((param_3->maxs).v[0] <= (param_2->maxs).v[0])) &&
-      ((param_2->mins).v[1] <= (param_3->mins).v[1])) &&
-     ((param_3->maxs).v[1] <= (param_2->maxs).v[1])) {
-    pFVar4 = param_2->firstEdge;
-    pFVar8 = param_3->firstEdge;
+  if (((((outerLoop->mins).v[0] <= (innerLoop->mins).v[0]) &&
+       ((innerLoop->maxs).v[0] <= (outerLoop->maxs).v[0])) &&
+      ((outerLoop->mins).v[1] <= (innerLoop->mins).v[1])) &&
+     ((innerLoop->maxs).v[1] <= (outerLoop->maxs).v[1])) {
+    pFVar4 = outerLoop->firstEdge;
+    pFVar8 = innerLoop->firstEdge;
     while ((pFVar5 = (pFVar8->field0_0x0)._s_0.twin, pFVar5 != (FxGlassCrackEdge *)0x0 &&
            ((pFVar5->field0_0x0)._s_0.loopIndex == (pFVar4->field0_0x0)._s_0.loopIndex))) {
       pFVar8 = (pFVar8->field0_0x0)._s_0.next;
-      if (pFVar8 == param_3->firstEdge) {
+      if (pFVar8 == innerLoop->firstEdge) {
         return true;
       }
     }
     uVar9 = (ulonglong)(pFVar8->field0_0x0)._s_0.i0;
     iVar11 = 0;
     uVar10 = (ulonglong)(pFVar8->field0_0x0)._s_0.i1;
-    fVar6 = (*(float *)((longlong)&param_1->_padding_ + uVar9 * 8 + 4) +
-            *(float *)((longlong)&param_1->_padding_ + uVar10 * 8 + 4)) * 0.5;
-    fVar7 = (*(float *)(&param_1->_padding_ + uVar9) + *(float *)(&param_1->_padding_ + uVar10)) *
-            0.5;
+    fVar6 = (*(float *)((longlong)&work->_padding_ + uVar9 * 8 + 4) +
+            *(float *)((longlong)&work->_padding_ + uVar10 * 8 + 4)) * 0.5;
+    fVar7 = (*(float *)(&work->_padding_ + uVar9) + *(float *)(&work->_padding_ + uVar10)) * 0.5;
     pFVar8 = pFVar4;
-    pfVar12 = (float *)((longlong)&param_1->_padding_ +
-                       (ulonglong)(pFVar4->field0_0x0)._s_0.i0 * 8 + 4);
+    pfVar12 = (float *)((longlong)&work->_padding_ + (ulonglong)(pFVar4->field0_0x0)._s_0.i0 * 8 + 4
+                       );
     do {
       fVar2 = pfVar12[1];
-      pfVar1 = (float *)((longlong)&param_1->_padding_ +
+      pfVar1 = (float *)((longlong)&work->_padding_ +
                         (ulonglong)(pFVar8->field0_0x0)._s_0.i1 * 8 + 4);
       fVar3 = pfVar1[1];
       if (fVar7 < fVar2) {
@@ -3515,105 +3506,106 @@ Glass_DoesLoopContainLoop
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_MakePieceForOuterLoop(FxGlassCrackWork *param_1,uint param_2)
+void __cdecl Glass_MakePieceForOuterLoop(FxGlassCrackWork *work,uint otherPieceLoopIndex)
 
 {
-  FxGlassCrackLoop *pFVar1;
-  FxGlassCrackLoop *pFVar2;
-  uint uVar3;
-  vec2_t vVar4;
-  bool bVar5;
-  bool bVar6;
-  FxGlassCrackEdge *pFVar7;
-  uint uVar8;
+  FxGlassCrackLoop *outerLoop;
+  FxGlassCrackLoop *innerLoop;
+  uint uVar1;
+  vec2_t vVar2;
+  bool bVar3;
+  bool bVar4;
+  FxGlassCrackEdge *pFVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  FxGlassCrackEdge *pFVar8;
   ulonglong uVar9;
-  FxGlassCrackEdge *pFVar10;
-  ulonglong uVar11;
-  FxGlassCrackEdge **ppFVar12;
+  FxGlassCrackEdge **ppFVar10;
   undefined1 auStackY_188 [32];
   FxGlassCrackEdge *local_148 [32];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar8 = 1;
-  uVar11 = 1;
-  pFVar1 = param_1->loops + param_1->loopCount;
-  local_148[0] = pFVar1->firstEdge;
-  bVar5 = Glass_DoesLoopContainLoop(param_1,pFVar1,param_1->loops + param_2);
-  if (1 < param_1->loopCount) {
+  uVar6 = 1;
+  uVar9 = 1;
+  outerLoop = work->loops + work->loopCount;
+  local_148[0] = outerLoop->firstEdge;
+  bVar3 = Glass_DoesLoopContainLoop(work,outerLoop,work->loops + otherPieceLoopIndex);
+  if (1 < work->loopCount) {
     do {
-      if (uVar8 == param_2) {
+      if (uVar6 == otherPieceLoopIndex) {
 LAB_141ff304b:
-        uVar8 = uVar8 + 1;
+        uVar6 = uVar6 + 1;
       }
       else {
-        pFVar2 = param_1->loops + uVar8;
-        bVar6 = Glass_DoesLoopContainLoop(param_1,pFVar1,pFVar2);
-        if ((!bVar6) ||
-           ((bVar5 && (bVar6 = Glass_DoesLoopContainLoop(param_1,param_1->loops + param_2,pFVar2),
-                      bVar6)))) goto LAB_141ff304b;
-        local_148[uVar11] = pFVar2->firstEdge;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        param_1->loopCount = param_1->loopCount - 1;
-        uVar3 = param_1->loopCount;
-        vVar4 = param_1->loops[uVar3].mins;
-        pFVar2->firstEdge = param_1->loops[uVar3].firstEdge;
-        pFVar2->mins = vVar4;
-        pFVar2->maxs = param_1->loops[uVar3].maxs;
+        innerLoop = work->loops + uVar6;
+        bVar4 = Glass_DoesLoopContainLoop(work,outerLoop,innerLoop);
+        if ((!bVar4) ||
+           ((bVar3 && (bVar4 = Glass_DoesLoopContainLoop
+                                         (work,work->loops + otherPieceLoopIndex,innerLoop), bVar4))
+           )) goto LAB_141ff304b;
+        local_148[uVar9] = innerLoop->firstEdge;
+        uVar9 = (ulonglong)((int)uVar9 + 1);
+        work->loopCount = work->loopCount - 1;
+        uVar1 = work->loopCount;
+        vVar2 = work->loops[uVar1].mins;
+        innerLoop->firstEdge = work->loops[uVar1].firstEdge;
+        innerLoop->mins = vVar2;
+        innerLoop->maxs = work->loops[uVar1].maxs;
       }
-    } while (uVar8 < param_1->loopCount);
-    uVar9 = 1;
-    if (((int)uVar11 != 1) && (1 < param_1->loopCount)) {
+    } while (uVar6 < work->loopCount);
+    uVar7 = 1;
+    if (((int)uVar9 != 1) && (1 < work->loopCount)) {
       do {
-        pFVar10 = param_1->loops[uVar9].firstEdge;
-        if ((uint)(pFVar10->field0_0x0)._s_0.loopIndex != (uint)uVar9) {
-          pFVar7 = pFVar10;
-          if (pFVar10 == (FxGlassCrackEdge *)0x0) {
+        pFVar8 = work->loops[uVar7].firstEdge;
+        if ((uint)(pFVar8->field0_0x0)._s_0.loopIndex != (uint)uVar7) {
+          pFVar5 = pFVar8;
+          if (pFVar8 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                                ,0x205,ASSERT_TYPE_ASSERT,"(edgeLoop)","%s");
           }
           do {
-            (pFVar7->field0_0x0)._s_0.loopIndex = (uchar)uVar9;
-            pFVar7 = (pFVar7->field0_0x0)._s_0.next;
-          } while (pFVar7 != pFVar10);
+            (pFVar5->field0_0x0)._s_0.loopIndex = (uchar)uVar7;
+            pFVar5 = (pFVar5->field0_0x0)._s_0.next;
+          } while (pFVar5 != pFVar8);
         }
-        uVar8 = (uint)uVar9 + 1;
-        uVar9 = (ulonglong)uVar8;
-      } while (uVar8 < param_1->loopCount);
+        uVar6 = (uint)uVar7 + 1;
+        uVar7 = (ulonglong)uVar6;
+      } while (uVar6 < work->loopCount);
     }
   }
-  Glass_MakePiece(param_1,local_148,(uint)uVar11);
-  if ((uint)uVar11 != 0) {
-    ppFVar12 = local_148;
+  Glass_MakePiece(work,local_148,(uint)uVar9);
+  if ((uint)uVar9 != 0) {
+    ppFVar10 = local_148;
     do {
-      if (*ppFVar12 == (FxGlassCrackEdge *)0x0) {
+      if (*ppFVar10 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x10e,ASSERT_TYPE_ASSERT,"(loops[loopIter])","%s");
       }
-      pFVar10 = *ppFVar12;
+      pFVar8 = *ppFVar10;
       do {
-        if (pFVar10 == (FxGlassCrackEdge *)0x0) {
+        if (pFVar8 == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x112,ASSERT_TYPE_ASSERT,"(edge)","%s");
         }
-        if ((pFVar10->field0_0x0)._s_0.next == (FxGlassCrackEdge *)0x0) {
+        if ((pFVar8->field0_0x0)._s_0.next == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp"
                              ,0x113,ASSERT_TYPE_ASSERT,"(edge->next)","%s");
         }
-        pFVar7 = (pFVar10->field0_0x0)._s_0.next;
-        (pFVar10->field0_0x0)._s_0.dir = (vec2_t)0xffffffffffffffff;
-        (pFVar10->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)0xffffffffffffffff;
-        (pFVar10->field0_0x0)._s_0.next = (FxGlassCrackEdge *)0xffffffffffffffff;
-        (pFVar10->field0_0x0).nextFree = (FxGlassCrackEdge *)param_1->_padding_;
-        param_1->_padding_ = (longlong)pFVar10;
-      } while ((pFVar7 != (FxGlassCrackEdge *)0x0) && (pFVar10 = pFVar7, pFVar7 != *ppFVar12));
-      ppFVar12 = ppFVar12 + 1;
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+        pFVar5 = (pFVar8->field0_0x0)._s_0.next;
+        (pFVar8->field0_0x0)._s_0.dir = (vec2_t)0xffffffffffffffff;
+        (pFVar8->field0_0x0)._s_0.twin = (FxGlassCrackEdge *)0xffffffffffffffff;
+        (pFVar8->field0_0x0)._s_0.next = (FxGlassCrackEdge *)0xffffffffffffffff;
+        (pFVar8->field0_0x0).nextFree = (FxGlassCrackEdge *)work->_padding_;
+        work->_padding_ = (longlong)pFVar8;
+      } while ((pFVar5 != (FxGlassCrackEdge *)0x0) && (pFVar8 = pFVar5, pFVar5 != *ppFVar10));
+      ppFVar10 = ppFVar10 + 1;
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
   return;
 }
@@ -3637,13 +3629,13 @@ LAB_141ff304b:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Glass_SplitLoop(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrackEdge *param_3,
-               uint param_4)
+Glass_SplitLoop(FxGlassCrackWork *work,FxGlassCrackEdge *edge0,FxGlassCrackEdge *edge1,
+               uint loopIndex1)
 
 {
   byte bVar1;
   
-  if (0x1f < param_4) {
+  if (0x1f < loopIndex1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x8ba
                        ,ASSERT_TYPE_ASSERT,
@@ -3651,22 +3643,22 @@ Glass_SplitLoop(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrack
                        ,"loopIndex1 doesn\'t index ARRAY_COUNT( work->loops )\n\t%i not in [0, %i)")
     ;
   }
-  if (param_4 == (param_3->field0_0x0)._s_0.loopIndex) {
+  if (loopIndex1 == (edge1->field0_0x0)._s_0.loopIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x8bb
                        ,ASSERT_TYPE_ASSERT,"(loopIndex1 != edge1->loopIndex)","%s");
   }
-  if ((param_2->field0_0x0)._s_0.loopIndex != (param_3->field0_0x0)._s_0.loopIndex) {
+  if ((edge0->field0_0x0)._s_0.loopIndex != (edge1->field0_0x0)._s_0.loopIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x8bc
                        ,ASSERT_TYPE_ASSERT,"(edge0->loopIndex == edge1->loopIndex)","%s");
   }
-  bVar1 = (param_2->field0_0x0)._s_0.loopIndex;
-  param_1->loops[bVar1].firstEdge = param_2;
-  Glass_CalcLoopBounds(param_1,param_1->loops + bVar1);
-  param_1->loops[param_4].firstEdge = param_3;
-  Glass_RenumberLoop(param_3,(uchar)param_4);
-  Glass_CalcLoopBounds(param_1,param_1->loops + param_4);
+  bVar1 = (edge0->field0_0x0)._s_0.loopIndex;
+  work->loops[bVar1].firstEdge = edge0;
+  Glass_CalcLoopBounds(work,work->loops + bVar1);
+  work->loops[loopIndex1].firstEdge = edge1;
+  Glass_RenumberLoop(edge1,(uchar)loopIndex1);
+  Glass_CalcLoopBounds(work,work->loops + loopIndex1);
   return;
 }
 
@@ -3691,39 +3683,39 @@ Glass_SplitLoop(FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,FxGlassCrack
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_ProcessCrack(FxGlassCrackWork *param_1,FxGlassCrackBranch *param_2)
+void __cdecl Glass_ProcessCrack(FxGlassCrackWork *work,FxGlassCrackBranch *branch)
 
 {
   float fVar1;
   float fVar2;
-  byte bVar3;
-  uint uVar4;
+  byte newLoopIndex;
+  uint uVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  vec2_t vVar7;
-  bool bVar8;
-  uint uVar9;
-  int iVar10;
-  FxGlassCrackEdge *pFVar11;
-  FxGlassCrackEdge *pFVar12;
-  char *pcVar13;
-  ulonglong uVar14;
+  vec2_t vVar6;
+  bool bVar7;
+  uint uVar8;
+  int line;
+  FxGlassCrackEdge *pFVar9;
+  FxGlassCrackEdge *edgeLoop;
+  char *expr;
+  ulonglong uVar10;
   undefined1 auStackY_158 [32];
   uint local_114;
   FxGlassCrackWalk local_108;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_108.clip.startIndex = param_2->startIndex;
-  if (local_108.clip.startIndex == param_1->breakOrgIndex) {
-    if (param_2->afterEdge != (FxGlassCrackEdge *)0x0) {
+  local_108.clip.startIndex = branch->startIndex;
+  if (local_108.clip.startIndex == work->breakOrgIndex) {
+    if (branch->afterEdge != (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x8d6,ASSERT_TYPE_SANITY,"( branch->afterEdge == 0 )","%s");
     }
-    pFVar12 = param_1->breakOrgLoop;
-    if (pFVar12 != (FxGlassCrackEdge *)0x0) {
-      if ((pFVar12->field0_0x0)._s_0.i1 != local_108.clip.startIndex) {
+    edgeLoop = work->breakOrgLoop;
+    if (edgeLoop != (FxGlassCrackEdge *)0x0) {
+      if ((edgeLoop->field0_0x0)._s_0.i1 != local_108.clip.startIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x8e0,ASSERT_TYPE_SANITY,"( startEdge->i1 == walk.clip.startIndex )","%s"
@@ -3731,72 +3723,72 @@ void __cdecl Glass_ProcessCrack(FxGlassCrackWork *param_1,FxGlassCrackBranch *pa
       }
       goto LAB_141ff47a2;
     }
-    local_108.loopIndex = param_1->loopCount;
-    uVar9 = param_1->breakOrgIndex;
-    param_1->loops[local_108.loopIndex].mins.v[0] =
-         *(float *)((longlong)&param_1->_padding_ + (ulonglong)uVar9 * 8 + 4);
-    param_1->loops[local_108.loopIndex].mins.v[1] = *(float *)(&param_1->_padding_ + uVar9);
-    uVar9 = param_1->breakOrgIndex;
-    param_1->loops[local_108.loopIndex].maxs.v[0] =
-         *(float *)((longlong)&param_1->_padding_ + (ulonglong)uVar9 * 8 + 4);
-    param_1->loops[local_108.loopIndex].maxs.v[1] = *(float *)(&param_1->_padding_ + uVar9);
+    local_108.loopIndex = work->loopCount;
+    uVar8 = work->breakOrgIndex;
+    work->loops[local_108.loopIndex].mins.v[0] =
+         *(float *)((longlong)&work->_padding_ + (ulonglong)uVar8 * 8 + 4);
+    work->loops[local_108.loopIndex].mins.v[1] = *(float *)(&work->_padding_ + uVar8);
+    uVar8 = work->breakOrgIndex;
+    work->loops[local_108.loopIndex].maxs.v[0] =
+         *(float *)((longlong)&work->_padding_ + (ulonglong)uVar8 * 8 + 4);
+    work->loops[local_108.loopIndex].maxs.v[1] = *(float *)(&work->_padding_ + uVar8);
   }
   else {
-    pFVar12 = param_2->afterEdge;
+    edgeLoop = branch->afterEdge;
 LAB_141ff47a2:
-    local_108.loopIndex = (uint)(pFVar12->field0_0x0)._s_0.loopIndex;
+    local_108.loopIndex = (uint)(edgeLoop->field0_0x0)._s_0.loopIndex;
   }
-  local_108.clip.len = param_2->len;
-  local_108.clip.baseDir.v[0] = (param_2->baseDir).v[0];
-  local_108.clip.dir.v[0] = (param_2->dir).v[0];
-  local_108.clip.dir.v[1] = (param_2->dir).v[1];
-  local_108.clip.baseDir.v[1] = (param_2->baseDir).v[1];
+  local_108.clip.len = branch->len;
+  local_108.clip.baseDir.v[0] = (branch->baseDir).v[0];
+  local_108.clip.dir.v[0] = (branch->dir).v[0];
+  local_108.clip.dir.v[1] = (branch->dir).v[1];
+  local_108.clip.baseDir.v[1] = (branch->baseDir).v[1];
   s_glassRandSeed = s_glassRandSeed + 1;
-  local_108.totalCrackLength = param_2->priorCrackLength;
-  local_108.clip.deflectLimit = param_2->deflectLimit;
+  local_108.totalCrackLength = branch->priorCrackLength;
+  local_108.clip.deflectLimit = branch->deflectLimit;
   if (s_glassRandSeed == 0x3fe9) {
     s_glassRandSeed = 0;
   }
   local_108.cutoffCrackLength =
-       (param_1->crackLengthMax - param_1->crackLengthMin) *
-       *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) + param_1->crackLengthMin;
-  if (pFVar12 != (FxGlassCrackEdge *)0x0) {
-    pFVar11 = (pFVar12->field0_0x0)._s_0.next;
-    fVar1 = *(float *)((longlong)&pFVar12->field0_0x0 + 8);
-    fVar2 = *(float *)((longlong)&pFVar12->field0_0x0 + 0xc);
-    fVar5 = fVar1 * *(float *)((longlong)&pFVar11->field0_0x0 + 8) +
-            fVar2 * *(float *)((longlong)&pFVar11->field0_0x0 + 0xc);
-    fVar6 = fVar2 * local_108.clip.dir.v[1] + fVar1 * local_108.clip.dir.v[0];
-    if (fVar2 * *(float *)((longlong)&pFVar11->field0_0x0 + 8) <=
-        fVar1 * *(float *)((longlong)&pFVar11->field0_0x0 + 0xc)) {
-      if ((local_108.clip.dir.v[0] * fVar2 <= local_108.clip.dir.v[1] * fVar1) && (fVar6 < fVar5)) {
-        iVar10 = 0x57a;
-        pcVar13 = "(Glass_IsConvexCorner( edge0, dir ) || dotTest >= dotRef)";
+       (work->crackLengthMax - work->crackLengthMin) *
+       *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) + work->crackLengthMin;
+  if (edgeLoop != (FxGlassCrackEdge *)0x0) {
+    pFVar9 = (edgeLoop->field0_0x0)._s_0.next;
+    fVar1 = *(float *)((longlong)&edgeLoop->field0_0x0 + 8);
+    fVar2 = *(float *)((longlong)&edgeLoop->field0_0x0 + 0xc);
+    fVar4 = fVar1 * *(float *)((longlong)&pFVar9->field0_0x0 + 8) +
+            fVar2 * *(float *)((longlong)&pFVar9->field0_0x0 + 0xc);
+    fVar5 = fVar2 * local_108.clip.dir.v[1] + fVar1 * local_108.clip.dir.v[0];
+    if (fVar2 * *(float *)((longlong)&pFVar9->field0_0x0 + 8) <=
+        fVar1 * *(float *)((longlong)&pFVar9->field0_0x0 + 0xc)) {
+      if ((local_108.clip.dir.v[0] * fVar2 <= local_108.clip.dir.v[1] * fVar1) && (fVar5 < fVar4)) {
+        line = 0x57a;
+        expr = "(Glass_IsConvexCorner( edge0, dir ) || dotTest >= dotRef)";
         goto LAB_141ff48e8;
       }
     }
-    else if ((local_108.clip.dir.v[0] * fVar2 <= local_108.clip.dir.v[1] * fVar1) || (fVar5 < fVar6)
+    else if ((local_108.clip.dir.v[0] * fVar2 <= local_108.clip.dir.v[1] * fVar1) || (fVar4 < fVar5)
             ) {
-      iVar10 = 0x578;
-      pcVar13 = "(Glass_IsConvexCorner( edge0, dir ) && dotTest <= dotRef)";
+      line = 0x578;
+      expr = "(Glass_IsConvexCorner( edge0, dir ) && dotTest <= dotRef)";
 LAB_141ff48e8:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
-                         iVar10,ASSERT_TYPE_ASSERT,pcVar13,"%s");
+                         line,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
-  bVar8 = Glass_DoCrackWalk(param_1,&local_108);
-  uVar9 = local_108.loopIndex;
-  if (!bVar8) {
+  bVar7 = Glass_DoCrackWalk(work,&local_108);
+  uVar8 = local_108.loopIndex;
+  if (!bVar7) {
     if (local_108.frontHead == (FxGlassCrackEdge *)0x0) {
       return;
     }
-    if (pFVar12 == (FxGlassCrackEdge *)0x0) {
-      if (local_108.loopIndex == param_1->loopCount) {
-        param_1->loopCount = param_1->loopCount + 1;
-        param_1->loops[local_108.loopIndex].firstEdge = local_108.frontHead;
+    if (edgeLoop == (FxGlassCrackEdge *)0x0) {
+      if (local_108.loopIndex == work->loopCount) {
+        work->loopCount = work->loopCount + 1;
+        work->loops[local_108.loopIndex].firstEdge = local_108.frontHead;
         ((local_108.frontTail)->field0_0x0)._s_0.next = local_108.backHead;
-        param_1->breakOrgLoop = local_108.backTail;
+        work->breakOrgLoop = local_108.backTail;
         ((local_108.backTail)->field0_0x0)._s_0.next = local_108.frontHead;
         return;
       }
@@ -3805,17 +3797,17 @@ LAB_141ff48e8:
                          0x962,ASSERT_TYPE_ASSERT,"(walk.loopIndex == work->loopCount)","%s");
     }
     if (((local_108.backTail)->field0_0x0)._s_0.i1 !=
-        (((pFVar12->field0_0x0)._s_0.next)->field0_0x0)._s_0.i0) {
+        (((edgeLoop->field0_0x0)._s_0.next)->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x96b,ASSERT_TYPE_ASSERT,"(walk.backTail->i1 == startEdge->next->i0)","%s")
       ;
     }
     if (((local_108.frontTail)->field0_0x0)._s_0.i1 == ((local_108.backHead)->field0_0x0)._s_0.i0) {
-      if ((pFVar12->field0_0x0)._s_0.i1 == ((local_108.frontHead)->field0_0x0)._s_0.i0) {
-        ((local_108.backTail)->field0_0x0)._s_0.next = (pFVar12->field0_0x0)._s_0.next;
+      if ((edgeLoop->field0_0x0)._s_0.i1 == ((local_108.frontHead)->field0_0x0)._s_0.i0) {
+        ((local_108.backTail)->field0_0x0)._s_0.next = (edgeLoop->field0_0x0)._s_0.next;
         ((local_108.frontTail)->field0_0x0)._s_0.next = local_108.backHead;
-        (pFVar12->field0_0x0)._s_0.next = local_108.frontHead;
+        (edgeLoop->field0_0x0)._s_0.next = local_108.frontHead;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -3831,9 +3823,9 @@ LAB_141ff48e8:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x8f7
                        ,ASSERT_TYPE_ASSERT,"(walk.clippedEdge)","%s");
   }
-  uVar14 = (ulonglong)local_108.loopIndex;
+  uVar10 = (ulonglong)local_108.loopIndex;
   if (((local_108.clippedEdge)->field0_0x0)._s_0.loopIndex == local_108.loopIndex) {
-    if (0x1f < param_1->loopCount) {
+    if (0x1f < work->loopCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x92e,ASSERT_TYPE_ASSERT,
@@ -3842,7 +3834,7 @@ LAB_141ff48e8:
                          "work->loopCount doesn\'t index ARRAY_COUNT( work->loops )\n\t%i not in [0, %i)"
                         );
     }
-    if (pFVar12 == (FxGlassCrackEdge *)0x0) {
+    if (edgeLoop == (FxGlassCrackEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                          0x931,ASSERT_TYPE_ASSERT,"(startEdge)","%s");
@@ -3855,41 +3847,41 @@ LAB_141ff48e8:
                         );
     }
     if (((local_108.backTail)->field0_0x0)._s_0.i1 ==
-        (((pFVar12->field0_0x0)._s_0.next)->field0_0x0)._s_0.i0) {
+        (((edgeLoop->field0_0x0)._s_0.next)->field0_0x0)._s_0.i0) {
       ((local_108.clippedEdge)->field0_0x0)._s_0.next = local_108.backHead;
-      ((local_108.backTail)->field0_0x0)._s_0.next = (pFVar12->field0_0x0)._s_0.next;
-      if ((pFVar12->field0_0x0)._s_0.i1 != ((local_108.frontHead)->field0_0x0)._s_0.i0) {
+      ((local_108.backTail)->field0_0x0)._s_0.next = (edgeLoop->field0_0x0)._s_0.next;
+      if ((edgeLoop->field0_0x0)._s_0.i1 != ((local_108.frontHead)->field0_0x0)._s_0.i0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x938,ASSERT_TYPE_ASSERT,"(startEdge->i1 == walk.frontHead->i0)","%s");
       }
       if (((local_108.frontTail)->field0_0x0)._s_0.i1 ==
           ((local_108.clip.hitEdge)->field0_0x0)._s_0.i0) {
-        (pFVar12->field0_0x0)._s_0.next = local_108.frontHead;
+        (edgeLoop->field0_0x0)._s_0.next = local_108.frontHead;
         ((local_108.frontTail)->field0_0x0)._s_0.next = local_108.clip.hitEdge;
-        pFVar11 = pFVar12;
+        pFVar9 = edgeLoop;
         if (local_108.loopIndex == 0) {
-          uVar9 = param_1->loopCount;
+          uVar8 = work->loopCount;
         }
         else {
-          bVar8 = Glass_IsEdgeLoopBackwards((FxGlassCrackShardWork *)param_1,pFVar12);
-          if (bVar8) {
-            uVar9 = param_1->loopCount;
+          bVar7 = Glass_IsEdgeLoopBackwards((FxGlassCrackShardWork *)work,edgeLoop);
+          if (bVar7) {
+            uVar8 = work->loopCount;
           }
           else {
-            Glass_RenumberLoop(param_1->loops[0].firstEdge,(uchar)param_1->loopCount);
-            uVar4 = param_1->loopCount;
-            uVar9 = 0;
-            vVar7 = param_1->loops[0].mins;
-            param_1->loops[uVar4].firstEdge = param_1->loops[0].firstEdge;
-            param_1->loops[uVar4].mins = vVar7;
-            param_1->loops[uVar4].maxs = param_1->loops[0].maxs;
-            pFVar11 = local_108.clippedEdge;
-            local_108.clippedEdge = pFVar12;
+            Glass_RenumberLoop(work->loops[0].firstEdge,(uchar)work->loopCount);
+            uVar3 = work->loopCount;
+            uVar8 = 0;
+            vVar6 = work->loops[0].mins;
+            work->loops[uVar3].firstEdge = work->loops[0].firstEdge;
+            work->loops[uVar3].mins = vVar6;
+            work->loops[uVar3].maxs = work->loops[0].maxs;
+            pFVar9 = local_108.clippedEdge;
+            local_108.clippedEdge = edgeLoop;
           }
         }
-        Glass_SplitLoop(param_1,pFVar11,local_108.clippedEdge,uVar9);
-        Glass_MakePieceForOuterLoop(param_1,(uint)(pFVar12->field0_0x0)._s_0.loopIndex);
+        Glass_SplitLoop(work,pFVar9,local_108.clippedEdge,uVar8);
+        Glass_MakePieceForOuterLoop(work,(uint)(edgeLoop->field0_0x0)._s_0.loopIndex);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -3917,42 +3909,42 @@ LAB_141ff48e8:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x8fd
                        ,ASSERT_TYPE_ASSERT,"(walk.frontTail->i1 == walk.clip.hitEdge->i0)","%s");
   }
-  bVar3 = ((local_108.clippedEdge)->field0_0x0)._s_0.loopIndex;
-  local_114 = (uint)bVar3;
+  newLoopIndex = ((local_108.clippedEdge)->field0_0x0)._s_0.loopIndex;
+  local_114 = (uint)newLoopIndex;
   if (local_108.loopIndex < local_114) {
     local_114 = local_108.loopIndex;
-    uVar14 = (ulonglong)bVar3;
+    uVar10 = (ulonglong)newLoopIndex;
   }
   else {
     ((local_108.frontTail)->field0_0x0)._s_0.next = local_108.backHead;
     ((local_108.backTail)->field0_0x0)._s_0.next = local_108.frontHead;
-    Glass_RenumberLoop(local_108.frontHead,bVar3);
-    if (param_1->loopCount <= uVar9) goto LAB_141ff4aba;
+    Glass_RenumberLoop(local_108.frontHead,newLoopIndex);
+    if (work->loopCount <= uVar8) goto LAB_141ff4aba;
   }
-  Glass_RenumberLoop(param_1->loops[uVar14].firstEdge,(uchar)local_114);
+  Glass_RenumberLoop(work->loops[uVar10].firstEdge,(uchar)local_114);
 LAB_141ff4aba:
-  ExpandBounds2D(&param_1->loops[uVar14].mins,&param_1->loops[uVar14].maxs,
-                 &param_1->loops[local_114].mins,&param_1->loops[local_114].maxs);
-  if (pFVar12 == (FxGlassCrackEdge *)0x0) {
+  ExpandBounds2D(&work->loops[uVar10].mins,&work->loops[uVar10].maxs,&work->loops[local_114].mins,
+                 &work->loops[local_114].maxs);
+  if (edgeLoop == (FxGlassCrackEdge *)0x0) {
     ((local_108.backTail)->field0_0x0)._s_0.next = local_108.frontHead;
-    param_1->breakOrgLoop = local_108.backTail;
+    work->breakOrgLoop = local_108.backTail;
   }
   else {
-    uVar9 = param_1->loopCount - 1;
-    param_1->loopCount = uVar9;
-    if ((uint)uVar14 != uVar9) {
-      vVar7 = param_1->loops[uVar9].mins;
-      param_1->loops[uVar14].firstEdge = param_1->loops[uVar9].firstEdge;
-      param_1->loops[uVar14].mins = vVar7;
-      param_1->loops[uVar14].maxs = param_1->loops[uVar9].maxs;
-      Glass_RenumberLoop(param_1->loops[uVar14].firstEdge,(uchar)uVar14);
+    uVar8 = work->loopCount - 1;
+    work->loopCount = uVar8;
+    if ((uint)uVar10 != uVar8) {
+      vVar6 = work->loops[uVar8].mins;
+      work->loops[uVar10].firstEdge = work->loops[uVar8].firstEdge;
+      work->loops[uVar10].mins = vVar6;
+      work->loops[uVar10].maxs = work->loops[uVar8].maxs;
+      Glass_RenumberLoop(work->loops[uVar10].firstEdge,(uchar)uVar10);
     }
-    ((local_108.backTail)->field0_0x0)._s_0.next = (pFVar12->field0_0x0)._s_0.next;
-    (pFVar12->field0_0x0)._s_0.next = local_108.frontHead;
+    ((local_108.backTail)->field0_0x0)._s_0.next = (edgeLoop->field0_0x0)._s_0.next;
+    (edgeLoop->field0_0x0)._s_0.next = local_108.frontHead;
   }
   ((local_108.clippedEdge)->field0_0x0)._s_0.next = local_108.backHead;
   ((local_108.frontTail)->field0_0x0)._s_0.next = local_108.clip.hitEdge;
-  if ((uint)(param_1->breakOrgLoop->field0_0x0)._s_0.i1 == param_1->breakOrgIndex) {
+  if ((uint)(work->breakOrgLoop->field0_0x0)._s_0.i1 == work->breakOrgIndex) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3980,85 +3972,84 @@ LAB_141ff4aba:
 
 FxGlassCrackEdge * __cdecl
 Glass_SnapSeedDirToEdge
-          (FxGlassCrackWork *param_1,FxGlassCrackEdge *param_2,float param_3,float param_4,
-          vec2_t *param_5,vec2_t *param_6)
+          (FxGlassCrackWork *work,FxGlassCrackEdge *hitEdgePrev,float hitEdgeLen,float __formal,
+          vec2_t *inOutBreakOrg,vec2_t *inOutSeedDir)
 
 {
   int *piVar1;
-  FxGlassCrackEdge *pFVar2;
+  FxGlassCrackEdge *edge;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  uchar uVar5;
-  FxGlassCrackEdge *pFVar6;
-  undefined1 auVar7 [16];
+  uchar uVar4;
+  FxGlassCrackEdge *edge_00;
+  undefined1 auVar5 [16];
   undefined1 in_register_00001284 [60];
-  float fVar8;
+  float fVar6;
+  undefined1 auVar7 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar11 [64];
-  undefined1 auVar10 [16];
+  undefined1 auVar8 [16];
   
-  auVar11._4_60_ = in_register_00001284;
-  auVar11._0_4_ = param_3;
-  pFVar2 = (param_2->field0_0x0)._s_0.next;
-  fVar8 = (pFVar2->field0_0x0)._s_0.len;
-  fVar3 = fVar8 * 0.5;
-  fVar4 = param_3 - fVar3;
-  auVar7 = auVar11._0_16_;
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  auVar11 = ZEXT1664(auVar10);
-  if (1.0 <= fVar3 - ABS(fVar4)) {
-    fVar8 = param_6->v[0];
+  auVar9._4_60_ = in_register_00001284;
+  auVar9._0_4_ = hitEdgeLen;
+  edge = (hitEdgePrev->field0_0x0)._s_0.next;
+  fVar6 = (edge->field0_0x0)._s_0.len;
+  fVar2 = fVar6 * 0.5;
+  fVar3 = hitEdgeLen - fVar2;
+  auVar5 = auVar9._0_16_;
+  auVar8._0_12_ = ZEXT812(0);
+  auVar8._12_4_ = 0;
+  auVar9 = ZEXT1664(auVar8);
+  if (1.0 <= fVar2 - ABS(fVar3)) {
+    fVar6 = inOutSeedDir->v[0];
   }
   else {
-    auVar7 = vcmpss_avx(auVar10,ZEXT416((uint)fVar4),2);
-    auVar7 = vblendvps_avx(auVar10,ZEXT416((uint)fVar8),auVar7);
-    fVar3 = param_3 - auVar7._0_4_;
-    fVar8 = fVar3 * *(float *)((longlong)&pFVar2->field0_0x0 + 8) + param_6->v[0];
-    param_6->v[0] = fVar8;
-    param_6->v[1] = fVar3 * *(float *)((longlong)&pFVar2->field0_0x0 + 0xc) + param_6->v[1];
+    auVar5 = vcmpss_avx(auVar8,ZEXT416((uint)fVar3),2);
+    auVar5 = vblendvps_avx(auVar8,ZEXT416((uint)fVar6),auVar5);
+    fVar2 = hitEdgeLen - auVar5._0_4_;
+    fVar6 = fVar2 * *(float *)((longlong)&edge->field0_0x0 + 8) + inOutSeedDir->v[0];
+    inOutSeedDir->v[0] = fVar6;
+    inOutSeedDir->v[1] = fVar2 * *(float *)((longlong)&edge->field0_0x0 + 0xc) + inOutSeedDir->v[1];
   }
-  auVar9 = ZEXT1664(auVar7);
-  param_5->v[0] = param_5->v[0] - fVar8;
-  param_5->v[1] = param_5->v[1] - param_6->v[1];
-  if (param_1->breakOrgIndex == *(int *)((longlong)&param_1->_padding_ + 4) - 1U) {
-    if (param_5 ==
-        (vec2_t *)((longlong)&param_1->_padding_ + (ulonglong)param_1->breakOrgIndex * 8 + 4)) {
-      auVar7._0_12_ = ZEXT812(0);
-      auVar7._12_4_ = 0;
-      auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(param_5->v[0] * 32.0 + 0.5)),1);
-      param_5->v[0] = auVar7._0_4_ * 0.03125;
-      auVar7 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_5->v[1] * 32.0 + 0.5)),1);
-      param_5->v[1] = auVar7._0_4_ * 0.03125;
-      Glass_PackVertex(param_5,(FxGlassVertex *)
-                               ((longlong)&param_1->_padding_ +
-                               (ulonglong)param_1->breakOrgIndex * 4));
-      if (auVar9._0_4_ == auVar11._0_4_) {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  auVar7 = ZEXT1664(auVar5);
+  inOutBreakOrg->v[0] = inOutBreakOrg->v[0] - fVar6;
+  inOutBreakOrg->v[1] = inOutBreakOrg->v[1] - inOutSeedDir->v[1];
+  if (work->breakOrgIndex == *(int *)((longlong)&work->_padding_ + 4) - 1U) {
+    if (inOutBreakOrg ==
+        (vec2_t *)((longlong)&work->_padding_ + (ulonglong)work->breakOrgIndex * 8 + 4)) {
+      auVar5._0_12_ = ZEXT812(0);
+      auVar5._12_4_ = 0;
+      auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(inOutBreakOrg->v[0] * 32.0 + 0.5)),1);
+      inOutBreakOrg->v[0] = auVar5._0_4_ * 0.03125;
+      auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(inOutBreakOrg->v[1] * 32.0 + 0.5)),1);
+      inOutBreakOrg->v[1] = auVar5._0_4_ * 0.03125;
+      Glass_PackVertex(inOutBreakOrg,
+                       (FxGlassVertex *)
+                       ((longlong)&work->_padding_ + (ulonglong)work->breakOrgIndex * 4));
+      if (auVar7._0_4_ == auVar9._0_4_) {
+        piVar1 = (int *)((longlong)&work->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
-        pFVar6 = param_2;
+        edge_00 = hitEdgePrev;
       }
-      else if (auVar9._0_4_ == (pFVar2->field0_0x0)._s_0.len) {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      else if (auVar7._0_4_ == (edge->field0_0x0)._s_0.len) {
+        piVar1 = (int *)((longlong)&work->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
-        pFVar6 = pFVar2;
+        edge_00 = edge;
       }
       else {
-        pFVar6 = Glass_AllocCrackEdge
-                           (param_1,(uint)(pFVar2->field0_0x0)._s_0.i0,param_1->breakOrgIndex,
-                            (uint)(pFVar2->field0_0x0)._s_0.loopIndex,(pFVar2->field0_0x0)._s_0.type
-                           );
-        uVar5 = truncate_cast<unsigned_char,unsigned_int>(param_1->breakOrgIndex);
-        (pFVar2->field0_0x0)._s_0.i0 = uVar5;
-        (pFVar6->field0_0x0)._s_0.next = pFVar2;
-        (param_2->field0_0x0)._s_0.next = pFVar6;
-        Glass_SetCrackEdgeDelta(param_1,pFVar6);
-        Glass_SetCrackEdgeDelta(param_1,pFVar2);
-        if ((pFVar2->field0_0x0)._s_0.twin != (FxGlassCrackEdge *)0x0) {
-          Glass_SplitTwin(param_1,pFVar6,pFVar2);
+        edge_00 = Glass_AllocCrackEdge
+                            (work,(uint)(edge->field0_0x0)._s_0.i0,work->breakOrgIndex,
+                             (uint)(edge->field0_0x0)._s_0.loopIndex,(edge->field0_0x0)._s_0.type);
+        uVar4 = truncate_cast<unsigned_char,unsigned_int>(work->breakOrgIndex);
+        (edge->field0_0x0)._s_0.i0 = uVar4;
+        (edge_00->field0_0x0)._s_0.next = edge;
+        (hitEdgePrev->field0_0x0)._s_0.next = edge_00;
+        Glass_SetCrackEdgeDelta(work,edge_00);
+        Glass_SetCrackEdgeDelta(work,edge);
+        if ((edge->field0_0x0)._s_0.twin != (FxGlassCrackEdge *)0x0) {
+          Glass_SplitTwin(work,edge_00,edge);
         }
       }
-      return pFVar6;
+      return edge_00;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0x9be
@@ -4089,97 +4080,98 @@ Glass_SnapSeedDirToEdge
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-FxGlassCrackEdge * __cdecl Glass_PickSeedDir(FxGlassCrackWork *param_1,vec2_t *param_2)
+FxGlassCrackEdge * __cdecl Glass_PickSeedDir(FxGlassCrackWork *work,vec2_t *outSeedDir)
 
 {
-  vec2_t *pvVar1;
-  float fVar2;
-  int iVar3;
+  vec2_t *inOutBreakOrg;
+  float fVar1;
+  int iVar2;
+  FxGlassCrackEdge *pFVar3;
   FxGlassCrackEdge *pFVar4;
-  FxGlassCrackEdge *pFVar5;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  ulonglong uVar14;
+  ulonglong uVar13;
+  FxGlassCrackEdge *pFVar14;
   FxGlassCrackEdge *pFVar15;
-  FxGlassCrackEdge *pFVar16;
-  uint uVar17;
-  FxGlassCrackEdge *pFVar18;
+  uint uVar16;
+  FxGlassCrackEdge *pFVar17;
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  undefined1 auVar22 [64];
+  float fVar20;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar21 [64];
   
-  pFVar15 = (FxGlassCrackEdge *)0x0;
-  auVar22 = ZEXT464(0x7f7fffff);
-  fVar21 = 3.4028235e+38;
-  iVar3 = *(int *)((longlong)&param_1->_padding_ + 4);
-  *param_2 = (vec2_t)0x0;
-  auVar23._0_12_ = ZEXT812(0);
-  auVar23._12_4_ = 0;
-  auVar24 = ZEXT1264(ZEXT812(0));
-  pvVar1 = (vec2_t *)((longlong)&param_1->_padding_ + (ulonglong)(iVar3 - 1) * 8 + 4);
-  pFVar18 = pFVar15;
-  if (param_1->loopCount != 0) {
+  pFVar14 = (FxGlassCrackEdge *)0x0;
+  auVar21 = ZEXT464(0x7f7fffff);
+  fVar20 = 3.4028235e+38;
+  iVar2 = *(int *)((longlong)&work->_padding_ + 4);
+  *outSeedDir = (vec2_t)0x0;
+  auVar22._0_12_ = ZEXT812(0);
+  auVar22._12_4_ = 0;
+  auVar23 = ZEXT1264(ZEXT812(0));
+  inOutBreakOrg = (vec2_t *)((longlong)&work->_padding_ + (ulonglong)(iVar2 - 1) * 8 + 4);
+  pFVar17 = pFVar14;
+  if (work->loopCount != 0) {
     do {
-      auVar20 = ZEXT1664(auVar23);
-      auVar19 = ZEXT1664(auVar23);
-      pFVar4 = param_1->loops[(longlong)pFVar18].firstEdge;
-      pFVar16 = pFVar4;
+      auVar19 = ZEXT1664(auVar22);
+      auVar18 = ZEXT1664(auVar22);
+      pFVar3 = work->loops[(longlong)pFVar17].firstEdge;
+      pFVar15 = pFVar3;
       do {
-        pFVar5 = (pFVar16->field0_0x0)._s_0.next;
-        uVar14 = (ulonglong)(pFVar5->field0_0x0)._s_0.i0;
-        fVar21 = *(float *)((longlong)&pFVar5->field0_0x0 + 8);
-        fVar2 = (pFVar5->field0_0x0)._s_0.len;
-        fVar10 = pvVar1->v[0] - *(float *)((longlong)&param_1->_padding_ + uVar14 * 8 + 4);
-        fVar11 = pvVar1->v[1] - *(float *)(&param_1->_padding_ + uVar14);
-        fVar6 = fVar11 * fVar11 + fVar10 * fVar10;
-        fVar9 = fVar2 * 0.5;
-        fVar7 = fVar11 * *(float *)((longlong)&pFVar5->field0_0x0 + 0xc) + fVar21 * fVar10;
-        fVar12 = fVar7 - fVar9;
-        fVar9 = fVar9 - ABS(fVar12);
-        if (fVar9 <= 0.0) {
+        pFVar4 = (pFVar15->field0_0x0)._s_0.next;
+        uVar13 = (ulonglong)(pFVar4->field0_0x0)._s_0.i0;
+        fVar20 = *(float *)((longlong)&pFVar4->field0_0x0 + 8);
+        fVar1 = (pFVar4->field0_0x0)._s_0.len;
+        fVar9 = inOutBreakOrg->v[0] - *(float *)((longlong)&work->_padding_ + uVar13 * 8 + 4);
+        fVar10 = inOutBreakOrg->v[1] - *(float *)(&work->_padding_ + uVar13);
+        fVar5 = fVar10 * fVar10 + fVar9 * fVar9;
+        fVar8 = fVar1 * 0.5;
+        fVar6 = fVar10 * *(float *)((longlong)&pFVar4->field0_0x0 + 0xc) + fVar20 * fVar9;
+        fVar11 = fVar6 - fVar8;
+        fVar8 = fVar8 - ABS(fVar11);
+        if (fVar8 <= 0.0) {
 LAB_141ff3491:
-          if (fVar9 < 4.0) {
-            auVar8 = vcmpss_avx(auVar23,ZEXT416((uint)fVar12),2);
-            auVar8 = vblendvps_avx(auVar23,ZEXT416((uint)fVar2),auVar8);
-            auVar20 = ZEXT1664(auVar8);
-            auVar19 = ZEXT464((uint)((auVar8._0_4_ - fVar7 * 2.0) * auVar8._0_4_ + fVar6));
+          if (fVar8 < 4.0) {
+            auVar7 = vcmpss_avx(auVar22,ZEXT416((uint)fVar11),2);
+            auVar7 = vblendvps_avx(auVar22,ZEXT416((uint)fVar1),auVar7);
+            auVar19 = ZEXT1664(auVar7);
+            auVar18 = ZEXT464((uint)((auVar7._0_4_ - fVar6 * 2.0) * auVar7._0_4_ + fVar5));
           }
         }
         else {
-          fVar13 = fVar6 - fVar7 * fVar7;
-          auVar19 = ZEXT464((uint)fVar13);
-          auVar20 = ZEXT464((uint)fVar7);
-          if (1.0 <= fVar13) goto LAB_141ff3491;
+          fVar12 = fVar5 - fVar6 * fVar6;
+          auVar18 = ZEXT464((uint)fVar12);
+          auVar19 = ZEXT464((uint)fVar6);
+          if (1.0 <= fVar12) goto LAB_141ff3491;
         }
-        if (auVar19._0_4_ < auVar22._0_4_) {
-          param_2->v[0] = fVar21 * -auVar20._0_4_ + fVar10;
-          param_2->v[1] = -auVar20._0_4_ * *(float *)((longlong)&pFVar5->field0_0x0 + 0xc) + fVar11;
-          auVar22 = ZEXT1664(auVar19._0_16_);
-          auVar24 = ZEXT1664(auVar20._0_16_);
-          pFVar15 = pFVar16;
+        if (auVar18._0_4_ < auVar21._0_4_) {
+          outSeedDir->v[0] = fVar20 * -auVar19._0_4_ + fVar9;
+          outSeedDir->v[1] =
+               -auVar19._0_4_ * *(float *)((longlong)&pFVar4->field0_0x0 + 0xc) + fVar10;
+          auVar21 = ZEXT1664(auVar18._0_16_);
+          auVar23 = ZEXT1664(auVar19._0_16_);
+          pFVar14 = pFVar15;
         }
-        fVar21 = auVar22._0_4_;
-        pFVar16 = pFVar5;
-      } while (pFVar5 != pFVar4);
-      uVar17 = (int)pFVar18 + 1;
-      pFVar18 = (FxGlassCrackEdge *)(ulonglong)uVar17;
-    } while (uVar17 < param_1->loopCount);
-    if (fVar21 <= 1.0) {
-      pFVar15 = Glass_SnapSeedDirToEdge(param_1,pFVar15,auVar24._0_4_,fVar21,pvVar1,param_2);
-      return pFVar15;
+        fVar20 = auVar21._0_4_;
+        pFVar15 = pFVar4;
+      } while (pFVar4 != pFVar3);
+      uVar16 = (int)pFVar17 + 1;
+      pFVar17 = (FxGlassCrackEdge *)(ulonglong)uVar16;
+    } while (uVar16 < work->loopCount);
+    if (fVar20 <= 1.0) {
+      pFVar14 = Glass_SnapSeedDirToEdge(work,pFVar14,auVar23._0_4_,fVar20,inOutBreakOrg,outSeedDir);
+      return pFVar14;
     }
   }
-  param_2->v[0] = (-1.0 / SQRT(fVar21)) * param_2->v[0];
-  param_2->v[1] = (-1.0 / SQRT(fVar21)) * param_2->v[1];
+  outSeedDir->v[0] = (-1.0 / SQRT(fVar20)) * outSeedDir->v[0];
+  outSeedDir->v[1] = (-1.0 / SQRT(fVar20)) * outSeedDir->v[1];
   return (FxGlassCrackEdge *)0x0;
 }
 
@@ -4205,7 +4197,7 @@ LAB_141ff3491:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
+bool __cdecl Glass_CreateCracks(FxGlassCrackWork *work)
 
 {
   byte bVar1;
@@ -4247,7 +4239,7 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
   undefined1 auVar25 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_9e8;
-  pFVar10 = Glass_PickSeedDir(param_1,&local_9a0);
+  pFVar10 = Glass_PickSeedDir(work,&local_9a0);
   auVar27 = ZEXT464(0x3f800000);
   if (pFVar10 == (FxGlassCrackEdge *)0x0) {
     s_glassRandSeed = s_glassRandSeed + 1;
@@ -4262,7 +4254,7 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
   else {
     bVar1 = (pFVar10->field0_0x0)._s_0.i1;
     uVar13 = 0x80000000;
-    param_1->breakOrgIndex = (uint)bVar1;
+    work->breakOrgIndex = (uint)bVar1;
     pFVar12 = (pFVar10->field0_0x0)._s_0.next;
     fVar21 = *(float *)((longlong)&pFVar10->field0_0x0 + 0xc);
     fVar19 = *(float *)((longlong)&pFVar10->field0_0x0 + 8);
@@ -4358,11 +4350,11 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
     }
     fVar16 = fVar16 / (float)(uVar13 + 1);
   }
-  uVar15 = param_1->branchStackLevel;
-  param_1->breakOrgLoop = pFVar10;
+  uVar15 = work->branchStackLevel;
+  work->breakOrgLoop = pFVar10;
   FastSinCos(fVar16,&local_9a4,&local_9a8);
-  param_1->branchStackLevel = param_1->branchStackLevel + uVar13;
-  uVar9 = param_1->branchStackLevel;
+  work->branchStackLevel = work->branchStackLevel + uVar13;
+  uVar9 = work->branchStackLevel;
   fVar16 = local_9a8 * 0.25 + 0.75;
   if (uVar13 != 0) {
     auVar23 = ZEXT464(0x3f000000);
@@ -4386,16 +4378,15 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
                            "initialBranchStackLevel + angleIter doesn\'t index ARRAY_COUNT( work->branchStack )\n\t%i not in [0, %i)"
                           );
       }
-      param_1->branchStack[uVar13].afterEdge = (FxGlassCrackEdge *)0x0;
-      param_1->branchStack[uVar13].startIndex = param_1->breakOrgIndex;
+      work->branchStack[uVar13].afterEdge = (FxGlassCrackEdge *)0x0;
+      work->branchStack[uVar13].startIndex = work->breakOrgIndex;
       iVar11 = 0;
       if (s_glassRandSeed + 1 != 0x3fe9) {
         iVar11 = s_glassRandSeed + 1;
       }
       iVar8 = iVar11 + 1;
       s_glassRandSeed = iVar8;
-      param_1->branchStack[uVar13].len = fVar19 + *(float *)(&fx_randomTable + (longlong)iVar11 * 4)
-      ;
+      work->branchStack[uVar13].len = fVar19 + *(float *)(&fx_randomTable + (longlong)iVar11 * 4);
       if (iVar8 == 0x3fe9) {
         s_glassRandSeed = 0;
         iVar8 = 0;
@@ -4404,19 +4395,19 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
                          );
       auVar6 = vblendvps_avx(auVar25._0_16_,auVar27._0_16_,auVar6);
       Glass_DeflectVectorWithSign
-                (fVar21,auVar27._0_4_,auVar6._0_4_,&local_9a0,&param_1->branchStack[uVar13].dir);
-      param_1->branchStack[uVar13].baseDir.v[0] = (float)uVar20;
-      param_1->branchStack[uVar13].baseDir.v[1] = (float)uVar22;
-      param_1->branchStack[uVar13].priorCrackLength = 0.0;
-      param_1->branchStack[uVar13].deflectLimit = fVar16;
+                (fVar21,auVar27._0_4_,auVar6._0_4_,&local_9a0,&work->branchStack[uVar13].dir);
+      work->branchStack[uVar13].baseDir.v[0] = (float)uVar20;
+      work->branchStack[uVar13].baseDir.v[1] = (float)uVar22;
+      work->branchStack[uVar13].priorCrackLength = 0.0;
+      work->branchStack[uVar13].deflectLimit = fVar16;
       uVar14 = uVar14 - 1;
       uVar13 = uVar13 + 1;
     } while (uVar14 != 0);
-    uVar9 = param_1->branchStackLevel;
+    uVar9 = work->branchStackLevel;
   }
   uVar14 = 1;
   while (uVar15 < uVar9) {
-    param_1->branchStackLevel = uVar9 - 1;
+    work->branchStackLevel = uVar9 - 1;
     if (0x1f < uVar9 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
@@ -4425,10 +4416,10 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
                          "work->branchStackLevel doesn\'t index GLASS_CRACK_STACK_SIZE\n\t%i not in [0, %i)"
                         );
     }
-    Glass_ProcessCrack(param_1,param_1->branchStack + param_1->branchStackLevel);
-    uVar9 = param_1->branchStackLevel;
+    Glass_ProcessCrack(work,work->branchStack + work->branchStackLevel);
+    uVar9 = work->branchStackLevel;
   }
-  pFVar10 = param_1->loops[0].firstEdge;
+  pFVar10 = work->loops[0].firstEdge;
   pFVar12 = (pFVar10->field0_0x0)._s_0.twin;
   local_1c8[0] = pFVar10;
   while (pFVar12 != (FxGlassCrackEdge *)0x0) {
@@ -4440,11 +4431,11 @@ bool __cdecl Glass_CreateCracks(FxGlassCrackWork *param_1)
     }
     pFVar12 = (local_1c8[0]->field0_0x0)._s_0.twin;
   }
-  uVar13 = param_1->loopCount;
+  uVar13 = work->loopCount;
   if (1 < uVar13) {
     do {
       local_1c8[uVar14] = (FxGlassCrackEdge *)0x0;
-      pFVar10 = param_1->loops[uVar14].firstEdge;
+      pFVar10 = work->loops[uVar14].firstEdge;
       pFVar12 = pFVar10;
       do {
         if ((pFVar12->field0_0x0)._s_0.twin == (FxGlassCrackEdge *)0x0) {
@@ -4465,14 +4456,14 @@ LAB_141fed20d:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",
                            0x7d2,ASSERT_TYPE_ASSERT,"(loops[loopIter] != 0)","%s");
       }
-      uVar13 = param_1->loopCount;
+      uVar13 = work->loopCount;
       uVar15 = (int)uVar14 + 1;
       uVar14 = (ulonglong)uVar15;
     } while (uVar15 < uVar13);
   }
-  bVar7 = Glass_ConvertLoopsToPiece((FxGlassCrackShardWork *)param_1,local_1c8,uVar13,&local_998);
+  bVar7 = Glass_ConvertLoopsToPiece((FxGlassCrackShardWork *)work,local_1c8,uVar13,&local_998);
   if (bVar7) {
-    Glass_FinalizeShard(param_1,&local_998);
+    Glass_FinalizeShard(work,&local_998);
   }
   return true;
 }
@@ -4504,15 +4495,15 @@ void __cdecl Glass_PrintCrackPieceAssertReproData(void)
   byte bVar2;
   FxGlassCrackWork *pFVar3;
   char *pcVar4;
-  char *pcVar5;
-  ulonglong uVar6;
+  char *fmt;
+  ulonglong uVar5;
   
   pFVar3 = s_glassCrackAssert.work;
   Com_Printf(1,"---------------------------------------------------------------\n");
   Com_Printf(1,"Glass assert repro data\n");
   Com_Printf(1,"\tconst uint randomSeed = %i;\n");
   Com_Printf(1,"\tconst float avgCrackLength = ");
-  pcVar5 = "%.8g.0f%s";
+  fmt = "%.8g.0f%s";
   pcVar4 = "%.8g.0f%s";
   if (s_glassCrackAssert.avgCrackLength != (float)(int)s_glassCrackAssert.avgCrackLength) {
     pcVar4 = "%.8gf%s";
@@ -4609,9 +4600,9 @@ void __cdecl Glass_PrintCrackPieceAssertReproData(void)
   Com_Printf(1,pcVar4);
   fVar1 = *(float *)((longlong)&pFVar3->axis + 0x20);
   if (fVar1 != (float)(int)fVar1) {
-    pcVar5 = "%.8gf%s";
+    fmt = "%.8gf%s";
   }
-  Com_Printf(1,pcVar5);
+  Com_Printf(1,fmt);
   Com_Printf(1,"\t};\n");
   Com_Printf(1,"\n");
   Com_Printf(1,"\tconst uint supportMask = 0x%08x;\n");
@@ -4625,38 +4616,38 @@ void __cdecl Glass_PrintCrackPieceAssertReproData(void)
   bVar2 = pFVar3->pieceState->vertCount;
   Com_Printf(1,"%s");
   if (bVar2 != 0) {
-    uVar6 = (ulonglong)bVar2;
+    uVar5 = (ulonglong)bVar2;
     do {
       Com_Printf(1,"\t\t{ %i, %i },\n");
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   bVar2 = pFVar3->pieceState->holeDataCount;
   Com_Printf(1,"%s");
   if (bVar2 != 0) {
-    uVar6 = (ulonglong)bVar2;
+    uVar5 = (ulonglong)bVar2;
     do {
       Com_Printf(1,"\t\t{ %i, %i },\n");
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   bVar2 = pFVar3->pieceState->crackDataCount;
   Com_Printf(1,"%s");
   if (bVar2 != 0) {
-    uVar6 = (ulonglong)bVar2;
+    uVar5 = (ulonglong)bVar2;
     do {
       Com_Printf(1,"\t\t{ %i, %i },\n");
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   bVar2 = pFVar3->pieceState->fanDataCount;
   Com_Printf(1,"%s");
   if (bVar2 != 0) {
-    uVar6 = (ulonglong)bVar2;
+    uVar5 = (ulonglong)bVar2;
     do {
       Com_Printf(1,"\t\t{ %i, %i },\n");
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   Com_Printf(1,"\t};\n");
   Com_Printf(1,"---------------------------------------------------------------\n");
@@ -4691,8 +4682,8 @@ void __cdecl Glass_PrintCrackPieceAssertReproData(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Glass_CrackPiece(FxGlassCrackWork *param_1,FxGlassSystem *param_2,uint param_3,
-                tmat33_t<vec3_t> *param_4,FxGlassVertex param_5,vec3_t *param_6,float param_7)
+Glass_CrackPiece(FxGlassCrackWork *work,FxGlassSystem *glassSys,uint pieceIndex,
+                tmat33_t<vec3_t> *axis,FxGlassVertex breakOrg,vec3_t *breakDir,float avgCrackLength)
 
 {
   float fVar1;
@@ -4706,67 +4697,66 @@ Glass_CrackPiece(FxGlassCrackWork *param_1,FxGlassSystem *param_2,uint param_3,
   uint uVar9;
   ulonglong uVar10;
   
-  param_1->glassSys = param_2;
+  work->glassSys = glassSys;
   uVar10 = 0;
-  *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  param_1->_padding_ = 0;
-  param_1->branchStackLevel = 0;
-  param_1->pieceIndex = param_3;
-  param_1->piecePlace = param_2->piecePlaces + param_3;
-  pFVar2 = param_2->pieceStates;
-  param_1->pieceState = pFVar2 + param_3;
-  pFVar8 = fxWorld.glassGlob.defs + pFVar2[param_3].defIndex;
-  param_1->def = pFVar8;
+  *(undefined4 *)((longlong)&work->_padding_ + 4) = 0;
+  *(undefined4 *)&work->_padding_ = 0;
+  work->_padding_ = 0;
+  work->branchStackLevel = 0;
+  work->pieceIndex = pieceIndex;
+  work->piecePlace = glassSys->piecePlaces + pieceIndex;
+  pFVar2 = glassSys->pieceStates;
+  work->pieceState = pFVar2 + pieceIndex;
+  pFVar8 = fxWorld.glassGlob.defs + pFVar2[pieceIndex].defIndex;
+  work->def = pFVar8;
   fVar1 = pFVar8->halfThickness;
-  param_1->crackLengthMin = param_7 * 0.75;
-  *(float *)&param_1->_padding_ = fVar1;
-  param_1->crackLengthMax = param_7;
-  (param_1->impactDir).v[0] = param_6->v[0];
-  (param_1->impactDir).v[1] = param_6->v[1];
-  (param_1->impactDir).v[2] = param_6->v[2];
-  uVar4 = *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 8);
-  uVar5 = *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 4);
-  uVar6 = *(undefined8 *)(param_4->m + 2);
-  *(undefined8 *)&param_1->axis = *(undefined8 *)param_4;
-  *(undefined8 *)((longlong)&param_1->axis + 8) = uVar4;
-  *(undefined8 *)((longlong)&param_1->axis + 0x10) = uVar5;
-  *(undefined8 *)((longlong)&param_1->axis + 0x18) = uVar6;
-  *(float *)((longlong)&param_1->axis + 0x20) = (param_4->_s_1).row2.v[2];
+  work->crackLengthMin = avgCrackLength * 0.75;
+  *(float *)&work->_padding_ = fVar1;
+  work->crackLengthMax = avgCrackLength;
+  (work->impactDir).v[0] = breakDir->v[0];
+  (work->impactDir).v[1] = breakDir->v[1];
+  (work->impactDir).v[2] = breakDir->v[2];
+  uVar4 = *(undefined8 *)((longlong)&(axis->_s_1).row0 + 8);
+  uVar5 = *(undefined8 *)((longlong)&(axis->_s_1).row1 + 4);
+  uVar6 = *(undefined8 *)(axis->m + 2);
+  *(undefined8 *)&work->axis = *(undefined8 *)axis;
+  *(undefined8 *)((longlong)&work->axis + 8) = uVar4;
+  *(undefined8 *)((longlong)&work->axis + 0x10) = uVar5;
+  *(undefined8 *)((longlong)&work->axis + 0x18) = uVar6;
+  *(float *)((longlong)&work->axis + 0x20) = (axis->_s_1).row2.v[2];
   s_glassCrackAssert.randSeed = s_glassRandSeed;
   auVar3 = vcmpss_avx(ZEXT816(0),
-                      ZEXT416((uint)(*(float *)((longlong)&param_1->axis + 0x1c) * param_6->v[1] +
-                                     *(float *)((longlong)&param_1->axis + 0x18) * param_6->v[0] +
-                                    *(float *)((longlong)&param_1->axis + 0x20) * param_6->v[2])),2)
-  ;
+                      ZEXT416((uint)(*(float *)((longlong)&work->axis + 0x1c) * breakDir->v[1] +
+                                     *(float *)((longlong)&work->axis + 0x18) * breakDir->v[0] +
+                                    *(float *)((longlong)&work->axis + 0x20) * breakDir->v[2])),2);
   auVar3 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar3);
-  param_1->angleSign = auVar3._0_4_;
-  s_glassCrackAssert.avgCrackLength = param_7;
-  s_glassCrackAssert.breakOrg = param_5;
-  s_glassCrackAssert.work = param_1;
+  work->angleSign = auVar3._0_4_;
+  s_glassCrackAssert.avgCrackLength = avgCrackLength;
+  s_glassCrackAssert.breakOrg = breakOrg;
+  s_glassCrackAssert.work = work;
   SetAssertCallbackHandler(Glass_PrintCrackPieceAssertReproData);
   if ((glass_spam->current).enabled != false) {
     Glass_PrintCrackPieceAssertReproData();
   }
-  Glass_MakeOuterPieceLoop(param_1);
-  Glass_MakeHolePieceLoops(param_1);
-  Glass_MakeCrackPieceLoops(param_1);
-  if (param_1->loopCount != 0) {
+  Glass_MakeOuterPieceLoop(work);
+  Glass_MakeHolePieceLoops(work);
+  Glass_MakeCrackPieceLoops(work);
+  if (work->loopCount != 0) {
     do {
-      Glass_CalcLoopBounds(param_1,param_1->loops + uVar10);
+      Glass_CalcLoopBounds(work,work->loops + uVar10);
       uVar9 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < param_1->loopCount);
+    } while (uVar9 < work->loopCount);
   }
-  uVar9 = Glass_UnpackAndAddVertex(param_1,param_5);
-  param_1->breakOrgIndex = uVar9;
-  bVar7 = Glass_CreateCracks(param_1);
+  uVar9 = Glass_UnpackAndAddVertex(work,breakOrg);
+  work->breakOrgIndex = uVar9;
+  bVar7 = Glass_CreateCracks(work);
   SetAssertCallbackHandler((_func___cdecl_void *)0x0);
   if (bVar7) {
-    Glass_FreePiece(param_2,param_3);
+    Glass_FreePiece(glassSys,pieceIndex);
   }
   else {
-    Glass_ConsiderBreakingPiece(param_1,param_3);
+    Glass_ConsiderBreakingPiece(work,pieceIndex);
   }
   return;
 }
@@ -4776,8 +4766,8 @@ Glass_CrackPiece(FxGlassCrackWork *param_1,FxGlassSystem *param_2,uint param_3,
 
 void __cdecl
 Glass_GetVertexForPos
-          (FxGlassSystem *param_1,uint param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4,
-          int *param_5)
+          (FxGlassSystem *glassSys,uint pieceIndex,vec3_t *impactPos,tmat33_t<vec3_t> *axis,
+          int *quantizedPos)
 
 {
   FxGlassPiecePlace *pFVar1;
@@ -4787,26 +4777,24 @@ Glass_GetVertexForPos
   float fVar5;
   longlong lVar6;
   
-  if (param_5 == (int *)0x0) {
+  if (quantizedPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xb63
                        ,ASSERT_TYPE_ASSERT,"(quantizedPos)","%s");
   }
-  pFVar1 = param_1->piecePlaces;
-  lVar6 = (ulonglong)param_2 * 0x20;
-  fVar3 = param_3->v[0] - *(float *)(lVar6 + 0x10 + (longlong)pFVar1);
-  fVar4 = param_3->v[1] - *(float *)(lVar6 + 0x14 + (longlong)pFVar1);
-  fVar5 = param_3->v[2] - *(float *)(lVar6 + 0x18 + (longlong)pFVar1);
+  pFVar1 = glassSys->piecePlaces;
+  lVar6 = (ulonglong)pieceIndex * 0x20;
+  fVar3 = impactPos->v[0] - *(float *)(lVar6 + 0x10 + (longlong)pFVar1);
+  fVar4 = impactPos->v[1] - *(float *)(lVar6 + 0x14 + (longlong)pFVar1);
+  fVar5 = impactPos->v[2] - *(float *)(lVar6 + 0x18 + (longlong)pFVar1);
   auVar2 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)((fVar4 * (param_4->_s_1).row0.v[1] +
-                                        fVar3 * *(float *)param_4 +
-                                       fVar5 * (param_4->_s_1).row0.v[2]) * 32.0 + 0.5)),1);
-  *param_5 = (int)auVar2._0_4_;
+                        ZEXT416((uint)((fVar4 * (axis->_s_1).row0.v[1] + fVar3 * *(float *)axis +
+                                       fVar5 * (axis->_s_1).row0.v[2]) * 32.0 + 0.5)),1);
+  *quantizedPos = (int)auVar2._0_4_;
   auVar2 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)((fVar4 * (param_4->_s_1).row1.v[1] +
-                                        fVar3 * param_4->m[1].v[0] +
-                                       fVar5 * (param_4->_s_1).row1.v[2]) * 32.0 + 0.5)),1);
-  param_5[1] = (int)auVar2._0_4_;
+                        ZEXT416((uint)((fVar4 * (axis->_s_1).row1.v[1] + fVar3 * axis->m[1].v[0] +
+                                       fVar5 * (axis->_s_1).row1.v[2]) * 32.0 + 0.5)),1);
+  quantizedPos[1] = (int)auVar2._0_4_;
   return;
 }
 
@@ -4836,8 +4824,8 @@ Glass_GetVertexForPos
 
 void __cdecl
 Glass_GetVertexPatternForCracks
-          (FxGlassSystem *param_1,uint param_2,FxGlassVertex param_3,tmat33_t<vec3_t> *param_4,
-          FxGlassInitialCrackVert *param_5)
+          (FxGlassSystem *glassSys,uint pieceIndex,FxGlassVertex impactVertex,tmat33_t<vec3_t> *axis
+          ,FxGlassInitialCrackVert *outputVerts)
 
 {
   int iVar1;
@@ -4858,7 +4846,7 @@ Glass_GetVertexPatternForCracks
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
   iVar8 = 0;
-  lVar10 = (ulonglong)param_2 * 0x20;
+  lVar10 = (ulonglong)pieceIndex * 0x20;
   local_a8[0] = -1.0;
   local_a8[1] = 0.0;
   local_a8[2] = -0.70710677;
@@ -4876,16 +4864,16 @@ Glass_GetVertexPatternForCracks
   local_a8[0xe] = -0.70710677;
   local_a8[0xf] = -0.70710677;
   uVar7 = 0;
-  fVar11 = *(float *)(lVar10 + 0x1c + (longlong)param_1->piecePlaces) *
+  fVar11 = *(float *)(lVar10 + 0x1c + (longlong)glassSys->piecePlaces) *
            (glass_crack_pattern_scale->current).value;
-  iVar1 = fxWorld.glassGlob.defs[param_1->pieceStates[param_2].defIndex].numCrackRings;
+  iVar1 = fxWorld.glassGlob.defs[glassSys->pieceStates[pieceIndex].defIndex].numCrackRings;
   if (4 < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_crack.cpp",0xba3
                        ,ASSERT_TYPE_ASSERT,"( numRings ) <= ( 4 )","%s <= %s\n\t%i, %i");
   }
-  sStack_b6 = param_3.y;
-  pfVar9 = (param_5->pos).v + 1;
+  sStack_b6 = impactVertex.y;
+  pfVar9 = (outputVerts->pos).v + 1;
   do {
     if (iVar1 <= iVar8) {
       return;
@@ -4895,7 +4883,7 @@ Glass_GetVertexPatternForCracks
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
     }
-    pFVar2 = param_1->piecePlaces;
+    pFVar2 = glassSys->piecePlaces;
     uVar7 = uVar7 + 1;
     auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)(short)((short)(int)(fVar11 * local_a8[(longlong)
                                                                                      (int)uVar6 * 2
@@ -4904,14 +4892,14 @@ Glass_GetVertexPatternForCracks
     fVar4 = auVar3._0_4_ * 0.03125;
     auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)(short)((short)(int)(fVar11 * local_a8[(longlong)
                                                                                      (int)uVar6 * 2]
-                                                                  ) + param_3.x)));
+                                                                  ) + impactVertex.x)));
     fVar5 = auVar3._0_4_ * 0.03125;
-    pfVar9[-1] = fVar5 * *(float *)param_4 + *(float *)(lVar10 + 0x10 + (longlong)pFVar2) +
-                 fVar4 * param_4->m[1].v[0];
-    *pfVar9 = fVar5 * (param_4->_s_1).row0.v[1] + *(float *)(lVar10 + 0x14 + (longlong)pFVar2) +
-              fVar4 * (param_4->_s_1).row1.v[1];
-    pfVar9[1] = fVar5 * (param_4->_s_1).row0.v[2] + *(float *)(lVar10 + 0x18 + (longlong)pFVar2) +
-                fVar4 * (param_4->_s_1).row1.v[2];
+    pfVar9[-1] = fVar5 * *(float *)axis + *(float *)(lVar10 + 0x10 + (longlong)pFVar2) +
+                 fVar4 * axis->m[1].v[0];
+    *pfVar9 = fVar5 * (axis->_s_1).row0.v[1] + *(float *)(lVar10 + 0x14 + (longlong)pFVar2) +
+              fVar4 * (axis->_s_1).row1.v[1];
+    pfVar9[1] = fVar5 * (axis->_s_1).row0.v[2] + *(float *)(lVar10 + 0x18 + (longlong)pFVar2) +
+                fVar4 * (axis->_s_1).row1.v[2];
     pfVar9 = pfVar9 + 4;
     uVar6 = uVar7 & 0x80000007;
     if ((int)uVar6 < 0) {
@@ -4931,8 +4919,8 @@ Glass_GetVertexPatternForCracks
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-          (ushort *param_1,long64 param_2,long64 param_3,ushort *param_4,
-          _func___cdecl_bool_ushort_ptr_ushort_ptr *param_5)
+          (ushort *_First,long64 _Hole,long64 _Bottom,ushort *_Val,
+          _func___cdecl_bool_ushort_ptr_ushort_ptr *_Pred)
 
 {
   bool bVar1;
@@ -4940,34 +4928,34 @@ _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar4 = lVar2 * 2 + 2;
-    bVar1 = (*param_5)(param_1 + lVar4,param_1 + lVar4 + -1);
+    bVar1 = (*_Pred)(_First + lVar4,_First + lVar4 + -1);
     if (bVar1) {
       lVar4 = lVar2 * 2 + 1;
     }
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
+  if (_Hole < lVar2) {
     do {
       lVar3 = lVar2 + -1 >> 1;
-      bVar1 = (*param_5)(param_1 + lVar3,param_4);
+      bVar1 = (*_Pred)(_First + lVar3,_Val);
       if (!bVar1) goto LAB_141febf1c;
-      param_1[lVar2] = param_1[lVar3];
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-    } while (param_2 < lVar3);
-    param_1[lVar3] = *param_4;
+    } while (_Hole < lVar3);
+    _First[lVar3] = *_Val;
   }
   else {
 LAB_141febf1c:
-    param_1[lVar2] = *param_4;
+    _First[lVar2] = *_Val;
   }
   return;
 }
@@ -4997,8 +4985,8 @@ LAB_141febf1c:
 
 void __cdecl
 Glass_PlayShatterEffects
-          (FxGlassSystem *param_1,uint param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4,
-          float param_5)
+          (FxGlassSystem *glassSys,uint pieceIndex,tmat33_t<vec3_t> *axis,vec3_t *shatterDir,
+          float maxEffects)
 
 {
   float fVar1;
@@ -5041,42 +5029,40 @@ Glass_PlayShatterEffects
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
-  local_88.v[1] = (param_3->_s_1).row2.v[1];
-  local_88.v[0] = param_3->m[2].v[0];
-  local_88.v[2] = (param_3->_s_1).row2.v[2];
-  if (local_88.v[1] * param_4->v[1] + local_88.v[0] * param_4->v[0] + local_88.v[2] * param_4->v[2]
-      <= 0.0) {
+  local_88.v[1] = (axis->_s_1).row2.v[1];
+  local_88.v[0] = axis->m[2].v[0];
+  local_88.v[2] = (axis->_s_1).row2.v[2];
+  if (local_88.v[1] * shatterDir->v[1] + local_88.v[0] * shatterDir->v[0] +
+      local_88.v[2] * shatterDir->v[2] <= 0.0) {
     local_88.v[0] = -local_88.v[0];
     local_88.v[2] = -local_88.v[2];
     local_88.v[1] = -local_88.v[1];
   }
-  local_98 = param_1->piecePlaces;
-  local_a0 = (ulonglong)param_2 * 0x20;
-  local_b0 = param_1->pieceStates + param_2;
+  local_98 = glassSys->piecePlaces;
+  local_a0 = (ulonglong)pieceIndex * 0x20;
+  local_b0 = glassSys->pieceStates + pieceIndex;
   local_90 = fxWorld.glassGlob.defs + local_b0->defIndex;
   if (local_b0->areaX2 < 2048.0) {
-    if (param_5 < 0.5) {
+    if (maxEffects < 0.5) {
       s_glassRandSeed = s_glassRandSeed + 1;
       if (s_glassRandSeed == 0x3fe9) {
         s_glassRandSeed = 0;
       }
-      if (param_5 < *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * 0.5) {
+      if (maxEffects < *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4) * 0.5) {
         return;
       }
     }
     local_d8 = 0;
     local_d4 = 1;
-    fStack_64 = (param_3->_s_1).row1.v[1] * 0.03125 +
-                *(float *)(local_a0 + 0x14 + (longlong)local_98);
-    local_68 = param_3->m[1].v[0] * 0.03125 + *(float *)(local_a0 + 0x10 + (longlong)local_98);
-    local_60 = (param_3->_s_1).row1.v[2] * 0.03125 +
-               *(float *)(local_a0 + 0x18 + (longlong)local_98);
+    fStack_64 = (axis->_s_1).row1.v[1] * 0.03125 + *(float *)(local_a0 + 0x14 + (longlong)local_98);
+    local_68 = axis->m[1].v[0] * 0.03125 + *(float *)(local_a0 + 0x10 + (longlong)local_98);
+    local_60 = (axis->_s_1).row1.v[2] * 0.03125 + *(float *)(local_a0 + 0x18 + (longlong)local_98);
     Glass_PlayEffect(&local_90->shatterSmallEffect,(vec3_t *)&local_68,&local_88);
   }
   else {
-    iVar13 = (int)*(short *)((longlong)param_1->geoData + (ulonglong)local_b0->geoDataStart * 4 + 2)
-    ;
-    _local_68 = param_1->geoData + local_b0->geoDataStart;
+    iVar13 = (int)*(short *)((longlong)glassSys->geoData + (ulonglong)local_b0->geoDataStart * 4 + 2
+                            );
+    _local_68 = glassSys->geoData + local_b0->geoDataStart;
     iVar16 = (int)((FxGlassVertex *)_local_68)->x;
     local_c4 = iVar13;
     iVar15 = iVar16;
@@ -5119,15 +5105,15 @@ Glass_PlayShatterEffects
       iVar10 = 1;
     }
     iVar14 = iVar10 * iVar9;
-    if (param_5 < (float)iVar14) {
+    if (maxEffects < (float)iVar14) {
       s_glassRandSeed = s_glassRandSeed + 1;
-      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)param_5),1);
+      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)maxEffects),1);
       fVar17 = auVar3._0_4_;
       if (s_glassRandSeed == 0x3fe9) {
         s_glassRandSeed = 0;
       }
       iVar12 = (int)fVar17 + 1;
-      if (param_5 - fVar17 <= *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4)) {
+      if (maxEffects - fVar17 <= *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4)) {
         iVar12 = (int)fVar17;
       }
       if (iVar12 < 1) {
@@ -5177,14 +5163,14 @@ Glass_PlayShatterEffects
               auVar3 = vcvtdq2ps_avx(ZEXT416(local_d4));
               fVar2 = auVar3._0_4_ * fVar17;
               local_78.v[0] =
-                   fVar1 * *(float *)param_3 + *(float *)(lVar5 + 0x10 + (longlong)local_98) +
-                   fVar2 * param_3->m[1].v[0];
+                   fVar1 * *(float *)axis + *(float *)(lVar5 + 0x10 + (longlong)local_98) +
+                   fVar2 * axis->m[1].v[0];
               local_78.v[1] =
-                   fVar1 * (param_3->_s_1).row0.v[1] + *(float *)(lVar5 + 0x14 + (longlong)local_98)
-                   + fVar2 * (param_3->_s_1).row1.v[1];
+                   fVar1 * (axis->_s_1).row0.v[1] + *(float *)(lVar5 + 0x14 + (longlong)local_98) +
+                   fVar2 * (axis->_s_1).row1.v[1];
               local_78.v[2] =
-                   fVar1 * (param_3->_s_1).row0.v[2] + *(float *)(lVar5 + 0x18 + (longlong)local_98)
-                   + fVar2 * (param_3->_s_1).row1.v[2];
+                   fVar1 * (axis->_s_1).row0.v[2] + *(float *)(lVar5 + 0x18 + (longlong)local_98) +
+                   fVar2 * (axis->_s_1).row1.v[2];
               Glass_PlayEffect(&local_90->shatterEffect,&local_78,&local_88);
               local_d0 = local_d0 + 1;
             }
@@ -5206,11 +5192,11 @@ Glass_PlayShatterEffects
     }
     local_d8 = 0;
     local_d4 = 1;
-    local_78.v[0] = fVar17 * param_3->m[1].v[0] + *(float *)(local_a0 + 0x10 + (longlong)local_98);
+    local_78.v[0] = fVar17 * axis->m[1].v[0] + *(float *)(local_a0 + 0x10 + (longlong)local_98);
     local_78.v[1] =
-         fVar17 * (param_3->_s_1).row1.v[1] + *(float *)(local_a0 + 0x14 + (longlong)local_98);
+         fVar17 * (axis->_s_1).row1.v[1] + *(float *)(local_a0 + 0x14 + (longlong)local_98);
     local_78.v[2] =
-         fVar17 * (param_3->_s_1).row1.v[2] + *(float *)(local_a0 + 0x18 + (longlong)local_98);
+         fVar17 * (axis->_s_1).row1.v[2] + *(float *)(local_a0 + 0x18 + (longlong)local_98);
     Glass_PlayEffect(&local_90->shatterEffect,&local_78,&local_88);
   }
   return;
@@ -5236,13 +5222,13 @@ Glass_PlayShatterEffects
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CompareFringePieceArea(ushort *param_1,ushort *param_2)
+bool __cdecl CompareFringePieceArea(ushort *index0,ushort *index1)
 
 {
   FxGlassPieceState *pFVar1;
   
   pFVar1 = s_fringePieceSortWork->glassSys->pieceStates;
-  return pFVar1[*param_2].areaX2 < pFVar1[*param_1].areaX2;
+  return pFVar1[*index1].areaX2 < pFVar1[*index0].areaX2;
 }
 
 
@@ -5269,7 +5255,7 @@ bool __cdecl CompareFringePieceArea(ushort *param_1,ushort *param_2)
 
 void __cdecl
 Glass_ReprojectCrackDecals
-          (FxGlassSystem *param_1,uint param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4)
+          (FxGlassSystem *glassSys,uint pieceIndex,vec3_t *impactDir,tmat33_t<vec3_t> *axis)
 
 {
   byte bVar1;
@@ -5278,16 +5264,16 @@ Glass_ReprojectCrackDecals
   ushort uVar4;
   FxGlassDef *pFVar5;
   FxMarksSystem *pFVar6;
-  vec3_t *pvVar7;
-  float fVar8;
+  vec3_t *normal;
+  float fVar7;
   connstate_t *local_res8;
   LocalClientNum_t local_res10;
   
   pFVar5 = fxWorld.glassGlob.defs;
-  bVar1 = param_1->pieceStates[param_2].defIndex;
+  bVar1 = glassSys->pieceStates[pieceIndex].defIndex;
   if ((fxWorld.glassGlob.defs[bVar1].crackDecalEffect.particleSystemDef != (ParticleSystemDef *)0x0)
      && (local_res10 = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
-    fVar8 = 0.0;
+    fVar7 = 0.0;
     local_res8 = &clientUIActives[0].connectionState;
     do {
       if (LOCAL_CLIENT_1 < local_res10) {
@@ -5321,12 +5307,12 @@ Glass_ReprojectCrackDecals
                                "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_GLASS)",
                                "%s");
           }
-          if (*(ushort *)&pFVar3[uVar4].context.typeSpecificIndex == param_2) {
-            if (((fVar8 != param_3->v[0]) || (fVar8 != param_3->v[1])) ||
-               (pvVar7 = param_4->m + 2, fVar8 != param_3->v[2])) {
-              pvVar7 = param_3;
+          if (*(ushort *)&pFVar3[uVar4].context.typeSpecificIndex == pieceIndex) {
+            if (((fVar7 != impactDir->v[0]) || (fVar7 != impactDir->v[1])) ||
+               (normal = axis->m + 2, fVar7 != impactDir->v[2])) {
+              normal = impactDir;
             }
-            Glass_PlayEffectWithMark(&pFVar5[bVar1].crackDecalEffect,&pFVar3[uVar4].origin,pvVar7);
+            Glass_PlayEffectWithMark(&pFVar5[bVar1].crackDecalEffect,&pFVar3[uVar4].origin,normal);
           }
         }
       }
@@ -5376,8 +5362,8 @@ Glass_ReprojectCrackDecals
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Glass_DestroyPiece(FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-                  Glass_BreakData *param_5)
+Glass_DestroyPiece(FxGlassSystem *glassSys,uint pieceIndex,vec3_t *impactPos,vec3_t *impactDir,
+                  Glass_BreakData *breakData)
 
 {
   uint uVar1;
@@ -5385,18 +5371,18 @@ Glass_DestroyPiece(FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t *p
   undefined1 auVar3 [16];
   bool bVar4;
   ushort uVar5;
-  LocalClientNum_t LVar6;
+  LocalClientNum_t localClientNum;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  FxGlassPieceState *pFVar9;
-  FxGlassDef *pFVar11;
-  char *pcVar12;
-  connstate_t *pcVar13;
-  FxGlassPiecePlace *pFVar14;
-  ulonglong uVar15;
-  bool bVar16;
-  float fVar17;
-  float fVar18;
+  FxGlassPieceState *pFVar8;
+  FxGlassDef *pFVar10;
+  char *pcVar11;
+  connstate_t *pcVar12;
+  FxGlassPiecePlace *quat;
+  ulonglong uVar13;
+  bool bVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_5858 [32];
   FxGlassVertex local_5814;
   undefined8 local_5810;
@@ -5410,107 +5396,107 @@ Glass_DestroyPiece(FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t *p
   vec3_t local_268;
   char local_25c [500];
   ulonglong local_68;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_5858;
-  local_5810 = param_5;
-  local_57f8 = param_3;
-  local_57e8 = param_4;
+  local_5810 = breakData;
+  local_57f8 = impactPos;
+  local_57e8 = impactDir;
   Sys_ProfBeginNamedEvent(0xffffffff,"Glass_DestroyPiece");
-  pFVar9 = param_1->pieceStates;
-  pFVar14 = param_1->piecePlaces + param_2;
-  local_5800 = pFVar14;
-  UnitQuatToAxis((vec4_t *)pFVar14,&local_298);
-  local_57f0 = fxWorld.glassGlob.defs + pFVar9[param_2].defIndex;
-  Glass_ReprojectCrackDecals(param_1,param_2,local_57e8,&local_298);
-  uVar5 = pFVar9[param_2].flags;
-  if (((uVar5 & 2) == 0) && (LVar6 = LOCAL_CLIENT_0, param_5 = local_5810, 0 < cl_maxLocalClients))
-  {
-    pcVar13 = &clientUIActives[0].connectionState;
+  pFVar8 = glassSys->pieceStates;
+  quat = glassSys->piecePlaces + pieceIndex;
+  local_5800 = quat;
+  UnitQuatToAxis((vec4_t *)quat,&local_298);
+  local_57f0 = fxWorld.glassGlob.defs + pFVar8[pieceIndex].defIndex;
+  Glass_ReprojectCrackDecals(glassSys,pieceIndex,local_57e8,&local_298);
+  uVar5 = pFVar8[pieceIndex].flags;
+  if (((uVar5 & 2) == 0) &&
+     (localClientNum = LOCAL_CLIENT_0, breakData = local_5810, 0 < cl_maxLocalClients)) {
+    pcVar12 = &clientUIActives[0].connectionState;
     do {
-      if (LOCAL_CLIENT_1 < LVar6) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (*pcVar13 == CA_ACTIVE) {
-        FX_MarkGlassDetachAll(LVar6,param_2);
+      if (*pcVar12 == CA_ACTIVE) {
+        FX_MarkGlassDetachAll(localClientNum,pieceIndex);
       }
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-      pcVar13 = pcVar13 + 0x6e;
-    } while ((int)LVar6 < cl_maxLocalClients);
-    uVar5 = pFVar9[param_2].flags;
-    param_5 = local_5810;
-    param_3 = local_57f8;
-    pFVar14 = local_5800;
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      pcVar12 = pcVar12 + 0x6e;
+    } while ((int)localClientNum < cl_maxLocalClients);
+    uVar5 = pFVar8[pieceIndex].flags;
+    breakData = local_5810;
+    impactPos = local_57f8;
+    quat = local_5800;
   }
-  pFVar9[param_2].flags = uVar5 | 2;
+  pFVar8[pieceIndex].flags = uVar5 | 2;
   local_57d8.pieceStackLevel = 0;
   local_57d8.fringePieceCount = 0;
-  fVar17 = 0.0;
+  fVar15 = 0.0;
   local_57d8.fringeAreaX2 = 0.0;
-  fVar18 = pFVar9[param_2].areaX2;
-  Glass_GetVertexForPos(param_1,param_2,param_3,&local_298,(int *)&local_5810);
+  fVar16 = pFVar8[pieceIndex].areaX2;
+  Glass_GetVertexForPos(glassSys,pieceIndex,impactPos,&local_298,(int *)&local_5810);
   local_5814.x = truncate_cast<short,int>((int)local_5810);
   local_5814.y = truncate_cast<short,int>(local_5810._4_4_);
-  local_57d8.impactPos.v[0] = param_3->v[0];
-  local_57d8.impactPos.v[1] = param_3->v[1];
-  local_57d8.impactPos.v[2] = param_3->v[2];
-  local_57d8.playerOrigin.v[0] = (param_5->playerOrigin).v[0];
-  local_57d8.playerOrigin.v[1] = (param_5->playerOrigin).v[1];
-  local_57d8.playerOrigin.v[2] = (param_5->playerOrigin).v[2];
-  local_57d8.originalRadius = (pFVar14->_s_0).radius;
-  if (pFVar9[param_2].vertCount != '\0') {
+  local_57d8.impactPos.v[0] = impactPos->v[0];
+  local_57d8.impactPos.v[1] = impactPos->v[1];
+  local_57d8.impactPos.v[2] = impactPos->v[2];
+  local_57d8.playerOrigin.v[0] = (breakData->playerOrigin).v[0];
+  local_57d8.playerOrigin.v[1] = (breakData->playerOrigin).v[1];
+  local_57d8.playerOrigin.v[2] = (breakData->playerOrigin).v[2];
+  local_57d8.originalRadius = (quat->_s_0).radius;
+  if (pFVar8[pieceIndex].vertCount != '\0') {
     local_57d8.pieceStackLevel = 1;
   }
-  local_57d8.pieceStack[0] = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  local_57d8.pieceStack[0] = truncate_cast<unsigned_short,unsigned_int>(pieceIndex);
   bVar4 = true;
   local_57d8.maxEdgePieceArea = (glass_fringe_maxsize->current).value * 2.0;
-  auVar3 = vmaxss_avx(ZEXT416((uint)((param_5->totalAreaX2 /
+  auVar3 = vmaxss_avx(ZEXT416((uint)((breakData->totalAreaX2 /
                                      (float)(glass_max_pieces_per_frame->current).integer) * 1.5)),
                       ZEXT416((uint)((glass_shard_maxsize->current).value * 2.0)));
   local_57d8.maxPieceArea = auVar3._0_4_;
-  if (fVar17 < local_57e8->v[0] * local_57e8->v[0] + local_57e8->v[1] * local_57e8->v[1] +
+  if (fVar15 < local_57e8->v[0] * local_57e8->v[0] + local_57e8->v[1] * local_57e8->v[1] +
                local_57e8->v[2] * local_57e8->v[2]) {
     Glass_PlayShatterEffects
-              (param_1,param_2,&local_298,local_57e8,
-               (pFVar9[param_2].areaX2 / param_5->totalAreaX2) *
+              (glassSys,pieceIndex,&local_298,local_57e8,
+               (pFVar8[pieceIndex].areaX2 / breakData->totalAreaX2) *
                (float)(glass_max_shatter_fx_per_frame->current).integer);
   }
-  uVar15 = (ulonglong)local_57d8.pieceStackLevel;
-  uVar7 = 0xffffffff;
+  uVar13 = (ulonglong)local_57d8.pieceStackLevel;
+  uVar6 = 0xffffffff;
   local_57f8 = (vec3_t *)CONCAT44(local_57f8._4_4_,0xffffffff);
   if (local_57d8.pieceStackLevel != 0) {
-    fVar17 = 8.0;
-    pFVar11 = local_57f0;
+    fVar15 = 8.0;
+    pFVar10 = local_57f0;
     local_5808 = 0;
     do {
-      uVar10 = 0;
-      local_57d8.pieceStackLevel = (int)uVar15 - 1;
-      uVar15 = (ulonglong)local_57d8.pieceStackLevel;
-      uVar5 = local_57d8.pieceStack[uVar15];
-      bVar16 = uVar5 == uVar7;
-      uVar7 = (uint)uVar5;
-      if (bVar16) {
+      uVar9 = 0;
+      local_57d8.pieceStackLevel = (int)uVar13 - 1;
+      uVar13 = (ulonglong)local_57d8.pieceStackLevel;
+      uVar5 = local_57d8.pieceStack[uVar13];
+      bVar14 = uVar5 == uVar6;
+      uVar6 = (uint)uVar5;
+      if (bVar14) {
         local_5808 = local_5808 + 1;
-        if ((local_5808 < 0xb) || (local_5808 <= (uint)param_1->pieceStates[uVar7].vertCount * 2))
+        if ((local_5808 < 0xb) || (local_5808 <= (uint)glassSys->pieceStates[uVar6].vertCount * 2))
         goto LAB_141fef14b;
 LAB_141fef039:
-        uVar7 = (uint)local_57f8;
+        uVar6 = (uint)local_57f8;
       }
       else {
         local_5808 = 0;
 LAB_141fef14b:
         if (bVar4) {
-          pFVar9 = param_1->pieceStates + uVar5;
-          pFVar2 = param_1->geoData;
+          pFVar8 = glassSys->pieceStates + uVar5;
+          pFVar2 = glassSys->geoData;
           local_5800 = (FxGlassPiecePlace *)CONCAT44((int)local_5814.y,(int)local_5814.x);
           bVar4 = false;
-          bVar16 = Glass_DoesPieceContainPoint
-                             (pFVar9,pFVar2 + pFVar9->geoDataStart,(int *)&local_5800);
-          if (bVar16) {
+          bVar14 = Glass_DoesPieceContainPoint
+                             (pFVar8,pFVar2 + pFVar8->geoDataStart,(int *)&local_5800);
+          if (bVar14) {
             local_5814.x = truncate_cast<short,int>((int)local_5800);
             local_5814.y = truncate_cast<short,int>(local_5800._4_4_);
           }
@@ -5520,45 +5506,45 @@ LAB_141fef14b:
               s_glassRandSeed = 0;
             }
             local_5814 = pFVar2[(ulonglong)
-                                (uint)(int)((float)pFVar9->vertCount *
+                                (uint)(int)((float)pFVar8->vertCount *
                                            *(float *)(&fx_randomTable +
                                                      (longlong)s_glassRandSeed * 4)) +
-                                (ulonglong)pFVar9->geoDataStart].vert;
+                                (ulonglong)pFVar8->geoDataStart].vert;
           }
-          if (-1 < pFVar11->numCrackRings) {
+          if (-1 < pFVar10->numCrackRings) {
             Glass_GetVertexPatternForCracks
-                      (param_1,uVar7,local_5814,&local_298,
+                      (glassSys,uVar6,local_5814,&local_298,
                        (FxGlassInitialCrackVert *)&local_268._s_1);
           }
         }
         else {
-          pFVar9 = param_1->pieceStates + uVar5;
-          pFVar2 = param_1->geoData;
+          pFVar8 = glassSys->pieceStates + uVar5;
+          pFVar2 = glassSys->geoData;
           if (-1 < local_57f0->numCrackRings) {
-            uVar1 = pFVar9->geoDataStart;
-            pcVar12 = local_25c;
-            uVar15 = uVar10;
+            uVar1 = pFVar8->geoDataStart;
+            pcVar11 = local_25c;
+            uVar13 = uVar9;
             do {
               Glass_GetVertexForPos
-                        (param_1,uVar7,
-                         (vec3_t *)((longlong)&local_268 + (longlong)(int)uVar10 * 0x10),&local_298,
+                        (glassSys,uVar6,
+                         (vec3_t *)((longlong)&local_268 + (longlong)(int)uVar9 * 0x10),&local_298,
                          (int *)&local_5810);
-              if ((*pcVar12 != '\0') &&
-                 (bVar16 = Glass_DoesPieceContainPoint(pFVar9,pFVar2 + uVar1,(int *)&local_5810),
-                 bVar16)) {
+              if ((*pcVar11 != '\0') &&
+                 (bVar14 = Glass_DoesPieceContainPoint(pFVar8,pFVar2 + uVar1,(int *)&local_5810),
+                 bVar14)) {
                 local_5814.y = local_5810._4_2_;
                 local_5814.x = (short)local_5810;
-                local_25c[uVar15 * 0x10] = '\0';
-                pFVar11 = local_57f0;
+                local_25c[uVar13 * 0x10] = '\0';
+                pFVar10 = local_57f0;
                 goto LAB_141fef339;
               }
-              uVar8 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar8;
-              uVar15 = uVar15 + 1;
-              pcVar12 = pcVar12 + 0x10;
-            } while ((int)uVar8 < 0x20);
-            uVar15 = (ulonglong)local_57d8.pieceStackLevel;
-            pFVar11 = local_57f0;
+              uVar7 = (int)uVar9 + 1;
+              uVar9 = (ulonglong)uVar7;
+              uVar13 = uVar13 + 1;
+              pcVar11 = pcVar11 + 0x10;
+            } while ((int)uVar7 < 0x20);
+            uVar13 = (ulonglong)local_57d8.pieceStackLevel;
+            pFVar10 = local_57f0;
             goto LAB_141fef039;
           }
           s_glassRandSeed = s_glassRandSeed + 1;
@@ -5566,39 +5552,39 @@ LAB_141fef14b:
             s_glassRandSeed = 0;
           }
           local_5814 = pFVar2[(ulonglong)
-                              (uint)(int)((float)pFVar9->vertCount *
+                              (uint)(int)((float)pFVar8->vertCount *
                                          *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4)
-                                         ) + (ulonglong)pFVar9->geoDataStart].vert;
-          pFVar11 = local_57f0;
+                                         ) + (ulonglong)pFVar8->geoDataStart].vert;
+          pFVar10 = local_57f0;
         }
 LAB_141fef339:
-        Glass_CrackPiece(&local_57d8,param_1,uVar7,&local_298,local_5814,local_57e8,fVar17);
-        uVar15 = (ulonglong)local_57d8.pieceStackLevel;
-        local_57f8 = (vec3_t *)CONCAT44(local_57f8._4_4_,uVar7);
+        Glass_CrackPiece(&local_57d8,glassSys,uVar6,&local_298,local_5814,local_57e8,fVar15);
+        uVar13 = (ulonglong)local_57d8.pieceStackLevel;
+        local_57f8 = (vec3_t *)CONCAT44(local_57f8._4_4_,uVar6);
       }
-    } while ((int)uVar15 != 0);
+    } while ((int)uVar13 != 0);
   }
-  uVar15 = 0;
-  if (fVar18 * (glass_fringe_maxcoverage->current).value < local_57d8.fringeAreaX2) {
+  uVar13 = 0;
+  if (fVar16 * (glass_fringe_maxcoverage->current).value < local_57d8.fringeAreaX2) {
     s_fringePieceSortWork = &local_57d8;
     std::
     _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
               (local_57d8.fringePieces,local_57d8.fringePieces + local_57d8.fringePieceCount,
                (ulonglong)local_57d8.fringePieceCount,CompareFringePieceArea);
     if (local_57d8.fringePieceCount != 0) {
-      pFVar9 = param_1->pieceStates;
+      pFVar8 = glassSys->pieceStates;
       do {
-        uVar5 = local_57d8.fringePieces[uVar15];
-        local_57d8.fringeAreaX2 = local_57d8.fringeAreaX2 - pFVar9[uVar5].areaX2;
-        pFVar9[uVar5].supportMask = 0;
+        uVar5 = local_57d8.fringePieces[uVar13];
+        local_57d8.fringeAreaX2 = local_57d8.fringeAreaX2 - pFVar8[uVar5].areaX2;
+        pFVar8[uVar5].supportMask = 0;
         Glass_StartImmediateFall(&local_57d8,(uint)uVar5,(uint)uVar5);
-        if (local_57d8.fringeAreaX2 <= fVar18 * (glass_fringe_maxcoverage->current).value) break;
-        uVar7 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar7;
-      } while (uVar7 < local_57d8.fringePieceCount);
+        if (local_57d8.fringeAreaX2 <= fVar16 * (glass_fringe_maxcoverage->current).value) break;
+        uVar6 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar6;
+      } while (uVar6 < local_57d8.fringePieceCount);
     }
   }
-  Glass_CompactData(param_1);
+  Glass_CompactData(glassSys);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -5632,7 +5618,8 @@ LAB_141fef339:
 
 void __cdecl
 Glass_DestroySimplePiece
-          (FxGlassSystem *param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (FxGlassSystem *glassSys,uint pieceIndex,vec3_t *impactPos,vec3_t *impactDir,
+          vec3_t *playerOrigin)
 
 {
   byte bVar1;
@@ -5640,13 +5627,13 @@ Glass_DestroySimplePiece
   bool bVar3;
   short sVar4;
   short sVar5;
-  FxGlassVertex FVar6;
-  LocalClientNum_t LVar7;
-  FxGlassPieceState *pFVar8;
-  connstate_t *pcVar9;
-  vec3_t *pvVar10;
-  longlong lVar11;
-  float fVar12;
+  FxGlassVertex breakOrg;
+  LocalClientNum_t localClientNum;
+  FxGlassPieceState *pieceState;
+  connstate_t *pcVar6;
+  vec3_t *normal;
+  longlong lVar7;
+  float fVar8;
   undefined1 auStackY_5628 [32];
   undefined8 local_55e8;
   undefined8 local_55e0;
@@ -5657,81 +5644,84 @@ Glass_DestroySimplePiece
   
   uStack_48 = 0x141fef55f;
   local_68 = __security_cookie ^ (ulonglong)auStackY_5628;
-  lVar11 = (ulonglong)param_2 * 0x20;
-  local_55e0 = param_1->piecePlaces + param_2;
-  local_55e8 = lVar11;
+  lVar7 = (ulonglong)pieceIndex * 0x20;
+  local_55e0 = glassSys->piecePlaces + pieceIndex;
+  local_55e8 = lVar7;
   UnitQuatToAxis((vec4_t *)local_55e0,(tmat33_t<vec3_t> *)local_55d8);
-  LVar7 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
-    pcVar9 = &clientUIActives[0].connectionState;
+    pcVar6 = &clientUIActives[0].connectionState;
     do {
-      if (LOCAL_CLIENT_1 < LVar7) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (*pcVar9 == CA_ACTIVE) {
-        FX_MarkGlassDetachAll(LVar7,param_2);
+      if (*pcVar6 == CA_ACTIVE) {
+        FX_MarkGlassDetachAll(localClientNum,pieceIndex);
       }
-      LVar7 = LVar7 + LOCAL_CLIENT_1;
-      pcVar9 = pcVar9 + 0x6e;
-      lVar11 = local_55e8;
-    } while ((int)LVar7 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      pcVar6 = pcVar6 + 0x6e;
+      lVar7 = local_55e8;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
-  local_55a8.impactPos.v[0] = param_3->v[0];
-  local_55a8.impactPos.v[1] = param_3->v[1];
-  local_55a8.impactPos.v[2] = param_3->v[2];
-  Glass_GetVertexForPos(param_1,param_2,param_3,(tmat33_t<vec3_t> *)local_55d8,(int *)&local_55e8);
+  local_55a8.impactPos.v[0] = impactPos->v[0];
+  local_55a8.impactPos.v[1] = impactPos->v[1];
+  local_55a8.impactPos.v[2] = impactPos->v[2];
+  Glass_GetVertexForPos
+            (glassSys,pieceIndex,impactPos,(tmat33_t<vec3_t> *)local_55d8,(int *)&local_55e8);
   sVar4 = truncate_cast<short,int>((int)local_55e8);
   sVar5 = truncate_cast<short,int>(local_55e8._4_4_);
-  fVar12 = 0.0;
+  fVar8 = 0.0;
   local_55a8.originalRadius = (local_55e0->_s_0).radius;
-  local_55a8.playerOrigin.v[0] = param_5->v[0];
-  local_55a8.playerOrigin.v[2] = param_5->v[2];
+  local_55a8.playerOrigin.v[0] = playerOrigin->v[0];
+  local_55a8.playerOrigin.v[2] = playerOrigin->v[2];
   local_55a8.maxPieceArea = 3.4028235e+38;
   local_55a8.maxEdgePieceArea = 3.4028235e+38;
-  local_55a8.playerOrigin.v[1] = param_5->v[1];
+  local_55a8.playerOrigin.v[1] = playerOrigin->v[1];
   local_55a8.pieceStackLevel = 0;
-  if (0.0 < param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-            param_4->v[2] * param_4->v[2]) {
-    Glass_PlayShatterEffects(param_1,param_2,(tmat33_t<vec3_t> *)local_55d8,param_4,1.0);
+  if (0.0 < impactDir->v[0] * impactDir->v[0] + impactDir->v[1] * impactDir->v[1] +
+            impactDir->v[2] * impactDir->v[2]) {
+    Glass_PlayShatterEffects(glassSys,pieceIndex,(tmat33_t<vec3_t> *)local_55d8,impactDir,1.0);
   }
   local_55e8._0_4_ = (int)sVar4;
-  pFVar8 = (FxGlassPieceState *)(param_1->pieceStates->pad + lVar11 + -0x13);
+  pieceState = (FxGlassPieceState *)(glassSys->pieceStates->pad + lVar7 + -0x13);
   local_55e8._4_4_ = (int)sVar5;
-  pFVar2 = param_1->geoData;
-  bVar3 = Glass_DoesPieceContainPoint(pFVar8,pFVar2 + pFVar8->geoDataStart,(int *)&local_55e8);
+  pFVar2 = glassSys->geoData;
+  bVar3 = Glass_DoesPieceContainPoint
+                    (pieceState,pFVar2 + pieceState->geoDataStart,(int *)&local_55e8);
   if (bVar3) {
     sVar4 = truncate_cast<short,int>((int)local_55e8);
     local_55e0 = (FxGlassPiecePlace *)CONCAT62(local_55e0._2_6_,sVar4);
     sVar4 = truncate_cast<short,int>(local_55e8._4_4_);
     local_55e0._2_2_ = sVar4;
-    FVar6 = local_55e0._0_4_;
+    breakOrg = local_55e0._0_4_;
   }
   else {
     s_glassRandSeed = s_glassRandSeed + 1;
     if (s_glassRandSeed == 0x3fe9) {
       s_glassRandSeed = 0;
     }
-    FVar6 = pFVar2[(ulonglong)
-                   (uint)(int)((float)pFVar8->vertCount *
-                              *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4)) +
-                   (ulonglong)pFVar8->geoDataStart].vert;
+    breakOrg = pFVar2[(ulonglong)
+                      (uint)(int)((float)pieceState->vertCount *
+                                 *(float *)(&fx_randomTable + (longlong)s_glassRandSeed * 4)) +
+                      (ulonglong)pieceState->geoDataStart].vert;
   }
-  Glass_CrackPiece(&local_55a8,param_1,param_2,(tmat33_t<vec3_t> *)local_55d8,FVar6,param_4,8.0);
-  Glass_CompactData(param_1);
-  if (((param_1->pieceStates->pad[lVar11 + 5] & 0x48) == 0) &&
-     (bVar1 = param_1->pieceStates->pad[lVar11 + -1],
+  Glass_CrackPiece(&local_55a8,glassSys,pieceIndex,(tmat33_t<vec3_t> *)local_55d8,breakOrg,impactDir
+                   ,8.0);
+  Glass_CompactData(glassSys);
+  if (((glassSys->pieceStates->pad[lVar7 + 5] & 0x48) == 0) &&
+     (bVar1 = glassSys->pieceStates->pad[lVar7 + -1],
      fxWorld.glassGlob.defs[bVar1].crackDecalEffect.particleSystemDef != (ParticleSystemDef *)0x0))
   {
-    if ((fVar12 != param_4->v[0]) ||
-       ((fVar12 != param_4->v[1] ||
-        (pvVar10 = (vec3_t *)(local_55d8 + 0x18), fVar12 != param_4->v[2])))) {
-      pvVar10 = param_4;
+    if ((fVar8 != impactDir->v[0]) ||
+       ((fVar8 != impactDir->v[1] ||
+        (normal = (vec3_t *)(local_55d8 + 0x18), fVar8 != impactDir->v[2])))) {
+      normal = impactDir;
     }
-    Glass_PlayEffectWithMark(&fxWorld.glassGlob.defs[bVar1].crackDecalEffect,param_3,pvVar10);
+    Glass_PlayEffectWithMark(&fxWorld.glassGlob.defs[bVar1].crackDecalEffect,impactPos,normal);
   }
   return;
 }
@@ -5742,29 +5732,29 @@ Glass_DestroySimplePiece
 void __cdecl
 std::
 _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-          (ushort *param_1,ushort *param_2,ushort *param_3,
-          _func___cdecl_bool_ushort_ptr_ushort_ptr *param_4)
+          (ushort *_First,ushort *_Mid,ushort *_Last,_func___cdecl_bool_ushort_ptr_ushort_ptr *_Pred
+          )
 
 {
   ushort uVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(param_2,param_1);
+  bVar2 = (*_Pred)(_Mid,_First);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  bVar2 = (*param_4)(param_3,param_2);
+  bVar2 = (*_Pred)(_Last,_Mid);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
-    bVar2 = (*param_4)(param_2,param_1);
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
+    bVar2 = (*_Pred)(_Mid,_First);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -5784,15 +5774,15 @@ _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_s
   bool bVar2;
   longlong lVar3;
   ushort *puVar4;
+  ushort *_Mid;
   ushort *puVar5;
   ushort *puVar6;
   ushort *puVar7;
-  ushort *puVar8;
   
-  puVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
   lVar3 = (longlong)param_2 + (-2 - (longlong)param_1) >> 1;
   if (lVar3 < 0x29) {
-    puVar7 = param_2 + -1;
+    puVar6 = param_2 + -1;
     puVar4 = param_1;
   }
   else {
@@ -5800,99 +5790,99 @@ _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_s
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-              (puVar5 + -lVar3,puVar5,puVar5 + lVar3,param_3);
-    puVar7 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    puVar6 = param_2 + (-1 - lVar3);
     _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-              (param_2 + lVar3 * -2 + -1,puVar7,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,puVar6,param_2 + -1,param_3);
     puVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-            (puVar4,puVar5,puVar7,param_3);
-  puVar7 = puVar5;
-  while (puVar4 = puVar7, param_1 < puVar4) {
-    puVar7 = puVar4 + -1;
-    bVar2 = (*param_3)(puVar7,puVar4);
-    if ((bVar2) || (bVar2 = (*param_3)(puVar4,puVar7), bVar2)) break;
+            (puVar4,_Mid,puVar6,param_3);
+  puVar6 = _Mid;
+  while (puVar4 = puVar6, param_1 < puVar4) {
+    puVar6 = puVar4 + -1;
+    bVar2 = (*param_3)(puVar6,puVar4);
+    if ((bVar2) || (bVar2 = (*param_3)(puVar4,puVar6), bVar2)) break;
   }
   do {
-    puVar5 = puVar5 + 1;
-    puVar7 = puVar5;
-    puVar6 = puVar4;
-    if (param_2 <= puVar5) break;
-    bVar2 = (*param_3)(puVar5,puVar4);
-    if ((bVar2) || (bVar2 = (*param_3)(puVar4,puVar5), bVar2)) break;
+    _Mid = _Mid + 1;
+    puVar6 = _Mid;
+    puVar5 = puVar4;
+    if (param_2 <= _Mid) break;
+    bVar2 = (*param_3)(_Mid,puVar4);
+    if ((bVar2) || (bVar2 = (*param_3)(puVar4,_Mid), bVar2)) break;
   } while( true );
 joined_r0x000141febca5:
-  puVar8 = puVar4;
-  if (param_2 <= puVar5) {
+  puVar7 = puVar4;
+  if (param_2 <= _Mid) {
 joined_r0x000141febce0:
     for (; param_1 < puVar4; puVar4 = puVar4 + -1) {
-      puVar8 = puVar8 + -1;
-      bVar2 = (*param_3)(puVar8,puVar6);
+      puVar7 = puVar7 + -1;
+      bVar2 = (*param_3)(puVar7,puVar5);
       if (!bVar2) {
-        bVar2 = (*param_3)(puVar6,puVar8);
+        bVar2 = (*param_3)(puVar5,puVar7);
         if (bVar2) break;
-        puVar6 = puVar6 + -1;
-        if (puVar6 != puVar8) {
-          uVar1 = *puVar6;
-          *puVar6 = *puVar8;
-          *puVar8 = uVar1;
+        puVar5 = puVar5 + -1;
+        if (puVar5 != puVar7) {
+          uVar1 = *puVar5;
+          *puVar5 = *puVar7;
+          *puVar7 = uVar1;
         }
       }
     }
     if (puVar4 == param_1) {
-      if (puVar5 == param_2) {
-        __return_storage_ptr__->first = puVar6;
-        __return_storage_ptr__->second = puVar7;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = puVar5;
+        __return_storage_ptr__->second = puVar6;
         return __return_storage_ptr__;
       }
-      if (puVar7 != puVar5) {
-        uVar1 = *puVar6;
-        *puVar6 = *puVar7;
-        *puVar7 = uVar1;
+      if (puVar6 != _Mid) {
+        uVar1 = *puVar5;
+        *puVar5 = *puVar6;
+        *puVar6 = uVar1;
       }
-      uVar1 = *puVar6;
-      *puVar6 = *puVar5;
-      *puVar5 = uVar1;
-      puVar5 = puVar5 + 1;
-      puVar7 = puVar7 + 1;
+      uVar1 = *puVar5;
+      *puVar5 = *_Mid;
+      *_Mid = uVar1;
+      _Mid = _Mid + 1;
       puVar6 = puVar6 + 1;
+      puVar5 = puVar5 + 1;
     }
     else {
       puVar4 = puVar4 + -1;
-      if (puVar5 == param_2) {
-        puVar6 = puVar6 + -1;
-        if (puVar4 != puVar6) {
+      if (_Mid == param_2) {
+        puVar5 = puVar5 + -1;
+        if (puVar4 != puVar5) {
           uVar1 = *puVar4;
-          *puVar4 = *puVar6;
-          *puVar6 = uVar1;
+          *puVar4 = *puVar5;
+          *puVar5 = uVar1;
         }
-        uVar1 = *puVar6;
-        *puVar6 = puVar7[-1];
-        puVar7[-1] = uVar1;
-        puVar7 = puVar7 + -1;
+        uVar1 = *puVar5;
+        *puVar5 = puVar6[-1];
+        puVar6[-1] = uVar1;
+        puVar6 = puVar6 + -1;
       }
       else {
-        uVar1 = *puVar5;
-        *puVar5 = *puVar4;
-        puVar5 = puVar5 + 1;
+        uVar1 = *_Mid;
+        *_Mid = *puVar4;
+        _Mid = _Mid + 1;
         *puVar4 = uVar1;
       }
     }
     goto joined_r0x000141febca5;
   }
-  bVar2 = (*param_3)(puVar6,puVar5);
+  bVar2 = (*param_3)(puVar5,_Mid);
   if (!bVar2) {
-    bVar2 = (*param_3)(puVar5,puVar6);
+    bVar2 = (*param_3)(_Mid,puVar5);
     if (bVar2) goto joined_r0x000141febce0;
-    if (puVar7 != puVar5) {
-      uVar1 = *puVar7;
-      *puVar7 = *puVar5;
-      *puVar5 = uVar1;
+    if (puVar6 != _Mid) {
+      uVar1 = *puVar6;
+      *puVar6 = *_Mid;
+      *_Mid = uVar1;
     }
-    puVar7 = puVar7 + 1;
+    puVar6 = puVar6 + 1;
   }
-  puVar5 = puVar5 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141febca5;
 }
 
@@ -5902,8 +5892,8 @@ joined_r0x000141febce0:
 void __cdecl
 std::
 _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-          (ushort *param_1,ushort *param_2,long64 param_3,
-          _func___cdecl_bool_ushort_ptr_ushort_ptr *param_4)
+          (ushort *_First,ushort *_Last,long64 _Ideal,
+          _func___cdecl_bool_ushort_ptr_ushort_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -5921,24 +5911,24 @@ _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned
   ushort *local_res10;
   pair<unsigned_short_*,unsigned_short_*> local_48;
   
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar5 = lVar5 >> 1;
     if (lVar5 < 0x21) {
 LAB_141fec043:
-      if ((1 < lVar5) && (puVar2 = param_1, puVar9 = param_1, param_1 != param_2)) {
-        while (puVar9 = puVar9 + 1, puVar9 != param_2) {
+      if ((1 < lVar5) && (puVar2 = _First, puVar9 = _First, _First != _Last)) {
+        while (puVar9 = puVar9 + 1, puVar9 != _Last) {
           local_res10._2_6_ = (undefined6)((ulonglong)local_res10 >> 0x10);
           local_res10 = (ushort *)CONCAT62(local_res10._2_6_,*puVar9);
-          bVar4 = (*param_4)((ushort *)&local_res10,param_1);
+          bVar4 = (*_Pred)((ushort *)&local_res10,_First);
           if (bVar4) {
-            memmove((void *)((longlong)puVar2 + (4 - ((longlong)puVar9 - (longlong)param_1))),
-                    param_1,(longlong)puVar9 - (longlong)param_1);
-            *param_1 = (ushort)local_res10;
+            memmove((void *)((longlong)puVar2 + (4 - ((longlong)puVar9 - (longlong)_First))),_First,
+                    (longlong)puVar9 - (longlong)_First);
+            *_First = (ushort)local_res10;
           }
           else {
-            bVar4 = (*param_4)((ushort *)&local_res10,puVar2);
+            bVar4 = (*_Pred)((ushort *)&local_res10,puVar2);
             puVar6 = puVar9;
             puVar7 = puVar9;
             puVar3 = puVar2;
@@ -5946,7 +5936,7 @@ LAB_141fec043:
               do {
                 puVar7 = puVar3;
                 *puVar6 = *puVar7;
-                bVar4 = (*param_4)((ushort *)&local_res10,puVar7 + -1);
+                bVar4 = (*_Pred)((ushort *)&local_res10,puVar7 + -1);
                 puVar6 = puVar7;
                 puVar3 = puVar7 + -1;
               } while (bVar4);
@@ -5958,78 +5948,78 @@ LAB_141fec043:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar5) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 1;
-        lVar5 = (longlong)param_2 - (longlong)param_1 >> 2;
+        uVar11 = (longlong)_Last - (longlong)_First >> 1;
+        lVar5 = (longlong)_Last - (longlong)_First >> 2;
         if (0 < lVar5) {
           lVar10 = (longlong)(uVar11 - 1) >> 1;
           do {
-            local_res8[0] = param_1[lVar5 + -1];
+            local_res8[0] = _First[lVar5 + -1];
             lVar5 = lVar5 + -1;
             lVar1 = lVar5;
             while (lVar1 < lVar10) {
               lVar8 = lVar1 * 2 + 2;
-              bVar4 = (*param_4)(param_1 + lVar8,param_1 + lVar8 + -1);
+              bVar4 = (*_Pred)(_First + lVar8,_First + lVar8 + -1);
               if (bVar4) {
                 lVar8 = lVar1 * 2 + 1;
               }
-              param_1[lVar1] = param_1[lVar8];
+              _First[lVar1] = _First[lVar8];
               lVar1 = lVar8;
             }
             if ((lVar1 == lVar10) && ((uVar11 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar11 - 1];
+              _First[lVar1] = _First[uVar11 - 1];
               lVar1 = uVar11 - 1;
             }
             while (lVar5 < lVar1) {
               lVar8 = lVar1 + -1 >> 1;
-              bVar4 = (*param_4)(param_1 + lVar8,local_res8);
+              bVar4 = (*_Pred)(_First + lVar8,local_res8);
               if (!bVar4) break;
-              param_1[lVar1] = param_1[lVar8];
+              _First[lVar1] = _First[lVar8];
               lVar1 = lVar8;
             }
-            param_1[lVar1] = local_res8[0];
-            param_2 = local_res10;
+            _First[lVar1] = local_res8[0];
+            _Last = local_res10;
           } while (0 < lVar5);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        puVar9 = param_2 + -1;
+        puVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res10 = (ushort *)CONCAT62(local_res10._2_6_,*puVar9);
-            *puVar9 = *param_1;
+            *puVar9 = *_First;
             _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-                      (param_1,0,(longlong)puVar9 - (longlong)param_1 >> 1,(ushort *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)puVar9 - (longlong)_First >> 1,(ushort *)&local_res10,
+                       _Pred);
           }
           puVar9 = puVar9 + -1;
-          uVar11 = (2 - (longlong)param_1) + (longlong)puVar9 >> 1;
+          uVar11 = (2 - (longlong)_First) + (longlong)puVar9 >> 1;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_141fec043;
     }
     _Partition_by_median_guess_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-              (&local_48,param_1,param_2,param_4);
+              (&local_48,_First,_Last,_Pred);
     puVar2 = local_48.second;
     puVar9 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffffeU) <
-        (longlong)((longlong)param_2 - (longlong)local_48.second & 0xfffffffffffffffeU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffffeU) <
+        (longlong)((longlong)_Last - (longlong)local_48.second & 0xfffffffffffffffeU)) {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = puVar2;
-      puVar9 = param_2;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = puVar2;
+      puVar9 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_short_*,bool_(__cdecl*)(unsigned_short_const_&,unsigned_short_const_&)>
-                (local_48.second,param_2,param_3,param_4);
+                (local_48.second,_Last,_Ideal,_Pred);
       local_res10 = puVar9;
     }
-    lVar5 = (longlong)puVar9 - (longlong)param_1;
-    param_2 = puVar9;
+    lVar5 = (longlong)puVar9 - (longlong)_First;
+    _Last = puVar9;
   } while( true );
 }
 

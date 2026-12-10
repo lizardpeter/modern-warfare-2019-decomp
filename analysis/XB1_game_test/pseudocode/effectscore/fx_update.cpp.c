@@ -26,7 +26,7 @@
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FXW_UpdatePass0Internal(void *param_1)
+void __cdecl FXW_UpdatePass0Internal(void *passCmdInfo)
 
 {
   Profile2_UpdateEntry(0x47);
@@ -38,11 +38,12 @@ void __cdecl FXW_UpdatePass0Internal(void *param_1)
   g_prof2_begin_count[0x48] = g_prof2_begin_count[0x48] + 1;
   UNLOCK();
   Sys_ProfBeginNamedEvent(0xffeee8aa,"fx update new");
-  if (*(uint *)(*(longlong *)param_1 + 0x28) < 2) {
+  if (*(uint *)(*(longlong *)passCmdInfo + 0x28) < 2) {
     ParticleManager::Update
-              (g_particleManager + (int)*(uint *)(*(longlong *)param_1 + 0x28),
-               *(int *)(*(longlong *)param_1 + 0x18),(FxCamera *)(*(longlong *)param_1 + 0x60));
-    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)param_1 + 0x10));
+              (g_particleManager + (int)*(uint *)(*(longlong *)passCmdInfo + 0x28),
+               *(int *)(*(longlong *)passCmdInfo + 0x18),
+               (FxCamera *)(*(longlong *)passCmdInfo + 0x60));
+    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)passCmdInfo + 0x10));
     Sys_ProfEndNamedEvent();
     Profile2_UpdateEntry(0x48);
     LOCK();
@@ -87,18 +88,18 @@ void __cdecl FXW_UpdatePass0Internal(void *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FXW_UpdatePass2Internal(void *param_1)
+void __cdecl FXW_UpdatePass2Internal(void *passCmdInfo)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)param_1;
+  lVar1 = *(longlong *)passCmdInfo;
   FxCamera::operator=((FxCamera *)(lVar1 + 0x60),(FxCamera *)(*(longlong *)(lVar1 + 0x50) + 0x100));
   Profile2_UpdateEntry(0x4e);
   LOCK();
   g_prof2_begin_count[0x4e] = g_prof2_begin_count[0x4e] + 1;
   UNLOCK();
-  CG_Draw_AddSceneTracerEffects(*(LocalClientNum_t *)(*(longlong *)param_1 + 0x28));
+  CG_Draw_AddSceneTracerEffects(*(LocalClientNum_t *)(*(longlong *)passCmdInfo + 0x28));
   Sys_ProfBeginNamedEvent(0xffeee8aa,"fx update bolting new and draw lights");
   Profile2_UpdateEntry(0x51);
   LOCK();
@@ -113,12 +114,12 @@ void __cdecl FXW_UpdatePass2Internal(void *param_1)
     g_prof2_begin_count[0x51] = g_prof2_begin_count[0x51] + -1;
     UNLOCK();
     Sys_ProfEndNamedEvent();
-    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)param_1 + 0x10));
+    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)passCmdInfo + 0x10));
     Profile2_UpdateEntry(0x4e);
     LOCK();
     g_prof2_begin_count[0x4e] = g_prof2_begin_count[0x4e] + -1;
     UNLOCK();
-    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)param_1 + 0x38));
+    FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)passCmdInfo + 0x38));
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -168,7 +169,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FXW_UpdatePass4Internal(void *param_1)
+void __cdecl FXW_UpdatePass4Internal(void *createCmdInfo)
 
 {
   uint uVar1;
@@ -180,7 +181,7 @@ void __cdecl FXW_UpdatePass4Internal(void *param_1)
   LOCK();
   g_prof2_begin_count[0x54] = g_prof2_begin_count[0x54] + 1;
   UNLOCK();
-  lVar2 = *(longlong *)param_1;
+  lVar2 = *(longlong *)createCmdInfo;
   if ((*(byte *)(lVar2 + 0x48) & 1) == 0) {
     if (*(int *)(lVar2 + 0x6c) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -207,7 +208,7 @@ void __cdecl FXW_UpdatePass4Internal(void *param_1)
   }
   ParticleManager::ProcessDeferredRequestsAndSort
             (g_particleManager + (int)*(uint *)(lVar2 + 0x28),*(LocalClientNum_t *)(lVar2 + 0x28));
-  uVar1 = *(uint *)((longlong)param_1 + 8);
+  uVar1 = *(uint *)((longlong)createCmdInfo + 8);
   if (CgDrawSystem::ms_allocatedType != NONE) {
     if ((uint)CgDrawSystem::ms_allocatedCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -218,9 +219,9 @@ void __cdecl FXW_UpdatePass4Internal(void *param_1)
     }
     if (CgDrawSystem::ms_drawSystemArray[(int)uVar1] != (CgDrawSystem *)0x0) {
       pCVar3 = CgDrawSystem::ms_drawSystemArray[(int)uVar1];
-      CG_Draw_AddSceneTracerBeams(*(LocalClientNum_t *)((longlong)param_1 + 8));
+      CG_Draw_AddSceneTracerBeams(*(LocalClientNum_t *)((longlong)createCmdInfo + 8));
       (**(code **)(pCVar3->_padding_ + 0x18))(pCVar3);
-      FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)param_1 + 0x10));
+      FX_ExitWriteSystemLock(*(FxAccessLock **)((longlong)createCmdInfo + 0x10));
       Profile2_UpdateEntry(0x54);
       LOCK();
       g_prof2_begin_count[0x54] = g_prof2_begin_count[0x54] + -1;
@@ -273,45 +274,45 @@ void __cdecl FXW_UpdatePass4Internal(void *param_1)
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl FXW_UpdatePass5Internal(void *param_1)
+void __cdecl FXW_UpdatePass5Internal(void *passCmdInfo)
 
 {
   int iVar1;
-  FxSystem *pFVar2;
-  int *piVar3;
+  FxSystem *pFxSystem;
+  int *piVar2;
   ParticleManager *this;
   undefined1 auStackY_168 [32];
   FxGenerateVertsCmd local_138;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_168;
-  pFVar2 = *(FxSystem **)param_1;
+  pFxSystem = *(FxSystem **)passCmdInfo;
   Sys_ProfBeginNamedEvent(0xff9acd32,"fx surfs");
   Profile2_UpdateEntry(0x55);
   LOCK();
   g_prof2_begin_count[0x55] = g_prof2_begin_count[0x55] + 1;
   UNLOCK();
-  piVar3 = *(int **)((longlong)param_1 + 0x30);
-  if (((ulonglong)piVar3 & 3) == 0) {
+  piVar2 = *(int **)((longlong)passCmdInfo + 0x30);
+  if (((ulonglong)piVar2 & 3) == 0) {
     LOCK();
-    iVar1 = *piVar3;
-    *piVar3 = *piVar3 + -1;
+    iVar1 = *piVar2;
+    *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar1 == 1) {
       Profile2_UpdateEntry(0x56);
       LOCK();
       g_prof2_begin_count[0x56] = g_prof2_begin_count[0x56] + 1;
       UNLOCK();
-      if ((pFVar2->systemFlags & 3) == 0) {
-        this = ParticleManager::GetParticleManager(pFVar2->localClientNum);
-        ParticleManager::DrawNonSpriteParticles(this,pFVar2);
+      if ((pFxSystem->systemFlags & 3) == 0) {
+        this = ParticleManager::GetParticleManager(pFxSystem->localClientNum);
+        ParticleManager::DrawNonSpriteParticles(this,pFxSystem);
       }
       Profile2_UpdateEntry(0x56);
       LOCK();
       g_prof2_begin_count[0x56] = g_prof2_begin_count[0x56] + -1;
       UNLOCK();
       if ((fx_umbra_culling->current).enabled == false) {
-        FX_FillGenerateVertsCmd(pFVar2->localClientNum,GFX_CODE_SURFLIST_EMISSIVE,&local_138);
+        FX_FillGenerateVertsCmd(pFxSystem->localClientNum,GFX_CODE_SURFLIST_EMISSIVE,&local_138);
         Sys_AddWorkerCmd(WRKCMD_END_FRONTEND_NONEMISSIVE,&local_138);
       }
     }
@@ -350,10 +351,10 @@ void __cdecl FXW_UpdatePass5Internal(void *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FXW_UpdatePass4ProcessCommands(FxSystem *param_1,FxPass4Cmd *param_2)
+void __cdecl FXW_UpdatePass4ProcessCommands(FxSystem *localSystem,FxPass4Cmd *passCmd)
 
 {
-  if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+  if (LOCAL_CLIENT_1 < localSystem->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -361,7 +362,7 @@ void __cdecl FXW_UpdatePass4ProcessCommands(FxSystem *param_1,FxPass4Cmd *param_
                       );
   }
   ParticleManager::ProcessDeferredRequestsAndSort
-            (g_particleManager + (int)param_1->localClientNum,param_1->localClientNum);
+            (g_particleManager + (int)localSystem->localClientNum,localSystem->localClientNum);
   return;
 }
 
@@ -387,28 +388,28 @@ void __cdecl FXW_UpdatePass4ProcessCommands(FxSystem *param_1,FxPass4Cmd *param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FXW_UpdateBoneMapCacheAndSpawnPass2(void *param_1)
+void __cdecl FXW_UpdateBoneMapCacheAndSpawnPass2(void *cmdInfo)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = *(LocalClientNum_t *)param_1;
-  if (LOCAL_CLIENT_1 < LVar1) {
+  localClientNum = *(LocalClientNum_t *)cmdInfo;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::UpdateBoneMapCache(g_particleManager + (int)LVar1);
-  FX_SpawnUpdate2Cmds(LVar1);
+  ParticleManager::UpdateBoneMapCache(g_particleManager + (int)localClientNum);
+  FX_SpawnUpdate2Cmds(localClientNum);
   return;
 }
 
 
 // 142019560  operator=  (line unknown)
 
-FxCamera * __thiscall FxCamera::operator=(FxCamera *this,FxCamera *param_1)
+FxCamera * __thiscall FxCamera::operator=(FxCamera *this,FxCamera *__that)
 
 {
   ulong64 uVar1;
@@ -416,53 +417,53 @@ FxCamera * __thiscall FxCamera::operator=(FxCamera *this,FxCamera *param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   
-  *(undefined8 *)&this->origin = *(undefined8 *)&param_1->origin;
-  (this->origin).v[2] = (param_1->origin).v[2];
-  this->isValid = param_1->isValid;
-  uVar1 = param_1->frustum[0].v.m128_u64[1];
-  this->frustum[0].v.m128_u64[0] = param_1->frustum[0].v.m128_u64[0];
+  *(undefined8 *)&this->origin = *(undefined8 *)&__that->origin;
+  (this->origin).v[2] = (__that->origin).v[2];
+  this->isValid = __that->isValid;
+  uVar1 = __that->frustum[0].v.m128_u64[1];
+  this->frustum[0].v.m128_u64[0] = __that->frustum[0].v.m128_u64[0];
   this->frustum[0].v.m128_u64[1] = uVar1;
-  uVar1 = param_1->frustum[1].v.m128_u64[1];
-  this->frustum[1].v.m128_u64[0] = param_1->frustum[1].v.m128_u64[0];
+  uVar1 = __that->frustum[1].v.m128_u64[1];
+  this->frustum[1].v.m128_u64[0] = __that->frustum[1].v.m128_u64[0];
   this->frustum[1].v.m128_u64[1] = uVar1;
-  uVar1 = param_1->frustum[2].v.m128_u64[1];
-  this->frustum[2].v.m128_u64[0] = param_1->frustum[2].v.m128_u64[0];
+  uVar1 = __that->frustum[2].v.m128_u64[1];
+  this->frustum[2].v.m128_u64[0] = __that->frustum[2].v.m128_u64[0];
   this->frustum[2].v.m128_u64[1] = uVar1;
-  uVar1 = param_1->frustum[3].v.m128_u64[1];
-  this->frustum[3].v.m128_u64[0] = param_1->frustum[3].v.m128_u64[0];
+  uVar1 = __that->frustum[3].v.m128_u64[1];
+  this->frustum[3].v.m128_u64[0] = __that->frustum[3].v.m128_u64[0];
   this->frustum[3].v.m128_u64[1] = uVar1;
-  uVar1 = param_1->frustum[4].v.m128_u64[1];
-  this->frustum[4].v.m128_u64[0] = param_1->frustum[4].v.m128_u64[0];
+  uVar1 = __that->frustum[4].v.m128_u64[1];
+  this->frustum[4].v.m128_u64[0] = __that->frustum[4].v.m128_u64[0];
   this->frustum[4].v.m128_u64[1] = uVar1;
-  uVar1 = param_1->frustum[5].v.m128_u64[1];
-  this->frustum[5].v.m128_u64[0] = param_1->frustum[5].v.m128_u64[0];
+  uVar1 = __that->frustum[5].v.m128_u64[1];
+  this->frustum[5].v.m128_u64[0] = __that->frustum[5].v.m128_u64[0];
   this->frustum[5].v.m128_u64[1] = uVar1;
-  uVar2 = *(undefined8 *)((longlong)&param_1->axis + 8);
-  uVar3 = *(undefined8 *)((longlong)&param_1->axis + 0x10);
-  uVar4 = *(undefined8 *)((longlong)&param_1->axis + 0x18);
-  *(undefined8 *)&this->axis = *(undefined8 *)&param_1->axis;
+  uVar2 = *(undefined8 *)((longlong)&__that->axis + 8);
+  uVar3 = *(undefined8 *)((longlong)&__that->axis + 0x10);
+  uVar4 = *(undefined8 *)((longlong)&__that->axis + 0x18);
+  *(undefined8 *)&this->axis = *(undefined8 *)&__that->axis;
   *(undefined8 *)((longlong)&this->axis + 8) = uVar2;
   *(undefined8 *)((longlong)&this->axis + 0x10) = uVar3;
   *(undefined8 *)((longlong)&this->axis + 0x18) = uVar4;
-  *(undefined4 *)((longlong)&this->axis + 0x20) = *(undefined4 *)((longlong)&param_1->axis + 0x20);
-  this->frustumPlaneCount = param_1->frustumPlaneCount;
-  this->thermal = param_1->thermal;
-  this->lightmap = param_1->lightmap;
-  this->zeroG = param_1->zeroG;
-  *(undefined8 *)&this->viewOffset = *(undefined8 *)&param_1->viewOffset;
-  (this->viewOffset).v[2] = (param_1->viewOffset).v[2];
-  this->tanHalfFov = param_1->tanHalfFov;
-  this->depthHackTanHalfFov = param_1->depthHackTanHalfFov;
-  this->defaultFov = param_1->defaultFov;
-  this->znear = param_1->znear;
-  this->viewportLightmapScale = param_1->viewportLightmapScale;
-  this->invFovScale = param_1->invFovScale;
-  this->lightingFractionBias = param_1->lightingFractionBias;
-  this->barrelHeatScaleMin = param_1->barrelHeatScaleMin;
-  this->coneCullFovScale = param_1->coneCullFovScale;
-  this->coneCullFovBias = param_1->coneCullFovBias;
-  this->unused[0] = param_1->unused[0];
-  this->unused[1] = param_1->unused[1];
+  *(undefined4 *)((longlong)&this->axis + 0x20) = *(undefined4 *)((longlong)&__that->axis + 0x20);
+  this->frustumPlaneCount = __that->frustumPlaneCount;
+  this->thermal = __that->thermal;
+  this->lightmap = __that->lightmap;
+  this->zeroG = __that->zeroG;
+  *(undefined8 *)&this->viewOffset = *(undefined8 *)&__that->viewOffset;
+  (this->viewOffset).v[2] = (__that->viewOffset).v[2];
+  this->tanHalfFov = __that->tanHalfFov;
+  this->depthHackTanHalfFov = __that->depthHackTanHalfFov;
+  this->defaultFov = __that->defaultFov;
+  this->znear = __that->znear;
+  this->viewportLightmapScale = __that->viewportLightmapScale;
+  this->invFovScale = __that->invFovScale;
+  this->lightingFractionBias = __that->lightingFractionBias;
+  this->barrelHeatScaleMin = __that->barrelHeatScaleMin;
+  this->coneCullFovScale = __that->coneCullFovScale;
+  this->coneCullFovBias = __that->coneCullFovBias;
+  this->unused[0] = __that->unused[0];
+  this->unused[1] = __that->unused[1];
   return this;
 }
 

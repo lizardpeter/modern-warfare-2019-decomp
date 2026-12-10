@@ -32,7 +32,7 @@ void __cdecl _dynamic_initializer_for__s_keycodeLogOrigin__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl `anonymous_namespace'::extractKeycodeInfo(hkStringView *param_1,KeyCodeInfo *param_2)
+void __cdecl `anonymous_namespace'::extractKeycodeInfo(hkStringView *keycode,KeyCodeInfo *infoOut)
 
 {
   bool bVar1;
@@ -50,92 +50,92 @@ void __cdecl `anonymous_namespace'::extractKeycodeInfo(hkStringView *param_1,Key
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_e8;
-  pcVar5 = param_1->m_end;
-  (param_2->m_keycode).m_begin = param_1->m_begin;
-  (param_2->m_keycode).m_end = pcVar5;
-  iVar2 = hkStringView::find(param_1,':');
+  pcVar5 = keycode->m_end;
+  (infoOut->m_keycode).m_begin = keycode->m_begin;
+  (infoOut->m_keycode).m_end = pcVar5;
+  iVar2 = hkStringView::find(keycode,':');
   if (iVar2 != -1) {
-    param_1->m_begin = param_1->m_begin + (iVar2 + 1);
-    param_1->m_end = param_1->m_end;
+    keycode->m_begin = keycode->m_begin + (iVar2 + 1);
+    keycode->m_end = keycode->m_end;
   }
-  pcVar5 = param_1->m_begin;
+  pcVar5 = keycode->m_begin;
   pcVar6 = (char *)0x0;
   iVar2 = 0;
   iVar8 = 0;
   local_c8.m_end = pcVar5 + 10;
-  (param_2->m_expirationDate).m_begin = pcVar5;
-  (param_2->m_expirationDate).m_end = local_c8.m_end;
+  (infoOut->m_expirationDate).m_begin = pcVar5;
+  (infoOut->m_expirationDate).m_end = local_c8.m_end;
   iVar7 = iVar2;
   local_c8.m_begin = pcVar5;
   if ((byte)(*pcVar5 - 0x30U) < 10) {
     local_c8.m_begin = pcVar5 + 1;
     iVar2 = *pcVar5 + -0x30;
-    local_c8.m_end = param_1->m_end;
-    param_1->m_begin = local_c8.m_begin;
-    param_1->m_end = local_c8.m_end;
-    pcVar5 = param_1->m_begin;
+    local_c8.m_end = keycode->m_end;
+    keycode->m_begin = local_c8.m_begin;
+    keycode->m_end = local_c8.m_end;
+    pcVar5 = keycode->m_begin;
     iVar7 = iVar8;
     if ((byte)(*pcVar5 - 0x30U) < 10) {
       iVar2 = *pcVar5 + -0x30 + iVar2 * 10;
       local_c8.m_begin = pcVar5 + 1;
-      local_c8.m_end = param_1->m_end;
-      param_1->m_begin = local_c8.m_begin;
-      param_1->m_end = local_c8.m_end;
-      pcVar5 = param_1->m_begin;
+      local_c8.m_end = keycode->m_end;
+      keycode->m_begin = local_c8.m_begin;
+      keycode->m_end = local_c8.m_end;
+      pcVar5 = keycode->m_begin;
       if ((byte)(*pcVar5 - 0x30U) < 10) {
         iVar2 = *pcVar5 + -0x30 + iVar2 * 10;
         local_c8.m_begin = pcVar5 + 1;
-        local_c8.m_end = param_1->m_end;
-        param_1->m_begin = local_c8.m_begin;
-        param_1->m_end = local_c8.m_end;
-        pcVar5 = param_1->m_begin;
+        local_c8.m_end = keycode->m_end;
+        keycode->m_begin = local_c8.m_begin;
+        keycode->m_end = local_c8.m_end;
+        pcVar5 = keycode->m_begin;
         if ((byte)(*pcVar5 - 0x30U) < 10) {
           iVar2 = *pcVar5 + -0x30 + iVar2 * 10;
           local_c8.m_begin = pcVar5 + 1;
-          local_c8.m_end = param_1->m_end;
-          param_1->m_begin = local_c8.m_begin;
-          param_1->m_end = local_c8.m_end;
-          pcVar5 = param_1->m_begin;
+          local_c8.m_end = keycode->m_end;
+          keycode->m_begin = local_c8.m_begin;
+          keycode->m_end = local_c8.m_end;
+          pcVar5 = keycode->m_begin;
           if (*pcVar5 == '-') {
             local_c8.m_begin = pcVar5 + 1;
-            local_c8.m_end = param_1->m_end;
-            param_1->m_begin = local_c8.m_begin;
-            param_1->m_end = local_c8.m_end;
-            pcVar5 = param_1->m_begin;
+            local_c8.m_end = keycode->m_end;
+            keycode->m_begin = local_c8.m_begin;
+            keycode->m_end = local_c8.m_end;
+            pcVar5 = keycode->m_begin;
             if ((byte)(*pcVar5 - 0x30U) < 10) {
               local_c8.m_begin = pcVar5 + 1;
               iVar7 = *pcVar5 + -0x30;
-              local_c8.m_end = param_1->m_end;
-              param_1->m_begin = local_c8.m_begin;
-              param_1->m_end = local_c8.m_end;
-              pcVar5 = param_1->m_begin;
+              local_c8.m_end = keycode->m_end;
+              keycode->m_begin = local_c8.m_begin;
+              keycode->m_end = local_c8.m_end;
+              pcVar5 = keycode->m_begin;
               if ((byte)(*pcVar5 - 0x30U) < 10) {
                 iVar7 = *pcVar5 + -0x30 + iVar7 * 10;
                 local_c8.m_begin = pcVar5 + 1;
-                local_c8.m_end = param_1->m_end;
-                param_1->m_begin = local_c8.m_begin;
-                param_1->m_end = local_c8.m_end;
-                pcVar5 = param_1->m_begin;
+                local_c8.m_end = keycode->m_end;
+                keycode->m_begin = local_c8.m_begin;
+                keycode->m_end = local_c8.m_end;
+                pcVar5 = keycode->m_begin;
                 if (*pcVar5 == '-') {
                   local_c8.m_begin = pcVar5 + 1;
-                  local_c8.m_end = param_1->m_end;
-                  param_1->m_begin = local_c8.m_begin;
-                  param_1->m_end = local_c8.m_end;
-                  pcVar5 = param_1->m_begin;
+                  local_c8.m_end = keycode->m_end;
+                  keycode->m_begin = local_c8.m_begin;
+                  keycode->m_end = local_c8.m_end;
+                  pcVar5 = keycode->m_begin;
                   if ((byte)(*pcVar5 - 0x30U) < 10) {
                     local_c8.m_begin = pcVar5 + 1;
                     iVar8 = *pcVar5 + -0x30;
-                    local_c8.m_end = param_1->m_end;
-                    param_1->m_begin = local_c8.m_begin;
-                    param_1->m_end = local_c8.m_end;
-                    pcVar5 = param_1->m_begin;
+                    local_c8.m_end = keycode->m_end;
+                    keycode->m_begin = local_c8.m_begin;
+                    keycode->m_end = local_c8.m_end;
+                    pcVar5 = keycode->m_begin;
                     if ((byte)(*pcVar5 - 0x30U) < 10) {
                       iVar8 = *pcVar5 + -0x30 + iVar8 * 10;
                       local_c8.m_begin = pcVar5 + 1;
-                      local_c8.m_end = param_1->m_end;
-                      param_1->m_begin = local_c8.m_begin;
-                      param_1->m_end = local_c8.m_end;
-                      pcVar5 = param_1->m_begin;
+                      local_c8.m_end = keycode->m_end;
+                      keycode->m_begin = local_c8.m_begin;
+                      keycode->m_end = local_c8.m_end;
+                      pcVar5 = keycode->m_begin;
                     }
                   }
                 }
@@ -148,35 +148,35 @@ void __cdecl `anonymous_namespace'::extractKeycodeInfo(hkStringView *param_1,Key
   }
   if (*pcVar5 == '.') {
     local_c8.m_begin = pcVar5 + 1;
-    local_c8.m_end = param_1->m_end;
-    param_1->m_begin = local_c8.m_begin;
-    param_1->m_end = local_c8.m_end;
+    local_c8.m_end = keycode->m_end;
+    keycode->m_begin = local_c8.m_begin;
+    keycode->m_end = local_c8.m_end;
   }
-  local_b8 = param_1->m_begin;
-  apcStack_b0[0] = param_1->m_end;
-  iVar3 = hkStringView::find(param_1,'.');
+  local_b8 = keycode->m_begin;
+  apcStack_b0[0] = keycode->m_end;
+  iVar3 = hkStringView::find(keycode,'.');
   if (iVar3 != -1) {
-    param_1->m_begin = param_1->m_begin + (iVar3 + 1);
-    param_1->m_end = param_1->m_end;
+    keycode->m_begin = keycode->m_begin + (iVar3 + 1);
+    keycode->m_end = keycode->m_end;
   }
-  local_c8.m_end = param_1->m_begin + -1;
-  (param_2->m_product).m_begin = local_b8;
-  (param_2->m_product).m_end = local_c8.m_end;
+  local_c8.m_end = keycode->m_begin + -1;
+  (infoOut->m_product).m_begin = local_b8;
+  (infoOut->m_product).m_end = local_c8.m_end;
   local_c8.m_begin = "Evaluation.";
   iVar3 = hkString::strLen("Evaluation.");
   local_c8.m_end = "Evaluation." + iVar3;
-  bVar1 = hkStringView::beginsWith(param_1,&local_c8);
+  bVar1 = hkStringView::beginsWith(keycode,&local_c8);
   if (bVar1) {
     local_c8.m_begin._0_4_ = (int)local_c8.m_end - (int)local_c8.m_begin;
-    local_c8.m_end = param_1->m_end;
-    local_c8.m_begin = param_1->m_begin + (int)local_c8.m_begin;
-    param_1->m_begin = local_c8.m_begin;
-    param_1->m_end = local_c8.m_end;
+    local_c8.m_end = keycode->m_end;
+    local_c8.m_begin = keycode->m_begin + (int)local_c8.m_begin;
+    keycode->m_begin = local_c8.m_begin;
+    keycode->m_end = local_c8.m_end;
   }
-  param_2->m_licenseType = (uint)!bVar1;
-  pcVar5 = param_1->m_end;
-  (param_2->m_identifier).m_begin = param_1->m_begin;
-  (param_2->m_identifier).m_end = pcVar5;
+  infoOut->m_licenseType = (uint)!bVar1;
+  pcVar5 = keycode->m_end;
+  (infoOut->m_identifier).m_begin = keycode->m_begin;
+  (infoOut->m_identifier).m_end = pcVar5;
   if (0x7b1 < iVar2) {
     iVar2 = iVar2 + -0x7b2;
     apcStack_b0[1] = (char *)0x0;
@@ -198,17 +198,17 @@ void __cdecl `anonymous_namespace'::extractKeycodeInfo(hkStringView *param_1,Key
              ((int)(iVar2 + (iVar2 >> 0x1f & 3U)) >> 2));
   }
   uVar4 = hkVersionUtils::getSystemTime();
-  param_2->m_daysUntilExpired = (longlong)pcVar6 - uVar4 / 0x15180;
+  infoOut->m_daysUntilExpired = (longlong)pcVar6 - uVar4 / 0x15180;
   return;
 }
 
 
 // 142C1C5E0  getProductName  (<external>/clients/infinityward/2018_2/source/common/internal/keycode/hkkeycodemanager.cpp:87)
 
-char * __cdecl hkKeycodeManager::getProductName(Products param_1)
+char * __cdecl hkKeycodeManager::getProductName(Products product)
 
 {
-  switch(param_1) {
+  switch(product) {
   case PHYSICS:
     return "Physics";
   case DESTRUCTION:
@@ -241,27 +241,27 @@ char * __cdecl hkKeycodeManager::getProductName(Products param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *param_2)
+hkResult __cdecl hkKeycodeManager::setKeycode(Products product,hkStringView *keycode)
 
 {
   char *pcVar1;
-  void *pvVar2;
+  void *dst;
+  ulong64 uVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
-  uint uVar5;
-  char *pcVar6;
-  longlong lVar7;
+  uint uVar4;
+  char *pcVar5;
+  longlong lVar6;
+  uint uVar7;
+  ErrorCodes errorCode;
   uint uVar8;
-  ErrorCodes EVar9;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  uint uVar12;
-  int iVar13;
-  int iVar14;
-  longlong lVar15;
+  int iVar11;
+  int iVar12;
+  longlong lVar13;
+  bool bVar14;
+  bool bVar15;
   bool bVar16;
-  bool bVar17;
-  bool bVar18;
   longlong alStack_230 [30];
   undefined8 uStack_140;
   undefined1 auStack_138 [32];
@@ -289,48 +289,48 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
   if (hkKeycodeDataBase::singleton == (RefPtrNoDtor<hkKeycodeDataBase>)0x0) {
     return (hkResult)-0xff01;
   }
-  pcVar1 = param_2->m_begin;
-  iVar13 = 0;
-  iVar14 = (int)param_2->m_end - (int)pcVar1;
-  pcVar6 = pcVar1;
-  if (0 < iVar14) {
+  pcVar1 = keycode->m_begin;
+  iVar11 = 0;
+  iVar12 = (int)keycode->m_end - (int)pcVar1;
+  pcVar5 = pcVar1;
+  if (0 < iVar12) {
     do {
-      if ((*pcVar6 - 0x20U & 0xfd) != 0) break;
-      pcVar6 = pcVar6 + 1;
-      iVar13 = iVar13 + 1;
-    } while ((longlong)pcVar6 - (longlong)pcVar1 < (longlong)iVar14);
+      if ((*pcVar5 - 0x20U & 0xfd) != 0) break;
+      pcVar5 = pcVar5 + 1;
+      iVar11 = iVar11 + 1;
+    } while ((longlong)pcVar5 - (longlong)pcVar1 < (longlong)iVar12);
   }
-  iVar14 = iVar14 + -1;
-  lVar15 = (longlong)iVar13;
-  if (lVar15 < iVar14) {
-    pcVar6 = pcVar1 + iVar14;
+  iVar12 = iVar12 + -1;
+  lVar13 = (longlong)iVar11;
+  if (lVar13 < iVar12) {
+    pcVar5 = pcVar1 + iVar12;
     do {
-      if ((*pcVar6 - 0x20U & 0xfd) != 0) break;
-      pcVar6 = pcVar6 + -1;
-      iVar14 = iVar14 + -1;
-    } while (lVar15 < (longlong)pcVar6 - (longlong)pcVar1);
+      if ((*pcVar5 - 0x20U & 0xfd) != 0) break;
+      pcVar5 = pcVar5 + -1;
+      iVar12 = iVar12 + -1;
+    } while (lVar13 < (longlong)pcVar5 - (longlong)pcVar1);
   }
-  pcVar1 = pcVar1 + lVar15;
-  local_b8 = pcVar1 + ((iVar14 - iVar13) + 1);
-  local_f8 = param_1;
-  local_b0 = param_2;
-  if (FX < param_1) {
-    EVar9 = INVALID_PRODUCT;
+  pcVar1 = pcVar1 + lVar13;
+  local_b8 = pcVar1 + ((iVar12 - iVar11) + 1);
+  local_f8 = product;
+  local_b0 = keycode;
+  if (FX < product) {
+    errorCode = INVALID_PRODUCT;
     goto LAB_142c1d243;
   }
   if (pcVar1 == local_b8) {
-    if ((param_1 == PHYSICS) || ((byte)(param_1 - PHYSICS_2012) < 2)) {
-      EVar9 = EMPTY_KEYCODE;
+    if ((product == PHYSICS) || ((byte)(product - PHYSICS_2012) < 2)) {
+      errorCode = EMPTY_KEYCODE;
       goto LAB_142c1d243;
     }
     goto switchD_142c1d04d_caseD_6;
   }
   if (((((int)local_b8 - (int)pcVar1) - 0x24U < 0xdd) && (*pcVar1 == '0')) && (pcVar1[1] == 'x')) {
-    uVar10 = 0;
-    lVar15 = 2;
+    uVar8 = 0;
+    lVar13 = 2;
     do {
-      iVar14 = (int)pcVar1[lVar15];
-      switch(iVar14) {
+      iVar12 = (int)pcVar1[lVar13];
+      switch(iVar12) {
       case 0x30:
       case 0x31:
       case 0x32:
@@ -341,7 +341,7 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
       case 0x37:
       case 0x38:
       case 0x39:
-        iVar14 = iVar14 + -0x30;
+        iVar12 = iVar12 + -0x30;
         break;
       default:
         goto switchD_142c1cc7a_caseD_3a;
@@ -351,7 +351,7 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
       case 0x44:
       case 0x45:
       case 0x46:
-        iVar14 = iVar14 + -0x37;
+        iVar12 = iVar12 + -0x37;
         break;
       case 0x61:
       case 0x62:
@@ -359,24 +359,24 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
       case 100:
       case 0x65:
       case 0x66:
-        iVar14 = iVar14 + -0x57;
+        iVar12 = iVar12 + -0x57;
       }
-      lVar15 = lVar15 + 1;
-      uVar10 = uVar10 * 0x10 + iVar14;
-    } while (lVar15 < 10);
+      lVar13 = lVar13 + 1;
+      uVar8 = uVar8 * 0x10 + iVar12;
+    } while (lVar13 < 10);
     hStack_e8.m_begin = pcVar1 + 10;
-    uVar8 = 0xffffffff;
+    uVar7 = 0xffffffff;
     hStack_d8.m_begin = hStack_e8.m_begin;
     hStack_e8.m_end = local_b8;
     hStack_d8.m_end = local_b8;
-    if (-1 < (int)uVar10) {
+    if (-1 < (int)uVar8) {
       if (((*hStack_e8.m_begin != '-') || (pcVar1[0xb] != '0')) || (pcVar1[0xc] != 'x'))
       goto switchD_142c1cc7a_caseD_3a;
-      uVar8 = 0;
-      lVar15 = 2;
+      uVar7 = 0;
+      lVar13 = 2;
       do {
-        iVar14 = (int)hStack_e8.m_begin[lVar15 + 1];
-        switch(iVar14) {
+        iVar12 = (int)hStack_e8.m_begin[lVar13 + 1];
+        switch(iVar12) {
         case 0x30:
         case 0x31:
         case 0x32:
@@ -387,7 +387,7 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
         case 0x37:
         case 0x38:
         case 0x39:
-          iVar14 = iVar14 + -0x30;
+          iVar12 = iVar12 + -0x30;
           break;
         default:
           goto switchD_142c1cc7a_caseD_3a;
@@ -397,7 +397,7 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
         case 0x44:
         case 0x45:
         case 0x46:
-          iVar14 = iVar14 + -0x37;
+          iVar12 = iVar12 + -0x37;
           break;
         case 0x61:
         case 0x62:
@@ -405,11 +405,11 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
         case 100:
         case 0x65:
         case 0x66:
-          iVar14 = iVar14 + -0x57;
+          iVar12 = iVar12 + -0x57;
         }
-        lVar15 = lVar15 + 1;
-        uVar8 = uVar8 * 0x10 + iVar14;
-      } while (lVar15 < 10);
+        lVar13 = lVar13 + 1;
+        uVar7 = uVar7 * 0x10 + iVar12;
+      } while (lVar13 < 10);
       hStack_d8.m_begin = pcVar1 + 0x15;
     }
     hStack_e8.m_begin = hStack_d8.m_begin;
@@ -425,7 +425,7 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
                 (iStack_c4 = (int)hStack_d8.m_begin[7] + (hStack_d8.m_begin[6] * 5 + -0xf0) * 2,
                 hStack_d8.m_begin[8] == '-')) && ((byte)(hStack_d8.m_begin[9] - 0x30U) < 10)) {
               if ((((byte)(hStack_d8.m_begin[10] - 0x30U) < 10) &&
-                  (iVar14 = hStack_d8.m_begin[10] + -0x210 + hStack_d8.m_begin[9] * 10,
+                  (iVar12 = hStack_d8.m_begin[10] + -0x210 + hStack_d8.m_begin[9] * 10,
                   hStack_d8.m_begin[0xb] == '.')) &&
                  (hStack_e8.m_begin = hStack_d8.m_begin + 0xc, hStack_d8.m_begin = hStack_e8.m_begin
                  , 0x7cd < iStack_c8)) {
@@ -437,84 +437,84 @@ hkResult __cdecl hkKeycodeManager::setKeycode(Products param_1,hkStringView *par
                 case 0x38:
                 case 0x3a:
                 case 0x3c:
-                  if (iVar14 != 0) {
-                    bVar18 = SBORROW4(iVar14,0x1f);
-                    bVar17 = iVar14 + -0x1f < 0;
-                    bVar16 = iVar14 == 0x1f;
+                  if (iVar12 != 0) {
+                    bVar16 = SBORROW4(iVar12,0x1f);
+                    bVar15 = iVar12 + -0x1f < 0;
+                    bVar14 = iVar12 == 0x1f;
 LAB_142c1cecd:
-                    if (bVar16 || bVar18 != bVar17) {
-                      if (((byte)(param_1 - DESTRUCTION) < 6) || (DESTRUCTION_2012 < param_1)) {
+                    if (bVar14 || bVar16 != bVar15) {
+                      if (((byte)(product - DESTRUCTION) < 6) || (DESTRUCTION_2012 < product)) {
                         uStack_140 = 0x142c1cf90;
-                        iVar13 = hkStringView::find(&hStack_d8,'.');
-                        if (iVar13 != -1) {
-                          hStack_e8.m_begin = hStack_d8.m_begin + (iVar13 + 1);
+                        iVar11 = hkStringView::find(&hStack_d8,'.');
+                        if (iVar11 != -1) {
+                          hStack_e8.m_begin = hStack_d8.m_begin + (iVar11 + 1);
                           hStack_e8.m_end = hStack_d8.m_end;
-                          hStack_d8.m_begin = hStack_d8.m_begin + (iVar13 + 1);
+                          hStack_d8.m_begin = hStack_d8.m_begin + (iVar11 + 1);
                           hStack_e8.m_end = hStack_d8.m_end;
 joined_r0x000142c1cfc1:
                           hStack_d8.m_end = hStack_e8.m_end;
-                          if ((int)uVar10 < 0) {
+                          if ((int)uVar8 < 0) {
                             hStack_e8.m_begin = "Evaluation.";
                             uStack_140 = 0x142c1cfd7;
-                            iVar13 = hkString::strLen("Evaluation.");
-                            hStack_e8.m_end = "Evaluation." + iVar13;
+                            iVar11 = hkString::strLen("Evaluation.");
+                            hStack_e8.m_end = "Evaluation." + iVar11;
                             uStack_140 = 0x142c1cffc;
-                            bVar16 = hkStringView::beginsWith(&hStack_d8,&hStack_e8);
-                            if (!bVar16) break;
-                            iVar13 = (int)hStack_e8.m_end - (int)hStack_e8.m_begin;
-                            hStack_e8.m_begin = hStack_d8.m_begin + iVar13;
+                            bVar14 = hkStringView::beginsWith(&hStack_d8,&hStack_e8);
+                            if (!bVar14) break;
+                            iVar11 = (int)hStack_e8.m_end - (int)hStack_e8.m_begin;
+                            hStack_e8.m_begin = hStack_d8.m_begin + iVar11;
                             hStack_e8.m_end = hStack_d8.m_end;
-                            hStack_d8.m_begin = hStack_d8.m_begin + iVar13;
+                            hStack_d8.m_begin = hStack_d8.m_begin + iVar11;
                           }
                           hStack_e8.m_begin = hStack_d8.m_begin;
                           hStack_e8.m_end = hStack_d8.m_end;
-                          switch(param_1) {
+                          switch(product) {
                           case PHYSICS:
-                            uVar12 = 0x3e6d568f;
+                            uVar10 = 0x3e6d568f;
                             break;
                           case DESTRUCTION:
-                            uVar12 = 0x52a8cba0;
+                            uVar10 = 0x52a8cba0;
                             break;
                           case AI:
-                            uVar12 = 0x33316df2;
+                            uVar10 = 0x33316df2;
                             break;
                           case CLOTH:
-                            uVar12 = 0x5072efde;
+                            uVar10 = 0x5072efde;
                             break;
                           case ANIMATION:
-                            uVar12 = 0x1073c25d;
+                            uVar10 = 0x1073c25d;
                             break;
                           case BEHAVIOR:
-                            uVar12 = 0xe879cfa;
+                            uVar10 = 0xe879cfa;
                             break;
                           default:
                             goto switchD_142c1d04d_caseD_6;
                           case PHYSICS_2012:
-                            uVar12 = 0x2e2123a2;
+                            uVar10 = 0x2e2123a2;
                             break;
                           case DESTRUCTION_2012:
-                            uVar12 = 0xc74ad40;
+                            uVar10 = 0xc74ad40;
                             break;
                           case FX:
-                            uVar12 = 0x58461a92;
+                            uVar10 = 0x58461a92;
                           }
-                          uVar11 = (uVar10 ^ uVar12) & 0x7fffffff;
-                          if ((int)uVar10 < 0) {
+                          uVar9 = (uVar8 ^ uVar10) & 0x7fffffff;
+                          if ((int)uVar8 < 0) {
                             uStack_140 = 0x142c1d09c;
-                            uVar3 = hkVersionUtils::getSystemTime();
+                            uVar2 = hkVersionUtils::getSystemTime();
                             uStack_140 = 0x142c1d0a4;
-                            uVar4 = hkVersionUtils::getHavokTime();
-                            if ((uVar4 <= uVar3) &&
-                               (param_1 = local_f8, (uint)(uVar3 >> 8) <= uVar11))
+                            uVar3 = hkVersionUtils::getHavokTime();
+                            if ((uVar3 <= uVar2) &&
+                               (product = local_f8, (uint)(uVar2 >> 8) <= uVar9))
                             goto LAB_142c1d0c2;
                           }
                           else {
 LAB_142c1d0c2:
                             if (iStack_c8 < 0x7b2) {
-                              lVar15 = 0;
+                              lVar13 = 0;
                             }
                             else {
-                              iVar13 = iStack_c8 + -0x7b2;
+                              iVar11 = iStack_c8 + -0x7b2;
                               local_a8.m_origin = (Origin *)0x0;
                               local_a8.m_level = 0x1f;
                               local_a8.m_id = 0;
@@ -530,60 +530,60 @@ LAB_142c1d0c2:
                               uStack_60 = 0x111;
                               uStack_58 = 0x130;
                               uStack_50 = 0x14e;
-                              lVar15 = (longlong)
-                                       (((iVar13 / 400 + iVar13 * 0x16d) - iVar13 / 100) +
-                                       ((int)(iVar13 + (iVar13 >> 0x1f & 3U)) >> 2)) +
-                                       alStack_230[iStack_c4] + (longlong)(iVar14 + -1);
+                              lVar13 = (longlong)
+                                       (((iVar11 / 400 + iVar11 * 0x16d) - iVar11 / 100) +
+                                       ((int)(iVar11 + (iVar11 >> 0x1f & 3U)) >> 2)) +
+                                       alStack_230[iStack_c4] + (longlong)(iVar12 + -1);
                             }
-                            uVar5 = (uint)((ulonglong)(lVar15 * 0x15180) >> 8);
-                            if ((uVar5 <= uVar11 + 0x3f4) && (uVar11 <= uVar5 + 0x3f4)) {
-                              if ((int)uVar10 < 0) {
+                            uVar4 = (uint)((ulonglong)(lVar13 * 0x15180) >> 8);
+                            if ((uVar4 <= uVar9 + 0x3f4) && (uVar9 <= uVar4 + 0x3f4)) {
+                              if ((int)uVar8 < 0) {
 switchD_142c1d04d_caseD_6:
-                                pvVar2 = (void *)((ulonglong)param_1 * 0x101 + 0x18 +
-                                                 (longlong)local_c0);
+                                dst = (void *)((ulonglong)product * 0x101 + 0x18 +
+                                              (longlong)local_c0);
                                 uStack_140 = 0x142c1d228;
-                                hkString::memSet(pvVar2,0,0x101);
+                                hkString::memSet(dst,0,0x101);
                                 uStack_140 = 0x142c1d23a;
-                                hkString::memCpy(pvVar2,pcVar1,(int)local_b8 - (int)pcVar1);
+                                hkString::memCpy(dst,pcVar1,(int)local_b8 - (int)pcVar1);
                                 return (hkResult)0;
                               }
-                              iVar14 = 0;
-                              lVar15 = (longlong)((int)hStack_d8.m_end - (int)hStack_d8.m_begin);
-                              if (1 < lVar15) {
-                                lVar7 = 1;
+                              iVar12 = 0;
+                              lVar13 = (longlong)((int)hStack_d8.m_end - (int)hStack_d8.m_begin);
+                              if (1 < lVar13) {
+                                lVar6 = 1;
                                 do {
-                                  pcVar6 = hStack_d8.m_begin + lVar7;
-                                  lVar7 = lVar7 + 1;
-                                  iVar14 = iVar14 * 0x17 + (int)*pcVar6;
-                                } while (lVar7 < lVar15);
+                                  pcVar5 = hStack_d8.m_begin + lVar6;
+                                  lVar6 = lVar6 + 1;
+                                  iVar12 = iVar12 * 0x17 + (int)*pcVar5;
+                                } while (lVar6 < lVar13);
                               }
-                              if (uVar8 == ((iVar14 * 0x17 ^ uVar12) & 0x7fffffff))
+                              if (uVar7 == ((iVar12 * 0x17 ^ uVar10) & 0x7fffffff))
                               goto switchD_142c1d04d_caseD_6;
                               break;
                             }
                           }
-                          EVar9 = EXPIRED_KEYCODE;
+                          errorCode = EXPIRED_KEYCODE;
                           goto LAB_142c1d243;
                         }
                       }
                       else {
                         uStack_140 = 0x142c1cef3;
-                        pcVar6 = getProductName(param_1);
+                        pcVar5 = getProductName(product);
                         hStack_e8.m_end = (char *)0x0;
-                        hStack_e8.m_begin = pcVar6;
-                        if (pcVar6 != (char *)0x0) {
+                        hStack_e8.m_begin = pcVar5;
+                        if (pcVar5 != (char *)0x0) {
                           uStack_140 = 0x142c1cf11;
-                          iVar13 = hkString::strLen(pcVar6);
-                          hStack_e8.m_end = pcVar6 + iVar13;
+                          iVar11 = hkString::strLen(pcVar5);
+                          hStack_e8.m_end = pcVar5 + iVar11;
                         }
                         uStack_140 = 0x142c1cf37;
-                        bVar16 = hkStringView::beginsWith(&hStack_d8,&hStack_e8);
-                        if (bVar16) {
-                          iVar13 = (int)hStack_e8.m_end - (int)hStack_e8.m_begin;
-                          if (hStack_d8.m_begin[iVar13] == '.') {
-                            hStack_e8.m_begin = hStack_d8.m_begin + (longlong)iVar13 + 1;
+                        bVar14 = hkStringView::beginsWith(&hStack_d8,&hStack_e8);
+                        if (bVar14) {
+                          iVar11 = (int)hStack_e8.m_end - (int)hStack_e8.m_begin;
+                          if (hStack_d8.m_begin[iVar11] == '.') {
+                            hStack_e8.m_begin = hStack_d8.m_begin + (longlong)iVar11 + 1;
                             hStack_e8.m_end = hStack_d8.m_end;
-                            hStack_d8.m_begin = hStack_d8.m_begin + (longlong)iVar13 + 1;
+                            hStack_d8.m_begin = hStack_d8.m_begin + (longlong)iVar11 + 1;
                             hStack_e8.m_end = hStack_d8.m_end;
                             goto joined_r0x000142c1cfc1;
                           }
@@ -593,10 +593,10 @@ switchD_142c1d04d_caseD_6:
                   }
                   break;
                 case 0x32:
-                  if (iVar14 != 0) {
-                    bVar18 = SBORROW4(iVar14,0x1d);
-                    bVar17 = iVar14 + -0x1d < 0;
-                    bVar16 = iVar14 == 0x1d;
+                  if (iVar12 != 0) {
+                    bVar16 = SBORROW4(iVar12,0x1d);
+                    bVar15 = iVar12 + -0x1d < 0;
+                    bVar14 = iVar12 == 0x1d;
                     goto LAB_142c1cecd;
                   }
                   break;
@@ -604,10 +604,10 @@ switchD_142c1d04d_caseD_6:
                 case 0x36:
                 case 0x39:
                 case 0x3b:
-                  if (iVar14 != 0) {
-                    bVar18 = SBORROW4(iVar14,0x1e);
-                    bVar17 = iVar14 + -0x1e < 0;
-                    bVar16 = iVar14 == 0x1e;
+                  if (iVar12 != 0) {
+                    bVar16 = SBORROW4(iVar12,0x1e);
+                    bVar15 = iVar12 + -0x1e < 0;
+                    bVar14 = iVar12 == 0x1e;
                     goto LAB_142c1cecd;
                   }
                 }
@@ -619,10 +619,10 @@ switchD_142c1d04d_caseD_6:
     }
   }
 switchD_142c1cc7a_caseD_3a:
-  EVar9 = INVALID_FORMAT;
+  errorCode = INVALID_FORMAT;
 LAB_142c1d243:
   uStack_140 = 0x142c1d24a;
-  local_b8 = getErrorMessage(EVar9);
+  local_b8 = getErrorMessage(errorCode);
   uStack_140 = 0x142c1d258;
   local_c0 = (RefPtrNoDtor<hkKeycodeDataBase>)getProductName(local_f8);
   uStack_140 = 0x142c1d273;
@@ -648,7 +648,7 @@ LAB_142c1d243:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkKeycodeManager::setDevelopmentKeycodesFromFile(char *param_1)
+hkResult __cdecl hkKeycodeManager::setDevelopmentKeycodesFromFile(char *file)
 
 {
   AddrAndType *pAVar1;
@@ -684,7 +684,7 @@ hkResult __cdecl hkKeycodeManager::setDevelopmentKeycodesFromFile(char *param_1)
     iVar4 = -0xff01;
   }
   else {
-    hkIstream::hkIstream(&local_858,param_1);
+    hkIstream::hkIstream(&local_858,file);
     hVar3 = hkIstream::isOk(&local_858);
     if (*(char *)CONCAT71(extraout_var,hVar3.m_bool) == '\0') {
       hkLog::Message::Message(&local_818,(Origin *)&s_keycodeLogOrigin,Error);
@@ -797,7 +797,8 @@ void __cdecl hkKeycodeManager::showHavokBuildAndKeycodeStatus(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-hkKeycodeManager::getKeycodeWarningMessage(hkArray<hkStringPtr,hkContainerHeapAllocator> *param_1)
+hkKeycodeManager::getKeycodeWarningMessage
+          (hkArray<hkStringPtr,hkContainerHeapAllocator> *warningsOut)
 
 {
   undefined8 *puVar1;
@@ -848,19 +849,19 @@ hkKeycodeManager::getKeycodeWarningMessage(hkArray<hkStringPtr,hkContainerHeapAl
 LAB_142c1c340:
             if (bVar8 == false) {
               phVar3 = hkMemHeapAllocator();
-              uVar6 = *(uint *)&param_1->field_0x8;
-              if (uVar6 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar3,param_1,8);
-                uVar6 = *(uint *)&param_1->field_0x8;
+              uVar6 = *(uint *)&warningsOut->field_0x8;
+              if (uVar6 == (*(uint *)&warningsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar3,warningsOut,8);
+                uVar6 = *(uint *)&warningsOut->field_0x8;
               }
-              lVar4 = *(longlong *)param_1;
+              lVar4 = *(longlong *)warningsOut;
               puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar6 * 8);
               if (puVar1 != (undefined8 *)0x0) {
                 *puVar1 = 0;
-                uVar6 = *(uint *)&param_1->field_0x8;
-                lVar4 = *(longlong *)param_1;
+                uVar6 = *(uint *)&warningsOut->field_0x8;
+                lVar4 = *(longlong *)warningsOut;
               }
-              *(uint *)&param_1->field_0x8 = uVar6 + 1;
+              *(uint *)&warningsOut->field_0x8 = uVar6 + 1;
               hkStringPtr::operator=
                         ((hkStringPtr *)(lVar4 + (longlong)(int)uVar6 * 8),
                          " Havok License Keys Expired or Expiring Soon:");
@@ -869,38 +870,38 @@ LAB_142c1c340:
             if (local_128.m_daysUntilExpired < 0) {
               hkStringBuf::hkStringBuf(&local_c8,&local_128.m_product);
               phVar3 = hkMemHeapAllocator();
-              uVar6 = *(uint *)&param_1->field_0x8;
-              if (uVar6 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar3,param_1,8);
-                uVar6 = *(uint *)&param_1->field_0x8;
+              uVar6 = *(uint *)&warningsOut->field_0x8;
+              if (uVar6 == (*(uint *)&warningsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar3,warningsOut,8);
+                uVar6 = *(uint *)&warningsOut->field_0x8;
               }
-              lVar4 = *(longlong *)param_1;
+              lVar4 = *(longlong *)warningsOut;
               puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar6 * 8);
               if (puVar1 != (undefined8 *)0x0) {
                 *puVar1 = 0;
-                uVar6 = *(uint *)&param_1->field_0x8;
-                lVar4 = *(longlong *)param_1;
+                uVar6 = *(uint *)&warningsOut->field_0x8;
+                lVar4 = *(longlong *)warningsOut;
               }
               pcVar5 = "  %-16s : Expired %d days ago";
             }
             else {
               hkStringBuf::hkStringBuf(&local_c8,&local_128.m_product);
               phVar3 = hkMemHeapAllocator();
-              uVar6 = *(uint *)&param_1->field_0x8;
-              if (uVar6 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar3,param_1,8);
-                uVar6 = *(uint *)&param_1->field_0x8;
+              uVar6 = *(uint *)&warningsOut->field_0x8;
+              if (uVar6 == (*(uint *)&warningsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar3,warningsOut,8);
+                uVar6 = *(uint *)&warningsOut->field_0x8;
               }
-              lVar4 = *(longlong *)param_1;
+              lVar4 = *(longlong *)warningsOut;
               puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar6 * 8);
               if (puVar1 != (undefined8 *)0x0) {
                 *puVar1 = 0;
-                uVar6 = *(uint *)&param_1->field_0x8;
-                lVar4 = *(longlong *)param_1;
+                uVar6 = *(uint *)&warningsOut->field_0x8;
+                lVar4 = *(longlong *)warningsOut;
               }
               pcVar5 = "  %-16s : Expires in less than %d days";
             }
-            *(uint *)&param_1->field_0x8 = uVar6 + 1;
+            *(uint *)&warningsOut->field_0x8 = uVar6 + 1;
             hkStringPtr::printf((hkStringPtr *)(lVar4 + (longlong)(int)uVar6 * 8),pcVar5);
             local_c8.m_string._padding_._0_4_ = 0;
             if (-1 < (int)local_c8.m_string._padding_._4_4_) {
@@ -924,10 +925,10 @@ LAB_142c1c340:
 
 // 142C1C040  getErrorMessage  (<external>/clients/infinityward/2018_2/source/common/internal/keycode/hkkeycodemanager.cpp:288)
 
-char * __cdecl hkKeycodeManager::getErrorMessage(ErrorCodes param_1)
+char * __cdecl hkKeycodeManager::getErrorMessage(ErrorCodes errorCode)
 
 {
-  switch(param_1) {
+  switch(errorCode) {
   case INVALID_PRODUCT:
     return "Invalid Product";
   case EMPTY_KEYCODE:
@@ -950,34 +951,34 @@ char * __cdecl hkKeycodeManager::getErrorMessage(ErrorCodes param_1)
 // global singleton 1564af7a8 HighGlobal RefPtrNoDtor<hkKeycodeDataBase> (8)
 // global s_linkedProducts 1564af7a0 HighGlobal uint (4)
 
-hkResult __cdecl setKeycodes(void *param_1)
+hkResult __cdecl setKeycodes(void *__formal)
 
 {
-  char *pcVar1;
-  hkResult hVar2;
-  int iVar3;
-  char *pcVar4;
-  uint uVar5;
-  char *pcVar6;
+  char *src;
+  hkResult hVar1;
+  int iVar2;
+  char *pcVar3;
+  uint uVar4;
+  char *pcVar5;
   Message local_48;
   
   if (hkKeycodeDataBase::singleton == (RefPtrNoDtor<hkKeycodeDataBase>)0x0) {
     return (hkResult)-0x7ffbfe00;
   }
-  hVar2 = hkKeycodeManager::setKeycodes();
-  pcVar6 = (char *)0x0;
-  if (-1 < hVar2.m_code) {
+  hVar1 = hkKeycodeManager::setKeycodes();
+  pcVar5 = (char *)0x0;
+  if (-1 < hVar1.m_code) {
     do {
-      if ((hkKeycodeData::s_linkedProducts >> ((uint)pcVar6 & 0x1f) & 1) != 0) {
-        pcVar1 = (char *)(((ulonglong)pcVar6 & 0xff) * 0x101 + 0x18 +
-                         (longlong)hkKeycodeDataBase::singleton);
-        pcVar4 = (char *)0x0;
-        if (pcVar1 != (char *)0x0) {
-          iVar3 = hkString::strLen(pcVar1);
-          pcVar4 = pcVar1 + iVar3;
+      if ((hkKeycodeData::s_linkedProducts >> ((uint)pcVar5 & 0x1f) & 1) != 0) {
+        src = (char *)(((ulonglong)pcVar5 & 0xff) * 0x101 + 0x18 +
+                      (longlong)hkKeycodeDataBase::singleton);
+        pcVar3 = (char *)0x0;
+        if (src != (char *)0x0) {
+          iVar2 = hkString::strLen(src);
+          pcVar3 = src + iVar2;
         }
-        if (pcVar1 == pcVar4) {
-          hkKeycodeManager::getProductName((Products)pcVar6);
+        if (src == pcVar3) {
+          hkKeycodeManager::getProductName((Products)pcVar5);
           hkLog::Message::Message(&local_48,(Origin *)&s_keycodeLogOrigin,Warning);
           hkLog::Message::setText
                     (&local_48,"  [ERROR: MISSING KEY] Product license key for Havok {} is missing."
@@ -987,9 +988,9 @@ hkResult __cdecl setKeycodes(void *param_1)
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
         }
       }
-      uVar5 = (uint)pcVar6 + 1;
-      pcVar6 = (char *)(ulonglong)uVar5;
-    } while ((int)uVar5 < 10);
+      uVar4 = (uint)pcVar5 + 1;
+      pcVar5 = (char *)(ulonglong)uVar4;
+    } while ((int)uVar4 < 10);
   }
   return (hkResult)0;
 }

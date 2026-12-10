@@ -2,22 +2,22 @@
 
 // 140B27120  ColorTemperatureToDIlluminantChromaticity  (gfx_d3d/r_whitebalance.cpp:237)
 
-void __cdecl ColorTemperatureToDIlluminantChromaticity(float param_1,vec2_t *param_2)
+void __cdecl ColorTemperatureToDIlluminantChromaticity(float colorTempK,vec2_t *chroma)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = 1.0 / param_1;
+  fVar2 = 1.0 / colorTempK;
   fVar1 = fVar2 * fVar2;
-  if (7000.0 < param_1) {
+  if (7000.0 < colorTempK) {
     fVar1 = (fVar1 * 1.9018e+06 - fVar1 * fVar2 * 2.0064e+09) + fVar2 * 247.48 + 0.23704;
   }
   else {
     fVar1 = (fVar1 * 2.9678e+06 - fVar1 * fVar2 * 4.607e+09) + fVar2 * 99.11 + 0.244063;
   }
-  param_2->v[0] = fVar1;
-  param_2->v[1] = (2.87 - param_2->v[0] * 3.0) * param_2->v[0] - 0.275;
+  chroma->v[0] = fVar1;
+  chroma->v[1] = (2.87 - chroma->v[0] * 3.0) * chroma->v[0] - 0.275;
   return;
 }
 
@@ -28,7 +28,8 @@ void __cdecl ColorTemperatureToDIlluminantChromaticity(float param_1,vec2_t *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-IlluminantChromaticityGreenMagentaTint(vec2_t *param_1,float param_2,float param_3,bool param_4)
+IlluminantChromaticityGreenMagentaTint
+          (vec2_t *chroma,float colorTempK,float tint,bool useDIlluminant)
 
 {
   undefined1 auVar1 [16];
@@ -51,14 +52,14 @@ IlluminantChromaticityGreenMagentaTint(vec2_t *param_1,float param_2,float param
   local_a8 = __security_cookie ^ (ulonglong)auStack_d8;
   auVar12 = ZEXT464(0x3f800000);
   auVar11 = auVar12._0_16_;
-  pvVar2 = param_1;
-  if (param_4) {
-    ColorTemperatureToDIlluminantChromaticity(param_2 + 1.0,&local_b0);
+  pvVar2 = chroma;
+  if (useDIlluminant) {
+    ColorTemperatureToDIlluminantChromaticity(colorTempK + 1.0,&local_b0);
     auVar11 = auVar12._0_16_;
     uVar10 = local_b0.v[0];
   }
   else {
-    fVar6 = 1.0 / (param_2 + 1.0);
+    fVar6 = 1.0 / (colorTempK + 1.0);
     fVar4 = fVar6 * fVar6;
     fVar3 = fVar4 * fVar6;
     uVar10 = (((0.243185 - fVar3 * fVar4 * 1.87381e+15) + fVar4 * fVar4 * 5.84266e+12) -
@@ -84,21 +85,21 @@ IlluminantChromaticityGreenMagentaTint(vec2_t *param_1,float param_2,float param
   fVar8 = fVar8 * fVar5;
   FastSinCos(-1.5707964,local_b0.v,local_b8);
   fVar5 = 0.999999;
-  fVar3 = (fVar4 * local_b8[0] - fVar8 * local_b0.v[0]) * param_3 * 0.00033333333 + fVar3;
-  fVar6 = (fVar4 * local_b0.v[0] + fVar8 * local_b8[0]) * param_3 * 0.00033333333 + fVar6;
+  fVar3 = (fVar4 * local_b8[0] - fVar8 * local_b0.v[0]) * tint * 0.00033333333 + fVar3;
+  fVar6 = (fVar4 * local_b0.v[0] + fVar8 * local_b8[0]) * tint * 0.00033333333 + fVar6;
   fVar4 = (fVar3 - fVar6 * 4.0) + 2.0;
   fVar3 = (fVar3 * fVar9) / fVar4;
-  param_1->v[1] = fVar6 / fVar4;
-  param_1->v[0] = fVar3;
+  chroma->v[1] = fVar6 / fVar4;
+  chroma->v[0] = fVar3;
   fVar4 = I_fclamp(fVar3,1e-06,0.999999);
-  param_1->v[0] = fVar4;
-  fVar3 = I_fclamp(param_1->v[1],1e-06,fVar5);
-  fVar4 = param_1->v[0] + fVar3;
-  param_1->v[1] = fVar3;
+  chroma->v[0] = fVar4;
+  fVar3 = I_fclamp(chroma->v[1],1e-06,fVar5);
+  fVar4 = chroma->v[0] + fVar3;
+  chroma->v[1] = fVar3;
   if (fVar5 < fVar4) {
     fVar5 = fVar5 / fVar4;
-    param_1->v[0] = param_1->v[0] * fVar5;
-    param_1->v[1] = fVar3 * fVar5;
+    chroma->v[0] = chroma->v[0] * fVar5;
+    chroma->v[1] = fVar3 * fVar5;
   }
   return;
 }
@@ -139,7 +140,7 @@ void __cdecl R_WhiteBalance_Init(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ChromaticAdaptationTransform_CAT02(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl ChromaticAdaptationTransform_CAT02(vec3_t *whitePoint,tmat33_t<vec3_t> *transform)
 
 {
   float fVar1;
@@ -153,14 +154,14 @@ void __cdecl ChromaticAdaptationTransform_CAT02(vec3_t *param_1,tmat33_t<vec3_t>
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == &local_50) {
+  if (whitePoint == &local_50) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[2];
+  fVar1 = whitePoint->v[1];
+  fVar2 = whitePoint->v[0];
+  fVar3 = whitePoint->v[2];
   fVar4 = fVar2 * 0.2126 + fVar1 * 0.7152 + fVar3 * 0.0722;
   fVar5 = (0.9492729 / (fVar2 * 0.39040545 + fVar1 * 0.5499411 + fVar3 * 0.00892632)) * fVar4;
   local_78._0_4_ = fVar5 * 2.8584676;
@@ -174,7 +175,7 @@ void __cdecl ChromaticAdaptationTransform_CAT02(vec3_t *param_1,tmat33_t<vec3_t>
   local_78._24_4_ = fVar4 * -0.024891036;
   local_78._28_4_ = fVar4 * 0.0003242815;
   local_78._32_4_ = fVar4 * 1.0686663;
-  MatrixMultiply(&s_sRGBToCAT02LMS,&local_78,param_2);
+  MatrixMultiply(&s_sRGBToCAT02LMS,&local_78,transform);
   return;
 }
 
@@ -184,7 +185,7 @@ void __cdecl ChromaticAdaptationTransform_CAT02(vec3_t *param_1,tmat33_t<vec3_t>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ChromaticAdaptationTransform_sRGB(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl ChromaticAdaptationTransform_sRGB(vec3_t *whitePoint,tmat33_t<vec3_t> *transform)
 
 {
   float fVar1;
@@ -193,11 +194,11 @@ void __cdecl ChromaticAdaptationTransform_sRGB(vec3_t *param_1,tmat33_t<vec3_t> 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  fVar1 = param_1->v[1] * 0.7152 + param_1->v[0] * 0.2126 + param_1->v[2] * 0.0722;
-  local_38.v[0] = fVar1 / param_1->v[0];
-  local_38.v[2] = fVar1 / param_1->v[2];
-  local_38.v[1] = fVar1 / param_1->v[1];
-  MatrixScale(&local_38,param_2);
+  fVar1 = whitePoint->v[1] * 0.7152 + whitePoint->v[0] * 0.2126 + whitePoint->v[2] * 0.0722;
+  local_38.v[0] = fVar1 / whitePoint->v[0];
+  local_38.v[2] = fVar1 / whitePoint->v[2];
+  local_38.v[1] = fVar1 / whitePoint->v[1];
+  MatrixScale(&local_38,transform);
   return;
 }
 
@@ -208,19 +209,20 @@ void __cdecl ChromaticAdaptationTransform_sRGB(vec3_t *param_1,tmat33_t<vec3_t> 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-R_WhiteBalance_SetMatrix(GfxWhiteBalance *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+R_WhiteBalance_SetMatrix
+          (GfxWhiteBalance *whiteBalance,vec3_t *sRGBWhitePoint,tmat33_t<vec3_t> *matrix)
 
 {
   Illuminant IVar1;
   WhiteBalanceMethod WVar2;
   float fVar3;
   tmat33_t<vec3_t> *ptVar4;
-  tmat33_t<vec3_t> *ptVar5;
-  bool bVar6;
+  tmat33_t<vec3_t> *in2;
+  bool useDIlluminant;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_1b8 [32];
   undefined1 local_178 [16];
   vec3_t local_168;
@@ -232,83 +234,85 @@ R_WhiteBalance_SetMatrix(GfxWhiteBalance *param_1,vec3_t *param_2,tmat33_t<vec3_
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  IVar1 = param_1->illuminant;
-  WVar2 = param_1->method;
-  fVar10 = 1.0;
+  IVar1 = whiteBalance->illuminant;
+  WVar2 = whiteBalance->method;
+  fVar8 = 1.0;
   if (IVar1 == ILLUM_SRGB_CUSTOM) {
     if (WVar2 == R_WHITE_BALANCE_sRGB) {
-      fVar10 = param_2->v[1] * 0.7152 + param_2->v[0] * 0.2126 + param_2->v[2] * 0.0722;
-      local_178._8_4_ = fVar10 / param_2->v[2];
-      local_178._4_4_ = fVar10 / param_2->v[1];
-      local_178._0_4_ = fVar10 / param_2->v[0];
-      MatrixScale((vec3_t *)local_178,param_3);
+      fVar8 = sRGBWhitePoint->v[1] * 0.7152 + sRGBWhitePoint->v[0] * 0.2126 +
+              sRGBWhitePoint->v[2] * 0.0722;
+      local_178._8_4_ = fVar8 / sRGBWhitePoint->v[2];
+      local_178._4_4_ = fVar8 / sRGBWhitePoint->v[1];
+      local_178._0_4_ = fVar8 / sRGBWhitePoint->v[0];
+      MatrixScale((vec3_t *)local_178,matrix);
       return;
     }
     if (WVar2 == R_WHITE_BALANCE_CAT02) {
-      if (param_2 == &local_158) {
+      if (sRGBWhitePoint == &local_158) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                            ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
       }
-      fVar10 = param_2->v[1];
-      fVar8 = param_2->v[0];
-      fVar7 = param_2->v[2];
-      fVar9 = fVar10 * 0.7152 + fVar8 * 0.2126 + fVar7 * 0.0722;
-      fVar3 = (0.9492729 / (fVar10 * 0.5499411 + fVar8 * 0.39040545 + fVar7 * 0.00892632)) * fVar9;
+      fVar8 = sRGBWhitePoint->v[1];
+      fVar6 = sRGBWhitePoint->v[0];
+      fVar5 = sRGBWhitePoint->v[2];
+      fVar7 = fVar8 * 0.7152 + fVar6 * 0.2126 + fVar5 * 0.0722;
+      fVar3 = (0.9492729 / (fVar8 * 0.5499411 + fVar6 * 0.39040545 + fVar5 * 0.00892632)) * fVar7;
       local_148._0_4_ = fVar3 * 2.8584676;
       local_148._4_4_ = fVar3 * -0.21018226;
       local_148._8_4_ = fVar3 * -0.041812003;
-      fVar3 = (1.0353711 / (fVar10 * 0.9631718 + fVar8 * 0.07084159 + fVar7 * 0.00135775)) * fVar9;
+      fVar3 = (1.0353711 / (fVar8 * 0.9631718 + fVar6 * 0.07084159 + fVar5 * 0.00135775)) * fVar7;
       local_148._12_4_ = fVar3 * -1.6287878;
       local_148._16_4_ = fVar3 * 1.1582009;
       local_148._20_4_ = fVar3 * -0.11816935;
-      fVar9 = (1.0873741 / (fVar10 * 0.1280208 + fVar8 * 0.02310818 + fVar7 * 0.93624514)) * fVar9;
-      local_148._24_4_ = fVar9 * -0.024891036;
-      local_148._28_4_ = fVar9 * 0.0003242815;
-      local_148._32_4_ = fVar9 * 1.0686663;
-      ptVar5 = &local_148;
+      fVar7 = (1.0873741 / (fVar8 * 0.1280208 + fVar6 * 0.02310818 + fVar5 * 0.93624514)) * fVar7;
+      local_148._24_4_ = fVar7 * -0.024891036;
+      local_148._28_4_ = fVar7 * 0.0003242815;
+      local_148._32_4_ = fVar7 * 1.0686663;
+      in2 = &local_148;
       ptVar4 = &s_sRGBToCAT02LMS;
       goto LAB_140b27ccd;
     }
-    MatrixTransformVector(param_2,&s_sRGBD65ToXYZ,(vec3_t *)local_178);
-    fVar8 = fVar10 / ((float)local_178._4_4_ + (float)local_178._0_4_ + (float)local_178._8_4_);
-    local_178._4_4_ = fVar8 * (float)local_178._4_4_;
-    local_178._0_4_ = fVar8 * (float)local_178._0_4_;
+    MatrixTransformVector(sRGBWhitePoint,&s_sRGBD65ToXYZ,(vec3_t *)local_178);
+    fVar6 = fVar8 / ((float)local_178._4_4_ + (float)local_178._0_4_ + (float)local_178._8_4_);
+    local_178._4_4_ = fVar6 * (float)local_178._4_4_;
+    local_178._0_4_ = fVar6 * (float)local_178._0_4_;
   }
   else {
     if (IVar1 == ILLUM_D_CUSTOM) {
-      ColorTemperatureToDIlluminantChromaticity(param_1->colorTempK,(vec2_t *)local_178);
-      fVar8 = param_1->colorGreenMagentaShift;
-      fVar7 = param_1->colorTempK;
-      bVar6 = true;
+      ColorTemperatureToDIlluminantChromaticity(whiteBalance->colorTempK,(vec2_t *)local_178);
+      fVar6 = whiteBalance->colorGreenMagentaShift;
+      fVar5 = whiteBalance->colorTempK;
+      useDIlluminant = true;
     }
     else {
       if (IVar1 == ILLUM_BLACKBODY_CUSTOM) {
-        fVar9 = 1.0 / param_1->colorTempK;
-        fVar8 = fVar9 * fVar9;
-        fVar7 = fVar9 * fVar8;
+        fVar7 = 1.0 / whiteBalance->colorTempK;
+        fVar6 = fVar7 * fVar7;
+        fVar5 = fVar7 * fVar6;
         local_178._0_4_ =
-             (((0.243185 - fVar7 * fVar8 * 1.87381e+15) + fVar8 * fVar8 * 5.84266e+12) -
-             fVar7 * 6.61555e+09) + fVar8 * 2.88886e+06 + fVar9 * 164.352;
+             (((0.243185 - fVar5 * fVar6 * 1.87381e+15) + fVar6 * fVar6 * 5.84266e+12) -
+             fVar5 * 6.61555e+09) + fVar6 * 2.88886e+06 + fVar7 * 164.352;
         local_178._4_4_ =
              ((float)local_178._0_4_ * 2.87806 - 0.291251) -
              (((((float)local_178._0_4_ * 0.70877975 -
-                (float)local_178._0_4_ * fVar7 * fVar8 * 5.4613505e+15) +
-               (float)local_178._0_4_ * fVar8 * fVar8 * 1.7028843e+13) -
-              (float)local_178._0_4_ * fVar7 * 1.9281484e+10) +
-              (float)local_178._0_4_ * fVar8 * 8419785.0 +
-             (float)local_178._0_4_ * fVar9 * 479.01544);
+                (float)local_178._0_4_ * fVar5 * fVar6 * 5.4613505e+15) +
+               (float)local_178._0_4_ * fVar6 * fVar6 * 1.7028843e+13) -
+              (float)local_178._0_4_ * fVar5 * 1.9281484e+10) +
+              (float)local_178._0_4_ * fVar6 * 8419785.0 +
+             (float)local_178._0_4_ * fVar7 * 479.01544);
         IlluminantChromaticityGreenMagentaTint
-                  ((vec2_t *)local_178,param_1->colorTempK,param_1->colorGreenMagentaShift,false);
+                  ((vec2_t *)local_178,whiteBalance->colorTempK,whiteBalance->colorGreenMagentaShift
+                   ,false);
         goto LAB_140b27b69;
       }
-      fVar8 = param_1->colorGreenMagentaShift;
-      bVar6 = false;
-      fVar7 = illuminants[(int)IVar1].cct;
+      fVar6 = whiteBalance->colorGreenMagentaShift;
+      useDIlluminant = false;
+      fVar5 = illuminants[(int)IVar1].cct;
       local_178._4_4_ = illuminants[(int)IVar1].y2;
       local_178._0_4_ = illuminants[(int)IVar1].x2;
     }
-    IlluminantChromaticityGreenMagentaTint((vec2_t *)local_178,fVar7,fVar8,bVar6);
+    IlluminantChromaticityGreenMagentaTint((vec2_t *)local_178,fVar5,fVar6,useDIlluminant);
   }
 LAB_140b27b69:
   if (R_WHITE_BALANCE_OFF < WVar2) {
@@ -318,18 +322,18 @@ LAB_140b27b69:
                        "crd doesn\'t index CRD_COUNT\n\t%i not in [0, %i)");
   }
   if (WVar2 == R_WHITE_BALANCE_OFF) {
-    MatrixIdentity33(param_3);
+    MatrixIdentity33(matrix);
     return;
   }
   local_168.v[0] = 0.95047;
-  fVar8 = (float)local_178._0_4_ / (float)local_178._4_4_;
+  fVar6 = (float)local_178._0_4_ / (float)local_178._4_4_;
   local_168.v[2] = 1.0888;
   ptVar4 = s_XYZToCRD + (int)WVar2;
   local_178._8_4_ =
-       ((fVar10 - (float)local_178._0_4_) - (float)local_178._4_4_) / (float)local_178._4_4_;
-  local_178._4_4_ = fVar10;
-  local_178._0_4_ = fVar8;
-  local_168.v[1] = fVar10;
+       ((fVar8 - (float)local_178._0_4_) - (float)local_178._4_4_) / (float)local_178._4_4_;
+  local_178._4_4_ = fVar8;
+  local_178._0_4_ = fVar6;
+  local_168.v[1] = fVar8;
   MatrixTransformVector(&local_168,ptVar4,&local_158);
   MatrixTransformVector((vec3_t *)local_178,ptVar4,&local_168);
   MatrixIdentity33(&local_148);
@@ -340,10 +344,10 @@ LAB_140b27b69:
   MatrixMultiply(&s_sRGBD50ToXYZ,ptVar4,&local_120);
   MatrixMultiply(&local_120,&local_148,&local_d0);
   MatrixMultiply(&local_d0,&local_f8,&local_120);
-  ptVar5 = &s_XYZTosRGBD65;
+  in2 = &s_XYZTosRGBD65;
   ptVar4 = &local_120;
 LAB_140b27ccd:
-  MatrixMultiply(ptVar4,ptVar5,param_3);
+  MatrixMultiply(ptVar4,in2,matrix);
   return;
 }
 

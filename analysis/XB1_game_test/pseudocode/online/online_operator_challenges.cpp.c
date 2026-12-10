@@ -73,7 +73,7 @@ void __thiscall OnlineOperatorChallenges::OnUnregistered(OnlineOperatorChallenge
 // 140E1E600  OutputCurrentState  (online/online_operator_challenges.cpp:54)
 
 void __thiscall
-OnlineOperatorChallenges::OutputCurrentState(OnlineOperatorChallenges *this,int param_1)
+OnlineOperatorChallenges::OutputCurrentState(OnlineOperatorChallenges *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"OPERATOR CHALLENGES DUMP START controllerIndex %d\n");
@@ -94,13 +94,13 @@ bool __thiscall OnlineOperatorChallenges::Init(OnlineOperatorChallenges *this)
   char *pcVar5;
   longlong lVar6;
   OperatorProgression (*_Dst) [60];
-  int iVar7;
-  longlong lVar8;
+  int row;
+  longlong lVar7;
   StringTable *local_res10;
   StringTable *local_res18;
   longlong local_res20;
   
-  lVar8 = 0;
+  lVar7 = 0;
   local_res20 = 8;
   _Dst = this->m_operatorProgression;
   do {
@@ -118,24 +118,24 @@ bool __thiscall OnlineOperatorChallenges::Init(OnlineOperatorChallenges *this)
     }
     memset(_Dst,0,0x780);
     iVar2 = StringTable_GetRowCount(local_res10);
-    iVar7 = 0;
+    row = 0;
     lVar6 = 0;
     do {
       if (iVar2 <= lVar6) break;
-      pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar7,0);
-      lVar1 = lVar8 + lVar6;
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,0);
+      lVar1 = lVar7 + lVar6;
       iVar3 = atoi(pcVar4);
       this->m_operatorProgression[0][lVar1].id = iVar3;
-      pcVar5 = StringTable_GetColumnValueForRow(local_res10,iVar7,1);
-      this->m_operatorProgression[0][lVar6 + lVar8].name = pcVar5;
+      pcVar5 = StringTable_GetColumnValueForRow(local_res10,row,1);
+      this->m_operatorProgression[0][lVar6 + lVar7].name = pcVar5;
       pcVar4 = StringTable_Lookup(local_res18,5,pcVar4,0);
       iVar3 = atoi(pcVar4);
-      iVar7 = iVar7 + 1;
+      row = row + 1;
       lVar6 = lVar6 + 1;
       this->m_operatorProgression[0][lVar1].challenge_unlock_id = (longlong)iVar3;
-    } while (iVar7 < 0x3c);
+    } while (row < 0x3c);
     _Dst = _Dst + 1;
-    lVar8 = lVar8 + 0x3c;
+    lVar7 = lVar7 + 0x3c;
     local_res20 = local_res20 + -1;
     if (local_res20 == 0) {
       return true;
@@ -165,7 +165,7 @@ void __thiscall OnlineOperatorChallenges::Frame(OnlineOperatorChallenges *this)
 // 140E1E580  ControllerFrame  (online/online_operator_challenges.cpp:85)
 
 void __thiscall
-OnlineOperatorChallenges::ControllerFrame(OnlineOperatorChallenges *this,int param_1)
+OnlineOperatorChallenges::ControllerFrame(OnlineOperatorChallenges *this,int controllerIndex)
 
 {
   return;
@@ -176,7 +176,7 @@ OnlineOperatorChallenges::ControllerFrame(OnlineOperatorChallenges *this,int par
 
 void __thiscall
 OnlineOperatorChallenges::OnSignedIn
-          (OnlineOperatorChallenges *this,int param_1,GenericSignInState param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -187,7 +187,7 @@ OnlineOperatorChallenges::OnSignedIn
 
 void __thiscall
 OnlineOperatorChallenges::OnSignedOut
-          (OnlineOperatorChallenges *this,int param_1,GenericSignOutState param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -197,7 +197,7 @@ OnlineOperatorChallenges::OnSignedOut
 // 140E1E5B0  OnDisconnect  (online/online_operator_challenges.cpp:103)
 
 void __thiscall
-OnlineOperatorChallenges::OnDisconnect(OnlineOperatorChallenges *this,ONLINE_DISCONNECT param_1)
+OnlineOperatorChallenges::OnDisconnect(OnlineOperatorChallenges *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -207,7 +207,7 @@ OnlineOperatorChallenges::OnDisconnect(OnlineOperatorChallenges *this,ONLINE_DIS
 // 140E1EC70  ResetProgression  (online/online_operator_challenges.cpp:109)
 
 void __thiscall
-OnlineOperatorChallenges::ResetProgression(OnlineOperatorChallenges *this,int param_1)
+OnlineOperatorChallenges::ResetProgression(OnlineOperatorChallenges *this,int controllerIndex)
 
 {
   int iVar1;
@@ -215,8 +215,8 @@ OnlineOperatorChallenges::ResetProgression(OnlineOperatorChallenges *this,int pa
   char *pcVar3;
   char *pcVar4;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
+  int row;
+  ulonglong uVar6;
   StringTable *local_res8;
   StringTable *local_res18 [2];
   
@@ -228,26 +228,26 @@ OnlineOperatorChallenges::ResetProgression(OnlineOperatorChallenges *this,int pa
   }
   StringTable_GetAsset("op_unlock_challenges.csv",local_res18);
   if (local_res18[0] != (StringTable *)0x0) {
-    memset(this->m_operatorProgression + param_1,0,0x780);
+    memset(this->m_operatorProgression + controllerIndex,0,0x780);
     iVar1 = StringTable_GetRowCount(local_res8);
-    uVar7 = 0;
-    uVar5 = uVar7;
+    uVar6 = 0;
+    uVar5 = uVar6;
     do {
       if ((longlong)iVar1 <= (longlong)uVar5) {
         return;
       }
-      iVar6 = (int)uVar7;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,0);
+      row = (int)uVar6;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
       iVar2 = atoi(pcVar3);
-      this->m_operatorProgression[param_1][uVar5].id = iVar2;
-      pcVar4 = StringTable_GetColumnValueForRow(local_res8,iVar6,1);
-      this->m_operatorProgression[param_1][uVar5].name = pcVar4;
+      this->m_operatorProgression[controllerIndex][uVar5].id = iVar2;
+      pcVar4 = StringTable_GetColumnValueForRow(local_res8,row,1);
+      this->m_operatorProgression[controllerIndex][uVar5].name = pcVar4;
       pcVar3 = StringTable_Lookup(local_res18[0],5,pcVar3,0);
       iVar2 = atoi(pcVar3);
-      uVar7 = (ulonglong)(iVar6 + 1U);
-      this->m_operatorProgression[param_1][uVar5].challenge_unlock_id = (longlong)iVar2;
+      uVar6 = (ulonglong)(row + 1U);
+      this->m_operatorProgression[controllerIndex][uVar5].challenge_unlock_id = (longlong)iVar2;
       uVar5 = uVar5 + 1;
-    } while ((int)(iVar6 + 1U) < 0x3c);
+    } while ((int)(row + 1U) < 0x3c);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -260,7 +260,7 @@ OnlineOperatorChallenges::ResetProgression(OnlineOperatorChallenges *this,int pa
 
 void __thiscall
 OnlineOperatorChallenges::FindAndUpdateUnlock
-          (OnlineOperatorChallenges *this,int param_1,ulong64 param_2,ulong64 param_3)
+          (OnlineOperatorChallenges *this,int controllerIndex,ulong64 id,ulong64 progress)
 
 {
   int iVar1;
@@ -277,20 +277,20 @@ OnlineOperatorChallenges::FindAndUpdateUnlock
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_operator_challenges.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"(operatorTable)","%s");
   }
-  pcVar2 = va("%ld");
+  pcVar2 = ::va("%ld");
   pcVar2 = StringTable_Lookup(local_18[0],0,pcVar2,5);
   iVar1 = atoi(pcVar2);
   uVar5 = 0;
-  piVar3 = &this->m_operatorProgression[param_1][0].id;
+  piVar3 = &this->m_operatorProgression[controllerIndex][0].id;
   uVar6 = uVar5;
   do {
     if (*piVar3 == iVar1) {
-      pOVar4 = this->m_operatorProgression[param_1] + (int)uVar6;
+      pOVar4 = this->m_operatorProgression[controllerIndex] + (int)uVar6;
       if (pOVar4 == (OperatorProgression *)0x0) {
         return;
       }
-      pOVar4->challenge_unlock_id = param_2;
-      pOVar4->unlock_progress = param_3;
+      pOVar4->challenge_unlock_id = id;
+      pOVar4->unlock_progress = progress;
       return;
     }
     uVar6 = (ulonglong)((int)uVar6 + 1);
@@ -305,15 +305,15 @@ OnlineOperatorChallenges::FindAndUpdateUnlock
 
 void __thiscall
 OnlineOperatorChallenges::AddUnlock
-          (OnlineOperatorChallenges *this,int param_1,bdAchievementState *param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,bdAchievementState *ae_state)
 
 {
   uint uVar1;
-  ulong64 uVar2;
+  ulong64 id;
   
-  uVar1 = bdAchievementState::getProgress(param_2);
-  uVar2 = bdAchievementState::getId(param_2);
-  FindAndUpdateUnlock(this,param_1,uVar2,(ulonglong)uVar1);
+  uVar1 = bdAchievementState::getProgress(ae_state);
+  id = bdAchievementState::getId(ae_state);
+  FindAndUpdateUnlock(this,controllerIndex,id,(ulonglong)uVar1);
   return;
 }
 
@@ -322,7 +322,7 @@ OnlineOperatorChallenges::AddUnlock
 
 bool __thiscall
 OnlineOperatorChallenges::UpdateChallenges
-          (OnlineOperatorChallenges *this,int param_1,bdJSONDeserializer *param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -336,10 +336,10 @@ OnlineOperatorChallenges::UpdateChallenges
   ulong64 local_28;
   StringTable *local_20;
   
-  bVar1 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_28);
-  if ((bVar1) && (bVar1 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_res20), bVar1)) {
+  bVar1 = bdJSONDeserializer::getUInt64(json,"id_",&local_28);
+  if ((bVar1) && (bVar1 = bdJSONDeserializer::getUInt64(json,"progress",&local_res20), bVar1)) {
     uVar7 = 0;
-    pOVar3 = this->m_operatorProgression[param_1];
+    pOVar3 = this->m_operatorProgression[controllerIndex];
     uVar5 = uVar7;
     do {
       if (local_28 == pOVar3->challenge_unlock_id) {
@@ -357,14 +357,14 @@ OnlineOperatorChallenges::UpdateChallenges
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_operator_challenges.cpp"
                          ,0x8d,ASSERT_TYPE_ASSERT,"(operatorTable)","%s");
     }
-    pcVar4 = va("%ld");
+    pcVar4 = ::va("%ld");
     pcVar4 = StringTable_Lookup(local_20,0,pcVar4,5);
     iVar2 = atoi(pcVar4);
-    piVar6 = &this->m_operatorProgression[param_1][0].id;
+    piVar6 = &this->m_operatorProgression[controllerIndex][0].id;
     uVar5 = uVar7;
     do {
       if (*piVar6 == iVar2) {
-        pOVar3 = this->m_operatorProgression[param_1] + (int)uVar7;
+        pOVar3 = this->m_operatorProgression[controllerIndex] + (int)uVar7;
         if (pOVar3 == (OperatorProgression *)0x0) {
           return false;
         }
@@ -385,7 +385,7 @@ OnlineOperatorChallenges::UpdateChallenges
 
 OperatorProgression * __thiscall
 OnlineOperatorChallenges::GetOperatorProgression
-          (OnlineOperatorChallenges *this,int param_1,int param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,int operator_id)
 
 {
   int *piVar1;
@@ -393,11 +393,11 @@ OnlineOperatorChallenges::GetOperatorProgression
   ulonglong uVar3;
   
   uVar2 = 0;
-  piVar1 = &this->m_operatorProgression[param_1][0].id;
+  piVar1 = &this->m_operatorProgression[controllerIndex][0].id;
   uVar3 = uVar2;
   do {
-    if (*piVar1 == param_2) {
-      return this->m_operatorProgression[param_1] + (int)uVar3;
+    if (*piVar1 == operator_id) {
+      return this->m_operatorProgression[controllerIndex] + (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar2 = uVar2 + 1;
@@ -411,7 +411,7 @@ OnlineOperatorChallenges::GetOperatorProgression
 
 OperatorProgression * __thiscall
 OnlineOperatorChallenges::GetOperatorProgressionByRef
-          (OnlineOperatorChallenges *this,int param_1,char *param_2)
+          (OnlineOperatorChallenges *this,int controllerIndex,char *ref)
 
 {
   byte bVar1;
@@ -426,7 +426,7 @@ OnlineOperatorChallenges::GetOperatorProgressionByRef
   OperatorProgression *pOVar10;
   
   uVar7 = 0;
-  pOVar10 = this->m_operatorProgression[param_1];
+  pOVar10 = this->m_operatorProgression[controllerIndex];
   uVar9 = uVar7;
 LAB_140e1eaf4:
   pcVar3 = ((OperatorProgression *)&pOVar10->name)->name;
@@ -435,15 +435,15 @@ LAB_140e1eaf4:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)ref;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)ref];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -462,7 +462,7 @@ LAB_140e1eaf4:
     lVar8 = lVar8 + -1;
     if (uVar4 == 0) {
 LAB_140e1ebb1:
-      return this->m_operatorProgression[param_1] + (int)uVar9;
+      return this->m_operatorProgression[controllerIndex] + (int)uVar9;
     }
   } while( true );
   uVar9 = (ulonglong)((int)uVar9 + 1);
@@ -478,7 +478,7 @@ LAB_140e1ebb1:
 // 140E1E680  LUI_CoD_LuaCall_GetOperatorInfo  (online/online_operator_challenges.cpp:219)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetOperatorInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetOperatorInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -488,26 +488,26 @@ int __cdecl LUI_CoD_LuaCall_GetOperatorInfo(lua_State *param_1)
   int iVar5;
   int iVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetOperatorInfo( <controllerIndex>, <operator_id> )\n");
   }
   iVar5 = 1;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OperatorChallenges.GetOperatorInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OperatorChallenges.GetOperatorInfo( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OperatorChallenges.GetOperatorInfo( <operator_id> )\n");
+    luaL_error(luaVM,"USAGE: OperatorChallenges.GetOperatorInfo( <operator_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   lVar4 = (longlong)iVar1;
-  iVar1 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,2);
   iVar6 = 0;
   lVar3 = 0;
   piVar2 = &OnlineOperatorChallenges::s_instance.m_operatorProgression[lVar4][0].id;
@@ -515,8 +515,8 @@ int __cdecl LUI_CoD_LuaCall_GetOperatorInfo(lua_State *param_1)
     if (*piVar2 == iVar1) {
       lVar3 = (longlong)iVar6;
       if (lVar3 * 0x20 + lVar4 * 0x780 != -0x14794a900) {
-        lua_createtable(param_1,0,0);
-        LUI_BeginTable("Challenges",param_1);
+        lua_createtable(luaVM,0,0);
+        LUI_BeginTable("Challenges",luaVM);
         LUI_SetTableInt("UnlockID",
                         OnlineOperatorChallenges::s_instance.m_operatorProgression[lVar4][lVar3].
                         challenge_unlock_id,LUI_luaVM);
@@ -534,11 +534,11 @@ int __cdecl LUI_CoD_LuaCall_GetOperatorInfo(lua_State *param_1)
   } while (lVar3 < 0x3c);
   iVar5 = 0;
 LAB_140e1e737:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -549,11 +549,11 @@ LAB_140e1e737:
 // 140E1E5C0  RegisterLuaFunctions  (online/online_operator_challenges.cpp:257)
 
 void __thiscall
-OnlineOperatorChallenges::RegisterLuaFunctions(OnlineOperatorChallenges *this,lua_State *param_1)
+OnlineOperatorChallenges::RegisterLuaFunctions(OnlineOperatorChallenges *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"OperatorChallenges",operator_challenges_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"OperatorChallenges",operator_challenges_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

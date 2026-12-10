@@ -48,12 +48,12 @@ bdWeGameReconciliationRequest::bdWeGameReconciliationRequest(bdWeGameReconciliat
 // 1436DCFC0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdwegamereconciliation.cpp:18)
 
 void __thiscall
-bdWeGameReconciliationRequest::setContext(bdWeGameReconciliationRequest *this,char *param_1)
+bdWeGameReconciliationRequest::setContext(bdWeGameReconciliationRequest *this,char *context)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -72,23 +72,23 @@ bdWeGameReconciliationRequest::setContext(bdWeGameReconciliationRequest *this,ch
 
 bool __thiscall
 bdWeGameReconciliationRequest::serialize
-          (bdWeGameReconciliationRequest *this,bdStructBufferSerializer *param_1)
+          (bdWeGameReconciliationRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
+  bdStructFixedSizeString<16> *value;
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
-  uVar3 = 0x10;
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
+  size = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    size = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,size);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUByte8(param_1,2,'\x19');
+    bVar1 = bdStructBufferSerializer::writeUByte8(serializer,2,'\x19');
     if (bVar1) {
       return true;
     }
@@ -126,16 +126,17 @@ bdWeGameReconciliationResponse::bdWeGameReconciliationResponse(bdWeGameReconcili
 
 bool __thiscall
 bdWeGameReconciliationResponse::deserialize
-          (bdWeGameReconciliationResponse *this,bdStructBufferDeserializer *param_1)
+          (bdWeGameReconciliationResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,1,&this->m_grantedFpskuIDs);
+  bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,1,&this->m_grantedFpskuIDs);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(param_1,2,&this->m_revokedFpskuIDs);
+    bVar1 = bdStructBufferDeserializer::readUInt32Array<25>(deserializer,2,&this->m_revokedFpskuIDs)
+    ;
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readBool(param_1,3,&this->m_moreAvailable);
+      bVar1 = bdStructBufferDeserializer::readBool(deserializer,3,&this->m_moreAvailable);
       if (bVar1) {
         return true;
       }
@@ -180,34 +181,34 @@ bdWeGameReconciliationResponse::getNumRevokedFpskuIDs(bdWeGameReconciliationResp
 // 1436DCD50  getGrantedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdwegamereconciliation.cpp:61)
 
 uint __thiscall
-bdWeGameReconciliationResponse::getGrantedFpskuID(bdWeGameReconciliationResponse *this,uint param_1)
+bdWeGameReconciliationResponse::getGrantedFpskuID(bdWeGameReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"index < m_grantedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdwegamereconciliation.cpp"
                  ,"bdWeGameReconciliationResponse::getGrantedFpskuID",0x3e,
                  "getGrantedFpskuID index out of range");
-  bdHandleAssert(param_1 < (this->m_grantedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_grantedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_grantedFpskuIDs).m_elements[param_1];
+  return (this->m_grantedFpskuIDs).m_elements[index];
 }
 
 
 // 1436DCE30  getRevokedFpskuID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdwegamereconciliation.cpp:67)
 
 uint __thiscall
-bdWeGameReconciliationResponse::getRevokedFpskuID(bdWeGameReconciliationResponse *this,uint param_1)
+bdWeGameReconciliationResponse::getRevokedFpskuID(bdWeGameReconciliationResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"index < m_revokedFpskuIDs.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdwegamereconciliation.cpp"
                  ,"bdWeGameReconciliationResponse::getRevokedFpskuID",0x44,
                  "getRevokedFpskuID index out of range");
-  bdHandleAssert(param_1 < (this->m_revokedFpskuIDs).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_revokedFpskuIDs).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned int,25>::operator []",0x54,"i is out of range");
-  return (this->m_revokedFpskuIDs).m_elements[param_1];
+  return (this->m_revokedFpskuIDs).m_elements[index];
 }
 
 

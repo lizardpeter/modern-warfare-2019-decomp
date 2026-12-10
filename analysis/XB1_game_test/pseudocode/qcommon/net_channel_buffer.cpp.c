@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetChannelBuffer::Reset(NetChannelBuffer *this,NetThread *param_1)
+void __thiscall NetChannelBuffer::Reset(NetChannelBuffer *this,NetThread *thread)
 
 {
   NetChannelBuffer *this_00;
@@ -17,7 +17,7 @@ void __thiscall NetChannelBuffer::Reset(NetChannelBuffer *this,NetThread *param_
     this_00 = (NetChannelBuffer *)(this_00->m_channels + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  this->m_thread = param_1;
+  this->m_thread = thread;
   return;
 }
 
@@ -26,7 +26,7 @@ void __thiscall NetChannelBuffer::Reset(NetChannelBuffer *this,NetThread *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetChannel * __thiscall NetChannelBuffer::Open(NetChannelBuffer *this,NetConnection *param_1)
+NetChannel * __thiscall NetChannelBuffer::Open(NetChannelBuffer *this,NetConnection *connection)
 
 {
   bool bVar1;
@@ -46,7 +46,7 @@ NetChannel * __thiscall NetChannelBuffer::Open(NetChannelBuffer *this,NetConnect
   
   iVar7 = -1;
   iVar8 = -1;
-  bVar1 = NetConnection::IsLocal(param_1);
+  bVar1 = NetConnection::IsLocal(connection);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_channel_buffer.cpp",0x1a,
@@ -60,14 +60,14 @@ NetChannel * __thiscall NetChannelBuffer::Open(NetChannelBuffer *this,NetConnect
     if (bVar1) {
       pNVar4 = NetChannel::GetEndpoint(this_00);
       pbVar5 = NetEndpoint::GetCommonAddr(pNVar4);
-      pNVar4 = NetConnection::GetEndpoint(param_1);
+      pNVar4 = NetConnection::GetEndpoint(connection);
       pbVar6 = NetEndpoint::GetCommonAddr(pNVar4);
       if (pbVar5->m_ptr == pbVar6->m_ptr) {
         nVar2 = NetChannel::GetRemoteId(this_00);
-        nVar3 = NetConnection::GetNetId(param_1);
+        nVar3 = NetConnection::GetNetId(connection);
         if ((int)CONCAT71(extraout_var,nVar2) == (int)CONCAT71(extraout_var_00,nVar3)) {
           nVar2 = NetChannel::GetLocalId(this_00);
-          nVar3 = NetConnection::GetLocalId(param_1);
+          nVar3 = NetConnection::GetLocalId(connection);
           if ((int)CONCAT71(extraout_var_01,nVar2) == (int)CONCAT71(extraout_var_02,nVar3)) {
             if (this_00 != (NetChannel *)0x0) goto LAB_140f81e51;
             break;
@@ -97,9 +97,9 @@ NetChannel * __thiscall NetChannelBuffer::Open(NetChannelBuffer *this,NetConnect
                        ASSERT_TYPE_ASSERT,"(freeIndex != -1)","%s\n\tRan out of net channel slots");
   }
   this_00 = this->m_channels + iVar8;
-  nVar2 = NetConnection::GetNetId(param_1);
-  nVar3 = NetConnection::GetLocalId(param_1);
-  pNVar4 = NetConnection::GetEndpoint(param_1);
+  nVar2 = NetConnection::GetNetId(connection);
+  nVar3 = NetConnection::GetLocalId(connection);
+  pNVar4 = NetConnection::GetEndpoint(connection);
   NetChannel::Open(this_00,pNVar4,nVar3,nVar2);
 LAB_140f81e51:
   NetChannel::AddReference(this_00);
@@ -125,15 +125,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetChannelBuffer::Close(NetChannelBuffer *this,NetChannel *param_1)
+void __thiscall NetChannelBuffer::Close(NetChannelBuffer *this,NetChannel *channel)
 
 {
   int iVar1;
   NetChannel *local_res18 [2];
   
-  iVar1 = NetChannel::RemoveReference(param_1);
+  iVar1 = NetChannel::RemoveReference(channel);
   if (iVar1 == 0) {
-    local_res18[0] = param_1;
+    local_res18[0] = channel;
     NetThread::SendRequest(this->m_thread,1,local_res18,8,(AsyncRequestHandle *)0x0);
   }
   return;
@@ -144,16 +144,16 @@ void __thiscall NetChannelBuffer::Close(NetChannelBuffer *this,NetChannel *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetChannel * __thiscall NetChannelBuffer::Get(NetChannelBuffer *this,int param_1)
+NetChannel * __thiscall NetChannelBuffer::Get(NetChannelBuffer *this,int index)
 
 {
-  if (0x2f < (uint)param_1) {
+  if (0x2f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_channel_buffer.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 24 + 24 ) )",
                        "index doesn\'t index NET_CHANNEL_BUFFER_SIZE\n\t%i not in [0, %i)");
   }
-  return this->m_channels + param_1;
+  return this->m_channels + index;
 }
 
 
@@ -161,18 +161,18 @@ NetChannel * __thiscall NetChannelBuffer::Get(NetChannelBuffer *this,int param_1
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetChannelBuffer::IsOpen(NetChannelBuffer *this,int param_1)
+bool __thiscall NetChannelBuffer::IsOpen(NetChannelBuffer *this,int index)
 
 {
   bool bVar1;
   
-  if (0x2f < (uint)param_1) {
+  if (0x2f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_channel_buffer.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 24 + 24 ) )",
                        "index doesn\'t index NET_CHANNEL_BUFFER_SIZE\n\t%i not in [0, %i)");
   }
-  bVar1 = NetChannel::IsOpen(this->m_channels + param_1);
+  bVar1 = NetChannel::IsOpen(this->m_channels + index);
   return bVar1;
 }
 

@@ -7,7 +7,7 @@
 // global ltc_mp 1566746e8 HighGlobal _func___cdecl_int_void_ptr_void_ptr_void_ptr * (8)
 // global ltc_mp 156674680 HighGlobal _func___cdecl_int_void_ptr_ulong * (8)
 
-int __cdecl _is_point(ecc_key *param_1)
+int __cdecl _is_point(ecc_key *key)
 
 {
   uint uVar1;
@@ -19,18 +19,18 @@ int __cdecl _is_point(ecc_key *param_1)
   
   uVar1 = ltc_init_multi(&local_res18);
   if (uVar1 == 0) {
-    uVar1 = (*ltc_mp.read_radix)(local_res18,param_1->dp->prime,0x10);
-    if ((((((uVar1 == 0) && (uVar1 = (*ltc_mp.read_radix)(local_28,param_1->dp->B,0x10), uVar1 == 0)
-           ) && (uVar1 = (*ltc_mp.sqr)((param_1->pubkey).y,local_res10), uVar1 == 0)) &&
-         ((uVar1 = (*ltc_mp.sqr)((param_1->pubkey).x,local_res20), uVar1 == 0 &&
+    uVar1 = (*ltc_mp.read_radix)(local_res18,key->dp->prime,0x10);
+    if ((((((uVar1 == 0) && (uVar1 = (*ltc_mp.read_radix)(local_28,key->dp->B,0x10), uVar1 == 0)) &&
+          (uVar1 = (*ltc_mp.sqr)((key->pubkey).y,local_res10), uVar1 == 0)) &&
+         ((uVar1 = (*ltc_mp.sqr)((key->pubkey).x,local_res20), uVar1 == 0 &&
           (uVar1 = (*ltc_mp.mpdiv)(local_res20,local_res18,(void *)0x0,local_res20), uVar1 == 0))))
-        && ((uVar1 = (*ltc_mp.mul)((param_1->pubkey).x,local_res20,local_res20), uVar1 == 0 &&
+        && ((uVar1 = (*ltc_mp.mul)((key->pubkey).x,local_res20,local_res20), uVar1 == 0 &&
             ((uVar1 = (*ltc_mp.sub)(local_res10,local_res20,local_res10), uVar1 == 0 &&
-             (uVar1 = (*ltc_mp.add)(local_res10,(param_1->pubkey).x,local_res10), uVar1 == 0))))))
-       && ((uVar1 = (*ltc_mp.add)(local_res10,(param_1->pubkey).x,local_res10), uVar1 == 0 &&
-           ((uVar1 = (*ltc_mp.add)(local_res10,(param_1->pubkey).x,local_res10), uVar1 == 0 &&
-            (uVar1 = (*ltc_mp.mpdiv)(local_res10,local_res18,(void *)0x0,local_res10), uVar1 == 0)))
-           ))) {
+             (uVar1 = (*ltc_mp.add)(local_res10,(key->pubkey).x,local_res10), uVar1 == 0)))))) &&
+       ((uVar1 = (*ltc_mp.add)(local_res10,(key->pubkey).x,local_res10), uVar1 == 0 &&
+        ((uVar1 = (*ltc_mp.add)(local_res10,(key->pubkey).x,local_res10), uVar1 == 0 &&
+         (uVar1 = (*ltc_mp.mpdiv)(local_res10,local_res18,(void *)0x0,local_res10), uVar1 == 0))))))
+    {
       iVar2 = (*ltc_mp.compare_d)(local_res10,0);
       while (iVar2 == -1) {
         uVar1 = (*ltc_mp.add)(local_res10,local_res18,local_res10);
@@ -55,12 +55,12 @@ LAB_143a93d06:
 
 // 143A93DC0  ecc_import  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ecc_import.c:80)
 
-int __cdecl ecc_import(uchar *param_1,ulong param_2,ecc_key *param_3)
+int __cdecl ecc_import(uchar *in,ulong inlen,ecc_key *key)
 
 {
   int iVar1;
   
-  iVar1 = ecc_import_ex(param_1,param_2,param_3,(ltc_ecc_set_type *)0x0);
+  iVar1 = ecc_import_ex(in,inlen,key,(ltc_ecc_set_type *)0x0);
   return iVar1;
 }
 
@@ -68,55 +68,55 @@ int __cdecl ecc_import(uchar *param_1,ulong param_2,ecc_key *param_3)
 // 143A93DD0  ecc_import_ex  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ecc_import.c:93)
 // global ltc_mp 156674658 HighGlobal _func___cdecl_int_void_ptr_ulong * (8)
 
-int __cdecl ecc_import_ex(uchar *param_1,ulong param_2,ecc_key *param_3,ltc_ecc_set_type *param_4)
+int __cdecl ecc_import_ex(uchar *in,ulong inlen,ecc_key *key,ltc_ecc_set_type *dp)
 
 {
   int iVar1;
   char local_res18;
   int local_38;
   
-  iVar1 = ltc_init_multi(&(param_3->pubkey).x);
+  iVar1 = ltc_init_multi(&(key->pubkey).x);
   if (iVar1 != 0) {
     return 0xd;
   }
-  iVar1 = der_decode_sequence_multi(param_1,param_2);
+  iVar1 = der_decode_sequence_multi(in,inlen);
   if ((iVar1 != 0) && (iVar1 != 0x15)) goto LAB_143a94022;
   if (local_res18 == '\x01') {
-    param_3->type = 1;
-    iVar1 = der_decode_sequence_multi(param_1,param_2);
+    key->type = 1;
+    iVar1 = der_decode_sequence_multi(in,inlen);
 LAB_143a93fbb:
     if (iVar1 != 0) goto LAB_143a94022;
-    if (param_4 == (ltc_ecc_set_type *)0x0) {
-      param_3->idx = 0;
+    if (dp == (ltc_ecc_set_type *)0x0) {
+      key->idx = 0;
       iVar1 = 0;
       do {
         if (ltc_ecc_sets[iVar1].size == local_38) break;
         iVar1 = iVar1 + 1;
-        param_3->idx = iVar1;
+        key->idx = iVar1;
       } while (ltc_ecc_sets[iVar1].size != 0);
-      param_4 = ltc_ecc_sets + iVar1;
-      if (param_4->size == 0) goto LAB_143a9401d;
+      dp = ltc_ecc_sets + iVar1;
+      if (dp->size == 0) goto LAB_143a9401d;
     }
     else {
-      param_3->idx = -1;
+      key->idx = -1;
     }
-    param_3->dp = param_4;
-    iVar1 = (*ltc_mp.set_int)((param_3->pubkey).z,1);
-    if ((iVar1 == 0) && (iVar1 = _is_point(param_3), iVar1 == 0)) {
+    key->dp = dp;
+    iVar1 = (*ltc_mp.set_int)((key->pubkey).z,1);
+    if ((iVar1 == 0) && (iVar1 = _is_point(key), iVar1 == 0)) {
       return 0;
     }
   }
   else {
     if (local_res18 == '\0') {
-      param_3->type = 0;
-      iVar1 = der_decode_sequence_multi(param_1,param_2);
+      key->type = 0;
+      iVar1 = der_decode_sequence_multi(in,inlen);
       goto LAB_143a93fbb;
     }
 LAB_143a9401d:
     iVar1 = 7;
   }
 LAB_143a94022:
-  ltc_deinit_multi((param_3->pubkey).x);
+  ltc_deinit_multi((key->pubkey).x);
   return iVar1;
 }
 

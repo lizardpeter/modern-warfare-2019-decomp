@@ -23,7 +23,7 @@ void __cdecl DB_GpuTempMemCallbacks_Shutdown(void)
 // 140482C00  DB_AddGpuTempMemCallbackToProcess  (database/db_backend_callback.cpp:83)
 // global g_dbGpuTempMemCallbacks 148d697e0 HighGlobal uint (4)
 
-void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique param_1)
+void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique zoneId)
 
 {
   XZoneHandleUnique_u_0 *pXVar1;
@@ -37,7 +37,7 @@ void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique param_1)
   if (-1 < iVar4) {
     pXVar1 = (XZoneHandleUnique_u_0 *)(g_dbGpuTempMemCallbacks.zonesToProcess + lVar3);
     do {
-      if ((XZoneHandleUnique_u_0)pXVar1->m_packed == param_1.field0_0x0) {
+      if ((XZoneHandleUnique_u_0)pXVar1->m_packed == zoneId.field0_0x0) {
         if (((longlong)iVar4 * 3 & 0xfffffffffffffffU) != 0xfffffffeb72a282) {
           return;
         }
@@ -48,7 +48,7 @@ void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique param_1)
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
-  uStackX_a = param_1.field0_0x0._2_2_;
+  uStackX_a = zoneId.field0_0x0._2_2_;
   if (0x7a3 < uStackX_a) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
@@ -59,11 +59,11 @@ void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique param_1)
                       );
   }
   if (g_dbBackendCallbacks.m_numZoneScheduledCallbacks
-      [(int)(((uint)param_1.field0_0x0 & 0xffff) % 6)][uStackX_a] == 0) {
+      [(int)(((uint)zoneId.field0_0x0 & 0xffff) % 6)][uStackX_a] == 0) {
     if (g_dbGpuTempMemCallbacks.numZonesToProcess < 0x400) {
       uVar2 = (ulonglong)g_dbGpuTempMemCallbacks.numZonesToProcess;
       ((XZoneHandleUnique_u_0 *)(g_dbGpuTempMemCallbacks.zonesToProcess + uVar2))->_s_0 =
-           (XZoneHandleUnique_u_0_s_0)param_1.field0_0x0;
+           (XZoneHandleUnique_u_0_s_0)zoneId.field0_0x0;
       g_dbGpuTempMemCallbacks.zonesToProcess[uVar2].firstCallbackIndex = 0xffffffff;
       g_dbGpuTempMemCallbacks.zonesToProcess[uVar2].callbacksDoneFrame = 0xffffffff;
       g_dbGpuTempMemCallbacks.zonesToProcess[uVar2].gpuTempMemAlloc.pageRange.firstPageID =
@@ -91,17 +91,17 @@ void __cdecl DB_AddGpuTempMemCallbackToProcess(XZoneHandleUnique param_1)
 
 // 140485D50  Sys_InterlockedCompareExchange  (qcommon/threads_interlock_pc.h:120)
 
-int __cdecl Sys_InterlockedCompareExchange(long *param_1,int param_2,int param_3)
+int __cdecl Sys_InterlockedCompareExchange(long *target,int value,int comperand)
 
 {
   int iVar1;
   
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)target & 3) == 0) {
     LOCK();
-    iVar1 = *param_1;
-    if (param_3 == iVar1) {
-      *param_1 = param_2;
-      iVar1 = param_3;
+    iVar1 = *target;
+    if (comperand == iVar1) {
+      *target = value;
+      iVar1 = comperand;
     }
     UNLOCK();
     return iVar1;
@@ -117,7 +117,7 @@ int __cdecl Sys_InterlockedCompareExchange(long *param_1,int param_2,int param_3
 // global g_dbGpuTempMemCallbacks 148d697e0 HighGlobal uint (4)
 // global g_dbGpuTempMemCallbacks 148d697e8 HighGlobal ulong64 (8)
 
-void __cdecl DB_GpuTempMemCallbacksTransferGpuTempMemOwnership(XZoneHandleUnique param_1)
+void __cdecl DB_GpuTempMemCallbacksTransferGpuTempMemOwnership(XZoneHandleUnique zoneId)
 
 {
   ulong64 uVar1;
@@ -137,7 +137,7 @@ void __cdecl DB_GpuTempMemCallbacksTransferGpuTempMemOwnership(XZoneHandleUnique
   lVar5 = (longlong)(int)(g_dbGpuTempMemCallbacks.numZonesToProcess - 1);
   if (-1 < (int)(g_dbGpuTempMemCallbacks.numZonesToProcess - 1)) {
     pXVar6 = (XZoneHandleUnique_u_0 *)(g_dbGpuTempMemCallbacks.zonesToProcess + lVar5);
-    while ((XZoneHandleUnique_u_0)pXVar6->m_packed != param_1.field0_0x0) {
+    while ((XZoneHandleUnique_u_0)pXVar6->m_packed != zoneId.field0_0x0) {
       pXVar6 = pXVar6 + -0xc;
       lVar5 = lVar5 + -1;
       if (lVar5 < 0) {
@@ -149,8 +149,8 @@ void __cdecl DB_GpuTempMemCallbacksTransferGpuTempMemOwnership(XZoneHandleUnique
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                          0x8b,ASSERT_TYPE_ASSERT,"(!currZone->ownsGpuTempMemory)","%s");
     }
-    pXVar4 = DB_Zones_GpuTempMemoryAllocTransferOwnership
-                       (&local_28,(uint)param_1.field0_0x0 >> 0x10);
+    pXVar4 = DB_Zones_GpuTempMemoryAllocTransferOwnership(&local_28,(uint)zoneId.field0_0x0 >> 0x10)
+    ;
     puVar2 = pXVar4->alloc;
     uVar1 = pXVar4->size;
     *(Mem_PageRange *)(pXVar6 + 4) = pXVar4->pageRange;
@@ -410,7 +410,7 @@ void __cdecl DB_BackendCallbacks_EndExclusiveAccess(void)
 /* WARNING: Removing unreachable block (ram,0x0001404843a5) */
 /* WARNING: Removing unreachable block (ram,0x000140484373) */
 
-void __cdecl DB_BackendCallbacks_AddZoneCallbackToProcess(XZoneHandleUnique param_1)
+void __cdecl DB_BackendCallbacks_AddZoneCallbackToProcess(XZoneHandleUnique zoneId)
 
 {
   long *plVar1;
@@ -420,13 +420,13 @@ void __cdecl DB_BackendCallbacks_AddZoneCallbackToProcess(XZoneHandleUnique para
   int iVar5;
   ushort uStackX_a;
   
-  uStackX_a = param_1.field0_0x0._2_2_;
+  uStackX_a = zoneId.field0_0x0._2_2_;
   iVar5 = g_dbGpuTempMemCallbacks.numZonesToProcess - 1;
   lVar4 = (longlong)iVar5;
   if (-1 < iVar5) {
     pXVar2 = (XZoneHandleUnique_u_0 *)(g_dbGpuTempMemCallbacks.zonesToProcess + lVar4);
     do {
-      if ((XZoneHandleUnique_u_0)pXVar2->m_packed == param_1.field0_0x0) {
+      if ((XZoneHandleUnique_u_0)pXVar2->m_packed == zoneId.field0_0x0) {
         if (((longlong)iVar5 * 3 & 0xfffffffffffffffU) != 0xfffffffeb72a282) goto LAB_140484309;
         break;
       }
@@ -445,7 +445,7 @@ void __cdecl DB_BackendCallbacks_AddZoneCallbackToProcess(XZoneHandleUnique para
                       );
   }
   if (g_dbBackendCallbacks.m_numZoneScheduledCallbacks
-      [(int)(((uint)param_1.field0_0x0 & 0xffff) % 6)][uStackX_a] != 0) {
+      [(int)(((uint)zoneId.field0_0x0 & 0xffff) % 6)][uStackX_a] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,
@@ -460,7 +460,7 @@ void __cdecl DB_BackendCallbacks_AddZoneCallbackToProcess(XZoneHandleUnique para
   }
   uVar3 = (ulonglong)g_dbGpuTempMemCallbacks.numZonesToProcess;
   ((XZoneHandleUnique_u_0 *)(g_dbGpuTempMemCallbacks.zonesToProcess + uVar3))->_s_0 =
-       (XZoneHandleUnique_u_0_s_0)param_1.field0_0x0;
+       (XZoneHandleUnique_u_0_s_0)zoneId.field0_0x0;
   g_dbGpuTempMemCallbacks.zonesToProcess[uVar3].firstCallbackIndex = 0xffffffff;
   g_dbGpuTempMemCallbacks.zonesToProcess[uVar3].callbacksDoneFrame = 0xffffffff;
   g_dbGpuTempMemCallbacks.zonesToProcess[uVar3].gpuTempMemAlloc.pageRange.firstPageID = 0xffffffff;
@@ -480,7 +480,7 @@ LAB_140484309:
                       );
   }
   plVar1 = g_dbBackendCallbacks.m_numZoneScheduledCallbacks
-           [(int)(((uint)param_1.field0_0x0 & 0xffff) % 6)] + uStackX_a;
+           [(int)(((uint)zoneId.field0_0x0 & 0xffff) % 6)] + uStackX_a;
   LOCK();
   *plVar1 = *plVar1 + 1;
   UNLOCK();
@@ -507,10 +507,10 @@ LAB_140484309:
 
 // 140484540  DB_BackendCallbacks_AllZoneCallbackProcessed  (database/db_backend_callback.cpp:313)
 
-bool __cdecl DB_BackendCallbacks_AllZoneCallbackProcessed(XZoneHandleUnique param_1)
+bool __cdecl DB_BackendCallbacks_AllZoneCallbackProcessed(XZoneHandleUnique zoneId)
 
 {
-  if (0x7a3 < param_1.field0_0x0._2_2_) {
+  if (0x7a3 < zoneId.field0_0x0._2_2_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x13a,ASSERT_TYPE_ASSERT,
@@ -520,7 +520,7 @@ bool __cdecl DB_BackendCallbacks_AllZoneCallbackProcessed(XZoneHandleUnique para
                       );
   }
   return g_dbBackendCallbacks.m_numZoneScheduledCallbacks
-         [(int)(((uint)param_1.field0_0x0 & 0xffff) % 6)][param_1.field0_0x0._2_2_] == 0;
+         [(int)(((uint)zoneId.field0_0x0 & 0xffff) % 6)][zoneId.field0_0x0._2_2_] == 0;
 }
 
 
@@ -540,14 +540,14 @@ bool __cdecl DB_BackendCallbacks_AllCallbacksProcessed(void)
 /* WARNING: Removing unreachable block (ram,0x000140484d66) */
 /* WARNING: Removing unreachable block (ram,0x000140484d2a) */
 
-void __cdecl DB_BackendCallbacks_MarkZoneCallbackProcessed(XZoneHandleUnique param_1)
+void __cdecl DB_BackendCallbacks_MarkZoneCallbackProcessed(XZoneHandleUnique zoneId)
 
 {
   long *plVar1;
   int iVar2;
   int iVar3;
   
-  if (0x7a3 < param_1.field0_0x0._2_2_) {
+  if (0x7a3 < zoneId.field0_0x0._2_2_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x148,ASSERT_TYPE_ASSERT,
@@ -557,7 +557,7 @@ void __cdecl DB_BackendCallbacks_MarkZoneCallbackProcessed(XZoneHandleUnique par
                       );
   }
   plVar1 = g_dbBackendCallbacks.m_numZoneScheduledCallbacks
-           [(int)(((uint)param_1.field0_0x0 & 0xffff) % 6)] + param_1.field0_0x0._2_2_;
+           [(int)(((uint)zoneId.field0_0x0 & 0xffff) % 6)] + zoneId.field0_0x0._2_2_;
   LOCK();
   iVar2 = *plVar1;
   *plVar1 = *plVar1 + -1;
@@ -710,7 +710,7 @@ bool __cdecl DB_BackendCallbacks_AnyCallbacksToSubmit(void)
 
 // 140485190  DB_BackendCallbacks_SaveSubmitQueue  (database/db_backend_callback.cpp:362)
 
-uint __cdecl DB_BackendCallbacks_SaveSubmitQueue(uchar *param_1,uint param_2)
+uint __cdecl DB_BackendCallbacks_SaveSubmitQueue(uchar *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -722,14 +722,14 @@ uint __cdecl DB_BackendCallbacks_SaveSubmitQueue(uchar *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x16c,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  uVar2 = DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(param_1,param_2,true);
+  uVar2 = DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(buffer,bufferSize,true);
   return uVar2;
 }
 
 
 // 140485110  DB_BackendCallbacks_RestoreSubmitQueue  (database/db_backend_callback.cpp:372)
 
-void __cdecl DB_BackendCallbacks_RestoreSubmitQueue(uchar *param_1,uint param_2)
+void __cdecl DB_BackendCallbacks_RestoreSubmitQueue(uchar *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -740,14 +740,14 @@ void __cdecl DB_BackendCallbacks_RestoreSubmitQueue(uchar *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x176,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(param_1,param_2,false);
+  DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(buffer,bufferSize,false);
   return;
 }
 
 
 // 140484EE0  DB_BackendCallbacks_ReleaseSavedSubmitQueue  (database/db_backend_callback.cpp:382)
 
-void __cdecl DB_BackendCallbacks_ReleaseSavedSubmitQueue(uchar *param_1,uint param_2)
+void __cdecl DB_BackendCallbacks_ReleaseSavedSubmitQueue(uchar *buffer,uint bufferSize)
 
 {
   longlong *plVar1;
@@ -763,22 +763,22 @@ void __cdecl DB_BackendCallbacks_ReleaseSavedSubmitQueue(uchar *param_1,uint par
   undefined4 local_38;
   undefined4 local_34;
   
-  if (param_2 < 4) {
+  if (bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  uVar7 = (ulonglong)*(uint *)param_1;
-  if (param_2 - 4 < 4) {
+  uVar7 = (ulonglong)*(uint *)buffer;
+  if (bufferSize - 4 < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  plVar1 = (longlong *)(param_1 + 8);
-  uVar5 = param_2 - 8;
+  plVar1 = (longlong *)(buffer + 8);
+  uVar5 = bufferSize - 8;
   uVar6 = uVar7;
   plVar8 = plVar1;
-  if (0 < (int)*(uint *)param_1) {
+  if (0 < (int)*(uint *)buffer) {
     do {
       if (uVar5 < 0x10) {
                     /* WARNING: Subroutine does not return */
@@ -818,7 +818,7 @@ void __cdecl DB_BackendCallbacks_ReleaseSavedSubmitQueue(uchar *param_1,uint par
 // ptradd PTRADD 148d74f60 -1 16
 // ptradd PTRSUB 148d74fa8 0 1
 
-void __cdecl DB_BackendCallbacks_CancelZoneCallbacks(XZoneHandleUnique param_1)
+void __cdecl DB_BackendCallbacks_CancelZoneCallbacks(XZoneHandleUnique zoneId)
 
 {
   longlong lVar1;
@@ -841,7 +841,7 @@ void __cdecl DB_BackendCallbacks_CancelZoneCallbacks(XZoneHandleUnique param_1)
           ((XZoneHandleUnique_u_0 *)
           (g_dbBackendCallbackDataRingBuffer.m_allocs
            [uVar4 + lVar2 & g_dbBackendCallbackDataRingBuffer.m_allocsMask].m_data + 4))->m_packed
-          == param_1.field0_0x0) {
+          == zoneId.field0_0x0) {
         piVar5 = (int *)(g_dbBackendCallbackDataRingBuffer.m_allocs
                          [uVar4 + lVar2 & g_dbBackendCallbackDataRingBuffer.m_allocsMask].m_data + 8
                         );
@@ -867,7 +867,7 @@ void __cdecl DB_BackendCallbacks_CancelZoneCallbacks(XZoneHandleUnique param_1)
       lVar1 = *(longlong *)
                ((longlong)&(g_dbBackendCallbackDataRingBuffer.m_queuedAllocs)->m_data + lVar7);
       if ((XZoneHandleUnique_u_0)((XZoneHandleUnique_u_0 *)(lVar1 + 4))->m_packed ==
-          param_1.field0_0x0) {
+          zoneId.field0_0x0) {
         piVar5 = (int *)(lVar1 + 8);
         if (((ulonglong)piVar5 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -965,15 +965,15 @@ void __cdecl DB_BackendCallbacks_CancelAllAndFlush(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl RB_ProcessBackendDBCallback(ComputeCmdBufState *param_1)
+bool __cdecl RB_ProcessBackendDBCallback(ComputeCmdBufState *computeState)
 
 {
-  long *plVar1;
-  uchar *puVar2;
-  code *pcVar3;
-  char cVar4;
-  int iVar5;
-  DB_BackendCallbackDataRingBufferAlloc *pDVar6;
+  long *target;
+  uchar *puVar1;
+  code *pcVar2;
+  char cVar3;
+  int iVar4;
+  DB_BackendCallbackDataRingBufferAlloc *pDVar5;
   ComputeCmdBufState *local_48;
   undefined8 local_40;
   undefined4 local_38;
@@ -987,58 +987,58 @@ bool __cdecl RB_ProcessBackendDBCallback(ComputeCmdBufState *param_1)
       g_dbBackendCallbackDataRingBuffer.m_allocsReadPtr) {
     return false;
   }
-  pDVar6 = DB_BackendCallbackDataRingBuffer_Front();
-  puVar2 = pDVar6->m_data;
-  pcVar3 = *(code **)(puVar2 + 0x10);
-  if (pcVar3 == (code *)0x0) {
+  pDVar5 = DB_BackendCallbackDataRingBuffer_Front();
+  puVar1 = pDVar5->m_data;
+  pcVar2 = *(code **)(puVar1 + 0x10);
+  if (pcVar2 == (code *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x1ed,ASSERT_TYPE_ASSERT,"(trampolineFunc)","%s");
   }
-  plVar1 = (long *)(puVar2 + 8);
-  if (*(int *)(puVar2 + 8) != 1) {
-    if (((ulonglong)plVar1 & 3) != 0) {
+  target = (long *)(puVar1 + 8);
+  if (*(int *)(puVar1 + 8) != 1) {
+    if (((ulonglong)target & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar5 = *plVar1;
-    if (iVar5 == 0) {
-      *plVar1 = 1;
+    iVar4 = *target;
+    if (iVar4 == 0) {
+      *target = 1;
     }
     UNLOCK();
-    if (iVar5 != 0) goto LAB_1404858c8;
+    if (iVar4 != 0) goto LAB_1404858c8;
   }
-  local_38 = *(undefined4 *)(puVar2 + 4);
-  local_40 = *(undefined8 *)(puVar2 + 0x18);
+  local_38 = *(undefined4 *)(puVar1 + 4);
+  local_40 = *(undefined8 *)(puVar1 + 0x18);
   local_34 = 0;
-  local_48 = param_1;
-  cVar4 = (*pcVar3)(puVar2 + 0x20,&local_48);
-  *(undefined8 *)(puVar2 + 0x18) = local_40;
-  if ((cVar4 != '\0') && (iVar5 = Sys_InterlockedCompareExchange(plVar1,2,1), iVar5 != 1)) {
+  local_48 = computeState;
+  cVar3 = (*pcVar2)(puVar1 + 0x20,&local_48);
+  *(undefined8 *)(puVar1 + 0x18) = local_40;
+  if ((cVar3 != '\0') && (iVar4 = Sys_InterlockedCompareExchange(target,2,1), iVar4 != 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x20d,ASSERT_TYPE_ASSERT,
                        "(oldState == DB_BackendCallbackBaseData::CALLBACK_STATE_PROCESSING)","%s");
   }
 LAB_1404858c8:
-  if (*plVar1 != 2) {
+  if (*target != 2) {
     return false;
   }
-  local_20 = *(undefined4 *)(puVar2 + 4);
-  local_28 = *(undefined8 *)(puVar2 + 0x18);
+  local_20 = *(undefined4 *)(puVar1 + 4);
+  local_28 = *(undefined8 *)(puVar1 + 0x18);
   local_1c = 1;
-  local_30 = param_1;
-  cVar4 = (*pcVar3)(puVar2 + 0x20,&local_30);
-  if (cVar4 == '\0') {
+  local_30 = computeState;
+  cVar3 = (*pcVar2)(puVar1 + 0x20,&local_30);
+  if (cVar3 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x21e,ASSERT_TYPE_ASSERT,"(retVal)","%s");
   }
   DB_BackendCallbacks_MarkZoneCallbackProcessed
-            ((XZoneHandleUnique)((XZoneHandleUnique_u_0 *)(puVar2 + 4))->_s_0);
+            ((XZoneHandleUnique)((XZoneHandleUnique_u_0 *)(puVar1 + 4))->_s_0);
   DB_BackendCallbackDataRingBuffer_PopFront();
   return true;
 }
@@ -1064,7 +1064,7 @@ LAB_1404858c8:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_ProcessBackendDBCallbacks(ComputeCmdBufState *param_1)
+void __cdecl RB_ProcessBackendDBCallbacks(ComputeCmdBufState *computeState)
 
 {
   int *piVar1;
@@ -1117,7 +1117,7 @@ LAB_140485b56:
       local_48 = *(undefined4 *)(puVar3 + 4);
       local_50 = *(undefined8 *)(puVar3 + 0x18);
       local_44 = 0;
-      local_58 = param_1;
+      local_58 = computeState;
       cVar6 = (*pcVar4)(puVar3 + 0x20,&local_58);
       *(undefined8 *)(puVar3 + 0x18) = local_50;
       if (cVar6 != '\0') {
@@ -1165,7 +1165,7 @@ LAB_140485b56:
     local_30 = *(undefined4 *)(puVar3 + 4);
     local_38 = *(undefined8 *)(puVar3 + 0x18);
     local_2c = 1;
-    local_40 = param_1;
+    local_40 = computeState;
     cVar6 = (*pcVar4)(puVar3 + 0x20,&local_40);
     if (cVar6 == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -1450,7 +1450,7 @@ DB_BackendCallbackDataRingBufferAlloc * __cdecl DB_BackendCallbackDataRingBuffer
 // global g_dbBackendCallbackDataRingBuffer 148d74fa8 HighGlobal DB_BackendCallbackDataRingBufferAlloc * (8)
 // ptradd PTRADD 148d74fa8 -1 16
 
-void __cdecl DB_BackendCallbackDataRingBuffer_Queue(DB_BackendCallbackDataRingBufferAlloc *param_1)
+void __cdecl DB_BackendCallbackDataRingBuffer_Queue(DB_BackendCallbackDataRingBufferAlloc *alloc)
 
 {
   DB_BackendCallbackDataRingBufferAlloc *pDVar1;
@@ -1464,11 +1464,11 @@ void __cdecl DB_BackendCallbackDataRingBuffer_Queue(DB_BackendCallbackDataRingBu
                        "(g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs < DB_BackendCallbackDataRingBuffer::MAX_QUEUED_ALLOCS)"
                        ,"%s");
   }
-  uVar2 = param_1->m_dataEndPtr;
-  uVar3 = *(undefined4 *)&param_1->field_0xc;
+  uVar2 = alloc->m_dataEndPtr;
+  uVar3 = *(undefined4 *)&alloc->field_0xc;
   pDVar1 = g_dbBackendCallbackDataRingBuffer.m_queuedAllocs +
            g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs;
-  pDVar1->m_data = param_1->m_data;
+  pDVar1->m_data = alloc->m_data;
   pDVar1->m_dataEndPtr = uVar2;
   *(undefined4 *)&pDVar1->field_0xc = uVar3;
   g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs =
@@ -1580,17 +1580,17 @@ void __cdecl DB_BackendCallbackDataRingBuffer_SubmitQueued(void)
 
 // 140482980  SerializeIn<unsigned_int>  (database/db_backend_callback.cpp:840)
 
-void __cdecl SerializeIn<unsigned_int>(uint *param_1,uchar **param_2,int *param_3)
+void __cdecl SerializeIn<unsigned_int>(uint *data,uchar **buffer,int *bufferSize)
 
 {
-  if ((uint)*param_3 < 4) {
+  if ((uint)*bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x349,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  *(uint *)*param_2 = *param_1;
-  *param_2 = *param_2 + 4;
-  *param_3 = *param_3 + -4;
+  *(uint *)*buffer = *data;
+  *buffer = *buffer + 4;
+  *bufferSize = *bufferSize + -4;
   return;
 }
 
@@ -1599,40 +1599,40 @@ void __cdecl SerializeIn<unsigned_int>(uint *param_1,uchar **param_2,int *param_
 
 void __cdecl
 SerializeIn<DB_BackendCallbackDataRingBufferAlloc>
-          (DB_BackendCallbackDataRingBufferAlloc *param_1,uchar **param_2,int *param_3)
+          (DB_BackendCallbackDataRingBufferAlloc *data,uchar **buffer,int *bufferSize)
 
 {
   uchar *puVar1;
   undefined8 uVar2;
   
-  if ((uint)*param_3 < 0x10) {
+  if ((uint)*bufferSize < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x349,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  uVar2 = *(undefined8 *)&param_1->m_dataEndPtr;
-  puVar1 = *param_2;
-  *(uchar **)puVar1 = param_1->m_data;
+  uVar2 = *(undefined8 *)&data->m_dataEndPtr;
+  puVar1 = *buffer;
+  *(uchar **)puVar1 = data->m_data;
   *(undefined8 *)(puVar1 + 8) = uVar2;
-  *param_2 = *param_2 + 0x10;
-  *param_3 = *param_3 + -0x10;
+  *buffer = *buffer + 0x10;
+  *bufferSize = *bufferSize + -0x10;
   return;
 }
 
 
 // 140482AC0  SerializeOut<unsigned_int>  (database/db_backend_callback.cpp:851)
 
-void __cdecl SerializeOut<unsigned_int>(uint *param_1,uchar **param_2,int *param_3)
+void __cdecl SerializeOut<unsigned_int>(uint *data,uchar **buffer,int *bufferSize)
 
 {
-  if ((uint)*param_3 < 4) {
+  if ((uint)*bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  *param_1 = *(uint *)*param_2;
-  *param_2 = *param_2 + 4;
-  *param_3 = *param_3 + -4;
+  *data = *(uint *)*buffer;
+  *buffer = *buffer + 4;
+  *bufferSize = *bufferSize + -4;
   return;
 }
 
@@ -1641,21 +1641,21 @@ void __cdecl SerializeOut<unsigned_int>(uint *param_1,uchar **param_2,int *param
 
 void __cdecl
 SerializeOut<DB_BackendCallbackDataRingBufferAlloc>
-          (DB_BackendCallbackDataRingBufferAlloc *param_1,uchar **param_2,int *param_3)
+          (DB_BackendCallbackDataRingBufferAlloc *data,uchar **buffer,int *bufferSize)
 
 {
   undefined8 uVar1;
   
-  if ((uint)*param_3 < 0x10) {
+  if ((uint)*bufferSize < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  uVar1 = *(undefined8 *)(*param_2 + 8);
-  param_1->m_data = *(uchar **)*param_2;
-  *(undefined8 *)&param_1->m_dataEndPtr = uVar1;
-  *param_2 = *param_2 + 0x10;
-  *param_3 = *param_3 + -0x10;
+  uVar1 = *(undefined8 *)(*buffer + 8);
+  data->m_data = *(uchar **)*buffer;
+  *(undefined8 *)&data->m_dataEndPtr = uVar1;
+  *buffer = *buffer + 0x10;
+  *bufferSize = *bufferSize + -0x10;
   return;
 }
 
@@ -1672,7 +1672,7 @@ SerializeOut<DB_BackendCallbackDataRingBufferAlloc>
 // ptradd PTRSUB 148d74fa8 0 1
 
 uint __cdecl
-DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(uchar *param_1,int param_2,bool param_3)
+DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(uchar *buffer,int bufferSize,bool save)
 
 {
   longlong *plVar1;
@@ -1686,22 +1686,22 @@ DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(uchar *param_1,int param_2
   uint uVar9;
   ulonglong uVar10;
   
-  if (param_3) {
-    if ((uint)param_2 < 4) {
+  if (save) {
+    if ((uint)bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                          0x349,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
     }
-    *(uint *)param_1 = g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs;
-    if (param_2 - 4U < 4) {
+    *(uint *)buffer = g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs;
+    if (bufferSize - 4U < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                          0x349,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
     }
     uVar6 = 0;
-    *(uint *)(param_1 + 4) = g_dbBackendCallbackDataRingBuffer.m_preallocWritePtr;
-    uVar8 = param_2 - 8;
-    puVar5 = param_1 + 8;
+    *(uint *)(buffer + 4) = g_dbBackendCallbackDataRingBuffer.m_preallocWritePtr;
+    uVar8 = bufferSize - 8;
+    puVar5 = buffer + 8;
     uVar10 = uVar6;
     if (0 < (int)g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs) {
       do {
@@ -1745,21 +1745,21 @@ DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(uchar *param_1,int param_2
                          0x377,ASSERT_TYPE_ASSERT,
                          "(DB_BackendCallbackDataRingBuffer_SubmitQueueEmpty())","%s");
     }
-    if ((uint)param_2 < 4) {
+    if ((uint)bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                          0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
     }
-    uVar8 = *(uint *)param_1;
+    uVar8 = *(uint *)buffer;
     g_dbBackendCallbackDataRingBuffer.m_numQueuedAllocs = uVar8;
-    if (param_2 - 4U < 4) {
+    if (bufferSize - 4U < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                          0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
     }
-    g_dbBackendCallbackDataRingBuffer.m_preallocWritePtr = *(uint *)(param_1 + 4);
-    uVar9 = param_2 - 8;
-    puVar5 = param_1 + 8;
+    g_dbBackendCallbackDataRingBuffer.m_preallocWritePtr = *(uint *)(buffer + 4);
+    uVar9 = bufferSize - 8;
+    puVar5 = buffer + 8;
     iVar4 = 0;
     if (0 < (int)uVar8) {
       lVar7 = 0;
@@ -1807,14 +1807,14 @@ DB_BackendCallbackDataRingBuffer_SerializeSubmitQueue(uchar *param_1,int param_2
                          0x38c,ASSERT_TYPE_ASSERT,"(bufferSize == 0)","%s");
     }
   }
-  return iVar4 - (int)param_1;
+  return iVar4 - (int)buffer;
 }
 
 
 // 140483550  DB_BackendCallbackDataRingBuffer_ReleaseSerializedSubmitQueue  (database/db_backend_callback.cpp:916)
 
 void __cdecl
-DB_BackendCallbackDataRingBuffer_ReleaseSerializedSubmitQueue(uchar *param_1,int param_2)
+DB_BackendCallbackDataRingBuffer_ReleaseSerializedSubmitQueue(uchar *buffer,int bufferSize)
 
 {
   code *pcVar1;
@@ -1830,22 +1830,22 @@ DB_BackendCallbackDataRingBuffer_ReleaseSerializedSubmitQueue(uchar *param_1,int
   undefined4 local_38;
   undefined4 local_34;
   
-  if ((uint)param_2 < 4) {
+  if ((uint)bufferSize < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  uVar8 = (ulonglong)*(uint *)param_1;
-  if (param_2 - 4U < 4) {
+  uVar8 = (ulonglong)*(uint *)buffer;
+  if (bufferSize - 4U < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_backend_callback.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(bufferSize >= sizeof( _Type ))","%s");
   }
-  plVar6 = (longlong *)(param_1 + 8);
-  uVar4 = param_2 - 8;
+  plVar6 = (longlong *)(buffer + 8);
+  uVar4 = bufferSize - 8;
   uVar5 = uVar8;
   plVar7 = plVar6;
-  if (0 < (int)*(uint *)param_1) {
+  if (0 < (int)*(uint *)buffer) {
     do {
       if (uVar4 < 0x10) {
                     /* WARNING: Subroutine does not return */
@@ -1908,8 +1908,7 @@ bool __cdecl DB_BackendCallbackDataRingBuffer_SubmitQueueEmpty(void)
 
 /* WARNING: Removing unreachable block (ram,0x00014048344b) */
 
-void __cdecl
-DB_BackendCallbackDataRingBuffer_PushBack(DB_BackendCallbackDataRingBufferAlloc *param_1)
+void __cdecl DB_BackendCallbackDataRingBuffer_PushBack(DB_BackendCallbackDataRingBufferAlloc *alloc)
 
 {
   DB_BackendCallbackDataRingBufferAlloc *pDVar1;
@@ -1921,12 +1920,12 @@ DB_BackendCallbackDataRingBuffer_PushBack(DB_BackendCallbackDataRingBufferAlloc 
       g_dbBackendCallbackDataRingBuffer.m_allocsSize) {
     LOCK();
     UNLOCK();
-    uVar2 = param_1->m_dataEndPtr;
-    uVar3 = *(undefined4 *)&param_1->field_0xc;
+    uVar2 = alloc->m_dataEndPtr;
+    uVar3 = *(undefined4 *)&alloc->field_0xc;
     pDVar1 = g_dbBackendCallbackDataRingBuffer.m_allocs +
              (g_dbBackendCallbackDataRingBuffer.m_allocsWritePtr &
              g_dbBackendCallbackDataRingBuffer.m_allocsMask);
-    pDVar1->m_data = param_1->m_data;
+    pDVar1->m_data = alloc->m_data;
     pDVar1->m_dataEndPtr = uVar2;
     *(undefined4 *)&pDVar1->field_0xc = uVar3;
     LOCK();

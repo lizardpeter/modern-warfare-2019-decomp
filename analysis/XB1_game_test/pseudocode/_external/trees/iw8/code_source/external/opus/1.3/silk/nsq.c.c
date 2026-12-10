@@ -7,9 +7,9 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *param_3,
-          short *param_4,char *param_5,short *param_6,short *param_7,short *param_8,int *param_9,
-          int *param_10,int *param_11,int *param_12,int *param_13,int param_14,int param_15)
+silk_NSQ_c(silk_encoder_state *psEncC,silk_nsq_state *NSQ,SideInfoIndices *psIndices,short *x16,
+          char *pulses,short *PredCoef_Q12,short *LTPCoef_Q14,short *AR_Q13,int *HarmShapeGain_Q14,
+          int *Tilt_Q14,int *LF_shp_Q14,int *Gains_Q16,int *pitchL,int Lambda_Q10,int LTP_scale_Q14)
 
 {
   short *psVar1;
@@ -51,15 +51,15 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)local_98;
-  param_2->rand_seed = (int)param_3->Seed;
-  local_98[1] = param_2->lagPrev;
-  local_80 = param_4;
-  cVar17 = param_3->NLSFInterpCoef_Q2;
-  iVar11 = param_1->ltp_mem_length;
+  NSQ->rand_seed = (int)psIndices->Seed;
+  local_98[1] = NSQ->lagPrev;
+  local_80 = x16;
+  cVar17 = psIndices->NLSFInterpCoef_Q2;
+  iVar11 = psEncC->ltp_mem_length;
   local_98[0]._0_1_ = cVar17;
-  local_98[4] = (int)silk_Quantization_Offsets_Q10[(longlong)param_3->signalType >> 1]
-                     [param_3->quantOffsetType];
-  lVar16 = (longlong)(param_1->frame_length + iVar11);
+  local_98[4] = (int)silk_Quantization_Offsets_Q10[(longlong)psIndices->signalType >> 1]
+                     [psIndices->quantOffsetType];
+  lVar16 = (longlong)(psEncC->frame_length + iVar11);
   uVar12 = lVar16 * 4;
   uVar15 = uVar12 + 0xf;
   if (uVar15 <= uVar12) {
@@ -76,33 +76,33 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
   *(undefined8 *)((longlong)auStack_140 + lVar5) = 0x1435319ad;
   lVar16 = -(uVar15 & 0xfffffffffffffff0);
   local_78 = (longlong)local_98 + lVar16 + lVar5;
-  uVar12 = (longlong)param_1->subfr_length * 4;
+  uVar12 = (longlong)psEncC->subfr_length * 4;
   uVar15 = uVar12 + 0xf;
   if (uVar15 <= uVar12) {
     uVar15 = 0xffffffffffffff0;
   }
   *(undefined8 *)((longlong)auStack_140 + lVar16 + lVar5) = 0x1435319df;
   lVar6 = -(uVar15 & 0xfffffffffffffff0);
-  param_2->sLTP_shp_buf_idx = iVar11;
+  NSQ->sLTP_shp_buf_idx = iVar11;
   uVar19 = 0;
   local_68 = (int *)((longlong)local_98 + lVar6 + lVar16 + lVar5);
-  param_2->sLTP_buf_idx = param_1->ltp_mem_length;
-  iVar11 = param_1->nb_subfr;
-  local_60 = param_2->xq + param_1->ltp_mem_length;
+  NSQ->sLTP_buf_idx = psEncC->ltp_mem_length;
+  iVar11 = psEncC->nb_subfr;
+  local_60 = NSQ->xq + psEncC->ltp_mem_length;
   if (0 < iVar11) {
     local_84 = (uint)(cVar17 == '\x04');
     local_98[3] = 0;
     local_98[2] = 0;
-    local_58 = (longlong)param_12 - (longlong)param_13;
-    piVar18 = param_13;
+    local_58 = (longlong)Gains_Q16 - (longlong)pitchL;
+    piVar18 = pitchL;
     do {
       uVar9 = (int)uVar19 >> 1 | local_84;
-      local_40 = param_6 + (int)(uVar9 << 4);
-      local_48 = param_7 + local_98[2];
-      local_50 = param_8 + local_98[3];
-      iVar11 = *(int *)(((longlong)param_9 - (longlong)param_13) + (longlong)piVar18);
-      param_2->rewhite_flag = 0;
-      cVar13 = param_3->signalType;
+      local_40 = PredCoef_Q12 + (int)(uVar9 << 4);
+      local_48 = LTPCoef_Q14 + local_98[2];
+      local_50 = AR_Q13 + local_98[3];
+      iVar11 = *(int *)(((longlong)HarmShapeGain_Q14 - (longlong)pitchL) + (longlong)piVar18);
+      NSQ->rewhite_flag = 0;
+      cVar13 = psIndices->signalType;
       if (cVar13 == '\x02') {
         local_98[1] = *piVar18;
         uVar10 = 3;
@@ -110,36 +110,37 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
           uVar10 = 1;
         }
         if ((uVar19 & uVar10) == 0) {
-          iVar2 = param_1->predictLPCOrder;
-          iVar3 = param_1->ltp_mem_length;
-          iVar4 = param_1->subfr_length;
+          iVar2 = psEncC->predictLPCOrder;
+          iVar3 = psEncC->ltp_mem_length;
+          iVar4 = psEncC->subfr_length;
           iVar14 = ((iVar3 - iVar2) - *piVar18) + -2;
           psVar1 = (short *)(local_78 + (longlong)iVar14 * 2);
-          *(int *)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5) = param_1->arch;
+          *(int *)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5) = psEncC->arch;
           *(int *)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5) = iVar2;
           *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531b46;
           silk_LPC_analysis_filter
-                    (psVar1,param_2->xq + (int)(iVar4 * uVar19 + iVar14),param_6 + (int)(uVar9 << 4)
-                     ,iVar3 - iVar14,*(int *)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5),
+                    (psVar1,NSQ->xq + (int)(iVar4 * uVar19 + iVar14),
+                     PredCoef_Q12 + (int)(uVar9 << 4),iVar3 - iVar14,
+                     *(int *)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5),
                      *(int *)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5));
-          param_2->rewhite_flag = 1;
-          param_2->sLTP_buf_idx = param_1->ltp_mem_length;
-          cVar13 = param_3->signalType;
+          NSQ->rewhite_flag = 1;
+          NSQ->sLTP_buf_idx = psEncC->ltp_mem_length;
+          cVar13 = psIndices->signalType;
         }
       }
       piVar8 = local_68;
       psVar1 = local_80;
       *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 8) = (int)cVar13;
-      *(int **)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5) = param_13;
-      *(int **)((longlong)alStack_100 + lVar6 + lVar16 + lVar5 + 8) = param_12;
-      *(int *)((longlong)alStack_100 + lVar6 + lVar16 + lVar5) = param_15;
+      *(int **)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5) = pitchL;
+      *(int **)((longlong)alStack_100 + lVar6 + lVar16 + lVar5 + 8) = Gains_Q16;
+      *(int *)((longlong)alStack_100 + lVar6 + lVar16 + lVar5) = LTP_scale_Q14;
       lVar7 = local_70;
       *(uint *)((longlong)auStack_108 + lVar6 + lVar16 + lVar5) = uVar19;
       *(longlong *)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5) = lVar7;
       *(longlong *)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5) = local_78;
       *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531bad;
       silk_nsq_scale_states
-                (param_1,param_2,psVar1,piVar8,
+                (psEncC,NSQ,psVar1,piVar8,
                  *(short **)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5),
                  *(int **)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5),
                  *(int *)((longlong)auStack_108 + lVar6 + lVar16 + lVar5),
@@ -147,20 +148,20 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
                  *(int **)((longlong)alStack_100 + lVar6 + lVar16 + lVar5 + 8),
                  *(int **)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5),
                  *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 8));
-      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x50) = param_1->arch;
+      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x50) = psEncC->arch;
       piVar8 = local_68;
-      cVar17 = param_3->signalType;
-      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x48) = param_1->predictLPCOrder;
-      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x40) = param_1->shapingLPCOrder;
-      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x38) = param_1->subfr_length;
+      cVar17 = psIndices->signalType;
+      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x48) = psEncC->predictLPCOrder;
+      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x40) = psEncC->shapingLPCOrder;
+      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x38) = psEncC->subfr_length;
       *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x30) = local_98[4];
-      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x28) = param_14;
+      *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x28) = Lambda_Q10;
       *(undefined4 *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x20) =
            *(undefined4 *)(local_58 + (longlong)piVar18);
       *(undefined4 *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x18) =
-           *(undefined4 *)(((longlong)param_11 - (longlong)param_13) + (longlong)piVar18);
+           *(undefined4 *)(((longlong)LF_shp_Q14 - (longlong)pitchL) + (longlong)piVar18);
       *(undefined4 *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x10) =
-           *(undefined4 *)(((longlong)param_10 - (longlong)param_13) + (longlong)piVar18);
+           *(undefined4 *)(((longlong)Tilt_Q14 - (longlong)pitchL) + (longlong)piVar18);
       iVar2 = local_98[1];
       *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 8) =
            (iVar11 >> 1) << 0x10 | iVar11 >> 2;
@@ -173,7 +174,7 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
       *(short **)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5) = psVar1;
       *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531c6c;
       silk_noise_shape_quantizer
-                (param_2,(int)cVar17,piVar8,param_5,
+                (NSQ,(int)cVar17,piVar8,pulses,
                  *(short **)((longlong)&lStack_118 + lVar6 + lVar16 + lVar5),
                  *(int **)((longlong)&lStack_110 + lVar6 + lVar16 + lVar5),
                  *(short **)((longlong)auStack_108 + lVar6 + lVar16 + lVar5),
@@ -190,27 +191,27 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
                  *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x40),
                  *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x48),
                  *(int *)((longlong)aiStack_f0 + lVar6 + lVar16 + lVar5 + 0x50));
-      iVar2 = param_1->subfr_length;
+      iVar2 = psEncC->subfr_length;
       uVar19 = uVar19 + 1;
       piVar18 = piVar18 + 1;
-      param_5 = param_5 + iVar2;
+      pulses = pulses + iVar2;
       local_80 = local_80 + iVar2;
-      iVar11 = param_1->nb_subfr;
+      iVar11 = psEncC->nb_subfr;
       local_60 = psVar1 + iVar2;
       local_98[2] = local_98[2] + 5;
       local_98[3] = local_98[3] + 0x18;
       cVar17 = (char)local_98[0];
     } while ((int)uVar19 < iVar11);
   }
-  param_2->lagPrev = param_13[(longlong)iVar11 + -1];
-  iVar11 = param_1->frame_length;
-  iVar2 = param_1->ltp_mem_length;
+  NSQ->lagPrev = pitchL[(longlong)iVar11 + -1];
+  iVar11 = psEncC->frame_length;
+  iVar2 = psEncC->ltp_mem_length;
   *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531cf1;
-  memmove(param_2,param_2->xq + iVar11,(longlong)iVar2 * 2);
-  iVar11 = param_1->frame_length;
-  iVar2 = param_1->ltp_mem_length;
+  memmove(NSQ,NSQ->xq + iVar11,(longlong)iVar2 * 2);
+  iVar11 = psEncC->frame_length;
+  iVar2 = psEncC->ltp_mem_length;
   *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531d17;
-  memmove(param_2->sLTP_shp_Q14,param_2->sLTP_shp_Q14 + iVar11,(longlong)iVar2 << 2);
+  memmove(NSQ->sLTP_shp_Q14,NSQ->sLTP_shp_Q14 + iVar11,(longlong)iVar2 << 2);
   *(undefined8 *)((longlong)auStack_140 + lVar6 + lVar16 + lVar5) = 0x143531d23;
   return;
 }
@@ -220,10 +221,10 @@ silk_NSQ_c(silk_encoder_state *param_1,silk_nsq_state *param_2,SideInfoIndices *
 
 void __cdecl
 silk_noise_shape_quantizer
-          (silk_nsq_state *param_1,int param_2,int *param_3,char *param_4,short *param_5,
-          int *param_6,short *param_7,short *param_8,short *param_9,int param_10,int param_11,
-          int param_12,int param_13,int param_14,int param_15,int param_16,int param_17,int param_18
-          ,int param_19,int param_20)
+          (silk_nsq_state *NSQ,int signalType,int *x_sc_Q10,char *pulses,short *xq,int *sLTP_Q15,
+          short *a_Q12,short *b_Q14,short *AR_shp_Q13,int lag,int HarmShapeFIRPacked_Q14,
+          int Tilt_Q14,int LF_shp_Q14,int Gain_Q16,int Lambda_Q10,int offset_Q10,int length,
+          int shapingLPCOrder,int predictLPCOrder,int arch)
 
 {
   int *piVar1;
@@ -256,84 +257,82 @@ silk_noise_shape_quantizer
   longlong local_78;
   int *local_70;
   
-  local_78 = (longlong)param_17;
-  lVar16 = (longlong)param_18;
-  piVar24 = param_1->sLPC_Q14 + 0xf;
-  local_80 = param_1->sLTP_shp_Q14 + ((param_1->sLTP_shp_buf_idx - param_10) + 1);
-  local_70 = param_6 + ((param_1->sLTP_buf_idx - param_10) + 2);
+  local_78 = (longlong)length;
+  lVar16 = (longlong)shapingLPCOrder;
+  piVar24 = NSQ->sLPC_Q14 + 0xf;
+  local_80 = NSQ->sLTP_shp_Q14 + ((NSQ->sLTP_shp_buf_idx - lag) + 1);
+  local_70 = sLTP_Q15 + ((NSQ->sLTP_buf_idx - lag) + 2);
   if (0 < local_78) {
-    iVar14 = param_1->rand_seed;
-    local_res18 = param_3;
-    local_res20 = param_4;
+    iVar14 = NSQ->rand_seed;
+    local_res18 = x_sc_Q10;
+    local_res20 = pulses;
     do {
-      param_1->rand_seed = iVar14 * 0xbb38435 + 0x3619636b;
-      iVar14 = (int)((ulonglong)((longlong)*param_7 * (longlong)*piVar24) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-2] * (longlong)param_7[2]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-4] * (longlong)param_7[4]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-6] * (longlong)param_7[6]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-9] * (longlong)param_7[9]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-8] * (longlong)param_7[8]) >> 0x10) +
-               (param_19 >> 1) +
-               (int)((ulonglong)((longlong)piVar24[-7] * (longlong)param_7[7]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-5] * (longlong)param_7[5]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-3] * (longlong)param_7[3]) >> 0x10) +
-               (int)((ulonglong)((longlong)piVar24[-1] * (longlong)param_7[1]) >> 0x10);
-      if (param_19 == 0x10) {
-        iVar14 = (int)((ulonglong)((longlong)piVar24[-0xb] * (longlong)param_7[0xb]) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar24[-0xd] * (longlong)param_7[0xd]) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar24[-0xf] * (longlong)param_7[0xf]) >> 0x10) +
-                 iVar14 + (int)((ulonglong)((longlong)piVar24[-0xe] * (longlong)param_7[0xe]) >>
-                               0x10) +
-                 (int)((ulonglong)((longlong)piVar24[-0xc] * (longlong)param_7[0xc]) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar24[-10] * (longlong)param_7[10]) >> 0x10);
+      NSQ->rand_seed = iVar14 * 0xbb38435 + 0x3619636b;
+      iVar14 = (int)((ulonglong)((longlong)*a_Q12 * (longlong)*piVar24) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-2] * (longlong)a_Q12[2]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-4] * (longlong)a_Q12[4]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-6] * (longlong)a_Q12[6]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-9] * (longlong)a_Q12[9]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-8] * (longlong)a_Q12[8]) >> 0x10) +
+               (predictLPCOrder >> 1) +
+               (int)((ulonglong)((longlong)piVar24[-7] * (longlong)a_Q12[7]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-5] * (longlong)a_Q12[5]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-3] * (longlong)a_Q12[3]) >> 0x10) +
+               (int)((ulonglong)((longlong)piVar24[-1] * (longlong)a_Q12[1]) >> 0x10);
+      if (predictLPCOrder == 0x10) {
+        iVar14 = (int)((ulonglong)((longlong)piVar24[-0xb] * (longlong)a_Q12[0xb]) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar24[-0xd] * (longlong)a_Q12[0xd]) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar24[-0xf] * (longlong)a_Q12[0xf]) >> 0x10) + iVar14
+                 + (int)((ulonglong)((longlong)piVar24[-0xe] * (longlong)a_Q12[0xe]) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar24[-0xc] * (longlong)a_Q12[0xc]) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar24[-10] * (longlong)a_Q12[10]) >> 0x10);
       }
-      if (param_2 == 2) {
+      if (signalType == 2) {
         piVar1 = local_70 + -4;
         piVar2 = local_70 + -3;
         piVar3 = local_70 + -2;
         piVar4 = local_70 + -1;
         iVar23 = *local_70;
         local_70 = local_70 + 1;
-        iVar23 = (int)((ulonglong)((longlong)*piVar1 * (longlong)param_8[4]) >> 0x10) +
-                 (int)((ulonglong)((longlong)*piVar2 * (longlong)param_8[3]) >> 0x10) +
-                 (int)((ulonglong)((longlong)*piVar3 * (longlong)param_8[2]) >> 0x10) +
-                 (int)((ulonglong)((longlong)*piVar4 * (longlong)param_8[1]) >> 0x10) + 2 +
-                 (int)((ulonglong)((longlong)iVar23 * (longlong)*param_8) >> 0x10);
+        iVar23 = (int)((ulonglong)((longlong)*piVar1 * (longlong)b_Q14[4]) >> 0x10) +
+                 (int)((ulonglong)((longlong)*piVar2 * (longlong)b_Q14[3]) >> 0x10) +
+                 (int)((ulonglong)((longlong)*piVar3 * (longlong)b_Q14[2]) >> 0x10) +
+                 (int)((ulonglong)((longlong)*piVar4 * (longlong)b_Q14[1]) >> 0x10) + 2 +
+                 (int)((ulonglong)((longlong)iVar23 * (longlong)*b_Q14) >> 0x10);
       }
       else {
         iVar23 = 0;
       }
       lVar20 = 2;
-      iVar22 = param_1->sAR2_Q14[0];
-      param_1->sAR2_Q14[0] = param_1->sDiff_shp_Q14;
-      iVar18 = (int)((ulonglong)((longlong)*param_9 * (longlong)param_1->sDiff_shp_Q14) >> 0x10) +
-               (param_18 >> 1);
+      iVar22 = NSQ->sAR2_Q14[0];
+      NSQ->sAR2_Q14[0] = NSQ->sDiff_shp_Q14;
+      iVar18 = (int)((ulonglong)((longlong)*AR_shp_Q13 * (longlong)NSQ->sDiff_shp_Q14) >> 0x10) +
+               (shapingLPCOrder >> 1);
       if (2 < lVar16) {
         do {
-          iVar15 = param_1->sLPC_Q14[lVar20 + 0x5f];
-          param_1->sLPC_Q14[lVar20 + 0x5f] = iVar22;
-          sVar17 = param_9[lVar20 + -1];
+          iVar15 = NSQ->sLPC_Q14[lVar20 + 0x5f];
+          NSQ->sLPC_Q14[lVar20 + 0x5f] = iVar22;
+          sVar17 = AR_shp_Q13[lVar20 + -1];
           lVar11 = (longlong)iVar22;
-          iVar22 = param_1->sAR2_Q14[lVar20];
-          param_1->sAR2_Q14[lVar20] = iVar15;
-          psVar6 = param_9 + lVar20;
+          iVar22 = NSQ->sAR2_Q14[lVar20];
+          NSQ->sAR2_Q14[lVar20] = iVar15;
+          psVar6 = AR_shp_Q13 + lVar20;
           lVar20 = lVar20 + 2;
           iVar18 = iVar18 + (int)((ulonglong)(sVar17 * lVar11) >> 0x10) +
                    (int)((ulonglong)((longlong)*psVar6 * (longlong)iVar15) >> 0x10);
         } while (lVar20 < lVar16);
       }
-      param_1->sLPC_Q14[lVar16 + 0x5f] = iVar22;
-      iVar22 = (int)((ulonglong)((longlong)param_1->sLF_AR_shp_Q14 * (longlong)(short)param_12) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)param_9[lVar16 + -1] * (longlong)iVar22) >> 0x10) * 2 +
-               iVar18 * 2;
+      NSQ->sLPC_Q14[lVar16 + 0x5f] = iVar22;
+      iVar22 = (int)((ulonglong)((longlong)NSQ->sLF_AR_shp_Q14 * (longlong)(short)Tilt_Q14) >> 0x10)
+               + (int)((ulonglong)((longlong)AR_shp_Q13[lVar16 + -1] * (longlong)iVar22) >> 0x10) *
+                 2 + iVar18 * 2;
       iVar15 = (int)((ulonglong)
-                     ((longlong)param_1->sLTP_shp_Q14[(longlong)param_1->sLTP_shp_buf_idx + -1] *
-                     (longlong)(short)param_13) >> 0x10) +
-               (int)((ulonglong)((longlong)param_1->sLF_AR_shp_Q14 * ((longlong)param_13 >> 0x10))
-                    >> 0x10);
+                     ((longlong)NSQ->sLTP_shp_Q14[(longlong)NSQ->sLTP_shp_buf_idx + -1] *
+                     (longlong)(short)LF_shp_Q14) >> 0x10) +
+               (int)((ulonglong)((longlong)NSQ->sLF_AR_shp_Q14 * ((longlong)LF_shp_Q14 >> 0x10)) >>
+                    0x10);
       iVar18 = (iVar14 * 4 - iVar15) - iVar22;
-      if (param_10 < 1) {
+      if (lag < 1) {
         iVar18 = iVar18 >> 1;
       }
       else {
@@ -342,14 +341,16 @@ silk_noise_shape_quantizer
         iVar12 = *local_80;
         local_80 = local_80 + 1;
         iVar18 = (iVar18 * 2 -
-                 ((int)((ulonglong)((longlong)(*(int *)psVar5 + iVar12) * (longlong)(short)param_11)
-                       >> 0x10) * 2 +
-                 (int)((ulonglong)((longlong)*(int *)psVar6 * ((longlong)param_11 >> 0x10)) >> 0x10)
-                 * 2)) + iVar23 >> 2;
+                 ((int)((ulonglong)
+                        ((longlong)(*(int *)psVar5 + iVar12) *
+                        (longlong)(short)HarmShapeFIRPacked_Q14) >> 0x10) * 2 +
+                 (int)((ulonglong)
+                       ((longlong)*(int *)psVar6 * ((longlong)HarmShapeFIRPacked_Q14 >> 0x10)) >>
+                      0x10) * 2)) + iVar23 >> 2;
       }
       iVar18 = iVar18 + 1 >> 1;
       iVar12 = *local_res18 - iVar18;
-      if (param_1->rand_seed < 0) {
+      if (NSQ->rand_seed < 0) {
         iVar12 = iVar18 - *local_res18;
       }
       if (iVar12 < 0x7801) {
@@ -360,38 +361,38 @@ silk_noise_shape_quantizer
       else {
         iVar12 = 0x7800;
       }
-      iVar18 = iVar12 - param_16;
-      sVar17 = (short)param_16;
-      if (param_15 < 0x801) {
+      iVar18 = iVar12 - offset_Q10;
+      sVar17 = (short)offset_Q10;
+      if (Lambda_Q10 < 0x801) {
 LAB_143532301:
         iVar18 = iVar18 >> 10;
         if (iVar18 < 1) {
           if (iVar18 == 0) {
 LAB_143532335:
-            iVar19 = param_16 + 0x3b0;
+            iVar19 = offset_Q10 + 0x3b0;
             sVar21 = sVar17;
-            iVar18 = param_16;
-            sVar17 = (short)(param_16 + 0x3b0);
+            iVar18 = offset_Q10;
+            sVar17 = (short)(offset_Q10 + 0x3b0);
           }
           else {
             if (iVar18 == -1) goto LAB_14353234e;
-            iVar18 = iVar18 * 0x400 + 0x50 + param_16;
+            iVar18 = iVar18 * 0x400 + 0x50 + offset_Q10;
             iVar19 = iVar18 + 0x400;
             sVar21 = -(short)iVar18;
             sVar17 = -(short)iVar19;
           }
         }
         else {
-          iVar18 = iVar18 * 0x400 + -0x50 + param_16;
+          iVar18 = iVar18 * 0x400 + -0x50 + offset_Q10;
           iVar19 = iVar18 + 0x400;
           sVar21 = (short)iVar18;
           sVar17 = (short)(iVar18 + 0x400);
         }
       }
       else {
-        iVar19 = param_15;
-        if (param_15 < 0) {
-          iVar19 = param_15 + 1;
+        iVar19 = Lambda_Q10;
+        if (Lambda_Q10 < 0) {
+          iVar19 = Lambda_Q10 + 1;
         }
         iVar19 = (iVar19 >> 1) + -0x200;
         if (iVar19 < iVar18) {
@@ -403,24 +404,24 @@ LAB_1435322fe:
         if (iVar18 < -iVar19) goto LAB_1435322fe;
         if (-1 < iVar18) goto LAB_143532335;
 LAB_14353234e:
-        iVar18 = param_16 + -0x3b0;
+        iVar18 = offset_Q10 + -0x3b0;
         sVar21 = -(short)iVar18;
-        iVar19 = param_16;
+        iVar19 = offset_Q10;
       }
       iVar13 = (int)(short)((short)iVar12 - (short)iVar18);
       iVar12 = (int)(short)((short)iVar12 - (short)iVar19);
-      if ((int)sVar21 * (int)(short)param_15 + iVar13 * iVar13 <=
-          (int)sVar17 * (int)(short)param_15 + iVar12 * iVar12) {
+      if ((int)sVar21 * (int)(short)Lambda_Q10 + iVar13 * iVar13 <=
+          (int)sVar17 * (int)(short)Lambda_Q10 + iVar12 * iVar12) {
         iVar19 = iVar18;
       }
       iVar18 = iVar19 * 0x10;
       *local_res20 = (char)((iVar19 >> 9) + 1 >> 1);
-      if (param_1->rand_seed < 0) {
+      if (NSQ->rand_seed < 0) {
         iVar18 = iVar19 * -0x10;
       }
       iVar18 = iVar18 + iVar23 * 2;
       iVar23 = iVar14 * 0x10 + iVar18;
-      iVar14 = ((int)((ulonglong)((longlong)iVar23 * (longlong)(param_14 >> 6)) >> 0x10) >> 7) + 1
+      iVar14 = ((int)((ulonglong)((longlong)iVar23 * (longlong)(Gain_Q16 >> 6)) >> 0x10) >> 7) + 1
                >> 1;
       if (iVar14 < 0x8000) {
         sVar17 = (short)iVar14;
@@ -432,42 +433,42 @@ LAB_14353234e:
         sVar17 = 0x7fff;
       }
       piVar24 = piVar24 + 1;
-      *param_5 = sVar17;
-      param_5 = param_5 + 1;
+      *xq = sVar17;
+      xq = xq + 1;
       *piVar24 = iVar23;
       iVar14 = *local_res18;
       local_res18 = local_res18 + 1;
       iVar23 = iVar23 + iVar14 * -0x10;
-      param_1->sDiff_shp_Q14 = iVar23;
+      NSQ->sDiff_shp_Q14 = iVar23;
       iVar23 = iVar23 + iVar22 * -4;
-      param_1->sLF_AR_shp_Q14 = iVar23;
-      param_1->sLTP_shp_Q14[param_1->sLTP_shp_buf_idx] = iVar23 + iVar15 * -4;
-      param_6[param_1->sLTP_buf_idx] = iVar18 * 2;
-      param_1->sLTP_shp_buf_idx = param_1->sLTP_shp_buf_idx + 1;
-      param_1->sLTP_buf_idx = param_1->sLTP_buf_idx + 1;
+      NSQ->sLF_AR_shp_Q14 = iVar23;
+      NSQ->sLTP_shp_Q14[NSQ->sLTP_shp_buf_idx] = iVar23 + iVar15 * -4;
+      sLTP_Q15[NSQ->sLTP_buf_idx] = iVar18 * 2;
+      NSQ->sLTP_shp_buf_idx = NSQ->sLTP_shp_buf_idx + 1;
+      NSQ->sLTP_buf_idx = NSQ->sLTP_buf_idx + 1;
       cVar7 = *local_res20;
       local_res20 = local_res20 + 1;
-      param_1->rand_seed = param_1->rand_seed + (int)cVar7;
+      NSQ->rand_seed = NSQ->rand_seed + (int)cVar7;
       local_78 = local_78 + -1;
-      iVar14 = param_1->rand_seed;
+      iVar14 = NSQ->rand_seed;
     } while (local_78 != 0);
   }
-  piVar24 = param_1->sLPC_Q14 + param_17;
+  piVar24 = NSQ->sLPC_Q14 + length;
   uVar8 = *(undefined8 *)(piVar24 + 2);
   uVar9 = *(undefined8 *)(piVar24 + 4);
   uVar10 = *(undefined8 *)(piVar24 + 6);
-  *(undefined8 *)param_1->sLPC_Q14 = *(undefined8 *)piVar24;
-  *(undefined8 *)(param_1->sLPC_Q14 + 2) = uVar8;
-  *(undefined8 *)(param_1->sLPC_Q14 + 4) = uVar9;
-  *(undefined8 *)(param_1->sLPC_Q14 + 6) = uVar10;
-  piVar24 = param_1->sLPC_Q14 + (longlong)param_17 + 8;
+  *(undefined8 *)NSQ->sLPC_Q14 = *(undefined8 *)piVar24;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 2) = uVar8;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 4) = uVar9;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 6) = uVar10;
+  piVar24 = NSQ->sLPC_Q14 + (longlong)length + 8;
   uVar8 = *(undefined8 *)(piVar24 + 2);
   uVar9 = *(undefined8 *)(piVar24 + 4);
   uVar10 = *(undefined8 *)(piVar24 + 6);
-  *(undefined8 *)(param_1->sLPC_Q14 + 8) = *(undefined8 *)piVar24;
-  *(undefined8 *)(param_1->sLPC_Q14 + 10) = uVar8;
-  *(undefined8 *)(param_1->sLPC_Q14 + 0xc) = uVar9;
-  *(undefined8 *)(param_1->sLPC_Q14 + 0xe) = uVar10;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 8) = *(undefined8 *)piVar24;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 10) = uVar8;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 0xc) = uVar9;
+  *(undefined8 *)(NSQ->sLPC_Q14 + 0xe) = uVar10;
   return;
 }
 
@@ -476,9 +477,8 @@ LAB_14353234e:
 
 void __cdecl
 silk_nsq_scale_states
-          (silk_encoder_state *param_1,silk_nsq_state *param_2,short *param_3,int *param_4,
-          short *param_5,int *param_6,int param_7,int param_8,int *param_9,int *param_10,
-          int param_11)
+          (silk_encoder_state *psEncC,silk_nsq_state *NSQ,short *x16,int *x_sc_Q10,short *sLTP,
+          int *sLTP_Q15,int subfr,int LTP_scale_Q14,int *Gains_Q16,int *pitchL,int signal_type)
 
 {
   short sVar1;
@@ -497,8 +497,8 @@ silk_nsq_scale_states
   int iVar14;
   short *psVar15;
   
-  iVar9 = param_10[param_7];
-  puVar6 = (uint *)(param_9 + param_7);
+  iVar9 = pitchL[subfr];
+  puVar6 = (uint *)(Gains_Q16 + subfr);
   uVar5 = 1;
   if (1 < (int)*puVar6) {
     uVar5 = *puVar6;
@@ -558,33 +558,33 @@ LAB_143532807:
     iVar13 = 0;
   }
   iVar3 = 0;
-  if (0 < param_1->subfr_length) {
+  if (0 < psEncC->subfr_length) {
     do {
-      sVar1 = *param_3;
-      param_3 = param_3 + 1;
+      sVar1 = *x16;
+      x16 = x16 + 1;
       iVar3 = iVar3 + 1;
-      *param_4 = (int)((ulonglong)((longlong)sVar1 * (longlong)((iVar13 >> 4) + 1 >> 1)) >> 0x10);
-      param_4 = param_4 + 1;
-    } while (iVar3 < param_1->subfr_length);
+      *x_sc_Q10 = (int)((ulonglong)((longlong)sVar1 * (longlong)((iVar13 >> 4) + 1 >> 1)) >> 0x10);
+      x_sc_Q10 = x_sc_Q10 + 1;
+    } while (iVar3 < psEncC->subfr_length);
   }
-  if (param_2->rewhite_flag != 0) {
-    if (param_7 == 0) {
-      iVar13 = (int)((ulonglong)((longlong)iVar13 * (longlong)(short)param_8) >> 0x10) << 2;
+  if (NSQ->rewhite_flag != 0) {
+    if (subfr == 0) {
+      iVar13 = (int)((ulonglong)((longlong)iVar13 * (longlong)(short)LTP_scale_Q14) >> 0x10) << 2;
     }
-    iVar3 = (param_2->sLTP_buf_idx - iVar9) + -2;
-    if (iVar3 < param_2->sLTP_buf_idx) {
-      psVar15 = param_5 + iVar3;
-      piVar10 = param_6 + iVar3;
+    iVar3 = (NSQ->sLTP_buf_idx - iVar9) + -2;
+    if (iVar3 < NSQ->sLTP_buf_idx) {
+      psVar15 = sLTP + iVar3;
+      piVar10 = sLTP_Q15 + iVar3;
       do {
         sVar1 = *psVar15;
         psVar15 = psVar15 + 1;
         iVar3 = iVar3 + 1;
         *piVar10 = (int)((ulonglong)((longlong)sVar1 * (longlong)iVar13) >> 0x10);
         piVar10 = piVar10 + 1;
-      } while (iVar3 < param_2->sLTP_buf_idx);
+      } while (iVar3 < NSQ->sLTP_buf_idx);
     }
   }
-  uVar5 = param_2->prev_gain_Q16;
+  uVar5 = NSQ->prev_gain_Q16;
   uVar2 = *puVar6;
   if (uVar2 == uVar5) {
     return;
@@ -654,68 +654,68 @@ LAB_143532807:
     iVar14 = 0;
   }
 LAB_1435329aa:
-  iVar13 = param_2->sLTP_shp_buf_idx - param_1->ltp_mem_length;
+  iVar13 = NSQ->sLTP_shp_buf_idx - psEncC->ltp_mem_length;
   lVar11 = (longlong)iVar14;
-  if (iVar13 < param_2->sLTP_shp_buf_idx) {
-    piVar10 = param_2->sLTP_shp_Q14 + iVar13;
+  if (iVar13 < NSQ->sLTP_shp_buf_idx) {
+    piVar10 = NSQ->sLTP_shp_Q14 + iVar13;
     do {
       iVar13 = iVar13 + 1;
       *piVar10 = (int)((ulonglong)(*piVar10 * lVar11) >> 0x10);
       piVar10 = piVar10 + 1;
-    } while (iVar13 < param_2->sLTP_shp_buf_idx);
+    } while (iVar13 < NSQ->sLTP_shp_buf_idx);
   }
-  if (((param_11 == 2) && (param_2->rewhite_flag == 0)) &&
-     (iVar9 = (param_2->sLTP_buf_idx - iVar9) + -2, iVar9 < param_2->sLTP_buf_idx)) {
-    piVar10 = param_6 + iVar9;
+  if (((signal_type == 2) && (NSQ->rewhite_flag == 0)) &&
+     (iVar9 = (NSQ->sLTP_buf_idx - iVar9) + -2, iVar9 < NSQ->sLTP_buf_idx)) {
+    piVar10 = sLTP_Q15 + iVar9;
     do {
       iVar9 = iVar9 + 1;
       *piVar10 = (int)((ulonglong)(*piVar10 * lVar11) >> 0x10);
       piVar10 = piVar10 + 1;
-    } while (iVar9 < param_2->sLTP_buf_idx);
+    } while (iVar9 < NSQ->sLTP_buf_idx);
   }
-  param_2->sLF_AR_shp_Q14 = (int)((ulonglong)(param_2->sLF_AR_shp_Q14 * lVar11) >> 0x10);
-  param_2->sDiff_shp_Q14 = (int)((ulonglong)(param_2->sDiff_shp_Q14 * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0] = (int)((ulonglong)(param_2->sLPC_Q14[0] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[1] = (int)((ulonglong)(param_2->sLPC_Q14[1] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[2] = (int)((ulonglong)(param_2->sLPC_Q14[2] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[3] = (int)((ulonglong)(param_2->sLPC_Q14[3] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[4] = (int)((ulonglong)(param_2->sLPC_Q14[4] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[5] = (int)((ulonglong)(param_2->sLPC_Q14[5] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[6] = (int)((ulonglong)(param_2->sLPC_Q14[6] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[7] = (int)((ulonglong)(param_2->sLPC_Q14[7] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[8] = (int)((ulonglong)(param_2->sLPC_Q14[8] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[9] = (int)((ulonglong)(param_2->sLPC_Q14[9] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[10] = (int)((ulonglong)(param_2->sLPC_Q14[10] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0xb] = (int)((ulonglong)(param_2->sLPC_Q14[0xb] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0xc] = (int)((ulonglong)(param_2->sLPC_Q14[0xc] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0xd] = (int)((ulonglong)(param_2->sLPC_Q14[0xd] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0xe] = (int)((ulonglong)(param_2->sLPC_Q14[0xe] * lVar11) >> 0x10);
-  param_2->sLPC_Q14[0xf] = (int)((ulonglong)(param_2->sLPC_Q14[0xf] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0] = (int)((ulonglong)(param_2->sAR2_Q14[0] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[1] = (int)((ulonglong)(param_2->sAR2_Q14[1] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[2] = (int)((ulonglong)(param_2->sAR2_Q14[2] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[3] = (int)((ulonglong)(param_2->sAR2_Q14[3] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[4] = (int)((ulonglong)(param_2->sAR2_Q14[4] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[5] = (int)((ulonglong)(param_2->sAR2_Q14[5] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[6] = (int)((ulonglong)(param_2->sAR2_Q14[6] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[7] = (int)((ulonglong)(param_2->sAR2_Q14[7] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[8] = (int)((ulonglong)(param_2->sAR2_Q14[8] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[9] = (int)((ulonglong)(param_2->sAR2_Q14[9] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[10] = (int)((ulonglong)(param_2->sAR2_Q14[10] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0xb] = (int)((ulonglong)(param_2->sAR2_Q14[0xb] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0xc] = (int)((ulonglong)(param_2->sAR2_Q14[0xc] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0xd] = (int)((ulonglong)(param_2->sAR2_Q14[0xd] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0xe] = (int)((ulonglong)(param_2->sAR2_Q14[0xe] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0xf] = (int)((ulonglong)(param_2->sAR2_Q14[0xf] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x10] = (int)((ulonglong)(param_2->sAR2_Q14[0x10] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x11] = (int)((ulonglong)(param_2->sAR2_Q14[0x11] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x12] = (int)((ulonglong)(param_2->sAR2_Q14[0x12] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x13] = (int)((ulonglong)(param_2->sAR2_Q14[0x13] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x14] = (int)((ulonglong)(param_2->sAR2_Q14[0x14] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x15] = (int)((ulonglong)(param_2->sAR2_Q14[0x15] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x16] = (int)((ulonglong)(param_2->sAR2_Q14[0x16] * lVar11) >> 0x10);
-  param_2->sAR2_Q14[0x17] = (int)((ulonglong)(param_2->sAR2_Q14[0x17] * lVar11) >> 0x10);
-  param_2->prev_gain_Q16 = *puVar6;
+  NSQ->sLF_AR_shp_Q14 = (int)((ulonglong)(NSQ->sLF_AR_shp_Q14 * lVar11) >> 0x10);
+  NSQ->sDiff_shp_Q14 = (int)((ulonglong)(NSQ->sDiff_shp_Q14 * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0] = (int)((ulonglong)(NSQ->sLPC_Q14[0] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[1] = (int)((ulonglong)(NSQ->sLPC_Q14[1] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[2] = (int)((ulonglong)(NSQ->sLPC_Q14[2] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[3] = (int)((ulonglong)(NSQ->sLPC_Q14[3] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[4] = (int)((ulonglong)(NSQ->sLPC_Q14[4] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[5] = (int)((ulonglong)(NSQ->sLPC_Q14[5] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[6] = (int)((ulonglong)(NSQ->sLPC_Q14[6] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[7] = (int)((ulonglong)(NSQ->sLPC_Q14[7] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[8] = (int)((ulonglong)(NSQ->sLPC_Q14[8] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[9] = (int)((ulonglong)(NSQ->sLPC_Q14[9] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[10] = (int)((ulonglong)(NSQ->sLPC_Q14[10] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0xb] = (int)((ulonglong)(NSQ->sLPC_Q14[0xb] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0xc] = (int)((ulonglong)(NSQ->sLPC_Q14[0xc] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0xd] = (int)((ulonglong)(NSQ->sLPC_Q14[0xd] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0xe] = (int)((ulonglong)(NSQ->sLPC_Q14[0xe] * lVar11) >> 0x10);
+  NSQ->sLPC_Q14[0xf] = (int)((ulonglong)(NSQ->sLPC_Q14[0xf] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0] = (int)((ulonglong)(NSQ->sAR2_Q14[0] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[1] = (int)((ulonglong)(NSQ->sAR2_Q14[1] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[2] = (int)((ulonglong)(NSQ->sAR2_Q14[2] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[3] = (int)((ulonglong)(NSQ->sAR2_Q14[3] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[4] = (int)((ulonglong)(NSQ->sAR2_Q14[4] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[5] = (int)((ulonglong)(NSQ->sAR2_Q14[5] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[6] = (int)((ulonglong)(NSQ->sAR2_Q14[6] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[7] = (int)((ulonglong)(NSQ->sAR2_Q14[7] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[8] = (int)((ulonglong)(NSQ->sAR2_Q14[8] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[9] = (int)((ulonglong)(NSQ->sAR2_Q14[9] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[10] = (int)((ulonglong)(NSQ->sAR2_Q14[10] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0xb] = (int)((ulonglong)(NSQ->sAR2_Q14[0xb] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0xc] = (int)((ulonglong)(NSQ->sAR2_Q14[0xc] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0xd] = (int)((ulonglong)(NSQ->sAR2_Q14[0xd] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0xe] = (int)((ulonglong)(NSQ->sAR2_Q14[0xe] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0xf] = (int)((ulonglong)(NSQ->sAR2_Q14[0xf] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x10] = (int)((ulonglong)(NSQ->sAR2_Q14[0x10] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x11] = (int)((ulonglong)(NSQ->sAR2_Q14[0x11] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x12] = (int)((ulonglong)(NSQ->sAR2_Q14[0x12] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x13] = (int)((ulonglong)(NSQ->sAR2_Q14[0x13] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x14] = (int)((ulonglong)(NSQ->sAR2_Q14[0x14] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x15] = (int)((ulonglong)(NSQ->sAR2_Q14[0x15] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x16] = (int)((ulonglong)(NSQ->sAR2_Q14[0x16] * lVar11) >> 0x10);
+  NSQ->sAR2_Q14[0x17] = (int)((ulonglong)(NSQ->sAR2_Q14[0x17] * lVar11) >> 0x10);
+  NSQ->prev_gain_Q16 = *puVar6;
   return;
 }
 

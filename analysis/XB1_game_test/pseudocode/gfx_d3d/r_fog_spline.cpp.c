@@ -2,28 +2,28 @@
 
 // 140B13510  FogSpline_MapFromDistanceRatioToTexCoordRatio  (<external>/workspace/iw8/game/share/raw/shaders/lib/fog_spline_cshared.hlsl:14)
 
-float __cdecl FogSpline_MapFromDistanceRatioToTexCoordRatio(float param_1)
+float __cdecl FogSpline_MapFromDistanceRatioToTexCoordRatio(float x)
 
 {
-  return (2.0 - param_1) * param_1;
+  return (2.0 - x) * x;
 }
 
 
 // 140B13530  FogSpline_MapFromTexCoordRatioToDistanceRatio  (<external>/workspace/iw8/game/share/raw/shaders/lib/fog_spline_cshared.hlsl:20)
 
-float __cdecl FogSpline_MapFromTexCoordRatioToDistanceRatio(float param_1)
+float __cdecl FogSpline_MapFromTexCoordRatioToDistanceRatio(float x)
 
 {
-  return 1.0 - SQRT(1.0 - param_1);
+  return 1.0 - SQRT(1.0 - x);
 }
 
 
 // 140B134E0  FogSpline_MapFromDistanceRatioToCenteredTexCoord  (<external>/workspace/iw8/game/share/raw/shaders/lib/fog_spline_cshared.hlsl:25)
 
-float __cdecl FogSpline_MapFromDistanceRatioToCenteredTexCoord(float param_1)
+float __cdecl FogSpline_MapFromDistanceRatioToCenteredTexCoord(float x)
 
 {
-  return (2.0 - param_1) * param_1 * 0.9921875 + 0.00390625;
+  return (2.0 - x) * x * 0.9921875 + 0.00390625;
 }
 
 
@@ -47,24 +47,24 @@ float __cdecl FogSpline_MapFromDistanceRatioToCenteredTexCoord(float param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxImage * __cdecl RB_FogSpline_GetImage(GfxFog *param_1,LocalClientNum_t param_2)
+GfxImage * __cdecl RB_FogSpline_GetImage(GfxFog *fog,LocalClientNum_t clientIndex)
 
 {
   GfxImage *pGVar1;
   GfxImage *pGVar2;
   
-  if (1 < (int)param_2) {
+  if (1 < (int)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(clientIndex < 2)","%s");
   }
-  if (param_1->useAtmosphericScattering == false) {
+  if (fog->useAtmosphericScattering == false) {
     return rgp.zero1DImage;
   }
-  if (1 < param_1->fogSplineBlendCount) {
-    return s_fogSplines.fogSplineBlendImage[(int)param_2];
+  if (1 < fog->fogSplineBlendCount) {
+    return s_fogSplines.fogSplineBlendImage[(int)clientIndex];
   }
-  pGVar1 = param_1->fogSplineBlendEntry[0].image;
+  pGVar1 = fog->fogSplineBlendEntry[0].image;
   pGVar2 = rgp.zero1DImage;
   if (pGVar1 != (GfxImage *)0x0) {
     pGVar2 = pGVar1;
@@ -197,20 +197,22 @@ void __cdecl R_FogSpline_DestroyResources(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_FogSpline_GetBlendParameters(GfxFog *param_1,uint param_2,GfxFogSplineBlendParameters *param_3)
+R_FogSpline_GetBlendParameters
+          (GfxFog *fog,uint clientIndex,GfxFogSplineBlendParameters *outParameters)
 
 {
   float *pfVar1;
   byte bVar2;
   uint uVar3;
   GfxTexture *pGVar4;
-  GfxTextureId GVar5;
+  GfxTextureId id;
+  float *pfVar5;
   float *pfVar6;
-  float *pfVar7;
-  GfxTexture **ppGVar8;
-  int iVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  GfxTexture **ppGVar7;
+  int iVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
@@ -218,141 +220,140 @@ R_FogSpline_GetBlendParameters(GfxFog *param_1,uint param_2,GfxFogSplineBlendPar
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  uint uVar20;
-  float fVar21;
+  uint uVar19;
+  float fVar20;
   GfxTexture **local_e8;
   ulonglong local_e0;
   
-  if (param_1 == (GfxFog *)0x0) {
+  if (fog == (GfxFog *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(fog)","%s");
   }
-  if (param_3 == (GfxFogSplineBlendParameters *)0x0) {
+  if (outParameters == (GfxFogSplineBlendParameters *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(outParameters)","%s");
   }
-  if (8 < param_1->fogSplineBlendCount) {
+  if (8 < fog->fogSplineBlendCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"( fog->fogSplineBlendCount ) <= ( 8 )",
                        "%s <= %s\n\t%u, %u");
   }
-  uVar10 = 8;
-  if (param_1->fogSplineBlendCount < 8) {
-    uVar10 = (uint)param_1->fogSplineBlendCount;
+  uVar9 = 8;
+  if (fog->fogSplineBlendCount < 8) {
+    uVar9 = (uint)fog->fogSplineBlendCount;
   }
-  memset(param_3,0,0xd0);
-  if (uVar10 != 0) {
-    if ((uVar10 == 1) && (param_1->fogSplineBlendEntry[0].image == s_fogSplines.fogSplineLive)) {
+  memset(outParameters,0,0xd0);
+  if (uVar9 != 0) {
+    if ((uVar9 == 1) && (fog->fogSplineBlendEntry[0].image == s_fogSplines.fogSplineLive)) {
       pGVar4 = R_Texture_GetResident((s_fogSplines.fogSplineLive)->textureId);
-      param_3->textures[0] = pGVar4;
+      outParameters->textures[0] = pGVar4;
       goto LAB_140b1444c;
     }
     uVar3 = 0;
-    fVar19 = 1.0;
-    fVar13 = 0.0;
-    fVar17 = 0.0;
-    if (uVar10 == 0) {
+    fVar18 = 1.0;
+    fVar12 = 0.0;
+    fVar16 = 0.0;
+    if (uVar9 == 0) {
 LAB_140b14347:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0xac,
                          ASSERT_TYPE_ASSERT,"(sumWeightQ == GFX_FOG_SPLINE_WEIGHT_ONE)","%s");
     }
-    local_e8 = param_3->textures;
-    pfVar6 = (param_3->csParams).params[0].v + 2;
-    pfVar7 = &param_1->fogSplineBlendEntry[0].data.fogMaxDistance;
-    iVar9 = 0;
-    fVar18 = 0.6931472;
-    uVar20 = 0x80000000;
-    local_e0 = (ulonglong)uVar10;
-    fVar21 = 0.003921569;
+    local_e8 = outParameters->textures;
+    pfVar5 = (outParameters->csParams).params[0].v + 2;
+    pfVar6 = &fog->fogSplineBlendEntry[0].data.fogMaxDistance;
+    iVar8 = 0;
+    fVar17 = 0.6931472;
+    uVar19 = 0x80000000;
+    local_e0 = (ulonglong)uVar9;
+    fVar20 = 0.003921569;
     do {
-      bVar2 = *(byte *)(pfVar7 + 1);
+      bVar2 = *(byte *)(pfVar6 + 1);
       if (bVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x9c,
                            ASSERT_TYPE_ASSERT,"(weightQ > 0)","%s");
       }
-      iVar9 = iVar9 + (uint)bVar2;
-      fVar16 = (float)bVar2 * fVar21;
-      fVar12 = fVar13;
-      if (fVar13 < pfVar7[-1]) {
-        fVar12 = fVar18 / pfVar7[-1];
+      iVar8 = iVar8 + (uint)bVar2;
+      fVar15 = (float)bVar2 * fVar20;
+      fVar11 = fVar12;
+      if (fVar12 < pfVar6[-1]) {
+        fVar11 = fVar17 / pfVar6[-1];
       }
-      fVar15 = *pfVar7;
-      fVar12 = fVar15 * fVar12;
-      fVar14 = fVar13;
-      if (fVar13 < fVar15) {
-        fVar14 = fVar19 / fVar15;
+      fVar14 = *pfVar6;
+      fVar11 = fVar14 * fVar11;
+      fVar13 = fVar12;
+      if (fVar12 < fVar14) {
+        fVar13 = fVar18 / fVar14;
       }
-      fVar15 = (float)((uint)(fVar14 * ((GfxFogSplineData *)(pfVar7 + -2))->fogStartDist) ^ uVar20);
-      if (*(longlong *)(pfVar7 + -4) == 0) {
-        GVar5 = (rgp.zero1DImage)->textureId;
+      fVar14 = (float)((uint)(fVar13 * ((GfxFogSplineData *)(pfVar6 + -2))->fogStartDist) ^ uVar19);
+      if (*(longlong *)(pfVar6 + -4) == 0) {
+        id = (rgp.zero1DImage)->textureId;
       }
       else {
-        GVar5 = *(GfxTextureId *)(*(longlong *)(pfVar7 + -4) + 0x10);
+        id = *(GfxTextureId *)(*(longlong *)(pfVar6 + -4) + 0x10);
       }
-      pGVar4 = R_Texture_GetResident(GVar5);
-      pfVar6[-2] = fVar16;
-      pfVar6[-1] = fVar12;
-      *pfVar6 = fVar14;
+      pGVar4 = R_Texture_GetResident(id);
+      pfVar5[-2] = fVar15;
+      pfVar5[-1] = fVar11;
+      *pfVar5 = fVar13;
       *local_e8 = pGVar4;
       local_e8 = local_e8 + 1;
-      pfVar6[1] = fVar15;
-      pfVar1 = pfVar7 + -1;
-      pfVar7 = pfVar7 + 6;
-      pfVar6 = pfVar6 + 4;
+      pfVar5[1] = fVar14;
+      pfVar1 = pfVar6 + -1;
+      pfVar6 = pfVar6 + 6;
+      pfVar5 = pfVar5 + 4;
       local_e0 = local_e0 - 1;
-      fVar17 = fVar17 + fVar16 * *pfVar1;
+      fVar16 = fVar16 + fVar15 * *pfVar1;
     } while (local_e0 != 0);
-    if (iVar9 != 0xff) goto LAB_140b14347;
-    fVar17 = fVar17 * 1.442695;
-    if (3 < uVar10) {
-      pfVar6 = (float *)((longlong)(param_3->csParams).params + 0x14);
-      uVar3 = (uVar10 - 4 >> 2) + 1;
-      uVar11 = (ulonglong)uVar3;
+    if (iVar8 != 0xff) goto LAB_140b14347;
+    fVar16 = fVar16 * 1.442695;
+    if (3 < uVar9) {
+      pfVar5 = (float *)((longlong)(outParameters->csParams).params + 0x14);
+      uVar3 = (uVar9 - 4 >> 2) + 1;
+      uVar10 = (ulonglong)uVar3;
       uVar3 = uVar3 * 4;
       do {
-        pfVar6[-4] = fVar17 * pfVar6[-4];
-        *pfVar6 = fVar17 * *pfVar6;
-        pfVar6[4] = fVar17 * pfVar6[4];
-        pfVar6[8] = fVar17 * pfVar6[8];
-        pfVar6 = pfVar6 + 0x10;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        pfVar5[-4] = fVar16 * pfVar5[-4];
+        *pfVar5 = fVar16 * *pfVar5;
+        pfVar5[4] = fVar16 * pfVar5[4];
+        pfVar5[8] = fVar16 * pfVar5[8];
+        pfVar5 = pfVar5 + 0x10;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    if (uVar3 < uVar10) {
-      uVar11 = (ulonglong)(uVar10 - uVar3);
-      pfVar6 = (float *)((longlong)(param_3->csParams).params + (ulonglong)uVar3 * 0x10 + 4);
+    if (uVar3 < uVar9) {
+      uVar10 = (ulonglong)(uVar9 - uVar3);
+      pfVar5 = (float *)((longlong)(outParameters->csParams).params + (ulonglong)uVar3 * 0x10 + 4);
       do {
-        *pfVar6 = fVar17 * *pfVar6;
-        pfVar6 = pfVar6 + 4;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        *pfVar5 = fVar16 * *pfVar5;
+        pfVar5 = pfVar5 + 4;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    (param_3->csParams).blendCount = uVar10;
-    if (fVar13 < param_1->maxDistance) {
-      fVar13 = fVar19 / param_1->maxDistance;
+    (outParameters->csParams).blendCount = uVar9;
+    if (fVar12 < fog->maxDistance) {
+      fVar12 = fVar18 / fog->maxDistance;
     }
-    (param_3->csParams).rcpMaxDistance = fVar13;
-    (param_3->csParams).maxDistance = param_1->maxDistance;
-    (param_3->csParams).startDist = param_1->startDist;
+    (outParameters->csParams).rcpMaxDistance = fVar12;
+    (outParameters->csParams).maxDistance = fog->maxDistance;
+    (outParameters->csParams).startDist = fog->startDist;
   }
-  if (7 < uVar10) {
+  if (7 < uVar9) {
     return;
   }
 LAB_140b1444c:
-  uVar11 = (ulonglong)(8 - uVar10);
-  ppGVar8 = param_3->textures + uVar10;
+  uVar10 = (ulonglong)(8 - uVar9);
+  ppGVar7 = outParameters->textures + uVar9;
   do {
     pGVar4 = R_Texture_GetResident((rgp.zero1DImage)->textureId);
-    *ppGVar8 = pGVar4;
-    ppGVar8 = ppGVar8 + 1;
-    uVar11 = uVar11 - 1;
-  } while (uVar11 != 0);
+    *ppGVar7 = pGVar4;
+    ppGVar7 = ppGVar7 + 1;
+    uVar10 = uVar10 - 1;
+  } while (uVar10 != 0);
   return;
 }
 
@@ -377,121 +378,121 @@ LAB_140b1444c:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_FogSpline_Update(GfxViewInfo *param_1)
+bool __cdecl R_FogSpline_Update(GfxViewInfo *viewInfo)
 
 {
-  LocalClientNum_t LVar1;
-  bool bVar2;
-  int iVar3;
-  GfxFogSplineBlendParameters *pGVar4;
+  LocalClientNum_t clientIndex;
+  bool bVar1;
+  int iVar2;
+  GfxFogSplineBlendParameters *pGVar3;
   undefined1 auStack_108 [32];
   GfxFogSplineBlendParameters local_e8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
-  LVar1 = param_1->clientIndex;
-  R_FogSpline_GetBlendParameters(&param_1->fog,LVar1,&local_e8);
-  if ((param_1->fog).fogSplineBlendCount < 2) {
-    pGVar4 = s_fogSplines.blendParameters + LVar1;
-    (pGVar4->csParams).blendCount = local_e8.csParams.blendCount;
-    (pGVar4->csParams).rcpMaxDistance = local_e8.csParams.rcpMaxDistance;
-    s_fogSplines.blendParameters[LVar1].csParams.maxDistance = local_e8.csParams.maxDistance;
-    s_fogSplines.blendParameters[LVar1].csParams.startDist = local_e8.csParams.startDist;
-    *(undefined8 *)s_fogSplines.blendParameters[LVar1].csParams.params =
+  clientIndex = viewInfo->clientIndex;
+  R_FogSpline_GetBlendParameters(&viewInfo->fog,clientIndex,&local_e8);
+  if ((viewInfo->fog).fogSplineBlendCount < 2) {
+    pGVar3 = s_fogSplines.blendParameters + clientIndex;
+    (pGVar3->csParams).blendCount = local_e8.csParams.blendCount;
+    (pGVar3->csParams).rcpMaxDistance = local_e8.csParams.rcpMaxDistance;
+    s_fogSplines.blendParameters[clientIndex].csParams.maxDistance = local_e8.csParams.maxDistance;
+    s_fogSplines.blendParameters[clientIndex].csParams.startDist = local_e8.csParams.startDist;
+    *(undefined8 *)s_fogSplines.blendParameters[clientIndex].csParams.params =
          local_e8.csParams.params[0]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 8) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 8) =
          local_e8.csParams.params[0]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 1) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 1) =
          local_e8.csParams.params[1]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x18) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x18) =
          local_e8.csParams.params[1]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 2) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 2) =
          local_e8.csParams.params[2]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x28) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x28) =
          local_e8.csParams.params[2]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 3) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 3) =
          local_e8.csParams.params[3]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x38) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x38) =
          local_e8.csParams.params[3]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 4) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 4) =
          local_e8.csParams.params[4]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x48) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x48) =
          local_e8.csParams.params[4]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 5) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 5) =
          local_e8.csParams.params[5]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x58) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x58) =
          local_e8.csParams.params[5]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 6) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 6) =
          local_e8.csParams.params[6]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x68) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x68) =
          local_e8.csParams.params[6]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 7) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 7) =
          local_e8.csParams.params[7]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x78) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x78) =
          local_e8.csParams.params[7]._8_8_;
-    s_fogSplines.blendParameters[LVar1].textures[0] = local_e8.textures[0];
-    s_fogSplines.blendParameters[LVar1].textures[1] = local_e8.textures[1];
-    s_fogSplines.blendParameters[LVar1].textures[2] = local_e8.textures[2];
-    s_fogSplines.blendParameters[LVar1].textures[3] = local_e8.textures[3];
-    s_fogSplines.blendParameters[LVar1].textures[4] = local_e8.textures[4];
-    s_fogSplines.blendParameters[LVar1].textures[5] = local_e8.textures[5];
-    bVar2 = false;
+    s_fogSplines.blendParameters[clientIndex].textures[0] = local_e8.textures[0];
+    s_fogSplines.blendParameters[clientIndex].textures[1] = local_e8.textures[1];
+    s_fogSplines.blendParameters[clientIndex].textures[2] = local_e8.textures[2];
+    s_fogSplines.blendParameters[clientIndex].textures[3] = local_e8.textures[3];
+    s_fogSplines.blendParameters[clientIndex].textures[4] = local_e8.textures[4];
+    s_fogSplines.blendParameters[clientIndex].textures[5] = local_e8.textures[5];
+    bVar1 = false;
   }
   else {
     if ((r_fogSplineForceUpdate->current).enabled == false) {
-      iVar3 = memcmp(s_fogSplines.blendParameters + LVar1,&local_e8,0xd0);
-      if (iVar3 == 0) {
-        return iVar3 != 0;
+      iVar2 = memcmp(s_fogSplines.blendParameters + clientIndex,&local_e8,0xd0);
+      if (iVar2 == 0) {
+        return iVar2 != 0;
       }
     }
-    pGVar4 = s_fogSplines.blendParameters + LVar1;
-    (pGVar4->csParams).blendCount = local_e8.csParams.blendCount;
-    (pGVar4->csParams).rcpMaxDistance = local_e8.csParams.rcpMaxDistance;
-    s_fogSplines.blendParameters[LVar1].csParams.maxDistance = local_e8.csParams.maxDistance;
-    s_fogSplines.blendParameters[LVar1].csParams.startDist = local_e8.csParams.startDist;
-    *(undefined8 *)s_fogSplines.blendParameters[LVar1].csParams.params =
+    pGVar3 = s_fogSplines.blendParameters + clientIndex;
+    (pGVar3->csParams).blendCount = local_e8.csParams.blendCount;
+    (pGVar3->csParams).rcpMaxDistance = local_e8.csParams.rcpMaxDistance;
+    s_fogSplines.blendParameters[clientIndex].csParams.maxDistance = local_e8.csParams.maxDistance;
+    s_fogSplines.blendParameters[clientIndex].csParams.startDist = local_e8.csParams.startDist;
+    *(undefined8 *)s_fogSplines.blendParameters[clientIndex].csParams.params =
          local_e8.csParams.params[0]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 8) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 8) =
          local_e8.csParams.params[0]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 1) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 1) =
          local_e8.csParams.params[1]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x18) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x18) =
          local_e8.csParams.params[1]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 2) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 2) =
          local_e8.csParams.params[2]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x28) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x28) =
          local_e8.csParams.params[2]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 3) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 3) =
          local_e8.csParams.params[3]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x38) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x38) =
          local_e8.csParams.params[3]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 4) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 4) =
          local_e8.csParams.params[4]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x48) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x48) =
          local_e8.csParams.params[4]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 5) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 5) =
          local_e8.csParams.params[5]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x58) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x58) =
          local_e8.csParams.params[5]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 6) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 6) =
          local_e8.csParams.params[6]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x68) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x68) =
          local_e8.csParams.params[6]._8_8_;
-    *(undefined8 *)(s_fogSplines.blendParameters[LVar1].csParams.params + 7) =
+    *(undefined8 *)(s_fogSplines.blendParameters[clientIndex].csParams.params + 7) =
          local_e8.csParams.params[7]._0_8_;
-    *(undefined8 *)((longlong)s_fogSplines.blendParameters[LVar1].csParams.params + 0x78) =
+    *(undefined8 *)((longlong)s_fogSplines.blendParameters[clientIndex].csParams.params + 0x78) =
          local_e8.csParams.params[7]._8_8_;
-    s_fogSplines.blendParameters[LVar1].textures[0] = local_e8.textures[0];
-    s_fogSplines.blendParameters[LVar1].textures[1] = local_e8.textures[1];
-    s_fogSplines.blendParameters[LVar1].textures[2] = local_e8.textures[2];
-    s_fogSplines.blendParameters[LVar1].textures[3] = local_e8.textures[3];
-    s_fogSplines.blendParameters[LVar1].textures[4] = local_e8.textures[4];
-    s_fogSplines.blendParameters[LVar1].textures[5] = local_e8.textures[5];
-    bVar2 = true;
+    s_fogSplines.blendParameters[clientIndex].textures[0] = local_e8.textures[0];
+    s_fogSplines.blendParameters[clientIndex].textures[1] = local_e8.textures[1];
+    s_fogSplines.blendParameters[clientIndex].textures[2] = local_e8.textures[2];
+    s_fogSplines.blendParameters[clientIndex].textures[3] = local_e8.textures[3];
+    s_fogSplines.blendParameters[clientIndex].textures[4] = local_e8.textures[4];
+    s_fogSplines.blendParameters[clientIndex].textures[5] = local_e8.textures[5];
+    bVar1 = true;
   }
-  pGVar4->textures[6] = local_e8.textures[6];
-  pGVar4->textures[7] = local_e8.textures[7];
-  return bVar2;
+  pGVar3->textures[6] = local_e8.textures[6];
+  pGVar3->textures[7] = local_e8.textures[7];
+  return bVar1;
 }
 
 
@@ -529,21 +530,22 @@ bool __cdecl R_FogSpline_Update(GfxViewInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_FogSpline_ProcessBlend(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_FogSpline_ProcessBlend
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   LocalClientNum_t LVar1;
   int iVar2;
-  GfxTexture *pGVar3;
+  GfxTexture *texture;
   undefined1 auStackY_138 [32];
   GfxTexture *local_108 [2];
   GfxFogSplineBlendParameters local_f8;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  LVar1 = param_2->clientIndex;
-  R_FogSpline_GetBlendParameters(&param_2->fog,LVar1,&local_f8);
-  if ((param_2->fog).fogSplineBlendCount < 2) {
+  LVar1 = viewInfo->clientIndex;
+  R_FogSpline_GetBlendParameters(&viewInfo->fog,LVar1,&local_f8);
+  if ((viewInfo->fog).fogSplineBlendCount < 2) {
     s_fogSplines.blendParameters[LVar1].csParams.blendCount = local_f8.csParams.blendCount;
     s_fogSplines.blendParameters[LVar1].csParams.rcpMaxDistance = local_f8.csParams.rcpMaxDistance;
     s_fogSplines.blendParameters[LVar1].csParams.maxDistance = local_f8.csParams.maxDistance;
@@ -635,33 +637,33 @@ RB_FogSpline_ProcessBlend(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
     s_fogSplines.blendParameters[LVar1].textures[5] = local_f8.textures[5];
     s_fogSplines.blendParameters[LVar1].textures[6] = local_f8.textures[6];
     s_fogSplines.blendParameters[LVar1].textures[7] = local_f8.textures[7];
-    R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Fog Spline Blend");
+    R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"Fog Spline Blend");
     R_GPU_BeginTimer(GPU_TIMER_FOG_SPLINE_BLEND);
-    pGVar3 = R_Texture_GetResident
-                       (s_fogSplines.fogSplineBlendImage[(int)param_2->clientIndex]->textureId);
+    texture = R_Texture_GetResident
+                        (s_fogSplines.fogSplineBlendImage[(int)viewInfo->clientIndex]->textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,
+              ((CmdBufState *)computeState,texture,0xffffffff,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-    LVar1 = param_2->clientIndex;
-    R_SetComputeShader(param_1,rgp.fogSplineBlend);
-    R_SetComputeTextures(param_1,0,8,s_fogSplines.blendParameters[(int)LVar1].textures);
-    local_108[0] = pGVar3;
-    R_SetComputeRWTextures(param_1,0,1,local_108);
+    R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+    LVar1 = viewInfo->clientIndex;
+    R_SetComputeShader(computeState,rgp.fogSplineBlend);
+    R_SetComputeTextures(computeState,0,8,s_fogSplines.blendParameters[(int)LVar1].textures);
+    local_108[0] = texture;
+    R_SetComputeRWTextures(computeState,0,1,local_108);
     R_UploadAndSetComputeConstants
-              (param_1,0,s_fogSplines.blendParameters + (int)LVar1,0x90,(void *)0x0);
-    R_Dispatch(param_1,2,1,1);
+              (computeState,0,s_fogSplines.blendParameters + (int)LVar1,0x90,(void *)0x0);
+    R_Dispatch(computeState,2,1,1);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,texture,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+    R_HW_FlushResourceTransitions((CmdBufState *)computeState);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
-    R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
+    R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
   }
   return;
 }
@@ -689,7 +691,7 @@ GfxImage * __cdecl R_FogSplineLive_GetImage(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
+bool __cdecl R_FogSplineLive_ProcessToken(char *fogSplineImageValue)
 
 {
   uchar *puVar1;
@@ -697,11 +699,11 @@ bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
   longlong lVar3;
   GfxImage *pGVar4;
   uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  GfxTexture *pGVar8;
-  undefined8 *puVar9;
-  uchar *puVar10;
+  int hr;
+  longlong lVar6;
+  GfxTexture *pGVar7;
+  undefined8 *puVar8;
+  uchar *puVar9;
   undefined1 auStackY_168 [32];
   undefined8 *local_138;
   undefined8 local_130;
@@ -710,19 +712,20 @@ bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (char *)0x0) {
+  if (fogSplineImageValue == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(fogSplineImageValue)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*fogSplineImageValue == '\0') {
     memset(local_118,0,0x100);
   }
   else {
-    if (*param_1 != 'v') {
+    if (*fogSplineImageValue != 'v') {
       return false;
     }
-    if (((param_1[1] != '0') || (param_1[2] != '0')) || (param_1[3] != ':')) {
+    if (((fogSplineImageValue[1] != '0') || (fogSplineImageValue[2] != '0')) ||
+       (fogSplineImageValue[3] != ':')) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x16d,
                          ASSERT_TYPE_SANITY,
@@ -730,12 +733,12 @@ bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
                          ,"%s");
     }
     local_138 = (undefined8 *)CONCAT44(local_138._4_4_,0x100);
-    lVar7 = -1;
+    lVar6 = -1;
     do {
-      lVar3 = lVar7 + 1;
-      lVar7 = lVar7 + 1;
-    } while (param_1[lVar3] != '\0');
-    base64_decode((uchar *)(param_1 + 4),(int)lVar7 - 4,local_118,(ulong *)&local_138);
+      lVar3 = lVar6 + 1;
+      lVar6 = lVar6 + 1;
+    } while (fogSplineImageValue[lVar3] != '\0');
+    base64_decode((uchar *)(fogSplineImageValue + 4),(int)lVar6 - 4,local_118,(ulong *)&local_138);
     if ((int)local_138 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fog_spline.cpp",0x173,
@@ -743,7 +746,7 @@ bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
     }
   }
   pGVar4 = s_fogSplines.fogSplineLive;
-  pGVar8 = R_Texture_GetResident((s_fogSplines.fogSplineLive)->textureId);
+  pGVar7 = R_Texture_GetResident((s_fogSplines.fogSplineLive)->textureId);
   uVar5 = PixelFormat_GetBytesPerPixel(pGVar4->format);
   if (uVar5 != 2) {
                     /* WARNING: Subroutine does not return */
@@ -756,47 +759,47 @@ bool __cdecl R_FogSplineLive_ProcessToken(char *param_1)
     local_130 = 0;
     local_128 = 0;
     local_138 = (undefined8 *)0x0;
-    iVar6 = (**(code **)(*(longlong *)(pGVar8->field0_0x0).basemap + 0x40))
-                      ((pGVar8->field0_0x0).basemap,0,&local_130,&local_138);
-    if (iVar6 < 0) {
-      R_ErrorDescription(iVar6);
+    hr = (**(code **)(*(longlong *)(pGVar7->field0_0x0).basemap + 0x40))
+                   ((pGVar7->field0_0x0).basemap,0,&local_130,&local_138);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x143db8f20);
     }
-    puVar10 = local_118;
-    lVar7 = 2;
-    puVar9 = local_138;
+    puVar9 = local_118;
+    lVar6 = 2;
+    puVar8 = local_138;
     do {
-      uVar2 = *(undefined8 *)(puVar10 + 8);
-      *puVar9 = *(undefined8 *)puVar10;
-      puVar9[1] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x18);
-      puVar9[2] = *(undefined8 *)(puVar10 + 0x10);
-      puVar9[3] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x28);
-      puVar9[4] = *(undefined8 *)(puVar10 + 0x20);
-      puVar9[5] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x38);
-      puVar9[6] = *(undefined8 *)(puVar10 + 0x30);
-      puVar9[7] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x48);
-      puVar9[8] = *(undefined8 *)(puVar10 + 0x40);
-      puVar9[9] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x58);
-      puVar9[10] = *(undefined8 *)(puVar10 + 0x50);
-      puVar9[0xb] = uVar2;
-      uVar2 = *(undefined8 *)(puVar10 + 0x68);
-      puVar9[0xc] = *(undefined8 *)(puVar10 + 0x60);
-      puVar9[0xd] = uVar2;
-      puVar1 = puVar10 + 0x70;
-      uVar2 = *(undefined8 *)(puVar10 + 0x78);
-      puVar10 = puVar10 + 0x80;
-      puVar9[0xe] = *(undefined8 *)puVar1;
-      puVar9[0xf] = uVar2;
-      lVar7 = lVar7 + -1;
-      puVar9 = puVar9 + 0x10;
-    } while (lVar7 != 0);
-    (**(code **)(*(longlong *)(pGVar8->field0_0x0).basemap + 0x48))
-              ((pGVar8->field0_0x0).basemap,0,0);
+      uVar2 = *(undefined8 *)(puVar9 + 8);
+      *puVar8 = *(undefined8 *)puVar9;
+      puVar8[1] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x18);
+      puVar8[2] = *(undefined8 *)(puVar9 + 0x10);
+      puVar8[3] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x28);
+      puVar8[4] = *(undefined8 *)(puVar9 + 0x20);
+      puVar8[5] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x38);
+      puVar8[6] = *(undefined8 *)(puVar9 + 0x30);
+      puVar8[7] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x48);
+      puVar8[8] = *(undefined8 *)(puVar9 + 0x40);
+      puVar8[9] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x58);
+      puVar8[10] = *(undefined8 *)(puVar9 + 0x50);
+      puVar8[0xb] = uVar2;
+      uVar2 = *(undefined8 *)(puVar9 + 0x68);
+      puVar8[0xc] = *(undefined8 *)(puVar9 + 0x60);
+      puVar8[0xd] = uVar2;
+      puVar1 = puVar9 + 0x70;
+      uVar2 = *(undefined8 *)(puVar9 + 0x78);
+      puVar9 = puVar9 + 0x80;
+      puVar8[0xe] = *(undefined8 *)puVar1;
+      puVar8[0xf] = uVar2;
+      lVar6 = lVar6 + -1;
+      puVar8 = puVar8 + 0x10;
+    } while (lVar6 != 0);
+    (**(code **)(*(longlong *)(pGVar7->field0_0x0).basemap + 0x48))
+              ((pGVar7->field0_0x0).basemap,0,0);
     return true;
   }
                     /* WARNING: Subroutine does not return */

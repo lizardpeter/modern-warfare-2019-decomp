@@ -11,29 +11,29 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddSingleAnimScript(EntryLoadScriptArray *param_1,char *param_2,char *param_3)
+void __cdecl AddSingleAnimScript(EntryLoadScriptArray *loadArray,char *name,char *subdir)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   undefined1 auStackY_d8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\g_scr_load_obj_sp_entry.cpp",
                        10,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (subdir == (char *)0x0) {
     Com_sprintf(local_a8,0x80,"scripts/anim/%s%s");
   }
   else {
     Com_sprintf(local_a8,0x80,"scripts/anim/%s/%s%s");
   }
-  psVar1 = ScriptContext_Server();
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_a8,"main",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_a8,"end_script",0);
+  scrContext = ScriptContext_Server();
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_a8,"main",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_a8,"end_script",0);
   return;
 }
 
@@ -49,11 +49,11 @@ void __cdecl AddSingleAnimScript(EntryLoadScriptArray *param_1,char *param_2,cha
 
 void __cdecl
 AddLoadScriptAndLabelFunction
-          (EntryLoadScriptArray *param_1,scrContext_t *param_2,char *param_3,char *param_4,
-          int param_5)
+          (EntryLoadScriptArray *loadArray,scrContext_t *scrContext,char *scriptfile,char *label,
+          int enforceExists)
 
 {
-  AddScriptAndLabel((int *)0x0,param_1,param_2,param_3,param_4,param_5);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,scriptfile,label,enforceExists);
   return;
 }
 
@@ -67,13 +67,13 @@ AddLoadScriptAndLabelFunction
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddCivilianAnimScripts(EntryLoadScriptArray *param_1)
+void __cdecl AddCivilianAnimScripts(EntryLoadScriptArray *loadArray)
 
 {
-  AddSingleAnimScript(param_1,"civilian_death","civilian");
-  AddSingleAnimScript(param_1,"civilian_init","civilian");
-  AddSingleAnimScript(param_1,"civilian_pain","civilian");
-  AddSingleAnimScript(param_1,"civilian_scripted","civilian");
+  AddSingleAnimScript(loadArray,"civilian_death","civilian");
+  AddSingleAnimScript(loadArray,"civilian_init","civilian");
+  AddSingleAnimScript(loadArray,"civilian_pain","civilian");
+  AddSingleAnimScript(loadArray,"civilian_scripted","civilian");
   return;
 }
 
@@ -89,7 +89,7 @@ void __cdecl AddCivilianAnimScripts(EntryLoadScriptArray *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScrSP_LoadScripts_entry_a(EntryLoadScriptArray *param_1)
+void __cdecl GScrSP_LoadScripts_entry_a(EntryLoadScriptArray *loadArray)
 
 {
   scrContext_t *psVar1;
@@ -100,16 +100,16 @@ void __cdecl GScrSP_LoadScripts_entry_a(EntryLoadScriptArray *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
   psVar1 = ScriptContext_Server();
   Core_strcpy(local_98,0x80,"scripts/code/delete.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"main",1);
+  AddScriptAndLabel((int *)0x0,loadArray,psVar1,local_98,"main",1);
   Core_strcpy(local_98,0x80,"scripts/code/struct.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"initstructs",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"createstruct",1);
-  AddSingleAnimScript(param_1,"death",(char *)0x0);
-  AddSingleAnimScript(param_1,"init",(char *)0x0);
-  AddSingleAnimScript(param_1,"pain",(char *)0x0);
-  AddSingleAnimScript(param_1,"scripted",(char *)0x0);
+  AddScriptAndLabel((int *)0x0,loadArray,psVar1,local_98,"initstructs",1);
+  AddScriptAndLabel((int *)0x0,loadArray,psVar1,local_98,"createstruct",1);
+  AddSingleAnimScript(loadArray,"death",(char *)0x0);
+  AddSingleAnimScript(loadArray,"init",(char *)0x0);
+  AddSingleAnimScript(loadArray,"pain",(char *)0x0);
+  AddSingleAnimScript(loadArray,"scripted",(char *)0x0);
   psVar1 = ScriptContext_Server();
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,"scripts/anim/scripted.gsc","init",1);
+  AddScriptAndLabel((int *)0x0,loadArray,psVar1,"scripts/anim/scripted.gsc","init",1);
   return;
 }
 
@@ -125,18 +125,18 @@ void __cdecl GScrSP_LoadScripts_entry_a(EntryLoadScriptArray *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScrSP_LoadScripts_entry_b(EntryLoadScriptArray *param_1,char *param_2)
+void __cdecl GScrSP_LoadScripts_entry_b(EntryLoadScriptArray *loadArray,char *mapname)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   undefined1 auStackY_c8 [32];
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  psVar1 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Com_sprintf(local_98,0x80,"scripts/sp/maps/%s/%s%s");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"main",0);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"main",0);
   return;
 }
 
@@ -152,38 +152,38 @@ void __cdecl GScrSP_LoadScripts_entry_b(EntryLoadScriptArray *param_1,char *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScrSP_LoadScripts_entry_c(EntryLoadScriptArray *param_1,char *param_2)
+void __cdecl GScrSP_LoadScripts_entry_c(EntryLoadScriptArray *loadArray,char *mapname)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   undefined1 auStackY_c8 [32];
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  psVar1 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Core_strcpy(local_98,0x80,"scripts/aitypes/bt_util.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"bt_getfunction",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"bt_getfunction",1);
   Core_strcpy(local_98,0x80,"scripts/asm/asm.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"asm_getfunction",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"asm_getparams",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"asm_getgenerichandler",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"asm_getfunction",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"asm_getparams",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"asm_getgenerichandler",1);
   Core_strcpy(local_98,0x80,"scripts/code/ai.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"free_expendable",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"free_expendable",1);
   Core_strcpy(local_98,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"scriptable_initialize",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"scriptable_initialize",1);
   Core_strcpy(local_98,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"scriptable_post_initialize",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"scriptable_post_initialize",1);
   Core_strcpy(local_98,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"scriptable_used",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"scriptable_used",1);
   Core_strcpy(local_98,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"scriptable_touched",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"scriptable_touched",1);
   Core_strcpy(local_98,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"scriptable_notify_callback",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"scriptable_notify_callback",1);
   Core_strcpy(local_98,0x80,"scripts/common/interactive.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"entity_used",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"entity_used",1);
   Core_strcpy(local_98,0x80,"scripts/common/ui.gsc");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"lui_notify_callback",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"lui_notify_callback",1);
   return;
 }
 
@@ -199,20 +199,20 @@ void __cdecl GScrSP_LoadScripts_entry_c(EntryLoadScriptArray *param_1,char *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddScriptsForActor(EntryLoadScriptArray *param_1,char *param_2)
+void __cdecl AddScriptsForActor(EntryLoadScriptArray *loadArray,char *classname)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   undefined1 auStackY_c8 [32];
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  psVar1 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Com_sprintf(local_98,0x80,"aitype/%s%s");
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"main",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"precache",1);
-  AddScriptAndLabel((int *)0x0,param_1,psVar1,local_98,"spawner",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"main",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"precache",1);
+  AddScriptAndLabel((int *)0x0,loadArray,scrContext,local_98,"spawner",1);
   return;
 }
 

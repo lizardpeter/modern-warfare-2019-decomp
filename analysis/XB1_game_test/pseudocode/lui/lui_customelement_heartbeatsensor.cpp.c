@@ -24,29 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 HeartbeatSensorData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<HeartbeatSensorData>
-          (LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<HeartbeatSensorData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   HeartbeatSensorData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x878);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x878);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x878);
   return _Dst;
 }
@@ -77,25 +76,25 @@ void __thiscall SecureVec2::~SecureVec2(SecureVec2 *this)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 HeartbeatSensorData * __cdecl
-LUIElement_HeartbeatSensor_GetData(LUIElement *param_1,lua_State *param_2)
+LUIElement_HeartbeatSensor_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_heartbeatsensor.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_heartbeatsensor.cpp"
                        ,0x4c,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -109,16 +108,15 @@ LUIElement_HeartbeatSensor_GetData(LUIElement *param_1,lua_State *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 HeartbeatSensorData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<HeartbeatSensorData>
-          (LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<HeartbeatSensorData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -139,7 +137,7 @@ LUI_LUIElement_RetrieveCustomElementData<HeartbeatSensorData>
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1)
+void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *data)
 
 {
   dvar_t *pdVar1;
@@ -147,14 +145,14 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
   
   pdVar2 = DVARFLT_heartbeatSensorTabletRange;
   pdVar1 = DVARFLT_heartbeatSensorEMPMaxDrawRange;
-  if (param_1->targetRTT == EMP) {
+  if (data->targetRTT == EMP) {
     if (DVARFLT_heartbeatSensorEMPMaxDrawRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_heartbeatSensorEMPMaxDrawRange);
-    param_1->maxDrawRange = (float)(pdVar1->current).integer;
+    data->maxDrawRange = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_heartbeatSensorEMPRange;
     if (DCONST_DVARFLT_heartbeatSensorEMPRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -162,7 +160,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorEMPRange);
-    param_1->range = (float)(pdVar1->current).integer;
+    data->range = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_heartbeatSensorEMPIconSize;
     if (DCONST_DVARFLT_heartbeatSensorEMPIconSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -170,7 +168,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorEMPIconSize);
-    param_1->iconSize = (float)(pdVar1->current).integer;
+    data->iconSize = (float)(pdVar1->current).integer;
     pdVar1 = DVARINT_heartbeatSensorEMPNextPingTime;
     if (DVARINT_heartbeatSensorEMPNextPingTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -178,9 +176,9 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_heartbeatSensorEMPNextPingTime);
-    param_1->nextPingTime = (pdVar1->current).integer;
-    param_1->clampRadius = 240.0;
-    param_1->verticalPingOffset = 130.0;
+    data->nextPingTime = (pdVar1->current).integer;
+    data->clampRadius = 240.0;
+    data->verticalPingOffset = 130.0;
     pdVar1 = DCONST_DVARINT_heartbeatSensorEMPSweepDuration;
     if (DCONST_DVARINT_heartbeatSensorEMPSweepDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -188,7 +186,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_heartbeatSensorEMPSweepDuration);
-    param_1->duration = (pdVar1->current).integer;
+    data->duration = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_heartbeatSensorEMPSweepRadius;
     if (DCONST_DVARFLT_heartbeatSensorEMPSweepRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -196,7 +194,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorEMPSweepRadius);
-    param_1->sweepRadius = (float)(pdVar1->current).integer;
+    data->sweepRadius = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_heartbeatSensorEMPSweepDuration;
     if (DCONST_DVARINT_heartbeatSensorEMPSweepDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -204,16 +202,16 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_heartbeatSensorEMPSweepDuration);
-    param_1->sweepDuration = (pdVar1->current).integer;
+    data->sweepDuration = (pdVar1->current).integer;
   }
-  else if (param_1->targetRTT == TABLET) {
+  else if (data->targetRTT == TABLET) {
     if (DVARFLT_heartbeatSensorTabletRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_heartbeatSensorTabletRange);
-    param_1->range = (float)(pdVar2->current).integer;
+    data->range = (float)(pdVar2->current).integer;
     pdVar1 = DCONST_DVARFLT_heartbeatSensorTabletIconSize;
     if (DCONST_DVARFLT_heartbeatSensorTabletIconSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -221,9 +219,9 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorTabletIconSize);
-    param_1->iconSize = (float)(pdVar1->current).integer;
-    param_1->clampRadius = 500.0;
-    param_1->verticalPingOffset = 170.0;
+    data->iconSize = (float)(pdVar1->current).integer;
+    data->clampRadius = 500.0;
+    data->verticalPingOffset = 170.0;
     pdVar1 = DCONST_DVARINT_heartbeatSensorTabletSweepDuration;
     if (DCONST_DVARINT_heartbeatSensorTabletSweepDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -231,7 +229,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_heartbeatSensorTabletSweepDuration);
-    param_1->duration = (pdVar1->current).integer;
+    data->duration = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_heartbeatSensorTabletSweepRadius;
     if (DCONST_DVARFLT_heartbeatSensorTabletSweepRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -239,7 +237,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorTabletSweepRadius);
-    param_1->sweepRadius = (float)(pdVar1->current).integer;
+    data->sweepRadius = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_heartbeatSensorTabletSweepDuration;
     if (DCONST_DVARINT_heartbeatSensorTabletSweepDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -247,7 +245,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_heartbeatSensorTabletSweepDuration);
-    param_1->sweepDuration = (pdVar1->current).integer;
+    data->sweepDuration = (pdVar1->current).integer;
     pdVar1 = DVARINT_heartbeatSensorTabletNextPingTime;
     if (DVARINT_heartbeatSensorTabletNextPingTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -255,7 +253,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_heartbeatSensorTabletNextPingTime);
-    param_1->nextPingTime = (pdVar1->current).integer;
+    data->nextPingTime = (pdVar1->current).integer;
     pdVar1 = DVARFLT_heartbeatSensorTabletMaxDrawRange;
     if (DVARFLT_heartbeatSensorTabletMaxDrawRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -263,7 +261,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_heartbeatSensorTabletMaxDrawRange);
-    param_1->maxDrawRange = (float)(pdVar1->current).integer;
+    data->maxDrawRange = (float)(pdVar1->current).integer;
   }
   return;
 }
@@ -303,7 +301,7 @@ void __cdecl LUIElement_HeartbeatSensor_SetSettings(HeartbeatSensorData *param_1
 
 void __cdecl
 LUIElement_HeartbeatSensor_ProcessEntities
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM)
 
 {
   CgCompassSystem *pCVar1;
@@ -336,8 +334,8 @@ LUIElement_HeartbeatSensor_ProcessEntities
   
   local_a0 = 0xfffffffffffffffe;
   local_90 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_b8 = CG_GetLocalClientGlobals(param_1);
-  pHVar9 = LUIElement_HeartbeatSensor_GetData(param_2,param_3);
+  local_b8 = CG_GetLocalClientGlobals(localClientNum);
+  pHVar9 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
   fVar15 = I_fclamp(pHVar9->maxDrawRange,pHVar9->range,pHVar9->maxDrawRange);
   fVar15 = fVar15 * fVar15;
   GVar5 = Com_GameMode_GetActiveGameMode();
@@ -346,21 +344,21 @@ LUIElement_HeartbeatSensor_ProcessEntities
   }
   else if (CgCompassSystem::ms_allocatedType == MP) {
 LAB_140b4b1ce:
-    if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+    if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                          ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                         );
     }
-    pCVar1 = CgCompassSystem::ms_compassSystemArray[(int)param_1];
+    pCVar1 = CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
     uVar12 = 0;
     auVar18 = ZEXT464(0x7f7fffff);
     iVar7 = (**(code **)(pCVar1->_padding_ + 8))(pCVar1);
@@ -428,7 +426,8 @@ LAB_140b4b2ea:
         else {
           puVar10 = (undefined4 *)(**(code **)pCVar1->_padding_)();
           lVar11 = (**(code **)pCVar1->_padding_)(pCVar1,uVar14);
-          bVar6 = CG_Players_ShouldHidePlayerFromLocalPlayer(param_1,*(int *)(lVar11 + 0x70));
+          bVar6 = CG_Players_ShouldHidePlayerFromLocalPlayer(localClientNum,*(int *)(lVar11 + 0x70))
+          ;
           if (!bVar6) goto LAB_140b4b2ea;
         }
 LAB_140b4b49f:
@@ -489,30 +488,30 @@ LAB_140b4b49f:
 
 void __cdecl
 LUI_Element_HeartbeatSensor_RenderBlips
-          (LocalClientNum_t param_1,LUIElement *param_2,rectDef_s *param_3,rectDef_s *param_4,
-          vec2_t *param_5,vec2_t param_6,float *param_7,float *param_8,lua_State *param_9)
+          (LocalClientNum_t localClientNum,LUIElement *element,rectDef_s *rect,rectDef_s *scaledRect
+          ,vec2_t *yawVector,vec2_t pingStartPos,float *centerX,float *centerY,lua_State *luaVM)
 
 {
   float fVar1;
   undefined4 uVar2;
   undefined4 uVar3;
   dvar_t *pdVar4;
-  uint uVar5;
-  HeartbeatSensorData *pHVar6;
-  cg_t *pcVar7;
-  HeartbeatSensorData *pHVar8;
-  ulonglong uVar9;
-  float *pfVar10;
+  uint id;
+  HeartbeatSensorData *pHVar5;
+  cg_t *pcVar6;
+  HeartbeatSensorData *pHVar7;
+  ulonglong uVar8;
+  float *pfVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
+  float alphaScale;
+  float maskRotation;
+  float centerX_00;
+  float centerY_00;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_1f8 [32];
   float local_168;
   float local_164;
@@ -533,15 +532,15 @@ LUI_Element_HeartbeatSensor_RenderBlips
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_128 = param_6;
-  local_150 = param_7;
-  local_158 = param_8;
-  local_140 = param_3;
-  pHVar6 = LUIElement_HeartbeatSensor_GetData(param_2,param_9);
-  if (pHVar6->numBlipsInFrame != 0) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
-    local_130 = pcVar7;
-    local_148 = CgCompassSystem::GetCompassSystem(param_1);
+  local_128 = pingStartPos;
+  local_150 = centerX;
+  local_158 = centerY;
+  local_140 = rect;
+  pHVar5 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
+  if (pHVar5->numBlipsInFrame != 0) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    local_130 = pcVar6;
+    local_148 = CgCompassSystem::GetCompassSystem(localClientNum);
     pdVar4 = DCONST_DVARFLT_heartbeatSensorAlphaFalloff;
     if (DCONST_DVARFLT_heartbeatSensorAlphaFalloff == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -549,17 +548,17 @@ LUI_Element_HeartbeatSensor_RenderBlips
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorAlphaFalloff);
-    fVar20 = (float)(pdVar4->current).integer;
-    local_138 = ScrPlace_GetActivePlacement(param_1);
+    fVar15 = (float)(pdVar4->current).integer;
+    local_138 = ScrPlace_GetActivePlacement(localClientNum);
     pdVar4 = DCONST_DVARBOOL_hearbeatSensorUseCurrentOrientation;
-    local_108.horzAlign = param_4->horzAlign;
-    local_108.vertAlign = param_4->vertAlign;
-    local_108._18_2_ = *(undefined2 *)&param_4->field_0x12;
-    uVar2 = param_4->x;
-    uVar3 = param_4->w;
-    local_108.h = *local_158 + pHVar6->verticalPingOffset;
+    local_108.horzAlign = scaledRect->horzAlign;
+    local_108.vertAlign = scaledRect->vertAlign;
+    local_108._18_2_ = *(undefined2 *)&scaledRect->field_0x12;
+    uVar2 = scaledRect->x;
+    uVar3 = scaledRect->w;
+    local_108.h = *local_158 + pHVar5->verticalPingOffset;
     local_108.w = (float)uVar3;
-    local_108.y = param_4->y + pHVar6->verticalPingOffset;
+    local_108.y = scaledRect->y + pHVar5->verticalPingOffset;
     local_108.x = (float)uVar2;
     if (DCONST_DVARBOOL_hearbeatSensorUseCurrentOrientation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -568,70 +567,71 @@ LUI_Element_HeartbeatSensor_RenderBlips
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_hearbeatSensorUseCurrentOrientation);
     if ((pdVar4->current).enabled == false) {
-      local_120.v[0] = (pHVar6->playerYawInFrame).v[0];
-      local_120.v[1] = (pHVar6->playerYawInFrame).v[1];
+      local_120.v[0] = (pHVar5->playerYawInFrame).v[0];
+      local_120.v[1] = (pHVar5->playerYawInFrame).v[1];
     }
     else {
-      local_120.v[0] = param_5->v[0];
-      local_120.v[1] = param_5->v[1];
+      local_120.v[0] = yawVector->v[0];
+      local_120.v[1] = yawVector->v[1];
     }
-    fVar16 = 1.0;
-    fVar17 = 0.0;
-    pfVar10 = local_158;
-    if (pHVar6->targetRTT == TABLET) {
-      fVar14 = param_2->bottom - param_2->top;
-      fVar12 = param_2->right - param_2->left;
-      LUI_Render_GetViewportSize(param_1,&local_118);
-      pfVar10 = local_158;
-      LUI_Render_PushMask(param_1,*local_150,*local_158 - pHVar6->verticalPingOffset,fVar12,fVar14,
-                          fVar17,fVar16,fVar17,false,fVar17,fVar17,fVar16,fVar16,&local_118,
-                          pHVar6->blipTabletMask);
+    alphaScale = 1.0;
+    maskRotation = 0.0;
+    pfVar9 = local_158;
+    if (pHVar5->targetRTT == TABLET) {
+      fVar13 = element->bottom - element->top;
+      fVar11 = element->right - element->left;
+      LUI_Render_GetViewportSize(localClientNum,&local_118);
+      pfVar9 = local_158;
+      LUI_Render_PushMask(localClientNum,*local_150,*local_158 - pHVar5->verticalPingOffset,fVar11,
+                          fVar13,maskRotation,alphaScale,maskRotation,false,maskRotation,
+                          maskRotation,alphaScale,alphaScale,&local_118,pHVar5->blipTabletMask);
     }
-    uVar9 = 0;
+    uVar8 = 0;
     local_15c = 0;
-    if (pHVar6->numBlipsInFrame != 0) {
-      fVar14 = local_128._4_4_;
-      fVar12 = (float)(undefined4)local_128;
+    if (pHVar5->numBlipsInFrame != 0) {
+      fVar13 = local_128._4_4_;
+      fVar11 = (float)(undefined4)local_128;
       do {
-        local_110 = pHVar6->blipLocations[uVar9];
+        local_110 = pHVar5->blipLocations[uVar8];
         CgCompassSystem::WorldPosToCompass
-                  (local_148,COMPASS_TYPE_PARTIAL,false,&local_108,fVar17,&local_120,
-                   &pHVar6->playerPositionInFrame,&local_110,&local_118,&local_f0);
+                  (local_148,COMPASS_TYPE_PARTIAL,false,&local_108,maskRotation,&local_120,
+                   &pHVar5->playerPositionInFrame,&local_110,&local_118,&local_f0);
         local_168 = local_118.v[0] + *local_150;
-        local_160 = pHVar6->iconSize;
-        local_164 = local_118.v[1] + *pfVar10 + pHVar6->verticalPingOffset;
+        local_160 = pHVar5->iconSize;
+        local_164 = local_118.v[1] + *pfVar9 + pHVar5->verticalPingOffset;
         local_128._0_4_ = local_160;
         ScrPlace_ApplyRect(local_138,&local_168,&local_164,(float *)&local_128,&local_160,
                            (uint)local_140->horzAlign,(uint)local_140->vertAlign);
-        fVar13 = pHVar6->clampRadius;
-        fVar15 = local_168 - fVar12;
-        fVar1 = local_164 - fVar14;
-        fVar11 = SQRT(fVar1 * fVar1 + fVar15 * fVar15);
-        fVar18 = local_168;
-        fVar19 = local_164;
-        if (fVar13 < fVar11) {
-          fVar11 = fVar16 / fVar11;
-          fVar19 = fVar1 * fVar13 * fVar11 + fVar14;
-          fVar18 = fVar15 * fVar13 * fVar11 + fVar12;
+        fVar12 = pHVar5->clampRadius;
+        fVar14 = local_168 - fVar11;
+        fVar1 = local_164 - fVar13;
+        fVar10 = SQRT(fVar1 * fVar1 + fVar14 * fVar14);
+        centerX_00 = local_168;
+        centerY_00 = local_164;
+        if (fVar12 < fVar10) {
+          fVar10 = alphaScale / fVar10;
+          centerY_00 = fVar1 * fVar12 * fVar10 + fVar13;
+          centerX_00 = fVar14 * fVar12 * fVar10 + fVar11;
         }
-        if (pHVar6->endTime < pcVar7->time) {
-          fVar15 = fVar16 - (float)(pcVar7->time - pHVar6->endTime) /
-                            ((float)pHVar6->nextPingTime * fVar20);
+        if (pHVar5->endTime < pcVar6->time) {
+          fVar14 = alphaScale -
+                   (float)(pcVar6->time - pHVar5->endTime) / ((float)pHVar5->nextPingTime * fVar15);
         }
         else {
-          fVar15 = fVar17;
-          pHVar8 = LUIElement_HeartbeatSensor_GetData(param_2,param_9);
-          fVar13 = (fVar14 - fVar19) * (fVar14 - fVar19) + (fVar12 - fVar18) * (fVar12 - fVar18);
-          if ((fVar13 <= pHVar8->currentRadius * pHVar8->currentRadius) &&
-             (fVar15 = fVar16, pHVar8 = LUIElement_HeartbeatSensor_GetData(param_2,param_9),
-             pfVar10 = local_158, pHVar8->shouldPong != false)) {
-            pcVar7 = CG_GetLocalClientGlobals(param_1);
-            uVar5 = SND_PlaySoundAlias(PONG_SOUND_ALIAS,param_1,
-                                       (int)(pcVar7->predictedPlayerState).groundEntityNum,
-                                       &(pcVar7->predictedPlayerState).origin,0,SASYS_CGAME);
+          fVar14 = maskRotation;
+          pHVar7 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
+          fVar12 = (fVar13 - centerY_00) * (fVar13 - centerY_00) +
+                   (fVar11 - centerX_00) * (fVar11 - centerX_00);
+          if ((fVar12 <= pHVar7->currentRadius * pHVar7->currentRadius) &&
+             (fVar14 = alphaScale, pHVar7 = LUIElement_HeartbeatSensor_GetData(element,luaVM),
+             pfVar9 = local_158, pHVar7->shouldPong != false)) {
+            pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+            id = SND_PlaySoundAlias(PONG_SOUND_ALIAS,localClientNum,
+                                    (int)(pcVar6->predictedPlayerState).groundEntityNum,
+                                    &(pcVar6->predictedPlayerState).origin,0,SASYS_CGAME);
             pdVar4 = DCONST_DVARFLT_heartbeatSensorMaxPitchRange;
-            if (uVar5 != 0) {
-              fVar13 = SQRT(fVar13);
+            if (id != 0) {
+              fVar12 = SQRT(fVar12);
               if (DCONST_DVARFLT_heartbeatSensorMaxPitchRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -639,7 +639,7 @@ LUI_Element_HeartbeatSensor_RenderBlips
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorMaxPitchRange);
-              fVar13 = I_fclamp(fVar13 / (pdVar4->current).value,fVar17,fVar16);
+              fVar12 = I_fclamp(fVar12 / (pdVar4->current).value,maskRotation,alphaScale);
               pdVar4 = DCONST_DVARFLT_heartbeatSensorPitchShiftValue;
               if (DCONST_DVARFLT_heartbeatSensorPitchShiftValue == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -648,24 +648,25 @@ LUI_Element_HeartbeatSensor_RenderBlips
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorPitchShiftValue);
-              SND_ScaleVoicePitchById(uVar5,(fVar16 - fVar13) * (pdVar4->current).value + fVar13,0);
-              uVar9 = (ulonglong)local_15c;
+              SND_ScaleVoicePitchById(id,(alphaScale - fVar12) * (pdVar4->current).value + fVar12,0)
+              ;
+              uVar8 = (ulonglong)local_15c;
             }
-            pHVar8->shouldPong = false;
-            pcVar7 = local_130;
-            pfVar10 = local_158;
+            pHVar7->shouldPong = false;
+            pcVar6 = local_130;
+            pfVar9 = local_158;
           }
         }
         LUI_Render_DrawQuadRotated
-                  (param_1,param_2,fVar18,fVar19,(float)(undefined4)local_128,local_160,fVar17,
-                   fVar17,fVar16,fVar16,fVar17,fVar16,fVar16,fVar16,fVar15,pHVar6->pingIcon,param_9)
-        ;
-        local_15c = (int)uVar9 + 1;
-        uVar9 = (ulonglong)local_15c;
-      } while (local_15c < pHVar6->numBlipsInFrame);
+                  (localClientNum,element,centerX_00,centerY_00,(float)(undefined4)local_128,
+                   local_160,maskRotation,maskRotation,alphaScale,alphaScale,maskRotation,alphaScale
+                   ,alphaScale,alphaScale,fVar14,pHVar5->pingIcon,luaVM);
+        local_15c = (int)uVar8 + 1;
+        uVar8 = (ulonglong)local_15c;
+      } while (local_15c < pHVar5->numBlipsInFrame);
     }
-    if (pHVar6->targetRTT == TABLET) {
-      LUI_Render_PopMask(param_1);
+    if (pHVar5->targetRTT == TABLET) {
+      LUI_Render_PopMask(localClientNum);
     }
   }
   return;
@@ -704,19 +705,19 @@ LUI_Element_HeartbeatSensor_RenderBlips
 
 void __cdecl
 LUIElement_HeartbeatSensor_Sweep
-          (LocalClientNum_t param_1,LUIElement *param_2,rectDef_s *param_3,vec2_t param_4,
-          vec2_t *param_5,SecureVec3 *param_6,lua_State *param_7)
+          (LocalClientNum_t localClientNum,LUIElement *element,rectDef_s *rect,vec2_t pos,
+          vec2_t *yawVector,SecureVec3 *tmpRefdefOrg,lua_State *luaVM)
 
 {
   byte bVar1;
   byte bVar2;
   int iVar3;
   float fVar4;
-  char *pcVar5;
-  HeartbeatSensorData *pHVar6;
-  cg_t *pcVar7;
-  ScreenPlacement *pSVar8;
-  float fVar9;
+  char *aliasName;
+  HeartbeatSensorData *pHVar5;
+  cg_t *pcVar6;
+  ScreenPlacement *scrPlace;
+  float fVar7;
   undefined1 auStackY_f8 [32];
   float local_68;
   float local_64;
@@ -724,41 +725,41 @@ LUIElement_HeartbeatSensor_Sweep
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_60 = param_4;
-  pHVar6 = LUIElement_HeartbeatSensor_GetData(param_2,param_7);
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pcVar5 = PING_SOUND_ALIAS;
-  if (pHVar6->startTime < 0) {
-    iVar3 = pcVar7->time;
-    pHVar6->startTime = iVar3;
-    pHVar6->endTime = iVar3 + pHVar6->duration;
-    SND_PlaySoundAlias(pcVar5,param_1,(int)(pcVar7->predictedPlayerState).groundEntityNum,
-                       &(pcVar7->predictedPlayerState).origin,0,SASYS_CGAME);
-    pHVar6->shouldPong = true;
+  local_60 = pos;
+  pHVar5 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  aliasName = PING_SOUND_ALIAS;
+  if (pHVar5->startTime < 0) {
+    iVar3 = pcVar6->time;
+    pHVar5->startTime = iVar3;
+    pHVar5->endTime = iVar3 + pHVar5->duration;
+    SND_PlaySoundAlias(aliasName,localClientNum,(int)(pcVar6->predictedPlayerState).groundEntityNum,
+                       &(pcVar6->predictedPlayerState).origin,0,SASYS_CGAME);
+    pHVar5->shouldPong = true;
   }
   else {
-    if (pcVar7->time <= pHVar6->nextPingTime + pHVar6->endTime) goto LAB_140b4bd74;
-    pHVar6->startTime = -1;
+    if (pcVar6->time <= pHVar5->nextPingTime + pHVar5->endTime) goto LAB_140b4bd74;
+    pHVar5->startTime = -1;
   }
-  (pHVar6->playerPositionInFrame)._s_1 = *(vec2_t_s_1 *)&param_6->field0_0x0;
-  pHVar6->playerYawInFrame = *param_5;
-  LUIElement_HeartbeatSensor_ProcessEntities(param_1,param_2,param_7);
+  (pHVar5->playerPositionInFrame)._s_1 = *(vec2_t_s_1 *)&tmpRefdefOrg->field0_0x0;
+  pHVar5->playerYawInFrame = *yawVector;
+  LUIElement_HeartbeatSensor_ProcessEntities(localClientNum,element,luaVM);
 LAB_140b4bd74:
-  fVar9 = (float)(pcVar7->time - pHVar6->startTime) / (float)pHVar6->sweepDuration;
-  fVar4 = fVar9 * pHVar6->sweepRadius;
+  fVar7 = (float)(pcVar6->time - pHVar5->startTime) / (float)pHVar5->sweepDuration;
+  fVar4 = fVar7 * pHVar5->sweepRadius;
   local_64 = fVar4 * 2.0;
-  pHVar6->currentRadius = fVar4;
-  bVar1 = param_3->vertAlign;
-  bVar2 = param_3->horzAlign;
-  local_68 = ((float)pHVar6->sweepCircle->height * local_64) / (float)pHVar6->sweepCircle->width;
+  pHVar5->currentRadius = fVar4;
+  bVar1 = rect->vertAlign;
+  bVar2 = rect->horzAlign;
+  local_68 = ((float)pHVar5->sweepCircle->height * local_64) / (float)pHVar5->sweepCircle->width;
   local_60._4_4_ = local_68 * -0.5 + local_60._4_4_;
-  pSVar8 = ScrPlace_GetActivePlacement(param_1);
-  ScrPlace_ApplyRect(pSVar8,(float *)&local_60,(float *)((longlong)&local_60 + 4),&local_64,
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  ScrPlace_ApplyRect(scrPlace,(float *)&local_60,(float *)((longlong)&local_60 + 4),&local_64,
                      &local_68,(uint)bVar2,(uint)bVar1);
-  (pHVar6->sweepCenterPosition)._s_1 = (vec2_t_s_1)local_60;
+  (pHVar5->sweepCenterPosition)._s_1 = (vec2_t_s_1)local_60;
   LUI_Render_DrawQuadRotated
-            (param_1,param_2,(float)local_60,local_60._4_4_,local_64,local_68,0.0,0.0,1.0,1.0,0.0,
-             1.0,1.0,1.0,1.0 - fVar9,pHVar6->sweepCircle,param_7);
+            (localClientNum,element,(float)local_60,local_60._4_4_,local_64,local_68,0.0,0.0,1.0,1.0
+             ,0.0,1.0,1.0,1.0,1.0 - fVar7,pHVar5->sweepCircle,luaVM);
   return;
 }
 
@@ -783,7 +784,7 @@ LAB_140b4bd74:
 
 void __cdecl
 LUIElement_HeartbeatSensor_DrawDistance
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -791,15 +792,15 @@ LUIElement_HeartbeatSensor_DrawDistance
   int iVar3;
   int iVar4;
   HeartbeatSensorData *pHVar5;
-  ScreenPlacement *pSVar6;
-  GfxFont *pGVar7;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float fVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
   undefined1 auStackY_198 [32];
   vec4_t local_128;
   vec4_t local_118 [4];
@@ -807,7 +808,7 @@ LUIElement_HeartbeatSensor_DrawDistance
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_198;
-  pHVar5 = LUIElement_HeartbeatSensor_GetData(param_2,param_3);
+  pHVar5 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
   pdVar1 = DCONST_DVARVEC4_compassMainHUDColor;
   if (pHVar5->numBlipsInFrame != 0) {
     if (DCONST_DVARVEC4_compassMainHUDColor == (dvar_t *)0x0) {
@@ -821,12 +822,12 @@ LUIElement_HeartbeatSensor_DrawDistance
     local_128.v[2] = *(float *)((longlong)&pdVar1->current + 8);
     local_128.v[3] = *(float *)((longlong)&pdVar1->current + 0xc);
     if (pHVar5->closestDistanceInFrame < 3.4028235e+38) {
-      fVar9 = SQRT(pHVar5->closestDistanceInFrame) * 0.0254;
+      fVar7 = SQRT(pHVar5->closestDistanceInFrame) * 0.0254;
       snprintf(local_d8,0x20,"%.1fm");
       pdVar2 = DCONST_DVARVEC2_heartbeatSensorTabletDistanceTextOffset;
       pdVar1 = DCONST_DVARVEC2_heartbeatSensorEMPDistanceTextOffset;
-      fVar13 = param_2->right - param_2->left;
-      fVar14 = param_2->bottom - param_2->top;
+      fVar11 = element->right - element->left;
+      fVar12 = element->bottom - element->top;
       if (pHVar5->targetRTT == EMP) {
         if (DCONST_DVARVEC2_heartbeatSensorEMPDistanceTextOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -835,8 +836,8 @@ LUIElement_HeartbeatSensor_DrawDistance
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARVEC2_heartbeatSensorEMPDistanceTextOffset);
-        fVar11 = (float)(pdVar1->current).integer;
-        fVar12 = *(float *)((longlong)&pdVar1->current + 4);
+        fVar9 = (float)(pdVar1->current).integer;
+        fVar10 = *(float *)((longlong)&pdVar1->current + 4);
         pdVar1 = DCONST_DVARFLT_heartbeatSensorEMPFontScalar;
       }
       else {
@@ -847,8 +848,8 @@ LUIElement_HeartbeatSensor_DrawDistance
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARVEC2_heartbeatSensorTabletDistanceTextOffset);
-        fVar11 = (float)(pdVar2->current).integer;
-        fVar12 = *(float *)((longlong)&pdVar2->current + 4);
+        fVar9 = (float)(pdVar2->current).integer;
+        fVar10 = *(float *)((longlong)&pdVar2->current + 4);
         pdVar1 = DCONST_DVARFLT_heartbeatSensorTabletFontScalar;
       }
       if (pdVar1 == (dvar_t *)0x0) {
@@ -859,7 +860,7 @@ LUIElement_HeartbeatSensor_DrawDistance
       }
       Dvar_CheckFrontendServerThread(pdVar1);
       pdVar2 = DCONST_DVARFLT_heartbeatSensorEnemyDistanceWarningThreshold;
-      fVar10 = (float)(pdVar1->current).integer;
+      fVar8 = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_heartbeatSensorEnemyDistanceWarningThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -868,7 +869,7 @@ LUIElement_HeartbeatSensor_DrawDistance
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_heartbeatSensorEnemyDistanceWarningThreshold);
       pdVar1 = DCONST_DVARVEC4_heartbeatSensorEnemyDistanceWarningColor;
-      if (fVar9 < (pdVar2->current).value) {
+      if (fVar7 < (pdVar2->current).value) {
         if (DCONST_DVARVEC4_heartbeatSensorEnemyDistanceWarningColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -881,18 +882,18 @@ LUIElement_HeartbeatSensor_DrawDistance
         local_128.v[2] = *(float *)((longlong)&pdVar1->current + 8);
         local_128.v[3] = *(float *)((longlong)&pdVar1->current + 0xc);
       }
-      fVar8 = LUI_Render_GetCurrentUnitScale();
-      pSVar6 = ScrPlace_GetActivePlacement(param_1);
-      pGVar7 = UI_GetFontHandle(pSVar6,1,1.0);
-      iVar3 = R_TextHeight(pGVar7);
-      iVar4 = R_TextWidth(local_d8,0,pGVar7,(int)((float)iVar3 * fVar10));
-      fVar10 = (float)(int)((float)iVar3 * fVar10) * fVar8;
-      fVar9 = fVar12 * fVar14 + param_2->top;
-      fVar8 = (float)iVar4 * 0.5 * fVar8;
-      fVar13 = fVar11 * fVar13 + param_2->left;
-      LUI_CoD_GenerateQuadVerts(fVar13 - fVar8,fVar9,fVar8 + fVar13,fVar9 + fVar10,&local_118);
-      LUI_Render_DrawText(param_1,param_3,param_2,&local_118,&local_128,pGVar7,local_d8,0,'\0',0.0,
-                          (int)fVar10,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
+      fVar6 = LUI_Render_GetCurrentUnitScale();
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      font = UI_GetFontHandle(scrPlace,1,1.0);
+      iVar3 = R_TextHeight(font);
+      iVar4 = R_TextWidth(local_d8,0,font,(int)((float)iVar3 * fVar8));
+      fVar8 = (float)(int)((float)iVar3 * fVar8) * fVar6;
+      fVar7 = fVar10 * fVar12 + element->top;
+      fVar6 = (float)iVar4 * 0.5 * fVar6;
+      fVar11 = fVar9 * fVar11 + element->left;
+      LUI_CoD_GenerateQuadVerts(fVar11 - fVar6,fVar7,fVar6 + fVar11,fVar7 + fVar8,&local_118);
+      LUI_Render_DrawText(localClientNum,luaVM,element,&local_118,&local_128,font,local_d8,0,'\0',
+                          0.0,(int)fVar8,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0);
     }
   }
   return;
@@ -931,29 +932,29 @@ LUIElement_HeartbeatSensor_DrawDistance
 
 void __cdecl
 LUIElement_HeartbeatSensorRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   RefdefView *pRVar1;
   int iVar2;
-  vec2_t vVar3;
-  vec2_t vVar4;
-  dvar_t *pdVar5;
-  uint uVar6;
-  uint uVar7;
-  cg_t *pcVar8;
-  HeartbeatSensorData *pHVar9;
-  ScreenPlacement *pSVar10;
+  vec2_t pos;
+  vec2_t pingStartPos;
+  dvar_t *pdVar3;
+  uint uVar4;
+  uint uVar5;
+  cg_t *cgameGlob;
+  HeartbeatSensorData *pHVar6;
+  ScreenPlacement *scrPlace;
   CgCompassSystem *this;
-  OmnvarDef *pOVar11;
-  OmnvarData *pOVar12;
-  longlong lVar13;
-  CompassDisplay CVar14;
-  SecureVec3_u_0 *pSVar15;
-  RefdefViewOrg *pRVar16;
-  float fVar17;
-  float fVar18;
+  OmnvarDef *pOVar7;
+  OmnvarData *pOVar8;
+  longlong lVar9;
+  CompassDisplay compassType;
+  SecureVec3_u_0 *pSVar10;
+  RefdefViewOrg *pRVar11;
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_148 [32];
   float local_f8;
   float local_f4;
@@ -973,108 +974,110 @@ LUIElement_HeartbeatSensorRender
   
   local_d0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar8->nextSnap != (snapshot_t *)0x0) {
-    pHVar9 = LUIElement_HeartbeatSensor_GetData(param_2,param_8);
-    if (pHVar9->constructTime == -1) {
-      pHVar9->constructTime = pcVar8->time;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->nextSnap != (snapshot_t *)0x0) {
+    pHVar6 = LUIElement_HeartbeatSensor_GetData(element,luaVM);
+    if (pHVar6->constructTime == -1) {
+      pHVar6->constructTime = cgameGlob->time;
     }
-    pdVar5 = DCONST_DVARINT_heartbeatSensorInitialSweepDelay;
+    pdVar3 = DCONST_DVARINT_heartbeatSensorInitialSweepDelay;
     if (DCONST_DVARINT_heartbeatSensorInitialSweepDelay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_heartbeatSensorInitialSweepDelay);
-    if ((pdVar5->current).integer + pHVar9->constructTime <= pcVar8->time) {
+    if ((pdVar3->current).integer + pHVar6->constructTime <= cgameGlob->time) {
       local_80._0_12_ = ZEXT812(0);
       local_80._12_4_ = 0;
       local_70._0_1_ = '\x05';
       local_70._1_1_ = '\x05';
-      local_c0.x = param_2->left;
-      local_c0.y = param_2->top;
-      local_c0.w = param_2->right - local_c0.x;
-      local_c0.h = param_2->bottom - local_c0.y;
-      pSVar10 = ScrPlace_GetActivePlacement(param_1);
-      ScrPlace_ApplyRect(pSVar10,&local_c0.x,&local_c0.y,&local_c0.w,&local_c0.h,5,5);
+      local_c0.x = element->left;
+      local_c0.y = element->top;
+      local_c0.w = element->right - local_c0.x;
+      local_c0.h = element->bottom - local_c0.y;
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      ScrPlace_ApplyRect(scrPlace,&local_c0.x,&local_c0.y,&local_c0.w,&local_c0.h,5,5);
       local_c0.horzAlign = '\x05';
       local_c0.vertAlign = '\x05';
       CG_CompassCalcDimensions
-                (COMPASS_TYPE_PARTIAL,pcVar8,(rectDef_s *)local_80,&local_c0,&local_98.x,&local_98.y
-                 ,&local_98.w,&local_98.h);
-      fVar17 = local_98.w * 0.5 + local_98.x;
-      fVar18 = local_98.h * 0.5 + local_98.y;
-      local_f8 = fVar18;
-      local_f4 = fVar17;
-      this = CgCompassSystem::GetCompassSystem(param_1);
+                (COMPASS_TYPE_PARTIAL,cgameGlob,(rectDef_s *)local_80,&local_c0,&local_98.x,
+                 &local_98.y,&local_98.w,&local_98.h);
+      fVar12 = local_98.w * 0.5 + local_98.x;
+      fVar13 = local_98.h * 0.5 + local_98.y;
+      local_f8 = fVar13;
+      local_f4 = fVar12;
+      this = CgCompassSystem::GetCompassSystem(localClientNum);
       local_d8 = this;
-      CgCompassSystem::GetCompassYaw(this,COMPASS_TYPE_PARTIAL,false,pcVar8,local_e0,&local_a0);
-      CVar14 = COMPASS_DISPLAY_HEARTBEATSENSOR_TABLET;
-      if (pHVar9->targetRTT == EMP) {
-        CVar14 = COMPASS_DISPLAY_HEARTBEATSENSOR_EMP;
+      CgCompassSystem::GetCompassYaw(this,COMPASS_TYPE_PARTIAL,false,cgameGlob,local_e0,&local_a0);
+      compassType = COMPASS_DISPLAY_HEARTBEATSENSOR_TABLET;
+      if (pHVar6->targetRTT == EMP) {
+        compassType = COMPASS_DISPLAY_HEARTBEATSENSOR_EMP;
       }
-      CgCompassSystem::SetCurrentCompassDisplayType(this,CVar14);
-      pRVar1 = &(pcVar8->refdef).view;
+      CgCompassSystem::SetCurrentCompassDisplayType(this,compassType);
+      pRVar1 = &(cgameGlob->refdef).view;
       if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                            ASSERT_TYPE_ASSERT,"(refdefView)","%s");
       }
-      uVar7 = (pcVar8->refdef).view.refdefViewOrg_aab;
-      pRVar16 = &(pcVar8->refdef).view.org;
-      if (pRVar16 == (RefdefViewOrg *)0x0) {
+      uVar5 = (cgameGlob->refdef).view.refdefViewOrg_aab;
+      pRVar11 = &(cgameGlob->refdef).view.org;
+      if (pRVar11 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                            ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
       }
-      uVar6 = (uint)pRVar16 ^ uVar7;
-      local_f0._s_0.x = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar16->org).v[0]);
+      uVar4 = (uint)pRVar11 ^ uVar5;
+      local_f0._s_0.x = (float)((uVar4 + 2) * uVar4 ^ (uint)(pRVar11->org).v[0]);
       iVar2 = (int)pRVar1;
-      uVar6 = iVar2 + 0xcU ^ uVar7;
-      local_f0._s_0.y = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
-      local_a8 = (float)(iVar2 + 0x10U ^ uVar7);
+      uVar4 = iVar2 + 0xcU ^ uVar5;
+      local_f0._s_0.y = (float)((uVar4 + 2) * uVar4 ^ (uint)(cgameGlob->refdef).view.org.org.v[1]);
+      local_a8 = (float)(iVar2 + 0x10U ^ uVar5);
       local_f0._s_0.z =
-           (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ ((int)local_a8 + 2U) * (int)local_a8);
+           (float)((uint)(cgameGlob->refdef).view.org.org.v[2] ^
+                  ((int)local_a8 + 2U) * (int)local_a8);
       CgCompassSystem::WorldPosToCompass
                 (local_d8,COMPASS_TYPE_PARTIAL,false,&local_98,0.0,&local_a0,(vec2_t *)&local_f0,
-                 (vec2_t *)&(pcVar8->predictedPlayerState).origin,(vec2_t *)0x0,&local_c8);
-      local_c8.v[0] = fVar17 + local_c8.v[0];
-      local_c8.v[1] = fVar18 + pHVar9->verticalPingOffset + local_c8.v[1];
+                 (vec2_t *)&(cgameGlob->predictedPlayerState).origin,(vec2_t *)0x0,&local_c8);
+      local_c8.v[0] = fVar12 + local_c8.v[0];
+      local_c8.v[1] = fVar13 + pHVar6->verticalPingOffset + local_c8.v[1];
       local_a8 = local_c8.v[0];
       fStack_a4 = local_c8.v[1];
-      uVar7 = BG_Omnvar_GetIndexByName("ui_scrambler_strength");
-      pOVar11 = BG_Omnvar_GetDef(uVar7);
-      pOVar12 = CG_Omnvar_GetData(param_1,uVar7);
-      if (pOVar11 == (OmnvarDef *)0x0) {
+      uVar5 = BG_Omnvar_GetIndexByName("ui_scrambler_strength");
+      pOVar7 = BG_Omnvar_GetDef(uVar5);
+      pOVar8 = CG_Omnvar_GetData(localClientNum,uVar5);
+      if (pOVar7 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xce,
                            ASSERT_TYPE_ASSERT,"(def)","%s");
       }
-      if (pOVar12 == (OmnvarData *)0x0) {
+      if (pOVar8 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
-      if (pOVar11->type != OMNVAR_TYPE_INT) {
+      if (pOVar7->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                            ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
       }
-      LUI_Render_PushGlitch((float)(pOVar11->minvalue + (pOVar12->current).integer) * 0.2);
-      vVar3.v[1] = local_c8.v[1];
-      vVar3.v[0] = local_c8.v[0];
+      LUI_Render_PushGlitch((float)(pOVar7->minvalue + (pOVar8->current).integer) * 0.2);
+      pos.v[1] = local_c8.v[1];
+      pos.v[0] = local_c8.v[0];
       LUIElement_HeartbeatSensor_Sweep
-                (param_1,param_2,&local_c0,vVar3,&local_a0,(SecureVec3 *)&local_f0._s_0,param_8);
-      vVar4.v[1] = fStack_a4;
-      vVar4.v[0] = local_a8;
+                (localClientNum,element,&local_c0,pos,&local_a0,(SecureVec3 *)&local_f0._s_0,luaVM);
+      pingStartPos.v[1] = fStack_a4;
+      pingStartPos.v[0] = local_a8;
       LUI_Element_HeartbeatSensor_RenderBlips
-                (param_1,param_2,&local_c0,&local_98,&local_a0,vVar4,&local_f4,&local_f8,param_8);
-      LUIElement_HeartbeatSensor_DrawDistance(param_1,param_2,param_8);
+                (localClientNum,element,&local_c0,&local_98,&local_a0,pingStartPos,&local_f4,
+                 &local_f8,luaVM);
+      LUIElement_HeartbeatSensor_DrawDistance(localClientNum,element,luaVM);
       LUI_Render_PopGlitch();
-      pSVar15 = &local_f0;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pSVar15 = 0;
-        pSVar15 = (SecureVec3_u_0 *)((longlong)&(pSVar15->_s_0).x + 1);
+      pSVar10 = &local_f0;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pSVar10 = 0;
+        pSVar10 = (SecureVec3_u_0 *)((longlong)&(pSVar10->_s_0).x + 1);
       }
     }
   }
@@ -1097,18 +1100,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupHeartbeatSensor__
 
 // 140B4C820  LUI_LuaCall_LUIElement_SetupHeartbeatSensor  (lui/lui_customelement_heartbeatsensor.cpp:536)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupHeartbeatSensor_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupHeartbeatSensor_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1125,70 +1128,70 @@ int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   HeartbeatSensorTarget HVar3;
-  LUIElement *pLVar4;
-  HeartbeatSensorData *_Dst;
-  GfxImage *pGVar5;
+  LUIElement *element;
+  HeartbeatSensorData *data;
+  GfxImage *pGVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->usageFlags = pLVar4->usageFlags | DISABLE_QUADCACHE;
-  pLVar4->renderFunction = LUIElement_HeartbeatSensorRender;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_HeartbeatSensorRender;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  _Dst = lua_newuserdata(param_1,0x878);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar4->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  data = lua_newuserdata(luaVM,0x878);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar4->customElementData = _Dst;
-  memset(_Dst,0,0x878);
-  pGVar5 = Image_Register("heart_sensor_glow_ring",IMAGE_TRACK_HUD);
-  _Dst->sweepCircle = pGVar5;
-  pGVar5 = Image_Register("heart_sensor_ping",IMAGE_TRACK_HUD);
-  _Dst->pingIcon = pGVar5;
-  pGVar5 = Image_Register("ui_hori_mask",IMAGE_TRACK_UI);
-  _Dst->blipTabletMask = pGVar5;
-  _Dst->startTime = -1;
-  _Dst->targetRTT = EMP;
-  _Dst->numBlipsInFrame = 0;
-  _Dst->shouldPong = true;
-  _Dst->constructTime = -1;
-  lua_getfield(param_1,2,"TargetRTT");
-  iVar2 = lua_isnumber(param_1,-1);
+  element->customElementData = data;
+  memset(data,0,0x878);
+  pGVar4 = Image_Register("heart_sensor_glow_ring",IMAGE_TRACK_HUD);
+  data->sweepCircle = pGVar4;
+  pGVar4 = Image_Register("heart_sensor_ping",IMAGE_TRACK_HUD);
+  data->pingIcon = pGVar4;
+  pGVar4 = Image_Register("ui_hori_mask",IMAGE_TRACK_UI);
+  data->blipTabletMask = pGVar4;
+  data->startTime = -1;
+  data->targetRTT = EMP;
+  data->numBlipsInFrame = 0;
+  data->shouldPong = true;
+  data->constructTime = -1;
+  lua_getfield(luaVM,2,"TargetRTT");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 != 0) {
-    HVar3 = lui_tointeger32(param_1,-1);
-    _Dst->targetRTT = HVar3;
+    HVar3 = lui_tointeger32(luaVM,-1);
+    data->targetRTT = HVar3;
   }
-  lua_settop(param_1,-2);
-  LUIElement_HeartbeatSensor_SetSettings(_Dst);
+  lua_settop(luaVM,-2);
+  LUIElement_HeartbeatSensor_SetSettings(data);
   return 0;
 }
 
@@ -1202,7 +1205,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupHeartbeatSensor_impl(lua_State *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CgCompassSystemSP * __cdecl
-CgCompassSystem::GetCompassSystemCommon<CgCompassSystemSP>(LocalClientNum_t param_1)
+CgCompassSystem::GetCompassSystemCommon<CgCompassSystemSP>(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != SP) {
@@ -1212,20 +1215,20 @@ CgCompassSystem::GetCompassSystemCommon<CgCompassSystemSP>(LocalClientNum_t para
                        "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+  if (ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                        ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated compass system for localClientNum %d\n");
   }
-  return (CgCompassSystemSP *)ms_compassSystemArray[(int)param_1];
+  return (CgCompassSystemSP *)ms_compassSystemArray[(int)localClientNum];
 }
 
 

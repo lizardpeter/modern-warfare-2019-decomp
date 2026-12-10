@@ -3,38 +3,39 @@
 // 142A6A480  GetNextCorner  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:27)
 
 bool __cdecl
-bfx::GetNextCorner(PathCC *param_1,PathCC *param_2,Vec3 *param_3,LineSeg *param_4,float param_5,
-                  UpAxis param_6,Vec3 *param_7,PathCC *param_8,CornerType *param_9)
+bfx::GetNextCorner(PathCC *startCC,PathCC *goalCC,Vec3 *startPos,LineSeg *inputGoalSeg,
+                  float maxShrinkDist,UpAxis upAxis,Vec3 *nextCorner,PathCC *nextCornerCC,
+                  CornerType *cornerType)
 
 {
   DynAreaData *pDVar1;
   Path *pPVar2;
-  Area *pAVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  undefined4 uVar6;
-  bool bVar7;
-  int iVar8;
-  int iVar9;
-  Vec3 *pVVar10;
-  longlong lVar11;
-  Area *pAVar12;
-  int iVar13;
+  Area *pArea0;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  undefined4 uVar5;
+  bool bVar6;
+  int iVar7;
+  int entryIndex;
+  Vec3 *pVVar8;
+  longlong lVar9;
+  Area *pAVar10;
+  int iVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
-  PathCC PVar19;
+  PathCC PVar17;
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
+  float fVar21;
+  float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
   bool local_1f8;
   bool local_1f7 [3];
   float local_1f4;
@@ -62,228 +63,228 @@ bfx::GetNextCorner(PathCC *param_1,PathCC *param_2,Vec3 *param_3,LineSeg *param_
   PathCC local_f8;
   PathCC local_e8;
   
-  auVar21 = ZEXT1264(ZEXT812(0));
-  *param_9 = UNDEFINED_CORNER;
-  local_148.m_v0.m_x = (param_4->m_v0).m_x;
-  local_148.m_v0.m_y = (param_4->m_v0).m_y;
-  local_148._8_8_ = *(undefined8 *)&(param_4->m_v0).m_z;
-  pPVar2 = param_1->m_pPath;
-  local_148.m_v1.m_y = (param_4->m_v1).m_y;
-  local_148.m_v1.m_z = (param_4->m_v1).m_z;
-  bVar7 = 0.0 < param_5;
+  auVar19 = ZEXT1264(ZEXT812(0));
+  *cornerType = UNDEFINED_CORNER;
+  local_148.m_v0.m_x = (inputGoalSeg->m_v0).m_x;
+  local_148.m_v0.m_y = (inputGoalSeg->m_v0).m_y;
+  local_148._8_8_ = *(undefined8 *)&(inputGoalSeg->m_v0).m_z;
+  pPVar2 = startCC->m_pPath;
+  local_148.m_v1.m_y = (inputGoalSeg->m_v1).m_y;
+  local_148.m_v1.m_z = (inputGoalSeg->m_v1).m_z;
+  bVar6 = 0.0 < maxShrinkDist;
   if (pPVar2->m_partial != false) {
-    pAVar12 = (pPVar2->m_areas).m_data[(longlong)(pPVar2->m_areas).m_size + -1];
-    local_1c8.m_x = (pAVar12->m_pos).m_x;
-    local_1c8.m_y = (pAVar12->m_pos).m_y;
-    local_1c8.m_z = (pAVar12->m_pos).m_z;
+    pAVar10 = (pPVar2->m_areas).m_data[(longlong)(pPVar2->m_areas).m_size + -1];
+    local_1c8.m_x = (pAVar10->m_pos).m_x;
+    local_1c8.m_y = (pAVar10->m_pos).m_y;
+    local_1c8.m_z = (pAVar10->m_pos).m_z;
     local_148.m_v1.m_x = local_1c8.m_x;
     local_148.m_v0.m_z = local_1c8.m_z;
     local_148.m_v1.m_z = local_1c8.m_z;
     local_148.m_v1.m_y = local_1c8.m_y;
     local_148.m_v0._0_8_ = local_1c8._0_8_;
   }
-  if ((pPVar2 == param_2->m_pPath) && (param_1->m_i == param_2->m_i)) {
-    pVVar10 = GetClosestPtOnLineSeg(&local_158,&local_148,param_3);
-    param_7->m_x = pVVar10->m_x;
-    param_7->m_y = pVVar10->m_y;
-    param_7->m_z = pVVar10->m_z;
-    iVar8 = param_2->m_i;
-    uVar6 = *(undefined4 *)&param_2->field_0xc;
-    param_8->m_pPath = param_2->m_pPath;
-    param_8->m_i = iVar8;
-    *(undefined4 *)&param_8->field_0xc = uVar6;
-    bVar7 = true;
-    *param_9 = (param_1->m_pPath->m_partial != false) + GOAL_POS_CORNER;
+  if ((pPVar2 == goalCC->m_pPath) && (startCC->m_i == goalCC->m_i)) {
+    pVVar8 = GetClosestPtOnLineSeg(&local_158,&local_148,startPos);
+    nextCorner->m_x = pVVar8->m_x;
+    nextCorner->m_y = pVVar8->m_y;
+    nextCorner->m_z = pVVar8->m_z;
+    iVar7 = goalCC->m_i;
+    uVar5 = *(undefined4 *)&goalCC->field_0xc;
+    nextCornerCC->m_pPath = goalCC->m_pPath;
+    nextCornerCC->m_i = iVar7;
+    *(undefined4 *)&nextCornerCC->field_0xc = uVar5;
+    bVar6 = true;
+    *cornerType = (startCC->m_pPath->m_partial != false) + GOAL_POS_CORNER;
   }
   else {
-    local_f8 = *param_1;
-    auVar22 = ZEXT1664((undefined1  [16])local_f8);
+    local_f8 = *startCC;
+    auVar20 = ZEXT1664((undefined1  [16])local_f8);
     local_108 = local_f8.m_pPath;
     local_1b8 = local_f8.m_i;
-    pAVar12 = (local_108->m_areas).m_data[local_1b8];
-    iVar13 = local_1b8 + 1;
-    fVar16 = 0.0;
-    fVar15 = 0.0;
-    fVar27 = 0.0;
-    fVar23 = 0.0;
-    fVar24 = 0.0;
+    pAVar10 = (local_108->m_areas).m_data[local_1b8];
+    iVar11 = local_1b8 + 1;
+    fVar14 = 0.0;
+    fVar13 = 0.0;
     fVar25 = 0.0;
+    fVar21 = 0.0;
+    fVar22 = 0.0;
+    fVar23 = 0.0;
     local_1e8.m_x = 0.0;
     local_1e8.m_y = 0.0;
     local_1e8.m_z = 0.0;
     local_1d8.m_x = 0.0;
     local_1d8.m_y = 0.0;
     local_1d8.m_z = 0.0;
-    bVar5 = true;
+    bVar4 = true;
     local_168._0_12_ = ZEXT412(0xffffffff) << 0x40;
     local_188._0_12_ = ZEXT412(0xffffffff) << 0x40;
     local_130 = (Area *)0x0;
     local_e8 = local_f8;
-    iVar8 = GetSharedEdgeIdx(pAVar12,(local_108->m_areas).m_data[iVar13]);
-    if (iVar8 != -1) {
+    iVar7 = GetSharedEdgeIdx(pAVar10,(local_108->m_areas).m_data[iVar11]);
+    if (iVar7 != -1) {
       do {
-        lVar11 = (longlong)((iVar8 + 1) % (int)((pAVar12->m_flags).m_flags1 & 0x7f));
-        local_128 = *(float *)&(&pAVar12[1].m_dynAreaData)[lVar11 * 4].m_data;
-        local_178 = *(float *)((longlong)&(&pAVar12[1].m_dynAreaData)[lVar11 * 4].m_data + 4);
-        local_120 = *(float *)(&pAVar12[1].m_pFirstLink + lVar11 * 4);
-        pDVar1 = &pAVar12[1].m_dynAreaData + (longlong)iVar8 * 4;
+        lVar9 = (longlong)((iVar7 + 1) % (int)((pAVar10->m_flags).m_flags1 & 0x7f));
+        local_128 = *(float *)&(&pAVar10[1].m_dynAreaData)[lVar9 * 4].m_data;
+        local_178 = *(float *)((longlong)&(&pAVar10[1].m_dynAreaData)[lVar9 * 4].m_data + 4);
+        local_120 = *(float *)(&pAVar10[1].m_pFirstLink + lVar9 * 4);
+        pDVar1 = &pAVar10[1].m_dynAreaData + (longlong)iVar7 * 4;
         local_158.m_x = *(float *)&pDVar1->m_data;
         local_158.m_y = *(float *)((longlong)&pDVar1->m_data + 4);
         local_170 = pDVar1->m_data;
-        local_158.m_z = *(float *)(&pAVar12[1].m_pFirstLink + (longlong)iVar8 * 4);
+        local_158.m_z = *(float *)(&pAVar10[1].m_pFirstLink + (longlong)iVar7 * 4);
         local_1ec = local_158.m_z;
-        fVar28 = local_120;
+        fVar26 = local_120;
         local_1f0 = local_158.m_y;
-        fVar14 = local_178;
+        fVar12 = local_178;
         local_1a0[0].m_x = local_158.m_x;
-        fVar26 = local_128;
-        if (bVar7) {
-          fVar28 = local_128 - local_158.m_x;
-          fVar14 = local_178 - local_158.m_y;
-          fVar18 = local_120 - local_158.m_z;
-          fVar17 = SQRT(fVar14 * fVar14 + fVar28 * fVar28 + fVar18 * fVar18);
-          fVar26 = fVar17 * 0.25;
-          auVar4 = vcmpss_avx(auVar21._0_16_,ZEXT416((uint)(param_5 - fVar26)),2);
-          auVar4 = vblendvps_avx(ZEXT416((uint)param_5),ZEXT416((uint)fVar26),auVar4);
-          fVar17 = auVar4._0_4_ / fVar17;
-          local_1f0 = fVar14 * fVar17 + local_158.m_y;
-          fVar26 = local_128 - fVar28 * fVar17;
-          fVar14 = local_178 - fVar14 * fVar17;
-          local_1ec = fVar18 * fVar17 + local_158.m_z;
-          local_1a0[0].m_x = local_158.m_x + fVar28 * fVar17;
-          fVar28 = local_120 - fVar18 * fVar17;
+        fVar24 = local_128;
+        if (bVar6) {
+          fVar26 = local_128 - local_158.m_x;
+          fVar12 = local_178 - local_158.m_y;
+          fVar16 = local_120 - local_158.m_z;
+          fVar15 = SQRT(fVar12 * fVar12 + fVar26 * fVar26 + fVar16 * fVar16);
+          fVar24 = fVar15 * 0.25;
+          auVar3 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)(maxShrinkDist - fVar24)),2);
+          auVar3 = vblendvps_avx(ZEXT416((uint)maxShrinkDist),ZEXT416((uint)fVar24),auVar3);
+          fVar15 = auVar3._0_4_ / fVar15;
+          local_1f0 = fVar12 * fVar15 + local_158.m_y;
+          fVar24 = local_128 - fVar26 * fVar15;
+          fVar12 = local_178 - fVar12 * fVar15;
+          local_1ec = fVar16 * fVar15 + local_158.m_z;
+          local_1a0[0].m_x = local_158.m_x + fVar26 * fVar15;
+          fVar26 = local_120 - fVar16 * fVar15;
           local_170 = (char *)(ulonglong)(uint)local_1a0[0].m_x;
         }
-        local_1f4 = fVar28;
-        local_1b0.m_x = fVar26;
-        local_1b0.m_y = fVar14;
-        local_1b0.m_z = fVar28;
+        local_1f4 = fVar26;
+        local_1b0.m_x = fVar24;
+        local_1b0.m_y = fVar12;
+        local_1b0.m_z = fVar26;
         local_1a0[0].m_y = local_1f0;
         local_1a0[0].m_z = local_1ec;
         fStack_124 = local_178;
         local_118 = local_128;
         fStack_114 = local_178;
-        if (bVar5) {
-          local_188 = auVar22._0_16_;
+        if (bVar4) {
+          local_188 = auVar20._0_16_;
+          auVar18 = ZEXT1664(local_188);
           auVar20 = ZEXT1664(local_188);
-          auVar22 = ZEXT1664(local_188);
-          bVar5 = false;
-          fVar23 = local_1a0[0].m_x;
-          fVar24 = local_1f0;
-          fVar25 = local_1ec;
-          local_1e8.m_x = fVar26;
-          local_1e8.m_y = fVar14;
-          local_1e8.m_z = fVar28;
+          bVar4 = false;
+          fVar21 = local_1a0[0].m_x;
+          fVar22 = local_1f0;
+          fVar23 = local_1ec;
+          local_1e8.m_x = fVar24;
+          local_1e8.m_y = fVar12;
+          local_1e8.m_z = fVar26;
           local_1d8.m_x = local_1a0[0].m_x;
           local_1d8.m_y = local_1f0;
           local_1d8.m_z = local_1ec;
           local_168 = local_188;
         }
         else {
-          fVar18 = fVar14;
-          iVar9 = GetSharedEdgeIdx(pAVar12,local_130);
-          GetFanitude(pAVar12,iVar9,iVar8,&local_1f8,local_1f7);
-          if ((local_1f8 == false) || (fVar14 = fVar15, fVar28 = fVar27, bVar7)) {
-            fVar14 = Area2d(param_3,&local_1d8,&local_1b0,param_6);
-            if (fVar14 <= auVar21._0_4_) {
-              param_7->m_x = fVar23;
-              param_7->m_y = fVar24;
-              param_7->m_z = fVar25;
-              param_8->m_pPath = (Path *)local_188._0_8_;
-              *(undefined8 *)&param_8->m_i = local_188._8_8_;
-              *param_9 = RIGHT_CORNER;
+          fVar16 = fVar12;
+          entryIndex = GetSharedEdgeIdx(pAVar10,local_130);
+          GetFanitude(pAVar10,entryIndex,iVar7,&local_1f8,local_1f7);
+          if ((local_1f8 == false) || (fVar12 = fVar13, fVar26 = fVar25, bVar6)) {
+            fVar12 = Area2d(startPos,&local_1d8,&local_1b0,upAxis);
+            if (fVar12 <= auVar19._0_4_) {
+              nextCorner->m_x = fVar21;
+              nextCorner->m_y = fVar22;
+              nextCorner->m_z = fVar23;
+              nextCornerCC->m_pPath = (Path *)local_188._0_8_;
+              *(undefined8 *)&nextCornerCC->m_i = local_188._8_8_;
+              *cornerType = RIGHT_CORNER;
               return true;
             }
-            fVar17 = Area2d(param_3,&local_1e8,&local_1b0,param_6);
-            fVar14 = fVar15;
-            fVar28 = fVar27;
-            if (fVar17 <= auVar21._0_4_) {
-              local_168 = auVar22._0_16_;
+            fVar15 = Area2d(startPos,&local_1e8,&local_1b0,upAxis);
+            fVar12 = fVar13;
+            fVar26 = fVar25;
+            if (fVar15 <= auVar19._0_4_) {
+              local_168 = auVar20._0_16_;
               local_1e8.m_z = local_1f4;
-              fVar16 = fVar26;
-              fVar14 = fVar18;
-              fVar28 = local_1f4;
-              local_1e8.m_x = fVar26;
-              local_1e8.m_y = fVar18;
+              fVar14 = fVar24;
+              fVar12 = fVar16;
+              fVar26 = local_1f4;
+              local_1e8.m_x = fVar24;
+              local_1e8.m_y = fVar16;
             }
           }
-          auVar20 = ZEXT1664(local_168);
-          if ((local_1f7[0] == false) || (fVar26 = fVar16, bVar7)) {
-            fVar15 = Area2d(param_3,&local_1e8,local_1a0,param_6);
-            PVar19 = auVar20._0_16_;
-            if (auVar21._0_4_ <= fVar15) {
-              param_7->m_x = fVar16;
-              param_7->m_y = fVar14;
-              param_7->m_z = fVar28;
+          auVar18 = ZEXT1664(local_168);
+          if ((local_1f7[0] == false) || (fVar24 = fVar14, bVar6)) {
+            fVar13 = Area2d(startPos,&local_1e8,local_1a0,upAxis);
+            PVar17 = auVar18._0_16_;
+            if (auVar19._0_4_ <= fVar13) {
+              nextCorner->m_x = fVar14;
+              nextCorner->m_y = fVar12;
+              nextCorner->m_z = fVar26;
               goto LAB_142a6ab20;
             }
-            fVar26 = fVar16;
-            fVar16 = Area2d(param_3,&local_1d8,local_1a0,param_6);
-            if (auVar21._0_4_ <= fVar16) {
-              local_188 = auVar22._0_16_;
-              auVar22 = ZEXT1664(local_188);
+            fVar24 = fVar14;
+            fVar14 = Area2d(startPos,&local_1d8,local_1a0,upAxis);
+            if (auVar19._0_4_ <= fVar14) {
+              local_188 = auVar20._0_16_;
+              auVar20 = ZEXT1664(local_188);
               local_1d8.m_x = local_170._0_4_;
               local_1d8.m_y = local_1f0;
               local_1d8.m_z = local_1ec;
-              fVar23 = local_170._0_4_;
-              fVar24 = local_1f0;
-              fVar25 = local_1ec;
+              fVar21 = local_170._0_4_;
+              fVar22 = local_1f0;
+              fVar23 = local_1ec;
               goto LAB_142a6a9d2;
             }
           }
-          auVar22 = ZEXT1664(local_188);
+          auVar20 = ZEXT1664(local_188);
         }
 LAB_142a6a9d2:
-        if ((local_f8.m_pPath == param_2->m_pPath) && (iVar13 == param_2->m_i)) {
-          GetClosestPtOnLineSeg(&local_1c8,&local_148,param_3);
-          fVar16 = Area2d(param_3,&local_1e8,&local_1c8,param_6);
-          PVar19 = auVar20._0_16_;
-          if (fVar16 < auVar21._0_4_) {
-            fVar16 = Area2d(param_3,&local_1d8,&local_1c8,param_6);
-            if (fVar16 <= auVar21._0_4_) {
-              param_7->m_x = fVar23;
-              param_7->m_y = fVar24;
-              param_7->m_z = fVar25;
-              *param_8 = auVar22._0_16_;
-              *param_9 = RIGHT_CORNER;
+        if ((local_f8.m_pPath == goalCC->m_pPath) && (iVar11 == goalCC->m_i)) {
+          GetClosestPtOnLineSeg(&local_1c8,&local_148,startPos);
+          fVar14 = Area2d(startPos,&local_1e8,&local_1c8,upAxis);
+          PVar17 = auVar18._0_16_;
+          if (fVar14 < auVar19._0_4_) {
+            fVar14 = Area2d(startPos,&local_1d8,&local_1c8,upAxis);
+            if (fVar14 <= auVar19._0_4_) {
+              nextCorner->m_x = fVar21;
+              nextCorner->m_y = fVar22;
+              nextCorner->m_z = fVar23;
+              *nextCornerCC = auVar20._0_16_;
+              *cornerType = RIGHT_CORNER;
               return true;
             }
-            param_7->m_x = local_1c8.m_x;
-            param_7->m_z = local_1c8.m_z;
-            param_7->m_y = local_1c8.m_y;
-            iVar8 = param_2->m_i;
-            uVar6 = *(undefined4 *)&param_2->field_0xc;
-            param_8->m_pPath = param_2->m_pPath;
-            param_8->m_i = iVar8;
-            *(undefined4 *)&param_8->field_0xc = uVar6;
-            *param_9 = (param_1->m_pPath->m_partial != false) + GOAL_POS_CORNER;
+            nextCorner->m_x = local_1c8.m_x;
+            nextCorner->m_z = local_1c8.m_z;
+            nextCorner->m_y = local_1c8.m_y;
+            iVar7 = goalCC->m_i;
+            uVar5 = *(undefined4 *)&goalCC->field_0xc;
+            nextCornerCC->m_pPath = goalCC->m_pPath;
+            nextCornerCC->m_i = iVar7;
+            *(undefined4 *)&nextCornerCC->field_0xc = uVar5;
+            *cornerType = (startCC->m_pPath->m_partial != false) + GOAL_POS_CORNER;
             return true;
           }
-          param_7->m_x = fVar26;
-          param_7->m_y = fVar14;
-          param_7->m_z = fVar28;
+          nextCorner->m_x = fVar24;
+          nextCorner->m_y = fVar12;
+          nextCorner->m_z = fVar26;
 LAB_142a6ab20:
-          *param_8 = PVar19;
-          *param_9 = LEFT_CORNER;
+          *nextCornerCC = PVar17;
+          *cornerType = LEFT_CORNER;
           return true;
         }
-        iVar13 = iVar13 + 1;
+        iVar11 = iVar11 + 1;
         local_1b8 = local_1b8 + 1;
         local_e8.m_i = local_1b8;
-        pAVar3 = (local_108->m_areas).m_data[local_1b8];
-        local_130 = pAVar12;
-        iVar8 = GetSharedEdgeIdx(pAVar3,((local_f8.m_pPath)->m_areas).m_data[iVar13]);
-        if (iVar8 == -1) break;
-        auVar22 = ZEXT1664((undefined1  [16])local_e8);
-        pAVar12 = pAVar3;
-        fVar16 = fVar26;
-        fVar15 = fVar14;
-        fVar27 = fVar28;
+        pArea0 = (local_108->m_areas).m_data[local_1b8];
+        local_130 = pAVar10;
+        iVar7 = GetSharedEdgeIdx(pArea0,((local_f8.m_pPath)->m_areas).m_data[iVar11]);
+        if (iVar7 == -1) break;
+        auVar20 = ZEXT1664((undefined1  [16])local_e8);
+        pAVar10 = pArea0;
+        fVar14 = fVar24;
+        fVar13 = fVar12;
+        fVar25 = fVar26;
       } while( true );
     }
-    bVar7 = false;
+    bVar6 = false;
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -309,10 +310,10 @@ bool __thiscall bfx::Path::IsValid(Path *this)
 
 // 142A6B240  GetUnderlyingArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.h:43)
 
-Area * __thiscall bfx::Path::GetUnderlyingArea(Path *this,int param_1)
+Area * __thiscall bfx::Path::GetUnderlyingArea(Path *this,int i)
 
 {
-  return (this->m_areas).m_data[param_1];
+  return (this->m_areas).m_data[i];
 }
 
 
@@ -356,10 +357,10 @@ Area * __thiscall bfx::PathCC::NextArea(PathCC *this)
 
 // 142A699E0  operator!=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.h:73)
 
-bool __thiscall bfx::PathCC::operator!=(PathCC *this,PathCC *param_1)
+bool __thiscall bfx::PathCC::operator!=(PathCC *this,PathCC *rhs)
 
 {
-  if ((this->m_pPath == param_1->m_pPath) && (this->m_i == param_1->m_i)) {
+  if ((this->m_pPath == rhs->m_pPath) && (this->m_i == rhs->m_i)) {
     return false;
   }
   return true;
@@ -368,7 +369,7 @@ bool __thiscall bfx::PathCC::operator!=(PathCC *this,PathCC *param_1)
 
 // 142A69C70  Area2d  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.h:157)
 
-float __cdecl bfx::Area2d(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,UpAxis param_4)
+float __cdecl bfx::Area2d(Vec3 *posA,Vec3 *posB,Vec3 *posC,UpAxis upAxis)
 
 {
   float fVar1;
@@ -378,13 +379,13 @@ float __cdecl bfx::Area2d(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,UpAxis param
   float fVar5;
   float fVar6;
   
-  fVar1 = param_2->m_x - param_1->m_x;
-  fVar2 = param_2->m_y - param_1->m_y;
-  fVar3 = param_2->m_z - param_1->m_z;
-  fVar4 = param_3->m_x - param_1->m_x;
-  fVar5 = param_3->m_y - param_1->m_y;
-  fVar6 = param_3->m_z - param_1->m_z;
-  switch(param_4) {
+  fVar1 = posB->m_x - posA->m_x;
+  fVar2 = posB->m_y - posA->m_y;
+  fVar3 = posB->m_z - posA->m_z;
+  fVar4 = posC->m_x - posA->m_x;
+  fVar5 = posC->m_y - posA->m_y;
+  fVar6 = posC->m_z - posA->m_z;
+  switch(upAxis) {
   case X_UP:
     return fVar6 * fVar2 - fVar5 * fVar3;
   case Y_UP:
@@ -407,7 +408,7 @@ float __cdecl bfx::Area2d(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,UpAxis param
 
 HalfLink * __cdecl
 bfx::GetLinkBetweenAdjAreasIfBetter
-          (Area *param_1,Area *param_2,Vec3 *param_3,Vec3 *param_4,PathSpec *param_5)
+          (Area *pArea0,Area *pArea1,Vec3 *startPos,Vec3 *goalPos,PathSpec *pathSpec)
 
 {
   undefined1 *puVar1;
@@ -424,12 +425,12 @@ bfx::GetLinkBetweenAdjAreasIfBetter
   Vec3 local_c8;
   Vec3 local_b8 [13];
   
-  fVar11 = param_4->m_x - param_3->m_x;
-  fVar3 = param_4->m_y - param_3->m_y;
-  fVar4 = param_4->m_z - param_3->m_z;
+  fVar11 = goalPos->m_x - startPos->m_x;
+  fVar3 = goalPos->m_y - startPos->m_y;
+  fVar4 = goalPos->m_z - startPos->m_z;
   pHVar10 = (HalfLink *)0x0;
   fVar11 = SQRT(fVar3 * fVar3 + fVar11 * fVar11 + fVar4 * fVar4);
-  for (pHVar2 = param_1->m_pFirstLink; pHVar2 != (HalfLink *)0x0; pHVar2 = pHVar2->m_pNext) {
+  for (pHVar2 = pArea0->m_pFirstLink; pHVar2 != (HalfLink *)0x0; pHVar2 = pHVar2->m_pNext) {
     if ((pHVar2->m_clientEnabled) &&
        (!pHVar2->m_disabledReverseLink && !pHVar2->m_disabledSingleAreaLink)) {
       if (pHVar2->m_pTwin == (HalfLink *)0x0) {
@@ -438,15 +439,15 @@ bfx::GetLinkBetweenAdjAreasIfBetter
       else {
         pAVar9 = pHVar2->m_pTwin->m_pArea;
       }
-      if ((pAVar9 == param_2) && ((param_5->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0)) {
-        GetClosestPtOnLineSeg(&local_c8,&pHVar2->m_startSeg,param_3);
-        GetClosestPtOnLineSeg(local_b8,&pHVar2->m_pTwin->m_startSeg,param_4);
-        fVar3 = local_c8.m_z - param_3->m_z;
-        fVar4 = local_c8.m_x - param_3->m_x;
-        fVar5 = local_c8.m_y - param_3->m_y;
-        fVar6 = param_4->m_y - local_b8[0].m_y;
-        fVar7 = param_4->m_x - local_b8[0].m_x;
-        fVar8 = param_4->m_z - local_b8[0].m_z;
+      if ((pAVar9 == pArea1) && ((pathSpec->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0)) {
+        GetClosestPtOnLineSeg(&local_c8,&pHVar2->m_startSeg,startPos);
+        GetClosestPtOnLineSeg(local_b8,&pHVar2->m_pTwin->m_startSeg,goalPos);
+        fVar3 = local_c8.m_z - startPos->m_z;
+        fVar4 = local_c8.m_x - startPos->m_x;
+        fVar5 = local_c8.m_y - startPos->m_y;
+        fVar6 = goalPos->m_y - local_b8[0].m_y;
+        fVar7 = goalPos->m_x - local_b8[0].m_x;
+        fVar8 = goalPos->m_z - local_b8[0].m_z;
         fVar3 = SQRT(fVar6 * fVar6 + fVar7 * fVar7 + fVar8 * fVar8) +
                 SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar3 * fVar3) +
                 SQRT((local_b8[0].m_y - local_c8.m_y) * (local_b8[0].m_y - local_c8.m_y) +
@@ -468,7 +469,7 @@ bfx::GetLinkBetweenAdjAreasIfBetter
 
 HalfLink * __cdecl
 bfx::GetBestLinkBetweenNonSurfaceConnectedAreas
-          (Area *param_1,Area *param_2,Vec3 *param_3,PathSpec *param_4)
+          (Area *pArea0,Area *pArea1,Vec3 *pos,PathSpec *pathSpec)
 
 {
   undefined1 *puVar1;
@@ -488,7 +489,7 @@ bfx::GetBestLinkBetweenNonSurfaceConnectedAreas
   
   pHVar6 = (HalfLink *)0x0;
   fVar10 = 3.4028235e+38;
-  for (pHVar2 = param_1->m_pFirstLink; pHVar2 != (HalfLink *)0x0; pHVar2 = pHVar2->m_pNext) {
+  for (pHVar2 = pArea0->m_pFirstLink; pHVar2 != (HalfLink *)0x0; pHVar2 = pHVar2->m_pNext) {
     if ((pHVar2->m_clientEnabled) &&
        (!pHVar2->m_disabledReverseLink && !pHVar2->m_disabledSingleAreaLink)) {
       if (pHVar2->m_pTwin == (HalfLink *)0x0) {
@@ -497,14 +498,14 @@ bfx::GetBestLinkBetweenNonSurfaceConnectedAreas
       else {
         pAVar5 = pHVar2->m_pTwin->m_pArea;
       }
-      if ((pAVar5 == param_2) &&
-         (pLVar3 = pHVar2->m_pLinkBase, (param_4->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0)
-         ) {
-        GetClosestPtOnLineSeg(&local_78,&pHVar2->m_startSeg,param_3);
-        fVar8 = local_78.m_x - param_3->m_x;
-        fVar9 = local_78.m_z - param_3->m_z;
-        fVar7 = local_78.m_y - param_3->m_y;
-        uVar4 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(param_1,param_4);
+      if ((pAVar5 == pArea1) &&
+         (pLVar3 = pHVar2->m_pLinkBase, (pathSpec->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0
+         )) {
+        GetClosestPtOnLineSeg(&local_78,&pHVar2->m_startSeg,pos);
+        fVar8 = local_78.m_x - pos->m_x;
+        fVar9 = local_78.m_z - pos->m_z;
+        fVar7 = local_78.m_y - pos->m_y;
+        uVar4 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(pArea0,pathSpec);
         fVar8 = (float)uVar4 * SQRT(fVar7 * fVar7 + fVar8 * fVar8 + fVar9 * fVar9);
         (**(code **)(pLVar3->_padding_ + 0x10))(pLVar3,&local_68,&local_78);
         fVar8 = SQRT((local_64 - local_78.m_y) * (local_64 - local_78.m_y) +
@@ -524,14 +525,14 @@ bfx::GetBestLinkBetweenNonSurfaceConnectedAreas
 
 // 142A69C10  AreAreasLinkConnected  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:258)
 
-bool __cdecl bfx::AreAreasLinkConnected(Area *param_1,Area *param_2,PathSpec *param_3)
+bool __cdecl bfx::AreAreasLinkConnected(Area *pArea0,Area *pArea1,PathSpec *pathSpec)
 
 {
   undefined1 *puVar1;
   HalfLink *pHVar2;
   Area *pAVar3;
   
-  pHVar2 = param_1->m_pFirstLink;
+  pHVar2 = pArea0->m_pFirstLink;
   do {
     if (pHVar2 == (HalfLink *)0x0) {
       return false;
@@ -544,7 +545,7 @@ bool __cdecl bfx::AreAreasLinkConnected(Area *param_1,Area *param_2,PathSpec *pa
       else {
         pAVar3 = pHVar2->m_pTwin->m_pArea;
       }
-      if ((pAVar3 == param_2) && ((param_3->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0)) {
+      if ((pAVar3 == pArea1) && ((pathSpec->m_linkUsageFlags & pHVar2->m_linkUsageFlags) != 0)) {
         return true;
       }
     }
@@ -555,22 +556,22 @@ bool __cdecl bfx::AreAreasLinkConnected(Area *param_1,Area *param_2,PathSpec *pa
 
 // 142A69F20  GetAreaPenalty  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:281)
 
-uint __cdecl bfx::GetAreaPenalty(Area *param_1,PathSpec *param_2)
+uint __cdecl bfx::GetAreaPenalty(Area *pArea,PathSpec *pathSpec)
 
 {
   uint uVar1;
   bool bVar2;
   
-  uVar1 = (param_1->m_flags).m_flags4 & param_2->m_obstacleBlockageFlags;
-  if (param_2->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+  uVar1 = (pArea->m_flags).m_flags4 & pathSpec->m_obstacleBlockageFlags;
+  if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
     bVar2 = uVar1 != 0;
   }
   else {
-    bVar2 = uVar1 == param_2->m_obstacleBlockageFlags;
+    bVar2 = uVar1 == pathSpec->m_obstacleBlockageFlags;
   }
-  if (((!bVar2) || (((param_1->m_flags).m_flags1 >> 0x1d & 1) == 0)) &&
-     ((param_1->m_usageFlags == 0 || ((param_2->m_areaUsageFlags & param_1->m_usageFlags) != 0)))) {
-    uVar1 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(param_1,param_2);
+  if (((!bVar2) || (((pArea->m_flags).m_flags1 >> 0x1d & 1) == 0)) &&
+     ((pArea->m_usageFlags == 0 || ((pathSpec->m_areaUsageFlags & pArea->m_usageFlags) != 0)))) {
+    uVar1 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(pArea,pathSpec);
     return uVar1;
   }
   return 0xffffffff;
@@ -579,51 +580,52 @@ uint __cdecl bfx::GetAreaPenalty(Area *param_1,PathSpec *param_2)
 
 // 142A69AB0  AdvanceCursors  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:300)
 
-int __cdecl bfx::AdvanceCursors(CornerType param_1,PathCC *param_2,float param_3,PathCC *param_4)
+int __cdecl
+bfx::AdvanceCursors(CornerType cornerType,PathCC *endCC,float maxShrinkDist,PathCC *curCC)
 
 {
-  Area *pAVar1;
-  bool bVar2;
+  Area *pArea0;
+  bool bVar1;
+  int exitIndex;
+  Area *pArea1;
+  int iVar2;
   int iVar3;
-  Area *pAVar4;
-  int iVar5;
-  int iVar6;
-  Area *pAVar7;
+  Area *pArea1_00;
   bool local_res18 [16];
   bool local_38 [16];
   
-  iVar5 = param_4->m_i + 1;
-  if (0.0 < param_3) {
-    param_4->m_i = iVar5;
+  iVar2 = curCC->m_i + 1;
+  if (0.0 < maxShrinkDist) {
+    curCC->m_i = iVar2;
     return 1;
   }
-  iVar6 = 1;
-  pAVar7 = (param_4->m_pPath->m_areas).m_data[param_4->m_i];
-  param_4->m_i = iVar5;
-  bVar2 = PathCC::operator!=(param_4,param_2);
-  if (bVar2) {
+  iVar3 = 1;
+  pArea1_00 = (curCC->m_pPath->m_areas).m_data[curCC->m_i];
+  curCC->m_i = iVar2;
+  bVar1 = PathCC::operator!=(curCC,endCC);
+  if (bVar1) {
     do {
-      pAVar1 = (param_4->m_pPath->m_areas).m_data[iVar5];
-      pAVar4 = PathCC::NextArea(param_4);
-      iVar5 = GetSharedEdgeIdx(pAVar1,pAVar7);
-      iVar3 = GetSharedEdgeIdx(pAVar1,pAVar4);
-      GetFanitude(pAVar1,iVar5,iVar3,local_res18,local_38);
-      if ((local_res18[0] == false) || (param_1 != LEFT_CORNER)) {
+      pArea0 = (curCC->m_pPath->m_areas).m_data[iVar2];
+      pArea1 = PathCC::NextArea(curCC);
+      iVar2 = GetSharedEdgeIdx(pArea0,pArea1_00);
+      exitIndex = GetSharedEdgeIdx(pArea0,pArea1);
+      GetFanitude(pArea0,iVar2,exitIndex,local_res18,local_38);
+      if ((local_res18[0] == false) || (cornerType != LEFT_CORNER)) {
         if (local_38[0] == false) {
-          return iVar6;
+          return iVar3;
         }
-        if (param_1 != RIGHT_CORNER) {
-          return iVar6;
+        if (cornerType != RIGHT_CORNER) {
+          return iVar3;
         }
       }
-      param_4->m_i = param_4->m_i + 1;
-      iVar5 = param_4->m_i;
-      iVar6 = iVar6 + 1;
-      bVar2 = PathCC::operator!=(param_4,param_2);
-      pAVar7 = pAVar1;
-    } while (bVar2);
+      curCC->m_i = curCC->m_i + 1;
+      iVar2 = curCC->m_i;
+      iVar3 = iVar3 + 1;
+      bVar1 = PathCC::operator!=(curCC,endCC);
+      pArea1_00 = pArea0;
+    } while (bVar1);
   }
-  return iVar6;
+  return iVar3;
 }
 
 
@@ -631,27 +633,27 @@ int __cdecl bfx::AdvanceCursors(CornerType param_1,PathCC *param_2,float param_3
 
 int __cdecl
 bfx::GetNextNCorners
-          (PathCC *param_1,PathCC *param_2,Vec3 *param_3,LineSeg *param_4,float param_5,int param_6,
-          SurfaceCornerData *param_7)
+          (PathCC *initialCC,PathCC *goalCC,Vec3 *initialPos,LineSeg *goalSeg,float maxShrinkDist,
+          int maxNumCorners,SurfaceCornerData *pCornersOutArray)
 
 {
   Area **ppAVar1;
-  Area *pAVar2;
+  Area *pArea0;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  bool bVar6;
-  Path *pPVar7;
-  bool bVar8;
+  bool bVar5;
+  Path *pPVar6;
+  bool bVar7;
+  int entryIndex;
+  int exitIndex;
+  Path *pPVar8;
+  Area *pArea1;
   int iVar9;
+  Area *pArea1_00;
   int iVar10;
-  Path *pPVar11;
-  Area *pAVar12;
-  int iVar13;
-  Area *pAVar14;
-  int iVar15;
-  float fVar16;
-  float fVar17;
+  float fVar11;
+  float fVar12;
   bool local_e8;
   bool local_e7 [3];
   CornerType local_e4;
@@ -664,82 +666,81 @@ bfx::GetNextNCorners
   longlong local_90;
   longlong local_88;
   
-  if (param_6 < 1) {
+  if (maxNumCorners < 1) {
     return 0;
   }
-  local_d8.m_z = param_3->m_z;
-  local_b8.m_pPath = param_1->m_pPath;
-  local_b8.m_i = param_1->m_i;
-  local_b8._12_4_ = *(undefined4 *)&param_1->field_0xc;
-  iVar13 = 0;
-  local_d8.m_x = param_3->m_x;
-  local_d8.m_y = param_3->m_y;
-  fVar17 = (param_3->m_x * param_3->m_x + param_3->m_y * param_3->m_y + param_3->m_z * param_3->m_z)
-           * 3.5521603e-11;
-  bVar6 = true;
+  local_d8.m_z = initialPos->m_z;
+  local_b8.m_pPath = initialCC->m_pPath;
+  local_b8.m_i = initialCC->m_i;
+  local_b8._12_4_ = *(undefined4 *)&initialCC->field_0xc;
+  iVar9 = 0;
+  local_d8.m_x = initialPos->m_x;
+  local_d8.m_y = initialPos->m_y;
+  fVar12 = (initialPos->m_x * initialPos->m_x + initialPos->m_y * initialPos->m_y +
+           initialPos->m_z * initialPos->m_z) * 3.5521603e-11;
+  bVar5 = true;
   local_e0 = 0;
   local_c8.m_pPath = (Path *)0x0;
   local_c8.m_i = -1;
-  bVar8 = GetNextCorner(&local_b8,param_2,&local_d8,param_4,param_5,Z_UP,&local_a8,&local_c8,
+  bVar7 = GetNextCorner(&local_b8,goalCC,&local_d8,goalSeg,maxShrinkDist,Z_UP,&local_a8,&local_c8,
                         &local_e4);
-  if (bVar8) {
-    local_98 = &(param_7->m_cornerPos).m_z;
-    fVar16 = 0.0;
+  if (bVar7) {
+    local_98 = &(pCornersOutArray->m_cornerPos).m_z;
+    fVar11 = 0.0;
     local_90 = 0;
-    local_88 = (longlong)param_6;
+    local_88 = (longlong)maxNumCorners;
     do {
-      pPVar7 = local_c8.m_pPath;
-      if ((((!bVar6) || (RIGHT_CORNER < local_e4)) ||
-          ((pPVar11 = param_2->m_pPath, local_c8.m_pPath == pPVar11 &&
-           (local_c8.m_i == param_2->m_i)))) ||
-         (fVar3 = local_a8.m_y - param_3->m_y, fVar4 = local_a8.m_x - param_3->m_x,
-         fVar5 = local_a8.m_z - param_3->m_z,
-         fVar17 <= fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5)) {
+      pPVar6 = local_c8.m_pPath;
+      if ((((!bVar5) || (RIGHT_CORNER < local_e4)) ||
+          ((pPVar8 = goalCC->m_pPath, local_c8.m_pPath == pPVar8 && (local_c8.m_i == goalCC->m_i))))
+         || (fVar2 = local_a8.m_y - initialPos->m_y, fVar3 = local_a8.m_x - initialPos->m_x,
+            fVar4 = local_a8.m_z - initialPos->m_z,
+            fVar12 <= fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4)) {
         ((Vec3 *)(local_98 + -2))->m_x = local_a8.m_x;
         local_98[-1] = local_a8.m_y;
         *local_98 = local_a8.m_z;
-        iVar13 = iVar13 + 1;
+        iVar9 = iVar9 + 1;
         local_98[1] = (float)local_e4;
         local_90 = local_90 + 1;
         local_98[2] = (float)local_c8.m_i;
-        pPVar11 = param_2->m_pPath;
+        pPVar8 = goalCC->m_pPath;
         local_98 = local_98 + 5;
-        bVar6 = false;
-        local_e0 = iVar13;
+        bVar5 = false;
+        local_e0 = iVar9;
       }
       local_b8.m_pPath = local_c8.m_pPath;
       local_d8.m_z = local_a8.m_z;
-      if ((local_c8.m_pPath == pPVar11) && (local_c8.m_i == param_2->m_i)) {
-        return iVar13;
+      if ((local_c8.m_pPath == pPVar8) && (local_c8.m_i == goalCC->m_i)) {
+        return iVar9;
       }
       if (local_90 == local_88) {
-        return iVar13;
+        return iVar9;
       }
-      if (param_5 <= fVar16) {
-        iVar15 = local_c8.m_i + 1;
+      if (maxShrinkDist <= fVar11) {
+        iVar10 = local_c8.m_i + 1;
         local_b8._12_4_ = local_c8._12_4_;
-        local_b8.m_i = iVar15;
-        iVar13 = local_c8.m_i + 2;
-        pAVar12 = ((local_c8.m_pPath)->m_areas).m_data[local_c8.m_i];
-        for (; (pPVar7 != param_2->m_pPath || (iVar15 != param_2->m_i)); iVar15 = iVar15 + 1) {
-          ppAVar1 = (pPVar7->m_areas).m_data;
-          pAVar2 = ppAVar1[iVar15];
-          if (iVar13 < (pPVar7->m_areas).m_size) {
-            pAVar14 = ppAVar1[(longlong)iVar15 + 1];
+        local_b8.m_i = iVar10;
+        iVar9 = local_c8.m_i + 2;
+        pArea1 = ((local_c8.m_pPath)->m_areas).m_data[local_c8.m_i];
+        for (; (pPVar6 != goalCC->m_pPath || (iVar10 != goalCC->m_i)); iVar10 = iVar10 + 1) {
+          ppAVar1 = (pPVar6->m_areas).m_data;
+          pArea0 = ppAVar1[iVar10];
+          if (iVar9 < (pPVar6->m_areas).m_size) {
+            pArea1_00 = ppAVar1[(longlong)iVar10 + 1];
           }
           else {
-            pAVar14 = (Area *)0x0;
+            pArea1_00 = (Area *)0x0;
           }
-          iVar9 = GetSharedEdgeIdx(pAVar2,pAVar12);
-          iVar10 = GetSharedEdgeIdx(pAVar2,pAVar14);
-          GetFanitude(pAVar2,iVar9,iVar10,&local_e8,local_e7);
+          entryIndex = GetSharedEdgeIdx(pArea0,pArea1);
+          exitIndex = GetSharedEdgeIdx(pArea0,pArea1_00);
+          GetFanitude(pArea0,entryIndex,exitIndex,&local_e8,local_e7);
           if (((local_e8 == false) || (local_e4 != LEFT_CORNER)) &&
              ((local_e7[0] == false || (local_e4 != RIGHT_CORNER)))) break;
-          iVar13 = iVar13 + 1;
-          pAVar12 = pAVar2;
+          iVar9 = iVar9 + 1;
+          pArea1 = pArea0;
         }
-        local_b8.m_i = iVar15;
-        iVar13 = local_e0;
+        local_b8.m_i = iVar10;
+        iVar9 = local_e0;
       }
       else {
         local_b8._12_4_ = local_c8._12_4_;
@@ -747,53 +748,53 @@ bfx::GetNextNCorners
       }
       local_c8.m_pPath = (Path *)0x0;
       local_c8.m_i = -1;
-      bVar8 = GetNextCorner(&local_b8,param_2,&local_d8,param_4,param_5,Z_UP,&local_a8,&local_c8,
-                            &local_e4);
-    } while (bVar8);
+      bVar7 = GetNextCorner(&local_b8,goalCC,&local_d8,goalSeg,maxShrinkDist,Z_UP,&local_a8,
+                            &local_c8,&local_e4);
+    } while (bVar7);
   }
-  return iVar13;
+  return iVar9;
 }
 
 
 // 142A69700  Path  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:395)
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 
-Path * __thiscall bfx::Path::Path(Path *this,Array<bfx::Area_*> *param_1)
+Path * __thiscall bfx::Path::Path(Path *this,Array<bfx::Area_*> *areas)
 
 {
   Array<bfx::Area_*> *this_00;
-  int iVar1;
-  ulonglong uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  undefined8 *puVar5;
+  int size;
+  ulonglong uVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  undefined8 *puVar4;
   
   this_00 = &this->m_areas;
-  uVar2 = 0;
+  uVar1 = 0;
   this->_padding_ = (longlong)vftable;
   (this->m_areas).m_flags = MEM_BFXPLANNER & __MEM_TAG_MAX;
   this_00->m_data = (Area **)0x0;
   (this->m_areas).m_size = 0;
   (this->m_areas).m_cap = 0;
   this->m_partial = false;
-  if (param_1 != this_00) {
-    iVar1 = param_1->m_size;
-    if ((this->m_areas).m_cap < iVar1) {
-      Array<bfx::Area_*>::expand_cap(this_00,iVar1);
-      iVar1 = param_1->m_size;
+  if (areas != this_00) {
+    size = areas->m_size;
+    if ((this->m_areas).m_cap < size) {
+      Array<bfx::Area_*>::expand_cap(this_00,size);
+      size = areas->m_size;
     }
-    (this->m_areas).m_size = iVar1;
-    uVar4 = uVar2;
-    if (0 < iVar1) {
+    (this->m_areas).m_size = size;
+    uVar3 = uVar1;
+    if (0 < size) {
       do {
-        puVar5 = (undefined8 *)((longlong)this_00->m_data + uVar2);
-        if (puVar5 != (undefined8 *)0x0) {
-          *puVar5 = *(undefined8 *)(uVar2 + (longlong)param_1->m_data);
+        puVar4 = (undefined8 *)((longlong)this_00->m_data + uVar1);
+        if (puVar4 != (undefined8 *)0x0) {
+          *puVar4 = *(undefined8 *)(uVar1 + (longlong)areas->m_data);
         }
-        uVar3 = (int)uVar4 + 1;
-        uVar2 = uVar2 + 8;
-        uVar4 = (ulonglong)uVar3;
-      } while ((int)uVar3 < (this->m_areas).m_size);
+        uVar2 = (int)uVar3 + 1;
+        uVar1 = uVar1 + 8;
+        uVar3 = (ulonglong)uVar2;
+      } while ((int)uVar2 < (this->m_areas).m_size);
     }
   }
   return this;
@@ -802,7 +803,7 @@ Path * __thiscall bfx::Path::Path(Path *this,Array<bfx::Area_*> *param_1)
 
 // 142A69980  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:401)
 
-bool __thiscall bfx::Path::operator==(Path *this,Path *param_1)
+bool __thiscall bfx::Path::operator==(Path *this,Path *rhs)
 
 {
   int iVar1;
@@ -811,11 +812,11 @@ bool __thiscall bfx::Path::operator==(Path *this,Path *param_1)
   longlong lVar4;
   
   iVar1 = (this->m_areas).m_size;
-  if (iVar1 == (param_1->m_areas).m_size) {
+  if (iVar1 == (rhs->m_areas).m_size) {
     if (0 < iVar1) {
       ppAVar2 = (this->m_areas).m_data;
       lVar4 = 0;
-      lVar3 = (longlong)(param_1->m_areas).m_data - (longlong)ppAVar2;
+      lVar3 = (longlong)(rhs->m_areas).m_data - (longlong)ppAVar2;
       do {
         if (*ppAVar2 != *(Area **)(lVar3 + (longlong)ppAVar2)) {
           return false;
@@ -824,7 +825,7 @@ bool __thiscall bfx::Path::operator==(Path *this,Path *param_1)
         ppAVar2 = ppAVar2 + 1;
       } while (lVar4 < iVar1);
     }
-    if (this->m_partial == param_1->m_partial) {
+    if (this->m_partial == rhs->m_partial) {
       return true;
     }
   }
@@ -834,16 +835,16 @@ bool __thiscall bfx::Path::operator==(Path *this,Path *param_1)
 
 // 142A69E00  DrawPath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:420)
 
-void __cdecl bfx::DrawPath(Space *param_1,Path *param_2,Color *param_3)
+void __cdecl bfx::DrawPath(Space *pSpace,Path *pPath,Color *color)
 
 {
   int iVar1;
   
-  if ((param_2 != (Path *)0x0) && (iVar1 = 0, 0 < (param_2->m_areas).m_size)) {
+  if ((pPath != (Path *)0x0) && (iVar1 = 0, 0 < (pPath->m_areas).m_size)) {
     do {
-      Area::Draw((param_2->m_areas).m_data[iVar1],param_1,param_3);
+      Area::Draw((pPath->m_areas).m_data[iVar1],pSpace,color);
       iVar1 = iVar1 + 1;
-    } while (iVar1 < (param_2->m_areas).m_size);
+    } while (iVar1 < (pPath->m_areas).m_size);
   }
   return;
 }
@@ -851,17 +852,17 @@ void __cdecl bfx::DrawPath(Space *param_1,Path *param_2,Color *param_3)
 
 // 142A69E80  DrawPathSection  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpath.cpp:433)
 
-void __cdecl bfx::DrawPathSection(Space *param_1,PathCC *param_2,PathCC *param_3,Color *param_4)
+void __cdecl bfx::DrawPathSection(Space *pSpace,PathCC *startCC,PathCC *goalCC,Color *color)
 
 {
   Path *pPVar1;
   int iStack_10;
   
-  pPVar1 = param_2->m_pPath;
-  iStack_10 = (int)*(undefined8 *)&param_2->m_i;
+  pPVar1 = startCC->m_pPath;
+  iStack_10 = (int)*(undefined8 *)&startCC->m_i;
   while( true ) {
-    Area::Draw((pPVar1->m_areas).m_data[iStack_10],param_1,param_4);
-    if ((pPVar1 == param_3->m_pPath) && (iStack_10 == param_3->m_i)) break;
+    Area::Draw((pPVar1->m_areas).m_data[iStack_10],pSpace,color);
+    if ((pPVar1 == goalCC->m_pPath) && (iStack_10 == goalCC->m_i)) break;
     iStack_10 = iStack_10 + 1;
   }
   return;
@@ -873,8 +874,7 @@ void __cdecl bfx::DrawPathSection(Space *param_1,PathCC *param_2,PathCC *param_3
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::Area_*>::operator=(Array<bfx::Area_*> *this,Array<bfx::Area_*> *param_1)
+void __thiscall bfx::Array<bfx::Area_*>::operator=(Array<bfx::Area_*> *this,Array<bfx::Area_*> *rhs)
 
 {
   MemoryManager *this_00;
@@ -886,8 +886,8 @@ bfx::Array<bfx::Area_*>::operator=(Array<bfx::Area_*> *this,Array<bfx::Area_*> *
   uint uVar6;
   undefined8 *puVar7;
   
-  if (param_1 != this) {
-    iVar4 = param_1->m_size;
+  if (rhs != this) {
+    iVar4 = rhs->m_size;
     uVar3 = 0;
     if (this->m_cap < iVar4) {
       ppAVar1 = MemoryManager::MallocWrapper
@@ -921,7 +921,7 @@ bfx::Array<bfx::Area_*>::operator=(Array<bfx::Area_*> *this,Array<bfx::Area_*> *
       }
       this->m_data = ppAVar1;
       this->m_cap = iVar4;
-      iVar4 = param_1->m_size;
+      iVar4 = rhs->m_size;
     }
     this->m_size = iVar4;
     uVar5 = uVar3;
@@ -929,7 +929,7 @@ bfx::Array<bfx::Area_*>::operator=(Array<bfx::Area_*> *this,Array<bfx::Area_*> *
       do {
         puVar7 = (undefined8 *)((longlong)this->m_data + uVar3);
         if (puVar7 != (undefined8 *)0x0) {
-          *puVar7 = *(undefined8 *)(uVar3 + (longlong)param_1->m_data);
+          *puVar7 = *(undefined8 *)(uVar3 + (longlong)rhs->m_data);
         }
         uVar6 = (int)uVar5 + 1;
         uVar3 = uVar3 + 8;

@@ -63,12 +63,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientActive(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientActive(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"( ( localClientNum >= 0 && localClientNum < 2 ) )",
@@ -77,8 +77,8 @@ bool __cdecl CL_IsLocalClientActive(LocalClientNum_t param_1)
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-    if (((bVar1) && (param_1 != LOCAL_CLIENT_0)) && (clientUIActives[(int)param_1].active != false))
-    {
+    if (((bVar1) && (localClientNum != LOCAL_CLIENT_0)) &&
+       (clientUIActives[(int)localClientNum].active != false)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",
                          0x34,ASSERT_TYPE_ASSERT,
@@ -86,7 +86,7 @@ bool __cdecl CL_IsLocalClientActive(LocalClientNum_t param_1)
                          ,"%s");
     }
   }
-  return clientUIActives[(int)param_1].active;
+  return clientUIActives[(int)localClientNum].active;
 }
 
 
@@ -98,14 +98,14 @@ LocalClientNum_t __cdecl CL_GetFirstActiveLocalClient(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   while( true ) {
-    bVar1 = CL_IsLocalClientActive(LVar2);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) break;
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar2) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",
                          0x4c,ASSERT_TYPE_ASSERT,"",
@@ -115,7 +115,7 @@ LocalClientNum_t __cdecl CL_GetFirstActiveLocalClient(void)
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-    if ((bVar1) && (LVar2 != LOCAL_CLIENT_0)) {
+    if ((bVar1) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",
                          0x47,ASSERT_TYPE_ASSERT,
@@ -123,7 +123,7 @@ LocalClientNum_t __cdecl CL_GetFirstActiveLocalClient(void)
                          ,"%s");
     }
   }
-  return LVar2;
+  return localClientNum;
 }
 
 
@@ -174,28 +174,28 @@ bool __cdecl CL_AnyLocalClientChallenging(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  connstate_t *pcVar2;
   
-  LVar2 = LOCAL_CLIENT_0;
-  pcVar3 = &clientUIActives[0].connectionState;
+  localClientNum = LOCAL_CLIENT_0;
+  pcVar2 = &clientUIActives[0].connectionState;
   do {
-    bVar1 = CL_IsLocalClientActive(LVar2);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) {
-      if (LOCAL_CLIENT_1 < LVar2) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (*pcVar3 == CA_CHALLENGING) {
+      if (*pcVar2 == CA_CHALLENGING) {
         return true;
       }
     }
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-    pcVar3 = pcVar3 + 0x6e;
-    if (1 < (int)LVar2) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    pcVar2 = pcVar2 + 0x6e;
+    if (1 < (int)localClientNum) {
       return false;
     }
   } while( true );
@@ -280,13 +280,13 @@ bool __cdecl CL_AnyLocalClientStateActive(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_SetLocalClientActive(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_SetLocalClientActive(LocalClientNum_t localClientNum,bool active)
 
 {
   bool bVar1;
   connstate_t cVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -295,31 +295,31 @@ void __cdecl CL_SetLocalClientActive(LocalClientNum_t param_1,bool param_2)
   }
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if ((((bVar1) && (bVar1 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT), bVar1)) &&
-      (param_1 != LOCAL_CLIENT_0)) && (param_2)) {
+      (localClientNum != LOCAL_CLIENT_0)) && (active)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,
                        "(CL_SupportsMultipleLocalClients() || (localClientNum == LOCAL_CLIENT_0) || !active)"
                        ,"%s");
   }
-  if (clientUIActives[(int)param_1].active != param_2) {
-    if (!param_2) {
-      if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].active != active) {
+    if (!active) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xb6,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-         (cVar2 = CL_GetLocalClientAnyConnectionState(param_1), cVar2 != CA_DISCONNECTED)) {
-        CL_Main_Disconnect(param_1);
+      if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+         (cVar2 = CL_GetLocalClientAnyConnectionState(localClientNum), cVar2 != CA_DISCONNECTED)) {
+        CL_Main_Disconnect(localClientNum);
       }
     }
     Com_Printf(0xe,"Setting Client %d to %s\n");
-    clientUIActives[(int)param_1].active = param_2;
-    if (!param_2) {
-      UI_SetShowControllerRemovedPopup(param_1,false);
+    clientUIActives[(int)localClientNum].active = active;
+    if (!active) {
+      UI_SetShowControllerRemovedPopup(localClientNum,false);
     }
   }
   return;
@@ -328,15 +328,15 @@ void __cdecl CL_SetLocalClientActive(LocalClientNum_t param_1,bool param_2)
 
 // 141A4C150  CL_GetUsernameForLocalClient  (client/cl_ui_active_client.cpp:187)
 
-char * __cdecl CL_GetUsernameForLocalClient(int param_1)
+char * __cdecl CL_GetUsernameForLocalClient(int controllerIndex)
 
 {
   int iVar1;
   char *pcVar2;
   
-  iVar1 = CL_GetLocalClientSignInState(param_1);
+  iVar1 = CL_GetLocalClientSignInState(controllerIndex);
   if (0 < iVar1) {
-    pcVar2 = Live_GetLocalClientName(param_1);
+    pcVar2 = Live_GetLocalClientName(controllerIndex);
     return pcVar2;
   }
   pcVar2 = va("XBOXLIVE/PLAYER%i");

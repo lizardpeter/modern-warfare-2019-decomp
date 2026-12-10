@@ -6,9 +6,9 @@
 
 bdMarketplaceInventory * __thiscall
 bdMarketplaceInventory::bdMarketplaceInventory
-          (bdMarketplaceInventory *this,bdUserAccountID *param_1,uint param_2,uint param_3,
-          uint param_4,uchar *param_5,uchar param_6,uint param_7,long64 param_8,ushort param_9,
-          uint param_10,uint param_11)
+          (bdMarketplaceInventory *this,bdUserAccountID *playerId,uint itemId,uint itemQuantity,
+          uint itemXp,uchar *itemData,uchar itemDataSize,uint expireDateTime,long64 expiryDuration,
+          ushort collisionField,uint modDateTime,uint customSourceType)
 
 {
   int in_stack_00000068;
@@ -26,33 +26,33 @@ bdMarketplaceInventory::bdMarketplaceInventory
   *(undefined ***)
    ((this->m_playerId).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38
    ) = &_vftable__for__bdReferencable__;
-  bdUserAccountID::bdUserAccountID(&this->m_playerId,param_1);
-  this->m_itemId = param_2;
-  this->m_itemQuantity = param_3;
-  this->m_itemXp = param_4;
-  this->m_itemDataSize = param_6;
-  this->m_expireDateTime = param_7;
-  this->m_expiryDuration = param_8;
-  this->m_collisionField = param_9;
-  this->m_modDateTime = param_10;
-  this->m_customSourceType = param_11;
-  if ((param_5 == (uchar *)0x0) || (param_6 == '\0')) {
-    memset(this->m_itemData,0,(ulonglong)param_6);
+  bdUserAccountID::bdUserAccountID(&this->m_playerId,playerId);
+  this->m_itemId = itemId;
+  this->m_itemQuantity = itemQuantity;
+  this->m_itemXp = itemXp;
+  this->m_itemDataSize = itemDataSize;
+  this->m_expireDateTime = expireDateTime;
+  this->m_expiryDuration = expiryDuration;
+  this->m_collisionField = collisionField;
+  this->m_modDateTime = modDateTime;
+  this->m_customSourceType = customSourceType;
+  if ((itemData == (uchar *)0x0) || (itemDataSize == '\0')) {
+    memset(this->m_itemData,0,(ulonglong)itemDataSize);
   }
   else {
-    if (0x40 < param_6) {
+    if (0x40 < itemDataSize) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdMarketplace/bdMarketplaceInventory",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\bdmarketplaceinventory.cpp"
                    ,"bdMarketplaceInventory::bdMarketplaceInventory",0x32,
                    "Truncating response blob as size exceeds max allowed");
       this->m_itemDataSize = '@';
-      param_6 = 0x40;
+      itemDataSize = 0x40;
     }
-    memset(this->m_itemData,0,(ulonglong)param_6);
-    memcpy(this->m_itemData,param_5,(ulonglong)this->m_itemDataSize);
+    memset(this->m_itemData,0,(ulonglong)itemDataSize);
+    memcpy(this->m_itemData,itemData,(ulonglong)this->m_itemDataSize);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return this;
 }
 
@@ -176,38 +176,37 @@ bdMarketplaceInventory::bdMarketplaceInventory(bdMarketplaceInventory *this)
 
 // 1436CE330  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplaceinventory.cpp:67)
 
-bool __thiscall
-bdMarketplaceInventory::serialize(bdMarketplaceInventory *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceInventory::serialize(bdMarketplaceInventory *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   bdByteBuffer *local_res8;
   
-  if (param_1 != (bdByteBuffer *)0x0) {
+  if (buffer != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
     UNLOCK();
   }
-  local_res8 = param_1;
+  local_res8 = buffer;
   bVar1 = ContextSerialization::writeUserID
                     ((bdByteBuffer *)&local_res8,(bdUserAccountID *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerId).field_0x38);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerId).field_0x38);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerId).field_0x3c);
+      bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerId).field_0x3c);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_playerId).field_0x40);
+        bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_playerId).field_0x40);
         if (bVar1) {
           bVar1 = bdByteBuffer::writeBlob
-                            (param_1,&(this->m_playerId).field_0x44,(uint)this->m_itemData[0x30]);
+                            (buffer,&(this->m_playerId).field_0x44,(uint)this->m_itemData[0x30]);
           if (bVar1) {
-            bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_itemData + 0x34));
+            bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_itemData + 0x34));
             if (bVar1) {
-              bVar1 = bdByteBuffer::writeInt64(param_1,*(long64 *)(this->m_itemData + 0x3c));
+              bVar1 = bdByteBuffer::writeInt64(buffer,*(long64 *)(this->m_itemData + 0x3c));
               if (bVar1) {
-                bVar1 = bdByteBuffer::writeUInt16(param_1,(ushort)this->m_expireDateTime);
+                bVar1 = bdByteBuffer::writeUInt16(buffer,(ushort)this->m_expireDateTime);
                 if (bVar1) {
-                  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0xbc);
+                  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0xbc);
                   if (bVar1) {
                     return true;
                   }
@@ -226,7 +225,7 @@ bdMarketplaceInventory::serialize(bdMarketplaceInventory *this,bdByteBuffer *par
 // 1436CDE80  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplaceinventory.cpp:86)
 
 bool __thiscall
-bdMarketplaceInventory::deserialize(bdMarketplaceInventory *this,bdReference<bdByteBuffer> param_1)
+bdMarketplaceInventory::deserialize(bdMarketplaceInventory *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -245,27 +244,27 @@ bdMarketplaceInventory::deserialize(bdMarketplaceInventory *this,bdReference<bdB
   uVar7 = 0xfffffffffffffffe;
   pcVar3 = *(code **)(*(longlong *)this + 0x10);
   local_res18 = 0xffffffffffffffff;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   pbVar6 = bdUserAccountID::bdUserAccountID(&local_60,&local_res18);
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
   uVar5 = (*pcVar3)(this,&local_res8,pbVar6,in_R9,uVar7);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return (bool)uVar5;
@@ -279,7 +278,7 @@ bdMarketplaceInventory::deserialize(bdMarketplaceInventory *this,bdReference<bdB
 
 bool __thiscall
 bdMarketplaceInventory::deserialize
-          (bdMarketplaceInventory *this,bdReference<bdByteBuffer> param_1,bdUserAccountID *param_2)
+          (bdMarketplaceInventory *this,bdReference<bdByteBuffer> buffer,bdUserAccountID *playerId)
 
 {
   int *piVar1;
@@ -297,14 +296,14 @@ bdMarketplaceInventory::deserialize
   local_b0[2] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
   local_b0[1] = 0xffffffffffffffff;
-  local_98 = param_1.m_ptr;
-  local_90 = param_2;
+  local_98 = buffer.m_ptr;
+  local_90 = playerId;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,(ulong64 *)(local_b0 + 1));
-  bVar4 = bdUserAccountID::operator==(param_2,(bdUserAccountID *)local_88);
+  bVar4 = bdUserAccountID::operator==(playerId,(bdUserAccountID *)local_88);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
   if (bVar4) {
-    local_b0[0] = (param_1.m_ptr)->_padding_;
+    local_b0[0] = (buffer.m_ptr)->_padding_;
     if (local_b0[0] != 0) {
       LOCK();
       *(int *)(local_b0[0] + 8) = *(int *)(local_b0[0] + 8) + 1;
@@ -318,34 +317,34 @@ LAB_1436ce023:
     bVar4 = false;
   }
   else {
-    bdUserAccountID::operator=(&this->m_playerId,param_2);
+    bdUserAccountID::operator=(&this->m_playerId,playerId);
 LAB_1436ce0a1:
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_itemId);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_itemId);
     if (!bVar4) goto LAB_1436ce01b;
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_itemQuantity);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_itemQuantity);
     if (!bVar4) goto LAB_1436ce01b;
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_itemXp);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_itemXp);
     if (!bVar4) goto LAB_1436ce01b;
     local_b8[0] = 0x40;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_itemData,local_b8);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_itemData,local_b8);
     if (!bVar4) goto LAB_1436ce023;
     bVar4 = true;
   }
   this->m_itemDataSize = (uchar)local_b8[0];
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_expireDateTime);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_expireDateTime);
     if (bVar4) {
       bVar4 = bdByteBuffer::readInt64
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_expiryDuration);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_expiryDuration);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt16
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_collisionField);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_collisionField);
         if (bVar4) {
           bVar4 = bdByteBuffer::readUInt32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_modDateTime);
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_modDateTime);
           if (bVar4) {
             bVar4 = true;
             goto LAB_1436ce108;
@@ -356,22 +355,22 @@ LAB_1436ce0a1:
   }
   bVar4 = false;
 LAB_1436ce108:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return bVar4;
 }
 

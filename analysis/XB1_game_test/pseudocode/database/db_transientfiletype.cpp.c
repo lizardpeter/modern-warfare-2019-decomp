@@ -2,46 +2,47 @@
 
 // 140497660  DB_TransientFileType_IsMPCustomization  (database/db_transientfiletype.cpp:8)
 
-bool __cdecl DB_TransientFileType_IsMPCustomization(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsMPCustomization(TransientFileType transientType)
 
 {
-  return (byte)(param_1 - MP_CHAR_BODY) < 3;
+  return (byte)(transientType - MP_CHAR_BODY) < 3;
 }
 
 
 // 140497650  DB_TransientFileType_IsMPCommon  (database/db_transientfiletype.cpp:23)
 
-bool __cdecl DB_TransientFileType_IsMPCommon(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsMPCommon(TransientFileType transientType)
 
 {
-  return (byte)(param_1 - MP_CHAR_BODY) < 7;
+  return (byte)(transientType - MP_CHAR_BODY) < 7;
 }
 
 
 // 140497670  DB_TransientFileType_IsMPInfil  (database/db_transientfiletype.cpp:42)
 
-bool __cdecl DB_TransientFileType_IsMPInfil(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsMPInfil(TransientFileType transientType)
 
 {
-  return (byte)(param_1 - MP_INFIL_COMMON) < 2;
+  return (byte)(transientType - MP_INFIL_COMMON) < 2;
 }
 
 
 // 1404976A0  DB_TransientFileType_IsWorld  (database/db_transientfiletype.cpp:56)
 
-bool __cdecl DB_TransientFileType_IsWorld(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsWorld(TransientFileType transientType)
 
 {
-  return param_1 < MP_PHYSICS;
+  return transientType < MP_PHYSICS;
 }
 
 
 // 140497630  DB_TransientFileType_IsMP  (database/db_transientfiletype.cpp:71)
 
-bool __cdecl DB_TransientFileType_IsMP(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsMP(TransientFileType transientType)
 
 {
-  if ((SP_WORLD < param_1) && ((param_1 < SP_COMMON || ((byte)(param_1 - MP_CHAR_BODY) < 7)))) {
+  if ((SP_WORLD < transientType) &&
+     ((transientType < SP_COMMON || ((byte)(transientType - MP_CHAR_BODY) < 7)))) {
     return true;
   }
   return false;
@@ -50,10 +51,10 @@ bool __cdecl DB_TransientFileType_IsMP(TransientFileType param_1)
 
 // 140497680  DB_TransientFileType_IsSP  (database/db_transientfiletype.cpp:94)
 
-bool __cdecl DB_TransientFileType_IsSP(TransientFileType param_1)
+bool __cdecl DB_TransientFileType_IsSP(TransientFileType transientType)
 
 {
-  if ((param_1 != SP_WORLD) && (param_1 != SP_COMMON)) {
+  if ((transientType != SP_WORLD) && (transientType != SP_COMMON)) {
     return false;
   }
   return true;

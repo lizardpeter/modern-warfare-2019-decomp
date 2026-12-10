@@ -21,25 +21,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBindingLobby_SortPartyMembers(PartyData *param_1,int *param_2)
+void __cdecl LUI_DataBindingLobby_SortPartyMembers(PartyData *partyData,int *outSortedMemberIndices)
 
 {
   _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> _Var1;
-  uint uVar2;
-  uint *puVar3;
+  uint memberIndex;
+  uint *puVar2;
   
-  uVar2 = 0;
-  puVar3 = (uint *)param_2;
+  memberIndex = 0;
+  puVar2 = (uint *)outSortedMemberIndices;
   do {
-    *puVar3 = uVar2;
-    Party_IsMemberLocalPlayer(param_1,uVar2);
-    uVar2 = uVar2 + 1;
-    puVar3 = puVar3 + 1;
-  } while ((int)uVar2 < 200);
+    *puVar2 = memberIndex;
+    Party_IsMemberLocalPlayer(partyData,memberIndex);
+    memberIndex = memberIndex + 1;
+    puVar2 = puVar2 + 1;
+  } while ((int)memberIndex < 200);
   _Var1 = std::_Pass_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>,0>
                     ((<lambda_1fd09c6bf6df872d885441eadb177ac9> *)&stack0x00000010);
   std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-            (param_2,param_2 + 199,199,
+            (outSortedMemberIndices,outSortedMemberIndices + 199,199,
              (<lambda_1fd09c6bf6df872d885441eadb177ac9> *)(_Var1._Fn)->partyData);
   return;
 }
@@ -51,81 +51,80 @@ void __cdecl LUI_DataBindingLobby_SortPartyMembers(PartyData *param_1,int *param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall
-<lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(void *this,int param_1,int param_2)
+bool __thiscall <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(void *this,int a,int b)
 
 {
-  PartyData *pPVar1;
-  XUID XVar2;
-  int iVar3;
-  int iVar4;
-  longlong lVar5;
-  longlong lVar6;
-  bool bVar7;
+  PartyData *party;
+  XUID player;
+  int iVar1;
+  int iVar2;
+  longlong lVar3;
+  longlong lVar4;
+  bool bVar5;
   
-  lVar5 = (longlong)param_1;
-  lVar6 = (longlong)param_2;
-  iVar3 = Party_IsMemberUIVisible((PartyData *)**(undefined8 **)this,param_1);
-  iVar4 = Party_IsMemberUIVisible((PartyData *)**(undefined8 **)this,param_2);
-  if ((iVar3 != 0) && (iVar4 == 0)) {
+  lVar3 = (longlong)a;
+  lVar4 = (longlong)b;
+  iVar1 = Party_IsMemberUIVisible((PartyData *)**(undefined8 **)this,a);
+  iVar2 = Party_IsMemberUIVisible((PartyData *)**(undefined8 **)this,b);
+  if ((iVar1 != 0) && (iVar2 == 0)) {
     return true;
   }
-  if (iVar3 == 0) {
+  if (iVar1 == 0) {
 LAB_14263e933:
-    bVar7 = false;
+    bVar5 = false;
   }
   else {
-    if (iVar4 == 0) {
+    if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_lobby.cpp",
                          0xb4,ASSERT_TYPE_ASSERT,"(isBValid)","%s");
     }
-    pPVar1 = (PartyData *)**(undefined8 **)this;
-    iVar3 = pPVar1->partyMembers[lVar5].team;
-    iVar4 = pPVar1->partyMembers[lVar6].team;
-    if (iVar3 != iVar4) {
-      if (iVar3 == *(int *)((longlong)this + 8)) {
+    party = (PartyData *)**(undefined8 **)this;
+    iVar1 = party->partyMembers[lVar3].team;
+    iVar2 = party->partyMembers[lVar4].team;
+    if (iVar1 != iVar2) {
+      if (iVar1 == *(int *)((longlong)this + 8)) {
         return true;
       }
-      if (iVar4 != *(int *)((longlong)this + 8)) {
-        return iVar3 < iVar4;
+      if (iVar2 != *(int *)((longlong)this + 8)) {
+        return iVar1 < iVar2;
       }
       return false;
     }
-    iVar3 = pPVar1->partyMembers[lVar5].subpartyIndex;
-    iVar4 = pPVar1->partyMembers[lVar6].subpartyIndex;
-    if (iVar3 != iVar4) {
-      if (iVar3 == *(int *)((longlong)this + 0xc)) {
+    iVar1 = party->partyMembers[lVar3].subpartyIndex;
+    iVar2 = party->partyMembers[lVar4].subpartyIndex;
+    if (iVar1 != iVar2) {
+      if (iVar1 == *(int *)((longlong)this + 0xc)) {
         return true;
       }
-      if (iVar4 != *(int *)((longlong)this + 0xc)) {
-        return iVar3 < iVar4;
+      if (iVar2 != *(int *)((longlong)this + 0xc)) {
+        return iVar1 < iVar2;
       }
       return false;
     }
-    iVar3 = Party_IsMemberLocalPlayer(pPVar1,param_1);
-    iVar4 = Party_IsMemberLocalPlayer((PartyData *)**(undefined8 **)this,param_2);
-    bVar7 = iVar4 == 0;
-    if (iVar3 == 0) {
-      if (!bVar7) goto LAB_14263e8f7;
+    iVar1 = Party_IsMemberLocalPlayer(party,a);
+    iVar2 = Party_IsMemberLocalPlayer((PartyData *)**(undefined8 **)this,b);
+    bVar5 = iVar2 == 0;
+    if (iVar1 == 0) {
+      if (!bVar5) goto LAB_14263e8f7;
     }
     else {
-      if (bVar7) {
+      if (bVar5) {
         return true;
       }
 LAB_14263e8f7:
-      if (iVar3 == 0) goto LAB_14263e933;
-      if (!bVar7) {
-        XVar2.m_id = *(ulong64 *)(lVar6 * 0x1f8 + 0xa30 + **(longlong **)this);
-        iVar3 = Live_GetPortForLocalXUID
-                          ((XUID)*(ulong64 *)(lVar5 * 0x1f8 + 0xa30 + **(longlong **)this));
-        iVar4 = Live_GetPortForLocalXUID(XVar2);
-        return iVar3 < iVar4;
+      if (iVar1 == 0) goto LAB_14263e933;
+      if (!bVar5) {
+        player.m_id = *(ulong64 *)(lVar4 * 0x1f8 + 0xa30 + **(longlong **)this);
+        iVar1 = Live_GetPortForLocalXUID
+                          ((XUID)*(ulong64 *)(lVar3 * 0x1f8 + 0xa30 + **(longlong **)this));
+        iVar2 = Live_GetPortForLocalXUID(player);
+        return iVar1 < iVar2;
       }
     }
-    bVar7 = param_1 < param_2;
+    bVar5 = a < b;
   }
-  return bVar7;
+  return bVar5;
 }
 
 
@@ -136,7 +135,8 @@ LAB_14263e8f7:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LUI_DatabindingLobby_PushWeaponCustomization(ushort param_1,PlayerProfileData *param_2)
+void __cdecl
+LUI_DatabindingLobby_PushWeaponCustomization(ushort memberModel,PlayerProfileData *playerCardData)
 
 {
   ushort uVar1;
@@ -144,12 +144,12 @@ void __cdecl LUI_DatabindingLobby_PushWeaponCustomization(ushort param_1,PlayerP
   ushort uVar3;
   StatsGroup SVar4;
   uint uVar5;
-  AttachmentSetup *pAVar6;
-  uchar *puVar7;
-  char (*pacVar8) [1024];
-  int iVar9;
-  char *pcVar10;
-  WeaponCustomizationSet *pWVar11;
+  AttachmentSetup *newValue;
+  uchar *puVar6;
+  char (*newValue_00) [1024];
+  int iVar7;
+  char *newValue_01;
+  WeaponCustomizationSet *pWVar8;
   undefined1 auStack_f8 [32];
   ushort local_d8;
   ushort local_d6;
@@ -159,59 +159,59 @@ void __cdecl LUI_DatabindingLobby_PushWeaponCustomization(ushort param_1,PlayerP
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
-  pWVar11 = param_2->weaponCustomizationPublic;
-  local_d4 = param_1;
+  pWVar8 = playerCardData->weaponCustomizationPublic;
+  local_d4 = memberModel;
   SVar4 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
   if (SVar4 == STATSGROUP_PRIVATELOADOUTS) {
-    pWVar11 = param_2->weaponCustomizationPrivate;
+    pWVar8 = playerCardData->weaponCustomizationPrivate;
   }
-  local_d6 = LUI_Model_CreateModelFromPath(param_1,"weaponSetup");
-  iVar9 = 0;
-  pcVar10 = pWVar11->weaponCamo;
+  local_d6 = LUI_Model_CreateModelFromPath(memberModel,"weaponSetup");
+  iVar7 = 0;
+  newValue_01 = pWVar8->weaponCamo;
   do {
     uVar1 = local_d6;
     Com_sprintf(local_88,0x40,"%i");
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,local_88);
     local_d8 = uVar1;
     uVar2 = LUI_Model_CreateModelFromPath(uVar1,"weaponLootID");
-    LUI_Model_SetInt(uVar2,pWVar11->weapon);
+    LUI_Model_SetInt(uVar2,pWVar8->weapon);
     uVar2 = LUI_Model_CreateModelFromPath(uVar1,"cosmeticAttachment");
-    LUI_Model_SetString(uVar2,pcVar10 + 0x2805);
+    LUI_Model_SetString(uVar2,newValue_01 + 0x2805);
     uVar2 = LUI_Model_CreateModelFromPath(uVar1,"weaponCamo");
-    LUI_Model_SetString(uVar2,pcVar10);
+    LUI_Model_SetString(uVar2,newValue_01);
     uVar2 = LUI_Model_CreateModelFromPath(uVar1,"sticker");
-    pacVar8 = (char (*) [1024])(pcVar10 + 0x1805);
+    newValue_00 = (char (*) [1024])(newValue_01 + 0x1805);
     uVar5 = 0;
     do {
       Com_sprintf(local_c8,0x40,"%i");
       uVar3 = LUI_Model_CreateModelFromPath(uVar2,local_c8);
-      LUI_Model_SetString(uVar3,*pacVar8);
+      LUI_Model_SetString(uVar3,*newValue_00);
       uVar5 = uVar5 + 1;
-      pacVar8 = pacVar8 + 1;
+      newValue_00 = newValue_00 + 1;
     } while (uVar5 < 4);
     uVar2 = LUI_Model_CreateModelFromPath(uVar1,"stickerCount");
     LUI_Model_SetInt(uVar2,4);
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,"attachment");
-    puVar7 = &pWVar11->attachmentSetup[0].variantID;
+    puVar6 = &pWVar8->attachmentSetup[0].variantID;
     uVar5 = 0;
-    pAVar6 = (AttachmentSetup *)(pcVar10 + 0x400);
+    newValue = (AttachmentSetup *)(newValue_01 + 0x400);
     do {
       Com_sprintf(local_c8,0x40,"%i");
       uVar2 = LUI_Model_CreateModelFromPath(uVar1,local_c8);
       uVar3 = LUI_Model_CreateModelFromPath(uVar2,"variant");
-      LUI_Model_SetInt(uVar3,(uint)*puVar7);
+      LUI_Model_SetInt(uVar3,(uint)*puVar6);
       uVar2 = LUI_Model_CreateModelFromPath(uVar2,"attachment");
-      LUI_Model_SetString(uVar2,pAVar6->attachment);
+      LUI_Model_SetString(uVar2,newValue->attachment);
       uVar5 = uVar5 + 1;
-      pAVar6 = pAVar6 + 1;
-      puVar7 = puVar7 + 0x401;
+      newValue = newValue + 1;
+      puVar6 = puVar6 + 0x401;
     } while (uVar5 < 5);
     uVar1 = LUI_Model_CreateModelFromPath(local_d8,"attachmentCount");
     LUI_Model_SetInt(uVar1,5);
-    iVar9 = iVar9 + 1;
-    pcVar10 = pcVar10 + 0x2c0c;
-    pWVar11 = pWVar11 + 1;
-  } while (iVar9 < 2);
+    iVar7 = iVar7 + 1;
+    newValue_01 = newValue_01 + 0x2c0c;
+    pWVar8 = pWVar8 + 1;
+  } while (iVar7 < 2);
   uVar1 = LUI_Model_CreateModelFromPath(local_d4,"weaponCount");
   LUI_Model_SetInt(uVar1,2);
   return;
@@ -232,7 +232,7 @@ void __cdecl LUI_DatabindingLobby_PushWeaponCustomization(ushort param_1,PlayerP
 
 void __cdecl
 LUI_DataBindingLobby_PushPartyMemberToModel
-          (PartyData *param_1,int param_2,ushort param_3,int param_4)
+          (PartyData *partyData,int memberIndex,ushort memberModel,int index)
 
 {
   dvar_t *pdVar1;
@@ -244,23 +244,23 @@ LUI_DataBindingLobby_PushPartyMemberToModel
   GameModeType GVar7;
   ushort uVar8;
   ushort uVar9;
-  ushort uVar10;
-  ushort uVar11;
-  ushort uVar12;
-  ushort uVar13;
+  ushort nodeIndex;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  ushort nodeIndex_02;
+  int iVar10;
+  int iVar11;
+  uint uVar12;
+  PlayerCardCache PVar13;
   int iVar14;
-  int iVar15;
-  uint uVar16;
-  PlayerCardCache PVar17;
-  int iVar18;
-  char *pcVar19;
-  PartyData *pPVar20;
-  longlong lVar21;
-  longlong lVar22;
-  int *piVar23;
-  PlayerProfileData *pPVar24;
-  uint uVar25;
-  PlayerProfileData *pPVar26;
+  char *pcVar15;
+  PartyData *pPVar16;
+  longlong lVar17;
+  longlong lVar18;
+  int *piVar19;
+  PlayerProfileData *pPVar20;
+  uint memberIndex_00;
+  PlayerProfileData *pPVar21;
   undefined1 auStackY_21398 [32];
   ushort uStack_21356;
   LocalClientNum_t LStack_21354;
@@ -285,96 +285,96 @@ LUI_DataBindingLobby_PushPartyMemberToModel
   
   uStack_40 = 0x14263f822;
   local_48 = __security_cookie ^ (ulonglong)auStackY_21398;
-  uStack_2134c = param_3;
-  uStack_21348 = param_2;
-  iStack_21344 = param_4;
-  pPStack_21338 = param_1;
+  uStack_2134c = memberModel;
+  uStack_21348 = memberIndex;
+  iStack_21344 = index;
+  pPStack_21338 = partyData;
   XUID::XUID(&XStack_21330);
-  lVar22 = (longlong)&param_1->migrateData + (longlong)param_2 * 0x1f8 + -8;
-  lStack_21340 = lVar22;
+  lVar18 = (longlong)&partyData->migrateData + (longlong)memberIndex * 0x1f8 + -8;
+  lStack_21340 = lVar18;
   PlayercardCache_GetPlayercard
-            ((XUID)*(ulong64 *)(lVar22 + 0xa30),(char *)(lVar22 + 0x8c4),&local_b1a8);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"memberIndex");
-  LUI_Model_SetInt(uVar8,param_2);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"xuid");
-  pcVar19 = XUID::ToString((XUID *)(lVar22 + 0xa30));
-  LUI_Model_SetString(uVar8,pcVar19);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"isLobbyHost");
-  bVar3 = Party_IsHost(param_1,param_2);
+            ((XUID)*(ulong64 *)(lVar18 + 0xa30),(char *)(lVar18 + 0x8c4),&local_b1a8);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"memberIndex");
+  LUI_Model_SetInt(uVar8,memberIndex);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"xuid");
+  pcVar15 = XUID::ToString((XUID *)(lVar18 + 0xa30));
+  LUI_Model_SetString(uVar8,pcVar15);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"isLobbyHost");
+  bVar3 = Party_IsHost(partyData,memberIndex);
   LUI_Model_SetBool(uVar8,bVar3);
-  Party_GetPlatformId(param_1,param_2);
+  Party_GetPlatformId(partyData,memberIndex);
   Com_sprintf<21>((char (*) [21])local_d8,"%zu");
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"platformId");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"platformId");
   LUI_Model_SetString(uVar8,(char *)local_d8);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"controllerIndex");
-  iVar14 = Live_GetPortForLocalXUID((XUID)*(ulong64 *)(lVar22 + 0xa30));
-  LUI_Model_SetInt(uVar8,iVar14);
-  iVar14 = *(int *)(lVar22 + 0xa1c);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"controllerIndex");
+  iVar10 = Live_GetPortForLocalXUID((XUID)*(ulong64 *)(lVar18 + 0xa30));
+  LUI_Model_SetInt(uVar8,iVar10);
+  iVar10 = *(int *)(lVar18 + 0xa1c);
   uVar8 = LUI_Model_GetGlobalModel();
   uVar8 = LUI_Model_GetModelFromPath(uVar8,"alwaysLoaded.activeParty.members.friendlySubPartyIndex")
   ;
-  iVar15 = LUI_Model_GetInt(uVar8);
-  bVar3 = Live_XUIDIsLocalPlayer((XUID)*(ulong64 *)(lVar22 + 0xa30));
-  if (((bVar3) || (iVar14 == iVar15)) || (bVar3 = CL_Anonymization_IsEnabled(), !bVar3)) {
+  iVar11 = LUI_Model_GetInt(uVar8);
+  bVar3 = Live_XUIDIsLocalPlayer((XUID)*(ulong64 *)(lVar18 + 0xa30));
+  if (((bVar3) || (iVar10 == iVar11)) || (bVar3 = CL_Anonymization_IsEnabled(), !bVar3)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  uStack_21356 = LUI_Model_CreateModelFromPath(param_3,"subparty");
-  uVar16 = *(uint *)(lVar22 + 0xa1c);
-  if ((((int)uVar16 < 0) || (param_1->subpartyCount <= uVar16)) ||
-     (param_1->subparties[(int)uVar16].count < 2)) {
-    iVar14 = -1;
+  uStack_21356 = LUI_Model_CreateModelFromPath(memberModel,"subparty");
+  uVar12 = *(uint *)(lVar18 + 0xa1c);
+  if ((((int)uVar12 < 0) || (partyData->subpartyCount <= uVar12)) ||
+     (partyData->subparties[(int)uVar12].count < 2)) {
+    iVar10 = -1;
   }
-  pPVar20 = Lobby_GetPartyData();
-  if ((param_1 == pPVar20) && (bVar4 = Party_IsJoiningAGameInProgress(param_1), bVar4)) {
-    iVar14 = -1;
+  pPVar16 = Lobby_GetPartyData();
+  if ((partyData == pPVar16) && (bVar4 = Party_IsJoiningAGameInProgress(partyData), bVar4)) {
+    iVar10 = -1;
   }
-  LUI_Model_SetInt(uStack_21356,iVar14);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"gamertag");
+  LUI_Model_SetInt(uStack_21356,iVar10);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"gamertag");
   uStack_21350 = uVar8;
-  uVar9 = LUI_Model_CreateModelFromPath(param_3,"gamertagWithHash");
-  uStack_2134e = LUI_Model_CreateModelFromPath(param_3,"missingGamertag");
-  LStack_21354 = *(LocalClientNum_t *)(lVar22 + 0x8e8);
+  uVar9 = LUI_Model_CreateModelFromPath(memberModel,"gamertagWithHash");
+  uStack_2134e = LUI_Model_CreateModelFromPath(memberModel,"missingGamertag");
+  LStack_21354 = *(LocalClientNum_t *)(lVar18 + 0x8e8);
   local_b8[0] = '\0';
   if (bVar3) {
-    CL_Anonymization_GetNameForIndex(param_2,local_78);
+    CL_Anonymization_GetNameForIndex(memberIndex,local_78);
     LUI_Model_SetString(uVar8,local_78);
     bVar4 = false;
   }
   else {
-    pcVar19 = (char *)(lVar22 + 0x8c4);
-    uStack_21356 = CONCAT11(uStack_21356._1_1_,*(char *)(lVar22 + 0x8c4));
-    if (*(char *)(lVar22 + 0x8c4) == '\0') {
-      pcVar19 = UI_SafeTranslateString("MP/MATCHEDPLAYER");
+    pcVar15 = (char *)(lVar18 + 0x8c4);
+    uStack_21356 = CONCAT11(uStack_21356._1_1_,*(char *)(lVar18 + 0x8c4));
+    if (*(char *)(lVar18 + 0x8c4) == '\0') {
+      pcVar15 = UI_SafeTranslateString("MP/MATCHEDPLAYER");
     }
-    LUI_Model_SetString(uStack_21350,pcVar19);
+    LUI_Model_SetString(uStack_21350,pcVar15);
     Com_sprintf(local_b8,0x40,"%s#%d");
     bVar4 = uStack_21356._0_1_ == false;
   }
   LUI_Model_SetBool(uStack_2134e,bVar4);
   LUI_Model_SetString(uVar9,local_b8);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"team");
-  iVar14 = *(int *)(lVar22 + 0xa20);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"team");
+  iVar10 = *(int *)(lVar18 + 0xa20);
   bVar4 = OnlineTournament_IsInTournament();
   if ((bVar4) &&
-     (iVar15 = OnlineTournament_FindTeamForUser
-                         ((XUID)*(ulong64 *)(lVar22 + 0xa30),(int *)&LStack_21354), -1 < iVar15)) {
-    iVar14 = iVar15;
+     (iVar11 = OnlineTournament_FindTeamForUser
+                         ((XUID)*(ulong64 *)(lVar18 + 0xa30),(int *)&LStack_21354), -1 < iVar11)) {
+    iVar10 = iVar11;
   }
-  LUI_Model_SetInt(uVar8,iVar14);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"squad");
-  LUI_Model_SetInt(uVar8,*(int *)(lVar22 + 0xa24));
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"desiredTeam");
-  iVar15 = Live_GetPortForLocalXUID((XUID)*(ulong64 *)(lVar22 + 0xa30));
-  iVar14 = *(int *)(lVar22 + 0x8c0);
-  if ((iVar15 != -1) && (bVar4 = CL_Mgr_IsControllerMappedToClient(iVar15,&LStack_21354), bVar4)) {
-    iVar14 = param_1->desiredTeamSelection[(int)LStack_21354];
+  LUI_Model_SetInt(uVar8,iVar10);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"squad");
+  LUI_Model_SetInt(uVar8,*(int *)(lVar18 + 0xa24));
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"desiredTeam");
+  iVar11 = Live_GetPortForLocalXUID((XUID)*(ulong64 *)(lVar18 + 0xa30));
+  iVar10 = *(int *)(lVar18 + 0x8c0);
+  if ((iVar11 != -1) && (bVar4 = CL_Mgr_IsControllerMappedToClient(iVar11,&LStack_21354), bVar4)) {
+    iVar10 = partyData->desiredTeamSelection[(int)LStack_21354];
   }
-  LUI_Model_SetInt(uVar8,iVar14);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"clanTag");
-  if ((bVar3) || (*(char *)(lVar22 + 0x8ec) == '\0')) {
+  LUI_Model_SetInt(uVar8,iVar10);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"clanTag");
+  if ((bVar3) || (*(char *)(lVar18 + 0x8ec) == '\0')) {
     local_d8[0]._0_8_ = local_d8[0]._0_8_ & 0xffffffffffffff00;
   }
   else {
@@ -382,47 +382,47 @@ LUI_DataBindingLobby_PushPartyMemberToModel
     local_e8._4_4_ = 0;
     local_e0 = 0;
     Com_PlayerUtils_ColorizeClanTag
-              ((char *)(lVar22 + 0x8ec),*(uchar *)(lVar22 + 0x8f2),local_e8,0x10,'7');
+              ((char *)(lVar18 + 0x8ec),*(uchar *)(lVar18 + 0x8f2),local_e8,0x10,'7');
     Com_sprintf((char *)local_d8,0xc,"[%s]");
   }
   LUI_Model_SetString(uVar8,(char *)local_d8);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"rank");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"rank");
   LUI_Model_SetInt(uVar8,local_b1a8.prestige_mp + local_b1a8.rank_mp);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"baseRank");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"baseRank");
   LUI_Model_SetInt(uVar8,local_b1a8.rank_mp);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"prestige");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"prestige");
   LUI_Model_SetInt(uVar8,local_b1a8.prestige_mp);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"microphoneState");
-  bVar3 = CL_IsPlayerMuted(param_1,param_2);
-  bVar4 = CL_IsPlayerTalking(param_1,param_2);
-  if ((*(char *)(lVar22 + 0x8f4) == '\0') || (bVar5 = Voice_ChatRestricted(), bVar5)) {
-    iVar14 = 0;
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"microphoneState");
+  bVar3 = CL_IsPlayerMuted(partyData,memberIndex);
+  bVar4 = CL_IsPlayerTalking(partyData,memberIndex);
+  if ((*(char *)(lVar18 + 0x8f4) == '\0') || (bVar5 = Voice_ChatRestricted(), bVar5)) {
+    iVar10 = 0;
   }
   else if (bVar3) {
-    iVar14 = 3;
+    iVar10 = 3;
   }
   else {
-    iVar14 = bVar4 + 1;
+    iVar10 = bVar4 + 1;
   }
-  LUI_Model_SetInt(uVar8,iVar14);
+  LUI_Model_SetInt(uVar8,iVar10);
   bVar4 = false;
   bVar3 = Party_IsHostDedicated(&g_partyData);
   if (!bVar3) {
-    iVar14 = Party_HostNum(&g_partyData);
-    uVar16 = Party_CountAllMembersEvenIfInactive(&g_partyData);
-    iVar15 = Party_CountLocalMembers(&g_partyData);
-    if ((iVar15 < (int)uVar16) &&
-       (bVar3 = XUID::operator==(&g_partyData.partyMembers[iVar14].playerUID,
-                                 (XUID *)(lVar22 + 0xa30)), bVar3)) {
+    iVar10 = Party_HostNum(&g_partyData);
+    uVar12 = Party_CountAllMembersEvenIfInactive(&g_partyData);
+    iVar11 = Party_CountLocalMembers(&g_partyData);
+    if ((iVar11 < (int)uVar12) &&
+       (bVar3 = XUID::operator==(&g_partyData.partyMembers[iVar10].playerUID,
+                                 (XUID *)(lVar18 + 0xa30)), bVar3)) {
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
   }
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"isPrivatePartyHost");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"isPrivatePartyHost");
   LUI_Model_SetBool(uVar8,bVar4);
-  iVar14 = iStack_21344;
+  iVar10 = iStack_21344;
   if (iStack_21344 < 0x1d) {
     local_e8._0_4_ = 0;
     local_e8._4_4_ = 0;
@@ -431,72 +431,72 @@ LUI_DataBindingLobby_PushPartyMemberToModel
     local_d8[0].bodyModelIndex = 0;
     local_d8[0].executionId = 0;
     PlayercardCache_GetMPActiveCustomizationData
-              ((XUID)*(ulong64 *)(lVar22 + 0xa30),(char *)(lVar22 + 0x8c4),(bool *)&uStack_21356,
+              ((XUID)*(ulong64 *)(lVar18 + 0xa30),(char *)(lVar18 + 0x8c4),(bool *)&uStack_21356,
                (CustomizationModels *)local_e8,local_d8);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"selectedOperatorIndex");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"selectedOperatorIndex");
     LUI_Model_SetInt(uVar8,(uint)uStack_21356._0_1_);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"headWest");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"headWest");
     LUI_Model_SetInt(uVar8,local_e8._0_4_);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"bodyWest");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"bodyWest");
     LUI_Model_SetInt(uVar8,local_e8._4_4_);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"execWest");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"execWest");
     LUI_Model_SetInt(uVar8,(int)local_e0);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"headEast");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"headEast");
     LUI_Model_SetInt(uVar8,local_d8[0].headModelIndex);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"bodyEast");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"bodyEast");
     LUI_Model_SetInt(uVar8,local_d8[0].bodyModelIndex);
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"execEast");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"execEast");
     LUI_Model_SetInt(uVar8,local_d8[0].executionId);
   }
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"presencePlatform");
-  LUI_Model_SetInt(uVar8,(int)*(char *)(lVar22 + 0x92c));
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"usingGamepad");
-  LUI_Model_SetBool(uVar8,*(bool *)(lVar22 + 0x8f5));
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"isCrossplayPlayer");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"presencePlatform");
+  LUI_Model_SetInt(uVar8,(int)*(char *)(lVar18 + 0x92c));
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"usingGamepad");
+  LUI_Model_SetBool(uVar8,*(bool *)(lVar18 + 0x8f5));
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"isCrossplayPlayer");
   CVar6 = GetClientPlatform();
-  LUI_Model_SetBool(uVar8,*(ClientPlatform *)(lVar22 + 0x92c) != CVar6);
+  LUI_Model_SetBool(uVar8,*(ClientPlatform *)(lVar18 + 0x92c) != CVar6);
   PlayercardCache_GetPlayercard
-            ((XUID)*(ulong64 *)(lVar22 + 0xa30),(char *)(lVar22 + 0x8c4),&PStack_16268);
-  PVar17 = PlayerCardData_GetCacheLocation();
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"customEmblemEquipped");
+            ((XUID)*(ulong64 *)(lVar18 + 0xa30),(char *)(lVar18 + 0x8c4),&PStack_16268);
+  PVar13 = PlayerCardData_GetCacheLocation();
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"customEmblemEquipped");
   LUI_Model_SetBool(uVar8,false);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"emblemIndex");
-  LUI_Model_SetInt(uVar8,PStack_16268.customization_patch[(int)PVar17]);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"backgroundIndex");
-  LUI_Model_SetInt(uVar8,PStack_16268.customization_background[(int)PVar17]);
-  if (iVar14 < 0x1d) {
-    pPVar24 = &PStack_16268;
-    pPVar26 = &PStack_21328;
-    for (lVar21 = 0xb0b8; lVar21 != 0; lVar21 = lVar21 + -1) {
-      *(char *)&pPVar26->rank_mp = (char)pPVar24->rank_mp;
-      pPVar24 = (PlayerProfileData *)((longlong)&pPVar24->rank_mp + 1);
-      pPVar26 = (PlayerProfileData *)((longlong)&pPVar26->rank_mp + 1);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"emblemIndex");
+  LUI_Model_SetInt(uVar8,PStack_16268.customization_patch[(int)PVar13]);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"backgroundIndex");
+  LUI_Model_SetInt(uVar8,PStack_16268.customization_background[(int)PVar13]);
+  if (iVar10 < 0x1d) {
+    pPVar20 = &PStack_16268;
+    pPVar21 = &PStack_21328;
+    for (lVar17 = 0xb0b8; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(char *)&pPVar21->rank_mp = (char)pPVar20->rank_mp;
+      pPVar20 = (PlayerProfileData *)((longlong)&pPVar20->rank_mp + 1);
+      pPVar21 = (PlayerProfileData *)((longlong)&pPVar21->rank_mp + 1);
     }
-    LUI_DatabindingLobby_PushWeaponCustomization(param_3,&PStack_21328);
+    LUI_DatabindingLobby_PushWeaponCustomization(memberModel,&PStack_21328);
   }
   GVar7 = Com_GameMode_GetActiveGameMode();
   if (GVar7 == CP) {
-    uVar8 = LUI_Model_CreateModelFromPath(param_3,"zombiesConsumables.slot0Index");
-    uVar9 = LUI_Model_CreateModelFromPath(param_3,"zombiesConsumables.slot1Index");
-    uVar10 = LUI_Model_CreateModelFromPath(param_3,"zombiesConsumables.slot2Index");
-    uVar11 = LUI_Model_CreateModelFromPath(param_3,"zombiesConsumables.slot3Index");
-    uVar12 = LUI_Model_CreateModelFromPath(param_3,"zombiesConsumables.slot4Index");
-    uVar13 = LUI_Model_CreateModelFromPath(param_3,"cpFieldUpgradeRowNum");
+    uVar8 = LUI_Model_CreateModelFromPath(memberModel,"zombiesConsumables.slot0Index");
+    uVar9 = LUI_Model_CreateModelFromPath(memberModel,"zombiesConsumables.slot1Index");
+    nodeIndex = LUI_Model_CreateModelFromPath(memberModel,"zombiesConsumables.slot2Index");
+    nodeIndex_00 = LUI_Model_CreateModelFromPath(memberModel,"zombiesConsumables.slot3Index");
+    nodeIndex_01 = LUI_Model_CreateModelFromPath(memberModel,"zombiesConsumables.slot4Index");
+    nodeIndex_02 = LUI_Model_CreateModelFromPath(memberModel,"cpFieldUpgradeRowNum");
     LUI_Model_SetInt(uVar8,*(int *)(lStack_21340 + 0x89c));
-    lVar22 = lStack_21340;
+    lVar18 = lStack_21340;
     LUI_Model_SetInt(uVar9,*(int *)(lStack_21340 + 0x8a0));
-    LUI_Model_SetInt(uVar10,*(int *)(lVar22 + 0x8a4));
-    LUI_Model_SetInt(uVar11,*(int *)(lVar22 + 0x8a8));
-    LUI_Model_SetInt(uVar12,*(int *)(lVar22 + 0x8ac));
-    LUI_Model_SetInt(uVar13,*(int *)(lVar22 + 0x8b4));
-    param_1 = pPStack_21338;
+    LUI_Model_SetInt(nodeIndex,*(int *)(lVar18 + 0x8a4));
+    LUI_Model_SetInt(nodeIndex_00,*(int *)(lVar18 + 0x8a8));
+    LUI_Model_SetInt(nodeIndex_01,*(int *)(lVar18 + 0x8ac));
+    LUI_Model_SetInt(nodeIndex_02,*(int *)(lVar18 + 0x8b4));
+    partyData = pPStack_21338;
   }
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"isMyPlayer");
-  iVar14 = Party_IsMemberLocalPlayer(param_1,uStack_21348);
-  LUI_Model_SetBool(uVar8,iVar14 != 0);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"followers");
-  iVar14 = 0;
-  LUI_DataBindingLobby_SortPartyMembers(param_1,&PStack_16268.rank_mp);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"isMyPlayer");
+  iVar10 = Party_IsMemberLocalPlayer(partyData,uStack_21348);
+  LUI_Model_SetBool(uVar8,iVar10 != 0);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"followers");
+  iVar10 = 0;
+  LUI_DataBindingLobby_SortPartyMembers(partyData,&PStack_16268.rank_mp);
   pdVar1 = DVARBOOL_com_codcasterHighClientSupport;
   if (DVARBOOL_com_codcasterHighClientSupport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -506,7 +506,7 @@ LUI_DataBindingLobby_PushPartyMemberToModel
   Dvar_CheckFrontendServerThread(DVARBOOL_com_codcasterHighClientSupport);
   pdVar2 = DVARINT_com_codcasterHighClientCount;
   if ((pdVar1->current).enabled == false) {
-    iVar15 = 0x1c;
+    iVar11 = 0x1c;
   }
   else {
     if (DVARINT_com_codcasterHighClientCount == (dvar_t *)0x0) {
@@ -515,44 +515,44 @@ LUI_DataBindingLobby_PushPartyMemberToModel
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_com_codcasterHighClientCount);
-    iVar15 = (pdVar2->current).integer;
+    iVar11 = (pdVar2->current).integer;
   }
-  uVar16 = uStack_21348;
-  uVar25 = 0;
-  if (0 < iVar15) {
-    piVar23 = &param_1->partyMembers[0].info.mlgFollowerIndex;
-    lVar21 = (longlong)iVar15;
+  uVar12 = uStack_21348;
+  memberIndex_00 = 0;
+  if (0 < iVar11) {
+    piVar19 = &partyData->partyMembers[0].info.mlgFollowerIndex;
+    lVar17 = (longlong)iVar11;
     do {
-      iVar18 = Party_IsMemberUIVisible(param_1,uVar25);
-      if (((iVar18 != 0) && (piVar23[-1] != 0)) && (uVar16 == *piVar23)) {
+      iVar14 = Party_IsMemberUIVisible(partyData,memberIndex_00);
+      if (((iVar14 != 0) && (piVar19[-1] != 0)) && (uVar12 == *piVar19)) {
         Com_sprintf(local_b8,0x40,"%i");
         uVar9 = LUI_Model_CreateModelFromPath(uVar8,local_b8);
-        iVar18 = 0;
-        lVar22 = 0;
+        iVar14 = 0;
+        lVar18 = 0;
         do {
-          if (uVar25 == *(uint *)(PStack_16268.name + lVar22 * 4 + -0x14)) {
-            LUI_Model_SetInt(uVar9,iVar18);
+          if (memberIndex_00 == *(uint *)(PStack_16268.name + lVar18 * 4 + -0x14)) {
+            LUI_Model_SetInt(uVar9,iVar14);
             break;
           }
-          iVar18 = iVar18 + 1;
-          lVar22 = lVar22 + 1;
-        } while (lVar22 < iVar15);
-        iVar14 = iVar14 + 1;
+          iVar14 = iVar14 + 1;
+          lVar18 = lVar18 + 1;
+        } while (lVar18 < iVar11);
+        iVar10 = iVar10 + 1;
       }
-      uVar25 = uVar25 + 1;
-      piVar23 = piVar23 + 0x7e;
-      lVar21 = lVar21 + -1;
-      lVar22 = lStack_21340;
-      param_3 = uStack_2134c;
-    } while (lVar21 != 0);
+      memberIndex_00 = memberIndex_00 + 1;
+      piVar19 = piVar19 + 0x7e;
+      lVar17 = lVar17 + -1;
+      lVar18 = lStack_21340;
+      memberModel = uStack_2134c;
+    } while (lVar17 != 0);
   }
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"followerIndex");
-  LUI_Model_SetInt(uVar8,*(int *)(lVar22 + 0x924));
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"followersCount");
-  LUI_Model_SetInt(uVar8,iVar14);
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"commitReady");
-  LUI_Model_SetBool(uVar8,*(bool *)(lVar22 + 0x943));
-  uVar8 = LUI_Model_CreateModelFromPath(param_3,"isPlaceHolderPlayer");
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"followerIndex");
+  LUI_Model_SetInt(uVar8,*(int *)(lVar18 + 0x924));
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"followersCount");
+  LUI_Model_SetInt(uVar8,iVar10);
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"commitReady");
+  LUI_Model_SetBool(uVar8,*(bool *)(lVar18 + 0x943));
+  uVar8 = LUI_Model_CreateModelFromPath(memberModel,"isPlaceHolderPlayer");
   LUI_Model_SetBool(uVar8,false);
   return;
 }
@@ -567,13 +567,13 @@ LUI_DataBindingLobby_PushPartyMemberToModel
 
 _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> __cdecl
 std::_Pass_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>,0>
-          (<lambda_1fd09c6bf6df872d885441eadb177ac9> *param_1)
+          (<lambda_1fd09c6bf6df872d885441eadb177ac9> *_Val)
 
 {
   PartyData **in_RDX;
   
-  param_1->partyData = in_RDX;
-  return (_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>)param_1;
+  _Val->partyData = in_RDX;
+  return (_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>)_Val;
 }
 
 
@@ -589,7 +589,7 @@ std::_Pass_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>,0>
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort param_2)
+void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *partyData,ushort baseModel)
 
 {
   uint uVar1;
@@ -614,8 +614,8 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
   char local_88 [64];
   ulonglong local_48;
   
-  if (((param_1 != (PartyData *)0x0) &&
-      (local_48 = __security_cookie ^ (ulonglong)auStackY_738, param_1->inParty != 0)) &&
+  if (((partyData != (PartyData *)0x0) &&
+      (local_48 = __security_cookie ^ (ulonglong)auStackY_738, partyData->inParty != 0)) &&
      ((clientUIActives[0].frontEndSceneState != INACTIVE ||
       ((int)clientUIActives[0].connectionState < 3)))) {
     Profile_Begin(0x335);
@@ -624,7 +624,7 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
     local_6f0 = 0;
     iVar8 = 0;
     memset(local_6d8,0,0x32c);
-    LUI_DataBindingLobby_SortPartyMembers(param_1,(int *)local_3a8);
+    LUI_DataBindingLobby_SortPartyMembers(partyData,(int *)local_3a8);
     pdVar2 = DVARBOOL_com_codcasterHighClientSupport;
     if (DVARBOOL_com_codcasterHighClientSupport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -649,22 +649,22 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
     }
     do {
       uVar1 = local_3a8[uVar9];
-      iVar7 = Party_IsMemberLocalPlayer(param_1,uVar1);
+      iVar7 = Party_IsMemberLocalPlayer(partyData,uVar1);
       if (iVar7 != 0) {
-        local_6f4 = param_1->partyMembers[(int)uVar1].team;
-        local_6f0 = param_1->partyMembers[(int)uVar1].squad;
-        iVar7 = param_1->partyMembers[(int)uVar1].subpartyIndex;
+        local_6f4 = partyData->partyMembers[(int)uVar1].team;
+        local_6f0 = partyData->partyMembers[(int)uVar1].squad;
+        iVar7 = partyData->partyMembers[(int)uVar1].subpartyIndex;
         break;
       }
       uVar9 = uVar9 + 1;
       iVar7 = 0;
     } while ((longlong)uVar9 < 200);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"friendlySubPartyIndex");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"friendlySubPartyIndex");
     LUI_Model_SetInt(uVar6,iVar7);
     bVar4 = Live_IsInGameBattlesGame();
     bVar5 = GameBattles_IsGameBattleActive();
     if ((bVar4) && (bVar5)) {
-      GameBattles_PushPartyMembersToModel(param_1,param_2,(int *)local_3a8,local_6d8);
+      GameBattles_PushPartyMembersToModel(partyData,baseModel,(int *)local_3a8,local_6d8);
       iVar8 = 0;
     }
     else {
@@ -673,20 +673,20 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
       if (0 < (longlong)local_6e8) {
         do {
           uVar1 = local_3a8[uVar10];
-          iVar8 = Party_IsMemberUIVisible(param_1,uVar1);
+          iVar8 = Party_IsMemberUIVisible(partyData,uVar1);
           if (iVar8 != 0) {
             Com_sprintf(local_88,0x40,"%i");
-            uVar6 = LUI_Model_CreateModelFromPath(param_2,local_88);
-            LUI_DataBindingLobby_PushPartyMemberToModel(param_1,uVar1,uVar6,(int)uVar11);
-            if (0xca < (uint)param_1->partyMembers[(int)uVar1].team) {
+            uVar6 = LUI_Model_CreateModelFromPath(baseModel,local_88);
+            LUI_DataBindingLobby_PushPartyMemberToModel(partyData,uVar1,uVar6,(int)uVar11);
+            if (0xca < (uint)partyData->partyMembers[(int)uVar1].team) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_lobby.cpp"
                                  ,0x321,ASSERT_TYPE_ASSERT,
                                  "(member->team >= 0 && member->team < TEAM_MP_NUM_TEAMS)","%s");
             }
-            local_6d8[param_1->partyMembers[(int)uVar1].team] =
-                 local_6d8[param_1->partyMembers[(int)uVar1].team] + 1;
-            if (param_1->partyMembers[(int)uVar1].info.mlgFollower == 0) {
+            local_6d8[partyData->partyMembers[(int)uVar1].team] =
+                 local_6d8[partyData->partyMembers[(int)uVar1].team] + 1;
+            if (partyData->partyMembers[(int)uVar1].info.mlgFollower == 0) {
               uVar9 = (ulonglong)((int)uVar9 + 1);
             }
           }
@@ -699,35 +699,35 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
     uVar9 = 0;
     uVar10 = uVar9;
     do {
-      iVar7 = Party_IsMemberUIVisible(param_1,local_3a8[uVar10]);
+      iVar7 = Party_IsMemberUIVisible(partyData,local_3a8[uVar10]);
       if (iVar7 != 0) {
         uVar9 = (ulonglong)((int)uVar9 + 1);
       }
       uVar10 = uVar10 + 1;
     } while ((longlong)uVar10 < 200);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"friendlyTeamCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"friendlyTeamCount");
     LUI_Model_SetInt(uVar6,local_6d8[local_6f4]);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"teamAlliesCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"teamAlliesCount");
     LUI_Model_SetInt(uVar6,local_6d8[2]);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"teamAxisCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"teamAxisCount");
     LUI_Model_SetInt(uVar6,local_6d8[1]);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"teamSpectatorCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"teamSpectatorCount");
     LUI_Model_SetInt(uVar6,local_3b4);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"teamFollowerCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"teamFollowerCount");
     LUI_Model_SetInt(uVar6,local_3b0);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"isDedi");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"isDedi");
     bVar4 = Party_IsHostDedicated(&g_partyData);
     LUI_Model_SetBool(uVar6,bVar4);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"count");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"count");
     LUI_Model_SetInt(uVar6,iVar8);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"memberCount");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"memberCount");
     LUI_Model_SetInt(uVar6,(int)uVar9);
-    iVar8 = Party_GetNumGameSlots(param_1);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"maxCount");
+    iVar8 = Party_GetNumGameSlots(partyData);
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"maxCount");
     LUI_Model_SetInt(uVar6,iVar8);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"friendlyTeamIndex");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"friendlyTeamIndex");
     LUI_Model_SetInt(uVar6,local_6f4);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"friendlySquadIndex");
+    uVar6 = LUI_Model_CreateModelFromPath(baseModel,"friendlySquadIndex");
     LUI_Model_SetInt(uVar6,local_6f0);
     Profile_EndInternal((double *)0x0);
   }
@@ -747,67 +747,67 @@ void __cdecl LUI_DataBindingLobby_PushPartyDataToModel(PartyData *param_1,ushort
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBindingLobby_PushSquadDataToModel(PartyData *param_1,ushort param_2)
+void __cdecl LUI_DataBindingLobby_PushSquadDataToModel(PartyData *partyData,ushort baseModel)
 
 {
-  uint uVar1;
+  uint memberIndex;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  ushort uVar9;
+  bool bVar7;
+  ushort uVar8;
+  int iVar9;
   int iVar10;
   int iVar11;
   int iVar12;
   int iVar13;
   int iVar14;
-  int iVar15;
+  ulonglong uVar15;
   ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
   undefined1 auStackY_408 [32];
   uint local_3a8 [200];
   char local_88 [64];
   ulonglong local_48;
   
-  if (((param_1 != (PartyData *)0x0) &&
-      (local_48 = __security_cookie ^ (ulonglong)auStackY_408, param_1->inParty != 0)) &&
+  if (((partyData != (PartyData *)0x0) &&
+      (local_48 = __security_cookie ^ (ulonglong)auStackY_408, partyData->inParty != 0)) &&
      ((clientUIActives[0].frontEndSceneState != INACTIVE ||
       ((int)clientUIActives[0].connectionState < 3)))) {
-    uVar17 = 0;
-    iVar15 = 0;
-    uVar9 = LUI_Model_GetGlobalModel();
-    uVar9 = LUI_Model_GetModelFromPath(uVar9,"alwaysLoaded.activeParty.members.friendlySquadIndex");
-    iVar10 = LUI_Model_GetInt(uVar9);
-    uVar9 = LUI_Model_GetGlobalModel();
-    uVar9 = LUI_Model_GetModelFromPath(uVar9,"alwaysLoaded.activeParty.members.friendlyTeamIndex");
-    iVar11 = LUI_Model_GetInt(uVar9);
-    uVar9 = LUI_Model_GetGlobalModel();
-    uVar9 = LUI_Model_GetModelFromPath
-                      (uVar9,"alwaysLoaded.activeParty.members.friendlySubPartyIndex");
-    iVar12 = LUI_Model_GetInt(uVar9);
-    iVar13 = Party_UsingTeams(param_1);
-    bVar8 = Party_UsingSquads(param_1);
-    if ((iVar13 == 0) || (bVar4 = true, iVar11 == 0)) {
+    uVar16 = 0;
+    iVar14 = 0;
+    uVar8 = LUI_Model_GetGlobalModel();
+    uVar8 = LUI_Model_GetModelFromPath(uVar8,"alwaysLoaded.activeParty.members.friendlySquadIndex");
+    iVar9 = LUI_Model_GetInt(uVar8);
+    uVar8 = LUI_Model_GetGlobalModel();
+    uVar8 = LUI_Model_GetModelFromPath(uVar8,"alwaysLoaded.activeParty.members.friendlyTeamIndex");
+    iVar10 = LUI_Model_GetInt(uVar8);
+    uVar8 = LUI_Model_GetGlobalModel();
+    uVar8 = LUI_Model_GetModelFromPath
+                      (uVar8,"alwaysLoaded.activeParty.members.friendlySubPartyIndex");
+    iVar11 = LUI_Model_GetInt(uVar8);
+    iVar12 = Party_UsingTeams(partyData);
+    bVar7 = Party_UsingSquads(partyData);
+    if ((iVar12 == 0) || (bVar3 = true, iVar10 == 0)) {
+      bVar3 = false;
+    }
+    if ((!bVar7) || (bVar4 = true, iVar9 == -1)) {
       bVar4 = false;
     }
-    if ((!bVar8) || (bVar5 = true, iVar10 == -1)) {
-      bVar5 = false;
-    }
-    LUI_DataBindingLobby_SortPartyMembers(param_1,(int *)local_3a8);
-    pdVar6 = DVARBOOL_com_codcasterHighClientSupport;
+    LUI_DataBindingLobby_SortPartyMembers(partyData,(int *)local_3a8);
+    pdVar5 = DVARBOOL_com_codcasterHighClientSupport;
     if (DVARBOOL_com_codcasterHighClientSupport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_com_codcasterHighClientSupport);
-    pdVar7 = DVARINT_com_codcasterHighClientCount;
-    if ((pdVar6->current).enabled == false) {
-      iVar14 = 0x1c;
+    pdVar6 = DVARINT_com_codcasterHighClientCount;
+    if ((pdVar5->current).enabled == false) {
+      iVar13 = 0x1c;
     }
     else {
       if (DVARINT_com_codcasterHighClientCount == (dvar_t *)0x0) {
@@ -817,62 +817,63 @@ void __cdecl LUI_DataBindingLobby_PushSquadDataToModel(PartyData *param_1,ushort
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_com_codcasterHighClientCount);
-      iVar14 = (pdVar7->current).integer;
+      iVar13 = (pdVar6->current).integer;
     }
-    uVar16 = uVar17;
-    uVar18 = uVar17;
-    if (0 < iVar14) {
+    uVar15 = uVar16;
+    uVar17 = uVar16;
+    if (0 < iVar13) {
       do {
-        uVar1 = local_3a8[uVar17];
-        iVar15 = Party_IsMemberUIVisible(param_1,uVar1);
-        if (iVar15 != 0) {
-          iVar15 = Party_IsMemberLocalPlayer(param_1,uVar1);
-          if ((iVar13 == 0) || ((bVar4 && (param_1->partyMembers[(int)uVar1].team == iVar11)))) {
+        memberIndex = local_3a8[uVar16];
+        iVar14 = Party_IsMemberUIVisible(partyData,memberIndex);
+        if (iVar14 != 0) {
+          iVar14 = Party_IsMemberLocalPlayer(partyData,memberIndex);
+          if ((iVar12 == 0) ||
+             ((bVar3 && (partyData->partyMembers[(int)memberIndex].team == iVar10)))) {
+            bVar1 = true;
+          }
+          else {
+            bVar1 = false;
+          }
+          if ((!bVar7) || ((bVar4 && (partyData->partyMembers[(int)memberIndex].squad == iVar9)))) {
             bVar2 = true;
           }
           else {
             bVar2 = false;
           }
-          if ((!bVar8) || ((bVar5 && (param_1->partyMembers[(int)uVar1].squad == iVar10)))) {
-            bVar3 = true;
-          }
-          else {
-            bVar3 = false;
-          }
-          if (((iVar15 != 0) || (param_1->partyMembers[(int)uVar1].subpartyIndex == iVar12)) ||
-             ((bVar2 && (bVar3)))) {
+          if (((iVar14 != 0) || (partyData->partyMembers[(int)memberIndex].subpartyIndex == iVar11))
+             || ((bVar1 && (bVar2)))) {
             Com_sprintf(local_88,0x40,"%i");
-            uVar9 = LUI_Model_CreateModelFromPath(param_2,local_88);
-            LUI_DataBindingLobby_PushPartyMemberToModel(param_1,uVar1,uVar9,(int)uVar18);
-            if (param_1->partyMembers[(int)uVar1].info.mlgFollower == 0) {
-              if (0xca < (uint)param_1->partyMembers[(int)uVar1].team) {
+            uVar8 = LUI_Model_CreateModelFromPath(baseModel,local_88);
+            LUI_DataBindingLobby_PushPartyMemberToModel(partyData,memberIndex,uVar8,(int)uVar17);
+            if (partyData->partyMembers[(int)memberIndex].info.mlgFollower == 0) {
+              if (0xca < (uint)partyData->partyMembers[(int)memberIndex].team) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_lobby.cpp"
                                    ,0x3a0,ASSERT_TYPE_ASSERT,
                                    "(member->team >= 0 && member->team < TEAM_MP_NUM_TEAMS)","%s");
               }
-              uVar16 = (ulonglong)((int)uVar16 + 1);
+              uVar15 = (ulonglong)((int)uVar15 + 1);
             }
           }
         }
-        iVar15 = (int)uVar16;
-        uVar17 = uVar17 + 1;
-        uVar18 = (ulonglong)((int)uVar18 + 1);
-      } while ((longlong)uVar17 < (longlong)iVar14);
-    }
-    uVar16 = 0;
-    uVar17 = uVar16;
-    do {
-      iVar10 = Party_IsMemberUIVisible(param_1,local_3a8[uVar16]);
-      if (iVar10 != 0) {
+        iVar14 = (int)uVar15;
+        uVar16 = uVar16 + 1;
         uVar17 = (ulonglong)((int)uVar17 + 1);
+      } while ((longlong)uVar16 < (longlong)iVar13);
+    }
+    uVar15 = 0;
+    uVar16 = uVar15;
+    do {
+      iVar9 = Party_IsMemberUIVisible(partyData,local_3a8[uVar15]);
+      if (iVar9 != 0) {
+        uVar16 = (ulonglong)((int)uVar16 + 1);
       }
-      uVar16 = uVar16 + 1;
-    } while ((longlong)uVar16 < 200);
-    uVar9 = LUI_Model_CreateModelFromPath(param_2,"count");
-    LUI_Model_SetInt(uVar9,iVar15);
-    uVar9 = LUI_Model_CreateModelFromPath(param_2,"memberCount");
-    LUI_Model_SetInt(uVar9,(int)uVar17);
+      uVar15 = uVar15 + 1;
+    } while ((longlong)uVar15 < 200);
+    uVar8 = LUI_Model_CreateModelFromPath(baseModel,"count");
+    LUI_Model_SetInt(uVar8,iVar14);
+    uVar8 = LUI_Model_CreateModelFromPath(baseModel,"memberCount");
+    LUI_Model_SetInt(uVar8,(int)uVar16);
   }
   return;
 }
@@ -891,26 +892,26 @@ void __cdecl LUI_DataBindingLobby_PushSquadDataToModel(PartyData *param_1,ushort
 void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
 
 {
-  team_t tVar1;
-  team_t tVar2;
+  team_t teamId;
+  team_t teamId_00;
+  bool bVar1;
+  ClientPlatform CVar2;
   bool bVar3;
-  ClientPlatform CVar4;
-  bool bVar5;
-  bool bVar6;
+  bool bVar4;
+  ushort uVar5;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
+  int newValue;
+  uint uVar8;
+  uint uVar9;
   int iVar10;
-  uint uVar11;
-  uint uVar12;
-  int iVar13;
-  PartyData *pPVar14;
-  char *pcVar15;
-  longlong lVar16;
-  PlayerProfileData *pPVar17;
-  uint *puVar18;
-  PlayerProfileData *pPVar19;
-  int iVar20;
+  PartyData *party;
+  char *pcVar11;
+  longlong lVar12;
+  PlayerProfileData *pPVar13;
+  uint *puVar14;
+  PlayerProfileData *pPVar15;
+  int newValue_00;
   undefined1 auStackY_16318 [32];
   bool abStack_162e8 [2];
   ushort uStack_162e6;
@@ -952,68 +953,68 @@ void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
   
   uStack_30 = 0x142640ace;
   local_38 = __security_cookie ^ (ulonglong)auStackY_16318;
-  iVar10 = OnlineTournament_GetTeamSize();
-  uVar7 = LUI_Model_GetGlobalModel();
-  uVar7 = LUI_Model_CreateModelFromPath(uVar7,"frontEnd.tournaments.teams");
-  uStack_162c0 = uVar7;
-  uVar8 = LUI_Model_CreateModelFromPath(uVar7,"count");
-  LUI_Model_SetInt(uVar8,2);
-  uVar8 = OnlineTournament_GetMyCurrentRound();
-  uVar9 = OnlineTournament_GetMyCurrentMatch();
-  tVar1 = OnlineTournament_GetTeamIdForBracket(uVar8,uVar9,TEAM_0);
-  tVar2 = OnlineTournament_GetTeamIdForBracket(uVar8,uVar9,TEAM_1);
-  uVar11 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(tVar1);
-  uVar12 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(tVar2);
-  if ((-1 < (int)uVar11) && (-1 < (int)uVar12)) {
-    uStack_162a8 = uVar11;
-    uStack_162a4 = uVar12;
-    if (uVar11 == 2) {
+  newValue = OnlineTournament_GetTeamSize();
+  uVar5 = LUI_Model_GetGlobalModel();
+  uVar5 = LUI_Model_CreateModelFromPath(uVar5,"frontEnd.tournaments.teams");
+  uStack_162c0 = uVar5;
+  uVar6 = LUI_Model_CreateModelFromPath(uVar5,"count");
+  LUI_Model_SetInt(uVar6,2);
+  uVar6 = OnlineTournament_GetMyCurrentRound();
+  uVar7 = OnlineTournament_GetMyCurrentMatch();
+  teamId = OnlineTournament_GetTeamIdForBracket(uVar6,uVar7,TEAM_0);
+  teamId_00 = OnlineTournament_GetTeamIdForBracket(uVar6,uVar7,TEAM_1);
+  uVar8 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(teamId);
+  uVar9 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(teamId_00);
+  if ((-1 < (int)uVar8) && (-1 < (int)uVar9)) {
+    uStack_162a8 = uVar8;
+    uStack_162a4 = uVar9;
+    if (uVar8 == 2) {
       uStack_162a4 = 2;
-      uStack_162a8 = uVar12;
+      uStack_162a8 = uVar9;
     }
-    puVar18 = &uStack_162a8;
+    puVar14 = &uStack_162a8;
     iStack_162bc = 0;
     do {
-      puStack_162a0 = puVar18;
+      puStack_162a0 = puVar14;
       Com_sprintf(local_78,0x40,"%i");
-      uVar9 = LUI_Model_CreateModelFromPath(uVar7,local_78);
-      uStack_162e4 = LUI_Model_CreateModelFromPath(uVar9,"member.selectedOperatorIndex");
-      uStack_162e0 = LUI_Model_CreateModelFromPath(uVar9,"member.headWest");
-      uStack_162de = LUI_Model_CreateModelFromPath(uVar9,"member.bodyWest");
-      uStack_162dc = LUI_Model_CreateModelFromPath(uVar9,"member.execWest");
-      uStack_162da = LUI_Model_CreateModelFromPath(uVar9,"member.headEast");
-      uStack_162d8 = LUI_Model_CreateModelFromPath(uVar9,"member.bodyEast");
-      uStack_162d6 = LUI_Model_CreateModelFromPath(uVar9,"member.execEast");
-      uStack_162d4 = LUI_Model_CreateModelFromPath(uVar9,"member.name");
-      uStack_162e2 = LUI_Model_CreateModelFromPath(uVar9,"member.index");
-      uVar7 = LUI_Model_CreateModelFromPath(uVar9,"member.rank");
-      uStack_162e6 = uVar7;
-      uStack_162d2 = LUI_Model_CreateModelFromPath(uVar9,"member.baseRank");
-      uStack_162d0 = LUI_Model_CreateModelFromPath(uVar9,"member.prestige");
-      uVar8 = LUI_Model_CreateModelFromPath(uVar9,"member.localPlayerIndex");
-      uStack_162c2 = uVar8;
-      uStack_162c4 = LUI_Model_CreateModelFromPath(uVar9,"member.microphoneState");
-      uStack_162c8 = LUI_Model_CreateModelFromPath(uVar9,"member.presencePlatform");
-      uStack_162c6 = LUI_Model_CreateModelFromPath(uVar9,"member.isCrossplayPlayer");
-      uStack_162ca = LUI_Model_CreateModelFromPath(uVar9,"member.isInParty");
-      uStack_162ce = LUI_Model_CreateModelFromPath(uVar9,"member.xuid");
-      uStack_162cc = LUI_Model_CreateModelFromPath(uVar9,"member");
-      uVar9 = LUI_Model_CreateModelFromPath(uVar9,"member.count");
-      LUI_Model_SetInt(uVar9,iVar10);
-      bVar3 = Lobby_IsInLobby();
-      if (bVar3) {
-        pPVar14 = Lobby_GetPartyData();
+      uVar7 = LUI_Model_CreateModelFromPath(uVar5,local_78);
+      uStack_162e4 = LUI_Model_CreateModelFromPath(uVar7,"member.selectedOperatorIndex");
+      uStack_162e0 = LUI_Model_CreateModelFromPath(uVar7,"member.headWest");
+      uStack_162de = LUI_Model_CreateModelFromPath(uVar7,"member.bodyWest");
+      uStack_162dc = LUI_Model_CreateModelFromPath(uVar7,"member.execWest");
+      uStack_162da = LUI_Model_CreateModelFromPath(uVar7,"member.headEast");
+      uStack_162d8 = LUI_Model_CreateModelFromPath(uVar7,"member.bodyEast");
+      uStack_162d6 = LUI_Model_CreateModelFromPath(uVar7,"member.execEast");
+      uStack_162d4 = LUI_Model_CreateModelFromPath(uVar7,"member.name");
+      uStack_162e2 = LUI_Model_CreateModelFromPath(uVar7,"member.index");
+      uVar5 = LUI_Model_CreateModelFromPath(uVar7,"member.rank");
+      uStack_162e6 = uVar5;
+      uStack_162d2 = LUI_Model_CreateModelFromPath(uVar7,"member.baseRank");
+      uStack_162d0 = LUI_Model_CreateModelFromPath(uVar7,"member.prestige");
+      uVar6 = LUI_Model_CreateModelFromPath(uVar7,"member.localPlayerIndex");
+      uStack_162c2 = uVar6;
+      uStack_162c4 = LUI_Model_CreateModelFromPath(uVar7,"member.microphoneState");
+      uStack_162c8 = LUI_Model_CreateModelFromPath(uVar7,"member.presencePlatform");
+      uStack_162c6 = LUI_Model_CreateModelFromPath(uVar7,"member.isCrossplayPlayer");
+      uStack_162ca = LUI_Model_CreateModelFromPath(uVar7,"member.isInParty");
+      uStack_162ce = LUI_Model_CreateModelFromPath(uVar7,"member.xuid");
+      uStack_162cc = LUI_Model_CreateModelFromPath(uVar7,"member");
+      uVar7 = LUI_Model_CreateModelFromPath(uVar7,"member.count");
+      LUI_Model_SetInt(uVar7,newValue);
+      bVar1 = Lobby_IsInLobby();
+      if (bVar1) {
+        party = Lobby_GetPartyData();
       }
       else {
-        pPVar14 = &g_partyData;
+        party = &g_partyData;
       }
-      iVar20 = 0;
-      if (0 < iVar10) {
-        uStack_162b0 = *puVar18;
+      newValue_00 = 0;
+      if (0 < newValue) {
+        uStack_162b0 = *puVar14;
         do {
-          uVar11 = uStack_162b0;
+          uVar8 = uStack_162b0;
           Com_sprintf(local_e8,0x40,"%i");
-          OnlineTournament_GetParticipantByTeam((int)&XStack_162b8,uVar11);
+          OnlineTournament_GetParticipantByTeam((int)&XStack_162b8,uVar8);
           local_b1e0.headModelIndex = 0;
           local_b1e0.bodyModelIndex = 0;
           local_b1e0.executionId = 0;
@@ -1022,24 +1023,24 @@ void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
           local_b1d0[0].executionId = 0;
           PlayercardCache_GetMPActiveCustomizationData
                     (XStack_162b8,"<unknown>",abStack_162e8,&local_b1e0,local_b1d0);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162e4,local_e8);
-          LUI_Model_SetInt(uVar9,(uint)abStack_162e8[0]);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162e2,local_e8);
-          LUI_Model_SetInt(uVar9,iVar20);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162e0,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1e0.headModelIndex);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162de,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1e0.bodyModelIndex);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162dc,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1e0.executionId);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162da,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1d0[0].headModelIndex);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162d8,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1d0[0].bodyModelIndex);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162d6,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1d0[0].executionId);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162e4,local_e8);
+          LUI_Model_SetInt(uVar7,(uint)abStack_162e8[0]);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162e2,local_e8);
+          LUI_Model_SetInt(uVar7,newValue_00);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162e0,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1e0.headModelIndex);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162de,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1e0.bodyModelIndex);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162dc,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1e0.executionId);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162da,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1d0[0].headModelIndex);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162d8,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1d0[0].bodyModelIndex);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162d6,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1d0[0].executionId);
           PlayercardCache_GetPlayercard(XStack_162b8,"<unknown>",&local_b1b8);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162d4,local_e8);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162d4,local_e8);
           local_a8[0] = '\0';
           local_a8[1] = '\0';
           local_a8[2] = '\0';
@@ -1088,7 +1089,7 @@ void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
           local_a8[0x2d] = '\0';
           local_a8[0x2e] = '\0';
           if (local_b1b8.clanAbbrev[0] == '\0') {
-            pcVar15 = local_b1b8.name;
+            pcVar11 = local_b1b8.name;
           }
           else {
             local_f8[0] = '\0';
@@ -1106,72 +1107,72 @@ void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
             Com_PlayerUtils_ColorizeClanTag
                       (local_b1b8.clanAbbrev,local_b1b8.clanTagType,local_f8,0xc,'7');
             Com_sprintf<47>((char (*) [47])local_a8,"[%s]%s");
-            pcVar15 = local_a8;
+            pcVar11 = local_a8;
           }
-          LUI_Model_SetString(uVar9,pcVar15);
-          uVar9 = LUI_Model_CreateModelFromPath(uVar7,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1b8.rank_mp + local_b1b8.prestige_mp);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162d2,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1b8.rank_mp);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162d0,local_e8);
-          LUI_Model_SetInt(uVar9,local_b1b8.prestige_mp);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162ce,local_e8);
-          pcVar15 = XUID::ToString(&XStack_162b8);
-          LUI_Model_SetString(uVar9,pcVar15);
-          uVar9 = LUI_Model_CreateModelFromPath(uStack_162cc,local_e8);
-          pPVar17 = &local_b1b8;
-          pPVar19 = &PStack_16298;
-          for (lVar16 = 0xb0b8; lVar16 != 0; lVar16 = lVar16 + -1) {
-            *(char *)&pPVar19->rank_mp = (char)pPVar17->rank_mp;
-            pPVar17 = (PlayerProfileData *)((longlong)&pPVar17->rank_mp + 1);
-            pPVar19 = (PlayerProfileData *)((longlong)&pPVar19->rank_mp + 1);
+          LUI_Model_SetString(uVar7,pcVar11);
+          uVar7 = LUI_Model_CreateModelFromPath(uVar5,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1b8.rank_mp + local_b1b8.prestige_mp);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162d2,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1b8.rank_mp);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162d0,local_e8);
+          LUI_Model_SetInt(uVar7,local_b1b8.prestige_mp);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162ce,local_e8);
+          pcVar11 = XUID::ToString(&XStack_162b8);
+          LUI_Model_SetString(uVar7,pcVar11);
+          uVar7 = LUI_Model_CreateModelFromPath(uStack_162cc,local_e8);
+          pPVar13 = &local_b1b8;
+          pPVar15 = &PStack_16298;
+          for (lVar12 = 0xb0b8; lVar12 != 0; lVar12 = lVar12 + -1) {
+            *(char *)&pPVar15->rank_mp = (char)pPVar13->rank_mp;
+            pPVar13 = (PlayerProfileData *)((longlong)&pPVar13->rank_mp + 1);
+            pPVar15 = (PlayerProfileData *)((longlong)&pPVar15->rank_mp + 1);
           }
-          LUI_DatabindingLobby_PushWeaponCustomization(uVar9,&PStack_16298);
-          if ((pPVar14 != (PartyData *)0x0) && (pPVar14->inParty != 0)) {
-            uVar11 = Party_FindMemberByXUID(pPVar14,XStack_162b8);
-            if (-1 < (int)uVar11) {
-              iVar13 = Party_IsMemberUIVisible(pPVar14,uVar11);
-              uVar7 = LUI_Model_CreateModelFromPath(uStack_162ca,local_e8);
-              LUI_Model_SetBool(uVar7,iVar13 != 0);
-              uVar7 = uStack_162e6;
-              if (iVar13 != 0) {
-                uVar7 = LUI_Model_CreateModelFromPath(uVar8,local_e8);
-                iVar13 = Party_IsMemberLocalPlayer(pPVar14,uVar11);
-                if (iVar13 != 0) {
-                  iVar13 = Live_GetPortForLocalXUID(XStack_162b8);
-                  LUI_Model_SetInt(uVar7,iVar13);
+          LUI_DatabindingLobby_PushWeaponCustomization(uVar7,&PStack_16298);
+          if ((party != (PartyData *)0x0) && (party->inParty != 0)) {
+            uVar8 = Party_FindMemberByXUID(party,XStack_162b8);
+            if (-1 < (int)uVar8) {
+              iVar10 = Party_IsMemberUIVisible(party,uVar8);
+              uVar5 = LUI_Model_CreateModelFromPath(uStack_162ca,local_e8);
+              LUI_Model_SetBool(uVar5,iVar10 != 0);
+              uVar5 = uStack_162e6;
+              if (iVar10 != 0) {
+                uVar5 = LUI_Model_CreateModelFromPath(uVar6,local_e8);
+                iVar10 = Party_IsMemberLocalPlayer(party,uVar8);
+                if (iVar10 != 0) {
+                  iVar10 = Live_GetPortForLocalXUID(XStack_162b8);
+                  LUI_Model_SetInt(uVar5,iVar10);
                 }
-                uVar7 = LUI_Model_CreateModelFromPath(uStack_162c8,local_e8);
-                LUI_Model_SetInt(uVar7,(int)(char)pPVar14->partyMembers[(int)uVar11].info.platform);
-                uVar7 = LUI_Model_CreateModelFromPath(uStack_162c6,local_e8);
-                CVar4 = GetClientPlatform();
-                LUI_Model_SetBool(uVar7,pPVar14->partyMembers[(int)uVar11].info.platform != CVar4);
-                uVar7 = LUI_Model_CreateModelFromPath(uStack_162c4,local_e8);
-                bVar3 = CL_IsPlayerMuted(pPVar14,uVar11);
-                bVar5 = CL_IsPlayerTalking(pPVar14,uVar11);
-                if ((pPVar14->partyMembers[(int)uVar11].info.headsetPresent == false) ||
-                   (bVar6 = Voice_ChatRestricted(), bVar6)) {
-                  iVar13 = 0;
+                uVar5 = LUI_Model_CreateModelFromPath(uStack_162c8,local_e8);
+                LUI_Model_SetInt(uVar5,(int)(char)party->partyMembers[(int)uVar8].info.platform);
+                uVar5 = LUI_Model_CreateModelFromPath(uStack_162c6,local_e8);
+                CVar2 = GetClientPlatform();
+                LUI_Model_SetBool(uVar5,party->partyMembers[(int)uVar8].info.platform != CVar2);
+                uVar5 = LUI_Model_CreateModelFromPath(uStack_162c4,local_e8);
+                bVar1 = CL_IsPlayerMuted(party,uVar8);
+                bVar3 = CL_IsPlayerTalking(party,uVar8);
+                if ((party->partyMembers[(int)uVar8].info.headsetPresent == false) ||
+                   (bVar4 = Voice_ChatRestricted(), bVar4)) {
+                  iVar10 = 0;
                 }
-                else if (bVar3) {
-                  iVar13 = 3;
+                else if (bVar1) {
+                  iVar10 = 3;
                 }
                 else {
-                  iVar13 = bVar5 + 1;
+                  iVar10 = bVar3 + 1;
                 }
-                LUI_Model_SetInt(uVar7,iVar13);
-                uVar7 = uStack_162e6;
-                uVar8 = uStack_162c2;
+                LUI_Model_SetInt(uVar5,iVar10);
+                uVar5 = uStack_162e6;
+                uVar6 = uStack_162c2;
               }
             }
           }
-          iVar20 = iVar20 + 1;
-          puVar18 = puStack_162a0;
-        } while (iVar20 < iVar10);
+          newValue_00 = newValue_00 + 1;
+          puVar14 = puStack_162a0;
+        } while (newValue_00 < newValue);
       }
-      puVar18 = puVar18 + 1;
+      puVar14 = puVar14 + 1;
       iStack_162bc = iStack_162bc + 1;
-      uVar7 = uStack_162c0;
+      uVar5 = uStack_162c0;
     } while (iStack_162bc < 2);
   }
   return;
@@ -1189,7 +1190,7 @@ void __cdecl LUI_DataBindingLobby_PushTournamentDataToModel(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,ushort param_2)
+void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *partyData,ushort baseModel)
 
 {
   char cVar1;
@@ -1204,23 +1205,23 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
   bool bVar10;
   ushort uVar11;
   ushort uVar12;
-  ushort uVar13;
-  ushort uVar14;
-  ushort uVar15;
-  ushort uVar16;
-  ushort uVar17;
-  ushort uVar18;
-  int iVar19;
+  ushort nodeIndex;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  ushort nodeIndex_02;
+  ushort nodeIndex_03;
+  ushort nodeIndex_04;
+  int iVar13;
+  char *pcVar14;
+  char *pcVar15;
+  char *mapName;
+  mapInfo *reference;
+  char *pcVar16;
+  char *pcVar17;
+  longlong lVar18;
+  longlong lVar19;
   char *pcVar20;
-  char *pcVar21;
-  char *pcVar22;
-  mapInfo *pmVar23;
-  char *pcVar24;
-  char *pcVar25;
-  longlong lVar26;
-  longlong lVar27;
-  char *pcVar28;
-  int iVar29;
+  int entry;
   undefined1 auStackY_128 [32];
   char **local_d0;
   StringTable *local_c8;
@@ -1234,7 +1235,7 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_c0 = param_1;
+  local_c0 = partyData;
   bVar8 = CL_AllLocalClientsInactive();
   pdVar5 = DVARBOOL_xblive_privatematch;
   if (!bVar8) {
@@ -1247,69 +1248,69 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
     if (((((pdVar5->current).enabled == false) &&
          (GVar9 = Com_GameMode_GetActiveGameMode(), GVar9 != CP)) &&
         (bVar8 = Live_IsInSystemlinkLobby(), !bVar8)) &&
-       (bVar8 = Party_IsPrivateParty(param_1), !bVar8)) {
+       (bVar8 = Party_IsPrivateParty(partyData), !bVar8)) {
       StringTable_GetAsset("mp/gameTypesTable.csv",&local_c8);
-      pcVar20 = Dvar_GetStringSafe("NSMOLKMMPM");
-      pcVar21 = Dvar_GetStringSafe("OMPNPQLLMP");
+      pcVar14 = Dvar_GetStringSafe("NSMOLKMMPM");
+      pcVar15 = Dvar_GetStringSafe("OMPNPQLLMP");
       local_a8 = "GAME/VOTE_PREV";
       local_a0 = "GAME/VOTE_NEXT";
       local_98 = "GAME/VOTE_CLASSIFIED";
-      uVar11 = LUI_Model_CreateModelFromPath(param_2,"mapVoting");
+      uVar11 = LUI_Model_CreateModelFromPath(baseModel,"mapVoting");
       local_b0 = &local_a8;
-      iVar29 = 0;
-      lVar27 = 0;
+      entry = 0;
+      lVar19 = 0;
       local_d0 = &g_mapVoteInfo[0].uiGameTypeDVar;
       bVar8 = true;
       bVar4 = true;
       do {
         Com_sprintf(local_88,0x40,"%i");
         uVar12 = LUI_Model_CreateModelFromPath(uVar11,local_88);
-        uVar13 = LUI_Model_CreateModelFromPath(uVar12,"map.name");
-        uVar14 = LUI_Model_CreateModelFromPath(uVar12,"gameType.name");
-        uVar15 = LUI_Model_CreateModelFromPath(uVar12,"gameType.image");
-        uVar16 = LUI_Model_CreateModelFromPath(uVar12,"votes");
-        uVar17 = LUI_Model_CreateModelFromPath(uVar12,"voteLabel");
-        uVar18 = LUI_Model_CreateModelFromPath(uVar12,"refIndex");
-        pcVar22 = Dvar_GetStringSafe(((mapvoteDVarInfoTable *)(local_d0 + -1))->uiMapnameDVar);
-        pmVar23 = Com_GameInfo_GetMapInfoForLoadName(pcVar22);
-        pcVar28 = "";
+        nodeIndex = LUI_Model_CreateModelFromPath(uVar12,"map.name");
+        nodeIndex_00 = LUI_Model_CreateModelFromPath(uVar12,"gameType.name");
+        nodeIndex_01 = LUI_Model_CreateModelFromPath(uVar12,"gameType.image");
+        nodeIndex_02 = LUI_Model_CreateModelFromPath(uVar12,"votes");
+        nodeIndex_03 = LUI_Model_CreateModelFromPath(uVar12,"voteLabel");
+        nodeIndex_04 = LUI_Model_CreateModelFromPath(uVar12,"refIndex");
+        mapName = Dvar_GetStringSafe(((mapvoteDVarInfoTable *)(local_d0 + -1))->uiMapnameDVar);
+        reference = Com_GameInfo_GetMapInfoForLoadName(mapName);
+        pcVar20 = "";
         local_b8 = Dvar_GetStringSafe(*local_d0);
-        if (pmVar23 == (mapInfo *)0x0) {
-          if (lVar27 == -0x154c3c860) {
+        if (reference == (mapInfo *)0x0) {
+          if (lVar19 == -0x154c3c860) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
-          if (pcVar22 == (char *)0x0) {
+          if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar26 = 0x7fffffff;
-          pcVar24 = pcVar22;
+          lVar18 = 0x7fffffff;
+          pcVar16 = mapName;
           do {
-            pcVar25 = pcVar24 + (longlong)s_mapVoteEntryNames + (lVar27 - (longlong)pcVar22);
-            cVar1 = *pcVar24;
-            pcVar24 = pcVar24 + 1;
-            if (lVar26 == 0) break;
-            if (*pcVar25 != cVar1) {
+            pcVar17 = pcVar16 + (longlong)s_mapVoteEntryNames + (lVar19 - (longlong)mapName);
+            cVar1 = *pcVar16;
+            pcVar16 = pcVar16 + 1;
+            if (lVar18 == 0) break;
+            if (*pcVar17 != cVar1) {
               Com_PrintWarning(0xd,
                                "Com_GameInfo_GetMapInfoForLoadName returned an invalid map for \"%s\"\n"
                               );
               break;
             }
-            lVar26 = lVar26 + -1;
-          } while (*pcVar25 != '\0');
+            lVar18 = lVar18 + -1;
+          } while (*pcVar17 != '\0');
         }
         else {
-          pcVar28 = UI_SafeTranslateString(pmVar23->mapName);
-          pcVar24 = pmVar23->mapVoteImage;
-          if ((pcVar24 != (char *)0x0) && (*pcVar24 != '\0')) {
+          pcVar20 = UI_SafeTranslateString(reference->mapName);
+          pcVar16 = reference->mapVoteImage;
+          if ((pcVar16 != (char *)0x0) && (*pcVar16 != '\0')) {
             uVar12 = LUI_Model_CreateModelFromPath(uVar12,"map.image");
-            LUI_Model_SetString(uVar12,pcVar24);
+            LUI_Model_SetString(uVar12,pcVar16);
           }
         }
-        Core_strcpy(s_mapVoteEntryNames[0] + lVar27,0x7e8,pcVar22);
+        Core_strcpy(s_mapVoteEntryNames[0] + lVar19,0x7e8,mapName);
         pdVar5 = DVARBOOL_xblive_privatematch;
         if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1319,12 +1320,12 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
         if ((pdVar5->current).enabled == false) {
-          iVar19 = Party_GetMapVotePlaylistEntry(local_c0,iVar29);
-          pcVar24 = Playlist_GetLocalizedGametypeName(iVar19);
+          iVar13 = Party_GetMapVotePlaylistEntry(local_c0,entry);
+          pcVar16 = Playlist_GetLocalizedGametypeName(iVar13);
         }
         else {
-          pcVar24 = Party_GetGametype();
-          pcVar24 = UI_GetGameTypeDisplayName(pcVar24);
+          pcVar16 = Party_GetGametype();
+          pcVar16 = UI_GetGameTypeDisplayName(pcVar16);
         }
         pdVar5 = DVARBOOL_xblive_privatematch;
         if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
@@ -1337,37 +1338,37 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
         if ((((pdVar5->current).enabled != false) ||
             (bVar10 = Dvar_GetBool_Internal_DebugName(DVARBOOL_systemlink,"systemlink"), bVar10)) ||
            (bVar10 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame"),
-           pcVar25 = local_b8, !bVar10)) {
-          pcVar25 = Party_GetGametype();
+           pcVar17 = local_b8, !bVar10)) {
+          pcVar17 = Party_GetGametype();
         }
-        pcVar25 = StringTable_Lookup(local_c8,0,pcVar25,3);
-        LUI_Model_SetString(uVar13,pcVar28);
-        LUI_Model_SetString(uVar14,pcVar24);
-        LUI_Model_SetString(uVar15,pcVar25);
+        pcVar17 = StringTable_Lookup(local_c8,0,pcVar17,3);
+        LUI_Model_SetString(nodeIndex,pcVar20);
+        LUI_Model_SetString(nodeIndex_00,pcVar16);
+        LUI_Model_SetString(nodeIndex_01,pcVar17);
         pPVar6 = local_c0;
-        iVar19 = Party_GetCountForVoteType(local_c0,iVar29 + PARTY_VOTE_NEXT_MAP);
-        LUI_Model_SetInt(uVar16,iVar19);
+        iVar13 = Party_GetCountForVoteType(local_c0,entry + PARTY_VOTE_NEXT_MAP);
+        LUI_Model_SetInt(nodeIndex_02,iVar13);
         ppcVar7 = local_b0;
-        pcVar28 = UI_SafeTranslateString(*local_b0);
-        LUI_Model_SetString(uVar17,pcVar28);
-        LUI_Model_SetInt(uVar18,iVar29);
-        lVar26 = (longlong)pcVar22 - (longlong)pcVar20;
+        pcVar20 = UI_SafeTranslateString(*local_b0);
+        LUI_Model_SetString(nodeIndex_03,pcVar20);
+        LUI_Model_SetInt(nodeIndex_04,entry);
+        lVar18 = (longlong)mapName - (longlong)pcVar14;
         do {
-          cVar1 = *pcVar20;
-          cVar2 = pcVar20[lVar26];
+          cVar1 = *pcVar14;
+          cVar2 = pcVar14[lVar18];
           if (cVar1 != cVar2) break;
-          pcVar20 = pcVar20 + 1;
+          pcVar14 = pcVar14 + 1;
         } while (cVar2 != '\0');
         bVar10 = false;
         if (cVar1 == cVar2) {
           bVar10 = bVar8;
         }
-        lVar26 = (longlong)local_b8 - (longlong)pcVar21;
+        lVar18 = (longlong)local_b8 - (longlong)pcVar15;
         do {
-          cVar1 = *pcVar21;
-          cVar2 = pcVar21[lVar26];
+          cVar1 = *pcVar15;
+          cVar2 = pcVar15[lVar18];
           if (cVar1 != cVar2) break;
-          pcVar21 = pcVar21 + 1;
+          pcVar15 = pcVar15 + 1;
         } while (cVar2 != '\0');
         bVar3 = false;
         if (cVar1 == cVar2) {
@@ -1375,14 +1376,14 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
         }
         local_d0 = local_d0 + 3;
         local_b0 = ppcVar7 + 1;
-        iVar29 = iVar29 + 1;
-        lVar27 = lVar27 + 0x7e8;
-        pcVar20 = pcVar22;
-        pcVar21 = local_b8;
+        entry = entry + 1;
+        lVar19 = lVar19 + 0x7e8;
+        pcVar14 = mapName;
+        pcVar15 = local_b8;
         bVar8 = bVar10;
         bVar4 = bVar3;
-      } while (iVar29 < 3);
-      uVar11 = LUI_Model_CreateModelFromPath(param_2,"votingComplete");
+      } while (entry < 3);
+      uVar11 = LUI_Model_CreateModelFromPath(baseModel,"votingComplete");
       if (((pPVar6->voting).votePassed != false) || ((bVar10 && (bVar3)))) {
         bVar8 = true;
       }
@@ -1390,7 +1391,7 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
         bVar8 = false;
       }
       LUI_Model_SetBool(uVar11,bVar8);
-      uVar11 = LUI_Model_CreateModelFromPath(param_2,"votingTime");
+      uVar11 = LUI_Model_CreateModelFromPath(baseModel,"votingTime");
       LUI_Model_SetInt(uVar11,(pPVar6->voting).voteEndTime);
     }
   }
@@ -1411,7 +1412,7 @@ void __cdecl LUI_DataBindingLobby_PushMapVoteDataToModel(PartyData *param_1,usho
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_PushLobbyDataToModel(PartyData *param_1,ushort param_2)
+void __cdecl LUI_DataBinding_PushLobbyDataToModel(PartyData *partyData,ushort baseModel)
 
 {
   dvar_t *pdVar1;
@@ -1420,15 +1421,15 @@ void __cdecl LUI_DataBinding_PushLobbyDataToModel(PartyData *param_1,ushort para
   bool bVar4;
   ushort uVar5;
   ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
-  ushort uVar10;
-  ushort uVar11;
-  ushort uVar12;
-  int iVar13;
-  int iVar14;
-  char *pcVar15;
+  ushort nodeIndex;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  ushort nodeIndex_02;
+  ushort nodeIndex_03;
+  ushort nodeIndex_04;
+  int iVar7;
+  int iVar8;
+  char *pcVar9;
   undefined1 auStackY_4e8 [32];
   undefined1 local_498 [32];
   undefined1 local_478 [16];
@@ -1438,42 +1439,42 @@ void __cdecl LUI_DataBinding_PushLobbyDataToModel(PartyData *param_1,ushort para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  if (param_1->inParty == 0) {
+  if (partyData->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_lobby.cpp",
                        0x4fb,ASSERT_TYPE_ASSERT,"(partyData->inParty)","%s");
   }
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"areWeGameHost");
-  LUI_Model_SetBool(uVar5,param_1->areWeHost != 0);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"maxClientCount");
-  iVar13 = Party_GetNumGameSlots(param_1);
-  LUI_Model_SetInt(uVar5,iVar13);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isPrivateParty");
-  bVar2 = Party_IsPrivateParty(param_1);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"areWeGameHost");
+  LUI_Model_SetBool(uVar5,partyData->areWeHost != 0);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"maxClientCount");
+  iVar7 = Party_GetNumGameSlots(partyData);
+  LUI_Model_SetInt(uVar5,iVar7);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isPrivateParty");
+  bVar2 = Party_IsPrivateParty(partyData);
   LUI_Model_SetBool(uVar5,bVar2);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isPrivatePartyHost");
-  bVar2 = Party_IsPrivateParty(param_1);
-  if ((bVar2) && (param_1->areWeHost != 0)) {
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isPrivatePartyHost");
+  bVar2 = Party_IsPrivateParty(partyData);
+  if ((bVar2) && (partyData->areWeHost != 0)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
   LUI_Model_SetBool(uVar5,bVar2);
-  pcVar15 = Party_GetMapName();
-  iVar13 = Live_GetMapIndex(pcVar15);
-  iVar13 = Live_GetMapSource(iVar13);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"everyoneHasMap");
-  bVar2 = Party_PartyMembersHaveMapPack(param_1,iVar13);
+  pcVar9 = Party_GetMapName();
+  iVar7 = Live_GetMapIndex(pcVar9);
+  iVar7 = Live_GetMapSource(iVar7);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"everyoneHasMap");
+  bVar2 = Party_PartyMembersHaveMapPack(partyData,iVar7);
   LUI_Model_SetBool(uVar5,bVar2);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isHostWaitingOnMembers");
-  iVar13 = Party_IsWaitingForMembers(param_1);
-  LUI_Model_SetBool(uVar5,iVar13 != 0);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"partyClientsUpToDate");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isHostWaitingOnMembers");
+  iVar7 = Party_IsWaitingForMembers(partyData);
+  LUI_Model_SetBool(uVar5,iVar7 != 0);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"partyClientsUpToDate");
   bVar2 = Lobby_AreWeHost();
   if (bVar2) {
-    iVar13 = PartyHost_ArePresentClientsUpToDate(param_1);
-    if (iVar13 != 0) {
+    iVar7 = PartyHost_ArePresentClientsUpToDate(partyData);
+    if (iVar7 != 0) {
       bVar2 = true;
       goto LAB_142641c00;
     }
@@ -1481,18 +1482,18 @@ void __cdecl LUI_DataBinding_PushLobbyDataToModel(PartyData *param_1,ushort para
   bVar2 = false;
 LAB_142641c00:
   LUI_Model_SetBool(uVar5,bVar2);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"mapName");
-  pcVar15 = UI_GetCurrentMapName();
-  LUI_Model_SetString(uVar5,pcVar15);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"mapRef");
-  pcVar15 = UI_GetCurrentMapReference();
-  LUI_Model_SetString(uVar5,pcVar15);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"mapImage");
-  pcVar15 = UI_GetCurrentMapImage();
-  if ((pcVar15 != (char *)0x0) && (*pcVar15 != '\0')) {
-    LUI_Model_SetString(uVar5,pcVar15);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"mapName");
+  pcVar9 = UI_GetCurrentMapName();
+  LUI_Model_SetString(uVar5,pcVar9);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"mapRef");
+  pcVar9 = UI_GetCurrentMapReference();
+  LUI_Model_SetString(uVar5,pcVar9);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"mapImage");
+  pcVar9 = UI_GetCurrentMapImage();
+  if ((pcVar9 != (char *)0x0) && (*pcVar9 != '\0')) {
+    LUI_Model_SetString(uVar5,pcVar9);
   }
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"missionName");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"missionName");
   pdVar1 = DVARSTR_ui_cpmission;
   if (DVARSTR_ui_cpmission == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1501,14 +1502,14 @@ LAB_142641c00:
   }
   Dvar_CheckFrontendServerThread(DVARSTR_ui_cpmission);
   LUI_Model_SetString(uVar5,(pdVar1->current).string);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"gameTypeName");
-  pcVar15 = Party_GetGametype();
-  pcVar15 = UI_GetGameTypeDisplayName(pcVar15);
-  LUI_Model_SetString(uVar5,pcVar15);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"gameType");
-  pcVar15 = Party_GetGametype();
-  LUI_Model_SetString(uVar5,pcVar15);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isHardcoreGameType");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"gameTypeName");
+  pcVar9 = Party_GetGametype();
+  pcVar9 = UI_GetGameTypeDisplayName(pcVar9);
+  LUI_Model_SetString(uVar5,pcVar9);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"gameType");
+  pcVar9 = Party_GetGametype();
+  LUI_Model_SetString(uVar5,pcVar9);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isHardcoreGameType");
   pdVar1 = DVARBOOL_ui_hardcore;
   if (DVARBOOL_ui_hardcore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1517,7 +1518,7 @@ LAB_142641c00:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ui_hardcore);
   LUI_Model_SetBool(uVar5,(pdVar1->current).enabled);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isRealismGameType");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isRealismGameType");
   pdVar1 = DVARBOOL_ui_tactical;
   if (DVARBOOL_ui_tactical == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1526,41 +1527,41 @@ LAB_142641c00:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ui_tactical);
   LUI_Model_SetBool(uVar5,(pdVar1->current).enabled);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isGameStartRequested");
-  bVar2 = PartyHost_IsGameStartRequested(param_1);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isGameStartRequested");
+  bVar2 = PartyHost_IsGameStartRequested(partyData);
   LUI_Model_SetBool(uVar5,bVar2);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isMatchmaking");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isMatchmaking");
   bVar2 = OnlineMatchmakerOmniscient::IsMatchmaking(&OnlineMatchmakerOmniscient::ms_instance);
   LUI_Model_SetBool(uVar5,bVar2);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"findMatchButtonWaitStatus");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"findMatchButtonWaitStatus");
   memset(local_448,0,0x400);
-  bVar2 = Party_IsPrivateParty(param_1);
+  bVar2 = Party_IsPrivateParty(partyData);
   if (bVar2) {
-    if (param_1->areWeHost == 0) {
-      pcVar15 = SEH_SafeTranslateString("MENU/WAITING_FOR_HOST");
-      Core_strcpy(local_448,0x400,pcVar15);
+    if (partyData->areWeHost == 0) {
+      pcVar9 = SEH_SafeTranslateString("MENU/WAITING_FOR_HOST");
+      Core_strcpy(local_448,0x400,pcVar9);
     }
     else {
-      iVar13 = Party_GetFirstPrivatePartyMemberIndexTheHostIsWaitingFor(param_1);
-      if (-1 < iVar13) {
+      iVar7 = Party_GetFirstPrivatePartyMemberIndexTheHostIsWaitingFor(partyData);
+      if (-1 < iVar7) {
         local_498._0_8_ = 1;
         local_498._16_16_ = (undefined1  [16])0x0;
-        local_498._8_8_ = param_1->partyMembers[iVar13].info.gamertag;
+        local_498._8_8_ = partyData->partyMembers[iVar7].info.gamertag;
         local_478 = (undefined1  [16])0x0;
         local_468 = (undefined1  [16])0x0;
         local_458 = (undefined1  [16])0x0;
-        pcVar15 = UI_SafeTranslateString("MENU/WAITING_FOR_PARTY_MEMBER");
-        UI_ReplaceConversions(pcVar15,(ConversionArguments *)local_498,local_448,0x400);
+        pcVar9 = UI_SafeTranslateString("MENU/WAITING_FOR_PARTY_MEMBER");
+        UI_ReplaceConversions(pcVar9,(ConversionArguments *)local_498,local_448,0x400);
       }
     }
   }
   LUI_Model_SetString(uVar5,local_448);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"areTeamsRostersComplete");
-  uVar6 = LUI_Model_CreateModelFromPath(param_2,"areAllPlayersCommitReady");
-  iVar13 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"areTeamsRostersComplete");
+  uVar6 = LUI_Model_CreateModelFromPath(baseModel,"areAllPlayersCommitReady");
+  iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   bVar2 = Live_IsInGameBattlesGame();
   bVar3 = GameBattles_GetLobbyCommitReadyStatus();
-  bVar4 = GameBattles_AreTeamsRostersComplete(iVar13);
+  bVar4 = GameBattles_AreTeamsRostersComplete(iVar7);
   if ((bVar2) && (bVar4)) {
     bVar4 = true;
   }
@@ -1575,22 +1576,22 @@ LAB_142641c00:
     bVar3 = false;
   }
   LUI_Model_SetBool(uVar6,bVar3);
-  uVar5 = LUI_Model_CreateModelFromPath(param_2,"isCodCastingEnabled");
-  uVar6 = LUI_Model_CreateModelFromPath(param_2,"areMLGRulesEnabled");
-  uVar7 = LUI_Model_CreateModelFromPath(param_2,"isTeamAssignmentEnabled");
-  uVar8 = LUI_Model_CreateModelFromPath(param_2,"draftLoadoutTimer");
-  uVar9 = LUI_Model_CreateModelFromPath(param_2,"draftWeaponTimer");
-  uVar10 = LUI_Model_CreateModelFromPath(param_2,"draftRigTimer");
-  uVar11 = LUI_Model_CreateModelFromPath(param_2,"isUIFadingOut");
+  uVar5 = LUI_Model_CreateModelFromPath(baseModel,"isCodCastingEnabled");
+  uVar6 = LUI_Model_CreateModelFromPath(baseModel,"areMLGRulesEnabled");
+  nodeIndex = LUI_Model_CreateModelFromPath(baseModel,"isTeamAssignmentEnabled");
+  nodeIndex_00 = LUI_Model_CreateModelFromPath(baseModel,"draftLoadoutTimer");
+  nodeIndex_01 = LUI_Model_CreateModelFromPath(baseModel,"draftWeaponTimer");
+  nodeIndex_02 = LUI_Model_CreateModelFromPath(baseModel,"draftRigTimer");
+  nodeIndex_03 = LUI_Model_CreateModelFromPath(baseModel,"isUIFadingOut");
   bVar3 = false;
-  uVar12 = LUI_Model_CreateModelFromPath(param_2,"timeRemaining");
-  bVar4 = PartyUI_IsMatchStart(param_1);
+  nodeIndex_04 = LUI_Model_CreateModelFromPath(baseModel,"timeRemaining");
+  bVar4 = PartyUI_IsMatchStart(partyData);
   if (bVar4) {
-    iVar13 = Sys_Milliseconds();
-    iVar14 = Party_GetGameStartTime(param_1);
+    iVar7 = Sys_Milliseconds();
+    iVar8 = Party_GetGameStartTime(partyData);
     pdVar1 = DCONST_DVARINT_lui_uiFadeOutThreshold;
-    iVar14 = iVar14 - iVar13;
-    if (0 < iVar14) {
+    iVar8 = iVar8 - iVar7;
+    if (0 < iVar8) {
       if (DCONST_DVARINT_lui_uiFadeOutThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1599,17 +1600,17 @@ LAB_142641c00:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_lui_uiFadeOutThreshold);
       bVar3 = false;
-      if (iVar14 < (pdVar1->current).integer) {
+      if (iVar8 < (pdVar1->current).integer) {
         bVar3 = true;
       }
     }
-    iVar13 = (int)((float)iVar14 * 0.001);
+    iVar7 = (int)((float)iVar8 * 0.001);
   }
   else {
-    iVar13 = -1;
+    iVar7 = -1;
   }
-  LUI_Model_SetInt(uVar12,iVar13);
-  LUI_Model_SetBool(uVar11,bVar3);
+  LUI_Model_SetInt(nodeIndex_04,iVar7);
+  LUI_Model_SetBool(nodeIndex_03,bVar3);
   pdVar1 = DVARBOOL_com_devCodcasterEnabled;
   if (DVARBOOL_com_devCodcasterEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1618,26 +1619,26 @@ LAB_142641c00:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_devCodcasterEnabled);
   bVar3 = (pdVar1->current).enabled;
-  iVar13 = Party_CheckCodcastingEnabled(param_1);
-  if ((iVar13 == 1) || (bVar3 != false)) {
+  iVar7 = Party_CheckCodcastingEnabled(partyData);
+  if ((iVar7 == 1) || (bVar3 != false)) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
   LUI_Model_SetBool(uVar5,bVar3);
-  iVar13 = Party_CheckUsesMLGRules(param_1);
-  LUI_Model_SetBool(uVar6,iVar13 == 1);
-  iVar13 = Party_CheckTeamAssignmentEnabled(param_1);
-  LUI_Model_SetBool(uVar7,iVar13 == 1);
-  iVar13 = Party_GetDraftLoadoutTimer(param_1);
-  LUI_Model_SetInt(uVar8,iVar13);
-  iVar13 = Party_GetDraftWeaponTimer(param_1);
-  LUI_Model_SetInt(uVar9,iVar13);
-  iVar13 = Party_GetDraftRigTimer(param_1);
-  LUI_Model_SetInt(uVar10,iVar13);
+  iVar7 = Party_CheckUsesMLGRules(partyData);
+  LUI_Model_SetBool(uVar6,iVar7 == 1);
+  iVar7 = Party_CheckTeamAssignmentEnabled(partyData);
+  LUI_Model_SetBool(nodeIndex,iVar7 == 1);
+  iVar7 = Party_GetDraftLoadoutTimer(partyData);
+  LUI_Model_SetInt(nodeIndex_00,iVar7);
+  iVar7 = Party_GetDraftWeaponTimer(partyData);
+  LUI_Model_SetInt(nodeIndex_01,iVar7);
+  iVar7 = Party_GetDraftRigTimer(partyData);
+  LUI_Model_SetInt(nodeIndex_02,iVar7);
   if (!bVar2) {
-    LUI_DataBindingLobby_PushMapVoteDataToModel(param_1,param_2);
+    LUI_DataBindingLobby_PushMapVoteDataToModel(partyData,baseModel);
   }
   return;
 }
@@ -1649,22 +1650,22 @@ LAB_142641c00:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_UpdateFilteredPlaylistsForCategory(char *param_1,bool param_2)
+void __cdecl LUI_DataBinding_UpdateFilteredPlaylistsForCategory(char *modelPath,bool useHardcore)
 
 {
   bool bVar1;
   bool bVar2;
   ushort uVar3;
+  ushort parentNodeIndex;
+  ushort parentNodeIndex_00;
   ushort uVar4;
-  ushort uVar5;
-  ushort uVar6;
+  uint uVar5;
+  int iVar6;
+  uint index;
   uint uVar7;
-  int iVar8;
-  uint uVar9;
-  uint uVar10;
-  char *pcVar11;
-  uint uVar12;
-  int iVar13;
+  char *newValue;
+  uint index_00;
+  int newValue_00;
   undefined1 auStack_a8 [32];
   char local_88;
   uint local_84;
@@ -1672,60 +1673,60 @@ void __cdecl LUI_DataBinding_UpdateFilteredPlaylistsForCategory(char *param_1,bo
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_88 = param_2;
+  local_88 = useHardcore;
   uVar3 = LUI_Model_GetGlobalModel();
-  uVar3 = LUI_Model_CreateModelFromPath(uVar3,param_1);
-  uVar7 = Playlist_GetCurrentCategoryClass();
-  iVar13 = 0;
-  uVar12 = 0;
-  local_84 = uVar7;
-  iVar8 = Playlist_GetCategoryCount(0);
-  if (0 < iVar8) {
+  uVar3 = LUI_Model_CreateModelFromPath(uVar3,modelPath);
+  uVar5 = Playlist_GetCurrentCategoryClass();
+  newValue_00 = 0;
+  index_00 = 0;
+  local_84 = uVar5;
+  iVar6 = Playlist_GetCategoryCount(0);
+  if (0 < iVar6) {
     do {
-      uVar9 = Playlist_GetCategoryIndex(LOCAL_CLIENT_0,0,uVar12);
-      uVar10 = Playlist_GetItemCategoryClass(LOCAL_CLIENT_0,0,uVar12);
-      if (((uVar10 == 2) || ((uVar7 & uVar10) != 0)) &&
-         (bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,0,uVar9), bVar1)) {
-        bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,uVar12);
-        bVar2 = Playlist_IsCategoryHardcore(LOCAL_CLIENT_0,uVar12);
-        uVar7 = local_84;
-        if (param_2 == false) {
+      index = Playlist_GetCategoryIndex(LOCAL_CLIENT_0,0,index_00);
+      uVar7 = Playlist_GetItemCategoryClass(LOCAL_CLIENT_0,0,index_00);
+      if (((uVar7 == 2) || ((uVar5 & uVar7) != 0)) &&
+         (bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,0,index), bVar1)) {
+        bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,index_00);
+        bVar2 = Playlist_IsCategoryHardcore(LOCAL_CLIENT_0,index_00);
+        uVar5 = local_84;
+        if (useHardcore == false) {
           if ((bVar1) && (!bVar2)) {
 LAB_142642521:
-            uVar4 = LUI_Model_CreateModelFromPath(uVar3,"image");
-            uVar5 = LUI_Model_CreateModelFromPath(uVar3,"playlistIndex");
-            uVar10 = 0;
-            iVar8 = Playlist_GetCategoryCount(uVar9);
-            uVar7 = local_84;
-            if (0 < iVar8) {
+            parentNodeIndex = LUI_Model_CreateModelFromPath(uVar3,"image");
+            parentNodeIndex_00 = LUI_Model_CreateModelFromPath(uVar3,"playlistIndex");
+            uVar7 = 0;
+            iVar6 = Playlist_GetCategoryCount(index);
+            uVar5 = local_84;
+            if (0 < iVar6) {
               do {
-                bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,uVar9,uVar10);
+                bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,index,uVar7);
                 if ((bVar1) &&
-                   (bVar1 = Playlist_IsPlaylistFiltered(LOCAL_CLIENT_0,uVar9,uVar10), bVar1)) {
+                   (bVar1 = Playlist_IsPlaylistFiltered(LOCAL_CLIENT_0,index,uVar7), bVar1)) {
                   Com_sprintf(local_78,0x40,"%i");
-                  uVar6 = LUI_Model_CreateModelFromPath(uVar4,local_78);
-                  pcVar11 = Playlist_GetItemSmallImage(LOCAL_CLIENT_0,uVar9,uVar10);
-                  LUI_Model_SetString(uVar6,pcVar11);
-                  uVar6 = LUI_Model_CreateModelFromPath(uVar5,local_78);
-                  LUI_Model_SetInt(uVar6,uVar10);
-                  iVar13 = iVar13 + 1;
+                  uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex,local_78);
+                  newValue = Playlist_GetItemSmallImage(LOCAL_CLIENT_0,index,uVar7);
+                  LUI_Model_SetString(uVar4,newValue);
+                  uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_00,local_78);
+                  LUI_Model_SetInt(uVar4,uVar7);
+                  newValue_00 = newValue_00 + 1;
                 }
-                uVar10 = uVar10 + 1;
-                iVar8 = Playlist_GetCategoryCount(uVar9);
-                param_2 = (bool)local_88;
-                uVar7 = local_84;
-              } while ((int)uVar10 < iVar8);
+                uVar7 = uVar7 + 1;
+                iVar6 = Playlist_GetCategoryCount(index);
+                useHardcore = (bool)local_88;
+                uVar5 = local_84;
+              } while ((int)uVar7 < iVar6);
             }
           }
         }
         else if (bVar2) goto LAB_142642521;
       }
-      uVar12 = uVar12 + 1;
-      iVar8 = Playlist_GetCategoryCount(0);
-    } while ((int)uVar12 < iVar8);
+      index_00 = index_00 + 1;
+      iVar6 = Playlist_GetCategoryCount(0);
+    } while ((int)index_00 < iVar6);
   }
   uVar3 = LUI_Model_CreateModelFromPath(uVar3,"count");
-  LUI_Model_SetInt(uVar3,iVar13);
+  LUI_Model_SetInt(uVar3,newValue_00);
   return;
 }
 
@@ -1736,46 +1737,46 @@ LAB_142642521:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_UpdatePlaylists(char *param_1)
+void __cdecl LUI_DataBinding_UpdatePlaylists(char *modelPath)
 
 {
   bool bVar1;
   PlaylistLockState PVar2;
   ushort uVar3;
+  ushort parentNodeIndex;
+  ushort parentNodeIndex_00;
+  ushort parentNodeIndex_01;
+  ushort parentNodeIndex_02;
+  ushort parentNodeIndex_03;
+  ushort parentNodeIndex_04;
   ushort uVar4;
+  ushort parentNodeIndex_05;
+  ushort parentNodeIndex_06;
+  ushort parentNodeIndex_07;
+  ushort parentNodeIndex_08;
+  ushort parentNodeIndex_09;
+  ushort parentNodeIndex_10;
+  ushort parentNodeIndex_11;
+  ushort parentNodeIndex_12;
+  ushort parentNodeIndex_13;
+  ushort parentNodeIndex_14;
+  ushort parentNodeIndex_15;
+  ushort parentNodeIndex_16;
+  ushort parentNodeIndex_17;
+  ushort parentNodeIndex_18;
+  ushort parentNodeIndex_19;
+  ushort parentNodeIndex_20;
+  ushort parentNodeIndex_21;
+  ushort parentNodeIndex_22;
   ushort uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
-  ushort uVar10;
-  ushort uVar11;
-  ushort uVar12;
-  ushort uVar13;
-  ushort uVar14;
-  ushort uVar15;
-  ushort uVar16;
-  ushort uVar17;
-  ushort uVar18;
-  ushort uVar19;
-  ushort uVar20;
-  ushort uVar21;
-  ushort uVar22;
-  ushort uVar23;
-  ushort uVar24;
-  ushort uVar25;
-  ushort uVar26;
-  ushort uVar27;
-  ushort uVar28;
-  ushort uVar29;
-  int iVar30;
-  uint uVar31;
-  uint uVar32;
-  uint uVar33;
-  int iVar34;
-  uint uVar35;
-  char *pcVar36;
-  int iVar37;
+  int iVar6;
+  uint uVar7;
+  uint index;
+  uint uVar8;
+  int iVar9;
+  uint newValue;
+  char *pcVar10;
+  int iVar11;
   undefined1 auStackY_128 [32];
   int local_c4;
   uint local_c0;
@@ -1784,141 +1785,141 @@ void __cdecl LUI_DataBinding_UpdatePlaylists(char *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_128;
-  iVar30 = CL_GetLocalClientActiveCount();
-  if (0 < iVar30) {
+  iVar6 = CL_GetLocalClientActiveCount();
+  if (0 < iVar6) {
     uVar3 = LUI_Model_GetGlobalModel();
-    uVar3 = LUI_Model_CreateModelFromPath(uVar3,param_1);
-    iVar37 = 0;
+    uVar3 = LUI_Model_CreateModelFromPath(uVar3,modelPath);
+    iVar11 = 0;
     local_c4 = 0;
-    uVar4 = LUI_Model_CreateModelFromPath(uVar3,"name");
-    uVar5 = LUI_Model_CreateModelFromPath(uVar3,"disabled");
-    uVar6 = LUI_Model_CreateModelFromPath(uVar3,"index");
-    uVar7 = LUI_Model_CreateModelFromPath(uVar3,"type");
-    uVar8 = LUI_Model_CreateModelFromPath(uVar3,"desc");
-    uVar9 = LUI_Model_CreateModelFromPath(uVar3,"image");
-    uVar31 = Playlist_GetCurrentCategoryClass();
+    parentNodeIndex = LUI_Model_CreateModelFromPath(uVar3,"name");
+    parentNodeIndex_00 = LUI_Model_CreateModelFromPath(uVar3,"disabled");
+    parentNodeIndex_01 = LUI_Model_CreateModelFromPath(uVar3,"index");
+    parentNodeIndex_02 = LUI_Model_CreateModelFromPath(uVar3,"type");
+    parentNodeIndex_03 = LUI_Model_CreateModelFromPath(uVar3,"desc");
+    parentNodeIndex_04 = LUI_Model_CreateModelFromPath(uVar3,"image");
+    uVar7 = Playlist_GetCurrentCategoryClass();
     local_c0 = 0;
-    iVar30 = Playlist_GetCategoryCount(0);
-    if (0 < iVar30) {
+    iVar6 = Playlist_GetCategoryCount(0);
+    if (0 < iVar6) {
       do {
-        uVar32 = Playlist_GetCategoryIndex(LOCAL_CLIENT_0,0,local_c0);
-        uVar33 = Playlist_GetItemCategoryClass(LOCAL_CLIENT_0,0,local_c0);
-        if (((uVar33 == 2) || ((uVar31 & uVar33) != 0)) &&
-           (bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,0,uVar32), bVar1)) {
+        index = Playlist_GetCategoryIndex(LOCAL_CLIENT_0,0,local_c0);
+        uVar8 = Playlist_GetItemCategoryClass(LOCAL_CLIENT_0,0,local_c0);
+        if (((uVar8 == 2) || ((uVar7 & uVar8) != 0)) &&
+           (bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,0,index), bVar1)) {
           Com_sprintf(local_78,0x40,"%i");
-          uVar10 = LUI_Model_CreateModelFromPath(uVar4,local_78);
-          pcVar36 = Playlist_GetItemName(LOCAL_CLIENT_0,0,local_c0);
-          LUI_Model_SetString(uVar10,pcVar36);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar5,local_78);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex,local_78);
+          pcVar10 = Playlist_GetItemName(LOCAL_CLIENT_0,0,local_c0);
+          LUI_Model_SetString(uVar4,pcVar10);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_00,local_78);
           PVar2 = Playlist_GetLockState(LOCAL_CLIENT_0,0,local_c0);
-          LUI_Model_SetBool(uVar10,PVar2 != UNLOCKED);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar6,local_78);
-          LUI_Model_SetInt(uVar10,uVar32);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar7,local_78);
-          LUI_Model_SetInt(uVar10,uVar33);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar8,local_78);
-          pcVar36 = Playlist_GetItemDesc(LOCAL_CLIENT_0,0,local_c0);
-          LUI_Model_SetString(uVar10,pcVar36);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar9,local_78);
-          pcVar36 = Playlist_GetItemImage(LOCAL_CLIENT_0,0,local_c0);
-          LUI_Model_SetString(uVar10,pcVar36);
-          uVar10 = LUI_Model_CreateModelFromPath(uVar3,local_78);
-          uVar11 = LUI_Model_CreateModelFromPath(uVar10,"playlist.name");
-          uVar12 = LUI_Model_CreateModelFromPath(uVar10,"playlist.index");
-          uVar13 = LUI_Model_CreateModelFromPath(uVar10,"playlist.desc");
-          uVar14 = LUI_Model_CreateModelFromPath(uVar10,"playlist.image");
-          uVar15 = LUI_Model_CreateModelFromPath(uVar10,"playlist.smallImage");
-          uVar16 = LUI_Model_CreateModelFromPath(uVar10,"playlist.maxPlayerSize");
-          uVar17 = LUI_Model_CreateModelFromPath(uVar10,"playlist.minPlayerSize");
-          uVar18 = LUI_Model_CreateModelFromPath(uVar10,"playlist.maxPartySize");
-          uVar19 = LUI_Model_CreateModelFromPath(uVar10,"playlist.minPartySize");
-          uVar20 = LUI_Model_CreateModelFromPath(uVar10,"playlist.timeLimit");
-          uVar21 = LUI_Model_CreateModelFromPath(uVar10,"playlist.scoreLimit");
-          uVar22 = LUI_Model_CreateModelFromPath(uVar10,"playlist.numRounds");
-          uVar23 = LUI_Model_CreateModelFromPath(uVar10,"playlist.isNew");
-          uVar24 = LUI_Model_CreateModelFromPath(uVar10,"playlist.xpScale");
-          uVar25 = LUI_Model_CreateModelFromPath(uVar10,"playlist.weaponXpScale");
-          uVar26 = LUI_Model_CreateModelFromPath(uVar10,"playlist.battlePassXpScale");
-          uVar27 = LUI_Model_CreateModelFromPath(uVar10,"playlist.isLimitedTime");
-          uVar28 = LUI_Model_CreateModelFromPath(uVar10,"playlist.ID");
-          uVar33 = 0;
-          iVar37 = 0;
-          iVar30 = Playlist_GetCategoryCount(uVar32);
-          if (0 < iVar30) {
+          LUI_Model_SetBool(uVar4,PVar2 != UNLOCKED);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_01,local_78);
+          LUI_Model_SetInt(uVar4,index);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_02,local_78);
+          LUI_Model_SetInt(uVar4,uVar8);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_03,local_78);
+          pcVar10 = Playlist_GetItemDesc(LOCAL_CLIENT_0,0,local_c0);
+          LUI_Model_SetString(uVar4,pcVar10);
+          uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex_04,local_78);
+          pcVar10 = Playlist_GetItemImage(LOCAL_CLIENT_0,0,local_c0);
+          LUI_Model_SetString(uVar4,pcVar10);
+          uVar4 = LUI_Model_CreateModelFromPath(uVar3,local_78);
+          parentNodeIndex_05 = LUI_Model_CreateModelFromPath(uVar4,"playlist.name");
+          parentNodeIndex_06 = LUI_Model_CreateModelFromPath(uVar4,"playlist.index");
+          parentNodeIndex_07 = LUI_Model_CreateModelFromPath(uVar4,"playlist.desc");
+          parentNodeIndex_08 = LUI_Model_CreateModelFromPath(uVar4,"playlist.image");
+          parentNodeIndex_09 = LUI_Model_CreateModelFromPath(uVar4,"playlist.smallImage");
+          parentNodeIndex_10 = LUI_Model_CreateModelFromPath(uVar4,"playlist.maxPlayerSize");
+          parentNodeIndex_11 = LUI_Model_CreateModelFromPath(uVar4,"playlist.minPlayerSize");
+          parentNodeIndex_12 = LUI_Model_CreateModelFromPath(uVar4,"playlist.maxPartySize");
+          parentNodeIndex_13 = LUI_Model_CreateModelFromPath(uVar4,"playlist.minPartySize");
+          parentNodeIndex_14 = LUI_Model_CreateModelFromPath(uVar4,"playlist.timeLimit");
+          parentNodeIndex_15 = LUI_Model_CreateModelFromPath(uVar4,"playlist.scoreLimit");
+          parentNodeIndex_16 = LUI_Model_CreateModelFromPath(uVar4,"playlist.numRounds");
+          parentNodeIndex_17 = LUI_Model_CreateModelFromPath(uVar4,"playlist.isNew");
+          parentNodeIndex_18 = LUI_Model_CreateModelFromPath(uVar4,"playlist.xpScale");
+          parentNodeIndex_19 = LUI_Model_CreateModelFromPath(uVar4,"playlist.weaponXpScale");
+          parentNodeIndex_20 = LUI_Model_CreateModelFromPath(uVar4,"playlist.battlePassXpScale");
+          parentNodeIndex_21 = LUI_Model_CreateModelFromPath(uVar4,"playlist.isLimitedTime");
+          parentNodeIndex_22 = LUI_Model_CreateModelFromPath(uVar4,"playlist.ID");
+          uVar8 = 0;
+          iVar11 = 0;
+          iVar6 = Playlist_GetCategoryCount(index);
+          if (0 < iVar6) {
             do {
-              bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,uVar32,uVar33);
+              bVar1 = Playlist_CanShowItem(LOCAL_CLIENT_0,index,uVar8);
               if (bVar1) {
-                iVar30 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar32,uVar33);
+                iVar6 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,index,uVar8);
                 Com_sprintf(local_b8,0x40,"%i");
-                uVar29 = LUI_Model_CreateModelFromPath(uVar11,local_b8);
-                pcVar36 = Playlist_GetItemName(LOCAL_CLIENT_0,uVar32,uVar33);
-                LUI_Model_SetString(uVar29,pcVar36);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar13,local_b8);
-                pcVar36 = Playlist_GetItemDesc(LOCAL_CLIENT_0,uVar32,uVar33);
-                LUI_Model_SetString(uVar29,pcVar36);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar14,local_b8);
-                pcVar36 = Playlist_GetItemImage(LOCAL_CLIENT_0,uVar32,uVar33);
-                LUI_Model_SetString(uVar29,pcVar36);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar15,local_b8);
-                pcVar36 = Playlist_GetItemSmallImage(LOCAL_CLIENT_0,uVar32,uVar33);
-                LUI_Model_SetString(uVar29,pcVar36);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar12,local_b8);
-                LUI_Model_SetInt(uVar29,uVar33);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar16,local_b8);
-                iVar34 = Playlist_GetMaxLobbySize(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar17,local_b8);
-                iVar34 = Playlist_GetMinLobbySize(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar18,local_b8);
-                iVar34 = Playlist_GetMaxPartySize(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar19,local_b8);
-                iVar34 = Playlist_GetMinPartySize(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar20,local_b8);
-                iVar34 = Playlist_GetTimeLimit(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar21,local_b8);
-                iVar34 = Playlist_GetScoreLimit(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar22,local_b8);
-                uVar35 = Playlist_GetNumRounds(iVar30);
-                LUI_Model_SetInt(uVar29,uVar35);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar23,local_b8);
-                bVar1 = Playlist_IsNew(iVar30);
-                LUI_Model_SetInt(uVar29,(uint)bVar1);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar24,local_b8);
-                iVar34 = Playlist_GetXPScale(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar25,local_b8);
-                iVar34 = Playlist_GetWeaponXPScale(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar26,local_b8);
-                iVar34 = Playlist_GetBattlePassXPScale(iVar30);
-                LUI_Model_SetInt(uVar29,iVar34);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar27,local_b8);
-                bVar1 = Playlist_IsLimitedTime(iVar30);
-                LUI_Model_SetBool(uVar29,bVar1);
-                uVar29 = LUI_Model_CreateModelFromPath(uVar28,local_b8);
-                LUI_Model_SetInt(uVar29,iVar30);
-                iVar37 = iVar37 + 1;
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_05,local_b8);
+                pcVar10 = Playlist_GetItemName(LOCAL_CLIENT_0,index,uVar8);
+                LUI_Model_SetString(uVar5,pcVar10);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_07,local_b8);
+                pcVar10 = Playlist_GetItemDesc(LOCAL_CLIENT_0,index,uVar8);
+                LUI_Model_SetString(uVar5,pcVar10);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_08,local_b8);
+                pcVar10 = Playlist_GetItemImage(LOCAL_CLIENT_0,index,uVar8);
+                LUI_Model_SetString(uVar5,pcVar10);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_09,local_b8);
+                pcVar10 = Playlist_GetItemSmallImage(LOCAL_CLIENT_0,index,uVar8);
+                LUI_Model_SetString(uVar5,pcVar10);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_06,local_b8);
+                LUI_Model_SetInt(uVar5,uVar8);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_10,local_b8);
+                iVar9 = Playlist_GetMaxLobbySize(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_11,local_b8);
+                iVar9 = Playlist_GetMinLobbySize(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_12,local_b8);
+                iVar9 = Playlist_GetMaxPartySize(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_13,local_b8);
+                iVar9 = Playlist_GetMinPartySize(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_14,local_b8);
+                iVar9 = Playlist_GetTimeLimit(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_15,local_b8);
+                iVar9 = Playlist_GetScoreLimit(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_16,local_b8);
+                newValue = Playlist_GetNumRounds(iVar6);
+                LUI_Model_SetInt(uVar5,newValue);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_17,local_b8);
+                bVar1 = Playlist_IsNew(iVar6);
+                LUI_Model_SetInt(uVar5,(uint)bVar1);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_18,local_b8);
+                iVar9 = Playlist_GetXPScale(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_19,local_b8);
+                iVar9 = Playlist_GetWeaponXPScale(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_20,local_b8);
+                iVar9 = Playlist_GetBattlePassXPScale(iVar6);
+                LUI_Model_SetInt(uVar5,iVar9);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_21,local_b8);
+                bVar1 = Playlist_IsLimitedTime(iVar6);
+                LUI_Model_SetBool(uVar5,bVar1);
+                uVar5 = LUI_Model_CreateModelFromPath(parentNodeIndex_22,local_b8);
+                LUI_Model_SetInt(uVar5,iVar6);
+                iVar11 = iVar11 + 1;
               }
-              uVar33 = uVar33 + 1;
-              iVar30 = Playlist_GetCategoryCount(uVar32);
-            } while ((int)uVar33 < iVar30);
+              uVar8 = uVar8 + 1;
+              iVar6 = Playlist_GetCategoryCount(index);
+            } while ((int)uVar8 < iVar6);
           }
-          uVar10 = LUI_Model_CreateModelFromPath(uVar10,"playlist.count");
-          LUI_Model_SetInt(uVar10,iVar37);
-          iVar37 = local_c4 + 1;
-          local_c4 = iVar37;
+          uVar4 = LUI_Model_CreateModelFromPath(uVar4,"playlist.count");
+          LUI_Model_SetInt(uVar4,iVar11);
+          iVar11 = local_c4 + 1;
+          local_c4 = iVar11;
         }
         local_c0 = local_c0 + 1;
-        iVar30 = Playlist_GetCategoryCount(0);
-      } while ((int)local_c0 < iVar30);
+        iVar6 = Playlist_GetCategoryCount(0);
+      } while ((int)local_c0 < iVar6);
     }
     uVar3 = LUI_Model_CreateModelFromPath(uVar3,"count");
-    LUI_Model_SetInt(uVar3,iVar37);
+    LUI_Model_SetInt(uVar3,iVar11);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1943,16 +1944,16 @@ void __cdecl LUI_DataBindingLobby_UpdateLobby(void)
 
 {
   dvar_t *pdVar1;
-  GameModeType GVar2;
-  PartyUIRoot PVar3;
+  GameModeType gameMode;
+  PartyUIRoot PVar2;
+  ushort uVar3;
   ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
-  uint uVar7;
+  uint uVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
-  PartyData *pPVar10;
-  bool bVar11;
+  PartyData *partyData;
+  bool bVar9;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
@@ -1965,63 +1966,63 @@ void __cdecl LUI_DataBindingLobby_UpdateLobby(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_parties_in_main_menu_feature_enabled);
-  bVar11 = (pdVar1->current).enabled;
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  if (bVar11 == false) {
-    bVar11 = BG_GameInterface_GameModeIsOnline(GVar2);
-    bVar11 = !bVar11;
+  bVar9 = (pdVar1->current).enabled;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  if (bVar9 == false) {
+    bVar9 = BG_GameInterface_GameModeIsOnline(gameMode);
+    bVar9 = !bVar9;
   }
   else {
-    bVar11 = GVar2 == SP;
+    bVar9 = gameMode == SP;
   }
-  if (!bVar11) {
+  if (!bVar9) {
     Profile_Begin(0x334);
-    uVar4 = LUI_Model_GetGlobalModel();
-    uVar5 = LUI_Model_CreateModelFromPath(uVar4,"alwaysLoaded.activeParty.members");
-    bVar11 = Lobby_IsInLobby();
-    if (bVar11) {
-      pPVar10 = Lobby_GetPartyData();
+    uVar3 = LUI_Model_GetGlobalModel();
+    uVar4 = LUI_Model_CreateModelFromPath(uVar3,"alwaysLoaded.activeParty.members");
+    bVar9 = Lobby_IsInLobby();
+    if (bVar9) {
+      partyData = Lobby_GetPartyData();
     }
     else {
-      pPVar10 = &g_partyData;
+      partyData = &g_partyData;
     }
-    LUI_DataBindingLobby_PushPartyDataToModel(pPVar10,uVar5);
-    uVar5 = LUI_Model_CreateModelFromPath(uVar4,"alwaysLoaded.activeParty.squadMembers");
-    LUI_DataBindingLobby_PushSquadDataToModel(pPVar10,uVar5);
-    uVar5 = LUI_Model_CreateModelFromPath(uVar4,"alwaysLoaded.privateParty");
-    uVar7 = Party_CountUIVisibleMembers(&g_partyData);
-    uVar6 = LUI_Model_CreateModelFromPath(uVar5,"count");
-    LUI_Model_SetInt(uVar6,uVar7);
-    iVar8 = Party_GetNumGameSlots(&g_partyData);
-    uVar6 = LUI_Model_CreateModelFromPath(uVar5,"maxCount");
-    LUI_Model_SetInt(uVar6,iVar8);
-    uVar5 = LUI_Model_CreateModelFromPath(uVar5,"joinableState");
-    LUI_Model_SetString(uVar5,"Public");
-    bVar11 = LUI_CoD_InFrontend();
-    if (bVar11) {
-      uVar5 = LUI_Model_CreateModelFromPath(uVar4,"frontEnd.lobby");
-      uVar6 = LUI_Model_CreateModelFromPath(uVar5,"partyUIRoot");
-      if ((pPVar10->inParty == 0) || (pPVar10->areWeHost != 0)) {
+    LUI_DataBindingLobby_PushPartyDataToModel(partyData,uVar4);
+    uVar4 = LUI_Model_CreateModelFromPath(uVar3,"alwaysLoaded.activeParty.squadMembers");
+    LUI_DataBindingLobby_PushSquadDataToModel(partyData,uVar4);
+    uVar4 = LUI_Model_CreateModelFromPath(uVar3,"alwaysLoaded.privateParty");
+    uVar6 = Party_CountUIVisibleMembers(&g_partyData);
+    uVar5 = LUI_Model_CreateModelFromPath(uVar4,"count");
+    LUI_Model_SetInt(uVar5,uVar6);
+    iVar7 = Party_GetNumGameSlots(&g_partyData);
+    uVar5 = LUI_Model_CreateModelFromPath(uVar4,"maxCount");
+    LUI_Model_SetInt(uVar5,iVar7);
+    uVar4 = LUI_Model_CreateModelFromPath(uVar4,"joinableState");
+    LUI_Model_SetString(uVar4,"Public");
+    bVar9 = LUI_CoD_InFrontend();
+    if (bVar9) {
+      uVar4 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.lobby");
+      uVar5 = LUI_Model_CreateModelFromPath(uVar4,"partyUIRoot");
+      if ((partyData->inParty == 0) || (partyData->areWeHost != 0)) {
         if (DAT_154c3e4d9 != FREE) {
           Com_Printf(0x19,
                      "LUI_DataBindingLobby_UpdateUIRoot party [%s] setting party root PartyUIRoot::FREE from %d\n"
                     );
           DAT_154c3e4d9 = FREE;
         }
-        uVar7 = 0;
+        uVar6 = 0;
       }
       else {
-        PVar3 = Party_GetUIRoot(pPVar10);
-        uVar7 = (uint)PVar3;
-        if (DAT_154c3e4d9 != PVar3) {
+        PVar2 = Party_GetUIRoot(partyData);
+        uVar6 = (uint)PVar2;
+        if (DAT_154c3e4d9 != PVar2) {
           Com_Printf(0x19,
                      "LUI_DataBindingLobby_UpdateUIRoot party [%s] setting party root %d from %d\n")
           ;
-          DAT_154c3e4d9 = PVar3;
+          DAT_154c3e4d9 = PVar2;
         }
       }
-      LUI_Model_SetInt(uVar6,uVar7);
-      uVar6 = LUI_Model_CreateModelFromPath(uVar4,"frontEnd.lobby.teamsVisible");
+      LUI_Model_SetInt(uVar5,uVar6);
+      uVar5 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.lobby.teamsVisible");
       pdVar1 = DVARBOOL_party_teamsVisible;
       if (DVARBOOL_party_teamsVisible == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2030,12 +2031,12 @@ void __cdecl LUI_DataBindingLobby_UpdateLobby(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_party_teamsVisible);
-      LUI_Model_SetBool(uVar6,(pdVar1->current).enabled);
-      if (pPVar10->inParty != 0) {
-        uVar6 = LUI_Model_CreateModelFromPath(uVar5,"splitscreenPromptText");
-        bVar11 = CL_Mgr_CanSignInMorePlayers();
-        if ((bVar11) && (iVar8 = LUI_IsTopSignInMenu(), iVar8 != 0)) {
-          iVar8 = GetPartyMemberCount();
+      LUI_Model_SetBool(uVar5,(pdVar1->current).enabled);
+      if (partyData->inParty != 0) {
+        uVar5 = LUI_Model_CreateModelFromPath(uVar4,"splitscreenPromptText");
+        bVar9 = CL_Mgr_CanSignInMorePlayers();
+        if ((bVar9) && (iVar7 = LUI_IsTopSignInMenu(), iVar7 != 0)) {
+          iVar7 = GetPartyMemberCount();
           pdVar1 = DVARINT_party_maxplayers;
           if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2044,28 +2045,28 @@ void __cdecl LUI_DataBindingLobby_UpdateLobby(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
-          iVar9 = (pdVar1->current).integer;
-          if (iVar8 < (pdVar1->current).integer) {
-            iVar9 = iVar8;
+          iVar8 = (pdVar1->current).integer;
+          if (iVar7 < (pdVar1->current).integer) {
+            iVar8 = iVar7;
           }
-          iVar8 = 1;
-          if (1 < iVar9) {
-            iVar8 = iVar9;
+          iVar7 = 1;
+          if (1 < iVar8) {
+            iVar7 = iVar8;
           }
-          UI_FeederItemText_NonPlayingLocalClients(LOCAL_CLIENT_0,iVar8,iVar8,local_438,0x400);
+          UI_FeederItemText_NonPlayingLocalClients(LOCAL_CLIENT_0,iVar7,iVar7,local_438,0x400);
         }
         else {
           local_438[0] = '\0';
         }
-        LUI_Model_SetString(uVar6,local_438);
-        uVar5 = LUI_Model_CreateModelFromPath(uVar5,"inSplitScreen");
-        iVar8 = CL_GetLocalClientActiveCount();
-        LUI_Model_SetBool(uVar5,1 < iVar8);
+        LUI_Model_SetString(uVar5,local_438);
+        uVar4 = LUI_Model_CreateModelFromPath(uVar4,"inSplitScreen");
+        iVar7 = CL_GetLocalClientActiveCount();
+        LUI_Model_SetBool(uVar4,1 < iVar7);
       }
     }
-    if (pPVar10->inParty != 0) {
-      uVar4 = LUI_Model_CreateModelFromPath(uVar4,"frontEnd.lobby");
-      LUI_DataBinding_PushLobbyDataToModel(pPVar10,uVar4);
+    if (partyData->inParty != 0) {
+      uVar3 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.lobby");
+      LUI_DataBinding_PushLobbyDataToModel(partyData,uVar3);
     }
     Profile_EndInternal((double *)0x0);
   }
@@ -2082,8 +2083,8 @@ void __cdecl LUI_DataBindingLobby_UpdateLobby(void)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,
+          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> _Pred)
 
 {
   longlong lVar1;
@@ -2092,37 +2093,36 @@ std::_Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_1fd09c6bf6df872d8854
   longlong lVar4;
   longlong lVar5;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar5 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar5 = _Hole;
   while (lVar5 < lVar3) {
     lVar1 = lVar5 * 2;
     lVar4 = lVar1 + 2;
     bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                      (param_5._Fn,param_1[lVar4],param_1[lVar1 + 1]);
+                      (_Pred._Fn,_First[lVar4],_First[lVar1 + 1]);
     if (bVar2) {
       lVar4 = lVar1 + 1;
     }
-    param_1[lVar5] = param_1[lVar4];
+    _First[lVar5] = _First[lVar4];
     lVar5 = lVar4;
   }
-  if ((lVar5 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar5] = param_1[param_3 + -1];
-    lVar5 = param_3 + -1;
+  if ((lVar5 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar5] = _First[_Bottom + -1];
+    lVar5 = _Bottom + -1;
   }
-  if (param_2 < lVar5) {
+  if (_Hole < lVar5) {
     do {
       lVar3 = lVar5 + -1 >> 1;
-      bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                        (param_5._Fn,param_1[lVar3],*param_4);
+      bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,_First[lVar3],*_Val);
       if (!bVar2) goto LAB_14263e3d2;
-      param_1[lVar5] = param_1[lVar3];
+      _First[lVar5] = _First[lVar3];
       lVar5 = lVar3;
-    } while (param_2 < lVar3);
-    param_1[lVar3] = *param_4;
+    } while (_Hole < lVar3);
+    _First[lVar3] = *_Val;
   }
   else {
 LAB_14263e3d2:
-    param_1[lVar5] = *param_4;
+    _First[lVar5] = *_Val;
   }
   return;
 }
@@ -2137,29 +2137,29 @@ LAB_14263e3d2:
 
 void __cdecl
 std::_Med3_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-          (int *param_1,int *param_2,int *param_3,
-          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> param_4)
+          (int *_First,int *_Mid,int *_Last,
+          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> _Pred)
 
 {
   int iVar1;
   bool bVar2;
   
-  bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_4._Fn,*param_2,*param_1);
+  bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,*_Mid,*_First);
   if (bVar2) {
-    iVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = iVar1;
+    iVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = iVar1;
   }
-  bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_4._Fn,*param_3,*param_2);
+  bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,*_Last,*_Mid);
   if (bVar2) {
-    iVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = iVar1;
-    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_4._Fn,iVar1,*param_1);
+    iVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = iVar1;
+    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,iVar1,*_First);
     if (bVar2) {
-      iVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = iVar1;
+      iVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = iVar1;
     }
   }
   return;
@@ -2185,13 +2185,13 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d
   longlong lVar3;
   int *piVar4;
   int *piVar5;
+  int *_Mid;
   int *piVar6;
   int *piVar7;
-  int *piVar8;
   
-  piVar7 = param_2 + -1;
-  piVar6 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
-  lVar3 = (longlong)piVar7 - (longlong)param_1 >> 2;
+  piVar6 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  lVar3 = (longlong)piVar6 - (longlong)param_1 >> 2;
   piVar4 = param_1;
   if (0x28 < lVar3) {
     lVar3 = lVar3 + 1 >> 3;
@@ -2199,82 +2199,82 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
               (param_1,piVar4,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-              (piVar6 + -lVar3,piVar6,piVar6 + lVar3,param_3);
-    piVar7 = piVar7 + -lVar3;
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    piVar6 = piVar6 + -lVar3;
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-              (param_2 + -1 + lVar3 * -2,piVar7,param_2 + -1,param_3);
+              (param_2 + -1 + lVar3 * -2,piVar6,param_2 + -1,param_3);
   }
   _Med3_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-            (piVar4,piVar6,piVar7,param_3);
-  piVar7 = piVar6;
-  while (((param_1 < piVar7 &&
+            (piVar4,_Mid,piVar6,param_3);
+  piVar6 = _Mid;
+  while (((param_1 < piVar6 &&
           (bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                             (param_3._Fn,piVar7[-1],*piVar7), !bVar2)) &&
+                             (param_3._Fn,piVar6[-1],*piVar6), !bVar2)) &&
          (bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                            (param_3._Fn,*piVar7,piVar7[-1]), !bVar2))) {
-    piVar7 = piVar7 + -1;
+                            (param_3._Fn,*piVar6,piVar6[-1]), !bVar2))) {
+    piVar6 = piVar6 + -1;
   }
   do {
-    piVar6 = piVar6 + 1;
-    piVar4 = piVar6;
-    piVar5 = piVar7;
-    if ((param_2 <= piVar6) ||
-       (bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar6,*piVar7),
+    _Mid = _Mid + 1;
+    piVar4 = _Mid;
+    piVar5 = piVar6;
+    if ((param_2 <= _Mid) ||
+       (bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*_Mid,*piVar6),
        bVar2)) break;
-    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar7,*piVar6);
+    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar6,*_Mid);
   } while (!bVar2);
 joined_r0x00014263e12c:
   do {
-    piVar8 = piVar5;
+    piVar7 = piVar5;
     if (param_2 <= piVar4) {
 joined_r0x00014263e16e:
       for (; param_1 < piVar5; piVar5 = piVar5 + -1) {
-        piVar8 = piVar8 + -1;
-        bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar8,*piVar7);
+        piVar7 = piVar7 + -1;
+        bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar7,*piVar6);
         if (!bVar2) {
-          bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar7,*piVar8)
+          bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar6,*piVar7)
           ;
           if (bVar2) break;
-          piVar7 = piVar7 + -1;
-          if (piVar7 != piVar8) {
-            iVar1 = *piVar7;
-            *piVar7 = *piVar8;
-            *piVar8 = iVar1;
+          piVar6 = piVar6 + -1;
+          if (piVar6 != piVar7) {
+            iVar1 = *piVar6;
+            *piVar6 = *piVar7;
+            *piVar7 = iVar1;
           }
         }
       }
       if (piVar5 == param_1) {
         if (piVar4 == param_2) {
-          __return_storage_ptr__->second = piVar6;
-          __return_storage_ptr__->first = piVar7;
+          __return_storage_ptr__->second = _Mid;
+          __return_storage_ptr__->first = piVar6;
           return __return_storage_ptr__;
         }
-        if (piVar6 != piVar4) {
-          iVar1 = *piVar7;
-          *piVar7 = *piVar6;
-          *piVar6 = iVar1;
+        if (_Mid != piVar4) {
+          iVar1 = *piVar6;
+          *piVar6 = *_Mid;
+          *_Mid = iVar1;
         }
-        iVar1 = *piVar7;
+        iVar1 = *piVar6;
+        _Mid = _Mid + 1;
+        *piVar6 = *piVar4;
         piVar6 = piVar6 + 1;
-        *piVar7 = *piVar4;
-        piVar7 = piVar7 + 1;
         *piVar4 = iVar1;
         piVar4 = piVar4 + 1;
       }
       else {
         piVar5 = piVar5 + -1;
         if (piVar4 == param_2) {
-          piVar7 = piVar7 + -1;
-          if (piVar5 != piVar7) {
-            iVar1 = *piVar5;
-            *piVar5 = *piVar7;
-            *piVar7 = iVar1;
-          }
-          piVar8 = piVar6 + -1;
           piVar6 = piVar6 + -1;
-          iVar1 = *piVar7;
-          *piVar7 = *piVar8;
-          *piVar6 = iVar1;
+          if (piVar5 != piVar6) {
+            iVar1 = *piVar5;
+            *piVar5 = *piVar6;
+            *piVar6 = iVar1;
+          }
+          piVar7 = _Mid + -1;
+          _Mid = _Mid + -1;
+          iVar1 = *piVar6;
+          *piVar6 = *piVar7;
+          *_Mid = iVar1;
         }
         else {
           iVar1 = *piVar4;
@@ -2285,16 +2285,16 @@ joined_r0x00014263e16e:
       }
       goto joined_r0x00014263e12c;
     }
-    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar7,*piVar4);
+    bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar6,*piVar4);
     if (!bVar2) {
-      bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar4,*piVar7);
+      bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_3._Fn,*piVar4,*piVar6);
       if (bVar2) goto joined_r0x00014263e16e;
-      if (piVar6 != piVar4) {
-        iVar1 = *piVar6;
-        *piVar6 = *piVar4;
+      if (_Mid != piVar4) {
+        iVar1 = *_Mid;
+        *_Mid = *piVar4;
         *piVar4 = iVar1;
       }
-      piVar6 = piVar6 + 1;
+      _Mid = _Mid + 1;
     }
     piVar4 = piVar4 + 1;
   } while( true );
@@ -2310,8 +2310,8 @@ joined_r0x00014263e16e:
 
 void __cdecl
 std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-          (int *param_1,int *param_2,long64 param_3,
-          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> param_4)
+          (int *_First,int *_Last,long64 _Ideal,
+          _Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_> _Pred)
 
 {
   int iVar1;
@@ -2325,25 +2325,24 @@ std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9
   int *local_res10;
   pair<int_*,int_*> local_48;
   
-  lVar3 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar3 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar3 = lVar3 >> 2;
     if (lVar3 < 0x21) {
 LAB_14263e4ef:
-      if ((1 < lVar3) && (piVar6 = param_1, param_1 != param_2)) {
-        while (piVar5 = piVar6 + 1, piVar5 != param_2) {
+      if ((1 < lVar3) && (piVar6 = _First, _First != _Last)) {
+        while (piVar5 = piVar6 + 1, piVar5 != _Last) {
           iVar1 = *piVar5;
-          bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_4._Fn,iVar1,*param_1);
+          bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,iVar1,*_First);
           if (bVar2) {
-            memmove((void *)((longlong)piVar5 + (4 - ((longlong)piVar5 - (longlong)param_1))),
-                    param_1,(longlong)piVar5 - (longlong)param_1);
-            *param_1 = iVar1;
+            memmove((void *)((longlong)piVar5 + (4 - ((longlong)piVar5 - (longlong)_First))),_First,
+                    (longlong)piVar5 - (longlong)_First);
+            *_First = iVar1;
             piVar6 = piVar5;
           }
           else {
-            bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(param_4._Fn,iVar1,*piVar6)
-            ;
+            bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()(_Pred._Fn,iVar1,*piVar6);
             piVar6 = piVar5;
             piVar8 = piVar5;
             if (bVar2) {
@@ -2351,7 +2350,7 @@ LAB_14263e4ef:
                 piVar8 = piVar6 + -1;
                 *piVar6 = *piVar8;
                 bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                                  (param_4._Fn,iVar1,piVar6[-2]);
+                                  (_Pred._Fn,iVar1,piVar6[-2]);
                 piVar6 = piVar8;
               } while (bVar2);
             }
@@ -2362,83 +2361,82 @@ LAB_14263e4ef:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar3) {
-        uVar7 = (longlong)param_2 - (longlong)param_1 >> 2;
-        piVar6 = (int *)((longlong)param_2 - (longlong)param_1 >> 3);
+        uVar7 = (longlong)_Last - (longlong)_First >> 2;
+        piVar6 = (int *)((longlong)_Last - (longlong)_First >> 3);
         if (0 < (longlong)piVar6) {
           piVar5 = (int *)((longlong)(uVar7 - 1) >> 1);
           local_48.first = piVar5;
           do {
-            iVar1 = param_1[(longlong)piVar6 + -1];
+            iVar1 = _First[(longlong)piVar6 + -1];
             piVar6 = (int *)((longlong)piVar6 + -1);
             piVar8 = piVar6;
             while ((longlong)piVar8 < (longlong)piVar5) {
               lVar3 = (longlong)piVar8 * 2;
               piVar4 = (int *)(lVar3 + 2);
               bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                                (param_4._Fn,param_1[(longlong)piVar4],param_1[lVar3 + 1]);
+                                (_Pred._Fn,_First[(longlong)piVar4],_First[lVar3 + 1]);
               if (bVar2) {
                 piVar4 = (int *)(lVar3 + 1);
               }
-              param_1[(longlong)piVar8] = param_1[(longlong)piVar4];
+              _First[(longlong)piVar8] = _First[(longlong)piVar4];
               piVar8 = piVar4;
             }
             if ((piVar8 == piVar5) && ((uVar7 & 1) == 0)) {
-              param_1[(longlong)piVar8] = param_1[uVar7 - 1];
+              _First[(longlong)piVar8] = _First[uVar7 - 1];
               piVar8 = (int *)(uVar7 - 1);
             }
             while ((longlong)piVar6 < (longlong)piVar8) {
               piVar4 = (int *)((longlong)piVar8 + -1 >> 1);
               bVar2 = <lambda_1fd09c6bf6df872d885441eadb177ac9>::operator()
-                                (param_4._Fn,param_1[(longlong)piVar4],iVar1);
+                                (_Pred._Fn,_First[(longlong)piVar4],iVar1);
               piVar5 = local_48.first;
               if (!bVar2) break;
-              param_1[(longlong)piVar8] = param_1[(longlong)piVar4];
+              _First[(longlong)piVar8] = _First[(longlong)piVar4];
               piVar8 = piVar4;
             }
-            param_1[(longlong)piVar8] = iVar1;
-            param_2 = local_res10;
+            _First[(longlong)piVar8] = iVar1;
+            _Last = local_res10;
           } while (0 < (longlong)piVar6);
         }
         if ((longlong)uVar7 < 2) {
           return;
         }
-        piVar6 = param_2 + -1;
+        piVar6 = _Last + -1;
         do {
           if (1 < (longlong)uVar7) {
             local_res10 = (int *)CONCAT44(local_res10._4_4_,*piVar6);
-            *piVar6 = *param_1;
+            *piVar6 = *_First;
             _Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-                      (param_1,0,(longlong)piVar6 - (longlong)param_1 >> 2,(int *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)piVar6 - (longlong)_First >> 2,(int *)&local_res10,_Pred);
           }
           piVar6 = piVar6 + -1;
-          uVar7 = (4 - (longlong)param_1) + (longlong)piVar6 >> 2;
+          uVar7 = (4 - (longlong)_First) + (longlong)piVar6 >> 2;
         } while (1 < (longlong)uVar7);
         return;
       }
       goto LAB_14263e4ef;
     }
     _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-              (&local_48,param_1,param_2,param_4);
+              (&local_48,_First,_Last,_Pred);
     piVar5 = local_48.second;
     piVar6 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_48.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_48.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = piVar5;
-      piVar6 = param_2;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = piVar5;
+      piVar6 = _Last;
     }
     else {
       _Sort_unchecked<int_*,std::_Ref_fn<<lambda_1fd09c6bf6df872d885441eadb177ac9>_>_>
-                (local_48.second,param_2,param_3,param_4);
+                (local_48.second,_Last,_Ideal,_Pred);
       local_res10 = piVar6;
     }
-    lVar3 = (longlong)piVar6 - (longlong)param_1;
-    param_2 = piVar6;
+    lVar3 = (longlong)piVar6 - (longlong)_First;
+    _Last = piVar6;
   } while( true );
 }
 

@@ -31,7 +31,7 @@ bdClansAddOrUpdateGroupMemberResponse::bdClansAddOrUpdateGroupMemberResponse
 
 bool __thiscall
 bdClansAddOrUpdateGroupMemberResponse::serialize
-          (bdClansAddOrUpdateGroupMemberResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansAddOrUpdateGroupMemberResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -45,21 +45,21 @@ bdClansAddOrUpdateGroupMemberResponse::serialize
 
 bool __thiscall
 bdClansAddOrUpdateGroupMemberResponse::deserialize
-          (bdClansAddOrUpdateGroupMemberResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansAddOrUpdateGroupMemberResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readObject
-                      (param_1,2,(bdStructBufferSerializable *)&this->m_group);
+                      (deserializer,2,(bdStructBufferSerializable *)&this->m_group);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt16(param_1,3,&this->m_role);
+      bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,3,&this->m_role);
       if (bVar1) {
         bVar1 = bdStructBufferDeserializer::readOptionalObject<bdClansGroupMembershipProposal>
-                          (param_1,4,&this->m_proposal);
+                          (deserializer,4,&this->m_proposal);
         if (bVar1) {
           return true;
         }
@@ -77,13 +77,13 @@ bdClansAddOrUpdateGroupMemberResponse::getUser
           (bdClansAddOrUpdateGroupMemberResponse *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_user);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -218,8 +218,8 @@ bdClansAddOrUpdateGroupMemberResponse::getProposal
 
 bool __thiscall
 bdStructBufferDeserializer::readOptionalObject<bdClansGroupMembershipProposal>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructOptionalObject<bdClansGroupMembershipProposal> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructOptionalObject<bdClansGroupMembershipProposal> *object)
 
 {
   bdClansGroupMembershipProposal *pbVar1;
@@ -248,49 +248,49 @@ bdStructBufferDeserializer::readOptionalObject<bdClansGroupMembershipProposal>
   
   local_608 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_628;
-  param_2->m_hasValue = false;
+  object->m_hasValue = false;
   bdClansGroupMembershipProposal::bdClansGroupMembershipProposal
             ((bdClansGroupMembershipProposal *)local_5f8);
-  bVar2 = readObject(this,param_1,(bdStructBufferSerializable *)local_5f8);
+  bVar2 = readObject(this,tag,(bdStructBufferSerializable *)local_5f8);
   if (bVar2) {
     bVar2 = true;
     bVar3 = getLastReadResult(this);
     if (bVar3 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      param_2->m_hasValue = true;
-      pbVar1 = &param_2->m_value;
+      object->m_hasValue = true;
+      pbVar1 = &object->m_value;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (&pbVar1->field_0x8 + *(int *)(*(longlong *)&(param_2->m_value).field_0x8 + 4)),
+                 (&pbVar1->field_0x8 + *(int *)(*(longlong *)&(object->m_value).field_0x8 + 4)),
                  (bdReferencable *)(local_5e8 + (longlong)*(int *)(local_5f8._8_8_ + 4) + -8));
       bdUserDetails::operator=
-                ((bdUserDetails *)&(param_2->m_value).m_proposingUser,(bdUserDetails *)local_5e8);
+                ((bdUserDetails *)&(object->m_value).m_proposingUser,(bdUserDetails *)local_5e8);
       bdReferencable::operator=
                 ((bdReferencable *)
                  (&(pbVar1->m_proposingUser).field_0x88 +
-                 *(int *)(*(longlong *)&(param_2->m_value).m_proposingUser.field_0x88 + 4)),
+                 *(int *)(*(longlong *)&(object->m_value).m_proposingUser.field_0x88 + 4)),
                  (bdReferencable *)(local_558 + (longlong)*(int *)((longlong)local_560 + 4) + -8));
       bdUserDetails::operator=
-                ((bdUserDetails *)&(param_2->m_value).m_targetUser,
+                ((bdUserDetails *)&(object->m_value).m_targetUser,
                  (bdUserDetails *)(local_558 + 0x10));
       bdReferencable::operator=
                 ((bdReferencable *)
                  (pbVar1->m_attachment +
-                 (longlong)*(int *)(*(longlong *)&(param_2->m_value).m_targetUser.field_0x88 + 4) +
+                 (longlong)*(int *)(*(longlong *)&(object->m_value).m_targetUser.field_0x88 + 4) +
                  -0x6c),(bdReferencable *)(local_4c8 + (longlong)*(int *)(local_4c8._8_8_ + 4) + 8))
       ;
-      (param_2->m_value).m_role = local_4b8._16_2_;
+      (object->m_value).m_role = local_4b8._16_2_;
       bdReferencable::operator=
                 ((bdReferencable *)
                  (pbVar1->m_attachment +
-                 (longlong)*(int *)(*(longlong *)&(param_2->m_value).m_group.field_0x8 + 4) + -0x44)
-                 ,(bdReferencable *)(local_498 + *(int *)(local_498._0_8_ + 4)));
-      (param_2->m_value).m_group.m_kind = local_498._8_2_;
-      (param_2->m_value).m_group.m_id = local_488;
-      (param_2->m_value).m_group.m_rootKind = local_480;
-      (param_2->m_value).m_group.m_rootID = local_478;
-      (param_2->m_value).m_replacesGroupID = local_460;
-      (param_2->m_value).m_attachmentSize = local_458;
-      puVar4 = (param_2->m_value).m_attachment;
+                 (longlong)*(int *)(*(longlong *)&(object->m_value).m_group.field_0x8 + 4) + -0x44),
+                 (bdReferencable *)(local_498 + *(int *)(local_498._0_8_ + 4)));
+      (object->m_value).m_group.m_kind = local_498._8_2_;
+      (object->m_value).m_group.m_id = local_488;
+      (object->m_value).m_group.m_rootKind = local_480;
+      (object->m_value).m_group.m_rootID = local_478;
+      (object->m_value).m_replacesGroupID = local_460;
+      (object->m_value).m_attachmentSize = local_458;
+      puVar4 = (object->m_value).m_attachment;
       lVar5 = 0x200;
       do {
         *puVar4 = puVar4[(longlong)(local_5f8 + -(longlong)pbVar1)];
@@ -298,7 +298,7 @@ bdStructBufferDeserializer::readOptionalObject<bdClansGroupMembershipProposal>
         puVar4 = puVar4 + 2;
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
-      (param_2->m_value).m_updatedTimestamp = local_50;
+      (object->m_value).m_updatedTimestamp = local_50;
     }
   }
   else {

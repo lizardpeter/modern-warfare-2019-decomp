@@ -2,7 +2,7 @@
 
 // 14188D900  Pool_Init  (universal/pool_allocator.cpp:11)
 
-void __cdecl Pool_Init(pooldata_t *param_1,void *param_2,uint param_3,uint param_4)
+void __cdecl Pool_Init(pooldata_t *pooldata,void *bufferStart,uint itemSize,uint itemCount)
 
 {
   int iVar1;
@@ -11,82 +11,82 @@ void __cdecl Pool_Init(pooldata_t *param_1,void *param_2,uint param_3,uint param
   uint uVar4;
   longlong *plVar5;
   
-  if (param_1 == (pooldata_t *)0x0) {
+  if (pooldata == (pooldata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0xc,
                        ASSERT_TYPE_ASSERT,"(pooldata)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (bufferStart == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"(bufferStart)","%s");
   }
-  if (param_3 < 8) {
+  if (itemSize < 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(itemSize >= sizeof( PoolFreeList ))","%s");
   }
-  if ((param_3 & 7) != 0) {
+  if ((itemSize & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(( itemSize % sizeof( PoolFreeList ) ) == 0)","%s");
   }
-  if (param_4 == 0) {
+  if (itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(itemCount >= 1)","%s");
   }
-  if (((ulonglong)param_2 & 3) != 0) {
+  if (((ulonglong)bufferStart & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"((((uintptr_t)bufferStart) & 3) == 0)","%s");
   }
   uVar4 = 0;
-  param_1->itemSize = param_3;
-  param_1->bufferSize = 0;
-  param_1->activeCount = 0;
-  param_1->freeList = (uchar *)0x0;
-  param_1->bufferStart = (uchar *)0x0;
-  if (param_3 == 0) {
+  pooldata->itemSize = itemSize;
+  pooldata->bufferSize = 0;
+  pooldata->activeCount = 0;
+  pooldata->freeList = (uchar *)0x0;
+  pooldata->bufferStart = (uchar *)0x0;
+  if (itemSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(pooldata->itemSize)","%s");
   }
-  if (param_2 != (void *)0x0) {
-    if (param_4 == 0) {
+  if (bufferStart != (void *)0x0) {
+    if (itemCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x29,
                          ASSERT_TYPE_ASSERT,"(itemCount >= 1)","%s");
     }
-    if ((param_1->bufferStart != (uchar *)0x0) &&
-       (param_2 != param_1->bufferStart + param_1->bufferSize)) {
+    if ((pooldata->bufferStart != (uchar *)0x0) &&
+       (bufferStart != pooldata->bufferStart + pooldata->bufferSize)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x2a,
                          ASSERT_TYPE_ASSERT,
                          "(0 == pooldata->bufferStart || buffer == pooldata->bufferStart + pooldata->bufferSize)"
                          ,"%s");
     }
-    iVar1 = param_1->itemSize;
-    plVar5 = (longlong *)((ulonglong)(iVar1 * param_4) + (longlong)param_2);
-    plVar3 = param_2;
-    if (param_2 != plVar5) {
+    iVar1 = pooldata->itemSize;
+    plVar5 = (longlong *)((ulonglong)(iVar1 * itemCount) + (longlong)bufferStart);
+    plVar3 = bufferStart;
+    if (bufferStart != plVar5) {
       do {
-        plVar2 = (longlong *)((longlong)param_1->itemSize + (longlong)plVar3);
+        plVar2 = (longlong *)((longlong)pooldata->itemSize + (longlong)plVar3);
         *plVar3 = (longlong)plVar2;
         plVar3 = plVar2;
       } while (plVar2 != plVar5);
-      iVar1 = param_1->itemSize;
+      iVar1 = pooldata->itemSize;
     }
-    *(uchar **)((ulonglong)(iVar1 * (param_4 - 1)) + (longlong)param_2) = param_1->freeList;
-    if (param_1->bufferStart == (uchar *)0x0) {
-      param_1->bufferStart = param_2;
+    *(uchar **)((ulonglong)(iVar1 * (itemCount - 1)) + (longlong)bufferStart) = pooldata->freeList;
+    if (pooldata->bufferStart == (uchar *)0x0) {
+      pooldata->bufferStart = bufferStart;
     }
-    param_1->freeList = param_2;
-    param_1->bufferSize = param_1->bufferSize + param_1->itemSize * param_4;
-    for (; param_2 != (undefined8 *)0x0; param_2 = *(void **)param_2) {
+    pooldata->freeList = bufferStart;
+    pooldata->bufferSize = pooldata->bufferSize + pooldata->itemSize * itemCount;
+    for (; bufferStart != (undefined8 *)0x0; bufferStart = *(void **)bufferStart) {
       uVar4 = uVar4 + 1;
     }
-    if (uVar4 == param_4) {
+    if (uVar4 == itemCount) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -101,7 +101,7 @@ void __cdecl Pool_Init(pooldata_t *param_1,void *param_2,uint param_3,uint param
 
 // 14188D6E0  Pool_IncreaseStorage  (universal/pool_allocator.cpp:33)
 
-void __cdecl Pool_IncreaseStorage(pooldata_t *param_1,void *param_2,uint param_3)
+void __cdecl Pool_IncreaseStorage(pooldata_t *pooldata,void *buffer,uint itemCount)
 
 {
   int iVar1;
@@ -109,72 +109,72 @@ void __cdecl Pool_IncreaseStorage(pooldata_t *param_1,void *param_2,uint param_3
   longlong *plVar3;
   longlong *plVar4;
   
-  if (param_1 == (pooldata_t *)0x0) {
+  if (pooldata == (pooldata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(pooldata)","%s");
   }
-  if (param_1->itemSize == 0) {
+  if (pooldata->itemSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(pooldata->itemSize)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(itemCount >= 1)","%s");
   }
-  if ((param_1->bufferStart != (uchar *)0x0) &&
-     (param_2 != param_1->bufferStart + param_1->bufferSize)) {
+  if ((pooldata->bufferStart != (uchar *)0x0) &&
+     (buffer != pooldata->bufferStart + pooldata->bufferSize)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,
                        "(0 == pooldata->bufferStart || buffer == pooldata->bufferStart + pooldata->bufferSize)"
                        ,"%s");
   }
-  iVar1 = param_1->itemSize;
-  plVar4 = (longlong *)((ulonglong)(iVar1 * param_3) + (longlong)param_2);
-  plVar3 = param_2;
-  if (param_2 != plVar4) {
+  iVar1 = pooldata->itemSize;
+  plVar4 = (longlong *)((ulonglong)(iVar1 * itemCount) + (longlong)buffer);
+  plVar3 = buffer;
+  if (buffer != plVar4) {
     do {
-      plVar2 = (longlong *)((longlong)param_1->itemSize + (longlong)plVar3);
+      plVar2 = (longlong *)((longlong)pooldata->itemSize + (longlong)plVar3);
       *plVar3 = (longlong)plVar2;
       plVar3 = plVar2;
     } while (plVar2 != plVar4);
-    iVar1 = param_1->itemSize;
+    iVar1 = pooldata->itemSize;
   }
-  *(uchar **)((ulonglong)(iVar1 * (param_3 - 1)) + (longlong)param_2) = param_1->freeList;
-  if (param_1->bufferStart == (uchar *)0x0) {
-    param_1->bufferStart = param_2;
+  *(uchar **)((ulonglong)(iVar1 * (itemCount - 1)) + (longlong)buffer) = pooldata->freeList;
+  if (pooldata->bufferStart == (uchar *)0x0) {
+    pooldata->bufferStart = buffer;
   }
-  param_1->freeList = param_2;
-  param_1->bufferSize = param_1->bufferSize + param_1->itemSize * param_3;
+  pooldata->freeList = buffer;
+  pooldata->bufferSize = pooldata->bufferSize + pooldata->itemSize * itemCount;
   return;
 }
 
 
 // 14188D130  Pool_Alloc  (universal/pool_allocator.cpp:62)
 
-void * __cdecl Pool_Alloc(pooldata_t *param_1)
+void * __cdecl Pool_Alloc(pooldata_t *pooldata)
 
 {
   longlong *plVar1;
   uchar *puVar2;
   int iVar3;
   
-  if (param_1 == (pooldata_t *)0x0) {
+  if (pooldata == (pooldata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(pooldata)","%s");
   }
-  plVar1 = (longlong *)param_1->freeList;
+  plVar1 = (longlong *)pooldata->freeList;
   if (plVar1 == (longlong *)0x0) {
-    if (param_1->activeCount == param_1->bufferSize / param_1->itemSize) {
+    if (pooldata->activeCount == pooldata->bufferSize / pooldata->itemSize) {
       return (void *)0x0;
     }
                     /* WARNING: Subroutine does not return */
@@ -184,10 +184,10 @@ void * __cdecl Pool_Alloc(pooldata_t *param_1)
                        "%s");
   }
   puVar2 = (uchar *)*plVar1;
-  iVar3 = param_1->activeCount + 1;
-  param_1->freeList = puVar2;
-  param_1->activeCount = iVar3;
-  if ((puVar2 == (uchar *)0x0) && (iVar3 != param_1->bufferSize / param_1->itemSize)) {
+  iVar3 = pooldata->activeCount + 1;
+  pooldata->freeList = puVar2;
+  pooldata->activeCount = iVar3;
+  if ((puVar2 == (uchar *)0x0) && (iVar3 != pooldata->bufferSize / pooldata->itemSize)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,
@@ -195,10 +195,10 @@ void * __cdecl Pool_Alloc(pooldata_t *param_1)
                        ,"%s");
   }
   iVar3 = 0;
-  for (puVar2 = param_1->freeList; puVar2 != (uchar *)0x0; puVar2 = *(uchar **)puVar2) {
+  for (puVar2 = pooldata->freeList; puVar2 != (uchar *)0x0; puVar2 = *(uchar **)puVar2) {
     iVar3 = iVar3 + 1;
   }
-  if (iVar3 == param_1->bufferSize / param_1->itemSize - param_1->activeCount) {
+  if (iVar3 == pooldata->bufferSize / pooldata->itemSize - pooldata->activeCount) {
     if (((ulonglong)plVar1 & 3) == 0) {
       return plVar1;
     }
@@ -216,7 +216,7 @@ void * __cdecl Pool_Alloc(pooldata_t *param_1)
 
 // 14188D330  Pool_Free  (universal/pool_allocator.cpp:91)
 
-void __cdecl Pool_Free(void *param_1,pooldata_t *param_2)
+void __cdecl Pool_Free(void *data,pooldata_t *pooldata)
 
 {
   int iVar1;
@@ -224,38 +224,37 @@ void __cdecl Pool_Free(void *param_1,pooldata_t *param_2)
   longlong *plVar3;
   uchar *puVar4;
   
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (pooldata_t *)0x0) {
+  if (pooldata == (pooldata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(pooldata)","%s");
   }
-  if (param_1 < param_2->bufferStart) {
+  if (data < pooldata->bufferStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",99,
                        ASSERT_TYPE_ASSERT,"(item >= pooldata->bufferStart)","%s");
   }
-  if (param_2->bufferStart + param_2->bufferSize <= param_1) {
+  if (pooldata->bufferStart + pooldata->bufferSize <= data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",100,
                        ASSERT_TYPE_ASSERT,"(item < pooldata->bufferStart + pooldata->bufferSize)",
                        "%s");
   }
-  uVar2 = (longlong)param_1 - (longlong)param_2->bufferStart;
+  uVar2 = (longlong)data - (longlong)pooldata->bufferStart;
   if (0xffffffff < uVar2 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (param_1 !=
-      param_2->bufferStart +
-      ((int)uVar2 -
-      (int)((longlong)((ulonglong)(uint)((int)uVar2 >> 0x1f) << 0x20 | uVar2 & 0xffffffff) %
-           (longlong)param_2->itemSize))) {
+  if (data != pooldata->bufferStart +
+              ((int)uVar2 -
+              (int)((longlong)((ulonglong)(uint)((int)uVar2 >> 0x1f) << 0x20 | uVar2 & 0xffffffff) %
+                   (longlong)pooldata->itemSize))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x65,
                        ASSERT_TYPE_ASSERT,
@@ -263,21 +262,21 @@ void __cdecl Pool_Free(void *param_1,pooldata_t *param_2)
                        ,"%s");
   }
   iVar1 = 0;
-  for (puVar4 = param_2->freeList; puVar4 != (uchar *)0x0; puVar4 = *(uchar **)puVar4) {
+  for (puVar4 = pooldata->freeList; puVar4 != (uchar *)0x0; puVar4 = *(uchar **)puVar4) {
     iVar1 = iVar1 + 1;
   }
-  if (iVar1 != param_2->bufferSize / param_2->itemSize - param_2->activeCount) {
+  if (iVar1 != pooldata->bufferSize / pooldata->itemSize - pooldata->activeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",0x67,
                        ASSERT_TYPE_ASSERT,
                        "(Pool_FreeCount( pooldata ) == ((pooldata->bufferSize / pooldata->itemSize) - pooldata->activeCount))"
                        ,"%s");
   }
-  plVar3 = (longlong *)param_2->freeList;
+  plVar3 = (longlong *)pooldata->freeList;
   puVar4 = (uchar *)0x0;
   if (plVar3 != (longlong *)0x0) {
     do {
-      if (plVar3 == param_1) {
+      if (plVar3 == data) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pool_allocator.cpp",
                            0x6c,ASSERT_TYPE_ASSERT,
@@ -285,26 +284,26 @@ void __cdecl Pool_Free(void *param_1,pooldata_t *param_2)
       }
       plVar3 = (longlong *)*plVar3;
     } while (plVar3 != (longlong *)0x0);
-    puVar4 = param_2->freeList;
+    puVar4 = pooldata->freeList;
   }
-  *(uchar **)param_1 = puVar4;
-  param_2->activeCount = param_2->activeCount + -1;
-  param_2->freeList = param_1;
+  *(uchar **)data = puVar4;
+  pooldata->activeCount = pooldata->activeCount + -1;
+  pooldata->freeList = data;
   return;
 }
 
 
 // 14188D660  Pool_FreeCount  (universal/pool_allocator.cpp:119)
 
-int __cdecl Pool_FreeCount(pooldata_t *param_1)
+int __cdecl Pool_FreeCount(pooldata_t *pooldata)
 
 {
   uchar *puVar1;
   int iVar2;
   
-  if (param_1 != (pooldata_t *)0x0) {
+  if (pooldata != (pooldata_t *)0x0) {
     iVar2 = 0;
-    for (puVar1 = param_1->freeList; puVar1 != (uchar *)0x0; puVar1 = *(uchar **)puVar1) {
+    for (puVar1 = pooldata->freeList; puVar1 != (uchar *)0x0; puVar1 = *(uchar **)puVar1) {
       iVar2 = iVar2 + 1;
     }
     return iVar2;

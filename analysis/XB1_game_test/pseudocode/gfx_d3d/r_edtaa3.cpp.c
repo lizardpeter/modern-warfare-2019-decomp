@@ -2,8 +2,7 @@
 
 // 1422AFC00  EDTAA3_computegradient  (gfx_d3d/r_edtaa3.cpp:64)
 
-void __cdecl
-EDTAA3_computegradient(float *param_1,int param_2,int param_3,float *param_4,float *param_5)
+void __cdecl EDTAA3_computegradient(float *img,int w,int h,float *gx,float *gy)
 
 {
   float fVar1;
@@ -17,25 +16,24 @@ EDTAA3_computegradient(float *param_1,int param_2,int param_3,float *param_4,flo
   float fVar9;
   
   iVar4 = 1;
-  if (1 < param_3 + -1) {
+  if (1 < h + -1) {
     do {
       iVar6 = 1;
-      if (1 < param_2 + -1) {
-        lVar8 = (longlong)param_1 - (longlong)param_4;
-        lVar7 = (longlong)param_5 - (longlong)param_4;
-        pfVar5 = param_4 + (iVar4 * param_2 + 1);
+      if (1 < w + -1) {
+        lVar8 = (longlong)img - (longlong)gx;
+        lVar7 = (longlong)gy - (longlong)gx;
+        pfVar5 = gx + (iVar4 * w + 1);
         do {
           if ((0.0 < *(float *)(lVar8 + (longlong)pfVar5)) &&
              (*(float *)(lVar8 + (longlong)pfVar5) < 1.0)) {
-            lVar3 = (longlong)((iVar4 + -1) * param_2 + iVar6);
-            lVar2 = (longlong)((iVar4 + 1) * param_2 + iVar6);
-            *pfVar5 = (param_1[lVar3 + 1] -
-                      (*(float *)(lVar8 + -4 + (longlong)pfVar5) * 1.4142137 + param_1[lVar3 + -1] +
-                      param_1[lVar2 + -1])) + *(float *)(lVar8 + 4 + (longlong)pfVar5) * 1.4142137 +
-                      param_1[lVar2 + 1];
-            fVar9 = (param_1[lVar3 + 1] -
-                    (param_1[lVar3] * 1.4142137 + param_1[lVar3 + -1] + param_1[lVar2 + -1])) +
-                    param_1[lVar2] * 1.4142137 + param_1[lVar2 + 1];
+            lVar3 = (longlong)((iVar4 + -1) * w + iVar6);
+            lVar2 = (longlong)((iVar4 + 1) * w + iVar6);
+            *pfVar5 = (img[lVar3 + 1] -
+                      (*(float *)(lVar8 + -4 + (longlong)pfVar5) * 1.4142137 + img[lVar3 + -1] +
+                      img[lVar2 + -1])) + *(float *)(lVar8 + 4 + (longlong)pfVar5) * 1.4142137 +
+                      img[lVar2 + 1];
+            fVar9 = (img[lVar3 + 1] - (img[lVar3] * 1.4142137 + img[lVar3 + -1] + img[lVar2 + -1]))
+                    + img[lVar2] * 1.4142137 + img[lVar2 + 1];
             *(float *)(lVar7 + (longlong)pfVar5) = fVar9;
             fVar1 = *pfVar5;
             fVar9 = fVar9 * fVar9 + fVar1 * fVar1;
@@ -47,10 +45,10 @@ EDTAA3_computegradient(float *param_1,int param_2,int param_3,float *param_4,flo
           }
           iVar6 = iVar6 + 1;
           pfVar5 = pfVar5 + 1;
-        } while (iVar6 < param_2 + -1);
+        } while (iVar6 < w + -1);
       }
       iVar4 = iVar4 + 1;
-    } while (iVar4 < param_3 + -1);
+    } while (iVar4 < h + -1);
   }
   return;
 }
@@ -58,7 +56,7 @@ EDTAA3_computegradient(float *param_1,int param_2,int param_3,float *param_4,flo
 
 // 1422AFE00  EDTAA3_edgedf  (gfx_d3d/r_edtaa3.cpp:98)
 
-float __cdecl EDTAA3_edgedf(float param_1,float param_2,float param_3)
+float __cdecl EDTAA3_edgedf(float gx,float gy,float a)
 
 {
   undefined1 auVar1 [16];
@@ -74,23 +72,23 @@ float __cdecl EDTAA3_edgedf(float param_1,float param_2,float param_3)
   float fVar7;
   
   auVar3 = in_register_00001244._0_12_;
-  if ((param_1 == 0.0) || (param_2 == 0.0)) {
-    return 0.5 - param_3;
+  if ((gx == 0.0) || (gy == 0.0)) {
+    return 0.5 - a;
   }
-  fVar5 = SQRT(param_1 * param_1 + param_2 * param_2);
+  fVar5 = SQRT(gx * gx + gy * gy);
   if (0.0 < fVar5) {
     fVar5 = 1.0 / fVar5;
-    param_1 = param_1 * fVar5;
+    gx = gx * fVar5;
     in_XMM0_Db = 0;
     in_XMM0_Dc = 0;
     in_XMM0_Dd = 0;
-    param_2 = param_2 * fVar5;
+    gy = gy * fVar5;
     auVar3 = SUB6012((undefined1  [60])0x0,0);
   }
-  auVar6._0_8_ = CONCAT44(in_XMM0_Db,param_1) & 0x7fffffff7fffffff;
+  auVar6._0_8_ = CONCAT44(in_XMM0_Db,gx) & 0x7fffffff7fffffff;
   auVar6._8_4_ = in_XMM0_Dc & 0x7fffffff;
   auVar6._12_4_ = in_XMM0_Dd & 0x7fffffff;
-  auVar2._0_8_ = CONCAT44(auVar3._0_4_,param_2) & 0x7fffffff7fffffff;
+  auVar2._0_8_ = CONCAT44(auVar3._0_4_,gy) & 0x7fffffff7fffffff;
   auVar2._8_4_ = auVar3._4_4_ & 0x7fffffff;
   auVar2._12_4_ = auVar3._8_4_ & 0x7fffffff;
   auVar1 = vmaxss_avx(auVar2,auVar6);
@@ -98,21 +96,20 @@ float __cdecl EDTAA3_edgedf(float param_1,float param_2,float param_3)
   fVar4 = auVar2._0_4_;
   fVar5 = fVar4 * 0.5;
   fVar7 = auVar1._0_4_;
-  if (param_3 < fVar5 / fVar7) {
-    return (fVar7 * 0.5 + fVar5) - SQRT(fVar7 * 2.0 * fVar4 * param_3);
+  if (a < fVar5 / fVar7) {
+    return (fVar7 * 0.5 + fVar5) - SQRT(fVar7 * 2.0 * fVar4 * a);
   }
-  if (param_3 < 1.0 - fVar5 / fVar7) {
-    return (0.5 - param_3) * fVar7;
+  if (a < 1.0 - fVar5 / fVar7) {
+    return (0.5 - a) * fVar7;
   }
-  return SQRT(fVar7 * 2.0 * fVar4 * (1.0 - param_3)) - (fVar7 * 0.5 + fVar5);
+  return SQRT(fVar7 * 2.0 * fVar4 * (1.0 - a)) - (fVar7 * 0.5 + fVar5);
 }
 
 
 // 1422AFF70  EDTAA3_edtaa3  (gfx_d3d/r_edtaa3.cpp:163)
 
 void __cdecl
-EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param_5,short *param_6,
-             short *param_7,float *param_8)
+EDTAA3_edtaa3(float *img,float *gx,float *gy,int w,int h,short *distx,short *disty,float *dist)
 
 {
   float *pfVar1;
@@ -151,27 +148,27 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
   undefined1 auVar34 [64];
   int local_108;
   
-  iVar12 = -param_4;
+  iVar12 = -w;
   auVar34 = ZEXT464(0x3f800000);
-  iVar8 = 1 - param_4;
-  uVar9 = ~param_4;
+  iVar8 = 1 - w;
+  uVar9 = ~w;
   auVar31 = ZEXT1264(ZEXT812(0));
-  if (0 < param_4 * param_5) {
-    uVar17 = (ulonglong)(uint)(param_4 * param_5);
-    pfVar15 = param_8;
-    psVar16 = param_7;
+  if (0 < w * h) {
+    uVar17 = (ulonglong)(uint)(w * h);
+    pfVar15 = dist;
+    psVar16 = disty;
     do {
-      *(undefined2 *)(((longlong)param_6 - (longlong)param_7) + (longlong)psVar16) = 0;
-      pfVar1 = (float *)(((longlong)param_3 - (longlong)param_8) + (longlong)pfVar15);
+      *(undefined2 *)(((longlong)distx - (longlong)disty) + (longlong)psVar16) = 0;
+      pfVar1 = (float *)(((longlong)gy - (longlong)dist) + (longlong)pfVar15);
       *psVar16 = 0;
-      fVar24 = *(float *)((longlong)pfVar1 + ((longlong)param_1 - (longlong)param_3));
+      fVar24 = *(float *)((longlong)pfVar1 + ((longlong)img - (longlong)gy));
       if (auVar31._0_4_ < fVar24) {
         if (auVar34._0_4_ <= fVar24) {
           *pfVar15 = 0.0;
         }
         else {
-          fVar24 = EDTAA3_edgedf(*(float *)((longlong)pfVar1 +
-                                           ((longlong)param_2 - (longlong)param_3)),*pfVar1,fVar24);
+          fVar24 = EDTAA3_edgedf(*(float *)((longlong)pfVar1 + ((longlong)gx - (longlong)gy)),
+                                 *pfVar1,fVar24);
           *pfVar15 = fVar24;
         }
       }
@@ -183,24 +180,24 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
       uVar17 = uVar17 - 1;
     } while (uVar17 != 0);
   }
-  uVar17 = (ulonglong)(uint)param_4;
+  uVar17 = (ulonglong)(uint)w;
   auVar33 = ZEXT464(0x49742400);
   fVar24 = 0.001;
   do {
     bVar6 = false;
     local_108 = 1;
-    iVar7 = param_5 + -2;
-    if (1 < param_5) {
+    iVar7 = h + -2;
+    if (1 < h) {
       iVar18 = (int)uVar17;
       do {
         iVar21 = local_108 * (int)uVar17;
-        auVar29 = ZEXT464((uint)param_8[iVar21]);
-        if (auVar31._0_4_ < param_8[iVar21]) {
+        auVar29 = ZEXT464((uint)dist[iVar21]);
+        if (auVar31._0_4_ < dist[iVar21]) {
           iVar14 = iVar21 + iVar12;
-          sVar2 = param_6[iVar14];
-          iVar13 = (int)param_7[iVar14];
+          sVar2 = distx[iVar14];
+          iVar13 = (int)disty[iVar14];
           iVar14 = (iVar14 - iVar13 * (int)uVar17) - (int)sVar2;
-          auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar14]),auVar34._0_16_);
+          auVar32 = vminss_avx(ZEXT416((uint)img[iVar14]),auVar34._0_16_);
           auVar30 = auVar31._0_16_;
           auVar32 = vmaxss_avx(auVar32,auVar30);
           if (auVar32._0_4_ == auVar31._0_4_) {
@@ -213,15 +210,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             ;
             auVar28 = ZEXT1664(auVar27);
             auVar3 = vcmpss_avx(auVar27,auVar30,0);
-            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar14]),auVar3);
+            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar14]),auVar3);
             auVar30 = vcmpss_avx(auVar27,auVar30,0);
-            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar14]),auVar30);
+            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar14]),auVar30);
             fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
-            uVar17 = (ulonglong)(uint)param_4;
+            uVar17 = (ulonglong)(uint)w;
             auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
           }
           if (auVar32._0_4_ < auVar29._0_4_ - fVar24) {
-            param_6[iVar21] = sVar2;
+            distx[iVar21] = sVar2;
             if (0xffff < iVar13 + 0x8001U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -229,17 +226,17 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
             bVar6 = true;
-            uVar17 = (ulonglong)(uint)param_4;
+            uVar17 = (ulonglong)(uint)w;
             auVar29 = ZEXT1664(auVar32);
-            param_7[iVar21] = (short)(iVar13 + 1U);
-            param_8[iVar21] = auVar32._0_4_;
+            disty[iVar21] = (short)(iVar13 + 1U);
+            dist[iVar21] = auVar32._0_4_;
           }
           fVar25 = auVar29._0_4_;
           iVar19 = iVar8 + iVar21;
-          iVar13 = (int)param_6[iVar19];
-          iVar14 = (int)param_7[iVar19];
+          iVar13 = (int)distx[iVar19];
+          iVar14 = (int)disty[iVar19];
           iVar19 = (iVar19 - iVar14 * (int)uVar17) - iVar13;
-          auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar19]),auVar34._0_16_);
+          auVar32 = vminss_avx(ZEXT416((uint)img[iVar19]),auVar34._0_16_);
           auVar30 = auVar31._0_16_;
           auVar32 = vmaxss_avx(auVar32,auVar30);
           if (auVar32._0_4_ == auVar31._0_4_) {
@@ -252,12 +249,12 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             ;
             auVar28 = ZEXT1664(auVar27);
             auVar3 = vcmpss_avx(auVar27,auVar30,0);
-            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar19]),auVar3);
+            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar19]),auVar3);
             auVar30 = vcmpss_avx(auVar27,auVar30,0);
-            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar19]),auVar30);
+            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar19]),auVar30);
             fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
             fVar25 = auVar29._0_4_;
-            uVar17 = (ulonglong)(uint)param_4;
+            uVar17 = (ulonglong)(uint)w;
             fVar26 = fVar26 + auVar28._0_4_;
           }
           if (fVar26 < fVar25 - fVar24) {
@@ -267,7 +264,7 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            param_6[iVar21] = (short)(iVar13 - 1U);
+            distx[iVar21] = (short)(iVar13 - 1U);
             if (0xffff < iVar14 + 0x8001U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -275,24 +272,24 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
             bVar6 = true;
-            uVar17 = (ulonglong)(uint)param_4;
-            param_7[iVar21] = (short)(iVar14 + 1U);
-            param_8[iVar21] = fVar26;
+            uVar17 = (ulonglong)(uint)w;
+            disty[iVar21] = (short)(iVar14 + 1U);
+            dist[iVar21] = fVar26;
           }
         }
         iVar21 = iVar21 + 1;
         if (1 < (int)uVar17 + -1) {
           uVar20 = (ulonglong)((int)uVar17 - 2);
-          pfVar15 = param_8 + iVar21;
-          psVar16 = param_7 + (longlong)iVar21 + -1;
-          lVar23 = (longlong)param_6 - (longlong)param_7;
+          pfVar15 = dist + iVar21;
+          psVar16 = disty + (longlong)iVar21 + -1;
+          lVar23 = (longlong)distx - (longlong)disty;
           while( true ) {
             auVar29 = ZEXT464((uint)*pfVar15);
             if (auVar31._0_4_ < *pfVar15) {
               sVar2 = *psVar16;
               iVar14 = (int)*(short *)(lVar23 + (longlong)psVar16);
               lVar10 = (longlong)((iVar21 - (int)sVar2 * (int)uVar17) - iVar14);
-              auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar10 + -1]),auVar34._0_16_);
+              auVar32 = vminss_avx(ZEXT416((uint)img[lVar10 + -1]),auVar34._0_16_);
               auVar30 = auVar31._0_16_;
               auVar32 = vmaxss_avx(auVar32,auVar30);
               if (auVar32._0_4_ == auVar31._0_4_) {
@@ -305,9 +302,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                              auVar4._0_4_ * auVar4._0_4_));
                 auVar28 = ZEXT1664(auVar27);
                 auVar3 = vcmpss_avx(auVar27,auVar30,0);
-                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar10 + -1]),auVar3);
+                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar10 + -1]),auVar3);
                 auVar30 = vcmpss_avx(auVar27,auVar30,0);
-                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar10 + -1]),auVar30);
+                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar10 + -1]),auVar30);
                 fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
                 auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
               }
@@ -324,11 +321,11 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                 *pfVar15 = auVar32._0_4_;
                 auVar29 = ZEXT1664(auVar32);
               }
-              iVar19 = (int)*(short *)(((longlong)(int)uVar9 * 2 - (longlong)param_7) + 2 +
-                                       (longlong)param_6 + (longlong)psVar16);
+              iVar19 = (int)*(short *)(((longlong)(int)uVar9 * 2 - (longlong)disty) + 2 +
+                                       (longlong)distx + (longlong)psVar16);
               iVar14 = (int)psVar16[(longlong)(int)uVar9 + 1];
-              iVar13 = ((iVar21 - iVar14 * param_4) - iVar19) + uVar9;
-              auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+              iVar13 = ((iVar21 - iVar14 * w) - iVar19) + uVar9;
+              auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
               auVar30 = auVar31._0_16_;
               auVar32 = vmaxss_avx(auVar32,auVar30);
               if (auVar32._0_4_ == auVar31._0_4_) {
@@ -341,9 +338,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                              auVar4._0_4_ * auVar4._0_4_));
                 auVar28 = ZEXT1664(auVar27);
                 auVar3 = vcmpss_avx(auVar27,auVar30,0);
-                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
                 auVar30 = vcmpss_avx(auVar27,auVar30,0);
-                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
                 fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
                 auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
               }
@@ -366,11 +363,11 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                 *pfVar15 = auVar32._0_4_;
                 auVar29 = ZEXT1664(auVar32);
               }
-              sVar2 = *(short *)(((longlong)iVar12 * 2 - (longlong)param_7) + 2 + (longlong)param_6
-                                + (longlong)psVar16);
+              sVar2 = *(short *)(((longlong)iVar12 * 2 - (longlong)disty) + 2 + (longlong)distx +
+                                (longlong)psVar16);
               iVar14 = (int)psVar16[(longlong)iVar12 + 1];
-              iVar13 = ((iVar21 - iVar14 * param_4) - (int)sVar2) + iVar12;
-              auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+              iVar13 = ((iVar21 - iVar14 * w) - (int)sVar2) + iVar12;
+              auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
               auVar30 = auVar31._0_16_;
               auVar32 = vmaxss_avx(auVar32,auVar30);
               if (auVar32._0_4_ == auVar31._0_4_) {
@@ -383,9 +380,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                              auVar4._0_4_ * auVar4._0_4_));
                 auVar28 = ZEXT1664(auVar27);
                 auVar3 = vcmpss_avx(auVar27,auVar30,0);
-                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
                 auVar30 = vcmpss_avx(auVar27,auVar30,0);
-                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
                 fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
                 auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
               }
@@ -403,11 +400,11 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                 auVar29 = ZEXT1664(auVar32);
               }
               fVar25 = auVar29._0_4_;
-              iVar19 = (int)*(short *)(((longlong)iVar8 * 2 - (longlong)param_7) + 2 +
-                                       (longlong)param_6 + (longlong)psVar16);
+              iVar19 = (int)*(short *)(((longlong)iVar8 * 2 - (longlong)disty) + 2 + (longlong)distx
+                                      + (longlong)psVar16);
               iVar14 = (int)psVar16[(longlong)iVar8 + 1];
-              iVar13 = ((iVar21 - iVar14 * param_4) - iVar19) + iVar8;
-              auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+              iVar13 = ((iVar21 - iVar14 * w) - iVar19) + iVar8;
+              auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
               auVar30 = auVar31._0_16_;
               auVar32 = vmaxss_avx(auVar32,auVar30);
               if (auVar32._0_4_ == auVar31._0_4_) {
@@ -420,9 +417,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                              auVar4._0_4_ * auVar4._0_4_));
                 auVar28 = ZEXT1664(auVar27);
                 auVar3 = vcmpss_avx(auVar27,auVar30,0);
-                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
                 auVar30 = vcmpss_avx(auVar27,auVar30,0);
-                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
                 fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
                 fVar25 = auVar29._0_4_;
                 fVar26 = fVar26 + auVar28._0_4_;
@@ -451,15 +448,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             pfVar15 = pfVar15 + 1;
             uVar20 = uVar20 - 1;
             if (uVar20 == 0) break;
-            uVar17 = (ulonglong)(uint)param_4;
+            uVar17 = (ulonglong)(uint)w;
           }
         }
-        auVar29 = ZEXT464((uint)param_8[iVar21]);
-        if (auVar31._0_4_ < param_8[iVar21]) {
-          sVar2 = param_7[(longlong)iVar21 + -1];
-          iVar14 = (int)param_6[(longlong)iVar21 + -1];
-          lVar23 = (longlong)((iVar21 - sVar2 * param_4) - iVar14);
-          auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + -1]),auVar34._0_16_);
+        auVar29 = ZEXT464((uint)dist[iVar21]);
+        if (auVar31._0_4_ < dist[iVar21]) {
+          sVar2 = disty[(longlong)iVar21 + -1];
+          iVar14 = (int)distx[(longlong)iVar21 + -1];
+          lVar23 = (longlong)((iVar21 - sVar2 * w) - iVar14);
+          auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + -1]),auVar34._0_16_);
           auVar30 = auVar31._0_16_;
           auVar32 = vmaxss_avx(auVar32,auVar30);
           if (auVar32._0_4_ == auVar31._0_4_) {
@@ -472,9 +469,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             ;
             auVar28 = ZEXT1664(auVar27);
             auVar3 = vcmpss_avx(auVar27,auVar30,0);
-            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + -1]),auVar3);
+            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + -1]),auVar3);
             auVar30 = vcmpss_avx(auVar27,auVar30,0);
-            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + -1]),auVar30);
+            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + -1]),auVar30);
             fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
             auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
           }
@@ -486,16 +483,16 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
             bVar6 = true;
-            param_6[iVar21] = (short)(iVar14 + 1U);
-            param_7[iVar21] = sVar2;
+            distx[iVar21] = (short)(iVar14 + 1U);
+            disty[iVar21] = sVar2;
             auVar29 = ZEXT1664(auVar32);
-            param_8[iVar21] = auVar32._0_4_;
+            dist[iVar21] = auVar32._0_4_;
           }
           iVar19 = uVar9 + iVar21;
-          iVar14 = (int)param_7[iVar19];
-          iVar13 = (int)param_6[iVar19];
-          iVar19 = (iVar19 - iVar14 * param_4) - iVar13;
-          auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar19]),auVar34._0_16_);
+          iVar14 = (int)disty[iVar19];
+          iVar13 = (int)distx[iVar19];
+          iVar19 = (iVar19 - iVar14 * w) - iVar13;
+          auVar32 = vminss_avx(ZEXT416((uint)img[iVar19]),auVar34._0_16_);
           auVar30 = auVar31._0_16_;
           auVar32 = vmaxss_avx(auVar32,auVar30);
           if (auVar32._0_4_ == auVar31._0_4_) {
@@ -508,9 +505,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             ;
             auVar28 = ZEXT1664(auVar27);
             auVar3 = vcmpss_avx(auVar27,auVar30,0);
-            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar19]),auVar3);
+            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar19]),auVar3);
             auVar30 = vcmpss_avx(auVar27,auVar30,0);
-            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar19]),auVar30);
+            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar19]),auVar30);
             fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
             auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
           }
@@ -521,7 +518,7 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            param_6[iVar21] = (short)(iVar13 + 1U);
+            distx[iVar21] = (short)(iVar13 + 1U);
             if (0xffff < iVar14 + 0x8001U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -530,15 +527,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             }
             bVar6 = true;
             auVar29 = ZEXT1664(auVar32);
-            param_7[iVar21] = (short)(iVar14 + 1U);
-            param_8[iVar21] = auVar32._0_4_;
+            disty[iVar21] = (short)(iVar14 + 1U);
+            dist[iVar21] = auVar32._0_4_;
           }
           fVar25 = auVar29._0_4_;
           iVar13 = iVar12 + iVar21;
-          iVar14 = (int)param_7[iVar13];
-          sVar2 = param_6[iVar13];
-          iVar13 = (iVar13 - iVar14 * param_4) - (int)sVar2;
-          auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+          iVar14 = (int)disty[iVar13];
+          sVar2 = distx[iVar13];
+          iVar13 = (iVar13 - iVar14 * w) - (int)sVar2;
+          auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
           auVar30 = auVar31._0_16_;
           auVar32 = vmaxss_avx(auVar32,auVar30);
           if (auVar32._0_4_ == auVar31._0_4_) {
@@ -551,15 +548,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             ;
             auVar28 = ZEXT1664(auVar27);
             auVar3 = vcmpss_avx(auVar27,auVar30,0);
-            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+            auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
             auVar30 = vcmpss_avx(auVar27,auVar30,0);
-            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+            auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
             fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
             fVar25 = auVar29._0_4_;
             fVar26 = fVar26 + auVar28._0_4_;
           }
           if (fVar26 < fVar25 - fVar24) {
-            param_6[iVar21] = sVar2;
+            distx[iVar21] = sVar2;
             if (0xffff < iVar14 + 0x8001U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -567,23 +564,23 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
             bVar6 = true;
-            param_7[iVar21] = (short)(iVar14 + 1U);
-            param_8[iVar21] = fVar26;
+            disty[iVar21] = (short)(iVar14 + 1U);
+            dist[iVar21] = fVar26;
           }
         }
         local_108 = local_108 + 1;
-        iVar21 = local_108 * param_4 + -2;
+        iVar21 = local_108 * w + -2;
         if (-1 < iVar18 + -2) {
-          pfVar15 = param_8 + iVar21;
-          psVar16 = param_7 + (longlong)iVar21 + 1;
-          iVar14 = (1 - local_108) * param_4 + iVar21;
+          pfVar15 = dist + iVar21;
+          psVar16 = disty + (longlong)iVar21 + 1;
+          iVar14 = (1 - local_108) * w + iVar21;
           do {
             fVar25 = *pfVar15;
             if (auVar31._0_4_ < fVar25) {
               sVar2 = *psVar16;
-              iVar13 = (int)*(short *)(((longlong)param_6 - (longlong)param_7) + (longlong)psVar16);
-              lVar23 = (longlong)((iVar21 - sVar2 * param_4) - iVar13);
-              auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + 1]),auVar34._0_16_);
+              iVar13 = (int)*(short *)(((longlong)distx - (longlong)disty) + (longlong)psVar16);
+              lVar23 = (longlong)((iVar21 - sVar2 * w) - iVar13);
+              auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + 1]),auVar34._0_16_);
               auVar30 = auVar31._0_16_;
               auVar32 = vmaxss_avx(auVar32,auVar30);
               if (auVar32._0_4_ == auVar31._0_4_) {
@@ -596,9 +593,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                              auVar4._0_4_ * auVar4._0_4_));
                 auVar29 = ZEXT1664(auVar27);
                 auVar3 = vcmpss_avx(auVar27,auVar30,0);
-                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + 1]),auVar3);
+                auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + 1]),auVar3);
                 auVar30 = vcmpss_avx(auVar27,auVar30,0);
-                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + 1]),auVar30);
+                auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + 1]),auVar30);
                 fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
                 fVar26 = fVar26 + auVar29._0_4_;
               }
@@ -609,7 +606,7 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                *(short *)(((longlong)param_6 - (longlong)param_7) + -2 + (longlong)psVar16) =
+                *(short *)(((longlong)distx - (longlong)disty) + -2 + (longlong)psVar16) =
                      (short)(iVar13 - 1U);
                 bVar6 = true;
                 psVar16[-1] = sVar2;
@@ -622,19 +619,19 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
             iVar14 = iVar14 + -1;
           } while (-1 < iVar14);
         }
-        uVar17 = (ulonglong)(uint)param_4;
-      } while (local_108 < param_5);
+        uVar17 = (ulonglong)(uint)w;
+      } while (local_108 < h);
     }
     for (; -1 < iVar7; iVar7 = iVar7 + -1) {
       iVar21 = (int)uVar17;
       iVar18 = (iVar7 + 1) * iVar21;
-      auVar29 = ZEXT464((uint)param_8[(longlong)iVar18 + -1]);
-      if (auVar31._0_4_ < param_8[(longlong)iVar18 + -1]) {
+      auVar29 = ZEXT464((uint)dist[(longlong)iVar18 + -1]);
+      if (auVar31._0_4_ < dist[(longlong)iVar18 + -1]) {
         iVar13 = iVar18 + iVar21;
-        iVar14 = (int)param_7[(longlong)iVar13 + -1];
-        sVar2 = param_6[(longlong)iVar13 + -1];
+        iVar14 = (int)disty[(longlong)iVar13 + -1];
+        sVar2 = distx[(longlong)iVar13 + -1];
         lVar23 = (longlong)((iVar13 - iVar14 * iVar21) - (int)sVar2);
-        auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + -1]),auVar34._0_16_);
+        auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + -1]),auVar34._0_16_);
         auVar30 = auVar31._0_16_;
         auVar32 = vmaxss_avx(auVar32,auVar30);
         if (auVar32._0_4_ == auVar31._0_4_) {
@@ -646,15 +643,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           auVar27 = ZEXT416((uint)SQRT(auVar5._0_4_ * auVar5._0_4_ + auVar4._0_4_ * auVar4._0_4_));
           auVar28 = ZEXT1664(auVar27);
           auVar3 = vcmpss_avx(auVar27,auVar30,0);
-          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + -1]),auVar3);
+          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + -1]),auVar3);
           auVar30 = vcmpss_avx(auVar27,auVar30,0);
-          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + -1]),auVar30);
+          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + -1]),auVar30);
           fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
-          uVar17 = (ulonglong)(uint)param_4;
+          uVar17 = (ulonglong)(uint)w;
           auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
         }
         if (auVar32._0_4_ < auVar29._0_4_ - fVar24) {
-          param_6[(longlong)iVar18 + -1] = sVar2;
+          distx[(longlong)iVar18 + -1] = sVar2;
           if (0xffff < iVar14 + 0x7fffU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -662,17 +659,17 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                               );
           }
           bVar6 = true;
-          uVar17 = (ulonglong)(uint)param_4;
-          param_7[(longlong)iVar18 + -1] = (short)(iVar14 - 1U);
+          uVar17 = (ulonglong)(uint)w;
+          disty[(longlong)iVar18 + -1] = (short)(iVar14 - 1U);
           auVar29 = ZEXT1664(auVar32);
-          param_8[(longlong)iVar18 + -1] = auVar32._0_4_;
+          dist[(longlong)iVar18 + -1] = auVar32._0_4_;
         }
         fVar25 = auVar29._0_4_;
         iVar13 = (int)uVar17 + -1 + iVar18;
-        iVar21 = (int)param_7[(longlong)iVar13 + -1];
-        iVar14 = (int)param_6[(longlong)iVar13 + -1];
+        iVar21 = (int)disty[(longlong)iVar13 + -1];
+        iVar14 = (int)distx[(longlong)iVar13 + -1];
         lVar23 = (longlong)((iVar13 - iVar21 * (int)uVar17) - iVar14);
-        auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + -1]),auVar34._0_16_);
+        auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + -1]),auVar34._0_16_);
         auVar30 = auVar31._0_16_;
         auVar32 = vmaxss_avx(auVar32,auVar30);
         if (auVar32._0_4_ == auVar31._0_4_) {
@@ -684,12 +681,12 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           auVar27 = ZEXT416((uint)SQRT(auVar5._0_4_ * auVar5._0_4_ + auVar4._0_4_ * auVar4._0_4_));
           auVar28 = ZEXT1664(auVar27);
           auVar3 = vcmpss_avx(auVar27,auVar30,0);
-          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + -1]),auVar3);
+          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + -1]),auVar3);
           auVar30 = vcmpss_avx(auVar27,auVar30,0);
-          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + -1]),auVar30);
+          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + -1]),auVar30);
           fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
           fVar25 = auVar29._0_4_;
-          uVar17 = (ulonglong)(uint)param_4;
+          uVar17 = (ulonglong)(uint)w;
           fVar26 = fVar26 + auVar28._0_4_;
         }
         if (fVar26 < fVar25 - fVar24) {
@@ -699,7 +696,7 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          param_6[(longlong)iVar18 + -1] = (short)(iVar14 + 1U);
+          distx[(longlong)iVar18 + -1] = (short)(iVar14 + 1U);
           if (0xffff < iVar21 + 0x7fffU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -707,9 +704,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                               );
           }
           bVar6 = true;
-          uVar17 = (ulonglong)(uint)param_4;
-          param_7[(longlong)iVar18 + -1] = (short)(iVar21 - 1U);
-          param_8[(longlong)iVar18 + -1] = fVar26;
+          uVar17 = (ulonglong)(uint)w;
+          disty[(longlong)iVar18 + -1] = (short)(iVar21 - 1U);
+          dist[(longlong)iVar18 + -1] = fVar26;
         }
       }
       iVar21 = (int)uVar17;
@@ -717,16 +714,16 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
       if (0 < iVar21 + -2) {
         lVar23 = (longlong)iVar21;
         lVar10 = (longlong)iVar18;
-        psVar16 = param_7 + lVar10 + 1;
+        psVar16 = disty + lVar10 + 1;
         iVar21 = (1 - (iVar7 + 1)) * iVar21 + iVar18;
-        lVar22 = (longlong)param_6 - (longlong)param_7;
+        lVar22 = (longlong)distx - (longlong)disty;
         do {
-          auVar29 = ZEXT464((uint)param_8[lVar10]);
-          if (auVar31._0_4_ < param_8[lVar10]) {
+          auVar29 = ZEXT464((uint)dist[lVar10]);
+          if (auVar31._0_4_ < dist[lVar10]) {
             sVar2 = *psVar16;
             iVar14 = (int)*(short *)(lVar22 + (longlong)psVar16);
             lVar11 = (longlong)((iVar18 - (int)sVar2 * (int)uVar17) - iVar14);
-            auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar11 + 1]),auVar34._0_16_);
+            auVar32 = vminss_avx(ZEXT416((uint)img[lVar11 + 1]),auVar34._0_16_);
             auVar30 = auVar31._0_16_;
             auVar32 = vmaxss_avx(auVar32,auVar30);
             if (auVar32._0_4_ == auVar31._0_4_) {
@@ -739,9 +736,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                           ));
               auVar28 = ZEXT1664(auVar27);
               auVar3 = vcmpss_avx(auVar27,auVar30,0);
-              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar11 + 1]),auVar3);
+              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar11 + 1]),auVar3);
               auVar30 = vcmpss_avx(auVar27,auVar30,0);
-              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar11 + 1]),auVar30);
+              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar11 + 1]),auVar30);
               fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
               auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
             }
@@ -756,13 +753,13 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
               *(short *)((longlong)psVar16 + lVar22 + -2) = (short)(iVar14 - 1U);
               psVar16[-1] = sVar2;
               auVar29 = ZEXT1664(auVar32);
-              param_8[lVar10] = auVar32._0_4_;
+              dist[lVar10] = auVar32._0_4_;
             }
-            iVar19 = (int)*(short *)((lVar23 * 2 - (longlong)param_7) + (longlong)param_6 +
+            iVar19 = (int)*(short *)((lVar23 * 2 - (longlong)disty) + (longlong)distx +
                                     (longlong)psVar16);
             iVar14 = (int)psVar16[lVar23];
-            iVar13 = ((iVar18 - iVar14 * param_4) - iVar19) + param_4 + 1;
-            auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+            iVar13 = ((iVar18 - iVar14 * w) - iVar19) + w + 1;
+            auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
             auVar30 = auVar31._0_16_;
             auVar32 = vmaxss_avx(auVar32,auVar30);
             if (auVar32._0_4_ == auVar31._0_4_) {
@@ -775,9 +772,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                           ));
               auVar28 = ZEXT1664(auVar27);
               auVar3 = vcmpss_avx(auVar27,auVar30,0);
-              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
               auVar30 = vcmpss_avx(auVar27,auVar30,0);
-              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
               fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
               auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
             }
@@ -798,13 +795,13 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
               bVar6 = true;
               psVar16[-1] = (short)(iVar14 - 1U);
               auVar29 = ZEXT1664(auVar32);
-              param_8[lVar10] = auVar32._0_4_;
+              dist[lVar10] = auVar32._0_4_;
             }
-            sVar2 = *(short *)((lVar23 * 2 - (longlong)param_7) + -2 + (longlong)param_6 +
+            sVar2 = *(short *)((lVar23 * 2 - (longlong)disty) + -2 + (longlong)distx +
                               (longlong)psVar16);
             iVar13 = (int)psVar16[lVar23 + -1];
-            iVar14 = iVar18 + ((1 - iVar13) * param_4 - (int)sVar2);
-            auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar14]),auVar34._0_16_);
+            iVar14 = iVar18 + ((1 - iVar13) * w - (int)sVar2);
+            auVar32 = vminss_avx(ZEXT416((uint)img[iVar14]),auVar34._0_16_);
             auVar30 = auVar31._0_16_;
             auVar32 = vmaxss_avx(auVar32,auVar30);
             if (auVar32._0_4_ == auVar31._0_4_) {
@@ -817,9 +814,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                           ));
               auVar28 = ZEXT1664(auVar27);
               auVar3 = vcmpss_avx(auVar27,auVar30,0);
-              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar14]),auVar3);
+              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar14]),auVar3);
               auVar30 = vcmpss_avx(auVar27,auVar30,0);
-              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar14]),auVar30);
+              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar14]),auVar30);
               fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
               auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
             }
@@ -834,15 +831,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
               bVar6 = true;
               psVar16[-1] = (short)(iVar13 - 1U);
               auVar29 = ZEXT1664(auVar32);
-              param_8[lVar10] = auVar32._0_4_;
+              dist[lVar10] = auVar32._0_4_;
             }
             fVar25 = auVar29._0_4_;
-            uVar17 = (ulonglong)param_4;
+            uVar17 = (ulonglong)w;
             lVar11 = (uVar17 - 1) + lVar10;
-            iVar19 = (int)param_6[lVar11];
-            iVar13 = (int)param_7[lVar11];
-            iVar14 = ((iVar18 - iVar13 * param_4) - iVar19) + param_4 + -1;
-            auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar14]),auVar34._0_16_);
+            iVar19 = (int)distx[lVar11];
+            iVar13 = (int)disty[lVar11];
+            iVar14 = ((iVar18 - iVar13 * w) - iVar19) + w + -1;
+            auVar32 = vminss_avx(ZEXT416((uint)img[iVar14]),auVar34._0_16_);
             auVar30 = auVar31._0_16_;
             auVar32 = vmaxss_avx(auVar32,auVar30);
             if (auVar32._0_4_ == auVar31._0_4_) {
@@ -855,12 +852,12 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                           ));
               auVar28 = ZEXT1664(auVar27);
               auVar3 = vcmpss_avx(auVar27,auVar30,0);
-              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar14]),auVar3);
+              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar14]),auVar3);
               auVar30 = vcmpss_avx(auVar27,auVar30,0);
-              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar14]),auVar30);
+              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar14]),auVar30);
               fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
               fVar25 = auVar29._0_4_;
-              uVar17 = (ulonglong)(uint)param_4;
+              uVar17 = (ulonglong)(uint)w;
               fVar26 = fVar26 + auVar28._0_4_;
             }
             if (fVar26 < fVar25 - fVar24) {
@@ -878,9 +875,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
               bVar6 = true;
-              uVar17 = (ulonglong)(uint)param_4;
+              uVar17 = (ulonglong)(uint)w;
               psVar16[-1] = (short)(iVar13 - 1U);
-              param_8[lVar10] = fVar26;
+              dist[lVar10] = fVar26;
             }
           }
           iVar18 = iVar18 + -1;
@@ -889,12 +886,12 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           psVar16 = psVar16 + -1;
         } while (0 < iVar21);
       }
-      auVar29 = ZEXT464((uint)param_8[iVar18]);
-      if (auVar31._0_4_ < param_8[iVar18]) {
-        sVar2 = param_7[(longlong)iVar18 + 1];
-        iVar21 = (int)param_6[(longlong)iVar18 + 1];
+      auVar29 = ZEXT464((uint)dist[iVar18]);
+      if (auVar31._0_4_ < dist[iVar18]) {
+        sVar2 = disty[(longlong)iVar18 + 1];
+        iVar21 = (int)distx[(longlong)iVar18 + 1];
         lVar23 = (longlong)((iVar18 - (int)sVar2 * (int)uVar17) - iVar21);
-        auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + 1]),auVar34._0_16_);
+        auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + 1]),auVar34._0_16_);
         auVar30 = auVar31._0_16_;
         auVar32 = vmaxss_avx(auVar32,auVar30);
         if (auVar32._0_4_ == auVar31._0_4_) {
@@ -906,9 +903,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           auVar27 = ZEXT416((uint)SQRT(auVar5._0_4_ * auVar5._0_4_ + auVar4._0_4_ * auVar4._0_4_));
           auVar28 = ZEXT1664(auVar27);
           auVar3 = vcmpss_avx(auVar27,auVar30,0);
-          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + 1]),auVar3);
+          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + 1]),auVar3);
           auVar30 = vcmpss_avx(auVar27,auVar30,0);
-          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + 1]),auVar30);
+          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + 1]),auVar30);
           fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
           auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
         }
@@ -920,16 +917,16 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                               );
           }
           bVar6 = true;
-          param_6[iVar18] = (short)(iVar21 - 1U);
-          param_7[iVar18] = sVar2;
+          distx[iVar18] = (short)(iVar21 - 1U);
+          disty[iVar18] = sVar2;
           auVar29 = ZEXT1664(auVar32);
-          param_8[iVar18] = auVar32._0_4_;
+          dist[iVar18] = auVar32._0_4_;
         }
-        iVar13 = param_4 + 1 + iVar18;
-        iVar21 = (int)param_7[iVar13];
-        iVar14 = (int)param_6[iVar13];
-        iVar13 = (iVar13 - iVar21 * param_4) - iVar14;
-        auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar13]),auVar34._0_16_);
+        iVar13 = w + 1 + iVar18;
+        iVar21 = (int)disty[iVar13];
+        iVar14 = (int)distx[iVar13];
+        iVar13 = (iVar13 - iVar21 * w) - iVar14;
+        auVar32 = vminss_avx(ZEXT416((uint)img[iVar13]),auVar34._0_16_);
         auVar30 = auVar31._0_16_;
         auVar32 = vmaxss_avx(auVar32,auVar30);
         if (auVar32._0_4_ == auVar31._0_4_) {
@@ -941,9 +938,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           auVar27 = ZEXT416((uint)SQRT(auVar5._0_4_ * auVar5._0_4_ + auVar4._0_4_ * auVar4._0_4_));
           auVar28 = ZEXT1664(auVar27);
           auVar3 = vcmpss_avx(auVar27,auVar30,0);
-          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar13]),auVar3);
+          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar13]),auVar3);
           auVar30 = vcmpss_avx(auVar27,auVar30,0);
-          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar13]),auVar30);
+          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar13]),auVar30);
           fVar25 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
           auVar32 = ZEXT416((uint)(fVar25 + auVar28._0_4_));
         }
@@ -954,7 +951,7 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          param_6[iVar18] = (short)(iVar14 - 1U);
+          distx[iVar18] = (short)(iVar14 - 1U);
           if (0xffff < iVar21 + 0x7fffU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -963,15 +960,15 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           }
           bVar6 = true;
           auVar29 = ZEXT1664(auVar32);
-          param_7[iVar18] = (short)(iVar21 - 1U);
-          param_8[iVar18] = auVar32._0_4_;
+          disty[iVar18] = (short)(iVar21 - 1U);
+          dist[iVar18] = auVar32._0_4_;
         }
         fVar25 = auVar29._0_4_;
-        iVar21 = iVar18 + param_4;
-        iVar14 = (int)param_7[iVar21];
-        sVar2 = param_6[iVar21];
-        iVar21 = (iVar21 - iVar14 * param_4) - (int)sVar2;
-        auVar32 = vminss_avx(ZEXT416((uint)param_1[iVar21]),auVar34._0_16_);
+        iVar21 = iVar18 + w;
+        iVar14 = (int)disty[iVar21];
+        sVar2 = distx[iVar21];
+        iVar21 = (iVar21 - iVar14 * w) - (int)sVar2;
+        auVar32 = vminss_avx(ZEXT416((uint)img[iVar21]),auVar34._0_16_);
         auVar30 = auVar31._0_16_;
         auVar32 = vmaxss_avx(auVar32,auVar30);
         if (auVar32._0_4_ == auVar31._0_4_) {
@@ -983,18 +980,18 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
           auVar27 = ZEXT416((uint)SQRT(auVar5._0_4_ * auVar5._0_4_ + auVar4._0_4_ * auVar4._0_4_));
           auVar28 = ZEXT1664(auVar27);
           auVar3 = vcmpss_avx(auVar27,auVar30,0);
-          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[iVar21]),auVar3);
+          auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[iVar21]),auVar3);
           auVar30 = vcmpss_avx(auVar27,auVar30,0);
-          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[iVar21]),auVar30);
+          auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[iVar21]),auVar30);
           fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
           fVar25 = auVar29._0_4_;
           fVar26 = fVar26 + auVar28._0_4_;
         }
         if (fVar25 - fVar24 <= fVar26) {
-          uVar17 = (ulonglong)(uint)param_4;
+          uVar17 = (ulonglong)(uint)w;
         }
         else {
-          param_6[iVar18] = sVar2;
+          distx[iVar18] = sVar2;
           if (0xffff < iVar14 + 0x7fffU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1002,24 +999,24 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                               );
           }
           bVar6 = true;
-          uVar17 = (ulonglong)(uint)param_4;
-          param_7[iVar18] = (short)(iVar14 - 1U);
-          param_8[iVar18] = fVar26;
+          uVar17 = (ulonglong)(uint)w;
+          disty[iVar18] = (short)(iVar14 - 1U);
+          dist[iVar18] = fVar26;
         }
       }
       iVar21 = (int)uVar17;
       iVar18 = iVar7 * iVar21 + 1;
       if (1 < iVar21) {
         uVar20 = (ulonglong)(iVar21 - 1);
-        pfVar15 = param_8 + iVar18;
-        psVar16 = param_7 + (longlong)iVar18 + -1;
+        pfVar15 = dist + iVar18;
+        psVar16 = disty + (longlong)iVar18 + -1;
         do {
           fVar25 = *pfVar15;
           if (auVar31._0_4_ < fVar25) {
             sVar2 = *psVar16;
-            iVar21 = (int)*(short *)((longlong)psVar16 + ((longlong)param_6 - (longlong)param_7));
+            iVar21 = (int)*(short *)((longlong)psVar16 + ((longlong)distx - (longlong)disty));
             lVar23 = (longlong)((iVar18 - (int)sVar2 * (int)uVar17) - iVar21);
-            auVar32 = vminss_avx(ZEXT416((uint)param_1[lVar23 + -1]),auVar34._0_16_);
+            auVar32 = vminss_avx(ZEXT416((uint)img[lVar23 + -1]),auVar34._0_16_);
             auVar30 = auVar31._0_16_;
             auVar32 = vmaxss_avx(auVar32,auVar30);
             if (auVar32._0_4_ == auVar31._0_4_) {
@@ -1032,9 +1029,9 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                           ));
               auVar29 = ZEXT1664(auVar27);
               auVar3 = vcmpss_avx(auVar27,auVar30,0);
-              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)param_3[lVar23 + -1]),auVar3);
+              auVar3 = vblendvps_avx(auVar5,ZEXT416((uint)gy[lVar23 + -1]),auVar3);
               auVar30 = vcmpss_avx(auVar27,auVar30,0);
-              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)param_2[lVar23 + -1]),auVar30);
+              auVar30 = vblendvps_avx(auVar4,ZEXT416((uint)gx[lVar23 + -1]),auVar30);
               fVar26 = EDTAA3_edgedf(auVar30._0_4_,auVar3._0_4_,auVar32._0_4_);
               fVar26 = fVar26 + auVar29._0_4_;
             }
@@ -1045,14 +1042,14 @@ EDTAA3_edtaa3(float *param_1,float *param_2,float *param_3,int param_4,int param
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              *(short *)((longlong)psVar16 + ((longlong)param_6 - (longlong)param_7) + 2) =
+              *(short *)((longlong)psVar16 + ((longlong)distx - (longlong)disty) + 2) =
                    (short)(iVar21 + 1U);
               bVar6 = true;
               psVar16[1] = sVar2;
               *pfVar15 = fVar26;
             }
           }
-          uVar17 = (ulonglong)(uint)param_4;
+          uVar17 = (ulonglong)(uint)w;
           iVar18 = iVar18 + 1;
           psVar16 = psVar16 + 1;
           pfVar15 = pfVar15 + 1;

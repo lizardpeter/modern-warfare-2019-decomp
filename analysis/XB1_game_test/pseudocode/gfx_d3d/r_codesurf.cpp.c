@@ -15,40 +15,40 @@ uint __thiscall Pow2TexturePacker<6,512>::GetOffset(Pow2TexturePacker<6,512> *th
 
 // 14221F8D0  GetOffset  (gfx_d3d/r_meshdata_lightmap_packer.h:69)
 
-uint __thiscall Pow2TexturePacker<6,512>::GetOffset(Pow2TexturePacker<6,512> *this,uint param_1)
+uint __thiscall Pow2TexturePacker<6,512>::GetOffset(Pow2TexturePacker<6,512> *this,uint level)
 
 {
   uint uVar1;
   int iVar2;
   
-  if (5 < param_1) {
+  if (5 < level) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_lightmap_packer.h"
                        ,0x46,ASSERT_TYPE_ASSERT,"(level < LEVELS)","%s");
   }
-  if (this->m_count[param_1] == 0) {
-    if (5 < param_1 + 1) {
+  if (this->m_count[level] == 0) {
+    if (5 < level + 1) {
       return 0xffffffff;
     }
-    uVar1 = GetOffset(this,param_1 + 1);
+    uVar1 = GetOffset(this,level + 1);
     if (uVar1 != 0xffffffff) {
-      this->m_count[param_1] = 3;
-      iVar2 = 1 << ((byte)param_1 & 0x1f);
-      this->m_offsets[param_1][2] = uVar1 + iVar2 * 0x10000;
-      this->m_offsets[param_1][1] = iVar2 + uVar1;
-      this->m_offsets[param_1][0] = iVar2 * 0x10001 + uVar1;
+      this->m_count[level] = 3;
+      iVar2 = 1 << ((byte)level & 0x1f);
+      this->m_offsets[level][2] = uVar1 + iVar2 * 0x10000;
+      this->m_offsets[level][1] = iVar2 + uVar1;
+      this->m_offsets[level][0] = iVar2 * 0x10001 + uVar1;
       return uVar1;
     }
   }
   else {
-    if (param_1 == 5) {
+    if (level == 5) {
       uVar1 = 0x100 - this->m_count[5];
       this->m_count[5] = this->m_count[5] - 1;
       return ((uVar1 & 0xf) * 0x10000 + (uVar1 >> 4)) * 0x20;
     }
-    uVar1 = this->m_count[param_1] - 1;
-    this->m_count[param_1] = uVar1;
-    uVar1 = this->m_offsets[param_1][uVar1];
+    uVar1 = this->m_count[level] - 1;
+    this->m_count[level] = uVar1;
+    uVar1 = this->m_offsets[level][uVar1];
   }
   return uVar1;
 }
@@ -102,7 +102,8 @@ uint __thiscall Pow2TexturePacker<6,512>::GetOffset(Pow2TexturePacker<6,512> *th
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurfGlob **param_3)
+R_BeginCodeSurfs(GfxCodeSurfUser user,GfxCodeSurfListType surfList,GfxCodeSurfGlob **codeSurfGlobOut
+                )
 
 {
   GfxMeshDataLightingInput **ppGVar1;
@@ -125,45 +126,45 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
   longlong lVar18;
   bool bVar19;
   
-  lVar12 = (longlong)(int)param_2;
-  if (param_3 == (GfxCodeSurfGlob **)0x0) {
+  lVar12 = (longlong)(int)surfList;
+  if (codeSurfGlobOut == (GfxCodeSurfGlob **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlobOut)","%s");
   }
   uVar14 = 0;
   lVar18 = 2;
-  *param_3 = (GfxCodeSurfGlob *)0x0;
-  if (GFX_CODE_SURFLIST_SUNSHADOW_TRANS < param_2) {
+  *codeSurfGlobOut = (GfxCodeSurfGlob *)0x0;
+  if (GFX_CODE_SURFLIST_SUNSHADOW_TRANS < surfList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x53,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( surfList ) < (unsigned)( GFX_CODE_SURFLIST_TYPE_COUNT )",
                        "surfList doesn\'t index GFX_CODE_SURFLIST_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == GFX_CODE_SURF_USER_NONE) {
+  if (user == GFX_CODE_SURF_USER_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(user != GFX_CODE_SURF_USER_NONE)","%s");
   }
   LOCK();
-  bVar19 = scene.codeSurfUser[param_2] == 0;
+  bVar19 = scene.codeSurfUser[surfList] == 0;
   if (bVar19) {
-    scene.codeSurfUser[param_2] = param_1;
+    scene.codeSurfUser[surfList] = user;
   }
   pGVar8 = frontEndDataOut;
   UNLOCK();
   if (bVar19) {
-    pGVar11 = g_codeSurfGlob + param_2;
+    pGVar11 = g_codeSurfGlob + surfList;
     if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x5f,
                          ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
     }
-    g_codeSurfGlob[param_2].argsCount = frontEndDataOut->codeSurfArgsCount[param_2];
-    g_codeSurfGlob[param_2].surfList = param_2;
-    g_codeSurfGlob[param_2].matRenderFeatures = (GfxViewMaterialRenderFeatures *)0x0;
-    if (param_2 == GFX_CODE_SURFLIST_EMISSIVE) {
+    g_codeSurfGlob[surfList].argsCount = frontEndDataOut->codeSurfArgsCount[surfList];
+    g_codeSurfGlob[surfList].surfList = surfList;
+    g_codeSurfGlob[surfList].matRenderFeatures = (GfxViewMaterialRenderFeatures *)0x0;
+    if (surfList == GFX_CODE_SURFLIST_EMISSIVE) {
       g_codeSurfGlob[0].codeSurfCountMain = &scene.codeEmissiveSurfCount;
       g_codeSurfGlob[0].matRenderFeatures = &scene.codeEmissiveMatRenderFeatures;
       g_codeSurfGlob[0].codeSurfsMain = scene.codeEmissiveSurfs;
@@ -185,7 +186,7 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
       g_codeSurfGlob[0].packedAtlasDataWarn = R_WARN_MAX_CODE_EMISSIVE_PACKED_ATLAS;
     }
     else {
-      if (param_2 != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
+      if (surfList != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0xa2,
                            ASSERT_TYPE_ASSERT,"",
@@ -226,7 +227,7 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
         } while (uVar13 < frontEndDataOut->transShadowBoundsCountPrevFrame);
       }
     }
-    pGVar11->surfCount = *g_codeSurfGlob[param_2].codeSurfCountMain;
+    pGVar11->surfCount = *g_codeSurfGlob[surfList].codeSurfCountMain;
     pGVar8 = frontEndDataOut;
     uVar13 = frontEndDataOut->mesh[lVar12].vb.used;
     if (uVar13 % frontEndDataOut->mesh[lVar12].vertSize != 0) {
@@ -235,27 +236,27 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
     }
     uVar13 = uVar13 / frontEndDataOut->mesh[lVar12].vertSize;
-    g_codeSurfGlob[param_2].vertCount = uVar13;
-    g_codeSurfGlob[param_2].vertIndexBase = uVar13;
+    g_codeSurfGlob[surfList].vertCount = uVar13;
+    g_codeSurfGlob[surfList].vertIndexBase = uVar13;
     uVar13 = pGVar8->mesh[lVar12].perQuadDataCount;
-    g_codeSurfGlob[param_2].quadCount = uVar13;
-    g_codeSurfGlob[param_2].quadIndexBase = uVar13;
-    g_codeSurfGlob[param_2].indexCount = pGVar8->mesh[lVar12].indexCount;
+    g_codeSurfGlob[surfList].quadCount = uVar13;
+    g_codeSurfGlob[surfList].quadIndexBase = uVar13;
+    g_codeSurfGlob[surfList].indexCount = pGVar8->mesh[lVar12].indexCount;
     pGVar3 = (GfxSpriteVertex *)pGVar8->mesh[lVar12].vb.wrappedBuffer._padding_;
-    g_codeSurfGlob[param_2].verts = pGVar3;
+    g_codeSurfGlob[surfList].verts = pGVar3;
     pGVar8 = frontEndDataOut;
     if (pGVar3 == (GfxSpriteVertex *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0xb3,
                          ASSERT_TYPE_ASSERT,"(codeSurfGlob->verts)","%s");
     }
-    g_codeSurfGlob[param_2].quads = frontEndDataOut->mesh[lVar12].perQuadBufferData;
-    g_codeSurfGlob[param_2].perEmitterData = pGVar8->mesh[lVar12].perEmitterBufferData;
-    g_codeSurfGlob[param_2].perEmitterDataCount = pGVar8->mesh[lVar12].perEmitterDataCount;
-    g_codeSurfGlob[param_2].packedAtlasData = pGVar8->mesh[lVar12].packedAtlasData;
-    g_codeSurfGlob[param_2].packedAtlasDataCount = pGVar8->mesh[lVar12].packedAtlasDataCount;
+    g_codeSurfGlob[surfList].quads = frontEndDataOut->mesh[lVar12].perQuadBufferData;
+    g_codeSurfGlob[surfList].perEmitterData = pGVar8->mesh[lVar12].perEmitterBufferData;
+    g_codeSurfGlob[surfList].perEmitterDataCount = pGVar8->mesh[lVar12].perEmitterDataCount;
+    g_codeSurfGlob[surfList].packedAtlasData = pGVar8->mesh[lVar12].packedAtlasData;
+    g_codeSurfGlob[surfList].packedAtlasDataCount = pGVar8->mesh[lVar12].packedAtlasDataCount;
     puVar4 = pGVar8->mesh[lVar12].indices;
-    g_codeSurfGlob[param_2].indices = puVar4;
+    g_codeSurfGlob[surfList].indices = puVar4;
     pGVar8 = frontEndDataOut;
     if (puVar4 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -264,10 +265,10 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
     }
     lVar7 = lVar12 * -0x3f8 - (longlong)frontEndDataOut;
     pPVar17 = frontEndDataOut->mesh[lVar12].lightmapPacker;
-    g_codeSurfGlob[param_2].lightGridBuffers = frontEndDataOut->mesh[lVar12].lightGridBuffers;
+    g_codeSurfGlob[surfList].lightGridBuffers = frontEndDataOut->mesh[lVar12].lightGridBuffers;
     puVar10 = pGVar8->mesh[lVar12].lightingCount[0] + 1;
     ppGVar15 = pGVar8->mesh[lVar12].lightingBufferData[0] + 2;
-    ppPVar16 = g_codeSurfGlob[param_2].lightmapPacker;
+    ppPVar16 = g_codeSurfGlob[surfList].lightmapPacker;
     do {
       *(uint *)((longlong)pGVar11 + lVar7 + -0x150 + (longlong)puVar10) = puVar10[0xb];
       ppGVar1 = ppGVar15 + 6;
@@ -303,9 +304,9 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
       ppGVar15 = ppGVar1;
       ppPVar16 = ppPVar16 + 1;
     } while (lVar18 != 0);
-    g_codeSurfGlob[param_2].allowProcess = 1;
+    g_codeSurfGlob[surfList].allowProcess = 1;
     iVar9 = 1;
-    *param_3 = pGVar11;
+    *codeSurfGlobOut = pGVar11;
   }
   else {
     iVar9 = 0;
@@ -318,8 +319,8 @@ R_BeginCodeSurfs(GfxCodeSurfUser param_1,GfxCodeSurfListType param_2,GfxCodeSurf
 
 uint __cdecl
 R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
-          (GfxCodeSurf *param_1,uint param_2,uint param_3,uint param_4,GfxCodeSurf *param_5,
-          uint param_6)
+          (GfxCodeSurf *src,uint count,uint mtlIndexBegin,uint mtlIndexEnd,GfxCodeSurf *dst,
+          uint outCount)
 
 {
   GfxCodeSurf *pGVar1;
@@ -341,17 +342,17 @@ R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
   ulonglong uVar17;
   uint uVar18;
   
-  if (param_2 == 0) {
-    return param_6;
+  if (count == 0) {
+    return outCount;
   }
-  uVar17 = (ulonglong)param_2;
+  uVar17 = (ulonglong)count;
   do {
-    uVar4 = (param_1->drawGroup).fields.materialSortedIndex;
-    if ((param_3 <= uVar4) && (uVar10 = param_6, uVar4 < param_4)) {
+    uVar4 = (src->drawGroup).fields.materialSortedIndex;
+    if ((mtlIndexBegin <= uVar4) && (uVar10 = outCount, uVar4 < mtlIndexEnd)) {
       while (uVar10 != 0) {
         uVar18 = uVar10 - 1;
-        if (param_5[uVar18].drawGroup.fields.materialSortedIndex <= uVar4) break;
-        pGVar1 = param_5 + uVar18;
+        if (dst[uVar18].drawGroup.fields.materialSortedIndex <= uVar4) break;
+        pGVar1 = dst + uVar18;
         uVar11 = pGVar1->triCount;
         uVar12 = pGVar1->vertIndexBase;
         uVar13 = *(undefined4 *)&pGVar1->field_0xc;
@@ -359,12 +360,12 @@ R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
         uVar14 = pGVar1->argOffset;
         uVar15 = pGVar1->argCount;
         uVar16 = pGVar1->sortOrder;
-        pBVar3 = &param_5[uVar18].bounds;
+        pBVar3 = &dst[uVar18].bounds;
         uVar6 = *(undefined8 *)&pBVar3->midPoint;
         uVar7 = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
         uVar8 = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
         uVar9 = *(undefined8 *)(pBVar3 + 1);
-        pGVar2 = param_5 + uVar10;
+        pGVar2 = dst + uVar10;
         pGVar2->drawGroup = pGVar1->drawGroup;
         pGVar2->triCount = uVar11;
         pGVar2->vertIndexBase = uVar12;
@@ -373,27 +374,27 @@ R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
         pGVar2->argOffset = uVar14;
         pGVar2->argCount = uVar15;
         pGVar2->sortOrder = uVar16;
-        pBVar3 = &param_5[uVar10].bounds;
+        pBVar3 = &dst[uVar10].bounds;
         *(undefined8 *)&pBVar3->midPoint = uVar6;
         *(undefined8 *)((longlong)&pBVar3->midPoint + 8) = uVar7;
         *(undefined8 *)((longlong)&pBVar3->halfSize + 4) = uVar8;
         *(undefined8 *)(pBVar3 + 1) = uVar9;
         uVar10 = uVar18;
       }
-      uVar18 = param_1->triCount;
-      uVar11 = param_1->vertIndexBase;
-      uVar13 = *(undefined4 *)&param_1->field_0xc;
-      puVar5 = param_1->indices;
-      uVar4 = param_1->argOffset;
-      uVar14 = param_1->argCount;
-      uVar12 = param_1->sortOrder;
-      uVar6 = *(undefined8 *)&(param_1->bounds).midPoint;
-      uVar7 = *(undefined8 *)((longlong)&(param_1->bounds).midPoint + 8);
-      uVar8 = *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 4);
-      uVar9 = *(undefined8 *)&param_1->translucentShadowDensity;
-      param_6 = param_6 + 1;
-      pGVar1 = param_5 + uVar10;
-      pGVar1->drawGroup = param_1->drawGroup;
+      uVar18 = src->triCount;
+      uVar11 = src->vertIndexBase;
+      uVar13 = *(undefined4 *)&src->field_0xc;
+      puVar5 = src->indices;
+      uVar4 = src->argOffset;
+      uVar14 = src->argCount;
+      uVar12 = src->sortOrder;
+      uVar6 = *(undefined8 *)&(src->bounds).midPoint;
+      uVar7 = *(undefined8 *)((longlong)&(src->bounds).midPoint + 8);
+      uVar8 = *(undefined8 *)((longlong)&(src->bounds).halfSize + 4);
+      uVar9 = *(undefined8 *)&src->translucentShadowDensity;
+      outCount = outCount + 1;
+      pGVar1 = dst + uVar10;
+      pGVar1->drawGroup = src->drawGroup;
       pGVar1->triCount = uVar18;
       pGVar1->vertIndexBase = uVar11;
       *(undefined4 *)&pGVar1->field_0xc = uVar13;
@@ -401,16 +402,16 @@ R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
       pGVar1->argOffset = uVar4;
       pGVar1->argCount = uVar14;
       pGVar1->sortOrder = uVar12;
-      pBVar3 = &param_5[uVar10].bounds;
+      pBVar3 = &dst[uVar10].bounds;
       *(undefined8 *)&pBVar3->midPoint = uVar6;
       *(undefined8 *)((longlong)&pBVar3->midPoint + 8) = uVar7;
       *(undefined8 *)((longlong)&pBVar3->halfSize + 4) = uVar8;
       *(undefined8 *)(pBVar3 + 1) = uVar9;
     }
-    param_1 = param_1 + 1;
+    src = src + 1;
     uVar17 = uVar17 - 1;
     if (uVar17 == 0) {
-      return param_6;
+      return outCount;
     }
   } while( true );
 }
@@ -420,18 +421,17 @@ R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
 
 bool __thiscall
 Pow2TexturePacker<6,512>::GetUVs
-          (Pow2TexturePacker<6,512> *this,uint param_1,uint *param_2,float *param_3,float *param_4,
-          float *param_5)
+          (Pow2TexturePacker<6,512> *this,uint level,uint *textureOffset,float *u,float *v,float *d)
 
 {
   uint uVar1;
   
-  uVar1 = GetOffset(this,param_1);
+  uVar1 = GetOffset(this,level);
   if (uVar1 != 0xffffffff) {
-    *param_3 = (float)(uVar1 >> 0x10) * 0.001953125 + 0.0009765625;
-    *param_4 = (float)(uVar1 & 0xffff) * 0.001953125 + 0.0009765625;
-    *param_5 = (float)(1 << ((byte)param_1 & 0x1f)) * 0.001953125 - 0.001953125;
-    *param_2 = uVar1;
+    *u = (float)(uVar1 >> 0x10) * 0.001953125 + 0.0009765625;
+    *v = (float)(uVar1 & 0xffff) * 0.001953125 + 0.0009765625;
+    *d = (float)(1 << ((byte)level & 0x1f)) * 0.001953125 - 0.001953125;
+    *textureOffset = uVar1;
     return true;
   }
   return false;
@@ -479,7 +479,7 @@ Pow2TexturePacker<6,512>::GetUVs
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_EndCodeSurfs(GfxCodeSurfGlob *param_1,GfxCodeSurfUser param_2)
+void __cdecl R_EndCodeSurfs(GfxCodeSurfGlob *codeSurfGlob,GfxCodeSurfUser user)
 
 {
   GfxCodeSurfListType GVar1;
@@ -489,14 +489,14 @@ void __cdecl R_EndCodeSurfs(GfxCodeSurfGlob *param_1,GfxCodeSurfUser param_2)
   uint *puVar5;
   longlong lVar6;
   
-  param_1->allowProcess = 0;
+  codeSurfGlob->allowProcess = 0;
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  *param_1->codeSurfCountMain = param_1->surfCount;
-  GVar1 = param_1->surfList;
+  *codeSurfGlob->codeSurfCountMain = codeSurfGlob->surfCount;
+  GVar1 = codeSurfGlob->surfList;
   uVar2 = frontEndDataOut->mesh[GVar1].vertSize;
   if (uVar2 == 0) {
     uVar3 = 0;
@@ -510,44 +510,47 @@ void __cdecl R_EndCodeSurfs(GfxCodeSurfGlob *param_1,GfxCodeSurfUser param_2)
     }
     uVar3 = uVar3 / frontEndDataOut->mesh[GVar1].vertSize;
   }
-  if (uVar3 < param_1->vertCount) {
+  if (uVar3 < codeSurfGlob->vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x44,
                        ASSERT_TYPE_ASSERT,"(vertCount <= R_GetMeshTotalVertexCount( mesh ))","%s");
   }
-  frontEndDataOut->mesh[GVar1].vb.used = frontEndDataOut->mesh[GVar1].vertSize * param_1->vertCount;
-  if (frontEndDataOut->mesh[param_1->surfList].totalIndexCount < param_1->indexCount) {
+  frontEndDataOut->mesh[GVar1].vb.used =
+       frontEndDataOut->mesh[GVar1].vertSize * codeSurfGlob->vertCount;
+  if (frontEndDataOut->mesh[codeSurfGlob->surfList].totalIndexCount < codeSurfGlob->indexCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x36,
                        ASSERT_TYPE_ASSERT,"(indexCount <= R_GetMeshTotalIndexCount( mesh ))","%s");
   }
-  frontEndDataOut->mesh[param_1->surfList].indexCount = param_1->indexCount;
+  frontEndDataOut->mesh[codeSurfGlob->surfList].indexCount = codeSurfGlob->indexCount;
   lVar6 = 2;
-  frontEndDataOut->codeSurfArgsCount[param_1->surfList] = param_1->argsCount;
+  frontEndDataOut->codeSurfArgsCount[codeSurfGlob->surfList] = codeSurfGlob->argsCount;
   lVar4 = 0x5a;
-  puVar5 = param_1->lightingCount[0] + 2;
+  puVar5 = codeSurfGlob->lightingCount[0] + 2;
   do {
-    (&frontEndDataOut->mesh[param_1->surfList].indexCount)[lVar4] =
+    (&frontEndDataOut->mesh[codeSurfGlob->surfList].indexCount)[lVar4] =
          (*(uint (*) [6])(puVar5 + -2))[0];
-    (&frontEndDataOut->mesh[param_1->surfList].totalIndexCount)[lVar4] = puVar5[-1];
-    *(uint *)((longlong)&frontEndDataOut->mesh[param_1->surfList].ib + lVar4 * 4) = *puVar5;
-    *(uint *)((longlong)&frontEndDataOut->mesh[param_1->surfList].ib + lVar4 * 4 + 4) = puVar5[1];
-    *(uint *)((longlong)&frontEndDataOut->mesh[param_1->surfList].indices + lVar4 * 4) = puVar5[2];
-    *(uint *)((longlong)&frontEndDataOut->mesh[param_1->surfList].indices + lVar4 * 4 + 4) =
+    (&frontEndDataOut->mesh[codeSurfGlob->surfList].totalIndexCount)[lVar4] = puVar5[-1];
+    *(uint *)((longlong)&frontEndDataOut->mesh[codeSurfGlob->surfList].ib + lVar4 * 4) = *puVar5;
+    *(uint *)((longlong)&frontEndDataOut->mesh[codeSurfGlob->surfList].ib + lVar4 * 4 + 4) =
+         puVar5[1];
+    *(uint *)((longlong)&frontEndDataOut->mesh[codeSurfGlob->surfList].indices + lVar4 * 4) =
+         puVar5[2];
+    *(uint *)((longlong)&frontEndDataOut->mesh[codeSurfGlob->surfList].indices + lVar4 * 4 + 4) =
          puVar5[3];
     lVar6 = lVar6 + -1;
     lVar4 = lVar4 + 6;
     puVar5 = puVar5 + 6;
   } while (lVar6 != 0);
-  frontEndDataOut->mesh[param_1->surfList].perQuadDataCount = param_1->quadCount;
-  if (scene.codeSurfUser[param_1->surfList] != param_2) {
+  frontEndDataOut->mesh[codeSurfGlob->surfList].perQuadDataCount = codeSurfGlob->quadCount;
+  if (scene.codeSurfUser[codeSurfGlob->surfList] != user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,
                        "( scene.codeSurfUser[codeSurfGlob->surfList] ) == ( user )",
                        "%s == %s\n\t%i, %i");
   }
-  scene.codeSurfUser[param_1->surfList] = 0;
+  scene.codeSurfUser[codeSurfGlob->surfList] = 0;
   return;
 }
 
@@ -575,7 +578,7 @@ void __cdecl R_EndCodeSurfs(GfxCodeSurfGlob *param_1,GfxCodeSurfUser param_2)
 
 uint __cdecl
 R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
-          (GfxCodeSurf *param_1,uint param_2,GfxCodeSurf *param_3)
+          (GfxCodeSurf *src,uint count,GfxCodeSurf *dst)
 
 {
   GfxCodeSurf *pGVar1;
@@ -602,15 +605,15 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
   ulonglong uVar22;
   ulonglong uVar23;
   
-  uVar23 = (ulonglong)param_2;
+  uVar23 = (ulonglong)count;
   uVar3 = rgp.mtlSortIndexBeginKey[(rgp.world)->sortKeyEffectAuto];
   uVar4 = rgp.mtlSortIndexBeginKey[(rgp.world)->sortKeyEffectAuto + 1];
   uVar5 = rgp.mtlSortIndexBeginKey[(rgp.world)->sortKey2D];
   uVar18 = R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
-                     (param_1,param_2,0,(uint)uVar3,param_3,0);
-  if (param_2 != 0) {
-    uVar22 = (ulonglong)param_2;
-    pGVar19 = param_1;
+                     (src,count,0,(uint)uVar3,dst,0);
+  if (count != 0) {
+    uVar22 = (ulonglong)count;
+    pGVar19 = src;
     do {
       uVar20 = (uint)(pGVar19->drawGroup).fields.materialSortedIndex;
       if ((uVar3 <= uVar20) && (uVar20 < uVar4)) {
@@ -625,7 +628,7 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
         uVar8 = *(undefined8 *)((longlong)&(pGVar19->bounds).midPoint + 8);
         uVar9 = *(undefined8 *)((longlong)&(pGVar19->bounds).halfSize + 4);
         uVar10 = *(undefined8 *)&pGVar19->translucentShadowDensity;
-        pGVar1 = param_3 + uVar18;
+        pGVar1 = dst + uVar18;
         pGVar1->drawGroup = pGVar19->drawGroup;
         pGVar1->triCount = uVar20;
         pGVar1->vertIndexBase = uVar11;
@@ -634,7 +637,7 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
         pGVar1->argOffset = uVar13;
         pGVar1->argCount = uVar14;
         pGVar1->sortOrder = uVar21;
-        pBVar2 = &param_3[uVar18].bounds;
+        pBVar2 = &dst[uVar18].bounds;
         *(undefined8 *)&pBVar2->midPoint = uVar7;
         *(undefined8 *)((longlong)&pBVar2->midPoint + 8) = uVar8;
         *(undefined8 *)((longlong)&pBVar2->halfSize + 4) = uVar9;
@@ -646,17 +649,17 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
     } while (uVar22 != 0);
   }
   uVar18 = R_InsertSortSurfsInRange<GfxSortCodeSurfsInterface,GfxCodeSurf>
-                     (param_1,param_2,(uint)uVar4,(uint)uVar5,param_3,uVar18);
-  if (param_2 != 0) {
+                     (src,count,(uint)uVar4,(uint)uVar5,dst,uVar18);
+  if (count != 0) {
     do {
-      uVar3 = (param_1->drawGroup).fields.materialSortedIndex;
+      uVar3 = (src->drawGroup).fields.materialSortedIndex;
       if ((uVar5 <= uVar3) && (uVar3 < 0xb400)) {
-        uVar20 = param_1->sortOrder;
+        uVar20 = src->sortOrder;
         uVar11 = uVar18;
         while (uVar11 != 0) {
           uVar21 = uVar11 - 1;
-          if (param_3[uVar21].sortOrder << 0x10 <= uVar20 << 0x10) break;
-          pGVar19 = param_3 + uVar21;
+          if (dst[uVar21].sortOrder << 0x10 <= uVar20 << 0x10) break;
+          pGVar19 = dst + uVar21;
           uVar15 = pGVar19->triCount;
           uVar16 = pGVar19->vertIndexBase;
           uVar12 = *(undefined4 *)&pGVar19->field_0xc;
@@ -664,12 +667,12 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
           uVar3 = pGVar19->argOffset;
           uVar4 = pGVar19->argCount;
           uVar17 = pGVar19->sortOrder;
-          pBVar2 = &param_3[uVar21].bounds;
+          pBVar2 = &dst[uVar21].bounds;
           uVar7 = *(undefined8 *)&pBVar2->midPoint;
           uVar8 = *(undefined8 *)((longlong)&pBVar2->midPoint + 8);
           uVar9 = *(undefined8 *)((longlong)&pBVar2->halfSize + 4);
           uVar10 = *(undefined8 *)(pBVar2 + 1);
-          pGVar1 = param_3 + uVar11;
+          pGVar1 = dst + uVar11;
           pGVar1->drawGroup = pGVar19->drawGroup;
           pGVar1->triCount = uVar15;
           pGVar1->vertIndexBase = uVar16;
@@ -678,27 +681,27 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
           pGVar1->argOffset = uVar3;
           pGVar1->argCount = uVar4;
           pGVar1->sortOrder = uVar17;
-          pBVar2 = &param_3[uVar11].bounds;
+          pBVar2 = &dst[uVar11].bounds;
           *(undefined8 *)&pBVar2->midPoint = uVar7;
           *(undefined8 *)((longlong)&pBVar2->midPoint + 8) = uVar8;
           *(undefined8 *)((longlong)&pBVar2->halfSize + 4) = uVar9;
           *(undefined8 *)(pBVar2 + 1) = uVar10;
           uVar11 = uVar21;
         }
-        uVar20 = param_1->triCount;
-        uVar21 = param_1->vertIndexBase;
-        uVar12 = *(undefined4 *)&param_1->field_0xc;
-        puVar6 = param_1->indices;
-        uVar3 = param_1->argOffset;
-        uVar4 = param_1->argCount;
-        uVar15 = param_1->sortOrder;
-        uVar7 = *(undefined8 *)&(param_1->bounds).midPoint;
-        uVar8 = *(undefined8 *)((longlong)&(param_1->bounds).midPoint + 8);
-        uVar9 = *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 4);
-        uVar10 = *(undefined8 *)&param_1->translucentShadowDensity;
+        uVar20 = src->triCount;
+        uVar21 = src->vertIndexBase;
+        uVar12 = *(undefined4 *)&src->field_0xc;
+        puVar6 = src->indices;
+        uVar3 = src->argOffset;
+        uVar4 = src->argCount;
+        uVar15 = src->sortOrder;
+        uVar7 = *(undefined8 *)&(src->bounds).midPoint;
+        uVar8 = *(undefined8 *)((longlong)&(src->bounds).midPoint + 8);
+        uVar9 = *(undefined8 *)((longlong)&(src->bounds).halfSize + 4);
+        uVar10 = *(undefined8 *)&src->translucentShadowDensity;
         uVar18 = uVar18 + 1;
-        pGVar19 = param_3 + uVar11;
-        pGVar19->drawGroup = param_1->drawGroup;
+        pGVar19 = dst + uVar11;
+        pGVar19->drawGroup = src->drawGroup;
         pGVar19->triCount = uVar20;
         pGVar19->vertIndexBase = uVar21;
         *(undefined4 *)&pGVar19->field_0xc = uVar12;
@@ -706,13 +709,13 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
         pGVar19->argOffset = uVar3;
         pGVar19->argCount = uVar4;
         pGVar19->sortOrder = uVar15;
-        pBVar2 = &param_3[uVar11].bounds;
+        pBVar2 = &dst[uVar11].bounds;
         *(undefined8 *)&pBVar2->midPoint = uVar7;
         *(undefined8 *)((longlong)&pBVar2->midPoint + 8) = uVar8;
         *(undefined8 *)((longlong)&pBVar2->halfSize + 4) = uVar9;
         *(undefined8 *)(pBVar2 + 1) = uVar10;
       }
-      param_1 = param_1 + 1;
+      src = src + 1;
       uVar23 = uVar23 - 1;
     } while (uVar23 != 0);
   }
@@ -726,46 +729,48 @@ R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 void __cdecl
-R_ReserveCodeSurfVertsInternal(uint *param_1,ushort *param_2,GfxCodeSurfGlob *param_3,uint param_4)
+R_ReserveCodeSurfVertsInternal
+          (uint *outVertIndexBase,ushort *outVertIndexOffset,GfxCodeSurfGlob *codeSurfGlob,
+          uint vertCount)
 
 {
   uint uVar1;
   ushort uVar2;
+  uint val;
   uint uVar3;
-  uint uVar4;
   
-  if (param_3->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (0xffff < param_4) {
+  if (0xffff < vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(vertCount <= GFX_CODESURF_VERT_INDEX_MAX)","%s");
   }
-  uVar1 = param_3->vertCount;
-  if (param_3->vertLimit < uVar1 + param_4) {
+  uVar1 = codeSurfGlob->vertCount;
+  if (codeSurfGlob->vertLimit < uVar1 + vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(newVertTotal <= codeSurfGlob->vertLimit)","%s");
   }
-  uVar4 = param_3->vertIndexBase;
-  if (uVar1 < uVar4) {
+  uVar3 = codeSurfGlob->vertIndexBase;
+  if (uVar1 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(oldVertTotal >= vertIndexBase)","%s");
   }
-  uVar3 = uVar1 - uVar4;
-  if (0xffff < uVar3 + param_4) {
-    param_3->vertIndexBase = uVar1;
-    uVar3 = 0;
-    uVar4 = uVar1;
+  val = uVar1 - uVar3;
+  if (0xffff < val + vertCount) {
+    codeSurfGlob->vertIndexBase = uVar1;
+    val = 0;
+    uVar3 = uVar1;
   }
-  *param_1 = uVar4;
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
-  *param_2 = uVar2;
-  param_3->vertCount = uVar1 + param_4;
+  *outVertIndexBase = uVar3;
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(val);
+  *outVertIndexOffset = uVar2;
+  codeSurfGlob->vertCount = uVar1 + vertCount;
   return;
 }
 
@@ -777,29 +782,31 @@ R_ReserveCodeSurfVertsInternal(uint *param_1,ushort *param_2,GfxCodeSurfGlob *pa
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 bool __cdecl
-R_ReserveCodeSurfVerts(GfxCodeSurfGlob *param_1,uint param_2,uint *param_3,ushort *param_4)
+R_ReserveCodeSurfVerts
+          (GfxCodeSurfGlob *codeSurfGlob,uint vertCount,uint *outVertIndexBase,
+          ushort *outVertIndexOffset)
 
 {
   bool bVar1;
   
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (param_1->vertLimit < param_2 + param_1->vertCount) {
-    if (param_1->vertLimitWarn == R_WARN_MAX_CODE_EMISSIVE_VERTS) {
+  if (codeSurfGlob->vertLimit < vertCount + codeSurfGlob->vertCount) {
+    if (codeSurfGlob->vertLimitWarn == R_WARN_MAX_CODE_EMISSIVE_VERTS) {
       Dvar_GetInt_Internal(r_emissive_surf_vert_limit);
-      R_WarnOncePerFrame(param_1->vertLimitWarn);
+      R_WarnOncePerFrame(codeSurfGlob->vertLimitWarn);
       bVar1 = false;
     }
     else {
-      R_WarnOncePerFrame(param_1->vertLimitWarn);
+      R_WarnOncePerFrame(codeSurfGlob->vertLimitWarn);
       bVar1 = false;
     }
   }
   else {
-    R_ReserveCodeSurfVertsInternal(param_3,param_4,param_1,param_2);
+    R_ReserveCodeSurfVertsInternal(outVertIndexBase,outVertIndexOffset,codeSurfGlob,vertCount);
     bVar1 = true;
   }
   return bVar1;
@@ -811,22 +818,23 @@ R_ReserveCodeSurfVerts(GfxCodeSurfGlob *param_1,uint param_2,uint *param_3,ushor
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-void __cdecl R_ReturnCodeSurfVerts(GfxCodeSurfGlob *param_1,uint param_2,GfxSpriteVertex *param_3)
+void __cdecl
+R_ReturnCodeSurfVerts(GfxCodeSurfGlob *codeSurfGlob,uint vertCount,GfxSpriteVertex *vertsIter)
 
 {
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (param_1->vertCount < param_2) {
+  if (codeSurfGlob->vertCount < vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"( codeSurfGlob->vertCount ) >= ( vertCount )",
                        "%s >= %s\n\t%i, %i");
   }
-  param_1->vertCount = param_1->vertCount - param_2;
-  if (param_1->vertCount < param_1->vertIndexBase) {
+  codeSurfGlob->vertCount = codeSurfGlob->vertCount - vertCount;
+  if (codeSurfGlob->vertCount < codeSurfGlob->vertIndexBase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->vertCount >= codeSurfGlob->vertIndexBase)"
@@ -842,28 +850,29 @@ void __cdecl R_ReturnCodeSurfVerts(GfxCodeSurfGlob *param_1,uint param_2,GfxSpri
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 bool __cdecl
-R_ReserveCodeSurfIndices(GfxCodeSurfGlob *param_1,uint param_2,r_double_index_t **param_3)
+R_ReserveCodeSurfIndices
+          (GfxCodeSurfGlob *codeSurfGlob,uint indexCount,r_double_index_t **indicesOut)
 
 {
   bool bVar1;
   
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if ((param_2 & 1) != 0) {
+  if ((indexCount & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(!(indexCount & 1))","%s");
   }
-  bVar1 = param_1->indexCount + param_2 <= param_1->indexLimit;
+  bVar1 = codeSurfGlob->indexCount + indexCount <= codeSurfGlob->indexLimit;
   if (bVar1) {
-    *param_3 = (r_double_index_t *)(param_1->indices + param_1->indexCount);
-    param_1->indexCount = param_1->indexCount + param_2;
+    *indicesOut = (r_double_index_t *)(codeSurfGlob->indices + codeSurfGlob->indexCount);
+    codeSurfGlob->indexCount = codeSurfGlob->indexCount + indexCount;
   }
   else {
-    R_WarnOncePerFrame(param_1->indexLimitWarn);
+    R_WarnOncePerFrame(codeSurfGlob->indexLimitWarn);
   }
   return bVar1;
 }
@@ -877,9 +886,9 @@ R_ReserveCodeSurfIndices(GfxCodeSurfGlob *param_1,uint param_2,r_double_index_t 
 
 bool __cdecl
 R_AllocateCodeSurfLightmap
-          (GfxCodeSurfGlob *param_1,GfxMeshLightingType param_2,uint param_3,uint param_4,
-          GfxMeshDataLightingInput **param_5,uint *param_6,float *param_7,float *param_8,
-          float *param_9)
+          (GfxCodeSurfGlob *codeSurfGlob,GfxMeshLightingType lightingType,uint lightingLevel,
+          uint activeLightGridsBitmask,GfxMeshDataLightingInput **lightIter,uint *outLightmapOffset,
+          float *outLightmapU,float *outLightmapV,float *outLightmapD)
 
 {
   uint *puVar1;
@@ -889,91 +898,94 @@ R_AllocateCodeSurfLightmap
   uint uVar5;
   int iVar6;
   uint uVar7;
-  GfxWarningType GVar8;
-  GfxMultiLightGridFXLightingBuffers *pGVar9;
-  longlong lVar10;
-  int iVar11;
+  GfxWarningType warnType;
+  GfxMultiLightGridFXLightingBuffers *pGVar8;
+  longlong lVar9;
+  int iVar10;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
-  int iVar14;
-  longlong lVar15;
-  bool bVar16;
+  int iVar13;
+  longlong lVar14;
+  bool bVar15;
   
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (param_2 < GFX_MESH_LIGHTING_COUNT) {
-    if (5 < param_3) {
+  if (lightingType < GFX_MESH_LIGHTING_COUNT) {
+    if (5 < lightingLevel) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x172,
                          ASSERT_TYPE_ASSERT,"(lightingLevel < 6)","%s");
     }
-    if (param_1->lightingLimit[(int)param_2][param_3] <
-        param_1->lightingCount[(int)param_2][param_3] + 1) {
-      GVar8 = R_WARN_FX_LIGHTING_INPUT_FULL;
+    if (codeSurfGlob->lightingLimit[(int)lightingType][lightingLevel] <
+        codeSurfGlob->lightingCount[(int)lightingType][lightingLevel] + 1) {
+      warnType = R_WARN_FX_LIGHTING_INPUT_FULL;
     }
     else {
-      uVar5 = Pow2TexturePacker<6,512>::GetOffset(param_1->lightmapPacker[(int)param_2],param_3);
+      uVar5 = Pow2TexturePacker<6,512>::GetOffset
+                        (codeSurfGlob->lightmapPacker[(int)lightingType],lightingLevel);
       if (uVar5 != 0xffffffff) {
-        *param_7 = (float)(uVar5 >> 0x10) * 0.001953125 + 0.0009765625;
-        *param_8 = (float)(uVar5 & 0xffff) * 0.001953125 + 0.0009765625;
-        iVar14 = 1 << ((byte)param_3 & 0x1f);
-        *param_9 = (float)iVar14 * 0.001953125 - 0.001953125;
-        *param_6 = uVar5;
-        uVar5 = param_1->lightingCount[(int)param_2][param_3];
-        *param_5 = param_1->lightingData[(int)param_2][param_3] + (int)uVar5;
-        puVar1 = param_1->lightingCount[(int)param_2] + param_3;
+        *outLightmapU = (float)(uVar5 >> 0x10) * 0.001953125 + 0.0009765625;
+        *outLightmapV = (float)(uVar5 & 0xffff) * 0.001953125 + 0.0009765625;
+        iVar13 = 1 << ((byte)lightingLevel & 0x1f);
+        *outLightmapD = (float)iVar13 * 0.001953125 - 0.001953125;
+        *outLightmapOffset = uVar5;
+        uVar5 = codeSurfGlob->lightingCount[(int)lightingType][lightingLevel];
+        *lightIter = codeSurfGlob->lightingData[(int)lightingType][lightingLevel] + (int)uVar5;
+        puVar1 = codeSurfGlob->lightingCount[(int)lightingType] + lightingLevel;
         *puVar1 = *puVar1 + 1;
-        if (param_1->lightGridBuffers != (GfxMultiLightGridFXLightingBuffers *)0x0) {
-          iVar11 = 0;
-          param_1->lightGridBuffers->lightGridsActive[(int)param_2][param_3][(int)uVar5] = param_4;
-          if (param_4 != 0) {
+        if (codeSurfGlob->lightGridBuffers != (GfxMultiLightGridFXLightingBuffers *)0x0) {
+          iVar10 = 0;
+          codeSurfGlob->lightGridBuffers->lightGridsActive[(int)lightingType][lightingLevel]
+          [(int)uVar5] = activeLightGridsBitmask;
+          if (activeLightGridsBitmask != 0) {
             iVar6 = (int)(uVar5 + ((int)uVar5 >> 0x1f & 0x3fU)) >> 6;
-            lVar15 = (longlong)iVar6;
-            iVar11 = 0;
+            lVar14 = (longlong)iVar6;
+            iVar10 = 0;
             do {
               iVar4 = 0;
-              for (uVar7 = param_4; (uVar7 & 1) == 0; uVar7 = uVar7 >> 1 | 0x80000000) {
+              for (uVar7 = activeLightGridsBitmask; (uVar7 & 1) == 0;
+                  uVar7 = uVar7 >> 1 | 0x80000000) {
                 iVar4 = iVar4 + 1;
               }
-              lVar10 = (longlong)iVar4;
-              pGVar9 = param_1->lightGridBuffers;
-              puVar1 = pGVar9->lightGridLightingCount[(int)param_2][param_3] + lVar10;
+              lVar9 = (longlong)iVar4;
+              pGVar8 = codeSurfGlob->lightGridBuffers;
+              puVar1 = pGVar8->lightGridLightingCount[(int)lightingType][lightingLevel] + lVar9;
               *puVar1 = *puVar1 + 1;
-              uVar7 = pGVar9->lightGridLightingCount[(int)param_2][param_3][lVar10];
-              pGVar9 = param_1->lightGridBuffers;
-              iVar3 = pGVar9->lightGridLightingElemsPrefixSumBufferLastEntry[(int)param_2][param_3]
-                      [lVar10];
-              lVar13 = (longlong)
-                       (pGVar9->lightGridLightingElemsPrefixSumBufferLastEntryIndex[(int)param_2]
-                        [param_3][lVar10] + 1);
-              if (lVar13 < lVar15) {
-                lVar12 = lVar15 - lVar13;
-                lVar13 = (lVar10 + lVar13 * 0x14) * 4;
+              uVar7 = pGVar8->lightGridLightingCount[(int)lightingType][lightingLevel][lVar9];
+              pGVar8 = codeSurfGlob->lightGridBuffers;
+              iVar3 = pGVar8->lightGridLightingElemsPrefixSumBufferLastEntry[(int)lightingType]
+                      [lightingLevel][lVar9];
+              lVar12 = (longlong)
+                       (pGVar8->lightGridLightingElemsPrefixSumBufferLastEntryIndex
+                        [(int)lightingType][lightingLevel][lVar9] + 1);
+              if (lVar12 < lVar14) {
+                lVar11 = lVar14 - lVar12;
+                lVar12 = (lVar9 + lVar12 * 0x14) * 4;
                 do {
                   *(int *)((longlong)
-                           param_1->lightGridBuffers->lightGridLightingElemsPrefixSum[(int)param_2]
-                           [param_3]->entry + lVar13) = iVar3;
-                  lVar12 = lVar12 + -1;
-                  lVar13 = lVar13 + 0x50;
-                } while (lVar12 != 0);
-                pGVar9 = param_1->lightGridBuffers;
+                           codeSurfGlob->lightGridBuffers->lightGridLightingElemsPrefixSum
+                           [(int)lightingType][lightingLevel]->entry + lVar12) = iVar3;
+                  lVar11 = lVar11 + -1;
+                  lVar12 = lVar12 + 0x50;
+                } while (lVar11 != 0);
+                pGVar8 = codeSurfGlob->lightGridBuffers;
               }
-              iVar11 = iVar11 + 1;
-              pGVar9->lightGridLightingElemsPrefixSum[(int)param_2][param_3][lVar15].entry[lVar10] =
-                   uVar7;
-              param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry
-              [(int)param_2][param_3][lVar10] = uVar7;
-              param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntryIndex
-              [(int)param_2][param_3][lVar10] = iVar6;
+              iVar10 = iVar10 + 1;
+              pGVar8->lightGridLightingElemsPrefixSum[(int)lightingType][lightingLevel][lVar14].
+              entry[lVar9] = uVar7;
+              codeSurfGlob->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry
+              [(int)lightingType][lightingLevel][lVar9] = uVar7;
+              codeSurfGlob->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntryIndex
+              [(int)lightingType][lightingLevel][lVar9] = iVar6;
               uVar7 = 1 << ((byte)iVar4 & 0x1f);
-              bVar16 = uVar7 != param_4;
-              param_4 = param_4 ^ uVar7;
-            } while (bVar16);
+              bVar15 = uVar7 != activeLightGridsBitmask;
+              activeLightGridsBitmask = activeLightGridsBitmask ^ uVar7;
+            } while (bVar15);
           }
-          plVar2 = param_1->lightGridBuffers->lightGridDataCount + (int)param_2;
+          plVar2 = codeSurfGlob->lightGridBuffers->lightGridDataCount + (int)lightingType;
           if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -983,24 +995,24 @@ R_AllocateCodeSurfLightmap
           }
           LOCK();
           uVar7 = *plVar2;
-          *plVar2 = *plVar2 + iVar14 * iVar14 * iVar11;
+          *plVar2 = *plVar2 + iVar13 * iVar13 * iVar10;
           UNLOCK();
-          if ((int)param_1->lightGridBuffers->lightGridDataLimit[(int)param_2] <
-              param_1->lightGridBuffers->lightGridDataCount[(int)param_2]) {
+          if ((int)codeSurfGlob->lightGridBuffers->lightGridDataLimit[(int)lightingType] <
+              codeSurfGlob->lightGridBuffers->lightGridDataCount[(int)lightingType]) {
             R_WarnOncePerFrame(R_WARN_FX_INTERMEDIATE_FULL);
-            pGVar9 = param_1->lightGridBuffers;
-            uVar7 = pGVar9->lightGridDataLimit[(int)param_2];
+            pGVar8 = codeSurfGlob->lightGridBuffers;
+            uVar7 = pGVar8->lightGridDataLimit[(int)lightingType];
           }
           else {
-            pGVar9 = param_1->lightGridBuffers;
+            pGVar8 = codeSurfGlob->lightGridBuffers;
           }
-          pGVar9->lightGridsDataOffset[(int)param_2][param_3][(int)uVar5] = uVar7;
+          pGVar8->lightGridsDataOffset[(int)lightingType][lightingLevel][(int)uVar5] = uVar7;
         }
         return true;
       }
-      GVar8 = R_WARN_FX_LIGHTMAP_FULL;
+      warnType = R_WARN_FX_LIGHTMAP_FULL;
     }
-    R_WarnOncePerFrame(GVar8);
+    R_WarnOncePerFrame(warnType);
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -1019,8 +1031,8 @@ R_AllocateCodeSurfLightmap
 
 bool __cdecl
 R_ReserveVertCodeSurfBuffers
-          (GfxCodeSurfBuffers *param_1,GfxCodeSurfGlob *param_2,uint param_3,uint param_4,
-          uint param_5)
+          (GfxCodeSurfBuffers *outBuffers,GfxCodeSurfGlob *codeSurfGlob,uint vertCount,
+          uint indexCount,uint argCount)
 
 {
   uint uVar1;
@@ -1032,51 +1044,51 @@ R_ReserveVertCodeSurfBuffers
   ushort local_res18 [4];
   uint local_res20 [2];
   
-  if (param_2->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if ((param_4 & 1) != 0) {
+  if ((indexCount & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(!(indexCount & 1))","%s");
   }
-  if (0xffff < param_3) {
+  if (0xffff < vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(vertCount <= GFX_CODESURF_VERT_INDEX_MAX)","%s");
   }
-  if (param_2->vertLimit < param_3 + param_2->vertCount) {
-    if (param_2->vertLimitWarn == R_WARN_MAX_CODE_EMISSIVE_VERTS) {
+  if (codeSurfGlob->vertLimit < vertCount + codeSurfGlob->vertCount) {
+    if (codeSurfGlob->vertLimitWarn == R_WARN_MAX_CODE_EMISSIVE_VERTS) {
       Dvar_GetInt_Internal(r_emissive_surf_vert_limit);
-      R_WarnOncePerFrame(param_2->vertLimitWarn);
+      R_WarnOncePerFrame(codeSurfGlob->vertLimitWarn);
       return false;
     }
-    R_WarnOncePerFrame(param_2->vertLimitWarn);
+    R_WarnOncePerFrame(codeSurfGlob->vertLimitWarn);
     return false;
   }
-  uVar2 = param_2->indexCount;
-  uVar6 = param_4 + uVar2;
-  if (param_2->indexLimit < uVar6) {
-    R_WarnOncePerFrame(param_2->indexLimitWarn);
+  uVar2 = codeSurfGlob->indexCount;
+  uVar6 = indexCount + uVar2;
+  if (codeSurfGlob->indexLimit < uVar6) {
+    R_WarnOncePerFrame(codeSurfGlob->indexLimitWarn);
     return false;
   }
-  uVar3 = param_2->argsCount;
-  uVar1 = uVar3 + param_5;
-  bVar5 = uVar1 <= param_2->argsLimit;
+  uVar3 = codeSurfGlob->argsCount;
+  uVar1 = uVar3 + argCount;
+  bVar5 = uVar1 <= codeSurfGlob->argsLimit;
   if (bVar5) {
-    R_ReserveCodeSurfVertsInternal(local_res20,local_res18,param_2,param_3);
-    puVar4 = param_2->indices;
-    param_1->argOffset = uVar3;
-    param_1->vertIndexBase = local_res20[0];
-    param_1->vertIndexOffset = local_res18[0];
-    param_1->indices = (r_double_index_t *)(puVar4 + uVar2);
-    param_2->indexCount = uVar6;
-    param_2->argsCount = uVar1;
+    R_ReserveCodeSurfVertsInternal(local_res20,local_res18,codeSurfGlob,vertCount);
+    puVar4 = codeSurfGlob->indices;
+    outBuffers->argOffset = uVar3;
+    outBuffers->vertIndexBase = local_res20[0];
+    outBuffers->vertIndexOffset = local_res18[0];
+    outBuffers->indices = (r_double_index_t *)(puVar4 + uVar2);
+    codeSurfGlob->indexCount = uVar6;
+    codeSurfGlob->argsCount = uVar1;
   }
   else {
-    R_WarnOncePerFrame(param_2->argsLimitWarn);
+    R_WarnOncePerFrame(codeSurfGlob->argsLimitWarn);
   }
   return bVar5;
 }
@@ -1090,21 +1102,21 @@ R_ReserveVertCodeSurfBuffers
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-MaterialTechniqueSet * __cdecl Material_GetTechniqueSet(Material *param_1)
+MaterialTechniqueSet * __cdecl Material_GetTechniqueSet(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1d0,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1d1,
                        ASSERT_TYPE_ASSERT,"( ( material->techniqueSet ) )","( material->name ) = %s"
                       );
   }
-  return param_1->techniqueSet;
+  return material->techniqueSet;
 }
 
 
@@ -1115,7 +1127,8 @@ MaterialTechniqueSet * __cdecl Material_GetTechniqueSet(Material *param_1)
 
 bool __cdecl
 R_ReserveQuadCodeSurfBuffers
-          (GfxCodeSurfBuffers *param_1,GfxCodeSurfGlob *param_2,uint param_3,uint param_4)
+          (GfxCodeSurfBuffers *outBuffers,GfxCodeSurfGlob *codeSurfGlob,uint quadCount,uint argCount
+          )
 
 {
   uint uVar1;
@@ -1125,75 +1138,75 @@ R_ReserveQuadCodeSurfBuffers
   ushort *puVar5;
   bool bVar6;
   ushort uVar7;
+  uint val;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  if (param_2->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x1e7,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (0x3fff < param_3) {
+  if (0x3fff < quadCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(quadCount <= GFX_CODESURF_QUAD_INDEX_MAX)","%s");
   }
-  if (param_2->quadLimit < param_3 + param_2->quadCount) {
-    R_WarnOncePerFrame(param_2->quadLimitWarn);
+  if (codeSurfGlob->quadLimit < quadCount + codeSurfGlob->quadCount) {
+    R_WarnOncePerFrame(codeSurfGlob->quadLimitWarn);
     return false;
   }
-  uVar2 = param_2->indexCount;
-  uVar1 = uVar2 + param_3 * 6;
-  if (param_2->indexLimit < uVar1) {
-    R_WarnOncePerFrame(param_2->indexLimitWarn);
+  uVar2 = codeSurfGlob->indexCount;
+  uVar1 = uVar2 + quadCount * 6;
+  if (codeSurfGlob->indexLimit < uVar1) {
+    R_WarnOncePerFrame(codeSurfGlob->indexLimitWarn);
     return false;
   }
-  uVar3 = param_2->argsCount;
-  uVar10 = uVar3 + param_4;
-  if (param_2->argsLimit < uVar10) {
-    R_WarnOncePerFrame(param_2->argsLimitWarn);
+  uVar3 = codeSurfGlob->argsCount;
+  uVar9 = uVar3 + argCount;
+  if (codeSurfGlob->argsLimit < uVar9) {
+    R_WarnOncePerFrame(codeSurfGlob->argsLimitWarn);
     bVar6 = false;
   }
   else {
-    if (param_2->allowProcess == 0) {
+    if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x132,
                          ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
     }
-    if (0x3fff < param_3) {
+    if (0x3fff < quadCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x133,
                          ASSERT_TYPE_ASSERT,"(quadCount <= GFX_CODESURF_QUAD_INDEX_MAX)","%s");
     }
-    uVar4 = param_2->quadCount;
-    if (param_2->quadLimit < uVar4 + param_3) {
+    uVar4 = codeSurfGlob->quadCount;
+    if (codeSurfGlob->quadLimit < uVar4 + quadCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x137,
                          ASSERT_TYPE_ASSERT,"(newQuadTotal <= codeSurfGlob->quadLimit)","%s");
     }
-    uVar9 = param_2->quadIndexBase;
-    if (uVar4 < uVar9) {
+    uVar8 = codeSurfGlob->quadIndexBase;
+    if (uVar4 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x13a,
                          ASSERT_TYPE_ASSERT,"(oldQuadTotal >= quadIndexBase)","%s");
     }
-    uVar8 = uVar4 - uVar9;
-    if (0x3fff < uVar8 + param_3) {
-      param_2->quadIndexBase = uVar4;
-      uVar8 = 0;
-      uVar9 = uVar4;
+    val = uVar4 - uVar8;
+    if (0x3fff < val + quadCount) {
+      codeSurfGlob->quadIndexBase = uVar4;
+      val = 0;
+      uVar8 = uVar4;
     }
-    uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
-    puVar5 = param_2->indices;
-    param_2->quadCount = uVar4 + param_3;
-    param_1->vertIndexOffset = uVar7 << 2;
-    param_1->indices = (r_double_index_t *)(puVar5 + uVar2);
-    param_1->vertIndexBase = uVar9 * 4;
-    param_1->argOffset = uVar3;
-    param_2->indexCount = uVar1;
+    uVar7 = truncate_cast<unsigned_short,unsigned_int>(val);
+    puVar5 = codeSurfGlob->indices;
+    codeSurfGlob->quadCount = uVar4 + quadCount;
+    outBuffers->vertIndexOffset = uVar7 << 2;
+    outBuffers->indices = (r_double_index_t *)(puVar5 + uVar2);
+    outBuffers->vertIndexBase = uVar8 * 4;
+    outBuffers->argOffset = uVar3;
+    codeSurfGlob->indexCount = uVar1;
     bVar6 = true;
-    param_2->argsCount = uVar10;
+    codeSurfGlob->argsCount = uVar9;
   }
   return bVar6;
 }
@@ -1207,19 +1220,19 @@ R_ReserveQuadCodeSurfBuffers
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_HasTechnique(Material *param_1,MaterialTechniqueType param_2)
+bool __cdecl Material_HasTechnique(Material *material,MaterialTechniqueType techType)
 
 {
   bool bVar1;
-  MaterialTechniqueSet *pMVar2;
+  MaterialTechniqueSet *techSet;
   
-  pMVar2 = Material_GetTechniqueSet(param_1);
-  if (pMVar2 == (MaterialTechniqueSet *)0x0) {
+  techSet = Material_GetTechniqueSet(material);
+  if (techSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x203,
                        ASSERT_TYPE_ASSERT,"(techSet)","%s");
   }
-  bVar1 = Material_TechSetHasTechnique(pMVar2,param_2);
+  bVar1 = Material_TechSetHasTechnique(techSet,techType);
   return bVar1;
 }
 
@@ -1229,15 +1242,15 @@ bool __cdecl Material_HasTechnique(Material *param_1,MaterialTechniqueType param
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-vec4_t * __cdecl R_GetCodeSurfArgs(GfxCodeSurfGlob *param_1,uint param_2)
+vec4_t * __cdecl R_GetCodeSurfArgs(GfxCodeSurfGlob *codeSurfGlob,uint argOffset)
 
 {
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  return param_1->outCodeSurfArgsMain + param_2;
+  return codeSurfGlob->outCodeSurfArgsMain + argOffset;
 }
 
 
@@ -1246,10 +1259,10 @@ vec4_t * __cdecl R_GetCodeSurfArgs(GfxCodeSurfGlob *param_1,uint param_2)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-r_double_index_t * __cdecl R_GetCodeSurfIndices(GfxCodeSurfGlob *param_1)
+r_double_index_t * __cdecl R_GetCodeSurfIndices(GfxCodeSurfGlob *codeSurfGlob)
 
 {
-  return (r_double_index_t *)param_1->indices;
+  return (r_double_index_t *)codeSurfGlob->indices;
 }
 
 
@@ -1276,21 +1289,21 @@ r_double_index_t * __cdecl R_GetCodeSurfIndices(GfxCodeSurfGlob *param_1)
 
 void __cdecl
 R_AccumulateMaterialRenderTechflagsEmissiveTech
-          (Material *param_1,GfxViewMaterialRenderFeatures *param_2)
+          (Material *material,GfxViewMaterialRenderFeatures *renderFeatures)
 
 {
   byte bVar1;
   ushort uVar2;
   Material *pMVar3;
-  MaterialTechniqueSet *pMVar4;
-  MaterialTechnique *pMVar5;
+  MaterialTechniqueSet *techSet;
+  MaterialTechnique *pMVar4;
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x216,
                        ASSERT_TYPE_ASSERT,"(mtl)","%s");
   }
-  uVar2 = (param_1->drawSurf).fields.materialSortedIndex;
+  uVar2 = (material->drawSurf).fields.materialSortedIndex;
   if (uVar2 == 0xafff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x218,
@@ -1305,7 +1318,7 @@ R_AccumulateMaterialRenderTechflagsEmissiveTech
                        "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
   }
   pMVar3 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar2]);
-  if (pMVar3 != param_1) {
+  if (pMVar3 != material) {
     if (rgp.materialCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
@@ -1320,15 +1333,15 @@ R_AccumulateMaterialRenderTechflagsEmissiveTech
                        "%s\n\t\'%s\' \'%s\'");
   }
   bVar1 = g_drawConsts.sortedMaterialKeys[uVar2];
-  pMVar4 = Material_GetTechniqueSet(param_1);
-  if (pMVar4 == (MaterialTechniqueSet *)0x0) {
+  techSet = Material_GetTechniqueSet(material);
+  if (techSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                        ASSERT_TYPE_ASSERT,"(techSet)","%s");
   }
-  pMVar5 = Material_GetTechSetTechnique(pMVar4,TECHNIQUE_DEFAULT);
+  pMVar4 = Material_GetTechSetTechnique(techSet,TECHNIQUE_DEFAULT);
   if (rg.distortion == false) {
-    if ((bVar1 < s_world.sortKeyEffectDistortion) && ((pMVar5->flags & 2) != 0)) {
+    if ((bVar1 < s_world.sortKeyEffectDistortion) && ((pMVar4->flags & 2) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x228,
                          ASSERT_TYPE_ASSERT,
@@ -1336,8 +1349,8 @@ R_AccumulateMaterialRenderTechflagsEmissiveTech
                          ,"%s");
     }
   }
-  else if (((pMVar5->flags & 2) != 0) && (s_world.sortKeyEffectDistortion <= bVar1)) {
-    *param_2 = *param_2 | GFX_VIEW_MTL_FEAT_POST_LIT_RESOLVE_1;
+  else if (((pMVar4->flags & 2) != 0) && (s_world.sortKeyEffectDistortion <= bVar1)) {
+    *renderFeatures = *renderFeatures | GFX_VIEW_MTL_FEAT_POST_LIT_RESOLVE_1;
     return;
   }
   return;
@@ -1367,27 +1380,27 @@ R_AccumulateMaterialRenderTechflagsEmissiveTech
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_AddCodeSurf(GfxCodeSurfGlob *param_1,GfxCodeSurfArgs *param_2)
+void __cdecl R_AddCodeSurf(GfxCodeSurfGlob *codeSurfGlob,GfxCodeSurfArgs *codeSurfArgs)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  Material *pMVar6;
-  r_double_index_t *prVar7;
-  undefined8 uVar8;
-  bool bVar9;
-  ushort uVar10;
-  ThreadContext TVar11;
-  void *pvVar12;
-  Material *pMVar13;
-  uint uVar14;
-  GfxCodeSurf *pGVar15;
+  uint val;
+  uint val_00;
+  Material *material;
+  r_double_index_t *prVar4;
+  undefined8 uVar5;
+  bool bVar6;
+  ushort uVar7;
+  ThreadContext threadContext;
+  void *pvVar8;
+  Material *pMVar9;
+  uint uVar10;
+  GfxCodeSurf *pGVar11;
   
-  pvVar12 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar12 + 0x17f8);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x17f8);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1408,8 +1421,8 @@ void __cdecl R_AddCodeSurf(GfxCodeSurfGlob *param_1,GfxCodeSurfArgs *param_2)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar12 + 0x828);
-  if (*puVar2 < (longlong)pvVar12 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1423,62 +1436,62 @@ void __cdecl R_AddCodeSurf(GfxCodeSurfGlob *param_1,GfxCodeSurfArgs *param_2)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar12 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar8 = rdtsc();
-  *(int *)((longlong)pvVar12 + (longlong)(int)*puVar1 * 4 + 0x1800) = (int)uVar8;
-  bVar9 = Sys_HasValidCurrentThreadContext();
-  if (bVar9) {
-    TVar11 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x1800) = (int)uVar5;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar11 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar11,0x65,(char *)0x0,0);
-  pMVar6 = param_2->material;
-  prVar7 = param_2->indices;
-  uVar3 = param_2->indexCount;
-  uVar4 = param_2->argOffset;
-  uVar5 = param_2->argCount;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x65,(char *)0x0,0);
+  material = codeSurfArgs->material;
+  prVar4 = codeSurfArgs->indices;
+  uVar3 = codeSurfArgs->indexCount;
+  val = codeSurfArgs->argOffset;
+  val_00 = codeSurfArgs->argCount;
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"(indexCount)","%s");
   }
-  if (param_1->allowProcess == 0) {
+  if (codeSurfGlob->allowProcess == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->allowProcess)","%s");
   }
-  if (pMVar6 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c7,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  if (pMVar6->name == (char *)0x0) {
+  if (material->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c8,
                        ASSERT_TYPE_ASSERT,"(handle->name)","%s");
   }
-  if (*pMVar6->name == '\0') {
+  if (*material->name == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c9,
                        ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
   }
-  uVar10 = (pMVar6->drawSurf).fields.materialSortedIndex;
-  if (rgp.materialCount <= uVar10) {
+  uVar7 = (material->drawSurf).fields.materialSortedIndex;
+  if (rgp.materialCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                        "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
   }
-  pMVar13 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar10]);
-  if (pMVar13 != pMVar6) {
+  pMVar9 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar7]);
+  if (pMVar9 != material) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x248,
                        ASSERT_TYPE_ASSERT,
@@ -1486,63 +1499,64 @@ void __cdecl R_AddCodeSurf(GfxCodeSurfGlob *param_1,GfxCodeSurfArgs *param_2)
                        ,"%s");
   }
   if (rg.distortion == false) {
-    if (pMVar6->techniqueSet == (MaterialTechniqueSet *)0x0) {
+    if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    if ((pMVar6->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_142221a66;
+    if ((material->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_142221a66;
   }
-  if (param_1->surfCount < param_1->surfLimit) {
-    if (param_1->surfList == GFX_CODE_SURFLIST_EMISSIVE) {
-      bVar9 = Material_HasTechnique(pMVar6,TECHNIQUE_DEFAULT);
-      if (!bVar9) {
+  if (codeSurfGlob->surfCount < codeSurfGlob->surfLimit) {
+    if (codeSurfGlob->surfList == GFX_CODE_SURFLIST_EMISSIVE) {
+      bVar6 = Material_HasTechnique(material,TECHNIQUE_DEFAULT);
+      if (!bVar6) {
         R_WarnOncePerFrame(R_WARN_NONEMISSIVE_FX_MATERIAL);
         goto LAB_142221a66;
       }
-      R_AccumulateMaterialRenderTechflagsEmissiveTech(pMVar6,param_1->matRenderFeatures);
+      R_AccumulateMaterialRenderTechflagsEmissiveTech(material,codeSurfGlob->matRenderFeatures);
     }
-    else if (param_1->surfList == GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
-      bVar9 = Material_HasTechnique(pMVar6,TECHNIQUE_BUILD_TRANS_SHADOWMAP);
-      if (!bVar9) {
+    else if (codeSurfGlob->surfList == GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
+      bVar6 = Material_HasTechnique(material,TECHNIQUE_BUILD_TRANS_SHADOWMAP);
+      if (!bVar6) {
         R_WarnOncePerFrame(R_WARN_NONSHADOW_FX_MATERIAL);
         goto LAB_142221a66;
       }
     }
-    uVar14 = param_1->surfCount;
-    param_1->surfCount = uVar14 + 1;
-    pGVar15 = param_1->codeSurfsMain + uVar14;
-    (pGVar15->drawGroup).fields.materialSortedIndex = (pMVar6->drawSurf).fields.materialSortedIndex;
-    (pGVar15->drawGroup).packed = (pGVar15->drawGroup).packed & 0xfffeffff;
-    uVar14 = (pMVar6->materialType & 0x2000 | 0x18000) << 5 |
-             (pGVar15->drawGroup).packed & 0xfe33ffff;
-    (pGVar15->drawGroup).packed = uVar14;
-    uVar14 = ((uint)param_2->flags << 0x19 ^ uVar14) & 0x2000000 ^ uVar14;
-    (pGVar15->drawGroup).packed = uVar14;
-    (pGVar15->drawGroup).packed = ((uint)param_2->flags << 0x10 ^ uVar14) & 0x20000 ^ uVar14;
-    pGVar15->triCount = uVar3 / 3;
-    pGVar15->vertIndexBase = param_2->vertIndexBase;
-    pGVar15->indices = prVar7->value;
-    if ((uVar5 == 0) && (uVar4 != 0)) {
+    uVar10 = codeSurfGlob->surfCount;
+    codeSurfGlob->surfCount = uVar10 + 1;
+    pGVar11 = codeSurfGlob->codeSurfsMain + uVar10;
+    (pGVar11->drawGroup).fields.materialSortedIndex =
+         (material->drawSurf).fields.materialSortedIndex;
+    (pGVar11->drawGroup).packed = (pGVar11->drawGroup).packed & 0xfffeffff;
+    uVar10 = (material->materialType & 0x2000 | 0x18000) << 5 |
+             (pGVar11->drawGroup).packed & 0xfe33ffff;
+    (pGVar11->drawGroup).packed = uVar10;
+    uVar10 = ((uint)codeSurfArgs->flags << 0x19 ^ uVar10) & 0x2000000 ^ uVar10;
+    (pGVar11->drawGroup).packed = uVar10;
+    (pGVar11->drawGroup).packed = ((uint)codeSurfArgs->flags << 0x10 ^ uVar10) & 0x20000 ^ uVar10;
+    pGVar11->triCount = uVar3 / 3;
+    pGVar11->vertIndexBase = codeSurfArgs->vertIndexBase;
+    pGVar11->indices = prVar4->value;
+    if ((val_00 == 0) && (val != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x278,
                          ASSERT_TYPE_ASSERT,"(argCount != 0 || argOffset == 0)","%s");
     }
-    if (param_1->argsLimit <= uVar4) {
+    if (codeSurfGlob->argsLimit <= val) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x279,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( argOffset ) < (unsigned)( codeSurfGlob->argsLimit )",
                          "argOffset doesn\'t index codeSurfGlob->argsLimit\n\t%i not in [0, %i)");
     }
-    uVar10 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-    pGVar15->argCount = uVar10;
-    uVar10 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-    pGVar15->argOffset = uVar10;
-    pGVar15->sortOrder = param_2->sortOrder;
+    uVar7 = truncate_cast<unsigned_short,unsigned_int>(val_00);
+    pGVar11->argCount = uVar7;
+    uVar7 = truncate_cast<unsigned_short,unsigned_int>(val);
+    pGVar11->argOffset = uVar7;
+    pGVar11->sortOrder = codeSurfArgs->sortOrder;
   }
   else {
-    R_WarnOncePerFrame(param_1->surfLimitWarn);
+    R_WarnOncePerFrame(codeSurfGlob->surfLimitWarn);
   }
 LAB_142221a66:
   Profile_EndInternal((double *)0x0);
@@ -1561,10 +1575,10 @@ LAB_142221a66:
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 void __cdecl
-R_AddCode3DQuadSurf(GfxCodeSurfGlob *param_1,uint param_2,ushort param_3,r_double_index_t *param_4,
-                   vec3_t *param_5,tmat33_t<vec3_t> *param_6,float param_7,float param_8,
-                   float param_9,float param_10,float param_11,float param_12,vec4_t *param_13,
-                   Material *param_14)
+R_AddCode3DQuadSurf(GfxCodeSurfGlob *codeSurfGlob,uint vertIndexBase,ushort vertIndexOffset,
+                   r_double_index_t *indices,vec3_t *center,tmat33_t<vec3_t> *axis,float width,
+                   float height,float s0,float t0,float s1,float t1,vec4_t *color,Material *material
+                   )
 
 {
   float fVar1;
@@ -1581,31 +1595,31 @@ R_AddCode3DQuadSurf(GfxCodeSurfGlob *param_1,uint param_2,ushort param_3,r_doubl
   undefined4 local_f8;
   GfxCodeSurfArgs local_f0 [3];
   
-  if (param_4 == (r_double_index_t *)0x0) {
+  if (indices == (r_double_index_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(indices)","%s");
   }
-  local_f8 = CONCAT22(param_3 + 1,param_3);
-  *(undefined4 *)param_4->value = local_f8;
-  local_f8 = CONCAT22(param_3 + 2,param_3 + 2);
-  *(undefined4 *)param_4[1].value = local_f8;
-  local_f8 = CONCAT22(param_3,param_3 + 3);
-  *(undefined4 *)param_4[2].value = local_f8;
-  local_f0[0].material = param_14;
+  local_f8 = CONCAT22(vertIndexOffset + 1,vertIndexOffset);
+  *(undefined4 *)indices->value = local_f8;
+  local_f8 = CONCAT22(vertIndexOffset + 2,vertIndexOffset + 2);
+  *(undefined4 *)indices[1].value = local_f8;
+  local_f8 = CONCAT22(vertIndexOffset,vertIndexOffset + 3);
+  *(undefined4 *)indices[2].value = local_f8;
+  local_f0[0].material = material;
   local_f0[0].fxName = "(code)";
   local_f0[0].indexCount = 6;
   local_f0[0].argOffset = 0;
   local_f0[0].argCount = 0;
   local_f0[0].sortOrder = 0;
   local_f0[0].flags = '\0';
-  local_f0[0].vertIndexBase = param_2;
-  local_f0[0].indices = param_4;
-  R_AddCodeSurf(param_1,local_f0);
-  fVar5 = param_7 * 0.5;
-  fVar6 = param_8 * -0.5;
-  fVar10 = param_8 * 0.5;
-  if (param_1->vertLimit <= param_3 + param_2) {
+  local_f0[0].vertIndexBase = vertIndexBase;
+  local_f0[0].indices = indices;
+  R_AddCodeSurf(codeSurfGlob,local_f0);
+  fVar5 = width * 0.5;
+  fVar6 = height * -0.5;
+  fVar10 = height * 0.5;
+  if (codeSurfGlob->vertLimit <= vertIndexOffset + vertIndexBase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,
@@ -1614,77 +1628,77 @@ R_AddCode3DQuadSurf(GfxCodeSurfGlob *param_1,uint param_2,ushort param_3,r_doubl
     ;
   }
   fVar9 = -fVar6;
-  fVar1 = (param_6->_s_1).row1.v[1];
-  fVar2 = (param_6->_s_1).row2.v[1];
-  fVar3 = (param_6->_s_1).row1.v[2];
-  fVar4 = (param_6->_s_1).row2.v[2];
+  fVar1 = (axis->_s_1).row1.v[1];
+  fVar2 = (axis->_s_1).row2.v[1];
+  fVar3 = (axis->_s_1).row1.v[2];
+  fVar4 = (axis->_s_1).row2.v[2];
   fVar11 = -fVar5;
-  pGVar7 = param_1->verts + (param_3 + param_2);
-  (pGVar7->xyz).v[0] = fVar10 * param_6->m[2].v[0] + fVar5 * param_6->m[1].v[0] + param_5->v[0];
-  (pGVar7->xyz).v[1] = fVar10 * fVar2 + fVar5 * fVar1 + param_5->v[1];
-  (pGVar7->xyz).v[2] = fVar10 * fVar4 + fVar5 * fVar3 + param_5->v[2];
+  pGVar7 = codeSurfGlob->verts + (vertIndexOffset + vertIndexBase);
+  (pGVar7->xyz).v[0] = fVar10 * axis->m[2].v[0] + fVar5 * axis->m[1].v[0] + center->v[0];
+  (pGVar7->xyz).v[1] = fVar10 * fVar2 + fVar5 * fVar1 + center->v[1];
+  (pGVar7->xyz).v[2] = fVar10 * fVar4 + fVar5 * fVar3 + center->v[2];
   pGVar7->extraData = 0;
-  (pGVar7->color).v[0] = param_13->v[0];
-  (pGVar7->color).v[1] = param_13->v[1];
-  (pGVar7->color).v[2] = param_13->v[2];
-  (pGVar7->color).v[3] = param_13->v[3];
+  (pGVar7->color).v[0] = color->v[0];
+  (pGVar7->color).v[1] = color->v[1];
+  (pGVar7->color).v[2] = color->v[2];
+  (pGVar7->color).v[3] = color->v[3];
   pGVar7->normal = 0;
   pGVar7->tangentBinormalSign = 0;
-  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_9),0);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_10),0x10);
+  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s0),0);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)t0),0x10);
   auVar8 = vcvtps2ph_f16c(auVar8,0);
   (pGVar7->texCoord).packed = auVar8._0_4_;
-  fVar1 = (param_6->_s_1).row1.v[1];
-  fVar2 = (param_6->_s_1).row2.v[1];
-  fVar3 = (param_6->_s_1).row1.v[2];
-  fVar4 = (param_6->_s_1).row2.v[2];
-  pGVar7[1].xyz.v[0] = fVar9 * param_6->m[2].v[0] + fVar11 * param_6->m[1].v[0] + param_5->v[0];
-  pGVar7[1].xyz.v[1] = fVar9 * fVar2 + fVar11 * fVar1 + param_5->v[1];
+  fVar1 = (axis->_s_1).row1.v[1];
+  fVar2 = (axis->_s_1).row2.v[1];
+  fVar3 = (axis->_s_1).row1.v[2];
+  fVar4 = (axis->_s_1).row2.v[2];
+  pGVar7[1].xyz.v[0] = fVar9 * axis->m[2].v[0] + fVar11 * axis->m[1].v[0] + center->v[0];
+  pGVar7[1].xyz.v[1] = fVar9 * fVar2 + fVar11 * fVar1 + center->v[1];
   fVar10 = -fVar10;
-  pGVar7[1].xyz.v[2] = fVar9 * fVar4 + fVar11 * fVar3 + param_5->v[2];
+  pGVar7[1].xyz.v[2] = fVar9 * fVar4 + fVar11 * fVar3 + center->v[2];
   pGVar7[1].extraData = 0;
-  pGVar7[1].color.v[0] = param_13->v[0];
-  pGVar7[1].color.v[1] = param_13->v[1];
-  pGVar7[1].color.v[2] = param_13->v[2];
-  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_11),0);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_10),0x10);
-  pGVar7[1].color.v[3] = param_13->v[3];
+  pGVar7[1].color.v[0] = color->v[0];
+  pGVar7[1].color.v[1] = color->v[1];
+  pGVar7[1].color.v[2] = color->v[2];
+  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s1),0);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)t0),0x10);
+  pGVar7[1].color.v[3] = color->v[3];
   auVar8 = vcvtps2ph_f16c(auVar8,0);
   pGVar7[1].texCoord.packed = auVar8._0_4_;
   pGVar7[1].normal = 0;
   pGVar7[1].tangentBinormalSign = 0;
-  fVar1 = (param_6->_s_1).row1.v[1];
-  fVar2 = (param_6->_s_1).row1.v[2];
-  fVar3 = (param_6->_s_1).row2.v[2];
-  fVar4 = (param_6->_s_1).row2.v[1];
-  pGVar7[2].xyz.v[0] = fVar10 * param_6->m[2].v[0] + fVar11 * param_6->m[1].v[0] + param_5->v[0];
-  pGVar7[2].xyz.v[1] = fVar10 * fVar4 + fVar11 * fVar1 + param_5->v[1];
-  pGVar7[2].xyz.v[2] = fVar10 * fVar3 + fVar11 * fVar2 + param_5->v[2];
+  fVar1 = (axis->_s_1).row1.v[1];
+  fVar2 = (axis->_s_1).row1.v[2];
+  fVar3 = (axis->_s_1).row2.v[2];
+  fVar4 = (axis->_s_1).row2.v[1];
+  pGVar7[2].xyz.v[0] = fVar10 * axis->m[2].v[0] + fVar11 * axis->m[1].v[0] + center->v[0];
+  pGVar7[2].xyz.v[1] = fVar10 * fVar4 + fVar11 * fVar1 + center->v[1];
+  pGVar7[2].xyz.v[2] = fVar10 * fVar3 + fVar11 * fVar2 + center->v[2];
   pGVar7[2].extraData = 0;
-  pGVar7[2].color.v[0] = param_13->v[0];
-  pGVar7[2].color.v[1] = param_13->v[1];
-  pGVar7[2].color.v[2] = param_13->v[2];
-  pGVar7[2].color.v[3] = param_13->v[3];
+  pGVar7[2].color.v[0] = color->v[0];
+  pGVar7[2].color.v[1] = color->v[1];
+  pGVar7[2].color.v[2] = color->v[2];
+  pGVar7[2].color.v[3] = color->v[3];
   pGVar7[2].normal = 0;
   pGVar7[2].tangentBinormalSign = 0;
-  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_11),0);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_12),0x10);
+  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s1),0);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)t1),0x10);
   auVar8 = vcvtps2ph_f16c(auVar8,0);
   pGVar7[2].texCoord.packed = auVar8._0_4_;
-  fVar10 = (param_6->_s_1).row2.v[2];
-  fVar1 = (param_6->_s_1).row1.v[1];
-  fVar2 = (param_6->_s_1).row2.v[1];
-  fVar3 = (param_6->_s_1).row1.v[2];
-  pGVar7[3].xyz.v[0] = fVar6 * param_6->m[2].v[0] + fVar5 * param_6->m[1].v[0] + param_5->v[0];
-  pGVar7[3].xyz.v[1] = fVar6 * fVar2 + fVar5 * fVar1 + param_5->v[1];
-  pGVar7[3].xyz.v[2] = fVar5 * fVar3 + fVar6 * fVar10 + param_5->v[2];
+  fVar10 = (axis->_s_1).row2.v[2];
+  fVar1 = (axis->_s_1).row1.v[1];
+  fVar2 = (axis->_s_1).row2.v[1];
+  fVar3 = (axis->_s_1).row1.v[2];
+  pGVar7[3].xyz.v[0] = fVar6 * axis->m[2].v[0] + fVar5 * axis->m[1].v[0] + center->v[0];
+  pGVar7[3].xyz.v[1] = fVar6 * fVar2 + fVar5 * fVar1 + center->v[1];
+  pGVar7[3].xyz.v[2] = fVar5 * fVar3 + fVar6 * fVar10 + center->v[2];
   pGVar7[3].extraData = 0;
-  pGVar7[3].color.v[0] = param_13->v[0];
-  pGVar7[3].color.v[1] = param_13->v[1];
-  pGVar7[3].color.v[2] = param_13->v[2];
-  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)param_9),0);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_12),0x10);
-  pGVar7[3].color.v[3] = param_13->v[3];
+  pGVar7[3].color.v[0] = color->v[0];
+  pGVar7[3].color.v[1] = color->v[1];
+  pGVar7[3].color.v[2] = color->v[2];
+  auVar8 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)s0),0);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)t1),0x10);
+  pGVar7[3].color.v[3] = color->v[3];
   auVar8 = vcvtps2ph_f16c(auVar8,0);
   pGVar7[3].texCoord.packed = auVar8._0_4_;
   pGVar7[3].normal = 0;
@@ -1711,22 +1725,23 @@ R_AddCode3DQuadSurf(GfxCodeSurfGlob *param_1,uint param_2,ushort param_3,r_doubl
 
 void __cdecl
 R_AddCode3DQuadVertsSurf
-          (GfxCodeSurfGlob *param_1,uint param_2,ushort param_3,r_double_index_t *param_4,
-          vec3_t (*param_5) [4],float param_6,float param_7,float param_8,float param_9,
-          vec4_t *param_10,Material *param_11,uchar param_12,uint param_13,GfxMatrix *param_14,
-          GfxMatrix *param_15,uint param_16,uint param_17)
+          (GfxCodeSurfGlob *codeSurfGlob,uint vertIndexBase,ushort vertIndexOffset,
+          r_double_index_t *indices,vec3_t (*verts) [4],float s0,float t0,float s1,float t1,
+          vec4_t *color,Material *material,uchar flags,uint sortOrder,GfxMatrix *worldMatrix,
+          GfxMatrix *invViewMatrix,uint argOffset,uint argCount)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  vec3_t *pvVar4;
+  vec3_t *out;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
@@ -1742,13 +1757,12 @@ R_AddCode3DQuadVertsSurf
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
+  float fVar28;
   float fVar29;
-  float fVar30;
+  undefined1 auVar30 [64];
   undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
   undefined1 auStackY_178 [32];
   undefined4 local_138;
   GfxCodeSurfArgs local_130;
@@ -1756,31 +1770,31 @@ R_AddCode3DQuadVertsSurf
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_4 == (r_double_index_t *)0x0) {
+  if (indices == (r_double_index_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(indices)","%s");
   }
-  local_138 = CONCAT22(param_3 + 1,param_3);
-  *(undefined4 *)param_4->value = local_138;
-  local_138 = CONCAT22(param_3 + 2,param_3 + 2);
-  *(undefined4 *)param_4[1].value = local_138;
-  local_138 = CONCAT22(param_3,param_3 + 3);
-  *(undefined4 *)param_4[2].value = local_138;
-  local_130.material = param_11;
-  local_130.argCount = param_17;
+  local_138 = CONCAT22(vertIndexOffset + 1,vertIndexOffset);
+  *(undefined4 *)indices->value = local_138;
+  local_138 = CONCAT22(vertIndexOffset + 2,vertIndexOffset + 2);
+  *(undefined4 *)indices[1].value = local_138;
+  local_138 = CONCAT22(vertIndexOffset,vertIndexOffset + 3);
+  *(undefined4 *)indices[2].value = local_138;
+  local_130.material = material;
+  local_130.argCount = argCount;
   local_130.fxName = "(code)";
-  local_130.argOffset = param_16;
-  if (param_17 == 0) {
+  local_130.argOffset = argOffset;
+  if (argCount == 0) {
     local_130.argOffset = 0;
   }
-  local_130.sortOrder = param_13;
-  local_130.flags = param_12;
+  local_130.sortOrder = sortOrder;
+  local_130.flags = flags;
   local_130.indexCount = 6;
-  local_130.vertIndexBase = param_2;
-  local_130.indices = param_4;
-  R_AddCodeSurf(param_1,&local_130);
-  if (param_1->vertLimit <= param_3 + param_2) {
+  local_130.vertIndexBase = vertIndexBase;
+  local_130.indices = indices;
+  R_AddCodeSurf(codeSurfGlob,&local_130);
+  if (codeSurfGlob->vertLimit <= vertIndexOffset + vertIndexBase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,
@@ -1788,230 +1802,230 @@ R_AddCode3DQuadVertsSurf
                        "vertIndexBegin doesn\'t index codeSurfGlob->vertLimit\n\t%i not in [0, %i)")
     ;
   }
-  fVar29 = (*param_5)[1].v[0] - (*param_5)[0].v[0];
-  fVar1 = *(float *)((longlong)*param_5 + 0x14) - (*param_5)[0].v[2];
-  fVar10 = (*param_5)[3].v[0] - (*param_5)[0].v[0];
-  fVar2 = *(float *)((longlong)*param_5 + 0x10) - (*param_5)[0].v[1];
-  fVar30 = *(float *)((longlong)*param_5 + 0x2c) - (*param_5)[0].v[2];
-  fVar9 = *(float *)((longlong)*param_5 + 0x28) - (*param_5)[0].v[1];
-  fVar3 = fVar29 * fVar30 - fVar10 * fVar1;
-  fVar30 = fVar9 * fVar1 - fVar2 * fVar30;
-  fVar10 = fVar2 * fVar10 - fVar29 * fVar9;
-  auVar6 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar30 * fVar30 + fVar10 * fVar10));
-  auVar5 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
-  auVar5 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar5);
-  fVar9 = 1.0 / auVar5._0_4_;
-  fVar30 = fVar30 * fVar9;
-  auVar31 = ZEXT464((uint)(fVar3 * fVar9));
-  auVar32 = ZEXT464((uint)(fVar10 * fVar9));
-  auVar6 = ZEXT416((uint)SQRT(fVar29 * fVar29 + fVar2 * fVar2 + fVar1 * fVar1));
-  auVar5 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
-  auVar5 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar5);
-  fVar10 = 1.0 / auVar5._0_4_;
-  pvVar4 = &param_1->verts[param_3 + param_2].xyz;
-  fVar29 = fVar29 * fVar10;
-  auVar28 = ZEXT464((uint)(fVar2 * fVar10));
-  auVar27 = ZEXT464((uint)(fVar1 * fVar10));
-  MatrixTransformPosition44(*param_5,&param_14->m,pvVar4);
-  pvVar4[1].v[0] = 0.0;
+  fVar28 = (*verts)[1].v[0] - (*verts)[0].v[0];
+  fVar1 = *(float *)((longlong)*verts + 0x14) - (*verts)[0].v[2];
+  fVar9 = (*verts)[3].v[0] - (*verts)[0].v[0];
+  fVar2 = *(float *)((longlong)*verts + 0x10) - (*verts)[0].v[1];
+  fVar29 = *(float *)((longlong)*verts + 0x2c) - (*verts)[0].v[2];
+  fVar8 = *(float *)((longlong)*verts + 0x28) - (*verts)[0].v[1];
+  fVar3 = fVar28 * fVar29 - fVar9 * fVar1;
+  fVar29 = fVar8 * fVar1 - fVar2 * fVar29;
+  fVar9 = fVar2 * fVar9 - fVar28 * fVar8;
+  auVar5 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar29 * fVar29 + fVar9 * fVar9));
+  auVar4 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+  fVar8 = 1.0 / auVar4._0_4_;
+  fVar29 = fVar29 * fVar8;
+  auVar30 = ZEXT464((uint)(fVar3 * fVar8));
+  auVar31 = ZEXT464((uint)(fVar9 * fVar8));
+  auVar5 = ZEXT416((uint)SQRT(fVar28 * fVar28 + fVar2 * fVar2 + fVar1 * fVar1));
+  auVar4 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+  fVar9 = 1.0 / auVar4._0_4_;
+  out = &codeSurfGlob->verts[vertIndexOffset + vertIndexBase].xyz;
+  fVar28 = fVar28 * fVar9;
+  auVar27 = ZEXT464((uint)(fVar2 * fVar9));
+  auVar26 = ZEXT464((uint)(fVar1 * fVar9));
+  MatrixTransformPosition44(*verts,&worldMatrix->m,out);
+  out[1].v[0] = 0.0;
+  auVar4._0_12_ = ZEXT812(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)s0),0);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)t0),0x10);
+  *(float *)((longlong)out + 0x10) = color->v[0];
+  *(float *)((longlong)out + 0x14) = color->v[1];
+  out[2].v[0] = color->v[2];
+  *(float *)((longlong)out + 0x1c) = color->v[3];
+  auVar4 = vcvtps2ph_f16c(auVar4,0);
+  out[3].v[0] = auVar4._0_4_;
+  auVar18._4_8_ = local_f8._4_8_;
+  auVar18._0_4_ = fVar29;
+  auVar18._12_4_ = 0;
+  auVar4 = vinsertps_avx(auVar18,auVar30._0_16_,0x10);
+  auVar5 = vinsertps_avx(auVar4,auVar31._0_16_,0x20);
+  auVar4 = vmaxps_avx(auVar5,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar10._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar10._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar10._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar10._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar10,(undefined1  [16])g_packMask1010102.v);
+  auVar6 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar6 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(auVar5,auVar4,1);
+  *(int *)((longlong)out + 0x28) = auVar4._0_4_;
+  auVar19._4_8_ = auVar5._4_8_;
+  auVar19._0_4_ = fVar28;
+  auVar19._12_4_ = 0;
+  auVar4 = vinsertps_avx(auVar19,auVar27._0_16_,0x10);
+  local_f8 = vinsertps_avx(auVar4,auVar26._0_16_,0x20);
+  auVar4 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar11._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar11._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar11._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar11._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar11,(undefined1  [16])g_packMask1010102.v);
+  auVar5 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar5 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(local_f8,auVar4,1);
+  *(int *)((longlong)out + 0x2c) = auVar4._0_4_;
+  MatrixTransformPosition44(*verts + 1,&worldMatrix->m,out + 4);
+  out[5].v[0] = 0.0;
+  *(float *)((longlong)out + 0x40) = color->v[0];
+  *(float *)((longlong)out + 0x44) = color->v[1];
+  out[6].v[0] = color->v[2];
+  *(float *)((longlong)out + 0x4c) = color->v[3];
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_6),0);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_7),0x10);
-  *(float *)((longlong)pvVar4 + 0x10) = param_10->v[0];
-  *(float *)((longlong)pvVar4 + 0x14) = param_10->v[1];
-  pvVar4[2].v[0] = param_10->v[2];
-  *(float *)((longlong)pvVar4 + 0x1c) = param_10->v[3];
-  auVar5 = vcvtps2ph_f16c(auVar5,0);
-  pvVar4[3].v[0] = auVar5._0_4_;
-  auVar19._4_8_ = local_f8._4_8_;
-  auVar19._0_4_ = fVar30;
-  auVar19._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar19,auVar31._0_16_,0x10);
-  auVar6 = vinsertps_avx(auVar5,auVar32._0_16_,0x20);
-  auVar5 = vmaxps_avx(auVar6,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar11._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar11._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar11._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar11._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar11,(undefined1  [16])g_packMask1010102.v);
-  auVar7 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar7 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(auVar6,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x28) = auVar5._0_4_;
-  auVar20._4_8_ = auVar6._4_8_;
+  auVar4 = vinsertps_avx(auVar5,ZEXT416((uint)s1),0);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)t0),0x10);
+  auVar4 = vcvtps2ph_f16c(auVar4,0);
+  out[7].v[0] = auVar4._0_4_;
+  auVar20._4_8_ = local_f8._4_8_;
   auVar20._0_4_ = fVar29;
   auVar20._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar20,auVar28._0_16_,0x10);
-  local_f8 = vinsertps_avx(auVar5,auVar27._0_16_,0x20);
-  auVar5 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar12._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar12._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar12._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar12._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar12,(undefined1  [16])g_packMask1010102.v);
-  auVar6 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar6 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(local_f8,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x2c) = auVar5._0_4_;
-  MatrixTransformPosition44(*param_5 + 1,&param_14->m,pvVar4 + 4);
-  pvVar4[5].v[0] = 0.0;
-  *(float *)((longlong)pvVar4 + 0x40) = param_10->v[0];
-  *(float *)((longlong)pvVar4 + 0x44) = param_10->v[1];
-  pvVar4[6].v[0] = param_10->v[2];
-  *(float *)((longlong)pvVar4 + 0x4c) = param_10->v[3];
+  auVar4 = vinsertps_avx(auVar20,auVar30._0_16_,0x10);
+  auVar5 = vinsertps_avx(auVar4,auVar31._0_16_,0x20);
+  auVar4 = vmaxps_avx(auVar5,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar12._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar12._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar12._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar12._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar12,(undefined1  [16])g_packMask1010102.v);
+  auVar6 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar6 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(auVar5,auVar4,1);
+  *(int *)((longlong)out + 0x58) = auVar4._0_4_;
+  auVar21._4_8_ = auVar5._4_8_;
+  auVar21._0_4_ = fVar28;
+  auVar21._12_4_ = 0;
+  auVar4 = vinsertps_avx(auVar21,auVar27._0_16_,0x10);
+  local_f8 = vinsertps_avx(auVar4,auVar26._0_16_,0x20);
+  auVar4 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar13._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar13._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar13._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar13._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar13,(undefined1  [16])g_packMask1010102.v);
+  auVar5 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar5 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(local_f8,auVar4,1);
+  *(int *)((longlong)out + 0x5c) = auVar4._0_4_;
+  MatrixTransformPosition44(*verts + 2,&worldMatrix->m,out + 8);
+  out[9].v[0] = 0.0;
+  *(float *)((longlong)out + 0x70) = color->v[0];
+  *(float *)((longlong)out + 0x74) = color->v[1];
+  out[10].v[0] = color->v[2];
+  *(float *)((longlong)out + 0x7c) = color->v[3];
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar6,ZEXT416((uint)param_8),0);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_7),0x10);
-  auVar5 = vcvtps2ph_f16c(auVar5,0);
-  pvVar4[7].v[0] = auVar5._0_4_;
-  auVar21._4_8_ = local_f8._4_8_;
-  auVar21._0_4_ = fVar30;
-  auVar21._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar21,auVar31._0_16_,0x10);
-  auVar6 = vinsertps_avx(auVar5,auVar32._0_16_,0x20);
-  auVar5 = vmaxps_avx(auVar6,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar13._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar13._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar13._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar13._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar13,(undefined1  [16])g_packMask1010102.v);
-  auVar7 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar7 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(auVar6,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x58) = auVar5._0_4_;
-  auVar22._4_8_ = auVar6._4_8_;
+  auVar4 = vinsertps_avx(auVar6,ZEXT416((uint)s1),0);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)t1),0x10);
+  auVar4 = vcvtps2ph_f16c(auVar4,0);
+  out[0xb].v[0] = auVar4._0_4_;
+  auVar22._4_8_ = local_f8._4_8_;
   auVar22._0_4_ = fVar29;
   auVar22._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar22,auVar28._0_16_,0x10);
-  local_f8 = vinsertps_avx(auVar5,auVar27._0_16_,0x20);
-  auVar5 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar14._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar14._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar14._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar14._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar14,(undefined1  [16])g_packMask1010102.v);
-  auVar6 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar6 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(local_f8,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x5c) = auVar5._0_4_;
-  MatrixTransformPosition44(*param_5 + 2,&param_14->m,pvVar4 + 8);
-  pvVar4[9].v[0] = 0.0;
-  *(float *)((longlong)pvVar4 + 0x70) = param_10->v[0];
-  *(float *)((longlong)pvVar4 + 0x74) = param_10->v[1];
-  pvVar4[10].v[0] = param_10->v[2];
-  *(float *)((longlong)pvVar4 + 0x7c) = param_10->v[3];
+  auVar4 = vinsertps_avx(auVar22,auVar30._0_16_,0x10);
+  auVar5 = vinsertps_avx(auVar4,auVar31._0_16_,0x20);
+  auVar4 = vmaxps_avx(auVar5,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar14._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar14._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar14._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar14._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar14,(undefined1  [16])g_packMask1010102.v);
+  auVar6 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar6 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(auVar5,auVar4,1);
+  *(int *)((longlong)out + 0x88) = auVar4._0_4_;
+  auVar23._4_8_ = auVar5._4_8_;
+  auVar23._0_4_ = fVar28;
+  auVar23._12_4_ = 0;
+  auVar4 = vinsertps_avx(auVar23,auVar27._0_16_,0x10);
+  local_f8 = vinsertps_avx(auVar4,auVar26._0_16_,0x20);
+  auVar4 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar15._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar15._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar15._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar15._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar15,(undefined1  [16])g_packMask1010102.v);
+  auVar5 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar5 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar5,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(local_f8,auVar4,1);
+  *(int *)((longlong)out + 0x8c) = auVar4._0_4_;
+  MatrixTransformPosition44(*verts + 3,&worldMatrix->m,out + 0xc);
+  out[0xd].v[0] = 0.0;
+  *(float *)((longlong)out + 0xa0) = color->v[0];
+  *(float *)((longlong)out + 0xa4) = color->v[1];
+  out[0xe].v[0] = color->v[2];
+  *(float *)((longlong)out + 0xac) = color->v[3];
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar7,ZEXT416((uint)param_8),0);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_9),0x10);
-  auVar5 = vcvtps2ph_f16c(auVar5,0);
-  pvVar4[0xb].v[0] = auVar5._0_4_;
-  auVar23._4_8_ = local_f8._4_8_;
-  auVar23._0_4_ = fVar30;
-  auVar23._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar23,auVar31._0_16_,0x10);
-  auVar6 = vinsertps_avx(auVar5,auVar32._0_16_,0x20);
-  auVar5 = vmaxps_avx(auVar6,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar15._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar15._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar15._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar15._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar15,(undefined1  [16])g_packMask1010102.v);
-  auVar7 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar7 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(auVar6,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x88) = auVar5._0_4_;
-  auVar24._4_8_ = auVar6._4_8_;
+  auVar4 = vinsertps_avx(auVar7,ZEXT416((uint)s0),0);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)t1),0x10);
+  auVar4 = vcvtps2ph_f16c(auVar4,0);
+  out[0xf].v[0] = auVar4._0_4_;
+  auVar24._4_8_ = local_f8._4_8_;
   auVar24._0_4_ = fVar29;
   auVar24._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar24,auVar28._0_16_,0x10);
-  local_f8 = vinsertps_avx(auVar5,auVar27._0_16_,0x20);
-  auVar5 = vmaxps_avx(local_f8,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
-  auVar16._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar16._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar16._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar16._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar5 = vpand_avx(auVar16,(undefined1  [16])g_packMask1010102.v);
-  auVar6 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar6 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar6,auVar5);
-  auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(local_f8,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0x8c) = auVar5._0_4_;
-  MatrixTransformPosition44(*param_5 + 3,&param_14->m,pvVar4 + 0xc);
-  pvVar4[0xd].v[0] = 0.0;
-  *(float *)((longlong)pvVar4 + 0xa0) = param_10->v[0];
-  *(float *)((longlong)pvVar4 + 0xa4) = param_10->v[1];
-  pvVar4[0xe].v[0] = param_10->v[2];
-  *(float *)((longlong)pvVar4 + 0xac) = param_10->v[3];
-  auVar8._0_12_ = ZEXT812(0);
-  auVar8._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar8,ZEXT416((uint)param_6),0);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)param_9),0x10);
-  auVar5 = vcvtps2ph_f16c(auVar5,0);
-  pvVar4[0xf].v[0] = auVar5._0_4_;
-  auVar25._4_8_ = local_f8._4_8_;
-  auVar25._0_4_ = fVar30;
+  auVar4 = vinsertps_avx(auVar24,auVar30._0_16_,0x10);
+  auVar5 = vinsertps_avx(auVar4,auVar31._0_16_,0x20);
+  auVar4 = vmaxps_avx(auVar5,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vminps_avx(auVar4,(undefined1  [16])g_one.v);
+  auVar16._0_4_ = (int)((auVar4._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
+  auVar16._4_4_ = (int)((auVar4._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
+  auVar16._8_4_ = (int)((auVar4._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
+  auVar16._12_4_ = (int)((auVar4._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
+  auVar4 = vpand_avx(auVar16,(undefined1  [16])g_packMask1010102.v);
+  auVar6 = vpshufd_avx(auVar4,0xee);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar6 = vpshufd_avx(auVar4,0x55);
+  auVar4 = vpor_avx(auVar6,auVar4);
+  auVar4 = vpor_avx(auVar4,(undefined1  [16])g_packOr1010102.v);
+  auVar4 = vblendps_avx(auVar5,auVar4,1);
+  *(int *)((longlong)out + 0xb8) = auVar4._0_4_;
+  auVar25._4_8_ = auVar5._4_8_;
+  auVar25._0_4_ = fVar28;
   auVar25._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar25,auVar31._0_16_,0x10);
-  auVar6 = vinsertps_avx(auVar5,auVar32._0_16_,0x20);
-  auVar5 = vmaxps_avx(auVar6,(undefined1  [16])g_negativeOneXYZW.v);
+  auVar4 = vinsertps_avx(auVar25,auVar27._0_16_,0x10);
+  auVar4 = vinsertps_avx(auVar4,auVar26._0_16_,0x20);
+  auVar5 = vmaxps_avx(auVar4,(undefined1  [16])g_negativeOneXYZW.v);
   auVar5 = vminps_avx(auVar5,(undefined1  [16])g_one.v);
   auVar17._0_4_ = (int)((auVar5._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
   auVar17._4_4_ = (int)((auVar5._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
   auVar17._8_4_ = (int)((auVar5._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
   auVar17._12_4_ = (int)((auVar5._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
   auVar5 = vpand_avx(auVar17,(undefined1  [16])g_packMask1010102.v);
-  auVar7 = vpshufd_avx(auVar5,0xee);
-  auVar5 = vpor_avx(auVar7,auVar5);
-  auVar7 = vpshufd_avx(auVar5,0x55);
-  auVar5 = vpor_avx(auVar7,auVar5);
+  auVar6 = vpshufd_avx(auVar5,0xee);
+  auVar5 = vpor_avx(auVar6,auVar5);
+  auVar6 = vpshufd_avx(auVar5,0x55);
+  auVar5 = vpor_avx(auVar6,auVar5);
   auVar5 = vpor_avx(auVar5,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(auVar6,auVar5,1);
-  *(int *)((longlong)pvVar4 + 0xb8) = auVar5._0_4_;
-  auVar26._4_8_ = auVar6._4_8_;
-  auVar26._0_4_ = fVar29;
-  auVar26._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar26,auVar28._0_16_,0x10);
-  auVar5 = vinsertps_avx(auVar5,auVar27._0_16_,0x20);
-  auVar6 = vmaxps_avx(auVar5,(undefined1  [16])g_negativeOneXYZW.v);
-  auVar6 = vminps_avx(auVar6,(undefined1  [16])g_one.v);
-  auVar18._0_4_ = (int)((auVar6._0_4_ + g_one.v._0_4_) * g_unpackMul1010102.v._0_4_);
-  auVar18._4_4_ = (int)((auVar6._4_4_ + g_one.v._4_4_) * g_unpackMul1010102.v._4_4_);
-  auVar18._8_4_ = (int)((auVar6._8_4_ + g_one.v._8_4_) * g_unpackMul1010102.v._8_4_);
-  auVar18._12_4_ = (int)((auVar6._12_4_ + g_one.v._12_4_) * g_unpackMul1010102.v._12_4_);
-  auVar6 = vpand_avx(auVar18,(undefined1  [16])g_packMask1010102.v);
-  auVar7 = vpshufd_avx(auVar6,0xee);
-  auVar6 = vpor_avx(auVar7,auVar6);
-  auVar7 = vpshufd_avx(auVar6,0x55);
-  auVar6 = vpor_avx(auVar7,auVar6);
-  auVar6 = vpor_avx(auVar6,(undefined1  [16])g_packOr1010102.v);
-  auVar5 = vblendps_avx(auVar5,auVar6,1);
-  *(int *)((longlong)pvVar4 + 0xbc) = auVar5._0_4_;
+  auVar4 = vblendps_avx(auVar4,auVar5,1);
+  *(int *)((longlong)out + 0xbc) = auVar4._0_4_;
   return;
 }
 
@@ -2021,10 +2035,11 @@ R_AddCode3DQuadVertsSurf
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-GfxSpriteVertex * __cdecl R_CodeSurfVertIter_Begin(GfxCodeSurfGlob *param_1,uint param_2)
+GfxSpriteVertex * __cdecl
+R_CodeSurfVertIter_Begin(GfxCodeSurfGlob *codeSurfGlob,uint vertIndexBegin)
 
 {
-  if (param_1->vertLimit <= param_2) {
+  if (codeSurfGlob->vertLimit <= vertIndexBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,
@@ -2032,7 +2047,7 @@ GfxSpriteVertex * __cdecl R_CodeSurfVertIter_Begin(GfxCodeSurfGlob *param_1,uint
                        "vertIndexBegin doesn\'t index codeSurfGlob->vertLimit\n\t%i not in [0, %i)")
     ;
   }
-  return param_1->verts + param_2;
+  return codeSurfGlob->verts + vertIndexBegin;
 }
 
 
@@ -2041,10 +2056,10 @@ GfxSpriteVertex * __cdecl R_CodeSurfVertIter_Begin(GfxCodeSurfGlob *param_1,uint
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-GfxSpriteQuad * __cdecl R_CodeSurfQuadIter_Begin(GfxCodeSurfGlob *param_1,uint param_2)
+GfxSpriteQuad * __cdecl R_CodeSurfQuadIter_Begin(GfxCodeSurfGlob *codeSurfGlob,uint quadIndexBegin)
 
 {
-  if (param_1->quadLimit <= param_2) {
+  if (codeSurfGlob->quadLimit <= quadIndexBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x317,
                        ASSERT_TYPE_ASSERT,
@@ -2052,7 +2067,7 @@ GfxSpriteQuad * __cdecl R_CodeSurfQuadIter_Begin(GfxCodeSurfGlob *param_1,uint p
                        "quadIndexBegin doesn\'t index codeSurfGlob->quadLimit\n\t%i not in [0, %i)")
     ;
   }
-  return param_1->quads + param_2;
+  return codeSurfGlob->quads + quadIndexBegin;
 }
 
 
@@ -2076,7 +2091,7 @@ GfxSpriteQuad * __cdecl R_CodeSurfQuadIter_Begin(GfxCodeSurfGlob *param_1,uint p
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bounds *param_3)
+R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *codeSurfGlob,GfxBackEndData *backEndData,Bounds *bounds)
 
 {
   uint uVar1;
@@ -2098,14 +2113,14 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
   float fVar17;
   undefined1 auVar18 [16];
   undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [16];
+  float max;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
   undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  float fVar27;
+  float fVar26;
   undefined1 auStack_308 [32];
   float local_2e8 [2];
   float fStack_2e0;
@@ -2142,11 +2157,11 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
   undefined1 extraout_var [60];
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_308;
-  auVar23 = ZEXT464(0xff7fffff);
-  if ((((param_3->halfSize).v[0] != -3.4028235e+38) && ((param_3->halfSize).v[1] != -3.4028235e+38))
-     && ((param_3->halfSize).v[2] != -3.4028235e+38)) {
+  auVar22 = ZEXT464(0xff7fffff);
+  if ((((bounds->halfSize).v[0] != -3.4028235e+38) && ((bounds->halfSize).v[1] != -3.4028235e+38))
+     && ((bounds->halfSize).v[2] != -3.4028235e+38)) {
     lVar14 = 3;
-    pGVar12 = (param_2->sunShadow).partition + 3;
+    pGVar12 = (backEndData->sunShadow).partition + 3;
     puVar13 = local_288;
     do {
       uVar9 = *(undefined8 *)((longlong)&(pGVar12->viewParms).viewMatrix.m + 8);
@@ -2182,13 +2197,13 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
       puVar13 = puVar13 + 0x10;
     } while (lVar14 != 0);
     MatrixTranspose44Aligned(local_208,&local_2c8);
-    local_108 = (param_3->midPoint).v[0] + (param_3->halfSize).v[0];
-    local_fc = (param_3->midPoint).v[0] - (param_3->halfSize).v[0];
-    local_104 = (param_3->midPoint).v[1] + (param_3->halfSize).v[1];
-    local_ec = (param_3->midPoint).v[1] - (param_3->halfSize).v[1];
-    local_100 = (param_3->midPoint).v[2] + (param_3->halfSize).v[2];
-    local_dc = (param_3->midPoint).v[2] - (param_3->halfSize).v[2];
-    fVar27 = 0.5;
+    local_108 = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+    local_fc = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+    local_104 = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+    local_ec = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+    local_100 = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+    local_dc = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+    fVar26 = 0.5;
     local_f0 = local_108;
     local_e4 = local_108;
     local_cc = local_108;
@@ -2198,7 +2213,7 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
     local_e8 = local_100;
     local_e0 = local_104;
     local_bc = local_104;
-    fVar20 = 1.0;
+    max = 1.0;
     local_ac = local_100;
     auVar18 = auVar19._0_16_;
     local_d8 = local_fc;
@@ -2210,55 +2225,55 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
     local_b8 = local_dc;
     local_b4 = local_fc;
     local_b0 = local_ec;
-    auVar22 = auVar23._0_16_;
+    auVar21 = auVar22._0_16_;
     local_2e8[0] = 0.0;
     local_2e8[1] = 0.0;
     _fStack_2e0 = 0x3f80000000000000;
     pfVar15 = &local_100;
     lVar14 = 8;
-    auVar3 = auVar22;
+    auVar3 = auVar21;
     auVar5 = auVar18;
     do {
-      auVar26 = ZEXT1664(auVar5);
-      auVar25 = ZEXT1664(auVar18);
-      auVar24 = ZEXT1664(auVar3);
-      auVar21 = ZEXT1664(auVar22);
+      auVar25 = ZEXT1664(auVar5);
+      auVar24 = ZEXT1664(auVar18);
+      auVar23 = ZEXT1664(auVar3);
+      auVar20 = ZEXT1664(auVar21);
       local_2d8.v[0] = pfVar15[-2];
       local_2d8.v[1] = pfVar15[-1];
       local_2d8.v[2] = *pfVar15;
-      local_2d8.v[3] = fVar20;
+      local_2d8.v[3] = max;
       MatrixVecMultiply(&local_2c8,&local_2d8,(vec4_t *)local_2e8);
-      fVar17 = fVar20 / (float)uStack_2dc;
+      fVar17 = max / (float)uStack_2dc;
       local_2e8[1] = fVar17 * local_2e8[1];
       local_2e8[0] = fVar17 * local_2e8[0];
       fStack_2e0 = fVar17 * fStack_2e0;
-      local_2e8[0] = I_fclamp((local_2e8[0] + fVar20) * fVar27,0.0,fVar20);
-      auVar16._0_4_ = I_fclamp(fVar27 - fVar27 * local_2e8[1],0.0,fVar20);
+      local_2e8[0] = I_fclamp((local_2e8[0] + max) * fVar26,0.0,max);
+      auVar16._0_4_ = I_fclamp(fVar26 - fVar26 * local_2e8[1],0.0,max);
       auVar16._4_60_ = extraout_var;
       pfVar15 = pfVar15 + 3;
-      auVar22 = vmaxss_avx(auVar16._0_16_,auVar21._0_16_);
-      auVar18 = vminss_avx(auVar16._0_16_,auVar25._0_16_);
-      auVar3 = vmaxss_avx(ZEXT416((uint)fStack_2e0),auVar24._0_16_);
-      auVar5 = vminss_avx(ZEXT416((uint)fStack_2e0),auVar26._0_16_);
-      auVar4 = vmaxss_avx(ZEXT416((uint)local_2e8[0]),auVar23._0_16_);
-      auVar23 = ZEXT1664(auVar4);
+      auVar21 = vmaxss_avx(auVar16._0_16_,auVar20._0_16_);
+      auVar18 = vminss_avx(auVar16._0_16_,auVar24._0_16_);
+      auVar3 = vmaxss_avx(ZEXT416((uint)fStack_2e0),auVar23._0_16_);
+      auVar5 = vminss_avx(ZEXT416((uint)fStack_2e0),auVar25._0_16_);
+      auVar4 = vmaxss_avx(ZEXT416((uint)local_2e8[0]),auVar22._0_16_);
+      auVar22 = ZEXT1664(auVar4);
       auVar6 = vminss_avx(ZEXT416((uint)local_2e8[0]),auVar19._0_16_);
       auVar19 = ZEXT1664(auVar6);
       lVar14 = lVar14 + -1;
       local_2e8[1] = auVar16._0_4_;
     } while (lVar14 != 0);
-    uVar1 = param_1->surfCount;
-    pGVar2 = param_1->codeSurfsMain;
-    pGVar2[uVar1].bounds.halfSize.v[1] = auVar22._0_4_;
+    uVar1 = codeSurfGlob->surfCount;
+    pGVar2 = codeSurfGlob->codeSurfsMain;
+    pGVar2[uVar1].bounds.halfSize.v[1] = auVar21._0_4_;
     pGVar2[uVar1].bounds.halfSize.v[2] = auVar3._0_4_;
     pGVar2[uVar1].bounds.halfSize.v[0] = auVar4._0_4_;
-    uVar1 = param_1->surfCount;
-    pGVar2 = param_1->codeSurfsMain;
+    uVar1 = codeSurfGlob->surfCount;
+    pGVar2 = codeSurfGlob->codeSurfsMain;
     pGVar2[uVar1].bounds.midPoint.v[0] = auVar6._0_4_;
     pGVar2[uVar1].bounds.midPoint.v[1] = auVar18._0_4_;
     pGVar2[uVar1].bounds.midPoint.v[2] = auVar5._0_4_;
-    param_1->codeSurfsMain[param_1->surfCount].translucentShadowDensity =
-         (param_1->perEmitterData->translucentShadowParams).v[0];
+    codeSurfGlob->codeSurfsMain[codeSurfGlob->surfCount].translucentShadowDensity =
+         (codeSurfGlob->perEmitterData->translucentShadowParams).v[0];
   }
   return;
 }
@@ -2270,7 +2285,8 @@ R_AddBoundsToCodeSurfGlob(GfxCodeSurfGlob *param_1,GfxBackEndData *param_2,Bound
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 bool __cdecl
-R_AddCodeSurfEmitterData(GfxCodeSurfGlob *param_1,GfxSpriteEmitter *param_2,uint *param_3)
+R_AddCodeSurfEmitterData
+          (GfxCodeSurfGlob *codeSurfGlob,GfxSpriteEmitter *data,uint *outEmitterDataIndex)
 
 {
   undefined8 uVar1;
@@ -2279,49 +2295,49 @@ R_AddCodeSurfEmitterData(GfxCodeSurfGlob *param_1,GfxSpriteEmitter *param_2,uint
   uint uVar4;
   GfxSpriteEmitter *pGVar5;
   
-  if (param_1->perEmitterDataLimit <= param_1->perEmitterDataCount) {
-    R_WarnOncePerFrame(param_1->perEmitterDataWarn);
+  if (codeSurfGlob->perEmitterDataLimit <= codeSurfGlob->perEmitterDataCount) {
+    R_WarnOncePerFrame(codeSurfGlob->perEmitterDataWarn);
     return false;
   }
-  *param_3 = param_1->perEmitterDataCount;
-  param_1->perEmitterDataCount = param_1->perEmitterDataCount + 1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->falloffParms + 8);
-  pGVar5 = param_1->perEmitterData + *param_3;
-  *(undefined8 *)&pGVar5->falloffParms = *(undefined8 *)&param_2->falloffParms;
+  *outEmitterDataIndex = codeSurfGlob->perEmitterDataCount;
+  codeSurfGlob->perEmitterDataCount = codeSurfGlob->perEmitterDataCount + 1;
+  uVar1 = *(undefined8 *)((longlong)&data->falloffParms + 8);
+  pGVar5 = codeSurfGlob->perEmitterData + *outEmitterDataIndex;
+  *(undefined8 *)&pGVar5->falloffParms = *(undefined8 *)&data->falloffParms;
   *(undefined8 *)((longlong)&pGVar5->falloffParms + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->opaqueColor + 8);
-  *(undefined8 *)&pGVar5->opaqueColor = *(undefined8 *)&param_2->opaqueColor;
+  uVar1 = *(undefined8 *)((longlong)&data->opaqueColor + 8);
+  *(undefined8 *)&pGVar5->opaqueColor = *(undefined8 *)&data->opaqueColor;
   *(undefined8 *)((longlong)&pGVar5->opaqueColor + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->transparentColor + 8);
-  *(undefined8 *)&pGVar5->transparentColor = *(undefined8 *)&param_2->transparentColor;
+  uVar1 = *(undefined8 *)((longlong)&data->transparentColor + 8);
+  *(undefined8 *)&pGVar5->transparentColor = *(undefined8 *)&data->transparentColor;
   *(undefined8 *)((longlong)&pGVar5->transparentColor + 8) = uVar1;
-  vVar2 = param_2->beamParms;
-  pGVar5->translucentShadowParams = param_2->translucentShadowParams;
+  vVar2 = data->beamParms;
+  pGVar5->translucentShadowParams = data->translucentShadowParams;
   pGVar5->beamParms = vVar2;
-  uVar1 = *(undefined8 *)((longlong)&param_2->eyeOffsetParms + 8);
-  *(undefined8 *)&pGVar5->eyeOffsetParms = *(undefined8 *)&param_2->eyeOffsetParms;
+  uVar1 = *(undefined8 *)((longlong)&data->eyeOffsetParms + 8);
+  *(undefined8 *)&pGVar5->eyeOffsetParms = *(undefined8 *)&data->eyeOffsetParms;
   *(undefined8 *)((longlong)&pGVar5->eyeOffsetParms + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->alphaDissolveParms + 8);
-  *(undefined8 *)&pGVar5->alphaDissolveParms = *(undefined8 *)&param_2->alphaDissolveParms;
+  uVar1 = *(undefined8 *)((longlong)&data->alphaDissolveParms + 8);
+  *(undefined8 *)&pGVar5->alphaDissolveParms = *(undefined8 *)&data->alphaDissolveParms;
   *(undefined8 *)((longlong)&pGVar5->alphaDissolveParms + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->featherParms0 + 8);
-  *(undefined8 *)&pGVar5->featherParms0 = *(undefined8 *)&param_2->featherParms0;
+  uVar1 = *(undefined8 *)((longlong)&data->featherParms0 + 8);
+  *(undefined8 *)&pGVar5->featherParms0 = *(undefined8 *)&data->featherParms0;
   *(undefined8 *)((longlong)&pGVar5->featherParms0 + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->featherParms1 + 8);
-  *(undefined8 *)&pGVar5->featherParms1 = *(undefined8 *)&param_2->featherParms1;
+  uVar1 = *(undefined8 *)((longlong)&data->featherParms1 + 8);
+  *(undefined8 *)&pGVar5->featherParms1 = *(undefined8 *)&data->featherParms1;
   *(undefined8 *)((longlong)&pGVar5->featherParms1 + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->regionHighlightParms + 8);
-  *(undefined8 *)&pGVar5->regionHighlightParms = *(undefined8 *)&param_2->regionHighlightParms;
+  uVar1 = *(undefined8 *)((longlong)&data->regionHighlightParms + 8);
+  *(undefined8 *)&pGVar5->regionHighlightParms = *(undefined8 *)&data->regionHighlightParms;
   *(undefined8 *)((longlong)&pGVar5->regionHighlightParms + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->depthScanColor + 8);
-  *(undefined8 *)&pGVar5->depthScanColor = *(undefined8 *)&param_2->depthScanColor;
+  uVar1 = *(undefined8 *)((longlong)&data->depthScanColor + 8);
+  *(undefined8 *)&pGVar5->depthScanColor = *(undefined8 *)&data->depthScanColor;
   *(undefined8 *)((longlong)&pGVar5->depthScanColor + 8) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->depthScanOutlineColor + 8);
-  *(undefined8 *)&pGVar5->depthScanOutlineColor = *(undefined8 *)&param_2->depthScanOutlineColor;
+  uVar1 = *(undefined8 *)((longlong)&data->depthScanOutlineColor + 8);
+  *(undefined8 *)&pGVar5->depthScanOutlineColor = *(undefined8 *)&data->depthScanOutlineColor;
   *(undefined8 *)((longlong)&pGVar5->depthScanOutlineColor + 8) = uVar1;
-  fVar3 = param_2->anisotropy;
-  uVar4 = param_2->featureEnabledFlags;
-  pGVar5->thermalParams = param_2->thermalParams;
+  fVar3 = data->anisotropy;
+  uVar4 = data->featureEnabledFlags;
+  pGVar5->thermalParams = data->thermalParams;
   pGVar5->anisotropy = fVar3;
   pGVar5->featureEnabledFlags = uVar4;
   return true;
@@ -2333,10 +2349,10 @@ R_AddCodeSurfEmitterData(GfxCodeSurfGlob *param_1,GfxSpriteEmitter *param_2,uint
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-vec4_t * __cdecl R_CodeSurfArgsIter_Begin(GfxCodeSurfGlob *param_1,uint param_2)
+vec4_t * __cdecl R_CodeSurfArgsIter_Begin(GfxCodeSurfGlob *codeSurfGlob,uint argsOffset)
 
 {
-  return param_1->outCodeSurfArgsMain + param_2;
+  return codeSurfGlob->outCodeSurfArgsMain + argsOffset;
 }
 
 
@@ -2346,19 +2362,23 @@ vec4_t * __cdecl R_CodeSurfArgsIter_Begin(GfxCodeSurfGlob *param_1,uint param_2)
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
 int __cdecl
-R_AddCodeSurfPackedAtlasData(GfxCodeSurfGlob *param_1,GfxPackedAtlasData *param_2,uint param_3)
+R_AddCodeSurfPackedAtlasData
+          (GfxCodeSurfGlob *codeSurfGlob,GfxPackedAtlasData *packedAtlasData,
+          uint packedAtlasDataCount)
 
 {
   uint uVar1;
   
-  if (param_1->packedAtlasData != (GfxPackedAtlasData *)0x0) {
-    uVar1 = param_1->packedAtlasDataCount;
-    if (uVar1 + param_3 < param_1->packedAtlasDataLimit) {
-      memcpy(param_1->packedAtlasData + (int)uVar1,param_2,(ulonglong)param_3 * 0x18);
-      param_1->packedAtlasDataCount = param_1->packedAtlasDataCount + param_3;
+  if (codeSurfGlob->packedAtlasData != (GfxPackedAtlasData *)0x0) {
+    uVar1 = codeSurfGlob->packedAtlasDataCount;
+    if (uVar1 + packedAtlasDataCount < codeSurfGlob->packedAtlasDataLimit) {
+      memcpy(codeSurfGlob->packedAtlasData + (int)uVar1,packedAtlasData,
+             (ulonglong)packedAtlasDataCount * 0x18);
+      codeSurfGlob->packedAtlasDataCount = codeSurfGlob->packedAtlasDataCount + packedAtlasDataCount
+      ;
       return uVar1;
     }
-    R_WarnOncePerFrame(param_1->packedAtlasDataWarn);
+    R_WarnOncePerFrame(codeSurfGlob->packedAtlasDataWarn);
   }
   return -1;
 }
@@ -2369,20 +2389,21 @@ R_AddCodeSurfPackedAtlasData(GfxCodeSurfGlob *param_1,GfxPackedAtlasData *param_
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-void __cdecl R_CodeSurfAssertLimits(GfxCodeSurfGlob *param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl
+R_CodeSurfAssertLimits(GfxCodeSurfGlob *codeSurfGlob,uint surfLimit,uint vertLimit,uint indexLimit)
 
 {
-  if (param_1->indexLimit != param_4) {
+  if (codeSurfGlob->indexLimit != indexLimit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->indexLimit == indexLimit)","%s");
   }
-  if (param_1->vertLimit != param_3) {
+  if (codeSurfGlob->vertLimit != vertLimit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x395,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->vertLimit == vertLimit)","%s");
   }
-  if (param_1->surfLimit != param_2) {
+  if (codeSurfGlob->surfLimit != surfLimit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(codeSurfGlob->surfLimit == surfLimit)","%s");
@@ -2396,10 +2417,10 @@ void __cdecl R_CodeSurfAssertLimits(GfxCodeSurfGlob *param_1,uint param_2,uint p
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 /* WARNING: Enum "GfxCodeSurfListType": Some values do not have unique names */
 
-r_double_index_t * __cdecl R_CodeSurfIndexStart(GfxCodeSurfGlob *param_1)
+r_double_index_t * __cdecl R_CodeSurfIndexStart(GfxCodeSurfGlob *codeSurfGlob)
 
 {
-  return (r_double_index_t *)param_1->indices;
+  return (r_double_index_t *)codeSurfGlob->indices;
 }
 
 
@@ -2423,36 +2444,37 @@ r_double_index_t * __cdecl R_CodeSurfIndexStart(GfxCodeSurfGlob *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_EmitCodeSurfs(GfxCodeSurfList *param_1,uint param_2,GfxCodeSurfListType param_3)
+void __cdecl
+R_EmitCodeSurfs(GfxCodeSurfList *codeSurfList,uint codeSurfLimit,GfxCodeSurfListType surfList)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  if (param_1->listType != param_3) {
+  if (codeSurfList->listType != surfList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3b9,
                        ASSERT_TYPE_ASSERT,"(codeSurfList->listType == surfList)","%s");
   }
-  if (param_1->count != 0) {
+  if (codeSurfList->count != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"(codeSurfList->count == 0)","%s");
   }
-  if (param_1->surfs == (GfxCodeSurf *)0x0) {
+  if (codeSurfList->surfs == (GfxCodeSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3bb,
                        ASSERT_TYPE_ASSERT,"(codeSurfList->surfs != 0)","%s");
   }
-  if (GFX_CODE_SURFLIST_SUNSHADOW_TRANS < param_3) {
+  if (GFX_CODE_SURFLIST_SUNSHADOW_TRANS < surfList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3bc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( surfList ) < (unsigned)( GFX_CODE_SURFLIST_TYPE_COUNT )",
                        "surfList doesn\'t index GFX_CODE_SURFLIST_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 == GFX_CODE_SURFLIST_EMISSIVE) {
-    if (param_2 < scene.codeEmissiveSurfCount) {
+  if (surfList == GFX_CODE_SURFLIST_EMISSIVE) {
+    if (codeSurfLimit < scene.codeEmissiveSurfCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3c2,
                          ASSERT_TYPE_ASSERT,"( scene.codeEmissiveSurfCount ) <= ( codeSurfLimit )",
@@ -2461,8 +2483,8 @@ void __cdecl R_EmitCodeSurfs(GfxCodeSurfList *param_1,uint param_2,GfxCodeSurfLi
     pcVar2 = va("emissive surfs: %d");
     Sys_ProfBeginNamedEvent(0xff708090,pcVar2);
     uVar1 = R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
-                      (scene.codeEmissiveSurfs,scene.codeEmissiveSurfCount,param_1->surfs);
-    param_1->count = uVar1;
+                      (scene.codeEmissiveSurfs,scene.codeEmissiveSurfCount,codeSurfList->surfs);
+    codeSurfList->count = uVar1;
     if (uVar1 != scene.codeEmissiveSurfCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3c5,
@@ -2473,14 +2495,14 @@ void __cdecl R_EmitCodeSurfs(GfxCodeSurfList *param_1,uint param_2,GfxCodeSurfLi
     scene.codeEmissiveSurfCount = 0;
   }
   else {
-    if (param_3 != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
+    if (surfList != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3d8,
                          ASSERT_TYPE_ASSERT,"",
                          "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp(984): unhandled case %d in switch statement"
                         );
     }
-    if (param_2 < scene.codeTransShadowSurfCount) {
+    if (codeSurfLimit < scene.codeTransShadowSurfCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3cd,
                          ASSERT_TYPE_ASSERT,
@@ -2490,8 +2512,9 @@ void __cdecl R_EmitCodeSurfs(GfxCodeSurfList *param_1,uint param_2,GfxCodeSurfLi
     pcVar2 = va("trans shadow surfs: %d");
     Sys_ProfBeginNamedEvent(0xff708090,pcVar2);
     uVar1 = R_StableSortSurfsWithSortOrder_NonAuto<GfxSortCodeSurfsInterface,GfxCodeSurf>
-                      (scene.codeTransShadowSurfs,scene.codeTransShadowSurfCount,param_1->surfs);
-    param_1->count = uVar1;
+                      (scene.codeTransShadowSurfs,scene.codeTransShadowSurfCount,codeSurfList->surfs
+                      );
+    codeSurfList->count = uVar1;
     if (uVar1 != scene.codeTransShadowSurfCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurf.cpp",0x3d0,
@@ -2500,7 +2523,7 @@ void __cdecl R_EmitCodeSurfs(GfxCodeSurfList *param_1,uint param_2,GfxCodeSurfLi
                          "%s == %s\n\t%i, %i");
     }
     scene.codeTransShadowSurfCount = 0;
-    scene.codeTransShadowSurfCountPrevFrame = param_1->count;
+    scene.codeTransShadowSurfCountPrevFrame = codeSurfList->count;
   }
   Sys_ProfEndNamedEvent();
   return;

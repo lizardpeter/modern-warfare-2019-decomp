@@ -16,16 +16,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1420C3050  R_DecalVolumesGrid_SetModelInfoIndex  (gfx_d3d/r_decal_volume.h:183)
 
-void __cdecl R_DecalVolumesGrid_SetModelInfoIndex(GfxModelDecalVolumeGridInfo *param_1,int param_2)
+void __cdecl
+R_DecalVolumesGrid_SetModelInfoIndex
+          (GfxModelDecalVolumeGridInfo *outDecalVolumeGridInfo,int volumeIndex)
 
 {
-  if (0xffff < (uint)param_2) {
+  if (0xffff < (uint)volumeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume.h",0xb8,
                        ASSERT_TYPE_ASSERT,"( ( volumeIndex >= 0 && volumeIndex <= 0xffff ) )",
                        "( volumeIndex ) = %i");
   }
-  param_1->allocatedVolumeInfoSlot = param_2;
+  outDecalVolumeGridInfo->allocatedVolumeInfoSlot = volumeIndex;
   return;
 }
 
@@ -108,14 +110,14 @@ void __cdecl R_DecalVolumesGrid_Init(void)
   GfxDecalVolumeDrawDataDebug *pGVar6;
   DecalVolumeInstanceDebug *pDVar7;
   long *plVar8;
-  GfxWrappedBuffer *pGVar9;
-  longlong lVar10;
-  bool bVar11;
+  GfxWrappedBuffer *buffer;
+  longlong lVar9;
+  bool bVar10;
   longlong local_res8;
   
   plVar8 = &s_decalVolumesGrid.decalVolumeGridFrameData[0].numVolumeCells;
   local_res8 = 2;
-  lVar10 = 2;
+  lVar9 = 2;
   do {
     plVar8[-1] = 0;
     *plVar8 = 0;
@@ -144,19 +146,19 @@ LAB_1420c13c3:
       *(bool *)((longlong)plVar8 + 0x525) = false;
       if (bVar1) goto LAB_1420c13ce;
 LAB_1420c13db:
-      bVar11 = false;
+      bVar10 = false;
     }
     else {
-      bVar11 = r_decalVolumesGridEnableModels == (dvar_t *)0x0;
+      bVar10 = r_decalVolumesGridEnableModels == (dvar_t *)0x0;
       bVar1 = true;
       *(bool *)(plVar8 + 0x149) = true;
-      if (bVar11) goto LAB_1420c13c3;
+      if (bVar10) goto LAB_1420c13c3;
       *(bool *)((longlong)plVar8 + 0x525) = true;
 LAB_1420c13ce:
       if (r_decalVolumesGridEnableDObj == (dvar_t *)0x0) goto LAB_1420c13db;
-      bVar11 = true;
+      bVar10 = true;
     }
-    *(bool *)((longlong)plVar8 + 0x526) = bVar11;
+    *(bool *)((longlong)plVar8 + 0x526) = bVar10;
     if ((bVar1) && (r_decalVolumesGridEnableDynEnt != (dvar_t *)0x0)) {
       bVar1 = true;
     }
@@ -165,35 +167,35 @@ LAB_1420c13ce:
     }
     *(bool *)((longlong)plVar8 + 0x527) = bVar1;
     plVar8 = plVar8 + 0x160;
-    lVar10 = lVar10 + -1;
-    if (lVar10 == 0) {
-      pGVar9 = &s_decalVolumesGrid.decalVolumeGridBuffers[0].drawDataIndicesGpuBuffer;
+    lVar9 = lVar9 + -1;
+    if (lVar9 == 0) {
+      buffer = &s_decalVolumesGrid.decalVolumeGridBuffers[0].drawDataIndicesGpuBuffer;
       do {
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + -2,GfxWrappedBuffer_Structured,0x30,0x800,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer + -2,GfxWrappedBuffer_Structured,0x30,0x800,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes grid transforms buffer");
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + -1,GfxWrappedBuffer_Structured,4,0x5000,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer + -1,GfxWrappedBuffer_Structured,4,0x5000,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes grid cells buffer");
         R_CreateGfxWrappedBuffer
-                  (pGVar9,GfxWrappedBuffer_Structured,4,0x4000,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer,GfxWrappedBuffer_Structured,4,0x4000,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes grid indices buffer");
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + 1,GfxWrappedBuffer_Structured,0x100,0x800,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer + 1,GfxWrappedBuffer_Structured,0x100,0x800,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes draw data buffer");
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + 2,GfxWrappedBuffer_Structured,0x38,0x800,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer + 2,GfxWrappedBuffer_Structured,0x38,0x800,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes grid debug buffer");
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + 3,GfxWrappedBuffer_Structured,0x38,8,GFX_DATA_FORMAT_R32_UINT,10,
+                  (buffer + 3,GfxWrappedBuffer_Structured,0x38,8,GFX_DATA_FORMAT_R32_UINT,10,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "decal volumes grid material info buffer");
-        pGVar9 = pGVar9 + 6;
+        buffer = buffer + 6;
         local_res8 = local_res8 + -1;
       } while (local_res8 != 0);
       Com_Printf(8,"D+ model used per frame mem: Cpu %u kB, Gpu %u kB\n");
@@ -225,10 +227,10 @@ void __cdecl R_DecalVolumesGrid_Shutdown(void)
 {
   int *piVar1;
   longlong lVar2;
-  GfxWrappedBuffer *pGVar3;
-  longlong lVar4;
+  GfxWrappedBuffer *buffer;
+  longlong lVar3;
   
-  lVar4 = 2;
+  lVar3 = 2;
   piVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[0].numDecalIndices;
   lVar2 = 2;
   do {
@@ -239,17 +241,17 @@ void __cdecl R_DecalVolumesGrid_Shutdown(void)
     piVar1 = piVar1 + 0x160;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pGVar3 = &s_decalVolumesGrid.decalVolumeGridBuffers[0].drawDataIndicesGpuBuffer;
+  buffer = &s_decalVolumesGrid.decalVolumeGridBuffers[0].drawDataIndicesGpuBuffer;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar3 + -2);
-    R_ShutdownGfxWrappedBuffer(pGVar3 + -1);
-    R_ShutdownGfxWrappedBuffer(pGVar3);
-    R_ShutdownGfxWrappedBuffer(pGVar3 + 1);
-    R_ShutdownGfxWrappedBuffer(pGVar3 + 2);
-    R_ShutdownGfxWrappedBuffer(pGVar3 + 3);
-    pGVar3 = pGVar3 + 6;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer + -2);
+    R_ShutdownGfxWrappedBuffer(buffer + -1);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    R_ShutdownGfxWrappedBuffer(buffer + 1);
+    R_ShutdownGfxWrappedBuffer(buffer + 2);
+    R_ShutdownGfxWrappedBuffer(buffer + 3);
+    buffer = buffer + 6;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -334,7 +336,7 @@ void __cdecl R_DecalVolumesGrid_RegisterDvars(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DecalVolumesGrid_ToggleFrame(uint param_1)
+void __cdecl R_DecalVolumesGrid_ToggleFrame(uint frame)
 
 {
   uint *puVar1;
@@ -347,45 +349,45 @@ void __cdecl R_DecalVolumesGrid_ToggleFrame(uint param_1)
   bool bVar8;
   
   pdVar2 = r_decalVolumesShowMaterialLock;
-  uVar4 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumes;
+  uVar4 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes;
   if (uVar4 < s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.volumesHighWatermark) {
     uVar4 = s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.volumesHighWatermark;
   }
-  uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumeCells;
+  uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumeCells;
   if (uVar5 < s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.cellsHighWatermark) {
     uVar5 = s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.cellsHighWatermark;
   }
-  uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices;
+  uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices;
   if (uVar6 < s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.indicesHighWatermark) {
     uVar6 = s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.indicesHighWatermark;
   }
-  uVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDrawData;
+  uVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
   if (uVar7 < s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.decalsHighWatermark) {
     uVar7 = s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.decalsHighWatermark;
   }
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.numFrameVolumes =
-       s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumes;
+       s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.numFrameCells =
-       s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumeCells;
+       s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumeCells;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.numFrameIndices =
-       s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices;
+       s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.numFrameDecals =
-       s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDrawData;
+       s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.volumesHighWatermark = uVar4;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.cellsHighWatermark = uVar5;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.indicesHighWatermark = uVar6;
   s_decalVolumesGrid.decalVolumeGridVolumeMaxUsageStats.decalsHighWatermark = uVar7;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].smodelDebugVolumeIndex = -1;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].entityDebugVolumeIndexCount = 0;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].debugSceneEnt = (GfxSceneEntity *)0x0;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].smodelDebugVolumeIndex = -1;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].entityDebugVolumeIndexCount = 0;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].debugSceneEnt = (GfxSceneEntity *)0x0;
   if ((pdVar2->current).enabled == false) {
-    s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawHits.hitCount = 0;
+    s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawHits.hitCount = 0;
   }
-  puVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawDataIndices;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDrawData = 0;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumes = 0;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumeCells = 0;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices = 1;
+  puVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData = 0;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes = 0;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumeCells = 0;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices = 1;
   *puVar1 = 0;
   if (((r_decalVolumes->current).enabled == false) ||
      ((r_decalVolumesObjSpaceModel->current).enabled == false)) {
@@ -394,34 +396,34 @@ void __cdecl R_DecalVolumesGrid_ToggleFrame(uint param_1)
   else {
     bVar8 = true;
   }
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].objectSpaceDecalsEnabled = bVar8;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsEnabled = bVar8;
   if ((bVar8 == false) || ((r_decalVolumesGridEnableModels->current).enabled == false)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].objectSpaceDecalsModelsEnabled = bVar3;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsModelsEnabled = bVar3;
   if ((bVar8 == false) || ((r_decalVolumesGridEnableDObj->current).enabled == false)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].objectSpaceDecalsDobjEnabled = bVar3;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsDobjEnabled = bVar3;
   if ((bVar8 == false) || (r_decalVolumesGridEnableDynEnt == (dvar_t *)0x0)) {
     bVar8 = false;
   }
   else {
     bVar8 = true;
   }
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].objectSpaceDecalsDynEntEnabled = bVar8;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsDynEntEnabled = bVar8;
   LOCK();
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].
   R_DecalVolumesGrid_FillObjectSpaceBuffers_started = (atomic<bool>)0x0;
   UNLOCK();
   LOCK();
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].
   R_DecalVolumesGrid_FillObjectSpaceBuffers_completed = (atomic<bool>)0x0;
   UNLOCK();
   return;
@@ -453,39 +455,39 @@ void __cdecl R_DecalVolumesGrid_ToggleFrame(uint param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DecalVolumesGrid_SetResources(GfxViewInfo *param_1)
+void __cdecl R_DecalVolumesGrid_SetResources(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
   
-  uVar1 = ((param_1->input).data)->decalVolumeIndex;
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  uVar1 = ((viewInfo->input).data)->decalVolumeIndex;
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (param_1->input).codePersistentBuffers[0x13] =
+  (viewInfo->input).codePersistentBuffers[0x13] =
        &s_decalVolumesGrid.decalVolumeGridBuffers[uVar1].volumeTransformsGpuBuffer;
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (param_1->input).codePersistentBuffers[0x14] =
+  (viewInfo->input).codePersistentBuffers[0x14] =
        &s_decalVolumesGrid.decalVolumeGridBuffers[uVar1].volumeCellsGpuBuffer;
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (param_1->input).codePersistentBuffers[0x15] =
+  (viewInfo->input).codePersistentBuffers[0x15] =
        &s_decalVolumesGrid.decalVolumeGridBuffers[uVar1].drawDataIndicesGpuBuffer;
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (param_1->input).codePersistentBuffers[0x16] =
+  (viewInfo->input).codePersistentBuffers[0x16] =
        &s_decalVolumesGrid.decalVolumeGridBuffers[uVar1].drawDataGpuBuffer;
   return;
 }
@@ -521,17 +523,17 @@ void __cdecl R_DecalVolumesGrid_SetResources(GfxViewInfo *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DecalVolumesGrid_AddCommand(GfxViewInfo *param_1)
+void __cdecl R_DecalVolumesGrid_AddCommand(GfxViewInfo *viewInfo)
 
 {
   GfxViewInfo *local_18;
   uint local_10;
   
-  local_10 = ((param_1->input).data)->decalVolumeIndex;
+  local_10 = ((viewInfo->input).data)->decalVolumeIndex;
   if ((((r_decalVolumes->current).enabled != false) &&
       ((r_decalVolumesObjSpaceModel->current).enabled != false)) &&
      (s_decalVolumesGrid.decalVolumeGridFrameData[local_10].numVolumes != 0)) {
-    local_18 = param_1;
+    local_18 = viewInfo;
     Sys_AddWorkerCmd(WRKCMD_DECAL_VOLUMES_FILL_BUFFER_GRID,&local_18);
   }
   return;
@@ -558,19 +560,18 @@ void __cdecl R_DecalVolumesGrid_AddCommand(GfxViewInfo *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-R_DecalVolumesGrid_AddToEntityDebugVolume
-          (uint param_1,int param_2,DecalVolumesGridVolumeInfo *param_3)
+R_DecalVolumesGrid_AddToEntityDebugVolume(uint frame,int entNum,DecalVolumesGridVolumeInfo *params)
 
 {
   int *piVar1;
   ulonglong uVar2;
   
   if ((-1 < (r_decalVolumesGridDebugDrawVolumeEnt->current).integer) &&
-     ((r_decalVolumesGridDebugDrawVolumeEnt->current).integer == param_2)) {
-    uVar2 = (ulonglong)param_1;
+     ((r_decalVolumesGridDebugDrawVolumeEnt->current).integer == entNum)) {
+    uVar2 = (ulonglong)frame;
     *(int *)(uVar2 * 0x580 + 0x151a9b444 +
             (longlong)s_decalVolumesGrid.decalVolumeGridFrameData[uVar2].entityDebugVolumeIndexCount
-            * 4) = (int)(((longlong)param_3 -
+            * 4) = (int)(((longlong)params -
                          (longlong)s_decalVolumesGrid.decalVolumeGridFrameData[uVar2].volumeInfos) /
                         0x28);
     piVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[uVar2].entityDebugVolumeIndexCount;
@@ -600,21 +601,21 @@ R_DecalVolumesGrid_AddToEntityDebugVolume
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 DecalVolumesGridVolumeInfo * __cdecl
-R_DecalVolumesGrid_AllocateVolumeInfo(uint param_1,int *param_2)
+R_DecalVolumesGrid_AllocateVolumeInfo(uint frame,int *allocatedVolumeInfoSlot)
 
 {
   long *plVar1;
   uint uVar2;
   DecalVolumesGridVolumeInfo *pDVar3;
   
-  plVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumes;
+  plVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes;
   LOCK();
   uVar2 = *plVar1;
   *plVar1 = *plVar1 + 1;
   UNLOCK();
   if (uVar2 < 0x800) {
-    pDVar3 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].volumeInfos;
-    *param_2 = uVar2;
+    pDVar3 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeInfos;
+    *allocatedVolumeInfoSlot = uVar2;
     return pDVar3 + uVar2;
   }
   R_WarnOncePerFrame(R_WARN_TOO_MANY_DECAL_VOLUMES_GRID_VOLUMES);
@@ -641,18 +642,18 @@ R_DecalVolumesGrid_AllocateVolumeInfo(uint param_1,int *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl R_DecalVolumesGrid_AllocateVolumeCells(uint param_1,int param_2)
+int __cdecl R_DecalVolumesGrid_AllocateVolumeCells(uint frame,int count)
 
 {
   int iVar1;
   long *plVar2;
   
-  plVar2 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumeCells;
+  plVar2 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumeCells;
   LOCK();
   iVar1 = *plVar2;
-  *plVar2 = *plVar2 + param_2;
+  *plVar2 = *plVar2 + count;
   UNLOCK();
-  if (iVar1 + param_2 < 0x5001) {
+  if (iVar1 + count < 0x5001) {
     return iVar1;
   }
   R_WarnOncePerFrame(R_WARN_TOO_MANY_DECAL_VOLUMES_GRID_CELLS);
@@ -664,7 +665,7 @@ int __cdecl R_DecalVolumesGrid_AllocateVolumeCells(uint param_1,int param_2)
 
 void __cdecl
 R_DecalVolumesGrid_CalcVolumeTransform
-          (Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,vec4_t *param_4)
+          (Bounds *bounds,vec3_t *pos,tmat33_t<vec3_t> *axes,vec4_t *transform)
 
 {
   float fVar1;
@@ -675,59 +676,58 @@ R_DecalVolumesGrid_CalcVolumeTransform
   float fVar6;
   float fVar7;
   
-  fVar3 = (param_1->midPoint).v[1] - (param_1->halfSize).v[1];
-  fVar6 = (param_1->halfSize).v[0];
-  fVar5 = (param_1->midPoint).v[0] - fVar6;
-  fVar4 = (param_1->midPoint).v[2] - (param_1->halfSize).v[2];
-  fVar1 = *(float *)param_3 * fVar5 + fVar3 * param_3->m[1].v[0] + fVar4 * param_3->m[2].v[0] +
-          param_2->v[0];
+  fVar3 = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  fVar6 = (bounds->halfSize).v[0];
+  fVar5 = (bounds->midPoint).v[0] - fVar6;
+  fVar4 = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  fVar1 = *(float *)axes * fVar5 + fVar3 * axes->m[1].v[0] + fVar4 * axes->m[2].v[0] + pos->v[0];
   fVar7 = 1.0;
-  fVar2 = fVar5 * (param_3->_s_1).row0.v[1] + fVar3 * (param_3->_s_1).row1.v[1] +
-          fVar4 * (param_3->_s_1).row2.v[1] + param_2->v[1];
-  fVar3 = fVar5 * (param_3->_s_1).row0.v[2] + fVar3 * (param_3->_s_1).row1.v[2] +
-          fVar4 * (param_3->_s_1).row2.v[2] + param_2->v[2];
+  fVar2 = fVar5 * (axes->_s_1).row0.v[1] + fVar3 * (axes->_s_1).row1.v[1] +
+          fVar4 * (axes->_s_1).row2.v[1] + pos->v[1];
+  fVar3 = fVar5 * (axes->_s_1).row0.v[2] + fVar3 * (axes->_s_1).row1.v[2] +
+          fVar4 * (axes->_s_1).row2.v[2] + pos->v[2];
   fVar5 = 1.0;
   if (0.001 <= fVar6) {
     fVar5 = 0.5 / fVar6;
   }
-  param_4->v[0] = *(float *)param_3 * fVar5;
-  param_4->v[1] = fVar5 * (param_3->_s_1).row0.v[1];
-  param_4->v[2] = fVar5 * (param_3->_s_1).row0.v[2];
-  if (0.001 <= (param_1->halfSize).v[1]) {
-    fVar6 = 0.5 / (param_1->halfSize).v[1];
+  transform->v[0] = *(float *)axes * fVar5;
+  transform->v[1] = fVar5 * (axes->_s_1).row0.v[1];
+  transform->v[2] = fVar5 * (axes->_s_1).row0.v[2];
+  if (0.001 <= (bounds->halfSize).v[1]) {
+    fVar6 = 0.5 / (bounds->halfSize).v[1];
   }
   else {
     fVar6 = 1.0;
   }
-  param_4[1].v[0] = fVar6 * param_3->m[1].v[0];
-  *(float *)((longlong)param_4 + 0x14) = fVar6 * (param_3->_s_1).row1.v[1];
-  *(float *)((longlong)param_4 + 0x18) = fVar6 * (param_3->_s_1).row1.v[2];
-  if (0.001 <= (param_1->halfSize).v[2]) {
-    fVar7 = 0.5 / (param_1->halfSize).v[2];
+  transform[1].v[0] = fVar6 * axes->m[1].v[0];
+  *(float *)((longlong)transform + 0x14) = fVar6 * (axes->_s_1).row1.v[1];
+  *(float *)((longlong)transform + 0x18) = fVar6 * (axes->_s_1).row1.v[2];
+  if (0.001 <= (bounds->halfSize).v[2]) {
+    fVar7 = 0.5 / (bounds->halfSize).v[2];
   }
-  param_4[2].v[0] = fVar7 * param_3->m[2].v[0];
-  *(float *)((longlong)param_4 + 0x24) = fVar7 * (param_3->_s_1).row2.v[1];
-  *(float *)((longlong)param_4 + 0x28) = fVar7 * (param_3->_s_1).row2.v[2];
-  param_4->v[3] = -(fVar2 * param_4->v[1] + fVar1 * param_4->v[0] + fVar3 * param_4->v[2]);
-  *(float *)((longlong)param_4 + 0x1c) =
-       -(fVar2 * *(float *)((longlong)param_4 + 0x14) + fVar1 * param_4[1].v[0] +
-        fVar3 * *(float *)((longlong)param_4 + 0x18));
-  *(float *)((longlong)param_4 + 0x2c) =
-       -(fVar2 * *(float *)((longlong)param_4 + 0x24) + fVar1 * param_4[2].v[0] +
-        fVar3 * *(float *)((longlong)param_4 + 0x28));
+  transform[2].v[0] = fVar7 * axes->m[2].v[0];
+  *(float *)((longlong)transform + 0x24) = fVar7 * (axes->_s_1).row2.v[1];
+  *(float *)((longlong)transform + 0x28) = fVar7 * (axes->_s_1).row2.v[2];
+  transform->v[3] = -(fVar2 * transform->v[1] + fVar1 * transform->v[0] + fVar3 * transform->v[2]);
+  *(float *)((longlong)transform + 0x1c) =
+       -(fVar2 * *(float *)((longlong)transform + 0x14) + fVar1 * transform[1].v[0] +
+        fVar3 * *(float *)((longlong)transform + 0x18));
+  *(float *)((longlong)transform + 0x2c) =
+       -(fVar2 * *(float *)((longlong)transform + 0x24) + fVar1 * transform[2].v[0] +
+        fVar3 * *(float *)((longlong)transform + 0x28));
   return;
 }
 
 
 // 1420BE300  R_DecalVolumesGrid_CalculateVolumeDensity  (gfx_d3d/r_decal_volume_model.cpp:915)
 
-float __cdecl R_DecalVolumesGrid_CalculateVolumeDensity(float param_1,vec3_t *param_2)
+float __cdecl R_DecalVolumesGrid_CalculateVolumeDensity(float distanceToCamera,vec3_t *cameraOrigin)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   
-  fVar1 = I_fclamp((param_1 - 100.0) * 0.00052631577,0.0,1.0);
+  fVar1 = I_fclamp((distanceToCamera - 100.0) * 0.00052631577,0.0,1.0);
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(fVar1 * 4.0 + 0.5)),2);
@@ -764,23 +764,23 @@ float __cdecl R_DecalVolumesGrid_CalculateVolumeDensity(float param_1,vec3_t *pa
 
 void __cdecl
 R_DecalVolumesGrid_PrepareVolumeInfo_SceneModel
-          (GfxViewInfo *param_1,uint param_2,GfxSceneModel *param_3,
-          GfxModelDecalVolumeGridInfo *param_4)
+          (GfxViewInfo *viewInfo,uint modelIndex,GfxSceneModel *sceneModel,
+          GfxModelDecalVolumeGridInfo *decalVolumeGridInfo)
 
 {
-  uint uVar1;
-  GfxBackEndData *pGVar2;
-  XModelDecalVolumesInfo *pXVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  uchar uVar6;
+  uint frame;
+  GfxBackEndData *pGVar1;
+  XModelDecalVolumesInfo *pXVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
+  uchar uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  DecalVolumesGridVolumeInfo *pDVar9;
-  int iVar10;
-  int iVar11;
-  float fVar12;
-  float fVar13;
+  DecalVolumesGridVolumeInfo *params;
+  int val;
+  int val_00;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_b8 [32];
   int local_88;
   int local_84;
@@ -793,92 +793,92 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneModel
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pGVar2 = (param_1->input).data;
-  param_4->allocatedVolumeInfoSlot = 0xffff;
-  uVar1 = pGVar2->decalVolumeIndex;
-  local_7c = param_2;
-  if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].
+  pGVar1 = (viewInfo->input).data;
+  decalVolumeGridInfo->allocatedVolumeInfoSlot = 0xffff;
+  frame = pGVar1->decalVolumeIndex;
+  local_7c = modelIndex;
+  if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].
       R_DecalVolumesGrid_FillObjectSpaceBuffers_started == (atomic<bool>)0x0) {
-    if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].objectSpaceDecalsModelsEnabled != false)
+    if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsModelsEnabled != false)
     {
-      pXVar3 = param_3->model->decalVolumesInfo;
-      if (pXVar3 == (XModelDecalVolumesInfo *)0x0) {
-        uVar8 = 0;
+      pXVar2 = sceneModel->model->decalVolumesInfo;
+      if (pXVar2 == (XModelDecalVolumesInfo *)0x0) {
+        uVar7 = 0;
       }
       else {
-        uVar8 = pXVar3->numDecalVolumes;
+        uVar7 = pXVar2->numDecalVolumes;
       }
-      uVar7 = FX_EntHasMarks(((param_1->input).data)->localClientNum,param_3->entnum);
-      if (uVar7 + uVar8 != 0) {
-        XModelGetBounds(param_3->model,(Bounds *)&local_78._s_1);
-        fVar12 = (param_3->placement).scale;
-        local_68 = fVar12 * local_68;
-        fStack_6c = fVar12 * fStack_6c;
-        fStack_64 = fVar12 * fStack_64;
-        local_78.v[1] = fVar12 * local_78.v[1];
-        local_78.v[2] = fVar12 * local_78.v[2];
-        local_78.v[0] = fVar12 * local_78.v[0];
-        fVar12 = *(float *)((longlong)&param_1->field0_0x0 + 0x100) -
-                 (param_3->placement).base.origin.v[0];
-        fVar13 = *(float *)((longlong)&param_1->field0_0x0 + 0x108) -
-                 (param_3->placement).base.origin.v[2];
-        fVar5 = *(float *)((longlong)&param_1->field0_0x0 + 0x104) -
-                (param_3->placement).base.origin.v[1];
-        fVar13 = SQRT(fVar5 * fVar5 + fVar12 * fVar12 + fVar13 * fVar13);
-        fVar12 = R_DecalVolume_GetFarPlane(param_1);
-        if (fVar13 <= fVar12) {
-          fVar12 = R_DecalVolumesGrid_CalculateVolumeDensity
-                             (fVar13,(vec3_t *)((longlong)&param_1->field0_0x0 + 0x100));
-          fVar12 = 2.0 / fVar12;
-          auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 * fStack_6c)),1);
-          iVar11 = 1;
-          if (1 < (int)auVar4._0_4_) {
-            iVar11 = (int)auVar4._0_4_;
+      uVar6 = FX_EntHasMarks(((viewInfo->input).data)->localClientNum,sceneModel->entnum);
+      if (uVar6 + uVar7 != 0) {
+        XModelGetBounds(sceneModel->model,(Bounds *)&local_78._s_1);
+        fVar8 = (sceneModel->placement).scale;
+        local_68 = fVar8 * local_68;
+        fStack_6c = fVar8 * fStack_6c;
+        fStack_64 = fVar8 * fStack_64;
+        local_78.v[1] = fVar8 * local_78.v[1];
+        local_78.v[2] = fVar8 * local_78.v[2];
+        local_78.v[0] = fVar8 * local_78.v[0];
+        fVar8 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x100) -
+                (sceneModel->placement).base.origin.v[0];
+        fVar9 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) -
+                (sceneModel->placement).base.origin.v[2];
+        fVar4 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x104) -
+                (sceneModel->placement).base.origin.v[1];
+        fVar9 = SQRT(fVar4 * fVar4 + fVar8 * fVar8 + fVar9 * fVar9);
+        fVar8 = R_DecalVolume_GetFarPlane(viewInfo);
+        if (fVar9 <= fVar8) {
+          fVar8 = R_DecalVolumesGrid_CalculateVolumeDensity
+                            (fVar9,(vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100));
+          fVar8 = 2.0 / fVar8;
+          auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 * fStack_6c)),1);
+          val_00 = 1;
+          if (1 < (int)auVar3._0_4_) {
+            val_00 = (int)auVar3._0_4_;
           }
-          auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 * local_68)),1);
-          if (0x10 < iVar11) {
-            iVar11 = 0x10;
+          auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 * local_68)),1);
+          if (0x10 < val_00) {
+            val_00 = 0x10;
           }
           local_80 = 1;
-          if (1 < (int)auVar4._0_4_) {
-            local_80 = (int)auVar4._0_4_;
+          if (1 < (int)auVar3._0_4_) {
+            local_80 = (int)auVar3._0_4_;
           }
-          auVar4 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar12 * fStack_64)),1);
+          auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar8 * fStack_64)),1);
           if (0x10 < local_80) {
             local_80 = 0x10;
           }
-          iVar10 = 1;
-          if (1 < (int)auVar4._0_4_) {
-            iVar10 = (int)auVar4._0_4_;
+          val = 1;
+          if (1 < (int)auVar3._0_4_) {
+            val = (int)auVar3._0_4_;
           }
-          if (0x10 < iVar10) {
-            iVar10 = 0x10;
+          if (0x10 < val) {
+            val = 0x10;
           }
-          local_84 = iVar10 * local_80 * iVar11;
-          uVar8 = R_DecalVolumesGrid_AllocateVolumeCells(uVar1,local_84);
-          if (-1 < (int)uVar8) {
+          local_84 = val * local_80 * val_00;
+          uVar7 = R_DecalVolumesGrid_AllocateVolumeCells(frame,local_84);
+          if (-1 < (int)uVar7) {
             local_88 = 0;
-            pDVar9 = R_DecalVolumesGrid_AllocateVolumeInfo(uVar1,&local_88);
-            if (pDVar9 != (DecalVolumesGridVolumeInfo *)0x0) {
-              R_DecalVolumesGrid_SetModelInfoIndex(param_4,local_88);
-              memset(s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].volumeCells + (int)uVar8,0,
+            params = R_DecalVolumesGrid_AllocateVolumeInfo(frame,&local_88);
+            if (params != (DecalVolumesGridVolumeInfo *)0x0) {
+              R_DecalVolumesGrid_SetModelInfoIndex(decalVolumeGridInfo,local_88);
+              memset(s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells + (int)uVar7,0,
                      (longlong)local_84 << 2);
-              *(ulonglong *)&(pDVar9->m_volumeBounds).midPoint =
+              *(ulonglong *)&(params->m_volumeBounds).midPoint =
                    CONCAT44(local_78.v[1],local_78.v[0]);
-              *(ulonglong *)((longlong)&(pDVar9->m_volumeBounds).midPoint + 8) =
+              *(ulonglong *)((longlong)&(params->m_volumeBounds).midPoint + 8) =
                    CONCAT44(fStack_6c,local_78.v[2]);
-              *(ulonglong *)((longlong)&(pDVar9->m_volumeBounds).halfSize + 4) =
+              *(ulonglong *)((longlong)&(params->m_volumeBounds).halfSize + 4) =
                    CONCAT44(fStack_64,local_68);
-              uVar6 = truncate_cast<unsigned_char,int>(iVar11);
-              pDVar9->m_volumeSize[0] = uVar6;
-              uVar6 = truncate_cast<unsigned_char,int>(local_80);
-              pDVar9->m_volumeSize[1] = uVar6;
-              uVar6 = truncate_cast<unsigned_char,int>(iVar10);
-              pDVar9->m_volumeSize[2] = uVar6;
-              pDVar9->m_objectIndex = local_7c;
-              pDVar9->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL;
-              pDVar9->m_firstCellIndex = uVar8;
-              R_DecalVolumesGrid_AddToEntityDebugVolume(uVar1,param_3->entnum,pDVar9);
+              uVar5 = truncate_cast<unsigned_char,int>(val_00);
+              params->m_volumeSize[0] = uVar5;
+              uVar5 = truncate_cast<unsigned_char,int>(local_80);
+              params->m_volumeSize[1] = uVar5;
+              uVar5 = truncate_cast<unsigned_char,int>(val);
+              params->m_volumeSize[2] = uVar5;
+              params->m_objectIndex = local_7c;
+              params->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL;
+              params->m_firstCellIndex = uVar7;
+              R_DecalVolumesGrid_AddToEntityDebugVolume(frame,sceneModel->entnum,params);
             }
           }
         }
@@ -923,24 +923,24 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneModel
 
 void __cdecl
 R_DecalVolumesGrid_PrepareVolumeInfo_SceneEnt
-          (GfxViewInfo *param_1,uint param_2,GfxSceneEntity *param_3,uint param_4,
-          GfxModelDecalVolumeGridInfo *param_5)
+          (GfxViewInfo *viewInfo,uint dobjIndex,GfxSceneEntity *sceneEnt,uint modelIndex,
+          GfxModelDecalVolumeGridInfo *decalVolumeGridInfo)
 
 {
-  uint uVar1;
-  DObj *pDVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  byte bVar5;
-  uchar uVar6;
-  uint uVar7;
-  uint uVar8;
-  XModel *pXVar9;
-  DecalVolumesGridVolumeInfo *pDVar10;
-  int iVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
+  uint frame;
+  DObj *obj;
+  undefined1 auVar1 [16];
+  float fVar2;
+  byte bVar3;
+  uchar uVar4;
+  uint uVar5;
+  uint uVar6;
+  XModel *model;
+  DecalVolumesGridVolumeInfo *params;
+  int val;
+  int val_00;
+  float fVar7;
+  float fVar8;
   undefined1 auStackY_128 [32];
   int local_e8;
   int local_e4;
@@ -957,11 +957,11 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneEnt
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_d8 = param_5;
-  param_5->allocatedVolumeInfoSlot = 0xffff;
-  uVar1 = ((param_1->input).data)->decalVolumeIndex;
-  local_dc = param_2;
-  if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].
+  local_d8 = decalVolumeGridInfo;
+  decalVolumeGridInfo->allocatedVolumeInfoSlot = 0xffff;
+  frame = ((viewInfo->input).data)->decalVolumeIndex;
+  local_dc = dobjIndex;
+  if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].
       R_DecalVolumesGrid_FillObjectSpaceBuffers_started != (atomic<bool>)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
@@ -969,87 +969,87 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneEnt
                        "( ( !frameData->R_DecalVolumesGrid_FillObjectSpaceBuffers_started ) )",
                        "( frame ) = %u");
   }
-  if ((s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].objectSpaceDecalsDobjEnabled != false) &&
-     (uVar7 = param_3->entnum, 0x3f < uVar7 - 0x802)) {
-    pDVar2 = param_3->obj;
-    uVar7 = FX_EntHasMarks(((param_1->input).data)->localClientNum,uVar7,param_4);
-    uVar8 = DObjGetNumModels(pDVar2);
-    if (uVar8 <= param_4) {
-      DObjGetNumModels(pDVar2);
+  if ((s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsDobjEnabled != false) &&
+     (uVar5 = sceneEnt->entnum, 0x3f < uVar5 - 0x802)) {
+    obj = sceneEnt->obj;
+    uVar5 = FX_EntHasMarks(((viewInfo->input).data)->localClientNum,uVar5,modelIndex);
+    uVar6 = DObjGetNumModels(obj);
+    if (uVar6 <= modelIndex) {
+      DObjGetNumModels(obj);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                          0x48e,ASSERT_TYPE_ASSERT,
                          "(unsigned)( modelIndex ) < (unsigned)( DObjGetNumModels( obj ) )",
                          "modelIndex doesn\'t index DObjGetNumModels( obj )\n\t%i not in [0, %i)");
     }
-    pXVar9 = DObjGetModel(pDVar2,param_4);
-    uVar8 = 0;
-    if (pXVar9->decalVolumesInfo != (XModelDecalVolumesInfo *)0x0) {
-      uVar8 = pXVar9->decalVolumesInfo->numDecalVolumes;
+    model = DObjGetModel(obj,modelIndex);
+    uVar6 = 0;
+    if (model->decalVolumesInfo != (XModelDecalVolumesInfo *)0x0) {
+      uVar6 = model->decalVolumesInfo->numDecalVolumes;
     }
-    if (uVar8 + uVar7 != 0) {
-      bVar5 = DObjGetModelRootBoneIndex(pDVar2,param_4);
-      CG_DObjGetWorldBoneMatrix((param_3->info).pose,pDVar2,(uint)bVar5,&local_90,&local_b8);
-      XModelGetBounds(pXVar9,(Bounds *)&local_d0._s_1);
+    if (uVar6 + uVar5 != 0) {
+      bVar3 = DObjGetModelRootBoneIndex(obj,modelIndex);
+      CG_DObjGetWorldBoneMatrix((sceneEnt->info).pose,obj,(uint)bVar3,&local_90,&local_b8);
+      XModelGetBounds(model,(Bounds *)&local_d0._s_1);
       Bounds_Transform((Bounds *)&local_d0._s_1,&local_b8,&local_90,(Bounds *)&local_a8[0]._s_1);
-      fVar13 = *(float *)((longlong)&param_1->field0_0x0 + 0x100) - (float)local_a8[0]._0_4_;
-      fVar14 = *(float *)((longlong)&param_1->field0_0x0 + 0x104) - (float)local_a8[0]._4_4_;
-      fVar4 = *(float *)((longlong)&param_1->field0_0x0 + 0x108) - (float)local_a8[0]._8_4_;
-      fVar14 = SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar4 * fVar4);
-      fVar13 = R_DecalVolume_GetFarPlane(param_1);
-      if (fVar14 <= fVar13) {
-        fVar13 = R_DecalVolumesGrid_CalculateVolumeDensity
-                           (fVar14,(vec3_t *)((longlong)&param_1->field0_0x0 + 0x100));
-        fVar13 = 2.0 / fVar13;
-        auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar13 * fStack_c4)),1);
-        iVar11 = 1;
-        if (1 < (int)auVar3._0_4_) {
-          iVar11 = (int)auVar3._0_4_;
+      fVar7 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x100) - (float)local_a8[0]._0_4_;
+      fVar8 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x104) - (float)local_a8[0]._4_4_;
+      fVar2 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) - (float)local_a8[0]._8_4_;
+      fVar8 = SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar2 * fVar2);
+      fVar7 = R_DecalVolume_GetFarPlane(viewInfo);
+      if (fVar8 <= fVar7) {
+        fVar7 = R_DecalVolumesGrid_CalculateVolumeDensity
+                          (fVar8,(vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100));
+        fVar7 = 2.0 / fVar7;
+        auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 * fStack_c4)),1);
+        val = 1;
+        if (1 < (int)auVar1._0_4_) {
+          val = (int)auVar1._0_4_;
         }
-        auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar13 * local_c0)),1);
-        if (0x10 < iVar11) {
-          iVar11 = 0x10;
+        auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 * local_c0)),1);
+        if (0x10 < val) {
+          val = 0x10;
         }
         local_e0 = 1;
-        if (1 < (int)auVar3._0_4_) {
-          local_e0 = (int)auVar3._0_4_;
+        if (1 < (int)auVar1._0_4_) {
+          local_e0 = (int)auVar1._0_4_;
         }
-        auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar13 * fStack_bc)),1);
+        auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar7 * fStack_bc)),1);
         if (0x10 < local_e0) {
           local_e0 = 0x10;
         }
-        iVar12 = 1;
-        if (1 < (int)auVar3._0_4_) {
-          iVar12 = (int)auVar3._0_4_;
+        val_00 = 1;
+        if (1 < (int)auVar1._0_4_) {
+          val_00 = (int)auVar1._0_4_;
         }
-        if (0x10 < iVar12) {
-          iVar12 = 0x10;
+        if (0x10 < val_00) {
+          val_00 = 0x10;
         }
-        local_e4 = iVar12 * local_e0 * iVar11;
-        uVar7 = R_DecalVolumesGrid_AllocateVolumeCells(uVar1,local_e4);
-        if (-1 < (int)uVar7) {
+        local_e4 = val_00 * local_e0 * val;
+        uVar5 = R_DecalVolumesGrid_AllocateVolumeCells(frame,local_e4);
+        if (-1 < (int)uVar5) {
           local_e8 = 0;
-          pDVar10 = R_DecalVolumesGrid_AllocateVolumeInfo(uVar1,&local_e8);
-          if (pDVar10 != (DecalVolumesGridVolumeInfo *)0x0) {
+          params = R_DecalVolumesGrid_AllocateVolumeInfo(frame,&local_e8);
+          if (params != (DecalVolumesGridVolumeInfo *)0x0) {
             R_DecalVolumesGrid_SetModelInfoIndex(local_d8,local_e8);
-            memset(s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].volumeCells + (int)uVar7,0,
+            memset(s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells + (int)uVar5,0,
                    (longlong)local_e4 << 2);
-            *(undefined8 *)&(pDVar10->m_volumeBounds).midPoint = local_d0._0_8_;
-            *(ulonglong *)((longlong)&(pDVar10->m_volumeBounds).midPoint + 8) =
+            *(undefined8 *)&(params->m_volumeBounds).midPoint = local_d0._0_8_;
+            *(ulonglong *)((longlong)&(params->m_volumeBounds).midPoint + 8) =
                  CONCAT44(fStack_c4,local_d0.v[2]);
-            *(ulonglong *)((longlong)&(pDVar10->m_volumeBounds).halfSize + 4) =
+            *(ulonglong *)((longlong)&(params->m_volumeBounds).halfSize + 4) =
                  CONCAT44(fStack_bc,local_c0);
-            uVar6 = truncate_cast<unsigned_char,int>(iVar11);
-            pDVar10->m_volumeSize[0] = uVar6;
-            uVar6 = truncate_cast<unsigned_char,int>(local_e0);
-            pDVar10->m_volumeSize[1] = uVar6;
-            uVar6 = truncate_cast<unsigned_char,int>(iVar12);
-            pDVar10->m_volumeSize[2] = uVar6;
-            pDVar10->m_objectIndex = local_dc;
-            pDVar10->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL;
-            pDVar10->m_firstCellIndex = uVar7;
-            pDVar10->m_modelIndex = param_4;
-            R_DecalVolumesGrid_AddToEntityDebugVolume(uVar1,param_3->entnum,pDVar10);
+            uVar4 = truncate_cast<unsigned_char,int>(val);
+            params->m_volumeSize[0] = uVar4;
+            uVar4 = truncate_cast<unsigned_char,int>(local_e0);
+            params->m_volumeSize[1] = uVar4;
+            uVar4 = truncate_cast<unsigned_char,int>(val_00);
+            params->m_volumeSize[2] = uVar4;
+            params->m_objectIndex = local_dc;
+            params->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL;
+            params->m_firstCellIndex = uVar5;
+            params->m_modelIndex = modelIndex;
+            R_DecalVolumesGrid_AddToEntityDebugVolume(frame,sceneEnt->entnum,params);
           }
         }
       }
@@ -1088,22 +1088,23 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneEnt
 
 void __cdecl
 R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt
-          (GfxViewInfo *param_1,GfxSceneDynModel *param_2,GfxModelDecalVolumeGridInfo *param_3)
+          (GfxViewInfo *viewInfo,GfxSceneDynModel *sceneDynEnt,
+          GfxModelDecalVolumeGridInfo *decalVolumeGridInfo)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
-  GfxBackEndData *pGVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  uchar uVar6;
-  uint uVar7;
-  DynEntityPose *pDVar8;
-  DecalVolumesGridVolumeInfo *pDVar9;
-  int iVar10;
-  DynEntityClient *pDVar11;
-  float fVar12;
-  float fVar13;
+  uint frame;
+  LocalClientNum_t localClientNum;
+  GfxBackEndData *pGVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
+  uchar uVar4;
+  uint uVar5;
+  DynEntityPose *pDVar6;
+  DecalVolumesGridVolumeInfo *pDVar7;
+  int val;
+  DynEntityClient *dynEntClient;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_f8 [32];
   int local_b8;
   int local_b4;
@@ -1118,10 +1119,10 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = (param_1->input).data;
-  param_3->allocatedVolumeInfoSlot = 0xffff;
-  uVar1 = pGVar3->decalVolumeIndex;
-  if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].
+  pGVar1 = (viewInfo->input).data;
+  decalVolumeGridInfo->allocatedVolumeInfoSlot = 0xffff;
+  frame = pGVar1->decalVolumeIndex;
+  if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].
       R_DecalVolumesGrid_FillObjectSpaceBuffers_started != (atomic<bool>)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
@@ -1129,16 +1130,16 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt
                        "( ( !frameData->R_DecalVolumesGrid_FillObjectSpaceBuffers_started ) )",
                        "( frame ) = %u");
   }
-  if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].objectSpaceDecalsDynEntEnabled != false) {
-    LVar2 = ((param_1->input).data)->localClientNum;
-    if (LOCAL_CLIENT_1 < LVar2) {
+  if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].objectSpaceDecalsDynEntEnabled != false) {
+    localClientNum = ((viewInfo->input).data)->localClientNum;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientEntsAllocCount[(int)LVar2][0] <= param_2->dynEntClientId) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][0] <= sceneDynEnt->dynEntClientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -1147,81 +1148,82 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)LVar2][0] == (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
     }
-    pDVar11 = g_dynEntClientLists[(int)LVar2][0] + param_2->dynEntClientId;
-    if (pDVar11 == (DynEntityClient *)0x0) {
+    dynEntClient = g_dynEntClientLists[(int)localClientNum][0] + sceneDynEnt->dynEntClientId;
+    if (dynEntClient == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                          0x4e2,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
     }
-    uVar7 = FX_DynEntModelHasMarks(pDVar11);
-    if (uVar7 != 0) {
-      pDVar8 = DynEnt_GetPoseFromClientId(LVar2,param_2->dynEntClientId,DYNENT_BASIS_MODEL);
-      XModelGetBounds(pDVar11->activeModel,(Bounds *)&local_a8._s_1);
-      UnitQuatToAxis(&(pDVar8->pose).quat,&local_78);
-      Bounds_Transform((Bounds *)&local_a8._s_1,&(pDVar8->pose).origin,&local_78,
+    uVar5 = FX_DynEntModelHasMarks(dynEntClient);
+    if (uVar5 != 0) {
+      pDVar6 = DynEnt_GetPoseFromClientId
+                         (localClientNum,sceneDynEnt->dynEntClientId,DYNENT_BASIS_MODEL);
+      XModelGetBounds(dynEntClient->activeModel,(Bounds *)&local_a8._s_1);
+      UnitQuatToAxis(&(pDVar6->pose).quat,&local_78);
+      Bounds_Transform((Bounds *)&local_a8._s_1,&(pDVar6->pose).origin,&local_78,
                        (Bounds *)&local_90[0]._s_1);
-      fVar12 = *(float *)((longlong)&param_1->field0_0x0 + 0x100) - (float)local_90[0]._0_4_;
-      fVar13 = *(float *)((longlong)&param_1->field0_0x0 + 0x104) - (float)local_90[0]._4_4_;
-      fVar5 = *(float *)((longlong)&param_1->field0_0x0 + 0x108) - (float)local_90[0]._8_4_;
-      fVar13 = SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar5 * fVar5);
-      fVar12 = R_DecalVolume_GetFarPlane(param_1);
-      if (fVar13 <= fVar12) {
-        fVar12 = R_DecalVolumesGrid_CalculateVolumeDensity
-                           (fVar13,(vec3_t *)((longlong)&param_1->field0_0x0 + 0x100));
-        fVar12 = 2.0 / fVar12;
-        auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 * fStack_9c)),1);
+      fVar8 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x100) - (float)local_90[0]._0_4_;
+      fVar9 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x104) - (float)local_90[0]._4_4_;
+      fVar3 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) - (float)local_90[0]._8_4_;
+      fVar9 = SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar3 * fVar3);
+      fVar8 = R_DecalVolume_GetFarPlane(viewInfo);
+      if (fVar9 <= fVar8) {
+        fVar8 = R_DecalVolumesGrid_CalculateVolumeDensity
+                          (fVar9,(vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100));
+        fVar8 = 2.0 / fVar8;
+        auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 * fStack_9c)),1);
         local_b0 = 1;
-        if (1 < (int)auVar4._0_4_) {
-          local_b0 = (int)auVar4._0_4_;
+        if (1 < (int)auVar2._0_4_) {
+          local_b0 = (int)auVar2._0_4_;
         }
-        auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 * local_98)),1);
+        auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 * local_98)),1);
         if (0x10 < local_b0) {
           local_b0 = 0x10;
         }
         local_ac = 1;
-        if (1 < (int)auVar4._0_4_) {
-          local_ac = (int)auVar4._0_4_;
+        if (1 < (int)auVar2._0_4_) {
+          local_ac = (int)auVar2._0_4_;
         }
-        auVar4 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar12 * fStack_94)),1);
+        auVar2 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar8 * fStack_94)),1);
         if (0x10 < local_ac) {
           local_ac = 0x10;
         }
-        iVar10 = 1;
-        if (1 < (int)auVar4._0_4_) {
-          iVar10 = (int)auVar4._0_4_;
+        val = 1;
+        if (1 < (int)auVar2._0_4_) {
+          val = (int)auVar2._0_4_;
         }
-        if (0x10 < iVar10) {
-          iVar10 = 0x10;
+        if (0x10 < val) {
+          val = 0x10;
         }
-        local_b4 = iVar10 * local_ac * local_b0;
-        uVar7 = R_DecalVolumesGrid_AllocateVolumeCells(uVar1,local_b4);
-        if (-1 < (int)uVar7) {
+        local_b4 = val * local_ac * local_b0;
+        uVar5 = R_DecalVolumesGrid_AllocateVolumeCells(frame,local_b4);
+        if (-1 < (int)uVar5) {
           local_b8 = 0;
-          pDVar9 = R_DecalVolumesGrid_AllocateVolumeInfo(uVar1,&local_b8);
-          if (pDVar9 != (DecalVolumesGridVolumeInfo *)0x0) {
-            R_DecalVolumesGrid_SetModelInfoIndex(param_3,local_b8);
-            memset(s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].volumeCells + (int)uVar7,0,
+          pDVar7 = R_DecalVolumesGrid_AllocateVolumeInfo(frame,&local_b8);
+          if (pDVar7 != (DecalVolumesGridVolumeInfo *)0x0) {
+            R_DecalVolumesGrid_SetModelInfoIndex(decalVolumeGridInfo,local_b8);
+            memset(s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells + (int)uVar5,0,
                    (longlong)local_b4 << 2);
-            *(undefined8 *)&(pDVar9->m_volumeBounds).midPoint = local_a8._0_8_;
-            *(ulonglong *)((longlong)&(pDVar9->m_volumeBounds).midPoint + 8) =
+            *(undefined8 *)&(pDVar7->m_volumeBounds).midPoint = local_a8._0_8_;
+            *(ulonglong *)((longlong)&(pDVar7->m_volumeBounds).midPoint + 8) =
                  CONCAT44(fStack_9c,local_a8.v[2]);
-            *(ulonglong *)((longlong)&(pDVar9->m_volumeBounds).halfSize + 4) =
+            *(ulonglong *)((longlong)&(pDVar7->m_volumeBounds).halfSize + 4) =
                  CONCAT44(fStack_94,local_98);
-            uVar6 = truncate_cast<unsigned_char,int>(local_b0);
-            pDVar9->m_volumeSize[0] = uVar6;
-            uVar6 = truncate_cast<unsigned_char,int>(local_ac);
-            pDVar9->m_volumeSize[1] = uVar6;
-            uVar6 = truncate_cast<unsigned_char,int>(iVar10);
-            pDVar9->m_volumeSize[2] = uVar6;
-            pDVar9->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_DYNMODEL;
-            pDVar9->m_firstCellIndex = uVar7;
-            pDVar9->m_objectIndex = pDVar11->dynEntDefId;
-            pDVar9->m_modelIndex = (uint)param_2->dynEntClientId;
+            uVar4 = truncate_cast<unsigned_char,int>(local_b0);
+            pDVar7->m_volumeSize[0] = uVar4;
+            uVar4 = truncate_cast<unsigned_char,int>(local_ac);
+            pDVar7->m_volumeSize[1] = uVar4;
+            uVar4 = truncate_cast<unsigned_char,int>(val);
+            pDVar7->m_volumeSize[2] = uVar4;
+            pDVar7->m_volumeType = DECAL_VOLUMES_GRID_VOLUME_TYPE_DYNMODEL;
+            pDVar7->m_firstCellIndex = uVar5;
+            pDVar7->m_objectIndex = dynEntClient->dynEntDefId;
+            pDVar7->m_modelIndex = (uint)sceneDynEnt->dynEntClientId;
           }
         }
       }
@@ -1235,32 +1237,33 @@ R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt
 
 void __cdecl
 R_DecalVolumesGrid_LinkDecalVolume
-          (uint *param_1,uint param_2,uint *param_3,uint param_4,ushort param_5)
+          (uint *cells,uint cellIndex,uint *decalIndices,uint cellListIndex,
+          ushort intDecalVolumeIndex)
 
 {
   ushort uVar1;
   ulonglong uVar2;
   uint uVar3;
   
-  if (param_1[param_2] == 0) {
-    param_1[param_2] = param_4 << 0x10;
+  if (cells[cellIndex] == 0) {
+    cells[cellIndex] = cellListIndex << 0x10;
   }
   else {
-    uVar3 = param_1[param_2] >> 0x10;
+    uVar3 = cells[cellIndex] >> 0x10;
     uVar2 = (ulonglong)uVar3;
     if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                          0x54f,ASSERT_TYPE_ASSERT,"(decalIndex)","%s");
     }
-    uVar1 = *(ushort *)((longlong)param_3 + uVar2 * 4 + 2);
+    uVar1 = *(ushort *)((longlong)decalIndices + uVar2 * 4 + 2);
     while (uVar1 != 0) {
       uVar2 = (ulonglong)uVar1;
-      uVar1 = *(ushort *)((longlong)param_3 + uVar2 * 4 + 2);
+      uVar1 = *(ushort *)((longlong)decalIndices + uVar2 * 4 + 2);
     }
-    param_3[uVar2] = param_3[uVar2] | param_4 << 0x10;
+    decalIndices[uVar2] = decalIndices[uVar2] | cellListIndex << 0x10;
   }
-  param_3[param_4] = (uint)param_5;
+  decalIndices[cellListIndex] = (uint)intDecalVolumeIndex;
   return;
 }
 
@@ -1283,15 +1286,15 @@ R_DecalVolumesGrid_LinkDecalVolume
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uint __cdecl R_AllocateCellListIndex(uint param_1,uint param_2)
+uint __cdecl R_AllocateCellListIndex(uint frame,uint count)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices;
-  uVar1 = uVar2 + param_2;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices = uVar1;
+  uVar2 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices;
+  uVar1 = uVar2 + count;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices = uVar1;
   if (0x4000 < uVar1) {
     R_WarnOncePerFrame(R_WARN_TOO_MANY_DECAL_VOLUMES_GRID_INDICES);
     return 0;
@@ -1322,27 +1325,27 @@ uint __cdecl R_AllocateCellListIndex(uint param_1,uint param_2)
 
 void __cdecl
 R_DecalVolumesGrid_AddToGridRecurse
-          (AddToGridContext *param_1,uint param_2,DecalVolumesGridVolumeInfo *param_3,ushort param_4
-          ,uint param_5,uint param_6,uint param_7,uint param_8,uint param_9,uint param_10,
-          Bounds *param_11,Bounds *param_12)
+          (AddToGridContext *context,uint frame,DecalVolumesGridVolumeInfo *volume,
+          ushort intDecalVolumeIndex,uint w,uint h,uint d,uint xOffs,uint yOffs,uint zOffs,
+          Bounds *parentCellBounds,Bounds *localIntDecalVolumeBounds)
 
 {
   uint uVar1;
   byte bVar2;
   byte bVar3;
+  uint yOffs_00;
   uint uVar4;
   uint uVar5;
   uint uVar6;
   uint uVar7;
   uint uVar8;
+  uint d_00;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_188 [32];
   vec3_t local_100;
   float local_f4;
@@ -1351,105 +1354,105 @@ R_DecalVolumesGrid_AddToGridRecurse
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_11 == (Bounds *)0x0) {
+  if (parentCellBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x25f,
                        ASSERT_TYPE_ASSERT,"(b0)","%s");
   }
-  if (param_12 != (Bounds *)0x0) {
-    if (((ABS((param_11->midPoint).v[0] - (param_12->midPoint).v[0]) <=
-          (param_12->halfSize).v[0] + (param_11->halfSize).v[0]) &&
-        (ABS((param_11->midPoint).v[1] - (param_12->midPoint).v[1]) <=
-         (param_12->halfSize).v[1] + (param_11->halfSize).v[1])) &&
-       (ABS((param_11->midPoint).v[2] - (param_12->midPoint).v[2]) <=
-        (param_12->halfSize).v[2] + (param_11->halfSize).v[2])) {
-      if (((param_5 < 2) && (param_6 < 2)) && (param_7 < 2)) {
-        bVar2 = param_3->m_volumeSize[1];
-        bVar3 = param_3->m_volumeSize[0];
-        uVar9 = param_3->m_firstCellIndex;
-        uVar5 = R_AllocateCellListIndex(param_2,1);
-        if (uVar5 != 0) {
+  if (localIntDecalVolumeBounds != (Bounds *)0x0) {
+    if (((ABS((parentCellBounds->midPoint).v[0] - (localIntDecalVolumeBounds->midPoint).v[0]) <=
+          (localIntDecalVolumeBounds->halfSize).v[0] + (parentCellBounds->halfSize).v[0]) &&
+        (ABS((parentCellBounds->midPoint).v[1] - (localIntDecalVolumeBounds->midPoint).v[1]) <=
+         (localIntDecalVolumeBounds->halfSize).v[1] + (parentCellBounds->halfSize).v[1])) &&
+       (ABS((parentCellBounds->midPoint).v[2] - (localIntDecalVolumeBounds->midPoint).v[2]) <=
+        (localIntDecalVolumeBounds->halfSize).v[2] + (parentCellBounds->halfSize).v[2])) {
+      if (((w < 2) && (h < 2)) && (d < 2)) {
+        bVar2 = volume->m_volumeSize[1];
+        bVar3 = volume->m_volumeSize[0];
+        uVar8 = volume->m_firstCellIndex;
+        uVar4 = R_AllocateCellListIndex(frame,1);
+        if (uVar4 != 0) {
           R_DecalVolumesGrid_LinkDecalVolume
-                    (s_decalVolumesGrid.decalVolumeGridFrameData[param_2].volumeCells,
-                     (bVar2 * param_10 + param_9) * (uint)bVar3 + uVar9 + param_8,
-                     s_decalVolumesGrid.decalVolumeGridFrameData[param_2].drawDataIndices,uVar5,
-                     param_4);
+                    (s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells,
+                     (bVar2 * zOffs + yOffs) * (uint)bVar3 + uVar8 + xOffs,
+                     s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices,uVar4,
+                     intDecalVolumeIndex);
         }
       }
       else {
-        uVar9 = 1;
-        if (1 < param_5 >> 1) {
-          uVar9 = param_5 >> 1;
+        uVar8 = 1;
+        if (1 < w >> 1) {
+          uVar8 = w >> 1;
         }
-        uVar5 = 1;
-        if (1 < param_6 >> 1) {
-          uVar5 = param_6 >> 1;
+        uVar4 = 1;
+        if (1 < h >> 1) {
+          uVar4 = h >> 1;
         }
-        uVar10 = 1;
-        if (1 < param_7 >> 1) {
-          uVar10 = param_7 >> 1;
+        d_00 = 1;
+        if (1 < d >> 1) {
+          d_00 = d >> 1;
         }
-        uVar1 = param_7 + param_10;
-        uVar11 = param_8 + param_5;
-        if (param_10 < uVar1) {
-          fVar16 = 0.5;
+        uVar1 = d + zOffs;
+        uVar9 = xOffs + w;
+        if (zOffs < uVar1) {
+          fVar14 = 0.5;
           do {
-            uVar7 = uVar10;
-            if (uVar1 - param_10 < uVar10) {
-              uVar7 = uVar1 - param_10;
+            uVar6 = d_00;
+            if (uVar1 - zOffs < d_00) {
+              uVar6 = uVar1 - zOffs;
             }
-            uVar4 = param_9;
-            if (uVar7 == 0) {
+            yOffs_00 = yOffs;
+            if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                  ,0x598,ASSERT_TYPE_ASSERT,"(clampedD > 0)","%s");
             }
-            for (; uVar4 < param_6 + param_9; uVar4 = uVar4 + uVar5) {
-              uVar6 = (param_6 + param_9) - uVar4;
-              uVar8 = uVar5;
-              if (uVar6 < uVar5) {
-                uVar8 = uVar6;
+            for (; yOffs_00 < h + yOffs; yOffs_00 = yOffs_00 + uVar4) {
+              uVar5 = (h + yOffs) - yOffs_00;
+              uVar7 = uVar4;
+              if (uVar5 < uVar4) {
+                uVar7 = uVar5;
               }
-              if (uVar8 == 0) {
+              if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                    ,0x59d,ASSERT_TYPE_ASSERT,"(clampedH > 0)","%s");
               }
-              if (param_8 < uVar11) {
-                fVar12 = (float)uVar4;
-                fVar13 = (float)param_10;
-                fVar14 = (float)uVar8;
-                fVar15 = (float)uVar7;
-                uVar8 = param_8;
+              if (xOffs < uVar9) {
+                fVar10 = (float)yOffs_00;
+                fVar11 = (float)zOffs;
+                fVar12 = (float)uVar7;
+                fVar13 = (float)uVar6;
+                uVar7 = xOffs;
                 do {
-                  uVar6 = uVar9;
-                  if (uVar11 - uVar8 < uVar9) {
-                    uVar6 = uVar11 - uVar8;
+                  uVar5 = uVar8;
+                  if (uVar9 - uVar7 < uVar8) {
+                    uVar5 = uVar9 - uVar7;
                   }
-                  if (uVar6 == 0) {
+                  if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                        ,0x5a2,ASSERT_TYPE_ASSERT,"(clampedW > 0)","%s");
                   }
-                  local_f4 = (float)uVar8 * (param_1->step).v[0] + (param_1->volumeMinCorner).v[0];
-                  local_f0 = (param_1->step).v[1] * fVar12 + (param_1->volumeMinCorner).v[1];
-                  local_ec = (param_1->step).v[2] * fVar13 + (param_1->volumeMinCorner).v[2];
-                  local_100.v[1] = (fVar14 * (param_1->step).v[1] + local_f0 + local_f0) * fVar16;
+                  local_f4 = (float)uVar7 * (context->step).v[0] + (context->volumeMinCorner).v[0];
+                  local_f0 = (context->step).v[1] * fVar10 + (context->volumeMinCorner).v[1];
+                  local_ec = (context->step).v[2] * fVar11 + (context->volumeMinCorner).v[2];
+                  local_100.v[1] = (fVar12 * (context->step).v[1] + local_f0 + local_f0) * fVar14;
                   local_100.v[0] =
-                       ((float)uVar6 * (param_1->step).v[0] + local_f4 + local_f4) * fVar16;
+                       ((float)uVar5 * (context->step).v[0] + local_f4 + local_f4) * fVar14;
                   local_f4 = local_100.v[0] - local_f4;
-                  local_100.v[2] = (fVar15 * (param_1->step).v[2] + local_ec + local_ec) * fVar16;
+                  local_100.v[2] = (fVar13 * (context->step).v[2] + local_ec + local_ec) * fVar14;
                   local_ec = local_100.v[2] - local_ec;
                   local_f0 = local_100.v[1] - local_f0;
                   R_DecalVolumesGrid_AddToGridRecurse
-                            (param_1,param_2,param_3,param_4,uVar9,uVar5,uVar10,uVar8,uVar4,param_10
-                             ,(Bounds *)&local_100._s_1,param_12);
-                  uVar8 = uVar8 + uVar9;
-                } while (uVar8 < uVar11);
+                            (context,frame,volume,intDecalVolumeIndex,uVar8,uVar4,d_00,uVar7,
+                             yOffs_00,zOffs,(Bounds *)&local_100._s_1,localIntDecalVolumeBounds);
+                  uVar7 = uVar7 + uVar8;
+                } while (uVar7 < uVar9);
               }
             }
-            param_10 = param_10 + uVar10;
-          } while (param_10 < uVar1);
+            zOffs = zOffs + d_00;
+          } while (zOffs < uVar1);
         }
       }
     }
@@ -1482,8 +1485,8 @@ R_DecalVolumesGrid_AddToGridRecurse
 
 void __cdecl
 R_DecalVolumesGrid_AddToGridBruteForce
-          (AddToGridContext *param_1,uint param_2,DecalVolumesGridVolumeInfo *param_3,ushort param_4
-          ,Bounds *param_5)
+          (AddToGridContext *context,uint frame,DecalVolumesGridVolumeInfo *volume,
+          ushort intDecalVolumeIndex,Bounds *localIntDecalVolumeBounds)
 
 {
   byte bVar1;
@@ -1513,24 +1516,30 @@ R_DecalVolumesGrid_AddToGridBruteForce
   float fVar25;
   float fVar26;
   float fVar27;
-  float fVar28;
+  float max;
   
-  fVar28 = 1.0;
-  fVar26 = ((param_5->midPoint).v[1] - (param_5->halfSize).v[1]) - (param_1->volumeMinCorner).v[1];
-  fVar27 = ((param_5->midPoint).v[2] - (param_5->halfSize).v[2]) - (param_1->volumeMinCorner).v[2];
-  fVar25 = ((param_5->midPoint).v[0] + (param_5->halfSize).v[0]) - (param_1->volumeMinCorner).v[0];
-  fVar21 = ((param_5->midPoint).v[2] + (param_5->halfSize).v[2]) - (param_1->volumeMinCorner).v[2];
-  fVar20 = ((param_5->midPoint).v[1] + (param_5->halfSize).v[1]) - (param_1->volumeMinCorner).v[1];
-  fVar16 = I_fclamp((((param_5->midPoint).v[0] - (param_5->halfSize).v[0]) -
-                    (param_1->volumeMinCorner).v[0]) * (param_1->volumeSizeRcp).v[0],0.0,1.0);
-  fVar17 = I_fclamp(fVar26 * (param_1->volumeSizeRcp).v[1],0.0,fVar28);
-  fVar18 = I_fclamp(fVar27 * (param_1->volumeSizeRcp).v[2],0.0,fVar28);
-  fVar19 = I_fclamp(fVar25 * (param_1->volumeSizeRcp).v[0],0.0,fVar28);
-  fVar20 = I_fclamp(fVar20 * (param_1->volumeSizeRcp).v[1],0.0,fVar28);
-  fVar21 = I_fclamp(fVar21 * (param_1->volumeSizeRcp).v[2],0.0,fVar28);
-  fVar26 = (param_1->volumeGridSize).v[1];
-  fVar27 = (param_1->volumeGridSize).v[0];
-  fVar25 = (param_1->volumeGridSize).v[2];
+  max = 1.0;
+  fVar26 = ((localIntDecalVolumeBounds->midPoint).v[1] - (localIntDecalVolumeBounds->halfSize).v[1])
+           - (context->volumeMinCorner).v[1];
+  fVar27 = ((localIntDecalVolumeBounds->midPoint).v[2] - (localIntDecalVolumeBounds->halfSize).v[2])
+           - (context->volumeMinCorner).v[2];
+  fVar25 = ((localIntDecalVolumeBounds->midPoint).v[0] + (localIntDecalVolumeBounds->halfSize).v[0])
+           - (context->volumeMinCorner).v[0];
+  fVar21 = ((localIntDecalVolumeBounds->midPoint).v[2] + (localIntDecalVolumeBounds->halfSize).v[2])
+           - (context->volumeMinCorner).v[2];
+  fVar20 = ((localIntDecalVolumeBounds->midPoint).v[1] + (localIntDecalVolumeBounds->halfSize).v[1])
+           - (context->volumeMinCorner).v[1];
+  fVar16 = I_fclamp((((localIntDecalVolumeBounds->midPoint).v[0] -
+                     (localIntDecalVolumeBounds->halfSize).v[0]) - (context->volumeMinCorner).v[0])
+                    * (context->volumeSizeRcp).v[0],0.0,1.0);
+  fVar17 = I_fclamp(fVar26 * (context->volumeSizeRcp).v[1],0.0,max);
+  fVar18 = I_fclamp(fVar27 * (context->volumeSizeRcp).v[2],0.0,max);
+  fVar19 = I_fclamp(fVar25 * (context->volumeSizeRcp).v[0],0.0,max);
+  fVar20 = I_fclamp(fVar20 * (context->volumeSizeRcp).v[1],0.0,max);
+  fVar21 = I_fclamp(fVar21 * (context->volumeSizeRcp).v[2],0.0,max);
+  fVar26 = (context->volumeGridSize).v[1];
+  fVar27 = (context->volumeGridSize).v[0];
+  fVar25 = (context->volumeGridSize).v[2];
   auVar23._0_12_ = ZEXT812(0);
   auVar23._12_4_ = 0;
   auVar24._0_12_ = ZEXT812(0);
@@ -1542,31 +1551,31 @@ R_DecalVolumesGrid_AddToGridBruteForce
   auVar22._12_4_ = 0;
   uVar10 = (ulonglong)auVar5._0_4_;
   auVar6 = vroundss_avx(auVar22,ZEXT416((uint)(fVar18 * fVar25)),1);
-  auVar22 = vminss_avx(ZEXT416((uint)(fVar27 * fVar19 + fVar28)),ZEXT416((uint)fVar27));
-  auVar23 = vminss_avx(ZEXT416((uint)(fVar26 * fVar20 + fVar28)),ZEXT416((uint)fVar26));
-  auVar24 = vminss_avx(ZEXT416((uint)(fVar25 * fVar21 + fVar28)),ZEXT416((uint)fVar25));
+  auVar22 = vminss_avx(ZEXT416((uint)(fVar27 * fVar19 + max)),ZEXT416((uint)fVar27));
+  auVar23 = vminss_avx(ZEXT416((uint)(fVar26 * fVar20 + max)),ZEXT416((uint)fVar26));
+  auVar24 = vminss_avx(ZEXT416((uint)(fVar25 * fVar21 + max)),ZEXT416((uint)fVar25));
   uVar13 = (ulonglong)auVar6._0_4_;
-  vunpcklps_avx(ZEXT416((uint)(auVar5._0_4_ * (param_1->step).v[0] + (param_1->cellMinCorner).v[0]))
-                ,ZEXT416((uint)(auVar4._0_4_ * (param_1->step).v[1] + (param_1->cellMinCorner).v[1])
+  vunpcklps_avx(ZEXT416((uint)(auVar5._0_4_ * (context->step).v[0] + (context->cellMinCorner).v[0]))
+                ,ZEXT416((uint)(auVar4._0_4_ * (context->step).v[1] + (context->cellMinCorner).v[1])
                         ));
   uVar8 = (uint)uVar13;
   do {
     if ((uint)(longlong)auVar24._0_4_ <= uVar8) {
       return;
     }
-    bVar1 = param_3->m_volumeSize[0];
-    bVar2 = param_3->m_volumeSize[1];
+    bVar1 = volume->m_volumeSize[0];
+    bVar2 = volume->m_volumeSize[1];
     uVar8 = (uint)uVar14;
     uVar9 = uVar14 & 0xffffffff;
     while (uVar8 < (uint)(longlong)auVar23._0_4_) {
-      bVar3 = param_3->m_volumeSize[0];
+      bVar3 = volume->m_volumeSize[0];
       uVar12 = uVar10 & 0xffffffff;
       uVar15 = (uint)(longlong)auVar22._0_4_;
       uVar7 = (uint)uVar9;
       if ((uint)uVar10 < uVar15) {
         do {
-          uVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDecalIndices;
-          s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDecalIndices = uVar7 + 1;
+          uVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices;
+          s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices = uVar7 + 1;
           if (0x4000 < uVar7 + 1) {
             R_WarnOncePerFrame(R_WARN_TOO_MANY_DECAL_VOLUMES_GRID_INDICES);
           }
@@ -1578,11 +1587,11 @@ R_DecalVolumesGrid_AddToGridBruteForce
             return;
           }
           R_DecalVolumesGrid_LinkDecalVolume
-                    (s_decalVolumesGrid.decalVolumeGridFrameData[param_2].volumeCells,
-                     param_3->m_firstCellIndex + (int)uVar12 + (uint)bVar3 * (uint)uVar9 +
+                    (s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells,
+                     volume->m_firstCellIndex + (int)uVar12 + (uint)bVar3 * (uint)uVar9 +
                      (uint)bVar2 * (uint)bVar1 * (int)uVar13,
-                     s_decalVolumesGrid.decalVolumeGridFrameData[param_2].drawDataIndices,uVar11,
-                     param_4);
+                     s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices,uVar11,
+                     intDecalVolumeIndex);
           uVar11 = (int)uVar12 + 1;
           uVar12 = (ulonglong)uVar11;
           uVar7 = uVar8;
@@ -1605,8 +1614,8 @@ R_DecalVolumesGrid_AddToGridBruteForce
 
 void __cdecl
 R_DecalVolumesGrid_AddToGridObject
-          (AddToGridContext *param_1,uint param_2,DecalVolumesGridVolumeInfo *param_3,
-          vec3_t *param_4,vec3_t *param_5,ushort param_6)
+          (AddToGridContext *context,uint frame,DecalVolumesGridVolumeInfo *volume,
+          vec3_t *decalOrigin,vec3_t *decalHalfSize,ushort intDecalVolumeIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1618,15 +1627,16 @@ R_DecalVolumesGrid_AddToGridObject
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  local_28.v[0] = param_4->v[0];
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_5->v[1]),ZEXT416((uint)param_5->v[0]));
-  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)param_5->v[2]));
-  local_28.v[2] = param_4->v[2];
-  local_28.v[1] = param_4->v[1];
+  local_28.v[0] = decalOrigin->v[0];
+  auVar1 = vmaxss_avx(ZEXT416((uint)decalHalfSize->v[1]),ZEXT416((uint)decalHalfSize->v[0]));
+  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)decalHalfSize->v[2]));
+  local_28.v[2] = decalOrigin->v[2];
+  local_28.v[1] = decalOrigin->v[1];
   local_1c = auVar1._0_4_;
   local_18 = local_1c;
   local_14 = local_1c;
-  R_DecalVolumesGrid_AddToGridBruteForce(param_1,param_2,param_3,param_6,(Bounds *)&local_28._s_1);
+  R_DecalVolumesGrid_AddToGridBruteForce
+            (context,frame,volume,intDecalVolumeIndex,(Bounds *)&local_28._s_1);
   return;
 }
 
@@ -1650,26 +1660,28 @@ R_DecalVolumesGrid_AddToGridObject
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-R_DecalVolumesGrid_AddTo1x1Grid(uint param_1,DecalVolumesGridVolumeInfo *param_2,ushort param_3)
+R_DecalVolumesGrid_AddTo1x1Grid
+          (uint frame,DecalVolumesGridVolumeInfo *volume,ushort intDecalVolumeIndex)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint cellListIndex;
   
-  uVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices;
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numDecalIndices = uVar1 + 1;
+  uVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDecalIndices = uVar1 + 1;
   if (0x4000 < uVar1 + 1) {
     R_WarnOncePerFrame(R_WARN_TOO_MANY_DECAL_VOLUMES_GRID_INDICES);
   }
-  uVar2 = 0;
+  cellListIndex = 0;
   if (uVar1 + 1 < 0x4001) {
-    uVar2 = uVar1;
+    cellListIndex = uVar1;
   }
-  if (uVar2 != 0) {
+  if (cellListIndex != 0) {
     R_DecalVolumesGrid_LinkDecalVolume
-              (s_decalVolumesGrid.decalVolumeGridFrameData[param_1].volumeCells,
-               param_2->m_firstCellIndex,
-               s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawDataIndices,uVar2,param_3);
+              (s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells,
+               volume->m_firstCellIndex,
+               s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices,cellListIndex,
+               intDecalVolumeIndex);
   }
   return;
 }
@@ -1681,7 +1693,7 @@ R_DecalVolumesGrid_AddTo1x1Grid(uint param_1,DecalVolumesGridVolumeInfo *param_2
 
 float __cdecl
 R_DecalVolumeGrid_DecalVolumeDistanceToCameraApprox
-          (AddToGridContext *param_1,vec3_t *param_2,vec3_t *param_3)
+          (AddToGridContext *context,vec3_t *worldOrigin,vec3_t *halfSize)
 
 {
   undefined1 auVar1 [16];
@@ -1689,11 +1701,11 @@ R_DecalVolumeGrid_DecalVolumeDistanceToCameraApprox
   float fVar3;
   float fVar4;
   
-  fVar2 = param_2->v[0] - (param_1->cameraOrigin).v[0];
-  fVar3 = param_2->v[1] - (param_1->cameraOrigin).v[1];
-  fVar4 = param_2->v[2] - (param_1->cameraOrigin).v[2];
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_3->v[1]),ZEXT416((uint)param_3->v[0]));
-  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)param_3->v[2]));
+  fVar2 = worldOrigin->v[0] - (context->cameraOrigin).v[0];
+  fVar3 = worldOrigin->v[1] - (context->cameraOrigin).v[1];
+  fVar4 = worldOrigin->v[2] - (context->cameraOrigin).v[2];
+  auVar1 = vmaxss_avx(ZEXT416((uint)halfSize->v[1]),ZEXT416((uint)halfSize->v[0]));
+  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)halfSize->v[2]));
   auVar1 = vmaxss_avx(ZEXT416((uint)(SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) -
                                     auVar1._0_4_)),ZEXT816(0));
   return auVar1._0_4_;
@@ -1724,9 +1736,9 @@ R_DecalVolumeGrid_DecalVolumeDistanceToCameraApprox
 
 void __cdecl
 R_FillMarkDecalVolumeInternal
-          (DecalVolumeIntermediate *param_1,AddToGridContext *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5,tmat33_t<vec3_t> *param_6,uchar *param_7,Material *param_8
-          ,int param_9,float param_10,bool param_11)
+          (DecalVolumeIntermediate *dstDecalVolume,AddToGridContext *context,vec3_t *worldOrigin,
+          vec3_t *origin,vec3_t *halfSize,tmat33_t<vec3_t> *axis,uchar *color,Material *dvMaterial,
+          int atlasIndex,float zFeatherRcp,bool skinned)
 
 {
   undefined1 auVar1 [16];
@@ -1739,77 +1751,79 @@ R_FillMarkDecalVolumeInternal
   undefined1 auVar8 [16];
   undefined1 auVar9 [64];
   
-  pGVar6 = param_8->decalVolumeMaterial;
+  pGVar6 = dvMaterial->decalVolumeMaterial;
   if (pGVar6 == (GfxDecalVolumeMaterial *)0x0) {
     pGVar6 = (rgp.defaultDecalVolumeMaterial)->decalVolumeMaterial;
   }
-  (param_1->origin).v[0] = param_4->v[0];
-  (param_1->origin).v[1] = param_4->v[1];
-  (param_1->origin).v[2] = param_4->v[2];
-  (param_1->halfSize).v[0] = param_5->v[0];
-  (param_1->halfSize).v[1] = param_5->v[1];
-  (param_1->halfSize).v[2] = param_5->v[2];
-  *(undefined4 *)&param_1->axis = *(undefined4 *)param_6;
-  *(float *)((longlong)&param_1->axis + 4) = (param_6->_s_1).row0.v[1];
-  *(float *)((longlong)&param_1->axis + 8) = (param_6->_s_1).row0.v[2];
-  *(float *)((longlong)&param_1->axis + 0xc) = param_6->m[1].v[0];
-  *(float *)((longlong)&param_1->axis + 0x10) = (param_6->_s_1).row1.v[1];
-  *(float *)((longlong)&param_1->axis + 0x14) = (param_6->_s_1).row1.v[2];
-  *(float *)((longlong)&param_1->axis + 0x18) = -param_6->m[2].v[0];
-  *(float *)((longlong)&param_1->axis + 0x1c) = -(param_6->_s_1).row2.v[1];
-  *(float *)((longlong)&param_1->axis + 0x20) = -(param_6->_s_1).row2.v[2];
-  if (0.001 <= ABS(*(float *)((longlong)&param_1->axis + 0x10) *
-                   *(float *)((longlong)&param_1->axis + 4) +
-                   *(float *)((longlong)&param_1->axis + 0xc) * *(float *)&param_1->axis +
-                   *(float *)((longlong)&param_1->axis + 8) *
-                   *(float *)((longlong)&param_1->axis + 0x14))) {
+  (dstDecalVolume->origin).v[0] = origin->v[0];
+  (dstDecalVolume->origin).v[1] = origin->v[1];
+  (dstDecalVolume->origin).v[2] = origin->v[2];
+  (dstDecalVolume->halfSize).v[0] = halfSize->v[0];
+  (dstDecalVolume->halfSize).v[1] = halfSize->v[1];
+  (dstDecalVolume->halfSize).v[2] = halfSize->v[2];
+  *(undefined4 *)&dstDecalVolume->axis = *(undefined4 *)axis;
+  *(float *)((longlong)&dstDecalVolume->axis + 4) = (axis->_s_1).row0.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 8) = (axis->_s_1).row0.v[2];
+  *(float *)((longlong)&dstDecalVolume->axis + 0xc) = axis->m[1].v[0];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x10) = (axis->_s_1).row1.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x14) = (axis->_s_1).row1.v[2];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x18) = -axis->m[2].v[0];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x1c) = -(axis->_s_1).row2.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x20) = -(axis->_s_1).row2.v[2];
+  if (0.001 <= ABS(*(float *)((longlong)&dstDecalVolume->axis + 0x10) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 4) +
+                   *(float *)((longlong)&dstDecalVolume->axis + 0xc) *
+                   *(float *)&dstDecalVolume->axis +
+                   *(float *)((longlong)&dstDecalVolume->axis + 8) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x14))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                        0x654,ASSERT_TYPE_ASSERT,
                        "( Vec3IsOrthogonal( dstDecalVolume.axis[0], dstDecalVolume.axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(*(float *)((longlong)&param_1->axis + 0x18) * *(float *)&param_1->axis +
-                   *(float *)((longlong)&param_1->axis + 0x1c) *
-                   *(float *)((longlong)&param_1->axis + 4) +
-                   *(float *)((longlong)&param_1->axis + 8) *
-                   *(float *)((longlong)&param_1->axis + 0x20))) {
+  if (0.001 <= ABS(*(float *)((longlong)&dstDecalVolume->axis + 0x18) *
+                   *(float *)&dstDecalVolume->axis +
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x1c) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 4) +
+                   *(float *)((longlong)&dstDecalVolume->axis + 8) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x20))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                        0x655,ASSERT_TYPE_ASSERT,
                        "( Vec3IsOrthogonal( dstDecalVolume.axis[0], dstDecalVolume.axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  param_1->uvOffset = (vec2_t)0x0;
-  *(undefined8 *)&param_1->uvMatrix = 0x3f800000;
-  (param_1->uvMatrix).v[2] = 0.0;
-  (param_1->uvMatrix).v[3] = 1.0;
-  *(undefined4 *)param_1->color = *(undefined4 *)param_7;
-  param_1->material = pGVar6;
-  param_1->flags = param_11 << 2 | 2;
-  if (-1 < param_9) {
-    param_1->flags = param_11 << 2 | 3;
-    uVar5 = truncate_cast<unsigned_short,int>(param_9);
-    param_1->atlasFrame = uVar5;
+  dstDecalVolume->uvOffset = (vec2_t)0x0;
+  *(undefined8 *)&dstDecalVolume->uvMatrix = 0x3f800000;
+  (dstDecalVolume->uvMatrix).v[2] = 0.0;
+  (dstDecalVolume->uvMatrix).v[3] = 1.0;
+  *(undefined4 *)dstDecalVolume->color = *(undefined4 *)color;
+  dstDecalVolume->material = pGVar6;
+  dstDecalVolume->flags = skinned << 2 | 2;
+  if (-1 < atlasIndex) {
+    dstDecalVolume->flags = skinned << 2 | 3;
+    uVar5 = truncate_cast<unsigned_short,int>(atlasIndex);
+    dstDecalVolume->atlasFrame = uVar5;
   }
-  param_1->zFeatherRcp = param_10;
-  param_1->uid = 0;
-  param_1->normalBlendModeOverride = Count;
-  fVar7 = param_3->v[0] - (param_2->cameraOrigin).v[0];
-  fVar2 = param_3->v[1] - (param_2->cameraOrigin).v[1];
-  fVar3 = param_3->v[2] - (param_2->cameraOrigin).v[2];
-  auVar1 = vmaxss_avx(ZEXT416((uint)param_5->v[1]),ZEXT416((uint)param_5->v[0]));
-  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)param_5->v[2]));
+  dstDecalVolume->zFeatherRcp = zFeatherRcp;
+  dstDecalVolume->uid = 0;
+  dstDecalVolume->normalBlendModeOverride = Count;
+  fVar7 = worldOrigin->v[0] - (context->cameraOrigin).v[0];
+  fVar2 = worldOrigin->v[1] - (context->cameraOrigin).v[1];
+  fVar3 = worldOrigin->v[2] - (context->cameraOrigin).v[2];
+  auVar1 = vmaxss_avx(ZEXT416((uint)halfSize->v[1]),ZEXT416((uint)halfSize->v[0]));
+  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)halfSize->v[2]));
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
   auVar9 = ZEXT1664(auVar8);
   auVar1 = vmaxss_avx(ZEXT416((uint)(SQRT(fVar2 * fVar2 + fVar7 * fVar7 + fVar3 * fVar3) -
                                     auVar1._0_4_)),auVar8);
-  fVar7 = I_fclamp(auVar1._0_4_ * param_2->fadeOutScale + param_2->fadeOutBias,0.0,1.0);
+  fVar7 = I_fclamp(auVar1._0_4_ * context->fadeOutScale + context->fadeOutBias,0.0,1.0);
   vVar4.v[1] = (float)auVar9._0_4_;
   vVar4.v[0] = fVar7;
-  param_1->blendMapAdjust = vVar4;
-  param_1->blendMapOverride = (GfxDecalVolumeMask *)0x0;
+  dstDecalVolume->blendMapAdjust = vVar4;
+  dstDecalVolume->blendMapOverride = (GfxDecalVolumeMask *)0x0;
   return;
 }
 
@@ -1838,11 +1852,12 @@ R_FillMarkDecalVolumeInternal
 
 void __cdecl
 R_FillDecalVolumeGeneric
-          (DecalVolumeIntermediate *param_1,AddToGridContext *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5,tmat33_t<vec3_t> *param_6,Material *param_7,
-          GfxDecalVolumeMask *param_8,vec2_t *param_9,DecalVolumesNormalBlendMode param_10,
-          vec2_t *param_11,vec4_t *param_12,uchar *param_13,int param_14,float param_15,
-          DecalVolumeIntermediateFlags param_16,uint param_17,bool param_18)
+          (DecalVolumeIntermediate *dstDecalVolume,AddToGridContext *context,vec3_t *worldOrigin,
+          vec3_t *origin,vec3_t *halfSize,tmat33_t<vec3_t> *axis,Material *dvMaterial,
+          GfxDecalVolumeMask *blendMapOverride,vec2_t *blendMapAdjust,
+          DecalVolumesNormalBlendMode normalBlendModeOverride,vec2_t *uvOffset,vec4_t *uvMatrix,
+          uchar *color,int atlasIndex,float zFeather,DecalVolumeIntermediateFlags type,uint uid,
+          bool skinned)
 
 {
   float fVar1;
@@ -1854,80 +1869,82 @@ R_FillDecalVolumeGeneric
   GfxDecalVolumeMaterial *pGVar7;
   float fVar8;
   
-  pGVar7 = param_7->decalVolumeMaterial;
+  pGVar7 = dvMaterial->decalVolumeMaterial;
   if (pGVar7 == (GfxDecalVolumeMaterial *)0x0) {
     pGVar7 = (rgp.defaultDecalVolumeMaterial)->decalVolumeMaterial;
   }
-  (param_1->origin).v[0] = param_4->v[0];
-  (param_1->origin).v[1] = param_4->v[1];
-  (param_1->origin).v[2] = param_4->v[2];
-  (param_1->halfSize).v[0] = param_5->v[0];
-  (param_1->halfSize).v[1] = param_5->v[1];
-  (param_1->halfSize).v[2] = param_5->v[2];
-  *(undefined4 *)&param_1->axis = *(undefined4 *)param_6;
-  *(float *)((longlong)&param_1->axis + 4) = (param_6->_s_1).row0.v[1];
-  *(float *)((longlong)&param_1->axis + 8) = (param_6->_s_1).row0.v[2];
-  *(float *)((longlong)&param_1->axis + 0xc) = param_6->m[1].v[0];
-  *(float *)((longlong)&param_1->axis + 0x10) = (param_6->_s_1).row1.v[1];
-  *(float *)((longlong)&param_1->axis + 0x14) = (param_6->_s_1).row1.v[2];
-  *(float *)((longlong)&param_1->axis + 0x18) = param_6->m[2].v[0];
-  *(float *)((longlong)&param_1->axis + 0x1c) = (param_6->_s_1).row2.v[1];
-  *(float *)((longlong)&param_1->axis + 0x20) = (param_6->_s_1).row2.v[2];
-  if (0.001 <= ABS(*(float *)((longlong)&param_1->axis + 0xc) * *(float *)&param_1->axis +
-                   *(float *)((longlong)&param_1->axis + 0x10) *
-                   *(float *)((longlong)&param_1->axis + 4) +
-                   *(float *)((longlong)&param_1->axis + 8) *
-                   *(float *)((longlong)&param_1->axis + 0x14))) {
+  (dstDecalVolume->origin).v[0] = origin->v[0];
+  (dstDecalVolume->origin).v[1] = origin->v[1];
+  (dstDecalVolume->origin).v[2] = origin->v[2];
+  (dstDecalVolume->halfSize).v[0] = halfSize->v[0];
+  (dstDecalVolume->halfSize).v[1] = halfSize->v[1];
+  (dstDecalVolume->halfSize).v[2] = halfSize->v[2];
+  *(undefined4 *)&dstDecalVolume->axis = *(undefined4 *)axis;
+  *(float *)((longlong)&dstDecalVolume->axis + 4) = (axis->_s_1).row0.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 8) = (axis->_s_1).row0.v[2];
+  *(float *)((longlong)&dstDecalVolume->axis + 0xc) = axis->m[1].v[0];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x10) = (axis->_s_1).row1.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x14) = (axis->_s_1).row1.v[2];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x18) = axis->m[2].v[0];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x1c) = (axis->_s_1).row2.v[1];
+  *(float *)((longlong)&dstDecalVolume->axis + 0x20) = (axis->_s_1).row2.v[2];
+  if (0.001 <= ABS(*(float *)((longlong)&dstDecalVolume->axis + 0xc) *
+                   *(float *)&dstDecalVolume->axis +
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x10) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 4) +
+                   *(float *)((longlong)&dstDecalVolume->axis + 8) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x14))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                        0x684,ASSERT_TYPE_ASSERT,
                        "( Vec3IsOrthogonal( dstDecalVolume.axis[0], dstDecalVolume.axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(*(float *)((longlong)&param_1->axis + 0x18) * *(float *)&param_1->axis +
-                   *(float *)((longlong)&param_1->axis + 0x1c) *
-                   *(float *)((longlong)&param_1->axis + 4) +
-                   *(float *)((longlong)&param_1->axis + 0x20) *
-                   *(float *)((longlong)&param_1->axis + 8))) {
+  if (0.001 <= ABS(*(float *)((longlong)&dstDecalVolume->axis + 0x18) *
+                   *(float *)&dstDecalVolume->axis +
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x1c) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 4) +
+                   *(float *)((longlong)&dstDecalVolume->axis + 0x20) *
+                   *(float *)((longlong)&dstDecalVolume->axis + 8))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                        0x685,ASSERT_TYPE_ASSERT,
                        "( Vec3IsOrthogonal( dstDecalVolume.axis[0], dstDecalVolume.axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  (param_1->uvOffset).v[0] = param_11->v[0];
-  (param_1->uvOffset).v[1] = param_11->v[1];
-  fVar8 = param_12->v[1];
-  fVar1 = param_12->v[3];
-  fVar2 = param_12->v[2];
-  (param_1->uvMatrix).v[0] = param_12->v[0];
-  (param_1->uvMatrix).v[1] = -fVar2;
-  (param_1->uvMatrix).v[2] = -fVar8;
-  (param_1->uvMatrix).v[3] = fVar1;
-  DVar5 = param_18 << 2 | param_16;
-  *(undefined4 *)param_1->color = *(undefined4 *)param_13;
-  param_1->material = pGVar7;
-  param_1->flags = DVar5;
-  if (-1 < param_14) {
-    param_1->flags = DVar5 | STATIC_DECAL_VOLUME;
-    uVar6 = truncate_cast<unsigned_short,int>(param_14);
-    param_1->atlasFrame = uVar6;
+  (dstDecalVolume->uvOffset).v[0] = uvOffset->v[0];
+  (dstDecalVolume->uvOffset).v[1] = uvOffset->v[1];
+  fVar8 = uvMatrix->v[1];
+  fVar1 = uvMatrix->v[3];
+  fVar2 = uvMatrix->v[2];
+  (dstDecalVolume->uvMatrix).v[0] = uvMatrix->v[0];
+  (dstDecalVolume->uvMatrix).v[1] = -fVar2;
+  (dstDecalVolume->uvMatrix).v[2] = -fVar8;
+  (dstDecalVolume->uvMatrix).v[3] = fVar1;
+  DVar5 = skinned << 2 | type;
+  *(undefined4 *)dstDecalVolume->color = *(undefined4 *)color;
+  dstDecalVolume->material = pGVar7;
+  dstDecalVolume->flags = DVar5;
+  if (-1 < atlasIndex) {
+    dstDecalVolume->flags = DVar5 | STATIC_DECAL_VOLUME;
+    uVar6 = truncate_cast<unsigned_short,int>(atlasIndex);
+    dstDecalVolume->atlasFrame = uVar6;
   }
-  param_1->zFeatherRcp = param_15;
-  param_1->uid = param_17;
-  param_1->normalBlendModeOverride = param_10;
-  fVar8 = param_3->v[0] - (param_2->cameraOrigin).v[0];
-  fVar1 = param_3->v[1] - (param_2->cameraOrigin).v[1];
-  fVar2 = param_3->v[2] - (param_2->cameraOrigin).v[2];
-  auVar3 = vmaxss_avx(ZEXT416((uint)param_5->v[0]),ZEXT416((uint)param_5->v[1]));
-  auVar3 = vmaxss_avx(auVar3,ZEXT416((uint)param_5->v[2]));
+  dstDecalVolume->zFeatherRcp = zFeather;
+  dstDecalVolume->uid = uid;
+  dstDecalVolume->normalBlendModeOverride = normalBlendModeOverride;
+  fVar8 = worldOrigin->v[0] - (context->cameraOrigin).v[0];
+  fVar1 = worldOrigin->v[1] - (context->cameraOrigin).v[1];
+  fVar2 = worldOrigin->v[2] - (context->cameraOrigin).v[2];
+  auVar3 = vmaxss_avx(ZEXT416((uint)halfSize->v[0]),ZEXT416((uint)halfSize->v[1]));
+  auVar3 = vmaxss_avx(auVar3,ZEXT416((uint)halfSize->v[2]));
   auVar3 = vmaxss_avx(ZEXT416((uint)(SQRT(fVar1 * fVar1 + fVar8 * fVar8 + fVar2 * fVar2) -
                                     auVar3._0_4_)),ZEXT816(0) << 0x20);
-  fVar8 = I_fclamp(auVar3._0_4_ * param_2->fadeOutScale + param_2->fadeOutBias,0.0,1.0);
-  vVar4.v[1] = fVar8 * param_9->v[1];
-  vVar4.v[0] = fVar8 * param_9->v[0];
-  param_1->blendMapAdjust = vVar4;
-  param_1->blendMapOverride = param_8;
+  fVar8 = I_fclamp(auVar3._0_4_ * context->fadeOutScale + context->fadeOutBias,0.0,1.0);
+  vVar4.v[1] = fVar8 * blendMapAdjust->v[1];
+  vVar4.v[0] = fVar8 * blendMapAdjust->v[0];
+  dstDecalVolume->blendMapAdjust = vVar4;
+  dstDecalVolume->blendMapOverride = blendMapOverride;
   return;
 }
 
@@ -1938,7 +1955,7 @@ R_FillDecalVolumeGeneric
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uchar __cdecl
-R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolumeMask *param_2)
+R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *material,GfxDecalVolumeMask *mask)
 
 {
   GfxImage *pGVar1;
@@ -1947,7 +1964,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
   ushort uVar4;
   ushort uVar5;
   
-  pGVar1 = param_1->channels[0];
+  pGVar1 = material->channels[0];
   uVar4 = 0;
   uVar5 = 0;
   if (pGVar1 != (GfxImage *)0x0) {
@@ -1959,7 +1976,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  pGVar1 = param_1->channels[1];
+  pGVar1 = material->channels[1];
   if (pGVar1 != (GfxImage *)0x0) {
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
@@ -1968,7 +1985,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  pGVar1 = param_1->channels[2];
+  pGVar1 = material->channels[2];
   if (pGVar1 != (GfxImage *)0x0) {
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
@@ -1977,7 +1994,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  pGVar1 = param_1->channels[3];
+  pGVar1 = material->channels[3];
   if (pGVar1 != (GfxImage *)0x0) {
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
@@ -1986,7 +2003,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  pGVar1 = param_1->channels[4];
+  pGVar1 = material->channels[4];
   if (pGVar1 != (GfxImage *)0x0) {
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
@@ -1995,7 +2012,7 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  pGVar1 = param_1->channels[5];
+  pGVar1 = material->channels[5];
   if (pGVar1 != (GfxImage *)0x0) {
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
@@ -2004,8 +2021,8 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
       uVar4 = pGVar1->height;
     }
   }
-  if (param_2 != (GfxDecalVolumeMask *)0x0) {
-    pGVar1 = param_2->blendMap;
+  if (mask != (GfxDecalVolumeMask *)0x0) {
+    pGVar1 = mask->blendMap;
     if (uVar5 < pGVar1->width) {
       uVar5 = pGVar1->width;
     }
@@ -2058,9 +2075,9 @@ R_DecalVolumeGrid_CalculateMaxSize(GfxDecalVolumeMaterial *param_1,GfxDecalVolum
 
 void __cdecl
 R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-          (uint param_1,ushort param_2,AddToGridContext *param_3,DecalVolumeIntermediate *param_4,
-          vec3_t *param_5,tmat33_t<vec3_t> *param_6,float *param_7,DecalVolumeStreamingInfo *param_8
-          )
+          (uint frame,ushort drawDataIndex,AddToGridContext *context,DecalVolumeIntermediate *m,
+          vec3_t *worldPos,tmat33_t<vec3_t> *worldAxis,float *outDecalScale,
+          DecalVolumeStreamingInfo *outStreamingInfo)
 
 {
   GfxDecalVolumeDrawData *pGVar1;
@@ -2071,147 +2088,146 @@ R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
   ushort uVar6;
   int iVar7;
   StreamUpdateMultiView *pSVar8;
-  int iVar9;
-  float *pfVar10;
-  longlong lVar11;
+  int val;
+  float *pfVar9;
+  longlong lVar10;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  float fVar23;
-  undefined1 auVar24 [64];
+  float fVar22;
+  undefined1 auVar23 [64];
   undefined1 local_e8 [16];
   
-  pGVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawData;
-  bVar4 = R_DecalVolumeGrid_CalculateMaxSize(param_4->material,param_4->blendMapOverride);
-  lVar11 = (longlong)(param_3->multiView).viewCount;
-  auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->halfSize).v[1]),
-                      ZEXT416((uint)(param_4->halfSize).v[0]));
-  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(param_4->halfSize).v[2]));
-  auVar24 = ZEXT464(0x7f7fffff);
-  fVar23 = 0.0;
-  if (0 < lVar11) {
-    pfVar10 = (param_3->multiView).viewCosFovLimit;
-    pSVar8 = &param_3->multiView;
+  pGVar1 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawData;
+  bVar4 = R_DecalVolumeGrid_CalculateMaxSize(m->material,m->blendMapOverride);
+  lVar10 = (longlong)(context->multiView).viewCount;
+  auVar2 = vmaxss_avx(ZEXT416((uint)(m->halfSize).v[1]),ZEXT416((uint)(m->halfSize).v[0]));
+  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(m->halfSize).v[2]));
+  auVar23 = ZEXT464(0x7f7fffff);
+  fVar22 = 0.0;
+  if (0 < lVar10) {
+    pfVar9 = (context->multiView).viewCosFovLimit;
+    pSVar8 = &context->multiView;
     do {
-      auVar15 = *(undefined1 (*) [16])pSVar8->viewPos[0].v.m128_f32;
-      auVar12._4_8_ = local_e8._4_8_;
-      auVar12._0_4_ = param_5->v[0];
-      auVar12._12_4_ = 0;
-      auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)param_5->v[1]),0x10);
-      local_e8 = vinsertps_avx(auVar12,ZEXT416((uint)param_5->v[2]),0x20);
-      auVar12 = vsubps_avx(local_e8,auVar15);
-      fVar16 = auVar12._0_4_;
-      auVar13._0_4_ = fVar16 * fVar16;
-      fVar17 = auVar12._4_4_;
-      auVar13._4_4_ = fVar17 * fVar17;
-      fVar18 = auVar12._8_4_;
-      auVar13._8_4_ = fVar18 * fVar18;
-      fVar19 = auVar12._12_4_;
-      auVar13._12_4_ = fVar19 * fVar19;
-      auVar12 = vinsertps_avx(auVar13,auVar13,8);
-      auVar12 = vhaddps_avx(auVar12,auVar12);
-      auVar12 = vhaddps_avx(auVar12,auVar12);
-      auVar12 = vsqrtps_avx(auVar12);
-      fVar3 = auVar12._0_4_ - auVar2._0_4_;
-      auVar12 = ZEXT416((uint)(fVar3 / auVar12._0_4_));
-      auVar12 = vshufps_avx(auVar12,auVar12,0);
-      auVar21._0_4_ = auVar12._0_4_ * fVar16 + auVar15._0_4_;
-      auVar21._4_4_ = auVar12._4_4_ * fVar17 + auVar15._4_4_;
-      auVar21._8_4_ = auVar12._8_4_ * fVar18 + auVar15._8_4_;
-      auVar21._12_4_ = auVar12._12_4_ * fVar19 + auVar15._12_4_;
+      auVar14 = *(undefined1 (*) [16])pSVar8->viewPos[0].v.m128_f32;
+      auVar11._4_8_ = local_e8._4_8_;
+      auVar11._0_4_ = worldPos->v[0];
+      auVar11._12_4_ = 0;
+      auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)worldPos->v[1]),0x10);
+      local_e8 = vinsertps_avx(auVar11,ZEXT416((uint)worldPos->v[2]),0x20);
+      auVar11 = vsubps_avx(local_e8,auVar14);
+      fVar15 = auVar11._0_4_;
+      auVar12._0_4_ = fVar15 * fVar15;
+      fVar16 = auVar11._4_4_;
+      auVar12._4_4_ = fVar16 * fVar16;
+      fVar17 = auVar11._8_4_;
+      auVar12._8_4_ = fVar17 * fVar17;
+      fVar18 = auVar11._12_4_;
+      auVar12._12_4_ = fVar18 * fVar18;
+      auVar11 = vinsertps_avx(auVar12,auVar12,8);
+      auVar11 = vhaddps_avx(auVar11,auVar11);
+      auVar11 = vhaddps_avx(auVar11,auVar11);
+      auVar11 = vsqrtps_avx(auVar11);
+      fVar3 = auVar11._0_4_ - auVar2._0_4_;
+      auVar11 = ZEXT416((uint)(fVar3 / auVar11._0_4_));
+      auVar11 = vshufps_avx(auVar11,auVar11,0);
+      auVar20._0_4_ = auVar11._0_4_ * fVar15 + auVar14._0_4_;
+      auVar20._4_4_ = auVar11._4_4_ * fVar16 + auVar14._4_4_;
+      auVar20._8_4_ = auVar11._8_4_ * fVar17 + auVar14._8_4_;
+      auVar20._12_4_ = auVar11._12_4_ * fVar18 + auVar14._12_4_;
       fVar3 = fVar3 * fVar3;
-      auVar22 = ZEXT416((uint)fVar3);
-      if ((1.0 < pfVar10[-0x20]) && (0.0 < fVar3)) {
-        auVar15 = vsubps_avx(auVar21,auVar15);
-        fVar16 = auVar15._0_4_;
-        auVar14._0_4_ = fVar16 * pSVar8->viewDir[0].v.m128_f32[0];
-        fVar17 = auVar15._4_4_;
-        auVar14._4_4_ = fVar17 * pSVar8->viewDir[0].v.m128_f32[1];
-        fVar18 = auVar15._8_4_;
-        auVar14._8_4_ = fVar18 * pSVar8->viewDir[0].v.m128_f32[2];
-        fVar19 = auVar15._12_4_;
-        auVar14._12_4_ = fVar19 * pSVar8->viewDir[0].v.m128_f32[3];
-        auVar15 = vhaddps_avx(auVar14,auVar14);
-        auVar15 = vhaddps_avx(auVar15,auVar15);
-        fVar20 = auVar15._0_4_;
-        if (0.0 < fVar20) {
-          auVar15._0_4_ = fVar16 * fVar16;
-          auVar15._4_4_ = fVar17 * fVar17;
-          auVar15._8_4_ = fVar18 * fVar18;
-          auVar15._12_4_ = fVar19 * fVar19;
-          auVar15 = vhaddps_avx(auVar15,auVar15);
-          auVar15 = vhaddps_avx(auVar15,auVar15);
-          auVar15 = vsqrtps_avx(auVar15);
-          fVar16 = auVar15._0_4_ * *pfVar10;
-          if (fVar16 < fVar20) {
-            fVar16 = (fVar20 - fVar16) / (auVar15._0_4_ - fVar16);
-            fVar16 = fVar16 * fVar16;
-            fVar16 = fVar16 * pfVar10[-0x20] + (1.0 - fVar16);
-            auVar22._0_4_ = fVar3 / (fVar16 * fVar16);
-            auVar22._4_12_ = SUB6012((undefined1  [60])0x0,0);
+      auVar21 = ZEXT416((uint)fVar3);
+      if ((1.0 < pfVar9[-0x20]) && (0.0 < fVar3)) {
+        auVar14 = vsubps_avx(auVar20,auVar14);
+        fVar15 = auVar14._0_4_;
+        auVar13._0_4_ = fVar15 * pSVar8->viewDir[0].v.m128_f32[0];
+        fVar16 = auVar14._4_4_;
+        auVar13._4_4_ = fVar16 * pSVar8->viewDir[0].v.m128_f32[1];
+        fVar17 = auVar14._8_4_;
+        auVar13._8_4_ = fVar17 * pSVar8->viewDir[0].v.m128_f32[2];
+        fVar18 = auVar14._12_4_;
+        auVar13._12_4_ = fVar18 * pSVar8->viewDir[0].v.m128_f32[3];
+        auVar14 = vhaddps_avx(auVar13,auVar13);
+        auVar14 = vhaddps_avx(auVar14,auVar14);
+        fVar19 = auVar14._0_4_;
+        if (0.0 < fVar19) {
+          auVar14._0_4_ = fVar15 * fVar15;
+          auVar14._4_4_ = fVar16 * fVar16;
+          auVar14._8_4_ = fVar17 * fVar17;
+          auVar14._12_4_ = fVar18 * fVar18;
+          auVar14 = vhaddps_avx(auVar14,auVar14);
+          auVar14 = vhaddps_avx(auVar14,auVar14);
+          auVar14 = vsqrtps_avx(auVar14);
+          fVar15 = auVar14._0_4_ * *pfVar9;
+          if (fVar15 < fVar19) {
+            fVar15 = (fVar19 - fVar15) / (auVar14._0_4_ - fVar15);
+            fVar15 = fVar15 * fVar15;
+            fVar15 = fVar15 * pfVar9[-0x20] + (1.0 - fVar15);
+            auVar21._0_4_ = fVar3 / (fVar15 * fVar15);
+            auVar21._4_12_ = SUB6012((undefined1  [60])0x0,0);
           }
         }
       }
       pSVar8 = (StreamUpdateMultiView *)(pSVar8->viewPos + 1);
-      pfVar10 = pfVar10 + 1;
-      auVar15 = vminss_avx(auVar22,auVar24._0_16_);
-      auVar24 = ZEXT1664(auVar15);
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      pfVar9 = pfVar9 + 1;
+      auVar14 = vminss_avx(auVar21,auVar23._0_16_);
+      auVar23 = ZEXT1664(auVar14);
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
-  auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->halfSize).v[2]),
-                      ZEXT416((uint)(param_4->halfSize).v[1]));
-  fVar16 = (float)(uint)(1 << (bVar4 & 0x1f));
-  auVar15 = vminss_avx(ZEXT416((uint)(ABS((param_4->uvMatrix).v[3]) * fVar16)),
-                       ZEXT416((uint)(ABS((param_4->uvMatrix).v[0]) * fVar16)));
-  fVar16 = (auVar2._0_4_ * 2.0) / auVar15._0_4_;
-  if (fVar16 < 0.0) {
+  auVar2 = vmaxss_avx(ZEXT416((uint)(m->halfSize).v[2]),ZEXT416((uint)(m->halfSize).v[1]));
+  fVar15 = (float)(uint)(1 << (bVar4 & 0x1f));
+  auVar14 = vminss_avx(ZEXT416((uint)(ABS((m->uvMatrix).v[3]) * fVar15)),
+                       ZEXT416((uint)(ABS((m->uvMatrix).v[0]) * fVar15)));
+  fVar15 = (auVar2._0_4_ * 2.0) / auVar14._0_4_;
+  if (fVar15 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xde,
                        ASSERT_TYPE_ASSERT,"( texelDensity ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
   }
-  if (fVar16 != 0.0) {
-    if (((uint)(fVar16 * 1285.9119) & 0x7f800000) == 0x7f800000) {
+  if (fVar15 != 0.0) {
+    if (((uint)(fVar15 * 1285.9119) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xe5,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( himipRadius ) )","%s");
     }
-    if (fVar16 * 1285.9119 <= 0.0) {
+    if (fVar15 * 1285.9119 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xe6,
                          ASSERT_TYPE_ASSERT,"( himipRadius ) > ( 0.0f )","%s > %s\n\t%g, %g");
     }
-    fVar23 = 6.047524e-07 / (fVar16 * fVar16);
+    fVar22 = 6.047524e-07 / (fVar15 * fVar15);
   }
-  fVar23 = (auVar24._0_4_ + 1.0) * fVar23;
-  auVar2 = vminss_avx(ZEXT416((uint)(fVar23 * 256.0)),ZEXT416(0x477fff00));
+  fVar22 = (auVar23._0_4_ + 1.0) * fVar22;
+  auVar2 = vminss_avx(ZEXT416((uint)(fVar22 * 256.0)),ZEXT416(0x477fff00));
   uVar6 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar2._0_4_);
-  param_8->distanceMetric = uVar6;
-  if (0.01 < fVar23) {
+  outStreamingInfo->distanceMetric = uVar6;
+  if (0.01 < fVar22) {
     iVar7 = 10;
-    if ((int)(longlong)SQRT(fVar23) < 10) {
-      iVar7 = (int)(longlong)SQRT(fVar23);
+    if ((int)(longlong)SQRT(fVar22) < 10) {
+      iVar7 = (int)(longlong)SQRT(fVar22);
     }
-    iVar9 = 7;
+    val = 7;
     if (7 < 10 - iVar7) {
-      iVar9 = 10 - iVar7;
+      val = 10 - iVar7;
     }
-    uVar5 = truncate_cast<unsigned_char,int>(iVar9);
+    uVar5 = truncate_cast<unsigned_char,int>(val);
   }
   else {
     uVar5 = '\v';
   }
-  param_8->neededSize = uVar5;
+  outStreamingInfo->neededSize = uVar5;
   R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-            (param_4,param_6,param_3->drawingContext,param_8,pGVar1 + param_2,param_7);
+            (m,worldAxis,context->drawingContext,outStreamingInfo,pGVar1 + drawDataIndex,
+             outDecalScale);
   return;
 }
 
@@ -2242,82 +2258,83 @@ R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
 
 void __cdecl
 R_DecalVolumesGrid_SetDrawDataDebug
-          (uint param_1,AddToGridContext *param_2,ushort param_3,DecalVolumeIntermediate *param_4,
-          vec3_t *param_5,tmat33_t<vec3_t> *param_6,DecalVolumeStreamingInfo *param_7,char *param_8)
+          (uint frame,AddToGridContext *context,ushort drawDataIndex,DecalVolumeIntermediate *m,
+          vec3_t *worldPos,tmat33_t<vec3_t> *worldAxis,DecalVolumeStreamingInfo *streamingInfo,
+          char *markVfxName)
 
 {
-  vec3_t *pvVar1;
-  uint *puVar2;
-  GfxDecalVolumeDrawDataDebug *pGVar3;
-  ulonglong uVar4;
+  vec3_t *obbHalfLength;
+  uint *puVar1;
+  GfxDecalVolumeDrawDataDebug *pGVar2;
+  ulonglong uVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  vec4_t *pvVar8;
-  undefined8 *puVar9;
-  DecalVolumeInstanceDebug *pDVar10;
-  float fVar11;
+  vec4_t *pvVar7;
+  undefined8 *puVar8;
+  DecalVolumeInstanceDebug *pDVar9;
+  float fVar10;
   undefined1 auStackY_98 [32];
   vec4_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar4 = (ulonglong)param_1;
-  pvVar1 = &param_4->halfSize;
-  pGVar3 = s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].drawDataDebug;
-  pDVar10 = s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].decalVolumeDebug + param_3;
-  (pDVar10->dv).center.v[0] = param_5->v[0] - (param_2->cameraOrigin).v[0];
-  (pDVar10->dv).center.v[1] = param_5->v[1] - (param_2->cameraOrigin).v[1];
-  (pDVar10->dv).center.v[2] = param_5->v[2] - (param_2->cameraOrigin).v[2];
-  fVar11 = pvVar1->v[0];
-  (pDVar10->dv).x.v[0] = fVar11 * *(float *)param_6;
-  (pDVar10->dv).x.v[1] = fVar11 * (param_6->_s_1).row0.v[1];
-  (pDVar10->dv).x.v[2] = fVar11 * (param_6->_s_1).row0.v[2];
-  fVar11 = (param_4->halfSize).v[1];
-  (pDVar10->dv).y.v[0] = fVar11 * param_6->m[1].v[0];
-  (pDVar10->dv).y.v[1] = fVar11 * (param_6->_s_1).row1.v[1];
-  (pDVar10->dv).y.v[2] = fVar11 * (param_6->_s_1).row1.v[2];
-  fVar11 = (param_4->halfSize).v[2];
-  (pDVar10->dv).z.v[0] = fVar11 * param_6->m[2].v[0];
-  (pDVar10->dv).z.v[1] = fVar11 * (param_6->_s_1).row2.v[1];
-  (pDVar10->dv).z.v[2] = fVar11 * (param_6->_s_1).row2.v[2];
-  pGVar3[param_3].flags = param_4->flags;
-  pGVar3[param_3].streamingInfo = *param_7;
-  pGVar3[param_3].material = param_4->material;
-  pGVar3[param_3].blendMapOverride = param_4->blendMapOverride;
+  uVar3 = (ulonglong)frame;
+  obbHalfLength = &m->halfSize;
+  pGVar2 = s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].drawDataDebug;
+  pDVar9 = s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].decalVolumeDebug + drawDataIndex;
+  (pDVar9->dv).center.v[0] = worldPos->v[0] - (context->cameraOrigin).v[0];
+  (pDVar9->dv).center.v[1] = worldPos->v[1] - (context->cameraOrigin).v[1];
+  (pDVar9->dv).center.v[2] = worldPos->v[2] - (context->cameraOrigin).v[2];
+  fVar10 = obbHalfLength->v[0];
+  (pDVar9->dv).x.v[0] = fVar10 * *(float *)worldAxis;
+  (pDVar9->dv).x.v[1] = fVar10 * (worldAxis->_s_1).row0.v[1];
+  (pDVar9->dv).x.v[2] = fVar10 * (worldAxis->_s_1).row0.v[2];
+  fVar10 = (m->halfSize).v[1];
+  (pDVar9->dv).y.v[0] = fVar10 * worldAxis->m[1].v[0];
+  (pDVar9->dv).y.v[1] = fVar10 * (worldAxis->_s_1).row1.v[1];
+  (pDVar9->dv).y.v[2] = fVar10 * (worldAxis->_s_1).row1.v[2];
+  fVar10 = (m->halfSize).v[2];
+  (pDVar9->dv).z.v[0] = fVar10 * worldAxis->m[2].v[0];
+  (pDVar9->dv).z.v[1] = fVar10 * (worldAxis->_s_1).row2.v[1];
+  (pDVar9->dv).z.v[2] = fVar10 * (worldAxis->_s_1).row2.v[2];
+  pGVar2[drawDataIndex].flags = m->flags;
+  pGVar2[drawDataIndex].streamingInfo = *streamingInfo;
+  pGVar2[drawDataIndex].material = m->material;
+  pGVar2[drawDataIndex].blendMapOverride = m->blendMapOverride;
   if (((((r_decalVolumesShowMaterialName->current).enabled != false) &&
        ((r_decalVolumesShowMaterialLock->current).enabled == false)) &&
-      (s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].drawHits.hitCount < 8)) &&
-     (fVar11 = RayObbIntersect(&param_2->cameraOrigin,(param_2->cameraAxis).m,param_5,param_6,pvVar1
-                              ), 0.0 < fVar11)) {
-    pvVar8 = R_DecalVolume_GetHighlightColor
+      (s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].drawHits.hitCount < 8)) &&
+     (fVar10 = RayObbIntersect(&context->cameraOrigin,(context->cameraAxis).m,worldPos,worldAxis,
+                               obbHalfLength), 0.0 < fVar10)) {
+    pvVar7 = R_DecalVolume_GetHighlightColor
                        (&local_68,
-                        s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].drawHits.hitCount);
-    local_68._0_8_ = *(undefined8 *)pvVar8;
-    local_68._8_8_ = *(undefined8 *)(pvVar8->v + 2);
-    R_DecalVolumes_DrawDebugOBB(&param_4->origin,&param_4->axis,pvVar1,&local_68);
-    uVar5 = *(undefined8 *)((longlong)&(pDVar10->dv).center + 8);
-    uVar6 = *(undefined8 *)((longlong)&(pDVar10->dv).x + 4);
-    uVar7 = *(undefined8 *)&(pDVar10->dv).y;
-    puVar9 = (undefined8 *)
-             ((ulonglong)s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].drawHits.hitCount * 0x58
-             + uVar4 * 0x580 + 0x151a9b660);
-    *puVar9 = *(undefined8 *)&(pDVar10->dv).center;
-    puVar9[1] = uVar5;
-    puVar9[2] = uVar6;
-    puVar9[3] = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(pDVar10->dv).z + 4);
-    puVar9[4] = *(undefined8 *)((longlong)&(pDVar10->dv).y + 8);
-    puVar9[5] = uVar5;
-    *(DecalVolumeStreamingInfo *)(puVar9 + 6) = *param_7;
-    *(float *)(puVar9 + 7) = fVar11;
-    *(uint *)((longlong)puVar9 + 0x34) = (uint)param_3;
-    *(uchar *)((longlong)puVar9 + 0x3c) = param_4->flags;
-    puVar9[8] = param_4->material;
-    puVar9[9] = param_4->blendMapOverride;
-    puVar9[10] = param_8;
-    puVar2 = &s_decalVolumesGrid.decalVolumeGridFrameData[uVar4].drawHits.hitCount;
-    *puVar2 = *puVar2 + 1;
+                        s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].drawHits.hitCount);
+    local_68._0_8_ = *(undefined8 *)pvVar7;
+    local_68._8_8_ = *(undefined8 *)(pvVar7->v + 2);
+    R_DecalVolumes_DrawDebugOBB(&m->origin,&m->axis,obbHalfLength,&local_68);
+    uVar4 = *(undefined8 *)((longlong)&(pDVar9->dv).center + 8);
+    uVar5 = *(undefined8 *)((longlong)&(pDVar9->dv).x + 4);
+    uVar6 = *(undefined8 *)&(pDVar9->dv).y;
+    puVar8 = (undefined8 *)
+             ((ulonglong)s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].drawHits.hitCount * 0x58
+             + uVar3 * 0x580 + 0x151a9b660);
+    *puVar8 = *(undefined8 *)&(pDVar9->dv).center;
+    puVar8[1] = uVar4;
+    puVar8[2] = uVar5;
+    puVar8[3] = uVar6;
+    uVar4 = *(undefined8 *)((longlong)&(pDVar9->dv).z + 4);
+    puVar8[4] = *(undefined8 *)((longlong)&(pDVar9->dv).y + 8);
+    puVar8[5] = uVar4;
+    *(DecalVolumeStreamingInfo *)(puVar8 + 6) = *streamingInfo;
+    *(float *)(puVar8 + 7) = fVar10;
+    *(uint *)((longlong)puVar8 + 0x34) = (uint)drawDataIndex;
+    *(uchar *)((longlong)puVar8 + 0x3c) = m->flags;
+    puVar8[8] = m->material;
+    puVar8[9] = m->blendMapOverride;
+    puVar8[10] = markVfxName;
+    puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[uVar3].drawHits.hitCount;
+    *puVar1 = *puVar1 + 1;
   }
   return;
 }
@@ -2345,29 +2362,29 @@ R_DecalVolumesGrid_SetDrawDataDebug
 
 void __cdecl
 R_DecalVolumesGrid_AddModelObjectSpace
-          (uint param_1,uint param_2,AddToGridContext *param_3,DecalVolumesGridVolumeInfo *param_4)
+          (uint modelIndex,uint frame,AddToGridContext *context,DecalVolumesGridVolumeInfo *volume)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
+  tmat33_t<vec3_t> *axis;
+  vec3_t *pvVar1;
   vec3_t *pvVar2;
-  vec3_t *pvVar3;
-  uint uVar4;
-  longlong lVar5;
-  uint *puVar6;
-  longlong *plVar7;
-  float fVar8;
-  ulonglong uVar9;
-  AddToGridContext *pAVar10;
-  ushort uVar11;
+  uint uVar3;
+  longlong lVar4;
+  uint *puVar5;
+  longlong *plVar6;
+  float fVar7;
+  ulonglong uVar8;
+  AddToGridContext *context_00;
+  ushort drawDataIndex;
+  uint uVar9;
+  XModelDecalVolumesInfo *pXVar10;
+  vec3_t *in1;
+  longlong lVar11;
   uint uVar12;
-  XModelDecalVolumesInfo *pXVar13;
-  vec3_t *pvVar14;
-  longlong lVar15;
-  uint uVar16;
-  Material *pMVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
+  Material *dvMaterial;
+  float fVar13;
+  float fVar14;
+  float zFeather;
   undefined1 auStackY_268 [32];
   uchar local_1d8 [4];
   float local_1d4;
@@ -2390,33 +2407,33 @@ R_DecalVolumesGrid_AddModelObjectSpace
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_268;
-  uVar9 = (ulonglong)param_1;
-  lVar15 = uVar9 * 0x98;
-  pXVar13 = (scene.sceneModel[uVar9].model)->decalVolumesInfo;
-  if (pXVar13 != (XModelDecalVolumesInfo *)0x0) {
+  uVar8 = (ulonglong)modelIndex;
+  lVar11 = uVar8 * 0x98;
+  pXVar10 = (scene.sceneModel[uVar8].model)->decalVolumesInfo;
+  if (pXVar10 != (XModelDecalVolumesInfo *)0x0) {
     local_1d8[0] = 0xff;
     local_1d8[1] = 0xff;
     local_1d8[2] = 0xff;
     local_1d8[3] = 0xff;
-    local_1d0 = param_2;
-    local_1c8 = lVar15;
-    local_1c0 = param_4;
-    local_1b8 = param_3;
-    local_1b0 = pXVar13;
-    DObjGetHidePartBits(scene.sceneModel[uVar9].obj,&local_a8);
-    fVar18 = 1.0;
-    if (scene.sceneModel[uVar9].placement.scale != 1.0) {
+    local_1d0 = frame;
+    local_1c8 = lVar11;
+    local_1c0 = volume;
+    local_1b8 = context;
+    local_1b0 = pXVar10;
+    DObjGetHidePartBits(scene.sceneModel[uVar8].obj,&local_a8);
+    fVar13 = 1.0;
+    if (scene.sceneModel[uVar8].placement.scale != 1.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                          0xd9,ASSERT_TYPE_ASSERT,"( ( placement->scale == 1.0f ) )",
                          "( placement->scale ) = %g");
     }
-    local_178 = *(undefined1 (*) [8])&scene.sceneModel[uVar9].placement.base.quat;
-    _fStack_170 = *(undefined8 *)((longlong)&scene.sceneModel[uVar9].placement.base.quat + 8);
-    local_168._0_4_ = scene.sceneModel[uVar9].placement.base.origin.v[0];
+    local_178 = *(undefined1 (*) [8])&scene.sceneModel[uVar8].placement.base.quat;
+    _fStack_170 = *(undefined8 *)((longlong)&scene.sceneModel[uVar8].placement.base.quat + 8);
+    local_168._0_4_ = scene.sceneModel[uVar8].placement.base.origin.v[0];
     local_168._12_4_ = 2.0;
-    local_168._4_4_ = scene.sceneModel[uVar9].placement.base.origin.v[1];
-    local_168._8_4_ = scene.sceneModel[uVar9].placement.base.origin.v[2];
+    local_168._4_4_ = scene.sceneModel[uVar8].placement.base.origin.v[1];
+    local_168._8_4_ = scene.sceneModel[uVar8].placement.base.origin.v[2];
     LocalConvertQuatToSkelMat((DObjAnimMat *)local_178,(DObjSkelMat *)&local_128._s_1);
     local_1a8._0_4_ = local_128._0_4_;
     local_1a8._4_4_ = local_128._4_4_;
@@ -2430,142 +2447,142 @@ R_DecalVolumesGrid_AddModelObjectSpace
     local_1a8._32_4_ = local_128._40_4_;
     local_1a8._40_4_ = (float)local_f8[0]._4_4_ + 0.0;
     local_1a8._44_4_ = (float)local_f8[0]._8_4_ + 0.0;
-    uVar16 = 0;
-    if (pXVar13->numDecalVolumes != 0) {
-      fVar20 = -100000.0;
-      fVar19 = 0.0;
+    uVar12 = 0;
+    if (pXVar10->numDecalVolumes != 0) {
+      zFeather = -100000.0;
+      fVar14 = 0.0;
       do {
-        pvVar14 = (vec3_t *)(pXVar13->decalVolumes + uVar16);
-        uVar4 = *(uint *)((longlong)pvVar14 + 0x50);
-        if (0xff < uVar4) {
+        in1 = (vec3_t *)(pXVar10->decalVolumes + uVar12);
+        uVar3 = *(uint *)((longlong)in1 + 0x50);
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(&local_a8.field_0x0 + (ulonglong)(uVar4 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) {
-          uVar4 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
-          if (0x7ff < uVar4) {
+        if ((*(uint *)(&local_a8.field_0x0 + (ulonglong)(uVar3 >> 5) * 4) &
+            0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) {
+          uVar3 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
+          if (0x7ff < uVar3) {
             return;
           }
-          pMVar17 = *(Material **)((longlong)pvVar14 + 0x40);
-          lVar5 = *(longlong *)((longlong)&scene.sceneModel[0].obj + lVar15);
-          if ((lVar5 != 0) && (puVar6 = *(uint **)(lVar5 + 0x110), puVar6 != (uint *)0x0)) {
-            uVar12 = 0;
-            if (*puVar6 != 0) {
+          dvMaterial = *(Material **)((longlong)in1 + 0x40);
+          lVar4 = *(longlong *)((longlong)&scene.sceneModel[0].obj + lVar11);
+          if ((lVar4 != 0) && (puVar5 = *(uint **)(lVar4 + 0x110), puVar5 != (uint *)0x0)) {
+            uVar9 = 0;
+            if (*puVar5 != 0) {
               do {
-                plVar7 = *(longlong **)(*(longlong *)(puVar6 + 2) + (ulonglong)uVar12 * 8);
-                if (((plVar7 != (longlong *)0x0) && ((int)plVar7[3] == 3)) &&
-                   ((Material *)*plVar7 == pMVar17)) {
-                  pMVar17 = (Material *)plVar7[1];
+                plVar6 = *(longlong **)(*(longlong *)(puVar5 + 2) + (ulonglong)uVar9 * 8);
+                if (((plVar6 != (longlong *)0x0) && ((int)plVar6[3] == 3)) &&
+                   ((Material *)*plVar6 == dvMaterial)) {
+                  dvMaterial = (Material *)plVar6[1];
                   break;
                 }
-                uVar12 = uVar12 + 1;
-              } while (uVar12 < *puVar6);
+                uVar9 = uVar9 + 1;
+              } while (uVar9 < *puVar5);
             }
           }
-          if ((pMVar17->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) ||
-             ((pMVar17->decalVolumeMaterial->flags & 0x4000) == 0)) {
-            if (0xffff < uVar4) {
+          if ((dvMaterial->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) ||
+             ((dvMaterial->decalVolumeMaterial->flags & 0x4000) == 0)) {
+            if (0xffff < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData = uVar4 + 1;
-            MatrixTransformVector43(pvVar14,&local_1a8,local_140);
-            pAVar10 = local_1b8;
-            ptVar1 = (tmat33_t<vec3_t> *)(pvVar14 + 1);
-            if (ptVar1 == (tmat33_t<vec3_t> *)local_178) {
+            s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData = uVar3 + 1;
+            MatrixTransformVector43(in1,&local_1a8,local_140);
+            context_00 = local_1b8;
+            axis = (tmat33_t<vec3_t> *)(in1 + 1);
+            if (axis == (tmat33_t<vec3_t> *)local_178) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                  ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
             }
             local_178._4_4_ =
-                 (float)local_1a8._4_4_ * *(float *)ptVar1 +
-                 (float)local_1a8._16_4_ * *(float *)((longlong)pvVar14 + 0x10) +
-                 (float)local_1a8._28_4_ * *(float *)((longlong)pvVar14 + 0x14);
+                 (float)local_1a8._4_4_ * *(float *)axis +
+                 (float)local_1a8._16_4_ * *(float *)((longlong)in1 + 0x10) +
+                 (float)local_1a8._28_4_ * *(float *)((longlong)in1 + 0x14);
             local_178._0_4_ =
-                 (float)local_1a8._0_4_ * *(float *)ptVar1 +
-                 (float)local_1a8._12_4_ * *(float *)((longlong)pvVar14 + 0x10) +
-                 (float)local_1a8._24_4_ * *(float *)((longlong)pvVar14 + 0x14);
-            pvVar2 = pvVar14 + 2;
-            fVar8 = (float)local_1a8._8_4_ * *(float *)ptVar1 +
-                    (float)local_1a8._20_4_ * *(float *)((longlong)pvVar14 + 0x10) +
-                    (float)local_1a8._32_4_ * *(float *)((longlong)pvVar14 + 0x14);
-            fStack_170 = fVar8;
-            if (pvVar2 == (vec3_t *)&fStack_16c) {
+                 (float)local_1a8._0_4_ * *(float *)axis +
+                 (float)local_1a8._12_4_ * *(float *)((longlong)in1 + 0x10) +
+                 (float)local_1a8._24_4_ * *(float *)((longlong)in1 + 0x14);
+            pvVar1 = in1 + 2;
+            fVar7 = (float)local_1a8._8_4_ * *(float *)axis +
+                    (float)local_1a8._20_4_ * *(float *)((longlong)in1 + 0x10) +
+                    (float)local_1a8._32_4_ * *(float *)((longlong)in1 + 0x14);
+            fStack_170 = fVar7;
+            if (pvVar1 == (vec3_t *)&fStack_16c) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                  ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
             }
-            fStack_16c = (float)local_1a8._0_4_ * pvVar2->v[0] +
-                         (float)local_1a8._12_4_ * *(float *)((longlong)pvVar14 + 0x1c) +
-                         (float)local_1a8._24_4_ * *(float *)((longlong)pvVar14 + 0x20);
+            fStack_16c = (float)local_1a8._0_4_ * pvVar1->v[0] +
+                         (float)local_1a8._12_4_ * *(float *)((longlong)in1 + 0x1c) +
+                         (float)local_1a8._24_4_ * *(float *)((longlong)in1 + 0x20);
             local_168._0_4_ =
-                 (float)local_1a8._4_4_ * pvVar2->v[0] +
-                 (float)local_1a8._16_4_ * *(float *)((longlong)pvVar14 + 0x1c) +
-                 (float)local_1a8._28_4_ * *(float *)((longlong)pvVar14 + 0x20);
-            pvVar3 = pvVar14 + 3;
+                 (float)local_1a8._4_4_ * pvVar1->v[0] +
+                 (float)local_1a8._16_4_ * *(float *)((longlong)in1 + 0x1c) +
+                 (float)local_1a8._28_4_ * *(float *)((longlong)in1 + 0x20);
+            pvVar2 = in1 + 3;
             local_168._4_4_ =
-                 (float)local_1a8._8_4_ * pvVar2->v[0] +
-                 (float)local_1a8._20_4_ * *(float *)((longlong)pvVar14 + 0x1c) +
-                 (float)local_1a8._32_4_ * *(float *)((longlong)pvVar14 + 0x20);
-            if (pvVar3 == (vec3_t *)(local_168 + 8)) {
+                 (float)local_1a8._8_4_ * pvVar1->v[0] +
+                 (float)local_1a8._20_4_ * *(float *)((longlong)in1 + 0x1c) +
+                 (float)local_1a8._32_4_ * *(float *)((longlong)in1 + 0x20);
+            if (pvVar2 == (vec3_t *)(local_168 + 8)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                  ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
             }
             local_168._8_4_ =
-                 (float)local_1a8._0_4_ * pvVar3->v[0] +
-                 (float)local_1a8._12_4_ * *(float *)((longlong)pvVar14 + 0x28) +
-                 (float)local_1a8._24_4_ * *(float *)((longlong)pvVar14 + 0x2c);
+                 (float)local_1a8._0_4_ * pvVar2->v[0] +
+                 (float)local_1a8._12_4_ * *(float *)((longlong)in1 + 0x28) +
+                 (float)local_1a8._24_4_ * *(float *)((longlong)in1 + 0x2c);
             local_168._12_4_ =
-                 (float)local_1a8._4_4_ * pvVar3->v[0] +
-                 (float)local_1a8._16_4_ * *(float *)((longlong)pvVar14 + 0x28) +
-                 (float)local_1a8._28_4_ * *(float *)((longlong)pvVar14 + 0x2c);
+                 (float)local_1a8._4_4_ * pvVar2->v[0] +
+                 (float)local_1a8._16_4_ * *(float *)((longlong)in1 + 0x28) +
+                 (float)local_1a8._28_4_ * *(float *)((longlong)in1 + 0x2c);
             local_168._16_4_ =
-                 (float)local_1a8._8_4_ * pvVar3->v[0] +
-                 (float)local_1a8._20_4_ * *(float *)((longlong)pvVar14 + 0x28) +
-                 (float)local_1a8._32_4_ * *(float *)((longlong)pvVar14 + 0x2c);
-            local_1d4 = fVar18;
-            local_148.v[0] = fVar18;
-            local_148.v[1] = fVar19;
+                 (float)local_1a8._8_4_ * pvVar2->v[0] +
+                 (float)local_1a8._20_4_ * *(float *)((longlong)in1 + 0x28) +
+                 (float)local_1a8._32_4_ * *(float *)((longlong)in1 + 0x2c);
+            local_1d4 = fVar13;
+            local_148.v[0] = fVar13;
+            local_148.v[1] = fVar14;
             R_FillDecalVolumeGeneric
-                      ((DecalVolumeIntermediate *)&local_128._s_1,local_1b8,local_140,pvVar14,
-                       pvVar14 + 4,ptVar1,pMVar17,*(GfxDecalVolumeMask **)(pvVar14 + 6),&local_148,
-                       Count,(vec2_t *)(pvVar14 + 7),(vec4_t *)((longlong)pvVar14 + 0x5c),local_1d8,
-                       -1,fVar20,MODEL_DECAL_VOLUME,0,false);
-            uVar12 = local_1d0;
-            uVar11 = (ushort)uVar4;
+                      ((DecalVolumeIntermediate *)&local_128._s_1,local_1b8,local_140,in1,in1 + 4,
+                       axis,dvMaterial,*(GfxDecalVolumeMask **)(in1 + 6),&local_148,Count,
+                       (vec2_t *)(in1 + 7),(vec4_t *)((longlong)in1 + 0x5c),local_1d8,-1,zFeather,
+                       MODEL_DECAL_VOLUME,0,false);
+            uVar9 = local_1d0;
+            drawDataIndex = (ushort)uVar3;
             R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-                      (local_1d0,uVar11,pAVar10,(DecalVolumeIntermediate *)&local_128._s_1,local_140
-                       ,(tmat33_t<vec3_t> *)local_178,&local_1d4,&local_1cc);
-            if (local_1d4 < fVar18) {
-              puVar6 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
-              *puVar6 = *puVar6 - 1;
-              lVar15 = local_1c8;
+                      (local_1d0,drawDataIndex,context_00,(DecalVolumeIntermediate *)&local_128._s_1
+                       ,local_140,(tmat33_t<vec3_t> *)local_178,&local_1d4,&local_1cc);
+            if (local_1d4 < fVar13) {
+              puVar5 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
+              *puVar5 = *puVar5 - 1;
+              lVar11 = local_1c8;
             }
             else {
               R_DecalVolumesGrid_SetDrawDataDebug
-                        (uVar12,pAVar10,uVar11,(DecalVolumeIntermediate *)&local_128._s_1,local_140,
-                         (tmat33_t<vec3_t> *)local_178,&local_1cc,(char *)0x0);
-              if (pAVar10->numTotalCells == 1) {
-                R_DecalVolumesGrid_AddTo1x1Grid(uVar12,local_1c0,uVar11);
-                lVar15 = local_1c8;
+                        (uVar9,context_00,drawDataIndex,(DecalVolumeIntermediate *)&local_128._s_1,
+                         local_140,(tmat33_t<vec3_t> *)local_178,&local_1cc,(char *)0x0);
+              if (context_00->numTotalCells == 1) {
+                R_DecalVolumesGrid_AddTo1x1Grid(uVar9,local_1c0,drawDataIndex);
+                lVar11 = local_1c8;
               }
               else {
                 R_DecalVolumesGrid_AddToGridObject
-                          (pAVar10,uVar12,local_1c0,pvVar14,&local_f8[0].xyz,uVar11);
-                lVar15 = local_1c8;
+                          (context_00,uVar9,local_1c0,in1,&local_f8[0].xyz,drawDataIndex);
+                lVar11 = local_1c8;
               }
             }
           }
         }
-        uVar16 = uVar16 + 1;
-        pXVar13 = local_1b0;
-      } while (uVar16 < local_1b0->numDecalVolumes);
+        uVar12 = uVar12 + 1;
+        pXVar10 = local_1b0;
+      } while (uVar12 < local_1b0->numDecalVolumes);
     }
   }
   return;
@@ -2594,33 +2611,33 @@ R_DecalVolumesGrid_AddModelObjectSpace
 
 void __cdecl
 R_DecalVolumesGrid_AddDobjModel
-          (uint param_1,uint param_2,uint param_3,AddToGridContext *param_4,
-          DecalVolumesGridVolumeInfo *param_5)
+          (uint dobjIndex,uint modelIndex,uint frame,AddToGridContext *context,
+          DecalVolumesGridVolumeInfo *volume)
 
 {
   uint *puVar1;
-  uint uVar2;
-  DObj *pDVar3;
-  XModelMaterialOverride *pXVar4;
-  longlong *plVar5;
-  undefined1 auVar6 [16];
-  AddToGridContext *pAVar7;
-  byte bVar8;
-  ushort uVar9;
-  int iVar10;
+  uint val;
+  DObj *obj;
+  XModelMaterialOverride *pXVar2;
+  longlong *plVar3;
+  undefined1 auVar4 [16];
+  AddToGridContext *context_00;
+  byte bVar5;
+  ushort drawDataIndex;
+  int iVar6;
+  uint uVar7;
+  XModel *pXVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint boneIndex;
+  DObjAnimMat *mat;
+  Material *dvMaterial;
+  vec3_t *in1;
   uint uVar11;
-  XModel *pXVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  DObjAnimMat *pDVar16;
-  Material *pMVar17;
-  vec3_t *pvVar18;
-  uint uVar19;
-  longlong lVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  longlong lVar12;
+  float fVar13;
+  float fVar14;
+  float zFeather;
   undefined1 auStackY_358 [32];
   uchar local_2c8 [4];
   uint local_2c4;
@@ -2653,89 +2670,89 @@ R_DecalVolumesGrid_AddDobjModel
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_358;
-  local_2a0 = param_5;
-  pDVar3 = scene.sceneDObj[param_1].obj;
-  local_2b8 = param_3;
-  local_2a8 = param_4;
-  iVar10 = CL_Pose_GetSkelTimeStamp();
-  iVar10 = DObjSkelExists(pDVar3,iVar10);
-  if (iVar10 != 0) {
+  local_2a0 = volume;
+  obj = scene.sceneDObj[dobjIndex].obj;
+  local_2b8 = frame;
+  local_2a8 = context;
+  iVar6 = CL_Pose_GetSkelTimeStamp();
+  iVar6 = DObjSkelExists(obj,iVar6);
+  if (iVar6 != 0) {
     local_2c8[0] = 0xff;
     local_2c8[1] = 0xff;
     local_2c8[2] = 0xff;
     local_2c8[3] = 0xff;
-    DObjLock(pDVar3);
-    DObjGetHidePartBits(pDVar3,&local_130);
-    uVar11 = DObjGetNumModels(pDVar3);
-    if (uVar11 <= param_2) {
-      DObjGetNumModels(pDVar3);
+    DObjLock(obj);
+    DObjGetHidePartBits(obj,&local_130);
+    uVar7 = DObjGetNumModels(obj);
+    if (uVar7 <= modelIndex) {
+      DObjGetNumModels(obj);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp",
                          0x845,ASSERT_TYPE_ASSERT,
                          "(unsigned)( modelIndex ) < (unsigned)( DObjGetNumModels( dobj ) )",
                          "modelIndex doesn\'t index DObjGetNumModels( dobj )\n\t%i not in [0, %i)");
     }
-    bVar8 = DObjGetModelRootBoneIndex(pDVar3,param_2);
-    uVar11 = (uint)bVar8;
-    local_2c4 = (uint)bVar8;
-    pXVar12 = DObjGetModel(pDVar3,param_2);
-    local_290 = pXVar12->decalVolumesInfo;
+    bVar5 = DObjGetModelRootBoneIndex(obj,modelIndex);
+    uVar7 = (uint)bVar5;
+    local_2c4 = (uint)bVar5;
+    pXVar8 = DObjGetModel(obj,modelIndex);
+    local_290 = pXVar8->decalVolumesInfo;
     if (local_290 != (XModelDecalVolumesInfo *)0x0) {
-      local_298 = pXVar12->baseMat;
-      uVar19 = 0;
+      local_298 = pXVar8->baseMat;
+      uVar11 = 0;
       if (local_290->numDecalVolumes != 0) {
-        fVar21 = 1.0;
-        fVar23 = -100000.0;
-        lVar20 = (ulonglong)param_2 << 4;
-        fVar22 = 0.0;
-        local_2b0 = lVar20;
+        fVar13 = 1.0;
+        zFeather = -100000.0;
+        lVar12 = (ulonglong)modelIndex << 4;
+        fVar14 = 0.0;
+        local_2b0 = lVar12;
         do {
-          pvVar18 = (vec3_t *)(local_290->decalVolumes + uVar19);
-          uVar15 = *(int *)((longlong)pvVar18 + 0x50) + uVar11;
-          if (0xff < uVar15) {
+          in1 = (vec3_t *)(local_290->decalVolumes + uVar11);
+          boneIndex = *(int *)((longlong)in1 + 0x50) + uVar7;
+          if (0xff < boneIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if (((*(uint *)(&local_130.field_0x0 + (ulonglong)(uVar15 >> 5) * 4) &
-               0x80000000U >> ((byte)uVar15 & 0x1f)) == 0) &&
-             (iVar10 = DObjSkelIsBoneUpToDate(pDVar3,uVar15), iVar10 != 0)) {
-            uVar2 = s_decalVolumesGrid.decalVolumeGridFrameData[param_3].numDrawData;
-            if (0x7ff < uVar2) break;
-            pXVar4 = pDVar3->modelMaterialOverrides;
-            pMVar17 = *(Material **)((longlong)pvVar18 + 0x40);
-            if (pXVar4 != (XModelMaterialOverride *)0x0) {
-              uVar11 = *(uint *)((longlong)&pXVar4->materialOverrideCount + lVar20);
-              uVar14 = 0;
-              if (uVar11 != 0) {
+          if (((*(uint *)(&local_130.field_0x0 + (ulonglong)(boneIndex >> 5) * 4) &
+               0x80000000U >> ((byte)boneIndex & 0x1f)) == 0) &&
+             (iVar6 = DObjSkelIsBoneUpToDate(obj,boneIndex), iVar6 != 0)) {
+            val = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
+            if (0x7ff < val) break;
+            pXVar2 = obj->modelMaterialOverrides;
+            dvMaterial = *(Material **)((longlong)in1 + 0x40);
+            if (pXVar2 != (XModelMaterialOverride *)0x0) {
+              uVar7 = *(uint *)((longlong)&pXVar2->materialOverrideCount + lVar12);
+              uVar10 = 0;
+              if (uVar7 != 0) {
                 do {
-                  plVar5 = *(longlong **)
-                            (*(longlong *)((longlong)&pXVar4->materialOverride + lVar20) +
-                            uVar14 * 8);
-                  if (((plVar5 != (longlong *)0x0) && ((int)plVar5[3] == 3)) &&
-                     ((Material *)*plVar5 == pMVar17)) {
-                    pMVar17 = (Material *)plVar5[1];
+                  plVar3 = *(longlong **)
+                            (*(longlong *)((longlong)&pXVar2->materialOverride + lVar12) +
+                            uVar10 * 8);
+                  if (((plVar3 != (longlong *)0x0) && ((int)plVar3[3] == 3)) &&
+                     ((Material *)*plVar3 == dvMaterial)) {
+                    dvMaterial = (Material *)plVar3[1];
                     break;
                   }
-                  uVar13 = (int)uVar14 + 1;
-                  uVar14 = (ulonglong)uVar13;
-                } while (uVar13 < uVar11);
+                  uVar9 = (int)uVar10 + 1;
+                  uVar10 = (ulonglong)uVar9;
+                } while (uVar9 < uVar7);
               }
             }
-            if ((pMVar17->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) ||
-               (uVar11 = local_2c4, (pMVar17->decalVolumeMaterial->flags & 0x4000) == 0)) {
-              uVar9 = truncate_cast<unsigned_short,unsigned_int>(uVar2);
-              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_3].numDrawData;
+            if ((dvMaterial->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) ||
+               (uVar7 = local_2c4, (dvMaterial->decalVolumeMaterial->flags & 0x4000) == 0)) {
+              drawDataIndex = truncate_cast<unsigned_short,unsigned_int>(val);
+              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
               *puVar1 = *puVar1 + 1;
-              local_2bc = *(int *)((longlong)pvVar18 + 0x50);
-              pDVar16 = (pDVar3->skel).mat + (int)uVar15;
-              if (pDVar16 == (DObjAnimMat *)0x0) {
+              local_2bc = *(int *)((longlong)in1 + 0x50);
+              mat = (obj->skel).mat + (int)boneIndex;
+              if (mat == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                    ,0x32,ASSERT_TYPE_ASSERT,"(boneMtx)","%s");
               }
-              LocalConvertQuatToSkelMat(pDVar16,(DObjSkelMat *)&local_208._s_1);
+              LocalConvertQuatToSkelMat(mat,(DObjSkelMat *)&local_208._s_1);
               local_288._0_4_ = local_208._0_4_;
               local_288._4_4_ = local_208._4_4_;
               local_288._8_4_ = local_208._8_4_;
@@ -2763,65 +2780,64 @@ R_DecalVolumesGrid_AddDobjModel
               local_240._40_4_ = local_194;
               local_240._44_4_ = local_190;
               MatrixMultiply43(&local_240,(tmat43_t<vec3_t> *)local_288,&local_160);
-              MatrixTransformVector43(pvVar18,&local_160,&local_250);
+              MatrixTransformVector43(in1,&local_160,&local_250);
               MatrixTransformVector
-                        (((tmat33_t<vec3_t> *)(pvVar18 + 1))->m,(tmat33_t<vec3_t> *)&local_160,
+                        (((tmat33_t<vec3_t> *)(in1 + 1))->m,(tmat33_t<vec3_t> *)&local_160,
                          (vec3_t *)local_188);
               MatrixTransformVector
-                        (pvVar18 + 2,(tmat33_t<vec3_t> *)&local_160,(vec3_t *)(local_188 + 0xc));
-              MatrixTransformVector(pvVar18 + 3,(tmat33_t<vec3_t> *)&local_160,&local_170);
-              pAVar7 = local_2a8;
-              local_2c0 = fVar21;
-              local_258.v[0] = fVar21;
-              local_258.v[1] = fVar22;
+                        (in1 + 2,(tmat33_t<vec3_t> *)&local_160,(vec3_t *)(local_188 + 0xc));
+              MatrixTransformVector(in1 + 3,(tmat33_t<vec3_t> *)&local_160,&local_170);
+              context_00 = local_2a8;
+              local_2c0 = fVar13;
+              local_258.v[0] = fVar13;
+              local_258.v[1] = fVar14;
               R_FillDecalVolumeGeneric
-                        (&local_108,local_2a8,&local_250,pvVar18,pvVar18 + 4,
-                         (tmat33_t<vec3_t> *)(pvVar18 + 1),pMVar17,
-                         *(GfxDecalVolumeMask **)(pvVar18 + 6),&local_258,Count,
-                         (vec2_t *)(pvVar18 + 7),(vec4_t *)((longlong)pvVar18 + 0x5c),local_2c8,-1,
-                         fVar23,MODEL_DECAL_VOLUME,0,false);
-              uVar11 = local_2b8;
+                        (&local_108,local_2a8,&local_250,in1,in1 + 4,(tmat33_t<vec3_t> *)(in1 + 1),
+                         dvMaterial,*(GfxDecalVolumeMask **)(in1 + 6),&local_258,Count,
+                         (vec2_t *)(in1 + 7),(vec4_t *)((longlong)in1 + 0x5c),local_2c8,-1,zFeather,
+                         MODEL_DECAL_VOLUME,0,false);
+              uVar7 = local_2b8;
               R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-                        (local_2b8,uVar9,pAVar7,&local_108,&local_250,(tmat33_t<vec3_t> *)local_188,
-                         &local_2c0,&local_2b4);
-              if (fVar21 <= local_2c0) {
+                        (local_2b8,drawDataIndex,context_00,&local_108,&local_250,
+                         (tmat33_t<vec3_t> *)local_188,&local_2c0,&local_2b4);
+              if (fVar13 <= local_2c0) {
                 R_DecalVolumesGrid_SetDrawDataDebug
-                          (uVar11,pAVar7,uVar9,&local_108,&local_250,(tmat33_t<vec3_t> *)local_188,
-                           &local_2b4,(char *)0x0);
-                if (pAVar7->numTotalCells == 1) {
-                  R_DecalVolumesGrid_AddTo1x1Grid(uVar11,local_2a0,uVar9);
-                  lVar20 = local_2b0;
-                  uVar11 = local_2c4;
+                          (uVar7,context_00,drawDataIndex,&local_108,&local_250,
+                           (tmat33_t<vec3_t> *)local_188,&local_2b4,(char *)0x0);
+                if (context_00->numTotalCells == 1) {
+                  R_DecalVolumesGrid_AddTo1x1Grid(uVar7,local_2a0,drawDataIndex);
+                  lVar12 = local_2b0;
+                  uVar7 = local_2c4;
                 }
                 else {
-                  auVar6 = vmaxss_avx(ZEXT416((uint)local_108.halfSize.v[0]),
+                  auVar4 = vmaxss_avx(ZEXT416((uint)local_108.halfSize.v[0]),
                                       ZEXT416((uint)local_108.halfSize.v[1]));
-                  auVar6 = vmaxss_avx(auVar6,ZEXT416((uint)local_108.halfSize.v[2]));
-                  local_288._8_4_ = pvVar18->v[2];
-                  local_288._0_4_ = pvVar18->v[0];
-                  local_288._4_4_ = pvVar18->v[1];
-                  local_288._12_4_ = auVar6._0_4_;
+                  auVar4 = vmaxss_avx(auVar4,ZEXT416((uint)local_108.halfSize.v[2]));
+                  local_288._8_4_ = in1->v[2];
+                  local_288._0_4_ = in1->v[0];
+                  local_288._4_4_ = in1->v[1];
+                  local_288._12_4_ = auVar4._0_4_;
                   local_288._16_4_ = local_288._12_4_;
                   local_288._20_4_ = local_288._12_4_;
                   R_DecalVolumesGrid_AddToGridBruteForce
-                            (pAVar7,uVar11,local_2a0,uVar9,(Bounds *)local_288);
-                  lVar20 = local_2b0;
-                  uVar11 = local_2c4;
+                            (context_00,uVar7,local_2a0,drawDataIndex,(Bounds *)local_288);
+                  lVar12 = local_2b0;
+                  uVar7 = local_2c4;
                 }
               }
               else {
-                puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_3].numDrawData;
+                puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
                 *puVar1 = *puVar1 - 1;
-                lVar20 = local_2b0;
-                uVar11 = local_2c4;
+                lVar12 = local_2b0;
+                uVar7 = local_2c4;
               }
             }
           }
-          uVar19 = uVar19 + 1;
-        } while (uVar19 < local_290->numDecalVolumes);
+          uVar11 = uVar11 + 1;
+        } while (uVar11 < local_290->numDecalVolumes);
       }
     }
-    DObjUnlock(pDVar3);
+    DObjUnlock(obj);
   }
   return;
 }
@@ -2857,36 +2873,37 @@ R_DecalVolumesGrid_AddDobjModel
 
 void __cdecl
 R_DecalVolumesGrid_FillObjectSpaceBuffers
-          (GfxViewInfo *param_1,uint param_2,ImageAtlasDrawingContext *param_3)
+          (GfxViewInfo *viewInfo,uint frame,ImageAtlasDrawingContext *drawingContext)
 
 {
   uint *puVar1;
-  DecalVolumeDrawHit *pDVar2;
+  DecalVolumeDrawHit *_Last;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  char cVar5;
-  uint uVar6;
-  DecalVolumeGridVolumeTransform *pDVar7;
-  DecalVolumesGridVolumeInfo *pDVar8;
+  char cVar4;
+  uint uVar5;
+  DecalVolumeGridVolumeTransform *pDVar6;
+  DecalVolumesGridVolumeInfo *pDVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  ulong64 uVar12;
-  dvar_t *pdVar13;
-  DecalVolumesGridFrameData *pDVar14;
-  __m128 *p_Var15;
-  bool bVar16;
-  ushort uVar17;
+  ulong64 uVar11;
+  dvar_t *pdVar12;
+  DecalVolumesGridFrameData *pDVar13;
+  __m128 *p_Var14;
+  bool bVar15;
+  ushort uVar16;
+  float4 *pfVar17;
   float4 *pfVar18;
-  float4 *pfVar19;
-  char *pcVar20;
-  __m128 *p_Var21;
-  longlong lVar22;
-  ulonglong uVar23;
+  char *pcVar19;
+  __m128 *p_Var20;
+  longlong lVar21;
+  ulonglong uVar22;
+  float *pfVar23;
   float *pfVar24;
-  float *pfVar25;
+  float fVar25;
   float fVar26;
-  float fVar27;
+  undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
@@ -2894,14 +2911,13 @@ R_DecalVolumesGrid_FillObjectSpaceBuffers
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
+  float fVar36;
   float fVar37;
   float fVar38;
   float fVar39;
   float fVar40;
   float fVar41;
   float fVar42;
-  float fVar43;
   undefined1 auStackY_a28 [32];
   DecalVolumeDrawHitComparer local_9c8;
   float local_9b8;
@@ -2992,402 +3008,401 @@ R_DecalVolumesGrid_FillObjectSpaceBuffers
   DecalVolumeIntermediate local_1a8;
   FxModelMarkIterator local_128;
   ulonglong local_c8;
-  undefined1 auVar36 [64];
+  undefined1 auVar35 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_a28;
-  local_998 = s_decalVolumesGrid.decalVolumeGridFrameData + param_2;
-  uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numVolumes;
-  uVar23 = (ulonglong)uVar6;
-  pDVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].volumeTransforms;
-  pDVar8 = local_998->volumeInfos;
+  local_998 = s_decalVolumesGrid.decalVolumeGridFrameData + frame;
+  uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes;
+  uVar22 = (ulonglong)uVar5;
+  pDVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeTransforms;
+  pDVar7 = local_998->volumeInfos;
   LOCK();
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_2].
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].
   R_DecalVolumesGrid_FillObjectSpaceBuffers_started = (atomic<bool>)0x1;
   UNLOCK();
-  s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData = 0;
-  local_928 = *(undefined4 *)((longlong)&param_1->field0_0x0 + 300);
-  local_988._0_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x80);
-  local_988._8_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x88);
-  local_988._16_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x90);
-  local_988._24_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x98);
-  local_988._32_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0xa0);
-  local_988._40_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0xa8);
-  local_988._48_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0xb0);
-  local_988._56_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0xb8);
-  local_91c = *(undefined4 *)((longlong)&param_1->field0_0x0 + 0x108);
-  local_948 = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x10c);
-  uStack_940 = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x114);
-  uStack_938 = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x11c);
-  uStack_930 = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x124);
-  local_918.v[2] = (param_1->sceneDef).viewOffset.v[2];
-  local_924 = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x100);
-  local_918._0_8_ = *(undefined8 *)&(param_1->sceneDef).viewOffset;
-  local_90c = (float)(param_1->sceneViewport).width;
-  local_908 = (float)(param_1->sceneViewport).height;
+  s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData = 0;
+  local_928 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 300);
+  local_988._0_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x80);
+  local_988._8_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x88);
+  local_988._16_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x90);
+  local_988._24_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x98);
+  local_988._32_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa0);
+  local_988._40_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa8);
+  local_988._48_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb0);
+  local_988._56_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb8);
+  local_91c = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x108);
+  local_948 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x10c);
+  uStack_940 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x114);
+  uStack_938 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x11c);
+  uStack_930 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x124);
+  local_918.v[2] = (viewInfo->sceneDef).viewOffset.v[2];
+  local_924 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x100);
+  local_918._0_8_ = *(undefined8 *)&(viewInfo->sceneDef).viewOffset;
+  local_90c = (float)(viewInfo->sceneViewport).width;
+  local_908 = (float)(viewInfo->sceneViewport).height;
   local_88c = 0xffff;
-  local_888 = param_1->clientIndex;
-  local_9a0 = param_1;
-  local_900 = param_3;
-  fVar26 = R_DecalVolume_GetFarPlane(param_1);
-  pdVar13 = DCONST_DVARFLT_r_decalVolumesFadeOutRange;
+  local_888 = viewInfo->clientIndex;
+  local_9a0 = viewInfo;
+  local_900 = drawingContext;
+  fVar25 = R_DecalVolume_GetFarPlane(viewInfo);
+  pdVar12 = DCONST_DVARFLT_r_decalVolumesFadeOutRange;
   if (DCONST_DVARFLT_r_decalVolumesFadeOutRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_decalVolumesFadeOutRange);
-  auVar35._0_12_ = ZEXT812(0);
-  auVar35._12_4_ = 0;
-  auVar36 = ZEXT1664(auVar35);
-  if ((pdVar13->current).value <= 0.0) {
+  auVar34._0_12_ = ZEXT812(0);
+  auVar34._12_4_ = 0;
+  auVar35 = ZEXT1664(auVar34);
+  if ((pdVar12->current).value <= 0.0) {
     local_890 = 1.0;
     local_894 = 0.0;
   }
   else {
-    auVar35 = vmaxss_avx(ZEXT416((uint)(fVar26 - (pdVar13->current).value)),auVar35);
-    auVar32 = vmaxss_avx(ZEXT416((uint)(fVar26 - auVar35._0_4_)),ZEXT416(0x800000));
-    if (auVar32._0_4_ == 0.0) {
+    auVar34 = vmaxss_avx(ZEXT416((uint)(fVar25 - (pdVar12->current).value)),auVar34);
+    auVar31 = vmaxss_avx(ZEXT416((uint)(fVar25 - auVar34._0_4_)),ZEXT416(0x800000));
+    if (auVar31._0_4_ == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x28c,
                          ASSERT_TYPE_SANITY,"( val != 0.0f )","%s");
     }
-    local_890 = 1.0 / auVar32._0_4_;
+    local_890 = 1.0 / auVar31._0_4_;
     local_894 = -local_890;
-    local_890 = (auVar35._0_4_ + 1.0) * local_890;
+    local_890 = (auVar34._0_4_ + 1.0) * local_890;
   }
-  fVar26 = 1.0;
-  pfVar18 = (float4 *)R_DecalVolumes_GetStreamViewInfo(param_2);
-  if (*(int *)(pfVar18 + 0x44) == 0) {
+  fVar25 = 1.0;
+  pfVar17 = (float4 *)R_DecalVolumes_GetStreamViewInfo(frame);
+  if (*(int *)(pfVar17 + 0x44) == 0) {
     local_438 = 1;
-    auVar32._4_8_ = local_3a8._4_8_;
-    auVar32._0_4_ = *(undefined4 *)((longlong)&param_1->field0_0x0 + 0x100);
-    auVar32._12_4_ = 0;
-    auVar35 = vinsertps_avx(auVar32,ZEXT416(*(uint *)((longlong)&param_1->field0_0x0 + 0x104)),0x10)
-    ;
-    local_878[0] = (__m128)vinsertps_avx(auVar35,ZEXT416(*(uint *)((longlong)&param_1->field0_0x0 +
+    auVar31._4_8_ = local_3a8._4_8_;
+    auVar31._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x100);
+    auVar31._12_4_ = 0;
+    auVar34 = vinsertps_avx(auVar31,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x104)),0x10
+                           );
+    local_878[0] = (__m128)vinsertps_avx(auVar34,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 +
                                                                   0x108)),0x20);
-    auVar33._4_8_ = local_398._4_8_;
-    auVar33._0_4_ = *(undefined4 *)((longlong)&param_1->field0_0x0 + 0x10c);
-    auVar33._12_4_ = 0;
-    auVar35 = vinsertps_avx(auVar33,ZEXT416(*(uint *)((longlong)&param_1->field0_0x0 + 0x110)),0x10)
-    ;
-    local_778 = vinsertps_avx(auVar35,ZEXT416(*(uint *)((longlong)&param_1->field0_0x0 + 0x114)),
+    auVar32._4_8_ = local_398._4_8_;
+    auVar32._0_4_ = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x10c);
+    auVar32._12_4_ = 0;
+    auVar34 = vinsertps_avx(auVar32,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x110)),0x10
+                           );
+    local_778 = vinsertps_avx(auVar34,ZEXT416(*(uint *)((longlong)&viewInfo->field0_0x0 + 0x114)),
                               0x20);
-    local_4f8 = auVar36._0_4_;
-    local_578 = fVar26;
-    local_4b8 = fVar26;
+    local_4f8 = auVar35._0_4_;
+    local_578 = fVar25;
+    local_4b8 = fVar25;
     local_3a8 = local_878[0];
     local_398 = local_778;
   }
   else {
-    lVar22 = 8;
-    p_Var15 = local_878;
+    lVar21 = 8;
+    p_Var14 = local_878;
     do {
-      p_Var21 = p_Var15;
-      pfVar19 = pfVar18;
-      uVar12 = (pfVar19->v).m128_u64[1];
-      p_Var21->m128_u64[0] = (pfVar19->v).m128_u64[0];
-      *(ulong64 *)((longlong)p_Var21 + 8) = uVar12;
-      uVar12 = pfVar19[1].v.m128_u64[1];
-      p_Var21[1].m128_u64[0] = pfVar19[1].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 1) + 8) = uVar12;
-      uVar12 = pfVar19[2].v.m128_u64[1];
-      p_Var21[2].m128_u64[0] = pfVar19[2].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 2) + 8) = uVar12;
-      uVar12 = pfVar19[3].v.m128_u64[1];
-      p_Var21[3].m128_u64[0] = pfVar19[3].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 3) + 8) = uVar12;
-      uVar12 = pfVar19[4].v.m128_u64[1];
-      p_Var21[4].m128_u64[0] = pfVar19[4].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 4) + 8) = uVar12;
-      uVar12 = pfVar19[5].v.m128_u64[1];
-      p_Var21[5].m128_u64[0] = pfVar19[5].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 5) + 8) = uVar12;
-      uVar12 = pfVar19[6].v.m128_u64[1];
-      p_Var21[6].m128_u64[0] = pfVar19[6].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 6) + 8) = uVar12;
-      uVar12 = pfVar19[7].v.m128_u64[1];
-      p_Var21[7].m128_u64[0] = pfVar19[7].v.m128_u64[0];
-      *(ulong64 *)((longlong)(p_Var21 + 7) + 8) = uVar12;
-      lVar22 = lVar22 + -1;
-      pfVar18 = pfVar19 + 8;
-      p_Var15 = p_Var21 + 8;
-    } while (lVar22 != 0);
-    uVar12 = pfVar19[8].v.m128_u64[1];
-    p_Var21[8].m128_u64[0] = pfVar19[8].v.m128_u64[0];
-    *(ulong64 *)((longlong)(p_Var21 + 8) + 8) = uVar12;
-    uVar12 = pfVar19[9].v.m128_u64[1];
-    p_Var21[9].m128_u64[0] = pfVar19[9].v.m128_u64[0];
-    *(ulong64 *)((longlong)(p_Var21 + 9) + 8) = uVar12;
-    uVar12 = pfVar19[10].v.m128_u64[1];
-    p_Var21[10].m128_u64[0] = pfVar19[10].v.m128_u64[0];
-    *(ulong64 *)((longlong)(p_Var21 + 10) + 8) = uVar12;
-    uVar12 = pfVar19[0xb].v.m128_u64[1];
-    p_Var21[0xb].m128_u64[0] = pfVar19[0xb].v.m128_u64[0];
-    *(ulong64 *)((longlong)(p_Var21 + 0xb) + 8) = uVar12;
-    uVar12 = pfVar19[0xc].v.m128_u64[1];
-    p_Var21[0xc].m128_u64[0] = pfVar19[0xc].v.m128_u64[0];
-    *(ulong64 *)((longlong)(p_Var21 + 0xc) + 8) = uVar12;
+      p_Var20 = p_Var14;
+      pfVar18 = pfVar17;
+      uVar11 = (pfVar18->v).m128_u64[1];
+      p_Var20->m128_u64[0] = (pfVar18->v).m128_u64[0];
+      *(ulong64 *)((longlong)p_Var20 + 8) = uVar11;
+      uVar11 = pfVar18[1].v.m128_u64[1];
+      p_Var20[1].m128_u64[0] = pfVar18[1].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 1) + 8) = uVar11;
+      uVar11 = pfVar18[2].v.m128_u64[1];
+      p_Var20[2].m128_u64[0] = pfVar18[2].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 2) + 8) = uVar11;
+      uVar11 = pfVar18[3].v.m128_u64[1];
+      p_Var20[3].m128_u64[0] = pfVar18[3].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 3) + 8) = uVar11;
+      uVar11 = pfVar18[4].v.m128_u64[1];
+      p_Var20[4].m128_u64[0] = pfVar18[4].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 4) + 8) = uVar11;
+      uVar11 = pfVar18[5].v.m128_u64[1];
+      p_Var20[5].m128_u64[0] = pfVar18[5].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 5) + 8) = uVar11;
+      uVar11 = pfVar18[6].v.m128_u64[1];
+      p_Var20[6].m128_u64[0] = pfVar18[6].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 6) + 8) = uVar11;
+      uVar11 = pfVar18[7].v.m128_u64[1];
+      p_Var20[7].m128_u64[0] = pfVar18[7].v.m128_u64[0];
+      *(ulong64 *)((longlong)(p_Var20 + 7) + 8) = uVar11;
+      lVar21 = lVar21 + -1;
+      pfVar17 = pfVar18 + 8;
+      p_Var14 = p_Var20 + 8;
+    } while (lVar21 != 0);
+    uVar11 = pfVar18[8].v.m128_u64[1];
+    p_Var20[8].m128_u64[0] = pfVar18[8].v.m128_u64[0];
+    *(ulong64 *)((longlong)(p_Var20 + 8) + 8) = uVar11;
+    uVar11 = pfVar18[9].v.m128_u64[1];
+    p_Var20[9].m128_u64[0] = pfVar18[9].v.m128_u64[0];
+    *(ulong64 *)((longlong)(p_Var20 + 9) + 8) = uVar11;
+    uVar11 = pfVar18[10].v.m128_u64[1];
+    p_Var20[10].m128_u64[0] = pfVar18[10].v.m128_u64[0];
+    *(ulong64 *)((longlong)(p_Var20 + 10) + 8) = uVar11;
+    uVar11 = pfVar18[0xb].v.m128_u64[1];
+    p_Var20[0xb].m128_u64[0] = pfVar18[0xb].v.m128_u64[0];
+    *(ulong64 *)((longlong)(p_Var20 + 0xb) + 8) = uVar11;
+    uVar11 = pfVar18[0xc].v.m128_u64[1];
+    p_Var20[0xc].m128_u64[0] = pfVar18[0xc].v.m128_u64[0];
+    *(ulong64 *)((longlong)(p_Var20 + 0xc) + 8) = uVar11;
   }
-  if (uVar6 != 0) {
-    pfVar25 = (pDVar8->m_volumeBounds).halfSize.v + 2;
-    fVar37 = 0.05;
-    fVar38 = 2.0;
-    pfVar24 = (pDVar7->m_scale_firstCellIndex).v + 2;
-    fVar39 = 0.5;
+  if (uVar5 != 0) {
+    pfVar24 = (pDVar7->m_volumeBounds).halfSize.v + 2;
+    fVar36 = 0.05;
+    fVar37 = 2.0;
+    pfVar23 = (pDVar6->m_scale_firstCellIndex).v + 2;
+    fVar38 = 0.5;
+    fVar39 = 2.0;
     fVar40 = 2.0;
     fVar41 = 2.0;
     fVar42 = 2.0;
-    fVar43 = 2.0;
     do {
-      pDVar8 = (DecalVolumesGridVolumeInfo *)(pfVar25 + -5);
-      auVar29._4_8_ = local_388._4_8_;
-      auVar29._0_4_ = pfVar25[-2];
-      auVar29._12_4_ = 0;
-      auVar35 = vinsertps_avx(auVar29,ZEXT416((uint)pfVar25[-1]),0x10);
-      local_388 = vinsertps_avx(auVar35,ZEXT416((uint)*pfVar25),0x20);
-      auVar30._0_4_ = fVar40 * local_388._0_4_;
-      auVar30._4_4_ = fVar41 * local_388._4_4_;
-      auVar30._8_4_ = fVar42 * local_388._8_4_;
-      auVar30._12_4_ = fVar43 * local_388._12_4_;
-      auVar35 = vrcpps_avx(auVar30);
-      fVar27 = auVar35._0_4_;
-      fVar9 = auVar35._4_4_;
-      fVar10 = auVar35._8_4_;
-      fVar11 = auVar35._12_4_;
-      auVar31._0_4_ = fVar27 * fVar27 * auVar30._0_4_;
-      auVar31._4_4_ = fVar9 * fVar9 * auVar30._4_4_;
-      auVar31._8_4_ = fVar10 * fVar10 * auVar30._8_4_;
-      auVar31._12_4_ = fVar11 * fVar11 * auVar30._12_4_;
-      auVar28._0_4_ = fVar27 + fVar27;
-      auVar28._4_4_ = fVar9 + fVar9;
-      auVar28._8_4_ = fVar10 + fVar10;
-      auVar28._12_4_ = fVar11 + fVar11;
-      auVar32 = vsubps_avx(auVar28,auVar31);
-      *(undefined1 (*) [16])(pfVar24 + -10) = auVar32;
-      auVar34._4_12_ = local_328._4_12_;
-      auVar34._0_4_ = (pDVar8->m_volumeBounds).midPoint.v[0] - pfVar25[-2];
-      auVar35 = vinsertps_avx(auVar34,ZEXT416((uint)(pfVar25[-4] - pfVar25[-1])),0x10);
-      local_328 = vinsertps_avx(auVar35,ZEXT416((uint)(pfVar25[-3] - *pfVar25)),0x20);
-      pfVar24[-6] = local_328._0_4_ * auVar32._0_4_;
-      pfVar24[-5] = local_328._4_4_ * auVar32._4_4_;
-      pfVar24[-4] = local_328._8_4_ * auVar32._8_4_;
-      pfVar24[-3] = local_328._12_4_ * auVar32._12_4_;
-      bVar3 = *(byte *)((longlong)pfVar25 + 6);
-      fVar27 = pfVar25[2];
-      bVar4 = *(byte *)(pfVar25 + 1);
-      pfVar24[-1] = (float)*(byte *)((longlong)pfVar25 + 5);
-      *pfVar24 = (float)bVar3;
-      pfVar24[1] = fVar27;
-      pfVar24[-2] = (float)bVar4;
-      local_8f0 = (float)*(byte *)((longlong)pfVar25 + 6);
-      local_8f4 = (float)*(byte *)((longlong)pfVar25 + 5);
-      local_8f8 = (float)*(byte *)(pfVar25 + 1);
-      local_8ec = fVar38 * pfVar25[-2];
-      local_8e8 = fVar38 * pfVar25[-1];
-      local_8e4 = fVar38 * *pfVar25;
-      local_8e0 = fVar26 / local_8ec;
-      local_8d8 = fVar26 / local_8e4;
+      pDVar7 = (DecalVolumesGridVolumeInfo *)(pfVar24 + -5);
+      auVar28._4_8_ = local_388._4_8_;
+      auVar28._0_4_ = pfVar24[-2];
+      auVar28._12_4_ = 0;
+      auVar34 = vinsertps_avx(auVar28,ZEXT416((uint)pfVar24[-1]),0x10);
+      local_388 = vinsertps_avx(auVar34,ZEXT416((uint)*pfVar24),0x20);
+      auVar29._0_4_ = fVar39 * local_388._0_4_;
+      auVar29._4_4_ = fVar40 * local_388._4_4_;
+      auVar29._8_4_ = fVar41 * local_388._8_4_;
+      auVar29._12_4_ = fVar42 * local_388._12_4_;
+      auVar34 = vrcpps_avx(auVar29);
+      fVar26 = auVar34._0_4_;
+      fVar8 = auVar34._4_4_;
+      fVar9 = auVar34._8_4_;
+      fVar10 = auVar34._12_4_;
+      auVar30._0_4_ = fVar26 * fVar26 * auVar29._0_4_;
+      auVar30._4_4_ = fVar8 * fVar8 * auVar29._4_4_;
+      auVar30._8_4_ = fVar9 * fVar9 * auVar29._8_4_;
+      auVar30._12_4_ = fVar10 * fVar10 * auVar29._12_4_;
+      auVar27._0_4_ = fVar26 + fVar26;
+      auVar27._4_4_ = fVar8 + fVar8;
+      auVar27._8_4_ = fVar9 + fVar9;
+      auVar27._12_4_ = fVar10 + fVar10;
+      auVar31 = vsubps_avx(auVar27,auVar30);
+      *(undefined1 (*) [16])(pfVar23 + -10) = auVar31;
+      auVar33._4_12_ = local_328._4_12_;
+      auVar33._0_4_ = (pDVar7->m_volumeBounds).midPoint.v[0] - pfVar24[-2];
+      auVar34 = vinsertps_avx(auVar33,ZEXT416((uint)(pfVar24[-4] - pfVar24[-1])),0x10);
+      local_328 = vinsertps_avx(auVar34,ZEXT416((uint)(pfVar24[-3] - *pfVar24)),0x20);
+      pfVar23[-6] = local_328._0_4_ * auVar31._0_4_;
+      pfVar23[-5] = local_328._4_4_ * auVar31._4_4_;
+      pfVar23[-4] = local_328._8_4_ * auVar31._8_4_;
+      pfVar23[-3] = local_328._12_4_ * auVar31._12_4_;
+      bVar2 = *(byte *)((longlong)pfVar24 + 6);
+      fVar26 = pfVar24[2];
+      bVar3 = *(byte *)(pfVar24 + 1);
+      pfVar23[-1] = (float)*(byte *)((longlong)pfVar24 + 5);
+      *pfVar23 = (float)bVar2;
+      pfVar23[1] = fVar26;
+      pfVar23[-2] = (float)bVar3;
+      local_8f0 = (float)*(byte *)((longlong)pfVar24 + 6);
+      local_8f4 = (float)*(byte *)((longlong)pfVar24 + 5);
+      local_8f8 = (float)*(byte *)(pfVar24 + 1);
+      local_8ec = fVar37 * pfVar24[-2];
+      local_8e8 = fVar37 * pfVar24[-1];
+      local_8e4 = fVar37 * *pfVar24;
+      local_8e0 = fVar25 / local_8ec;
+      local_8d8 = fVar25 / local_8e4;
       local_8d0 = local_8e8 / local_8f4;
       local_8cc = local_8e4 / local_8f0;
-      local_8dc = fVar26 / local_8e8;
+      local_8dc = fVar25 / local_8e8;
       local_8d4 = local_8ec / local_8f8;
-      local_8c4 = local_8d0 * fVar39;
-      local_8c8 = local_8d4 * fVar39;
-      local_8c0 = local_8cc * fVar39;
-      local_8bc = (pDVar8->m_volumeBounds).midPoint.v[0] - pfVar25[-2];
-      local_8b8 = pfVar25[-4] - pfVar25[-1];
-      local_8b4 = pfVar25[-3] - *pfVar25;
-      local_8b0 = pfVar25[-2] + (pDVar8->m_volumeBounds).midPoint.v[0];
-      local_8ac = pfVar25[-4] + pfVar25[-1];
-      local_8a8 = *pfVar25 + pfVar25[-3];
+      local_8c4 = local_8d0 * fVar38;
+      local_8c8 = local_8d4 * fVar38;
+      local_8c0 = local_8cc * fVar38;
+      local_8bc = (pDVar7->m_volumeBounds).midPoint.v[0] - pfVar24[-2];
+      local_8b8 = pfVar24[-4] - pfVar24[-1];
+      local_8b4 = pfVar24[-3] - *pfVar24;
+      local_8b0 = pfVar24[-2] + (pDVar7->m_volumeBounds).midPoint.v[0];
+      local_8ac = pfVar24[-4] + pfVar24[-1];
+      local_8a8 = *pfVar24 + pfVar24[-3];
       local_8a4 = local_8c8 + local_8bc;
       local_89c = local_8c0 + local_8b4;
       local_8a0 = local_8c4 + local_8b8;
-      local_898 = (uint)*(byte *)((longlong)pfVar25 + 6) * (uint)*(byte *)((longlong)pfVar25 + 5) *
-                  (uint)*(byte *)(pfVar25 + 1);
-      cVar5 = *(char *)((longlong)pfVar25 + 7);
-      if (cVar5 == '\x02') {
-        fVar27 = pfVar25[3];
+      local_898 = (uint)*(byte *)((longlong)pfVar24 + 6) * (uint)*(byte *)((longlong)pfVar24 + 5) *
+                  (uint)*(byte *)(pfVar24 + 1);
+      cVar4 = *(char *)((longlong)pfVar24 + 7);
+      if (cVar4 == '\x02') {
+        fVar26 = pfVar24[3];
         R_DecalVolumesGrid_AddModelObjectSpace
-                  ((uint)fVar27,param_2,(AddToGridContext *)&local_988._s_1,pDVar8);
-        FX_BeginModelMarkIterator(&local_128,param_1->clientIndex,(uint)fVar27);
-        bVar16 = FX_GetModelMarkFromIterator(&local_128,(FxMarkResult *)&local_428._s_1);
-        if (bVar16) {
+                  ((uint)fVar26,frame,(AddToGridContext *)&local_988._s_1,pDVar7);
+        FX_BeginModelMarkIterator(&local_128,viewInfo->clientIndex,(uint)fVar26);
+        bVar15 = FX_GetModelMarkFromIterator(&local_128,(FxMarkResult *)&local_428._s_1);
+        if (bVar15) {
           do {
             local_88c = local_3ac;
-            uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
-            if (0x7ff < uVar6) break;
-            uVar17 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
-            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+            uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
+            if (0x7ff < uVar5) break;
+            uVar16 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
             *puVar1 = *puVar1 + 1;
-            fVar27 = R_DecalVolumes_CalculateZFeatherRcp(fVar37 * local_3c8.v[0],local_3c8.v[0]);
+            fVar26 = R_DecalVolumes_CalculateZFeatherRcp(fVar36 * local_3c8.v[0],local_3c8.v[0]);
             R_FillMarkDecalVolumeInternal
                       (&local_2a8,(AddToGridContext *)&local_988._s_1,&local_3f8,&local_428,
-                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar27,local_3aa);
-            local_9b8 = fVar26;
+                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar26,local_3aa);
+            local_9b8 = fVar25;
             R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-                      (param_2,uVar17,(AddToGridContext *)&local_988._s_1,&local_2a8,&local_3f8,
+                      (frame,uVar16,(AddToGridContext *)&local_988._s_1,&local_2a8,&local_3f8,
                        &local_3ec,&local_9b8,&local_9ac);
-            if (fVar26 <= local_9b8) {
-              pcVar20 = FX_MarkVfxName(local_888,local_3ac);
+            if (fVar25 <= local_9b8) {
+              pcVar19 = FX_MarkVfxName(local_888,local_3ac);
               R_DecalVolumesGrid_SetDrawDataDebug
-                        (param_2,(AddToGridContext *)&local_988._s_1,uVar17,&local_2a8,&local_3f8,
-                         &local_3ec,&local_9ac,pcVar20);
+                        (frame,(AddToGridContext *)&local_988._s_1,uVar16,&local_2a8,&local_3f8,
+                         &local_3ec,&local_9ac,pcVar19);
               if (local_898 == 1) {
-                R_DecalVolumesGrid_AddTo1x1Grid(param_2,pDVar8,uVar17);
+                R_DecalVolumesGrid_AddTo1x1Grid(frame,pDVar7,uVar16);
               }
               else {
-                auVar35 = vmaxss_avx(ZEXT416((uint)local_2a8.halfSize.v[0]),
+                auVar34 = vmaxss_avx(ZEXT416((uint)local_2a8.halfSize.v[0]),
                                      ZEXT416((uint)local_2a8.halfSize.v[1]));
-                auVar35 = vmaxss_avx(auVar35,ZEXT416((uint)local_2a8.halfSize.v[2]));
+                auVar34 = vmaxss_avx(auVar34,ZEXT416((uint)local_2a8.halfSize.v[2]));
                 local_378.v[2] = local_428.v[2];
                 local_378.v[0] = local_428.v[0];
                 local_378.v[1] = local_428.v[1];
-                local_36c = auVar35._0_4_;
+                local_36c = auVar34._0_4_;
                 local_368 = local_36c;
                 local_364 = local_36c;
                 R_DecalVolumesGrid_AddToGridBruteForce
-                          ((AddToGridContext *)&local_988._s_1,param_2,pDVar8,uVar17,
+                          ((AddToGridContext *)&local_988._s_1,frame,pDVar7,uVar16,
                            (Bounds *)&local_378._s_1);
               }
             }
             else {
-              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
               *puVar1 = *puVar1 - 1;
             }
-            bVar16 = FX_GetModelMarkFromIterator(&local_128,(FxMarkResult *)&local_428._s_1);
-          } while (bVar16);
+            bVar15 = FX_GetModelMarkFromIterator(&local_128,(FxMarkResult *)&local_428._s_1);
+          } while (bVar15);
         }
       }
-      else if (cVar5 == '\x04') {
-        fVar27 = pfVar25[3];
+      else if (cVar4 == '\x04') {
+        fVar26 = pfVar24[3];
         R_DecalVolumesGrid_AddDobjModel
-                  ((uint)fVar27,(uint)pfVar25[4],param_2,(AddToGridContext *)&local_988._s_1,pDVar8)
-        ;
+                  ((uint)fVar26,(uint)pfVar24[4],frame,(AddToGridContext *)&local_988._s_1,pDVar7);
         FX_BeginDobjMarkIterator
-                  (&local_2f8,param_1->clientIndex,(uint)fVar27,(uint)pfVar25[4],&local_918);
-        bVar16 = FX_GetDobjMarkFromIterator(&local_2f8,(FxMarkResult *)&local_428._s_1);
-        if (bVar16) {
+                  (&local_2f8,viewInfo->clientIndex,(uint)fVar26,(uint)pfVar24[4],&local_918);
+        bVar15 = FX_GetDobjMarkFromIterator(&local_2f8,(FxMarkResult *)&local_428._s_1);
+        if (bVar15) {
           do {
-            uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+            uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
             local_88c = local_3ac;
-            param_1 = local_9a0;
-            if (0x7ff < uVar6) break;
-            uVar17 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
-            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+            viewInfo = local_9a0;
+            if (0x7ff < uVar5) break;
+            uVar16 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
             *puVar1 = *puVar1 + 1;
-            fVar27 = R_DecalVolumes_CalculateZFeatherRcp(fVar37 * local_3c8.v[0],local_3c8.v[0]);
+            fVar26 = R_DecalVolumes_CalculateZFeatherRcp(fVar36 * local_3c8.v[0],local_3c8.v[0]);
             R_FillMarkDecalVolumeInternal
                       (&local_228,(AddToGridContext *)&local_988._s_1,&local_3f8,&local_428,
-                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar27,local_3aa);
-            local_9b4 = fVar26;
+                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar26,local_3aa);
+            local_9b4 = fVar25;
             R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-                      (param_2,uVar17,(AddToGridContext *)&local_988._s_1,&local_228,&local_3f8,
+                      (frame,uVar16,(AddToGridContext *)&local_988._s_1,&local_228,&local_3f8,
                        &local_3ec,&local_9b4,&local_9a8);
-            if (fVar26 <= local_9b4) {
-              pcVar20 = FX_MarkVfxName(local_888,local_3ac);
+            if (fVar25 <= local_9b4) {
+              pcVar19 = FX_MarkVfxName(local_888,local_3ac);
               R_DecalVolumesGrid_SetDrawDataDebug
-                        (param_2,(AddToGridContext *)&local_988._s_1,uVar17,&local_228,&local_3f8,
-                         &local_3ec,&local_9a8,pcVar20);
+                        (frame,(AddToGridContext *)&local_988._s_1,uVar16,&local_228,&local_3f8,
+                         &local_3ec,&local_9a8,pcVar19);
               if (local_898 == 1) {
-                R_DecalVolumesGrid_AddTo1x1Grid(param_2,pDVar8,uVar17);
+                R_DecalVolumesGrid_AddTo1x1Grid(frame,pDVar7,uVar16);
               }
               else {
-                auVar35 = vmaxss_avx(ZEXT416((uint)local_228.halfSize.v[0]),
+                auVar34 = vmaxss_avx(ZEXT416((uint)local_228.halfSize.v[0]),
                                      ZEXT416((uint)local_228.halfSize.v[1]));
-                auVar35 = vmaxss_avx(auVar35,ZEXT416((uint)local_228.halfSize.v[2]));
+                auVar34 = vmaxss_avx(auVar34,ZEXT416((uint)local_228.halfSize.v[2]));
                 local_360.v[2] = local_428.v[2];
                 local_360.v[0] = local_428.v[0];
                 local_360.v[1] = local_428.v[1];
-                local_354 = auVar35._0_4_;
+                local_354 = auVar34._0_4_;
                 local_350 = local_354;
                 local_34c = local_354;
                 R_DecalVolumesGrid_AddToGridBruteForce
-                          ((AddToGridContext *)&local_988._s_1,param_2,pDVar8,uVar17,
+                          ((AddToGridContext *)&local_988._s_1,frame,pDVar7,uVar16,
                            (Bounds *)&local_360._s_1);
               }
             }
             else {
-              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
               *puVar1 = *puVar1 - 1;
             }
-            bVar16 = FX_GetDobjMarkFromIterator(&local_2f8,(FxMarkResult *)&local_428._s_1);
-            param_1 = local_9a0;
-          } while (bVar16);
+            bVar15 = FX_GetDobjMarkFromIterator(&local_2f8,(FxMarkResult *)&local_428._s_1);
+            viewInfo = local_9a0;
+          } while (bVar15);
         }
         FX_EndDobjMarkIterator(&local_2f8);
       }
-      else if (cVar5 == '\b') {
-        uVar17 = truncate_cast<unsigned_short,unsigned_int>((uint)pfVar25[4]);
+      else if (cVar4 == '\b') {
+        uVar16 = truncate_cast<unsigned_short,unsigned_int>((uint)pfVar24[4]);
         FX_BeginDynEntModelMarkIterator
-                  (&local_318,param_1->clientIndex,(uint)pfVar25[3],uVar17,&local_918);
-        bVar16 = FX_GetDynEntModelMarkFromIterator(&local_318,(FxMarkResult *)&local_428._s_1);
-        if (bVar16) {
+                  (&local_318,viewInfo->clientIndex,(uint)pfVar24[3],uVar16,&local_918);
+        bVar15 = FX_GetDynEntModelMarkFromIterator(&local_318,(FxMarkResult *)&local_428._s_1);
+        if (bVar15) {
           do {
-            uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+            uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
             local_88c = local_3ac;
-            param_1 = local_9a0;
-            if (0x7ff < uVar6) break;
-            uVar17 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
-            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+            viewInfo = local_9a0;
+            if (0x7ff < uVar5) break;
+            uVar16 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+            puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
             *puVar1 = *puVar1 + 1;
-            fVar27 = R_DecalVolumes_CalculateZFeatherRcp(fVar37 * local_3c8.v[0],local_3c8.v[0]);
+            fVar26 = R_DecalVolumes_CalculateZFeatherRcp(fVar36 * local_3c8.v[0],local_3c8.v[0]);
             R_FillMarkDecalVolumeInternal
                       (&local_1a8,(AddToGridContext *)&local_988._s_1,&local_3f8,&local_428,
-                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar27,local_3aa);
-            local_9b0 = fVar26;
+                       &local_3c8,&local_41c,local_3bc,local_3b8,local_3b0,fVar26,local_3aa);
+            local_9b0 = fVar25;
             R_DecalVolumesGrid_ProcessIntDecalVolumeObjectSpace
-                      (param_2,uVar17,(AddToGridContext *)&local_988._s_1,&local_1a8,&local_3f8,
+                      (frame,uVar16,(AddToGridContext *)&local_988._s_1,&local_1a8,&local_3f8,
                        &local_3ec,&local_9b0,&local_9a4);
-            if (fVar26 <= local_9b0) {
-              pcVar20 = FX_MarkVfxName(local_888,local_3ac);
+            if (fVar25 <= local_9b0) {
+              pcVar19 = FX_MarkVfxName(local_888,local_3ac);
               R_DecalVolumesGrid_SetDrawDataDebug
-                        (param_2,(AddToGridContext *)&local_988._s_1,uVar17,&local_1a8,&local_3f8,
-                         &local_3ec,&local_9a4,pcVar20);
+                        (frame,(AddToGridContext *)&local_988._s_1,uVar16,&local_1a8,&local_3f8,
+                         &local_3ec,&local_9a4,pcVar19);
               if (local_898 == 1) {
-                R_DecalVolumesGrid_AddTo1x1Grid(param_2,pDVar8,uVar17);
+                R_DecalVolumesGrid_AddTo1x1Grid(frame,pDVar7,uVar16);
               }
               else {
-                auVar35 = vmaxss_avx(ZEXT416((uint)local_1a8.halfSize.v[0]),
+                auVar34 = vmaxss_avx(ZEXT416((uint)local_1a8.halfSize.v[0]),
                                      ZEXT416((uint)local_1a8.halfSize.v[1]));
-                auVar35 = vmaxss_avx(auVar35,ZEXT416((uint)local_1a8.halfSize.v[2]));
+                auVar34 = vmaxss_avx(auVar34,ZEXT416((uint)local_1a8.halfSize.v[2]));
                 local_348.v[2] = local_428.v[2];
                 local_348.v[0] = local_428.v[0];
                 local_348.v[1] = local_428.v[1];
-                local_33c = auVar35._0_4_;
+                local_33c = auVar34._0_4_;
                 local_338 = local_33c;
                 local_334 = local_33c;
                 R_DecalVolumesGrid_AddToGridBruteForce
-                          ((AddToGridContext *)&local_988._s_1,param_2,pDVar8,uVar17,
+                          ((AddToGridContext *)&local_988._s_1,frame,pDVar7,uVar16,
                            (Bounds *)&local_348._s_1);
               }
             }
             else {
-              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_2].numDrawData;
+              puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].numDrawData;
               *puVar1 = *puVar1 - 1;
             }
-            bVar16 = FX_GetDynEntModelMarkFromIterator(&local_318,(FxMarkResult *)&local_428._s_1);
-            param_1 = local_9a0;
-          } while (bVar16);
+            bVar15 = FX_GetDynEntModelMarkFromIterator(&local_318,(FxMarkResult *)&local_428._s_1);
+            viewInfo = local_9a0;
+          } while (bVar15);
         }
       }
-      pfVar25 = pfVar25 + 10;
-      pfVar24 = pfVar24 + 0xc;
-      uVar23 = uVar23 - 1;
-    } while (uVar23 != 0);
+      pfVar24 = pfVar24 + 10;
+      pfVar23 = pfVar23 + 0xc;
+      uVar22 = uVar22 - 1;
+    } while (uVar22 != 0);
   }
-  pDVar14 = local_998;
-  uVar6 = (local_998->drawHits).hitCount;
-  if (1 < uVar6) {
-    pDVar2 = (local_998->drawHits).hits + uVar6;
+  pDVar13 = local_998;
+  uVar5 = (local_998->drawHits).hitCount;
+  if (1 < uVar5) {
+    _Last = (local_998->drawHits).hits + uVar5;
     std::
     _Sort_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-              ((local_998->drawHits).hits,pDVar2,
-               ((longlong)pDVar2 - (longlong)&local_998->drawHits) / 0x58,local_9c8);
+              ((local_998->drawHits).hits,_Last,
+               ((longlong)_Last - (longlong)&local_998->drawHits) / 0x58,local_9c8);
   }
   LOCK();
-  pDVar14->R_DecalVolumesGrid_FillObjectSpaceBuffers_completed = (atomic<bool>)0x1;
+  pDVar13->R_DecalVolumesGrid_FillObjectSpaceBuffers_completed = (atomic<bool>)0x1;
   UNLOCK();
   return;
 }
@@ -3411,10 +3426,10 @@ R_DecalVolumesGrid_FillObjectSpaceBuffers
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl RB_DecalVolumesGrid_WaitWorkerCmd(uint param_1)
+void __cdecl RB_DecalVolumesGrid_WaitWorkerCmd(uint frame)
 
 {
-  if (s_decalVolumesGrid.decalVolumeGridFrameData[param_1].numVolumes != 0) {
+  if (s_decalVolumesGrid.decalVolumeGridFrameData[frame].numVolumes != 0) {
     Sys_WaitWorkerCmdsOfType(WRKCMD_DECAL_VOLUMES_FILL_BUFFER_GRID);
     return;
   }
@@ -3447,7 +3462,7 @@ void __cdecl RB_DecalVolumesGrid_WaitWorkerCmd(uint param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DecalVolumesGrid_UpdateGpuBuffers(GfxBackEndData *param_1)
+void __cdecl R_DecalVolumesGrid_UpdateGpuBuffers(GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -3456,7 +3471,7 @@ void __cdecl R_DecalVolumesGrid_UpdateGpuBuffers(GfxBackEndData *param_1)
   int iVar4;
   int iVar5;
   
-  uVar1 = param_1->decalVolumeIndex;
+  uVar1 = data->decalVolumeIndex;
   if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].numVolumes != 0) {
     if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].
         R_DecalVolumesGrid_FillObjectSpaceBuffers_completed == (atomic<bool>)0x0) {
@@ -3547,43 +3562,43 @@ void __cdecl R_DecalVolumesGrid_UpdateGpuBuffers(GfxBackEndData *param_1)
 
 void __cdecl
 R_DecalVolumesGrid_DrawDebugVolume
-          (uint param_1,LocalClientNum_t param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4,
-          int param_5,bool param_6,bool param_7)
+          (uint frame,LocalClientNum_t localClientNum,vec3_t *cameraOrigin,
+          tmat33_t<vec3_t> *cameraAxis,int volumeIndex,bool drawInfo,bool drawCells)
 
 {
-  DecalVolumesGridVolumeInfo *pDVar1;
-  DecalVolumesGridVolumeType DVar2;
+  DecalVolumesGridVolumeInfo *bounds;
+  DecalVolumesGridVolumeType DVar1;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  DecalVolumesGridVolumeInfo *pDVar7;
-  DObj *pDVar8;
-  uint *puVar9;
+  DecalVolumesGridVolumeInfo *pDVar6;
+  DObj *obj;
+  uint *puVar7;
+  float fVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  byte bVar15;
-  ushort uVar16;
-  DynEntityPose *pDVar17;
-  ulonglong uVar18;
-  vec4_t *pvVar19;
-  int iVar20;
-  int iVar21;
-  uint uVar22;
-  uint uVar23;
+  undefined1 auVar12 [16];
+  byte bVar13;
+  ushort uVar14;
+  DynEntityPose *pDVar15;
+  ulonglong uVar16;
+  vec4_t *color;
+  int iVar17;
+  int iVar18;
+  uint uVar19;
+  uint uVar20;
+  float fVar21;
+  float fVar22;
+  float scale;
+  float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
+  float size;
   float fVar27;
   float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
   undefined1 auStackY_1238 [32];
   uint local_11e8;
   uint local_11e4;
@@ -3602,115 +3617,114 @@ R_DecalVolumesGrid_DrawDebugVolume
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1238;
-  pDVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].volumeInfos;
-  pDVar1 = pDVar7 + param_5;
-  DVar2 = pDVar7[param_5].m_volumeType;
-  if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_SMODEL) {
-    pvVar19 = &colorWhite;
+  pDVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeInfos;
+  bounds = pDVar6 + volumeIndex;
+  DVar1 = pDVar6[volumeIndex].m_volumeType;
+  if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_SMODEL) {
+    color = &colorWhite;
   }
-  else if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL) {
-    pvVar19 = &colorTeal;
+  else if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL) {
+    color = &colorTeal;
   }
   else {
-    pvVar19 = &colorRed;
-    if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL) {
-      pvVar19 = &colorMagenta;
+    color = &colorRed;
+    if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL) {
+      color = &colorMagenta;
     }
   }
-  fVar11 = (pDVar1->m_volumeBounds).midPoint.v[0] - (&(pDVar1->m_volumeBounds).midPoint)[1].v[0];
-  fVar12 = (pDVar1->m_volumeBounds).midPoint.v[1] -
-           *(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x10);
-  fVar13 = (pDVar1->m_volumeBounds).midPoint.v[2] -
-           *(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x14);
-  fVar27 = fVar11;
-  fVar24 = fVar12;
-  fVar28 = fVar13;
-  if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL) {
-    uVar5 = *(uint *)(pDVar1->m_volumeSize + 8);
-    UnitQuatToAxis((vec4_t *)&scene.sceneModel[uVar5].placement,&local_1160);
-    local_1198._0_8_ = *(undefined8 *)&scene.sceneModel[uVar5].placement.base.origin;
-    local_1198.v[2] = scene.sceneModel[uVar5].placement.base.origin.v[2];
+  fVar9 = (bounds->m_volumeBounds).midPoint.v[0] - (&(bounds->m_volumeBounds).midPoint)[1].v[0];
+  fVar10 = (bounds->m_volumeBounds).midPoint.v[1] -
+           *(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x10);
+  fVar11 = (bounds->m_volumeBounds).midPoint.v[2] -
+           *(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x14);
+  fVar23 = fVar9;
+  fVar21 = fVar10;
+  fVar24 = fVar11;
+  if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_MODEL) {
+    uVar4 = *(uint *)(bounds->m_volumeSize + 8);
+    UnitQuatToAxis((vec4_t *)&scene.sceneModel[uVar4].placement,&local_1160);
+    local_1198._0_8_ = *(undefined8 *)&scene.sceneModel[uVar4].placement.base.origin;
+    local_1198.v[2] = scene.sceneModel[uVar4].placement.base.origin.v[2];
   }
-  else if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL) {
-    uVar5 = *(uint *)(pDVar1->m_volumeSize + 8);
-    pDVar8 = scene.sceneDObj[uVar5].obj;
-    bVar15 = DObjGetModelRootBoneIndex(pDVar8,*(uint *)(pDVar1->m_volumeSize + 0xc));
+  else if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DOBJ_MODEL) {
+    uVar4 = *(uint *)(bounds->m_volumeSize + 8);
+    obj = scene.sceneDObj[uVar4].obj;
+    bVar13 = DObjGetModelRootBoneIndex(obj,*(uint *)(bounds->m_volumeSize + 0xc));
     CG_DObjGetWorldBoneMatrix
-              (scene.sceneDObj[uVar5].info.pose,pDVar8,(uint)bVar15,&local_1160,&local_1198);
+              (scene.sceneDObj[uVar4].info.pose,obj,(uint)bVar13,&local_1160,&local_1198);
   }
-  else if (DVar2 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DYNMODEL) {
-    uVar16 = truncate_cast<unsigned_short,unsigned_int>(*(uint *)(pDVar1->m_volumeSize + 0xc));
-    pDVar17 = DynEnt_GetPoseFromClientId(param_2,uVar16,DYNENT_BASIS_MODEL);
-    UnitQuatToAxis(&(pDVar17->pose).quat,&local_1160);
-    local_1198._0_8_ = *(undefined8 *)&(pDVar17->pose).origin;
-    local_1198.v[2] = (pDVar17->pose).origin.v[2];
+  else if (DVar1 == DECAL_VOLUMES_GRID_VOLUME_TYPE_DYNMODEL) {
+    uVar14 = truncate_cast<unsigned_short,unsigned_int>(*(uint *)(bounds->m_volumeSize + 0xc));
+    pDVar15 = DynEnt_GetPoseFromClientId(localClientNum,uVar14,DYNENT_BASIS_MODEL);
+    UnitQuatToAxis(&(pDVar15->pose).quat,&local_1160);
+    local_1198._0_8_ = *(undefined8 *)&(pDVar15->pose).origin;
+    local_1198.v[2] = (pDVar15->pose).origin.v[2];
   }
   else {
     MatrixIdentity33(&local_1160);
     local_1198._0_8_ = 0;
     local_1198.v[2] = 0.0;
   }
-  fVar33 = 10.0;
-  if (param_7) {
-    fVar31 = 2.0;
-    bVar15 = pDVar1->m_volumeSize[2];
-    bVar3 = pDVar1->m_volumeSize[1];
-    bVar4 = pDVar1->m_volumeSize[0];
-    uVar5 = *(uint *)(pDVar1->m_volumeSize + 4);
-    fVar32 = (*(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x10) / (float)bVar3) * 2.0;
-    fVar10 = (*(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x14) / (float)bVar15) * 2.0
-    ;
-    local_116c.v[1] = fVar32 * 0.5;
-    fVar30 = ((&(pDVar1->m_volumeBounds).midPoint)[1].v[0] / (float)bVar4) * 2.0;
-    local_116c.v[0] = fVar30 * 0.5;
-    local_116c.v[2] = fVar10 * 0.5;
-    fVar24 = fVar24 + local_116c.v[1];
-    local_1178._8_4_ = fVar28 + local_116c.v[2];
-    fVar27 = fVar27 + local_116c.v[0];
+  fVar28 = 10.0;
+  if (drawCells) {
+    size = 2.0;
+    bVar13 = bounds->m_volumeSize[2];
+    bVar2 = bounds->m_volumeSize[1];
+    bVar3 = bounds->m_volumeSize[0];
+    uVar4 = *(uint *)(bounds->m_volumeSize + 4);
+    fVar27 = (*(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x10) / (float)bVar2) * 2.0;
+    fVar8 = (*(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x14) / (float)bVar13) * 2.0;
+    local_116c.v[1] = fVar27 * 0.5;
+    fVar26 = ((&(bounds->m_volumeBounds).midPoint)[1].v[0] / (float)bVar3) * 2.0;
+    local_116c.v[0] = fVar26 * 0.5;
+    local_116c.v[2] = fVar8 * 0.5;
+    fVar21 = fVar21 + local_116c.v[1];
+    local_1178._8_4_ = fVar24 + local_116c.v[2];
+    fVar23 = fVar23 + local_116c.v[0];
     local_11e4 = 0;
-    auVar14 = vunpcklps_avx(ZEXT416((uint)fVar27),ZEXT416((uint)fVar24));
-    local_1178._0_8_ = auVar14._0_8_;
+    auVar12 = vunpcklps_avx(ZEXT416((uint)fVar23),ZEXT416((uint)fVar21));
+    local_1178._0_8_ = auVar12._0_8_;
     local_1138.v[2] = (float)local_1178._8_4_;
-    if (bVar15 != 0) {
-      fVar28 = 0.025;
-      fVar29 = 0.00075;
+    if (bVar13 != 0) {
+      fVar24 = 0.025;
+      fVar25 = 0.00075;
       do {
         local_11e8 = 0;
-        if (bVar3 != 0) {
+        if (bVar2 != 0) {
           do {
-            uVar23 = 0;
-            if (bVar4 != 0) {
+            uVar20 = 0;
+            if (bVar3 != 0) {
               do {
-                iVar21 = 0;
+                iVar18 = 0;
                 local_10f8 = colorWhite;
-                uVar6 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].volumeCells
-                        [uVar23 + (local_11e4 * bVar3 + local_11e8) * (uint)bVar4 + uVar5];
-                uVar22 = uVar6 >> 0x10;
-                uVar18 = (ulonglong)uVar22;
-                if (uVar22 != 0) {
+                uVar5 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].volumeCells
+                        [uVar20 + (local_11e4 * bVar2 + local_11e8) * (uint)bVar3 + uVar4];
+                uVar19 = uVar5 >> 0x10;
+                uVar16 = (ulonglong)uVar19;
+                if (uVar19 != 0) {
                   do {
-                    uVar16 = *(ushort *)
+                    uVar14 = *(ushort *)
                               ((longlong)
-                               s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawDataIndices
-                              + uVar18 * 4 + 2);
-                    uVar18 = (ulonglong)uVar16;
-                    iVar21 = iVar21 + 1;
-                  } while (uVar16 != 0);
+                               s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices +
+                              uVar16 * 4 + 2);
+                    uVar16 = (ulonglong)uVar14;
+                    iVar18 = iVar18 + 1;
+                  } while (uVar14 != 0);
                 }
-                if (uVar6 != 0) {
-                  puVar9 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].drawDataIndices;
-                  iVar20 = 1;
-                  if (uVar22 == 0) {
+                if (uVar5 != 0) {
+                  puVar7 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawDataIndices;
+                  iVar17 = 1;
+                  if (uVar19 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                        ,0xb05,ASSERT_TYPE_ASSERT,"(decalIndex)","%s");
                   }
-                  for (uVar16 = *(ushort *)((longlong)puVar9 + (ulonglong)uVar22 * 4 + 2);
-                      uVar16 != 0;
-                      uVar16 = *(ushort *)((longlong)puVar9 + (ulonglong)uVar16 * 4 + 2)) {
-                    iVar20 = iVar20 + 1;
+                  for (uVar14 = *(ushort *)((longlong)puVar7 + (ulonglong)uVar19 * 4 + 2);
+                      uVar14 != 0;
+                      uVar14 = *(ushort *)((longlong)puVar7 + (ulonglong)uVar14 * 4 + 2)) {
+                    iVar17 = iVar17 + 1;
                   }
-                  if (iVar20 != iVar21) {
+                  if (iVar17 != iVar18) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_model.cpp"
                                        ,0xb0e,ASSERT_TYPE_ASSERT,
@@ -3730,94 +3744,96 @@ R_DecalVolumesGrid_DrawDebugVolume
                        (float)local_1178._4_4_ * (float)local_1160._20_4_ +
                        (float)local_1178._0_4_ * (float)local_1160._8_4_ +
                        (float)local_1178._8_4_ * (float)local_1160._32_4_ + local_1198.v[2];
-                  fVar25 = (float)((longlong)
-                                   SQRT((local_1138.v[1] - param_3->v[1]) *
-                                        (local_1138.v[1] - param_3->v[1]) +
-                                        (local_1138.v[0] - param_3->v[0]) *
-                                        (local_1138.v[0] - param_3->v[0]) +
-                                        (local_1138.v[2] - param_3->v[2]) *
-                                        (local_1138.v[2] - param_3->v[2])) & 0xffffffff);
-                  fVar26 = fVar28;
-                  if (fVar33 <= fVar25) {
-                    fVar26 = fVar25 * fVar29;
+                  fVar22 = (float)((longlong)
+                                   SQRT((local_1138.v[1] - cameraOrigin->v[1]) *
+                                        (local_1138.v[1] - cameraOrigin->v[1]) +
+                                        (local_1138.v[0] - cameraOrigin->v[0]) *
+                                        (local_1138.v[0] - cameraOrigin->v[0]) +
+                                        (local_1138.v[2] - cameraOrigin->v[2]) *
+                                        (local_1138.v[2] - cameraOrigin->v[2])) & 0xffffffff);
+                  scale = fVar24;
+                  if (fVar28 <= fVar22) {
+                    scale = fVar22 * fVar25;
                   }
-                  CL_AddDebugString(&local_1138,&colorBlueHeat,fVar26,local_10e8,0,1);
-                  R_AddDebugStar(&frontEndDataOut->debugGlobals,&local_1138,fVar31,&local_10f8);
+                  CL_AddDebugString(&local_1138,&colorBlueHeat,scale,local_10e8,0,1);
+                  R_AddDebugStar(&frontEndDataOut->debugGlobals,&local_1138,size,&local_10f8);
                 }
                 R_AddDebugBoxOrientedDepthTest
                           (&frontEndDataOut->debugGlobals,&local_1198,(Bounds *)local_1178,
                            &local_1160,&local_10f8);
-                uVar23 = uVar23 + 1;
-                local_1178._0_4_ = fVar30 + (float)local_1178._0_4_;
-              } while (uVar23 < bVar4);
+                uVar20 = uVar20 + 1;
+                local_1178._0_4_ = fVar26 + (float)local_1178._0_4_;
+              } while (uVar20 < bVar3);
             }
             local_11e8 = local_11e8 + 1;
-            local_1178._4_4_ = fVar32 + (float)local_1178._4_4_;
-            local_1178._0_4_ = fVar27;
-          } while (local_11e8 < bVar3);
+            local_1178._4_4_ = fVar27 + (float)local_1178._4_4_;
+            local_1178._0_4_ = fVar23;
+          } while (local_11e8 < bVar2);
         }
-        local_1178._8_4_ = fVar10 + (float)local_1178._8_4_;
+        local_1178._8_4_ = fVar8 + (float)local_1178._8_4_;
         local_11e4 = local_11e4 + 1;
-        local_1178._4_4_ = fVar24;
-      } while (local_11e4 < bVar15);
+        local_1178._4_4_ = fVar21;
+      } while (local_11e4 < bVar13);
     }
   }
-  fVar24 = (&(pDVar1->m_volumeBounds).midPoint)[1].v[0];
-  local_1128.v[0] = fVar24 * (float)local_1160._0_4_ + local_1198.v[0];
-  local_1128.v[1] = fVar24 * (float)local_1160._4_4_ + local_1198.v[1];
-  local_1128.v[2] = fVar24 * (float)local_1160._8_4_ + local_1198.v[2];
-  fVar24 = *(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x10);
-  local_1118.v[0] = fVar24 * (float)local_1160._12_4_ + local_1198.v[0];
-  local_1118.v[1] = fVar24 * (float)local_1160._16_4_ + local_1198.v[1];
-  local_1118.v[2] = fVar24 * (float)local_1160._20_4_ + local_1198.v[2];
-  fVar24 = *(float *)((longlong)&(pDVar1->m_volumeBounds).midPoint + 0x14);
-  local_1108.v[0] = fVar24 * (float)local_1160._24_4_ + local_1198.v[0];
-  local_1108.v[1] = fVar24 * (float)local_1160._28_4_ + local_1198.v[1];
-  local_1108.v[2] = fVar24 * (float)local_1160._32_4_ + local_1198.v[2];
+  fVar21 = (&(bounds->m_volumeBounds).midPoint)[1].v[0];
+  local_1128.v[0] = fVar21 * (float)local_1160._0_4_ + local_1198.v[0];
+  local_1128.v[1] = fVar21 * (float)local_1160._4_4_ + local_1198.v[1];
+  local_1128.v[2] = fVar21 * (float)local_1160._8_4_ + local_1198.v[2];
+  fVar21 = *(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x10);
+  local_1118.v[0] = fVar21 * (float)local_1160._12_4_ + local_1198.v[0];
+  local_1118.v[1] = fVar21 * (float)local_1160._16_4_ + local_1198.v[1];
+  local_1118.v[2] = fVar21 * (float)local_1160._20_4_ + local_1198.v[2];
+  fVar21 = *(float *)((longlong)&(bounds->m_volumeBounds).midPoint + 0x14);
+  local_1108.v[0] = fVar21 * (float)local_1160._24_4_ + local_1198.v[0];
+  local_1108.v[1] = fVar21 * (float)local_1160._28_4_ + local_1198.v[1];
+  local_1108.v[2] = fVar21 * (float)local_1160._32_4_ + local_1198.v[2];
   local_1188.v[0] =
-       (float)local_1160._0_4_ * fVar11 + fVar12 * (float)local_1160._12_4_ +
-       (float)local_1160._24_4_ * fVar13 + local_1198.v[0];
+       (float)local_1160._0_4_ * fVar9 + fVar10 * (float)local_1160._12_4_ +
+       (float)local_1160._24_4_ * fVar11 + local_1198.v[0];
   local_1188.v[1] =
-       (float)local_1160._4_4_ * fVar11 + fVar12 * (float)local_1160._16_4_ +
-       (float)local_1160._28_4_ * fVar13 + local_1198.v[1];
+       (float)local_1160._4_4_ * fVar9 + fVar10 * (float)local_1160._16_4_ +
+       (float)local_1160._28_4_ * fVar11 + local_1198.v[1];
   local_1188.v[2] =
-       (float)local_1160._8_4_ * fVar11 + fVar12 * (float)local_1160._20_4_ +
-       (float)local_1160._32_4_ * fVar13 + local_1198.v[2];
+       (float)local_1160._8_4_ * fVar9 + fVar10 * (float)local_1160._20_4_ +
+       (float)local_1160._32_4_ * fVar11 + local_1198.v[2];
   R_AddDebugStar(&frontEndDataOut->debugGlobals,&local_1188,1.0,&colorYellow);
   if ((r_decalVolumesGridDebugDrawVolumesDepthTest->current).enabled == false) {
     R_AddDebugBoxOriented
-              (&frontEndDataOut->debugGlobals,&local_1198,&pDVar1->m_volumeBounds,&local_1160,
-               pvVar19);
+              (&frontEndDataOut->debugGlobals,&local_1198,&bounds->m_volumeBounds,&local_1160,color)
+    ;
     R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_1198,&local_1128,&colorRed);
     R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_1198,&local_1118,&colorGreen);
     R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_1198,&local_1108,&colorBlue);
   }
   else {
     R_AddDebugBoxOrientedDepthTest
-              (&frontEndDataOut->debugGlobals,&local_1198,&pDVar1->m_volumeBounds,&local_1160,
-               pvVar19);
+              (&frontEndDataOut->debugGlobals,&local_1198,&bounds->m_volumeBounds,&local_1160,color)
+    ;
     R_AddDebugLineDepthTest(&frontEndDataOut->debugGlobals,&local_1198,&local_1128,&colorRed);
     R_AddDebugLineDepthTest(&frontEndDataOut->debugGlobals,&local_1198,&local_1118,&colorGreen);
     R_AddDebugLineDepthTest(&frontEndDataOut->debugGlobals,&local_1198,&local_1108,&colorBlue);
   }
-  if ((param_6) &&
-     ((local_1188.v[1] - param_3->v[1]) * (local_1188.v[1] - param_3->v[1]) +
-      (local_1188.v[0] - param_3->v[0]) * (local_1188.v[0] - param_3->v[0]) +
-      (local_1188.v[2] - param_3->v[2]) * (local_1188.v[2] - param_3->v[2]) < 250000.0)) {
+  if ((drawInfo) &&
+     ((local_1188.v[1] - cameraOrigin->v[1]) * (local_1188.v[1] - cameraOrigin->v[1]) +
+      (local_1188.v[0] - cameraOrigin->v[0]) * (local_1188.v[0] - cameraOrigin->v[0]) +
+      (local_1188.v[2] - cameraOrigin->v[2]) * (local_1188.v[2] - cameraOrigin->v[2]) < 250000.0)) {
     local_10e8[0] = '\0';
     Com_sprintf(local_8e8,0x800,"Vol%i: %s size:(%ux%ux%u) %s");
-    fVar24 = (float)((longlong)
-                     SQRT((local_1188.v[1] - param_3->v[1]) * (local_1188.v[1] - param_3->v[1]) +
-                          (local_1188.v[0] - param_3->v[0]) * (local_1188.v[0] - param_3->v[0]) +
-                          (local_1188.v[2] - param_3->v[2]) * (local_1188.v[2] - param_3->v[2])) &
-                    0xffffffff);
-    if (fVar33 <= fVar24) {
-      fVar24 = fVar24 * 0.00125;
+    fVar21 = (float)((longlong)
+                     SQRT((local_1188.v[1] - cameraOrigin->v[1]) *
+                          (local_1188.v[1] - cameraOrigin->v[1]) +
+                          (local_1188.v[0] - cameraOrigin->v[0]) *
+                          (local_1188.v[0] - cameraOrigin->v[0]) +
+                          (local_1188.v[2] - cameraOrigin->v[2]) *
+                          (local_1188.v[2] - cameraOrigin->v[2])) & 0xffffffff);
+    if (fVar28 <= fVar21) {
+      fVar21 = fVar21 * 0.00125;
     }
     else {
-      fVar24 = 0.05;
+      fVar21 = 0.05;
     }
-    CL_AddDebugString(&local_1188,pvVar19,fVar24,local_8e8,0,1);
+    CL_AddDebugString(&local_1188,color,fVar21,local_8e8,0,1);
   }
   return;
 }
@@ -3903,28 +3919,28 @@ bool __cdecl R_DecalVolumesGrid_DebugDrawEnabled(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_DecalVolumesGrid_DebugDraw(uint param_1,LocalClientNum_t param_2,GfxViewParms *param_3)
+R_DecalVolumesGrid_DebugDraw(uint frame,LocalClientNum_t localClientNum,GfxViewParms *viewParms)
 
 {
-  DObj *pDVar1;
-  GfxDecalVolumeDrawDataDebug *pGVar2;
-  DecalVolumeInstanceDebug *pDVar3;
-  dvar_t *pdVar4;
-  undefined8 uVar5;
-  byte bVar6;
-  uint uVar7;
-  XModel *pXVar8;
-  longlong lVar9;
-  int *piVar10;
-  ulonglong uVar11;
-  undefined8 uVar12;
-  longlong lVar13;
-  tmat33_t<vec3_t> *ptVar14;
-  vec4_t *pvVar15;
-  undefined8 uVar16;
-  int iVar17;
-  uint uVar18;
-  ulonglong uVar19;
+  DObj *obj;
+  GfxDecalVolumeDrawDataDebug *pGVar1;
+  DecalVolumeInstanceDebug *pDVar2;
+  dvar_t *pdVar3;
+  undefined8 uVar4;
+  byte bVar5;
+  uint uVar6;
+  XModel *model;
+  longlong lVar7;
+  int *piVar8;
+  ulonglong uVar9;
+  undefined8 uVar10;
+  longlong lVar11;
+  tmat33_t<vec3_t> *cameraAxis;
+  vec4_t *color;
+  undefined8 cameraOrigin;
+  int iVar12;
+  uint modelIndex;
+  ulonglong uVar13;
   undefined1 auStackY_168 [32];
   byte local_128;
   vec3_t local_118;
@@ -3942,42 +3958,43 @@ R_DecalVolumesGrid_DebugDraw(uint param_1,LocalClientNum_t param_2,GfxViewParms 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  uVar16 = &param_3->camera;
-  uVar12 = s_decalVolumesGrid.decalVolumeGridFrameData + param_1;
-  ptVar14 = &(param_3->camera).axis;
-  local_118._0_8_ = uVar16;
-  _local_f8 = uVar12;
+  cameraOrigin = &viewParms->camera;
+  uVar10 = s_decalVolumesGrid.decalVolumeGridFrameData + frame;
+  cameraAxis = &(viewParms->camera).axis;
+  local_118._0_8_ = cameraOrigin;
+  _local_f8 = uVar10;
   if ((0 < (r_decalVolumesGridDebugDrawVolumeSmodelId->current).integer) &&
-     (iVar17 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].smodelDebugVolumeIndex,
-     iVar17 != -1)) {
-    R_DecalVolumesGrid_DrawDebugVolume(param_1,param_2,(vec3_t *)uVar16,ptVar14,iVar17,true,true);
+     (iVar12 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].smodelDebugVolumeIndex,
+     iVar12 != -1)) {
+    R_DecalVolumesGrid_DrawDebugVolume
+              (frame,localClientNum,(vec3_t *)cameraOrigin,cameraAxis,iVar12,true,true);
   }
-  iVar17 = 0;
+  iVar12 = 0;
   if ((r_decalVolumesGridDebugDrawVolumeEnt->current).integer != -1) {
-    if (0 < s_decalVolumesGrid.decalVolumeGridFrameData[param_1].entityDebugVolumeIndexCount) {
-      piVar10 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].entityDebugVolumeIndices;
+    if (0 < s_decalVolumesGrid.decalVolumeGridFrameData[frame].entityDebugVolumeIndexCount) {
+      piVar8 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].entityDebugVolumeIndices;
       do {
         R_DecalVolumesGrid_DrawDebugVolume
-                  (param_1,param_2,(vec3_t *)uVar16,ptVar14,*piVar10,true,true);
-        piVar10 = piVar10 + 1;
-        iVar17 = iVar17 + 1;
-      } while (iVar17 < s_decalVolumesGrid.decalVolumeGridFrameData[param_1].
+                  (frame,localClientNum,(vec3_t *)cameraOrigin,cameraAxis,*piVar8,true,true);
+        piVar8 = piVar8 + 1;
+        iVar12 = iVar12 + 1;
+      } while (iVar12 < s_decalVolumesGrid.decalVolumeGridFrameData[frame].
                         entityDebugVolumeIndexCount);
     }
-    uVar18 = 0;
-    _local_108 = s_decalVolumesGrid.decalVolumeGridFrameData[param_1].debugSceneEnt;
+    modelIndex = 0;
+    _local_108 = s_decalVolumesGrid.decalVolumeGridFrameData[frame].debugSceneEnt;
     if ((GfxSceneEntity *)_local_108 != (GfxSceneEntity *)0x0) {
-      pDVar1 = ((GfxSceneEntity *)_local_108)->obj;
-      uVar7 = DObjGetNumModels(pDVar1);
-      uVar5 = _local_108;
-      if (uVar7 != 0) {
+      obj = ((GfxSceneEntity *)_local_108)->obj;
+      uVar6 = DObjGetNumModels(obj);
+      uVar4 = _local_108;
+      if (uVar6 != 0) {
         do {
-          pXVar8 = DObjGetModel(pDVar1,uVar18);
-          bVar6 = DObjGetModelRootBoneIndex(pDVar1,uVar18);
+          model = DObjGetModel(obj,modelIndex);
+          bVar5 = DObjGetModelRootBoneIndex(obj,modelIndex);
           CG_DObjGetWorldBoneMatrix
-                    (((GfxSceneEntityInfo *)(uVar5 + 0x578))->pose,pDVar1,(uint)bVar6,&local_70,
+                    (((GfxSceneEntityInfo *)(uVar4 + 0x578))->pose,obj,(uint)bVar5,&local_70,
                      &local_e8);
-          XModelGetBounds(pXVar8,&local_88);
+          XModelGetBounds(model,&local_88);
           if ((r_decalVolumesGridDebugDrawVolumesDepthTest->current).enabled == false) {
             R_AddDebugBoxOriented
                       (&frontEndDataOut->debugGlobals,&local_e8,&local_88,&local_70,&colorBlue);
@@ -3986,56 +4003,56 @@ R_DecalVolumesGrid_DebugDraw(uint param_1,LocalClientNum_t param_2,GfxViewParms 
             R_AddDebugBoxOrientedDepthTest
                       (&frontEndDataOut->debugGlobals,&local_e8,&local_88,&local_70,&colorBlue);
           }
-          uVar18 = uVar18 + 1;
-          uVar12 = _local_f8;
-          uVar16 = local_118._0_8_;
-        } while (uVar18 < uVar7);
+          modelIndex = modelIndex + 1;
+          uVar10 = _local_f8;
+          cameraOrigin = local_118._0_8_;
+        } while (modelIndex < uVar6);
       }
     }
   }
-  uVar11 = 0;
-  iVar17 = (r_decalVolumesGridDebugDrawVolumes->current).integer;
-  if (iVar17 != 0) {
-    if (iVar17 == 1) {
-      bVar6 = 0xff;
+  uVar9 = 0;
+  iVar12 = (r_decalVolumesGridDebugDrawVolumes->current).integer;
+  if (iVar12 != 0) {
+    if (iVar12 == 1) {
+      bVar5 = 0xff;
     }
-    else if (iVar17 == 2) {
-      bVar6 = 1;
+    else if (iVar12 == 2) {
+      bVar5 = 1;
     }
-    else if (iVar17 == 3) {
-      bVar6 = 2;
+    else if (iVar12 == 3) {
+      bVar5 = 2;
     }
-    else if (iVar17 == 4) {
-      bVar6 = 4;
+    else if (iVar12 == 4) {
+      bVar5 = 4;
     }
     else {
-      bVar6 = 0;
-      if (iVar17 == 5) {
-        bVar6 = 8;
+      bVar5 = 0;
+      if (iVar12 == 5) {
+        bVar5 = 8;
       }
     }
-    lVar9 = (longlong)((DecalVolumesGridFrameData *)uVar12)->numVolumes;
-    uVar19 = uVar11;
-    if (0 < ((DecalVolumesGridFrameData *)uVar12)->numVolumes) {
+    lVar7 = (longlong)((DecalVolumesGridFrameData *)uVar10)->numVolumes;
+    uVar13 = uVar9;
+    if (0 < ((DecalVolumesGridFrameData *)uVar10)->numVolumes) {
       do {
-        if ((((DecalVolumesGridFrameData *)uVar12)->volumeInfos->m_volumeSize[uVar11 + 3] & bVar6)
-            != 0) {
+        if ((((DecalVolumesGridFrameData *)uVar10)->volumeInfos->m_volumeSize[uVar9 + 3] & bVar5) !=
+            0) {
           R_DecalVolumesGrid_DrawDebugVolume
-                    (param_1,param_2,(vec3_t *)uVar16,ptVar14,(int)uVar19,
+                    (frame,localClientNum,(vec3_t *)cameraOrigin,cameraAxis,(int)uVar13,
                      (r_decalVolumesGridDebugDrawVolumesInfo->current).enabled,
                      (r_decalVolumesGridDebugDrawCells->current).enabled);
         }
-        uVar11 = uVar11 + 0x28;
-        lVar9 = lVar9 + -1;
-        uVar19 = (ulonglong)((int)uVar19 + 1);
-      } while (lVar9 != 0);
+        uVar9 = uVar9 + 0x28;
+        lVar7 = lVar7 + -1;
+        uVar13 = (ulonglong)((int)uVar13 + 1);
+      } while (lVar7 != 0);
     }
   }
-  pdVar4 = DVARVEC3_r_decalVolumesScale;
-  lVar9 = 0;
+  pdVar3 = DVARVEC3_r_decalVolumesScale;
+  lVar7 = 0;
   if ((((r_decalVolumes->current).enabled != false) &&
       ((r_decalVolumesObjSpaceModel->current).enabled != false)) &&
-     (iVar17 = (r_decalVolumesGridDebug->current).integer, 1 < iVar17)) {
+     (iVar12 = (r_decalVolumesGridDebug->current).integer, 1 < iVar12)) {
     if ((r_decalVolumesGridDebugType->current).integer == 0) {
       local_128 = 0xff;
     }
@@ -4048,56 +4065,57 @@ R_DecalVolumesGrid_DebugDraw(uint param_1,LocalClientNum_t param_2,GfxViewParms 
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC3_r_decalVolumesScale);
-    local_118._0_8_ = (pdVar4->current).integer64;
-    local_118.v[2] = *(float *)((longlong)&pdVar4->current + 8);
-    if (((DecalVolumesGridFrameData *)uVar12)->numDrawData != 0) {
-      uVar11 = (ulonglong)((DecalVolumesGridFrameData *)uVar12)->numDrawData;
-      lVar13 = lVar9;
+    local_118._0_8_ = (pdVar3->current).integer64;
+    local_118.v[2] = *(float *)((longlong)&pdVar3->current + 8);
+    if (((DecalVolumesGridFrameData *)uVar10)->numDrawData != 0) {
+      uVar9 = (ulonglong)((DecalVolumesGridFrameData *)uVar10)->numDrawData;
+      lVar11 = lVar7;
       do {
-        pGVar2 = ((DecalVolumesGridFrameData *)uVar12)->drawDataDebug;
-        pDVar3 = ((DecalVolumesGridFrameData *)uVar12)->decalVolumeDebug;
-        if (((&pGVar2->flags)[lVar9] & local_128) != 0) {
-          local_d8._0_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).x + lVar13);
-          local_d8._8_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).x + lVar13 + 8);
-          local_d8._12_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).y + lVar13);
-          local_d8._24_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).z + lVar13);
-          local_d8._20_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).y + lVar13 + 8);
-          fStack_f4 = *(float *)((longlong)&(pDVar3->dv).center + lVar13 + 4) +
-                      *(float *)(uVar16 + 4);
-          local_f8 = *(float *)uVar16 + *(float *)((longlong)&(pDVar3->dv).center + lVar13);
-          local_f0 = *(float *)(uVar16 + 8) +
-                     *(float *)((longlong)&(pDVar3->dv).center + lVar13 + 8);
-          local_d8._32_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).z + lVar13 + 8);
+        pGVar1 = ((DecalVolumesGridFrameData *)uVar10)->drawDataDebug;
+        pDVar2 = ((DecalVolumesGridFrameData *)uVar10)->decalVolumeDebug;
+        if (((&pGVar1->flags)[lVar7] & local_128) != 0) {
+          local_d8._0_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).x + lVar11);
+          local_d8._8_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).x + lVar11 + 8);
+          local_d8._12_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).y + lVar11);
+          local_d8._24_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).z + lVar11);
+          local_d8._20_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).y + lVar11 + 8);
+          fStack_f4 = *(float *)((longlong)&(pDVar2->dv).center + lVar11 + 4) +
+                      *(float *)(cameraOrigin + 4);
+          local_f8 = *(float *)cameraOrigin + *(float *)((longlong)&(pDVar2->dv).center + lVar11);
+          local_f0 = *(float *)(cameraOrigin + 8) +
+                     *(float *)((longlong)&(pDVar2->dv).center + lVar11 + 8);
+          local_d8._32_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).z + lVar11 + 8);
           R_DecalVolumes_DrawDebugAxis((vec3_t *)&local_f8,&local_d8,&local_118);
-          if (2 < iVar17) {
-            bVar6 = (&pGVar2->flags)[lVar9];
-            if ((bVar6 & 1) == 0) {
-              pvVar15 = &colorCyan;
-              if ((bVar6 & 2) != 0) {
-                pvVar15 = &colorMagenta;
+          if (2 < iVar12) {
+            bVar5 = (&pGVar1->flags)[lVar7];
+            if ((bVar5 & 1) == 0) {
+              color = &colorCyan;
+              if ((bVar5 & 2) != 0) {
+                color = &colorMagenta;
               }
             }
             else {
-              pvVar15 = &colorGreen;
+              color = &colorGreen;
             }
-            local_b0._0_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).x + lVar13);
-            local_b0._8_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).x + lVar13 + 8);
-            local_b0._12_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).y + lVar13);
-            local_b0._24_8_ = *(undefined8 *)((longlong)&(pDVar3->dv).z + lVar13);
-            local_b0._20_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).y + lVar13 + 8);
-            local_100 = *(float *)(uVar16 + 8) +
-                        *(float *)((longlong)&(pDVar3->dv).center + lVar13 + 8);
-            local_b0._32_4_ = *(undefined4 *)((longlong)&(pDVar3->dv).z + lVar13 + 8);
-            fStack_104 = *(float *)((longlong)&(pDVar3->dv).center + lVar13 + 4) +
-                         *(float *)(uVar16 + 4);
-            local_108 = *(float *)uVar16 + *(float *)((longlong)&(pDVar3->dv).center + lVar13);
-            R_DecalVolumes_DrawDebugOBB((vec3_t *)&local_108,&local_b0,&local_118,pvVar15);
+            local_b0._0_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).x + lVar11);
+            local_b0._8_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).x + lVar11 + 8);
+            local_b0._12_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).y + lVar11);
+            local_b0._24_8_ = *(undefined8 *)((longlong)&(pDVar2->dv).z + lVar11);
+            local_b0._20_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).y + lVar11 + 8);
+            local_100 = *(float *)(cameraOrigin + 8) +
+                        *(float *)((longlong)&(pDVar2->dv).center + lVar11 + 8);
+            local_b0._32_4_ = *(undefined4 *)((longlong)&(pDVar2->dv).z + lVar11 + 8);
+            fStack_104 = *(float *)((longlong)&(pDVar2->dv).center + lVar11 + 4) +
+                         *(float *)(cameraOrigin + 4);
+            local_108 = *(float *)cameraOrigin + *(float *)((longlong)&(pDVar2->dv).center + lVar11)
+            ;
+            R_DecalVolumes_DrawDebugOBB((vec3_t *)&local_108,&local_b0,&local_118,color);
           }
         }
-        lVar9 = lVar9 + 0x18;
-        lVar13 = lVar13 + 0x38;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        lVar7 = lVar7 + 0x18;
+        lVar11 = lVar11 + 0x38;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
   }
   return;
@@ -4112,8 +4130,8 @@ R_DecalVolumesGrid_DebugDraw(uint param_1,LocalClientNum_t param_2,GfxViewParms 
 void __cdecl
 std::
 _Pop_heap_hole_by_index<DecalVolumeDrawHit_*,DecalVolumeDrawHit,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-          (DecalVolumeDrawHit *param_1,long64 param_2,long64 param_3,DecalVolumeDrawHit *param_4,
-          DecalVolumeDrawHitComparer param_5)
+          (DecalVolumeDrawHit *_First,long64 _Hole,long64 _Bottom,DecalVolumeDrawHit *_Val,
+          DecalVolumeDrawHitComparer _Pred)
 
 {
   DecalVolumeDrawHit *pDVar1;
@@ -4128,110 +4146,110 @@ _Pop_heap_hole_by_index<DecalVolumeDrawHit_*,DecalVolumeDrawHit,_R_DecalVolumesG
   longlong lVar10;
   longlong lVar11;
   
-  lVar10 = param_3 + -1 >> 1;
-  lVar9 = param_2;
+  lVar10 = _Bottom + -1 >> 1;
+  lVar9 = _Hole;
   while (lVar9 < lVar10) {
     lVar11 = lVar9 * 2 + 1;
-    if (param_1[lVar9 * 2 + 1].distFromCamera <= param_1[lVar9 * 2 + 2].distFromCamera) {
+    if (_First[lVar9 * 2 + 1].distFromCamera <= _First[lVar9 * 2 + 2].distFromCamera) {
       lVar11 = lVar9 * 2 + 2;
     }
-    pDVar1 = param_1 + lVar11;
+    pDVar1 = _First + lVar11;
     uVar6 = *(undefined8 *)((longlong)&(pDVar1->dv).center + 8);
     uVar7 = *(undefined8 *)((longlong)&(pDVar1->dv).x + 4);
     uVar8 = *(undefined8 *)&(pDVar1->dv).y;
-    pDVar2 = param_1 + lVar9;
+    pDVar2 = _First + lVar9;
     *(undefined8 *)&(pDVar2->dv).center = *(undefined8 *)&(pDVar1->dv).center;
     *(undefined8 *)((longlong)&(pDVar2->dv).center + 8) = uVar6;
     *(undefined8 *)((longlong)&(pDVar2->dv).x + 4) = uVar7;
     *(undefined8 *)&(pDVar2->dv).y = uVar8;
-    puVar3 = (undefined8 *)((longlong)&param_1[lVar11].dv.y + 8);
+    puVar3 = (undefined8 *)((longlong)&_First[lVar11].dv.y + 8);
     uVar6 = puVar3[1];
     uVar7 = puVar3[2];
     uVar8 = puVar3[3];
-    puVar4 = (undefined8 *)((longlong)&param_1[lVar9].dv.y + 8);
+    puVar4 = (undefined8 *)((longlong)&_First[lVar9].dv.y + 8);
     *puVar4 = *puVar3;
     puVar4[1] = uVar6;
     puVar4[2] = uVar7;
     puVar4[3] = uVar8;
-    pGVar5 = (GfxDecalVolumeMask *)(&param_1[lVar11].material)[1];
-    param_1[lVar9].material = param_1[lVar11].material;
-    (&param_1[lVar9].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
-    param_1[lVar9].markVfxName = param_1[lVar11].markVfxName;
+    pGVar5 = (GfxDecalVolumeMask *)(&_First[lVar11].material)[1];
+    _First[lVar9].material = _First[lVar11].material;
+    (&_First[lVar9].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
+    _First[lVar9].markVfxName = _First[lVar11].markVfxName;
     lVar9 = lVar11;
   }
   lVar11 = lVar9;
-  if ((lVar9 == lVar10) && ((param_3 & 1U) == 0)) {
-    pDVar2 = param_1 + param_3 + -1;
+  if ((lVar9 == lVar10) && ((_Bottom & 1U) == 0)) {
+    pDVar2 = _First + _Bottom + -1;
     uVar6 = *(undefined8 *)((longlong)&(pDVar2->dv).center + 8);
     uVar7 = *(undefined8 *)((longlong)&(pDVar2->dv).x + 4);
     uVar8 = *(undefined8 *)&(pDVar2->dv).y;
-    lVar11 = param_3 + -1;
-    pDVar1 = param_1 + lVar9;
+    lVar11 = _Bottom + -1;
+    pDVar1 = _First + lVar9;
     *(undefined8 *)&(pDVar1->dv).center = *(undefined8 *)&(pDVar2->dv).center;
     *(undefined8 *)((longlong)&(pDVar1->dv).center + 8) = uVar6;
     *(undefined8 *)((longlong)&(pDVar1->dv).x + 4) = uVar7;
     *(undefined8 *)&(pDVar1->dv).y = uVar8;
-    puVar3 = (undefined8 *)((longlong)&param_1[param_3 + -1].dv.y + 8);
+    puVar3 = (undefined8 *)((longlong)&_First[_Bottom + -1].dv.y + 8);
     uVar6 = puVar3[1];
     uVar7 = puVar3[2];
     uVar8 = puVar3[3];
-    puVar4 = (undefined8 *)((longlong)&param_1[lVar9].dv.y + 8);
+    puVar4 = (undefined8 *)((longlong)&_First[lVar9].dv.y + 8);
     *puVar4 = *puVar3;
     puVar4[1] = uVar6;
     puVar4[2] = uVar7;
     puVar4[3] = uVar8;
-    pGVar5 = (GfxDecalVolumeMask *)(&param_1[param_3 + -1].material)[1];
-    param_1[lVar9].material = param_1[param_3 + -1].material;
-    (&param_1[lVar9].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
-    param_1[lVar9].markVfxName = param_1[param_3 + -1].markVfxName;
+    pGVar5 = (GfxDecalVolumeMask *)(&_First[_Bottom + -1].material)[1];
+    _First[lVar9].material = _First[_Bottom + -1].material;
+    (&_First[lVar9].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
+    _First[lVar9].markVfxName = _First[_Bottom + -1].markVfxName;
   }
-  while (param_2 < lVar11) {
+  while (_Hole < lVar11) {
     lVar9 = lVar11 + -1 >> 1;
-    if (param_4->distFromCamera <= param_1[lVar9].distFromCamera) break;
-    pDVar1 = param_1 + lVar9;
+    if (_Val->distFromCamera <= _First[lVar9].distFromCamera) break;
+    pDVar1 = _First + lVar9;
     uVar6 = *(undefined8 *)((longlong)&(pDVar1->dv).center + 8);
     uVar7 = *(undefined8 *)((longlong)&(pDVar1->dv).x + 4);
     uVar8 = *(undefined8 *)&(pDVar1->dv).y;
-    pDVar2 = param_1 + lVar11;
+    pDVar2 = _First + lVar11;
     *(undefined8 *)&(pDVar2->dv).center = *(undefined8 *)&(pDVar1->dv).center;
     *(undefined8 *)((longlong)&(pDVar2->dv).center + 8) = uVar6;
     *(undefined8 *)((longlong)&(pDVar2->dv).x + 4) = uVar7;
     *(undefined8 *)&(pDVar2->dv).y = uVar8;
-    puVar3 = (undefined8 *)((longlong)&param_1[lVar9].dv.y + 8);
+    puVar3 = (undefined8 *)((longlong)&_First[lVar9].dv.y + 8);
     uVar6 = puVar3[1];
     uVar7 = puVar3[2];
     uVar8 = puVar3[3];
-    puVar4 = (undefined8 *)((longlong)&param_1[lVar11].dv.y + 8);
+    puVar4 = (undefined8 *)((longlong)&_First[lVar11].dv.y + 8);
     *puVar4 = *puVar3;
     puVar4[1] = uVar6;
     puVar4[2] = uVar7;
     puVar4[3] = uVar8;
-    pGVar5 = (GfxDecalVolumeMask *)(&param_1[lVar9].material)[1];
-    param_1[lVar11].material = param_1[lVar9].material;
-    (&param_1[lVar11].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
-    param_1[lVar11].markVfxName = param_1[lVar9].markVfxName;
+    pGVar5 = (GfxDecalVolumeMask *)(&_First[lVar9].material)[1];
+    _First[lVar11].material = _First[lVar9].material;
+    (&_First[lVar11].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
+    _First[lVar11].markVfxName = _First[lVar9].markVfxName;
     lVar11 = lVar9;
   }
-  uVar6 = *(undefined8 *)((longlong)&(param_4->dv).center + 8);
-  uVar7 = *(undefined8 *)((longlong)&(param_4->dv).x + 4);
-  uVar8 = *(undefined8 *)&(param_4->dv).y;
-  pDVar1 = param_1 + lVar11;
-  *(undefined8 *)&(pDVar1->dv).center = *(undefined8 *)&(param_4->dv).center;
+  uVar6 = *(undefined8 *)((longlong)&(_Val->dv).center + 8);
+  uVar7 = *(undefined8 *)((longlong)&(_Val->dv).x + 4);
+  uVar8 = *(undefined8 *)&(_Val->dv).y;
+  pDVar1 = _First + lVar11;
+  *(undefined8 *)&(pDVar1->dv).center = *(undefined8 *)&(_Val->dv).center;
   *(undefined8 *)((longlong)&(pDVar1->dv).center + 8) = uVar6;
   *(undefined8 *)((longlong)&(pDVar1->dv).x + 4) = uVar7;
   *(undefined8 *)&(pDVar1->dv).y = uVar8;
-  uVar6 = *(undefined8 *)((longlong)&(param_4->dv).z + 4);
-  uVar7 = *(undefined8 *)&param_4->streamingInfo;
-  uVar8 = *(undefined8 *)&param_4->distFromCamera;
-  puVar3 = (undefined8 *)((longlong)&param_1[lVar11].dv.y + 8);
-  *puVar3 = *(undefined8 *)((longlong)&(param_4->dv).y + 8);
+  uVar6 = *(undefined8 *)((longlong)&(_Val->dv).z + 4);
+  uVar7 = *(undefined8 *)&_Val->streamingInfo;
+  uVar8 = *(undefined8 *)&_Val->distFromCamera;
+  puVar3 = (undefined8 *)((longlong)&_First[lVar11].dv.y + 8);
+  *puVar3 = *(undefined8 *)((longlong)&(_Val->dv).y + 8);
   puVar3[1] = uVar6;
   puVar3[2] = uVar7;
   puVar3[3] = uVar8;
-  pGVar5 = param_4->blendMapOverride;
-  param_1[lVar11].material = param_4->material;
-  (&param_1[lVar11].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
-  param_1[lVar11].markVfxName = param_4->markVfxName;
+  pGVar5 = _Val->blendMapOverride;
+  _First[lVar11].material = _Val->material;
+  (&_First[lVar11].material)[1] = (GfxDecalVolumeMaterial *)pGVar5;
+  _First[lVar11].markVfxName = _Val->markVfxName;
   return;
 }
 
@@ -4274,18 +4292,18 @@ _Pop_heap_hole_by_index<DecalVolumeDrawHit_*,DecalVolumeDrawHit,_R_DecalVolumesG
 
 void __cdecl
 R_DecalVolumesGrid_DebugDrawOverlay
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,float param_3,uint param_4)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,float yOffsetText,uint frame)
 
 {
   ulonglong uVar1;
   char *pcVar2;
+  GfxImage *blendMapOverride;
   GfxImage *pGVar3;
-  GfxImage *pGVar4;
-  longlong lVar5;
-  uint uVar6;
-  GfxImage *pGVar7;
-  float fVar8;
-  float fVar9;
+  longlong lVar4;
+  uint index;
+  GfxImage *pGVar5;
+  float fVar6;
+  float x;
   undefined1 auStackY_198 [32];
   float local_148 [4];
   vec4_t vStack_138;
@@ -4293,49 +4311,49 @@ R_DecalVolumesGrid_DebugDrawOverlay
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_198;
-  pGVar7 = (GfxImage *)0x0;
-  uVar1 = (ulonglong)param_4;
-  local_148[0] = param_3;
+  pGVar5 = (GfxImage *)0x0;
+  uVar1 = (ulonglong)frame;
+  local_148[0] = yOffsetText;
   if ((((r_decalVolumes->current).enabled != false) &&
       ((r_decalVolumesObjSpaceModel->current).enabled != false)) &&
      (0 < (r_decalVolumesGridDebug->current).integer)) {
-    fVar9 = 12.0;
-    CG_DrawStringExt(param_2,0.0,param_3,"Object space decals",&colorWhite,0,1,12.0,1);
-    fVar8 = 14.0;
+    x = 12.0;
+    CG_DrawStringExt(scrPlace,0.0,yOffsetText,"Object space decals",&colorWhite,0,1,12.0,1);
+    fVar6 = 14.0;
     local_148[0] = local_148[0] + 14.0;
     pcVar2 = va("Volumes %5u/%5u HWM %5u");
-    CG_DrawStringExt(param_2,fVar9,local_148[0],pcVar2,&colorWhite,0,1,fVar9,1);
-    local_148[0] = fVar8 + local_148[0];
+    CG_DrawStringExt(scrPlace,x,local_148[0],pcVar2,&colorWhite,0,1,x,1);
+    local_148[0] = fVar6 + local_148[0];
     pcVar2 = va("Cells   %5u/%5u HWM %5u");
-    CG_DrawStringExt(param_2,fVar9,local_148[0],pcVar2,&colorWhite,0,1,fVar9,1);
-    local_148[0] = fVar8 + local_148[0];
+    CG_DrawStringExt(scrPlace,x,local_148[0],pcVar2,&colorWhite,0,1,x,1);
+    local_148[0] = fVar6 + local_148[0];
     pcVar2 = va("Indices %5u/%5u HWM %5u");
-    CG_DrawStringExt(param_2,fVar9,local_148[0],pcVar2,&colorWhite,0,1,fVar9,1);
-    local_148[0] = fVar8 + local_148[0];
+    CG_DrawStringExt(scrPlace,x,local_148[0],pcVar2,&colorWhite,0,1,x,1);
+    local_148[0] = fVar6 + local_148[0];
     pcVar2 = va("Decals  %5u/%5u HWM %5u");
-    CG_DrawStringExt(param_2,fVar9,local_148[0],pcVar2,&colorWhite,0,1,fVar9,1);
-    local_148[0] = fVar8 + local_148[0];
+    CG_DrawStringExt(scrPlace,x,local_148[0],pcVar2,&colorWhite,0,1,x,1);
+    local_148[0] = fVar6 + local_148[0];
   }
   if ((r_decalVolumesShowMaterialName->current).enabled != false) {
-    pGVar4 = pGVar7;
+    pGVar3 = pGVar5;
     if (s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].drawHits.hitCount != 0) {
       do {
-        uVar6 = (uint)pGVar4;
-        lVar5 = (longlong)pGVar4 * 0x58 + uVar1 * 0x580 + 0x151a9b660;
+        index = (uint)pGVar3;
+        lVar4 = (longlong)pGVar3 * 0x58 + uVar1 * 0x580 + 0x151a9b660;
         memset(&local_128,0,0xa8);
-        local_128.streamingData.material.distanceMetricQuantized = (uint)*(ushort *)(lVar5 + 0x32);
+        local_128.streamingData.material.distanceMetricQuantized = (uint)*(ushort *)(lVar4 + 0x32);
         local_128.streamingData.material.distanceMetric =
              (float)local_128.streamingData.material.distanceMetricQuantized;
-        local_128.streamingData.material.neededSize = (uint)*(byte *)(lVar5 + 0x30);
-        if ((*(byte *)(lVar5 + 0x3c) & 2) == 0) {
+        local_128.streamingData.material.neededSize = (uint)*(byte *)(lVar4 + 0x30);
+        if ((*(byte *)(lVar4 + 0x3c) & 2) == 0) {
           local_128.decalType = 2;
-          pGVar4 = pGVar7;
+          pGVar3 = pGVar5;
         }
         else {
           local_128.decalType = 1;
-          pGVar4 = *(GfxImage **)(lVar5 + 0x50);
+          pGVar3 = *(GfxImage **)(lVar4 + 0x50);
         }
-        switch(uVar6 & 7) {
+        switch(index & 7) {
         case 0:
           vStack_138 = colorRed;
           break;
@@ -4360,15 +4378,15 @@ R_DecalVolumesGrid_DebugDrawOverlay
         case 7:
           vStack_138 = colorTeal;
         }
-        pGVar3 = pGVar7;
-        if (*(longlong *)(lVar5 + 0x48) != 0) {
-          pGVar3 = *(GfxImage **)(*(longlong *)(lVar5 + 0x48) + 8);
+        blendMapOverride = pGVar5;
+        if (*(longlong *)(lVar4 + 0x48) != 0) {
+          blendMapOverride = *(GfxImage **)(*(longlong *)(lVar4 + 0x48) + 8);
         }
         R_DecalVolumes_DrawDebugMaterial
-                  (param_1,param_2,local_148,uVar6,&local_128,&vStack_138,
-                   *(GfxDecalVolumeMaterial **)(lVar5 + 0x40),pGVar3,(char *)pGVar4);
-        pGVar4 = (GfxImage *)(ulonglong)(uVar6 + 1);
-      } while (uVar6 + 1 < s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].drawHits.hitCount);
+                  (localClientNum,scrPlace,local_148,index,&local_128,&vStack_138,
+                   *(GfxDecalVolumeMaterial **)(lVar4 + 0x40),blendMapOverride,(char *)pGVar3);
+        pGVar3 = (GfxImage *)(ulonglong)(index + 1);
+      } while (index + 1 < s_decalVolumesGrid.decalVolumeGridFrameData[uVar1].drawHits.hitCount);
     }
   }
   return;
@@ -4408,25 +4426,25 @@ R_DecalVolumesGrid_DebugDrawOverlay
 
 void __cdecl
 R_DecalVolumesGrid_DebugDraw3D
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,uint param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data,uint frame)
 
 {
   uint *puVar1;
-  GfxWrappedBuffer *pGVar2;
-  byte bVar3;
-  uint uVar4;
+  GfxWrappedBuffer *buffer;
+  byte bVar2;
+  uint uVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  DecalVolumeDrawHit *pDVar10;
-  int *piVar11;
-  DecalVolumeDrawHits *pDVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  GfxCmdBufSourceState *pGVar15;
-  GfxCmdBufState *pGVar16;
+  DecalVolumeDrawHit *pDVar9;
+  int *piVar10;
+  DecalVolumeDrawHits *pDVar11;
+  uint iHit;
+  ulonglong uVar12;
+  GfxCmdBufSourceState *pGVar13;
+  GfxCmdBufState *pGVar14;
   undefined1 auStackY_258 [32];
   GfxCmdBufContext local_228;
   undefined1 local_218 [52];
@@ -4434,49 +4452,49 @@ R_DecalVolumesGrid_DebugDraw3D
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_258;
-  pGVar15 = param_1->source;
-  pGVar16 = param_1->state;
+  pGVar13 = gfxContext->source;
+  pGVar14 = gfxContext->state;
   if ((r_decalVolumesShowMaterialName->current).enabled != false) {
-    uVar13 = 0;
-    puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_4].drawHits.hitCount;
-    uVar4 = *puVar1;
-    pDVar12 = &s_decalVolumesGrid.decalVolumeGridFrameData[param_4].drawHits;
-    if (uVar4 != 0) {
-      uVar14 = (ulonglong)uVar4;
-      piVar11 = local_1e4;
+    iHit = 0;
+    puVar1 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawHits.hitCount;
+    uVar3 = *puVar1;
+    pDVar11 = &s_decalVolumesGrid.decalVolumeGridFrameData[frame].drawHits;
+    if (uVar3 != 0) {
+      uVar12 = (ulonglong)uVar3;
+      piVar10 = local_1e4;
       do {
-        bVar3 = pDVar12->hits[0].flags;
-        piVar11[-1] = 0;
-        pDVar10 = pDVar12->hits;
-        uVar7 = *(undefined8 *)((longlong)&pDVar12->hits[0].dv.center + 8);
-        uVar8 = *(undefined8 *)((longlong)&pDVar12->hits[0].dv.x + 4);
-        uVar9 = *(undefined8 *)&pDVar12->hits[0].dv.y;
-        uVar5 = *(undefined8 *)((longlong)&pDVar12->hits[0].dv.y + 8);
-        uVar6 = *(undefined8 *)((longlong)&pDVar12->hits[0].dv.z + 4);
-        pDVar12 = (DecalVolumeDrawHits *)(pDVar12->hits + 1);
-        *(undefined8 *)(piVar11 + -0xd) = *(undefined8 *)&(pDVar10->dv).center;
-        *(undefined8 *)(piVar11 + -0xb) = uVar7;
-        *(undefined8 *)(piVar11 + -9) = uVar8;
-        *(undefined8 *)(piVar11 + -7) = uVar9;
-        *piVar11 = 2 - (uint)((bVar3 & 2) != 0);
-        *(undefined8 *)(piVar11 + -5) = uVar5;
-        *(undefined8 *)(piVar11 + -3) = uVar6;
-        uVar14 = uVar14 - 1;
-        piVar11 = piVar11 + 0xe;
-      } while (uVar14 != 0);
+        bVar2 = pDVar11->hits[0].flags;
+        piVar10[-1] = 0;
+        pDVar9 = pDVar11->hits;
+        uVar6 = *(undefined8 *)((longlong)&pDVar11->hits[0].dv.center + 8);
+        uVar7 = *(undefined8 *)((longlong)&pDVar11->hits[0].dv.x + 4);
+        uVar8 = *(undefined8 *)&pDVar11->hits[0].dv.y;
+        uVar4 = *(undefined8 *)((longlong)&pDVar11->hits[0].dv.y + 8);
+        uVar5 = *(undefined8 *)((longlong)&pDVar11->hits[0].dv.z + 4);
+        pDVar11 = (DecalVolumeDrawHits *)(pDVar11->hits + 1);
+        *(undefined8 *)(piVar10 + -0xd) = *(undefined8 *)&(pDVar9->dv).center;
+        *(undefined8 *)(piVar10 + -0xb) = uVar6;
+        *(undefined8 *)(piVar10 + -9) = uVar7;
+        *(undefined8 *)(piVar10 + -7) = uVar8;
+        *piVar10 = 2 - (uint)((bVar2 & 2) != 0);
+        *(undefined8 *)(piVar10 + -5) = uVar4;
+        *(undefined8 *)(piVar10 + -3) = uVar5;
+        uVar12 = uVar12 - 1;
+        piVar10 = piVar10 + 0xe;
+      } while (uVar12 != 0);
     }
-    pGVar2 = &s_decalVolumesGrid.decalVolumeGridBuffers[param_4].decalVolumeMaterialInfoBuffer;
-    R_UpdateGfxWrappedBuffer(pGVar2,local_218,uVar4 * 0x38);
-    uVar4 = (r_decalVolumesShowMaterialSelect->current).integer;
+    buffer = &s_decalVolumesGrid.decalVolumeGridBuffers[frame].decalVolumeMaterialInfoBuffer;
+    R_UpdateGfxWrappedBuffer(buffer,local_218,uVar3 * 0x38);
+    uVar3 = (r_decalVolumesShowMaterialSelect->current).integer;
     if (*puVar1 != 0) {
       do {
-        if ((uVar4 == 0xffffffff) || (uVar4 == uVar13)) {
-          local_228.source = pGVar15;
-          local_228.state = pGVar16;
-          RB_DecalVolumes_DrawOBB(&local_228,param_2,param_3,pGVar2,uVar13,uVar13);
+        if ((uVar3 == 0xffffffff) || (uVar3 == iHit)) {
+          local_228.source = pGVar13;
+          local_228.state = pGVar14;
+          RB_DecalVolumes_DrawOBB(&local_228,viewInfo,data,buffer,iHit,iHit);
         }
-        uVar13 = uVar13 + 1;
-      } while (uVar13 < *puVar1);
+        iHit = iHit + 1;
+      } while (iHit < *puVar1);
     }
   }
   return;
@@ -4491,8 +4509,8 @@ R_DecalVolumesGrid_DebugDraw3D
 void __cdecl
 std::
 _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-          (DecalVolumeDrawHit *param_1,DecalVolumeDrawHit *param_2,DecalVolumeDrawHit *param_3,
-          DecalVolumeDrawHitComparer param_4)
+          (DecalVolumeDrawHit *_First,DecalVolumeDrawHit *_Mid,DecalVolumeDrawHit *_Last,
+          DecalVolumeDrawHitComparer _Pred)
 
 {
   float fVar1;
@@ -4526,163 +4544,160 @@ _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_
   uchar uVar29;
   undefined3 uVar30;
   
-  fVar1 = param_2->distFromCamera;
-  if (fVar1 < param_1->distFromCamera) {
-    uVar6 = *(undefined8 *)((longlong)&(param_1->dv).center + 8);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->dv).x + 4);
-    uVar8 = *(undefined8 *)&(param_1->dv).y;
-    uVar9 = *(undefined8 *)&(param_2->dv).center;
-    uVar10 = *(undefined8 *)((longlong)&(param_2->dv).center + 8);
-    uVar11 = *(undefined8 *)((longlong)&(param_2->dv).x + 4);
-    uVar12 = *(undefined8 *)&(param_2->dv).y;
-    uVar13 = *(undefined8 *)((longlong)&(param_2->dv).y + 8);
-    uVar14 = *(undefined8 *)((longlong)&(param_2->dv).z + 4);
-    DVar26 = param_2->streamingInfo;
-    uVar27 = param_2->decalIndex;
-    fVar28 = param_2->distFromCamera;
-    uVar29 = param_2->flags;
-    uVar30 = *(undefined3 *)&param_2->field_0x3d;
-    pGVar3 = param_2->material;
-    pGVar4 = param_2->blendMapOverride;
-    pcVar2 = param_2->markVfxName;
-    *(undefined8 *)&(param_2->dv).center = *(undefined8 *)&(param_1->dv).center;
-    *(undefined8 *)((longlong)&(param_2->dv).center + 8) = uVar6;
-    *(undefined8 *)((longlong)&(param_2->dv).x + 4) = uVar7;
-    *(undefined8 *)&(param_2->dv).y = uVar8;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->dv).z + 4);
-    DVar22 = param_1->streamingInfo;
-    uVar23 = param_1->decalIndex;
-    fVar1 = param_1->distFromCamera;
-    uVar24 = param_1->flags;
-    uVar25 = *(undefined3 *)&param_1->field_0x3d;
-    *(undefined8 *)((longlong)&(param_2->dv).y + 8) =
-         *(undefined8 *)((longlong)&(param_1->dv).y + 8);
-    *(undefined8 *)((longlong)&(param_2->dv).z + 4) = uVar6;
-    param_2->streamingInfo = DVar22;
-    param_2->decalIndex = uVar23;
-    param_2->distFromCamera = fVar1;
-    param_2->flags = uVar24;
-    *(undefined3 *)&param_2->field_0x3d = uVar25;
-    pGVar5 = param_1->blendMapOverride;
-    param_2->material = param_1->material;
-    param_2->blendMapOverride = pGVar5;
-    param_2->markVfxName = param_1->markVfxName;
-    *(undefined8 *)&(param_1->dv).center = uVar9;
-    *(undefined8 *)((longlong)&(param_1->dv).center + 8) = uVar10;
-    *(undefined8 *)((longlong)&(param_1->dv).x + 4) = uVar11;
-    *(undefined8 *)&(param_1->dv).y = uVar12;
-    *(undefined8 *)((longlong)&(param_1->dv).y + 8) = uVar13;
-    *(undefined8 *)((longlong)&(param_1->dv).z + 4) = uVar14;
-    param_1->streamingInfo = DVar26;
-    param_1->decalIndex = uVar27;
-    param_1->distFromCamera = fVar28;
-    param_1->flags = uVar29;
-    *(undefined3 *)&param_1->field_0x3d = uVar30;
-    param_1->material = pGVar3;
-    param_1->blendMapOverride = pGVar4;
-    param_1->markVfxName = pcVar2;
-    fVar1 = param_2->distFromCamera;
+  fVar1 = _Mid->distFromCamera;
+  if (fVar1 < _First->distFromCamera) {
+    uVar6 = *(undefined8 *)((longlong)&(_First->dv).center + 8);
+    uVar7 = *(undefined8 *)((longlong)&(_First->dv).x + 4);
+    uVar8 = *(undefined8 *)&(_First->dv).y;
+    uVar9 = *(undefined8 *)&(_Mid->dv).center;
+    uVar10 = *(undefined8 *)((longlong)&(_Mid->dv).center + 8);
+    uVar11 = *(undefined8 *)((longlong)&(_Mid->dv).x + 4);
+    uVar12 = *(undefined8 *)&(_Mid->dv).y;
+    uVar13 = *(undefined8 *)((longlong)&(_Mid->dv).y + 8);
+    uVar14 = *(undefined8 *)((longlong)&(_Mid->dv).z + 4);
+    DVar26 = _Mid->streamingInfo;
+    uVar27 = _Mid->decalIndex;
+    fVar28 = _Mid->distFromCamera;
+    uVar29 = _Mid->flags;
+    uVar30 = *(undefined3 *)&_Mid->field_0x3d;
+    pGVar3 = _Mid->material;
+    pGVar4 = _Mid->blendMapOverride;
+    pcVar2 = _Mid->markVfxName;
+    *(undefined8 *)&(_Mid->dv).center = *(undefined8 *)&(_First->dv).center;
+    *(undefined8 *)((longlong)&(_Mid->dv).center + 8) = uVar6;
+    *(undefined8 *)((longlong)&(_Mid->dv).x + 4) = uVar7;
+    *(undefined8 *)&(_Mid->dv).y = uVar8;
+    uVar6 = *(undefined8 *)((longlong)&(_First->dv).z + 4);
+    DVar22 = _First->streamingInfo;
+    uVar23 = _First->decalIndex;
+    fVar1 = _First->distFromCamera;
+    uVar24 = _First->flags;
+    uVar25 = *(undefined3 *)&_First->field_0x3d;
+    *(undefined8 *)((longlong)&(_Mid->dv).y + 8) = *(undefined8 *)((longlong)&(_First->dv).y + 8);
+    *(undefined8 *)((longlong)&(_Mid->dv).z + 4) = uVar6;
+    _Mid->streamingInfo = DVar22;
+    _Mid->decalIndex = uVar23;
+    _Mid->distFromCamera = fVar1;
+    _Mid->flags = uVar24;
+    *(undefined3 *)&_Mid->field_0x3d = uVar25;
+    pGVar5 = _First->blendMapOverride;
+    _Mid->material = _First->material;
+    _Mid->blendMapOverride = pGVar5;
+    _Mid->markVfxName = _First->markVfxName;
+    *(undefined8 *)&(_First->dv).center = uVar9;
+    *(undefined8 *)((longlong)&(_First->dv).center + 8) = uVar10;
+    *(undefined8 *)((longlong)&(_First->dv).x + 4) = uVar11;
+    *(undefined8 *)&(_First->dv).y = uVar12;
+    *(undefined8 *)((longlong)&(_First->dv).y + 8) = uVar13;
+    *(undefined8 *)((longlong)&(_First->dv).z + 4) = uVar14;
+    _First->streamingInfo = DVar26;
+    _First->decalIndex = uVar27;
+    _First->distFromCamera = fVar28;
+    _First->flags = uVar29;
+    *(undefined3 *)&_First->field_0x3d = uVar30;
+    _First->material = pGVar3;
+    _First->blendMapOverride = pGVar4;
+    _First->markVfxName = pcVar2;
+    fVar1 = _Mid->distFromCamera;
   }
-  if (param_3->distFromCamera < fVar1) {
-    uVar6 = *(undefined8 *)((longlong)&(param_2->dv).center + 8);
-    uVar7 = *(undefined8 *)((longlong)&(param_2->dv).x + 4);
-    uVar8 = *(undefined8 *)&(param_2->dv).y;
-    uVar9 = *(undefined8 *)&(param_3->dv).center;
-    uVar10 = *(undefined8 *)((longlong)&(param_3->dv).center + 8);
-    uVar11 = *(undefined8 *)((longlong)&(param_3->dv).x + 4);
-    uVar12 = *(undefined8 *)&(param_3->dv).y;
-    uVar13 = *(undefined8 *)((longlong)&(param_3->dv).y + 8);
-    uVar14 = *(undefined8 *)((longlong)&(param_3->dv).z + 4);
-    uVar15 = (param_3->streamingInfo).neededSize;
-    uVar16 = (param_3->streamingInfo).field_0x1;
-    uVar17 = (param_3->streamingInfo).distanceMetric;
-    uVar18 = param_3->decalIndex;
-    uVar19 = param_3->distFromCamera;
-    uVar20 = param_3->flags;
-    uVar21 = *(undefined3 *)&param_3->field_0x3d;
-    pGVar3 = param_3->material;
-    pGVar4 = param_3->blendMapOverride;
-    pcVar2 = param_3->markVfxName;
-    *(undefined8 *)&(param_3->dv).center = *(undefined8 *)&(param_2->dv).center;
-    *(undefined8 *)((longlong)&(param_3->dv).center + 8) = uVar6;
-    *(undefined8 *)((longlong)&(param_3->dv).x + 4) = uVar7;
-    *(undefined8 *)&(param_3->dv).y = uVar8;
-    uVar6 = *(undefined8 *)((longlong)&(param_2->dv).z + 4);
-    DVar22 = param_2->streamingInfo;
-    uVar23 = param_2->decalIndex;
-    fVar1 = param_2->distFromCamera;
-    uVar24 = param_2->flags;
-    uVar25 = *(undefined3 *)&param_2->field_0x3d;
-    *(undefined8 *)((longlong)&(param_3->dv).y + 8) =
-         *(undefined8 *)((longlong)&(param_2->dv).y + 8);
-    *(undefined8 *)((longlong)&(param_3->dv).z + 4) = uVar6;
-    param_3->streamingInfo = DVar22;
-    param_3->decalIndex = uVar23;
-    param_3->distFromCamera = fVar1;
-    param_3->flags = uVar24;
-    *(undefined3 *)&param_3->field_0x3d = uVar25;
-    pGVar5 = param_2->blendMapOverride;
-    param_3->material = param_2->material;
-    param_3->blendMapOverride = pGVar5;
-    param_3->markVfxName = param_2->markVfxName;
-    *(undefined8 *)&(param_2->dv).center = uVar9;
-    *(undefined8 *)((longlong)&(param_2->dv).center + 8) = uVar10;
-    *(undefined8 *)((longlong)&(param_2->dv).x + 4) = uVar11;
-    *(undefined8 *)&(param_2->dv).y = uVar12;
-    *(undefined8 *)((longlong)&(param_2->dv).y + 8) = uVar13;
-    *(undefined8 *)((longlong)&(param_2->dv).z + 4) = uVar14;
-    (param_2->streamingInfo).neededSize = uVar15;
-    (param_2->streamingInfo).field_0x1 = uVar16;
-    (param_2->streamingInfo).distanceMetric = uVar17;
-    param_2->decalIndex = uVar18;
-    param_2->distFromCamera = (float)uVar19;
-    param_2->flags = uVar20;
-    *(undefined3 *)&param_2->field_0x3d = uVar21;
-    param_2->material = pGVar3;
-    param_2->blendMapOverride = pGVar4;
-    param_2->markVfxName = pcVar2;
-    if (param_2->distFromCamera < param_1->distFromCamera) {
-      uVar6 = *(undefined8 *)((longlong)&(param_1->dv).center + 8);
-      uVar7 = *(undefined8 *)((longlong)&(param_1->dv).x + 4);
-      uVar8 = *(undefined8 *)&(param_1->dv).y;
-      *(undefined8 *)&(param_2->dv).center = *(undefined8 *)&(param_1->dv).center;
-      *(undefined8 *)((longlong)&(param_2->dv).center + 8) = uVar6;
-      *(undefined8 *)((longlong)&(param_2->dv).x + 4) = uVar7;
-      *(undefined8 *)&(param_2->dv).y = uVar8;
-      uVar6 = *(undefined8 *)((longlong)&(param_1->dv).z + 4);
-      DVar22 = param_1->streamingInfo;
-      uVar23 = param_1->decalIndex;
-      fVar1 = param_1->distFromCamera;
-      uVar24 = param_1->flags;
-      uVar25 = *(undefined3 *)&param_1->field_0x3d;
-      *(undefined8 *)((longlong)&(param_2->dv).y + 8) =
-           *(undefined8 *)((longlong)&(param_1->dv).y + 8);
-      *(undefined8 *)((longlong)&(param_2->dv).z + 4) = uVar6;
-      param_2->streamingInfo = DVar22;
-      param_2->decalIndex = uVar23;
-      param_2->distFromCamera = fVar1;
-      param_2->flags = uVar24;
-      *(undefined3 *)&param_2->field_0x3d = uVar25;
-      pGVar5 = param_1->blendMapOverride;
-      param_2->material = param_1->material;
-      param_2->blendMapOverride = pGVar5;
-      param_2->markVfxName = param_1->markVfxName;
-      *(undefined8 *)&(param_1->dv).center = uVar9;
-      *(undefined8 *)((longlong)&(param_1->dv).center + 8) = uVar10;
-      *(undefined8 *)((longlong)&(param_1->dv).x + 4) = uVar11;
-      *(undefined8 *)&(param_1->dv).y = uVar12;
-      *(undefined8 *)((longlong)&(param_1->dv).y + 8) = uVar13;
-      *(undefined8 *)((longlong)&(param_1->dv).z + 4) = uVar14;
-      (param_1->streamingInfo).neededSize = uVar15;
-      (param_1->streamingInfo).field_0x1 = uVar16;
-      (param_1->streamingInfo).distanceMetric = uVar17;
-      param_1->decalIndex = uVar18;
-      param_1->distFromCamera = (float)uVar19;
-      param_1->flags = uVar20;
-      *(undefined3 *)&param_1->field_0x3d = uVar21;
-      param_1->material = pGVar3;
-      param_1->blendMapOverride = pGVar4;
-      param_1->markVfxName = pcVar2;
+  if (_Last->distFromCamera < fVar1) {
+    uVar6 = *(undefined8 *)((longlong)&(_Mid->dv).center + 8);
+    uVar7 = *(undefined8 *)((longlong)&(_Mid->dv).x + 4);
+    uVar8 = *(undefined8 *)&(_Mid->dv).y;
+    uVar9 = *(undefined8 *)&(_Last->dv).center;
+    uVar10 = *(undefined8 *)((longlong)&(_Last->dv).center + 8);
+    uVar11 = *(undefined8 *)((longlong)&(_Last->dv).x + 4);
+    uVar12 = *(undefined8 *)&(_Last->dv).y;
+    uVar13 = *(undefined8 *)((longlong)&(_Last->dv).y + 8);
+    uVar14 = *(undefined8 *)((longlong)&(_Last->dv).z + 4);
+    uVar15 = (_Last->streamingInfo).neededSize;
+    uVar16 = (_Last->streamingInfo).field_0x1;
+    uVar17 = (_Last->streamingInfo).distanceMetric;
+    uVar18 = _Last->decalIndex;
+    uVar19 = _Last->distFromCamera;
+    uVar20 = _Last->flags;
+    uVar21 = *(undefined3 *)&_Last->field_0x3d;
+    pGVar3 = _Last->material;
+    pGVar4 = _Last->blendMapOverride;
+    pcVar2 = _Last->markVfxName;
+    *(undefined8 *)&(_Last->dv).center = *(undefined8 *)&(_Mid->dv).center;
+    *(undefined8 *)((longlong)&(_Last->dv).center + 8) = uVar6;
+    *(undefined8 *)((longlong)&(_Last->dv).x + 4) = uVar7;
+    *(undefined8 *)&(_Last->dv).y = uVar8;
+    uVar6 = *(undefined8 *)((longlong)&(_Mid->dv).z + 4);
+    DVar22 = _Mid->streamingInfo;
+    uVar23 = _Mid->decalIndex;
+    fVar1 = _Mid->distFromCamera;
+    uVar24 = _Mid->flags;
+    uVar25 = *(undefined3 *)&_Mid->field_0x3d;
+    *(undefined8 *)((longlong)&(_Last->dv).y + 8) = *(undefined8 *)((longlong)&(_Mid->dv).y + 8);
+    *(undefined8 *)((longlong)&(_Last->dv).z + 4) = uVar6;
+    _Last->streamingInfo = DVar22;
+    _Last->decalIndex = uVar23;
+    _Last->distFromCamera = fVar1;
+    _Last->flags = uVar24;
+    *(undefined3 *)&_Last->field_0x3d = uVar25;
+    pGVar5 = _Mid->blendMapOverride;
+    _Last->material = _Mid->material;
+    _Last->blendMapOverride = pGVar5;
+    _Last->markVfxName = _Mid->markVfxName;
+    *(undefined8 *)&(_Mid->dv).center = uVar9;
+    *(undefined8 *)((longlong)&(_Mid->dv).center + 8) = uVar10;
+    *(undefined8 *)((longlong)&(_Mid->dv).x + 4) = uVar11;
+    *(undefined8 *)&(_Mid->dv).y = uVar12;
+    *(undefined8 *)((longlong)&(_Mid->dv).y + 8) = uVar13;
+    *(undefined8 *)((longlong)&(_Mid->dv).z + 4) = uVar14;
+    (_Mid->streamingInfo).neededSize = uVar15;
+    (_Mid->streamingInfo).field_0x1 = uVar16;
+    (_Mid->streamingInfo).distanceMetric = uVar17;
+    _Mid->decalIndex = uVar18;
+    _Mid->distFromCamera = (float)uVar19;
+    _Mid->flags = uVar20;
+    *(undefined3 *)&_Mid->field_0x3d = uVar21;
+    _Mid->material = pGVar3;
+    _Mid->blendMapOverride = pGVar4;
+    _Mid->markVfxName = pcVar2;
+    if (_Mid->distFromCamera < _First->distFromCamera) {
+      uVar6 = *(undefined8 *)((longlong)&(_First->dv).center + 8);
+      uVar7 = *(undefined8 *)((longlong)&(_First->dv).x + 4);
+      uVar8 = *(undefined8 *)&(_First->dv).y;
+      *(undefined8 *)&(_Mid->dv).center = *(undefined8 *)&(_First->dv).center;
+      *(undefined8 *)((longlong)&(_Mid->dv).center + 8) = uVar6;
+      *(undefined8 *)((longlong)&(_Mid->dv).x + 4) = uVar7;
+      *(undefined8 *)&(_Mid->dv).y = uVar8;
+      uVar6 = *(undefined8 *)((longlong)&(_First->dv).z + 4);
+      DVar22 = _First->streamingInfo;
+      uVar23 = _First->decalIndex;
+      fVar1 = _First->distFromCamera;
+      uVar24 = _First->flags;
+      uVar25 = *(undefined3 *)&_First->field_0x3d;
+      *(undefined8 *)((longlong)&(_Mid->dv).y + 8) = *(undefined8 *)((longlong)&(_First->dv).y + 8);
+      *(undefined8 *)((longlong)&(_Mid->dv).z + 4) = uVar6;
+      _Mid->streamingInfo = DVar22;
+      _Mid->decalIndex = uVar23;
+      _Mid->distFromCamera = fVar1;
+      _Mid->flags = uVar24;
+      *(undefined3 *)&_Mid->field_0x3d = uVar25;
+      pGVar5 = _First->blendMapOverride;
+      _Mid->material = _First->material;
+      _Mid->blendMapOverride = pGVar5;
+      _Mid->markVfxName = _First->markVfxName;
+      *(undefined8 *)&(_First->dv).center = uVar9;
+      *(undefined8 *)((longlong)&(_First->dv).center + 8) = uVar10;
+      *(undefined8 *)((longlong)&(_First->dv).x + 4) = uVar11;
+      *(undefined8 *)&(_First->dv).y = uVar12;
+      *(undefined8 *)((longlong)&(_First->dv).y + 8) = uVar13;
+      *(undefined8 *)((longlong)&(_First->dv).z + 4) = uVar14;
+      (_First->streamingInfo).neededSize = uVar15;
+      (_First->streamingInfo).field_0x1 = uVar16;
+      (_First->streamingInfo).distanceMetric = uVar17;
+      _First->decalIndex = uVar18;
+      _First->distFromCamera = (float)uVar19;
+      _First->flags = uVar20;
+      *(undefined3 *)&_First->field_0x3d = uVar21;
+      _First->material = pGVar3;
+      _First->blendMapOverride = pGVar4;
+      _First->markVfxName = pcVar2;
     }
   }
   return;
@@ -4729,15 +4744,15 @@ _Partition_by_median_guess_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_Fi
   DecalVolumeDrawHit *pDVar24;
   DecalVolumeDrawHit *pDVar25;
   DecalVolumeDrawHit *pDVar26;
+  DecalVolumeDrawHit *_Mid;
   DecalVolumeDrawHit *pDVar27;
   DecalVolumeDrawHit *pDVar28;
   DecalVolumeDrawHit *pDVar29;
-  DecalVolumeDrawHit *pDVar30;
+  longlong lVar30;
   longlong lVar31;
-  longlong lVar32;
-  float fVar33;
+  float fVar32;
   
-  pDVar27 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x58 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x58 >> 1);
   lVar23 = ((longlong)param_2 + (-0x58 - (longlong)param_1)) / 0x58;
   if (lVar23 < 0x29) {
     pDVar25 = param_2 + -1;
@@ -4745,48 +4760,48 @@ _Partition_by_median_guess_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_Fi
   }
   else {
     lVar23 = lVar23 + 1 >> 3;
-    lVar32 = lVar23 * 0xb0;
-    lVar31 = lVar23 * 0x58;
+    lVar31 = lVar23 * 0xb0;
+    lVar30 = lVar23 * 0x58;
     _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
               (param_1,param_1 + lVar23,param_1 + lVar23 * 2,param_3);
     _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-              ((DecalVolumeDrawHit *)((longlong)pDVar27 - lVar31),pDVar27,
-               (DecalVolumeDrawHit *)((longlong)&(pDVar27->dv).center + lVar31),param_3);
-    pDVar25 = (DecalVolumeDrawHit *)((longlong)param_2 + (-0x58 - lVar31));
+              ((DecalVolumeDrawHit *)((longlong)_Mid - lVar30),_Mid,
+               (DecalVolumeDrawHit *)((longlong)&(_Mid->dv).center + lVar30),param_3);
+    pDVar25 = (DecalVolumeDrawHit *)((longlong)param_2 + (-0x58 - lVar30));
     _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-              ((DecalVolumeDrawHit *)((longlong)param_2 + (-0x58 - lVar32)),pDVar25,param_2 + -1,
+              ((DecalVolumeDrawHit *)((longlong)param_2 + (-0x58 - lVar31)),pDVar25,param_2 + -1,
                param_3);
     pDVar24 = extraout_RAX;
   }
   _Med3_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-            (pDVar24,pDVar27,pDVar25,param_3);
-  pDVar25 = pDVar27 + 1;
-  for (; param_1 < pDVar27; pDVar27 = pDVar27 + -1) {
-    if ((pDVar27[-1].distFromCamera < pDVar27->distFromCamera) ||
-       (pDVar27->distFromCamera < pDVar27[-1].distFromCamera)) break;
+            (pDVar24,_Mid,pDVar25,param_3);
+  pDVar25 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].distFromCamera < _Mid->distFromCamera) ||
+       (_Mid->distFromCamera < _Mid[-1].distFromCamera)) break;
   }
   pDVar24 = pDVar25;
-  pDVar29 = pDVar27;
+  pDVar28 = _Mid;
   if (pDVar25 < param_2) {
     do {
       pDVar24 = pDVar25;
-      if ((pDVar25->distFromCamera < pDVar27->distFromCamera) ||
-         (pDVar27->distFromCamera < pDVar25->distFromCamera)) break;
+      if ((pDVar25->distFromCamera < _Mid->distFromCamera) ||
+         (_Mid->distFromCamera < pDVar25->distFromCamera)) break;
       pDVar25 = pDVar25 + 1;
       pDVar24 = pDVar25;
     } while (pDVar25 < param_2);
   }
 LAB_1420baae0:
-  pDVar30 = pDVar29;
+  pDVar29 = pDVar28;
   pDVar26 = pDVar24;
   if (pDVar24 < param_2) {
     if (0x15f < (ulonglong)((longlong)param_2 + (0x57 - (longlong)pDVar24))) {
-      pDVar28 = pDVar24 + 1;
+      pDVar27 = pDVar24 + 1;
       do {
-        fVar33 = pDVar27->distFromCamera;
-        if (pDVar28[-1].distFromCamera <= fVar33) {
+        fVar32 = _Mid->distFromCamera;
+        if (pDVar27[-1].distFromCamera <= fVar32) {
           pDVar26 = pDVar24;
-          if (pDVar28[-1].distFromCamera < fVar33) goto joined_r0x0001420bad76;
+          if (pDVar27[-1].distFromCamera < fVar32) goto joined_r0x0001420bad76;
           if (pDVar25 != pDVar24) {
             uVar5 = *(undefined8 *)((longlong)&(pDVar24->dv).center + 8);
             uVar6 = *(undefined8 *)((longlong)&(pDVar24->dv).x + 4);
@@ -4812,7 +4827,7 @@ LAB_1420baae0:
             uVar5 = *(undefined8 *)((longlong)&(pDVar24->dv).z + 4);
             DVar14 = pDVar24->streamingInfo;
             uVar15 = pDVar24->decalIndex;
-            fVar33 = pDVar24->distFromCamera;
+            fVar32 = pDVar24->distFromCamera;
             uVar16 = pDVar24->flags;
             uVar17 = *(undefined3 *)&pDVar24->field_0x3d;
             *(undefined8 *)((longlong)&(pDVar25->dv).y + 8) =
@@ -4820,7 +4835,7 @@ LAB_1420baae0:
             *(undefined8 *)((longlong)&(pDVar25->dv).z + 4) = uVar5;
             pDVar25->streamingInfo = DVar14;
             pDVar25->decalIndex = uVar15;
-            pDVar25->distFromCamera = fVar33;
+            pDVar25->distFromCamera = fVar32;
             pDVar25->flags = uVar16;
             *(undefined3 *)&pDVar25->field_0x3d = uVar17;
             pGVar2 = pDVar24->blendMapOverride;
@@ -4841,17 +4856,17 @@ LAB_1420baae0:
             pDVar24->material = pGVar3;
             pDVar24->blendMapOverride = pGVar4;
             pDVar24->markVfxName = pcVar1;
-            fVar33 = pDVar27->distFromCamera;
+            fVar32 = _Mid->distFromCamera;
           }
           pDVar25 = pDVar25 + 1;
         }
-        if (pDVar28->distFromCamera <= fVar33) {
-          pDVar26 = pDVar28;
-          if (pDVar28->distFromCamera < fVar33) goto joined_r0x0001420bad76;
-          if (pDVar25 != pDVar28) {
-            uVar5 = *(undefined8 *)((longlong)&(pDVar28->dv).center + 8);
-            uVar6 = *(undefined8 *)((longlong)&(pDVar28->dv).x + 4);
-            uVar7 = *(undefined8 *)&(pDVar28->dv).y;
+        if (pDVar27->distFromCamera <= fVar32) {
+          pDVar26 = pDVar27;
+          if (pDVar27->distFromCamera < fVar32) goto joined_r0x0001420bad76;
+          if (pDVar25 != pDVar27) {
+            uVar5 = *(undefined8 *)((longlong)&(pDVar27->dv).center + 8);
+            uVar6 = *(undefined8 *)((longlong)&(pDVar27->dv).x + 4);
+            uVar7 = *(undefined8 *)&(pDVar27->dv).y;
             uVar8 = *(undefined8 *)&(pDVar25->dv).center;
             uVar9 = *(undefined8 *)((longlong)&(pDVar25->dv).center + 8);
             uVar10 = *(undefined8 *)((longlong)&(pDVar25->dv).x + 4);
@@ -4866,53 +4881,53 @@ LAB_1420baae0:
             pGVar3 = pDVar25->material;
             pGVar4 = pDVar25->blendMapOverride;
             pcVar1 = pDVar25->markVfxName;
-            *(undefined8 *)&(pDVar25->dv).center = *(undefined8 *)&(pDVar28->dv).center;
+            *(undefined8 *)&(pDVar25->dv).center = *(undefined8 *)&(pDVar27->dv).center;
             *(undefined8 *)((longlong)&(pDVar25->dv).center + 8) = uVar5;
             *(undefined8 *)((longlong)&(pDVar25->dv).x + 4) = uVar6;
             *(undefined8 *)&(pDVar25->dv).y = uVar7;
-            uVar5 = *(undefined8 *)((longlong)&(pDVar28->dv).z + 4);
-            DVar14 = pDVar28->streamingInfo;
-            uVar15 = pDVar28->decalIndex;
-            fVar33 = pDVar28->distFromCamera;
-            uVar16 = pDVar28->flags;
-            uVar17 = *(undefined3 *)&pDVar28->field_0x3d;
+            uVar5 = *(undefined8 *)((longlong)&(pDVar27->dv).z + 4);
+            DVar14 = pDVar27->streamingInfo;
+            uVar15 = pDVar27->decalIndex;
+            fVar32 = pDVar27->distFromCamera;
+            uVar16 = pDVar27->flags;
+            uVar17 = *(undefined3 *)&pDVar27->field_0x3d;
             *(undefined8 *)((longlong)&(pDVar25->dv).y + 8) =
-                 *(undefined8 *)((longlong)&(pDVar28->dv).y + 8);
+                 *(undefined8 *)((longlong)&(pDVar27->dv).y + 8);
             *(undefined8 *)((longlong)&(pDVar25->dv).z + 4) = uVar5;
             pDVar25->streamingInfo = DVar14;
             pDVar25->decalIndex = uVar15;
-            pDVar25->distFromCamera = fVar33;
+            pDVar25->distFromCamera = fVar32;
             pDVar25->flags = uVar16;
             *(undefined3 *)&pDVar25->field_0x3d = uVar17;
-            pGVar2 = pDVar28->blendMapOverride;
-            pDVar25->material = pDVar28->material;
+            pGVar2 = pDVar27->blendMapOverride;
+            pDVar25->material = pDVar27->material;
             pDVar25->blendMapOverride = pGVar2;
-            pDVar25->markVfxName = pDVar28->markVfxName;
-            *(undefined8 *)&(pDVar28->dv).center = uVar8;
-            *(undefined8 *)((longlong)&(pDVar28->dv).center + 8) = uVar9;
-            *(undefined8 *)((longlong)&(pDVar28->dv).x + 4) = uVar10;
-            *(undefined8 *)&(pDVar28->dv).y = uVar11;
-            *(undefined8 *)((longlong)&(pDVar28->dv).y + 8) = uVar12;
-            *(undefined8 *)((longlong)&(pDVar28->dv).z + 4) = uVar13;
-            pDVar28->streamingInfo = DVar18;
-            pDVar28->decalIndex = uVar19;
-            pDVar28->distFromCamera = fVar20;
-            pDVar28->flags = uVar21;
-            *(undefined3 *)&pDVar28->field_0x3d = uVar22;
-            pDVar28->material = pGVar3;
-            pDVar28->blendMapOverride = pGVar4;
-            pDVar28->markVfxName = pcVar1;
-            fVar33 = pDVar27->distFromCamera;
+            pDVar25->markVfxName = pDVar27->markVfxName;
+            *(undefined8 *)&(pDVar27->dv).center = uVar8;
+            *(undefined8 *)((longlong)&(pDVar27->dv).center + 8) = uVar9;
+            *(undefined8 *)((longlong)&(pDVar27->dv).x + 4) = uVar10;
+            *(undefined8 *)&(pDVar27->dv).y = uVar11;
+            *(undefined8 *)((longlong)&(pDVar27->dv).y + 8) = uVar12;
+            *(undefined8 *)((longlong)&(pDVar27->dv).z + 4) = uVar13;
+            pDVar27->streamingInfo = DVar18;
+            pDVar27->decalIndex = uVar19;
+            pDVar27->distFromCamera = fVar20;
+            pDVar27->flags = uVar21;
+            *(undefined3 *)&pDVar27->field_0x3d = uVar22;
+            pDVar27->material = pGVar3;
+            pDVar27->blendMapOverride = pGVar4;
+            pDVar27->markVfxName = pcVar1;
+            fVar32 = _Mid->distFromCamera;
           }
           pDVar25 = pDVar25 + 1;
         }
-        if (pDVar28[1].distFromCamera <= fVar33) {
-          pDVar26 = pDVar28 + 1;
-          if (pDVar28[1].distFromCamera < fVar33) goto joined_r0x0001420bad76;
+        if (pDVar27[1].distFromCamera <= fVar32) {
+          pDVar26 = pDVar27 + 1;
+          if (pDVar27[1].distFromCamera < fVar32) goto joined_r0x0001420bad76;
           if (pDVar25 != pDVar26) {
-            uVar5 = *(undefined8 *)((longlong)&pDVar28[1].dv.center + 8);
-            uVar6 = *(undefined8 *)((longlong)&pDVar28[1].dv.x + 4);
-            uVar7 = *(undefined8 *)&pDVar28[1].dv.y;
+            uVar5 = *(undefined8 *)((longlong)&pDVar27[1].dv.center + 8);
+            uVar6 = *(undefined8 *)((longlong)&pDVar27[1].dv.x + 4);
+            uVar7 = *(undefined8 *)&pDVar27[1].dv.y;
             uVar8 = *(undefined8 *)&(pDVar25->dv).center;
             uVar9 = *(undefined8 *)((longlong)&(pDVar25->dv).center + 8);
             uVar10 = *(undefined8 *)((longlong)&(pDVar25->dv).x + 4);
@@ -4931,49 +4946,49 @@ LAB_1420baae0:
             *(undefined8 *)((longlong)&(pDVar25->dv).center + 8) = uVar5;
             *(undefined8 *)((longlong)&(pDVar25->dv).x + 4) = uVar6;
             *(undefined8 *)&(pDVar25->dv).y = uVar7;
-            uVar5 = *(undefined8 *)((longlong)&pDVar28[1].dv.z + 4);
-            DVar14 = pDVar28[1].streamingInfo;
-            uVar15 = pDVar28[1].decalIndex;
-            fVar33 = pDVar28[1].distFromCamera;
-            uVar16 = pDVar28[1].flags;
-            uVar17 = *(undefined3 *)&pDVar28[1].field_0x3d;
+            uVar5 = *(undefined8 *)((longlong)&pDVar27[1].dv.z + 4);
+            DVar14 = pDVar27[1].streamingInfo;
+            uVar15 = pDVar27[1].decalIndex;
+            fVar32 = pDVar27[1].distFromCamera;
+            uVar16 = pDVar27[1].flags;
+            uVar17 = *(undefined3 *)&pDVar27[1].field_0x3d;
             *(undefined8 *)((longlong)&(pDVar25->dv).y + 8) =
-                 *(undefined8 *)((longlong)&pDVar28[1].dv.y + 8);
+                 *(undefined8 *)((longlong)&pDVar27[1].dv.y + 8);
             *(undefined8 *)((longlong)&(pDVar25->dv).z + 4) = uVar5;
             pDVar25->streamingInfo = DVar14;
             pDVar25->decalIndex = uVar15;
-            pDVar25->distFromCamera = fVar33;
+            pDVar25->distFromCamera = fVar32;
             pDVar25->flags = uVar16;
             *(undefined3 *)&pDVar25->field_0x3d = uVar17;
-            pGVar2 = pDVar28[1].blendMapOverride;
-            pDVar25->material = pDVar28[1].material;
+            pGVar2 = pDVar27[1].blendMapOverride;
+            pDVar25->material = pDVar27[1].material;
             pDVar25->blendMapOverride = pGVar2;
-            pDVar25->markVfxName = pDVar28[1].markVfxName;
+            pDVar25->markVfxName = pDVar27[1].markVfxName;
             *(undefined8 *)&(pDVar26->dv).center = uVar8;
-            *(undefined8 *)((longlong)&pDVar28[1].dv.center + 8) = uVar9;
-            *(undefined8 *)((longlong)&pDVar28[1].dv.x + 4) = uVar10;
-            *(undefined8 *)&pDVar28[1].dv.y = uVar11;
-            *(undefined8 *)((longlong)&pDVar28[1].dv.y + 8) = uVar12;
-            *(undefined8 *)((longlong)&pDVar28[1].dv.z + 4) = uVar13;
-            pDVar28[1].streamingInfo = DVar18;
-            pDVar28[1].decalIndex = uVar19;
-            pDVar28[1].distFromCamera = fVar20;
-            pDVar28[1].flags = uVar21;
-            *(undefined3 *)&pDVar28[1].field_0x3d = uVar22;
-            pDVar28[1].material = pGVar3;
-            pDVar28[1].blendMapOverride = pGVar4;
-            pDVar28[1].markVfxName = pcVar1;
-            fVar33 = pDVar27->distFromCamera;
+            *(undefined8 *)((longlong)&pDVar27[1].dv.center + 8) = uVar9;
+            *(undefined8 *)((longlong)&pDVar27[1].dv.x + 4) = uVar10;
+            *(undefined8 *)&pDVar27[1].dv.y = uVar11;
+            *(undefined8 *)((longlong)&pDVar27[1].dv.y + 8) = uVar12;
+            *(undefined8 *)((longlong)&pDVar27[1].dv.z + 4) = uVar13;
+            pDVar27[1].streamingInfo = DVar18;
+            pDVar27[1].decalIndex = uVar19;
+            pDVar27[1].distFromCamera = fVar20;
+            pDVar27[1].flags = uVar21;
+            *(undefined3 *)&pDVar27[1].field_0x3d = uVar22;
+            pDVar27[1].material = pGVar3;
+            pDVar27[1].blendMapOverride = pGVar4;
+            pDVar27[1].markVfxName = pcVar1;
+            fVar32 = _Mid->distFromCamera;
           }
           pDVar25 = pDVar25 + 1;
         }
-        if (pDVar28[2].distFromCamera <= fVar33) {
-          pDVar26 = pDVar28 + 2;
-          if (pDVar28[2].distFromCamera < fVar33) goto joined_r0x0001420bad76;
+        if (pDVar27[2].distFromCamera <= fVar32) {
+          pDVar26 = pDVar27 + 2;
+          if (pDVar27[2].distFromCamera < fVar32) goto joined_r0x0001420bad76;
           if (pDVar25 != pDVar26) {
-            uVar5 = *(undefined8 *)((longlong)&pDVar28[2].dv.center + 8);
-            uVar6 = *(undefined8 *)((longlong)&pDVar28[2].dv.x + 4);
-            uVar7 = *(undefined8 *)&pDVar28[2].dv.y;
+            uVar5 = *(undefined8 *)((longlong)&pDVar27[2].dv.center + 8);
+            uVar6 = *(undefined8 *)((longlong)&pDVar27[2].dv.x + 4);
+            uVar7 = *(undefined8 *)&pDVar27[2].dv.y;
             uVar8 = *(undefined8 *)&(pDVar25->dv).center;
             uVar9 = *(undefined8 *)((longlong)&(pDVar25->dv).center + 8);
             uVar10 = *(undefined8 *)((longlong)&(pDVar25->dv).x + 4);
@@ -4992,48 +5007,48 @@ LAB_1420baae0:
             *(undefined8 *)((longlong)&(pDVar25->dv).center + 8) = uVar5;
             *(undefined8 *)((longlong)&(pDVar25->dv).x + 4) = uVar6;
             *(undefined8 *)&(pDVar25->dv).y = uVar7;
-            uVar5 = *(undefined8 *)((longlong)&pDVar28[2].dv.z + 4);
-            DVar14 = pDVar28[2].streamingInfo;
-            uVar15 = pDVar28[2].decalIndex;
-            fVar33 = pDVar28[2].distFromCamera;
-            uVar16 = pDVar28[2].flags;
-            uVar17 = *(undefined3 *)&pDVar28[2].field_0x3d;
+            uVar5 = *(undefined8 *)((longlong)&pDVar27[2].dv.z + 4);
+            DVar14 = pDVar27[2].streamingInfo;
+            uVar15 = pDVar27[2].decalIndex;
+            fVar32 = pDVar27[2].distFromCamera;
+            uVar16 = pDVar27[2].flags;
+            uVar17 = *(undefined3 *)&pDVar27[2].field_0x3d;
             *(undefined8 *)((longlong)&(pDVar25->dv).y + 8) =
-                 *(undefined8 *)((longlong)&pDVar28[2].dv.y + 8);
+                 *(undefined8 *)((longlong)&pDVar27[2].dv.y + 8);
             *(undefined8 *)((longlong)&(pDVar25->dv).z + 4) = uVar5;
             pDVar25->streamingInfo = DVar14;
             pDVar25->decalIndex = uVar15;
-            pDVar25->distFromCamera = fVar33;
+            pDVar25->distFromCamera = fVar32;
             pDVar25->flags = uVar16;
             *(undefined3 *)&pDVar25->field_0x3d = uVar17;
-            pGVar2 = pDVar28[2].blendMapOverride;
-            pDVar25->material = pDVar28[2].material;
+            pGVar2 = pDVar27[2].blendMapOverride;
+            pDVar25->material = pDVar27[2].material;
             pDVar25->blendMapOverride = pGVar2;
-            pDVar25->markVfxName = pDVar28[2].markVfxName;
+            pDVar25->markVfxName = pDVar27[2].markVfxName;
             *(undefined8 *)&(pDVar26->dv).center = uVar8;
-            *(undefined8 *)((longlong)&pDVar28[2].dv.center + 8) = uVar9;
-            *(undefined8 *)((longlong)&pDVar28[2].dv.x + 4) = uVar10;
-            *(undefined8 *)&pDVar28[2].dv.y = uVar11;
-            *(undefined8 *)((longlong)&pDVar28[2].dv.y + 8) = uVar12;
-            *(undefined8 *)((longlong)&pDVar28[2].dv.z + 4) = uVar13;
-            pDVar28[2].streamingInfo = DVar18;
-            pDVar28[2].decalIndex = uVar19;
-            pDVar28[2].distFromCamera = fVar20;
-            pDVar28[2].flags = uVar21;
-            *(undefined3 *)&pDVar28[2].field_0x3d = uVar22;
-            pDVar28[2].material = pGVar3;
-            pDVar28[2].blendMapOverride = pGVar4;
-            pDVar28[2].markVfxName = pcVar1;
+            *(undefined8 *)((longlong)&pDVar27[2].dv.center + 8) = uVar9;
+            *(undefined8 *)((longlong)&pDVar27[2].dv.x + 4) = uVar10;
+            *(undefined8 *)&pDVar27[2].dv.y = uVar11;
+            *(undefined8 *)((longlong)&pDVar27[2].dv.y + 8) = uVar12;
+            *(undefined8 *)((longlong)&pDVar27[2].dv.z + 4) = uVar13;
+            pDVar27[2].streamingInfo = DVar18;
+            pDVar27[2].decalIndex = uVar19;
+            pDVar27[2].distFromCamera = fVar20;
+            pDVar27[2].flags = uVar21;
+            *(undefined3 *)&pDVar27[2].field_0x3d = uVar22;
+            pDVar27[2].material = pGVar3;
+            pDVar27[2].blendMapOverride = pGVar4;
+            pDVar27[2].markVfxName = pcVar1;
           }
           pDVar25 = pDVar25 + 1;
         }
         pDVar24 = pDVar24 + 4;
-        pDVar28 = pDVar28 + 4;
+        pDVar27 = pDVar27 + 4;
       } while (pDVar24 < param_2 + -3);
     }
     for (; pDVar26 = pDVar24, pDVar24 < param_2; pDVar24 = pDVar24 + 1) {
-      if (pDVar24->distFromCamera <= pDVar27->distFromCamera) {
-        if (pDVar24->distFromCamera < pDVar27->distFromCamera) break;
+      if (pDVar24->distFromCamera <= _Mid->distFromCamera) {
+        if (pDVar24->distFromCamera < _Mid->distFromCamera) break;
         if (pDVar25 != pDVar24) {
           uVar5 = *(undefined8 *)((longlong)&(pDVar24->dv).center + 8);
           uVar6 = *(undefined8 *)((longlong)&(pDVar24->dv).x + 4);
@@ -5059,7 +5074,7 @@ LAB_1420baae0:
           uVar5 = *(undefined8 *)((longlong)&(pDVar24->dv).z + 4);
           DVar14 = pDVar24->streamingInfo;
           uVar15 = pDVar24->decalIndex;
-          fVar33 = pDVar24->distFromCamera;
+          fVar32 = pDVar24->distFromCamera;
           uVar16 = pDVar24->flags;
           uVar17 = *(undefined3 *)&pDVar24->field_0x3d;
           *(undefined8 *)((longlong)&(pDVar25->dv).y + 8) =
@@ -5067,7 +5082,7 @@ LAB_1420baae0:
           *(undefined8 *)((longlong)&(pDVar25->dv).z + 4) = uVar5;
           pDVar25->streamingInfo = DVar14;
           pDVar25->decalIndex = uVar15;
-          pDVar25->distFromCamera = fVar33;
+          pDVar25->distFromCamera = fVar32;
           pDVar25->flags = uVar16;
           *(undefined3 *)&pDVar25->field_0x3d = uVar17;
           pGVar2 = pDVar24->blendMapOverride;
@@ -5095,75 +5110,75 @@ LAB_1420baae0:
   }
 joined_r0x0001420bad76:
   do {
-    if (pDVar29 <= param_1) break;
-    pDVar28 = pDVar30 + -1;
-    pDVar24 = pDVar27;
-    if (pDVar27->distFromCamera <= pDVar30[-1].distFromCamera) {
-      if (pDVar27->distFromCamera < pDVar30[-1].distFromCamera) break;
-      pDVar24 = pDVar27 + -1;
-      if (pDVar24 != pDVar28) {
-        uVar5 = *(undefined8 *)((longlong)&pDVar30[-1].dv.center + 8);
-        uVar6 = *(undefined8 *)((longlong)&pDVar30[-1].dv.x + 4);
-        uVar7 = *(undefined8 *)&pDVar30[-1].dv.y;
+    if (pDVar28 <= param_1) break;
+    pDVar27 = pDVar29 + -1;
+    pDVar24 = _Mid;
+    if (_Mid->distFromCamera <= pDVar29[-1].distFromCamera) {
+      if (_Mid->distFromCamera < pDVar29[-1].distFromCamera) break;
+      pDVar24 = _Mid + -1;
+      if (pDVar24 != pDVar27) {
+        uVar5 = *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8);
+        uVar6 = *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4);
+        uVar7 = *(undefined8 *)&pDVar29[-1].dv.y;
         uVar8 = *(undefined8 *)&(pDVar24->dv).center;
-        uVar9 = *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8);
-        uVar10 = *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4);
-        uVar11 = *(undefined8 *)&pDVar27[-1].dv.y;
-        uVar12 = *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8);
-        uVar13 = *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4);
-        DVar18 = pDVar27[-1].streamingInfo;
-        uVar19 = pDVar27[-1].decalIndex;
-        fVar20 = pDVar27[-1].distFromCamera;
-        uVar21 = pDVar27[-1].flags;
-        uVar22 = *(undefined3 *)&pDVar27[-1].field_0x3d;
-        pGVar3 = pDVar27[-1].material;
-        pGVar4 = pDVar27[-1].blendMapOverride;
-        pcVar1 = pDVar27[-1].markVfxName;
-        *(undefined8 *)&(pDVar24->dv).center = *(undefined8 *)&(pDVar28->dv).center;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8) = uVar5;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4) = uVar6;
-        *(undefined8 *)&pDVar27[-1].dv.y = uVar7;
-        uVar5 = *(undefined8 *)((longlong)&pDVar30[-1].dv.z + 4);
-        DVar14 = pDVar30[-1].streamingInfo;
-        uVar15 = pDVar30[-1].decalIndex;
-        fVar33 = pDVar30[-1].distFromCamera;
-        uVar16 = pDVar30[-1].flags;
-        uVar17 = *(undefined3 *)&pDVar30[-1].field_0x3d;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8) =
-             *(undefined8 *)((longlong)&pDVar30[-1].dv.y + 8);
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4) = uVar5;
-        pDVar27[-1].streamingInfo = DVar14;
-        pDVar27[-1].decalIndex = uVar15;
-        pDVar27[-1].distFromCamera = fVar33;
-        pDVar27[-1].flags = uVar16;
-        *(undefined3 *)&pDVar27[-1].field_0x3d = uVar17;
-        pGVar2 = pDVar30[-1].blendMapOverride;
-        pDVar27[-1].material = pDVar30[-1].material;
-        pDVar27[-1].blendMapOverride = pGVar2;
-        pDVar27[-1].markVfxName = pDVar30[-1].markVfxName;
-        *(undefined8 *)&(pDVar28->dv).center = uVar8;
-        *(undefined8 *)((longlong)&pDVar30[-1].dv.center + 8) = uVar9;
-        *(undefined8 *)((longlong)&pDVar30[-1].dv.x + 4) = uVar10;
-        *(undefined8 *)&pDVar30[-1].dv.y = uVar11;
-        *(undefined8 *)((longlong)&pDVar30[-1].dv.y + 8) = uVar12;
-        *(undefined8 *)((longlong)&pDVar30[-1].dv.z + 4) = uVar13;
-        pDVar30[-1].streamingInfo = DVar18;
-        pDVar30[-1].decalIndex = uVar19;
-        pDVar30[-1].distFromCamera = fVar20;
-        pDVar30[-1].flags = uVar21;
-        *(undefined3 *)&pDVar30[-1].field_0x3d = uVar22;
-        pDVar30[-1].material = pGVar3;
-        pDVar30[-1].blendMapOverride = pGVar4;
-        pDVar30[-1].markVfxName = pcVar1;
+        uVar9 = *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8);
+        uVar10 = *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4);
+        uVar11 = *(undefined8 *)&_Mid[-1].dv.y;
+        uVar12 = *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8);
+        uVar13 = *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4);
+        DVar18 = _Mid[-1].streamingInfo;
+        uVar19 = _Mid[-1].decalIndex;
+        fVar20 = _Mid[-1].distFromCamera;
+        uVar21 = _Mid[-1].flags;
+        uVar22 = *(undefined3 *)&_Mid[-1].field_0x3d;
+        pGVar3 = _Mid[-1].material;
+        pGVar4 = _Mid[-1].blendMapOverride;
+        pcVar1 = _Mid[-1].markVfxName;
+        *(undefined8 *)&(pDVar24->dv).center = *(undefined8 *)&(pDVar27->dv).center;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8) = uVar5;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4) = uVar6;
+        *(undefined8 *)&_Mid[-1].dv.y = uVar7;
+        uVar5 = *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4);
+        DVar14 = pDVar29[-1].streamingInfo;
+        uVar15 = pDVar29[-1].decalIndex;
+        fVar32 = pDVar29[-1].distFromCamera;
+        uVar16 = pDVar29[-1].flags;
+        uVar17 = *(undefined3 *)&pDVar29[-1].field_0x3d;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8) =
+             *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8);
+        *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4) = uVar5;
+        _Mid[-1].streamingInfo = DVar14;
+        _Mid[-1].decalIndex = uVar15;
+        _Mid[-1].distFromCamera = fVar32;
+        _Mid[-1].flags = uVar16;
+        *(undefined3 *)&_Mid[-1].field_0x3d = uVar17;
+        pGVar2 = pDVar29[-1].blendMapOverride;
+        _Mid[-1].material = pDVar29[-1].material;
+        _Mid[-1].blendMapOverride = pGVar2;
+        _Mid[-1].markVfxName = pDVar29[-1].markVfxName;
+        *(undefined8 *)&(pDVar27->dv).center = uVar8;
+        *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8) = uVar9;
+        *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4) = uVar10;
+        *(undefined8 *)&pDVar29[-1].dv.y = uVar11;
+        *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8) = uVar12;
+        *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4) = uVar13;
+        pDVar29[-1].streamingInfo = DVar18;
+        pDVar29[-1].decalIndex = uVar19;
+        pDVar29[-1].distFromCamera = fVar20;
+        pDVar29[-1].flags = uVar21;
+        *(undefined3 *)&pDVar29[-1].field_0x3d = uVar22;
+        pDVar29[-1].material = pGVar3;
+        pDVar29[-1].blendMapOverride = pGVar4;
+        pDVar29[-1].markVfxName = pcVar1;
       }
     }
-    pDVar29 = pDVar29 + -1;
-    pDVar27 = pDVar24;
-    pDVar30 = pDVar28;
+    pDVar28 = pDVar28 + -1;
+    _Mid = pDVar24;
+    pDVar29 = pDVar27;
   } while( true );
-  if (pDVar29 == param_1) {
+  if (pDVar28 == param_1) {
     if (pDVar26 == param_2) {
-      __return_storage_ptr__->first = pDVar27;
+      __return_storage_ptr__->first = _Mid;
       __return_storage_ptr__->second = pDVar25;
       return __return_storage_ptr__;
     }
@@ -5171,42 +5186,42 @@ joined_r0x0001420bad76:
       uVar5 = *(undefined8 *)((longlong)&(pDVar25->dv).center + 8);
       uVar6 = *(undefined8 *)((longlong)&(pDVar25->dv).x + 4);
       uVar7 = *(undefined8 *)&(pDVar25->dv).y;
-      uVar8 = *(undefined8 *)&(pDVar27->dv).center;
-      uVar9 = *(undefined8 *)((longlong)&(pDVar27->dv).center + 8);
-      uVar10 = *(undefined8 *)((longlong)&(pDVar27->dv).x + 4);
-      uVar11 = *(undefined8 *)&(pDVar27->dv).y;
-      uVar12 = *(undefined8 *)((longlong)&(pDVar27->dv).y + 8);
-      uVar13 = *(undefined8 *)((longlong)&(pDVar27->dv).z + 4);
-      DVar18 = pDVar27->streamingInfo;
-      uVar19 = pDVar27->decalIndex;
-      fVar20 = pDVar27->distFromCamera;
-      uVar21 = pDVar27->flags;
-      uVar22 = *(undefined3 *)&pDVar27->field_0x3d;
-      pGVar3 = pDVar27->material;
-      pGVar2 = pDVar27->blendMapOverride;
-      pcVar1 = pDVar27->markVfxName;
-      *(undefined8 *)&(pDVar27->dv).center = *(undefined8 *)&(pDVar25->dv).center;
-      *(undefined8 *)((longlong)&(pDVar27->dv).center + 8) = uVar5;
-      *(undefined8 *)((longlong)&(pDVar27->dv).x + 4) = uVar6;
-      *(undefined8 *)&(pDVar27->dv).y = uVar7;
+      uVar8 = *(undefined8 *)&(_Mid->dv).center;
+      uVar9 = *(undefined8 *)((longlong)&(_Mid->dv).center + 8);
+      uVar10 = *(undefined8 *)((longlong)&(_Mid->dv).x + 4);
+      uVar11 = *(undefined8 *)&(_Mid->dv).y;
+      uVar12 = *(undefined8 *)((longlong)&(_Mid->dv).y + 8);
+      uVar13 = *(undefined8 *)((longlong)&(_Mid->dv).z + 4);
+      DVar18 = _Mid->streamingInfo;
+      uVar19 = _Mid->decalIndex;
+      fVar20 = _Mid->distFromCamera;
+      uVar21 = _Mid->flags;
+      uVar22 = *(undefined3 *)&_Mid->field_0x3d;
+      pGVar3 = _Mid->material;
+      pGVar2 = _Mid->blendMapOverride;
+      pcVar1 = _Mid->markVfxName;
+      *(undefined8 *)&(_Mid->dv).center = *(undefined8 *)&(pDVar25->dv).center;
+      *(undefined8 *)((longlong)&(_Mid->dv).center + 8) = uVar5;
+      *(undefined8 *)((longlong)&(_Mid->dv).x + 4) = uVar6;
+      *(undefined8 *)&(_Mid->dv).y = uVar7;
       uVar5 = *(undefined8 *)((longlong)&(pDVar25->dv).z + 4);
       DVar14 = pDVar25->streamingInfo;
       uVar15 = pDVar25->decalIndex;
-      fVar33 = pDVar25->distFromCamera;
+      fVar32 = pDVar25->distFromCamera;
       uVar16 = pDVar25->flags;
       uVar17 = *(undefined3 *)&pDVar25->field_0x3d;
-      *(undefined8 *)((longlong)&(pDVar27->dv).y + 8) =
-           *(undefined8 *)((longlong)&(pDVar25->dv).y + 8);
-      *(undefined8 *)((longlong)&(pDVar27->dv).z + 4) = uVar5;
-      pDVar27->streamingInfo = DVar14;
-      pDVar27->decalIndex = uVar15;
-      pDVar27->distFromCamera = fVar33;
-      pDVar27->flags = uVar16;
-      *(undefined3 *)&pDVar27->field_0x3d = uVar17;
+      *(undefined8 *)((longlong)&(_Mid->dv).y + 8) = *(undefined8 *)((longlong)&(pDVar25->dv).y + 8)
+      ;
+      *(undefined8 *)((longlong)&(_Mid->dv).z + 4) = uVar5;
+      _Mid->streamingInfo = DVar14;
+      _Mid->decalIndex = uVar15;
+      _Mid->distFromCamera = fVar32;
+      _Mid->flags = uVar16;
+      *(undefined3 *)&_Mid->field_0x3d = uVar17;
       pGVar4 = pDVar25->blendMapOverride;
-      pDVar27->material = pDVar25->material;
-      pDVar27->blendMapOverride = pGVar4;
-      pDVar27->markVfxName = pDVar25->markVfxName;
+      _Mid->material = pDVar25->material;
+      _Mid->blendMapOverride = pGVar4;
+      _Mid->markVfxName = pDVar25->markVfxName;
       *(undefined8 *)&(pDVar25->dv).center = uVar8;
       *(undefined8 *)((longlong)&(pDVar25->dv).center + 8) = uVar9;
       *(undefined8 *)((longlong)&(pDVar25->dv).x + 4) = uVar10;
@@ -5225,42 +5240,41 @@ joined_r0x0001420bad76:
     uVar5 = *(undefined8 *)((longlong)&(pDVar26->dv).center + 8);
     uVar6 = *(undefined8 *)((longlong)&(pDVar26->dv).x + 4);
     uVar7 = *(undefined8 *)&(pDVar26->dv).y;
-    uVar8 = *(undefined8 *)&(pDVar27->dv).center;
-    uVar9 = *(undefined8 *)((longlong)&(pDVar27->dv).center + 8);
-    uVar10 = *(undefined8 *)((longlong)&(pDVar27->dv).x + 4);
-    uVar11 = *(undefined8 *)&(pDVar27->dv).y;
-    uVar12 = *(undefined8 *)((longlong)&(pDVar27->dv).y + 8);
-    uVar13 = *(undefined8 *)((longlong)&(pDVar27->dv).z + 4);
-    DVar18 = pDVar27->streamingInfo;
-    uVar19 = pDVar27->decalIndex;
-    fVar20 = pDVar27->distFromCamera;
-    uVar21 = pDVar27->flags;
-    uVar22 = *(undefined3 *)&pDVar27->field_0x3d;
-    pGVar3 = pDVar27->material;
-    pGVar4 = pDVar27->blendMapOverride;
-    pcVar1 = pDVar27->markVfxName;
-    *(undefined8 *)&(pDVar27->dv).center = *(undefined8 *)&(pDVar26->dv).center;
-    *(undefined8 *)((longlong)&(pDVar27->dv).center + 8) = uVar5;
-    *(undefined8 *)((longlong)&(pDVar27->dv).x + 4) = uVar6;
-    *(undefined8 *)&(pDVar27->dv).y = uVar7;
+    uVar8 = *(undefined8 *)&(_Mid->dv).center;
+    uVar9 = *(undefined8 *)((longlong)&(_Mid->dv).center + 8);
+    uVar10 = *(undefined8 *)((longlong)&(_Mid->dv).x + 4);
+    uVar11 = *(undefined8 *)&(_Mid->dv).y;
+    uVar12 = *(undefined8 *)((longlong)&(_Mid->dv).y + 8);
+    uVar13 = *(undefined8 *)((longlong)&(_Mid->dv).z + 4);
+    DVar18 = _Mid->streamingInfo;
+    uVar19 = _Mid->decalIndex;
+    fVar20 = _Mid->distFromCamera;
+    uVar21 = _Mid->flags;
+    uVar22 = *(undefined3 *)&_Mid->field_0x3d;
+    pGVar3 = _Mid->material;
+    pGVar4 = _Mid->blendMapOverride;
+    pcVar1 = _Mid->markVfxName;
+    *(undefined8 *)&(_Mid->dv).center = *(undefined8 *)&(pDVar26->dv).center;
+    *(undefined8 *)((longlong)&(_Mid->dv).center + 8) = uVar5;
+    *(undefined8 *)((longlong)&(_Mid->dv).x + 4) = uVar6;
+    *(undefined8 *)&(_Mid->dv).y = uVar7;
     uVar5 = *(undefined8 *)((longlong)&(pDVar26->dv).z + 4);
     DVar14 = pDVar26->streamingInfo;
     uVar15 = pDVar26->decalIndex;
-    fVar33 = pDVar26->distFromCamera;
+    fVar32 = pDVar26->distFromCamera;
     uVar16 = pDVar26->flags;
     uVar17 = *(undefined3 *)&pDVar26->field_0x3d;
-    *(undefined8 *)((longlong)&(pDVar27->dv).y + 8) =
-         *(undefined8 *)((longlong)&(pDVar26->dv).y + 8);
-    *(undefined8 *)((longlong)&(pDVar27->dv).z + 4) = uVar5;
-    pDVar27->streamingInfo = DVar14;
-    pDVar27->decalIndex = uVar15;
-    pDVar27->distFromCamera = fVar33;
-    pDVar27->flags = uVar16;
-    *(undefined3 *)&pDVar27->field_0x3d = uVar17;
+    *(undefined8 *)((longlong)&(_Mid->dv).y + 8) = *(undefined8 *)((longlong)&(pDVar26->dv).y + 8);
+    *(undefined8 *)((longlong)&(_Mid->dv).z + 4) = uVar5;
+    _Mid->streamingInfo = DVar14;
+    _Mid->decalIndex = uVar15;
+    _Mid->distFromCamera = fVar32;
+    _Mid->flags = uVar16;
+    *(undefined3 *)&_Mid->field_0x3d = uVar17;
     pGVar2 = pDVar26->blendMapOverride;
-    pDVar27->material = pDVar26->material;
-    pDVar27->blendMapOverride = pGVar2;
-    pDVar27->markVfxName = pDVar26->markVfxName;
+    _Mid->material = pDVar26->material;
+    _Mid->blendMapOverride = pGVar2;
+    _Mid->markVfxName = pDVar26->markVfxName;
     *(undefined8 *)&(pDVar26->dv).center = uVar8;
     *(undefined8 *)((longlong)&(pDVar26->dv).center + 8) = uVar9;
     *(undefined8 *)((longlong)&(pDVar26->dv).x + 4) = uVar10;
@@ -5277,106 +5291,106 @@ joined_r0x0001420bad76:
     pDVar26->markVfxName = pcVar1;
     pDVar25 = pDVar25 + 1;
     pDVar24 = pDVar26 + 1;
-    pDVar27 = pDVar27 + 1;
+    _Mid = _Mid + 1;
   }
   else {
-    pDVar30 = pDVar29 + -1;
+    pDVar29 = pDVar28 + -1;
     if (pDVar26 == param_2) {
-      pDVar28 = pDVar27 + -1;
-      if (pDVar30 != pDVar28) {
-        uVar5 = *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8);
-        uVar6 = *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4);
-        uVar7 = *(undefined8 *)&pDVar27[-1].dv.y;
-        uVar8 = *(undefined8 *)&(pDVar30->dv).center;
-        uVar9 = *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8);
-        uVar10 = *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4);
-        uVar11 = *(undefined8 *)&pDVar29[-1].dv.y;
-        uVar12 = *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8);
-        uVar13 = *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4);
-        DVar18 = pDVar29[-1].streamingInfo;
-        uVar19 = pDVar29[-1].decalIndex;
-        fVar20 = pDVar29[-1].distFromCamera;
-        uVar21 = pDVar29[-1].flags;
-        uVar22 = *(undefined3 *)&pDVar29[-1].field_0x3d;
-        pGVar3 = pDVar29[-1].material;
-        pGVar2 = pDVar29[-1].blendMapOverride;
-        pcVar1 = pDVar29[-1].markVfxName;
-        *(undefined8 *)&(pDVar30->dv).center = *(undefined8 *)&(pDVar28->dv).center;
-        *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8) = uVar5;
-        *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4) = uVar6;
-        *(undefined8 *)&pDVar29[-1].dv.y = uVar7;
-        uVar5 = *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4);
-        DVar14 = pDVar27[-1].streamingInfo;
-        uVar15 = pDVar27[-1].decalIndex;
-        fVar33 = pDVar27[-1].distFromCamera;
-        uVar16 = pDVar27[-1].flags;
-        uVar17 = *(undefined3 *)&pDVar27[-1].field_0x3d;
-        *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8) =
-             *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8);
-        *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4) = uVar5;
-        pDVar29[-1].streamingInfo = DVar14;
-        pDVar29[-1].decalIndex = uVar15;
-        pDVar29[-1].distFromCamera = fVar33;
-        pDVar29[-1].flags = uVar16;
-        *(undefined3 *)&pDVar29[-1].field_0x3d = uVar17;
-        pGVar4 = pDVar27[-1].blendMapOverride;
-        pDVar29[-1].material = pDVar27[-1].material;
-        pDVar29[-1].blendMapOverride = pGVar4;
-        pDVar29[-1].markVfxName = pDVar27[-1].markVfxName;
-        *(undefined8 *)&(pDVar28->dv).center = uVar8;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8) = uVar9;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4) = uVar10;
-        *(undefined8 *)&pDVar27[-1].dv.y = uVar11;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8) = uVar12;
-        *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4) = uVar13;
-        pDVar27[-1].streamingInfo = DVar18;
-        pDVar27[-1].decalIndex = uVar19;
-        pDVar27[-1].distFromCamera = fVar20;
-        pDVar27[-1].flags = uVar21;
-        *(undefined3 *)&pDVar27[-1].field_0x3d = uVar22;
-        pDVar27[-1].material = pGVar3;
-        pDVar27[-1].blendMapOverride = pGVar2;
-        pDVar27[-1].markVfxName = pcVar1;
+      pDVar27 = _Mid + -1;
+      if (pDVar29 != pDVar27) {
+        uVar5 = *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8);
+        uVar6 = *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4);
+        uVar7 = *(undefined8 *)&_Mid[-1].dv.y;
+        uVar8 = *(undefined8 *)&(pDVar29->dv).center;
+        uVar9 = *(undefined8 *)((longlong)&pDVar28[-1].dv.center + 8);
+        uVar10 = *(undefined8 *)((longlong)&pDVar28[-1].dv.x + 4);
+        uVar11 = *(undefined8 *)&pDVar28[-1].dv.y;
+        uVar12 = *(undefined8 *)((longlong)&pDVar28[-1].dv.y + 8);
+        uVar13 = *(undefined8 *)((longlong)&pDVar28[-1].dv.z + 4);
+        DVar18 = pDVar28[-1].streamingInfo;
+        uVar19 = pDVar28[-1].decalIndex;
+        fVar20 = pDVar28[-1].distFromCamera;
+        uVar21 = pDVar28[-1].flags;
+        uVar22 = *(undefined3 *)&pDVar28[-1].field_0x3d;
+        pGVar3 = pDVar28[-1].material;
+        pGVar2 = pDVar28[-1].blendMapOverride;
+        pcVar1 = pDVar28[-1].markVfxName;
+        *(undefined8 *)&(pDVar29->dv).center = *(undefined8 *)&(pDVar27->dv).center;
+        *(undefined8 *)((longlong)&pDVar28[-1].dv.center + 8) = uVar5;
+        *(undefined8 *)((longlong)&pDVar28[-1].dv.x + 4) = uVar6;
+        *(undefined8 *)&pDVar28[-1].dv.y = uVar7;
+        uVar5 = *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4);
+        DVar14 = _Mid[-1].streamingInfo;
+        uVar15 = _Mid[-1].decalIndex;
+        fVar32 = _Mid[-1].distFromCamera;
+        uVar16 = _Mid[-1].flags;
+        uVar17 = *(undefined3 *)&_Mid[-1].field_0x3d;
+        *(undefined8 *)((longlong)&pDVar28[-1].dv.y + 8) =
+             *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8);
+        *(undefined8 *)((longlong)&pDVar28[-1].dv.z + 4) = uVar5;
+        pDVar28[-1].streamingInfo = DVar14;
+        pDVar28[-1].decalIndex = uVar15;
+        pDVar28[-1].distFromCamera = fVar32;
+        pDVar28[-1].flags = uVar16;
+        *(undefined3 *)&pDVar28[-1].field_0x3d = uVar17;
+        pGVar4 = _Mid[-1].blendMapOverride;
+        pDVar28[-1].material = _Mid[-1].material;
+        pDVar28[-1].blendMapOverride = pGVar4;
+        pDVar28[-1].markVfxName = _Mid[-1].markVfxName;
+        *(undefined8 *)&(pDVar27->dv).center = uVar8;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8) = uVar9;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4) = uVar10;
+        *(undefined8 *)&_Mid[-1].dv.y = uVar11;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8) = uVar12;
+        *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4) = uVar13;
+        _Mid[-1].streamingInfo = DVar18;
+        _Mid[-1].decalIndex = uVar19;
+        _Mid[-1].distFromCamera = fVar20;
+        _Mid[-1].flags = uVar21;
+        *(undefined3 *)&_Mid[-1].field_0x3d = uVar22;
+        _Mid[-1].material = pGVar3;
+        _Mid[-1].blendMapOverride = pGVar2;
+        _Mid[-1].markVfxName = pcVar1;
       }
       uVar5 = *(undefined8 *)((longlong)&pDVar25[-1].dv.center + 8);
       uVar6 = *(undefined8 *)((longlong)&pDVar25[-1].dv.x + 4);
       uVar7 = *(undefined8 *)&pDVar25[-1].dv.y;
-      uVar8 = *(undefined8 *)&(pDVar28->dv).center;
-      uVar9 = *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8);
-      uVar10 = *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4);
-      uVar11 = *(undefined8 *)&pDVar27[-1].dv.y;
-      uVar12 = *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8);
-      uVar13 = *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4);
-      DVar18 = pDVar27[-1].streamingInfo;
-      uVar19 = pDVar27[-1].decalIndex;
-      fVar20 = pDVar27[-1].distFromCamera;
-      uVar21 = pDVar27[-1].flags;
-      uVar22 = *(undefined3 *)&pDVar27[-1].field_0x3d;
-      pGVar3 = pDVar27[-1].material;
-      pGVar4 = pDVar27[-1].blendMapOverride;
-      pcVar1 = pDVar27[-1].markVfxName;
-      *(undefined8 *)&(pDVar28->dv).center = *(undefined8 *)&pDVar25[-1].dv.center;
-      *(undefined8 *)((longlong)&pDVar27[-1].dv.center + 8) = uVar5;
-      *(undefined8 *)((longlong)&pDVar27[-1].dv.x + 4) = uVar6;
-      *(undefined8 *)&pDVar27[-1].dv.y = uVar7;
+      uVar8 = *(undefined8 *)&(pDVar27->dv).center;
+      uVar9 = *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8);
+      uVar10 = *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4);
+      uVar11 = *(undefined8 *)&_Mid[-1].dv.y;
+      uVar12 = *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8);
+      uVar13 = *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4);
+      DVar18 = _Mid[-1].streamingInfo;
+      uVar19 = _Mid[-1].decalIndex;
+      fVar20 = _Mid[-1].distFromCamera;
+      uVar21 = _Mid[-1].flags;
+      uVar22 = *(undefined3 *)&_Mid[-1].field_0x3d;
+      pGVar3 = _Mid[-1].material;
+      pGVar4 = _Mid[-1].blendMapOverride;
+      pcVar1 = _Mid[-1].markVfxName;
+      *(undefined8 *)&(pDVar27->dv).center = *(undefined8 *)&pDVar25[-1].dv.center;
+      *(undefined8 *)((longlong)&_Mid[-1].dv.center + 8) = uVar5;
+      *(undefined8 *)((longlong)&_Mid[-1].dv.x + 4) = uVar6;
+      *(undefined8 *)&_Mid[-1].dv.y = uVar7;
       uVar5 = *(undefined8 *)((longlong)&pDVar25[-1].dv.z + 4);
       DVar14 = pDVar25[-1].streamingInfo;
       uVar15 = pDVar25[-1].decalIndex;
-      fVar33 = pDVar25[-1].distFromCamera;
+      fVar32 = pDVar25[-1].distFromCamera;
       uVar16 = pDVar25[-1].flags;
       uVar17 = *(undefined3 *)&pDVar25[-1].field_0x3d;
-      *(undefined8 *)((longlong)&pDVar27[-1].dv.y + 8) =
+      *(undefined8 *)((longlong)&_Mid[-1].dv.y + 8) =
            *(undefined8 *)((longlong)&pDVar25[-1].dv.y + 8);
-      *(undefined8 *)((longlong)&pDVar27[-1].dv.z + 4) = uVar5;
-      pDVar27[-1].streamingInfo = DVar14;
-      pDVar27[-1].decalIndex = uVar15;
-      pDVar27[-1].distFromCamera = fVar33;
-      pDVar27[-1].flags = uVar16;
-      *(undefined3 *)&pDVar27[-1].field_0x3d = uVar17;
+      *(undefined8 *)((longlong)&_Mid[-1].dv.z + 4) = uVar5;
+      _Mid[-1].streamingInfo = DVar14;
+      _Mid[-1].decalIndex = uVar15;
+      _Mid[-1].distFromCamera = fVar32;
+      _Mid[-1].flags = uVar16;
+      *(undefined3 *)&_Mid[-1].field_0x3d = uVar17;
       pGVar2 = pDVar25[-1].blendMapOverride;
-      pDVar27[-1].material = pDVar25[-1].material;
-      pDVar27[-1].blendMapOverride = pGVar2;
-      pDVar27[-1].markVfxName = pDVar25[-1].markVfxName;
+      _Mid[-1].material = pDVar25[-1].material;
+      _Mid[-1].blendMapOverride = pGVar2;
+      _Mid[-1].markVfxName = pDVar25[-1].markVfxName;
       *(undefined8 *)&pDVar25[-1].dv.center = uVar8;
       *(undefined8 *)((longlong)&pDVar25[-1].dv.center + 8) = uVar9;
       *(undefined8 *)((longlong)&pDVar25[-1].dv.x + 4) = uVar10;
@@ -5393,13 +5407,13 @@ joined_r0x0001420bad76:
       pDVar25[-1].markVfxName = pcVar1;
       pDVar25 = pDVar25 + -1;
       pDVar24 = pDVar26;
-      pDVar27 = pDVar28;
-      pDVar29 = pDVar30;
+      _Mid = pDVar27;
+      pDVar28 = pDVar29;
     }
     else {
-      uVar5 = *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8);
-      uVar6 = *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4);
-      uVar7 = *(undefined8 *)&pDVar29[-1].dv.y;
+      uVar5 = *(undefined8 *)((longlong)&pDVar28[-1].dv.center + 8);
+      uVar6 = *(undefined8 *)((longlong)&pDVar28[-1].dv.x + 4);
+      uVar7 = *(undefined8 *)&pDVar28[-1].dv.y;
       uVar8 = *(undefined8 *)&(pDVar26->dv).center;
       uVar9 = *(undefined8 *)((longlong)&(pDVar26->dv).center + 8);
       uVar10 = *(undefined8 *)((longlong)&(pDVar26->dv).x + 4);
@@ -5414,44 +5428,44 @@ joined_r0x0001420bad76:
       pGVar3 = pDVar26->material;
       pGVar4 = pDVar26->blendMapOverride;
       pcVar1 = pDVar26->markVfxName;
-      *(undefined8 *)&(pDVar26->dv).center = *(undefined8 *)&(pDVar30->dv).center;
+      *(undefined8 *)&(pDVar26->dv).center = *(undefined8 *)&(pDVar29->dv).center;
       *(undefined8 *)((longlong)&(pDVar26->dv).center + 8) = uVar5;
       *(undefined8 *)((longlong)&(pDVar26->dv).x + 4) = uVar6;
       *(undefined8 *)&(pDVar26->dv).y = uVar7;
-      uVar5 = *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4);
-      DVar14 = pDVar29[-1].streamingInfo;
-      uVar15 = pDVar29[-1].decalIndex;
-      fVar33 = pDVar29[-1].distFromCamera;
-      uVar16 = pDVar29[-1].flags;
-      uVar17 = *(undefined3 *)&pDVar29[-1].field_0x3d;
+      uVar5 = *(undefined8 *)((longlong)&pDVar28[-1].dv.z + 4);
+      DVar14 = pDVar28[-1].streamingInfo;
+      uVar15 = pDVar28[-1].decalIndex;
+      fVar32 = pDVar28[-1].distFromCamera;
+      uVar16 = pDVar28[-1].flags;
+      uVar17 = *(undefined3 *)&pDVar28[-1].field_0x3d;
       *(undefined8 *)((longlong)&(pDVar26->dv).y + 8) =
-           *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8);
+           *(undefined8 *)((longlong)&pDVar28[-1].dv.y + 8);
       *(undefined8 *)((longlong)&(pDVar26->dv).z + 4) = uVar5;
       pDVar26->streamingInfo = DVar14;
       pDVar26->decalIndex = uVar15;
-      pDVar26->distFromCamera = fVar33;
+      pDVar26->distFromCamera = fVar32;
       pDVar26->flags = uVar16;
       *(undefined3 *)&pDVar26->field_0x3d = uVar17;
-      pGVar2 = pDVar29[-1].blendMapOverride;
-      pDVar26->material = pDVar29[-1].material;
+      pGVar2 = pDVar28[-1].blendMapOverride;
+      pDVar26->material = pDVar28[-1].material;
       pDVar26->blendMapOverride = pGVar2;
-      pDVar26->markVfxName = pDVar29[-1].markVfxName;
-      *(undefined8 *)&(pDVar30->dv).center = uVar8;
-      *(undefined8 *)((longlong)&pDVar29[-1].dv.center + 8) = uVar9;
-      *(undefined8 *)((longlong)&pDVar29[-1].dv.x + 4) = uVar10;
-      *(undefined8 *)&pDVar29[-1].dv.y = uVar11;
-      *(undefined8 *)((longlong)&pDVar29[-1].dv.y + 8) = uVar12;
-      *(undefined8 *)((longlong)&pDVar29[-1].dv.z + 4) = uVar13;
-      pDVar29[-1].streamingInfo = DVar18;
-      pDVar29[-1].decalIndex = uVar19;
-      pDVar29[-1].distFromCamera = fVar20;
-      pDVar29[-1].flags = uVar21;
-      *(undefined3 *)&pDVar29[-1].field_0x3d = uVar22;
-      pDVar29[-1].material = pGVar3;
-      pDVar29[-1].blendMapOverride = pGVar4;
-      pDVar29[-1].markVfxName = pcVar1;
+      pDVar26->markVfxName = pDVar28[-1].markVfxName;
+      *(undefined8 *)&(pDVar29->dv).center = uVar8;
+      *(undefined8 *)((longlong)&pDVar28[-1].dv.center + 8) = uVar9;
+      *(undefined8 *)((longlong)&pDVar28[-1].dv.x + 4) = uVar10;
+      *(undefined8 *)&pDVar28[-1].dv.y = uVar11;
+      *(undefined8 *)((longlong)&pDVar28[-1].dv.y + 8) = uVar12;
+      *(undefined8 *)((longlong)&pDVar28[-1].dv.z + 4) = uVar13;
+      pDVar28[-1].streamingInfo = DVar18;
+      pDVar28[-1].decalIndex = uVar19;
+      pDVar28[-1].distFromCamera = fVar20;
+      pDVar28[-1].flags = uVar21;
+      *(undefined3 *)&pDVar28[-1].field_0x3d = uVar22;
+      pDVar28[-1].material = pGVar3;
+      pDVar28[-1].blendMapOverride = pGVar4;
+      pDVar28[-1].markVfxName = pcVar1;
       pDVar24 = pDVar26 + 1;
-      pDVar29 = pDVar30;
+      pDVar28 = pDVar29;
     }
   }
   goto LAB_1420baae0;
@@ -5469,8 +5483,8 @@ joined_r0x0001420bad76:
 void __cdecl
 std::
 _Sort_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-          (DecalVolumeDrawHit *param_1,DecalVolumeDrawHit *param_2,long64 param_3,
-          DecalVolumeDrawHitComparer param_4)
+          (DecalVolumeDrawHit *_First,DecalVolumeDrawHit *_Last,long64 _Ideal,
+          DecalVolumeDrawHitComparer _Pred)
 
 {
   undefined8 *puVar1;
@@ -5522,12 +5536,12 @@ _Sort_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_138;
-  lVar24 = (longlong)param_2 - (longlong)param_1;
+  lVar24 = (longlong)_Last - (longlong)_First;
   do {
     lVar24 = lVar24 / 0x58;
     if (lVar24 < 0x21) {
 LAB_1420bb4b1:
-      if (((1 < lVar24) && (param_1 != param_2)) && (pDVar28 = param_1 + 1, pDVar28 != param_2)) {
+      if (((1 < lVar24) && (_First != _Last)) && (pDVar28 = _First + 1, pDVar28 != _Last)) {
         _Size = 0x58;
         pDVar27 = pDVar28;
         do {
@@ -5540,9 +5554,9 @@ LAB_1420bb4b1:
           pGVar32 = pDVar27->blendMapOverride;
           pcVar33 = pDVar27->markVfxName;
           auVar4 = vshufps_avx(local_e8._16_16_,local_e8._16_16_,0xaa);
-          if (param_1->distFromCamera <= auVar4._0_4_) {
-            fVar3 = *(float *)((longlong)param_1 + (_Size - 0x20));
-            pDVar23 = (DecalVolumeDrawHit *)((longlong)&param_1[-1].dv.center + _Size);
+          if (_First->distFromCamera <= auVar4._0_4_) {
+            fVar3 = *(float *)((longlong)_First + (_Size - 0x20));
+            pDVar23 = (DecalVolumeDrawHit *)((longlong)&_First[-1].dv.center + _Size);
             pDVar18 = pDVar27;
             while (pDVar17 = pDVar23, auVar4._0_4_ < fVar3) {
               uVar5 = *(undefined8 *)((longlong)&(pDVar17->dv).center + 8);
@@ -5584,37 +5598,37 @@ LAB_1420bb4b1:
             pDVar18->markVfxName = pcVar33;
           }
           else {
-            memmove(pDVar28,param_1,_Size);
-            *(DecalVolumeDrawHit **)&(param_1->dv).center = local_108.first;
-            *(DecalVolumeDrawHit **)((longlong)&(param_1->dv).center + 8) = local_108.second;
-            *(undefined8 *)((longlong)&(param_1->dv).x + 4) = uStack_f8;
-            *(undefined8 *)&(param_1->dv).y = uStack_f0;
-            *(undefined8 *)((longlong)&(param_1->dv).y + 8) = local_e8._0_8_;
-            *(undefined8 *)((longlong)&(param_1->dv).z + 4) = local_e8._8_8_;
-            (param_1->streamingInfo).neededSize = local_e8[0x10];
-            (param_1->streamingInfo).field_0x1 = local_e8[0x11];
-            (param_1->streamingInfo).distanceMetric = local_e8._18_2_;
-            param_1->decalIndex = local_e8._20_4_;
-            param_1->distFromCamera = (float)local_e8._24_4_;
-            param_1->flags = local_e8[0x1c];
-            *(undefined3 *)&param_1->field_0x3d = local_e8._29_3_;
-            param_1->material = pGVar31;
-            param_1->blendMapOverride = pGVar32;
-            param_1->markVfxName = pcVar33;
+            memmove(pDVar28,_First,_Size);
+            *(DecalVolumeDrawHit **)&(_First->dv).center = local_108.first;
+            *(DecalVolumeDrawHit **)((longlong)&(_First->dv).center + 8) = local_108.second;
+            *(undefined8 *)((longlong)&(_First->dv).x + 4) = uStack_f8;
+            *(undefined8 *)&(_First->dv).y = uStack_f0;
+            *(undefined8 *)((longlong)&(_First->dv).y + 8) = local_e8._0_8_;
+            *(undefined8 *)((longlong)&(_First->dv).z + 4) = local_e8._8_8_;
+            (_First->streamingInfo).neededSize = local_e8[0x10];
+            (_First->streamingInfo).field_0x1 = local_e8[0x11];
+            (_First->streamingInfo).distanceMetric = local_e8._18_2_;
+            _First->decalIndex = local_e8._20_4_;
+            _First->distFromCamera = (float)local_e8._24_4_;
+            _First->flags = local_e8[0x1c];
+            *(undefined3 *)&_First->field_0x3d = local_e8._29_3_;
+            _First->material = pGVar31;
+            _First->blendMapOverride = pGVar32;
+            _First->markVfxName = pcVar33;
           }
           pDVar27 = pDVar27 + 1;
           _Size = _Size + 0x58;
-        } while (pDVar27 != param_2);
+        } while (pDVar27 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar24) {
-        uVar30 = ((longlong)param_2 - (longlong)param_1) / 0x58;
+        uVar30 = ((longlong)_Last - (longlong)_First) / 0x58;
         lVar24 = (longlong)uVar30 >> 1;
         if (0 < lVar24) {
           lVar29 = (longlong)(uVar30 - 1) >> 1;
-          pDVar28 = param_1 + lVar24;
+          pDVar28 = _First + lVar24;
           do {
             lVar24 = lVar24 + -1;
             uVar5 = *(undefined8 *)((longlong)&pDVar28[-1].dv.y + 8);
@@ -5633,109 +5647,108 @@ LAB_1420bb4b1:
             lVar25 = lVar24;
             while (lVar25 < lVar29) {
               lVar26 = lVar25 * 2 + 1;
-              if (param_1[lVar25 * 2 + 1].distFromCamera <= param_1[lVar25 * 2 + 2].distFromCamera)
-              {
+              if (_First[lVar25 * 2 + 1].distFromCamera <= _First[lVar25 * 2 + 2].distFromCamera) {
                 lVar26 = lVar25 * 2 + 2;
               }
-              pDVar27 = param_1 + lVar26;
+              pDVar27 = _First + lVar26;
               uVar13 = *(undefined8 *)((longlong)&(pDVar27->dv).center + 8);
               uVar14 = *(undefined8 *)((longlong)&(pDVar27->dv).x + 4);
               uVar15 = *(undefined8 *)&(pDVar27->dv).y;
-              pDVar18 = param_1 + lVar25;
+              pDVar18 = _First + lVar25;
               *(undefined8 *)&(pDVar18->dv).center = *(undefined8 *)&(pDVar27->dv).center;
               *(undefined8 *)((longlong)&(pDVar18->dv).center + 8) = uVar13;
               *(undefined8 *)((longlong)&(pDVar18->dv).x + 4) = uVar14;
               *(undefined8 *)&(pDVar18->dv).y = uVar15;
-              puVar1 = (undefined8 *)((longlong)&param_1[lVar26].dv.y + 8);
+              puVar1 = (undefined8 *)((longlong)&_First[lVar26].dv.y + 8);
               uVar13 = puVar1[1];
               uVar14 = puVar1[2];
               uVar15 = puVar1[3];
-              puVar2 = (undefined8 *)((longlong)&param_1[lVar25].dv.y + 8);
+              puVar2 = (undefined8 *)((longlong)&_First[lVar25].dv.y + 8);
               *puVar2 = *puVar1;
               puVar2[1] = uVar13;
               puVar2[2] = uVar14;
               puVar2[3] = uVar15;
-              pGVar16 = (GfxDecalVolumeMask *)(&param_1[lVar26].material)[1];
-              param_1[lVar25].material = param_1[lVar26].material;
-              (&param_1[lVar25].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
-              param_1[lVar25].markVfxName = param_1[lVar26].markVfxName;
+              pGVar16 = (GfxDecalVolumeMask *)(&_First[lVar26].material)[1];
+              _First[lVar25].material = _First[lVar26].material;
+              (&_First[lVar25].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
+              _First[lVar25].markVfxName = _First[lVar26].markVfxName;
               lVar25 = lVar26;
             }
             lVar26 = lVar25;
             if ((lVar25 == lVar29) && ((uVar30 & 1) == 0)) {
-              pDVar18 = param_1 + (uVar30 - 1);
+              pDVar18 = _First + (uVar30 - 1);
               uVar13 = *(undefined8 *)((longlong)&(pDVar18->dv).center + 8);
               uVar14 = *(undefined8 *)((longlong)&(pDVar18->dv).x + 4);
               uVar15 = *(undefined8 *)&(pDVar18->dv).y;
               lVar26 = uVar30 - 1;
-              pDVar27 = param_1 + lVar25;
+              pDVar27 = _First + lVar25;
               *(undefined8 *)&(pDVar27->dv).center = *(undefined8 *)&(pDVar18->dv).center;
               *(undefined8 *)((longlong)&(pDVar27->dv).center + 8) = uVar13;
               *(undefined8 *)((longlong)&(pDVar27->dv).x + 4) = uVar14;
               *(undefined8 *)&(pDVar27->dv).y = uVar15;
-              puVar1 = (undefined8 *)((longlong)&param_1[uVar30 - 1].dv.y + 8);
+              puVar1 = (undefined8 *)((longlong)&_First[uVar30 - 1].dv.y + 8);
               uVar13 = puVar1[1];
               uVar14 = puVar1[2];
               uVar15 = puVar1[3];
-              puVar2 = (undefined8 *)((longlong)&param_1[lVar25].dv.y + 8);
+              puVar2 = (undefined8 *)((longlong)&_First[lVar25].dv.y + 8);
               *puVar2 = *puVar1;
               puVar2[1] = uVar13;
               puVar2[2] = uVar14;
               puVar2[3] = uVar15;
-              pGVar16 = (GfxDecalVolumeMask *)(&param_1[uVar30 - 1].material)[1];
-              param_1[lVar25].material = param_1[uVar30 - 1].material;
-              (&param_1[lVar25].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
-              param_1[lVar25].markVfxName = param_1[uVar30 - 1].markVfxName;
+              pGVar16 = (GfxDecalVolumeMask *)(&_First[uVar30 - 1].material)[1];
+              _First[lVar25].material = _First[uVar30 - 1].material;
+              (&_First[lVar25].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
+              _First[lVar25].markVfxName = _First[uVar30 - 1].markVfxName;
             }
             if (lVar24 < lVar26) {
               do {
                 lVar25 = lVar26 + -1 >> 1;
-                if ((float)(undefined4)uVar8 <= param_1[lVar25].distFromCamera) break;
-                pDVar27 = param_1 + lVar25;
+                if ((float)(undefined4)uVar8 <= _First[lVar25].distFromCamera) break;
+                pDVar27 = _First + lVar25;
                 uVar13 = *(undefined8 *)((longlong)&(pDVar27->dv).center + 8);
                 uVar14 = *(undefined8 *)((longlong)&(pDVar27->dv).x + 4);
                 uVar15 = *(undefined8 *)&(pDVar27->dv).y;
-                pDVar18 = param_1 + lVar26;
+                pDVar18 = _First + lVar26;
                 *(undefined8 *)&(pDVar18->dv).center = *(undefined8 *)&(pDVar27->dv).center;
                 *(undefined8 *)((longlong)&(pDVar18->dv).center + 8) = uVar13;
                 *(undefined8 *)((longlong)&(pDVar18->dv).x + 4) = uVar14;
                 *(undefined8 *)&(pDVar18->dv).y = uVar15;
-                puVar1 = (undefined8 *)((longlong)&param_1[lVar25].dv.y + 8);
+                puVar1 = (undefined8 *)((longlong)&_First[lVar25].dv.y + 8);
                 uVar13 = puVar1[1];
                 uVar14 = puVar1[2];
                 uVar15 = puVar1[3];
-                puVar2 = (undefined8 *)((longlong)&param_1[lVar26].dv.y + 8);
+                puVar2 = (undefined8 *)((longlong)&_First[lVar26].dv.y + 8);
                 *puVar2 = *puVar1;
                 puVar2[1] = uVar13;
                 puVar2[2] = uVar14;
                 puVar2[3] = uVar15;
-                pGVar16 = (GfxDecalVolumeMask *)(&param_1[lVar25].material)[1];
-                param_1[lVar26].material = param_1[lVar25].material;
-                (&param_1[lVar26].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
-                param_1[lVar26].markVfxName = param_1[lVar25].markVfxName;
+                pGVar16 = (GfxDecalVolumeMask *)(&_First[lVar25].material)[1];
+                _First[lVar26].material = _First[lVar25].material;
+                (&_First[lVar26].material)[1] = (GfxDecalVolumeMaterial *)pGVar16;
+                _First[lVar26].markVfxName = _First[lVar25].markVfxName;
                 lVar26 = lVar25;
               } while (lVar24 < lVar25);
             }
-            pDVar27 = param_1 + lVar26;
+            pDVar27 = _First + lVar26;
             *(undefined8 *)&(pDVar27->dv).center = uVar9;
             *(undefined8 *)((longlong)&(pDVar27->dv).center + 8) = uVar10;
             *(undefined8 *)((longlong)&(pDVar27->dv).x + 4) = uVar11;
             *(undefined8 *)&(pDVar27->dv).y = uVar12;
-            puVar1 = (undefined8 *)((longlong)&param_1[lVar26].dv.y + 8);
+            puVar1 = (undefined8 *)((longlong)&_First[lVar26].dv.y + 8);
             *puVar1 = uVar5;
             puVar1[1] = uVar6;
             puVar1[2] = uVar7;
             puVar1[3] = uVar8;
-            param_1[lVar26].material = pGVar31;
-            (&param_1[lVar26].material)[1] = (GfxDecalVolumeMaterial *)pGVar32;
-            param_1[lVar26].markVfxName = pcVar33;
+            _First[lVar26].material = pGVar31;
+            (&_First[lVar26].material)[1] = (GfxDecalVolumeMaterial *)pGVar32;
+            _First[lVar26].markVfxName = pcVar33;
             pDVar28 = pDVar28 + -1;
           } while (0 < lVar24);
         }
         if ((longlong)uVar30 < 2) {
           return;
         }
-        pDVar28 = param_2 + -1;
+        pDVar28 = _Last + -1;
         do {
           if (1 < (longlong)uVar30) {
             local_c8[0]._0_8_ = *(undefined8 *)&(pDVar28->dv).center;
@@ -5752,60 +5765,60 @@ LAB_1420bb4b1:
             local_88 = pDVar28->material;
             pGStack_80 = pDVar28->blendMapOverride;
             local_78 = pDVar28->markVfxName;
-            uVar5 = *(undefined8 *)((longlong)&(param_1->dv).center + 8);
-            uVar6 = *(undefined8 *)((longlong)&(param_1->dv).x + 4);
-            uVar7 = *(undefined8 *)&(param_1->dv).y;
-            *(undefined8 *)&(pDVar28->dv).center = *(undefined8 *)&(param_1->dv).center;
+            uVar5 = *(undefined8 *)((longlong)&(_First->dv).center + 8);
+            uVar6 = *(undefined8 *)((longlong)&(_First->dv).x + 4);
+            uVar7 = *(undefined8 *)&(_First->dv).y;
+            *(undefined8 *)&(pDVar28->dv).center = *(undefined8 *)&(_First->dv).center;
             *(undefined8 *)((longlong)&(pDVar28->dv).center + 8) = uVar5;
             *(undefined8 *)((longlong)&(pDVar28->dv).x + 4) = uVar6;
             *(undefined8 *)&(pDVar28->dv).y = uVar7;
-            uVar5 = *(undefined8 *)((longlong)&(param_1->dv).z + 4);
-            DVar19 = param_1->streamingInfo;
-            uVar20 = param_1->decalIndex;
-            fVar3 = param_1->distFromCamera;
-            uVar21 = param_1->flags;
-            uVar22 = *(undefined3 *)&param_1->field_0x3d;
+            uVar5 = *(undefined8 *)((longlong)&(_First->dv).z + 4);
+            DVar19 = _First->streamingInfo;
+            uVar20 = _First->decalIndex;
+            fVar3 = _First->distFromCamera;
+            uVar21 = _First->flags;
+            uVar22 = *(undefined3 *)&_First->field_0x3d;
             *(undefined8 *)((longlong)&(pDVar28->dv).y + 8) =
-                 *(undefined8 *)((longlong)&(param_1->dv).y + 8);
+                 *(undefined8 *)((longlong)&(_First->dv).y + 8);
             *(undefined8 *)((longlong)&(pDVar28->dv).z + 4) = uVar5;
             pDVar28->streamingInfo = DVar19;
             pDVar28->decalIndex = uVar20;
             pDVar28->distFromCamera = fVar3;
             pDVar28->flags = uVar21;
             *(undefined3 *)&pDVar28->field_0x3d = uVar22;
-            pGVar32 = param_1->blendMapOverride;
-            pDVar28->material = param_1->material;
+            pGVar32 = _First->blendMapOverride;
+            pDVar28->material = _First->material;
             pDVar28->blendMapOverride = pGVar32;
-            pDVar28->markVfxName = param_1->markVfxName;
+            pDVar28->markVfxName = _First->markVfxName;
             _Pop_heap_hole_by_index<DecalVolumeDrawHit_*,DecalVolumeDrawHit,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-                      (param_1,0,((longlong)pDVar28 - (longlong)param_1) / 0x58,
-                       (DecalVolumeDrawHit *)local_c8,param_4);
+                      (_First,0,((longlong)pDVar28 - (longlong)_First) / 0x58,
+                       (DecalVolumeDrawHit *)local_c8,_Pred);
           }
           pDVar28 = pDVar28 + -1;
-          uVar30 = ((longlong)pDVar28 + (0x58 - (longlong)param_1)) / 0x58;
+          uVar30 = ((longlong)pDVar28 + (0x58 - (longlong)_First)) / 0x58;
         } while (1 < (longlong)uVar30);
         return;
       }
       goto LAB_1420bb4b1;
     }
     _Partition_by_median_guess_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-              (&local_108,param_1,param_2,param_4);
+              (&local_108,_First,_Last,_Pred);
     pDVar27 = local_108.second;
     pDVar28 = local_108.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_108.first - (longlong)param_1) / 0x58 <
-        ((longlong)param_2 - (longlong)local_108.second) / 0x58) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_108.first - (longlong)_First) / 0x58 <
+        ((longlong)_Last - (longlong)local_108.second) / 0x58) {
       _Sort_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-                (param_1,local_108.first,param_3,param_4);
-      pDVar28 = param_2;
-      param_1 = pDVar27;
+                (_First,local_108.first,_Ideal,_Pred);
+      pDVar28 = _Last;
+      _First = pDVar27;
     }
     else {
       _Sort_unchecked<DecalVolumeDrawHit_*,_R_DecalVolumesGrid_FillObjectSpaceBuffers_::__l38::DecalVolumeDrawHitComparer>
-                (local_108.second,param_2,param_3,param_4);
+                (local_108.second,_Last,_Ideal,_Pred);
     }
-    lVar24 = (longlong)pDVar28 - (longlong)param_1;
-    param_2 = pDVar28;
+    lVar24 = (longlong)pDVar28 - (longlong)_First;
+    _Last = pDVar28;
   } while( true );
 }
 

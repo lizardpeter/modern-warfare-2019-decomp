@@ -5,7 +5,7 @@
 
 WheelHitCollector * __thiscall
 hknpVehicleWheelCollide::WheelHitCollector::WheelHitCollector
-          (WheelHitCollector *this,hkVector4f *param_1,float param_2)
+          (WheelHitCollector *this,hkVector4f *suspensionDirection,float acceptableNormalThreshold)
 
 {
   __m128 _Var1;
@@ -55,10 +55,11 @@ hknpVehicleWheelCollide::WheelHitCollector::WheelHitCollector
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  uVar2 = (param_1->m_quad).m128_u64[1];
-  (this->m_suspensionDirection).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar2 = (suspensionDirection->m_quad).m128_u64[1];
+  (this->m_suspensionDirection).m_quad.m128_u64[0] = (suspensionDirection->m_quad).m128_u64[0];
   (this->m_suspensionDirection).m_quad.m128_u64[1] = uVar2;
-  _Var1 = (__m128)vshufps_avx(ZEXT416((uint)param_2),ZEXT416((uint)param_2),0);
+  _Var1 = (__m128)vshufps_avx(ZEXT416((uint)acceptableNormalThreshold),
+                              ZEXT416((uint)acceptableNormalThreshold),0);
   (this->m_acceptableNormalThreshold).m_real = _Var1;
   return this;
 }
@@ -69,8 +70,7 @@ hknpVehicleWheelCollide::WheelHitCollector::WheelHitCollector
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpVehicleWheelCollide::WheelHitCollector::addHit
-          (WheelHitCollector *this,hknpCollisionResult *param_1)
+hknpVehicleWheelCollide::WheelHitCollector::addHit(WheelHitCollector *this,hknpCollisionResult *hit)
 
 {
   float fVar1;
@@ -78,35 +78,35 @@ hknpVehicleWheelCollide::WheelHitCollector::addHit
   ulong64 uVar3;
   longlong lVar4;
   
-  auVar2 = vdpps_avx((undefined1  [16])(param_1->m_normal).m_quad,
+  auVar2 = vdpps_avx((undefined1  [16])(hit->m_normal).m_quad,
                      (undefined1  [16])(this->m_suspensionDirection).m_quad,0x7f);
   if (auVar2._0_4_ <= (this->m_acceptableNormalThreshold).m_real.m128_f32[0]) {
     return;
   }
-  if (param_1->m_fraction < *(float *)&this->_padding_) {
-    uVar3 = (param_1->m_position).m_quad.m128_u64[1];
-    this->_padding_ = (param_1->m_position).m_quad.m128_u64[0];
+  if (hit->m_fraction < *(float *)&this->_padding_) {
+    uVar3 = (hit->m_position).m_quad.m128_u64[1];
+    this->_padding_ = (hit->m_position).m_quad.m128_u64[0];
     this->_padding_ = uVar3;
-    uVar3 = (param_1->m_normal).m_quad.m128_u64[1];
-    this->_padding_ = (param_1->m_normal).m_quad.m128_u64[0];
+    uVar3 = (hit->m_normal).m_quad.m128_u64[1];
+    this->_padding_ = (hit->m_normal).m_quad.m128_u64[0];
     this->_padding_ = uVar3;
-    lVar4 = *(longlong *)&param_1->m_queryBodyInfo;
-    this->_padding_ = *(longlong *)&param_1->m_fraction;
+    lVar4 = *(longlong *)&hit->m_queryBodyInfo;
+    this->_padding_ = *(longlong *)&hit->m_fraction;
     this->_padding_ = lVar4;
-    lVar4 = *(longlong *)&(param_1->m_queryBodyInfo).m_filterData;
-    this->_padding_ = *(longlong *)&(param_1->m_queryBodyInfo).m_levelOfDetail;
+    lVar4 = *(longlong *)&(hit->m_queryBodyInfo).m_filterData;
+    this->_padding_ = *(longlong *)&(hit->m_queryBodyInfo).m_levelOfDetail;
     this->_padding_ = lVar4;
-    lVar4 = *(longlong *)&param_1->m_hitBodyInfo;
-    this->_padding_ = (param_1->m_queryBodyInfo).m_filterData.m_userData;
+    lVar4 = *(longlong *)&hit->m_hitBodyInfo;
+    this->_padding_ = (hit->m_queryBodyInfo).m_filterData.m_userData;
     this->_padding_ = lVar4;
-    lVar4 = *(longlong *)&(param_1->m_hitBodyInfo).m_filterData;
-    this->_padding_ = *(longlong *)&(param_1->m_hitBodyInfo).m_levelOfDetail;
+    lVar4 = *(longlong *)&(hit->m_hitBodyInfo).m_filterData;
+    this->_padding_ = *(longlong *)&(hit->m_hitBodyInfo).m_levelOfDetail;
     this->_padding_ = lVar4;
-    lVar4 = *(longlong *)&param_1->m_queryType;
-    this->_padding_ = (param_1->m_hitBodyInfo).m_filterData.m_userData;
+    lVar4 = *(longlong *)&hit->m_queryType;
+    this->_padding_ = (hit->m_hitBodyInfo).m_filterData.m_userData;
     this->_padding_ = lVar4;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
-    fVar1 = param_1->m_fraction;
+    fVar1 = hit->m_fraction;
     *(float *)&this->_padding_ = fVar1;
     *(float *)((longlong)&this->_padding_ + 4) = fVar1;
     *(float *)&this->_padding_ = fVar1;

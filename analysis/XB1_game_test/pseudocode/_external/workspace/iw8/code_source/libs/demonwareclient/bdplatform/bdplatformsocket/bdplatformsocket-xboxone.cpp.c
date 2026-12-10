@@ -2,19 +2,19 @@
 
 // 14372D580  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:22)
 
-int __cdecl bdPlatformSocket::create(bool param_1,bool param_2)
+int __cdecl bdPlatformSocket::create(bool blocking,bool broadcast)
 
 {
   int iVar1;
   
-  iVar1 = create(2,param_1,param_2);
+  iVar1 = create(2,blocking,broadcast);
   return iVar1;
 }
 
 
 // 14372D120  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:30)
 
-int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
+int __cdecl bdPlatformSocket::create(ushort family,bool blocking,bool broadcast)
 
 {
   int iVar1;
@@ -22,7 +22,7 @@ int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
   uint local_res20 [2];
   ulonglong in_stack_ffffffffffffff98;
   
-  uVar2 = WSASocketA(param_1,2,0x11,0,in_stack_ffffffffffffff98 & 0xffffffff00000000,1);
+  uVar2 = WSASocketA(family,2,0x11,0,in_stack_ffffffffffffff98 & 0xffffffff00000000,1);
   iVar1 = (int)uVar2;
   if (uVar2 == 0xffffffffffffffff) {
     Ordinal_111();
@@ -31,8 +31,8 @@ int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
                  ,"bdPlatformSocket::create",0x26,"Call to WSASocket() failed, WSAGetLastError [%d]"
                 );
   }
-  if (param_1 == 2) {
-    if (param_3) {
+  if (family == 2) {
+    if (broadcast) {
       if (iVar1 == -1) goto LAB_14372d484;
       local_res20[0] = 1;
       iVar1 = Ordinal_21((longlong)iVar1,0xffff,0x20,local_res20,4);
@@ -41,7 +41,7 @@ int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
       }
     }
   }
-  else if (param_1 == 0x17) {
+  else if (family == 0x17) {
     local_res20[0] = 0;
     iVar1 = Ordinal_21((longlong)iVar1,0x29,0x1b,local_res20,4);
     if (iVar1 != 0) {
@@ -52,7 +52,7 @@ int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
                    "Call to setsockopt() failed, WSAGetLastError [%d]");
       uVar2 = 0xffffffff;
     }
-    if (param_3) {
+    if (broadcast) {
       if ((int)uVar2 == -1) goto LAB_14372d484;
       bdHandleAssert(false,"false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformsocket\\bdplatformsocket-xboxone.cpp"
@@ -65,7 +65,7 @@ int __cdecl bdPlatformSocket::create(ushort param_1,bool param_2,bool param_3)
                    ,"bdPlatformSocket::create",0x71,"Unknown Socket Family[%u] in create");
   }
   if ((int)uVar2 != -1) {
-    local_res20[0] = param_2 ^ 1;
+    local_res20[0] = blocking ^ 1;
     iVar1 = Ordinal_10((longlong)(int)uVar2,0x8004667e,local_res20);
     uVar2 = uVar2 & 0xffffffff;
     if (iVar1 != 0) {
@@ -82,11 +82,11 @@ LAB_14372d484:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *param_1,bdSockAddr *param_2,ushort param_3)
+bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *handle,bdSockAddr *addr,ushort port)
 
 {
   bdSocketStatusCode bVar1;
-  bdSockAddr *pbVar2;
+  bdSockAddr *addr_00;
   undefined1 auStackY_168 [32];
   bdSockAddr local_128;
   bdSockAddr local_a8;
@@ -98,25 +98,25 @@ bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *param_1,bdSockAddr *param
                ,"bdPlatformSocket::bind",0x90,
                "DEPRECATED: bdSockAddr now contains a port, please use the version below without a port parameter."
               );
-  bdSockAddr::bdSockAddr(&local_a8,param_2);
-  bdSockAddr::setPort(&local_a8,param_3);
-  pbVar2 = bdSockAddr::bdSockAddr(&local_128,&local_a8);
-  bVar1 = bind(param_1,pbVar2);
+  bdSockAddr::bdSockAddr(&local_a8,addr);
+  bdSockAddr::setPort(&local_a8,port);
+  addr_00 = bdSockAddr::bdSockAddr(&local_128,&local_a8);
+  bVar1 = bind(handle,addr_00);
   return bVar1;
 }
 
 
 // 14372CDE0  bind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:153)
 
-bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *param_1,bdSockAddr *param_2)
+bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *handle,bdSockAddr *addr)
 
 {
   int iVar1;
   sockaddr_storage *psVar2;
   
-  if (*param_1 != -1) {
-    psVar2 = bdSockAddr::getSockaddrStorage(param_2);
-    iVar1 = Ordinal_2((longlong)*param_1,psVar2,0x80);
+  if (*handle != -1) {
+    psVar2 = bdSockAddr::getSockaddrStorage(addr);
+    iVar1 = Ordinal_2((longlong)*handle,psVar2,0x80);
     if (iVar1 == 0) {
       return BD_NET_SUCCESS;
     }
@@ -140,8 +140,7 @@ bdSocketStatusCode __cdecl bdPlatformSocket::bind(int *param_1,bdSockAddr *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,ushort param_3,void *param_4,uint param_5)
+int __cdecl bdPlatformSocket::sendTo(int handle,bdSockAddr *addr,ushort port,void *data,uint length)
 
 {
   int iVar1;
@@ -155,9 +154,9 @@ bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,ushort param_3,void *pa
                ,"bdPlatformSocket::sendTo",0xd8,
                "DEPRECATED: bdSockAddr now contains a port, please use the version below without a port parameter."
               );
-  bdSockAddr::bdSockAddr(&local_b8,param_2);
-  bdSockAddr::setPort(&local_b8,param_3);
-  iVar1 = sendTo(param_1,&local_b8,param_4,param_5);
+  bdSockAddr::bdSockAddr(&local_b8,addr);
+  bdSockAddr::setPort(&local_b8,port);
+  iVar1 = sendTo(handle,&local_b8,data,length);
   return iVar1;
 }
 
@@ -166,7 +165,7 @@ bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,ushort param_3,void *pa
 // global s_totalBytesSent 1564c5d00 HighGlobal bdAtomic<unsigned___int64> (8)
 // global s_totalPacketsSent 1564c5d10 HighGlobal bdAtomic<unsigned___int64> (8)
 
-int __cdecl bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,void *param_3,uint param_4)
+int __cdecl bdPlatformSocket::sendTo(int handle,bdSockAddr *addr,void *data,uint length)
 
 {
   int iVar1;
@@ -181,14 +180,14 @@ int __cdecl bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,void *param
   
   uVar3 = (uint)((ulonglong)in_stack_ffffffffffffffa8 >> 0x20);
   uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-  if (param_1 == -1) {
+  if (handle == -1) {
     return -10;
   }
   local_res8[0] = 0;
-  local_20[0] = param_4;
-  local_18 = param_3;
-  psVar2 = bdSockAddr::getSockaddrStorage(param_2);
-  iVar1 = WSASendTo((longlong)param_1,local_20,1,local_res8,(ulonglong)uVar3 << 0x20,psVar2,
+  local_20[0] = length;
+  local_18 = data;
+  psVar2 = bdSockAddr::getSockaddrStorage(addr);
+  iVar1 = WSASendTo((longlong)handle,local_20,1,local_res8,(ulonglong)uVar3 << 0x20,psVar2,
                     CONCAT44(uVar4,0x80),0,0);
   if (-1 < iVar1) {
     LOCK();
@@ -239,7 +238,7 @@ int __cdecl bdPlatformSocket::sendTo(int param_1,bdSockAddr *param_2,void *param
 // global s_totalBytesSent 1564c5d00 HighGlobal bdAtomic<unsigned___int64> (8)
 // global s_totalPacketsSent 1564c5d10 HighGlobal bdAtomic<unsigned___int64> (8)
 
-int __cdecl bdPlatformSocket::sendMsg(int param_1,bdSockMsgHdr *param_2)
+int __cdecl bdPlatformSocket::sendMsg(int handle,bdSockMsgHdr *msg)
 
 {
   int iVar1;
@@ -256,23 +255,23 @@ int __cdecl bdPlatformSocket::sendMsg(int param_1,bdSockMsgHdr *param_2)
   undefined4 local_10;
   undefined4 local_c;
   
-  if (param_1 == -1) {
+  if (handle == -1) {
     return -10;
   }
-  local_48 = param_2->m_data;
-  if ((local_48 == (void *)0x0) && (param_2->m_dataLen != 0)) goto switchD_14372dde6_caseD_271f;
-  local_50[0] = param_2->m_dataLen;
+  local_48 = msg->m_data;
+  if ((local_48 == (void *)0x0) && (msg->m_dataLen != 0)) goto switchD_14372dde6_caseD_271f;
+  local_50[0] = msg->m_dataLen;
   local_34 = 0;
   local_24 = (undefined1  [16])0x0;
   local_14 = 0;
   local_c = 0;
-  local_40 = bdSockAddr::getSockaddrStorage(param_2->m_addr);
-  local_38 = bdSockAddr::getSockaddrLen(param_2->m_addr);
+  local_40 = bdSockAddr::getSockaddrStorage(msg->m_addr);
+  local_38 = bdSockAddr::getSockaddrLen(msg->m_addr);
   local_30 = local_50;
   local_28 = 1;
   local_10 = 0;
   local_res8[0] = 0;
-  iVar1 = WSASendMsg((longlong)param_1,&local_40,0,local_res8,0,0);
+  iVar1 = WSASendMsg((longlong)handle,&local_40,0,local_res8,0,0);
   if (iVar1 != -1) {
 LAB_14372dd7b:
     LOCK();
@@ -329,32 +328,32 @@ switchD_14372dde6_caseD_271f:
 
 // 14372DB50  sendMMsg  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:422)
 
-int __cdecl bdPlatformSocket::sendMMsg(int param_1,bdSockMsgHdr *param_2,uint param_3,uint *param_4)
+int __cdecl bdPlatformSocket::sendMMsg(int handle,bdSockMsgHdr *msgVec,uint msgVecLen,uint *numSent)
 
 {
   int iVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  *param_4 = 0;
-  bdHandleAssert(param_3 != 0,"(msgVecLen > 0)",
+  *numSent = 0;
+  bdHandleAssert(msgVecLen != 0,"(msgVecLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformsocket\\bdplatformsocket-xboxone.cpp"
                  ,"bdPlatformSocket::sendMMsg",0x1ac,"sendMMsg(): msgVecLen cannot be zero");
-  if (param_3 == 0) {
+  if (msgVecLen == 0) {
     iVar1 = -1;
   }
   else {
     uVar3 = 0;
-    *param_4 = param_3;
+    *numSent = msgVecLen;
     do {
-      iVar1 = sendMsg(param_1,param_2 + uVar3);
+      iVar1 = sendMsg(handle,msgVec + uVar3);
       if (iVar1 < 0) {
-        *param_4 = (uint)uVar3;
+        *numSent = (uint)uVar3;
         return iVar1;
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_3);
+    } while (uVar2 < msgVecLen);
     iVar1 = 0;
   }
   return iVar1;
@@ -364,8 +363,7 @@ int __cdecl bdPlatformSocket::sendMMsg(int param_1,bdSockMsgHdr *param_2,uint pa
 // 14372D790  receiveFrom  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:455)
 
 int __cdecl
-bdPlatformSocket::receiveFrom
-          (int param_1,bdSockAddr *param_2,ushort *param_3,void *param_4,uint param_5)
+bdPlatformSocket::receiveFrom(int handle,bdSockAddr *addr,ushort *port,void *data,uint size)
 
 {
   ushort uVar1;
@@ -376,10 +374,10 @@ bdPlatformSocket::receiveFrom
                ,"bdPlatformSocket::receiveFrom",0x1c8,
                "DEPRECATED: bdSockAddr now contains a port, please use the version below without a port parameter."
               );
-  iVar2 = receiveFrom(param_1,param_2,param_4,param_5);
+  iVar2 = receiveFrom(handle,addr,data,size);
   if (iVar2 != 0) {
-    uVar1 = bdSockAddr::getPort(param_2);
-    *param_3 = uVar1;
+    uVar1 = bdSockAddr::getPort(addr);
+    *port = uVar1;
   }
   return iVar2;
 }
@@ -389,8 +387,7 @@ bdPlatformSocket::receiveFrom
 // global s_totalBytesRecvd 1564c5cf8 HighGlobal bdAtomic<unsigned___int64> (8)
 // global s_totalPacketsRecvd 1564c5d08 HighGlobal bdAtomic<unsigned___int64> (8)
 
-int __cdecl
-bdPlatformSocket::receiveFrom(int param_1,bdSockAddr *param_2,void *param_3,uint param_4)
+int __cdecl bdPlatformSocket::receiveFrom(int handle,bdSockAddr *addr,void *data,uint size)
 
 {
   int iVar1;
@@ -402,16 +399,16 @@ bdPlatformSocket::receiveFrom(int param_1,bdSockAddr *param_2,void *param_3,uint
   uint local_18 [2];
   void *local_10;
   
-  if (param_1 == -1) {
+  if (handle == -1) {
     return -10;
   }
   local_res8[0] = 0;
   local_24 = 0;
   local_28 = 0x80;
-  local_18[0] = param_4;
-  local_10 = param_3;
-  psVar2 = bdSockAddr::getSockaddrStorage(param_2);
-  local_20 = WSARecvFrom((longlong)param_1,local_18,1,local_res8,&local_24,psVar2,&local_28,0,0);
+  local_18[0] = size;
+  local_10 = data;
+  psVar2 = bdSockAddr::getSockaddrStorage(addr);
+  local_20 = WSARecvFrom((longlong)handle,local_18,1,local_res8,&local_24,psVar2,&local_28,0,0);
   if (local_20 != -1) {
     LOCK();
     s_totalBytesRecvd.m_value = s_totalBytesRecvd.m_value + (ulonglong)local_res8[0] + 0x30;
@@ -460,17 +457,17 @@ bdPlatformSocket::receiveFrom(int param_1,bdSockAddr *param_2,void *param_3,uint
 
 // 14372D070  close  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:561)
 
-bool __cdecl bdPlatformSocket::close(int *param_1)
+bool __cdecl bdPlatformSocket::close(int *handle)
 
 {
   int iVar1;
   bool bVar2;
   
-  bVar2 = *param_1 == -1;
+  bVar2 = *handle == -1;
   if (!bVar2) {
-    iVar1 = Ordinal_3((longlong)*param_1);
+    iVar1 = Ordinal_3((longlong)*handle);
     bVar2 = iVar1 == 0;
-    *param_1 = -1;
+    *handle = -1;
   }
   return bVar2;
 }
@@ -491,7 +488,7 @@ void __cdecl bdPlatformSocket::unregisterThread(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uint __cdecl
-bdPlatformSocket::getHostByName(char *param_1,bdSockAddr *param_2,uint param_3,int param_4)
+bdPlatformSocket::getHostByName(char *name,bdSockAddr *addresses,uint numAddresses,int __formal)
 
 {
   int iVar1;
@@ -499,8 +496,8 @@ bdPlatformSocket::getHostByName(char *param_1,bdSockAddr *param_2,uint param_3,i
   uint uVar3;
   ulonglong uVar4;
   undefined1 auStackY_a8 [32];
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   longlong local_68;
   uint local_60 [12];
   undefined8 local_30;
@@ -522,41 +519,41 @@ bdPlatformSocket::getHostByName(char *param_1,bdSockAddr *param_2,uint param_3,i
   local_60[2] = 2;
   local_60[3] = 0;
   local_68 = 0;
-  iVar1 = isalpha((int)*param_1);
+  iVar1 = isalpha((int)*name);
   if (iVar1 == 0) {
     local_60[0] = local_60[0] | 4;
   }
-  iVar1 = getaddrinfo(param_1,0,local_60,&local_68);
+  iVar1 = getaddrinfo(name,0,local_60,&local_68);
   if ((iVar1 == 0) && (local_68 != 0)) {
     lVar2 = local_68;
     uVar3 = 0;
-    if (param_3 != 0) {
+    if (numAddresses != 0) {
       do {
         uVar3 = (uint)uVar4;
         if (lVar2 == 0) break;
         local_30 = 0;
         memcpy(&local_30,*(void **)(lVar2 + 0x20),*(size_t *)(lVar2 + 0x10));
-        bdSockAddr::set(param_2 + uVar4,local_30._4_4_);
+        bdSockAddr::set(addresses + uVar4,local_30._4_4_);
         lVar2 = *(longlong *)(lVar2 + 0x28);
         uVar3 = uVar3 + 1;
         uVar4 = (ulonglong)uVar3;
-      } while (uVar3 < param_3);
+      } while (uVar3 < numAddresses);
     }
     freeaddrinfo(local_68);
   }
   else {
     iVar1 = Ordinal_111();
     if (iVar1 == 0x2af9) {
-      pcVar6 = "Host Not Found [%s]";
-      uVar5 = 0x27d;
+      format = "Host Not Found [%s]";
+      line = 0x27d;
     }
     else {
-      pcVar6 = "getHostByName: Error [%d]";
-      uVar5 = 0x281;
+      format = "getHostByName: Error [%d]";
+      line = 0x281;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdPlatformSocket",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformsocket\\bdplatformsocket-xboxone.cpp"
-                 ,"bdPlatformSocket::getHostByName",uVar5,pcVar6);
+                 ,"bdPlatformSocket::getHostByName",line,format);
   }
   return uVar3;
 }
@@ -564,7 +561,7 @@ bdPlatformSocket::getHostByName(char *param_1,bdSockAddr *param_2,uint param_3,i
 
 // 14372CDD0  abortGetHostByName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:651)
 
-void __cdecl bdPlatformSocket::abortGetHostByName(int param_1)
+void __cdecl bdPlatformSocket::abortGetHostByName(int __formal)
 
 {
   return;
@@ -573,28 +570,28 @@ void __cdecl bdPlatformSocket::abortGetHostByName(int param_1)
 
 // 14372E3A0  setSendBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:656)
 
-int __cdecl bdPlatformSocket::setSendBufferSize(int param_1,int param_2)
+int __cdecl bdPlatformSocket::setSendBufferSize(int handle,int sendBufferSize)
 
 {
   int iVar1;
   int local_res10 [6];
   
-  local_res10[0] = param_2;
-  iVar1 = bdPlatformSocketHelper::setSocketOption(param_1,0x1001,local_res10,4);
+  local_res10[0] = sendBufferSize;
+  iVar1 = bdPlatformSocketHelper::setSocketOption(handle,0x1001,local_res10,4);
   return iVar1;
 }
 
 
 // 14372E370  setRecvBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:661)
 
-int __cdecl bdPlatformSocket::setRecvBufferSize(int param_1,int param_2)
+int __cdecl bdPlatformSocket::setRecvBufferSize(int handle,int recvBufferSize)
 
 {
   int iVar1;
   int local_res10 [6];
   
-  local_res10[0] = param_2;
-  iVar1 = bdPlatformSocketHelper::setSocketOption(param_1,0x1002,local_res10,4);
+  local_res10[0] = recvBufferSize;
+  iVar1 = bdPlatformSocketHelper::setSocketOption(handle,0x1002,local_res10,4);
   return iVar1;
 }
 
@@ -602,15 +599,15 @@ int __cdecl bdPlatformSocket::setRecvBufferSize(int param_1,int param_2)
 // 14372E3D0  setSocketOption  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdplatformsocket-xboxone.cpp:669)
 
 int __cdecl
-bdPlatformSocketHelper::setSocketOption(int param_1,int param_2,void *param_3,uint param_4)
+bdPlatformSocketHelper::setSocketOption(int handle,int option,void *optionValue,uint optionLen)
 
 {
   int iVar1;
   
-  if (param_1 == -1) {
+  if (handle == -1) {
     return -10;
   }
-  iVar1 = Ordinal_21((longlong)param_1,0xffff,param_2,param_3,param_4);
+  iVar1 = Ordinal_21((longlong)handle,0xffff,option,optionValue,optionLen);
   return iVar1;
 }
 

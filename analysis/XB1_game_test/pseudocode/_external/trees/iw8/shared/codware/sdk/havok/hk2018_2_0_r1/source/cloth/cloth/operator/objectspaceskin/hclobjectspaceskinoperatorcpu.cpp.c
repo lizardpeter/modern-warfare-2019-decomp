@@ -4,14 +4,14 @@
 
 hclObjectSpaceSkinOperator * __thiscall
 hclObjectSpaceSkinOperator::hclObjectSpaceSkinOperator
-          (hclObjectSpaceSkinOperator *this,hclOperatorType param_1)
+          (hclObjectSpaceSkinOperator *this,hclOperatorType type)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x7fffffff;
-  *(hclOperatorType *)((longlong)&this->_padding_ + 4) = param_1;
+  *(hclOperatorType *)((longlong)&this->_padding_ + 4) = type;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x80000000;
@@ -96,7 +96,7 @@ hclObjectSpaceSkinOperator::~hclObjectSpaceSkinOperator(hclObjectSpaceSkinOperat
 
 void __thiscall
 hclObjectSpaceSkinOperator::getTransformSetUsage
-          (hclObjectSpaceSkinOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclObjectSpaceSkinOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   int iVar1;
@@ -107,7 +107,7 @@ hclObjectSpaceSkinOperator::getTransformSetUsage
     lVar2 = 0;
     do {
       hclTransformSetUsageTracker::flagTransformRead
-                (param_1,this->m_transformSetIndex,
+                (tracker,this->m_transformSetIndex,
                  (uint)*(ushort *)(*(longlong *)&this->m_transformSubset + lVar2 * 2),
                  COMPONENT_TRANSFORM);
       lVar2 = lVar2 + 1;
@@ -115,7 +115,7 @@ hclObjectSpaceSkinOperator::getTransformSetUsage
     return;
   }
   hclObjectSpaceDeformer::flagTransformsRead
-            (&this->m_objectSpaceDeformer,param_1,this->m_transformSetIndex);
+            (&this->m_objectSpaceDeformer,tracker,this->m_transformSetIndex);
   return;
 }
 

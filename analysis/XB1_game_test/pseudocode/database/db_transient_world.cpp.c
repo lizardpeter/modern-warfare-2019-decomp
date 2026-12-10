@@ -103,27 +103,27 @@ void __cdecl DB_TransientWorld_Init(void)
 
 // 1404993B0  DB_GfxWorldTransientZone_SetValid  (database/db_transient_world.cpp:37)
 
-void __cdecl DB_GfxWorldTransientZone_SetValid(uint param_1)
+void __cdecl DB_GfxWorldTransientZone_SetValid(uint index)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_dbTransientWorldGlob.gfxWorldTransientZone.array + (param_1 >> 5);
-  if ((s_dbTransientWorldGlob.gfxWorldTransientZone.array[param_1 >> 5] & uVar2) != 0) {
+  uVar2 = 0x80000000 >> ((byte)index & 0x1f);
+  puVar1 = s_dbTransientWorldGlob.gfxWorldTransientZone.array + (index >> 5);
+  if ((s_dbTransientWorldGlob.gfxWorldTransientZone.array[index >> 5] & uVar2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x26
                        ,ASSERT_TYPE_ASSERT,
                        "(!s_dbTransientWorldGlob.gfxWorldTransientZone.testBit( index ))","%s");
   }
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
@@ -136,19 +136,19 @@ void __cdecl DB_GfxWorldTransientZone_SetValid(uint param_1)
 
 // 140499300  DB_GfxWorldTransientZone_ResetValid  (database/db_transient_world.cpp:44)
 
-void __cdecl DB_GfxWorldTransientZone_ResetValid(uint param_1)
+void __cdecl DB_GfxWorldTransientZone_ResetValid(uint index)
 
 {
   uint *puVar1;
   
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = s_dbTransientWorldGlob.gfxWorldTransientZone.array + (param_1 >> 5);
-  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  puVar1 = s_dbTransientWorldGlob.gfxWorldTransientZone.array + (index >> 5);
+  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)index & 0x1f));
   return;
 }
 
@@ -178,11 +178,11 @@ void __cdecl DB_GfxWorldTransientZone_Fixup(void)
 {
   bool bVar1;
   uint uVar2;
-  GfxWorldTransientZone *pGVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  GfxWorldTransientZone *zone;
+  uint uVar3;
+  ulonglong uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"DB_GfxWorldTransientZone_Fixup");
   bVar1 = Sys_IsMainThread();
@@ -191,16 +191,16 @@ void __cdecl DB_GfxWorldTransientZone_Fixup(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x36
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar5 = 1;
+  uVar4 = 1;
   uVar2 = 0;
   if (1 < s_world.draw.transientZoneCount) {
     do {
-      s_world.draw.transientZones[uVar5] = (GfxWorldTransientZone *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < s_world.draw.transientZoneCount);
+      s_world.draw.transientZones[uVar4] = (GfxWorldTransientZone *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < s_world.draw.transientZoneCount);
   }
-  uVar4 = s_dbTransientWorldGlob.gfxWorldTransientZone.array[0];
+  uVar3 = s_dbTransientWorldGlob.gfxWorldTransientZone.array[0];
   if (0x720 < s_world.draw.transientZoneCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x3d
@@ -209,31 +209,31 @@ void __cdecl DB_GfxWorldTransientZone_Fixup(void)
                        ,"%s <= %s\n\t%u, %u");
   }
   while( true ) {
-    while (uVar4 == 0) {
+    while (uVar3 == 0) {
       uVar2 = uVar2 + 1;
       if (0x38 < uVar2) {
         Sys_ProfEndNamedEvent();
         return;
       }
-      uVar4 = s_dbTransientWorldGlob.gfxWorldTransientZone.array[uVar2];
+      uVar3 = s_dbTransientWorldGlob.gfxWorldTransientZone.array[uVar2];
     }
-    uVar7 = LZCOUNT(uVar4);
-    if (0x1f < uVar7) {
+    uVar6 = LZCOUNT(uVar3);
+    if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar6 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-    if ((uVar6 & uVar4) == 0) {
+    uVar5 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+    if ((uVar5 & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    pGVar3 = DB_GetGfxWorldTransientZoneAtIndex(uVar2 * 0x20 + uVar7);
-    bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(pGVar3);
+    zone = DB_GetGfxWorldTransientZoneAtIndex(uVar2 * 0x20 + uVar6);
+    bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(zone);
     if (!bVar1) break;
-    if (0x5ff < pGVar3->transientZoneIndex) {
+    if (0x5ff < zone->transientZoneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",
                          0x48,ASSERT_TYPE_ASSERT,
@@ -242,8 +242,8 @@ void __cdecl DB_GfxWorldTransientZone_Fixup(void)
                          "transientZoneIndex doesn\'t index ARRAY_COUNT( s_world.draw.transientZones )\n\t%i not in [0, %i)"
                         );
     }
-    s_world.draw.transientZones[pGVar3->transientZoneIndex] = pGVar3;
-    uVar4 = uVar4 & ~uVar6;
+    s_world.draw.transientZones[zone->transientZoneIndex] = zone;
+    uVar3 = uVar3 & ~uVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x45,
@@ -256,10 +256,10 @@ void __cdecl DB_GfxWorldTransientZone_Fixup(void)
 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 
-bool __cdecl DB_GfxWorldTransientZone_IsValidTransientZone(GfxWorldTransientZone *param_1)
+bool __cdecl DB_GfxWorldTransientZone_IsValidTransientZone(GfxWorldTransientZone *zone)
 
 {
-  if ((param_1->transientZoneIndex != 0xffff) && (param_1->transientZoneIndex != 0)) {
+  if ((zone->transientZoneIndex != 0xffff) && (zone->transientZoneIndex != 0)) {
     return true;
   }
   return false;
@@ -268,27 +268,27 @@ bool __cdecl DB_GfxWorldTransientZone_IsValidTransientZone(GfxWorldTransientZone
 
 // 140498E50  DB_FxWorldTransientZone_SetValid  (database/db_transient_world.cpp:95)
 
-void __cdecl DB_FxWorldTransientZone_SetValid(uint param_1)
+void __cdecl DB_FxWorldTransientZone_SetValid(uint index)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_dbTransientWorldGlob.fxWorldTransientZone.array + (param_1 >> 5);
-  if ((s_dbTransientWorldGlob.fxWorldTransientZone.array[param_1 >> 5] & uVar2) != 0) {
+  uVar2 = 0x80000000 >> ((byte)index & 0x1f);
+  puVar1 = s_dbTransientWorldGlob.fxWorldTransientZone.array + (index >> 5);
+  if ((s_dbTransientWorldGlob.fxWorldTransientZone.array[index >> 5] & uVar2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x60
                        ,ASSERT_TYPE_ASSERT,
                        "(!s_dbTransientWorldGlob.fxWorldTransientZone.testBit( index ))","%s");
   }
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
@@ -301,19 +301,19 @@ void __cdecl DB_FxWorldTransientZone_SetValid(uint param_1)
 
 // 140498DA0  DB_FxWorldTransientZone_ResetValid  (database/db_transient_world.cpp:102)
 
-void __cdecl DB_FxWorldTransientZone_ResetValid(uint param_1)
+void __cdecl DB_FxWorldTransientZone_ResetValid(uint index)
 
 {
   uint *puVar1;
   
-  if (0x71f < param_1) {
+  if (0x71f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = s_dbTransientWorldGlob.fxWorldTransientZone.array + (param_1 >> 5);
-  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  puVar1 = s_dbTransientWorldGlob.fxWorldTransientZone.array + (index >> 5);
+  *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)index & 0x1f));
   return;
 }
 
@@ -342,11 +342,11 @@ void __cdecl DB_FxWorldTransientZone_Fixup(void)
 {
   bool bVar1;
   uint uVar2;
-  FxWorldTransientZone *pFVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  FxWorldTransientZone *zone;
+  uint uVar3;
+  ulonglong uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"DB_FxWorldTransientZone_Fixup");
   bVar1 = Sys_IsMainThread();
@@ -355,16 +355,16 @@ void __cdecl DB_FxWorldTransientZone_Fixup(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x70
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar5 = 1;
+  uVar4 = 1;
   uVar2 = 0;
   if (1 < fxWorld.transientZoneCount) {
     do {
-      fxWorld.transientZones[uVar5] = (FxWorldTransientZone *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < fxWorld.transientZoneCount);
+      fxWorld.transientZones[uVar4] = (FxWorldTransientZone *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < fxWorld.transientZoneCount);
   }
-  uVar4 = s_dbTransientWorldGlob.fxWorldTransientZone.array[0];
+  uVar3 = s_dbTransientWorldGlob.fxWorldTransientZone.array[0];
   if (0x720 < fxWorld.transientZoneCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x77
@@ -373,31 +373,31 @@ void __cdecl DB_FxWorldTransientZone_Fixup(void)
                        "%s <= %s\n\t%u, %u");
   }
   while( true ) {
-    while (uVar4 == 0) {
+    while (uVar3 == 0) {
       uVar2 = uVar2 + 1;
       if (0x38 < uVar2) {
         Sys_ProfEndNamedEvent();
         return;
       }
-      uVar4 = s_dbTransientWorldGlob.fxWorldTransientZone.array[uVar2];
+      uVar3 = s_dbTransientWorldGlob.fxWorldTransientZone.array[uVar2];
     }
-    uVar7 = LZCOUNT(uVar4);
-    if (0x1f < uVar7) {
+    uVar6 = LZCOUNT(uVar3);
+    if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar6 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-    if ((uVar6 & uVar4) == 0) {
+    uVar5 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+    if ((uVar5 & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    pFVar3 = DB_GetFxWorldTransientZoneAtIndex(uVar2 * 0x20 + uVar7);
-    bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(pFVar3);
+    zone = DB_GetFxWorldTransientZoneAtIndex(uVar2 * 0x20 + uVar6);
+    bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(zone);
     if (!bVar1) break;
-    if (0x5ff < pFVar3->transientZoneIndex) {
+    if (0x5ff < zone->transientZoneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",
                          0x82,ASSERT_TYPE_ASSERT,
@@ -406,8 +406,8 @@ void __cdecl DB_FxWorldTransientZone_Fixup(void)
                          "transientZoneIndex doesn\'t index ARRAY_COUNT( fxWorld.transientZones )\n\t%i not in [0, %i)"
                         );
     }
-    fxWorld.transientZones[pFVar3->transientZoneIndex] = pFVar3;
-    uVar4 = uVar4 & ~uVar6;
+    fxWorld.transientZones[zone->transientZoneIndex] = zone;
+    uVar3 = uVar3 & ~uVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_world.cpp",0x7f,
@@ -418,10 +418,10 @@ void __cdecl DB_FxWorldTransientZone_Fixup(void)
 
 // 140498D80  DB_FxWorldTransientZone_IsValidTransientZone  (database/db_transient_world.cpp:137)
 
-bool __cdecl DB_FxWorldTransientZone_IsValidTransientZone(FxWorldTransientZone *param_1)
+bool __cdecl DB_FxWorldTransientZone_IsValidTransientZone(FxWorldTransientZone *zone)
 
 {
-  if ((param_1->transientZoneIndex != 0xffff) && (param_1->transientZoneIndex != 0)) {
+  if ((zone->transientZoneIndex != 0xffff) && (zone->transientZoneIndex != 0)) {
     return true;
   }
   return false;

@@ -13,14 +13,14 @@ void __cdecl _dynamic_initializer_for__cLocale__(void)
 
 // 142B08280  toUpper  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:44)
 
-char __cdecl hkString::toUpper(char param_1)
+char __cdecl hkString::toUpper(char c)
 
 {
   char cVar1;
   
-  cVar1 = param_1 + -0x20;
-  if (0x19 < (byte)(param_1 + 0x9fU)) {
-    cVar1 = param_1;
+  cVar1 = c + -0x20;
+  if (0x19 < (byte)(c + 0x9fU)) {
+    cVar1 = c;
   }
   return cVar1;
 }
@@ -28,14 +28,14 @@ char __cdecl hkString::toUpper(char param_1)
 
 // 142B08260  toLower  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:50)
 
-char __cdecl hkString::toLower(char param_1)
+char __cdecl hkString::toLower(char c)
 
 {
   char cVar1;
   
-  cVar1 = param_1 + ' ';
-  if (0x19 < (byte)(param_1 + 0xbfU)) {
-    cVar1 = param_1;
+  cVar1 = c + ' ';
+  if (0x19 < (byte)(c + 0xbfU)) {
+    cVar1 = c;
   }
   return cVar1;
 }
@@ -43,10 +43,10 @@ char __cdecl hkString::toLower(char param_1)
 
 // 142B07C10  isNullOrEmpty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:57)
 
-bool __cdecl hkString::isNullOrEmpty(char *param_1)
+bool __cdecl hkString::isNullOrEmpty(char *s)
 
 {
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((s != (char *)0x0) && (*s != '\0')) {
     return false;
   }
   return true;
@@ -55,15 +55,14 @@ bool __cdecl hkString::isNullOrEmpty(char *param_1)
 
 // 142B08430  vsnPrintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:63)
 
-int __cdecl hkString::vsnPrintf(char *param_1,int param_2,int param_3,char *param_4,char *param_5)
+int __cdecl hkString::vsnPrintf(char *buf,int bufBytes,int len,char *fmt,char *args)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s
-                    (*puVar2,param_1,(longlong)param_2,(longlong)param_3,param_4,0,param_5);
+  iVar1 = __stdio_common_vsnprintf_s(*puVar2,buf,(longlong)bufBytes,(longlong)len,fmt,0,args);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -73,25 +72,25 @@ int __cdecl hkString::vsnPrintf(char *param_1,int param_2,int param_3,char *para
 
 // 142B07D10  snprintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:75)
 
-int __cdecl hkString::snprintf(char *param_1,int param_2,char *param_3)
+int __cdecl hkString::snprintf(char *buf,int n,char *fmt)
 
 {
   int iVar1;
   char local_res20 [8];
   
-  iVar1 = vsnPrintf(param_1,param_2,param_2,param_3,local_res20);
+  iVar1 = vsnPrintf(buf,n,n,fmt,local_res20);
   return iVar1;
 }
 
 
 // 142B07CE0  snPrintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:85)
 
-int __cdecl hkString::snPrintf(char *param_1,int param_2,int param_3,char *param_4)
+int __cdecl hkString::snPrintf(char *buf,int bufBytes,int n,char *fmt)
 
 {
   int iVar1;
   
-  iVar1 = vsnPrintf(param_1,param_2,param_3,param_4,&stack0x00000028);
+  iVar1 = vsnPrintf(buf,bufBytes,n,fmt,&stack0x00000028);
   return iVar1;
 }
 
@@ -99,7 +98,7 @@ int __cdecl hkString::snPrintf(char *param_1,int param_2,int param_3,char *param
 // 142B07D50  sprintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:94)
 // global cLocale 1564aca20 HighGlobal __crt_locale_pointers * (8)
 
-int __cdecl hkString::sprintf(char *param_1,char *param_2)
+int __cdecl hkString::sprintf(char *buf,char *fmt)
 
 {
   int iVar1;
@@ -107,8 +106,7 @@ int __cdecl hkString::sprintf(char *param_1,char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf
-                    (*puVar2 | 1,param_1,0xffffffffffffffff,param_2,cLocale,local_res18);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 1,buf,0xffffffffffffffff,fmt,cLocale,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -118,19 +116,19 @@ int __cdecl hkString::sprintf(char *param_1,char *param_2)
 
 // 142B07EA0  strCmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:103)
 
-int __cdecl hkString::strCmp(char *param_1,char *param_2)
+int __cdecl hkString::strCmp(char *a,char *b)
 
 {
   byte bVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)b - (longlong)a;
   do {
-    bVar1 = *param_1;
-    if (bVar1 != param_1[lVar2]) {
-      return -(uint)(bVar1 < (byte)param_1[lVar2]) | 1;
+    bVar1 = *a;
+    if (bVar1 != a[lVar2]) {
+      return -(uint)(bVar1 < (byte)a[lVar2]) | 1;
     }
-    param_1 = param_1 + 1;
+    a = a + 1;
   } while (bVar1 != 0);
   return 0;
 }
@@ -138,21 +136,21 @@ int __cdecl hkString::strCmp(char *param_1,char *param_2)
 
 // 142B080F0  strNcmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:110)
 
-int __cdecl hkString::strNcmp(char *param_1,char *param_2,int param_3)
+int __cdecl hkString::strNcmp(char *a,char *b,int n)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b080f3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = strncmp(param_1,param_2,(ulonglong)(uint)param_3);
+  iVar1 = strncmp(a,b,(ulonglong)(uint)n);
   return iVar1;
 }
 
 
 // 142B07DD0  strCasecmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:117)
 
-int __cdecl hkString::strCasecmp(char *param_1,char *param_2)
+int __cdecl hkString::strCasecmp(char *a,char *b)
 
 {
   char cVar1;
@@ -162,13 +160,12 @@ int __cdecl hkString::strCasecmp(char *param_1,char *param_2)
   longlong lVar5;
   
   lVar5 = 0;
-  for (pcVar4 = param_2; pcVar4[(longlong)param_1 - (longlong)param_2] != '\0'; pcVar4 = pcVar4 + 1)
-  {
+  for (pcVar4 = b; pcVar4[(longlong)a - (longlong)b] != '\0'; pcVar4 = pcVar4 + 1) {
     cVar2 = *pcVar4;
     if (cVar2 == '\0') {
       return 1;
     }
-    cVar1 = toLower(pcVar4[(longlong)param_1 - (longlong)param_2]);
+    cVar1 = toLower(pcVar4[(longlong)a - (longlong)b]);
     cVar2 = toLower(cVar2);
     if (cVar1 < cVar2) goto LAB_142b07e39;
     if (cVar2 < cVar1) {
@@ -176,7 +173,7 @@ int __cdecl hkString::strCasecmp(char *param_1,char *param_2)
     }
     lVar5 = lVar5 + 1;
   }
-  if (param_2[lVar5] == '\0') {
+  if (b[lVar5] == '\0') {
     iVar3 = 0;
   }
   else {
@@ -189,18 +186,17 @@ LAB_142b07e39:
 
 // 142B08030  strNcasecmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:151)
 
-int __cdecl hkString::strNcasecmp(char *param_1,char *param_2,int param_3)
+int __cdecl hkString::strNcasecmp(char *a,char *b,int n)
 
 {
   char cVar1;
   char cVar2;
   char *pcVar3;
   
-  pcVar3 = param_2;
+  pcVar3 = b;
   while( true ) {
-    cVar1 = pcVar3[(longlong)param_1 - (longlong)param_2];
-    if (((cVar1 == '\0') && (*pcVar3 == '\0')) ||
-       ((longlong)param_3 <= (longlong)pcVar3 - (longlong)param_2)) {
+    cVar1 = pcVar3[(longlong)a - (longlong)b];
+    if (((cVar1 == '\0') && (*pcVar3 == '\0')) || ((longlong)n <= (longlong)pcVar3 - (longlong)b)) {
       return 0;
     }
     if (cVar1 == '\0') {
@@ -224,25 +220,25 @@ int __cdecl hkString::strNcasecmp(char *param_1,char *param_2,int param_3)
 
 // 142B07ED0  strCpy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:185)
 
-void __cdecl hkString::strCpy(char *param_1,int param_2,char *param_3)
+void __cdecl hkString::strCpy(char *dst,int dstBytes,char *src)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142b07ed3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  strcpy_s(param_1,(longlong)param_2,param_3);
+  strcpy_s(dst,(longlong)dstBytes,src);
   return;
 }
 
 
 // 142B08100  strNcpy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:196)
 
-void __cdecl hkString::strNcpy(char *param_1,int param_2,char *param_3,int param_4)
+void __cdecl hkString::strNcpy(char *dst,int dstBytes,char *src,int n)
 
 {
-  if (0 < param_4) {
+  if (0 < n) {
                     /* WARNING: Could not recover jumptable at 0x000142b0810b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    strncpy_s(param_1,(longlong)param_2,param_3,(ulonglong)(uint)param_4);
+    strncpy_s(dst,(longlong)dstBytes,src,(ulonglong)(uint)n);
     return;
   }
   return;
@@ -251,7 +247,7 @@ void __cdecl hkString::strNcpy(char *param_1,int param_2,char *param_3,int param
 
 // 142B07FC0  strLen  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:211)
 
-int __cdecl hkString::strLen(char *param_1)
+int __cdecl hkString::strLen(char *src)
 
 {
   longlong lVar1;
@@ -259,21 +255,21 @@ int __cdecl hkString::strLen(char *param_1)
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (src[lVar1] != '\0');
   return (int)lVar1;
 }
 
 
 // 142B07710  atoi  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:217)
 
-int __cdecl hkString::atoi(char *param_1,int param_2)
+int __cdecl hkString::atoi(char *in,int base)
 
 {
   ulong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b07715. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = strtoul(param_1,(char **)0x0,param_2);
+  uVar1 = strtoul(in,(char **)0x0,base);
   return uVar1;
 }
 
@@ -281,14 +277,14 @@ int __cdecl hkString::atoi(char *param_1,int param_2)
 // 142B07720  atoll  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:222)
 // global cLocale 1564aca20 HighGlobal __crt_locale_pointers * (8)
 
-long64 __cdecl hkString::atoll(char *param_1,int param_2)
+long64 __cdecl hkString::atoll(char *in,int base)
 
 {
   longlong lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b0772c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = _strtoi64_l(param_1,(char **)0x0,param_2,(_locale_t)cLocale);
+  lVar1 = _strtoi64_l(in,(char **)0x0,base,(_locale_t)cLocale);
   return lVar1;
 }
 
@@ -296,14 +292,14 @@ long64 __cdecl hkString::atoll(char *param_1,int param_2)
 // 142B07740  atoull  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:227)
 // global cLocale 1564aca20 HighGlobal __crt_locale_pointers * (8)
 
-ulong64 __cdecl hkString::atoull(char *param_1,int param_2)
+ulong64 __cdecl hkString::atoull(char *in,int base)
 
 {
   ulonglong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b0774c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = _strtoui64_l(param_1,(char **)0x0,param_2,(_locale_t)cLocale);
+  uVar1 = _strtoui64_l(in,(char **)0x0,base,(_locale_t)cLocale);
   return uVar1;
 }
 
@@ -311,12 +307,12 @@ ulong64 __cdecl hkString::atoull(char *param_1,int param_2)
 // 142B076E0  atof  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:232)
 // global cLocale 1564aca20 HighGlobal __crt_locale_pointers * (8)
 
-float __cdecl hkString::atof(char *param_1)
+float __cdecl hkString::atof(char *in)
 
 {
   double dVar1;
   
-  dVar1 = _strtod_l(param_1,(char **)0x0,(_locale_t)cLocale);
+  dVar1 = _strtod_l(in,(char **)0x0,(_locale_t)cLocale);
   return (float)dVar1;
 }
 
@@ -324,56 +320,56 @@ float __cdecl hkString::atof(char *param_1)
 // 142B076C0  atod  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:237)
 // global cLocale 1564aca20 HighGlobal __crt_locale_pointers * (8)
 
-double __cdecl hkString::atod(char *param_1)
+double __cdecl hkString::atod(char *in)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b076c9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = _strtod_l(param_1,(char **)0x0,(_locale_t)cLocale);
+  dVar1 = _strtod_l(in,(char **)0x0,(_locale_t)cLocale);
   return dVar1;
 }
 
 
 // 142B08200  strStr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:242)
 
-char * __cdecl hkString::strStr(char *param_1,char *param_2)
+char * __cdecl hkString::strStr(char *haystack,char *needle)
 
 {
   char *pcVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3b3c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = strstr(param_1,param_2);
+  pcVar1 = strstr(haystack,needle);
   return pcVar1;
 }
 
 
 // 142B07E80  strChr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:247)
 
-char * __cdecl hkString::strChr(char *param_1,int param_2)
+char * __cdecl hkString::strChr(char *haystack,int needle)
 
 {
   char *pcVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3b18. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = strchr(param_1,param_2);
+  pcVar1 = strchr(haystack,needle);
   return pcVar1;
 }
 
 
 // 142B081F0  strRchr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:252)
 
-char * __cdecl hkString::strRchr(char *param_1,int param_2)
+char * __cdecl hkString::strRchr(char *haystack,int needle)
 
 {
   char *pcVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3b54. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = strrchr(param_1,param_2);
+  pcVar1 = strrchr(haystack,needle);
   return pcVar1;
 }
 
@@ -381,58 +377,59 @@ char * __cdecl hkString::strRchr(char *param_1,int param_2)
 // 142B082A0  tokenize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:257)
 
 void __cdecl
-hkString::tokenize(char *param_1,char *param_2,char *param_3,
-                  hkArray<hkStringView,hkContainerHeapAllocator> *param_4)
+hkString::tokenize(char *string,char *seperators,char *whitespace,
+                  hkArray<hkStringView,hkContainerHeapAllocator> *tokensOut)
 
 {
   char cVar1;
   char *pcVar2;
   char *pcVar3;
   char *pcVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar5;
+  uint uVar6;
   
-  *(undefined4 *)&param_4->field_0x8 = 0;
-  cVar1 = *param_1;
+  *(undefined4 *)&tokensOut->field_0x8 = 0;
+  cVar1 = *string;
   while (cVar1 != '\0') {
-    if (param_3 != (char *)0x0) {
-      cVar1 = *param_1;
-      while ((cVar1 != '\0' && (pcVar2 = strchr(param_3,(int)cVar1), pcVar2 != (char *)0x0))) {
-        cVar1 = param_1[1];
-        param_1 = param_1 + 1;
+    if (whitespace != (char *)0x0) {
+      cVar1 = *string;
+      while ((cVar1 != '\0' && (pcVar2 = strchr(whitespace,(int)cVar1), pcVar2 != (char *)0x0))) {
+        cVar1 = string[1];
+        string = string + 1;
       }
     }
-    cVar1 = *param_1;
-    pcVar2 = param_1;
-    while ((cVar1 != '\0' && (pcVar3 = strchr(param_2,(int)cVar1), pcVar3 == (char *)0x0))) {
+    cVar1 = *string;
+    pcVar2 = string;
+    while ((cVar1 != '\0' && (pcVar3 = strchr(seperators,(int)cVar1), pcVar3 == (char *)0x0))) {
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 1;
     }
     pcVar3 = pcVar2 + -1;
-    if (param_3 != (char *)0x0) {
-      while ((param_1 < pcVar3 && (pcVar4 = strchr(param_3,(int)*pcVar3), pcVar4 != (char *)0x0))) {
+    if (whitespace != (char *)0x0) {
+      while ((string < pcVar3 && (pcVar4 = strchr(whitespace,(int)*pcVar3), pcVar4 != (char *)0x0)))
+      {
         pcVar3 = pcVar3 + -1;
       }
     }
-    phVar5 = hkMemHeapAllocator();
-    uVar7 = *(uint *)&param_4->field_0x8;
-    if (uVar7 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar5,param_4,0x10);
-      uVar7 = *(uint *)&param_4->field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar6 = *(uint *)&tokensOut->field_0x8;
+    if (uVar6 == (*(uint *)&tokensOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,tokensOut,0x10);
+      uVar6 = *(uint *)&tokensOut->field_0x8;
     }
-    puVar6 = (undefined8 *)((longlong)(int)uVar7 * 0x10 + *(longlong *)param_4);
-    if (puVar6 != (undefined8 *)0x0) {
-      *puVar6 = param_1;
-      puVar6[1] = param_1 + (((int)pcVar3 - (int)param_1) + 1);
-      uVar7 = *(uint *)&param_4->field_0x8;
+    puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)tokensOut);
+    if (puVar5 != (undefined8 *)0x0) {
+      *puVar5 = string;
+      puVar5[1] = string + (((int)pcVar3 - (int)string) + 1);
+      uVar6 = *(uint *)&tokensOut->field_0x8;
     }
-    *(uint *)&param_4->field_0x8 = uVar7 + 1;
-    param_1 = pcVar2;
+    *(uint *)&tokensOut->field_0x8 = uVar6 + 1;
+    string = pcVar2;
     if (*pcVar2 != '\0') {
-      param_1 = pcVar2 + 1;
+      string = pcVar2 + 1;
     }
-    cVar1 = *param_1;
+    cVar1 = *string;
   }
   return;
 }
@@ -440,175 +437,175 @@ hkString::tokenize(char *param_1,char *param_2,char *param_3,
 
 // 142B07F10  strDup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:293)
 
-char * __cdecl hkString::strDup(char *param_1,hkMemoryAllocator *param_2)
+char * __cdecl hkString::strDup(char *src,hkMemoryAllocator *alloc)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *dst;
   
-  iVar1 = strLen(param_1);
-  pcVar2 = hkMemoryRouter::easyAlloc(param_2,iVar1 + 1);
-  memCpy(pcVar2,param_1,iVar1 + 1);
-  return pcVar2;
+  iVar1 = strLen(src);
+  dst = hkMemoryRouter::easyAlloc(alloc,iVar1 + 1);
+  memCpy(dst,src,iVar1 + 1);
+  return dst;
 }
 
 
 // 142B07FA0  strFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:302)
 
-void __cdecl hkString::strFree(char *param_1,hkMemoryAllocator *param_2)
+void __cdecl hkString::strFree(char *s,hkMemoryAllocator *alloc)
 
 {
-  hkMemoryRouter::easyFree(param_2,param_1);
+  hkMemoryRouter::easyFree(alloc,s);
   return;
 }
 
 
 // 142B07F70  strFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:307)
 
-void __cdecl hkString::strFree(char *param_1)
+void __cdecl hkString::strFree(char *s)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
-  strFree(param_1,phVar1);
+  alloc = hkMemHeapAllocator();
+  strFree(s,alloc);
   return;
 }
 
 
 // 142B08160  strNdup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:312)
 
-char * __cdecl hkString::strNdup(char *param_1,int param_2,hkMemoryAllocator *param_3)
+char * __cdecl hkString::strNdup(char *src,int maxlen,hkMemoryAllocator *alloc)
 
 {
   ulonglong uVar1;
   char *pcVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  uint n;
+  ulonglong uVar3;
   
   uVar1 = 0;
-  uVar4 = uVar1;
+  uVar3 = uVar1;
   do {
-    uVar3 = (uint)uVar4;
-    if ((longlong)param_2 <= (longlong)uVar1) break;
-    pcVar2 = param_1 + uVar1;
-    uVar3 = uVar3 + 1;
-    uVar4 = (ulonglong)uVar3;
+    n = (uint)uVar3;
+    if ((longlong)maxlen <= (longlong)uVar1) break;
+    pcVar2 = src + uVar1;
+    n = n + 1;
+    uVar3 = (ulonglong)n;
     uVar1 = uVar1 + 1;
   } while (*pcVar2 != '\0');
-  pcVar2 = hkMemoryRouter::easyAlloc(param_3,uVar3 + 1);
-  strNcpy(pcVar2,uVar3 + 1,param_1,uVar3);
-  pcVar2[(int)uVar3] = '\0';
+  pcVar2 = hkMemoryRouter::easyAlloc(alloc,n + 1);
+  strNcpy(pcVar2,n + 1,src,n);
+  pcVar2[(int)n] = '\0';
   return pcVar2;
 }
 
 
 // 142B07EE0  strDup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:326)
 
-char * __cdecl hkString::strDup(char *param_1)
+char * __cdecl hkString::strDup(char *src)
 
 {
-  hkMemoryAllocator *phVar1;
-  char *pcVar2;
+  hkMemoryAllocator *alloc;
+  char *pcVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pcVar2 = strDup(param_1,phVar1);
-  return pcVar2;
+  alloc = hkMemHeapAllocator();
+  pcVar1 = strDup(src,alloc);
+  return pcVar1;
 }
 
 
 // 142B08120  strNdup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:331)
 
-char * __cdecl hkString::strNdup(char *param_1,int param_2)
+char * __cdecl hkString::strNdup(char *src,int maxlen)
 
 {
-  hkMemoryAllocator *phVar1;
-  char *pcVar2;
+  hkMemoryAllocator *alloc;
+  char *pcVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pcVar2 = strNdup(param_1,param_2,phVar1);
-  return pcVar2;
+  alloc = hkMemHeapAllocator();
+  pcVar1 = strNdup(src,maxlen,alloc);
+  return pcVar1;
 }
 
 
 // 142B07FE0  strLwr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:336)
 
-char * __cdecl hkString::strLwr(char *param_1)
+char * __cdecl hkString::strLwr(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   
-  cVar2 = *param_1;
-  pcVar1 = param_1;
+  cVar2 = *s;
+  pcVar1 = s;
   while (cVar2 != '\0') {
     cVar2 = toLower(cVar2);
     *pcVar1 = cVar2;
     pcVar1 = pcVar1 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return s;
 }
 
 
 // 142B08210  strUpr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:348)
 
-char * __cdecl hkString::strUpr(char *param_1)
+char * __cdecl hkString::strUpr(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   
-  cVar2 = *param_1;
-  pcVar1 = param_1;
+  cVar2 = *s;
+  pcVar1 = s;
   while (cVar2 != '\0') {
     cVar2 = toUpper(cVar2);
     *pcVar1 = cVar2;
     pcVar1 = pcVar1 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return s;
 }
 
 
 // 142B07CB0  memCpy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:360)
 
-void __cdecl hkString::memCpy(void *param_1,void *param_2,int param_3)
+void __cdecl hkString::memCpy(void *dst,void *src,int n)
 
 {
-  memcpy(param_1,param_2,(ulonglong)(uint)param_3);
+  memcpy(dst,src,(ulonglong)(uint)n);
   return;
 }
 
 
 // 142B07CC0  memMove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:367)
 
-void __cdecl hkString::memMove(void *param_1,void *param_2,int param_3)
+void __cdecl hkString::memMove(void *dst,void *src,int n)
 
 {
-  memmove(param_1,param_2,(ulonglong)(uint)param_3);
+  memmove(dst,src,(ulonglong)(uint)n);
   return;
 }
 
 
 // 142B07CD0  memSet  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:372)
 
-void __cdecl hkString::memSet(void *param_1,int param_2,int param_3)
+void __cdecl hkString::memSet(void *dst,int c,int n)
 
 {
-  memset(param_1,param_2,(ulonglong)(uint)param_3);
+  memset(dst,c,(ulonglong)(uint)n);
   return;
 }
 
 
 // 142B07CA0  memCmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:377)
 
-int __cdecl hkString::memCmp(void *param_1,void *param_2,int param_3)
+int __cdecl hkString::memCmp(void *buf1,void *buf2,int n)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(param_1,param_2,(ulonglong)(uint)param_3);
+  iVar1 = memcmp(buf1,buf2,(ulonglong)(uint)n);
   return iVar1;
 }
 
@@ -617,38 +614,38 @@ int __cdecl hkString::memCmp(void *param_1,void *param_2,int param_3)
 
 bool __cdecl
 hkString::findAllOccurrences
-          (char *param_1,char *param_2,hkArray<int,hkContainerHeapAllocator> *param_3,
-          ReplaceType param_4)
+          (char *haystack,char *needle,hkArray<int,hkContainerHeapAllocator> *indices,
+          ReplaceType rtype)
 
 {
   longlong lVar1;
   bool bVar2;
   char *pcVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
   
-  lVar6 = -1;
+  lVar5 = -1;
   do {
-    lVar1 = lVar6 + 1;
-    lVar6 = lVar6 + 1;
-  } while (param_2[lVar1] != '\0');
-  pcVar3 = strStr(param_1,param_2);
+    lVar1 = lVar5 + 1;
+    lVar5 = lVar5 + 1;
+  } while (needle[lVar1] != '\0');
+  pcVar3 = strStr(haystack,needle);
   if (pcVar3 == (char *)0x0) {
     bVar2 = false;
   }
   else {
     do {
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&param_3->field_0x8;
-      if (uVar5 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_3,4);
-        uVar5 = *(uint *)&param_3->field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&indices->field_0x8;
+      if (uVar4 == (*(uint *)&indices->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,indices,4);
+        uVar4 = *(uint *)&indices->field_0x8;
       }
-      *(int *)(*(longlong *)param_3 + (longlong)(int)uVar5 * 4) = (int)pcVar3 - (int)param_1;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
-    } while ((param_4 != REPLACE_ONE) &&
-            (pcVar3 = strStr(pcVar3 + lVar6,param_2), pcVar3 != (char *)0x0));
+      *(int *)(*(longlong *)indices + (longlong)(int)uVar4 * 4) = (int)pcVar3 - (int)haystack;
+      *(int *)&indices->field_0x8 = *(int *)&indices->field_0x8 + 1;
+    } while ((rtype != REPLACE_ONE) &&
+            (pcVar3 = strStr(pcVar3 + lVar5,needle), pcVar3 != (char *)0x0));
     bVar2 = true;
   }
   return bVar2;
@@ -657,21 +654,21 @@ hkString::findAllOccurrences
 
 // 142B07760  beginsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:398)
 
-bool __cdecl hkString::beginsWith(char *param_1,char *param_2)
+bool __cdecl hkString::beginsWith(char *a,char *b)
 
 {
   char cVar1;
   longlong lVar2;
   
-  cVar1 = *param_2;
+  cVar1 = *b;
   if (cVar1 != '\0') {
-    lVar2 = (longlong)param_1 - (longlong)param_2;
+    lVar2 = (longlong)a - (longlong)b;
     do {
-      if (param_2[lVar2] != cVar1) {
+      if (b[lVar2] != cVar1) {
         return false;
       }
-      cVar1 = param_2[1];
-      param_2 = param_2 + 1;
+      cVar1 = b[1];
+      b = b + 1;
     } while (cVar1 != '\0');
   }
   return true;
@@ -680,23 +677,23 @@ bool __cdecl hkString::beginsWith(char *param_1,char *param_2)
 
 // 142B07790  beginsWithCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:413)
 
-bool __cdecl hkString::beginsWithCase(char *param_1,char *param_2)
+bool __cdecl hkString::beginsWithCase(char *a,char *b)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
   
-  if (*param_2 != '\0') {
-    lVar3 = (longlong)param_1 - (longlong)param_2;
+  if (*b != '\0') {
+    lVar3 = (longlong)a - (longlong)b;
     do {
-      iVar1 = tolower((int)param_2[lVar3]);
-      iVar2 = tolower((int)*param_2);
+      iVar1 = tolower((int)b[lVar3]);
+      iVar2 = tolower((int)*b);
       if (iVar1 != iVar2) {
         return false;
       }
-      param_2 = param_2 + 1;
-    } while (*param_2 != '\0');
+      b = b + 1;
+    } while (*b != '\0');
   }
   return true;
 }
@@ -704,27 +701,26 @@ bool __cdecl hkString::beginsWithCase(char *param_1,char *param_2)
 
 // 142B07820  endsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:428)
 
-bool __cdecl hkString::endsWith(char *param_1,char *param_2)
+bool __cdecl hkString::endsWith(char *a,char *b)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
   
-  iVar1 = strLen(param_1);
-  iVar2 = strLen(param_2);
+  iVar1 = strLen(a);
+  iVar2 = strLen(b);
   if (iVar1 < iVar2) {
     return false;
   }
   if (0 < iVar2) {
-    pcVar3 = param_2;
+    pcVar3 = b;
     do {
-      if ((param_1 + ((longlong)(iVar1 - iVar2) - (longlong)param_2))[(longlong)pcVar3] != *pcVar3)
-      {
+      if ((a + ((longlong)(iVar1 - iVar2) - (longlong)b))[(longlong)pcVar3] != *pcVar3) {
         return false;
       }
       pcVar3 = pcVar3 + 1;
-    } while ((longlong)pcVar3 - (longlong)param_2 < (longlong)iVar2);
+    } while ((longlong)pcVar3 - (longlong)b < (longlong)iVar2);
   }
   return true;
 }
@@ -732,7 +728,7 @@ bool __cdecl hkString::endsWith(char *param_1,char *param_2)
 
 // 142B079C0  endsWithCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:451)
 
-bool __cdecl hkString::endsWithCase(char *param_1,char *param_2)
+bool __cdecl hkString::endsWithCase(char *a,char *b)
 
 {
   bool bVar1;
@@ -742,22 +738,21 @@ bool __cdecl hkString::endsWithCase(char *param_1,char *param_2)
   int iVar5;
   char *pcVar6;
   
-  iVar2 = strLen(param_1);
-  iVar3 = strLen(param_2);
+  iVar2 = strLen(a);
+  iVar3 = strLen(b);
   if (iVar2 < iVar3) {
 LAB_142b07a34:
     bVar1 = false;
   }
   else {
     if (0 < iVar3) {
-      pcVar6 = param_2;
+      pcVar6 = b;
       do {
-        iVar4 = tolower((int)(param_1 + ((longlong)(iVar2 - iVar3) - (longlong)param_2))
-                             [(longlong)pcVar6]);
+        iVar4 = tolower((int)(a + ((longlong)(iVar2 - iVar3) - (longlong)b))[(longlong)pcVar6]);
         iVar5 = tolower((int)*pcVar6);
         if (iVar4 != iVar5) goto LAB_142b07a34;
         pcVar6 = pcVar6 + 1;
-      } while ((longlong)pcVar6 - (longlong)param_2 < (longlong)iVar3);
+      } while ((longlong)pcVar6 - (longlong)b < (longlong)iVar3);
     }
     bVar1 = true;
   }
@@ -767,7 +762,7 @@ LAB_142b07a34:
 
 // 142B078C0  endsWithAny  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:474)
 
-bool __cdecl hkString::endsWithAny(char *param_1,hkArrayView<char_const_*> *param_2)
+bool __cdecl hkString::endsWithAny(char *a,hkArrayView<char_const_*> *suffexes)
 
 {
   bool bVar1;
@@ -775,16 +770,16 @@ bool __cdecl hkString::endsWithAny(char *param_1,hkArrayView<char_const_*> *para
   longlong lVar3;
   int iVar4;
   
-  ppcVar2 = param_2->m_begin;
+  ppcVar2 = suffexes->m_begin;
   bVar1 = false;
-  iVar4 = (int)((longlong)param_2->m_end - (longlong)ppcVar2 >> 3);
+  iVar4 = (int)((longlong)suffexes->m_end - (longlong)ppcVar2 >> 3);
   if (0 < iVar4) {
     lVar3 = 0;
     do {
       if (bVar1 != false) {
         return bVar1;
       }
-      bVar1 = endsWith(param_1,*ppcVar2);
+      bVar1 = endsWith(a,*ppcVar2);
       lVar3 = lVar3 + 1;
       ppcVar2 = ppcVar2 + 1;
     } while (lVar3 < iVar4);
@@ -795,7 +790,7 @@ bool __cdecl hkString::endsWithAny(char *param_1,hkArrayView<char_const_*> *para
 
 // 142B07940  endsWithAnyCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:486)
 
-bool __cdecl hkString::endsWithAnyCase(char *param_1,hkArrayView<char_const_*> *param_2)
+bool __cdecl hkString::endsWithAnyCase(char *a,hkArrayView<char_const_*> *suffexes)
 
 {
   bool bVar1;
@@ -803,16 +798,16 @@ bool __cdecl hkString::endsWithAnyCase(char *param_1,hkArrayView<char_const_*> *
   longlong lVar3;
   int iVar4;
   
-  ppcVar2 = param_2->m_begin;
+  ppcVar2 = suffexes->m_begin;
   bVar1 = false;
-  iVar4 = (int)((longlong)param_2->m_end - (longlong)ppcVar2 >> 3);
+  iVar4 = (int)((longlong)suffexes->m_end - (longlong)ppcVar2 >> 3);
   if (0 < iVar4) {
     lVar3 = 0;
     do {
       if (bVar1 != false) {
         return bVar1;
       }
-      bVar1 = endsWithCase(param_1,*ppcVar2);
+      bVar1 = endsWithCase(a,*ppcVar2);
       lVar3 = lVar3 + 1;
       ppcVar2 = ppcVar2 + 1;
     } while (lVar3 < iVar4);
@@ -823,14 +818,14 @@ bool __cdecl hkString::endsWithAnyCase(char *param_1,hkArrayView<char_const_*> *
 
 // 142B07C30  lastIndexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:498)
 
-int __cdecl hkString::lastIndexOf(char *param_1,char param_2)
+int __cdecl hkString::lastIndexOf(char *str,char c)
 
 {
   char *pcVar1;
   
-  pcVar1 = strRchr(param_1,(int)param_2);
+  pcVar1 = strRchr(str,(int)c);
   if (pcVar1 != (char *)0x0) {
-    return (int)pcVar1 - (int)param_1;
+    return (int)pcVar1 - (int)str;
   }
   return -1;
 }
@@ -838,26 +833,26 @@ int __cdecl hkString::lastIndexOf(char *param_1,char param_2)
 
 // 142B07B80  indexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:507)
 
-int __cdecl hkString::indexOf(char *param_1,char param_2,int param_3,int param_4)
+int __cdecl hkString::indexOf(char *str,char c,int startIndex,int endIndex)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  uVar2 = (ulonglong)param_3;
-  if (0 < param_3) {
+  uVar2 = (ulonglong)startIndex;
+  if (0 < startIndex) {
     lVar1 = 0;
     do {
-      if (param_1[lVar1] == '\0') {
+      if (str[lVar1] == '\0') {
         return -1;
       }
       lVar1 = lVar1 + 1;
     } while (lVar1 < (longlong)uVar2);
   }
   uVar3 = uVar2;
-  for (; ((longlong)uVar2 < (longlong)param_4 && (param_1[uVar2] != '\0')); uVar2 = uVar2 + 1) {
-    if (param_1[uVar2] == param_2) {
+  for (; ((longlong)uVar2 < (longlong)endIndex && (str[uVar2] != '\0')); uVar2 = uVar2 + 1) {
+    if (str[uVar2] == c) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -869,17 +864,17 @@ int __cdecl hkString::indexOf(char *param_1,char param_2,int param_3,int param_4
 // 142B07C70  memClear128  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstring.cpp:527)
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
-void __cdecl hkString::memClear128(void *param_1,int param_2)
+void __cdecl hkString::memClear128(void *dst,int numBytes)
 
 {
   __m128 _Var1;
   int iVar2;
   
   _Var1 = g_vectorfConstants[5];
-  iVar2 = param_2 >> 4;
+  iVar2 = numBytes >> 4;
   while (iVar2 = iVar2 + -1, -1 < iVar2) {
-    *(__m128 *)param_1 = _Var1;
-    param_1 = (__m128 *)((longlong)param_1 + 0x10);
+    *(__m128 *)dst = _Var1;
+    dst = (__m128 *)((longlong)dst + 0x10);
   }
   return;
 }

@@ -38,11 +38,11 @@ bdStructFixedSizeString<64>::bdStructFixedSizeString<64>(bdStructFixedSizeString
 
 bdRedeemableCodeService * __thiscall
 bdRedeemableCodeService::bdRedeemableCodeService
-          (bdRedeemableCodeService *this,bdRemoteTaskManager *param_1,char *param_2)
+          (bdRedeemableCodeService *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -67,7 +67,8 @@ void __thiscall bdRedeemableCodeService::~bdRedeemableCodeService(bdRedeemableCo
 
 bdReference<bdRemoteTask> __thiscall
 bdRedeemableCodeService::redeemCode
-          (bdRedeemableCodeService *this,char *param_1,char *param_2,bdRedeemCodeResult *param_3)
+          (bdRedeemableCodeService *this,char *clientTransactionId,char *code,
+          bdRedeemCodeResult *result)
 
 {
   longlong *plVar1;
@@ -87,8 +88,7 @@ bdRedeemableCodeService::redeemCode
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
   local_b8.m_ptr = (bdStructBufferTask *)0x0;
   bdRedeemCodeRequest::bdRedeemCodeRequest((bdRedeemCodeRequest *)local_a8);
-  bdRedeemCodeRequest::init((bdRedeemCodeRequest *)local_a8,this->m_context,param_2,(char *)param_3)
-  ;
+  bdRedeemCodeRequest::init((bdRedeemCodeRequest *)local_a8,this->m_context,code,(char *)result);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_b8,'{','\x01',
                      (bdStructBufferSerializable *)local_a8,in_stack_00000028,(bdLobbyService *)0x0)
@@ -98,7 +98,7 @@ bdRedeemableCodeService::redeemCode
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdredeemablecode\\bdredeemablecodeservice.cpp"
                  ,"bdRedeemableCodeService::redeemCode",0x32,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_b8.m_ptr;
+  *(bdStructBufferTask **)clientTransactionId = local_b8.m_ptr;
   if (local_b8.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_b8.m_ptr)->_padding_ = (int)(local_b8.m_ptr)->_padding_ + 1;
@@ -121,7 +121,7 @@ bdRedeemableCodeService::redeemCode
       (**(code **)(local_b8.m_ptr)->_padding_)(local_b8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -133,8 +133,8 @@ bdRedeemableCodeService::redeemCode
 
 bdReference<bdRemoteTask> __thiscall
 bdRedeemableCodeService::redeemPayload
-          (bdRedeemableCodeService *this,char *param_1,char *param_2,char *param_3,
-          bdRedeemCodeResult *param_4)
+          (bdRedeemableCodeService *this,char *clientTransactionId,char *payload,
+          char *payloadSignature,bdRedeemCodeResult *result)
 
 {
   undefined1 auStackY_518 [32];
@@ -148,8 +148,9 @@ bdRedeemableCodeService::redeemPayload
   local_48 = __security_cookie ^ (ulonglong)auStackY_518;
   bdRedeemPayloadRequest::bdRedeemPayloadRequest((bdRedeemPayloadRequest *)local_4d8);
   bdRedeemPayloadRequest::init
-            ((bdRedeemPayloadRequest *)local_4d8,this->m_context,param_2,param_3,(char *)param_4);
-  redeemPayload(this,(bdRedeemPayloadRequest *)param_1,(bdRedeemCodeResult *)local_4d8);
+            ((bdRedeemPayloadRequest *)local_4d8,this->m_context,payload,payloadSignature,
+             (char *)result);
+  redeemPayload(this,(bdRedeemPayloadRequest *)clientTransactionId,(bdRedeemCodeResult *)local_4d8);
   bdStructFixedSizeString<64>::~bdStructFixedSizeString<64>(&local_9c);
   bdStructFixedSizeString<1024>::~bdStructFixedSizeString<1024>(&local_49d);
   bdStructFixedSizeString<25>::~bdStructFixedSizeString<25>(&local_4b7);
@@ -158,7 +159,7 @@ bdRedeemableCodeService::redeemPayload
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_4d8 + 0x10));
   bdReferencable::~bdReferencable(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -179,8 +180,8 @@ char * __thiscall bdStructFixedSizeString<64>::getBuffer(bdStructFixedSizeString
 
 bdReference<bdRemoteTask> __thiscall
 bdRedeemableCodeService::redeemPayloadFromComms
-          (bdRedeemableCodeService *this,char *param_1,uchar *param_2,uint param_3,uchar *param_4,
-          uint param_5,bdRedeemCodeResult *param_6)
+          (bdRedeemableCodeService *this,char *clientTransactionId,uchar *payload,uint payloadSize,
+          uchar *payloadSignature,uint payloadSignatureSize,bdRedeemCodeResult *result)
 
 {
   undefined4 in_register_0000008c;
@@ -196,10 +197,10 @@ bdRedeemableCodeService::redeemPayloadFromComms
   local_38 = __security_cookie ^ (ulonglong)auStackY_518;
   bdRedeemPayloadRequest::bdRedeemPayloadRequest((bdRedeemPayloadRequest *)local_4c8);
   initRedeemPayloadRequestFromComms
-            ((bdRedeemPayloadRequest *)local_4c8,this->m_context,(char *)param_2,
-             (uchar *)CONCAT44(in_register_0000008c,param_3),(uint)param_4,
-             (uchar *)CONCAT44(in_stack_00000034,param_5),(uint)param_6);
-  redeemPayload(this,(bdRedeemPayloadRequest *)param_1,(bdRedeemCodeResult *)local_4c8);
+            ((bdRedeemPayloadRequest *)local_4c8,this->m_context,(char *)payload,
+             (uchar *)CONCAT44(in_register_0000008c,payloadSize),(uint)payloadSignature,
+             (uchar *)CONCAT44(in_stack_00000034,payloadSignatureSize),(uint)result);
+  redeemPayload(this,(bdRedeemPayloadRequest *)clientTransactionId,(bdRedeemCodeResult *)local_4c8);
   bdStructFixedSizeString<64>::~bdStructFixedSizeString<64>(&local_8c);
   bdStructFixedSizeString<1024>::~bdStructFixedSizeString<1024>(&local_48d);
   bdStructFixedSizeString<25>::~bdStructFixedSizeString<25>(&local_4a7);
@@ -208,7 +209,7 @@ bdRedeemableCodeService::redeemPayloadFromComms
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_4c8 + 0x10));
   bdReferencable::~bdReferencable(&local_48);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -227,8 +228,7 @@ ulong64 __thiscall bdStructFixedSizeString<64>::getBufferSize(bdStructFixedSizeS
 
 bdReference<bdRemoteTask> __thiscall
 bdRedeemableCodeService::redeemPayload
-          (bdRedeemableCodeService *this,bdRedeemPayloadRequest *param_1,bdRedeemCodeResult *param_2
-          )
+          (bdRedeemableCodeService *this,bdRedeemPayloadRequest *request,bdRedeemCodeResult *result)
 
 {
   longlong *plVar1;
@@ -240,13 +240,13 @@ bdRedeemableCodeService::redeemPayload
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,'{','\x02',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)result,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdRedeemableCodeService",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdredeemablecode\\bdredeemablecodeservice.cpp"
                  ,"bdRedeemableCodeService::redeemPayload",0x66,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -260,7 +260,7 @@ bdRedeemableCodeService::redeemPayload
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -271,8 +271,8 @@ bdRedeemableCodeService::redeemPayload
 
 void __cdecl
 bdRedeemableCodeService::initRedeemPayloadRequestFromComms
-          (bdRedeemPayloadRequest *param_1,char *param_2,char *param_3,uchar *param_4,uint param_5,
-          uchar *param_6,uint param_7)
+          (bdRedeemPayloadRequest *request,char *context,char *clientTransactionId,uchar *payload,
+          uint payloadSize,uchar *payloadSignature,uint payloadSignatureSize)
 
 {
   char *pcVar1;
@@ -301,7 +301,7 @@ bdRedeemableCodeService::initRedeemPayloadRequestFromComms
   }
   memcpy(local_458,"",sVar5);
   local_458[sVar5] = '\0';
-  copyBlobToString(local_458,0x401,param_4,param_5);
+  copyBlobToString(local_458,0x401,payload,payloadSize);
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -317,8 +317,8 @@ bdRedeemableCodeService::initRedeemPayloadRequestFromComms
   }
   memcpy(local_4a8,"",sVar5);
   local_4a8[sVar5] = '\0';
-  copyBlobToString(local_4a8,0x41,param_6,param_7);
-  bdRedeemPayloadRequest::init(param_1,param_2,param_3,local_458,local_4a8);
+  copyBlobToString(local_4a8,0x41,payloadSignature,payloadSignatureSize);
+  bdRedeemPayloadRequest::init(request,context,clientTransactionId,local_458,local_4a8);
   pvVar3 = memchr(local_4a8,0,0x41);
   if (pvVar3 == (void *)0x0) {
     uVar4 = 0x41;
@@ -348,30 +348,31 @@ bdRedeemableCodeService::initRedeemPayloadRequestFromComms
 // 143671AA0  copyBlobToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemablecodeservice.cpp:132)
 
 void __cdecl
-bdRedeemableCodeService::copyBlobToString(char *param_1,ulong64 param_2,uchar *param_3,uint param_4)
+bdRedeemableCodeService::copyBlobToString
+          (char *stringBuffer,ulong64 stringBufferSize,uchar *blob,uint blobSize)
 
 {
   ulonglong uVar1;
   ulong64 uVar2;
   ulonglong uVar3;
   
-  uVar1 = (ulonglong)param_4;
-  bdHandleAssert(uVar1 < param_2,"blobSize < stringBufferSize",
+  uVar1 = (ulonglong)blobSize;
+  bdHandleAssert(uVar1 < stringBufferSize,"blobSize < stringBufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdredeemablecode\\bdredeemablecodeservice.cpp"
                  ,"bdRedeemableCodeService::copyBlobToString",0x85,
                  "blob will not fit in string. Check that BD_REDEEMABLE_CODE_MAX_PAYLOAD_SIGNATURE_LENGTH == BD_COMMS_MAX_PAYLOAD_SIGNATURE_LENGTH"
                 );
   uVar3 = 0;
   while( true ) {
-    uVar2 = param_2;
-    if (uVar1 < param_2) {
+    uVar2 = stringBufferSize;
+    if (uVar1 < stringBufferSize) {
       uVar2 = uVar1;
     }
     if (uVar2 <= uVar3) break;
-    param_1[uVar3] = param_3[uVar3];
+    stringBuffer[uVar3] = blob[uVar3];
     uVar3 = (ulonglong)((int)uVar3 + 1);
   }
-  param_1[uVar1] = '\0';
+  stringBuffer[uVar1] = '\0';
   return;
 }
 

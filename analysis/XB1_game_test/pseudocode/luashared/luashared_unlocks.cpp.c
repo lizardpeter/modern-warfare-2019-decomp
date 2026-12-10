@@ -2,17 +2,17 @@
 
 // 142426F50  LuaShared_LuaCall_IsUnlocked  (luashared/luashared_unlocks.cpp:23)
 
-int __cdecl LuaShared_LuaCall_IsUnlocked(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsUnlocked(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,0);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -36,11 +36,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142426FB0  LuaShared_RegisterUnlockFunctions  (luashared/luashared_unlocks.cpp:39)
 
-void __cdecl LuaShared_RegisterUnlockFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterUnlockFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Unlocks",s_unlockFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Unlocks",s_unlockFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

@@ -22,7 +22,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Session_DumpInfo_XB3(SessionData *param_1)
+void __cdecl Session_DumpInfo_XB3(SessionData *session)
 
 {
   longlong *plVar1;
@@ -58,15 +58,15 @@ void __cdecl Session_DumpInfo_XB3(SessionData *param_1)
   
   local_158 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (param_1 == (SessionData *)0x0) {
+  if (session == (SessionData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_sessions.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(session)","%s");
   }
-  pPVar3 = Party_GetPartyForSession(param_1);
+  pPVar3 = Party_GetPartyForSession(session);
   pSVar7 = (String *)0x0;
   if (pPVar3 == (PartyData *)0x0) {
-    if (param_1 != &g_partyJoinSession) {
+    if (session != &g_partyJoinSession) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_sessions.cpp",0x59,
                          ASSERT_TYPE_ASSERT,"(session == &g_partyJoinSession)","%s");
@@ -85,7 +85,7 @@ void __cdecl Session_DumpInfo_XB3(SessionData *param_1)
 LAB_1428c3ecb:
   if (this != (String *)0x0) {
     local_150 = this;
-    pPVar3 = Party_GetPartyForSession(param_1);
+    pPVar3 = Party_GetPartyForSession(session);
     if (pPVar3 == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_sessions.cpp",0x48,
@@ -98,7 +98,7 @@ LAB_1428c3ecb:
     _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
     wcstombs(&DAT_1564a17a0,_Source,0x25);
     __Platform_WindowsDeleteString(pSVar4);
-    Session_GetName(param_1);
+    Session_GetName(session);
     Com_Printf(0x19,"SD: MPSD Session Info for session name %s, ID: %s\n");
     local_1a0 = (String *)
                 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionPublicNonVirtuals::
@@ -243,7 +243,7 @@ LAB_1428c3ecb:
 
 // 1428C4480  Session_LeaveMPSDSession  (xb3/xb3_sessions.cpp:126)
 
-void __cdecl Session_LeaveMPSDSession(int param_1,MultiplayerSession *param_2)
+void __cdecl Session_LeaveMPSDSession(int localControllerIndex,MultiplayerSession *tempSession)
 
 {
   longlong *plVar1;
@@ -262,20 +262,20 @@ void __cdecl Session_LeaveMPSDSession(int param_1,MultiplayerSession *param_2)
   undefined1 local_90 [16];
   task_options local_80;
   
-  if (param_2 != (MultiplayerSession *)0x0) {
-    iVar5 = (**(code **)(*(longlong *)param_2 + 0x1e8))(param_2);
+  if (tempSession != (MultiplayerSession *)0x0) {
+    iVar5 = (**(code **)(*(longlong *)tempSession + 0x1e8))(tempSession);
     if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
     }
-    this = Live_GetUsersXboxLiveContext(param_1);
+    this = Live_GetUsersXboxLiveContext(localControllerIndex);
     local_res10 = this;
     pMVar6 = Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::MultiplayerService::get
                        (this);
     local_res18 = (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)
                   0x0;
     local_res20 = pMVar6;
-    iVar5 = (**(code **)(*(longlong *)pMVar6 + 0x50))(pMVar6,param_2,2,&local_res18);
+    iVar5 = (**(code **)(*(longlong *)pMVar6 + 0x50))(pMVar6,tempSession,2,&local_res18);
     pIVar4 = local_res18;
     if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -360,7 +360,7 @@ void __cdecl Session_LeaveMPSDSession(int param_1,MultiplayerSession *param_2)
 void __thiscall
 <lambda_2fcff70285805bae1fcdd2e10cee803b>::operator()
           (<lambda_2fcff70285805bae1fcdd2e10cee803b> *this,
-          task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+          task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *t)
 
 {
   longlong *plVar1;
@@ -370,13 +370,12 @@ void __thiscall
   longlong lVar5;
   MultiplayerSession *pMVar6;
   
-  pMVar6 = Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::get
-                     (param_1);
+  pMVar6 = Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::get(t);
   if (pMVar6 != (MultiplayerSession *)0x0) {
     (**(code **)(*(longlong *)pMVar6 + 0x10))(pMVar6);
   }
   Com_Printf(0x19,"Session_LeaveMPSDSession: WriteSessionAsync succeeded.\n");
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -436,7 +435,7 @@ undefined8 `Session_LeaveMPSDSession'::__l1::catch_12(undefined8 param_1,longlon
 // 1428C38F0  Session_CleanupSessionsForPlatformId  (xb3/xb3_sessions.cpp:158)
 // global g_serviceConfigurationId 1564412a8 HighGlobal String * (8)
 
-void __cdecl Session_CleanupSessionsForPlatformId(int param_1,ulong64 param_2)
+void __cdecl Session_CleanupSessionsForPlatformId(int localControllerIndex,ulong64 platformId)
 
 {
   longlong *plVar1;
@@ -471,13 +470,13 @@ void __cdecl Session_CleanupSessionsForPlatformId(int param_1,ulong64 param_2)
   
   local_b8 = 0xfffffffffffffffe;
   local_res20 = (String *)0x0;
-  local_res18 = (String *)Live_GetUsersXboxLiveContext(param_1);
+  local_res18 = (String *)Live_GetUsersXboxLiveContext(localControllerIndex);
   if (local_res18 == (String *)0x0) {
     Com_Printf(0x19,"[MPSD] GetSessionsAsync - no LiveContext for LC %i\n");
   }
   else {
     (**(code **)(local_res18->_padding_ + 0x10))(local_res18);
-    ConvertPlatformIdToPlatformString(param_2,&local_res20);
+    ConvertPlatformIdToPlatformString(platformId,&local_res20);
     local_e0 = 0;
     local_res18 = (String *)0x0;
     pSVar7 = Platform::String::String((String *)0x0,L"LobbySession");
@@ -542,7 +541,7 @@ void __cdecl Session_CleanupSessionsForPlatformId(int param_1,ulong64 param_2)
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar6);
       }
-      this = Live_GetUsersXboxLiveContext(param_1);
+      this = Live_GetUsersXboxLiveContext(localControllerIndex);
       local_res18 = (String *)this;
       pMVar9 = Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::MultiplayerService::
                get(this);
@@ -586,7 +585,7 @@ void __cdecl Session_CleanupSessionsForPlatformId(int param_1,ulong64 param_2)
                 create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>__>
                           ((task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
                             *)local_a0,pIVar4,ptVar10);
-      local_res18 = (String *)CONCAT44(local_res18._4_4_,param_1);
+      local_res18 = (String *)CONCAT44(local_res18._4_4_,localControllerIndex);
       Concurrency::
       task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
       ::then<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>_>
@@ -653,11 +652,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *pIVar6;
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
@@ -666,35 +665,35 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
   if ((this->_agileState == AgilePointer) ||
      (this->_object ==
       (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>
                     *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&
-                                  __uuidof__AU__IVectorView_PE_AAVMultiplayerSessionStates_Multiplayer_Services_Xbox_Microsoft___Collections_Foundation_Windows__
-                         ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&
+                                       __uuidof__AU__IVectorView_PE_AAVMultiplayerSessionStates_Multiplayer_Services_Xbox_Microsoft___Collections_Foundation_Windows__
+                              ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -702,10 +701,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>
+          pIVar6 = this->_object;
+          if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>
                          *)0x0) {
-            (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+            (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -715,10 +714,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
           if (local_res8 ==
               (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0
              ) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -726,25 +725,25 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 !=
           (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0) {
         (**(code **)(*(longlong *)local_res8 + 8))();
       }
       if (local_res8 ==
           (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)
+  if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)
                 0x0) {
-    (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -757,7 +756,7 @@ void __thiscall
 <lambda_8b1cab4c8d8a37c911b5daef0d0278b2>::operator()
           (<lambda_8b1cab4c8d8a37c911b5daef0d0278b2> *this,
           task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_1)
+          *t)
 
 {
   longlong *plVar1;
@@ -776,7 +775,7 @@ void __thiscall
   shared_ptr<Concurrency::scheduler_interface> *psVar14;
   task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *this_00;
   exception *this_01;
-  String *pSVar15;
+  String *srcRef;
   undefined1 auStack_218 [32];
   uint local_1f8;
   uint local_1f4;
@@ -820,13 +819,13 @@ void __thiscall
   local_110 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_218;
   local_1a0 = this;
-  local_198 = param_1;
-  local_190 = param_1;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  local_198 = t;
+  local_190 = t;
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar10 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar10 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar10 == canceled) {
     this_01 = (exception *)Concurrency::task_canceled::task_canceled(&local_c8);
                     /* WARNING: Subroutine does not return */
@@ -836,11 +835,11 @@ void __thiscall
             Platform::
             Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^,1>
             ::Get((Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,1>
-                   *)(*(longlong *)&param_1->_M_Impl + 0x170));
+                   *)(*(longlong *)&t->_M_Impl + 0x170));
   local_1f0 = pSVar12;
   local_108 = pSVar12;
   if (pSVar12 == (String *)0x0) {
-    plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -944,17 +943,17 @@ void __thiscall
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar11);
       }
-      pSVar15 = (String *)0x0;
+      srcRef = (String *)0x0;
       if ((local_1c8 != 0) &&
-         (iVar11 = __Platform_WindowsDuplicateString(local_1c8,&local_1f0), pSVar15 = local_1f0,
+         (iVar11 = __Platform_WindowsDuplicateString(local_1c8,&local_1f0), srcRef = local_1f0,
          iVar11 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar11);
       }
       __Platform_WindowsDeleteString(local_1c8);
-      local_1b0 = pSVar15;
-      ConvertPlatformStringToCharArray(pSVar15,local_b8,0x80);
-      __Platform_WindowsDeleteString(pSVar15);
+      local_1b0 = srcRef;
+      ConvertPlatformStringToCharArray(srcRef,local_b8,0x80);
+      __Platform_WindowsDeleteString(srcRef);
       (**(code **)(*plVar6 + 0x10))(plVar6);
       Com_Printf(0x19,"leaving Session %d: %s\n");
       p<Var8 = local_1a0;
@@ -1116,7 +1115,7 @@ void __thiscall
 void __thiscall
 <lambda_e075beab966e600c6ade2ea7e6a37f01>::operator()
           (<lambda_e075beab966e600c6ade2ea7e6a37f01> *this,
-          task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+          task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *t)
 
 {
   longlong *plVar1;
@@ -1124,19 +1123,19 @@ void __thiscall
   int iVar3;
   longlong *plVar4;
   longlong lVar5;
-  MultiplayerSession *pMVar6;
+  MultiplayerSession *tempSession;
   
-  pMVar6 = Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::get
-                     (param_1);
-  if (pMVar6 != (MultiplayerSession *)0x0) {
-    (**(code **)(*(longlong *)pMVar6 + 8))(pMVar6);
-    (**(code **)(*(longlong *)pMVar6 + 0x10))(pMVar6);
+  tempSession = Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::get
+                          (t);
+  if (tempSession != (MultiplayerSession *)0x0) {
+    (**(code **)(*(longlong *)tempSession + 8))(tempSession);
+    (**(code **)(*(longlong *)tempSession + 0x10))(tempSession);
   }
-  Session_LeaveMPSDSession(this->localControllerIndex,pMVar6);
-  if (pMVar6 != (MultiplayerSession *)0x0) {
-    (**(code **)(*(longlong *)pMVar6 + 0x10))(pMVar6);
+  Session_LeaveMPSDSession(this->localControllerIndex,tempSession);
+  if (tempSession != (MultiplayerSession *)0x0) {
+    (**(code **)(*(longlong *)tempSession + 0x10))(tempSession);
   }
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -1191,13 +1190,13 @@ undefined * `Session_CleanupSessionsForPlatformId'::__l1::catch_19(void)
 
 // 1428C46C0  Session_LeaveOldMPSDSessions  (xb3/xb3_sessions.cpp:260)
 
-void __cdecl Session_LeaveOldMPSDSessions(int param_1)
+void __cdecl Session_LeaveOldMPSDSessions(int localControllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   User *pUVar3;
-  String *pSVar4;
+  String *stringXUID;
   uint local_res10 [2];
   longlong local_res18;
   User *local_res20;
@@ -1206,7 +1205,7 @@ void __cdecl Session_LeaveOldMPSDSessions(int param_1)
   String *local_28;
   
   local_40[1] = 0xfffffffffffffffe;
-  bVar1 = GPad_GetUserIndexForPort(param_1,(int *)local_res10);
+  bVar1 = GPad_GetUserIndexForPort(localControllerIndex,(int *)local_res10);
   if (bVar1) {
     local_res20 = (User *)0x0;
     local_40[2] = 0;
@@ -1218,18 +1217,18 @@ void __cdecl Session_LeaveOldMPSDSessions(int param_1)
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar2);
     }
-    pSVar4 = (String *)0x0;
+    stringXUID = (String *)0x0;
     if ((local_res18 != 0) &&
-       (iVar2 = __Platform_WindowsDuplicateString(local_res18,&local_48), pSVar4 = local_48,
+       (iVar2 = __Platform_WindowsDuplicateString(local_res18,&local_48), stringXUID = local_48,
        iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar2);
     }
     __Platform_WindowsDeleteString(local_res18);
-    local_28 = pSVar4;
-    ConvertPlatformStringToPlatformId(pSVar4,local_40);
-    __Platform_WindowsDeleteString(pSVar4);
-    Session_CleanupSessionsForPlatformId(param_1,local_40[0]);
+    local_28 = stringXUID;
+    ConvertPlatformStringToPlatformId(stringXUID,local_40);
+    __Platform_WindowsDeleteString(stringXUID);
+    Session_CleanupSessionsForPlatformId(localControllerIndex,local_40[0]);
     (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
   }
   return;
@@ -1244,7 +1243,7 @@ Platform::
 Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^,1>
 ::operator=(Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,1>
             *this,IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>
-                  *param_1)
+                  *object)
 
 {
   IUnknown IVar1;
@@ -1266,11 +1265,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
   local_40._contextToken = 0;
   local_40._agileState = Unknown;
   pIVar3 = local_40._object;
-  if (param_1 !=
-      (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0) {
+  if (object != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)
+                0x0) {
     local_res10 = (longlong *)0x0;
-    iVar5 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar5 = (*(code *)**(undefined8 **)object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar5 == 0) {
       local_40._agileState = AgilePointer;
@@ -1305,12 +1304,12 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
       (**(code **)(*plVar2 + 0x10))();
     }
     pIVar3 = local_40._object;
-    if ((param_1 != local_40._object) &&
-       ((**(code **)(*(longlong *)param_1 + 8))(param_1), pIVar3 = param_1,
+    if ((object != local_40._object) &&
+       ((**(code **)(*(longlong *)object + 8))(object), pIVar3 = object,
        local_40._object !=
        (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0)) {
       (**(code **)(*(longlong *)local_40._object + 0x10))();
-      pIVar3 = param_1;
+      pIVar3 = object;
     }
   }
   local_40._object = pIVar3;
@@ -1362,7 +1361,7 @@ Platform::
 Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^,1>
 ::Swap(Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,1>
        *this,Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,1>
-             *param_1)
+             *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -1384,7 +1383,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
     (**(code **)(*(longlong *)pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *
                   )0x0) {
@@ -1397,24 +1396,24 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *
                   )0x0) {
       (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *
                   )0x0) {
       (**(code **)(*(longlong *)pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)
                 0x0) {
     (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -1437,11 +1436,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -1457,7 +1456,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
 {
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
@@ -1465,10 +1464,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::M
      ) {
     this->_object =
          (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__> *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -1504,7 +1503,7 @@ void __cdecl _dynamic_initializer_for__s_cachedSessionList__(void)
 // global s_cachedSessionList 1564a1780 HighGlobal undefined8 (8)
 
 void __cdecl
-XB3_Session_CacheSession(shared_ptr<xbox::services::multiplayer::multiplayer_session> *param_1)
+XB3_Session_CacheSession(shared_ptr<xbox::services::multiplayer::multiplayer_session> *mp_session)
 
 {
   undefined1 *puVar1;
@@ -1538,7 +1537,7 @@ XB3_Session_CacheSession(shared_ptr<xbox::services::multiplayer::multiplayer_ses
                           (*(multiplayer_session **)this);
       pbVar12 = xbox::services::multiplayer::multiplayer_session_reference::session_name(pmVar11);
       pmVar11 = xbox::services::multiplayer::multiplayer_session::session_reference
-                          (*(multiplayer_session **)param_1);
+                          (*(multiplayer_session **)mp_session);
       pbVar13 = xbox::services::multiplayer::multiplayer_session_reference::session_name(pmVar11);
       puVar1 = &pbVar12->field_0x10;
       if (7 < *(ulonglong *)&pbVar12->field_0x18) {
@@ -1553,8 +1552,8 @@ XB3_Session_CacheSession(shared_ptr<xbox::services::multiplayer::multiplayer_ses
       if (lVar14 == *(longlong *)puVar1) {
         if (lVar14 == 0) {
 LAB_1428c4c56:
-          std::shared_ptr<xbox::services::multiplayer::multiplayer_session>::operator=(this,param_1)
-          ;
+          std::shared_ptr<xbox::services::multiplayer::multiplayer_session>::operator=
+                    (this,mp_session);
           iVar10 = Sys_Milliseconds();
           *(int *)(this + 1) = iVar10;
           goto LAB_1428c4c7d;
@@ -1653,14 +1652,14 @@ LAB_1428c4c56:
     }
   }
   lVar14 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&mp_session->field_0x8 != 0) {
     LOCK();
-    piVar3 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar3 = (int *)(*(longlong *)&mp_session->field_0x8 + 8);
     *piVar3 = *piVar3 + 1;
     UNLOCK();
-    lVar14 = *(longlong *)&param_1->field_0x8;
+    lVar14 = *(longlong *)&mp_session->field_0x8;
   }
-  uVar16 = *(undefined8 *)param_1;
+  uVar16 = *(undefined8 *)mp_session;
   local_40._8_8_ = lVar14;
   local_40._0_8_ = uVar16;
   local_30 = Sys_Milliseconds();
@@ -1714,15 +1713,15 @@ LAB_1428c4c7d:
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428c0228. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1734,15 +1733,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428c0238. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1754,7 +1753,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1779,14 +1778,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1835,12 +1834,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_21a7c71dff94d57389f85f2461ce4103>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1,
-        AsyncStatus param_2)
+        IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *<__args_0>,
+        AsyncStatus <__args_1>)
 
 {
   <lambda_21a7c71dff94d57389f85f2461ce4103>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -1852,11 +1851,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_c6484d3727aefa0fc2612e36c5d7f11c>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_c6484d3727aefa0fc2612e36c5d7f11c>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -1866,116 +1865,116 @@ __abi_FunctorCapture<<lambda_c6484d3727aefa0fc2612e36c5d7f11c>,void,Windows::Fou
 tCachedSession * __thiscall
 std::vector<tCachedSession,std::allocator<tCachedSession>_>::
 _Emplace_reallocate<tCachedSession_const_&>
-          (vector<tCachedSession,std::allocator<tCachedSession>_> *this,tCachedSession *param_1,
-          tCachedSession *param_2)
+          (vector<tCachedSession,std::allocator<tCachedSession>_> *this,tCachedSession *_Whereptr,
+          tCachedSession *<_Val_0>)
 
 {
   ulonglong uVar1;
   int *piVar2;
   longlong lVar3;
   tCachedSession *ptVar4;
-  tCachedSession *ptVar5;
-  ulonglong uVar6;
-  void *pvVar7;
+  tCachedSession *_First;
+  ulonglong uVar5;
+  void *pvVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
+  longlong lVar9;
+  tCachedSession *_First_00;
+  ulong64 size;
+  tCachedSession *_Dest;
+  void *ptr;
   longlong lVar10;
-  tCachedSession *ptVar11;
-  ulong64 uVar12;
-  tCachedSession *ptVar13;
-  void *pvVar14;
-  longlong lVar15;
   
   lVar3 = *(longlong *)this;
-  lVar10 = ((longlong)param_1 - lVar3) / 6 + ((longlong)param_1 - lVar3 >> 0x3f);
-  lVar15 = (lVar10 >> 2) - (lVar10 >> 0x3f);
-  lVar10 = (*(longlong *)&this->field_0x8 - lVar3) / 0x18;
-  if (lVar10 == 0xaaaaaaaaaaaaaaa) {
+  lVar9 = ((longlong)_Whereptr - lVar3) / 6 + ((longlong)_Whereptr - lVar3 >> 0x3f);
+  lVar10 = (lVar9 >> 2) - (lVar9 >> 0x3f);
+  lVar9 = (*(longlong *)&this->field_0x8 - lVar3) / 0x18;
+  if (lVar9 == 0xaaaaaaaaaaaaaaa) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar1 = lVar10 + 1;
-  uVar9 = (*(longlong *)&this->field_0x10 - lVar3) / 0x18;
-  uVar8 = uVar1;
-  if ((uVar9 <= 0xaaaaaaaaaaaaaaa - (uVar9 >> 1)) && (uVar8 = (uVar9 >> 1) + uVar9, uVar8 < uVar1))
+  uVar1 = lVar9 + 1;
+  uVar8 = (*(longlong *)&this->field_0x10 - lVar3) / 0x18;
+  uVar7 = uVar1;
+  if ((uVar8 <= 0xaaaaaaaaaaaaaaa - (uVar8 >> 1)) && (uVar7 = (uVar8 >> 1) + uVar8, uVar7 < uVar1))
   {
-    uVar8 = uVar1;
+    uVar7 = uVar1;
   }
-  ptVar13 = (tCachedSession *)0x0;
-  uVar9 = uVar8 * 0x18;
-  uVar6 = 0xffffffffffffffff;
-  if ((uVar8 < 0xaaaaaaaaaaaaaab) && (uVar6 = uVar9, uVar9 < 0x1000)) {
-    if (uVar9 != 0) {
-      ptVar13 = ::operator_new(uVar9);
+  _Dest = (tCachedSession *)0x0;
+  uVar8 = uVar7 * 0x18;
+  uVar5 = 0xffffffffffffffff;
+  if ((uVar7 < 0xaaaaaaaaaaaaaab) && (uVar5 = uVar8, uVar8 < 0x1000)) {
+    if (uVar8 != 0) {
+      _Dest = ::operator_new(uVar8);
     }
   }
   else {
-    uVar9 = uVar6 + 0x27;
-    if (uVar6 + 0x27 <= uVar6) {
-      uVar9 = 0xffffffffffffffff;
+    uVar8 = uVar5 + 0x27;
+    if (uVar5 + 0x27 <= uVar5) {
+      uVar8 = 0xffffffffffffffff;
     }
-    pvVar7 = ::operator_new(uVar9);
-    if (pvVar7 == (void *)0x0) goto LAB_1428bf9a6;
-    ptVar13 = (tCachedSession *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&ptVar13[-1].m_timeWritten = pvVar7;
+    pvVar6 = ::operator_new(uVar8);
+    if (pvVar6 == (void *)0x0) goto LAB_1428bf9a6;
+    _Dest = (tCachedSession *)((longlong)pvVar6 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&_Dest[-1].m_timeWritten = pvVar6;
   }
-  *(undefined8 *)&ptVar13[lVar15].mp_session = 0;
-  *(undefined8 *)&ptVar13[lVar15].mp_session.field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->mp_session).field_0x8;
+  *(undefined8 *)&_Dest[lVar10].mp_session = 0;
+  *(undefined8 *)&_Dest[lVar10].mp_session.field_0x8 = 0;
+  lVar3 = *(longlong *)&(<_Val_0>->mp_session).field_0x8;
   if (lVar3 != 0) {
     LOCK();
     piVar2 = (int *)(lVar3 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&ptVar13[lVar15].mp_session = *(undefined8 *)&param_2->mp_session;
-  *(undefined8 *)&ptVar13[lVar15].mp_session.field_0x8 =
-       *(undefined8 *)&(param_2->mp_session).field_0x8;
-  ptVar13[lVar15].m_timeWritten = param_2->m_timeWritten;
+  *(undefined8 *)&_Dest[lVar10].mp_session = *(undefined8 *)&<_Val_0>->mp_session;
+  *(undefined8 *)&_Dest[lVar10].mp_session.field_0x8 =
+       *(undefined8 *)&(<_Val_0>->mp_session).field_0x8;
+  _Dest[lVar10].m_timeWritten = <_Val_0>->m_timeWritten;
   ptVar4 = *(tCachedSession **)&this->field_0x8;
-  ptVar11 = *(tCachedSession **)this;
-  ptVar5 = ptVar13;
-  if (param_1 == ptVar4) {
-    for (; ptVar11 != ptVar4; ptVar11 = ptVar11 + 1) {
-      *(undefined8 *)&ptVar5->mp_session = 0;
-      *(undefined8 *)&(ptVar5->mp_session).field_0x8 = 0;
-      *(undefined8 *)&ptVar5->mp_session = *(undefined8 *)&ptVar11->mp_session;
-      *(undefined8 *)&(ptVar5->mp_session).field_0x8 =
-           *(undefined8 *)&(ptVar11->mp_session).field_0x8;
-      *(undefined8 *)&ptVar11->mp_session = 0;
-      *(undefined8 *)&(ptVar11->mp_session).field_0x8 = 0;
-      ptVar5->m_timeWritten = ptVar11->m_timeWritten;
-      ptVar5 = ptVar5 + 1;
+  _First_00 = *(tCachedSession **)this;
+  _First = _Dest;
+  if (_Whereptr == ptVar4) {
+    for (; _First_00 != ptVar4; _First_00 = _First_00 + 1) {
+      *(undefined8 *)&_First->mp_session = 0;
+      *(undefined8 *)&(_First->mp_session).field_0x8 = 0;
+      *(undefined8 *)&_First->mp_session = *(undefined8 *)&_First_00->mp_session;
+      *(undefined8 *)&(_First->mp_session).field_0x8 =
+           *(undefined8 *)&(_First_00->mp_session).field_0x8;
+      *(undefined8 *)&_First_00->mp_session = 0;
+      *(undefined8 *)&(_First_00->mp_session).field_0x8 = 0;
+      _First->m_timeWritten = _First_00->m_timeWritten;
+      _First = _First + 1;
     }
-    _Destroy_range<std::allocator<tCachedSession>_>(ptVar5,ptVar5,(allocator<tCachedSession> *)this)
+    _Destroy_range<std::allocator<tCachedSession>_>(_First,_First,(allocator<tCachedSession> *)this)
     ;
   }
   else {
-    _Umove(this,ptVar11,param_1,ptVar13);
-    _Umove(this,param_1,*(tCachedSession **)&this->field_0x8,ptVar13 + lVar15 + 1);
+    _Umove(this,_First_00,_Whereptr,_Dest);
+    _Umove(this,_Whereptr,*(tCachedSession **)&this->field_0x8,_Dest + lVar10 + 1);
   }
   if (*(tCachedSession **)this != (tCachedSession *)0x0) {
     _Destroy_range<std::allocator<tCachedSession>_>
               (*(tCachedSession **)this,*(tCachedSession **)&this->field_0x8,
                (allocator<tCachedSession> *)this);
-    pvVar7 = *(void **)this;
-    uVar12 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar7) / 0x18) * 0x18;
-    pvVar14 = pvVar7;
-    if (0xfff < uVar12) {
-      pvVar14 = *(void **)((longlong)pvVar7 + -8);
-      uVar12 = uVar12 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar14))) {
+    pvVar6 = *(void **)this;
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar6) / 0x18) * 0x18;
+    ptr = pvVar6;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar6 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) {
 LAB_1428bf9a6:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar14,uVar12);
+    ::operator_delete(ptr,size);
   }
-  *(tCachedSession **)this = ptVar13;
-  *(tCachedSession **)&this->field_0x8 = ptVar13 + uVar1;
-  *(tCachedSession **)&this->field_0x10 = ptVar13 + uVar8;
-  return (tCachedSession *)(*(longlong *)this + lVar15 * 0x18);
+  *(tCachedSession **)this = _Dest;
+  *(tCachedSession **)&this->field_0x8 = _Dest + uVar1;
+  *(tCachedSession **)&this->field_0x10 = _Dest + uVar7;
+  return (tCachedSession *)(*(longlong *)this + lVar10 * 0x18);
 }
 
 
@@ -1985,9 +1984,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-           *param_1,
+           *__formal,
           _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2000,9 +1999,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>,Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-           *param_1,
-          _Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2015,9 +2014,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-           *param_1,
-          _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_2)
+           *_This,_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
+                  *_Ptr)
 
 {
   return;
@@ -2030,8 +2028,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>,Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-           *param_1,
-          _Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_2)
+           *_This,_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *_Ptr)
 
 {
   return;
@@ -2042,7 +2039,7 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<Microsoft::Xbox::Servi
 
 void __cdecl
 std::_Destroy_range<std::allocator<tCachedSession>_>
-          (tCachedSession *param_1,tCachedSession *param_2,allocator<tCachedSession> *param_3)
+          (tCachedSession *_First,tCachedSession *_Last,allocator<tCachedSession> *_Al)
 
 {
   longlong *plVar1;
@@ -2051,8 +2048,8 @@ std::_Destroy_range<std::allocator<tCachedSession>_>
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&(param_1->mp_session).field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&(_First->mp_session).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -2083,7 +2080,7 @@ _Func_base<unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplaye
 std::
 _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2114,20 +2111,20 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0
      ) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2138,11 +2135,11 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -2150,21 +2147,21 @@ _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2172,13 +2169,13 @@ std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2189,12 +2186,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).localControllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).localControllerIndex;
+  return _Where;
 }
 
 
@@ -2202,13 +2199,13 @@ _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2219,12 +2216,12 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).localControllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).localControllerIndex;
+  return _Where;
 }
 
 
@@ -2235,7 +2232,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2269,7 +2266,7 @@ _Func_base<unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplaye
 std::
 _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2277,14 +2274,14 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2292,20 +2289,20 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0
      ) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2316,11 +2313,11 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -2328,21 +2325,21 @@ _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2350,13 +2347,13 @@ std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2367,12 +2364,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).localControllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).localControllerIndex;
+  return _Where;
 }
 
 
@@ -2380,13 +2377,13 @@ _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2397,12 +2394,12 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).localControllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).localControllerIndex;
+  return _Where;
 }
 
 
@@ -2413,7 +2410,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2421,14 +2418,14 @@ _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2656,7 +2653,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2670,7 +2667,7 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2681,7 +2678,7 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *pIVar1;
@@ -2691,7 +2688,7 @@ std::_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void>::_Delet
      ) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -2704,10 +2701,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2719,7 +2716,7 @@ _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
@@ -2730,7 +2727,7 @@ std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -2741,10 +2738,10 @@ std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_655ee7f05f07da0059fdd6bc81bf3601>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2758,10 +2755,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2773,10 +2770,10 @@ _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_c16a070490b08d2febbd79d8d82dba91>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2790,10 +2787,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2807,7 +2804,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2821,7 +2818,7 @@ _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3024,7 +3021,7 @@ shared_ptr<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplay
 shared_ptr<xbox::services::multiplayer::multiplayer_session> * __thiscall
 std::shared_ptr<xbox::services::multiplayer::multiplayer_session>::operator=
           (shared_ptr<xbox::services::multiplayer::multiplayer_session> *this,
-          shared_ptr<xbox::services::multiplayer::multiplayer_session> *param_1)
+          shared_ptr<xbox::services::multiplayer::multiplayer_session> *_Right)
 
 {
   int *piVar1;
@@ -3035,14 +3032,14 @@ std::shared_ptr<xbox::services::multiplayer::multiplayer_session>::operator=
   undefined8 uVar6;
   
   uVar6 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_Right->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_Right->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&param_1->field_0x8;
+    uVar6 = *(undefined8 *)&_Right->field_0x8;
   }
-  *(undefined8 *)this = *(undefined8 *)param_1;
+  *(undefined8 *)this = *(undefined8 *)_Right;
   plVar4 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar6;
   if (plVar4 != (longlong *)0x0) {
@@ -3373,8 +3370,8 @@ _Ref_count_obj<Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multi
 
 tCachedSession * __thiscall
 std::vector<tCachedSession,std::allocator<tCachedSession>_>::_Umove
-          (vector<tCachedSession,std::allocator<tCachedSession>_> *this,tCachedSession *param_1,
-          tCachedSession *param_2,tCachedSession *param_3)
+          (vector<tCachedSession,std::allocator<tCachedSession>_> *this,tCachedSession *_First,
+          tCachedSession *_Last,tCachedSession *_Dest)
 
 {
   undefined8 *puVar1;
@@ -3382,26 +3379,25 @@ std::vector<tCachedSession,std::allocator<tCachedSession>_>::_Umove
   undefined8 *puVar3;
   longlong lVar4;
   
-  if (param_1 != param_2) {
-    lVar4 = (longlong)param_3 - (longlong)param_1;
-    puVar3 = (undefined8 *)&(param_1->mp_session).field_0x8;
+  if (_First != _Last) {
+    lVar4 = (longlong)_Dest - (longlong)_First;
+    puVar3 = (undefined8 *)&(_First->mp_session).field_0x8;
     do {
-      *(undefined8 *)&param_3->mp_session = 0;
+      *(undefined8 *)&_Dest->mp_session = 0;
       *(undefined8 *)(lVar4 + (longlong)puVar3) = 0;
       puVar1 = puVar3 + 3;
-      *(undefined8 *)&param_3->mp_session = puVar3[-1];
-      param_3 = param_3 + 1;
+      *(undefined8 *)&_Dest->mp_session = puVar3[-1];
+      _Dest = _Dest + 1;
       *(undefined8 *)(lVar4 + -0x18 + (longlong)puVar1) = *puVar3;
       puVar3[-1] = 0;
       *puVar3 = 0;
       *(undefined4 *)(lVar4 + -0x10 + (longlong)puVar1) = *(undefined4 *)(puVar3 + 1);
       ptVar2 = (tCachedSession *)(puVar3 + 2);
       puVar3 = puVar1;
-    } while (ptVar2 != param_2);
+    } while (ptVar2 != _Last);
   }
-  _Destroy_range<std::allocator<tCachedSession>_>(param_3,param_3,(allocator<tCachedSession> *)this)
-  ;
-  return param_3;
+  _Destroy_range<std::allocator<tCachedSession>_>(_Dest,_Dest,(allocator<tCachedSession> *)this);
+  return _Dest;
 }
 
 
@@ -3420,8 +3416,8 @@ void __cdecl std::vector<tCachedSession,std::allocator<tCachedSession>_>::_Xleng
 void __thiscall
 <lambda_21a7c71dff94d57389f85f2461ce4103>::operator()
           (void *this,
-          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *_Operation,
+          AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -3444,17 +3440,17 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -3490,7 +3486,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3580,7 +3576,7 @@ void __thiscall
 <lambda_c6484d3727aefa0fc2612e36c5d7f11c>::operator()
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -3603,18 +3599,18 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
           *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -3650,7 +3646,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3896,8 +3892,8 @@ Concurrency::details::
 _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::_CancelAndRunContinuations
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -3918,7 +3914,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1428c4e31:
       iVar2 = _Mtx_unlock(local_78);
@@ -3928,9 +3924,10 @@ LAB_1428c4e31:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1428c4e04:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -3943,7 +3940,7 @@ LAB_1428c4e04:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1428c4e31;
     if ((int)this->_padding_ != 2) goto LAB_1428c4e04;
-    if (!param_1) goto LAB_1428c4e31;
+    if (!_SynchronousCancel) goto LAB_1428c4e31;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -3987,8 +3984,8 @@ bool __thiscall
 Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 _CancelAndRunContinuations
           (_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *this,
-          bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -4009,7 +4006,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1428c5031:
       iVar2 = _Mtx_unlock(local_78);
@@ -4019,9 +4016,10 @@ LAB_1428c5031:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1428c5004:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -4034,7 +4032,7 @@ LAB_1428c5004:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1428c5031;
     if ((int)this->_padding_ != 2) goto LAB_1428c5004;
-    if (!param_1) goto LAB_1428c5031;
+    if (!_SynchronousCancel) goto LAB_1428c5031;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -4079,20 +4077,20 @@ end<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__>
           IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *param_1)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   uint local_res10 [6];
-  undefined8 uVar2;
+  undefined8 uVar1;
   
-  uVar2 = 0xfffffffffffffffe;
+  uVar1 = 0xfffffffffffffffe;
   if (param_1 !=
       (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *)0x0) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
   }
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))
-                    (param_1,local_res10,in_R8,in_R9,uVar2,param_1,0);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)param_1 + 0x38))
+                      (param_1,local_res10,in_R8,in_R9,uVar1,param_1,0);
+  if (-1 < __hrArg) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
     __return_storage_ptr__->m_v = param_1;
     __return_storage_ptr__->m_i = (ulonglong)local_res10[0];
@@ -4100,7 +4098,7 @@ end<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__>
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4115,7 +4113,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
 ::_SetUnwrappedAsyncOp
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                 *param_1)
+                 *_AsyncOp)
 
 {
   bool bVar1;
@@ -4134,15 +4132,15 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
        *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -4152,22 +4150,22 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_3d30f9bc5813b66d88f021f08540fc21>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -4176,10 +4174,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -4188,11 +4186,11 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
           *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -4206,10 +4204,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
        *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -4224,7 +4222,7 @@ void __thiscall
 Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 _SetUnwrappedAsyncOp
           (_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *this,
-          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *_AsyncOp)
 
 {
   bool bVar1;
@@ -4242,14 +4240,14 @@ _SetUnwrappedAsyncOp
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -4259,20 +4257,20 @@ _SetUnwrappedAsyncOp
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_2ed06d200adb3bd0f92db228ee7dd37a>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -4281,9 +4279,9 @@ _SetUnwrappedAsyncOp
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -4292,10 +4290,10 @@ _SetUnwrappedAsyncOp
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -4309,9 +4307,9 @@ _SetUnwrappedAsyncOp
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -4407,7 +4405,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>__>
           (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -4419,7 +4417,7 @@ _ValidateTaskConstructorArgs<Windows::Foundation::Collections::IVectorView<Micro
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>__>
-          (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **param_1)
+          (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **_Param)
 
 {
   return;
@@ -4436,7 +4434,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
 task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__><Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>__>
           (task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4445,14 +4443,14 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -4468,14 +4466,13 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-       *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4483,21 +4480,22 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4508,53 +4506,53 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -4568,26 +4566,26 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
            ::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__><<lambda_c6484d3727aefa0fc2612e36c5d7f11c>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
   ::_SetUnwrappedAsyncOp
             (*(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-               **)&this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+               **)&this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -4598,8 +4596,8 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> * __thiscall
 Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>__>
           (task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *this,
-          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1,
-          task_options *param_2)
+          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4608,14 +4606,14 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foun
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -4631,13 +4629,13 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foun
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0
+     ) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4645,21 +4643,22 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foun
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4670,53 +4669,53 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foun
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -4730,25 +4729,25 @@ task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><Windows::Foun
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>
            ::
            AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__><<lambda_21a7c71dff94d57389f85f2461ce4103>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
   _SetUnwrappedAsyncOp
             (*(_Task_impl<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> **)
-              &this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+              &this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -4771,8 +4770,8 @@ then<<lambda_2fcff70285805bae1fcdd2e10cee803b>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -4879,17 +4878,17 @@ then<<lambda_2fcff70285805bae1fcdd2e10cee803b>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -4940,8 +4939,8 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -5050,17 +5049,17 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -5109,8 +5108,8 @@ then<<lambda_e075beab966e600c6ade2ea7e6a37f01>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -5219,17 +5218,17 @@ then<<lambda_e075beab966e600c6ade2ea7e6a37f01>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -5428,7 +5427,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Mu
 ::
 _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -5437,11 +5436,11 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -5461,17 +5460,17 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -5489,18 +5488,18 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -5517,33 +5516,33 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -5557,7 +5556,7 @@ void __thiscall
 Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 _ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^,void,std::function<void___cdecl(Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__,void,std::function<void___cdecl(Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -5566,11 +5565,11 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessi
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -5590,17 +5589,17 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessi
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -5618,18 +5617,18 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessi
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -5646,33 +5645,33 @@ _ContinuationTaskHandle<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessi
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -6971,21 +6970,21 @@ MultiplayerSessionMember * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   MultiplayerSessionMember *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   MultiplayerSessionMember *local_res8 [4];
   
   local_res8[0] = (MultiplayerSessionMember *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplayerSessionMember *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -6995,7 +6994,7 @@ IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember_^>:
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7004,19 +7003,20 @@ IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember_^>:
 IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> * __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::
 GetCurrentSessionAsync
-          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerSessionReference *param_1)
+          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerSessionReference *__param0)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *local_res8 [4];
   
   local_res8[0] =
        (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x70))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x70))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -7028,7 +7028,7 @@ GetCurrentSessionAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7040,15 +7040,15 @@ GetResults(IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSe
 
 {
   MultiplayerSession *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   MultiplayerSession *local_res8 [4];
   
   local_res8[0] = (MultiplayerSession *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplayerSession *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -7058,7 +7058,7 @@ GetResults(IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSe
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7069,10 +7069,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
          *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^___ptr64>_^___ptr64>
@@ -7082,10 +7082,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -7098,10 +7098,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::Invoke
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
            *this,IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-                 *param_1,AsyncStatus param_2)
+                 *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^___ptr64>
@@ -7111,10 +7111,10 @@ AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::Multiplay
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -7128,17 +7128,17 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7149,18 +7149,18 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 __abi_IDelegate::Invoke
           (__abi_IDelegate *this,
-          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7171,14 +7171,14 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionPublicNonVirtuals::
           (__IMultiplayerSessionPublicNonVirtuals *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x1e8))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x1e8))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7189,16 +7189,16 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionPublicNonVirtuals::
 
 IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> * __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerServicePublicNonVirtuals::WriteSessionAsync
-          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerSession *param_1,
-          MultiplayerSessionWriteMode param_2)
+          (__IMultiplayerServicePublicNonVirtuals *this,MultiplayerSession *__param0,
+          MultiplayerSessionWriteMode __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x50))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x50))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *)0x0;
 }
@@ -7210,7 +7210,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -7224,10 +7224,10 @@ _Func_impl_no_alloc<<lambda_06852b958b5e06d90e0a325f137a1754>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -7323,15 +7323,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_2fcff70285805bae1fcdd2e10cee803b>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *<_Args_0>)
 
 {
   task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_2fcff70285805bae1fcdd2e10cee803b>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7394,16 +7394,16 @@ std::
 _Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8b1cab4c8d8a37c911b5daef0d0278b2>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_8b1cab4c8d8a37c911b5daef0d0278b2>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7428,15 +7428,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e075beab966e600c6ade2ea7e6a37f01>,void,Concurrency::task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>_>
-           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1)
+           *this,task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *<_Args_0>)
 
 {
   task<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_e075beab966e600c6ade2ea7e6a37f01>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7449,7 +7449,7 @@ std::
 _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -7463,10 +7463,10 @@ _Func_impl_no_alloc<<lambda_fb8db53c76aa7d84b160720e062d02f0>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -7677,7 +7677,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -7697,7 +7697,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -7761,7 +7761,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 __abi_GetIids(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-              *this,ulong *param_1,Guid **param_2)
+              *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -7781,7 +7781,7 @@ __abi_GetIids(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multipla
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -7840,14 +7840,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Foundation.Collections.IVectorView`1<Microsoft.Xbox.Services.Multiplayer.MultiplayerSessionStates>>"
-                     ,0x9f,param_1);
+                     ,0x9f,__param0);
   return lVar1;
 }
 
@@ -7911,14 +7911,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 __abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Microsoft.Xbox.Services.Multiplayer.MultiplayerSession>"
-                     ,0x6b,param_1);
+                     ,0x6b,__param0);
   return lVar1;
 }
 
@@ -7980,10 +7980,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8044,10 +8044,10 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 __abi_GetTrustLevel(AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8107,7 +8107,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -8126,32 +8126,32 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x9cd0f092 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x57152e46)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x1aa859b5 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x16f8a62b)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x9cd0f092 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x57152e46)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x1aa859b5 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x16f8a62b)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -8167,7 +8167,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -8235,7 +8235,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 __abi_QueryInterface
           (AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -8254,32 +8254,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xd919c3a0 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x56cb38a1)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0xf7498af &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x119d5cbf)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xd919c3a0 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x56cb38a1)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0xf7498af &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x119d5cbf)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -8295,7 +8295,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -8548,10 +8548,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVMultiplayerSessionStates_Multiplayer_Services_Xbox_Microsoft___Collections_Foundation_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVMultiplayerSessionStates_Multiplayer_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVMultiplayerSessionStates_Multiplayer_Services_Xbox_Microsoft___Collections_Foundation_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -8560,10 +8560,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -8575,11 +8575,11 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVMultiplayerSession_Multiplayer_Services_Xbox_Microsoft_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVMultiplayerSession_Multiplayer_Services_Xbox_Microsoft___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVMultiplayerSession_Multiplayer_Services_Xbox_Microsoft___34_W4AsyncStatus_34__Z
           (void *this,
-          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -8588,10 +8588,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVMultiplayerSess
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -8637,15 +8637,15 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionMemberPublicNonVirt
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8657,16 +8657,16 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionPublicNonVirtuals::
 
 {
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *local_res8 [4];
   
   local_res8[0] =
        (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0xa8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0xa8))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -8678,7 +8678,7 @@ Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionPublicNonVirtuals::
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8754,15 +8754,15 @@ SessionReference::get(void *this)
 
 {
   MultiplayerSessionReference *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   MultiplayerSessionReference *local_res8 [4];
   
   local_res8[0] = (MultiplayerSessionReference *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplayerSessionReference *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -8772,7 +8772,7 @@ SessionReference::get(void *this)
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8784,15 +8784,15 @@ IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionMember_^>:
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8835,17 +8835,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates_^>_^>
 ::Completed::set(void *this,
                 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Multiplayer::MultiplayerSessionStates__>__>
-                *param_1)
+                *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8855,17 +8855,17 @@ void __thiscall
 Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession_^>::
 Completed::set(void *this,
               AsyncOperationCompletedHandler<Microsoft::Xbox::Services::Multiplayer::MultiplayerSession__>
-              *param_1)
+              *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8873,17 +8873,17 @@ Completed::set(void *this,
 
 void __thiscall
 Microsoft::Xbox::Services::Multiplayer::__IMultiplayerGetSessionsRequestPublicNonVirtuals::
-XboxUserIdFilter::set(void *this,String *param_1)
+XboxUserIdFilter::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x78))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -11602,25 +11602,25 @@ void `Microsoft::Xbox::Services::Multiplayer::__IMultiplayerSessionMemberPublicN
 void __cdecl _dynamic_atexit_destructor_for__s_cachedSessionList__(void)
 
 {
-  ulong64 uVar1;
-  void *pvVar2;
+  ulong64 size;
+  void *ptr;
   
   if (s_cachedSessionList._0_8_ != 0) {
     std::_Destroy_range<std::allocator<tCachedSession>_>
               ((tCachedSession *)s_cachedSessionList._0_8_,
                (tCachedSession *)s_cachedSessionList._8_8_,
                (allocator<tCachedSession> *)&s_cachedSessionList);
-    uVar1 = ((longlong)(s_cachedSessionList._16_8_ - s_cachedSessionList._0_8_) / 0x18) * 0x18;
-    pvVar2 = (void *)s_cachedSessionList._0_8_;
-    if (0xfff < uVar1) {
-      pvVar2 = *(void **)(s_cachedSessionList._0_8_ + -8);
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (s_cachedSessionList._0_8_ - (longlong)pvVar2) - 8U) {
+    size = ((longlong)(s_cachedSessionList._16_8_ - s_cachedSessionList._0_8_) / 0x18) * 0x18;
+    ptr = (void *)s_cachedSessionList._0_8_;
+    if (0xfff < size) {
+      ptr = *(void **)(s_cachedSessionList._0_8_ + -8);
+      size = size + 0x27;
+      if (0x1f < (s_cachedSessionList._0_8_ - (longlong)ptr) - 8U) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    operator_delete(pvVar2,uVar1);
+    operator_delete(ptr,size);
     s_cachedSessionList._0_16_ = (undefined1  [16])0x0;
     s_cachedSessionList._16_8_ = 0;
   }

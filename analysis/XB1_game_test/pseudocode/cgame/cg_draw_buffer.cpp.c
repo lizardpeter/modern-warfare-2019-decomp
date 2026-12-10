@@ -4,65 +4,65 @@
 
 void __cdecl
 CG_InitDebugBufferData
-          (DebugBufferGraph *param_1,vec2_t *param_2,int param_3,int param_4,char *param_5,
-          int param_6,bool param_7,float param_8)
+          (DebugBufferGraph *debugBufferGraph,vec2_t *origin,int width,int height,char *label,
+          int dataSize,bool drawBorder,float duration)
 
 {
   int *piVar1;
   int iVar2;
   int iVar3;
   
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0xc,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  if (500 < param_6) {
+  if (500 < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"( ( dataSize <= 500 ) )","( dataSize ) = %i");
   }
-  (param_1->drawInfo).drawRMS = false;
-  (param_1->drawInfo).origin.v[0] = param_2->v[0];
-  (param_1->drawInfo).origin.v[1] = param_2->v[1];
+  (debugBufferGraph->drawInfo).drawRMS = false;
+  (debugBufferGraph->drawInfo).origin.v[0] = origin->v[0];
+  (debugBufferGraph->drawInfo).origin.v[1] = origin->v[1];
   iVar3 = 10;
-  if (10 < param_3) {
-    iVar3 = param_3;
+  if (10 < width) {
+    iVar3 = width;
   }
-  (param_1->drawInfo).borderPadding = 0x14;
-  (param_1->drawInfo).width = iVar3;
-  (param_1->drawInfo).drawBorder = param_7;
+  (debugBufferGraph->drawInfo).borderPadding = 0x14;
+  (debugBufferGraph->drawInfo).width = iVar3;
+  (debugBufferGraph->drawInfo).drawBorder = drawBorder;
   iVar3 = 10;
-  if (10 < param_4) {
-    iVar3 = param_4;
+  if (10 < height) {
+    iVar3 = height;
   }
   iVar2 = 0;
-  (param_1->drawInfo).graphLabel = param_5;
-  (param_1->drawInfo).height = iVar3;
-  piVar1 = &(param_1->dataInfo).dataSize;
-  (param_1->drawInfo).borderLineThickness = 3;
-  (param_1->drawInfo).graphLineThickness = 1;
-  (param_1->drawInfo).labelPosition.v[0] = param_2->v[0];
-  (param_1->drawInfo).labelPosition.v[1] = param_2->v[1] + 5.0;
-  (param_1->drawInfo).graphColor[0] = 0xff;
-  (param_1->drawInfo).graphColor[1] = 0xff;
-  (param_1->drawInfo).graphColor[2] = 0xff;
-  (param_1->drawInfo).graphColor[3] = 0xff;
-  (param_1->drawInfo).borderColor[0] = 0xff;
-  (param_1->drawInfo).borderColor[1] = 0xff;
-  (param_1->drawInfo).borderColor[2] = 0xff;
-  (param_1->drawInfo).borderColor[3] = 0xff;
-  *piVar1 = param_6;
-  (param_1->dataInfo).numPointsAdded = 0;
-  (param_1->dataInfo).currentIndex = 0;
-  (param_1->dataInfo).currentPeak = 0.0;
-  (param_1->dataInfo).duration = param_8;
-  if (0 < param_6) {
+  (debugBufferGraph->drawInfo).graphLabel = label;
+  (debugBufferGraph->drawInfo).height = iVar3;
+  piVar1 = &(debugBufferGraph->dataInfo).dataSize;
+  (debugBufferGraph->drawInfo).borderLineThickness = 3;
+  (debugBufferGraph->drawInfo).graphLineThickness = 1;
+  (debugBufferGraph->drawInfo).labelPosition.v[0] = origin->v[0];
+  (debugBufferGraph->drawInfo).labelPosition.v[1] = origin->v[1] + 5.0;
+  (debugBufferGraph->drawInfo).graphColor[0] = 0xff;
+  (debugBufferGraph->drawInfo).graphColor[1] = 0xff;
+  (debugBufferGraph->drawInfo).graphColor[2] = 0xff;
+  (debugBufferGraph->drawInfo).graphColor[3] = 0xff;
+  (debugBufferGraph->drawInfo).borderColor[0] = 0xff;
+  (debugBufferGraph->drawInfo).borderColor[1] = 0xff;
+  (debugBufferGraph->drawInfo).borderColor[2] = 0xff;
+  (debugBufferGraph->drawInfo).borderColor[3] = 0xff;
+  *piVar1 = dataSize;
+  (debugBufferGraph->dataInfo).numPointsAdded = 0;
+  (debugBufferGraph->dataInfo).currentIndex = 0;
+  (debugBufferGraph->dataInfo).currentPeak = 0.0;
+  (debugBufferGraph->dataInfo).duration = duration;
+  if (0 < dataSize) {
     do {
-      (param_1->dataInfo).data[0] = 0.0;
+      (debugBufferGraph->dataInfo).data[0] = 0.0;
       iVar2 = iVar2 + 1;
-      (param_1->dataInfo).dTime[0] = 0.0;
-      param_1 = (DebugBufferGraph *)((param_1->dataInfo).data + 1);
+      (debugBufferGraph->dataInfo).dTime[0] = 0.0;
+      debugBufferGraph = (DebugBufferGraph *)((debugBufferGraph->dataInfo).data + 1);
     } while (iVar2 < *piVar1);
   }
   return;
@@ -86,19 +86,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141C48290  CG_SetDebugBufferBorderColor  (cgame/cg_draw_buffer.cpp:47)
 
 void __cdecl
-CG_SetDebugBufferBorderColor
-          (DebugBufferGraph *param_1,uchar param_2,uchar param_3,uchar param_4,uchar param_5)
+CG_SetDebugBufferBorderColor(DebugBufferGraph *debugBufferGraph,uchar r,uchar g,uchar b,uchar a)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).borderColor[0] = param_2;
-  (param_1->drawInfo).borderColor[1] = param_3;
-  (param_1->drawInfo).borderColor[3] = param_5;
-  (param_1->drawInfo).borderColor[2] = param_4;
+  (debugBufferGraph->drawInfo).borderColor[0] = r;
+  (debugBufferGraph->drawInfo).borderColor[1] = g;
+  (debugBufferGraph->drawInfo).borderColor[3] = a;
+  (debugBufferGraph->drawInfo).borderColor[2] = b;
   return;
 }
 
@@ -106,35 +105,34 @@ CG_SetDebugBufferBorderColor
 // 141C484B0  CG_SetDebugBufferGraphColor  (cgame/cg_draw_buffer.cpp:58)
 
 void __cdecl
-CG_SetDebugBufferGraphColor
-          (DebugBufferGraph *param_1,uchar param_2,uchar param_3,uchar param_4,uchar param_5)
+CG_SetDebugBufferGraphColor(DebugBufferGraph *debugBufferGraph,uchar r,uchar g,uchar b,uchar a)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).graphColor[0] = param_2;
-  (param_1->drawInfo).graphColor[1] = param_3;
-  (param_1->drawInfo).graphColor[3] = param_5;
-  (param_1->drawInfo).graphColor[2] = param_4;
+  (debugBufferGraph->drawInfo).graphColor[0] = r;
+  (debugBufferGraph->drawInfo).graphColor[1] = g;
+  (debugBufferGraph->drawInfo).graphColor[3] = a;
+  (debugBufferGraph->drawInfo).graphColor[2] = b;
   return;
 }
 
 
 // 141C48600  CG_SetDebugBufferLabelPosition  (cgame/cg_draw_buffer.cpp:69)
 
-void __cdecl CG_SetDebugBufferLabelPosition(DebugBufferGraph *param_1,vec2_t *param_2)
+void __cdecl CG_SetDebugBufferLabelPosition(DebugBufferGraph *debugBufferGraph,vec2_t *pos)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).labelPosition.v[0] = param_2->v[0];
-  (param_1->drawInfo).labelPosition.v[1] = param_2->v[1];
+  (debugBufferGraph->drawInfo).labelPosition.v[0] = pos->v[0];
+  (debugBufferGraph->drawInfo).labelPosition.v[1] = pos->v[1];
   return;
 }
 
@@ -142,80 +140,81 @@ void __cdecl CG_SetDebugBufferLabelPosition(DebugBufferGraph *param_1,vec2_t *pa
 // 141C48350  CG_SetDebugBufferBounds  (cgame/cg_draw_buffer.cpp:77)
 
 void __cdecl
-CG_SetDebugBufferBounds(DebugBufferGraph *param_1,vec2_t *param_2,int param_3,int param_4)
+CG_SetDebugBufferBounds(DebugBufferGraph *debugBufferGraph,vec2_t *origin,int width,int height)
 
 {
   int iVar1;
   
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).origin.v[0] = param_2->v[0];
-  (param_1->drawInfo).origin.v[1] = param_2->v[1];
+  (debugBufferGraph->drawInfo).origin.v[0] = origin->v[0];
+  (debugBufferGraph->drawInfo).origin.v[1] = origin->v[1];
   iVar1 = 10;
-  if (10 < param_3) {
-    iVar1 = param_3;
+  if (10 < width) {
+    iVar1 = width;
   }
-  (param_1->drawInfo).width = iVar1;
+  (debugBufferGraph->drawInfo).width = iVar1;
   iVar1 = 10;
-  if (10 < param_4) {
-    iVar1 = param_4;
+  if (10 < height) {
+    iVar1 = height;
   }
-  (param_1->drawInfo).height = iVar1;
+  (debugBufferGraph->drawInfo).height = iVar1;
   return;
 }
 
 
 // 141C48570  CG_SetDebugBufferLabel  (cgame/cg_draw_buffer.cpp:87)
 
-void __cdecl CG_SetDebugBufferLabel(DebugBufferGraph *param_1,char *param_2)
+void __cdecl CG_SetDebugBufferLabel(DebugBufferGraph *debugBufferGraph,char *label)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).graphLabel = param_2;
+  (debugBufferGraph->drawInfo).graphLabel = label;
   return;
 }
 
 
 // 141C48420  CG_SetDebugBufferDrawRMS  (cgame/cg_draw_buffer.cpp:95)
 
-void __cdecl CG_SetDebugBufferDrawRMS(DebugBufferGraph *param_1,bool param_2)
+void __cdecl CG_SetDebugBufferDrawRMS(DebugBufferGraph *debugBufferGraph,bool val)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  (param_1->drawInfo).drawRMS = param_2;
+  (debugBufferGraph->drawInfo).drawRMS = val;
   return;
 }
 
 
 // 141C471D0  CG_AddDebugBufferData  (cgame/cg_draw_buffer.cpp:103)
 
-void __cdecl CG_AddDebugBufferData(DebugBufferGraph *param_1,float param_2,float param_3)
+void __cdecl CG_AddDebugBufferData(DebugBufferGraph *debugBufferGraph,float data,float dTime)
 
 {
   int *piVar1;
   
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  if (((param_1->dataInfo).normalizeData == false) && ((param_2 < 0.0 || (1.0 < param_2)))) {
+  if (((debugBufferGraph->dataInfo).normalizeData == false) && ((data < 0.0 || (1.0 < data)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"( ( data >= 0.0f && data <= 1.0f ) )","( data ) = %g");
   }
-  if ((uint)(param_1->dataInfo).dataSize <= (uint)(param_1->dataInfo).currentIndex) {
+  if ((uint)(debugBufferGraph->dataInfo).dataSize <= (uint)(debugBufferGraph->dataInfo).currentIndex
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,
@@ -224,12 +223,12 @@ void __cdecl CG_AddDebugBufferData(DebugBufferGraph *param_1,float param_2,float
                        "debugBufferGraph->dataInfo.currentIndex doesn\'t index debugBufferGraph->dataInfo.dataSize\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->dataInfo).data[(param_1->dataInfo).currentIndex] = param_2;
-  (param_1->dataInfo).dTime[(param_1->dataInfo).currentIndex] = param_3;
-  piVar1 = &(param_1->dataInfo).numPointsAdded;
+  (debugBufferGraph->dataInfo).data[(debugBufferGraph->dataInfo).currentIndex] = data;
+  (debugBufferGraph->dataInfo).dTime[(debugBufferGraph->dataInfo).currentIndex] = dTime;
+  piVar1 = &(debugBufferGraph->dataInfo).numPointsAdded;
   *piVar1 = *piVar1 + 1;
-  (param_1->dataInfo).currentIndex =
-       ((param_1->dataInfo).currentIndex + 1) % (param_1->dataInfo).dataSize;
+  (debugBufferGraph->dataInfo).currentIndex =
+       ((debugBufferGraph->dataInfo).currentIndex + 1) % (debugBufferGraph->dataInfo).dataSize;
   return;
 }
 
@@ -238,23 +237,24 @@ void __cdecl CG_AddDebugBufferData(DebugBufferGraph *param_1,float param_2,float
 
 void __cdecl
 CG_AddDebugBufferDataAndColor
-          (DebugBufferGraph *param_1,float param_2,GfxColor param_3,float param_4)
+          (DebugBufferGraph *debugBufferGraph,float data,GfxColor color,float dTime)
 
 {
   int *piVar1;
   int iVar2;
   
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  if (((param_1->dataInfo).normalizeData == false) && ((param_2 < 0.0 || (1.0 < param_2)))) {
+  if (((debugBufferGraph->dataInfo).normalizeData == false) && ((data < 0.0 || (1.0 < data)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"( ( data >= 0.0f && data <= 1.0f ) )","( data ) = %g");
   }
-  if ((uint)(param_1->dataInfo).dataSize <= (uint)(param_1->dataInfo).currentIndex) {
+  if ((uint)(debugBufferGraph->dataInfo).dataSize <= (uint)(debugBufferGraph->dataInfo).currentIndex
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,
@@ -263,12 +263,12 @@ CG_AddDebugBufferDataAndColor
                        "debugBufferGraph->dataInfo.currentIndex doesn\'t index debugBufferGraph->dataInfo.dataSize\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->dataInfo).data[(param_1->dataInfo).currentIndex] = param_2;
-  (param_1->dataInfo).dTime[(param_1->dataInfo).currentIndex] = param_4;
-  iVar2 = ((param_1->dataInfo).currentIndex + 1) % (param_1->dataInfo).dataSize;
-  (param_1->dataInfo).currentIndex = iVar2;
-  (param_1->dataInfo).pointColor[iVar2] = param_3;
-  piVar1 = &(param_1->dataInfo).numPointsAdded;
+  (debugBufferGraph->dataInfo).data[(debugBufferGraph->dataInfo).currentIndex] = data;
+  (debugBufferGraph->dataInfo).dTime[(debugBufferGraph->dataInfo).currentIndex] = dTime;
+  iVar2 = ((debugBufferGraph->dataInfo).currentIndex + 1) % (debugBufferGraph->dataInfo).dataSize;
+  (debugBufferGraph->dataInfo).currentIndex = iVar2;
+  (debugBufferGraph->dataInfo).pointColor[iVar2] = color;
+  piVar1 = &(debugBufferGraph->dataInfo).numPointsAdded;
   *piVar1 = *piVar1 + 1;
   return;
 }
@@ -277,27 +277,28 @@ CG_AddDebugBufferDataAndColor
 // 141C47790  CG_ClearDebugBufferData  (cgame/cg_draw_buffer.cpp:136)
 
 void __cdecl
-CG_ClearDebugBufferData(DebugBufferGraph *param_1,bool param_2,float param_3,float param_4)
+CG_ClearDebugBufferData
+          (DebugBufferGraph *debugBufferGraph,bool initBuffer,float initValue,float initDTime)
 
 {
   int *piVar1;
   int iVar2;
   
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
   iVar2 = 0;
-  (param_1->dataInfo).numPointsAdded = 0;
-  (param_1->dataInfo).currentIndex = 0;
-  (param_1->dataInfo).currentPeak = 0.0;
-  if ((param_2) && (piVar1 = &(param_1->dataInfo).dataSize, 0 < *piVar1)) {
+  (debugBufferGraph->dataInfo).numPointsAdded = 0;
+  (debugBufferGraph->dataInfo).currentIndex = 0;
+  (debugBufferGraph->dataInfo).currentPeak = 0.0;
+  if ((initBuffer) && (piVar1 = &(debugBufferGraph->dataInfo).dataSize, 0 < *piVar1)) {
     do {
-      (param_1->dataInfo).data[0] = param_3;
-      (param_1->dataInfo).dTime[0] = param_4;
+      (debugBufferGraph->dataInfo).data[0] = initValue;
+      (debugBufferGraph->dataInfo).dTime[0] = initDTime;
       iVar2 = iVar2 + 1;
-      param_1 = (DebugBufferGraph *)((param_1->dataInfo).data + 1);
+      debugBufferGraph = (DebugBufferGraph *)((debugBufferGraph->dataInfo).data + 1);
     } while (iVar2 < *piVar1);
   }
   return;
@@ -306,7 +307,8 @@ CG_ClearDebugBufferData(DebugBufferGraph *param_1,bool param_2,float param_3,flo
 
 // 141C47500  CG_AddDebugBufferRandomWalkData  (cgame/cg_draw_buffer.cpp:155)
 
-void __cdecl CG_AddDebugBufferRandomWalkData(DebugBufferGraph *param_1,float param_2,float param_3)
+void __cdecl
+CG_AddDebugBufferRandomWalkData(DebugBufferGraph *debugBufferGraph,float scale,float dTime)
 
 {
   int *piVar1;
@@ -324,20 +326,20 @@ void __cdecl CG_AddDebugBufferRandomWalkData(DebugBufferGraph *param_1,float par
   undefined1 auVar11 [64];
   
   auVar11._4_60_ = in_register_00001284;
-  auVar11._0_4_ = param_3;
+  auVar11._0_4_ = dTime;
   auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = scale;
   auVar11 = ZEXT1664(auVar11._0_16_);
   auVar7 = ZEXT1664(auVar7._0_16_);
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
   fVar8 = 1.0;
   fVar9 = 0.0;
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    if ((param_1->dataInfo).numPointsAdded == 0) {
+  if ((0.0 <= scale) && (scale <= 1.0)) {
+    if ((debugBufferGraph->dataInfo).numPointsAdded == 0) {
       iVar4 = rand();
       fVar10 = auVar11._0_4_;
       fVar6 = (float)iVar4 * 3.051851e-05;
@@ -345,23 +347,25 @@ void __cdecl CG_AddDebugBufferRandomWalkData(DebugBufferGraph *param_1,float par
     else {
       iVar4 = rand();
       fVar10 = auVar11._0_4_;
-      iVar5 = (param_1->dataInfo).currentIndex + -1;
+      iVar5 = (debugBufferGraph->dataInfo).currentIndex + -1;
       fVar3 = ((float)iVar4 * 6.103702e-05 - fVar8) * auVar7._0_4_;
       if (iVar5 < 0) {
-        iVar5 = (param_1->dataInfo).dataSize + -1;
+        iVar5 = (debugBufferGraph->dataInfo).dataSize + -1;
       }
-      fVar2 = (param_1->dataInfo).data[iVar5];
+      fVar2 = (debugBufferGraph->dataInfo).data[iVar5];
       fVar6 = fVar2 + fVar3;
       if ((fVar6 < fVar9) || (fVar8 < fVar6)) {
         fVar6 = fVar2 - fVar3;
       }
     }
-    if (((param_1->dataInfo).normalizeData == false) && ((fVar6 < fVar9 || (fVar8 < fVar6)))) {
+    if (((debugBufferGraph->dataInfo).normalizeData == false) &&
+       ((fVar6 < fVar9 || (fVar8 < fVar6)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x6b,
                          ASSERT_TYPE_ASSERT,"( ( data >= 0.0f && data <= 1.0f ) )","( data ) = %g");
     }
-    if ((uint)(param_1->dataInfo).dataSize <= (uint)(param_1->dataInfo).currentIndex) {
+    if ((uint)(debugBufferGraph->dataInfo).dataSize <=
+        (uint)(debugBufferGraph->dataInfo).currentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x6d,
                          ASSERT_TYPE_ASSERT,
@@ -370,12 +374,12 @@ void __cdecl CG_AddDebugBufferRandomWalkData(DebugBufferGraph *param_1,float par
                          "debugBufferGraph->dataInfo.currentIndex doesn\'t index debugBufferGraph->dataInfo.dataSize\n\t%i not in [0, %i)"
                         );
     }
-    (param_1->dataInfo).data[(param_1->dataInfo).currentIndex] = fVar6;
-    (param_1->dataInfo).dTime[(param_1->dataInfo).currentIndex] = fVar10;
-    piVar1 = &(param_1->dataInfo).numPointsAdded;
+    (debugBufferGraph->dataInfo).data[(debugBufferGraph->dataInfo).currentIndex] = fVar6;
+    (debugBufferGraph->dataInfo).dTime[(debugBufferGraph->dataInfo).currentIndex] = fVar10;
+    piVar1 = &(debugBufferGraph->dataInfo).numPointsAdded;
     *piVar1 = *piVar1 + 1;
-    (param_1->dataInfo).currentIndex =
-         ((param_1->dataInfo).currentIndex + 1) % (param_1->dataInfo).dataSize;
+    (debugBufferGraph->dataInfo).currentIndex =
+         ((debugBufferGraph->dataInfo).currentIndex + 1) % (debugBufferGraph->dataInfo).dataSize;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -392,37 +396,37 @@ void __cdecl CG_AddDebugBufferRandomWalkData(DebugBufferGraph *param_1,float par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl CG_DebugBufferDraw(DebugBufferGraph *param_1)
+void __cdecl CG_DebugBufferDraw(DebugBufferGraph *debugBufferGraph)
 
 {
-  vec2_t *pvVar1;
-  float fVar2;
+  vec2_t *start;
+  float fVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  bool bVar5;
+  bool bVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  char *pcVar9;
+  char *text;
+  int iVar8;
+  uchar *color;
+  int iVar9;
   int iVar10;
-  uchar *puVar11;
-  int iVar12;
+  uint uVar11;
+  uint uVar12;
   int iVar13;
-  uint uVar14;
-  uint uVar15;
-  int iVar16;
-  float fVar17;
-  float fVar18;
+  float fVar14;
+  float fVar15;
   undefined1 extraout_var [60];
-  float fVar19;
-  undefined1 auVar20 [64];
+  float fVar16;
+  undefined1 auVar17 [64];
+  float fVar18;
+  undefined1 auVar19 [64];
+  float fVar20;
+  float min;
   float fVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
+  float fVar22;
+  float max;
   undefined1 auStackY_148 [32];
   uint local_108 [2];
   vec2_t local_100;
@@ -434,64 +438,64 @@ void __cdecl CG_DebugBufferDraw(DebugBufferGraph *param_1)
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_148;
   local_108[0] = 0;
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  if ((param_1->dataInfo).dataSize < 1) {
+  if ((debugBufferGraph->dataInfo).dataSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph->dataInfo.dataSize > 0)","%s");
   }
-  if ((param_1->drawInfo).drawBorder != false) {
-    local_f0.v[1] = (param_1->drawInfo).origin.v[1];
-    pvVar1 = &(param_1->drawInfo).origin;
-    local_e0.v[0] = pvVar1->v[0];
-    local_e8.v[1] = local_f0.v[1] - (float)(param_1->drawInfo).height;
-    local_f0.v[0] = (float)(param_1->drawInfo).width + local_e0.v[0];
+  if ((debugBufferGraph->drawInfo).drawBorder != false) {
+    local_f0.v[1] = (debugBufferGraph->drawInfo).origin.v[1];
+    start = &(debugBufferGraph->drawInfo).origin;
+    local_e0.v[0] = start->v[0];
+    local_e8.v[1] = local_f0.v[1] - (float)(debugBufferGraph->drawInfo).height;
+    local_f0.v[0] = (float)(debugBufferGraph->drawInfo).width + local_e0.v[0];
     local_e8.v[0] = local_f0.v[0];
     local_e0.v[1] = local_e8.v[1];
-    DevGui_DrawLine(pvVar1,&local_f0,(param_1->drawInfo).borderLineThickness,
-                    (param_1->drawInfo).borderColor);
-    DevGui_DrawLine(&local_f0,&local_e8,(param_1->drawInfo).borderLineThickness,
-                    (param_1->drawInfo).borderColor);
-    DevGui_DrawLine(&local_e8,&local_e0,(param_1->drawInfo).borderLineThickness,
-                    (param_1->drawInfo).borderColor);
-    DevGui_DrawLine(&local_e0,pvVar1,(param_1->drawInfo).borderLineThickness,
-                    (param_1->drawInfo).borderColor);
+    DevGui_DrawLine(start,&local_f0,(debugBufferGraph->drawInfo).borderLineThickness,
+                    (debugBufferGraph->drawInfo).borderColor);
+    DevGui_DrawLine(&local_f0,&local_e8,(debugBufferGraph->drawInfo).borderLineThickness,
+                    (debugBufferGraph->drawInfo).borderColor);
+    DevGui_DrawLine(&local_e8,&local_e0,(debugBufferGraph->drawInfo).borderLineThickness,
+                    (debugBufferGraph->drawInfo).borderColor);
+    DevGui_DrawLine(&local_e0,start,(debugBufferGraph->drawInfo).borderLineThickness,
+                    (debugBufferGraph->drawInfo).borderColor);
   }
-  DevGui_DrawFont((int)(param_1->drawInfo).labelPosition.v[0],
-                  (int)(param_1->drawInfo).labelPosition.v[1],(param_1->drawInfo).graphColor,
-                  (param_1->drawInfo).graphLabel);
-  iVar13 = (param_1->dataInfo).dataSize;
-  iVar16 = (param_1->dataInfo).currentIndex;
-  fVar19 = (float)(param_1->drawInfo).width;
-  fVar25 = fVar19 / (float)iVar13;
-  local_100.v[0] = fVar19 + (param_1->drawInfo).origin.v[0];
-  iVar10 = iVar13;
-  if (-1 < iVar16 + -1) {
-    iVar10 = iVar16;
+  DevGui_DrawFont((int)(debugBufferGraph->drawInfo).labelPosition.v[0],
+                  (int)(debugBufferGraph->drawInfo).labelPosition.v[1],
+                  (debugBufferGraph->drawInfo).graphColor,(debugBufferGraph->drawInfo).graphLabel);
+  iVar10 = (debugBufferGraph->dataInfo).dataSize;
+  iVar13 = (debugBufferGraph->dataInfo).currentIndex;
+  fVar16 = (float)(debugBufferGraph->drawInfo).width;
+  fVar21 = fVar16 / (float)iVar10;
+  local_100.v[0] = fVar16 + (debugBufferGraph->drawInfo).origin.v[0];
+  iVar8 = iVar10;
+  if (-1 < iVar13 + -1) {
+    iVar8 = iVar13;
   }
-  iVar12 = 0;
-  iVar16 = (param_1->dataInfo).numPointsAdded;
-  uVar14 = iVar10 - 1;
-  (param_1->dataInfo).currentPeak = 0.0;
-  if (iVar16 <= iVar13 + -1) {
-    iVar13 = iVar16;
+  iVar9 = 0;
+  iVar13 = (debugBufferGraph->dataInfo).numPointsAdded;
+  uVar11 = iVar8 - 1;
+  (debugBufferGraph->dataInfo).currentPeak = 0.0;
+  if (iVar13 <= iVar10 + -1) {
+    iVar10 = iVar13;
   }
-  fVar24 = 0.0;
-  fVar19 = 0.0;
-  fVar26 = 0.0;
-  fVar17 = 0.0;
-  if (0 < iVar13 + -1) {
-    iVar16 = 0;
-    fVar27 = 1.0;
+  min = 0.0;
+  fVar16 = 0.0;
+  fVar22 = 0.0;
+  fVar14 = 0.0;
+  if (0 < iVar10 + -1) {
+    iVar13 = 0;
+    max = 1.0;
     do {
-      fVar21 = (param_1->dataInfo).duration;
-      if ((fVar21 != fVar24) && (fVar17 = fVar26, fVar21 <= fVar19)) break;
-      bVar5 = false;
-      if ((uint)(param_1->dataInfo).dataSize <= uVar14) {
+      fVar18 = (debugBufferGraph->dataInfo).duration;
+      if ((fVar18 != min) && (fVar14 = fVar22, fVar18 <= fVar16)) break;
+      bVar4 = false;
+      if ((uint)(debugBufferGraph->dataInfo).dataSize <= uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0xfd,
                            ASSERT_TYPE_ASSERT,
@@ -500,18 +504,18 @@ void __cdecl CG_DebugBufferDraw(DebugBufferGraph *param_1)
                            "dataIndex doesn\'t index debugBufferGraph->dataInfo.dataSize\n\t%i not in [0, %i)"
                           );
       }
-      uVar15 = uVar14 - 1;
-      fVar17 = (param_1->dataInfo).data[(int)uVar14];
-      auVar20 = ZEXT464((uint)fVar17);
-      fVar21 = (param_1->dataInfo).dTime[(int)uVar14];
-      auVar22 = ZEXT464((uint)fVar21);
-      uVar3 = (param_1->dataInfo).pointColor[(int)uVar14].packed;
-      uVar4 = (param_1->dataInfo).dataSize;
-      uVar14 = uVar15;
-      if ((int)uVar15 < 0) {
-        uVar14 = uVar4 - 1;
+      uVar12 = uVar11 - 1;
+      fVar14 = (debugBufferGraph->dataInfo).data[(int)uVar11];
+      auVar17 = ZEXT464((uint)fVar14);
+      fVar18 = (debugBufferGraph->dataInfo).dTime[(int)uVar11];
+      auVar19 = ZEXT464((uint)fVar18);
+      uVar2 = (debugBufferGraph->dataInfo).pointColor[(int)uVar11].packed;
+      uVar3 = (debugBufferGraph->dataInfo).dataSize;
+      uVar11 = uVar12;
+      if ((int)uVar12 < 0) {
+        uVar11 = uVar3 - 1;
       }
-      if (uVar4 <= uVar14) {
+      if (uVar3 <= uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x106,
                            ASSERT_TYPE_ASSERT,
@@ -520,81 +524,81 @@ void __cdecl CG_DebugBufferDraw(DebugBufferGraph *param_1)
                            "dataIndex doesn\'t index debugBufferGraph->dataInfo.dataSize\n\t%i not in [0, %i)"
                           );
       }
-      fVar18 = (param_1->dataInfo).data[(int)uVar14];
-      if ((param_1->dataInfo).normalizeData != false) {
-        fVar17 = fVar17 / (param_1->dataInfo).normalizationScale;
-        bVar5 = fVar27 <= fVar17;
-        auVar20._0_4_ = I_fclamp(fVar17,fVar24,fVar27);
-        auVar20._4_60_ = extraout_var;
-        auVar20 = ZEXT1664(auVar20._0_16_);
-        fVar18 = I_fclamp(fVar18 / (param_1->dataInfo).normalizationScale,fVar24,fVar27);
-        fVar21 = auVar22._0_4_;
+      fVar15 = (debugBufferGraph->dataInfo).data[(int)uVar11];
+      if ((debugBufferGraph->dataInfo).normalizeData != false) {
+        fVar14 = fVar14 / (debugBufferGraph->dataInfo).normalizationScale;
+        bVar4 = max <= fVar14;
+        auVar17._0_4_ = I_fclamp(fVar14,min,max);
+        auVar17._4_60_ = extraout_var;
+        auVar17 = ZEXT1664(auVar17._0_16_);
+        fVar15 = I_fclamp(fVar15 / (debugBufferGraph->dataInfo).normalizationScale,min,max);
+        fVar18 = auVar19._0_4_;
       }
-      iVar10 = (param_1->drawInfo).height;
-      fVar17 = (param_1->drawInfo).origin.v[1];
-      fVar23 = fVar17 - (float)iVar10 * auVar20._0_4_;
-      fVar2 = (param_1->dataInfo).duration;
-      if (fVar2 != fVar24) {
-        fVar19 = fVar19 + fVar21;
-        fVar25 = (fVar21 / fVar2) * (float)(param_1->drawInfo).width;
-        if (fVar2 < fVar19) {
-          fVar25 = local_100.v[0] - (param_1->drawInfo).origin.v[0];
-          fVar18 = fVar18 - ((fVar19 - fVar2) / fVar21) * (fVar18 - auVar20._0_4_);
+      iVar8 = (debugBufferGraph->drawInfo).height;
+      fVar14 = (debugBufferGraph->drawInfo).origin.v[1];
+      fVar20 = fVar14 - (float)iVar8 * auVar17._0_4_;
+      fVar1 = (debugBufferGraph->dataInfo).duration;
+      if (fVar1 != min) {
+        fVar16 = fVar16 + fVar18;
+        fVar21 = (fVar18 / fVar1) * (float)(debugBufferGraph->drawInfo).width;
+        if (fVar1 < fVar16) {
+          fVar21 = local_100.v[0] - (debugBufferGraph->drawInfo).origin.v[0];
+          fVar15 = fVar15 - ((fVar16 - fVar1) / fVar18) * (fVar15 - auVar17._0_4_);
         }
       }
-      local_100.v[1] = fVar23;
-      if (bVar5) {
-        if (iVar16 + 4 <= iVar10) {
-          fVar17 = local_100.v[0] + 4.0;
-          pcVar9 = va("%.0f");
-          DevGui_DrawFont((int)fVar17,(int)((float)iVar16 + fVar23 + 4.0),(uchar *)local_108,pcVar9)
-          ;
-          fVar17 = (param_1->drawInfo).origin.v[1];
-          iVar10 = (param_1->drawInfo).height;
+      local_100.v[1] = fVar20;
+      if (bVar4) {
+        if (iVar13 + 4 <= iVar8) {
+          fVar14 = local_100.v[0] + 4.0;
+          text = va("%.0f");
+          DevGui_DrawFont((int)fVar14,(int)((float)iVar13 + fVar20 + 4.0),(uchar *)local_108,text);
+          fVar14 = (debugBufferGraph->drawInfo).origin.v[1];
+          iVar8 = (debugBufferGraph->drawInfo).height;
         }
-        iVar16 = iVar16 + 0xe;
+        iVar13 = iVar13 + 0xe;
       }
-      local_f8.v[0] = local_100.v[0] - fVar25;
-      local_f8.v[1] = fVar17 - (float)iVar10 * fVar18;
-      if ((param_1->drawInfo).usePointColors == false) {
-        puVar11 = (param_1->drawInfo).graphColor;
+      local_f8.v[0] = local_100.v[0] - fVar21;
+      local_f8.v[1] = fVar14 - (float)iVar8 * fVar15;
+      if ((debugBufferGraph->drawInfo).usePointColors == false) {
+        color = (debugBufferGraph->drawInfo).graphColor;
       }
       else {
-        auVar6 = vpmovzxbd_avx(ZEXT416(local_108[0]));
-        auVar7 = vpmovzxbd_avx(ZEXT416(uVar3));
-        auVar8._0_4_ = auVar6._0_4_ + auVar7._0_4_;
-        auVar8._4_4_ = auVar6._4_4_ + auVar7._4_4_;
-        auVar8._8_4_ = auVar6._8_4_ + auVar7._8_4_;
-        auVar8._12_4_ = auVar6._12_4_ + auVar7._12_4_;
-        auVar6 = vpcmpgtd_avx((undefined1  [16])0x0,auVar8);
-        auVar7 = vpand_avx(auVar6,___xmm_00000001000000010000000100000001);
-        auVar6._0_4_ = auVar7._0_4_ + auVar8._0_4_;
-        auVar6._4_4_ = auVar7._4_4_ + auVar8._4_4_;
-        auVar6._8_4_ = auVar7._8_4_ + auVar8._8_4_;
-        auVar6._12_4_ = auVar7._12_4_ + auVar8._12_4_;
-        puVar11 = (uchar *)local_108;
-        auVar8 = vpsrad_avx(auVar6,ZEXT416(1));
-        auVar8 = vpshufb_avx(auVar8,___xmm_000000000c080400000000000c080400);
-        local_108[0] = auVar8._0_4_;
+        auVar5 = vpmovzxbd_avx(ZEXT416(local_108[0]));
+        auVar6 = vpmovzxbd_avx(ZEXT416(uVar2));
+        auVar7._0_4_ = auVar5._0_4_ + auVar6._0_4_;
+        auVar7._4_4_ = auVar5._4_4_ + auVar6._4_4_;
+        auVar7._8_4_ = auVar5._8_4_ + auVar6._8_4_;
+        auVar7._12_4_ = auVar5._12_4_ + auVar6._12_4_;
+        auVar5 = vpcmpgtd_avx((undefined1  [16])0x0,auVar7);
+        auVar6 = vpand_avx(auVar5,___xmm_00000001000000010000000100000001);
+        auVar5._0_4_ = auVar6._0_4_ + auVar7._0_4_;
+        auVar5._4_4_ = auVar6._4_4_ + auVar7._4_4_;
+        auVar5._8_4_ = auVar6._8_4_ + auVar7._8_4_;
+        auVar5._12_4_ = auVar6._12_4_ + auVar7._12_4_;
+        color = (uchar *)local_108;
+        auVar7 = vpsrad_avx(auVar5,ZEXT416(1));
+        auVar7 = vpshufb_avx(auVar7,___xmm_000000000c080400000000000c080400);
+        local_108[0] = auVar7._0_4_;
       }
-      DevGui_DrawLine(&local_100,&local_f8,(param_1->drawInfo).graphLineThickness,puVar11);
-      local_100.v[0] = local_100.v[0] - fVar25;
-      auVar8 = vmaxss_avx(auVar20._0_16_,ZEXT416((uint)(param_1->dataInfo).currentPeak));
-      iVar12 = iVar12 + 1;
-      (param_1->dataInfo).currentPeak = auVar8._0_4_;
-      fVar26 = fVar26 + auVar20._0_4_;
-      fVar17 = fVar26;
-    } while (iVar12 < iVar13 + -1);
+      DevGui_DrawLine(&local_100,&local_f8,(debugBufferGraph->drawInfo).graphLineThickness,color);
+      local_100.v[0] = local_100.v[0] - fVar21;
+      auVar7 = vmaxss_avx(auVar17._0_16_,ZEXT416((uint)(debugBufferGraph->dataInfo).currentPeak));
+      iVar9 = iVar9 + 1;
+      (debugBufferGraph->dataInfo).currentPeak = auVar7._0_4_;
+      fVar22 = fVar22 + auVar17._0_4_;
+      fVar14 = fVar22;
+    } while (iVar9 < iVar10 + -1);
   }
-  if ((param_1->drawInfo).drawRMS != false) {
-    local_100.v[0] = (param_1->drawInfo).origin.v[0];
-    local_f8.v[0] = (float)(param_1->drawInfo).width + local_100.v[0];
+  if ((debugBufferGraph->drawInfo).drawRMS != false) {
+    local_100.v[0] = (debugBufferGraph->drawInfo).origin.v[0];
+    local_f8.v[0] = (float)(debugBufferGraph->drawInfo).width + local_100.v[0];
     local_100.v[1] =
-         (param_1->drawInfo).origin.v[1] -
-         SQRT(fVar17 / (float)(param_1->dataInfo).dataSize) * (float)(param_1->drawInfo).height;
+         (debugBufferGraph->drawInfo).origin.v[1] -
+         SQRT(fVar14 / (float)(debugBufferGraph->dataInfo).dataSize) *
+         (float)(debugBufferGraph->drawInfo).height;
     local_f8.v[1] = local_100.v[1];
-    DevGui_DrawLine(&local_100,&local_f8,(param_1->drawInfo).graphLineThickness,
-                    (param_1->drawInfo).borderColor);
+    DevGui_DrawLine(&local_100,&local_f8,(debugBufferGraph->drawInfo).graphLineThickness,
+                    (debugBufferGraph->drawInfo).borderColor);
   }
   return;
 }
@@ -602,14 +606,14 @@ void __cdecl CG_DebugBufferDraw(DebugBufferGraph *param_1)
 
 // 141C48680  G_GetDebugBufferPeak  (cgame/cg_draw_buffer.cpp:339)
 
-float __cdecl G_GetDebugBufferPeak(DebugBufferGraph *param_1)
+float __cdecl G_GetDebugBufferPeak(DebugBufferGraph *debugBufferGraph)
 
 {
-  if (param_1 == (DebugBufferGraph *)0x0) {
+  if (debugBufferGraph == (DebugBufferGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_buffer.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(debugBufferGraph)","%s");
   }
-  return (param_1->dataInfo).currentPeak;
+  return (debugBufferGraph->dataInfo).currentPeak;
 }
 

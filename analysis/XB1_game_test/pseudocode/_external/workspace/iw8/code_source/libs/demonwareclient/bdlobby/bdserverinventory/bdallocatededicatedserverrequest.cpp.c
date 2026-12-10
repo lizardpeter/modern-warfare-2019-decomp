@@ -95,8 +95,8 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
 
 bdAllocateDedicatedServerRequest * __thiscall
 bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-          (bdAllocateDedicatedServerRequest *this,char *param_1,char **param_2,uint param_3,
-          char *param_4)
+          (bdAllocateDedicatedServerRequest *this,char *buildName,char **dataCenterPreferences,
+          uint numDataCenterPreferences,char *context)
 
 {
   uint uVar1;
@@ -115,12 +115,12 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
    ((longlong)this->m_dataCenterPreferences +
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) = &_vftable__for__bdReferencable__
   ;
-  this->m_buildName = param_1;
-  this->m_context = param_4;
-  this->m_numDataCenterPreferences = param_3;
-  if (param_3 != 0) {
+  this->m_buildName = buildName;
+  this->m_context = context;
+  this->m_numDataCenterPreferences = numDataCenterPreferences;
+  if (numDataCenterPreferences != 0) {
     do {
-      this->m_dataCenterPreferences[uVar2] = param_2[uVar2];
+      this->m_dataCenterPreferences[uVar2] = dataCenterPreferences[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_numDataCenterPreferences);
@@ -133,8 +133,8 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
 
 bdAllocateDedicatedServerRequest * __thiscall
 bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-          (bdAllocateDedicatedServerRequest *this,char *param_1,bdArray<bdString> *param_2,
-          char *param_3)
+          (bdAllocateDedicatedServerRequest *this,char *buildName,
+          bdArray<bdString> *dataCenterPreferences,char *context)
 
 {
   char *pcVar1;
@@ -156,15 +156,15 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
    ((longlong)this->m_dataCenterPreferences +
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) = &_vftable__for__bdReferencable__
   ;
-  this->m_buildName = param_1;
-  this->m_context = param_3;
-  uVar2 = param_2->m_size;
+  this->m_buildName = buildName;
+  this->m_context = context;
+  uVar2 = dataCenterPreferences->m_size;
   this->m_numDataCenterPreferences = uVar2;
   if (uVar2 != 0) {
     do {
       bdString::bdString(&local_res20);
-      if ((uint)uVar3 < param_2->m_size) {
-        bdString::operator=(&local_res20,param_2->m_data + uVar3);
+      if ((uint)uVar3 < dataCenterPreferences->m_size) {
+        bdString::operator=(&local_res20,dataCenterPreferences->m_data + uVar3);
       }
       pcVar1 = bdString::getBuffer(&local_res20);
       this->m_dataCenterPreferences[uVar3] = pcVar1;
@@ -173,19 +173,19 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < this->m_numDataCenterPreferences);
   }
-  this_00 = param_2->m_data;
-  if (param_2->m_size != 0) {
-    uVar3 = (ulonglong)param_2->m_size;
+  this_00 = dataCenterPreferences->m_data;
+  if (dataCenterPreferences->m_size != 0) {
+    uVar3 = (ulonglong)dataCenterPreferences->m_size;
     do {
       bdString::~bdString(this_00);
       this_00 = this_00 + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdString *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(dataCenterPreferences->m_data);
+  dataCenterPreferences->m_data = (bdString *)0x0;
+  dataCenterPreferences->m_capacity = 0;
+  dataCenterPreferences->m_size = 0;
   return this;
 }
 
@@ -194,8 +194,8 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
 
 bdAllocateDedicatedServerRequest * __thiscall
 bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-          (bdAllocateDedicatedServerRequest *this,char *param_1,bdDataCenterPreferences *param_2,
-          char *param_3)
+          (bdAllocateDedicatedServerRequest *this,char *buildName,
+          bdDataCenterPreferences *dataCenterPreferences,char *context)
 
 {
   uint uVar1;
@@ -214,13 +214,13 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
    ((longlong)this->m_dataCenterPreferences +
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) = &_vftable__for__bdReferencable__
   ;
-  this->m_buildName = param_1;
-  this->m_context = param_3;
-  uVar1 = param_2->m_numDataCenterPreferences;
+  this->m_buildName = buildName;
+  this->m_context = context;
+  uVar1 = dataCenterPreferences->m_numDataCenterPreferences;
   this->m_numDataCenterPreferences = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_dataCenterPreferences[uVar2] = param_2->m_dataCenterPreferences[uVar2];
+      this->m_dataCenterPreferences[uVar2] = dataCenterPreferences->m_dataCenterPreferences[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_numDataCenterPreferences);
@@ -233,19 +233,20 @@ bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
 
 bool __thiscall
 bdAllocateDedicatedServerRequest::serialize
-          (bdAllocateDedicatedServerRequest *this,bdStructBufferSerializer *param_1)
+          (bdAllocateDedicatedServerRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_buildName,0x40);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_buildName,0x40);
   uVar3 = 0;
   if (this->m_numDataCenterPreferences != 0) {
     do {
       if (bVar1) {
-        bdStructBufferSerializer::writeString(param_1,2,this->m_dataCenterPreferences[uVar3],0x40);
+        bdStructBufferSerializer::writeString
+                  (serializer,2,this->m_dataCenterPreferences[uVar3],0x40);
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
@@ -253,7 +254,7 @@ bdAllocateDedicatedServerRequest::serialize
   }
   if (this->m_context != (char *)0x0) {
     if ((bVar1) &&
-       (bVar1 = bdStructBufferSerializer::writeString(param_1,3,this->m_context,0x40), bVar1)) {
+       (bVar1 = bdStructBufferSerializer::writeString(serializer,3,this->m_context,0x40), bVar1)) {
       bVar1 = true;
     }
     else {
@@ -268,7 +269,7 @@ bdAllocateDedicatedServerRequest::serialize
 
 bool __thiscall
 bdAllocateDedicatedServerRequest::deserialize
-          (bdAllocateDedicatedServerRequest *this,bdStructBufferDeserializer *param_1)
+          (bdAllocateDedicatedServerRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

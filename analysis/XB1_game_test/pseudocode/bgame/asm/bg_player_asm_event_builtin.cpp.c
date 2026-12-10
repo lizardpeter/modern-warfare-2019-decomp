@@ -24,13 +24,12 @@
 
 int __cdecl
 PlayerASM_CheckEventBit
-          (PlayerASM_Context *param_1,PlayerASM_Parameters *param_2,
-          PlayerAnimScriptEventType param_3)
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters,PlayerAnimScriptEventType e)
 
 {
   characterInfo_t *pcVar1;
   
-  pcVar1 = param_2->ci;
+  pcVar1 = parameters->ci;
   if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
@@ -41,14 +40,14 @@ PlayerASM_CheckEventBit
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",
                        (int)pcVar1 + 0x1380,(int)pcVar1 + 0x1375,"( array )","%s");
   }
-  if (0xff < param_3) {
+  if (0xff < e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  return (int)(((pcVar1->clientEvents).events[(longlong)(int)param_3 >> 5] >>
-                (param_3 & ANIM_ET_LADDER_CLIMB) & 1) != 0);
+  return (int)(((pcVar1->clientEvents).events[(longlong)(int)e >> 5] >> (e & ANIM_ET_LADDER_CLIMB) &
+               1) != 0);
 }
 
 
@@ -88,12 +87,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Death(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Death(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DEATH);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DEATH);
   return iVar1;
 }
 
@@ -120,12 +119,12 @@ int __cdecl PlayerASM_ET_Death(PlayerASM_Context *param_1,PlayerASM_Parameters *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_FireWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_FireWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_FIREWEAPON);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_FIREWEAPON);
   return iVar1;
 }
 
@@ -152,12 +151,12 @@ int __cdecl PlayerASM_ET_FireWeapon(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Jump(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Jump(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_JUMP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_JUMP);
   return iVar1;
 }
 
@@ -184,20 +183,20 @@ int __cdecl PlayerASM_ET_Jump(PlayerASM_Context *param_1,PlayerASM_Parameters *p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_JumpForward(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_JumpForward(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_JUMP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_JUMP);
   if (iVar1 == 0) {
     return 0;
   }
-  iVar1 = PlayerASM_IsMoving(param_1,param_2);
+  iVar1 = PlayerASM_IsMoving(context,parameters);
   if (iVar1 == 0) {
     return 1;
   }
-  iVar1 = PlayerASM_IsMovingForward(param_1,param_2);
+  iVar1 = PlayerASM_IsMovingForward(context,parameters);
   return iVar1;
 }
 
@@ -224,14 +223,14 @@ int __cdecl PlayerASM_ET_JumpForward(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_JumpBack(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_JumpBack(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_JUMP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_JUMP);
   if (iVar1 != 0) {
-    iVar1 = PlayerASM_IsMovingBackward(param_1,param_2);
+    iVar1 = PlayerASM_IsMovingBackward(context,parameters);
     return iVar1;
   }
   return 0;
@@ -260,12 +259,12 @@ int __cdecl PlayerASM_ET_JumpBack(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Landing(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Landing(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_LANDING);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_LANDING);
   return iVar1;
 }
 
@@ -292,12 +291,12 @@ int __cdecl PlayerASM_ET_Landing(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_DropWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON);
   return iVar1;
 }
 
@@ -324,12 +323,13 @@ int __cdecl PlayerASM_ET_DropWeapon(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponCancel(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponCancel(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPONCANCEL);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPONCANCEL);
   return iVar1;
 }
 
@@ -356,12 +356,12 @@ int __cdecl PlayerASM_ET_DropWeaponCancel(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_RaiseWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON);
   return iVar1;
 }
 
@@ -388,12 +388,12 @@ int __cdecl PlayerASM_ET_RaiseWeapon(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Reload(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Reload(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RELOAD);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RELOAD);
   return iVar1;
 }
 
@@ -420,12 +420,12 @@ int __cdecl PlayerASM_ET_Reload(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ReloadQuick(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ReloadQuick(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RELOADQUICK);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RELOADQUICK);
   return iVar1;
 }
 
@@ -452,12 +452,12 @@ int __cdecl PlayerASM_ET_ReloadQuick(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ReloadStart(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ReloadStart(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RELOAD_START);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RELOAD_START);
   return iVar1;
 }
 
@@ -484,12 +484,12 @@ int __cdecl PlayerASM_ET_ReloadStart(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ReloadLoop(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ReloadLoop(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RELOAD_LOOP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RELOAD_LOOP);
   return iVar1;
 }
 
@@ -516,12 +516,12 @@ int __cdecl PlayerASM_ET_ReloadLoop(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ReloadEnd(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ReloadEnd(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RELOAD_END);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RELOAD_END);
   return iVar1;
 }
 
@@ -548,12 +548,12 @@ int __cdecl PlayerASM_ET_ReloadEnd(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_MeleeAttack(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_MeleeAttack(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_MELEEATTACK);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_MELEEATTACK);
   return iVar1;
 }
 
@@ -580,12 +580,12 @@ int __cdecl PlayerASM_ET_MeleeAttack(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ShellShock(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ShellShock(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SHELLSHOCK);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SHELLSHOCK);
   return iVar1;
 }
 
@@ -612,12 +612,12 @@ int __cdecl PlayerASM_ET_ShellShock(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Stunned(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Stunned(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_STUNNED);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_STUNNED);
   return iVar1;
 }
 
@@ -644,12 +644,12 @@ int __cdecl PlayerASM_ET_Stunned(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Flinch(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Flinch(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_FLINCH);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_FLINCH);
   return iVar1;
 }
 
@@ -676,12 +676,12 @@ int __cdecl PlayerASM_ET_Flinch(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PrepareGrenade(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PrepareGrenade(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_PREPARE_GRENADE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_PREPARE_GRENADE);
   return iVar1;
 }
 
@@ -708,12 +708,12 @@ int __cdecl PlayerASM_ET_PrepareGrenade(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ThrowGrenade(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ThrowGrenade(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_THROW_GRENADE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_THROW_GRENADE);
   return iVar1;
 }
 
@@ -740,12 +740,12 @@ int __cdecl PlayerASM_ET_ThrowGrenade(PlayerASM_Context *param_1,PlayerASM_Param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_CancelGrenade(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_CancelGrenade(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_CANCEL_GRENADE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_CANCEL_GRENADE);
   return iVar1;
 }
 
@@ -772,12 +772,12 @@ int __cdecl PlayerASM_ET_CancelGrenade(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Detonate(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Detonate(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DETONATE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DETONATE);
   return iVar1;
 }
 
@@ -804,12 +804,12 @@ int __cdecl PlayerASM_ET_Detonate(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_EnterLastStand(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_EnterLastStand(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_ENTER_LAST_STAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_ENTER_LAST_STAND);
   return iVar1;
 }
 
@@ -836,12 +836,13 @@ int __cdecl PlayerASM_ET_EnterLastStand(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SelfRevivingDone(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SelfRevivingDone(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SELF_REVIVING_DONE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SELF_REVIVING_DONE);
   return iVar1;
 }
 
@@ -868,12 +869,13 @@ int __cdecl PlayerASM_ET_SelfRevivingDone(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_BuddyRevivingDone(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_BuddyRevivingDone(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_BUDDY_REVIVING_DONE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_BUDDY_REVIVING_DONE);
   return iVar1;
 }
 
@@ -900,7 +902,8 @@ int __cdecl PlayerASM_ET_BuddyRevivingDone(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_BoostGroundDodge(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_BoostGroundDodge(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   return 0;
@@ -929,12 +932,12 @@ int __cdecl PlayerASM_ET_BoostGroundDodge(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_JumpLeap(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_JumpLeap(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_JUMP_LEAP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_JUMP_LEAP);
   return iVar1;
 }
 
@@ -961,7 +964,8 @@ int __cdecl PlayerASM_ET_JumpLeap(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_GroundPoundActive(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_GroundPoundActive(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   return 0;
@@ -990,7 +994,8 @@ int __cdecl PlayerASM_ET_GroundPoundActive(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_GroundPoundLand(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_GroundPoundLand(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   return 0;
@@ -1019,12 +1024,12 @@ int __cdecl PlayerASM_ET_GroundPoundLand(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PowerStart(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PowerStart(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_POWER_START);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_POWER_START);
   return iVar1;
 }
 
@@ -1051,12 +1056,12 @@ int __cdecl PlayerASM_ET_PowerStart(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PowerActive(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PowerActive(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_POWER_ACTIVE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_POWER_ACTIVE);
   return iVar1;
 }
 
@@ -1083,12 +1088,12 @@ int __cdecl PlayerASM_ET_PowerActive(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PowerExit(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PowerExit(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_POWER_EXIT);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_POWER_EXIT);
   return iVar1;
 }
 
@@ -1115,12 +1120,12 @@ int __cdecl PlayerASM_ET_PowerExit(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PowerActiveCP(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PowerActiveCP(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_POWER_ACTIVE_CP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_POWER_ACTIVE_CP);
   return iVar1;
 }
 
@@ -1147,12 +1152,12 @@ int __cdecl PlayerASM_ET_PowerActiveCP(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_PowerActiveSP(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_PowerActiveSP(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_POWER_ACTIVE_SP);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_POWER_ACTIVE_SP);
   return iVar1;
 }
 
@@ -1179,12 +1184,12 @@ int __cdecl PlayerASM_ET_PowerActiveSP(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseLadder(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_RaiseLadder(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISE_LADDER);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISE_LADDER);
   return iVar1;
 }
 
@@ -1211,12 +1216,13 @@ int __cdecl PlayerASM_ET_RaiseLadder(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseLadderWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_RaiseLadderWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISE_LADDER_WEAPON);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISE_LADDER_WEAPON);
   return iVar1;
 }
 
@@ -1243,12 +1249,12 @@ int __cdecl PlayerASM_ET_RaiseLadderWeapon(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseLadderAim(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_RaiseLadderAim(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISE_LADDER_AIM);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISE_LADDER_AIM);
   return iVar1;
 }
 
@@ -1275,12 +1281,12 @@ int __cdecl PlayerASM_ET_RaiseLadderAim(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropLadderAim(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_DropLadderAim(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROP_LADDER_AIM);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROP_LADDER_AIM);
   return iVar1;
 }
 
@@ -1307,12 +1313,12 @@ int __cdecl PlayerASM_ET_DropLadderAim(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_LadderAim(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_LadderAim(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_LADDER_AIM);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_LADDER_AIM);
   return iVar1;
 }
 
@@ -1339,12 +1345,12 @@ int __cdecl PlayerASM_ET_LadderAim(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_LadderClimb(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_LadderClimb(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_LADDER_CLIMB);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_LADDER_CLIMB);
   return iVar1;
 }
 
@@ -1371,12 +1377,12 @@ int __cdecl PlayerASM_ET_LadderClimb(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_BallThrow(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_BallThrow(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_BALLTHROW);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_BALLTHROW);
   return iVar1;
 }
 
@@ -1403,12 +1409,12 @@ int __cdecl PlayerASM_ET_BallThrow(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_BallPass(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_BallPass(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_BALLPASS);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_BALLPASS);
   return iVar1;
 }
 
@@ -1435,12 +1441,12 @@ int __cdecl PlayerASM_ET_BallPass(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ScriptedScene(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ScriptedScene(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SCRIPTED_SCENE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SCRIPTED_SCENE);
   return iVar1;
 }
 
@@ -1467,12 +1473,12 @@ int __cdecl PlayerASM_ET_ScriptedScene(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_IsPickupWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_IsPickupWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_PICKUPWEAPON);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_PICKUPWEAPON);
   return iVar1;
 }
 
@@ -1500,12 +1506,12 @@ int __cdecl PlayerASM_ET_IsPickupWeapon(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsDropWeaponToGround(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsDropWeaponToGround(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPONTOGROUND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPONTOGROUND);
   return iVar1;
 }
 
@@ -1532,12 +1538,13 @@ PlayerASM_ET_IsDropWeaponToGround(PlayerASM_Context *param_1,PlayerASM_Parameter
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RechamberWeapon(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_RechamberWeapon(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RECHAMBER);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RECHAMBER);
   return iVar1;
 }
 
@@ -1564,12 +1571,12 @@ int __cdecl PlayerASM_ET_RechamberWeapon(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_EnterAltMode(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_EnterAltMode(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_ENTERALTMODE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_ENTERALTMODE);
   return iVar1;
 }
 
@@ -1596,12 +1603,12 @@ int __cdecl PlayerASM_ET_EnterAltMode(PlayerASM_Context *param_1,PlayerASM_Param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ExitAltMode(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ExitAltMode(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_EXITALTMODE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_EXITALTMODE);
   return iVar1;
 }
 
@@ -1628,12 +1635,12 @@ int __cdecl PlayerASM_ET_ExitAltMode(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Inspect(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Inspect(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_INSPECT);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_INSPECT);
   return iVar1;
 }
 
@@ -1660,34 +1667,37 @@ int __cdecl PlayerASM_ET_Inspect(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ScriptedAnimDone(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_ScriptedAnimDone(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
+  uint packedAnimIndex;
   uint uVar2;
-  uint uVar3;
   uint local_res18 [2];
   uint local_res20 [2];
   uint local_18 [4];
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SCRIPTED_SCENE_DONE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SCRIPTED_SCENE_DONE);
   if (iVar1 != 0) {
-    if (param_1->useEntityState == false) {
-      uVar2 = BG_PlayerASM_UnpackAnimFromPs
-                        ((param_1->field1_0x8).const_ps,param_2->slot,local_res18,local_18,
-                         local_res20);
+    if (context->useEntityState == false) {
+      packedAnimIndex =
+           BG_PlayerASM_UnpackAnimFromPs
+                     ((context->field1_0x8).const_ps,parameters->slot,local_res18,local_18,
+                      local_res20);
     }
     else {
-      uVar2 = BG_PlayerASM_UnpackAnimFromEntity
-                        ((entityState_t *)(param_1->field1_0x8).const_ps,param_2->slot,local_res18,
-                         local_18,local_res20);
+      packedAnimIndex =
+           BG_PlayerASM_UnpackAnimFromEntity
+                     ((entityState_t *)(context->field1_0x8).const_ps,parameters->slot,local_res18,
+                      local_18,local_res20);
     }
-    uVar3 = 1;
-    if (uVar2 != 0) {
-      iVar1 = BG_PlayerASM_IsSceneSkipDoneEventAlias(uVar2,local_res18[0]);
-      uVar3 = (uint)(iVar1 == 0);
+    uVar2 = 1;
+    if (packedAnimIndex != 0) {
+      iVar1 = BG_PlayerASM_IsSceneSkipDoneEventAlias(packedAnimIndex,local_res18[0]);
+      uVar2 = (uint)(iVar1 == 0);
     }
-    return uVar3;
+    return uVar2;
   }
   return 0;
 }
@@ -1715,12 +1725,12 @@ int __cdecl PlayerASM_ET_ScriptedAnimDone(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_StartCarry(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_StartCarry(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_START_CARRY);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_START_CARRY);
   return iVar1;
 }
 
@@ -1747,12 +1757,12 @@ int __cdecl PlayerASM_ET_StartCarry(PlayerASM_Context *param_1,PlayerASM_Paramet
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_StopCarry(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_StopCarry(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_STOP_CARRY);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_STOP_CARRY);
   return iVar1;
 }
 
@@ -1779,12 +1789,12 @@ int __cdecl PlayerASM_ET_StopCarry(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_ActivateNVG(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_ActivateNVG(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_ACTIVATE_NVG);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_ACTIVATE_NVG);
   return iVar1;
 }
 
@@ -1811,12 +1821,12 @@ int __cdecl PlayerASM_ET_ActivateNVG(PlayerASM_Context *param_1,PlayerASM_Parame
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DeactivateNVG(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_DeactivateNVG(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DEACTIVATE_NVG);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DEACTIVATE_NVG);
   return iVar1;
 }
 
@@ -1843,12 +1853,12 @@ int __cdecl PlayerASM_ET_DeactivateNVG(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_WeaponChargeIn(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_WeaponChargeIn(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_WEAPONCHARGEIN);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_WEAPONCHARGEIN);
   return iVar1;
 }
 
@@ -1875,12 +1885,13 @@ int __cdecl PlayerASM_ET_WeaponChargeIn(PlayerASM_Context *param_1,PlayerASM_Par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_WeaponChargeOut(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_WeaponChargeOut(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_WEAPONCHARGEOUT);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_WEAPONCHARGEOUT);
   return iVar1;
 }
 
@@ -1907,12 +1918,12 @@ int __cdecl PlayerASM_ET_WeaponChargeOut(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_Execution(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_Execution(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_EXECUTION);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_EXECUTION);
   return iVar1;
 }
 
@@ -1939,12 +1950,12 @@ int __cdecl PlayerASM_ET_Execution(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveDeploy(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_SkydiveDeploy(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_DEPLOY);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_DEPLOY);
   return iVar1;
 }
 
@@ -1972,12 +1983,12 @@ int __cdecl PlayerASM_ET_SkydiveDeploy(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveQuickDeploy(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveQuickDeploy(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_QUICK_DEPLOY);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_QUICK_DEPLOY);
   return iVar1;
 }
 
@@ -2005,12 +2016,12 @@ PlayerASM_ET_SkydiveQuickDeploy(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveBeginSuperDive(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveBeginSuperDive(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_BEGIN_SUPER_DIVE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_BEGIN_SUPER_DIVE);
   return iVar1;
 }
 
@@ -2038,12 +2049,12 @@ PlayerASM_ET_SkydiveBeginSuperDive(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveEndSuperDive(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveEndSuperDive(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_END_SUPER_DIVE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_END_SUPER_DIVE);
   return iVar1;
 }
 
@@ -2071,12 +2082,12 @@ PlayerASM_ET_SkydiveEndSuperDive(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveBeginThrust(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveBeginThrust(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_BEGIN_THRUST);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_BEGIN_THRUST);
   return iVar1;
 }
 
@@ -2103,12 +2114,13 @@ PlayerASM_ET_SkydiveBeginThrust(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveEndThrust(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SkydiveEndThrust(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_END_THRUST);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_END_THRUST);
   return iVar1;
 }
 
@@ -2135,12 +2147,13 @@ int __cdecl PlayerASM_ET_SkydiveEndThrust(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveBeginBrake(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SkydiveBeginBrake(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_BEGIN_BRAKE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_BEGIN_BRAKE);
   return iVar1;
 }
 
@@ -2167,12 +2180,13 @@ int __cdecl PlayerASM_ET_SkydiveBeginBrake(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveEndBrake(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SkydiveEndBrake(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_END_BRAKE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_END_BRAKE);
   return iVar1;
 }
 
@@ -2199,12 +2213,13 @@ int __cdecl PlayerASM_ET_SkydiveEndBrake(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveJoltRight(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SkydiveJoltRight(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_JOLT_RIGHT);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_JOLT_RIGHT);
   return iVar1;
 }
 
@@ -2231,12 +2246,13 @@ int __cdecl PlayerASM_ET_SkydiveJoltRight(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_SkydiveJoltLeft(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_SkydiveJoltLeft(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_JOLT_LEFT);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_JOLT_LEFT);
   return iVar1;
 }
 
@@ -2264,12 +2280,12 @@ int __cdecl PlayerASM_ET_SkydiveJoltLeft(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveJoltBackward(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveJoltBackward(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_JOLT_BACKWARD);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_JOLT_BACKWARD);
   return iVar1;
 }
 
@@ -2297,12 +2313,12 @@ PlayerASM_ET_SkydiveJoltBackward(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_SkydiveJoltForward(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_SkydiveJoltForward(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_SKYDIVE_JOLT_FORWARD);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_SKYDIVE_JOLT_FORWARD);
   return iVar1;
 }
 
@@ -2331,7 +2347,7 @@ PlayerASM_ET_SkydiveJoltForward(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   uint *puVar1;
@@ -2347,7 +2363,7 @@ int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *param_1,PlayerASM_Parameters
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar2 = param_2->ci;
+  pcVar2 = parameters->ci;
   if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
@@ -2355,13 +2371,13 @@ int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *param_1,PlayerASM_Parameters
   }
   if ((pcVar2->clientEvents).hasEvents != false) {
     lVar8 = 8;
-    if (param_2->numParams != 8) {
+    if (parameters->numParams != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
                          ,0x202,ASSERT_TYPE_ASSERT,"( parameters->numParams ) == ( 8 )",
                          "%s == %s\n\t%i, %i");
     }
-    pAVar5 = param_2->pParams;
+    pAVar5 = parameters->pParams;
     puVar3 = local_58;
     uVar6 = 0;
     uVar7 = uVar6;
@@ -2373,7 +2389,7 @@ int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *param_1,PlayerASM_Parameters
                            "(parameters->pParams[index].m_Type == ASM_Function_Param_Type::ParamType_Int)"
                            ,"%s");
       }
-      pAVar5 = param_2->pParams;
+      pAVar5 = parameters->pParams;
       puVar1 = (uint *)((longlong)&pAVar5->u + uVar7);
       uVar7 = uVar7 + 8;
       *puVar3 = *puVar1;
@@ -2436,7 +2452,8 @@ int __cdecl PlayerASM_IsAnyEvent(PlayerASM_Context *param_1,PlayerASM_Parameters
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_IsAnyEventExcluding(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_IsAnyEventExcluding(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   characterInfo_t *pcVar1;
@@ -2453,7 +2470,7 @@ int __cdecl PlayerASM_IsAnyEventExcluding(PlayerASM_Context *param_1,PlayerASM_P
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pcVar1 = param_2->ci;
+  pcVar1 = parameters->ci;
   if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
@@ -2461,13 +2478,13 @@ int __cdecl PlayerASM_IsAnyEventExcluding(PlayerASM_Context *param_1,PlayerASM_P
   }
   if ((pcVar1->clientEvents).hasEvents != false) {
     lVar7 = 8;
-    if (param_2->numParams != 8) {
+    if (parameters->numParams != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
                          ,0x222,ASSERT_TYPE_ASSERT,"( parameters->numParams ) == ( 8 )",
                          "%s == %s\n\t%i, %i");
     }
-    pAVar4 = param_2->pParams;
+    pAVar4 = parameters->pParams;
     uVar5 = 0;
     uVar6 = uVar5;
     uVar8 = uVar5;
@@ -2479,7 +2496,7 @@ int __cdecl PlayerASM_IsAnyEventExcluding(PlayerASM_Context *param_1,PlayerASM_P
                            "(parameters->pParams[index].m_Type == ASM_Function_Param_Type::ParamType_Int)"
                            ,"%s");
       }
-      pAVar4 = param_2->pParams;
+      pAVar4 = parameters->pParams;
       uVar3 = *(uint *)((longlong)&pAVar4->u + uVar6);
       uVar6 = uVar6 + 8;
       *(uint *)((longlong)local_58 + uVar8) = uVar3;
@@ -2544,7 +2561,7 @@ int __cdecl PlayerASM_IsAnyEventExcluding(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsAnyStanceTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsAnyStanceTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   uint *puVar1;
@@ -2555,7 +2572,7 @@ PlayerASM_ET_IsAnyStanceTransition(PlayerASM_Context *param_1,PlayerASM_Paramete
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2->ci == (characterInfo_t *)0x0) {
+  if (parameters->ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_event_builtin.cpp"
                        ,0x23f,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -2568,7 +2585,7 @@ PlayerASM_ET_IsAnyStanceTransition(PlayerASM_Context *param_1,PlayerASM_Paramete
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  peVar2 = &param_2->ci->clientEvents;
+  peVar2 = &parameters->ci->clientEvents;
   if (peVar2 != (events_t *)0x0) {
     uVar3 = 0;
     puVar1 = local_38;
@@ -2610,12 +2627,12 @@ PlayerASM_ET_IsAnyStanceTransition(PlayerASM_Context *param_1,PlayerASM_Paramete
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsStandToCrouchTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsStandToCrouchTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_STANDTOCROUCH);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_STANDTOCROUCH);
   return iVar1;
 }
 
@@ -2643,12 +2660,12 @@ PlayerASM_ET_IsStandToCrouchTransition(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsStandToProneTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsStandToProneTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_STANDTOPRONE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_STANDTOPRONE);
   return iVar1;
 }
 
@@ -2676,12 +2693,12 @@ PlayerASM_ET_IsStandToProneTransition(PlayerASM_Context *param_1,PlayerASM_Param
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsCrouchToStandTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsCrouchToStandTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_CROUCHTOSTAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_CROUCHTOSTAND);
   return iVar1;
 }
 
@@ -2709,12 +2726,12 @@ PlayerASM_ET_IsCrouchToStandTransition(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsCrouchToProneTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsCrouchToProneTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_CROUCHTOPRONE);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_CROUCHTOPRONE);
   return iVar1;
 }
 
@@ -2742,12 +2759,12 @@ PlayerASM_ET_IsCrouchToProneTransition(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsProneToStandTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsProneToStandTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_PRONETOSTAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_PRONETOSTAND);
   return iVar1;
 }
 
@@ -2775,12 +2792,12 @@ PlayerASM_ET_IsProneToStandTransition(PlayerASM_Context *param_1,PlayerASM_Param
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsProneToCrouchTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsProneToCrouchTransition(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_PRONETOCROUCH);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_PRONETOCROUCH);
   return iVar1;
 }
 
@@ -2807,12 +2824,13 @@ PlayerASM_ET_IsProneToCrouchTransition(PlayerASM_Context *param_1,PlayerASM_Para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponQuick(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponQuick(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPONQUICK);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPONQUICK);
   return iVar1;
 }
 
@@ -2839,12 +2857,13 @@ int __cdecl PlayerASM_ET_DropWeaponQuick(PlayerASM_Context *param_1,PlayerASM_Pa
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseWeaponQuick(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_RaiseWeaponQuick(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPONQUICK);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPONQUICK);
   return iVar1;
 }
 
@@ -2871,12 +2890,13 @@ int __cdecl PlayerASM_ET_RaiseWeaponQuick(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_RaiseWeaponFirst(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_RaiseWeaponFirst(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPONFIRST);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPONFIRST);
   return iVar1;
 }
 
@@ -2904,12 +2924,13 @@ int __cdecl PlayerASM_ET_RaiseWeaponFirst(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsStandToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsStandToLastStandTransition
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_STANDTOLASTSTAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_STANDTOLASTSTAND);
   return iVar1;
 }
 
@@ -2937,12 +2958,13 @@ PlayerASM_ET_IsStandToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsCrouchToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsCrouchToLastStandTransition
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_CROUCHTOLASTSTAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_CROUCHTOLASTSTAND);
   return iVar1;
 }
 
@@ -2970,12 +2992,13 @@ PlayerASM_ET_IsCrouchToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_IsProneToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_IsProneToLastStandTransition
+          (PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_PRONETOLASTSTAND);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_PRONETOLASTSTAND);
   return iVar1;
 }
 
@@ -3003,12 +3026,12 @@ PlayerASM_ET_IsProneToLastStandTransition(PlayerASM_Context *param_1,PlayerASM_P
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime0_4(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime0_4(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_0_4);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_0_4);
   return iVar1;
 }
 
@@ -3036,12 +3059,12 @@ PlayerASM_ET_RaiseWeaponTime0_4(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime0_6(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime0_6(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_0_6);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_0_6);
   return iVar1;
 }
 
@@ -3069,12 +3092,12 @@ PlayerASM_ET_RaiseWeaponTime0_6(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime0_8(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime0_8(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_0_8);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_0_8);
   return iVar1;
 }
 
@@ -3102,12 +3125,12 @@ PlayerASM_ET_RaiseWeaponTime0_8(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime1_0(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime1_0(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_1_0);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_1_0);
   return iVar1;
 }
 
@@ -3135,12 +3158,12 @@ PlayerASM_ET_RaiseWeaponTime1_0(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime1_2(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime1_2(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_1_2);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_1_2);
   return iVar1;
 }
 
@@ -3168,12 +3191,12 @@ PlayerASM_ET_RaiseWeaponTime1_2(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime1_4(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime1_4(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_1_4);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_1_4);
   return iVar1;
 }
 
@@ -3201,12 +3224,12 @@ PlayerASM_ET_RaiseWeaponTime1_4(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-PlayerASM_ET_RaiseWeaponTime1_6(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+PlayerASM_ET_RaiseWeaponTime1_6(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_RAISEWEAPON_TIME_1_6);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_RAISEWEAPON_TIME_1_6);
   return iVar1;
 }
 
@@ -3233,12 +3256,13 @@ PlayerASM_ET_RaiseWeaponTime1_6(PlayerASM_Context *param_1,PlayerASM_Parameters 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime0_2(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime0_2(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_0_2);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_0_2);
   return iVar1;
 }
 
@@ -3265,12 +3289,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime0_2(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime0_4(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime0_4(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_0_4);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_0_4);
   return iVar1;
 }
 
@@ -3297,12 +3322,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime0_4(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime0_6(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime0_6(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_0_6);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_0_6);
   return iVar1;
 }
 
@@ -3329,12 +3355,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime0_6(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime0_8(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime0_8(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_0_8);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_0_8);
   return iVar1;
 }
 
@@ -3361,12 +3388,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime0_8(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime1_0(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime1_0(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_1_0);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_1_0);
   return iVar1;
 }
 
@@ -3393,12 +3421,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime1_0(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime1_2(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime1_2(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_1_2);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_1_2);
   return iVar1;
 }
 
@@ -3425,12 +3454,13 @@ int __cdecl PlayerASM_ET_DropWeaponTime1_2(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_DropWeaponTime1_4(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl
+PlayerASM_ET_DropWeaponTime1_4(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_DROPWEAPON_TIME_1_4);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_DROPWEAPON_TIME_1_4);
   return iVar1;
 }
 
@@ -3457,12 +3487,12 @@ int __cdecl PlayerASM_ET_DropWeaponTime1_4(PlayerASM_Context *param_1,PlayerASM_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_ET_AltReloadAnims(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_ET_AltReloadAnims(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   int iVar1;
   
-  iVar1 = PlayerASM_CheckEventBit(param_1,param_2,ANIM_ET_ALT_RELOAD_ANIMS);
+  iVar1 = PlayerASM_CheckEventBit(context,parameters,ANIM_ET_ALT_RELOAD_ANIMS);
   return iVar1;
 }
 

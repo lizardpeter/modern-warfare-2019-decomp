@@ -2,7 +2,7 @@
 
 // 143517D20  silk_HP_variable_cutoff  (<external>/trees/iw8/code_source/external/opus/1.3/silk/hp_variable_cutoff.c:42)
 
-void __cdecl silk_HP_variable_cutoff(silk_encoder_state_FLP *param_1)
+void __cdecl silk_HP_variable_cutoff(silk_encoder_state_FLP *state_Fxx)
 
 {
   int iVar1;
@@ -11,13 +11,13 @@ void __cdecl silk_HP_variable_cutoff(silk_encoder_state_FLP *param_1)
   short sVar4;
   int iVar5;
   
-  if ((param_1->sCmn).prevSignalType != '\x02') {
+  if ((state_Fxx->sCmn).prevSignalType != '\x02') {
     return;
   }
-  iVar1 = silk_lin2log(((param_1->sCmn).fs_kHz * 0x3e80000) / (param_1->sCmn).prevLag);
-  iVar5 = (param_1->sCmn).input_quality_bands_Q15[0];
+  iVar1 = silk_lin2log(((state_Fxx->sCmn).fs_kHz * 0x3e80000) / (state_Fxx->sCmn).prevLag);
+  iVar5 = (state_Fxx->sCmn).input_quality_bands_Q15[0];
   iVar2 = silk_lin2log(0x3c0000);
-  iVar3 = (param_1->sCmn).variable_HP_smth1_Q15;
+  iVar3 = (state_Fxx->sCmn).variable_HP_smth1_Q15;
   iVar5 = (iVar1 + -0x800 +
           (int)((ulonglong)
                 ((longlong)(short)(((short)(iVar1 + -0x800) - (short)iVar2) + 0x800) *
@@ -36,37 +36,37 @@ void __cdecl silk_HP_variable_cutoff(silk_encoder_state_FLP *param_1)
   else {
     sVar4 = 0x33;
   }
-  (param_1->sCmn).variable_HP_smth1_Q15 =
+  (state_Fxx->sCmn).variable_HP_smth1_Q15 =
        (int)((ulonglong)
-             ((longlong)((int)sVar4 * (int)(short)(param_1->sCmn).speech_activity_Q8) * 0x199a) >>
+             ((longlong)((int)sVar4 * (int)(short)(state_Fxx->sCmn).speech_activity_Q8) * 0x199a) >>
             0x10) + iVar3;
   iVar5 = silk_lin2log(100);
   iVar3 = silk_lin2log(0x3c);
   if (iVar5 << 8 < iVar3 << 8) {
     iVar5 = silk_lin2log(0x3c);
-    if ((param_1->sCmn).variable_HP_smth1_Q15 <= iVar5 * 0x100) {
+    if ((state_Fxx->sCmn).variable_HP_smth1_Q15 <= iVar5 * 0x100) {
       iVar3 = silk_lin2log(100);
-      iVar5 = (param_1->sCmn).variable_HP_smth1_Q15;
+      iVar5 = (state_Fxx->sCmn).variable_HP_smth1_Q15;
       if (iVar5 < iVar3 << 8) goto LAB_143517e40;
       goto LAB_143517e8d;
     }
   }
   else {
     iVar5 = silk_lin2log(100);
-    if (iVar5 * 0x100 < (param_1->sCmn).variable_HP_smth1_Q15) {
+    if (iVar5 * 0x100 < (state_Fxx->sCmn).variable_HP_smth1_Q15) {
 LAB_143517e40:
       iVar5 = silk_lin2log(100);
-      (param_1->sCmn).variable_HP_smth1_Q15 = iVar5 << 8;
+      (state_Fxx->sCmn).variable_HP_smth1_Q15 = iVar5 << 8;
       return;
     }
     iVar3 = silk_lin2log(0x3c);
-    iVar5 = (param_1->sCmn).variable_HP_smth1_Q15;
+    iVar5 = (state_Fxx->sCmn).variable_HP_smth1_Q15;
     if (iVar3 << 8 <= iVar5) goto LAB_143517e8d;
   }
   iVar5 = silk_lin2log(0x3c);
   iVar5 = iVar5 << 8;
 LAB_143517e8d:
-  (param_1->sCmn).variable_HP_smth1_Q15 = iVar5;
+  (state_Fxx->sCmn).variable_HP_smth1_Q15 = iVar5;
   return;
 }
 

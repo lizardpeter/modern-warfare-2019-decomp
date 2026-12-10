@@ -5,49 +5,48 @@
 bool __thiscall
 hkHashSet<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::insert
           (hkHashSet<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_> *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *key)
 
 {
   longlong lVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  int iVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  int iVar3;
+  ulonglong uVar4;
+  uint *puVar5;
+  uint uVar6;
   
-  uVar7 = *(uint *)&this->field_0x18;
-  iVar4 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar7 * 2) < iVar4 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar4);
-    uVar7 = *(uint *)&this->field_0x18;
+  uVar6 = *(uint *)&this->field_0x18;
+  iVar3 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar6 * 2) < iVar3 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar3);
+    uVar6 = *(uint *)&this->field_0x18;
   }
   uVar2 = hkHashValue<unsigned_int,2147483647,hknpConstraintIdDiscriminant>
-                    ((hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)
-                     param_1->m_value);
+                    ((hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)key->m_value);
   lVar1 = *(longlong *)&this->field_0x10;
-  iVar4 = *(int *)(lVar1 + 4 + (ulonglong)(uVar2 & uVar7) * 8);
-  puVar6 = (uint *)(lVar1 + (ulonglong)(uVar2 & uVar7) * 8);
-  if (-1 < iVar4) {
+  iVar3 = *(int *)(lVar1 + 4 + (ulonglong)(uVar2 & uVar6) * 8);
+  puVar5 = (uint *)(lVar1 + (ulonglong)(uVar2 & uVar6) * 8);
+  if (-1 < iVar3) {
     do {
-      if (*(uint *)(*(longlong *)this + (longlong)iVar4 * 4) == param_1->m_value) {
+      if (*(uint *)(*(longlong *)this + (longlong)iVar3 * 4) == key->m_value) {
         return false;
       }
-      uVar5 = ((longlong)puVar6 - lVar1 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar4 = *(int *)(lVar1 + 4 + uVar5 * 8);
-      puVar6 = (uint *)(lVar1 + uVar5 * 8);
-    } while (-1 < iVar4);
+      uVar4 = ((longlong)puVar5 - lVar1 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar3 = *(int *)(lVar1 + 4 + uVar4 * 8);
+      puVar5 = (uint *)(lVar1 + uVar4 * 8);
+    } while (-1 < iVar3);
   }
-  uVar7 = *(uint *)&this->field_0x8;
-  *puVar6 = uVar2;
-  puVar6[1] = uVar7;
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&this->field_0x8;
-  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,4);
-    uVar7 = *(uint *)&this->field_0x8;
+  uVar6 = *(uint *)&this->field_0x8;
+  *puVar5 = uVar2;
+  puVar5[1] = uVar6;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&this->field_0x8;
+  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,4);
+    uVar6 = *(uint *)&this->field_0x8;
   }
-  *(uint *)(*(longlong *)this + (longlong)(int)uVar7 * 4) = param_1->m_value;
+  *(uint *)(*(longlong *)this + (longlong)(int)uVar6 * 4) = key->m_value;
   *(int *)&this->field_0x8 = *(int *)&this->field_0x8 + 1;
   return true;
 }
@@ -61,15 +60,15 @@ hkHashSet<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::inse
 
 int __cdecl
 hknpWorldUtil::findConnectedBodies
-          (hknpWorld *param_1,hknpBodyId param_2,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_3,
+          (hknpWorld *world,hknpBodyId bodyId,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *connectedBodyIdsOut,
           hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-          *param_4)
+          *connectedConstraintIdsOut)
 
 {
   int iVar1;
   hkMemoryRouter *phVar2;
-  uint *puVar3;
+  uint *p;
   uint *local_28;
   undefined4 local_20;
   undefined4 local_1c;
@@ -81,30 +80,30 @@ hknpWorldUtil::findConnectedBodies
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  puVar3 = (phVar2->m_stack).m_cur;
-  if (((phVar2->m_stack).m_slabSize < 0x80) || ((phVar2->m_stack).m_end < puVar3 + 0x20)) {
-    puVar3 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,0x80);
+  p = (phVar2->m_stack).m_cur;
+  if (((phVar2->m_stack).m_slabSize < 0x80) || ((phVar2->m_stack).m_end < p + 0x20)) {
+    p = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,0x80);
   }
   else {
-    (phVar2->m_stack).m_cur = puVar3 + 0x20;
+    (phVar2->m_stack).m_cur = p + 0x20;
   }
   local_1c = 0x80000001;
-  *puVar3 = param_2.m_serialAndIndex;
+  *p = bodyId.m_serialAndIndex;
   local_20 = 1;
-  local_28 = puVar3;
-  local_18 = puVar3;
-  iVar1 = findConnectedBodies(param_1,(hkArray<hknpBodyId,hkContainerHeapAllocator> *)&local_28,
-                              param_3,param_4);
+  local_28 = p;
+  local_18 = p;
+  iVar1 = findConnectedBodies(world,(hkArray<hknpBodyId,hkContainerHeapAllocator> *)&local_28,
+                              connectedBodyIdsOut,connectedConstraintIdsOut);
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar2->m_stack).m_slabSize < 0x80) || (puVar3 + 0x20 != (phVar2->m_stack).m_cur)) ||
-     ((phVar2->m_stack).m_firstNonLifoEnd == puVar3)) {
-    hkLifoAllocator::slowBlockFree(&phVar2->m_stack,puVar3,0x80);
+  if ((((phVar2->m_stack).m_slabSize < 0x80) || (p + 0x20 != (phVar2->m_stack).m_cur)) ||
+     ((phVar2->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar2->m_stack,p,0x80);
   }
   else {
-    (phVar2->m_stack).m_cur = puVar3;
+    (phVar2->m_stack).m_cur = p;
   }
   hkMemHeapAllocator();
   return iVar1;
@@ -117,10 +116,10 @@ hknpWorldUtil::findConnectedBodies
 
 int __cdecl
 hknpWorldUtil::findConnectedBodies
-          (hknpWorld *param_1,hkArray<hknpBodyId,hkContainerHeapAllocator> *param_2,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_3,
+          (hknpWorld *world,hkArray<hknpBodyId,hkContainerHeapAllocator> *bodyIds,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *connectedBodyIdsOut,
           hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-          *param_4)
+          *connectedConstraintIdsOut)
 
 {
   undefined4 uVar1;
@@ -128,21 +127,21 @@ hknpWorldUtil::findConnectedBodies
   longlong lVar3;
   bool bVar4;
   int iVar5;
-  uint uVar6;
+  uint numElem;
   hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-  *phVar7;
-  void *pvVar8;
-  hkMemoryAllocator *phVar9;
-  undefined4 *puVar10;
-  Entry *pEVar11;
-  uint uVar12;
-  undefined4 *puVar13;
-  uint *puVar14;
-  uint uVar15;
+  *array;
+  void *pvVar6;
+  hkMemoryAllocator *phVar7;
+  undefined4 *puVar8;
+  Entry *pEVar9;
+  uint uVar10;
+  undefined4 *puVar11;
+  uint *puVar12;
+  uint uVar13;
+  longlong lVar14;
+  int iVar15;
   longlong lVar16;
-  int iVar17;
-  longlong lVar18;
-  uint uVar19;
+  uint uVar17;
   uint local_res10 [2];
   hkArray<hknpBodyId,hkContainerHeapAllocator> *local_res18;
   hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
@@ -168,195 +167,195 @@ hknpWorldUtil::findConnectedBodies
   local_a0 = (void *)0x0;
   local_98 = 0;
   local_94 = 0x80000000;
-  local_res18 = param_3;
-  local_res20 = param_4;
+  local_res18 = connectedBodyIdsOut;
+  local_res20 = connectedConstraintIdsOut;
   hkHashMapDetail::Index::setSentinel(&local_90);
   local_80 = (void *)0x0;
   local_78 = 0;
   local_74 = 0x80000000;
   hkHashMapDetail::Index::setSentinel(&local_70);
-  uVar12 = *(uint *)&param_2->field_0x8;
-  lVar18 = (longlong)(int)uVar12;
-  local_res10[0] = uVar12;
-  phVar9 = hkMemHeapAllocator();
-  uVar19 = local_res10[0];
+  uVar10 = *(uint *)&bodyIds->field_0x8;
+  lVar16 = (longlong)(int)uVar10;
+  local_res10[0] = uVar10;
+  phVar7 = hkMemHeapAllocator();
+  uVar17 = local_res10[0];
   if (local_res10[0] == 0) {
-    puVar10 = (undefined4 *)0x0;
+    puVar8 = (undefined4 *)0x0;
   }
   else {
-    puVar10 = hkMemoryAllocator::bufAlloc2(phVar9,4,(int *)local_res10);
+    puVar8 = hkMemoryAllocator::bufAlloc2(phVar7,4,(int *)local_res10);
   }
-  lVar16 = *(longlong *)param_2;
-  uVar15 = 0x80000000;
+  lVar14 = *(longlong *)bodyIds;
+  uVar13 = 0x80000000;
   if (local_res10[0] != 0) {
-    uVar15 = local_res10[0];
+    uVar13 = local_res10[0];
   }
-  if (0 < (int)uVar12) {
-    puVar13 = puVar10;
+  if (0 < (int)uVar10) {
+    puVar11 = puVar8;
     do {
-      *puVar13 = *(undefined4 *)((lVar16 - (longlong)puVar10) + (longlong)puVar13);
-      puVar13 = puVar13 + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      *puVar11 = *(undefined4 *)((lVar14 - (longlong)puVar8) + (longlong)puVar11);
+      puVar11 = puVar11 + 1;
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
   }
   local_c8 = (undefined4 *)0x0;
   local_bc = 0x80000000;
-  puVar13 = local_c8;
-  uVar12 = local_bc;
+  puVar11 = local_c8;
+  uVar10 = local_bc;
 joined_r0x000142e69a4a:
   do {
-    local_bc = uVar12;
-    local_c8 = puVar13;
-    puVar13 = puVar10;
-    local_b0 = uVar15;
-    local_a8 = puVar13;
-    if (uVar19 == 0) {
+    local_bc = uVar10;
+    local_c8 = puVar11;
+    puVar11 = puVar8;
+    local_b0 = uVar13;
+    local_a8 = puVar11;
+    if (uVar17 == 0) {
       local_c0 = 0;
-      if ((param_3 != (hkArray<hknpBodyId,hkContainerHeapAllocator> *)0x0) &&
-         (iVar17 = local_98 + -1, -1 < iVar17)) {
-        lVar18 = (longlong)iVar17 << 2;
+      if ((connectedBodyIdsOut != (hkArray<hknpBodyId,hkContainerHeapAllocator> *)0x0) &&
+         (iVar15 = local_98 + -1, -1 < iVar15)) {
+        lVar16 = (longlong)iVar15 << 2;
         do {
-          uVar1 = *(undefined4 *)((longlong)local_a0 + lVar18);
-          phVar9 = hkMemHeapAllocator();
-          uVar12 = *(uint *)&param_3->field_0x8;
-          if (uVar12 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar9,param_3,4);
-            uVar12 = *(uint *)&param_3->field_0x8;
+          uVar1 = *(undefined4 *)((longlong)local_a0 + lVar16);
+          phVar7 = hkMemHeapAllocator();
+          uVar10 = *(uint *)&connectedBodyIdsOut->field_0x8;
+          if (uVar10 == (*(uint *)&connectedBodyIdsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar7,connectedBodyIdsOut,4);
+            uVar10 = *(uint *)&connectedBodyIdsOut->field_0x8;
           }
-          lVar18 = lVar18 + -4;
-          *(undefined4 *)(*(longlong *)param_3 + (longlong)(int)uVar12 * 4) = uVar1;
-          *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
-          iVar17 = iVar17 + -1;
-        } while (-1 < iVar17);
+          lVar16 = lVar16 + -4;
+          *(undefined4 *)(*(longlong *)connectedBodyIdsOut + (longlong)(int)uVar10 * 4) = uVar1;
+          *(int *)&connectedBodyIdsOut->field_0x8 = *(int *)&connectedBodyIdsOut->field_0x8 + 1;
+          iVar15 = iVar15 + -1;
+        } while (-1 < iVar15);
       }
-      pvVar8 = local_80;
-      phVar7 = local_res20;
+      pvVar6 = local_80;
+      array = local_res20;
       if (local_res20 !=
           (hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
            *)0x0) {
-        lVar18 = (longlong)local_78;
-        phVar9 = hkMemHeapAllocator();
-        iVar17 = *(int *)&phVar7->field_0x8;
-        uVar12 = *(uint *)&phVar7->field_0xc & 0x3fffffff;
-        iVar5 = (int)(lVar18 * 4 >> 2);
-        uVar19 = iVar17 + iVar5;
-        if ((int)uVar12 < (int)uVar19) {
-          uVar12 = uVar12 * 2;
-          if (0x3ffffffe < uVar12) {
-            uVar12 = 0x3ffffffe;
+        lVar16 = (longlong)local_78;
+        phVar7 = hkMemHeapAllocator();
+        iVar15 = *(int *)&array->field_0x8;
+        uVar10 = *(uint *)&array->field_0xc & 0x3fffffff;
+        iVar5 = (int)(lVar16 * 4 >> 2);
+        uVar17 = iVar15 + iVar5;
+        if ((int)uVar10 < (int)uVar17) {
+          uVar10 = uVar10 * 2;
+          if (0x3ffffffe < uVar10) {
+            uVar10 = 0x3ffffffe;
           }
-          uVar6 = uVar19;
-          if ((int)uVar19 < (int)uVar12) {
-            uVar6 = uVar12;
+          numElem = uVar17;
+          if ((int)uVar17 < (int)uVar10) {
+            numElem = uVar10;
           }
-          hkArrayUtil::_reserve(phVar9,phVar7,uVar6,4);
-          iVar17 = *(int *)&phVar7->field_0x8;
+          hkArrayUtil::_reserve(phVar7,array,numElem,4);
+          iVar15 = *(int *)&array->field_0x8;
         }
-        puVar10 = (undefined4 *)(*(longlong *)phVar7 + (longlong)iVar17 * 4);
-        lVar18 = (longlong)iVar5;
+        puVar8 = (undefined4 *)(*(longlong *)array + (longlong)iVar15 * 4);
+        lVar16 = (longlong)iVar5;
         if (0 < iVar5) {
-          lVar16 = (longlong)pvVar8 - (longlong)puVar10;
+          lVar14 = (longlong)pvVar6 - (longlong)puVar8;
           do {
-            *puVar10 = *(undefined4 *)(lVar16 + (longlong)puVar10);
-            puVar10 = puVar10 + 1;
-            lVar18 = lVar18 + -1;
-          } while (lVar18 != 0);
+            *puVar8 = *(undefined4 *)(lVar14 + (longlong)puVar8);
+            puVar8 = puVar8 + 1;
+            lVar16 = lVar16 + -1;
+          } while (lVar16 != 0);
         }
-        *(uint *)&phVar7->field_0x8 = uVar19;
+        *(uint *)&array->field_0x8 = uVar17;
       }
-      iVar17 = local_98;
-      phVar9 = hkMemHeapAllocator();
+      iVar15 = local_98;
+      phVar7 = hkMemHeapAllocator();
       local_c0 = 0;
       if (-1 < (int)local_bc) {
-        hkMemoryAllocator::bufFree2(phVar9,local_c8,4,local_bc & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar7,local_c8,4,local_bc & 0x3fffffff);
       }
       local_c8 = (undefined4 *)0x0;
       local_bc = 0x80000000;
-      phVar9 = hkMemHeapAllocator();
-      if (-1 < (int)uVar15) {
-        hkMemoryAllocator::bufFree2(phVar9,puVar13,4,uVar15 & 0x3fffffff);
+      phVar7 = hkMemHeapAllocator();
+      if (-1 < (int)uVar13) {
+        hkMemoryAllocator::bufFree2(phVar7,puVar11,4,uVar13 & 0x3fffffff);
       }
       hkHashMapDetail::Index::~Index(&local_70);
-      phVar9 = hkMemHeapAllocator();
+      phVar7 = hkMemHeapAllocator();
       local_78 = 0;
       if (-1 < (int)local_74) {
-        hkMemoryAllocator::bufFree2(phVar9,local_80,4,local_74 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar7,local_80,4,local_74 & 0x3fffffff);
       }
       local_80 = (void *)0x0;
       local_74 = 0x80000000;
       hkHashMapDetail::Index::~Index(&local_90);
-      phVar9 = hkMemHeapAllocator();
+      phVar7 = hkMemHeapAllocator();
       local_98 = 0;
       if (-1 < (int)local_94) {
-        hkMemoryAllocator::bufFree2(phVar9,local_a0,4,local_94 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar7,local_a0,4,local_94 & 0x3fffffff);
       }
-      return iVar17;
+      return iVar15;
     }
     local_c0 = 0;
-    local_58 = (longlong)(int)uVar19;
+    local_58 = (longlong)(int)uVar17;
     local_60 = 0;
-    bVar4 = (int)uVar19 < 1;
-    param_3 = local_res18;
-    puVar10 = local_c8;
-    uVar12 = uVar15;
-    uVar19 = local_c0;
-    uVar15 = local_bc;
+    bVar4 = (int)uVar17 < 1;
+    connectedBodyIdsOut = local_res18;
+    puVar8 = local_c8;
+    uVar10 = uVar13;
+    uVar17 = local_c0;
+    uVar13 = local_bc;
   } while (bVar4);
 LAB_142e69a65:
-  lVar18 = local_60;
-  uVar12 = puVar13[local_60];
-  local_b8.m_value = uVar12;
-  pEVar11 = hkHashBase<unsigned_int>::_findEntry
-                      ((hkHashBase<unsigned_int> *)&local_a0,&local_b8.m_value);
-  if (pEVar11 == (Entry *)0x0) {
-    iVar17 = -1;
+  lVar16 = local_60;
+  uVar10 = puVar11[local_60];
+  local_b8.m_value = uVar10;
+  pEVar9 = hkHashBase<unsigned_int>::_findEntry
+                     ((hkHashBase<unsigned_int> *)&local_a0,&local_b8.m_value);
+  if (pEVar9 == (Entry *)0x0) {
+    iVar15 = -1;
     local_b4 = 0xffffffff;
   }
   else {
-    iVar17 = pEVar11->idx;
-    local_b4 = (undefined4)((longlong)pEVar11 - (longlong)local_90.m_entries >> 3);
+    iVar15 = pEVar9->idx;
+    local_b4 = (undefined4)((longlong)pEVar9 - (longlong)local_90.m_entries >> 3);
   }
-  if (iVar17 < 0) {
-    local_b8.m_value = uVar12;
+  if (iVar15 < 0) {
+    local_b8.m_value = uVar10;
     hkHashSet<unsigned_int>::insert((hkHashSet<unsigned_int> *)&local_a0,&local_b8.m_value);
-    phVar2 = param_1->m_constraintManager;
-    uVar12 = puVar13[lVar18];
-    uVar19 = uVar12 & 0xffffff;
-    lVar16 = *(longlong *)&(phVar2->m_constraints).m_objects;
-    if ((uVar19 < *(uint *)&(phVar2->m_bodyIdToConstraintIdsMap).
+    phVar2 = world->m_constraintManager;
+    uVar10 = puVar11[lVar16];
+    uVar17 = uVar10 & 0xffffff;
+    lVar14 = *(longlong *)&(phVar2->m_constraints).m_objects;
+    if ((uVar17 < *(uint *)&(phVar2->m_bodyIdToConstraintIdsMap).
                             m_bodyIndexToFirstAttachedConstraintId.field_0x8) &&
-       (uVar15 = *(uint *)(*(longlong *)
+       (uVar13 = *(uint *)(*(longlong *)
                             &(phVar2->m_bodyIdToConstraintIdsMap).
                              m_bodyIndexToFirstAttachedConstraintId +
-                          (ulonglong)(uVar12 & 0xffffff) * 4) & 0xffffff, uVar15 != 0xffffff)) {
+                          (ulonglong)(uVar10 & 0xffffff) * 4) & 0xffffff, uVar13 != 0xffffff)) {
       do {
-        if ((*(uint *)(lVar16 + (ulonglong)uVar15 * 0x48) == uVar12) ||
-           (*(uint *)(lVar16 + 4 + (ulonglong)uVar15 * 0x48) == uVar12))
+        if ((*(uint *)(lVar14 + (ulonglong)uVar13 * 0x48) == uVar10) ||
+           (*(uint *)(lVar14 + 4 + (ulonglong)uVar13 * 0x48) == uVar10))
         goto joined_r0x000142e69b47;
-        puVar14 = (uint *)(*(longlong *)&(phVar2->m_bodyIdToConstraintIdsMap).m_constraintLinks +
-                          (longlong)(int)uVar15 * 8);
-        if ((*(uint *)(lVar16 + (longlong)(int)uVar15 * 0x48) & 0xffffff) != uVar19) {
-          puVar14 = puVar14 + 1;
+        puVar12 = (uint *)(*(longlong *)&(phVar2->m_bodyIdToConstraintIdsMap).m_constraintLinks +
+                          (longlong)(int)uVar13 * 8);
+        if ((*(uint *)(lVar14 + (longlong)(int)uVar13 * 0x48) & 0xffffff) != uVar17) {
+          puVar12 = puVar12 + 1;
         }
-        uVar15 = *puVar14;
-      } while (uVar15 != 0x7fffffff);
+        uVar13 = *puVar12;
+      } while (uVar13 != 0x7fffffff);
     }
   }
   goto LAB_142e69c65;
 joined_r0x000142e69b47:
-  while (uVar15 != 0x7fffffff) {
-    uVar1 = *(undefined4 *)(lVar16 + (ulonglong)uVar15 * 0x48);
-    local_b8.m_value = uVar15;
-    phVar9 = hkMemHeapAllocator();
+  while (uVar13 != 0x7fffffff) {
+    uVar1 = *(undefined4 *)(lVar14 + (ulonglong)uVar13 * 0x48);
+    local_b8.m_value = uVar13;
+    phVar7 = hkMemHeapAllocator();
     if (local_c0 == (local_bc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar9,&local_c8,4);
+      hkArrayUtil::_reserveMore(phVar7,&local_c8,4);
     }
     local_c8[(int)local_c0] = uVar1;
     local_c0 = local_c0 + 1;
-    uVar1 = *(undefined4 *)(lVar16 + (ulonglong)uVar15 * 0x48 + 4);
-    phVar9 = hkMemHeapAllocator();
+    uVar1 = *(undefined4 *)(lVar14 + (ulonglong)uVar13 * 0x48 + 4);
+    phVar7 = hkMemHeapAllocator();
     if (local_c0 == (local_bc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar9,&local_c8,4);
+      hkArrayUtil::_reserveMore(phVar7,&local_c8,4);
     }
     local_c8[(int)local_c0] = uVar1;
     local_c0 = local_c0 + 1;
@@ -364,31 +363,31 @@ joined_r0x000142e69b47:
               ((hkHashSet<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_> *)
                &local_80,&local_b8);
     lVar3 = *(longlong *)&(phVar2->m_bodyIdToConstraintIdsMap).m_constraintLinks;
-    puVar14 = (uint *)(lVar3 + (longlong)(int)uVar15 * 8);
-    if ((*(uint *)(lVar16 + (longlong)(int)uVar15 * 0x48) & 0xffffff) != uVar19) {
-      puVar14 = puVar14 + 1;
+    puVar12 = (uint *)(lVar3 + (longlong)(int)uVar13 * 8);
+    if ((*(uint *)(lVar14 + (longlong)(int)uVar13 * 0x48) & 0xffffff) != uVar17) {
+      puVar12 = puVar12 + 1;
     }
-    uVar15 = *puVar14;
+    uVar13 = *puVar12;
     while( true ) {
-      lVar18 = local_60;
-      puVar13 = local_a8;
-      if (uVar15 == 0x7fffffff) goto LAB_142e69c65;
-      if ((*(uint *)(lVar16 + (ulonglong)uVar15 * 0x48) == uVar12) ||
-         (*(uint *)(lVar16 + 4 + (ulonglong)uVar15 * 0x48) == uVar12)) break;
-      puVar14 = (uint *)(lVar3 + (longlong)(int)uVar15 * 8);
-      if ((*(uint *)(lVar16 + (longlong)(int)uVar15 * 0x48) & 0xffffff) != uVar19) {
-        puVar14 = puVar14 + 1;
+      lVar16 = local_60;
+      puVar11 = local_a8;
+      if (uVar13 == 0x7fffffff) goto LAB_142e69c65;
+      if ((*(uint *)(lVar14 + (ulonglong)uVar13 * 0x48) == uVar10) ||
+         (*(uint *)(lVar14 + 4 + (ulonglong)uVar13 * 0x48) == uVar10)) break;
+      puVar12 = (uint *)(lVar3 + (longlong)(int)uVar13 * 8);
+      if ((*(uint *)(lVar14 + (longlong)(int)uVar13 * 0x48) & 0xffffff) != uVar17) {
+        puVar12 = puVar12 + 1;
       }
-      uVar15 = *puVar14;
+      uVar13 = *puVar12;
     }
   }
 LAB_142e69c65:
-  local_60 = lVar18 + 1;
-  param_3 = local_res18;
-  puVar10 = local_c8;
-  uVar12 = local_b0;
-  uVar19 = local_c0;
-  uVar15 = local_bc;
+  local_60 = lVar16 + 1;
+  connectedBodyIdsOut = local_res18;
+  puVar8 = local_c8;
+  uVar10 = local_b0;
+  uVar17 = local_c0;
+  uVar13 = local_bc;
   if (local_58 <= local_60) goto joined_r0x000142e69a4a;
   goto LAB_142e69a65;
 }
@@ -399,13 +398,13 @@ LAB_142e69c65:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-hknpWorldUtil::addBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPhase *param_2)
+hknpWorldUtil::addBroadPhaseDecorator(hknpWorld *world,hknpDecoratorBroadPhase *decorator)
 
 {
-  hknpWorld::markForWrite(param_1);
-  param_2->m_child = param_1->m_broadPhase;
-  param_1->m_broadPhase = (hknpBroadPhase *)param_2;
-  hknpWorld::unmarkForWrite(param_1);
+  hknpWorld::markForWrite(world);
+  decorator->m_child = world->m_broadPhase;
+  world->m_broadPhase = (hknpBroadPhase *)decorator;
+  hknpWorld::unmarkForWrite(world);
   return;
 }
 
@@ -414,14 +413,13 @@ hknpWorldUtil::addBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPhase
 
 uint __cdecl
 hkHashValue<unsigned_int,2147483647,hknpConstraintIdDiscriminant>
-          (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> h)
 
 {
   uint uVar1;
   
-  uVar1 = param_1.m_value * -0x61c8864f;
-  return uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 |
-         param_1.m_value * -0x4f000000;
+  uVar1 = h.m_value * -0x61c8864f;
+  return uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | h.m_value * -0x4f000000;
 }
 
 
@@ -432,7 +430,7 @@ hkHashValue<unsigned_int,2147483647,hknpConstraintIdDiscriminant>
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-hknpWorldUtil::removeBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPhase *param_2)
+hknpWorldUtil::removeBroadPhaseDecorator(hknpWorld *world,hknpDecoratorBroadPhase *decorator)
 
 {
   hknpBroadPhase *phVar1;
@@ -447,8 +445,8 @@ hknpWorldUtil::removeBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPh
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  hknpWorld::markForWrite(param_1);
-  phVar1 = param_1->m_broadPhase;
+  hknpWorld::markForWrite(world);
+  phVar1 = world->m_broadPhase;
   local_48 = local_38;
   local_3c = 0x80000004;
   local_40 = 1;
@@ -469,9 +467,9 @@ hknpWorldUtil::removeBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPh
   if (0 < (longlong)(int)local_40) {
     do {
       iVar2 = (int)uVar4;
-      if ((hknpDecoratorBroadPhase *)local_48[uVar3] == param_2) {
+      if ((hknpDecoratorBroadPhase *)local_48[uVar3] == decorator) {
         if (iVar2 != 0) goto LAB_142e6a3b5;
-        param_1->m_broadPhase = local_48[1];
+        world->m_broadPhase = local_48[1];
         goto LAB_142e6a3c6;
       }
       uVar3 = uVar3 + 1;
@@ -482,8 +480,8 @@ hknpWorldUtil::removeBroadPhaseDecorator(hknpWorld *param_1,hknpDecoratorBroadPh
 LAB_142e6a3b5:
   local_48[(longlong)iVar2 + -1][1]._padding_ = (longlong)local_48[(longlong)iVar2 + 1];
 LAB_142e6a3c6:
-  param_2->m_child = (hknpBroadPhase *)0x0;
-  hknpWorld::unmarkForWrite(param_1);
+  decorator->m_child = (hknpBroadPhase *)0x0;
+  hknpWorld::unmarkForWrite(world);
   local_40 = 0;
   if (-1 < (int)local_3c) {
     hkMemoryAllocator::bufFree2
@@ -498,13 +496,13 @@ LAB_142e6a3c6:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpBroadPhase * __cdecl hknpWorldUtil::getUndecoratedBroadPhase(hknpWorld *param_1)
+hknpBroadPhase * __cdecl hknpWorldUtil::getUndecoratedBroadPhase(hknpWorld *world)
 
 {
   hknpBroadPhase *phVar1;
   int iVar2;
   
-  phVar1 = param_1->m_broadPhase;
+  phVar1 = world->m_broadPhase;
   iVar2 = (**(code **)(phVar1->_padding_ + 8))(phVar1);
   while (iVar2 == 3) {
     phVar1 = (hknpBroadPhase *)phVar1[1]._padding_;

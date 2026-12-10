@@ -115,7 +115,7 @@ void __cdecl bfx::_dynamic_initializer_for__g_drawNavigatorTrailsRestore__(void)
 
 // 142ACC7E0  OkToMoveOntoArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxsurfer.h:36)
 
-bool __thiscall bfx::Surfer::OkToMoveOntoArea(Surfer *this,Area *param_1)
+bool __thiscall bfx::Surfer::OkToMoveOntoArea(Surfer *this,Area *__formal)
 
 {
   return true;
@@ -126,7 +126,8 @@ bool __thiscall bfx::Surfer::OkToMoveOntoArea(Surfer *this,Area *param_1)
 
 void __thiscall
 bfx::Surfer::MovedOntoArea
-          (Surfer *this,Vec3 *param_1,Area *param_2,Vec3 *param_3,Area *param_4,Vec3 *param_5)
+          (Surfer *this,Vec3 *__formal,Area *__formal_2,Vec3 *__formal_3,Area *__formal_4,
+          Vec3 *__formal_5)
 
 {
   return;
@@ -135,7 +136,7 @@ bfx::Surfer::MovedOntoArea
 
 // 142ACC7F0  OnEdge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxsurfer.h:38)
 
-void __thiscall bfx::Surfer::OnEdge(Surfer *this,Vec3 *param_1)
+void __thiscall bfx::Surfer::OnEdge(Surfer *this,Vec3 *__formal)
 
 {
   return;
@@ -144,7 +145,7 @@ void __thiscall bfx::Surfer::OnEdge(Surfer *this,Vec3 *param_1)
 
 // 142ACC800  PushingIntoCorner  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxsurfer.h:39)
 
-void __thiscall bfx::Surfer::PushingIntoCorner(Surfer *this,Vec3 *param_1,Vec3 *param_2)
+void __thiscall bfx::Surfer::PushingIntoCorner(Surfer *this,Vec3 *__formal,Vec3 *__formal_2)
 
 {
   return;
@@ -157,8 +158,7 @@ void __thiscall bfx::Surfer::PushingIntoCorner(Surfer *this,Vec3 *param_1,Vec3 *
 // ptradd PTRSUB 1564a4080 24 1
 
 NavigatorImpl * __thiscall
-bfx::NavigatorImpl::NavigatorImpl
-          (NavigatorImpl *this,Space *param_1,Vec3 *param_2,NavigatorTune *param_3)
+bfx::NavigatorImpl::NavigatorImpl(NavigatorImpl *this,Space *pSpace,Vec3 *pos,NavigatorTune *tune)
 
 {
   int *piVar1;
@@ -182,52 +182,52 @@ bfx::NavigatorImpl::NavigatorImpl
   
   *(undefined4 *)&this->_padding_ = 2;
   this->_padding_ = (longlong)vftable;
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   (this->m_debugName).m_data = (char *)0x0;
-  fVar6 = param_2->m_y;
-  (this->m_pos).m_x = param_2->m_x;
+  fVar6 = pos->m_y;
+  (this->m_pos).m_x = pos->m_x;
   (this->m_pos).m_y = fVar6;
-  (this->m_pos).m_z = param_2->m_z;
-  fVar6 = param_2->m_y;
-  (this->m_requestedPos).m_x = param_2->m_x;
+  (this->m_pos).m_z = pos->m_z;
+  fVar6 = pos->m_y;
+  (this->m_requestedPos).m_x = pos->m_x;
   (this->m_requestedPos).m_y = fVar6;
-  (this->m_requestedPos).m_z = param_2->m_z;
-  fVar6 = param_2->m_y;
-  (this->m_goalPos).m_x = param_2->m_x;
+  (this->m_requestedPos).m_z = pos->m_z;
+  fVar6 = pos->m_y;
+  (this->m_goalPos).m_x = pos->m_x;
   (this->m_goalPos).m_y = fVar6;
-  (this->m_goalPos).m_z = param_2->m_z;
-  fVar6 = param_2->m_y;
-  (this->m_requestedGoalPos).m_x = param_2->m_x;
+  (this->m_goalPos).m_z = pos->m_z;
+  fVar6 = pos->m_y;
+  (this->m_requestedGoalPos).m_x = pos->m_x;
   (this->m_requestedGoalPos).m_y = fVar6;
-  (this->m_requestedGoalPos).m_z = param_2->m_z;
-  fVar6 = param_2->m_y;
-  (this->m_prevPos).m_x = param_2->m_x;
+  (this->m_requestedGoalPos).m_z = pos->m_z;
+  fVar6 = pos->m_y;
+  (this->m_prevPos).m_x = pos->m_x;
   (this->m_prevPos).m_y = fVar6;
-  (this->m_prevPos).m_z = param_2->m_z;
+  (this->m_prevPos).m_z = pos->m_z;
   (this->m_vel).m_x = 0.0;
   (this->m_vel).m_y = 0.0;
   (this->m_vel).m_z = 0.0;
-  fVar6 = (param_3->m_radiusData).m_outerCushion;
-  uVar3 = *(undefined8 *)&(param_3->m_radiusData).m_innerCushion;
-  BVar7 = (param_3->m_pathSpec).m_obstacleMode;
-  uVar8 = (param_3->m_pathSpec).m_obstacleBlockageFlags;
-  uVar9 = (param_3->m_pathSpec).m_areaUsageFlags;
-  uVar10 = (param_3->m_pathSpec).m_areaPenaltyFlags;
-  (this->m_tune).m_radiusData.m_radius = (param_3->m_radiusData).m_radius;
+  fVar6 = (tune->m_radiusData).m_outerCushion;
+  uVar3 = *(undefined8 *)&(tune->m_radiusData).m_innerCushion;
+  BVar7 = (tune->m_pathSpec).m_obstacleMode;
+  uVar8 = (tune->m_pathSpec).m_obstacleBlockageFlags;
+  uVar9 = (tune->m_pathSpec).m_areaUsageFlags;
+  uVar10 = (tune->m_pathSpec).m_areaPenaltyFlags;
+  (this->m_tune).m_radiusData.m_radius = (tune->m_radiusData).m_radius;
   (this->m_tune).m_radiusData.m_outerCushion = fVar6;
   *(undefined8 *)&(this->m_tune).m_radiusData.m_innerCushion = uVar3;
   (this->m_tune).m_pathSpec.m_obstacleMode = BVar7;
   (this->m_tune).m_pathSpec.m_obstacleBlockageFlags = uVar8;
   (this->m_tune).m_pathSpec.m_areaUsageFlags = uVar9;
   (this->m_tune).m_pathSpec.m_areaPenaltyFlags = uVar10;
-  bVar11 = (param_3->m_pathSpec).m_usePathSharingPenalty;
-  uVar12 = *(undefined3 *)&(param_3->m_pathSpec).field_0x15;
-  fVar6 = (param_3->m_pathSpec).m_pathSharingPenalty;
-  fVar13 = (param_3->m_pathSpec).m_maxPathSharingPenalty;
-  fVar14 = (param_3->m_pathSpec).m_maxSearchDist;
-  PVar15 = (param_3->m_pathSpec).m_penaltyTable.m_mode;
-  uVar3 = *(undefined8 *)(param_3->m_pathSpec).m_penaltyTable.m_perFlagPenalties;
-  (this->m_tune).m_pathSpec.m_linkUsageFlags = (param_3->m_pathSpec).m_linkUsageFlags;
+  bVar11 = (tune->m_pathSpec).m_usePathSharingPenalty;
+  uVar12 = *(undefined3 *)&(tune->m_pathSpec).field_0x15;
+  fVar6 = (tune->m_pathSpec).m_pathSharingPenalty;
+  fVar13 = (tune->m_pathSpec).m_maxPathSharingPenalty;
+  fVar14 = (tune->m_pathSpec).m_maxSearchDist;
+  PVar15 = (tune->m_pathSpec).m_penaltyTable.m_mode;
+  uVar3 = *(undefined8 *)(tune->m_pathSpec).m_penaltyTable.m_perFlagPenalties;
+  (this->m_tune).m_pathSpec.m_linkUsageFlags = (tune->m_pathSpec).m_linkUsageFlags;
   (this->m_tune).m_pathSpec.m_usePathSharingPenalty = bVar11;
   *(undefined3 *)&(this->m_tune).m_pathSpec.field_0x15 = uVar12;
   (this->m_tune).m_pathSpec.m_pathSharingPenalty = fVar6;
@@ -235,21 +235,21 @@ bfx::NavigatorImpl::NavigatorImpl
   (this->m_tune).m_pathSpec.m_maxSearchDist = fVar14;
   (this->m_tune).m_pathSpec.m_penaltyTable.m_mode = PVar15;
   *(undefined8 *)(this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties = uVar3;
-  uVar3 = *(undefined8 *)((param_3->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
-  uVar4 = *(undefined8 *)((param_3->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
-  uVar5 = *(undefined8 *)&(param_3->m_pathSpec).m_penaltyTable.m_fixedPointDenominator;
+  uVar3 = *(undefined8 *)((tune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
+  uVar4 = *(undefined8 *)((tune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
+  uVar5 = *(undefined8 *)&(tune->m_pathSpec).m_penaltyTable.m_fixedPointDenominator;
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 8) =
-       *(undefined8 *)((param_3->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8);
+       *(undefined8 *)((tune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8);
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 0x10) = uVar3;
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 0x18) = uVar4;
   *(undefined8 *)&(this->m_tune).m_pathSpec.m_penaltyTable.m_fixedPointDenominator = uVar5;
-  uVar8 = param_3->m_repulsorBlockageFlags;
-  uVar9 = param_3->m_repulsorIdentityFlags;
-  fVar6 = (param_3->m_detectionCylinderTune).m_radius;
-  fVar13 = (param_3->m_detectionCylinderTune).m_height;
-  fVar14 = (param_3->m_detectionCylinderTune).m_surfaceOrientThreshold;
-  uVar3 = *(undefined8 *)&(param_3->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen;
-  (this->m_tune).m_bulk = param_3->m_bulk;
+  uVar8 = tune->m_repulsorBlockageFlags;
+  uVar9 = tune->m_repulsorIdentityFlags;
+  fVar6 = (tune->m_detectionCylinderTune).m_radius;
+  fVar13 = (tune->m_detectionCylinderTune).m_height;
+  fVar14 = (tune->m_detectionCylinderTune).m_surfaceOrientThreshold;
+  uVar3 = *(undefined8 *)&(tune->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen;
+  (this->m_tune).m_bulk = tune->m_bulk;
   (this->m_tune).m_repulsorBlockageFlags = uVar8;
   (this->m_tune).m_repulsorIdentityFlags = uVar9;
   (this->m_tune).m_detectionCylinderTune.m_radius = fVar6;
@@ -259,7 +259,7 @@ bfx::NavigatorImpl::NavigatorImpl
   this->m_pRepulsor = (RepulsorImpl *)0x0;
   this->m_ownerOfRepulsor = false;
   SmartPath::SmartPath
-            (&this->m_smartPath,param_1,param_3->m_planLayer,&param_3->m_pathSpec,
+            (&this->m_smartPath,pSpace,tune->m_planLayer,&tune->m_pathSpec,
              &g_defaultPathCreationOptions,UNWRAP_FULL3D);
   bVar16 = MEM_BFXNAVIGATOR;
   (this->m_debugData).m_freeWedges.m_data = (NavWedgeImpl *)0x0;
@@ -338,7 +338,7 @@ void __thiscall bfx::NavigatorImpl::~NavigatorImpl(NavigatorImpl *this)
 {
   RepulsorImpl *pRVar1;
   MemoryManager *pMVar2;
-  char *pcVar3;
+  char *ptr;
   
   this->_padding_ = (longlong)vftable;
   pRVar1 = this->m_pRepulsor;
@@ -359,14 +359,14 @@ void __thiscall bfx::NavigatorImpl::~NavigatorImpl(NavigatorImpl *this)
   (this->m_debugData).m_pTrail = (Trail *)0x0;
   Array<bfx::NavWedgeImpl>::~Array<bfx::NavWedgeImpl>(&(this->m_debugData).m_freeWedges);
   SmartPath::~SmartPath(&this->m_smartPath);
-  pcVar3 = (this->m_debugName).m_data;
-  if (pcVar3 != (char *)0x0) {
+  ptr = (this->m_debugName).m_data;
+  if (ptr != (char *)0x0) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,pcVar3);
+      MemoryManager::Free(pMVar2,ptr);
     }
   }
   this->_padding_ = (longlong)RepulsorOwner::vftable;
@@ -376,57 +376,57 @@ void __thiscall bfx::NavigatorImpl::~NavigatorImpl(NavigatorImpl *this)
 
 // 142ACCA40  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:84)
 
-void __thiscall bfx::NavigatorImpl::SetPos(NavigatorImpl *this,Vec3 *param_1,Area *param_2)
+void __thiscall bfx::NavigatorImpl::SetPos(NavigatorImpl *this,Vec3 *navigatorPos,Area *pArea)
 
 {
-  Vec3 *pVVar1;
-  Trail *pTVar2;
-  float fVar3;
-  Vec3 *pVVar4;
-  int iVar5;
+  Vec3 *pos;
+  Trail *pTVar1;
+  float fVar2;
+  Vec3 *pVVar3;
+  int iVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   
-  (this->m_requestedPos).m_x = param_1->m_x;
-  (this->m_requestedPos).m_y = param_1->m_y;
-  (this->m_requestedPos).m_z = param_1->m_z;
-  SmartPath::SetStartData(&this->m_smartPath,param_1,param_2);
-  pVVar4 = SmartPath::GetSnappedStartPos(&this->m_smartPath);
-  pVVar1 = &this->m_pos;
-  pVVar1->m_x = pVVar4->m_x;
-  (this->m_pos).m_y = pVVar4->m_y;
-  (this->m_pos).m_z = pVVar4->m_z;
+  (this->m_requestedPos).m_x = navigatorPos->m_x;
+  (this->m_requestedPos).m_y = navigatorPos->m_y;
+  (this->m_requestedPos).m_z = navigatorPos->m_z;
+  SmartPath::SetStartData(&this->m_smartPath,navigatorPos,pArea);
+  pVVar3 = SmartPath::GetSnappedStartPos(&this->m_smartPath);
+  pos = &this->m_pos;
+  pos->m_x = pVVar3->m_x;
+  (this->m_pos).m_y = pVVar3->m_y;
+  (this->m_pos).m_z = pVVar3->m_z;
   if (this->m_pRepulsor != (RepulsorImpl *)0x0) {
-    RepulsorImpl::SetPos(this->m_pRepulsor,pVVar1);
+    RepulsorImpl::SetPos(this->m_pRepulsor,pos);
   }
-  pTVar2 = (this->m_debugData).m_pTrail;
-  if (pTVar2 != (Trail *)0x0) {
-    iVar5 = pTVar2->m_head;
-    if (iVar5 == -1) {
-      pTVar2->m_head = 0;
+  pTVar1 = (this->m_debugData).m_pTrail;
+  if (pTVar1 != (Trail *)0x0) {
+    iVar4 = pTVar1->m_head;
+    if (iVar4 == -1) {
+      pTVar1->m_head = 0;
     }
-    else if (iVar5 == pTVar2->m_tail) {
-      pTVar2->m_head = 1;
+    else if (iVar4 == pTVar1->m_tail) {
+      pTVar1->m_head = 1;
     }
     else {
-      iVar5 = (iVar5 + 999) % 1000;
-      fVar6 = pVVar1->m_x - pTVar2->m_pts[iVar5].m_x;
-      fVar7 = (this->m_pos).m_y - pTVar2->m_pts[iVar5].m_y;
-      fVar3 = (this->m_pos).m_z - pTVar2->m_pts[iVar5].m_z;
-      fVar7 = SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar3 * fVar3);
-      fVar6 = GetScale();
-      if (fVar6 * 0.1 < fVar7) {
-        iVar5 = (pTVar2->m_head + 1) % 1000;
-        pTVar2->m_head = iVar5;
-        if (pTVar2->m_tail == iVar5) {
-          pTVar2->m_tail = (pTVar2->m_tail + 1) % 1000;
+      iVar4 = (iVar4 + 999) % 1000;
+      fVar5 = pos->m_x - pTVar1->m_pts[iVar4].m_x;
+      fVar6 = (this->m_pos).m_y - pTVar1->m_pts[iVar4].m_y;
+      fVar2 = (this->m_pos).m_z - pTVar1->m_pts[iVar4].m_z;
+      fVar6 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar2 * fVar2);
+      fVar5 = GetScale();
+      if (fVar5 * 0.1 < fVar6) {
+        iVar4 = (pTVar1->m_head + 1) % 1000;
+        pTVar1->m_head = iVar4;
+        if (pTVar1->m_tail == iVar4) {
+          pTVar1->m_tail = (pTVar1->m_tail + 1) % 1000;
         }
       }
     }
-    iVar5 = pTVar2->m_head;
-    pTVar2->m_pts[iVar5].m_x = pVVar1->m_x;
-    pTVar2->m_pts[iVar5].m_y = (this->m_pos).m_y;
-    pTVar2->m_pts[iVar5].m_z = (this->m_pos).m_z;
+    iVar4 = pTVar1->m_head;
+    pTVar1->m_pts[iVar4].m_x = pos->m_x;
+    pTVar1->m_pts[iVar4].m_y = (this->m_pos).m_y;
+    pTVar1->m_pts[iVar4].m_z = (this->m_pos).m_z;
   }
   return;
 }
@@ -466,7 +466,7 @@ Area * __thiscall bfx::NavigatorImpl::GetArea(NavigatorImpl *this)
 
 // 142ACCD80  SetVel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:115)
 
-void __thiscall bfx::NavigatorImpl::SetVel(NavigatorImpl *this,Vec3 *param_1)
+void __thiscall bfx::NavigatorImpl::SetVel(NavigatorImpl *this,Vec3 *vel)
 
 {
   float fVar1;
@@ -495,18 +495,18 @@ void __thiscall bfx::NavigatorImpl::SetVel(NavigatorImpl *this,Vec3 *param_1)
       fVar8 = (this->m_pos).m_z - (this->m_prevPos).m_z;
       fVar9 = SQRT(fVar6 * fVar6 + fVar7 * fVar7 + fVar8 * fVar8) * (1.0 / SQRT(fVar9));
     }
-    fVar6 = param_1->m_y;
-    fVar7 = param_1->m_z;
+    fVar6 = vel->m_y;
+    fVar7 = vel->m_z;
     fVar8 = (this->m_pos).m_y;
     fVar1 = (this->m_pos).m_z;
-    (this->m_prevPos).m_x = fVar4 - fVar9 * param_1->m_x;
+    (this->m_prevPos).m_x = fVar4 - fVar9 * vel->m_x;
     (this->m_prevPos).m_z = fVar1 - fVar9 * fVar7;
     (this->m_prevPos).m_y = fVar8 - fVar9 * fVar6;
   }
-  fVar4 = param_1->m_x;
+  fVar4 = vel->m_x;
   (this->m_vel).m_x = fVar4;
-  (this->m_vel).m_y = param_1->m_y;
-  (this->m_vel).m_z = param_1->m_z;
+  (this->m_vel).m_y = vel->m_y;
+  (this->m_vel).m_z = vel->m_z;
   pRVar5 = this->m_pRepulsor;
   if (pRVar5 != (RepulsorImpl *)0x0) {
     (pRVar5->m_vel).m_x = fVar4;
@@ -519,15 +519,15 @@ void __thiscall bfx::NavigatorImpl::SetVel(NavigatorImpl *this,Vec3 *param_1)
 
 // 142ACC9D0  SetGoalPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:131)
 
-void __thiscall bfx::NavigatorImpl::SetGoalPos(NavigatorImpl *this,Vec3 *param_1,Area *param_2)
+void __thiscall bfx::NavigatorImpl::SetGoalPos(NavigatorImpl *this,Vec3 *goalPos,Area *pArea)
 
 {
   Vec3 *pVVar1;
   
-  (this->m_requestedGoalPos).m_x = param_1->m_x;
-  (this->m_requestedGoalPos).m_y = param_1->m_y;
-  (this->m_requestedGoalPos).m_z = param_1->m_z;
-  SmartPath::SetGoalData(&this->m_smartPath,param_1,param_2);
+  (this->m_requestedGoalPos).m_x = goalPos->m_x;
+  (this->m_requestedGoalPos).m_y = goalPos->m_y;
+  (this->m_requestedGoalPos).m_z = goalPos->m_z;
+  SmartPath::SetGoalData(&this->m_smartPath,goalPos,pArea);
   pVVar1 = SmartPath::GetSnappedGoalPos(&this->m_smartPath);
   (this->m_goalPos).m_x = pVVar1->m_x;
   (this->m_goalPos).m_y = pVVar1->m_y;
@@ -538,7 +538,7 @@ void __thiscall bfx::NavigatorImpl::SetGoalPos(NavigatorImpl *this,Vec3 *param_1
 
 // 142ACC600  GetRepulsorNormal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:147)
 
-bool __thiscall bfx::NavigatorImpl::GetRepulsorNormal(NavigatorImpl *this,Vec3 *param_1)
+bool __thiscall bfx::NavigatorImpl::GetRepulsorNormal(NavigatorImpl *this,Vec3 *normalOut)
 
 {
   Area *this_00;
@@ -548,9 +548,9 @@ bool __thiscall bfx::NavigatorImpl::GetRepulsorNormal(NavigatorImpl *this,Vec3 *
   this_00 = SmartPath::GetSnappedStartArea(&this->m_smartPath);
   if (this_00 != (Area *)0x0) {
     pVVar1 = Area::CalcNormal(this_00,&local_18);
-    param_1->m_x = pVVar1->m_x;
-    param_1->m_y = pVVar1->m_y;
-    param_1->m_z = pVVar1->m_z;
+    normalOut->m_x = pVVar1->m_x;
+    normalOut->m_y = pVVar1->m_y;
+    normalOut->m_z = pVVar1->m_z;
     return true;
   }
   return false;
@@ -574,7 +574,7 @@ void * __thiscall bfx::NavigatorImpl::GetRepulsorOwner(NavigatorImpl *this)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::NavigatorImpl::EndOfFrameUpdate(NavigatorImpl *this,float param_1)
+void __thiscall bfx::NavigatorImpl::EndOfFrameUpdate(NavigatorImpl *this,float simTime)
 
 {
   MemoryManager *pMVar1;
@@ -587,9 +587,9 @@ void __thiscall bfx::NavigatorImpl::EndOfFrameUpdate(NavigatorImpl *this,float p
   undefined1 auVar7 [64];
   
   auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_1;
+  auVar7._0_4_ = simTime;
   auVar7 = ZEXT1664(auVar7._0_16_);
-  if (param_1 == 0.0) {
+  if (simTime == 0.0) {
     return;
   }
   pTVar3 = (this->m_debugData).m_pTrail;
@@ -602,16 +602,16 @@ void __thiscall bfx::NavigatorImpl::EndOfFrameUpdate(NavigatorImpl *this,float p
     else {
       pTVar3 = MemoryManager::Malloc(pMVar1,0x2ee8,MEM_BFXNAVIGATOR,8);
     }
-    param_1 = auVar7._0_4_;
+    simTime = auVar7._0_4_;
     if (pTVar3 == (Trail *)0x0) {
       if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        param_1 = auVar7._0_4_;
+        simTime = auVar7._0_4_;
         pTVar3 = (Trail *)0x0;
       }
       else {
         (*pMVar1->m_pOutOfMemCB)();
-        param_1 = auVar7._0_4_;
+        simTime = auVar7._0_4_;
         pTVar3 = (Trail *)0x0;
       }
     }
@@ -625,11 +625,11 @@ void __thiscall bfx::NavigatorImpl::EndOfFrameUpdate(NavigatorImpl *this,float p
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
-      param_1 = auVar7._0_4_;
+      simTime = auVar7._0_4_;
     }
     else {
       MemoryManager::Free(pMVar1,pTVar3);
-      param_1 = auVar7._0_4_;
+      simTime = auVar7._0_4_;
     }
     pTVar3 = (Trail *)0x0;
   }
@@ -639,8 +639,8 @@ LAB_142acc123:
     fVar4 = ZERO_VEC.m_x;
     fVar6 = ZERO_VEC.m_y;
     fVar5 = ZERO_VEC.m_z;
-    if (1.0842022e-19 < param_1) {
-      fVar5 = 1.0 / param_1;
+    if (1.0842022e-19 < simTime) {
+      fVar5 = 1.0 / simTime;
       fVar4 = ((this->m_pos).m_x - (this->m_prevPos).m_x) * fVar5;
       fVar6 = ((this->m_pos).m_y - (this->m_prevPos).m_y) * fVar5;
       fVar5 = ((this->m_pos).m_z - (this->m_prevPos).m_z) * fVar5;
@@ -679,22 +679,22 @@ void __thiscall bfx::NavigatorImpl::Draw(NavigatorImpl *this)
   InstanceComponent *pIVar3;
   AreaProxy *pAVar4;
   Trail *pTVar5;
-  Space *pSVar6;
-  SpaceComponent SVar7;
-  Vec3 *pVVar8;
-  Array<bfx::SmartPathCorner> *pAVar9;
+  Space *pSpace;
+  SpaceComponent SVar6;
+  Vec3 *pVVar7;
+  Array<bfx::SmartPathCorner> *pAVar8;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  SmartPathCorner *pSVar12;
-  NavWedgeImpl *pNVar13;
+  SmartPathCorner *inputPos;
+  NavWedgeImpl *pNVar11;
+  SpaceComponent SVar12;
+  char *pcVar13;
   SpaceComponent SVar14;
-  char *pcVar15;
-  SpaceComponent SVar16;
+  float fVar15;
+  float fVar16;
   float fVar17;
-  float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   Vec3 local_c8;
   Box local_b8;
   undefined1 local_a0 [16];
@@ -703,56 +703,56 @@ void __thiscall bfx::NavigatorImpl::Draw(NavigatorImpl *this)
   
   pIVar3 = g_pCurInstance->m_pComponentManager->m_components[3];
   if (pIVar3 != (InstanceComponent *)0x0) {
-    pcVar15 = (char *)pIVar3[4]._padding_;
-    SVar16 = (SpaceComponent)0x0;
-    if (*pcVar15 != '\0') {
+    pcVar13 = (char *)pIVar3[4]._padding_;
+    SVar14 = (SpaceComponent)0x0;
+    if (*pcVar13 != '\0') {
       uVar1 = (this->m_tune).m_planLayer;
-      auVar21 = ZEXT464((uint)((this->m_tune).m_radiusData.m_radius * 3.0));
-      SVar14 = SVar16;
+      auVar19 = ZEXT464((uint)((this->m_tune).m_radiusData.m_radius * 3.0));
+      SVar12 = SVar14;
       if (uVar1 < 0x20) {
-        SVar14 = (this->m_pSpace->m_components).m_data[1][(ulonglong)uVar1 + 4];
+        SVar12 = (this->m_pSpace->m_components).m_data[1][(ulonglong)uVar1 + 4];
       }
       pAVar4 = (this->m_smartPath).m_snappedStartArea.m_pProxy;
-      SVar7 = SVar16;
+      SVar6 = SVar14;
       if (pAVar4 != (AreaProxy *)0x0) {
-        SVar7 = (SpaceComponent)pAVar4->m_pArea;
+        SVar6 = (SpaceComponent)pAVar4->m_pArea;
       }
-      if (SVar7 != (SpaceComponent)0x0) {
-        CalcUpVector(this,&local_b8.m_min,(Area *)SVar7);
+      if (SVar6 != (SpaceComponent)0x0) {
+        CalcUpVector(this,&local_b8.m_min,(Area *)SVar6);
         BuildMatAroundAxis(&local_78,&local_b8.m_min,&this->m_pos);
-        fVar19 = auVar21._0_4_;
-        if (SVar14 != (SpaceComponent)0x0) {
-          fVar19 = *(float *)((longlong)SVar14 + 0x24);
+        fVar17 = auVar19._0_4_;
+        if (SVar12 != (SpaceComponent)0x0) {
+          fVar17 = *(float *)((longlong)SVar12 + 0x24);
         }
-        DrawCone(this->m_pSpace,&local_78,fVar19,(this->m_tune).m_radiusData.m_radius,6,
+        DrawCone(this->m_pSpace,&local_78,fVar17,(this->m_tune).m_radiusData.m_radius,6,
                  &bfx::ColorWhite);
-        pcVar15 = (char *)pIVar3[4]._padding_;
+        pcVar13 = (char *)pIVar3[4]._padding_;
       }
     }
-    if (pcVar15[1] != '\0') {
-      fVar17 = GetScale();
-      fVar17 = fVar17 * 0.25;
-      fVar19 = (this->m_goalPos).m_x;
+    if (pcVar13[1] != '\0') {
+      fVar15 = GetScale();
+      fVar15 = fVar15 * 0.25;
+      fVar17 = (this->m_goalPos).m_x;
       local_b8.m_max.m_y = (this->m_goalPos).m_y;
       local_b8.m_max.m_z = (this->m_goalPos).m_z;
-      local_b8.m_min.m_y = local_b8.m_max.m_y - fVar17;
-      local_b8.m_min.m_x = fVar19 - fVar17;
-      local_b8.m_max.m_x = fVar19 + fVar17;
-      local_b8.m_min.m_z = local_b8.m_max.m_z - fVar17;
-      local_b8.m_max.m_y = local_b8.m_max.m_y + fVar17;
-      local_b8.m_max.m_z = local_b8.m_max.m_z + fVar17;
+      local_b8.m_min.m_y = local_b8.m_max.m_y - fVar15;
+      local_b8.m_min.m_x = fVar17 - fVar15;
+      local_b8.m_max.m_x = fVar17 + fVar15;
+      local_b8.m_min.m_z = local_b8.m_max.m_z - fVar15;
+      local_b8.m_max.m_y = local_b8.m_max.m_y + fVar15;
+      local_b8.m_max.m_z = local_b8.m_max.m_z + fVar15;
       DrawBox(this->m_pSpace,&IDENTITY,&local_b8,&bfx::ColorOrange);
-      fVar17 = GetScale();
-      fVar17 = fVar17 * 0.2;
-      fVar19 = (this->m_requestedGoalPos).m_x;
+      fVar15 = GetScale();
+      fVar15 = fVar15 * 0.2;
+      fVar17 = (this->m_requestedGoalPos).m_x;
       local_b8.m_max.m_y = (this->m_requestedGoalPos).m_y;
       local_b8.m_max.m_z = (this->m_requestedGoalPos).m_z;
-      local_b8.m_min.m_y = local_b8.m_max.m_y - fVar17;
-      local_b8.m_min.m_x = fVar19 - fVar17;
-      local_b8.m_max.m_x = fVar19 + fVar17;
-      local_b8.m_min.m_z = local_b8.m_max.m_z - fVar17;
-      local_b8.m_max.m_y = local_b8.m_max.m_y + fVar17;
-      local_b8.m_max.m_z = local_b8.m_max.m_z + fVar17;
+      local_b8.m_min.m_y = local_b8.m_max.m_y - fVar15;
+      local_b8.m_min.m_x = fVar17 - fVar15;
+      local_b8.m_max.m_x = fVar17 + fVar15;
+      local_b8.m_min.m_z = local_b8.m_max.m_z - fVar15;
+      local_b8.m_max.m_y = local_b8.m_max.m_y + fVar15;
+      local_b8.m_max.m_z = local_b8.m_max.m_z + fVar15;
       DrawBox(this->m_pSpace,&IDENTITY,&local_b8,&bfx::ColorRed);
       local_b8.m_min.m_x = (this->m_pos).m_x;
       local_b8.m_min.m_y = (this->m_pos).m_y;
@@ -762,22 +762,22 @@ void __thiscall bfx::NavigatorImpl::Draw(NavigatorImpl *this)
       local_b8.m_max.m_z = (this->m_goalPos).m_z;
       DrawLineList(this->m_pSpace,&local_b8.m_min,2,&bfx::ColorRed);
     }
-    fVar19 = 0.85;
+    fVar17 = 0.85;
     if (*(char *)(*(longlong *)((longlong)(this->m_pSpace->m_components).m_data[1][2] + 0x38) + 7)
         != '\0') {
-      pVVar8 = GetUpVec(this->m_pSpace->m_pInstance);
-      fVar17 = GetScale();
-      local_c8.m_z = fVar17 * pVVar8->m_z * fVar19 + (this->m_pos).m_z;
-      local_c8.m_y = fVar17 * pVVar8->m_y * fVar19 + (this->m_pos).m_y;
-      local_c8.m_x = fVar17 * pVVar8->m_x * fVar19 + (this->m_pos).m_x;
+      pVVar7 = GetUpVec(this->m_pSpace->m_pInstance);
+      fVar15 = GetScale();
+      local_c8.m_z = fVar15 * pVVar7->m_z * fVar17 + (this->m_pos).m_z;
+      local_c8.m_y = fVar15 * pVVar7->m_y * fVar17 + (this->m_pos).m_y;
+      local_c8.m_x = fVar15 * pVVar7->m_x * fVar17 + (this->m_pos).m_x;
       DrawString(this->m_pSpace,&local_c8,"use:0x%08x, pen:0x%08x");
     }
     if (*(char *)(g_pCurInstance->m_pComponentManager->m_components[3][4]._padding_ + 2) != '\0') {
-      pVVar8 = GetUpVec(this->m_pSpace->m_pInstance);
-      fVar17 = GetScale();
-      local_c8.m_z = fVar17 * pVVar8->m_z * fVar19 + (this->m_pos).m_z;
-      local_c8.m_y = fVar17 * pVVar8->m_y * fVar19 + (this->m_pos).m_y;
-      local_c8.m_x = fVar17 * pVVar8->m_x * fVar19 + (this->m_pos).m_x;
+      pVVar7 = GetUpVec(this->m_pSpace->m_pInstance);
+      fVar15 = GetScale();
+      local_c8.m_z = fVar15 * pVVar7->m_z * fVar17 + (this->m_pos).m_z;
+      local_c8.m_y = fVar15 * pVVar7->m_y * fVar17 + (this->m_pos).m_y;
+      local_c8.m_x = fVar15 * pVVar7->m_x * fVar17 + (this->m_pos).m_x;
       DrawString(this->m_pSpace,&local_c8,"\n%s");
     }
     if (g_drawNavigatorCorners != false) {
@@ -787,72 +787,72 @@ void __thiscall bfx::NavigatorImpl::Draw(NavigatorImpl *this)
       local_c8.m_y = (this->m_pos).m_y;
       local_a0._0_4_ = 1.4013e-43;
       local_a0._8_4_ = local_a0._8_4_ & 0xff000000;
-      pAVar9 = SmartPath::CalcNextNCorners(&this->m_smartPath,(CalcCornersSpec *)local_a0);
-      if ((pAVar9 != (Array<bfx::SmartPathCorner> *)0x0) &&
-         (pSVar12 = pAVar9->m_data, pSVar12 != pSVar12 + pAVar9->m_size)) {
-        fVar18 = local_c8.m_z;
-        fVar17 = local_c8.m_y;
-        fVar19 = local_c8.m_x;
+      pAVar8 = SmartPath::CalcNextNCorners(&this->m_smartPath,(CalcCornersSpec *)local_a0);
+      if ((pAVar8 != (Array<bfx::SmartPathCorner> *)0x0) &&
+         (inputPos = pAVar8->m_data, inputPos != inputPos + pAVar8->m_size)) {
+        fVar16 = local_c8.m_z;
+        fVar15 = local_c8.m_y;
+        fVar17 = local_c8.m_x;
         do {
-          local_b8.m_max.m_x = (pSVar12->m_pos).m_x;
-          local_b8.m_min.m_z = fVar18;
-          local_b8.m_max.m_z = (pSVar12->m_pos).m_z;
-          local_b8.m_max.m_y = (pSVar12->m_pos).m_y;
-          local_b8.m_min.m_y = fVar17;
-          local_b8.m_min.m_x = fVar19;
+          local_b8.m_max.m_x = (inputPos->m_pos).m_x;
+          local_b8.m_min.m_z = fVar16;
+          local_b8.m_max.m_z = (inputPos->m_pos).m_z;
+          local_b8.m_max.m_y = (inputPos->m_pos).m_y;
+          local_b8.m_min.m_y = fVar15;
+          local_b8.m_min.m_x = fVar17;
           DrawLineList(this->m_pSpace,&local_b8.m_min,2,&bfx::ColorCyan);
-          if (pSVar12->m_isGoal == false) {
-            SVar2 = pSVar12->m_linkType;
+          if (inputPos->m_isGoal == false) {
+            SVar2 = inputPos->m_linkType;
             if (SVar2 == SMART_PATH_CORNER_NOT_A_LINK) {
-              pcVar15 = "Corner";
+              pcVar13 = "Corner";
               goto LAB_142acb696;
             }
             if (SVar2 == SMART_PATH_CORNER_LINK_START) {
-              pcVar15 = "LinkStart";
+              pcVar13 = "LinkStart";
               goto LAB_142acb696;
             }
             if (SVar2 == SMART_PATH_CORNER_LINK_END) {
-              pcVar15 = "LinkEnd";
+              pcVar13 = "LinkEnd";
               goto LAB_142acb696;
             }
           }
           else {
-            pcVar15 = "Goal";
+            pcVar13 = "Goal";
 LAB_142acb696:
-            DrawString(this->m_pSpace,&pSVar12->m_pos,pcVar15);
+            DrawString(this->m_pSpace,&inputPos->m_pos,pcVar13);
           }
-          fVar19 = (pSVar12->m_pos).m_x;
-          fVar17 = (pSVar12->m_pos).m_y;
-          fVar18 = (pSVar12->m_pos).m_z;
-          pSVar12 = pSVar12 + 1;
-        } while (pSVar12 != pAVar9->m_data + pAVar9->m_size);
+          fVar17 = (inputPos->m_pos).m_x;
+          fVar15 = (inputPos->m_pos).m_y;
+          fVar16 = (inputPos->m_pos).m_z;
+          inputPos = inputPos + 1;
+        } while (inputPos != pAVar8->m_data + pAVar8->m_size);
       }
     }
     if (g_drawNavigatorIds != false) {
-      pVVar8 = GetUpVec(this->m_pSpace->m_pInstance);
-      fVar19 = GetScale();
-      local_c8.m_y = fVar19 * pVVar8->m_y * 0.5 + (this->m_pos).m_y;
-      local_c8.m_x = fVar19 * pVVar8->m_x * 0.5 + (this->m_pos).m_x;
-      local_c8.m_z = fVar19 * pVVar8->m_z * 0.5 + (this->m_pos).m_z;
+      pVVar7 = GetUpVec(this->m_pSpace->m_pInstance);
+      fVar17 = GetScale();
+      local_c8.m_y = fVar17 * pVVar7->m_y * 0.5 + (this->m_pos).m_y;
+      local_c8.m_x = fVar17 * pVVar7->m_x * 0.5 + (this->m_pos).m_x;
+      local_c8.m_z = fVar17 * pVVar7->m_z * 0.5 + (this->m_pos).m_z;
       DrawString(this->m_pSpace,&local_c8,"\nid %d");
     }
     if ((g_drawNavigatorFreeWedges != false) && ((this->m_debugData).m_freeWedges.m_size != 0)) {
       pAVar4 = (this->m_smartPath).m_snappedStartArea.m_pProxy;
       if (pAVar4 != (AreaProxy *)0x0) {
-        SVar16 = (SpaceComponent)pAVar4->m_pArea;
+        SVar14 = (SpaceComponent)pAVar4->m_pArea;
       }
-      if (SVar16 != (SpaceComponent)0x0) {
-        CalcUpVector(this,(Vec3 *)local_a0,(Area *)SVar16);
-        fVar19 = (this->m_debugData).m_inPlaneForward.m_z;
-        fVar17 = (this->m_debugData).m_inPlaneForward.m_y;
-        local_90[0].m_x = fVar19 * (float)local_a0._4_4_ - fVar17 * (float)local_a0._8_4_;
-        fVar19 = (float)local_a0._8_4_ * (this->m_debugData).m_inPlaneForward.m_x -
-                 fVar19 * (float)local_a0._0_4_;
+      if (SVar14 != (SpaceComponent)0x0) {
+        CalcUpVector(this,(Vec3 *)local_a0,(Area *)SVar14);
+        fVar17 = (this->m_debugData).m_inPlaneForward.m_z;
+        fVar15 = (this->m_debugData).m_inPlaneForward.m_y;
+        local_90[0].m_x = fVar17 * (float)local_a0._4_4_ - fVar15 * (float)local_a0._8_4_;
+        fVar17 = (float)local_a0._8_4_ * (this->m_debugData).m_inPlaneForward.m_x -
+                 fVar17 * (float)local_a0._0_4_;
         local_90[0].m_z =
-             fVar17 * (float)local_a0._0_4_ -
+             fVar15 * (float)local_a0._0_4_ -
              (float)local_a0._4_4_ * (this->m_debugData).m_inPlaneForward.m_x;
         local_90[0].m_y =
-             SQRT(fVar19 * fVar19 + local_90[0].m_x * local_90[0].m_x +
+             SQRT(fVar17 * fVar17 + local_90[0].m_x * local_90[0].m_x +
                   local_90[0].m_z * local_90[0].m_z);
         if (local_90[0].m_y < 1.0842022e-19) {
           local_90[0].m_y = 0.0;
@@ -862,37 +862,37 @@ LAB_142acb696:
         }
         local_90[0].m_x = local_90[0].m_y * local_90[0].m_x;
         local_90[0].m_z = local_90[0].m_y * local_90[0].m_z;
-        local_90[0].m_y = local_90[0].m_y * fVar19;
-        fVar19 = GetScale();
-        fVar19 = fVar19 * 0.05;
-        local_c8.m_y = fVar19 * (float)local_a0._4_4_ + (this->m_pos).m_y;
-        local_c8.m_x = fVar19 * (float)local_a0._0_4_ + (this->m_pos).m_x;
-        local_c8.m_z = fVar19 * (float)local_a0._8_4_ + (this->m_pos).m_z;
+        local_90[0].m_y = local_90[0].m_y * fVar17;
+        fVar17 = GetScale();
+        fVar17 = fVar17 * 0.05;
+        local_c8.m_y = fVar17 * (float)local_a0._4_4_ + (this->m_pos).m_y;
+        local_c8.m_x = fVar17 * (float)local_a0._0_4_ + (this->m_pos).m_x;
+        local_c8.m_z = fVar17 * (float)local_a0._8_4_ + (this->m_pos).m_z;
         Matrix::Build(&local_78,&(this->m_debugData).m_inPlaneForward,local_90,(Vec3 *)local_a0,
                       &local_c8);
         local_b8.m_min.m_x = (this->m_tune).m_radiusData.m_radius;
         local_b8.m_min.m_y = (this->m_tune).m_radiusData.m_outerCushion;
-        auVar20._8_8_ = 0;
-        auVar20._0_8_ = local_b8.m_min._0_8_;
-        fVar19 = (this->m_tune).m_radiusData.m_innerCushion;
-        auVar20 = vshufps_avx(auVar20,auVar20,0x55);
-        local_b8.m_min.m_z = fVar19;
-        fVar19 = local_b8.m_min.m_x + auVar20._0_4_ + fVar19;
+        auVar18._8_8_ = 0;
+        auVar18._0_8_ = local_b8.m_min._0_8_;
+        fVar17 = (this->m_tune).m_radiusData.m_innerCushion;
+        auVar18 = vshufps_avx(auVar18,auVar18,0x55);
+        local_b8.m_min.m_z = fVar17;
+        fVar17 = local_b8.m_min.m_x + auVar18._0_4_ + fVar17;
         if (g_makeFreeWedgesBig != false) {
-          fVar19 = GetScale();
-          fVar19 = fVar19 * 5.0;
+          fVar17 = GetScale();
+          fVar17 = fVar17 * 5.0;
         }
-        pNVar13 = (this->m_debugData).m_freeWedges.m_data;
-        if (pNVar13 != pNVar13 + (this->m_debugData).m_freeWedges.m_size) {
+        pNVar11 = (this->m_debugData).m_freeWedges.m_data;
+        if (pNVar11 != pNVar11 + (this->m_debugData).m_freeWedges.m_size) {
           do {
             local_b8.m_min.m_x = 1.0;
             local_b8.m_min.m_y = 1.0;
             local_b8.m_min.m_z = 0.0;
             local_b8.m_max.m_x = 0.5;
-            DrawSolidArc(this->m_pSpace,pNVar13->m_startAngle,pNVar13->m_endAngle,fVar19,&local_78,
+            DrawSolidArc(this->m_pSpace,pNVar11->m_startAngle,pNVar11->m_endAngle,fVar17,&local_78,
                          (Color *)&local_b8);
-            pNVar13 = pNVar13 + 1;
-          } while (pNVar13 !=
+            pNVar11 = pNVar11 + 1;
+          } while (pNVar11 !=
                    (this->m_debugData).m_freeWedges.m_data + (this->m_debugData).m_freeWedges.m_size
                   );
         }
@@ -900,19 +900,19 @@ LAB_142acb696:
     }
     pTVar5 = (this->m_debugData).m_pTrail;
     if (pTVar5 != (Trail *)0x0) {
-      pSVar6 = this->m_pSpace;
-      if ((pTVar5->m_head != -1) && (iVar10 = pTVar5->m_tail, pTVar5->m_tail != pTVar5->m_head)) {
+      pSpace = this->m_pSpace;
+      if ((pTVar5->m_head != -1) && (iVar9 = pTVar5->m_tail, pTVar5->m_tail != pTVar5->m_head)) {
         do {
-          iVar11 = (iVar10 + 1) % 1000;
-          local_b8.m_min.m_y = pTVar5->m_pts[iVar10].m_y;
-          local_b8.m_min.m_x = pTVar5->m_pts[iVar10].m_x;
-          local_b8.m_max.m_y = pTVar5->m_pts[iVar11].m_y;
-          local_b8.m_max.m_x = pTVar5->m_pts[iVar11].m_x;
-          local_b8.m_min.m_z = pTVar5->m_pts[iVar10].m_z;
-          local_b8.m_max.m_z = pTVar5->m_pts[iVar11].m_z;
-          DrawLineList(pSVar6,&local_b8.m_min,2,&bfx::ColorWhite);
-          iVar10 = iVar11;
-        } while (iVar11 != pTVar5->m_head);
+          iVar10 = (iVar9 + 1) % 1000;
+          local_b8.m_min.m_y = pTVar5->m_pts[iVar9].m_y;
+          local_b8.m_min.m_x = pTVar5->m_pts[iVar9].m_x;
+          local_b8.m_max.m_y = pTVar5->m_pts[iVar10].m_y;
+          local_b8.m_max.m_x = pTVar5->m_pts[iVar10].m_x;
+          local_b8.m_min.m_z = pTVar5->m_pts[iVar9].m_z;
+          local_b8.m_max.m_z = pTVar5->m_pts[iVar10].m_z;
+          DrawLineList(pSpace,&local_b8.m_min,2,&bfx::ColorWhite);
+          iVar9 = iVar10;
+        } while (iVar10 != pTVar5->m_head);
       }
     }
   }
@@ -922,7 +922,7 @@ LAB_142acb696:
 
 // 142ACCC50  SetTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:302)
 
-void __thiscall bfx::NavigatorImpl::SetTune(NavigatorImpl *this,NavigatorTune *param_1)
+void __thiscall bfx::NavigatorImpl::SetTune(NavigatorImpl *this,NavigatorTune *pTune)
 
 {
   float fVar1;
@@ -941,28 +941,28 @@ void __thiscall bfx::NavigatorImpl::SetTune(NavigatorImpl *this,NavigatorTune *p
   PenaltyTableMode PVar14;
   float fVar15;
   
-  fVar1 = (param_1->m_radiusData).m_outerCushion;
-  uVar3 = *(undefined8 *)&(param_1->m_radiusData).m_innerCushion;
-  BVar6 = (param_1->m_pathSpec).m_obstacleMode;
-  uVar7 = (param_1->m_pathSpec).m_obstacleBlockageFlags;
-  uVar8 = (param_1->m_pathSpec).m_areaUsageFlags;
-  uVar9 = (param_1->m_pathSpec).m_areaPenaltyFlags;
+  fVar1 = (pTune->m_radiusData).m_outerCushion;
+  uVar3 = *(undefined8 *)&(pTune->m_radiusData).m_innerCushion;
+  BVar6 = (pTune->m_pathSpec).m_obstacleMode;
+  uVar7 = (pTune->m_pathSpec).m_obstacleBlockageFlags;
+  uVar8 = (pTune->m_pathSpec).m_areaUsageFlags;
+  uVar9 = (pTune->m_pathSpec).m_areaPenaltyFlags;
   fVar15 = (this->m_tune).m_detectionCylinderTune.m_radius;
-  (this->m_tune).m_radiusData.m_radius = (param_1->m_radiusData).m_radius;
+  (this->m_tune).m_radiusData.m_radius = (pTune->m_radiusData).m_radius;
   (this->m_tune).m_radiusData.m_outerCushion = fVar1;
   *(undefined8 *)&(this->m_tune).m_radiusData.m_innerCushion = uVar3;
   (this->m_tune).m_pathSpec.m_obstacleMode = BVar6;
   (this->m_tune).m_pathSpec.m_obstacleBlockageFlags = uVar7;
   (this->m_tune).m_pathSpec.m_areaUsageFlags = uVar8;
   (this->m_tune).m_pathSpec.m_areaPenaltyFlags = uVar9;
-  bVar10 = (param_1->m_pathSpec).m_usePathSharingPenalty;
-  uVar11 = *(undefined3 *)&(param_1->m_pathSpec).field_0x15;
-  fVar1 = (param_1->m_pathSpec).m_pathSharingPenalty;
-  fVar12 = (param_1->m_pathSpec).m_maxPathSharingPenalty;
-  fVar13 = (param_1->m_pathSpec).m_maxSearchDist;
-  PVar14 = (param_1->m_pathSpec).m_penaltyTable.m_mode;
-  uVar3 = *(undefined8 *)(param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties;
-  (this->m_tune).m_pathSpec.m_linkUsageFlags = (param_1->m_pathSpec).m_linkUsageFlags;
+  bVar10 = (pTune->m_pathSpec).m_usePathSharingPenalty;
+  uVar11 = *(undefined3 *)&(pTune->m_pathSpec).field_0x15;
+  fVar1 = (pTune->m_pathSpec).m_pathSharingPenalty;
+  fVar12 = (pTune->m_pathSpec).m_maxPathSharingPenalty;
+  fVar13 = (pTune->m_pathSpec).m_maxSearchDist;
+  PVar14 = (pTune->m_pathSpec).m_penaltyTable.m_mode;
+  uVar3 = *(undefined8 *)(pTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties;
+  (this->m_tune).m_pathSpec.m_linkUsageFlags = (pTune->m_pathSpec).m_linkUsageFlags;
   (this->m_tune).m_pathSpec.m_usePathSharingPenalty = bVar10;
   *(undefined3 *)&(this->m_tune).m_pathSpec.field_0x15 = uVar11;
   (this->m_tune).m_pathSpec.m_pathSharingPenalty = fVar1;
@@ -970,21 +970,21 @@ void __thiscall bfx::NavigatorImpl::SetTune(NavigatorImpl *this,NavigatorTune *p
   (this->m_tune).m_pathSpec.m_maxSearchDist = fVar13;
   (this->m_tune).m_pathSpec.m_penaltyTable.m_mode = PVar14;
   *(undefined8 *)(this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties = uVar3;
-  uVar3 = *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
-  uVar4 = *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
-  uVar5 = *(undefined8 *)&(param_1->m_pathSpec).m_penaltyTable.m_fixedPointDenominator;
+  uVar3 = *(undefined8 *)((pTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
+  uVar4 = *(undefined8 *)((pTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
+  uVar5 = *(undefined8 *)&(pTune->m_pathSpec).m_penaltyTable.m_fixedPointDenominator;
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 8) =
-       *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8);
+       *(undefined8 *)((pTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8);
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 0x10) = uVar3;
   *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 0x18) = uVar4;
   *(undefined8 *)&(this->m_tune).m_pathSpec.m_penaltyTable.m_fixedPointDenominator = uVar5;
-  uVar7 = param_1->m_repulsorBlockageFlags;
-  uVar8 = param_1->m_repulsorIdentityFlags;
-  fVar1 = (param_1->m_detectionCylinderTune).m_radius;
-  fVar12 = (param_1->m_detectionCylinderTune).m_height;
-  fVar13 = (param_1->m_detectionCylinderTune).m_surfaceOrientThreshold;
-  uVar3 = *(undefined8 *)&(param_1->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen;
-  (this->m_tune).m_bulk = param_1->m_bulk;
+  uVar7 = pTune->m_repulsorBlockageFlags;
+  uVar8 = pTune->m_repulsorIdentityFlags;
+  fVar1 = (pTune->m_detectionCylinderTune).m_radius;
+  fVar12 = (pTune->m_detectionCylinderTune).m_height;
+  fVar13 = (pTune->m_detectionCylinderTune).m_surfaceOrientThreshold;
+  uVar3 = *(undefined8 *)&(pTune->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen;
+  (this->m_tune).m_bulk = pTune->m_bulk;
   (this->m_tune).m_repulsorBlockageFlags = uVar7;
   (this->m_tune).m_repulsorIdentityFlags = uVar8;
   (this->m_tune).m_detectionCylinderTune.m_radius = fVar1;
@@ -1016,12 +1016,12 @@ void __thiscall bfx::NavigatorImpl::SetTune(NavigatorImpl *this,NavigatorTune *p
 
 bool __thiscall
 bfx::NavigatorImpl::GetPosAlongPath
-          (NavigatorImpl *this,PosAlongPathSpecInternal *param_1,PosAlongPathDataInternal *param_2)
+          (NavigatorImpl *this,PosAlongPathSpecInternal *spec,PosAlongPathDataInternal *dataOut)
 
 {
   bool bVar1;
   
-  bVar1 = SmartPath::GetPosAlongPath(&this->m_smartPath,param_1,param_2);
+  bVar1 = SmartPath::GetPosAlongPath(&this->m_smartPath,spec,dataOut);
   return bVar1;
 }
 
@@ -1041,17 +1041,17 @@ void __thiscall bfx::NavigatorImpl::ClearCachedData(NavigatorImpl *this)
 
 bool __thiscall
 bfx::NavigatorImpl::GetPosInDirection
-          (NavigatorImpl *this,Vec3 *param_1,float param_2,Vec3 *param_3,bool *param_4,
-          Area **param_5)
+          (NavigatorImpl *this,Vec3 *direction,float distance,Vec3 *posOut,bool *onEdgeOut,
+          Area **pAreaOut)
 
 {
   Vec3 *pVVar1;
-  Area *pAVar2;
+  Area *pArea;
+  SystemInstance *pInstance;
+  bool bVar2;
   SystemInstance *pSVar3;
-  bool bVar4;
-  SystemInstance *pSVar5;
-  float fVar6;
-  float fVar7;
+  float fVar4;
+  float fVar5;
   Vec3 local_128;
   Surfer local_118;
   undefined8 local_88;
@@ -1065,20 +1065,20 @@ bfx::NavigatorImpl::GetPosInDirection
   undefined8 local_48;
   undefined8 uStack_40;
   
-  pSVar5 = (SystemInstance *)0x0;
+  pSVar3 = (SystemInstance *)0x0;
   local_118.m_pSpace = this->m_pSpace;
   local_118._padding_ = (longlong)Surfer::vftable;
-  pSVar3 = pSVar5;
+  pInstance = pSVar3;
   if (local_118.m_pSpace != (Space *)0x0) {
-    pSVar3 = (local_118.m_pSpace)->m_pInstance;
+    pInstance = (local_118.m_pSpace)->m_pInstance;
   }
-  pVVar1 = GetUpVec(pSVar3);
+  pVVar1 = GetUpVec(pInstance);
   local_68._0_4_ = (this->m_tune).m_pathSpec.m_maxSearchDist;
   local_68._4_4_ = (this->m_tune).m_pathSpec.m_penaltyTable.m_mode;
   uStack_60 = *(undefined8 *)(this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties;
   uStack_58 = *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 8);
   uStack_50 = *(undefined8 *)((this->m_tune).m_pathSpec.m_penaltyTable.m_perFlagPenalties + 0x10);
-  fVar7 = 0.0;
+  fVar5 = 0.0;
   local_118.m_upVec.m_x = pVVar1->m_x;
   local_118.m_upVec.m_y = pVVar1->m_y;
   local_118.m_upVec.m_z = pVVar1->m_z;
@@ -1111,41 +1111,41 @@ bfx::NavigatorImpl::GetPosInDirection
   local_118.m_edgesTraversed.m_cap = 0;
   local_118._padding_ = (longlong)NavigatorSurfer::vftable;
   local_118.m_edgesTraversed.m_flags = local_118.m_areasTraversed.m_flags;
-  pAVar2 = SmartPath::GetSnappedStartArea(&this->m_smartPath);
+  pArea = SmartPath::GetSnappedStartArea(&this->m_smartPath);
   pVVar1 = SmartPath::GetSnappedStartPos(&this->m_smartPath);
-  Surfer::SetPosAndArea(&local_118,pVVar1,pAVar2);
+  Surfer::SetPosAndArea(&local_118,pVVar1,pArea);
   if ((local_118.m_area.m_pProxy == (AreaProxy *)0x0) ||
      ((local_118.m_area.m_pProxy)->m_pArea == (Area *)0x0)) {
-    bVar4 = false;
+    bVar2 = false;
   }
   else {
-    local_128.m_y = param_1->m_y;
-    local_128.m_x = param_1->m_x;
-    local_128.m_z = param_1->m_z;
-    fVar6 = SQRT(local_128.m_x * local_128.m_x + local_128.m_y * local_128.m_y +
+    local_128.m_y = direction->m_y;
+    local_128.m_x = direction->m_x;
+    local_128.m_z = direction->m_z;
+    fVar4 = SQRT(local_128.m_x * local_128.m_x + local_128.m_y * local_128.m_y +
                  local_128.m_z * local_128.m_z);
-    if (1.0842022e-19 <= fVar6) {
-      fVar7 = 1.0 / fVar6;
+    if (1.0842022e-19 <= fVar4) {
+      fVar5 = 1.0 / fVar4;
     }
-    local_128.m_x = local_128.m_x * fVar7;
-    local_128.m_z = local_128.m_z * fVar7;
-    local_128.m_y = local_128.m_y * fVar7;
-    Surfer::Move(&local_118,&local_128,param_2);
-    param_3->m_x = local_118.m_pos.m_x;
-    param_3->m_z = local_118.m_pos.m_z;
-    param_3->m_y = local_118.m_pos.m_y;
-    *param_4 = local_118.m_state == ON_EDGE;
+    local_128.m_x = local_128.m_x * fVar5;
+    local_128.m_z = local_128.m_z * fVar5;
+    local_128.m_y = local_128.m_y * fVar5;
+    Surfer::Move(&local_118,&local_128,distance);
+    posOut->m_x = local_118.m_pos.m_x;
+    posOut->m_z = local_118.m_pos.m_z;
+    posOut->m_y = local_118.m_pos.m_y;
+    *onEdgeOut = local_118.m_state == ON_EDGE;
     if (local_118.m_area.m_pProxy != (AreaProxy *)0x0) {
-      pSVar5 = (SystemInstance *)(local_118.m_area.m_pProxy)->m_pArea;
+      pSVar3 = (SystemInstance *)(local_118.m_area.m_pProxy)->m_pArea;
     }
-    bVar4 = true;
-    *param_5 = (Area *)pSVar5;
+    bVar2 = true;
+    *pAreaOut = (Area *)pSVar3;
   }
   local_118._padding_ = (longlong)Surfer::vftable;
   Array<bfx::Edge_*>::~Array<bfx::Edge_*>(&local_118.m_edgesTraversed);
   Array<bfx::Area_*>::~Array<bfx::Area_*>(&local_118.m_areasTraversed);
   Handle<bfx::Area>::~Handle<bfx::Area>(&local_118.m_area);
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -1155,7 +1155,7 @@ bfx::NavigatorImpl::GetPosInDirection
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RVOEntityRecord>::expand_cap(Array<bfx::RVOEntityRecord> *this,int param_1)
+bfx::Array<bfx::RVOEntityRecord>::expand_cap(Array<bfx::RVOEntityRecord> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1170,7 +1170,7 @@ bfx::Array<bfx::RVOEntityRecord>::expand_cap(Array<bfx::RVOEntityRecord> *this,i
   int iVar9;
   
   pRVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar9 = 0;
   pRVar8 = pRVar6;
@@ -1211,7 +1211,7 @@ bfx::Array<bfx::RVOEntityRecord>::expand_cap(Array<bfx::RVOEntityRecord> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar6;
   return;
 }
@@ -1219,13 +1219,13 @@ bfx::Array<bfx::RVOEntityRecord>::expand_cap(Array<bfx::RVOEntityRecord> *this,i
 
 // 142ACC6F0  MakeWellFormed  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:364)
 
-void __cdecl bfx::MakeWellFormed(NavWedgeImpl *param_1)
+void __cdecl bfx::MakeWellFormed(NavWedgeImpl *wedge)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = param_1->m_startAngle;
+  fVar2 = wedge->m_startAngle;
   if (-3.1415927 <= fVar2) {
     if (3.1415927 < fVar2) {
       fVar2 = fVar2 - 6.2831855;
@@ -1235,9 +1235,9 @@ void __cdecl bfx::MakeWellFormed(NavWedgeImpl *param_1)
   else {
     fVar2 = fVar2 + 6.2831855;
 LAB_142acc722:
-    param_1->m_startAngle = fVar2;
+    wedge->m_startAngle = fVar2;
   }
-  fVar1 = param_1->m_endAngle;
+  fVar1 = wedge->m_endAngle;
   if (-3.1415927 <= fVar1) {
     if (fVar1 <= 3.1415927) goto LAB_142acc746;
     fVar1 = fVar1 - 6.2831855;
@@ -1245,10 +1245,10 @@ LAB_142acc722:
   else {
     fVar1 = fVar1 + 6.2831855;
   }
-  param_1->m_endAngle = fVar1;
+  wedge->m_endAngle = fVar1;
 LAB_142acc746:
   if (fVar1 < fVar2) {
-    param_1->m_endAngle = fVar1 + 6.2831855;
+    wedge->m_endAngle = fVar1 + 6.2831855;
   }
   return;
 }
@@ -1256,35 +1256,34 @@ LAB_142acc746:
 
 // 142ACD120  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall
-bfx::Array<bfx::RVOEntityRecord>::shrink(Array<bfx::RVOEntityRecord> *this,int param_1)
+void __thiscall bfx::Array<bfx::RVOEntityRecord>::shrink(Array<bfx::RVOEntityRecord> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142ACD130  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::RVOWedge>::shrink(Array<bfx::RVOWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::RVOWedge>::shrink(Array<bfx::RVOWedge> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142ACC6B0  MakeAllFreeWedge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:400)
 
-void __cdecl bfx::MakeAllFreeWedge(Array<bfx::NavWedgeImpl> *param_1)
+void __cdecl bfx::MakeAllFreeWedge(Array<bfx::NavWedgeImpl> *freeWedges)
 
 {
-  if (param_1->m_size != 1) {
-    Array<bfx::NavWedgeImpl>::resize(param_1,1);
+  if (freeWedges->m_size != 1) {
+    Array<bfx::NavWedgeImpl>::resize(freeWedges,1);
   }
-  param_1->m_data->m_startAngle = -3.1415927;
-  param_1->m_data->m_endAngle = 3.1415927;
+  freeWedges->m_data->m_startAngle = -3.1415927;
+  freeWedges->m_data->m_endAngle = 3.1415927;
   return;
 }
 
@@ -1292,92 +1291,93 @@ void __cdecl bfx::MakeAllFreeWedge(Array<bfx::NavWedgeImpl> *param_1)
 // 142ACAFD0  CalculateInverseWedges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:410)
 
 void __cdecl
-bfx::CalculateInverseWedges(Array<bfx::RVOWedge> *param_1,Array<bfx::NavWedgeImpl> *param_2)
+bfx::CalculateInverseWedges
+          (Array<bfx::RVOWedge> *blockedWedges,Array<bfx::NavWedgeImpl> *freeWedges)
 
 {
-  int iVar1;
-  NavWedgeImpl *pNVar2;
-  RVOWedge *pRVar3;
+  int size;
+  NavWedgeImpl *pNVar1;
+  RVOWedge *pRVar2;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
+  float fVar5;
   float fVar6;
-  float fVar7;
   
-  uVar4 = 0;
-  iVar1 = param_1->m_size;
-  if (iVar1 == 0) {
-    if (param_2->m_size != 1) {
-      Array<bfx::NavWedgeImpl>::resize(param_2,1);
+  uVar3 = 0;
+  size = blockedWedges->m_size;
+  if (size == 0) {
+    if (freeWedges->m_size != 1) {
+      Array<bfx::NavWedgeImpl>::resize(freeWedges,1);
     }
-    param_2->m_data->m_startAngle = -3.1415927;
-    param_2->m_data->m_endAngle = 3.1415927;
+    freeWedges->m_data->m_startAngle = -3.1415927;
+    freeWedges->m_data->m_endAngle = 3.1415927;
     return;
   }
-  pRVar3 = param_1->m_data;
-  fVar7 = pRVar3->m_leftAngle - pRVar3->m_rightAngle;
-  if (iVar1 == 1) {
-    if (6.282209 <= fVar7) {
-      param_2->m_size = 0;
+  pRVar2 = blockedWedges->m_data;
+  fVar6 = pRVar2->m_leftAngle - pRVar2->m_rightAngle;
+  if (size == 1) {
+    if (6.282209 <= fVar6) {
+      freeWedges->m_size = 0;
       return;
     }
-    if (fVar7 <= 0.0009765625) {
-      MakeAllFreeWedge(param_2);
+    if (fVar6 <= 0.0009765625) {
+      MakeAllFreeWedge(freeWedges);
       return;
     }
   }
-  fVar7 = pRVar3[(longlong)iVar1 + -1].m_leftAngle;
-  Array<bfx::NavWedgeImpl>::resize(param_2,iVar1);
-  pRVar3 = param_1->m_data;
-  uVar5 = uVar4;
-  if (pRVar3 != pRVar3 + param_1->m_size) {
+  fVar6 = pRVar2[(longlong)size + -1].m_leftAngle;
+  Array<bfx::NavWedgeImpl>::resize(freeWedges,size);
+  pRVar2 = blockedWedges->m_data;
+  uVar4 = uVar3;
+  if (pRVar2 != pRVar2 + blockedWedges->m_size) {
     do {
-      *(float *)((longlong)&param_2->m_data->m_startAngle + uVar5) = fVar7;
-      *(float *)((longlong)&param_2->m_data->m_endAngle + uVar5) = pRVar3->m_rightAngle;
-      if ((int)uVar4 == 1) {
-        MakeWellFormed(param_2->m_data);
-        MakeWellFormed(param_2->m_data + 1);
-        pNVar2 = param_2->m_data;
-        fVar7 = pNVar2[1].m_startAngle;
-        if (fVar7 < pNVar2->m_startAngle) {
-          uVar5 = uVar5 - 8;
-          fVar6 = pNVar2[1].m_endAngle;
-          pNVar2[(longlong)param_2->m_size + -1] = *pNVar2;
-          pNVar2 = param_2->m_data;
-          pNVar2->m_startAngle = fVar7;
-          pNVar2->m_endAngle = fVar6;
+      *(float *)((longlong)&freeWedges->m_data->m_startAngle + uVar4) = fVar6;
+      *(float *)((longlong)&freeWedges->m_data->m_endAngle + uVar4) = pRVar2->m_rightAngle;
+      if ((int)uVar3 == 1) {
+        MakeWellFormed(freeWedges->m_data);
+        MakeWellFormed(freeWedges->m_data + 1);
+        pNVar1 = freeWedges->m_data;
+        fVar6 = pNVar1[1].m_startAngle;
+        if (fVar6 < pNVar1->m_startAngle) {
+          uVar4 = uVar4 - 8;
+          fVar5 = pNVar1[1].m_endAngle;
+          pNVar1[(longlong)freeWedges->m_size + -1] = *pNVar1;
+          pNVar1 = freeWedges->m_data;
+          pNVar1->m_startAngle = fVar6;
+          pNVar1->m_endAngle = fVar5;
         }
       }
-      uVar4 = (ulonglong)((int)uVar4 + 1);
-      fVar7 = pRVar3->m_leftAngle;
-      pRVar3 = pRVar3 + 1;
-      uVar5 = uVar5 + 8;
-    } while (pRVar3 != param_1->m_data + param_1->m_size);
+      uVar3 = (ulonglong)((int)uVar3 + 1);
+      fVar6 = pRVar2->m_leftAngle;
+      pRVar2 = pRVar2 + 1;
+      uVar4 = uVar4 + 8;
+    } while (pRVar2 != blockedWedges->m_data + blockedWedges->m_size);
   }
-  pNVar2 = param_2->m_data;
-  fVar7 = pNVar2->m_startAngle;
-  if (-3.1415927 <= fVar7) {
-    if (3.1415927 < fVar7) {
-      fVar7 = fVar7 - 6.2831855;
+  pNVar1 = freeWedges->m_data;
+  fVar6 = pNVar1->m_startAngle;
+  if (-3.1415927 <= fVar6) {
+    if (3.1415927 < fVar6) {
+      fVar6 = fVar6 - 6.2831855;
       goto LAB_142acb16a;
     }
   }
   else {
-    fVar7 = fVar7 + 6.2831855;
+    fVar6 = fVar6 + 6.2831855;
 LAB_142acb16a:
-    pNVar2->m_startAngle = fVar7;
+    pNVar1->m_startAngle = fVar6;
   }
-  fVar6 = pNVar2->m_endAngle;
-  if (-3.1415927 <= fVar6) {
-    if (fVar6 <= 3.1415927) goto LAB_142acb18e;
-    fVar6 = fVar6 - 6.2831855;
+  fVar5 = pNVar1->m_endAngle;
+  if (-3.1415927 <= fVar5) {
+    if (fVar5 <= 3.1415927) goto LAB_142acb18e;
+    fVar5 = fVar5 - 6.2831855;
   }
   else {
-    fVar6 = fVar6 + 6.2831855;
+    fVar5 = fVar5 + 6.2831855;
   }
-  pNVar2->m_endAngle = fVar6;
+  pNVar1->m_endAngle = fVar5;
 LAB_142acb18e:
-  if (fVar6 < fVar7) {
-    pNVar2->m_endAngle = fVar6 + 6.2831855;
+  if (fVar5 < fVar6) {
+    pNVar1->m_endAngle = fVar5 + 6.2831855;
   }
   return;
 }
@@ -1470,8 +1470,8 @@ void __thiscall bfx::Array<bfx::RVOWedge>::~Array<bfx::RVOWedge>(Array<bfx::RVOW
 
 void __thiscall
 bfx::NavigatorImpl::CalculateCollisionFreeWedges
-          (NavigatorImpl *this,float param_1,Vec3 *param_2,Vec3 *param_3,
-          Array<bfx::NavWedgeImpl> *param_4,bool param_5)
+          (NavigatorImpl *this,float speed,Vec3 *dirOfZeroAngle,Vec3 *vUp,
+          Array<bfx::NavWedgeImpl> *freeWedges,bool ignoreGoalCampers)
 
 {
   RVOEntityRecord *pRVar1;
@@ -1491,16 +1491,16 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
   int iVar15;
   int iVar16;
   ulonglong uVar17;
-  RVOEntityRecord *pRVar18;
-  int iVar19;
-  ulonglong uVar20;
-  float fVar21;
+  RVOEntityRecord *pRecs;
+  int iVar18;
+  ulonglong uVar19;
+  float fVar20;
+  undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
+  float fVar25;
   float fVar26;
-  float fVar27;
   Array<bfx::RVOEntityRecord> local_158;
   Array<bfx::RVOWedge> local_140;
   float local_128;
@@ -1522,25 +1522,25 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
   float local_b4;
   RVOEntityRecord local_b0 [3];
   
-  param_4->m_size = 0;
+  freeWedges->m_size = 0;
   if (this->m_pRepulsor != (RepulsorImpl *)0x0) {
-    fVar21 = param_2->m_x * param_3->m_x + param_2->m_y * param_3->m_y + param_2->m_z * param_3->m_z
-    ;
-    local_118.m_x = param_2->m_x - fVar21 * param_3->m_x;
-    local_118.m_y = param_2->m_y - fVar21 * param_3->m_y;
-    local_118.m_z = param_2->m_z - fVar21 * param_3->m_z;
-    fVar21 = SQRT(local_118.m_y * local_118.m_y + local_118.m_x * local_118.m_x +
+    fVar20 = dirOfZeroAngle->m_x * vUp->m_x + dirOfZeroAngle->m_y * vUp->m_y +
+             dirOfZeroAngle->m_z * vUp->m_z;
+    local_118.m_x = dirOfZeroAngle->m_x - fVar20 * vUp->m_x;
+    local_118.m_y = dirOfZeroAngle->m_y - fVar20 * vUp->m_y;
+    local_118.m_z = dirOfZeroAngle->m_z - fVar20 * vUp->m_z;
+    fVar20 = SQRT(local_118.m_y * local_118.m_y + local_118.m_x * local_118.m_x +
                   local_118.m_z * local_118.m_z);
-    fVar26 = 0.0;
-    if (fVar21 < 1.0842022e-19) {
-      fVar21 = 0.0;
+    fVar25 = 0.0;
+    if (fVar20 < 1.0842022e-19) {
+      fVar20 = 0.0;
     }
     else {
-      fVar21 = 1.0 / fVar21;
+      fVar20 = 1.0 / fVar20;
     }
-    local_118.m_x = local_118.m_x * fVar21;
-    local_118.m_y = local_118.m_y * fVar21;
-    local_118.m_z = local_118.m_z * fVar21;
+    local_118.m_x = local_118.m_x * fVar20;
+    local_118.m_y = local_118.m_y * fVar20;
+    local_118.m_z = local_118.m_z * fVar20;
     (this->m_debugData).m_inPlaneForward.m_x = local_118.m_x;
     (this->m_debugData).m_inPlaneForward.m_y = local_118.m_y;
     (this->m_debugData).m_inPlaneForward.m_z = local_118.m_z;
@@ -1553,28 +1553,28 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
     local_b0[0].m_pos.m_y = (this->m_pos).m_y;
     local_b0[0].m_pos.m_z = (this->m_pos).m_z;
     pRVar14 = this->m_pRepulsor;
-    fVar21 = (this->m_goalPos).m_x - local_b0[0].m_pos.m_x;
+    fVar20 = (this->m_goalPos).m_x - local_b0[0].m_pos.m_x;
     local_b0[0].m_replayID = this->m_replayID;
     local_158.m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
-    fVar27 = (this->m_goalPos).m_y - local_b0[0].m_pos.m_y;
+    fVar26 = (this->m_goalPos).m_y - local_b0[0].m_pos.m_y;
     fVar9 = (this->m_goalPos).m_z - local_b0[0].m_pos.m_z;
     iVar15 = (pRVar14->m_pAABB->m_overlaps).m_size;
     local_158.m_data = (RVOEntityRecord *)0x0;
     local_158.m_size = 0;
     local_158.m_cap = 0;
-    fVar21 = fVar27 * fVar27 + fVar21 * fVar21 + fVar9 * fVar9;
-    uVar20 = uVar17;
-    local_b0[0].m_vel.m_x = param_1;
-    local_b0[0].m_vel.m_y = fVar26;
-    local_b0[0].m_vel.m_z = fVar26;
+    fVar20 = fVar26 * fVar26 + fVar20 * fVar20 + fVar9 * fVar9;
+    uVar19 = uVar17;
+    local_b0[0].m_vel.m_x = speed;
+    local_b0[0].m_vel.m_y = fVar25;
+    local_b0[0].m_vel.m_z = fVar25;
     if (0 < iVar15) {
       Array<bfx::RVOEntityRecord>::expand_cap(&local_158,iVar15);
       pRVar14 = this->m_pRepulsor;
-      uVar20 = (ulonglong)local_158._8_8_ >> 0x20;
+      uVar19 = (ulonglong)local_158._8_8_ >> 0x20;
       uVar17 = local_158._8_8_ & 0xffffffff;
     }
     iVar16 = 0;
-    iVar19 = (int)uVar17;
+    iVar18 = (int)uVar17;
     pAVar6 = pRVar14->m_pAABB;
     uVar5 = pRVar14->m_blockageFlags;
     iVar15 = (pAVar6->m_overlaps).m_size;
@@ -1586,39 +1586,39 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
         iVar16 = iVar16 + 1;
       } while (iVar16 < iVar15);
     }
-    pRVar18 = local_158.m_data;
+    pRecs = local_158.m_data;
     if (iVar16 < iVar15) {
-      fVar27 = 0.25;
-      fVar26 = -0.707;
+      fVar26 = 0.25;
+      fVar25 = -0.707;
       do {
         iVar15 = (int)uVar17;
         pRVar14 = (pAVar6->m_overlaps).m_data[iVar16]->m_pUserData;
         if (pRVar14 != this->m_pRepulsor) {
-          if (param_5) {
+          if (ignoreGoalCampers) {
             uVar2._0_4_ = (pRVar14->m_pos).m_x;
             uVar2._4_4_ = (pRVar14->m_pos).m_y;
-            auVar25._8_8_ = 0;
-            auVar25._0_8_ = uVar2;
+            auVar24._8_8_ = 0;
+            auVar24._0_8_ = uVar2;
             local_d8 = (pRVar14->m_pos).m_z;
             fVar9 = (this->m_pos).m_x - (float)(undefined4)uVar2;
-            auVar25 = vshufps_avx(auVar25,auVar25,0x55);
-            fVar10 = (this->m_pos).m_y - auVar25._0_4_;
+            auVar24 = vshufps_avx(auVar24,auVar24,0x55);
+            fVar10 = (this->m_pos).m_y - auVar24._0_4_;
             fVar11 = (this->m_pos).m_z - local_d8;
-            if ((fVar21 < fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) ||
+            if ((fVar20 < fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) ||
                (uVar3._0_4_ = (pRVar14->m_pos).m_x, uVar3._4_4_ = (pRVar14->m_pos).m_y,
-               auVar22._8_8_ = 0, auVar22._0_8_ = uVar3,
+               auVar21._8_8_ = 0, auVar21._0_8_ = uVar3,
                fVar10 = (float)(undefined4)uVar3 - (this->m_goalPos).m_x,
-               fVar9 = (pRVar14->m_radiusData).m_radius, auVar25 = vshufps_avx(auVar22,auVar22,0x55)
-               , fVar11 = auVar25._0_4_ - (this->m_goalPos).m_y,
+               fVar9 = (pRVar14->m_radiusData).m_radius, auVar24 = vshufps_avx(auVar21,auVar21,0x55)
+               , fVar11 = auVar24._0_4_ - (this->m_goalPos).m_y,
                fVar12 = local_d8 - (this->m_goalPos).m_z, local_cc = local_d8,
-               fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12 <= fVar9 * fVar9 * fVar27))
+               fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12 <= fVar9 * fVar9 * fVar26))
             goto LAB_142acac81;
           }
           if (((this->m_tune).m_ignoreUpsideDownNeighbors == false) ||
              (((pRVar7 = pRVar14->m_pOwner, pRVar7 == (RepulsorOwner *)0x0 ||
                (cVar13 = (**(code **)(pRVar7->_padding_ + 0x10))(pRVar7,&local_128), cVar13 == '\0')
-               ) || (fVar26 <= local_124 * param_3->m_y + local_128 * param_3->m_x +
-                               local_120 * param_3->m_z)))) {
+               ) || (fVar25 <= local_124 * vUp->m_y + local_128 * vUp->m_x + local_120 * vUp->m_z)))
+             ) {
             GetScale();
             fStack_f4 = (pRVar14->m_vel).m_z;
             fStack_100 = (pRVar14->m_pos).m_z;
@@ -1626,36 +1626,36 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
             uStack_e4 = pRVar14->m_repulsorID;
             uVar17._0_4_ = (pRVar14->m_pos).m_x;
             uVar17._4_4_ = (pRVar14->m_pos).m_y;
-            auVar23._8_8_ = 0;
-            auVar23._0_8_ = uVar17;
+            auVar22._8_8_ = 0;
+            auVar22._0_8_ = uVar17;
             uVar4._0_4_ = (pRVar14->m_vel).m_x;
             uVar4._4_4_ = (pRVar14->m_vel).m_y;
-            auVar24._8_8_ = 0;
-            auVar24._0_8_ = uVar4;
-            auVar25 = vshufps_avx(auVar23,auVar23,0x55);
-            uStack_104 = auVar25._0_4_;
-            auVar25 = vshufps_avx(auVar24,auVar24,0x55);
-            uStack_f8 = auVar25._0_4_;
+            auVar23._8_8_ = 0;
+            auVar23._0_8_ = uVar4;
+            auVar24 = vshufps_avx(auVar22,auVar22,0x55);
+            uStack_104 = auVar24._0_4_;
+            auVar24 = vshufps_avx(auVar23,auVar23,0x55);
+            uStack_f8 = auVar24._0_4_;
             uStack_f0._0_4_ = (pRVar14->m_radiusData).m_radius;
             uStack_f0._4_4_ = (pRVar14->m_radiusData).m_outerCushion;
-            iVar19 = (int)uVar20;
+            iVar18 = (int)uVar19;
             local_108 = (undefined4)uVar17;
             uStack_fc = (undefined4)uVar4;
             local_c0 = fStack_100;
             local_b4 = fStack_f4;
-            if (iVar19 == iVar15) {
-              iVar15 = iVar19 * 2;
-              if (iVar19 == 0) {
+            if (iVar18 == iVar15) {
+              iVar15 = iVar18 * 2;
+              if (iVar18 == 0) {
                 iVar15 = 1;
               }
               Array<bfx::RVOEntityRecord>::expand_cap(&local_158,iVar15);
-              uVar20 = (ulonglong)local_158._8_8_ >> 0x20;
+              uVar19 = (ulonglong)local_158._8_8_ >> 0x20;
               pRVar1 = local_158.m_data + local_158.m_size;
-              pRVar18 = local_158.m_data;
+              pRecs = local_158.m_data;
               iVar15 = local_158.m_size;
             }
             else {
-              pRVar1 = pRVar18 + iVar15;
+              pRVar1 = pRecs + iVar15;
             }
             if (pRVar1 != (RVOEntityRecord *)0x0) {
               (pRVar1->m_pos).m_x = (float)local_108;
@@ -1673,7 +1673,7 @@ bfx::NavigatorImpl::CalculateCollisionFreeWedges
           }
         }
 LAB_142acac81:
-        iVar19 = (int)uVar17;
+        iVar18 = (int)uVar17;
         iVar16 = iVar16 + 1;
         iVar15 = (pAVar6->m_overlaps).m_size;
         if (iVar15 <= iVar16) break;
@@ -1684,22 +1684,22 @@ LAB_142acac81:
         } while (iVar16 < iVar15);
       } while (iVar16 < iVar15);
     }
-    if (iVar19 == 0) {
-      if (param_4->m_size != 1) {
-        Array<bfx::NavWedgeImpl>::resize(param_4,1);
+    if (iVar18 == 0) {
+      if (freeWedges->m_size != 1) {
+        Array<bfx::NavWedgeImpl>::resize(freeWedges,1);
       }
-      param_4->m_data->m_startAngle = -3.1415927;
-      param_4->m_data->m_endAngle = 3.1415927;
+      freeWedges->m_data->m_startAngle = -3.1415927;
+      freeWedges->m_data->m_endAngle = 3.1415927;
     }
     else {
       local_140.m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
       local_140.m_data = (RVOWedge *)0x0;
       local_140.m_size = 0;
       local_140.m_cap = 0;
-      CalcRVOs(local_b0,param_3,&local_118,(this->m_tune).m_detectionCylinderTune.m_radius,
-               (this->m_tune).m_detectionCylinderTune.m_height,pRVar18,iVar19,&local_140,
+      CalcRVOs(local_b0,vUp,&local_118,(this->m_tune).m_detectionCylinderTune.m_radius,
+               (this->m_tune).m_detectionCylinderTune.m_height,pRecs,iVar18,&local_140,
                (Array<bfx::RVODebugDrawInfo> *)0x0);
-      CalculateInverseWedges(&local_140,param_4);
+      CalculateInverseWedges(&local_140,freeWedges);
       local_140._8_8_ = local_140._8_8_ & 0xffffffff00000000;
       if (local_140.m_data != (RVOWedge *)0x0) {
         if ((local_140.m_flags >> 8 & 1) == 0) {
@@ -1718,13 +1718,13 @@ LAB_142acac81:
       }
       local_140._8_8_ = local_140._8_8_ & 0xffffffff;
     }
-    if ((pRVar18 != (RVOEntityRecord *)0x0) && ((local_158.m_flags >> 8 & 1) == 0)) {
+    if ((pRecs != (RVOEntityRecord *)0x0) && ((local_158.m_flags >> 8 & 1) == 0)) {
       pMVar8 = g_pCurInstance->m_pMemoryManager;
       if (pMVar8->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar8->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar8,pRVar18);
+        MemoryManager::Free(pMVar8,pRecs);
       }
     }
   }
@@ -1735,8 +1735,7 @@ LAB_142acac81:
 // 142ACD040  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::RVOEntityRecord>::push_back
-          (Array<bfx::RVOEntityRecord> *this,RVOEntityRecord *param_1)
+bfx::Array<bfx::RVOEntityRecord>::push_back(Array<bfx::RVOEntityRecord> *this,RVOEntityRecord *val)
 
 {
   RVOEntityRecord *pRVar1;
@@ -1749,23 +1748,23 @@ bfx::Array<bfx::RVOEntityRecord>::push_back
   float fVar8;
   float fVar9;
   float fVar10;
-  int iVar11;
+  int size;
   
   iVar3 = this->m_cap;
   if (iVar3 == this->m_size) {
-    fVar5 = (param_1->m_pos).m_x;
-    fVar6 = (param_1->m_pos).m_y;
-    uVar4 = *(undefined8 *)&(param_1->m_pos).m_z;
-    fVar7 = (param_1->m_vel).m_y;
-    fVar8 = (param_1->m_vel).m_z;
-    fVar9 = (param_1->m_radiusDat).m_radius;
-    fVar10 = (param_1->m_radiusDat).m_outerCushion;
-    uVar2 = *(undefined8 *)&(param_1->m_radiusDat).m_innerCushion;
-    iVar11 = iVar3 * 2;
+    fVar5 = (val->m_pos).m_x;
+    fVar6 = (val->m_pos).m_y;
+    uVar4 = *(undefined8 *)&(val->m_pos).m_z;
+    fVar7 = (val->m_vel).m_y;
+    fVar8 = (val->m_vel).m_z;
+    fVar9 = (val->m_radiusDat).m_radius;
+    fVar10 = (val->m_radiusDat).m_outerCushion;
+    uVar2 = *(undefined8 *)&(val->m_radiusDat).m_innerCushion;
+    size = iVar3 * 2;
     if (iVar3 == 0) {
-      iVar11 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar11);
+    expand_cap(this,size);
     pRVar1 = this->m_data + this->m_size;
     if (pRVar1 != (RVOEntityRecord *)0x0) {
       (pRVar1->m_pos).m_x = fVar5;
@@ -1783,13 +1782,13 @@ bfx::Array<bfx::RVOEntityRecord>::push_back
   else {
     pRVar1 = this->m_data + this->m_size;
     if (pRVar1 != (RVOEntityRecord *)0x0) {
-      fVar5 = (param_1->m_pos).m_y;
-      uVar2 = *(undefined8 *)&(param_1->m_pos).m_z;
-      fVar6 = (param_1->m_vel).m_y;
-      fVar7 = (param_1->m_vel).m_z;
-      fVar8 = (param_1->m_radiusDat).m_radius;
-      fVar9 = (param_1->m_radiusDat).m_outerCushion;
-      (pRVar1->m_pos).m_x = (param_1->m_pos).m_x;
+      fVar5 = (val->m_pos).m_y;
+      uVar2 = *(undefined8 *)&(val->m_pos).m_z;
+      fVar6 = (val->m_vel).m_y;
+      fVar7 = (val->m_vel).m_z;
+      fVar8 = (val->m_radiusDat).m_radius;
+      fVar9 = (val->m_radiusDat).m_outerCushion;
+      (pRVar1->m_pos).m_x = (val->m_pos).m_x;
       (pRVar1->m_pos).m_y = fVar5;
       *(undefined8 *)&(pRVar1->m_pos).m_z = uVar2;
       (pRVar1->m_vel).m_y = fVar6;
@@ -1797,7 +1796,7 @@ bfx::Array<bfx::RVOEntityRecord>::push_back
       (pRVar1->m_radiusDat).m_radius = fVar8;
       (pRVar1->m_radiusDat).m_outerCushion = fVar9;
       *(undefined8 *)&(pRVar1->m_radiusDat).m_innerCushion =
-           *(undefined8 *)&(param_1->m_radiusDat).m_innerCushion;
+           *(undefined8 *)&(val->m_radiusDat).m_innerCushion;
     }
   }
   this->m_size = this->m_size + 1;
@@ -1813,34 +1812,34 @@ bfx::Array<bfx::RVOEntityRecord>::push_back
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::NavigatorImpl::SetDebugName(NavigatorImpl *this,char *param_1)
+void __thiscall bfx::NavigatorImpl::SetDebugName(NavigatorImpl *this,char *name)
 
 {
   String *pSVar1;
   char cVar2;
   MemoryManager *pMVar3;
+  char *ptr;
   char *pcVar4;
-  char *pcVar5;
-  longlong lVar6;
-  char *pcVar8;
+  longlong lVar5;
+  char *pcVar7;
   undefined8 local_res8;
-  longlong lVar7;
+  longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
-    pcVar4 = (char *)0x0;
+  if (name == (char *)0x0) {
+    ptr = (char *)0x0;
   }
   else {
-    lVar6 = -1;
+    lVar5 = -1;
     do {
-      lVar7 = lVar6;
-      lVar6 = lVar7 + 1;
-    } while (param_1[lVar6] != '\0');
-    pcVar4 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_STRING);
-    lVar6 = (longlong)pcVar4 - (longlong)param_1;
+      lVar6 = lVar5;
+      lVar5 = lVar6 + 1;
+    } while (name[lVar5] != '\0');
+    ptr = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_STRING);
+    lVar5 = (longlong)ptr - (longlong)name;
     do {
-      cVar2 = *param_1;
-      param_1[lVar6] = cVar2;
-      param_1 = param_1 + 1;
+      cVar2 = *name;
+      name[lVar5] = cVar2;
+      name = name + 1;
     } while (cVar2 != '\0');
   }
   pSVar1 = &this->m_debugName;
@@ -1852,26 +1851,26 @@ void __thiscall bfx::NavigatorImpl::SetDebugName(NavigatorImpl *this,char *param
     else {
       MemoryManager::Free(pMVar3,pSVar1->m_data);
     }
-    lVar6 = -1;
-    if (pcVar4 == (char *)0x0) {
+    lVar5 = -1;
+    if (ptr == (char *)0x0) {
       pSVar1->m_data = (char *)0x0;
       return;
     }
     do {
-      lVar7 = lVar6;
-      lVar6 = lVar7 + 1;
-    } while (pcVar4[lVar7 + 1] != '\0');
-    pcVar5 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_DEFAULT);
-    pSVar1->m_data = pcVar5;
-    pcVar8 = pcVar4;
+      lVar6 = lVar5;
+      lVar5 = lVar6 + 1;
+    } while (ptr[lVar6 + 1] != '\0');
+    pcVar4 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_DEFAULT);
+    pSVar1->m_data = pcVar4;
+    pcVar7 = ptr;
     do {
-      cVar2 = *pcVar8;
-      pcVar8 = pcVar8 + 1;
-      *pcVar5 = cVar2;
-      pcVar5 = pcVar5 + 1;
+      cVar2 = *pcVar7;
+      pcVar7 = pcVar7 + 1;
+      *pcVar4 = cVar2;
+      pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
   }
-  if (pcVar4 != (char *)0x0) {
+  if (ptr != (char *)0x0) {
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142acc941. Too many branches */
@@ -1879,7 +1878,7 @@ void __thiscall bfx::NavigatorImpl::SetDebugName(NavigatorImpl *this,char *param
       (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(pMVar3,pcVar4);
+    MemoryManager::Free(pMVar3,ptr);
   }
   return;
 }
@@ -1890,7 +1889,7 @@ void __thiscall bfx::NavigatorImpl::SetDebugName(NavigatorImpl *this,char *param
 // global MEM_BFXNAVIGATOR 1564a538c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::NavigatorImpl::EnableRepulsor(NavigatorImpl *this,bool param_1)
+void __thiscall bfx::NavigatorImpl::EnableRepulsor(NavigatorImpl *this,bool enable)
 
 {
   MemoryManager *this_00;
@@ -1899,7 +1898,7 @@ void __thiscall bfx::NavigatorImpl::EnableRepulsor(NavigatorImpl *this,bool para
   RadiusData local_48 [5];
   
   pRVar1 = this->m_pRepulsor;
-  if (param_1) {
+  if (enable) {
     if (pRVar1 == (RepulsorImpl *)0x0) {
       local_48[0].m_radius = (this->m_tune).m_radiusData.m_radius;
       local_48[0].m_outerCushion = (this->m_tune).m_radiusData.m_outerCushion;
@@ -1958,7 +1957,7 @@ void __thiscall bfx::NavigatorImpl::EnableRepulsor(NavigatorImpl *this,bool para
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RVOEntityRecord>::reserve(Array<bfx::RVOEntityRecord> *this,int param_1)
+bfx::Array<bfx::RVOEntityRecord>::reserve(Array<bfx::RVOEntityRecord> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1972,9 +1971,9 @@ bfx::Array<bfx::RVOEntityRecord>::reserve(Array<bfx::RVOEntityRecord> *this,int 
   RVOEntityRecord *pRVar8;
   int iVar9;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pRVar6 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                         (uint)(byte)this->m_flags);
     iVar9 = 0;
     pRVar8 = pRVar6;
@@ -2015,7 +2014,7 @@ bfx::Array<bfx::RVOEntityRecord>::reserve(Array<bfx::RVOEntityRecord> *this,int 
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pRVar6;
     return;
   }
@@ -2026,7 +2025,7 @@ bfx::Array<bfx::RVOEntityRecord>::reserve(Array<bfx::RVOEntityRecord> *this,int 
 // 142ACBD30  DrawNavigatorCone  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:622)
 
 void __thiscall
-bfx::NavigatorImpl::DrawNavigatorCone(NavigatorImpl *this,float param_1,Color *param_2)
+bfx::NavigatorImpl::DrawNavigatorCone(NavigatorImpl *this,float sizeMultiplier,Color *drawColor)
 
 {
   uint uVar1;
@@ -2054,8 +2053,8 @@ bfx::NavigatorImpl::DrawNavigatorCone(NavigatorImpl *this,float param_1,Color *p
     if (SVar3 != (SpaceComponent)0x0) {
       fVar5 = *(float *)((longlong)SVar3 + 0x24);
     }
-    DrawCone(this->m_pSpace,&local_68,fVar5 * param_1,param_1 * (this->m_tune).m_radiusData.m_radius
-             ,6,param_2);
+    DrawCone(this->m_pSpace,&local_68,fVar5 * sizeMultiplier,
+             sizeMultiplier * (this->m_tune).m_radiusData.m_radius,6,drawColor);
   }
   return;
 }
@@ -2111,7 +2110,7 @@ bfx::NavigatorImpl::CalcUpVector(NavigatorImpl *this,Vec3 *__return_storage_ptr_
 
 // 142ACCEF0  UseThisRepulsor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:669)
 
-void __thiscall bfx::NavigatorImpl::UseThisRepulsor(NavigatorImpl *this,RepulsorImpl *param_1)
+void __thiscall bfx::NavigatorImpl::UseThisRepulsor(NavigatorImpl *this,RepulsorImpl *pRepulsor)
 
 {
   RepulsorImpl *pRVar1;
@@ -2120,7 +2119,7 @@ void __thiscall bfx::NavigatorImpl::UseThisRepulsor(NavigatorImpl *this,Repulsor
   if ((pRVar1 != (RepulsorImpl *)0x0) && (this->m_ownerOfRepulsor != false)) {
     (**(code **)pRVar1->_padding_)(pRVar1,1);
   }
-  this->m_pRepulsor = param_1;
+  this->m_pRepulsor = pRepulsor;
   this->m_ownerOfRepulsor = false;
   return;
 }
@@ -2129,12 +2128,12 @@ void __thiscall bfx::NavigatorImpl::UseThisRepulsor(NavigatorImpl *this,Repulsor
 // 142ACA620  CalcNextNCorners  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:680)
 
 Array<bfx::SmartPathCorner> * __thiscall
-bfx::NavigatorImpl::CalcNextNCorners(NavigatorImpl *this,CalcCornersSpec *param_1)
+bfx::NavigatorImpl::CalcNextNCorners(NavigatorImpl *this,CalcCornersSpec *calcCornersSpec)
 
 {
   Array<bfx::SmartPathCorner> *pAVar1;
   
-  pAVar1 = SmartPath::CalcNextNCorners(&this->m_smartPath,param_1);
+  pAVar1 = SmartPath::CalcNextNCorners(&this->m_smartPath,calcCornersSpec);
   return pAVar1;
 }
 
@@ -2159,11 +2158,11 @@ bfx::NavigatorImpl::GetRadiusDataForRepulsor(NavigatorImpl *this,RadiusData *__r
 
 // 142ACA520  CSGetInitialConstraint  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:694)
 
-void __cdecl bfx::NavigatorImpl::CSGetInitialConstraint(void *param_1,InitialConstraint *param_2)
+void __cdecl bfx::NavigatorImpl::CSGetInitialConstraint(void *pObject,InitialConstraint *ic)
 
 {
-  if (param_1 != (void *)0x0) {
-    param_2->m_constraintType = CONSTRAINT_NONE;
+  if (pObject != (void *)0x0) {
+    ic->m_constraintType = CONSTRAINT_NONE;
   }
   return;
 }
@@ -2171,26 +2170,25 @@ void __cdecl bfx::NavigatorImpl::CSGetInitialConstraint(void *param_1,InitialCon
 
 // 142ACA570  CSMove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:703)
 
-void __cdecl bfx::NavigatorImpl::CSMove(void *param_1,Vec3 *param_2,float param_3)
+void __cdecl bfx::NavigatorImpl::CSMove(void *pObject,Vec3 *vel,float time)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_1 != (void *)0x0) {
-    fVar1 = param_2->m_y;
-    fVar2 = param_2->m_z;
-    *(float *)((longlong)param_1 + 0x28) =
-         param_3 * param_2->m_x + *(float *)((longlong)param_1 + 0x28);
-    *(float *)((longlong)param_1 + 0x30) = param_3 * fVar2 + *(float *)((longlong)param_1 + 0x30);
-    *(float *)((longlong)param_1 + 0x2c) = param_3 * fVar1 + *(float *)((longlong)param_1 + 0x2c);
-    if ((*(RepulsorImpl **)((longlong)param_1 + 0xf0) != (RepulsorImpl *)0x0) &&
-       (*(char *)((longlong)param_1 + 0xf8) != '\0')) {
+  if (pObject != (void *)0x0) {
+    fVar1 = vel->m_y;
+    fVar2 = vel->m_z;
+    *(float *)((longlong)pObject + 0x28) = time * vel->m_x + *(float *)((longlong)pObject + 0x28);
+    *(float *)((longlong)pObject + 0x30) = time * fVar2 + *(float *)((longlong)pObject + 0x30);
+    *(float *)((longlong)pObject + 0x2c) = time * fVar1 + *(float *)((longlong)pObject + 0x2c);
+    if ((*(RepulsorImpl **)((longlong)pObject + 0xf0) != (RepulsorImpl *)0x0) &&
+       (*(char *)((longlong)pObject + 0xf8) != '\0')) {
       RepulsorImpl::SetPos
-                (*(RepulsorImpl **)((longlong)param_1 + 0xf0),(Vec3 *)((longlong)param_1 + 0x28));
+                (*(RepulsorImpl **)((longlong)pObject + 0xf0),(Vec3 *)((longlong)pObject + 0x28));
     }
     SmartPath::SetStartData
-              ((SmartPath *)((longlong)param_1 + 0x100),(Vec3 *)((longlong)param_1 + 0x28),
+              ((SmartPath *)((longlong)pObject + 0x100),(Vec3 *)((longlong)pObject + 0x28),
                (Area *)0x0);
   }
   return;
@@ -2269,7 +2267,7 @@ void __thiscall bfx::NavigatorImpl::DebugData::~DebugData(DebugData *this)
 
 // 142ACC780  OkToMoveOntoArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:744)
 
-bool __thiscall bfx::NavigatorSurfer::OkToMoveOntoArea(NavigatorSurfer *this,Area *param_1)
+bool __thiscall bfx::NavigatorSurfer::OkToMoveOntoArea(NavigatorSurfer *this,Area *pArea)
 
 {
   uint uVar1;
@@ -2277,8 +2275,8 @@ bool __thiscall bfx::NavigatorSurfer::OkToMoveOntoArea(NavigatorSurfer *this,Are
   bool bVar3;
   
   uVar1 = (this->m_pathSpec).m_obstacleBlockageFlags;
-  if (((param_1->m_flags).m_flags1 >> 0x1d & 1) != 0) {
-    uVar2 = (param_1->m_flags).m_flags4 & uVar1;
+  if (((pArea->m_flags).m_flags1 >> 0x1d & 1) != 0) {
+    uVar2 = (pArea->m_flags).m_flags4 & uVar1;
     if ((this->m_pathSpec).m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
       bVar3 = uVar2 != 0;
     }
@@ -2289,8 +2287,8 @@ bool __thiscall bfx::NavigatorSurfer::OkToMoveOntoArea(NavigatorSurfer *this,Are
       return false;
     }
   }
-  if ((param_1->m_usageFlags != 0) &&
-     (((this->m_pathSpec).m_areaUsageFlags & param_1->m_usageFlags) == 0)) {
+  if ((pArea->m_usageFlags != 0) &&
+     (((this->m_pathSpec).m_areaUsageFlags & pArea->m_usageFlags) == 0)) {
     return false;
   }
   return true;
@@ -2360,7 +2358,7 @@ Trail * __thiscall bfx::Trail::Trail(Trail *this)
 
 // 142ACA260  AddPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:762)
 
-void __thiscall bfx::Trail::AddPos(Trail *this,Vec3 *param_1)
+void __thiscall bfx::Trail::AddPos(Trail *this,Vec3 *pt)
 
 {
   float fVar1;
@@ -2377,9 +2375,9 @@ void __thiscall bfx::Trail::AddPos(Trail *this,Vec3 *param_1)
   }
   else {
     iVar2 = (iVar2 + 999) % 1000;
-    fVar3 = param_1->m_x - this->m_pts[iVar2].m_x;
-    fVar4 = param_1->m_y - this->m_pts[iVar2].m_y;
-    fVar1 = param_1->m_z - this->m_pts[iVar2].m_z;
+    fVar3 = pt->m_x - this->m_pts[iVar2].m_x;
+    fVar4 = pt->m_y - this->m_pts[iVar2].m_y;
+    fVar1 = pt->m_z - this->m_pts[iVar2].m_z;
     fVar4 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar1 * fVar1);
     fVar3 = GetScale();
     if (fVar3 * 0.1 < fVar4) {
@@ -2391,16 +2389,16 @@ void __thiscall bfx::Trail::AddPos(Trail *this,Vec3 *param_1)
     }
   }
   iVar2 = this->m_head;
-  this->m_pts[iVar2].m_x = param_1->m_x;
-  this->m_pts[iVar2].m_y = param_1->m_y;
-  this->m_pts[iVar2].m_z = param_1->m_z;
+  this->m_pts[iVar2].m_x = pt->m_x;
+  this->m_pts[iVar2].m_y = pt->m_y;
+  this->m_pts[iVar2].m_z = pt->m_z;
   return;
 }
 
 
 // 142ACBC10  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:783)
 
-void __thiscall bfx::Trail::Draw(Trail *this,Space *param_1,Color *param_2)
+void __thiscall bfx::Trail::Draw(Trail *this,Space *pSpace,Color *color)
 
 {
   int iVar1;
@@ -2419,7 +2417,7 @@ void __thiscall bfx::Trail::Draw(Trail *this,Space *param_1,Color *param_2)
       local_1c = this->m_pts[iVar2].m_x;
       local_18 = this->m_pts[iVar2].m_y;
       local_14 = this->m_pts[iVar2].m_z;
-      DrawLineList(param_1,&local_28,2,param_2);
+      DrawLineList(pSpace,&local_28,2,color);
       iVar1 = iVar2;
     } while (iVar2 != this->m_head);
   }
@@ -2429,33 +2427,33 @@ void __thiscall bfx::Trail::Draw(Trail *this,Space *param_1,Color *param_2)
 
 // 142ACA3F0  ApplyLimits_NavigatorTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorimpl.cpp:807)
 
-void __cdecl bfx::ApplyLimits_NavigatorTune(NavigatorTune *param_1)
+void __cdecl bfx::ApplyLimits_NavigatorTune(NavigatorTune *tune)
 
 {
   float fVar1;
-  float fVar2;
+  float max;
   
-  fVar1 = ApplyLimits_Bulk(param_1->m_bulk,"navigatorBulk");
-  param_1->m_bulk = fVar1;
+  fVar1 = ApplyLimits_Bulk(tune->m_bulk,"navigatorBulk");
+  tune->m_bulk = fVar1;
   fVar1 = GetScale();
-  if ((param_1->m_radiusData).m_radius < 0.0) {
-    (param_1->m_radiusData).m_radius = fVar1 * 0.25;
+  if ((tune->m_radiusData).m_radius < 0.0) {
+    (tune->m_radiusData).m_radius = fVar1 * 0.25;
   }
-  fVar2 = 3.4028235e+38;
-  fVar1 = LimitWarn((param_1->m_radiusData).m_innerCushion,0.0,3.4028235e+38,
+  max = 3.4028235e+38;
+  fVar1 = LimitWarn((tune->m_radiusData).m_innerCushion,0.0,3.4028235e+38,
                     "NavigatorTune::m_radiusData.m_innerCushion");
-  (param_1->m_radiusData).m_innerCushion = fVar1;
-  fVar1 = LimitWarn((param_1->m_radiusData).m_outerCushion,0.0,fVar2,
+  (tune->m_radiusData).m_innerCushion = fVar1;
+  fVar1 = LimitWarn((tune->m_radiusData).m_outerCushion,0.0,max,
                     "NavigatorTune::m_radiusData.m_outerCushion");
-  (param_1->m_radiusData).m_outerCushion = fVar1;
+  (tune->m_radiusData).m_outerCushion = fVar1;
   fVar1 = GetScale();
-  fVar1 = LimitWarn((param_1->m_detectionCylinderTune).m_radius,fVar1 * 0.01,fVar2,
+  fVar1 = LimitWarn((tune->m_detectionCylinderTune).m_radius,fVar1 * 0.01,max,
                     "NavigatorTune::DetectionCylinderTune::m_radius");
-  (param_1->m_detectionCylinderTune).m_radius = fVar1;
+  (tune->m_detectionCylinderTune).m_radius = fVar1;
   fVar1 = GetScale();
-  fVar1 = LimitWarn((param_1->m_detectionCylinderTune).m_height,fVar1 * 0.01,fVar2,
+  fVar1 = LimitWarn((tune->m_detectionCylinderTune).m_height,fVar1 * 0.01,max,
                     "NavigatorTune::DetectionCylinderTune::m_height");
-  (param_1->m_detectionCylinderTune).m_height = fVar1;
+  (tune->m_detectionCylinderTune).m_height = fVar1;
   return;
 }
 
@@ -2471,7 +2469,7 @@ void * __thiscall bfx::NavigatorImpl::_scalar_deleting_destructor_(NavigatorImpl
 {
   RepulsorImpl *pRVar1;
   MemoryManager *pMVar2;
-  char *pcVar3;
+  char *ptr;
   
   this->_padding_ = (longlong)vftable;
   pRVar1 = this->m_pRepulsor;
@@ -2492,14 +2490,14 @@ void * __thiscall bfx::NavigatorImpl::_scalar_deleting_destructor_(NavigatorImpl
   (this->m_debugData).m_pTrail = (Trail *)0x0;
   Array<bfx::NavWedgeImpl>::~Array<bfx::NavWedgeImpl>(&(this->m_debugData).m_freeWedges);
   SmartPath::~SmartPath(&this->m_smartPath);
-  pcVar3 = (this->m_debugName).m_data;
-  if (pcVar3 != (char *)0x0) {
+  ptr = (this->m_debugName).m_data;
+  if (ptr != (char *)0x0) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,pcVar3);
+      MemoryManager::Free(pMVar2,ptr);
     }
   }
   this->_padding_ = (longlong)RepulsorOwner::vftable;

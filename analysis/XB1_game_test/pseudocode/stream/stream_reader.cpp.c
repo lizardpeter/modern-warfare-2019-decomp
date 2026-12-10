@@ -3,19 +3,20 @@
 // 1417A82F0  StreamReader  (stream/stream_reader.cpp:19)
 
 StreamReader * __thiscall
-StreamReader::StreamReader(StreamReader *this,Job *param_1,uint param_2,ulong64 param_3)
+StreamReader::StreamReader
+          (StreamReader *this,Job *jobs,uint maxInFlightReads,ulong64 maxBytesPerRead)
 
 {
-  (this->mJobs).storage_._padding_ = (ulonglong)param_2;
-  (this->mJobs).storage_.data_ = param_1;
-  if ((param_1 == (Job *)0x0) && (param_2 != 0)) {
+  (this->mJobs).storage_._padding_ = (ulonglong)maxInFlightReads;
+  (this->mJobs).storage_.data_ = jobs;
+  if ((jobs == (Job *)0x0) && (maxInFlightReads != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x222,
                        ASSERT_TYPE_SANITY,
                        "( (!data && ExtentType::size() == 0) || (data && ExtentType::size() >= 0) )"
                        ,"%s");
   }
-  this->mMaxBytesPerRead = param_3;
+  this->mMaxBytesPerRead = maxBytesPerRead;
   return this;
 }
 
@@ -26,68 +27,69 @@ StreamReader::StreamReader(StreamReader *this,Job *param_1,uint param_2,ulong64 
 
 bool __thiscall
 StreamReader::QueueJob
-          (StreamReader *this,uint param_1,uint param_2,long64 param_3,ulong64 param_4,
-          inplace_function<void___cdecl(void_*,unsigned___int64),32,16> *param_5)
+          (StreamReader *this,uint jobIndex,uint xpakIndex,long64 xpakOffset,ulong64 buffSize,
+          inplace_function<void___cdecl(void_*,unsigned___int64),32,16> *readCallback)
 
 {
   _func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *p_Var1;
-  void *pvVar2;
-  bool bVar3;
-  int iVar4;
-  FileStreamPriority FVar5;
-  FileStreamFileID FVar6;
-  Job *pJVar7;
+  void *buf;
+  bool bVar2;
+  int msUntilRequired;
+  FileStreamPriority priority;
+  FileStreamFileID handle;
+  Job *user;
   
-  pJVar7 = gsl::span<StreamReader::Job,-1>::operator[](&this->mJobs,(ulonglong)param_1);
-  if ((pJVar7->streamID == INVALID) && (param_4 <= this->mMaxBytesPerRead)) {
-    if (param_4 == 0) {
+  user = gsl::span<StreamReader::Job,-1>::operator[](&this->mJobs,(ulonglong)jobIndex);
+  if ((user->streamID == INVALID) && (buffSize <= this->mMaxBytesPerRead)) {
+    if (buffSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x28,
                          ASSERT_TYPE_ASSERT,"",
                          "StreamReader::QueueJob passed zero-sized buffer read");
     }
-    if ((param_3 & 0x7fffU) != 0) {
+    if ((xpakOffset & 0x7fffU) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x2f,
                          ASSERT_TYPE_ASSERT,"(IsAligned( xpakOffset, STREAM_DISK_READ_ALIGNMENT ))",
                          "%s");
     }
-    if ((param_4 & 0x7fff) != 0) {
+    if ((buffSize & 0x7fff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x30,
                          ASSERT_TYPE_ASSERT,"(IsAligned( buffSize, STREAM_DISK_READ_ALIGNMENT ))",
                          "%s");
     }
-    iVar4 = Dvar_GetInt_Internal_DebugName
-                      (DCONST_DVARINT_fileStream_readDeadlineMS_Primer,
-                       "fileStream_readDeadlineMS_Primer");
-    FVar5 = Dvar_GetInt_Internal_DebugName
-                      (DCONST_DVARINT_fileStream_readPriority_Primer,
-                       "fileStream_readPriority_Primer");
-    p_Var1 = (pJVar7->callback).m_ManagerFctPtr;
-    (pJVar7->callback).m_InvokeFctPtr =
+    msUntilRequired =
+         Dvar_GetInt_Internal_DebugName
+                   (DCONST_DVARINT_fileStream_readDeadlineMS_Primer,
+                    "fileStream_readDeadlineMS_Primer");
+    priority = Dvar_GetInt_Internal_DebugName
+                         (DCONST_DVARINT_fileStream_readPriority_Primer,
+                          "fileStream_readPriority_Primer");
+    p_Var1 = (user->callback).m_ManagerFctPtr;
+    (user->callback).m_InvokeFctPtr =
          stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::DefaultFunction;
     if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-      (*p_Var1)(&(pJVar7->callback).m_Data,(void *)0x0,Destroy);
+      (*p_Var1)(&(user->callback).m_Data,(void *)0x0,Destroy);
     }
-    (pJVar7->callback).m_ManagerFctPtr =
+    (user->callback).m_ManagerFctPtr =
          (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-    if (param_5->m_ManagerFctPtr !=
+    if (readCallback->m_ManagerFctPtr !=
         (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-      (*param_5->m_ManagerFctPtr)(&(pJVar7->callback).m_Data,&param_5->m_Data,Copy);
+      (*readCallback->m_ManagerFctPtr)(&(user->callback).m_Data,&readCallback->m_Data,Copy);
     }
-    (pJVar7->callback).m_InvokeFctPtr = param_5->m_InvokeFctPtr;
-    (pJVar7->callback).m_ManagerFctPtr = param_5->m_ManagerFctPtr;
-    pvVar2 = pJVar7->pBuff;
-    FVar6 = XPak_IndexToFileID(param_2);
-    bVar3 = FileStream_AddRequest
-                      (FVar6,param_3,param_4,pvVar2,iVar4,FVar5,StreamCallback,pJVar7,
-                       &pJVar7->streamID,FILE_STREAM_TRACK_PRIMER);
-    if (bVar3) {
-      Stream_Debug_AddToHeatMap(param_2,param_3,param_4,FILE_STREAM_TRACK_PRIMER);
+    (user->callback).m_InvokeFctPtr = readCallback->m_InvokeFctPtr;
+    (user->callback).m_ManagerFctPtr = readCallback->m_ManagerFctPtr;
+    buf = user->pBuff;
+    handle = XPak_IndexToFileID(xpakIndex);
+    bVar2 = FileStream_AddRequest
+                      (handle,xpakOffset,buffSize,buf,msUntilRequired,priority,StreamCallback,user,
+                       &user->streamID,FILE_STREAM_TRACK_PRIMER);
+    if (bVar2) {
+      Stream_Debug_AddToHeatMap(xpakIndex,xpakOffset,buffSize,FILE_STREAM_TRACK_PRIMER);
       return true;
     }
-    if (pJVar7->streamID != INVALID) {
+    if (user->streamID != INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x49,
                          ASSERT_TYPE_ASSERT,"(job.streamID == FileStreamRequestID::INVALID)","%s");
@@ -105,9 +107,9 @@ bool __thiscall StreamReader::CancelJobs(StreamReader *this)
   longlong lVar1;
   bool bVar2;
   Job *pJVar3;
-  longlong lVar4;
+  longlong idx;
   
-  lVar4 = 0;
+  idx = 0;
   if ((this != (StreamReader *)0x0) && ((this->mJobs).storage_._padding_ < 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -122,14 +124,14 @@ bool __thiscall StreamReader::CancelJobs(StreamReader *this)
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
   while( true ) {
-    if (lVar4 == lVar1) {
+    if (idx == lVar1) {
       bVar2 = FileStream_IsCancelledReadInProgress();
       return !bVar2;
     }
-    pJVar3 = gsl::span<StreamReader::Job,-1>::operator[](&this->mJobs,lVar4);
+    pJVar3 = gsl::span<StreamReader::Job,-1>::operator[](&this->mJobs,idx);
     FileStream_FreeRequest(pJVar3->streamID,true);
-    if ((lVar4 < 0) || ((this->mJobs).storage_._padding_ <= lVar4)) break;
-    lVar4 = lVar4 + 1;
+    if ((idx < 0) || ((this->mJobs).storage_._padding_ <= idx)) break;
+    idx = idx + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,ASSERT_TYPE_SANITY,
@@ -156,16 +158,18 @@ uint __thiscall StreamReader::MaxInFlightReads(StreamReader *this)
 
 // 1417A8BE0  SizeNeeded  (stream/stream_reader.cpp:94)
 
-ulong64 __cdecl StreamReader::SizeNeeded(uint param_1,ulong64 param_2)
+ulong64 __cdecl StreamReader::SizeNeeded(uint maxInFlightReads,ulong64 maxBytesPerRead)
 
 {
-  return (param_2 + 0x40) * (ulonglong)param_1 + 0x30 + (ulonglong)(param_1 << 0xc);
+  return (maxBytesPerRead + 0x40) * (ulonglong)maxInFlightReads + 0x30 +
+         (ulonglong)(maxInFlightReads << 0xc);
 }
 
 
 // 1417A85A0  CreateInPlace  (stream/stream_reader.cpp:108)
 
-StreamReader * __cdecl StreamReader::CreateInPlace(uint param_1,ulong64 param_2,ulong64 *param_3)
+StreamReader * __cdecl
+StreamReader::CreateInPlace(uint maxInFlightReads,ulong64 maxBytesPerRead,ulong64 *allocBase)
 
 {
   type *ptVar1;
@@ -179,17 +183,17 @@ StreamReader * __cdecl StreamReader::CreateInPlace(uint param_1,ulong64 param_2,
   Job *pJVar9;
   Job *local_res10;
   
-  pJVar9 = (Job *)(*param_3 + 0xf & 0xfffffffffffffff0);
-  uVar8 = (ulonglong)param_1;
-  local_res10 = pJVar9 + param_1;
-  pJVar3 = (Job *)((ulonglong)(param_1 << 0xc) + 0x30 +
-                  (param_2 + 0x40) * (ulonglong)param_1 + *param_3);
+  pJVar9 = (Job *)(*allocBase + 0xf & 0xfffffffffffffff0);
+  uVar8 = (ulonglong)maxInFlightReads;
+  local_res10 = pJVar9 + maxInFlightReads;
+  pJVar3 = (Job *)((ulonglong)(maxInFlightReads << 0xc) + 0x30 +
+                  (maxBytesPerRead + 0x40) * (ulonglong)maxInFlightReads + *allocBase);
   if (pJVar3 < local_res10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(allocHead <= allocEnd)","%s");
   }
-  if (param_1 != 0) {
+  if (maxInFlightReads != 0) {
     ppvVar4 = &pJVar9->pBuff;
     uVar6 = uVar8;
     do {
@@ -236,7 +240,7 @@ StreamReader * __cdecl StreamReader::CreateInPlace(uint param_1,ulong64 param_2,
       ppvVar4[-6] = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
       *(FileStreamRequestID *)(ppvVar4 + -1) = INVALID;
       *ppvVar4 = (void *)0x0;
-      local_res10 = (Job *)((longlong)pvVar7 + param_2);
+      local_res10 = (Job *)((longlong)pvVar7 + maxBytesPerRead);
       if (pJVar3 < local_res10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x74,
@@ -262,8 +266,8 @@ StreamReader * __cdecl StreamReader::CreateInPlace(uint param_1,ulong64 param_2,
                          "( (!data && ExtentType::size() == 0) || (data && ExtentType::size() >= 0) )"
                          ,"%s");
     }
-    pSVar5->mMaxBytesPerRead = param_2;
-    *param_3 = (ulong64)(pSVar5 + 1);
+    pSVar5->mMaxBytesPerRead = maxBytesPerRead;
+    *allocBase = (ulong64)(pSVar5 + 1);
     return pSVar5;
   }
                     /* WARNING: Subroutine does not return */
@@ -276,24 +280,24 @@ StreamReader * __cdecl StreamReader::CreateInPlace(uint param_1,ulong64 param_2,
 
 void __cdecl
 StreamReader::StreamCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
   long64 lVar1;
   
-  if (*(FileStreamRequestID *)((longlong)param_4 + 0x30) != param_1) {
+  if (*(FileStreamRequestID *)((longlong)user + 0x30) != id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_reader.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,"(job->streamID == id)","%s");
   }
-  *(undefined4 *)((longlong)param_4 + 0x30) = 0xffffffff;
+  *(undefined4 *)((longlong)user + 0x30) = 0xffffffff;
   lVar1 = 0;
-  if (param_2 == FINISHED) {
-    lVar1 = param_3;
+  if (result == FINISHED) {
+    lVar1 = numBytesRead;
   }
                     /* WARNING: Could not recover jumptable at 0x0001417a8c7f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)param_4)(*(undefined8 *)((longlong)param_4 + 0x38),lVar1,(longlong)param_4 + 0x10);
+  (**(code **)user)(*(undefined8 *)((longlong)user + 0x38),lVar1,(longlong)user + 0x10);
   return;
 }
 
@@ -301,11 +305,11 @@ StreamReader::StreamCallback
 // 1417A83A0  operator[]  (<external>/workspace/iw8/shared/codware/core/gsl/span:513)
 
 Job * __thiscall
-gsl::span<StreamReader::Job,-1>::operator[](span<StreamReader::Job,_1> *this,long64 param_1)
+gsl::span<StreamReader::Job,-1>::operator[](span<StreamReader::Job,_1> *this,long64 idx)
 
 {
-  if ((-1 < param_1) && (param_1 < (this->storage_)._padding_)) {
-    return (this->storage_).data_ + param_1;
+  if ((-1 < idx) && (idx < (this->storage_)._padding_)) {
+    return (this->storage_).data_ + idx;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,ASSERT_TYPE_SANITY

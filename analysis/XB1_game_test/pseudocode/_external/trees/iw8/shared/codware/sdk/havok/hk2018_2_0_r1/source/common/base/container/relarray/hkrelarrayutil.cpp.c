@@ -2,13 +2,13 @@
 
 // 142BB2A30  hkRelArrayUtil  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/relarray/hkrelarrayutil.cpp:15)
 
-hkRelArrayUtil * __thiscall hkRelArrayUtil::hkRelArrayUtil(hkRelArrayUtil *this,int param_1)
+hkRelArrayUtil * __thiscall hkRelArrayUtil::hkRelArrayUtil(hkRelArrayUtil *this,int baseSize)
 
 {
   uint uVar1;
   
   this->m_numInfo = 0;
-  uVar1 = param_1 + 0xfU & 0xfffffff0;
+  uVar1 = baseSize + 0xfU & 0xfffffff0;
   this->m_baseSize = uVar1;
   this->m_totalSize = uVar1;
   return this;
@@ -18,7 +18,7 @@ hkRelArrayUtil * __thiscall hkRelArrayUtil::hkRelArrayUtil(hkRelArrayUtil *this,
 // 142BB2A50  addRelArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/relarray/hkrelarrayutil.cpp:19)
 
 void __thiscall
-hkRelArrayUtil::addRelArray(hkRelArrayUtil *this,Var *param_1,Type *param_2,char *param_3)
+hkRelArrayUtil::addRelArray(hkRelArrayUtil *this,Var *srcObj,Type *dstType,char *relArrayMemberName)
 
 {
   Info *pIVar1;
@@ -38,7 +38,7 @@ hkRelArrayUtil::addRelArray(hkRelArrayUtil *this,Var *param_1,Type *param_2,char
   ImplPtr local_28;
   Var local_20;
   
-  pVVar5 = hkReflect::Var::operator[](param_1,&local_20,param_3);
+  pVVar5 = hkReflect::Var::operator[](srcObj,&local_20,relArrayMemberName);
   this_01 = (DataFieldDecl)0x0;
   local_38 = (undefined1  [16])0x0;
   local_28 = (ImplPtr)0x0;
@@ -69,16 +69,16 @@ hkRelArrayUtil::addRelArray(hkRelArrayUtil *this,Var *param_1,Type *param_2,char
               ((Impl *)((ulonglong)local_20.m_impl & 0xfffffffffffffffe));
   }
   if (local_38._0_8_ != 0) {
-    puVar6 = hkReflect::Type::addressGlobal(param_2,FORMAT);
+    puVar6 = hkReflect::Type::addressGlobal(dstType,FORMAT);
     bVar3 = bVar2;
     if (puVar6 != (ulong64 *)0x0) {
       bVar3 = (byte)*puVar6;
     }
     DVar9 = this_01;
     if ((bVar3 & 0xf) == 7) {
-      DVar9 = (DataFieldDecl)param_2;
+      DVar9 = (DataFieldDecl)dstType;
     }
-    FVar7 = hkReflect::Type::findField((Type *)DVar9,local_40,SUB81(param_3,0));
+    FVar7 = hkReflect::Type::findField((Type *)DVar9,local_40,SUB81(relArrayMemberName,0));
     hkReflect::DataFieldDecl::DataFieldDecl(&local_48,*(Type **)FVar7);
     puVar6 = hkReflect::Type::addressGlobal((Type *)local_48,FORMAT);
     if (puVar6 != (ulong64 *)0x0) {
@@ -118,43 +118,43 @@ void * __thiscall hkRelArrayUtil::allocate(hkRelArrayUtil *this)
 {
   int iVar1;
   hkMemoryRouter *phVar2;
-  undefined8 *puVar3;
-  int *piVar4;
-  undefined8 *puVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  int iVar8;
+  undefined8 *dst;
+  int *piVar3;
+  undefined8 *puVar4;
+  uint uVar5;
+  undefined8 *puVar6;
+  int iVar7;
   
-  iVar8 = this->m_totalSize;
+  iVar7 = this->m_totalSize;
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  puVar3 = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,1,iVar8);
-  hkMemUtil::memSet(puVar3,0,(longlong)this->m_totalSize);
-  puVar7 = (undefined8 *)0x0;
-  puVar5 = puVar7;
-  if (puVar3 != (undefined8 *)0x0) {
-    *puVar3 = hkReferencedObject::vftable;
-    puVar3[1] = 0;
-    *(undefined4 *)(puVar3 + 2) = 0x1ffff;
-    puVar5 = puVar3;
+  dst = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,1,iVar7);
+  hkMemUtil::memSet(dst,0,(longlong)this->m_totalSize);
+  puVar6 = (undefined8 *)0x0;
+  puVar4 = puVar6;
+  if (dst != (undefined8 *)0x0) {
+    *dst = hkReferencedObject::vftable;
+    dst[1] = 0;
+    *(undefined4 *)(dst + 2) = 0x1ffff;
+    puVar4 = dst;
   }
-  *(short *)(puVar5 + 2) = (short)this->m_totalSize;
-  *(undefined2 *)((longlong)puVar5 + 0x12) = 0;
-  iVar8 = this->m_baseSize;
+  *(short *)(puVar4 + 2) = (short)this->m_totalSize;
+  *(undefined2 *)((longlong)puVar4 + 0x12) = 0;
+  iVar7 = this->m_baseSize;
   if (0 < this->m_numInfo) {
-    piVar4 = &this->m_info[0].sizeBlock;
+    piVar3 = &this->m_info[0].sizeBlock;
     do {
-      iVar1 = piVar4[1];
-      uVar6 = (int)puVar7 + 1;
-      puVar7 = (undefined8 *)(ulonglong)uVar6;
-      *(short *)((longlong)iVar1 + 2 + (longlong)puVar3) = (short)iVar8 - (short)iVar1;
-      *(short *)((longlong)iVar1 + (longlong)puVar3) = (short)((Info *)(piVar4 + -1))->numElem;
-      iVar8 = iVar8 + *piVar4;
-      piVar4 = piVar4 + 3;
-    } while ((int)uVar6 < this->m_numInfo);
+      iVar1 = piVar3[1];
+      uVar5 = (int)puVar6 + 1;
+      puVar6 = (undefined8 *)(ulonglong)uVar5;
+      *(short *)((longlong)iVar1 + 2 + (longlong)dst) = (short)iVar7 - (short)iVar1;
+      *(short *)((longlong)iVar1 + (longlong)dst) = (short)((Info *)(piVar3 + -1))->numElem;
+      iVar7 = iVar7 + *piVar3;
+      piVar3 = piVar3 + 3;
+    } while ((int)uVar5 < this->m_numInfo);
   }
-  return puVar3;
+  return dst;
 }
 

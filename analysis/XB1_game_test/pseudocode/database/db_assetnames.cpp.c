@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1411829E0  DB_GetXAssetTypeFromTypeName  (database/db_assetnames.cpp:1229)
 
-int __cdecl DB_GetXAssetTypeFromTypeName(char *param_1)
+int __cdecl DB_GetXAssetTypeFromTypeName(char *name)
 
 {
   char *pcVar1;
@@ -31,13 +31,13 @@ int __cdecl DB_GetXAssetTypeFromTypeName(char *param_1)
   uVar4 = 0;
   while( true ) {
     pcVar3 = (char *)*puVar7;
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     if (pcVar3 == (char *)0x0) break;
-    lVar6 = (longlong)param_1 - (longlong)pcVar3;
+    lVar6 = (longlong)name - (longlong)pcVar3;
     lVar5 = 0x7fffffff;
     while( true ) {
       pcVar1 = pcVar3 + lVar6;
@@ -68,9 +68,9 @@ int __cdecl DB_GetXAssetTypeFromTypeName(char *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl DB_DevFastfileIgnoresAssetTypeInMainFF(XAssetType param_1)
+bool __cdecl DB_DevFastfileIgnoresAssetTypeInMainFF(XAssetType type)
 
 {
-  return (param_1 - ASSET_TYPE_SERIALIZEDSHADER & 0xfffffffd) == 0;
+  return (type - ASSET_TYPE_SERIALIZEDSHADER & 0xfffffffd) == 0;
 }
 

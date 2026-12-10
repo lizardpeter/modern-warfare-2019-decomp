@@ -28,14 +28,14 @@ void __cdecl G_Trigger_InitSystem(void)
 // 1413510E0  G_Trigger_Write  (game/g_trigger.cpp:115)
 // global s_numMathTriggers 14c976ff4 HighGlobal uint (4)
 
-void __cdecl G_Trigger_Write(MemoryFile *param_1)
+void __cdecl G_Trigger_Write(MemoryFile *memFile)
 
 {
   uint local_res10 [6];
   
   local_res10[0] = s_numMathTriggers;
-  MemFile_WriteData(param_1,4,local_res10);
-  MemFile_WriteData(param_1,(ulonglong)s_numMathTriggers * 2,s_mathTriggers);
+  MemFile_WriteData(memFile,4,local_res10);
+  MemFile_WriteData(memFile,(ulonglong)s_numMathTriggers * 2,s_mathTriggers);
   return;
 }
 
@@ -43,14 +43,14 @@ void __cdecl G_Trigger_Write(MemoryFile *param_1)
 // 141350AF0  G_Trigger_Read  (game/g_trigger.cpp:122)
 // global s_numMathTriggers 14c976ff4 HighGlobal uint (4)
 
-void __cdecl G_Trigger_Read(SaveGame *param_1)
+void __cdecl G_Trigger_Read(SaveGame *save)
 
 {
   uint local_res8 [8];
   
-  MemFile_ReadData(&param_1->memFile,4,local_res8);
+  MemFile_ReadData(&save->memFile,4,local_res8);
   s_numMathTriggers = local_res8[0];
-  MemFile_ReadData(&param_1->memFile,(ulonglong)local_res8[0] * 2,s_mathTriggers);
+  MemFile_ReadData(&save->memFile,(ulonglong)local_res8[0] * 2,s_mathTriggers);
   return;
 }
 
@@ -72,22 +72,22 @@ void __cdecl G_Trigger_Read(SaveGame *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_IsTriggerModelType(gentity_s *param_1)
+bool __cdecl G_IsTriggerModelType(gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  return (byte)((param_1->r).modelType - 1) < 4;
+  return (byte)((ent->r).modelType - 1) < 4;
 }
 
 
 // 141350B50  G_Trigger_RegisterMathTrigger  (game/g_trigger.cpp:137)
 // global s_numMathTriggers 14c976ff4 HighGlobal uint (4)
 
-void __cdecl G_Trigger_RegisterMathTrigger(ushort param_1)
+void __cdecl G_Trigger_RegisterMathTrigger(ushort entNum)
 
 {
   ulonglong uVar1;
@@ -97,7 +97,7 @@ void __cdecl G_Trigger_RegisterMathTrigger(ushort param_1)
   }
   uVar1 = (ulonglong)s_numMathTriggers;
   s_numMathTriggers = s_numMathTriggers + 1;
-  s_mathTriggers[uVar1].entNum = param_1;
+  s_mathTriggers[uVar1].entNum = entNum;
   return;
 }
 
@@ -105,7 +105,7 @@ void __cdecl G_Trigger_RegisterMathTrigger(ushort param_1)
 // 141351080  G_Trigger_UnRegisterMathTrigger  (game/g_trigger.cpp:151)
 // global s_numMathTriggers 14c976ff4 HighGlobal uint (4)
 
-void __cdecl G_Trigger_UnRegisterMathTrigger(ushort param_1)
+void __cdecl G_Trigger_UnRegisterMathTrigger(ushort entNum)
 
 {
   uint uVar1;
@@ -114,7 +114,7 @@ void __cdecl G_Trigger_UnRegisterMathTrigger(ushort param_1)
   uVar1 = 0;
   if (s_numMathTriggers != 0) {
     pMVar2 = s_mathTriggers;
-    while ((int)pMVar2->entNum != (uint)param_1) {
+    while ((int)pMVar2->entNum != (uint)entNum) {
       uVar1 = uVar1 + 1;
       pMVar2 = pMVar2 + 1;
       if (s_numMathTriggers <= uVar1) {
@@ -150,7 +150,8 @@ void __cdecl G_Trigger_UnRegisterMathTrigger(ushort param_1)
 
 void __cdecl
 G_Trigger_MathTriggerAABBQuery
-          (vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,uint *param_5,ushort *param_6)
+          (vec3_t *aabbMin,vec3_t *aabbMax,int contents,uint maxCollectedEnts,
+          uint *outNumCollectedEnts,ushort *outCollectedEnts)
 
 {
   float fVar1;
@@ -171,7 +172,7 @@ G_Trigger_MathTriggerAABBQuery
     uVar12 = 0x7fffffff;
     do {
       pgVar7 = g_entities;
-      if (param_4 <= *param_5) {
+      if (maxCollectedEnts <= *outNumCollectedEnts) {
         return;
       }
       uVar4 = s_mathTriggers[uVar10].entNum;
@@ -179,7 +180,7 @@ G_Trigger_MathTriggerAABBQuery
               ::TestFlagInternal(&g_entities[(short)uVar4].s.lerp,ACTIVE,0);
       if ((!bVar8) &&
          (bVar2 = pgVar7[(short)uVar4].c.trigger.flags,
-         (param_3 & ((((bVar2 & 0x10) << 7 | bVar2 & 8) << 2 | bVar2 & 2) << 0x10 | bVar2 & 4) * 2)
+         (contents & ((((bVar2 & 0x10) << 7 | bVar2 & 8) << 2 | bVar2 & 2) << 0x10 | bVar2 & 4) * 2)
          != 0)) {
         uVar3 = pgVar7[(short)uVar4].r.modelType;
         if (uVar3 == '\x01') {
@@ -189,13 +190,13 @@ G_Trigger_MathTriggerAABBQuery
           fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[0] +
                   pgVar7[(short)uVar4].r.box.midPoint.v[0];
           fVar11 = auVar5._0_4_;
-          if (((((fVar1 - fVar11 <= param_2->v[0]) && (param_1->v[0] <= fVar1 + fVar11)) &&
+          if (((((fVar1 - fVar11 <= aabbMax->v[0]) && (aabbMin->v[0] <= fVar1 + fVar11)) &&
                (fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[1] +
-                        pgVar7[(short)uVar4].r.box.midPoint.v[1], fVar1 - fVar11 <= param_2->v[1]))
-              && ((param_1->v[1] <= fVar1 + fVar11 &&
+                        pgVar7[(short)uVar4].r.box.midPoint.v[1], fVar1 - fVar11 <= aabbMax->v[1]))
+              && ((aabbMin->v[1] <= fVar1 + fVar11 &&
                   (fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[2] +
-                           pgVar7[(short)uVar4].r.box.midPoint.v[2], fVar1 - fVar11 <= param_2->v[2]
-                  )))) && (param_1->v[2] <= fVar1 + fVar11)) {
+                           pgVar7[(short)uVar4].r.box.midPoint.v[2], fVar1 - fVar11 <= aabbMax->v[2]
+                  )))) && (aabbMin->v[2] <= fVar1 + fVar11)) {
 LAB_1413508dc:
             if (((short)uVar4 < 0) || (0xffff < (uint)(int)(short)uVar4)) {
                     /* WARNING: Subroutine does not return */
@@ -203,8 +204,8 @@ LAB_1413508dc:
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            param_6[*param_5] = uVar4;
-            *param_5 = *param_5 + 1;
+            outCollectedEnts[*outNumCollectedEnts] = uVar4;
+            *outNumCollectedEnts = *outNumCollectedEnts + 1;
           }
         }
         else if (uVar3 == '\x02') {
@@ -216,18 +217,18 @@ LAB_1413508dc:
           auVar6 = vmaxss_avx(auVar6,ZEXT416((uint)pgVar7[(short)uVar4].r.box.halfSize.v[2]));
           fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[0];
           fVar11 = (float)(auVar5._0_4_ & uVar12) + auVar6._0_4_;
-          if (((fVar1 - fVar11 <= param_2->v[0]) && (param_1->v[0] <= fVar1 + fVar11)) &&
-             ((fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[1], fVar1 - fVar11 <= param_2->v[1] &&
-              (((param_1->v[1] <= fVar1 + fVar11 &&
-                (fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[2], fVar1 - fVar11 <= param_2->v[2])
-                ) && (param_1->v[2] <= fVar1 + fVar11)))))) goto LAB_1413508dc;
+          if (((fVar1 - fVar11 <= aabbMax->v[0]) && (aabbMin->v[0] <= fVar1 + fVar11)) &&
+             ((fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[1], fVar1 - fVar11 <= aabbMax->v[1] &&
+              (((aabbMin->v[1] <= fVar1 + fVar11 &&
+                (fVar1 = pgVar7[(short)uVar4].r.currentOrigin.v[2], fVar1 - fVar11 <= aabbMax->v[2])
+                ) && (aabbMin->v[2] <= fVar1 + fVar11)))))) goto LAB_1413508dc;
         }
         else if (uVar3 == '\x03') {
           fVar1 = pgVar7[(short)uVar4].r.box.halfSize.v[0];
           fVar11 = pgVar7[(short)uVar4].r.currentOrigin.v[0];
-          if (((fVar11 - fVar1 <= param_2->v[0]) && (param_1->v[0] <= fVar11 + fVar1)) &&
-             ((fVar11 = pgVar7[(short)uVar4].r.currentOrigin.v[1], fVar11 - fVar1 <= param_2->v[1]
-              && (param_1->v[1] <= fVar11 + fVar1)))) goto LAB_1413508dc;
+          if (((fVar11 - fVar1 <= aabbMax->v[0]) && (aabbMin->v[0] <= fVar11 + fVar1)) &&
+             ((fVar11 = pgVar7[(short)uVar4].r.currentOrigin.v[1], fVar11 - fVar1 <= aabbMax->v[1]
+              && (aabbMin->v[1] <= fVar11 + fVar1)))) goto LAB_1413508dc;
         }
       }
       uVar9 = (int)uVar10 + 1;
@@ -279,28 +280,28 @@ LAB_1413508dc:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Trigger(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Trigger(gentity_s *self,gentity_s *other)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  longlong lVar3;
-  ushort uVar4;
+  scrContext_t *scrContext;
+  longlong lVar2;
+  ushort uVar3;
   
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar3 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
-  if (0x7ff < (uint)lVar3) {
+  lVar2 = ((longlong)self - (longlong)g_entities) / 0x5b0;
+  if (0x7ff < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar4 = (ushort)lVar3;
-  if (0x7ff < uVar4) {
+  uVar3 = (ushort)lVar2;
+  if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -311,14 +312,14 @@ void __cdecl G_Trigger(gentity_s *param_1,gentity_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar4].r.isInUse != g_entityIsInUse[(short)uVar4]) {
+  if (g_entities[(short)uVar3].r.isInUse != g_entityIsInUse[(short)uVar3]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar4] == '\0') {
+  if (g_entityIsInUse[(short)uVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( G_GetEntityIndex( self ) ))","%s");
@@ -328,15 +329,15 @@ void __cdecl G_Trigger(gentity_s *param_1,gentity_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar3 = ((longlong)param_2 - (longlong)g_entities) / 0x5b0;
-  if (0x7ff < (uint)lVar3) {
+  lVar2 = ((longlong)other - (longlong)g_entities) / 0x5b0;
+  if (0x7ff < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar4 = (ushort)lVar3;
-  if (0x7ff < uVar4) {
+  uVar3 = (ushort)lVar2;
+  if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -347,32 +348,32 @@ void __cdecl G_Trigger(gentity_s *param_1,gentity_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar4].r.isInUse != g_entityIsInUse[(short)uVar4]) {
+  if (g_entities[(short)uVar3].r.isInUse != g_entityIsInUse[(short)uVar3]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar4] == '\0') {
+  if (g_entityIsInUse[(short)uVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( G_GetEntityIndex( other ) ))","%s");
   }
-  psVar2 = ScriptContext_Server();
-  iVar1 = Scr_IsSystemActive(psVar2,'\x01');
+  scrContext = ScriptContext_Server();
+  iVar1 = Scr_IsSystemActive(scrContext,'\x01');
   if (iVar1 != 0) {
-    lVar3 = (longlong)level.pendingTriggerListSize;
+    lVar2 = (longlong)level.pendingTriggerListSize;
     if (level.pendingTriggerListSize == 0x200) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"","MAX_TRIGGER_LIST_SIZE exceeded");
     }
     level.pendingTriggerListSize = level.pendingTriggerListSize + 1;
-    level.pendingTriggerList[lVar3].entnum = (param_1->s).number;
-    level.pendingTriggerList[lVar3].otherEntnum = (param_2->s).number;
-    level.pendingTriggerList[lVar3].useCount = param_1->useCount;
-    level.pendingTriggerList[lVar3].otherUseCount = param_2->useCount;
+    level.pendingTriggerList[lVar2].entnum = (self->s).number;
+    level.pendingTriggerList[lVar2].otherEntnum = (other->s).number;
+    level.pendingTriggerList[lVar2].useCount = self->useCount;
+    level.pendingTriggerList[lVar2].otherUseCount = other->useCount;
   }
   return;
 }
@@ -396,22 +397,22 @@ void __cdecl G_Trigger(gentity_s *param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl UpdateTriggerContents(gentity_s *param_1)
+void __cdecl UpdateTriggerContents(gentity_s *self)
 
 {
   byte bVar1;
-  int iVar2;
-  uint uVar3;
+  int contents;
+  uint uVar2;
   
-  bVar1 = (param_1->c).trigger.flags;
-  iVar2 = ((((bVar1 & 0x10) << 7 | bVar1 & 8) << 2 | bVar1 & 2) << 0x10 | bVar1 & 4) * 2;
-  uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_1);
-  if (uVar3 != 0xffffffff) {
-    Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,uVar3,iVar2);
+  bVar1 = (self->c).trigger.flags;
+  contents = ((((bVar1 & 0x10) << 7 | bVar1 & 8) << 2 | bVar1 & 2) << 0x10 | bVar1 & 4) * 2;
+  uVar2 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,self);
+  if (uVar2 != 0xffffffff) {
+    Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,uVar2,contents);
   }
-  uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_SERVER_DETAIL,param_1);
-  if (uVar3 != 0xffffffff) {
-    Physics_SetInstanceContents(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,iVar2);
+  uVar2 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_SERVER_DETAIL,self);
+  if (uVar2 != 0xffffffff) {
+    Physics_SetInstanceContents(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar2,contents);
   }
   return;
 }
@@ -434,7 +435,7 @@ void __cdecl UpdateTriggerContents(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl InitTrigger(gentity_s *param_1)
+bool __cdecl InitTrigger(gentity_s *self)
 
 {
   uchar *puVar1;
@@ -443,15 +444,15 @@ bool __cdecl InitTrigger(gentity_s *param_1)
   vec3_t *pvVar4;
   vec3_t local_20 [2];
   
-  if ((param_1->spawnflags & 0x180U) == 0x80) {
-    G_FreeEntity(param_1);
+  if ((self->spawnflags & 0x180U) == 0x80) {
+    G_FreeEntity(self);
     return false;
   }
-  bVar2 = SV_Game_SetTriggerModel(param_1);
+  bVar2 = SV_Game_SetTriggerModel(self);
   if (!bVar2) {
-    Trajectory_GetTrBase(&(param_1->s).lerp.pos,local_20);
+    Trajectory_GetTrBase(&(self->s).lerp.pos,local_20);
     Com_PrintError(1,"Killing trigger at (%f %f %f) because the brush model is invalid.\n");
-    G_FreeEntity(param_1);
+    G_FreeEntity(self);
     pvVar4 = local_20;
     for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
       *(undefined1 *)pvVar4 = 0;
@@ -459,13 +460,13 @@ bool __cdecl InitTrigger(gentity_s *param_1)
     }
     return false;
   }
-  puVar1 = &(param_1->c).trigger.flags;
+  puVar1 = &(self->c).trigger.flags;
   *puVar1 = *puVar1 | 0x1e;
-  (param_1->r).svFlags = '\x01';
-  UpdateTriggerContents(param_1);
-  if (param_1->model == 0) {
+  (self->r).svFlags = '\x01';
+  UpdateTriggerContents(self);
+  if (self->model == 0) {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0xc);
+    ::SetFlagInternal(&(self->s).lerp,ACTIVE,0xc);
   }
   return true;
 }
@@ -488,7 +489,7 @@ bool __cdecl InitTrigger(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl InitSentientTrigger(gentity_s *param_1)
+void __cdecl InitSentientTrigger(gentity_s *self)
 
 {
   uchar *puVar1;
@@ -496,30 +497,30 @@ void __cdecl InitSentientTrigger(gentity_s *param_1)
   byte bVar3;
   bool bVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  uVar2 = param_1->spawnflags;
-  bVar3 = (param_1->c).trigger.flags & 0xe1;
-  (param_1->c).trigger.flags = bVar3;
+  uVar2 = self->spawnflags;
+  bVar3 = (self->c).trigger.flags & 0xe1;
+  (self->c).trigger.flags = bVar3;
   if ((uVar2 & 8) == 0) {
     bVar3 = bVar3 | 0x10;
-    (param_1->c).trigger.flags = bVar3;
+    (self->c).trigger.flags = bVar3;
   }
   if ((uVar2 & 7) != 0) {
-    (param_1->c).trigger.flags = bVar3 | 2;
+    (self->c).trigger.flags = bVar3 | 2;
   }
   if ((uVar2 & 0x10) != 0) {
     bVar4 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
     if (bVar4) {
-      puVar1 = &(param_1->c).trigger.flags;
+      puVar1 = &(self->c).trigger.flags;
       *puVar1 = *puVar1 | 4;
     }
   }
-  UpdateTriggerContents(param_1);
-  SV_LinkEntity(param_1);
+  UpdateTriggerContents(self);
+  SV_LinkEntity(self);
   return;
 }
 
@@ -541,39 +542,39 @@ void __cdecl InitSentientTrigger(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Trigger_IsTeamTrigger(gentity_s *param_1,team_t param_2)
+bool __cdecl G_Trigger_IsTeamTrigger(gentity_s *self,team_t team)
 
 {
   undefined7 in_register_00000011;
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (3 < (byte)((param_1->r).modelType - 1)) {
+  if (3 < (byte)((self->r).modelType - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x193,
                        ASSERT_TYPE_ASSERT,"( G_IsTriggerModelType( self ) )","%s");
   }
-  if (((param_1->c).trigger.flags & 2) == 0) {
+  if (((self->c).trigger.flags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"( self->c.trigger.flags & (1<<1) )","%s");
   }
-  iVar1 = (int)CONCAT71(in_register_00000011,param_2);
+  iVar1 = (int)CONCAT71(in_register_00000011,team);
   if (iVar1 != 0) {
     if (iVar1 == 1) {
-      return (bool)((byte)param_1->spawnflags & 1);
+      return (bool)((byte)self->spawnflags & 1);
     }
     if (iVar1 != 2) {
       if (iVar1 - 3U < 2) {
-        return (bool)((byte)((uint)param_1->spawnflags >> 2) & 1);
+        return (bool)((byte)((uint)self->spawnflags >> 2) & 1);
       }
       return false;
     }
-    return (bool)((byte)((uint)param_1->spawnflags >> 1) & 1);
+    return (bool)((byte)((uint)self->spawnflags >> 1) & 1);
   }
   return true;
 }
@@ -596,11 +597,11 @@ bool __cdecl G_Trigger_IsTeamTrigger(gentity_s *param_1,team_t param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl multi_trigger(gentity_s *param_1,gentity_s *param_2)
+void __cdecl multi_trigger(gentity_s *ent,gentity_s *activator)
 
 {
-  if ((param_1->spawnflags & 0x40) != 0) {
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x20000;
+  if ((ent->spawnflags & 0x40) != 0) {
+    (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x20000;
   }
   return;
 }
@@ -623,12 +624,12 @@ void __cdecl multi_trigger(gentity_s *param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_MultiTouch(gentity_s *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_Trigger_MultiTouch(gentity_s *self,gentity_s *other,int bTouched)
 
 {
-  G_Trigger(param_1,param_2);
-  if ((param_1->spawnflags & 0x40) != 0) {
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x20000;
+  G_Trigger(self,other);
+  if ((self->spawnflags & 0x40) != 0) {
+    (self->flags).m_flags[0] = (self->flags).m_flags[0] | 0x20000;
   }
   return;
 }
@@ -663,23 +664,23 @@ void __cdecl G_Trigger_MultiTouch(gentity_s *param_1,gentity_s *param_2,int para
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SP_trigger_multiple(gentity_s *param_1)
+void __cdecl SP_trigger_multiple(gentity_s *ent)
 
 {
   bool bVar1;
   int iVar2;
   float local_res8 [8];
   
-  param_1->handler = '\x04';
+  ent->handler = '\x04';
   if (level.spawnVar.spawnVarsValid != false) {
     iVar2 = G_SpawnFloat(0x499,"",local_res8);
     if ((iVar2 != 0) && (local_res8[0] <= 0.0)) {
-      param_1->spawnflags = param_1->spawnflags | 0x40;
+      ent->spawnflags = ent->spawnflags | 0x40;
     }
   }
-  bVar1 = InitTrigger(param_1);
+  bVar1 = InitTrigger(ent);
   if (bVar1) {
-    InitSentientTrigger(param_1);
+    InitSentientTrigger(ent);
     return;
   }
   return;
@@ -720,14 +721,14 @@ void __cdecl SP_trigger_multiple(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SP_trigger_radius(gentity_s *param_1)
+void __cdecl SP_trigger_radius(gentity_s *ent)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  ulonglong uVar5;
+  scrContext_t *scrContext;
+  ulonglong uVar4;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [2];
@@ -743,42 +744,42 @@ void __cdecl SP_trigger_radius(gentity_s *param_1)
     }
   }
   else {
-    psVar4 = ScriptContext_Server();
-    uVar3 = Scr_GetNumParam(psVar4);
+    scrContext = ScriptContext_Server();
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 5) {
-      Scr_Error(COM_ERR_3431,psVar4,
+      Scr_Error(COM_ERR_3431,scrContext,
                 "USAGE: spawn( \"trigger_radius\", <origin>, <spawnflags>, <radius>, <height> )");
     }
-    local_res10[0] = Scr_GetFloat(psVar4,3);
-    local_res8[0] = Scr_GetFloat(psVar4,4);
+    local_res10[0] = Scr_GetFloat(scrContext,3);
+    local_res8[0] = Scr_GetFloat(scrContext,4);
   }
-  param_1->handler = '\x04';
-  (param_1->r).box.midPoint.v[2] = local_res8[0] * 0.5;
-  *(undefined8 *)&(param_1->r).box.midPoint = 0;
-  (param_1->r).box.halfSize.v[0] = local_res10[0];
-  (param_1->r).box.halfSize.v[1] = local_res10[0];
-  (param_1->r).box.halfSize.v[2] = local_res8[0] * 0.5;
-  if ((param_1->r).isLinked != '\0') {
+  ent->handler = '\x04';
+  (ent->r).box.midPoint.v[2] = local_res8[0] * 0.5;
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  (ent->r).box.halfSize.v[0] = local_res10[0];
+  (ent->r).box.halfSize.v[1] = local_res10[0];
+  (ent->r).box.halfSize.v[2] = local_res8[0] * 0.5;
+  if ((ent->r).isLinked != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(!ent->r.isLinked)","%s");
   }
-  (param_1->r).modelType = '\x01';
-  (param_1->r).svFlags = '\x01';
+  (ent->r).modelType = '\x01';
+  (ent->r).svFlags = '\x01';
   if (level.spawnVar.spawnVarsValid != false) {
     iVar2 = G_SpawnFloat(0x499,"",local_res18);
     if ((iVar2 != 0) && (local_res18[0] <= 0.0)) {
-      param_1->spawnflags = param_1->spawnflags | 0x40;
+      ent->spawnflags = ent->spawnflags | 0x40;
     }
   }
-  InitSentientTrigger(param_1);
-  uVar1 = truncate_cast<unsigned_short,short>((param_1->s).number);
+  InitSentientTrigger(ent);
+  uVar1 = truncate_cast<unsigned_short,short>((ent->s).number);
   if (0x1ff < s_numMathTriggers) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7980);
   }
-  uVar5 = (ulonglong)s_numMathTriggers;
+  uVar4 = (ulonglong)s_numMathTriggers;
   s_numMathTriggers = s_numMathTriggers + 1;
-  s_mathTriggers[uVar5].entNum = uVar1;
+  s_mathTriggers[uVar4].entNum = uVar1;
   return;
 }
 
@@ -817,14 +818,14 @@ void __cdecl SP_trigger_radius(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SP_trigger_rotatable_radius(gentity_s *param_1)
+void __cdecl SP_trigger_rotatable_radius(gentity_s *ent)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  ulonglong uVar5;
+  scrContext_t *scrContext;
+  ulonglong uVar4;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [2];
@@ -840,43 +841,43 @@ void __cdecl SP_trigger_rotatable_radius(gentity_s *param_1)
     }
   }
   else {
-    psVar4 = ScriptContext_Server();
-    uVar3 = Scr_GetNumParam(psVar4);
+    scrContext = ScriptContext_Server();
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 5) {
-      Scr_Error(COM_ERR_3432,psVar4,
+      Scr_Error(COM_ERR_3432,scrContext,
                 "USAGE: spawn( \"trigger_rotatable_radius\", <origin>, <spawnflags>, <radius>, <height> )"
                );
     }
-    local_res10[0] = Scr_GetFloat(psVar4,3);
-    local_res8[0] = Scr_GetFloat(psVar4,4);
+    local_res10[0] = Scr_GetFloat(scrContext,3);
+    local_res8[0] = Scr_GetFloat(scrContext,4);
   }
-  param_1->handler = '\x04';
-  (param_1->r).box.midPoint.v[2] = local_res8[0] * 0.5;
-  *(undefined8 *)&(param_1->r).box.midPoint = 0;
-  (param_1->r).box.halfSize.v[0] = local_res10[0];
-  (param_1->r).box.halfSize.v[1] = local_res10[0];
-  (param_1->r).box.halfSize.v[2] = local_res8[0] * 0.5;
-  if ((param_1->r).isLinked != '\0') {
+  ent->handler = '\x04';
+  (ent->r).box.midPoint.v[2] = local_res8[0] * 0.5;
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  (ent->r).box.halfSize.v[0] = local_res10[0];
+  (ent->r).box.halfSize.v[1] = local_res10[0];
+  (ent->r).box.halfSize.v[2] = local_res8[0] * 0.5;
+  if ((ent->r).isLinked != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x21b,
                        ASSERT_TYPE_ASSERT,"(!ent->r.isLinked)","%s");
   }
-  (param_1->r).modelType = '\x02';
-  (param_1->r).svFlags = '\x01';
+  (ent->r).modelType = '\x02';
+  (ent->r).svFlags = '\x01';
   if (level.spawnVar.spawnVarsValid != false) {
     iVar2 = G_SpawnFloat(0x499,"",local_res18);
     if ((iVar2 != 0) && (local_res18[0] <= 0.0)) {
-      param_1->spawnflags = param_1->spawnflags | 0x40;
+      ent->spawnflags = ent->spawnflags | 0x40;
     }
   }
-  InitSentientTrigger(param_1);
-  uVar1 = truncate_cast<unsigned_short,short>((param_1->s).number);
+  InitSentientTrigger(ent);
+  uVar1 = truncate_cast<unsigned_short,short>((ent->s).number);
   if (0x1ff < s_numMathTriggers) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7980);
   }
-  uVar5 = (ulonglong)s_numMathTriggers;
+  uVar4 = (ulonglong)s_numMathTriggers;
   s_numMathTriggers = s_numMathTriggers + 1;
-  s_mathTriggers[uVar5].entNum = uVar1;
+  s_mathTriggers[uVar4].entNum = uVar1;
   return;
 }
 
@@ -911,7 +912,7 @@ void __cdecl SP_trigger_rotatable_radius(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SP_trigger_disk(gentity_s *param_1)
+void __cdecl SP_trigger_disk(gentity_s *ent)
 
 {
   ushort uVar1;
@@ -925,27 +926,27 @@ void __cdecl SP_trigger_disk(gentity_s *param_1)
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7e80);
   }
   local_res8[0] = local_res8[0] + 64.0;
-  param_1->handler = '\x04';
-  *(undefined8 *)&(param_1->r).box.midPoint = 0;
-  (param_1->r).box.midPoint.v[2] = 0.0;
-  (param_1->r).box.halfSize.v[0] = local_res8[0];
-  (param_1->r).box.halfSize.v[1] = local_res8[0];
-  (param_1->r).box.halfSize.v[2] = 100000.0;
-  if ((param_1->r).isLinked != '\0') {
+  ent->handler = '\x04';
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  (ent->r).box.midPoint.v[2] = 0.0;
+  (ent->r).box.halfSize.v[0] = local_res8[0];
+  (ent->r).box.halfSize.v[1] = local_res8[0];
+  (ent->r).box.halfSize.v[2] = 100000.0;
+  if ((ent->r).isLinked != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(!ent->r.isLinked)","%s");
   }
-  (param_1->r).modelType = '\x03';
-  (param_1->r).svFlags = '\x01';
+  (ent->r).modelType = '\x03';
+  (ent->r).svFlags = '\x01';
   if (level.spawnVar.spawnVarsValid != false) {
     iVar2 = G_SpawnFloat(0x499,"",local_res10);
     if ((iVar2 != 0) && (local_res10[0] <= 0.0)) {
-      param_1->spawnflags = param_1->spawnflags | 0x40;
+      ent->spawnflags = ent->spawnflags | 0x40;
     }
   }
-  InitSentientTrigger(param_1);
-  uVar1 = truncate_cast<unsigned_short,short>((param_1->s).number);
+  InitSentientTrigger(ent);
+  uVar1 = truncate_cast<unsigned_short,short>((ent->s).number);
   if (0x1ff < s_numMathTriggers) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7980);
   }
@@ -989,7 +990,7 @@ void __cdecl SP_trigger_disk(gentity_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_Trigger_HurtTouch(gentity_s *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_Trigger_HurtTouch(gentity_s *self,gentity_s *other,int bTouched)
 
 {
   int iVar1;
@@ -998,14 +999,14 @@ void __cdecl G_Trigger_HurtTouch(gentity_s *param_1,gentity_s *param_2,int param
   undefined2 local_res10 [4];
   
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_2->s).lerp,ACTIVE,0x10);
+          ::TestFlagInternal(&(other->s).lerp,ACTIVE,0x10);
   if (((bVar2) &&
-      ((((param_1->spawnflags & 2) == 0 || (param_2->actor == (actor_s *)0x0)) ||
+      ((((self->spawnflags & 2) == 0 || (other->actor == (actor_s *)0x0)) ||
        (bVar2 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER), !bVar2)))) &&
-     ((param_1->c).item[0].clipAmmoCount[1] <= level.time)) {
+     ((self->c).item[0].clipAmmoCount[1] <= level.time)) {
     Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
-    G_Trigger(param_1,param_2);
-    iVar1 = param_2->health;
+    G_Trigger(self,other);
+    iVar1 = other->health;
     if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xb1,
@@ -1013,24 +1014,24 @@ void __cdecl G_Trigger_HurtTouch(gentity_s *param_1,gentity_s *param_2,int param
     }
     local_res10[0] = 0;
     (**(code **)(GCombat::ms_gCombatSystem->_padding_ + 0x10))
-              (GCombat::ms_gCombatSystem,param_2,param_1,param_1,0,0,(param_1->c).spawner.count,0,
-               0xf,&NULL_WEAPON,0,0,0,0,0,0,local_res10);
-    if (iVar1 != param_2->health) {
-      if ((param_1->spawnflags & 0x10) == 0) {
+              (GCombat::ms_gCombatSystem,other,self,self,0,0,(self->c).spawner.count,0,0xf,
+               &NULL_WEAPON,0,0,0,0,0,0,local_res10);
+    if (iVar1 != other->health) {
+      if ((self->spawnflags & 0x10) == 0) {
         if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                              "%s\n\tAccessing frame duration before it\'s been set");
         }
-        (param_1->c).item[0].clipAmmoCount[1] = level.frameDuration + level.time;
+        (self->c).item[0].clipAmmoCount[1] = level.frameDuration + level.time;
       }
       else {
-        (param_1->c).item[0].clipAmmoCount[1] = level.time + 1000;
+        (self->c).item[0].clipAmmoCount[1] = level.time + 1000;
       }
     }
-    if ((param_2->health < 1) && (((param_2->s).eType - ET_PLAYER & 0xffef) == 0)) {
-      ppVar3 = G_GetEntityPlayerState(param_2);
+    if ((other->health < 1) && (((other->s).eType - ET_PLAYER & 0xffef) == 0)) {
+      ppVar3 = G_GetEntityPlayerState(other);
       if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x290,
@@ -1039,14 +1040,14 @@ void __cdecl G_Trigger_HurtTouch(gentity_s *param_1,gentity_s *param_2,int param
       GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
       SetFlagInternal(&ppVar3->otherFlags,GameModeFlagValues::ms_mpValue,0x32);
     }
-    if ((param_1->spawnflags & 0x20) != 0) {
-      if (param_1->handler != '\x06') {
+    if ((self->spawnflags & 0x20) != 0) {
+      if (self->handler != '\x06') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x297,
                            ASSERT_TYPE_ASSERT,"(self->handler == ENT_HANDLER_TRIGGER_HURT_TOUCH)",
                            "%s");
       }
-      param_1->handler = '\x05';
+      self->handler = '\x05';
     }
   }
   return;
@@ -1070,19 +1071,19 @@ void __cdecl G_Trigger_HurtTouch(gentity_s *param_1,gentity_s *param_2,int param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_HurtUse(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3)
+void __cdecl G_Trigger_HurtUse(gentity_s *self,gentity_s *other,gentity_s *activator)
 
 {
-  if (param_1->handler == '\x06') {
-    param_1->handler = '\x05';
+  if (self->handler == '\x06') {
+    self->handler = '\x05';
     return;
   }
-  if (param_1->handler != '\x05') {
+  if (self->handler != '\x05') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,"(self->handler == ENT_HANDLER_TRIGGER_HURT)","%s");
   }
-  param_1->handler = '\x06';
+  self->handler = '\x06';
   return;
 }
 
@@ -1104,22 +1105,22 @@ void __cdecl G_Trigger_HurtUse(gentity_s *param_1,gentity_s *param_2,gentity_s *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_HurtSpawn(gentity_s *param_1)
+void __cdecl G_Trigger_HurtSpawn(gentity_s *self)
 
 {
   uchar *puVar1;
   bool bVar2;
   
-  bVar2 = InitTrigger(param_1);
+  bVar2 = InitTrigger(self);
   if (bVar2) {
-    if ((param_1->c).spawner.count == 0) {
-      (param_1->c).spawner.count = 5;
+    if ((self->c).spawner.count == 0) {
+      (self->c).spawner.count = 5;
     }
-    puVar1 = &(param_1->c).trigger.flags;
+    puVar1 = &(self->c).trigger.flags;
     *puVar1 = *puVar1 | 0x1e;
-    UpdateTriggerContents(param_1);
-    SV_LinkEntity(param_1);
-    param_1->handler = ((param_1->spawnflags & 1) == 0) + '\x05';
+    UpdateTriggerContents(self);
+    SV_LinkEntity(self);
+    self->handler = ((self->spawnflags & 1) == 0) + '\x05';
   }
   return;
 }
@@ -1142,16 +1143,16 @@ void __cdecl G_Trigger_HurtSpawn(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_OnceSpawn(gentity_s *param_1)
+void __cdecl G_Trigger_OnceSpawn(gentity_s *ent)
 
 {
   bool bVar1;
   
-  param_1->spawnflags = param_1->spawnflags | 0x40;
-  param_1->handler = '\x04';
-  bVar1 = InitTrigger(param_1);
+  ent->spawnflags = ent->spawnflags | 0x40;
+  ent->handler = '\x04';
+  bVar1 = InitTrigger(ent);
   if (bVar1) {
-    InitSentientTrigger(param_1);
+    InitSentientTrigger(ent);
     return;
   }
   return;
@@ -1175,7 +1176,7 @@ void __cdecl G_Trigger_OnceSpawn(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_ActivateDamage(gentity_s *param_1,gentity_s *param_2,int param_3,int param_4)
+void __cdecl G_Trigger_ActivateDamage(gentity_s *pEnt,gentity_s *pOther,int iDamage,int iMOD)
 
 {
   int iVar1;
@@ -1183,28 +1184,27 @@ void __cdecl G_Trigger_ActivateDamage(gentity_s *param_1,gentity_s *param_2,int 
   uint uVar3;
   int iVar4;
   
-  iVar1 = (param_1->c).item[0].ammoCount;
-  if (((((((iVar1 < 1) || (iVar1 <= param_3)) &&
-         ((uVar3 = param_1->spawnflags, (uVar3 & 1) == 0 || (param_4 != 1)))) &&
-        (((uVar3 & 2) == 0 || (param_4 != 2)))) && (((uVar3 & 4) == 0 || (3 < param_4 - 4U)))) &&
+  iVar1 = (pEnt->c).item[0].ammoCount;
+  if (((((((iVar1 < 1) || (iVar1 <= iDamage)) &&
+         ((uVar3 = pEnt->spawnflags, (uVar3 & 1) == 0 || (iMOD != 1)))) &&
+        (((uVar3 & 2) == 0 || (iMOD != 2)))) && (((uVar3 & 4) == 0 || (3 < iMOD - 4U)))) &&
       (((uVar3 & 8) == 0 ||
-       (((param_4 != 3 && (param_4 != 0x10)) &&
-        ((bVar2 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER), bVar2 || (3 < param_4 - 4U)))
-        ))))) &&
-     ((((uVar3 = param_1->spawnflags, (uVar3 & 0x10) == 0 || ((param_4 - 5U & 0xfffffffd) != 0)) &&
-       (((uVar3 & 0x20) == 0 || (param_4 != 8)))) &&
-      (((uVar3 >> 8 & 1) == 0 || ((param_4 != 0 && (3 < param_4 - 0xcU)))))))) {
-    iVar1 = (param_1->c).item[0].clipAmmoCount[0];
-    iVar4 = param_1->health - param_3;
-    param_1->health = iVar4;
+       (((iMOD != 3 && (iMOD != 0x10)) &&
+        ((bVar2 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER), bVar2 || (3 < iMOD - 4U))))))
+      )) && ((((uVar3 = pEnt->spawnflags, (uVar3 & 0x10) == 0 || ((iMOD - 5U & 0xfffffffd) != 0)) &&
+              (((uVar3 & 0x20) == 0 || (iMOD != 8)))) &&
+             (((uVar3 >> 8 & 1) == 0 || ((iMOD != 0 && (3 < iMOD - 0xcU)))))))) {
+    iVar1 = (pEnt->c).item[0].clipAmmoCount[0];
+    iVar4 = pEnt->health - iDamage;
+    pEnt->health = iVar4;
     if ((iVar1 == 0) || (iVar1 <= 32000 - iVar4)) {
-      if (param_4 != -1) {
-        G_Trigger(param_1,param_2);
-        uVar3 = param_1->spawnflags;
+      if (iMOD != -1) {
+        G_Trigger(pEnt,pOther);
+        uVar3 = pEnt->spawnflags;
       }
-      param_1->health = 32000;
+      pEnt->health = 32000;
       if ((uVar3 >> 9 & 1) != 0) {
-        (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x20000;
+        (pEnt->flags).m_flags[0] = (pEnt->flags).m_flags[0] | 0x20000;
       }
     }
   }
@@ -1229,24 +1229,24 @@ void __cdecl G_Trigger_ActivateDamage(gentity_s *param_1,gentity_s *param_2,int 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Trigger_DamageUse(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3)
+void __cdecl G_Trigger_DamageUse(gentity_s *pEnt,gentity_s *pOther,gentity_s *pActivator)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = (param_1->c).item[0].ammoCount;
-  iVar2 = (param_1->c).item[0].clipAmmoCount[0] + 1;
+  iVar1 = (pEnt->c).item[0].ammoCount;
+  iVar2 = (pEnt->c).item[0].clipAmmoCount[0] + 1;
   if ((iVar1 < 1) || (iVar1 <= iVar2)) {
-    if ((param_1->spawnflags & 8) != 0) {
+    if ((pEnt->spawnflags & 8) != 0) {
       Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
     }
-    iVar1 = (param_1->c).item[0].clipAmmoCount[0];
-    iVar2 = param_1->health - iVar2;
-    param_1->health = iVar2;
+    iVar1 = (pEnt->c).item[0].clipAmmoCount[0];
+    iVar2 = pEnt->health - iVar2;
+    pEnt->health = iVar2;
     if (((iVar1 == 0) || (iVar1 <= 32000 - iVar2)) &&
-       (param_1->health = 32000, (param_1->spawnflags & 0x200U) != 0)) {
-      (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x20000;
+       (pEnt->health = 32000, (pEnt->spawnflags & 0x200U) != 0)) {
+      (pEnt->flags).m_flags[0] = (pEnt->flags).m_flags[0] | 0x20000;
     }
   }
   return;
@@ -1273,13 +1273,13 @@ void __cdecl G_Trigger_DamageUse(gentity_s *param_1,gentity_s *param_2,gentity_s
 
 void __cdecl
 G_Trigger_DamagePain
-          (gentity_s *param_1,gentity_s *param_2,int param_3,vec3_t *param_4,int param_5,
-          vec3_t *param_6,hitLocation_t param_7,Weapon *param_8,bool param_9)
+          (gentity_s *pSelf,gentity_s *pAttacker,int iDamage,vec3_t *vPoint,int iMod,vec3_t *vDir,
+          hitLocation_t hitLoc,Weapon *r_weapon,bool isAlternate)
 
 {
-  G_Trigger_ActivateDamage(param_1,param_2,param_3,param_5);
-  if ((param_1->c).item[0].clipAmmoCount[0] == 0) {
-    param_1->health = 32000;
+  G_Trigger_ActivateDamage(pSelf,pAttacker,iDamage,iMod);
+  if ((pSelf->c).item[0].clipAmmoCount[0] == 0) {
+    pSelf->health = 32000;
   }
   return;
 }
@@ -1304,14 +1304,14 @@ G_Trigger_DamagePain
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
 void __cdecl
-G_Trigger_DamageDie(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,int param_4,int param_5
-                   ,int param_6,Weapon *param_7,bool param_8,vec3_t *param_9,hitLocation_t param_10,
-                   int param_11)
+G_Trigger_DamageDie(gentity_s *pSelf,gentity_s *pInflictor,gentity_s *pAttacker,int iDamage,
+                   int iDamageFlags,int iMod,Weapon *r_weapon,bool isAlternate,vec3_t *vDir,
+                   hitLocation_t hitLoc,int timeOffset)
 
 {
-  G_Trigger_ActivateDamage(param_1,param_3,param_4,param_6);
-  if ((param_1->c).item[0].clipAmmoCount[0] == 0) {
-    param_1->health = 32000;
+  G_Trigger_ActivateDamage(pSelf,pAttacker,iDamage,iMod);
+  if ((pSelf->c).item[0].clipAmmoCount[0] == 0) {
+    pSelf->health = 32000;
   }
   return;
 }
@@ -1346,28 +1346,28 @@ G_Trigger_DamageDie(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,int
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Trigger_DamageSpawn(gentity_s *param_1)
+void __cdecl G_Trigger_DamageSpawn(gentity_s *pSelf)
 
 {
   bool bVar1;
   int iVar2;
   float local_res8 [8];
   
-  G_SpawnInt(0x19,"0",(param_1->c).item[0].clipAmmoCount);
-  G_SpawnInt(0x440,"0",&(param_1->c).actorInfo.spawnTime);
-  param_1->health = 32000;
+  G_SpawnInt(0x19,"0",(pSelf->c).item[0].clipAmmoCount);
+  G_SpawnInt(0x440,"0",&(pSelf->c).actorInfo.spawnTime);
+  pSelf->health = 32000;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0x10);
-  param_1->handler = '\a';
+  ::SetFlagInternal(&(pSelf->s).lerp,ACTIVE,0x10);
+  pSelf->handler = '\a';
   if (level.spawnVar.spawnVarsValid != false) {
     iVar2 = G_SpawnFloat(0x499,"",local_res8);
     if ((iVar2 != 0) && (local_res8[0] <= 0.0)) {
-      param_1->spawnflags = param_1->spawnflags | 0x200;
+      pSelf->spawnflags = pSelf->spawnflags | 0x200;
     }
   }
-  bVar1 = InitTrigger(param_1);
+  bVar1 = InitTrigger(pSelf);
   if (bVar1) {
-    SV_LinkEntity(param_1);
+    SV_LinkEntity(pSelf);
     return;
   }
   return;
@@ -1400,8 +1400,8 @@ void __cdecl G_Trigger_DamageSpawn(gentity_s *param_1)
 
 void __cdecl
 G_Trigger_DamageCheckHit
-          (Physics_WorldId param_1,gentity_s *param_2,bool param_3,vec3_t *param_4,vec3_t *param_5,
-          int param_6,int param_7)
+          (Physics_WorldId physicsWorld,gentity_s *pActivator,bool isFirstTrace,vec3_t *vStart,
+          vec3_t *vEnd,int iDamage,int iMOD)
 
 {
   float fVar1;
@@ -1417,10 +1417,10 @@ G_Trigger_DamageCheckHit
   uint uVar11;
   int iVar12;
   ulonglong uVar13;
-  gentity_s *pgVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
-  undefined4 uVar17;
+  gentity_s *ent;
+  float fVar14;
+  undefined1 auVar15 [16];
+  undefined4 uVar16;
   undefined1 auStackY_1178 [32];
   PhysicsQuery_Collected<unsigned_short> local_1130;
   vec3_t *local_1120;
@@ -1435,38 +1435,38 @@ G_Trigger_DamageCheckHit
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1178;
-  local_1120 = param_5;
-  if (0x18 < (uint)param_7) {
+  local_1120 = vEnd;
+  if (0x18 < (uint)iMOD) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x3a4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iMOD ) < (unsigned)( MOD_NUM )",
                        "iMOD doesn\'t index MOD_NUM\n\t%i not in [0, %i)");
   }
-  if (**(int **)(&g_combat_modNames + (longlong)param_7 * 8) == 0) {
+  if (**(int **)(&g_combat_modNames + (longlong)iMOD * 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x3a5,
                        ASSERT_TYPE_ASSERT,
                        "(*g_combat_modNames[iMOD] != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  fVar1 = param_4->v[1];
-  fVar2 = param_4->v[2];
-  fVar3 = param_4->v[0];
-  fVar5 = (fVar3 + param_5->v[0]) * 0.5;
-  fVar6 = (fVar1 + param_5->v[1]) * 0.5;
-  fVar7 = (fVar2 + param_5->v[2]) * 0.5;
-  fVar8 = param_5->v[1] - fVar1;
-  fVar9 = param_5->v[0] - fVar3;
-  fVar10 = param_5->v[2] - fVar2;
+  fVar1 = vStart->v[1];
+  fVar2 = vStart->v[2];
+  fVar3 = vStart->v[0];
+  fVar5 = (fVar3 + vEnd->v[0]) * 0.5;
+  fVar6 = (fVar1 + vEnd->v[1]) * 0.5;
+  fVar7 = (fVar2 + vEnd->v[2]) * 0.5;
+  fVar8 = vEnd->v[1] - fVar1;
+  fVar9 = vEnd->v[0] - fVar3;
+  fVar10 = vEnd->v[2] - fVar2;
   local_1130.ids = local_10c8;
   local_1130.countMax = 0x800;
   uVar13 = 0;
-  auVar16 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10));
-  auVar4 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-  auVar4 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-  fVar15 = 1.0 / auVar4._0_4_;
-  local_10f8.v[0] = fVar9 * fVar15;
-  local_10f8.v[2] = fVar10 * fVar15;
-  local_10f8.v[1] = fVar8 * fVar15;
+  auVar15 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10));
+  auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+  fVar14 = 1.0 / auVar4._0_4_;
+  local_10f8.v[0] = fVar9 * fVar14;
+  local_10f8.v[2] = fVar10 * fVar14;
+  local_10f8.v[1] = fVar8 * fVar14;
   local_1108.v[1] = fVar6 - ABS(fVar1 - fVar6);
   local_1108.v[0] = fVar5 - ABS(fVar3 - fVar5);
   local_1118.v[0] = ABS(fVar3 - fVar5) + fVar5;
@@ -1475,35 +1475,35 @@ G_Trigger_DamageCheckHit
   local_1118.v[1] = ABS(fVar1 - fVar6) + fVar6;
   local_1130.count = 0;
   PhysicsQuery_TriggerAABBBroadphaseQuery
-            (param_1,&local_1108,&local_1118,0x400000,&local_1130,
+            (physicsWorld,&local_1108,&local_1118,0x400000,&local_1130,
              (PhysicsQuery_Collected<unsigned_int> *)0x0);
   if (local_1130.count != 0) {
-    uVar17 = 0;
+    uVar16 = 0;
     do {
-      pgVar14 = g_entities + local_10c8[uVar13];
-      if (pgVar14->classname == scr_const.trigger_damage) {
-        uVar11 = G_PhysicsObject_GetInstance(param_1,(int)(pgVar14->s).number);
+      ent = g_entities + local_10c8[uVar13];
+      if (ent->classname == scr_const.trigger_damage) {
+        uVar11 = G_PhysicsObject_GetInstance(physicsWorld,(int)(ent->s).number);
         iVar12 = PhysicsQuery_LegacyEntitySightTrace
-                           (param_1,param_4,local_1120,&bounds_origin,-1,uVar11,
-                            (int)(pgVar14->s).number);
+                           (physicsWorld,vStart,local_1120,&bounds_origin,-1,uVar11,
+                            (int)(ent->s).number);
         if (iVar12 != 0) {
-          if (param_3) {
-            local_10e8.v[0] = param_4->v[0];
-            local_10e8.v[1] = param_4->v[1];
-            local_10e8.v[2] = param_4->v[2];
-            local_10dc = uVar17;
-            local_10d8 = uVar17;
-            local_10d4 = uVar17;
+          if (isFirstTrace) {
+            local_10e8.v[0] = vStart->v[0];
+            local_10e8.v[1] = vStart->v[1];
+            local_10e8.v[2] = vStart->v[2];
+            local_10dc = uVar16;
+            local_10d8 = uVar16;
+            local_10d4 = uVar16;
             iVar12 = PhysicsQuery_LegacyEntityContactCapsule
-                               (param_1,(Bounds *)&local_10e8._s_1,uVar11,pgVar14);
+                               (physicsWorld,(Bounds *)&local_10e8._s_1,uVar11,ent);
             if (iVar12 != 0) goto LAB_14134f88c;
           }
           G_Combat_DamageNotifyNoWeapon
-                    (scr_const.damage,pgVar14,param_2,param_2,&local_10f8,(vec3_t *)0x0,param_6,
-                     param_7);
-          G_Trigger_ActivateDamage(pgVar14,param_2,param_6,param_7);
-          if ((pgVar14->c).item[0].clipAmmoCount[0] == 0) {
-            pgVar14->health = 32000;
+                    (scr_const.damage,ent,pActivator,pActivator,&local_10f8,(vec3_t *)0x0,iDamage,
+                     iMOD);
+          G_Trigger_ActivateDamage(ent,pActivator,iDamage,iMOD);
+          if ((ent->c).item[0].clipAmmoCount[0] == 0) {
+            ent->health = 32000;
           }
         }
       }
@@ -1541,8 +1541,7 @@ LAB_14134f88c:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-G_Trigger_DamageGrenadeTouch
-          (gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,int param_5)
+G_Trigger_DamageGrenadeTouch(gentity_s *pActivator,vec3_t *vStart,vec3_t *vEnd,int iDamage,int iMOD)
 
 {
   float fVar1;
@@ -1557,10 +1556,10 @@ G_Trigger_DamageGrenadeTouch
   float fVar10;
   uint uVar11;
   int iVar12;
-  gentity_s *pgVar13;
-  ulonglong uVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  gentity_s *targ;
+  ulonglong uVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
   undefined1 auStackY_1158 [32];
   PhysicsQuery_Collected<unsigned_short> local_1118;
   vec3_t local_1108;
@@ -1570,24 +1569,24 @@ G_Trigger_DamageGrenadeTouch
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1158;
-  fVar1 = param_2->v[2];
-  fVar2 = param_2->v[1];
+  fVar1 = vStart->v[2];
+  fVar2 = vStart->v[1];
   local_1118.ids = local_10d8;
-  uVar14 = 0;
-  fVar3 = param_2->v[0];
-  fVar8 = param_3->v[0] - fVar3;
-  fVar5 = (fVar3 + param_3->v[0]) * 0.5;
-  fVar6 = (fVar2 + param_3->v[1]) * 0.5;
-  fVar7 = (fVar1 + param_3->v[2]) * 0.5;
-  fVar9 = param_3->v[1] - fVar2;
-  fVar10 = param_3->v[2] - fVar1;
-  auVar16 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10));
-  auVar4 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-  auVar4 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-  fVar15 = 1.0 / auVar4._0_4_;
-  local_10e8.v[0] = fVar8 * fVar15;
-  local_10e8.v[2] = fVar10 * fVar15;
-  local_10e8.v[1] = fVar9 * fVar15;
+  uVar13 = 0;
+  fVar3 = vStart->v[0];
+  fVar8 = vEnd->v[0] - fVar3;
+  fVar5 = (fVar3 + vEnd->v[0]) * 0.5;
+  fVar6 = (fVar2 + vEnd->v[1]) * 0.5;
+  fVar7 = (fVar1 + vEnd->v[2]) * 0.5;
+  fVar9 = vEnd->v[1] - fVar2;
+  fVar10 = vEnd->v[2] - fVar1;
+  auVar15 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10));
+  auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+  fVar14 = 1.0 / auVar4._0_4_;
+  local_10e8.v[0] = fVar8 * fVar14;
+  local_10e8.v[2] = fVar10 * fVar14;
+  local_10e8.v[1] = fVar9 * fVar14;
   local_10f8.v[1] = fVar6 - ABS(fVar2 - fVar6);
   local_10f8.v[0] = fVar5 - ABS(fVar3 - fVar5);
   local_1108.v[0] = ABS(fVar3 - fVar5) + fVar5;
@@ -1601,25 +1600,25 @@ G_Trigger_DamageGrenadeTouch
              (PhysicsQuery_Collected<unsigned_int> *)0x0);
   if (local_1118.count != 0) {
     do {
-      pgVar13 = g_entities + local_10d8[uVar14];
-      if ((pgVar13->classname == scr_const.trigger_damage) &&
-         (((pgVar13->flags).m_flags[0] >> 0xd & 1) != 0)) {
-        uVar11 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(pgVar13->s).number);
+      targ = g_entities + local_10d8[uVar13];
+      if ((targ->classname == scr_const.trigger_damage) &&
+         (((targ->flags).m_flags[0] >> 0xd & 1) != 0)) {
+        uVar11 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(targ->s).number);
         iVar12 = PhysicsQuery_LegacyEntitySightTrace
-                           (PHYSICS_WORLD_ID_FIRST,param_2,param_3,&bounds_origin,-1,uVar11,
-                            (int)(pgVar13->s).number);
+                           (PHYSICS_WORLD_ID_FIRST,vStart,vEnd,&bounds_origin,-1,uVar11,
+                            (int)(targ->s).number);
         if (iVar12 != 0) {
           G_Combat_DamageNotifyNoWeapon
-                    (scr_const.damage,pgVar13,param_1,param_1,&local_10e8,(vec3_t *)0x0,param_4,
-                     param_5);
-          G_Trigger_ActivateDamage(pgVar13,param_1,param_4,param_5);
-          if ((pgVar13->c).item[0].clipAmmoCount[0] == 0) {
-            pgVar13->health = 32000;
+                    (scr_const.damage,targ,pActivator,pActivator,&local_10e8,(vec3_t *)0x0,iDamage,
+                     iMOD);
+          G_Trigger_ActivateDamage(targ,pActivator,iDamage,iMOD);
+          if ((targ->c).item[0].clipAmmoCount[0] == 0) {
+            targ->health = 32000;
           }
         }
       }
-      uVar11 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar11;
+      uVar11 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar11;
     } while (uVar11 < local_1118.count);
   }
   return;
@@ -1646,7 +1645,7 @@ G_Trigger_DamageGrenadeTouch
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl trigger_use_shared(gentity_s *param_1)
+void __cdecl trigger_use_shared(gentity_s *self)
 
 {
   trajectory_t_secure *ptVar1;
@@ -1662,13 +1661,13 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
   float local_res8 [2];
   vec3_t local_20 [2];
   
-  if ((param_1->s).eType == ET_MISSILE) {
+  if ((self->s).eType == ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,"( self->s.eType != ET_MISSILE )","%s");
   }
   bVar4 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
-  if (((!bVar4) && (eVar3 = (param_1->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
+  if (((!bVar4) && (eVar3 = (self->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
      (eVar3 != ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x440,
@@ -1676,16 +1675,16 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRIGGERS_SINGLEPLAYER ) || !BG_IsCharacterEntity( &self->s ) )"
                        ,"%s");
   }
-  bVar4 = SV_Game_SetTriggerModel(param_1);
+  bVar4 = SV_Game_SetTriggerModel(self);
   if (bVar4) {
-    G_PlayerUse_SetEntityUsable(param_1,true);
-    puVar2 = &(param_1->c).trigger.flags;
+    G_PlayerUse_SetEntityUsable(self,true);
+    puVar2 = &(self->c).trigger.flags;
     *puVar2 = *puVar2 | 0x1e;
-    UpdateTriggerContents(param_1);
-    SV_LinkEntity(param_1);
-    (param_1->c).item[0].weapon.stickerIndices[1] = 0x7ff;
-    (param_1->c).trigger.team = '\0';
-    ptVar1 = &(param_1->s).lerp.pos;
+    UpdateTriggerContents(self);
+    SV_LinkEntity(self);
+    (self->c).item[0].weapon.stickerIndices[1] = 0x7ff;
+    (self->c).trigger.team = '\0';
+    ptVar1 = &(self->s).lerp.pos;
     *(undefined4 *)ptVar1 = 0;
     if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1693,11 +1692,11 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
                          ASSERT_TYPE_ASSERT,"(traj)","%s");
     }
     if (*(int *)ptVar1 == 4) {
-      local_res8[0] = (param_1->r).currentOrigin.v[0];
+      local_res8[0] = (self->r).currentOrigin.v[0];
       if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-          (local_res8[0] = (param_1->r).currentOrigin.v[1],
+          (local_res8[0] = (self->r).currentOrigin.v[1],
           ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-         (local_res8[0] = (param_1->r).currentOrigin.v[2],
+         (local_res8[0] = (self->r).currentOrigin.v[2],
          ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x18
@@ -1705,12 +1704,12 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
                            "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                            ,"%s");
       }
-      uVar8 = ~s_trbase_aab_X ^ (uint)(param_1->r).currentOrigin.v[0];
-      uVar6 = (uint)(param_1->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
-      uVar5 = (uint)(param_1->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
-      *(uint *)&(param_1->s).lerp.pos.trBase = uVar8;
-      *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4) = uVar6;
-      (param_1->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
+      uVar8 = ~s_trbase_aab_X ^ (uint)(self->r).currentOrigin.v[0];
+      uVar6 = (uint)(self->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
+      uVar5 = (uint)(self->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
+      *(uint *)&(self->s).lerp.pos.trBase = uVar8;
+      *(uint *)((longlong)&(self->s).lerp.pos.trBase + 4) = uVar6;
+      (self->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
       pfVar10 = local_res8;
       for (lVar7 = 8; lVar7 != 0; lVar7 = lVar7 + -1) {
         *(undefined1 *)pfVar10 = 0;
@@ -1718,25 +1717,25 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
       }
     }
     else {
-      (param_1->s).lerp.pos.trBase.v[0] = (param_1->r).currentOrigin.v[0];
-      (param_1->s).lerp.pos.trBase.v[1] = (param_1->r).currentOrigin.v[1];
-      (param_1->s).lerp.pos.trBase.v[2] = (param_1->r).currentOrigin.v[2];
+      (self->s).lerp.pos.trBase.v[0] = (self->r).currentOrigin.v[0];
+      (self->s).lerp.pos.trBase.v[1] = (self->r).currentOrigin.v[1];
+      (self->s).lerp.pos.trBase.v[2] = (self->r).currentOrigin.v[2];
     }
-    (param_1->r).svFlags = '\x01';
-    if (param_1->model == 0) {
+    (self->r).svFlags = '\x01';
+    if (self->model == 0) {
       GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-      ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0xc);
+      ::SetFlagInternal(&(self->s).lerp,ACTIVE,0xc);
     }
-    param_1->handler = '\0';
-    (param_1->hint).hintType = 1;
-    G_Trigger_SetHintFieldsForSpawn(param_1);
+    self->handler = '\0';
+    (self->hint).hintType = 1;
+    G_Trigger_SetHintFieldsForSpawn(self);
   }
   else {
-    Trajectory_GetTrBase(&(param_1->s).lerp.pos,local_20);
+    Trajectory_GetTrBase(&(self->s).lerp.pos,local_20);
     Com_PrintError(1,
                    "Killing trigger_use_shared at (%f %f %f) because the brush model is invalid.\n")
     ;
-    G_FreeEntity(param_1);
+    G_FreeEntity(self);
     pvVar9 = local_20;
     for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
       *(undefined1 *)pvVar9 = 0;
@@ -1772,7 +1771,7 @@ void __cdecl trigger_use_shared(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Trigger_SetHintFieldsForSpawn(gentity_s *param_1)
+void __cdecl G_Trigger_SetHintFieldsForSpawn(gentity_s *self)
 
 {
   byte bVar1;
@@ -1780,12 +1779,12 @@ void __cdecl G_Trigger_SetHintFieldsForSpawn(gentity_s *param_1)
   dvar_t *pdVar3;
   int iVar4;
   uint uVar5;
-  scrContext_t *psVar6;
-  char *pcVar7;
-  uint uVar8;
-  byte *pbVar9;
-  longlong lVar10;
-  longlong lVar11;
+  scrContext_t *scrContext;
+  char *error;
+  uint uVar6;
+  byte *pbVar7;
+  longlong lVar8;
+  longlong lVar9;
   undefined1 auStackY_a8 [32];
   int local_58 [2];
   char *local_50;
@@ -1798,42 +1797,42 @@ void __cdecl G_Trigger_SetHintFieldsForSpawn(gentity_s *param_1)
   if (iVar4 != 0) {
     iVar4 = I_stricmp(local_50,"HINT_NODISPLAY");
     if (iVar4 == 0) {
-      (param_1->hint).hintType = 3;
+      (self->hint).hintType = 3;
     }
     else {
       iVar4 = 1;
       do {
-        pbVar9 = (byte *)hintStrings[iVar4];
+        pbVar7 = (byte *)hintStrings[iVar4];
         if (local_50 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pbVar9 == (byte *)0x0) {
+        if (pbVar7 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar10 = (longlong)local_50 - (longlong)pbVar9;
-        lVar11 = 0x7fffffff;
+        lVar8 = (longlong)local_50 - (longlong)pbVar7;
+        lVar9 = 0x7fffffff;
         while( true ) {
-          bVar1 = pbVar9[lVar10];
+          bVar1 = pbVar7[lVar8];
           uVar5 = (uint)bVar1;
-          bVar2 = *pbVar9;
-          pbVar9 = pbVar9 + 1;
-          if (lVar11 == 0) goto LAB_141350d26;
+          bVar2 = *pbVar7;
+          pbVar7 = pbVar7 + 1;
+          if (lVar9 == 0) goto LAB_141350d26;
           if ((uint)bVar1 == (uint)bVar2) goto LAB_141350d22;
           uVar5 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
             uVar5 = (uint)bVar1;
           }
-          uVar8 = bVar2 + 0x20;
+          uVar6 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar8 = (uint)bVar2;
+            uVar6 = (uint)bVar2;
           }
-          if (uVar5 != uVar8) break;
+          if (uVar5 != uVar6) break;
 LAB_141350d22:
-          lVar11 = lVar11 + -1;
+          lVar9 = lVar9 + -1;
           if (uVar5 == 0) {
 LAB_141350d26:
             if (0xffff < iVar4 + 0x8000U) {
@@ -1842,7 +1841,7 @@ LAB_141350d26:
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            (param_1->hint).hintType = (short)iVar4;
+            (self->hint).hintType = (short)iVar4;
             goto LAB_141350dad;
           }
         }
@@ -1856,11 +1855,11 @@ LAB_141350dad:
   if (iVar4 != 0) {
     uVar5 = Com_Keys_GetBindingForCommand(local_48);
     if (((((uVar5 & 1) == 0) || (uVar5 - 0x75 < 0x84)) || (0xfe < (int)uVar5)) || (uVar5 == 0)) {
-      psVar6 = ScriptContext_Server();
-      pcVar7 = va("Failed to spawn trigger_use; useCommand value is invalid (%s).");
-      Scr_Error(COM_ERR_3433,psVar6,pcVar7);
+      scrContext = ScriptContext_Server();
+      error = va("Failed to spawn trigger_use; useCommand value is invalid (%s).");
+      Scr_Error(COM_ERR_3433,scrContext,error);
     }
-    (param_1->hint).useBinding = uVar5;
+    (self->hint).useBinding = uVar5;
   }
   pdVar3 = DCONST_DVARMPINT_g_defaultUsePriority;
   if (DCONST_DVARMPINT_g_defaultUsePriority != (dvar_t *)0x0) {
@@ -1868,9 +1867,9 @@ LAB_141350dad:
     local_58[0] = (pdVar3->current).integer;
     Com_sprintf(local_40,0x10,"%i");
     G_SpawnInt(0x472,local_40,local_58);
-    (param_1->hint).priority = local_58[0];
-    (param_1->hint).hintString = 0;
-    (param_1->hint).ownerHintString = 0;
+    (self->hint).priority = local_58[0];
+    (self->hint).hintString = 0;
+    (self->hint).ownerHintString = 0;
     iVar4 = G_LevelSpawnString(0x1f2,"",&local_50);
     if (iVar4 != 0) {
       if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -1885,7 +1884,7 @@ LAB_141350dad:
                        "Could not find or allocate hint string for trigger_use entities for \'%s\'. See console log for details.\n"
                       );
       }
-      (param_1->hint).hintString = uVar5;
+      (self->hint).hintString = uVar5;
     }
     return;
   }
@@ -1915,7 +1914,7 @@ LAB_141350dad:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SP_trigger_use(gentity_s *param_1)
+void __cdecl SP_trigger_use(gentity_s *ent)
 
 {
   trajectory_t_secure *ptVar1;
@@ -1931,13 +1930,13 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
   float afStackX_8 [2];
   vec3_t avStack_20 [2];
   
-  if ((param_1->s).eType == ET_MISSILE) {
+  if ((ent->s).eType == ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,"( self->s.eType != ET_MISSILE )","%s");
   }
   bVar4 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
-  if (((!bVar4) && (eVar3 = (param_1->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
+  if (((!bVar4) && (eVar3 = (ent->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
      (eVar3 != ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x440,
@@ -1945,16 +1944,16 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRIGGERS_SINGLEPLAYER ) || !BG_IsCharacterEntity( &self->s ) )"
                        ,"%s");
   }
-  bVar4 = SV_Game_SetTriggerModel(param_1);
+  bVar4 = SV_Game_SetTriggerModel(ent);
   if (bVar4) {
-    G_PlayerUse_SetEntityUsable(param_1,true);
-    puVar2 = &(param_1->c).trigger.flags;
+    G_PlayerUse_SetEntityUsable(ent,true);
+    puVar2 = &(ent->c).trigger.flags;
     *puVar2 = *puVar2 | 0x1e;
-    UpdateTriggerContents(param_1);
-    SV_LinkEntity(param_1);
-    (param_1->c).item[0].weapon.stickerIndices[1] = 0x7ff;
-    (param_1->c).trigger.team = '\0';
-    ptVar1 = &(param_1->s).lerp.pos;
+    UpdateTriggerContents(ent);
+    SV_LinkEntity(ent);
+    (ent->c).item[0].weapon.stickerIndices[1] = 0x7ff;
+    (ent->c).trigger.team = '\0';
+    ptVar1 = &(ent->s).lerp.pos;
     *(undefined4 *)ptVar1 = 0;
     if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1962,11 +1961,11 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
                          ASSERT_TYPE_ASSERT,"(traj)","%s");
     }
     if (*(int *)ptVar1 == 4) {
-      afStackX_8[0] = (param_1->r).currentOrigin.v[0];
+      afStackX_8[0] = (ent->r).currentOrigin.v[0];
       if (((((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000) ||
-          (afStackX_8[0] = (param_1->r).currentOrigin.v[1],
+          (afStackX_8[0] = (ent->r).currentOrigin.v[1],
           ((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000)) ||
-         (afStackX_8[0] = (param_1->r).currentOrigin.v[2],
+         (afStackX_8[0] = (ent->r).currentOrigin.v[2],
          ((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x18
@@ -1974,12 +1973,12 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
                            "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                            ,"%s");
       }
-      uVar8 = ~s_trbase_aab_X ^ (uint)(param_1->r).currentOrigin.v[0];
-      uVar6 = (uint)(param_1->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
-      uVar5 = (uint)(param_1->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
-      *(uint *)&(param_1->s).lerp.pos.trBase = uVar8;
-      *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4) = uVar6;
-      (param_1->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
+      uVar8 = ~s_trbase_aab_X ^ (uint)(ent->r).currentOrigin.v[0];
+      uVar6 = (uint)(ent->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
+      uVar5 = (uint)(ent->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
+      *(uint *)&(ent->s).lerp.pos.trBase = uVar8;
+      *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4) = uVar6;
+      (ent->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
       pfVar10 = afStackX_8;
       for (lVar7 = 8; lVar7 != 0; lVar7 = lVar7 + -1) {
         *(undefined1 *)pfVar10 = 0;
@@ -1987,25 +1986,25 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
       }
     }
     else {
-      (param_1->s).lerp.pos.trBase.v[0] = (param_1->r).currentOrigin.v[0];
-      (param_1->s).lerp.pos.trBase.v[1] = (param_1->r).currentOrigin.v[1];
-      (param_1->s).lerp.pos.trBase.v[2] = (param_1->r).currentOrigin.v[2];
+      (ent->s).lerp.pos.trBase.v[0] = (ent->r).currentOrigin.v[0];
+      (ent->s).lerp.pos.trBase.v[1] = (ent->r).currentOrigin.v[1];
+      (ent->s).lerp.pos.trBase.v[2] = (ent->r).currentOrigin.v[2];
     }
-    (param_1->r).svFlags = '\x01';
-    if (param_1->model == 0) {
+    (ent->r).svFlags = '\x01';
+    if (ent->model == 0) {
       GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-      ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0xc);
+      ::SetFlagInternal(&(ent->s).lerp,ACTIVE,0xc);
     }
-    param_1->handler = '\0';
-    (param_1->hint).hintType = 1;
-    G_Trigger_SetHintFieldsForSpawn(param_1);
+    ent->handler = '\0';
+    (ent->hint).hintType = 1;
+    G_Trigger_SetHintFieldsForSpawn(ent);
   }
   else {
-    Trajectory_GetTrBase(&(param_1->s).lerp.pos,avStack_20);
+    Trajectory_GetTrBase(&(ent->s).lerp.pos,avStack_20);
     Com_PrintError(1,
                    "Killing trigger_use_shared at (%f %f %f) because the brush model is invalid.\n")
     ;
-    G_FreeEntity(param_1);
+    G_FreeEntity(ent);
     pvVar9 = avStack_20;
     for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
       *(undefined1 *)pvVar9 = 0;
@@ -2036,7 +2035,7 @@ void __cdecl SP_trigger_use(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SP_trigger_use_touch(gentity_s *param_1)
+void __cdecl SP_trigger_use_touch(gentity_s *ent)
 
 {
   trajectory_t_secure *ptVar1;
@@ -2052,13 +2051,13 @@ void __cdecl SP_trigger_use_touch(gentity_s *param_1)
   float afStackX_8 [2];
   vec3_t avStack_20 [2];
   
-  if ((param_1->s).eType == ET_MISSILE) {
+  if ((ent->s).eType == ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,"( self->s.eType != ET_MISSILE )","%s");
   }
   bVar4 = Com_GameMode_SupportsFeature(TRIGGERS_SINGLEPLAYER);
-  if (((!bVar4) && (eVar3 = (param_1->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
+  if (((!bVar4) && (eVar3 = (ent->s).eType, (eVar3 - ET_PLAYER & 0xffed) == 0)) &&
      (eVar3 != ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trigger.cpp",0x440,
@@ -2066,16 +2065,16 @@ void __cdecl SP_trigger_use_touch(gentity_s *param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRIGGERS_SINGLEPLAYER ) || !BG_IsCharacterEntity( &self->s ) )"
                        ,"%s");
   }
-  bVar4 = SV_Game_SetTriggerModel(param_1);
+  bVar4 = SV_Game_SetTriggerModel(ent);
   if (bVar4) {
-    G_PlayerUse_SetEntityUsable(param_1,true);
-    puVar2 = &(param_1->c).trigger.flags;
+    G_PlayerUse_SetEntityUsable(ent,true);
+    puVar2 = &(ent->c).trigger.flags;
     *puVar2 = *puVar2 | 0x1e;
-    UpdateTriggerContents(param_1);
-    SV_LinkEntity(param_1);
-    (param_1->c).item[0].weapon.stickerIndices[1] = 0x7ff;
-    (param_1->c).trigger.team = '\0';
-    ptVar1 = &(param_1->s).lerp.pos;
+    UpdateTriggerContents(ent);
+    SV_LinkEntity(ent);
+    (ent->c).item[0].weapon.stickerIndices[1] = 0x7ff;
+    (ent->c).trigger.team = '\0';
+    ptVar1 = &(ent->s).lerp.pos;
     *(undefined4 *)ptVar1 = 0;
     if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2083,11 +2082,11 @@ void __cdecl SP_trigger_use_touch(gentity_s *param_1)
                          ASSERT_TYPE_ASSERT,"(traj)","%s");
     }
     if (*(int *)ptVar1 == 4) {
-      afStackX_8[0] = (param_1->r).currentOrigin.v[0];
+      afStackX_8[0] = (ent->r).currentOrigin.v[0];
       if (((((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000) ||
-          (afStackX_8[0] = (param_1->r).currentOrigin.v[1],
+          (afStackX_8[0] = (ent->r).currentOrigin.v[1],
           ((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000)) ||
-         (afStackX_8[0] = (param_1->r).currentOrigin.v[2],
+         (afStackX_8[0] = (ent->r).currentOrigin.v[2],
          ((uint)afStackX_8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x18
@@ -2095,12 +2094,12 @@ void __cdecl SP_trigger_use_touch(gentity_s *param_1)
                            "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                            ,"%s");
       }
-      uVar8 = ~s_trbase_aab_X ^ (uint)(param_1->r).currentOrigin.v[0];
-      uVar6 = (uint)(param_1->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
-      uVar5 = (uint)(param_1->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
-      *(uint *)&(param_1->s).lerp.pos.trBase = uVar8;
-      *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4) = uVar6;
-      (param_1->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
+      uVar8 = ~s_trbase_aab_X ^ (uint)(ent->r).currentOrigin.v[0];
+      uVar6 = (uint)(ent->r).currentOrigin.v[1] ^ s_trbase_aab_Y ^ uVar8;
+      uVar5 = (uint)(ent->r).currentOrigin.v[2] ^ s_trbase_aab_Z;
+      *(uint *)&(ent->s).lerp.pos.trBase = uVar8;
+      *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4) = uVar6;
+      (ent->s).lerp.pos.trBase.v[2] = (float)(uVar5 ^ uVar6);
       pfVar10 = afStackX_8;
       for (lVar7 = 8; lVar7 != 0; lVar7 = lVar7 + -1) {
         *(undefined1 *)pfVar10 = 0;
@@ -2108,25 +2107,25 @@ void __cdecl SP_trigger_use_touch(gentity_s *param_1)
       }
     }
     else {
-      (param_1->s).lerp.pos.trBase.v[0] = (param_1->r).currentOrigin.v[0];
-      (param_1->s).lerp.pos.trBase.v[1] = (param_1->r).currentOrigin.v[1];
-      (param_1->s).lerp.pos.trBase.v[2] = (param_1->r).currentOrigin.v[2];
+      (ent->s).lerp.pos.trBase.v[0] = (ent->r).currentOrigin.v[0];
+      (ent->s).lerp.pos.trBase.v[1] = (ent->r).currentOrigin.v[1];
+      (ent->s).lerp.pos.trBase.v[2] = (ent->r).currentOrigin.v[2];
     }
-    (param_1->r).svFlags = '\x01';
-    if (param_1->model == 0) {
+    (ent->r).svFlags = '\x01';
+    if (ent->model == 0) {
       GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-      ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0xc);
+      ::SetFlagInternal(&(ent->s).lerp,ACTIVE,0xc);
     }
-    param_1->handler = '\0';
-    (param_1->hint).hintType = 1;
-    G_Trigger_SetHintFieldsForSpawn(param_1);
+    ent->handler = '\0';
+    (ent->hint).hintType = 1;
+    G_Trigger_SetHintFieldsForSpawn(ent);
   }
   else {
-    Trajectory_GetTrBase(&(param_1->s).lerp.pos,avStack_20);
+    Trajectory_GetTrBase(&(ent->s).lerp.pos,avStack_20);
     Com_PrintError(1,
                    "Killing trigger_use_shared at (%f %f %f) because the brush model is invalid.\n")
     ;
-    G_FreeEntity(param_1);
+    G_FreeEntity(ent);
     pvVar9 = avStack_20;
     for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
       *(undefined1 *)pvVar9 = 0;

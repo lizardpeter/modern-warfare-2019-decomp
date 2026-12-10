@@ -27,7 +27,7 @@ void __thiscall bdRelayAuthToken::~bdRelayAuthToken(bdRelayAuthToken *this)
 
 bool __thiscall
 bdRelayAuthToken::deserialize
-          (bdRelayAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -35,36 +35,37 @@ bdRelayAuthToken::deserialize
   uint uVar3;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((((bVar1) && (this->m_version == '\x01')) &&
       (bVar1 = bdBytePacker::removeBuffer
-                         (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x34), bVar1)
-      ) && ((bVar1 = bdBytePacker::removeBuffer
-                               (param_1,param_2,local_res20[0],local_res20,this->m_secret,0x10),
-            bVar1 && (bVar1 = bdAddr::deserialize(&this->m_relayAddr,param_1,param_2,local_res20[0],
-                                                  local_res20), bVar1)))) {
+                         (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x34),
+      bVar1)) &&
+     ((bVar1 = bdBytePacker::removeBuffer
+                         (buffer,bufferSize,local_res20[0],local_res20,this->m_secret,0x10), bVar1
+      && (bVar1 = bdAddr::deserialize(&this->m_relayAddr,buffer,bufferSize,local_res20[0],
+                                      local_res20), bVar1)))) {
     uVar2 = (ulonglong)local_res20[0];
     uVar3 = local_res20[0] + 8;
     local_res20[0] = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    if (buffer != (void *)0x0) {
+      if (bufferSize < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_relayID = *(ulong64 *)(uVar2 + (longlong)param_1);
+        this->m_relayID = *(ulong64 *)(uVar2 + (longlong)buffer);
       }
     }
-    if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
-      *param_4 = local_res20[0];
+    if ((uVar3 <= bufferSize) || (buffer == (void *)0x0)) {
+      *newOffset = local_res20[0];
       return true;
     }
   }
-  *param_4 = *param_4;
+  *newOffset = *newOffset;
   return false;
 }
 
@@ -73,15 +74,15 @@ bdRelayAuthToken::deserialize
 
 bool __thiscall
 bdRelayAuthToken::serializeInit
-          (bdRelayAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint local_res20 [2];
   
-  uVar2 = param_3 + 1;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -91,26 +92,26 @@ bdRelayAuthToken::serializeInit
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_1437309c3:
-    if (param_2 < uVar2) goto LAB_1437309c7;
+    if (bufferSize < uVar2) goto LAB_1437309c7;
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_version;
+    if (uVar2 <= bufferSize) {
+      *(uchar *)((longlong)buffer + (ulonglong)offset) = this->m_version;
       goto LAB_1437309c3;
     }
 LAB_1437309c7:
-    if (param_1 != (void *)0x0) goto LAB_143730a07;
+    if (buffer != (void *)0x0) goto LAB_143730a07;
   }
   bVar1 = bdBytePacker::appendBuffer
-                    (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x34);
+                    (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x34);
   if (bVar1) {
-    *param_4 = local_res20[0];
+    *newOffset = local_res20[0];
     return true;
   }
 LAB_143730a07:
-  *param_4 = *param_4;
+  *newOffset = *newOffset;
   return false;
 }
 
@@ -119,23 +120,23 @@ LAB_143730a07:
 
 bool __thiscall
 bdRelayAuthToken::deserializeInit
-          (bdRelayAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if (((bVar1) && (this->m_version == '\x01')) &&
      (bVar1 = bdBytePacker::removeBuffer
-                        (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x34), bVar1))
-  {
-    *param_4 = local_res20[0];
+                        (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x34), bVar1
+     )) {
+    *newOffset = local_res20[0];
     return true;
   }
-  *param_4 = *param_4;
+  *newOffset = *newOffset;
   return false;
 }
 
@@ -143,7 +144,7 @@ bdRelayAuthToken::deserializeInit
 // 143730490  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayauthtoken.cpp:56)
 
 bdRelayAuthToken * __thiscall
-bdRelayAuthToken::operator=(bdRelayAuthToken *this,bdRelayAuthToken *param_1)
+bdRelayAuthToken::operator=(bdRelayAuthToken *this,bdRelayAuthToken *other)
 
 {
   undefined8 uVar1;
@@ -153,81 +154,81 @@ bdRelayAuthToken::operator=(bdRelayAuthToken *this,bdRelayAuthToken *param_1)
   uint uVar5;
   undefined4 uVar6;
   
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_1->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_encrypted + 0x18);
-  *(undefined8 *)this->m_encrypted = *(undefined8 *)param_1->m_encrypted;
+  uVar1 = *(undefined8 *)(other->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(other->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(other->m_encrypted + 0x18);
+  *(undefined8 *)this->m_encrypted = *(undefined8 *)other->m_encrypted;
   *(undefined8 *)(this->m_encrypted + 8) = uVar1;
   *(undefined8 *)(this->m_encrypted + 0x10) = uVar2;
   *(undefined8 *)(this->m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 0x28);
-  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(param_1->m_encrypted + 0x20);
+  uVar1 = *(undefined8 *)(other->m_encrypted + 0x28);
+  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(other->m_encrypted + 0x20);
   *(undefined8 *)(this->m_encrypted + 0x28) = uVar1;
-  *(undefined4 *)(this->m_encrypted + 0x30) = *(undefined4 *)(param_1->m_encrypted + 0x30);
-  uVar1 = *(undefined8 *)(param_1->m_secret + 8);
-  *(undefined8 *)this->m_secret = *(undefined8 *)param_1->m_secret;
+  *(undefined4 *)(this->m_encrypted + 0x30) = *(undefined4 *)(other->m_encrypted + 0x30);
+  uVar1 = *(undefined8 *)(other->m_secret + 8);
+  *(undefined8 *)this->m_secret = *(undefined8 *)other->m_secret;
   *(undefined8 *)(this->m_secret + 8) = uVar1;
-  lVar4 = (param_1->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x10);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x18);
+  lVar4 = (other->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x10);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_relayAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_relayAddr).m_address.inUn;
+       *(undefined8 *)&(other->m_relayAddr).m_address.inUn;
   (this->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar4;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x18) = uVar2;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x28);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x30);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x28);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x30);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x30) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x48);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x50);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x48);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x50);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x50) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x58) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x68);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x70);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x68);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x70);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x70) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x78) = uVar3;
-  uVar5 = (param_1->m_relayAddr).m_relayRoute.m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_relayAddr).m_relayRoute.field_0xc;
-  (this->m_relayAddr).m_relayRoute.m_relayID = (param_1->m_relayAddr).m_relayRoute.m_relayID;
+  uVar5 = (other->m_relayAddr).m_relayRoute.m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(other->m_relayAddr).m_relayRoute.field_0xc;
+  (this->m_relayAddr).m_relayRoute.m_relayID = (other->m_relayAddr).m_relayRoute.m_relayID;
   (this->m_relayAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_relayAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&(param_1->m_relayAddr).field_0x94;
-  (this->m_relayAddr).m_type = (param_1->m_relayAddr).m_type;
+  uVar6 = *(undefined4 *)&(other->m_relayAddr).field_0x94;
+  (this->m_relayAddr).m_type = (other->m_relayAddr).m_type;
   *(undefined4 *)&(this->m_relayAddr).field_0x94 = uVar6;
-  this->m_relayID = param_1->m_relayID;
-  this->m_version = param_1->m_version;
+  this->m_relayID = other->m_relayID;
+  this->m_version = other->m_version;
   return this;
 }
 
 
 // 143730550  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayauthtoken.cpp:67)
 
-bool __thiscall bdRelayAuthToken::operator==(bdRelayAuthToken *this,bdRelayAuthToken *param_1)
+bool __thiscall bdRelayAuthToken::operator==(bdRelayAuthToken *this,bdRelayAuthToken *other)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = memcmp(this->m_encrypted,param_1->m_encrypted,0x34);
-  if (((iVar2 == 0) && (*(longlong *)this->m_secret == *(longlong *)param_1->m_secret)) &&
-     (*(longlong *)(this->m_secret + 8) == *(longlong *)(param_1->m_secret + 8))) {
-    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(param_1->m_relayAddr).m_address,
-                                true);
-    if (((bVar1) && (this->m_relayID == param_1->m_relayID)) &&
-       (this->m_version == param_1->m_version)) {
+  iVar2 = memcmp(this->m_encrypted,other->m_encrypted,0x34);
+  if (((iVar2 == 0) && (*(longlong *)this->m_secret == *(longlong *)other->m_secret)) &&
+     (*(longlong *)(this->m_secret + 8) == *(longlong *)(other->m_secret + 8))) {
+    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(other->m_relayAddr).m_address,true)
+    ;
+    if (((bVar1) && (this->m_relayID == other->m_relayID)) && (this->m_version == other->m_version))
+    {
       return true;
     }
   }

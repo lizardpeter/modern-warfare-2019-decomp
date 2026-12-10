@@ -45,7 +45,7 @@ int __cdecl socket_close(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl socket_waitfd(ulong64 *param_1,int param_2,t_timeout_ *param_3)
+int __cdecl socket_waitfd(ulong64 *ps,int sw,t_timeout_ *tm)
 
 {
   int iVar1;
@@ -70,26 +70,26 @@ int __cdecl socket_waitfd(ulong64 *param_1,int param_2,t_timeout_ *param_3)
   local_48 = __security_cookie ^ (ulonglong)auStack_6b8;
   piVar3 = (int *)0x0;
   dVar7 = 0.0;
-  if (param_3->block != 0.0) {
+  if (tm->block != 0.0) {
     piVar4 = piVar3;
-    if ((param_2 & 1U) != 0) {
-      local_460 = *param_1;
+    if ((sw & 1U) != 0) {
+      local_460 = *ps;
       piVar4 = local_468;
       local_468[0] = 1;
     }
     piVar2 = piVar3;
-    if ((param_2 & 2U) != 0) {
-      local_250 = *param_1;
+    if ((sw & 2U) != 0) {
+      local_250 = *ps;
       piVar2 = local_258;
       local_258[0] = 1;
     }
     piVar5 = piVar3;
-    if ((param_2 & 6U) != 0) {
-      local_670 = *param_1;
+    if ((sw & 6U) != 0) {
+      local_670 = *ps;
       piVar5 = local_678;
       local_678[0] = 1;
     }
-    dVar6 = timeout_get(param_3);
+    dVar6 = timeout_get(tm);
     if (dVar7 <= dVar6) {
       local_688 = (int)dVar6;
       piVar3 = &local_688;
@@ -102,7 +102,7 @@ int __cdecl socket_waitfd(ulong64 *param_1,int param_2,t_timeout_ *param_3)
       return iVar1;
     }
     if (iVar1 != 0) {
-      if ((param_2 == 6) && (iVar1 = __WSAFDIsSet(*param_1,local_678), iVar1 != 0)) {
+      if ((sw == 6) && (iVar1 = __WSAFDIsSet(*ps,local_678), iVar1 != 0)) {
         return -2;
       }
       return 0;
@@ -114,8 +114,7 @@ int __cdecl socket_waitfd(ulong64 *param_1,int param_2,t_timeout_ *param_3)
 
 // 1438AA0F0  socket_select  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:80)
 
-int __cdecl
-socket_select(ulong64 param_1,fd_set *param_2,fd_set *param_3,fd_set *param_4,t_timeout_ *param_5)
+int __cdecl socket_select(ulong64 n,fd_set *rfds,fd_set *wfds,fd_set *efds,t_timeout_ *tm)
 
 {
   int iVar1;
@@ -124,10 +123,10 @@ socket_select(ulong64 param_1,fd_set *param_2,fd_set *param_3,fd_set *param_4,t_
   int local_res8;
   int local_resc;
   
-  dVar3 = timeout_get(param_5);
+  dVar3 = timeout_get(tm);
   local_res8 = (int)dVar3;
   local_resc = (int)((dVar3 - (double)local_res8) * 1000000.0);
-  if (param_1 == 0) {
+  if (n == 0) {
     Sleep((DWORD)(longlong)(dVar3 * 1000.0));
     iVar1 = 0;
   }
@@ -136,7 +135,7 @@ socket_select(ulong64 param_1,fd_set *param_2,fd_set *param_3,fd_set *param_4,t_
     if (dVar3 < 0.0) {
       piVar2 = (int *)0x0;
     }
-    iVar1 = Ordinal_18(0,param_2,param_3,param_4,piVar2);
+    iVar1 = Ordinal_18(0,rfds,wfds,efds,piVar2);
   }
   return iVar1;
 }
@@ -144,16 +143,16 @@ socket_select(ulong64 param_1,fd_set *param_2,fd_set *param_3,fd_set *param_4,t_
 
 // 1438A9B10  socket_destroy  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:94)
 
-void __cdecl socket_destroy(ulong64 *param_1)
+void __cdecl socket_destroy(ulong64 *ps)
 
 {
   undefined4 local_res8 [8];
   
-  if (*param_1 != 0xffffffffffffffff) {
+  if (*ps != 0xffffffffffffffff) {
     local_res8[0] = 0;
-    Ordinal_10(*param_1,0x8004667e,local_res8);
-    Ordinal_3(*param_1);
-    *param_1 = 0xffffffffffffffff;
+    Ordinal_10(*ps,0x8004667e,local_res8);
+    Ordinal_3(*ps);
+    *ps = 0xffffffffffffffff;
   }
   return;
 }
@@ -161,30 +160,30 @@ void __cdecl socket_destroy(ulong64 *param_1)
 
 // 1438AA660  socket_shutdown  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:105)
 
-void __cdecl socket_shutdown(ulong64 *param_1,int param_2)
+void __cdecl socket_shutdown(ulong64 *ps,int how)
 
 {
   undefined4 local_res18 [4];
   
   local_res18[0] = 0;
-  Ordinal_10(*param_1,0x8004667e,local_res18);
-  Ordinal_22(*param_1,param_2);
+  Ordinal_10(*ps,0x8004667e,local_res18);
+  Ordinal_22(*ps,how);
   local_res18[0] = 1;
-  Ordinal_10(*param_1,0x8004667e,local_res18);
+  Ordinal_10(*ps,0x8004667e,local_res18);
   return;
 }
 
 
 // 1438A9AC0  socket_create  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:114)
 
-int __cdecl socket_create(ulong64 *param_1,int param_2,int param_3,int param_4)
+int __cdecl socket_create(ulong64 *ps,int domain,int type,int protocol)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  uVar2 = Ordinal_23(param_2,param_3,param_4);
-  *param_1 = uVar2;
+  uVar2 = Ordinal_23(domain,type,protocol);
+  *ps = uVar2;
   if (uVar2 != 0xffffffffffffffff) {
     return 0;
   }
@@ -197,7 +196,7 @@ int __cdecl socket_create(ulong64 *param_1,int param_2,int param_3,int param_4)
 
 // 1438A99B0  socket_connect  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:123)
 
-int __cdecl socket_connect(ulong64 *param_1,sockaddr *param_2,int param_3,t_timeout_ *param_4)
+int __cdecl socket_connect(ulong64 *ps,sockaddr *addr,int len,t_timeout_ *tm)
 
 {
   int iVar1;
@@ -205,25 +204,25 @@ int __cdecl socket_connect(ulong64 *param_1,sockaddr *param_2,int param_3,t_time
   int local_res8 [2];
   undefined4 local_18 [4];
   
-  if (*param_1 == 0xffffffffffffffff) {
+  if (*ps == 0xffffffffffffffff) {
     return -2;
   }
-  iVar1 = Ordinal_4(*param_1,param_2,CONCAT44(in_register_00000084,param_3));
+  iVar1 = Ordinal_4(*ps,addr,CONCAT44(in_register_00000084,len));
   if (iVar1 == 0) {
     return 0;
   }
   local_res8[0] = Ordinal_111();
   iVar1 = local_res8[0];
   if (local_res8[0] - 0x2733U < 2) {
-    if (param_4->block == 0.0) {
+    if (tm->block == 0.0) {
       return -1;
     }
-    local_res8[0] = socket_waitfd(param_1,6,param_4);
+    local_res8[0] = socket_waitfd(ps,6,tm);
     iVar1 = local_res8[0];
     if (local_res8[0] == -2) {
       local_18[0] = 4;
       Sleep(10);
-      Ordinal_7(*param_1,0xffff,0x1007,local_res8,local_18);
+      Ordinal_7(*ps,0xffff,0x1007,local_res8,local_18);
       iVar1 = -3;
       if (0 < local_res8[0]) {
         iVar1 = local_res8[0];
@@ -236,7 +235,7 @@ int __cdecl socket_connect(ulong64 *param_1,sockaddr *param_2,int param_3,t_time
 
 // 1438A98E0  socket_bind  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:154)
 
-int __cdecl socket_bind(ulong64 *param_1,sockaddr *param_2,int param_3)
+int __cdecl socket_bind(ulong64 *ps,sockaddr *addr,int len)
 
 {
   int iVar1;
@@ -245,20 +244,20 @@ int __cdecl socket_bind(ulong64 *param_1,sockaddr *param_2,int param_3)
   
   iVar2 = 0;
   local_res20[0] = 0;
-  Ordinal_10(*param_1,0x8004667e,local_res20);
-  iVar1 = Ordinal_2(*param_1,param_2,param_3);
+  Ordinal_10(*ps,0x8004667e,local_res20);
+  iVar1 = Ordinal_2(*ps,addr,len);
   if (iVar1 < 0) {
     iVar2 = Ordinal_111();
   }
   local_res20[0] = 1;
-  Ordinal_10(*param_1,0x8004667e,local_res20);
+  Ordinal_10(*ps,0x8004667e,local_res20);
   return iVar2;
 }
 
 
 // 1438A9DB0  socket_listen  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:165)
 
-int __cdecl socket_listen(ulong64 *param_1,int param_2)
+int __cdecl socket_listen(ulong64 *ps,int backlog)
 
 {
   int iVar1;
@@ -267,13 +266,13 @@ int __cdecl socket_listen(ulong64 *param_1,int param_2)
   
   iVar2 = 0;
   local_res18[0] = 0;
-  Ordinal_10(*param_1,0x8004667e,local_res18);
-  iVar1 = Ordinal_13(*param_1,param_2);
+  Ordinal_10(*ps,0x8004667e,local_res18);
+  iVar1 = Ordinal_13(*ps,backlog);
   if (iVar1 < 0) {
     iVar2 = Ordinal_111();
   }
   local_res18[0] = 1;
-  Ordinal_10(*param_1,0x8004667e,local_res18);
+  Ordinal_10(*ps,0x8004667e,local_res18);
   return iVar2;
 }
 
@@ -283,8 +282,7 @@ int __cdecl socket_listen(ulong64 *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-socket_accept(ulong64 *param_1,ulong64 *param_2,sockaddr *param_3,int *param_4,t_timeout_ *param_5)
+int __cdecl socket_accept(ulong64 *ps,ulong64 *pa,sockaddr *addr,int *len,t_timeout_ *tm)
 
 {
   int iVar1;
@@ -302,12 +300,12 @@ socket_accept(ulong64 *param_1,ulong64 *param_2,sockaddr *param_3,int *param_4,t
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_2b8;
-  if (*param_1 == 0xffffffffffffffff) {
+  if (*ps == 0xffffffffffffffff) {
     iVar1 = -2;
   }
   else {
-    uVar2 = Ordinal_1(*param_1,param_3,param_4);
-    *param_2 = uVar2;
+    uVar2 = Ordinal_1(*ps,addr,len);
+    *pa = uVar2;
     if (uVar2 == 0xffffffffffffffff) {
       dVar6 = 1000000.0;
       dVar5 = 0.0;
@@ -317,12 +315,12 @@ socket_accept(ulong64 *param_1,ulong64 *param_2,sockaddr *param_3,int *param_4,t
           return iVar1;
         }
         piVar3 = (int *)0x0;
-        if (dVar5 == param_5->block) {
+        if (dVar5 == tm->block) {
           return -1;
         }
-        local_270 = *param_1;
+        local_270 = *ps;
         local_278[0] = 1;
-        dVar4 = timeout_get(param_5);
+        dVar4 = timeout_get(tm);
         if (dVar5 <= dVar4) {
           local_288 = (int)dVar4;
           piVar3 = &local_288;
@@ -339,8 +337,8 @@ socket_accept(ulong64 *param_1,ulong64 *param_2,sockaddr *param_3,int *param_4,t
         else if (iVar1 == 0) {
           return -1;
         }
-        uVar2 = Ordinal_1(*param_1,param_3);
-        *param_2 = uVar2;
+        uVar2 = Ordinal_1(*ps,addr);
+        *pa = uVar2;
       } while (uVar2 == 0xffffffffffffffff);
     }
     iVar1 = 0;
@@ -354,8 +352,7 @@ socket_accept(ulong64 *param_1,ulong64 *param_2,sockaddr *param_3,int *param_4,t
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-socket_send(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_timeout_ *param_5)
+int __cdecl socket_send(ulong64 *ps,char *data,ulong64 count,ulong64 *sent,t_timeout_ *tm)
 
 {
   int iVar1;
@@ -374,12 +371,12 @@ socket_send(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_ti
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_4c8;
-  *param_4 = 0;
-  if (*param_1 == 0xffffffffffffffff) {
+  *sent = 0;
+  if (*ps == 0xffffffffffffffff) {
     iVar1 = -2;
   }
   else {
-    iVar1 = Ordinal_19(*param_1,param_2,param_3,0);
+    iVar1 = Ordinal_19(*ps,data,count,0);
     if (iVar1 < 1) {
       dVar5 = 1000000.0;
       dVar4 = 0.0;
@@ -389,14 +386,14 @@ socket_send(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_ti
           return iVar1;
         }
         piVar2 = (int *)0x0;
-        if (dVar4 == param_5->block) {
+        if (dVar4 == tm->block) {
           return -1;
         }
-        local_480 = *param_1;
+        local_480 = *ps;
         local_278[0] = 1;
         local_488[0] = 1;
         local_270 = local_480;
-        dVar3 = timeout_get(param_5);
+        dVar3 = timeout_get(tm);
         if (dVar4 <= dVar3) {
           local_498 = (int)dVar3;
           piVar2 = &local_498;
@@ -413,10 +410,10 @@ socket_send(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_ti
         else if (iVar1 == 0) {
           return -1;
         }
-        iVar1 = Ordinal_19(*param_1,param_2,param_3 & 0xffffffff,0);
+        iVar1 = Ordinal_19(*ps,data,count & 0xffffffff,0);
       } while (iVar1 < 1);
     }
-    *param_4 = (longlong)iVar1;
+    *sent = (longlong)iVar1;
     iVar1 = 0;
   }
   return iVar1;
@@ -429,8 +426,8 @@ socket_send(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_ti
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-socket_sendto(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,sockaddr *param_5,
-             int param_6,t_timeout_ *param_7)
+socket_sendto(ulong64 *ps,char *data,ulong64 count,ulong64 *sent,sockaddr *addr,int len,
+             t_timeout_ *tm)
 
 {
   int iVar1;
@@ -450,14 +447,14 @@ socket_sendto(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,so
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_4d8;
-  *param_4 = 0;
-  if (*param_1 == 0xffffffffffffffff) {
+  *sent = 0;
+  if (*ps == 0xffffffffffffffff) {
     iVar1 = -2;
   }
   else {
-    local_4b0 = param_6;
-    local_4b8 = param_5;
-    iVar1 = Ordinal_20();
+    local_4b0 = len;
+    local_4b8 = addr;
+    iVar1 = Ordinal_20(*ps,data,count,0);
     if (iVar1 < 1) {
       dVar5 = 1000000.0;
       dVar4 = 0.0;
@@ -467,14 +464,14 @@ socket_sendto(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,so
           return iVar1;
         }
         piVar2 = (int *)0x0;
-        if (dVar4 == param_7->block) {
+        if (dVar4 == tm->block) {
           return -1;
         }
-        local_490 = *param_1;
+        local_490 = *ps;
         local_288[0] = 1;
         local_498[0] = 1;
         local_280 = local_490;
-        dVar3 = timeout_get(param_7);
+        dVar3 = timeout_get(tm);
         if (dVar4 <= dVar3) {
           local_4a8 = (int)dVar3;
           piVar2 = &local_4a8;
@@ -491,12 +488,12 @@ socket_sendto(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,so
         else if (iVar1 == 0) {
           return -1;
         }
-        local_4b0 = param_6;
-        local_4b8 = param_5;
-        iVar1 = Ordinal_20(*param_1,param_2,param_3 & 0xffffffff,0);
+        local_4b0 = len;
+        local_4b8 = addr;
+        iVar1 = Ordinal_20(*ps,data,count & 0xffffffff,0);
       } while (iVar1 < 1);
     }
-    *param_4 = (longlong)iVar1;
+    *sent = (longlong)iVar1;
     iVar1 = 0;
   }
   return iVar1;
@@ -505,16 +502,15 @@ socket_sendto(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,so
 
 // 1438A9EF0  socket_recv  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:249)
 
-int __cdecl
-socket_recv(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,t_timeout_ *param_5)
+int __cdecl socket_recv(ulong64 *ps,char *data,ulong64 count,ulong64 *got,t_timeout_ *tm)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0;
-  *param_4 = 0;
-  if (*param_1 == 0xffffffffffffffff) {
+  *got = 0;
+  if (*ps == 0xffffffffffffffff) {
 LAB_1438a9f83:
     iVar2 = -2;
   }
@@ -532,13 +528,13 @@ LAB_1438a9f83:
         }
         iVar2 = 0x2746;
       }
-      iVar1 = socket_waitfd(param_1,1,param_5);
+      iVar1 = socket_waitfd(ps,1,tm);
       if (iVar1 != 0) {
         return iVar1;
       }
-      iVar1 = Ordinal_16(*param_1,param_2,param_3 & 0xffffffff,0);
+      iVar1 = Ordinal_16(*ps,data,count & 0xffffffff,0);
     }
-    *param_4 = (longlong)iVar1;
+    *got = (longlong)iVar1;
     iVar2 = 0;
   }
   return iVar2;
@@ -548,16 +544,16 @@ LAB_1438a9f83:
 // 1438A9FD0  socket_recvfrom  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:278)
 
 int __cdecl
-socket_recvfrom(ulong64 *param_1,char *param_2,ulong64 param_3,ulong64 *param_4,sockaddr *param_5,
-               int *param_6,t_timeout_ *param_7)
+socket_recvfrom(ulong64 *ps,char *data,ulong64 count,ulong64 *got,sockaddr *addr,int *len,
+               t_timeout_ *tm)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0;
-  *param_4 = 0;
-  if (*param_1 == 0xffffffffffffffff) {
+  *got = 0;
+  if (*ps == 0xffffffffffffffff) {
 LAB_1438aa093:
     iVar2 = -2;
   }
@@ -575,13 +571,13 @@ LAB_1438aa093:
         }
         iVar2 = 0x2746;
       }
-      iVar1 = socket_waitfd(param_1,1,param_7);
+      iVar1 = socket_waitfd(ps,1,tm);
       if (iVar1 != 0) {
         return iVar1;
       }
-      iVar1 = Ordinal_17(*param_1,param_2,param_3 & 0xffffffff,0,param_5,param_6);
+      iVar1 = Ordinal_17(*ps,data,count & 0xffffffff,0,addr,len);
     }
-    *param_4 = (longlong)iVar1;
+    *got = (longlong)iVar1;
     iVar2 = 0;
   }
   return iVar2;
@@ -590,40 +586,40 @@ LAB_1438aa093:
 
 // 1438AA600  socket_setblocking  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:305)
 
-void __cdecl socket_setblocking(ulong64 *param_1)
+void __cdecl socket_setblocking(ulong64 *ps)
 
 {
   undefined4 local_res10 [6];
   
   local_res10[0] = 0;
-  Ordinal_10(*param_1,0x8004667e,local_res10);
+  Ordinal_10(*ps,0x8004667e,local_res10);
   return;
 }
 
 
 // 1438AA630  socket_setnonblocking  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:313)
 
-void __cdecl socket_setnonblocking(ulong64 *param_1)
+void __cdecl socket_setnonblocking(ulong64 *ps)
 
 {
   undefined4 local_res10 [6];
   
   local_res10[0] = 1;
-  Ordinal_10(*param_1,0x8004667e,local_res10);
+  Ordinal_10(*ps,0x8004667e,local_res10);
   return;
 }
 
 
 // 1438A9C10  socket_gethostbyaddr  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:321)
 
-int __cdecl socket_gethostbyaddr(char *param_1,int param_2,hostent **param_3)
+int __cdecl socket_gethostbyaddr(char *addr,int len,hostent **hp)
 
 {
   int iVar1;
   hostent *phVar2;
   
-  phVar2 = (hostent *)Ordinal_51(param_1,param_2,2);
-  *param_3 = phVar2;
+  phVar2 = (hostent *)Ordinal_51(addr,len,2);
+  *hp = phVar2;
   if (phVar2 != (hostent *)0x0) {
     return 0;
   }
@@ -636,14 +632,14 @@ int __cdecl socket_gethostbyaddr(char *param_1,int param_2,hostent **param_3)
 
 // 1438A9C50  socket_gethostbyname  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:327)
 
-int __cdecl socket_gethostbyname(char *param_1,hostent **param_2)
+int __cdecl socket_gethostbyname(char *addr,hostent **hp)
 
 {
   int iVar1;
   hostent *phVar2;
   
   phVar2 = (hostent *)Ordinal_52();
-  *param_2 = phVar2;
+  *hp = phVar2;
   if (phVar2 != (hostent *)0x0) {
     return 0;
   }
@@ -656,29 +652,29 @@ int __cdecl socket_gethostbyname(char *param_1,hostent **param_2)
 
 // 1438A9C90  socket_hoststrerror  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:336)
 
-char * __cdecl socket_hoststrerror(int param_1)
+char * __cdecl socket_hoststrerror(int err)
 
 {
-  if (param_1 < 1) {
-    if (param_1 == -2) {
+  if (err < 1) {
+    if (err == -2) {
       return "closed";
     }
-    if (param_1 != -1) {
-      if (param_1 != 0) {
+    if (err != -1) {
+      if (err != 0) {
         return "unknown error";
       }
       return (char *)0x0;
     }
     return "timeout";
   }
-  if (param_1 == 0x2af9) {
+  if (err == 0x2af9) {
     return "host not found";
   }
-  if (param_1 < 0x2afa) {
-    if (param_1 == 0x2af9) {
+  if (err < 0x2afa) {
+    if (err == 0x2af9) {
       return "host not found";
     }
-    switch(param_1) {
+    switch(err) {
     case 0x2714:
       return "Interrupted function call";
     case 0x271d:
@@ -758,13 +754,13 @@ char * __cdecl socket_hoststrerror(int param_1)
     }
   }
   else {
-    if (param_1 == 0x2afa) {
+    if (err == 0x2afa) {
       return "Nonauthoritative host not found";
     }
-    if (param_1 == 0x2afb) {
+    if (err == 0x2afb) {
       return "non-recoverable failure in name resolution";
     }
-    if (param_1 == 0x2afc) {
+    if (err == 0x2afc) {
       return "Valid name, no data record of requested type";
     }
   }
@@ -774,17 +770,17 @@ char * __cdecl socket_hoststrerror(int param_1)
 
 // 1438AA6E0  socket_strerror  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:344)
 
-char * __cdecl socket_strerror(int param_1)
+char * __cdecl socket_strerror(int err)
 
 {
   char *pcVar1;
   
-  if (0 < param_1) {
-    switch(param_1) {
+  if (0 < err) {
+    switch(err) {
     case 0x271d:
       return "permission denied";
     default:
-      pcVar1 = wstrerror(param_1);
+      pcVar1 = wstrerror(err);
       return pcVar1;
     case 0x2740:
       return "address already in use";
@@ -799,13 +795,13 @@ char * __cdecl socket_strerror(int param_1)
       return "connection refused";
     }
   }
-  if (param_1 == -2) {
+  if (err == -2) {
     return "closed";
   }
-  if (param_1 == -1) {
+  if (err == -1) {
     return "timeout";
   }
-  if (param_1 != 0) {
+  if (err != 0) {
     return "unknown error";
   }
   return (char *)0x0;
@@ -814,20 +810,20 @@ char * __cdecl socket_strerror(int param_1)
 
 // 1438A9CC0  socket_ioerror  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:358)
 
-char * __cdecl socket_ioerror(ulong64 *param_1,int param_2)
+char * __cdecl socket_ioerror(ulong64 *ps,int err)
 
 {
   char *pcVar1;
   
-  if (param_2 < 1) {
-    pcVar1 = io_strerror(param_2);
+  if (err < 1) {
+    pcVar1 = io_strerror(err);
     return pcVar1;
   }
-  switch(param_2) {
+  switch(err) {
   case 0x271d:
     return "permission denied";
   default:
-    pcVar1 = wstrerror(param_2);
+    pcVar1 = wstrerror(err);
     return pcVar1;
   case 0x2740:
     return "address already in use";
@@ -846,14 +842,14 @@ char * __cdecl socket_ioerror(ulong64 *param_1,int param_2)
 
 // 1438AA990  wstrerror  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:363)
 
-char * __cdecl wstrerror(int param_1)
+char * __cdecl wstrerror(int err)
 
 {
-  if (param_1 < 0x2afa) {
-    if (param_1 == 0x2af9) {
+  if (err < 0x2afa) {
+    if (err == 0x2af9) {
       return "host not found";
     }
-    switch(param_1) {
+    switch(err) {
     case 0x2714:
       return "Interrupted function call";
     case 0x271d:
@@ -933,13 +929,13 @@ char * __cdecl wstrerror(int param_1)
     }
   }
   else {
-    if (param_1 == 0x2afa) {
+    if (err == 0x2afa) {
       return "Nonauthoritative host not found";
     }
-    if (param_1 == 0x2afb) {
+    if (err == 0x2afb) {
       return "non-recoverable failure in name resolution";
     }
-    if (param_1 == 0x2afc) {
+    if (err == 0x2afc) {
       return "Valid name, no data record of requested type";
     }
   }
@@ -949,37 +945,37 @@ char * __cdecl wstrerror(int param_1)
 
 // 1438A9B60  socket_gaistrerror  (<external>/workspace/iw8/code_source/external/luasocket/src/wsocket.c:412)
 
-char * __cdecl socket_gaistrerror(int param_1)
+char * __cdecl socket_gaistrerror(int err)
 
 {
-  if (param_1 == 0) {
+  if (err == 0) {
     return (char *)0x0;
   }
-  if (param_1 < 0x277e) {
-    if (param_1 == 0x277d) {
+  if (err < 0x277e) {
+    if (err == 0x277d) {
       return "service not supported for socket type";
     }
-    if (param_1 == 8) {
+    if (err == 8) {
       return "memory allocation failure";
     }
-    if (param_1 == 0x2726) {
+    if (err == 0x2726) {
       return "invalid value for ai_flags";
     }
-    if (param_1 == 0x273c) {
+    if (err == 0x273c) {
       return "ai_socktype not supported";
     }
-    if (param_1 == 0x273f) {
+    if (err == 0x273f) {
       return "ai_family not supported";
     }
   }
   else {
-    if (param_1 == 0x2af9) {
+    if (err == 0x2af9) {
       return "host or service not provided, or not known";
     }
-    if (param_1 == 0x2afa) {
+    if (err == 0x2afa) {
       return "temporary failure in name resolution";
     }
-    if (param_1 == 0x2afb) {
+    if (err == 0x2afb) {
       return "non-recoverable failure in name resolution";
     }
   }

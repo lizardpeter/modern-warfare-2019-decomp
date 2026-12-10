@@ -22,7 +22,7 @@ void __thiscall GfxScopedProfNamedEvent::~GfxScopedProfNamedEvent(GfxScopedProfN
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<Material_*_const_*>(Material ***param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<Material_*_const_*>(Material ***__formal)
 
 {
   return;
@@ -31,40 +31,40 @@ void __cdecl NOWARN_UNUSED_VARIABLE<Material_*_const_*>(Material ***param_1)
 
 // 140AF8440  R_GetWrappedBufferData<unsigned_char>  (gfx_d3d/r_buffers.h:203)
 
-uchar * __cdecl R_GetWrappedBufferData<unsigned_char>(GfxWrappedBuffer *param_1)
+uchar * __cdecl R_GetWrappedBufferData<unsigned_char>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140AF8450  R_GetWrappedBufferData<GfxPerDynSurfData>  (gfx_d3d/r_buffers.h:203)
 
-GfxPerDynSurfData * __cdecl R_GetWrappedBufferData<GfxPerDynSurfData>(GfxWrappedBuffer *param_1)
+GfxPerDynSurfData * __cdecl R_GetWrappedBufferData<GfxPerDynSurfData>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140AF8460  R_GetWrappedBufferData<GfxSModelCollExpansionArg>  (gfx_d3d/r_buffers.h:203)
 
 GfxSModelCollExpansionArg * __cdecl
-R_GetWrappedBufferData<GfxSModelCollExpansionArg>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxSModelCollExpansionArg>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140B068A0  R_GetModelRigidSurfaceChildCount  (gfx_d3d/r_model.h:205)
 
-uint __cdecl R_GetModelRigidSurfaceChildCount(GfxModelRigidSurface *param_1)
+uint __cdecl R_GetModelRigidSurfaceChildCount(GfxModelRigidSurface *modelSurf)
 
 {
   uint uVar1;
   
-  uVar1 = -(int)param_1->_padding_ - 3;
+  uVar1 = -(int)modelSurf->_padding_ - 3;
   if (0x80 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.h",0xd1,
@@ -123,21 +123,20 @@ void __thiscall GfxScopedGPUTimer::~GfxScopedGPUTimer(GfxScopedGPUTimer *this)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall
-GPReadBackRing::GPUCopyToRingBuffer(GPReadBackRing *this,ComputeCmdBufState *param_1)
+void __thiscall GPReadBackRing::GPUCopyToRingBuffer(GPReadBackRing *this,ComputeCmdBufState *state)
 
 {
   uint uVar1;
   undefined8 in_stack_ffffffffffffffe8;
   ulonglong uVar2;
   
-  if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX)",
                        "%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (state->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(state->device)","%s");
@@ -146,9 +145,9 @@ GPReadBackRing::GPUCopyToRingBuffer(GPReadBackRing *this,ComputeCmdBufState *par
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
                     ((ulonglong)((uint)this->writeFenceCounter & 3));
   uVar2 = CONCAT71((int7)((ulonglong)in_stack_ffffffffffffffe8 >> 8),1);
-  R_MemCpy(param_1,this->readBackInfoGPU[uVar1],(void *)(this->readBackBuffer)._padding_,0x40,true);
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x230))
-            ((longlong *)param_1->_padding_,this->writeFenceAddr,this->writeFenceCounter,0,
+  R_MemCpy(state,this->readBackInfoGPU[uVar1],(void *)(this->readBackBuffer)._padding_,0x40,true);
+  (**(code **)(*(longlong *)state->_padding_ + 0x230))
+            ((longlong *)state->_padding_,this->writeFenceAddr,this->writeFenceCounter,0,
              uVar2 & 0xffffffff00000000);
   return;
 }
@@ -220,19 +219,19 @@ void __cdecl R_GP_InitBuffers(void)
   GfxGPReadBackInfo *pGVar1;
   ulong64 *puVar2;
   uint *_Dst;
-  GfxWrappedBuffer *pGVar3;
-  GPReadBackRing *pGVar4;
+  GfxWrappedBuffer *buffer;
+  GPReadBackRing *pGVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  uint uVar7;
-  GPReadBackRing *pGVar8;
+  uint uVar6;
+  GPReadBackRing *pGVar7;
   GfxWrappedBuffer *local_res8;
   longlong local_res10;
   
-  uVar7 = 0;
+  uVar6 = 0;
   _Dst = s_gpBackendFrameData[0].gpBackendPass[1].clutterCollectionVisData;
   do {
-    _Dst[0xb87] = uVar7;
+    _Dst[0xb87] = uVar6;
     memset(s_gpFrontend,0,0x38028);
     s_gpFrontend[0].typed[0].surfsBuffer = s_gpFrontend[0].rigidSurfs;
     s_gpFrontend[0].typed[1].surfsBuffer = s_gpFrontend[0].skinnedSurfs;
@@ -255,10 +254,10 @@ void __cdecl R_GP_InitBuffers(void)
     _Dst[0x838] = 0;
     _Dst[0x833] = 1;
     memset(_Dst,0,0x2000);
-    uVar7 = uVar7 + 1;
+    uVar6 = uVar6 + 1;
     _Dst = _Dst + 0x1410;
-  } while (uVar7 < 2);
-  lVar5 = 2;
+  } while (uVar6 < 2);
+  lVar4 = 2;
   s_gpCurBackendFrameData = (GPBackendFrameData *)0x0;
   s_gpGlob = (GPGlob)0x0;
   local_res8 = &s_gpBackendFrameData[0].transientVisBitsBuffer;
@@ -272,50 +271,50 @@ void __cdecl R_GP_InitBuffers(void)
               (local_res8,GfxWrappedBuffer_Raw,4,0x30,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "GPU Pipeline Transient Visibility Bits Buffer");
-    pGVar3 = (GfxWrappedBuffer *)&local_res8[-0x179].data;
+    buffer = (GfxWrappedBuffer *)&local_res8[-0x179].data;
     local_res8[-0x66]._padding_ = local_res8[-0x66]._padding_;
-    lVar6 = 2;
+    lVar5 = 2;
     local_res8[1]._padding_ = (longlong)local_res8->data;
     do {
       R_CreateGfxWrappedBuffer
-                ((GfxWrappedBuffer *)&pGVar3[-2].data,GfxWrappedBuffer_Raw,1,0x80000,
+                ((GfxWrappedBuffer *)&buffer[-2].data,GfxWrappedBuffer_Raw,1,0x80000,
                  GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
                  (void *)0x0,"GPU Pipeline cpu generated per surf data");
       R_CreateGfxWrappedBuffer
-                (pGVar3,GfxWrappedBuffer_Raw,1,0x70000,GFX_DATA_FORMAT_R32_UINT,10,
+                (buffer,GfxWrappedBuffer_Raw,1,0x70000,GFX_DATA_FORMAT_R32_UINT,10,
                  D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                  "GPU Pipeline Rigid Surf Cull Args buffer");
       R_CreateGfxWrappedBuffer
-                ((GfxWrappedBuffer *)&pGVar3[1]._padding_,GfxWrappedBuffer_Raw,1,0x38000,
+                ((GfxWrappedBuffer *)&buffer[1]._padding_,GfxWrappedBuffer_Raw,1,0x38000,
                  GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
                  (void *)0x0,"GPU Pipeline Skinned Surf Cull Args buffer");
       R_CreateGfxWrappedBuffer
-                ((GfxWrappedBuffer *)&pGVar3[2]._padding_,GfxWrappedBuffer_Raw,8,0x4000,
+                ((GfxWrappedBuffer *)&buffer[2]._padding_,GfxWrappedBuffer_Raw,8,0x4000,
                  GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
                  (void *)0x0,"GPU Pipeline SModel Collection CPU Expansion Args");
       R_CreateGfxWrappedBuffer
-                ((GfxWrappedBuffer *)&pGVar3[3].data,GfxWrappedBuffer_Raw,4,0x84000,
+                ((GfxWrappedBuffer *)&buffer[3].data,GfxWrappedBuffer_Raw,4,0x84000,
                  GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
                  (void *)0x0,"GPU Pipeline SModel Mat To Batch Table");
-      pGVar3[-1].data = (void *)pGVar3[-1]._padding_;
-      pGVar3[1]._padding_ = (longlong)pGVar3->data;
-      pGVar3[2]._padding_ = pGVar3[2]._padding_;
-      pGVar3[3]._padding_ = pGVar3[3]._padding_;
-      pGVar3[4].data = (void *)pGVar3[4]._padding_;
-      pGVar3 = pGVar3 + 0x10c;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      buffer[-1].data = (void *)buffer[-1]._padding_;
+      buffer[1]._padding_ = (longlong)buffer->data;
+      buffer[2]._padding_ = buffer[2]._padding_;
+      buffer[3]._padding_ = buffer[3]._padding_;
+      buffer[4].data = (void *)buffer[4]._padding_;
+      buffer = buffer + 0x10c;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
     local_res8 = local_res8 + 0x282;
     local_res10 = local_res10 + -1;
   } while (local_res10 != 0);
-  pGVar4 = s_gpReadBackRing;
+  pGVar3 = s_gpReadBackRing;
   do {
-    lVar6 = 4;
-    pGVar8 = pGVar4;
+    lVar5 = 4;
+    pGVar7 = pGVar3;
     do {
       pGVar1 = PMem_Alloc(0x40,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"GP Readback Info");
-      pGVar8->readBackInfoGPU[0] = pGVar1;
-      pGVar8 = (GPReadBackRing *)(pGVar8->readBackInfoGPU + 1);
+      pGVar7->readBackInfoGPU[0] = pGVar1;
+      pGVar7 = (GPReadBackRing *)(pGVar7->readBackInfoGPU + 1);
       pGVar1->preocclusionTriangleCount = 0;
       pGVar1->preocclusionClusterCount = 0;
       pGVar1->preocclusionMaxBatchIndexCount = 0;
@@ -332,36 +331,36 @@ void __cdecl R_GP_InitBuffers(void)
       pGVar1->pad2 = 0;
       pGVar1->pad3 = 0;
       pGVar1->pad4 = 0;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
     puVar2 = PMem_Alloc(8,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"ReadBack Ring Write Fence");
-    pGVar4->writeFenceAddr = puVar2;
+    pGVar3->writeFenceAddr = puVar2;
     *puVar2 = 0;
-    pGVar4->writeFenceCounter = 0;
-    pGVar4->lastReadPos = 1;
+    pGVar3->writeFenceCounter = 0;
+    pGVar3->lastReadPos = 1;
     R_CreateGfxWrappedBuffer
-              (&pGVar4->readBackBuffer,GfxWrappedBuffer_Structured,0x40,1,GFX_DATA_FORMAT_R32_UINT,9
+              (&pGVar3->readBackBuffer,GfxWrappedBuffer_Structured,0x40,1,GFX_DATA_FORMAT_R32_UINT,9
                ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,(void *)0x0,
                "GP Readback Info Buffer");
-    (pGVar4->readbackInfoCPU).preocclusionTriangleCount = 0;
-    (pGVar4->readbackInfoCPU).preocclusionClusterCount = 0;
-    (pGVar4->readbackInfoCPU).preocclusionMaxBatchIndexCount = 0;
-    (pGVar4->readbackInfoCPU).preocclusionDrawnBatchCount = 0;
-    (pGVar4->readbackInfoCPU).postocclusionTriangleCount = 0;
-    (pGVar4->readbackInfoCPU).postocclusionClusterCount = 0;
-    (pGVar4->readbackInfoCPU).postocclusionMaxBatchIndexCount = 0;
-    (pGVar4->readbackInfoCPU).postocclusionDrawnBatchCount = 0;
-    (pGVar4->readbackInfoCPU).emittedStaticSurfCount = 0;
-    (pGVar4->readbackInfoCPU).filteredStaticSurfCount = 0;
-    (pGVar4->readbackInfoCPU).subMeshCount = 0;
-    (pGVar4->readbackInfoCPU).pad0 = 0;
-    (pGVar4->readbackInfoCPU).pad1 = 0;
-    (pGVar4->readbackInfoCPU).pad2 = 0;
-    (pGVar4->readbackInfoCPU).pad3 = 0;
-    (pGVar4->readbackInfoCPU).pad4 = 0;
-    pGVar4 = pGVar4 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    (pGVar3->readbackInfoCPU).preocclusionTriangleCount = 0;
+    (pGVar3->readbackInfoCPU).preocclusionClusterCount = 0;
+    (pGVar3->readbackInfoCPU).preocclusionMaxBatchIndexCount = 0;
+    (pGVar3->readbackInfoCPU).preocclusionDrawnBatchCount = 0;
+    (pGVar3->readbackInfoCPU).postocclusionTriangleCount = 0;
+    (pGVar3->readbackInfoCPU).postocclusionClusterCount = 0;
+    (pGVar3->readbackInfoCPU).postocclusionMaxBatchIndexCount = 0;
+    (pGVar3->readbackInfoCPU).postocclusionDrawnBatchCount = 0;
+    (pGVar3->readbackInfoCPU).emittedStaticSurfCount = 0;
+    (pGVar3->readbackInfoCPU).filteredStaticSurfCount = 0;
+    (pGVar3->readbackInfoCPU).subMeshCount = 0;
+    (pGVar3->readbackInfoCPU).pad0 = 0;
+    (pGVar3->readbackInfoCPU).pad1 = 0;
+    (pGVar3->readbackInfoCPU).pad2 = 0;
+    (pGVar3->readbackInfoCPU).pad3 = 0;
+    (pGVar3->readbackInfoCPU).pad4 = 0;
+    pGVar3 = pGVar3 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -371,86 +370,86 @@ void __cdecl R_GP_InitBuffers(void)
 void __cdecl R_GP_ShutDownBuffers(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  GfxGPReadBackInfo *pGVar2;
+  GfxWrappedBuffer *buffer;
+  GfxGPReadBackInfo *pGVar1;
+  longlong lVar2;
+  GfxWrappedBuffer *buffer_00;
   longlong lVar3;
-  GfxWrappedBuffer *pGVar4;
-  longlong lVar5;
-  longlong lVar6;
+  longlong lVar4;
   
-  lVar3 = 2;
-  pGVar4 = &s_gpBackendFrameData[0].transientVisBitsBuffer;
-  lVar6 = 2;
+  lVar2 = 2;
+  buffer_00 = &s_gpBackendFrameData[0].transientVisBitsBuffer;
+  lVar4 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar4[-0x67]._padding_);
-    R_ShutdownGfxWrappedBuffer(pGVar4);
-    pGVar1 = (GfxWrappedBuffer *)&pGVar4[-0x179].data;
-    lVar5 = 2;
+    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer_00[-0x67]._padding_);
+    R_ShutdownGfxWrappedBuffer(buffer_00);
+    buffer = (GfxWrappedBuffer *)&buffer_00[-0x179].data;
+    lVar3 = 2;
     do {
-      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar1[-2].data);
-      R_ShutdownGfxWrappedBuffer(pGVar1);
-      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar1[1]._padding_);
-      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar1[2]._padding_);
-      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&pGVar1[3].data);
-      pGVar1 = pGVar1 + 0x10c;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    pGVar4 = pGVar4 + 0x282;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  pGVar2 = &s_gpReadBackRing[0].readbackInfoCPU;
+      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer[-2].data);
+      R_ShutdownGfxWrappedBuffer(buffer);
+      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer[1]._padding_);
+      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer[2]._padding_);
+      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&buffer[3].data);
+      buffer = buffer + 0x10c;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    buffer_00 = buffer_00 + 0x282;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  pGVar1 = &s_gpReadBackRing[0].readbackInfoCPU;
   do {
-    R_ShutdownGfxWrappedBuffer((GfxWrappedRWBuffer *)((longlong)(pGVar2 + -1) + 8));
-    pGVar2->preocclusionTriangleCount = 0;
-    pGVar2->preocclusionClusterCount = 0;
-    pGVar2->preocclusionMaxBatchIndexCount = 0;
-    pGVar2->preocclusionDrawnBatchCount = 0;
-    pGVar2->postocclusionTriangleCount = 0;
-    pGVar2->postocclusionClusterCount = 0;
-    pGVar2->postocclusionMaxBatchIndexCount = 0;
-    pGVar2->postocclusionDrawnBatchCount = 0;
-    pGVar2->emittedStaticSurfCount = 0;
-    pGVar2->filteredStaticSurfCount = 0;
-    pGVar2->subMeshCount = 0;
-    pGVar2->pad0 = 0;
-    pGVar2->pad1 = 0;
-    pGVar2->pad2 = 0;
-    pGVar2->pad3 = 0;
-    pGVar2->pad4 = 0;
-    pGVar2 = (GfxGPReadBackInfo *)((longlong)(pGVar2 + 2) + 0x30);
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    R_ShutdownGfxWrappedBuffer((GfxWrappedRWBuffer *)((longlong)(pGVar1 + -1) + 8));
+    pGVar1->preocclusionTriangleCount = 0;
+    pGVar1->preocclusionClusterCount = 0;
+    pGVar1->preocclusionMaxBatchIndexCount = 0;
+    pGVar1->preocclusionDrawnBatchCount = 0;
+    pGVar1->postocclusionTriangleCount = 0;
+    pGVar1->postocclusionClusterCount = 0;
+    pGVar1->postocclusionMaxBatchIndexCount = 0;
+    pGVar1->postocclusionDrawnBatchCount = 0;
+    pGVar1->emittedStaticSurfCount = 0;
+    pGVar1->filteredStaticSurfCount = 0;
+    pGVar1->subMeshCount = 0;
+    pGVar1->pad0 = 0;
+    pGVar1->pad1 = 0;
+    pGVar1->pad2 = 0;
+    pGVar1->pad3 = 0;
+    pGVar1->pad4 = 0;
+    pGVar1 = (GfxGPReadBackInfo *)((longlong)(pGVar1 + 2) + 0x30);
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
 
 // 140AF8320  R_GetGPBufferPtr<vec3_t>  (gfx_d3d/r_gpu_pipeline.cpp:669)
 
-vec3_t * __cdecl R_GetGPBufferPtr<vec3_t>(uchar *param_1,uint param_2,uint param_3)
+vec3_t * __cdecl R_GetGPBufferPtr<vec3_t>(uchar *gpuDataPtr,uint byteOffset,uint bufferSize)
 
 {
-  if ((ulonglong)param_3 < (ulonglong)param_2 + 0xc) {
+  if ((ulonglong)bufferSize < (ulonglong)byteOffset + 0xc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(( byteOffset + sizeof( VAR_TYPE ) ) <= bufferSize)","%s"
                       );
   }
-  return (vec3_t *)(param_1 + param_2);
+  return (vec3_t *)(gpuDataPtr + byteOffset);
 }
 
 
 // 140AF83B0  R_GetGPBufferPtr<vec4_t>  (gfx_d3d/r_gpu_pipeline.cpp:669)
 
-vec4_t * __cdecl R_GetGPBufferPtr<vec4_t>(uchar *param_1,uint param_2,uint param_3)
+vec4_t * __cdecl R_GetGPBufferPtr<vec4_t>(uchar *gpuDataPtr,uint byteOffset,uint bufferSize)
 
 {
-  if ((ulonglong)param_3 < (ulonglong)param_2 + 0x10) {
+  if ((ulonglong)bufferSize < (ulonglong)byteOffset + 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(( byteOffset + sizeof( VAR_TYPE ) ) <= bufferSize)","%s"
                       );
   }
-  return (vec4_t *)(param_1 + param_2);
+  return (vec4_t *)(gpuDataPtr + byteOffset);
 }
 
 
@@ -474,7 +473,7 @@ vec4_t * __cdecl R_GetGPBufferPtr<vec4_t>(uchar *param_1,uint param_2,uint param
 /* WARNING: Enum "GP_SURF_TYPE": Some values do not have unique names */
 /* WARNING: Enum "GP_SURF_CULL_TYPE": Some values do not have unique names */
 
-void __cdecl R_GP_InitFrame(GfxBackEndData *param_1,GfxViewInfo *param_2)
+void __cdecl R_GP_InitFrame(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -485,8 +484,8 @@ void __cdecl R_GP_InitFrame(GfxBackEndData *param_1,GfxViewInfo *param_2)
   long *plVar6;
   GfxBackEndData *local_res8;
   
-  uVar1 = param_1->smpFrame;
-  local_res8 = param_1;
+  uVar1 = data->smpFrame;
+  local_res8 = data;
   Sys_AddWorkerCmd(WRKCMD_UGB_INIT_FRAME,&local_res8);
   s_gpCurBackendFrameData = s_gpBackendFrameData + uVar1;
   if (s_gpBackendFrameData[uVar1].smpFrame != uVar1) {
@@ -539,64 +538,64 @@ void __cdecl R_GP_InitFrame(GfxBackEndData *param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uchar __cdecl Material_GetCullType(Material *param_1)
+uchar __cdecl Material_GetCullType(Material *material)
 
 {
   byte bVar1;
   byte bVar2;
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x296,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x297,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
   bVar2 = 0x5f;
-  if ((param_1->techniqueSet->flags & 0xe006) == 0) {
+  if ((material->techniqueSet->flags & 0xe006) == 0) {
     bVar2 = 0x7f;
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2cf,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
   bVar1 = bVar2 & 0xfe;
-  if ((param_1->techniqueSet->flags & 1) == 0) {
+  if ((material->techniqueSet->flags & 1) == 0) {
     bVar1 = bVar2;
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2c2,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
   bVar2 = bVar1 & 0xb0;
-  if ((param_1->techniqueSet->flags & 0x8000) == 0) {
+  if ((material->techniqueSet->flags & 0x8000) == 0) {
     bVar2 = bVar1;
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2f5,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
   bVar1 = bVar2 & 0xf7;
-  if ((param_1->techniqueSet->flags >> 0x24 & 1) != 0) {
+  if ((material->techniqueSet->flags >> 0x24 & 1) != 0) {
     bVar1 = bVar2;
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2d7,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
   bVar2 = bVar1 & 0xef;
-  if ((param_1->techniqueSet->flags & 0x10000) != 0) {
+  if ((material->techniqueSet->flags & 0x10000) != 0) {
     bVar2 = bVar1;
   }
   bVar1 = bVar2 & 0xbf;
-  if ((param_1->materialType & MTL_TYPE_SPLINED_MODEL) != MTL_TYPE_SPLINED_MODEL) {
+  if ((material->materialType & MTL_TYPE_SPLINED_MODEL) != MTL_TYPE_SPLINED_MODEL) {
     bVar1 = bVar2;
   }
   return bVar1;
@@ -972,7 +971,9 @@ LAB_140afef48:
 // ptradd PTRSUB 149e4e2d0 0 1
 
 void __cdecl
-R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg *param_3)
+R_GP_AllocSModelCollections
+          (uint passIndex,uint numSModelCollectionsToAlloc,
+          GfxSModelCollExpansionArg *smodelCollExpansionArgs)
 
 {
   long *plVar1;
@@ -981,7 +982,7 @@ R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg 
   GPBackendFrameData *pGVar4;
   
   pGVar4 = s_gpCurBackendFrameData;
-  plVar1 = &s_gpCurBackendFrameData->gpBackendPass[param_1].visibleSModelCollectionCount;
+  plVar1 = &s_gpCurBackendFrameData->gpBackendPass[passIndex].visibleSModelCollectionCount;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -990,10 +991,10 @@ R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg 
   }
   LOCK();
   uVar3 = *plVar1;
-  *plVar1 = *plVar1 + param_2;
+  *plVar1 = *plVar1 + numSModelCollectionsToAlloc;
   UNLOCK();
   if (uVar3 < 0x4000) {
-    uVar2 = uVar3 + param_2;
+    uVar2 = uVar3 + numSModelCollectionsToAlloc;
     if (0x3fff < uVar2 - 1) {
       if (uVar2 < 0x4001) {
                     /* WARNING: Subroutine does not return */
@@ -1007,12 +1008,12 @@ R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x402
                            ,ASSERT_TYPE_ASSERT,"(overflow > 0)","%s");
       }
-      param_2 = param_2 - (uVar2 - 0x4000);
+      numSModelCollectionsToAlloc = numSModelCollectionsToAlloc - (uVar2 - 0x4000);
     }
-    if ((param_2 != 0) &&
-       (pGVar4->gpBackendPass[param_1].smodelCollExpansionArgsGPU !=
+    if ((numSModelCollectionsToAlloc != 0) &&
+       (pGVar4->gpBackendPass[passIndex].smodelCollExpansionArgsGPU !=
         (GfxSModelCollExpansionArg *)0x0)) {
-      if ((int)param_2 < 0) {
+      if ((int)numSModelCollectionsToAlloc < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x409
                            ,ASSERT_TYPE_ASSERT,"(numSModelCollectionArgsToCopy >= 0)","%s");
@@ -1022,8 +1023,8 @@ R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x40a
                            ,ASSERT_TYPE_ASSERT,"(smodelCollectionArgOffset >= 0)","%s");
       }
-      memcpy(pGVar4->gpBackendPass[param_1].smodelCollExpansionArgsGPU + (int)uVar3,param_3,
-             (longlong)(int)param_2 << 3);
+      memcpy(pGVar4->gpBackendPass[passIndex].smodelCollExpansionArgsGPU + (int)uVar3,
+             smodelCollExpansionArgs,(longlong)(int)numSModelCollectionsToAlloc << 3);
     }
   }
   return;
@@ -1034,11 +1035,11 @@ R_GP_AllocSModelCollections(uint param_1,uint param_2,GfxSModelCollExpansionArg 
 // global s_gpCurBackendFrameData 149e4e2d0 HighGlobal GPBackendFrameData * (8)
 // ptradd PTRSUB 149e4e2d0 0 1
 
-void __cdecl R_GP_ClearClutterCollectionVisData(uint param_1,uint param_2)
+void __cdecl R_GP_ClearClutterCollectionVisData(uint passIndex,uint clutterCollectionCount)
 
 {
-  memset(s_gpCurBackendFrameData->gpBackendPass[param_1].clutterCollectionVisData,0,
-         ((ulonglong)param_2 + 0x1f >> 5) << 2);
+  memset(s_gpCurBackendFrameData->gpBackendPass[passIndex].clutterCollectionVisData,0,
+         ((ulonglong)clutterCollectionCount + 0x1f >> 5) << 2);
   return;
 }
 
@@ -1047,16 +1048,17 @@ void __cdecl R_GP_ClearClutterCollectionVisData(uint param_1,uint param_2)
 // global s_gpCurBackendFrameData 149e4e2d0 HighGlobal GPBackendFrameData * (8)
 // ptradd PTRSUB 149e4e2d0 0 1
 
-void __cdecl R_GP_UpdateClutterCollectionVisData(uint param_1,uint param_2,bool param_3)
+void __cdecl
+R_GP_UpdateClutterCollectionVisData(uint passIndex,uint clutterCollectionIndex,bool visible)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  puVar1 = s_gpCurBackendFrameData->gpBackendPass[param_1].clutterCollectionVisData + (param_2 >> 5)
-  ;
-  uVar2 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  if (param_3) {
+  puVar1 = s_gpCurBackendFrameData->gpBackendPass[passIndex].clutterCollectionVisData +
+           (clutterCollectionIndex >> 5);
+  uVar2 = 0x80000000 >> ((byte)clutterCollectionIndex & 0x1f);
+  if (visible) {
     *puVar1 = *puVar1 | uVar2;
     return;
   }
@@ -1089,13 +1091,15 @@ void __cdecl R_GP_UpdateClutterCollectionVisData(uint param_1,uint param_2,bool 
 /* WARNING: Enum "GP_SURF_TYPE": Some values do not have unique names */
 /* WARNING: Enum "GP_SURF_CULL_TYPE": Some values do not have unique names */
 
-void __cdecl R_GP_MapSModelMaterialToBatch(uint param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl
+R_GP_MapSModelMaterialToBatch
+          (uint passIndex,uint sceneViewType,uint gpBatchIndex,uint smodelMaterialIndex)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (((rgp.world)->smodels).materialCount <= param_4) {
+  if (((rgp.world)->smodels).materialCount <= smodelMaterialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x430,
                        ASSERT_TYPE_ASSERT,
@@ -1104,7 +1108,7 @@ void __cdecl R_GP_MapSModelMaterialToBatch(uint param_1,uint param_2,uint param_
                        "smodelMaterialIndex doesn\'t index rgp.world->smodels.materialCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)s_gpCurBackendFrameData->gpBackendPass[param_1].batchCount <= param_3) {
+  if ((uint)s_gpCurBackendFrameData->gpBackendPass[passIndex].batchCount <= gpBatchIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x431,
                        ASSERT_TYPE_ASSERT,
@@ -1112,20 +1116,20 @@ void __cdecl R_GP_MapSModelMaterialToBatch(uint param_1,uint param_2,uint param_
                        "gpBatchIndex doesn\'t index gpBackendPass->batchCount\n\t%i not in [0, %i)")
     ;
   }
-  if (0x20 < param_2) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x432,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_gpFrontend[param_1].batches[param_3].sceneViewType != (uchar)param_2) {
+  if (s_gpFrontend[passIndex].batches[gpBatchIndex].sceneViewType != (uchar)sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x437,
                        ASSERT_TYPE_ASSERT,
                        "(gpBatch->sceneViewType == static_cast< byte >( sceneViewType ))","%s");
   }
-  uVar2 = param_2 * 0x4000 + param_4;
+  uVar2 = sceneViewType * 0x4000 + smodelMaterialIndex;
   if (0x83fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x43e,
@@ -1134,9 +1138,9 @@ void __cdecl R_GP_MapSModelMaterialToBatch(uint param_1,uint param_2,uint param_
                        "elemIndex doesn\'t index GP_SMODEL_MAT_TO_BATCH_TABLE_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = s_gpCurBackendFrameData->gpBackendPass[param_1].smodelMatToBatchTableGPU;
+  puVar1 = s_gpCurBackendFrameData->gpBackendPass[passIndex].smodelMatToBatchTableGPU;
   if (puVar1 != (uint *)0x0) {
-    puVar1[uVar2] = param_3;
+    puVar1[uVar2] = gpBatchIndex;
   }
   return;
 }
@@ -1149,22 +1153,23 @@ void __cdecl R_GP_MapSModelMaterialToBatch(uint param_1,uint param_2,uint param_
 
 ushort __cdecl
 R_AllocGPUSurfBatches
-          (GPFrontendData *param_1,GPBackendPassData *param_2,GP_SURF_TYPE param_3,
-          GP_SURF_CULL_TYPE param_4,uint param_5,uint param_6,uint param_7,uint *param_8)
+          (GPFrontendData *gpFrontend,GPBackendPassData *gpBackendPass,GP_SURF_TYPE type,
+          GP_SURF_CULL_TYPE cullType,uint sceneViewType,uint surfCount,uint batchCount,
+          uint *outValidBatchCount)
 
 {
   long *plVar1;
-  uint uVar2;
-  ushort uVar3;
-  int iVar4;
-  uint uVar5;
-  GP_SURF_CULL_TYPE *pGVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  uint val;
+  ushort uVar2;
+  int iVar3;
+  uint uVar4;
+  GP_SURF_CULL_TYPE *pGVar5;
+  uint uVar6;
+  ulonglong uVar7;
   
-  uVar7 = 0;
-  if (param_6 != 0) {
-    plVar1 = &param_1->typed[param_3].typedSurfCount;
+  uVar6 = 0;
+  if (surfCount != 0) {
+    plVar1 = &gpFrontend->typed[type].typedSurfCount;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1172,102 +1177,102 @@ R_AllocGPUSurfBatches
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    uVar7 = *plVar1;
-    *plVar1 = *plVar1 + param_6;
+    uVar6 = *plVar1;
+    *plVar1 = *plVar1 + surfCount;
     UNLOCK();
-    if ((int)uVar7 < 0) {
+    if ((int)uVar6 < 0) {
       return 0x4000;
     }
-    if ((int)(uint)g_gpTypedSurfLimits[param_3] <= (int)uVar7) {
+    if ((int)(uint)g_gpTypedSurfLimits[type] <= (int)uVar6) {
       return 0x4000;
     }
-    iVar4 = (uVar7 - 1) + param_6;
-    if (iVar4 < 0) {
+    iVar3 = (uVar6 - 1) + surfCount;
+    if (iVar3 < 0) {
       return 0x4000;
     }
-    if ((int)(uint)g_gpTypedSurfLimits[param_3] <= iVar4) {
+    if ((int)(uint)g_gpTypedSurfLimits[type] <= iVar3) {
       return 0x4000;
     }
   }
-  if (((ulonglong)param_2 & 3) != 0) {
+  if (((ulonglong)gpBackendPass & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  uVar2 = param_2->batchCount;
-  param_2->batchCount = param_2->batchCount + param_7;
+  val = gpBackendPass->batchCount;
+  gpBackendPass->batchCount = gpBackendPass->batchCount + batchCount;
   UNLOCK();
-  if (0x3fff < uVar2) {
+  if (0x3fff < val) {
     return 0x4000;
   }
-  iVar4 = uVar2 + param_7;
-  if (0x3fff < iVar4 - 1U) {
-    if (param_7 < 2) {
+  iVar3 = val + batchCount;
+  if (0x3fff < iVar3 - 1U) {
+    if (batchCount < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x478,
                          ASSERT_TYPE_ASSERT,"(batchCount > 1)","%s");
     }
-    if (iVar4 - 1U < 0x4000) {
+    if (iVar3 - 1U < 0x4000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x479,
                          ASSERT_TYPE_ASSERT,"(gpuBatchIndexOffset + batchCount - 1 >= ( 16384 ))",
                          "%s");
     }
-    uVar5 = iVar4 - 0x4000;
-    if ((int)uVar5 < 1) {
+    uVar4 = iVar3 - 0x4000;
+    if ((int)uVar4 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x47d,
                          ASSERT_TYPE_ASSERT,"(overflow > 0)","%s");
     }
-    if (param_7 <= uVar5) {
+    if (batchCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x47e,
                          ASSERT_TYPE_ASSERT,"(batchCount > static_cast< uint >( overflow ))","%s");
     }
-    param_7 = param_7 - uVar5;
+    batchCount = batchCount - uVar4;
   }
-  if (param_7 != 0) {
-    pGVar6 = &param_1->batches[(int)uVar2].cullType;
-    uVar8 = (ulonglong)param_7;
+  if (batchCount != 0) {
+    pGVar5 = &gpFrontend->batches[(int)val].cullType;
+    uVar7 = (ulonglong)batchCount;
     do {
-      if (0x20 < param_5) {
+      if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x487
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                            "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
       }
-      if (((int)uVar7 < 0) || (0xffff < uVar7)) {
+      if (((int)uVar6 < 0) || (0xffff < uVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      ((GfxGPBatch *)(pGVar6 + -6))->firstSurf = (ushort)uVar7;
-      pGVar6[-1] = param_3;
-      *pGVar6 = param_4;
-      if (0xffff < param_6) {
+      ((GfxGPBatch *)(pGVar5 + -6))->firstSurf = (ushort)uVar6;
+      pGVar5[-1] = type;
+      *pGVar5 = cullType;
+      if (0xffff < surfCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *(ushort *)(pGVar6 + -4) = (ushort)param_6;
-      if (0xff < param_5) {
+      *(ushort *)(pGVar5 + -4) = (ushort)surfCount;
+      if (0xff < sceneViewType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6[-2] = (uchar)param_5;
-      pGVar6 = pGVar6 + 8;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      pGVar5[-2] = (uchar)sceneViewType;
+      pGVar5 = pGVar5 + 8;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
-  if (param_8 != (uint *)0x0) {
-    *param_8 = param_7;
+  if (outValidBatchCount != (uint *)0x0) {
+    *outValidBatchCount = batchCount;
   }
-  uVar3 = truncate_cast<unsigned_short,int>(uVar2);
-  return uVar3;
+  uVar2 = truncate_cast<unsigned_short,int>(val);
+  return uVar2;
 }
 
 
@@ -1295,24 +1300,25 @@ R_AllocGPUSurfBatches
 /* WARNING: Enum "GP_SURF_TYPE": Some values do not have unique names */
 
 ushort __cdecl
-R_AllocGPUBatchIndexesSModel(uint param_1,GfxSceneViewType param_2,uint param_3,uint *param_4)
+R_AllocGPUBatchIndexesSModel
+          (uint passIndex,GfxSceneViewType sceneViewType,uint batchCount,uint *validBatchCount)
 
 {
   ushort uVar1;
-  GPBackendPassData *pGVar2;
+  GPBackendPassData *gpBackendPass;
   
-  pGVar2 = s_gpCurBackendFrameData->gpBackendPass + param_1;
-  if (s_gpFrontend + param_1 == (GPFrontendData *)0x0) {
+  gpBackendPass = s_gpCurBackendFrameData->gpBackendPass + passIndex;
+  if (s_gpFrontend + passIndex == (GPFrontendData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4a1,
                        ASSERT_TYPE_ASSERT,"(gpFrontend)","%s");
   }
-  if (pGVar2 == (GPBackendPassData *)0x0) {
+  if (gpBackendPass == (GPBackendPassData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4a2,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass)","%s");
   }
-  if (pGVar2->passIndex != param_1) {
+  if (gpBackendPass->passIndex != passIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass->passIndex == passIndex)","%s");
@@ -1325,8 +1331,8 @@ R_AllocGPUBatchIndexesSModel(uint param_1,GfxSceneViewType param_2,uint param_3,
                        ,"%s");
   }
   uVar1 = R_AllocGPUSurfBatches
-                    (s_gpFrontend + param_1,pGVar2,GP_DYN_SURF_TYPE_COUNT,GP_SURF_CULL_NONE,param_2,
-                     0,param_3,param_4);
+                    (s_gpFrontend + passIndex,gpBackendPass,GP_DYN_SURF_TYPE_COUNT,GP_SURF_CULL_NONE
+                     ,sceneViewType,0,batchCount,validBatchCount);
   return uVar1;
 }
 
@@ -1366,56 +1372,56 @@ R_AllocGPUBatchIndexesSModel(uint param_1,GfxSceneViewType param_2,uint param_3,
 
 ushort __cdecl
 R_AllocGPUBatchIndexXModel
-          (uint param_1,GfxSceneViewType param_2,GfxSceneEntity *param_3,void *param_4,uint param_5,
-          surfaceType_t param_6,Material **param_7)
+          (uint passIndex,GfxSceneViewType sceneViewType,GfxSceneEntity *sceneEnt,void *modelSurf,
+          uint surfId,surfaceType_t surfType,Material **materialHandle)
 
 {
   longlong lVar1;
-  Material *pMVar2;
-  GP_SURF_CULL_TYPE GVar3;
-  ushort uVar4;
-  ushort uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  GP_SURF_TYPE GVar8;
-  ulonglong uVar9;
-  GfxGPDynSurf *pGVar10;
-  GPFrontendData *pGVar11;
-  GPBackendPassData *pGVar12;
+  Material *material;
+  GP_SURF_CULL_TYPE cullType;
+  ushort uVar2;
+  ushort uVar3;
+  uint surfCount;
+  ulonglong uVar4;
+  GP_SURF_TYPE type;
+  ulonglong uVar5;
+  GfxGPDynSurf *pGVar6;
+  GPFrontendData *gpFrontend;
+  GPBackendPassData *gpBackendPass;
   
-  uVar9 = (ulonglong)param_1;
-  if (param_4 == (void *)0x0) {
+  uVar5 = (ulonglong)passIndex;
+  if (modelSurf == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.h",0xea,
                        ASSERT_TYPE_ASSERT,"(modelSurf)","%s");
   }
-  if ((((param_6 - SF_BEGIN_XMODEL & 0xfffffff9) != 0) || (param_6 == SF_BEGIN_FX)) &&
-     (((param_6 - SF_XMODEL_SKINNED & 0xfffffff9) != 0 || (param_6 == SF_CODE_QUAD)))) {
+  if ((((surfType - SF_BEGIN_XMODEL & 0xfffffff9) != 0) || (surfType == SF_BEGIN_FX)) &&
+     (((surfType - SF_XMODEL_SKINNED & 0xfffffff9) != 0 || (surfType == SF_CODE_QUAD)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.h",0xf7,
                        ASSERT_TYPE_ASSERT,
                        "( ( surfType == SF_XMODEL_SKINNED || surfType == SF_XMODEL_SKINNED_SUBDIV || surfType == SF_XMODEL_SKINNED_SUBDIV_PATCH ) )"
                        ,"( surfType ) = %i");
   }
-  lVar1 = *(longlong *)((longlong)param_4 + 0x38);
+  lVar1 = *(longlong *)((longlong)modelSurf + 0x38);
   if (s_gpCurBackendFrameData == (GPBackendFrameData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"(s_gpCurBackendFrameData)","%s");
   }
-  pGVar12 = s_gpCurBackendFrameData->gpBackendPass + uVar9;
-  pGVar11 = s_gpFrontend + uVar9;
-  if (pGVar11 == (GPFrontendData *)0x0) {
+  gpBackendPass = s_gpCurBackendFrameData->gpBackendPass + uVar5;
+  gpFrontend = s_gpFrontend + uVar5;
+  if (gpFrontend == (GPFrontendData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4c4,
                        ASSERT_TYPE_ASSERT,"(gpFrontend)","%s");
   }
-  if (pGVar12 == (GPBackendPassData *)0x0) {
+  if (gpBackendPass == (GPBackendPassData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass)","%s");
   }
-  if (pGVar12->passIndex != param_1) {
+  if (gpBackendPass->passIndex != passIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass->passIndex == passIndex)","%s");
@@ -1427,48 +1433,50 @@ R_AllocGPUBatchIndexXModel
                        "(s_gpCurBackendFrameData->smpFrame == static_cast< uint >( frontEndDataOut->smpFrame ))"
                        ,"%s");
   }
-  pMVar2 = *param_7;
-  if (pMVar2 != (Material *)0x0) {
-    if (pMVar2->name == (char *)0x0) {
+  material = *materialHandle;
+  if (material != (Material *)0x0) {
+    if (material->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c8,
                          ASSERT_TYPE_ASSERT,"(handle->name)","%s");
     }
-    if (*pMVar2->name != '\0') {
-      GVar3 = Material_GetCullType(pMVar2);
-      if (param_1 == 0) {
-        if ((param_3 != (GfxSceneEntity *)0x0) && ((param_3->renderFlags & 0x40000) != 0)) {
-          GVar3 = GVar3 & ~(GP_SURF_CULL_BOUNDS|GP_SURF_CULL_DEPTH);
+    if (*material->name != '\0') {
+      cullType = Material_GetCullType(material);
+      if (passIndex == 0) {
+        if ((sceneEnt != (GfxSceneEntity *)0x0) && ((sceneEnt->renderFlags & 0x40000) != 0)) {
+          cullType = cullType & ~(GP_SURF_CULL_BOUNDS|GP_SURF_CULL_DEPTH);
         }
-        if (param_2 == SCENE_VIEW_CAMERA_DEPTH_HACK) {
-          GVar3 = GVar3 & ~GP_SURF_CULL_DEPTH;
+        if (sceneViewType == SCENE_VIEW_CAMERA_DEPTH_HACK) {
+          cullType = cullType & ~GP_SURF_CULL_DEPTH;
         }
       }
-      if (param_6 == SF_BEGIN_XMODEL) {
-        uVar6 = R_GetModelRigidSurfaceChildCount(param_4);
-        GVar8 = GP_SURF_RIGID;
+      if (surfType == SF_BEGIN_XMODEL) {
+        surfCount = R_GetModelRigidSurfaceChildCount(modelSurf);
+        type = GP_SURF_RIGID;
       }
       else {
-        if (param_6 != SF_XMODEL_SKINNED) {
+        if (surfType != SF_XMODEL_SKINNED) {
           return 0x4000;
         }
-        uVar6 = 1;
-        GVar8 = GP_SURF_SKINNED;
+        surfCount = 1;
+        type = GP_SURF_SKINNED;
       }
-      uVar4 = R_AllocGPUSurfBatches(pGVar11,pGVar12,GVar8,GVar3,param_2,uVar6,1,(uint *)0x0);
-      uVar5 = 0x4000;
-      if ((uVar4 != 0x4000) && (uVar5 = uVar4, uVar6 != 0)) {
-        uVar7 = (ulonglong)uVar6;
-        pGVar10 = pGVar11->typed[GVar8].surfsBuffer +
-                  *(ushort *)(uVar9 * 0x38028 + 0x149df62a0 + (ulonglong)uVar4 * 8);
+      uVar2 = R_AllocGPUSurfBatches
+                        (gpFrontend,gpBackendPass,type,cullType,sceneViewType,surfCount,1,
+                         (uint *)0x0);
+      uVar3 = 0x4000;
+      if ((uVar2 != 0x4000) && (uVar3 = uVar2, surfCount != 0)) {
+        uVar4 = (ulonglong)surfCount;
+        pGVar6 = gpFrontend->typed[type].surfsBuffer +
+                 *(ushort *)(uVar5 * 0x38028 + 0x149df62a0 + (ulonglong)uVar2 * 8);
         do {
-          pGVar10->objID = param_5 * 4;
-          pGVar10->ugbID = *(ushort *)(lVar1 + 10);
-          uVar7 = uVar7 - 1;
-          pGVar10 = pGVar10 + 1;
-        } while (uVar7 != 0);
+          pGVar6->objID = surfId * 4;
+          pGVar6->ugbID = *(ushort *)(lVar1 + 10);
+          uVar4 = uVar4 - 1;
+          pGVar6 = pGVar6 + 1;
+        } while (uVar4 != 0);
       }
-      return uVar5;
+      return uVar3;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c9,
@@ -1486,54 +1494,54 @@ R_AllocGPUBatchIndexXModel
 
 void __cdecl
 R_PopulateRigidSurfCullArgs
-          (GPBackendPassData *param_1,uint param_2,GfxPlacementPrecise *param_3,float param_4,
-          Bounds *param_5)
+          (GPBackendPassData *gpBackendPass,uint rigidSurfIndex,
+          GfxPlacementPrecise *precisePlacement,float scale,Bounds *bounds)
 
 {
-  uchar *puVar1;
+  uchar *gpuDataPtr;
+  vec3_t *pvVar1;
   vec3_t *pvVar2;
-  vec3_t *pvVar3;
+  vec4_t *pvVar3;
   vec4_t *pvVar4;
-  vec4_t *pvVar5;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   
-  puVar1 = param_1->rigidSurfCullArgsGPU;
-  fVar9 = (param_3->quat).v[0];
-  fVar10 = (param_3->quat).v[1];
-  fVar11 = (param_3->quat).v[2];
-  fVar12 = (param_3->quat).v[3];
-  fVar6 = (float)(param_3->preciseOrigin).v[0] * 0.00024414062;
-  fVar7 = (float)(param_3->preciseOrigin).v[1] * 0.00024414062;
-  fVar8 = (float)(param_3->preciseOrigin).v[2] * 0.00024414062;
-  pvVar2 = R_GetGPBufferPtr<vec3_t>(puVar1,param_2 * 0xc + 0x40000,0x70000);
-  pvVar3 = R_GetGPBufferPtr<vec3_t>(puVar1,param_2 * 0xc + 0x58000,0x70000);
-  pvVar4 = R_GetGPBufferPtr<vec4_t>(puVar1,param_2 << 4,0x70000);
-  pvVar5 = R_GetGPBufferPtr<vec4_t>(puVar1,(param_2 + 0x2000) * 0x10,0x70000);
-  if (0x1fff < param_2) {
+  gpuDataPtr = gpBackendPass->rigidSurfCullArgsGPU;
+  fVar8 = (precisePlacement->quat).v[0];
+  fVar9 = (precisePlacement->quat).v[1];
+  fVar10 = (precisePlacement->quat).v[2];
+  fVar11 = (precisePlacement->quat).v[3];
+  fVar5 = (float)(precisePlacement->preciseOrigin).v[0] * 0.00024414062;
+  fVar6 = (float)(precisePlacement->preciseOrigin).v[1] * 0.00024414062;
+  fVar7 = (float)(precisePlacement->preciseOrigin).v[2] * 0.00024414062;
+  pvVar1 = R_GetGPBufferPtr<vec3_t>(gpuDataPtr,rigidSurfIndex * 0xc + 0x40000,0x70000);
+  pvVar2 = R_GetGPBufferPtr<vec3_t>(gpuDataPtr,rigidSurfIndex * 0xc + 0x58000,0x70000);
+  pvVar3 = R_GetGPBufferPtr<vec4_t>(gpuDataPtr,rigidSurfIndex << 4,0x70000);
+  pvVar4 = R_GetGPBufferPtr<vec4_t>(gpuDataPtr,(rigidSurfIndex + 0x2000) * 0x10,0x70000);
+  if (0x1fff < rigidSurfIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x50e,
                        ASSERT_TYPE_ASSERT,"(rigidSurfIndex < GP_SURF_RIGID_COUNT)","%s");
   }
-  pvVar2->v[0] = (param_5->halfSize).v[0];
-  pvVar2->v[1] = (param_5->halfSize).v[1];
-  pvVar2->v[2] = (param_5->halfSize).v[2];
-  pvVar3->v[0] = (param_5->midPoint).v[0];
-  pvVar3->v[1] = (param_5->midPoint).v[1];
-  pvVar3->v[2] = (param_5->midPoint).v[2];
-  pvVar4->v[0] = fVar9;
-  pvVar4->v[1] = fVar10;
-  pvVar4->v[2] = fVar11;
-  pvVar4->v[3] = fVar12;
-  pvVar5->v[0] = (float)(int)(fVar6 * 4096.0);
-  pvVar5->v[2] = (float)(int)(fVar8 * 4096.0);
-  pvVar5->v[1] = (float)(int)(fVar7 * 4096.0);
-  pvVar5->v[3] = param_4;
+  pvVar1->v[0] = (bounds->halfSize).v[0];
+  pvVar1->v[1] = (bounds->halfSize).v[1];
+  pvVar1->v[2] = (bounds->halfSize).v[2];
+  pvVar2->v[0] = (bounds->midPoint).v[0];
+  pvVar2->v[1] = (bounds->midPoint).v[1];
+  pvVar2->v[2] = (bounds->midPoint).v[2];
+  pvVar3->v[0] = fVar8;
+  pvVar3->v[1] = fVar9;
+  pvVar3->v[2] = fVar10;
+  pvVar3->v[3] = fVar11;
+  pvVar4->v[0] = (float)(int)(fVar5 * 4096.0);
+  pvVar4->v[2] = (float)(int)(fVar7 * 4096.0);
+  pvVar4->v[1] = (float)(int)(fVar6 * 4096.0);
+  pvVar4->v[3] = scale;
   return;
 }
 
@@ -1558,8 +1566,8 @@ R_PopulateRigidSurfCullArgs
 
 void __cdecl
 R_GenerateGPArgsForRigidBatch
-          (GfxBackEndData *param_1,GPFrontendData *param_2,GPBackendPassData *param_3,ushort param_4
-          ,GfxGPBatch *param_5)
+          (GfxBackEndData *data,GPFrontendData *gpFrontend,GPBackendPassData *gpBackendPass,
+          ushort batchIndex,GfxGPBatch *gpBatch)
 
 {
   uint uVar1;
@@ -1575,19 +1583,19 @@ R_GenerateGPArgsForRigidBatch
   uint uVar12;
   ulonglong uVar10;
   
-  if (param_2 != (GPFrontendData *)param_2->typed[0].surfsBuffer) {
+  if (gpFrontend != (GPFrontendData *)gpFrontend->typed[0].surfsBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x545,
                        ASSERT_TYPE_ASSERT,
                        "(gpFrontend->rigidSurfs == gpFrontend->typed[GP_SURF_RIGID].surfsBuffer)",
                        "%s");
   }
-  if (param_3->perDynSurfDataGPU == (GfxPerDynSurfData *)0x0) {
+  if (gpBackendPass->perDynSurfDataGPU == (GfxPerDynSurfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x54f,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass->perDynSurfDataGPU)","%s");
   }
-  puVar8 = param_1->surfsBuffer + param_2->rigidSurfs[param_5->firstSurf].objID;
+  puVar8 = data->surfsBuffer + gpFrontend->rigidSurfs[gpBatch->firstSurf].objID;
   lVar3 = *(longlong *)(puVar8 + 0x38);
   if (0x80 < (int)(-*(int *)puVar8 - 3U)) {
                     /* WARNING: Subroutine does not return */
@@ -1595,26 +1603,26 @@ R_GenerateGPArgsForRigidBatch
                        ASSERT_TYPE_ASSERT,"( childCount ) <= ( ( XMODEL_MAX_RIGID_GROUPS ) )",
                        "%s <= %s\n\t%i, %i");
   }
-  if ((uint)param_5->surfCount != -*(int *)puVar8 - 3U) {
+  if ((uint)gpBatch->surfCount != -*(int *)puVar8 - 3U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x555,
                        ASSERT_TYPE_ASSERT,
                        "(gpBatch.surfCount == R_GetModelRigidSurfaceChildCount( rigidSurf ))","%s");
   }
-  uVar6 = param_3->surfIndexOffsets[0] + (uint)param_5->firstSurf;
+  uVar6 = gpBackendPass->surfIndexOffsets[0] + (uint)gpBatch->firstSurf;
   if (0xffff < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x559,
                        ASSERT_TYPE_ASSERT,"(R_GP_IsValidGPUSurfIndex( globalFirstSurf ))","%s");
   }
   sVar2 = *(short *)(puVar8 + 0x68);
-  if ((sVar2 == -1) && (param_5->surfCount != 1)) {
+  if ((sVar2 == -1) && (gpBatch->surfCount != 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x55e,
                        ASSERT_TYPE_ASSERT,"(gpBatch.surfCount == 1)","%s");
   }
   uVar10 = 0;
-  if (param_5->surfCount != 0) {
+  if (gpBatch->surfCount != 0) {
     do {
       uVar12 = (uint)(ushort)uVar10;
       uVar1 = uVar12 + uVar6;
@@ -1641,7 +1649,7 @@ R_GenerateGPArgsForRigidBatch
         uVar11 = *(ushort *)(*(longlong *)(lVar3 + 0x58) + 6 + uVar4 * 8);
       }
       R_PopulateRigidSurfCullArgs
-                (param_3,param_5->firstSurf + uVar12,
+                (gpBackendPass,gpBatch->firstSurf + uVar12,
                  (GfxPlacementPrecise *)(puVar8 + uVar10 * 0x20 + 0x4c),*(float *)(puVar8 + 0x48),
                  (Bounds *)(lVar3 + 0x90));
       if ((uint)*(ushort *)(lVar3 + 4) < (uint)uVar11 + (uint)uVar7) {
@@ -1651,7 +1659,7 @@ R_GenerateGPArgsForRigidBatch
       }
       uVar9 = (ushort)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
-      pGVar5 = param_3->perDynSurfDataGPU + uVar1;
+      pGVar5 = gpBackendPass->perDynSurfDataGPU + uVar1;
       pGVar5->childID = 0;
       pGVar5->viewType = '\0';
       pGVar5->pad = '\0';
@@ -1666,15 +1674,15 @@ R_GenerateGPArgsForRigidBatch
       pGVar5->mayhemSelfVisInfo = 0;
       pGVar5->tensionVBOffset = 0;
       pGVar5->childID = uVar12;
-      pGVar5->viewType = param_5->sceneViewType;
-      pGVar5->cullType = param_5->cullType;
+      pGVar5->viewType = gpBatch->sceneViewType;
+      pGVar5->cullType = gpBatch->cullType;
       pGVar5->triCount = uVar11;
       pGVar5->triOffset = uVar7;
       pGVar5->ugbID = *(ushort *)(lVar3 + 10);
-      pGVar5->batchIndex = param_4;
+      pGVar5->batchIndex = batchIndex;
       pGVar5->mayhemVBOffset = *(uint *)(puVar8 + 4);
       pGVar5->mayhemSelfVisInfo = *(uint *)(puVar8 + 8);
-    } while (uVar9 < param_5->surfCount);
+    } while (uVar9 < gpBatch->surfCount);
   }
   return;
 }
@@ -1701,8 +1709,8 @@ R_GenerateGPArgsForRigidBatch
 
 void __cdecl
 R_GenerateGPArgsForSkinnedBatch
-          (GfxBackEndData *param_1,GPFrontendData *param_2,GPBackendPassData *param_3,ushort param_4
-          ,GfxGPBatch *param_5)
+          (GfxBackEndData *data,GPFrontendData *gpFrontend,GPBackendPassData *gpBackendPass,
+          ushort batchIndex,GfxGPBatch *gpBatch)
 
 {
   int iVar1;
@@ -1710,84 +1718,84 @@ R_GenerateGPArgsForSkinnedBatch
   float fVar3;
   ushort uVar4;
   longlong lVar5;
-  uchar *puVar6;
+  uchar *gpuDataPtr;
+  vec3_t *pvVar6;
   vec3_t *pvVar7;
-  vec3_t *pvVar8;
+  vec4_t *pvVar8;
   vec4_t *pvVar9;
-  vec4_t *pvVar10;
-  GfxPerDynSurfData *pGVar11;
-  uchar *puVar12;
-  uint uVar13;
+  GfxPerDynSurfData *pGVar10;
+  uchar *puVar11;
+  uint uVar12;
   
-  if (param_2->skinnedSurfs != param_2->typed[1].surfsBuffer) {
+  if (gpFrontend->skinnedSurfs != gpFrontend->typed[1].surfsBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x59a,
                        ASSERT_TYPE_ASSERT,
                        "(gpFrontend->skinnedSurfs == gpFrontend->typed[GP_SURF_SKINNED].surfsBuffer)"
                        ,"%s");
   }
-  uVar13 = param_3->surfIndexOffsets[1] + (uint)param_5->firstSurf;
-  puVar12 = param_1->surfsBuffer + param_2->skinnedSurfs[param_5->firstSurf].objID;
-  lVar5 = *(longlong *)(puVar12 + 0x38);
-  if (0xffff < uVar13) {
+  uVar12 = gpBackendPass->surfIndexOffsets[1] + (uint)gpBatch->firstSurf;
+  puVar11 = data->surfsBuffer + gpFrontend->skinnedSurfs[gpBatch->firstSurf].objID;
+  lVar5 = *(longlong *)(puVar11 + 0x38);
+  if (0xffff < uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5a8,
                        ASSERT_TYPE_ASSERT,"(R_GP_IsValidGPUSurfIndex( globalSurfIndex ))","%s");
   }
-  pGVar11 = param_3->perDynSurfDataGPU + uVar13;
-  pGVar11->childID = 0;
-  pGVar11->viewType = '\0';
-  pGVar11->pad = '\0';
-  pGVar11->gpSurfType = '\0';
-  pGVar11->cullType = '\0';
-  pGVar11->triOffset = 0;
-  pGVar11->triCount = 0;
-  pGVar11->ugbID = 0;
-  pGVar11->batchIndex = 0;
-  pGVar11->skinnedCacheOffset = 0;
-  pGVar11->mayhemVBOffset = 0;
-  pGVar11->mayhemSelfVisInfo = 0;
-  pGVar11->tensionVBOffset = 0;
-  pGVar11->gpSurfType = '\x01';
-  pGVar11->viewType = param_5->sceneViewType;
-  pGVar11->cullType = param_5->cullType;
-  pGVar11->triOffset = 0;
-  pGVar11->triCount = *(ushort *)(lVar5 + 4);
-  pGVar11->ugbID = *(ushort *)(lVar5 + 10);
-  pGVar11->batchIndex = param_4;
-  pGVar11->skinnedCacheOffset = *(uint *)puVar12;
-  pGVar11->mayhemVBOffset = *(uint *)(puVar12 + 4);
-  pGVar11->mayhemSelfVisInfo = *(uint *)(puVar12 + 8);
-  pGVar11->tensionVBOffset = *(uint *)(puVar12 + 0xc);
-  uVar4 = param_5->firstSurf;
-  puVar6 = param_3->skinnedSurfCullArgsGPU;
-  lVar5 = *(longlong *)(puVar12 + 0x38);
+  pGVar10 = gpBackendPass->perDynSurfDataGPU + uVar12;
+  pGVar10->childID = 0;
+  pGVar10->viewType = '\0';
+  pGVar10->pad = '\0';
+  pGVar10->gpSurfType = '\0';
+  pGVar10->cullType = '\0';
+  pGVar10->triOffset = 0;
+  pGVar10->triCount = 0;
+  pGVar10->ugbID = 0;
+  pGVar10->batchIndex = 0;
+  pGVar10->skinnedCacheOffset = 0;
+  pGVar10->mayhemVBOffset = 0;
+  pGVar10->mayhemSelfVisInfo = 0;
+  pGVar10->tensionVBOffset = 0;
+  pGVar10->gpSurfType = '\x01';
+  pGVar10->viewType = gpBatch->sceneViewType;
+  pGVar10->cullType = gpBatch->cullType;
+  pGVar10->triOffset = 0;
+  pGVar10->triCount = *(ushort *)(lVar5 + 4);
+  pGVar10->ugbID = *(ushort *)(lVar5 + 10);
+  pGVar10->batchIndex = batchIndex;
+  pGVar10->skinnedCacheOffset = *(uint *)puVar11;
+  pGVar10->mayhemVBOffset = *(uint *)(puVar11 + 4);
+  pGVar10->mayhemSelfVisInfo = *(uint *)(puVar11 + 8);
+  pGVar10->tensionVBOffset = *(uint *)(puVar11 + 0xc);
+  uVar4 = gpBatch->firstSurf;
+  gpuDataPtr = gpBackendPass->skinnedSurfCullArgsGPU;
+  lVar5 = *(longlong *)(puVar11 + 0x38);
   iVar1 = ((uint)uVar4 + (uint)uVar4 * 2) * 4;
-  pvVar7 = R_GetGPBufferPtr<vec3_t>(puVar6,iVar1 + 0x20000,0x38000);
-  pvVar8 = R_GetGPBufferPtr<vec3_t>(puVar6,iVar1 + 0x2c000,0x38000);
+  pvVar6 = R_GetGPBufferPtr<vec3_t>(gpuDataPtr,iVar1 + 0x20000,0x38000);
+  pvVar7 = R_GetGPBufferPtr<vec3_t>(gpuDataPtr,iVar1 + 0x2c000,0x38000);
   if (0xfff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(skinnedSurfIndex < GP_SURF_SKINNED_COUNT)","%s");
   }
-  pvVar7->v[0] = *(float *)(lVar5 + 0x9c);
-  pvVar7->v[1] = *(float *)(lVar5 + 0xa0);
-  pvVar7->v[2] = *(float *)(lVar5 + 0xa4);
-  pvVar8->v[0] = *(float *)(lVar5 + 0x90);
-  pvVar8->v[1] = *(float *)(lVar5 + 0x94);
-  pvVar8->v[2] = *(float *)(lVar5 + 0x98);
-  pvVar9 = R_GetGPBufferPtr<vec4_t>(puVar6,(uint)uVar4 << 4,0x38000);
-  pvVar10 = R_GetGPBufferPtr<vec4_t>(puVar6,(uVar4 + 0x1000) * 0x10,0x38000);
-  pvVar9->v[0] = *(float *)(puVar12 + 0x4c);
-  pvVar9->v[1] = *(float *)(puVar12 + 0x50);
-  pvVar9->v[2] = *(float *)(puVar12 + 0x54);
-  pvVar9->v[3] = *(float *)(puVar12 + 0x58);
-  fVar2 = *(float *)(puVar12 + 0x60);
-  fVar3 = *(float *)(puVar12 + 100);
-  pvVar10->v[0] = (float)(int)(*(float *)(puVar12 + 0x5c) * 4096.0);
-  pvVar10->v[2] = (float)(int)(fVar3 * 4096.0);
-  pvVar10->v[1] = (float)(int)(fVar2 * 4096.0);
-  pvVar10->v[3] = 1.0;
+  pvVar6->v[0] = *(float *)(lVar5 + 0x9c);
+  pvVar6->v[1] = *(float *)(lVar5 + 0xa0);
+  pvVar6->v[2] = *(float *)(lVar5 + 0xa4);
+  pvVar7->v[0] = *(float *)(lVar5 + 0x90);
+  pvVar7->v[1] = *(float *)(lVar5 + 0x94);
+  pvVar7->v[2] = *(float *)(lVar5 + 0x98);
+  pvVar8 = R_GetGPBufferPtr<vec4_t>(gpuDataPtr,(uint)uVar4 << 4,0x38000);
+  pvVar9 = R_GetGPBufferPtr<vec4_t>(gpuDataPtr,(uVar4 + 0x1000) * 0x10,0x38000);
+  pvVar8->v[0] = *(float *)(puVar11 + 0x4c);
+  pvVar8->v[1] = *(float *)(puVar11 + 0x50);
+  pvVar8->v[2] = *(float *)(puVar11 + 0x54);
+  pvVar8->v[3] = *(float *)(puVar11 + 0x58);
+  fVar2 = *(float *)(puVar11 + 0x60);
+  fVar3 = *(float *)(puVar11 + 100);
+  pvVar9->v[0] = (float)(int)(*(float *)(puVar11 + 0x5c) * 4096.0);
+  pvVar9->v[2] = (float)(int)(fVar3 * 4096.0);
+  pvVar9->v[1] = (float)(int)(fVar2 * 4096.0);
+  pvVar9->v[3] = 1.0;
   return;
 }
 
@@ -1813,65 +1821,67 @@ R_GenerateGPArgsForSkinnedBatch
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_GenerateGPUArgsWorker(void *param_1)
+void __cdecl R_GenerateGPUArgsWorker(void *data)
 
 {
-  GfxGPBatch *pGVar1;
-  GP_SURF_TYPE GVar2;
-  ushort uVar3;
-  uint uVar4;
-  GfxBackEndData *pGVar5;
-  ushort uVar6;
-  ulonglong uVar7;
-  GPBackendPassData *pGVar8;
+  GfxGPBatch *gpBatch;
+  GP_SURF_TYPE GVar1;
+  ushort uVar2;
+  uint uVar3;
+  GfxBackEndData *data_00;
+  ushort batchIndex;
+  ulonglong uVar4;
+  GPBackendPassData *gpBackendPass;
   
-  pGVar5 = *(GfxBackEndData **)param_1;
-  uVar6 = *(ushort *)((longlong)param_1 + 8);
-  uVar3 = *(ushort *)((longlong)param_1 + 10);
-  uVar4 = *(uint *)((longlong)param_1 + 0xc);
-  uVar7 = (ulonglong)uVar4;
+  data_00 = *(GfxBackEndData **)data;
+  batchIndex = *(ushort *)((longlong)data + 8);
+  uVar2 = *(ushort *)((longlong)data + 10);
+  uVar3 = *(uint *)((longlong)data + 0xc);
+  uVar4 = (ulonglong)uVar3;
   if (s_gpCurBackendFrameData == (GPBackendFrameData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5d3,
                        ASSERT_TYPE_ASSERT,"(s_gpCurBackendFrameData)","%s");
   }
-  pGVar8 = s_gpCurBackendFrameData->gpBackendPass + uVar7;
-  if (s_gpBackendFrameData + pGVar5->smpFrame != s_gpCurBackendFrameData) {
+  gpBackendPass = s_gpCurBackendFrameData->gpBackendPass + uVar4;
+  if (s_gpBackendFrameData + data_00->smpFrame != s_gpCurBackendFrameData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5e0,
                        ASSERT_TYPE_ASSERT,
                        "(&s_gpBackendFrameData[smpFrame] == s_gpCurBackendFrameData)","%s");
   }
-  if (s_gpFrontend[uVar7].passIndex != uVar4) {
+  if (s_gpFrontend[uVar4].passIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5e1,
                        ASSERT_TYPE_ASSERT,"(gpFrontend->passIndex == passIndex)","%s");
   }
-  if (pGVar8->passIndex == uVar4) {
-    if (s_gpCurBackendFrameData->smpFrame != pGVar5->smpFrame) {
+  if (gpBackendPass->passIndex == uVar3) {
+    if (s_gpCurBackendFrameData->smpFrame != data_00->smpFrame) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5e3,
                          ASSERT_TYPE_ASSERT,"(s_gpCurBackendFrameData->smpFrame == smpFrame)","%s");
     }
     while( true ) {
-      if (uVar3 < uVar6) {
+      if (uVar2 < batchIndex) {
         return;
       }
-      pGVar1 = (GfxGPBatch *)(uVar7 * 0x38028 + 0x149df62a0 + (ulonglong)uVar6 * 8);
-      if (uVar6 == 0x4000) break;
-      GVar2 = pGVar1->surfType;
-      if (GVar2 == GP_SURF_RIGID) {
-        R_GenerateGPArgsForRigidBatch(pGVar5,s_gpFrontend + uVar7,pGVar8,uVar6,pGVar1);
+      gpBatch = (GfxGPBatch *)(uVar4 * 0x38028 + 0x149df62a0 + (ulonglong)batchIndex * 8);
+      if (batchIndex == 0x4000) break;
+      GVar1 = gpBatch->surfType;
+      if (GVar1 == GP_SURF_RIGID) {
+        R_GenerateGPArgsForRigidBatch(data_00,s_gpFrontend + uVar4,gpBackendPass,batchIndex,gpBatch)
+        ;
       }
-      else if (GVar2 == GP_SURF_SKINNED) {
-        R_GenerateGPArgsForSkinnedBatch(pGVar5,s_gpFrontend + uVar7,pGVar8,uVar6,pGVar1);
+      else if (GVar1 == GP_SURF_SKINNED) {
+        R_GenerateGPArgsForSkinnedBatch
+                  (data_00,s_gpFrontend + uVar4,gpBackendPass,batchIndex,gpBatch);
       }
-      else if (GVar2 != GP_DYN_SURF_TYPE_COUNT) {
+      else if (GVar1 != GP_DYN_SURF_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5f7
                            ,ASSERT_TYPE_ASSERT,"","Invalid GPU Surf Type! %u");
       }
-      uVar6 = uVar6 + 1;
+      batchIndex = batchIndex + 1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x5ea,
@@ -1906,7 +1916,7 @@ void __cdecl R_GenerateGPUArgsWorker(void *param_1)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_CollectGPBackendStats(GPBackendPassData *param_1)
+void __cdecl R_CollectGPBackendStats(GPBackendPassData *gpBackendPass)
 
 {
   uint uVar1;
@@ -1920,7 +1930,7 @@ void __cdecl R_CollectGPBackendStats(GPBackendPassData *param_1)
   uint uVar9;
   uint uVar10;
   
-  uVar1 = param_1->passIndex;
+  uVar1 = gpBackendPass->passIndex;
   uVar2 = *s_gpReadBackRing[uVar1].writeFenceAddr;
   if (s_gpReadBackRing[uVar1].lastReadPos <= uVar2) {
     uVar10 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)((uint)uVar2 & 3));
@@ -1958,7 +1968,7 @@ void __cdecl R_CollectGPBackendStats(GPBackendPassData *param_1)
     s_gpReadBackRing[uVar1].readbackInfoCPU.pad4 = uVar9;
     s_gpReadBackRing[uVar1].lastReadPos = uVar2;
   }
-  if (param_1->visibleSModelCollectionCount != 0) {
+  if (gpBackendPass->visibleSModelCollectionCount != 0) {
     uVar10 = s_gpReadBackRing[uVar1].readbackInfoCPU.emittedStaticSurfCount;
     if (0xd000 < uVar10) {
       R_WarnOncePerFrame(R_WARN_GPU_PIPELINE_SURF_LIMIT);
@@ -2007,7 +2017,7 @@ void __cdecl R_CollectGPBackendStats(GPBackendPassData *param_1)
     (rg.stats)->numBatchPostOccIndicesWatermark[uVar1] = uVar10;
     (rg.stats)->numPostOccDrawnBatches[uVar1] =
          s_gpReadBackRing[uVar1].readbackInfoCPU.postocclusionDrawnBatchCount;
-    if (param_1->visibleSModelCollectionCount == 0) {
+    if (gpBackendPass->visibleSModelCollectionCount == 0) {
       uVar10 = 0;
     }
     else {
@@ -2051,7 +2061,7 @@ void __cdecl R_CollectGPBackendStats(GPBackendPassData *param_1)
 /* WARNING: Enum "GP_SURF_TYPE": Some values do not have unique names */
 /* WARNING: Enum "GP_SURF_CULL_TYPE": Some values do not have unique names */
 
-void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
+void __cdecl R_GenerateGPUArgs(GfxBackEndData *data,uint passIndex)
 
 {
   uint uVar1;
@@ -2077,34 +2087,34 @@ void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x67d,
                        ASSERT_TYPE_ASSERT,"(s_gpCurBackendFrameData)","%s");
   }
-  pGVar6 = s_gpCurBackendFrameData->gpBackendPass + param_2;
-  if (s_gpBackendFrameData + param_1->smpFrame != s_gpCurBackendFrameData) {
+  pGVar6 = s_gpCurBackendFrameData->gpBackendPass + passIndex;
+  if (s_gpBackendFrameData + data->smpFrame != s_gpCurBackendFrameData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x685,
                        ASSERT_TYPE_ASSERT,
                        "(&s_gpBackendFrameData[smpFrame] == s_gpCurBackendFrameData)","%s");
   }
-  if (s_gpFrontend[param_2].passIndex != param_2) {
+  if (s_gpFrontend[passIndex].passIndex != passIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x686,
                        ASSERT_TYPE_ASSERT,"(gpFrontend->passIndex == passIndex)","%s");
   }
-  if (pGVar6->passIndex != param_2) {
+  if (pGVar6->passIndex != passIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x687,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass->passIndex == passIndex)","%s");
   }
-  if (s_gpCurBackendFrameData->smpFrame != param_1->smpFrame) {
+  if (s_gpCurBackendFrameData->smpFrame != data->smpFrame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x688,
                        ASSERT_TYPE_ASSERT,"(s_gpCurBackendFrameData->smpFrame == smpFrame)","%s");
   }
   uVar1 = pGVar6->batchCount;
   if ((rg.stats != (trStatistics_t *)0x0) && ((r_gpShowStats->current).integer != 0)) {
-    uVar5 = s_gpFrontend[param_2].passIndex;
+    uVar5 = s_gpFrontend[passIndex].passIndex;
     (rg.stats)->numBatches[uVar5] = pGVar6->batchCount;
-    (rg.stats)->numGPRigidSurfs[uVar5] = s_gpFrontend[param_2].typed[0].typedSurfCount;
-    iVar2 = s_gpFrontend[param_2].typed[1].typedSurfCount;
+    (rg.stats)->numGPRigidSurfs[uVar5] = s_gpFrontend[passIndex].typed[0].typedSurfCount;
+    iVar2 = s_gpFrontend[passIndex].typed[1].typedSurfCount;
     (rg.stats)->numGPSkinnedSurfs[uVar5] = iVar2;
     (rg.stats)->totalGPSurfs[uVar5] =
          (rg.stats)->numGPStaticSurfs[uVar5] + iVar2 + (rg.stats)->numGPRigidSurfs[uVar5];
@@ -2113,7 +2123,7 @@ void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
   pGVar6->dynSurfCount = 0;
   puVar11 = pGVar6->surfTypeCount;
   lVar10 = 2;
-  plVar12 = &s_gpFrontend[param_2].typed[0].typedSurfCount;
+  plVar12 = &s_gpFrontend[passIndex].typed[0].typedSurfCount;
   do {
     uVar5 = *plVar12;
     if (*puVar7 <= uVar5) {
@@ -2150,7 +2160,7 @@ void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
       if (uVar3 < uVar1 - 1) {
         uVar5 = uVar3;
       }
-      local_48 = param_1;
+      local_48 = data;
       if (0xffff < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2163,8 +2173,8 @@ void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       local_3e = (short)uVar5;
-      local_3c = param_2;
-      Sys_AddWorkerCmd(s_passIndexToWrkCmdMap[param_2],&local_48);
+      local_3c = passIndex;
+      Sys_AddWorkerCmd(s_passIndexToWrkCmdMap[passIndex],&local_48);
       uVar9 = uVar5 + 1;
       uVar5 = (int)uVar8 - 1;
       uVar8 = (ulonglong)uVar5;
@@ -2196,15 +2206,15 @@ void __cdecl R_GenerateGPUArgs(GfxBackEndData *param_1,uint param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_GP_HasWorkItems(GfxBackEndData *param_1,uint param_2)
+bool __cdecl R_GP_HasWorkItems(GfxBackEndData *data,uint passIndex)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_2].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_2].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_2].batchCount != 0)) {
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
     return true;
   }
   return false;
@@ -2227,10 +2237,10 @@ bool __cdecl R_GP_HasWorkItems(GfxBackEndData *param_1,uint param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_GP_GetPassBatchCount(GfxBackEndData *param_1,uint param_2)
+uint __cdecl R_GP_GetPassBatchCount(GfxBackEndData *data,uint passIndex)
 
 {
-  return s_gpBackendFrameData[param_1->smpFrame].gpBackendPass[param_2].batchCount;
+  return s_gpBackendFrameData[data->smpFrame].gpBackendPass[passIndex].batchCount;
 }
 
 
@@ -2250,10 +2260,10 @@ uint __cdecl R_GP_GetPassBatchCount(GfxBackEndData *param_1,uint param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_GP_GetPassDynSurfCount(GfxBackEndData *param_1,uint param_2)
+uint __cdecl R_GP_GetPassDynSurfCount(GfxBackEndData *data,uint passIndex)
 
 {
-  return s_gpBackendFrameData[param_1->smpFrame].gpBackendPass[param_2].dynSurfCount;
+  return s_gpBackendFrameData[data->smpFrame].gpBackendPass[passIndex].dynSurfCount;
 }
 
 
@@ -2261,10 +2271,10 @@ uint __cdecl R_GP_GetPassDynSurfCount(GfxBackEndData *param_1,uint param_2)
 // global rg 152ad50f8 HighGlobal uint (4)
 // global rg 152ad517d HighGlobal bool (1)
 
-bool __cdecl R_GP_IsCullingEnabled(uint param_1)
+bool __cdecl R_GP_IsCullingEnabled(uint passIndex)
 
 {
-  if ((param_1 == 1) && (rg.useCompressedSunShadow == 3)) {
+  if ((passIndex == 1) && (rg.useCompressedSunShadow == 3)) {
     return false;
   }
   return rg.gpuCulling;
@@ -2295,29 +2305,29 @@ bool __cdecl R_GP_IsCullingEnabled(uint param_1)
 
 void __cdecl
 R_GP_ClearBufferToZero
-          (ComputeCmdBufState *param_1,GfxWrappedRWBuffer *param_2,uint param_3,bool param_4)
+          (ComputeCmdBufState *computeState,GfxWrappedRWBuffer *buffer,uint size,
+          bool structuredBuffer)
 
 {
-  GfxDevice *pGVar1;
-  bool bVar2;
-  ulonglong uVar3;
+  GfxDevice *device;
+  bool bVar1;
+  ulonglong uVar2;
   
-  pGVar1 = (GfxDevice *)param_1->_padding_;
-  bVar2 = R_IsLockedIfGfxImmediateContext(pGVar1);
-  if (!bVar2) {
+  device = (GfxDevice *)computeState->_padding_;
+  bVar1 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar3 = (ulonglong)
-          ((*(int *)&(param_2->rwView).field_0x10 +
-           g_descriptorPools.shaderViewPool.handle.startSlot) *
-          (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
-  (**(code **)(*(longlong *)pGVar1 + 0x1a8))
-            (pGVar1,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
-                    uVar3,
-             uVar3 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
-             *(undefined8 *)&param_2->rwView);
+  uVar2 = (ulonglong)
+          ((*(int *)&(buffer->rwView).field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot
+           ) * (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
+  (**(code **)(*(longlong *)device + 0x1a8))
+            (device,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
+                    uVar2,
+             uVar2 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
+             *(undefined8 *)&buffer->rwView);
   return;
 }
 
@@ -2353,9 +2363,9 @@ R_GP_ClearBufferToZero
 
 void __cdecl
 R_GP_GenerateIndirectArgsFromCounter
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,uint param_4,
-          uint param_5,uint param_6,uint param_7,R_RT_BufferHandle *param_8,
-          R_RT_BufferHandle *param_9)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,uint threadGroupSize,
+          uint counterByteOffset,uint countBias,uint countLimit,R_RT_BufferHandle *counterBuffer,
+          R_RT_BufferHandle *indirectArgsBuffer)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -2368,19 +2378,19 @@ R_GP_GenerateIndirectArgsFromCounter
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_24 = param_5;
-  local_20 = param_6;
-  local_1c = param_7;
-  local_28 = param_4;
-  R_UploadAndSetComputeConstants(param_1,5,&local_28,0x10,(void *)0x0);
-  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+  local_24 = counterByteOffset;
+  local_20 = countBias;
+  local_1c = countLimit;
+  local_28 = threadGroupSize;
+  R_UploadAndSetComputeConstants(state,5,&local_28,0x10,(void *)0x0);
+  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)counterBuffer);
   local_38[0] = (GfxShaderBufferRWView *)&pGVar1->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_38);
-  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_38);
+  pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)indirectArgsBuffer);
   local_38[0] = &pGVar1->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_38,(uint *)0x0);
-  R_SetComputeShader(param_1,rgp.gpCovertSModelSurfCounterToIndirectArg);
-  R_Dispatch(param_1,1,1,1);
+  R_SetComputeRWViewsWithCounters(state,0,1,local_38,(uint *)0x0);
+  R_SetComputeShader(state,rgp.gpCovertSModelSurfCounterToIndirectArg);
+  R_Dispatch(state,1,1,1);
   return;
 }
 
@@ -2418,8 +2428,9 @@ R_GP_GenerateIndirectArgsFromCounter
 
 void __cdecl
 R_GP_GenerateDynSurfData
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *perSurfDataBuffer,R_RT_BufferHandle *batchSubMeshCountsBuffer,
+          R_RT_BufferHandle *surfSubMeshOffsetsBuffer)
 
 {
   uint uVar1;
@@ -2434,38 +2445,38 @@ R_GP_GenerateDynSurfData
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar1 = param_2->smpFrame;
-  puVar4 = &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount;
+  uVar1 = data->smpFrame;
+  puVar4 = &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount;
   local_68 = *puVar4;
   if (local_68 != 0) {
-    if ((param_3 == 1) && (rg.useCompressedSunShadow == 3)) {
+    if ((passIndex == 1) && (rg.useCompressedSunShadow == 3)) {
       bVar2 = 0;
     }
     else {
       bVar2 = 1;
     }
     local_64 = (uint)(bVar2 & rg.gpuCulling);
-    local_60 = (uint)(param_3 == 1);
-    R_UploadAndSetComputeConstants(param_1,4,&local_68,0x10,(void *)0x0);
+    local_60 = (uint)(passIndex == 1);
+    R_UploadAndSetComputeConstants(state,4,&local_68,0x10,(void *)0x0);
     local_78[0] = (GfxShaderBufferRWView *)&gfxBuf.xsurfUGBDataBuffer._padding_;
-    R_SetComputeViews(param_1,0xc,1,(GfxShaderBufferView **)local_78);
+    R_SetComputeViews(state,0xc,1,(GfxShaderBufferView **)local_78);
     local_78[0] = (GfxShaderBufferRWView *)&gfxBuf.xsurfResidencyBitsBuffer[uVar1]._padding_;
-    R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)local_78);
+    R_SetComputeViews(state,0x13,1,(GfxShaderBufferView **)local_78);
     local_78[0] = (GfxShaderBufferRWView *)
-                  &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].perDynSurfDataBuffer._padding_
-    ;
-    R_SetComputeViews(param_1,0xf,1,(GfxShaderBufferView **)local_78);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
+                  &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].perDynSurfDataBuffer.
+                   _padding_;
+    R_SetComputeViews(state,0xf,1,(GfxShaderBufferView **)local_78);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)perSurfDataBuffer);
     local_78[0] = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,4,1,local_78,(uint *)0x0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_SetComputeRWViewsWithCounters(state,4,1,local_78,(uint *)0x0);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshCountsBuffer);
     local_78[0] = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_78,(uint *)0x0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeRWViewsWithCounters(state,0,1,local_78,(uint *)0x0);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)surfSubMeshOffsetsBuffer);
     local_78[0] = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,local_78,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpDynSurfDataGenPass);
-    R_Dispatch(param_1,(uint)((ulonglong)*puVar4 + 0x3f >> 6),1,1);
+    R_SetComputeRWViewsWithCounters(state,1,1,local_78,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpDynSurfDataGenPass);
+    R_Dispatch(state,(uint)((ulonglong)*puVar4 + 0x3f >> 6),1,1);
   }
   return;
 }
@@ -2518,43 +2529,44 @@ R_GP_GenerateDynSurfData
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-R_GP_GenerateClutter(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,bool param_4)
+R_GP_GenerateClutter
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,bool reactiveMotionPass)
 
 {
-  vec2_t *pvVar1;
-  ushort uVar2;
-  GfxClutterCollection *pGVar3;
-  GfxStaticModelCollection *pGVar4;
-  StTerrainMaps *pSVar5;
-  XModel *pXVar6;
-  StreamKey *pSVar7;
-  StDiskTerrainSurface *pSVar8;
-  int iVar9;
-  GfxBackEndData *pGVar10;
-  bool bVar11;
-  bool bVar12;
+  vec2_t *layerWorldSize;
+  ushort uVar1;
+  GfxClutterCollection *pGVar2;
+  GfxStaticModelCollection *pGVar3;
+  StTerrainMaps *pSVar4;
+  XModel *model;
+  StreamKey *streamKey;
+  StDiskTerrainSurface *pSVar5;
+  int iVar6;
+  GfxBackEndData *data_00;
+  bool bVar7;
+  bool bVar8;
   uint extraout_EAX;
   uint extraout_EAX_00;
-  GfxWrappedRWBuffer *pGVar13;
-  ulonglong uVar14;
-  char cVar15;
-  ComputeShader *pCVar16;
-  uint uVar17;
-  uint uVar18;
-  char *pcVar19;
-  GPBackendFrameData *pGVar20;
-  GfxStaticModel *pGVar21;
-  GfxTexture **ppGVar22;
-  StDiskTerrainSurface *pSVar23;
-  StTerrainClutterLayer *pSVar24;
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
+  GfxWrappedRWBuffer *pGVar9;
+  ulonglong uVar10;
+  char cVar11;
+  ComputeShader *computeShader;
+  uint uVar12;
+  uint uVar13;
+  char *str;
+  GPBackendFrameData *pGVar14;
+  GfxStaticModel *pGVar15;
+  GfxTexture **textures;
+  StDiskTerrainSurface *pSVar16;
+  StTerrainClutterLayer *layer;
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
   undefined1 auStackY_268 [32];
   char local_227;
   uint local_224;
@@ -2609,146 +2621,146 @@ R_GP_GenerateClutter(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint pa
   
   local_198 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_268;
-  pcVar19 = "Generate Runtime Clutter Instances";
-  if (param_4) {
-    pcVar19 = "Generate Runtime Clutter Instances (Reactive)";
+  str = "Generate Runtime Clutter Instances";
+  if (reactiveMotionPass) {
+    str = "Generate Runtime Clutter Instances (Reactive)";
   }
-  local_1c0 = param_2;
-  local_190 = param_1;
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  local_1c0 = data;
+  local_190 = state;
+  if (state == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.h",0x26,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,pcVar19);
-  if (param_3 != 0) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,str);
+  if (passIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x756,
                        ASSERT_TYPE_ASSERT,"(passIndex == GFX_GP_PASS_CAMERA)","%s");
   }
-  uVar18 = param_2->smpFrame;
-  pGVar20 = s_gpBackendFrameData + uVar18;
+  uVar13 = data->smpFrame;
+  pGVar14 = s_gpBackendFrameData + uVar13;
   local_1d0 = s_stGlob.terrain;
-  local_1e8 = pGVar20;
-  local_1c8 = pGVar20;
+  local_1e8 = pGVar14;
+  local_1c8 = pGVar14;
   if (s_stGlob.terrain == (StTerrain *)0x0) {
 LAB_140b01c15:
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+    R_ProfEndNamedEvent((CmdBufState *)state);
     return;
   }
   local_227 = '\0';
   local_224 = 0;
   local_200 = 0;
-  if (param_4) {
-    pGVar13 = R_ReactiveMotion_GetClutterSModelInstanceDataBuffer();
-    local_220 = (GfxImage *)&pGVar13->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
-    uVar17 = param_2->reactiveMotionIndex;
-    pGVar13 = R_ReactiveMotion_GetClutterCollectionGPUDataBuffer(uVar17);
-    local_220 = (GfxImage *)&pGVar13->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
-    pGVar13 = R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(uVar17);
-    local_220 = (GfxImage *)&pGVar13->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,4,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
-    pGVar20 = local_1e8;
+  if (reactiveMotionPass) {
+    pGVar9 = R_ReactiveMotion_GetClutterSModelInstanceDataBuffer();
+    local_220 = (GfxImage *)&pGVar9->rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+    uVar12 = data->reactiveMotionIndex;
+    pGVar9 = R_ReactiveMotion_GetClutterCollectionGPUDataBuffer(uVar12);
+    local_220 = (GfxImage *)&pGVar9->rwView;
+    R_SetComputeRWViewsWithCounters(state,1,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+    pGVar9 = R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(uVar12);
+    local_220 = (GfxImage *)&pGVar9->rwView;
+    R_SetComputeRWViewsWithCounters(state,4,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+    pGVar14 = local_1e8;
   }
   else {
     local_220 = (GfxImage *)&((rgp.world)->smodels).smodelInstanceDataBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
     local_220 = (GfxImage *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
-    pGVar13 = R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(param_2->reactiveMotionIndex);
-    local_220 = (GfxImage *)&pGVar13->_padding_;
-    R_SetComputeViews(param_1,7,1,(GfxShaderBufferView **)&local_220);
+    R_SetComputeRWViewsWithCounters(state,1,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+    pGVar9 = R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(data->reactiveMotionIndex);
+    local_220 = (GfxImage *)&pGVar9->_padding_;
+    R_SetComputeViews(state,7,1,(GfxShaderBufferView **)&local_220);
   }
   local_220 = (GfxImage *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,2,1,(GfxShaderBufferRWView **)&local_220,(uint *)0x0);
   local_220 = (GfxImage *)&((rgp.world)->smodels).clutterCollectionsDataBuffer._padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_220);
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&local_220);
   local_220 = (GfxImage *)&(local_1d0->clutterSamplePoints).samplePointBuffer._padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&local_220);
-  local_220 = (GfxImage *)&s_gpBackendFrameData[uVar18].viewParmsBuffer._padding_;
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_220);
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&local_220);
+  local_220 = (GfxImage *)&s_gpBackendFrameData[uVar13].viewParmsBuffer._padding_;
+  R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&local_220);
   local_1b8 = (r_st_clutterTintSampleLevel->current).integer;
   local_1f8 = (GfxShaderBufferView *)((ulonglong)local_1f8._4_4_ << 0x20);
   local_1d8 = 0xffffffff;
   local_210 = 0;
-  fVar30 = 1.0;
-  fVar32 = 1.0 / s_gpBackendFrameData[uVar18].lodParamConsts.clutterLodScale;
+  fVar22 = 1.0;
+  fVar24 = 1.0 / s_gpBackendFrameData[uVar13].lodParamConsts.clutterLodScale;
   local_180 = (vec2_t)0x0;
-  fVar29 = 1.0;
+  fVar21 = 1.0;
   local_208 = (StDiskTerrainSurface *)0x0;
   local_220 = (GfxImage *)0x0;
   local_1e0 = (ulonglong)((rgp.world)->smodels).clutterCollectionCount + 0x1f >> 5;
-  uVar14 = 0;
+  uVar10 = 0;
   local_214 = 0;
   local_218 = 0;
   if ((int)local_1e0 != 0) {
-    local_218 = pGVar20->gpBackendPass[0].clutterCollectionVisData[0];
+    local_218 = pGVar14->gpBackendPass[0].clutterCollectionVisData[0];
   }
-  fVar31 = 0.5;
-  pSVar23 = (StDiskTerrainSurface *)0x0;
+  fVar23 = 0.5;
+  pSVar16 = (StDiskTerrainSurface *)0x0;
   do {
-    uVar18 = (uint)uVar14;
+    uVar13 = (uint)uVar10;
     while (local_218 == 0) {
-      local_214 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)local_214;
+      local_214 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)local_214;
       if ((uint)local_1e0 <= local_214) {
-        bVar11 = false;
+        bVar7 = false;
         goto LAB_140b013d7;
       }
-      uVar18 = local_214;
-      local_218 = pGVar20->gpBackendPass[0].clutterCollectionVisData[uVar14];
+      uVar13 = local_214;
+      local_218 = pGVar14->gpBackendPass[0].clutterCollectionVisData[uVar10];
     }
-    uVar17 = LZCOUNT(local_218);
-    local_1f0 = uVar18 * 0x20 + uVar17;
-    if (0x1f < uVar17) {
+    uVar12 = LZCOUNT(local_218);
+    local_1f0 = uVar13 * 0x20 + uVar12;
+    if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar18 = 0x80000000 >> ((byte)uVar17 & 0x1f);
-    if ((local_218 & uVar18) == 0) {
+    uVar13 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+    if ((local_218 & uVar13) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    local_218 = local_218 & ~uVar18;
-    bVar11 = true;
+    local_218 = local_218 & ~uVar13;
+    bVar7 = true;
 LAB_140b013d7:
-    if (!bVar11) {
-      if (param_4) {
+    if (!bVar7) {
+      if (reactiveMotionPass) {
         R_ReactiveMotion_SetReactiveMotionClutterLayerCount
                   (local_1c0->reactiveMotionIndex,local_224);
       }
       goto LAB_140b01c15;
     }
-    uVar14 = (ulonglong)local_1f0;
-    pGVar3 = ((rgp.world)->smodels).clutterCollections;
-    uVar2 = pGVar3[uVar14].smodelCollectionIndex;
-    pGVar4 = ((rgp.world)->smodels).collections;
-    if (local_1d0->surfaceCount <= (uint)pGVar3[uVar14].terrainSurfaceIndex) {
+    uVar10 = (ulonglong)local_1f0;
+    pGVar2 = ((rgp.world)->smodels).clutterCollections;
+    uVar1 = pGVar2[uVar10].smodelCollectionIndex;
+    pGVar3 = ((rgp.world)->smodels).collections;
+    if (local_1d0->surfaceCount <= (uint)pGVar2[uVar10].terrainSurfaceIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x790,
                          ASSERT_TYPE_ASSERT,
                          "(clutterCollection.terrainSurfaceIndex < terrain->surfaceCount)","%s");
     }
-    uVar18 = (uint)pGVar3[uVar14].terrainSurfaceIndex;
-    if (local_1d8 != uVar18) {
-      local_210 = (uint)CONCAT71((uint7)(byte)(pGVar3[uVar14].terrainSurfaceIndex >> 8),1);
-      pSVar23 = local_1d0->surfaces + uVar18;
-      uVar17 = pSVar23->surfaceMapSetIndex;
-      pSVar5 = local_1d0->maps;
-      local_220 = pSVar23->combinedAlbedoMap;
-      local_208 = pSVar23;
-      local_1d8 = uVar18;
-      local_180 = R_ST_GetCameraCoords(&(local_1c8->lodParamConsts).lodOrigin,&pSVar23->objToWld);
-      local_fc = fVar30 / (float)pSVar5[uVar17].paddedResolution;
-      local_100 = (float)(pSVar5[uVar17].mapResolution + -1) * local_fc;
-      local_108 = pSVar23->heightOffset;
-      local_104 = pSVar23->heightScale;
-      local_fc = local_fc * fVar31;
+    uVar13 = (uint)pGVar2[uVar10].terrainSurfaceIndex;
+    if (local_1d8 != uVar13) {
+      local_210 = (uint)CONCAT71((uint7)(byte)(pGVar2[uVar10].terrainSurfaceIndex >> 8),1);
+      pSVar16 = local_1d0->surfaces + uVar13;
+      uVar12 = pSVar16->surfaceMapSetIndex;
+      pSVar4 = local_1d0->maps;
+      local_220 = pSVar16->combinedAlbedoMap;
+      local_208 = pSVar16;
+      local_1d8 = uVar13;
+      local_180 = R_ST_GetCameraCoords(&(local_1c8->lodParamConsts).lodOrigin,&pSVar16->objToWld);
+      local_fc = fVar22 / (float)pSVar4[uVar12].paddedResolution;
+      local_100 = (float)(pSVar4[uVar12].mapResolution + -1) * local_fc;
+      local_108 = pSVar16->heightOffset;
+      local_104 = pSVar16->heightScale;
+      local_fc = local_fc * fVar23;
       if (0x7fffffe < ((rgp.world)->smodels).clutterInstancePool.start) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x7a4
@@ -2761,86 +2773,86 @@ LAB_140b013d7:
                            ,ASSERT_TYPE_ASSERT,"(tintMipLevel < ( 1 << 3 ) - 1)","%s");
       }
       local_118 = ((rgp.world)->smodels).clutterInstancePool.start << 4 | local_1b8;
-      fVar29 = fVar30 / ((float)pSVar23->heightMap->width * local_100);
+      fVar21 = fVar22 / ((float)pSVar16->heightMap->width * local_100);
     }
-    if (pSVar23->clutterLayerCount <= (uint)pGVar3[uVar14].clutterLayerIndex) {
+    if (pSVar16->clutterLayerCount <= (uint)pGVar2[uVar10].clutterLayerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x7ab,
                          ASSERT_TYPE_ASSERT,
                          "(clutterCollection.clutterLayerIndex < surface->clutterLayerCount)","%s");
     }
-    pSVar24 = pSVar23->clutterLayers + pGVar3[uVar14].clutterLayerIndex;
-    pGVar21 = ((rgp.world)->smodels).models + pGVar4[uVar2].smodelIndex;
-    pXVar6 = pGVar21->model;
-    if (pXVar6 == (XModel *)0x0) {
+    layer = pSVar16->clutterLayers + pGVar2[uVar10].clutterLayerIndex;
+    pGVar15 = ((rgp.world)->smodels).models + pGVar3[uVar1].smodelIndex;
+    model = pGVar15->model;
+    if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x7b1,
                          ASSERT_TYPE_ASSERT,"(model)","%s");
     }
     local_168 = local_1f0 * 2;
-    if ((pGVar21->flags & STATIC_MODEL_FLAG_CLUTTER_TINT) != 0) {
+    if ((pGVar15->flags & STATIC_MODEL_FLAG_CLUTTER_TINT) != 0) {
       local_168 = local_168 | 1;
     }
-    iVar9 = (int)local_1f8;
+    iVar6 = (int)local_1f8;
     local_164 = (int)local_1f8;
-    fVar26 = (local_1c8->lodParamConsts).clutterLodBias;
-    fVar25 = XModelGetLodOutDist(pXVar6);
-    fVar26 = (fVar25 - fVar26) * fVar32;
-    auVar28 = ZEXT464((uint)fVar26);
-    pvVar1 = &pSVar24->layerSize;
-    bVar11 = R_ST_GetClutterTilesCovered
-                       (&local_180,pvVar1,fVar26,&pSVar24->tileSizeUV,&local_160,local_178);
-    if (((bVar11) && ((local_208->clutterSampleBitmask).wordCount != 0)) &&
-       ((pSVar7 = (local_208->clutterSampleBitmask).streamKey, pSVar7 == (StreamKey *)0x0 ||
-        (bVar11 = Stream_GenericIsSafeToUse(pSVar7), bVar11)))) {
-      uVar18 = R_ST_GetClutterTilesInstanceCount(local_208,pSVar24,&local_160,local_178);
-      auVar27 = auVar28._0_16_;
-      if (uVar18 == 0) goto LAB_140b016e8;
-      local_1ec = uVar18 + iVar9;
-      uVar18 = ((rgp.world)->smodels).clutterInstancePool.size;
-      if (uVar18 < local_1ec) {
-        if (150000 < uVar18) {
+    fVar18 = (local_1c8->lodParamConsts).clutterLodBias;
+    fVar17 = XModelGetLodOutDist(model);
+    fVar18 = (fVar17 - fVar18) * fVar24;
+    auVar20 = ZEXT464((uint)fVar18);
+    layerWorldSize = &layer->layerSize;
+    bVar7 = R_ST_GetClutterTilesCovered
+                      (&local_180,layerWorldSize,fVar18,&layer->tileSizeUV,&local_160,local_178);
+    if (((bVar7) && ((local_208->clutterSampleBitmask).wordCount != 0)) &&
+       ((streamKey = (local_208->clutterSampleBitmask).streamKey, streamKey == (StreamKey *)0x0 ||
+        (bVar7 = Stream_GenericIsSafeToUse(streamKey), bVar7)))) {
+      uVar13 = R_ST_GetClutterTilesInstanceCount(local_208,layer,&local_160,local_178);
+      auVar19 = auVar20._0_16_;
+      if (uVar13 == 0) goto LAB_140b016e8;
+      local_1ec = uVar13 + iVar6;
+      uVar13 = ((rgp.world)->smodels).clutterInstancePool.size;
+      if (uVar13 < local_1ec) {
+        if (150000 < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",
                              0x7cd,ASSERT_TYPE_ASSERT,
                              "(rgp.world->smodels.clutterInstancePool.size <= 150\'000)","%s");
         }
         R_WarnOncePerFrame(R_WARN_CLUTTER_GENERATION_LIMIT);
-        uVar14 = (ulonglong)local_214;
-        pGVar20 = local_1e8;
-        pSVar23 = local_208;
+        uVar10 = (ulonglong)local_214;
+        pGVar14 = local_1e8;
+        pSVar16 = local_208;
       }
       else {
-        if ((pGVar21->flags & STATIC_MODEL_FLAG_REACTIVEMOTION) == 0) {
+        if ((pGVar15->flags & STATIC_MODEL_FLAG_REACTIVEMOTION) == 0) {
 LAB_140b017c4:
-          bVar11 = false;
+          bVar7 = false;
         }
         else {
-          bVar11 = R_ReactiveMotion_UsesClutterPass(local_1c0->reactiveMotionIndex);
-          auVar27 = auVar28._0_16_;
-          if (!bVar11) goto LAB_140b017c4;
-          bVar11 = true;
+          bVar7 = R_ReactiveMotion_UsesClutterPass(local_1c0->reactiveMotionIndex);
+          auVar19 = auVar20._0_16_;
+          if (!bVar7) goto LAB_140b017c4;
+          bVar7 = true;
         }
-        bVar12 = false;
+        bVar8 = false;
         local_188 = (base_vec2_t<unsigned_int>)0x0;
-        if (bVar11) {
-          local_148 = (local_180.v[0] / pvVar1->v[0] + fVar31) / (pSVar24->tileSizeUV).v[0];
-          local_144 = (fVar31 - local_180.v[1] / (pSVar24->layerSize).v[1]) /
-                      (pSVar24->tileSizeUV).v[1];
-          auVar27 = vminss_avx(ZEXT416((uint)(local_1c8->lodParamConsts).vertexDeformCutOffDist),
-                               auVar27);
-          bVar12 = R_ST_GetClutterTilesCovered
-                             (&local_180,pvVar1,auVar27._0_4_,&pSVar24->tileSizeUV,&local_158,
-                              &local_188);
-          if (bVar12) {
+        if (bVar7) {
+          local_148 = (local_180.v[0] / layerWorldSize->v[0] + fVar23) / (layer->tileSizeUV).v[0];
+          local_144 = (fVar23 - local_180.v[1] / (layer->layerSize).v[1]) / (layer->tileSizeUV).v[1]
+          ;
+          auVar19 = vminss_avx(ZEXT416((uint)(local_1c8->lodParamConsts).vertexDeformCutOffDist),
+                               auVar19);
+          bVar8 = R_ST_GetClutterTilesCovered
+                            (&local_180,layerWorldSize,auVar19._0_4_,&layer->tileSizeUV,&local_158,
+                             &local_188);
+          if (bVar8) {
             if (0xeff < local_188.v[1] * local_188.v[0] * 0x20 + local_200) {
               R_WarnOncePerFrame(R_WARN_CLUTTER_GENERATION_REACTIVE_TILES_OFFSET_LIMIT);
-              bVar12 = false;
+              bVar8 = false;
             }
             local_150 = local_158.v[0] + local_188.v[0];
             local_14c = local_158.v[1] + local_188.v[1];
             local_140 = (local_1c8->lodParamConsts).vertexDeformCutOffDist /
-                        (pvVar1->v[0] * (pSVar24->tileSizeUV).v[0]);
+                        (layerWorldSize->v[0] * (layer->tileSizeUV).v[0]);
             local_140 = local_140 * local_140;
             local_138 = local_224;
             local_134 = local_200;
@@ -2848,109 +2860,109 @@ LAB_140b017c4:
           }
           if (0x27 < local_224) {
             R_WarnOncePerFrame(R_WARN_CLUTTER_GENERATION_REACTIVE_LAYERS_LIMIT);
-            bVar12 = false;
+            bVar8 = false;
           }
         }
-        pSVar8 = local_208;
-        if (param_4) {
-          pSVar23 = local_208;
-          if ((bVar11) && (bVar12 != false)) {
+        pSVar5 = local_208;
+        if (reactiveMotionPass) {
+          pSVar16 = local_208;
+          if ((bVar7) && (bVar8 != false)) {
 LAB_140b01912:
-            uVar18 = R_ST_GetClutterTilesInstanceCount(local_208,pSVar24,&local_158,&local_188);
+            uVar13 = R_ST_GetClutterTilesInstanceCount(local_208,layer,&local_158,&local_188);
             goto LAB_140b0193a;
           }
         }
         else {
-          if (bVar12 != false) goto LAB_140b01912;
-          uVar18 = 0;
+          if (bVar8 != false) goto LAB_140b01912;
+          uVar13 = 0;
 LAB_140b0193a:
-          if (param_4) {
-            pSVar23 = local_208;
-            if (uVar18 == 0) goto LAB_140b0194f;
+          if (reactiveMotionPass) {
+            pSVar16 = local_208;
+            if (uVar13 == 0) goto LAB_140b0194f;
             local_178[0].v = local_188.v;
             R_ReactiveMotion_GetClutterReactiveMotionModelInfoGPU
-                      (local_1c0->reactiveMotionIndex,pXVar6,&local_e8);
-            R_UploadAndSetComputeConstants(param_1,3,&local_e8,0x50,(void *)0x0);
+                      (local_1c0->reactiveMotionIndex,model,&local_e8);
+            R_UploadAndSetComputeConstants(state,3,&local_e8,0x50,(void *)0x0);
           }
-          if (((bVar12 == false) || (!bVar11)) || (uVar18 == 0)) {
-            cVar15 = '\0';
+          if (((bVar8 == false) || (!bVar7)) || (uVar13 == 0)) {
+            cVar11 = '\0';
           }
           else {
-            cVar15 = '\x01';
+            cVar11 = '\x01';
           }
           local_210 = local_210 & 0xff;
-          if (local_227 != cVar15) {
+          if (local_227 != cVar11) {
             local_210 = 1;
           }
-          R_UploadAndSetComputeConstants(param_1,1,&local_168,0x40,(void *)0x0);
-          pSVar23 = local_208;
+          R_UploadAndSetComputeConstants(state,1,&local_168,0x40,(void *)0x0);
+          pSVar16 = local_208;
           if ((char)local_210 != '\0') {
-            local_128 = *(undefined8 *)&(pSVar8->objToWld).quat;
-            uStack_120 = *(undefined8 *)((longlong)&(pSVar8->objToWld).quat + 8);
-            local_114 = *(undefined8 *)&(pSVar8->objToWld).origin;
-            local_10c = (pSVar8->objToWld).origin.v[2];
-            local_f8 = fVar29 * pvVar1->v[0];
-            R_UploadAndSetComputeConstants(param_1,2,&local_128,0x40,(void *)0x0);
-            pGVar10 = local_1c0;
-            pSVar23 = local_208;
+            local_128 = *(undefined8 *)&(pSVar5->objToWld).quat;
+            uStack_120 = *(undefined8 *)((longlong)&(pSVar5->objToWld).quat + 8);
+            local_114 = *(undefined8 *)&(pSVar5->objToWld).origin;
+            local_10c = (pSVar5->objToWld).origin.v[2];
+            local_f8 = fVar21 * layerWorldSize->v[0];
+            R_UploadAndSetComputeConstants(state,2,&local_128,0x40,(void *)0x0);
+            data_00 = local_1c0;
+            pSVar16 = local_208;
             if (local_208->heightMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp"
                                  ,0x81f,ASSERT_TYPE_ASSERT,"(surface->heightMap)","%s");
             }
             local_1b0 = R_Texture_Get(local_1c0,local_208->heightMap->textureId);
-            R_SetComputeTextures(param_1,0,1,&local_1b0);
-            uVar17 = R_Texture_GetLevelCount(pGVar10,local_220->textureId);
-            if (uVar17 == 0) {
+            R_SetComputeTextures(state,0,1,&local_1b0);
+            uVar12 = R_Texture_GetLevelCount(data_00,local_220->textureId);
+            if (uVar12 == 0) {
               local_1a0 = R_Texture_GetDefault();
-              ppGVar22 = &local_1a0;
+              textures = &local_1a0;
             }
             else {
-              local_1a8 = R_Texture_Get(pGVar10,local_220->textureId);
-              ppGVar22 = &local_1a8;
+              local_1a8 = R_Texture_Get(data_00,local_220->textureId);
+              textures = &local_1a8;
             }
-            R_SetComputeTextures(param_1,5,1,ppGVar22);
-            local_1f8 = (GfxShaderBufferView *)&(pSVar23->clutterLayersBuffer)._padding_;
-            R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&local_1f8);
+            R_SetComputeTextures(state,5,1,textures);
+            local_1f8 = (GfxShaderBufferView *)&(pSVar16->clutterLayersBuffer)._padding_;
+            R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&local_1f8);
             local_1f8 = (GfxShaderBufferView *)
-                        &(pSVar23->clutterSampleBitmask).bitmaskBuffer._padding_;
-            R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&local_1f8);
-            if (((bVar12 == false) || (!bVar11)) || (uVar18 == 0)) {
+                        &(pSVar16->clutterSampleBitmask).bitmaskBuffer._padding_;
+            R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&local_1f8);
+            if (((bVar8 == false) || (!bVar7)) || (uVar13 == 0)) {
               local_227 = '\0';
             }
             else {
               local_227 = '\x01';
             }
-            if (param_4) {
-              R_SetComputeShader(param_1,rgp.gpReactiveMotionClutterGenPass);
+            if (reactiveMotionPass) {
+              R_SetComputeShader(state,rgp.gpReactiveMotionClutterGenPass);
               local_210 = extraout_EAX & 0xffffff00;
             }
             else {
-              pCVar16 = rgp.gpClutterCollectionGenPassForReactiveMotionModels;
+              computeShader = rgp.gpClutterCollectionGenPassForReactiveMotionModels;
               if (local_227 == '\0') {
-                pCVar16 = rgp.gpClutterCollectionGenPass;
+                computeShader = rgp.gpClutterCollectionGenPass;
               }
-              R_SetComputeShader(param_1,pCVar16);
+              R_SetComputeShader(state,computeShader);
               local_210 = extraout_EAX_00 & 0xffffff00;
             }
           }
-          R_Dispatch(param_1,local_178[0].v[0],local_178[0].v[1],0x20);
-          if ((bVar11) && (uVar18 != 0)) {
+          R_Dispatch(state,local_178[0].v[0],local_178[0].v[1],0x20);
+          if ((bVar7) && (uVar13 != 0)) {
             local_224 = local_224 + 1;
             local_200 = local_200 + local_188.v[1] * local_188.v[0] * 0x20;
           }
         }
 LAB_140b0194f:
         local_1f8 = (GfxShaderBufferView *)CONCAT44(local_1f8._4_4_,local_1ec);
-        uVar14 = (ulonglong)local_214;
-        pGVar20 = local_1e8;
+        uVar10 = (ulonglong)local_214;
+        pGVar14 = local_1e8;
       }
     }
     else {
 LAB_140b016e8:
-      uVar14 = (ulonglong)local_214;
-      pGVar20 = local_1e8;
-      pSVar23 = local_208;
+      uVar10 = (ulonglong)local_214;
+      pGVar14 = local_1e8;
+      pSVar16 = local_208;
     }
   } while( true );
 }
@@ -2992,8 +3004,9 @@ LAB_140b016e8:
 
 void __cdecl
 R_GP_GenerateSModelWorkgroups
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *smodelWorkgroupCounterBuffer,
+          R_RT_BufferHandle *smodelWorkgroupArgsBuffer)
 
 {
   uint uVar1;
@@ -3009,14 +3022,14 @@ R_GP_GenerateSModelWorkgroups
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   
-  uVar1 = param_2->smpFrame;
-  local_68.m_surfaceID = *(ushort *)&param_4->field_0x0;
-  local_68._2_6_ = *(undefined6 *)&param_4->field_0x2;
-  local_68.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-  local_68.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-  local_68.m_tracking.m_name = *(char **)&param_4->field_0x10;
-  local_68.m_tracking.m_location = *(char **)&param_4->field_0x18;
-  R_SetComputeShader(param_1,rgp.gpClearComputeIndirectArgs);
+  uVar1 = data->smpFrame;
+  local_68.m_surfaceID = *(ushort *)&smodelWorkgroupCounterBuffer->field_0x0;
+  local_68._2_6_ = *(undefined6 *)&smodelWorkgroupCounterBuffer->field_0x2;
+  local_68.m_tracking.m_allocCounter = *(uint *)&smodelWorkgroupCounterBuffer->field_0x8;
+  local_68.m_tracking._4_4_ = *(undefined4 *)&smodelWorkgroupCounterBuffer->field_0xc;
+  local_68.m_tracking.m_name = *(char **)&smodelWorkgroupCounterBuffer->field_0x10;
+  local_68.m_tracking.m_location = *(char **)&smodelWorkgroupCounterBuffer->field_0x18;
+  R_SetComputeShader(state,rgp.gpClearComputeIndirectArgs);
   pRVar3 = R_RT_Handle::GetSurface(&local_68);
   if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3025,19 +3038,19 @@ R_GP_GenerateSModelWorkgroups
                        "%s");
   }
   local_res10 = (GfxShaderBufferRWView *)((longlong)&pRVar3->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_res10,(uint *)0x0);
-  R_Dispatch(param_1,1,1,1);
-  local_48.m_surfaceID = *(ushort *)&param_4->field_0x0;
-  local_48._2_6_ = *(undefined6 *)&param_4->field_0x2;
-  local_48.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-  local_48.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-  local_48.m_tracking.m_name = *(char **)&param_4->field_0x10;
-  local_48.m_tracking.m_location = *(char **)&param_4->field_0x18;
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_res10,(uint *)0x0);
+  R_Dispatch(state,1,1,1);
+  local_48.m_surfaceID = *(ushort *)&smodelWorkgroupCounterBuffer->field_0x0;
+  local_48._2_6_ = *(undefined6 *)&smodelWorkgroupCounterBuffer->field_0x2;
+  local_48.m_tracking.m_allocCounter = *(uint *)&smodelWorkgroupCounterBuffer->field_0x8;
+  local_48.m_tracking._4_4_ = *(undefined4 *)&smodelWorkgroupCounterBuffer->field_0xc;
+  local_48.m_tracking.m_name = *(char **)&smodelWorkgroupCounterBuffer->field_0x10;
+  local_48.m_tracking.m_location = *(char **)&smodelWorkgroupCounterBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_48,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_48,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  plVar5 = &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount;
+  R_FlushResourceTransitions((CmdBufState *)state);
+  plVar5 = &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount;
   if (*plVar5 != 0) {
     pGVar4 = &((rgp.world)->smodels).clutterCollectionGPUDataBuffer;
     iVar2 = *(int *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer.rwView.field_0x10;
@@ -3047,20 +3060,20 @@ R_GP_GenerateSModelWorkgroups
       pGVar4 = (GfxWrappedRWBuffer *)&gfxBuf.dummyStructuredBuffer8;
     }
     local_res20 = (GfxShaderBufferView *)
-                  &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].smodelCollExpansionArgsBuffer.
-                   _padding_;
-    R_SetComputeViews(param_1,8,1,&local_res20);
-    RB_ModelData_SetSModelCollectionsData(param_1,9);
+                  &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].
+                   smodelCollExpansionArgsBuffer._padding_;
+    R_SetComputeViews(state,8,1,&local_res20);
+    RB_ModelData_SetSModelCollectionsData(state,9);
     local_88 = (GfxShaderBufferView *)&pGVar4->_padding_;
-    R_SetComputeViews(param_1,0x12,1,&local_88);
-    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
+    R_SetComputeViews(state,0x12,1,&local_88);
+    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelWorkgroupCounterBuffer);
     local_80 = &pGVar4->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_80,(uint *)0x0);
-    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_80,(uint *)0x0);
+    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelWorkgroupArgsBuffer);
     local_78[0] = &pGVar4->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,local_78,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpSModelWorkgroupGenPass);
-    R_Dispatch(param_1,*plVar5,1,1);
+    R_SetComputeRWViewsWithCounters(state,1,1,local_78,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpSModelWorkgroupGenPass);
+    R_Dispatch(state,*plVar5,1,1);
   }
   return;
 }
@@ -3102,9 +3115,10 @@ R_GP_GenerateSModelWorkgroups
 
 void __cdecl
 R_GP_GenerateSModelSurfs
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *smodelWorkgroupCounterBuffer,
+          R_RT_BufferHandle *smodelWorkgroupArgsBuffer,R_RT_BufferHandle *smodelSurfEmitBuffer,
+          R_RT_BufferHandle *smodelSurfEmitCountBuffer)
 
 {
   uint uVar1;
@@ -3120,10 +3134,10 @@ R_GP_GenerateSModelSurfs
   GfxShaderBufferRWView *local_28;
   GfxShaderBufferRWView *local_20;
   
-  uVar1 = param_2->smpFrame;
-  if (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount != 0) {
+  uVar1 = data->smpFrame;
+  if (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount != 0) {
     R_UploadAndSetComputeConstants
-              (param_1,2,&s_gpBackendFrameData[uVar1].lodParamConsts,0x40,(void *)0x0);
+              (state,2,&s_gpBackendFrameData[uVar1].lodParamConsts,0x40,(void *)0x0);
     pGVar3 = &((rgp.world)->smodels).clutterCollectionGPUDataBuffer;
     iVar2 = *(int *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer.rwView.field_0x10;
     if ((((iVar2 == 3) || (iVar2 == 0)) ||
@@ -3132,36 +3146,36 @@ R_GP_GenerateSModelSurfs
       pGVar3 = (GfxWrappedRWBuffer *)&gfxBuf.dummyStructuredBuffer8;
     }
     local_res10 = (GfxShaderBufferView *)
-                  &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].smodelCollExpansionArgsBuffer.
-                   _padding_;
-    R_SetComputeViews(param_1,8,1,&local_res10);
-    RB_ModelData_SetSModelCollectionsData(param_1,9);
-    RB_ModelData_SetSModelExpansionData(param_1,10);
-    RB_ModelData_SetComputeResources(param_1,4,3);
+                  &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].
+                   smodelCollExpansionArgsBuffer._padding_;
+    R_SetComputeViews(state,8,1,&local_res10);
+    RB_ModelData_SetSModelCollectionsData(state,9);
+    RB_ModelData_SetSModelExpansionData(state,10);
+    RB_ModelData_SetComputeResources(state,4,3);
     local_58 = (GfxShaderBufferView *)&s_gpBackendFrameData[uVar1].viewParmsBuffer._padding_;
-    R_SetComputeViews(param_1,5,1,&local_58);
+    R_SetComputeViews(state,5,1,&local_58);
     local_50 = (GfxShaderBufferView *)
                &((rgp.world)->smodels).splinedModelInstanceBoundsBuffer._padding_;
-    R_SetComputeViews(param_1,0x10,1,&local_50);
+    R_SetComputeViews(state,0x10,1,&local_50);
     local_48 = (GfxShaderBufferView *)&((rgp.world)->smodels).modelStaticIndirectionBuffer._padding_
     ;
-    R_SetComputeViews(param_1,0x11,1,&local_48);
+    R_SetComputeViews(state,0x11,1,&local_48);
     local_40 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x12,1,&local_40);
+    R_SetComputeViews(state,0x12,1,&local_40);
     local_38 = (GfxShaderBufferView *)&s_gpBackendFrameData[uVar1].transientVisBitsBuffer._padding_;
-    R_SetComputeViews(param_1,0x14,1,&local_38);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_SetComputeViews(state,0x14,1,&local_38);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelWorkgroupArgsBuffer);
     local_30 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x15,1,&local_30);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,0x15,1,&local_30);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitCountBuffer);
     local_28 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_28,(uint *)0x0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeRWViewsWithCounters(state,2,1,&local_28,(uint *)0x0);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitBuffer);
     local_20 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,3,1,&local_20,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpSModelSurfGenPass);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar3->_padding_,0);
+    R_SetComputeRWViewsWithCounters(state,3,1,&local_20,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpSModelSurfGenPass);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelWorkgroupCounterBuffer);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar3->_padding_,0);
   }
   return;
 }
@@ -3185,22 +3199,23 @@ R_GP_GenerateSModelSurfs
 
 void __cdecl
 R_GP_ClearCounterResourcesToZero
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *batchSubMeshCountsBuffer,R_RT_BufferHandle *smodelSurfEmitCountBuffer,
+          R_RT_BufferHandle *smodelSurfCountBuffer)
 
 {
   int iVar1;
   GfxWrappedRWBuffer *pGVar2;
   
-  if (s_gpBackendFrameData[param_2->smpFrame].gpBackendPass[param_3].batchCount != 0) {
-    iVar1 = s_gpBackendFrameData[param_2->smpFrame].gpBackendPass[param_3].batchCount;
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_GP_ClearBufferToZero(param_1,pGVar2,iVar1 << 2,false);
+  if (s_gpBackendFrameData[data->smpFrame].gpBackendPass[passIndex].batchCount != 0) {
+    iVar1 = s_gpBackendFrameData[data->smpFrame].gpBackendPass[passIndex].batchCount;
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshCountsBuffer);
+    R_GP_ClearBufferToZero(state,pGVar2,iVar1 << 2,false);
   }
-  pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-  R_GP_ClearBufferToZero(param_1,pGVar2,4,false);
-  pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
-  R_GP_ClearBufferToZero(param_1,pGVar2,4,false);
+  pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitCountBuffer);
+  R_GP_ClearBufferToZero(state,pGVar2,4,false);
+  pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfCountBuffer);
+  R_GP_ClearBufferToZero(state,pGVar2,4,false);
   return;
 }
 
@@ -3240,10 +3255,11 @@ R_GP_ClearCounterResourcesToZero
 
 void __cdecl
 R_GP_GenerateSModelSurfData
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,
-          R_RT_BufferHandle *param_10)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *smodelDataGenIndirectArgsBuffer,R_RT_BufferHandle *smodelSurfEmitBuffer
+          ,R_RT_BufferHandle *smodelSurfEmitCountBuffer,R_RT_BufferHandle *perSurfDataBuffer,
+          R_RT_BufferHandle *smodelSurfCountBuffer,R_RT_BufferHandle *batchSubMeshCountsBuffer,
+          R_RT_BufferHandle *surfSubMeshOffsetsBuffer)
 
 {
   uint uVar1;
@@ -3271,60 +3287,60 @@ R_GP_GenerateSModelSurfData
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar1 = param_2->smpFrame;
-  local_b8 = (R_RT_Handle *)param_7;
-  local_a8 = (R_RT_Handle *)param_8;
-  local_98 = (R_RT_Handle *)param_9;
-  local_88 = (R_RT_Handle *)param_10;
-  if (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount != 0) {
-    local_78[0] = s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount;
+  uVar1 = data->smpFrame;
+  local_b8 = (R_RT_Handle *)perSurfDataBuffer;
+  local_a8 = (R_RT_Handle *)smodelSurfCountBuffer;
+  local_98 = (R_RT_Handle *)batchSubMeshCountsBuffer;
+  local_88 = (R_RT_Handle *)surfSubMeshOffsetsBuffer;
+  if (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount != 0) {
+    local_78[0] = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount;
     local_78[2] = (uint)rg.distortion;
     local_6c = (uint)rg.subdiv;
     local_78[1] = 0x4000;
-    if ((param_3 == 1) && (rg.useCompressedSunShadow == 3)) {
+    if ((passIndex == 1) && (rg.useCompressedSunShadow == 3)) {
       bVar2 = 0;
     }
     else {
       bVar2 = 1;
     }
     local_68 = (uint)(bVar2 & rg.gpuCulling);
-    local_64 = (uint)(param_3 == 1);
-    R_UploadAndSetComputeConstants(param_1,3,local_78,0x20,(void *)0x0);
+    local_64 = (uint)(passIndex == 1);
+    R_UploadAndSetComputeConstants(state,3,local_78,0x20,(void *)0x0);
     R_UploadAndSetComputeConstants
-              (param_1,2,&s_gpBackendFrameData[uVar1].lodParamConsts,0x40,(void *)0x0);
+              (state,2,&s_gpBackendFrameData[uVar1].lodParamConsts,0x40,(void *)0x0);
     local_e8 = (GfxShaderBufferView *)
                &((rgp.world)->smodels).smodelSurfUGBIndirectionBuffer._padding_;
-    R_SetComputeViews(param_1,0xb,1,&local_e8);
+    R_SetComputeViews(state,0xb,1,&local_e8);
     local_e0 = (GfxShaderBufferView *)&gfxBuf.xsurfUGBDataBuffer._padding_;
-    R_SetComputeViews(param_1,0xc,1,&local_e0);
+    R_SetComputeViews(state,0xc,1,&local_e0);
     local_d8 = (GfxShaderBufferView *)&gfxBuf.xsurfResidencyBitsBuffer[uVar1]._padding_;
-    R_SetComputeViews(param_1,0x13,1,&local_d8);
-    RB_ModelData_SetSModelSurfMatIndirection(param_1,0xd);
+    R_SetComputeViews(state,0x13,1,&local_d8);
+    RB_ModelData_SetSModelSurfMatIndirection(state,0xd);
     local_d0 = (GfxShaderBufferView *)
-               &s_gpBackendFrameData[uVar1].gpBackendPass[param_3].smodelMatToBatchTableBuffer.
+               &s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].smodelMatToBatchTableBuffer.
                 _padding_;
-    R_SetComputeViews(param_1,0xe,1,&local_d0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_SetComputeViews(state,0xe,1,&local_d0);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitBuffer);
     local_c8 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x16,1,&local_c8);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeViews(state,0x16,1,&local_c8);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitCountBuffer);
     local_c0 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x17,1,&local_c0);
+    R_SetComputeViews(state,0x17,1,&local_c0);
     pGVar3 = R_RT_Handle::GetWrappedBuffer(local_b8);
     local_b0 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,4,1,&local_b0,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,4,1,&local_b0,(uint *)0x0);
     pGVar3 = R_RT_Handle::GetWrappedBuffer(local_a8);
     local_a0 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_a0,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,2,1,&local_a0,(uint *)0x0);
     pGVar3 = R_RT_Handle::GetWrappedBuffer(local_98);
     local_90 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_90,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_90,(uint *)0x0);
     pGVar3 = R_RT_Handle::GetWrappedBuffer(local_88);
     local_80 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_80,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpSModelSurfDataGenPass);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar3->_padding_,0);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_80,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpSModelSurfDataGenPass);
+    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelDataGenIndirectArgsBuffer);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar3->_padding_,0);
   }
   return;
 }
@@ -3359,9 +3375,9 @@ R_GP_GenerateSModelSurfData
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_GP_PrefixSum256(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,uint param_4,
-                 R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-                 R_RT_BufferHandle *param_8)
+R_GP_PrefixSum256(ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,uint ppsElementCount
+                 ,R_RT_BufferHandle *ppSumIndirectArgsBuffer,R_RT_BufferHandle *countsBuffer,
+                 R_RT_BufferHandle *reduceBuffer,R_RT_BufferHandle *offsetsBuffer)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -3372,62 +3388,62 @@ R_GP_PrefixSum256(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param
   R_RT_Handle local_58;
   R_RT_Handle local_38;
   
-  uVar2 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar2].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount != 0)) {
-    if ((*(short *)param_5 == 0) && (param_4 == 0)) {
+  uVar2 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount != 0)) {
+    if ((*(short *)ppSumIndirectArgsBuffer == 0) && (ppsElementCount == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x8fc,
                          ASSERT_TYPE_ASSERT,"(isIndirectDispatch || ppsElementCount)","%s");
     }
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)countsBuffer);
     local_res10 = (GfxShaderBufferView *)&pGVar1->_padding_;
-    R_SetComputeViews(param_1,0,1,&local_res10);
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,0,1,&local_res10);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)reduceBuffer);
     local_68 = &pGVar1->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_68,(uint *)0x0);
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_68,(uint *)0x0);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)offsetsBuffer);
     local_60 = &pGVar1->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_60,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.prefixSumUpsweep256);
-    uVar2 = (uint)((ulonglong)param_4 + 0xff >> 8);
-    if (*(short *)param_5 == 0) {
-      R_Dispatch(param_1,uVar2,1,1);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_60,(uint *)0x0);
+    R_SetComputeShader(state,rgp.prefixSumUpsweep256);
+    uVar2 = (uint)((ulonglong)ppsElementCount + 0xff >> 8);
+    if (*(short *)ppSumIndirectArgsBuffer == 0) {
+      R_Dispatch(state,uVar2,1,1);
     }
     else {
-      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-      R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar1->_padding_,0);
+      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)ppSumIndirectArgsBuffer);
+      R_DispatchIndirect(state,(ID3D12Resource *)pGVar1->_padding_,0);
     }
-    local_58.m_surfaceID = *(ushort *)&param_7->field_0x0;
-    local_58._2_6_ = *(undefined6 *)&param_7->field_0x2;
-    local_58.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-    local_58.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-    local_58.m_tracking.m_name = *(char **)&param_7->field_0x10;
-    local_58.m_tracking.m_location = *(char **)&param_7->field_0x18;
+    local_58.m_surfaceID = *(ushort *)&reduceBuffer->field_0x0;
+    local_58._2_6_ = *(undefined6 *)&reduceBuffer->field_0x2;
+    local_58.m_tracking.m_allocCounter = *(uint *)&reduceBuffer->field_0x8;
+    local_58.m_tracking._4_4_ = *(undefined4 *)&reduceBuffer->field_0xc;
+    local_58.m_tracking.m_name = *(char **)&reduceBuffer->field_0x10;
+    local_58.m_tracking.m_location = *(char **)&reduceBuffer->field_0x18;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_SetComputeShader(param_1,rgp.prefixSumResolve256);
-    R_Dispatch(param_1,1,1,1);
-    local_38.m_surfaceID = *(ushort *)&param_7->field_0x0;
-    local_38._2_6_ = *(undefined6 *)&param_7->field_0x2;
-    local_38.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-    local_38.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-    local_38.m_tracking.m_name = *(char **)&param_7->field_0x10;
-    local_38.m_tracking.m_location = *(char **)&param_7->field_0x18;
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_SetComputeShader(state,rgp.prefixSumResolve256);
+    R_Dispatch(state,1,1,1);
+    local_38.m_surfaceID = *(ushort *)&reduceBuffer->field_0x0;
+    local_38._2_6_ = *(undefined6 *)&reduceBuffer->field_0x2;
+    local_38.m_tracking.m_allocCounter = *(uint *)&reduceBuffer->field_0x8;
+    local_38.m_tracking._4_4_ = *(undefined4 *)&reduceBuffer->field_0xc;
+    local_38.m_tracking.m_name = *(char **)&reduceBuffer->field_0x10;
+    local_38.m_tracking.m_location = *(char **)&reduceBuffer->field_0x18;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&local_38,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,&local_38,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_SetComputeShader(param_1,rgp.prefixSumDownsweep256);
-    if (*(short *)param_5 == 0) {
-      R_Dispatch(param_1,uVar2,1,1);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_SetComputeShader(state,rgp.prefixSumDownsweep256);
+    if (*(short *)ppSumIndirectArgsBuffer == 0) {
+      R_Dispatch(state,uVar2,1,1);
     }
     else {
-      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-      R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar1->_padding_,0);
+      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)ppSumIndirectArgsBuffer);
+      R_DispatchIndirect(state,(ID3D12Resource *)pGVar1->_padding_,0);
     }
   }
   return;
@@ -3463,9 +3479,9 @@ R_GP_PrefixSum256(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_GP_PrefixSum512(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,uint param_4,
-                 R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-                 R_RT_BufferHandle *param_8)
+R_GP_PrefixSum512(ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,uint ppsElementCount
+                 ,R_RT_BufferHandle *ppSumIndirectArgsBuffer,R_RT_BufferHandle *countsBuffer,
+                 R_RT_BufferHandle *reduceBuffer,R_RT_BufferHandle *offsetsBuffer)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -3476,62 +3492,62 @@ R_GP_PrefixSum512(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param
   R_RT_Handle local_58;
   R_RT_Handle local_38;
   
-  uVar2 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar2].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount != 0)) {
-    if ((*(short *)param_5 == 0) && (param_4 == 0)) {
+  uVar2 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount != 0)) {
+    if ((*(short *)ppSumIndirectArgsBuffer == 0) && (ppsElementCount == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x935,
                          ASSERT_TYPE_ASSERT,"(isIndirectDispatch || ppsElementCount)","%s");
     }
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)countsBuffer);
     local_res10 = (GfxShaderBufferView *)&pGVar1->_padding_;
-    R_SetComputeViews(param_1,0,1,&local_res10);
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,0,1,&local_res10);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)reduceBuffer);
     local_68 = &pGVar1->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_68,(uint *)0x0);
-    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_68,(uint *)0x0);
+    pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)offsetsBuffer);
     local_60 = &pGVar1->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_60,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.prefixSumUpsweep512);
-    uVar2 = (uint)((ulonglong)param_4 + 0x1ff >> 9);
-    if (*(short *)param_5 == 0) {
-      R_Dispatch(param_1,uVar2,1,1);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_60,(uint *)0x0);
+    R_SetComputeShader(state,rgp.prefixSumUpsweep512);
+    uVar2 = (uint)((ulonglong)ppsElementCount + 0x1ff >> 9);
+    if (*(short *)ppSumIndirectArgsBuffer == 0) {
+      R_Dispatch(state,uVar2,1,1);
     }
     else {
-      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-      R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar1->_padding_,0);
+      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)ppSumIndirectArgsBuffer);
+      R_DispatchIndirect(state,(ID3D12Resource *)pGVar1->_padding_,0);
     }
-    local_58.m_surfaceID = *(ushort *)&param_7->field_0x0;
-    local_58._2_6_ = *(undefined6 *)&param_7->field_0x2;
-    local_58.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-    local_58.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-    local_58.m_tracking.m_name = *(char **)&param_7->field_0x10;
-    local_58.m_tracking.m_location = *(char **)&param_7->field_0x18;
+    local_58.m_surfaceID = *(ushort *)&reduceBuffer->field_0x0;
+    local_58._2_6_ = *(undefined6 *)&reduceBuffer->field_0x2;
+    local_58.m_tracking.m_allocCounter = *(uint *)&reduceBuffer->field_0x8;
+    local_58.m_tracking._4_4_ = *(undefined4 *)&reduceBuffer->field_0xc;
+    local_58.m_tracking.m_name = *(char **)&reduceBuffer->field_0x10;
+    local_58.m_tracking.m_location = *(char **)&reduceBuffer->field_0x18;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_SetComputeShader(param_1,rgp.prefixSumResolve512);
-    R_Dispatch(param_1,1,1,1);
-    local_38.m_surfaceID = *(ushort *)&param_7->field_0x0;
-    local_38._2_6_ = *(undefined6 *)&param_7->field_0x2;
-    local_38.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-    local_38.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-    local_38.m_tracking.m_name = *(char **)&param_7->field_0x10;
-    local_38.m_tracking.m_location = *(char **)&param_7->field_0x18;
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_SetComputeShader(state,rgp.prefixSumResolve512);
+    R_Dispatch(state,1,1,1);
+    local_38.m_surfaceID = *(ushort *)&reduceBuffer->field_0x0;
+    local_38._2_6_ = *(undefined6 *)&reduceBuffer->field_0x2;
+    local_38.m_tracking.m_allocCounter = *(uint *)&reduceBuffer->field_0x8;
+    local_38.m_tracking._4_4_ = *(undefined4 *)&reduceBuffer->field_0xc;
+    local_38.m_tracking.m_name = *(char **)&reduceBuffer->field_0x10;
+    local_38.m_tracking.m_location = *(char **)&reduceBuffer->field_0x18;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&local_38,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,&local_38,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_SetComputeShader(param_1,rgp.prefixSumDownsweep512);
-    if (*(short *)param_5 == 0) {
-      R_Dispatch(param_1,uVar2,1,1);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_SetComputeShader(state,rgp.prefixSumDownsweep512);
+    if (*(short *)ppSumIndirectArgsBuffer == 0) {
+      R_Dispatch(state,uVar2,1,1);
     }
     else {
-      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-      R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar1->_padding_,0);
+      pGVar1 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)ppSumIndirectArgsBuffer);
+      R_DispatchIndirect(state,(ID3D12Resource *)pGVar1->_padding_,0);
     }
   }
   return;
@@ -3569,10 +3585,11 @@ R_GP_PrefixSum512(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param
 
 void __cdecl
 R_GP_InitIndirectArgsFromPrefixSum
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,uint param_4,
-          uint param_5,uint param_6,uint param_7,R_RT_BufferHandle *param_8,
-          R_RT_BufferHandle *param_9,R_RT_BufferHandle *param_10,R_RT_BufferHandle *param_11,
-          R_RT_BufferHandle *param_12)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,uint ppsElementCount,
+          uint nextPPSumTileSize,uint ppsElementLimit,uint ppsNextPassElementLimit,
+          R_RT_BufferHandle *ppSumElemCountBuffer,R_RT_BufferHandle *offsetsBuffer,
+          R_RT_BufferHandle *nextPassElemCountBuffer,R_RT_BufferHandle *nextPassIndirectArgsBuffer,
+          R_RT_BufferHandle *nextPPSumIndirectArgsBuffer)
 
 {
   short sVar1;
@@ -3594,58 +3611,58 @@ R_GP_InitIndirectArgsFromPrefixSum
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_90 = (R_RT_Handle *)param_9;
-  uVar2 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar2].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount != 0)) {
-    sVar1 = *(short *)param_8;
-    if ((sVar1 != 0) && (param_4 != 0)) {
+  local_90 = (R_RT_Handle *)offsetsBuffer;
+  uVar2 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount != 0)) {
+    sVar1 = *(short *)ppSumElemCountBuffer;
+    if ((sVar1 != 0) && (ppsElementCount != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0x970,
                          ASSERT_TYPE_ASSERT,"(!useIndirectElemCount || !ppsElementCount)","%s");
     }
     local_68 = (uint)(sVar1 != 0);
-    local_60 = param_5;
-    local_5c = param_6;
-    local_58 = param_7;
-    local_64 = param_4;
-    R_UploadAndSetComputeConstants(param_1,0,&local_68,0x20,(void *)0x0);
+    local_60 = nextPPSumTileSize;
+    local_5c = ppsElementLimit;
+    local_58 = ppsNextPassElementLimit;
+    local_64 = ppsElementCount;
+    R_UploadAndSetComputeConstants(state,0,&local_68,0x20,(void *)0x0);
     if (sVar1 == 0) {
       pGVar3 = (GfxWrappedRWBuffer *)&gfxBuf.dummyBuffer;
     }
     else {
-      pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+      pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)ppSumElemCountBuffer);
     }
     local_98 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,1,1,&local_98);
+    R_SetComputeViews(state,1,1,&local_98);
     pGVar3 = R_RT_Handle::GetWrappedBuffer(local_90);
     local_88 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_88);
+    R_SetComputeViews(state,2,1,&local_88);
     pGVar3 = &gfxBuf.dummyRWBuffer;
-    if (*(short *)param_10 == 0) {
+    if (*(short *)nextPassElemCountBuffer == 0) {
       pGVar4 = &gfxBuf.dummyRWBuffer;
     }
     else {
-      pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_10);
+      pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)nextPassElemCountBuffer);
     }
     local_80 = &pGVar4->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_80,(uint *)0x0);
-    if (*(short *)param_11 == 0) {
+    R_SetComputeRWViewsWithCounters(state,2,1,&local_80,(uint *)0x0);
+    if (*(short *)nextPassIndirectArgsBuffer == 0) {
       pGVar4 = &gfxBuf.dummyRWBuffer;
     }
     else {
-      pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_11);
+      pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)nextPassIndirectArgsBuffer);
     }
     local_78 = &pGVar4->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,3,1,&local_78,(uint *)0x0);
-    if (*(short *)param_12 != 0) {
-      pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_12);
+    R_SetComputeRWViewsWithCounters(state,3,1,&local_78,(uint *)0x0);
+    if (*(short *)nextPPSumIndirectArgsBuffer != 0) {
+      pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)nextPPSumIndirectArgsBuffer);
     }
     local_70 = &pGVar3->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,4,1,&local_70,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpPrefixSumInitIndirectArgs);
-    R_Dispatch(param_1,1,1,1);
+    R_SetComputeRWViewsWithCounters(state,4,1,&local_70,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpPrefixSumInitIndirectArgs);
+    R_Dispatch(state,1,1,1);
   }
   return;
 }
@@ -3684,9 +3701,11 @@ R_GP_InitIndirectArgsFromPrefixSum
 
 void __cdecl
 R_GP_GenerateSubMeshWorkgroups
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *subMeshWorkgroupGenIndirectArgs,
+          R_RT_BufferHandle *smodelSurfCountBuffer,R_RT_BufferHandle *perSurfDataBuffer,
+          R_RT_BufferHandle *batchSubMeshOffsetsBuffer,R_RT_BufferHandle *surfSubMeshOffsetsBuffer,
+          R_RT_BufferHandle *subMeshWorkgroupArgsBuffer)
 
 {
   uint uVar1;
@@ -3711,41 +3730,41 @@ R_GP_GenerateSubMeshWorkgroups
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar1 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
     local_88 = 0;
     local_80 = 0;
     local_78 = 0;
     local_60 = 0;
-    local_70 = (ulonglong)s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount << 0x20;
-    local_68 = (ulonglong)(param_3 == 1);
-    R_UploadAndSetComputeConstants(param_1,0,&local_88,0x30,(void *)0x0);
+    local_70 = (ulonglong)s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount << 0x20;
+    local_68 = (ulonglong)(passIndex == 1);
+    R_UploadAndSetComputeConstants(state,0,&local_88,0x30,(void *)0x0);
     local_a8 = (uint)(rg.gpuCullTriClusterSModels != false);
     local_a4 = (uint)(rg.gpuCullTriClusterRigidModels != false);
     local_a0 = (uint)(rg.gpuCullTriClusterSkinnedModels != false);
     local_98 = rg.gpuCullTriMinThreshold;
     local_94 = rg.gpuCullClusterMinThreshold;
-    R_UploadAndSetComputeConstants(param_1,7,&local_a8,0x20,(void *)0x0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_UploadAndSetComputeConstants(state,7,&local_a8,0x20,(void *)0x0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfCountBuffer);
     local_d8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x10,1,&local_d8);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeViews(state,0x10,1,&local_d8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)perSurfDataBuffer);
     local_d0 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_d0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,2,1,&local_d0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshOffsetsBuffer);
     local_c8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x11,1,&local_c8);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeViews(state,0x11,1,&local_c8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)surfSubMeshOffsetsBuffer);
     local_c0 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x12,1,&local_c0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
+    R_SetComputeViews(state,0x12,1,&local_c0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshWorkgroupArgsBuffer);
     local_b8[0] = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,local_b8,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpSubMeshWorkgroupGenPass);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar2->_padding_,0);
+    R_SetComputeRWViewsWithCounters(state,1,1,local_b8,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpSubMeshWorkgroupGenPass);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshWorkgroupGenIndirectArgs);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar2->_padding_,0);
   }
   return;
 }
@@ -3787,12 +3806,16 @@ R_GP_GenerateSubMeshWorkgroups
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_GP_CullClusters(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-                 uint param_4,bool param_5,bool param_6,R_RT_BufferHandle *param_7,
-                 R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,R_RT_BufferHandle *param_10,
-                 R_RT_BufferHandle *param_11,R_RT_ColorHandle *param_12,R_RT_ColorHandle *param_13,
-                 R_RT_BufferHandle *param_14,R_RT_BufferHandle *param_15,R_RT_BufferHandle *param_16
-                 )
+R_GP_CullClusters(ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+                 uint passIndex,bool reusePrepassVisData,bool useVisBuffer,
+                 R_RT_BufferHandle *clusterPassIndirectArgsBuffer,
+                 R_RT_BufferHandle *subMeshWorkgroupArgsBuffer,R_RT_BufferHandle *perSurfDataBuffer,
+                 R_RT_BufferHandle *prevCulledSubMeshBuffer,
+                 R_RT_BufferHandle *prevSubMeshClusterOffsetsBuffer,
+                 R_RT_ColorHandle *occlusionDepthTexture,R_RT_ColorHandle *umbraOcclusionTexture,
+                 R_RT_BufferHandle *culledSubMeshBuffer,
+                 R_RT_BufferHandle *subMeshClusterCountsBuffer,
+                 R_RT_BufferHandle *culledTriClusterBuffer)
 
 {
   uint uVar1;
@@ -3801,9 +3824,9 @@ R_GP_CullClusters(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInf
   R_RT_Surface *pRVar4;
   GfxTexture *pGVar5;
   GfxWrappedRWBuffer *pGVar6;
-  GfxTextureId GVar7;
-  ComputeShader *pCVar8;
-  char cVar9;
+  GfxTextureId id;
+  ComputeShader *computeShader;
+  char cVar7;
   undefined1 auStackY_1a8 [32];
   GfxShaderBufferView *local_170;
   GfxShaderBufferView *local_168;
@@ -3845,60 +3868,60 @@ R_GP_CullClusters(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInf
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_c0 = (R_RT_Handle *)param_7;
-  local_130 = (R_RT_Handle *)param_8;
-  local_120 = (R_RT_Handle *)param_9;
-  local_e0 = (R_RT_Handle *)param_10;
-  local_d0 = (R_RT_Handle *)param_11;
-  local_110 = (R_RT_Handle *)param_14;
-  local_100 = (R_RT_Handle *)param_15;
-  local_f0 = (R_RT_Handle *)param_16;
-  uVar2 = (ulonglong)param_2->smpFrame;
+  local_c0 = (R_RT_Handle *)clusterPassIndirectArgsBuffer;
+  local_130 = (R_RT_Handle *)subMeshWorkgroupArgsBuffer;
+  local_120 = (R_RT_Handle *)perSurfDataBuffer;
+  local_e0 = (R_RT_Handle *)prevCulledSubMeshBuffer;
+  local_d0 = (R_RT_Handle *)prevSubMeshClusterOffsetsBuffer;
+  local_110 = (R_RT_Handle *)culledSubMeshBuffer;
+  local_100 = (R_RT_Handle *)subMeshClusterCountsBuffer;
+  local_f0 = (R_RT_Handle *)culledTriClusterBuffer;
+  uVar2 = (ulonglong)data->smpFrame;
   local_160 = uVar2 * 0x5040;
-  if ((s_gpBackendFrameData[uVar2].gpBackendPass[param_4].dynSurfCount == 0) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_4].visibleSModelCollectionCount < 1)) {
+  if ((s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount == 0) &&
+     (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].visibleSModelCollectionCount < 1)) {
     return;
   }
-  if (s_gpBackendFrameData[uVar2].gpBackendPass[param_4].batchCount == 0) {
+  if (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount == 0) {
     return;
   }
-  local_74 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfTypeCount[0];
-  local_6c = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfTypeCount[1];
-  local_5c = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].dynSurfCount;
-  local_78 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfIndexOffsets[0];
-  local_70 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfIndexOffsets[1];
-  local_68 = (int)((param_3->sceneDef).viewOffset.v[0] * 4096.0);
-  local_64 = (int)((param_3->sceneDef).viewOffset.v[1] * 4096.0);
-  local_60 = (int)((param_3->sceneDef).viewOffset.v[2] * 4096.0);
-  R_UploadAndSetComputeConstants(param_1,0,&local_78,0x30,(void *)0x0);
-  if ((*(short *)param_12 == 0) || (rg.gpuCullTriClusterOcclusion == false)) {
+  local_74 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfTypeCount[0];
+  local_6c = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfTypeCount[1];
+  local_5c = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount;
+  local_78 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfIndexOffsets[0];
+  local_70 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfIndexOffsets[1];
+  local_68 = (int)((viewInfo->sceneDef).viewOffset.v[0] * 4096.0);
+  local_64 = (int)((viewInfo->sceneDef).viewOffset.v[1] * 4096.0);
+  local_60 = (int)((viewInfo->sceneDef).viewOffset.v[2] * 4096.0);
+  R_UploadAndSetComputeConstants(state,0,&local_78,0x30,(void *)0x0);
+  if ((*(short *)occlusionDepthTexture == 0) || (rg.gpuCullTriClusterOcclusion == false)) {
     local_98 = 0;
   }
   else {
     local_98 = 1;
   }
-  cVar9 = (char)local_98;
-  if (*(short *)param_12 == 0) {
+  cVar7 = (char)local_98;
+  if (*(short *)occlusionDepthTexture == 0) {
     local_94 = 0;
     local_8c = 0;
   }
   else {
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_12);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_94 = CONCAT44(local_94._4_4_,(uint)(pRVar4->m_image).m_base.width);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_12);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_94 = (ulonglong)CONCAT24((pRVar4->m_image).m_base.height,(undefined4)local_94);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_12);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_8c = (pRVar4->m_image).m_base.levelCount - 1;
   }
   local_88 = rg.gpuCullClusterDepthMipBias;
-  local_b8.m_surfaceID = *(ushort *)&param_13->field_0x0;
-  local_b8._2_6_ = *(undefined6 *)&param_13->field_0x2;
-  local_b8.m_tracking.m_allocCounter = *(uint *)&param_13->field_0x8;
-  local_b8.m_tracking._4_4_ = *(undefined4 *)&param_13->field_0xc;
-  local_b8.m_tracking.m_name = *(char **)&param_13->field_0x10;
-  local_b8.m_tracking.m_location = *(char **)&param_13->field_0x18;
-  pfVar3 = R_Umbra_GetOcclusionImageCameraView(param_2);
-  if (((pfVar3 == (float *)0x0) || (param_4 != 0)) || (local_b8.m_surfaceID == 0)) {
+  local_b8.m_surfaceID = *(ushort *)&umbraOcclusionTexture->field_0x0;
+  local_b8._2_6_ = *(undefined6 *)&umbraOcclusionTexture->field_0x2;
+  local_b8.m_tracking.m_allocCounter = *(uint *)&umbraOcclusionTexture->field_0x8;
+  local_b8.m_tracking._4_4_ = *(undefined4 *)&umbraOcclusionTexture->field_0xc;
+  local_b8.m_tracking.m_name = *(char **)&umbraOcclusionTexture->field_0x10;
+  local_b8.m_tracking.m_location = *(char **)&umbraOcclusionTexture->field_0x18;
+  pfVar3 = R_Umbra_GetOcclusionImageCameraView(data);
+  if (((pfVar3 == (float *)0x0) || (passIndex != 0)) || (local_b8.m_surfaceID == 0)) {
     pGVar5 = (GfxTexture *)0x0;
   }
   else {
@@ -3906,7 +3929,7 @@ R_GP_CullClusters(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInf
     pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
     if (((pGVar5 != (GfxTexture *)0x0) && (rg.gpuCullOcclusion != false)) &&
        ((rg.gpuCullTriClusterOcclusion != false &&
-        ((rg.gpuCullOcclusionUmbra != false && (cVar9 == '\0')))))) {
+        ((rg.gpuCullOcclusionUmbra != false && (cVar7 == '\0')))))) {
       uVar1 = 2;
       goto LAB_140affc35;
     }
@@ -3914,65 +3937,66 @@ R_GP_CullClusters(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInf
   uVar1 = 0;
 LAB_140affc35:
   local_98 = local_98 | uVar1;
-  local_84 = (uint)param_6;
-  R_UploadAndSetComputeConstants(param_1,1,&local_98,0x20,(void *)0x0);
+  local_84 = (uint)useVisBuffer;
+  R_UploadAndSetComputeConstants(state,1,&local_98,0x20,(void *)0x0);
   local_170 = (GfxShaderBufferView *)
-              &s_gpBackendFrameData[uVar2].gpBackendPass[param_4].rigidSurfCullArgsBuffer._padding_;
-  R_SetComputeViews(param_1,0,1,&local_170);
-  local_168 = (GfxShaderBufferView *)
-              &s_gpBackendFrameData[uVar2].gpBackendPass[param_4].skinnedSurfCullArgsBuffer.
+              &s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].rigidSurfCullArgsBuffer.
                _padding_;
-  R_SetComputeViews(param_1,1,1,&local_168);
-  RB_ModelData_SetComputeResources(param_1,4,3);
+  R_SetComputeViews(state,0,1,&local_170);
+  local_168 = (GfxShaderBufferView *)
+              &s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].skinnedSurfCullArgsBuffer.
+               _padding_;
+  R_SetComputeViews(state,1,1,&local_168);
+  RB_ModelData_SetComputeResources(state,4,3);
   local_158 = (GfxShaderBufferView *)
               ((longlong)s_gpBackendFrameData[0].viewParmsCPU + local_160 + -0x20);
-  R_SetComputeViews(param_1,5,1,&local_158);
-  if (*(short *)param_12 == 0) {
-    GVar7 = (rgp.blackImage)->textureId;
+  R_SetComputeViews(state,5,1,&local_158);
+  if (*(short *)occlusionDepthTexture == 0) {
+    id = (rgp.blackImage)->textureId;
   }
   else {
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_12);
-    GVar7 = (pRVar4->m_image).m_base.textureId;
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
+    id = (pRVar4->m_image).m_base.textureId;
   }
-  local_150 = R_Texture_GetResident(GVar7);
-  R_SetComputeTextures(param_1,6,1,&local_150);
+  local_150 = R_Texture_GetResident(id);
+  R_SetComputeTextures(state,6,1,&local_150);
   if (pGVar5 == (GfxTexture *)0x0) {
     pGVar5 = R_Texture_GetResident((rgp.blackImage)->textureId);
   }
   local_148 = pGVar5;
-  R_SetComputeTextures(param_1,0x19,1,&local_148);
+  R_SetComputeTextures(state,0x19,1,&local_148);
   local_140 = (GfxShaderBufferView *)&gfxBuf.uibVirtPageTableBuffer._padding_;
-  R_SetComputeViews(param_1,10,1,&local_140);
+  R_SetComputeViews(state,10,1,&local_140);
   local_138 = (GfxShaderBufferView *)&gfxBuf.uibPageDataBuffer._padding_;
-  R_SetComputeViews(param_1,0xb,1,&local_138);
+  R_SetComputeViews(state,0xb,1,&local_138);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_130);
   local_128 = (GfxShaderBufferView *)&pGVar6->_padding_;
-  R_SetComputeViews(param_1,0x13,1,&local_128);
+  R_SetComputeViews(state,0x13,1,&local_128);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_120);
   local_118 = (GfxShaderBufferView *)&pGVar6->_padding_;
-  R_SetComputeViews(param_1,2,1,&local_118);
+  R_SetComputeViews(state,2,1,&local_118);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_110);
   local_108 = &pGVar6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,&local_108,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,3,1,&local_108,(uint *)0x0);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_100);
   local_f8 = &pGVar6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,4,1,&local_f8,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,4,1,&local_f8,(uint *)0x0);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_f0);
   local_e8 = &pGVar6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,6,1,&local_e8,(uint *)0x0);
-  pCVar8 = rgp.gpClusterCullingPass;
-  if (param_5) {
+  R_SetComputeRWViewsWithCounters(state,6,1,&local_e8,(uint *)0x0);
+  computeShader = rgp.gpClusterCullingPass;
+  if (reusePrepassVisData) {
     pGVar6 = R_RT_Handle::GetWrappedBuffer(local_e0);
     local_d8 = (GfxShaderBufferView *)&pGVar6->_padding_;
-    R_SetComputeViews(param_1,0x16,1,&local_d8);
+    R_SetComputeViews(state,0x16,1,&local_d8);
     pGVar6 = R_RT_Handle::GetWrappedBuffer(local_d0);
     local_c8 = (GfxShaderBufferView *)&pGVar6->_padding_;
-    R_SetComputeViews(param_1,0x17,1,&local_c8);
-    pCVar8 = rgp.gpClusterCullingOcclusionPass;
+    R_SetComputeViews(state,0x17,1,&local_c8);
+    computeShader = rgp.gpClusterCullingOcclusionPass;
   }
-  R_SetComputeShader(param_1,pCVar8);
+  R_SetComputeShader(state,computeShader);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_c0);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar6->_padding_,0);
+  R_DispatchIndirect(state,(ID3D12Resource *)pGVar6->_padding_,0);
   return;
 }
 
@@ -4010,9 +4034,11 @@ LAB_140affc35:
 
 void __cdecl
 R_GP_GenerateClusterWorkgroups
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *clusterPassIndirectArgsBuffer,
+          R_RT_BufferHandle *subMeshWorkgroupArgsBuffer,R_RT_BufferHandle *perSurfDataBuffer,
+          R_RT_BufferHandle *culledSubMeshBuffer,R_RT_BufferHandle *subMeshClusterOffsetsBuffer,
+          R_RT_BufferHandle *clusterWorkgroupArgsBuffer)
 
 {
   uint uVar1;
@@ -4031,34 +4057,34 @@ R_GP_GenerateClusterWorkgroups
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar1 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
     local_58 = (uint)rg.gpuCullTriSModels;
     local_54 = (uint)rg.gpuCullTriRigidModels;
     local_50 = (uint)rg.gpuCullTriSkinnedModels;
     local_48 = rg.gpuCullTriMinThreshold;
     local_44 = rg.gpuCullClusterMinThreshold;
-    R_UploadAndSetComputeConstants(param_1,7,&local_58,0x20,(void *)0x0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_UploadAndSetComputeConstants(state,7,&local_58,0x20,(void *)0x0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshWorkgroupArgsBuffer);
     local_88 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x13,1,&local_88);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeViews(state,0x13,1,&local_88);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)perSurfDataBuffer);
     local_80 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_80);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,2,1,&local_80);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)culledSubMeshBuffer);
     local_78 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x14,1,&local_78);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeViews(state,0x14,1,&local_78);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshClusterOffsetsBuffer);
     local_70 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x15,1,&local_70);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
+    R_SetComputeViews(state,0x15,1,&local_70);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterWorkgroupArgsBuffer);
     local_68[0] = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,5,1,local_68,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpClusterWorkgroupGenPass);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar2->_padding_,0);
+    R_SetComputeRWViewsWithCounters(state,5,1,local_68,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpClusterWorkgroupGenPass);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterPassIndirectArgsBuffer);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar2->_padding_,0);
   }
   return;
 }
@@ -4097,11 +4123,16 @@ R_GP_GenerateClusterWorkgroups
 
 void __cdecl
 R_GP_GenerateClusterWorkgroupsAndVisBits
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,
-          R_RT_BufferHandle *param_10,R_RT_BufferHandle *param_11,R_RT_BufferHandle *param_12,
-          R_RT_BufferHandle *param_13,R_RT_BufferHandle *param_14)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *clusterPassIndirectArgsBuffer,
+          R_RT_BufferHandle *subMeshWorkgroupArgsBuffer,R_RT_BufferHandle *perSurfDataBuffer,
+          R_RT_BufferHandle *culledSubMeshBuffer,R_RT_BufferHandle *subMeshClusterOffsetsBuffer,
+          R_RT_BufferHandle *prevCulledSubMeshBuffer,
+          R_RT_BufferHandle *prevSubMeshClusterOffsetsBuffer,
+          R_RT_BufferHandle *prevCulledTriClusterBuffer,
+          R_RT_BufferHandle *clusterWorkgroupArgsBuffer,
+          R_RT_BufferHandle *primeCulledTriClusterBuffer,
+          R_RT_BufferHandle *primeClusterTriCountsBuffer)
 
 {
   uint uVar1;
@@ -4130,54 +4161,54 @@ R_GP_GenerateClusterWorkgroupsAndVisBits
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c0 = (R_RT_Handle *)param_10;
-  local_b0 = (R_RT_Handle *)param_11;
-  local_a0 = (R_RT_Handle *)param_12;
-  local_90 = (R_RT_Handle *)param_13;
-  local_80 = (R_RT_Handle *)param_14;
-  uVar1 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
+  local_c0 = (R_RT_Handle *)prevSubMeshClusterOffsetsBuffer;
+  local_b0 = (R_RT_Handle *)prevCulledTriClusterBuffer;
+  local_a0 = (R_RT_Handle *)clusterWorkgroupArgsBuffer;
+  local_90 = (R_RT_Handle *)primeCulledTriClusterBuffer;
+  local_80 = (R_RT_Handle *)primeClusterTriCountsBuffer;
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
     local_68 = (uint)rg.gpuCullTriSModels;
     local_64 = (uint)rg.gpuCullTriRigidModels;
     local_60 = (uint)rg.gpuCullTriSkinnedModels;
     local_58 = rg.gpuCullTriMinThreshold;
     local_54 = rg.gpuCullClusterMinThreshold;
-    R_UploadAndSetComputeConstants(param_1,7,&local_68,0x20,(void *)0x0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_UploadAndSetComputeConstants(state,7,&local_68,0x20,(void *)0x0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshWorkgroupArgsBuffer);
     local_e8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x13,1,&local_e8);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeViews(state,0x13,1,&local_e8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)perSurfDataBuffer);
     local_e0 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_e0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,2,1,&local_e0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)culledSubMeshBuffer);
     local_d8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x14,1,&local_d8);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeViews(state,0x14,1,&local_d8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshClusterOffsetsBuffer);
     local_d0 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x15,1,&local_d0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
+    R_SetComputeViews(state,0x15,1,&local_d0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)prevCulledSubMeshBuffer);
     local_c8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x16,1,&local_c8);
+    R_SetComputeViews(state,0x16,1,&local_c8);
     pGVar2 = R_RT_Handle::GetWrappedBuffer(local_c0);
     local_b8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x17,1,&local_b8);
+    R_SetComputeViews(state,0x17,1,&local_b8);
     pGVar2 = R_RT_Handle::GetWrappedBuffer(local_b0);
     local_a8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0x18,1,&local_a8);
+    R_SetComputeViews(state,0x18,1,&local_a8);
     pGVar2 = R_RT_Handle::GetWrappedBuffer(local_a0);
     local_98 = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,5,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,5,1,&local_98,(uint *)0x0);
     pGVar2 = R_RT_Handle::GetWrappedBuffer(local_90);
     local_88 = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,6,1,&local_88,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,6,1,&local_88,(uint *)0x0);
     pGVar2 = R_RT_Handle::GetWrappedBuffer(local_80);
     local_78[0] = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,7,1,local_78,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpClusterWorkgroupAndVisbitsGenPass);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar2->_padding_,0);
+    R_SetComputeRWViewsWithCounters(state,7,1,local_78,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpClusterWorkgroupAndVisbitsGenPass);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterPassIndirectArgsBuffer);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar2->_padding_,0);
   }
   return;
 }
@@ -4219,10 +4250,13 @@ R_GP_GenerateClusterWorkgroupsAndVisBits
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_GP_CullTriangles(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-                  uint param_4,bool param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-                  R_RT_BufferHandle *param_8,R_RT_ColorHandle *param_9,R_RT_ColorHandle *param_10,
-                  R_RT_BufferHandle *param_11,R_RT_BufferHandle *param_12)
+R_GP_CullTriangles(ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+                  uint passIndex,bool reusePrepassVisData,
+                  R_RT_BufferHandle *triPassIndirectArgsBuffer,
+                  R_RT_BufferHandle *clusterWorkgroupArgsBuffer,R_RT_BufferHandle *perSurfDataBuffer
+                  ,R_RT_ColorHandle *occlusionDepthTexture,R_RT_ColorHandle *umbraOcclusionTexture,
+                  R_RT_BufferHandle *culledTriClusterBuffer,
+                  R_RT_BufferHandle *clusterTriCountsBuffer)
 
 {
   uint uVar1;
@@ -4231,9 +4265,9 @@ R_GP_CullTriangles(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewIn
   R_RT_Surface *pRVar4;
   GfxTexture *pGVar5;
   GfxWrappedRWBuffer *pGVar6;
-  GfxTextureId GVar7;
-  ComputeShader *pCVar8;
-  char cVar9;
+  GfxTextureId id;
+  ComputeShader *computeShader;
+  char cVar7;
   undefined1 auStackY_198 [32];
   GfxShaderBufferView *local_158;
   GfxShaderBufferView *local_150;
@@ -4272,68 +4306,68 @@ R_GP_CullTriangles(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewIn
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  uVar2 = (ulonglong)param_2->smpFrame;
-  local_c0 = (R_RT_Handle *)param_6;
-  local_f0 = (R_RT_Handle *)param_7;
-  local_148 = (R_RT_Handle *)param_8;
-  local_e0 = (R_RT_Handle *)param_11;
-  local_d0 = (R_RT_Handle *)param_12;
+  uVar2 = (ulonglong)data->smpFrame;
+  local_c0 = (R_RT_Handle *)triPassIndirectArgsBuffer;
+  local_f0 = (R_RT_Handle *)clusterWorkgroupArgsBuffer;
+  local_148 = (R_RT_Handle *)perSurfDataBuffer;
+  local_e0 = (R_RT_Handle *)culledTriClusterBuffer;
+  local_d0 = (R_RT_Handle *)clusterTriCountsBuffer;
   local_138 = uVar2 * 0x5040;
-  if ((s_gpBackendFrameData[uVar2].gpBackendPass[param_4].dynSurfCount == 0) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_4].visibleSModelCollectionCount < 1)) {
+  if ((s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount == 0) &&
+     (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].visibleSModelCollectionCount < 1)) {
     return;
   }
-  if (s_gpBackendFrameData[uVar2].gpBackendPass[param_4].batchCount == 0) {
+  if (s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount == 0) {
     return;
   }
-  if (0x3fff < s_gpBackendFrameData[uVar2].gpBackendPass[param_4].batchCount) {
+  if (0x3fff < s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].batchCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0xa92,
                        ASSERT_TYPE_ASSERT,"(gpBackendPass->batchCount < ( 16384 ))","%s");
   }
-  local_74 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfTypeCount[0];
-  local_6c = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfTypeCount[1];
-  local_5c = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].dynSurfCount;
-  local_78 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfIndexOffsets[0];
-  local_70 = s_gpBackendFrameData[uVar2].gpBackendPass[param_4].surfIndexOffsets[1];
-  local_68 = (int)((param_3->sceneDef).viewOffset.v[0] * 4096.0);
-  local_64 = (int)((param_3->sceneDef).viewOffset.v[1] * 4096.0);
+  local_74 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfTypeCount[0];
+  local_6c = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfTypeCount[1];
+  local_5c = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].dynSurfCount;
+  local_78 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfIndexOffsets[0];
+  local_70 = s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].surfIndexOffsets[1];
+  local_68 = (int)((viewInfo->sceneDef).viewOffset.v[0] * 4096.0);
+  local_64 = (int)((viewInfo->sceneDef).viewOffset.v[1] * 4096.0);
   pGVar5 = (GfxTexture *)0x0;
-  local_60 = (int)((param_3->sceneDef).viewOffset.v[2] * 4096.0);
-  R_UploadAndSetComputeConstants(param_1,0,&local_78,0x30,(void *)0x0);
-  if ((*(short *)param_9 == 0) || (rg.gpuCullTriOcclusion == false)) {
+  local_60 = (int)((viewInfo->sceneDef).viewOffset.v[2] * 4096.0);
+  R_UploadAndSetComputeConstants(state,0,&local_78,0x30,(void *)0x0);
+  if ((*(short *)occlusionDepthTexture == 0) || (rg.gpuCullTriOcclusion == false)) {
     local_98 = 0;
   }
   else {
     local_98 = 1;
   }
-  cVar9 = (char)local_98;
-  if (*(short *)param_9 == 0) {
+  cVar7 = (char)local_98;
+  if (*(short *)occlusionDepthTexture == 0) {
     local_94 = 0;
     local_8c = 0;
   }
   else {
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_94 = CONCAT44(local_94._4_4_,(uint)(pRVar4->m_image).m_base.width);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_94 = (ulonglong)CONCAT24((pRVar4->m_image).m_base.height,(undefined4)local_94);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
     local_8c = (pRVar4->m_image).m_base.levelCount - 1;
   }
   local_88 = rg.gpuCullTriDepthMipBias;
-  local_b8.m_surfaceID = *(ushort *)&param_10->field_0x0;
-  local_b8._2_6_ = *(undefined6 *)&param_10->field_0x2;
-  local_b8.m_tracking.m_allocCounter = *(uint *)&param_10->field_0x8;
-  local_b8.m_tracking._4_4_ = *(undefined4 *)&param_10->field_0xc;
-  local_b8.m_tracking.m_name = *(char **)&param_10->field_0x10;
-  local_b8.m_tracking.m_location = *(char **)&param_10->field_0x18;
-  pfVar3 = R_Umbra_GetOcclusionImageCameraView(param_2);
-  if (((pfVar3 != (float *)0x0) && (param_4 == 0)) && (local_b8.m_surfaceID != 0)) {
+  local_b8.m_surfaceID = *(ushort *)&umbraOcclusionTexture->field_0x0;
+  local_b8._2_6_ = *(undefined6 *)&umbraOcclusionTexture->field_0x2;
+  local_b8.m_tracking.m_allocCounter = *(uint *)&umbraOcclusionTexture->field_0x8;
+  local_b8.m_tracking._4_4_ = *(undefined4 *)&umbraOcclusionTexture->field_0xc;
+  local_b8.m_tracking.m_name = *(char **)&umbraOcclusionTexture->field_0x10;
+  local_b8.m_tracking.m_location = *(char **)&umbraOcclusionTexture->field_0x18;
+  pfVar3 = R_Umbra_GetOcclusionImageCameraView(data);
+  if (((pfVar3 != (float *)0x0) && (passIndex == 0)) && (local_b8.m_surfaceID != 0)) {
     pRVar4 = R_RT_Handle::GetSurface(&local_b8);
     pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
     if (((pGVar5 != (GfxTexture *)0x0) && (rg.gpuCullOcclusion != false)) &&
        ((rg.gpuCullTriOcclusion != false &&
-        ((rg.gpuCullTriOcclusionUmbra != false && (cVar9 == '\0')))))) {
+        ((rg.gpuCullTriOcclusionUmbra != false && (cVar7 == '\0')))))) {
       uVar1 = 2;
       goto LAB_140b002d3;
     }
@@ -4342,61 +4376,62 @@ R_GP_CullTriangles(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewIn
 LAB_140b002d3:
   local_98 = local_98 | uVar1;
   local_84 = 0;
-  R_UploadAndSetComputeConstants(param_1,1,&local_98,0x20,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,1,&local_98,0x20,(void *)0x0);
   local_158 = (GfxShaderBufferView *)
-              &s_gpBackendFrameData[uVar2].gpBackendPass[param_4].rigidSurfCullArgsBuffer._padding_;
-  R_SetComputeViews(param_1,0,1,&local_158);
-  local_150 = (GfxShaderBufferView *)
-              &s_gpBackendFrameData[uVar2].gpBackendPass[param_4].skinnedSurfCullArgsBuffer.
+              &s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].rigidSurfCullArgsBuffer.
                _padding_;
-  R_SetComputeViews(param_1,1,1,&local_150);
+  R_SetComputeViews(state,0,1,&local_158);
+  local_150 = (GfxShaderBufferView *)
+              &s_gpBackendFrameData[uVar2].gpBackendPass[passIndex].skinnedSurfCullArgsBuffer.
+               _padding_;
+  R_SetComputeViews(state,1,1,&local_150);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_148);
   local_140 = (GfxShaderBufferView *)&pGVar6->_padding_;
-  R_SetComputeViews(param_1,2,1,&local_140);
-  RB_ModelData_SetComputeResources(param_1,4,3);
+  R_SetComputeViews(state,2,1,&local_140);
+  RB_ModelData_SetComputeResources(state,4,3);
   local_130 = (GfxShaderBufferView *)
               ((longlong)s_gpBackendFrameData[0].viewParmsCPU + local_138 + -0x20);
-  R_SetComputeViews(param_1,5,1,&local_130);
-  if (*(short *)param_9 == 0) {
-    GVar7 = (rgp.blackImage)->textureId;
+  R_SetComputeViews(state,5,1,&local_130);
+  if (*(short *)occlusionDepthTexture == 0) {
+    id = (rgp.blackImage)->textureId;
   }
   else {
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
-    GVar7 = (pRVar4->m_image).m_base.textureId;
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)occlusionDepthTexture);
+    id = (pRVar4->m_image).m_base.textureId;
   }
-  local_128 = R_Texture_GetResident(GVar7);
-  R_SetComputeTextures(param_1,6,1,&local_128);
+  local_128 = R_Texture_GetResident(id);
+  R_SetComputeTextures(state,6,1,&local_128);
   if (pGVar5 == (GfxTexture *)0x0) {
     pGVar5 = R_Texture_GetResident((rgp.blackImage)->textureId);
   }
   local_120 = pGVar5;
-  R_SetComputeTextures(param_1,0x19,1,&local_120);
+  R_SetComputeTextures(state,0x19,1,&local_120);
   local_118 = (GfxShaderBufferView *)&gfxBuf.unifiedVertexBuffer._padding_;
-  R_SetComputeViews(param_1,7,1,&local_118);
+  R_SetComputeViews(state,7,1,&local_118);
   local_110 = (GfxShaderBufferView *)&gfxBuf.uvbVirtPageTableBuffer._padding_;
-  R_SetComputeViews(param_1,8,1,&local_110);
+  R_SetComputeViews(state,8,1,&local_110);
   local_108 = (GfxShaderBufferView *)&gfxBuf.unifiedIndexBuffer._padding_;
-  R_SetComputeViews(param_1,9,1,&local_108);
+  R_SetComputeViews(state,9,1,&local_108);
   local_100 = (GfxShaderBufferView *)&gfxBuf.uibVirtPageTableBuffer._padding_;
-  R_SetComputeViews(param_1,10,1,&local_100);
-  local_f8 = (GfxShaderBufferView *)&(param_2->skinnedCacheVb->wrappedBuffer)._padding_;
-  R_SetComputeViews(param_1,0xc,1,&local_f8);
+  R_SetComputeViews(state,10,1,&local_100);
+  local_f8 = (GfxShaderBufferView *)&(data->skinnedCacheVb->wrappedBuffer)._padding_;
+  R_SetComputeViews(state,0xc,1,&local_f8);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_f0);
   local_e8 = (GfxShaderBufferView *)&pGVar6->_padding_;
-  R_SetComputeViews(param_1,0xd,1,&local_e8);
+  R_SetComputeViews(state,0xd,1,&local_e8);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_e0);
   local_d8 = &pGVar6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,&local_d8,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,2,1,&local_d8,(uint *)0x0);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_d0);
   local_c8 = &pGVar6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,&local_c8,(uint *)0x0);
-  pCVar8 = rgp.gpTriangleOcclusionCullPass;
-  if (!param_5) {
-    pCVar8 = rgp.gpTriangleCullPass;
+  R_SetComputeRWViewsWithCounters(state,3,1,&local_c8,(uint *)0x0);
+  computeShader = rgp.gpTriangleOcclusionCullPass;
+  if (!reusePrepassVisData) {
+    computeShader = rgp.gpTriangleCullPass;
   }
-  R_SetComputeShader(param_1,pCVar8);
+  R_SetComputeShader(state,computeShader);
   pGVar6 = R_RT_Handle::GetWrappedBuffer(local_c0);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar6->_padding_,0);
+  R_DispatchIndirect(state,(ID3D12Resource *)pGVar6->_padding_,0);
   return;
 }
 
@@ -4432,9 +4467,9 @@ LAB_140b002d3:
 
 void __cdecl
 R_GPV_VisibilityBufferPrepass
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,uint param_4,
-          R_RT_ColorHandle *param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-          R_RT_BufferHandle *param_8)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,uint passIndex,
+          R_RT_ColorHandle *triIDTexture,R_RT_BufferHandle *clusterWorkgroupArgsBuffer,
+          R_RT_BufferHandle *perSurfDataBuffer,R_RT_BufferHandle *culledTriClusterBuffer)
 
 {
   short sVar1;
@@ -4444,17 +4479,17 @@ R_GPV_VisibilityBufferPrepass
   R_RT_Surface *pRVar4;
   GfxWrappedRWBuffer *pGVar5;
   
-  this = param_5;
-  sVar1 = *(short *)param_5;
+  this = triIDTexture;
+  sVar1 = *(short *)triIDTexture;
   if (sVar1 == 0) {
-    if (*(int *)&param_5->field_0x8 != 0) {
+    if (*(int *)&triIDTexture->field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
     }
   }
   else {
-    R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+    R_RT_Handle::GetSurface((R_RT_Handle *)triIDTexture);
   }
   bVar3 = rg.vrs;
   if (sVar1 == 0) {
@@ -4469,25 +4504,26 @@ R_GPV_VisibilityBufferPrepass
                        ASSERT_TYPE_ASSERT,"(useMSAA == triIDTexture.HasFmask())","%s");
   }
   if (bVar3 == false) {
-    R_SetComputeShader(param_1,rgp.gpvVisBufferPrepass);
+    R_SetComputeShader(state,rgp.gpvVisBufferPrepass);
   }
   else {
-    R_SetComputeShader(param_1,rgp.gpvVisBufferPrepassMSAA);
+    R_SetComputeShader(state,rgp.gpvVisBufferPrepassMSAA);
     pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-    param_5 = (R_RT_ColorHandle *)
-              R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar4->field19_0x438 + 0x10));
-    R_SetComputeTextures(param_1,0x1b,1,(GfxTexture **)&param_5);
+    triIDTexture = (R_RT_ColorHandle *)
+                   R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar4->field19_0x438 + 0x10))
+    ;
+    R_SetComputeTextures(state,0x1b,1,(GfxTexture **)&triIDTexture);
   }
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-  param_5 = (R_RT_ColorHandle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0x1a,1,(GfxTexture **)&param_5);
-  pGVar5 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
-  param_5 = (R_RT_ColorHandle *)&pGVar5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
+  triIDTexture = (R_RT_ColorHandle *)R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
+  R_SetComputeTextures(state,0x1a,1,(GfxTexture **)&triIDTexture);
+  pGVar5 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)culledTriClusterBuffer);
+  triIDTexture = (R_RT_ColorHandle *)&pGVar5->rwView;
+  R_SetComputeRWViewsWithCounters(state,2,1,(GfxShaderBufferRWView **)&triIDTexture,(uint *)0x0);
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
   uVar2 = (pRVar4->m_image).m_base.width;
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
-  R_Dispatch(param_1,uVar2 + 7 >> 3,(pRVar4->m_image).m_base.height + 7 >> 3,1);
+  R_Dispatch(state,uVar2 + 7 >> 3,(pRVar4->m_image).m_base.height + 7 >> 3,1);
   return;
 }
 
@@ -4524,9 +4560,10 @@ R_GPV_VisibilityBufferPrepass
 
 void __cdecl
 R_GP_InitDrawIndirectArgs
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,bool param_4,
-          R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-          R_RT_BufferHandle *param_8)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,bool isPrepass,
+          R_RT_BufferHandle *batchSubMeshOffsetsBuffer,
+          R_RT_BufferHandle *subMeshClusterOffsetsBuffer,R_RT_BufferHandle *clusterTriOffsetsBuffer,
+          R_RT_BufferHandle *indirectArgsBuffer)
 
 {
   uint uVar1;
@@ -4546,53 +4583,53 @@ R_GP_InitDrawIndirectArgs
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_b0 = (R_RT_Handle *)param_6;
-  local_a0 = (R_RT_Handle *)param_7;
-  uVar1 = param_2->smpFrame;
-  if (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0) {
-    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
-    R_GP_ClearBufferToZero(param_1,pGVar4,0x90000,false);
-    local_88.m_surfaceID = *(ushort *)&param_8->field_0x0;
-    local_88._2_6_ = *(undefined6 *)&param_8->field_0x2;
-    local_88.m_tracking.m_allocCounter = *(uint *)&param_8->field_0x8;
-    local_88.m_tracking._4_4_ = *(undefined4 *)&param_8->field_0xc;
-    local_88.m_tracking.m_name = *(char **)&param_8->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_8->field_0x18;
+  local_b0 = (R_RT_Handle *)subMeshClusterOffsetsBuffer;
+  local_a0 = (R_RT_Handle *)clusterTriOffsetsBuffer;
+  uVar1 = data->smpFrame;
+  if (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0) {
+    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)indirectArgsBuffer);
+    R_GP_ClearBufferToZero(state,pGVar4,0x90000,false);
+    local_88.m_surfaceID = *(ushort *)&indirectArgsBuffer->field_0x0;
+    local_88._2_6_ = *(undefined6 *)&indirectArgsBuffer->field_0x2;
+    local_88.m_tracking.m_allocCounter = *(uint *)&indirectArgsBuffer->field_0x8;
+    local_88.m_tracking._4_4_ = *(undefined4 *)&indirectArgsBuffer->field_0xc;
+    local_88.m_tracking.m_name = *(char **)&indirectArgsBuffer->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&indirectArgsBuffer->field_0x18;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&local_88,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,&local_88,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
-    if ((param_4) && (param_3 == 0)) {
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
+    if ((isPrepass) && (passIndex == 0)) {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    local_68[0] = s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount;
+    local_68[0] = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount;
     local_58 = 0x280000;
     if (bVar3) {
       local_58 = 0x780000;
     }
-    R_UploadAndSetComputeConstants(param_1,6,local_68,0x20,(void *)0x0);
-    iVar2 = s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount;
-    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_UploadAndSetComputeConstants(state,6,local_68,0x20,(void *)0x0);
+    iVar2 = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount;
+    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshOffsetsBuffer);
     local_b8 = (GfxShaderBufferView *)&pGVar4->_padding_;
-    R_SetComputeViews(param_1,0x11,1,&local_b8);
+    R_SetComputeViews(state,0x11,1,&local_b8);
     pGVar4 = R_RT_Handle::GetWrappedBuffer(local_b0);
     local_a8 = (GfxShaderBufferView *)&pGVar4->_padding_;
-    R_SetComputeViews(param_1,0x15,1,&local_a8);
+    R_SetComputeViews(state,0x15,1,&local_a8);
     pGVar4 = R_RT_Handle::GetWrappedBuffer(local_a0);
     local_98 = (GfxShaderBufferView *)&pGVar4->_padding_;
-    R_SetComputeViews(param_1,0xf,1,&local_98);
-    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeViews(state,0xf,1,&local_98);
+    pGVar4 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)indirectArgsBuffer);
     local_90 = &pGVar4->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_90,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpInitDrawIndirectArgs);
-    R_Dispatch(param_1,(uint)((longlong)iVar2 + 0x3fU >> 6),1,1);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_90,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpInitDrawIndirectArgs);
+    R_Dispatch(state,(uint)((longlong)iVar2 + 0x3fU >> 6),1,1);
   }
   return;
 }
@@ -4627,14 +4664,15 @@ R_GP_InitDrawIndirectArgs
 
 void __cdecl
 R_GP_ExpandIndexBuffers
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,bool param_4,
-          R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,R_RT_BufferHandle *param_7,
-          R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,R_RT_BufferHandle *param_10)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,bool indexedDraws,
+          R_RT_BufferHandle *triPassIndirectArgsBuffer,R_RT_BufferHandle *clusterWorkgroupArgsBuffer
+          ,R_RT_BufferHandle *perSurfDataBuffer,R_RT_BufferHandle *culledTriClusterBuffer,
+          R_RT_BufferHandle *clusterTriOffsetsBuffer,R_RT_BufferHandle *indexBuffer)
 
 {
   uint uVar1;
   GfxWrappedRWBuffer *pGVar2;
-  ComputeShader *pCVar3;
+  ComputeShader *computeShader;
   GfxShaderBufferView *local_res10 [3];
   GfxShaderBufferView *local_38;
   GfxShaderBufferView *local_30;
@@ -4643,36 +4681,36 @@ R_GP_ExpandIndexBuffers
   GfxShaderBufferView *local_18;
   GfxShaderBufferRWView *local_10;
   
-  uVar1 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterWorkgroupArgsBuffer);
     local_res10[0] = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0xd,1,local_res10);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,0xd,1,local_res10);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)perSurfDataBuffer);
     local_38 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_38);
+    R_SetComputeViews(state,2,1,&local_38);
     local_30 = (GfxShaderBufferView *)&gfxBuf.unifiedIndexBuffer._padding_;
-    R_SetComputeViews(param_1,9,1,&local_30);
+    R_SetComputeViews(state,9,1,&local_30);
     local_28 = (GfxShaderBufferView *)&gfxBuf.uibVirtPageTableBuffer._padding_;
-    R_SetComputeViews(param_1,10,1,&local_28);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_8);
+    R_SetComputeViews(state,10,1,&local_28);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)culledTriClusterBuffer);
     local_20 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0xe,1,&local_20);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
+    R_SetComputeViews(state,0xe,1,&local_20);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterTriOffsetsBuffer);
     local_18 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0xf,1,&local_18);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_10);
+    R_SetComputeViews(state,0xf,1,&local_18);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)indexBuffer);
     local_10 = &pGVar2->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_10,(uint *)0x0);
-    pCVar3 = rgp.gpTriangleExpandPass;
-    if (param_4) {
-      pCVar3 = rgp.gpIndexedTriangleExpandPass;
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_10,(uint *)0x0);
+    computeShader = rgp.gpTriangleExpandPass;
+    if (indexedDraws) {
+      computeShader = rgp.gpIndexedTriangleExpandPass;
     }
-    R_SetComputeShader(param_1,pCVar3);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar2->_padding_,0);
+    R_SetComputeShader(state,computeShader);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)triPassIndirectArgsBuffer);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar2->_padding_,0);
   }
   return;
 }
@@ -4710,14 +4748,16 @@ R_GP_ExpandIndexBuffers
 
 void __cdecl
 R_GP_ReadBackGPStats_PreOcclusion
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *batchSubMeshOffsetsBuffer,
+          R_RT_BufferHandle *subMeshClusterOffsetsBuffer,R_RT_BufferHandle *clusterTriOffsetsBuffer,
+          R_RT_BufferHandle *smodelSurfEmitCountBuffer,R_RT_BufferHandle *smodelSurfCountBuffer,
+          R_RT_BufferHandle *indirectArgsBuffer)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
-  uint uVar2;
-  GfxWrappedRWBuffer *pGVar3;
+  GfxWrappedRWBuffer *buffer;
+  uint uVar1;
+  GfxWrappedRWBuffer *pGVar2;
   undefined1 auStackY_f8 [32];
   GfxShaderBufferView *local_c8;
   GfxShaderBufferView *local_c0;
@@ -4733,56 +4773,56 @@ R_GP_ReadBackGPStats_PreOcclusion
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_a8 = (R_RT_Handle *)param_8;
-  local_98 = (R_RT_Handle *)param_9;
-  uVar2 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar2].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar2].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount != 0)) {
-    pGVar1 = &s_gpReadBackRing[param_3].readBackBuffer;
+  local_a8 = (R_RT_Handle *)smodelSurfCountBuffer;
+  local_98 = (R_RT_Handle *)indirectArgsBuffer;
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
+    buffer = &s_gpReadBackRing[passIndex].readBackBuffer;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_GP_ClearBufferToZero(param_1,pGVar1,0x40,true);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_GP_ClearBufferToZero(state,buffer,0x40,true);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    local_78[0] = s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount;
+    R_FlushResourceTransitions((CmdBufState *)state);
+    local_78[0] = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount;
     local_68 = 0x280000;
-    R_UploadAndSetComputeConstants(param_1,6,local_78,0x20,(void *)0x0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
-    local_c8 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0,1,&local_c8);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
-    local_c0 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,1,1,&local_c0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
-    local_b8 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_b8);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
-    local_b0 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,3,1,&local_b0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer(local_a8);
-    local_a0 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,4,1,&local_a0);
-    pGVar3 = R_RT_Handle::GetWrappedBuffer(local_98);
-    local_90 = (GfxShaderBufferView *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,5,1,&local_90);
-    local_88[0] = &s_gpReadBackRing[param_3].readBackBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_88,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpReadBackStatsPreOcclusion);
-    R_Dispatch(param_1,(uint)((longlong)
-                              s_gpBackendFrameData[uVar2].gpBackendPass[param_3].batchCount + 0x3fU
-                             >> 6),1,1);
+    R_UploadAndSetComputeConstants(state,6,local_78,0x20,(void *)0x0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshOffsetsBuffer);
+    local_c8 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,0,1,&local_c8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshClusterOffsetsBuffer);
+    local_c0 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,1,1,&local_c0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterTriOffsetsBuffer);
+    local_b8 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,2,1,&local_b8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)smodelSurfEmitCountBuffer);
+    local_b0 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,3,1,&local_b0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer(local_a8);
+    local_a0 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,4,1,&local_a0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer(local_98);
+    local_90 = (GfxShaderBufferView *)&pGVar2->_padding_;
+    R_SetComputeViews(state,5,1,&local_90);
+    local_88[0] = &s_gpReadBackRing[passIndex].readBackBuffer.rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,local_88,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpReadBackStatsPreOcclusion);
+    R_Dispatch(state,(uint)((longlong)
+                            s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount + 0x3fU
+                           >> 6),1,1);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -4820,9 +4860,10 @@ R_GP_ReadBackGPStats_PreOcclusion
 
 void __cdecl
 R_GP_ReadBackGPStats_PostOcclusion
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *batchSubMeshOffsetsBuffer,
+          R_RT_BufferHandle *subMeshClusterOffsetsBuffer,R_RT_BufferHandle *clusterTriOffsetsBuffer,
+          R_RT_BufferHandle *indirectArgsBuffer)
 
 {
   uint uVar1;
@@ -4838,41 +4879,41 @@ R_GP_ReadBackGPStats_PostOcclusion
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar1 = param_2->smpFrame;
-  if (((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount != 0)) {
+  uVar1 = data->smpFrame;
+  if (((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0)) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)&s_gpReadBackRing[param_3].readBackBuffer,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)&s_gpReadBackRing[passIndex].readBackBuffer,
                0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    local_78[0] = s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount;
+    R_FlushResourceTransitions((CmdBufState *)state);
+    local_78[0] = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount;
     local_68 = 0x280000;
-    R_UploadAndSetComputeConstants(param_1,6,local_78,0x20,(void *)0x0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_4);
+    R_UploadAndSetComputeConstants(state,6,local_78,0x20,(void *)0x0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)batchSubMeshOffsetsBuffer);
     local_a8 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,0,1,&local_a8);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_5);
+    R_SetComputeViews(state,0,1,&local_a8);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)subMeshClusterOffsetsBuffer);
     local_a0 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,1,1,&local_a0);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_6);
+    R_SetComputeViews(state,1,1,&local_a0);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)clusterTriOffsetsBuffer);
     local_98 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,2,1,&local_98);
-    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_7);
+    R_SetComputeViews(state,2,1,&local_98);
+    pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)indirectArgsBuffer);
     local_90 = (GfxShaderBufferView *)&pGVar2->_padding_;
-    R_SetComputeViews(param_1,5,1,&local_90);
-    local_88[0] = &s_gpReadBackRing[param_3].readBackBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_88,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.gpReadBackStatsPostOcclusion);
-    R_Dispatch(param_1,(uint)((longlong)
-                              s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount + 0x3fU
-                             >> 6),1,1);
+    R_SetComputeViews(state,5,1,&local_90);
+    local_88[0] = &s_gpReadBackRing[passIndex].readBackBuffer.rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,local_88,(uint *)0x0);
+    R_SetComputeShader(state,rgp.gpReadBackStatsPostOcclusion);
+    R_Dispatch(state,(uint)((longlong)
+                            s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount + 0x3fU
+                           >> 6),1,1);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)&s_gpReadBackRing[param_3].readBackBuffer,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)&s_gpReadBackRing[passIndex].readBackBuffer,
                0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -4899,10 +4940,11 @@ R_GP_ReadBackGPStats_PostOcclusion
 
 void __cdecl
 R_GP_ReadBackGPStats
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,
-          R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,
-          bool param_10)
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,
+          R_RT_BufferHandle *batchSubMeshOffsetsBuffer,
+          R_RT_BufferHandle *subMeshClusterOffsetsBuffer,R_RT_BufferHandle *clusterTriOffsetsBuffer,
+          R_RT_BufferHandle *smodelSurfEmitCountBuffer,R_RT_BufferHandle *smodelSurfCountBuffer,
+          R_RT_BufferHandle *indirectArgsBuffer,bool isOcclusionPass)
 
 {
   uint uVar1;
@@ -4917,77 +4959,76 @@ R_GP_ReadBackGPStats
   R_RT_BufferHandle local_58;
   R_RT_BufferHandle local_38;
   
-  uVar1 = param_2->smpFrame;
+  uVar1 = data->smpFrame;
   if (rg.stats == (trStatistics_t *)0x0) {
     return;
   }
   if ((r_gpShowStats->current).integer == 0) {
     return;
   }
-  if ((s_gpBackendFrameData[uVar1].gpBackendPass[param_3].dynSurfCount == 0) &&
-     (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].visibleSModelCollectionCount < 1)) {
+  if ((s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].dynSurfCount == 0) &&
+     (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].visibleSModelCollectionCount < 1)) {
     return;
   }
-  if (s_gpBackendFrameData[uVar1].gpBackendPass[param_3].batchCount == 0) {
+  if (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount == 0) {
     return;
   }
-  if (param_10) {
-    if (param_3 != 0) {
+  if (isOcclusionPass) {
+    if (passIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0xbce,
                          ASSERT_TYPE_ASSERT,"(passIndex == GFX_GP_PASS_CAMERA)","%s");
     }
-    local_158._0_8_ = *(undefined8 *)param_9;
-    local_158._8_8_ = *(undefined8 *)&param_9->field_0x8;
-    local_158._16_8_ = *(undefined8 *)&param_9->field_0x10;
-    local_158._24_8_ = *(undefined8 *)&param_9->field_0x18;
-    local_138._0_8_ = *(undefined8 *)param_6;
-    local_138._8_8_ = *(undefined8 *)&param_6->field_0x8;
-    local_138._16_8_ = *(undefined8 *)&param_6->field_0x10;
-    local_138._24_8_ = *(undefined8 *)&param_6->field_0x18;
-    local_f8._0_8_ = *(undefined8 *)param_4;
-    local_f8._8_8_ = *(undefined8 *)&param_4->field_0x8;
-    local_f8._16_8_ = *(undefined8 *)&param_4->field_0x10;
-    local_f8._24_8_ = *(undefined8 *)&param_4->field_0x18;
-    local_118._0_8_ = *(undefined8 *)param_5;
-    local_118._8_8_ = *(undefined8 *)&param_5->field_0x8;
-    local_118._16_8_ = *(undefined8 *)&param_5->field_0x10;
-    local_118._24_8_ = *(undefined8 *)&param_5->field_0x18;
-    R_GP_ReadBackGPStats_PostOcclusion(param_1,param_2,0,&local_f8,&local_118,&local_138,&local_158)
-    ;
+    local_158._0_8_ = *(undefined8 *)indirectArgsBuffer;
+    local_158._8_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x8;
+    local_158._16_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x10;
+    local_158._24_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x18;
+    local_138._0_8_ = *(undefined8 *)clusterTriOffsetsBuffer;
+    local_138._8_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x8;
+    local_138._16_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x10;
+    local_138._24_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x18;
+    local_f8._0_8_ = *(undefined8 *)batchSubMeshOffsetsBuffer;
+    local_f8._8_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x8;
+    local_f8._16_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x10;
+    local_f8._24_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x18;
+    local_118._0_8_ = *(undefined8 *)subMeshClusterOffsetsBuffer;
+    local_118._8_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x8;
+    local_118._16_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x10;
+    local_118._24_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x18;
+    R_GP_ReadBackGPStats_PostOcclusion(state,data,0,&local_f8,&local_118,&local_138,&local_158);
   }
   else {
-    local_d8._0_8_ = *(undefined8 *)param_9;
-    local_d8._8_8_ = *(undefined8 *)&param_9->field_0x8;
-    local_d8._16_8_ = *(undefined8 *)&param_9->field_0x10;
-    local_d8._24_8_ = *(undefined8 *)&param_9->field_0x18;
-    local_b8._0_8_ = *(undefined8 *)param_8;
-    local_b8._8_8_ = *(undefined8 *)&param_8->field_0x8;
-    local_b8._16_8_ = *(undefined8 *)&param_8->field_0x10;
-    local_b8._24_8_ = *(undefined8 *)&param_8->field_0x18;
-    local_98._0_8_ = *(undefined8 *)param_7;
-    local_98._8_8_ = *(undefined8 *)&param_7->field_0x8;
-    local_98._16_8_ = *(undefined8 *)&param_7->field_0x10;
-    local_98._24_8_ = *(undefined8 *)&param_7->field_0x18;
-    local_78._0_8_ = *(undefined8 *)param_6;
-    local_78._8_8_ = *(undefined8 *)&param_6->field_0x8;
-    local_78._16_8_ = *(undefined8 *)&param_6->field_0x10;
-    local_78._24_8_ = *(undefined8 *)&param_6->field_0x18;
-    local_38._0_8_ = *(undefined8 *)param_4;
-    local_38._8_8_ = *(undefined8 *)&param_4->field_0x8;
-    local_38._16_8_ = *(undefined8 *)&param_4->field_0x10;
-    local_38._24_8_ = *(undefined8 *)&param_4->field_0x18;
-    local_58._0_8_ = *(undefined8 *)param_5;
-    local_58._8_8_ = *(undefined8 *)&param_5->field_0x8;
-    local_58._16_8_ = *(undefined8 *)&param_5->field_0x10;
-    local_58._24_8_ = *(undefined8 *)&param_5->field_0x18;
+    local_d8._0_8_ = *(undefined8 *)indirectArgsBuffer;
+    local_d8._8_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x8;
+    local_d8._16_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x10;
+    local_d8._24_8_ = *(undefined8 *)&indirectArgsBuffer->field_0x18;
+    local_b8._0_8_ = *(undefined8 *)smodelSurfCountBuffer;
+    local_b8._8_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x8;
+    local_b8._16_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x10;
+    local_b8._24_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x18;
+    local_98._0_8_ = *(undefined8 *)smodelSurfEmitCountBuffer;
+    local_98._8_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x8;
+    local_98._16_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x10;
+    local_98._24_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x18;
+    local_78._0_8_ = *(undefined8 *)clusterTriOffsetsBuffer;
+    local_78._8_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x8;
+    local_78._16_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x10;
+    local_78._24_8_ = *(undefined8 *)&clusterTriOffsetsBuffer->field_0x18;
+    local_38._0_8_ = *(undefined8 *)batchSubMeshOffsetsBuffer;
+    local_38._8_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x8;
+    local_38._16_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x10;
+    local_38._24_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x18;
+    local_58._0_8_ = *(undefined8 *)subMeshClusterOffsetsBuffer;
+    local_58._8_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x8;
+    local_58._16_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x10;
+    local_58._24_8_ = *(undefined8 *)&subMeshClusterOffsetsBuffer->field_0x18;
     R_GP_ReadBackGPStats_PreOcclusion
-              (param_1,param_2,param_3,&local_38,&local_58,&local_78,&local_98,&local_b8,&local_d8);
-    if (param_3 != 1) goto LAB_140b04a9c;
+              (state,data,passIndex,&local_38,&local_58,&local_78,&local_98,&local_b8,&local_d8);
+    if (passIndex != 1) goto LAB_140b04a9c;
   }
-  GPReadBackRing::GPUCopyToRingBuffer(s_gpReadBackRing + param_3,param_1);
+  GPReadBackRing::GPUCopyToRingBuffer(s_gpReadBackRing + passIndex,state);
 LAB_140b04a9c:
-  R_CollectGPBackendStats(s_gpBackendFrameData[uVar1].gpBackendPass + param_3);
+  R_CollectGPBackendStats(s_gpBackendFrameData[uVar1].gpBackendPass + passIndex);
   return;
 }
 
@@ -4996,12 +5037,12 @@ LAB_140b04a9c:
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_GP_Wait(uint param_1,bool param_2)
+void __cdecl R_GP_Wait(uint passIndex,bool immediate)
 
 {
   bool bVar1;
   
-  if (param_2) {
+  if (immediate) {
     bVar1 = R_IsLockedGfxImmediateContext();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5016,14 +5057,14 @@ void __cdecl R_GP_Wait(uint param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  Sys_WaitWorkerCmdsOnlyOfType(s_passIndexToWrkCmdMap[param_1]);
+  Sys_WaitWorkerCmdsOnlyOfType(s_passIndexToWrkCmdMap[passIndex]);
   bVar1 = R_IsLockedGfxImmediateContext();
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  if (param_2) {
+  if (immediate) {
     R_LockGfxImmediateContext();
   }
   return;
@@ -5062,11 +5103,15 @@ void __cdecl R_GP_Wait(uint param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBackEndData *param_3,
-                   uint param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-                   R_RT_BufferHandle *param_7,R_RT_BufferHandle *param_8,R_RT_BufferHandle *param_9,
-                   R_RT_BufferHandle *param_10,R_RT_BufferHandle *param_11,
-                   R_RT_BufferHandle *param_12)
+RB_GP_GenerateSurfs(GfxCmdBufContext *gfxContext,ComputeCmdBufState *state,GfxBackEndData *data,
+                   uint passIndex,R_RT_BufferHandle *perSurfDataBuffer,
+                   R_RT_BufferHandle *batchSubMeshOffsetsBuffer,
+                   R_RT_BufferHandle *subMeshWorkgroupArgsBuffer,
+                   R_RT_BufferHandle *subMeshCountBuffer,
+                   R_RT_BufferHandle *clusterPassIndirectArgsBuffer,
+                   R_RT_BufferHandle *clusterPPSumIndirectArgsBuffer,
+                   R_RT_BufferHandle *smodelSurfEmitCountBuffer,
+                   R_RT_BufferHandle *smodelSurfCountBuffer)
 
 {
   uint uVar1;
@@ -5198,56 +5243,56 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d58;
-  uVar1 = param_3->smpFrame;
-  pGVar4 = s_gpBackendFrameData[uVar1].gpBackendPass + param_4;
-  local_ca0 = param_1;
+  uVar1 = data->smpFrame;
+  pGVar4 = s_gpBackendFrameData[uVar1].gpBackendPass + passIndex;
+  local_ca0 = gfxContext;
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_158,4,0x10000,GFX_DATA_FORMAT_R32_UINT,
              R_RT_Flag_BufferRaw|R_RT_Flag_RWView,R_RT_FlagInternal_None,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,"Batch SubMesh Counts Buffer",0,
              (R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3079)");
-  local_a98.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_a98._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_a98.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_a98.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_a98.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_a98.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  local_a98.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_a98._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_a98.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_a98.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_a98.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_a98.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_a98,0xffffffff,
+            ((CmdBufState *)state,&local_a98,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_a78.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_a78._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_a78.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_a78.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_a78.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_a78.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  local_a78.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_a78._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_a78.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_a78.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_a78.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_a78.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_a78,0xffffffff,
+            ((CmdBufState *)state,&local_a78,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
-  local_a18.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_a18._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_a18.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_a18.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_a18.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_a18.m_tracking.m_location = *(char **)&param_12->field_0x18;
-  local_a38.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_a38._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_a38.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_a38.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_a38.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_a38.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)state);
+  local_a18.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_a18._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_a18.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_a18.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_a18.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_a18.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
+  local_a38.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_a38._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_a38.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_a38.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_a38.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_a38.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   local_a58.m_surfaceID = local_158.m_surfaceID;
   local_a58._2_6_ = local_158._2_6_;
   local_a58.m_tracking.m_allocCounter = local_158.m_tracking.m_allocCounter;
   local_a58.m_tracking._4_4_ = local_158.m_tracking._4_4_;
   local_a58.m_tracking.m_name = local_158.m_tracking.m_name;
   local_a58.m_tracking.m_location = local_158.m_tracking.m_location;
-  if (s_gpBackendFrameData[uVar1].gpBackendPass[param_4].batchCount != 0) {
-    iVar2 = s_gpBackendFrameData[uVar1].gpBackendPass[param_4].batchCount;
+  if (s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount != 0) {
+    iVar2 = s_gpBackendFrameData[uVar1].gpBackendPass[passIndex].batchCount;
     pRVar5 = R_RT_Handle::GetSurface(&local_a58);
     if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5256,7 +5301,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
     R_GP_ClearBufferToZero
-              (param_2,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,iVar2 << 2,false);
+              (state,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,iVar2 << 2,false);
   }
   pRVar5 = R_RT_Handle::GetSurface(&local_a38);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -5265,7 +5310,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  R_GP_ClearBufferToZero(param_2,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,4,false);
+  R_GP_ClearBufferToZero(state,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,4,false);
   pRVar5 = R_RT_Handle::GetSurface(&local_a18);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5273,21 +5318,21 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  R_GP_ClearBufferToZero(param_2,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,4,false);
+  R_GP_ClearBufferToZero(state,(GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,4,false);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_138,4,0x10000,GFX_DATA_FORMAT_R32_UINT,
              R_RT_Flag_BufferRaw|R_RT_Flag_RWView,R_RT_FlagInternal_None,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,"Surf SubMesh Offsets Buffer",0,
              (R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3091)");
-  local_9f8.m_surfaceID = *(ushort *)&param_5->field_0x0;
-  local_9f8._2_6_ = *(undefined6 *)&param_5->field_0x2;
-  local_9f8.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-  local_9f8.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-  local_9f8.m_tracking.m_name = *(char **)&param_5->field_0x10;
-  local_9f8.m_tracking.m_location = *(char **)&param_5->field_0x18;
+  local_9f8.m_surfaceID = *(ushort *)&perSurfDataBuffer->field_0x0;
+  local_9f8._2_6_ = *(undefined6 *)&perSurfDataBuffer->field_0x2;
+  local_9f8.m_tracking.m_allocCounter = *(uint *)&perSurfDataBuffer->field_0x8;
+  local_9f8.m_tracking._4_4_ = *(undefined4 *)&perSurfDataBuffer->field_0xc;
+  local_9f8.m_tracking.m_name = *(char **)&perSurfDataBuffer->field_0x10;
+  local_9f8.m_tracking.m_location = *(char **)&perSurfDataBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_9f8,0xffffffff,
+            ((CmdBufState *)state,&local_9f8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_9d8.m_surfaceID = local_158.m_surfaceID;
@@ -5297,19 +5342,19 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_9d8.m_tracking.m_name = local_158.m_tracking.m_name;
   local_9d8.m_tracking.m_location = local_158.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_9d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_9d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_9b8.m_surfaceID = local_138.m_surfaceID;
   local_9b8._2_6_ = local_138._2_6_;
   local_9b8.m_tracking.m_allocCounter = local_138.m_tracking.m_allocCounter;
   local_9b8.m_tracking._4_4_ = local_138.m_tracking._4_4_;
   local_9b8.m_tracking.m_name = local_138.m_tracking.m_name;
   local_9b8.m_tracking.m_location = local_138.m_tracking.m_location;
-  local_978._0_8_ = *(undefined8 *)param_5;
-  local_978._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_978._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_978._24_8_ = *(undefined8 *)&param_5->field_0x18;
+  local_978._0_8_ = *(undefined8 *)perSurfDataBuffer;
+  local_978._8_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x8;
+  local_978._16_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x10;
+  local_978._24_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x18;
   local_998.m_surfaceID = local_158.m_surfaceID;
   local_998._2_6_ = local_158._2_6_;
   local_998.m_tracking.m_allocCounter = local_158.m_tracking.m_allocCounter;
@@ -5317,7 +5362,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_998.m_tracking.m_name = local_158.m_tracking.m_name;
   local_998.m_tracking.m_location = local_158.m_tracking.m_location;
   R_GP_GenerateDynSurfData
-            (param_2,param_3,param_4,&local_978,(R_RT_BufferHandle *)&local_998,
+            (state,data,passIndex,&local_978,(R_RT_BufferHandle *)&local_998,
              (R_RT_BufferHandle *)&local_9b8);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_118,0xc,1,GFX_DATA_FORMAT_R32_UINT,
@@ -5344,8 +5389,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_938.m_tracking.m_name = local_118.m_tracking.m_name;
   local_938.m_tracking.m_location = local_118.m_tracking.m_location;
   R_GP_GenerateSModelWorkgroups
-            (param_2,param_3,param_4,(R_RT_BufferHandle *)&local_938,(R_RT_BufferHandle *)&local_958
-            );
+            (state,data,passIndex,(R_RT_BufferHandle *)&local_938,(R_RT_BufferHandle *)&local_958);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_d8,8,0xd000,GFX_DATA_FORMAT_R32_UINT,
              R_RT_Flag_BufferRaw|R_RT_Flag_RWView,R_RT_FlagInternal_None,
@@ -5359,7 +5403,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_918.m_tracking.m_name = local_118.m_tracking.m_name;
   local_918.m_tracking.m_location = local_118.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_918,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_918,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_8f8.m_surfaceID = local_f8.m_surfaceID;
   local_8f8._2_6_ = local_f8._2_6_;
@@ -5368,22 +5412,22 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_8f8.m_tracking.m_name = local_f8.m_tracking.m_name;
   local_8f8.m_tracking.m_location = local_f8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_8f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_8f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_8d8.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_8d8._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_8d8.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_8d8.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_8d8.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_8d8.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  local_8d8.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_8d8._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_8d8.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_8d8.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_8d8.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_8d8.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_8d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_8d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
-  local_8b8._0_8_ = *(undefined8 *)param_11;
-  local_8b8._8_8_ = *(undefined8 *)&param_11->field_0x8;
-  local_8b8._16_8_ = *(undefined8 *)&param_11->field_0x10;
-  local_8b8._24_8_ = *(undefined8 *)&param_11->field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)state);
+  local_8b8._0_8_ = *(undefined8 *)smodelSurfEmitCountBuffer;
+  local_8b8._8_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_8b8._16_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x10;
+  local_8b8._24_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x18;
   local_898.m_surfaceID = local_d8.m_surfaceID;
   local_898._2_6_ = local_d8._2_6_;
   local_898.m_tracking.m_allocCounter = local_d8.m_tracking.m_allocCounter;
@@ -5403,8 +5447,8 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_858.m_tracking.m_name = local_118.m_tracking.m_name;
   local_858.m_tracking.m_location = local_118.m_tracking.m_location;
   R_GP_GenerateSModelSurfs
-            (param_2,param_3,param_4,(R_RT_BufferHandle *)&local_858,(R_RT_BufferHandle *)&local_878
-             ,(R_RT_BufferHandle *)&local_898,&local_8b8);
+            (state,data,passIndex,(R_RT_BufferHandle *)&local_858,(R_RT_BufferHandle *)&local_878,
+             (R_RT_BufferHandle *)&local_898,&local_8b8);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_b8,0xc,1,GFX_DATA_FORMAT_R32_UINT,
              R_RT_Flag_BufferIndirectArgs|R_RT_Flag_BufferRaw|R_RT_Flag_RWView,
@@ -5412,22 +5456,22 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
              "SModel Surf Datagen Indirect Args Buffer",0,(R_RT_Placement *)0x0,
              (R_RT_TiledPlacement *)0x0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3127)");
-  local_838.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_838._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_838.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_838.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_838.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_838.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  local_838.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_838._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_838.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_838.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_838.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_838.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_838,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_838,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
-  local_818.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_818._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_818.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_818.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_818.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_818.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)state);
+  local_818.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_818._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_818.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_818.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_818.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_818.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   local_178 = 0x40;
   local_170 = 0;
   local_16c = 0x10000;
@@ -5437,7 +5481,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_7f8.m_tracking._4_4_ = local_b8.m_tracking._4_4_;
   local_7f8.m_tracking.m_name = local_b8.m_tracking.m_name;
   local_7f8.m_tracking.m_location = local_b8.m_tracking.m_location;
-  R_UploadAndSetComputeConstants(param_2,5,&local_178,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,5,&local_178,0x10,(void *)0x0);
   pRVar5 = R_RT_Handle::GetSurface(&local_818);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5446,7 +5490,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        "%s");
   }
   local_cc0 = (GfxShaderBufferView *)((longlong)&pRVar5->field19_0x438 + 8);
-  R_SetComputeViews(param_2,0,1,&local_cc0);
+  R_SetComputeViews(state,0,1,&local_cc0);
   pRVar5 = R_RT_Handle::GetSurface(&local_7f8);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5455,9 +5499,9 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        "%s");
   }
   local_cb8 = (GfxShaderBufferRWView *)((longlong)&pRVar5->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_2,0,1,&local_cb8,(uint *)0x0);
-  R_SetComputeShader(param_2,rgp.gpCovertSModelSurfCounterToIndirectArg);
-  R_Dispatch(param_2,1,1,1);
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_cb8,(uint *)0x0);
+  R_SetComputeShader(state,rgp.gpCovertSModelSurfCounterToIndirectArg);
+  R_Dispatch(state,1,1,1);
   local_7d8.m_surfaceID = local_b8.m_surfaceID;
   local_7d8._2_6_ = local_b8._2_6_;
   local_7d8.m_tracking.m_allocCounter = local_b8.m_tracking.m_allocCounter;
@@ -5465,7 +5509,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_7d8.m_tracking.m_name = local_b8.m_tracking.m_name;
   local_7d8.m_tracking.m_location = local_b8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_7d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_7d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_7b8.m_surfaceID = local_d8.m_surfaceID;
   local_7b8._2_6_ = local_d8._2_6_;
@@ -5474,53 +5518,53 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_7b8.m_tracking.m_name = local_d8.m_tracking.m_name;
   local_7b8.m_tracking.m_location = local_d8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_7b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_7b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_798.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_798._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_798.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_798.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_798.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_798.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  local_798.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_798._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_798.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_798.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_798.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_798.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_798,0xffffffff,
+            ((CmdBufState *)state,&local_798,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_778.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_778._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_778.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_778.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_778.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_778.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  local_778.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_778._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_778.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_778.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_778.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_778.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_778,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_778,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_758.m_surfaceID = local_138.m_surfaceID;
   local_758._2_6_ = local_138._2_6_;
   local_758.m_tracking.m_allocCounter = local_138.m_tracking.m_allocCounter;
   local_758.m_tracking._4_4_ = local_138.m_tracking._4_4_;
   local_758.m_tracking.m_name = local_138.m_tracking.m_name;
   local_758.m_tracking.m_location = local_138.m_tracking.m_location;
-  local_718._0_8_ = *(undefined8 *)param_12;
-  local_718._8_8_ = *(undefined8 *)&param_12->field_0x8;
-  local_718._16_8_ = *(undefined8 *)&param_12->field_0x10;
-  local_718._24_8_ = *(undefined8 *)&param_12->field_0x18;
+  local_718._0_8_ = *(undefined8 *)smodelSurfCountBuffer;
+  local_718._8_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x8;
+  local_718._16_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x10;
+  local_718._24_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x18;
   local_738.m_surfaceID = local_158.m_surfaceID;
   local_738._2_6_ = local_158._2_6_;
   local_738.m_tracking.m_allocCounter = local_158.m_tracking.m_allocCounter;
   local_738.m_tracking._4_4_ = local_158.m_tracking._4_4_;
   local_738.m_tracking.m_name = local_158.m_tracking.m_name;
   local_738.m_tracking.m_location = local_158.m_tracking.m_location;
-  local_6f8._0_8_ = *(undefined8 *)param_5;
-  local_6f8._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_6f8._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_6f8._24_8_ = *(undefined8 *)&param_5->field_0x18;
-  local_6d8._0_8_ = *(undefined8 *)param_11;
-  local_6d8._8_8_ = *(undefined8 *)&param_11->field_0x8;
-  local_6d8._16_8_ = *(undefined8 *)&param_11->field_0x10;
-  local_6d8._24_8_ = *(undefined8 *)&param_11->field_0x18;
+  local_6f8._0_8_ = *(undefined8 *)perSurfDataBuffer;
+  local_6f8._8_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x8;
+  local_6f8._16_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x10;
+  local_6f8._24_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x18;
+  local_6d8._0_8_ = *(undefined8 *)smodelSurfEmitCountBuffer;
+  local_6d8._8_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_6d8._16_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x10;
+  local_6d8._24_8_ = *(undefined8 *)&smodelSurfEmitCountBuffer->field_0x18;
   local_6b8.m_surfaceID = local_d8.m_surfaceID;
   local_6b8._2_6_ = local_d8._2_6_;
   local_6b8.m_tracking.m_allocCounter = local_d8.m_tracking.m_allocCounter;
@@ -5534,8 +5578,8 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_698.m_tracking.m_name = local_b8.m_tracking.m_name;
   local_698.m_tracking.m_location = local_b8.m_tracking.m_location;
   R_GP_GenerateSModelSurfData
-            (param_2,param_3,param_4,(R_RT_BufferHandle *)&local_698,(R_RT_BufferHandle *)&local_6b8
-             ,&local_6d8,&local_6f8,&local_718,(R_RT_BufferHandle *)&local_738,
+            (state,data,passIndex,(R_RT_BufferHandle *)&local_698,(R_RT_BufferHandle *)&local_6b8,
+             &local_6d8,&local_6f8,&local_718,(R_RT_BufferHandle *)&local_738,
              (R_RT_BufferHandle *)&local_758);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_98,0xc,1,GFX_DATA_FORMAT_R32_UINT,
@@ -5544,22 +5588,22 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
              "SubMesh Workgroup Gen Indirect Args Buffer",0,(R_RT_Placement *)0x0,
              (R_RT_TiledPlacement *)0x0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3158)");
-  local_678.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_678._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_678.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_678.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_678.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_678.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  local_678.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_678._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_678.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_678.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_678.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_678.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_678,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_678,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
-  local_658.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_658._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_658.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_658.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_658.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_658.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)state);
+  local_658.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_658._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_658.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_658.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_658.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_658.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   local_168 = 0x40;
   local_160 = pGVar4->dynSurfCount;
   local_638.m_surfaceID = local_98.m_surfaceID;
@@ -5569,7 +5613,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_638.m_tracking.m_name = local_98.m_tracking.m_name;
   local_638.m_tracking.m_location = local_98.m_tracking.m_location;
   local_15c = 0x10000;
-  R_UploadAndSetComputeConstants(param_2,5,&local_168,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,5,&local_168,0x10,(void *)0x0);
   pRVar5 = R_RT_Handle::GetSurface(&local_658);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5578,7 +5622,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        "%s");
   }
   local_cb0 = (GfxShaderBufferView *)((longlong)&pRVar5->field19_0x438 + 8);
-  R_SetComputeViews(param_2,0,1,&local_cb0);
+  R_SetComputeViews(state,0,1,&local_cb0);
   pRVar5 = R_RT_Handle::GetSurface(&local_638);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5587,9 +5631,9 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
                        "%s");
   }
   local_ca8 = (GfxShaderBufferRWView *)((longlong)&pRVar5->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_2,0,1,&local_ca8,(uint *)0x0);
-  R_SetComputeShader(param_2,rgp.gpCovertSModelSurfCounterToIndirectArg);
-  R_Dispatch(param_2,1,1,1);
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_ca8,(uint *)0x0);
+  R_SetComputeShader(state,rgp.gpCovertSModelSurfCounterToIndirectArg);
+  R_Dispatch(state,1,1,1);
   R_RT_CreateBufferInternal
             (&local_78,4,0x100,GFX_DATA_FORMAT_R32_UINT,R_RT_Flag_BufferRaw|R_RT_Flag_RWView,
              R_RT_FlagInternal_None,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
@@ -5602,25 +5646,25 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_618.m_tracking.m_name = local_158.m_tracking.m_name;
   local_618.m_tracking.m_location = local_158.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_618,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_618,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_5f8.m_surfaceID = *(ushort *)&param_6->field_0x0;
-  local_5f8._2_6_ = *(undefined6 *)&param_6->field_0x2;
-  local_5f8.m_tracking.m_allocCounter = *(uint *)&param_6->field_0x8;
-  local_5f8.m_tracking._4_4_ = *(undefined4 *)&param_6->field_0xc;
-  local_5f8.m_tracking.m_name = *(char **)&param_6->field_0x10;
-  local_5f8.m_tracking.m_location = *(char **)&param_6->field_0x18;
+  local_5f8.m_surfaceID = *(ushort *)&batchSubMeshOffsetsBuffer->field_0x0;
+  local_5f8._2_6_ = *(undefined6 *)&batchSubMeshOffsetsBuffer->field_0x2;
+  local_5f8.m_tracking.m_allocCounter = *(uint *)&batchSubMeshOffsetsBuffer->field_0x8;
+  local_5f8.m_tracking._4_4_ = *(undefined4 *)&batchSubMeshOffsetsBuffer->field_0xc;
+  local_5f8.m_tracking.m_name = *(char **)&batchSubMeshOffsetsBuffer->field_0x10;
+  local_5f8.m_tracking.m_location = *(char **)&batchSubMeshOffsetsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_5f8,0xffffffff,
+            ((CmdBufState *)state,&local_5f8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   auStack_c68 = (undefined1  [16])0x0;
   local_c78 = 0;
-  local_5d8._0_8_ = *(undefined8 *)param_6;
-  local_5d8._8_8_ = *(undefined8 *)&param_6->field_0x8;
-  local_5d8._16_8_ = *(undefined8 *)&param_6->field_0x10;
-  local_5d8._24_8_ = *(undefined8 *)&param_6->field_0x18;
+  local_5d8._0_8_ = *(undefined8 *)batchSubMeshOffsetsBuffer;
+  local_5d8._8_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x8;
+  local_5d8._16_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x10;
+  local_5d8._24_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x18;
   uStack_c70 = 0;
   local_5b8._0_8_ = local_78._0_8_;
   local_5b8._8_8_ = local_78._8_8_;
@@ -5636,71 +5680,71 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_598.m_tracking.m_location = local_158.m_tracking.m_location;
   local_578._16_8_ = 0;
   local_578._24_8_ = 0;
-  R_GP_PrefixSum256(param_2,param_3,param_4,pGVar4->batchCount,&local_578,
+  R_GP_PrefixSum256(state,data,passIndex,pGVar4->batchCount,&local_578,
                     (R_RT_BufferHandle *)&local_598,&local_5b8,&local_5d8);
-  local_558.m_surfaceID = *(ushort *)&param_6->field_0x0;
-  local_558._2_6_ = *(undefined6 *)&param_6->field_0x2;
-  local_558.m_tracking.m_allocCounter = *(uint *)&param_6->field_0x8;
-  local_558.m_tracking._4_4_ = *(undefined4 *)&param_6->field_0xc;
-  local_558.m_tracking.m_name = *(char **)&param_6->field_0x10;
-  local_558.m_tracking.m_location = *(char **)&param_6->field_0x18;
+  local_558.m_surfaceID = *(ushort *)&batchSubMeshOffsetsBuffer->field_0x0;
+  local_558._2_6_ = *(undefined6 *)&batchSubMeshOffsetsBuffer->field_0x2;
+  local_558.m_tracking.m_allocCounter = *(uint *)&batchSubMeshOffsetsBuffer->field_0x8;
+  local_558.m_tracking._4_4_ = *(undefined4 *)&batchSubMeshOffsetsBuffer->field_0xc;
+  local_558.m_tracking.m_name = *(char **)&batchSubMeshOffsetsBuffer->field_0x10;
+  local_558.m_tracking.m_location = *(char **)&batchSubMeshOffsetsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_558,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_558,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_538.m_surfaceID = *(ushort *)&param_8->field_0x0;
-  local_538._2_6_ = *(undefined6 *)&param_8->field_0x2;
-  local_538.m_tracking.m_allocCounter = *(uint *)&param_8->field_0x8;
-  local_538.m_tracking._4_4_ = *(undefined4 *)&param_8->field_0xc;
-  local_538.m_tracking.m_name = *(char **)&param_8->field_0x10;
-  local_538.m_tracking.m_location = *(char **)&param_8->field_0x18;
+  local_538.m_surfaceID = *(ushort *)&subMeshCountBuffer->field_0x0;
+  local_538._2_6_ = *(undefined6 *)&subMeshCountBuffer->field_0x2;
+  local_538.m_tracking.m_allocCounter = *(uint *)&subMeshCountBuffer->field_0x8;
+  local_538.m_tracking._4_4_ = *(undefined4 *)&subMeshCountBuffer->field_0xc;
+  local_538.m_tracking.m_name = *(char **)&subMeshCountBuffer->field_0x10;
+  local_538.m_tracking.m_location = *(char **)&subMeshCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_538,0xffffffff,
+            ((CmdBufState *)state,&local_538,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_518.m_surfaceID = *(ushort *)&param_9->field_0x0;
-  local_518._2_6_ = *(undefined6 *)&param_9->field_0x2;
-  local_518.m_tracking.m_allocCounter = *(uint *)&param_9->field_0x8;
-  local_518.m_tracking._4_4_ = *(undefined4 *)&param_9->field_0xc;
-  local_518.m_tracking.m_name = *(char **)&param_9->field_0x10;
-  local_518.m_tracking.m_location = *(char **)&param_9->field_0x18;
+  local_518.m_surfaceID = *(ushort *)&clusterPassIndirectArgsBuffer->field_0x0;
+  local_518._2_6_ = *(undefined6 *)&clusterPassIndirectArgsBuffer->field_0x2;
+  local_518.m_tracking.m_allocCounter = *(uint *)&clusterPassIndirectArgsBuffer->field_0x8;
+  local_518.m_tracking._4_4_ = *(undefined4 *)&clusterPassIndirectArgsBuffer->field_0xc;
+  local_518.m_tracking.m_name = *(char **)&clusterPassIndirectArgsBuffer->field_0x10;
+  local_518.m_tracking.m_location = *(char **)&clusterPassIndirectArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_518,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_518,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_4f8.m_surfaceID = *(ushort *)&param_10->field_0x0;
-  local_4f8._2_6_ = *(undefined6 *)&param_10->field_0x2;
-  local_4f8.m_tracking.m_allocCounter = *(uint *)&param_10->field_0x8;
-  local_4f8.m_tracking._4_4_ = *(undefined4 *)&param_10->field_0xc;
-  local_4f8.m_tracking.m_name = *(char **)&param_10->field_0x10;
-  local_4f8.m_tracking.m_location = *(char **)&param_10->field_0x18;
+  local_4f8.m_surfaceID = *(ushort *)&clusterPPSumIndirectArgsBuffer->field_0x0;
+  local_4f8._2_6_ = *(undefined6 *)&clusterPPSumIndirectArgsBuffer->field_0x2;
+  local_4f8.m_tracking.m_allocCounter = *(uint *)&clusterPPSumIndirectArgsBuffer->field_0x8;
+  local_4f8.m_tracking._4_4_ = *(undefined4 *)&clusterPPSumIndirectArgsBuffer->field_0xc;
+  local_4f8.m_tracking.m_name = *(char **)&clusterPPSumIndirectArgsBuffer->field_0x10;
+  local_4f8.m_tracking.m_location = *(char **)&clusterPPSumIndirectArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_4f8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_4f8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_c98 = 0;
   uStack_c90 = 0;
   auStack_c88 = (undefined1  [16])0x0;
-  local_4d8._0_8_ = *(undefined8 *)param_10;
-  local_4d8._8_8_ = *(undefined8 *)&param_10->field_0x8;
-  local_4d8._16_8_ = *(undefined8 *)&param_10->field_0x10;
-  local_4d8._24_8_ = *(undefined8 *)&param_10->field_0x18;
-  local_4b8._0_8_ = *(undefined8 *)param_9;
-  local_4b8._8_8_ = *(undefined8 *)&param_9->field_0x8;
-  local_4b8._16_8_ = *(undefined8 *)&param_9->field_0x10;
-  local_4b8._24_8_ = *(undefined8 *)&param_9->field_0x18;
-  local_478._0_8_ = *(undefined8 *)param_6;
-  local_478._8_8_ = *(undefined8 *)&param_6->field_0x8;
-  local_478._16_8_ = *(undefined8 *)&param_6->field_0x10;
-  local_478._24_8_ = *(undefined8 *)&param_6->field_0x18;
-  local_498._0_8_ = *(undefined8 *)param_8;
-  local_498._8_8_ = *(undefined8 *)&param_8->field_0x8;
-  local_498._16_8_ = *(undefined8 *)&param_8->field_0x10;
-  local_498._24_8_ = *(undefined8 *)&param_8->field_0x18;
+  local_4d8._0_8_ = *(undefined8 *)clusterPPSumIndirectArgsBuffer;
+  local_4d8._8_8_ = *(undefined8 *)&clusterPPSumIndirectArgsBuffer->field_0x8;
+  local_4d8._16_8_ = *(undefined8 *)&clusterPPSumIndirectArgsBuffer->field_0x10;
+  local_4d8._24_8_ = *(undefined8 *)&clusterPPSumIndirectArgsBuffer->field_0x18;
+  local_4b8._0_8_ = *(undefined8 *)clusterPassIndirectArgsBuffer;
+  local_4b8._8_8_ = *(undefined8 *)&clusterPassIndirectArgsBuffer->field_0x8;
+  local_4b8._16_8_ = *(undefined8 *)&clusterPassIndirectArgsBuffer->field_0x10;
+  local_4b8._24_8_ = *(undefined8 *)&clusterPassIndirectArgsBuffer->field_0x18;
+  local_478._0_8_ = *(undefined8 *)batchSubMeshOffsetsBuffer;
+  local_478._8_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x8;
+  local_478._16_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x10;
+  local_478._24_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x18;
+  local_498._0_8_ = *(undefined8 *)subMeshCountBuffer;
+  local_498._8_8_ = *(undefined8 *)&subMeshCountBuffer->field_0x8;
+  local_498._16_8_ = *(undefined8 *)&subMeshCountBuffer->field_0x10;
+  local_498._24_8_ = *(undefined8 *)&subMeshCountBuffer->field_0x18;
   local_458._0_8_ = (ulonglong)uStack_c96 << 0x10;
   local_458._8_8_ = (ulonglong)uStack_c8c << 0x20;
   local_458._16_8_ = 0;
   local_458._24_8_ = 0;
   R_GP_InitIndirectArgsFromPrefixSum
-            (param_2,param_3,param_4,pGVar4->batchCount,0x100,0x4000,0x10000,&local_458,&local_478,
+            (state,data,passIndex,pGVar4->batchCount,0x100,0x4000,0x10000,&local_458,&local_478,
              &local_498,&local_4b8,&local_4d8);
   local_438.m_surfaceID = local_98.m_surfaceID;
   local_438._2_6_ = local_98._2_6_;
@@ -5709,27 +5753,27 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_438.m_tracking.m_name = local_98.m_tracking.m_name;
   local_438.m_tracking.m_location = local_98.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_438,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_438,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_418.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_418._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_418.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_418.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_418.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_418.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  local_418.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_418._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_418.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_418.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_418.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_418.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_418,0xffffffff,
+            ((CmdBufState *)state,&local_418,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_3f8.m_surfaceID = *(ushort *)&param_5->field_0x0;
-  local_3f8._2_6_ = *(undefined6 *)&param_5->field_0x2;
-  local_3f8.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-  local_3f8.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-  local_3f8.m_tracking.m_name = *(char **)&param_5->field_0x10;
-  local_3f8.m_tracking.m_location = *(char **)&param_5->field_0x18;
+  local_3f8.m_surfaceID = *(ushort *)&perSurfDataBuffer->field_0x0;
+  local_3f8._2_6_ = *(undefined6 *)&perSurfDataBuffer->field_0x2;
+  local_3f8.m_tracking.m_allocCounter = *(uint *)&perSurfDataBuffer->field_0x8;
+  local_3f8.m_tracking._4_4_ = *(undefined4 *)&perSurfDataBuffer->field_0xc;
+  local_3f8.m_tracking.m_name = *(char **)&perSurfDataBuffer->field_0x10;
+  local_3f8.m_tracking.m_location = *(char **)&perSurfDataBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_3f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_3f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_3d8.m_surfaceID = local_138.m_surfaceID;
   local_3d8._2_6_ = local_138._2_6_;
@@ -5738,41 +5782,41 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_3d8.m_tracking.m_name = local_138.m_tracking.m_name;
   local_3d8.m_tracking.m_location = local_138.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_3d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_3d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_3b8.m_surfaceID = *(ushort *)&param_7->field_0x0;
-  local_3b8._2_6_ = *(undefined6 *)&param_7->field_0x2;
-  local_3b8.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-  local_3b8.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-  local_3b8.m_tracking.m_name = *(char **)&param_7->field_0x10;
-  local_3b8.m_tracking.m_location = *(char **)&param_7->field_0x18;
+  local_3b8.m_surfaceID = *(ushort *)&subMeshWorkgroupArgsBuffer->field_0x0;
+  local_3b8._2_6_ = *(undefined6 *)&subMeshWorkgroupArgsBuffer->field_0x2;
+  local_3b8.m_tracking.m_allocCounter = *(uint *)&subMeshWorkgroupArgsBuffer->field_0x8;
+  local_3b8.m_tracking._4_4_ = *(undefined4 *)&subMeshWorkgroupArgsBuffer->field_0xc;
+  local_3b8.m_tracking.m_name = *(char **)&subMeshWorkgroupArgsBuffer->field_0x10;
+  local_3b8.m_tracking.m_location = *(char **)&subMeshWorkgroupArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_3b8,0xffffffff,
+            ((CmdBufState *)state,&local_3b8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_378.m_surfaceID = local_138.m_surfaceID;
   local_378._2_6_ = local_138._2_6_;
   local_378.m_tracking.m_allocCounter = local_138.m_tracking.m_allocCounter;
   local_378.m_tracking._4_4_ = local_138.m_tracking._4_4_;
   local_378.m_tracking.m_name = local_138.m_tracking.m_name;
   local_378.m_tracking.m_location = local_138.m_tracking.m_location;
-  local_338._0_8_ = *(undefined8 *)param_5;
-  local_338._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_338._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_338._24_8_ = *(undefined8 *)&param_5->field_0x18;
-  local_398._0_8_ = *(undefined8 *)param_7;
-  local_398._8_8_ = *(undefined8 *)&param_7->field_0x8;
-  local_398._16_8_ = *(undefined8 *)&param_7->field_0x10;
-  local_398._24_8_ = *(undefined8 *)&param_7->field_0x18;
-  local_358._0_8_ = *(undefined8 *)param_6;
-  local_358._8_8_ = *(undefined8 *)&param_6->field_0x8;
-  local_358._16_8_ = *(undefined8 *)&param_6->field_0x10;
-  local_358._24_8_ = *(undefined8 *)&param_6->field_0x18;
-  local_318._0_8_ = *(undefined8 *)param_12;
-  local_318._8_8_ = *(undefined8 *)&param_12->field_0x8;
-  local_318._16_8_ = *(undefined8 *)&param_12->field_0x10;
-  local_318._24_8_ = *(undefined8 *)&param_12->field_0x18;
+  local_338._0_8_ = *(undefined8 *)perSurfDataBuffer;
+  local_338._8_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x8;
+  local_338._16_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x10;
+  local_338._24_8_ = *(undefined8 *)&perSurfDataBuffer->field_0x18;
+  local_398._0_8_ = *(undefined8 *)subMeshWorkgroupArgsBuffer;
+  local_398._8_8_ = *(undefined8 *)&subMeshWorkgroupArgsBuffer->field_0x8;
+  local_398._16_8_ = *(undefined8 *)&subMeshWorkgroupArgsBuffer->field_0x10;
+  local_398._24_8_ = *(undefined8 *)&subMeshWorkgroupArgsBuffer->field_0x18;
+  local_358._0_8_ = *(undefined8 *)batchSubMeshOffsetsBuffer;
+  local_358._8_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x8;
+  local_358._16_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x10;
+  local_358._24_8_ = *(undefined8 *)&batchSubMeshOffsetsBuffer->field_0x18;
+  local_318._0_8_ = *(undefined8 *)smodelSurfCountBuffer;
+  local_318._8_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x8;
+  local_318._16_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x10;
+  local_318._24_8_ = *(undefined8 *)&smodelSurfCountBuffer->field_0x18;
   local_2f8.m_surfaceID = local_98.m_surfaceID;
   local_2f8._2_6_ = local_98._2_6_;
   local_2f8.m_tracking.m_allocCounter = local_98.m_tracking.m_allocCounter;
@@ -5780,63 +5824,63 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_2f8.m_tracking.m_name = local_98.m_tracking.m_name;
   local_2f8.m_tracking.m_location = local_98.m_tracking.m_location;
   R_GP_GenerateSubMeshWorkgroups
-            (param_2,param_3,param_4,(R_RT_BufferHandle *)&local_2f8,&local_318,&local_338,
-             &local_358,(R_RT_BufferHandle *)&local_378,&local_398);
-  local_2d8.m_surfaceID = *(ushort *)&param_7->field_0x0;
-  local_2d8._2_6_ = *(undefined6 *)&param_7->field_0x2;
-  local_2d8.m_tracking.m_allocCounter = *(uint *)&param_7->field_0x8;
-  local_2d8.m_tracking._4_4_ = *(undefined4 *)&param_7->field_0xc;
-  local_2d8.m_tracking.m_name = *(char **)&param_7->field_0x10;
-  local_2d8.m_tracking.m_location = *(char **)&param_7->field_0x18;
+            (state,data,passIndex,(R_RT_BufferHandle *)&local_2f8,&local_318,&local_338,&local_358,
+             (R_RT_BufferHandle *)&local_378,&local_398);
+  local_2d8.m_surfaceID = *(ushort *)&subMeshWorkgroupArgsBuffer->field_0x0;
+  local_2d8._2_6_ = *(undefined6 *)&subMeshWorkgroupArgsBuffer->field_0x2;
+  local_2d8.m_tracking.m_allocCounter = *(uint *)&subMeshWorkgroupArgsBuffer->field_0x8;
+  local_2d8.m_tracking._4_4_ = *(undefined4 *)&subMeshWorkgroupArgsBuffer->field_0xc;
+  local_2d8.m_tracking.m_name = *(char **)&subMeshWorkgroupArgsBuffer->field_0x10;
+  local_2d8.m_tracking.m_location = *(char **)&subMeshWorkgroupArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_2d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_2d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_2b8.m_surfaceID = *(ushort *)&param_8->field_0x0;
-  local_2b8._2_6_ = *(undefined6 *)&param_8->field_0x2;
-  local_2b8.m_tracking.m_allocCounter = *(uint *)&param_8->field_0x8;
-  local_2b8.m_tracking._4_4_ = *(undefined4 *)&param_8->field_0xc;
-  local_2b8.m_tracking.m_name = *(char **)&param_8->field_0x10;
-  local_2b8.m_tracking.m_location = *(char **)&param_8->field_0x18;
+  local_2b8.m_surfaceID = *(ushort *)&subMeshCountBuffer->field_0x0;
+  local_2b8._2_6_ = *(undefined6 *)&subMeshCountBuffer->field_0x2;
+  local_2b8.m_tracking.m_allocCounter = *(uint *)&subMeshCountBuffer->field_0x8;
+  local_2b8.m_tracking._4_4_ = *(undefined4 *)&subMeshCountBuffer->field_0xc;
+  local_2b8.m_tracking.m_name = *(char **)&subMeshCountBuffer->field_0x10;
+  local_2b8.m_tracking.m_location = *(char **)&subMeshCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_2b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_2b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_298.m_surfaceID = *(ushort *)&param_9->field_0x0;
-  local_298._2_6_ = *(undefined6 *)&param_9->field_0x2;
-  local_298.m_tracking.m_allocCounter = *(uint *)&param_9->field_0x8;
-  local_298.m_tracking._4_4_ = *(undefined4 *)&param_9->field_0xc;
-  local_298.m_tracking.m_name = *(char **)&param_9->field_0x10;
-  local_298.m_tracking.m_location = *(char **)&param_9->field_0x18;
+  local_298.m_surfaceID = *(ushort *)&clusterPassIndirectArgsBuffer->field_0x0;
+  local_298._2_6_ = *(undefined6 *)&clusterPassIndirectArgsBuffer->field_0x2;
+  local_298.m_tracking.m_allocCounter = *(uint *)&clusterPassIndirectArgsBuffer->field_0x8;
+  local_298.m_tracking._4_4_ = *(undefined4 *)&clusterPassIndirectArgsBuffer->field_0xc;
+  local_298.m_tracking.m_name = *(char **)&clusterPassIndirectArgsBuffer->field_0x10;
+  local_298.m_tracking.m_location = *(char **)&clusterPassIndirectArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_298,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_298,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_278.m_surfaceID = *(ushort *)&param_10->field_0x0;
-  local_278._2_6_ = *(undefined6 *)&param_10->field_0x2;
-  local_278.m_tracking.m_allocCounter = *(uint *)&param_10->field_0x8;
-  local_278.m_tracking._4_4_ = *(undefined4 *)&param_10->field_0xc;
-  local_278.m_tracking.m_name = *(char **)&param_10->field_0x10;
-  local_278.m_tracking.m_location = *(char **)&param_10->field_0x18;
+  local_278.m_surfaceID = *(ushort *)&clusterPPSumIndirectArgsBuffer->field_0x0;
+  local_278._2_6_ = *(undefined6 *)&clusterPPSumIndirectArgsBuffer->field_0x2;
+  local_278.m_tracking.m_allocCounter = *(uint *)&clusterPPSumIndirectArgsBuffer->field_0x8;
+  local_278.m_tracking._4_4_ = *(undefined4 *)&clusterPPSumIndirectArgsBuffer->field_0xc;
+  local_278.m_tracking.m_name = *(char **)&clusterPPSumIndirectArgsBuffer->field_0x10;
+  local_278.m_tracking.m_location = *(char **)&clusterPPSumIndirectArgsBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_278,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_278,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_258.m_surfaceID = *(ushort *)&param_11->field_0x0;
-  local_258._2_6_ = *(undefined6 *)&param_11->field_0x2;
-  local_258.m_tracking.m_allocCounter = *(uint *)&param_11->field_0x8;
-  local_258.m_tracking._4_4_ = *(undefined4 *)&param_11->field_0xc;
-  local_258.m_tracking.m_name = *(char **)&param_11->field_0x10;
-  local_258.m_tracking.m_location = *(char **)&param_11->field_0x18;
+  local_258.m_surfaceID = *(ushort *)&smodelSurfEmitCountBuffer->field_0x0;
+  local_258._2_6_ = *(undefined6 *)&smodelSurfEmitCountBuffer->field_0x2;
+  local_258.m_tracking.m_allocCounter = *(uint *)&smodelSurfEmitCountBuffer->field_0x8;
+  local_258.m_tracking._4_4_ = *(undefined4 *)&smodelSurfEmitCountBuffer->field_0xc;
+  local_258.m_tracking.m_name = *(char **)&smodelSurfEmitCountBuffer->field_0x10;
+  local_258.m_tracking.m_location = *(char **)&smodelSurfEmitCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_258,0xffffffff,
+            ((CmdBufState *)state,&local_258,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_238.m_surfaceID = *(ushort *)&param_12->field_0x0;
-  local_238._2_6_ = *(undefined6 *)&param_12->field_0x2;
-  local_238.m_tracking.m_allocCounter = *(uint *)&param_12->field_0x8;
-  local_238.m_tracking._4_4_ = *(undefined4 *)&param_12->field_0xc;
-  local_238.m_tracking.m_name = *(char **)&param_12->field_0x10;
-  local_238.m_tracking.m_location = *(char **)&param_12->field_0x18;
+  local_238.m_surfaceID = *(ushort *)&smodelSurfCountBuffer->field_0x0;
+  local_238._2_6_ = *(undefined6 *)&smodelSurfCountBuffer->field_0x2;
+  local_238.m_tracking.m_allocCounter = *(uint *)&smodelSurfCountBuffer->field_0x8;
+  local_238.m_tracking._4_4_ = *(undefined4 *)&smodelSurfCountBuffer->field_0xc;
+  local_238.m_tracking.m_name = *(char **)&smodelSurfCountBuffer->field_0x10;
+  local_238.m_tracking.m_location = *(char **)&smodelSurfCountBuffer->field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_238,0xffffffff,
+            ((CmdBufState *)state,&local_238,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -5847,7 +5891,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_218.m_tracking.m_name = local_118.m_tracking.m_name;
   local_218.m_tracking.m_location = local_118.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_218,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_218,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_1f8.m_surfaceID = local_f8.m_surfaceID;
   local_1f8._2_6_ = local_f8._2_6_;
@@ -5856,7 +5900,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_1f8.m_tracking.m_name = local_f8.m_tracking.m_name;
   local_1f8.m_tracking.m_location = local_f8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_1f8,0xffffffff,
+            ((CmdBufState *)state,&local_1f8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_1d8.m_surfaceID = local_d8.m_surfaceID;
@@ -5866,7 +5910,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_1d8.m_tracking.m_name = local_d8.m_tracking.m_name;
   local_1d8.m_tracking.m_location = local_d8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_1d8,0xffffffff,
+            ((CmdBufState *)state,&local_1d8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_1b8.m_surfaceID = local_b8.m_surfaceID;
@@ -5876,7 +5920,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_1b8.m_tracking.m_name = local_b8.m_tracking.m_name;
   local_1b8.m_tracking.m_location = local_b8.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_1b8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_1b8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_198.m_surfaceID = local_158.m_surfaceID;
   local_198._2_6_ = local_158._2_6_;
@@ -5885,7 +5929,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_198.m_tracking.m_name = local_158.m_tracking.m_name;
   local_198.m_tracking.m_location = local_158.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_198,0xffffffff,
+            ((CmdBufState *)state,&local_198,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_bd8.m_surfaceID = local_98.m_surfaceID;
@@ -5895,7 +5939,7 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_bd8.m_tracking.m_name = local_98.m_tracking.m_name;
   local_bd8.m_tracking.m_location = local_98.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_bd8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_bd8,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_bb8.m_surfaceID = local_138.m_surfaceID;
   local_bb8._2_6_ = local_138._2_6_;
@@ -5904,10 +5948,10 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
   local_bb8.m_tracking.m_name = local_138.m_tracking.m_name;
   local_bb8.m_tracking.m_location = local_138.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_2,&local_bb8,0xffffffff,
+            ((CmdBufState *)state,&local_bb8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   pGVar3 = local_ca0;
   local_b98.m_surfaceID = local_118.m_surfaceID;
   local_b98._2_6_ = local_118._2_6_;
@@ -6019,49 +6063,48 @@ RB_GP_GenerateSurfs(GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxBac
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl
-R_GPU_InitClutterFrame(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3)
+void __cdecl R_GPU_InitClutterFrame(ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex)
 
 {
   bool bVar1;
-  GfxWrappedRWBuffer *pGVar2;
+  GfxWrappedRWBuffer *wrappedBuffer;
   
-  if (((((rgp.world)->smodels).clutterCollectionCount != 0) && (param_3 == 0)) &&
+  if (((((rgp.world)->smodels).clutterCollectionCount != 0) && (passIndex == 0)) &&
      ((r_st_clutterEnable->current).enabled != false)) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,0xffffffff
                ,D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)state);
     R_GP_ClearBufferToZero
-              (param_1,&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,
+              (state,&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,
                ((rgp.world)->smodels).clutterCollectionCount << 3,true);
-    bVar1 = R_ReactiveMotion_UsesClutterPass(param_2->reactiveMotionIndex);
+    bVar1 = R_ReactiveMotion_UsesClutterPass(data->reactiveMotionIndex);
     if (bVar1) {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,
                  0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar2 = R_ModelData_GetModelDynamicIndirectionBuffer(param_2->smpFrame);
+      wrappedBuffer = R_ModelData_GetModelDynamicIndirectionBuffer(data->smpFrame);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ReactiveMotion_InitClutterFrame(param_1,false);
+      R_FlushResourceTransitions((CmdBufState *)state);
+      R_ReactiveMotion_InitClutterFrame(state,false);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,0xffffffff
                ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -6098,28 +6141,28 @@ R_GPU_InitClutterFrame(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_GPU_ResetClutterFrame(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl R_GPU_ResetClutterFrame(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   bool bVar1;
-  GfxWrappedRWBuffer *pGVar2;
+  GfxWrappedRWBuffer *wrappedBuffer;
   
   if ((((rgp.world)->smodels).clutterCollectionCount != 0) &&
      ((r_st_clutterEnable->current).enabled != false)) {
-    bVar1 = R_ReactiveMotion_UsesClutterPass(param_2->reactiveMotionIndex);
+    bVar1 = R_ReactiveMotion_UsesClutterPass(data->reactiveMotionIndex);
     if (bVar1) {
-      pGVar2 = R_ModelData_GetModelDynamicIndirectionBuffer(param_2->smpFrame);
+      wrappedBuffer = R_ModelData_GetModelDynamicIndirectionBuffer(data->smpFrame);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ReactiveMotion_InitClutterFrame(param_1,true);
+      R_FlushResourceTransitions((CmdBufState *)state);
+      R_ReactiveMotion_InitClutterFrame(state,true);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)state);
     }
   }
   return;
@@ -6170,20 +6213,21 @@ void __cdecl R_GPU_ResetClutterFrame(ComputeCmdBufState *param_1,GfxBackEndData 
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_GPU_GenerateClutter(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3,bool param_4)
+R_GPU_GenerateClutter
+          (ComputeCmdBufState *state,GfxBackEndData *data,uint passIndex,bool reactiveMotionPass)
 
 {
   int iVar1;
   
-  if (((((rgp.world)->smodels).clutterCollectionCount != 0) && (param_3 == 0)) &&
+  if (((((rgp.world)->smodels).clutterCollectionCount != 0) && (passIndex == 0)) &&
      ((r_st_clutterEnable->current).enabled != false)) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,0xffffffff
                ,D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).smodelInstanceDataBuffer,0xffffffff,
                D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -6192,36 +6236,36 @@ R_GPU_GenerateClutter(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint p
        ((((rgp.world)->smodels).clutterTintDataBuffer._padding_ != 0 &&
         (1 < (uint)((rgp.world)->smodels).clutterTintDataBuffer._padding_)))) {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterTintDataBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_GP_GenerateClutter(param_1,param_2,0,param_4);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    R_GP_GenerateClutter(state,data,0,reactiveMotionPass);
     iVar1 = *(int *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView.field_0x10;
     if (((iVar1 != 3) && (iVar1 != 0)) &&
        ((((rgp.world)->smodels).clutterTintDataBuffer._padding_ != 0 &&
         (1 < (uint)((rgp.world)->smodels).clutterTintDataBuffer._padding_)))) {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterTintDataBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).smodelInstanceDataBuffer,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,0xffffffff
                ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    if (!param_4) {
-      RB_ST_ClutterUpdateStats(param_1,param_2);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    if (!reactiveMotionPass) {
+      RB_ST_ClutterUpdateStats(state,data);
     }
   }
   return;
@@ -6285,25 +6329,25 @@ R_GPU_GenerateClutter(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-                  GfxGPConfig *param_4)
+RB_GP_ProcessSurfs(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data,
+                  GfxGPConfig *gpConfig)
 
 {
   undefined1 *puVar1;
-  GFX_GP_PASS GVar2;
-  int iVar3;
-  uint uVar4;
-  undefined4 uVar5;
-  bool bVar6;
-  R_RT_BufferHandle *pRVar7;
-  R_RT_Surface *pRVar8;
+  GFX_GP_PASS passIndex;
+  int iVar2;
+  uint uVar3;
+  undefined4 uVar4;
+  bool bVar5;
+  R_RT_BufferHandle *pRVar6;
+  R_RT_Surface *pRVar7;
   R_RT_Handle *this;
-  GfxDevice *pGVar9;
-  longlong lVar10;
-  GfxCmdBufState *pGVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
-  undefined8 *puVar14;
+  GfxDevice *device;
+  longlong lVar8;
+  GfxCmdBufState *refGfxState;
+  ulonglong uVar9;
+  ulonglong uVar10;
+  undefined8 *puVar11;
   undefined1 auStackY_1d08 [32];
   GfxCmdBufSourceState *local_1c78;
   GfxCmdBufState *pGStack_1c70;
@@ -6636,128 +6680,128 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
   uStack_48 = 0x140afa36f;
   local_19a8 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_1d08;
-  GVar2 = param_4->passIndex;
-  uVar13 = (ulonglong)GVar2;
+  passIndex = gpConfig->passIndex;
+  uVar10 = (ulonglong)passIndex;
   Sys_ProfBeginNamedEvent(0xff800000,"RB_GP_ProcessSurfs");
-  if ((param_2->viewportFeatures).m_useTaskGraphRender != 0) {
-    bVar6 = R_IsLockedGfxImmediateContext();
-    if (!bVar6) {
+  if ((viewInfo->viewportFeatures).m_useTaskGraphRender != 0) {
+    bVar5 = R_IsLockedGfxImmediateContext();
+    if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
     R_UnlockGfxImmediateContext();
   }
-  bVar6 = R_IsLockedGfxImmediateContext();
-  if (bVar6) {
+  bVar5 = R_IsLockedGfxImmediateContext();
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  Sys_WaitWorkerCmdsOnlyOfType(s_passIndexToWrkCmdMap[uVar13]);
-  bVar6 = R_IsLockedGfxImmediateContext();
-  if (bVar6) {
+  Sys_WaitWorkerCmdsOnlyOfType(s_passIndexToWrkCmdMap[uVar10]);
+  bVar5 = R_IsLockedGfxImmediateContext();
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  if ((param_2->viewportFeatures).m_useTaskGraphRender != 0) {
+  if ((viewInfo->viewportFeatures).m_useTaskGraphRender != 0) {
     R_LockGfxImmediateContext();
   }
-  pGVar9 = *(GfxDevice **)&param_1->state->field_0x550;
-  R_LockIfGfxImmediateContext(pGVar9);
-  lVar10 = (ulonglong)param_3->smpFrame * 0x5040;
-  if (((*(int *)(lVar10 + 0x149e4e384 + uVar13 * 0x2180) == 0) &&
-      (*(int *)(lVar10 + 0x149e4e340 + uVar13 * 0x2180) < 1)) ||
-     (s_gpBackendFrameData[param_3->smpFrame].gpBackendPass[uVar13].batchCount == 0))
+  device = *(GfxDevice **)&gfxContext->state->field_0x550;
+  R_LockIfGfxImmediateContext(device);
+  lVar8 = (ulonglong)data->smpFrame * 0x5040;
+  if (((*(int *)(lVar8 + 0x149e4e384 + uVar10 * 0x2180) == 0) &&
+      (*(int *)(lVar8 + 0x149e4e340 + uVar10 * 0x2180) < 1)) ||
+     (s_gpBackendFrameData[data->smpFrame].gpBackendPass[uVar10].batchCount == 0))
   goto LAB_140afca1e;
-  pGVar11 = param_1->state;
-  R_InitGfxComputeCmdBufState(&local_a48,pGVar11);
-  R_GfxComputeWaitForGraphics(pGVar11);
+  refGfxState = gfxContext->state;
+  R_InitGfxComputeCmdBufState(&local_a48,refGfxState);
+  R_GfxComputeWaitForGraphics(refGfxState);
   R_ProfBeginNamedEvent((CmdBufState *)&local_a48,"Begin GPU pipeline backend");
   R_GPU_BeginTimer(GPU_TIMER_GP_TRIANGLE_PASS);
-  pRVar7 = &(param_2->sceneRtInput).m_gpIndexBuffer;
-  local_1b28.m_surfaceID = *(ushort *)&pRVar7->field_0x0;
-  local_1b28._2_6_ = *(undefined6 *)&pRVar7->field_0x2;
-  local_1b28.m_tracking.m_allocCounter = *(uint *)&(param_2->sceneRtInput).m_gpIndexBuffer.field_0x8
-  ;
-  local_1b28.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_gpIndexBuffer.field_0xc;
-  local_1b28.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_gpIndexBuffer.field_0x10;
-  local_1b28.m_tracking.m_location = *(char **)&(param_2->sceneRtInput).m_gpIndexBuffer.field_0x18;
-  local_1b08.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0x0;
-  local_1b08._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0x2;
+  pRVar6 = &(viewInfo->sceneRtInput).m_gpIndexBuffer;
+  local_1b28.m_surfaceID = *(ushort *)&pRVar6->field_0x0;
+  local_1b28._2_6_ = *(undefined6 *)&pRVar6->field_0x2;
+  local_1b28.m_tracking.m_allocCounter =
+       *(uint *)&(viewInfo->sceneRtInput).m_gpIndexBuffer.field_0x8;
+  local_1b28.m_tracking._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_gpIndexBuffer.field_0xc;
+  local_1b28.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_gpIndexBuffer.field_0x10;
+  local_1b28.m_tracking.m_location = *(char **)&(viewInfo->sceneRtInput).m_gpIndexBuffer.field_0x18;
+  local_1b08.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0x0;
+  local_1b08._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0x2;
   local_1b08.m_tracking.m_allocCounter =
-       *(uint *)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0x8;
+       *(uint *)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0x8;
   local_1b08.m_tracking._4_4_ =
-       *(undefined4 *)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0xc;
+       *(undefined4 *)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0xc;
   local_1b08.m_tracking.m_name =
-       *(char **)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0x10;
+       *(char **)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0x10;
   local_1b08.m_tracking.m_location =
-       *(char **)&(param_2->sceneRtInput).m_gpIndirectArgsBuffer.field_0x18;
-  local_1b68.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0x0;
-  local_1b68._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0x2;
+       *(char **)&(viewInfo->sceneRtInput).m_gpIndirectArgsBuffer.field_0x18;
+  local_1b68.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0x0;
+  local_1b68._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0x2;
   local_1b68.m_tracking.m_allocCounter =
-       *(uint *)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0x8;
+       *(uint *)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0x8;
   local_1b68.m_tracking._4_4_ =
-       *(undefined4 *)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0xc;
-  local_1b68.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0x10
-  ;
+       *(undefined4 *)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0xc;
+  local_1b68.m_tracking.m_name =
+       *(char **)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0x10;
   local_1b68.m_tracking.m_location =
-       *(char **)&(param_2->sceneRtInput).m_gpPerSurfDataBuffer.field_0x18;
-  local_1a28._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer;
-  local_1a28._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x8
-  ;
+       *(char **)&(viewInfo->sceneRtInput).m_gpPerSurfDataBuffer.field_0x18;
+  local_1a28._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer;
+  local_1a28._8_8_ =
+       *(undefined8 *)&(viewInfo->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x8;
   local_1a28._16_8_ =
-       *(undefined8 *)&(param_2->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x10;
+       *(undefined8 *)&(viewInfo->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x10;
   local_1a28._24_8_ =
-       *(undefined8 *)&(param_2->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x18;
+       *(undefined8 *)&(viewInfo->sceneRtInput).m_gpBatchSubMeshOffsetsBuffer.field_0x18;
   local_1b88.source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer;
   local_1b88.state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x8;
-  pcStack_1b78 = *(char **)&(param_2->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x10;
-  pcStack_1b70 = *(char **)&(param_2->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x18;
-  local_1a88[0].source = *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpSubMeshCountBuffer;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x8;
+  pcStack_1b78 = *(char **)&(viewInfo->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x10;
+  pcStack_1b70 = *(char **)&(viewInfo->sceneRtInput).m_gpSubMeshWorkgroupArgsBuffer.field_0x18;
+  local_1a88[0].source = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpSubMeshCountBuffer;
   local_1a88[0].state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpSubMeshCountBuffer.field_0x8;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpSubMeshCountBuffer.field_0x8;
   local_1a88[1].source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpSubMeshCountBuffer.field_0x10;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpSubMeshCountBuffer.field_0x10;
   local_1a88[1].state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpSubMeshCountBuffer.field_0x18;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpSubMeshCountBuffer.field_0x18;
   local_1ba8.source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpClusterPassIndirectArgsBuffer;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpClusterPassIndirectArgsBuffer;
   local_1ba8.state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x8;
-  pcStack_1b98 = *(char **)&(param_2->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x10;
-  pcStack_1b90 = *(char **)&(param_2->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x18;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x8;
+  pcStack_1b98 = *(char **)&(viewInfo->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x10;
+  pcStack_1b90 = *(char **)&(viewInfo->sceneRtInput).m_gpClusterPassIndirectArgsBuffer.field_0x18;
   local_1a68[0].source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer;
   local_1a68[0].state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x8;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x8;
   local_1a68[1].source =
        *(GfxCmdBufSourceState **)
-        &(param_2->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x10;
+        &(viewInfo->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x10;
   local_1a68[1].state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x18;
-  local_1a48.source = *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpPrevCulledSubMeshBuffer
-  ;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpClusterPPSumIndirectArgsBuffer.field_0x18;
+  local_1a48.source =
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpPrevCulledSubMeshBuffer;
   local_1a48.state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x8;
-  pcStack_1a38 = *(char **)&(param_2->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x10;
-  pcStack_1a30 = *(char **)&(param_2->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x18;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x8;
+  pcStack_1a38 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x10;
+  pcStack_1a30 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevCulledSubMeshBuffer.field_0x18;
   local_1ac8.source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer;
   local_1ac8.state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x8;
-  pcStack_1ab8 = *(char **)&(param_2->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x10;
-  pcStack_1ab0 = *(char **)&(param_2->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x18;
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x8;
+  pcStack_1ab8 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x10;
+  pcStack_1ab0 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevSubMeshClusterOffsetsBuffer.field_0x18;
   local_1aa8.source =
-       *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_gpPrevCulledTriClusterBuffer;
+       *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_gpPrevCulledTriClusterBuffer;
   local_1aa8.state =
-       *(GfxCmdBufState **)&(param_2->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x8;
-  pcStack_1a98 = *(char **)&(param_2->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x10;
-  pcStack_1a90 = *(char **)&(param_2->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x18;
-  if (*(short *)pRVar7 == 0) {
+       *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x8;
+  pcStack_1a98 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x10;
+  pcStack_1a90 = *(char **)&(viewInfo->sceneRtInput).m_gpPrevCulledTriClusterBuffer.field_0x18;
+  if (*(short *)pRVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0xd4e,
                        ASSERT_TYPE_ASSERT,"(!indexBuffer.IsNull())","%s");
@@ -6797,18 +6841,18 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0xd55,
                        ASSERT_TYPE_ASSERT,"(!clusterPPSumIndirectArgsBuffer.IsNull())","%s");
   }
-  if (param_4->occlusionPass == false) {
+  if (gpConfig->occlusionPass == false) {
     local_b68[0] = 0;
     local_b60 = 0;
     local_b58 = (undefined1  [16])0x0;
-    puVar14 = (undefined8 *)local_b68;
+    puVar11 = (undefined8 *)local_b68;
   }
   else {
-    local_ac8 = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt;
-    uStack_ac0 = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-    uStack_ab8 = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-    uStack_ab0 = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x18;
-    puVar14 = &local_ac8;
+    local_ac8 = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt;
+    uStack_ac0 = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+    uStack_ab8 = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+    uStack_ab0 = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x18;
+    puVar11 = &local_ac8;
   }
   R_RT_CreateBufferInternal
             (&local_b48,4,1,GFX_DATA_FORMAT_R32_UINT,R_RT_Flag_BufferRaw|R_RT_Flag_RWView,
@@ -6820,10 +6864,10 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
              R_RT_FlagInternal_None,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              "SModel Surf Count Buffer",0,(R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3418)");
-  if (param_4->skipPerSurfData == false) {
+  if (gpConfig->skipPerSurfData == false) {
     R_GPU_BeginTimer(GPU_TIMER_GENERATE_CLUTTER);
     if (((((rgp.world)->smodels).clutterCollectionCount != 0) &&
-        (param_4->passIndex == GFX_GP_PASS_CAMERA)) &&
+        (gpConfig->passIndex == GFX_GP_PASS_CAMERA)) &&
        ((r_st_clutterEnable->current).enabled != false)) {
       R_HW_AddResourceTransition
                 ((CmdBufState *)&local_a48,
@@ -6835,8 +6879,8 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
                  (GfxWrappedBuffer *)&((rgp.world)->smodels).smodelInstanceDataBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      iVar3 = *(int *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView.field_0x10;
-      if (((iVar3 != 3) && (iVar3 != 0)) &&
+      iVar2 = *(int *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView.field_0x10;
+      if (((iVar2 != 3) && (iVar2 != 0)) &&
          ((((rgp.world)->smodels).clutterTintDataBuffer._padding_ != 0 &&
           (1 < (uint)((rgp.world)->smodels).clutterTintDataBuffer._padding_)))) {
         R_HW_AddResourceTransition
@@ -6846,9 +6890,9 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
       }
       R_FlushResourceTransitions((CmdBufState *)&local_a48);
-      R_GP_GenerateClutter(&local_a48,param_3,0,false);
-      iVar3 = *(int *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView.field_0x10;
-      if ((((iVar3 != 3) && (iVar3 != 0)) &&
+      R_GP_GenerateClutter(&local_a48,data,0,false);
+      iVar2 = *(int *)&((rgp.world)->smodels).clutterTintDataBuffer.rwView.field_0x10;
+      if ((((iVar2 != 3) && (iVar2 != 0)) &&
           (((rgp.world)->smodels).clutterTintDataBuffer._padding_ != 0)) &&
          (1 < (uint)((rgp.world)->smodels).clutterTintDataBuffer._padding_)) {
         R_HW_AddResourceTransition
@@ -6868,7 +6912,7 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
                  0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_FlushResourceTransitions((CmdBufState *)&local_a48);
-      RB_ST_ClutterUpdateStats(&local_a48,param_3);
+      RB_ST_ClutterUpdateStats(&local_a48,data);
     }
     R_GPU_EndTimer();
     local_1768._0_8_ = local_b28._0_8_;
@@ -6905,14 +6949,14 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
     local_1688.m_tracking._4_4_ = local_1b68.m_tracking._4_4_;
     local_1688.m_tracking.m_name = local_1b68.m_tracking.m_name;
     local_1688.m_tracking.m_location = local_1b68.m_tracking.m_location;
-    local_19c8.source = param_1->source;
-    local_19c8.state = param_1->state;
-    RB_GP_GenerateSurfs(&local_19c8,&local_a48,param_3,GVar2,(R_RT_BufferHandle *)&local_1688,
+    local_19c8.source = gfxContext->source;
+    local_19c8.state = gfxContext->state;
+    RB_GP_GenerateSurfs(&local_19c8,&local_a48,data,passIndex,(R_RT_BufferHandle *)&local_1688,
                         &local_16a8,(R_RT_BufferHandle *)&local_16c8,
                         (R_RT_BufferHandle *)&local_16e8,(R_RT_BufferHandle *)&local_1708,
                         (R_RT_BufferHandle *)&local_1728,&local_1748,&local_1768);
   }
-  if (param_4->reusePrepassVisData == false) {
+  if (gpConfig->reusePrepassVisData == false) {
     local_1ae8 = local_1a48.source;
     pGStack_1ae0 = local_1a48.state;
     pcStack_1ad8 = pcStack_1a38;
@@ -6927,36 +6971,36 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
     pcStack_1b30 = pcStack_1a90;
   }
   else {
-    pRVar7 = R_RT_CreateBufferInternal
+    pRVar6 = R_RT_CreateBufferInternal
                        (&local_aa8,8,0x10000,GFX_DATA_FORMAT_R32_UINT,
                         R_RT_Flag_BufferStructured|R_RT_Flag_RWView,R_RT_FlagInternal_None,
                         D3D12_RESOURCE_STATE_UNORDERED_ACCESS,"Culled SubMesh Buffer",0,
                         (R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
                         "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3444)");
-    local_1ae8 = *(GfxCmdBufSourceState **)pRVar7;
-    pGStack_1ae0 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-    pcStack_1ad8 = *(char **)&pRVar7->field_0x10;
-    pcStack_1ad0 = *(char **)&pRVar7->field_0x18;
-    pRVar7 = R_RT_CreateBufferInternal
+    local_1ae8 = *(GfxCmdBufSourceState **)pRVar6;
+    pGStack_1ae0 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+    pcStack_1ad8 = *(char **)&pRVar6->field_0x10;
+    pcStack_1ad0 = *(char **)&pRVar6->field_0x18;
+    pRVar6 = R_RT_CreateBufferInternal
                        (&local_a88,4,0x10001,GFX_DATA_FORMAT_R32_UINT,
                         R_RT_Flag_BufferRaw|R_RT_Flag_RWView,R_RT_FlagInternal_None,
                         D3D12_RESOURCE_STATE_UNORDERED_ACCESS,"SubMesh Cluster Offsets Buffer",0,
                         (R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
                         "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3445)");
-    local_1c78 = *(GfxCmdBufSourceState **)pRVar7;
-    pGStack_1c70 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-    pcStack_1c68 = *(char **)&pRVar7->field_0x10;
-    pcStack_1c60 = *(char **)&pRVar7->field_0x18;
-    pRVar7 = R_RT_CreateBufferInternal
+    local_1c78 = *(GfxCmdBufSourceState **)pRVar6;
+    pGStack_1c70 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+    pcStack_1c68 = *(char **)&pRVar6->field_0x10;
+    pcStack_1c60 = *(char **)&pRVar6->field_0x18;
+    pRVar6 = R_RT_CreateBufferInternal
                        (&local_a68,8,0x40000,GFX_DATA_FORMAT_R32_UINT,
                         R_RT_Flag_BufferStructured|R_RT_Flag_RWView,R_RT_FlagInternal_None,
                         D3D12_RESOURCE_STATE_UNORDERED_ACCESS,"Culled Tri Cluster Buffer",0,
                         (R_RT_Placement *)0x0,(R_RT_TiledPlacement *)0x0,
                         "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp(3446)");
-    local_1b48 = *(GfxCmdBufSourceState **)pRVar7;
-    pGStack_1b40 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-    pcStack_1b38 = *(char **)&pRVar7->field_0x10;
-    pcStack_1b30 = *(char **)&pRVar7->field_0x18;
+    local_1b48 = *(GfxCmdBufSourceState **)pRVar6;
+    pGStack_1b40 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+    pcStack_1b38 = *(char **)&pRVar6->field_0x10;
+    pcStack_1b30 = *(char **)&pRVar6->field_0x18;
   }
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_ba8,4,0x10000,GFX_DATA_FORMAT_R32_UINT,
@@ -6985,10 +7029,10 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
   local_1608._8_8_ = (ulonglong)uStack_1994 << 0x20;
   local_1608._16_8_ = 0;
   local_1608._24_8_ = 0;
-  local_15e8._0_8_ = *puVar14;
-  local_15e8._8_8_ = puVar14[1];
-  local_15e8._16_8_ = puVar14[2];
-  local_15e8._24_8_ = puVar14[3];
+  local_15e8._0_8_ = *puVar11;
+  local_15e8._8_8_ = puVar11[1];
+  local_15e8._16_8_ = puVar11[2];
+  local_15e8._24_8_ = puVar11[3];
   local_15c8 = local_1ac8.source;
   pGStack_15c0 = local_1ac8.state;
   pcStack_15b8 = pcStack_1ab8;
@@ -7011,7 +7055,7 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
   pGStack_1540 = local_1ba8.state;
   pcStack_1538 = pcStack_1b98;
   pcStack_1530 = pcStack_1b90;
-  R_GP_CullClusters(&local_a48,param_3,param_2,GVar2,param_4->reusePrepassVisData,false,
+  R_GP_CullClusters(&local_a48,data,viewInfo,passIndex,gpConfig->reusePrepassVisData,false,
                     (R_RT_BufferHandle *)&local_1548,(R_RT_BufferHandle *)&local_1568,
                     (R_RT_BufferHandle *)&local_1588,(R_RT_BufferHandle *)&local_15a8,
                     (R_RT_BufferHandle *)&local_15c8,&local_15e8,&local_1608,
@@ -7050,7 +7094,7 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
   pGStack_14a0 = local_1a68[0].state;
   uStack_1498 = local_1a68[1].source;
   uStack_1490 = local_1a68[1].state;
-  R_GP_PrefixSum256(&local_a48,param_3,GVar2,0,(R_RT_BufferHandle *)&local_14a8,
+  R_GP_PrefixSum256(&local_a48,data,passIndex,0,(R_RT_BufferHandle *)&local_14a8,
                     (R_RT_BufferHandle *)&local_14c8,&local_14e8,(R_RT_BufferHandle *)&local_1508);
   R_RT_CreateBufferInternal
             ((R_RT_BufferHandle *)&local_be8,0xc,1,GFX_DATA_FORMAT_R32_UINT,
@@ -7102,7 +7146,7 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
   uStack_13d8 = local_1a88[1].source;
   uStack_13d0 = local_1a88[1].state;
   R_GP_InitIndirectArgsFromPrefixSum
-            (&local_a48,param_3,GVar2,0,0x200,0x10000,0x40000,(R_RT_BufferHandle *)&local_13e8,
+            (&local_a48,data,passIndex,0,0x200,0x10000,0x40000,(R_RT_BufferHandle *)&local_13e8,
              (R_RT_BufferHandle *)&local_1408,&local_1428,(R_RT_BufferHandle *)&local_1448,
              (R_RT_BufferHandle *)&local_1468);
   R_RT_CreateBufferInternal
@@ -7126,8 +7170,8 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_FlushResourceTransitions((CmdBufState *)&local_a48);
-  uVar4 = param_3->smpFrame;
-  if (param_4->reusePrepassVisData == false) {
+  uVar3 = data->smpFrame;
+  if (gpConfig->reusePrepassVisData == false) {
     local_11c8.m_surfaceID = local_c48.m_surfaceID;
     local_11c8._2_6_ = local_c48._2_6_;
     local_11c8.m_tracking.m_allocCounter = local_c48.m_tracking.m_allocCounter;
@@ -7156,59 +7200,59 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
     pGStack_11a0 = local_1ba8.state;
     pcStack_1198 = pcStack_1b98;
     pcStack_1190 = pcStack_1b90;
-    if (((s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].dynSurfCount != 0) ||
-        (0 < s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].visibleSModelCollectionCount)) &&
-       (s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].batchCount != 0)) {
+    if (((s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].dynSurfCount != 0) ||
+        (0 < s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].visibleSModelCollectionCount)) &&
+       (s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].batchCount != 0)) {
       local_c08 = (uint)(rg.gpuCullTriSModels != false);
       local_c04 = (uint)(rg.gpuCullTriRigidModels != false);
       local_c00 = (uint)(rg.gpuCullTriSkinnedModels != false);
       local_bf8 = rg.gpuCullTriMinThreshold;
       local_bf4 = rg.gpuCullClusterMinThreshold;
       R_UploadAndSetComputeConstants(&local_a48,7,&local_c08,0x20,(void *)0x0);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1248);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1248);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c08 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c08 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x13,1,&local_1c08);
-      pRVar8 = R_RT_Handle::GetSurface(&local_1228);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(&local_1228);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c00 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c00 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,2,1,&local_1c00);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1208);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1208);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1bf8 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1bf8 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x14,1,&local_1bf8);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_11e8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_11e8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1bf0 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1bf0 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x15,1,&local_1bf0);
-      pRVar8 = R_RT_Handle::GetSurface(&local_11c8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(&local_11c8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1be8 = (GfxShaderBufferRWView *)((longlong)&pRVar8->field19_0x438 + 0x20);
+      local_1be8 = (GfxShaderBufferRWView *)((longlong)&pRVar7->field19_0x438 + 0x20);
       R_SetComputeRWViewsWithCounters(&local_a48,5,1,&local_1be8,(uint *)0x0);
       R_SetComputeShader(&local_a48,rgp.gpClusterWorkgroupGenPass);
       this = (R_RT_Handle *)&local_11a8;
@@ -7266,119 +7310,119 @@ RB_GP_ProcessSurfs(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData
     pGStack_1260 = local_1ba8.state;
     pcStack_1258 = pcStack_1b98;
     pcStack_1250 = pcStack_1b90;
-    if (((s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].dynSurfCount != 0) ||
-        (0 < s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].visibleSModelCollectionCount)) &&
-       (s_gpBackendFrameData[uVar4].gpBackendPass[uVar13].batchCount != 0)) {
+    if (((s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].dynSurfCount != 0) ||
+        (0 < s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].visibleSModelCollectionCount)) &&
+       (s_gpBackendFrameData[uVar3].gpBackendPass[uVar10].batchCount != 0)) {
       local_c28 = (uint)(rg.gpuCullTriSModels != false);
       local_c24 = (uint)(rg.gpuCullTriRigidModels != false);
       local_c20 = (uint)(rg.gpuCullTriSkinnedModels != false);
       local_c18 = rg.gpuCullTriMinThreshold;
       local_c14 = rg.gpuCullClusterMinThreshold;
       R_UploadAndSetComputeConstants(&local_a48,7,&local_c28,0x20,(void *)0x0);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_13a8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_13a8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c58 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c58 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x13,1,&local_1c58);
-      pRVar8 = R_RT_Handle::GetSurface(&local_1388);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(&local_1388);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c50 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c50 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,2,1,&local_1c50);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1368);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1368);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c48 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c48 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x14,1,&local_1c48);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1348);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1348);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c40 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c40 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x15,1,&local_1c40);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1328);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1328);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c38 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c38 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x16,1,&local_1c38);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1308);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1308);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c30 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c30 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x17,1,&local_1c30);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_12e8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_12e8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c28 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+      local_1c28 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
       R_SetComputeViews(&local_a48,0x18,1,&local_1c28);
-      pRVar8 = R_RT_Handle::GetSurface(&local_12c8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(&local_12c8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c20 = (GfxShaderBufferRWView *)((longlong)&pRVar8->field19_0x438 + 0x20);
+      local_1c20 = (GfxShaderBufferRWView *)((longlong)&pRVar7->field19_0x438 + 0x20);
       R_SetComputeRWViewsWithCounters(&local_a48,5,1,&local_1c20,(uint *)0x0);
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_12a8);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_12a8);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c18 = (GfxShaderBufferRWView *)((longlong)&pRVar8->field19_0x438 + 0x20);
+      local_1c18 = (GfxShaderBufferRWView *)((longlong)&pRVar7->field19_0x438 + 0x20);
       R_SetComputeRWViewsWithCounters(&local_a48,6,1,&local_1c18,(uint *)0x0);
-      pRVar8 = R_RT_Handle::GetSurface(&local_1288);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(&local_1288);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_1c10 = (GfxShaderBufferRWView *)((longlong)&pRVar8->field19_0x438 + 0x20);
+      local_1c10 = (GfxShaderBufferRWView *)((longlong)&pRVar7->field19_0x438 + 0x20);
       R_SetComputeRWViewsWithCounters(&local_a48,7,1,&local_1c10,(uint *)0x0);
       R_SetComputeShader(&local_a48,rgp.gpClusterWorkgroupAndVisbitsGenPass);
       this = (R_RT_Handle *)&local_1268;
 LAB_140afbbf5:
-      pRVar8 = R_RT_Handle::GetSurface(this);
-      if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+      pRVar7 = R_RT_Handle::GetSurface(this);
+      if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
       R_DispatchIndirect(&local_a48,
-                         (ID3D12Resource *)(pRVar8->field19_0x438).m_color.m_fmaskImage.m_base.name,
+                         (ID3D12Resource *)(pRVar7->field19_0x438).m_color.m_fmaskImage.m_base.name,
                          0);
-      pGVar11 = param_1->state;
+      refGfxState = gfxContext->state;
     }
   }
   local_1188.m_surfaceID = local_be8.m_surfaceID;
@@ -7425,10 +7469,10 @@ LAB_140afbbf5:
   local_10e8._8_8_ = (ulonglong)uStack_1954 << 0x20;
   local_10e8._16_8_ = 0;
   local_10e8._24_8_ = 0;
-  local_10c8._0_8_ = *puVar14;
-  local_10c8._8_8_ = puVar14[1];
-  local_10c8._16_8_ = puVar14[2];
-  local_10c8._24_8_ = puVar14[3];
+  local_10c8._0_8_ = *puVar11;
+  local_10c8._8_8_ = puVar11[1];
+  local_10c8._16_8_ = puVar11[2];
+  local_10c8._24_8_ = puVar11[3];
   local_10a8.m_surfaceID = local_1b68.m_surfaceID;
   local_10a8._2_6_ = local_1b68._2_6_;
   local_10a8.m_tracking.m_allocCounter = local_1b68.m_tracking.m_allocCounter;
@@ -7447,7 +7491,7 @@ LAB_140afbbf5:
   local_1068.m_tracking._4_4_ = local_be8.m_tracking._4_4_;
   local_1068.m_tracking.m_name = local_be8.m_tracking.m_name;
   local_1068.m_tracking.m_location = local_be8.m_tracking.m_location;
-  R_GP_CullTriangles(&local_a48,param_3,param_2,GVar2,param_4->reusePrepassVisData,
+  R_GP_CullTriangles(&local_a48,data,viewInfo,passIndex,gpConfig->reusePrepassVisData,
                      (R_RT_BufferHandle *)&local_1068,(R_RT_BufferHandle *)&local_1088,
                      (R_RT_BufferHandle *)&local_10a8,&local_10c8,&local_10e8,
                      (R_RT_BufferHandle *)&local_1108,(R_RT_BufferHandle *)&local_1128);
@@ -7503,7 +7547,7 @@ LAB_140afbbf5:
   local_fa8.m_tracking._4_4_ = local_b88.m_tracking._4_4_;
   local_fa8.m_tracking.m_name = local_b88.m_tracking.m_name;
   local_fa8.m_tracking.m_location = local_b88.m_tracking.m_location;
-  R_GP_PrefixSum512(&local_a48,param_3,GVar2,0,(R_RT_BufferHandle *)&local_fa8,
+  R_GP_PrefixSum512(&local_a48,data,passIndex,0,(R_RT_BufferHandle *)&local_fa8,
                     (R_RT_BufferHandle *)&local_fc8,&local_fe8,(R_RT_BufferHandle *)&local_1008);
   local_f88.m_surfaceID = local_1b28.m_surfaceID;
   local_f88._2_6_ = local_1b28._2_6_;
@@ -7562,7 +7606,7 @@ LAB_140afbbf5:
   local_ea8._16_8_ = local_1a28._16_8_;
   local_ea8._24_8_ = local_1a28._24_8_;
   R_GP_InitDrawIndirectArgs
-            (&local_a48,param_3,GVar2,true,&local_ea8,(R_RT_BufferHandle *)&local_ec8,
+            (&local_a48,data,passIndex,true,&local_ea8,(R_RT_BufferHandle *)&local_ec8,
              (R_RT_BufferHandle *)&local_ee8,(R_RT_BufferHandle *)&local_f08);
   local_e08.m_surfaceID = local_1b28.m_surfaceID;
   local_e08._2_6_ = local_1b28._2_6_;
@@ -7598,71 +7642,71 @@ LAB_140afbbf5:
   local_de8.m_tracking._4_4_ = local_be8.m_tracking._4_4_;
   local_de8.m_tracking.m_name = local_be8.m_tracking.m_name;
   local_de8.m_tracking.m_location = local_be8.m_tracking.m_location;
-  uVar12 = (ulonglong)param_3->smpFrame;
-  if (((s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].dynSurfCount != 0) ||
-      (0 < s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].visibleSModelCollectionCount)) &&
-     (s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].batchCount != 0)) {
-    pRVar8 = R_RT_Handle::GetSurface(&local_e88);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+  uVar9 = (ulonglong)data->smpFrame;
+  if (((s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].dynSurfCount != 0) ||
+      (0 < s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].visibleSModelCollectionCount)) &&
+     (s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].batchCount != 0)) {
+    pRVar7 = R_RT_Handle::GetSurface(&local_e88);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_1be0 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+    local_1be0 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
     R_SetComputeViews(&local_a48,0xd,1,&local_1be0);
-    pRVar8 = R_RT_Handle::GetSurface(&local_e68);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+    pRVar7 = R_RT_Handle::GetSurface(&local_e68);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_1bd8 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+    local_1bd8 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
     R_SetComputeViews(&local_a48,2,1,&local_1bd8);
     local_1bd0 = (GfxShaderBufferView *)&gfxBuf.unifiedIndexBuffer._padding_;
     R_SetComputeViews(&local_a48,9,1,&local_1bd0);
     local_1bc8 = (GfxShaderBufferView *)&gfxBuf.uibVirtPageTableBuffer._padding_;
     R_SetComputeViews(&local_a48,10,1,&local_1bc8);
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e48);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_e48);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_1bc0 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+    local_1bc0 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
     R_SetComputeViews(&local_a48,0xe,1,&local_1bc0);
-    pRVar8 = R_RT_Handle::GetSurface(&local_e28);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+    pRVar7 = R_RT_Handle::GetSurface(&local_e28);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_1bb8 = (GfxShaderBufferView *)((longlong)&pRVar8->field19_0x438 + 8);
+    local_1bb8 = (GfxShaderBufferView *)((longlong)&pRVar7->field19_0x438 + 8);
     R_SetComputeViews(&local_a48,0xf,1,&local_1bb8);
-    pRVar8 = R_RT_Handle::GetSurface(&local_e08);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+    pRVar7 = R_RT_Handle::GetSurface(&local_e08);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_1bb0 = (GfxShaderBufferRWView *)((longlong)&pRVar8->field19_0x438 + 0x20);
+    local_1bb0 = (GfxShaderBufferRWView *)((longlong)&pRVar7->field19_0x438 + 0x20);
     R_SetComputeRWViewsWithCounters(&local_a48,0,1,&local_1bb0,(uint *)0x0);
     R_SetComputeShader(&local_a48,rgp.gpIndexedTriangleExpandPass);
-    pRVar8 = R_RT_Handle::GetSurface(&local_de8);
-    if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+    pRVar7 = R_RT_Handle::GetSurface(&local_de8);
+    if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
     R_DispatchIndirect(&local_a48,
-                       (ID3D12Resource *)(pRVar8->field19_0x438).m_color.m_fmaskImage.m_base.name,0)
+                       (ID3D12Resource *)(pRVar7->field19_0x438).m_color.m_fmaskImage.m_base.name,0)
     ;
-    uVar12 = (ulonglong)param_3->smpFrame;
+    uVar9 = (ulonglong)data->smpFrame;
   }
   local_dc8.m_surfaceID = local_1b28.m_surfaceID;
   local_dc8._2_6_ = local_1b28._2_6_;
@@ -7690,10 +7734,10 @@ LAB_140afbbf5:
   local_1b28.m_tracking.m_name = local_c68.m_tracking.m_name;
   local_1b28.m_tracking.m_location = local_c68.m_tracking.m_location;
   if (((rg.stats != (trStatistics_t *)0x0) && ((r_gpShowStats->current).integer != 0)) &&
-     (((s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].dynSurfCount != 0 ||
-       (0 < s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].visibleSModelCollectionCount)) &&
-      (s_gpBackendFrameData[uVar12].gpBackendPass[uVar13].batchCount != 0)))) {
-    if (param_4->occlusionPass == false) {
+     (((s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].dynSurfCount != 0 ||
+       (0 < s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].visibleSModelCollectionCount)) &&
+      (s_gpBackendFrameData[uVar9].gpBackendPass[uVar10].batchCount != 0)))) {
+    if (gpConfig->occlusionPass == false) {
       local_d08.m_surfaceID = local_1b08.m_surfaceID;
       local_d08._2_6_ = local_1b08._2_6_;
       local_d08.m_tracking.m_allocCounter = local_1b08.m_tracking.m_allocCounter;
@@ -7723,13 +7767,13 @@ LAB_140afbbf5:
       local_1928._16_8_ = local_1a28._16_8_;
       local_1928._24_8_ = local_1a28._24_8_;
       R_GP_ReadBackGPStats_PreOcclusion
-                (&local_a48,param_3,GVar2,&local_1928,(R_RT_BufferHandle *)&local_c88,
+                (&local_a48,data,passIndex,&local_1928,(R_RT_BufferHandle *)&local_c88,
                  (R_RT_BufferHandle *)&local_ca8,&local_cc8,&local_ce8,
                  (R_RT_BufferHandle *)&local_d08);
-      if (GVar2 == GFX_GP_PASS_SHADOWS) goto LAB_140afc762;
+      if (passIndex == GFX_GP_PASS_SHADOWS) goto LAB_140afc762;
     }
     else {
-      if (GVar2 != GFX_GP_PASS_CAMERA) {
+      if (passIndex != GFX_GP_PASS_CAMERA) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_pipeline.cpp",0xbce
                            ,ASSERT_TYPE_ASSERT,"(passIndex == GFX_GP_PASS_CAMERA)","%s");
@@ -7755,52 +7799,52 @@ LAB_140afbbf5:
       local_d28._16_8_ = local_1a28._16_8_;
       local_d28._24_8_ = local_1a28._24_8_;
       R_GP_ReadBackGPStats_PostOcclusion
-                (&local_a48,param_3,0,&local_d28,(R_RT_BufferHandle *)&local_d48,
+                (&local_a48,data,0,&local_d28,(R_RT_BufferHandle *)&local_d48,
                  (R_RT_BufferHandle *)&local_d68,(R_RT_BufferHandle *)&local_d88);
 LAB_140afc762:
-      GPReadBackRing::GPUCopyToRingBuffer(s_gpReadBackRing + uVar13,&local_a48);
+      GPReadBackRing::GPUCopyToRingBuffer(s_gpReadBackRing + uVar10,&local_a48);
     }
-    R_CollectGPBackendStats(s_gpBackendFrameData[uVar12].gpBackendPass + uVar13);
+    R_CollectGPBackendStats(s_gpBackendFrameData[uVar9].gpBackendPass + uVar10);
   }
   R_GPU_EndTimer();
   R_ProfEndNamedEvent((CmdBufState *)&local_a48);
   R_ComputeWaitForCompute(&local_a48,PIPE_FLUSH_PARTIAL);
-  if (param_4->reusePrepassVisData != false) {
+  if (gpConfig->reusePrepassVisData != false) {
     local_1908 = local_1ae8;
     pGStack_1900 = pGStack_1ae0;
     pcStack_18f8 = pcStack_1ad8;
     pcStack_18f0 = pcStack_1ad0;
-    local_19f8.source = param_1->source;
-    local_19f8.state = param_1->state;
+    local_19f8.source = gfxContext->source;
+    local_19f8.state = gfxContext->state;
     R_RT_Destroy(&local_19f8,(R_RT_BufferHandle *)&local_1908);
     local_18e8 = local_1c78;
     pGStack_18e0 = pGStack_1c70;
     pcStack_18d8 = pcStack_1c68;
     pcStack_18d0 = pcStack_1c60;
-    local_19e8.source = param_1->source;
-    local_19e8.state = param_1->state;
+    local_19e8.source = gfxContext->source;
+    local_19e8.state = gfxContext->state;
     R_RT_Destroy(&local_19e8,(R_RT_BufferHandle *)&local_18e8);
     local_18c8 = local_1b48;
     pGStack_18c0 = pGStack_1b40;
     pcStack_18b8 = pcStack_1b38;
     pcStack_18b0 = pcStack_1b30;
-    local_19d8.source = param_1->source;
-    local_19d8.state = param_1->state;
+    local_19d8.source = gfxContext->source;
+    local_19d8.state = gfxContext->state;
     R_RT_Destroy(&local_19d8,(R_RT_BufferHandle *)&local_18c8);
   }
   local_18a8._0_8_ = local_b48._0_8_;
   local_18a8._8_8_ = local_b48._8_8_;
   local_18a8._16_8_ = local_b48._16_8_;
   local_18a8._24_8_ = local_b48._24_8_;
-  local_19b8.source = param_1->source;
-  local_19b8.state = param_1->state;
+  local_19b8.source = gfxContext->source;
+  local_19b8.state = gfxContext->state;
   R_RT_Destroy(&local_19b8,&local_18a8);
   local_1888._0_8_ = local_b28._0_8_;
   local_1888._8_8_ = local_b28._8_8_;
   local_1888._16_8_ = local_b28._16_8_;
   local_1888._24_8_ = local_b28._24_8_;
-  local_1938.source = param_1->source;
-  local_1938.state = param_1->state;
+  local_1938.source = gfxContext->source;
+  local_1938.state = gfxContext->state;
   R_RT_Destroy(&local_1938,&local_1888);
   local_1868.m_surfaceID = local_ba8.m_surfaceID;
   local_1868._2_6_ = local_ba8._2_6_;
@@ -7808,15 +7852,15 @@ LAB_140afc762:
   local_1868.m_tracking._4_4_ = local_ba8.m_tracking._4_4_;
   local_1868.m_tracking.m_name = local_ba8.m_tracking.m_name;
   local_1868.m_tracking.m_location = local_ba8.m_tracking.m_location;
-  local_1a08.source = param_1->source;
-  local_1a08.state = param_1->state;
+  local_1a08.source = gfxContext->source;
+  local_1a08.state = gfxContext->state;
   R_RT_Destroy(&local_1a08,(R_RT_BufferHandle *)&local_1868);
   local_1848._0_8_ = local_b08._0_8_;
   local_1848._8_8_ = local_b08._8_8_;
   local_1848._16_8_ = local_b08._16_8_;
   local_1848._24_8_ = local_b08._24_8_;
-  local_1a48.source = param_1->source;
-  local_1a48.state = param_1->state;
+  local_1a48.source = gfxContext->source;
+  local_1a48.state = gfxContext->state;
   R_RT_Destroy(&local_1a48,&local_1848);
   local_1828.m_surfaceID = local_be8.m_surfaceID;
   local_1828._2_6_ = local_be8._2_6_;
@@ -7824,8 +7868,8 @@ LAB_140afc762:
   local_1828.m_tracking._4_4_ = local_be8.m_tracking._4_4_;
   local_1828.m_tracking.m_name = local_be8.m_tracking.m_name;
   local_1828.m_tracking.m_location = local_be8.m_tracking.m_location;
-  local_1ac8.source = param_1->source;
-  local_1ac8.state = param_1->state;
+  local_1ac8.source = gfxContext->source;
+  local_1ac8.state = gfxContext->state;
   R_RT_Destroy(&local_1ac8,(R_RT_BufferHandle *)&local_1828);
   local_1808.m_surfaceID = local_b88.m_surfaceID;
   local_1808._2_6_ = local_b88._2_6_;
@@ -7833,8 +7877,8 @@ LAB_140afc762:
   local_1808.m_tracking._4_4_ = local_b88.m_tracking._4_4_;
   local_1808.m_tracking.m_name = local_b88.m_tracking.m_name;
   local_1808.m_tracking.m_location = local_b88.m_tracking.m_location;
-  local_1aa8.source = param_1->source;
-  local_1aa8.state = param_1->state;
+  local_1aa8.source = gfxContext->source;
+  local_1aa8.state = gfxContext->state;
   R_RT_Destroy(&local_1aa8,(R_RT_BufferHandle *)&local_1808);
   local_17e8.m_surfaceID = local_c48.m_surfaceID;
   local_17e8._2_6_ = local_c48._2_6_;
@@ -7842,8 +7886,8 @@ LAB_140afc762:
   local_17e8.m_tracking._4_4_ = local_c48.m_tracking._4_4_;
   local_17e8.m_tracking.m_name = local_c48.m_tracking.m_name;
   local_17e8.m_tracking.m_location = local_c48.m_tracking.m_location;
-  local_1a88[0].source = param_1->source;
-  local_1a88[0].state = param_1->state;
+  local_1a88[0].source = gfxContext->source;
+  local_1a88[0].state = gfxContext->state;
   R_RT_Destroy(local_1a88,(R_RT_BufferHandle *)&local_17e8);
   local_17c8.m_surfaceID = local_bc8.m_surfaceID;
   local_17c8._2_6_ = local_bc8._2_6_;
@@ -7851,15 +7895,15 @@ LAB_140afc762:
   local_17c8.m_tracking._4_4_ = local_bc8.m_tracking._4_4_;
   local_17c8.m_tracking.m_name = local_bc8.m_tracking.m_name;
   local_17c8.m_tracking.m_location = local_bc8.m_tracking.m_location;
-  local_1a68[0].source = param_1->source;
-  local_1a68[0].state = param_1->state;
+  local_1a68[0].source = gfxContext->source;
+  local_1a68[0].state = gfxContext->state;
   R_RT_Destroy(local_1a68,(R_RT_BufferHandle *)&local_17c8);
   local_17a8._0_8_ = local_ae8._0_8_;
   local_17a8._8_8_ = local_ae8._8_8_;
   local_17a8._16_8_ = local_ae8._16_8_;
   local_17a8._24_8_ = local_ae8._24_8_;
-  local_1ba8.source = param_1->source;
-  local_1ba8.state = param_1->state;
+  local_1ba8.source = gfxContext->source;
+  local_1ba8.state = gfxContext->state;
   R_RT_Destroy(&local_1ba8,&local_17a8);
   local_1788.m_surfaceID = local_c68.m_surfaceID;
   local_1788._2_6_ = local_c68._2_6_;
@@ -7867,13 +7911,13 @@ LAB_140afc762:
   local_1788.m_tracking._4_4_ = local_c68.m_tracking._4_4_;
   local_1788.m_tracking.m_name = local_c68.m_tracking.m_name;
   local_1788.m_tracking.m_location = local_c68.m_tracking.m_location;
-  local_1b88.source = param_1->source;
-  local_1b88.state = param_1->state;
+  local_1b88.source = gfxContext->source;
+  local_1b88.state = gfxContext->state;
   R_RT_Destroy(&local_1b88,(R_RT_BufferHandle *)&local_1788);
   R_ShutdownGfxComputeCmdBufState(&local_a48);
-  pGVar9 = *(GfxDevice **)&pGVar11->field_0x550;
+  device = *(GfxDevice **)&refGfxState->field_0x550;
 LAB_140afca1e:
-  R_UnlockIfGfxImmediateContext(pGVar9);
+  R_UnlockIfGfxImmediateContext(device);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -7896,10 +7940,10 @@ LAB_140afca1e:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_GP_SetScenePassIndex(GfxCmdBufSourceState *param_1,GfxBackEndData *param_2,uint param_3)
+R_GP_SetScenePassIndex(GfxCmdBufSourceState *source,GfxBackEndData *data,uint passIndex)
 
 {
-  param_1->passIndex = param_3;
+  source->passIndex = passIndex;
   return;
 }
 
@@ -7920,11 +7964,11 @@ R_GP_SetScenePassIndex(GfxCmdBufSourceState *param_1,GfxBackEndData *param_2,uin
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_GP_IsBatchIndexValid(ushort param_1,GfxBackEndData *param_2,uint param_3)
+bool __cdecl R_GP_IsBatchIndexValid(ushort batchIndex,GfxBackEndData *data,uint passIndex)
 
 {
-  return (int)(uint)param_1 <
-         s_gpBackendFrameData[param_2->smpFrame].gpBackendPass[param_3].batchCount;
+  return (int)(uint)batchIndex <
+         s_gpBackendFrameData[data->smpFrame].gpBackendPass[passIndex].batchCount;
 }
 
 

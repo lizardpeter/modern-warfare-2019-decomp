@@ -35,7 +35,7 @@ void __cdecl bfx::_dynamic_initializer_for__MEM_NBODY_PAIRS__(void)
 
 // 1438C9EB0  AddOverlap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:31)
 
-void __thiscall bfx::AABB::AddOverlap(AABB *this,AABB *param_1)
+void __thiscall bfx::AABB::AddOverlap(AABB *this,AABB *pOtherAABB)
 
 {
   int *piVar1;
@@ -55,7 +55,7 @@ void __thiscall bfx::AABB::AddOverlap(AABB *this,AABB *param_1)
   }
   ppAVar2 = (this->m_overlaps).m_data + iVar4;
   if (ppAVar2 != (AABB **)0x0) {
-    *ppAVar2 = param_1;
+    *ppAVar2 = pOtherAABB;
   }
   piVar1 = &(this->m_overlaps).m_size;
   *piVar1 = *piVar1 + 1;
@@ -65,13 +65,13 @@ void __thiscall bfx::AABB::AddOverlap(AABB *this,AABB *param_1)
 
 // 1438CC3C0  RemoveOverlap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:40)
 
-bool __thiscall bfx::AABB::RemoveOverlap(AABB *this,AABB *param_1)
+bool __thiscall bfx::AABB::RemoveOverlap(AABB *this,AABB *pOtherAABB)
 
 {
   AABB **ppAVar1;
   int iVar2;
   AABB **ppAVar3;
-  int iVar4;
+  int size;
   
   ppAVar3 = (this->m_overlaps).m_data;
   ppAVar1 = ppAVar3 + (this->m_overlaps).m_size;
@@ -79,23 +79,23 @@ bool __thiscall bfx::AABB::RemoveOverlap(AABB *this,AABB *param_1)
     if (ppAVar3 == ppAVar1) {
       return false;
     }
-    if (*ppAVar3 == param_1) break;
+    if (*ppAVar3 == pOtherAABB) break;
     ppAVar3 = ppAVar3 + 1;
   }
   *ppAVar3 = ppAVar1[-1];
   iVar2 = (this->m_overlaps).m_size;
-  iVar4 = (this->m_overlaps).m_size + -1;
-  if (iVar2 < iVar4) {
-    if ((this->m_overlaps).m_cap < iVar4) {
-      Array<bfx::AABB_*>::expand_cap(&this->m_overlaps,iVar4);
-      (this->m_overlaps).m_size = iVar4;
+  size = (this->m_overlaps).m_size + -1;
+  if (iVar2 < size) {
+    if ((this->m_overlaps).m_cap < size) {
+      Array<bfx::AABB_*>::expand_cap(&this->m_overlaps,size);
+      (this->m_overlaps).m_size = size;
       return true;
     }
   }
-  else if (iVar2 <= iVar4) {
+  else if (iVar2 <= size) {
     return true;
   }
-  (this->m_overlaps).m_size = iVar4;
+  (this->m_overlaps).m_size = size;
   return true;
 }
 
@@ -128,7 +128,7 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 1438CB160  DrawBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:60)
 
-void __thiscall bfx::AABB::DrawBox(AABB *this,Space *param_1,Color *param_2)
+void __thiscall bfx::AABB::DrawBox(AABB *this,Space *pSpace,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -142,14 +142,14 @@ void __thiscall bfx::AABB::DrawBox(AABB *this,Space *param_1,Color *param_2)
   auVar1 = vunpcklps_avx(ZEXT416((uint)this->m_endpts[1]->m_val),
                          ZEXT416((uint)this->m_endpts[3]->m_val));
   local_28.m_max._0_8_ = auVar1._0_8_;
-  bfx::DrawBox(param_1,&IDENTITY,&local_28,param_2);
+  bfx::DrawBox(pSpace,&IDENTITY,&local_28,color);
   return;
 }
 
 
 // 1438CC460  SwapEndPts  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:116)
 
-void __cdecl bfx::SwapEndPts(EndPt *param_1,EndPt *param_2)
+void __cdecl bfx::SwapEndPts(EndPt *pEndPtA,EndPt *pEndPtB)
 
 {
   AABB *pAVar1;
@@ -162,10 +162,10 @@ void __cdecl bfx::SwapEndPts(EndPt *param_1,EndPt *param_2)
   bool bVar8;
   int iVar9;
   
-  if (((~(char)param_2->m_type ^ ~(char)param_1->m_type) & 1U) == 0) goto LAB_1438cc5c9;
-  iVar9 = (int)param_1->m_type >> 1;
-  pAVar1 = param_2->m_pAABB;
-  pAVar2 = param_1->m_pAABB;
+  if (((~(char)pEndPtB->m_type ^ ~(char)pEndPtA->m_type) & 1U) == 0) goto LAB_1438cc5c9;
+  iVar9 = (int)pEndPtA->m_type >> 1;
+  pAVar1 = pEndPtB->m_pAABB;
+  pAVar2 = pEndPtA->m_pAABB;
   if (iVar9 == 0) {
     if (((pAVar2->m_endpts[3] < pAVar1->m_endpts[2]) || (pAVar1->m_endpts[3] < pAVar2->m_endpts[2]))
        || ((pAVar2->m_endpts[5] < pAVar1->m_endpts[4] || (pAVar1->m_endpts[5] < pAVar2->m_endpts[4])
@@ -186,7 +186,7 @@ void __cdecl bfx::SwapEndPts(EndPt *param_1,EndPt *param_2)
 LAB_1438cc597:
         if (!bVar8) {
           AABB::AddOverlap(pAVar2,pAVar1);
-          AABB::AddOverlap(param_2->m_pAABB,param_1->m_pAABB);
+          AABB::AddOverlap(pEndPtB->m_pAABB,pEndPtA->m_pAABB);
           goto LAB_1438cc5c9;
         }
       }
@@ -203,36 +203,36 @@ LAB_1438cc597:
   }
   bVar8 = AABB::RemoveOverlap(pAVar2,pAVar1);
   if (bVar8) {
-    AABB::RemoveOverlap(param_2->m_pAABB,param_1->m_pAABB);
+    AABB::RemoveOverlap(pEndPtB->m_pAABB,pEndPtA->m_pAABB);
   }
 LAB_1438cc5c9:
-  param_1->m_pAABB->m_endpts[(int)param_1->m_type] = param_2;
-  param_2->m_pAABB->m_endpts[(int)param_2->m_type] = param_1;
-  fVar4 = param_1->m_val;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  pAVar1 = param_1->m_pAABB;
-  EVar6 = param_1->m_type;
-  uVar7 = *(undefined4 *)&param_1->field_0x14;
-  uVar3 = *(undefined4 *)&param_2->field_0x4;
-  pAVar2 = param_2->m_pAABB;
-  param_1->m_val = param_2->m_val;
-  *(undefined4 *)&param_1->field_0x4 = uVar3;
-  param_1->m_pAABB = pAVar2;
-  uVar3 = *(undefined4 *)&param_2->field_0x14;
-  param_1->m_type = param_2->m_type;
-  *(undefined4 *)&param_1->field_0x14 = uVar3;
-  param_2->m_val = fVar4;
-  *(undefined4 *)&param_2->field_0x4 = uVar5;
-  param_2->m_pAABB = pAVar1;
-  param_2->m_type = EVar6;
-  *(undefined4 *)&param_2->field_0x14 = uVar7;
+  pEndPtA->m_pAABB->m_endpts[(int)pEndPtA->m_type] = pEndPtB;
+  pEndPtB->m_pAABB->m_endpts[(int)pEndPtB->m_type] = pEndPtA;
+  fVar4 = pEndPtA->m_val;
+  uVar5 = *(undefined4 *)&pEndPtA->field_0x4;
+  pAVar1 = pEndPtA->m_pAABB;
+  EVar6 = pEndPtA->m_type;
+  uVar7 = *(undefined4 *)&pEndPtA->field_0x14;
+  uVar3 = *(undefined4 *)&pEndPtB->field_0x4;
+  pAVar2 = pEndPtB->m_pAABB;
+  pEndPtA->m_val = pEndPtB->m_val;
+  *(undefined4 *)&pEndPtA->field_0x4 = uVar3;
+  pEndPtA->m_pAABB = pAVar2;
+  uVar3 = *(undefined4 *)&pEndPtB->field_0x14;
+  pEndPtA->m_type = pEndPtB->m_type;
+  *(undefined4 *)&pEndPtA->field_0x14 = uVar3;
+  pEndPtB->m_val = fVar4;
+  *(undefined4 *)&pEndPtB->field_0x4 = uVar5;
+  pEndPtB->m_pAABB = pAVar1;
+  pEndPtB->m_type = EVar6;
+  *(undefined4 *)&pEndPtB->field_0x14 = uVar7;
   return;
 }
 
 
 // 1438CB730  MoveEndPtDown  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:151)
 
-void __cdecl bfx::MoveEndPtDown(EndPt *param_1,EndPt *param_2)
+void __cdecl bfx::MoveEndPtDown(EndPt *pEndPt,EndPt *pFirstEndPt)
 
 {
   EndPt *pEVar1;
@@ -253,8 +253,8 @@ void __cdecl bfx::MoveEndPtDown(EndPt *param_1,EndPt *param_2)
   int iVar16;
   AABB **ppAVar17;
   
-  if (param_2 < param_1) {
-    ppAVar17 = &param_1[-1].m_pAABB;
+  if (pFirstEndPt < pEndPt) {
+    ppAVar17 = &pEndPt[-1].m_pAABB;
     do {
       pEVar1 = (EndPt *)(ppAVar17 + -1);
       pEVar2 = (EndPt *)(ppAVar17 + 2);
@@ -359,7 +359,7 @@ LAB_1438cb805:
       ppAVar17[3] = pAVar9;
       ppAVar17[4] = (AABB *)lVar6;
       ppAVar17 = ppAVar17 + -3;
-    } while (param_2 < pEVar15);
+    } while (pFirstEndPt < pEVar15);
   }
   return;
 }
@@ -367,21 +367,21 @@ LAB_1438cb805:
 
 // 1438C9D20  Swap<bfx::AABB_*_*>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::AABB_*_*>(AABB ***param_1,AABB ***param_2)
+void __cdecl bfx::Swap<bfx::AABB_*_*>(AABB ***a,AABB ***b)
 
 {
   AABB **ppAVar1;
   
-  ppAVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = ppAVar1;
+  ppAVar1 = *a;
+  *a = *b;
+  *b = ppAVar1;
   return;
 }
 
 
 // 1438C9D30  Swap<bfx::EndPt>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::EndPt>(EndPt *param_1,EndPt *param_2)
+void __cdecl bfx::Swap<bfx::EndPt>(EndPt *a,EndPt *b)
 
 {
   AABB *pAVar1;
@@ -392,31 +392,31 @@ void __cdecl bfx::Swap<bfx::EndPt>(EndPt *param_1,EndPt *param_2)
   EndPtType EVar6;
   undefined4 uVar7;
   
-  uVar3 = *(undefined4 *)&param_2->field_0x4;
-  pAVar1 = param_2->m_pAABB;
-  fVar4 = param_1->m_val;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  pAVar2 = param_1->m_pAABB;
-  EVar6 = param_1->m_type;
-  uVar7 = *(undefined4 *)&param_1->field_0x14;
-  param_1->m_val = param_2->m_val;
-  *(undefined4 *)&param_1->field_0x4 = uVar3;
-  param_1->m_pAABB = pAVar1;
-  uVar3 = *(undefined4 *)&param_2->field_0x14;
-  param_1->m_type = param_2->m_type;
-  *(undefined4 *)&param_1->field_0x14 = uVar3;
-  param_2->m_val = fVar4;
-  *(undefined4 *)&param_2->field_0x4 = uVar5;
-  param_2->m_pAABB = pAVar2;
-  param_2->m_type = EVar6;
-  *(undefined4 *)&param_2->field_0x14 = uVar7;
+  uVar3 = *(undefined4 *)&b->field_0x4;
+  pAVar1 = b->m_pAABB;
+  fVar4 = a->m_val;
+  uVar5 = *(undefined4 *)&a->field_0x4;
+  pAVar2 = a->m_pAABB;
+  EVar6 = a->m_type;
+  uVar7 = *(undefined4 *)&a->field_0x14;
+  a->m_val = b->m_val;
+  *(undefined4 *)&a->field_0x4 = uVar3;
+  a->m_pAABB = pAVar1;
+  uVar3 = *(undefined4 *)&b->field_0x14;
+  a->m_type = b->m_type;
+  *(undefined4 *)&a->field_0x14 = uVar3;
+  b->m_val = fVar4;
+  *(undefined4 *)&b->field_0x4 = uVar5;
+  b->m_pAABB = pAVar2;
+  b->m_type = EVar6;
+  *(undefined4 *)&b->field_0x14 = uVar7;
   return;
 }
 
 
 // 1438CBA60  MoveEndPtUp  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:162)
 
-void __cdecl bfx::MoveEndPtUp(EndPt *param_1,EndPt *param_2)
+void __cdecl bfx::MoveEndPtUp(EndPt *pEndPt,EndPt *pLastEndPt)
 
 {
   EndPt *pEVar1;
@@ -436,8 +436,8 @@ void __cdecl bfx::MoveEndPtUp(EndPt *param_1,EndPt *param_2)
   int iVar15;
   AABB **ppAVar16;
   
-  if (param_1 < param_2) {
-    ppAVar16 = &param_1[1].m_pAABB;
+  if (pEndPt < pLastEndPt) {
+    ppAVar16 = &pEndPt[1].m_pAABB;
     do {
       pEVar1 = (EndPt *)(ppAVar16 + -1);
       pEVar2 = (EndPt *)(ppAVar16 + -4);
@@ -544,7 +544,7 @@ LAB_1438cbb35:
       *ppAVar16 = pAVar7;
       ppAVar16[1] = (AABB *)lVar5;
       ppAVar16 = ppAVar16 + 3;
-    } while (pEVar14 < param_2);
+    } while (pEVar14 < pLastEndPt);
   }
   return;
 }
@@ -553,12 +553,12 @@ LAB_1438cbb35:
 // 1438C9D60  NBody  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:174)
 // global MEM_NBODY_ENDPTS 156783010 HighGlobal bfxMemTag (4)
 
-NBody * __thiscall bfx::NBody::NBody(NBody *this,UpAxis param_1)
+NBody * __thiscall bfx::NBody::NBody(NBody *this,UpAxis upAxis)
 
 {
   bfxMemTag bVar1;
   
-  this->m_upAxis = param_1;
+  this->m_upAxis = upAxis;
   bVar1 = MEM_NBODY_ENDPTS;
   (this->m_endpts).m_x.m_data = (EndPt *)0x0;
   (this->m_endpts).m_x.m_size = 0;
@@ -590,7 +590,7 @@ void __thiscall bfx::NBody::~NBody(NBody *this)
 
 // 1438CB2B0  FixEndPtPtrs  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:192)
 
-void __cdecl bfx::FixEndPtPtrs(Array<bfx::EndPt> *param_1)
+void __cdecl bfx::FixEndPtPtrs(Array<bfx::EndPt> *endpts)
 
 {
   EndPt *pEVar1;
@@ -598,13 +598,13 @@ void __cdecl bfx::FixEndPtPtrs(Array<bfx::EndPt> *param_1)
   int iVar3;
   
   iVar2 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < endpts->m_size) {
     do {
       iVar3 = iVar2 + 1;
-      pEVar1 = param_1->m_data + iVar2;
-      pEVar1->m_pAABB->m_endpts[(int)param_1->m_data[iVar2].m_type] = pEVar1;
+      pEVar1 = endpts->m_data + iVar2;
+      pEVar1->m_pAABB->m_endpts[(int)endpts->m_data[iVar2].m_type] = pEVar1;
       iVar2 = iVar3;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < endpts->m_size);
   }
   return;
 }
@@ -623,7 +623,7 @@ void __thiscall bfx::NBody::Validate(NBody *this)
 
 void __thiscall
 bfx::NBody::RemoveEndpointsOnAxisWithoutUpdatingOverlaps
-          (NBody *this,int param_1,int param_2,int param_3)
+          (NBody *this,int axis,int boxMinIndex,int boxMaxIndex)
 
 {
   EndPt *pEVar1;
@@ -641,11 +641,11 @@ bfx::NBody::RemoveEndpointsOnAxisWithoutUpdatingOverlaps
   EndPt *pEVar13;
   ulonglong uVar14;
   
-  pEVar6 = (&(this->m_endpts).m_x)[param_1].m_data;
-  iVar5 = (&(this->m_endpts).m_x)[param_1].m_size;
+  pEVar6 = (&(this->m_endpts).m_x)[axis].m_data;
+  iVar5 = (&(this->m_endpts).m_x)[axis].m_size;
   if (2 < iVar5) {
-    pEVar12 = pEVar6 + param_2;
-    uVar14 = ((longlong)pEVar6 + ((longlong)param_3 * 0x18 - (longlong)pEVar12) + -0x18) / 0x60;
+    pEVar12 = pEVar6 + boxMinIndex;
+    uVar14 = ((longlong)pEVar6 + ((longlong)boxMaxIndex * 0x18 - (longlong)pEVar12) + -0x18) / 0x60;
     if (0 < (int)uVar14) {
       uVar14 = uVar14 & 0xffffffff;
       pEVar13 = pEVar12;
@@ -701,7 +701,7 @@ bfx::NBody::RemoveEndpointsOnAxisWithoutUpdatingOverlaps
         pEVar13 = pEVar12;
       } while (uVar14 != 0);
     }
-    for (; pEVar12 < pEVar6 + (longlong)param_3 + -1; pEVar12 = pEVar12 + 1) {
+    for (; pEVar12 < pEVar6 + (longlong)boxMaxIndex + -1; pEVar12 = pEVar12 + 1) {
       (pEVar12[1].m_pAABB)->m_endpts[(int)pEVar12[1].m_type] = pEVar12;
       uVar8 = *(undefined4 *)&pEVar12[1].field_0x4;
       pAVar7 = pEVar12[1].m_pAABB;
@@ -779,11 +779,11 @@ bfx::NBody::RemoveEndpointsOnAxisWithoutUpdatingOverlaps
       pEVar12->m_type = pEVar12[2].m_type;
       *(undefined4 *)&pEVar12->field_0x14 = uVar8;
     }
-    piVar4 = &(&(this->m_endpts).m_x)[param_1].m_size;
+    piVar4 = &(&(this->m_endpts).m_x)[axis].m_size;
     *piVar4 = *piVar4 + -2;
     return;
   }
-  piVar4 = &(&(this->m_endpts).m_x)[param_1].m_size;
+  piVar4 = &(&(this->m_endpts).m_x)[axis].m_size;
   *piVar4 = *piVar4 + -2;
   return;
 }
@@ -793,7 +793,7 @@ bfx::NBody::RemoveEndpointsOnAxisWithoutUpdatingOverlaps
 
 void __thiscall
 bfx::NBody::MoveLastTwoEndpointsToSpecifiedLocationsWithoutUpdatingOverlaps
-          (NBody *this,int param_1,int param_2,int param_3)
+          (NBody *this,int axis,int boxMinIndex,int boxMaxIndex)
 
 {
   EndPt *pEVar1;
@@ -821,10 +821,10 @@ bfx::NBody::MoveLastTwoEndpointsToSpecifiedLocationsWithoutUpdatingOverlaps
   EndPt *pEVar23;
   ulonglong uVar24;
   
-  pEVar22 = (&(this->m_endpts).m_x)[param_1].m_data;
-  pEVar4 = pEVar22 + param_2;
-  pEVar5 = pEVar22 + param_3;
-  lVar21 = (longlong)(&(this->m_endpts).m_x)[param_1].m_size;
+  pEVar22 = (&(this->m_endpts).m_x)[axis].m_data;
+  pEVar4 = pEVar22 + boxMinIndex;
+  pEVar5 = pEVar22 + boxMaxIndex;
+  lVar21 = (longlong)(&(this->m_endpts).m_x)[axis].m_size;
   pEVar23 = pEVar22 + lVar21 + -2;
   fVar13 = pEVar23->m_val;
   uVar14 = *(undefined4 *)&pEVar23->field_0x4;
@@ -993,7 +993,7 @@ bfx::NBody::MoveLastTwoEndpointsToSpecifiedLocationsWithoutUpdatingOverlaps
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::EndPt>::expand_cap(Array<bfx::EndPt> *this,int param_1)
+void __thiscall bfx::Array<bfx::EndPt>::expand_cap(Array<bfx::EndPt> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1005,7 +1005,7 @@ void __thiscall bfx::Array<bfx::EndPt>::expand_cap(Array<bfx::EndPt> *this,int p
   int iVar6;
   
   pEVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
   iVar6 = 0;
   pEVar5 = pEVar3;
@@ -1037,7 +1037,7 @@ void __thiscall bfx::Array<bfx::EndPt>::expand_cap(Array<bfx::EndPt> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pEVar3;
   return;
 }
@@ -1045,10 +1045,10 @@ void __thiscall bfx::Array<bfx::EndPt>::expand_cap(Array<bfx::EndPt> *this,int p
 
 // 1438CC8B0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::EndPt>::shrink(Array<bfx::EndPt> *this,int param_1)
+void __thiscall bfx::Array<bfx::EndPt>::shrink(Array<bfx::EndPt> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1060,7 +1060,7 @@ void __thiscall bfx::Array<bfx::EndPt>::shrink(Array<bfx::EndPt> *this,int param
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-AABB * __thiscall bfx::NBody::CreateAABB(NBody *this,Box *param_1,void *param_2)
+AABB * __thiscall bfx::NBody::CreateAABB(NBody *this,Box *box,void *pUserData)
 
 {
   int *piVar1;
@@ -1072,23 +1072,23 @@ AABB * __thiscall bfx::NBody::CreateAABB(NBody *this,Box *param_1,void *param_2)
   EndPt *pEVar7;
   MemoryManager *pMVar8;
   EndPt *pEVar9;
-  AABB **ppAVar10;
-  uint uVar11;
-  Array<bfx::EndPt> *pAVar12;
-  AABB *pAVar13;
-  ulonglong uVar14;
-  int iVar15;
+  AABB **ptr;
+  uint uVar10;
+  Array<bfx::EndPt> *pAVar11;
+  AABB *pAVar12;
+  ulonglong uVar13;
+  int iVar14;
+  uint uVar15;
   uint uVar16;
   uint uVar17;
-  uint uVar18;
-  AABB *pAVar19;
-  int iVar20;
-  AABB *pAVar21;
+  AABB *pAVar18;
+  int iVar19;
+  AABB *pAVar20;
+  uint uVar21;
   uint uVar22;
-  uint uVar23;
-  int iVar24;
-  NBodyEndpts *pNVar25;
-  undefined4 uVar26;
+  int iVar23;
+  NBodyEndpts *pNVar24;
+  undefined4 uVar25;
   Array<bfx::AABB_*> local_78;
   undefined4 local_60;
   undefined4 uStack_5c;
@@ -1097,24 +1097,24 @@ AABB * __thiscall bfx::NBody::CreateAABB(NBody *this,Box *param_1,void *param_2)
   undefined4 uStack_4c;
   
   local_78.m_flags = MEM_NBODY_PAIRS & __MEM_TAG_MAX;
-  pAVar19 = (AABB *)0x0;
+  pAVar18 = (AABB *)0x0;
   local_78.m_data = (AABB **)0x0;
   local_78.m_size = 0;
   local_78.m_cap = 0;
-  DetermineOverlapsWithBox(this,param_1,&local_78);
+  DetermineOverlapsWithBox(this,box,&local_78);
   pEVar5 = (this->m_endpts).m_y.m_data;
-  pNVar25 = &this->m_endpts;
-  pEVar6 = (pNVar25->m_x).m_data;
+  pNVar24 = &this->m_endpts;
+  pEVar6 = (pNVar24->m_x).m_data;
   pEVar7 = (this->m_endpts).m_z.m_data;
   pMVar8 = g_pCurInstance->m_pMemoryManager;
   if (pMVar8->m_debugFlags == 0) {
-    pAVar13 = (AABB *)(**(code **)*pMVar8->m_pCustomAllocator)(pMVar8->m_pCustomAllocator,0x50);
+    pAVar12 = (AABB *)(**(code **)*pMVar8->m_pCustomAllocator)(pMVar8->m_pCustomAllocator,0x50);
   }
   else {
-    pAVar13 = MemoryManager::Malloc(pMVar8,0x50,MEM_NBODY,8);
+    pAVar12 = MemoryManager::Malloc(pMVar8,0x50,MEM_NBODY,8);
   }
-  if (pAVar13 == (AABB *)0x0) {
-    pAVar13 = pAVar19;
+  if (pAVar12 == (AABB *)0x0) {
+    pAVar12 = pAVar18;
     if (pMVar8->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -1123,198 +1123,198 @@ AABB * __thiscall bfx::NBody::CreateAABB(NBody *this,Box *param_1,void *param_2)
     }
   }
   else {
-    (pAVar13->m_overlaps).m_flags = MEM_NBODY_PAIRS & __MEM_TAG_MAX;
-    (pAVar13->m_overlaps).m_data = (AABB **)0x0;
-    (pAVar13->m_overlaps).m_size = 0;
-    (pAVar13->m_overlaps).m_cap = 0;
-    pAVar13->m_pUserData = param_2;
+    (pAVar12->m_overlaps).m_flags = MEM_NBODY_PAIRS & __MEM_TAG_MAX;
+    (pAVar12->m_overlaps).m_data = (AABB **)0x0;
+    (pAVar12->m_overlaps).m_size = 0;
+    (pAVar12->m_overlaps).m_cap = 0;
+    pAVar12->m_pUserData = pUserData;
   }
-  uVar26 = 0x7f7fffff;
-  pAVar21 = pAVar19;
+  uVar25 = 0x7f7fffff;
+  pAVar20 = pAVar18;
   do {
-    iVar20 = (int)pAVar21;
-    uVar14 = (ulonglong)pAVar21 >> 1;
-    iVar15 = (&(this->m_endpts).m_x)[uVar14].m_size;
-    pAVar12 = &(this->m_endpts).m_x + uVar14;
-    iVar24 = (&(this->m_endpts).m_x)[uVar14].m_cap;
-    local_60 = uVar26;
-    pAStack_58 = pAVar13;
-    local_50 = iVar20;
-    if (iVar24 == iVar15) {
-      iVar15 = iVar24 * 2;
-      if (iVar24 == 0) {
-        iVar15 = 1;
+    iVar19 = (int)pAVar20;
+    uVar13 = (ulonglong)pAVar20 >> 1;
+    iVar14 = (&(this->m_endpts).m_x)[uVar13].m_size;
+    pAVar11 = &(this->m_endpts).m_x + uVar13;
+    iVar23 = (&(this->m_endpts).m_x)[uVar13].m_cap;
+    local_60 = uVar25;
+    pAStack_58 = pAVar12;
+    local_50 = iVar19;
+    if (iVar23 == iVar14) {
+      iVar14 = iVar23 * 2;
+      if (iVar23 == 0) {
+        iVar14 = 1;
       }
-      Array<bfx::EndPt>::expand_cap(pAVar12,iVar15);
-      iVar15 = pAVar12->m_size;
+      Array<bfx::EndPt>::expand_cap(pAVar11,iVar14);
+      iVar14 = pAVar11->m_size;
     }
-    pEVar9 = pAVar12->m_data + iVar15;
+    pEVar9 = pAVar11->m_data + iVar14;
     if (pEVar9 != (EndPt *)0x0) {
       *(ulonglong *)pEVar9 = CONCAT44(uStack_5c,local_60);
       pEVar9->m_pAABB = pAStack_58;
       *(ulonglong *)&pEVar9->m_type = CONCAT44(uStack_4c,local_50);
     }
-    pAVar12->m_size = pAVar12->m_size + 1;
-    pAVar21 = (AABB *)(ulonglong)(iVar20 + 1U);
-  } while ((int)(iVar20 + 1U) < 6);
-  if (((pNVar25->m_x).m_data != pEVar6) && (pAVar21 = pAVar19, 0 < (this->m_endpts).m_x.m_size)) {
+    pAVar11->m_size = pAVar11->m_size + 1;
+    pAVar20 = (AABB *)(ulonglong)(iVar19 + 1U);
+  } while ((int)(iVar19 + 1U) < 6);
+  if (((pNVar24->m_x).m_data != pEVar6) && (pAVar20 = pAVar18, 0 < (this->m_endpts).m_x.m_size)) {
     do {
-      iVar24 = (int)pAVar21;
-      pAVar21 = (AABB *)(ulonglong)(iVar24 + 1U);
-      pEVar9 = (pNVar25->m_x).m_data;
-      pEVar6 = pEVar9 + iVar24;
-      pEVar6->m_pAABB->m_endpts[(int)pEVar9[iVar24].m_type] = pEVar6;
-    } while ((int)(iVar24 + 1U) < (this->m_endpts).m_x.m_size);
+      iVar23 = (int)pAVar20;
+      pAVar20 = (AABB *)(ulonglong)(iVar23 + 1U);
+      pEVar9 = (pNVar24->m_x).m_data;
+      pEVar6 = pEVar9 + iVar23;
+      pEVar6->m_pAABB->m_endpts[(int)pEVar9[iVar23].m_type] = pEVar6;
+    } while ((int)(iVar23 + 1U) < (this->m_endpts).m_x.m_size);
   }
   if (((this->m_endpts).m_y.m_data != pEVar5) &&
-     (pAVar21 = pAVar19, 0 < (this->m_endpts).m_y.m_size)) {
+     (pAVar20 = pAVar18, 0 < (this->m_endpts).m_y.m_size)) {
     do {
-      iVar24 = (int)pAVar21;
-      pAVar21 = (AABB *)(ulonglong)(iVar24 + 1U);
+      iVar23 = (int)pAVar20;
+      pAVar20 = (AABB *)(ulonglong)(iVar23 + 1U);
       pEVar6 = (this->m_endpts).m_y.m_data;
-      pEVar5 = pEVar6 + iVar24;
-      pEVar5->m_pAABB->m_endpts[(int)pEVar6[iVar24].m_type] = pEVar5;
-    } while ((int)(iVar24 + 1U) < (this->m_endpts).m_y.m_size);
+      pEVar5 = pEVar6 + iVar23;
+      pEVar5->m_pAABB->m_endpts[(int)pEVar6[iVar23].m_type] = pEVar5;
+    } while ((int)(iVar23 + 1U) < (this->m_endpts).m_y.m_size);
   }
   if (((this->m_endpts).m_z.m_data != pEVar7) &&
-     (pAVar21 = pAVar19, 0 < (this->m_endpts).m_z.m_size)) {
+     (pAVar20 = pAVar18, 0 < (this->m_endpts).m_z.m_size)) {
     do {
-      iVar24 = (int)pAVar21;
-      pAVar21 = (AABB *)(ulonglong)(iVar24 + 1U);
+      iVar23 = (int)pAVar20;
+      pAVar20 = (AABB *)(ulonglong)(iVar23 + 1U);
       pEVar6 = (this->m_endpts).m_z.m_data;
-      pEVar5 = pEVar6 + iVar24;
-      pEVar5->m_pAABB->m_endpts[(int)pEVar6[iVar24].m_type] = pEVar5;
-    } while ((int)(iVar24 + 1U) < (this->m_endpts).m_z.m_size);
+      pEVar5 = pEVar6 + iVar23;
+      pEVar5->m_pAABB->m_endpts[(int)pEVar6[iVar23].m_type] = pEVar5;
+    } while ((int)(iVar23 + 1U) < (this->m_endpts).m_z.m_size);
   }
-  iVar24 = 0;
-  pEVar5 = (pNVar25->m_x).m_data + (longlong)(this->m_endpts).m_x.m_size + -2;
-  pAVar13->m_endpts[0] = pEVar5;
-  pAVar13->m_endpts[1] = (pNVar25->m_x).m_data + ((this->m_endpts).m_x.m_size + -1);
-  pAVar13->m_endpts[2] = (this->m_endpts).m_y.m_data + ((this->m_endpts).m_y.m_size + -2);
-  pAVar13->m_endpts[3] = (this->m_endpts).m_y.m_data + ((this->m_endpts).m_y.m_size + -1);
-  pAVar13->m_endpts[4] = (this->m_endpts).m_z.m_data + ((this->m_endpts).m_z.m_size + -2);
-  pAVar13->m_endpts[5] = (this->m_endpts).m_z.m_data + ((this->m_endpts).m_z.m_size + -1);
+  iVar23 = 0;
+  pEVar5 = (pNVar24->m_x).m_data + (longlong)(this->m_endpts).m_x.m_size + -2;
+  pAVar12->m_endpts[0] = pEVar5;
+  pAVar12->m_endpts[1] = (pNVar24->m_x).m_data + ((this->m_endpts).m_x.m_size + -1);
+  pAVar12->m_endpts[2] = (this->m_endpts).m_y.m_data + ((this->m_endpts).m_y.m_size + -2);
+  pAVar12->m_endpts[3] = (this->m_endpts).m_y.m_data + ((this->m_endpts).m_y.m_size + -1);
+  pAVar12->m_endpts[4] = (this->m_endpts).m_z.m_data + ((this->m_endpts).m_z.m_size + -2);
+  pAVar12->m_endpts[5] = (this->m_endpts).m_z.m_data + ((this->m_endpts).m_z.m_size + -1);
   pEVar5->m_val = 3.4028235e+38;
-  pAVar13->m_endpts[1]->m_val = 3.4028235e+38;
-  pAVar13->m_endpts[2]->m_val = 3.4028235e+38;
-  pAVar13->m_endpts[3]->m_val = 3.4028235e+38;
-  pAVar13->m_endpts[4]->m_val = 3.4028235e+38;
-  pAVar13->m_endpts[5]->m_val = 3.4028235e+38;
+  pAVar12->m_endpts[1]->m_val = 3.4028235e+38;
+  pAVar12->m_endpts[2]->m_val = 3.4028235e+38;
+  pAVar12->m_endpts[3]->m_val = 3.4028235e+38;
+  pAVar12->m_endpts[4]->m_val = 3.4028235e+38;
+  pAVar12->m_endpts[5]->m_val = 3.4028235e+38;
   do {
-    iVar15 = (pNVar25->m_x).m_size;
-    fVar4 = (param_1->m_min).m_x;
-    uVar18 = iVar15 - 1;
-    uVar14 = (ulonglong)(int)uVar18;
-    if (iVar15 == 0) {
-      uVar16 = 0xffffffff;
+    iVar14 = (pNVar24->m_x).m_size;
+    fVar4 = (box->m_min).m_x;
+    uVar17 = iVar14 - 1;
+    uVar13 = (ulonglong)(int)uVar17;
+    if (iVar14 == 0) {
+      uVar15 = 0xffffffff;
     }
     else {
-      pEVar5 = (pNVar25->m_x).m_data;
+      pEVar5 = (pNVar24->m_x).m_data;
       if (pEVar5->m_val < fVar4) {
-        uVar16 = uVar18;
-        pAVar21 = pAVar19;
-        uVar17 = uVar18;
-        uVar11 = uVar18;
+        uVar15 = uVar17;
+        pAVar20 = pAVar18;
+        uVar16 = uVar17;
+        uVar10 = uVar17;
+        uVar21 = 0;
+        uVar22 = uVar17;
+        if (fVar4 < pEVar5[(int)uVar17].m_val) {
+          while (uVar15 = uVar21, 1 < (int)uVar22) {
+            uVar15 = (int)uVar16 / 2;
+            if (pEVar5[(int)uVar15].m_val <= fVar4) {
+              pAVar20 = (AABB *)(ulonglong)uVar15;
+              uVar15 = uVar10;
+            }
+            uVar21 = (uint)pAVar20;
+            uVar16 = uVar15 + uVar21;
+            uVar10 = uVar15;
+            uVar22 = uVar15 - uVar21;
+          }
+        }
+      }
+      else {
+        uVar15 = 0xffffffff;
+      }
+    }
+    fVar4 = (box->m_max).m_x;
+    if (iVar14 == 0) {
+      uVar17 = 0xffffffff;
+    }
+    else {
+      pEVar5 = (pNVar24->m_x).m_data;
+      if (pEVar5->m_val < fVar4) {
+        pAVar20 = pAVar18;
         uVar22 = 0;
-        uVar23 = uVar18;
-        if (fVar4 < pEVar5[(int)uVar18].m_val) {
-          while (uVar16 = uVar22, 1 < (int)uVar23) {
-            uVar16 = (int)uVar17 / 2;
+        uVar16 = uVar17;
+        uVar10 = uVar17;
+        if (fVar4 < pEVar5[uVar13].m_val) {
+          while (uVar17 = uVar22, 1 < (int)uVar10) {
+            uVar16 = (int)uVar16 / 2;
+            uVar17 = uVar16;
             if (pEVar5[(int)uVar16].m_val <= fVar4) {
-              pAVar21 = (AABB *)(ulonglong)uVar16;
-              uVar16 = uVar11;
+              uVar17 = (uint)uVar13;
+              pAVar20 = (AABB *)(ulonglong)uVar16;
             }
-            uVar22 = (uint)pAVar21;
-            uVar17 = uVar16 + uVar22;
-            uVar11 = uVar16;
-            uVar23 = uVar16 - uVar22;
+            uVar13 = (ulonglong)uVar17;
+            uVar22 = (uint)pAVar20;
+            uVar16 = uVar17 + uVar22;
+            uVar10 = uVar17 - uVar22;
           }
         }
       }
       else {
-        uVar16 = 0xffffffff;
+        uVar17 = 0xffffffff;
       }
     }
-    fVar4 = (param_1->m_max).m_x;
-    if (iVar15 == 0) {
-      uVar18 = 0xffffffff;
+    iVar14 = uVar15 + 2;
+    if ((int)(uVar15 + 1) < (int)(uVar17 + 2)) {
+      iVar14 = uVar17 + 2;
     }
-    else {
-      pEVar5 = (pNVar25->m_x).m_data;
-      if (pEVar5->m_val < fVar4) {
-        pAVar21 = pAVar19;
-        uVar23 = 0;
-        uVar17 = uVar18;
-        uVar11 = uVar18;
-        if (fVar4 < pEVar5[uVar14].m_val) {
-          while (uVar18 = uVar23, 1 < (int)uVar11) {
-            uVar17 = (int)uVar17 / 2;
-            uVar18 = uVar17;
-            if (pEVar5[(int)uVar17].m_val <= fVar4) {
-              uVar18 = (uint)uVar14;
-              pAVar21 = (AABB *)(ulonglong)uVar17;
-            }
-            uVar14 = (ulonglong)uVar18;
-            uVar23 = (uint)pAVar21;
-            uVar17 = uVar18 + uVar23;
-            uVar11 = uVar18 - uVar23;
-          }
-        }
-      }
-      else {
-        uVar18 = 0xffffffff;
-      }
-    }
-    iVar15 = uVar16 + 2;
-    if ((int)(uVar16 + 1) < (int)(uVar18 + 2)) {
-      iVar15 = uVar18 + 2;
-    }
-    MoveLastTwoEndpointsToSpecifiedLocationsWithoutUpdatingOverlaps(this,iVar24,uVar16 + 1,iVar15);
-    iVar24 = iVar24 + 1;
-    (pNVar25->m_x).m_data[(longlong)(int)uVar16 + 1].m_val = (param_1->m_min).m_x;
-    pAVar12 = &pNVar25->m_x;
-    pNVar25 = (NBodyEndpts *)&pNVar25->m_y;
-    pVVar3 = &param_1->m_max;
-    param_1 = (Box *)&(param_1->m_min).m_y;
-    pAVar12->m_data[iVar15].m_val = pVVar3->m_x;
-  } while (iVar24 < 3);
-  ppAVar10 = (pAVar13->m_overlaps).m_data;
-  (pAVar13->m_overlaps).m_data = local_78.m_data;
-  (pAVar13->m_overlaps).m_size = local_78.m_size;
-  (pAVar13->m_overlaps).m_cap = local_78.m_cap;
-  if (0 < (pAVar13->m_overlaps).m_size) {
+    MoveLastTwoEndpointsToSpecifiedLocationsWithoutUpdatingOverlaps(this,iVar23,uVar15 + 1,iVar14);
+    iVar23 = iVar23 + 1;
+    (pNVar24->m_x).m_data[(longlong)(int)uVar15 + 1].m_val = (box->m_min).m_x;
+    pAVar11 = &pNVar24->m_x;
+    pNVar24 = (NBodyEndpts *)&pNVar24->m_y;
+    pVVar3 = &box->m_max;
+    box = (Box *)&(box->m_min).m_y;
+    pAVar11->m_data[iVar14].m_val = pVVar3->m_x;
+  } while (iVar23 < 3);
+  ptr = (pAVar12->m_overlaps).m_data;
+  (pAVar12->m_overlaps).m_data = local_78.m_data;
+  (pAVar12->m_overlaps).m_size = local_78.m_size;
+  (pAVar12->m_overlaps).m_cap = local_78.m_cap;
+  if (0 < (pAVar12->m_overlaps).m_size) {
     do {
-      pAVar21 = (pAVar13->m_overlaps).m_data[(int)pAVar19];
-      iVar15 = (pAVar21->m_overlaps).m_size;
-      iVar24 = (pAVar21->m_overlaps).m_cap;
-      if (iVar24 == iVar15) {
-        iVar15 = iVar24 * 2;
-        if (iVar24 == 0) {
-          iVar15 = 1;
+      pAVar20 = (pAVar12->m_overlaps).m_data[(int)pAVar18];
+      iVar14 = (pAVar20->m_overlaps).m_size;
+      iVar23 = (pAVar20->m_overlaps).m_cap;
+      if (iVar23 == iVar14) {
+        iVar14 = iVar23 * 2;
+        if (iVar23 == 0) {
+          iVar14 = 1;
         }
-        Array<bfx::AABB_*>::expand_cap(&pAVar21->m_overlaps,iVar15);
-        iVar15 = (pAVar21->m_overlaps).m_size;
+        Array<bfx::AABB_*>::expand_cap(&pAVar20->m_overlaps,iVar14);
+        iVar14 = (pAVar20->m_overlaps).m_size;
       }
-      ppAVar2 = (pAVar21->m_overlaps).m_data + iVar15;
+      ppAVar2 = (pAVar20->m_overlaps).m_data + iVar14;
       if (ppAVar2 != (AABB **)0x0) {
-        *ppAVar2 = pAVar13;
+        *ppAVar2 = pAVar12;
       }
-      piVar1 = &(pAVar21->m_overlaps).m_size;
+      piVar1 = &(pAVar20->m_overlaps).m_size;
       *piVar1 = *piVar1 + 1;
-      uVar18 = (int)pAVar19 + 1;
-      pAVar19 = (AABB *)(ulonglong)uVar18;
-    } while ((int)uVar18 < (pAVar13->m_overlaps).m_size);
+      uVar17 = (int)pAVar18 + 1;
+      pAVar18 = (AABB *)(ulonglong)uVar17;
+    } while ((int)uVar17 < (pAVar12->m_overlaps).m_size);
   }
-  if ((ppAVar10 != (AABB **)0x0) && ((local_78.m_flags >> 8 & 1) == 0)) {
+  if ((ptr != (AABB **)0x0) && ((local_78.m_flags >> 8 & 1) == 0)) {
     pMVar8 = g_pCurInstance->m_pMemoryManager;
     if (pMVar8->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar8->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar8,ppAVar10);
+      MemoryManager::Free(pMVar8,ptr);
     }
   }
-  return pAVar13;
+  return pAVar12;
 }
 
 
@@ -1356,7 +1356,7 @@ void __thiscall bfx::Array<bfx::EndPt>::~Array<bfx::EndPt>(Array<bfx::EndPt> *th
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::NBody::DestroyAABB(NBody *this,AABB *param_1)
+void __thiscall bfx::NBody::DestroyAABB(NBody *this,AABB *pAABB)
 
 {
   AABB **ppAVar1;
@@ -1364,52 +1364,52 @@ void __thiscall bfx::NBody::DestroyAABB(NBody *this,AABB *param_1)
   MemoryManager *this_00;
   AABB **ppAVar3;
   longlong lVar4;
-  int iVar5;
-  AABB *pAVar6;
-  int iVar7;
-  NBodyEndpts *pNVar8;
-  int iVar9;
+  int size;
+  AABB *pAVar5;
+  int iVar6;
+  NBodyEndpts *pNVar7;
+  int axis;
   
-  if (param_1 != (AABB *)0x0) {
-    iVar9 = 0;
-    iVar7 = 0;
-    if (0 < (param_1->m_overlaps).m_size) {
+  if (pAABB != (AABB *)0x0) {
+    axis = 0;
+    iVar6 = 0;
+    if (0 < (pAABB->m_overlaps).m_size) {
       do {
-        pAVar6 = (param_1->m_overlaps).m_data[iVar7];
-        ppAVar3 = (pAVar6->m_overlaps).m_data;
-        ppAVar1 = ppAVar3 + (pAVar6->m_overlaps).m_size;
+        pAVar5 = (pAABB->m_overlaps).m_data[iVar6];
+        ppAVar3 = (pAVar5->m_overlaps).m_data;
+        ppAVar1 = ppAVar3 + (pAVar5->m_overlaps).m_size;
         for (; ppAVar3 != ppAVar1; ppAVar3 = ppAVar3 + 1) {
-          if (*ppAVar3 == param_1) {
+          if (*ppAVar3 == pAABB) {
             *ppAVar3 = ppAVar1[-1];
-            iVar5 = (pAVar6->m_overlaps).m_size + -1;
-            iVar2 = (pAVar6->m_overlaps).m_size;
-            if (iVar2 < iVar5) {
-              if ((pAVar6->m_overlaps).m_cap < iVar5) {
-                Array<bfx::AABB_*>::expand_cap(&pAVar6->m_overlaps,iVar5);
+            size = (pAVar5->m_overlaps).m_size + -1;
+            iVar2 = (pAVar5->m_overlaps).m_size;
+            if (iVar2 < size) {
+              if ((pAVar5->m_overlaps).m_cap < size) {
+                Array<bfx::AABB_*>::expand_cap(&pAVar5->m_overlaps,size);
               }
             }
-            else if (iVar2 <= iVar5) break;
-            (pAVar6->m_overlaps).m_size = iVar5;
+            else if (iVar2 <= size) break;
+            (pAVar5->m_overlaps).m_size = size;
             break;
           }
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < (param_1->m_overlaps).m_size);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < (pAABB->m_overlaps).m_size);
     }
-    pNVar8 = &this->m_endpts;
-    pAVar6 = param_1;
+    pNVar7 = &this->m_endpts;
+    pAVar5 = pAABB;
     do {
-      lVar4 = (longlong)pAVar6->m_endpts[1] - (longlong)(pNVar8->m_x).m_data;
+      lVar4 = (longlong)pAVar5->m_endpts[1] - (longlong)(pNVar7->m_x).m_data;
       lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
       RemoveEndpointsOnAxisWithoutUpdatingOverlaps
-                (this,iVar9,
-                 (int)(((longlong)pAVar6->m_endpts[0] - (longlong)(pNVar8->m_x).m_data) / 0x18),
+                (this,axis,
+                 (int)(((longlong)pAVar5->m_endpts[0] - (longlong)(pNVar7->m_x).m_data) / 0x18),
                  (int)(lVar4 >> 2) - (int)(lVar4 >> 0x3f));
-      iVar9 = iVar9 + 1;
-      pNVar8 = (NBodyEndpts *)&pNVar8->m_y;
-      pAVar6 = (AABB *)(pAVar6->m_endpts + 2);
-    } while (iVar9 < 3);
-    Array<bfx::AABB_*>::~Array<bfx::AABB_*>(&param_1->m_overlaps);
+      axis = axis + 1;
+      pNVar7 = (NBodyEndpts *)&pNVar7->m_y;
+      pAVar5 = (AABB *)(pAVar5->m_endpts + 2);
+    } while (axis < 3);
+    Array<bfx::AABB_*>::~Array<bfx::AABB_*>(&pAABB->m_overlaps);
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x0001438ca698. Too many branches */
@@ -1417,7 +1417,7 @@ void __thiscall bfx::NBody::DestroyAABB(NBody *this,AABB *param_1)
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(this_00,param_1);
+    MemoryManager::Free(this_00,pAABB);
   }
   return;
 }
@@ -1425,94 +1425,94 @@ void __thiscall bfx::NBody::DestroyAABB(NBody *this,AABB *param_1)
 
 // 1438CC8C0  swap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:477)
 
-void __thiscall bfx::Array<bfx::AABB_*>::swap(Array<bfx::AABB_*> *this,Array<bfx::AABB_*> *param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::swap(Array<bfx::AABB_*> *this,Array<bfx::AABB_*> *rhs)
 
 {
   int iVar1;
   AABB **ppAVar2;
   
   ppAVar2 = this->m_data;
-  this->m_data = param_1->m_data;
-  param_1->m_data = ppAVar2;
+  this->m_data = rhs->m_data;
+  rhs->m_data = ppAVar2;
   iVar1 = this->m_size;
-  this->m_size = param_1->m_size;
-  param_1->m_size = iVar1;
+  this->m_size = rhs->m_size;
+  rhs->m_size = iVar1;
   iVar1 = this->m_cap;
-  this->m_cap = param_1->m_cap;
-  param_1->m_cap = iVar1;
+  this->m_cap = rhs->m_cap;
+  rhs->m_cap = iVar1;
   return;
 }
 
 
 // 1438CB580  MoveAABB  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:499)
 
-void __thiscall bfx::NBody::MoveAABB(NBody *this,AABB *param_1,Box *param_2)
+void __thiscall bfx::NBody::MoveAABB(NBody *this,AABB *pAABB,Box *box)
 
 {
   EndPt *pEVar1;
-  EndPt *pEVar2;
-  EndPt *pEVar3;
+  EndPt *pEndPt;
+  EndPt *pEndPt_00;
+  bool bVar2;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  bool bVar7;
-  longlong lVar8;
-  NBodyEndpts *pNVar9;
+  longlong lVar6;
+  NBodyEndpts *pNVar7;
   
-  pNVar9 = &this->m_endpts;
-  lVar8 = 0;
+  pNVar7 = &this->m_endpts;
+  lVar6 = 0;
   do {
-    pEVar1 = (pNVar9->m_x).m_data;
-    pEVar2 = param_1->m_endpts[0];
-    pEVar3 = param_1->m_endpts[1];
-    if ((pEVar2 <= pEVar1) || (pEVar2[-1].m_val <= (&(param_2->m_min).m_x)[lVar8])) {
+    pEVar1 = (pNVar7->m_x).m_data;
+    pEndPt = pAABB->m_endpts[0];
+    pEndPt_00 = pAABB->m_endpts[1];
+    if ((pEndPt <= pEVar1) || (pEndPt[-1].m_val <= (&(box->m_min).m_x)[lVar6])) {
+      bVar2 = false;
+    }
+    else {
+      bVar2 = true;
+    }
+    if ((pEVar1 + ((pNVar7->m_x).m_size + -1) <= pEndPt) ||
+       (bVar5 = true, (&(box->m_min).m_x)[lVar6] <= pEndPt[1].m_val)) {
+      bVar5 = false;
+    }
+    if ((pEndPt_00 <= pEVar1) || (pEndPt_00[-1].m_val <= (&(box->m_max).m_x)[lVar6])) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
-    if ((pEVar1 + ((pNVar9->m_x).m_size + -1) <= pEVar2) ||
-       (bVar7 = true, (&(param_2->m_min).m_x)[lVar8] <= pEVar2[1].m_val)) {
-      bVar7 = false;
-    }
-    if ((pEVar3 <= pEVar1) || (pEVar3[-1].m_val <= (&(param_2->m_max).m_x)[lVar8])) {
-      bVar6 = false;
+    if ((pEVar1 + ((pNVar7->m_x).m_size + -1) <= pEndPt_00) ||
+       ((&(box->m_max).m_x)[lVar6] <= pEndPt_00[1].m_val)) {
+      bVar3 = false;
     }
     else {
-      bVar6 = true;
+      bVar3 = true;
     }
-    if ((pEVar1 + ((pNVar9->m_x).m_size + -1) <= pEVar3) ||
-       ((&(param_2->m_max).m_x)[lVar8] <= pEVar3[1].m_val)) {
-      bVar5 = false;
+    pEndPt->m_val = (&(box->m_min).m_x)[lVar6];
+    pEndPt_00->m_val = (&(box->m_max).m_x)[lVar6];
+    if (bVar2) {
+      MoveEndPtDown(pEndPt,(pNVar7->m_x).m_data);
     }
-    else {
-      bVar5 = true;
-    }
-    pEVar2->m_val = (&(param_2->m_min).m_x)[lVar8];
-    pEVar3->m_val = (&(param_2->m_max).m_x)[lVar8];
-    if (bVar4) {
-      MoveEndPtDown(pEVar2,(pNVar9->m_x).m_data);
+    if (bVar3) {
+      MoveEndPtUp(pEndPt_00,(pNVar7->m_x).m_data + ((pNVar7->m_x).m_size + -1));
     }
     if (bVar5) {
-      MoveEndPtUp(pEVar3,(pNVar9->m_x).m_data + ((pNVar9->m_x).m_size + -1));
+      MoveEndPtUp(pEndPt,(pNVar7->m_x).m_data + ((pNVar7->m_x).m_size + -1));
     }
-    if (bVar7) {
-      MoveEndPtUp(pEVar2,(pNVar9->m_x).m_data + ((pNVar9->m_x).m_size + -1));
+    if (bVar4) {
+      MoveEndPtDown(pEndPt_00,(pNVar7->m_x).m_data);
     }
-    if (bVar6) {
-      MoveEndPtDown(pEVar3,(pNVar9->m_x).m_data);
-    }
-    lVar8 = lVar8 + 1;
-    param_1 = (AABB *)(param_1->m_endpts + 2);
-    pNVar9 = (NBodyEndpts *)&pNVar9->m_y;
-  } while (lVar8 < 3);
+    lVar6 = lVar6 + 1;
+    pAABB = (AABB *)(pAABB->m_endpts + 2);
+    pNVar7 = (NBodyEndpts *)&pNVar7->m_y;
+  } while (lVar6 < 3);
   return;
 }
 
 
 // 1438CB210  FindInsertionIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:536)
 
-int __thiscall bfx::NBody::FindInsertionIndex(NBody *this,float param_1,int param_2)
+int __thiscall bfx::NBody::FindInsertionIndex(NBody *this,float value,int axis)
 
 {
   int iVar1;
@@ -1522,19 +1522,18 @@ int __thiscall bfx::NBody::FindInsertionIndex(NBody *this,float param_1,int para
   int iVar5;
   
   iVar5 = 0;
-  iVar1 = (&(this->m_endpts).m_x)[param_2].m_size;
+  iVar1 = (&(this->m_endpts).m_x)[axis].m_size;
   iVar3 = iVar1 + -1;
-  if ((iVar1 == 0) || (pEVar2 = (&(this->m_endpts).m_x)[param_2].m_data, param_1 <= pEVar2->m_val))
-  {
+  if ((iVar1 == 0) || (pEVar2 = (&(this->m_endpts).m_x)[axis].m_data, value <= pEVar2->m_val)) {
     iVar3 = -1;
   }
   else {
     iVar1 = iVar3;
     iVar4 = iVar3;
-    if (param_1 < pEVar2[iVar3].m_val) {
+    if (value < pEVar2[iVar3].m_val) {
       for (; 1 < iVar4; iVar4 = iVar4 - iVar5) {
         iVar4 = iVar3 / 2;
-        if (pEVar2[iVar4].m_val <= param_1) {
+        if (pEVar2[iVar4].m_val <= value) {
           iVar5 = iVar4;
           iVar4 = iVar1;
         }
@@ -1550,27 +1549,27 @@ int __thiscall bfx::NBody::FindInsertionIndex(NBody *this,float param_1,int para
 
 // 1438CC860  resize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:547)
 
-void __thiscall bfx::Array<bfx::AABB_*>::resize(Array<bfx::AABB_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::resize(Array<bfx::AABB_*> *this,int size)
 
 {
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
-      expand_cap(this,param_1);
-      this->m_size = param_1;
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
+      expand_cap(this,size);
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438CC780  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::EndPt>::push_back(Array<bfx::EndPt> *this,EndPt *param_1)
+void __thiscall bfx::Array<bfx::EndPt>::push_back(Array<bfx::EndPt> *this,EndPt *val)
 
 {
   EndPt *pEVar1;
@@ -1580,20 +1579,20 @@ void __thiscall bfx::Array<bfx::EndPt>::push_back(Array<bfx::EndPt> *this,EndPt 
   undefined4 uVar5;
   EndPtType EVar6;
   undefined4 uVar7;
-  int iVar8;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    fVar4 = param_1->m_val;
-    uVar5 = *(undefined4 *)&param_1->field_0x4;
-    pAVar3 = param_1->m_pAABB;
-    EVar6 = param_1->m_type;
-    uVar7 = *(undefined4 *)&param_1->field_0x14;
-    iVar8 = iVar2 * 2;
+    fVar4 = val->m_val;
+    uVar5 = *(undefined4 *)&val->field_0x4;
+    pAVar3 = val->m_pAABB;
+    EVar6 = val->m_type;
+    uVar7 = *(undefined4 *)&val->field_0x14;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar8 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar8);
+    expand_cap(this,size);
     pEVar1 = this->m_data + this->m_size;
     if (pEVar1 != (EndPt *)0x0) {
       pEVar1->m_val = fVar4;
@@ -1608,13 +1607,13 @@ void __thiscall bfx::Array<bfx::EndPt>::push_back(Array<bfx::EndPt> *this,EndPt 
   else {
     pEVar1 = this->m_data + this->m_size;
     if (pEVar1 != (EndPt *)0x0) {
-      uVar5 = *(undefined4 *)&param_1->field_0x4;
-      pAVar3 = param_1->m_pAABB;
-      pEVar1->m_val = param_1->m_val;
+      uVar5 = *(undefined4 *)&val->field_0x4;
+      pAVar3 = val->m_pAABB;
+      pEVar1->m_val = val->m_val;
       *(undefined4 *)&pEVar1->field_0x4 = uVar5;
       pEVar1->m_pAABB = pAVar3;
-      uVar5 = *(undefined4 *)&param_1->field_0x14;
-      pEVar1->m_type = param_1->m_type;
+      uVar5 = *(undefined4 *)&val->field_0x14;
+      pEVar1->m_type = val->m_type;
       *(undefined4 *)&pEVar1->field_0x14 = uVar5;
     }
   }
@@ -1625,15 +1624,15 @@ void __thiscall bfx::Array<bfx::EndPt>::push_back(Array<bfx::EndPt> *this,EndPt 
 
 // 1438CAEE0  DoesAABBOverlapWithBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:571)
 
-bool __cdecl bfx::DoesAABBOverlapWithBox(AABB *param_1,Box *param_2)
+bool __cdecl bfx::DoesAABBOverlapWithBox(AABB *pAABB,Box *box)
 
 {
-  if (((((param_2->m_min).m_x <= param_1->m_endpts[1]->m_val) &&
-       (param_1->m_endpts[0]->m_val <= (param_2->m_max).m_x)) &&
-      ((param_2->m_min).m_y <= param_1->m_endpts[3]->m_val)) &&
-     (((param_1->m_endpts[2]->m_val <= (param_2->m_max).m_y &&
-       ((param_2->m_min).m_z <= param_1->m_endpts[5]->m_val)) &&
-      (param_1->m_endpts[4]->m_val <= (param_2->m_max).m_z)))) {
+  if (((((box->m_min).m_x <= pAABB->m_endpts[1]->m_val) &&
+       (pAABB->m_endpts[0]->m_val <= (box->m_max).m_x)) &&
+      ((box->m_min).m_y <= pAABB->m_endpts[3]->m_val)) &&
+     (((pAABB->m_endpts[2]->m_val <= (box->m_max).m_y &&
+       ((box->m_min).m_z <= pAABB->m_endpts[5]->m_val)) &&
+      (pAABB->m_endpts[4]->m_val <= (box->m_max).m_z)))) {
     return true;
   }
   return false;
@@ -1643,50 +1642,51 @@ bool __cdecl bfx::DoesAABBOverlapWithBox(AABB *param_1,Box *param_2)
 // 1438CAF60  DoesAABBOverlapWithBoxOnOtherAxes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:583)
 
 bool __cdecl
-bfx::DoesAABBOverlapWithBoxOnOtherAxes(AABB *param_1,EndPt **param_2,EndPt **param_3,int param_4)
+bfx::DoesAABBOverlapWithBoxOnOtherAxes
+          (AABB *pAABB,EndPt **boxMinEndpoints,EndPt **boxMaxEndpoints,int axisToSkip)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if (param_4 == 0) {
-    if (param_1->m_endpts[3] <= param_2[1]) {
+  if (axisToSkip == 0) {
+    if (pAABB->m_endpts[3] <= boxMinEndpoints[1]) {
       return false;
     }
-    if (param_3[1] < param_1->m_endpts[2]) {
+    if (boxMaxEndpoints[1] < pAABB->m_endpts[2]) {
       return false;
     }
-    if (param_1->m_endpts[5] <= param_2[2]) {
+    if (pAABB->m_endpts[5] <= boxMinEndpoints[2]) {
       return false;
     }
-    bVar1 = param_1->m_endpts[4] < param_3[2];
-    bVar2 = param_1->m_endpts[4] == param_3[2];
+    bVar1 = pAABB->m_endpts[4] < boxMaxEndpoints[2];
+    bVar2 = pAABB->m_endpts[4] == boxMaxEndpoints[2];
   }
-  else if (param_4 == 1) {
-    if (param_1->m_endpts[1] <= *param_2) {
+  else if (axisToSkip == 1) {
+    if (pAABB->m_endpts[1] <= *boxMinEndpoints) {
       return false;
     }
-    if (*param_3 < param_1->m_endpts[0]) {
+    if (*boxMaxEndpoints < pAABB->m_endpts[0]) {
       return false;
     }
-    if (param_1->m_endpts[5] <= param_2[2]) {
+    if (pAABB->m_endpts[5] <= boxMinEndpoints[2]) {
       return false;
     }
-    bVar1 = param_1->m_endpts[4] < param_3[2];
-    bVar2 = param_1->m_endpts[4] == param_3[2];
+    bVar1 = pAABB->m_endpts[4] < boxMaxEndpoints[2];
+    bVar2 = pAABB->m_endpts[4] == boxMaxEndpoints[2];
   }
   else {
-    if (param_1->m_endpts[1] <= *param_2) {
+    if (pAABB->m_endpts[1] <= *boxMinEndpoints) {
       return false;
     }
-    if (*param_3 < param_1->m_endpts[0]) {
+    if (*boxMaxEndpoints < pAABB->m_endpts[0]) {
       return false;
     }
-    if (param_1->m_endpts[3] <= param_2[1]) {
+    if (pAABB->m_endpts[3] <= boxMinEndpoints[1]) {
       return false;
     }
-    bVar1 = param_1->m_endpts[2] < param_3[1];
-    bVar2 = param_1->m_endpts[2] == param_3[1];
+    bVar1 = pAABB->m_endpts[2] < boxMaxEndpoints[1];
+    bVar2 = pAABB->m_endpts[2] == boxMaxEndpoints[1];
   }
   if (!bVar1 && !bVar2) {
     return false;
@@ -1700,7 +1700,7 @@ bfx::DoesAABBOverlapWithBoxOnOtherAxes(AABB *param_1,EndPt **param_2,EndPt **par
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::AABB_*>::reserve(Array<bfx::AABB_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::AABB_*>::reserve(Array<bfx::AABB_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1708,9 +1708,9 @@ void __thiscall bfx::Array<bfx::AABB_*>::reserve(Array<bfx::AABB_*> *this,int pa
   AABB **ppAVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppAVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppAVar2 = ppAVar1;
@@ -1737,7 +1737,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::reserve(Array<bfx::AABB_*> *this,int pa
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppAVar1;
     return;
   }
@@ -1748,7 +1748,7 @@ void __thiscall bfx::Array<bfx::AABB_*>::reserve(Array<bfx::AABB_*> *this,int pa
 // 1438CA700  DetermineOverlapsWithBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:596)
 
 void __thiscall
-bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*> *param_2)
+bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *box,Array<bfx::AABB_*> *overlapsOut)
 
 {
   float fVar1;
@@ -1789,7 +1789,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
   uVar22 = iVar17 - 1;
   uVar23 = (ulonglong)(int)uVar22;
   uVar16 = 0xffffffff;
-  fVar1 = (param_1->m_min).m_x;
+  fVar1 = (box->m_min).m_x;
   uVar20 = uVar16;
   if (iVar17 != 0) {
     if (pEVar4->m_val < fVar1) {
@@ -1816,7 +1816,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
     }
   }
   uVar24 = 0;
-  fVar1 = (param_1->m_max).m_x;
+  fVar1 = (box->m_max).m_x;
   local_68[0] = pEVar4 + (int)uVar20;
   uVar20 = uVar16;
   if (iVar17 != 0) {
@@ -1844,7 +1844,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
   iVar17 = (this->m_endpts).m_y.m_size;
   pEVar5 = (this->m_endpts).m_y.m_data;
   uVar24 = 0;
-  fVar1 = (param_1->m_min).m_y;
+  fVar1 = (box->m_min).m_y;
   uVar22 = iVar17 - 1;
   uVar23 = (ulonglong)(int)uVar22;
   local_68[3] = pEVar4 + (int)uVar20;
@@ -1873,7 +1873,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
     }
   }
   uVar24 = 0;
-  fVar1 = (param_1->m_max).m_y;
+  fVar1 = (box->m_max).m_y;
   local_68[1] = pEVar5 + (int)uVar20;
   uVar20 = uVar16;
   if (iVar17 != 0) {
@@ -1901,7 +1901,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
   }
   iVar17 = (this->m_endpts).m_z.m_size;
   uVar24 = 0;
-  fVar1 = (param_1->m_min).m_z;
+  fVar1 = (box->m_min).m_z;
   uVar22 = iVar17 - 1;
   uVar23 = (ulonglong)(int)uVar22;
   pEVar4 = (this->m_endpts).m_z.m_data;
@@ -1930,7 +1930,7 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
       uVar20 = 0xffffffff;
     }
   }
-  fVar1 = (param_1->m_max).m_z;
+  fVar1 = (box->m_max).m_z;
   pEVar5 = pEVar4 + (int)uVar20;
   local_68[2] = pEVar5;
   if (((iVar17 != 0) && (uVar16 = 0xffffffff, pEVar4->m_val < fVar1)) &&
@@ -1966,8 +1966,8 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
       lVar15 = ((longlong)pEVar6 - (longlong)pEVar7) / 6 +
                ((longlong)pEVar6 - (longlong)pEVar7 >> 0x3f);
       lVar21 = lVar21 / 6 + (lVar21 >> 0x3f);
-      if (param_2->m_cap < 0x28) {
-        Array<bfx::AABB_*>::expand_cap(param_2,0x28);
+      if (overlapsOut->m_cap < 0x28) {
+        Array<bfx::AABB_*>::expand_cap(overlapsOut,0x28);
       }
       pEVar12 = local_48;
       pEVar7 = local_68[1];
@@ -1993,20 +1993,20 @@ bfx::NBody::DetermineOverlapsWithBox(NBody *this,Box *param_1,Array<bfx::AABB_*>
                 bVar27 = pAVar9->m_endpts[4] == pEVar4;
 LAB_1438cabd8:
                 if (bVar26 || bVar27) {
-                  iVar14 = param_2->m_size;
-                  iVar3 = param_2->m_cap;
+                  iVar14 = overlapsOut->m_size;
+                  iVar3 = overlapsOut->m_cap;
                   if (iVar3 == iVar14) {
                     iVar14 = iVar3 * 2;
                     if (iVar3 == 0) {
                       iVar14 = 1;
                     }
-                    Array<bfx::AABB_*>::expand_cap(param_2,iVar14);
-                    iVar14 = param_2->m_size;
+                    Array<bfx::AABB_*>::expand_cap(overlapsOut,iVar14);
+                    iVar14 = overlapsOut->m_size;
                   }
-                  if (param_2->m_data + iVar14 != (AABB **)0x0) {
-                    param_2->m_data[iVar14] = pAVar9;
+                  if (overlapsOut->m_data + iVar14 != (AABB **)0x0) {
+                    overlapsOut->m_data[iVar14] = pAVar9;
                   }
-                  param_2->m_size = param_2->m_size + 1;
+                  overlapsOut->m_size = overlapsOut->m_size + 1;
                 }
               }
             }
@@ -2041,20 +2041,20 @@ LAB_1438cabd8:
                 bVar27 = pAVar9->m_endpts[4] == pEVar4;
 LAB_1438cace0:
                 if (bVar26 || bVar27) {
-                  iVar14 = param_2->m_size;
-                  iVar3 = param_2->m_cap;
+                  iVar14 = overlapsOut->m_size;
+                  iVar3 = overlapsOut->m_cap;
                   if (iVar3 == iVar14) {
                     iVar14 = iVar3 * 2;
                     if (iVar3 == 0) {
                       iVar14 = 1;
                     }
-                    Array<bfx::AABB_*>::expand_cap(param_2,iVar14);
-                    iVar14 = param_2->m_size;
+                    Array<bfx::AABB_*>::expand_cap(overlapsOut,iVar14);
+                    iVar14 = overlapsOut->m_size;
                   }
-                  if (param_2->m_data + iVar14 != (AABB **)0x0) {
-                    param_2->m_data[iVar14] = pAVar9;
+                  if (overlapsOut->m_data + iVar14 != (AABB **)0x0) {
+                    overlapsOut->m_data[iVar14] = pAVar9;
                   }
-                  param_2->m_size = param_2->m_size + 1;
+                  overlapsOut->m_size = overlapsOut->m_size + 1;
                 }
               }
             }
@@ -2196,7 +2196,7 @@ void __thiscall bfx::Array<bfx::EndPt>::FreeData(Array<bfx::EndPt> *this)
 
 // 1438CB020  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxnbody.cpp:779)
 
-void __thiscall bfx::NBody::Draw(NBody *this,Space *param_1,Color *param_2)
+void __thiscall bfx::NBody::Draw(NBody *this,Space *pSpace,Color *color)
 
 {
   int iVar1;
@@ -2217,7 +2217,7 @@ void __thiscall bfx::NBody::Draw(NBody *this,Space *param_1,Color *param_2)
       auVar3 = vunpcklps_avx(ZEXT416((uint)pAVar2->m_endpts[1]->m_val),
                              ZEXT416((uint)pAVar2->m_endpts[3]->m_val));
       local_28.m_max._0_8_ = auVar3._0_8_;
-      DrawBox(param_1,&IDENTITY,&local_28,param_2);
+      DrawBox(pSpace,&IDENTITY,&local_28,color);
       iVar1 = (this->m_endpts).m_x.m_size;
       iVar4 = iVar4 + 1;
       if (iVar1 <= iVar4) {

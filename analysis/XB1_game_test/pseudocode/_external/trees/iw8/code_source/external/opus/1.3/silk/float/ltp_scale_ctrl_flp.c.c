@@ -4,26 +4,26 @@
 
 void __cdecl
 silk_LTP_scale_ctrl_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,int param_3)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,int condCoding)
 
 {
   char cVar1;
   undefined1 auVar2 [16];
   
-  if (param_3 == 0) {
+  if (condCoding == 0) {
     auVar2._0_12_ = ZEXT812(0);
     auVar2._12_4_ = 0;
-    auVar2 = vmaxss_avx(ZEXT416((uint)((float)((param_1->sCmn).nFramesPerPacket +
-                                              (param_1->sCmn).PacketLoss_perc) *
-                                       param_2->LTPredCodGain * 0.1)),auVar2);
+    auVar2 = vmaxss_avx(ZEXT416((uint)((float)((psEnc->sCmn).nFramesPerPacket +
+                                              (psEnc->sCmn).PacketLoss_perc) *
+                                       psEncCtrl->LTPredCodGain * 0.1)),auVar2);
     auVar2 = vminss_avx(auVar2,ZEXT416(0x40000000));
     cVar1 = (char)(int)auVar2._0_4_;
   }
   else {
     cVar1 = '\0';
   }
-  (param_1->sCmn).indices.LTP_scaleIndex = cVar1;
-  param_2->LTP_scale = (float)(int)silk_LTPScales_table_Q14[cVar1] * 6.1035156e-05;
+  (psEnc->sCmn).indices.LTP_scaleIndex = cVar1;
+  psEncCtrl->LTP_scale = (float)(int)silk_LTPScales_table_Q14[cVar1] * 6.1035156e-05;
   return;
 }
 

@@ -14,9 +14,9 @@ int __thiscall hknpMassChangerModifier::getEnabledFunctions(hknpMassChangerModif
 
 void __thiscall
 hknpMassChangerModifier::manifoldProcessCallback
-          (hknpMassChangerModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifold *param_5)
+          (hknpMassChangerModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,
+          hknpManifold *manifold)
 
 {
   uchar uVar1;
@@ -27,13 +27,13 @@ hknpMassChangerModifier::manifoldProcessCallback
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  uVar1 = (param_3->m_material->m_massChangerCategory).m_storage;
-  uVar2 = (param_4->m_material->m_massChangerCategory).m_storage;
-  if (((uVar2 == '\x01' || uVar1 == '\x01') && ((*(byte *)&param_3->m_body->m_flags & 1) == 0)) &&
-     ((*(byte *)&param_4->m_body->m_flags & 1) == 0)) {
-    phVar4 = param_3->m_material;
+  uVar1 = (cdBodyA->m_material->m_massChangerCategory).m_storage;
+  uVar2 = (cdBodyB->m_material->m_massChangerCategory).m_storage;
+  if (((uVar2 == '\x01' || uVar1 == '\x01') && ((*(byte *)&cdBodyA->m_body->m_flags & 1) == 0)) &&
+     ((*(byte *)&cdBodyB->m_body->m_flags & 1) == 0)) {
+    phVar4 = cdBodyA->m_material;
     if (uVar2 != '\x01') {
-      phVar4 = param_4->m_material;
+      phVar4 = cdBodyB->m_material;
     }
     fVar3 = (float)((int)(phVar4->m_massChangerHeavyObjectFactor).m_value << 0x10);
     fVar3 = (fVar3 - 1.0) / (fVar3 + 1.0);
@@ -41,20 +41,20 @@ hknpMassChangerModifier::manifoldProcessCallback
     auVar7 = vshufps_avx(auVar7,auVar7,0);
     auVar6 = ZEXT416((uint)(1.0 - fVar3));
     auVar6 = vshufps_avx(auVar6,auVar6,0);
-    if (((param_5->m_dataFields).m_storage & 2) == 0) {
+    if (((manifold->m_dataFields).m_storage & 2) == 0) {
       auVar5._16_16_ = (undefined1  [16])g_vectorfConstants[6];
       auVar5._0_16_ = (undefined1  [16])g_vectorfConstants[6];
-      *(undefined1 (*) [32])param_5->m_scratch = auVar5;
-      (param_5->m_dataFields).m_storage = (param_5->m_dataFields).m_storage & 0xfb | 2;
+      *(undefined1 (*) [32])manifold->m_scratch = auVar5;
+      (manifold->m_dataFields).m_storage = (manifold->m_dataFields).m_storage & 0xfb | 2;
     }
     if (uVar1 == '\x01') {
-      *(undefined1 (*) [16])param_5->m_scratch = auVar7;
-      *(undefined1 (*) [16])(param_5->m_scratch + 0x10) = auVar6;
+      *(undefined1 (*) [16])manifold->m_scratch = auVar7;
+      *(undefined1 (*) [16])(manifold->m_scratch + 0x10) = auVar6;
       return;
     }
     if (uVar2 == '\x01') {
-      *(undefined1 (*) [16])param_5->m_scratch = auVar6;
-      *(undefined1 (*) [16])(param_5->m_scratch + 0x10) = auVar7;
+      *(undefined1 (*) [16])manifold->m_scratch = auVar6;
+      *(undefined1 (*) [16])(manifold->m_scratch + 0x10) = auVar7;
     }
   }
   return;

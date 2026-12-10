@@ -57,8 +57,8 @@ hknpVehicleDriverInputAnalogStatus::clone(hknpVehicleDriverInputAnalogStatus *th
 
 float __thiscall
 hknpVehicleDefaultAnalogDriverInput::calcAcceleratorInput
-          (hknpVehicleDefaultAnalogDriverInput *this,float param_1,hknpVehicleInstance *param_2,
-          hknpVehicleDriverInputAnalogStatus *param_3,FilteredDriverInputOutput *param_4)
+          (hknpVehicleDefaultAnalogDriverInput *this,float deltaTime,hknpVehicleInstance *vehicle,
+          hknpVehicleDriverInputAnalogStatus *deviceStatus,FilteredDriverInputOutput *input)
 
 {
   char cVar1;
@@ -66,13 +66,13 @@ hknpVehicleDefaultAnalogDriverInput::calcAcceleratorInput
   float fVar3;
   float fVar4;
   
-  cVar1 = (param_2->m_isReversing).m_bool;
+  cVar1 = (vehicle->m_isReversing).m_bool;
   cVar2 = (this->m_autoReverse).m_bool;
   if ((cVar1 == '\0') || (cVar2 == '\0')) {
-    fVar4 = param_3->m_positionY;
+    fVar4 = deviceStatus->m_positionY;
   }
   else {
-    fVar4 = -param_3->m_positionY;
+    fVar4 = -deviceStatus->m_positionY;
   }
   if ((cVar2 == '\0') && (cVar1 != '\0')) {
     return 1.0;
@@ -89,15 +89,16 @@ hknpVehicleDefaultAnalogDriverInput::calcAcceleratorInput
 
 float __thiscall
 hknpVehicleDefaultAnalogDriverInput::calcBrakeInput
-          (hknpVehicleDefaultAnalogDriverInput *this,float param_1,hknpVehicleInstance *param_2,
-          hknpVehicleDriverInputAnalogStatus *param_3,FilteredDriverInputOutput *param_4)
+          (hknpVehicleDefaultAnalogDriverInput *this,float deltaTime,hknpVehicleInstance *vehicle,
+          hknpVehicleDriverInputAnalogStatus *deviceStatus,
+          FilteredDriverInputOutput *FilteredDriverInputOutputOut)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  if (((param_2->m_isReversing).m_bool != '\0') && ((this->m_autoReverse).m_bool != '\0')) {
-    auVar2._0_4_ = -param_3->m_positionY;
+  if (((vehicle->m_isReversing).m_bool != '\0') && ((this->m_autoReverse).m_bool != '\0')) {
+    auVar2._0_4_ = -deviceStatus->m_positionY;
     auVar2._4_4_ = 0x80000000;
     auVar2._8_4_ = 0x80000000;
     auVar2._12_4_ = 0x80000000;
@@ -105,8 +106,8 @@ hknpVehicleDefaultAnalogDriverInput::calcBrakeInput
     auVar1 = vblendvps_avx(auVar2,ZEXT416(0),auVar1);
     return auVar1._0_4_;
   }
-  auVar1 = vcmpss_avx(ZEXT416((uint)param_3->m_positionY),ZEXT416(0),1);
-  auVar1 = vblendvps_avx(ZEXT416((uint)param_3->m_positionY),ZEXT416(0),auVar1);
+  auVar1 = vcmpss_avx(ZEXT416((uint)deviceStatus->m_positionY),ZEXT416(0),1);
+  auVar1 = vblendvps_avx(ZEXT416((uint)deviceStatus->m_positionY),ZEXT416(0),auVar1);
   return auVar1._0_4_;
 }
 
@@ -115,8 +116,9 @@ hknpVehicleDefaultAnalogDriverInput::calcBrakeInput
 
 float __thiscall
 hknpVehicleDefaultAnalogDriverInput::calcSteeringInput
-          (hknpVehicleDefaultAnalogDriverInput *this,float param_1,hknpVehicleInstance *param_2,
-          hknpVehicleDriverInputAnalogStatus *param_3,FilteredDriverInputOutput *param_4)
+          (hknpVehicleDefaultAnalogDriverInput *this,float deltaTime,hknpVehicleInstance *vehicle,
+          hknpVehicleDriverInputAnalogStatus *deviceStatus,
+          FilteredDriverInputOutput *FilteredDriverInputOutputOut)
 
 {
   float fVar1;
@@ -129,7 +131,7 @@ hknpVehicleDefaultAnalogDriverInput::calcSteeringInput
   float fVar8;
   
   fVar1 = this->m_deadZone;
-  fVar2 = param_3->m_positionX;
+  fVar2 = deviceStatus->m_positionX;
   fVar8 = ABS(fVar2);
   fVar5 = 0.0;
   if (fVar1 <= fVar8) {
@@ -164,8 +166,9 @@ hknpVehicleDefaultAnalogDriverInput::calcSteeringInput
 
 hkBool __thiscall
 hknpVehicleDefaultAnalogDriverInput::calcTryingToReverse
-          (hknpVehicleDefaultAnalogDriverInput *this,float param_1,hknpVehicleInstance *param_2,
-          hknpVehicleDriverInputAnalogStatus *param_3,FilteredDriverInputOutput *param_4)
+          (hknpVehicleDefaultAnalogDriverInput *this,float deltaTime,hknpVehicleInstance *vehicle,
+          hknpVehicleDriverInputAnalogStatus *deviceStatus,
+          FilteredDriverInputOutput *FilteredDriverInputOutputOut)
 
 {
   char cVar1;
@@ -196,17 +199,18 @@ hknpVehicleDefaultAnalogDriverInput::calcTryingToReverse
   undefined1 auVar23 [64];
   
   auVar19._4_60_ = in_register_00001244;
-  auVar19._0_4_ = param_1;
+  auVar19._0_4_ = deltaTime;
   hVar4.m_bool = (char)in_RDX;
   if ((this->m_autoReverse).m_bool == '\0') {
-    *in_RDX = *(undefined1 *)((longlong)&param_4[2].m_acceleratorPedalInput + 2);
+    *in_RDX = *(undefined1 *)
+               ((longlong)&FilteredDriverInputOutputOut[2].m_acceleratorPedalInput + 2);
     return (hkBool)hVar4.m_bool;
   }
-  lVar5 = (**(code **)(*(longlong *)param_3[1]._padding_ + 0x68))
-                    ((longlong *)param_3[1]._padding_,auVar19._0_8_);
-  lVar5 = (**(code **)(*(longlong *)param_3[1]._padding_ + 200))
-                    ((longlong *)param_3[1]._padding_,*(undefined4 *)(lVar5 + 0x40));
-  cVar1 = *(char *)((longlong)&param_3[7]._padding_ + 4);
+  lVar5 = (**(code **)(*(longlong *)deviceStatus[1]._padding_ + 0x68))
+                    ((longlong *)deviceStatus[1]._padding_,auVar19._0_8_);
+  lVar5 = (**(code **)(*(longlong *)deviceStatus[1]._padding_ + 200))
+                    ((longlong *)deviceStatus[1]._padding_,*(undefined4 *)(lVar5 + 0x40));
+  cVar1 = *(char *)((longlong)&deviceStatus[7]._padding_ + 4);
   auVar22._0_12_ = ZEXT812(0);
   auVar22._12_4_ = 0;
   auVar23 = ZEXT1664(auVar22);
@@ -226,15 +230,15 @@ hknpVehicleDefaultAnalogDriverInput::calcTryingToReverse
   auVar24 = ZEXT1664(auVar8);
   fVar15 = (float)(~auVar8._0_4_ & (uint)(auVar9._0_4_ * fVar15 * (float)0x3f000000 * auVar11._0_4_)
                   );
-  bVar3 = 0.1 < *(float *)&param_4[1].m_handbrakeOn;
+  bVar3 = 0.1 < *(float *)&FilteredDriverInputOutputOut[1].m_handbrakeOn;
   if ((bVar3) && ((float)g_vectorfConstants[0x26]._0_4_ < fVar15)) {
-    uVar2._0_1_ = param_3->m_handbrakeButtonPressed;
-    uVar2._1_1_ = param_3->m_allWheelHandbrakeButtonPressed;
-    uVar2._2_1_ = param_3->m_reverseButtonPressed;
-    uVar2._3_1_ = param_3->field_0x23;
-    auVar17 = ZEXT1664(*(undefined1 (*) [16])(param_3[1]._padding_ + 0x50));
-    pfVar6 = (float *)(**(code **)(*(longlong *)param_3[1]._padding_ + 0x68))
-                                ((longlong *)param_3[1]._padding_,uVar2);
+    uVar2._0_1_ = deviceStatus->m_handbrakeButtonPressed;
+    uVar2._1_1_ = deviceStatus->m_allWheelHandbrakeButtonPressed;
+    uVar2._2_1_ = deviceStatus->m_reverseButtonPressed;
+    uVar2._3_1_ = deviceStatus->field_0x23;
+    auVar17 = ZEXT1664(*(undefined1 (*) [16])(deviceStatus[1]._padding_ + 0x50));
+    pfVar6 = (float *)(**(code **)(*(longlong *)deviceStatus[1]._padding_ + 0x68))
+                                ((longlong *)deviceStatus[1]._padding_,uVar2);
     auVar9 = auVar17._0_16_;
     auVar8 = vshufps_avx(auVar9,auVar9,0x55);
     auVar11 = vshufps_avx(auVar9,auVar9,0);
@@ -314,8 +318,8 @@ LAB_142fbfc73:
 
 void __thiscall
 hknpVehicleDefaultAnalogDriverInput::calcDriverInput
-          (hknpVehicleDefaultAnalogDriverInput *this,float param_1,hknpVehicleInstance *param_2,
-          hknpVehicleDriverInputStatus *param_3,FilteredDriverInputOutput *param_4)
+          (hknpVehicleDefaultAnalogDriverInput *this,float deltaTime,hknpVehicleInstance *vehicle,
+          hknpVehicleDriverInputStatus *deviceStatus,FilteredDriverInputOutput *filteredInputOut)
 
 {
   FilteredDriverInputOutput *pFVar1;
@@ -325,20 +329,23 @@ hknpVehicleDefaultAnalogDriverInput::calcDriverInput
   undefined1 auVar4 [64];
   undefined1 auVar5 [64];
   
-  pFVar1 = param_4;
+  pFVar1 = filteredInputOut;
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = deltaTime;
   auVar5 = ZEXT1664(auVar4._0_16_);
-  fVar3 = (float)(**(code **)(this->_padding_ + 0x20))(this,auVar4._0_8_,param_2,param_3,param_4);
+  fVar3 = (float)(**(code **)(this->_padding_ + 0x20))
+                           (this,auVar4._0_8_,vehicle,deviceStatus,filteredInputOut);
   pFVar1->m_acceleratorPedalInput = fVar3;
-  fVar3 = (float)(**(code **)(this->_padding_ + 0x28))(this,auVar5._0_8_,param_2,param_3,pFVar1);
+  fVar3 = (float)(**(code **)(this->_padding_ + 0x28))
+                           (this,auVar5._0_8_,vehicle,deviceStatus,pFVar1);
   pFVar1->m_brakePedalInput = fVar3;
-  fVar3 = (float)(**(code **)(this->_padding_ + 0x38))(this,auVar5._0_8_,param_2,param_3,pFVar1);
+  fVar3 = (float)(**(code **)(this->_padding_ + 0x38))
+                           (this,auVar5._0_8_,vehicle,deviceStatus,pFVar1);
   pFVar1->m_steeringWheelInput = fVar3;
-  (pFVar1->m_handbrakeOn).m_bool = param_3[1].field_0x8;
-  (pFVar1->m_allWheelHandbrakeOn).m_bool = param_3[1].field_0x9;
+  (pFVar1->m_handbrakeOn).m_bool = deviceStatus[1].field_0x8;
+  (pFVar1->m_allWheelHandbrakeOn).m_bool = deviceStatus[1].field_0x9;
   pcVar2 = (char *)(**(code **)(this->_padding_ + 0x30))
-                             (this,&param_4,auVar5._0_8_,param_2,param_3,pFVar1);
+                             (this,&filteredInputOut,auVar5._0_8_,vehicle,deviceStatus,pFVar1);
   (pFVar1->m_tryingToReverse).m_bool = *pcVar2;
   return;
 }

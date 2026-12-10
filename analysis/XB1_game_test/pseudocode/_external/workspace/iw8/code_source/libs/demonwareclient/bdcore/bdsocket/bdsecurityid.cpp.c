@@ -12,10 +12,10 @@ bdSecurityID * __thiscall bdSecurityID::bdSecurityID(bdSecurityID *this)
 
 // 143586590  bdSecurityID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityid.cpp:30)
 
-bdSecurityID * __thiscall bdSecurityID::bdSecurityID(bdSecurityID *this,bdSecurityID *param_1)
+bdSecurityID * __thiscall bdSecurityID::bdSecurityID(bdSecurityID *this,bdSecurityID *other)
 
 {
-  *(undefined8 *)this->ab = *(undefined8 *)param_1->ab;
+  *(undefined8 *)this->ab = *(undefined8 *)other->ab;
   return this;
 }
 
@@ -32,19 +32,19 @@ void __thiscall bdSecurityID::~bdSecurityID(bdSecurityID *this)
 
 // 1435865C0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityid.cpp:44)
 
-bool __thiscall bdSecurityID::operator==(bdSecurityID *this,bdSecurityID *param_1)
+bool __thiscall bdSecurityID::operator==(bdSecurityID *this,bdSecurityID *other)
 
 {
-  return *(longlong *)this->ab == *(longlong *)param_1->ab;
+  return *(longlong *)this->ab == *(longlong *)other->ab;
 }
 
 
 // 1435865D0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityid.cpp:53)
 
-bool __thiscall bdSecurityID::operator!=(bdSecurityID *this,bdSecurityID *param_1)
+bool __thiscall bdSecurityID::operator!=(bdSecurityID *this,bdSecurityID *other)
 
 {
-  return *(longlong *)this->ab != *(longlong *)param_1->ab;
+  return *(longlong *)this->ab != *(longlong *)other->ab;
 }
 
 

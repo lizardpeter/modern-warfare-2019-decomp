@@ -16,28 +16,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140423CC0  CG_StreamingMP_RequestList_Validate<Weapon>  (cgame_mp/cg_streaming_mp_inline.h:54)
 
-void __cdecl CG_StreamingMP_RequestList_Validate<Weapon>(CgStreamRequestList<Weapon> *param_1)
+void __cdecl CG_StreamingMP_RequestList_Validate<Weapon>(CgStreamRequestList<Weapon> *requestList)
 
 {
-  if (param_1->cgRequests == (Weapon *)0x0) {
+  if (requestList->cgRequests == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x37,ASSERT_TYPE_ASSERT,"( ( requestList.cgRequests != nullptr ) )",
                        "( requestList.cgRequests ) = %p");
   }
-  if (param_1->clRequests == (ClStreamingRequest *)0x0) {
+  if (requestList->clRequests == (ClStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x38,ASSERT_TYPE_ASSERT,"( ( requestList.clRequests != nullptr ) )",
                        "( requestList.clRequests ) = %p");
   }
-  if (param_1->priorities == (AssetStreamingPriority *)0x0) {
+  if (requestList->priorities == (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x39,ASSERT_TYPE_ASSERT,"( ( requestList.priorities != nullptr ) )",
                        "( requestList.priorities ) = %p");
   }
-  if (0x40 < param_1->maxRequestCount) {
+  if (0x40 < requestList->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x3a,ASSERT_TYPE_ASSERT,
@@ -53,21 +53,24 @@ void __cdecl CG_StreamingMP_RequestList_Validate<Weapon>(CgStreamRequestList<Wea
 
 void __cdecl
 CG_StreamingMP_RequestList_Copy<Weapon>
-          (CgStreamRequestList<Weapon> *param_1,CgStreamRequestList<Weapon> *param_2)
+          (CgStreamRequestList<Weapon> *dstRequestList,CgStreamRequestList<Weapon> *srcRequestList)
 
 {
-  CG_StreamingMP_RequestList_Validate<Weapon>(param_1);
-  CG_StreamingMP_RequestList_Validate<Weapon>(param_2);
-  if (param_1->maxRequestCount < param_2->requestCount) {
+  CG_StreamingMP_RequestList_Validate<Weapon>(dstRequestList);
+  CG_StreamingMP_RequestList_Validate<Weapon>(srcRequestList);
+  if (dstRequestList->maxRequestCount < srcRequestList->requestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x56,ASSERT_TYPE_ASSERT,
                        "(dstRequestList.maxRequestCount >= srcRequestList.requestCount)","%s");
   }
-  param_1->requestCount = param_2->requestCount;
-  memcpy(param_1->cgRequests,param_2->cgRequests,(ulonglong)param_2->requestCount * 0x3c);
-  memcpy(param_1->clRequests,param_2->clRequests,(ulonglong)param_2->requestCount * 0x3c);
-  memcpy(param_1->priorities,param_2->priorities,(ulonglong)param_2->requestCount << 2);
+  dstRequestList->requestCount = srcRequestList->requestCount;
+  memcpy(dstRequestList->cgRequests,srcRequestList->cgRequests,
+         (ulonglong)srcRequestList->requestCount * 0x3c);
+  memcpy(dstRequestList->clRequests,srcRequestList->clRequests,
+         (ulonglong)srcRequestList->requestCount * 0x3c);
+  memcpy(dstRequestList->priorities,srcRequestList->priorities,
+         (ulonglong)srcRequestList->requestCount << 2);
   return;
 }
 
@@ -76,8 +79,8 @@ CG_StreamingMP_RequestList_Copy<Weapon>
 
 bool __cdecl
 CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-          (CgStreamRequestList<Weapon> *param_1,Weapon *param_2,AssetStreamingPriority param_3,
-          CgWeaponStreamingMpWeaponSortFunctor *param_4)
+          (CgStreamRequestList<Weapon> *outRequestList,Weapon *requestData,
+          AssetStreamingPriority priority,CgWeaponStreamingMpWeaponSortFunctor *lessThanFn)
 
 {
   Weapon *pWVar1;
@@ -99,16 +102,16 @@ CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFuncto
   ulonglong uVar17;
   longlong lVar18;
   
-  CG_StreamingMP_RequestList_Validate<Weapon>(param_1);
-  uVar16 = param_1->requestCount;
-  pWVar1 = param_1->cgRequests;
+  CG_StreamingMP_RequestList_Validate<Weapon>(outRequestList);
+  uVar16 = outRequestList->requestCount;
+  pWVar1 = outRequestList->cgRequests;
   lVar18 = (ulonglong)uVar16 * 0x3c;
   lVar18 = lVar18 + SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar18),8);
   pWVar14 = pWVar1;
   lVar18 = (lVar18 >> 5) - (lVar18 >> 0x3f);
   while (lVar5 = lVar18, 0 < lVar5) {
     lVar18 = lVar5 >> 1;
-    iVar13 = memcmp(pWVar14 + lVar18,param_2,0x3c);
+    iVar13 = memcmp(pWVar14 + lVar18,requestData,0x3c);
     if (iVar13 < 0) {
       pWVar14 = pWVar14 + lVar18 + 1;
       lVar18 = lVar5 + (-1 - lVar18);
@@ -123,60 +126,62 @@ CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFuncto
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   if (pWVar14 != pWVar1 + uVar16) {
-    iVar13 = memcmp(pWVar14,param_2,0x3c);
+    iVar13 = memcmp(pWVar14,requestData,0x3c);
     if (iVar13 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x6c,ASSERT_TYPE_ASSERT,
                          "(lower == end || !lessThanFn( *lower, requestData ))","%s");
     }
-    iVar13 = memcmp(param_2,pWVar14,0x3c);
+    iVar13 = memcmp(requestData,pWVar14,0x3c);
     if (-1 < iVar13) {
-      if ((param_1->priorities[uVar17 & 0xffffffff].raw & 0x3800000) < (param_3.raw & 0x3800000)) {
-        param_1->priorities[uVar17 & 0xffffffff] = param_3;
+      if ((outRequestList->priorities[uVar17 & 0xffffffff].raw & 0x3800000) <
+          (priority.raw & 0x3800000)) {
+        outRequestList->priorities[uVar17 & 0xffffffff] = priority;
       }
       return true;
     }
   }
-  if (param_1->requestCount < param_1->maxRequestCount) {
-    CG_StreamingMP_RequestList_Validate<Weapon>(param_1);
+  if (outRequestList->requestCount < outRequestList->maxRequestCount) {
+    CG_StreamingMP_RequestList_Validate<Weapon>(outRequestList);
     uVar15 = uVar17 & 0xffffffff;
-    if (param_1->requestCount != 0) {
+    if (outRequestList->requestCount != 0) {
       uVar16 = (int)uVar17 + 1;
-      uVar17 = (ulonglong)(param_1->requestCount - (int)uVar17);
-      memmove(param_1->cgRequests + uVar16,param_1->cgRequests + uVar15,uVar17 * 0x3c);
-      memmove(param_1->priorities + uVar16,param_1->priorities + uVar15,uVar17 * 4);
+      uVar17 = (ulonglong)(outRequestList->requestCount - (int)uVar17);
+      memmove(outRequestList->cgRequests + uVar16,outRequestList->cgRequests + uVar15,uVar17 * 0x3c)
+      ;
+      memmove(outRequestList->priorities + uVar16,outRequestList->priorities + uVar15,uVar17 * 4);
     }
-    uVar6 = param_2->stickerIndices[0];
-    uVar7 = param_2->stickerIndices[1];
-    uVar8 = param_2->stickerIndices[2];
-    uVar2 = *(undefined8 *)(param_2->stickerIndices + 3);
-    uVar3 = *(undefined8 *)(param_2->weaponAttachments + 2);
-    uVar4 = *(undefined8 *)(param_2->weaponAttachments + 10);
-    pWVar14 = param_1->cgRequests + uVar15;
-    pWVar14->weaponIdx = param_2->weaponIdx;
+    uVar6 = requestData->stickerIndices[0];
+    uVar7 = requestData->stickerIndices[1];
+    uVar8 = requestData->stickerIndices[2];
+    uVar2 = *(undefined8 *)(requestData->stickerIndices + 3);
+    uVar3 = *(undefined8 *)(requestData->weaponAttachments + 2);
+    uVar4 = *(undefined8 *)(requestData->weaponAttachments + 10);
+    pWVar14 = outRequestList->cgRequests + uVar15;
+    pWVar14->weaponIdx = requestData->weaponIdx;
     pWVar14->stickerIndices[0] = uVar6;
     pWVar14->stickerIndices[1] = uVar7;
     pWVar14->stickerIndices[2] = uVar8;
     *(undefined8 *)(pWVar14->stickerIndices + 3) = uVar2;
     *(undefined8 *)(pWVar14->weaponAttachments + 2) = uVar3;
     *(undefined8 *)(pWVar14->weaponAttachments + 10) = uVar4;
-    uVar2 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
+    uVar2 = *(undefined8 *)(requestData->attachmentVariationIndices + 0xd);
     *(undefined8 *)(pWVar14->attachmentVariationIndices + 5) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 5);
+         *(undefined8 *)(requestData->attachmentVariationIndices + 5);
     *(undefined8 *)(pWVar14->attachmentVariationIndices + 0xd) = uVar2;
     *(undefined8 *)(pWVar14->attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-    uVar9 = param_2->weaponLootId;
-    uVar10 = param_2->scopeVariation;
-    uVar11 = param_2->visualAttachmentHighAddr;
-    pWVar14->weaponCamo = param_2->weaponCamo;
+         *(undefined8 *)(requestData->attachmentVariationIndices + 0x15);
+    uVar9 = requestData->weaponLootId;
+    uVar10 = requestData->scopeVariation;
+    uVar11 = requestData->visualAttachmentHighAddr;
+    pWVar14->weaponCamo = requestData->weaponCamo;
     pWVar14->weaponLootId = uVar9;
     pWVar14->scopeVariation = uVar10;
     pWVar14->visualAttachmentHighAddr = uVar11;
-    param_1->priorities[uVar15] = param_3;
+    outRequestList->priorities[uVar15] = priority;
     bVar12 = true;
-    param_1->requestCount = param_1->requestCount + 1;
+    outRequestList->requestCount = outRequestList->requestCount + 1;
   }
   else {
     bVar12 = false;
@@ -187,14 +192,14 @@ CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFuncto
 
 // 140423B70  CG_StreamingMP_RequestList_Clear<Weapon>  (cgame_mp/cg_streaming_mp_inline.h:130)
 
-void __cdecl CG_StreamingMP_RequestList_Clear<Weapon>(CgStreamRequestList<Weapon> *param_1)
+void __cdecl CG_StreamingMP_RequestList_Clear<Weapon>(CgStreamRequestList<Weapon> *requestList)
 
 {
-  CG_StreamingMP_RequestList_Validate<Weapon>(param_1);
-  DebugWipe(param_1->cgRequests,(ulonglong)param_1->maxRequestCount * 0x3c);
-  DebugWipe(param_1->clRequests,(ulonglong)param_1->maxRequestCount * 0x3c);
-  DebugWipe(param_1->priorities,(ulonglong)param_1->maxRequestCount << 2);
-  param_1->requestCount = 0;
+  CG_StreamingMP_RequestList_Validate<Weapon>(requestList);
+  DebugWipe(requestList->cgRequests,(ulonglong)requestList->maxRequestCount * 0x3c);
+  DebugWipe(requestList->clRequests,(ulonglong)requestList->maxRequestCount * 0x3c);
+  DebugWipe(requestList->priorities,(ulonglong)requestList->maxRequestCount << 2);
+  requestList->requestCount = 0;
   return;
 }
 
@@ -203,7 +208,7 @@ void __cdecl CG_StreamingMP_RequestList_Clear<Weapon>(CgStreamRequestList<Weapon
 
 void __cdecl
 CG_StreamingMP_RequestList_Alloc<Weapon>
-          (HunkUser *param_1,CgStreamRequestList<Weapon> *param_2,uint param_3)
+          (HunkUser *hunkUser,CgStreamRequestList<Weapon> *requestList,uint maxRequests)
 
 {
   ClStreamingRequest *pCVar1;
@@ -211,59 +216,59 @@ CG_StreamingMP_RequestList_Alloc<Weapon>
   AssetStreamingPriority *pAVar3;
   uint uVar4;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x8f,ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","( hunkUser ) = %p");
   }
-  if (param_2->cgRequests != (Weapon *)0x0) {
+  if (requestList->cgRequests != (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x90,ASSERT_TYPE_ASSERT,"( ( requestList.cgRequests == nullptr ) )",
                        "( requestList.cgRequests ) = %p");
   }
-  if (param_2->clRequests != (ClStreamingRequest *)0x0) {
+  if (requestList->clRequests != (ClStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x91,ASSERT_TYPE_ASSERT,"( ( requestList.clRequests == nullptr ) )",
                        "( requestList.clRequests ) = %p");
   }
-  if (param_2->priorities != (AssetStreamingPriority *)0x0) {
+  if (requestList->priorities != (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x92,ASSERT_TYPE_ASSERT,"( ( requestList.priorities == nullptr ) )",
                        "( requestList.priorities ) = %p");
   }
-  if (0x40 < param_3) {
+  if (0x40 < maxRequests) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x93,ASSERT_TYPE_ASSERT,"( maxRequests ) <= ( MAX_CG_STREAMING_REQUESTS )",
                        "maxRequests not in [0, MAX_CG_STREAMING_REQUESTS]\n\t%u not in [0, %u]");
   }
-  uVar4 = param_3 * 0x3c;
+  uVar4 = maxRequests * 0x3c;
   if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x96,ASSERT_TYPE_ASSERT,"( clRequestListAllocationSize ) != ( 0 )",
                        "%s != %s\n\t%i, %i");
   }
-  if (param_3 * 4 == 0) {
+  if (maxRequests * 4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x9c,ASSERT_TYPE_ASSERT,"( priorityListAllocationSize ) != ( 0 )",
                        "%s != %s\n\t%i, %i");
   }
-  pCVar1 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar4,8,"CG_StreamingMP_RequestList_Alloc")
-  ;
-  param_2->clRequests = pCVar1;
-  pWVar2 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc")
-  ;
-  param_2->cgRequests = pWVar2;
+  pCVar1 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)uVar4,8,"CG_StreamingMP_RequestList_Alloc");
+  requestList->clRequests = pCVar1;
+  pWVar2 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc");
+  requestList->cgRequests = pWVar2;
   pAVar3 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)(param_3 * 4),4,"CG_StreamingMP_RequestList_Alloc");
-  param_2->maxRequestCount = param_3;
-  param_2->priorities = pAVar3;
-  param_2->requestCount = 0;
+                     (hunkUser,(ulonglong)(maxRequests * 4),4,"CG_StreamingMP_RequestList_Alloc");
+  requestList->maxRequestCount = maxRequests;
+  requestList->priorities = pAVar3;
+  requestList->requestCount = 0;
   return;
 }
 
@@ -272,7 +277,7 @@ CG_StreamingMP_RequestList_Alloc<Weapon>
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
-WeaponMapEntry * __thiscall BgWeaponMap::GetWeaponEntry(BgWeaponMap *this,uint param_1)
+WeaponMapEntry * __thiscall BgWeaponMap::GetWeaponEntry(BgWeaponMap *this,uint mapEntryId)
 
 {
   ushort uVar1;
@@ -282,7 +287,7 @@ WeaponMapEntry * __thiscall BgWeaponMap::GetWeaponEntry(BgWeaponMap *this,uint p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(mapEntryId);
   if (ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -300,7 +305,7 @@ WeaponMapEntry * __thiscall BgWeaponMap::GetWeaponEntry(BgWeaponMap *this,uint p
                        ASSERT_TYPE_ASSERT,"(IsEntryValid( mapEntryId ))",
                        "%s\n\tTrying to retrieve an invalid weapon entry from the weapon map.");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(mapEntryId);
   if (ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -324,14 +329,14 @@ WeaponMapEntry * __thiscall BgWeaponMap::GetWeaponEntry(BgWeaponMap *this,uint p
 
 // 140423CA0  CG_StreamingMP_RequestList_Free<Weapon>  (cgame_mp/cg_streaming_mp_inline.h:186)
 
-void __cdecl CG_StreamingMP_RequestList_Free<Weapon>(CgStreamRequestList<Weapon> *param_1)
+void __cdecl CG_StreamingMP_RequestList_Free<Weapon>(CgStreamRequestList<Weapon> *requestList)
 
 {
-  param_1->cgRequests = (Weapon *)0x0;
-  param_1->clRequests = (ClStreamingRequest *)0x0;
-  param_1->priorities = (AssetStreamingPriority *)0x0;
-  param_1->requestCount = 0;
-  param_1->maxRequestCount = 0;
+  requestList->cgRequests = (Weapon *)0x0;
+  requestList->clRequests = (ClStreamingRequest *)0x0;
+  requestList->priorities = (AssetStreamingPriority *)0x0;
+  requestList->requestCount = 0;
+  requestList->maxRequestCount = 0;
   return;
 }
 
@@ -340,10 +345,11 @@ void __cdecl CG_StreamingMP_RequestList_Free<Weapon>(CgStreamRequestList<Weapon>
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgWeaponStreamingData * __cdecl CG_WeaponStreamingMP_GetStreamingData(LocalClientNum_t param_1)
+CgWeaponStreamingData * __cdecl
+CG_WeaponStreamingMP_GetStreamingData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xbf,ASSERT_TYPE_ASSERT,
@@ -352,7 +358,7 @@ CgWeaponStreamingData * __cdecl CG_WeaponStreamingMP_GetStreamingData(LocalClien
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  return &s_cgWeaponStreaming.clientData[(int)param_1].streamingData;
+  return &s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData;
 }
 
 
@@ -361,10 +367,10 @@ CgWeaponStreamingData * __cdecl CG_WeaponStreamingMP_GetStreamingData(LocalClien
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgWeaponStreamingClientModelCache * __cdecl
-CG_WeaponStreamingMP_GetClientModelCache(LocalClientNum_t param_1)
+CG_WeaponStreamingMP_GetClientModelCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xc6,ASSERT_TYPE_ASSERT,
@@ -373,7 +379,7 @@ CG_WeaponStreamingMP_GetClientModelCache(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  return &s_cgWeaponStreaming.clientData[(int)param_1].clientModelCache;
+  return &s_cgWeaponStreaming.clientData[(int)localClientNum].clientModelCache;
 }
 
 
@@ -386,10 +392,10 @@ CG_WeaponStreamingMP_GetClientModelCache(LocalClientNum_t param_1)
 
 bool __cdecl
 CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_const_&),void___cdecl(Weapon_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-          (LocalClientNum_t param_1,CgStreamRequestList<Weapon> *param_2,
-          CgStreamRequestList<Weapon> *param_3,StreamSyncClientType param_4,
-          _func___cdecl_int_Weapon_ptr_Weapon_ptr *param_5,
-          _func___cdecl_void_Weapon_ptr_AssetStreamingPriority_ClStreamingRequest_ptr *param_6)
+          (LocalClientNum_t localClientNum,CgStreamRequestList<Weapon> *oldRequests,
+          CgStreamRequestList<Weapon> *newRequests,StreamSyncClientType streamSyncClientType,
+          _func___cdecl_int_Weapon_ptr_Weapon_ptr *compareFn,
+          _func___cdecl_void_Weapon_ptr_AssetStreamingPriority_ClStreamingRequest_ptr *converterFn)
 
 {
   bool bVar1;
@@ -409,14 +415,14 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
   ClStreamingRequest *pCVar14;
   AssetStreamingPriority *pAVar15;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xcf,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)CONCAT71(in_register_00000089,param_4)) {
+  if (5 < (uint)CONCAT71(in_register_00000089,streamSyncClientType)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd0,ASSERT_TYPE_ASSERT,
@@ -426,25 +432,25 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
                       );
   }
   uVar10 = 0;
-  if (param_2->cgRequests == (Weapon *)0x0) {
+  if (oldRequests->cgRequests == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd2,ASSERT_TYPE_ASSERT,"( ( oldRequests.cgRequests != nullptr ) )",
                        "( oldRequests.cgRequests ) = %p");
   }
-  if (param_3->cgRequests == (Weapon *)0x0) {
+  if (newRequests->cgRequests == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd3,ASSERT_TYPE_ASSERT,"( ( newRequests.cgRequests != nullptr ) )",
                        "( newRequests.cgRequests ) = %p");
   }
-  if (param_3->priorities == (AssetStreamingPriority *)0x0) {
+  if (newRequests->priorities == (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd4,ASSERT_TYPE_ASSERT,"( ( newRequests.priorities != nullptr ) )",
                        "( newRequests.priorities ) = %p");
   }
-  if (0x40 < param_2->maxRequestCount) {
+  if (0x40 < oldRequests->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd5,ASSERT_TYPE_ASSERT,
@@ -452,7 +458,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
                        "oldRequests.maxRequestCount not in [0, MAX_CG_STREAMING_REQUESTS]\n\t%u not in [0, %u]"
                       );
   }
-  if (0x40 < param_3->maxRequestCount) {
+  if (0x40 < newRequests->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd6,ASSERT_TYPE_ASSERT,
@@ -461,17 +467,18 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
                       );
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_StreamingMP_SendRequestsIfAnyAreNew");
-  pCVar7 = CL_Streaming_GetRequestBuffer(param_1,param_4,CL_STREAMING_BUFFER_CGAME);
+  pCVar7 = CL_Streaming_GetRequestBuffer
+                     (localClientNum,streamSyncClientType,CL_STREAMING_BUFFER_CGAME);
   uVar11 = uVar10;
   uVar13 = uVar10;
-  if (param_2->requestCount != 0) {
+  if (oldRequests->requestCount != 0) {
     do {
-      if (param_3->requestCount <= (uint)uVar13) break;
-      pWVar2 = param_3->cgRequests;
-      iVar6 = (*param_5)(param_2->cgRequests + uVar11,pWVar2 + uVar13);
+      if (newRequests->requestCount <= (uint)uVar13) break;
+      pWVar2 = newRequests->cgRequests;
+      iVar6 = (*compareFn)(oldRequests->cgRequests + uVar11,pWVar2 + uVar13);
       uVar9 = (uint)uVar10;
       if (iVar6 == 0) {
-        pCVar14 = param_2->clRequests + uVar11;
+        pCVar14 = oldRequests->clRequests + uVar11;
         if (0xd < pCVar14->assetCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -480,7 +487,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
                              "oldCLRequest.assetCount not in [0, MAX_ASSETS_PER_REQUEST]\n\t%u not in [0, %u]"
                             );
         }
-        pAVar15 = &param_3->clRequests[uVar13].priority;
+        pAVar15 = &newRequests->clRequests[uVar13].priority;
         if (pCVar7->maxRequestCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -504,7 +511,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
         *(undefined8 *)(pCVar8->assetIds + 8) = uVar3;
         *(undefined8 *)(pCVar8->assetIds + 10) = *(undefined8 *)(pCVar14->assetIds + 10);
         pCVar8->assetIds[0xc] = pCVar14->assetIds[0xc];
-        pCVar7->requests[uVar10].priority = param_3->priorities[uVar13];
+        pCVar7->requests[uVar10].priority = newRequests->priorities[uVar13];
         uVar3 = *(undefined8 *)pCVar14->assetIds;
         uVar4 = *(undefined8 *)(pCVar14->assetIds + 2);
         uVar5 = *(undefined8 *)(pCVar14->assetIds + 4);
@@ -517,8 +524,8 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_
         *(undefined8 *)(pAVar15 + 10) = uVar3;
         *(undefined8 *)(pAVar15 + 0xc) = *(undefined8 *)(pCVar14->assetIds + 10);
         pAVar15[0xe] = *(AssetStreamingPriority *)(pCVar14->assetIds + 0xc);
-        *pAVar15 = param_3->priorities[uVar13];
-        if (param_2->priorities[uVar11].raw != param_3->priorities[uVar13].raw) {
+        *pAVar15 = newRequests->priorities[uVar13];
+        if (oldRequests->priorities[uVar11].raw != newRequests->priorities[uVar13].raw) {
           pCVar7->dirty = true;
         }
         uVar11 = (ulonglong)((int)uVar11 + 1);
@@ -528,8 +535,8 @@ LAB_140424264:
       }
       else {
         if (-1 < iVar6) {
-          pCVar14 = param_3->clRequests + uVar13;
-          (*param_6)(pWVar2 + uVar13,param_3->priorities[uVar13],pCVar14);
+          pCVar14 = newRequests->clRequests + uVar13;
+          (*converterFn)(pWVar2 + uVar13,newRequests->priorities[uVar13],pCVar14);
           if (0xd < pCVar14->assetCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -566,13 +573,13 @@ LAB_140424264:
         }
         uVar11 = (ulonglong)((int)uVar11 + 1);
       }
-    } while ((uint)uVar11 < param_2->requestCount);
+    } while ((uint)uVar11 < oldRequests->requestCount);
   }
-  uVar9 = param_3->requestCount;
+  uVar9 = newRequests->requestCount;
   if ((uint)uVar13 < uVar9) {
     do {
-      pCVar14 = param_3->clRequests + uVar13;
-      (*param_6)(param_3->cgRequests + uVar13,param_3->priorities[uVar13],pCVar14);
+      pCVar14 = newRequests->clRequests + uVar13;
+      (*converterFn)(newRequests->cgRequests + uVar13,newRequests->priorities[uVar13],pCVar14);
       if (0xd < pCVar14->assetCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -608,7 +615,7 @@ LAB_140424264:
       uVar12 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar12;
       pCVar7->dirty = true;
-      uVar9 = param_3->requestCount;
+      uVar9 = newRequests->requestCount;
     } while (uVar12 < uVar9);
   }
   pCVar7->requestCount = uVar9;
@@ -623,10 +630,10 @@ LAB_140424264:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgWeaponStreamingScriptableLootCache * __cdecl
-CG_WeaponStreamingMP_GetScriptableLootCache(LocalClientNum_t param_1)
+CG_WeaponStreamingMP_GetScriptableLootCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xcd,ASSERT_TYPE_ASSERT,
@@ -635,7 +642,7 @@ CG_WeaponStreamingMP_GetScriptableLootCache(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  return &s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache;
+  return &s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache;
 }
 
 
@@ -645,18 +652,18 @@ CG_WeaponStreamingMP_GetScriptableLootCache(LocalClientNum_t param_1)
 
 bool __cdecl
 CG_WeaponStreamingMP_AddWeapon
-          (Weapon *param_1,AssetStreamingRequestSource *param_2,AssetStreamingRequestFlags param_3,
-          CgStreamRequestList<Weapon> *param_4)
+          (Weapon *weapon,AssetStreamingRequestSource *source,AssetStreamingRequestFlags flags,
+          CgStreamRequestList<Weapon> *outRequestList)
 
 {
-  uint uVar1;
-  bool bVar2;
-  AssetStreamingPriority AVar3;
+  uint sourceOrder;
+  bool bVar1;
+  AssetStreamingPriority priority;
   CgWeaponStreamingMpWeaponSortFunctor local_18 [16];
   
-  bVar2 = BG_WeaponHasStreamedModels(param_1);
-  if (bVar2) {
-    if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < *param_2) {
+  bVar1 = BG_WeaponHasStreamedModels(weapon);
+  if (bVar1) {
+    if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < *source) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0xe1,ASSERT_TYPE_ASSERT,
@@ -665,16 +672,16 @@ CG_WeaponStreamingMP_AddWeapon
                          "source doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.sourceOrderCounter )\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = s_cgWeaponStreaming.sourceOrderCounter[*param_2];
-    s_cgWeaponStreaming.sourceOrderCounter[*param_2] = uVar1 + 1;
-    AVar3 = Com_Streaming_GetPriority(*param_2,uVar1,param_3);
-    bVar2 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                      (param_4,param_1,AVar3,local_18);
+    sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[*source];
+    s_cgWeaponStreaming.sourceOrderCounter[*source] = sourceOrder + 1;
+    priority = Com_Streaming_GetPriority(*source,sourceOrder,flags);
+    bVar1 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                      (outRequestList,weapon,priority,local_18);
   }
   else {
-    bVar2 = true;
+    bVar1 = true;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -697,41 +704,42 @@ CG_WeaponStreamingMP_AddWeapon
 
 bool __cdecl
 CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
-          (characterInfo_t *param_1,AssetStreamingRequestFlags param_2,
-          CgStreamRequestList<Weapon> *param_3)
+          (characterInfo_t *ci,AssetStreamingRequestFlags flags,
+          CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
-  uint uVar1;
-  bool bVar2;
-  AssetStreamingPriority AVar3;
-  uint uVar4;
-  pdm_2b39ab3e *ppVar5;
-  Weapon *pWVar6;
+  uint sourceOrder;
+  bool bVar1;
+  AssetStreamingPriority priority;
+  uint uVar2;
+  pdm_2b39ab3e *ppVar3;
+  Weapon *weapon;
   CgWeaponStreamingMpWeaponSortFunctor local_res8 [8];
   
-  uVar4 = 0;
-  if (param_1 == (characterInfo_t *)0x0) {
+  uVar2 = 0;
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xf8,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
   }
-  ppVar5 = CHARACTER_INFO_WEAPON_MEMBERS;
+  ppVar3 = CHARACTER_INFO_WEAPON_MEMBERS;
   do {
-    pWVar6 = (Weapon *)((longlong)param_1->attachModelIndex + (longlong)(int)*ppVar5 + -0x18);
-    bVar2 = BG_WeaponHasStreamedModels(pWVar6);
-    uVar1 = s_cgWeaponStreaming.sourceOrderCounter[4];
-    if (bVar2) {
+    weapon = (Weapon *)((longlong)ci->attachModelIndex + (longlong)(int)*ppVar3 + -0x18);
+    bVar1 = BG_WeaponHasStreamedModels(weapon);
+    sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[4];
+    if (bVar1) {
       s_cgWeaponStreaming.sourceOrderCounter[4] = s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-      AVar3 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar1,param_2);
-      bVar2 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                        (param_3,pWVar6,AVar3,local_res8);
-      if (!bVar2) {
+      priority = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,sourceOrder,flags)
+      ;
+      bVar1 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                        (outWorldWeaponRequestList,weapon,priority,local_res8);
+      if (!bVar1) {
         return false;
       }
     }
-    uVar4 = uVar4 + 1;
-    ppVar5 = ppVar5 + 1;
-  } while (uVar4 < 6);
+    uVar2 = uVar2 + 1;
+    ppVar3 = ppVar3 + 1;
+  } while (uVar2 < 6);
   return true;
 }
 
@@ -748,26 +756,27 @@ CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(LocalClientNum_t localClientNum,uint entNum)
 
 {
   dvar_t *pdVar1;
-  centity_t *pcVar2;
-  char *pcVar3;
+  centity_t *pose;
+  char *text;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   pdVar1 = DCONST_DVARINT_cg_drawWeaponStreaming;
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x109,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x10a,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -780,18 +789,18 @@ void __cdecl CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(LocalClientNum_t p
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawWeaponStreaming);
   if ((pdVar1->current).integer == 1) {
-    pcVar2 = CG_GetEntity(param_1,param_2);
-    if (pcVar2 == (centity_t *)0x0) {
+    pose = CG_GetEntity(localClientNum,entNum);
+    if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x111,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
     }
-    CG_GetPoseOrigin(&pcVar2->pose,&local_28);
-    pcVar3 = va("%i: %i");
-    CL_AddDebugString(&local_28,&colorWhite,0.5,pcVar3,0,1);
+    CG_GetPoseOrigin(&pose->pose,&local_28);
+    text = va("%i: %i");
+    CL_AddDebugString(&local_28,&colorWhite,0.5,text,0,1);
   }
   s_sortOrderCounter = s_sortOrderCounter + 1;
-  s_sortOrderLookupTable[param_2] = s_sortOrderCounter;
+  s_sortOrderLookupTable[entNum] = s_sortOrderCounter;
   return;
 }
 
@@ -819,88 +828,88 @@ void __cdecl CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(LocalClientNum_t p
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *param_2,
-          CgDistanceCacheMpRing param_3,AssetStreamingRequestFlags param_4,
-          CgStreamRequestList<Weapon> *param_5)
+          (LocalClientNum_t localClientNum,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring,AssetStreamingRequestFlags inFlags,
+          CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
-  uint uVar1;
-  float fVar2;
+  uint entNum;
+  float fVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  CgGlobalsMP *pCVar6;
+  bool bVar4;
+  CgGlobalsMP *pCVar5;
+  Page *pPVar6;
   Page *pPVar7;
-  Page *pPVar8;
-  ulonglong uVar9;
-  AssetStreamingRequestFlags AVar10;
-  ushort uVar11;
-  byte bVar12;
-  float fVar13;
-  float fVar14;
+  ulonglong uVar8;
+  AssetStreamingRequestFlags AVar9;
+  ushort pageIndex;
+  byte bVar10;
+  float fVar11;
+  float fVar12;
   
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if (pCVar6 == (CgGlobalsMP *)0x0) {
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (pCVar5 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x127,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )","( cgameGlob ) = %p")
     ;
   }
-  if (param_3 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar11 = param_2->m_linkPageIndices[param_3];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    pageIndex = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar11 = 0xb;
+    pageIndex = 0xb;
   }
-  bVar12 = 0;
+  bVar10 = 0;
   while( true ) {
-    if (uVar11 == 0xb) {
+    if (pageIndex == 0xb) {
       return true;
     }
-    pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
-                       (param_2,uVar11);
-    if (bVar12 < (pPVar7->field0_0x0).meta.keyCount) {
-      uVar9 = (ulonglong)bVar12;
-      bVar12 = bVar12 + 1;
-      pPVar8 = (Page *)&pPVar7->keys[uVar9 - 1].distanceSq;
+    pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
+                       (distanceCache,pageIndex);
+    if (bVar10 < (pPVar6->field0_0x0).meta.keyCount) {
+      uVar8 = (ulonglong)bVar10;
+      bVar10 = bVar10 + 1;
+      pPVar7 = (Page *)&pPVar6->keys[uVar8 - 1].distanceSq;
     }
     else {
-      if ((pPVar7->field0_0x0).meta.nextPageIndex == uVar11) {
+      if ((pPVar6->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar11 = (pPVar7->field0_0x0).meta.nextPageIndex;
-      if (10 < uVar11) {
+      pageIndex = (pPVar6->field0_0x0).meta.nextPageIndex;
+      if (10 < pageIndex) {
         return true;
       }
-      pPVar8 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
-                         (param_2,uVar11);
-      if ((pPVar7->field0_0x0).meta.keyCount == '\0') {
+      pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
+                         (distanceCache,pageIndex);
+      if ((pPVar6->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x8b,ASSERT_TYPE_ASSERT,
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      bVar12 = 1;
+      bVar10 = 1;
     }
-    pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
-    if (pPVar8->keys == (CgDistanceCacheMpKey *)0x0) {
+    pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
+    if (pPVar7->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar1 = pPVar8->keys[0].index;
-    if (0xf7 < uVar1) {
+    entNum = pPVar7->keys[0].index;
+    if (0xf7 < entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x132,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( (200 + 48) )"
                          ,"entnum doesn\'t index MAX_CHARACTERS_MP\n\t%i not in [0, %i)");
     }
-    fVar14 = pPVar8->keys[0].distanceSq;
+    fVar12 = pPVar7->keys[0].distanceSq;
     if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -908,8 +917,8 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-    pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-    fVar13 = (pdVar3->current).value * (pdVar3->current).value;
+    pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+    fVar11 = (pdVar2->current).value * (pdVar2->current).value;
     if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -917,35 +926,36 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-    fVar2 = (pdVar4->current).value * (pdVar4->current).value;
-    if (fVar2 <= fVar13) {
+    fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+    if (fVar1 <= fVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x147,ASSERT_TYPE_ASSERT,
                          "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                          ,"%s");
     }
-    if (fVar13 < fVar14) {
-      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-      if (fVar2 <= fVar14) {
-        AVar10 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+    if (fVar11 < fVar12) {
+      AVar9 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+      if (fVar1 <= fVar12) {
+        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
       }
     }
     else {
-      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+      AVar9 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
     }
-    if (pCVar6->m_characterInfoCount <= uVar1) break;
-    if (pCVar6->m_characterInfo + (int)uVar1 == (characterInfo_t *)0x0) {
+    if (pCVar5->m_characterInfoCount <= entNum) break;
+    if (pCVar5->m_characterInfo + (int)entNum == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x138,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
     }
-    bVar5 = CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
-                      (pCVar6->m_characterInfo + (int)uVar1,AVar10 | param_4,param_5);
-    if (!bVar5) {
+    bVar4 = CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
+                      (pCVar5->m_characterInfo + (int)entNum,AVar9 | inFlags,
+                       outWorldWeaponRequestList);
+    if (!bVar4) {
       return false;
     }
-    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(param_1,uVar1);
+    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(localClientNum,entNum);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0x13,
@@ -980,88 +990,88 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *param_2,
-          CgDistanceCacheMpRing param_3,AssetStreamingRequestFlags param_4,
-          CgStreamRequestList<Weapon> *param_5)
+          (LocalClientNum_t localClientNum,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring,AssetStreamingRequestFlags inFlags,
+          CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
-  uint uVar1;
-  float fVar2;
+  uint entNum;
+  float fVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  CgGlobalsMP *pCVar6;
+  bool bVar4;
+  CgGlobalsMP *pCVar5;
+  Page *pPVar6;
   Page *pPVar7;
-  Page *pPVar8;
-  ulonglong uVar9;
-  AssetStreamingRequestFlags AVar10;
-  ushort uVar11;
-  byte bVar12;
-  float fVar13;
-  float fVar14;
+  ulonglong uVar8;
+  AssetStreamingRequestFlags AVar9;
+  ushort pageIndex;
+  byte bVar10;
+  float fVar11;
+  float fVar12;
   
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if (pCVar6 == (CgGlobalsMP *)0x0) {
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (pCVar5 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x127,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )","( cgameGlob ) = %p")
     ;
   }
-  if (param_3 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar11 = param_2->m_linkPageIndices[param_3];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    pageIndex = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar11 = 0x21;
+    pageIndex = 0x21;
   }
-  bVar12 = 0;
+  bVar10 = 0;
   while( true ) {
-    if (uVar11 == 0x21) {
+    if (pageIndex == 0x21) {
       return true;
     }
-    pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                       (param_2,uVar11);
-    if (bVar12 < (pPVar7->field0_0x0).meta.keyCount) {
-      uVar9 = (ulonglong)bVar12;
-      bVar12 = bVar12 + 1;
-      pPVar8 = (Page *)&pPVar7->keys[uVar9 - 1].distanceSq;
+    pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                       (distanceCache,pageIndex);
+    if (bVar10 < (pPVar6->field0_0x0).meta.keyCount) {
+      uVar8 = (ulonglong)bVar10;
+      bVar10 = bVar10 + 1;
+      pPVar7 = (Page *)&pPVar6->keys[uVar8 - 1].distanceSq;
     }
     else {
-      if ((pPVar7->field0_0x0).meta.nextPageIndex == uVar11) {
+      if ((pPVar6->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar11 = (pPVar7->field0_0x0).meta.nextPageIndex;
-      if (0x20 < uVar11) {
+      pageIndex = (pPVar6->field0_0x0).meta.nextPageIndex;
+      if (0x20 < pageIndex) {
         return true;
       }
-      pPVar8 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                         (param_2,uVar11);
-      if ((pPVar7->field0_0x0).meta.keyCount == '\0') {
+      pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                         (distanceCache,pageIndex);
+      if ((pPVar6->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x8b,ASSERT_TYPE_ASSERT,
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      bVar12 = 1;
+      bVar10 = 1;
     }
-    pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
-    if (pPVar8->keys == (CgDistanceCacheMpKey *)0x0) {
+    pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
+    if (pPVar7->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar1 = pPVar8->keys[0].index;
-    if (0xf7 < uVar1) {
+    entNum = pPVar7->keys[0].index;
+    if (0xf7 < entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x132,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( (200 + 48) )"
                          ,"entnum doesn\'t index MAX_CHARACTERS_MP\n\t%i not in [0, %i)");
     }
-    fVar14 = pPVar8->keys[0].distanceSq;
+    fVar12 = pPVar7->keys[0].distanceSq;
     if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1069,8 +1079,8 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-    pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-    fVar13 = (pdVar3->current).value * (pdVar3->current).value;
+    pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+    fVar11 = (pdVar2->current).value * (pdVar2->current).value;
     if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1078,35 +1088,36 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-    fVar2 = (pdVar4->current).value * (pdVar4->current).value;
-    if (fVar2 <= fVar13) {
+    fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+    if (fVar1 <= fVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x147,ASSERT_TYPE_ASSERT,
                          "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                          ,"%s");
     }
-    if (fVar13 < fVar14) {
-      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-      if (fVar2 <= fVar14) {
-        AVar10 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+    if (fVar11 < fVar12) {
+      AVar9 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+      if (fVar1 <= fVar12) {
+        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
       }
     }
     else {
-      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+      AVar9 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
     }
-    if (pCVar6->m_characterInfoCount <= uVar1) break;
-    if (pCVar6->m_characterInfo + (int)uVar1 == (characterInfo_t *)0x0) {
+    if (pCVar5->m_characterInfoCount <= entNum) break;
+    if (pCVar5->m_characterInfo + (int)entNum == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x138,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
     }
-    bVar5 = CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
-                      (pCVar6->m_characterInfo + (int)uVar1,AVar10 | param_4,param_5);
-    if (!bVar5) {
+    bVar4 = CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
+                      (pCVar5->m_characterInfo + (int)entNum,AVar9 | inFlags,
+                       outWorldWeaponRequestList);
+    if (!bVar4) {
       return false;
     }
-    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(param_1,uVar1);
+    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(localClientNum,entNum);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0x13,
@@ -1124,7 +1135,7 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<Cg
 
 /* WARNING: Enum "AssetStreamingRequestFlags": Some values do not have unique names */
 
-AssetStreamingRequestFlags __cdecl CG_StreamingMP_GetRequestFlagsForDistanceSq(float param_1)
+AssetStreamingRequestFlags __cdecl CG_StreamingMP_GetRequestFlagsForDistanceSq(float distanceSq)
 
 {
   float fVar1;
@@ -1158,9 +1169,9 @@ AssetStreamingRequestFlags __cdecl CG_StreamingMP_GetRequestFlagsForDistanceSq(f
                        "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                        ,"%s");
   }
-  if (fVar5 < param_1) {
+  if (fVar5 < distanceSq) {
     AVar4 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-    if (fVar1 <= param_1) {
+    if (fVar1 <= distanceSq) {
       AVar4 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
     }
   }
@@ -1187,10 +1198,10 @@ AssetStreamingRequestFlags __cdecl CG_StreamingMP_GetRequestFlagsForDistanceSq(f
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *param_2,
-          CgDistanceCacheMpRing param_3,AssetStreamingRequestFlags param_4,
-          CgStreamRequestList<Weapon> *param_5)
+          (LocalClientNum_t localClientNum,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring,AssetStreamingRequestFlags inFlags,
+          CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   Page *pPVar1;
@@ -1202,65 +1213,65 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
   dvar_t *pdVar6;
   dvar_t *pdVar7;
   bool bVar8;
-  AssetStreamingPriority AVar9;
-  ulonglong uVar10;
-  WeaponMapEntry *pWVar11;
-  AssetStreamingRequestFlags AVar12;
-  byte bVar13;
-  CgDistanceCacheMpKey *pCVar14;
-  ushort uVar15;
+  AssetStreamingPriority priority;
+  ulonglong uVar9;
+  WeaponMapEntry *pWVar10;
+  AssetStreamingRequestFlags AVar11;
+  byte bVar12;
+  CgDistanceCacheMpKey *pCVar13;
+  ushort uVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
   CgWeaponStreamingMpWeaponSortFunctor local_res18 [8];
   AssetStreamingRequestFlags local_res20;
   
-  local_res20 = param_4;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  local_res20 = inFlags;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
+  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
   if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x14c,ASSERT_TYPE_ASSERT,"( ( weaponMap != nullptr ) )","( weaponMap ) = %p")
     ;
   }
-  if (param_3 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar15 = param_2->m_linkPageIndices[param_3];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    uVar14 = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar15 = 0x106;
+    uVar14 = 0x106;
   }
-  bVar13 = 0;
+  bVar12 = 0;
   while( true ) {
     pdVar6 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
-    if (uVar15 == 0x106) {
+    if (uVar14 == 0x106) {
       return true;
     }
-    if (0x105 < uVar15) {
+    if (0x105 < uVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x125,ASSERT_TYPE_ASSERT,
                          "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                          "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
     }
-    pPVar1 = param_2->m_pages + uVar15;
-    if (bVar13 < param_2->m_pages[uVar15].field0_0x0.meta.keyCount) {
-      uVar10 = (ulonglong)bVar13;
-      bVar13 = bVar13 + 1;
-      pCVar14 = pPVar1->keys + uVar10;
+    pPVar1 = distanceCache->m_pages + uVar14;
+    if (bVar12 < distanceCache->m_pages[uVar14].field0_0x0.meta.keyCount) {
+      uVar9 = (ulonglong)bVar12;
+      bVar12 = bVar12 + 1;
+      pCVar13 = pPVar1->keys + uVar9;
     }
     else {
-      if ((pPVar1->field0_0x0).meta.nextPageIndex == uVar15) {
+      if ((pPVar1->field0_0x0).meta.nextPageIndex == uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar15 = (pPVar1->field0_0x0).meta.nextPageIndex;
-      if (0x105 < uVar15) {
+      uVar14 = (pPVar1->field0_0x0).meta.nextPageIndex;
+      if (0x105 < uVar14) {
         return true;
       }
       if ((pPVar1->field0_0x0).meta.keyCount == '\0') {
@@ -1270,15 +1281,15 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      pCVar14 = param_2->m_pages[uVar15].keys;
-      bVar13 = 1;
+      pCVar13 = distanceCache->m_pages[uVar14].keys;
+      bVar12 = 1;
     }
-    if (pCVar14 == (CgDistanceCacheMpKey *)0x0) {
+    if (pCVar13 == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar3 = pCVar14->index;
+    uVar3 = pCVar13->index;
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1286,21 +1297,21 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
+    pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
     if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
@@ -1309,7 +1320,7 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
     if ((pCVar4->m_entities[(int)uVar3].flags & 1) == 0) break;
-    fVar17 = pCVar14->distanceSq;
+    fVar16 = pCVar13->distanceSq;
     if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1318,7 +1329,7 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
     pdVar7 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-    fVar16 = (pdVar6->current).value * (pdVar6->current).value;
+    fVar15 = (pdVar6->current).value * (pdVar6->current).value;
     if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1327,23 +1338,23 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
     fVar5 = (pdVar7->current).value * (pdVar7->current).value;
-    if (fVar5 <= fVar16) {
+    if (fVar5 <= fVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x147,ASSERT_TYPE_ASSERT,
                          "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                          ,"%s");
     }
-    if (fVar16 < fVar17) {
-      AVar12 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-      if (fVar5 <= fVar17) {
-        AVar12 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+    if (fVar15 < fVar16) {
+      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+      if (fVar5 <= fVar16) {
+        AVar11 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
       }
     }
     else {
-      AVar12 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
     }
-    AVar12 = AVar12 | local_res20;
+    AVar11 = AVar11 | local_res20;
     peVar2 = &pCVar4->m_entities[(int)uVar3].nextState;
     if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1355,19 +1366,19 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    pWVar11 = BgWeaponMap::GetWeaponEntry(this,(peVar2->weaponHandle).m_mapEntryId);
-    bVar8 = BG_WeaponHasStreamedModels(&pWVar11->weapon);
+    pWVar10 = BgWeaponMap::GetWeaponEntry(this,(peVar2->weaponHandle).m_mapEntryId);
+    bVar8 = BG_WeaponHasStreamedModels(&pWVar10->weapon);
     uVar3 = s_cgWeaponStreaming.sourceOrderCounter[4];
     if (bVar8) {
       s_cgWeaponStreaming.sourceOrderCounter[4] = s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-      AVar9 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar3,AVar12);
+      priority = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar3,AVar11);
       bVar8 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                        (param_5,&pWVar11->weapon,AVar9,local_res18);
+                        (outWorldWeaponRequestList,&pWVar10->weapon,priority,local_res18);
       if (!bVar8) {
         return false;
       }
     }
-    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(param_1,pCVar14->index);
+    CG_WeaponStreamingMP_DebugDrawDistanceCacheEntry(localClientNum,pCVar13->index);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
@@ -1396,20 +1407,20 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDista
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_ComputeClientModelCache(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_ComputeClientModelCache(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   CgGlobalsMP *pCVar2;
-  CgWeaponStreamingClientModelCache *pCVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  uint uVar7;
-  vec3_t *pvVar8;
+  CgWeaponStreamingClientModelCache *_First;
+  uint clientModelIdx;
+  ulonglong uVar3;
+  longlong lVar4;
+  uint uVar5;
+  vec3_t *pvVar6;
+  undefined4 uVar7;
+  undefined4 uVar8;
   undefined4 uVar9;
-  undefined4 uVar10;
-  undefined4 uVar11;
   undefined1 auStackY_f8 [32];
   CgWeaponStreamingMpClientModelSortFunctor local_b8;
   BitArrayIterator local_b0;
@@ -1431,7 +1442,7 @@ void __cdecl CG_WeaponStreamingMP_ComputeClientModelCache(LocalClientNum_t param
     return;
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_ComputeClientModelCache");
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   if (pCVar2 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
@@ -1439,52 +1450,52 @@ void __cdecl CG_WeaponStreamingMP_ComputeClientModelCache(LocalClientNum_t param
     ;
   }
   RefdefView_GetOrg((RefdefView *)&pCVar2->_padding_,&local_90);
-  pCVar3 = CG_WeaponStreamingMP_GetClientModelCache(param_1);
-  pCVar3->clientModelCount = 0;
-  pCVar3->iteratorPrevIndex = 0;
-  CG_ClientModel_GetStreamingWeaponIterator(param_1,&local_b0);
-  uVar9 = local_90.v[2];
-  uVar10 = local_90.v[1];
-  uVar11 = local_90.v[0];
+  _First = CG_WeaponStreamingMP_GetClientModelCache(localClientNum);
+  _First->clientModelCount = 0;
+  _First->iteratorPrevIndex = 0;
+  CG_ClientModel_GetStreamingWeaponIterator(localClientNum,&local_b0);
+  uVar7 = local_90.v[2];
+  uVar8 = local_90.v[1];
+  uVar9 = local_90.v[0];
   while( true ) {
-    uVar5 = (ulonglong)local_b0.wordIndex;
+    uVar3 = (ulonglong)local_b0.wordIndex;
     while (local_b0.bits == 0) {
-      local_b0.wordIndex = (int)uVar5 + 1;
-      uVar5 = (ulonglong)local_b0.wordIndex;
+      local_b0.wordIndex = (int)uVar3 + 1;
+      uVar3 = (ulonglong)local_b0.wordIndex;
       if (local_b0.wordCount <= local_b0.wordIndex) {
         std::
         _Sort_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-                  (pCVar3->clientModels,pCVar3->clientModels + pCVar3->clientModelCount,
-                   (ulonglong)pCVar3->clientModelCount,local_b8);
-        pvVar8 = &local_90;
-        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-          *(undefined1 *)pvVar8 = 0;
-          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+                  (_First->clientModels,_First->clientModels + _First->clientModelCount,
+                   (ulonglong)_First->clientModelCount,local_b8);
+        pvVar6 = &local_90;
+        for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+          *(undefined1 *)pvVar6 = 0;
+          pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
         }
         Sys_ProfEndNamedEvent();
         return;
       }
-      local_b0.bits = local_b0.bitArray[uVar5];
+      local_b0.bits = local_b0.bitArray[uVar3];
     }
-    uVar7 = LZCOUNT(local_b0.bits);
-    uVar4 = local_b0.wordIndex * 0x20 + uVar7;
-    local_b0.index = uVar4;
-    if (0x1f < uVar7) break;
-    uVar7 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-    if ((uVar7 & local_b0.bits) == 0) {
+    uVar5 = LZCOUNT(local_b0.bits);
+    clientModelIdx = local_b0.wordIndex * 0x20 + uVar5;
+    local_b0.index = clientModelIdx;
+    if (0x1f < uVar5) break;
+    uVar5 = 0x80000000 >> ((byte)uVar5 & 0x1f);
+    if ((uVar5 & local_b0.bits) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    local_b0.bits = local_b0.bits & ~uVar7;
-    CG_ClientModel_GetOrigin(param_1,uVar4,local_78,0);
-    uVar7 = pCVar3->clientModelCount;
-    pCVar3->clientModels[uVar7].distanceSq =
-         ((float)uVar10 - (float)local_78[0]._4_4_) * ((float)uVar10 - (float)local_78[0]._4_4_) +
-         ((float)uVar11 - (float)local_78[0]._0_4_) * ((float)uVar11 - (float)local_78[0]._0_4_) +
-         ((float)uVar9 - (float)local_78[0]._8_4_) * ((float)uVar9 - (float)local_78[0]._8_4_);
-    pCVar3->clientModels[uVar7].clientModelIndex = uVar4;
-    pCVar3->clientModelCount = pCVar3->clientModelCount + 1;
+    local_b0.bits = local_b0.bits & ~uVar5;
+    CG_ClientModel_GetOrigin(localClientNum,clientModelIdx,local_78,0);
+    uVar5 = _First->clientModelCount;
+    _First->clientModels[uVar5].distanceSq =
+         ((float)uVar8 - (float)local_78[0]._4_4_) * ((float)uVar8 - (float)local_78[0]._4_4_) +
+         ((float)uVar9 - (float)local_78[0]._0_4_) * ((float)uVar9 - (float)local_78[0]._0_4_) +
+         ((float)uVar7 - (float)local_78[0]._8_4_) * ((float)uVar7 - (float)local_78[0]._8_4_);
+    _First->clientModels[uVar5].clientModelIndex = clientModelIdx;
+    _First->clientModelCount = _First->clientModelCount + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -1522,7 +1533,7 @@ void __cdecl CG_WeaponStreamingMP_ComputeClientModelCache(LocalClientNum_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
@@ -1530,21 +1541,21 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
   dvar_t *pdVar3;
   bool bVar4;
   uint uVar5;
-  uint uVar6;
-  BG_SpawnGroup_Loot_Table *pBVar7;
-  CgGlobalsMP *pCVar8;
-  ScriptableInstanceContextSecure *pSVar9;
-  char *pcVar10;
-  CgWeaponStreamingScriptableLootCache *pCVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  float fVar15;
-  float fVar16;
-  undefined4 uVar17;
-  undefined4 uVar18;
-  undefined4 uVar19;
-  float fVar20;
+  uint scriptableIndex;
+  BG_SpawnGroup_Loot_Table *pBVar6;
+  CgGlobalsMP *pCVar7;
+  ScriptableInstanceContextSecure *pSVar8;
+  char *text;
+  CgWeaponStreamingScriptableLootCache *_First;
+  longlong lVar9;
+  ulonglong _Ideal;
+  uint activeIndex;
+  float fVar10;
+  float fVar11;
+  undefined4 uVar12;
+  undefined4 uVar13;
+  undefined4 uVar14;
+  float scale;
   undefined1 auStackY_108 [32];
   CgWeaponStreamingMpScriptableLootSortFunctor local_c8;
   uint local_c4 [3];
@@ -1555,8 +1566,8 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
   local_c4[1] = 0xfffffffe;
   local_c4[2] = 0xffffffff;
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  lVar12 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar9 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xcd,ASSERT_TYPE_ASSERT,
@@ -1565,12 +1576,12 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar11 = &s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache;
+  _First = &s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache;
   Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_ComputeScriptableLootCache");
-  uVar14 = 0;
-  s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.chestCount = 0;
-  s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.chestsWantedCount = 0;
-  s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.iteratorPrevIndex = 0;
+  activeIndex = 0;
+  s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.chestCount = 0;
+  s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.chestsWantedCount = 0;
+  s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.iteratorPrevIndex = 0;
   pdVar3 = DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot;
   if (DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1579,26 +1590,26 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot);
   if ((pdVar3->current).enabled != false) {
-    pBVar7 = ScriptableCl_GetLootTable(param_1);
-    if ((pBVar7 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar7->weaponMapCopied != false)) {
-      pCVar8 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-      if (pCVar8 == (CgGlobalsMP *)0x0) {
+    pBVar6 = ScriptableCl_GetLootTable(localClientNum);
+    if ((pBVar6 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar6->weaponMapCopied != false)) {
+      pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+      if (pCVar7 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x1e1,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )",
                            "( cgameGlob ) = %p");
       }
-      RefdefView_GetOrg((RefdefView *)&pCVar8->_padding_,&local_b8);
-      uVar5 = ScriptableCl_Spatial_ActiveList_GetCount(param_1);
+      RefdefView_GetOrg((RefdefView *)&pCVar7->_padding_,&local_b8);
+      uVar5 = ScriptableCl_Spatial_ActiveList_GetCount(localClientNum);
       if (uVar5 != 0) {
-        fVar20 = 0.5;
-        uVar17 = local_b8.v[2];
-        uVar18 = local_b8.v[1];
-        uVar19 = local_b8.v[0];
+        scale = 0.5;
+        uVar12 = local_b8.v[2];
+        uVar13 = local_b8.v[1];
+        uVar14 = local_b8.v[0];
         do {
-          uVar6 = ScriptableCl_Spatial_ActiveList_GetAtIndex(param_1,uVar14);
+          scriptableIndex = ScriptableCl_Spatial_ActiveList_GetAtIndex(localClientNum,activeIndex);
           local_c4[0] = 0;
-          bVar4 = ScriptableCl_IsLootCache(param_1,uVar6);
+          bVar4 = ScriptableCl_IsLootCache(localClientNum,scriptableIndex);
           pdVar3 = DVARFLT_cg_weaponStreaming_scriptableLootRadius;
           if (bVar4) {
             if (DVARFLT_cg_weaponStreaming_scriptableLootRadius == (dvar_t *)0x0) {
@@ -1608,23 +1619,23 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARFLT_cg_weaponStreaming_scriptableLootRadius);
-            fVar15 = (pdVar3->current).value * (pdVar3->current).value;
-            pSVar9 = ScriptableCl_GetInstanceCommonContext(param_1,uVar6);
-            ScriptableInstanceContextSecure::GetOrigin(pSVar9,uVar6,&local_b8);
-            fVar16 = ((float)uVar18 - local_b8.v[1]) * ((float)uVar18 - local_b8.v[1]) +
-                     ((float)uVar19 - local_b8.v[0]) * ((float)uVar19 - local_b8.v[0]) +
-                     ((float)uVar17 - local_b8.v[2]) * ((float)uVar17 - local_b8.v[2]);
-            if (fVar16 <= fVar15) {
-              bVar4 = ScriptableCl_IsScriptableUsable(param_1,uVar6,local_c4);
+            fVar10 = (pdVar3->current).value * (pdVar3->current).value;
+            pSVar8 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+            ScriptableInstanceContextSecure::GetOrigin(pSVar8,scriptableIndex,&local_b8);
+            fVar11 = ((float)uVar13 - local_b8.v[1]) * ((float)uVar13 - local_b8.v[1]) +
+                     ((float)uVar14 - local_b8.v[0]) * ((float)uVar14 - local_b8.v[0]) +
+                     ((float)uVar12 - local_b8.v[2]) * ((float)uVar12 - local_b8.v[2]);
+            if (fVar11 <= fVar10) {
+              bVar4 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,local_c4);
               if (bVar4) {
-                puVar1 = &s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.
+                puVar1 = &s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.
                           chestsWantedCount;
                 *puVar1 = *puVar1 + 1;
-                uVar2 = s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.chestCount;
+                uVar2 = s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.chestCount;
                 if (uVar2 < 600) {
-                  *(float *)(lVar12 * 0x1f18 + 0x148c65c9c + (ulonglong)uVar2 * 8) = fVar16;
-                  pCVar11->chestInfo[uVar2].scriptableInstanceIndex = uVar6;
-                  puVar1 = &s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.chestCount;
+                  *(float *)(lVar9 * 0x1f18 + 0x148c65c9c + (ulonglong)uVar2 * 8) = fVar11;
+                  _First->chestInfo[uVar2].scriptableInstanceIndex = scriptableIndex;
+                  puVar1 = &s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.chestCount;
                   *puVar1 = *puVar1 + 1;
                   pdVar3 = DCONST_DVARINT_cg_drawWeaponStreaming;
                   if (DCONST_DVARINT_cg_drawWeaponStreaming == (dvar_t *)0x0) {
@@ -1635,24 +1646,25 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawWeaponStreaming);
                   if ((pdVar3->current).integer == 1) {
-                    pSVar9 = ScriptableCl_GetInstanceCommonContext
-                                       (param_1,pCVar11->chestInfo[uVar2].scriptableInstanceIndex);
+                    pSVar8 = ScriptableCl_GetInstanceCommonContext
+                                       (localClientNum,
+                                        _First->chestInfo[uVar2].scriptableInstanceIndex);
                     ScriptableInstanceContextSecure::GetOrigin
-                              (pSVar9,pCVar11->chestInfo[uVar2].scriptableInstanceIndex,local_a8);
-                    pcVar10 = va("%u: %f");
-                    CL_AddDebugString(local_a8,&colorWhite,fVar20,pcVar10,0,1);
+                              (pSVar8,_First->chestInfo[uVar2].scriptableInstanceIndex,local_a8);
+                    text = va("%u: %f");
+                    CL_AddDebugString(local_a8,&colorWhite,scale,text,0,1);
                   }
                 }
               }
             }
           }
-          uVar14 = uVar14 + 1;
-        } while (uVar14 < uVar5);
+          activeIndex = activeIndex + 1;
+        } while (activeIndex < uVar5);
       }
-      uVar13 = (ulonglong)s_cgWeaponStreaming.clientData[lVar12].scriptableLootCache.chestCount;
+      _Ideal = (ulonglong)s_cgWeaponStreaming.clientData[lVar9].scriptableLootCache.chestCount;
       std::
       _Sort_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-                (pCVar11->chestInfo,pCVar11->chestInfo + uVar13,uVar13,local_c8);
+                (_First->chestInfo,_First->chestInfo + _Ideal,_Ideal,local_c8);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1664,10 +1676,10 @@ void __cdecl CG_WeaponStreamingMP_ComputeScriptableLootCache(LocalClientNum_t pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_ResetClientModelCacheIterator(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_ResetClientModelCacheIterator(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xc6,ASSERT_TYPE_ASSERT,
@@ -1676,7 +1688,7 @@ void __cdecl CG_WeaponStreamingMP_ResetClientModelCacheIterator(LocalClientNum_t
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  s_cgWeaponStreaming.clientData[(int)param_1].clientModelCache.iteratorPrevIndex = 0;
+  s_cgWeaponStreaming.clientData[(int)localClientNum].clientModelCache.iteratorPrevIndex = 0;
   return;
 }
 
@@ -1690,73 +1702,74 @@ void __cdecl CG_WeaponStreamingMP_ResetClientModelCacheIterator(LocalClientNum_t
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectViewWeaponsForClientModels
-          (LocalClientNum_t param_1,AssetStreamingRequestFlags param_2,
-          CgStreamRequestList<Weapon> *param_3)
+          (LocalClientNum_t localClientNum,AssetStreamingRequestFlags flags,
+          CgStreamRequestList<Weapon> *outViewWeaponRequestList)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  AssetStreamingPriority AVar4;
-  CgWeaponStreamingClientModelCache *pCVar5;
-  Weapon *pWVar6;
-  uint uVar7;
-  float fVar8;
+  uint sourceOrder;
+  dvar_t *pdVar1;
+  bool bVar2;
+  AssetStreamingPriority priority;
+  CgWeaponStreamingClientModelCache *pCVar3;
+  Weapon *weapon;
+  uint uVar4;
+  float fVar5;
   CgWeaponStreamingMpWeaponSortFunctor local_res20 [8];
   
-  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
+  pdVar1 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
   if (DVARBOOL_cg_weaponStreaming_enableWorldClientModels == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldClientModels);
-  if ((pdVar2->current).enabled == false) {
-    bVar3 = true;
+  if ((pdVar1->current).enabled == false) {
+    bVar2 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectViewWeaponsForClientModels");
-    pCVar5 = CG_WeaponStreamingMP_GetClientModelCache(param_1);
-    if (pCVar5->clientModelCount < pCVar5->iteratorPrevIndex) {
+    pCVar3 = CG_WeaponStreamingMP_GetClientModelCache(localClientNum);
+    if (pCVar3->clientModelCount < pCVar3->iteratorPrevIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x24d,ASSERT_TYPE_ASSERT,
                          "( clientModelCache.iteratorPrevIndex ) <= ( clientModelCache.clientModelCount )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    uVar7 = pCVar5->iteratorPrevIndex;
-    if (uVar7 < pCVar5->clientModelCount) {
-      fVar8 = 40000.0;
+    uVar4 = pCVar3->iteratorPrevIndex;
+    if (uVar4 < pCVar3->clientModelCount) {
+      fVar5 = 40000.0;
       do {
-        if (fVar8 < pCVar5->clientModels[uVar7].distanceSq) break;
-        pWVar6 = CG_ClientModel_GetWeapon(param_1,pCVar5->clientModels[uVar7].clientModelIndex);
-        if (pWVar6->weaponIdx == 0) {
+        if (fVar5 < pCVar3->clientModels[uVar4].distanceSq) break;
+        weapon = CG_ClientModel_GetWeapon
+                           (localClientNum,pCVar3->clientModels[uVar4].clientModelIndex);
+        if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                              ,0x259,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
         }
-        bVar3 = BG_WeaponHasStreamedModels(pWVar6);
-        uVar1 = s_cgWeaponStreaming.sourceOrderCounter[1];
-        if (bVar3) {
+        bVar2 = BG_WeaponHasStreamedModels(weapon);
+        sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[1];
+        if (bVar2) {
           s_cgWeaponStreaming.sourceOrderCounter[1] = s_cgWeaponStreaming.sourceOrderCounter[1] + 1;
-          AVar4 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_PICKUP,uVar1,param_2);
-          bVar3 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                            (param_3,pWVar6,AVar4,local_res20);
-          if (!bVar3) {
-            pCVar5->iteratorPrevIndex = uVar7;
-            bVar3 = false;
+          priority = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_PICKUP,sourceOrder,flags);
+          bVar2 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                            (outViewWeaponRequestList,weapon,priority,local_res20);
+          if (!bVar2) {
+            pCVar3->iteratorPrevIndex = uVar4;
+            bVar2 = false;
             goto LAB_140427ae7;
           }
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < pCVar5->clientModelCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < pCVar3->clientModelCount);
     }
-    pCVar5->iteratorPrevIndex = uVar7;
-    bVar3 = true;
+    pCVar3->iteratorPrevIndex = uVar4;
+    bVar2 = true;
 LAB_140427ae7:
     Sys_ProfEndNamedEvent();
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -1771,27 +1784,27 @@ LAB_140427ae7:
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags inFlags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   float fVar1;
-  uint uVar2;
+  uint sourceOrder;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  AssetStreamingPriority AVar6;
-  CgWeaponStreamingClientModelCache *pCVar7;
-  Weapon *pWVar8;
-  AssetStreamingRequestFlags AVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  bool bVar4;
+  AssetStreamingPriority priority;
+  CgWeaponStreamingClientModelCache *pCVar5;
+  Weapon *weapon;
+  AssetStreamingRequestFlags AVar6;
+  uint uVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   CgWeaponStreamingMpWeaponSortFunctor local_88 [8];
   undefined8 local_80;
   
-  pdVar3 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
+  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
   local_80 = 0xfffffffffffffffe;
   if (DVARBOOL_cg_weaponStreaming_enableWorldClientModels == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1799,25 +1812,25 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldClientModels);
-  if ((pdVar3->current).enabled == false) {
-    bVar5 = true;
+  if ((pdVar2->current).enabled == false) {
+    bVar4 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels");
-    fVar11 = CG_DistanceCacheMP_GetRingRadiusSq(param_2);
-    pCVar7 = CG_WeaponStreamingMP_GetClientModelCache(param_1);
-    if (pCVar7->clientModelCount < pCVar7->iteratorPrevIndex) {
+    fVar8 = CG_DistanceCacheMP_GetRingRadiusSq(ring);
+    pCVar5 = CG_WeaponStreamingMP_GetClientModelCache(localClientNum);
+    if (pCVar5->clientModelCount < pCVar5->iteratorPrevIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x277,ASSERT_TYPE_ASSERT,
                          "( clientModelCache.iteratorPrevIndex ) <= ( clientModelCache.clientModelCount )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    for (uVar10 = pCVar7->iteratorPrevIndex;
-        pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization,
-        uVar10 < pCVar7->clientModelCount; uVar10 = uVar10 + 1) {
-      fVar13 = pCVar7->clientModels[uVar10].distanceSq;
-      if (fVar11 < fVar13) break;
+    for (uVar7 = pCVar5->iteratorPrevIndex;
+        pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization,
+        uVar7 < pCVar5->clientModelCount; uVar7 = uVar7 + 1) {
+      fVar10 = pCVar5->clientModels[uVar7].distanceSq;
+      if (fVar8 < fVar10) break;
       if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1826,8 +1839,8 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels
       }
       Dvar_CheckFrontendServerThread
                 (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-      pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-      fVar12 = (pdVar3->current).value * (pdVar3->current).value;
+      pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+      fVar9 = (pdVar2->current).value * (pdVar2->current).value;
       if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1836,49 +1849,50 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels
       }
       Dvar_CheckFrontendServerThread
                 (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-      fVar1 = (pdVar4->current).value * (pdVar4->current).value;
-      if (fVar1 <= fVar12) {
+      fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+      if (fVar1 <= fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
                            ,0x147,ASSERT_TYPE_ASSERT,
                            "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                            ,"%s");
       }
-      if (fVar12 < fVar13) {
-        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-        if (fVar1 <= fVar13) {
-          AVar9 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+      if (fVar9 < fVar10) {
+        AVar6 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+        if (fVar1 <= fVar10) {
+          AVar6 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
         }
       }
       else {
-        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+        AVar6 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
       }
-      pWVar8 = CG_ClientModel_GetWeapon(param_1,pCVar7->clientModels[uVar10].clientModelIndex);
-      if (pWVar8->weaponIdx == 0) {
+      weapon = CG_ClientModel_GetWeapon(localClientNum,pCVar5->clientModels[uVar7].clientModelIndex)
+      ;
+      if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x289,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
       }
-      bVar5 = BG_WeaponHasStreamedModels(pWVar8);
-      uVar2 = s_cgWeaponStreaming.sourceOrderCounter[4];
-      if (bVar5) {
+      bVar4 = BG_WeaponHasStreamedModels(weapon);
+      sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[4];
+      if (bVar4) {
         s_cgWeaponStreaming.sourceOrderCounter[4] = s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-        AVar6 = Com_Streaming_GetPriority
-                          (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar2,AVar9 | param_3);
-        bVar5 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                          (param_4,pWVar8,AVar6,local_88);
-        if (!bVar5) {
-          bVar5 = false;
+        priority = Com_Streaming_GetPriority
+                             (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,sourceOrder,AVar6 | inFlags);
+        bVar4 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                          (outWorldWeaponRequestList,weapon,priority,local_88);
+        if (!bVar4) {
+          bVar4 = false;
           goto LAB_140428410;
         }
       }
     }
-    bVar5 = true;
+    bVar4 = true;
 LAB_140428410:
-    pCVar7->iteratorPrevIndex = uVar10;
+    pCVar5->iteratorPrevIndex = uVar7;
     Sys_ProfEndNamedEvent();
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -1904,66 +1918,67 @@ LAB_140428410:
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
-          (LocalClientNum_t param_1,CgWeaponMap *param_2,BG_SpawnGroup_Loot_Table *param_3,
-          AssetStreamingRequestFlags param_4,uint param_5,CgStreamRequestList<Weapon> *param_6)
+          (LocalClientNum_t localClientNum,CgWeaponMap *weaponMap,
+          BG_SpawnGroup_Loot_Table *lootTable,AssetStreamingRequestFlags flags,
+          uint scriptableInstanceIndex,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   byte bVar1;
-  uint uVar2;
-  bool bVar3;
-  AssetStreamingPriority AVar4;
-  BG_SpawnGroup_Loot_ItemDef *pBVar5;
-  BG_SpawnGroup_Loot_CacheType *pBVar6;
-  BG_SpawnGroup_Loot_Cache *pBVar7;
-  WeaponMapEntry *pWVar8;
-  byte bVar9;
-  byte bVar10;
+  uint sourceOrder;
+  bool bVar2;
+  AssetStreamingPriority priority;
+  BG_SpawnGroup_Loot_ItemDef *pBVar3;
+  BG_SpawnGroup_Loot_CacheType *pBVar4;
+  BG_SpawnGroup_Loot_Cache *pBVar5;
+  WeaponMapEntry *pWVar6;
+  byte bVar7;
+  byte setIndex;
   CgWeaponStreamingMpWeaponSortFunctor local_res18 [8];
   AssetStreamingRequestFlags local_res20;
   
-  local_res20 = param_4;
-  if (param_3 == (BG_SpawnGroup_Loot_Table *)0x0) {
+  local_res20 = flags;
+  if (lootTable == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x29b,ASSERT_TYPE_ASSERT,"( ( lootTable != nullptr ) )","( lootTable ) = %p")
     ;
   }
-  if (param_3->weaponMapCopied == false) {
+  if (lootTable->weaponMapCopied == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x29c,ASSERT_TYPE_ASSERT,"(lootTable->weaponMapCopied)","%s");
   }
-  bVar3 = ScriptableCl_IsLootCache(param_1,param_5);
-  if (!bVar3) {
+  bVar2 = ScriptableCl_IsLootCache(localClientNum,scriptableInstanceIndex);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x29d,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_IsLootCache( localClientNum, scriptableInstanceIndex ))","%s")
     ;
   }
-  pBVar5 = ScriptableCl_GetLootItemDef(param_1,param_5);
-  if (pBVar5 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-    if (pBVar5->cacheTypeIndex != '\0') {
-      pBVar6 = ScriptableCl_GetCacheType(param_1,pBVar5->cacheTypeIndex);
-      if (pBVar6 == (BG_SpawnGroup_Loot_CacheType *)0x0) {
+  pBVar3 = ScriptableCl_GetLootItemDef(localClientNum,scriptableInstanceIndex);
+  if (pBVar3 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+    if (pBVar3->cacheTypeIndex != '\0') {
+      pBVar4 = ScriptableCl_GetCacheType(localClientNum,pBVar3->cacheTypeIndex);
+      if (pBVar4 == (BG_SpawnGroup_Loot_CacheType *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x2a9,ASSERT_TYPE_ASSERT,"(cacheType)","%s");
       }
-      bVar10 = 0;
-      if (pBVar6->cacheSetCount != '\0') {
+      setIndex = 0;
+      if (pBVar4->cacheSetCount != '\0') {
         do {
-          pBVar7 = ScriptableCl_GetCache(param_1,param_5,bVar10);
-          if (pBVar7 == (BG_SpawnGroup_Loot_Cache *)0x0) {
+          pBVar5 = ScriptableCl_GetCache(localClientNum,scriptableInstanceIndex,setIndex);
+          if (pBVar5 == (BG_SpawnGroup_Loot_Cache *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                ,0x2ae,ASSERT_TYPE_ASSERT,"(cache)","%s");
           }
-          bVar9 = 0;
-          if (pBVar7->itemCount != '\0') {
+          bVar7 = 0;
+          if (pBVar5->itemCount != '\0') {
             do {
-              bVar1 = pBVar7->items[bVar9];
-              if (param_3->itemDefCount <= bVar1) {
+              bVar1 = pBVar5->items[bVar7];
+              if (lootTable->itemDefCount <= bVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                    ,0x2b4,ASSERT_TYPE_ASSERT,
@@ -1981,26 +1996,27 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
                                    "itemDefIndex doesn\'t index lootTable->itemDefs\n\t%i not in [0, %i)"
                                   );
               }
-              pWVar8 = BgWeaponMap::GetWeaponEntry
-                                 ((BgWeaponMap *)param_2,param_3->itemDefs[bVar1].weaponIndex);
-              if (((pWVar8->weapon).weaponIdx != 0) &&
-                 (bVar3 = BG_WeaponHasStreamedModels(&pWVar8->weapon),
-                 uVar2 = s_cgWeaponStreaming.sourceOrderCounter[4], bVar3)) {
+              pWVar6 = BgWeaponMap::GetWeaponEntry
+                                 ((BgWeaponMap *)weaponMap,lootTable->itemDefs[bVar1].weaponIndex);
+              if (((pWVar6->weapon).weaponIdx != 0) &&
+                 (bVar2 = BG_WeaponHasStreamedModels(&pWVar6->weapon),
+                 sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[4], bVar2)) {
                 s_cgWeaponStreaming.sourceOrderCounter[4] =
                      s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-                AVar4 = Com_Streaming_GetPriority
-                                  (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar2,local_res20);
-                bVar3 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                                  (param_6,&pWVar8->weapon,AVar4,local_res18);
-                if (!bVar3) {
+                priority = Com_Streaming_GetPriority
+                                     (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,sourceOrder,local_res20
+                                     );
+                bVar2 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                                  (outWorldWeaponRequestList,&pWVar6->weapon,priority,local_res18);
+                if (!bVar2) {
                   return false;
                 }
               }
-              bVar9 = bVar9 + 1;
-            } while (bVar9 < pBVar7->itemCount);
+              bVar7 = bVar7 + 1;
+            } while (bVar7 < pBVar5->itemCount);
           }
-          bVar10 = bVar10 + 1;
-        } while (bVar10 < pBVar6->cacheSetCount);
+          setIndex = setIndex + 1;
+        } while (setIndex < pBVar4->cacheSetCount);
       }
     }
     return true;
@@ -2035,35 +2051,35 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLoot
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags inFlags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
-  float fVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  AssetStreamingRequestFlags AVar5;
-  CgWeaponStreamingScriptableLootCache *pCVar6;
-  BG_SpawnGroup_Loot_Table *pBVar7;
-  CgWeaponMap *pCVar8;
-  uint uVar9;
-  float fVar10;
+  float distanceSq;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
+  AssetStreamingRequestFlags AVar4;
+  CgWeaponStreamingScriptableLootCache *pCVar5;
+  BG_SpawnGroup_Loot_Table *lootTable;
+  CgWeaponMap *weaponMap;
+  uint uVar6;
+  float fVar7;
   
-  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot;
+  pdVar1 = DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot;
   if (DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot);
-  if ((pdVar2->current).enabled == false) {
-    bVar3 = true;
+  if ((pdVar1->current).enabled == false) {
+    bVar2 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLoot");
-    fVar10 = CG_DistanceCacheMP_GetRingRadiusSq(param_2);
-    if (LOCAL_CLIENT_1 < param_1) {
+    fVar7 = CG_DistanceCacheMP_GetRingRadiusSq(ring);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0xcd,ASSERT_TYPE_ASSERT,
@@ -2072,56 +2088,57 @@ CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLoot
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache.chestCount !=
-        s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache.chestsWantedCount) {
-      iVar4 = Sys_Milliseconds();
-      if (2000 < iVar4 - _DAT_148c65034) {
+    if (s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache.chestCount !=
+        s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache.chestsWantedCount) {
+      iVar3 = Sys_Milliseconds();
+      if (2000 < iVar3 - _DAT_148c65034) {
         Com_PrintWarning(0xe,
                          "WARNING: Client %u requests %u loot weapons. This exceeds CgWeaponStreamingScriptableLootCache\'s max capacity MAX_SCRIPTABLE_LOOT_CHESTS (%u)\n"
                         );
-        _DAT_148c65034 = iVar4;
+        _DAT_148c65034 = iVar3;
       }
     }
-    pCVar6 = CG_WeaponStreamingMP_GetScriptableLootCache(param_1);
-    pBVar7 = ScriptableCl_GetLootTable(param_1);
-    if ((pBVar7 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar7->weaponMapCopied != false)) {
-      pCVar8 = CgWeaponMap::GetInstance(param_1);
-      if (pCVar8 == (CgWeaponMap *)0x0) {
+    pCVar5 = CG_WeaponStreamingMP_GetScriptableLootCache(localClientNum);
+    lootTable = ScriptableCl_GetLootTable(localClientNum);
+    if ((lootTable != (BG_SpawnGroup_Loot_Table *)0x0) && (lootTable->weaponMapCopied != false)) {
+      weaponMap = CgWeaponMap::GetInstance(localClientNum);
+      if (weaponMap == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x2e5,ASSERT_TYPE_ASSERT,"( ( weaponMap != nullptr ) )",
                            "( weaponMap ) = %p");
       }
-      if (pCVar6->chestCount < pCVar6->iteratorPrevIndex) {
+      if (pCVar5->chestCount < pCVar5->iteratorPrevIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x2e7,ASSERT_TYPE_ASSERT,
                            "( scriptableLootCache.iteratorPrevIndex ) <= ( scriptableLootCache.chestCount )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      uVar9 = pCVar6->iteratorPrevIndex;
-      if (uVar9 < pCVar6->chestCount) {
+      uVar6 = pCVar5->iteratorPrevIndex;
+      if (uVar6 < pCVar5->chestCount) {
         do {
-          fVar1 = pCVar6->chestInfo[uVar9].distanceSq;
-          if (fVar10 < fVar1) break;
-          AVar5 = CG_StreamingMP_GetRequestFlagsForDistanceSq(fVar1);
-          bVar3 = CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
-                            (param_1,pCVar8,pBVar7,AVar5 | param_3,
-                             pCVar6->chestInfo[uVar9].scriptableInstanceIndex,param_4);
-          if (!bVar3) {
-            bVar3 = false;
+          distanceSq = pCVar5->chestInfo[uVar6].distanceSq;
+          if (fVar7 < distanceSq) break;
+          AVar4 = CG_StreamingMP_GetRequestFlagsForDistanceSq(distanceSq);
+          bVar2 = CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
+                            (localClientNum,weaponMap,lootTable,AVar4 | inFlags,
+                             pCVar5->chestInfo[uVar6].scriptableInstanceIndex,
+                             outWorldWeaponRequestList);
+          if (!bVar2) {
+            bVar2 = false;
             goto LAB_14042879e;
           }
-          uVar9 = uVar9 + 1;
-        } while (uVar9 < pCVar6->chestCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pCVar5->chestCount);
       }
-      pCVar6->iteratorPrevIndex = uVar9;
+      pCVar5->iteratorPrevIndex = uVar6;
     }
-    bVar3 = true;
+    bVar2 = true;
 LAB_14042879e:
     Sys_ProfEndNamedEvent();
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2136,66 +2153,67 @@ LAB_14042879e:
 
 bool __cdecl
 CG_WeaponStreamingMP_AddCurrentlyEquippedViewWeapons
-          (LocalClientNum_t param_1,playerState_s *param_2,AssetStreamingRequestFlags param_3,
-          CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,AssetStreamingRequestFlags flags,
+          CgStreamRequestList<Weapon> *outViewWeaponRequestList)
 
 {
-  BgWeaponMap *this;
+  BgWeaponMap *weaponMap;
   bool bVar1;
-  Weapon *pWVar2;
-  WeaponMapEntry *pWVar3;
-  uint uVar4;
-  WeaponSlot *pWVar5;
-  BgWeaponHandle *pBVar6;
+  Weapon *weapon;
+  WeaponMapEntry *pWVar2;
+  uint uVar3;
+  WeaponSlot *pWVar4;
+  BgWeaponHandle *pBVar5;
   AssetStreamingRequestSource local_res8 [2];
   
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  uVar4 = 0;
-  if (this == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  uVar3 = 0;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x308,ASSERT_TYPE_ASSERT,"( ( weaponMap != nullptr ) )","( weaponMap ) = %p")
     ;
   }
-  pWVar2 = BG_GetViewmodelWeapon(this,param_2);
+  weapon = BG_GetViewmodelWeapon(weaponMap,ps);
   local_res8[0] = ASSET_STREAMING_REQUEST_EQUIPPED_VIEW;
-  bVar1 = CG_WeaponStreamingMP_AddWeapon(pWVar2,local_res8,param_3,param_4);
+  bVar1 = CG_WeaponStreamingMP_AddWeapon(weapon,local_res8,flags,outViewWeaponRequestList);
   if (bVar1) {
-    pWVar5 = &param_2->weapEquippedData[0].slot;
-    pBVar6 = param_2->weaponsEquipped;
+    pWVar4 = &ps->weapEquippedData[0].slot;
+    pBVar5 = ps->weaponsEquipped;
     do {
-      if (this == (BgWeaponMap *)0x0) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar4) {
+      if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar3 = BgWeaponMap::GetWeaponEntry(this,pBVar6->m_mapEntryId);
-      if (((pWVar3->weapon).weaponIdx != 0) && (*pWVar5 != WEAPON_SLOT_EXECUTION)) {
+      pWVar2 = BgWeaponMap::GetWeaponEntry(weaponMap,pBVar5->m_mapEntryId);
+      if (((pWVar2->weapon).weaponIdx != 0) && (*pWVar4 != WEAPON_SLOT_EXECUTION)) {
         local_res8[0] = ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW;
-        bVar1 = CG_WeaponStreamingMP_AddWeapon(&pWVar3->weapon,local_res8,param_3,param_4);
+        bVar1 = CG_WeaponStreamingMP_AddWeapon
+                          (&pWVar2->weapon,local_res8,flags,outViewWeaponRequestList);
         if (!bVar1) goto LAB_140426f48;
       }
-      uVar4 = uVar4 + 1;
-      pBVar6 = pBVar6 + 1;
-      pWVar5 = pWVar5 + 4;
-    } while ((int)uVar4 < 0xf);
+      uVar3 = uVar3 + 1;
+      pBVar5 = pBVar5 + 1;
+      pWVar4 = pWVar4 + 4;
+    } while ((int)uVar3 < 0xf);
     bVar1 = true;
   }
   else {
@@ -2217,34 +2235,34 @@ LAB_140426f48:
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeaponsFromWeaponMap
-          (LocalClientNum_t param_1,AssetStreamingRequestFlags param_2,
-          CgStreamRequestList<Weapon> *param_3)
+          (LocalClientNum_t localClientNum,AssetStreamingRequestFlags flags,
+          CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   ushort uVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  ushort uVar5;
-  AssetStreamingPriority AVar6;
+  uint sourceOrder;
+  dvar_t *pdVar2;
+  bool bVar3;
+  ushort uVar4;
+  AssetStreamingPriority priority;
   BgWeaponMap *this;
-  WeaponMapEntry *pWVar7;
-  ushort uVar8;
+  WeaponMapEntry *pWVar5;
+  ushort uVar6;
   CgWeaponStreamingMpWeaponSortFunctor local_res20 [8];
   
-  pdVar3 = DVARBOOL_cg_weaponStreaming_enableWorldWeaponMap;
+  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldWeaponMap;
   if (DVARBOOL_cg_weaponStreaming_enableWorldWeaponMap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldWeaponMap);
-  if ((pdVar3->current).enabled == false) {
-    bVar4 = true;
+  if ((pdVar2->current).enabled == false) {
+    bVar3 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeaponsFromWeaponMap");
-    this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+    this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
     uVar1 = BgWeaponMap::ms_runtimeSize;
     if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2257,46 +2275,47 @@ CG_WeaponStreamingMP_CollectWorldWeaponsFromWeaponMap
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    for (uVar8 = 1; uVar8 < uVar1; uVar8 = uVar8 + 1) {
+    for (uVar6 = 1; uVar6 < uVar1; uVar6 = uVar6 + 1) {
       if (this->m_entries == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                            ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
       }
-      uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar8);
+      uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar6);
       if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                            ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
       }
-      if (BgWeaponMap::ms_runtimeSize <= uVar5) {
+      if (BgWeaponMap::ms_runtimeSize <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa5,
                            ASSERT_TYPE_ASSERT,"(mapEntryIndex < BgWeaponMap::GetRuntimeSize())",
                            "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map."
                           );
       }
-      if (this->m_entries[uVar5].index == uVar5) {
-        pWVar7 = BgWeaponMap::GetWeaponEntry(this,(uint)uVar8);
-        bVar4 = BG_WeaponHasStreamedModels(&pWVar7->weapon);
-        uVar2 = s_cgWeaponStreaming.sourceOrderCounter[4];
-        if (bVar4) {
+      if (this->m_entries[uVar4].index == uVar4) {
+        pWVar5 = BgWeaponMap::GetWeaponEntry(this,(uint)uVar6);
+        bVar3 = BG_WeaponHasStreamedModels(&pWVar5->weapon);
+        sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[4];
+        if (bVar3) {
           s_cgWeaponStreaming.sourceOrderCounter[4] = s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-          AVar6 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar2,param_2);
-          bVar4 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                            (param_3,&pWVar7->weapon,AVar6,local_res20);
-          if (!bVar4) {
-            bVar4 = false;
+          priority = Com_Streaming_GetPriority
+                               (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,sourceOrder,flags);
+          bVar3 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                            (outWorldWeaponRequestList,&pWVar5->weapon,priority,local_res20);
+          if (!bVar3) {
+            bVar3 = false;
             goto LAB_140428ed7;
           }
         }
       }
     }
-    bVar4 = true;
+    bVar3 = true;
 LAB_140428ed7:
     Sys_ProfEndNamedEvent();
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -2307,16 +2326,16 @@ LAB_140428ed7:
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_FriendlyPlayers
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   bool bVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar2;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pOVar2 = CG_DistanceCacheMP_GetFriendlyPlayerCache(param_1);
+  distanceCache = CG_DistanceCacheMP_GetFriendlyPlayerCache(localClientNum);
   bVar1 = CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar2,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,outWorldWeaponRequestList);
   return bVar1;
 }
 
@@ -2328,16 +2347,16 @@ CG_WeaponStreamingMP_CollectWorldWeapons_FriendlyPlayers
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_EnemyPlayers
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   bool bVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar2;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pOVar2 = CG_DistanceCacheMP_GetEnemyPlayerCache(param_1);
+  distanceCache = CG_DistanceCacheMP_GetEnemyPlayerCache(localClientNum);
   bVar1 = CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar2,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,outWorldWeaponRequestList);
   return bVar1;
 }
 
@@ -2349,16 +2368,16 @@ CG_WeaponStreamingMP_CollectWorldWeapons_EnemyPlayers
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_FriendlyAgents
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   bool bVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *pOVar2;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pOVar2 = CG_DistanceCacheMP_GetFriendlyAgentCache(param_1);
+  distanceCache = CG_DistanceCacheMP_GetFriendlyAgentCache(localClientNum);
   bVar1 = CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar2,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,outWorldWeaponRequestList);
   return bVar1;
 }
 
@@ -2370,16 +2389,16 @@ CG_WeaponStreamingMP_CollectWorldWeapons_FriendlyAgents
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_EnemyAgents
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   bool bVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *pOVar2;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pOVar2 = CG_DistanceCacheMP_GetEnemyAgentCache(param_1);
+  distanceCache = CG_DistanceCacheMP_GetEnemyAgentCache(localClientNum);
   bVar1 = CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar2,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,outWorldWeaponRequestList);
   return bVar1;
 }
 
@@ -2391,16 +2410,16 @@ CG_WeaponStreamingMP_CollectWorldWeapons_EnemyAgents
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_Items
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   bool bVar1;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *pOVar2;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pOVar2 = CG_DistanceCacheMP_GetItemCache(param_1);
+  distanceCache = CG_DistanceCacheMP_GetItemCache(localClientNum);
   bVar1 = CG_WeaponStreamingMP_CollectWorldWeaponsForItemsInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar2,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,outWorldWeaponRequestList);
   return bVar1;
 }
 
@@ -2416,27 +2435,27 @@ CG_WeaponStreamingMP_CollectWorldWeapons_Items
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_ClientModels
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   float fVar1;
-  uint uVar2;
+  uint sourceOrder;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  AssetStreamingPriority AVar6;
-  CgWeaponStreamingClientModelCache *pCVar7;
-  Weapon *pWVar8;
-  AssetStreamingRequestFlags AVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  bool bVar4;
+  AssetStreamingPriority priority;
+  CgWeaponStreamingClientModelCache *pCVar5;
+  Weapon *weapon;
+  AssetStreamingRequestFlags AVar6;
+  uint uVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   CgWeaponStreamingMpWeaponSortFunctor aCStack_88 [8];
   undefined8 uStack_80;
   
-  pdVar3 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
+  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldClientModels;
   uStack_80 = 0xfffffffffffffffe;
   if (DVARBOOL_cg_weaponStreaming_enableWorldClientModels == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2444,25 +2463,25 @@ CG_WeaponStreamingMP_CollectWorldWeapons_ClientModels
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldClientModels);
-  if ((pdVar3->current).enabled == false) {
-    bVar5 = true;
+  if ((pdVar2->current).enabled == false) {
+    bVar4 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeaponsForClientModels");
-    fVar11 = CG_DistanceCacheMP_GetRingRadiusSq(param_2);
-    pCVar7 = CG_WeaponStreamingMP_GetClientModelCache(param_1);
-    if (pCVar7->clientModelCount < pCVar7->iteratorPrevIndex) {
+    fVar8 = CG_DistanceCacheMP_GetRingRadiusSq(ring);
+    pCVar5 = CG_WeaponStreamingMP_GetClientModelCache(localClientNum);
+    if (pCVar5->clientModelCount < pCVar5->iteratorPrevIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0x277,ASSERT_TYPE_ASSERT,
                          "( clientModelCache.iteratorPrevIndex ) <= ( clientModelCache.clientModelCount )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    for (uVar10 = pCVar7->iteratorPrevIndex;
-        pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization,
-        uVar10 < pCVar7->clientModelCount; uVar10 = uVar10 + 1) {
-      fVar13 = pCVar7->clientModels[uVar10].distanceSq;
-      if (fVar11 < fVar13) break;
+    for (uVar7 = pCVar5->iteratorPrevIndex;
+        pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization,
+        uVar7 < pCVar5->clientModelCount; uVar7 = uVar7 + 1) {
+      fVar10 = pCVar5->clientModels[uVar7].distanceSq;
+      if (fVar8 < fVar10) break;
       if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2471,8 +2490,8 @@ CG_WeaponStreamingMP_CollectWorldWeapons_ClientModels
       }
       Dvar_CheckFrontendServerThread
                 (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-      pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-      fVar12 = (pdVar3->current).value * (pdVar3->current).value;
+      pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+      fVar9 = (pdVar2->current).value * (pdVar2->current).value;
       if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2481,49 +2500,50 @@ CG_WeaponStreamingMP_CollectWorldWeapons_ClientModels
       }
       Dvar_CheckFrontendServerThread
                 (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-      fVar1 = (pdVar4->current).value * (pdVar4->current).value;
-      if (fVar1 <= fVar12) {
+      fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+      if (fVar1 <= fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
                            ,0x147,ASSERT_TYPE_ASSERT,
                            "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                            ,"%s");
       }
-      if (fVar12 < fVar13) {
-        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-        if (fVar1 <= fVar13) {
-          AVar9 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+      if (fVar9 < fVar10) {
+        AVar6 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+        if (fVar1 <= fVar10) {
+          AVar6 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
         }
       }
       else {
-        AVar9 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+        AVar6 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
       }
-      pWVar8 = CG_ClientModel_GetWeapon(param_1,pCVar7->clientModels[uVar10].clientModelIndex);
-      if (pWVar8->weaponIdx == 0) {
+      weapon = CG_ClientModel_GetWeapon(localClientNum,pCVar5->clientModels[uVar7].clientModelIndex)
+      ;
+      if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x289,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
       }
-      bVar5 = BG_WeaponHasStreamedModels(pWVar8);
-      uVar2 = s_cgWeaponStreaming.sourceOrderCounter[4];
-      if (bVar5) {
+      bVar4 = BG_WeaponHasStreamedModels(weapon);
+      sourceOrder = s_cgWeaponStreaming.sourceOrderCounter[4];
+      if (bVar4) {
         s_cgWeaponStreaming.sourceOrderCounter[4] = s_cgWeaponStreaming.sourceOrderCounter[4] + 1;
-        AVar6 = Com_Streaming_GetPriority
-                          (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,uVar2,AVar9 | param_3);
-        bVar5 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
-                          (param_4,pWVar8,AVar6,aCStack_88);
-        if (!bVar5) {
-          bVar5 = false;
+        priority = Com_Streaming_GetPriority
+                             (ASSET_STREAMING_REQUEST_EQUIPPED_WORLD,sourceOrder,AVar6 | flags);
+        bVar4 = CG_StreamingMP_RequestList_AddRequest<Weapon,CgWeaponStreamingMpWeaponSortFunctor>
+                          (outWorldWeaponRequestList,weapon,priority,aCStack_88);
+        if (!bVar4) {
+          bVar4 = false;
           goto LAB_140428410;
         }
       }
     }
-    bVar5 = true;
+    bVar4 = true;
 LAB_140428410:
-    pCVar7->iteratorPrevIndex = uVar10;
+    pCVar5->iteratorPrevIndex = uVar7;
     Sys_ProfEndNamedEvent();
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -2551,35 +2571,35 @@ LAB_140428410:
 
 bool __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons_ScriptableLoot
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgStreamRequestList<Weapon> *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
-  float fVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  AssetStreamingRequestFlags AVar5;
-  CgWeaponStreamingScriptableLootCache *pCVar6;
-  BG_SpawnGroup_Loot_Table *pBVar7;
-  CgWeaponMap *pCVar8;
-  uint uVar9;
-  float fVar10;
+  float distanceSq;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
+  AssetStreamingRequestFlags AVar4;
+  CgWeaponStreamingScriptableLootCache *pCVar5;
+  BG_SpawnGroup_Loot_Table *lootTable;
+  CgWeaponMap *weaponMap;
+  uint uVar6;
+  float fVar7;
   
-  pdVar2 = DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot;
+  pdVar1 = DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot;
   if (DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_weaponStreaming_enableWorldScriptableLoot);
-  if ((pdVar2->current).enabled == false) {
-    bVar3 = true;
+  if ((pdVar1->current).enabled == false) {
+    bVar2 = true;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLoot");
-    fVar10 = CG_DistanceCacheMP_GetRingRadiusSq(param_2);
-    if (LOCAL_CLIENT_1 < param_1) {
+    fVar7 = CG_DistanceCacheMP_GetRingRadiusSq(ring);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                          ,0xcd,ASSERT_TYPE_ASSERT,
@@ -2588,56 +2608,57 @@ CG_WeaponStreamingMP_CollectWorldWeapons_ScriptableLoot
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache.chestCount !=
-        s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache.chestsWantedCount) {
-      iVar4 = Sys_Milliseconds();
-      if (2000 < iVar4 - _DAT_148c65034) {
+    if (s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache.chestCount !=
+        s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache.chestsWantedCount) {
+      iVar3 = Sys_Milliseconds();
+      if (2000 < iVar3 - _DAT_148c65034) {
         Com_PrintWarning(0xe,
                          "WARNING: Client %u requests %u loot weapons. This exceeds CgWeaponStreamingScriptableLootCache\'s max capacity MAX_SCRIPTABLE_LOOT_CHESTS (%u)\n"
                         );
-        _DAT_148c65034 = iVar4;
+        _DAT_148c65034 = iVar3;
       }
     }
-    pCVar6 = CG_WeaponStreamingMP_GetScriptableLootCache(param_1);
-    pBVar7 = ScriptableCl_GetLootTable(param_1);
-    if ((pBVar7 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar7->weaponMapCopied != false)) {
-      pCVar8 = CgWeaponMap::GetInstance(param_1);
-      if (pCVar8 == (CgWeaponMap *)0x0) {
+    pCVar5 = CG_WeaponStreamingMP_GetScriptableLootCache(localClientNum);
+    lootTable = ScriptableCl_GetLootTable(localClientNum);
+    if ((lootTable != (BG_SpawnGroup_Loot_Table *)0x0) && (lootTable->weaponMapCopied != false)) {
+      weaponMap = CgWeaponMap::GetInstance(localClientNum);
+      if (weaponMap == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x2e5,ASSERT_TYPE_ASSERT,"( ( weaponMap != nullptr ) )",
                            "( weaponMap ) = %p");
       }
-      if (pCVar6->chestCount < pCVar6->iteratorPrevIndex) {
+      if (pCVar5->chestCount < pCVar5->iteratorPrevIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x2e7,ASSERT_TYPE_ASSERT,
                            "( scriptableLootCache.iteratorPrevIndex ) <= ( scriptableLootCache.chestCount )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      uVar9 = pCVar6->iteratorPrevIndex;
-      if (uVar9 < pCVar6->chestCount) {
+      uVar6 = pCVar5->iteratorPrevIndex;
+      if (uVar6 < pCVar5->chestCount) {
         do {
-          fVar1 = pCVar6->chestInfo[uVar9].distanceSq;
-          if (fVar10 < fVar1) break;
-          AVar5 = CG_StreamingMP_GetRequestFlagsForDistanceSq(fVar1);
-          bVar3 = CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
-                            (param_1,pCVar8,pBVar7,AVar5 | param_3,
-                             pCVar6->chestInfo[uVar9].scriptableInstanceIndex,param_4);
-          if (!bVar3) {
-            bVar3 = false;
+          distanceSq = pCVar5->chestInfo[uVar6].distanceSq;
+          if (fVar7 < distanceSq) break;
+          AVar4 = CG_StreamingMP_GetRequestFlagsForDistanceSq(distanceSq);
+          bVar2 = CG_WeaponStreamingMP_CollectWorldWeaponsForScriptableLootChest
+                            (localClientNum,weaponMap,lootTable,AVar4 | flags,
+                             pCVar5->chestInfo[uVar6].scriptableInstanceIndex,
+                             outWorldWeaponRequestList);
+          if (!bVar2) {
+            bVar2 = false;
             goto LAB_14042879e;
           }
-          uVar9 = uVar9 + 1;
-        } while (uVar9 < pCVar6->chestCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pCVar5->chestCount);
       }
-      pCVar6->iteratorPrevIndex = uVar9;
+      pCVar5->iteratorPrevIndex = uVar6;
     }
-    bVar3 = true;
+    bVar2 = true;
 LAB_14042879e:
     Sys_ProfEndNamedEvent();
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2669,7 +2690,7 @@ LAB_14042879e:
 
 void __cdecl
 CG_WeaponStreamingMP_CollectWorldWeapons
-          (LocalClientNum_t param_1,CgStreamRequestList<Weapon> *param_2)
+          (LocalClientNum_t localClientNum,CgStreamRequestList<Weapon> *outWorldWeaponRequestList)
 
 {
   int iVar1;
@@ -2681,22 +2702,22 @@ CG_WeaponStreamingMP_CollectWorldWeapons
   bool bVar6;
   CgGlobalsMP *pCVar7;
   CgStatic *this;
-  characterInfo_t *pcVar8;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar9;
-  CgDistanceCacheMpRing CVar10;
+  characterInfo_t *ci;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
+  CgDistanceCacheMpRing CVar8;
   _func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgStreamRequestList<Weapon>_ptr
-  **pp_Var11;
+  **pp_Var9;
   
   Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectWorldWeapons");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x3dc,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  CVar10 = CG_DISTANCE_CACHE_RING_0;
+  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  CVar8 = CG_DISTANCE_CACHE_RING_0;
   if (pCVar7 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
@@ -2708,25 +2729,25 @@ CG_WeaponStreamingMP_CollectWorldWeapons
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x334,ASSERT_TYPE_ASSERT,"( ( ps != nullptr ) )","( ps ) = %p");
   }
-  this = CgStatic::GetLocalClientStatics(param_1);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
   if (this == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x337,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                        "( cgameStatic ) = %p");
   }
-  pcVar8 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar7->_padding_ + 4));
-  if (pcVar8 == (characterInfo_t *)0x0) {
+  ci = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar7->_padding_ + 4));
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x33a,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
   }
   bVar6 = CG_WeaponStreamingMP_AddWorldWeaponsForCharacterInfo
-                    (pcVar8,ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL|
-                            ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT,param_2);
+                    (ci,ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL|
+                        ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT,outWorldWeaponRequestList);
   if (!bVar6) goto LAB_140427fd0;
-  CG_WeaponStreamingMP_ResetClientModelCacheIterator(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  CG_WeaponStreamingMP_ResetClientModelCacheIterator(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0xcd,ASSERT_TYPE_ASSERT,
@@ -2735,7 +2756,7 @@ CG_WeaponStreamingMP_CollectWorldWeapons
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  s_cgWeaponStreaming.clientData[(int)param_1].scriptableLootCache.iteratorPrevIndex = 0;
+  s_cgWeaponStreaming.clientData[(int)localClientNum].scriptableLootCache.iteratorPrevIndex = 0;
   pdVar4 = DVARINT_party_teamCount;
   if (DVARINT_party_teamCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2747,29 +2768,30 @@ CG_WeaponStreamingMP_CollectWorldWeapons
   iVar1 = (pdVar4->current).integer;
   if (iVar1 < 2) {
 LAB_140427f50:
-    pp_Var11 = CG_WEAPON_STREAMING_RING_0_STRATEGY;
+    pp_Var9 = CG_WEAPON_STREAMING_RING_0_STRATEGY;
     p_Var3 = CG_WEAPON_STREAMING_RING_0_STRATEGY[0];
     while (p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgStreamRequestList<Weapon>_ptr
                       *)0x0) {
-      bVar6 = (*p_Var3)(param_1,CG_DISTANCE_CACHE_RING_0,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
-                        param_2);
+      bVar6 = (*p_Var3)(localClientNum,CG_DISTANCE_CACHE_RING_0,
+                        ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,outWorldWeaponRequestList);
       if (!bVar6) goto LAB_140427fd0;
-      pp_Var11 = pp_Var11 + 1;
-      p_Var3 = *pp_Var11;
+      pp_Var9 = pp_Var9 + 1;
+      p_Var3 = *pp_Var9;
     }
-    CVar10 = CG_DISTANCE_CACHE_RING_1;
+    CVar8 = CG_DISTANCE_CACHE_RING_1;
     do {
-      pp_Var11 = CG_WEAPON_STREAMING_RING_N_STRATEGY;
+      pp_Var9 = CG_WEAPON_STREAMING_RING_N_STRATEGY;
       p_Var3 = CG_WEAPON_STREAMING_RING_N_STRATEGY[0];
       while (p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgStreamRequestList<Weapon>_ptr
                         *)0x0) {
-        bVar6 = (*p_Var3)(param_1,CVar10,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2);
+        bVar6 = (*p_Var3)(localClientNum,CVar8,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
+                          outWorldWeaponRequestList);
         if (!bVar6) goto LAB_140427fd0;
-        pp_Var11 = pp_Var11 + 1;
-        p_Var3 = *pp_Var11;
+        pp_Var9 = pp_Var9 + 1;
+        p_Var3 = *pp_Var9;
       }
-      CVar10 = CVar10 + CG_DISTANCE_CACHE_RING_1;
-    } while (CVar10 < CG_DISTANCE_CACHE_RING_COUNT);
+      CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+    } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
   }
   else {
     if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
@@ -2789,39 +2811,41 @@ LAB_140427f50:
               (DCONST_DVARINT_cg_streamingMaxTeamSizeForBoostedTeammatePrioritization);
     if ((pdVar4->current).integer < iVar2 / iVar1) goto LAB_140427f50;
     do {
-      pOVar9 = CG_DistanceCacheMP_GetFriendlyPlayerCache(param_1);
+      distanceCache = CG_DistanceCacheMP_GetFriendlyPlayerCache(localClientNum);
       bVar6 = CG_WeaponStreamingMP_CollectWorldWeaponsForCharactersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                        (param_1,pOVar9,CVar10,ASSET_STREAMING_REQUEST_FLAGS_IMPORTANT_TEAMMATE,
-                         param_2);
+                        (localClientNum,distanceCache,CVar8,
+                         ASSET_STREAMING_REQUEST_FLAGS_IMPORTANT_TEAMMATE,outWorldWeaponRequestList)
+      ;
       if (!bVar6) goto LAB_140427fd0;
-      CVar10 = CVar10 + CG_DISTANCE_CACHE_RING_1;
-    } while (CVar10 < CG_DISTANCE_CACHE_RING_COUNT);
-    pp_Var11 = CG_WEAPON_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY;
+      CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+    } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
+    pp_Var9 = CG_WEAPON_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY;
     p_Var3 = CG_WEAPON_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY[0];
     while (p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgStreamRequestList<Weapon>_ptr
                       *)0x0) {
-      bVar6 = (*p_Var3)(param_1,CG_DISTANCE_CACHE_RING_0,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
-                        param_2);
+      bVar6 = (*p_Var3)(localClientNum,CG_DISTANCE_CACHE_RING_0,
+                        ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,outWorldWeaponRequestList);
       if (!bVar6) goto LAB_140427fd0;
-      pp_Var11 = pp_Var11 + 1;
-      p_Var3 = *pp_Var11;
+      pp_Var9 = pp_Var9 + 1;
+      p_Var3 = *pp_Var9;
     }
-    CVar10 = CG_DISTANCE_CACHE_RING_1;
+    CVar8 = CG_DISTANCE_CACHE_RING_1;
     do {
-      pp_Var11 = CG_WEAPON_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY;
+      pp_Var9 = CG_WEAPON_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY;
       p_Var3 = CG_WEAPON_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY[0];
       while (p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgStreamRequestList<Weapon>_ptr
                         *)0x0) {
-        bVar6 = (*p_Var3)(param_1,CVar10,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2);
+        bVar6 = (*p_Var3)(localClientNum,CVar8,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
+                          outWorldWeaponRequestList);
         if (!bVar6) goto LAB_140427fd0;
-        pp_Var11 = pp_Var11 + 1;
-        p_Var3 = *pp_Var11;
+        pp_Var9 = pp_Var9 + 1;
+        p_Var3 = *pp_Var9;
       }
-      CVar10 = CVar10 + CG_DISTANCE_CACHE_RING_1;
-    } while (CVar10 < CG_DISTANCE_CACHE_RING_COUNT);
+      CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+    } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
   }
   CG_WeaponStreamingMP_CollectWorldWeaponsFromWeaponMap
-            (param_1,ASSET_STREAMING_REQUEST_FLAGS_HIGH_BIT,param_2);
+            (localClientNum,ASSET_STREAMING_REQUEST_FLAGS_HIGH_BIT,outWorldWeaponRequestList);
 LAB_140427fd0:
   Sys_ProfEndNamedEvent();
   return;
@@ -2832,13 +2856,13 @@ LAB_140427fd0:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_ResetClient(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_ResetClient(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   Weapon *pWVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x428,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2846,55 +2870,56 @@ void __cdecl CG_WeaponStreamingMP_ResetClient(LocalClientNum_t param_1)
                       );
   }
   CG_StreamingMP_RequestList_Validate<Weapon>
-            (&s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList);
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            cgRequests,
+            (&s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+              worldWeaponRequestList);
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .cgRequests,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            maxRequestCount * 0x3c);
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            clRequests,
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .maxRequestCount * 0x3c);
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .clRequests,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            maxRequestCount * 0x3c);
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            priorities,
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .maxRequestCount * 0x3c);
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .priorities,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
-            maxRequestCount << 2);
-  uVar1 = s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList
+            .maxRequestCount << 2);
+  uVar1 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList.
           maxRequestCount;
-  pWVar2 = s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.
+  pWVar2 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList.
            cgRequests;
-  s_cgWeaponStreaming.clientData[(int)param_1].streamingData.worldWeaponRequestList.requestCount = 0
-  ;
+  s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList.
+  requestCount = 0;
   memset(pWVar2,0,(ulonglong)uVar1 * 0x3c);
   CG_StreamingMP_RequestList_Validate<Weapon>
-            ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)param_1));
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+            ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)localClientNum));
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             cgRequests,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             maxRequestCount * 0x3c);
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             clRequests,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             maxRequestCount * 0x3c);
-  DebugWipe(s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+  DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             priorities,
             (ulonglong)
-            s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+            s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
             maxRequestCount << 2);
-  uVar1 = s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+  uVar1 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
           maxRequestCount;
-  pWVar2 = s_cgWeaponStreaming.clientData[(int)param_1].streamingData.viewWeaponRequestList.
+  pWVar2 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.viewWeaponRequestList.
            cgRequests;
-  ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)param_1))->requestCount = 0
-  ;
+  ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)localClientNum))->
+  requestCount = 0;
   memset(pWVar2,0,(ulonglong)uVar1 * 0x3c);
-  CL_Streaming_Images_ClearImages(param_1,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS);
-  CL_Streaming_Images_ClearImages(param_1,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS);
+  CL_Streaming_Images_ClearImages(localClientNum,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS);
+  CL_Streaming_Images_ClearImages(localClientNum,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS);
   return;
 }
 
@@ -2909,12 +2934,12 @@ void __cdecl CG_WeaponStreamingMP_DevReset(void)
 {
   uint uVar1;
   Weapon *pWVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
-  LVar3 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (s_maxLocalClients != 0) {
     do {
-      if (LOCAL_CLIENT_1 < LVar3) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x428,ASSERT_TYPE_ASSERT,
@@ -2923,57 +2948,59 @@ void __cdecl CG_WeaponStreamingMP_DevReset(void)
                           );
       }
       CG_StreamingMP_RequestList_Validate<Weapon>
-                (&s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList);
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                cgRequests,
+                (&s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                  worldWeaponRequestList);
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.cgRequests,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                maxRequestCount * 0x3c);
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                clRequests,
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.maxRequestCount * 0x3c);
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.clRequests,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                maxRequestCount * 0x3c);
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                priorities,
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.maxRequestCount * 0x3c);
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.priorities,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-                maxRequestCount << 2);
-      uVar1 = s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-              maxRequestCount;
-      pWVar2 = s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.
-               cgRequests;
-      s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.worldWeaponRequestList.requestCount =
-           0;
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                worldWeaponRequestList.maxRequestCount << 2);
+      uVar1 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+              worldWeaponRequestList.maxRequestCount;
+      pWVar2 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+               worldWeaponRequestList.cgRequests;
+      s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.worldWeaponRequestList.
+      requestCount = 0;
       memset(pWVar2,0,(ulonglong)uVar1 * 0x3c);
       CG_StreamingMP_RequestList_Validate<Weapon>
-                ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)LVar3));
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                cgRequests,
+                ((CgStreamRequestList<Weapon> *)
+                 (s_cgWeaponStreaming.clientData + (int)localClientNum));
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.cgRequests,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                maxRequestCount * 0x3c);
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                clRequests,
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.maxRequestCount * 0x3c);
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.clRequests,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                maxRequestCount * 0x3c);
-      DebugWipe(s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                priorities,
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.maxRequestCount * 0x3c);
+      DebugWipe(s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.priorities,
                 (ulonglong)
-                s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-                maxRequestCount << 2);
-      uVar1 = s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-              maxRequestCount;
-      pWVar2 = s_cgWeaponStreaming.clientData[(int)LVar3].streamingData.viewWeaponRequestList.
-               cgRequests;
-      ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)LVar3))->requestCount =
-           0;
+                s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+                viewWeaponRequestList.maxRequestCount << 2);
+      uVar1 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+              viewWeaponRequestList.maxRequestCount;
+      pWVar2 = s_cgWeaponStreaming.clientData[(int)localClientNum].streamingData.
+               viewWeaponRequestList.cgRequests;
+      ((CgStreamRequestList<Weapon> *)(s_cgWeaponStreaming.clientData + (int)localClientNum))->
+      requestCount = 0;
       memset(pWVar2,0,(ulonglong)uVar1 * 0x3c);
-      CL_Streaming_Images_ClearImages(LVar3,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS);
-      CL_Streaming_Images_ClearImages(LVar3,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS);
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-    } while (LVar3 < s_maxLocalClients);
+      CL_Streaming_Images_ClearImages(localClientNum,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS);
+      CL_Streaming_Images_ClearImages(localClientNum,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while (localClientNum < s_maxLocalClients);
   }
   return;
 }
@@ -2983,13 +3010,13 @@ void __cdecl CG_WeaponStreamingMP_DevReset(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_Init(LocalClientNum_t localClientNum)
 
 {
   Cmd_AddCommandInternal
             ("cg_weaponStreaming_reset",CG_WeaponStreamingMP_DevReset,
              &CG_WeaponStreamingMP_DevReset_VAR);
-  CG_WeaponStreamingMP_ResetClient(param_1);
+  CG_WeaponStreamingMP_ResetClient(localClientNum);
   return;
 }
 
@@ -2998,7 +3025,7 @@ void __cdecl CG_WeaponStreamingMP_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_Shutdown(LocalClientNum_t localClientNum)
 
 {
   Cmd_RemoveCommand("cg_weaponStreaming_reset");
@@ -3011,28 +3038,28 @@ void __cdecl CG_WeaponStreamingMP_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_AllocateMemory(HunkUser *param_1,int param_2)
+void __cdecl CG_WeaponStreamingMP_AllocateMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint maxRequests;
+  uint maxRequests_00;
+  char *pcVar1;
+  int iVar2;
+  LocalClientNum_t localClientNum;
   char *pcVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
-  CgWeaponStreamingGlob *pCVar7;
+  CgWeaponStreamingGlob *requestList;
   
-  LVar5 = LOCAL_CLIENT_0;
-  if (param_1 == (HunkUser *)0x0) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x455,ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","( hunkUser ) = %p");
   }
-  s_maxLocalClients = param_2;
-  if (0 < param_2) {
-    pCVar7 = &s_cgWeaponStreaming;
+  s_maxLocalClients = maxLocalClients;
+  if (0 < maxLocalClients) {
+    requestList = &s_cgWeaponStreaming;
     do {
-      if (LOCAL_CLIENT_1 < LVar5) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0xbf,ASSERT_TYPE_ASSERT,
@@ -3041,46 +3068,48 @@ void __cdecl CG_WeaponStreamingMP_AllocateMemory(HunkUser *param_1,int param_2)
                            "localClientNum doesn\'t index ARRAY_COUNT( s_cgWeaponStreaming.clientData )\n\t%i not in [0, %i)"
                           );
       }
-      uVar1 = CL_Streaming_GetWorldWeaponRequestLimit(LVar5);
-      if (uVar1 == 0) {
-        pcVar3 = "%s != %s\n\t%i, %i";
-        pcVar6 = "( maxWorldWeaponRequests ) != ( 0 )";
-        iVar4 = 0x462;
+      maxRequests = CL_Streaming_GetWorldWeaponRequestLimit(localClientNum);
+      if (maxRequests == 0) {
+        pcVar1 = "%s != %s\n\t%i, %i";
+        pcVar3 = "( maxWorldWeaponRequests ) != ( 0 )";
+        iVar2 = 0x462;
 LAB_14042731a:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
-                           ,iVar4,ASSERT_TYPE_ASSERT,pcVar6,pcVar3);
+                           ,iVar2,ASSERT_TYPE_ASSERT,pcVar3,pcVar1);
       }
-      if (0x40 < uVar1) {
-        pcVar6 = 
+      if (0x40 < maxRequests) {
+        pcVar3 = 
         "( maxWorldWeaponRequests ) <= ( ( ((2) * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 16 + (8)) ) )"
         ;
-        iVar4 = 0x463;
-        pcVar3 = "%s <= %s\n\t%i, %i";
+        iVar2 = 0x463;
+        pcVar1 = "%s <= %s\n\t%i, %i";
         goto LAB_14042731a;
       }
-      uVar2 = CL_Streaming_GetViewWeaponRequestLimit(LVar5);
-      if (uVar2 == 0) {
-        pcVar6 = "( maxViewWeaponRequests ) != ( 0 )";
-        iVar4 = 0x466;
-        pcVar3 = "%s != %s\n\t%i, %i";
+      maxRequests_00 = CL_Streaming_GetViewWeaponRequestLimit(localClientNum);
+      if (maxRequests_00 == 0) {
+        pcVar3 = "( maxViewWeaponRequests ) != ( 0 )";
+        iVar2 = 0x466;
+        pcVar1 = "%s != %s\n\t%i, %i";
 LAB_1404273b8:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
-                           ,iVar4,ASSERT_TYPE_ASSERT,pcVar6,pcVar3);
+                           ,iVar2,ASSERT_TYPE_ASSERT,pcVar3,pcVar1);
       }
-      if (0x18 < uVar2) {
-        pcVar6 = "( maxViewWeaponRequests ) <= ( (24) )";
-        iVar4 = 0x467;
-        pcVar3 = "%s <= %s\n\t%i, %i";
+      if (0x18 < maxRequests_00) {
+        pcVar3 = "( maxViewWeaponRequests ) <= ( (24) )";
+        iVar2 = 0x467;
+        pcVar1 = "%s <= %s\n\t%i, %i";
         goto LAB_1404273b8;
       }
       CG_StreamingMP_RequestList_Alloc<Weapon>
-                (param_1,&pCVar7->clientData[0].streamingData.worldWeaponRequestList,uVar1);
-      CG_StreamingMP_RequestList_Alloc<Weapon>(param_1,(CgStreamRequestList<Weapon> *)pCVar7,uVar2);
-      LVar5 = LVar5 + LOCAL_CLIENT_1;
-      pCVar7 = (CgWeaponStreamingGlob *)(pCVar7->clientData + 1);
-    } while ((int)LVar5 < param_2);
+                (hunkUser,&requestList->clientData[0].streamingData.worldWeaponRequestList,
+                 maxRequests);
+      CG_StreamingMP_RequestList_Alloc<Weapon>
+                (hunkUser,(CgStreamRequestList<Weapon> *)requestList,maxRequests_00);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      requestList = (CgWeaponStreamingGlob *)(requestList->clientData + 1);
+    } while ((int)localClientNum < maxLocalClients);
   }
   return;
 }
@@ -3124,12 +3153,12 @@ void __cdecl CG_WeaponStreamingMP_FreeMemory(void)
 
 // 140426B90  BG_WeaponCompare  (bgame/bg_weapons_util.h:1151)
 
-int __cdecl BG_WeaponCompare(Weapon *param_1,Weapon *param_2)
+int __cdecl BG_WeaponCompare(Weapon *r_weapon1,Weapon *r_weapon2)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(param_1,param_2,0x3c);
+  iVar1 = memcmp(r_weapon1,r_weapon2,0x3c);
   return iVar1;
 }
 
@@ -3156,21 +3185,22 @@ int __cdecl BG_WeaponCompare(Weapon *param_1,Weapon *param_2)
 
 void __cdecl
 CG_WeaponStreamingMP_CacheWeaponIcons
-          (LocalClientNum_t param_1,ClStreamingImageUser param_2,Weapon *param_3,uint param_4)
+          (LocalClientNum_t localClientNum,ClStreamingImageUser user,Weapon *weaponBuffer,
+          uint weaponNum)
 
 {
-  WeaponAttachment *pWVar1;
-  bool bVar2;
-  uint uVar3;
-  AttachmentSlot AVar4;
+  WeaponAttachment *attachment;
+  bool bVar1;
+  uint uVar2;
+  AttachmentSlot AVar3;
+  ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
-  ulonglong uVar7;
-  uint *puVar8;
-  Weapon *pWVar9;
-  WeaponAttachment **ppWVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  ulonglong uVar6;
+  uint *puVar7;
+  Weapon *r_weapon;
+  WeaponAttachment **ppWVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_248 [32];
   longlong local_1f8;
   uint local_1d8 [32];
@@ -3179,52 +3209,52 @@ CG_WeaponStreamingMP_CacheWeaponIcons
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_248;
-  uVar12 = (ulonglong)param_4;
+  uVar10 = (ulonglong)weaponNum;
   Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CacheWeaponIcons");
-  CL_Streaming_Images_ClearImages(param_1,param_2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  CL_Streaming_Images_ClearImages(localClientNum,user);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x4b7,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = Com_GameMode_SupportsFeature(DYNAMIC_WEAPON_ICONS);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(DYNAMIC_WEAPON_ICONS);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x4b8,ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::DYNAMIC_WEAPON_ICONS ))"
                        ,"%s");
   }
-  if (param_4 != 0) {
+  if (weaponNum != 0) {
     local_1f8 = 0;
     do {
-      pWVar9 = param_3 + local_1f8;
+      r_weapon = weaponBuffer + local_1f8;
+      uVar5 = 0;
       uVar6 = 0;
-      uVar7 = 0;
-      uVar3 = BG_GetNumWeapons();
-      if (pWVar9->weaponIdx < uVar3) {
-        bVar2 = BG_IsValidWeapon(pWVar9,false);
-        if (((bVar2) && (pWVar9->weaponIdx != 0)) &&
-           (uVar3 = BG_GetAllWeaponAttachmentsWithIds(pWVar9,local_158,local_68), uVar6 = 0,
-           uVar3 != 0)) {
-          ppWVar10 = local_158;
-          uVar11 = (ulonglong)uVar3;
+      uVar2 = BG_GetNumWeapons();
+      if (r_weapon->weaponIdx < uVar2) {
+        bVar1 = BG_IsValidWeapon(r_weapon,false);
+        if (((bVar1) && (r_weapon->weaponIdx != 0)) &&
+           (uVar2 = BG_GetAllWeaponAttachmentsWithIds(r_weapon,local_158,local_68), uVar5 = 0,
+           uVar2 != 0)) {
+          ppWVar8 = local_158;
+          uVar9 = (ulonglong)uVar2;
           do {
-            pWVar1 = *ppWVar10;
-            if (pWVar1 == (WeaponAttachment *)0x0) {
+            attachment = *ppWVar8;
+            if (attachment == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                  ,0x496,ASSERT_TYPE_ASSERT,"( ( attachment != nullptr ) )",
                                  "( attachment ) = %p");
             }
-            if ((pWVar1->dynamicAttachmentIcon != (char *)0x0) &&
-               (*pWVar1->dynamicAttachmentIcon != '\0')) {
-              AVar4 = BG_GetDynamicAttachmentSlot(pWVar1->dynamicAttachmentType);
-              uVar3 = 0;
-              if (AVar4 != ATT_SLOT_OTHER) {
-                if ((ATT_SLOT_OTHER_COUNT|ATT_SLOT_VISUAL) < AVar4) {
+            if ((attachment->dynamicAttachmentIcon != (char *)0x0) &&
+               (*attachment->dynamicAttachmentIcon != '\0')) {
+              AVar3 = BG_GetDynamicAttachmentSlot(attachment->dynamicAttachmentType);
+              uVar2 = 0;
+              if (AVar3 != ATT_SLOT_OTHER) {
+                if ((ATT_SLOT_OTHER_COUNT|ATT_SLOT_VISUAL) < AVar3) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                      ,0x4a2,ASSERT_TYPE_ASSERT,
@@ -3233,10 +3263,10 @@ CG_WeaponStreamingMP_CacheWeaponIcons
                                      "attachmentSlot doesn\'t index ARRAY_COUNT( weapon.attachmentVariationIndices )\n\t%i not in [0, %i)"
                                     );
                 }
-                uVar3 = (uint)pWVar9->attachmentVariationIndices[(int)AVar4];
+                uVar2 = (uint)r_weapon->attachmentVariationIndices[(int)AVar3];
               }
-              uVar3 = BG_GetDynamicAttachmentImageIndex(pWVar1,uVar3);
-              if (0x1c < (ushort)uVar7) {
+              uVar2 = BG_GetDynamicAttachmentImageIndex(attachment,uVar2);
+              if (0x1c < (ushort)uVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                    ,0x4a6,ASSERT_TYPE_ASSERT,
@@ -3245,19 +3275,19 @@ CG_WeaponStreamingMP_CacheWeaponIcons
                                    "iconCount doesn\'t index outIconImageIndices\n\t%i not in [0, %i)"
                                   );
               }
-              local_1d8[uVar7] = uVar3;
-              uVar7 = (ulonglong)(ushort)((ushort)uVar7 + 1);
+              local_1d8[uVar6] = uVar2;
+              uVar6 = (ulonglong)(ushort)((ushort)uVar6 + 1);
             }
-            uVar6 = (ushort)uVar7;
-            ppWVar10 = ppWVar10 + 1;
-            uVar11 = uVar11 - 1;
-          } while (uVar11 != 0);
+            uVar5 = (ushort)uVar6;
+            ppWVar8 = ppWVar8 + 1;
+            uVar9 = uVar9 - 1;
+          } while (uVar9 != 0);
         }
-        uVar5 = 0;
-        if (uVar6 != 0) {
-          puVar8 = local_1d8;
+        uVar4 = 0;
+        if (uVar5 != 0) {
+          puVar7 = local_1d8;
           do {
-            if (0x1c < uVar5) {
+            if (0x1c < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                  ,0x4c0,ASSERT_TYPE_ASSERT,
@@ -3266,15 +3296,15 @@ CG_WeaponStreamingMP_CacheWeaponIcons
                                  "iconImageArrayIndex doesn\'t index iconImageIndices\n\t%i not in [0, %i)"
                                 );
             }
-            CL_Streaming_Images_AddImage(param_1,param_2,*puVar8);
-            uVar5 = uVar5 + 1;
-            puVar8 = puVar8 + 1;
-          } while (uVar5 < uVar6);
+            CL_Streaming_Images_AddImage(localClientNum,user,*puVar7);
+            uVar4 = uVar4 + 1;
+            puVar7 = puVar7 + 1;
+          } while (uVar4 < uVar5);
         }
       }
       local_1f8 = local_1f8 + 1;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      uVar10 = uVar10 - 1;
+    } while (uVar10 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -3299,18 +3329,18 @@ CG_WeaponStreamingMP_CacheWeaponIcons
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __cdecl
-CG_WeaponStreaming_AttachmentIconIterator_Advance(CgWeaponStreamingAttachmentIconIterator *param_1)
+CG_WeaponStreaming_AttachmentIconIterator_Advance(CgWeaponStreamingAttachmentIconIterator *iter)
 
 {
-  WeaponAttachment *pWVar1;
-  uint uVar2;
-  WeaponCompleteDef *pWVar3;
+  WeaponAttachment *attachment;
+  uint uVar1;
+  WeaponCompleteDef *pWVar2;
   
-  uVar2 = BG_GetNumWeapons();
-  if (param_1->weaponIndex < uVar2) {
+  uVar1 = BG_GetNumWeapons();
+  if (iter->weaponIndex < uVar1) {
     do {
-      uVar2 = BG_GetNumWeapons();
-      if (uVar2 <= param_1->weaponIndex) {
+      uVar1 = BG_GetNumWeapons();
+      if (uVar1 <= iter->weaponIndex) {
         BG_GetNumWeapons();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
@@ -3319,50 +3349,50 @@ CG_WeaponStreaming_AttachmentIconIterator_Advance(CgWeaponStreamingAttachmentIco
                            "iter.weaponIndex doesn\'t index BG_GetNumWeapons()\n\t%i not in [0, %i)"
                           );
       }
-      pWVar3 = BG_GetPointerToWeaponCompleteDefConst(param_1->weaponIndex);
-      if (pWVar3 == (WeaponCompleteDef *)0x0) {
+      pWVar2 = BG_GetPointerToWeaponCompleteDefConst(iter->weaponIndex);
+      if (pWVar2 == (WeaponCompleteDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                            ,0x4e6,ASSERT_TYPE_ASSERT,"( ( weapCompleteDef != nullptr ) )",
                            "( weapCompleteDef ) = %p");
       }
-      uVar2 = param_1->attachSlotIndex;
-      if (uVar2 < 0xe) {
-        if (param_1->attachmentIndex < pWVar3->attachments[uVar2].attachmentCount) {
-          pWVar1 = pWVar3->attachments[uVar2].attachments[param_1->attachmentIndex];
-          if (pWVar1 == (WeaponAttachment *)0x0) {
+      uVar1 = iter->attachSlotIndex;
+      if (uVar1 < 0xe) {
+        if (iter->attachmentIndex < pWVar2->attachments[uVar1].attachmentCount) {
+          attachment = pWVar2->attachments[uVar1].attachments[iter->attachmentIndex];
+          if (attachment == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                ,0x4fe,ASSERT_TYPE_ASSERT,"( ( attachment != nullptr ) )",
                                "( attachment ) = %p");
           }
-          uVar2 = param_1->variantIndex;
-          if (uVar2 < pWVar1->numModelVariations) {
-            if ((pWVar1->dynamicAttachmentIcon != (char *)0x0) &&
-               (*pWVar1->dynamicAttachmentIcon != '\0')) {
-              uVar2 = BG_GetDynamicAttachmentImageIndex(pWVar1,uVar2);
-              param_1->variantIndex = param_1->variantIndex + 1;
-              param_1->imageIndex = uVar2;
+          uVar1 = iter->variantIndex;
+          if (uVar1 < attachment->numModelVariations) {
+            if ((attachment->dynamicAttachmentIcon != (char *)0x0) &&
+               (*attachment->dynamicAttachmentIcon != '\0')) {
+              uVar1 = BG_GetDynamicAttachmentImageIndex(attachment,uVar1);
+              iter->variantIndex = iter->variantIndex + 1;
+              iter->imageIndex = uVar1;
               return true;
             }
-            param_1->variantIndex = uVar2 + 1;
+            iter->variantIndex = uVar1 + 1;
           }
           else {
-            param_1->attachmentIndex = param_1->attachmentIndex + 1;
-            param_1->variantIndex = 0;
+            iter->attachmentIndex = iter->attachmentIndex + 1;
+            iter->variantIndex = 0;
           }
         }
         else {
-          param_1->attachmentIndex = 0;
-          param_1->attachSlotIndex = uVar2 + 1;
+          iter->attachmentIndex = 0;
+          iter->attachSlotIndex = uVar1 + 1;
         }
       }
       else {
-        param_1->weaponIndex = param_1->weaponIndex + 1;
-        param_1->attachSlotIndex = 0;
+        iter->weaponIndex = iter->weaponIndex + 1;
+        iter->attachSlotIndex = 0;
       }
-      uVar2 = BG_GetNumWeapons();
-    } while (param_1->weaponIndex < uVar2);
+      uVar1 = BG_GetNumWeapons();
+    } while (iter->weaponIndex < uVar1);
   }
   return false;
 }
@@ -3387,33 +3417,33 @@ CG_WeaponStreaming_AttachmentIconIterator_Advance(CgWeaponStreamingAttachmentIco
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_StreamWeaponIcons(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_StreamWeaponIcons(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   bool bVar3;
   bool bVar4;
-  dvar_t *pdVar5;
+  dvar_t *dvar;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x540,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pdVar5 = DCONST_DVARFLT_cg_imageHintDistanceWeaponAttachmentIcons;
+  dvar = DCONST_DVARFLT_cg_imageHintDistanceWeaponAttachmentIcons;
   if (0x14 < (uint)cls.maxClients) {
-    pdVar5 = DCONST_DVARFLT_cg_imageHintDistanceWeaponAttachmentIconsLow;
+    dvar = DCONST_DVARFLT_cg_imageHintDistanceWeaponAttachmentIconsLow;
   }
-  if (pdVar5 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar5);
-  fVar2 = (pdVar5->current).value * (pdVar5->current).value;
+  Dvar_CheckFrontendServerThread(dvar);
+  fVar2 = (dvar->current).value * (dvar->current).value;
   if (((uint)fVar2 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_mini_distance.h",0x33,
@@ -3436,10 +3466,10 @@ void __cdecl CG_WeaponStreamingMP_StreamWeaponIcons(LocalClientNum_t param_1)
     }
     if ((bVar4) && (bVar3)) {
       CL_Streaming_Images_HintImagesInCache
-                (param_1,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,
+                (localClientNum,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,
                  (StreamMiniDistance)(uchar)(int)fVar2);
       CL_Streaming_Images_HintImagesInCache
-                (param_1,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,
+                (localClientNum,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,
                  (StreamMiniDistance)(uchar)(int)fVar2);
       return;
     }
@@ -3484,19 +3514,19 @@ void __cdecl CG_WeaponStreamingMP_StreamWeaponIcons(LocalClientNum_t param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "AssetStreamingRequestFlags": Some values do not have unique names */
 
-void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
+void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  CgWeaponStreamingData *pCVar3;
-  CgGlobalsMP *pCVar4;
-  int iVar5;
+  CgWeaponStreamingData *requestList;
+  CgGlobalsMP *pCVar3;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  char *pcVar8;
+  char *pcVar7;
   undefined1 auStackY_2b98 [32];
-  char *pcVar9;
+  char *pcVar8;
   CgWeaponStreamingAttachmentIconIterator local_2b48;
   CgStreamRequestList<Weapon> local_2b28;
   CgStreamRequestList<Weapon> local_2b08;
@@ -3521,7 +3551,7 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
   if ((pdVar1->current).enabled == false) {
     return;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
                        0x560,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -3535,25 +3565,25 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
   DebugWipe(local_2978,0x5a0);
   DebugWipe(local_f38,0xf00);
   DebugWipe(local_23d8,0x5a0);
-  pCVar3 = CG_WeaponStreamingMP_GetStreamingData(param_1);
-  CG_StreamingMP_RequestList_Validate<Weapon>(&pCVar3->worldWeaponRequestList);
-  CG_StreamingMP_RequestList_Validate<Weapon>(&pCVar3->viewWeaponRequestList);
-  uVar6 = 0;
+  requestList = CG_WeaponStreamingMP_GetStreamingData(localClientNum);
+  CG_StreamingMP_RequestList_Validate<Weapon>(&requestList->worldWeaponRequestList);
+  CG_StreamingMP_RequestList_Validate<Weapon>(&requestList->viewWeaponRequestList);
+  uVar5 = 0;
   s_sortOrderCounter = 0;
   memset(s_sortOrderLookupTable,0,0x800);
-  local_2b08.maxRequestCount = CL_Streaming_GetWorldWeaponRequestLimit(param_1);
+  local_2b08.maxRequestCount = CL_Streaming_GetWorldWeaponRequestLimit(localClientNum);
   if (local_2b08.maxRequestCount == 0) {
-    pcVar9 = "%s != %s\n\t%i, %i";
-    pcVar8 = "( maxWorldWeaponRequests ) != ( 0 )";
-    iVar5 = 0x575;
+    pcVar8 = "%s != %s\n\t%i, %i";
+    pcVar7 = "( maxWorldWeaponRequests ) != ( 0 )";
+    iVar4 = 0x575;
   }
   else {
     if (local_2b08.maxRequestCount < 0x41) {
-      local_2b28.maxRequestCount = CL_Streaming_GetViewWeaponRequestLimit(param_1);
+      local_2b28.maxRequestCount = CL_Streaming_GetViewWeaponRequestLimit(localClientNum);
       if (local_2b28.maxRequestCount == 0) {
-        pcVar8 = "%s != %s\n\t%i, %i";
-        pcVar9 = "( maxViewWeaponRequests ) != ( 0 )";
-        iVar5 = 0x579;
+        pcVar7 = "%s != %s\n\t%i, %i";
+        pcVar8 = "( maxViewWeaponRequests ) != ( 0 )";
+        iVar4 = 0x579;
       }
       else {
         if (local_2b28.maxRequestCount < 0x19) {
@@ -3567,8 +3597,8 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
           local_2b28.clRequests = local_23d8;
           local_2b28.priorities = local_2ad8;
           CG_StreamingMP_RequestList_Validate<Weapon>(&local_2b28);
-          CG_WeaponStreamingMP_ComputeClientModelCache(param_1);
-          CG_WeaponStreamingMP_ComputeScriptableLootCache(param_1);
+          CG_WeaponStreamingMP_ComputeClientModelCache(localClientNum);
+          CG_WeaponStreamingMP_ComputeScriptableLootCache(localClientNum);
           s_cgWeaponStreaming.sourceOrderCounter[0] = 0;
           s_cgWeaponStreaming.sourceOrderCounter[1] = 0;
           s_cgWeaponStreaming.sourceOrderCounter[2] = 0;
@@ -3577,19 +3607,20 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
           s_cgWeaponStreaming.sourceOrderCounter[5] = 0;
           s_cgWeaponStreaming.sourceOrderCounter[6] = 0;
           s_cgWeaponStreaming.sourceOrderCounter[7] = 0;
-          CG_WeaponStreamingMP_CollectWorldWeapons(param_1,&local_2b08);
+          CG_WeaponStreamingMP_CollectWorldWeapons(localClientNum,&local_2b08);
           bVar2 = CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_const_&),void___cdecl(Weapon_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-                            (param_1,&pCVar3->worldWeaponRequestList,&local_2b08,
+                            (localClientNum,&requestList->worldWeaponRequestList,&local_2b08,
                              STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL,BG_WeaponCompare,
                              CL_Streaming_GetWeaponWorldRequest);
           if (bVar2) {
-            CG_StreamingMP_RequestList_Copy<Weapon>(&pCVar3->worldWeaponRequestList,&local_2b08);
+            CG_StreamingMP_RequestList_Copy<Weapon>
+                      (&requestList->worldWeaponRequestList,&local_2b08);
             CG_WeaponStreamingMP_CacheWeaponIcons
-                      (param_1,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,local_2b08.cgRequests,
-                       local_2b08.requestCount);
+                      (localClientNum,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,
+                       local_2b08.cgRequests,local_2b08.requestCount);
           }
           Sys_ProfBeginNamedEvent(0xff808080,"CG_WeaponStreamingMP_CollectViewWeapons");
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                ,0x3ca,ASSERT_TYPE_ASSERT,
@@ -3597,39 +3628,40 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-          if (pCVar4 == (CgGlobalsMP *)0x0) {
+          pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+          if (pCVar3 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                ,0x34a,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )",
                                "( cgameGlob ) = %p");
           }
-          if (&pCVar4->_padding_ == (longlong *)0x0) {
+          if (&pCVar3->_padding_ == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
                                ,0x34d,ASSERT_TYPE_ASSERT,"( ( ps != nullptr ) )","( ps ) = %p");
           }
           bVar2 = CG_WeaponStreamingMP_AddCurrentlyEquippedViewWeapons
-                            (param_1,(playerState_s *)&pCVar4->_padding_,
+                            (localClientNum,(playerState_s *)&pCVar3->_padding_,
                              ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT,&local_2b28);
           if (bVar2) {
-            CG_WeaponStreamingMP_ResetClientModelCacheIterator(param_1);
+            CG_WeaponStreamingMP_ResetClientModelCacheIterator(localClientNum);
             CG_WeaponStreamingMP_CollectViewWeaponsForClientModels
-                      (param_1,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,&local_2b28);
+                      (localClientNum,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,&local_2b28);
             Sys_ProfEndNamedEvent();
           }
           else {
             Sys_ProfEndNamedEvent();
           }
           bVar2 = CG_StreamingMP_SendRequestsIfAnyAreNew<Weapon,int___cdecl(Weapon_const_&,Weapon_const_&),void___cdecl(Weapon_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-                            (param_1,&pCVar3->viewWeaponRequestList,&local_2b28,
+                            (localClientNum,&requestList->viewWeaponRequestList,&local_2b28,
                              STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,BG_WeaponCompare,
                              CL_Streaming_GetWeaponViewRequest);
           if (bVar2) {
-            CG_StreamingMP_RequestList_Copy<Weapon>(&pCVar3->viewWeaponRequestList,&local_2b28);
+            CG_StreamingMP_RequestList_Copy<Weapon>(&requestList->viewWeaponRequestList,&local_2b28)
+            ;
             CG_WeaponStreamingMP_CacheWeaponIcons
-                      (param_1,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,local_2b28.cgRequests,
-                       local_2b28.requestCount);
+                      (localClientNum,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,
+                       local_2b28.cgRequests,local_2b28.requestCount);
           }
           pdVar1 = DCONST_DVARBOOL_cg_devLoadWeaponAttachmentIcons;
           if (DCONST_DVARBOOL_cg_devLoadWeaponAttachmentIcons == (dvar_t *)0x0) {
@@ -3645,46 +3677,46 @@ void __cdecl CG_WeaponStreamingMP_LoadWeapons(LocalClientNum_t param_1)
             local_2b48.attachSlotIndex = 0;
             local_2b48.attachmentIndex = 0;
             local_2b48.variantIndex = 0;
-            uVar7 = uVar6;
+            uVar6 = uVar5;
             do {
               bVar2 = CG_WeaponStreaming_AttachmentIconIterator_Advance(&local_2b48);
               if (!bVar2) break;
               CL_Streaming_Images_AddImage
-                        (param_1,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,local_2b48.imageIndex)
-              ;
-              uVar7 = uVar7 + 1;
-            } while (uVar7 < 0xf0);
-            do {
-              bVar2 = CG_WeaponStreaming_AttachmentIconIterator_Advance(&local_2b48);
-              if (!bVar2) break;
-              CL_Streaming_Images_AddImage
-                        (param_1,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,local_2b48.imageIndex
-                        );
+                        (localClientNum,CL_STREAMING_IMAGE_USER_VIEW_WEAPON_UI_ICONS,
+                         local_2b48.imageIndex);
               uVar6 = uVar6 + 1;
-            } while (uVar6 < 0x280);
+            } while (uVar6 < 0xf0);
+            do {
+              bVar2 = CG_WeaponStreaming_AttachmentIconIterator_Advance(&local_2b48);
+              if (!bVar2) break;
+              CL_Streaming_Images_AddImage
+                        (localClientNum,CL_STREAMING_IMAGE_USER_WORLD_WEAPON_UI_ICONS,
+                         local_2b48.imageIndex);
+              uVar5 = uVar5 + 1;
+            } while (uVar5 < 0x280);
             Sys_ProfEndNamedEvent();
           }
-          CG_WeaponStreamingMP_StreamWeaponIcons(param_1);
+          CG_WeaponStreamingMP_StreamWeaponIcons(localClientNum);
           Sys_ProfEndNamedEvent();
           return;
         }
-        pcVar8 = "%s <= %s\n\t%i, %i";
-        pcVar9 = "( maxViewWeaponRequests ) <= ( (24) )";
-        iVar5 = 0x57a;
+        pcVar7 = "%s <= %s\n\t%i, %i";
+        pcVar8 = "( maxViewWeaponRequests ) <= ( (24) )";
+        iVar4 = 0x57a;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp"
-                         ,iVar5,ASSERT_TYPE_ASSERT,pcVar9,pcVar8);
+                         ,iVar4,ASSERT_TYPE_ASSERT,pcVar8,pcVar7);
     }
-    pcVar9 = "%s <= %s\n\t%i, %i";
-    pcVar8 = 
+    pcVar8 = "%s <= %s\n\t%i, %i";
+    pcVar7 = 
     "( maxWorldWeaponRequests ) <= ( ( ((2) * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 16 + (8)) ) )"
     ;
-    iVar5 = 0x576;
+    iVar4 = 0x576;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_weapon_streaming_mp.cpp",
-                     iVar5,ASSERT_TYPE_ASSERT,pcVar8,pcVar9);
+                     iVar4,ASSERT_TYPE_ASSERT,pcVar7,pcVar8);
 }
 
 
@@ -3696,8 +3728,8 @@ CG_WeaponStreamingMP_DebugGetHudOutlineInfo
           (GfxSceneHudOutlineInfo *__return_storage_ptr__,uint param_1)
 
 {
-  dvar_t *pdVar1;
-  uint uVar2;
+  dvar_t *dvar;
+  uint uVar1;
   
   if (0x7ff < param_1) {
                     /* WARNING: Subroutine does not return */
@@ -3705,7 +3737,7 @@ CG_WeaponStreamingMP_DebugGetHudOutlineInfo
                        0x5c4,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar2 = s_sortOrderLookupTable[param_1];
+  uVar1 = s_sortOrderLookupTable[param_1];
   __return_storage_ptr__->color = 0;
   __return_storage_ptr__->scopeStencil = 0.0;
   __return_storage_ptr__->drawOccludedPixels = false;
@@ -3722,19 +3754,19 @@ CG_WeaponStreamingMP_DebugGetHudOutlineInfo
   __return_storage_ptr__->temperatureBase = 0.0;
   __return_storage_ptr__->temperatureScale = 0.0;
   __return_storage_ptr__->characterEVOffset = 0.0;
-  if (uVar2 != 0) {
-    uVar2 = CG_Utils_GetHudOutlineColor(4);
-    pdVar1 = DVARFLT_r_hudOutlineWidth;
-    __return_storage_ptr__->color = uVar2;
+  if (uVar1 != 0) {
+    uVar1 = CG_Utils_GetHudOutlineColor(4);
+    dvar = DVARFLT_r_hudOutlineWidth;
+    __return_storage_ptr__->color = uVar1;
     __return_storage_ptr__->drawOccludedPixels = true;
     __return_storage_ptr__->drawNonOccludedPixels = true;
-    if (pdVar1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    __return_storage_ptr__->lineWidth = (uchar)(int)(pdVar1->current).value;
+    Dvar_CheckFrontendServerThread(dvar);
+    __return_storage_ptr__->lineWidth = (uchar)(int)(dvar->current).value;
     __return_storage_ptr__->renderMode = '\0';
     __return_storage_ptr__->fill = true;
   }
@@ -3747,40 +3779,39 @@ CG_WeaponStreamingMP_DebugGetHudOutlineInfo
 void __cdecl
 std::
 _Pop_heap_hole_by_index<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingClientModelInfo,CgWeaponStreamingMpClientModelSortFunctor>
-          (CgWeaponStreamingClientModelInfo *param_1,long64 param_2,long64 param_3,
-          CgWeaponStreamingClientModelInfo *param_4,
-          CgWeaponStreamingMpClientModelSortFunctor param_5)
+          (CgWeaponStreamingClientModelInfo *_First,long64 _Hole,long64 _Bottom,
+          CgWeaponStreamingClientModelInfo *_Val,CgWeaponStreamingMpClientModelSortFunctor _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar1 = lVar2 * 2 + 1;
-    if (param_1[lVar2 * 2 + 1].distanceSq <= param_1[lVar2 * 2 + 2].distanceSq) {
+    if (_First[lVar2 * 2 + 1].distanceSq <= _First[lVar2 * 2 + 2].distanceSq) {
       lVar1 = lVar2 * 2 + 2;
     }
-    param_1[lVar2] = param_1[lVar1];
+    _First[lVar2] = _First[lVar1];
     lVar2 = lVar1;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
-    while (lVar3 = lVar2 + -1 >> 1, param_1[lVar3].distanceSq < param_4->distanceSq) {
-      param_1[lVar2] = param_1[lVar3];
+  if (_Hole < lVar2) {
+    while (lVar3 = lVar2 + -1 >> 1, _First[lVar3].distanceSq < _Val->distanceSq) {
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-      if (lVar3 <= param_2) {
-        param_1[lVar3] = *param_4;
+      if (lVar3 <= _Hole) {
+        _First[lVar3] = *_Val;
         return;
       }
     }
   }
-  param_1[lVar2] = *param_4;
+  _First[lVar2] = *_Val;
   return;
 }
 
@@ -3790,40 +3821,40 @@ _Pop_heap_hole_by_index<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingClie
 void __cdecl
 std::
 _Pop_heap_hole_by_index<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingScriptableLootChestInfo,CgWeaponStreamingMpScriptableLootSortFunctor>
-          (CgWeaponStreamingScriptableLootChestInfo *param_1,long64 param_2,long64 param_3,
-          CgWeaponStreamingScriptableLootChestInfo *param_4,
-          CgWeaponStreamingMpScriptableLootSortFunctor param_5)
+          (CgWeaponStreamingScriptableLootChestInfo *_First,long64 _Hole,long64 _Bottom,
+          CgWeaponStreamingScriptableLootChestInfo *_Val,
+          CgWeaponStreamingMpScriptableLootSortFunctor _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar1 = lVar2 * 2 + 1;
-    if (param_1[lVar2 * 2 + 1].distanceSq <= param_1[lVar2 * 2 + 2].distanceSq) {
+    if (_First[lVar2 * 2 + 1].distanceSq <= _First[lVar2 * 2 + 2].distanceSq) {
       lVar1 = lVar2 * 2 + 2;
     }
-    param_1[lVar2] = param_1[lVar1];
+    _First[lVar2] = _First[lVar1];
     lVar2 = lVar1;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
-    while (lVar3 = lVar2 + -1 >> 1, param_1[lVar3].distanceSq < param_4->distanceSq) {
-      param_1[lVar2] = param_1[lVar3];
+  if (_Hole < lVar2) {
+    while (lVar3 = lVar2 + -1 >> 1, _First[lVar3].distanceSq < _Val->distanceSq) {
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-      if (lVar3 <= param_2) {
-        param_1[lVar3] = *param_4;
+      if (lVar3 <= _Hole) {
+        _First[lVar3] = *_Val;
         return;
       }
     }
   }
-  param_1[lVar2] = *param_4;
+  _First[lVar2] = *_Val;
   return;
 }
 
@@ -3833,9 +3864,8 @@ _Pop_heap_hole_by_index<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStrea
 void __cdecl
 std::
 _Guess_median_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-          (CgWeaponStreamingClientModelInfo *param_1,CgWeaponStreamingClientModelInfo *param_2,
-          CgWeaponStreamingClientModelInfo *param_3,
-          CgWeaponStreamingMpClientModelSortFunctor param_4)
+          (CgWeaponStreamingClientModelInfo *_First,CgWeaponStreamingClientModelInfo *_Mid,
+          CgWeaponStreamingClientModelInfo *_Last,CgWeaponStreamingMpClientModelSortFunctor _Pred)
 
 {
   CgWeaponStreamingClientModelInfo CVar1;
@@ -3844,62 +3874,62 @@ _Guess_median_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpCl
   CgWeaponStreamingClientModelInfo *pCVar4;
   float fVar5;
   
-  lVar2 = (longlong)param_3 - (longlong)param_1 >> 3;
+  lVar2 = (longlong)_Last - (longlong)_First >> 3;
   if (lVar2 < 0x29) {
-    fVar5 = param_2->distanceSq;
-    if (fVar5 < param_1->distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = CVar1;
-      fVar5 = param_2->distanceSq;
+    fVar5 = _Mid->distanceSq;
+    if (fVar5 < _First->distanceSq) {
+      CVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = CVar1;
+      fVar5 = _Mid->distanceSq;
     }
-    if (param_3->distanceSq < fVar5) {
-      CVar1 = *param_3;
-      *param_3 = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < param_1->distanceSq) {
-        *param_2 = *param_1;
-        *param_1 = CVar1;
+    if (_Last->distanceSq < fVar5) {
+      CVar1 = *_Last;
+      *_Last = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < _First->distanceSq) {
+        *_Mid = *_First;
+        *_First = CVar1;
       }
     }
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
-    fVar5 = param_1[lVar2].distanceSq;
-    if (fVar5 < param_1->distanceSq) {
-      CVar1 = param_1[lVar2];
-      param_1[lVar2] = *param_1;
-      *param_1 = CVar1;
-      fVar5 = param_1[lVar2].distanceSq;
+    fVar5 = _First[lVar2].distanceSq;
+    if (fVar5 < _First->distanceSq) {
+      CVar1 = _First[lVar2];
+      _First[lVar2] = *_First;
+      *_First = CVar1;
+      fVar5 = _First[lVar2].distanceSq;
     }
-    if (param_1[lVar2 * 2].distanceSq < fVar5) {
-      CVar1 = param_1[lVar2 * 2];
-      param_1[lVar2 * 2] = param_1[lVar2];
-      param_1[lVar2] = CVar1;
-      if (param_1[lVar2].distanceSq < param_1->distanceSq) {
-        param_1[lVar2] = *param_1;
-        *param_1 = CVar1;
+    if (_First[lVar2 * 2].distanceSq < fVar5) {
+      CVar1 = _First[lVar2 * 2];
+      _First[lVar2 * 2] = _First[lVar2];
+      _First[lVar2] = CVar1;
+      if (_First[lVar2].distanceSq < _First->distanceSq) {
+        _First[lVar2] = *_First;
+        *_First = CVar1;
       }
     }
-    fVar5 = param_2->distanceSq;
-    pCVar3 = param_2 + -lVar2;
+    fVar5 = _Mid->distanceSq;
+    pCVar3 = _Mid + -lVar2;
     if (fVar5 < pCVar3->distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = *pCVar3;
+      CVar1 = *_Mid;
+      *_Mid = *pCVar3;
       *pCVar3 = CVar1;
-      fVar5 = param_2->distanceSq;
+      fVar5 = _Mid->distanceSq;
     }
-    if (param_2[lVar2].distanceSq < fVar5) {
-      CVar1 = param_2[lVar2];
-      param_2[lVar2] = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < pCVar3->distanceSq) {
-        *param_2 = *pCVar3;
+    if (_Mid[lVar2].distanceSq < fVar5) {
+      CVar1 = _Mid[lVar2];
+      _Mid[lVar2] = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < pCVar3->distanceSq) {
+        *_Mid = *pCVar3;
         *pCVar3 = CVar1;
       }
     }
-    pCVar4 = param_3 + -lVar2;
-    pCVar3 = param_3 + lVar2 * -2;
+    pCVar4 = _Last + -lVar2;
+    pCVar3 = _Last + lVar2 * -2;
     fVar5 = pCVar4->distanceSq;
     if (fVar5 < pCVar3->distanceSq) {
       CVar1 = *pCVar4;
@@ -3907,29 +3937,29 @@ _Guess_median_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpCl
       *pCVar3 = CVar1;
       fVar5 = pCVar4->distanceSq;
     }
-    if (param_3->distanceSq < fVar5) {
-      CVar1 = *param_3;
-      *param_3 = *pCVar4;
+    if (_Last->distanceSq < fVar5) {
+      CVar1 = *_Last;
+      *_Last = *pCVar4;
       *pCVar4 = CVar1;
       if (pCVar4->distanceSq < pCVar3->distanceSq) {
         *pCVar4 = *pCVar3;
         *pCVar3 = CVar1;
       }
     }
-    fVar5 = param_2->distanceSq;
-    if (fVar5 < param_1[lVar2].distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = param_1[lVar2];
-      param_1[lVar2] = CVar1;
-      fVar5 = param_2->distanceSq;
+    fVar5 = _Mid->distanceSq;
+    if (fVar5 < _First[lVar2].distanceSq) {
+      CVar1 = *_Mid;
+      *_Mid = _First[lVar2];
+      _First[lVar2] = CVar1;
+      fVar5 = _Mid->distanceSq;
     }
     if (pCVar4->distanceSq < fVar5) {
       CVar1 = *pCVar4;
-      *pCVar4 = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < param_1[lVar2].distanceSq) {
-        *param_2 = param_1[lVar2];
-        param_1[lVar2] = CVar1;
+      *pCVar4 = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < _First[lVar2].distanceSq) {
+        *_Mid = _First[lVar2];
+        _First[lVar2] = CVar1;
         return;
       }
     }
@@ -3943,10 +3973,10 @@ _Guess_median_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpCl
 void __cdecl
 std::
 _Guess_median_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-          (CgWeaponStreamingScriptableLootChestInfo *param_1,
-          CgWeaponStreamingScriptableLootChestInfo *param_2,
-          CgWeaponStreamingScriptableLootChestInfo *param_3,
-          CgWeaponStreamingMpScriptableLootSortFunctor param_4)
+          (CgWeaponStreamingScriptableLootChestInfo *_First,
+          CgWeaponStreamingScriptableLootChestInfo *_Mid,
+          CgWeaponStreamingScriptableLootChestInfo *_Last,
+          CgWeaponStreamingMpScriptableLootSortFunctor _Pred)
 
 {
   CgWeaponStreamingScriptableLootChestInfo CVar1;
@@ -3955,62 +3985,62 @@ _Guess_median_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStrea
   CgWeaponStreamingScriptableLootChestInfo *pCVar4;
   float fVar5;
   
-  lVar2 = (longlong)param_3 - (longlong)param_1 >> 3;
+  lVar2 = (longlong)_Last - (longlong)_First >> 3;
   if (lVar2 < 0x29) {
-    fVar5 = param_2->distanceSq;
-    if (fVar5 < param_1->distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = CVar1;
-      fVar5 = param_2->distanceSq;
+    fVar5 = _Mid->distanceSq;
+    if (fVar5 < _First->distanceSq) {
+      CVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = CVar1;
+      fVar5 = _Mid->distanceSq;
     }
-    if (param_3->distanceSq < fVar5) {
-      CVar1 = *param_3;
-      *param_3 = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < param_1->distanceSq) {
-        *param_2 = *param_1;
-        *param_1 = CVar1;
+    if (_Last->distanceSq < fVar5) {
+      CVar1 = *_Last;
+      *_Last = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < _First->distanceSq) {
+        *_Mid = *_First;
+        *_First = CVar1;
       }
     }
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
-    fVar5 = param_1[lVar2].distanceSq;
-    if (fVar5 < param_1->distanceSq) {
-      CVar1 = param_1[lVar2];
-      param_1[lVar2] = *param_1;
-      *param_1 = CVar1;
-      fVar5 = param_1[lVar2].distanceSq;
+    fVar5 = _First[lVar2].distanceSq;
+    if (fVar5 < _First->distanceSq) {
+      CVar1 = _First[lVar2];
+      _First[lVar2] = *_First;
+      *_First = CVar1;
+      fVar5 = _First[lVar2].distanceSq;
     }
-    if (param_1[lVar2 * 2].distanceSq < fVar5) {
-      CVar1 = param_1[lVar2 * 2];
-      param_1[lVar2 * 2] = param_1[lVar2];
-      param_1[lVar2] = CVar1;
-      if (param_1[lVar2].distanceSq < param_1->distanceSq) {
-        param_1[lVar2] = *param_1;
-        *param_1 = CVar1;
+    if (_First[lVar2 * 2].distanceSq < fVar5) {
+      CVar1 = _First[lVar2 * 2];
+      _First[lVar2 * 2] = _First[lVar2];
+      _First[lVar2] = CVar1;
+      if (_First[lVar2].distanceSq < _First->distanceSq) {
+        _First[lVar2] = *_First;
+        *_First = CVar1;
       }
     }
-    fVar5 = param_2->distanceSq;
-    pCVar3 = param_2 + -lVar2;
+    fVar5 = _Mid->distanceSq;
+    pCVar3 = _Mid + -lVar2;
     if (fVar5 < pCVar3->distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = *pCVar3;
+      CVar1 = *_Mid;
+      *_Mid = *pCVar3;
       *pCVar3 = CVar1;
-      fVar5 = param_2->distanceSq;
+      fVar5 = _Mid->distanceSq;
     }
-    if (param_2[lVar2].distanceSq < fVar5) {
-      CVar1 = param_2[lVar2];
-      param_2[lVar2] = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < pCVar3->distanceSq) {
-        *param_2 = *pCVar3;
+    if (_Mid[lVar2].distanceSq < fVar5) {
+      CVar1 = _Mid[lVar2];
+      _Mid[lVar2] = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < pCVar3->distanceSq) {
+        *_Mid = *pCVar3;
         *pCVar3 = CVar1;
       }
     }
-    pCVar4 = param_3 + -lVar2;
-    pCVar3 = param_3 + lVar2 * -2;
+    pCVar4 = _Last + -lVar2;
+    pCVar3 = _Last + lVar2 * -2;
     fVar5 = pCVar4->distanceSq;
     if (fVar5 < pCVar3->distanceSq) {
       CVar1 = *pCVar4;
@@ -4018,29 +4048,29 @@ _Guess_median_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStrea
       *pCVar3 = CVar1;
       fVar5 = pCVar4->distanceSq;
     }
-    if (param_3->distanceSq < fVar5) {
-      CVar1 = *param_3;
-      *param_3 = *pCVar4;
+    if (_Last->distanceSq < fVar5) {
+      CVar1 = *_Last;
+      *_Last = *pCVar4;
       *pCVar4 = CVar1;
       if (pCVar4->distanceSq < pCVar3->distanceSq) {
         *pCVar4 = *pCVar3;
         *pCVar3 = CVar1;
       }
     }
-    fVar5 = param_2->distanceSq;
-    if (fVar5 < param_1[lVar2].distanceSq) {
-      CVar1 = *param_2;
-      *param_2 = param_1[lVar2];
-      param_1[lVar2] = CVar1;
-      fVar5 = param_2->distanceSq;
+    fVar5 = _Mid->distanceSq;
+    if (fVar5 < _First[lVar2].distanceSq) {
+      CVar1 = *_Mid;
+      *_Mid = _First[lVar2];
+      _First[lVar2] = CVar1;
+      fVar5 = _Mid->distanceSq;
     }
     if (pCVar4->distanceSq < fVar5) {
       CVar1 = *pCVar4;
-      *pCVar4 = *param_2;
-      *param_2 = CVar1;
-      if (param_2->distanceSq < param_1[lVar2].distanceSq) {
-        *param_2 = param_1[lVar2];
-        param_1[lVar2] = CVar1;
+      *pCVar4 = *_Mid;
+      *_Mid = CVar1;
+      if (_Mid->distanceSq < _First[lVar2].distanceSq) {
+        *_Mid = _First[lVar2];
+        _First[lVar2] = CVar1;
         return;
       }
     }
@@ -4063,154 +4093,152 @@ _Partition_by_median_guess_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeapon
   CgWeaponStreamingClientModelInfo CVar1;
   CgWeaponStreamingClientModelInfo *pCVar2;
   CgWeaponStreamingClientModelInfo *pCVar3;
+  CgWeaponStreamingClientModelInfo *_Mid;
   CgWeaponStreamingClientModelInfo *pCVar4;
   CgWeaponStreamingClientModelInfo *pCVar5;
   CgWeaponStreamingClientModelInfo *pCVar6;
   CgWeaponStreamingClientModelInfo *pCVar7;
-  CgWeaponStreamingClientModelInfo *pCVar8;
-  float fVar9;
+  float fVar8;
   
-  pCVar4 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   _Guess_median_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-            (param_1,pCVar4,param_2 + -1,param_3);
-  pCVar3 = pCVar4 + 1;
-  for (; param_1 < pCVar4; pCVar4 = pCVar4 + -1) {
-    if ((pCVar4[-1].distanceSq < pCVar4->distanceSq) || (pCVar4->distanceSq < pCVar4[-1].distanceSq)
-       ) break;
+            (param_1,_Mid,param_2 + -1,param_3);
+  pCVar3 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].distanceSq < _Mid->distanceSq) || (_Mid->distanceSq < _Mid[-1].distanceSq)) break;
   }
-  pCVar5 = pCVar3;
-  pCVar8 = pCVar4;
+  pCVar4 = pCVar3;
+  pCVar7 = _Mid;
   if (pCVar3 < param_2) {
     do {
-      pCVar5 = pCVar3;
-      if ((pCVar3->distanceSq < pCVar4->distanceSq) || (pCVar4->distanceSq < pCVar3->distanceSq))
-      break;
+      pCVar4 = pCVar3;
+      if ((pCVar3->distanceSq < _Mid->distanceSq) || (_Mid->distanceSq < pCVar3->distanceSq)) break;
       pCVar3 = pCVar3 + 1;
-      pCVar5 = pCVar3;
+      pCVar4 = pCVar3;
     } while (pCVar3 < param_2);
   }
 LAB_140425c21:
-  pCVar2 = pCVar8;
-  pCVar7 = pCVar3;
+  pCVar2 = pCVar7;
+  pCVar6 = pCVar3;
   if (pCVar3 < param_2) {
     if (0x1f < ((longlong)param_2 + (7 - (longlong)pCVar3) & 0xfffffffffffffff8U)) {
-      pCVar6 = pCVar3 + 1;
+      pCVar5 = pCVar3 + 1;
       do {
-        fVar9 = pCVar4->distanceSq;
-        if (pCVar6[-1].distanceSq <= fVar9) {
-          pCVar7 = pCVar3;
-          if (pCVar6[-1].distanceSq < fVar9) goto joined_r0x000140425d5f;
-          if (pCVar5 != pCVar3) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar3;
+        fVar8 = _Mid->distanceSq;
+        if (pCVar5[-1].distanceSq <= fVar8) {
+          pCVar6 = pCVar3;
+          if (pCVar5[-1].distanceSq < fVar8) goto joined_r0x000140425d5f;
+          if (pCVar4 != pCVar3) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar3;
             *pCVar3 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+            fVar8 = _Mid->distanceSq;
           }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
-        if (pCVar6->distanceSq <= fVar9) {
-          pCVar7 = pCVar6;
-          if (pCVar6->distanceSq < fVar9) goto joined_r0x000140425d5f;
-          if (pCVar5 != pCVar6) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar6;
+        if (pCVar5->distanceSq <= fVar8) {
+          pCVar6 = pCVar5;
+          if (pCVar5->distanceSq < fVar8) goto joined_r0x000140425d5f;
+          if (pCVar4 != pCVar5) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar5;
+            *pCVar5 = CVar1;
+            fVar8 = _Mid->distanceSq;
+          }
+          pCVar4 = pCVar4 + 1;
+        }
+        if (pCVar5[1].distanceSq <= fVar8) {
+          pCVar6 = pCVar5 + 1;
+          if (pCVar5[1].distanceSq < fVar8) goto joined_r0x000140425d5f;
+          if (pCVar4 != pCVar6) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar6;
             *pCVar6 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+            fVar8 = _Mid->distanceSq;
           }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
-        if (pCVar6[1].distanceSq <= fVar9) {
-          pCVar7 = pCVar6 + 1;
-          if (pCVar6[1].distanceSq < fVar9) goto joined_r0x000140425d5f;
-          if (pCVar5 != pCVar7) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar7;
-            *pCVar7 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+        if (pCVar5[2].distanceSq <= fVar8) {
+          pCVar6 = pCVar5 + 2;
+          if (pCVar5[2].distanceSq < fVar8) goto joined_r0x000140425d5f;
+          if (pCVar4 != pCVar6) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar6;
+            *pCVar6 = CVar1;
           }
-          pCVar5 = pCVar5 + 1;
-        }
-        if (pCVar6[2].distanceSq <= fVar9) {
-          pCVar7 = pCVar6 + 2;
-          if (pCVar6[2].distanceSq < fVar9) goto joined_r0x000140425d5f;
-          if (pCVar5 != pCVar7) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar7;
-            *pCVar7 = CVar1;
-          }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
         pCVar3 = pCVar3 + 4;
-        pCVar6 = pCVar6 + 4;
+        pCVar5 = pCVar5 + 4;
       } while (pCVar3 < param_2 + -3);
     }
-    for (; pCVar7 = pCVar3, pCVar3 < param_2; pCVar3 = pCVar3 + 1) {
-      if (pCVar3->distanceSq <= pCVar4->distanceSq) {
-        if (pCVar3->distanceSq < pCVar4->distanceSq) break;
-        if (pCVar5 != pCVar3) {
-          CVar1 = *pCVar5;
-          *pCVar5 = *pCVar3;
+    for (; pCVar6 = pCVar3, pCVar3 < param_2; pCVar3 = pCVar3 + 1) {
+      if (pCVar3->distanceSq <= _Mid->distanceSq) {
+        if (pCVar3->distanceSq < _Mid->distanceSq) break;
+        if (pCVar4 != pCVar3) {
+          CVar1 = *pCVar4;
+          *pCVar4 = *pCVar3;
           *pCVar3 = CVar1;
         }
-        pCVar5 = pCVar5 + 1;
+        pCVar4 = pCVar4 + 1;
       }
     }
   }
 joined_r0x000140425d5f:
   do {
-    pCVar3 = pCVar7;
-    if (pCVar8 <= param_1) break;
-    pCVar7 = pCVar2 + -1;
-    if (pCVar4->distanceSq <= pCVar2[-1].distanceSq) {
-      if (pCVar4->distanceSq < pCVar2[-1].distanceSq) break;
-      pCVar4 = pCVar4 + -1;
-      if (pCVar4 != pCVar7) {
-        CVar1 = *pCVar4;
-        *pCVar4 = *pCVar7;
-        *pCVar7 = CVar1;
+    pCVar3 = pCVar6;
+    if (pCVar7 <= param_1) break;
+    pCVar6 = pCVar2 + -1;
+    if (_Mid->distanceSq <= pCVar2[-1].distanceSq) {
+      if (_Mid->distanceSq < pCVar2[-1].distanceSq) break;
+      _Mid = _Mid + -1;
+      if (_Mid != pCVar6) {
+        CVar1 = *_Mid;
+        *_Mid = *pCVar6;
+        *pCVar6 = CVar1;
       }
     }
-    pCVar8 = pCVar8 + -1;
-    pCVar2 = pCVar7;
-    pCVar7 = pCVar3;
+    pCVar7 = pCVar7 + -1;
+    pCVar2 = pCVar6;
+    pCVar6 = pCVar3;
   } while( true );
-  if (pCVar8 == param_1) {
+  if (pCVar7 == param_1) {
     if (pCVar3 == param_2) {
-      __return_storage_ptr__->first = pCVar4;
-      __return_storage_ptr__->second = pCVar5;
+      __return_storage_ptr__->first = _Mid;
+      __return_storage_ptr__->second = pCVar4;
       return __return_storage_ptr__;
     }
-    if (pCVar5 != pCVar3) {
-      CVar1 = *pCVar4;
-      *pCVar4 = *pCVar5;
-      *pCVar5 = CVar1;
+    if (pCVar4 != pCVar3) {
+      CVar1 = *_Mid;
+      *_Mid = *pCVar4;
+      *pCVar4 = CVar1;
     }
-    CVar1 = *pCVar4;
-    *pCVar4 = *pCVar3;
-    pCVar4 = pCVar4 + 1;
+    CVar1 = *_Mid;
+    *_Mid = *pCVar3;
+    _Mid = _Mid + 1;
     *pCVar3 = CVar1;
     pCVar3 = pCVar3 + 1;
-    pCVar5 = pCVar5 + 1;
+    pCVar4 = pCVar4 + 1;
   }
   else {
-    pCVar8 = pCVar8 + -1;
+    pCVar7 = pCVar7 + -1;
     if (pCVar3 == param_2) {
-      pCVar4 = pCVar4 + -1;
-      if (pCVar8 != pCVar4) {
-        CVar1 = *pCVar8;
-        *pCVar8 = *pCVar4;
-        *pCVar4 = CVar1;
+      _Mid = _Mid + -1;
+      if (pCVar7 != _Mid) {
+        CVar1 = *pCVar7;
+        *pCVar7 = *_Mid;
+        *_Mid = CVar1;
       }
-      CVar1 = *pCVar4;
-      *pCVar4 = pCVar5[-1];
-      pCVar5[-1] = CVar1;
-      pCVar5 = pCVar5 + -1;
+      CVar1 = *_Mid;
+      *_Mid = pCVar4[-1];
+      pCVar4[-1] = CVar1;
+      pCVar4 = pCVar4 + -1;
     }
     else {
       CVar1 = *pCVar3;
-      *pCVar3 = *pCVar8;
+      *pCVar3 = *pCVar7;
       pCVar3 = pCVar3 + 1;
-      *pCVar8 = CVar1;
+      *pCVar7 = CVar1;
     }
   }
   goto LAB_140425c21;
@@ -4231,154 +4259,152 @@ __cdecl std::
   CgWeaponStreamingScriptableLootChestInfo CVar1;
   CgWeaponStreamingScriptableLootChestInfo *pCVar2;
   CgWeaponStreamingScriptableLootChestInfo *pCVar3;
+  CgWeaponStreamingScriptableLootChestInfo *_Mid;
   CgWeaponStreamingScriptableLootChestInfo *pCVar4;
   CgWeaponStreamingScriptableLootChestInfo *pCVar5;
   CgWeaponStreamingScriptableLootChestInfo *pCVar6;
   CgWeaponStreamingScriptableLootChestInfo *pCVar7;
-  CgWeaponStreamingScriptableLootChestInfo *pCVar8;
-  float fVar9;
+  float fVar8;
   
-  pCVar4 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   _Guess_median_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-            (param_1,pCVar4,param_2 + -1,param_3);
-  pCVar3 = pCVar4 + 1;
-  for (; param_1 < pCVar4; pCVar4 = pCVar4 + -1) {
-    if ((pCVar4[-1].distanceSq < pCVar4->distanceSq) || (pCVar4->distanceSq < pCVar4[-1].distanceSq)
-       ) break;
+            (param_1,_Mid,param_2 + -1,param_3);
+  pCVar3 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].distanceSq < _Mid->distanceSq) || (_Mid->distanceSq < _Mid[-1].distanceSq)) break;
   }
-  pCVar5 = pCVar3;
-  pCVar8 = pCVar4;
+  pCVar4 = pCVar3;
+  pCVar7 = _Mid;
   if (pCVar3 < param_2) {
     do {
-      pCVar5 = pCVar3;
-      if ((pCVar3->distanceSq < pCVar4->distanceSq) || (pCVar4->distanceSq < pCVar3->distanceSq))
-      break;
+      pCVar4 = pCVar3;
+      if ((pCVar3->distanceSq < _Mid->distanceSq) || (_Mid->distanceSq < pCVar3->distanceSq)) break;
       pCVar3 = pCVar3 + 1;
-      pCVar5 = pCVar3;
+      pCVar4 = pCVar3;
     } while (pCVar3 < param_2);
   }
 LAB_140425fe1:
-  pCVar2 = pCVar8;
-  pCVar7 = pCVar3;
+  pCVar2 = pCVar7;
+  pCVar6 = pCVar3;
   if (pCVar3 < param_2) {
     if (0x1f < ((longlong)param_2 + (7 - (longlong)pCVar3) & 0xfffffffffffffff8U)) {
-      pCVar6 = pCVar3 + 1;
+      pCVar5 = pCVar3 + 1;
       do {
-        fVar9 = pCVar4->distanceSq;
-        if (pCVar6[-1].distanceSq <= fVar9) {
-          pCVar7 = pCVar3;
-          if (pCVar6[-1].distanceSq < fVar9) goto joined_r0x00014042611f;
-          if (pCVar5 != pCVar3) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar3;
+        fVar8 = _Mid->distanceSq;
+        if (pCVar5[-1].distanceSq <= fVar8) {
+          pCVar6 = pCVar3;
+          if (pCVar5[-1].distanceSq < fVar8) goto joined_r0x00014042611f;
+          if (pCVar4 != pCVar3) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar3;
             *pCVar3 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+            fVar8 = _Mid->distanceSq;
           }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
-        if (pCVar6->distanceSq <= fVar9) {
-          pCVar7 = pCVar6;
-          if (pCVar6->distanceSq < fVar9) goto joined_r0x00014042611f;
-          if (pCVar5 != pCVar6) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar6;
+        if (pCVar5->distanceSq <= fVar8) {
+          pCVar6 = pCVar5;
+          if (pCVar5->distanceSq < fVar8) goto joined_r0x00014042611f;
+          if (pCVar4 != pCVar5) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar5;
+            *pCVar5 = CVar1;
+            fVar8 = _Mid->distanceSq;
+          }
+          pCVar4 = pCVar4 + 1;
+        }
+        if (pCVar5[1].distanceSq <= fVar8) {
+          pCVar6 = pCVar5 + 1;
+          if (pCVar5[1].distanceSq < fVar8) goto joined_r0x00014042611f;
+          if (pCVar4 != pCVar6) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar6;
             *pCVar6 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+            fVar8 = _Mid->distanceSq;
           }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
-        if (pCVar6[1].distanceSq <= fVar9) {
-          pCVar7 = pCVar6 + 1;
-          if (pCVar6[1].distanceSq < fVar9) goto joined_r0x00014042611f;
-          if (pCVar5 != pCVar7) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar7;
-            *pCVar7 = CVar1;
-            fVar9 = pCVar4->distanceSq;
+        if (pCVar5[2].distanceSq <= fVar8) {
+          pCVar6 = pCVar5 + 2;
+          if (pCVar5[2].distanceSq < fVar8) goto joined_r0x00014042611f;
+          if (pCVar4 != pCVar6) {
+            CVar1 = *pCVar4;
+            *pCVar4 = *pCVar6;
+            *pCVar6 = CVar1;
           }
-          pCVar5 = pCVar5 + 1;
-        }
-        if (pCVar6[2].distanceSq <= fVar9) {
-          pCVar7 = pCVar6 + 2;
-          if (pCVar6[2].distanceSq < fVar9) goto joined_r0x00014042611f;
-          if (pCVar5 != pCVar7) {
-            CVar1 = *pCVar5;
-            *pCVar5 = *pCVar7;
-            *pCVar7 = CVar1;
-          }
-          pCVar5 = pCVar5 + 1;
+          pCVar4 = pCVar4 + 1;
         }
         pCVar3 = pCVar3 + 4;
-        pCVar6 = pCVar6 + 4;
+        pCVar5 = pCVar5 + 4;
       } while (pCVar3 < param_2 + -3);
     }
-    for (; pCVar7 = pCVar3, pCVar3 < param_2; pCVar3 = pCVar3 + 1) {
-      if (pCVar3->distanceSq <= pCVar4->distanceSq) {
-        if (pCVar3->distanceSq < pCVar4->distanceSq) break;
-        if (pCVar5 != pCVar3) {
-          CVar1 = *pCVar5;
-          *pCVar5 = *pCVar3;
+    for (; pCVar6 = pCVar3, pCVar3 < param_2; pCVar3 = pCVar3 + 1) {
+      if (pCVar3->distanceSq <= _Mid->distanceSq) {
+        if (pCVar3->distanceSq < _Mid->distanceSq) break;
+        if (pCVar4 != pCVar3) {
+          CVar1 = *pCVar4;
+          *pCVar4 = *pCVar3;
           *pCVar3 = CVar1;
         }
-        pCVar5 = pCVar5 + 1;
+        pCVar4 = pCVar4 + 1;
       }
     }
   }
 joined_r0x00014042611f:
   do {
-    pCVar3 = pCVar7;
-    if (pCVar8 <= param_1) break;
-    pCVar7 = pCVar2 + -1;
-    if (pCVar4->distanceSq <= pCVar2[-1].distanceSq) {
-      if (pCVar4->distanceSq < pCVar2[-1].distanceSq) break;
-      pCVar4 = pCVar4 + -1;
-      if (pCVar4 != pCVar7) {
-        CVar1 = *pCVar4;
-        *pCVar4 = *pCVar7;
-        *pCVar7 = CVar1;
+    pCVar3 = pCVar6;
+    if (pCVar7 <= param_1) break;
+    pCVar6 = pCVar2 + -1;
+    if (_Mid->distanceSq <= pCVar2[-1].distanceSq) {
+      if (_Mid->distanceSq < pCVar2[-1].distanceSq) break;
+      _Mid = _Mid + -1;
+      if (_Mid != pCVar6) {
+        CVar1 = *_Mid;
+        *_Mid = *pCVar6;
+        *pCVar6 = CVar1;
       }
     }
-    pCVar8 = pCVar8 + -1;
-    pCVar2 = pCVar7;
-    pCVar7 = pCVar3;
+    pCVar7 = pCVar7 + -1;
+    pCVar2 = pCVar6;
+    pCVar6 = pCVar3;
   } while( true );
-  if (pCVar8 == param_1) {
+  if (pCVar7 == param_1) {
     if (pCVar3 == param_2) {
-      __return_storage_ptr__->first = pCVar4;
-      __return_storage_ptr__->second = pCVar5;
+      __return_storage_ptr__->first = _Mid;
+      __return_storage_ptr__->second = pCVar4;
       return __return_storage_ptr__;
     }
-    if (pCVar5 != pCVar3) {
-      CVar1 = *pCVar4;
-      *pCVar4 = *pCVar5;
-      *pCVar5 = CVar1;
+    if (pCVar4 != pCVar3) {
+      CVar1 = *_Mid;
+      *_Mid = *pCVar4;
+      *pCVar4 = CVar1;
     }
-    CVar1 = *pCVar4;
-    *pCVar4 = *pCVar3;
-    pCVar4 = pCVar4 + 1;
+    CVar1 = *_Mid;
+    *_Mid = *pCVar3;
+    _Mid = _Mid + 1;
     *pCVar3 = CVar1;
     pCVar3 = pCVar3 + 1;
-    pCVar5 = pCVar5 + 1;
+    pCVar4 = pCVar4 + 1;
   }
   else {
-    pCVar8 = pCVar8 + -1;
+    pCVar7 = pCVar7 + -1;
     if (pCVar3 == param_2) {
-      pCVar4 = pCVar4 + -1;
-      if (pCVar8 != pCVar4) {
-        CVar1 = *pCVar8;
-        *pCVar8 = *pCVar4;
-        *pCVar4 = CVar1;
+      _Mid = _Mid + -1;
+      if (pCVar7 != _Mid) {
+        CVar1 = *pCVar7;
+        *pCVar7 = *_Mid;
+        *_Mid = CVar1;
       }
-      CVar1 = *pCVar4;
-      *pCVar4 = pCVar5[-1];
-      pCVar5[-1] = CVar1;
-      pCVar5 = pCVar5 + -1;
+      CVar1 = *_Mid;
+      *_Mid = pCVar4[-1];
+      pCVar4[-1] = CVar1;
+      pCVar4 = pCVar4 + -1;
     }
     else {
       CVar1 = *pCVar3;
-      *pCVar3 = *pCVar8;
+      *pCVar3 = *pCVar7;
       pCVar3 = pCVar3 + 1;
-      *pCVar8 = CVar1;
+      *pCVar7 = CVar1;
     }
   }
   goto LAB_140425fe1;
@@ -4389,8 +4415,8 @@ joined_r0x00014042611f:
 
 void __cdecl
 std::_Sort_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-          (CgWeaponStreamingClientModelInfo *param_1,CgWeaponStreamingClientModelInfo *param_2,
-          long64 param_3,CgWeaponStreamingMpClientModelSortFunctor param_4)
+          (CgWeaponStreamingClientModelInfo *_First,CgWeaponStreamingClientModelInfo *_Last,
+          long64 _Ideal,CgWeaponStreamingMpClientModelSortFunctor _Pred)
 
 {
   float fVar1;
@@ -4409,21 +4435,21 @@ std::_Sort_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClien
   CgWeaponStreamingClientModelInfo local_res8;
   pair<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingClientModelInfo_*> local_28;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  lVar6 = (longlong)_Last - (longlong)_First;
   do {
     lVar6 = lVar6 >> 3;
     if (lVar6 < 0x21) {
 LAB_14042659f:
-      if (((1 < lVar6) && (param_1 != param_2)) && (pCVar8 = param_1 + 1, pCVar8 != param_2)) {
+      if (((1 < lVar6) && (_First != _Last)) && (pCVar8 = _First + 1, pCVar8 != _Last)) {
         _Size = 8;
         pCVar12 = pCVar8;
         do {
           CVar2 = *pCVar12;
           local_res8.distanceSq = CVar2.distanceSq;
-          if (param_1->distanceSq <= local_res8.distanceSq) {
-            fVar1 = *(float *)((longlong)param_1 + (_Size - 4));
+          if (_First->distanceSq <= local_res8.distanceSq) {
+            fVar1 = *(float *)((longlong)_First + (_Size - 4));
             pCVar5 = (CgWeaponStreamingClientModelInfo *)
-                     ((longlong)&param_1[-1].clientModelIndex + _Size);
+                     ((longlong)&_First[-1].clientModelIndex + _Size);
             pCVar4 = pCVar12;
             while (pCVar3 = pCVar5, local_res8.distanceSq < fVar1) {
               *pCVar4 = *pCVar3;
@@ -4435,85 +4461,85 @@ LAB_14042659f:
           }
           else {
             local_res8 = CVar2;
-            memmove(pCVar8,param_1,_Size);
-            *param_1 = CVar2;
+            memmove(pCVar8,_First,_Size);
+            *_First = CVar2;
           }
           pCVar12 = pCVar12 + 1;
           _Size = _Size + 8;
-        } while (pCVar12 != param_2);
+        } while (pCVar12 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 3;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 4;
+        uVar11 = (longlong)_Last - (longlong)_First >> 3;
+        lVar6 = (longlong)_Last - (longlong)_First >> 4;
         if (0 < lVar6) {
           lVar9 = (longlong)(uVar11 - 1) >> 1;
           do {
-            CVar2 = param_1[lVar6 + -1];
+            CVar2 = _First[lVar6 + -1];
             lVar6 = lVar6 + -1;
             lVar10 = lVar6;
             while (lVar10 < lVar9) {
               lVar7 = lVar10 * 2 + 1;
-              if (param_1[lVar10 * 2 + 1].distanceSq <= param_1[lVar10 * 2 + 2].distanceSq) {
+              if (_First[lVar10 * 2 + 1].distanceSq <= _First[lVar10 * 2 + 2].distanceSq) {
                 lVar7 = lVar10 * 2 + 2;
               }
-              param_1[lVar10] = param_1[lVar7];
+              _First[lVar10] = _First[lVar7];
               lVar10 = lVar7;
             }
             if ((lVar10 == lVar9) && ((uVar11 & 1) == 0)) {
-              param_1[lVar10] = param_1[uVar11 - 1];
+              _First[lVar10] = _First[uVar11 - 1];
               lVar10 = uVar11 - 1;
             }
             if (lVar6 < lVar10) {
               local_res8.distanceSq = CVar2.distanceSq;
               do {
                 lVar7 = lVar10 + -1 >> 1;
-                if (local_res8.distanceSq <= param_1[lVar7].distanceSq) break;
-                param_1[lVar10] = param_1[lVar7];
+                if (local_res8.distanceSq <= _First[lVar7].distanceSq) break;
+                _First[lVar10] = _First[lVar7];
                 lVar10 = lVar7;
               } while (lVar6 < lVar7);
             }
-            param_1[lVar10] = CVar2;
+            _First[lVar10] = CVar2;
           } while (0 < lVar6);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        pCVar8 = param_2 + -1;
+        pCVar8 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res8 = *pCVar8;
-            *pCVar8 = *param_1;
+            *pCVar8 = *_First;
             _Pop_heap_hole_by_index<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingClientModelInfo,CgWeaponStreamingMpClientModelSortFunctor>
-                      (param_1,0,(longlong)pCVar8 - (longlong)param_1 >> 3,&local_res8,param_4);
+                      (_First,0,(longlong)pCVar8 - (longlong)_First >> 3,&local_res8,_Pred);
           }
           pCVar8 = pCVar8 + -1;
-          uVar11 = (8 - (longlong)param_1) + (longlong)pCVar8 >> 3;
+          uVar11 = (8 - (longlong)_First) + (longlong)pCVar8 >> 3;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_14042659f;
     }
     _Partition_by_median_guess_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     pCVar12 = local_28.second;
     pCVar8 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffff8U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-                (param_1,local_28.first,param_3,param_4);
-      pCVar8 = param_2;
-      param_1 = pCVar12;
+                (_First,local_28.first,_Ideal,_Pred);
+      pCVar8 = _Last;
+      _First = pCVar12;
     }
     else {
       _Sort_unchecked<CgWeaponStreamingClientModelInfo_*,CgWeaponStreamingMpClientModelSortFunctor>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar6 = (longlong)pCVar8 - (longlong)param_1;
-    param_2 = pCVar8;
+    lVar6 = (longlong)pCVar8 - (longlong)_First;
+    _Last = pCVar8;
   } while( true );
 }
 
@@ -4523,9 +4549,9 @@ LAB_14042659f:
 void __cdecl
 std::
 _Sort_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-          (CgWeaponStreamingScriptableLootChestInfo *param_1,
-          CgWeaponStreamingScriptableLootChestInfo *param_2,long64 param_3,
-          CgWeaponStreamingMpScriptableLootSortFunctor param_4)
+          (CgWeaponStreamingScriptableLootChestInfo *_First,
+          CgWeaponStreamingScriptableLootChestInfo *_Last,long64 _Ideal,
+          CgWeaponStreamingMpScriptableLootSortFunctor _Pred)
 
 {
   float fVar1;
@@ -4545,21 +4571,21 @@ _Sort_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpSc
   pair<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingScriptableLootChestInfo_*>
   local_28;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  lVar6 = (longlong)_Last - (longlong)_First;
   do {
     lVar6 = lVar6 >> 3;
     if (lVar6 < 0x21) {
 LAB_1404268ff:
-      if (((1 < lVar6) && (param_1 != param_2)) && (pCVar8 = param_1 + 1, pCVar8 != param_2)) {
+      if (((1 < lVar6) && (_First != _Last)) && (pCVar8 = _First + 1, pCVar8 != _Last)) {
         _Size = 8;
         pCVar12 = pCVar8;
         do {
           CVar2 = *pCVar12;
           local_res8.distanceSq = CVar2.distanceSq;
-          if (param_1->distanceSq <= local_res8.distanceSq) {
-            fVar1 = *(float *)((longlong)param_1 + (_Size - 4));
+          if (_First->distanceSq <= local_res8.distanceSq) {
+            fVar1 = *(float *)((longlong)_First + (_Size - 4));
             pCVar5 = (CgWeaponStreamingScriptableLootChestInfo *)
-                     ((longlong)&param_1[-1].scriptableInstanceIndex + _Size);
+                     ((longlong)&_First[-1].scriptableInstanceIndex + _Size);
             pCVar4 = pCVar12;
             while (pCVar3 = pCVar5, local_res8.distanceSq < fVar1) {
               *pCVar4 = *pCVar3;
@@ -4571,85 +4597,85 @@ LAB_1404268ff:
           }
           else {
             local_res8 = CVar2;
-            memmove(pCVar8,param_1,_Size);
-            *param_1 = CVar2;
+            memmove(pCVar8,_First,_Size);
+            *_First = CVar2;
           }
           pCVar12 = pCVar12 + 1;
           _Size = _Size + 8;
-        } while (pCVar12 != param_2);
+        } while (pCVar12 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 3;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 4;
+        uVar11 = (longlong)_Last - (longlong)_First >> 3;
+        lVar6 = (longlong)_Last - (longlong)_First >> 4;
         if (0 < lVar6) {
           lVar9 = (longlong)(uVar11 - 1) >> 1;
           do {
-            CVar2 = param_1[lVar6 + -1];
+            CVar2 = _First[lVar6 + -1];
             lVar6 = lVar6 + -1;
             lVar10 = lVar6;
             while (lVar10 < lVar9) {
               lVar7 = lVar10 * 2 + 1;
-              if (param_1[lVar10 * 2 + 1].distanceSq <= param_1[lVar10 * 2 + 2].distanceSq) {
+              if (_First[lVar10 * 2 + 1].distanceSq <= _First[lVar10 * 2 + 2].distanceSq) {
                 lVar7 = lVar10 * 2 + 2;
               }
-              param_1[lVar10] = param_1[lVar7];
+              _First[lVar10] = _First[lVar7];
               lVar10 = lVar7;
             }
             if ((lVar10 == lVar9) && ((uVar11 & 1) == 0)) {
-              param_1[lVar10] = param_1[uVar11 - 1];
+              _First[lVar10] = _First[uVar11 - 1];
               lVar10 = uVar11 - 1;
             }
             if (lVar6 < lVar10) {
               local_res8.distanceSq = CVar2.distanceSq;
               do {
                 lVar7 = lVar10 + -1 >> 1;
-                if (local_res8.distanceSq <= param_1[lVar7].distanceSq) break;
-                param_1[lVar10] = param_1[lVar7];
+                if (local_res8.distanceSq <= _First[lVar7].distanceSq) break;
+                _First[lVar10] = _First[lVar7];
                 lVar10 = lVar7;
               } while (lVar6 < lVar7);
             }
-            param_1[lVar10] = CVar2;
+            _First[lVar10] = CVar2;
           } while (0 < lVar6);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        pCVar8 = param_2 + -1;
+        pCVar8 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res8 = *pCVar8;
-            *pCVar8 = *param_1;
+            *pCVar8 = *_First;
             _Pop_heap_hole_by_index<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingScriptableLootChestInfo,CgWeaponStreamingMpScriptableLootSortFunctor>
-                      (param_1,0,(longlong)pCVar8 - (longlong)param_1 >> 3,&local_res8,param_4);
+                      (_First,0,(longlong)pCVar8 - (longlong)_First >> 3,&local_res8,_Pred);
           }
           pCVar8 = pCVar8 + -1;
-          uVar11 = (8 - (longlong)param_1) + (longlong)pCVar8 >> 3;
+          uVar11 = (8 - (longlong)_First) + (longlong)pCVar8 >> 3;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_1404268ff;
     }
     _Partition_by_median_guess_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     pCVar12 = local_28.second;
     pCVar8 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffff8U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-                (param_1,local_28.first,param_3,param_4);
-      pCVar8 = param_2;
-      param_1 = pCVar12;
+                (_First,local_28.first,_Ideal,_Pred);
+      pCVar8 = _Last;
+      _First = pCVar12;
     }
     else {
       _Sort_unchecked<CgWeaponStreamingScriptableLootChestInfo_*,CgWeaponStreamingMpScriptableLootSortFunctor>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar6 = (longlong)pCVar8 - (longlong)param_1;
-    param_2 = pCVar8;
+    lVar6 = (longlong)pCVar8 - (longlong)_First;
+    _Last = pCVar8;
   } while( true );
 }
 

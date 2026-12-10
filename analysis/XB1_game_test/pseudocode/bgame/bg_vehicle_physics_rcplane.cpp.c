@@ -36,8 +36,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __thiscall
 BgVehiclePhysicsRCPlane::Setup
-          (BgVehiclePhysicsRCPlane *this,BGVehicles *param_1,Physics_WorldId param_2,uint param_3,
-          int param_4,uint param_5,VehicleDef *param_6)
+          (BgVehiclePhysicsRCPlane *this,BGVehicles *vehSystem,Physics_WorldId worldId,
+          uint vehicleId,int entityNumber,uint vehDefIndex,VehicleDef *vehDef)
 
 {
   undefined1 auVar1 [16];
@@ -55,33 +55,34 @@ BgVehiclePhysicsRCPlane::Setup
   undefined1 auVar13 [16];
   
   bVar5 = BgVehiclePhysics::Setup
-                    ((BgVehiclePhysics *)this,param_1,param_2,param_3,param_4,param_5,param_6);
+                    ((BgVehiclePhysics *)this,vehSystem,worldId,vehicleId,entityNumber,vehDefIndex,
+                     vehDef);
   if (!bVar5) {
     return false;
   }
-  this->m_acceleration = param_6->accel;
-  this->m_deceleration = (param_6->vehiclePhysicsDef).physics_decel;
-  this->m_timeAfterColl = (param_6->vehiclePhysicsDef).physics_timeAfterColl;
-  this->m_minSpeed = (param_6->vehiclePhysicsDef).physics_minSpeed;
-  this->m_stabilizeRoll = (param_6->vehiclePhysicsDef).physics_stabilizeRoll;
-  this->m_stabilizePitch = (param_6->vehiclePhysicsDef).physics_stabilizePitch;
-  auVar13 = vpcmpeqd_avx(ZEXT116((param_6->vehiclePhysicsDef).physics_pitchInversion),ZEXT416(0));
+  this->m_acceleration = vehDef->accel;
+  this->m_deceleration = (vehDef->vehiclePhysicsDef).physics_decel;
+  this->m_timeAfterColl = (vehDef->vehiclePhysicsDef).physics_timeAfterColl;
+  this->m_minSpeed = (vehDef->vehiclePhysicsDef).physics_minSpeed;
+  this->m_stabilizeRoll = (vehDef->vehiclePhysicsDef).physics_stabilizeRoll;
+  this->m_stabilizePitch = (vehDef->vehiclePhysicsDef).physics_stabilizePitch;
+  auVar13 = vpcmpeqd_avx(ZEXT116((vehDef->vehiclePhysicsDef).physics_pitchInversion),ZEXT416(0));
   auVar13 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar13);
   this->m_pitchInversion = auVar13._0_4_;
-  this->m_controlMode = (param_6->vehiclePhysicsDef).physics_controlMode;
-  uVar8 = (param_6->vehiclePhysicsDef).physics_boostButton;
+  this->m_controlMode = (vehDef->vehiclePhysicsDef).physics_controlMode;
+  uVar8 = (vehDef->vehiclePhysicsDef).physics_boostButton;
   auVar13 = ZEXT816(0);
   if ((int)uVar8 < 0) {
     uVar8 = 0;
   }
   this->m_boostButton = uVar8;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_6->vehiclePhysicsDef).physics_boostSpeed),auVar13);
+  auVar1 = vmaxss_avx(ZEXT416((uint)(vehDef->vehiclePhysicsDef).physics_boostSpeed),auVar13);
   this->m_boostSpeed = auVar1._0_4_;
-  this->m_holdToBoost = (param_6->vehiclePhysicsDef).physics_holdToBoost;
-  this->m_hasMissileContents = (param_6->vehiclePhysicsDef).physics_contentsAsMissile;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_6->vehiclePhysicsDef).physics_rcpBoostAccel),auVar13);
+  this->m_holdToBoost = (vehDef->vehiclePhysicsDef).physics_holdToBoost;
+  this->m_hasMissileContents = (vehDef->vehiclePhysicsDef).physics_contentsAsMissile;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(vehDef->vehiclePhysicsDef).physics_rcpBoostAccel),auVar13);
   this->m_boostAccel = auVar1._0_4_;
-  fVar12 = (param_6->vehiclePhysicsDef).physics_rcpBoostDecel;
+  fVar12 = (vehDef->vehiclePhysicsDef).physics_rcpBoostDecel;
   this->m_prevPlayerControlled = false;
   this->m_wasControlled = false;
   this->m_currentSpeed = 0.0;
@@ -92,39 +93,39 @@ BgVehiclePhysicsRCPlane::Setup
   this->m_boostOneTimeEventDone = false;
   auVar13 = vmaxss_avx(ZEXT416((uint)fVar12),auVar13);
   this->m_boostDecel = auVar13._0_4_;
-  this->m_useChangeDirLogic = (param_6->vehiclePhysicsDef).physics_rcpUseChangeDirLogic;
-  this->m_useChangeDirLogicPitch = (param_6->vehiclePhysicsDef).physics_rcpUseChangeDirLogicPitch;
-  this->m_useRollForYawSpeed = (param_6->vehiclePhysicsDef).physics_rcpUseRollForYawSpeed;
-  this->m_overshootProtection = (param_6->vehiclePhysicsDef).physics_rcpOvershootProtection;
-  this->m_pitchTurnSpeed = (param_6->vehiclePhysicsDef).physics_rcpPitchTurnSpeed;
-  this->m_pitchChangeDirFactor = (param_6->vehiclePhysicsDef).physics_rcpPitchChangeDirFactor;
-  this->m_pitchLerpSpeed = (param_6->vehiclePhysicsDef).physics_rcpPitchLerpSpeed;
-  this->m_pitchLerpSpeedChangeDir = (param_6->vehiclePhysicsDef).physics_rcpPitchLerpSpeedChangeDir;
-  this->m_pitchLerpSpeedReturning = (param_6->vehiclePhysicsDef).physics_rcpPitchLerpSpeedReturning;
-  this->m_pitchMaxAngle = (param_6->vehiclePhysicsDef).physics_rcpPitchMaxAngle;
-  this->m_yawTurnSpeed = (param_6->vehiclePhysicsDef).physics_rcpYawTurnSpeed;
-  this->m_yawChangeDirFactor = (param_6->vehiclePhysicsDef).physics_rcpYawChangeDirFactor;
-  this->m_yawLerpSpeed = (param_6->vehiclePhysicsDef).physics_rcpYawLerpSpeed;
-  this->m_yawLerpSpeedChangeDir = (param_6->vehiclePhysicsDef).physics_rcpYawLerpSpeedChangeDir;
-  this->m_yawLerpSpeedReturning = (param_6->vehiclePhysicsDef).physics_rcpYawLerpSpeedReturning;
-  this->m_rollTurnSpeed = (param_6->vehiclePhysicsDef).physics_rcpRollTurnSpeed;
+  this->m_useChangeDirLogic = (vehDef->vehiclePhysicsDef).physics_rcpUseChangeDirLogic;
+  this->m_useChangeDirLogicPitch = (vehDef->vehiclePhysicsDef).physics_rcpUseChangeDirLogicPitch;
+  this->m_useRollForYawSpeed = (vehDef->vehiclePhysicsDef).physics_rcpUseRollForYawSpeed;
+  this->m_overshootProtection = (vehDef->vehiclePhysicsDef).physics_rcpOvershootProtection;
+  this->m_pitchTurnSpeed = (vehDef->vehiclePhysicsDef).physics_rcpPitchTurnSpeed;
+  this->m_pitchChangeDirFactor = (vehDef->vehiclePhysicsDef).physics_rcpPitchChangeDirFactor;
+  this->m_pitchLerpSpeed = (vehDef->vehiclePhysicsDef).physics_rcpPitchLerpSpeed;
+  this->m_pitchLerpSpeedChangeDir = (vehDef->vehiclePhysicsDef).physics_rcpPitchLerpSpeedChangeDir;
+  this->m_pitchLerpSpeedReturning = (vehDef->vehiclePhysicsDef).physics_rcpPitchLerpSpeedReturning;
+  this->m_pitchMaxAngle = (vehDef->vehiclePhysicsDef).physics_rcpPitchMaxAngle;
+  this->m_yawTurnSpeed = (vehDef->vehiclePhysicsDef).physics_rcpYawTurnSpeed;
+  this->m_yawChangeDirFactor = (vehDef->vehiclePhysicsDef).physics_rcpYawChangeDirFactor;
+  this->m_yawLerpSpeed = (vehDef->vehiclePhysicsDef).physics_rcpYawLerpSpeed;
+  this->m_yawLerpSpeedChangeDir = (vehDef->vehiclePhysicsDef).physics_rcpYawLerpSpeedChangeDir;
+  this->m_yawLerpSpeedReturning = (vehDef->vehiclePhysicsDef).physics_rcpYawLerpSpeedReturning;
+  this->m_rollTurnSpeed = (vehDef->vehiclePhysicsDef).physics_rcpRollTurnSpeed;
   lVar2 = this->_padding_;
-  this->m_rollLerpSpeedSteering = (param_6->vehiclePhysicsDef).physics_rcpRollLerpSpeedSteering;
-  this->m_rollLerpSpeedChangeDir = (param_6->vehiclePhysicsDef).physics_rcpRollLerpSpeedChangeDir;
-  this->m_rollLerpSpeedReturning = (param_6->vehiclePhysicsDef).physics_rcpRollLerpSpeedReturning;
-  this->m_rollMaxAngle = (param_6->vehiclePhysicsDef).physics_rcpRollMaxAngle;
-  this->m_accelGoingDown = (param_6->vehiclePhysicsDef).physics_rcpAccelGoingDown;
-  this->m_decelGoingUp = (param_6->vehiclePhysicsDef).physics_rcpDecelGoingUp;
-  this->m_traceAhead = (param_6->vehiclePhysicsDef).physics_rcpTraceAhead;
+  this->m_rollLerpSpeedSteering = (vehDef->vehiclePhysicsDef).physics_rcpRollLerpSpeedSteering;
+  this->m_rollLerpSpeedChangeDir = (vehDef->vehiclePhysicsDef).physics_rcpRollLerpSpeedChangeDir;
+  this->m_rollLerpSpeedReturning = (vehDef->vehiclePhysicsDef).physics_rcpRollLerpSpeedReturning;
+  this->m_rollMaxAngle = (vehDef->vehiclePhysicsDef).physics_rcpRollMaxAngle;
+  this->m_accelGoingDown = (vehDef->vehiclePhysicsDef).physics_rcpAccelGoingDown;
+  this->m_decelGoingUp = (vehDef->vehiclePhysicsDef).physics_rcpDecelGoingUp;
+  this->m_traceAhead = (vehDef->vehiclePhysicsDef).physics_rcpTraceAhead;
   this->m_rollSteering = false;
-  (this->m_boostEvent).shakeScale = (param_6->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[0];
+  (this->m_boostEvent).shakeScale = (vehDef->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[0];
   (this->m_boostEvent).shakeDuration =
-       (int)(param_6->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[1];
-  (this->m_boostEvent).shakeRadius = (param_6->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[2];
+       (int)(vehDef->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[1];
+  (this->m_boostEvent).shakeRadius = (vehDef->vehiclePhysicsDef).physics_rcpBoostShakeCam.v[2];
   (this->m_boostEvent).BoostSound = 0;
   bVar5 = Physics_IsPredictiveWorld((Physics_WorldId)lVar2);
   if ((bVar5) &&
-     (pbVar11 = (byte *)(param_6->vehiclePhysicsDef).physics_rcpBoostSound.name,
+     (pbVar11 = (byte *)(vehDef->vehiclePhysicsDef).physics_rcpBoostSound.name,
      pbVar11 != (byte *)0x0)) {
     bVar6 = *pbVar11;
     uVar8 = 0;
@@ -147,8 +148,8 @@ BgVehiclePhysicsRCPlane::Setup
   }
   GVar7 = Com_GameMode_GetActiveGameMode();
   if (GVar7 == CP) {
-    if ((param_6->name != (char *)0x0) &&
-       (pcVar9 = I_strstr(param_6->name,"rcplane_physics"), pcVar9 != (char *)0x0)) {
+    if ((vehDef->name != (char *)0x0) &&
+       (pcVar9 = I_strstr(vehDef->name,"rcplane_physics"), pcVar9 != (char *)0x0)) {
       *(undefined4 *)&this->_padding_ = 3;
     }
   }
@@ -158,7 +159,7 @@ BgVehiclePhysicsRCPlane::Setup
   *(undefined8 *)((longlong)&this->_padding_ + 4) = 0;
   *(undefined8 *)((longlong)&this->_padding_ + 4) = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
-  this->m_topSpeed = param_6->topSpeed;
+  this->m_topSpeed = vehDef->topSpeed;
   pdVar3 = DCONST_DVARBOOL_bg_rcpUseDvars;
   if (DCONST_DVARBOOL_bg_rcpUseDvars != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
@@ -204,13 +205,14 @@ BgVehiclePhysicsRCPlane::Setup
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-BgVehiclePhysicsRCPlane::CreatePhysics(BgVehiclePhysicsRCPlane *this,VehiclePhysicsDef *param_1)
+BgVehiclePhysicsRCPlane::CreatePhysics
+          (BgVehiclePhysicsRCPlane *this,VehiclePhysicsDef *vehPhysicsDef)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,param_1);
+  bVar1 = BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,vehPhysicsDef);
   *(undefined4 *)&this->_padding_ = 0;
   if (bVar1) {
     BgVehiclePhysics::SetActivatedAlways((BgVehiclePhysics *)this);
@@ -231,7 +233,8 @@ BgVehiclePhysicsRCPlane::CreatePhysics(BgVehiclePhysicsRCPlane *this,VehiclePhys
 
 // 14035ADC0  GetValue  (bgame/bg_vehicle_physics.inl:162)
 
-float __thiscall BgVehiclePhysicsControls::GetValue(BgVehiclePhysicsControls *this,uint param_1)
+float __thiscall
+BgVehiclePhysicsControls::GetValue(BgVehiclePhysicsControls *this,uint controlIndex)
 
 {
   float fVar1;
@@ -242,35 +245,35 @@ float __thiscall BgVehiclePhysicsControls::GetValue(BgVehiclePhysicsControls *th
   bool bVar6;
   char cVar7;
   
-  if (7 < param_1) {
+  if (7 < controlIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0xa3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controlIndex ) < (unsigned)( VPC_COUNT )",
                        "controlIndex doesn\'t index VPC_COUNT\n\t%i not in [0, %i)");
   }
-  bVar5 = Com_BitCheckAssert(this->playerEnabledBits,param_1,4);
-  if (7 < param_1) {
+  bVar5 = Com_BitCheckAssert(this->playerEnabledBits,controlIndex,4);
+  if (7 < controlIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0xe3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controlIndex ) < (unsigned)( VPC_COUNT )",
                        "controlIndex doesn\'t index VPC_COUNT\n\t%i not in [0, %i)");
   }
-  bVar6 = Com_BitCheckAssert(this->externalEnabledBits,param_1,4);
+  bVar6 = Com_BitCheckAssert(this->externalEnabledBits,controlIndex,4);
   cVar7 = bVar6 * '\x03' + bVar5;
-  if (7 < param_1) {
+  if (7 < controlIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0xce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controlIndex ) < (unsigned)( VPC_COUNT )",
                        "controlIndex doesn\'t index VPC_COUNT\n\t%i not in [0, %i)");
   }
-  fVar1 = this->playerValues[param_1];
-  if (7 < param_1) {
+  fVar1 = this->playerValues[controlIndex];
+  if (7 < controlIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0xd5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controlIndex ) < (unsigned)( VPC_COUNT )",
                        "controlIndex doesn\'t index VPC_COUNT\n\t%i not in [0, %i)");
   }
-  fVar2 = this->externalValues[param_1];
+  fVar2 = this->externalValues[controlIndex];
   if (cVar7 == '\x01') {
     return fVar1;
   }
@@ -278,13 +281,13 @@ float __thiscall BgVehiclePhysicsControls::GetValue(BgVehiclePhysicsControls *th
     return fVar2;
   }
   if (cVar7 == '\x04') {
-    if (7 < param_1) {
+    if (7 < controlIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0xea,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controlIndex ) < (unsigned)( VPC_COUNT )",
                          "controlIndex doesn\'t index VPC_COUNT\n\t%i not in [0, %i)");
     }
-    VVar3 = this->valuePolicy[param_1];
+    VVar3 = this->valuePolicy[controlIndex];
     if (VVar3 == VP_MAXABS) {
       auVar4 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),ZEXT416((uint)ABS(fVar1)),1);
       auVar4 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1),auVar4);
@@ -322,7 +325,7 @@ float __thiscall BgVehiclePhysicsControls::GetValue(BgVehiclePhysicsControls *th
 
 void __thiscall
 BgVehiclePhysicsRCPlane::UpdatePlayerInputControls
-          (BgVehiclePhysicsRCPlane *this,usercmd_s *param_1,playerState_s *param_2)
+          (BgVehiclePhysicsRCPlane *this,usercmd_s *cmd,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -338,8 +341,8 @@ BgVehiclePhysicsRCPlane::UpdatePlayerInputControls
   float fVar11;
   undefined1 auVar12 [64];
   
-  BgVehiclePhysics::UpdatePlayerInputControls((BgVehiclePhysics *)this,param_1,param_2);
-  this->m_gamepadInput = (bool)((byte)(param_1->buttons >> 0x33) & 1);
+  BgVehiclePhysics::UpdatePlayerInputControls((BgVehiclePhysics *)this,cmd,ps);
+  this->m_gamepadInput = (bool)((byte)(cmd->buttons >> 0x33) & 1);
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
   if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -360,7 +363,7 @@ BgVehiclePhysicsRCPlane::UpdatePlayerInputControls
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_m_pitchInversion);
     fVar9 = (pdVar2->current).value;
   }
-  cVar5 = param_1->remoteControlAngles[0];
+  cVar5 = cmd->remoteControlAngles[0];
   bVar4 = -(this->m_gamepadInput != false) & 0x14;
   if (((int)-(uint)bVar4 <= (int)cVar5) && (cVar5 <= (char)bVar4)) {
     cVar5 = '\0';
@@ -395,7 +398,7 @@ BgVehiclePhysicsRCPlane::UpdatePlayerInputControls
   }
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
   if (uVar3 == 1) {
-    cVar5 = param_1->remoteControlMove[1];
+    cVar5 = cmd->remoteControlMove[1];
     bVar4 = -(this->m_gamepadInput != false) & 0x14;
     if (((int)-(uint)bVar4 <= (int)cVar5) && (cVar5 <= (char)bVar4)) {
       cVar5 = '\0';
@@ -403,7 +406,7 @@ BgVehiclePhysicsRCPlane::UpdatePlayerInputControls
     fVar9 = (float)(int)cVar5 * -0.007874016;
 LAB_14035e1f8:
     *(float *)&this->_padding_ = fVar9;
-    cVar5 = param_1->remoteControlMove[0];
+    cVar5 = cmd->remoteControlMove[0];
     bVar4 = -(this->m_gamepadInput != false) & 0x14;
     if (((int)cVar5 < (int)-(uint)bVar4) || (cVar7 = '\0', (char)bVar4 < cVar5)) {
       cVar7 = cVar5;
@@ -415,7 +418,7 @@ LAB_14035e1f8:
   }
   else {
     if (uVar3 != 2) {
-      cVar5 = param_1->remoteControlAngles[1];
+      cVar5 = cmd->remoteControlAngles[1];
       if (uVar3 == 3) {
         bVar4 = -(this->m_gamepadInput != false) & 0x14;
         if (((int)-(uint)bVar4 <= (int)cVar5) && (cVar5 <= (char)bVar4)) {
@@ -455,7 +458,7 @@ LAB_14035e1f8:
       fVar9 = (pdVar2->current).value;
     }
     bVar4 = -(this->m_gamepadInput != false) & 0x14;
-    cVar5 = param_1->remoteControlMove[0];
+    cVar5 = cmd->remoteControlMove[0];
     if (((int)-(uint)bVar4 <= (int)cVar5) && (cVar5 <= (char)bVar4)) {
       cVar5 = '\0';
     }
@@ -464,12 +467,12 @@ LAB_14035e1f8:
     if ((this->m_gamepadInput != false) && (fVar8 = (float)((uint)fVar9 & uVar3), fVar11 < fVar8)) {
       this->m_pitchInput = ((fVar8 - 0.15748031) / fVar8) * fVar9 * 1.1869159;
     }
-    cVar5 = param_1->remoteControlMove[1];
+    cVar5 = cmd->remoteControlMove[1];
     if (((int)-(uint)bVar4 <= (int)cVar5) && (cVar5 <= (char)bVar4)) {
       cVar5 = '\0';
     }
     *(float *)&this->_padding_ = (float)(int)cVar5 * -0.007874016;
-    cVar5 = param_1->remoteControlAngles[0];
+    cVar5 = cmd->remoteControlAngles[0];
     bVar4 = -(this->m_gamepadInput != false) & 0x14;
     if (((int)cVar5 < (int)-(uint)bVar4) || (cVar7 = '\0', (char)bVar4 < cVar5)) {
       cVar7 = cVar5;
@@ -482,7 +485,7 @@ LAB_14035e1f8:
 LAB_14035e276:
   *(float *)((longlong)&this->_padding_ + 4) = fVar11;
   if (this->m_boostButton != 0) {
-    uVar6 = 1L << ((char)this->m_boostButton - 1U & 0x3f) & param_1->buttons;
+    uVar6 = 1L << ((char)this->m_boostButton - 1U & 0x3f) & cmd->buttons;
     this->m_doBoost = uVar6 != 0;
     if (this->m_holdToBoost == false) {
       if (uVar6 != 0) {
@@ -504,7 +507,7 @@ LAB_14035e276:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsRCPlane::CheckTraceAhead(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::CheckTraceAhead(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   float fVar1;
@@ -533,7 +536,7 @@ BgVehiclePhysicsRCPlane::CheckTraceAhead(BgVehiclePhysicsRCPlane *this,float par
     if (bVar2) {
       local_68.worldId = (Physics_WorldId)this->_padding_;
       local_68.bodyIds[0] = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)this);
-      local_68.impulse = this->m_currentSpeed * *(float *)&this->_padding_ * param_1;
+      local_68.impulse = this->m_currentSpeed * *(float *)&this->_padding_ * deltaTime;
       local_68.surfaceFlagData[0] = 0;
       BgVehiclePhysics::CollisionImpulseCallback((BgVehiclePhysics *)this,&local_68);
       AxisToAngles((tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4),&this->m_euler);
@@ -554,8 +557,9 @@ BgVehiclePhysicsRCPlane::CheckTraceAhead(BgVehiclePhysicsRCPlane *this,float par
 
 bool __thiscall
 BgVehiclePhysicsRCPlane::DoTrace
-          (BgVehiclePhysicsRCPlane *this,Physics_WorldId param_1,int param_2,vec3_t *param_3,
-          vec3_t *param_4,float param_5,vec3_t *param_6,vec3_t *param_7,uint *param_8,uint *param_9)
+          (BgVehiclePhysicsRCPlane *this,Physics_WorldId worldId,int entityNumber,vec3_t *start,
+          vec3_t *end,float noiseAmp,vec3_t *outHitPos,vec3_t *outHitNormal,uint *outHitBody,
+          uint *outSurflags)
 
 {
   bool bVar1;
@@ -570,7 +574,7 @@ BgVehiclePhysicsRCPlane::DoTrace
   undefined4 local_28;
   uint local_24;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_rcplane.cpp"
                        ,0x118,ASSERT_TYPE_ASSERT,
@@ -579,7 +583,7 @@ BgVehiclePhysicsRCPlane::DoTrace
   }
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_48,1,0);
   HavokPhysics_IgnoreBodies::SetIgnoreEntity
-            ((HavokPhysics_IgnoreBodies *)local_48,0,param_2,true,true,false,false,false);
+            ((HavokPhysics_IgnoreBodies *)local_48,0,entityNumber,true,true,false,false,false);
   local_70.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_70.collisionBuffer = 0.0;
   local_70.phaseSelection = All;
@@ -591,22 +595,22 @@ BgVehiclePhysicsRCPlane::DoTrace
     local_70.contents = 0x2800311;
   }
   local_70.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_48;
-  this_00 = PhysicsQuery_GetClosestResult(param_1);
+  this_00 = PhysicsQuery_GetClosestResult(worldId);
   if (this_00 == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_rcplane.cpp"
                        ,300,ASSERT_TYPE_ASSERT,"(castResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this_00,true);
-  Physics_Raycast(param_1,param_3,param_4,&local_70,this_00);
+  Physics_Raycast(worldId,start,end,&local_70,this_00);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this_00);
   if (bVar1) {
-    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this_00,0,param_6);
-    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this_00,0,param_7);
+    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this_00,0,outHitPos);
+    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this_00,0,outHitNormal);
     uVar2 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this_00,0);
-    *param_8 = uVar2;
+    *outHitBody = uVar2;
     uVar2 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this_00,0);
-    *param_9 = uVar2;
+    *outSurflags = uVar2;
   }
   phVar3 = hkMemHeapAllocator();
   local_28 = 0;
@@ -630,7 +634,7 @@ BgVehiclePhysicsRCPlane::DoTrace
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,float param_1)
+bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   float fVar1;
@@ -644,7 +648,7 @@ bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,floa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  BgVehiclePhysics::Step((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::Step((BgVehiclePhysics *)this,deltaTime);
   if ((*(char *)((longlong)&this->_padding_ + 4) != '\0') || (this->m_wasControlled != false)) {
     fVar4 = 0.0;
     if ((0.0 < this->m_traceAhead) &&
@@ -662,7 +666,7 @@ bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,floa
       if (bVar2) {
         local_68.worldId = (Physics_WorldId)this->_padding_;
         local_68.bodyIds[0] = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)this);
-        local_68.impulse = this->m_currentSpeed * *(float *)&this->_padding_ * param_1;
+        local_68.impulse = this->m_currentSpeed * *(float *)&this->_padding_ * deltaTime;
         local_68.surfaceFlagData[0] = 0;
         BgVehiclePhysics::CollisionImpulseCallback((BgVehiclePhysics *)this,&local_68);
         AxisToAngles((tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4),&this->m_euler);
@@ -671,7 +675,7 @@ bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,floa
         (this->m_lerpEuler).v[2] = fVar4;
       }
     }
-    BoostControl(this,param_1);
+    BoostControl(this,deltaTime);
     cVar3 = *(char *)((longlong)&this->_padding_ + 4);
     if ((cVar3 != '\0') && (this->m_prevPlayerControlled == false)) {
       this->m_wasControlled = true;
@@ -686,9 +690,9 @@ bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,floa
     *(float *)((longlong)&this->_padding_ + 4) = fVar4 * *(float *)((longlong)&this->_padding_ + 4);
     *(float *)&this->_padding_ = fVar4 * *(float *)&this->_padding_;
     *(float *)((longlong)&this->_padding_ + 4) = fVar4 * *(float *)((longlong)&this->_padding_ + 4);
-    Thrust(this,param_1);
-    PitchAndBank(this,param_1);
-    DeriveFinalAngularVelocity(this,param_1);
+    Thrust(this,deltaTime);
+    PitchAndBank(this,deltaTime);
+    DeriveFinalAngularVelocity(this,deltaTime);
     this->m_lastDoBoost = this->m_doBoost;
   }
   return true;
@@ -698,10 +702,10 @@ bool __thiscall BgVehiclePhysicsRCPlane::Step(BgVehiclePhysicsRCPlane *this,floa
 // 14035CD60  StepClientKeyframe  (bgame/bg_vehicle_physics_rcplane.cpp:350)
 
 void __thiscall
-BgVehiclePhysicsRCPlane::StepClientKeyframe(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::StepClientKeyframe(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
-  BoostControl(this,param_1);
+  BoostControl(this,deltaTime);
   this->m_lastDoBoost = this->m_doBoost;
   return;
 }
@@ -724,7 +728,7 @@ BgVehiclePhysicsRCPlane::StepClientKeyframe(BgVehiclePhysicsRCPlane *this,float 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall BgVehiclePhysicsRCPlane::PitchAndBank(BgVehiclePhysicsRCPlane *this,float param_1)
+void __thiscall BgVehiclePhysicsRCPlane::PitchAndBank(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   dvar_t *pdVar1;
@@ -747,7 +751,7 @@ void __thiscall BgVehiclePhysicsRCPlane::PitchAndBank(BgVehiclePhysicsRCPlane *t
   undefined4 uVar17;
   undefined4 uVar18;
   undefined4 uVar19;
-  float fVar20;
+  float max;
   undefined1 auStackY_128 [32];
   float local_e0;
   float fStack_dc;
@@ -765,7 +769,7 @@ void __thiscall BgVehiclePhysicsRCPlane::PitchAndBank(BgVehiclePhysicsRCPlane *t
   fVar12 = *(float *)&this->_padding_;
   auVar13 = ZEXT464((uint)fVar12);
   uVar14 = 0x7fffffff;
-  fVar20 = 1.0;
+  max = 1.0;
   cVar5 = bVar4 * '\x03' + bVar3;
   auVar10 = ZEXT416((uint)fVar6);
   if (cVar5 == '\x01') {
@@ -811,23 +815,23 @@ LAB_14035b36d:
       auVar11 = ZEXT464((uint)this->m_pitchInput);
       fVar6 = powf(10.0,ABS(this->m_pitchInput * 0.007874016));
       fVar12 = 127.0;
-      auVar8._0_4_ = (uint)(fVar6 - fVar20) ^ uVar16;
+      auVar8._0_4_ = (uint)(fVar6 - max) ^ uVar16;
       auVar8._4_4_ = uVar17;
       auVar8._8_4_ = uVar18;
       auVar8._12_4_ = uVar19;
       auVar10 = vcmpss_avx(auVar15._0_16_,auVar11._0_16_,2);
-      auVar10 = vblendvps_avx(auVar8,ZEXT416((uint)(fVar6 - fVar20)),auVar10);
+      auVar10 = vblendvps_avx(auVar8,ZEXT416((uint)(fVar6 - max)),auVar10);
       fVar6 = auVar10._0_4_ * 127.0;
       this->m_pitchInput = fVar6;
       fVar6 = I_fclamp(fVar6,-127.0,127.0);
       this->m_pitchInput = fVar6;
       fVar6 = powf(10.0,(float)((uint)(auVar13._0_4_ * 0.007874016) & uVar14));
-      auVar9._0_4_ = (uint)(fVar6 - fVar20) ^ uVar16;
+      auVar9._0_4_ = (uint)(fVar6 - max) ^ uVar16;
       auVar9._4_4_ = uVar17;
       auVar9._8_4_ = uVar18;
       auVar9._12_4_ = uVar19;
       auVar10 = vcmpss_avx(auVar15._0_16_,auVar13._0_16_,2);
-      auVar10 = vblendvps_avx(auVar9,ZEXT416((uint)(fVar6 - fVar20)),auVar10);
+      auVar10 = vblendvps_avx(auVar9,ZEXT416((uint)(fVar6 - max)),auVar10);
       auVar13._0_4_ = I_fclamp(auVar10._0_4_ * fVar12,-127.0,fVar12);
       auVar13._4_60_ = extraout_var;
       auVar13 = ZEXT1664(auVar13._0_16_);
@@ -909,7 +913,7 @@ LAB_14035b36d:
       fVar7 = (pdVar2->current).value;
     }
     local_d8 = (float)((uint)(fVar7 * auVar13._0_4_) ^ uVar16);
-    (this->m_euler).v[2] = local_d8 * param_1 + (this->m_euler).v[2];
+    (this->m_euler).v[2] = local_d8 * deltaTime + (this->m_euler).v[2];
   }
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
   if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
@@ -931,7 +935,7 @@ LAB_14035b36d:
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_m_rollMaxAngle);
     fVar7 = (pdVar2->current).value;
   }
-  fVar12 = I_fclamp(fVar12,0.0,fVar20);
+  fVar12 = I_fclamp(fVar12,0.0,max);
   fVar12 = I_fclamp((this->m_euler).v[2],(float)((uint)(fVar12 * fVar7) ^ uVar16),fVar12 * fVar7);
   (this->m_euler).v[2] = fVar12;
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
@@ -1011,7 +1015,7 @@ LAB_14035b36d:
       }
     }
     local_e0 = local_e0 * this->m_pitchInput;
-    (this->m_euler).v[0] = local_e0 * param_1 + (this->m_euler).v[0];
+    (this->m_euler).v[0] = local_e0 * deltaTime + (this->m_euler).v[0];
   }
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
   if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
@@ -1196,7 +1200,7 @@ LAB_14035b36d:
       fVar6 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
     }
-    fVar6 = I_fclamp((local_d0.v[2] * -1.0) / fVar6,-1.0,fVar20);
+    fVar6 = I_fclamp((local_d0.v[2] * -1.0) / fVar6,-1.0,max);
     pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
     if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1213,7 +1217,7 @@ LAB_14035b36d:
       fStack_dc = fStack_dc * fVar6;
     }
   }
-  (this->m_euler).v[1] = fStack_dc * param_1 + (this->m_euler).v[1];
+  (this->m_euler).v[1] = fStack_dc * deltaTime + (this->m_euler).v[1];
 LAB_14035c02b:
   *(ulonglong *)&this->m_goalAngularVelocity = CONCAT44(fStack_dc,local_e0);
   (this->m_goalAngularVelocity).v[2] = local_d8;
@@ -1238,7 +1242,7 @@ LAB_14035c02b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   undefined4 uVar1;
@@ -1269,7 +1273,7 @@ BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *thi
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_148;
   fVar18 = 0.0;
-  if (0.0 < param_1) {
+  if (0.0 < deltaTime) {
     fVar19 = 1.0;
     if (((this->m_yawSteering == false) && (this->m_pitchSteering == false)) &&
        ((this->m_wasYawSteering != false || (this->m_wasPitchSteering != false)))) {
@@ -1286,7 +1290,7 @@ BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *thi
       (this->m_euler).v[2] = (fVar14 - (this->m_lerpEuler).v[2]) * fVar7 + (this->m_lerpEuler).v[2];
     }
     pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-    fVar19 = fVar19 / param_1;
+    fVar19 = fVar19 / deltaTime;
     if (this->m_pitchCounterSteering == false) {
       if (this->m_pitchSteering == false) {
         if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
@@ -1488,7 +1492,7 @@ BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *thi
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar9 = vmaxss_avx(ZEXT416((uint)(param_1 * *(float *)((longlong)local_108 + lVar5) *
+        auVar9 = vmaxss_avx(ZEXT416((uint)(deltaTime * *(float *)((longlong)local_108 + lVar5) *
                                           *(float *)((longlong)local_f8 + lVar5))),
                             ZEXT416((uint)fVar8));
         uVar1 = auVar9._0_4_;
@@ -1501,7 +1505,7 @@ BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *thi
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar9 = vminss_avx(ZEXT416((uint)(param_1 * *(float *)((longlong)local_108 + lVar5) *
+        auVar9 = vminss_avx(ZEXT416((uint)(deltaTime * *(float *)((longlong)local_108 + lVar5) *
                                           *(float *)((longlong)local_f8 + lVar5))),
                             ZEXT416((uint)fVar8));
         uVar1 = auVar9._0_4_;
@@ -1568,26 +1572,26 @@ BgVehiclePhysicsRCPlane::DeriveFinalAngularVelocity(BgVehiclePhysicsRCPlane *thi
 
 // 140357960  BoostControl  (bgame/bg_vehicle_physics_rcplane.cpp:587)
 
-void __thiscall BgVehiclePhysicsRCPlane::BoostControl(BgVehiclePhysicsRCPlane *this,float param_1)
+void __thiscall BgVehiclePhysicsRCPlane::BoostControl(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
-  uint uVar1;
-  code *pcVar2;
-  undefined8 *puVar3;
-  SndAliasList *pSVar4;
+  uint hash;
+  code *pcVar1;
+  undefined8 *puVar2;
+  SndAliasList *pSVar3;
   
   if ((this->m_boostPressed != false) && (this->m_boostOneTimeEventDone == false)) {
-    puVar3 = (undefined8 *)(**(code **)(*(longlong *)this->_padding_ + 0x180))();
-    uVar1 = (this->m_boostEvent).BoostSound;
-    pcVar2 = *(code **)*puVar3;
-    if (uVar1 == 0) {
-      pSVar4 = (SndAliasList *)0x0;
+    puVar2 = (undefined8 *)(**(code **)(*(longlong *)this->_padding_ + 0x180))();
+    hash = (this->m_boostEvent).BoostSound;
+    pcVar1 = *(code **)*puVar2;
+    if (hash == 0) {
+      pSVar3 = (SndAliasList *)0x0;
     }
     else {
-      pSVar4 = SND_FindAliasFromId(uVar1);
+      pSVar3 = SND_FindAliasFromId(hash);
     }
-    (*pcVar2)(puVar3,this,(this->m_boostEvent).shakeScale,(this->m_boostEvent).shakeDuration,
-              (this->m_boostEvent).shakeRadius,pSVar4);
+    (*pcVar1)(puVar2,this,(this->m_boostEvent).shakeScale,(this->m_boostEvent).shakeDuration,
+              (this->m_boostEvent).shakeRadius,pSVar3);
     this->m_boostOneTimeEventDone = true;
   }
   return;
@@ -1597,7 +1601,7 @@ void __thiscall BgVehiclePhysicsRCPlane::BoostControl(BgVehiclePhysicsRCPlane *t
 // 14035B120  LinearVelocityAdjust  (bgame/bg_vehicle_physics_rcplane.cpp:598)
 
 void __thiscall
-BgVehiclePhysicsRCPlane::LinearVelocityAdjust(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::LinearVelocityAdjust(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   float fVar1;
@@ -1653,7 +1657,7 @@ bool __thiscall BgVehiclePhysicsRCPlane::WasBoosting(BgVehiclePhysicsRCPlane *th
 // global DCONST_DVARFLT_bg_rcp_m_accelGoingDown 14bb2e050 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_bg_rcp_m_decelGoingUp 14bb2e060 HighGlobal dvar_t * (8)
 
-void __thiscall BgVehiclePhysicsRCPlane::Thrust(BgVehiclePhysicsRCPlane *this,float param_1)
+void __thiscall BgVehiclePhysicsRCPlane::Thrust(BgVehiclePhysicsRCPlane *this,float deltaTime)
 
 {
   dvar_t *pdVar1;
@@ -1796,7 +1800,7 @@ void __thiscall BgVehiclePhysicsRCPlane::Thrust(BgVehiclePhysicsRCPlane *this,fl
                           (DCONST_DVARFLT_bg_rcp_m_boostAccel,"bg_rcp_m_boostAccel");
         fVar7 = auVar13._0_4_;
       }
-      fVar7 = I_fclamp(fVar6 * param_1 + this->m_currentSpeed,auVar16._0_4_,fVar7);
+      fVar7 = I_fclamp(fVar6 * deltaTime + this->m_currentSpeed,auVar16._0_4_,fVar7);
       this->m_currentSpeed = fVar7;
     }
     goto LAB_14035d765;
@@ -1963,7 +1967,7 @@ LAB_14035d363:
       auVar10._4_60_ = extraout_var_01;
       auVar9 = auVar10._0_16_;
     }
-    auVar9 = vmaxss_avx(ZEXT416((uint)(this->m_topSpeedBoostReleased - fVar7 * param_1)),auVar9);
+    auVar9 = vmaxss_avx(ZEXT416((uint)(this->m_topSpeedBoostReleased - fVar7 * deltaTime)),auVar9);
     this->m_topSpeedBoostReleased = auVar9._0_4_;
   }
   pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
@@ -2003,7 +2007,7 @@ LAB_14035d363:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
   }
-  auVar8 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar12 * param_1 + this->m_currentSpeed)),
+  auVar8 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar12 * deltaTime + this->m_currentSpeed)),
                       auVar16._0_16_);
   auVar9 = vminss_avx(auVar8,auVar9);
   auVar15 = ZEXT1664(auVar9);
@@ -2123,7 +2127,7 @@ LAB_14035d765:
         auVar18 = auVar19._0_16_;
       }
     }
-    fVar7 = fVar6 * fVar7 * param_1;
+    fVar7 = fVar6 * fVar7 * deltaTime;
     auVar11._0_4_ = -fVar7;
     auVar11._4_4_ = 0x80000000;
     auVar11._8_4_ = 0x80000000;
@@ -2141,10 +2145,10 @@ LAB_14035d765:
 // 14035C490  SetTopSpeedNoBoosting  (bgame/bg_vehicle_physics_rcplane.cpp:689)
 
 void __thiscall
-BgVehiclePhysicsRCPlane::SetTopSpeedNoBoosting(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::SetTopSpeedNoBoosting(BgVehiclePhysicsRCPlane *this,float speedmph)
 
 {
-  this->m_topSpeed = param_1;
+  this->m_topSpeed = speedmph;
   return;
 }
 
@@ -2152,17 +2156,17 @@ BgVehiclePhysicsRCPlane::SetTopSpeedNoBoosting(BgVehiclePhysicsRCPlane *this,flo
 // 14035C480  SetTopSpeedBoosting  (bgame/bg_vehicle_physics_rcplane.cpp:695)
 
 void __thiscall
-BgVehiclePhysicsRCPlane::SetTopSpeedBoosting(BgVehiclePhysicsRCPlane *this,float param_1)
+BgVehiclePhysicsRCPlane::SetTopSpeedBoosting(BgVehiclePhysicsRCPlane *this,float speedmph)
 
 {
-  this->m_boostSpeed = param_1;
+  this->m_boostSpeed = speedmph;
   return;
 }
 
 
 // 14035C450  SetMinSpeed  (bgame/bg_vehicle_physics_rcplane.cpp:701)
 
-void __thiscall BgVehiclePhysicsRCPlane::SetMinSpeed(BgVehiclePhysicsRCPlane *this,float param_1)
+void __thiscall BgVehiclePhysicsRCPlane::SetMinSpeed(BgVehiclePhysicsRCPlane *this,float speedmph)
 
 {
   undefined1 auVar1 [16];
@@ -2170,8 +2174,8 @@ void __thiscall BgVehiclePhysicsRCPlane::SetMinSpeed(BgVehiclePhysicsRCPlane *th
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_1;
-  this->m_minSpeed = param_1;
+  auVar2._0_4_ = speedmph;
+  this->m_minSpeed = speedmph;
   auVar1 = vmaxss_avx(ZEXT416((uint)this->m_topSpeedBoostReleased),auVar2._0_16_);
   this->m_topSpeedBoostReleased = auVar1._0_4_;
   return;
@@ -2184,12 +2188,12 @@ void __thiscall BgVehiclePhysicsRCPlane::SetMinSpeed(BgVehiclePhysicsRCPlane *th
 
 void __thiscall
 BgVehiclePhysicsRCPlane::CollisionImpulseCallback
-          (BgVehiclePhysicsRCPlane *this,Physics_SimpleCollisionCallback_Data *param_1)
+          (BgVehiclePhysicsRCPlane *this,Physics_SimpleCollisionCallback_Data *cbData)
 
 {
   float fVar1;
   
-  BgVehiclePhysics::CollisionImpulseCallback((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::CollisionImpulseCallback((BgVehiclePhysics *)this,cbData);
   AxisToAngles((tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4),&this->m_euler);
   fVar1 = (this->m_euler).v[2];
   *(undefined8 *)&this->m_lerpEuler = *(undefined8 *)&this->m_euler;
@@ -2201,11 +2205,10 @@ BgVehiclePhysicsRCPlane::CollisionImpulseCallback
 // 14035CD90  SupportsFeature  (bgame/bg_vehicle_physics_rcplane.cpp:717)
 
 bool __thiscall
-BgVehiclePhysicsRCPlane::SupportsFeature
-          (BgVehiclePhysicsRCPlane *this,BgVehiclePhysicsFeature param_1)
+BgVehiclePhysicsRCPlane::SupportsFeature(BgVehiclePhysicsRCPlane *this,BgVehiclePhysicsFeature feat)
 
 {
-  return param_1 == VPFEAT_AIR_VEHICLE;
+  return feat == VPFEAT_AIR_VEHICLE;
 }
 
 
@@ -2227,24 +2230,23 @@ BgVehiclePhysicsRCPlane::SupportsFeature
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl
-Draw2DAxis(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Draw2DAxis(ScreenPlacement *scrPlace,float x,float y,float width,float height)
 
 {
+  float p1x;
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
+  float lineWidth;
+  float p2x;
   
-  fVar3 = 1.0;
-  fVar4 = param_2 + param_4;
-  fVar2 = param_5 * 0.5 + param_3;
-  CG_Draw2DLine(param_1,param_2,fVar2,fVar4,fVar2,1.0,1,1,&colorWhite,cgMedia.whiteMaterial);
-  fVar2 = param_3 + param_5;
-  CG_Draw2DLine(param_1,param_2,param_3,param_2,fVar2,fVar3,1,1,&colorWhite,cgMedia.whiteMaterial);
-  fVar1 = param_4 * 0.5 + param_2;
-  CG_Draw2DLine(param_1,fVar1,param_3,fVar1,fVar2,fVar3,1,1,&colorWhite,cgMedia.whiteMaterial);
-  CG_Draw2DLine(param_1,fVar4,param_3,fVar4,fVar2,fVar3,1,1,&colorWhite,cgMedia.whiteMaterial);
+  lineWidth = 1.0;
+  p2x = x + width;
+  fVar1 = height * 0.5 + y;
+  CG_Draw2DLine(scrPlace,x,fVar1,p2x,fVar1,1.0,1,1,&colorWhite,cgMedia.whiteMaterial);
+  fVar1 = y + height;
+  CG_Draw2DLine(scrPlace,x,y,x,fVar1,lineWidth,1,1,&colorWhite,cgMedia.whiteMaterial);
+  p1x = width * 0.5 + x;
+  CG_Draw2DLine(scrPlace,p1x,y,p1x,fVar1,lineWidth,1,1,&colorWhite,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,p2x,y,p2x,fVar1,lineWidth,1,1,&colorWhite,cgMedia.whiteMaterial);
   return;
 }
 
@@ -2271,20 +2273,20 @@ Draw2DAxis(ScreenPlacement *param_1,float param_2,float param_3,float param_4,fl
 
 void __cdecl
 Draw2DVariableOnGraph
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,char *param_7,float *param_8)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float value,float valueMaxAbs,
+          char *label,float *outHeightChange)
 
 {
-  float fVar1;
-  float fVar2;
+  float p1x;
+  float y_00;
   
-  Physics_DrawDebugString(param_1,param_2,param_3,param_7,&colorWhiteFaded,0,1,8.0,0);
-  fVar2 = param_3 + param_4;
-  Draw2DAxis(param_1,param_2,fVar2,RCP_DEBUG_GRAPH_WIDTH,RCP_DEBUG_GRAPH_HEIGHT);
-  fVar1 = (param_5 / param_6) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + param_2;
-  CG_Draw2DLine(param_1,fVar1,fVar2,fVar1,fVar2 + RCP_DEBUG_GRAPH_HEIGHT,2.0,1,1,&colorRed,
+  Physics_DrawDebugString(scrPlace,x,y,label,&colorWhiteFaded,0,1,8.0,0);
+  y_00 = y + charHeight;
+  Draw2DAxis(scrPlace,x,y_00,RCP_DEBUG_GRAPH_WIDTH,RCP_DEBUG_GRAPH_HEIGHT);
+  p1x = (value / valueMaxAbs) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + x;
+  CG_Draw2DLine(scrPlace,p1x,y_00,p1x,y_00 + RCP_DEBUG_GRAPH_HEIGHT,2.0,1,1,&colorRed,
                 cgMedia.whiteMaterial);
-  *param_8 = (param_4 + RCP_DEBUG_GRAPH_HEIGHT + fVar2) - param_3;
+  *outHeightChange = (charHeight + RCP_DEBUG_GRAPH_HEIGHT + y_00) - y;
   return;
 }
 
@@ -2311,25 +2313,25 @@ Draw2DVariableOnGraph
 
 void __cdecl
 Draw2DVariableOnGraphDouble
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,char *param_9,float *param_10)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float value,float valueMaxAbs,
+          float value2,float value2MaxAbs,char *label,float *outHeightChange)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
+  float lineWidth;
+  float y_00;
   
-  Physics_DrawDebugString(param_1,param_2,param_3,param_9,&colorWhiteFaded,0,1,8.0,0);
-  fVar3 = param_3 + param_4;
-  Draw2DAxis(param_1,param_2,fVar3,RCP_DEBUG_GRAPH_WIDTH,RCP_DEBUG_GRAPH_HEIGHT);
-  fVar2 = 2.0;
-  fVar1 = (param_5 / param_6) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + param_2;
-  CG_Draw2DLine(param_1,fVar1,fVar3,fVar1,fVar3 + RCP_DEBUG_GRAPH_HEIGHT,2.0,1,1,&colorRed,
+  Physics_DrawDebugString(scrPlace,x,y,label,&colorWhiteFaded,0,1,8.0,0);
+  y_00 = y + charHeight;
+  Draw2DAxis(scrPlace,x,y_00,RCP_DEBUG_GRAPH_WIDTH,RCP_DEBUG_GRAPH_HEIGHT);
+  lineWidth = 2.0;
+  fVar1 = (value / valueMaxAbs) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + x;
+  CG_Draw2DLine(scrPlace,fVar1,y_00,fVar1,y_00 + RCP_DEBUG_GRAPH_HEIGHT,2.0,1,1,&colorRed,
                 cgMedia.whiteMaterial);
-  fVar1 = (param_7 / param_8) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + param_2;
-  CG_Draw2DLine(param_1,fVar1,fVar3,fVar1,fVar3 + RCP_DEBUG_GRAPH_HEIGHT,fVar2,1,1,&colorGreen,
+  fVar1 = (value2 / value2MaxAbs) * RCP_DEBUG_GRAPH_WIDTH * 0.5 + RCP_DEBUG_GRAPH_WIDTH * 0.5 + x;
+  CG_Draw2DLine(scrPlace,fVar1,y_00,fVar1,y_00 + RCP_DEBUG_GRAPH_HEIGHT,lineWidth,1,1,&colorGreen,
                 cgMedia.whiteMaterial);
-  *param_10 = (param_4 + RCP_DEBUG_GRAPH_HEIGHT + fVar3) - param_3;
+  *outHeightChange = (charHeight + RCP_DEBUG_GRAPH_HEIGHT + y_00) - y;
   return;
 }
 
@@ -2357,13 +2359,14 @@ Draw2DVariableOnGraphDouble
 
 void __thiscall
 BgVehiclePhysicsRCPlane::DebugDraw
-          (BgVehiclePhysicsRCPlane *this,ScreenPlacement *param_1,float *param_2,float *param_3,
-          float param_4,float param_5)
+          (BgVehiclePhysicsRCPlane *this,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  tmat33_t<vec3_t> *axis;
+  dvar_t *pdVar1;
+  bool bVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
@@ -2371,26 +2374,25 @@ BgVehiclePhysicsRCPlane::DebugDraw
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  uint uVar22;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
+  uint uVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
   undefined1 auStackY_1e8 [32];
   float local_198;
   float local_194;
@@ -2399,154 +2401,152 @@ BgVehiclePhysicsRCPlane::DebugDraw
   char local_178 [128];
   ulonglong local_f8;
   undefined1 extraout_var_04 [60];
-  undefined1 auVar19 [64];
+  undefined1 auVar18 [64];
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  bVar3 = Sys_IsMainThread();
-  if ((((bVar3) && (param_1 != (ScreenPlacement *)0x0)) && (param_2 != (float *)0x0)) &&
-     (param_3 != (float *)0x0)) {
-    bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpDebugFull,"bg_rcpDebugFull");
-    ptVar1 = (tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4);
-    if (bVar3) {
-      AxisToAngles(ptVar1,&local_188);
-      fVar4 = 0.0027777778;
-      fVar10 = 0.5;
-      fVar11 = 360.0;
-      auVar18._0_12_ = ZEXT812(0);
-      auVar18._12_4_ = 0;
-      auVar19 = ZEXT1664(auVar18);
-      auVar17 = vroundss_avx(auVar18,ZEXT416((uint)(local_188.v[0] * 0.0027777778 + 0.5)),1);
-      local_188.v[0] = (local_188.v[0] * 0.0027777778 - auVar17._0_4_) * 360.0;
-      auVar17 = vroundss_avx(auVar18,ZEXT416((uint)(local_188.v[1] * 0.0027777778 + 0.5)),1);
-      local_188.v[1] = (local_188.v[1] * 0.0027777778 - auVar17._0_4_) * 360.0;
-      auVar17 = vroundss_avx(auVar18,ZEXT416((uint)(local_188.v[2] * 0.0027777778 + 0.5)),1);
-      local_188.v[2] = (local_188.v[2] * 0.0027777778 - auVar17._0_4_) * 360.0;
-      local_194 = *param_2;
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if ((((bVar2) && (scrPlace != (ScreenPlacement *)0x0)) && (x != (float *)0x0)) &&
+     (y != (float *)0x0)) {
+    bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpDebugFull,"bg_rcpDebugFull");
+    axis = (tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4);
+    if (bVar2) {
+      AxisToAngles(axis,&local_188);
+      fVar3 = 0.0027777778;
+      fVar9 = 0.5;
+      fVar10 = 360.0;
+      auVar17._0_12_ = ZEXT812(0);
+      auVar17._12_4_ = 0;
+      auVar18 = ZEXT1664(auVar17);
+      auVar16 = vroundss_avx(auVar17,ZEXT416((uint)(local_188.v[0] * 0.0027777778 + 0.5)),1);
+      local_188.v[0] = (local_188.v[0] * 0.0027777778 - auVar16._0_4_) * 360.0;
+      auVar16 = vroundss_avx(auVar17,ZEXT416((uint)(local_188.v[1] * 0.0027777778 + 0.5)),1);
+      local_188.v[1] = (local_188.v[1] * 0.0027777778 - auVar16._0_4_) * 360.0;
+      auVar16 = vroundss_avx(auVar17,ZEXT416((uint)(local_188.v[2] * 0.0027777778 + 0.5)),1);
+      local_188.v[2] = (local_188.v[2] * 0.0027777778 - auVar16._0_4_) * 360.0;
+      local_194 = *x;
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
         local_198 = Dvar_GetFloat_Internal_DebugName
                               (DCONST_DVARFLT_bg_rcp_m_pitchLerpSpeed,"bg_rcp_m_pitchLerpSpeed");
       }
       else {
         local_198 = this->m_pitchLerpSpeed;
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        auVar26._0_4_ =
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        auVar25._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_rcp_m_yawLerpSpeed,"bg_rcp_m_yawLerpSpeed");
-        auVar26._4_60_ = extraout_var;
-        auVar26 = ZEXT1664(auVar26._0_16_);
+        auVar25._4_60_ = extraout_var;
+        auVar25 = ZEXT1664(auVar25._0_16_);
       }
       else {
-        auVar26 = ZEXT464((uint)this->m_yawLerpSpeed);
+        auVar25 = ZEXT464((uint)this->m_yawLerpSpeed);
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        auVar24._0_4_ =
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        auVar23._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_rcp_m_yawLerpSpeedChangeDir,
                         "bg_rcp_m_yawLerpSpeedChangeDir");
-        auVar24._4_60_ = extraout_var_00;
-        auVar24 = ZEXT1664(auVar24._0_16_);
+        auVar23._4_60_ = extraout_var_00;
+        auVar23 = ZEXT1664(auVar23._0_16_);
       }
       else {
-        auVar24 = ZEXT464((uint)this->m_yawLerpSpeedChangeDir);
+        auVar23 = ZEXT464((uint)this->m_yawLerpSpeedChangeDir);
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        auVar21._0_4_ =
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        auVar20._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_rcp_m_yawLerpSpeedReturning,
                         "bg_rcp_m_yawLerpSpeedReturning");
-        auVar21._4_60_ = extraout_var_01;
-        auVar21 = ZEXT1664(auVar21._0_16_);
-      }
-      else {
-        auVar21 = ZEXT464((uint)this->m_yawLerpSpeedReturning);
-      }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        auVar20._0_4_ =
-             Dvar_GetFloat_Internal_DebugName
-                       (DCONST_DVARFLT_bg_rcp_m_rollLerpSpeedSteering,
-                        "bg_rcp_m_rollLerpSpeedSteering");
-        auVar20._4_60_ = extraout_var_02;
+        auVar20._4_60_ = extraout_var_01;
         auVar20 = ZEXT1664(auVar20._0_16_);
       }
       else {
-        auVar20 = ZEXT464((uint)this->m_rollLerpSpeedSteering);
+        auVar20 = ZEXT464((uint)this->m_yawLerpSpeedReturning);
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        auVar15._0_4_ =
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        auVar19._0_4_ =
+             Dvar_GetFloat_Internal_DebugName
+                       (DCONST_DVARFLT_bg_rcp_m_rollLerpSpeedSteering,
+                        "bg_rcp_m_rollLerpSpeedSteering");
+        auVar19._4_60_ = extraout_var_02;
+        auVar19 = ZEXT1664(auVar19._0_16_);
+      }
+      else {
+        auVar19 = ZEXT464((uint)this->m_rollLerpSpeedSteering);
+      }
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        auVar14._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_rcp_m_rollLerpSpeedChangeDir,
                         "bg_rcp_m_rollLerpSpeedChangeDir");
-        auVar15._4_60_ = extraout_var_03;
-        auVar15 = ZEXT1664(auVar15._0_16_);
+        auVar14._4_60_ = extraout_var_03;
+        auVar14 = ZEXT1664(auVar14._0_16_);
       }
       else {
-        auVar15 = ZEXT464((uint)this->m_rollLerpSpeedChangeDir);
+        auVar14 = ZEXT464((uint)this->m_rollLerpSpeedChangeDir);
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      auVar17 = auVar15._0_16_;
-      auVar18 = auVar20._0_16_;
-      auVar16 = auVar21._0_16_;
-      auVar23 = auVar24._0_16_;
-      auVar25 = auVar26._0_16_;
-      if (bVar3) {
-        auVar13._0_4_ =
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      auVar16 = auVar14._0_16_;
+      auVar17 = auVar19._0_16_;
+      auVar15 = auVar20._0_16_;
+      auVar22 = auVar23._0_16_;
+      auVar24 = auVar25._0_16_;
+      if (bVar2) {
+        auVar12._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_rcp_m_rollLerpSpeedReturning,
                         "bg_rcp_m_rollLerpSpeedReturning");
-        auVar17 = auVar15._0_16_;
-        auVar18 = auVar20._0_16_;
-        auVar16 = auVar21._0_16_;
-        auVar23 = auVar24._0_16_;
-        auVar25 = auVar26._0_16_;
-        auVar13._4_60_ = extraout_var_04;
-        auVar12 = auVar13._0_16_;
+        auVar16 = auVar14._0_16_;
+        auVar17 = auVar19._0_16_;
+        auVar15 = auVar20._0_16_;
+        auVar22 = auVar23._0_16_;
+        auVar24 = auVar25._0_16_;
+        auVar12._4_60_ = extraout_var_04;
+        auVar11 = auVar12._0_16_;
       }
       else {
-        auVar12 = ZEXT416((uint)this->m_rollLerpSpeedReturning);
+        auVar11 = ZEXT416((uint)this->m_rollLerpSpeedReturning);
       }
-      auVar14._0_12_ = ZEXT812(0);
-      auVar14._12_4_ = 0;
-      auVar26 = ZEXT1664(auVar14);
-      auVar14 = vmaxss_avx(ZEXT416((uint)local_198),auVar14);
-      auVar25 = vmaxss_avx(auVar14,auVar25);
-      auVar23 = vmaxss_avx(auVar25,auVar23);
-      auVar16 = vmaxss_avx(auVar23,auVar16);
-      auVar18 = vmaxss_avx(auVar16,auVar18);
-      auVar17 = vmaxss_avx(auVar18,auVar17);
-      auVar17 = vmaxss_avx(auVar17,auVar12);
-      auVar24 = ZEXT1664(auVar17);
-      local_190 = auVar17._0_4_;
+      auVar13._0_12_ = ZEXT812(0);
+      auVar13._12_4_ = 0;
+      auVar25 = ZEXT1664(auVar13);
+      auVar13 = vmaxss_avx(ZEXT416((uint)local_198),auVar13);
+      auVar24 = vmaxss_avx(auVar13,auVar24);
+      auVar22 = vmaxss_avx(auVar24,auVar22);
+      auVar15 = vmaxss_avx(auVar22,auVar15);
+      auVar17 = vmaxss_avx(auVar15,auVar17);
+      auVar16 = vmaxss_avx(auVar17,auVar16);
+      auVar16 = vmaxss_avx(auVar16,auVar11);
+      auVar23 = ZEXT1664(auVar16);
+      local_190 = auVar16._0_4_;
       sprintf(local_178,"RC Plane Debug - Full (set bg_rcpDebugFull 0 to see Summary)");
-      fVar6 = 8.0;
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorWhiteFaded,0,1,8.0,0);
-      *param_3 = param_5 + *param_3;
+      fVar5 = 8.0;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhiteFaded,0,1,8.0,0);
+      *y = charHeight + *y;
       sprintf(local_178,"============================");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorWhiteFaded,0,1,fVar6,0);
-      *param_3 = param_5 + *param_3;
-      local_198 = auVar26._0_4_;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhiteFaded,0,1,fVar5,0);
+      *y = charHeight + *y;
+      local_198 = auVar25._0_4_;
       sprintf(local_178,"Pitch Input");
-      uVar22 = 0x80000000;
-      fVar5 = 1.0;
-      Draw2DVariableOnGraph
-                (param_1,*param_2,*param_3,param_5,-this->m_pitchInput,1.0,local_178,&local_198);
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
+      uVar21 = 0x80000000;
+      fVar4 = 1.0;
+      Draw2DVariableOnGraph(scrPlace,*x,*y,charHeight,-this->m_pitchInput,1.0,local_178,&local_198);
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
       sprintf(local_178,"Yaw Input");
-      fVar7 = BgVehiclePhysicsControls::GetValue
+      fVar6 = BgVehiclePhysicsControls::GetValue
                         ((BgVehiclePhysicsControls *)((longlong)&this->_padding_ + 4),2);
-      fVar9 = -1.0;
-      Draw2DVariableOnGraph
-                (param_1,*param_2,*param_3,param_5,fVar7 * -1.0,fVar5,local_178,&local_198);
-      *param_2 = local_194;
-      *param_3 = local_198 + *param_3;
+      fVar8 = -1.0;
+      Draw2DVariableOnGraph(scrPlace,*x,*y,charHeight,fVar6 * -1.0,fVar4,local_178,&local_198);
+      *x = local_194;
+      *y = local_198 + *y;
       sprintf(local_178,"Pitch: %f");
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2554,15 +2554,15 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar7 = this->m_pitchMaxAngle;
+      if ((pdVar1->current).enabled == false) {
+        fVar6 = this->m_pitchMaxAngle;
       }
       else {
-        fVar7 = Dvar_GetFloat_Internal_DebugName
+        fVar6 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_pitchMaxAngle,"bg_rcp_m_pitchMaxAngle");
       }
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-      fVar9 = fVar9 * local_188.v[0];
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      fVar8 = fVar8 * local_188.v[0];
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2570,25 +2570,25 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar5 = this->m_pitchMaxAngle;
+      if ((pdVar1->current).enabled == false) {
+        fVar4 = this->m_pitchMaxAngle;
       }
       else {
-        fVar5 = Dvar_GetFloat_Internal_DebugName
+        fVar4 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_pitchMaxAngle,"bg_rcp_m_pitchMaxAngle");
       }
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,(float)((uint)(this->m_euler).v[0] ^ uVar22),
-                 fVar5,fVar9,fVar7,local_178,&local_198);
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
+                (scrPlace,*x,*y,charHeight,(float)((uint)(this->m_euler).v[0] ^ uVar21),fVar4,fVar8,
+                 fVar6,local_178,&local_198);
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
       sprintf(local_178,"Pitch Lerp Rate: %f");
       Draw2DVariableOnGraph
-                (param_1,*param_2,*param_3,param_5,(this->m_angularVelocitylerpSpeed).v[0],
-                 auVar24._0_4_,local_178,&local_198);
-      fVar9 = -57.295776;
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
+                (scrPlace,*x,*y,charHeight,(this->m_angularVelocitylerpSpeed).v[0],auVar23._0_4_,
+                 local_178,&local_198);
+      fVar8 = -57.295776;
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
       sprintf(local_178,"Pitch Velocity: %f");
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2596,52 +2596,52 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
+      if ((pdVar1->current).enabled == false) {
+        fVar6 = this->m_pitchTurnSpeed;
+      }
+      else {
+        fVar6 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_bg_rcp_m_pitchTurnSpeed,"bg_rcp_m_pitchTurnSpeed");
+      }
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      fVar4 = fVar8 * (this->m_eulerAngularVelocity).v[0];
+      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
+      if ((pdVar1->current).enabled == false) {
         fVar7 = this->m_pitchTurnSpeed;
       }
       else {
         fVar7 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_pitchTurnSpeed,"bg_rcp_m_pitchTurnSpeed");
       }
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-      fVar5 = fVar9 * (this->m_eulerAngularVelocity).v[0];
-      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar8 = this->m_pitchTurnSpeed;
-      }
-      else {
-        fVar8 = Dvar_GetFloat_Internal_DebugName
-                          (DCONST_DVARFLT_bg_rcp_m_pitchTurnSpeed,"bg_rcp_m_pitchTurnSpeed");
-      }
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,
-                 (float)((uint)(this->m_goalAngularVelocity).v[0] ^ uVar22),fVar8,fVar5,fVar7,
+                (scrPlace,*x,*y,charHeight,
+                 (float)((uint)(this->m_goalAngularVelocity).v[0] ^ uVar21),fVar7,fVar4,fVar6,
                  local_178,&local_198);
-      *param_2 = local_194;
-      *param_3 = local_198 + *param_3;
-      vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar4 * local_188.v[1] + fVar10)),1);
-      fVar5 = local_194;
+      *x = local_194;
+      *y = local_198 + *y;
+      vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar3 * local_188.v[1] + fVar9)),1);
+      fVar4 = local_194;
       sprintf(local_178,"Yaw: %f");
-      fVar7 = fVar4 * (this->m_euler).v[1];
-      auVar17 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar4 * local_188.v[1] + fVar10)),1);
-      auVar18 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar7 + fVar10)),1);
+      fVar6 = fVar3 * (this->m_euler).v[1];
+      auVar16 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar3 * local_188.v[1] + fVar9)),1);
+      auVar17 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar6 + fVar9)),1);
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,(fVar7 - auVar18._0_4_) * -360.0,180.0,
-                 (fVar4 * local_188.v[1] - auVar17._0_4_) * -360.0,180.0,local_178,&local_198);
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
+                (scrPlace,*x,*y,charHeight,(fVar6 - auVar17._0_4_) * -360.0,180.0,
+                 (fVar3 * local_188.v[1] - auVar16._0_4_) * -360.0,180.0,local_178,&local_198);
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
       sprintf(local_178,"Yaw Lerp Rate: %f");
       Draw2DVariableOnGraph
-                (param_1,*param_2,*param_3,param_5,(this->m_angularVelocitylerpSpeed).v[1],local_190
-                 ,local_178,&local_198);
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
+                (scrPlace,*x,*y,charHeight,(this->m_angularVelocitylerpSpeed).v[1],local_190,
+                 local_178,&local_198);
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
       sprintf(local_178,"Yaw Velocity: %f");
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2649,38 +2649,38 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
+      if ((pdVar1->current).enabled == false) {
+        fVar6 = this->m_yawTurnSpeed;
+      }
+      else {
+        fVar6 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
+      }
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      fVar8 = fVar8 * (this->m_eulerAngularVelocity).v[1];
+      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
+      if ((pdVar1->current).enabled == false) {
         fVar7 = this->m_yawTurnSpeed;
       }
       else {
         fVar7 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
       }
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-      fVar9 = fVar9 * (this->m_eulerAngularVelocity).v[1];
-      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar8 = this->m_yawTurnSpeed;
-      }
-      else {
-        fVar8 = Dvar_GetFloat_Internal_DebugName
-                          (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
-      }
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,
-                 (float)((uint)(this->m_goalAngularVelocity).v[1] ^ uVar22),fVar8,fVar9,fVar7,
+                (scrPlace,*x,*y,charHeight,
+                 (float)((uint)(this->m_goalAngularVelocity).v[1] ^ uVar21),fVar7,fVar8,fVar6,
                  local_178,&local_198);
-      *param_2 = fVar5;
-      *param_3 = local_198 + *param_3;
-      vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar4 * local_188.v[2] + fVar10)),1);
+      *x = fVar4;
+      *y = local_198 + *y;
+      vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar3 * local_188.v[2] + fVar9)),1);
       sprintf(local_178,"Roll: %f");
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2688,46 +2688,16 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar9 = this->m_rollMaxAngle;
-      }
-      else {
-        fVar9 = Dvar_GetFloat_Internal_DebugName
-                          (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
-      }
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-      auVar17 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar4 * local_188.v[2] + fVar10)),1);
-      fVar7 = (fVar4 * local_188.v[2] - auVar17._0_4_) * fVar11;
-      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      auVar17 = auVar19._0_16_;
-      if ((pdVar2->current).enabled == false) {
+      if ((pdVar1->current).enabled == false) {
         fVar8 = this->m_rollMaxAngle;
       }
       else {
         fVar8 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
-        auVar17 = auVar19._0_16_;
       }
-      fVar4 = fVar4 * (this->m_euler).v[2];
-      auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar4 + fVar10)),1);
-      Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,(fVar4 - auVar17._0_4_) * fVar11,fVar8,fVar7,
-                 fVar9,local_178,&local_198);
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
-      sprintf(local_178,"Roll Lerp Rate: %f");
-      Draw2DVariableOnGraph
-                (param_1,*param_2,*param_3,param_5,(this->m_angularVelocitylerpSpeed).v[2],local_190
-                 ,local_178,&local_198);
-      fVar4 = 57.295776;
-      *param_2 = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *param_2;
-      sprintf(local_178,"Roll Velocity: %f");
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      auVar16 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar3 * local_188.v[2] + fVar9)),1);
+      fVar6 = (fVar3 * local_188.v[2] - auVar16._0_4_) * fVar10;
       if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2735,144 +2705,173 @@ BgVehiclePhysicsRCPlane::DebugDraw
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
+      auVar16 = auVar18._0_16_;
+      if ((pdVar1->current).enabled == false) {
+        fVar7 = this->m_rollMaxAngle;
+      }
+      else {
+        fVar7 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
+        auVar16 = auVar18._0_16_;
+      }
+      fVar3 = fVar3 * (this->m_euler).v[2];
+      auVar16 = vroundss_avx(auVar16,ZEXT416((uint)(fVar3 + fVar9)),1);
+      Draw2DVariableOnGraphDouble
+                (scrPlace,*x,*y,charHeight,(fVar3 - auVar16._0_4_) * fVar10,fVar7,fVar6,fVar8,
+                 local_178,&local_198);
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
+      sprintf(local_178,"Roll Lerp Rate: %f");
+      Draw2DVariableOnGraph
+                (scrPlace,*x,*y,charHeight,(this->m_angularVelocitylerpSpeed).v[2],local_190,
+                 local_178,&local_198);
+      fVar3 = 57.295776;
+      *x = RCP_DEBUG_HORIZONTAL_SPACER + RCP_DEBUG_GRAPH_WIDTH + *x;
+      sprintf(local_178,"Roll Velocity: %f");
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
+      if ((pdVar1->current).enabled == false) {
+        fVar9 = this->m_rollTurnSpeed;
+      }
+      else {
+        fVar9 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_bg_rcp_m_rollTurnSpeed,"bg_rcp_m_rollTurnSpeed");
+      }
+      pdVar1 = DCONST_DVARBOOL_bg_rcpUseDvars;
+      fVar3 = fVar3 * (this->m_eulerAngularVelocity).v[2];
+      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
+      if ((pdVar1->current).enabled == false) {
         fVar10 = this->m_rollTurnSpeed;
       }
       else {
         fVar10 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_bg_rcp_m_rollTurnSpeed,"bg_rcp_m_rollTurnSpeed");
       }
-      pdVar2 = DCONST_DVARBOOL_bg_rcpUseDvars;
-      fVar4 = fVar4 * (this->m_eulerAngularVelocity).v[2];
-      if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
-      if ((pdVar2->current).enabled == false) {
-        fVar11 = this->m_rollTurnSpeed;
-      }
-      else {
-        fVar11 = Dvar_GetFloat_Internal_DebugName
-                           (DCONST_DVARFLT_bg_rcp_m_rollTurnSpeed,"bg_rcp_m_rollTurnSpeed");
-      }
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,(this->m_goalAngularVelocity).v[2],fVar11,fVar4,
-                 fVar10,local_178,&local_198);
-      *param_2 = fVar5;
-      fVar4 = local_198 + *param_3;
-      *param_3 = fVar4;
+                (scrPlace,*x,*y,charHeight,(this->m_goalAngularVelocity).v[2],fVar10,fVar3,fVar9,
+                 local_178,&local_198);
+      *x = fVar4;
+      fVar3 = local_198 + *y;
+      *y = fVar3;
       if (this->m_pitchCounterSteering != false) {
         sprintf(local_178,"PITCH Counter Steering");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorGreen,0,1,fVar6,0);
-        fVar4 = *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorGreen,0,1,fVar5,0);
+        fVar3 = *y;
       }
-      fVar4 = fVar4 + param_5;
-      *param_3 = fVar4;
+      fVar3 = fVar3 + charHeight;
+      *y = fVar3;
       if (this->m_yawCounterSteering != false) {
         sprintf(local_178,"YAW Counter Steering");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorGreen,0,1,fVar6,0);
-        fVar4 = *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorGreen,0,1,fVar5,0);
+        fVar3 = *y;
       }
-      fVar4 = fVar4 + param_5;
+      fVar3 = fVar3 + charHeight;
     }
     else {
-      AxisToAngles(ptVar1,&local_188);
-      fVar10 = 0.0027777778;
-      fVar11 = 0.5;
-      fVar9 = 360.0;
-      auVar16._0_12_ = ZEXT812(0);
-      auVar16._12_4_ = 0;
-      auVar19 = ZEXT1664(auVar16);
-      auVar17 = vroundss_avx(auVar16,ZEXT416((uint)(local_188.v[0] * 0.0027777778 + 0.5)),1);
-      local_188.v[0] = (local_188.v[0] * 0.0027777778 - auVar17._0_4_) * 360.0;
-      auVar17 = vroundss_avx(auVar16,ZEXT416((uint)(local_188.v[1] * 0.0027777778 + 0.5)),1);
-      local_188.v[1] = (local_188.v[1] * 0.0027777778 - auVar17._0_4_) * 360.0;
-      auVar17 = vroundss_avx(auVar16,ZEXT416((uint)(local_188.v[2] * 0.0027777778 + 0.5)),1);
-      local_188.v[2] = (local_188.v[2] * 0.0027777778 - auVar17._0_4_) * 360.0;
+      AxisToAngles(axis,&local_188);
+      fVar9 = 0.0027777778;
+      fVar10 = 0.5;
+      fVar8 = 360.0;
+      auVar15._0_12_ = ZEXT812(0);
+      auVar15._12_4_ = 0;
+      auVar18 = ZEXT1664(auVar15);
+      auVar16 = vroundss_avx(auVar15,ZEXT416((uint)(local_188.v[0] * 0.0027777778 + 0.5)),1);
+      local_188.v[0] = (local_188.v[0] * 0.0027777778 - auVar16._0_4_) * 360.0;
+      auVar16 = vroundss_avx(auVar15,ZEXT416((uint)(local_188.v[1] * 0.0027777778 + 0.5)),1);
+      local_188.v[1] = (local_188.v[1] * 0.0027777778 - auVar16._0_4_) * 360.0;
+      auVar16 = vroundss_avx(auVar15,ZEXT416((uint)(local_188.v[2] * 0.0027777778 + 0.5)),1);
+      local_188.v[2] = (local_188.v[2] * 0.0027777778 - auVar16._0_4_) * 360.0;
       sprintf(local_178,"RC Plane Debug - Summary (set bg_rcpDebugFull 1 to see Full)");
-      fVar7 = 8.0;
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorWhiteFaded,0,1,8.0,0);
-      *param_3 = param_5 + *param_3;
+      fVar6 = 8.0;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhiteFaded,0,1,8.0,0);
+      *y = charHeight + *y;
       sprintf(local_178,"============================");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorWhiteFaded,0,1,fVar7,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhiteFaded,0,1,fVar6,0);
+      *y = charHeight + *y;
       local_198 = 0.0;
       sprintf(local_178,"Yaw Input");
-      fVar4 = BgVehiclePhysicsControls::GetValue
+      fVar3 = BgVehiclePhysicsControls::GetValue
                         ((BgVehiclePhysicsControls *)((longlong)&this->_padding_ + 4),2);
-      Draw2DVariableOnGraph(param_1,*param_2,*param_3,param_5,fVar4 * -1.0,1.0,local_178,&local_198)
-      ;
-      *param_3 = local_198 + *param_3;
-      fVar4 = -57.295776;
+      Draw2DVariableOnGraph(scrPlace,*x,*y,charHeight,fVar3 * -1.0,1.0,local_178,&local_198);
+      *y = local_198 + *y;
+      fVar3 = -57.295776;
       sprintf(local_178,"Yaw Velocity: %f");
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        fVar4 = Dvar_GetFloat_Internal_DebugName
+                          (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
+      }
+      else {
+        fVar4 = this->m_yawTurnSpeed;
+      }
+      fVar3 = fVar3 * (this->m_eulerAngularVelocity).v[1];
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
         fVar5 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
       }
       else {
         fVar5 = this->m_yawTurnSpeed;
       }
-      fVar4 = fVar4 * (this->m_eulerAngularVelocity).v[1];
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        fVar6 = Dvar_GetFloat_Internal_DebugName
-                          (DCONST_DVARFLT_bg_rcp_m_yawTurnSpeed,"bg_rcp_m_yawTurnSpeed");
-      }
-      else {
-        fVar6 = this->m_yawTurnSpeed;
-      }
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,-(this->m_goalAngularVelocity).v[1],fVar6,fVar4,
-                 fVar5,local_178,&local_198);
-      *param_3 = local_198 + *param_3;
-      vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar10 * local_188.v[2] + fVar11)),1);
+                (scrPlace,*x,*y,charHeight,-(this->m_goalAngularVelocity).v[1],fVar5,fVar3,fVar4,
+                 local_178,&local_198);
+      *y = local_198 + *y;
+      vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar9 * local_188.v[2] + fVar10)),1);
       sprintf(local_178,"Roll: %f");
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      if (bVar3) {
-        fVar4 = Dvar_GetFloat_Internal_DebugName
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      if (bVar2) {
+        fVar3 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
       }
       else {
-        fVar4 = this->m_rollMaxAngle;
+        fVar3 = this->m_rollMaxAngle;
       }
-      auVar17 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar10 * local_188.v[2] + fVar11)),1);
-      fVar5 = (fVar10 * local_188.v[2] - auVar17._0_4_) * fVar9;
-      bVar3 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
-      auVar17 = auVar19._0_16_;
-      if (bVar3) {
-        fVar6 = Dvar_GetFloat_Internal_DebugName
+      auVar16 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar9 * local_188.v[2] + fVar10)),1);
+      fVar4 = (fVar9 * local_188.v[2] - auVar16._0_4_) * fVar8;
+      bVar2 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
+      auVar16 = auVar18._0_16_;
+      if (bVar2) {
+        fVar5 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_bg_rcp_m_rollMaxAngle,"bg_rcp_m_rollMaxAngle");
-        auVar17 = auVar19._0_16_;
+        auVar16 = auVar18._0_16_;
       }
       else {
-        fVar6 = this->m_rollMaxAngle;
+        fVar5 = this->m_rollMaxAngle;
       }
-      fVar10 = fVar10 * (this->m_euler).v[2];
-      auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar10 + fVar11)),1);
+      fVar9 = fVar9 * (this->m_euler).v[2];
+      auVar16 = vroundss_avx(auVar16,ZEXT416((uint)(fVar9 + fVar10)),1);
       Draw2DVariableOnGraphDouble
-                (param_1,*param_2,*param_3,param_5,(fVar10 - auVar17._0_4_) * fVar9,fVar6,fVar5,
-                 fVar4,local_178,&local_198);
-      fVar4 = local_198 + *param_3;
-      *param_3 = fVar4;
+                (scrPlace,*x,*y,charHeight,(fVar9 - auVar16._0_4_) * fVar8,fVar5,fVar4,fVar3,
+                 local_178,&local_198);
+      fVar3 = local_198 + *y;
+      *y = fVar3;
       if (this->m_pitchCounterSteering != false) {
         sprintf(local_178,"PITCH Counter Steering");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorGreen,0,1,fVar7,0);
-        fVar4 = *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorGreen,0,1,fVar6,0);
+        fVar3 = *y;
       }
-      fVar4 = fVar4 + param_5;
-      *param_3 = fVar4;
+      fVar3 = fVar3 + charHeight;
+      *y = fVar3;
       if (this->m_yawCounterSteering != false) {
         sprintf(local_178,"YAW Counter Steering");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_178,&colorGreen,0,1,fVar7,0);
-        fVar4 = *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorGreen,0,1,fVar6,0);
+        fVar3 = *y;
       }
-      fVar4 = fVar4 + param_5;
+      fVar3 = fVar3 + charHeight;
     }
-    *param_3 = fVar4;
+    *y = fVar3;
   }
   return;
 }

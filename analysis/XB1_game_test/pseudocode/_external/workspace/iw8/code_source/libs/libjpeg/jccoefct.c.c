@@ -2,22 +2,22 @@
 
 // 143867400  start_pass_coef  (<external>/workspace/iw8/code_source/libs/libjpeg/jccoefct.c:101)
 
-void __cdecl start_pass_coef(jpeg_compress_struct *param_1,J_BUF_MODE param_2)
+void __cdecl start_pass_coef(jpeg_compress_struct *cinfo,J_BUF_MODE pass_mode)
 
 {
   jpeg_c_coef_controller *pjVar1;
   jpeg_c_coef_controller *pjVar2;
   int iVar3;
   
-  pjVar1 = param_1->coef;
+  pjVar1 = cinfo->coef;
   *(undefined4 *)&pjVar1[1].start_pass = 0;
-  pjVar2 = param_1->coef;
-  if (param_1->comps_in_scan < 2) {
-    if (*(uint *)&pjVar2[1].start_pass < param_1->total_iMCU_rows - 1) {
-      iVar3 = param_1->cur_comp_info[0]->v_samp_factor;
+  pjVar2 = cinfo->coef;
+  if (cinfo->comps_in_scan < 2) {
+    if (*(uint *)&pjVar2[1].start_pass < cinfo->total_iMCU_rows - 1) {
+      iVar3 = cinfo->cur_comp_info[0]->v_samp_factor;
     }
     else {
-      iVar3 = param_1->cur_comp_info[0]->last_row_height;
+      iVar3 = cinfo->cur_comp_info[0]->last_row_height;
     }
   }
   else {
@@ -25,32 +25,32 @@ void __cdecl start_pass_coef(jpeg_compress_struct *param_1,J_BUF_MODE param_2)
   }
   *(int *)((longlong)&pjVar2[1].compress_data + 4) = iVar3;
   *(undefined8 *)((longlong)&pjVar2[1].start_pass + 4) = 0;
-  if (param_2 == JBUF_PASS_THRU) {
+  if (pass_mode == JBUF_PASS_THRU) {
     if (pjVar1[7].start_pass != (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)0x0) {
-      param_1->err->msg_code = 4;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 4;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     pjVar1->compress_data = compress_data;
     return;
   }
-  if (param_2 == JBUF_CRANK_DEST) {
+  if (pass_mode == JBUF_CRANK_DEST) {
     if (pjVar1[7].start_pass == (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)0x0) {
-      param_1->err->msg_code = 4;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 4;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     pjVar1->compress_data = compress_output;
     return;
   }
-  if (param_2 != JBUF_SAVE_AND_PASS) {
-    param_1->err->msg_code = 4;
+  if (pass_mode != JBUF_SAVE_AND_PASS) {
+    cinfo->err->msg_code = 4;
                     /* WARNING: Could not recover jumptable at 0x000143867471. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     return;
   }
   if (pjVar1[7].start_pass == (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)0x0) {
-    param_1->err->msg_code = 4;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 4;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   pjVar1->compress_data = compress_first_pass;
   return;
@@ -59,7 +59,7 @@ void __cdecl start_pass_coef(jpeg_compress_struct *param_1,J_BUF_MODE param_2)
 
 // 143866840  compress_data  (<external>/workspace/iw8/code_source/libs/libjpeg/jccoefct.c:144)
 
-uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
+uchar __cdecl compress_data(jpeg_compress_struct *cinfo,uchar ***input_buf)
 
 {
   jpeg_c_coef_controller *pjVar1;
@@ -83,9 +83,9 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
   uint local_68;
   int local_64;
   
-  pjVar4 = param_1->coef;
-  uVar2 = param_1->total_iMCU_rows;
-  uVar16 = param_1->MCUs_per_row - 1;
+  pjVar4 = cinfo->coef;
+  uVar2 = cinfo->total_iMCU_rows;
+  uVar16 = cinfo->MCUs_per_row - 1;
   iVar10 = *(int *)&pjVar4[1].compress_data;
   if (iVar10 < *(int *)((longlong)&pjVar4[1].compress_data + 4)) {
     local_68 = *(uint *)((longlong)&pjVar4[1].start_pass + 4);
@@ -93,8 +93,8 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
       for (; local_68 <= uVar16; local_68 = local_68 + 1) {
         iVar14 = 0;
         local_64 = 0;
-        if (0 < param_1->comps_in_scan) {
-          ppjVar9 = param_1->cur_comp_info;
+        if (0 < cinfo->comps_in_scan) {
+          ppjVar9 = cinfo->cur_comp_info;
           do {
             pjVar5 = *ppjVar9;
             if (local_68 < uVar16) {
@@ -111,8 +111,8 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
               do {
                 if ((*(uint *)&pjVar4[1].start_pass < uVar2 - 1) ||
                    (iVar10 + iVar17 < pjVar5->last_row_height)) {
-                  (*param_1->fdct->forward_DCT)
-                            (param_1,pjVar5,param_2[pjVar5->component_index],
+                  (*cinfo->fdct->forward_DCT)
+                            (cinfo,pjVar5,input_buf[pjVar5->component_index],
                              (short (*) [64])(&pjVar4[2].start_pass)[iVar14],uVar15,iVar3 * local_68
                              ,uVar18);
                   iVar8 = pjVar5->MCU_width;
@@ -158,9 +158,9 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
             }
             ppjVar9 = ppjVar9 + 1;
             local_64 = local_64 + 1;
-          } while (local_64 < param_1->comps_in_scan);
+          } while (local_64 < cinfo->comps_in_scan);
         }
-        uVar7 = (*param_1->entropy->encode_mcu)(param_1,(short (**) [64])(pjVar4 + 2));
+        uVar7 = (*cinfo->entropy->encode_mcu)(cinfo,(short (**) [64])(pjVar4 + 2));
         if (uVar7 == '\0') {
           *(int *)&pjVar4[1].compress_data = iVar10;
           *(uint *)((longlong)&pjVar4[1].start_pass + 4) = local_68;
@@ -173,13 +173,13 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
     } while (iVar10 < *(int *)((longlong)&pjVar4[1].compress_data + 4));
   }
   *(int *)&pjVar4[1].start_pass = *(int *)&pjVar4[1].start_pass + 1;
-  pjVar4 = param_1->coef;
-  if (param_1->comps_in_scan < 2) {
-    if (*(uint *)&pjVar4[1].start_pass < param_1->total_iMCU_rows - 1) {
-      iVar10 = param_1->cur_comp_info[0]->v_samp_factor;
+  pjVar4 = cinfo->coef;
+  if (cinfo->comps_in_scan < 2) {
+    if (*(uint *)&pjVar4[1].start_pass < cinfo->total_iMCU_rows - 1) {
+      iVar10 = cinfo->cur_comp_info[0]->v_samp_factor;
     }
     else {
-      iVar10 = param_1->cur_comp_info[0]->last_row_height;
+      iVar10 = cinfo->cur_comp_info[0]->last_row_height;
     }
   }
   else {
@@ -193,7 +193,7 @@ uchar __cdecl compress_data(jpeg_compress_struct *param_1,uchar ***param_2)
 
 // 143866C00  compress_first_pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jccoefct.c:246)
 
-uchar __cdecl compress_first_pass(jpeg_compress_struct *param_1,uchar ***param_2)
+uchar __cdecl compress_first_pass(jpeg_compress_struct *cinfo,uchar ***input_buf)
 
 {
   short sVar1;
@@ -221,18 +221,18 @@ uchar __cdecl compress_first_pass(jpeg_compress_struct *param_1,uchar ***param_2
   ulonglong uVar23;
   int local_78;
   
-  pjVar4 = param_1->coef;
-  uVar20 = param_1->total_iMCU_rows - 1;
-  pjVar15 = param_1->comp_info;
+  pjVar4 = cinfo->coef;
+  uVar20 = cinfo->total_iMCU_rows - 1;
+  pjVar15 = cinfo->comp_info;
   local_78 = 0;
-  if (0 < param_1->num_components) {
-    pppuVar14 = param_2;
+  if (0 < cinfo->num_components) {
+    pppuVar14 = input_buf;
     do {
-      ppasVar8 = (*param_1->mem->access_virt_barray)
-                           ((jpeg_common_struct *)param_1,
+      ppasVar8 = (*cinfo->mem->access_virt_barray)
+                           ((jpeg_common_struct *)cinfo,
                             *(jvirt_barray_control **)
-                             ((longlong)pjVar4 + (0x70 - (longlong)param_2) + (longlong)pppuVar14),
-                            *(int *)&pjVar4[1].start_pass * pjVar15->v_samp_factor,
+                             ((longlong)pjVar4 + (0x70 - (longlong)input_buf) + (longlong)pppuVar14)
+                            ,*(int *)&pjVar4[1].start_pass * pjVar15->v_samp_factor,
                             pjVar15->v_samp_factor,'\x01');
       uVar18 = *(uint *)&pjVar4[1].start_pass;
       if (uVar18 < uVar20) {
@@ -255,7 +255,7 @@ uchar __cdecl compress_first_pass(jpeg_compress_struct *param_1,uchar ***param_2
       if (0 < (int)uVar12) {
         do {
           pasVar16 = *ppasVar21;
-          (*param_1->fdct->forward_DCT)(param_1,pjVar15,*pppuVar14,pasVar16,iVar22 * 8,0,uVar3);
+          (*cinfo->fdct->forward_DCT)(cinfo,pjVar15,*pppuVar14,pasVar16,iVar22 * 8,0,uVar3);
           if (0 < (int)uVar13) {
             pasVar16 = pasVar16 + uVar3;
             jzero_far(pasVar16,(longlong)(int)uVar13 << 7);
@@ -312,9 +312,9 @@ uchar __cdecl compress_first_pass(jpeg_compress_struct *param_1,uchar ***param_2
       pjVar15 = pjVar15 + 1;
       local_78 = local_78 + 1;
       pppuVar14 = pppuVar14 + 1;
-    } while (local_78 < param_1->num_components);
+    } while (local_78 < cinfo->num_components);
   }
-  uVar7 = compress_output(param_1,param_2);
+  uVar7 = compress_output(cinfo,input_buf);
   return uVar7;
 }
 
@@ -324,7 +324,7 @@ uchar __cdecl compress_first_pass(jpeg_compress_struct *param_1,uchar ***param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
+uchar __cdecl compress_output(jpeg_compress_struct *cinfo,uchar ***input_buf)
 
 {
   jpeg_c_coef_controller *pjVar1;
@@ -350,21 +350,21 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_98;
-  pjVar1 = param_1->coef;
+  pjVar1 = cinfo->coef;
   iVar13 = 0;
-  if (0 < param_1->comps_in_scan) {
+  if (0 < cinfo->comps_in_scan) {
     plVar12 = local_58;
     do {
-      lVar8 = *(longlong *)((longlong)param_1 + (0x148 - (longlong)local_58) + (longlong)plVar12);
+      lVar8 = *(longlong *)((longlong)cinfo + (0x148 - (longlong)local_58) + (longlong)plVar12);
       uVar17 = *(uint *)(lVar8 + 0xc);
-      ppasVar5 = (*param_1->mem->access_virt_barray)
-                           ((jpeg_common_struct *)param_1,
+      ppasVar5 = (*cinfo->mem->access_virt_barray)
+                           ((jpeg_common_struct *)cinfo,
                             (jvirt_barray_control *)(&pjVar1[7].start_pass)[*(int *)(lVar8 + 4)],
                             *(int *)&pjVar1[1].start_pass * uVar17,uVar17,'\0');
       iVar13 = iVar13 + 1;
       *plVar12 = (longlong)ppasVar5;
       plVar12 = plVar12 + 1;
-    } while (iVar13 < param_1->comps_in_scan);
+    } while (iVar13 < cinfo->comps_in_scan);
   }
   local_68 = *(uint *)&pjVar1[1].compress_data;
   uVar10 = (ulonglong)(int)local_68;
@@ -373,15 +373,15 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
     lVar8 = uVar10 * 8;
     do {
       uVar4 = (uint)uVar10;
-      if (uVar17 < param_1->MCUs_per_row) {
+      if (uVar17 < cinfo->MCUs_per_row) {
         do {
           lVar15 = 0;
           iVar13 = 0;
-          if (0 < param_1->comps_in_scan) {
+          if (0 < cinfo->comps_in_scan) {
             plVar12 = local_58;
             do {
               lVar2 = *(longlong *)
-                       ((longlong)plVar12 + (longlong)param_1 + (0x148 - (longlong)local_58));
+                       ((longlong)plVar12 + (longlong)cinfo + (0x148 - (longlong)local_58));
               iVar11 = 0;
               iVar14 = *(int *)(lVar2 + 0x34);
               uVar4 = iVar14 * uVar17;
@@ -410,9 +410,9 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
               }
               iVar13 = iVar13 + 1;
               plVar12 = plVar12 + 1;
-            } while (iVar13 < param_1->comps_in_scan);
+            } while (iVar13 < cinfo->comps_in_scan);
           }
-          uVar3 = (*param_1->entropy->encode_mcu)(param_1,(short (**) [64])(pjVar1 + 2));
+          uVar3 = (*cinfo->entropy->encode_mcu)(cinfo,(short (**) [64])(pjVar1 + 2));
           if (uVar3 == '\0') {
             *(uint *)&pjVar1[1].compress_data = local_68;
             *(uint *)((longlong)&pjVar1[1].start_pass + 4) = uVar17;
@@ -420,7 +420,7 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
           }
           uVar17 = uVar17 + 1;
           uVar4 = local_68;
-        } while (uVar17 < param_1->MCUs_per_row);
+        } while (uVar17 < cinfo->MCUs_per_row);
       }
       local_68 = uVar4 + 1;
       uVar10 = (ulonglong)local_68;
@@ -430,13 +430,13 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
     } while ((int)local_68 < *(int *)((longlong)&pjVar1[1].compress_data + 4));
   }
   *(int *)&pjVar1[1].start_pass = *(int *)&pjVar1[1].start_pass + 1;
-  pjVar1 = param_1->coef;
-  if (param_1->comps_in_scan < 2) {
-    if (*(uint *)&pjVar1[1].start_pass < param_1->total_iMCU_rows - 1) {
-      iVar13 = param_1->cur_comp_info[0]->v_samp_factor;
+  pjVar1 = cinfo->coef;
+  if (cinfo->comps_in_scan < 2) {
+    if (*(uint *)&pjVar1[1].start_pass < cinfo->total_iMCU_rows - 1) {
+      iVar13 = cinfo->cur_comp_info[0]->v_samp_factor;
     }
     else {
-      iVar13 = param_1->cur_comp_info[0]->last_row_height;
+      iVar13 = cinfo->cur_comp_info[0]->last_row_height;
     }
   }
   else {
@@ -450,58 +450,57 @@ uchar __cdecl compress_output(jpeg_compress_struct *param_1,uchar ***param_2)
 
 // 143867240  jinit_c_coef_controller  (<external>/workspace/iw8/code_source/libs/libjpeg/jccoefct.c:406)
 
-void __cdecl jinit_c_coef_controller(jpeg_compress_struct *param_1,uchar param_2)
+void __cdecl jinit_c_coef_controller(jpeg_compress_struct *cinfo,uchar need_full_buffer)
 
 {
-  uint uVar1;
-  jpeg_memory_mgr *pjVar2;
+  uint b;
+  jpeg_memory_mgr *pjVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  jpeg_c_coef_controller *pjVar5;
-  jvirt_barray_control *pjVar6;
-  _func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *p_Var7;
-  uint *puVar8;
-  int iVar9;
+  jpeg_c_coef_controller *pjVar4;
+  jvirt_barray_control *pjVar5;
+  _func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *p_Var6;
+  uint *puVar7;
+  int iVar8;
   
-  pjVar5 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0xc0);
-  param_1->coef = pjVar5;
-  pjVar5->start_pass = start_pass_coef;
-  if (param_2 == '\0') {
-    p_Var7 = (*param_1->mem->alloc_large)((jpeg_common_struct *)param_1,1,0x500);
-    pjVar5[2].start_pass = p_Var7;
-    pjVar5[2].compress_data =
-         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var7 + 0x80);
-    pjVar5[3].start_pass = p_Var7 + 0x100;
-    pjVar5[3].compress_data =
-         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var7 + 0x180);
-    pjVar5[4].start_pass = p_Var7 + 0x200;
-    pjVar5[4].compress_data =
-         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var7 + 0x280);
-    pjVar5[5].start_pass = p_Var7 + 0x300;
-    pjVar5[5].compress_data =
-         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var7 + 0x380);
-    pjVar5[6].start_pass = p_Var7 + 0x400;
-    pjVar5[6].compress_data =
-         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var7 + 0x480);
-    pjVar5[7].start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)0x0;
+  pjVar4 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0xc0);
+  cinfo->coef = pjVar4;
+  pjVar4->start_pass = start_pass_coef;
+  if (need_full_buffer == '\0') {
+    p_Var6 = (*cinfo->mem->alloc_large)((jpeg_common_struct *)cinfo,1,0x500);
+    pjVar4[2].start_pass = p_Var6;
+    pjVar4[2].compress_data =
+         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var6 + 0x80);
+    pjVar4[3].start_pass = p_Var6 + 0x100;
+    pjVar4[3].compress_data =
+         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var6 + 0x180);
+    pjVar4[4].start_pass = p_Var6 + 0x200;
+    pjVar4[4].compress_data =
+         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var6 + 0x280);
+    pjVar4[5].start_pass = p_Var6 + 0x300;
+    pjVar4[5].compress_data =
+         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var6 + 0x380);
+    pjVar4[6].start_pass = p_Var6 + 0x400;
+    pjVar4[6].compress_data =
+         (_func___cdecl_uchar_jpeg_compress_struct_ptr_uchar_ptr_ptr_ptr *)(p_Var6 + 0x480);
+    pjVar4[7].start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)0x0;
     return;
   }
-  iVar9 = 0;
-  if (0 < param_1->num_components) {
-    puVar8 = &param_1->comp_info->height_in_blocks;
-    pjVar5 = pjVar5 + 7;
+  iVar8 = 0;
+  if (0 < cinfo->num_components) {
+    puVar7 = &cinfo->comp_info->height_in_blocks;
+    pjVar4 = pjVar4 + 7;
     do {
-      uVar1 = puVar8[-5];
-      pjVar2 = param_1->mem;
-      uVar3 = jround_up(*puVar8,uVar1);
-      uVar4 = jround_up(puVar8[-1],puVar8[-6]);
-      pjVar6 = (*pjVar2->request_virt_barray)
-                         ((jpeg_common_struct *)param_1,1,'\0',uVar4,uVar3,uVar1);
-      pjVar5->start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)pjVar6;
-      iVar9 = iVar9 + 1;
-      pjVar5 = (jpeg_c_coef_controller *)&pjVar5->compress_data;
-      puVar8 = puVar8 + 0x18;
-    } while (iVar9 < param_1->num_components);
+      b = puVar7[-5];
+      pjVar1 = cinfo->mem;
+      uVar2 = jround_up(*puVar7,b);
+      uVar3 = jround_up(puVar7[-1],puVar7[-6]);
+      pjVar5 = (*pjVar1->request_virt_barray)((jpeg_common_struct *)cinfo,1,'\0',uVar3,uVar2,b);
+      pjVar4->start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_J_BUF_MODE *)pjVar5;
+      iVar8 = iVar8 + 1;
+      pjVar4 = (jpeg_c_coef_controller *)&pjVar4->compress_data;
+      puVar7 = puVar7 + 0x18;
+    } while (iVar8 < cinfo->num_components);
   }
   return;
 }

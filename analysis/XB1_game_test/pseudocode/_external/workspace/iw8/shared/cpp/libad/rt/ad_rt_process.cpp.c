@@ -41,31 +41,31 @@ ulong64 __cdecl AD_GetTimeUSec(void)
 // 1437E3900  AD_GetMSec  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:64)
 // global AD_TimerFrequency 156714fa0 HighGlobal ulong64 (8)
 
-ulong64 __cdecl AD_GetMSec(AD_RawTimerValue param_1)
+ulong64 __cdecl AD_GetMSec(AD_RawTimerValue t)
 
 {
-  return (param_1.v * 1000) / AD_TimerFrequency;
+  return (t.v * 1000) / AD_TimerFrequency;
 }
 
 
 // 1437E3A00  AD_GetUSec  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:70)
 // global AD_TimerFrequency 156714fa0 HighGlobal ulong64 (8)
 
-ulong64 __cdecl AD_GetUSec(AD_RawTimerValue param_1)
+ulong64 __cdecl AD_GetUSec(AD_RawTimerValue t)
 
 {
-  return (param_1.v * 1000000) / AD_TimerFrequency;
+  return (t.v * 1000000) / AD_TimerFrequency;
 }
 
 
 // 1437E3920  AD_GetMSecDelta  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:76)
 // global AD_TimerFrequency 156714fa0 HighGlobal ulong64 (8)
 
-ulong64 __cdecl AD_GetMSecDelta(AD_RawTimerValue param_1,AD_RawTimerValue param_2)
+ulong64 __cdecl AD_GetMSecDelta(AD_RawTimerValue t0,AD_RawTimerValue t1)
 
 {
-  if (param_1.v < param_2.v) {
-    return ((param_2.v - param_1.v) * 1000) / AD_TimerFrequency;
+  if (t0.v < t1.v) {
+    return ((t1.v - t0.v) * 1000) / AD_TimerFrequency;
   }
   return 0;
 }
@@ -74,11 +74,11 @@ ulong64 __cdecl AD_GetMSecDelta(AD_RawTimerValue param_1,AD_RawTimerValue param_
 // 1437E3A20  AD_GetUSecDelta  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:86)
 // global AD_TimerFrequency 156714fa0 HighGlobal ulong64 (8)
 
-ulong64 __cdecl AD_GetUSecDelta(AD_RawTimerValue param_1,AD_RawTimerValue param_2)
+ulong64 __cdecl AD_GetUSecDelta(AD_RawTimerValue t0,AD_RawTimerValue t1)
 
 {
-  if (param_1.v < param_2.v) {
-    return ((param_2.v - param_1.v) * 1000000) / AD_TimerFrequency;
+  if (t0.v < t1.v) {
+    return ((t1.v - t0.v) * 1000000) / AD_TimerFrequency;
   }
   return 0;
 }
@@ -87,11 +87,11 @@ ulong64 __cdecl AD_GetUSecDelta(AD_RawTimerValue param_1,AD_RawTimerValue param_
 // 1437E3950  AD_GetSampleDelta  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:96)
 // global AD_TimerFrequency 156714fa0 HighGlobal ulong64 (8)
 
-ulong64 __cdecl AD_GetSampleDelta(ulong64 param_1,AD_RawTimerValue param_2,AD_RawTimerValue param_3)
+ulong64 __cdecl AD_GetSampleDelta(ulong64 rate,AD_RawTimerValue t0,AD_RawTimerValue t1)
 
 {
-  if (param_2.v < param_3.v) {
-    return ((param_3.v - param_2.v) * param_1) / AD_TimerFrequency;
+  if (t0.v < t1.v) {
+    return ((t1.v - t0.v) * rate) / AD_TimerFrequency;
   }
   return 0;
 }
@@ -160,13 +160,13 @@ void __cdecl _dynamic_initializer_for__s_eventPool__(void)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ProcessInit(AD_RT_Options *param_1)
+void __cdecl AD_ProcessInit(AD_RT_Options *options)
 
 {
   LARGE_INTEGER local_res8 [4];
   
-  s_spawnExternalThread = param_1->externalSpawnThread;
-  s_cleanupExternalThread = param_1->externalCleanupThread;
+  s_spawnExternalThread = options->externalSpawnThread;
+  s_cleanupExternalThread = options->externalCleanupThread;
   QueryPerformanceFrequency(local_res8);
   AD_TimerFrequency = local_res8[0].QuadPart;
   s_threadContextPool.m_firstFree = s_threadContextPool.m_objectPool;
@@ -209,14 +209,14 @@ void __cdecl AD_ProcessDestroy(void)
 
 // 1437E3B60  AD_InterlockedIncrement  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:223)
 
-int __cdecl AD_InterlockedIncrement(long *param_1)
+int __cdecl AD_InterlockedIncrement(long *addend)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = *param_1 + 1;
+  iVar1 = *addend;
+  *addend = *addend + 1;
   UNLOCK();
   return iVar1 + 1;
 }
@@ -224,14 +224,14 @@ int __cdecl AD_InterlockedIncrement(long *param_1)
 
 // 1437E3B40  AD_InterlockedDecrement  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:229)
 
-int __cdecl AD_InterlockedDecrement(long *param_1)
+int __cdecl AD_InterlockedDecrement(long *addend)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = *param_1 + -1;
+  iVar1 = *addend;
+  *addend = *addend + -1;
   UNLOCK();
   return iVar1 + -1;
 }
@@ -239,44 +239,44 @@ int __cdecl AD_InterlockedDecrement(long *param_1)
 
 // 1437E3B20  AD_InterlockedAdd  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:235)
 
-int __cdecl AD_InterlockedAdd(long *param_1,long param_2)
+int __cdecl AD_InterlockedAdd(long *addend,long val)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = *param_1 + param_2;
+  iVar1 = *addend;
+  *addend = *addend + val;
   UNLOCK();
-  return iVar1 + param_2;
+  return iVar1 + val;
 }
 
 
 // 1437E3B70  AD_InterlockedSubtract  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:241)
 
-int __cdecl AD_InterlockedSubtract(long *param_1,long param_2)
+int __cdecl AD_InterlockedSubtract(long *addend,long val)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = *param_1 + -param_2;
+  iVar1 = *addend;
+  *addend = *addend + -val;
   UNLOCK();
-  return iVar1 + -param_2;
+  return iVar1 + -val;
 }
 
 
 // 1437E3B50  AD_InterlockedExchange  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:247)
 
-int __cdecl AD_InterlockedExchange(long *param_1,long param_2)
+int __cdecl AD_InterlockedExchange(long *destination,long value)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = param_2;
+  iVar1 = *destination;
+  *destination = value;
   UNLOCK();
   return iVar1;
 }
@@ -284,16 +284,16 @@ int __cdecl AD_InterlockedExchange(long *param_1,long param_2)
 
 // 1437E3B30  AD_InterlockedCompareExchange  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:253)
 
-int __cdecl AD_InterlockedCompareExchange(long *param_1,long param_2,long param_3)
+int __cdecl AD_InterlockedCompareExchange(long *destination,long value,long comperand)
 
 {
   int iVar1;
   
   LOCK();
-  iVar1 = *param_1;
-  if (param_3 == iVar1) {
-    *param_1 = param_2;
-    iVar1 = param_3;
+  iVar1 = *destination;
+  if (comperand == iVar1) {
+    *destination = value;
+    iVar1 = comperand;
   }
   UNLOCK();
   return iVar1;
@@ -304,12 +304,12 @@ int __cdecl AD_InterlockedCompareExchange(long *param_1,long param_2,long param_
 
 /* void __cdecl AD_Sleep(int) */
 
-void __cdecl AD_Sleep(int param_1)
+void __cdecl AD_Sleep(int msec)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001437e4040. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  Sleep(param_1);
+  Sleep(msec);
   return;
 }
 
@@ -343,7 +343,7 @@ AD_IntrusiveObjectPool<AD_ThreadContext,2,16>::~AD_IntrusiveObjectPool<AD_Thread
 // ptradd PTRSUB 14888d090 0 1
 // ptradd PTRSUB 14888d090 0 1
 
-AD_Event * __cdecl AD_CreateEvent(uint param_1,ulong64 param_2,bool param_3)
+AD_Event * __cdecl AD_CreateEvent(uint numFlags,ulong64 initialState,bool manualReset)
 
 {
   AD_Event **ppAVar1;
@@ -354,7 +354,7 @@ AD_Event * __cdecl AD_CreateEvent(uint param_1,ulong64 param_2,bool param_3)
   AD_Event *pAVar6;
   
   pAVar2 = s_eventPool.m_firstFree;
-  if (0x40 < param_1) {
+  if (0x40 < numFlags) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"numFlags <= AD_MaxEventFlags",
@@ -365,9 +365,9 @@ AD_Event * __cdecl AD_CreateEvent(uint param_1,ulong64 param_2,bool param_3)
     ppAVar1 = &(s_eventPool.m_firstFree)->next;
     s_eventPool.m_firstFree = (s_eventPool.m_firstFree)->next;
     *ppAVar1 = (AD_Event *)0x0;
-    pAVar2->numFlags = param_1;
-    pAVar2->manualReset = param_3;
-    if (param_1 == 0) {
+    pAVar2->numFlags = numFlags;
+    pAVar2->manualReset = manualReset;
+    if (numFlags == 0) {
       return pAVar2;
     }
     uVar5 = 1;
@@ -380,12 +380,13 @@ AD_Event * __cdecl AD_CreateEvent(uint param_1,ulong64 param_2,bool param_3)
                            ASSERT_TYPE_ASSERT,"bit < AD_MaxEventFlags","bit < AD_MaxEventFlags");
       }
       pvVar3 = CreateEventExW((LPSECURITY_ATTRIBUTES)0x0,(LPCWSTR)0x0,
-                              -(uint)((uVar5 & param_2) != 0) & 2 | (uint)param_3,0x100002);
+                              -(uint)((uVar5 & initialState) != 0) & 2 | (uint)manualReset,0x100002)
+      ;
       *(HANDLE *)pAVar6 = pvVar3;
       if (pvVar3 == (HANDLE)0x0) break;
       uVar4 = uVar4 + 1;
       uVar5 = uVar5 << 1 | (ulonglong)((longlong)uVar5 < 0);
-      if (param_1 <= uVar4) {
+      if (numFlags <= uVar4) {
         return pAVar2;
       }
     }
@@ -403,7 +404,7 @@ AD_Event * __cdecl AD_CreateEvent(uint param_1,ulong64 param_2,bool param_3)
 // 1437E36E0  AD_DestroyEvent  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:360)
 // global s_eventPool 14888d090 HighGlobal AD_Event * (8)
 
-void __cdecl AD_DestroyEvent(AD_Event *param_1)
+void __cdecl AD_DestroyEvent(AD_Event *evt)
 
 {
   void **ppvVar1;
@@ -411,16 +412,16 @@ void __cdecl AD_DestroyEvent(AD_Event *param_1)
   ulonglong uVar3;
   uint uVar4;
   
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
   uVar3 = 0;
-  if (param_1->numFlags != 0) {
+  if (evt->numFlags != 0) {
     do {
-      ppvVar1 = param_1->eventHandle + uVar3;
-      if (param_1->eventHandle[uVar3] == (void *)0x0) {
+      ppvVar1 = evt->eventHandle + uVar3;
+      if (evt->eventHandle[uVar3] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x176,
                            ASSERT_TYPE_ASSERT,"evt->eventHandle[i] != nullptr",
@@ -436,12 +437,12 @@ void __cdecl AD_DestroyEvent(AD_Event *param_1)
       uVar4 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar4;
       *ppvVar1 = (void *)0x0;
-    } while (uVar4 < param_1->numFlags);
+    } while (uVar4 < evt->numFlags);
   }
-  if (param_1->next == (AD_Event *)0x0) {
-    memset(param_1,0,0x210);
-    param_1->next = s_eventPool.m_firstFree;
-    s_eventPool.m_firstFree = param_1;
+  if (evt->next == (AD_Event *)0x0) {
+    memset(evt,0,0x210);
+    evt->next = s_eventPool.m_firstFree;
+    s_eventPool.m_firstFree = evt;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -452,22 +453,22 @@ void __cdecl AD_DestroyEvent(AD_Event *param_1)
 
 // 1437E3ED0  AD_SignalEventFlags  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:392)
 
-void __cdecl AD_SignalEventFlags(AD_Event *param_1,ulong64 param_2)
+void __cdecl AD_SignalEventFlags(AD_Event *evt,ulong64 flags)
 
 {
   BOOL BVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
   uVar3 = 0;
-  if (param_1->numFlags != 0) {
+  if (evt->numFlags != 0) {
     do {
-      if (param_1->eventHandle[uVar3] == (void *)0x0) {
+      if (evt->eventHandle[uVar3] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x195,
                            ASSERT_TYPE_ASSERT,"evt->eventHandle[i] != nullptr",
@@ -478,8 +479,8 @@ void __cdecl AD_SignalEventFlags(AD_Event *param_1,ulong64 param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x1a,
                            ASSERT_TYPE_ASSERT,"bit < AD_MaxEventFlags","bit < AD_MaxEventFlags");
       }
-      if (((param_2 >> (uVar3 & 0x3f) & 1) != 0) &&
-         (BVar1 = SetEvent(param_1->eventHandle[uVar3]), BVar1 == 0)) {
+      if (((flags >> (uVar3 & 0x3f) & 1) != 0) &&
+         (BVar1 = SetEvent(evt->eventHandle[uVar3]), BVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x19c,
                            ASSERT_TYPE_ASSERT,"( SetEvent( evt->eventHandle[i] ) ) != ( 0 )",
@@ -487,7 +488,7 @@ void __cdecl AD_SignalEventFlags(AD_Event *param_1,ulong64 param_2)
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->numFlags);
+    } while (uVar2 < evt->numFlags);
   }
   return;
 }
@@ -495,22 +496,22 @@ void __cdecl AD_SignalEventFlags(AD_Event *param_1,ulong64 param_2)
 
 // 1437E3D60  AD_ResetEventFlags  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:420)
 
-void __cdecl AD_ResetEventFlags(AD_Event *param_1,ulong64 param_2)
+void __cdecl AD_ResetEventFlags(AD_Event *evt,ulong64 newState)
 
 {
   BOOL BVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
   uVar3 = 0;
-  if (param_1->numFlags != 0) {
+  if (evt->numFlags != 0) {
     do {
-      if (param_1->eventHandle[uVar3] == (void *)0x0) {
+      if (evt->eventHandle[uVar3] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1b1,
                            ASSERT_TYPE_ASSERT,"evt->eventHandle[i] != nullptr",
@@ -521,8 +522,8 @@ void __cdecl AD_ResetEventFlags(AD_Event *param_1,ulong64 param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x1a,
                            ASSERT_TYPE_ASSERT,"bit < AD_MaxEventFlags","bit < AD_MaxEventFlags");
       }
-      if (((param_2 >> (uVar3 & 0x3f) & 1) == 0) &&
-         (BVar1 = ResetEvent(param_1->eventHandle[uVar3]), BVar1 == 0)) {
+      if (((newState >> (uVar3 & 0x3f) & 1) == 0) &&
+         (BVar1 = ResetEvent(evt->eventHandle[uVar3]), BVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1b8,
                            ASSERT_TYPE_ASSERT,"( ResetEvent( evt->eventHandle[i] ) ) != ( 0 )",
@@ -530,7 +531,7 @@ void __cdecl AD_ResetEventFlags(AD_Event *param_1,ulong64 param_2)
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->numFlags);
+    } while (uVar2 < evt->numFlags);
   }
   return;
 }
@@ -540,7 +541,8 @@ void __cdecl AD_ResetEventFlags(AD_Event *param_1,ulong64 param_2)
 
 uint __cdecl
 AD_BuildHandleArrayFromFlags
-          (uint param_1,void **param_2,ulong64 param_3,void **param_4,uint *param_5)
+          (uint numFlags,void **srcFlagsAry,ulong64 flags,void **awaitFlagsAry,uint *awaitIndexesAry
+          )
 
 {
   uint uVar1;
@@ -550,10 +552,10 @@ AD_BuildHandleArrayFromFlags
   
   uVar2 = 0;
   uVar3 = uVar2;
-  if (param_1 != 0) {
+  if (numFlags != 0) {
     uVar4 = 1;
     do {
-      if (*param_2 == (void *)0x0) {
+      if (*srcFlagsAry == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1c6,
                            ASSERT_TYPE_ASSERT,"srcFlagsAry[i] != nullptr",
@@ -565,15 +567,15 @@ AD_BuildHandleArrayFromFlags
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x1a,
                            ASSERT_TYPE_ASSERT,"bit < AD_MaxEventFlags","bit < AD_MaxEventFlags");
       }
-      if ((param_3 & uVar4) != 0) {
-        param_4[uVar3] = *param_2;
-        param_5[uVar3] = uVar1;
+      if ((flags & uVar4) != 0) {
+        awaitFlagsAry[uVar3] = *srcFlagsAry;
+        awaitIndexesAry[uVar3] = uVar1;
         uVar3 = (ulonglong)((int)uVar3 + 1);
       }
       uVar2 = (ulonglong)(uVar1 + 1);
       uVar4 = uVar4 << 1 | (ulonglong)((longlong)uVar4 < 0);
-      param_2 = param_2 + 1;
-    } while (uVar1 + 1 < param_1);
+      srcFlagsAry = srcFlagsAry + 1;
+    } while (uVar1 + 1 < numFlags);
   }
   return (uint)uVar3;
 }
@@ -585,7 +587,7 @@ AD_BuildHandleArrayFromFlags
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-AD_AwaitAnyEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 param_4)
+AD_AwaitAnyEventFlags(AD_Event *evt,ulong64 flags,uint timeoutMs,ulong64 timeoutFlags)
 
 {
   uint uVar1;
@@ -601,26 +603,25 @@ AD_AwaitAnyEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_398;
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
-  if (param_2 == 0) {
+  if (flags == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"flags != 0","flags != 0");
   }
-  uVar1 = AD_BuildHandleArrayFromFlags
-                    (param_1->numFlags,param_1->eventHandle,param_2,local_248,local_348);
+  uVar1 = AD_BuildHandleArrayFromFlags(evt->numFlags,evt->eventHandle,flags,local_248,local_348);
   uVar4 = (ulonglong)uVar1;
   uVar7 = 0;
   if (uVar1 != 0) {
-    if (param_3 == 0xffffffff) {
-      param_3 = 0xffffffff;
+    if (timeoutMs == 0xffffffff) {
+      timeoutMs = 0xffffffff;
     }
-    uVar2 = WaitForMultipleObjectsEx(uVar1,local_248,0,param_3,0);
-    uVar7 = param_4;
+    uVar2 = WaitForMultipleObjectsEx(uVar1,local_248,0,timeoutMs,0);
+    uVar7 = timeoutFlags;
     if (uVar2 != 0x102) {
       uVar7 = 0;
       if (uVar1 <= uVar2) {
@@ -631,14 +632,14 @@ AD_AwaitAnyEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
                            "waitResult < WAIT_OBJECT_0 + numAwaitFlags");
       }
       while (uVar2 < (uint)uVar4) {
-        uVar1 = param_1->numFlags;
+        uVar1 = evt->numFlags;
         uVar4 = 0;
         uVar3 = 0;
         uVar7 = uVar7 | 1L << ((ulonglong)local_348[uVar2] & 0x3f);
-        param_2 = param_2 & ~(1L << ((ulonglong)local_348[uVar2] & 0x3f));
+        flags = flags & ~(1L << ((ulonglong)local_348[uVar2] & 0x3f));
         if (uVar1 != 0) {
           uVar6 = 1;
-          ppvVar5 = param_1->eventHandle;
+          ppvVar5 = evt->eventHandle;
           do {
             if (*ppvVar5 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -652,7 +653,7 @@ AD_AwaitAnyEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
                                  ASSERT_TYPE_ASSERT,"bit < AD_MaxEventFlags",
                                  "bit < AD_MaxEventFlags");
             }
-            if ((param_2 & uVar6) != 0) {
+            if ((flags & uVar6) != 0) {
               local_248[uVar4] = *ppvVar5;
               local_348[uVar4] = uVar3;
               uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -679,7 +680,7 @@ AD_AwaitAnyEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-AD_AwaitAllEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 param_4)
+AD_AwaitAllEventFlags(AD_Event *evt,ulong64 flags,uint timeoutMs,ulong64 timeoutFlags)
 
 {
   uint nCount;
@@ -690,28 +691,27 @@ AD_AwaitAllEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_358;
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
-  if (param_2 != 0) {
-    nCount = AD_BuildHandleArrayFromFlags
-                       (param_1->numFlags,param_1->eventHandle,param_2,local_228,local_328);
+  if (flags != 0) {
+    nCount = AD_BuildHandleArrayFromFlags(evt->numFlags,evt->eventHandle,flags,local_228,local_328);
     if (nCount == 0) {
-      if (param_2 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x25d,
                            ASSERT_TYPE_ASSERT,"result == flags","result == flags");
       }
-      param_4 = 0;
+      timeoutFlags = 0;
     }
     else {
-      if (param_3 == 0xffffffff) {
-        param_3 = 0xffffffff;
+      if (timeoutMs == 0xffffffff) {
+        timeoutMs = 0xffffffff;
       }
-      DVar1 = WaitForMultipleObjectsEx(nCount,local_228,1,param_3,0);
-      if ((DVar1 != 0x102) && (param_4 = param_2, nCount <= DVar1)) {
+      DVar1 = WaitForMultipleObjectsEx(nCount,local_228,1,timeoutMs,0);
+      if ((DVar1 != 0x102) && (timeoutFlags = flags, nCount <= DVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x256,
                            ASSERT_TYPE_ASSERT,
@@ -719,7 +719,7 @@ AD_AwaitAllEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
                            "waitResult < WAIT_OBJECT_0 + numAwaitFlags");
       }
     }
-    return param_4;
+    return timeoutFlags;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x22b,
@@ -729,21 +729,21 @@ AD_AwaitAllEventFlags(AD_Event *param_1,ulong64 param_2,uint param_3,ulong64 par
 
 // 1437E3870  AD_GetEventHandleForFlag  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:612)
 
-void * __cdecl AD_GetEventHandleForFlag(AD_Event *param_1,uint param_2)
+void * __cdecl AD_GetEventHandleForFlag(AD_Event *evt,uint flagIndex)
 
 {
-  if (param_1 == (AD_Event *)0x0) {
+  if (evt == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"evt","evt");
   }
-  if (0x3f < param_2) {
+  if (0x3f < flagIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"flagIndex < AD_MaxEventFlags",
                        "flagIndex < AD_MaxEventFlags");
   }
-  return param_1->eventHandle[param_2];
+  return evt->eventHandle[flagIndex];
 }
 
 
@@ -753,9 +753,9 @@ void * __cdecl AD_GetEventHandleForFlag(AD_Event *param_1,uint param_2)
 // ptradd PTRSUB 14888af70 24 1
 
 AD_ThreadContext * __cdecl
-AD_InitThread(Name param_1,void *param_2,int param_3,_func___cdecl_void_void_ptr_int *param_4,
-             _func___cdecl_void_void_ptr_int *param_5,Priority param_6,CPUAffinity param_7,
-             AD_ThreadOptions param_8)
+AD_InitThread(Name threadName,void *payload,int arg,_func___cdecl_void_void_ptr_int *threadFunc,
+             _func___cdecl_void_void_ptr_int *threadTerminator,Priority threadPriority,
+             CPUAffinity threadCPUAffinity,AD_ThreadOptions opts)
 
 {
   Priority *pPVar1;
@@ -765,17 +765,17 @@ AD_InitThread(Name param_1,void *param_2,int param_3,_func___cdecl_void_void_ptr
   if (s_threadContextPool.m_firstFree != (AD_ThreadContext *)0x0) {
     pPVar1 = &(s_threadContextPool.m_firstFree)->priority;
     s_threadContextPool.m_firstFree = (s_threadContextPool.m_firstFree)->next;
-    *pPVar1 = param_6;
+    *pPVar1 = threadPriority;
     pAVar2->next = (AD_ThreadContext *)0x0;
     pAVar2->threadHandle = (void *)0x0;
     pAVar2->threadID = 0;
-    pAVar2->terminateFunc = param_5;
-    pAVar2->options = param_8;
-    pAVar2->cpuAffinity = param_7;
-    pAVar2->payload = param_2;
-    pAVar2->arg = param_3;
-    pAVar2->func = param_4;
-    pAVar2->threadName = param_1;
+    pAVar2->terminateFunc = threadTerminator;
+    pAVar2->options = opts;
+    pAVar2->cpuAffinity = threadCPUAffinity;
+    pAVar2->payload = payload;
+    pAVar2->arg = arg;
+    pAVar2->func = threadFunc;
+    pAVar2->threadName = threadName;
     return pAVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -788,7 +788,7 @@ AD_InitThread(Name param_1,void *param_2,int param_3,_func___cdecl_void_void_ptr
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ThreadInitCOM(AD_ThreadOptions param_1)
+void __cdecl AD_ThreadInitCOM(AD_ThreadOptions options)
 
 {
   code *pcVar1;
@@ -796,9 +796,9 @@ void __cdecl AD_ThreadInitCOM(AD_ThreadOptions param_1)
   AD_LogCategory AVar3;
   DWORD dwCoInit;
   
-  if (param_1 - InitCOMMultithreaded < 2) {
+  if (options - InitCOMMultithreaded < 2) {
     dwCoInit = 0;
-    if (param_1 == InitCOMApartment) {
+    if (options == InitCOMApartment) {
       dwCoInit = 2;
     }
     HVar2 = CoInitializeEx((LPVOID)0x0,dwCoInit);
@@ -825,10 +825,10 @@ void __cdecl AD_ThreadInitCOM(AD_ThreadOptions param_1)
 
 // 1437E4200  AD_ThreadDestroyCOM  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:679)
 
-void __cdecl AD_ThreadDestroyCOM(AD_ThreadOptions param_1)
+void __cdecl AD_ThreadDestroyCOM(AD_ThreadOptions options)
 
 {
-  if (param_1 - InitCOMMultithreaded < 2) {
+  if (options - InitCOMMultithreaded < 2) {
                     /* WARNING: Could not recover jumptable at 0x0001437e4208. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     CoUninitialize();
@@ -842,7 +842,7 @@ void __cdecl AD_ThreadDestroyCOM(AD_ThreadOptions param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ActualThreadMain(void *param_1)
+void __cdecl AD_ActualThreadMain(void *userData)
 
 {
   code *pcVar1;
@@ -850,15 +850,15 @@ void __cdecl AD_ActualThreadMain(void *param_1)
   AD_LogCategory AVar3;
   DWORD dwCoInit;
   
-  if (param_1 == (void *)0x0) {
+  if (userData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"userData","userData");
   }
   Sleep(1);
-  if (*(int *)((longlong)param_1 + 0x14) - 1U < 2) {
+  if (*(int *)((longlong)userData + 0x14) - 1U < 2) {
     dwCoInit = 0;
-    if (*(int *)((longlong)param_1 + 0x14) == 2) {
+    if (*(int *)((longlong)userData + 0x14) == 2) {
       dwCoInit = 2;
     }
     HVar2 = CoInitializeEx((LPVOID)0x0,dwCoInit);
@@ -879,14 +879,14 @@ void __cdecl AD_ActualThreadMain(void *param_1)
       }
     }
   }
-  if (*(longlong *)((longlong)param_1 + 0x30) == 0) {
+  if (*(longlong *)((longlong)userData + 0x30) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"target->func != nullptr","target->func != nullptr");
   }
-  (**(code **)((longlong)param_1 + 0x30))
-            (*(undefined8 *)((longlong)param_1 + 0x20),*(undefined4 *)((longlong)param_1 + 0x28));
-  if (*(int *)((longlong)param_1 + 0x14) - 1U < 2) {
+  (**(code **)((longlong)userData + 0x30))
+            (*(undefined8 *)((longlong)userData + 0x20),*(undefined4 *)((longlong)userData + 0x28));
+  if (*(int *)((longlong)userData + 0x14) - 1U < 2) {
     CoUninitialize();
   }
                     /* WARNING: Could not recover jumptable at 0x0001437e2da7. Too many branches */
@@ -898,10 +898,10 @@ void __cdecl AD_ActualThreadMain(void *param_1)
 
 // 1437E3B80  AD_NativeThreadMain  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:717)
 
-uint __cdecl AD_NativeThreadMain(void *param_1)
+uint __cdecl AD_NativeThreadMain(void *userData)
 
 {
-  AD_ActualThreadMain(param_1);
+  AD_ActualThreadMain(userData);
   return 0;
 }
 
@@ -910,12 +910,12 @@ uint __cdecl AD_NativeThreadMain(void *param_1)
 // global s_spawnExternalThread 156714fa8 HighGlobal _func___cdecl_void_ptr_Name__func___cdecl_void_void_ptr_ptr_void_ptr * (8)
 // global s_cleanupExternalThread 156714fb0 HighGlobal _func___cdecl_void_Name * (8)
 
-void __cdecl AD_SpawnThread(AD_ThreadContext *param_1)
+void __cdecl AD_SpawnThread(AD_ThreadContext *target)
 
 {
   void *pvVar1;
   
-  if (param_1 == (AD_ThreadContext *)0x0) {
+  if (target == (AD_ThreadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x2da,
                        ASSERT_TYPE_ASSERT,"target","target");
@@ -928,12 +928,12 @@ void __cdecl AD_SpawnThread(AD_ThreadContext *param_1)
                          ASSERT_TYPE_ASSERT,"s_cleanupExternalThread != nullptr",
                          "s_cleanupExternalThread != nullptr");
     }
-    pvVar1 = (*s_spawnExternalThread)(param_1->threadName,AD_ActualThreadMain,param_1);
-    param_1->threadHandle = pvVar1;
+    pvVar1 = (*s_spawnExternalThread)(target->threadName,AD_ActualThreadMain,target);
+    target->threadHandle = pvVar1;
     return;
   }
-  pvVar1 = (void *)_beginthreadex((void *)0x0,0,AD_NativeThreadMain,param_1,0,&param_1->threadID);
-  param_1->threadHandle = pvVar1;
+  pvVar1 = (void *)_beginthreadex((void *)0x0,0,AD_NativeThreadMain,target,0,&target->threadID);
+  target->threadHandle = pvVar1;
   if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x2ee,
@@ -946,22 +946,22 @@ void __cdecl AD_SpawnThread(AD_ThreadContext *param_1)
 
 // 1437E4170  AD_TerminateThread  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_process.cpp:776)
 
-void __cdecl AD_TerminateThread(AD_ThreadContext *param_1)
+void __cdecl AD_TerminateThread(AD_ThreadContext *target)
 
 {
-  if (param_1 == (AD_ThreadContext *)0x0) {
+  if (target == (AD_ThreadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x309,
                        ASSERT_TYPE_ASSERT,"target","target");
   }
-  if (param_1->terminateFunc == (_func___cdecl_void_void_ptr_int *)0x0) {
+  if (target->terminateFunc == (_func___cdecl_void_void_ptr_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"target->terminateFunc","target->terminateFunc");
   }
                     /* WARNING: Could not recover jumptable at 0x0001437e41df. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->terminateFunc)(param_1->payload,param_1->arg);
+  (*target->terminateFunc)(target->payload,target->arg);
   return;
 }
 
@@ -971,10 +971,10 @@ void __cdecl AD_TerminateThread(AD_ThreadContext *param_1)
 // global s_spawnExternalThread 156714fa8 HighGlobal _func___cdecl_void_ptr_Name__func___cdecl_void_void_ptr_ptr_void_ptr * (8)
 // global s_threadContextPool 14888af70 HighGlobal AD_ThreadContext * (8)
 
-void __cdecl AD_CleanupThread(AD_ThreadContext *param_1)
+void __cdecl AD_CleanupThread(AD_ThreadContext *target)
 
 {
-  if (param_1 == (AD_ThreadContext *)0x0) {
+  if (target == (AD_ThreadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_process.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"target","target");
@@ -987,30 +987,30 @@ void __cdecl AD_CleanupThread(AD_ThreadContext *param_1)
                          ASSERT_TYPE_ASSERT,"s_spawnExternalThread != nullptr",
                          "s_spawnExternalThread != nullptr");
     }
-    (*s_cleanupExternalThread)(param_1->threadName);
+    (*s_cleanupExternalThread)(target->threadName);
   }
-  if (param_1->threadHandle != (HANDLE)0x0) {
-    WaitForSingleObject(param_1->threadHandle,0xffffffff);
-    param_1->threadHandle = (void *)0x0;
+  if (target->threadHandle != (HANDLE)0x0) {
+    WaitForSingleObject(target->threadHandle,0xffffffff);
+    target->threadHandle = (void *)0x0;
   }
-  if (param_1->next != (AD_ThreadContext *)0x0) {
+  if (target->next != (AD_ThreadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",299,
                        ASSERT_TYPE_ASSERT,"!evt->next","!evt->next");
   }
-  param_1->next = (AD_ThreadContext *)0x0;
-  param_1->threadHandle = (void *)0x0;
-  param_1->threadID = 0;
-  param_1->options = None;
-  param_1->priority = Lowest;
-  param_1->cpuAffinity = ~All;
-  param_1->payload = (void *)0x0;
-  *(undefined8 *)&param_1->arg = 0;
-  param_1->func = (_func___cdecl_void_void_ptr_int *)0x0;
-  param_1->terminateFunc = (_func___cdecl_void_void_ptr_int *)0x0;
-  *(undefined8 *)&param_1->threadName = 0;
-  param_1->next = s_threadContextPool.m_firstFree;
-  s_threadContextPool.m_firstFree = param_1;
+  target->next = (AD_ThreadContext *)0x0;
+  target->threadHandle = (void *)0x0;
+  target->threadID = 0;
+  target->options = None;
+  target->priority = Lowest;
+  target->cpuAffinity = ~All;
+  target->payload = (void *)0x0;
+  *(undefined8 *)&target->arg = 0;
+  target->func = (_func___cdecl_void_void_ptr_int *)0x0;
+  target->terminateFunc = (_func___cdecl_void_void_ptr_int *)0x0;
+  *(undefined8 *)&target->threadName = 0;
+  target->next = s_threadContextPool.m_firstFree;
+  s_threadContextPool.m_firstFree = target;
   return;
 }
 

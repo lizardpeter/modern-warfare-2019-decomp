@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdCounter * __thiscall bdCounter::bdCounter(bdCounter *this,bdRemoteTaskManager *param_1)
+bdCounter * __thiscall bdCounter::bdCounter(bdCounter *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -28,36 +28,37 @@ void __thiscall bdCounter::~bdCounter(bdCounter *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCounter::incrementCounters(bdCounter *this,bdCounterValue *param_1,uint param_2)
+bdCounter::incrementCounters(bdCounter *this,bdCounterValue *counterIncrements,uint numEntries)
 
 {
   bdLobbyErrorCode bVar1;
-  bdSerializable *pbVar2;
-  ulonglong uVar3;
+  bdSerializable *param;
+  ulonglong uVar2;
   undefined4 in_register_00000084;
   uint in_R9D;
   bdTaskParams local_58;
   
-  uVar3 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
+  uVar2 = (ulonglong)in_R9D;
+  *(undefined8 *)counterIncrements = 0;
   bdTaskParams::bdTaskParams(&local_58,'\x17','\x01',0x400,0xffff);
   if (in_R9D != 0) {
-    pbVar2 = (bdSerializable *)(CONCAT44(in_register_00000084,param_2) + 0x10);
+    param = (bdSerializable *)(CONCAT44(in_register_00000084,numEntries) + 0x10);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar2);
-      pbVar2 = pbVar2 + 2;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = param + 2;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)counterIncrements,
+                     &local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","counters",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcounter\\bdcounter.cpp"
                  ,"bdCounter::incrementCounters",0x2f,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)counterIncrements;
 }
 
 
@@ -66,7 +67,7 @@ bdCounter::incrementCounters(bdCounter *this,bdCounterValue *param_1,uint param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCounter::getCounterTotals(bdCounter *this,bdCounterValue *param_1,uint param_2)
+bdCounter::getCounterTotals(bdCounter *this,bdCounterValue *results,uint numCounterIDs)
 
 {
   char cVar1;
@@ -78,10 +79,10 @@ bdCounter::getCounterTotals(bdCounter *this,bdCounterValue *param_1,uint param_2
   uint in_R9D;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)results = 0;
   bdTaskParams::bdTaskParams(&local_68,'\x17','\x02',0x400,0xffff);
   if (in_R9D != 0) {
-    pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2) + 1;
+    pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,numCounterIDs) + 1;
     uVar5 = (ulonglong)in_R9D;
     do {
       cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,1);
@@ -102,7 +103,7 @@ LAB_143663800:
     } while (uVar5 != 0);
   }
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2),
+     (pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,numCounterIDs),
      local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -113,14 +114,14 @@ LAB_143663800:
   }
   local_68.m_taskResults = pbVar4;
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)results,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","counters",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcounter\\bdcounter.cpp"
                  ,"bdCounter::getCounterTotals",0x4c,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 

@@ -1,18 +1,18 @@
-2026-12-08 10:42:11 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
-2026-12-08 10:42:11 INFO  (LoggingInitialization) Using log file: /tmp/raw/switches.log  
-2026-12-08 10:42:11 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
-2026-12-08 10:42:11 INFO  (Preferences) Loading user preferences: /home/runner/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences  
-2026-12-08 10:42:11 INFO  (ClassSearcher) Searching for classes...  
-2026-12-08 10:42:12 INFO  (ClassSearcher) Class search complete (903 ms)  
-2026-12-08 10:42:12 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
-2026-12-08 10:42:13 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
-2026-12-08 10:42:13 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
-2026-12-08 10:42:13 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
-2026-12-08 10:42:13 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /var/tmp/runner-ghidra/fscache2  
-2026-12-08 10:42:13 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
-2026-12-08 10:42:14 INFO  (AnalyzeHeadless) Headless startup complete (4412 ms)  
-2026-12-08 10:42:14 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
-2026-12-08 10:42:14 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+2026-12-10 02:00:54 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-12-10 02:00:54 INFO  (LoggingInitialization) Using log file: /tmp/raw/switches.log  
+2026-12-10 02:00:54 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-12-10 02:00:54 INFO  (Preferences) Loading user preferences: /home/runner/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences  
+2026-12-10 02:00:54 INFO  (ClassSearcher) Searching for classes...  
+2026-12-10 02:00:56 INFO  (ClassSearcher) Class search complete (1174 ms)  
+2026-12-10 02:00:56 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-12-10 02:00:57 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-12-10 02:00:57 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-12-10 02:00:57 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-12-10 02:00:57 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /var/tmp/runner-ghidra/fscache2  
+2026-12-10 02:00:57 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
+2026-12-10 02:00:58 INFO  (AnalyzeHeadless) Headless startup complete (5618 ms)  
+2026-12-10 02:00:58 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
+2026-12-10 02:00:59 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
     /opt/ghidra/Ghidra/Features/SystemEmulation/ghidra_scripts
     /opt/ghidra/Ghidra/Features/GnuDemangler/ghidra_scripts
     /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra
@@ -36,143 +36,143 @@
     /opt/ghidra/Ghidra/Features/FileFormats/ghidra_scripts
     /opt/ghidra/Ghidra/Features/BSim/ghidra_scripts
     /opt/ghidra/Ghidra/Features/BytePatterns/ghidra_scripts  
-2026-12-08 10:42:14 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
-2026-12-08 10:42:14 INFO  (HeadlessAnalyzer) Opening existing project: /tmp/proj/iw8  
-2026-12-08 10:42:14 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
-2026-12-08 10:42:14 DEBUG (DefaultProjectManager) 	no recent project directories found  
-2026-12-08 10:42:15 INFO  (HeadlessProject) Opening project: /tmp/proj/iw8  
-2026-12-08 10:42:17 INFO  (HeadlessAnalyzer) REPORT: Processing project file: /XB1_game_test.exe  
-2026-12-08 10:42:17 INFO  (HeadlessAnalyzer) REPORT: Execute script: RunSwitchAnalysis.java '3'   
-2026-12-08 10:42:19 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/RunSwitchAnalysis.java  
-2026-12-08 10:43:24 WARN  (DecompileCallback) Decompiling 143054010: Unable to read bytes at ram:20ccccc00  
-2026-12-08 10:43:26 WARN  (DecompileCallback) Decompiling 143054010, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
-2026-12-08 10:43:56 WARN  (DecompileCallback) Decompiling 14238b8c0: Unable to read bytes at ram:20ccccccc  
-2026-12-08 10:46:00 WARN  (DecompileCallback) Decompiling 14197b890: Unable to read bytes at ram:9500d4608  
-2026-12-08 10:47:04 WARN  (DecompileCallback) Decompiling 141438e00: Unable to read bytes at ram:20c010201  
-2026-12-08 10:47:04 WARN  (DecompileCallback) Decompiling 141438e00, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
-2026-12-08 10:48:22 WARN  (DecompileCallback) Decompiling 142cf15c0: Unable to read bytes at ram:20ccccccc  
-2026-12-08 10:48:22 WARN  (DecompileCallback) Decompiling 142cf15c0: Unable to read bytes at ram:20ccccccc  
-2026-12-08 10:51:01 WARN  (DecompileCallback) Decompiling 140c53650: Unable to read bytes at ram:280d00000400  
-2026-12-08 10:52:57 WARN  (DecompileCallback) Decompiling 1415a5550: Unable to read bytes at ram:157080400  
-2026-12-08 10:54:46 WARN  (DecompileCallback) Decompiling 141df35e0: Unable to read bytes at ram:174343400  
-2026-12-08 10:56:23 WARN  (DecompileCallback) Decompiling 140c537e0: Unable to read bytes at ram:280d00000400  
-2026-12-08 10:57:43 WARN  (DecompileCallback) Decompiling 14300e8f0: Unable to read bytes at ram:20ccccccc  
-2026-12-08 10:57:43 WARN  (DecompileCallback) Decompiling 14300e8f0, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
-2026-12-08 10:59:10 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
-2026-12-08 10:59:10 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
-2026-12-08 11:00:27 WARN  (DecompileCallback) Decompiling 14300e8f0: Unable to read bytes at ram:20ccccccc  
-2026-12-08 11:00:27 WARN  (DecompileCallback) Decompiling 14300e8f0, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
-2026-12-08 11:01:02 INFO  (AutoAnalysisManager) -----------------------------------------------------
-    Call-Fixup Installer                       0.015 secs
-    Create Function                            0.043 secs
-    Data Reference                             0.019 secs
-    Decompiler Switch Analysis                 3.109 secs
-    Decompiler Switch Analysis - One Time   1082.181 secs
-    Function Start Search                      0.002 secs
-    Non-Returning Functions - Discovered       1.865 secs
-    Reference                                  0.244 secs
-    Scalar Operand References                  7.529 secs
-    Shared Return Calls                        0.866 secs
-    Stack                                      1.774 secs
-    Subroutine References                      0.571 secs
-    WindowsResourceReference                   2.212 secs
-    x86 Constant Reference Analyzer           22.563 secs
+2026-12-10 02:00:59 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-12-10 02:00:59 INFO  (HeadlessAnalyzer) Opening existing project: /tmp/proj/iw8  
+2026-12-10 02:00:59 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-12-10 02:00:59 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-12-10 02:00:59 INFO  (HeadlessProject) Opening project: /tmp/proj/iw8  
+2026-12-10 02:01:02 INFO  (HeadlessAnalyzer) REPORT: Processing project file: /XB1_game_test.exe  
+2026-12-10 02:01:03 INFO  (HeadlessAnalyzer) REPORT: Execute script: RunSwitchAnalysis.java '3'   
+2026-12-10 02:01:08 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/RunSwitchAnalysis.java  
+2026-12-10 02:02:33 WARN  (DecompileCallback) Decompiling 140c53650: Unable to read bytes at ram:280d00000400  
+2026-12-10 02:08:37 WARN  (DecompileCallback) Decompiling 140c537e0: Unable to read bytes at ram:280d00000400  
+2026-12-10 02:09:18 WARN  (DecompileCallback) Decompiling 14300e8f0: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:09:18 WARN  (DecompileCallback) Decompiling 14300e8f0, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
+2026-12-10 02:09:37 WARN  (DecompileCallback) Decompiling 14238b8c0: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:11:17 WARN  (DecompileCallback) Decompiling 141df35e0: Unable to read bytes at ram:174343400  
+2026-12-10 02:11:29 WARN  (DecompileCallback) Decompiling 141438e00: Unable to read bytes at ram:20c010201  
+2026-12-10 02:11:29 WARN  (DecompileCallback) Decompiling 141438e00, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
+2026-12-10 02:12:15 WARN  (DecompileCallback) Decompiling 142cf15c0: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:12:15 WARN  (DecompileCallback) Decompiling 142cf15c0: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:15:09 WARN  (DecompileCallback) Decompiling 14197b890: Unable to read bytes at ram:9500d4608  
+2026-12-10 02:15:51 WARN  (DecompileCallback) Decompiling 1415a5550: Unable to read bytes at ram:157080400  
+2026-12-10 02:17:54 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:17:54 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:19:16 WARN  (DecompileCallback) Decompiling 143054010: Unable to read bytes at ram:20ccccc00  
+2026-12-10 02:19:46 WARN  (DecompileCallback) Decompiling 143054010, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
+2026-12-10 02:20:26 WARN  (DecompileCallback) Decompiling 14300e8f0: Unable to read bytes at ram:20ccccccc  
+2026-12-10 02:20:26 WARN  (DecompileCallback) Decompiling 14300e8f0, pcode error at 14000000c: Unable to resolve constructor at 14000000c  
+2026-12-10 02:20:58 INFO  (AutoAnalysisManager) -----------------------------------------------------
+    Call-Fixup Installer                       0.021 secs
+    Create Function                            0.039 secs
+    Data Reference                             0.018 secs
+    Decompiler Switch Analysis                 3.171 secs
+    Decompiler Switch Analysis - One Time   1152.464 secs
+    Function Start Search                      0.001 secs
+    Non-Returning Functions - Discovered       1.586 secs
+    Reference                                  0.235 secs
+    Scalar Operand References                  5.974 secs
+    Shared Return Calls                        0.894 secs
+    Stack                                      1.796 secs
+    Subroutine References                      0.572 secs
+    WindowsResourceReference                   2.768 secs
+    x86 Constant Reference Analyzer           20.343 secs
 -----------------------------------------------------
-     Total Time   1122 secs
------------------------------------------------------
-  
-2026-12-08 11:01:02 INFO  (GhidraScript) RunSwitchAnalysis.java> RunSwitchAnalysis: Decompiler Switch Analysis with 3 threads took 18.7 min; functions 336433 -> 336455  
-2026-12-08 11:01:02 INFO  (GhidraScript) RunSwitchAnalysis.java> -----------------------------------------------------
-    Call-Fixup Installer                       0.015 secs
-    Create Function                            0.043 secs
-    Data Reference                             0.019 secs
-    Decompiler Switch Analysis                 3.109 secs
-    Decompiler Switch Analysis - One Time   1082.181 secs
-    Function Start Search                      0.002 secs
-    Non-Returning Functions - Discovered       1.865 secs
-    Reference                                  0.244 secs
-    Scalar Operand References                  7.529 secs
-    Shared Return Calls                        0.866 secs
-    Stack                                      1.774 secs
-    Subroutine References                      0.571 secs
-    WindowsResourceReference                   2.212 secs
-    x86 Constant Reference Analyzer           22.563 secs
------------------------------------------------------
-     Total Time   1122 secs
+     Total Time   1189 secs
 -----------------------------------------------------
   
-2026-12-08 11:01:02 INFO  (HeadlessAnalyzer) REPORT: Execute script: CreateTableFunctions.java   
-2026-12-08 11:01:02 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/CreateTableFunctions.java  
-2026-12-08 11:01:04 INFO  (GhidraScript) CreateTableFunctions.java> data pointers into code with no function: 0 targets (5 more point inside a function)  
-2026-12-08 11:01:04 INFO  (GhidraScript) CreateTableFunctions.java> created 0 functions; 0 targets not code, 0 could not be made functions  
-2026-12-08 11:01:04 INFO  (HeadlessAnalyzer) REPORT: Execute script: ExportAll.java '/tmp/raw'   
-2026-12-08 11:01:04 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/ExportAll.java  
-2026-12-08 11:01:05 INFO  (GhidraScript) ExportAll.java> exported 5000 functions  
-2026-12-08 11:01:06 INFO  (GhidraScript) ExportAll.java> exported 10000 functions  
-2026-12-08 11:01:07 INFO  (GhidraScript) ExportAll.java> exported 15000 functions  
-2026-12-08 11:01:08 INFO  (GhidraScript) ExportAll.java> exported 20000 functions  
-2026-12-08 11:01:08 INFO  (GhidraScript) ExportAll.java> exported 25000 functions  
-2026-12-08 11:01:09 INFO  (GhidraScript) ExportAll.java> exported 30000 functions  
-2026-12-08 11:01:10 INFO  (GhidraScript) ExportAll.java> exported 35000 functions  
-2026-12-08 11:01:11 INFO  (GhidraScript) ExportAll.java> exported 40000 functions  
-2026-12-08 11:01:11 INFO  (GhidraScript) ExportAll.java> exported 45000 functions  
-2026-12-08 11:01:12 INFO  (GhidraScript) ExportAll.java> exported 50000 functions  
-2026-12-08 11:01:13 INFO  (GhidraScript) ExportAll.java> exported 55000 functions  
-2026-12-08 11:01:13 INFO  (GhidraScript) ExportAll.java> exported 60000 functions  
-2026-12-08 11:01:14 INFO  (GhidraScript) ExportAll.java> exported 65000 functions  
-2026-12-08 11:01:15 INFO  (GhidraScript) ExportAll.java> exported 70000 functions  
-2026-12-08 11:01:15 INFO  (GhidraScript) ExportAll.java> exported 75000 functions  
-2026-12-08 11:01:16 INFO  (GhidraScript) ExportAll.java> exported 80000 functions  
-2026-12-08 11:01:17 INFO  (GhidraScript) ExportAll.java> exported 85000 functions  
-2026-12-08 11:01:17 INFO  (GhidraScript) ExportAll.java> exported 90000 functions  
-2026-12-08 11:01:18 INFO  (GhidraScript) ExportAll.java> exported 95000 functions  
-2026-12-08 11:01:19 INFO  (GhidraScript) ExportAll.java> exported 100000 functions  
-2026-12-08 11:01:20 INFO  (GhidraScript) ExportAll.java> exported 105000 functions  
-2026-12-08 11:01:20 INFO  (GhidraScript) ExportAll.java> exported 110000 functions  
-2026-12-08 11:01:21 INFO  (GhidraScript) ExportAll.java> exported 115000 functions  
-2026-12-08 11:01:22 INFO  (GhidraScript) ExportAll.java> exported 120000 functions  
-2026-12-08 11:01:23 INFO  (GhidraScript) ExportAll.java> exported 125000 functions  
-2026-12-08 11:01:23 INFO  (GhidraScript) ExportAll.java> exported 130000 functions  
-2026-12-08 11:01:24 INFO  (GhidraScript) ExportAll.java> exported 135000 functions  
-2026-12-08 11:01:28 INFO  (GhidraScript) ExportAll.java> exported 140000 functions  
-2026-12-08 11:01:43 INFO  (GhidraScript) ExportAll.java> exported 145000 functions  
-2026-12-08 11:01:56 INFO  (GhidraScript) ExportAll.java> exported 150000 functions  
-2026-12-08 11:02:04 INFO  (GhidraScript) ExportAll.java> exported 155000 functions  
-2026-12-08 11:02:11 INFO  (GhidraScript) ExportAll.java> exported 160000 functions  
-2026-12-08 11:02:19 INFO  (GhidraScript) ExportAll.java> exported 165000 functions  
-2026-12-08 11:02:28 INFO  (GhidraScript) ExportAll.java> exported 170000 functions  
-2026-12-08 11:02:44 INFO  (GhidraScript) ExportAll.java> exported 175000 functions  
-2026-12-08 11:03:00 INFO  (GhidraScript) ExportAll.java> exported 180000 functions  
-2026-12-08 11:03:15 INFO  (GhidraScript) ExportAll.java> exported 185000 functions  
-2026-12-08 11:03:39 INFO  (GhidraScript) ExportAll.java> exported 190000 functions  
-2026-12-08 11:03:53 INFO  (GhidraScript) ExportAll.java> exported 195000 functions  
-2026-12-08 11:04:15 INFO  (GhidraScript) ExportAll.java> exported 200000 functions  
-2026-12-08 11:04:34 INFO  (GhidraScript) ExportAll.java> exported 205000 functions  
-2026-12-08 11:04:51 INFO  (GhidraScript) ExportAll.java> exported 210000 functions  
-2026-12-08 11:05:17 INFO  (GhidraScript) ExportAll.java> exported 215000 functions  
-2026-12-08 11:05:42 INFO  (GhidraScript) ExportAll.java> exported 220000 functions  
-2026-12-08 11:06:07 INFO  (GhidraScript) ExportAll.java> exported 225000 functions  
-2026-12-08 11:06:28 INFO  (GhidraScript) ExportAll.java> exported 230000 functions  
-2026-12-08 11:06:41 INFO  (GhidraScript) ExportAll.java> exported 235000 functions  
-2026-12-08 11:06:55 INFO  (GhidraScript) ExportAll.java> exported 240000 functions  
-2026-12-08 11:07:05 INFO  (GhidraScript) ExportAll.java> exported 245000 functions  
-2026-12-08 11:07:17 INFO  (GhidraScript) ExportAll.java> exported 250000 functions  
-2026-12-08 11:07:35 INFO  (GhidraScript) ExportAll.java> exported 255000 functions  
-2026-12-08 11:07:49 INFO  (GhidraScript) ExportAll.java> exported 260000 functions  
-2026-12-08 11:08:04 INFO  (GhidraScript) ExportAll.java> exported 265000 functions  
-2026-12-08 11:08:17 INFO  (GhidraScript) ExportAll.java> exported 270000 functions  
-2026-12-08 11:08:29 INFO  (GhidraScript) ExportAll.java> exported 275000 functions  
-2026-12-08 11:08:46 INFO  (GhidraScript) ExportAll.java> exported 280000 functions  
-2026-12-08 11:08:58 INFO  (GhidraScript) ExportAll.java> exported 285000 functions  
-2026-12-08 11:09:12 INFO  (GhidraScript) ExportAll.java> exported 290000 functions  
-2026-12-08 11:09:31 INFO  (GhidraScript) ExportAll.java> exported 295000 functions  
-2026-12-08 11:09:37 INFO  (GhidraScript) ExportAll.java> exported 300000 functions  
-2026-12-08 11:09:38 INFO  (GhidraScript) ExportAll.java> exported 305000 functions  
-2026-12-08 11:09:39 INFO  (GhidraScript) ExportAll.java> exported 310000 functions  
-2026-12-08 11:09:40 INFO  (GhidraScript) ExportAll.java> exported 315000 functions  
-2026-12-08 11:09:41 INFO  (GhidraScript) ExportAll.java> exported 320000 functions  
-2026-12-08 11:09:42 INFO  (GhidraScript) ExportAll.java> exported 325000 functions  
-2026-12-08 11:09:43 INFO  (GhidraScript) ExportAll.java> exported 330000 functions  
-2026-12-08 11:09:45 INFO  (GhidraScript) ExportAll.java> exported 335000 functions  
-2026-12-08 11:09:46 INFO  (GhidraScript) ExportAll.java> functions: 335608  
-2026-12-08 11:12:21 INFO  (HeadlessAnalyzer) REPORT: Save succeeded for processed file: /XB1_game_test.exe  
+2026-12-10 02:20:58 INFO  (GhidraScript) RunSwitchAnalysis.java> RunSwitchAnalysis: Decompiler Switch Analysis with 3 threads took 19.8 min; functions 336433 -> 336455  
+2026-12-10 02:20:58 INFO  (GhidraScript) RunSwitchAnalysis.java> -----------------------------------------------------
+    Call-Fixup Installer                       0.021 secs
+    Create Function                            0.039 secs
+    Data Reference                             0.018 secs
+    Decompiler Switch Analysis                 3.171 secs
+    Decompiler Switch Analysis - One Time   1152.464 secs
+    Function Start Search                      0.001 secs
+    Non-Returning Functions - Discovered       1.586 secs
+    Reference                                  0.235 secs
+    Scalar Operand References                  5.974 secs
+    Shared Return Calls                        0.894 secs
+    Stack                                      1.796 secs
+    Subroutine References                      0.572 secs
+    WindowsResourceReference                   2.768 secs
+    x86 Constant Reference Analyzer           20.343 secs
+-----------------------------------------------------
+     Total Time   1189 secs
+-----------------------------------------------------
+  
+2026-12-10 02:20:58 INFO  (HeadlessAnalyzer) REPORT: Execute script: CreateTableFunctions.java   
+2026-12-10 02:20:58 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/CreateTableFunctions.java  
+2026-12-10 02:21:00 INFO  (GhidraScript) CreateTableFunctions.java> data pointers into code with no function: 0 targets (5 more point inside a function)  
+2026-12-10 02:21:00 INFO  (GhidraScript) CreateTableFunctions.java> created 0 functions; 0 targets not code, 0 could not be made functions  
+2026-12-10 02:21:00 INFO  (HeadlessAnalyzer) REPORT: Execute script: ExportAll.java '/tmp/raw'   
+2026-12-10 02:21:00 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/ExportAll.java  
+2026-12-10 02:21:02 INFO  (GhidraScript) ExportAll.java> exported 5000 functions  
+2026-12-10 02:21:02 INFO  (GhidraScript) ExportAll.java> exported 10000 functions  
+2026-12-10 02:21:03 INFO  (GhidraScript) ExportAll.java> exported 15000 functions  
+2026-12-10 02:21:04 INFO  (GhidraScript) ExportAll.java> exported 20000 functions  
+2026-12-10 02:21:05 INFO  (GhidraScript) ExportAll.java> exported 25000 functions  
+2026-12-10 02:21:06 INFO  (GhidraScript) ExportAll.java> exported 30000 functions  
+2026-12-10 02:21:07 INFO  (GhidraScript) ExportAll.java> exported 35000 functions  
+2026-12-10 02:21:08 INFO  (GhidraScript) ExportAll.java> exported 40000 functions  
+2026-12-10 02:21:08 INFO  (GhidraScript) ExportAll.java> exported 45000 functions  
+2026-12-10 02:21:09 INFO  (GhidraScript) ExportAll.java> exported 50000 functions  
+2026-12-10 02:21:10 INFO  (GhidraScript) ExportAll.java> exported 55000 functions  
+2026-12-10 02:21:11 INFO  (GhidraScript) ExportAll.java> exported 60000 functions  
+2026-12-10 02:21:12 INFO  (GhidraScript) ExportAll.java> exported 65000 functions  
+2026-12-10 02:21:13 INFO  (GhidraScript) ExportAll.java> exported 70000 functions  
+2026-12-10 02:21:14 INFO  (GhidraScript) ExportAll.java> exported 75000 functions  
+2026-12-10 02:21:14 INFO  (GhidraScript) ExportAll.java> exported 80000 functions  
+2026-12-10 02:21:15 INFO  (GhidraScript) ExportAll.java> exported 85000 functions  
+2026-12-10 02:21:16 INFO  (GhidraScript) ExportAll.java> exported 90000 functions  
+2026-12-10 02:21:17 INFO  (GhidraScript) ExportAll.java> exported 95000 functions  
+2026-12-10 02:21:18 INFO  (GhidraScript) ExportAll.java> exported 100000 functions  
+2026-12-10 02:21:18 INFO  (GhidraScript) ExportAll.java> exported 105000 functions  
+2026-12-10 02:21:19 INFO  (GhidraScript) ExportAll.java> exported 110000 functions  
+2026-12-10 02:21:20 INFO  (GhidraScript) ExportAll.java> exported 115000 functions  
+2026-12-10 02:21:21 INFO  (GhidraScript) ExportAll.java> exported 120000 functions  
+2026-12-10 02:21:22 INFO  (GhidraScript) ExportAll.java> exported 125000 functions  
+2026-12-10 02:21:23 INFO  (GhidraScript) ExportAll.java> exported 130000 functions  
+2026-12-10 02:21:24 INFO  (GhidraScript) ExportAll.java> exported 135000 functions  
+2026-12-10 02:21:27 INFO  (GhidraScript) ExportAll.java> exported 140000 functions  
+2026-12-10 02:21:41 INFO  (GhidraScript) ExportAll.java> exported 145000 functions  
+2026-12-10 02:21:55 INFO  (GhidraScript) ExportAll.java> exported 150000 functions  
+2026-12-10 02:22:03 INFO  (GhidraScript) ExportAll.java> exported 155000 functions  
+2026-12-10 02:22:10 INFO  (GhidraScript) ExportAll.java> exported 160000 functions  
+2026-12-10 02:22:18 INFO  (GhidraScript) ExportAll.java> exported 165000 functions  
+2026-12-10 02:22:27 INFO  (GhidraScript) ExportAll.java> exported 170000 functions  
+2026-12-10 02:22:42 INFO  (GhidraScript) ExportAll.java> exported 175000 functions  
+2026-12-10 02:22:58 INFO  (GhidraScript) ExportAll.java> exported 180000 functions  
+2026-12-10 02:23:14 INFO  (GhidraScript) ExportAll.java> exported 185000 functions  
+2026-12-10 02:23:38 INFO  (GhidraScript) ExportAll.java> exported 190000 functions  
+2026-12-10 02:23:53 INFO  (GhidraScript) ExportAll.java> exported 195000 functions  
+2026-12-10 02:24:15 INFO  (GhidraScript) ExportAll.java> exported 200000 functions  
+2026-12-10 02:24:34 INFO  (GhidraScript) ExportAll.java> exported 205000 functions  
+2026-12-10 02:24:51 INFO  (GhidraScript) ExportAll.java> exported 210000 functions  
+2026-12-10 02:25:17 INFO  (GhidraScript) ExportAll.java> exported 215000 functions  
+2026-12-10 02:25:41 INFO  (GhidraScript) ExportAll.java> exported 220000 functions  
+2026-12-10 02:26:06 INFO  (GhidraScript) ExportAll.java> exported 225000 functions  
+2026-12-10 02:26:27 INFO  (GhidraScript) ExportAll.java> exported 230000 functions  
+2026-12-10 02:26:40 INFO  (GhidraScript) ExportAll.java> exported 235000 functions  
+2026-12-10 02:26:54 INFO  (GhidraScript) ExportAll.java> exported 240000 functions  
+2026-12-10 02:27:04 INFO  (GhidraScript) ExportAll.java> exported 245000 functions  
+2026-12-10 02:27:15 INFO  (GhidraScript) ExportAll.java> exported 250000 functions  
+2026-12-10 02:27:32 INFO  (GhidraScript) ExportAll.java> exported 255000 functions  
+2026-12-10 02:27:45 INFO  (GhidraScript) ExportAll.java> exported 260000 functions  
+2026-12-10 02:27:58 INFO  (GhidraScript) ExportAll.java> exported 265000 functions  
+2026-12-10 02:28:10 INFO  (GhidraScript) ExportAll.java> exported 270000 functions  
+2026-12-10 02:28:22 INFO  (GhidraScript) ExportAll.java> exported 275000 functions  
+2026-12-10 02:28:37 INFO  (GhidraScript) ExportAll.java> exported 280000 functions  
+2026-12-10 02:28:48 INFO  (GhidraScript) ExportAll.java> exported 285000 functions  
+2026-12-10 02:29:02 INFO  (GhidraScript) ExportAll.java> exported 290000 functions  
+2026-12-10 02:29:20 INFO  (GhidraScript) ExportAll.java> exported 295000 functions  
+2026-12-10 02:29:25 INFO  (GhidraScript) ExportAll.java> exported 300000 functions  
+2026-12-10 02:29:26 INFO  (GhidraScript) ExportAll.java> exported 305000 functions  
+2026-12-10 02:29:27 INFO  (GhidraScript) ExportAll.java> exported 310000 functions  
+2026-12-10 02:29:28 INFO  (GhidraScript) ExportAll.java> exported 315000 functions  
+2026-12-10 02:29:29 INFO  (GhidraScript) ExportAll.java> exported 320000 functions  
+2026-12-10 02:29:30 INFO  (GhidraScript) ExportAll.java> exported 325000 functions  
+2026-12-10 02:29:31 INFO  (GhidraScript) ExportAll.java> exported 330000 functions  
+2026-12-10 02:29:33 INFO  (GhidraScript) ExportAll.java> exported 335000 functions  
+2026-12-10 02:29:34 INFO  (GhidraScript) ExportAll.java> functions: 335608  
+2026-12-10 02:31:36 INFO  (HeadlessAnalyzer) REPORT: Save succeeded for processed file: /XB1_game_test.exe  

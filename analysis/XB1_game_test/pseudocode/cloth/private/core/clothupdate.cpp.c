@@ -63,7 +63,7 @@ void __cdecl Cloth_Update_FreeMemory(void)
 
 // 141F7ACA0  Cloth_Update_GlobalWorldCreated  (cloth/private/core/clothupdate.cpp:51)
 
-void __cdecl Cloth_Update_GlobalWorldCreated(uint param_1)
+void __cdecl Cloth_Update_GlobalWorldCreated(uint globalWorldId)
 
 {
   bool bVar1;
@@ -76,20 +76,20 @@ void __cdecl Cloth_Update_GlobalWorldCreated(uint param_1)
                        ,0x34,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  HavokCloth_Update_GlobalWorldCreated(param_1);
+  HavokCloth_Update_GlobalWorldCreated(globalWorldId);
   return;
 }
 
 
 // 141F7AD60  Cloth_Update_GlobalWorldDestroyed  (cloth/private/core/clothupdate.cpp:63)
 
-void __cdecl Cloth_Update_GlobalWorldDestroyed(uint param_1)
+void __cdecl Cloth_Update_GlobalWorldDestroyed(uint globalWorldId)
 
 {
   bool bVar1;
@@ -102,13 +102,13 @@ void __cdecl Cloth_Update_GlobalWorldDestroyed(uint param_1)
                        ,0x40,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x41,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  HavokCloth_Update_GlobalWorldDestroyed(param_1);
+  HavokCloth_Update_GlobalWorldDestroyed(globalWorldId);
   return;
 }
 
@@ -119,7 +119,8 @@ void __cdecl Cloth_Update_GlobalWorldDestroyed(uint param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Cloth_Update_SetInstanceTransform(uint param_1,uint param_2,vec3_t *param_3,vec4_t *param_4)
+Cloth_Update_SetInstanceTransform
+          (uint globalWorldId,uint instanceId,vec3_t *origin,vec4_t *orientationAsQuat)
 
 {
   bool bVar1;
@@ -137,32 +138,32 @@ Cloth_Update_SetInstanceTransform(uint param_1,uint param_2,vec3_t *param_3,vec4
                        ,0x4c,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x4d,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x4e,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-       ((((uint)param_4->v[2] & 0x7f800000) != 0x7f800000 &&
-        (((uint)param_4->v[3] & 0x7f800000) != 0x7f800000)))) {
-      local_38.m128_f32[0] = param_3->v[0] * 0.03125;
-      local_38.m128_f32[1] = param_3->v[1] * 0.03125;
-      local_38.m128_f32[2] = param_3->v[2] * 0.03125;
-      local_48.m128_u64[0] = *(undefined8 *)param_4;
-      local_48.m128_u64[1] = *(undefined8 *)(param_4->v + 2);
+  if (((((uint)origin->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)origin->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)origin->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)orientationAsQuat->v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)orientationAsQuat->v[1] & 0x7f800000) != 0x7f800000)) &&
+       ((((uint)orientationAsQuat->v[2] & 0x7f800000) != 0x7f800000 &&
+        (((uint)orientationAsQuat->v[3] & 0x7f800000) != 0x7f800000)))) {
+      local_38.m128_f32[0] = origin->v[0] * 0.03125;
+      local_38.m128_f32[1] = origin->v[1] * 0.03125;
+      local_38.m128_f32[2] = origin->v[2] * 0.03125;
+      local_48.m128_u64[0] = *(undefined8 *)orientationAsQuat;
+      local_48.m128_u64[1] = *(undefined8 *)(orientationAsQuat->v + 2);
       local_38.m128_f32[3] = 0.0;
       HavokCloth_Update_SetInstanceTransform
-                (param_1,param_2,(hkVector4f *)&local_38,(hkQuaternionf *)&local_48);
+                (globalWorldId,instanceId,(hkVector4f *)&local_38,(hkQuaternionf *)&local_48);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -180,7 +181,7 @@ Cloth_Update_SetInstanceTransform(uint param_1,uint param_2,vec3_t *param_3,vec4
 
 // 141F7AB20  Cloth_Update_GetCurrentTimestep  (cloth/private/core/clothupdate.cpp:97)
 
-float __cdecl Cloth_Update_GetCurrentTimestep(uint param_1)
+float __cdecl Cloth_Update_GetCurrentTimestep(uint globalWorldId)
 
 {
   bool bVar1;
@@ -194,20 +195,20 @@ float __cdecl Cloth_Update_GetCurrentTimestep(uint param_1)
                        ,0x62,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,99,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  fVar3 = HavokCloth_Update_GetCurrentTimestep(param_1);
+  fVar3 = HavokCloth_Update_GetCurrentTimestep(globalWorldId);
   return fVar3;
 }
 
 
 // 141F7ABE0  Cloth_Update_GetTickerCount  (cloth/private/core/clothupdate.cpp:111)
 
-uint __cdecl Cloth_Update_GetTickerCount(uint param_1)
+uint __cdecl Cloth_Update_GetTickerCount(uint globalWorldId)
 
 {
   bool bVar1;
@@ -220,13 +221,13 @@ uint __cdecl Cloth_Update_GetTickerCount(uint param_1)
                        ,0x70,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  uVar2 = HavokCloth_Update_GetTickerCount(param_1);
+  uVar2 = HavokCloth_Update_GetTickerCount(globalWorldId);
   return uVar2;
 }
 
@@ -236,22 +237,22 @@ uint __cdecl Cloth_Update_GetTickerCount(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Cloth_Update_FrameFlip(uint param_1,float param_2,vec3_t *param_3)
+void __cdecl Cloth_Update_FrameFlip(uint globalWorldId,float timeStep,vec3_t *focusPosition)
 
 {
   bool bVar1;
   uint uVar2;
   undefined1 in_register_00001244 [60];
-  float fVar3;
-  undefined1 auVar4 [64];
+  float timeStep_00;
+  undefined1 auVar3 [64];
   undefined1 auStackY_68 [32];
   __m128 local_38;
   ulonglong local_28;
   
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar3._4_60_ = in_register_00001244;
+  auVar3._0_4_ = timeStep;
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  auVar4 = ZEXT1664(auVar4._0_16_);
+  auVar3 = ZEXT1664(auVar3._0_16_);
   bVar1 = Cloth_IsInitialized();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -259,31 +260,31 @@ void __cdecl Cloth_Update_FrameFlip(uint param_1,float param_2,vec3_t *param_3)
                        ,0x7e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x7f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
   bVar1 = Cloth_HasErrorFlag();
-  fVar3 = auVar4._0_4_;
+  timeStep_00 = auVar3._0_4_;
   if (bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14431ccb8);
-    fVar3 = auVar4._0_4_;
+    timeStep_00 = auVar3._0_4_;
   }
-  local_38.m128_f32[1] = param_3->v[1] * 0.03125;
-  local_38.m128_f32[0] = param_3->v[0] * 0.03125;
-  local_38.m128_f32[2] = param_3->v[2] * 0.03125;
+  local_38.m128_f32[1] = focusPosition->v[1] * 0.03125;
+  local_38.m128_f32[0] = focusPosition->v[0] * 0.03125;
+  local_38.m128_f32[2] = focusPosition->v[2] * 0.03125;
   local_38.m128_f32[3] = 0.0;
-  HavokCloth_Update_FrameFlip(param_1,fVar3,(hkVector4f *)&local_38);
-  Cloth_Debug_Perf_FlipBuffer(param_1);
+  HavokCloth_Update_FrameFlip(globalWorldId,timeStep_00,(hkVector4f *)&local_38);
+  Cloth_Debug_Perf_FlipBuffer(globalWorldId);
   return;
 }
 
 
 // 141F7B2F0  Cloth_Update_InstanceState  (cloth/private/core/clothupdate.cpp:148)
 
-void __cdecl Cloth_Update_InstanceState(uint param_1,uint param_2)
+void __cdecl Cloth_Update_InstanceState(uint globalWorldId,uint instanceId)
 
 {
   bool bVar1;
@@ -296,13 +297,13 @@ void __cdecl Cloth_Update_InstanceState(uint param_1,uint param_2)
                        ,0x95,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
@@ -314,18 +315,18 @@ void __cdecl Cloth_Update_InstanceState(uint param_1,uint param_2)
                        ,0x113,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
@@ -333,14 +334,14 @@ void __cdecl Cloth_Update_InstanceState(uint param_1,uint param_2)
                        "(!Cloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))","%s")
     ;
   }
-  HavokCloth_Update_InstanceState(param_1,param_2);
+  HavokCloth_Update_InstanceState(globalWorldId,instanceId);
   return;
 }
 
 
 // 141F7B530  Cloth_Update_InstanceStateTransition  (cloth/private/core/clothupdate.cpp:162)
 
-void __cdecl Cloth_Update_InstanceStateTransition(uint param_1,uint param_2)
+void __cdecl Cloth_Update_InstanceStateTransition(uint globalWorldId,uint instanceId)
 
 {
   bool bVar1;
@@ -353,13 +354,13 @@ void __cdecl Cloth_Update_InstanceStateTransition(uint param_1,uint param_2)
                        ,0xa3,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
@@ -371,18 +372,18 @@ void __cdecl Cloth_Update_InstanceStateTransition(uint param_1,uint param_2)
                        ,0x113,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
@@ -390,14 +391,14 @@ void __cdecl Cloth_Update_InstanceStateTransition(uint param_1,uint param_2)
                        "(!Cloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))","%s")
     ;
   }
-  HavokCloth_Update_InstanceStateTransition(param_1,param_2);
+  HavokCloth_Update_InstanceStateTransition(globalWorldId,instanceId);
   return;
 }
 
 
 // 141F7B0B0  Cloth_Update_Instance  (cloth/private/core/clothupdate.cpp:176)
 
-void __cdecl Cloth_Update_Instance(uint param_1,uint param_2)
+void __cdecl Cloth_Update_Instance(uint globalWorldId,uint instanceId)
 
 {
   bool bVar1;
@@ -410,13 +411,13 @@ void __cdecl Cloth_Update_Instance(uint param_1,uint param_2)
                        ,0xb1,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xb2,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xb3,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
@@ -428,18 +429,18 @@ void __cdecl Cloth_Update_Instance(uint param_1,uint param_2)
                        ,0x113,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
@@ -447,7 +448,7 @@ void __cdecl Cloth_Update_Instance(uint param_1,uint param_2)
                        "(!Cloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))","%s")
     ;
   }
-  HavokCloth_Update_Instance(param_1,param_2);
+  HavokCloth_Update_Instance(globalWorldId,instanceId);
   return;
 }
 
@@ -471,8 +472,8 @@ void __cdecl Cloth_Update_Instance(uint param_1,uint param_2)
 
 void __cdecl
 Cloth_Update_SetBoneTransforms
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,
-          XAnimCalcBuffer *param_5,float4 *param_6)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          XAnimCalcBuffer *animCalcBuffer,float4 *viewOffset)
 
 {
   bool bVar1;
@@ -485,18 +486,18 @@ Cloth_Update_SetBoneTransforms
                        ,0xbf,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc0,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc1,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  bVar1 = Cloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar1 = Cloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
@@ -504,27 +505,28 @@ Cloth_Update_SetBoneTransforms
                        "(!Cloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))","%s")
     ;
   }
-  if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc3,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc4,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_5 == (XAnimCalcBuffer *)0x0) {
+  if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc5,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
   }
-  if (param_6 == (float4 *)0x0) {
+  if (viewOffset == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xc6,ASSERT_TYPE_ASSERT,"(viewOffset)","%s");
   }
-  HavokCloth_Update_SetBoneTransforms(param_1,param_2,param_3,param_4,param_5,param_6);
+  HavokCloth_Update_SetBoneTransforms
+            (globalWorldId,instanceId,animCalcInfo,dObj,animCalcBuffer,viewOffset);
   return;
 }
 
@@ -548,8 +550,9 @@ Cloth_Update_SetBoneTransforms
 
 void __cdecl
 Cloth_Update_GetBoneTransforms
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,bitarray<768> *param_5
-          ,XAnimCalcBuffer *param_6,float param_7,float4 *param_8)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          bitarray<768> *requestedBones,XAnimCalcBuffer *animCalcBuffer,float weightScale,
+          float4 *viewOffset)
 
 {
   bool bVar1;
@@ -562,44 +565,45 @@ Cloth_Update_GetBoneTransforms
                        ,0xd1,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd3,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd4,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd5,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_5 == (bitarray<768> *)0x0) {
+  if (requestedBones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"(requestedBones)","%s");
   }
-  if (param_6 == (XAnimCalcBuffer *)0x0) {
+  if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd7,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
   }
-  if (param_8 == (float4 *)0x0) {
+  if (viewOffset == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xd8,ASSERT_TYPE_ASSERT,"(viewOffset)","%s");
   }
   HavokCloth_Update_GetBoneTransforms
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8);
+            (globalWorldId,instanceId,animCalcInfo,dObj,requestedBones,animCalcBuffer,weightScale,
+             viewOffset);
   return;
 }
 
@@ -623,8 +627,8 @@ Cloth_Update_GetBoneTransforms
 
 void __cdecl
 Cloth_Update_HideByCollapsing
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,bitarray<768> *param_5
-          ,XAnimCalcBuffer *param_6,float param_7)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          bitarray<768> *requestedBones,XAnimCalcBuffer *animCalcBuffer,float weightScale)
 
 {
   bool bVar1;
@@ -637,45 +641,46 @@ Cloth_Update_HideByCollapsing
                        ,0xe3,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe6,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe7,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_5 == (bitarray<768> *)0x0) {
+  if (requestedBones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe8,ASSERT_TYPE_ASSERT,"(requestedBones)","%s");
   }
-  if (param_6 == (XAnimCalcBuffer *)0x0) {
+  if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xe9,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
   }
-  HavokCloth_Update_HideByCollapsing(param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+  HavokCloth_Update_HideByCollapsing
+            (globalWorldId,instanceId,animCalcInfo,dObj,requestedBones,animCalcBuffer,weightScale);
   return;
 }
 
 
 // 141F7B890  Cloth_Update_PhysicsProxies  (cloth/private/core/clothupdate.cpp:243)
 
-void __cdecl Cloth_Update_PhysicsProxies(uint param_1)
+void __cdecl Cloth_Update_PhysicsProxies(uint globalWorldId)
 
 {
   bool bVar1;
@@ -688,13 +693,13 @@ void __cdecl Cloth_Update_PhysicsProxies(uint param_1)
                        ,0xf4,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  HavokCloth_Update_PhysicsProxies(param_1);
+  HavokCloth_Update_PhysicsProxies(globalWorldId);
   return;
 }
 
@@ -706,7 +711,8 @@ void __cdecl Cloth_Update_PhysicsProxies(uint param_1)
 
 void __cdecl
 Cloth_Update_ApplyBulletImpact
-          (uint param_1,uint param_2,uint param_3,uint param_4,vec3_t *param_5,vec3_t *param_6)
+          (uint globalWorldId,uint instanceId,uint clothInstanceIdx,uint shapeKey,vec3_t *start,
+          vec3_t *hitPos)
 
 {
   bool bVar1;
@@ -724,34 +730,34 @@ Cloth_Update_ApplyBulletImpact
                        ,0x100,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x101,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x102,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_5->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_5->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_6->v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)param_6->v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)param_6->v[2] & 0x7f800000) != 0x7f800000)) {
-      local_58.m128_f32[0] = param_5->v[0] * 0.03125;
-      local_58.m128_f32[1] = param_5->v[1] * 0.03125;
-      local_58.m128_f32[2] = param_5->v[2] * 0.03125;
-      local_68.m128_f32[1] = param_6->v[1] * 0.03125;
-      local_68.m128_f32[2] = param_6->v[2] * 0.03125;
-      local_68.m128_f32[0] = param_6->v[0] * 0.03125;
+  if (((((uint)start->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)start->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)start->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)hitPos->v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)hitPos->v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)hitPos->v[2] & 0x7f800000) != 0x7f800000)) {
+      local_58.m128_f32[0] = start->v[0] * 0.03125;
+      local_58.m128_f32[1] = start->v[1] * 0.03125;
+      local_58.m128_f32[2] = start->v[2] * 0.03125;
+      local_68.m128_f32[1] = hitPos->v[1] * 0.03125;
+      local_68.m128_f32[2] = hitPos->v[2] * 0.03125;
+      local_68.m128_f32[0] = hitPos->v[0] * 0.03125;
       local_58.m128_f32[3] = 0.0;
       local_68.m128_f32[3] = 0.0;
       HavokCloth_Update_ApplyBulletImpact
-                (param_1,param_2,param_3,
-                 (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)param_4,
+                (globalWorldId,instanceId,clothInstanceIdx,
+                 (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)shapeKey,
                  (hkVector4f *)&local_58,(hkVector4f *)&local_68);
       return;
     }
@@ -770,7 +776,7 @@ Cloth_Update_ApplyBulletImpact
 
 // 141F7B770  Cloth_Update_InstanceUpdatedThisFrame  (cloth/private/core/clothupdate.cpp:274)
 
-bool __cdecl Cloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_2)
+bool __cdecl Cloth_Update_InstanceUpdatedThisFrame(uint globalWorldId,uint instanceId)
 
 {
   bool bVar1;
@@ -783,18 +789,18 @@ bool __cdecl Cloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_2)
                        ,0x113,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothupdate.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar1 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   return bVar1;
 }
 

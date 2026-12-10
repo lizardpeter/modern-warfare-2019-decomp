@@ -48,38 +48,38 @@ void __thiscall WrapBuffer::~WrapBuffer(WrapBuffer *this)
 
 // 1428E4A80  get_Capacity  (xb3/xb3_wrapbuffer.cpp:29)
 
-undefined4 __thiscall WrapBuffer::get_Capacity(WrapBuffer *this,uint *param_1)
+undefined4 __thiscall WrapBuffer::get_Capacity(WrapBuffer *this,uint *capacity)
 
 {
-  *param_1 = this->_bufferCapacity;
+  *capacity = this->_bufferCapacity;
   return 0;
 }
 
 
 // 1428E4A90  get_Length  (xb3/xb3_wrapbuffer.cpp:35)
 
-undefined4 __thiscall WrapBuffer::get_Length(WrapBuffer *this,uint *param_1)
+undefined4 __thiscall WrapBuffer::get_Length(WrapBuffer *this,uint *length)
 
 {
-  *param_1 = this->_bufferLength;
+  *length = this->_bufferLength;
   return 0;
 }
 
 
 // 1428E4D00  put_Length  (xb3/xb3_wrapbuffer.cpp:41)
 
-undefined4 __thiscall WrapBuffer::put_Length(WrapBuffer *this,uint param_1)
+undefined4 __thiscall WrapBuffer::put_Length(WrapBuffer *this,uint length)
 
 {
-  if (this->_bufferCapacity < param_1) {
+  if (this->_bufferCapacity < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_wrapbuffer.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(length <= _bufferCapacity)","%s");
   }
-  if (this->_bufferCapacity < param_1) {
+  if (this->_bufferCapacity < length) {
     return 0x80070057;
   }
-  this->_bufferLength = param_1;
+  this->_bufferLength = length;
   return 0;
 }
 
@@ -88,7 +88,7 @@ undefined4 __thiscall WrapBuffer::put_Length(WrapBuffer *this,uint param_1)
 
 scheduler_ptr * __thiscall
 Concurrency::scheduler_ptr::scheduler_ptr
-          (scheduler_ptr *this,shared_ptr<Concurrency::scheduler_interface> *param_1)
+          (scheduler_ptr *this,shared_ptr<Concurrency::scheduler_interface> *_Scheduler)
 
 {
   longlong *plVar1;
@@ -99,12 +99,12 @@ Concurrency::scheduler_ptr::scheduler_ptr
   
   *(undefined8 *)&this->_M_sharedScheduler = 0;
   *(undefined8 *)&(this->_M_sharedScheduler).field_0x8 = 0;
-  *(undefined8 *)&this->_M_sharedScheduler = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->_M_sharedScheduler).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->_M_sharedScheduler = *(undefined8 *)_Scheduler;
+  *(undefined8 *)&(this->_M_sharedScheduler).field_0x8 = *(undefined8 *)&_Scheduler->field_0x8;
+  *(undefined8 *)_Scheduler = 0;
+  *(undefined8 *)&_Scheduler->field_0x8 = 0;
   this->_M_scheduler = *(scheduler_interface **)&this->_M_sharedScheduler;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&_Scheduler->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -130,10 +130,10 @@ Concurrency::scheduler_ptr::scheduler_ptr
 
 // 1428E0AC0  Buffer  (xb3/xb3_wrapbuffer.cpp:53)
 
-undefined4 __thiscall WrapBuffer::Buffer(WrapBuffer *this,uchar **param_1)
+undefined4 __thiscall WrapBuffer::Buffer(WrapBuffer *this,uchar **buffer)
 
 {
-  *param_1 = (uchar *)this->_padding_;
+  *buffer = (uchar *)this->_padding_;
   return 0;
 }
 
@@ -186,11 +186,10 @@ void __thiscall WrapRandomAccessStream::~WrapRandomAccessStream(WrapRandomAccess
 
 // 1428E4A60  get_CanRead  (xb3/xb3_wrapbuffer.cpp:80)
 
-undefined4 __thiscall
-WrapRandomAccessStream::get_CanRead(WrapRandomAccessStream *this,uchar *param_1)
+undefined4 __thiscall WrapRandomAccessStream::get_CanRead(WrapRandomAccessStream *this,uchar *value)
 
 {
-  *param_1 = '\x01';
+  *value = '\x01';
   return 0;
 }
 
@@ -198,10 +197,10 @@ WrapRandomAccessStream::get_CanRead(WrapRandomAccessStream *this,uchar *param_1)
 // 1428E4A70  get_CanWrite  (xb3/xb3_wrapbuffer.cpp:86)
 
 undefined4 __thiscall
-WrapRandomAccessStream::get_CanWrite(WrapRandomAccessStream *this,uchar *param_1)
+WrapRandomAccessStream::get_CanWrite(WrapRandomAccessStream *this,uchar *value)
 
 {
-  *param_1 = '\0';
+  *value = '\0';
   return 0;
 }
 
@@ -209,31 +208,30 @@ WrapRandomAccessStream::get_CanWrite(WrapRandomAccessStream *this,uchar *param_1
 // 1428E4AA0  get_Position  (xb3/xb3_wrapbuffer.cpp:92)
 
 undefined4 __thiscall
-WrapRandomAccessStream::get_Position(WrapRandomAccessStream *this,ulong64 *param_1)
+WrapRandomAccessStream::get_Position(WrapRandomAccessStream *this,ulong64 *value)
 
 {
-  *param_1 = this->_padding_;
+  *value = this->_padding_;
   return 0;
 }
 
 
 // 1428E4AB0  get_Size  (xb3/xb3_wrapbuffer.cpp:98)
 
-undefined4 __thiscall
-WrapRandomAccessStream::get_Size(WrapRandomAccessStream *this,ulong64 *param_1)
+undefined4 __thiscall WrapRandomAccessStream::get_Size(WrapRandomAccessStream *this,ulong64 *value)
 
 {
-  *param_1 = this->_padding_;
+  *value = this->_padding_;
   return 0;
 }
 
 
 // 1428E4D90  put_Size  (xb3/xb3_wrapbuffer.cpp:104)
 
-undefined4 __thiscall WrapRandomAccessStream::put_Size(WrapRandomAccessStream *this,ulong64 param_1)
+undefined4 __thiscall WrapRandomAccessStream::put_Size(WrapRandomAccessStream *this,ulong64 value)
 
 {
-  this->_padding_ = param_1 & 0xffffffff;
+  this->_padding_ = value & 0xffffffff;
   return 0;
 }
 
@@ -242,7 +240,7 @@ undefined4 __thiscall WrapRandomAccessStream::put_Size(WrapRandomAccessStream *t
 
 T_HRESULT __thiscall
 WrapRandomAccessStream::GetOutputStreamAt
-          (WrapRandomAccessStream *this,ulong64 param_1,IOutputStream **param_2)
+          (WrapRandomAccessStream *this,ulong64 __formal,IOutputStream **__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -254,7 +252,7 @@ WrapRandomAccessStream::GetOutputStreamAt
 // 1428E0B00  CloneStream  (xb3/xb3_wrapbuffer.cpp:116)
 
 T_HRESULT __thiscall
-WrapRandomAccessStream::CloneStream(WrapRandomAccessStream *this,IRandomAccessStream **param_1)
+WrapRandomAccessStream::CloneStream(WrapRandomAccessStream *this,IRandomAccessStream **__formal)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -267,7 +265,7 @@ WrapRandomAccessStream::CloneStream(WrapRandomAccessStream *this,IRandomAccessSt
 
 T_HRESULT __thiscall
 WrapRandomAccessStream::GetInputStreamAt
-          (WrapRandomAccessStream *this,ulong64 param_1,IInputStream **param_2)
+          (WrapRandomAccessStream *this,ulong64 __formal,IInputStream **__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -278,10 +276,10 @@ WrapRandomAccessStream::GetInputStreamAt
 
 // 1428E1620  Seek  (xb3/xb3_wrapbuffer.cpp:128)
 
-undefined4 __thiscall WrapRandomAccessStream::Seek(WrapRandomAccessStream *this,ulong64 param_1)
+undefined4 __thiscall WrapRandomAccessStream::Seek(WrapRandomAccessStream *this,ulong64 position)
 
 {
-  this->_padding_ = param_1;
+  this->_padding_ = position;
   return 0;
 }
 
@@ -290,9 +288,9 @@ undefined4 __thiscall WrapRandomAccessStream::Seek(WrapRandomAccessStream *this,
 
 undefined4 __thiscall
 WrapRandomAccessStream::ReadAsync
-          (WrapRandomAccessStream *this,IBuffer *param_1,uint param_2,InputStreamOptions param_3,
+          (WrapRandomAccessStream *this,IBuffer *buffer,uint count,InputStreamOptions __formal,
           IAsyncOperationWithProgress<ABI::Windows::Storage::Streams::IBuffer_*,unsigned_int>
-          **param_4)
+          **operation)
 
 {
   _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *p_Var1;
@@ -302,16 +300,16 @@ WrapRandomAccessStream::ReadAsync
   
   pIVar3 = (IBuffer *)0x0;
   pIVar2 = pIVar3;
-  if (param_1 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*param_1 + 8))(param_1);
-    pIVar2 = param_1;
+  if (buffer != (IBuffer *)0x0) {
+    (**(code **)((longlong)*buffer + 8))(buffer);
+    pIVar2 = buffer;
   }
   local_38.__this = this;
   local_38.pBuffer.ptr_ = pIVar2;
   if (pIVar2 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
   }
-  local_38.count = param_2;
+  local_38.count = count;
   p_Var1 = Concurrency::create_async<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>(&local_38);
   if ((p_Var1 != (_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *)0x0) &&
      (pIVar3 = (IBuffer *)&p_Var1->_padding_, pIVar3 != (IBuffer *)0x0)) {
@@ -323,8 +321,8 @@ WrapRandomAccessStream::ReadAsync
   if (pIVar2 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
   }
-  *param_4 = (IAsyncOperationWithProgress<ABI::Windows::Storage::Streams::IBuffer_*,unsigned_int> *)
-             pIVar3;
+  *operation = (IAsyncOperationWithProgress<ABI::Windows::Storage::Streams::IBuffer_*,unsigned_int>
+                *)pIVar3;
   if (pIVar3 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
   }
@@ -339,7 +337,8 @@ WrapRandomAccessStream::ReadAsync
 
 IBuffer * __thiscall
 <lambda_4e6e2c0eb46968b0d281fd98350b9cc0>::operator()
-          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *this,progress_reporter<unsigned_int> *param_1)
+          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *this,progress_reporter<unsigned_int> *reporter
+          )
 
 {
   ulong64 *puVar1;
@@ -360,7 +359,7 @@ IBuffer * __thiscall
   
   local_res8 = (longlong *)0x0;
   pIVar5 = (this->pBuffer).ptr_;
-  local_res10 = param_1;
+  local_res10 = reporter;
   (**(code **)*pIVar5)
             (pIVar5,&_GUID_905a0fef_bc53_11df_8c49_001e4fc686da,&local_res8,in_R9,0xfffffffffffffffe
             );
@@ -385,7 +384,7 @@ IBuffer * __thiscall
     local_res8 = (longlong *)0x0;
     (**(code **)(*plVar8 + 0x10))();
   }
-  plVar8 = *(longlong **)&(param_1->_M_dispatcher).field_0x8;
+  plVar8 = *(longlong **)&(reporter->_M_dispatcher).field_0x8;
   if (plVar8 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar8 + 1;
@@ -410,7 +409,7 @@ IBuffer * __thiscall
 
 // 1428E1650  WrapDataBuffer  (xb3/xb3_wrapbuffer.cpp:177)
 
-IBuffer * __cdecl WrapDataBuffer(uchar *param_1,uint param_2,uint param_3)
+IBuffer * __cdecl WrapDataBuffer(uchar *buffer,uint bufferCapacity,uint bufferLength)
 
 {
   IBuffer *pIVar1;
@@ -421,9 +420,9 @@ IBuffer * __cdecl WrapDataBuffer(uchar *param_1,uint param_2,uint param_3)
   uint local_res18;
   longlong *local_res20;
   
-  local_res8 = param_1;
-  local_res10[0] = param_2;
-  local_res18 = param_3;
+  local_res8 = buffer;
+  local_res10[0] = bufferCapacity;
+  local_res18 = bufferLength;
   CVar3 = Microsoft::WRL::Details::Make<WrapBuffer,unsigned_char_*_&,unsigned_int_&,unsigned_int_&>
                     ((uchar **)&local_res20,(uint *)&local_res8,local_res10);
   plVar2 = local_res20;
@@ -443,7 +442,7 @@ IBuffer * __cdecl WrapDataBuffer(uchar *param_1,uint param_2,uint param_3)
 
 // 1428E16F0  WrapDataRandomAccessStream  (xb3/xb3_wrapbuffer.cpp:184)
 
-IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *param_1,uint param_2)
+IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *buffer,uint bufferSize)
 
 {
   longlong *plVar1;
@@ -454,8 +453,8 @@ IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *param_1,uint par
   longlong *local_res18;
   IRandomAccessStream *local_res20;
   
-  local_res8 = param_1;
-  local_res10 = param_2;
+  local_res8 = buffer;
+  local_res10 = bufferSize;
   CVar3 = Microsoft::WRL::Details::Make<WrapRandomAccessStream,unsigned_char_*_&,unsigned_int_&>
                     ((uchar **)&local_res18,(uint *)&local_res8);
   plVar1 = local_res18;
@@ -484,7 +483,7 @@ IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *param_1,uint par
 <lambda_15de75bd425b056306fec46962d40d1f> * __thiscall
 <lambda_15de75bd425b056306fec46962d40d1f>::<lambda_15de75bd425b056306fec46962d40d1f>
           (<lambda_15de75bd425b056306fec46962d40d1f> *this,
-          <lambda_15de75bd425b056306fec46962d40d1f> *param_1)
+          <lambda_15de75bd425b056306fec46962d40d1f> *__that)
 
 {
   int *piVar1;
@@ -495,14 +494,14 @@ IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *param_1,uint par
   undefined8 in_R9;
   
   *(undefined8 *)&(this->_Func).field_0x38 = 0;
-  puVar2 = *(undefined8 **)&(param_1->_Func).field_0x38;
+  puVar2 = *(undefined8 **)&(__that->_Func).field_0x38;
   if (puVar2 != (undefined8 *)0x0) {
     uVar4 = (**(code **)*puVar2)(puVar2,this,in_R8,in_R9,0xfffffffffffffffe);
     *(undefined8 *)&(this->_Func).field_0x38 = uVar4;
   }
   *(undefined8 *)&(this->_Progress)._M_dispatcher = 0;
   *(undefined8 *)&(this->_Progress)._M_dispatcher.field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_1->_Progress)._M_dispatcher.field_0x8;
+  lVar3 = *(longlong *)&(__that->_Progress)._M_dispatcher.field_0x8;
   if (lVar3 != 0) {
     LOCK();
     piVar1 = (int *)(lVar3 + 8);
@@ -510,9 +509,9 @@ IRandomAccessStream * __cdecl WrapDataRandomAccessStream(uchar *param_1,uint par
     UNLOCK();
   }
   *(undefined8 *)&(this->_Progress)._M_dispatcher =
-       *(undefined8 *)&(param_1->_Progress)._M_dispatcher;
+       *(undefined8 *)&(__that->_Progress)._M_dispatcher;
   *(undefined8 *)&(this->_Progress)._M_dispatcher.field_0x8 =
-       *(undefined8 *)&(param_1->_Progress)._M_dispatcher.field_0x8;
+       *(undefined8 *)&(__that->_Progress)._M_dispatcher.field_0x8;
   return this;
 }
 
@@ -606,13 +605,13 @@ Concurrency::details::_CancellationTokenState::TokenRegistrationContainer::
 
 {
   _Node *p_Var1;
-  _Node *p_Var2;
+  _Node *ptr;
   
-  p_Var2 = this->_M_begin;
-  while (p_Var2 != (_Node *)0x0) {
-    p_Var1 = p_Var2->_M_next;
-    ::operator_delete(p_Var2,0x10);
-    p_Var2 = p_Var1;
+  ptr = this->_M_begin;
+  while (ptr != (_Node *)0x0) {
+    p_Var1 = ptr->_M_next;
+    ::operator_delete(ptr,0x10);
+    ptr = p_Var1;
   }
   return;
 }
@@ -624,7 +623,7 @@ undefined4 __cdecl
 Microsoft::WRL::Details::RuntimeClassBaseT<3>::
 AsIID<Microsoft::WRL::Details::RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>_>
           (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-           *param_1,_GUID *param_2,void **param_3)
+           *implements,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -644,87 +643,86 @@ AsIID<Microsoft::WRL::Details::RuntimeClass<Microsoft::WRL::Details::InterfaceLi
   pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
              *)0x0;
   iVar11 = 0;
-  *param_3 = (void *)0x0;
-  lVar1._0_4_ = param_2->Data1;
-  lVar1._4_2_ = param_2->Data2;
-  lVar1._6_2_ = param_2->Data3;
-  if (((lVar1 == 0) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) ||
-     ((lVar2._0_4_ = param_2->Data1, lVar2._4_2_ = param_2->Data2, lVar2._6_2_ = param_2->Data3,
-      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)param_2->Data4 == 0x901e1065aad75a9c)))) {
-    *param_3 = param_1;
-    (**(code **)(param_1->_padding_ + 8))();
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) ||
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)riid->Data4 == 0x901e1065aad75a9c)))) {
+    *ppvObject = implements;
+    (**(code **)(implements->_padding_ + 8))();
     return 0;
   }
-  lVar3._0_4_ = param_2->Data1;
-  lVar3._4_2_ = param_2->Data2;
-  lVar3._6_2_ = param_2->Data3;
-  if ((lVar3 == 0x11dfbc53905a0fe0) && (*(longlong *)param_2->Data4 == 0xda86c64f1e00498c)) {
-    *param_3 = param_1;
-    pRVar12 = param_1;
+  lVar3._0_4_ = riid->Data1;
+  lVar3._4_2_ = riid->Data2;
+  lVar3._6_2_ = riid->Data3;
+  if ((lVar3 == 0x11dfbc53905a0fe0) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+    *ppvObject = implements;
+    pRVar12 = implements;
   }
   else {
-    lVar4._0_4_ = param_2->Data1;
-    lVar4._4_2_ = param_2->Data2;
-    lVar4._6_2_ = param_2->Data3;
-    if ((lVar4 == 0x38) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-      *param_3 = &param_1->_padding_;
+    lVar4._0_4_ = riid->Data1;
+    lVar4._4_2_ = riid->Data2;
+    lVar4._6_2_ = riid->Data3;
+    if ((lVar4 == 0x38) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+      *ppvObject = &implements->_padding_;
       pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                 *)&param_1->_padding_;
+                 *)&implements->_padding_;
     }
     else {
-      lVar5._0_4_ = param_2->Data1;
-      lVar5._4_2_ = param_2->Data2;
-      lVar5._6_2_ = param_2->Data3;
+      lVar5._0_4_ = riid->Data1;
+      lVar5._4_2_ = riid->Data2;
+      lVar5._6_2_ = riid->Data3;
       iVar10 = 0;
-      if ((lVar5 == 3) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-        *param_3 = &param_1->_padding_;
+      if ((lVar5 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+        *ppvObject = &implements->_padding_;
         pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                   *)&param_1->_padding_;
+                   *)&implements->_padding_;
         iVar11 = iVar10;
       }
       else {
-        lVar6._0_4_ = param_2->Data1;
-        lVar6._4_2_ = param_2->Data2;
-        lVar6._6_2_ = param_2->Data3;
-        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)param_2->Data4 == 0x905b8fca64eeffc0)) {
+        lVar6._0_4_ = riid->Data1;
+        lVar6._4_2_ = riid->Data2;
+        lVar6._6_2_ = riid->Data3;
+        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0)) {
           pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                     *)&param_1->_padding_;
-          *param_3 = pRVar12;
+                     *)&implements->_padding_;
+          *ppvObject = pRVar12;
           iVar11 = 0;
         }
         else {
           iVar11 = -0x7fffbffe;
         }
         if (iVar11 < 0) {
-          lVar7._0_4_ = param_2->Data1;
-          lVar7._4_2_ = param_2->Data2;
-          lVar7._6_2_ = param_2->Data3;
-          if ((lVar7 == 0x11dfbc53905a0fef) && (*(longlong *)param_2->Data4 == 0xda86c64f1e00498c))
-          {
-            *param_3 = &param_1->_padding_;
+          lVar7._0_4_ = riid->Data1;
+          lVar7._4_2_ = riid->Data2;
+          lVar7._6_2_ = riid->Data3;
+          if ((lVar7 == 0x11dfbc53905a0fef) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+            *ppvObject = &implements->_padding_;
             pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                       *)&param_1->_padding_;
+                       *)&implements->_padding_;
             iVar11 = iVar10;
           }
           else {
-            lVar8._0_4_ = param_2->Data1;
-            lVar8._4_2_ = param_2->Data2;
-            lVar8._6_2_ = param_2->Data3;
-            if ((lVar8 == 3) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-              *param_3 = &param_1->_padding_;
+            lVar8._0_4_ = riid->Data1;
+            lVar8._4_2_ = riid->Data2;
+            lVar8._6_2_ = riid->Data3;
+            if ((lVar8 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+              *ppvObject = &implements->_padding_;
               pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                         *)&param_1->_padding_;
+                         *)&implements->_padding_;
               iVar11 = iVar10;
             }
             else {
-              lVar9._0_4_ = param_2->Data1;
-              lVar9._4_2_ = param_2->Data2;
-              lVar9._6_2_ = param_2->Data3;
-              if ((lVar9 == 0x49e0e9cc94ea2b94) &&
-                 (*(longlong *)param_2->Data4 == 0x905b8fca64eeffc0)) {
+              lVar9._0_4_ = riid->Data1;
+              lVar9._4_2_ = riid->Data2;
+              lVar9._6_2_ = riid->Data3;
+              if ((lVar9 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0))
+              {
                 pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                           *)&param_1->_padding_;
-                *param_3 = pRVar12;
+                           *)&implements->_padding_;
+                *ppvObject = pRVar12;
                 iVar11 = iVar10;
               }
               else {
@@ -750,7 +748,7 @@ undefined4 __cdecl
 Microsoft::WRL::Details::RuntimeClassBaseT<3>::
 AsIID<Microsoft::WRL::Details::RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>_>
           (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-           *param_1,_GUID *param_2,void **param_3)
+           *implements,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -770,87 +768,86 @@ AsIID<Microsoft::WRL::Details::RuntimeClass<Microsoft::WRL::Details::InterfaceLi
   pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
              *)0x0;
   iVar11 = 0;
-  *param_3 = (void *)0x0;
-  lVar1._0_4_ = param_2->Data1;
-  lVar1._4_2_ = param_2->Data2;
-  lVar1._6_2_ = param_2->Data3;
-  if (((lVar1 == 0) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) ||
-     ((lVar2._0_4_ = param_2->Data1, lVar2._4_2_ = param_2->Data2, lVar2._6_2_ = param_2->Data3,
-      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)param_2->Data4 == 0x901e1065aad75a9c)))) {
-    *param_3 = param_1;
-    (**(code **)(param_1->_padding_ + 8))();
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) ||
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)riid->Data4 == 0x901e1065aad75a9c)))) {
+    *ppvObject = implements;
+    (**(code **)(implements->_padding_ + 8))();
     return 0;
   }
-  lVar3._0_4_ = param_2->Data1;
-  lVar3._4_2_ = param_2->Data2;
-  lVar3._6_2_ = param_2->Data3;
-  if ((lVar3 == 0x11dfbc53905a0fe2) && (*(longlong *)param_2->Data4 == 0xda86c64f1e00498c)) {
-    *param_3 = param_1;
-    pRVar12 = param_1;
+  lVar3._0_4_ = riid->Data1;
+  lVar3._4_2_ = riid->Data2;
+  lVar3._6_2_ = riid->Data3;
+  if ((lVar3 == 0x11dfbc53905a0fe2) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+    *ppvObject = implements;
+    pRVar12 = implements;
   }
   else {
-    lVar4._0_4_ = param_2->Data1;
-    lVar4._4_2_ = param_2->Data2;
-    lVar4._6_2_ = param_2->Data3;
-    if ((lVar4 == 0x38) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-      *param_3 = &param_1->_padding_;
+    lVar4._0_4_ = riid->Data1;
+    lVar4._4_2_ = riid->Data2;
+    lVar4._6_2_ = riid->Data3;
+    if ((lVar4 == 0x38) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+      *ppvObject = &implements->_padding_;
       pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                 *)&param_1->_padding_;
+                 *)&implements->_padding_;
     }
     else {
-      lVar5._0_4_ = param_2->Data1;
-      lVar5._4_2_ = param_2->Data2;
-      lVar5._6_2_ = param_2->Data3;
+      lVar5._0_4_ = riid->Data1;
+      lVar5._4_2_ = riid->Data2;
+      lVar5._6_2_ = riid->Data3;
       iVar10 = 0;
-      if ((lVar5 == 3) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-        *param_3 = &param_1->_padding_;
+      if ((lVar5 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+        *ppvObject = &implements->_padding_;
         pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                   *)&param_1->_padding_;
+                   *)&implements->_padding_;
         iVar11 = iVar10;
       }
       else {
-        lVar6._0_4_ = param_2->Data1;
-        lVar6._4_2_ = param_2->Data2;
-        lVar6._6_2_ = param_2->Data3;
-        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)param_2->Data4 == 0x905b8fca64eeffc0)) {
+        lVar6._0_4_ = riid->Data1;
+        lVar6._4_2_ = riid->Data2;
+        lVar6._6_2_ = riid->Data3;
+        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0)) {
           pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                     *)&param_1->_padding_;
-          *param_3 = pRVar12;
+                     *)&implements->_padding_;
+          *ppvObject = pRVar12;
           iVar11 = 0;
         }
         else {
           iVar11 = -0x7fffbffe;
         }
         if (iVar11 < 0) {
-          lVar7._0_4_ = param_2->Data1;
-          lVar7._4_2_ = param_2->Data2;
-          lVar7._6_2_ = param_2->Data3;
-          if ((lVar7 == 0x11dfbc53905a0fe1) && (*(longlong *)param_2->Data4 == 0xda86c64f1e00498c))
-          {
-            *param_3 = &param_1->_padding_;
+          lVar7._0_4_ = riid->Data1;
+          lVar7._4_2_ = riid->Data2;
+          lVar7._6_2_ = riid->Data3;
+          if ((lVar7 == 0x11dfbc53905a0fe1) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+            *ppvObject = &implements->_padding_;
             pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                       *)&param_1->_padding_;
+                       *)&implements->_padding_;
             iVar11 = iVar10;
           }
           else {
-            lVar8._0_4_ = param_2->Data1;
-            lVar8._4_2_ = param_2->Data2;
-            lVar8._6_2_ = param_2->Data3;
-            if ((lVar8 == 3) && (*(longlong *)param_2->Data4 == 0x46000000000000c0)) {
-              *param_3 = &param_1->_padding_;
+            lVar8._0_4_ = riid->Data1;
+            lVar8._4_2_ = riid->Data2;
+            lVar8._6_2_ = riid->Data3;
+            if ((lVar8 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+              *ppvObject = &implements->_padding_;
               pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                         *)&param_1->_padding_;
+                         *)&implements->_padding_;
               iVar11 = iVar10;
             }
             else {
-              lVar9._0_4_ = param_2->Data1;
-              lVar9._4_2_ = param_2->Data2;
-              lVar9._6_2_ = param_2->Data3;
-              if ((lVar9 == 0x49e0e9cc94ea2b94) &&
-                 (*(longlong *)param_2->Data4 == 0x905b8fca64eeffc0)) {
+              lVar9._0_4_ = riid->Data1;
+              lVar9._4_2_ = riid->Data2;
+              lVar9._6_2_ = riid->Data3;
+              if ((lVar9 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0))
+              {
                 pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                           *)&param_1->_padding_;
-                *param_3 = pRVar12;
+                           *)&implements->_padding_;
+                *ppvObject = pRVar12;
                 iVar11 = iVar10;
               }
               else {
@@ -874,7 +871,7 @@ AsIID<Microsoft::WRL::Details::RuntimeClass<Microsoft::WRL::Details::InterfaceLi
 
 Agile<Windows::Storage::Streams::IBuffer__,1> * __thiscall
 Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::operator=
-          (Agile<Windows::Storage::Streams::IBuffer__,1> *this,IBuffer *param_1)
+          (Agile<Windows::Storage::Streams::IBuffer__,1> *this,IBuffer *object)
 
 {
   IUnknown IVar1;
@@ -894,10 +891,10 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::operator=
   local_40._contextToken = 0;
   local_40._agileState = Unknown;
   pIVar3 = local_40._object;
-  if (param_1 != (IBuffer *)0x0) {
+  if (object != (IBuffer *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar5 = (**(code **)*param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar5 = (**(code **)*object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar5 == 0) {
       local_40._agileState = AgilePointer;
@@ -932,11 +929,11 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::operator=
       (**(code **)(*plVar2 + 0x10))();
     }
     pIVar3 = local_40._object;
-    if ((param_1 != local_40._object) &&
-       ((**(code **)((longlong)*param_1 + 8))(param_1), pIVar3 = param_1,
+    if ((object != local_40._object) &&
+       ((**(code **)((longlong)*object + 8))(object), pIVar3 = object,
        local_40._object != (IBuffer *)0x0)) {
       (**(code **)((longlong)*local_40._object + 0x10))();
-      pIVar3 = param_1;
+      pIVar3 = object;
     }
   }
   local_40._object = pIVar3;
@@ -982,15 +979,15 @@ Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::operator=
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>_>
-          (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1
-          )
+          (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428de208. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1002,15 +999,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationProgressHandl
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>_>
           (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428de218. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1022,7 +1019,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationWithProgressC
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1047,14 +1044,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1165,41 +1162,41 @@ void __thiscall Concurrency::cancellation_token_source::cancel(cancellation_toke
 
 {
   _CancellationTokenState *p_Var1;
+  _Node *ptr;
   _Node *p_Var2;
-  _Node *p_Var3;
-  int iVar4;
-  bool bVar5;
+  int iVar3;
+  bool bVar4;
   
   p_Var1 = this->_M_Impl;
   LOCK();
-  bVar5 = p_Var1->_M_stateFlag == (atomic<long>)0x0;
-  if (bVar5) {
+  bVar4 = p_Var1->_M_stateFlag == (atomic<long>)0x0;
+  if (bVar4) {
     p_Var1->_M_stateFlag = (atomic<long>)0x1;
   }
   UNLOCK();
-  if (bVar5) {
-    iVar4 = _Mtx_lock();
-    if (iVar4 != 0) {
-      std::_Throw_C_error(iVar4);
+  if (bVar4) {
+    iVar3 = _Mtx_lock();
+    if (iVar3 != 0) {
+      std::_Throw_C_error(iVar3);
     }
-    p_Var2 = (p_Var1->_M_registrations)._M_begin;
+    ptr = (p_Var1->_M_registrations)._M_begin;
     (p_Var1->_M_registrations)._M_begin = (_Node *)0x0;
     (p_Var1->_M_registrations)._M_last = (_Node *)0x0;
-    iVar4 = _Mtx_unlock(&p_Var1->_M_listLock);
-    p_Var3 = p_Var2;
-    if (iVar4 != 0) {
-      std::_Throw_C_error(iVar4);
+    iVar3 = _Mtx_unlock(&p_Var1->_M_listLock);
+    p_Var2 = ptr;
+    if (iVar3 != 0) {
+      std::_Throw_C_error(iVar3);
     }
-    for (; p_Var3 != (_Node *)0x0; p_Var3 = p_Var3->_M_next) {
-      Concurrency::details::_CancellationTokenRegistration::_Invoke(p_Var3->_M_token);
+    for (; p_Var2 != (_Node *)0x0; p_Var2 = p_Var2->_M_next) {
+      Concurrency::details::_CancellationTokenRegistration::_Invoke(p_Var2->_M_token);
     }
     LOCK();
     p_Var1->_M_stateFlag = (atomic<long>)0x2;
     UNLOCK();
-    while (p_Var2 != (_Node *)0x0) {
-      p_Var3 = p_Var2->_M_next;
-      ::operator_delete(p_Var2,0x10);
-      p_Var2 = p_Var3;
+    while (ptr != (_Node *)0x0) {
+      p_Var2 = ptr->_M_next;
+      ::operator_delete(ptr,0x10);
+      ptr = p_Var2;
     }
   }
   return;
@@ -1212,8 +1209,8 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>,Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_>
-           *param_1,_Task_impl<Windows::Storage::Streams::IBuffer__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,_Task_impl<Windows::Storage::Streams::IBuffer__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1225,8 +1222,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Storage::Str
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_ProgressDispatcherBase<unsigned_int>,Concurrency::details::_ProgressDispatcherBase<unsigned_int>_>
-          (shared_ptr<Concurrency::details::_ProgressDispatcherBase<unsigned_int>_> *param_1,
-          _ProgressDispatcherBase<unsigned_int> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_ProgressDispatcherBase<unsigned_int>_> *__formal,
+          _ProgressDispatcherBase<unsigned_int> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1239,7 +1236,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>,Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_>
-           *param_1,_Task_impl<Windows::Storage::Streams::IBuffer__> *param_2)
+           *_This,_Task_impl<Windows::Storage::Streams::IBuffer__> *_Ptr)
 
 {
   return;
@@ -1251,8 +1248,8 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Storage::Stre
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_ProgressDispatcherBase<unsigned_int>,Concurrency::details::_ProgressDispatcherBase<unsigned_int>_>
-          (shared_ptr<Concurrency::details::_ProgressDispatcherBase<unsigned_int>_> *param_1,
-          _ProgressDispatcherBase<unsigned_int> *param_2)
+          (shared_ptr<Concurrency::details::_ProgressDispatcherBase<unsigned_int>_> *_This,
+          _ProgressDispatcherBase<unsigned_int> *_Ptr)
 
 {
   return;
@@ -1268,7 +1265,7 @@ _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::
 ::
 _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40d1f>,void>
           (_Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__>
-           *this,<lambda_15de75bd425b056306fec46962d40d1f> *param_1)
+           *this,<lambda_15de75bd425b056306fec46962d40d1f> *_Val)
 
 {
   int *piVar1;
@@ -1283,14 +1280,14 @@ _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::
        &_Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer_^___ptr64>
         ::_vftable_;
   *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
-  puVar2 = *(undefined8 **)&(param_1->_Func).field_0x38;
+  puVar2 = *(undefined8 **)&(_Val->_Func).field_0x38;
   if (puVar2 != (undefined8 *)0x0) {
     uVar4 = (**(code **)*puVar2)(puVar2,&this->_Callee,in_R8,in_R9,0xfffffffffffffffe);
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = uVar4;
   }
   *(undefined8 *)&(this->_Callee)._Progress._M_dispatcher = 0;
   *(undefined8 *)&(this->_Callee)._Progress._M_dispatcher.field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_1->_Progress)._M_dispatcher.field_0x8;
+  lVar3 = *(longlong *)&(_Val->_Progress)._M_dispatcher.field_0x8;
   if (lVar3 != 0) {
     LOCK();
     piVar1 = (int *)(lVar3 + 8);
@@ -1298,9 +1295,9 @@ _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::
     UNLOCK();
   }
   *(undefined8 *)&(this->_Callee)._Progress._M_dispatcher =
-       *(undefined8 *)&(param_1->_Progress)._M_dispatcher;
+       *(undefined8 *)&(_Val->_Progress)._M_dispatcher;
   *(undefined8 *)&(this->_Callee)._Progress._M_dispatcher.field_0x8 =
-       *(undefined8 *)&(param_1->_Progress)._M_dispatcher.field_0x8;
+       *(undefined8 *)&(_Val->_Progress)._M_dispatcher.field_0x8;
   return this;
 }
 
@@ -1311,7 +1308,7 @@ _Func_base<Windows::Storage::Streams::IBuffer__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer_^>
 ::_Copy(_Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_base<Windows::Storage::Streams::IBuffer__> *p_Var1;
@@ -1332,7 +1329,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>
 std::
 _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1361,13 +1358,13 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::Storage::Streams::IBuffer__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::Storage::Streams::IBuffer__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1378,22 +1375,22 @@ _Func_base<Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<u
 std::
 _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^,Concurrency::progress_reporter<unsigned_int>_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<unsigned_int>_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   IBuffer *pIVar1;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        &_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^___ptr64,Concurrency::progress_reporter<unsigned_int>_const&___ptr64>
         ::_vftable_;
-  *(WrapRandomAccessStream **)((longlong)param_1 + 8) = (this->_Callee).__this;
+  *(WrapRandomAccessStream **)((longlong)_Where + 8) = (this->_Callee).__this;
   pIVar1 = (this->_Callee).pBuffer.ptr_;
-  *(IBuffer **)((longlong)param_1 + 0x10) = pIVar1;
+  *(IBuffer **)((longlong)_Where + 0x10) = pIVar1;
   if (pIVar1 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar1 + 8))();
   }
-  *(uint *)((longlong)param_1 + 0x18) = (this->_Callee).count;
-  return param_1;
+  *(uint *)((longlong)_Where + 0x18) = (this->_Callee).count;
+  return _Where;
 }
 
 
@@ -1403,21 +1400,21 @@ _Func_base<void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_> * __th
 std::
 _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *p_Var1;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        &_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^___ptr64>_>
         ::_vftable_;
   p_Var1 = (this->_Callee).__this;
   if (p_Var1 != (_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *)0x0) {
     (**(code **)(p_Var1->_padding_ + 8))(p_Var1);
   }
-  *(_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> **)((longlong)param_1 + 8)
-       = p_Var1;
-  return param_1;
+  *(_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> **)((longlong)_Where + 8) =
+       p_Var1;
+  return _Where;
 }
 
 
@@ -1425,21 +1422,21 @@ _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,void *_Where)
 
 {
   _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
   *p_Var1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   p_Var1 = (this->_Callee).__this;
   if (p_Var1 != (_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
                  *)0x0) {
     (**(code **)(p_Var1->_padding_ + 8))(p_Var1);
   }
   *(_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
-    **)((longlong)param_1 + 8) = p_Var1;
-  return param_1;
+    **)((longlong)_Where + 8) = p_Var1;
+  return _Where;
 }
 
 
@@ -1447,19 +1444,19 @@ std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,void *_Where)
 
 {
   longlong *plVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   plVar1 = *(longlong **)&this->_Callee;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))(plVar1);
   }
-  *(longlong **)((longlong)param_1 + 8) = plVar1;
-  *(undefined4 *)((longlong)param_1 + 0x10) = *(undefined4 *)&this->field_0x10;
-  return param_1;
+  *(longlong **)((longlong)_Where + 8) = plVar1;
+  *(undefined4 *)((longlong)_Where + 0x10) = *(undefined4 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -1469,14 +1466,14 @@ _Func_base<Windows::Storage::Streams::IBuffer__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer_^>
 ::_Move(_Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40d1f>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<Windows::Storage::Streams::IBuffer__> *)p_Var1;
 }
 
@@ -1487,7 +1484,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>
 std::
 _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1495,14 +1492,14 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -1510,13 +1507,13 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::Storage::Streams::IBuffer__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::Storage::Streams::IBuffer__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1527,25 +1524,25 @@ _Func_base<Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<u
 std::
 _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^,Concurrency::progress_reporter<unsigned_int>_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<unsigned_int>_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
   ComPtr<ABI::Windows::Storage::Streams::IBuffer> *pCVar2;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        &_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^___ptr64,Concurrency::progress_reporter<unsigned_int>_const&___ptr64>
         ::_vftable_;
-  puVar1 = (undefined8 *)((longlong)param_1 + 0x10);
+  puVar1 = (undefined8 *)((longlong)_Where + 0x10);
   pCVar2 = &(this->_Callee).pBuffer;
-  *(WrapRandomAccessStream **)((longlong)param_1 + 8) = (this->_Callee).__this;
+  *(WrapRandomAccessStream **)((longlong)_Where + 8) = (this->_Callee).__this;
   *puVar1 = 0;
   if ((ComPtr<ABI::Windows::Storage::Streams::IBuffer> *)puVar1 != pCVar2) {
     *puVar1 = pCVar2->ptr_;
     pCVar2->ptr_ = (IBuffer *)0x0;
   }
-  *(uint *)((longlong)param_1 + 0x18) = (this->_Callee).count;
-  return param_1;
+  *(uint *)((longlong)_Where + 0x18) = (this->_Callee).count;
+  return _Where;
 }
 
 
@@ -1555,21 +1552,21 @@ _Func_base<void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_> * __th
 std::
 _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *p_Var1;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        &_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^___ptr64>_>
         ::_vftable_;
   p_Var1 = (this->_Callee).__this;
   if (p_Var1 != (_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *)0x0) {
     (**(code **)(p_Var1->_padding_ + 8))(p_Var1);
   }
-  *(_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> **)((longlong)param_1 + 8)
-       = p_Var1;
-  return param_1;
+  *(_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> **)((longlong)_Where + 8) =
+       p_Var1;
+  return _Where;
 }
 
 
@@ -1577,21 +1574,21 @@ _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,void *_Where)
 
 {
   _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
   *p_Var1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   p_Var1 = (this->_Callee).__this;
   if (p_Var1 != (_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
                  *)0x0) {
     (**(code **)(p_Var1->_padding_ + 8))(p_Var1);
   }
   *(_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
-    **)((longlong)param_1 + 8) = p_Var1;
-  return param_1;
+    **)((longlong)_Where + 8) = p_Var1;
+  return _Where;
 }
 
 
@@ -1599,19 +1596,19 @@ std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,void *_Where)
 
 {
   longlong *plVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   plVar1 = *(longlong **)&this->_Callee;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))(plVar1);
   }
-  *(longlong **)((longlong)param_1 + 8) = plVar1;
-  *(undefined4 *)((longlong)param_1 + 0x10) = *(undefined4 *)&this->field_0x10;
-  return param_1;
+  *(longlong **)((longlong)_Where + 8) = plVar1;
+  *(undefined4 *)((longlong)_Where + 0x10) = *(undefined4 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -1791,12 +1788,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer_^>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_15de75bd425b056306fec46962d40d1f>,Windows::Storage::Streams::IBuffer__>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_15de75bd425b056306fec46962d40d1f>::~<lambda_15de75bd425b056306fec46962d40d1f>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x58);
   }
   return;
@@ -1809,7 +1806,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -1823,7 +1820,7 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -1834,10 +1831,10 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_33ee84b3f5db65732a80cadacb90dcb1>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -1851,7 +1848,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^,Concurrency::progress_reporter<unsigned_int>_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<unsigned_int>_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   IBuffer *pIVar1;
@@ -1861,7 +1858,7 @@ _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::
     (this->_Callee).pBuffer.ptr_ = (IBuffer *)0x0;
     (**(code **)((longlong)*pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x20);
   }
   return;
@@ -1874,7 +1871,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *p_Var1;
@@ -1883,7 +1880,7 @@ _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::
   if (p_Var1 != (_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *)0x0) {
     (**(code **)(p_Var1->_padding_ + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -1894,7 +1891,7 @@ _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void> *this,bool _Dealloc)
 
 {
   _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
@@ -1905,7 +1902,7 @@ std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Delet
                  *)0x0) {
     (**(code **)(p_Var1->_padding_ + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -1916,13 +1913,13 @@ std::_Func_impl_no_alloc<<lambda_b6f12d32ca7d8225c1e08385c43371b3>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void> *this,bool _Dealloc)
 
 {
   if (*(longlong **)&this->_Callee != (longlong *)0x0) {
     (**(code **)(**(longlong **)&this->_Callee + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -2065,8 +2062,8 @@ FtmBase * __thiscall Microsoft::WRL::FtmBase::FtmBase(FtmBase *this)
 
 undefined4 __thiscall
 Microsoft::WRL::FtmBase::GetUnmarshalClass
-          (FtmBase *this,_GUID *param_1,void *param_2,ulong param_3,void *param_4,ulong param_5,
-          _GUID *param_6)
+          (FtmBase *this,_GUID *riid,void *pv,ulong dwDestContext,void *pvDestContext,
+          ulong mshlflags,_GUID *pCid)
 
 {
   IMarshal *pIVar1;
@@ -2087,8 +2084,8 @@ Microsoft::WRL::FtmBase::GetUnmarshalClass
 
 undefined4 __thiscall
 Microsoft::WRL::FtmBase::GetMarshalSizeMax
-          (FtmBase *this,_GUID *param_1,void *param_2,ulong param_3,void *param_4,ulong param_5,
-          ulong *param_6)
+          (FtmBase *this,_GUID *riid,void *pv,ulong dwDestContext,void *pvDestContext,
+          ulong mshlflags,ulong *pSize)
 
 {
   IMarshal *pIVar1;
@@ -2109,8 +2106,8 @@ Microsoft::WRL::FtmBase::GetMarshalSizeMax
 
 undefined4 __thiscall
 Microsoft::WRL::FtmBase::MarshalInterface
-          (FtmBase *this,IStream *param_1,_GUID *param_2,void *param_3,ulong param_4,void *param_5,
-          ulong param_6)
+          (FtmBase *this,IStream *pStm,_GUID *riid,void *pv,ulong dwDestContext,void *pvDestContext,
+          ulong mshlflags)
 
 {
   IMarshal *pIVar1;
@@ -2130,8 +2127,7 @@ Microsoft::WRL::FtmBase::MarshalInterface
 // 1428E1630  UnmarshalInterface  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/implements.h:1376)
 
 undefined4 __thiscall
-Microsoft::WRL::FtmBase::UnmarshalInterface
-          (FtmBase *this,IStream *param_1,_GUID *param_2,void **param_3)
+Microsoft::WRL::FtmBase::UnmarshalInterface(FtmBase *this,IStream *pStm,_GUID *riid,void **ppv)
 
 {
   IMarshal *pIVar1;
@@ -2150,7 +2146,7 @@ Microsoft::WRL::FtmBase::UnmarshalInterface
 
 // 1428E1570  ReleaseMarshalData  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/implements.h:1385)
 
-undefined4 __thiscall Microsoft::WRL::FtmBase::ReleaseMarshalData(FtmBase *this,IStream *param_1)
+undefined4 __thiscall Microsoft::WRL::FtmBase::ReleaseMarshalData(FtmBase *this,IStream *pStm)
 
 {
   IMarshal *pIVar1;
@@ -2169,7 +2165,7 @@ undefined4 __thiscall Microsoft::WRL::FtmBase::ReleaseMarshalData(FtmBase *this,
 
 // 1428E0BF0  DisconnectObject  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/implements.h:1394)
 
-undefined4 __thiscall Microsoft::WRL::FtmBase::DisconnectObject(FtmBase *this,ulong param_1)
+undefined4 __thiscall Microsoft::WRL::FtmBase::DisconnectObject(FtmBase *this,ulong dwReserved)
 
 {
   IMarshal *pIVar1;
@@ -2230,7 +2226,7 @@ shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__
 std::shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer_^>_>::operator=
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_> *this
           ,shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer__>_>
-           *param_1)
+           *_Right)
 
 {
   longlong *plVar1;
@@ -2241,10 +2237,10 @@ std::shared_ptr<Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuf
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2277,7 +2273,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<IWeakReference,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<IWeakReference,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2285,20 +2281,20 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<IWeakReference,Microsoft::WR
   undefined4 uVar3;
   
   uVar3 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if ((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if ((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
   }
   else {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if ((lVar2 == 0x37) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-      *param_2 = this;
+    lVar2._0_4_ = riid->Data1;
+    lVar2._4_2_ = riid->Data2;
+    lVar2._6_2_ = riid->Data3;
+    if ((lVar2 == 0x37) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+      *ppvObject = this;
       (**(code **)(this->_padding_ + 8))();
     }
     else {
@@ -2601,7 +2597,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2621,87 +2617,86 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Strea
   pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
              *)0x0;
   iVar11 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) ||
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)param_1->Data4 == 0x901e1065aad75a9c)))) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) ||
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)riid->Data4 == 0x901e1065aad75a9c)))) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
     return 0;
   }
-  lVar3._0_4_ = param_1->Data1;
-  lVar3._4_2_ = param_1->Data2;
-  lVar3._6_2_ = param_1->Data3;
-  if ((lVar3 == 0x11dfbc53905a0fe0) && (*(longlong *)param_1->Data4 == 0xda86c64f1e00498c)) {
-    *param_2 = this;
+  lVar3._0_4_ = riid->Data1;
+  lVar3._4_2_ = riid->Data2;
+  lVar3._6_2_ = riid->Data3;
+  if ((lVar3 == 0x11dfbc53905a0fe0) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+    *ppvObject = this;
     pRVar12 = this;
   }
   else {
-    lVar4._0_4_ = param_1->Data1;
-    lVar4._4_2_ = param_1->Data2;
-    lVar4._6_2_ = param_1->Data3;
-    if ((lVar4 == 0x38) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-      *param_2 = &this->_padding_;
+    lVar4._0_4_ = riid->Data1;
+    lVar4._4_2_ = riid->Data2;
+    lVar4._6_2_ = riid->Data3;
+    if ((lVar4 == 0x38) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+      *ppvObject = &this->_padding_;
       pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                  *)&this->_padding_;
     }
     else {
-      lVar5._0_4_ = param_1->Data1;
-      lVar5._4_2_ = param_1->Data2;
-      lVar5._6_2_ = param_1->Data3;
+      lVar5._0_4_ = riid->Data1;
+      lVar5._4_2_ = riid->Data2;
+      lVar5._6_2_ = riid->Data3;
       iVar10 = 0;
-      if ((lVar5 == 3) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-        *param_2 = &this->_padding_;
+      if ((lVar5 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+        *ppvObject = &this->_padding_;
         pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                    *)&this->_padding_;
         iVar11 = iVar10;
       }
       else {
-        lVar6._0_4_ = param_1->Data1;
-        lVar6._4_2_ = param_1->Data2;
-        lVar6._6_2_ = param_1->Data3;
-        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)param_1->Data4 == 0x905b8fca64eeffc0)) {
+        lVar6._0_4_ = riid->Data1;
+        lVar6._4_2_ = riid->Data2;
+        lVar6._6_2_ = riid->Data3;
+        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0)) {
           pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                      *)&this->_padding_;
-          *param_2 = pRVar12;
+          *ppvObject = pRVar12;
           iVar11 = 0;
         }
         else {
           iVar11 = -0x7fffbffe;
         }
         if (iVar11 < 0) {
-          lVar7._0_4_ = param_1->Data1;
-          lVar7._4_2_ = param_1->Data2;
-          lVar7._6_2_ = param_1->Data3;
-          if ((lVar7 == 0x11dfbc53905a0fef) && (*(longlong *)param_1->Data4 == 0xda86c64f1e00498c))
-          {
-            *param_2 = &this->_padding_;
+          lVar7._0_4_ = riid->Data1;
+          lVar7._4_2_ = riid->Data2;
+          lVar7._6_2_ = riid->Data3;
+          if ((lVar7 == 0x11dfbc53905a0fef) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+            *ppvObject = &this->_padding_;
             pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                        *)&this->_padding_;
             iVar11 = iVar10;
           }
           else {
-            lVar8._0_4_ = param_1->Data1;
-            lVar8._4_2_ = param_1->Data2;
-            lVar8._6_2_ = param_1->Data3;
-            if ((lVar8 == 3) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-              *param_2 = &this->_padding_;
+            lVar8._0_4_ = riid->Data1;
+            lVar8._4_2_ = riid->Data2;
+            lVar8._6_2_ = riid->Data3;
+            if ((lVar8 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+              *ppvObject = &this->_padding_;
               pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                          *)&this->_padding_;
               iVar11 = iVar10;
             }
             else {
-              lVar9._0_4_ = param_1->Data1;
-              lVar9._4_2_ = param_1->Data2;
-              lVar9._6_2_ = param_1->Data3;
-              if ((lVar9 == 0x49e0e9cc94ea2b94) &&
-                 (*(longlong *)param_1->Data4 == 0x905b8fca64eeffc0)) {
+              lVar9._0_4_ = riid->Data1;
+              lVar9._4_2_ = riid->Data2;
+              lVar9._6_2_ = riid->Data3;
+              if ((lVar9 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0))
+              {
                 pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                            *)&this->_padding_;
-                *param_2 = pRVar12;
+                *ppvObject = pRVar12;
                 iVar11 = iVar10;
               }
               else {
@@ -2727,7 +2722,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -2747,87 +2742,86 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Strea
   pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
              *)0x0;
   iVar11 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) ||
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)param_1->Data4 == 0x901e1065aad75a9c)))) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) ||
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 == 0x4c6ab12daf86e2e0 && (*(longlong *)riid->Data4 == 0x901e1065aad75a9c)))) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
     return 0;
   }
-  lVar3._0_4_ = param_1->Data1;
-  lVar3._4_2_ = param_1->Data2;
-  lVar3._6_2_ = param_1->Data3;
-  if ((lVar3 == 0x11dfbc53905a0fe2) && (*(longlong *)param_1->Data4 == 0xda86c64f1e00498c)) {
-    *param_2 = this;
+  lVar3._0_4_ = riid->Data1;
+  lVar3._4_2_ = riid->Data2;
+  lVar3._6_2_ = riid->Data3;
+  if ((lVar3 == 0x11dfbc53905a0fe2) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+    *ppvObject = this;
     pRVar12 = this;
   }
   else {
-    lVar4._0_4_ = param_1->Data1;
-    lVar4._4_2_ = param_1->Data2;
-    lVar4._6_2_ = param_1->Data3;
-    if ((lVar4 == 0x38) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-      *param_2 = &this->_padding_;
+    lVar4._0_4_ = riid->Data1;
+    lVar4._4_2_ = riid->Data2;
+    lVar4._6_2_ = riid->Data3;
+    if ((lVar4 == 0x38) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+      *ppvObject = &this->_padding_;
       pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                  *)&this->_padding_;
     }
     else {
-      lVar5._0_4_ = param_1->Data1;
-      lVar5._4_2_ = param_1->Data2;
-      lVar5._6_2_ = param_1->Data3;
+      lVar5._0_4_ = riid->Data1;
+      lVar5._4_2_ = riid->Data2;
+      lVar5._6_2_ = riid->Data3;
       iVar10 = 0;
-      if ((lVar5 == 3) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-        *param_2 = &this->_padding_;
+      if ((lVar5 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+        *ppvObject = &this->_padding_;
         pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                    *)&this->_padding_;
         iVar11 = iVar10;
       }
       else {
-        lVar6._0_4_ = param_1->Data1;
-        lVar6._4_2_ = param_1->Data2;
-        lVar6._6_2_ = param_1->Data3;
-        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)param_1->Data4 == 0x905b8fca64eeffc0)) {
+        lVar6._0_4_ = riid->Data1;
+        lVar6._4_2_ = riid->Data2;
+        lVar6._6_2_ = riid->Data3;
+        if ((lVar6 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0)) {
           pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                      *)&this->_padding_;
-          *param_2 = pRVar12;
+          *ppvObject = pRVar12;
           iVar11 = 0;
         }
         else {
           iVar11 = -0x7fffbffe;
         }
         if (iVar11 < 0) {
-          lVar7._0_4_ = param_1->Data1;
-          lVar7._4_2_ = param_1->Data2;
-          lVar7._6_2_ = param_1->Data3;
-          if ((lVar7 == 0x11dfbc53905a0fe1) && (*(longlong *)param_1->Data4 == 0xda86c64f1e00498c))
-          {
-            *param_2 = &this->_padding_;
+          lVar7._0_4_ = riid->Data1;
+          lVar7._4_2_ = riid->Data2;
+          lVar7._6_2_ = riid->Data3;
+          if ((lVar7 == 0x11dfbc53905a0fe1) && (*(longlong *)riid->Data4 == 0xda86c64f1e00498c)) {
+            *ppvObject = &this->_padding_;
             pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                        *)&this->_padding_;
             iVar11 = iVar10;
           }
           else {
-            lVar8._0_4_ = param_1->Data1;
-            lVar8._4_2_ = param_1->Data2;
-            lVar8._6_2_ = param_1->Data3;
-            if ((lVar8 == 3) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-              *param_2 = &this->_padding_;
+            lVar8._0_4_ = riid->Data1;
+            lVar8._4_2_ = riid->Data2;
+            lVar8._6_2_ = riid->Data3;
+            if ((lVar8 == 3) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+              *ppvObject = &this->_padding_;
               pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                          *)&this->_padding_;
               iVar11 = iVar10;
             }
             else {
-              lVar9._0_4_ = param_1->Data1;
-              lVar9._4_2_ = param_1->Data2;
-              lVar9._6_2_ = param_1->Data3;
-              if ((lVar9 == 0x49e0e9cc94ea2b94) &&
-                 (*(longlong *)param_1->Data4 == 0x905b8fca64eeffc0)) {
+              lVar9._0_4_ = riid->Data1;
+              lVar9._4_2_ = riid->Data2;
+              lVar9._6_2_ = riid->Data3;
+              if ((lVar9 == 0x49e0e9cc94ea2b94) && (*(longlong *)riid->Data4 == 0x905b8fca64eeffc0))
+              {
                 pRVar12 = (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
                            *)&this->_padding_;
-                *param_2 = pRVar12;
+                *ppvObject = pRVar12;
                 iVar11 = iVar10;
               }
               else {
@@ -2964,13 +2958,13 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetIids(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-          *this,ulong *param_1,_GUID **param_2)
+          *this,ulong *iidCount,_GUID **iids)
 
 {
   _GUID *p_Var1;
   
-  *param_2 = (_GUID *)0x0;
-  *param_1 = 0;
+  *iids = (_GUID *)0x0;
+  *iidCount = 0;
   p_Var1 = CoTaskMemAlloc(0x30);
   if (p_Var1 == (_GUID *)0x0) {
     return 0x8007000e;
@@ -2978,8 +2972,8 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Strea
   *p_Var1 = (_GUID)_GUID_905a0fe0_bc53_11df_8c49_001e4fc686da;
   p_Var1[1] = (_GUID)_GUID_00000038_0000_0000_c000_000000000046;
   p_Var1[2] = (_GUID)_GUID_905a0fef_bc53_11df_8c49_001e4fc686da;
-  *param_1 = 3;
-  *param_2 = p_Var1;
+  *iidCount = 3;
+  *iids = p_Var1;
   return 0;
 }
 
@@ -2993,13 +2987,13 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetIids(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-          *this,ulong *param_1,_GUID **param_2)
+          *this,ulong *iidCount,_GUID **iids)
 
 {
   _GUID *p_Var1;
   
-  *param_2 = (_GUID *)0x0;
-  *param_1 = 0;
+  *iids = (_GUID *)0x0;
+  *iidCount = 0;
   p_Var1 = CoTaskMemAlloc(0x30);
   if (p_Var1 == (_GUID *)0x0) {
     return 0x8007000e;
@@ -3007,8 +3001,8 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Strea
   *p_Var1 = (_GUID)_GUID_905a0fe2_bc53_11df_8c49_001e4fc686da;
   p_Var1[1] = (_GUID)_GUID_00000038_0000_0000_c000_000000000046;
   p_Var1[2] = (_GUID)_GUID_905a0fe1_bc53_11df_8c49_001e4fc686da;
-  *param_1 = 3;
-  *param_2 = p_Var1;
+  *iidCount = 3;
+  *iids = p_Var1;
   return 0;
 }
 
@@ -3020,10 +3014,10 @@ Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetRuntimeClassName
           (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **runtimeClassName)
 
 {
-  *param_1 = (HSTRING__ *)0x0;
+  *runtimeClassName = (HSTRING__ *)0x0;
   return 0x80004001;
 }
 
@@ -3035,10 +3029,10 @@ Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetRuntimeClassName
           (RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **runtimeClassName)
 
 {
-  *param_1 = (HSTRING__ *)0x0;
+  *runtimeClassName = (HSTRING__ *)0x0;
   return 0x80004001;
 }
 
@@ -3049,7 +3043,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetTrustLevel(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                *this,TrustLevel *param_1)
+                *this,TrustLevel *__formal)
 
 {
   return 0x80004001;
@@ -3062,7 +3056,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetTrustLevel(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                *this,TrustLevel *param_1)
+                *this,TrustLevel *__formal)
 
 {
   return 0x80004001;
@@ -3075,13 +3069,13 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetWeakReference(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IBuffer,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                   *this,IWeakReference **param_1)
+                   *this,IWeakReference **weakReference)
 
 {
   IWeakReference *pIVar1;
   
   pIVar1 = (IWeakReference *)this->_padding_;
-  *param_1 = pIVar1;
+  *weakReference = pIVar1;
   (**(code **)((longlong)*pIVar1 + 8))();
   return 0;
 }
@@ -3093,13 +3087,13 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
 ::GetWeakReference(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IInputStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>_>,Microsoft::WRL::RuntimeClassFlags<3>,1,1,0>
-                   *this,IWeakReference **param_1)
+                   *this,IWeakReference **weakReference)
 
 {
   IWeakReference *pIVar1;
   
   pIVar1 = (IWeakReference *)this->_padding_;
-  *param_1 = pIVar1;
+  *weakReference = pIVar1;
   (**(code **)((longlong)*pIVar1 + 8))();
   return 0;
 }
@@ -3234,14 +3228,14 @@ void __thiscall Microsoft::WRL::Details::WeakReference::~WeakReference(WeakRefer
 
 undefined4 __thiscall
 Microsoft::WRL::Details::WeakReference::Resolve
-          (WeakReference *this,_GUID *param_1,IInspectable **param_2)
+          (WeakReference *this,_GUID *riid,IInspectable **ppvObject)
 
 {
   int iVar1;
   undefined4 uVar2;
   bool bVar3;
   
-  *param_2 = (IInspectable *)0x0;
+  *ppvObject = (IInspectable *)0x0;
   iVar1 = this->strongRefCount_;
   while( true ) {
     if (iVar1 == 0) {
@@ -3267,97 +3261,97 @@ Microsoft::WRL::Details::WeakReference::Resolve
 
 ComPtr<WrapRandomAccessStream> __cdecl
 Microsoft::WRL::Details::Make<WrapRandomAccessStream,unsigned_char_*_&,unsigned_int_&>
-          (uchar **param_1,uint *param_2)
+          (uchar **arg1,uint *arg2)
 
 {
   uint uVar1;
   longlong lVar2;
-  longlong *plVar3;
-  WeakReference *pWVar4;
+  longlong *ptr;
+  WeakReference *pWVar3;
   uint *in_R8;
   uchar *local_res20;
   
-  plVar3 = ::operator_new(0x80,&std::nothrow);
-  if ((plVar3 == (longlong *)0x0) ||
-     (pWVar4 = ::operator_new(0x20,&std::nothrow), pWVar4 == (WeakReference *)0x0)) {
-    *param_1 = (uchar *)0x0;
-    if (plVar3 != (longlong *)0x0) {
-      ::operator_delete(plVar3,0);
+  ptr = ::operator_new(0x80,&std::nothrow);
+  if ((ptr == (longlong *)0x0) ||
+     (pWVar3 = ::operator_new(0x20,&std::nothrow), pWVar3 == (WeakReference *)0x0)) {
+    *arg1 = (uchar *)0x0;
+    if (ptr != (longlong *)0x0) {
+      ::operator_delete(ptr,0);
     }
   }
   else {
-    pWVar4 = WeakReference::WeakReference(pWVar4);
-    plVar3[0xc] = (longlong)pWVar4;
+    pWVar3 = WeakReference::WeakReference(pWVar3);
+    ptr[0xc] = (longlong)pWVar3;
     uVar1 = *in_R8;
-    lVar2 = *(longlong *)param_2;
-    FtmBase::FtmBase((FtmBase *)(plVar3 + 2));
-    FtmBase::FtmBase((FtmBase *)(plVar3 + 7));
-    *(longlong **)(plVar3[0xc] + 0x18) = plVar3;
-    *plVar3 = (longlong)
-              &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-               ::_vftable_;
-    plVar3[1] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::_vftable__for__IWeakReferenceSource__;
-    plVar3[2] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
-    plVar3[3] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
+    lVar2 = *(longlong *)arg2;
+    FtmBase::FtmBase((FtmBase *)(ptr + 2));
+    FtmBase::FtmBase((FtmBase *)(ptr + 7));
+    *(longlong **)(ptr[0xc] + 0x18) = ptr;
+    *ptr = (longlong)
+           &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+            ::_vftable_;
+    ptr[1] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::_vftable__for__IWeakReferenceSource__;
+    ptr[2] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
+    ptr[3] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
     ;
-    plVar3[6] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
+    ptr[6] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
     ;
-    plVar3[7] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[7] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
-    plVar3[8] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[8] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IInputStream,ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
     if (ModuleBase::module_ != (ModuleBase *)0x0) {
       (**(code **)((longlong)*ModuleBase::module_ + 8))();
     }
-    *plVar3 = (longlong)&WrapRandomAccessStream::_vftable_;
-    plVar3[1] = (longlong)&WrapRandomAccessStream::_vftable__for__IWeakReferenceSource__;
-    plVar3[2] = (longlong)
-                &WrapRandomAccessStream::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
-    plVar3[3] = (longlong)
-                &WrapRandomAccessStream::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
+    *ptr = (longlong)&WrapRandomAccessStream::_vftable_;
+    ptr[1] = (longlong)&WrapRandomAccessStream::_vftable__for__IWeakReferenceSource__;
+    ptr[2] = (longlong)&WrapRandomAccessStream::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__
     ;
-    plVar3[6] = (longlong)
-                &WrapRandomAccessStream::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
+    ptr[3] = (longlong)
+             &WrapRandomAccessStream::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
     ;
-    plVar3[7] = (longlong)
-                &WrapRandomAccessStream::
-                 _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[6] = (longlong)
+             &WrapRandomAccessStream::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
     ;
-    plVar3[8] = (longlong)
-                &WrapRandomAccessStream::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[7] = (longlong)
+             &WrapRandomAccessStream::
+              _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
-    plVar3[0xd] = 0;
-    plVar3[0xe] = lVar2;
-    plVar3[0xf] = (ulonglong)uVar1;
-    *param_1 = (uchar *)0x0;
-    if (param_1 != &local_res20) {
-      *param_1 = (uchar *)plVar3;
-      plVar3 = (longlong *)0x0;
+    ptr[8] = (longlong)
+             &WrapRandomAccessStream::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<ABI::Windows::Storage::Streams::IRandomAccessStream,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ;
+    ptr[0xd] = 0;
+    ptr[0xe] = lVar2;
+    ptr[0xf] = (ulonglong)uVar1;
+    *arg1 = (uchar *)0x0;
+    if (arg1 != &local_res20) {
+      *arg1 = (uchar *)ptr;
+      ptr = (longlong *)0x0;
     }
-    if (plVar3 != (longlong *)0x0) {
-      (**(code **)(*plVar3 + 0x10))(plVar3);
+    if (ptr != (longlong *)0x0) {
+      (**(code **)(*ptr + 0x10))(ptr);
     }
   }
-  return (ComPtr<WrapRandomAccessStream>)(WrapRandomAccessStream *)param_1;
+  return (ComPtr<WrapRandomAccessStream>)(WrapRandomAccessStream *)arg1;
 }
 
 
@@ -3366,99 +3360,99 @@ Microsoft::WRL::Details::Make<WrapRandomAccessStream,unsigned_char_*_&,unsigned_
 
 ComPtr<WrapBuffer> __cdecl
 Microsoft::WRL::Details::Make<WrapBuffer,unsigned_char_*_&,unsigned_int_&,unsigned_int_&>
-          (uchar **param_1,uint *param_2,uint *param_3)
+          (uchar **arg1,uint *arg2,uint *arg3)
 
 {
   undefined4 uVar1;
   uint uVar2;
   longlong lVar3;
-  longlong *plVar4;
-  WeakReference *pWVar5;
+  longlong *ptr;
+  WeakReference *pWVar4;
   undefined4 *in_R9;
   uchar *local_20;
   
-  plVar4 = ::operator_new(0x78,&std::nothrow);
-  if ((plVar4 == (longlong *)0x0) ||
-     (pWVar5 = ::operator_new(0x20,&std::nothrow), pWVar5 == (WeakReference *)0x0)) {
-    *param_1 = (uchar *)0x0;
-    if (plVar4 != (longlong *)0x0) {
-      ::operator_delete(plVar4,0);
+  ptr = ::operator_new(0x78,&std::nothrow);
+  if ((ptr == (longlong *)0x0) ||
+     (pWVar4 = ::operator_new(0x20,&std::nothrow), pWVar4 == (WeakReference *)0x0)) {
+    *arg1 = (uchar *)0x0;
+    if (ptr != (longlong *)0x0) {
+      ::operator_delete(ptr,0);
     }
   }
   else {
-    pWVar5 = WeakReference::WeakReference(pWVar5);
-    plVar4[0xc] = (longlong)pWVar5;
+    pWVar4 = WeakReference::WeakReference(pWVar4);
+    ptr[0xc] = (longlong)pWVar4;
     uVar1 = *in_R9;
-    uVar2 = *param_3;
-    lVar3 = *(longlong *)param_2;
-    FtmBase::FtmBase((FtmBase *)(plVar4 + 2));
-    plVar4[6] = (longlong)&Windows::Storage::Streams::IBufferByteAccess::_vftable_;
-    FtmBase::FtmBase((FtmBase *)(plVar4 + 7));
-    *(longlong **)(plVar4[0xc] + 0x18) = plVar4;
-    *plVar4 = (longlong)
-              &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-               ::_vftable_;
-    plVar4[1] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::_vftable__for__IWeakReferenceSource__;
-    plVar4[2] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
-    plVar4[3] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
+    uVar2 = *arg3;
+    lVar3 = *(longlong *)arg2;
+    FtmBase::FtmBase((FtmBase *)(ptr + 2));
+    ptr[6] = (longlong)&Windows::Storage::Streams::IBufferByteAccess::_vftable_;
+    FtmBase::FtmBase((FtmBase *)(ptr + 7));
+    *(longlong **)(ptr[0xc] + 0x18) = ptr;
+    *ptr = (longlong)
+           &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+            ::_vftable_;
+    ptr[1] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::_vftable__for__IWeakReferenceSource__;
+    ptr[2] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
+    ptr[3] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
     ;
-    plVar4[6] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
+    ptr[6] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
     ;
-    plVar4[7] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[7] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
-    plVar4[8] = (longlong)
-                &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
-                 ::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[8] = (longlong)
+             &RuntimeClass<Microsoft::WRL::RuntimeClassFlags<3>,ABI::Windows::Storage::Streams::IBuffer,Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil,Microsoft::WRL::Details::Nil>
+              ::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
     if (ModuleBase::module_ != (ModuleBase *)0x0) {
       (**(code **)((longlong)*ModuleBase::module_ + 8))();
     }
-    *plVar4 = (longlong)&WrapBuffer::_vftable_;
-    plVar4[1] = (longlong)&WrapBuffer::_vftable__for__IWeakReferenceSource__;
-    plVar4[2] = (longlong)&WrapBuffer::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
-    plVar4[3] = (longlong)
-                &WrapBuffer::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
+    *ptr = (longlong)&WrapBuffer::_vftable_;
+    ptr[1] = (longlong)&WrapBuffer::_vftable__for__IWeakReferenceSource__;
+    ptr[2] = (longlong)&WrapBuffer::_vftable__for__IMarshal_s__Microsoft__WRL__FtmBase__;
+    ptr[3] = (longlong)
+             &WrapBuffer::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__FtmBase__
     ;
-    plVar4[6] = (longlong)
-                &WrapBuffer::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
+    ptr[6] = (longlong)
+             &WrapBuffer::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>_>,1,1>__
     ;
-    plVar4[7] = (longlong)
-                &WrapBuffer::
-                 _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[7] = (longlong)
+             &WrapBuffer::
+              _vftable__for__IMarshal_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
-    plVar4[8] = (longlong)
-                &WrapBuffer::
-                 _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
+    ptr[8] = (longlong)
+             &WrapBuffer::
+              _vftable__for__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::CloakedIid<IAgileObject>,Microsoft::WRL::Details::Nil>,1,0>_s__Microsoft__WRL__Details__ImplementsHelper<Microsoft::WRL::RuntimeClassFlags<3>,Microsoft::WRL::Details::InterfaceList<Windows::Storage::Streams::IBufferByteAccess,Microsoft::WRL::Details::InterfaceList<Microsoft::WRL::FtmBase,Microsoft::WRL::Details::Nil>_>,1,0>__
     ;
-    plVar4[0xd] = lVar3;
-    *(uint *)(plVar4 + 0xe) = uVar2;
-    *(undefined4 *)((longlong)plVar4 + 0x74) = uVar1;
-    *param_1 = (uchar *)0x0;
-    if (param_1 != &local_20) {
-      *param_1 = (uchar *)plVar4;
-      plVar4 = (longlong *)0x0;
+    ptr[0xd] = lVar3;
+    *(uint *)(ptr + 0xe) = uVar2;
+    *(undefined4 *)((longlong)ptr + 0x74) = uVar1;
+    *arg1 = (uchar *)0x0;
+    if (arg1 != &local_20) {
+      *arg1 = (uchar *)ptr;
+      ptr = (longlong *)0x0;
     }
-    if (plVar4 != (longlong *)0x0) {
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+    if (ptr != (longlong *)0x0) {
+      (**(code **)(*ptr + 0x10))(ptr);
     }
   }
-  return (ComPtr<WrapBuffer>)(WrapBuffer *)param_1;
+  return (ComPtr<WrapBuffer>)(WrapBuffer *)arg1;
 }
 
 
@@ -3525,8 +3519,9 @@ Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer_^>::
 
 bool __thiscall
 Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer_^>::_CancelAndRunContinuations
-          (_Task_impl<Windows::Storage::Streams::IBuffer__> *this,bool param_1,bool param_2,
-          bool param_3,shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<Windows::Storage::Streams::IBuffer__> *this,bool _SynchronousCancel,
+          bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -3547,7 +3542,7 @@ Concurrency::details::_Task_impl<Windows::Storage::Streams::IBuffer_^>::_CancelA
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1428e1841:
       iVar2 = _Mtx_unlock(local_78);
@@ -3557,9 +3552,10 @@ LAB_1428e1841:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1428e1814:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -3572,7 +3568,7 @@ LAB_1428e1814:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1428e1841;
     if ((int)this->_padding_ != 2) goto LAB_1428e1814;
-    if (!param_1) goto LAB_1428e1841;
+    if (!_SynchronousCancel) goto LAB_1428e1841;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -3652,7 +3648,7 @@ Concurrency::details::_MakeTToUnitFunc<Concurrency::task<Windows::Storage::Strea
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Storage::Streams::IBuffer__,<lambda_15de75bd425b056306fec46962d40d1f>_>
-          (<lambda_15de75bd425b056306fec46962d40d1f> *param_1)
+          (<lambda_15de75bd425b056306fec46962d40d1f> *_Param)
 
 {
   return;
@@ -3666,7 +3662,7 @@ task<Windows::Storage::Streams::IBuffer__> * __thiscall
 Concurrency::task<Windows::Storage::Streams::IBuffer_^>::
 task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40d1f>_>
           (task<Windows::Storage::Streams::IBuffer__> *this,
-          <lambda_15de75bd425b056306fec46962d40d1f> *param_1,task_options *param_2)
+          <lambda_15de75bd425b056306fec46962d40d1f> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -3678,10 +3674,10 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
   _TaskCreationCallstack *p_Var6;
   undefined8 *puVar7;
   void *pvVar8;
-  _CancellationTokenState *p_Var9;
-  ulonglong uVar10;
-  undefined8 *puVar11;
-  bool bVar12;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  undefined8 *puVar10;
+  bool bVar11;
   void *unaff_retaddr;
   forward_iterator_tag local_res8;
   undefined **local_res20;
@@ -3696,10 +3692,10 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
   longlong local_40;
   
   local_70 = 0xfffffffffffffffe;
-  puVar11 = (undefined8 *)0x0;
+  puVar10 = (undefined8 *)0x0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -3707,22 +3703,23 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var9 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var9 = p_Var4;
+    _Ct = p_Var4;
   }
   local_68 = p_Var4;
-  _CreateImpl(this,p_Var9,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -3733,8 +3730,8 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar11 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar11) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
     p_Var6 = (_TaskCreationCallstack *)local_90;
@@ -3742,7 +3739,7 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
   else {
     p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_58,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
     unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
@@ -3755,31 +3752,31 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
               (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res8);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar10 = (lVar5 - local_88._0_8_ >> 3) * 8;
+  if ((bVar11) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
     pvVar8 = (void *)local_88._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
       pvVar8 = *(void **)(local_88._0_8_ + -8);
       if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_58._8_8_ != (void *)0x0)) {
-    uVar10 = (local_40 - local_58._8_8_ >> 3) * 8;
+  if ((!bVar11) && ((void *)local_58._8_8_ != (void *)0x0)) {
+    uVar9 = (local_40 - local_58._8_8_ >> 3) * 8;
     pvVar8 = (void *)local_58._8_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
       pvVar8 = *(void **)(local_58._8_8_ + -8);
       if (0x1f < (ulonglong)(local_58._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 0;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 0;
@@ -3807,19 +3804,19 @@ task<Windows::Storage::Streams::IBuffer__><<lambda_15de75bd425b056306fec46962d40
                _InitialTaskHandle<Windows::Storage::Streams::IBuffer_^___ptr64,<lambda_15de75bd425b056306fec46962d40d1f>,Concurrency::details::_TypeSelectorNoAsync>
                ::_vftable_;
     <lambda_15de75bd425b056306fec46962d40d1f>::<lambda_15de75bd425b056306fec46962d40d1f>
-              ((<lambda_15de75bd425b056306fec46962d40d1f> *)(puVar7 + 3),param_1);
-    puVar11 = puVar7;
+              ((<lambda_15de75bd425b056306fec46962d40d1f> *)(puVar7 + 3),_Param);
+    puVar10 = puVar7;
   }
   puVar7 = *(undefined8 **)(lVar3 + 0x130);
   if (puVar7 == (undefined8 *)0x0) {
     local_res20 = Concurrency::details::_DefaultPPLTaskScheduler::vftable;
     (*(code *)Concurrency::details::_DefaultPPLTaskScheduler::vftable[0])
-              (&local_res20,Concurrency::details::_TaskProcHandle::_RunChoreBridge,puVar11);
+              (&local_res20,Concurrency::details::_TaskProcHandle::_RunChoreBridge,puVar10);
   }
   else {
     (**(code **)*puVar7)();
   }
-  <lambda_15de75bd425b056306fec46962d40d1f>::~<lambda_15de75bd425b056306fec46962d40d1f>(param_1);
+  <lambda_15de75bd425b056306fec46962d40d1f>::~<lambda_15de75bd425b056306fec46962d40d1f>(_Param);
   return this;
 }
 
@@ -3843,8 +3840,8 @@ then<<lambda_a953d1bbbd21415edf8b1e031d020a05>_>
   undefined8 uVar5;
   longlong *plVar6;
   shared_ptr<Concurrency::scheduler_interface> *psVar7;
-  void *pvVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1d8 [32];
   forward_iterator_tag local_1b8;
   task<void> *local_1b0;
@@ -3960,17 +3957,17 @@ then<<lambda_a953d1bbbd21415edf8b1e031d020a05>_>
     local_50 = (longlong *)0x0;
   }
   if (local_b0 != (void *)0x0) {
-    uVar9 = (local_a8._8_8_ - (longlong)local_b0 >> 3) * 8;
-    pvVar8 = local_b0;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)((longlong)local_b0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_b0 + (-8 - (longlong)pvVar8))) {
+    size = (local_a8._8_8_ - (longlong)local_b0 >> 3) * 8;
+    ptr = local_b0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_b0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_b0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
     local_b0 = (void *)0x0;
     local_a8 = (undefined1  [16])0x0;
   }
@@ -4065,7 +4062,7 @@ void __thiscall
 Concurrency::task<Windows::Storage::Streams::IBuffer_^>::
 _InitialTaskHandle<Windows::Storage::Streams::IBuffer_^,<lambda_15de75bd425b056306fec46962d40d1f>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Init(_InitialTaskHandle<Windows::Storage::Streams::IBuffer__,<lambda_15de75bd425b056306fec46962d40d1f>,Concurrency::details::_TypeSelectorNoAsync>
-        *this,_TypeSelectorNoAsync param_1)
+        *this,_TypeSelectorNoAsync __formal)
 
 {
   int *piVar1;
@@ -4075,7 +4072,7 @@ _InitialTaskHandle<Windows::Storage::Streams::IBuffer_^,<lambda_15de75bd425b0563
   <lambda_15de75bd425b056306fec46962d40d1f> *this_01;
   longlong *plVar4;
   longlong lVar5;
-  IBuffer *pIVar6;
+  IBuffer *object;
   _TaskEventLogger *this_02;
   undefined8 in_R9;
   longlong local_110 [7];
@@ -4139,12 +4136,12 @@ LAB_1428e2b55:
     std::_Xbad_function_call();
     return;
   }
-  pIVar6 = (IBuffer *)(**(code **)(*local_98 + 0x10))();
-  if (pIVar6 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
-    (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
-    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
-    (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
+  object = (IBuffer *)(**(code **)(*local_98 + 0x10))();
+  if (object != (IBuffer *)0x0) {
+    (**(code **)((longlong)*object + 8))(object);
+    (**(code **)((longlong)*object + 0x10))(object);
+    (**(code **)((longlong)*object + 8))(object);
+    (**(code **)((longlong)*object + 0x10))(object);
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_02);
   if (local_98 != (longlong *)0x0) {
@@ -4152,11 +4149,11 @@ LAB_1428e2b55:
               (local_98,CONCAT71((int7)((ulonglong)local_d0 >> 8),local_98 != local_d0));
     local_98 = (longlong *)0x0;
   }
-  if (pIVar6 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
+  if (object != (IBuffer *)0x0) {
+    (**(code **)((longlong)*object + 8))(object);
   }
   Platform::Agile<Windows::Storage::Streams::IBuffer_^,1>::operator=
-            ((Agile<Windows::Storage::Streams::IBuffer__,1> *)(this_00 + 1),pIVar6);
+            ((Agile<Windows::Storage::Streams::IBuffer__,1> *)(this_00 + 1),object);
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -4176,9 +4173,9 @@ LAB_1428e2b55:
     Concurrency::details::_TaskCollectionBaseImpl::_Complete(&this_00->_M_TaskCollection);
     Concurrency::details::_Task_impl_base::_RunTaskContinuations(this_00);
   }
-  if (pIVar6 != (IBuffer *)0x0) {
-    (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
-    (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
+  if (object != (IBuffer *)0x0) {
+    (**(code **)((longlong)*object + 0x10))(object);
+    (**(code **)((longlong)*object + 0x10))(object);
   }
   return;
 }
@@ -4251,7 +4248,7 @@ void __thiscall
 Concurrency::task<Windows::Storage::Streams::IBuffer_^>::
 _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^,void,std::function<void___cdecl(Concurrency::task<Windows::Storage::Streams::IBuffer_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Storage::Streams::IBuffer__,void,std::function<void___cdecl(Concurrency::task<Windows::Storage::Streams::IBuffer__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -4260,11 +4257,11 @@ _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^,void,std::function<
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -4284,17 +4281,17 @@ _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^,void,std::function<
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -4312,18 +4309,18 @@ _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^,void,std::function<
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -4340,33 +4337,33 @@ _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^,void,std::function<
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -4389,15 +4386,15 @@ _ThenImpl<Windows::Storage::Streams::IBuffer__,std::function<void___cdecl(Concur
   char cVar5;
   _TaskInliningMode _Var6;
   longlong lVar7;
-  _CancellationTokenState *p_Var8;
+  _CancellationTokenState *_Ct;
   _Task_impl_base *this_01;
-  task_continuation_context *ptVar9;
-  undefined8 *puVar10;
-  undefined7 uVar11;
-  bool bVar12;
-  longlong *plVar13;
+  task_continuation_context *ptVar8;
+  undefined8 *puVar9;
+  undefined7 uVar10;
+  bool bVar11;
+  longlong *plVar12;
+  _ContinuationTaskHandleBase *p_Var13;
   _ContinuationTaskHandleBase *p_Var14;
-  _ContinuationTaskHandleBase *p_Var15;
   vector<void_*,std::allocator<void_*>_> *this_02;
   forward_iterator_tag local_res10;
   undefined1 local_60 [16];
@@ -4409,44 +4406,44 @@ _ThenImpl<Windows::Storage::Streams::IBuffer__,std::function<void___cdecl(Concur
   *(undefined8 *)&(__return_storage_ptr__->_M_unitTask)._M_Impl = 0;
   *(undefined8 *)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8 = 0;
   lVar7 = *(longlong *)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
-  plVar13 = (longlong *)0x0;
+  plVar12 = (longlong *)0x0;
   if (lVar7 != 0) {
     LOCK();
     piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar13 = *(longlong **)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
+    plVar12 = *(longlong **)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
   }
   local_60._0_8_ = *(undefined8 *)&(param_2->_Scheduler)._M_sharedScheduler;
   local_50 = (param_2->_Scheduler)._M_scheduler;
-  p_Var8 = param_2->_PTokenState;
-  if (plVar13 != (longlong *)0x0) {
+  _Ct = param_2->_PTokenState;
+  if (plVar12 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar13 + 1) = (int)plVar13[1] + 1;
+    *(int *)(plVar12 + 1) = (int)plVar12[1] + 1;
     UNLOCK();
   }
-  local_60._8_8_ = plVar13;
+  local_60._8_8_ = plVar12;
   task<unsigned_char>::_CreateImpl
-            (&__return_storage_ptr__->_M_unitTask,p_Var8,(scheduler_ptr *)local_60);
-  if (plVar13 != (longlong *)0x0) {
+            (&__return_storage_ptr__->_M_unitTask,_Ct,(scheduler_ptr *)local_60);
+  if (plVar12 != (longlong *)0x0) {
     LOCK();
-    plVar2 = plVar13 + 1;
+    plVar2 = plVar12 + 1;
     lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar7 == 1) {
-      (**(code **)*plVar13)(plVar13);
+      (**(code **)*plVar12)(plVar12);
       LOCK();
-      piVar1 = (int *)((longlong)plVar13 + 0xc);
+      piVar1 = (int *)((longlong)plVar12 + 0xc);
       iVar4 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar4 == 1) {
-        (**(code **)(*plVar13 + 8))(plVar13);
+        (**(code **)(*plVar12 + 8))(plVar12);
       }
     }
   }
-  p_Var15 = (_ContinuationTaskHandleBase *)0x0;
+  p_Var14 = (_ContinuationTaskHandleBase *)0x0;
   *(bool *)(*(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl + 0xc) =
        *(char *)(*(longlong *)&this->_M_Impl + 0xc) != '\0';
   *(undefined1 *)(*(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl + 0xd) = 0;
@@ -4461,23 +4458,23 @@ _ThenImpl<Windows::Storage::Streams::IBuffer__,std::function<void___cdecl(Concur
                local_res10);
   }
   this_01 = *(_Task_impl_base **)&this->_M_Impl;
-  p_Var14 = ::operator_new(0x88);
-  if (p_Var14 != (_ContinuationTaskHandleBase *)0x0) {
+  p_Var13 = ::operator_new(0x88);
+  if (p_Var13 != (_ContinuationTaskHandleBase *)0x0) {
     _Var6 = param_2->_InliningMode;
-    ptVar9 = param_2->_PContinuationContext;
-    p_Var14->_M_next = (_ContinuationTaskHandleBase *)0x0;
-    this_00 = &p_Var14->_M_continuationContext;
+    ptVar8 = param_2->_PContinuationContext;
+    p_Var13->_M_next = (_ContinuationTaskHandleBase *)0x0;
+    this_00 = &p_Var13->_M_continuationContext;
     this_00->_padding_ = 1;
-    (p_Var14->_M_continuationContext)._M_RunInline = false;
-    p_Var14->_M_isTaskBasedContinuation = false;
-    p_Var14->_M_inliningMode = _NoInline;
-    p_Var14->_padding_ =
+    (p_Var13->_M_continuationContext)._M_RunInline = false;
+    p_Var13->_M_isTaskBasedContinuation = false;
+    p_Var13->_M_inliningMode = _NoInline;
+    p_Var13->_padding_ =
          (longlong)
          &Concurrency::details::
           _PPLTaskHandle<unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^___ptr64>::_ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^___ptr64,void,std::function<void___cdecl(Concurrency::task<Windows::Storage::Streams::IBuffer_^___ptr64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>,Concurrency::details::_ContinuationTaskHandleBase>
           ::_vftable_;
-    p_Var14[1]._padding_ = 0;
-    p_Var14[1]._M_next = (_ContinuationTaskHandleBase *)0x0;
+    p_Var13[1]._padding_ = 0;
+    p_Var13[1]._M_next = (_ContinuationTaskHandleBase *)0x0;
     lVar7 = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8;
     if (lVar7 != 0) {
       LOCK();
@@ -4485,16 +4482,16 @@ _ThenImpl<Windows::Storage::Streams::IBuffer__,std::function<void___cdecl(Concur
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    p_Var14[1]._padding_ = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl;
-    p_Var14[1]._M_next =
+    p_Var13[1]._padding_ = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl;
+    p_Var13[1]._M_next =
          *(_ContinuationTaskHandleBase **)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8;
-    p_Var14->_padding_ =
+    p_Var13->_padding_ =
          (longlong)
          &task<Windows::Storage::Streams::IBuffer_^___ptr64>::
           _ContinuationTaskHandle<Windows::Storage::Streams::IBuffer_^___ptr64,void,std::function<void___cdecl(Concurrency::task<Windows::Storage::Streams::IBuffer_^___ptr64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
           ::_vftable_;
-    p_Var14[1]._M_continuationContext._padding_ = 0;
-    *(undefined8 *)&p_Var14[1]._M_continuationContext._M_RunInline = 0;
+    p_Var13[1]._M_continuationContext._padding_ = 0;
+    *(undefined8 *)&p_Var13[1]._M_continuationContext._M_RunInline = 0;
     lVar7 = *(longlong *)&(this->_M_Impl).field_0x8;
     if (lVar7 != 0) {
       LOCK();
@@ -4502,33 +4499,33 @@ _ThenImpl<Windows::Storage::Streams::IBuffer__,std::function<void___cdecl(Concur
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    p_Var14[1]._M_continuationContext._padding_ = *(longlong *)&this->_M_Impl;
-    uVar11 = *(undefined7 *)&(this->_M_Impl).field_0x9;
-    p_Var14[1]._M_continuationContext._M_RunInline = (bool)(this->_M_Impl).field_0x8;
-    *(undefined7 *)&p_Var14[1]._M_continuationContext.field_0x9 = uVar11;
-    p_Var14[3]._M_next = (_ContinuationTaskHandleBase *)0x0;
-    puVar10 = *(undefined8 **)&param_1->field_0x38;
-    if (puVar10 != (undefined8 *)0x0) {
-      p_Var15 = (_ContinuationTaskHandleBase *)
-                (**(code **)*puVar10)(puVar10,&p_Var14[1]._M_isTaskBasedContinuation);
-      p_Var14[3]._M_next = p_Var15;
+    p_Var13[1]._M_continuationContext._padding_ = *(longlong *)&this->_M_Impl;
+    uVar10 = *(undefined7 *)&(this->_M_Impl).field_0x9;
+    p_Var13[1]._M_continuationContext._M_RunInline = (bool)(this->_M_Impl).field_0x8;
+    *(undefined7 *)&p_Var13[1]._M_continuationContext.field_0x9 = uVar10;
+    p_Var13[3]._M_next = (_ContinuationTaskHandleBase *)0x0;
+    puVar9 = *(undefined8 **)&param_1->field_0x38;
+    if (puVar9 != (undefined8 *)0x0) {
+      p_Var14 = (_ContinuationTaskHandleBase *)
+                (**(code **)*puVar9)(puVar9,&p_Var13[1]._M_isTaskBasedContinuation);
+      p_Var13[3]._M_next = p_Var14;
     }
-    p_Var14->_M_isTaskBasedContinuation = true;
-    if (this_00 != ptVar9) {
+    p_Var13->_M_isTaskBasedContinuation = true;
+    if (this_00 != ptVar8) {
       Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)this_00);
       Concurrency::details::_ContextCallback::_Assign
-                ((_ContextCallback *)this_00,(void *)ptVar9->_padding_);
+                ((_ContextCallback *)this_00,(void *)ptVar8->_padding_);
     }
-    (p_Var14->_M_continuationContext)._M_RunInline = ptVar9->_M_RunInline;
+    (p_Var13->_M_continuationContext)._M_RunInline = ptVar8->_M_RunInline;
     cVar5 = *(char *)(*(longlong *)&this->_M_Impl + 0xc);
     if (((this_00->_padding_ == 1) && (this_00->_padding_ = 0, cVar5 != '\0')) &&
-       (bVar12 = Concurrency::details::_ContextCallback::_IsCurrentOriginSTA(), bVar12)) {
+       (bVar11 = Concurrency::details::_ContextCallback::_IsCurrentOriginSTA(), bVar11)) {
       Concurrency::details::_ContextCallback::_Capture((_ContextCallback *)this_00);
     }
-    p_Var14->_M_inliningMode = _Var6;
-    p_Var15 = p_Var14;
+    p_Var13->_M_inliningMode = _Var6;
+    p_Var14 = p_Var13;
   }
-  Concurrency::details::_Task_impl_base::_ScheduleContinuation(this_01,p_Var15);
+  Concurrency::details::_Task_impl_base::_ScheduleContinuation(this_01,p_Var14);
   return __return_storage_ptr__;
 }
 
@@ -4574,7 +4571,7 @@ void __thiscall
 Concurrency::details::
 _ProgressDispatcher<unsigned_int,Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>_^>
 ::_Report(_ProgressDispatcher<unsigned_int,Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>__>
-          *this,uint *param_1)
+          *this,uint *_Val)
 
 {
   uint uVar1;
@@ -4588,7 +4585,7 @@ _ProgressDispatcher<unsigned_int,Concurrency::details::_AsyncTaskGeneratorThunk<
   plVar3 = &p_Var2->_padding_;
   if (p_Var2->_padding_ != 0) {
     (**(code **)(*plVar3 + 8))(plVar3);
-    uVar1 = *param_1;
+    uVar1 = *_Val;
     local_18 = (undefined1 *)0x0;
     local_50._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_f3ff386eddc857f7c473c47ab854139c>,void>::_vftable_;
@@ -4932,7 +4929,7 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 void __thiscall
 Concurrency::details::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
-::Id::set(Id *this,uint param_1)
+::Id::set(Id *this,uint id)
 
 {
   Exception *local_res18;
@@ -4941,14 +4938,14 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
   _CheckValidStateForAsyncInfoCall
             ((_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
               *)this);
-  if (param_1 == 0) {
+  if (id == 0) {
     local_res20 = Platform::Exception::CreateException(-0x7ff8ffa9);
     local_res18 = __abi_winrt_ptr_ctor((Object *)local_res20);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_res18,(ThrowInfo *)&_TI9PE_AAVException_Platform__);
   }
   if (*(int *)(this + 0x30) == -1) {
-    *(uint *)(this + 0x38) = param_1;
+    *(uint *)(this + 0x38) = id;
     return;
   }
   local_res18 = Platform::Exception::CreateException(-0x7ffffff2);
@@ -5021,7 +5018,8 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 ::Progress::[Windows::Foundation::
 IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer_^,unsigned_int>]::set
           (void *this,
-          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1)
+          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+          *_ProgressHandler)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001428e4f33. Too many branches */
@@ -5068,19 +5066,19 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 
 {
   int iVar1;
-  Exception *pEVar2;
-  bool bVar3;
+  Exception *__objArg;
+  bool bVar2;
   void *local_res10 [3];
   
   iVar1 = *(int *)((longlong)this + 0x30);
   if ((iVar1 - 1U < 3) || (iVar1 == 5)) {
     LOCK();
-    bVar3 = iVar1 == *(int *)((longlong)this + 0x30);
-    if (bVar3) {
+    bVar2 = iVar1 == *(int *)((longlong)this + 0x30);
+    if (bVar2) {
       *(int *)((longlong)this + 0x30) = 5;
     }
     UNLOCK();
-    if (bVar3) {
+    if (bVar2) {
                     /* WARNING: Could not recover jumptable at 0x0001428e0b80. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)(*(longlong *)this + 0x50))();
@@ -5090,8 +5088,8 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
   if (*(int *)((longlong)this + 0x30) == 5) {
     return;
   }
-  pEVar2 = Platform::Exception::CreateException(-0x7ffffff3);
-  local_res10[0] = __abi_winrt_ptr_ctor((Object *)pEVar2);
+  __objArg = Platform::Exception::CreateException(-0x7ffffff3);
+  local_res10[0] = __abi_winrt_ptr_ctor((Object *)__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_res10,(ThrowInfo *)&_TI9PE_AAVException_Platform__);
 }
@@ -5137,7 +5135,7 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer_^,unsigned_int>]::set
           (void *this,
           AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-          *param_1)
+          *_CompleteHandler)
 
 {
   int *piVar1;
@@ -5173,11 +5171,11 @@ IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer_^,unsigned_int>]:
     _ContextCallback::_Reset((_ContextCallback *)&local_res18);
     pAVar4 = *(AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
                **)((longlong)this + 0x28);
-    if (param_1 != pAVar4) {
-      if (param_1 !=
+    if (_CompleteHandler != pAVar4) {
+      if (_CompleteHandler !=
           (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
            *)0x0) {
-        (**(code **)(param_1->_padding_ + 8))(param_1);
+        (**(code **)(_CompleteHandler->_padding_ + 8))(_CompleteHandler);
         pAVar4 = *(AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
                    **)((longlong)this + 0x28);
       }
@@ -5186,7 +5184,7 @@ IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer_^,unsigned_int>]:
         (**(code **)(pAVar4->_padding_ + 0x10))();
       }
       *(AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-        **)((longlong)this + 0x28) = param_1;
+        **)((longlong)this + 0x28) = _CompleteHandler;
     }
     LOCK();
     UNLOCK();
@@ -5260,16 +5258,16 @@ void __thiscall
   _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
   *p_Var2;
   undefined4 uVar3;
-  int iVar4;
-  longlong *plVar5;
+  int __hrArg;
+  longlong *plVar4;
   
   pAVar1 = this->__this->_M_completeDelegate;
   uVar3 = (**(code **)(this->__this->_padding_ + 0x68))();
-  plVar5 = &this->__this->_padding_;
+  plVar4 = &this->__this->_padding_;
   if (this->__this ==
       (_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
        *)0x0) {
-    plVar5 = (longlong *)0x0;
+    plVar4 = (longlong *)0x0;
   }
   if ((undefined **)pAVar1->_padding_ ==
       &Windows::Foundation::
@@ -5278,10 +5276,10 @@ void __thiscall
     (**(code **)((longlong)*(pAVar1->__capture).ptr + 8))();
   }
   else {
-    iVar4 = (*(code *)((undefined **)pAVar1->_padding_)[3])(pAVar1,plVar5,uVar3);
-    if (iVar4 < 0) {
+    __hrArg = (*(code *)((undefined **)pAVar1->_padding_)[3])(pAVar1,plVar4,uVar3);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   p_Var2 = this->__this;
@@ -5356,7 +5354,7 @@ Concurrency::details::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
 ::_PutOnProgress(_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
                  *this,AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-                       *param_1)
+                       *_ProgressHandler)
 
 {
   void *local_res18;
@@ -5437,30 +5435,30 @@ _AsyncProgressBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>]
 ::_PutOnProgress(void *this,
                 AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-                *param_1)
+                *_ProgressHandler)
 
 {
-  Exception *pEVar1;
-  AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *pAVar2;
+  Exception *__objArg;
+  AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *pAVar1;
   <unnamed_type__M_context> local_res18;
   void *local_res20;
   
   if (*(int *)((longlong)this + 0x30) != 5) {
-    pAVar2 = *(AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> **)
+    pAVar1 = *(AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> **)
               ((longlong)this + 0x50);
-    if (param_1 != pAVar2) {
-      if (param_1 !=
+    if (_ProgressHandler != pAVar1) {
+      if (_ProgressHandler !=
           (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *)0x0) {
-        (**(code **)(param_1->_padding_ + 8))(param_1);
-        pAVar2 = *(AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+        (**(code **)(_ProgressHandler->_padding_ + 8))(_ProgressHandler);
+        pAVar1 = *(AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
                    **)((longlong)this + 0x50);
       }
-      if (pAVar2 != (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+      if (pAVar1 != (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
                      *)0x0) {
-        (**(code **)(pAVar2->_padding_ + 0x10))();
+        (**(code **)(pAVar1->_padding_ + 0x10))();
       }
       *(AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> **)
-       ((longlong)this + 0x50) = param_1;
+       ((longlong)this + 0x50) = _ProgressHandler;
     }
     local_res18._M_pContextCallback = (void *)0x0;
     _ContextCallback::_Capture((_ContextCallback *)&local_res18);
@@ -5472,8 +5470,8 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
     _ContextCallback::_Reset((_ContextCallback *)&local_res18);
     return;
   }
-  pEVar1 = Platform::Exception::CreateException(-0x7ffffff2);
-  local_res20 = __abi_winrt_ptr_ctor((Object *)pEVar1);
+  __objArg = Platform::Exception::CreateException(-0x7ffffff2);
+  local_res20 = __abi_winrt_ptr_ctor((Object *)__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_res20,(ThrowInfo *)&_TI9PE_AAVException_Platform__);
 }
@@ -5488,14 +5486,14 @@ void __thiscall
 {
   longlong lVar1;
   longlong *plVar2;
-  int iVar3;
-  longlong lVar4;
+  int __hrArg;
+  longlong lVar3;
   
   lVar1 = *(longlong *)this;
   plVar2 = *(longlong **)(lVar1 + 0x50);
-  lVar4 = lVar1 + 8;
+  lVar3 = lVar1 + 8;
   if (lVar1 == 0) {
-    lVar4 = 0;
+    lVar3 = 0;
   }
   if ((undefined **)*plVar2 ==
       &Windows::Foundation::
@@ -5504,11 +5502,11 @@ void __thiscall
     (**(code **)(*(longlong *)plVar2[0x25] + 8))();
   }
   else {
-    iVar3 = (*(code *)((undefined **)*plVar2)[3])
-                      (plVar2,lVar4,*(undefined4 *)(this + 8),plVar2,0xfffffffffffffffe);
-    if (iVar3 < 0) {
+    __hrArg = (*(code *)((undefined **)*plVar2)[3])
+                        (plVar2,lVar3,*(undefined4 *)(this + 8),plVar2,0xfffffffffffffffe);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return;
@@ -5555,16 +5553,16 @@ _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> * __thiscal
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
 _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
           (_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *this,
-          <lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *param_1,_TaskCreationCallstack *param_2)
+          <lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *_Func,_TaskCreationCallstack *_callstack)
 
 {
   longlong *plVar1;
   IBuffer *pIVar2;
   uint uVar3;
   _CancellationTokenState *p_Var4;
-  Exception *pEVar5;
-  _CancellationTokenState *p_Var6;
-  bool bVar7;
+  Exception *__objArg;
+  _CancellationTokenState *p_Var5;
+  bool bVar6;
   void *local_res20;
   
   plVar1 = &this->_padding_;
@@ -5587,14 +5585,14 @@ _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
        (longlong)
        &_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^___ptr64,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^___ptr64,0>,0,1>,1>
         ::_vftable__for__Platform__Object__;
-  p_Var6 = (_CancellationTokenState *)0x0;
+  p_Var5 = (_CancellationTokenState *)0x0;
   this->_padding_ = 0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0xffffffff;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   *(undefined4 *)&this->_padding_ = 0;
-  uVar3 = platform::GetNextAsyncId();
+  uVar3 = details::platform::GetNextAsyncId();
   *(uint *)&this->_padding_ = uVar3;
   this->_padding_ =
        (longlong)
@@ -5646,31 +5644,31 @@ _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
     _Mtx_init_in_situ(&p_Var4->_M_listLock,2);
     (p_Var4->_M_registrations)._M_begin = (_Node *)0x0;
     (p_Var4->_M_registrations)._M_last = (_Node *)0x0;
-    p_Var6 = p_Var4;
+    p_Var5 = p_Var4;
   }
-  (this->_M_cts)._M_Impl = p_Var6;
-  _TaskCreationCallstack::_TaskCreationCallstack(&this->_M_creationCallstack,param_2);
-  (this->_M_func).__this = param_1->__this;
-  pIVar2 = (param_1->pBuffer).ptr_;
+  (this->_M_cts)._M_Impl = p_Var5;
+  _TaskCreationCallstack::_TaskCreationCallstack(&this->_M_creationCallstack,_callstack);
+  (this->_M_func).__this = _Func->__this;
+  pIVar2 = (_Func->pBuffer).ptr_;
   (this->_M_func).pBuffer.ptr_ = pIVar2;
   if (pIVar2 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar2 + 8))();
   }
-  (this->_M_func).count = param_1->count;
+  (this->_M_func).count = _Func->count;
   if ((int)this->_padding_ == -1) {
     LOCK();
-    bVar7 = (int)this->_padding_ == -1;
-    if (bVar7) {
+    bVar6 = (int)this->_padding_ == -1;
+    if (bVar6) {
       *(undefined4 *)&this->_padding_ = 0;
     }
     UNLOCK();
-    if (bVar7) {
+    if (bVar6) {
       (**(code **)(*plVar1 + 0x48))(plVar1);
       return this;
     }
   }
-  pEVar5 = Platform::Exception::CreateException(-0x7ffffff3);
-  local_res20 = __abi_winrt_ptr_ctor((Object *)pEVar5);
+  __objArg = Platform::Exception::CreateException(-0x7ffffff3);
+  local_res20 = __abi_winrt_ptr_ctor((Object *)__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_res20,(ThrowInfo *)&_TI9PE_AAVException_Platform__);
 }
@@ -5839,7 +5837,7 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 void __thiscall
 <lambda_a953d1bbbd21415edf8b1e031d020a05>::operator()
           (<lambda_a953d1bbbd21415edf8b1e031d020a05> *this,
-          task<Windows::Storage::Streams::IBuffer__> *param_1)
+          task<Windows::Storage::Streams::IBuffer__> *_Antecedent)
 
 {
   longlong *plVar1;
@@ -5849,7 +5847,7 @@ void __thiscall
   longlong lVar5;
   IBuffer *pIVar6;
   
-  pIVar6 = Concurrency::task<Windows::Storage::Streams::IBuffer_^>::get(param_1);
+  pIVar6 = Concurrency::task<Windows::Storage::Streams::IBuffer_^>::get(_Antecedent);
   if (pIVar6 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
   }
@@ -5857,7 +5855,7 @@ void __thiscall
   _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
   ::_FireCompletion((_AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer__,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer__,0>,0,1>,1>
                      *)&this->__this->_padding_);
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar4 = *(longlong **)&(_Antecedent->_M_Impl).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -5986,12 +5984,12 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
 
 _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> * __cdecl
 Concurrency::create_async<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
-          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *param_1)
+          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *_Func)
 
 {
   _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_> *p_Var1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   undefined1 local_30 [8];
   undefined1 local_28 [16];
   longlong local_18;
@@ -6001,19 +5999,19 @@ Concurrency::create_async<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
   local_18 = 0;
   p_Var1 = details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
            _AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
-                     (p_Var1,param_1,(_TaskCreationCallstack *)local_30);
+                     (p_Var1,_Func,(_TaskCreationCallstack *)local_30);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar3 = local_18 - local_28._0_8_ & 0xfffffffffffffff8;
-    pvVar2 = (void *)local_28._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = local_18 - local_28._0_8_ & 0xfffffffffffffff8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   return p_Var1;
 }
@@ -6024,8 +6022,8 @@ Concurrency::create_async<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
 IBuffer * __cdecl
 std::_Invoker_ret<Windows::Storage::Streams::IBuffer_^,0>::
 _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter<unsigned_int>_const_&>
-          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *param_1,
-          progress_reporter<unsigned_int> *param_2)
+          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *<_Vals_0>,
+          progress_reporter<unsigned_int> *<_Vals_1>)
 
 {
   int *piVar1;
@@ -6043,33 +6041,33 @@ _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter
   longlong *local_res8;
   void *local_res10;
   
-  lVar5 = *(longlong *)&(param_2->_M_dispatcher).field_0x8;
+  lVar5 = *(longlong *)&(<_Vals_1>->_M_dispatcher).field_0x8;
   plVar10 = (longlong *)0x0;
   if (lVar5 != 0) {
     LOCK();
     piVar1 = (int *)(lVar5 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar10 = *(longlong **)&(param_2->_M_dispatcher).field_0x8;
+    plVar10 = *(longlong **)&(<_Vals_1>->_M_dispatcher).field_0x8;
   }
   local_res8 = (longlong *)0x0;
-  pIVar6 = (param_1->pBuffer).ptr_;
+  pIVar6 = (<_Vals_0>->pBuffer).ptr_;
   (**(code **)*pIVar6)
             (pIVar6,&_GUID_905a0fef_bc53_11df_8c49_001e4fc686da,&local_res8,in_R9,0xfffffffffffffffe
             );
   (**(code **)(*local_res8 + 0x18))(local_res8,&local_res10);
-  pWVar7 = param_1->__this;
+  pWVar7 = <_Vals_0>->__this;
   uVar9 = pWVar7->m_bufferSize - pWVar7->m_position;
-  _Size = (ulonglong)param_1->count;
-  if (uVar9 <= param_1->count) {
+  _Size = (ulonglong)<_Vals_0>->count;
+  if (uVar9 <= <_Vals_0>->count) {
     _Size = uVar9;
   }
   memcpy(local_res10,pWVar7->m_buffer + pWVar7->m_position,_Size);
-  puVar2 = &param_1->__this->m_position;
+  puVar2 = &<_Vals_0>->__this->m_position;
   *puVar2 = *puVar2 + _Size;
-  pIVar6 = (param_1->pBuffer).ptr_;
+  pIVar6 = (<_Vals_0>->pBuffer).ptr_;
   (**(code **)((longlong)*pIVar6 + 0x40))(pIVar6,_Size & 0xffffffff);
-  pIVar8 = (IBuffer *)(param_1->pBuffer).ptr_;
+  pIVar8 = (IBuffer *)(<_Vals_0>->pBuffer).ptr_;
   if (pIVar8 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
   }
@@ -6229,8 +6227,8 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
   _CancellationTokenState *p_Var6;
   longlong *plVar7;
   longlong lVar8;
-  void *pvVar9;
-  ulonglong uVar10;
+  void *ptr;
+  ulonglong size;
   
   pIVar4 = (this->_M_func).pBuffer.ptr_;
   if (pIVar4 != (IBuffer *)0x0) {
@@ -6239,18 +6237,18 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
   }
   pvVar5 = *(void **)&(this->_M_creationCallstack)._M_frames;
   if (pvVar5 != (void *)0x0) {
-    uVar10 = (*(longlong *)&(this->_M_creationCallstack)._M_frames.field_0x10 - (longlong)pvVar5 >>
-             3) * 8;
-    pvVar9 = pvVar5;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
-      pvVar9 = *(void **)((longlong)pvVar5 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar9))) {
+    size = (*(longlong *)&(this->_M_creationCallstack)._M_frames.field_0x10 - (longlong)pvVar5 >> 3)
+           * 8;
+    ptr = pvVar5;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_M_creationCallstack)._M_frames = 0;
     *(undefined8 *)&(this->_M_creationCallstack)._M_frames.field_0x8 = 0;
     *(undefined8 *)&(this->_M_creationCallstack)._M_frames.field_0x10 = 0;
@@ -7513,11 +7511,11 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::Invoke
           (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *this,
-          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1,
-          uint param_2)
+          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0,
+          uint __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer_^___ptr64,unsigned_int>::
@@ -7527,10 +7525,10 @@ AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -7542,11 +7540,11 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::
 Invoke(AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-       *this,IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1
-      ,AsyncStatus param_2)
+       *this,IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int>
+             *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer_^___ptr64,unsigned_int>
@@ -7556,10 +7554,10 @@ Invoke(AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBu
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -7571,18 +7569,18 @@ void __thiscall
 Windows::Foundation::
 AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::__abi_IDelegate::
 Invoke(__abi_IDelegate *this,
-      IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1,
-      uint param_2)
+      IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0,
+      uint __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7593,18 +7591,18 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::
 __abi_IDelegate::Invoke
           (__abi_IDelegate *this,
-          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8289,7 +8287,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-           *this,task<Windows::Storage::Streams::IBuffer__> *param_1)
+           *this,task<Windows::Storage::Streams::IBuffer__> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -8303,10 +8301,10 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -8379,14 +8377,14 @@ IBuffer * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^,Concurrency::progress_reporter<unsigned_int>_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<unsigned_int>_const_&>
-           *this,progress_reporter<unsigned_int> *param_1)
+           *this,progress_reporter<unsigned_int> *<_Args_0>)
 
 {
   IBuffer *pIVar1;
   
   pIVar1 = _Invoker_ret<Windows::Storage::Streams::IBuffer_^,0>::
            _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter<unsigned_int>_const_&>
-                     (&this->_Callee,param_1);
+                     (&this->_Callee,<_Args_0>);
   return pIVar1;
 }
 
@@ -8397,15 +8395,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-           *this,task<Windows::Storage::Streams::IBuffer__> *param_1)
+           *this,task<Windows::Storage::Streams::IBuffer__> *<_Args_0>)
 
 {
   task<Windows::Storage::Streams::IBuffer__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_a953d1bbbd21415edf8b1e031d020a05>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -8697,7 +8695,7 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
 
 long __thiscall
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
-[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -8723,7 +8721,7 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(2,param_1,&local_38,param_2);
+  lVar1 = __winRT::__getIids(2,__param0,&local_38,__param1);
   return lVar1;
 }
 
@@ -8832,14 +8830,14 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
 
 long __thiscall
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
-[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Concurrency.details.?$_AsyncTaskGeneratorThunk@V<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>@@"
-                     ,0x5b,param_1);
+                     ,0x5b,__param0);
   return lVar1;
 }
 
@@ -8953,10 +8951,10 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
 
 long __thiscall
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
-[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -9071,7 +9069,7 @@ long __thiscall
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
 [Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -9084,14 +9082,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 200);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -9126,7 +9124,7 @@ Windows::Foundation::
 AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::
 __abi_QueryInterface
           (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -9145,32 +9143,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xbf666554 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5d9a7605)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x27e7b14f &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x1d5b838)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xbf666554 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5d9a7605)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x27e7b14f &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x1d5b838)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x55690902 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x421a0aab &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x31078779)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x58d72650)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x55690902 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x421a0aab &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x31078779)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x58d72650)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -9186,7 +9184,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -9202,7 +9200,7 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer_^,unsigned_int>::
 __abi_QueryInterface
           (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -9221,32 +9219,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x6386a7a &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5b0be009)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x1b579755 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x4766518b)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x6386a7a &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5b0be009)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x1b579755 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x4766518b)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xe85df41d &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x46e36aa7 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x9f0e2a8)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x27c640d8)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xe85df41d &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x46e36aa7 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x9f0e2a8)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x27c640d8)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -9262,7 +9260,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -9275,7 +9273,7 @@ __abi_QueryInterface
 
 long __thiscall
 Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>::
-[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -9308,32 +9306,32 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x24dfdc6b &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x3cad5024)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x34bf3d8a &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x56956fc3)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x3cad5024)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x34bf3d8a &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x56956fc3)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 200),
-        *(longlong *)((longlong)this + 0xd0) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0xd0) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 200) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 200) + 0xc))) {
       LOCK();
@@ -9344,51 +9342,52 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x36) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd26b2819) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x5c7d897f)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x28a9297c &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x31145696)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x5c7d897f)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x28a9297c &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x31145696)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd24cf4a3) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3eb14d9c)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == -0x3f6a127f &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x4c51cb2d)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3eb14d9c)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == -0x3f6a127f &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x4c51cb2d)))) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -9396,7 +9395,7 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
         if (*(longlong *)((longlong)this + 0xd0) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -9407,7 +9406,7 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -9782,11 +9781,11 @@ Concurrency::details::_AsyncTaskGeneratorThunk<<lambda_4e6e2c0eb46968b0d281fd983
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_Storage_Windows__I___abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_34_I_Z
           (void *this,
-          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1,
-          uint param_2)
+          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0,
+          uint __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -9795,10 +9794,10 @@ ___abi_Windows_Foundation___AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -9810,11 +9809,11 @@ ___abi_Windows_Foundation___AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAUIBuffer_Streams_Storage_Windows__I___abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationWithProgressCompletedHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_34_W4AsyncStatus_34__Z
           (void *this,
-          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1,
-          AsyncStatus param_2)
+          IAsyncOperationWithProgress<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -9823,10 +9822,10 @@ ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAUIBu
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -9837,7 +9836,7 @@ ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAUIBu
 
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I____abi_GetResults__Q__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows_____AsyncInfoBase_U___AsyncAttributes_IPE_AAUIBuffer_Streams_Storage_Windows__U___TaskTypeTraits_PE_AAUIBuffer_Streams_Storage_Windows___0A__details_Concurrency___0A__00_details_Concurrency___00_details_Concurrency__UE_AAAJPEAPE_AAUIBuffer_Streams_Storage_3__Z
-          (void *this,IBuffer **param_1)
+          (void *this,IBuffer **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9850,9 +9849,9 @@ ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_St
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IBuffer *)0x0;
+  *__abi_returnValue = (IBuffer *)0x0;
   pIVar3 = (IBuffer *)(**(code **)(*(longlong *)((longlong)this + 8) + 0x78))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -9875,7 +9874,7 @@ long __thiscall
 ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I____abi_get_Completed__Q__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows_____AsyncInfoBase_U___AsyncAttributes_IPE_AAUIBuffer_Streams_Storage_Windows__U___TaskTypeTraits_PE_AAUIBuffer_Streams_Storage_Windows___0A__details_Concurrency___0A__00_details_Concurrency___00_details_Concurrency__UE_AAAJPEAPE_AAV__AsyncOperationWithProgressCompletedHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_23__Z
           (void *this,
           AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-          **param_1)
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9889,11 +9888,12 @@ ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_St
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-              *)0x0;
+  *__abi_returnValue =
+       (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+        *)0x0;
   pAVar3 = (AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
             *)(**(code **)(*(longlong *)((longlong)this + 8) + 0x68))();
-  *param_1 = pAVar3;
+  *__abi_returnValue = pAVar3;
   return 0;
 }
 
@@ -9917,8 +9917,8 @@ void ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Strea
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I____abi_get_Progress__Q__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows_____AsyncInfoBase_U___AsyncAttributes_IPE_AAUIBuffer_Streams_Storage_Windows__U___TaskTypeTraits_PE_AAUIBuffer_Streams_Storage_Windows___0A__details_Concurrency___0A__00_details_Concurrency___00_details_Concurrency__UE_AAAJPEAPE_AAV__AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_23__Z
           (void *this,
-          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> **param_1
-          )
+          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9931,11 +9931,11 @@ ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_St
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *)0x0
-  ;
+  *__abi_returnValue =
+       (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *)0x0;
   pAVar3 = (AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *)
            (**(code **)(*(longlong *)((longlong)this + 8) + 0x58))();
-  *param_1 = pAVar3;
+  *__abi_returnValue = pAVar3;
   return 0;
 }
 
@@ -9960,7 +9960,7 @@ long __thiscall
 ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I____abi_set_Completed__Q__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows_____AsyncInfoBase_U___AsyncAttributes_IPE_AAUIBuffer_Streams_Storage_Windows__U___TaskTypeTraits_PE_AAUIBuffer_Streams_Storage_Windows___0A__details_Concurrency___0A__00_details_Concurrency___00_details_Concurrency__UE_AAAJPE_AAV__AsyncOperationWithProgressCompletedHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_23__Z
           (void *this,
           AsyncOperationWithProgressCompletedHandler<Windows::Storage::Streams::IBuffer__,unsigned_int>
-          *param_1)
+          *__param0)
 
 {
   code *pcVar1;
@@ -9996,7 +9996,8 @@ void ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Strea
 long __thiscall
 ___abi_Windows_Foundation___IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I____abi_set_Progress__Q__IAsyncOperationWithProgress_PE_AAUIBuffer_Streams_Storage_Windows__I_Foundation_Windows_____AsyncInfoBase_U___AsyncAttributes_IPE_AAUIBuffer_Streams_Storage_Windows__U___TaskTypeTraits_PE_AAUIBuffer_Streams_Storage_Windows___0A__details_Concurrency___0A__00_details_Concurrency___00_details_Concurrency__UE_AAAJPE_AAV__AsyncOperationProgressHandler_PE_AAUIBuffer_Streams_Storage_Windows__I_23__Z
           (void *this,
-          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *param_1)
+          AsyncOperationProgressHandler<Windows::Storage::Streams::IBuffer__,unsigned_int> *__param0
+          )
 
 {
   code *pcVar1;
@@ -10125,7 +10126,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_ErrorCode
-          (void *this,HResult *param_1)
+          (void *this,HResult *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -10139,10 +10140,10 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
     return lVar2;
   }
   memset(local_res8,0,4);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x58))
             ((longlong *)((longlong)this + 0x10),local_res8);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   return 0;
 }
 
@@ -10178,7 +10179,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_Id
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -10191,9 +10192,9 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x60))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -10228,7 +10229,7 @@ long __thiscall
 Concurrency::details::
 _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Storage::Streams::IBuffer_^,Concurrency::details::_TaskTypeTraits<Windows::Storage::Streams::IBuffer_^,0>,0,1>,1>
 ::[Windows::Foundation::IAsyncInfo]::__abi_Windows_Foundation_IAsyncInfo____abi_get_Status
-          (void *this,AsyncStatus *param_1)
+          (void *this,AsyncStatus *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -10241,9 +10242,9 @@ _AsyncInfoBase<Concurrency::details::_AsyncAttributes<unsigned_int,Windows::Stor
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = Started;
+  *__abi_returnValue = Started;
   AVar3 = (**(code **)(*(longlong *)((longlong)this + 0x10) + 0x68))();
-  *param_1 = AVar3;
+  *__abi_returnValue = AVar3;
   return 0;
 }
 

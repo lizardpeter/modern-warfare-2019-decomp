@@ -19,12 +19,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl IN_IsControllerActiveInApplication(int param_1)
+bool __cdecl IN_IsControllerActiveInApplication(int controllerIndex)
 
 {
-  if ((param_1 != -1) &&
+  if ((controllerIndex != -1) &&
      ((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS ||
-      (s_clientControllerMap[param_1] != LOCAL_CLIENT_INVALID)))) {
+      (s_clientControllerMap[controllerIndex] != LOCAL_CLIENT_INVALID)))) {
     return true;
   }
   return false;
@@ -37,66 +37,66 @@ void __cdecl IN_GamepadsMove(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  int *piVar3;
-  longlong lVar4;
-  int iVar5;
-  int iVar6;
+  uint time;
+  int *piVar2;
+  longlong lVar3;
+  int down;
+  int portIndex;
+  float fVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
   
   GPad_UpdateAll();
-  uVar2 = Sys_Milliseconds();
-  fVar13 = 65535.0;
-  iVar6 = 0;
+  time = Sys_Milliseconds();
+  fVar10 = 65535.0;
+  portIndex = 0;
   do {
-    bVar1 = GPad_IsActive(iVar6);
+    bVar1 = GPad_IsActive(portIndex);
     if (bVar1) {
-      fVar7 = GPad_GetStick(iVar6,GPAD_LX);
-      fVar7 = fVar7 * fVar13;
-      fVar8 = GPad_GetStick(iVar6,GPAD_LY);
-      fVar8 = fVar8 * fVar13;
-      fVar9 = GPad_GetStick(iVar6,GPAD_RX);
-      fVar9 = fVar9 * fVar13;
-      fVar10 = GPad_GetStick(iVar6,GPAD_RY);
-      fVar10 = fVar10 * fVar13;
-      fVar11 = GPad_GetButton(iVar6,GPAD_L_TRIG);
-      fVar11 = fVar11 * fVar13;
-      fVar12 = GPad_GetButton(iVar6,GPAD_R_TRIG);
-      fVar12 = fVar12 * fVar13;
-      CL_GamepadEvent(iVar6,0,(int)fVar9,uVar2);
-      CL_GamepadEvent(iVar6,1,(int)fVar10,uVar2);
-      CL_GamepadEvent(iVar6,2,(int)fVar7,uVar2);
-      CL_GamepadEvent(iVar6,3,(int)fVar8,uVar2);
-      CL_GamepadEvent(iVar6,5,(int)fVar11,uVar2);
-      CL_GamepadEvent(iVar6,4,(int)fVar12,uVar2);
-      piVar3 = &buttonList[0].code;
-      lVar4 = 0x10;
+      fVar4 = GPad_GetStick(portIndex,GPAD_LX);
+      fVar4 = fVar4 * fVar10;
+      fVar5 = GPad_GetStick(portIndex,GPAD_LY);
+      fVar5 = fVar5 * fVar10;
+      fVar6 = GPad_GetStick(portIndex,GPAD_RX);
+      fVar6 = fVar6 * fVar10;
+      fVar7 = GPad_GetStick(portIndex,GPAD_RY);
+      fVar7 = fVar7 * fVar10;
+      fVar8 = GPad_GetButton(portIndex,GPAD_L_TRIG);
+      fVar8 = fVar8 * fVar10;
+      fVar9 = GPad_GetButton(portIndex,GPAD_R_TRIG);
+      fVar9 = fVar9 * fVar10;
+      CL_GamepadEvent(portIndex,0,(int)fVar6,time);
+      CL_GamepadEvent(portIndex,1,(int)fVar7,time);
+      CL_GamepadEvent(portIndex,2,(int)fVar4,time);
+      CL_GamepadEvent(portIndex,3,(int)fVar5,time);
+      CL_GamepadEvent(portIndex,5,(int)fVar8,time);
+      CL_GamepadEvent(portIndex,4,(int)fVar9,time);
+      piVar2 = &buttonList[0].code;
+      lVar3 = 0x10;
       do {
-        bVar1 = GPad_IsButtonPressed(iVar6,((ButtonToCodeMap *)(piVar3 + -1))->padButton);
+        bVar1 = GPad_IsButtonPressed(portIndex,((ButtonToCodeMap *)(piVar2 + -1))->padButton);
         if (bVar1) {
-          iVar5 = 1;
+          down = 1;
 LAB_142857ac5:
-          CL_GamepadButtonEventForPort(iVar6,*piVar3,iVar5,uVar2,false);
+          CL_GamepadButtonEventForPort(portIndex,*piVar2,down,time,false);
         }
         else {
-          bVar1 = GPad_IsButtonReleased(iVar6,((ButtonToCodeMap *)(piVar3 + -1))->padButton);
+          bVar1 = GPad_IsButtonReleased(portIndex,((ButtonToCodeMap *)(piVar2 + -1))->padButton);
           if (bVar1) {
-            iVar5 = 0;
+            down = 0;
             goto LAB_142857ac5;
           }
         }
-        piVar3 = piVar3 + 2;
-        lVar4 = lVar4 + -1;
-      } while (lVar4 != 0);
+        piVar2 = piVar2 + 2;
+        lVar3 = lVar3 + -1;
+      } while (lVar3 != 0);
     }
-    iVar6 = iVar6 + 1;
-    if (7 < iVar6) {
+    portIndex = portIndex + 1;
+    if (7 < portIndex) {
       return;
     }
   } while( true );
@@ -105,27 +105,27 @@ LAB_142857ac5:
 
 // 142857B90  IN_GamepadsReset  (xb3/xb3_input.cpp:148)
 
-void __cdecl IN_GamepadsReset(int param_1)
+void __cdecl IN_GamepadsReset(int controllerIndex)
 
 {
-  uint uVar1;
-  int *piVar2;
-  longlong lVar3;
+  uint time;
+  int *piVar1;
+  longlong lVar2;
   
-  uVar1 = Sys_Milliseconds();
-  CL_GamepadEvent(param_1,0,0,uVar1);
-  CL_GamepadEvent(param_1,1,0,uVar1);
-  CL_GamepadEvent(param_1,2,0,uVar1);
-  CL_GamepadEvent(param_1,3,0,uVar1);
-  CL_GamepadEvent(param_1,5,0,uVar1);
-  CL_GamepadEvent(param_1,4,0,uVar1);
-  piVar2 = &buttonList[0].code;
-  lVar3 = 0x10;
+  time = Sys_Milliseconds();
+  CL_GamepadEvent(controllerIndex,0,0,time);
+  CL_GamepadEvent(controllerIndex,1,0,time);
+  CL_GamepadEvent(controllerIndex,2,0,time);
+  CL_GamepadEvent(controllerIndex,3,0,time);
+  CL_GamepadEvent(controllerIndex,5,0,time);
+  CL_GamepadEvent(controllerIndex,4,0,time);
+  piVar1 = &buttonList[0].code;
+  lVar2 = 0x10;
   do {
-    CL_GamepadButtonEventForPort(param_1,*piVar2,0,uVar1,true);
-    piVar2 = piVar2 + 2;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    CL_GamepadButtonEventForPort(controllerIndex,*piVar1,0,time,true);
+    piVar1 = piVar1 + 2;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   GPad_InvalidatePortMapping();
   return;
 }
@@ -191,13 +191,13 @@ void __cdecl IN_Init(void)
 void __cdecl IN_Shutdown(void)
 
 {
-  int iVar1;
+  int portIndex;
   
-  iVar1 = 0;
+  portIndex = 0;
   do {
-    GPad_StopRumbles(iVar1,true);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    GPad_StopRumbles(portIndex,true);
+    portIndex = portIndex + 1;
+  } while (portIndex < 8);
   return;
 }
 

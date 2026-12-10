@@ -2,22 +2,22 @@
 
 // 140D4CD80  Vehicle_AccelerateSpeed  (game/g_vehicle_util.cpp:4)
 
-float __cdecl Vehicle_AccelerateSpeed(float param_1,float param_2,float param_3,float param_4)
+float __cdecl Vehicle_AccelerateSpeed(float speed,float tgtSpeed,float accel,float dt)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 in_register_00001244 [12];
   
-  if (param_1 < param_2) {
+  if (speed < tgtSpeed) {
     auVar2._4_12_ = in_register_00001244;
-    auVar2._0_4_ = param_2;
-    auVar1 = vminss_avx(ZEXT416((uint)(param_3 * param_4 + param_1)),auVar2);
+    auVar2._0_4_ = tgtSpeed;
+    auVar1 = vminss_avx(ZEXT416((uint)(accel * dt + speed)),auVar2);
     return auVar1._0_4_;
   }
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_1 - param_3 * param_4)),auVar1);
+  auVar1._0_4_ = tgtSpeed;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(speed - accel * dt)),auVar1);
   return auVar1._0_4_;
 }
 

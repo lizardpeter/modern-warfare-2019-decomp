@@ -27,7 +27,8 @@ void __cdecl FakeBandwidth_Init(void)
 
 // 140F7B1E0  FakeBandwidth_SetLimits  (qcommon/fakebandwidth.cpp:78)
 
-void __cdecl FakeBandwidth_SetLimits(int param_1,int param_2)
+void __cdecl
+FakeBandwidth_SetLimits(int sendUpperLimitKiloBitsPerSecond,int recvUpperLimitKiloBitsPerSecond)
 
 {
   Com_Printf(0x19,

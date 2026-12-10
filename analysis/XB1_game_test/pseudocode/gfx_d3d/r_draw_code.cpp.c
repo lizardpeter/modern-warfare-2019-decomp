@@ -19,24 +19,24 @@
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *codeSurfIter,GfxCmdBufContext *context)
 
 {
   GfxCodeSurfListType GVar1;
   GfxViewStatsTarget GVar2;
   uint uVar3;
-  GfxCmdBufSourceState *pGVar4;
-  GfxCmdBufState *pGVar5;
-  GfxCmdBufContext *pGVar6;
-  bool bVar7;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  GfxCmdBufContext *pGVar4;
+  bool bVar5;
+  uint uVar6;
+  int iVar7;
   uint uVar8;
-  int iVar9;
-  uint uVar10;
-  GfxDepthRangeType GVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  GfxMeshData *pGVar14;
-  uint *puVar15;
+  GfxDepthRangeType depthRangeType;
+  ulonglong uVar9;
+  longlong lVar10;
+  GfxMeshData *pGVar11;
+  uint *puVar12;
   undefined1 auStackY_f8 [32];
   uint local_94;
   GfxCmdBufContext local_88;
@@ -47,9 +47,9 @@ void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *param_1,GfxCmdBufContex
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  GVar1 = param_1->listType;
-  local_78 = param_2;
-  local_68 = param_1;
+  GVar1 = codeSurfIter->listType;
+  local_78 = context;
+  local_68 = codeSurfIter;
   if (GFX_CODE_SURFLIST_SUNSHADOW_TRANS < GVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0x28,
@@ -59,74 +59,74 @@ void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *param_1,GfxCmdBufContex
                        "codeSurfListType doesn\'t index GFX_CODE_SURFLIST_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pGVar4 = param_2->source;
-  puVar15 = (uint *)param_1->_padding_;
-  pGVar5 = param_2->state;
-  uVar10 = *puVar15;
-  if ((GfxScaledPlacement *)pGVar4->objectPlacement != &g_drawConsts.identityPlacement) {
-    pGVar4->objectPlacement = &g_drawConsts.identityPlacement.base;
-    R_ChangeObjectScaledPlacementRemote(pGVar4,&g_drawConsts.identityPlacement);
+  source = context->source;
+  puVar12 = (uint *)codeSurfIter->_padding_;
+  state = context->state;
+  uVar8 = *puVar12;
+  if ((GfxScaledPlacement *)source->objectPlacement != &g_drawConsts.identityPlacement) {
+    source->objectPlacement = &g_drawConsts.identityPlacement.base;
+    R_ChangeObjectScaledPlacementRemote(source,&g_drawConsts.identityPlacement);
   }
-  if (pGVar5->vertDeclType != VERTDECL_SPRITE) {
-    pGVar5->pipelineStateDirty = true;
+  if (state->vertDeclType != VERTDECL_SPRITE) {
+    state->pipelineStateDirty = true;
   }
-  pGVar5->vertDeclType = VERTDECL_SPRITE;
-  R_ChangeDepthHackNearClip(pGVar4,*puVar15 >> 0x19 & 1);
-  if (pGVar4->cameraView) {
-    GVar11 = *puVar15 >> 0x19 & GFX_DEPTH_RANGE_VIEWMODEL;
+  state->vertDeclType = VERTDECL_SPRITE;
+  R_ChangeDepthHackNearClip(source,*puVar12 >> 0x19 & 1);
+  if (source->cameraView) {
+    depthRangeType = *puVar12 >> 0x19 & GFX_DEPTH_RANGE_VIEWMODEL;
   }
   else {
-    GVar11 = GFX_DEPTH_RANGE_FULL;
+    depthRangeType = GFX_DEPTH_RANGE_FULL;
   }
-  if (GVar11 != pGVar5->depthRangeType) {
-    R_ChangeDepthRange(pGVar5,GVar11);
+  if (depthRangeType != state->depthRangeType) {
+    R_ChangeDepthRange(state,depthRangeType);
   }
-  pGVar6 = local_78;
-  pGVar14 = ((pGVar4->input).data)->mesh + GVar1;
-  local_70 = pGVar14;
-  if (pGVar4 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  pGVar4 = local_78;
+  pGVar11 = ((source->input).data)->mesh + GVar1;
+  local_70 = pGVar11;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar4->input).codeBuffers[0x2f] = &pGVar14->perQuadBuffer;
-  if (pGVar4 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  (source->input).codeBuffers[0x2f] = &pGVar11->perQuadBuffer;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar4->input).codeBuffers[0x30] = &pGVar14->perEmitterBuffer;
-  if (pGVar4 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  (source->input).codeBuffers[0x30] = &pGVar11->perEmitterBuffer;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar4->input).codeBuffers[3] = &pGVar14->packedAtlasBuffer;
+  (source->input).codeBuffers[3] = &pGVar11->packedAtlasBuffer;
   local_88.source = local_78->source;
   local_88.state = local_78->state;
   R_SetupPassStableArgsInternal
             (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(83)");
-  local_88.source = pGVar6->source;
-  local_88.state = pGVar6->state;
+  local_88.source = pGVar4->source;
+  local_88.state = pGVar4->state;
   R_SetupPassPerObjectArgsInternal
             (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(84)");
-  local_88.source = pGVar6->source;
-  local_88.state = pGVar6->state;
+  local_88.source = pGVar4->source;
+  local_88.state = pGVar4->state;
   R_SetupPassPerPrimArgsInternal
             (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(85)");
-  uVar8 = Dvar_GetInt_Internal(r_emissive_surf_vert_limit);
-  R_SetMeshStream(pGVar5,pGVar14,uVar8);
-  GVar2 = pGVar4->viewStatsTarget;
-  lVar13 = 0;
+  uVar6 = Dvar_GetInt_Internal(r_emissive_surf_vert_limit);
+  R_SetMeshStream(state,pGVar11,uVar6);
+  GVar2 = source->viewStatsTarget;
+  lVar10 = 0;
   local_94 = 0xffffffff;
-  uVar8 = ((pGVar4->input).data)->endSwapFrame;
+  uVar6 = ((source->input).data)->endSwapFrame;
   local_60.vertexCount = Dvar_GetInt_Internal(r_emissive_surf_vert_limit);
-  pGVar14 = local_70;
+  pGVar11 = local_70;
   local_60.primCount = 0;
   local_60.baseIndex = 0;
   local_60.vertIndexBase = 0;
   local_60.viewStatsTarget = (char)GVar2;
-  local_60.trackFrameIndex = uVar8;
+  local_60.trackFrameIndex = uVar6;
   if (0xff < GVar2 + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -135,7 +135,7 @@ void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *param_1,GfxCmdBufContex
   local_60.primStatsTarget = '\x06';
   local_60.triSource = '\x01';
   if (GVar1 == GFX_CODE_SURFLIST_EMISSIVE) {
-    uVar8 = 0x30000;
+    uVar6 = 0x30000;
   }
   else {
     if (GVar1 != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
@@ -145,85 +145,85 @@ void __cdecl R_DrawCodeSurf_Internal<0>(GfxCodeSurfIter *param_1,GfxCmdBufContex
                          "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(123): unhandled case %d in switch statement"
                         );
     }
-    uVar8 = 0x18000;
+    uVar6 = 0x18000;
   }
   do {
-    if (puVar15[1] == 0) {
+    if (puVar12[1] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0x82,
                          ASSERT_TYPE_ASSERT,"( ( codeSurf->triCount > 0 ) )",
                          "( codeSurf->triCount ) = %i");
     }
-    if ((*(ushort **)(puVar15 + 4) < pGVar14->indices) ||
-       (pGVar14->indices + uVar8 < *(ushort **)(puVar15 + 4) + puVar15[1] * 3)) {
+    if ((*(ushort **)(puVar12 + 4) < pGVar11->indices) ||
+       (pGVar11->indices + uVar6 < *(ushort **)(puVar12 + 4) + puVar12[1] * 3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0x88,
                          ASSERT_TYPE_ASSERT,
                          "(&codeSurf->indices[0] >= &codeMeshData->indices[0] && &codeSurf->indices[codeSurf->triCount * 3] <= &codeMeshData->indices[codeSurfIndexLimit])"
                          ,"%s\n\t0x%p 0x%p %i %i %s");
     }
-    uVar3 = puVar15[2];
-    if (((*(short *)((longlong)puVar15 + 0x1a) != 0) ||
-        (lVar13 + (longlong)(local_60.primCount * 3) * 2 != *(longlong *)(puVar15 + 4))) ||
+    uVar3 = puVar12[2];
+    if (((*(short *)((longlong)puVar12 + 0x1a) != 0) ||
+        (lVar10 + (longlong)(local_60.primCount * 3) * 2 != *(longlong *)(puVar12 + 4))) ||
        (uVar3 != local_94)) {
       if (local_60.primCount != 0) {
-        uVar12 = lVar13 - (longlong)pGVar14->indices >> 1;
-        if ((longlong)uVar12 < 0) {
+        uVar9 = lVar10 - (longlong)pGVar11->indices >> 1;
+        if ((longlong)uVar9 < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0x97,
                              ASSERT_TYPE_ASSERT,"(baseIndex >= 0)","%s");
         }
         local_60.vertIndexBase = local_94;
-        if (-1 < (longlong)uVar12) {
-          if (0xffffffff < uVar12) {
+        if (-1 < (longlong)uVar9) {
+          if (0xffffffff < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          local_60.baseIndex = (int)uVar12;
-          R_DrawIndexedPrimitive(pGVar5,&local_60);
+          local_60.baseIndex = (int)uVar9;
+          R_DrawIndexedPrimitive(state,&local_60);
         }
         local_60._4_8_ = local_60._4_8_ & 0xffffffff00000000;
       }
-      pGVar6 = local_78;
-      lVar13 = *(longlong *)(puVar15 + 4);
+      pGVar4 = local_78;
+      lVar10 = *(longlong *)(puVar12 + 4);
       local_88.source = local_78->source;
       local_88.state = local_78->state;
       R_SetupPassPerObjectArgsInternal
                 (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(169)");
-      local_88.source = pGVar6->source;
-      local_88.state = pGVar6->state;
+      local_88.source = pGVar4->source;
+      local_88.state = pGVar4->state;
       R_SetupPassPerPrimArgsInternal
                 (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp(170)");
       local_94 = uVar3;
     }
-    local_60.primCount = local_60.primCount + puVar15[1];
-    puVar15 = (uint *)(local_68->_padding_ + 0x40);
-    local_68->_padding_ = (longlong)puVar15;
-    bVar7 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
+    local_60.primCount = local_60.primCount + puVar12[1];
+    puVar12 = (uint *)(local_68->_padding_ + 0x40);
+    local_68->_padding_ = (longlong)puVar12;
+    bVar5 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
                       ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)local_68);
-    if (bVar7) break;
-    iVar9 = R_CheckReserveBuffers(pGVar5);
-    if (iVar9 == 0) {
-      bVar7 = false;
+    if (bVar5) break;
+    iVar7 = R_CheckReserveBuffers(state);
+    if (iVar7 == 0) {
+      bVar5 = false;
       goto LAB_14224f9a9;
     }
-  } while (*puVar15 == uVar10);
-  bVar7 = true;
+  } while (*puVar12 == uVar8);
+  bVar5 = true;
 LAB_14224f9a9:
-  if ((local_60.primCount != 0) && (bVar7)) {
-    lVar13 = lVar13 - (longlong)pGVar14->indices >> 1;
-    if (lVar13 < 0) {
+  if ((local_60.primCount != 0) && (bVar5)) {
+    lVar10 = lVar10 - (longlong)pGVar11->indices >> 1;
+    if (lVar10 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0xcd,
                          ASSERT_TYPE_ASSERT,"(baseIndex >= 0)","%s");
     }
-    if (-1 < lVar13) {
+    if (-1 < lVar10) {
       local_60.vertIndexBase = local_94;
-      uVar10 = truncate_cast<unsigned_int,__int64>(lVar13);
-      local_60.baseIndex = uVar10;
-      R_DrawIndexedPrimitive(pGVar5,&local_60);
+      uVar8 = truncate_cast<unsigned_int,__int64>(lVar10);
+      local_60.baseIndex = uVar8;
+      R_DrawIndexedPrimitive(state,&local_60);
     }
   }
   return;
@@ -263,22 +263,22 @@ GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone(GfxSurfIter<GfxCodeSurf,GfxCode
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DrawCodeSurf(GfxCodeSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawCodeSurf(GfxCodeSurfIter *codeSurfIter,GfxCmdBufContext *context)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
-  MaterialConstantLayout MVar3;
-  uint uVar4;
-  int iVar5;
-  undefined8 uVar6;
-  bool bVar7;
-  ThreadContext TVar8;
-  void *pvVar9;
+  MaterialConstantLayout precompiledIndex;
+  uint uVar3;
+  int iVar4;
+  undefined8 uVar5;
+  bool bVar6;
+  ThreadContext threadContext;
+  void *pvVar7;
   GfxCmdBufContext local_38 [2];
   
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x1500);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x1500);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -288,9 +288,9 @@ void __cdecl R_DrawCodeSurf(GfxCodeSurfIter *param_1,GfxCmdBufContext *param_2)
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = *puVar1;
-  *puVar1 = uVar4 + 1;
-  if (2 < uVar4 + 1) {
+  uVar3 = *puVar1;
+  *puVar1 = uVar3 + 1;
+  if (2 < uVar3 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -299,8 +299,8 @@ void __cdecl R_DrawCodeSurf(GfxCodeSurfIter *param_1,GfxCmdBufContext *param_2)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -314,60 +314,60 @@ void __cdecl R_DrawCodeSurf(GfxCodeSurfIter *param_1,GfxCmdBufContext *param_2)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar6 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x1508) = (int)uVar6;
-  bVar7 = Sys_HasValidCurrentThreadContext();
-  if (bVar7) {
-    TVar8 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x1508) = (int)uVar5;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar8 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar8,0x52,(char *)0x0,0);
-  if (param_1 == (GfxCodeSurfIter *)0x0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x52,(char *)0x0,0);
+  if (codeSurfIter == (GfxCodeSurfIter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(codeSurfIter)","%s");
   }
-  if (param_2->state == (GfxCmdBufState *)0x0) {
+  if (context->state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_code.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(context.state)","%s");
   }
-  if (param_2->source != (GfxCmdBufSourceState *)0x0) {
-    MVar3 = param_2->state->technique->precompiledIndex;
-    if (MVar3 == MTL_CONSTANT_LAYOUT_NONE) {
-      local_38[0].source = param_2->source;
-      local_38[0].state = param_2->state;
-      R_DrawCodeSurf_Internal<0>(param_1,local_38);
+  if (context->source != (GfxCmdBufSourceState *)0x0) {
+    precompiledIndex = context->state->technique->precompiledIndex;
+    if (precompiledIndex == MTL_CONSTANT_LAYOUT_NONE) {
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
+      R_DrawCodeSurf_Internal<0>(codeSurfIter,local_38);
     }
     else {
-      R_GetConstantLayoutName(MVar3);
+      R_GetConstantLayoutName(precompiledIndex);
       R_WarnOncePerFrame(R_WARN_INVALID_MTL_CONSTANT_LAYOUT);
-      if ((ulonglong)param_1->_padding_ < (ulonglong)param_1->_padding_) {
+      if ((ulonglong)codeSurfIter->_padding_ < (ulonglong)codeSurfIter->_padding_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
-      if (param_1->_padding_ == param_1->_padding_) {
+      if (codeSurfIter->_padding_ == codeSurfIter->_padding_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurfiter.h",0x37,
                            ASSERT_TYPE_ASSERT,"(!IsDone())","%s");
       }
-      iVar5 = *(int *)param_1->_padding_;
-      param_1->_padding_ = (longlong)((int *)param_1->_padding_ + 0x10);
-      bVar7 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
-                        ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)param_1);
-      while ((!bVar7 && (*(int *)param_1->_padding_ == iVar5))) {
-        param_1->_padding_ = (longlong)((int *)param_1->_padding_ + 0x10);
-        bVar7 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
-                          ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)param_1);
+      iVar4 = *(int *)codeSurfIter->_padding_;
+      codeSurfIter->_padding_ = (longlong)((int *)codeSurfIter->_padding_ + 0x10);
+      bVar6 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
+                        ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)codeSurfIter);
+      while ((!bVar6 && (*(int *)codeSurfIter->_padding_ == iVar4))) {
+        codeSurfIter->_padding_ = (longlong)((int *)codeSurfIter->_padding_ + 0x10);
+        bVar6 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
+                          ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)codeSurfIter);
       }
     }
     Profile_EndInternal((double *)0x0);

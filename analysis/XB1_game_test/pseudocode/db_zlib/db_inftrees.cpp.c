@@ -6,9 +6,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-db_huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
-             db_inflate_huft_s **param_6,uint *param_7,db_inflate_huft_s *param_8,uint *param_9,
-             uint *param_10)
+db_huft_build(uint *b,uint n,uint s,uint *d,uint *e,db_inflate_huft_s **t,uint *m,
+             db_inflate_huft_s *hp,uint *hn,uint *v)
 
 {
   db_inflate_huft_s dVar1;
@@ -65,18 +64,18 @@ db_huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_
   local_148[0xd] = 0;
   local_148[0xe] = 0;
   local_148[0xf] = 0;
-  puVar9 = param_1;
-  uVar12 = param_2;
+  puVar9 = b;
+  uVar12 = n;
   do {
     uVar6 = *puVar9;
     puVar9 = puVar9 + 1;
     local_148[uVar6] = local_148[uVar6] + 1;
     uVar12 = uVar12 - 1;
   } while (uVar12 != 0);
-  if (local_148[0] == param_2) {
-    *param_6 = (db_inflate_huft_s *)0x0;
+  if (local_148[0] == n) {
+    *t = (db_inflate_huft_s *)0x0;
     iVar24 = 0;
-    *param_7 = 0;
+    *m = 0;
   }
   else {
     uVar10 = 1;
@@ -87,8 +86,8 @@ db_huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_
     } while (uVar12 < 0x10);
     uVar6 = (uint)uVar10;
     uVar12 = uVar6;
-    if (uVar6 <= *param_7) {
-      uVar12 = *param_7;
+    if (uVar6 <= *m) {
+      uVar12 = *m;
     }
     uVar17 = 0xf;
     do {
@@ -102,7 +101,7 @@ db_huft_build(uint *param_1,uint param_2,uint param_3,uint *param_4,uint *param_
     if (uVar12 <= uVar13) {
       uVar14 = uVar12;
     }
-    *param_7 = uVar14;
+    *m = uVar14;
     uVar12 = 1 << ((byte)uVar10 & 0x1f);
     uVar17 = uVar10;
     uVar7 = uVar6;
@@ -136,18 +135,18 @@ LAB_1437c5917:
         puVar2 = puVar2 + 1;
       }
       do {
-        uVar15 = *param_1;
-        param_1 = param_1 + 1;
+        uVar15 = *b;
+        b = b + 1;
         if (uVar15 != 0) {
           uVar8 = local_148[(ulonglong)uVar15 + 0x10];
-          param_10[uVar8] = (uint)pdVar18;
+          v[uVar8] = (uint)pdVar18;
           local_148[(ulonglong)uVar15 + 0x10] = uVar8 + 1;
         }
         uVar15 = (uint)pdVar18 + 1;
         pdVar18 = (db_inflate_huft_s *)(ulonglong)uVar15;
-      } while (uVar15 < param_2);
+      } while (uVar15 < n);
       uVar17 = (ulonglong)(int)uVar13;
-      local_198 = param_10;
+      local_198 = v;
       iVar24 = -uVar14;
       auStack_d0[1] = 0;
       uVar15 = local_148[uVar17 + 0x10];
@@ -155,7 +154,7 @@ LAB_1437c5917:
       uVar8 = uVar13;
       if ((int)uVar6 <= (int)uVar13) {
         lVar19 = -1;
-        puVar9 = param_10;
+        puVar9 = v;
         pdVar11 = pdVar21;
         pdVar18 = pdVar21;
         do {
@@ -182,14 +181,14 @@ LAB_1437c5917:
               }
               uVar5 = 1 << ((byte)uVar16 & 0x1f);
               pdVar18 = (db_inflate_huft_s *)(ulonglong)uVar5;
-              uVar22 = *param_9;
+              uVar22 = *hn;
               uVar5 = uVar22 + uVar5;
               if (0x5a0 < uVar5) goto LAB_1437c5917;
-              *param_9 = uVar5;
-              pdVar11 = param_8 + uVar22;
+              *hn = uVar5;
+              pdVar11 = hp + uVar22;
               auStack_d0[lVar19 + 2] = (ulonglong)pdVar11;
               if (lVar20 == 0) {
-                *param_6 = pdVar11;
+                *t = pdVar11;
               }
               else {
                 uVar17 = auStack_d0[lVar20];
@@ -206,18 +205,18 @@ LAB_1437c5917:
             }
             cVar25 = (char)uVar10;
             bVar23 = (byte)iVar24;
-            if (puVar9 < param_10 + uVar15) {
+            if (puVar9 < v + uVar15) {
               uStack_1a4 = *puVar9;
               local_198 = puVar9 + 1;
-              if (uStack_1a4 < param_3) {
+              if (uStack_1a4 < s) {
                 local_1a8[0] = '`';
                 if (uStack_1a4 < 0x100) {
                   local_1a8[0] = '\0';
                 }
               }
               else {
-                local_1a8[0] = (char)param_5[uStack_1a4 - param_3] + 'P';
-                uStack_1a4 = param_4[uStack_1a4 - param_3];
+                local_1a8[0] = (char)e[uStack_1a4 - s] + 'P';
+                uStack_1a4 = d[uStack_1a4 - s];
               }
             }
             else {
@@ -275,33 +274,31 @@ LAB_1437c5917:
 
 int __cdecl
 db_inflate_trees_bits
-          (uint *param_1,uint *param_2,db_inflate_huft_s **param_3,db_inflate_huft_s *param_4,
-          db_z_stream_s *param_5)
+          (uint *c,uint *bb,db_inflate_huft_s **tb,db_inflate_huft_s *hp,db_z_stream_s *z)
 
 {
   int iVar1;
-  uint *puVar2;
-  char *pcVar3;
+  uint *v;
+  char *pcVar2;
   uint local_28 [4];
   
   local_28[0] = 0;
-  puVar2 = (*param_5->zalloc)(param_5->opaque,0x13,4);
-  if (puVar2 == (uint *)0x0) {
+  v = (*z->zalloc)(z->opaque,0x13,4);
+  if (v == (uint *)0x0) {
     return -4;
   }
-  iVar1 = db_huft_build(param_1,0x13,0x13,(uint *)0x0,(uint *)0x0,param_3,param_2,param_4,local_28,
-                        puVar2);
+  iVar1 = db_huft_build(c,0x13,0x13,(uint *)0x0,(uint *)0x0,tb,bb,hp,local_28,v);
   if (iVar1 == -3) {
-    pcVar3 = "oversubscribed dynamic bit lengths tree";
+    pcVar2 = "oversubscribed dynamic bit lengths tree";
   }
   else {
-    if ((iVar1 != -5) && (*param_2 != 0)) goto LAB_1437c5b39;
-    pcVar3 = "incomplete dynamic bit lengths tree";
+    if ((iVar1 != -5) && (*bb != 0)) goto LAB_1437c5b39;
+    pcVar2 = "incomplete dynamic bit lengths tree";
     iVar1 = -3;
   }
-  param_5->msg = pcVar3;
+  z->msg = pcVar2;
 LAB_1437c5b39:
-  (*param_5->zfree)(param_5->opaque,puVar2);
+  (*z->zfree)(z->opaque,v);
   return iVar1;
 }
 
@@ -310,49 +307,46 @@ LAB_1437c5b39:
 
 int __cdecl
 db_inflate_trees_dynamic
-          (uint param_1,uint param_2,uint *param_3,uint *param_4,uint *param_5,
-          db_inflate_huft_s **param_6,db_inflate_huft_s **param_7,db_inflate_huft_s *param_8,
-          db_z_stream_s *param_9)
+          (uint nl,uint nd,uint *c,uint *bl,uint *bd,db_inflate_huft_s **tl,db_inflate_huft_s **td,
+          db_inflate_huft_s *hp,db_z_stream_s *z)
 
 {
   int iVar1;
-  uint *puVar2;
-  char *pcVar3;
+  uint *v;
+  char *pcVar2;
   uint local_38 [4];
   
   local_38[0] = 0;
-  puVar2 = (*param_9->zalloc)(param_9->opaque,0x120,4);
-  if (puVar2 == (uint *)0x0) {
+  v = (*z->zalloc)(z->opaque,0x120,4);
+  if (v == (uint *)0x0) {
     return -4;
   }
-  iVar1 = db_huft_build(param_3,param_1,0x101,cplens,cplext,param_6,param_4,param_8,local_38,puVar2)
-  ;
+  iVar1 = db_huft_build(c,nl,0x101,cplens,cplext,tl,bl,hp,local_38,v);
   if (iVar1 == 0) {
-    if (*param_4 == 0) {
+    if (*bl == 0) {
 LAB_1437c5d13:
-      pcVar3 = "incomplete literal/length tree";
+      pcVar2 = "incomplete literal/length tree";
     }
     else {
-      iVar1 = db_huft_build(param_3 + param_1,param_2,0,cpdist,cpdext,param_7,param_5,param_8,
-                            local_38,puVar2);
+      iVar1 = db_huft_build(c + nl,nd,0,cpdist,cpdext,td,bd,hp,local_38,v);
       if (iVar1 == 0) {
-        if ((*param_5 != 0) || (param_1 < 0x102)) {
-          (*param_9->zfree)(param_9->opaque,puVar2);
+        if ((*bd != 0) || (nl < 0x102)) {
+          (*z->zfree)(z->opaque,v);
           return 0;
         }
 LAB_1437c5cf7:
-        pcVar3 = "empty distance tree with lengths";
+        pcVar2 = "empty distance tree with lengths";
       }
       else {
         if (iVar1 == -3) {
-          pcVar3 = "oversubscribed distance tree";
+          pcVar2 = "oversubscribed distance tree";
           goto LAB_1437c5d1f;
         }
         if (iVar1 != -5) {
           if (iVar1 == -4) goto LAB_1437c5d23;
           goto LAB_1437c5cf7;
         }
-        pcVar3 = "incomplete distance tree";
+        pcVar2 = "incomplete distance tree";
       }
     }
     iVar1 = -3;
@@ -362,12 +356,12 @@ LAB_1437c5cf7:
       if (iVar1 == -4) goto LAB_1437c5d23;
       goto LAB_1437c5d13;
     }
-    pcVar3 = "oversubscribed literal/length tree";
+    pcVar2 = "oversubscribed literal/length tree";
   }
 LAB_1437c5d1f:
-  param_9->msg = pcVar3;
+  z->msg = pcVar2;
 LAB_1437c5d23:
-  (*param_9->zfree)(param_9->opaque,puVar2);
+  (*z->zfree)(z->opaque,v);
   return iVar1;
 }
 
@@ -378,14 +372,13 @@ LAB_1437c5d23:
 
 int __cdecl
 db_inflate_trees_fixed
-          (uint *param_1,uint *param_2,db_inflate_huft_s **param_3,db_inflate_huft_s **param_4,
-          db_z_stream_s *param_5)
+          (uint *bl,uint *bd,db_inflate_huft_s **tl,db_inflate_huft_s **td,db_z_stream_s *z)
 
 {
-  *param_1 = db_fixed_bl;
-  *param_2 = db_fixed_bd;
-  *param_3 = db_fixed_tl;
-  *param_4 = db_fixed_td;
+  *bl = db_fixed_bl;
+  *bd = db_fixed_bd;
+  *tl = db_fixed_tl;
+  *td = db_fixed_td;
   return 0;
 }
 

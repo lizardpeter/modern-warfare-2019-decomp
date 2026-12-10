@@ -35,7 +35,7 @@ void __cdecl _dynamic_initializer_for__g_particleEqualsEpsilon__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_AssetFixup(ParticleSystemDef *param_1)
+void __cdecl Particle_AssetFixup(ParticleSystemDef *pSystem)
 
 {
   longlong lVar1;
@@ -51,17 +51,17 @@ void __cdecl Particle_AssetFixup(ParticleSystemDef *param_1)
   longlong local_res20;
   longlong local_68;
   
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pSystem == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.cpp",0x13
                        ,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
   }
   pPVar2 = ParticleModule::GetUpdateData();
   local_res10 = 0;
-  if (0 < param_1->numEmitters) {
+  if (0 < pSystem->numEmitters) {
     local_res20 = 0;
     do {
-      plVar3 = (longlong *)((longlong)param_1->emitterDefs->groupIDs + local_res20 + -0x6c);
+      plVar3 = (longlong *)((longlong)pSystem->emitterDefs->groupIDs + local_res20 + -0x6c);
       if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.cpp",
@@ -110,7 +110,7 @@ void __cdecl Particle_AssetFixup(ParticleSystemDef *param_1)
       }
       local_res10 = local_res10 + 1;
       local_res20 = local_res20 + 0xa0;
-    } while (local_res10 < param_1->numEmitters);
+    } while (local_res10 < pSystem->numEmitters);
   }
   return;
 }
@@ -136,8 +136,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Particle_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec4_t *param_3,vec4_t *param_4,
-                  vec4_t *param_5,float param_6,bool param_7,int param_8)
+Particle_DebugAxis(tmat33_t<vec3_t> *axes,vec3_t *pos,vec4_t *colorX,vec4_t *colorY,vec4_t *colorZ,
+                  float length,bool depthTest,int duration)
 
 {
   undefined1 auStackY_88 [32];
@@ -145,18 +145,18 @@ Particle_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec4_t *param_3,vec
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_58.v[0] = param_6 * *(float *)param_1 + param_2->v[0];
-  local_58.v[1] = param_6 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_58.v[2] = param_6 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_58,param_3,param_7,param_8);
-  local_58.v[0] = param_6 * param_1->m[1].v[0] + param_2->v[0];
-  local_58.v[1] = param_6 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_58.v[2] = param_6 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_58,param_4,param_7,param_8);
-  local_58.v[0] = param_6 * param_1->m[2].v[0] + param_2->v[0];
-  local_58.v[1] = param_6 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_58.v[2] = param_6 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_58,param_5,param_7,param_8);
+  local_58.v[0] = length * *(float *)axes + pos->v[0];
+  local_58.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_58.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_58,colorX,depthTest,duration);
+  local_58.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_58.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_58.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_58,colorY,depthTest,duration);
+  local_58.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_58.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_58.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_58,colorZ,depthTest,duration);
   return;
 }
 
@@ -167,7 +167,7 @@ Particle_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec4_t *param_3,vec
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Particle_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,bool param_4,int param_5)
+Particle_DebugAxis(tmat33_t<vec3_t> *axes,vec3_t *pos,float length,bool depthTest,int duration)
 
 {
   undefined1 auStackY_78 [32];
@@ -175,18 +175,18 @@ Particle_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,bool 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_48.v[0] = param_3 * *(float *)param_1 + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_48,&colorRed,param_4,param_5);
-  local_48.v[0] = param_3 * param_1->m[1].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_48,&colorGreen,param_4,param_5);
-  local_48.v[0] = param_3 * param_1->m[2].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  Particle_DebugLine(param_2,&local_48,&colorBlue,param_4,param_5);
+  local_48.v[0] = length * *(float *)axes + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_48,&colorRed,depthTest,duration);
+  local_48.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_48,&colorGreen,depthTest,duration);
+  local_48.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  Particle_DebugLine(pos,&local_48,&colorBlue,depthTest,duration);
   return;
 }
 

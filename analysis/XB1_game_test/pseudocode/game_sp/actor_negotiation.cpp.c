@@ -27,33 +27,34 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Negotiation_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall
+AIScriptedInterface::Negotiation_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  bool bVar3;
-  scrContext_t *psVar4;
-  Ai_Asm *pAVar5;
-  ASM_Instance *pAVar6;
+  scr_string_t stateName;
+  bool bVar2;
+  scrContext_t *scrContext;
+  Ai_Asm *pAVar3;
+  ASM_Instance *pInst;
   
-  bVar3 = bfx::LinkHandle::IsValid((LinkHandle *)(this->m_pAI->_padding_ + 0xb0));
-  if ((bVar3) && (bVar3 = AICommonInterface::HasPath((AICommonInterface *)this), bVar3)) {
+  bVar2 = bfx::LinkHandle::IsValid((LinkHandle *)(this->m_pAI->_padding_ + 0xb0));
+  if ((bVar2) && (bVar2 = AICommonInterface::HasPath((AICommonInterface *)this), bVar2)) {
     SetOrientMode(this,AI_ORIENT_DONT_CHANGE_RELATIVE);
     (this->m_pAI->painDeath).forceRagdollImmediate = true;
     (this->m_pAI->animData).whizbyIndex = '\0';
     this->m_pAI->prevMoveDir2D = (vec2_t)0x0;
-    psVar4 = ScriptContext_Server();
-    Scr_AddConstString(psVar4,this->m_pAI->traverseName);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,this->m_pAI->traverseName);
     GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.traverse_begin,1);
     if (this->m_pAI->bInTraverseState == false) {
       sVar1 = *(short *)this->m_pAI->_padding_;
-      pAVar5 = Ai_Asm::Singleton();
-      pAVar6 = Ai_Asm::GetInstanceIfExists(pAVar5,(ASM_Context *)0x0,(int)sVar1);
-      if (pAVar6 != (ASM_Instance *)0x0) {
-        sVar2 = this->m_pAI->traverseName;
-        pAVar5 = Ai_Asm::Singleton();
-        Common_Asm::DoTraverse((Common_Asm *)pAVar5,(ASM_Context *)0x0,pAVar6,sVar2);
+      pAVar3 = Ai_Asm::Singleton();
+      pInst = Ai_Asm::GetInstanceIfExists(pAVar3,(ASM_Context *)0x0,(int)sVar1);
+      if (pInst != (ASM_Instance *)0x0) {
+        stateName = this->m_pAI->traverseName;
+        pAVar3 = Ai_Asm::Singleton();
+        Common_Asm::DoTraverse((Common_Asm *)pAVar3,(ASM_Context *)0x0,pInst,stateName);
         this->m_pAI->bInTraverseState = true;
       }
     }
@@ -101,14 +102,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::Negotiation_Finish(AIScriptedInterface *this,ai_state_t param_1)
+AIScriptedInterface::Negotiation_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   longlong *plVar1;
   
   this->m_pAI->bUseGoalWeight = false;
   this->m_pAI->bInTraverseState = false;
-  if (param_1 != AIS_DEATH) {
+  if (eNextState != AIS_DEATH) {
     (this->m_pAI->painDeath).forceRagdollImmediate = false;
   }
   bfx::LinkHandle::Release((LinkHandle *)(this->m_pAI->_padding_ + 0xb0));
@@ -171,16 +172,16 @@ actor_think_result_t __thiscall AIScriptedInterface::Negotiation_Think(AIScripte
   bool bVar7;
   char cVar8;
   Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  ai_animmode_t aVar11;
+  ASM_Instance *pInst;
+  ai_animmode_t aVar10;
   undefined1 local_18 [16];
   
   aVar3 = this->m_pAI->eScriptSetAnimMode;
-  aVar11 = AI_ANIM_USE_BOTH_DELTAS_NOGRAVITY;
+  aVar10 = AI_ANIM_USE_BOTH_DELTAS_NOGRAVITY;
   if (aVar3 != AI_ANIM_UNKNOWN) {
-    aVar11 = aVar3;
+    aVar10 = aVar3;
   }
-  this->m_pAI->eAnimMode = aVar11;
+  this->m_pAI->eAnimMode = aVar10;
   this->m_pAI->bUseGoalWeight = true;
   (this->m_pAI->grenade).bGrenadeTossValid = false;
   this->m_pAI->safeToChangeScript = true;
@@ -224,10 +225,10 @@ actor_think_result_t __thiscall AIScriptedInterface::Negotiation_Think(AIScripte
     (**(code **)(this->_padding_ + 0x3d0))(this);
     sVar2 = *(short *)this->m_pAI->_padding_;
     pAVar9 = Ai_Asm::Singleton();
-    pAVar10 = Ai_Asm::GetInstanceIfExists(pAVar9,(ASM_Context *)0x0,(int)sVar2);
-    if (pAVar10 != (ASM_Instance *)0x0) {
+    pInst = Ai_Asm::GetInstanceIfExists(pAVar9,(ASM_Context *)0x0,(int)sVar2);
+    if (pInst != (ASM_Instance *)0x0) {
       pAVar9 = Ai_Asm::Singleton();
-      if (level.frameDuration == 0) {
+      if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                            ASSERT_TYPE_ASSERT,"(level.frameDuration)",
@@ -236,7 +237,7 @@ actor_think_result_t __thiscall AIScriptedInterface::Negotiation_Think(AIScripte
       lVar5 = this->m_pAI->_padding_;
       local_18._0_8_ = *(undefined8 *)(lVar5 + 0x130);
       local_18._8_4_ = *(undefined4 *)(lVar5 + 0x138);
-      Ai_Asm::DebugRender(pAVar9,pAVar10,(vec3_t *)local_18,level.frameDuration);
+      Ai_Asm::DebugRender(pAVar9,pInst,(vec3_t *)local_18,::level.frameDuration);
     }
     return ACTOR_THINK_DONE;
   }

@@ -38,12 +38,12 @@ void __cdecl _dynamic_initializer_for__s_corpseFadeMap__(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entityType_s __cdecl CG_CorpseFade_GetType(LocalClientNum_t param_1,int param_2)
+entityType_s __cdecl CG_CorpseFade_GetType(LocalClientNum_t localClientNum,int entityId)
 
 {
   centity_t *pcVar1;
   
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entityId);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x2d,
@@ -95,15 +95,15 @@ fixed_map<int,CorpseFadeData,8,ntl::less<int,int>_>
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_CorpseFade_IsValidEntityType(LocalClientNum_t param_1,int param_2)
+bool __cdecl CG_CorpseFade_IsValidEntityType(LocalClientNum_t localClientNum,int entityId)
 
 {
   entityType_s eVar1;
   centity_t *pcVar2;
   
-  pcVar2 = CG_GetEntity(param_1,param_2);
+  pcVar2 = CG_GetEntity(localClientNum,entityId);
   if ((pcVar2->flags & 1) != 0) {
-    pcVar2 = CG_GetEntity(param_1,param_2);
+    pcVar2 = CG_GetEntity(localClientNum,entityId);
     if ((pcVar2->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x2d,
@@ -125,27 +125,26 @@ bool __cdecl CG_CorpseFade_IsValidEntityType(LocalClientNum_t param_1,int param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-float __cdecl CG_CorpseFade_GetOutDistanceStart(LocalClientNum_t param_1,int param_2)
+float __cdecl CG_CorpseFade_GetOutDistanceStart(LocalClientNum_t localClientNum,int entityId)
 
 {
-  dvar_t *pdVar1;
-  entityType_s eVar2;
+  dvar_t *dvar;
+  entityType_s eVar1;
   
-  eVar2 = CG_CorpseFade_GetType(param_1,param_2);
-  pdVar1 = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_ragdoll;
-  if ((((eVar2 != ET_PLAYER_CORPSE) &&
-       (pdVar1 = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_scriptmodel,
-       eVar2 != ET_SCRIPTMOVER)) &&
-      (pdVar1 = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_ragdoll, eVar2 != ET_AGENT_CORPSE))
-     && (eVar2 != ET_ACTOR_CORPSE)) {
+  eVar1 = CG_CorpseFade_GetType(localClientNum,entityId);
+  dvar = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_ragdoll;
+  if ((((eVar1 != ET_PLAYER_CORPSE) &&
+       (dvar = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_scriptmodel, eVar1 != ET_SCRIPTMOVER)
+       ) && (dvar = DCONST_DVARMPFLT_cg_corpseFade_outDistanceStart_ragdoll,
+            eVar1 != ET_AGENT_CORPSE)) && (eVar1 != ET_ACTOR_CORPSE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CorpseFade_GetOutDistanceStart: unexpected eType %i, entNum %i");
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return (pdVar1->current).value;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).value;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -164,51 +163,51 @@ float __cdecl CG_CorpseFade_GetOutDistanceStart(LocalClientNum_t param_1,int par
 
 float __cdecl
 CG_CorpseFade_CalcRoughDistanceSq
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,
-          fixed_map<int,int,64,ntl::less<int,int>_> *param_4)
+          (LocalClientNum_t localClientNum,int entityId,vec3_t *viewOrigin,
+          fixed_map<int,int,64,ntl::less<int,int>_> *ragdollMap)
 
 {
-  int iVar1;
+  int ragdollHandle;
+  undefined1 *puVar1;
   undefined1 *puVar2;
-  undefined1 *puVar3;
-  dvar_t *pdVar4;
-  undefined1 *puVar5;
-  bool bVar6;
-  entityType_s eVar7;
-  vec4_t *pvVar8;
-  float fVar9;
-  float fVar10;
+  dvar_t *pdVar3;
+  undefined1 *puVar4;
+  bool bVar5;
+  entityType_s eVar6;
+  vec4_t *color;
+  float fVar7;
+  float fVar8;
   undefined1 auStackY_88 [32];
   float local_48 [2];
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  eVar7 = CG_CorpseFade_GetType(param_1,param_2);
-  if (eVar7 == ET_PLAYER_CORPSE) {
+  eVar6 = CG_CorpseFade_GetType(localClientNum,entityId);
+  if (eVar6 == ET_PLAYER_CORPSE) {
 LAB_141cacb19:
-    puVar5 = *(undefined1 **)&param_4->field_0xa10;
-    puVar3 = &param_4->field_0xa08;
-    while (puVar2 = puVar5, puVar2 != (undefined1 *)0x0) {
-      if (*(int *)(puVar2 + 0x20) < param_2) {
-        puVar5 = *(undefined1 **)(puVar2 + 0x18);
+    puVar4 = *(undefined1 **)&ragdollMap->field_0xa10;
+    puVar2 = &ragdollMap->field_0xa08;
+    while (puVar1 = puVar4, puVar1 != (undefined1 *)0x0) {
+      if (*(int *)(puVar1 + 0x20) < entityId) {
+        puVar4 = *(undefined1 **)(puVar1 + 0x18);
       }
       else {
-        puVar5 = *(undefined1 **)(puVar2 + 0x10);
-        puVar3 = puVar2;
+        puVar4 = *(undefined1 **)(puVar1 + 0x10);
+        puVar2 = puVar1;
       }
     }
-    if ((puVar3 != &param_4->field_0xa08) && (*(int *)(puVar3 + 0x20) <= param_2)) {
-      iVar1 = *(int *)(puVar3 + 0x24);
-      bVar6 = Ragdoll_IsAllocated(iVar1);
-      if ((bVar6) && (bVar6 = Ragdoll_GetBoneOrigin(iVar1,0,&local_40,local_48), bVar6))
+    if ((puVar2 != &ragdollMap->field_0xa08) && (*(int *)(puVar2 + 0x20) <= entityId)) {
+      ragdollHandle = *(int *)(puVar2 + 0x24);
+      bVar5 = Ragdoll_IsAllocated(ragdollHandle);
+      if ((bVar5) && (bVar5 = Ragdoll_GetBoneOrigin(ragdollHandle,0,&local_40,local_48), bVar5))
       goto LAB_141caca3e;
     }
-    fVar10 = 3.4028235e+38;
+    fVar8 = 3.4028235e+38;
   }
   else {
-    if (eVar7 != ET_SCRIPTMOVER) {
-      if ((eVar7 != ET_AGENT_CORPSE) && (eVar7 != ET_ACTOR_CORPSE)) {
+    if (eVar6 != ET_SCRIPTMOVER) {
+      if ((eVar6 != ET_AGENT_CORPSE) && (eVar6 != ET_ACTOR_CORPSE)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0xd0,
                            ASSERT_TYPE_ASSERT,"",
@@ -216,29 +215,29 @@ LAB_141cacb19:
       }
       goto LAB_141cacb19;
     }
-    CG_GetEntityOrigin(param_1,param_2,&local_40);
+    CG_GetEntityOrigin(localClientNum,entityId,&local_40);
 LAB_141caca3e:
-    pdVar4 = DCONST_DVARBOOL_cg_corpseFade_debug;
-    fVar10 = (local_40.v[1] - param_3->v[1]) * (local_40.v[1] - param_3->v[1]) +
-             (local_40.v[0] - param_3->v[0]) * (local_40.v[0] - param_3->v[0]) +
-             (local_40.v[2] - param_3->v[2]) * (local_40.v[2] - param_3->v[2]);
+    pdVar3 = DCONST_DVARBOOL_cg_corpseFade_debug;
+    fVar8 = (local_40.v[1] - viewOrigin->v[1]) * (local_40.v[1] - viewOrigin->v[1]) +
+            (local_40.v[0] - viewOrigin->v[0]) * (local_40.v[0] - viewOrigin->v[0]) +
+            (local_40.v[2] - viewOrigin->v[2]) * (local_40.v[2] - viewOrigin->v[2]);
     if (DCONST_DVARBOOL_cg_corpseFade_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_corpseFade_debug);
-    if ((pdVar4->current).enabled != false) {
-      fVar9 = CG_CorpseFade_GetOutDistanceStart(param_1,param_2);
-      fVar9 = fVar9 + DAT_147fa32dc;
-      pvVar8 = &colorDkCyan;
-      if (fVar10 <= fVar9 * fVar9) {
-        pvVar8 = &colorCyan;
+    if ((pdVar3->current).enabled != false) {
+      fVar7 = CG_CorpseFade_GetOutDistanceStart(localClientNum,entityId);
+      fVar7 = fVar7 + DAT_147fa32dc;
+      color = &colorDkCyan;
+      if (fVar8 <= fVar7 * fVar7) {
+        color = &colorCyan;
       }
-      CG_DebugSphere(&local_40,fVar9,pvVar8,1,0);
+      CG_DebugSphere(&local_40,fVar7,color,1,0);
     }
   }
-  return fVar10;
+  return fVar8;
 }
 
 
@@ -251,25 +250,25 @@ LAB_141caca3e:
 
 float __cdecl
 CG_CorpseFade_CalcDetailDistance_Ragdoll
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,
-          fixed_map<int,int,64,ntl::less<int,int>_> *param_4)
+          (LocalClientNum_t localClientNum,int entityId,vec3_t *viewOrigin,
+          fixed_map<int,int,64,ntl::less<int,int>_> *ragdollMap)
 
 {
-  int iVar1;
-  scr_string_t *psVar2;
-  undefined1 auVar3 [16];
-  undefined1 *puVar4;
+  int ragdollHandle;
+  scr_string_t *boneName;
+  undefined1 auVar1 [16];
+  undefined1 *puVar2;
+  undefined1 *puVar3;
+  dvar_t *pdVar4;
   undefined1 *puVar5;
-  dvar_t *pdVar6;
-  undefined1 *puVar7;
-  bool bVar8;
-  longlong lVar9;
-  scr_string_t **ppsVar10;
+  bool bVar6;
+  longlong lVar7;
+  scr_string_t **ppsVar8;
   undefined1 extraout_var [60];
   undefined1 in_ZMM6 [64];
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
   undefined1 auStackY_c8 [32];
   float local_88 [2];
   vec3_t local_80;
@@ -277,58 +276,58 @@ CG_CorpseFade_CalcDetailDistance_Ragdoll
   undefined1 local_48 [16];
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_c8;
-  puVar7 = *(undefined1 **)&param_4->field_0xa10;
-  puVar5 = &param_4->field_0xa08;
-  while (puVar4 = puVar7, puVar4 != (undefined1 *)0x0) {
-    if (*(int *)(puVar4 + 0x20) < param_2) {
-      puVar7 = *(undefined1 **)(puVar4 + 0x18);
+  puVar5 = *(undefined1 **)&ragdollMap->field_0xa10;
+  puVar3 = &ragdollMap->field_0xa08;
+  while (puVar2 = puVar5, puVar2 != (undefined1 *)0x0) {
+    if (*(int *)(puVar2 + 0x20) < entityId) {
+      puVar5 = *(undefined1 **)(puVar2 + 0x18);
     }
     else {
-      puVar7 = *(undefined1 **)(puVar4 + 0x10);
-      puVar5 = puVar4;
+      puVar5 = *(undefined1 **)(puVar2 + 0x10);
+      puVar3 = puVar2;
     }
   }
-  if ((puVar5 == &param_4->field_0xa08) || (param_2 < *(int *)(puVar5 + 0x20))) {
+  if ((puVar3 == &ragdollMap->field_0xa08) || (entityId < *(int *)(puVar3 + 0x20))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(ragdollItr != ragdollMap.end())","%s");
   }
-  if (puVar5 == (undefined1 *)0x0) {
+  if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  iVar1 = *(int *)(puVar5 + 0x24);
-  ppsVar10 = s_ragdollBones;
-  auVar12 = ZEXT464(0x7f7fffff);
-  lVar9 = 7;
+  ragdollHandle = *(int *)(puVar3 + 0x24);
+  ppsVar8 = s_ragdollBones;
+  auVar10 = ZEXT464(0x7f7fffff);
+  lVar7 = 7;
   local_48 = in_ZMM6._0_16_;
-  auVar13 = ZEXT1264(ZEXT812(0));
+  auVar11 = ZEXT1264(ZEXT812(0));
   do {
-    psVar2 = *ppsVar10;
-    if (psVar2 == (scr_string_t *)0x0) {
+    boneName = *ppsVar8;
+    if (boneName == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0xec,
                          ASSERT_TYPE_ASSERT,"(boneName != nullptr)","%s");
     }
-    if (*psVar2 == 0) {
+    if (*boneName == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0xed,
                          ASSERT_TYPE_ASSERT,"(*boneName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
-    bVar8 = Ragdoll_GetBoneOrigin(iVar1,psVar2,&local_80,local_88);
-    pdVar6 = DCONST_DVARBOOL_cg_corpseFade_debug;
-    if (bVar8) {
-      auVar3 = vmaxss_avx(ZEXT416((uint)(SQRT((local_80.v[0] - param_3->v[0]) *
-                                              (local_80.v[0] - param_3->v[0]) +
-                                              (local_80.v[1] - param_3->v[1]) *
-                                              (local_80.v[1] - param_3->v[1]) +
-                                              (local_80.v[2] - param_3->v[2]) *
-                                              (local_80.v[2] - param_3->v[2])) - local_88[0])),
-                          auVar13._0_16_);
-      auVar3 = vminss_avx(auVar3,auVar12._0_16_);
-      auVar12 = ZEXT1664(auVar3);
+    bVar6 = Ragdoll_GetBoneOrigin(ragdollHandle,boneName,&local_80,local_88);
+    pdVar4 = DCONST_DVARBOOL_cg_corpseFade_debug;
+    if (bVar6) {
+      auVar1 = vmaxss_avx(ZEXT416((uint)(SQRT((local_80.v[0] - viewOrigin->v[0]) *
+                                              (local_80.v[0] - viewOrigin->v[0]) +
+                                              (local_80.v[1] - viewOrigin->v[1]) *
+                                              (local_80.v[1] - viewOrigin->v[1]) +
+                                              (local_80.v[2] - viewOrigin->v[2]) *
+                                              (local_80.v[2] - viewOrigin->v[2])) - local_88[0])),
+                          auVar11._0_16_);
+      auVar1 = vminss_avx(auVar1,auVar10._0_16_);
+      auVar10 = ZEXT1664(auVar1);
       if (DCONST_DVARBOOL_cg_corpseFade_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -336,18 +335,18 @@ CG_CorpseFade_CalcDetailDistance_Ragdoll
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_corpseFade_debug);
-      if ((pdVar6->current).enabled != false) {
-        auVar11._0_4_ = CG_CorpseFade_GetOutDistanceStart(param_1,param_2);
-        auVar11._4_60_ = extraout_var;
-        auVar11 = ZEXT1664(auVar11._0_16_);
+      if ((pdVar4->current).enabled != false) {
+        auVar9._0_4_ = CG_CorpseFade_GetOutDistanceStart(localClientNum,entityId);
+        auVar9._4_60_ = extraout_var;
+        auVar9 = ZEXT1664(auVar9._0_16_);
         CG_DebugSphere(&local_80,local_88[0],&colorGreen,0,0);
-        CG_DebugSphere(&local_80,auVar11._0_4_ + local_88[0],&colorCyan,1,0);
+        CG_DebugSphere(&local_80,auVar9._0_4_ + local_88[0],&colorCyan,1,0);
       }
     }
-    ppsVar10 = ppsVar10 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  return auVar12._0_4_;
+    ppsVar8 = ppsVar8 + 1;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  return auVar10._0_4_;
 }
 
 
@@ -355,34 +354,34 @@ CG_CorpseFade_CalcDetailDistance_Ragdoll
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GetEntityOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl CG_GetEntityOrigin(LocalClientNum_t localClientNum,uint entnum,vec3_t *outOrigin)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  cpose_t *pcVar3;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
+  cpose_t *pose;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var3;
   
-  pcVar3 = CG_GetPoseExtended(param_1,param_2,0);
-  if (pcVar3 == (cpose_t *)0x0) {
+  pose = CG_GetPoseExtended(localClientNum,entnum,0);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((pcVar3->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var4 = ObfuscateGetFunctionPointer_origin((pcVar3->origin).Get_origin,pcVar3);
-  (*p_Var4)((vec4_t *)&(pcVar3->origin).origin,param_3);
-  if (pcVar3->isPosePrecise != '\0') {
-    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[0]));
-    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[1]));
-    param_3->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
-    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[2]));
-    param_3->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
-    param_3->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
+  p_Var3 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+  (*p_Var3)((vec4_t *)&(pose->origin).origin,outOrigin);
+  if (pose->isPosePrecise != '\0') {
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[0]));
+    auVar2 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[1]));
+    outOrigin->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outOrigin->v[2]));
+    outOrigin->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
+    outOrigin->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
   }
   return;
 }
@@ -391,7 +390,7 @@ void __cdecl CG_GetEntityOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *pa
 // 141CAC850  CG_CorpseFade_CalcOpacity  (cgame/cg_corpse_fade.cpp:312)
 // global DCONST_DVARFLT_cg_corpseFade_time 15114deb8 HighGlobal dvar_t * (8)
 
-float __cdecl CG_CorpseFade_CalcOpacity(int param_1,CorpseFadeData *param_2)
+float __cdecl CG_CorpseFade_CalcOpacity(int serverTimeMs,CorpseFadeData *fadeData)
 
 {
   undefined1 auVar1 [16];
@@ -407,12 +406,12 @@ float __cdecl CG_CorpseFade_CalcOpacity(int param_1,CorpseFadeData *param_2)
     iVar3 = (int)((pdVar2->current).value * 1000.0);
     fVar4 = 1.0;
     if (0 < iVar3) {
-      fVar4 = (float)(param_1 - param_2->time) / (float)iVar3;
+      fVar4 = (float)(serverTimeMs - fadeData->time) / (float)iVar3;
     }
     fVar4 = I_fclamp(fVar4,0.0,1.0);
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_2->increasing),ZEXT416(0));
+    auVar1 = vpcmpeqd_avx(ZEXT116(fadeData->increasing),ZEXT416(0));
     auVar1 = vblendvps_avx(auVar5._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar1);
-    fVar4 = I_fclamp(auVar1._0_4_ * fVar4 + param_2->opacity,0.0,auVar5._0_4_);
+    fVar4 = I_fclamp(auVar1._0_4_ * fVar4 + fadeData->opacity,0.0,auVar5._0_4_);
     return fVar4;
   }
                     /* WARNING: Subroutine does not return */
@@ -425,8 +424,8 @@ float __cdecl CG_CorpseFade_CalcOpacity(int param_1,CorpseFadeData *param_2)
 
 void __cdecl
 CG_CorpseFade_Insert
-          (int param_1,float param_2,ulong64 param_3,
-          fixed_map<int,float,16,ntl::less<int,int>_> *param_4)
+          (int entityId,float distance,ulong64 maxSize,
+          fixed_map<int,float,16,ntl::less<int,int>_> *inOutMap)
 
 {
   pair<int,float> pVar1;
@@ -446,11 +445,11 @@ CG_CorpseFade_Insert
   undefined8 local_res20;
   red_black_tree_node_base local_68 [2];
   
-  pVar1 = (pair<int,float>)&param_4->field_0x288;
-  puVar7 = *(undefined1 **)&param_4->field_0x290;
+  pVar1 = (pair<int,float>)&inOutMap->field_0x288;
+  puVar7 = *(undefined1 **)&inOutMap->field_0x290;
   puVar5 = (undefined1 *)pVar1;
   while (puVar4 = puVar7, puVar4 != (undefined1 *)0x0) {
-    if (*(int *)(puVar4 + 0x20) < param_1) {
+    if (*(int *)(puVar4 + 0x20) < entityId) {
       puVar7 = *(undefined1 **)(puVar4 + 0x18);
     }
     else {
@@ -458,13 +457,13 @@ CG_CorpseFade_Insert
       puVar5 = puVar4;
     }
   }
-  if (((pair<int,float>)puVar5 != pVar1) && (*(int *)(puVar5 + 0x20) <= param_1)) {
-    *(float *)(puVar5 + 0x24) = param_2;
+  if (((pair<int,float>)puVar5 != pVar1) && (*(int *)(puVar5 + 0x20) <= entityId)) {
+    *(float *)(puVar5 + 0x24) = distance;
     return;
   }
-  if (*(ulong64 *)&param_4->field_0x2a8 == param_3) {
+  if (*(ulong64 *)&inOutMap->field_0x2a8 == maxSize) {
     auVar12 = ZEXT464(0xff7fffff);
-    this_00 = *(red_black_tree_node_base **)&param_4->field_0x298;
+    this_00 = *(red_black_tree_node_base **)&inOutMap->field_0x298;
     this = (red_black_tree_node_base *)pVar1;
     while ((pair<int,float>)this_00 != pVar1) {
       if (this_00 == (red_black_tree_node_base *)0x0) {
@@ -481,7 +480,7 @@ CG_CorpseFade_Insert
       this_00 = ntl::red_black_tree_node_base::get_next(this_00);
       this = prVar10;
     }
-    if (auVar12._0_4_ <= param_2) {
+    if (auVar12._0_4_ <= distance) {
       return;
     }
     if ((pair<int,float>)this == pVar1) {
@@ -489,7 +488,7 @@ CG_CorpseFade_Insert
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x180,
                          ASSERT_TYPE_ASSERT,"(itrMax != inOutMap.end())","%s");
     }
-    if (*(longlong *)&param_4->field_0x2a8 == 0) {
+    if (*(longlong *)&inOutMap->field_0x2a8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
                          ASSERT_TYPE_ASSERT,"( !empty() )","%s");
@@ -511,29 +510,29 @@ CG_CorpseFade_Insert
                          ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
     }
     ntl::red_black_tree_node_base::rebalance_for_erase
-              (this,(red_black_tree_node_base **)&param_4->field_0x290,
-               (red_black_tree_node_base **)&param_4->field_0x298,
-               (red_black_tree_node_base **)&param_4->field_0x2a0);
+              (this,(red_black_tree_node_base **)&inOutMap->field_0x290,
+               (red_black_tree_node_base **)&inOutMap->field_0x298,
+               (red_black_tree_node_base **)&inOutMap->field_0x2a0);
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    uVar6 = *(undefined4 *)&param_4->field_0x284;
-    this->m_color = *(undefined4 *)&param_4->field_0x280;
+    uVar6 = *(undefined4 *)&inOutMap->field_0x284;
+    this->m_color = *(undefined4 *)&inOutMap->field_0x280;
     *(undefined4 *)&this->field_0x4 = uVar6;
-    *(red_black_tree_node_base **)&param_4->field_0x280 = this;
-    *(longlong *)&param_4->field_0x2a8 = *(longlong *)&param_4->field_0x2a8 + -1;
+    *(red_black_tree_node_base **)&inOutMap->field_0x280 = this;
+    *(longlong *)&inOutMap->field_0x2a8 = *(longlong *)&inOutMap->field_0x2a8 + -1;
   }
-  pVar9.first = *(int *)&param_4->field_0x290;
-  pVar9.second = *(float *)&param_4->field_0x294;
+  pVar9.first = *(int *)&inOutMap->field_0x290;
+  pVar9.second = *(float *)&inOutMap->field_0x294;
   bVar11 = true;
-  local_res20 = (red_black_tree_node_base *)CONCAT44(param_2,param_1);
+  local_res20 = (red_black_tree_node_base *)CONCAT44(distance,entityId);
   while (pVar9 != (pair<int,float>)0x0) {
     iVar2 = ((pair<int,float> *)((longlong)pVar9 + 0x20))->first;
-    bVar11 = param_1 < iVar2;
+    bVar11 = entityId < iVar2;
     pVar1 = pVar9;
-    if (param_1 < iVar2) {
+    if (entityId < iVar2) {
       pVar9 = *(pair<int,float> *)((longlong)pVar9 + 0x10);
     }
     else {
@@ -542,7 +541,7 @@ CG_CorpseFade_Insert
   }
   pVar9 = pVar1;
   if (bVar11) {
-    if (pVar1 == (pair<int,float>)*(pair<int,float> **)&param_4->field_0x298) {
+    if (pVar1 == (pair<int,float>)*(pair<int,float> **)&inOutMap->field_0x298) {
       bVar11 = true;
       goto LAB_141cada52;
     }
@@ -582,7 +581,7 @@ CG_CorpseFade_Insert
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (param_1 <= ((pair<int,float> *)((longlong)pVar9 + 0x20))->first) {
+  if (entityId <= ((pair<int,float> *)((longlong)pVar9 + 0x20))->first) {
     return;
   }
   bVar11 = false;
@@ -590,7 +589,7 @@ LAB_141cada52:
   ntl::
   red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
   ::insert_node((red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
-                 *)param_4,local_68,(pair<int,float> *)pVar1,SUB81(&local_res20,0),bVar11);
+                 *)inOutMap,local_68,(pair<int,float> *)pVar1,SUB81(&local_res20,0),bVar11);
   return;
 }
 
@@ -599,7 +598,7 @@ LAB_141cada52:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CorpseFade_Init(LocalClientNum_t param_1)
+void __cdecl CG_CorpseFade_Init(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -607,7 +606,7 @@ void __cdecl CG_CorpseFade_Init(LocalClientNum_t param_1)
   undefined8 *puVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)(int)param_1;
+  lVar4 = (longlong)(int)localClientNum;
   memset(s_corpseFadeActive + lVar4,0,0x280);
   memset(s_corpseFadeMaterialActive + lVar4,0,0x280);
   if (*(longlong *)&s_corpseFadeMap[lVar4].field_0x1a8 != 0) {
@@ -647,98 +646,99 @@ void __cdecl CG_CorpseFade_Init(LocalClientNum_t param_1)
 
 void __cdecl
 CG_CorpseFade_CollectCandidates
-          (LocalClientNum_t param_1,vec3_t *param_2,bool param_3,
-          fixed_map<int,int,64,ntl::less<int,int>_> *param_4,
-          fixed_map<int,CorpseFadeData,8,ntl::less<int,int>_> *param_5,
-          fixed_map<int,float,16,ntl::less<int,int>_> *param_6)
+          (LocalClientNum_t localClientNum,vec3_t *viewOrigin,bool isStateValid,
+          fixed_map<int,int,64,ntl::less<int,int>_> *ragdollMap,
+          fixed_map<int,CorpseFadeData,8,ntl::less<int,int>_> *inPrevActiveFadeMap,
+          fixed_map<int,float,16,ntl::less<int,int>_> *outDistSqMap)
 
 {
-  ENodeColor EVar1;
-  CgEntitySystem *pCVar2;
-  bool bVar3;
-  uint uVar4;
+  ENodeColor entityId;
+  CgEntitySystem *pCVar1;
+  bool bVar2;
+  uint uVar3;
   red_black_tree_node_base *this;
-  Ragdoll *pRVar5;
-  longlong lVar6;
-  int iVar7;
-  float fVar8;
+  Ragdoll *pRVar4;
+  longlong lVar5;
+  int ragdollHandle;
+  float fVar6;
   undefined1 extraout_var [12];
   undefined1 extraout_var_00 [12];
-  undefined1 auVar9 [64];
-  float fVar10;
+  undefined1 auVar7 [64];
+  float fVar8;
   
-  fVar10 = 3.4028235e+38;
-  for (this = *(red_black_tree_node_base **)&param_5->field_0x198;
-      this != (red_black_tree_node_base *)&param_5->field_0x188;
+  fVar8 = 3.4028235e+38;
+  for (this = *(red_black_tree_node_base **)&inPrevActiveFadeMap->field_0x198;
+      this != (red_black_tree_node_base *)&inPrevActiveFadeMap->field_0x188;
       this = ntl::red_black_tree_node_base::get_next(this)) {
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    EVar1 = this[1].m_color;
-    bVar3 = CG_CorpseFade_IsValidEntityType(param_1,EVar1);
-    if ((bVar3) &&
-       (fVar8 = CG_CorpseFade_CalcRoughDistanceSq(param_1,EVar1,param_2,param_4), fVar8 < fVar10)) {
-      CG_CorpseFade_Insert(EVar1,fVar8,0x10,param_6);
+    entityId = this[1].m_color;
+    bVar2 = CG_CorpseFade_IsValidEntityType(localClientNum,entityId);
+    if ((bVar2) &&
+       (fVar6 = CG_CorpseFade_CalcRoughDistanceSq(localClientNum,entityId,viewOrigin,ragdollMap),
+       fVar6 < fVar8)) {
+      CG_CorpseFade_Insert(entityId,fVar6,0x10,outDistSqMap);
     }
   }
-  if (param_3) {
-    iVar7 = 1;
-    pRVar5 = g_ragdollBodies;
+  if (isStateValid) {
+    ragdollHandle = 1;
+    pRVar4 = g_ragdollBodies;
     do {
-      if (iVar7 == 0) {
+      if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                            ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
       }
-      if (0x3f < iVar7 - 1U) {
+      if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      if (iVar7 == 0) {
+      if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                            ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
       }
-      if (0x3f < iVar7 - 1U) {
+      if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      if (pRVar5 == (Ragdoll *)0x0) {
+      if (pRVar4 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                            ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      if (pRVar5->allocated != false) {
-        uVar4 = Ragdoll_GetEntityNumber(iVar7);
-        if (0x7ff < uVar4) {
+      if (pRVar4->allocated != false) {
+        uVar3 = Ragdoll_GetEntityNumber(ragdollHandle);
+        if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x1cf
                              ,ASSERT_TYPE_ASSERT,"(unsigned)( entityId ) < (unsigned)( ( 2048 ) )",
                              "entityId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
-        bVar3 = CG_CorpseFade_IsValidEntityType(param_1,uVar4);
-        if (bVar3) {
-          fVar8 = CG_CorpseFade_CalcRoughDistanceSq(param_1,uVar4,param_2,param_4);
-          auVar9 = ZEXT1664(CONCAT124(extraout_var,fVar8));
-          if (fVar8 < fVar10) {
-            fVar8 = CG_CorpseFade_GetOutDistanceStart(param_1,uVar4);
-            if (auVar9._0_4_ <= (fVar8 + DAT_147fa32dc) * (fVar8 + DAT_147fa32dc)) {
-              CG_CorpseFade_Insert(uVar4,auVar9._0_4_,0x10,param_6);
+        bVar2 = CG_CorpseFade_IsValidEntityType(localClientNum,uVar3);
+        if (bVar2) {
+          fVar6 = CG_CorpseFade_CalcRoughDistanceSq(localClientNum,uVar3,viewOrigin,ragdollMap);
+          auVar7 = ZEXT1664(CONCAT124(extraout_var,fVar6));
+          if (fVar6 < fVar8) {
+            fVar6 = CG_CorpseFade_GetOutDistanceStart(localClientNum,uVar3);
+            if (auVar7._0_4_ <= (fVar6 + DAT_147fa32dc) * (fVar6 + DAT_147fa32dc)) {
+              CG_CorpseFade_Insert(uVar3,auVar7._0_4_,0x10,outDistSqMap);
             }
           }
         }
       }
-      iVar7 = iVar7 + 1;
-      pRVar5 = pRVar5 + 1;
-    } while (iVar7 < 0x41);
-    uVar4 = 0;
-    lVar6 = 0;
+      ragdollHandle = ragdollHandle + 1;
+      pRVar4 = pRVar4 + 1;
+    } while (ragdollHandle < 0x41);
+    uVar3 = 0;
+    lVar5 = 0;
     do {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -747,44 +747,44 @@ CG_CorpseFade_CollectCandidates
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-      if (0x7ff < uVar4) {
+      pCVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+      if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if ((((pCVar2->m_entities[0].tracerDrawRateCounter[lVar6 + -4] & 1) != 0) &&
-          (*(short *)((longlong)(&pCVar2->m_entities[0].nextState.lerp.eFlags + -1) + lVar6) == 6))
-         && ((*(uint *)((longlong)(&pCVar2->m_entities[0].nextState.lerp.eFlags + 0x15) + lVar6) >>
+      if ((((pCVar1->m_entities[0].tracerDrawRateCounter[lVar5 + -4] & 1) != 0) &&
+          (*(short *)((longlong)(&pCVar1->m_entities[0].nextState.lerp.eFlags + -1) + lVar5) == 6))
+         && ((*(uint *)((longlong)(&pCVar1->m_entities[0].nextState.lerp.eFlags + 0x15) + lVar5) >>
               7 & 1) != 0)) {
-        fVar8 = CG_CorpseFade_CalcRoughDistanceSq(param_1,uVar4,param_2,param_4);
-        auVar9 = ZEXT1664(CONCAT124(extraout_var_00,fVar8));
-        if (fVar8 < fVar10) {
-          fVar8 = CG_CorpseFade_GetOutDistanceStart(param_1,uVar4);
-          if (auVar9._0_4_ <= (fVar8 + DAT_147fa32dc) * (fVar8 + DAT_147fa32dc)) {
-            CG_CorpseFade_Insert(uVar4,auVar9._0_4_,0x10,param_6);
+        fVar6 = CG_CorpseFade_CalcRoughDistanceSq(localClientNum,uVar3,viewOrigin,ragdollMap);
+        auVar7 = ZEXT1664(CONCAT124(extraout_var_00,fVar6));
+        if (fVar6 < fVar8) {
+          fVar6 = CG_CorpseFade_GetOutDistanceStart(localClientNum,uVar3);
+          if (auVar7._0_4_ <= (fVar6 + DAT_147fa32dc) * (fVar6 + DAT_147fa32dc)) {
+            CG_CorpseFade_Insert(uVar3,auVar7._0_4_,0x10,outDistSqMap);
           }
         }
       }
-      uVar4 = uVar4 + 1;
-      lVar6 = lVar6 + 0x2f8;
-    } while ((int)uVar4 < 0x800);
+      uVar3 = uVar3 + 1;
+      lVar5 = lVar5 + 0x2f8;
+    } while ((int)uVar3 < 0x800);
   }
   return;
 }
@@ -825,14 +825,14 @@ CG_CorpseFade_CollectCandidates
 
 void __cdecl
 CG_CorpseFade_UpdateFadeMap
-          (LocalClientNum_t param_1,vec3_t *param_2,int param_3,
-          fixed_map<int,CorpseFadeData,8,ntl::less<int,int>_> *param_4)
+          (LocalClientNum_t localClientNum,vec3_t *viewOrigin,int serverTimeMs,
+          fixed_map<int,CorpseFadeData,8,ntl::less<int,int>_> *inOutFadeMap)
 
 {
   entityType_s eVar1;
   dvar_t *pdVar2;
   LocalClientNum_t LVar3;
-  undefined8 this;
+  undefined8 r_rhs;
   EffectiveStance EVar4;
   ENodeColor EVar5;
   cg_t *pcVar6;
@@ -844,14 +844,14 @@ CG_CorpseFade_UpdateFadeMap
   red_black_tree_node_base *prVar12;
   vec3_t *pvVar13;
   char cVar14;
-  int iVar15;
-  char cVar16;
-  Ragdoll *pRVar17;
-  bool bVar18;
+  int ragdollHandle;
+  char cVar15;
+  Ragdoll *pRVar16;
+  bool bVar17;
+  float fVar18;
   float fVar19;
-  float fVar20;
   undefined1 extraout_var [60];
-  undefined1 auVar21 [64];
+  undefined1 auVar20 [64];
   undefined1 auStackY_1278 [32];
   undefined8 local_1230;
   uint local_1228;
@@ -887,10 +887,10 @@ CG_CorpseFade_UpdateFadeMap
   
   local_11e8 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_1278;
-  local_1230 = param_2;
-  local_1220 = param_1;
-  local_11e0._0_8_ = param_4;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  local_1230 = viewOrigin;
+  local_1220 = localClientNum;
+  local_11e0._0_8_ = inOutFadeMap;
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   EVar4 = PM_GetEffectiveStance(&pcVar6->predictedPlayerState);
   prVar12 = (red_black_tree_node_base *)(local_a98 + 0x9d8);
   prVar9 = (red_black_tree_node_base *)(local_a98 + 0xa00);
@@ -911,38 +911,38 @@ CG_CorpseFade_UpdateFadeMap
   local_90.mp_parent = (red_black_tree_node_base *)0x0;
   local_90.mp_left = (red_black_tree_node_base *)(local_a98 + 0xa08);
   local_90.mp_right = (red_black_tree_node_base *)(local_a98 + 0xa08);
-  iVar15 = 1;
-  pRVar17 = g_ragdollBodies;
+  ragdollHandle = 1;
+  pRVar16 = g_ragdollBodies;
   do {
-    if (iVar15 == 0) {
+    if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                          ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
     }
-    if (0x3f < iVar15 - 1U) {
+    if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                          ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                          "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
     }
-    if (iVar15 == 0) {
+    if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                          ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
     }
-    if (0x3f < iVar15 - 1U) {
+    if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                          ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                          "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
     }
-    if (pRVar17 == (Ragdoll *)0x0) {
+    if (pRVar16 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                          ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
     }
-    if (pRVar17->allocated != false) {
-      EVar5 = Ragdoll_GetEntityNumber(iVar15);
+    if (pRVar16->allocated != false) {
+      EVar5 = Ragdoll_GetEntityNumber(ragdollHandle);
       prVar12 = local_98;
       if (0x7ff < EVar5) {
                     /* WARNING: Subroutine does not return */
@@ -950,11 +950,11 @@ CG_CorpseFade_UpdateFadeMap
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityId ) < (unsigned)( ( 2048 ) )",
                            "entityId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      bVar18 = true;
+      bVar17 = true;
       prVar9 = (red_black_tree_node_base *)(local_a98 + 0xa08);
       prVar10 = local_90.mp_parent;
       while (prVar10 != (red_black_tree_node_base *)0x0) {
-        bVar18 = (int)EVar5 < (int)prVar10[1].m_color;
+        bVar17 = (int)EVar5 < (int)prVar10[1].m_color;
         prVar9 = prVar10;
         if ((int)EVar5 < (int)prVar10[1].m_color) {
           prVar10 = prVar10->mp_left;
@@ -965,8 +965,8 @@ CG_CorpseFade_UpdateFadeMap
       }
       prVar10 = prVar9;
       local_11d0 = EVar5;
-      iStack_11cc = iVar15;
-      if (bVar18) {
+      iStack_11cc = ragdollHandle;
+      if (bVar17) {
         if (prVar9 == local_90.mp_left) {
           ntl::
           red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,int>_>,64,8>,ntl::return_pair_first<int,int>,ntl::less<int,int>_>
@@ -991,9 +991,9 @@ CG_CorpseFade_UpdateFadeMap
             if (prVar9 == prVar10->mp_left) {
               do {
                 prVar10 = prVar11->mp_parent;
-                bVar18 = prVar11 == prVar10->mp_left;
+                bVar17 = prVar11 == prVar10->mp_left;
                 prVar11 = prVar10;
-              } while (bVar18);
+              } while (bVar17);
             }
           }
           else {
@@ -1030,7 +1030,7 @@ CG_CorpseFade_UpdateFadeMap
         local_98 = *(red_black_tree_node_base **)&local_98->m_color;
         local_1218.v[2] = 0.0;
         auStack_1200 = (undefined1  [16])0x0;
-        local_11f0 = CONCAT44(iVar15,EVar5);
+        local_11f0 = CONCAT44(ragdollHandle,EVar5);
         uStack_1208._0_4_ = SUB84(prVar9,0);
         uStack_1208._4_4_ = (undefined4)((ulonglong)prVar9 >> 0x20);
         prVar12->m_color = RB_NODE_COLOR_RED;
@@ -1066,12 +1066,12 @@ CG_CorpseFade_UpdateFadeMap
       }
     }
 LAB_141cae8fb:
-    this = local_11e0._0_8_;
+    r_rhs = local_11e0._0_8_;
     LVar3 = local_1220;
     pvVar13 = local_1230;
-    iVar15 = iVar15 + 1;
-    pRVar17 = pRVar17 + 1;
-  } while (iVar15 < 0x41);
+    ragdollHandle = ragdollHandle + 1;
+    pRVar16 = pRVar16 + 1;
+  } while (ragdollHandle < 0x41);
   prVar12 = (red_black_tree_node_base *)(local_d50 + 600);
   prVar9 = (red_black_tree_node_base *)&local_ad0;
   do {
@@ -1116,7 +1116,7 @@ LAB_141cae8fb:
   local_d80.mp_left = &local_d80;
   local_d80.mp_right = &local_d80;
   if (local_ac8.mp_left != &local_ac8) {
-    prVar12 = (red_black_tree_node_base *)(this + 0x188);
+    prVar12 = (red_black_tree_node_base *)(r_rhs + 0x188);
     prVar9 = local_ac8.mp_left;
     do {
       if (prVar9 == (red_black_tree_node_base *)0x0) {
@@ -1134,11 +1134,11 @@ LAB_141cae8fb:
       eVar1 = (pcVar7->nextState).eType;
       if (eVar1 == ET_PLAYER_CORPSE) {
 LAB_141caec4a:
-        auVar21._0_4_ =
+        auVar20._0_4_ =
              CG_CorpseFade_CalcDetailDistance_Ragdoll
                        (LVar3,EVar5,pvVar13,(fixed_map<int,int,64,ntl::less<int,int>_> *)local_a98);
-        auVar21._4_60_ = extraout_var;
-        auVar21 = ZEXT1664(auVar21._0_16_);
+        auVar20._4_60_ = extraout_var;
+        auVar20 = ZEXT1664(auVar20._0_16_);
       }
       else {
         if (eVar1 != ET_SCRIPTMOVER) {
@@ -1152,7 +1152,7 @@ LAB_141caec4a:
         }
         CG_GetEntityOrigin(LVar3,EVar5,&local_11e0);
         pdVar2 = DCONST_DVARBOOL_cg_corpseFade_debug;
-        auVar21 = ZEXT464((uint)SQRT((local_11e0.v[1] - pvVar13->v[1]) *
+        auVar20 = ZEXT464((uint)SQRT((local_11e0.v[1] - pvVar13->v[1]) *
                                      (local_11e0.v[1] - pvVar13->v[1]) +
                                      (local_11e0.v[0] - pvVar13->v[0]) *
                                      (local_11e0.v[0] - pvVar13->v[0]) +
@@ -1166,11 +1166,11 @@ LAB_141caec4a:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_corpseFade_debug);
         if ((pdVar2->current).enabled != false) {
-          fVar19 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
-          CG_DebugSphere(&local_11e0,fVar19,&colorCyan,1,0);
+          fVar18 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
+          CG_DebugSphere(&local_11e0,fVar18,&colorCyan,1,0);
         }
       }
-      prVar10 = *(red_black_tree_node_base **)(this + 400);
+      prVar10 = *(red_black_tree_node_base **)(r_rhs + 400);
       prVar11 = prVar12;
       if (prVar10 != (red_black_tree_node_base *)0x0) {
         do {
@@ -1188,10 +1188,10 @@ LAB_141caec4a:
         }
       }
       local_1218._0_8_ = prVar11;
-      fVar19 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
-      if ((prVar11 != prVar12) || (auVar21._0_4_ < fVar19)) {
+      fVar18 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
+      if ((prVar11 != prVar12) || (auVar20._0_4_ < fVar18)) {
         CG_CorpseFade_Insert
-                  (EVar5,auVar21._0_4_,8,(fixed_map<int,float,16,ntl::less<int,int>_> *)local_1008);
+                  (EVar5,auVar20._0_4_,8,(fixed_map<int,float,16,ntl::less<int,int>_> *)local_1008);
       }
       prVar9 = ntl::red_black_tree_node_base::get_next(prVar9);
     } while (prVar9 != &local_ac8);
@@ -1220,28 +1220,28 @@ LAB_141caec4a:
   ::assign((red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
             *)local_11c0,
            (red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-            *)this);
-  if (*(ulong64 *)(this + 0x1a8) != 0) {
-    prVar12 = *(red_black_tree_node_base **)(this + 400);
+            *)r_rhs);
+  if (*(ulong64 *)(r_rhs + 0x1a8) != 0) {
+    prVar12 = *(red_black_tree_node_base **)(r_rhs + 400);
     while (prVar12 != (red_black_tree_node_base *)0x0) {
       ntl::
       red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
       ::erase_tree((red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-                    *)this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)prVar12->mp_right)
-      ;
+                    *)r_rhs,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)prVar12->mp_right
+                  );
       prVar9 = prVar12->mp_left;
-      *(longlong *)prVar12 = *(longlong *)(this + 0x180);
-      *(red_black_tree_node_base **)(this + 0x180) = prVar12;
+      *(longlong *)prVar12 = *(longlong *)(r_rhs + 0x180);
+      *(red_black_tree_node_base **)(r_rhs + 0x180) = prVar12;
       prVar12 = prVar9;
     }
-    *(red_black_tree_node_base **)(this + 400) = (red_black_tree_node_base *)0x0;
-    *(red_black_tree_node_base **)(this + 0x198) = (red_black_tree_node_base *)(this + 0x188);
-    *(red_black_tree_node_base **)(this + 0x1a0) = (red_black_tree_node_base *)(this + 0x188);
-    *(ulong64 *)(this + 0x1a8) = 0;
+    *(red_black_tree_node_base **)(r_rhs + 400) = (red_black_tree_node_base *)0x0;
+    *(red_black_tree_node_base **)(r_rhs + 0x198) = (red_black_tree_node_base *)(r_rhs + 0x188);
+    *(red_black_tree_node_base **)(r_rhs + 0x1a0) = (red_black_tree_node_base *)(r_rhs + 0x188);
+    *(ulong64 *)(r_rhs + 0x1a8) = 0;
   }
   LVar3 = local_1220;
   if (local_d80.mp_left != &local_d80) {
-    fVar19 = 1.0;
+    fVar18 = 1.0;
     prVar12 = local_d80.mp_left;
     do {
       if (prVar12 == (red_black_tree_node_base *)0x0) {
@@ -1254,17 +1254,17 @@ LAB_141caec4a:
       prVar10 = local_1038.mp_parent;
       if (local_1038.mp_parent == (red_black_tree_node_base *)0x0) {
 LAB_141caf06e:
-        local_1230 = (vec3_t *)CONCAT44(fVar19,param_3);
+        local_1230 = (vec3_t *)CONCAT44(fVar18,serverTimeMs);
         local_1228 = local_1228 & 0xffffff00;
 LAB_141caf085:
         iStack_11cc = (int)local_1230;
         uStack_11c8 = (undefined4)((ulonglong)local_1230 >> 0x20);
         local_11c4 = local_1228;
-        bVar18 = true;
-        prVar9 = (red_black_tree_node_base *)(this + 0x188);
-        prVar10 = *(red_black_tree_node_base **)(this + 400);
+        bVar17 = true;
+        prVar9 = (red_black_tree_node_base *)(r_rhs + 0x188);
+        prVar10 = *(red_black_tree_node_base **)(r_rhs + 400);
         while (prVar10 != (red_black_tree_node_base *)0x0) {
-          bVar18 = (int)EVar5 < (int)prVar10[1].m_color;
+          bVar17 = (int)EVar5 < (int)prVar10[1].m_color;
           prVar9 = prVar10;
           if ((int)EVar5 < (int)prVar10[1].m_color) {
             prVar10 = prVar10->mp_left;
@@ -1275,8 +1275,8 @@ LAB_141caf085:
         }
         prVar10 = prVar9;
         local_11d0 = EVar5;
-        if (bVar18) {
-          if (prVar9 != *(red_black_tree_node_base **)(this + 0x198)) {
+        if (bVar17) {
+          if (prVar9 != *(red_black_tree_node_base **)(r_rhs + 0x198)) {
             if (prVar9 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
@@ -1294,9 +1294,9 @@ LAB_141caf085:
                 if (prVar9 == prVar10->mp_left) {
                   do {
                     prVar10 = prVar11->mp_parent;
-                    bVar18 = prVar11 == prVar10->mp_left;
+                    bVar17 = prVar11 == prVar10->mp_left;
                     prVar11 = prVar10;
-                  } while (bVar18);
+                  } while (bVar17);
                 }
               }
               else {
@@ -1308,7 +1308,7 @@ LAB_141caf085:
             }
             goto LAB_141caf18d;
           }
-          bVar18 = true;
+          bVar17 = true;
           pvVar13 = &local_1218;
         }
         else {
@@ -1319,14 +1319,14 @@ LAB_141caf18d:
                                0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
           if ((int)EVar5 <= (int)prVar10[1].m_color) goto LAB_141caf1eb;
-          bVar18 = false;
+          bVar17 = false;
           pvVar13 = &local_11e0;
         }
         ntl::
         red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
         ::insert_node((red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-                       *)this,(red_black_tree_node_base *)&pvVar13->_s_1,
-                      (pair<int,CorpseFadeData> *)prVar9,SUB81(&local_11d0,0),bVar18);
+                       *)r_rhs,(red_black_tree_node_base *)&pvVar13->_s_1,
+                      (pair<int,CorpseFadeData> *)prVar9,SUB81(&local_11d0,0),bVar17);
       }
       else {
         do {
@@ -1342,9 +1342,9 @@ LAB_141caf18d:
         if ((prVar9 == &local_1038) || ((int)EVar5 < (int)prVar9[1].m_color)) goto LAB_141caf06e;
         local_1230 = *(vec3_t **)&prVar9[1].field_0x4;
         local_1228 = *(uint *)((longlong)&prVar9[1].mp_parent + 4);
-        cVar16 = (char)local_1228;
-        cVar14 = cVar16;
-        if (cVar16 == '\0') {
+        cVar15 = (char)local_1228;
+        cVar14 = cVar15;
+        if (cVar15 == '\0') {
           pcVar7 = CG_GetEntity(LVar3,EVar5);
           if ((pcVar7->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1375,23 +1375,23 @@ LAB_141caf18d:
           }
         }
         else {
-          fVar20 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
-          if (*(float *)&prVar12[1].field_0x4 <= fVar20) {
+          fVar19 = CG_CorpseFade_GetOutDistanceStart(LVar3,EVar5);
+          if (*(float *)&prVar12[1].field_0x4 <= fVar19) {
             cVar14 = '\0';
           }
         }
         if (EVar4 != PM_EFF_STANCE_PRONE) {
           cVar14 = '\x01';
         }
-        if (cVar14 != cVar16) {
-          fVar20 = CG_CorpseFade_CalcOpacity(param_3,(CorpseFadeData *)&local_1230);
-          local_1230 = (vec3_t *)CONCAT44(fVar20,param_3);
+        if (cVar14 != cVar15) {
+          fVar19 = CG_CorpseFade_CalcOpacity(serverTimeMs,(CorpseFadeData *)&local_1230);
+          local_1230 = (vec3_t *)CONCAT44(fVar19,serverTimeMs);
           local_1228 = CONCAT31(local_1228._1_3_,cVar14);
-          cVar16 = cVar14;
+          cVar15 = cVar14;
         }
-        if ((cVar16 == '\0') ||
-           (fVar20 = CG_CorpseFade_CalcOpacity(param_3,(CorpseFadeData *)&local_1230),
-           fVar20 < fVar19)) goto LAB_141caf085;
+        if ((cVar15 == '\0') ||
+           (fVar19 = CG_CorpseFade_CalcOpacity(serverTimeMs,(CorpseFadeData *)&local_1230),
+           fVar19 < fVar18)) goto LAB_141caf085;
       }
 LAB_141caf1eb:
       prVar12 = ntl::red_black_tree_node_base::get_next(prVar12);
@@ -1469,7 +1469,7 @@ ntl::
 red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
 ::assign(red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
          *this,red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-               *param_1)
+               *r_rhs)
 
 {
   red_black_tree_node_base *prVar1;
@@ -1493,9 +1493,9 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
     (this->m_endNodeBase).mp_right = &this->m_endNodeBase;
     this->m_size = 0;
   }
-  if (param_1->m_size != 0) {
+  if (r_rhs->m_size != 0) {
     prVar6 = copy_tree(this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)
-                            (param_1->m_endNodeBase).mp_parent,
+                            (r_rhs->m_endNodeBase).mp_parent,
                        (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)&this->m_endNodeBase);
     (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)prVar6;
     prVar5 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)prVar6->_padding_;
@@ -1511,7 +1511,7 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
       prVar4 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)prVar5->_padding_;
     }
     (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)prVar6;
-    this->m_size = param_1->m_size;
+    this->m_size = r_rhs->m_size;
   }
   return;
 }
@@ -1524,21 +1524,21 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,int>_>,ntl::p
 ntl::
 red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,int>_>,64,8>,ntl::return_pair_first<int,int>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,int>_>,64,8>,ntl::return_pair_first<int,int>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,pair<int,int> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<int,int> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  pair<int,int> pVar2;
+  pair<int,int> p_node;
+  int iVar2;
   int iVar3;
-  int iVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,int> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1556,40 +1556,41 @@ red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_t
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pVar2 = (pair<int,int>)*plVar1;
-  *plVar1 = *(longlong *)pVar2;
-  iVar3 = piVar5[0];
-  iVar4 = piVar5[1];
-  *(ulonglong *)pVar2 = (ulonglong)uStack_44 << 0x20;
-  *(pair<int,int> **)((longlong)pVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->m_color = iVar3;
-  *(int *)&((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->field_0x4 = iVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pVar2;
+  p_node = (pair<int,int>)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  iVar2 = piVar4[0];
+  iVar3 = piVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<int,int> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = iVar2;
+  *(int *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = iVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < param_2[4].first)))) {
-      param_2[2] = pVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar4 < r_element[4].first))))
+    {
+      r_element[2] = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141cb00c3;
     }
-    param_2[3] = pVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141cb00c3;
+    r_element[3] = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141cb00c3;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141cb00c3:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = pVar2.first;
-  *(int *)&param_1->field_0x4 = pVar2.second;
+  p_insert->m_color = p_node.first;
+  *(int *)&p_insert->field_0x4 = p_node.second;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,int>_>,ntl::pair<int,int>_*,ntl::pair<int,int>_&>
-          )(red_black_tree_node<ntl::pair<int,int>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,int>_> *)p_insert;
 }
 
 
@@ -1600,21 +1601,21 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,float>_>,ntl:
 ntl::
 red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,pair<int,float> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<int,float> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  pair<int,float> pVar2;
+  pair<int,float> p_node;
+  int iVar2;
   int iVar3;
-  int iVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,float> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,float> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1632,40 +1633,41 @@ red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pVar2 = (pair<int,float>)*plVar1;
-  *plVar1 = *(longlong *)pVar2;
-  iVar3 = piVar5[0];
-  iVar4 = piVar5[1];
-  *(ulonglong *)pVar2 = (ulonglong)uStack_44 << 0x20;
-  *(pair<int,float> **)((longlong)pVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->m_color = iVar3;
-  *(int *)&((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->field_0x4 = iVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pVar2;
+  p_node = (pair<int,float>)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  iVar2 = piVar4[0];
+  iVar3 = piVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<int,float> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = iVar2;
+  *(int *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = iVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < param_2[4].first)))) {
-      param_2[2] = pVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar4 < r_element[4].first))))
+    {
+      r_element[2] = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141cb0313;
     }
-    param_2[3] = pVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141cb0313;
+    r_element[3] = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141cb0313;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141cb0313:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = pVar2.first;
-  *(float *)&param_1->field_0x4 = pVar2.second;
+  p_insert->m_color = p_node.first;
+  *(float *)&p_insert->field_0x4 = p_node.second;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,float>_>,ntl::pair<int,float>_*,ntl::pair<int,float>_&>
-          )(red_black_tree_node<ntl::pair<int,float>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,float>_> *)p_insert;
 }
 
 
@@ -1676,22 +1678,22 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,CorpseFadeDat
 ntl::
 red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,pair<int,CorpseFadeData> *param_2,bool param_3
-             ,bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<int,CorpseFadeData> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
+  red_black_tree_node_base *p_node;
   red_black_tree_node_base *prVar2;
-  red_black_tree_node_base *prVar3;
+  int iVar3;
   int iVar4;
-  int iVar5;
   undefined7 in_register_00000089;
-  int *piVar6;
+  int *piVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar6 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,CorpseFadeData> *)0x0) {
+  piVar5 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,CorpseFadeData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1709,40 +1711,41 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar2 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar2;
-  iVar4 = piVar6[0];
-  iVar5 = piVar6[1];
-  prVar3 = *(red_black_tree_node_base **)(piVar6 + 2);
-  *(ulonglong *)prVar2 = (ulonglong)uStack_44 << 0x20;
-  prVar2->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar2->mp_left = (red_black_tree_node_base *)0x0;
-  prVar2->mp_right = (red_black_tree_node_base *)0x0;
-  prVar2[1].m_color = iVar4;
-  *(int *)&prVar2[1].field_0x4 = iVar5;
-  prVar2[1].mp_parent = prVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar2;
-    (this->m_endNodeBase).mp_parent = prVar2;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  iVar3 = piVar5[0];
+  iVar4 = piVar5[1];
+  prVar2 = *(red_black_tree_node_base **)(piVar5 + 2);
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  p_node[1].m_color = iVar3;
+  *(int *)&p_node[1].field_0x4 = iVar4;
+  p_node[1].mp_parent = prVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar6 < param_2[2].first)))) {
-      *(red_black_tree_node_base **)(param_2 + 1) = prVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar5 < r_element[2].first))))
+    {
+      *(red_black_tree_node_base **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_141cb0559;
     }
-    *(red_black_tree_node_base **)&param_2[1].second.opacity = prVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141cb0559;
+    *(red_black_tree_node_base **)&r_element[1].second.opacity = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141cb0559;
   }
-  (this->m_endNodeBase).mp_right = prVar2;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_141cb0559:
-  red_black_tree_node_base::rebalance(prVar2,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar2;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,ntl::pair<int,CorpseFadeData>_*,ntl::pair<int,CorpseFadeData>_&>
-          )(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)p_insert;
 }
 
 
@@ -1777,7 +1780,7 @@ LAB_141cb0559:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CorpseFade_Update(LocalClientNum_t param_1)
+void __cdecl CG_CorpseFade_Update(LocalClientNum_t localClientNum)
 
 {
   RefdefView *pRVar1;
@@ -1811,9 +1814,9 @@ void __cdecl CG_CorpseFade_Update(LocalClientNum_t param_1)
   undefined1 extraout_var [60];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_378;
-  lVar19 = (longlong)(int)param_1;
+  lVar19 = (longlong)(int)localClientNum;
   Sys_ProfBeginNamedEvent(0xffee82ee,"CG_CorpseFade_Update");
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
+  pcVar12 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar12 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9ce,
@@ -1891,7 +1894,7 @@ LAB_141cadd86:
     local_318.v[1] = (float)((uVar10 + 2) * uVar10 ^ (uint)(pcVar12->refdef).view.org.org.v[1]);
     uVar11 = iVar6 + 0x10U ^ uVar11;
     local_318.v[2] = (float)((uint)(pcVar12->refdef).view.org.org.v[2] ^ (uVar11 + 2) * uVar11);
-    CG_CorpseFade_UpdateFadeMap(param_1,&local_318,pcVar12->time,s_corpseFadeMap + lVar19);
+    CG_CorpseFade_UpdateFadeMap(localClientNum,&local_318,pcVar12->time,s_corpseFadeMap + lVar19);
   }
   memset(&local_308,0,0x280);
   this = *(red_black_tree_node_base **)&s_corpseFadeMap[lVar19].field_0x198;
@@ -1955,17 +1958,17 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,int>_>,64,8>,ntl::return_pair_first<int,int>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,int>_>,64,8>,ntl::return_pair_first<int,int>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,int>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,int>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,int>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,int>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<int,int>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,int>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<int,int>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<int,int>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,int>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1977,17 +1980,17 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,float>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,float>_>,16,8>,ntl::return_pair_first<int,float>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,float>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,float>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,float>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,float>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<int,float>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,float>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<int,float>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<int,float>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,float>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1999,17 +2002,17 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2021,37 +2024,37 @@ red_black_tree_node<ntl::pair<int,CorpseFadeData>_> * __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
 ::copy_tree(red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,CorpseFadeData>_>,8,8>,ntl::return_pair_first<int,CorpseFadeData>,ntl::less<int,int>_>
-            *this,red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *param_1,
-           red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *param_2)
+            *this,red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *p_srcRoot,
+           red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *p_newParent)
 
 {
   longlong *plVar1;
   undefined4 uVar2;
-  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *prVar3;
-  undefined4 *puVar4;
-  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *prVar5;
-  undefined8 uVar6;
-  undefined8 uVar7;
-  longlong lVar8;
-  int iVar9;
-  int iVar10;
-  float fVar11;
-  bool bVar12;
-  undefined3 uVar13;
-  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *prVar14;
+  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *p_newParent_00;
+  undefined4 *puVar3;
+  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *p_newParent_01;
+  undefined8 uVar4;
+  undefined8 uVar5;
+  longlong lVar6;
+  int iVar7;
+  int iVar8;
+  float fVar9;
+  bool bVar10;
+  undefined3 uVar11;
+  red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *prVar12;
   undefined4 uStack_54;
   
-  if (param_1 == (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
+  if (p_srcRoot == (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2fb,
                        ASSERT_TYPE_ASSERT,"( p_srcRoot != 0 )","%s");
   }
-  if (param_2 == (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
+  if (p_newParent == (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2fc,
                        ASSERT_TYPE_ASSERT,"( p_newParent != 0 )","%s");
   }
-  lVar8 = param_1->_padding_;
+  lVar6 = p_srcRoot->_padding_;
   plVar1 = &this->_padding_;
   if (*plVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2065,35 +2068,35 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar3 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)*plVar1;
-  *plVar1 = prVar3->_padding_;
-  iVar9 = (param_1->m_element).first;
-  iVar10 = (param_1->m_element).second.time;
-  fVar11 = (param_1->m_element).second.opacity;
-  bVar12 = (param_1->m_element).second.increasing;
-  uVar13 = *(undefined3 *)&(param_1->m_element).second.field_0x9;
-  prVar3->_padding_ = CONCAT44(uStack_54,(int)lVar8);
-  prVar3->_padding_ = (longlong)param_2;
-  prVar3->_padding_ = 0;
-  prVar3->_padding_ = 0;
-  (prVar3->m_element).first = iVar9;
-  (prVar3->m_element).second.time = iVar10;
-  (prVar3->m_element).second.opacity = fVar11;
-  (prVar3->m_element).second.increasing = bVar12;
-  *(undefined3 *)&(prVar3->m_element).second.field_0x9 = uVar13;
-  if ((red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)param_1->_padding_ !=
+  p_newParent_00 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)*plVar1;
+  *plVar1 = p_newParent_00->_padding_;
+  iVar7 = (p_srcRoot->m_element).first;
+  iVar8 = (p_srcRoot->m_element).second.time;
+  fVar9 = (p_srcRoot->m_element).second.opacity;
+  bVar10 = (p_srcRoot->m_element).second.increasing;
+  uVar11 = *(undefined3 *)&(p_srcRoot->m_element).second.field_0x9;
+  p_newParent_00->_padding_ = CONCAT44(uStack_54,(int)lVar6);
+  p_newParent_00->_padding_ = (longlong)p_newParent;
+  p_newParent_00->_padding_ = 0;
+  p_newParent_00->_padding_ = 0;
+  (p_newParent_00->m_element).first = iVar7;
+  (p_newParent_00->m_element).second.time = iVar8;
+  (p_newParent_00->m_element).second.opacity = fVar9;
+  (p_newParent_00->m_element).second.increasing = bVar10;
+  *(undefined3 *)&(p_newParent_00->m_element).second.field_0x9 = uVar11;
+  if ((red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)p_srcRoot->_padding_ !=
       (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
-    prVar14 = copy_tree(this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)
-                             param_1->_padding_,prVar3);
-    prVar3->_padding_ = (longlong)prVar14;
+    prVar12 = copy_tree(this,(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)
+                             p_srcRoot->_padding_,p_newParent_00);
+    p_newParent_00->_padding_ = (longlong)prVar12;
   }
-  puVar4 = (undefined4 *)param_1->_padding_;
-  prVar14 = prVar3;
+  puVar3 = (undefined4 *)p_srcRoot->_padding_;
+  prVar12 = p_newParent_00;
   while( true ) {
-    if (puVar4 == (undefined4 *)0x0) {
-      return prVar3;
+    if (puVar3 == (undefined4 *)0x0) {
+      return p_newParent_00;
     }
-    uVar2 = *puVar4;
+    uVar2 = *puVar3;
     if (*plVar1 == 0) break;
     if ((longlong *)*plVar1 == plVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2101,28 +2104,28 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    prVar5 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)*plVar1;
-    *plVar1 = prVar5->_padding_;
-    uVar6 = *(undefined8 *)(puVar4 + 8);
-    uVar7 = *(undefined8 *)(puVar4 + 10);
-    prVar5->_padding_ = CONCAT44(uStack_54,uVar2);
-    prVar5->_padding_ = (longlong)prVar14;
-    prVar5->_padding_ = 0;
-    prVar5->_padding_ = 0;
-    (prVar5->m_element).first = (int)uVar6;
-    (prVar5->m_element).second.time = (int)((ulonglong)uVar6 >> 0x20);
-    (prVar5->m_element).second.opacity = (float)(int)uVar7;
-    (prVar5->m_element).second.increasing = (bool)(char)((ulonglong)uVar7 >> 0x20);
-    *(int3 *)&(prVar5->m_element).second.field_0x9 = (int3)((ulonglong)uVar7 >> 0x28);
-    prVar14->_padding_ = (longlong)prVar5;
-    if (*(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> **)(puVar4 + 6) !=
+    p_newParent_01 = (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)*plVar1;
+    *plVar1 = p_newParent_01->_padding_;
+    uVar4 = *(undefined8 *)(puVar3 + 8);
+    uVar5 = *(undefined8 *)(puVar3 + 10);
+    p_newParent_01->_padding_ = CONCAT44(uStack_54,uVar2);
+    p_newParent_01->_padding_ = (longlong)prVar12;
+    p_newParent_01->_padding_ = 0;
+    p_newParent_01->_padding_ = 0;
+    (p_newParent_01->m_element).first = (int)uVar4;
+    (p_newParent_01->m_element).second.time = (int)((ulonglong)uVar4 >> 0x20);
+    (p_newParent_01->m_element).second.opacity = (float)(int)uVar5;
+    (p_newParent_01->m_element).second.increasing = (bool)(char)((ulonglong)uVar5 >> 0x20);
+    *(int3 *)&(p_newParent_01->m_element).second.field_0x9 = (int3)((ulonglong)uVar5 >> 0x28);
+    prVar12->_padding_ = (longlong)p_newParent_01;
+    if (*(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> **)(puVar3 + 6) !=
         (red_black_tree_node<ntl::pair<int,CorpseFadeData>_> *)0x0) {
-      prVar14 = copy_tree(this,*(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> **)(puVar4 + 6)
-                          ,prVar5);
-      prVar5->_padding_ = (longlong)prVar14;
+      prVar12 = copy_tree(this,*(red_black_tree_node<ntl::pair<int,CorpseFadeData>_> **)(puVar3 + 6)
+                          ,p_newParent_01);
+      p_newParent_01->_padding_ = (longlong)prVar12;
     }
-    puVar4 = *(undefined4 **)(puVar4 + 4);
-    prVar14 = prVar5;
+    puVar3 = *(undefined4 **)(puVar3 + 4);
+    prVar12 = p_newParent_01;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h",
@@ -2166,8 +2169,8 @@ red_black_tree<int,ntl::pair<int,CorpseFadeData>,ntl::fixed_pool_allocator<ntl::
 
 void __cdecl
 CG_CorpseFade_ApplyDissolveMaterial
-          (LocalClientNum_t param_1,DObj *param_2,int param_3,bool *param_4,bool *param_5,
-          bool *param_6)
+          (LocalClientNum_t localClientNum,DObj *obj,int entityNum,bool *isFadeActive,
+          bool *isFadeComplete,bool *isOverHalfWayFaded)
 
 {
   longlong lVar1;
@@ -2188,19 +2191,19 @@ CG_CorpseFade_ApplyDissolveMaterial
   undefined1 auVar16 [64];
   undefined1 extraout_var [60];
   
-  lVar9 = (longlong)(int)param_1;
-  if (param_2 == (DObj *)0x0) {
+  lVar9 = (longlong)(int)localClientNum;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_corpse_fade.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"( obj ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   pdVar4 = DCONST_DVARMPBOOL_cg_corpseFade_enabled;
   lVar1 = lVar9 * 0x1b8 + 0x150f970b8;
   lVar5 = *(longlong *)&s_corpseFadeMap[lVar9].field_0x190;
   lVar10 = lVar1;
   while (lVar3 = lVar5, lVar3 != 0) {
-    if (*(int *)(lVar3 + 0x20) < param_3) {
+    if (*(int *)(lVar3 + 0x20) < entityNum) {
       lVar5 = *(longlong *)(lVar3 + 0x18);
     }
     else {
@@ -2208,7 +2211,7 @@ CG_CorpseFade_ApplyDissolveMaterial
       lVar10 = lVar3;
     }
   }
-  if ((lVar10 != lVar1) && (param_3 < *(int *)(lVar10 + 0x20))) {
+  if ((lVar10 != lVar1) && (entityNum < *(int *)(lVar10 + 0x20))) {
     lVar10 = lVar1;
   }
   lVar1 = lVar9 * 0x1b8 + 0x150f970b8;
@@ -2226,7 +2229,7 @@ LAB_141cac152:
     if ((pdVar4->current).enabled == false) goto LAB_141cac152;
     cVar6 = true;
   }
-  *param_4 = (bool)cVar6;
+  *isFadeActive = (bool)cVar6;
   auVar16 = ZEXT464(0x3f800000);
   auVar15 = auVar16._0_16_;
   auVar12 = auVar15;
@@ -2239,7 +2242,7 @@ LAB_141cac152:
     auVar13._0_4_ = CG_CorpseFade_CalcOpacity(pcVar8->time,(CorpseFadeData *)(lVar10 + 0x24));
     auVar15 = auVar16._0_16_;
     auVar13._4_60_ = extraout_var;
-    cVar6 = *param_4;
+    cVar6 = *isFadeActive;
     auVar12 = auVar13._0_16_;
   }
   pdVar4 = DCONST_DVARBOOL_cg_corpseFade_removeDObjWhenComplete;
@@ -2261,23 +2264,23 @@ LAB_141cac152:
   }
   bVar7 = false;
 LAB_141cac228:
-  *param_5 = bVar7;
-  if ((*param_4 == false) || (0.5 <= fVar14)) {
+  *isFadeComplete = bVar7;
+  if ((*isFadeActive == false) || (0.5 <= fVar14)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
-  *param_6 = bVar7;
-  if ((*param_4 == false) || (*param_5 != false)) {
+  *isOverHalfWayFaded = bVar7;
+  if ((*isFadeActive == false) || (*isFadeComplete != false)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
-  uVar11 = 0x80000000 >> ((byte)param_3 & 0x1f);
-  puVar2 = s_corpseFadeActive[lVar9] + ((longlong)param_3 >> 5);
-  if (*param_4 == false) {
+  uVar11 = 0x80000000 >> ((byte)entityNum & 0x1f);
+  puVar2 = s_corpseFadeActive[lVar9] + ((longlong)entityNum >> 5);
+  if (*isFadeActive == false) {
     LOCK();
     *puVar2 = *puVar2 & ~uVar11;
     UNLOCK();
@@ -2287,7 +2290,7 @@ LAB_141cac228:
     *puVar2 = *puVar2 | uVar11;
     UNLOCK();
   }
-  puVar2 = s_corpseFadeMaterialActive[lVar9] + ((longlong)param_3 >> 5);
+  puVar2 = s_corpseFadeMaterialActive[lVar9] + ((longlong)entityNum >> 5);
   if (bVar7) {
     LOCK();
     *puVar2 = *puVar2 | uVar11;
@@ -2307,7 +2310,7 @@ LAB_141cac228:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_CorpseFade_CullImpactEffects(LocalClientNum_t param_1,int param_2)
+bool __cdecl CG_CorpseFade_CullImpactEffects(LocalClientNum_t localClientNum,int entityNum)
 
 {
   dvar_t *pdVar1;
@@ -2320,8 +2323,8 @@ bool __cdecl CG_CorpseFade_CullImpactEffects(LocalClientNum_t param_1,int param_
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_cg_corpseFade_enabled);
   if (((pdVar1->current).enabled != false) &&
-     ((s_corpseFadeActive[(int)param_1][(longlong)param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) != 0)) {
+     ((s_corpseFadeActive[(int)localClientNum][(longlong)entityNum >> 5] &
+      0x80000000U >> ((byte)entityNum & 0x1f)) != 0)) {
     return true;
   }
   return false;

@@ -26,33 +26,33 @@ void __thiscall bdUnoSubscriptionChannel::~bdUnoSubscriptionChannel(bdUnoSubscri
 // 1436EABC0  serializeToJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunosubscription.cpp:36)
 
 bool __thiscall
-bdUnoSubscriptionChannel::serializeToJSON(bdUnoSubscriptionChannel *this,bdJSONSerializer *param_1)
+bdUnoSubscriptionChannel::serializeToJSON(bdUnoSubscriptionChannel *this,bdJSONSerializer *json)
 
 {
   int iVar1;
   bool bVar2;
   longlong lVar3;
-  char *pcVar4;
+  char *value;
   
-  if (param_1 != (bdJSONSerializer *)0x0) {
+  if (json != (bdJSONSerializer *)0x0) {
     iVar1._0_1_ = this->m_channel;
     iVar1._1_1_ = this->field_0x1;
     iVar1._2_2_ = this->_padding_;
-    bVar2 = bdJSONSerializer::writeBeginObject(param_1,bdUnoSubscriptionChannelStrings[iVar1]);
-    pcVar4 = this->m_identifier;
-    bdHandleAssert(pcVar4 != (char *)0x0,"s != BD_NULL",
+    bVar2 = bdJSONSerializer::writeBeginObject(json,bdUnoSubscriptionChannelStrings[iVar1]);
+    value = this->m_identifier;
+    bdHandleAssert(value != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (pcVar4[lVar3] != '\0');
+    } while (value[lVar3] != '\0');
     if (bVar2) {
-      if ((lVar3 != 0) &&
-         (bVar2 = bdJSONSerializer::writeString(param_1,"identifier",pcVar4), !bVar2)) {
+      if ((lVar3 != 0) && (bVar2 = bdJSONSerializer::writeString(json,"identifier",value), !bVar2))
+      {
         return false;
       }
-      bVar2 = bdJSONSerializer::writeEndObject(param_1);
+      bVar2 = bdJSONSerializer::writeEndObject(json);
       if (bVar2) {
         return true;
       }
@@ -89,7 +89,8 @@ void __thiscall bdUnoSubscription::~bdUnoSubscription(bdUnoSubscription *this)
 // 1436EA9A0  serializeToJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunosubscription.cpp:63)
 
 bool __thiscall
-bdUnoSubscription::serializeToJSON(bdUnoSubscription *this,bdJSONSerializer *param_1,bool param_2)
+bdUnoSubscription::serializeToJSON
+          (bdUnoSubscription *this,bdJSONSerializer *json,bool skipEmptyChannels)
 
 {
   bdUnoSubscriptionChannel *pbVar1;
@@ -98,19 +99,19 @@ bdUnoSubscription::serializeToJSON(bdUnoSubscription *this,bdJSONSerializer *par
   int iVar4;
   bool bVar5;
   longlong lVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  char *value;
+  uint uVar7;
+  ulonglong uVar8;
   
-  if (param_1 != (bdJSONSerializer *)0x0) {
-    bVar5 = bdJSONSerializer::writeBeginObject(param_1,this->m_subscriptionName);
-    pcVar7 = this->m_channels[0].m_identifier;
-    uVar9 = 0;
+  if (json != (bdJSONSerializer *)0x0) {
+    bVar5 = bdJSONSerializer::writeBeginObject(json,this->m_subscriptionName);
+    value = this->m_channels[0].m_identifier;
+    uVar8 = 0;
     do {
-      if ((param_2) ||
-         (pbVar1 = (bdUnoSubscriptionChannel *)(pcVar7 + -4), iVar3._0_1_ = pbVar1->m_channel,
+      if ((skipEmptyChannels) ||
+         (pbVar1 = (bdUnoSubscriptionChannel *)(value + -4), iVar3._0_1_ = pbVar1->m_channel,
          iVar3._1_1_ = pbVar1->field_0x1, iVar3._2_2_ = pbVar1->_padding_, iVar3 == 0)) {
-        pcVar2 = this->m_channels[uVar9].m_identifier;
+        pcVar2 = this->m_channels[uVar8].m_identifier;
         bdHandleAssert(pcVar2 != (char *)0x0,"s != BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -123,24 +124,23 @@ bdUnoSubscription::serializeToJSON(bdUnoSubscription *this,bdJSONSerializer *par
       else {
 LAB_1436eaa61:
         if (bVar5 != false) {
-          pbVar1 = (bdUnoSubscriptionChannel *)(pcVar7 + -4);
+          pbVar1 = (bdUnoSubscriptionChannel *)(value + -4);
           iVar4._0_1_ = pbVar1->m_channel;
           iVar4._1_1_ = pbVar1->field_0x1;
           iVar4._2_2_ = pbVar1->_padding_;
           bVar5 = bdJSONSerializer::writeBeginObject
-                            (param_1,bdUnoSubscriptionChannel::bdUnoSubscriptionChannelStrings
-                                     [iVar4]);
-          bdHandleAssert(pcVar7 != (char *)0x0,"s != BD_NULL",
+                            (json,bdUnoSubscriptionChannel::bdUnoSubscriptionChannelStrings[iVar4]);
+          bdHandleAssert(value != (char *)0x0,"s != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                          ,"bdStrlen",0x110,"null ptr in bdStrlen");
           lVar6 = -1;
           do {
             lVar6 = lVar6 + 1;
-          } while (pcVar7[lVar6] != '\0');
+          } while (value[lVar6] != '\0');
           if ((bVar5) &&
              (((lVar6 == 0 ||
-               (bVar5 = bdJSONSerializer::writeString(param_1,"identifier",pcVar7), bVar5)) &&
-              (bVar5 = bdJSONSerializer::writeEndObject(param_1), bVar5)))) {
+               (bVar5 = bdJSONSerializer::writeString(json,"identifier",value), bVar5)) &&
+              (bVar5 = bdJSONSerializer::writeEndObject(json), bVar5)))) {
             bVar5 = true;
             goto LAB_1436eaaf1;
           }
@@ -148,11 +148,11 @@ LAB_1436eaa61:
         bVar5 = false;
       }
 LAB_1436eaaf1:
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-      pcVar7 = pcVar7 + 0x104;
-    } while (uVar8 < 7);
-    if ((bVar5 != false) && (bVar5 = bdJSONSerializer::writeEndObject(param_1), bVar5)) {
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+      value = value + 0x104;
+    } while (uVar7 < 7);
+    if ((bVar5 != false) && (bVar5 = bdJSONSerializer::writeEndObject(json), bVar5)) {
       return true;
     }
   }
@@ -164,8 +164,8 @@ LAB_1436eaaf1:
 
 bdUnoSubscriptionsEnabled * __thiscall
 bdUnoSubscriptionsEnabled::bdUnoSubscriptionsEnabled
-          (bdUnoSubscriptionsEnabled *this,char **param_1,ushort param_2,bool *param_3,
-          bdUnoSubscriptionChannelType param_4)
+          (bdUnoSubscriptionsEnabled *this,char **subscriptionNames,ushort numSubscriptions,
+          bool *subscriptionsEnabled,bdUnoSubscriptionChannelType channel)
 
 {
   char (*_Dst) [101];
@@ -178,14 +178,14 @@ bdUnoSubscriptionsEnabled::bdUnoSubscriptionsEnabled
   undefined3 in_stack_00000029;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_subscriptionsEnabled = param_3;
-  *(undefined4 *)&this->m_channel = _param_4;
-  uVar1 = param_2;
-  if (6 < param_2) {
+  this->m_subscriptionsEnabled = subscriptionsEnabled;
+  *(undefined4 *)&this->m_channel = _channel;
+  uVar1 = numSubscriptions;
+  if (6 < numSubscriptions) {
     uVar1 = 7;
   }
   this->m_numSubscriptions = uVar1;
-  if (uVar1 < param_2) {
+  if (uVar1 < numSubscriptions) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSingleIdentity/bdUno",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdunosubscription.cpp"
                  ,"bdUnoSubscriptionsEnabled::bdUnoSubscriptionsEnabled",0x5f,
@@ -197,7 +197,7 @@ bdUnoSubscriptionsEnabled::bdUnoSubscriptionsEnabled
   uVar1 = 0;
   if (this->m_numSubscriptions != 0) {
     do {
-      _Src = param_1[uVar4];
+      _Src = subscriptionNames[uVar4];
       _Dst = this->m_subscriptionNames + uVar4;
       bdHandleAssert(_Src != (char *)0x0,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -239,7 +239,7 @@ bdUnoSubscriptionsEnabled::~bdUnoSubscriptionsEnabled(bdUnoSubscriptionsEnabled 
 
 bool __thiscall
 bdUnoSubscriptionsEnabled::deserializeFromJSON
-          (bdUnoSubscriptionsEnabled *this,bdJSONDeserializer *param_1)
+          (bdUnoSubscriptionsEnabled *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -248,18 +248,18 @@ bdUnoSubscriptionsEnabled::deserializeFromJSON
   bdJSONDeserializer local_60;
   bdJSONDeserializer local_40;
   
-  bVar3 = param_1->m_type == BD_JSON_OBJECT;
+  bVar3 = json->m_type == BD_JSON_OBJECT;
   if (bVar3) {
     bdJSONDeserializer::bdJSONDeserializer(&local_40);
     bdJSONDeserializer::bdJSONDeserializer(&local_60);
     uVar2 = 0;
     if (this->m_numSubscriptions != 0) {
       do {
-        bVar1 = bdJSONDeserializer::hasKey(param_1,this->m_subscriptionNames[uVar2]);
+        bVar1 = bdJSONDeserializer::hasKey(json,this->m_subscriptionNames[uVar2]);
         if (bVar1) {
           if ((bVar3 == false) ||
-             (bVar3 = bdJSONDeserializer::getObject
-                                (param_1,this->m_subscriptionNames[uVar2],&local_40), !bVar3)) {
+             (bVar3 = bdJSONDeserializer::getObject(json,this->m_subscriptionNames[uVar2],&local_40)
+             , !bVar3)) {
 LAB_1436ea8ff:
             bVar3 = false;
           }

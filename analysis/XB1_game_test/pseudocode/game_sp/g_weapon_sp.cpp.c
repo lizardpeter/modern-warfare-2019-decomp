@@ -17,20 +17,20 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GWeaponSP::IsMeleeHitSuccess(GWeaponSP *this,gentity_s *param_1,gentity_s *param_2)
+bool __thiscall GWeaponSP::IsMeleeHitSuccess(GWeaponSP *this,gentity_s *attacker,gentity_s *hitEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"( attacker )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (hitEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"( hitEnt )","%s");
   }
-  if ((param_1->client != (gclient_s *)0x0) && (param_2->sentient != (sentient_s *)0x0)) {
+  if ((attacker->client != (gclient_s *)0x0) && (hitEnt->sentient != (sentient_s *)0x0)) {
     return true;
   }
   return false;
@@ -54,7 +54,7 @@ bool __thiscall GWeaponSP::IsMeleeHitSuccess(GWeaponSP *this,gentity_s *param_1,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GWeaponSP::EntityHasRiotShield(GWeaponSP *this,gentity_s *param_1)
+bool __thiscall GWeaponSP::EntityHasRiotShield(GWeaponSP *this,gentity_s *hitEnt)
 
 {
   return false;
@@ -79,11 +79,11 @@ bool __thiscall GWeaponSP::EntityHasRiotShield(GWeaponSP *this,gentity_s *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GWeaponSP::IsMeleeFriendlyIgnore(GWeaponSP *this,gentity_s *param_1,gentity_s *param_2)
+GWeaponSP::IsMeleeFriendlyIgnore(GWeaponSP *this,gentity_s *attacker,gentity_s *hitEnt)
 
 {
-  if (((param_1->sentient != (sentient_s *)0x0) && (param_2->sentient != (sentient_s *)0x0)) &&
-     (*(int *)&param_1->sentient->eTeam == *(int *)&param_2->sentient->eTeam)) {
+  if (((attacker->sentient != (sentient_s *)0x0) && (hitEnt->sentient != (sentient_s *)0x0)) &&
+     (*(int *)&attacker->sentient->eTeam == *(int *)&hitEnt->sentient->eTeam)) {
     return true;
   }
   return false;
@@ -122,12 +122,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GWeaponSP::IsMeleeFriendlyIgnoreAI(GWeaponSP *this,gentity_s *param_1,gentity_s *param_2)
+GWeaponSP::IsMeleeFriendlyIgnoreAI(GWeaponSP *this,gentity_s *attacker,gentity_s *hitEnt)
 
 {
-  if ((((param_1->client == (gclient_s *)0x0) && (param_1->sentient != (sentient_s *)0x0)) &&
-      (param_2->sentient != (sentient_s *)0x0)) &&
-     (*(int *)&param_1->sentient->eTeam == *(int *)&param_2->sentient->eTeam)) {
+  if ((((attacker->client == (gclient_s *)0x0) && (attacker->sentient != (sentient_s *)0x0)) &&
+      (hitEnt->sentient != (sentient_s *)0x0)) &&
+     (*(int *)&attacker->sentient->eTeam == *(int *)&hitEnt->sentient->eTeam)) {
     return true;
   }
   return false;
@@ -163,27 +163,27 @@ GWeaponSP::IsMeleeFriendlyIgnoreAI(GWeaponSP *this,gentity_s *param_1,gentity_s 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __thiscall
-GWeaponSP::MuzzlePointAddOffset(GWeaponSP *this,BgWeaponParms *param_1,gentity_s *param_2)
+GWeaponSP::MuzzlePointAddOffset(GWeaponSP *this,BgWeaponParms *wp,gentity_s *attacker)
 
 {
-  if (param_1 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"( wp )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"( attacker )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (attacker->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"( attacker->client )","%s");
   }
-  (param_1->muzzleTrace).v[0] = param_2->client->fGunXOfs + (param_1->muzzleTrace).v[0];
-  (param_1->muzzleTrace).v[1] = param_2->client->fGunYOfs + (param_1->muzzleTrace).v[1];
-  (param_1->muzzleTrace).v[2] = param_2->client->fGunZOfs + (param_1->muzzleTrace).v[2];
+  (wp->muzzleTrace).v[0] = attacker->client->fGunXOfs + (wp->muzzleTrace).v[0];
+  (wp->muzzleTrace).v[1] = attacker->client->fGunYOfs + (wp->muzzleTrace).v[1];
+  (wp->muzzleTrace).v[2] = attacker->client->fGunZOfs + (wp->muzzleTrace).v[2];
   return;
 }
 
@@ -218,8 +218,8 @@ GWeaponSP::MuzzlePointAddOffset(GWeaponSP *this,BgWeaponParms *param_1,gentity_s
 
 void __thiscall
 GWeaponSP::FireWeaponSendClientEvent
-          (GWeaponSP *this,gentity_s *param_1,int param_2,uint param_3,int param_4,bool param_5,
-          GWeaponFireParms *param_6)
+          (GWeaponSP *this,gentity_s *attacker,int event,uint eventParm,int hitClientNum,
+          bool isAlternate,GWeaponFireParms *fireParams)
 
 {
   return;
@@ -245,15 +245,15 @@ GWeaponSP::FireWeaponSendClientEvent
 
 void __thiscall
 GWeaponSP::FireVehicleWeaponSendClientEvent
-          (GWeaponSP *this,gentity_s *param_1,int param_2,int param_3,int param_4)
+          (GWeaponSP *this,gentity_s *attacker,int event,int hitClientNum,int boneIndex)
 
 {
-  uint uVar1;
+  uint eventParm;
   GWeaponMap *this_00;
-  Weapon *pWVar2;
+  Weapon *r_weaponID;
   
-  if (param_4 < 0) {
-    uVar1 = 0;
+  if (boneIndex < 0) {
+    eventParm = 0;
   }
   else {
     this_00 = GWeaponMap::GetInstance();
@@ -262,17 +262,17 @@ GWeaponSP::FireVehicleWeaponSendClientEvent
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_1 == (gentity_s *)0x0) {
+    if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    pWVar2 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this_00,
-                        (BgWeaponHandle)(param_1->s).weaponHandle.m_mapEntryId);
-    uVar1 = BG_CreateWeaponFireParam(param_4,pWVar2);
+    r_weaponID = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)this_00,
+                            (BgWeaponHandle)(attacker->s).weaponHandle.m_mapEntryId);
+    eventParm = BG_CreateWeaponFireParam(boneIndex,r_weaponID);
   }
-  G_Utils_AddEvent(param_1,param_2,uVar1);
+  G_Utils_AddEvent(attacker,event,eventParm);
   return;
 }
 
@@ -296,8 +296,8 @@ GWeaponSP::FireVehicleWeaponSendClientEvent
 
 void __thiscall
 GWeaponSP::OrientMeleeCorpse
-          (GWeaponSP *this,playerState_s *param_1,int param_2,gentity_s **param_3,
-          entityState_t **param_4)
+          (GWeaponSP *this,playerState_s *attackerPS,int isDeadAgentWithCorpse,gentity_s **victim,
+          entityState_t **victimES)
 
 {
   return;
@@ -325,30 +325,30 @@ GWeaponSP::OrientMeleeCorpse
 
 bool __thiscall
 GWeaponSP::GetShieldCosOfAngleToPointForClient
-          (GWeaponSP *this,gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          bool param_5,bool param_6)
+          (GWeaponSP *this,gentity_s *shieldHolder,vec3_t *outShieldForward,vec3_t *outShieldDown,
+          vec3_t *outShieldOrigin,bool shieldOnBack,bool shieldOpenToFire)
 
 {
   bool bVar1;
-  GHandler *pGVar2;
-  undefined1 auVar3 [16];
+  GHandler *handler;
+  undefined1 auVar2 [16];
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   WorldUpReferenceFrame local_58;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (shieldHolder == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( shieldHolder )","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (shieldHolder->client == (gclient_s *)0x0) {
     bVar1 = false;
   }
   else {
-    if (!param_5) {
-      bVar1 = G_Weapon_PlayerIsUsingShield(param_1);
+    if (!shieldOnBack) {
+      bVar1 = G_Weapon_PlayerIsUsingShield(shieldHolder);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x66,
@@ -356,28 +356,28 @@ GWeaponSP::GetShieldCosOfAngleToPointForClient
                            "%s");
       }
     }
-    local_68.v[0] = (float)*(undefined4 *)&(param_1->s).lerp.apos.field_0xc;
-    local_68.v[1] = (float)*(undefined4 *)&(param_1->s).lerp.apos.field_0x10;
-    local_68.v[2] = (float)*(undefined4 *)&(param_1->s).lerp.apos.field_0x14;
-    if (param_5) {
+    local_68.v[0] = (float)*(undefined4 *)&(shieldHolder->s).lerp.apos.field_0xc;
+    local_68.v[1] = (float)*(undefined4 *)&(shieldHolder->s).lerp.apos.field_0x10;
+    local_68.v[2] = (float)*(undefined4 *)&(shieldHolder->s).lerp.apos.field_0x14;
+    if (shieldOnBack) {
       local_68.v[1] = AngleNormalize360(local_68.v[1] + 180.0);
     }
-    pGVar2 = GHandler::getHandler();
-    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_58,&param_1->client->ps,(BgHandler *)pGVar2)
-    ;
+    handler = GHandler::getHandler();
+    WorldUpReferenceFrame::WorldUpReferenceFrame
+              (&local_58,&shieldHolder->client->ps,(BgHandler *)handler);
     WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_58,&local_68);
-    AngleVectors(&local_68,param_2,(vec3_t *)0x0,(vec3_t *)0x0);
-    auVar3._0_12_ = ZEXT812(0);
-    auVar3._12_4_ = 0;
-    auVar3 = vunpcklps_avx(auVar3,auVar3);
-    *(longlong *)param_3 = auVar3._0_8_;
-    param_3->v[2] = -1.0;
-    if (param_1->client == (gclient_s *)0x0) {
+    AngleVectors(&local_68,outShieldForward,(vec3_t *)0x0,(vec3_t *)0x0);
+    auVar2._0_12_ = ZEXT812(0);
+    auVar2._12_4_ = 0;
+    auVar2 = vunpcklps_avx(auVar2,auVar2);
+    *(longlong *)outShieldDown = auVar2._0_8_;
+    outShieldDown->v[2] = -1.0;
+    if (shieldHolder->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_weapon_sp.cpp",0x7e,
                          ASSERT_TYPE_ASSERT,"( shieldHolder->client )","%s");
     }
-    G_Client_GetEyePosition(&param_1->client->ps,param_4);
+    G_Client_GetEyePosition(&shieldHolder->client->ps,outShieldOrigin);
     bVar1 = true;
   }
   return bVar1;
@@ -402,16 +402,17 @@ GWeaponSP::GetShieldCosOfAngleToPointForClient
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GWeaponSP::DoesShieldProtectFromBlastDamage(GWeaponSP *this,gentity_s *param_1,bool param_2)
+GWeaponSP::DoesShieldProtectFromBlastDamage
+          (GWeaponSP *this,gentity_s *shieldHolder,bool shieldOnBack)
 
 {
   bool bVar1;
   
-  if (param_2) {
+  if (shieldOnBack) {
     return true;
   }
-  bVar1 = G_Weapon_PlayerIsUsingShield(param_1);
-  if ((bVar1) && (bVar1 = G_Weapon_PlayerShieldIsInBlockingState(param_1), bVar1)) {
+  bVar1 = G_Weapon_PlayerIsUsingShield(shieldHolder);
+  if ((bVar1) && (bVar1 = G_Weapon_PlayerShieldIsInBlockingState(shieldHolder), bVar1)) {
     return true;
   }
   return false;
@@ -435,7 +436,7 @@ GWeaponSP::DoesShieldProtectFromBlastDamage(GWeaponSP *this,gentity_s *param_1,b
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GWeaponSP::ShieldCheckAttachFlags(GWeaponSP *this,gentity_s *param_1)
+void __thiscall GWeaponSP::ShieldCheckAttachFlags(GWeaponSP *this,gentity_s *shieldHolder)
 
 {
   return;
@@ -462,24 +463,24 @@ void __thiscall GWeaponSP::ShieldCheckAttachFlags(GWeaponSP *this,gentity_s *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GWeaponSP::SendWeaponCommand(GWeaponSP *this,int param_1,int param_2,Weapon *param_3)
+GWeaponSP::SendWeaponCommand(GWeaponSP *this,int clientNum,int command,Weapon *r_weapon)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   undefined1 auStack_b8 [32];
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  BG_ConvertWeaponToHexString(param_3,local_98,0x79);
-  pcVar1 = va("%c %s");
-  if (param_1 == -1) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  BG_ConvertWeaponToHexString(r_weapon,local_98,0x79);
+  cmd = ::va("%c %s");
+  if (clientNum == -1) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   }
   else {
-    pSVar2 = SvClient::GetCommonClient(param_1);
-    (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+    pSVar1 = SvClient::GetCommonClient(clientNum);
+    (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   }
   return;
 }

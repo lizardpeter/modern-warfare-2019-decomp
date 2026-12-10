@@ -32,8 +32,8 @@
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCamera *param_5,
-                  LocalClientNum_t param_6)
+FX_SetUpdateCamera(refdef_t *refdef,float zfar,int isThermalVision,int isZeroG,FxCamera *camera,
+                  LocalClientNum_t localClientNum)
 
 {
   RefdefViewOrg *pRVar1;
@@ -66,19 +66,19 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
   undefined1 local_e8 [16];
   undefined1 local_d8 [16];
   
-  if (param_1 == (refdef_t *)0x0) {
+  if (refdef == (refdef_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(refdef)","%s");
   }
-  if (param_5 == (FxCamera *)0x0) {
+  if (camera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(camera)","%s");
   }
-  fVar22 = *(float *)((longlong)&(param_1->view).axis + 4);
-  fVar8 = *(float *)((longlong)&(param_1->view).axis + 8);
-  fVar18 = *(float *)&(param_1->view).axis;
+  fVar22 = *(float *)((longlong)&(refdef->view).axis + 4);
+  fVar8 = *(float *)((longlong)&(refdef->view).axis + 8);
+  fVar18 = *(float *)&(refdef->view).axis;
   fVar9 = 1.0;
   uVar19 = 0x7fffffff;
   fVar21 = 0.004;
@@ -88,18 +88,18 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
                        ASSERT_TYPE_ASSERT,"(Particle_Vec3IsNormalized( view->axis[0] ))",
                        "%s\n\t%g %g %g");
   }
-  fVar22 = *(float *)((longlong)&(param_1->view).axis + 0x10);
-  fVar8 = *(float *)((longlong)&(param_1->view).axis + 0xc);
-  fVar18 = *(float *)((longlong)&(param_1->view).axis + 0x14);
+  fVar22 = *(float *)((longlong)&(refdef->view).axis + 0x10);
+  fVar8 = *(float *)((longlong)&(refdef->view).axis + 0xc);
+  fVar18 = *(float *)((longlong)&(refdef->view).axis + 0x14);
   if (0.004 <= ABS((fVar8 * fVar8 + fVar22 * fVar22 + fVar18 * fVar18) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(Particle_Vec3IsNormalized( view->axis[1] ))",
                        "%s\n\t%g %g %g");
   }
-  fVar22 = *(float *)((longlong)&(param_1->view).axis + 0x1c);
-  fVar8 = *(float *)((longlong)&(param_1->view).axis + 0x18);
-  fVar18 = *(float *)((longlong)&(param_1->view).axis + 0x20);
+  fVar22 = *(float *)((longlong)&(refdef->view).axis + 0x1c);
+  fVar8 = *(float *)((longlong)&(refdef->view).axis + 0x18);
+  fVar18 = *(float *)((longlong)&(refdef->view).axis + 0x20);
   if (0.004 <= ABS((fVar8 * fVar8 + fVar22 * fVar22 + fVar18 * fVar18) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1b,
@@ -107,138 +107,138 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
                        "%s\n\t%g %g %g");
   }
   fVar22 = 0.0;
-  if ((param_1->view).field0_0x0.fov.tanHalfFovX <= 0.0) {
+  if ((refdef->view).field0_0x0.fov.tanHalfFovX <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"( ( view->tanHalfFovX > 0 ) )",
                        "( view->tanHalfFovX ) = %g");
   }
-  if ((param_1->view).field0_0x0.fov.tanHalfFovY <= 0.0) {
+  if ((refdef->view).field0_0x0.fov.tanHalfFovY <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"( ( view->tanHalfFovY > 0 ) )",
                        "( view->tanHalfFovY ) = %g");
   }
-  if ((param_1->view).depthHackFov.tanHalfFovX <= 0.0) {
+  if ((refdef->view).depthHackFov.tanHalfFovX <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"( ( view->depthHackFov.tanHalfFovX > 0 ) )",
                        "( view->depthHackFov.tanHalfFovX ) = %g");
   }
-  if ((param_1->view).depthHackFov.tanHalfFovY <= 0.0) {
+  if ((refdef->view).depthHackFov.tanHalfFovY <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"( ( view->depthHackFov.tanHalfFovY > 0 ) )",
                        "( view->depthHackFov.tanHalfFovY ) = %g");
   }
-  uVar7 = (param_1->view).refdefViewOrg_aab;
-  pRVar1 = &(param_1->view).org;
+  uVar7 = (refdef->view).refdefViewOrg_aab;
+  pRVar1 = &(refdef->view).org;
   if (pRVar1 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  pfVar2 = (param_1->view).org.org.v + 2;
+  pfVar2 = (refdef->view).org.org.v + 2;
   uVar6 = (uint)pRVar1 ^ uVar7;
-  (param_5->origin).v[0] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar1->org).v[0]);
+  (camera->origin).v[0] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar1->org).v[0]);
   uVar6 = (uint)pRVar1 + 4 ^ uVar7;
   uVar7 = (uint)pfVar2 ^ uVar7;
-  (param_5->origin).v[1] = (float)((uVar6 + 2) * uVar6 ^ (uint)(param_1->view).org.org.v[1]);
-  (param_5->origin).v[2] = (float)((uVar7 + 2) * uVar7 ^ (uint)*pfVar2);
-  AxisCopy(&(param_1->view).axis,&param_5->axis);
+  (camera->origin).v[1] = (float)((uVar6 + 2) * uVar6 ^ (uint)(refdef->view).org.org.v[1]);
+  (camera->origin).v[2] = (float)((uVar7 + 2) * uVar7 ^ (uint)*pfVar2);
+  AxisCopy(&(refdef->view).axis,&camera->axis);
   uVar6 = 0x80000000;
   auVar15._4_8_ = local_138._4_8_;
-  auVar15._0_4_ = (param_5->origin).v[0];
+  auVar15._0_4_ = (camera->origin).v[0];
   auVar15._12_4_ = 0;
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_5->origin).v[1]),0x10);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_5->origin).v[2]),0x20);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(camera->origin).v[1]),0x10);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(camera->origin).v[2]),0x20);
   auVar16._4_8_ = local_128._4_8_;
-  auVar16._0_4_ = *(undefined4 *)&(param_1->view).axis;
+  auVar16._0_4_ = *(undefined4 *)&(refdef->view).axis;
   auVar16._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)&(param_1->view).axis + 4)),0x10);
-  _Var4 = (__m128)vinsertps_avx(auVar10,ZEXT416(*(uint *)((longlong)&(param_1->view).axis + 8)),0x20
-                               );
-  param_5->frustum[0].v = _Var4;
-  (param_5->viewOffset).v[0] = (param_1->viewOffset).v[0];
-  (param_5->viewOffset).v[1] = (param_1->viewOffset).v[1];
-  (param_5->viewOffset).v[2] = (param_1->viewOffset).v[2];
-  fVar8 = (param_1->view).field0_0x0.fov.tanHalfFovX;
+  auVar10 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)&(refdef->view).axis + 4)),0x10);
+  _Var4 = (__m128)vinsertps_avx(auVar10,ZEXT416(*(uint *)((longlong)&(refdef->view).axis + 8)),0x20)
+  ;
+  camera->frustum[0].v = _Var4;
+  (camera->viewOffset).v[0] = (refdef->viewOffset).v[0];
+  (camera->viewOffset).v[1] = (refdef->viewOffset).v[1];
+  (camera->viewOffset).v[2] = (refdef->viewOffset).v[2];
+  fVar8 = (refdef->view).field0_0x0.fov.tanHalfFovX;
   fVar18 = fVar9 / SQRT(fVar8 * fVar8 + fVar9);
   fVar8 = fVar8 * fVar18;
   auVar10._4_8_ = local_118._4_8_;
   auVar10._0_4_ =
-       fVar8 * *(float *)&(param_1->view).axis +
-       fVar18 * *(float *)((longlong)&(param_1->view).axis + 0xc);
+       fVar8 * *(float *)&(refdef->view).axis +
+       fVar18 * *(float *)((longlong)&(refdef->view).axis + 0xc);
   auVar10._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 4) +
-                                                fVar18 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 0x10))),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   4) +
+                                                fVar18 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   0x10))),0x10);
   fVar5.v = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(fVar18 * *(float *)((longlong)
-                                                                             &(param_1->view).axis +
+                                                                             &(refdef->view).axis +
                                                                             0x14) +
                                                         fVar8 * *(float *)((longlong)
-                                                                           &(param_1->view).axis + 8
-                                                                          ))),0x20);
-  param_5->frustum[1].v = fVar5.v;
+                                                                           &(refdef->view).axis + 8)
+                                                        )),0x20);
+  camera->frustum[1].v = fVar5.v;
   fVar18 = -fVar18;
   auVar11._4_8_ = local_108._4_8_;
   auVar11._0_4_ =
-       fVar8 * *(float *)&(param_1->view).axis +
-       fVar18 * *(float *)((longlong)&(param_1->view).axis + 0xc);
+       fVar8 * *(float *)&(refdef->view).axis +
+       fVar18 * *(float *)((longlong)&(refdef->view).axis + 0xc);
   auVar11._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar11,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 4) +
-                                                fVar18 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 0x10))),0x10);
+  auVar10 = vinsertps_avx(auVar11,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   4) +
+                                                fVar18 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   0x10))),0x10);
   fVar5.v = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(fVar18 * *(float *)((longlong)
-                                                                             &(param_1->view).axis +
+                                                                             &(refdef->view).axis +
                                                                             0x14) +
                                                         fVar8 * *(float *)((longlong)
-                                                                           &(param_1->view).axis + 8
-                                                                          ))),0x20);
-  param_5->frustum[2].v = fVar5.v;
-  fVar8 = (param_1->view).field0_0x0.fov.tanHalfFovY;
+                                                                           &(refdef->view).axis + 8)
+                                                        )),0x20);
+  camera->frustum[2].v = fVar5.v;
+  fVar8 = (refdef->view).field0_0x0.fov.tanHalfFovY;
   fVar18 = fVar9 / SQRT(fVar8 * fVar8 + fVar9);
   fVar8 = fVar8 * fVar18;
   auVar12._4_8_ = local_f8._4_8_;
   auVar12._0_4_ =
-       fVar8 * *(float *)&(param_1->view).axis +
-       fVar18 * *(float *)((longlong)&(param_1->view).axis + 0x18);
+       fVar8 * *(float *)&(refdef->view).axis +
+       fVar18 * *(float *)((longlong)&(refdef->view).axis + 0x18);
   auVar12._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 4) +
-                                                fVar18 * *(float *)((longlong)&(param_1->view).axis
-                                                                   + 0x1c))),0x10);
+  auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)(fVar8 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   4) +
+                                                fVar18 * *(float *)((longlong)&(refdef->view).axis +
+                                                                   0x1c))),0x10);
   fVar5.v = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(fVar18 * *(float *)((longlong)
-                                                                             &(param_1->view).axis +
+                                                                             &(refdef->view).axis +
                                                                             0x20) +
                                                         fVar8 * *(float *)((longlong)
-                                                                           &(param_1->view).axis + 8
-                                                                          ))),0x20);
-  param_5->frustum[3].v = fVar5.v;
+                                                                           &(refdef->view).axis + 8)
+                                                        )),0x20);
+  camera->frustum[3].v = fVar5.v;
   fVar18 = -fVar18;
   auVar13._4_8_ = local_e8._4_8_;
   auVar13._0_4_ =
-       fVar18 * *(float *)((longlong)&(param_1->view).axis + 0x18) +
-       fVar8 * *(float *)&(param_1->view).axis;
+       fVar18 * *(float *)((longlong)&(refdef->view).axis + 0x18) +
+       fVar8 * *(float *)&(refdef->view).axis;
   auVar13._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar13,ZEXT416((uint)(fVar18 * *(float *)((longlong)&(param_1->view).axis
+  auVar10 = vinsertps_avx(auVar13,ZEXT416((uint)(fVar18 * *(float *)((longlong)&(refdef->view).axis
                                                                     + 0x1c) +
-                                                fVar8 * *(float *)((longlong)&(param_1->view).axis +
+                                                fVar8 * *(float *)((longlong)&(refdef->view).axis +
                                                                   4))),0x10);
   fVar5.v = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(fVar18 * *(float *)((longlong)
-                                                                             &(param_1->view).axis +
+                                                                             &(refdef->view).axis +
                                                                             0x20) +
                                                         fVar8 * *(float *)((longlong)
-                                                                           &(param_1->view).axis + 8
-                                                                          ))),0x20);
-  param_5->frustum[4].v = fVar5.v;
-  param_5->frustumPlaneCount = '\x05';
+                                                                           &(refdef->view).axis + 8)
+                                                        )),0x20);
+  camera->frustum[4].v = fVar5.v;
+  camera->frustumPlaneCount = '\x05';
   uVar7 = 0;
   do {
                     /* WARNING: Load size is inaccurate */
-    fVar5.v = *(__m128 *)param_5->frustum[uVar7].v.m128_f32;
+    fVar5.v = *(__m128 *)camera->frustum[uVar7].v.m128_f32;
     auVar10 = vshufps_avx((undefined1  [16])fVar5.v,(undefined1  [16])fVar5.v,0x55);
     auVar11 = vshufps_avx((undefined1  [16])fVar5.v,(undefined1  [16])fVar5.v,0xaa);
     auVar12 = vshufps_avx((undefined1  [16])fVar5.v,(undefined1  [16])fVar5.v,0xff);
@@ -250,7 +250,7 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
                          ,ASSERT_TYPE_ASSERT,"(Particle_Vec4IsNormalized( normalVec ))",
                          "%s\n\t%g %g %g %g");
     }
-    pfVar3 = param_5->frustum + uVar7;
+    pfVar3 = camera->frustum + uVar7;
     auVar14._0_4_ = auVar15._0_4_ * (pfVar3->v).m128_f32[0];
     auVar14._4_4_ = auVar15._4_4_ * (pfVar3->v).m128_f32[1];
     auVar14._8_4_ = auVar15._8_4_ * (pfVar3->v).m128_f32[2];
@@ -258,44 +258,44 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
     auVar10 = vinsertps_avx(auVar14,auVar14,8);
     auVar10 = vhaddps_avx(auVar10,auVar10);
     auVar10 = vhaddps_avx(auVar10,auVar10);
-    auVar10 = vshufps_avx((undefined1  [16])param_5->frustum[uVar7].v,auVar10,0xfa);
-    fVar5.v = (__m128)vshufps_avx((undefined1  [16])param_5->frustum[uVar7].v,auVar10,0x84);
-    param_5->frustum[uVar7].v = fVar5.v;
+    auVar10 = vshufps_avx((undefined1  [16])camera->frustum[uVar7].v,auVar10,0xfa);
+    fVar5.v = (__m128)vshufps_avx((undefined1  [16])camera->frustum[uVar7].v,auVar10,0x84);
+    camera->frustum[uVar7].v = fVar5.v;
     uVar7 = uVar7 + 1;
-  } while (uVar7 < param_5->frustumPlaneCount);
-  if (fVar22 < param_2) {
+  } while (uVar7 < camera->frustumPlaneCount);
+  if (fVar22 < zfar) {
     auVar17._4_8_ = local_d8._4_8_;
-    auVar17._0_4_ = *(undefined4 *)&(param_1->view).axis;
+    auVar17._0_4_ = *(undefined4 *)&(refdef->view).axis;
     auVar17._12_4_ = 0;
-    auVar15 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&(param_1->view).axis + 4)),0x10);
-    auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)((longlong)&(param_1->view).axis + 8)),0x20);
+    auVar15 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&(refdef->view).axis + 4)),0x10);
+    auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)((longlong)&(refdef->view).axis + 8)),0x20);
     auVar10 = vsubps_avx(ZEXT816(0),auVar15);
-    auVar15 = ZEXT416((uint)(-param_5->frustum[0].v.m128_f32[3] - param_2));
+    auVar15 = ZEXT416((uint)(-camera->frustum[0].v.m128_f32[3] - zfar));
     auVar15 = vshufps_avx(auVar15,auVar15,0);
     auVar15 = vshufps_avx(auVar10,auVar15,0xfa);
     fVar5.v = (__m128)vshufps_avx(auVar10,auVar15,0x84);
-    param_5->frustum[5].v = fVar5.v;
-    param_5->frustumPlaneCount = '\x06';
+    camera->frustum[5].v = fVar5.v;
+    camera->frustumPlaneCount = '\x06';
   }
   fVar18 = 0.5;
-  param_5->lightmap = true;
-  param_5->thermal = param_3 != 0;
-  param_5->zeroG = param_4 != 0;
-  fVar8 = (param_1->view).field0_0x0.fov.tanHalfFovX;
-  (param_5->tanHalfFov).v[1] = (param_1->view).field0_0x0.fov.tanHalfFovY;
-  (param_5->tanHalfFov).v[0] = fVar8;
-  fVar8 = (param_1->view).depthHackFov.tanHalfFovX;
-  (param_5->depthHackTanHalfFov).v[1] = (param_1->view).depthHackFov.tanHalfFovY;
-  (param_5->depthHackTanHalfFov).v[0] = fVar8;
-  fVar8 = (param_1->view).defaultFov.tanHalfFovX;
-  (param_5->defaultFov).v[1] = (param_1->view).defaultFov.tanHalfFovY;
-  (param_5->defaultFov).v[0] = fVar8;
-  param_5->invFovScale = rg.lodParms.invFovScaleFx;
-  param_5->znear = (param_1->view).zNear;
-  param_5->viewportLightmapScale =
-       (float)(param_1->displayViewport).width / (fx_lightmap_pixels_per_texel->current).value;
-  param_5->lightingFractionBias = (param_1->lightingFraction).bias;
-  param_5->barrelHeatScaleMin = (float)(fx_barrelHeatScaleMin->current).integer;
+  camera->lightmap = true;
+  camera->thermal = isThermalVision != 0;
+  camera->zeroG = isZeroG != 0;
+  fVar8 = (refdef->view).field0_0x0.fov.tanHalfFovX;
+  (camera->tanHalfFov).v[1] = (refdef->view).field0_0x0.fov.tanHalfFovY;
+  (camera->tanHalfFov).v[0] = fVar8;
+  fVar8 = (refdef->view).depthHackFov.tanHalfFovX;
+  (camera->depthHackTanHalfFov).v[1] = (refdef->view).depthHackFov.tanHalfFovY;
+  (camera->depthHackTanHalfFov).v[0] = fVar8;
+  fVar8 = (refdef->view).defaultFov.tanHalfFovX;
+  (camera->defaultFov).v[1] = (refdef->view).defaultFov.tanHalfFovY;
+  (camera->defaultFov).v[0] = fVar8;
+  camera->invFovScale = rg.lodParms.invFovScaleFx;
+  camera->znear = (refdef->view).zNear;
+  camera->viewportLightmapScale =
+       (float)(refdef->displayViewport).width / (fx_lightmap_pixels_per_texel->current).value;
+  camera->lightingFractionBias = (refdef->lightingFraction).bias;
+  camera->barrelHeatScaleMin = (float)(fx_barrelHeatScaleMin->current).integer;
   fVar8 = (fx_cull_fovOuter->current).value * 0.5;
   auVar20 = ZEXT464((uint)fVar8);
   fVar8 = cosf(fVar8 * 0.017453292);
@@ -308,17 +308,17 @@ FX_SetUpdateCamera(refdef_t *param_1,float param_2,int param_3,int param_4,FxCam
                        ASSERT_TYPE_SANITY,"( val != 0.0f )","%s");
   }
   fVar9 = fVar9 / auVar15._0_4_;
-  param_5->coneCullFovScale = fVar9;
-  param_5->coneCullFovBias = (float)((uint)(fVar9 * fVar8) ^ uVar6);
-  param_5->isValid = 1;
-  if (LOCAL_CLIENT_1 < param_6) {
+  camera->coneCullFovScale = fVar9;
+  camera->coneCullFovBias = (float)((uint)(fVar9 * fVar8) ^ uVar6);
+  camera->isValid = 1;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  g_particleManager[(int)param_6].m_enableUpdate = true;
+  g_particleManager[(int)localClientNum].m_enableUpdate = true;
   return;
 }
 
@@ -343,31 +343,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_AddVisBlocker(FxSystem *param_1,vec3_t *param_2,float param_3,float param_4)
+void __cdecl FX_AddVisBlocker(FxSystem *system,vec3_t *posWorld,float radius,float opacity)
 
 {
   long *plVar1;
   FxVisBlocker *pFVar2;
   
-  plVar1 = &param_1->visStateBufferWrite->blockerCount;
+  plVar1 = &system->visStateBufferWrite->blockerCount;
   if (*plVar1 + 1 < 0x100) {
-    pFVar2 = param_1->visStateBufferWrite->blocker + (*plVar1 + 1);
-    (pFVar2->origin).v[0] = param_2->v[0];
-    (pFVar2->origin).v[1] = param_2->v[1];
-    (pFVar2->origin).v[2] = param_2->v[2];
-    if (4096.0 <= param_3) {
+    pFVar2 = system->visStateBufferWrite->blocker + (*plVar1 + 1);
+    (pFVar2->origin).v[0] = posWorld->v[0];
+    (pFVar2->origin).v[1] = posWorld->v[1];
+    (pFVar2->origin).v[2] = posWorld->v[2];
+    if (4096.0 <= radius) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",
                          0x99,ASSERT_TYPE_ASSERT,"(radius < 65536.0f * (1.0f / 16.0f))","%s");
     }
-    if ((param_4 < 0.0) || (1.0 < param_4)) {
+    if ((opacity < 0.0) || (1.0 < opacity)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",
                          0x9a,ASSERT_TYPE_ASSERT,
                          "(opacity >= 0.0f && opacity <= 65536.0f * (1.0f / 65536.0f))","%s");
     }
-    pFVar2->radius = (ushort)(int)(param_3 * 16.0);
-    pFVar2->visibility = (ushort)(int)((1.0 - param_4) * 65536.0);
+    pFVar2->radius = (ushort)(int)(radius * 16.0);
+    pFVar2->visibility = (ushort)(int)((1.0 - opacity) * 65536.0);
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -378,8 +378,8 @@ void __cdecl FX_AddVisBlocker(FxSystem *param_1,vec3_t *param_2,float param_3,fl
     *plVar1 = *plVar1 + 1;
     UNLOCK();
   }
-  else if (warnCount != param_1->frameCount) {
-    warnCount = param_1->frameCount;
+  else if (warnCount != system->frameCount) {
+    warnCount = system->frameCount;
     Com_PrintWarning(0x15,"More than %i visibility blocking particles exist concurrently\n");
     return;
   }
@@ -394,22 +394,22 @@ void __cdecl FX_AddVisBlocker(FxSystem *param_1,vec3_t *param_2,float param_3,fl
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FX_ToggleVisBlockerFrame(FxSystem *param_1)
+void __cdecl FX_ToggleVisBlockerFrame(FxSystem *system)
 
 {
   FxVisState *pFVar1;
   
-  if (param_1 == (FxSystem *)0x0) {
+  if (system == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_FX_VIS);
-  pFVar1 = param_1->visStateBufferRead;
-  param_1->visStateBufferRead = param_1->visStateBufferWrite;
-  param_1->visStateBufferWrite = pFVar1;
+  pFVar1 = system->visStateBufferRead;
+  system->visStateBufferRead = system->visStateBufferWrite;
+  system->visStateBufferWrite = pFVar1;
   pFVar1->blockerCount = 0;
-  fx_serverVisClient = param_1->localClientNum;
+  fx_serverVisClient = system->localClientNum;
   Sys_LeaveCriticalSection(CRITSECT_FX_VIS);
   return;
 }

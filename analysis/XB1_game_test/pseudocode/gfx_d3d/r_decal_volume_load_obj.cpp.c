@@ -2,15 +2,15 @@
 
 // 1420B9CB0  R_DecalVolume_GetAtlasFormat  (gfx_d3d/r_decal_volume_load_obj.cpp:106)
 
-GfxPixelFormat __cdecl R_DecalVolume_GetAtlasFormat(uint param_1)
+GfxPixelFormat __cdecl R_DecalVolume_GetAtlasFormat(uint atlasIndex)
 
 {
-  if (3 < param_1) {
+  if (3 < atlasIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_load_obj.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,"(atlasIndex < 4)","%s");
   }
-  return s_decalVolumes_atlasFormat[param_1];
+  return s_decalVolumes_atlasFormat[atlasIndex];
 }
 
 
@@ -19,11 +19,11 @@ GfxPixelFormat __cdecl R_DecalVolume_GetAtlasFormat(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl ImageAtlas_IsConstantColorImage(GfxImage *param_1)
+bool __cdecl ImageAtlas_IsConstantColorImage(GfxImage *image)
 
 {
-  if ((((param_1->width == 1) && (param_1->height == 1)) && ((param_1->flags >> 6 & 1) == 0)) &&
-     (param_1->format - GFX_PF_R8G8B8A8 < 2)) {
+  if ((((image->width == 1) && (image->height == 1)) && ((image->flags >> 6 & 1) == 0)) &&
+     (image->format - GFX_PF_R8G8B8A8 < 2)) {
     return true;
   }
   return false;
@@ -35,24 +35,25 @@ bool __cdecl ImageAtlas_IsConstantColorImage(GfxImage *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_DecalVolume_IsValidImage(GfxImage *param_1,GfxPixelFormat param_2,char *param_3)
+bool __cdecl
+R_DecalVolume_IsValidImage(GfxImage *image,GfxPixelFormat expectedImageFormat,char *materialName)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  if ((param_1->numElements != 1) ||
-     ((param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D)) !=
+  if ((image->numElements != 1) ||
+     ((image->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D)) !=
       IMG_DISK_FLAG_MAPTYPE_2D)) {
     Core_PrintWarning_Unchecked
               ("Image \'%s\' must be 2d and have one slice. Decal volume material \'%s\'\n");
     return false;
   }
-  if ((((1 < param_2 - GFX_PF_BC7) || (param_1->width != 1)) || (param_1->height != 1)) ||
-     (((param_1->flags >> 6 & 1) != 0 || (1 < param_1->format - GFX_PF_R8G8B8A8)))) {
-    if (param_2 != param_1->format) {
-      if ((param_2 < GFX_PF_R8G8B8A8_SNORM) &&
-         ((0x308400000000U >> ((ulonglong)param_2 & 0x3f) & 1) != 0)) {
+  if ((((1 < expectedImageFormat - GFX_PF_BC7) || (image->width != 1)) || (image->height != 1)) ||
+     (((image->flags >> 6 & 1) != 0 || (1 < image->format - GFX_PF_R8G8B8A8)))) {
+    if (expectedImageFormat != image->format) {
+      if ((expectedImageFormat < GFX_PF_R8G8B8A8_SNORM) &&
+         ((0x308400000000U >> ((ulonglong)expectedImageFormat & 0x3f) & 1) != 0)) {
         Core_PrintWarning_Unchecked
                   (
                   "Decal volume image \'%s\' has incorrect format. Expected \'%s\'. Material \'%s\'. Try mychanges and set \'blendMap\' kvp in CWR\n"
@@ -65,8 +66,8 @@ bool __cdecl R_DecalVolume_IsValidImage(GfxImage *param_1,GfxPixelFormat param_2
                          "(imageFormat == GFX_PF_BC7 || imageFormat == GFX_PF_BC7_SRGB || imageFormat == GFX_PF_BC4 || imageFormat == GFX_PF_BC1_SRGB)"
                          ,"%s");
     }
-    uVar1 = param_1->width;
-    if (((((0x800 < uVar1) || (uVar2 = param_1->height, 0x800 < uVar2)) || (uVar1 < 4)) ||
+    uVar1 = image->width;
+    if (((((0x800 < uVar1) || (uVar2 = image->height, 0x800 < uVar2)) || (uVar1 < 4)) ||
         ((uVar2 < 4 || ((uVar1 & uVar1 - 1) != 0)))) || ((uVar2 & uVar2 - 1) != 0)) {
       Core_PrintWarning_Unchecked
                 (
@@ -108,12 +109,12 @@ bool __cdecl R_DecalVolume_IsValidImage(GfxImage *param_1,GfxPixelFormat param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-GfxDecalVolumeMask * __cdecl R_DecalVolume_FindExistingMask(char *param_1)
+GfxDecalVolumeMask * __cdecl R_DecalVolume_FindExistingMask(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DECAL_VOLUME_MASK,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DECAL_VOLUME_MASK,name,0);
   return (GfxDecalVolumeMask *)XVar1.physicsLibrary;
 }
 
@@ -147,12 +148,12 @@ GfxDecalVolumeMask * __cdecl R_DecalVolume_FindExistingMask(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-GfxDecalVolumeMask * __cdecl R_DecalVolume_RegisterMask(char *param_1,ImageTrack param_2)
+GfxDecalVolumeMask * __cdecl R_DecalVolume_RegisterMask(char *imageName,ImageTrack imageTrack)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DECAL_VOLUME_MASK,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_DECAL_VOLUME_MASK,imageName,0);
   return (GfxDecalVolumeMask *)XVar1.physicsLibrary;
 }
 
@@ -160,7 +161,8 @@ GfxDecalVolumeMask * __cdecl R_DecalVolume_RegisterMask(char *param_1,ImageTrack
 // 1420BA560  R_DecalVolumes_PrecalculateBlendMapAdjust  (gfx_d3d/r_decal_volume_load_obj.cpp:514)
 
 void __cdecl
-R_DecalVolumes_PrecalculateBlendMapAdjust(float param_1,float param_2,float param_3,vec2_t *param_4)
+R_DecalVolumes_PrecalculateBlendMapAdjust
+          (float edge0,float edge1,float scale,vec2_t *outOffsetScale)
 
 {
   float fVar1;
@@ -170,20 +172,20 @@ R_DecalVolumes_PrecalculateBlendMapAdjust(float param_1,float param_2,float para
   
   auVar3 = ZEXT464(0x3f800000);
   fVar1 = 1.0;
-  if ((param_2 <= param_1) || (param_3 <= 0.0)) {
-    param_1 = 0.0;
+  if ((edge1 <= edge0) || (scale <= 0.0)) {
+    edge0 = 0.0;
     auVar4 = ZEXT1664(auVar3._0_16_);
     auVar2 = ZEXT1664(auVar3._0_16_);
     Core_PrintWarning_Unchecked
               (
               "Invalid volume decal operation: blendmapAdjustEdge1 must be greater than blendMapAdjustEdge0 and blendMapAdjustScale should be greater than zero\n"
               );
-    param_3 = auVar2._0_4_;
-    param_2 = auVar4._0_4_;
+    scale = auVar2._0_4_;
+    edge1 = auVar4._0_4_;
     fVar1 = auVar3._0_4_;
   }
-  fVar1 = fVar1 / (param_2 - param_1);
-  *param_4 = (vec2_t)(CONCAT44(param_1 * param_3 * fVar1,fVar1 * param_3) ^ 0x8000000000000000);
+  fVar1 = fVar1 / (edge1 - edge0);
+  *outOffsetScale = (vec2_t)(CONCAT44(edge0 * scale * fVar1,fVar1 * scale) ^ 0x8000000000000000);
   return;
 }
 
@@ -192,8 +194,9 @@ R_DecalVolumes_PrecalculateBlendMapAdjust(float param_1,float param_2,float para
 
 void __cdecl
 R_DecalVolumes_CalculateUVTranform
-          (vec2_t *param_1,vec2_t *param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          uint param_6,uint param_7,float param_8,bool param_9,vec4_t *param_10,vec2_t *param_11)
+          (vec2_t *uvScale,vec2_t *uvShift,float uvRotateDeg,vec3_t *_size_min,vec3_t *size_max,
+          uint textureWidth,uint textureHeight,float texelsPerUnit,bool autoTiling,
+          vec4_t *outUvMatrix,vec2_t *outUvOffset)
 
 {
   vec4_t vVar1;
@@ -213,27 +216,27 @@ R_DecalVolumes_CalculateUVTranform
   float local_d4;
   undefined8 local_d0;
   
-  FastSinCos(param_3 * 0.017453292,&local_d8,&local_d4);
+  FastSinCos(uvRotateDeg * 0.017453292,&local_d8,&local_d4);
   fVar7 = -local_d8;
-  if (param_9) {
-    fVar8 = param_1->v[0];
-    auVar4 = vminss_avx(ZEXT416((uint)param_5->v[1]),ZEXT416((uint)-param_4->v[1]));
-    auVar5 = vminss_avx(ZEXT416((uint)param_5->v[2]),ZEXT416((uint)-param_4->v[2]));
-    fVar9 = param_1->v[1];
-    fVar11 = -(auVar4._0_4_ * (param_8 / (float)param_6) * fVar8) - 0.5;
-    fVar6 = -(auVar5._0_4_ * (param_8 / (float)param_7) * fVar9) - 0.5;
-    auVar2 = vmaxss_avx(ZEXT416((uint)param_5->v[1]),ZEXT416((uint)-param_4->v[1]));
-    auVar3 = vmaxss_avx(ZEXT416((uint)param_5->v[2]),ZEXT416((uint)-param_4->v[2]));
-    fVar13 = (auVar3._0_4_ - auVar5._0_4_) * (param_8 / (float)param_7);
-    fVar12 = (auVar2._0_4_ - auVar4._0_4_) * (param_8 / (float)param_6);
+  if (autoTiling) {
+    fVar8 = uvScale->v[0];
+    auVar4 = vminss_avx(ZEXT416((uint)size_max->v[1]),ZEXT416((uint)-_size_min->v[1]));
+    auVar5 = vminss_avx(ZEXT416((uint)size_max->v[2]),ZEXT416((uint)-_size_min->v[2]));
+    fVar9 = uvScale->v[1];
+    fVar11 = -(auVar4._0_4_ * (texelsPerUnit / (float)textureWidth) * fVar8) - 0.5;
+    fVar6 = -(auVar5._0_4_ * (texelsPerUnit / (float)textureHeight) * fVar9) - 0.5;
+    auVar2 = vmaxss_avx(ZEXT416((uint)size_max->v[1]),ZEXT416((uint)-_size_min->v[1]));
+    auVar3 = vmaxss_avx(ZEXT416((uint)size_max->v[2]),ZEXT416((uint)-_size_min->v[2]));
+    fVar13 = (auVar3._0_4_ - auVar5._0_4_) * (texelsPerUnit / (float)textureHeight);
+    fVar12 = (auVar2._0_4_ - auVar4._0_4_) * (texelsPerUnit / (float)textureWidth);
     fVar10 = -(fVar6 * local_d8 + fVar11 * local_d4);
     fVar7 = -local_d8;
     fVar11 = -(fVar11 * fVar7 + fVar6 * local_d4);
   }
   else {
     fVar12 = 1.0;
-    fVar8 = param_1->v[0];
-    fVar9 = param_1->v[1];
+    fVar8 = uvScale->v[0];
+    fVar9 = uvScale->v[1];
     fVar13 = 1.0;
     fVar10 = 0.0;
     fVar11 = 0.0;
@@ -242,17 +245,17 @@ R_DecalVolumes_CalculateUVTranform
                          ZEXT416((uint)(fVar13 * fVar9 * local_d8)),0x10);
   auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(fVar12 * fVar8 * fVar7)),0x20);
   vVar1 = (vec4_t)vinsertps_avx(auVar2,ZEXT416((uint)(fVar13 * fVar9 * local_d4)),0x30);
-  local_d0._4_4_ = fVar11 + param_2->v[1];
-  local_d0._0_4_ = fVar10 + param_2->v[0];
-  *param_10 = vVar1;
-  *param_11 = local_d0;
+  local_d0._4_4_ = fVar11 + uvShift->v[1];
+  local_d0._0_4_ = fVar10 + uvShift->v[0];
+  *outUvMatrix = vVar1;
+  *outUvOffset = local_d0;
   return;
 }
 
 
 // 1420BA280  R_DecalVolumes_CalculateZFeatherRcp  (gfx_d3d/r_decal_volume_load_obj.cpp:582)
 
-float __cdecl R_DecalVolumes_CalculateZFeatherRcp(float param_1,float param_2)
+float __cdecl R_DecalVolumes_CalculateZFeatherRcp(float zFeatherIn,float decalHalfDepth)
 
 {
   undefined1 auVar1 [16];
@@ -263,10 +266,10 @@ float __cdecl R_DecalVolumes_CalculateZFeatherRcp(float param_1,float param_2)
   undefined1 extraout_var [60];
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = decalHalfDepth;
   auVar4 = ZEXT1664(auVar4._0_16_);
   fVar3 = 0.0;
-  auVar2._0_4_ = I_fclamp(param_1,0.0,param_2);
+  auVar2._0_4_ = I_fclamp(zFeatherIn,0.0,decalHalfDepth);
   auVar2._4_60_ = extraout_var;
   if (fVar3 < auVar2._0_4_) {
     auVar1 = vminss_avx(auVar4._0_16_,auVar2._0_16_);
@@ -278,11 +281,11 @@ float __cdecl R_DecalVolumes_CalculateZFeatherRcp(float param_1,float param_2)
 
 // 1420BA300  R_DecalVolumes_CalculateZFeatherRcpNormalized  (gfx_d3d/r_decal_volume_load_obj.cpp:607)
 
-float __cdecl R_DecalVolumes_CalculateZFeatherRcpNormalized(float param_1)
+float __cdecl R_DecalVolumes_CalculateZFeatherRcpNormalized(float zFeatherIn01)
 
 {
-  if (0.0 < param_1) {
-    return -1.0 / param_1;
+  if (0.0 < zFeatherIn01) {
+    return -1.0 / zFeatherIn01;
   }
   return -100000.0;
 }
@@ -293,7 +296,7 @@ float __cdecl R_DecalVolumes_CalculateZFeatherRcpNormalized(float param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_DecalVolumes_PackOBB(GfxStaticDecalVolumePacked *param_1,GfxDecalVolumeObb *param_2)
+void __cdecl R_DecalVolumes_PackOBB(GfxStaticDecalVolumePacked *dst,GfxDecalVolumeObb *obb)
 
 {
   PackedQuatDec3n PVar1;
@@ -303,13 +306,13 @@ void __cdecl R_DecalVolumes_PackOBB(GfxStaticDecalVolumePacked *param_1,GfxDecal
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  *(undefined8 *)&param_1->obbCenter = *(undefined8 *)&param_2->center;
-  (param_1->obbCenter).v[2] = (param_2->center).v[2];
-  AxisToQuat(&param_2->axes,&local_28);
+  *(undefined8 *)&dst->obbCenter = *(undefined8 *)&obb->center;
+  (dst->obbCenter).v[2] = (obb->center).v[2];
+  AxisToQuat(&obb->axes,&local_28);
   PVar1 = UnitQuatToQuatDec3n(&local_28,1.0);
-  param_1->obbQuat = (uint)PVar1;
-  uVar2 = Vec3PackR11G11B10F(&param_2->halfSize);
-  param_1->obbHalfSize = uVar2;
+  dst->obbQuat = (uint)PVar1;
+  uVar2 = Vec3PackR11G11B10F(&obb->halfSize);
+  dst->obbHalfSize = uVar2;
   return;
 }
 
@@ -317,25 +320,25 @@ void __cdecl R_DecalVolumes_PackOBB(GfxStaticDecalVolumePacked *param_1,GfxDecal
 // 1420BA4D0  R_DecalVolumes_PackUVTransform  (gfx_d3d/r_decal_volume_load_obj.cpp:643)
 
 void __cdecl
-R_DecalVolumes_PackUVTransform(GfxStaticDecalVolumePacked *param_1,vec4_t *param_2,vec2_t *param_3)
+R_DecalVolumes_PackUVTransform(GfxStaticDecalVolumePacked *dst,vec4_t *uvMatrix,vec2_t *uvOffset)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_2->v[0]),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_2->v[1]),0x10);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)uvMatrix->v[0]),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)uvMatrix->v[1]),0x10);
   auVar1 = vcvtps2ph_f16c(auVar1,0);
-  param_1->uvMatrixAndOffset[0] = auVar1._0_4_;
-  auVar1 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)param_2->v[2]),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_2->v[3]),0x10);
+  dst->uvMatrixAndOffset[0] = auVar1._0_4_;
+  auVar1 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)uvMatrix->v[2]),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)uvMatrix->v[3]),0x10);
   auVar1 = vcvtps2ph_f16c(auVar1,0);
-  param_1->uvMatrixAndOffset[1] = auVar1._0_4_;
-  auVar1 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)param_3->v[0]),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_3->v[1]),0x10);
+  dst->uvMatrixAndOffset[1] = auVar1._0_4_;
+  auVar1 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)uvOffset->v[0]),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)uvOffset->v[1]),0x10);
   auVar1 = vcvtps2ph_f16c(auVar1,0);
-  param_1->uvMatrixAndOffset[2] = auVar1._0_4_;
+  dst->uvMatrixAndOffset[2] = auVar1._0_4_;
   return;
 }
 
@@ -343,7 +346,8 @@ R_DecalVolumes_PackUVTransform(GfxStaticDecalVolumePacked *param_1,vec4_t *param
 // 1420BA3E0  R_DecalVolumes_PackOpacityParams  (gfx_d3d/r_decal_volume_load_obj.cpp:651)
 
 void __cdecl
-R_DecalVolumes_PackOpacityParams(GfxStaticDecalVolumePacked *param_1,vec3_t *param_2,float param_3)
+R_DecalVolumes_PackOpacityParams
+          (GfxStaticDecalVolumePacked *dst,vec3_t *blendMapCurve,float zFeather)
 
 {
   float fVar1;
@@ -352,11 +356,11 @@ R_DecalVolumes_PackOpacityParams(GfxStaticDecalVolumePacked *param_1,vec3_t *par
   float fVar4;
   
   fVar4 = 255.0;
-  fVar1 = I_fclamp(param_2->v[0] * 255.0,0.0,255.0);
-  fVar2 = I_fclamp(fVar4 * param_2->v[1],0.0,fVar4);
-  fVar3 = I_fclamp(fVar4 * param_2->v[2],0.0,fVar4);
-  fVar4 = I_fclamp(param_3 * fVar4,0.0,fVar4);
-  param_1->opacityParams =
+  fVar1 = I_fclamp(blendMapCurve->v[0] * 255.0,0.0,255.0);
+  fVar2 = I_fclamp(fVar4 * blendMapCurve->v[1],0.0,fVar4);
+  fVar3 = I_fclamp(fVar4 * blendMapCurve->v[2],0.0,fVar4);
+  fVar4 = I_fclamp(zFeather * fVar4,0.0,fVar4);
+  dst->opacityParams =
        (((int)(longlong)fVar4 << 8 | (uint)(longlong)fVar3) << 8 | (uint)(longlong)fVar2) << 8 |
        (uint)(longlong)fVar1;
   return;
@@ -365,10 +369,11 @@ R_DecalVolumes_PackOpacityParams(GfxStaticDecalVolumePacked *param_1,vec3_t *par
 
 // 1420BA330  R_DecalVolumes_PackMaterialInfo  (gfx_d3d/r_decal_volume_load_obj.cpp:661)
 
-void __cdecl R_DecalVolumes_PackMaterialInfo(GfxStaticDecalVolumePacked *param_1,uint param_2)
+void __cdecl
+R_DecalVolumes_PackMaterialInfo(GfxStaticDecalVolumePacked *dst,uint packedMaterialInfo)
 
 {
-  param_1->packedMaterialInfo = param_2;
+  dst->packedMaterialInfo = packedMaterialInfo;
   return;
 }
 
@@ -378,8 +383,7 @@ void __cdecl R_DecalVolumes_PackMaterialInfo(GfxStaticDecalVolumePacked *param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-R_DecalVolumes_UnpackOBB(GfxDecalVolumeObb *param_1,GfxStaticDecalVolumePacked *param_2)
+void __cdecl R_DecalVolumes_UnpackOBB(GfxDecalVolumeObb *obb,GfxStaticDecalVolumePacked *packed)
 
 {
   uint uVar1;
@@ -393,9 +397,9 @@ R_DecalVolumes_UnpackOBB(GfxDecalVolumeObb *param_1,GfxStaticDecalVolumePacked *
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  *(undefined8 *)&param_1->center = *(undefined8 *)&param_2->obbCenter;
-  (param_1->center).v[2] = (param_2->obbCenter).v[2];
-  uVar1 = param_2->obbQuat;
+  *(undefined8 *)&obb->center = *(undefined8 *)&packed->obbCenter;
+  (obb->center).v[2] = (packed->obbCenter).v[2];
+  uVar1 = packed->obbQuat;
   fVar2 = (float)(uVar1 & 0x3ff) * 0.001382418 - 0.70710677;
   fVar3 = (float)(uVar1 >> 10 & 0x3ff) * 0.001382418 - 0.70710677;
   fVar4 = (float)(uVar1 >> 0x14 & 0x1ff) * 0.0027675412 - 0.70710677;
@@ -416,53 +420,53 @@ R_DecalVolumes_UnpackOBB(GfxDecalVolumeObb *param_1,GfxStaticDecalVolumePacked *
     local_58.v[3] = fVar4;
   }
   QuatToAxis(&local_58,&local_48);
-  *(undefined8 *)&param_1->axes = local_48._0_8_;
-  *(undefined4 *)((longlong)&param_1->axes + 8) = local_48._8_4_;
-  *(undefined8 *)((longlong)&param_1->axes + 0xc) = local_48._12_8_;
-  *(undefined4 *)((longlong)&param_1->axes + 0x14) = local_48._20_4_;
-  *(undefined8 *)((longlong)&param_1->axes + 0x18) = local_48._24_8_;
-  *(undefined4 *)((longlong)&param_1->axes + 0x20) = local_48._32_4_;
-  Vec3UnpackR11G11B10F(param_2->obbHalfSize,&param_1->halfSize);
+  *(undefined8 *)&obb->axes = local_48._0_8_;
+  *(undefined4 *)((longlong)&obb->axes + 8) = local_48._8_4_;
+  *(undefined8 *)((longlong)&obb->axes + 0xc) = local_48._12_8_;
+  *(undefined4 *)((longlong)&obb->axes + 0x14) = local_48._20_4_;
+  *(undefined8 *)((longlong)&obb->axes + 0x18) = local_48._24_8_;
+  *(undefined4 *)((longlong)&obb->axes + 0x20) = local_48._32_4_;
+  Vec3UnpackR11G11B10F(packed->obbHalfSize,&obb->halfSize);
   return;
 }
 
 
 // 1420B9A50  GetBoolFromString  (gfx_d3d/r_decal_volume_load_obj.cpp:1125)
 
-bool __cdecl GetBoolFromString(char *param_1,bool *param_2)
+bool __cdecl GetBoolFromString(char *str,bool *value)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_load_obj.cpp",
                        0x466,ASSERT_TYPE_ASSERT,"(str != 0)","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (value == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_decal_volume_load_obj.cpp",
                        0x467,ASSERT_TYPE_ASSERT,"(value != 0)","%s");
   }
-  iVar1 = I_stricmp(param_1,"0");
+  iVar1 = I_stricmp(str,"0");
   if (iVar1 != 0) {
-    iVar1 = I_stricmp(param_1,"false");
+    iVar1 = I_stricmp(str,"false");
     if (iVar1 != 0) {
-      iVar1 = I_stricmp(param_1,"no");
+      iVar1 = I_stricmp(str,"no");
       if (iVar1 != 0) {
-        iVar1 = I_stricmp(param_1,"f");
+        iVar1 = I_stricmp(str,"f");
         if (iVar1 != 0) {
-          iVar1 = I_stricmp(param_1,"n");
+          iVar1 = I_stricmp(str,"n");
           if (iVar1 != 0) {
-            iVar1 = I_stricmp(param_1,"1");
+            iVar1 = I_stricmp(str,"1");
             if (iVar1 != 0) {
-              iVar1 = I_stricmp(param_1,"true");
+              iVar1 = I_stricmp(str,"true");
               if (iVar1 != 0) {
-                iVar1 = I_stricmp(param_1,"yes");
+                iVar1 = I_stricmp(str,"yes");
                 if (iVar1 != 0) {
-                  iVar1 = I_stricmp(param_1,"t");
+                  iVar1 = I_stricmp(str,"t");
                   if (iVar1 != 0) {
-                    iVar1 = I_stricmp(param_1,"y");
+                    iVar1 = I_stricmp(str,"y");
                     if (iVar1 != 0) {
                       return false;
                     }
@@ -470,14 +474,14 @@ bool __cdecl GetBoolFromString(char *param_1,bool *param_2)
                 }
               }
             }
-            *param_2 = true;
+            *value = true;
             return true;
           }
         }
       }
     }
   }
-  *param_2 = false;
+  *value = false;
   return true;
 }
 

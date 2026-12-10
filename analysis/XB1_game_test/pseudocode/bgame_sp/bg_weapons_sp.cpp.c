@@ -19,7 +19,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_WeaponsSP_AreWeaponModelsLoaded(Weapon *param_1,bool param_2)
+bool __cdecl BG_WeaponsSP_AreWeaponModelsLoaded(Weapon *weapon,bool viewModel)
 
 {
   uint uVar1;
@@ -30,7 +30,7 @@ bool __cdecl BG_WeaponsSP_AreWeaponModelsLoaded(Weapon *param_1,bool param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  uVar1 = BG_GetWeaponStreamedModels(param_1,&local_128,param_2);
+  uVar1 = BG_GetWeaponStreamedModels(weapon,&local_128,viewModel);
   uVar3 = 0;
   if (uVar1 != 0) {
     ppXVar2 = local_128;

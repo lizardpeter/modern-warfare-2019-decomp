@@ -23,13 +23,13 @@ bdHashSHA256 * __thiscall bdHashSHA256::bdHashSHA256(bdHashSHA256 *this)
 void __thiscall bdHashSHA256::~bdHashSHA256(bdHashSHA256 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA256","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA256","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -43,12 +43,12 @@ void __thiscall bdHashSHA256::~bdHashSHA256(bdHashSHA256 *this)
 void __thiscall bdHashSHA256::cleanHashHandle(bdHashSHA256 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA256","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA256","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -107,7 +107,7 @@ bool __thiscall bdHashSHA256::ensureHashHandle(bdHashSHA256 *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdHashSHA256::hash(bdHashSHA256 *this,uchar *param_1,uint param_2,uchar *param_3,uint *param_4)
+bdHashSHA256::hash(bdHashSHA256 *this,uchar *data,uint dataSize,uchar *result,uint *resultSize)
 
 {
   void **phHash;
@@ -123,22 +123,22 @@ bdHashSHA256::hash(bdHashSHA256 *this,uchar *param_1,uint param_2,uchar *param_3
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
   bVar2 = false;
-  bdHandleAssert(param_1 != (uchar *)0x0,"(data != BD_NULL)",
+  bdHandleAssert(data != (uchar *)0x0,"(data != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha256.cpp"
                  ,"bdHashSHA256::hash",0xa7,"SHA256 input cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (uchar *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha256.cpp"
                  ,"bdHashSHA256::hash",0xa8,"SHA256 digest buffer cannot be NULL");
-  bdHandleAssert(0x1f < *param_4,"(resultSize >= BD_SHA256_HASH_SIZE)",
+  bdHandleAssert(0x1f < *resultSize,"(resultSize >= BD_SHA256_HASH_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha256.cpp"
                  ,"bdHashSHA256::hash",0xa9,"SHA256 requires digest buffer >= 32 bytes");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
     return false;
   }
-  if (param_3 == (uchar *)0x0) {
+  if (result == (uchar *)0x0) {
     return false;
   }
-  if (*param_4 < 0x20) {
+  if (*resultSize < 0x20) {
     return false;
   }
   if ((s_provider != (void *)0x0) && (hHash = this->m_hashHandle, hHash != (void *)0x0)) {
@@ -171,7 +171,7 @@ bdHashSHA256::hash(bdHashSHA256 *this,uchar *param_1,uint param_2,uchar *param_3
     return false;
   }
 LAB_14359c9cb:
-  uVar1 = BCryptHashData(hHash,param_1,param_2,0);
+  uVar1 = BCryptHashData(hHash,data,dataSize,0);
   if ((int)uVar1 < 0) {
     logBCryptResult("bdHashSHA256","BCryptHashData",uVar1);
     cleanHashHandle(this);
@@ -183,12 +183,12 @@ LAB_14359c9cb:
       cleanHashHandle(this);
     }
     else {
-      *param_4 = 0x20;
+      *resultSize = 0x20;
       bVar2 = true;
-      *(undefined8 *)param_3 = local_68;
-      *(undefined8 *)(param_3 + 8) = uStack_60;
-      *(undefined8 *)(param_3 + 0x10) = uStack_58;
-      *(undefined8 *)(param_3 + 0x18) = uStack_50;
+      *(undefined8 *)result = local_68;
+      *(undefined8 *)(result + 8) = uStack_60;
+      *(undefined8 *)(result + 0x10) = uStack_58;
+      *(undefined8 *)(result + 0x18) = uStack_50;
     }
   }
   return bVar2;
@@ -200,13 +200,13 @@ LAB_14359c9cb:
 void * __thiscall bdHashSHA256::_scalar_deleting_destructor_(bdHashSHA256 *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA256","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA256","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }

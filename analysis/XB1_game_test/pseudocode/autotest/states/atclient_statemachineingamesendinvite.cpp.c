@@ -5,37 +5,38 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ATClient_StartInputSequence(LocalClientNum_t param_1,AutomatedInput_Record *param_2,int param_3)
+ATClient_StartInputSequence
+          (LocalClientNum_t localClientNum,AutomatedInput_Record *records,int recordCount)
 
 {
   float *pfVar1;
   longlong lVar2;
-  int iVar3;
-  longlong lVar4;
+  int numRecords;
+  longlong lVar3;
   
-  if (param_3 < 0x80) {
-    bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)&param_2[param_3].keys,1)
-    ;
-    iVar3 = param_3 + 1;
-    param_2[param_3].holdTimeSeconds = 0.1;
-    lVar4 = (longlong)iVar3;
+  if (recordCount < 0x80) {
+    bitarray_base<bitarray<224>_>::setBit
+              ((bitarray_base<bitarray<224>_> *)&records[recordCount].keys,1);
+    numRecords = recordCount + 1;
+    records[recordCount].holdTimeSeconds = 0.1;
+    lVar3 = (longlong)numRecords;
     lVar2 = 2;
-    param_2[param_3].deferTimeSeconds = 1.0;
-    pfVar1 = &param_2[lVar4].holdTimeSeconds;
+    records[recordCount].deferTimeSeconds = 1.0;
+    pfVar1 = &records[lVar3].holdTimeSeconds;
     do {
-      if (lVar4 < 0x80) {
+      if (lVar3 < 0x80) {
         bitarray_base<bitarray<224>_>::setBit((bitarray_base<bitarray<224>_> *)(pfVar1 + 1),2);
-        iVar3 = iVar3 + 1;
+        numRecords = numRecords + 1;
         *pfVar1 = 0.1;
-        lVar4 = lVar4 + 1;
+        lVar3 = lVar3 + 1;
         ((AutomatedInput_Record *)(pfVar1 + -1))->deferTimeSeconds = 1.0;
         pfVar1 = pfVar1 + 0xd;
       }
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
-    CL_Input_AddAutomatedSequence(param_1,param_2,iVar3);
+    CL_Input_AddAutomatedSequence(localClientNum,records,numRecords);
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingamesendinvite.cpp"
                        ,0x26,ASSERT_TYPE_ASSERT,
@@ -44,7 +45,7 @@ ATClient_StartInputSequence(LocalClientNum_t param_1,AutomatedInput_Record *para
                        "localClientNum doesn\'t index ARRAY_COUNT( s_completed )\n\t%i not in [0, %i)"
                       );
   }
-  s_completed[(int)param_1] = true;
+  s_completed[(int)localClientNum] = true;
   return;
 }
 
@@ -69,7 +70,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameSendInviteEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineInGameSendInviteEnter(LocalClientNum_t localClientNum)
 
 {
   undefined1 auStackY_c8 [32];
@@ -104,8 +105,8 @@ void __cdecl ATClient_StateMachineInGameSendInviteEnter(LocalClientNum_t param_1
   local_4c = 0x8000000;
   local_30 = 0;
   local_28 = 0;
-  CL_Input_AddAutomatedSequence(param_1,&local_88,2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  CL_Input_AddAutomatedSequence(localClientNum,&local_88,2);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingamesendinvite.cpp"
                        ,0x34,ASSERT_TYPE_ASSERT,
@@ -114,8 +115,8 @@ void __cdecl ATClient_StateMachineInGameSendInviteEnter(LocalClientNum_t param_1
                        "localClientNum doesn\'t index ARRAY_COUNT( s_completed )\n\t%i not in [0, %i)"
                       );
   }
-  if ((ulonglong)(longlong)(int)param_1 < 2) {
-    s_completed[(int)param_1] = false;
+  if ((ulonglong)(longlong)(int)localClientNum < 2) {
+    s_completed[(int)localClientNum] = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -132,7 +133,7 @@ void __cdecl ATClient_StateMachineInGameSendInviteEnter(LocalClientNum_t param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   uint uVar1;
@@ -148,7 +149,7 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
   AutomatedInput_Record *pAVar10;
   char *pcVar11;
   longlong lVar12;
-  char *pcVar13;
+  char *buttonElementID;
   undefined1 auStackY_1c78 [32];
   undefined1 local_1c38 [8];
   bitarray_base<bitarray<224>_> abStack_1c30 [4];
@@ -159,7 +160,7 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1c78;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingamesendinvite.cpp"
                        ,0x3d,ASSERT_TYPE_ASSERT,
@@ -168,9 +169,9 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
                        "localClientNum doesn\'t index ARRAY_COUNT( s_completed )\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_completed[(int)param_1] == false) &&
-     (bVar4 = CL_Input_AutomatedSequenceRunning(param_1), pdVar3 = DVARSTR_ATClient_FriendToInvite,
-     !bVar4)) {
+  if ((s_completed[(int)localClientNum] == false) &&
+     (bVar4 = CL_Input_AutomatedSequenceRunning(localClientNum),
+     pdVar3 = DVARSTR_ATClient_FriendToInvite, !bVar4)) {
     if (DVARSTR_ATClient_FriendToInvite == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -188,11 +189,11 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
     }
     pcVar2 = (pdVar3->current).string;
     pcVar11 = (char *)0x0;
-    pcVar13 = pcVar11;
+    buttonElementID = pcVar11;
     if (*pcVar2 != '\0') {
-      pcVar13 = pcVar2;
+      buttonElementID = pcVar2;
     }
-    iVar5 = LUI_GetPathToElement(param_1,"Friends",pcVar13,(int *)local_238,0x80);
+    iVar5 = LUI_GetPathToElement(localClientNum,"Friends",buttonElementID,(int *)local_238,0x80);
     if (iVar5 < 1) {
       if ((iVar5 == 0) && (*pcVar2 == '\0')) {
         local_1c2c[0] = 0;
@@ -247,11 +248,11 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
           bitarray_base<bitarray<224>_>::setBit(abStack_1c30 + lVar8,1);
           *(undefined4 *)(local_1c38 + lVar8 + 4) = 0x3dcccccd;
           *(undefined4 *)(local_1c38 + lVar8) = 0x3f800000;
-          ATClient_StartInputSequence(param_1,(AutomatedInput_Record *)local_1c38,iVar5 + 1);
+          ATClient_StartInputSequence(localClientNum,(AutomatedInput_Record *)local_1c38,iVar5 + 1);
         }
       }
       else {
-        s_completed[(int)param_1] = true;
+        s_completed[(int)localClientNum] = true;
       }
     }
     else {
@@ -285,7 +286,7 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
           this = this + 0x34;
         } while ((longlong)pcVar11 < (longlong)iVar5);
       }
-      ATClient_StartInputSequence(param_1,(AutomatedInput_Record *)local_1c38,iVar5);
+      ATClient_StartInputSequence(localClientNum,(AutomatedInput_Record *)local_1c38,iVar5);
     }
   }
   return;
@@ -296,13 +297,14 @@ void __cdecl ATClient_StateMachineInGameSendInviteUpdate(LocalClientNum_t param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineInGameSendInviteTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineInGameSendInviteTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   
-  *param_2 = 0xfffffffe;
-  if (LOCAL_CLIENT_1 < param_1) {
+  *outNewState = 0xfffffffe;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingamesendinvite.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,
@@ -311,9 +313,9 @@ bool __cdecl ATClient_StateMachineInGameSendInviteTransition(LocalClientNum_t pa
                        "localClientNum doesn\'t index ARRAY_COUNT( s_completed )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CL_Input_AutomatedSequenceRunning(param_1);
-  if ((!bVar1) && (s_completed[(int)param_1] != false)) {
-    *param_2 = 0;
+  bVar1 = CL_Input_AutomatedSequenceRunning(localClientNum);
+  if ((!bVar1) && (s_completed[(int)localClientNum] != false)) {
+    *outNewState = 0;
     return true;
   }
   return false;

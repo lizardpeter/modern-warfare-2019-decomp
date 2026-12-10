@@ -44,7 +44,7 @@ AD_MasterBusMixer * __cdecl AD_GetStaticMixerInstance(void)
 
 // 1437DDBD0  AD_Unused<unsigned_int>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
-void __cdecl AD_Unused<unsigned_int>(uint *param_1)
+void __cdecl AD_Unused<unsigned_int>(uint *__formal)
 
 {
   return;
@@ -57,7 +57,7 @@ void __cdecl AD_Unused<unsigned_int>(uint *param_1)
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_Unused<AD_MasterBusMixer_*>(AD_MasterBusMixer **param_1)
+void __cdecl AD_Unused<AD_MasterBusMixer_*>(AD_MasterBusMixer **__formal)
 
 {
   return;
@@ -68,20 +68,20 @@ void __cdecl AD_Unused<AD_MasterBusMixer_*>(AD_MasterBusMixer **param_1)
 
 void __thiscall
 AD_StaticSampleRingBuffer<32768,32>::Write
-          (AD_StaticSampleRingBuffer<32768,32> *this,float *param_1,uint param_2)
+          (AD_StaticSampleRingBuffer<32768,32> *this,float *srcData,uint numSamples)
 
 {
   uint uVar1;
+  uint val;
   uint uVar2;
-  uint uVar3;
   
-  uVar2 = param_2 * 4;
-  if (param_1 == (float *)0x0) {
+  val = numSamples * 4;
+  if (srcData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",400,
                        ASSERT_TYPE_ASSERT,"srcData","srcData");
   }
-  if ((uint)(*(int *)&this->field_0x20020 - *(int *)&this->field_0x2002c) < uVar2) {
+  if ((uint)(*(int *)&this->field_0x20020 - *(int *)&this->field_0x2002c) < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x191,
                        ASSERT_TYPE_ASSERT,"BytesFree() >= dataSize","BytesFree() >= dataSize");
@@ -91,20 +91,20 @@ AD_StaticSampleRingBuffer<32768,32>::Write
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x192,
                        ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
   }
-  if (uVar2 != 0) {
+  if (val != 0) {
     uVar1 = *(uint *)&this->field_0x20028;
-    if (*(uint *)&this->field_0x20020 < uVar1 + uVar2) {
-      uVar3 = *(uint *)&this->field_0x20020 - uVar1;
-      memcpy(&this->field_0x20 + uVar1,param_1,(ulonglong)uVar3);
-      memcpy(&this->field_0x20,(void *)((ulonglong)uVar3 + (longlong)param_1),
-             (ulonglong)(uVar2 - uVar3));
+    if (*(uint *)&this->field_0x20020 < uVar1 + val) {
+      uVar2 = *(uint *)&this->field_0x20020 - uVar1;
+      memcpy(&this->field_0x20 + uVar1,srcData,(ulonglong)uVar2);
+      memcpy(&this->field_0x20,(void *)((ulonglong)uVar2 + (longlong)srcData),
+             (ulonglong)(val - uVar2));
     }
     else {
-      memcpy(&this->field_0x20 + uVar1,param_1,(ulonglong)uVar2);
+      memcpy(&this->field_0x20 + uVar1,srcData,(ulonglong)val);
     }
     *(uint *)&this->field_0x20028 =
-         (*(int *)&this->field_0x20028 + uVar2) % *(uint *)&this->field_0x20020;
-    AD_InterlockedAdd((long *)&this->field_0x2002c,uVar2);
+         (*(int *)&this->field_0x20028 + val) % *(uint *)&this->field_0x20020;
+    AD_InterlockedAdd((long *)&this->field_0x2002c,val);
   }
   return;
 }
@@ -114,36 +114,36 @@ AD_StaticSampleRingBuffer<32768,32>::Write
 
 void __thiscall
 AD_StaticSampleRingBuffer<32768,32>::Read
-          (AD_StaticSampleRingBuffer<32768,32> *this,float *param_1,uint param_2)
+          (AD_StaticSampleRingBuffer<32768,32> *this,float *destData,uint numSamples)
 
 {
   uint uVar1;
+  uint val;
   uint uVar2;
-  uint uVar3;
   
-  uVar2 = param_2 * 4;
+  val = numSamples * 4;
   if (*(int *)&this->field_0x20020 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1af,
                        ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
   }
-  if (param_1 != (float *)0x0) {
-    if (uVar2 <= *(uint *)&this->field_0x2002c) {
-      if (uVar2 != 0) {
+  if (destData != (float *)0x0) {
+    if (val <= *(uint *)&this->field_0x2002c) {
+      if (val != 0) {
         uVar1 = *(uint *)&this->field_0x20024;
-        if (*(uint *)&this->field_0x20020 < uVar1 + uVar2) {
-          uVar3 = *(uint *)&this->field_0x20020 - uVar1;
-          memcpy(param_1,&this->field_0x20 + uVar1,(ulonglong)uVar3);
-          memcpy((void *)((ulonglong)uVar3 + (longlong)param_1),&this->field_0x20,
-                 (ulonglong)(uVar2 - uVar3));
+        if (*(uint *)&this->field_0x20020 < uVar1 + val) {
+          uVar2 = *(uint *)&this->field_0x20020 - uVar1;
+          memcpy(destData,&this->field_0x20 + uVar1,(ulonglong)uVar2);
+          memcpy((void *)((ulonglong)uVar2 + (longlong)destData),&this->field_0x20,
+                 (ulonglong)(val - uVar2));
         }
         else {
-          memcpy(param_1,&this->field_0x20 + uVar1,(ulonglong)uVar2);
+          memcpy(destData,&this->field_0x20 + uVar1,(ulonglong)val);
         }
       }
       *(uint *)&this->field_0x20024 =
-           (*(int *)&this->field_0x20024 + uVar2) % *(uint *)&this->field_0x20020;
-      AD_InterlockedSubtract((long *)&this->field_0x2002c,uVar2);
+           (*(int *)&this->field_0x20024 + val) % *(uint *)&this->field_0x20020;
+      AD_InterlockedSubtract((long *)&this->field_0x2002c,val);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -159,13 +159,13 @@ AD_StaticSampleRingBuffer<32768,32>::Read
 // 1437E2960  Skip  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_containers.h:147)
 
 void __thiscall
-AD_StaticSampleRingBuffer<32768,32>::Skip(AD_StaticSampleRingBuffer<32768,32> *this,uint param_1)
+AD_StaticSampleRingBuffer<32768,32>::Skip(AD_StaticSampleRingBuffer<32768,32> *this,uint numSamples)
 
 {
-  uint uVar1;
+  uint val;
   
-  uVar1 = param_1 * 4;
-  if (*(uint *)&this->field_0x2002c < uVar1) {
+  val = numSamples * 4;
+  if (*(uint *)&this->field_0x2002c < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1b9,
                        ASSERT_TYPE_ASSERT,"BytesAvail() >= dataSize","BytesAvail() >= dataSize");
@@ -176,8 +176,8 @@ AD_StaticSampleRingBuffer<32768,32>::Skip(AD_StaticSampleRingBuffer<32768,32> *t
                        ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
   }
   *(uint *)&this->field_0x20024 =
-       (*(int *)&this->field_0x20024 + uVar1) % *(uint *)&this->field_0x20020;
-  AD_InterlockedSubtract((long *)&this->field_0x2002c,uVar1);
+       (*(int *)&this->field_0x20024 + val) % *(uint *)&this->field_0x20020;
+  AD_InterlockedSubtract((long *)&this->field_0x2002c,val);
   return;
 }
 
@@ -222,46 +222,46 @@ AD_StackCollection<AD_MixerOutputEndpointView,4,16>::
 
 void __cdecl
 AD_MixerThreadFillMainCallbackEndpointData
-          (AD_MasterBusMixer *param_1,AD_MixerServiceCallbackDataBuilder *param_2)
+          (AD_MasterBusMixer *mixer,AD_MixerServiceCallbackDataBuilder *cbd)
 
 {
-  AD_MixBed AVar1;
-  uint uVar2;
-  AD_MixBed_Channel_Count AVar3;
-  AD_OutputEndpoints AVar4;
-  longlong lVar5;
+  AD_MixBed mixBed;
+  uint uVar1;
+  AD_MixBed_Channel_Count AVar2;
+  AD_OutputEndpoints AVar3;
+  longlong lVar4;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_MixerServiceCallbackDataBuilder *)0x0) {
+  if (cbd == (AD_MixerServiceCallbackDataBuilder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"cbd != nullptr","cbd != nullptr");
   }
-  if (param_2->numFrames == 0) {
+  if (cbd->numFrames == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"cbd->numFrames > 0","cbd->numFrames > 0");
   }
-  AVar4 = First;
-  lVar5 = 0;
+  AVar3 = First;
+  lVar4 = 0;
   do {
-    if (Voice_1 < AVar4) {
+    if (Voice_1 < AVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if (*(int *)((longlong)(&(param_1->outputs).m_elements[0].interpolator + 1) + lVar5 + 4) == 1) {
-      AVar1 = *(AD_MixBed *)
-               ((longlong)(param_1->outputs).m_elements[0].interpolator.histA + lVar5 + -8);
-      AVar3 = AD_MixBedToChannelCount(AVar1);
-      if (((uint)(*(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                          lVar5 + -0x28) -
-                 *(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                         lVar5 + -0x1c)) >> 2) / AVar3 < param_2->numFrames) {
+    if (*(int *)((longlong)(&(mixer->outputs).m_elements[0].interpolator + 1) + lVar4 + 4) == 1) {
+      mixBed = *(AD_MixBed *)
+                ((longlong)(mixer->outputs).m_elements[0].interpolator.histA + lVar4 + -8);
+      AVar2 = AD_MixBedToChannelCount(mixBed);
+      if (((uint)(*(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                          lVar4 + -0x28) -
+                 *(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                         lVar4 + -0x1c)) >> 2) / AVar2 < cbd->numFrames) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0xf3,ASSERT_TYPE_ASSERT,
@@ -270,21 +270,21 @@ AD_MixerThreadFillMainCallbackEndpointData
                            "( mainOutput->ringBuffer.SamplesFree() / AD_Value( AD_MixBedToChannelCount( incomingMixBed ) ) ) >= cbd->numFrames"
                           );
       }
-      if (3 < (param_2->outputEndpoints).m_count) {
+      if (3 < (cbd->outputEndpoints).m_count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0xd2,
                            ASSERT_TYPE_ASSERT,"m_count < T_COUNT","m_count < T_COUNT");
       }
-      uVar2 = (param_2->outputEndpoints).m_count;
-      (param_2->outputEndpoints).m_count = uVar2 + 1;
-      (param_2->outputEndpoints).m_elements[uVar2].endpointType = AVar4;
-      (param_2->outputEndpoints).m_elements[uVar2].interleavedBuffer =
-           (float *)(&(param_1->outputs).m_elements[0].tempBuffer.field_0x20 + lVar5);
-      (param_2->outputEndpoints).m_elements[uVar2].mixBed = AVar1;
+      uVar1 = (cbd->outputEndpoints).m_count;
+      (cbd->outputEndpoints).m_count = uVar1 + 1;
+      (cbd->outputEndpoints).m_elements[uVar1].endpointType = AVar3;
+      (cbd->outputEndpoints).m_elements[uVar1].interleavedBuffer =
+           (float *)(&(mixer->outputs).m_elements[0].tempBuffer.field_0x20 + lVar4);
+      (cbd->outputEndpoints).m_elements[uVar1].mixBed = mixBed;
     }
-    AVar4 = AVar4 + BGM;
-    lVar5 = lVar5 + 0x24240;
-    if (AVar4 == Main_Count) {
+    AVar3 = AVar3 + BGM;
+    lVar4 = lVar4 + 0x24240;
+    if (AVar3 == Main_Count) {
       return;
     }
   } while( true );
@@ -296,10 +296,10 @@ AD_MixerThreadFillMainCallbackEndpointData
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_MixBed_Channel_Count": Some values do not have unique names */
 
-AD_MixBed_Channel_Count __cdecl AD_MixBedToChannelCount(AD_MixBed param_1)
+AD_MixBed_Channel_Count __cdecl AD_MixBedToChannelCount(AD_MixBed mixBed)
 
 {
-  switch(param_1) {
+  switch(mixBed) {
   case Surround_7_1_4_4:
     return Max;
   case Surround_7_1_4:
@@ -326,7 +326,8 @@ AD_MixBed_Channel_Count __cdecl AD_MixBedToChannelCount(AD_MixBed param_1)
 
 uint __thiscall
 AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
-          (AD_InterleavedFrameInterpolator<16> *this,uint param_1,uint param_2,uint param_3)
+          (AD_InterleavedFrameInterpolator<16> *this,uint numSrcFrames,uint srcFrameRate,
+          uint destFrameRate)
 
 {
   uint uVar1;
@@ -338,21 +339,21 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
   uVar3 = 0;
   uVar2 = 0;
   fVar4 = this->interpT;
-  uVar1 = param_1;
-  if (param_2 != param_3) {
-    fVar5 = (float)param_2 / (float)param_3;
+  uVar1 = numSrcFrames;
+  if (srcFrameRate != destFrameRate) {
+    fVar5 = (float)srcFrameRate / (float)destFrameRate;
     if (fVar5 < 1.0) {
       if (1.0 < fVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x148,
                            ASSERT_TYPE_ASSERT,"t <= 1.0f","t <= 1.0f");
       }
-      if (param_1 != 0) {
+      if (numSrcFrames != 0) {
         do {
           fVar4 = fVar4 + fVar5;
           uVar3 = uVar3 + 1;
           if (1.0 <= fVar4) {
-            if (param_1 <= uVar2) {
+            if (numSrcFrames <= uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",
                                  0x151,ASSERT_TYPE_ASSERT,"incomingFramesConsumed < numSrcFrames",
@@ -361,7 +362,7 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
             fVar4 = fVar4 + -1.0;
             uVar2 = uVar2 + 1;
           }
-        } while (uVar2 < param_1);
+        } while (uVar2 < numSrcFrames);
       }
       uVar1 = uVar3;
       if (1.0 < fVar4) {
@@ -372,12 +373,12 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
     }
     else {
       for (; 1.0 <= fVar4; fVar4 = fVar4 + -1.0) {
-        if (param_1 <= uVar2) {
+        if (numSrcFrames <= uVar2) {
           return 0;
         }
         uVar2 = uVar2 + 1;
       }
-      while (uVar1 = uVar3, uVar2 < param_1) {
+      while (uVar1 = uVar3, uVar2 < numSrcFrames) {
         uVar3 = uVar3 + 1;
         for (fVar4 = fVar4 + fVar5; 1.0 <= fVar4; fVar4 = fVar4 + -1.0) {
           uVar2 = uVar2 + 1;
@@ -399,58 +400,57 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
 
 void __cdecl
 AD_MixerThreadFillVoiceChatCallbackEndpointData
-          (AD_MasterBusMixer *param_1,AD_MixerServiceCallbackDataBuilder *param_2)
+          (AD_MasterBusMixer *mixer,AD_MixerServiceCallbackDataBuilder *cbd)
 
 {
-  uint *puVar1;
+  uint *addend;
+  uint uVar1;
+  AD_MixBed mixBed;
   uint uVar2;
-  AD_MixBed AVar3;
+  code *pcVar3;
   uint uVar4;
-  code *pcVar5;
-  uint uVar6;
-  AD_MixBed_Channel_Count AVar7;
-  AD_LogCategory AVar8;
+  AD_MixBed_Channel_Count AVar5;
+  AD_LogCategory AVar6;
   float *_Dst;
   void *_Src;
-  uint uVar9;
-  longlong lVar10;
-  AD_OutputEndpoints AVar11;
-  uint uVar12;
-  AD_InputEndpoints AVar13;
+  uint uVar7;
+  longlong lVar8;
+  AD_OutputEndpoints AVar9;
+  uint uVar10;
+  AD_InputEndpoints AVar11;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",299,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_MixerServiceCallbackDataBuilder *)0x0) {
+  if (cbd == (AD_MixerServiceCallbackDataBuilder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",300,
                        ASSERT_TYPE_ASSERT,"cbd != nullptr","cbd != nullptr");
   }
-  if (param_2->numFrames == 0) {
+  if (cbd->numFrames == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"cbd->numFrames > 0","cbd->numFrames > 0");
   }
-  uVar2 = param_2->numFrames;
-  AVar11 = Main_Count;
-  lVar10 = 0x48480;
+  uVar1 = cbd->numFrames;
+  AVar9 = Main_Count;
+  lVar8 = 0x48480;
   do {
-    if (Voice_1 < AVar11) {
+    if (Voice_1 < AVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if (*(int *)((longlong)(&(param_1->outputs).m_elements[0].interpolator + 1) + lVar10 + 4) == 1)
-    {
-      AVar3 = *(AD_MixBed *)
-               ((longlong)(param_1->outputs).m_elements[0].interpolator.histA + lVar10 + -8);
-      AVar7 = AD_MixBedToChannelCount(AVar3);
-      if (((uint)(*(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                          lVar10 + -0x28) -
-                 *(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                         lVar10 + -0x1c)) >> 2) / AVar7 < uVar2) {
+    if (*(int *)((longlong)(&(mixer->outputs).m_elements[0].interpolator + 1) + lVar8 + 4) == 1) {
+      mixBed = *(AD_MixBed *)
+                ((longlong)(mixer->outputs).m_elements[0].interpolator.histA + lVar8 + -8);
+      AVar5 = AD_MixBedToChannelCount(mixBed);
+      if (((uint)(*(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                          lVar8 + -0x28) -
+                 *(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                         lVar8 + -0x1c)) >> 2) / AVar5 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x139,ASSERT_TYPE_ASSERT,
@@ -459,87 +459,86 @@ AD_MixerThreadFillVoiceChatCallbackEndpointData
                            "( mainOutput->ringBuffer.SamplesFree() / AD_Value( AD_MixBedToChannelCount( incomingMixBed ) ) ) >= framesToProduce"
                           );
       }
-      if (3 < (param_2->outputEndpoints).m_count) {
+      if (3 < (cbd->outputEndpoints).m_count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0xd2,
                            ASSERT_TYPE_ASSERT,"m_count < T_COUNT","m_count < T_COUNT");
       }
-      uVar9 = (param_2->outputEndpoints).m_count;
-      (param_2->outputEndpoints).m_count = uVar9 + 1;
-      (param_2->outputEndpoints).m_elements[uVar9].mixBed = AVar3;
-      (param_2->outputEndpoints).m_elements[uVar9].endpointType = AVar11;
-      (param_2->outputEndpoints).m_elements[uVar9].interleavedBuffer =
-           (float *)(&(param_1->outputs).m_elements[0].tempBuffer.field_0x20 + lVar10);
+      uVar7 = (cbd->outputEndpoints).m_count;
+      (cbd->outputEndpoints).m_count = uVar7 + 1;
+      (cbd->outputEndpoints).m_elements[uVar7].mixBed = mixBed;
+      (cbd->outputEndpoints).m_elements[uVar7].endpointType = AVar9;
+      (cbd->outputEndpoints).m_elements[uVar7].interleavedBuffer =
+           (float *)(&(mixer->outputs).m_elements[0].tempBuffer.field_0x20 + lVar8);
     }
-    AVar11 = AVar11 + BGM;
-    lVar10 = lVar10 + 0x24240;
-  } while (AVar11 != Invalid);
-  lVar10 = 0;
-  AVar13 = First;
+    AVar9 = AVar9 + BGM;
+    lVar8 = lVar8 + 0x24240;
+  } while (AVar9 != Invalid);
+  lVar8 = 0;
+  AVar11 = First;
   do {
-    if (Voice_1 < AVar13) {
+    if (Voice_1 < AVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if (*(int *)((longlong)(&(param_1->inputs).m_elements[0].interpolator + 1) + lVar10 + 4) == 1) {
-      if ((*(char *)((longlong)(&(param_1->inputs).m_elements[0].interpolator + 1) + lVar10 + 8) !=
+    if (*(int *)((longlong)(&(mixer->inputs).m_elements[0].interpolator + 1) + lVar8 + 4) == 1) {
+      if ((*(char *)((longlong)(&(mixer->inputs).m_elements[0].interpolator + 1) + lVar8 + 8) !=
            '\0') &&
-         (uVar9 = *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                           lVar10 + -0x28) >> 3,
-         uVar9 < *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                          lVar10 + -0x1c) >> 2)) {
+         (uVar7 = *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                           lVar8 + -0x28) >> 3,
+         uVar7 < *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                          lVar8 + -0x1c) >> 2)) {
         AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp","339",
                     Trace,"Throwing out input samples for endpoint %d due to buffer overflow");
-        AVar8 = AD_GetLogBreakLevel();
-        if (AVar8 == Trace) {
-          pcVar5 = (code *)swi(3);
-          (*pcVar5)();
+        AVar6 = AD_GetLogBreakLevel();
+        if (AVar6 == Trace) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
-        puVar1 = (uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                         lVar10 + -0x1c);
-        uVar9 = ((*(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                           lVar10 + -0x1c) >> 2) - uVar9) * 4;
-        if (*puVar1 < uVar9) {
+        addend = (uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x1c
+                         );
+        uVar7 = ((*(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                           lVar8 + -0x1c) >> 2) - uVar7) * 4;
+        if (*addend < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1b9,
                              ASSERT_TYPE_ASSERT,"BytesAvail() >= dataSize",
                              "BytesAvail() >= dataSize");
         }
-        if (*(int *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x28)
-            == 0) {
+        if (*(int *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x28) ==
+            0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1ba,
                              ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
         }
-        *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x24) =
-             (*(int *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x24
-                      ) + uVar9) %
-             *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x28
-                      );
-        AD_InterlockedSubtract((long *)puVar1,uVar9);
-        *(undefined1 *)((longlong)(&(param_1->inputs).m_elements[0].interpolator + 1) + lVar10 + 8)
-             = 0;
+        *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x24) =
+             (*(int *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x24) +
+             uVar7) % *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                               lVar8 + -0x28);
+        AD_InterlockedSubtract((long *)addend,uVar7);
+        *(undefined1 *)((longlong)(&(mixer->inputs).m_elements[0].interpolator + 1) + lVar8 + 8) = 0
+        ;
       }
-      if (uVar2 <= *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                            lVar10 + -0x1c) >> 2) {
+      if (uVar1 <= *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                            lVar8 + -0x1c) >> 2) {
         _Dst = (float *)(&((AD_EnumArray<AD_MasterBusMixerInput,AD_InputEndpoints,2,32> *)
-                          (&param_1->outputs + 1))->m_elements[0].tempBuffer.field_0x20 + lVar10);
-        if (1 < (param_2->inputEndpoints).m_count) {
+                          (&mixer->outputs + 1))->m_elements[0].tempBuffer.field_0x20 + lVar8);
+        if (1 < (cbd->inputEndpoints).m_count) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0xd2,
                              ASSERT_TYPE_ASSERT,"m_count < T_COUNT","m_count < T_COUNT");
         }
-        uVar4 = (param_2->inputEndpoints).m_count;
-        uVar9 = uVar2 * 4;
-        (param_2->inputEndpoints).m_count = uVar4 + 1;
-        (param_2->inputEndpoints).m_elements[uVar4].endpointType = AVar13;
-        (param_2->inputEndpoints).m_elements[uVar4].interleavedBuffer = _Dst;
-        (param_2->inputEndpoints).m_elements[uVar4].numChannels =
-             *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -8);
-        if (*(int *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x28)
-            == 0) {
+        uVar2 = (cbd->inputEndpoints).m_count;
+        uVar7 = uVar1 * 4;
+        (cbd->inputEndpoints).m_count = uVar2 + 1;
+        (cbd->inputEndpoints).m_elements[uVar2].endpointType = AVar11;
+        (cbd->inputEndpoints).m_elements[uVar2].interleavedBuffer = _Dst;
+        (cbd->inputEndpoints).m_elements[uVar2].numChannels =
+             *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -8);
+        if (*(int *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x28) ==
+            0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1af,
                              ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
@@ -549,42 +548,41 @@ AD_MixerThreadFillVoiceChatCallbackEndpointData
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1c2,
                              ASSERT_TYPE_ASSERT,"destData","destData");
         }
-        if (*(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x1c)
-            < uVar9) {
+        if (*(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x1c) <
+            uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x1c3,
                              ASSERT_TYPE_ASSERT,"BytesAvail() >= dataSize",
                              "BytesAvail() >= dataSize");
         }
-        if (uVar9 != 0) {
-          uVar4 = *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                           lVar10 + -0x24);
-          uVar12 = *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                            lVar10 + -0x28);
-          _Src = &(param_1->inputs).m_elements[0].ringBuffer.field_0x20 + (ulonglong)uVar4 + lVar10;
-          uVar6 = uVar9;
-          if (uVar12 < uVar4 + uVar9) {
-            uVar12 = uVar12 - uVar4;
-            memcpy(_Dst,_Src,(ulonglong)uVar12);
-            _Src = &(param_1->inputs).m_elements[0].ringBuffer.field_0x20 + lVar10;
-            _Dst = (float *)((ulonglong)uVar12 + (longlong)_Dst);
-            uVar6 = uVar9 - uVar12;
+        if (uVar7 != 0) {
+          uVar2 = *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                           lVar8 + -0x24);
+          uVar10 = *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                            lVar8 + -0x28);
+          _Src = &(mixer->inputs).m_elements[0].ringBuffer.field_0x20 + (ulonglong)uVar2 + lVar8;
+          uVar4 = uVar7;
+          if (uVar10 < uVar2 + uVar7) {
+            uVar10 = uVar10 - uVar2;
+            memcpy(_Dst,_Src,(ulonglong)uVar10);
+            _Src = &(mixer->inputs).m_elements[0].ringBuffer.field_0x20 + lVar8;
+            _Dst = (float *)((ulonglong)uVar10 + (longlong)_Dst);
+            uVar4 = uVar7 - uVar10;
           }
-          memcpy(_Dst,_Src,(ulonglong)uVar6);
+          memcpy(_Dst,_Src,(ulonglong)uVar4);
         }
-        *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x24) =
-             (*(int *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x24
-                      ) + uVar9) %
-             *(uint *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA + lVar10 + -0x28
-                      );
+        *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x24) =
+             (*(int *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA + lVar8 + -0x24) +
+             uVar7) % *(uint *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                               lVar8 + -0x28);
         AD_InterlockedSubtract
-                  ((long *)((longlong)(param_1->inputs).m_elements[0].interpolator.histA +
-                           lVar10 + -0x1c),uVar9);
+                  ((long *)((longlong)(mixer->inputs).m_elements[0].interpolator.histA +
+                           lVar8 + -0x1c),uVar7);
       }
     }
-    AVar13 = AVar13 + Voice_1;
-    lVar10 = lVar10 + 0x20640;
-    if (AVar13 == Invalid) {
+    AVar11 = AVar11 + Voice_1;
+    lVar8 = lVar8 + 0x20640;
+    if (AVar11 == Invalid) {
       return;
     }
   } while( true );
@@ -595,7 +593,8 @@ AD_MixerThreadFillVoiceChatCallbackEndpointData
 
 uint __thiscall
 AD_InterleavedFrameInterpolator<16>::GetFramesForDest
-          (AD_InterleavedFrameInterpolator<16> *this,uint param_1,uint param_2,uint param_3)
+          (AD_InterleavedFrameInterpolator<16> *this,uint srcFrameRate,uint destFrameRate,
+          uint numDestFrames)
 
 {
   undefined1 auVar1 [16];
@@ -607,20 +606,20 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForDest
   float fVar7;
   
   uVar4 = 0;
-  uVar3 = (ulonglong)param_3;
+  uVar3 = (ulonglong)numDestFrames;
   fVar5 = this->interpT;
   auVar6 = ZEXT464((uint)fVar5);
-  if (param_1 == param_2) {
-    return param_3;
+  if (srcFrameRate == destFrameRate) {
+    return numDestFrames;
   }
-  fVar7 = (float)param_1 / (float)param_2;
+  fVar7 = (float)srcFrameRate / (float)destFrameRate;
   if (fVar7 < 1.0) {
     if (1.0 < fVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x181,
                          ASSERT_TYPE_ASSERT,"t <= 1.0f","t <= 1.0f");
     }
-    if (param_3 != 0) {
+    if (numDestFrames != 0) {
       do {
         fVar5 = fVar7 + auVar6._0_4_;
         uVar2 = uVar4 + 1;
@@ -647,7 +646,7 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForDest
       auVar6 = ZEXT464((uint)fVar5);
       uVar4 = uVar4 + 1;
     }
-    if (param_3 != 0) {
+    if (numDestFrames != 0) {
       do {
         for (fVar5 = auVar6._0_4_ + fVar7; auVar6 = ZEXT464((uint)fVar5), 1.0 <= fVar5;
             fVar5 = fVar5 + -1.0) {
@@ -668,7 +667,7 @@ AD_InterleavedFrameInterpolator<16>::GetFramesForDest
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
 void __cdecl
-AD_MixerThreadSubmitEndpointData(AD_MasterBusMixer *param_1,AD_MixerServiceCallbackData *param_2)
+AD_MixerThreadSubmitEndpointData(AD_MasterBusMixer *mixer,AD_MixerServiceCallbackData *cbd)
 
 {
   uint uVar1;
@@ -680,29 +679,29 @@ AD_MixerThreadSubmitEndpointData(AD_MasterBusMixer *param_1,AD_MixerServiceCallb
   float *_Src;
   AD_MixerOutputEndpointView *pAVar6;
   uint uVar7;
+  uint val;
   uint uVar8;
-  uint uVar9;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_MixerServiceCallbackData *)0x0) {
+  if (cbd == (AD_MixerServiceCallbackData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"cbd != nullptr","cbd != nullptr");
   }
-  if (param_2->numFrames == 0) {
+  if (cbd->numFrames == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"cbd->numFrames > 0","cbd->numFrames > 0");
   }
-  uVar1 = param_2->numFrames;
-  uVar9 = 0;
-  if (param_2->numOutputEndpointViews != 0) {
+  uVar1 = cbd->numFrames;
+  uVar8 = 0;
+  if (cbd->numOutputEndpointViews != 0) {
     do {
-      pAVar6 = param_2->outputEndpointViews + uVar9;
+      pAVar6 = cbd->outputEndpointViews + uVar8;
       AVar2 = pAVar6->endpointType;
       if (Voice_1 < AVar2) {
                     /* WARNING: Subroutine does not return */
@@ -738,44 +737,43 @@ AD_MixerThreadSubmitEndpointData(AD_MasterBusMixer *param_1,AD_MixerServiceCallb
         iVar5 = -4;
       }
       _Src = pAVar6->interleavedBuffer;
-      uVar8 = uVar1 * iVar5;
+      val = uVar1 * iVar5;
       if (_Src == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",400,
                            ASSERT_TYPE_ASSERT,"srcData","srcData");
       }
-      if ((uint)(*(int *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20020 -
-                *(int *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x2002c) < uVar8) {
+      if ((uint)(*(int *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20020 -
+                *(int *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x2002c) < val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x191,
                            ASSERT_TYPE_ASSERT,"BytesFree() >= dataSize","BytesFree() >= dataSize");
       }
-      if (*(int *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20020 == 0) {
+      if (*(int *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20020 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x192,
                            ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
       }
-      if (uVar8 != 0) {
-        uVar3 = *(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20028;
-        uVar7 = *(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20020;
-        _Dst = &(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20 + uVar3;
-        uVar4 = uVar8;
-        if (uVar7 < uVar3 + uVar8) {
+      if (val != 0) {
+        uVar3 = *(uint *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20028;
+        uVar7 = *(uint *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20020;
+        _Dst = &(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20 + uVar3;
+        uVar4 = val;
+        if (uVar7 < uVar3 + val) {
           uVar7 = uVar7 - uVar3;
           memcpy(_Dst,_Src,(ulonglong)uVar7);
           _Src = (float *)((ulonglong)uVar7 + (longlong)_Src);
-          _Dst = &(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20;
-          uVar4 = uVar8 - uVar7;
+          _Dst = &(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20;
+          uVar4 = val - uVar7;
         }
         memcpy(_Dst,_Src,(ulonglong)uVar4);
-        *(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20028 =
-             (*(int *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20028 + uVar8) %
-             *(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x20020;
-        AD_InterlockedAdd((long *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x2002c,
-                          uVar8);
+        *(uint *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20028 =
+             (*(int *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20028 + val) %
+             *(uint *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x20020;
+        AD_InterlockedAdd((long *)&(mixer->outputs).m_elements[AVar2].ringBuffer.field_0x2002c,val);
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < param_2->numOutputEndpointViews);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < cbd->numOutputEndpointViews);
   }
   return;
 }
@@ -787,18 +785,18 @@ AD_MixerThreadSubmitEndpointData(AD_MasterBusMixer *param_1,AD_MixerServiceCallb
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_MixerPrimingCallback(AD_MixerServiceCallbackData *param_1)
+void __cdecl AD_MixerPrimingCallback(AD_MixerServiceCallbackData *data)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
   
-  uVar1 = param_1->numFrames;
+  uVar1 = data->numFrames;
   uVar3 = 0;
-  if (param_1->numOutputEndpointViews != 0) {
+  if (data->numOutputEndpointViews != 0) {
     do {
-      switch(param_1->outputEndpointViews[uVar3].mixBed) {
+      switch(data->outputEndpointViews[uVar3].mixBed) {
       case Surround_7_1_4_4:
         iVar2 = 0x40;
         break;
@@ -826,9 +824,9 @@ void __cdecl AD_MixerPrimingCallback(AD_MixerServiceCallbackData *param_1)
       default:
         iVar2 = -4;
       }
-      memset(param_1->outputEndpointViews[uVar3].interleavedBuffer,0,(ulonglong)(uVar1 * iVar2));
+      memset(data->outputEndpointViews[uVar3].interleavedBuffer,0,(ulonglong)(uVar1 * iVar2));
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->numOutputEndpointViews);
+    } while (uVar3 < data->numOutputEndpointViews);
   }
   return;
 }
@@ -841,8 +839,8 @@ void __cdecl AD_MixerPrimingCallback(AD_MixerServiceCallbackData *param_1)
 
 uint __thiscall
 AD_InterleavedFrameInterpolator<16>::ResampleFrames
-          (AD_InterleavedFrameInterpolator<16> *this,uint param_1,float *param_2,uint param_3,
-          float *param_4,uint param_5,uint param_6,uint param_7)
+          (AD_InterleavedFrameInterpolator<16> *this,uint numChannels,float *src,uint numSrcFrames,
+          float *dest,uint numDestFrames,uint srcFrameRate,uint destFrameRate)
 
 {
   float fVar1;
@@ -893,20 +891,20 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
   undefined8 uStack_50;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_268;
-  uVar6 = (ulonglong)param_1;
-  local_238 = param_4;
-  if (0x10 < param_1) {
+  uVar6 = (ulonglong)numChannels;
+  local_238 = dest;
+  if (0x10 < numChannels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x196,
                        ASSERT_TYPE_ASSERT,"numChannels <= T_MAX_CHANNELS",
                        "numChannels <= T_MAX_CHANNELS");
   }
-  if (param_2 == (float *)0x0) {
+  if (src == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x197,
                        ASSERT_TYPE_ASSERT,"src != nullptr","src != nullptr");
   }
-  if (param_4 == (float *)0x0) {
+  if (dest == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x198,
                        ASSERT_TYPE_ASSERT,"dest != nullptr","dest != nullptr");
@@ -914,28 +912,30 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
   local_208 = 0;
   uVar7 = 0;
   fVar16 = this->interpT;
-  if (param_6 == param_7) {
-    if (param_5 != param_3) {
+  if (srcFrameRate == destFrameRate) {
+    if (numDestFrames != numSrcFrames) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x1a0,
                          ASSERT_TYPE_ASSERT,"numDestFrames == numSrcFrames",
                          "numDestFrames == numSrcFrames");
     }
-    memcpy(param_4,param_2,(ulonglong)(param_3 * param_1 * 4));
+    memcpy(dest,src,(ulonglong)(numSrcFrames * numChannels * 4));
   }
   else {
     fVar18 = 1.0;
-    fVar19 = (float)param_6 / (float)param_7;
+    fVar19 = (float)srcFrameRate / (float)destFrameRate;
     fVar17 = fVar19;
-    if ((param_7 != this->resampleFilterDestFreq) || (param_6 != this->resampleFilterSrcFreq)) {
-      this->resampleFilterSrcFreq = param_6;
+    if ((destFrameRate != this->resampleFilterDestFreq) ||
+       (srcFrameRate != this->resampleFilterSrcFreq)) {
+      this->resampleFilterSrcFreq = srcFrameRate;
       if (1.0 <= fVar19) {
-        param_6 = param_7;
+        srcFrameRate = destFrameRate;
       }
-      this->resampleFilterDestFreq = param_7;
+      this->resampleFilterDestFreq = destFrameRate;
       AD_CalcBiquadCoefficientsAtRate
-                (&this->resampleFilterCoeffs,Lowpass,(float)param_6 * 0.5,1.0,1.0,param_7);
-      if (param_1 != 0) {
+                (&this->resampleFilterCoeffs,Lowpass,(float)srcFrameRate * 0.5,1.0,1.0,destFrameRate
+                );
+      if (numChannels != 0) {
         lVar5 = 0;
         uVar8 = uVar6;
         do {
@@ -952,8 +952,8 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
     fVar22 = (this->resampleFilterCoeffs).a2;
     uVar3 = 0;
     fVar2 = (this->resampleFilterCoeffs).a4;
-    if (3 < param_1) {
-      uVar3 = (param_1 - 4 >> 2) + 1;
+    if (3 < numChannels) {
+      uVar3 = (numChannels - 4 >> 2) + 1;
       uVar8 = (ulonglong)uVar3;
       uVar3 = uVar3 * 4;
       pfVar4 = &this->resampleFilterState[0].x2;
@@ -980,8 +980,8 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
         lVar5 = lVar5 + 0x10;
       } while (uVar8 != 0);
     }
-    if (uVar3 < param_1) {
-      uVar8 = (ulonglong)(param_1 - uVar3);
+    if (uVar3 < numChannels) {
+      uVar8 = (ulonglong)(numChannels - uVar3);
       lVar5 = (ulonglong)uVar3 * 4;
       pfVar4 = &this->resampleFilterState[uVar3].x2;
       do {
@@ -1013,13 +1013,13 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",499,
                            ASSERT_TYPE_ASSERT,"t <= 1.0f","t <= 1.0f");
       }
-      uVar8 = (ulonglong)param_5;
+      uVar8 = (ulonglong)numDestFrames;
       local_208 = 0;
-      if (param_5 != 0) {
+      if (numDestFrames != 0) {
         do {
-          uVar9 = (ulonglong)param_1;
+          uVar9 = (ulonglong)numChannels;
           lVar5 = 0;
-          if (param_1 != 0) {
+          if (numChannels != 0) {
             fVar18 = fVar18 - fVar16;
             fVar17 = fVar2;
             fVar13 = fVar1;
@@ -1047,7 +1047,7 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
           fVar16 = fVar16 + fVar19;
           local_238 = local_238 + uVar6;
           if (fVar18 <= fVar16) {
-            if (param_3 <= uVar7) {
+            if (numSrcFrames <= uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",
                                  0x209,ASSERT_TYPE_ASSERT,"incomingFramesConsumed < numSrcFrames",
@@ -1056,43 +1056,38 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
             uVar7 = uVar7 + 1;
             uVar3 = 0;
             fVar16 = fVar16 + -1.0;
-            if (3 < param_1) {
-              uVar3 = (param_1 - 4 >> 2) + 1;
+            if (3 < numChannels) {
+              uVar3 = (numChannels - 4 >> 2) + 1;
               pfVar4 = this->histB;
               uVar9 = (ulonglong)uVar3;
               uVar3 = uVar3 * 4;
               do {
                 pfVar4[-0x10] = *pfVar4;
-                *pfVar4 = *(float *)((longlong)param_2 + (-0x44 - (longlong)this) + (longlong)pfVar4
-                                    );
+                *pfVar4 = *(float *)((longlong)src + (-0x44 - (longlong)this) + (longlong)pfVar4);
                 pfVar4[-0xf] = pfVar4[1];
-                pfVar4[1] = *(float *)((longlong)param_2 + (-0x40 - (longlong)this) +
-                                      (longlong)pfVar4);
+                pfVar4[1] = *(float *)((longlong)src + (-0x40 - (longlong)this) + (longlong)pfVar4);
                 pfVar4[-0xe] = pfVar4[2];
-                pfVar4[2] = *(float *)((longlong)param_2 + (-0x3c - (longlong)this) +
-                                      (longlong)pfVar4);
+                pfVar4[2] = *(float *)((longlong)src + (-0x3c - (longlong)this) + (longlong)pfVar4);
                 pfVar4[-0xd] = pfVar4[3];
-                pfVar4[3] = *(float *)((longlong)param_2 + (-0x38 - (longlong)this) +
-                                      (longlong)pfVar4);
+                pfVar4[3] = *(float *)((longlong)src + (-0x38 - (longlong)this) + (longlong)pfVar4);
                 pfVar4 = pfVar4 + 4;
                 uVar9 = uVar9 - 1;
               } while (uVar9 != 0);
             }
-            if (uVar3 < param_1) {
-              uVar9 = (ulonglong)(param_1 - uVar3);
+            if (uVar3 < numChannels) {
+              uVar9 = (ulonglong)(numChannels - uVar3);
               pfVar4 = this->histB + uVar3;
               do {
                 pfVar4[-0x10] = *pfVar4;
-                *pfVar4 = *(float *)((longlong)pfVar4 + (longlong)param_2 + (-0x44 - (longlong)this)
-                                    );
+                *pfVar4 = *(float *)((longlong)pfVar4 + (longlong)src + (-0x44 - (longlong)this));
                 pfVar4 = pfVar4 + 1;
                 uVar9 = uVar9 - 1;
               } while (uVar9 != 0);
             }
-            param_2 = param_2 + uVar6;
+            src = src + uVar6;
           }
           uVar8 = uVar8 - 1;
-          local_208 = param_5;
+          local_208 = numDestFrames;
         } while (uVar8 != 0);
       }
       if (fVar18 < fVar16) {
@@ -1102,16 +1097,16 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
       }
     }
     else {
-      for (; (fVar18 <= fVar16 && (uVar7 < param_3)); uVar7 = uVar7 + 1) {
-        param_2 = param_2 + uVar6;
+      for (; (fVar18 <= fVar16 && (uVar7 < numSrcFrames)); uVar7 = uVar7 + 1) {
+        src = src + uVar6;
         fVar16 = fVar16 + -1.0;
       }
-      if (param_5 != 0) {
-        uVar8 = (ulonglong)param_5;
-        local_208 = param_5;
+      if (numDestFrames != 0) {
+        uVar8 = (ulonglong)numDestFrames;
+        local_208 = numDestFrames;
         do {
           lVar5 = 0;
-          if (param_1 != 0) {
+          if (numChannels != 0) {
             uVar9 = uVar6;
             fVar18 = fVar2;
             fVar19 = fVar1;
@@ -1119,7 +1114,7 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
               fVar13 = *(float *)((longlong)afStack_1f8 + lVar5);
               fVar14 = *(float *)((longlong)afStack_178 + lVar5);
               pfVar4 = (float *)((longlong)local_1b8 + lVar5);
-              fVar15 = *(float *)(((longlong)param_2 - (longlong)local_1b8) + (longlong)pfVar4);
+              fVar15 = *(float *)(((longlong)src - (longlong)local_1b8) + (longlong)pfVar4);
               fVar11 = AD_ScrutinizeSample(((fVar13 * fVar21 + fVar20 * fVar15 + fVar22 * *pfVar4) -
                                            fVar14 * fVar19) -
                                            fVar18 * *(float *)((longlong)afStack_138 + lVar5));
@@ -1135,9 +1130,9 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
           }
           local_238 = local_238 + uVar6;
           fVar16 = fVar16 + fVar17;
-          for (; (fVar18 <= fVar16 && (uVar7 < param_3)); uVar7 = uVar7 + 1) {
+          for (; (fVar18 <= fVar16 && (uVar7 < numSrcFrames)); uVar7 = uVar7 + 1) {
             fVar16 = fVar16 + -1.0;
-            param_2 = param_2 + uVar6;
+            src = src + uVar6;
           }
           uVar8 = uVar8 - 1;
         } while (uVar8 != 0);
@@ -1145,8 +1140,8 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
     }
     this->interpT = fVar16;
     uVar6 = 0;
-    if (3 < param_1) {
-      uVar3 = (param_1 - 4 >> 2) + 1;
+    if (3 < numChannels) {
+      uVar3 = (numChannels - 4 >> 2) + 1;
       uVar9 = (ulonglong)uVar3;
       uVar6 = (ulonglong)(uVar3 * 4);
       pfVar4 = &this->resampleFilterState[0].x2;
@@ -1173,8 +1168,8 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
         uVar8 = uVar8 + 0x10;
       } while (uVar9 != 0);
     }
-    if ((uint)uVar6 < param_1) {
-      uVar8 = (ulonglong)(param_1 - (uint)uVar6);
+    if ((uint)uVar6 < numChannels) {
+      uVar8 = (ulonglong)(numChannels - (uint)uVar6);
       lVar5 = uVar6 * 4;
       pfVar4 = &this->resampleFilterState[uVar6].x2;
       do {
@@ -1187,14 +1182,14 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
         pfVar4 = pfVar4 + 4;
       } while (uVar8 != 0);
     }
-    if (local_208 != param_5) {
+    if (local_208 != numDestFrames) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x223,
                          ASSERT_TYPE_ASSERT,"framesGenerated == numDestFrames",
                          "framesGenerated == numDestFrames");
     }
-    bVar10 = uVar7 != param_3;
-    param_3 = local_208;
+    bVar10 = uVar7 != numSrcFrames;
+    numSrcFrames = local_208;
     if (bVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x224,
@@ -1202,7 +1197,7 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
                          "incomingFramesConsumed == numSrcFrames");
     }
   }
-  return param_3;
+  return numSrcFrames;
 }
 
 
@@ -1216,20 +1211,20 @@ AD_InterleavedFrameInterpolator<16>::ResampleFrames
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-bool __cdecl AD_MixerThreadUpdate(AD_MasterBusMixer *param_1,EventFlags param_2)
+bool __cdecl AD_MixerThreadUpdate(AD_MasterBusMixer *mixer,EventFlags flags)
 
 {
   AD_MasterBusMixerDeviceState *pAVar1;
-  uint *puVar2;
-  AD_RawTimerValue AVar3;
-  ulong64 uVar4;
-  AD_MasterBusMixerDeviceState *pAVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  int iVar8;
-  longlong lVar9;
-  uint uVar10;
-  code *pcVar11;
+  uint *addend;
+  AD_RawTimerValue AVar2;
+  ulong64 uVar3;
+  AD_MasterBusMixerDeviceState *pAVar4;
+  ulonglong uVar5;
+  uint uVar6;
+  int iVar7;
+  longlong lVar8;
+  uint uVar9;
+  code *pcVar10;
   undefined1 auStackY_328 [32];
   uint local_2f8;
   uint local_2f4;
@@ -1263,291 +1258,289 @@ bool __cdecl AD_MixerThreadUpdate(AD_MasterBusMixer *param_1,EventFlags param_2)
   
   local_258 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_328;
-  uVar6 = *(ulonglong *)param_2.flags;
-  uVar10 = 0;
-  if ((uVar6 & 8) != 0) {
-    pAVar1 = &(param_1->outputs).m_elements[0].currentState;
-    pAVar5 = pAVar1;
-    uVar7 = uVar10;
+  uVar5 = *(ulonglong *)flags.flags;
+  uVar9 = 0;
+  if ((uVar5 & 8) != 0) {
+    pAVar1 = &(mixer->outputs).m_elements[0].currentState;
+    pAVar4 = pAVar1;
+    uVar6 = uVar9;
     do {
-      if (3 < uVar7) {
+      if (3 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (*pAVar5 != pAVar5[-1]) {
-        *(undefined8 *)((longlong)param_1 + (0x240c4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24148 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24108 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24164 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2416c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240cc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24174 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2417c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24110 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24184 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2418c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240d4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24194 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2419c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24118 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241a4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241ac - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240dc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241b4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241bc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24120 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241c4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241cc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240e4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241d4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241dc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24128 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241e4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241ec - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240ec - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241f4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x241fc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24130 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24204 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2420c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240f4 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24214 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2421c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24138 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24224 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2422c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x240fc - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24234 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2423c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24140 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24244 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2424c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined4 *)((longlong)param_1 + (0x24104 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x24254 - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *(undefined8 *)((longlong)param_1 + (0x2425c - (longlong)pAVar1) + (longlong)pAVar5) = 0;
-        *pAVar5 = pAVar5[-1];
+      if (*pAVar4 != pAVar4[-1]) {
+        *(undefined8 *)((longlong)mixer + (0x240c4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24148 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24108 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24164 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2416c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240cc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24174 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2417c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24110 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24184 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2418c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240d4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24194 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2419c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24118 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241a4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241ac - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240dc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241b4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241bc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24120 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241c4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241cc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240e4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241d4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241dc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24128 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241e4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241ec - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240ec - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241f4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x241fc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24130 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24204 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2420c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240f4 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24214 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2421c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24138 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24224 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2422c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x240fc - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24234 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2423c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24140 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24244 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2424c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined4 *)((longlong)mixer + (0x24104 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x24254 - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *(undefined8 *)((longlong)mixer + (0x2425c - (longlong)pAVar1) + (longlong)pAVar4) = 0;
+        *pAVar4 = pAVar4[-1];
       }
-      uVar7 = uVar7 + 1;
-      pAVar5 = pAVar5 + 0x9090;
-    } while (uVar7 != 4);
-    pAVar1 = &(param_1->inputs).m_elements[0].currentState;
-    pAVar5 = pAVar1;
+      uVar6 = uVar6 + 1;
+      pAVar4 = pAVar4 + 0x9090;
+    } while (uVar6 != 4);
+    pAVar1 = &(mixer->inputs).m_elements[0].currentState;
+    pAVar4 = pAVar1;
     do {
-      if (1 < uVar10) {
+      if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (*pAVar5 != pAVar5[-1]) {
-        uVar7 = *(uint *)((longlong)param_1 + (longlong)pAVar5 + (0xb0dcc - (longlong)pAVar1)) >> 2;
-        if (uVar7 != 0) {
-          uVar7 = uVar7 * 4;
-          puVar2 = (uint *)((longlong)pAVar5 + (0xb0dcc - (longlong)pAVar1) + (longlong)param_1);
-          if (*puVar2 < uVar7) {
+      if (*pAVar4 != pAVar4[-1]) {
+        uVar6 = *(uint *)((longlong)mixer + (longlong)pAVar4 + (0xb0dcc - (longlong)pAVar1)) >> 2;
+        if (uVar6 != 0) {
+          uVar6 = uVar6 * 4;
+          addend = (uint *)((longlong)pAVar4 + (0xb0dcc - (longlong)pAVar1) + (longlong)mixer);
+          if (*addend < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",
                                0x1b9,ASSERT_TYPE_ASSERT,"BytesAvail() >= dataSize",
                                "BytesAvail() >= dataSize");
           }
-          if (*(int *)((longlong)pAVar5 + (0xb0dc0 - (longlong)pAVar1) + (longlong)param_1) == 0) {
+          if (*(int *)((longlong)pAVar4 + (0xb0dc0 - (longlong)pAVar1) + (longlong)mixer) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",
                                0x1ba,ASSERT_TYPE_ASSERT,"BufferSize() > 0","BufferSize() > 0");
           }
-          *(uint *)((longlong)pAVar5 + (0xb0dc4 - (longlong)pAVar1) + (longlong)param_1) =
-               (*(int *)((longlong)pAVar5 + (0xb0dc4 - (longlong)pAVar1) + (longlong)param_1) +
-               uVar7) % *(uint *)((longlong)pAVar5 + (0xb0dc0 - (longlong)pAVar1) +
-                                 (longlong)param_1);
-          AD_InterlockedSubtract((long *)puVar2,uVar7);
+          *(uint *)((longlong)pAVar4 + (0xb0dc4 - (longlong)pAVar1) + (longlong)mixer) =
+               (*(int *)((longlong)pAVar4 + (0xb0dc4 - (longlong)pAVar1) + (longlong)mixer) + uVar6)
+               % *(uint *)((longlong)pAVar4 + (0xb0dc0 - (longlong)pAVar1) + (longlong)mixer);
+          AD_InterlockedSubtract((long *)addend,uVar6);
         }
-        *(undefined1 *)((longlong)param_1 + (longlong)pAVar5 + (0xb0f8c - (longlong)pAVar1)) = 0;
-        *pAVar5 = pAVar5[-1];
+        *(undefined1 *)((longlong)mixer + (longlong)pAVar4 + (0xb0f8c - (longlong)pAVar1)) = 0;
+        *pAVar4 = pAVar4[-1];
       }
-      uVar10 = uVar10 + 1;
-      pAVar5 = pAVar5 + 0x8190;
-    } while (uVar10 != 2);
-    uVar6 = *(ulonglong *)param_2.flags;
+      uVar9 = uVar9 + 1;
+      pAVar4 = pAVar4 + 0x8190;
+    } while (uVar9 != 2);
+    uVar5 = *(ulonglong *)flags.flags;
   }
-  if ((uVar6 & 2) == 0 && (uVar6 & 4) == 0) {
+  if ((uVar5 & 2) == 0 && (uVar5 & 4) == 0) {
     return true;
   }
   local_2f8 = 0;
   local_2e8 = 0;
 LAB_1437e0f18:
-  uVar6 = 0;
-  if ((*(byte *)param_2.flags & 2) == 0) {
+  uVar5 = 0;
+  if ((*(byte *)flags.flags & 2) == 0) {
 LAB_1437e0f31:
-    pcVar11 = AD_MixerPrimingCallback;
+    pcVar10 = AD_MixerPrimingCallback;
   }
   else {
     if (local_2f8 == 0) {
-      pcVar11 = param_1->mixerCallback;
+      pcVar10 = mixer->mixerCallback;
     }
     else {
-      pcVar11 = param_1->voiceChatCallback;
+      pcVar10 = mixer->voiceChatCallback;
     }
-    if (pcVar11 == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) goto LAB_1437e0f31;
+    if (pcVar10 == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) goto LAB_1437e0f31;
   }
   if (local_2f8 != 0) {
-    if (param_1 == (AD_MasterBusMixer *)0x0) {
+    if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x68
                          ,ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
     }
-    uVar6 = 2;
-    uVar10 = 2;
+    uVar5 = 2;
+    uVar9 = 2;
 LAB_1437e10fe:
-    if (3 < uVar10) {
+    if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if ((param_1->outputs).m_elements[uVar6].currentState != Active) goto code_r0x0001437e1133;
-    if (param_1 == (AD_MasterBusMixer *)0x0) {
+    if ((mixer->outputs).m_elements[uVar5].currentState != Active) goto code_r0x0001437e1133;
+    if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0xb3
                          ,ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
     }
-    uVar6 = 0xffffffff;
+    uVar5 = 0xffffffff;
     local_2f0 = 0xffffffff;
-    lVar9 = 0x48480;
-    uVar10 = 2;
+    lVar8 = 0x48480;
+    uVar9 = 2;
     do {
-      if (3 < uVar10) {
+      if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      if (*(int *)((longlong)(&(param_1->outputs).m_elements[0].interpolator + 1) + lVar9 + 4) == 1)
-      {
+      if (*(int *)((longlong)(&(mixer->outputs).m_elements[0].interpolator + 1) + lVar8 + 4) == 1) {
         switch(*(undefined4 *)
-                ((longlong)(param_1->outputs).m_elements[0].interpolator.histA + lVar9 + -8)) {
+                ((longlong)(mixer->outputs).m_elements[0].interpolator.histA + lVar8 + -8)) {
         case 0:
-          uVar6 = 0x10;
+          uVar5 = 0x10;
           break;
         case 1:
-          uVar6 = 0xc;
+          uVar5 = 0xc;
           break;
         case 2:
-          uVar6 = 10;
+          uVar5 = 10;
           break;
         case 3:
-          uVar6 = 8;
+          uVar5 = 8;
           break;
         case 4:
-          uVar6 = 6;
+          uVar5 = 6;
           break;
         case 5:
-          uVar6 = 4;
+          uVar5 = 4;
           break;
         case 6:
-          uVar6 = 2;
+          uVar5 = 2;
           break;
         case 7:
-          uVar6 = 1;
+          uVar5 = 1;
           break;
         default:
-          uVar6 = 0xffffffff;
+          uVar5 = 0xffffffff;
         }
-        uVar6 = ((uint)(*(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                                lVar9 + -0x28) -
-                       *(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                               lVar9 + -0x1c)) >> 2) / uVar6;
-        if (local_2f0 < (uint)uVar6) {
-          uVar6 = (ulonglong)local_2f0;
+        uVar5 = ((uint)(*(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                                lVar8 + -0x28) -
+                       *(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                               lVar8 + -0x1c)) >> 2) / uVar5;
+        if (local_2f0 < (uint)uVar5) {
+          uVar5 = (ulonglong)local_2f0;
         }
-        local_2f0 = (uint)uVar6;
+        local_2f0 = (uint)uVar5;
       }
-      uVar10 = uVar10 + 1;
-      lVar9 = lVar9 + 0x24240;
-    } while (uVar10 != 4);
-    if ((uint)uVar6 == 0xffffffff) goto LAB_1437e12d2;
-    uVar10 = (uint)uVar6 & 0xfffffff0;
+      uVar9 = uVar9 + 1;
+      lVar8 = lVar8 + 0x24240;
+    } while (uVar9 != 4);
+    if ((uint)uVar5 == 0xffffffff) goto LAB_1437e12d2;
+    uVar9 = (uint)uVar5 & 0xfffffff0;
     goto LAB_1437e12d4;
   }
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
 LAB_1437e0f6b:
-  if (3 < (uint)uVar6) {
+  if (3 < (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  if ((param_1->outputs).m_elements[uVar6].currentState != Active) goto code_r0x0001437e0fa3;
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if ((mixer->outputs).m_elements[uVar5].currentState != Active) goto code_r0x0001437e0fa3;
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  uVar6 = 0xffffffff;
+  uVar5 = 0xffffffff;
   local_2f4 = 0xffffffff;
-  uVar10 = 0;
-  lVar9 = 0;
+  uVar9 = 0;
+  lVar8 = 0;
   do {
-    if (3 < uVar10) {
+    if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    if (*(int *)((longlong)(&(param_1->outputs).m_elements[0].interpolator + 1) + lVar9 + 4) == 1) {
+    if (*(int *)((longlong)(&(mixer->outputs).m_elements[0].interpolator + 1) + lVar8 + 4) == 1) {
       switch(*(undefined4 *)
-              ((longlong)(param_1->outputs).m_elements[0].interpolator.histA + lVar9 + -8)) {
+              ((longlong)(mixer->outputs).m_elements[0].interpolator.histA + lVar8 + -8)) {
       case 0:
-        uVar6 = 0x10;
+        uVar5 = 0x10;
         break;
       case 1:
-        uVar6 = 0xc;
+        uVar5 = 0xc;
         break;
       case 2:
-        uVar6 = 10;
+        uVar5 = 10;
         break;
       case 3:
-        uVar6 = 8;
+        uVar5 = 8;
         break;
       case 4:
-        uVar6 = 6;
+        uVar5 = 6;
         break;
       case 5:
-        uVar6 = 4;
+        uVar5 = 4;
         break;
       case 6:
-        uVar6 = 2;
+        uVar5 = 2;
         break;
       case 7:
-        uVar6 = 1;
+        uVar5 = 1;
         break;
       default:
-        uVar6 = 0xffffffff;
+        uVar5 = 0xffffffff;
       }
-      uVar6 = ((uint)(*(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                              lVar9 + -0x28) -
-                     *(int *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                             lVar9 + -0x1c)) >> 2) / uVar6;
-      if (local_2f4 < (uint)uVar6) {
-        uVar6 = (ulonglong)local_2f4;
+      uVar5 = ((uint)(*(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                              lVar8 + -0x28) -
+                     *(int *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                             lVar8 + -0x1c)) >> 2) / uVar5;
+      if (local_2f4 < (uint)uVar5) {
+        uVar5 = (ulonglong)local_2f4;
       }
-      local_2f4 = (uint)uVar6;
+      local_2f4 = (uint)uVar5;
     }
-    uVar10 = uVar10 + 1;
-    lVar9 = lVar9 + 0x24240;
-  } while (uVar10 != 2);
-  if ((uint)uVar6 == 0xffffffff) {
+    uVar9 = uVar9 + 1;
+    lVar8 = lVar8 + 0x24240;
+  } while (uVar9 != 2);
+  if ((uint)uVar5 == 0xffffffff) {
 LAB_1437e12d2:
-    uVar10 = 0;
+    uVar9 = 0;
   }
   else {
-    uVar10 = (uint)uVar6 & 0xfffffff0;
+    uVar9 = (uint)uVar5 & 0xfffffff0;
   }
 LAB_1437e12d4:
-  if (uVar10 < 0x100) {
-    if (pcVar11 != (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
-      AVar3 = AD_GetTime();
-      uVar4 = AD_GetMSecDelta((AD_RawTimerValue)param_1->lastMixTime[local_2e8].v,AVar3);
-      if (100 < uVar4) {
+  if (uVar9 < 0x100) {
+    if (pcVar10 != (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
+      AVar2 = AD_GetTime();
+      uVar3 = AD_GetMSecDelta((AD_RawTimerValue)mixer->lastMixTime[local_2e8].v,AVar2);
+      if (100 < uVar3) {
         AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp","528",
                     Info,
                     "Interface hasn\'t accepted any new mix data for %llums. Running null mix pass %d."
@@ -1562,60 +1555,60 @@ LAB_1437e12d4:
         local_280.numOutputEndpointViews = 0;
         local_280.inputEndpointViews = local_68;
         local_280.numInputEndpointViews = 0;
-        (*pcVar11)(&local_280);
+        (*pcVar10)(&local_280);
         local_78 = &AD_StackCollection<AD_MixerInputEndpointView,2,16>::_vftable_;
         local_d8 = &AD_StackCollection<AD_MixerOutputEndpointView,4,16>::_vftable_;
       }
     }
   }
   else {
-    iVar8 = 0;
-    while (iVar8 < 2) {
+    iVar7 = 0;
+    while (iVar7 < 2) {
       local_248._16_8_ = &AD_StackCollection<AD_MixerOutputEndpointView,4,16>::_vftable_;
       local_1e8 = 0;
       local_1d8 = &AD_StackCollection<AD_MixerInputEndpointView,2,16>::_vftable_;
       local_1a8 = 0;
       local_248._0_4_ = 0x100;
-      if (uVar10 < 0x100) {
-        local_248._0_4_ = uVar10;
+      if (uVar9 < 0x100) {
+        local_248._0_4_ = uVar9;
       }
-      uVar10 = uVar10 - local_248._0_4_;
+      uVar9 = uVar9 - local_248._0_4_;
       if (local_2f8 == 0) {
         AD_MixerThreadFillMainCallbackEndpointData
-                  (param_1,(AD_MixerServiceCallbackDataBuilder *)local_248);
+                  (mixer,(AD_MixerServiceCallbackDataBuilder *)local_248);
       }
       else {
         AD_MixerThreadFillVoiceChatCallbackEndpointData
-                  (param_1,(AD_MixerServiceCallbackDataBuilder *)local_248);
+                  (mixer,(AD_MixerServiceCallbackDataBuilder *)local_248);
       }
       local_2d0.numFrames = local_248._0_4_;
       local_2d0.numOutputEndpointViews = local_1e8;
       local_2d0.inputEndpointViews = local_1c8;
       local_2d0.numInputEndpointViews = local_1a8;
       local_2d0.outputEndpointViews = local_228;
-      (*pcVar11)(&local_2d0);
-      AD_MixerThreadSubmitEndpointData(param_1,&local_2d0);
-      AVar3 = AD_GetTime();
-      param_1->lastMixTime[local_2e8].v = AVar3.v;
-      iVar8 = iVar8 + 1;
+      (*pcVar10)(&local_2d0);
+      AD_MixerThreadSubmitEndpointData(mixer,&local_2d0);
+      AVar2 = AD_GetTime();
+      mixer->lastMixTime[local_2e8].v = AVar2.v;
+      iVar7 = iVar7 + 1;
       local_1d8 = &AD_StackCollection<AD_MixerInputEndpointView,2,16>::_vftable_;
       local_248._16_8_ = &AD_StackCollection<AD_MixerOutputEndpointView,4,16>::_vftable_;
-      if (uVar10 < 0x100) break;
+      if (uVar9 < 0x100) break;
     }
   }
   goto LAB_1437e1480;
 code_r0x0001437e1133:
-  uVar10 = (int)uVar6 + 1;
-  uVar6 = (ulonglong)uVar10;
-  if (uVar10 == 4) goto LAB_1437e113a;
+  uVar9 = (int)uVar5 + 1;
+  uVar5 = (ulonglong)uVar9;
+  if (uVar9 == 4) goto LAB_1437e113a;
   goto LAB_1437e10fe;
 code_r0x0001437e0fa3:
-  uVar10 = (uint)uVar6 + 1;
-  uVar6 = (ulonglong)uVar10;
-  if (uVar10 == 2) goto LAB_1437e113a;
+  uVar9 = (uint)uVar5 + 1;
+  uVar5 = (ulonglong)uVar9;
+  if (uVar9 == 2) goto LAB_1437e113a;
   goto LAB_1437e0f6b;
 LAB_1437e113a:
-  if (pcVar11 != (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
+  if (pcVar10 != (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
     local_188 = &AD_StackCollection<AD_MixerOutputEndpointView,4,16>::_vftable_;
     local_138 = 0;
     local_128 = &AD_StackCollection<AD_MixerInputEndpointView,2,16>::_vftable_;
@@ -1626,7 +1619,7 @@ LAB_1437e113a:
     local_2a8.numOutputEndpointViews = 0;
     local_2a8.inputEndpointViews = local_118;
     local_2a8.numInputEndpointViews = 0;
-    (*pcVar11)(&local_2a8);
+    (*pcVar10)(&local_2a8);
     local_128 = &AD_StackCollection<AD_MixerInputEndpointView,2,16>::_vftable_;
     local_188 = &AD_StackCollection<AD_MixerOutputEndpointView,4,16>::_vftable_;
   }
@@ -1648,7 +1641,7 @@ LAB_1437e1480:
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_MixerThread(void *param_1,int param_2)
+void __cdecl AD_MixerThread(void *payload,int arg)
 
 {
   uint uVar1;
@@ -1663,14 +1656,14 @@ void __cdecl AD_MixerThread(void *param_1,int param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (void *)0x0) {
+  if (payload == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
   while( true ) {
     local_48 = local_48 & 0xffffffff00000000;
-    if (param_1 == (void *)0x0) {
+    if (payload == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x36
                          ,ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
@@ -1695,15 +1688,15 @@ void __cdecl AD_MixerThread(void *param_1,int param_2)
                          "( defaultFlags & derivedFlags ) == 0ull");
     }
     local_48 = 1;
-    if (*(longlong *)((longlong)param_1 + 0x18) == 0) {
+    if (*(longlong *)((longlong)payload + 0x18) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0xe4,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    uVar3 = AD_AwaitAnyEventFlags(*(AD_Event **)((longlong)param_1 + 0x18),uVar6 | 1,0x19,2);
+    uVar3 = AD_AwaitAnyEventFlags(*(AD_Event **)((longlong)payload + 0x18),uVar6 | 1,0x19,2);
     if ((uVar3 & 1) != 0) break;
     local_48 = uVar6 & uVar3;
-    bVar2 = AD_MixerThreadUpdate(param_1,(EventFlags)&local_48);
+    bVar2 = AD_MixerThreadUpdate(payload,(EventFlags)&local_48);
     if (!bVar2) {
       return;
     }
@@ -1714,15 +1707,15 @@ void __cdecl AD_MixerThread(void *param_1,int param_2)
 
 // 1437E0A40  AD_MixerThreadTerminator  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_masterbusmixer.cpp:600)
 
-void __cdecl AD_MixerThreadTerminator(void *param_1,int param_2)
+void __cdecl AD_MixerThreadTerminator(void *payload,int arg)
 
 {
-  if (*(longlong *)((longlong)param_1 + 0x18) == 0) {
+  if (*(longlong *)((longlong)payload + 0x18) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  AD_SignalEventFlags(*(AD_Event **)((longlong)param_1 + 0x18),1);
+  AD_SignalEventFlags(*(AD_Event **)((longlong)payload + 0x18),1);
   return;
 }
 
@@ -1733,7 +1726,7 @@ void __cdecl AD_MixerThreadTerminator(void *param_1,int param_2)
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_InitMasterBusMixer(AD_BK_Options *param_1,AD_MasterBusMixer *param_2)
+void __cdecl AD_InitMasterBusMixer(AD_BK_Options *options,AD_MasterBusMixer *mixer)
 
 {
   AD_MixBed AVar1;
@@ -1745,14 +1738,14 @@ void __cdecl AD_InitMasterBusMixer(AD_BK_Options *param_1,AD_MasterBusMixer *par
   uint uVar7;
   AD_MixBed *pAVar8;
   
-  if (param_2 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  AD_DestroyMasterBusMixer(param_2);
-  pAVar5 = &(param_2->outputs).m_elements[0].mixBed;
-  pAVar8 = param_1->outputMixBedConfig;
+  AD_DestroyMasterBusMixer(mixer);
+  pAVar5 = &(mixer->outputs).m_elements[0].mixBed;
+  pAVar8 = options->outputMixBedConfig;
   uVar4 = 0;
   do {
     if (3 < uVar4) {
@@ -1840,7 +1833,7 @@ void __cdecl AD_InitMasterBusMixer(AD_BK_Options *param_1,AD_MasterBusMixer *par
     pAVar5 = pAVar5 + 0x9090;
     pAVar8 = pAVar8 + 1;
   } while (uVar4 < 4);
-  puVar3 = (undefined4 *)&(param_2->inputs).m_elements[0].tempBuffer.field_0x420;
+  puVar3 = (undefined4 *)&(mixer->inputs).m_elements[0].tempBuffer.field_0x420;
   uVar4 = 0;
   while( true ) {
     uVar7 = uVar4;
@@ -1872,11 +1865,11 @@ void __cdecl AD_InitMasterBusMixer(AD_BK_Options *param_1,AD_MasterBusMixer *par
     uVar4 = uVar7 + 1;
     if (uVar7 + 1 == 2) {
       pAVar2 = AD_CreateEvent(uVar7 + 3,0,false);
-      (param_2->mixerThreadSignals).event = pAVar2;
+      (mixer->mixerThreadSignals).event = pAVar2;
       if (pAVar2 != (AD_Event *)0x0) {
-        param_2->mixerThread = (AD_ThreadContext *)0x0;
-        param_2->mixerCallback = (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0;
-        param_2->voiceChatCallback = (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0;
+        mixer->mixerThread = (AD_ThreadContext *)0x0;
+        mixer->mixerCallback = (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0;
+        mixer->voiceChatCallback = (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1898,175 +1891,175 @@ void __cdecl AD_InitMasterBusMixer(AD_BK_Options *param_1,AD_MasterBusMixer *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_DestroyMasterBusMixer(AD_MasterBusMixer *param_1)
+void __cdecl AD_DestroyMasterBusMixer(AD_MasterBusMixer *mixer)
 
 {
-  AD_Event *pAVar1;
-  float *pfVar2;
+  AD_Event *evt;
+  float *pfVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   
-  uVar4 = 0;
-  pAVar1 = (param_1->mixerThreadSignals).event;
-  if (pAVar1 != (AD_Event *)0x0) {
-    (param_1->mixerThreadSignals).event = (AD_Event *)0x0;
-    AD_DestroyEvent(pAVar1);
+  uVar3 = 0;
+  evt = (mixer->mixerThreadSignals).event;
+  if (evt != (AD_Event *)0x0) {
+    (mixer->mixerThreadSignals).event = (AD_Event *)0x0;
+    AD_DestroyEvent(evt);
   }
-  pfVar2 = &(param_1->outputs).m_elements[0].interpolator.resampleFilterState[1].x2;
-  uVar3 = uVar4;
+  pfVar1 = &(mixer->outputs).m_elements[0].interpolator.resampleFilterState[1].x2;
+  uVar2 = uVar3;
   while( true ) {
-    pfVar2[-0x8046] = 2.29589e-41;
-    if (3 < uVar3) {
+    pfVar1[-0x8046] = 2.29589e-41;
+    if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    *(undefined8 *)(pfVar2 + -0x35) = 0;
-    AD_InterlockedExchange((long *)(pfVar2 + -0x33),0);
-    if (3 < uVar3) {
+    *(undefined8 *)(pfVar1 + -0x35) = 0;
+    AD_InterlockedExchange((long *)(pfVar1 + -0x33),0);
+    if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    *(undefined8 *)(pfVar2 + -0x2d) = 0;
-    *(undefined8 *)(pfVar2 + -0xc) = 0;
-    *(undefined8 *)(pfVar2 + -0x1c) = 0;
-    *(undefined8 *)(pfVar2 + -5) = 0;
-    *(undefined8 *)(pfVar2 + -3) = 0;
-    *(undefined8 *)(pfVar2 + -0x2b) = 0;
-    ((AD_BiquadState *)(pfVar2 + -1))->x1 = 0.0;
-    ((AD_BiquadState *)(pfVar2 + -1))->x2 = 0.0;
-    *(undefined8 *)(pfVar2 + 1) = 0;
-    *(undefined8 *)(pfVar2 + -0x1a) = 0;
-    *(undefined8 *)(pfVar2 + 3) = 0;
-    *(undefined8 *)(pfVar2 + 5) = 0;
-    *(undefined8 *)(pfVar2 + -0x29) = 0;
-    *(undefined8 *)(pfVar2 + 7) = 0;
-    *(undefined8 *)(pfVar2 + 9) = 0;
-    *(undefined8 *)(pfVar2 + -0x18) = 0;
-    *(undefined8 *)(pfVar2 + 0xb) = 0;
-    *(undefined8 *)(pfVar2 + 0xd) = 0;
-    *(undefined8 *)(pfVar2 + -0x27) = 0;
-    *(undefined8 *)(pfVar2 + 0xf) = 0;
-    *(undefined8 *)(pfVar2 + 0x11) = 0;
-    *(undefined8 *)(pfVar2 + -0x16) = 0;
-    *(undefined8 *)(pfVar2 + 0x13) = 0;
-    *(undefined8 *)(pfVar2 + 0x15) = 0;
-    *(undefined8 *)(pfVar2 + -0x25) = 0;
-    *(undefined8 *)(pfVar2 + 0x17) = 0;
-    *(undefined8 *)(pfVar2 + 0x19) = 0;
-    *(undefined8 *)(pfVar2 + -0x14) = 0;
-    *(undefined8 *)(pfVar2 + 0x1b) = 0;
-    *(undefined8 *)(pfVar2 + 0x1d) = 0;
-    *(undefined8 *)(pfVar2 + -0x23) = 0;
-    *(undefined8 *)(pfVar2 + 0x1f) = 0;
-    *(undefined8 *)(pfVar2 + 0x21) = 0;
-    *(undefined8 *)(pfVar2 + -0x12) = 0;
-    *(undefined8 *)(pfVar2 + 0x23) = 0;
-    *(undefined8 *)(pfVar2 + 0x25) = 0;
-    *(undefined8 *)(pfVar2 + -0x21) = 0;
-    *(undefined8 *)(pfVar2 + 0x27) = 0;
-    *(undefined8 *)(pfVar2 + 0x29) = 0;
-    *(undefined8 *)(pfVar2 + -0x10) = 0;
-    *(undefined8 *)(pfVar2 + 0x2b) = 0;
-    *(undefined8 *)(pfVar2 + 0x2d) = 0;
-    *(undefined8 *)(pfVar2 + -0x1f) = 0;
-    *(undefined8 *)(pfVar2 + 0x2f) = 0;
-    *(undefined8 *)(pfVar2 + 0x31) = 0;
-    *(undefined8 *)(pfVar2 + -0xe) = 0;
-    *(undefined8 *)(pfVar2 + 0x33) = 0;
-    *(undefined8 *)(pfVar2 + 0x35) = 0;
-    pfVar2[-0x1d] = 0.0;
-    *(undefined8 *)(pfVar2 + 0x37) = 0;
-    *(undefined8 *)(pfVar2 + 0x39) = 0;
-    if (3 < uVar3) {
+    *(undefined8 *)(pfVar1 + -0x2d) = 0;
+    *(undefined8 *)(pfVar1 + -0xc) = 0;
+    *(undefined8 *)(pfVar1 + -0x1c) = 0;
+    *(undefined8 *)(pfVar1 + -5) = 0;
+    *(undefined8 *)(pfVar1 + -3) = 0;
+    *(undefined8 *)(pfVar1 + -0x2b) = 0;
+    ((AD_BiquadState *)(pfVar1 + -1))->x1 = 0.0;
+    ((AD_BiquadState *)(pfVar1 + -1))->x2 = 0.0;
+    *(undefined8 *)(pfVar1 + 1) = 0;
+    *(undefined8 *)(pfVar1 + -0x1a) = 0;
+    *(undefined8 *)(pfVar1 + 3) = 0;
+    *(undefined8 *)(pfVar1 + 5) = 0;
+    *(undefined8 *)(pfVar1 + -0x29) = 0;
+    *(undefined8 *)(pfVar1 + 7) = 0;
+    *(undefined8 *)(pfVar1 + 9) = 0;
+    *(undefined8 *)(pfVar1 + -0x18) = 0;
+    *(undefined8 *)(pfVar1 + 0xb) = 0;
+    *(undefined8 *)(pfVar1 + 0xd) = 0;
+    *(undefined8 *)(pfVar1 + -0x27) = 0;
+    *(undefined8 *)(pfVar1 + 0xf) = 0;
+    *(undefined8 *)(pfVar1 + 0x11) = 0;
+    *(undefined8 *)(pfVar1 + -0x16) = 0;
+    *(undefined8 *)(pfVar1 + 0x13) = 0;
+    *(undefined8 *)(pfVar1 + 0x15) = 0;
+    *(undefined8 *)(pfVar1 + -0x25) = 0;
+    *(undefined8 *)(pfVar1 + 0x17) = 0;
+    *(undefined8 *)(pfVar1 + 0x19) = 0;
+    *(undefined8 *)(pfVar1 + -0x14) = 0;
+    *(undefined8 *)(pfVar1 + 0x1b) = 0;
+    *(undefined8 *)(pfVar1 + 0x1d) = 0;
+    *(undefined8 *)(pfVar1 + -0x23) = 0;
+    *(undefined8 *)(pfVar1 + 0x1f) = 0;
+    *(undefined8 *)(pfVar1 + 0x21) = 0;
+    *(undefined8 *)(pfVar1 + -0x12) = 0;
+    *(undefined8 *)(pfVar1 + 0x23) = 0;
+    *(undefined8 *)(pfVar1 + 0x25) = 0;
+    *(undefined8 *)(pfVar1 + -0x21) = 0;
+    *(undefined8 *)(pfVar1 + 0x27) = 0;
+    *(undefined8 *)(pfVar1 + 0x29) = 0;
+    *(undefined8 *)(pfVar1 + -0x10) = 0;
+    *(undefined8 *)(pfVar1 + 0x2b) = 0;
+    *(undefined8 *)(pfVar1 + 0x2d) = 0;
+    *(undefined8 *)(pfVar1 + -0x1f) = 0;
+    *(undefined8 *)(pfVar1 + 0x2f) = 0;
+    *(undefined8 *)(pfVar1 + 0x31) = 0;
+    *(undefined8 *)(pfVar1 + -0xe) = 0;
+    *(undefined8 *)(pfVar1 + 0x33) = 0;
+    *(undefined8 *)(pfVar1 + 0x35) = 0;
+    pfVar1[-0x1d] = 0.0;
+    *(undefined8 *)(pfVar1 + 0x37) = 0;
+    *(undefined8 *)(pfVar1 + 0x39) = 0;
+    if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pfVar2[0x3b] = 0.0;
-    if (3 < uVar3) break;
-    pfVar2[0x3c] = 0.0;
-    uVar3 = uVar3 + 1;
-    pfVar2 = pfVar2 + 0x9090;
-    if (3 < uVar3) {
-      pfVar2 = &(param_1->inputs).m_elements[0].interpolator.resampleFilterState[1].x2;
+    pfVar1[0x3b] = 0.0;
+    if (3 < uVar2) break;
+    pfVar1[0x3c] = 0.0;
+    uVar2 = uVar2 + 1;
+    pfVar1 = pfVar1 + 0x9090;
+    if (3 < uVar2) {
+      pfVar1 = &(mixer->inputs).m_elements[0].interpolator.resampleFilterState[1].x2;
       while( true ) {
-        pfVar2[-0x8046] = 1.43493e-42;
-        if (1 < uVar4) {
+        pfVar1[-0x8046] = 1.43493e-42;
+        if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        *(undefined8 *)(pfVar2 + -0x35) = 0;
-        AD_InterlockedExchange((long *)(pfVar2 + -0x33),0);
-        if (1 < uVar4) {
+        *(undefined8 *)(pfVar1 + -0x35) = 0;
+        AD_InterlockedExchange((long *)(pfVar1 + -0x33),0);
+        if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        *(undefined8 *)(pfVar2 + -0x2d) = 0;
-        *(undefined8 *)(pfVar2 + -0xc) = 0;
-        *(undefined8 *)(pfVar2 + -0x1c) = 0;
-        *(undefined8 *)(pfVar2 + -5) = 0;
-        *(undefined8 *)(pfVar2 + -3) = 0;
-        *(undefined8 *)(pfVar2 + -0x2b) = 0;
-        ((AD_BiquadState *)(pfVar2 + -1))->x1 = 0.0;
-        ((AD_BiquadState *)(pfVar2 + -1))->x2 = 0.0;
-        *(undefined8 *)(pfVar2 + 1) = 0;
-        *(undefined8 *)(pfVar2 + -0x1a) = 0;
-        *(undefined8 *)(pfVar2 + 3) = 0;
-        *(undefined8 *)(pfVar2 + 5) = 0;
-        *(undefined8 *)(pfVar2 + -0x29) = 0;
-        *(undefined8 *)(pfVar2 + 7) = 0;
-        *(undefined8 *)(pfVar2 + 9) = 0;
-        *(undefined8 *)(pfVar2 + -0x18) = 0;
-        *(undefined8 *)(pfVar2 + 0xb) = 0;
-        *(undefined8 *)(pfVar2 + 0xd) = 0;
-        *(undefined8 *)(pfVar2 + -0x27) = 0;
-        *(undefined8 *)(pfVar2 + 0xf) = 0;
-        *(undefined8 *)(pfVar2 + 0x11) = 0;
-        *(undefined8 *)(pfVar2 + -0x16) = 0;
-        *(undefined8 *)(pfVar2 + 0x13) = 0;
-        *(undefined8 *)(pfVar2 + 0x15) = 0;
-        *(undefined8 *)(pfVar2 + -0x25) = 0;
-        *(undefined8 *)(pfVar2 + 0x17) = 0;
-        *(undefined8 *)(pfVar2 + 0x19) = 0;
-        *(undefined8 *)(pfVar2 + -0x14) = 0;
-        *(undefined8 *)(pfVar2 + 0x1b) = 0;
-        *(undefined8 *)(pfVar2 + 0x1d) = 0;
-        *(undefined8 *)(pfVar2 + -0x23) = 0;
-        *(undefined8 *)(pfVar2 + 0x1f) = 0;
-        *(undefined8 *)(pfVar2 + 0x21) = 0;
-        *(undefined8 *)(pfVar2 + -0x12) = 0;
-        *(undefined8 *)(pfVar2 + 0x23) = 0;
-        *(undefined8 *)(pfVar2 + 0x25) = 0;
-        *(undefined8 *)(pfVar2 + -0x21) = 0;
-        *(undefined8 *)(pfVar2 + 0x27) = 0;
-        *(undefined8 *)(pfVar2 + 0x29) = 0;
-        *(undefined8 *)(pfVar2 + -0x10) = 0;
-        *(undefined8 *)(pfVar2 + 0x2b) = 0;
-        *(undefined8 *)(pfVar2 + 0x2d) = 0;
-        *(undefined8 *)(pfVar2 + -0x1f) = 0;
-        *(undefined8 *)(pfVar2 + 0x2f) = 0;
-        *(undefined8 *)(pfVar2 + 0x31) = 0;
-        *(undefined8 *)(pfVar2 + -0xe) = 0;
-        *(undefined8 *)(pfVar2 + 0x33) = 0;
-        *(undefined8 *)(pfVar2 + 0x35) = 0;
-        pfVar2[-0x1d] = 0.0;
-        *(undefined8 *)(pfVar2 + 0x37) = 0;
-        *(undefined8 *)(pfVar2 + 0x39) = 0;
-        if (1 < uVar4) {
+        *(undefined8 *)(pfVar1 + -0x2d) = 0;
+        *(undefined8 *)(pfVar1 + -0xc) = 0;
+        *(undefined8 *)(pfVar1 + -0x1c) = 0;
+        *(undefined8 *)(pfVar1 + -5) = 0;
+        *(undefined8 *)(pfVar1 + -3) = 0;
+        *(undefined8 *)(pfVar1 + -0x2b) = 0;
+        ((AD_BiquadState *)(pfVar1 + -1))->x1 = 0.0;
+        ((AD_BiquadState *)(pfVar1 + -1))->x2 = 0.0;
+        *(undefined8 *)(pfVar1 + 1) = 0;
+        *(undefined8 *)(pfVar1 + -0x1a) = 0;
+        *(undefined8 *)(pfVar1 + 3) = 0;
+        *(undefined8 *)(pfVar1 + 5) = 0;
+        *(undefined8 *)(pfVar1 + -0x29) = 0;
+        *(undefined8 *)(pfVar1 + 7) = 0;
+        *(undefined8 *)(pfVar1 + 9) = 0;
+        *(undefined8 *)(pfVar1 + -0x18) = 0;
+        *(undefined8 *)(pfVar1 + 0xb) = 0;
+        *(undefined8 *)(pfVar1 + 0xd) = 0;
+        *(undefined8 *)(pfVar1 + -0x27) = 0;
+        *(undefined8 *)(pfVar1 + 0xf) = 0;
+        *(undefined8 *)(pfVar1 + 0x11) = 0;
+        *(undefined8 *)(pfVar1 + -0x16) = 0;
+        *(undefined8 *)(pfVar1 + 0x13) = 0;
+        *(undefined8 *)(pfVar1 + 0x15) = 0;
+        *(undefined8 *)(pfVar1 + -0x25) = 0;
+        *(undefined8 *)(pfVar1 + 0x17) = 0;
+        *(undefined8 *)(pfVar1 + 0x19) = 0;
+        *(undefined8 *)(pfVar1 + -0x14) = 0;
+        *(undefined8 *)(pfVar1 + 0x1b) = 0;
+        *(undefined8 *)(pfVar1 + 0x1d) = 0;
+        *(undefined8 *)(pfVar1 + -0x23) = 0;
+        *(undefined8 *)(pfVar1 + 0x1f) = 0;
+        *(undefined8 *)(pfVar1 + 0x21) = 0;
+        *(undefined8 *)(pfVar1 + -0x12) = 0;
+        *(undefined8 *)(pfVar1 + 0x23) = 0;
+        *(undefined8 *)(pfVar1 + 0x25) = 0;
+        *(undefined8 *)(pfVar1 + -0x21) = 0;
+        *(undefined8 *)(pfVar1 + 0x27) = 0;
+        *(undefined8 *)(pfVar1 + 0x29) = 0;
+        *(undefined8 *)(pfVar1 + -0x10) = 0;
+        *(undefined8 *)(pfVar1 + 0x2b) = 0;
+        *(undefined8 *)(pfVar1 + 0x2d) = 0;
+        *(undefined8 *)(pfVar1 + -0x1f) = 0;
+        *(undefined8 *)(pfVar1 + 0x2f) = 0;
+        *(undefined8 *)(pfVar1 + 0x31) = 0;
+        *(undefined8 *)(pfVar1 + -0xe) = 0;
+        *(undefined8 *)(pfVar1 + 0x33) = 0;
+        *(undefined8 *)(pfVar1 + 0x35) = 0;
+        pfVar1[-0x1d] = 0.0;
+        *(undefined8 *)(pfVar1 + 0x37) = 0;
+        *(undefined8 *)(pfVar1 + 0x39) = 0;
+        if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        pfVar2[0x3b] = 0.0;
-        if (1 < uVar4) break;
-        pfVar2[0x3c] = 0.0;
-        uVar4 = uVar4 + 1;
-        pfVar2 = pfVar2 + 0x8190;
-        if (1 < uVar4) {
+        pfVar1[0x3b] = 0.0;
+        if (1 < uVar3) break;
+        pfVar1[0x3c] = 0.0;
+        uVar3 = uVar3 + 1;
+        pfVar1 = pfVar1 + 0x8190;
+        if (1 < uVar3) {
           return;
         }
       }
@@ -2089,68 +2082,70 @@ void __cdecl AD_DestroyMasterBusMixer(AD_MasterBusMixer *param_1)
 
 void __cdecl
 AD_ConnectMasterBusMixer
-          (AD_MasterBusMixer *param_1,_func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_2,
-          _func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_3,CPUAffinity param_4)
+          (AD_MasterBusMixer *mixer,
+          _func___cdecl_void_AD_MixerServiceCallbackData_ptr *mixerCallback,
+          _func___cdecl_void_AD_MixerServiceCallbackData_ptr *voiceChatCallback,
+          CPUAffinity threadAffinity)
 
 {
   Name NVar1;
-  AD_ThreadContext *pAVar2;
-  uint uVar3;
-  Name NVar4;
-  AD_MasterBusMixerDeviceState *pAVar5;
+  AD_ThreadContext *target;
+  uint uVar2;
+  Name threadName;
+  AD_MasterBusMixerDeviceState *pAVar3;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
+  if (mixerCallback == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"mixerCallback != nullptr","mixerCallback != nullptr");
   }
-  if (param_3 == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
+  if (voiceChatCallback == (_func___cdecl_void_AD_MixerServiceCallbackData_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x2b3,
                        ASSERT_TYPE_ASSERT,"voiceChatCallback != nullptr",
                        "voiceChatCallback != nullptr");
   }
-  pAVar5 = &(param_1->outputs).m_elements[0].currentState;
-  uVar3 = 0;
+  pAVar3 = &(mixer->outputs).m_elements[0].currentState;
+  uVar2 = 0;
   while( true ) {
-    if (3 < uVar3) {
+    if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pAVar5[-1] = Inactive;
-    if (3 < uVar3) break;
-    *pAVar5 = Inactive;
-    uVar3 = uVar3 + 1;
-    pAVar5 = pAVar5 + 0x9090;
-    if (uVar3 == 4) {
-      pAVar5 = &(param_1->inputs).m_elements[0].currentState;
+    pAVar3[-1] = Inactive;
+    if (3 < uVar2) break;
+    *pAVar3 = Inactive;
+    uVar2 = uVar2 + 1;
+    pAVar3 = pAVar3 + 0x9090;
+    if (uVar2 == 4) {
+      pAVar3 = &(mixer->inputs).m_elements[0].currentState;
       NVar1 = Interface;
       while( true ) {
-        NVar4 = NVar1;
-        if (Mixer < NVar4) {
+        threadName = NVar1;
+        if (Mixer < threadName) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        pAVar5[-1] = Inactive;
-        if (Mixer < NVar4) break;
-        *pAVar5 = Inactive;
-        pAVar5 = pAVar5 + 0x8190;
-        NVar1 = NVar4 + Mixer;
-        if (NVar4 + Mixer == Max) {
-          param_1->mixerCallback = param_2;
-          param_1->voiceChatCallback = param_3;
-          pAVar2 = AD_InitThread(NVar4,param_1,0,AD_MixerThread,AD_MixerThreadTerminator,Highest,
-                                 param_4,InitCOMMultithreaded);
-          param_1->mixerThread = pAVar2;
-          if (pAVar2 != (AD_ThreadContext *)0x0) {
-            AD_SpawnThread(pAVar2);
+        pAVar3[-1] = Inactive;
+        if (Mixer < threadName) break;
+        *pAVar3 = Inactive;
+        pAVar3 = pAVar3 + 0x8190;
+        NVar1 = threadName + Mixer;
+        if (threadName + Mixer == Max) {
+          mixer->mixerCallback = mixerCallback;
+          mixer->voiceChatCallback = voiceChatCallback;
+          target = AD_InitThread(threadName,mixer,0,AD_MixerThread,AD_MixerThreadTerminator,Highest,
+                                 threadAffinity,InitCOMMultithreaded);
+          mixer->mixerThread = target;
+          if (target != (AD_ThreadContext *)0x0) {
+            AD_SpawnThread(target);
           }
           return;
         }
@@ -2172,16 +2167,16 @@ AD_ConnectMasterBusMixer
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_DisconnectMasterBusMixer(AD_MasterBusMixer *param_1)
+void __cdecl AD_DisconnectMasterBusMixer(AD_MasterBusMixer *mixer)
 
 {
-  AD_ThreadContext *pAVar1;
+  AD_ThreadContext *target;
   
-  pAVar1 = param_1->mixerThread;
-  if (pAVar1 != (AD_ThreadContext *)0x0) {
-    AD_TerminateThread(pAVar1);
-    AD_CleanupThread(pAVar1);
-    param_1->mixerThread = (AD_ThreadContext *)0x0;
+  target = mixer->mixerThread;
+  if (target != (AD_ThreadContext *)0x0) {
+    AD_TerminateThread(target);
+    AD_CleanupThread(target);
+    mixer->mixerThread = (AD_ThreadContext *)0x0;
   }
   return;
 }
@@ -2193,15 +2188,15 @@ void __cdecl AD_DisconnectMasterBusMixer(AD_MasterBusMixer *param_1)
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_PrimeMasterBusMixer(AD_MasterBusMixer *param_1)
+void __cdecl AD_PrimeMasterBusMixer(AD_MasterBusMixer *mixer)
 
 {
-  if ((param_1->mixerThreadSignals).event == (AD_Event *)0x0) {
+  if ((mixer->mixerThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  AD_SignalEventFlags((param_1->mixerThreadSignals).event,4);
+  AD_SignalEventFlags((mixer->mixerThreadSignals).event,4);
   return;
 }
 
@@ -2214,44 +2209,44 @@ void __cdecl AD_PrimeMasterBusMixer(AD_MasterBusMixer *param_1)
 
 bool __cdecl
 AD_MasterBusMixer_ServiceOutputBus<AD_OutputEndpointView,AD_MasterBusMixerOutput>
-          (AD_OutputEndpointView *param_1,AD_MasterBusMixerOutput *param_2,float *param_3,
-          float *param_4)
+          (AD_OutputEndpointView *opView,AD_MasterBusMixerOutput *output,float *scratchBuffer,
+          float *remixScratchBuffer)
 
 {
-  AD_MixBed AVar1;
-  AD_MixBed AVar2;
-  AD_MixBed_Channel_Count AVar3;
-  uint uVar4;
-  AD_MixBed_Channel_Count AVar5;
+  AD_MixBed mixBed;
+  AD_MixBed mixBed_00;
+  AD_MixBed_Channel_Count numChannels;
+  uint frames;
+  AD_MixBed_Channel_Count AVar1;
   
-  AVar1 = param_1->mixBed;
-  AVar3 = AD_MixBedToChannelCount(AVar1);
-  if (param_2->currentState == Active) {
-    uVar4 = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
-                      (&param_2->interpolator,48000,param_1->rate,param_1->numFrames);
-    if (uVar4 == 0) {
+  mixBed = opView->mixBed;
+  numChannels = AD_MixBedToChannelCount(mixBed);
+  if (output->currentState == Active) {
+    frames = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
+                       (&output->interpolator,48000,opView->rate,opView->numFrames);
+    if (frames == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                          0x310,ASSERT_TYPE_ASSERT,"framesNeeded > 0","framesNeeded > 0");
     }
-    AVar2 = param_2->mixBed;
-    AVar5 = AD_MixBedToChannelCount(AVar2);
-    if (uVar4 <= (*(uint *)&(param_2->ringBuffer).field_0x2002c >> 2) / AVar5) {
-      if (0x800 < uVar4) {
+    mixBed_00 = output->mixBed;
+    AVar1 = AD_MixBedToChannelCount(mixBed_00);
+    if (frames <= (*(uint *)&(output->ringBuffer).field_0x2002c >> 2) / AVar1) {
+      if (0x800 < frames) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x318,ASSERT_TYPE_ASSERT,"framesNeeded <= AD_MixerBufferFrames",
                            "framesNeeded <= AD_MixerBufferFrames");
       }
-      if (param_1->numFrames < 0x801) {
-        AD_StaticSampleRingBuffer<32768,32>::Read(&param_2->ringBuffer,param_3,AVar5 * uVar4);
-        if (AVar2 != AVar1) {
-          AD_ConvertMixBedFrames(AVar2,AVar1,uVar4,param_3,param_4);
-          param_3 = param_4;
+      if (opView->numFrames < 0x801) {
+        AD_StaticSampleRingBuffer<32768,32>::Read(&output->ringBuffer,scratchBuffer,AVar1 * frames);
+        if (mixBed_00 != mixBed) {
+          AD_ConvertMixBedFrames(mixBed_00,mixBed,frames,scratchBuffer,remixScratchBuffer);
+          scratchBuffer = remixScratchBuffer;
         }
         AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                  (&param_2->interpolator,AVar3,param_3,uVar4,param_1->interleavedBuffer,
-                   param_1->numFrames,48000,param_1->rate);
+                  (&output->interpolator,numChannels,scratchBuffer,frames,opView->interleavedBuffer,
+                   opView->numFrames,48000,opView->rate);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -2260,7 +2255,7 @@ AD_MasterBusMixer_ServiceOutputBus<AD_OutputEndpointView,AD_MasterBusMixerOutput
                          "opView->numFrames <= AD_MixerBufferFrames");
     }
   }
-  memset(param_1->interleavedBuffer,0,(ulonglong)(param_1->numFrames * AVar3 * 4));
+  memset(opView->interleavedBuffer,0,(ulonglong)(opView->numFrames * numChannels * 4));
   return false;
 }
 
@@ -2273,55 +2268,58 @@ AD_MasterBusMixer_ServiceOutputBus<AD_OutputEndpointView,AD_MasterBusMixerOutput
 
 uint __cdecl
 AD_MasterBusMixer_ServiceOutputBus_BestEffort<AD_OutputEndpointView,AD_MasterBusMixerOutput>
-          (AD_OutputEndpointView *param_1,AD_MasterBusMixerOutput *param_2,float *param_3,
-          float *param_4)
+          (AD_OutputEndpointView *opView,AD_MasterBusMixerOutput *output,float *scratchBuffer,
+          float *remixScratchBuffer)
 
 {
   AD_InterleavedFrameInterpolator<16> *this;
-  AD_MixBed AVar1;
-  uint uVar2;
-  AD_MixBed AVar3;
-  AD_MixBed_Channel_Count AVar4;
-  uint uVar5;
-  uint uVar6;
-  uint uVar7;
+  AD_MixBed mixBed;
+  uint numDestFrames;
+  AD_MixBed mixBed_00;
+  AD_MixBed_Channel_Count AVar1;
+  uint numSrcFrames;
+  uint numDestFrames_00;
+  uint frames;
   
-  if (param_2->currentState == Active) {
-    AVar1 = param_2->mixBed;
-    AVar4 = AD_MixBedToChannelCount(AVar1);
-    uVar5 = (*(uint *)&(param_2->ringBuffer).field_0x2002c >> 2) / AVar4;
-    if (uVar5 != 0) {
-      this = &param_2->interpolator;
-      uVar6 = AD_InterleavedFrameInterpolator<16>::GetFramesForSrc(this,uVar5,48000,param_1->rate);
-      uVar2 = param_1->numFrames;
-      uVar7 = uVar5;
-      if (uVar2 < uVar6) {
-        uVar7 = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
-                          (this,48000,param_1->rate,uVar2);
-        uVar6 = uVar2;
+  if (output->currentState == Active) {
+    mixBed = output->mixBed;
+    AVar1 = AD_MixBedToChannelCount(mixBed);
+    numSrcFrames = (*(uint *)&(output->ringBuffer).field_0x2002c >> 2) / AVar1;
+    if (numSrcFrames != 0) {
+      this = &output->interpolator;
+      numDestFrames_00 =
+           AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
+                     (this,numSrcFrames,48000,opView->rate);
+      numDestFrames = opView->numFrames;
+      frames = numSrcFrames;
+      if (numDestFrames < numDestFrames_00) {
+        frames = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
+                           (this,48000,opView->rate,numDestFrames);
+        numDestFrames_00 = numDestFrames;
       }
-      if (0x800 < uVar6) {
+      if (0x800 < numDestFrames_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x34a,ASSERT_TYPE_ASSERT,"framesProduced <= AD_MixerBufferFrames",
                            "framesProduced <= AD_MixerBufferFrames");
       }
-      if (uVar5 < uVar7) {
+      if (numSrcFrames < frames) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x34b,ASSERT_TYPE_ASSERT,"framesNeeded <= framesAvail",
                            "framesNeeded <= framesAvail");
       }
-      AD_StaticSampleRingBuffer<32768,32>::Read(&param_2->ringBuffer,param_3,uVar7 * AVar4);
-      AVar3 = param_1->mixBed;
-      AVar4 = AD_MixBedToChannelCount(AVar3);
-      if (AVar1 != AVar3) {
-        AD_ConvertMixBedFrames(AVar1,AVar3,uVar7,param_3,param_4);
-        param_3 = param_4;
+      AD_StaticSampleRingBuffer<32768,32>::Read(&output->ringBuffer,scratchBuffer,frames * AVar1);
+      mixBed_00 = opView->mixBed;
+      AVar1 = AD_MixBedToChannelCount(mixBed_00);
+      if (mixBed != mixBed_00) {
+        AD_ConvertMixBedFrames(mixBed,mixBed_00,frames,scratchBuffer,remixScratchBuffer);
+        scratchBuffer = remixScratchBuffer;
       }
       AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                (this,AVar4,param_3,uVar7,param_1->interleavedBuffer,uVar6,48000,param_1->rate);
-      return uVar6;
+                (this,AVar1,scratchBuffer,frames,opView->interleavedBuffer,numDestFrames_00,48000,
+                 opView->rate);
+      return numDestFrames_00;
     }
   }
   return 0;
@@ -2335,42 +2333,43 @@ AD_MasterBusMixer_ServiceOutputBus_BestEffort<AD_OutputEndpointView,AD_MasterBus
 
 void __cdecl
 AD_MasterBusMixer_ServiceInputBus
-          (AD_InputEndpointView *param_1,AD_MasterBusMixerInput *param_2,float *param_3,
-          float *param_4)
+          (AD_InputEndpointView *ipView,AD_MasterBusMixerInput *input,float *scratchBuffer,
+          float *__formal)
 
 {
-  uint uVar1;
-  code *pcVar2;
-  uint uVar3;
-  AD_LogCategory AVar4;
+  uint numSrcFrames;
+  code *pcVar1;
+  uint numDestFrames;
+  AD_LogCategory AVar2;
   
-  if (param_1->numChannels != 1) {
+  if (ipView->numChannels != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"ipView->numChannels == AD_MixerBufferMaxInputChannels",
                        "ipView->numChannels == AD_MixerBufferMaxInputChannels");
   }
-  if (param_2->currentState == Active) {
-    uVar1 = param_1->numFrames;
-    uVar3 = AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
-                      (&param_2->interpolator,uVar1,param_1->rate,48000);
-    if ((uint)(*(int *)&(param_2->ringBuffer).field_0x20020 -
-              *(int *)&(param_2->ringBuffer).field_0x2002c) >> 2 < uVar3) {
+  if (input->currentState == Active) {
+    numSrcFrames = ipView->numFrames;
+    numDestFrames =
+         AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
+                   (&input->interpolator,numSrcFrames,ipView->rate,48000);
+    if ((uint)(*(int *)&(input->ringBuffer).field_0x20020 -
+              *(int *)&(input->ringBuffer).field_0x2002c) >> 2 < numDestFrames) {
       AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp","898",Trace
                   ,"Input overflow for endpoint %d! Free %d, have %d");
-      AVar4 = AD_GetLogBreakLevel();
-      if (AVar4 == Trace) {
-        pcVar2 = (code *)swi(3);
-        (*pcVar2)();
+      AVar2 = AD_GetLogBreakLevel();
+      if (AVar2 == Trace) {
+        pcVar1 = (code *)swi(3);
+        (*pcVar1)();
         return;
       }
-      param_2->overflowed = true;
+      input->overflowed = true;
     }
     else {
       AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                (&param_2->interpolator,param_1->numChannels,param_1->interleavedBuffer,uVar1,
-                 param_3,uVar3,param_1->rate,48000);
-      AD_StaticSampleRingBuffer<32768,32>::Write(&param_2->ringBuffer,param_3,uVar3);
+                (&input->interpolator,ipView->numChannels,ipView->interleavedBuffer,numSrcFrames,
+                 scratchBuffer,numDestFrames,ipView->rate,48000);
+      AD_StaticSampleRingBuffer<32768,32>::Write(&input->ringBuffer,scratchBuffer,numDestFrames);
     }
   }
   return;
@@ -2385,23 +2384,22 @@ AD_MasterBusMixer_ServiceInputBus
 
 void __cdecl
 AD_MasterBusMixer_UpdateInputEndpointStatus
-          (AD_MasterBusMixer *param_1,AD_InputEndpoints param_2,AD_MasterBusMixerDeviceState param_3
-          )
+          (AD_MasterBusMixer *mixer,AD_InputEndpoints type,AD_MasterBusMixerDeviceState newState)
 
 {
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x38d,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (Voice_1 < param_2) {
+  if (Voice_1 < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  if ((param_1->inputs).m_elements[param_2].pendingState != param_3) {
-    AD_InterleavedFrameInterpolator<16>::Reset(&(param_1->inputs).m_elements[param_2].interpolator);
-    (param_1->inputs).m_elements[param_2].pendingState = param_3;
+  if ((mixer->inputs).m_elements[type].pendingState != newState) {
+    AD_InterleavedFrameInterpolator<16>::Reset(&(mixer->inputs).m_elements[type].interpolator);
+    (mixer->inputs).m_elements[type].pendingState = newState;
   }
   return;
 }
@@ -2415,33 +2413,32 @@ AD_MasterBusMixer_UpdateInputEndpointStatus
 
 void __cdecl
 AD_MasterBusMixer_UpdateOutputEndpointStatus
-          (AD_MasterBusMixer *param_1,AD_OutputEndpoints param_2,
-          AD_MasterBusMixerDeviceState param_3)
+          (AD_MasterBusMixer *mixer,AD_OutputEndpoints type,AD_MasterBusMixerDeviceState newState)
 
 {
   uint uVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint numSamples;
+  longlong lVar2;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 < Invalid) {
-    if ((param_1->outputs).m_elements[param_2].pendingState != param_3) {
-      if (param_2 < Main_Count) {
+  if (type < Invalid) {
+    if ((mixer->outputs).m_elements[type].pendingState != newState) {
+      if (type < Main_Count) {
         uVar1 = 0;
-        lVar3 = 0;
+        lVar2 = 0;
         do {
           if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28
                                ,ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
           }
-          uVar2 = *(uint *)((longlong)(param_1->outputs).m_elements[0].interpolator.histA +
-                           lVar3 + -0x1c) >> 2;
-          if (uVar2 != 0) {
+          numSamples = *(uint *)((longlong)(mixer->outputs).m_elements[0].interpolator.histA +
+                                lVar2 + -0x1c) >> 2;
+          if (numSamples != 0) {
             if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",
@@ -2449,20 +2446,20 @@ AD_MasterBusMixer_UpdateOutputEndpointStatus
             }
             AD_StaticSampleRingBuffer<32768,32>::Skip
                       ((AD_StaticSampleRingBuffer<32768,32> *)
-                       (&(param_1->outputs).m_elements[0].ringBuffer.field_0x0 + lVar3),uVar2);
+                       (&(mixer->outputs).m_elements[0].ringBuffer.field_0x0 + lVar2),numSamples);
           }
           uVar1 = uVar1 + 1;
-          lVar3 = lVar3 + 0x24240;
+          lVar2 = lVar2 + 0x24240;
         } while (uVar1 < 2);
       }
       else {
-        uVar1 = *(uint *)&(param_1->outputs).m_elements[param_2].ringBuffer.field_0x2002c >> 2;
+        uVar1 = *(uint *)&(mixer->outputs).m_elements[type].ringBuffer.field_0x2002c >> 2;
         if (uVar1 != 0) {
           AD_StaticSampleRingBuffer<32768,32>::Skip
-                    (&(param_1->outputs).m_elements[param_2].ringBuffer,uVar1);
+                    (&(mixer->outputs).m_elements[type].ringBuffer,uVar1);
         }
       }
-      (param_1->outputs).m_elements[param_2].pendingState = param_3;
+      (mixer->outputs).m_elements[type].pendingState = newState;
     }
     return;
   }
@@ -2480,59 +2477,61 @@ AD_MasterBusMixer_UpdateOutputEndpointStatus
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
 void __cdecl
-AD_MasterBusMixer_ServiceInputEndpoint(AD_MasterBusMixer *param_1,AD_InputEndpointView *param_2)
+AD_MasterBusMixer_ServiceInputEndpoint(AD_MasterBusMixer *mixer,AD_InputEndpointView *ipView)
 
 {
-  undefined1 *puVar1;
+  undefined1 *dest;
   AD_InterleavedFrameInterpolator<16> *this;
   AD_StaticSampleRingBuffer<32768,32> *this_00;
-  AD_InputEndpoints AVar2;
-  uint uVar3;
-  code *pcVar4;
-  uint uVar5;
-  AD_LogCategory AVar6;
+  AD_InputEndpoints AVar1;
+  uint numSrcFrames;
+  code *pcVar2;
+  uint numDestFrames;
+  AD_LogCategory AVar3;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3d4,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_InputEndpointView *)0x0) {
+  if (ipView == (AD_InputEndpointView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3d5,
                        ASSERT_TYPE_ASSERT,"ipView != nullptr","ipView != nullptr");
   }
-  AVar2 = param_2->type;
-  puVar1 = &(param_1->mainOutputScratchBuffer).field_0x20;
-  if (Voice_1 < AVar2) {
+  AVar1 = ipView->type;
+  dest = &(mixer->mainOutputScratchBuffer).field_0x20;
+  if (Voice_1 < AVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  if (param_2->numChannels == 1) {
-    if ((param_1->inputs).m_elements[AVar2].currentState == Active) {
-      uVar3 = param_2->numFrames;
-      this = &(param_1->inputs).m_elements[AVar2].interpolator;
-      uVar5 = AD_InterleavedFrameInterpolator<16>::GetFramesForSrc(this,uVar3,param_2->rate,48000);
-      this_00 = &(param_1->inputs).m_elements[AVar2].ringBuffer;
+  if (ipView->numChannels == 1) {
+    if ((mixer->inputs).m_elements[AVar1].currentState == Active) {
+      numSrcFrames = ipView->numFrames;
+      this = &(mixer->inputs).m_elements[AVar1].interpolator;
+      numDestFrames =
+           AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
+                     (this,numSrcFrames,ipView->rate,48000);
+      this_00 = &(mixer->inputs).m_elements[AVar1].ringBuffer;
       if ((uint)(*(int *)&this_00->field_0x20020 -
-                *(int *)&(param_1->inputs).m_elements[AVar2].ringBuffer.field_0x2002c) >> 2 < uVar5)
-      {
+                *(int *)&(mixer->inputs).m_elements[AVar1].ringBuffer.field_0x2002c) >> 2 <
+          numDestFrames) {
         AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp","898",
                     Trace,"Input overflow for endpoint %d! Free %d, have %d");
-        AVar6 = AD_GetLogBreakLevel();
-        if (AVar6 == Trace) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+        AVar3 = AD_GetLogBreakLevel();
+        if (AVar3 == Trace) {
+          pcVar2 = (code *)swi(3);
+          (*pcVar2)();
           return;
         }
-        (param_1->inputs).m_elements[AVar2].overflowed = true;
+        (mixer->inputs).m_elements[AVar1].overflowed = true;
       }
       else {
         AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                  (this,param_2->numChannels,param_2->interleavedBuffer,uVar3,(float *)puVar1,uVar5,
-                   param_2->rate,48000);
-        AD_StaticSampleRingBuffer<32768,32>::Write(this_00,(float *)puVar1,uVar5);
+                  (this,ipView->numChannels,ipView->interleavedBuffer,numSrcFrames,(float *)dest,
+                   numDestFrames,ipView->rate,48000);
+        AD_StaticSampleRingBuffer<32768,32>::Write(this_00,(float *)dest,numDestFrames);
       }
     }
     return;
@@ -2552,68 +2551,68 @@ AD_MasterBusMixer_ServiceInputEndpoint(AD_MasterBusMixer *param_1,AD_InputEndpoi
 /* WARNING: Enum "AD_MixBed_Channel_Count": Some values do not have unique names */
 
 bool __cdecl
-AD_MasterBusMixer_ServiceOutputEndpoint(AD_MasterBusMixer *param_1,AD_OutputEndpointView *param_2)
+AD_MasterBusMixer_ServiceOutputEndpoint(AD_MasterBusMixer *mixer,AD_OutputEndpointView *opView)
 
 {
-  undefined1 *puVar1;
+  undefined1 *outgoingBuffer;
   AD_InterleavedFrameInterpolator<16> *this;
-  AD_OutputEndpoints AVar2;
-  AD_MixBed AVar3;
-  AD_MixBed AVar4;
-  AD_MixBed_Channel_Count AVar5;
-  uint uVar6;
-  AD_MixBed_Channel_Count AVar7;
-  float *pfVar8;
+  AD_OutputEndpoints AVar1;
+  AD_MixBed mixBed;
+  AD_MixBed mixBed_00;
+  AD_MixBed_Channel_Count numChannels;
+  uint frames;
+  AD_MixBed_Channel_Count AVar2;
+  float *destData;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_OutputEndpointView *)0x0) {
+  if (opView == (AD_OutputEndpointView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,"opView != nullptr","opView != nullptr");
   }
-  AVar2 = param_2->type;
-  puVar1 = &(param_1->mainOutputRemixScratchBuffer).field_0x20;
-  pfVar8 = (float *)&(param_1->mainOutputScratchBuffer).field_0x20;
-  if (Voice_1 < AVar2) {
+  AVar1 = opView->type;
+  outgoingBuffer = &(mixer->mainOutputRemixScratchBuffer).field_0x20;
+  destData = (float *)&(mixer->mainOutputScratchBuffer).field_0x20;
+  if (Voice_1 < AVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  AVar3 = param_2->mixBed;
-  AVar5 = AD_MixBedToChannelCount(AVar3);
-  if ((param_1->outputs).m_elements[AVar2].currentState == Active) {
-    this = &(param_1->outputs).m_elements[AVar2].interpolator;
-    uVar6 = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
-                      (this,48000,param_2->rate,param_2->numFrames);
-    if (uVar6 == 0) {
+  mixBed = opView->mixBed;
+  numChannels = AD_MixBedToChannelCount(mixBed);
+  if ((mixer->outputs).m_elements[AVar1].currentState == Active) {
+    this = &(mixer->outputs).m_elements[AVar1].interpolator;
+    frames = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
+                       (this,48000,opView->rate,opView->numFrames);
+    if (frames == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                          0x310,ASSERT_TYPE_ASSERT,"framesNeeded > 0","framesNeeded > 0");
     }
-    AVar4 = (param_1->outputs).m_elements[AVar2].mixBed;
-    AVar7 = AD_MixBedToChannelCount(AVar4);
-    if (uVar6 <= (*(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x2002c >> 2) /
-                 AVar7) {
-      if (0x800 < uVar6) {
+    mixBed_00 = (mixer->outputs).m_elements[AVar1].mixBed;
+    AVar2 = AD_MixBedToChannelCount(mixBed_00);
+    if (frames <= (*(uint *)&(mixer->outputs).m_elements[AVar1].ringBuffer.field_0x2002c >> 2) /
+                  AVar2) {
+      if (0x800 < frames) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x318,ASSERT_TYPE_ASSERT,"framesNeeded <= AD_MixerBufferFrames",
                            "framesNeeded <= AD_MixerBufferFrames");
       }
-      if (param_2->numFrames < 0x801) {
+      if (opView->numFrames < 0x801) {
         AD_StaticSampleRingBuffer<32768,32>::Read
-                  (&(param_1->outputs).m_elements[AVar2].ringBuffer,pfVar8,AVar7 * uVar6);
-        if (AVar4 != AVar3) {
-          AD_ConvertMixBedFrames(AVar4,AVar3,uVar6,pfVar8,(float *)puVar1);
-          pfVar8 = (float *)puVar1;
+                  (&(mixer->outputs).m_elements[AVar1].ringBuffer,destData,AVar2 * frames);
+        if (mixBed_00 != mixBed) {
+          AD_ConvertMixBedFrames(mixBed_00,mixBed,frames,destData,(float *)outgoingBuffer);
+          destData = (float *)outgoingBuffer;
         }
         AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                  (this,AVar5,pfVar8,uVar6,param_2->interleavedBuffer,param_2->numFrames,48000,
-                   param_2->rate);
+                  (this,numChannels,destData,frames,opView->interleavedBuffer,opView->numFrames,
+                   48000,opView->rate);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -2622,7 +2621,7 @@ AD_MasterBusMixer_ServiceOutputEndpoint(AD_MasterBusMixer *param_1,AD_OutputEndp
                          "opView->numFrames <= AD_MixerBufferFrames");
     }
   }
-  memset(param_2->interleavedBuffer,0,(ulonglong)(param_2->numFrames * AVar5 * 4));
+  memset(opView->interleavedBuffer,0,(ulonglong)(opView->numFrames * numChannels * 4));
   return false;
 }
 
@@ -2636,79 +2635,83 @@ AD_MasterBusMixer_ServiceOutputEndpoint(AD_MasterBusMixer *param_1,AD_OutputEndp
 
 uint __cdecl
 AD_MasterBusMixer_ServiceOutputEndpoint_BestEffort
-          (AD_MasterBusMixer *param_1,AD_OutputEndpointView *param_2)
+          (AD_MasterBusMixer *mixer,AD_OutputEndpointView *opView)
 
 {
-  undefined1 *puVar1;
+  undefined1 *outgoingBuffer;
   AD_InterleavedFrameInterpolator<16> *this;
-  AD_OutputEndpoints AVar2;
-  AD_MixBed AVar3;
-  uint uVar4;
-  AD_MixBed AVar5;
-  AD_MixBed_Channel_Count AVar6;
-  uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  float *pfVar10;
+  AD_OutputEndpoints AVar1;
+  AD_MixBed mixBed;
+  uint numDestFrames;
+  AD_MixBed mixBed_00;
+  AD_MixBed_Channel_Count AVar2;
+  uint numSrcFrames;
+  uint numDestFrames_00;
+  uint frames;
+  float *destData;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
-  if (param_2 == (AD_OutputEndpointView *)0x0) {
+  if (opView == (AD_OutputEndpointView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x3ee,
                        ASSERT_TYPE_ASSERT,"opView != nullptr","opView != nullptr");
   }
-  AVar2 = param_2->type;
-  puVar1 = &(param_1->mainOutputRemixScratchBuffer).field_0x20;
-  pfVar10 = (float *)&(param_1->mainOutputScratchBuffer).field_0x20;
-  if (Voice_1 < AVar2) {
+  AVar1 = opView->type;
+  outgoingBuffer = &(mixer->mainOutputRemixScratchBuffer).field_0x20;
+  destData = (float *)&(mixer->mainOutputScratchBuffer).field_0x20;
+  if (Voice_1 < AVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
-  if ((param_1->outputs).m_elements[AVar2].currentState == Active) {
-    AVar3 = (param_1->outputs).m_elements[AVar2].mixBed;
-    AVar6 = AD_MixBedToChannelCount(AVar3);
-    uVar7 = (*(uint *)&(param_1->outputs).m_elements[AVar2].ringBuffer.field_0x2002c >> 2) / AVar6;
-    uVar8 = 0;
-    if (uVar7 != 0) {
-      this = &(param_1->outputs).m_elements[AVar2].interpolator;
-      uVar8 = AD_InterleavedFrameInterpolator<16>::GetFramesForSrc(this,uVar7,48000,param_2->rate);
-      uVar4 = param_2->numFrames;
-      uVar9 = uVar7;
-      if (uVar4 < uVar8) {
-        uVar9 = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
-                          (&(param_1->outputs).m_elements[AVar2].interpolator,48000,param_2->rate,
-                           uVar4);
-        uVar8 = uVar4;
+  if ((mixer->outputs).m_elements[AVar1].currentState == Active) {
+    mixBed = (mixer->outputs).m_elements[AVar1].mixBed;
+    AVar2 = AD_MixBedToChannelCount(mixBed);
+    numSrcFrames = (*(uint *)&(mixer->outputs).m_elements[AVar1].ringBuffer.field_0x2002c >> 2) /
+                   AVar2;
+    numDestFrames_00 = 0;
+    if (numSrcFrames != 0) {
+      this = &(mixer->outputs).m_elements[AVar1].interpolator;
+      numDestFrames_00 =
+           AD_InterleavedFrameInterpolator<16>::GetFramesForSrc
+                     (this,numSrcFrames,48000,opView->rate);
+      numDestFrames = opView->numFrames;
+      frames = numSrcFrames;
+      if (numDestFrames < numDestFrames_00) {
+        frames = AD_InterleavedFrameInterpolator<16>::GetFramesForDest
+                           (&(mixer->outputs).m_elements[AVar1].interpolator,48000,opView->rate,
+                            numDestFrames);
+        numDestFrames_00 = numDestFrames;
       }
-      if (0x800 < uVar8) {
+      if (0x800 < numDestFrames_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x34a,ASSERT_TYPE_ASSERT,"framesProduced <= AD_MixerBufferFrames",
                            "framesProduced <= AD_MixerBufferFrames");
       }
-      if (uVar7 < uVar9) {
+      if (numSrcFrames < frames) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",
                            0x34b,ASSERT_TYPE_ASSERT,"framesNeeded <= framesAvail",
                            "framesNeeded <= framesAvail");
       }
       AD_StaticSampleRingBuffer<32768,32>::Read
-                (&(param_1->outputs).m_elements[AVar2].ringBuffer,pfVar10,uVar9 * AVar6);
-      AVar5 = param_2->mixBed;
-      AVar6 = AD_MixBedToChannelCount(AVar5);
-      if (AVar3 != AVar5) {
-        AD_ConvertMixBedFrames(AVar3,AVar5,uVar9,pfVar10,(float *)puVar1);
-        pfVar10 = (float *)puVar1;
+                (&(mixer->outputs).m_elements[AVar1].ringBuffer,destData,frames * AVar2);
+      mixBed_00 = opView->mixBed;
+      AVar2 = AD_MixBedToChannelCount(mixBed_00);
+      if (mixBed != mixBed_00) {
+        AD_ConvertMixBedFrames(mixBed,mixBed_00,frames,destData,(float *)outgoingBuffer);
+        destData = (float *)outgoingBuffer;
       }
       AD_InterleavedFrameInterpolator<16>::ResampleFrames
-                (this,AVar6,pfVar10,uVar9,param_2->interleavedBuffer,uVar8,48000,param_2->rate);
+                (this,AVar2,destData,frames,opView->interleavedBuffer,numDestFrames_00,48000,
+                 opView->rate);
     }
-    return uVar8;
+    return numDestFrames_00;
   }
   return 0;
 }
@@ -2716,7 +2719,7 @@ AD_MasterBusMixer_ServiceOutputEndpoint_BestEffort
 
 // 1437D6E80  AD_ConvertMixBedFrames<1,4>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<1,4>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<1,4>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -2731,93 +2734,94 @@ void __cdecl AD_ConvertMixBedFrames<1,4>(uint param_1,float *param_2,float *para
   uint uVar10;
   uint uVar11;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar11 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar8 = uVar11 * 6;
         uVar10 = uVar11 * 0xc;
-        fVar6 = param_2[(ulonglong)uVar10 + 2];
+        fVar6 = incomingBuffer[(ulonglong)uVar10 + 2];
         uVar9 = (ulonglong)(uVar8 + 6);
-        fVar1 = param_2[(ulonglong)uVar10 + 9];
-        fVar2 = param_2[(ulonglong)uVar10 + 1];
-        param_3[uVar8] = param_2[(ulonglong)uVar10 + 8] + param_2[uVar10];
-        param_3[(ulonglong)uVar8 + 1] = fVar1 + fVar2;
-        fVar1 = param_2[(ulonglong)uVar10 + 6];
-        fVar2 = param_2[(ulonglong)uVar10 + 4];
-        fVar3 = param_2[(ulonglong)uVar10 + 10];
-        fVar4 = param_2[(ulonglong)uVar10 + 7];
-        fVar5 = param_2[(ulonglong)uVar10 + 5];
-        param_3[(ulonglong)uVar8 + 2] = fVar6;
-        param_3[(ulonglong)uVar8 + 3] = param_2[(ulonglong)uVar10 + 3];
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 1];
+        outgoingBuffer[uVar8] = incomingBuffer[(ulonglong)uVar10 + 8] + incomingBuffer[uVar10];
+        outgoingBuffer[(ulonglong)uVar8 + 1] = fVar1 + fVar2;
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 6];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 4];
+        fVar3 = incomingBuffer[(ulonglong)uVar10 + 10];
+        fVar4 = incomingBuffer[(ulonglong)uVar10 + 7];
+        fVar5 = incomingBuffer[(ulonglong)uVar10 + 5];
+        outgoingBuffer[(ulonglong)uVar8 + 2] = fVar6;
+        outgoingBuffer[(ulonglong)uVar8 + 3] = incomingBuffer[(ulonglong)uVar10 + 3];
         uVar7 = uVar10 + 0xc;
-        param_3[(ulonglong)uVar8 + 4] = fVar1 + fVar2 + fVar3;
-        fVar1 = param_2[(ulonglong)uVar7 + 8];
-        fVar2 = param_2[uVar7];
-        param_3[(ulonglong)uVar8 + 5] = fVar4 + fVar5 + param_2[(ulonglong)uVar10 + 0xb];
-        fVar3 = param_2[(ulonglong)uVar7 + 9];
-        fVar4 = param_2[(ulonglong)uVar7 + 1];
-        param_3[uVar9] = fVar1 + fVar2;
-        param_3[uVar9 + 1] = fVar3 + fVar4;
-        param_3[uVar9 + 2] = param_2[(ulonglong)uVar7 + 2];
-        fVar1 = param_2[(ulonglong)uVar7 + 6];
-        fVar2 = param_2[(ulonglong)uVar7 + 4];
-        fVar3 = param_2[(ulonglong)uVar7 + 10];
-        fVar4 = param_2[(ulonglong)uVar7 + 7];
-        fVar5 = param_2[(ulonglong)uVar7 + 5];
-        param_3[uVar9 + 3] = param_2[(ulonglong)uVar7 + 3];
-        param_3[uVar9 + 4] = fVar1 + fVar2 + fVar3;
-        param_3[uVar9 + 5] = fVar4 + fVar5 + param_2[(ulonglong)uVar7 + 0xb];
+        outgoingBuffer[(ulonglong)uVar8 + 4] = fVar1 + fVar2 + fVar3;
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 8];
+        fVar2 = incomingBuffer[uVar7];
+        outgoingBuffer[(ulonglong)uVar8 + 5] =
+             fVar4 + fVar5 + incomingBuffer[(ulonglong)uVar10 + 0xb];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 9];
+        fVar4 = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar9] = fVar1 + fVar2;
+        outgoingBuffer[uVar9 + 1] = fVar3 + fVar4;
+        outgoingBuffer[uVar9 + 2] = incomingBuffer[(ulonglong)uVar7 + 2];
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 6];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 4];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 10];
+        fVar4 = incomingBuffer[(ulonglong)uVar7 + 7];
+        fVar5 = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        outgoingBuffer[uVar9 + 4] = fVar1 + fVar2 + fVar3;
+        outgoingBuffer[uVar9 + 5] = fVar4 + fVar5 + incomingBuffer[(ulonglong)uVar7 + 0xb];
         uVar9 = (ulonglong)((uVar11 * 3 + 6) * 2);
         uVar8 = (uVar11 * 3 + 6) * 4;
-        fVar1 = param_2[(ulonglong)uVar8 + 9];
-        fVar2 = param_2[(ulonglong)uVar8 + 1];
-        fVar6 = param_2[(ulonglong)uVar8 + 2];
-        param_3[uVar9] = param_2[(ulonglong)uVar8 + 8] + param_2[uVar8];
-        param_3[uVar9 + 1] = fVar1 + fVar2;
-        fVar1 = param_2[(ulonglong)uVar8 + 6];
-        fVar2 = param_2[(ulonglong)uVar8 + 4];
-        fVar3 = param_2[(ulonglong)uVar8 + 10];
-        fVar4 = param_2[(ulonglong)uVar8 + 7];
-        fVar5 = param_2[(ulonglong)uVar8 + 5];
-        param_3[uVar9 + 2] = fVar6;
-        param_3[uVar9 + 3] = param_2[(ulonglong)uVar8 + 3];
-        param_3[uVar9 + 4] = fVar1 + fVar2 + fVar3;
-        param_3[uVar9 + 5] = fVar4 + fVar5 + param_2[(ulonglong)uVar8 + 0xb];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar6 = incomingBuffer[(ulonglong)uVar8 + 2];
+        outgoingBuffer[uVar9] = incomingBuffer[(ulonglong)uVar8 + 8] + incomingBuffer[uVar8];
+        outgoingBuffer[uVar9 + 1] = fVar1 + fVar2;
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 6];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 4];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 10];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 7];
+        fVar5 = incomingBuffer[(ulonglong)uVar8 + 5];
+        outgoingBuffer[uVar9 + 2] = fVar6;
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        outgoingBuffer[uVar9 + 4] = fVar1 + fVar2 + fVar3;
+        outgoingBuffer[uVar9 + 5] = fVar4 + fVar5 + incomingBuffer[(ulonglong)uVar8 + 0xb];
         uVar9 = (ulonglong)((uVar11 * 3 + 9) * 2);
         uVar8 = (uVar11 * 3 + 9) * 4;
-        fVar1 = param_2[(ulonglong)uVar8 + 9];
-        fVar2 = param_2[(ulonglong)uVar8 + 1];
-        fVar3 = param_2[(ulonglong)uVar8 + 2];
-        param_3[uVar9] = param_2[(ulonglong)uVar8 + 8] + param_2[uVar8];
-        param_3[uVar9 + 1] = fVar1 + fVar2;
-        param_3[uVar9 + 2] = fVar3;
-        param_3[uVar9 + 3] = param_2[(ulonglong)uVar8 + 3];
-        fVar1 = param_2[(ulonglong)uVar8 + 7];
-        fVar2 = param_2[(ulonglong)uVar8 + 5];
-        param_3[uVar9 + 4] =
-             param_2[(ulonglong)uVar8 + 6] + param_2[(ulonglong)uVar8 + 4] +
-             param_2[(ulonglong)uVar8 + 10];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 2];
+        outgoingBuffer[uVar9] = incomingBuffer[(ulonglong)uVar8 + 8] + incomingBuffer[uVar8];
+        outgoingBuffer[uVar9 + 1] = fVar1 + fVar2;
+        outgoingBuffer[uVar9 + 2] = fVar3;
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 7];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 5];
+        outgoingBuffer[uVar9 + 4] =
+             incomingBuffer[(ulonglong)uVar8 + 6] + incomingBuffer[(ulonglong)uVar8 + 4] +
+             incomingBuffer[(ulonglong)uVar8 + 10];
         uVar11 = uVar11 + 4;
-        param_3[uVar9 + 5] = fVar1 + fVar2 + param_2[(ulonglong)uVar8 + 0xb];
-      } while (uVar11 < param_1 - 3);
+        outgoingBuffer[uVar9 + 5] = fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar8 + 0xb];
+      } while (uVar11 < frames - 3);
     }
-    for (; uVar11 < param_1; uVar11 = uVar11 + 1) {
+    for (; uVar11 < frames; uVar11 = uVar11 + 1) {
       uVar9 = (ulonglong)(uVar11 * 6);
       uVar8 = uVar11 * 0xc;
-      fVar1 = param_2[(ulonglong)uVar8 + 9];
-      fVar2 = param_2[(ulonglong)uVar8 + 1];
-      fVar3 = param_2[(ulonglong)uVar8 + 2];
-      param_3[uVar9] = param_2[(ulonglong)uVar8 + 8] + param_2[uVar8];
-      param_3[uVar9 + 1] = fVar1 + fVar2;
-      param_3[uVar9 + 2] = fVar3;
-      param_3[uVar9 + 3] = param_2[(ulonglong)uVar8 + 3];
-      fVar1 = param_2[(ulonglong)uVar8 + 7];
-      fVar2 = param_2[(ulonglong)uVar8 + 5];
-      param_3[uVar9 + 4] =
-           param_2[(ulonglong)uVar8 + 6] + param_2[(ulonglong)uVar8 + 4] +
-           param_2[(ulonglong)uVar8 + 10];
-      param_3[uVar9 + 5] = fVar1 + fVar2 + param_2[(ulonglong)uVar8 + 0xb];
+      fVar1 = incomingBuffer[(ulonglong)uVar8 + 9];
+      fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+      fVar3 = incomingBuffer[(ulonglong)uVar8 + 2];
+      outgoingBuffer[uVar9] = incomingBuffer[(ulonglong)uVar8 + 8] + incomingBuffer[uVar8];
+      outgoingBuffer[uVar9 + 1] = fVar1 + fVar2;
+      outgoingBuffer[uVar9 + 2] = fVar3;
+      outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+      fVar1 = incomingBuffer[(ulonglong)uVar8 + 7];
+      fVar2 = incomingBuffer[(ulonglong)uVar8 + 5];
+      outgoingBuffer[uVar9 + 4] =
+           incomingBuffer[(ulonglong)uVar8 + 6] + incomingBuffer[(ulonglong)uVar8 + 4] +
+           incomingBuffer[(ulonglong)uVar8 + 10];
+      outgoingBuffer[uVar9 + 5] = fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar8 + 0xb];
     }
   }
   return;
@@ -2826,7 +2830,7 @@ void __cdecl AD_ConvertMixBedFrames<1,4>(uint param_1,float *param_2,float *para
 
 // 1437D7210  AD_ConvertMixBedFrames<1,5>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<1,5>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<1,5>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -2843,79 +2847,86 @@ void __cdecl AD_ConvertMixBedFrames<1,5>(uint param_1,float *param_2,float *para
   ulonglong uVar12;
   uint uVar13;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar13 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar13 * 4;
         uVar2 = uVar13 * 0xc;
-        fVar3 = param_2[(ulonglong)uVar2 + 2];
-        fVar4 = param_2[(ulonglong)uVar2 + 1];
-        fVar5 = param_2[(ulonglong)uVar2 + 9];
+        fVar3 = incomingBuffer[(ulonglong)uVar2 + 2];
+        fVar4 = incomingBuffer[(ulonglong)uVar2 + 1];
+        fVar5 = incomingBuffer[(ulonglong)uVar2 + 9];
         uVar10 = (ulonglong)(uVar2 + 0xc);
-        fVar6 = param_2[uVar10 + 2];
-        param_3[uVar1] = fVar3 * 0.5011872 + param_2[uVar2] + param_2[(ulonglong)uVar2 + 8];
-        fVar7 = param_2[(ulonglong)uVar2 + 6];
-        fVar8 = param_2[(ulonglong)uVar2 + 4];
-        fVar9 = param_2[(ulonglong)uVar2 + 7];
-        param_3[(ulonglong)uVar1 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
-        fVar3 = param_2[(ulonglong)uVar2 + 5];
-        param_3[(ulonglong)uVar1 + 2] = fVar7 + fVar8 + param_2[(ulonglong)uVar2 + 10];
-        fVar4 = param_2[uVar10 + 1];
-        param_3[(ulonglong)uVar1 + 3] = fVar9 + fVar3 + param_2[(ulonglong)uVar2 + 0xb];
-        fVar3 = param_2[uVar10 + 9];
+        fVar6 = incomingBuffer[uVar10 + 2];
+        outgoingBuffer[uVar1] =
+             fVar3 * 0.5011872 + incomingBuffer[uVar2] + incomingBuffer[(ulonglong)uVar2 + 8];
+        fVar7 = incomingBuffer[(ulonglong)uVar2 + 6];
+        fVar8 = incomingBuffer[(ulonglong)uVar2 + 4];
+        fVar9 = incomingBuffer[(ulonglong)uVar2 + 7];
+        outgoingBuffer[(ulonglong)uVar1 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
+        fVar3 = incomingBuffer[(ulonglong)uVar2 + 5];
+        outgoingBuffer[(ulonglong)uVar1 + 2] = fVar7 + fVar8 + incomingBuffer[(ulonglong)uVar2 + 10]
+        ;
+        fVar4 = incomingBuffer[uVar10 + 1];
+        outgoingBuffer[(ulonglong)uVar1 + 3] =
+             fVar9 + fVar3 + incomingBuffer[(ulonglong)uVar2 + 0xb];
+        fVar3 = incomingBuffer[uVar10 + 9];
         uVar12 = (ulonglong)(uVar1 + 4);
-        param_3[uVar12] = fVar6 * 0.5011872 + param_2[uVar10] + param_2[uVar10 + 8];
-        fVar5 = param_2[uVar10 + 6];
-        fVar7 = param_2[uVar10 + 4];
-        fVar8 = param_2[uVar10 + 7];
-        param_3[uVar12 + 1] = fVar6 * 0.5011872 + fVar4 + fVar3;
-        fVar3 = param_2[uVar10 + 5];
-        param_3[uVar12 + 2] = fVar5 + fVar7 + param_2[uVar10 + 10];
+        outgoingBuffer[uVar12] =
+             fVar6 * 0.5011872 + incomingBuffer[uVar10] + incomingBuffer[uVar10 + 8];
+        fVar5 = incomingBuffer[uVar10 + 6];
+        fVar7 = incomingBuffer[uVar10 + 4];
+        fVar8 = incomingBuffer[uVar10 + 7];
+        outgoingBuffer[uVar12 + 1] = fVar6 * 0.5011872 + fVar4 + fVar3;
+        fVar3 = incomingBuffer[uVar10 + 5];
+        outgoingBuffer[uVar12 + 2] = fVar5 + fVar7 + incomingBuffer[uVar10 + 10];
         uVar11 = (ulonglong)((uVar13 * 3 + 6) * 4);
-        param_3[uVar12 + 3] = fVar8 + fVar3 + param_2[uVar10 + 0xb];
+        outgoingBuffer[uVar12 + 3] = fVar8 + fVar3 + incomingBuffer[uVar10 + 0xb];
         uVar12 = (ulonglong)(uVar13 * 4 + 8);
-        fVar3 = param_2[uVar11 + 2];
-        fVar4 = param_2[uVar11 + 1];
-        fVar5 = param_2[uVar11 + 9];
-        param_3[uVar12] = fVar3 * 0.5011872 + param_2[uVar11] + param_2[uVar11 + 8];
-        fVar6 = param_2[uVar11 + 6];
-        fVar7 = param_2[uVar11 + 4];
-        fVar8 = param_2[uVar11 + 7];
-        param_3[uVar12 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
-        fVar3 = param_2[uVar11 + 5];
-        param_3[uVar12 + 2] = fVar6 + fVar7 + param_2[uVar11 + 10];
+        fVar3 = incomingBuffer[uVar11 + 2];
+        fVar4 = incomingBuffer[uVar11 + 1];
+        fVar5 = incomingBuffer[uVar11 + 9];
+        outgoingBuffer[uVar12] =
+             fVar3 * 0.5011872 + incomingBuffer[uVar11] + incomingBuffer[uVar11 + 8];
+        fVar6 = incomingBuffer[uVar11 + 6];
+        fVar7 = incomingBuffer[uVar11 + 4];
+        fVar8 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar12 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
+        fVar3 = incomingBuffer[uVar11 + 5];
+        outgoingBuffer[uVar12 + 2] = fVar6 + fVar7 + incomingBuffer[uVar11 + 10];
         uVar10 = (ulonglong)((uVar13 * 3 + 9) * 4);
-        param_3[uVar12 + 3] = fVar8 + fVar3 + param_2[uVar11 + 0xb];
+        outgoingBuffer[uVar12 + 3] = fVar8 + fVar3 + incomingBuffer[uVar11 + 0xb];
         uVar11 = (ulonglong)(uVar13 * 4 + 0xc);
         uVar13 = uVar13 + 4;
-        fVar3 = param_2[uVar10 + 2];
-        fVar4 = param_2[uVar10 + 1];
-        fVar5 = param_2[uVar10 + 9];
-        param_3[uVar11] = fVar3 * 0.5011872 + param_2[uVar10] + param_2[uVar10 + 8];
-        fVar6 = param_2[uVar10 + 6];
-        fVar7 = param_2[uVar10 + 4];
-        fVar8 = param_2[uVar10 + 7];
-        param_3[uVar11 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
-        fVar3 = param_2[uVar10 + 5];
-        param_3[uVar11 + 2] = fVar6 + fVar7 + param_2[uVar10 + 10];
-        param_3[uVar11 + 3] = fVar8 + fVar3 + param_2[uVar10 + 0xb];
-      } while (uVar13 < param_1 - 3);
+        fVar3 = incomingBuffer[uVar10 + 2];
+        fVar4 = incomingBuffer[uVar10 + 1];
+        fVar5 = incomingBuffer[uVar10 + 9];
+        outgoingBuffer[uVar11] =
+             fVar3 * 0.5011872 + incomingBuffer[uVar10] + incomingBuffer[uVar10 + 8];
+        fVar6 = incomingBuffer[uVar10 + 6];
+        fVar7 = incomingBuffer[uVar10 + 4];
+        fVar8 = incomingBuffer[uVar10 + 7];
+        outgoingBuffer[uVar11 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
+        fVar3 = incomingBuffer[uVar10 + 5];
+        outgoingBuffer[uVar11 + 2] = fVar6 + fVar7 + incomingBuffer[uVar10 + 10];
+        outgoingBuffer[uVar11 + 3] = fVar8 + fVar3 + incomingBuffer[uVar10 + 0xb];
+      } while (uVar13 < frames - 3);
     }
-    for (; uVar13 < param_1; uVar13 = uVar13 + 1) {
+    for (; uVar13 < frames; uVar13 = uVar13 + 1) {
       uVar10 = (ulonglong)(uVar13 * 0xc);
       uVar11 = (ulonglong)(uVar13 * 4);
-      fVar3 = param_2[uVar10 + 2];
-      fVar4 = param_2[uVar10 + 1];
-      fVar5 = param_2[uVar10 + 9];
-      param_3[uVar11] = fVar3 * 0.5011872 + param_2[uVar10] + param_2[uVar10 + 8];
-      fVar6 = param_2[uVar10 + 6];
-      fVar7 = param_2[uVar10 + 4];
-      fVar8 = param_2[uVar10 + 7];
-      param_3[uVar11 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
-      fVar3 = param_2[uVar10 + 5];
-      param_3[uVar11 + 2] = fVar6 + fVar7 + param_2[uVar10 + 10];
-      param_3[uVar11 + 3] = fVar8 + fVar3 + param_2[uVar10 + 0xb];
+      fVar3 = incomingBuffer[uVar10 + 2];
+      fVar4 = incomingBuffer[uVar10 + 1];
+      fVar5 = incomingBuffer[uVar10 + 9];
+      outgoingBuffer[uVar11] =
+           fVar3 * 0.5011872 + incomingBuffer[uVar10] + incomingBuffer[uVar10 + 8];
+      fVar6 = incomingBuffer[uVar10 + 6];
+      fVar7 = incomingBuffer[uVar10 + 4];
+      fVar8 = incomingBuffer[uVar10 + 7];
+      outgoingBuffer[uVar11 + 1] = fVar3 * 0.5011872 + fVar4 + fVar5;
+      fVar3 = incomingBuffer[uVar10 + 5];
+      outgoingBuffer[uVar11 + 2] = fVar6 + fVar7 + incomingBuffer[uVar10 + 10];
+      outgoingBuffer[uVar11 + 3] = fVar8 + fVar3 + incomingBuffer[uVar10 + 0xb];
     }
   }
   return;
@@ -2924,7 +2935,7 @@ void __cdecl AD_ConvertMixBedFrames<1,5>(uint param_1,float *param_2,float *para
 
 // 1437D7560  AD_ConvertMixBedFrames<1,6>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<1,6>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<1,6>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -2939,66 +2950,66 @@ void __cdecl AD_ConvertMixBedFrames<1,6>(uint param_1,float *param_2,float *para
   ulonglong uVar10;
   uint uVar11;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar11 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar11 * 0xc;
-        fVar2 = param_2[(ulonglong)uVar1 + 2];
-        fVar3 = param_2[(ulonglong)uVar1 + 1];
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
         uVar8 = (ulonglong)(uVar1 + 0xc);
-        fVar4 = param_2[uVar8 + 2];
+        fVar4 = incomingBuffer[uVar8 + 2];
         uVar7 = uVar11 * 2;
-        param_3[uVar7] =
-             fVar2 * 0.5011872 + param_2[uVar1] + param_2[(ulonglong)uVar1 + 4] +
-             param_2[(ulonglong)uVar1 + 6] + param_2[(ulonglong)uVar1 + 8] +
-             param_2[(ulonglong)uVar1 + 10];
-        fVar5 = param_2[uVar8];
-        fVar6 = param_2[uVar8 + 4];
-        param_3[(ulonglong)uVar7 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[(ulonglong)uVar1 + 5] +
-             param_2[(ulonglong)uVar1 + 7] + param_2[(ulonglong)uVar1 + 9] +
-             param_2[(ulonglong)uVar1 + 0xb];
-        fVar2 = param_2[uVar8 + 1];
-        param_3[uVar7 + 2] =
-             fVar4 * 0.5011872 + fVar5 + fVar6 + param_2[uVar8 + 6] + param_2[uVar8 + 8] +
-             param_2[uVar8 + 10];
+        outgoingBuffer[uVar7] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar1] + incomingBuffer[(ulonglong)uVar1 + 4] +
+             incomingBuffer[(ulonglong)uVar1 + 6] + incomingBuffer[(ulonglong)uVar1 + 8] +
+             incomingBuffer[(ulonglong)uVar1 + 10];
+        fVar5 = incomingBuffer[uVar8];
+        fVar6 = incomingBuffer[uVar8 + 4];
+        outgoingBuffer[(ulonglong)uVar7 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[(ulonglong)uVar1 + 5] +
+             incomingBuffer[(ulonglong)uVar1 + 7] + incomingBuffer[(ulonglong)uVar1 + 9] +
+             incomingBuffer[(ulonglong)uVar1 + 0xb];
+        fVar2 = incomingBuffer[uVar8 + 1];
+        outgoingBuffer[uVar7 + 2] =
+             fVar4 * 0.5011872 + fVar5 + fVar6 + incomingBuffer[uVar8 + 6] +
+             incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 10];
         uVar9 = (ulonglong)((uVar11 * 3 + 6) * 4);
-        param_3[(ulonglong)(uVar7 + 2) + 1] =
-             fVar4 * 0.5011872 + fVar2 + param_2[uVar8 + 5] + param_2[uVar8 + 7] +
-             param_2[uVar8 + 9] + param_2[uVar8 + 0xb];
+        outgoingBuffer[(ulonglong)(uVar7 + 2) + 1] =
+             fVar4 * 0.5011872 + fVar2 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7] +
+             incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xb];
         uVar10 = (ulonglong)(uVar11 * 2 + 4);
-        fVar2 = param_2[uVar9 + 2];
-        fVar3 = param_2[uVar9 + 1];
-        param_3[uVar10] =
-             fVar2 * 0.5011872 + param_2[uVar9] + param_2[uVar9 + 4] + param_2[uVar9 + 6] +
-             param_2[uVar9 + 8] + param_2[uVar9 + 10];
+        fVar2 = incomingBuffer[uVar9 + 2];
+        fVar3 = incomingBuffer[uVar9 + 1];
+        outgoingBuffer[uVar10] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar9] + incomingBuffer[uVar9 + 4] +
+             incomingBuffer[uVar9 + 6] + incomingBuffer[uVar9 + 8] + incomingBuffer[uVar9 + 10];
         uVar8 = (ulonglong)((uVar11 * 3 + 9) * 4);
-        param_3[uVar10 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[uVar9 + 5] + param_2[uVar9 + 7] +
-             param_2[uVar9 + 9] + param_2[uVar9 + 0xb];
+        outgoingBuffer[uVar10 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar9 + 5] + incomingBuffer[uVar9 + 7] +
+             incomingBuffer[uVar9 + 9] + incomingBuffer[uVar9 + 0xb];
         uVar9 = (ulonglong)(uVar11 * 2 + 6);
         uVar11 = uVar11 + 4;
-        fVar2 = param_2[uVar8 + 2];
-        fVar3 = param_2[uVar8 + 1];
-        param_3[uVar9] =
-             fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4] + param_2[uVar8 + 6] +
-             param_2[uVar8 + 8] + param_2[uVar8 + 10];
-        param_3[uVar9 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 5] + param_2[uVar8 + 7] +
-             param_2[uVar8 + 9] + param_2[uVar8 + 0xb];
-      } while (uVar11 < param_1 - 3);
+        fVar2 = incomingBuffer[uVar8 + 2];
+        fVar3 = incomingBuffer[uVar8 + 1];
+        outgoingBuffer[uVar9] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4] +
+             incomingBuffer[uVar8 + 6] + incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 10];
+        outgoingBuffer[uVar9 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7] +
+             incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xb];
+      } while (uVar11 < frames - 3);
     }
-    for (; uVar11 < param_1; uVar11 = uVar11 + 1) {
+    for (; uVar11 < frames; uVar11 = uVar11 + 1) {
       uVar8 = (ulonglong)(uVar11 * 0xc);
-      fVar2 = param_2[uVar8 + 2];
-      fVar3 = param_2[uVar8 + 1];
-      param_3[uVar11 * 2] =
-           fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4] + param_2[uVar8 + 6] +
-           param_2[uVar8 + 8] + param_2[uVar8 + 10];
-      param_3[(ulonglong)(uVar11 * 2) + 1] =
-           fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 5] + param_2[uVar8 + 7] + param_2[uVar8 + 9]
-           + param_2[uVar8 + 0xb];
+      fVar2 = incomingBuffer[uVar8 + 2];
+      fVar3 = incomingBuffer[uVar8 + 1];
+      outgoingBuffer[uVar11 * 2] =
+           fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4] +
+           incomingBuffer[uVar8 + 6] + incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 10];
+      outgoingBuffer[(ulonglong)(uVar11 * 2) + 1] =
+           fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7] +
+           incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xb];
     }
   }
   return;
@@ -3007,7 +3018,7 @@ void __cdecl AD_ConvertMixBedFrames<1,6>(uint param_1,float *param_2,float *para
 
 // 1437D7840  AD_ConvertMixBedFrames<1,7>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<1,7>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<1,7>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -3022,53 +3033,60 @@ void __cdecl AD_ConvertMixBedFrames<1,7>(uint param_1,float *param_2,float *para
   uint uVar10;
   ulonglong uVar11;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar11 = 0;
-    if (3 < param_1) {
-      pfVar9 = param_3 + 2;
+    if (3 < frames) {
+      pfVar9 = outgoingBuffer + 2;
       do {
         iVar5 = (int)uVar11;
         uVar10 = iVar5 * 0xc;
         uVar6 = (ulonglong)(uVar10 + 0xc);
-        fVar1 = param_2[uVar6 + 1];
-        fVar2 = param_2[uVar6];
+        fVar1 = incomingBuffer[uVar6 + 1];
+        fVar2 = incomingBuffer[uVar6];
         uVar8 = (ulonglong)(uint)((iVar5 * 3 + 6) * 4);
-        pfVar9[-2] = param_2[(ulonglong)uVar10 + 1] + param_2[uVar10] +
-                     param_2[(ulonglong)uVar10 + 2] + param_2[(ulonglong)uVar10 + 4] +
-                     param_2[(ulonglong)uVar10 + 6] + param_2[(ulonglong)uVar10 + 5] +
-                     param_2[(ulonglong)uVar10 + 7] + param_2[(ulonglong)uVar10 + 8] +
-                     param_2[(ulonglong)uVar10 + 9] + param_2[(ulonglong)uVar10 + 10] +
-                     param_2[(ulonglong)uVar10 + 0xb];
-        fVar3 = param_2[uVar8 + 1];
-        fVar4 = param_2[uVar8];
+        pfVar9[-2] = incomingBuffer[(ulonglong)uVar10 + 1] + incomingBuffer[uVar10] +
+                     incomingBuffer[(ulonglong)uVar10 + 2] + incomingBuffer[(ulonglong)uVar10 + 4] +
+                     incomingBuffer[(ulonglong)uVar10 + 6] + incomingBuffer[(ulonglong)uVar10 + 5] +
+                     incomingBuffer[(ulonglong)uVar10 + 7] + incomingBuffer[(ulonglong)uVar10 + 8] +
+                     incomingBuffer[(ulonglong)uVar10 + 9] + incomingBuffer[(ulonglong)uVar10 + 10]
+                     + incomingBuffer[(ulonglong)uVar10 + 0xb];
+        fVar3 = incomingBuffer[uVar8 + 1];
+        fVar4 = incomingBuffer[uVar8];
         uVar11 = (ulonglong)(iVar5 + 4U);
         uVar7 = (ulonglong)(uint)((iVar5 * 3 + 9) * 4);
-        pfVar9[-1] = fVar1 + fVar2 + param_2[uVar6 + 2] + param_2[uVar6 + 4] + param_2[uVar6 + 6] +
-                     param_2[uVar6 + 5] + param_2[uVar6 + 7] + param_2[uVar6 + 8] +
-                     param_2[uVar6 + 9] + param_2[uVar6 + 10] + param_2[uVar6 + 0xb];
-        fVar1 = param_2[uVar7 + 1];
-        fVar2 = param_2[uVar7];
-        *pfVar9 = fVar3 + fVar4 + param_2[uVar8 + 2] + param_2[uVar8 + 4] + param_2[uVar8 + 6] +
-                  param_2[uVar8 + 5] + param_2[uVar8 + 7] + param_2[uVar8 + 8] + param_2[uVar8 + 9]
-                  + param_2[uVar8 + 10] + param_2[uVar8 + 0xb];
-        pfVar9[1] = fVar1 + fVar2 + param_2[uVar7 + 2] + param_2[uVar7 + 4] + param_2[uVar7 + 6] +
-                    param_2[uVar7 + 5] + param_2[uVar7 + 7] + param_2[uVar7 + 8] +
-                    param_2[uVar7 + 9] + param_2[uVar7 + 10] + param_2[uVar7 + 0xb];
+        pfVar9[-1] = fVar1 + fVar2 + incomingBuffer[uVar6 + 2] + incomingBuffer[uVar6 + 4] +
+                     incomingBuffer[uVar6 + 6] + incomingBuffer[uVar6 + 5] +
+                     incomingBuffer[uVar6 + 7] + incomingBuffer[uVar6 + 8] +
+                     incomingBuffer[uVar6 + 9] + incomingBuffer[uVar6 + 10] +
+                     incomingBuffer[uVar6 + 0xb];
+        fVar1 = incomingBuffer[uVar7 + 1];
+        fVar2 = incomingBuffer[uVar7];
+        *pfVar9 = fVar3 + fVar4 + incomingBuffer[uVar8 + 2] + incomingBuffer[uVar8 + 4] +
+                  incomingBuffer[uVar8 + 6] + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7]
+                  + incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 9] +
+                  incomingBuffer[uVar8 + 10] + incomingBuffer[uVar8 + 0xb];
+        pfVar9[1] = fVar1 + fVar2 + incomingBuffer[uVar7 + 2] + incomingBuffer[uVar7 + 4] +
+                    incomingBuffer[uVar7 + 6] + incomingBuffer[uVar7 + 5] +
+                    incomingBuffer[uVar7 + 7] + incomingBuffer[uVar7 + 8] +
+                    incomingBuffer[uVar7 + 9] + incomingBuffer[uVar7 + 10] +
+                    incomingBuffer[uVar7 + 0xb];
         pfVar9 = pfVar9 + 4;
-      } while (iVar5 + 4U < param_1 - 3);
+      } while (iVar5 + 4U < frames - 3);
     }
-    if ((uint)uVar11 < param_1) {
-      pfVar9 = param_3 + uVar11;
+    if ((uint)uVar11 < frames) {
+      pfVar9 = outgoingBuffer + uVar11;
       do {
         iVar5 = (int)uVar11;
         uVar10 = iVar5 + 1;
         uVar11 = (ulonglong)uVar10;
         uVar6 = (ulonglong)(uint)(iVar5 * 0xc);
-        *pfVar9 = param_2[uVar6 + 1] + param_2[uVar6] + param_2[uVar6 + 2] + param_2[uVar6 + 4] +
-                  param_2[uVar6 + 6] + param_2[uVar6 + 5] + param_2[uVar6 + 7] + param_2[uVar6 + 8]
-                  + param_2[uVar6 + 9] + param_2[uVar6 + 10] + param_2[uVar6 + 0xb];
+        *pfVar9 = incomingBuffer[uVar6 + 1] + incomingBuffer[uVar6] + incomingBuffer[uVar6 + 2] +
+                  incomingBuffer[uVar6 + 4] + incomingBuffer[uVar6 + 6] + incomingBuffer[uVar6 + 5]
+                  + incomingBuffer[uVar6 + 7] + incomingBuffer[uVar6 + 8] +
+                  incomingBuffer[uVar6 + 9] + incomingBuffer[uVar6 + 10] +
+                  incomingBuffer[uVar6 + 0xb];
         pfVar9 = pfVar9 + 1;
-      } while (uVar10 < param_1);
+      } while (uVar10 < frames);
     }
   }
   return;
@@ -3077,7 +3095,7 @@ void __cdecl AD_ConvertMixBedFrames<1,7>(uint param_1,float *param_2,float *para
 
 // 1437D7E70  AD_ConvertMixBedFrames<2,4>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<2,4>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<2,4>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -3092,87 +3110,89 @@ void __cdecl AD_ConvertMixBedFrames<2,4>(uint param_1,float *param_2,float *para
   ulonglong uVar10;
   uint uVar11;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar11 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar7 = uVar11 * 6;
         uVar8 = uVar11 * 10;
-        fVar6 = param_2[(ulonglong)uVar8 + 2];
+        fVar6 = incomingBuffer[(ulonglong)uVar8 + 2];
         uVar10 = (ulonglong)(uVar7 + 6);
-        fVar1 = param_2[(ulonglong)uVar8 + 9];
-        fVar2 = param_2[(ulonglong)uVar8 + 8];
-        param_3[uVar7] = fVar2 * 0.5011872 + param_2[uVar8];
-        fVar3 = param_2[(ulonglong)uVar8 + 6];
-        param_3[(ulonglong)uVar7 + 1] = fVar1 * 0.5011872 + param_2[(ulonglong)uVar8 + 1];
-        fVar4 = param_2[(ulonglong)uVar8 + 4];
-        fVar5 = param_2[(ulonglong)uVar8 + 7];
-        param_3[(ulonglong)uVar7 + 2] = fVar6;
-        param_3[(ulonglong)uVar7 + 3] = param_2[(ulonglong)uVar8 + 3];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 8];
+        outgoingBuffer[uVar7] = fVar2 * 0.5011872 + incomingBuffer[uVar8];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 6];
+        outgoingBuffer[(ulonglong)uVar7 + 1] =
+             fVar1 * 0.5011872 + incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 4];
+        fVar5 = incomingBuffer[(ulonglong)uVar8 + 7];
+        outgoingBuffer[(ulonglong)uVar7 + 2] = fVar6;
+        outgoingBuffer[(ulonglong)uVar7 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
         uVar9 = uVar8 + 10;
-        fVar6 = param_2[(ulonglong)uVar8 + 5];
-        param_3[(ulonglong)uVar7 + 4] = fVar3 + fVar4 + fVar2 * 0.5011872;
-        fVar2 = param_2[(ulonglong)uVar9 + 9];
-        param_3[(ulonglong)uVar7 + 5] = fVar5 + fVar6 + fVar1 * 0.5011872;
-        fVar1 = param_2[(ulonglong)uVar9 + 8];
-        fVar3 = param_2[(ulonglong)uVar9 + 6];
-        param_3[uVar10] = fVar1 * 0.5011872 + param_2[uVar9];
-        fVar6 = param_2[(ulonglong)uVar9 + 2];
-        param_3[uVar10 + 1] = fVar2 * 0.5011872 + param_2[(ulonglong)uVar9 + 1];
-        fVar4 = param_2[(ulonglong)uVar9 + 4];
-        fVar5 = param_2[(ulonglong)uVar9 + 7];
-        param_3[uVar10 + 2] = fVar6;
-        param_3[uVar10 + 3] = param_2[(ulonglong)uVar9 + 3];
-        fVar6 = param_2[(ulonglong)uVar9 + 5];
-        param_3[uVar10 + 4] = fVar3 + fVar4 + fVar1 * 0.5011872;
-        param_3[uVar10 + 5] = fVar5 + fVar6 + fVar2 * 0.5011872;
+        fVar6 = incomingBuffer[(ulonglong)uVar8 + 5];
+        outgoingBuffer[(ulonglong)uVar7 + 4] = fVar3 + fVar4 + fVar2 * 0.5011872;
+        fVar2 = incomingBuffer[(ulonglong)uVar9 + 9];
+        outgoingBuffer[(ulonglong)uVar7 + 5] = fVar5 + fVar6 + fVar1 * 0.5011872;
+        fVar1 = incomingBuffer[(ulonglong)uVar9 + 8];
+        fVar3 = incomingBuffer[(ulonglong)uVar9 + 6];
+        outgoingBuffer[uVar10] = fVar1 * 0.5011872 + incomingBuffer[uVar9];
+        fVar6 = incomingBuffer[(ulonglong)uVar9 + 2];
+        outgoingBuffer[uVar10 + 1] = fVar2 * 0.5011872 + incomingBuffer[(ulonglong)uVar9 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar9 + 4];
+        fVar5 = incomingBuffer[(ulonglong)uVar9 + 7];
+        outgoingBuffer[uVar10 + 2] = fVar6;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar9 + 3];
+        fVar6 = incomingBuffer[(ulonglong)uVar9 + 5];
+        outgoingBuffer[uVar10 + 4] = fVar3 + fVar4 + fVar1 * 0.5011872;
+        outgoingBuffer[uVar10 + 5] = fVar5 + fVar6 + fVar2 * 0.5011872;
         uVar10 = (ulonglong)((uVar11 * 3 + 6) * 2);
         uVar7 = (uVar11 * 5 + 10) * 2;
-        fVar1 = param_2[(ulonglong)uVar7 + 9];
-        fVar2 = param_2[(ulonglong)uVar7 + 8];
-        fVar3 = param_2[(ulonglong)uVar7 + 6];
-        param_3[uVar10] = fVar2 * 0.5011872 + param_2[uVar7];
-        fVar6 = param_2[(ulonglong)uVar7 + 2];
-        param_3[uVar10 + 1] = fVar1 * 0.5011872 + param_2[(ulonglong)uVar7 + 1];
-        fVar4 = param_2[(ulonglong)uVar7 + 4];
-        fVar5 = param_2[(ulonglong)uVar7 + 7];
-        param_3[uVar10 + 2] = fVar6;
-        param_3[uVar10 + 3] = param_2[(ulonglong)uVar7 + 3];
-        fVar6 = param_2[(ulonglong)uVar7 + 5];
-        param_3[uVar10 + 4] = fVar3 + fVar4 + fVar2 * 0.5011872;
-        param_3[uVar10 + 5] = fVar5 + fVar6 + fVar1 * 0.5011872;
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 8];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 6];
+        outgoingBuffer[uVar10] = fVar2 * 0.5011872 + incomingBuffer[uVar7];
+        fVar6 = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar10 + 1] = fVar1 * 0.5011872 + incomingBuffer[(ulonglong)uVar7 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar7 + 4];
+        fVar5 = incomingBuffer[(ulonglong)uVar7 + 7];
+        outgoingBuffer[uVar10 + 2] = fVar6;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        fVar6 = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar10 + 4] = fVar3 + fVar4 + fVar2 * 0.5011872;
+        outgoingBuffer[uVar10 + 5] = fVar5 + fVar6 + fVar1 * 0.5011872;
         uVar10 = (ulonglong)((uVar11 * 3 + 9) * 2);
         uVar7 = (uVar11 * 5 + 0xf) * 2;
-        fVar1 = param_2[(ulonglong)uVar7 + 8];
-        fVar2 = param_2[(ulonglong)uVar7 + 9];
-        param_3[uVar10] = fVar1 * 0.5011872 + param_2[uVar7];
-        fVar3 = param_2[(ulonglong)uVar7 + 2];
-        param_3[uVar10 + 1] = fVar2 * 0.5011872 + param_2[(ulonglong)uVar7 + 1];
-        param_3[uVar10 + 2] = fVar3;
-        param_3[uVar10 + 3] = param_2[(ulonglong)uVar7 + 3];
-        fVar3 = param_2[(ulonglong)uVar7 + 7];
-        fVar4 = param_2[(ulonglong)uVar7 + 5];
-        param_3[uVar10 + 4] =
-             param_2[(ulonglong)uVar7 + 6] + param_2[(ulonglong)uVar7 + 4] + fVar1 * 0.5011872;
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 8];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 9];
+        outgoingBuffer[uVar10] = fVar1 * 0.5011872 + incomingBuffer[uVar7];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar10 + 1] = fVar2 * 0.5011872 + incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar10 + 2] = fVar3;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 7];
+        fVar4 = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar10 + 4] =
+             incomingBuffer[(ulonglong)uVar7 + 6] + incomingBuffer[(ulonglong)uVar7 + 4] +
+             fVar1 * 0.5011872;
         uVar11 = uVar11 + 4;
-        param_3[uVar10 + 5] = fVar3 + fVar4 + fVar2 * 0.5011872;
-      } while (uVar11 < param_1 - 3);
+        outgoingBuffer[uVar10 + 5] = fVar3 + fVar4 + fVar2 * 0.5011872;
+      } while (uVar11 < frames - 3);
     }
-    for (; uVar11 < param_1; uVar11 = uVar11 + 1) {
+    for (; uVar11 < frames; uVar11 = uVar11 + 1) {
       uVar10 = (ulonglong)(uVar11 * 6);
       uVar7 = uVar11 * 10;
-      fVar1 = param_2[(ulonglong)uVar7 + 8];
-      fVar2 = param_2[(ulonglong)uVar7 + 9];
-      fVar3 = param_2[(ulonglong)uVar7 + 6];
-      param_3[uVar10] = fVar1 * 0.5011872 + param_2[uVar7];
-      fVar4 = param_2[(ulonglong)uVar7 + 2];
-      param_3[uVar10 + 1] = fVar2 * 0.5011872 + param_2[(ulonglong)uVar7 + 1];
-      param_3[uVar10 + 2] = fVar4;
-      param_3[uVar10 + 3] = param_2[(ulonglong)uVar7 + 3];
-      fVar4 = param_2[(ulonglong)uVar7 + 7];
-      fVar5 = param_2[(ulonglong)uVar7 + 5];
-      param_3[uVar10 + 4] = fVar3 + param_2[(ulonglong)uVar7 + 4] + fVar1 * 0.5011872;
-      param_3[uVar10 + 5] = fVar4 + fVar5 + fVar2 * 0.5011872;
+      fVar1 = incomingBuffer[(ulonglong)uVar7 + 8];
+      fVar2 = incomingBuffer[(ulonglong)uVar7 + 9];
+      fVar3 = incomingBuffer[(ulonglong)uVar7 + 6];
+      outgoingBuffer[uVar10] = fVar1 * 0.5011872 + incomingBuffer[uVar7];
+      fVar4 = incomingBuffer[(ulonglong)uVar7 + 2];
+      outgoingBuffer[uVar10 + 1] = fVar2 * 0.5011872 + incomingBuffer[(ulonglong)uVar7 + 1];
+      outgoingBuffer[uVar10 + 2] = fVar4;
+      outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+      fVar4 = incomingBuffer[(ulonglong)uVar7 + 7];
+      fVar5 = incomingBuffer[(ulonglong)uVar7 + 5];
+      outgoingBuffer[uVar10 + 4] = fVar3 + incomingBuffer[(ulonglong)uVar7 + 4] + fVar1 * 0.5011872;
+      outgoingBuffer[uVar10 + 5] = fVar4 + fVar5 + fVar2 * 0.5011872;
     }
   }
   return;
@@ -3181,7 +3201,7 @@ void __cdecl AD_ConvertMixBedFrames<2,4>(uint param_1,float *param_2,float *para
 
 // 1437D81D0  AD_ConvertMixBedFrames<2,5>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<2,5>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<2,5>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3198,85 +3218,85 @@ void __cdecl AD_ConvertMixBedFrames<2,5>(uint param_1,float *param_2,float *para
   ulonglong uVar12;
   uint uVar13;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar13 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar13 * 4;
         uVar10 = uVar13 * 10;
-        fVar2 = param_2[(ulonglong)uVar10 + 2];
-        fVar3 = param_2[(ulonglong)uVar10 + 8];
-        fVar4 = param_2[(ulonglong)uVar10 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar10 + 8];
+        fVar4 = incomingBuffer[(ulonglong)uVar10 + 9];
         uVar11 = (ulonglong)(uVar10 + 10);
-        fVar5 = param_2[(ulonglong)uVar10 + 1];
-        fVar6 = param_2[uVar11 + 2];
-        param_3[uVar1] = fVar2 * 0.5011872 + param_2[uVar10] + fVar3 * 0.5011872;
-        fVar7 = param_2[(ulonglong)uVar10 + 6];
-        fVar8 = param_2[(ulonglong)uVar10 + 4];
-        fVar9 = param_2[(ulonglong)uVar10 + 7];
-        param_3[(ulonglong)uVar1 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
-        fVar2 = param_2[(ulonglong)uVar10 + 5];
-        fVar5 = param_2[uVar11 + 8];
-        param_3[(ulonglong)uVar1 + 2] = fVar7 + fVar8 + fVar3 * 0.5011872;
-        fVar3 = param_2[uVar11];
-        fVar7 = param_2[uVar11 + 9];
-        param_3[(ulonglong)uVar1 + 3] = fVar9 + fVar2 + fVar4 * 0.5011872;
-        fVar2 = param_2[uVar11 + 1];
+        fVar5 = incomingBuffer[(ulonglong)uVar10 + 1];
+        fVar6 = incomingBuffer[uVar11 + 2];
+        outgoingBuffer[uVar1] = fVar2 * 0.5011872 + incomingBuffer[uVar10] + fVar3 * 0.5011872;
+        fVar7 = incomingBuffer[(ulonglong)uVar10 + 6];
+        fVar8 = incomingBuffer[(ulonglong)uVar10 + 4];
+        fVar9 = incomingBuffer[(ulonglong)uVar10 + 7];
+        outgoingBuffer[(ulonglong)uVar1 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 5];
+        fVar5 = incomingBuffer[uVar11 + 8];
+        outgoingBuffer[(ulonglong)uVar1 + 2] = fVar7 + fVar8 + fVar3 * 0.5011872;
+        fVar3 = incomingBuffer[uVar11];
+        fVar7 = incomingBuffer[uVar11 + 9];
+        outgoingBuffer[(ulonglong)uVar1 + 3] = fVar9 + fVar2 + fVar4 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 1];
         uVar12 = (ulonglong)(uVar1 + 4);
-        param_3[uVar12] = fVar6 * 0.5011872 + fVar3 + fVar5 * 0.5011872;
-        fVar3 = param_2[uVar11 + 6];
-        fVar4 = param_2[uVar11 + 4];
-        fVar8 = param_2[uVar11 + 7];
-        param_3[uVar12 + 1] = fVar6 * 0.5011872 + fVar2 + fVar7 * 0.5011872;
-        fVar2 = param_2[uVar11 + 5];
+        outgoingBuffer[uVar12] = fVar6 * 0.5011872 + fVar3 + fVar5 * 0.5011872;
+        fVar3 = incomingBuffer[uVar11 + 6];
+        fVar4 = incomingBuffer[uVar11 + 4];
+        fVar8 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar12 + 1] = fVar6 * 0.5011872 + fVar2 + fVar7 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 5];
         uVar11 = (ulonglong)((uVar13 * 5 + 10) * 2);
-        param_3[uVar12 + 2] = fVar3 + fVar4 + fVar5 * 0.5011872;
-        param_3[uVar12 + 3] = fVar8 + fVar2 + fVar7 * 0.5011872;
-        fVar2 = param_2[uVar11 + 2];
-        fVar3 = param_2[uVar11 + 8];
-        fVar4 = param_2[uVar11 + 9];
-        fVar5 = param_2[uVar11 + 1];
+        outgoingBuffer[uVar12 + 2] = fVar3 + fVar4 + fVar5 * 0.5011872;
+        outgoingBuffer[uVar12 + 3] = fVar8 + fVar2 + fVar7 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 2];
+        fVar3 = incomingBuffer[uVar11 + 8];
+        fVar4 = incomingBuffer[uVar11 + 9];
+        fVar5 = incomingBuffer[uVar11 + 1];
         uVar12 = (ulonglong)(uVar13 * 4 + 8);
-        param_3[uVar12] = fVar2 * 0.5011872 + param_2[uVar11] + fVar3 * 0.5011872;
-        fVar6 = param_2[uVar11 + 6];
-        fVar7 = param_2[uVar11 + 4];
-        fVar8 = param_2[uVar11 + 7];
-        param_3[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
-        fVar2 = param_2[uVar11 + 5];
+        outgoingBuffer[uVar12] = fVar2 * 0.5011872 + incomingBuffer[uVar11] + fVar3 * 0.5011872;
+        fVar6 = incomingBuffer[uVar11 + 6];
+        fVar7 = incomingBuffer[uVar11 + 4];
+        fVar8 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 5];
         uVar11 = (ulonglong)((uVar13 * 5 + 0xf) * 2);
-        param_3[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
-        param_3[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
-        fVar2 = param_2[uVar11 + 2];
-        fVar3 = param_2[uVar11 + 8];
-        fVar4 = param_2[uVar11 + 9];
-        fVar5 = param_2[uVar11 + 1];
+        outgoingBuffer[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
+        outgoingBuffer[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 2];
+        fVar3 = incomingBuffer[uVar11 + 8];
+        fVar4 = incomingBuffer[uVar11 + 9];
+        fVar5 = incomingBuffer[uVar11 + 1];
         uVar12 = (ulonglong)(uVar13 * 4 + 0xc);
         uVar13 = uVar13 + 4;
-        param_3[uVar12] = fVar2 * 0.5011872 + param_2[uVar11] + fVar3 * 0.5011872;
-        fVar6 = param_2[uVar11 + 6];
-        fVar7 = param_2[uVar11 + 4];
-        fVar8 = param_2[uVar11 + 7];
-        param_3[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
-        fVar2 = param_2[uVar11 + 5];
-        param_3[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
-        param_3[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
-      } while (uVar13 < param_1 - 3);
+        outgoingBuffer[uVar12] = fVar2 * 0.5011872 + incomingBuffer[uVar11] + fVar3 * 0.5011872;
+        fVar6 = incomingBuffer[uVar11 + 6];
+        fVar7 = incomingBuffer[uVar11 + 4];
+        fVar8 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
+        fVar2 = incomingBuffer[uVar11 + 5];
+        outgoingBuffer[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
+        outgoingBuffer[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
+      } while (uVar13 < frames - 3);
     }
-    for (; uVar13 < param_1; uVar13 = uVar13 + 1) {
+    for (; uVar13 < frames; uVar13 = uVar13 + 1) {
       uVar11 = (ulonglong)(uVar13 * 10);
       uVar12 = (ulonglong)(uVar13 * 4);
-      fVar2 = param_2[uVar11 + 2];
-      fVar3 = param_2[uVar11 + 8];
-      fVar4 = param_2[uVar11 + 9];
-      fVar5 = param_2[uVar11 + 1];
-      param_3[uVar12] = fVar2 * 0.5011872 + param_2[uVar11] + fVar3 * 0.5011872;
-      fVar6 = param_2[uVar11 + 6];
-      fVar7 = param_2[uVar11 + 4];
-      fVar8 = param_2[uVar11 + 7];
-      param_3[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
-      fVar2 = param_2[uVar11 + 5];
-      param_3[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
-      param_3[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
+      fVar2 = incomingBuffer[uVar11 + 2];
+      fVar3 = incomingBuffer[uVar11 + 8];
+      fVar4 = incomingBuffer[uVar11 + 9];
+      fVar5 = incomingBuffer[uVar11 + 1];
+      outgoingBuffer[uVar12] = fVar2 * 0.5011872 + incomingBuffer[uVar11] + fVar3 * 0.5011872;
+      fVar6 = incomingBuffer[uVar11 + 6];
+      fVar7 = incomingBuffer[uVar11 + 4];
+      fVar8 = incomingBuffer[uVar11 + 7];
+      outgoingBuffer[uVar12 + 1] = fVar2 * 0.5011872 + fVar5 + fVar4 * 0.5011872;
+      fVar2 = incomingBuffer[uVar11 + 5];
+      outgoingBuffer[uVar12 + 2] = fVar6 + fVar7 + fVar3 * 0.5011872;
+      outgoingBuffer[uVar12 + 3] = fVar8 + fVar2 + fVar4 * 0.5011872;
     }
   }
   return;
@@ -3285,7 +3305,7 @@ void __cdecl AD_ConvertMixBedFrames<2,5>(uint param_1,float *param_2,float *para
 
 // 1437D8530  AD_ConvertMixBedFrames<2,6>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<2,6>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<2,6>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -3303,66 +3323,69 @@ void __cdecl AD_ConvertMixBedFrames<2,6>(uint param_1,float *param_2,float *para
   ulonglong uVar13;
   uint uVar14;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar14 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar10 = uVar14 * 10;
-        fVar1 = param_2[(ulonglong)uVar10 + 2];
-        fVar2 = param_2[(ulonglong)uVar10 + 1];
-        fVar3 = param_2[(ulonglong)uVar10 + 5];
-        fVar4 = param_2[(ulonglong)uVar10 + 7];
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 2];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 1];
+        fVar3 = incomingBuffer[(ulonglong)uVar10 + 5];
+        fVar4 = incomingBuffer[(ulonglong)uVar10 + 7];
         uVar11 = (ulonglong)(uVar10 + 10);
-        fVar5 = param_2[uVar11 + 2];
-        fVar6 = param_2[uVar11];
+        fVar5 = incomingBuffer[uVar11 + 2];
+        fVar6 = incomingBuffer[uVar11];
         uVar9 = uVar14 * 2;
-        param_3[uVar9] =
-             fVar1 * 0.5011872 + param_2[uVar10] + param_2[(ulonglong)uVar10 + 4] +
-             param_2[(ulonglong)uVar10 + 6] + param_2[(ulonglong)uVar10 + 8];
-        fVar7 = param_2[uVar11 + 4];
-        fVar8 = param_2[uVar11 + 6];
-        param_3[(ulonglong)uVar9 + 1] =
-             fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + param_2[(ulonglong)uVar10 + 9];
-        fVar1 = param_2[uVar11 + 1];
-        fVar2 = param_2[uVar11 + 5];
-        fVar3 = param_2[uVar11 + 7];
-        param_3[uVar9 + 2] = fVar5 * 0.5011872 + fVar6 + fVar7 + fVar8 + param_2[uVar11 + 8];
+        outgoingBuffer[uVar9] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar10] + incomingBuffer[(ulonglong)uVar10 + 4] +
+             incomingBuffer[(ulonglong)uVar10 + 6] + incomingBuffer[(ulonglong)uVar10 + 8];
+        fVar7 = incomingBuffer[uVar11 + 4];
+        fVar8 = incomingBuffer[uVar11 + 6];
+        outgoingBuffer[(ulonglong)uVar9 + 1] =
+             fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + incomingBuffer[(ulonglong)uVar10 + 9];
+        fVar1 = incomingBuffer[uVar11 + 1];
+        fVar2 = incomingBuffer[uVar11 + 5];
+        fVar3 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar9 + 2] =
+             fVar5 * 0.5011872 + fVar6 + fVar7 + fVar8 + incomingBuffer[uVar11 + 8];
         uVar12 = (ulonglong)((uVar14 * 5 + 10) * 2);
-        param_3[(ulonglong)(uVar9 + 2) + 1] =
-             fVar5 * 0.5011872 + fVar1 + fVar2 + fVar3 + param_2[uVar11 + 9];
+        outgoingBuffer[(ulonglong)(uVar9 + 2) + 1] =
+             fVar5 * 0.5011872 + fVar1 + fVar2 + fVar3 + incomingBuffer[uVar11 + 9];
         uVar13 = (ulonglong)(uVar14 * 2 + 4);
-        fVar1 = param_2[uVar12 + 2];
-        fVar2 = param_2[uVar12 + 1];
-        fVar3 = param_2[uVar12 + 5];
-        fVar4 = param_2[uVar12 + 7];
-        param_3[uVar13] =
-             fVar1 * 0.5011872 + param_2[uVar12] + param_2[uVar12 + 4] + param_2[uVar12 + 6] +
-             param_2[uVar12 + 8];
+        fVar1 = incomingBuffer[uVar12 + 2];
+        fVar2 = incomingBuffer[uVar12 + 1];
+        fVar3 = incomingBuffer[uVar12 + 5];
+        fVar4 = incomingBuffer[uVar12 + 7];
+        outgoingBuffer[uVar13] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar12] + incomingBuffer[uVar12 + 4] +
+             incomingBuffer[uVar12 + 6] + incomingBuffer[uVar12 + 8];
         uVar11 = (ulonglong)((uVar14 * 5 + 0xf) * 2);
-        param_3[uVar13 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + param_2[uVar12 + 9];
+        outgoingBuffer[uVar13 + 1] =
+             fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + incomingBuffer[uVar12 + 9];
         uVar12 = (ulonglong)(uVar14 * 2 + 6);
         uVar14 = uVar14 + 4;
-        fVar1 = param_2[uVar11 + 2];
-        fVar2 = param_2[uVar11 + 1];
-        fVar3 = param_2[uVar11 + 5];
-        fVar4 = param_2[uVar11 + 7];
-        param_3[uVar12] =
-             fVar1 * 0.5011872 + param_2[uVar11] + param_2[uVar11 + 4] + param_2[uVar11 + 6] +
-             param_2[uVar11 + 8];
-        param_3[uVar12 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + param_2[uVar11 + 9];
-      } while (uVar14 < param_1 - 3);
+        fVar1 = incomingBuffer[uVar11 + 2];
+        fVar2 = incomingBuffer[uVar11 + 1];
+        fVar3 = incomingBuffer[uVar11 + 5];
+        fVar4 = incomingBuffer[uVar11 + 7];
+        outgoingBuffer[uVar12] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar11] + incomingBuffer[uVar11 + 4] +
+             incomingBuffer[uVar11 + 6] + incomingBuffer[uVar11 + 8];
+        outgoingBuffer[uVar12 + 1] =
+             fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + incomingBuffer[uVar11 + 9];
+      } while (uVar14 < frames - 3);
     }
-    for (; uVar14 < param_1; uVar14 = uVar14 + 1) {
+    for (; uVar14 < frames; uVar14 = uVar14 + 1) {
       uVar11 = (ulonglong)(uVar14 * 10);
-      fVar1 = param_2[uVar11 + 2];
-      fVar2 = param_2[uVar11 + 1];
-      fVar3 = param_2[uVar11 + 5];
-      fVar4 = param_2[uVar11 + 7];
-      param_3[uVar14 * 2] =
-           fVar1 * 0.5011872 + param_2[uVar11] + param_2[uVar11 + 4] + param_2[uVar11 + 6] +
-           param_2[uVar11 + 8];
-      param_3[(ulonglong)(uVar14 * 2) + 1] =
-           fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + param_2[uVar11 + 9];
+      fVar1 = incomingBuffer[uVar11 + 2];
+      fVar2 = incomingBuffer[uVar11 + 1];
+      fVar3 = incomingBuffer[uVar11 + 5];
+      fVar4 = incomingBuffer[uVar11 + 7];
+      outgoingBuffer[uVar14 * 2] =
+           fVar1 * 0.5011872 + incomingBuffer[uVar11] + incomingBuffer[uVar11 + 4] +
+           incomingBuffer[uVar11 + 6] + incomingBuffer[uVar11 + 8];
+      outgoingBuffer[(ulonglong)(uVar14 * 2) + 1] =
+           fVar1 * 0.5011872 + fVar2 + fVar3 + fVar4 + incomingBuffer[uVar11 + 9];
     }
   }
   return;
@@ -3371,7 +3394,7 @@ void __cdecl AD_ConvertMixBedFrames<2,6>(uint param_1,float *param_2,float *para
 
 // 1437D87B0  AD_ConvertMixBedFrames<2,7>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<2,7>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<2,7>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   int iVar1;
@@ -3382,45 +3405,50 @@ void __cdecl AD_ConvertMixBedFrames<2,7>(uint param_1,float *param_2,float *para
   uint uVar6;
   ulonglong uVar7;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar7 = 0;
-    if (3 < param_1) {
-      pfVar5 = param_3 + 2;
+    if (3 < frames) {
+      pfVar5 = outgoingBuffer + 2;
       do {
         iVar1 = (int)uVar7;
         uVar6 = iVar1 * 10;
         uVar2 = (ulonglong)(uVar6 + 10);
-        pfVar5[-2] = param_2[(ulonglong)uVar6 + 1] + param_2[uVar6] + param_2[(ulonglong)uVar6 + 2]
-                     + param_2[(ulonglong)uVar6 + 4] + param_2[(ulonglong)uVar6 + 6] +
-                     param_2[(ulonglong)uVar6 + 5] + param_2[(ulonglong)uVar6 + 7] +
-                     param_2[(ulonglong)uVar6 + 8] + param_2[(ulonglong)uVar6 + 9];
+        pfVar5[-2] = incomingBuffer[(ulonglong)uVar6 + 1] + incomingBuffer[uVar6] +
+                     incomingBuffer[(ulonglong)uVar6 + 2] + incomingBuffer[(ulonglong)uVar6 + 4] +
+                     incomingBuffer[(ulonglong)uVar6 + 6] + incomingBuffer[(ulonglong)uVar6 + 5] +
+                     incomingBuffer[(ulonglong)uVar6 + 7] + incomingBuffer[(ulonglong)uVar6 + 8] +
+                     incomingBuffer[(ulonglong)uVar6 + 9];
         uVar4 = (ulonglong)(uint)((iVar1 * 5 + 10) * 2);
         uVar3 = (ulonglong)(uint)((iVar1 * 5 + 0xf) * 2);
         uVar7 = (ulonglong)(iVar1 + 4U);
-        pfVar5[-1] = param_2[uVar2 + 1] + param_2[uVar2] + param_2[uVar2 + 2] + param_2[uVar2 + 4] +
-                     param_2[uVar2 + 6] + param_2[uVar2 + 5] + param_2[uVar2 + 7] +
-                     param_2[uVar2 + 8] + param_2[uVar2 + 9];
-        *pfVar5 = param_2[uVar4 + 1] + param_2[uVar4] + param_2[uVar4 + 2] + param_2[uVar4 + 4] +
-                  param_2[uVar4 + 6] + param_2[uVar4 + 5] + param_2[uVar4 + 7] + param_2[uVar4 + 8]
-                  + param_2[uVar4 + 9];
-        pfVar5[1] = param_2[uVar3 + 1] + param_2[uVar3] + param_2[uVar3 + 2] + param_2[uVar3 + 4] +
-                    param_2[uVar3 + 6] + param_2[uVar3 + 5] + param_2[uVar3 + 7] +
-                    param_2[uVar3 + 8] + param_2[uVar3 + 9];
+        pfVar5[-1] = incomingBuffer[uVar2 + 1] + incomingBuffer[uVar2] + incomingBuffer[uVar2 + 2] +
+                     incomingBuffer[uVar2 + 4] + incomingBuffer[uVar2 + 6] +
+                     incomingBuffer[uVar2 + 5] + incomingBuffer[uVar2 + 7] +
+                     incomingBuffer[uVar2 + 8] + incomingBuffer[uVar2 + 9];
+        *pfVar5 = incomingBuffer[uVar4 + 1] + incomingBuffer[uVar4] + incomingBuffer[uVar4 + 2] +
+                  incomingBuffer[uVar4 + 4] + incomingBuffer[uVar4 + 6] + incomingBuffer[uVar4 + 5]
+                  + incomingBuffer[uVar4 + 7] + incomingBuffer[uVar4 + 8] +
+                  incomingBuffer[uVar4 + 9];
+        pfVar5[1] = incomingBuffer[uVar3 + 1] + incomingBuffer[uVar3] + incomingBuffer[uVar3 + 2] +
+                    incomingBuffer[uVar3 + 4] + incomingBuffer[uVar3 + 6] +
+                    incomingBuffer[uVar3 + 5] + incomingBuffer[uVar3 + 7] +
+                    incomingBuffer[uVar3 + 8] + incomingBuffer[uVar3 + 9];
         pfVar5 = pfVar5 + 4;
-      } while (iVar1 + 4U < param_1 - 3);
+      } while (iVar1 + 4U < frames - 3);
     }
-    if ((uint)uVar7 < param_1) {
-      pfVar5 = param_3 + uVar7;
+    if ((uint)uVar7 < frames) {
+      pfVar5 = outgoingBuffer + uVar7;
       do {
         iVar1 = (int)uVar7;
         uVar6 = iVar1 + 1;
         uVar7 = (ulonglong)uVar6;
         uVar2 = (ulonglong)(uint)(iVar1 * 10);
-        *pfVar5 = param_2[uVar2 + 1] + param_2[uVar2] + param_2[uVar2 + 2] + param_2[uVar2 + 4] +
-                  param_2[uVar2 + 6] + param_2[uVar2 + 5] + param_2[uVar2 + 7] + param_2[uVar2 + 8]
-                  + param_2[uVar2 + 9];
+        *pfVar5 = incomingBuffer[uVar2 + 1] + incomingBuffer[uVar2] + incomingBuffer[uVar2 + 2] +
+                  incomingBuffer[uVar2 + 4] + incomingBuffer[uVar2 + 6] + incomingBuffer[uVar2 + 5]
+                  + incomingBuffer[uVar2 + 7] + incomingBuffer[uVar2 + 8] +
+                  incomingBuffer[uVar2 + 9];
         pfVar5 = pfVar5 + 1;
-      } while (uVar6 < param_1);
+      } while (uVar6 < frames);
     }
   }
   return;
@@ -3429,7 +3457,7 @@ void __cdecl AD_ConvertMixBedFrames<2,7>(uint param_1,float *param_2,float *para
 
 // 1437D8DA0  AD_ConvertMixBedFrames<3,5>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<3,5>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<3,5>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3442,74 +3470,74 @@ void __cdecl AD_ConvertMixBedFrames<3,5>(uint param_1,float *param_2,float *para
   ulonglong uVar8;
   uint uVar9;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar9 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar7 = uVar9 * 4;
         uVar1 = uVar9 * 8;
-        fVar2 = param_2[(ulonglong)uVar1 + 2];
-        fVar3 = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar7] = fVar2 * 0.5011872 + param_2[uVar1];
-        fVar4 = param_2[(ulonglong)uVar1 + 6];
-        fVar5 = param_2[(ulonglong)uVar1 + 4];
-        param_3[(ulonglong)uVar7 + 1] = fVar2 * 0.5011872 + fVar3;
-        fVar2 = param_2[(ulonglong)uVar1 + 7];
-        fVar3 = param_2[(ulonglong)uVar1 + 5];
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar7] = fVar2 * 0.5011872 + incomingBuffer[uVar1];
+        fVar4 = incomingBuffer[(ulonglong)uVar1 + 6];
+        fVar5 = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[(ulonglong)uVar7 + 1] = fVar2 * 0.5011872 + fVar3;
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 7];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar6 = (ulonglong)(uVar1 + 8);
-        param_3[(ulonglong)uVar7 + 2] = fVar4 + fVar5;
-        fVar4 = param_2[uVar6 + 2];
-        fVar5 = param_2[uVar6 + 1];
-        param_3[(ulonglong)uVar7 + 3] = fVar2 + fVar3;
+        outgoingBuffer[(ulonglong)uVar7 + 2] = fVar4 + fVar5;
+        fVar4 = incomingBuffer[uVar6 + 2];
+        fVar5 = incomingBuffer[uVar6 + 1];
+        outgoingBuffer[(ulonglong)uVar7 + 3] = fVar2 + fVar3;
         uVar8 = (ulonglong)(uVar7 + 4);
-        param_3[uVar8] = fVar4 * 0.5011872 + param_2[uVar6];
-        fVar2 = param_2[uVar6 + 6];
-        fVar3 = param_2[uVar6 + 4];
-        param_3[uVar8 + 1] = fVar4 * 0.5011872 + fVar5;
-        fVar4 = param_2[uVar6 + 7];
-        fVar5 = param_2[uVar6 + 5];
+        outgoingBuffer[uVar8] = fVar4 * 0.5011872 + incomingBuffer[uVar6];
+        fVar2 = incomingBuffer[uVar6 + 6];
+        fVar3 = incomingBuffer[uVar6 + 4];
+        outgoingBuffer[uVar8 + 1] = fVar4 * 0.5011872 + fVar5;
+        fVar4 = incomingBuffer[uVar6 + 7];
+        fVar5 = incomingBuffer[uVar6 + 5];
         uVar6 = (ulonglong)(uVar9 * 8 + 0x10);
-        param_3[uVar8 + 2] = fVar2 + fVar3;
-        fVar2 = param_2[uVar6 + 2];
-        fVar3 = param_2[uVar6 + 1];
-        param_3[uVar8 + 3] = fVar4 + fVar5;
+        outgoingBuffer[uVar8 + 2] = fVar2 + fVar3;
+        fVar2 = incomingBuffer[uVar6 + 2];
+        fVar3 = incomingBuffer[uVar6 + 1];
+        outgoingBuffer[uVar8 + 3] = fVar4 + fVar5;
         uVar8 = (ulonglong)(uVar9 * 4 + 8);
-        param_3[uVar8] = fVar2 * 0.5011872 + param_2[uVar6];
-        fVar4 = param_2[uVar6 + 6];
-        fVar5 = param_2[uVar6 + 4];
-        param_3[uVar8 + 1] = fVar2 * 0.5011872 + fVar3;
-        fVar2 = param_2[uVar6 + 7];
-        fVar3 = param_2[uVar6 + 5];
+        outgoingBuffer[uVar8] = fVar2 * 0.5011872 + incomingBuffer[uVar6];
+        fVar4 = incomingBuffer[uVar6 + 6];
+        fVar5 = incomingBuffer[uVar6 + 4];
+        outgoingBuffer[uVar8 + 1] = fVar2 * 0.5011872 + fVar3;
+        fVar2 = incomingBuffer[uVar6 + 7];
+        fVar3 = incomingBuffer[uVar6 + 5];
         uVar6 = (ulonglong)(uVar9 * 8 + 0x18);
-        param_3[uVar8 + 2] = fVar4 + fVar5;
-        fVar4 = param_2[uVar6 + 2];
-        fVar5 = param_2[uVar6 + 1];
-        param_3[uVar8 + 3] = fVar2 + fVar3;
+        outgoingBuffer[uVar8 + 2] = fVar4 + fVar5;
+        fVar4 = incomingBuffer[uVar6 + 2];
+        fVar5 = incomingBuffer[uVar6 + 1];
+        outgoingBuffer[uVar8 + 3] = fVar2 + fVar3;
         uVar8 = (ulonglong)(uVar9 * 4 + 0xc);
         uVar9 = uVar9 + 4;
-        param_3[uVar8] = fVar4 * 0.5011872 + param_2[uVar6];
-        fVar2 = param_2[uVar6 + 6];
-        fVar3 = param_2[uVar6 + 4];
-        param_3[uVar8 + 1] = fVar4 * 0.5011872 + fVar5;
-        fVar4 = param_2[uVar6 + 7];
-        fVar5 = param_2[uVar6 + 5];
-        param_3[uVar8 + 2] = fVar2 + fVar3;
-        param_3[uVar8 + 3] = fVar4 + fVar5;
-      } while (uVar9 < param_1 - 3);
+        outgoingBuffer[uVar8] = fVar4 * 0.5011872 + incomingBuffer[uVar6];
+        fVar2 = incomingBuffer[uVar6 + 6];
+        fVar3 = incomingBuffer[uVar6 + 4];
+        outgoingBuffer[uVar8 + 1] = fVar4 * 0.5011872 + fVar5;
+        fVar4 = incomingBuffer[uVar6 + 7];
+        fVar5 = incomingBuffer[uVar6 + 5];
+        outgoingBuffer[uVar8 + 2] = fVar2 + fVar3;
+        outgoingBuffer[uVar8 + 3] = fVar4 + fVar5;
+      } while (uVar9 < frames - 3);
     }
-    for (; uVar9 < param_1; uVar9 = uVar9 + 1) {
+    for (; uVar9 < frames; uVar9 = uVar9 + 1) {
       uVar6 = (ulonglong)(uVar9 * 8);
-      fVar2 = param_2[uVar6 + 2];
-      fVar3 = param_2[uVar6 + 1];
+      fVar2 = incomingBuffer[uVar6 + 2];
+      fVar3 = incomingBuffer[uVar6 + 1];
       uVar8 = (ulonglong)(uVar9 * 4);
-      param_3[uVar8] = fVar2 * 0.5011872 + param_2[uVar6];
-      fVar4 = param_2[uVar6 + 6];
-      fVar5 = param_2[uVar6 + 4];
-      param_3[uVar8 + 1] = fVar2 * 0.5011872 + fVar3;
-      fVar2 = param_2[uVar6 + 7];
-      fVar3 = param_2[uVar6 + 5];
-      param_3[uVar8 + 2] = fVar4 + fVar5;
-      param_3[uVar8 + 3] = fVar2 + fVar3;
+      outgoingBuffer[uVar8] = fVar2 * 0.5011872 + incomingBuffer[uVar6];
+      fVar4 = incomingBuffer[uVar6 + 6];
+      fVar5 = incomingBuffer[uVar6 + 4];
+      outgoingBuffer[uVar8 + 1] = fVar2 * 0.5011872 + fVar3;
+      fVar2 = incomingBuffer[uVar6 + 7];
+      fVar3 = incomingBuffer[uVar6 + 5];
+      outgoingBuffer[uVar8 + 2] = fVar4 + fVar5;
+      outgoingBuffer[uVar8 + 3] = fVar2 + fVar3;
     }
   }
   return;
@@ -3518,7 +3546,7 @@ void __cdecl AD_ConvertMixBedFrames<3,5>(uint param_1,float *param_2,float *para
 
 // 1437D9030  AD_ConvertMixBedFrames<3,6>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<3,6>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<3,6>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3532,52 +3560,58 @@ void __cdecl AD_ConvertMixBedFrames<3,6>(uint param_1,float *param_2,float *para
   ulonglong uVar9;
   uint uVar10;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar10 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar6 = uVar10 * 2;
         uVar1 = uVar10 * 8;
-        fVar2 = param_2[(ulonglong)uVar1 + 2];
-        fVar3 = param_2[(ulonglong)uVar1 + 1];
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
         uVar7 = (ulonglong)(uVar1 + 8);
-        fVar4 = param_2[uVar7 + 2];
-        param_3[uVar6] =
-             fVar2 * 0.5011872 + param_2[uVar1] + param_2[(ulonglong)uVar1 + 4] +
-             param_2[(ulonglong)uVar1 + 6];
-        fVar5 = param_2[uVar7];
-        param_3[(ulonglong)uVar6 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[(ulonglong)uVar1 + 5] +
-             param_2[(ulonglong)uVar1 + 7];
-        fVar2 = param_2[uVar7 + 1];
-        param_3[uVar6 + 2] = fVar4 * 0.5011872 + fVar5 + param_2[uVar7 + 4] + param_2[uVar7 + 6];
+        fVar4 = incomingBuffer[uVar7 + 2];
+        outgoingBuffer[uVar6] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar1] + incomingBuffer[(ulonglong)uVar1 + 4] +
+             incomingBuffer[(ulonglong)uVar1 + 6];
+        fVar5 = incomingBuffer[uVar7];
+        outgoingBuffer[(ulonglong)uVar6 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[(ulonglong)uVar1 + 5] +
+             incomingBuffer[(ulonglong)uVar1 + 7];
+        fVar2 = incomingBuffer[uVar7 + 1];
+        outgoingBuffer[uVar6 + 2] =
+             fVar4 * 0.5011872 + fVar5 + incomingBuffer[uVar7 + 4] + incomingBuffer[uVar7 + 6];
         uVar8 = (ulonglong)(uVar10 * 8 + 0x10);
-        fVar3 = param_2[uVar8 + 2];
-        fVar5 = param_2[uVar8];
-        param_3[(ulonglong)(uVar6 + 2) + 1] =
-             fVar4 * 0.5011872 + fVar2 + param_2[uVar7 + 5] + param_2[uVar7 + 7];
-        fVar2 = param_2[uVar8 + 1];
+        fVar3 = incomingBuffer[uVar8 + 2];
+        fVar5 = incomingBuffer[uVar8];
+        outgoingBuffer[(ulonglong)(uVar6 + 2) + 1] =
+             fVar4 * 0.5011872 + fVar2 + incomingBuffer[uVar7 + 5] + incomingBuffer[uVar7 + 7];
+        fVar2 = incomingBuffer[uVar8 + 1];
         uVar9 = (ulonglong)(uVar10 * 2 + 4);
-        param_3[uVar9] = fVar3 * 0.5011872 + fVar5 + param_2[uVar8 + 4] + param_2[uVar8 + 6];
+        outgoingBuffer[uVar9] =
+             fVar3 * 0.5011872 + fVar5 + incomingBuffer[uVar8 + 4] + incomingBuffer[uVar8 + 6];
         uVar7 = (ulonglong)(uVar10 * 8 + 0x18);
-        fVar4 = param_2[uVar7 + 2];
-        fVar5 = param_2[uVar7];
-        param_3[uVar9 + 1] = fVar3 * 0.5011872 + fVar2 + param_2[uVar8 + 5] + param_2[uVar8 + 7];
-        fVar2 = param_2[uVar7 + 1];
+        fVar4 = incomingBuffer[uVar7 + 2];
+        fVar5 = incomingBuffer[uVar7];
+        outgoingBuffer[uVar9 + 1] =
+             fVar3 * 0.5011872 + fVar2 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7];
+        fVar2 = incomingBuffer[uVar7 + 1];
         uVar8 = (ulonglong)(uVar10 * 2 + 6);
         uVar10 = uVar10 + 4;
-        param_3[uVar8] = fVar4 * 0.5011872 + fVar5 + param_2[uVar7 + 4] + param_2[uVar7 + 6];
-        param_3[uVar8 + 1] = fVar4 * 0.5011872 + fVar2 + param_2[uVar7 + 5] + param_2[uVar7 + 7];
-      } while (uVar10 < param_1 - 3);
+        outgoingBuffer[uVar8] =
+             fVar4 * 0.5011872 + fVar5 + incomingBuffer[uVar7 + 4] + incomingBuffer[uVar7 + 6];
+        outgoingBuffer[uVar8 + 1] =
+             fVar4 * 0.5011872 + fVar2 + incomingBuffer[uVar7 + 5] + incomingBuffer[uVar7 + 7];
+      } while (uVar10 < frames - 3);
     }
-    for (; uVar10 < param_1; uVar10 = uVar10 + 1) {
+    for (; uVar10 < frames; uVar10 = uVar10 + 1) {
       uVar7 = (ulonglong)(uVar10 * 8);
-      fVar2 = param_2[uVar7 + 2];
-      fVar3 = param_2[uVar7 + 1];
-      param_3[uVar10 * 2] =
-           fVar2 * 0.5011872 + param_2[uVar7] + param_2[uVar7 + 4] + param_2[uVar7 + 6];
-      param_3[(ulonglong)(uVar10 * 2) + 1] =
-           fVar2 * 0.5011872 + fVar3 + param_2[uVar7 + 5] + param_2[uVar7 + 7];
+      fVar2 = incomingBuffer[uVar7 + 2];
+      fVar3 = incomingBuffer[uVar7 + 1];
+      outgoingBuffer[uVar10 * 2] =
+           fVar2 * 0.5011872 + incomingBuffer[uVar7] + incomingBuffer[uVar7 + 4] +
+           incomingBuffer[uVar7 + 6];
+      outgoingBuffer[(ulonglong)(uVar10 * 2) + 1] =
+           fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar7 + 5] + incomingBuffer[uVar7 + 7];
     }
   }
   return;
@@ -3586,7 +3620,7 @@ void __cdecl AD_ConvertMixBedFrames<3,6>(uint param_1,float *param_2,float *para
 
 // 1437D97F0  AD_ConvertMixBedFrames<4,1>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<4,1>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<4,1>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3594,84 +3628,84 @@ void __cdecl AD_ConvertMixBedFrames<4,1>(uint param_1,float *param_2,float *para
   ulonglong uVar3;
   uint uVar4;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar4 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar4 * 0xc;
         uVar3 = (ulonglong)(uVar1 + 0xc);
         uVar2 = uVar4 * 6;
-        param_3[uVar1] = param_2[uVar2];
-        param_3[(ulonglong)uVar1 + 1] = param_2[(ulonglong)uVar2 + 1];
-        param_3[(ulonglong)uVar1 + 2] = param_2[(ulonglong)uVar2 + 2];
-        param_3[(ulonglong)uVar1 + 3] = param_2[(ulonglong)uVar2 + 3];
-        param_3[(ulonglong)uVar1 + 4] = param_2[(ulonglong)uVar2 + 4];
-        param_3[(ulonglong)uVar1 + 5] = param_2[(ulonglong)uVar2 + 5];
+        outgoingBuffer[uVar1] = incomingBuffer[uVar2];
+        outgoingBuffer[(ulonglong)uVar1 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        outgoingBuffer[(ulonglong)uVar1 + 2] = incomingBuffer[(ulonglong)uVar2 + 2];
+        outgoingBuffer[(ulonglong)uVar1 + 3] = incomingBuffer[(ulonglong)uVar2 + 3];
+        outgoingBuffer[(ulonglong)uVar1 + 4] = incomingBuffer[(ulonglong)uVar2 + 4];
+        outgoingBuffer[(ulonglong)uVar1 + 5] = incomingBuffer[(ulonglong)uVar2 + 5];
         uVar2 = uVar2 + 6;
-        (param_3 + (ulonglong)uVar1 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 10)[1] = 0.0;
-        param_3[uVar3] = param_2[uVar2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar2 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar2 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar2 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 10)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar2 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar2 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar2 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
         uVar1 = (uVar4 * 3 + 6) * 2;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 * 3 + 6) * 4);
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
         uVar1 = (uVar4 * 3 + 9) * 2;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 * 3 + 9) * 4);
         uVar4 = uVar4 + 4;
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-      } while (uVar4 < param_1 - 3);
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+      } while (uVar4 < frames - 3);
     }
-    for (; uVar4 < param_1; uVar4 = uVar4 + 1) {
+    for (; uVar4 < frames; uVar4 = uVar4 + 1) {
       uVar3 = (ulonglong)(uVar4 * 0xc);
       uVar1 = uVar4 * 6;
-      param_3[uVar3] = param_2[uVar1];
-      param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-      param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-      param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-      param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-      param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-      (param_3 + uVar3 + 6)[0] = 0.0;
-      (param_3 + uVar3 + 6)[1] = 0.0;
-      (param_3 + uVar3 + 8)[0] = 0.0;
-      (param_3 + uVar3 + 8)[1] = 0.0;
-      (param_3 + uVar3 + 10)[0] = 0.0;
-      (param_3 + uVar3 + 10)[1] = 0.0;
+      outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+      outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+      outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+      outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+      outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+      (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[1] = 0.0;
     }
   }
   return;
@@ -3680,7 +3714,7 @@ void __cdecl AD_ConvertMixBedFrames<4,1>(uint param_1,float *param_2,float *para
 
 // 1437D9A80  AD_ConvertMixBedFrames<4,3>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<4,3>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<4,3>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3688,64 +3722,64 @@ void __cdecl AD_ConvertMixBedFrames<4,3>(uint param_1,float *param_2,float *para
   uint uVar3;
   uint uVar4;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar3 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar4 = uVar3 * 8;
         uVar2 = (ulonglong)(uVar4 + 8);
         uVar1 = uVar3 * 6;
-        param_3[uVar4] = param_2[uVar1];
-        param_3[(ulonglong)uVar4 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[(ulonglong)uVar4 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[(ulonglong)uVar4 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[(ulonglong)uVar4 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[(ulonglong)uVar4 + 5] = param_2[(ulonglong)uVar1 + 5];
+        outgoingBuffer[uVar4] = incomingBuffer[uVar1];
+        outgoingBuffer[(ulonglong)uVar4 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[(ulonglong)uVar4 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[(ulonglong)uVar4 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[(ulonglong)uVar4 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[(ulonglong)uVar4 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar1 = uVar1 + 6;
-        (param_3 + (ulonglong)uVar4 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar4 + 6)[1] = 0.0;
-        param_3[uVar2] = param_2[uVar1];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar2 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar2 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar2 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + (ulonglong)uVar4 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar4 + 6)[1] = 0.0;
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar2 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar2 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar2 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar1 = (uVar3 * 3 + 6) * 2;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar3 * 8 + 0x10);
-        param_3[uVar2] = param_2[uVar1];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar2 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar2 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar2 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar1 + 5];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar2 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar2 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar2 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar1 = (uVar3 * 3 + 9) * 2;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar3 * 8 + 0x18);
         uVar3 = uVar3 + 4;
-        param_3[uVar2] = param_2[uVar1];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar2 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar2 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar2 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
-      } while (uVar3 < param_1 - 3);
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar2 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar2 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar2 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
+      } while (uVar3 < frames - 3);
     }
-    for (; uVar3 < param_1; uVar3 = uVar3 + 1) {
+    for (; uVar3 < frames; uVar3 = uVar3 + 1) {
       uVar2 = (ulonglong)(uVar3 * 8);
       uVar1 = uVar3 * 6;
-      param_3[uVar2] = param_2[uVar1];
-      param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-      param_3[uVar2 + 2] = param_2[(ulonglong)uVar1 + 2];
-      param_3[uVar2 + 3] = param_2[(ulonglong)uVar1 + 3];
-      param_3[uVar2 + 4] = param_2[(ulonglong)uVar1 + 4];
-      param_3[uVar2 + 5] = param_2[(ulonglong)uVar1 + 5];
-      (param_3 + uVar2 + 6)[0] = 0.0;
-      (param_3 + uVar2 + 6)[1] = 0.0;
+      outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+      outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+      outgoingBuffer[uVar2 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+      outgoingBuffer[uVar2 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+      outgoingBuffer[uVar2 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+      outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+      (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 6)[1] = 0.0;
     }
   }
   return;
@@ -3754,7 +3788,7 @@ void __cdecl AD_ConvertMixBedFrames<4,3>(uint param_1,float *param_2,float *para
 
 // 1437D9CD0  AD_ConvertMixBedFrames<4,5>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<4,5>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<4,5>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3765,59 +3799,59 @@ void __cdecl AD_ConvertMixBedFrames<4,5>(uint param_1,float *param_2,float *para
   ulonglong uVar6;
   uint uVar7;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar7 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar5 = uVar7 * 6;
-        fVar4 = param_2[(ulonglong)uVar5 + 4];
+        fVar4 = incomingBuffer[(ulonglong)uVar5 + 4];
         uVar1 = uVar7 * 4;
-        fVar2 = param_2[(ulonglong)uVar5 + 2];
-        fVar3 = param_2[(ulonglong)uVar5 + 1];
-        param_3[uVar1] = fVar2 * 0.5011872 + param_2[uVar5];
-        param_3[(ulonglong)uVar1 + 1] = fVar2 * 0.5011872 + fVar3;
-        param_3[(ulonglong)uVar1 + 2] = fVar4;
+        fVar2 = incomingBuffer[(ulonglong)uVar5 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar5 + 1];
+        outgoingBuffer[uVar1] = fVar2 * 0.5011872 + incomingBuffer[uVar5];
+        outgoingBuffer[(ulonglong)uVar1 + 1] = fVar2 * 0.5011872 + fVar3;
+        outgoingBuffer[(ulonglong)uVar1 + 2] = fVar4;
         uVar6 = (ulonglong)(uVar1 + 4);
-        param_3[(ulonglong)uVar1 + 3] = param_2[(ulonglong)uVar5 + 5];
+        outgoingBuffer[(ulonglong)uVar1 + 3] = incomingBuffer[(ulonglong)uVar5 + 5];
         uVar5 = uVar5 + 6;
-        fVar2 = param_2[(ulonglong)uVar5 + 2];
-        fVar3 = param_2[(ulonglong)uVar5 + 1];
-        fVar4 = param_2[(ulonglong)uVar5 + 4];
-        param_3[uVar6] = fVar2 * 0.5011872 + param_2[uVar5];
-        param_3[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
-        param_3[uVar6 + 2] = fVar4;
-        param_3[uVar6 + 3] = param_2[(ulonglong)uVar5 + 5];
+        fVar2 = incomingBuffer[(ulonglong)uVar5 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar5 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar5 + 4];
+        outgoingBuffer[uVar6] = fVar2 * 0.5011872 + incomingBuffer[uVar5];
+        outgoingBuffer[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
+        outgoingBuffer[uVar6 + 2] = fVar4;
+        outgoingBuffer[uVar6 + 3] = incomingBuffer[(ulonglong)uVar5 + 5];
         uVar1 = (uVar7 * 3 + 6) * 2;
         uVar6 = (ulonglong)(uVar7 * 4 + 8);
-        fVar2 = param_2[(ulonglong)uVar1 + 2];
-        fVar3 = param_2[(ulonglong)uVar1 + 1];
-        fVar4 = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar6] = fVar2 * 0.5011872 + param_2[uVar1];
-        param_3[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
-        param_3[uVar6 + 2] = fVar4;
-        param_3[uVar6 + 3] = param_2[(ulonglong)uVar1 + 5];
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar6] = fVar2 * 0.5011872 + incomingBuffer[uVar1];
+        outgoingBuffer[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
+        outgoingBuffer[uVar6 + 2] = fVar4;
+        outgoingBuffer[uVar6 + 3] = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar1 = (uVar7 * 3 + 9) * 2;
         uVar6 = (ulonglong)(uVar7 * 4 + 0xc);
         uVar7 = uVar7 + 4;
-        fVar2 = param_2[(ulonglong)uVar1 + 2];
-        fVar3 = param_2[(ulonglong)uVar1 + 1];
-        fVar4 = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar6] = fVar2 * 0.5011872 + param_2[uVar1];
-        param_3[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
-        param_3[uVar6 + 2] = fVar4;
-        param_3[uVar6 + 3] = param_2[(ulonglong)uVar1 + 5];
-      } while (uVar7 < param_1 - 3);
+        fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar6] = fVar2 * 0.5011872 + incomingBuffer[uVar1];
+        outgoingBuffer[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
+        outgoingBuffer[uVar6 + 2] = fVar4;
+        outgoingBuffer[uVar6 + 3] = incomingBuffer[(ulonglong)uVar1 + 5];
+      } while (uVar7 < frames - 3);
     }
-    for (; uVar7 < param_1; uVar7 = uVar7 + 1) {
+    for (; uVar7 < frames; uVar7 = uVar7 + 1) {
       uVar1 = uVar7 * 6;
       uVar6 = (ulonglong)(uVar7 * 4);
-      fVar2 = param_2[(ulonglong)uVar1 + 2];
-      fVar3 = param_2[(ulonglong)uVar1 + 1];
-      fVar4 = param_2[(ulonglong)uVar1 + 4];
-      param_3[uVar6] = fVar2 * 0.5011872 + param_2[uVar1];
-      param_3[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
-      param_3[uVar6 + 2] = fVar4;
-      param_3[uVar6 + 3] = param_2[(ulonglong)uVar1 + 5];
+      fVar2 = incomingBuffer[(ulonglong)uVar1 + 2];
+      fVar3 = incomingBuffer[(ulonglong)uVar1 + 1];
+      fVar4 = incomingBuffer[(ulonglong)uVar1 + 4];
+      outgoingBuffer[uVar6] = fVar2 * 0.5011872 + incomingBuffer[uVar1];
+      outgoingBuffer[uVar6 + 1] = fVar2 * 0.5011872 + fVar3;
+      outgoingBuffer[uVar6 + 2] = fVar4;
+      outgoingBuffer[uVar6 + 3] = incomingBuffer[(ulonglong)uVar1 + 5];
     }
   }
   return;
@@ -3826,7 +3860,7 @@ void __cdecl AD_ConvertMixBedFrames<4,5>(uint param_1,float *param_2,float *para
 
 // 1437D9EE0  AD_ConvertMixBedFrames<4,6>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<4,6>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<4,6>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -3841,47 +3875,52 @@ void __cdecl AD_ConvertMixBedFrames<4,6>(uint param_1,float *param_2,float *para
   ulonglong uVar10;
   uint uVar11;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar11 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar7 = uVar11 * 6;
-        fVar1 = param_2[(ulonglong)uVar7 + 2];
-        fVar2 = param_2[(ulonglong)uVar7 + 1];
-        fVar3 = param_2[(ulonglong)uVar7 + 5];
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 2];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 1];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 5];
         uVar8 = (ulonglong)(uVar7 + 6);
-        fVar4 = param_2[uVar8 + 2];
-        fVar5 = param_2[uVar8 + 1];
+        fVar4 = incomingBuffer[uVar8 + 2];
+        fVar5 = incomingBuffer[uVar8 + 1];
         uVar6 = uVar11 * 2;
-        param_3[uVar6] = fVar1 * 0.5011872 + param_2[uVar7] + param_2[(ulonglong)uVar7 + 4];
-        param_3[(ulonglong)uVar6 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
-        fVar1 = param_2[uVar8 + 5];
+        outgoingBuffer[uVar6] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar7] + incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[(ulonglong)uVar6 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
+        fVar1 = incomingBuffer[uVar8 + 5];
         uVar9 = (ulonglong)((uVar11 * 3 + 6) * 2);
-        param_3[uVar6 + 2] = fVar4 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4];
-        param_3[(ulonglong)(uVar6 + 2) + 1] = fVar4 * 0.5011872 + fVar5 + fVar1;
+        outgoingBuffer[uVar6 + 2] =
+             fVar4 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4];
+        outgoingBuffer[(ulonglong)(uVar6 + 2) + 1] = fVar4 * 0.5011872 + fVar5 + fVar1;
         uVar10 = (ulonglong)(uVar11 * 2 + 4);
-        fVar1 = param_2[uVar9 + 2];
-        fVar2 = param_2[uVar9 + 1];
-        fVar3 = param_2[uVar9 + 5];
+        fVar1 = incomingBuffer[uVar9 + 2];
+        fVar2 = incomingBuffer[uVar9 + 1];
+        fVar3 = incomingBuffer[uVar9 + 5];
         uVar8 = (ulonglong)((uVar11 * 3 + 9) * 2);
-        param_3[uVar10] = fVar1 * 0.5011872 + param_2[uVar9] + param_2[uVar9 + 4];
-        param_3[uVar10 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
+        outgoingBuffer[uVar10] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar9] + incomingBuffer[uVar9 + 4];
+        outgoingBuffer[uVar10 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
         uVar9 = (ulonglong)(uVar11 * 2 + 6);
         uVar11 = uVar11 + 4;
-        fVar1 = param_2[uVar8 + 2];
-        fVar2 = param_2[uVar8 + 1];
-        fVar3 = param_2[uVar8 + 5];
-        param_3[uVar9] = fVar1 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4];
-        param_3[uVar9 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
-      } while (uVar11 < param_1 - 3);
+        fVar1 = incomingBuffer[uVar8 + 2];
+        fVar2 = incomingBuffer[uVar8 + 1];
+        fVar3 = incomingBuffer[uVar8 + 5];
+        outgoingBuffer[uVar9] =
+             fVar1 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4];
+        outgoingBuffer[uVar9 + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
+      } while (uVar11 < frames - 3);
     }
-    for (; uVar11 < param_1; uVar11 = uVar11 + 1) {
+    for (; uVar11 < frames; uVar11 = uVar11 + 1) {
       uVar8 = (ulonglong)(uVar11 * 6);
-      fVar1 = param_2[uVar8 + 2];
-      fVar2 = param_2[uVar8 + 1];
-      fVar3 = param_2[uVar8 + 5];
-      param_3[uVar11 * 2] = fVar1 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4];
-      param_3[(ulonglong)(uVar11 * 2) + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
+      fVar1 = incomingBuffer[uVar8 + 2];
+      fVar2 = incomingBuffer[uVar8 + 1];
+      fVar3 = incomingBuffer[uVar8 + 5];
+      outgoingBuffer[uVar11 * 2] =
+           fVar1 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4];
+      outgoingBuffer[(ulonglong)(uVar11 * 2) + 1] = fVar1 * 0.5011872 + fVar2 + fVar3;
     }
   }
   return;
@@ -3890,7 +3929,7 @@ void __cdecl AD_ConvertMixBedFrames<4,6>(uint param_1,float *param_2,float *para
 
 // 1437DA0B0  AD_ConvertMixBedFrames<4,0>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<4,0>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<4,0>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -3898,104 +3937,104 @@ void __cdecl AD_ConvertMixBedFrames<4,0>(uint param_1,float *param_2,float *para
   ulonglong uVar3;
   uint uVar4;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar4 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar2 = uVar4 * 0x10;
         uVar1 = uVar4 * 6;
-        param_3[uVar2] = param_2[uVar1];
-        param_3[(ulonglong)uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[(ulonglong)uVar2 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[(ulonglong)uVar2 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[(ulonglong)uVar2 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[(ulonglong)uVar2 + 5] = param_2[(ulonglong)uVar1 + 5];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[(ulonglong)uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[(ulonglong)uVar2 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[(ulonglong)uVar2 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[(ulonglong)uVar2 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[(ulonglong)uVar2 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
         uVar1 = uVar1 + 6;
-        (param_3 + (ulonglong)uVar2 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xc)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xc)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xe)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xe)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xc)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xc)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xe)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)(uVar2 + 0x10);
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
         uVar1 = (uVar4 * 3 + 6) * 2;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 + 2) * 0x10);
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 + 3) * 0x10);
         uVar1 = (uVar4 * 3 + 9) * 2;
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-        param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-        param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+        outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+        outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
         uVar4 = uVar4 + 4;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
-      } while (uVar4 < param_1 - 3);
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
+      } while (uVar4 < frames - 3);
     }
-    for (; uVar4 < param_1; uVar4 = uVar4 + 1) {
+    for (; uVar4 < frames; uVar4 = uVar4 + 1) {
       uVar3 = (ulonglong)(uVar4 << 4);
       uVar1 = uVar4 * 6;
-      param_3[uVar3] = param_2[uVar1];
-      param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-      param_3[uVar3 + 2] = param_2[(ulonglong)uVar1 + 2];
-      param_3[uVar3 + 3] = param_2[(ulonglong)uVar1 + 3];
-      param_3[uVar3 + 4] = param_2[(ulonglong)uVar1 + 4];
-      param_3[uVar3 + 5] = param_2[(ulonglong)uVar1 + 5];
-      (param_3 + uVar3 + 6)[0] = 0.0;
-      (param_3 + uVar3 + 6)[1] = 0.0;
-      (param_3 + uVar3 + 8)[0] = 0.0;
-      (param_3 + uVar3 + 8)[1] = 0.0;
-      (param_3 + uVar3 + 10)[0] = 0.0;
-      (param_3 + uVar3 + 10)[1] = 0.0;
-      (param_3 + uVar3 + 0xc)[0] = 0.0;
-      (param_3 + uVar3 + 0xc)[1] = 0.0;
-      (param_3 + uVar3 + 0xe)[0] = 0.0;
-      (param_3 + uVar3 + 0xe)[1] = 0.0;
+      outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+      outgoingBuffer[uVar3 + 2] = incomingBuffer[(ulonglong)uVar1 + 2];
+      outgoingBuffer[uVar3 + 3] = incomingBuffer[(ulonglong)uVar1 + 3];
+      outgoingBuffer[uVar3 + 4] = incomingBuffer[(ulonglong)uVar1 + 4];
+      outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar1 + 5];
+      (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
     }
   }
   return;
@@ -4004,7 +4043,7 @@ void __cdecl AD_ConvertMixBedFrames<4,0>(uint param_1,float *param_2,float *para
 
 // 1437DA6E0  AD_ConvertMixBedFrames<5,1>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<5,1>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<5,1>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4013,89 +4052,89 @@ void __cdecl AD_ConvertMixBedFrames<5,1>(uint param_1,float *param_2,float *para
   uint uVar4;
   uint uVar5;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar5 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar2 = uVar5 * 0xc;
         uVar3 = (ulonglong)(uVar2 + 0xc);
         uVar4 = uVar5 * 4;
-        param_3[uVar2] = param_2[uVar4];
-        param_3[(ulonglong)uVar2 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + (ulonglong)uVar2 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 2)[1] = 0.0;
-        param_3[(ulonglong)uVar2 + 4] = fVar1;
-        param_3[(ulonglong)uVar2 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar4];
+        outgoingBuffer[(ulonglong)uVar2 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[(ulonglong)uVar2 + 4] = fVar1;
+        outgoingBuffer[(ulonglong)uVar2 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar4 = uVar4 + 4;
-        (param_3 + (ulonglong)uVar2 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[1] = 0.0;
-        param_3[uVar3] = param_2[uVar4];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar2 = uVar5 * 4 + 8;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar5 * 3 + 6) * 4);
-        param_3[uVar3] = param_2[uVar2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-        fVar1 = param_2[(ulonglong)uVar2 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
         uVar2 = uVar5 * 4 + 0xc;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar5 * 3 + 9) * 4);
         uVar5 = uVar5 + 4;
-        param_3[uVar3] = param_2[uVar2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-        fVar1 = param_2[(ulonglong)uVar2 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-      } while (uVar5 < param_1 - 3);
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+      } while (uVar5 < frames - 3);
     }
-    for (; uVar5 < param_1; uVar5 = uVar5 + 1) {
+    for (; uVar5 < frames; uVar5 = uVar5 + 1) {
       uVar3 = (ulonglong)(uVar5 * 0xc);
       uVar2 = uVar5 * 4;
-      param_3[uVar3] = param_2[uVar2];
-      param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-      fVar1 = param_2[(ulonglong)uVar2 + 2];
-      (param_3 + uVar3 + 2)[0] = 0.0;
-      (param_3 + uVar3 + 2)[1] = 0.0;
-      param_3[uVar3 + 4] = fVar1;
-      param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
-      (param_3 + uVar3 + 6)[0] = 0.0;
-      (param_3 + uVar3 + 6)[1] = 0.0;
-      (param_3 + uVar3 + 8)[0] = 0.0;
-      (param_3 + uVar3 + 8)[1] = 0.0;
-      (param_3 + uVar3 + 10)[0] = 0.0;
-      (param_3 + uVar3 + 10)[1] = 0.0;
+      outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+      fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+      (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+      outgoingBuffer[uVar3 + 4] = fVar1;
+      outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
+      (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[1] = 0.0;
     }
   }
   return;
@@ -4104,7 +4143,7 @@ void __cdecl AD_ConvertMixBedFrames<5,1>(uint param_1,float *param_2,float *para
 
 // 1437DA920  AD_ConvertMixBedFrames<5,3>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<5,3>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<5,3>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4113,69 +4152,69 @@ void __cdecl AD_ConvertMixBedFrames<5,3>(uint param_1,float *param_2,float *para
   uint uVar4;
   uint uVar5;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar3 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar4 = uVar3 * 8;
         uVar2 = (ulonglong)(uVar4 + 8);
         uVar5 = uVar3 * 4;
-        param_3[uVar4] = param_2[uVar5];
-        param_3[(ulonglong)uVar4 + 1] = param_2[(ulonglong)uVar5 + 1];
-        fVar1 = param_2[(ulonglong)uVar5 + 2];
-        (param_3 + (ulonglong)uVar4 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar4 + 2)[1] = 0.0;
-        param_3[(ulonglong)uVar4 + 4] = fVar1;
-        param_3[(ulonglong)uVar4 + 5] = param_2[(ulonglong)uVar5 + 3];
+        outgoingBuffer[uVar4] = incomingBuffer[uVar5];
+        outgoingBuffer[(ulonglong)uVar4 + 1] = incomingBuffer[(ulonglong)uVar5 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar5 + 2];
+        (outgoingBuffer + (ulonglong)uVar4 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar4 + 2)[1] = 0.0;
+        outgoingBuffer[(ulonglong)uVar4 + 4] = fVar1;
+        outgoingBuffer[(ulonglong)uVar4 + 5] = incomingBuffer[(ulonglong)uVar5 + 3];
         uVar5 = uVar5 + 4;
-        (param_3 + (ulonglong)uVar4 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar4 + 6)[1] = 0.0;
-        param_3[uVar2] = param_2[uVar5];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar5 + 1];
-        fVar1 = param_2[(ulonglong)uVar5 + 2];
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        param_3[uVar2 + 4] = fVar1;
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar5 + 3];
+        (outgoingBuffer + (ulonglong)uVar4 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar4 + 6)[1] = 0.0;
+        outgoingBuffer[uVar2] = incomingBuffer[uVar5];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar5 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar5 + 2];
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[uVar2 + 4] = fVar1;
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar5 + 3];
         uVar5 = uVar3 * 4 + 8;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar3 * 8 + 0x10);
-        param_3[uVar2] = param_2[uVar5];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar5 + 1];
-        fVar1 = param_2[(ulonglong)uVar5 + 2];
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        param_3[uVar2 + 4] = fVar1;
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar5 + 3];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar5];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar5 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar5 + 2];
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[uVar2 + 4] = fVar1;
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar5 + 3];
         uVar5 = uVar3 * 4 + 0xc;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar3 * 8 + 0x18);
         uVar3 = uVar3 + 4;
-        param_3[uVar2] = param_2[uVar5];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar5 + 1];
-        fVar1 = param_2[(ulonglong)uVar5 + 2];
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        param_3[uVar2 + 4] = fVar1;
-        param_3[uVar2 + 5] = param_2[(ulonglong)uVar5 + 3];
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
-      } while (uVar3 < param_1 - 3);
+        outgoingBuffer[uVar2] = incomingBuffer[uVar5];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar5 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar5 + 2];
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[uVar2 + 4] = fVar1;
+        outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar5 + 3];
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
+      } while (uVar3 < frames - 3);
     }
-    for (; uVar3 < param_1; uVar3 = uVar3 + 1) {
+    for (; uVar3 < frames; uVar3 = uVar3 + 1) {
       uVar2 = (ulonglong)(uVar3 * 8);
       uVar5 = uVar3 * 4;
-      param_3[uVar2] = param_2[uVar5];
-      param_3[uVar2 + 1] = param_2[(ulonglong)uVar5 + 1];
-      fVar1 = param_2[(ulonglong)uVar5 + 2];
-      (param_3 + uVar2 + 2)[0] = 0.0;
-      (param_3 + uVar2 + 2)[1] = 0.0;
-      param_3[uVar2 + 4] = fVar1;
-      param_3[uVar2 + 5] = param_2[(ulonglong)uVar5 + 3];
-      (param_3 + uVar2 + 6)[0] = 0.0;
-      (param_3 + uVar2 + 6)[1] = 0.0;
+      outgoingBuffer[uVar2] = incomingBuffer[uVar5];
+      outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar5 + 1];
+      fVar1 = incomingBuffer[(ulonglong)uVar5 + 2];
+      (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+      outgoingBuffer[uVar2 + 4] = fVar1;
+      outgoingBuffer[uVar2 + 5] = incomingBuffer[(ulonglong)uVar5 + 3];
+      (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 6)[1] = 0.0;
     }
   }
   return;
@@ -4184,7 +4223,7 @@ void __cdecl AD_ConvertMixBedFrames<5,3>(uint param_1,float *param_2,float *para
 
 // 1437DAB20  AD_ConvertMixBedFrames<5,4>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<5,4>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<5,4>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4193,59 +4232,59 @@ void __cdecl AD_ConvertMixBedFrames<5,4>(uint param_1,float *param_2,float *para
   uint uVar4;
   uint uVar5;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar5 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar2 = uVar5 * 6;
         uVar3 = (ulonglong)(uVar2 + 6);
         uVar4 = uVar5 * 4;
-        param_3[uVar2] = param_2[uVar4];
-        param_3[(ulonglong)uVar2 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + (ulonglong)uVar2 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 2)[1] = 0.0;
-        param_3[(ulonglong)uVar2 + 4] = fVar1;
-        param_3[(ulonglong)uVar2 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar4];
+        outgoingBuffer[(ulonglong)uVar2 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[(ulonglong)uVar2 + 4] = fVar1;
+        outgoingBuffer[(ulonglong)uVar2 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar4 = uVar4 + 4;
-        param_3[uVar3] = param_2[uVar4];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar3 = (ulonglong)((uVar5 * 3 + 6) * 2);
         uVar2 = uVar5 * 4 + 8;
-        param_3[uVar3] = param_2[uVar2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-        fVar1 = param_2[(ulonglong)uVar2 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
         uVar3 = (ulonglong)((uVar5 * 3 + 9) * 2);
         uVar2 = uVar5 * 4 + 0xc;
         uVar5 = uVar5 + 4;
-        param_3[uVar3] = param_2[uVar2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-        fVar1 = param_2[(ulonglong)uVar2 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
-      } while (uVar5 < param_1 - 3);
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
+      } while (uVar5 < frames - 3);
     }
-    for (; uVar5 < param_1; uVar5 = uVar5 + 1) {
+    for (; uVar5 < frames; uVar5 = uVar5 + 1) {
       uVar3 = (ulonglong)(uVar5 * 6);
       uVar2 = uVar5 * 4;
-      param_3[uVar3] = param_2[uVar2];
-      param_3[uVar3 + 1] = param_2[(ulonglong)uVar2 + 1];
-      fVar1 = param_2[(ulonglong)uVar2 + 2];
-      (param_3 + uVar3 + 2)[0] = 0.0;
-      (param_3 + uVar3 + 2)[1] = 0.0;
-      param_3[uVar3 + 4] = fVar1;
-      param_3[uVar3 + 5] = param_2[(ulonglong)uVar2 + 3];
+      outgoingBuffer[uVar3] = incomingBuffer[uVar2];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+      fVar1 = incomingBuffer[(ulonglong)uVar2 + 2];
+      (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+      outgoingBuffer[uVar3 + 4] = fVar1;
+      outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar2 + 3];
     }
   }
   return;
@@ -4254,7 +4293,7 @@ void __cdecl AD_ConvertMixBedFrames<5,4>(uint param_1,float *param_2,float *para
 
 // 1437DACF0  AD_ConvertMixBedFrames<5,0>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<5,0>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<5,0>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4263,108 +4302,108 @@ void __cdecl AD_ConvertMixBedFrames<5,0>(uint param_1,float *param_2,float *para
   uint uVar4;
   uint uVar5;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar5 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar4 = uVar5 * 4;
         uVar2 = uVar5 * 0x10;
-        param_3[uVar2] = param_2[uVar4];
-        param_3[(ulonglong)uVar2 + 1] = param_2[(ulonglong)uVar4 + 1];
-        (param_3 + (ulonglong)uVar2 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 2)[1] = 0.0;
-        param_3[(ulonglong)uVar2 + 4] = param_2[(ulonglong)uVar4 + 2];
-        param_3[(ulonglong)uVar2 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar4];
+        outgoingBuffer[(ulonglong)uVar2 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 2)[1] = 0.0;
+        outgoingBuffer[(ulonglong)uVar2 + 4] = incomingBuffer[(ulonglong)uVar4 + 2];
+        outgoingBuffer[(ulonglong)uVar2 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar4 = uVar4 + 4;
-        (param_3 + (ulonglong)uVar2 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 10)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xc)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xc)[1] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xe)[0] = 0.0;
-        (param_3 + (ulonglong)uVar2 + 0xe)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 10)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xc)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xc)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xe)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar2 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)(uVar2 + 0x10);
-        param_3[uVar3] = param_2[uVar4];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar4 = uVar5 * 4 + 8;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)((uVar5 + 2) * 0x10);
-        param_3[uVar3] = param_2[uVar4];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
         uVar4 = uVar5 * 4 + 0xc;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
         uVar3 = (ulonglong)((uVar5 + 3) * 0x10);
         uVar5 = uVar5 + 4;
-        param_3[uVar3] = param_2[uVar4];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-        fVar1 = param_2[(ulonglong)uVar4 + 2];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        param_3[uVar3 + 4] = fVar1;
-        param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-        (param_3 + uVar3 + 0xc)[0] = 0.0;
-        (param_3 + uVar3 + 0xc)[1] = 0.0;
-        (param_3 + uVar3 + 0xe)[0] = 0.0;
-        (param_3 + uVar3 + 0xe)[1] = 0.0;
-      } while (uVar5 < param_1 - 3);
+        outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        outgoingBuffer[uVar3 + 4] = fVar1;
+        outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
+      } while (uVar5 < frames - 3);
     }
-    for (; uVar5 < param_1; uVar5 = uVar5 + 1) {
+    for (; uVar5 < frames; uVar5 = uVar5 + 1) {
       uVar4 = uVar5 * 4;
       uVar3 = (ulonglong)(uVar5 << 4);
-      param_3[uVar3] = param_2[uVar4];
-      param_3[uVar3 + 1] = param_2[(ulonglong)uVar4 + 1];
-      fVar1 = param_2[(ulonglong)uVar4 + 2];
-      (param_3 + uVar3 + 2)[0] = 0.0;
-      (param_3 + uVar3 + 2)[1] = 0.0;
-      param_3[uVar3 + 4] = fVar1;
-      param_3[uVar3 + 5] = param_2[(ulonglong)uVar4 + 3];
-      (param_3 + uVar3 + 6)[0] = 0.0;
-      (param_3 + uVar3 + 6)[1] = 0.0;
-      (param_3 + uVar3 + 8)[0] = 0.0;
-      (param_3 + uVar3 + 8)[1] = 0.0;
-      (param_3 + uVar3 + 10)[0] = 0.0;
-      (param_3 + uVar3 + 10)[1] = 0.0;
-      (param_3 + uVar3 + 0xc)[0] = 0.0;
-      (param_3 + uVar3 + 0xc)[1] = 0.0;
-      (param_3 + uVar3 + 0xe)[0] = 0.0;
-      (param_3 + uVar3 + 0xe)[1] = 0.0;
+      outgoingBuffer[uVar3] = incomingBuffer[uVar4];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+      fVar1 = incomingBuffer[(ulonglong)uVar4 + 2];
+      (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+      outgoingBuffer[uVar3 + 4] = fVar1;
+      outgoingBuffer[uVar3 + 5] = incomingBuffer[(ulonglong)uVar4 + 3];
+      (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 0xc)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 0xc)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 0xe)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 0xe)[1] = 0.0;
     }
   }
   return;
@@ -4373,7 +4412,7 @@ void __cdecl AD_ConvertMixBedFrames<5,0>(uint param_1,float *param_2,float *para
 
 // 1437DB420  AD_ConvertMixBedFrames<6,1>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<6,1>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<6,1>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -4381,82 +4420,82 @@ void __cdecl AD_ConvertMixBedFrames<6,1>(uint param_1,float *param_2,float *para
   ulonglong uVar3;
   uint uVar4;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar4 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar4 * 0xc;
         uVar3 = (ulonglong)(uVar1 + 0xc);
         uVar2 = uVar4 * 2;
-        param_3[uVar1] = param_2[uVar2];
-        param_3[(ulonglong)uVar1 + 1] = param_2[(ulonglong)uVar2 + 1];
-        (param_3 + (ulonglong)uVar1 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 2)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 4)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 4)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar1 + 10)[1] = 0.0;
-        param_3[uVar3] = param_2[uVar2 + 2];
-        param_3[uVar3 + 1] = param_2[(ulonglong)(uVar2 + 2) + 1];
+        outgoingBuffer[uVar1] = incomingBuffer[uVar2];
+        outgoingBuffer[(ulonglong)uVar1 + 1] = incomingBuffer[(ulonglong)uVar2 + 1];
+        (outgoingBuffer + (ulonglong)uVar1 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 2)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 4)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 4)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar1 + 10)[1] = 0.0;
+        outgoingBuffer[uVar3] = incomingBuffer[uVar2 + 2];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)(uVar2 + 2) + 1];
         uVar1 = uVar4 * 2 + 4;
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        (param_3 + uVar3 + 4)[0] = 0.0;
-        (param_3 + uVar3 + 4)[1] = 0.0;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 * 3 + 6) * 4);
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
         uVar1 = uVar4 * 2 + 6;
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        (param_3 + uVar3 + 4)[0] = 0.0;
-        (param_3 + uVar3 + 4)[1] = 0.0;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar3 = (ulonglong)((uVar4 * 3 + 9) * 4);
         uVar4 = uVar4 + 4;
-        param_3[uVar3] = param_2[uVar1];
-        param_3[uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        (param_3 + uVar3 + 4)[0] = 0.0;
-        (param_3 + uVar3 + 4)[1] = 0.0;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
-      } while (uVar4 < param_1 - 3);
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
+      } while (uVar4 < frames - 3);
     }
-    for (; uVar4 < param_1; uVar4 = uVar4 + 1) {
+    for (; uVar4 < frames; uVar4 = uVar4 + 1) {
       uVar3 = (ulonglong)(uVar4 * 0xc);
-      param_3[uVar3] = param_2[uVar4 * 2];
-      param_3[uVar3 + 1] = param_2[(ulonglong)(uVar4 * 2) + 1];
-      (param_3 + uVar3 + 2)[0] = 0.0;
-      (param_3 + uVar3 + 2)[1] = 0.0;
-      (param_3 + uVar3 + 4)[0] = 0.0;
-      (param_3 + uVar3 + 4)[1] = 0.0;
-      (param_3 + uVar3 + 6)[0] = 0.0;
-      (param_3 + uVar3 + 6)[1] = 0.0;
-      (param_3 + uVar3 + 8)[0] = 0.0;
-      (param_3 + uVar3 + 8)[1] = 0.0;
-      (param_3 + uVar3 + 10)[0] = 0.0;
-      (param_3 + uVar3 + 10)[1] = 0.0;
+      outgoingBuffer[uVar3] = incomingBuffer[uVar4 * 2];
+      outgoingBuffer[uVar3 + 1] = incomingBuffer[(ulonglong)(uVar4 * 2) + 1];
+      (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 4)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 4)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+      (outgoingBuffer + uVar3 + 10)[1] = 0.0;
     }
   }
   return;
@@ -4465,7 +4504,7 @@ void __cdecl AD_ConvertMixBedFrames<6,1>(uint param_1,float *param_2,float *para
 
 // 1437DB5F0  AD_ConvertMixBedFrames<6,3>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<6,3>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<6,3>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -4473,62 +4512,62 @@ void __cdecl AD_ConvertMixBedFrames<6,3>(uint param_1,float *param_2,float *para
   uint uVar3;
   uint uVar4;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar4 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar3 = uVar4 * 8;
         uVar2 = (ulonglong)(uVar3 + 8);
         uVar1 = uVar4 * 2;
-        param_3[uVar3] = param_2[uVar1];
-        param_3[(ulonglong)uVar3 + 1] = param_2[(ulonglong)uVar1 + 1];
-        (param_3 + (ulonglong)uVar3 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar3 + 2)[1] = 0.0;
-        (param_3 + (ulonglong)uVar3 + 4)[0] = 0.0;
-        (param_3 + (ulonglong)uVar3 + 4)[1] = 0.0;
-        (param_3 + (ulonglong)uVar3 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar3 + 6)[1] = 0.0;
-        param_3[uVar2] = param_2[uVar1 + 2];
-        param_3[uVar2 + 1] = param_2[(ulonglong)(uVar1 + 2) + 1];
+        outgoingBuffer[uVar3] = incomingBuffer[uVar1];
+        outgoingBuffer[(ulonglong)uVar3 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        (outgoingBuffer + (ulonglong)uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar3 + 2)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar3 + 4)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar3 + 4)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar3 + 6)[1] = 0.0;
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1 + 2];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)(uVar1 + 2) + 1];
         uVar1 = uVar4 * 2 + 4;
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        (param_3 + uVar2 + 4)[0] = 0.0;
-        (param_3 + uVar2 + 4)[1] = 0.0;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar4 * 8 + 0x10);
-        param_3[uVar2] = param_2[uVar1];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
         uVar1 = uVar4 * 2 + 6;
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        (param_3 + uVar2 + 4)[0] = 0.0;
-        (param_3 + uVar2 + 4)[1] = 0.0;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
         uVar2 = (ulonglong)(uVar4 * 8 + 0x18);
         uVar4 = uVar4 + 4;
-        param_3[uVar2] = param_2[uVar1];
-        param_3[uVar2 + 1] = param_2[(ulonglong)uVar1 + 1];
-        (param_3 + uVar2 + 2)[0] = 0.0;
-        (param_3 + uVar2 + 2)[1] = 0.0;
-        (param_3 + uVar2 + 4)[0] = 0.0;
-        (param_3 + uVar2 + 4)[1] = 0.0;
-        (param_3 + uVar2 + 6)[0] = 0.0;
-        (param_3 + uVar2 + 6)[1] = 0.0;
-      } while (uVar4 < param_1 - 3);
+        outgoingBuffer[uVar2] = incomingBuffer[uVar1];
+        outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)uVar1 + 1];
+        (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar2 + 6)[1] = 0.0;
+      } while (uVar4 < frames - 3);
     }
-    for (; uVar4 < param_1; uVar4 = uVar4 + 1) {
+    for (; uVar4 < frames; uVar4 = uVar4 + 1) {
       uVar2 = (ulonglong)(uVar4 * 8);
-      param_3[uVar2] = param_2[uVar4 * 2];
-      param_3[uVar2 + 1] = param_2[(ulonglong)(uVar4 * 2) + 1];
-      (param_3 + uVar2 + 2)[0] = 0.0;
-      (param_3 + uVar2 + 2)[1] = 0.0;
-      (param_3 + uVar2 + 4)[0] = 0.0;
-      (param_3 + uVar2 + 4)[1] = 0.0;
-      (param_3 + uVar2 + 6)[0] = 0.0;
-      (param_3 + uVar2 + 6)[1] = 0.0;
+      outgoingBuffer[uVar2] = incomingBuffer[uVar4 * 2];
+      outgoingBuffer[uVar2 + 1] = incomingBuffer[(ulonglong)(uVar4 * 2) + 1];
+      (outgoingBuffer + uVar2 + 2)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 2)[1] = 0.0;
+      (outgoingBuffer + uVar2 + 4)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 4)[1] = 0.0;
+      (outgoingBuffer + uVar2 + 6)[0] = 0.0;
+      (outgoingBuffer + uVar2 + 6)[1] = 0.0;
     }
   }
   return;
@@ -4537,7 +4576,7 @@ void __cdecl AD_ConvertMixBedFrames<6,3>(uint param_1,float *param_2,float *para
 
 // 1437DBC00  AD_ConvertMixBedFrames<7,1>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<7,1>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<7,1>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4548,74 +4587,74 @@ void __cdecl AD_ConvertMixBedFrames<7,1>(uint param_1,float *param_2,float *para
   float *pfVar6;
   uint uVar7;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar3 = 0;
-    if (3 < param_1) {
-      pfVar6 = param_2 + 2;
+    if (3 < frames) {
+      pfVar6 = incomingBuffer + 2;
       do {
         fVar1 = pfVar6[-2];
         iVar2 = (int)uVar3;
         uVar7 = iVar2 * 0xc;
-        param_3[uVar7] = fVar1 * 0.5011872;
-        param_3[(ulonglong)uVar7 + 1] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar7] = fVar1 * 0.5011872;
+        outgoingBuffer[(ulonglong)uVar7 + 1] = fVar1 * 0.5011872;
         fVar1 = pfVar6[-1];
-        (param_3 + (ulonglong)uVar7 + 2)[0] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 2)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 2)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 2)[1] = 0.0;
         uVar3 = (ulonglong)(uVar7 + 0xc);
-        (param_3 + (ulonglong)uVar7 + 4)[0] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 4)[1] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 6)[0] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 6)[1] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 8)[0] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 8)[1] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 10)[0] = 0.0;
-        (param_3 + (ulonglong)uVar7 + 10)[1] = 0.0;
-        param_3[uVar3] = fVar1 * 0.5011872;
-        param_3[uVar3 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + (ulonglong)uVar7 + 4)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 4)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 6)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 6)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 8)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 8)[1] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 10)[0] = 0.0;
+        (outgoingBuffer + (ulonglong)uVar7 + 10)[1] = 0.0;
+        outgoingBuffer[uVar3] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar3 + 1] = fVar1 * 0.5011872;
         fVar1 = *pfVar6;
-        (param_3 + uVar3 + 2)[0] = 0.0;
-        (param_3 + uVar3 + 2)[1] = 0.0;
-        (param_3 + uVar3 + 4)[0] = 0.0;
-        (param_3 + uVar3 + 4)[1] = 0.0;
-        (param_3 + uVar3 + 6)[0] = 0.0;
-        (param_3 + uVar3 + 6)[1] = 0.0;
-        (param_3 + uVar3 + 8)[0] = 0.0;
-        (param_3 + uVar3 + 8)[1] = 0.0;
-        (param_3 + uVar3 + 10)[0] = 0.0;
-        (param_3 + uVar3 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar3 + 10)[1] = 0.0;
         uVar5 = (ulonglong)(uint)((iVar2 * 3 + 6) * 4);
         uVar3 = (ulonglong)(iVar2 + 4U);
         uVar4 = (ulonglong)(uint)((iVar2 * 3 + 9) * 4);
-        param_3[uVar5] = fVar1 * 0.5011872;
-        param_3[uVar5 + 1] = fVar1 * 0.5011872;
-        (param_3 + uVar5 + 2)[0] = 0.0;
-        (param_3 + uVar5 + 2)[1] = 0.0;
-        (param_3 + uVar5 + 4)[0] = 0.0;
-        (param_3 + uVar5 + 4)[1] = 0.0;
-        (param_3 + uVar5 + 6)[0] = 0.0;
-        (param_3 + uVar5 + 6)[1] = 0.0;
-        (param_3 + uVar5 + 8)[0] = 0.0;
-        (param_3 + uVar5 + 8)[1] = 0.0;
-        (param_3 + uVar5 + 10)[0] = 0.0;
-        (param_3 + uVar5 + 10)[1] = 0.0;
+        outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 10)[1] = 0.0;
         fVar1 = pfVar6[1];
-        param_3[uVar4] = fVar1 * 0.5011872;
-        param_3[uVar4 + 1] = fVar1 * 0.5011872;
-        (param_3 + uVar4 + 2)[0] = 0.0;
-        (param_3 + uVar4 + 2)[1] = 0.0;
-        (param_3 + uVar4 + 4)[0] = 0.0;
-        (param_3 + uVar4 + 4)[1] = 0.0;
-        (param_3 + uVar4 + 6)[0] = 0.0;
-        (param_3 + uVar4 + 6)[1] = 0.0;
-        (param_3 + uVar4 + 8)[0] = 0.0;
-        (param_3 + uVar4 + 8)[1] = 0.0;
-        (param_3 + uVar4 + 10)[0] = 0.0;
-        (param_3 + uVar4 + 10)[1] = 0.0;
+        outgoingBuffer[uVar4] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar4 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar4 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 10)[1] = 0.0;
         pfVar6 = pfVar6 + 4;
-      } while (iVar2 + 4U < param_1 - 3);
+      } while (iVar2 + 4U < frames - 3);
     }
-    if ((uint)uVar3 < param_1) {
-      pfVar6 = param_2 + uVar3;
+    if ((uint)uVar3 < frames) {
+      pfVar6 = incomingBuffer + uVar3;
       do {
         fVar1 = *pfVar6;
         iVar2 = (int)uVar3;
@@ -4623,19 +4662,19 @@ void __cdecl AD_ConvertMixBedFrames<7,1>(uint param_1,float *param_2,float *para
         uVar3 = (ulonglong)uVar7;
         uVar4 = (ulonglong)(uint)(iVar2 * 0xc);
         pfVar6 = pfVar6 + 1;
-        param_3[uVar4] = fVar1 * 0.5011872;
-        param_3[uVar4 + 1] = fVar1 * 0.5011872;
-        (param_3 + uVar4 + 2)[0] = 0.0;
-        (param_3 + uVar4 + 2)[1] = 0.0;
-        (param_3 + uVar4 + 4)[0] = 0.0;
-        (param_3 + uVar4 + 4)[1] = 0.0;
-        (param_3 + uVar4 + 6)[0] = 0.0;
-        (param_3 + uVar4 + 6)[1] = 0.0;
-        (param_3 + uVar4 + 8)[0] = 0.0;
-        (param_3 + uVar4 + 8)[1] = 0.0;
-        (param_3 + uVar4 + 10)[0] = 0.0;
-        (param_3 + uVar4 + 10)[1] = 0.0;
-      } while (uVar7 < param_1);
+        outgoingBuffer[uVar4] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar4 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar4 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar4 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar4 + 10)[1] = 0.0;
+      } while (uVar7 < frames);
     }
   }
   return;
@@ -4644,7 +4683,7 @@ void __cdecl AD_ConvertMixBedFrames<7,1>(uint param_1,float *param_2,float *para
 
 // 1437DC3F0  AD_ConvertMixBedFrames<0,4>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<0,4>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<0,4>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4662,105 +4701,115 @@ void __cdecl AD_ConvertMixBedFrames<0,4>(uint param_1,float *param_2,float *para
   ulonglong uVar13;
   uint uVar14;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar14 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar12 = uVar14 * 6;
         uVar10 = uVar14 * 0x10;
-        fVar1 = param_2[(ulonglong)uVar10 + 9];
-        fVar2 = param_2[(ulonglong)uVar10 + 1];
-        fVar3 = param_2[(ulonglong)uVar10 + 6];
-        param_3[uVar12] =
-             param_2[(ulonglong)uVar10 + 8] + param_2[uVar10] + param_2[(ulonglong)uVar10 + 0xc];
-        fVar9 = param_2[(ulonglong)uVar10 + 2];
-        fVar4 = param_2[(ulonglong)uVar10 + 4];
-        fVar5 = param_2[(ulonglong)uVar10 + 7];
-        param_3[(ulonglong)uVar12 + 1] = fVar1 + fVar2 + param_2[(ulonglong)uVar10 + 0xd];
-        fVar1 = param_2[(ulonglong)uVar10 + 10];
-        fVar2 = param_2[(ulonglong)uVar10 + 0xe];
-        fVar6 = param_2[(ulonglong)uVar10 + 5];
-        fVar7 = param_2[(ulonglong)uVar10 + 0xb];
-        param_3[(ulonglong)uVar12 + 2] = fVar9;
-        param_3[(ulonglong)uVar12 + 3] = param_2[(ulonglong)uVar10 + 3];
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 1];
+        fVar3 = incomingBuffer[(ulonglong)uVar10 + 6];
+        outgoingBuffer[uVar12] =
+             incomingBuffer[(ulonglong)uVar10 + 8] + incomingBuffer[uVar10] +
+             incomingBuffer[(ulonglong)uVar10 + 0xc];
+        fVar9 = incomingBuffer[(ulonglong)uVar10 + 2];
+        fVar4 = incomingBuffer[(ulonglong)uVar10 + 4];
+        fVar5 = incomingBuffer[(ulonglong)uVar10 + 7];
+        outgoingBuffer[(ulonglong)uVar12 + 1] =
+             fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar10 + 0xd];
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 10];
+        fVar2 = incomingBuffer[(ulonglong)uVar10 + 0xe];
+        fVar6 = incomingBuffer[(ulonglong)uVar10 + 5];
+        fVar7 = incomingBuffer[(ulonglong)uVar10 + 0xb];
+        outgoingBuffer[(ulonglong)uVar12 + 2] = fVar9;
+        outgoingBuffer[(ulonglong)uVar12 + 3] = incomingBuffer[(ulonglong)uVar10 + 3];
         uVar11 = uVar10 + 0x10;
-        param_3[(ulonglong)uVar12 + 4] = fVar3 + fVar4 + fVar1 + fVar2;
-        fVar1 = param_2[(ulonglong)uVar11 + 8];
-        fVar2 = param_2[uVar11];
-        fVar3 = param_2[(ulonglong)uVar11 + 0xc];
-        fVar4 = param_2[(ulonglong)uVar11 + 9];
-        fVar9 = param_2[(ulonglong)uVar11 + 1];
-        fVar8 = param_2[(ulonglong)uVar11 + 6];
-        param_3[(ulonglong)uVar12 + 5] = fVar5 + fVar6 + fVar7 + param_2[(ulonglong)uVar10 + 0xf];
+        outgoingBuffer[(ulonglong)uVar12 + 4] = fVar3 + fVar4 + fVar1 + fVar2;
+        fVar1 = incomingBuffer[(ulonglong)uVar11 + 8];
+        fVar2 = incomingBuffer[uVar11];
+        fVar3 = incomingBuffer[(ulonglong)uVar11 + 0xc];
+        fVar4 = incomingBuffer[(ulonglong)uVar11 + 9];
+        fVar9 = incomingBuffer[(ulonglong)uVar11 + 1];
+        fVar8 = incomingBuffer[(ulonglong)uVar11 + 6];
+        outgoingBuffer[(ulonglong)uVar12 + 5] =
+             fVar5 + fVar6 + fVar7 + incomingBuffer[(ulonglong)uVar10 + 0xf];
         uVar13 = (ulonglong)(uVar12 + 6);
-        param_3[uVar13] = fVar1 + fVar2 + fVar3;
-        fVar1 = param_2[(ulonglong)uVar11 + 4];
-        fVar7 = param_2[(ulonglong)uVar11 + 2];
-        fVar2 = param_2[(ulonglong)uVar11 + 7];
-        param_3[uVar13 + 1] = fVar4 + fVar9 + param_2[(ulonglong)uVar11 + 0xd];
-        fVar3 = param_2[(ulonglong)uVar11 + 10];
-        fVar4 = param_2[(ulonglong)uVar11 + 0xe];
-        fVar5 = param_2[(ulonglong)uVar11 + 5];
-        fVar6 = param_2[(ulonglong)uVar11 + 0xb];
-        param_3[uVar13 + 2] = fVar7;
-        param_3[uVar13 + 3] = param_2[(ulonglong)uVar11 + 3];
-        param_3[uVar13 + 4] = fVar8 + fVar1 + fVar3 + fVar4;
-        param_3[uVar13 + 5] = fVar2 + fVar5 + fVar6 + param_2[(ulonglong)uVar11 + 0xf];
+        outgoingBuffer[uVar13] = fVar1 + fVar2 + fVar3;
+        fVar1 = incomingBuffer[(ulonglong)uVar11 + 4];
+        fVar7 = incomingBuffer[(ulonglong)uVar11 + 2];
+        fVar2 = incomingBuffer[(ulonglong)uVar11 + 7];
+        outgoingBuffer[uVar13 + 1] = fVar4 + fVar9 + incomingBuffer[(ulonglong)uVar11 + 0xd];
+        fVar3 = incomingBuffer[(ulonglong)uVar11 + 10];
+        fVar4 = incomingBuffer[(ulonglong)uVar11 + 0xe];
+        fVar5 = incomingBuffer[(ulonglong)uVar11 + 5];
+        fVar6 = incomingBuffer[(ulonglong)uVar11 + 0xb];
+        outgoingBuffer[uVar13 + 2] = fVar7;
+        outgoingBuffer[uVar13 + 3] = incomingBuffer[(ulonglong)uVar11 + 3];
+        outgoingBuffer[uVar13 + 4] = fVar8 + fVar1 + fVar3 + fVar4;
+        outgoingBuffer[uVar13 + 5] = fVar2 + fVar5 + fVar6 + incomingBuffer[(ulonglong)uVar11 + 0xf]
+        ;
         uVar12 = (uVar14 + 2) * 6;
         uVar13 = (ulonglong)((uVar14 + 2) * 0x10);
-        fVar1 = param_2[uVar13 + 9];
-        fVar2 = param_2[uVar13 + 1];
-        fVar3 = param_2[uVar13 + 6];
-        param_3[uVar12] = param_2[uVar13 + 8] + param_2[uVar13] + param_2[uVar13 + 0xc];
-        fVar4 = param_2[uVar13 + 4];
-        fVar5 = param_2[uVar13 + 7];
-        param_3[(ulonglong)uVar12 + 1] = fVar1 + fVar2 + param_2[uVar13 + 0xd];
-        fVar1 = param_2[uVar13 + 10];
-        fVar2 = param_2[uVar13 + 0xe];
-        fVar6 = param_2[uVar13 + 5];
-        fVar7 = param_2[uVar13 + 0xb];
-        param_3[(ulonglong)uVar12 + 2] = param_2[uVar13 + 2];
-        param_3[(ulonglong)uVar12 + 3] = param_2[uVar13 + 3];
-        param_3[(ulonglong)uVar12 + 4] = fVar3 + fVar4 + fVar1 + fVar2;
-        param_3[(ulonglong)uVar12 + 5] = fVar5 + fVar6 + fVar7 + param_2[uVar13 + 0xf];
+        fVar1 = incomingBuffer[uVar13 + 9];
+        fVar2 = incomingBuffer[uVar13 + 1];
+        fVar3 = incomingBuffer[uVar13 + 6];
+        outgoingBuffer[uVar12] =
+             incomingBuffer[uVar13 + 8] + incomingBuffer[uVar13] + incomingBuffer[uVar13 + 0xc];
+        fVar4 = incomingBuffer[uVar13 + 4];
+        fVar5 = incomingBuffer[uVar13 + 7];
+        outgoingBuffer[(ulonglong)uVar12 + 1] = fVar1 + fVar2 + incomingBuffer[uVar13 + 0xd];
+        fVar1 = incomingBuffer[uVar13 + 10];
+        fVar2 = incomingBuffer[uVar13 + 0xe];
+        fVar6 = incomingBuffer[uVar13 + 5];
+        fVar7 = incomingBuffer[uVar13 + 0xb];
+        outgoingBuffer[(ulonglong)uVar12 + 2] = incomingBuffer[uVar13 + 2];
+        outgoingBuffer[(ulonglong)uVar12 + 3] = incomingBuffer[uVar13 + 3];
+        outgoingBuffer[(ulonglong)uVar12 + 4] = fVar3 + fVar4 + fVar1 + fVar2;
+        outgoingBuffer[(ulonglong)uVar12 + 5] = fVar5 + fVar6 + fVar7 + incomingBuffer[uVar13 + 0xf]
+        ;
         uVar13 = (ulonglong)((uVar14 + 3) * 0x10);
         uVar12 = (uVar14 + 3) * 6;
         uVar14 = uVar14 + 4;
-        fVar1 = param_2[uVar13 + 9];
-        fVar2 = param_2[uVar13 + 1];
-        fVar3 = param_2[uVar13 + 6];
-        param_3[uVar12] = param_2[uVar13 + 8] + param_2[uVar13] + param_2[uVar13 + 0xc];
-        fVar4 = param_2[uVar13 + 4];
-        fVar5 = param_2[uVar13 + 7];
-        param_3[(ulonglong)uVar12 + 1] = fVar1 + fVar2 + param_2[uVar13 + 0xd];
-        param_3[(ulonglong)uVar12 + 2] = param_2[uVar13 + 2];
-        param_3[(ulonglong)uVar12 + 3] = param_2[uVar13 + 3];
-        fVar1 = param_2[uVar13 + 5];
-        fVar2 = param_2[uVar13 + 0xb];
-        param_3[(ulonglong)uVar12 + 4] =
-             fVar3 + fVar4 + param_2[uVar13 + 10] + param_2[uVar13 + 0xe];
-        param_3[(ulonglong)uVar12 + 5] = fVar5 + fVar1 + fVar2 + param_2[uVar13 + 0xf];
-      } while (uVar14 < param_1 - 3);
+        fVar1 = incomingBuffer[uVar13 + 9];
+        fVar2 = incomingBuffer[uVar13 + 1];
+        fVar3 = incomingBuffer[uVar13 + 6];
+        outgoingBuffer[uVar12] =
+             incomingBuffer[uVar13 + 8] + incomingBuffer[uVar13] + incomingBuffer[uVar13 + 0xc];
+        fVar4 = incomingBuffer[uVar13 + 4];
+        fVar5 = incomingBuffer[uVar13 + 7];
+        outgoingBuffer[(ulonglong)uVar12 + 1] = fVar1 + fVar2 + incomingBuffer[uVar13 + 0xd];
+        outgoingBuffer[(ulonglong)uVar12 + 2] = incomingBuffer[uVar13 + 2];
+        outgoingBuffer[(ulonglong)uVar12 + 3] = incomingBuffer[uVar13 + 3];
+        fVar1 = incomingBuffer[uVar13 + 5];
+        fVar2 = incomingBuffer[uVar13 + 0xb];
+        outgoingBuffer[(ulonglong)uVar12 + 4] =
+             fVar3 + fVar4 + incomingBuffer[uVar13 + 10] + incomingBuffer[uVar13 + 0xe];
+        outgoingBuffer[(ulonglong)uVar12 + 5] = fVar5 + fVar1 + fVar2 + incomingBuffer[uVar13 + 0xf]
+        ;
+      } while (uVar14 < frames - 3);
     }
-    for (; uVar14 < param_1; uVar14 = uVar14 + 1) {
+    for (; uVar14 < frames; uVar14 = uVar14 + 1) {
       uVar13 = (ulonglong)(uVar14 * 6);
       uVar12 = uVar14 << 4;
-      fVar1 = param_2[(ulonglong)uVar12 + 9];
-      fVar2 = param_2[(ulonglong)uVar12 + 1];
-      fVar3 = param_2[(ulonglong)uVar12 + 6];
-      param_3[uVar13] =
-           param_2[(ulonglong)uVar12 + 8] + param_2[uVar12] + param_2[(ulonglong)uVar12 + 0xc];
-      fVar6 = param_2[(ulonglong)uVar12 + 2];
-      fVar4 = param_2[(ulonglong)uVar12 + 4];
-      fVar5 = param_2[(ulonglong)uVar12 + 7];
-      param_3[uVar13 + 1] = fVar1 + fVar2 + param_2[(ulonglong)uVar12 + 0xd];
-      param_3[uVar13 + 2] = fVar6;
-      param_3[uVar13 + 3] = param_2[(ulonglong)uVar12 + 3];
-      fVar1 = param_2[(ulonglong)uVar12 + 5];
-      fVar2 = param_2[(ulonglong)uVar12 + 0xb];
-      param_3[uVar13 + 4] =
-           fVar3 + fVar4 + param_2[(ulonglong)uVar12 + 10] + param_2[(ulonglong)uVar12 + 0xe];
-      param_3[uVar13 + 5] = fVar5 + fVar1 + fVar2 + param_2[(ulonglong)uVar12 + 0xf];
+      fVar1 = incomingBuffer[(ulonglong)uVar12 + 9];
+      fVar2 = incomingBuffer[(ulonglong)uVar12 + 1];
+      fVar3 = incomingBuffer[(ulonglong)uVar12 + 6];
+      outgoingBuffer[uVar13] =
+           incomingBuffer[(ulonglong)uVar12 + 8] + incomingBuffer[uVar12] +
+           incomingBuffer[(ulonglong)uVar12 + 0xc];
+      fVar6 = incomingBuffer[(ulonglong)uVar12 + 2];
+      fVar4 = incomingBuffer[(ulonglong)uVar12 + 4];
+      fVar5 = incomingBuffer[(ulonglong)uVar12 + 7];
+      outgoingBuffer[uVar13 + 1] = fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar12 + 0xd];
+      outgoingBuffer[uVar13 + 2] = fVar6;
+      outgoingBuffer[uVar13 + 3] = incomingBuffer[(ulonglong)uVar12 + 3];
+      fVar1 = incomingBuffer[(ulonglong)uVar12 + 5];
+      fVar2 = incomingBuffer[(ulonglong)uVar12 + 0xb];
+      outgoingBuffer[uVar13 + 4] =
+           fVar3 + fVar4 + incomingBuffer[(ulonglong)uVar12 + 10] +
+           incomingBuffer[(ulonglong)uVar12 + 0xe];
+      outgoingBuffer[uVar13 + 5] = fVar5 + fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar12 + 0xf];
     }
   }
   return;
@@ -4769,7 +4818,7 @@ void __cdecl AD_ConvertMixBedFrames<0,4>(uint param_1,float *param_2,float *para
 
 // 1437DC830  AD_ConvertMixBedFrames<0,5>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<0,5>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<0,5>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   uint uVar1;
@@ -4783,88 +4832,102 @@ void __cdecl AD_ConvertMixBedFrames<0,5>(uint param_1,float *param_2,float *para
   ulonglong uVar9;
   uint uVar10;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar10 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         uVar1 = uVar10 * 4;
         uVar7 = uVar10 * 0x10;
-        fVar2 = param_2[(ulonglong)uVar7 + 2];
-        fVar3 = param_2[(ulonglong)uVar7 + 1];
-        param_3[uVar1] =
-             fVar2 * 0.5011872 + param_2[uVar7] + param_2[(ulonglong)uVar7 + 8] +
-             param_2[(ulonglong)uVar7 + 0xc];
-        fVar4 = param_2[(ulonglong)uVar7 + 6];
-        fVar5 = param_2[(ulonglong)uVar7 + 4];
-        param_3[(ulonglong)uVar1 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[(ulonglong)uVar7 + 9] +
-             param_2[(ulonglong)uVar7 + 0xd];
-        fVar2 = param_2[(ulonglong)uVar7 + 7];
-        fVar3 = param_2[(ulonglong)uVar7 + 5];
-        fVar6 = param_2[(ulonglong)uVar7 + 0xb];
-        param_3[(ulonglong)uVar1 + 2] =
-             fVar4 + fVar5 + fVar4 + param_2[(ulonglong)uVar7 + 10] +
-             param_2[(ulonglong)uVar7 + 0xe];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar1] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar7] + incomingBuffer[(ulonglong)uVar7 + 8] +
+             incomingBuffer[(ulonglong)uVar7 + 0xc];
+        fVar4 = incomingBuffer[(ulonglong)uVar7 + 6];
+        fVar5 = incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[(ulonglong)uVar1 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[(ulonglong)uVar7 + 9] +
+             incomingBuffer[(ulonglong)uVar7 + 0xd];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 7];
+        fVar3 = incomingBuffer[(ulonglong)uVar7 + 5];
+        fVar6 = incomingBuffer[(ulonglong)uVar7 + 0xb];
+        outgoingBuffer[(ulonglong)uVar1 + 2] =
+             fVar4 + fVar5 + fVar4 + incomingBuffer[(ulonglong)uVar7 + 10] +
+             incomingBuffer[(ulonglong)uVar7 + 0xe];
         uVar8 = (ulonglong)(uVar7 + 0x10);
-        param_3[(ulonglong)uVar1 + 3] =
-             fVar2 + fVar3 + fVar2 + fVar6 + param_2[(ulonglong)uVar7 + 0xf];
+        outgoingBuffer[(ulonglong)uVar1 + 3] =
+             fVar2 + fVar3 + fVar2 + fVar6 + incomingBuffer[(ulonglong)uVar7 + 0xf];
         uVar9 = (ulonglong)(uVar1 + 4);
-        fVar2 = param_2[uVar8 + 2];
-        fVar3 = param_2[uVar8 + 1];
-        param_3[uVar9] =
-             fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 8] + param_2[uVar8 + 0xc];
-        fVar4 = param_2[uVar8 + 6];
-        fVar5 = param_2[uVar8 + 4];
-        param_3[uVar9 + 1] = fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 9] + param_2[uVar8 + 0xd];
-        fVar2 = param_2[uVar8 + 7];
-        fVar3 = param_2[uVar8 + 5];
-        fVar6 = param_2[uVar8 + 0xb];
-        param_3[uVar9 + 2] = fVar4 + fVar5 + fVar4 + param_2[uVar8 + 10] + param_2[uVar8 + 0xe];
-        param_3[uVar9 + 3] = fVar2 + fVar3 + fVar2 + fVar6 + param_2[uVar8 + 0xf];
+        fVar2 = incomingBuffer[uVar8 + 2];
+        fVar3 = incomingBuffer[uVar8 + 1];
+        outgoingBuffer[uVar9] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 8] +
+             incomingBuffer[uVar8 + 0xc];
+        fVar4 = incomingBuffer[uVar8 + 6];
+        fVar5 = incomingBuffer[uVar8 + 4];
+        outgoingBuffer[uVar9 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xd];
+        fVar2 = incomingBuffer[uVar8 + 7];
+        fVar3 = incomingBuffer[uVar8 + 5];
+        fVar6 = incomingBuffer[uVar8 + 0xb];
+        outgoingBuffer[uVar9 + 2] =
+             fVar4 + fVar5 + fVar4 + incomingBuffer[uVar8 + 10] + incomingBuffer[uVar8 + 0xe];
+        outgoingBuffer[uVar9 + 3] = fVar2 + fVar3 + fVar2 + fVar6 + incomingBuffer[uVar8 + 0xf];
         uVar8 = (ulonglong)((uVar10 + 2) * 4);
         uVar9 = (ulonglong)((uVar10 + 2) * 0x10);
-        fVar2 = param_2[uVar9 + 2];
-        fVar3 = param_2[uVar9 + 1];
-        param_3[uVar8] =
-             fVar2 * 0.5011872 + param_2[uVar9] + param_2[uVar9 + 8] + param_2[uVar9 + 0xc];
-        fVar4 = param_2[uVar9 + 6];
-        fVar5 = param_2[uVar9 + 4];
-        param_3[uVar8 + 1] = fVar2 * 0.5011872 + fVar3 + param_2[uVar9 + 9] + param_2[uVar9 + 0xd];
-        fVar2 = param_2[uVar9 + 7];
-        fVar3 = param_2[uVar9 + 5];
-        fVar6 = param_2[uVar9 + 0xb];
-        param_3[uVar8 + 2] = fVar4 + fVar5 + fVar4 + param_2[uVar9 + 10] + param_2[uVar9 + 0xe];
-        param_3[uVar8 + 3] = fVar2 + fVar3 + fVar2 + fVar6 + param_2[uVar9 + 0xf];
+        fVar2 = incomingBuffer[uVar9 + 2];
+        fVar3 = incomingBuffer[uVar9 + 1];
+        outgoingBuffer[uVar8] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar9] + incomingBuffer[uVar9 + 8] +
+             incomingBuffer[uVar9 + 0xc];
+        fVar4 = incomingBuffer[uVar9 + 6];
+        fVar5 = incomingBuffer[uVar9 + 4];
+        outgoingBuffer[uVar8 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar9 + 9] + incomingBuffer[uVar9 + 0xd];
+        fVar2 = incomingBuffer[uVar9 + 7];
+        fVar3 = incomingBuffer[uVar9 + 5];
+        fVar6 = incomingBuffer[uVar9 + 0xb];
+        outgoingBuffer[uVar8 + 2] =
+             fVar4 + fVar5 + fVar4 + incomingBuffer[uVar9 + 10] + incomingBuffer[uVar9 + 0xe];
+        outgoingBuffer[uVar8 + 3] = fVar2 + fVar3 + fVar2 + fVar6 + incomingBuffer[uVar9 + 0xf];
         uVar8 = (ulonglong)((uVar10 + 3) * 4);
         uVar9 = (ulonglong)((uVar10 + 3) * 0x10);
-        fVar2 = param_2[uVar9 + 2];
-        fVar3 = param_2[uVar9 + 1];
-        param_3[uVar8] =
-             fVar2 * 0.5011872 + param_2[uVar9] + param_2[uVar9 + 8] + param_2[uVar9 + 0xc];
-        fVar4 = param_2[uVar9 + 6];
-        fVar5 = param_2[uVar9 + 4];
-        param_3[uVar8 + 1] = fVar2 * 0.5011872 + fVar3 + param_2[uVar9 + 9] + param_2[uVar9 + 0xd];
-        fVar2 = param_2[uVar9 + 7];
-        fVar3 = param_2[uVar9 + 5];
-        param_3[uVar8 + 2] = fVar4 + fVar5 + fVar4 + param_2[uVar9 + 10] + param_2[uVar9 + 0xe];
+        fVar2 = incomingBuffer[uVar9 + 2];
+        fVar3 = incomingBuffer[uVar9 + 1];
+        outgoingBuffer[uVar8] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar9] + incomingBuffer[uVar9 + 8] +
+             incomingBuffer[uVar9 + 0xc];
+        fVar4 = incomingBuffer[uVar9 + 6];
+        fVar5 = incomingBuffer[uVar9 + 4];
+        outgoingBuffer[uVar8 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar9 + 9] + incomingBuffer[uVar9 + 0xd];
+        fVar2 = incomingBuffer[uVar9 + 7];
+        fVar3 = incomingBuffer[uVar9 + 5];
+        outgoingBuffer[uVar8 + 2] =
+             fVar4 + fVar5 + fVar4 + incomingBuffer[uVar9 + 10] + incomingBuffer[uVar9 + 0xe];
         uVar10 = uVar10 + 4;
-        param_3[uVar8 + 3] = fVar2 + fVar3 + fVar2 + param_2[uVar9 + 0xb] + param_2[uVar9 + 0xf];
-      } while (uVar10 < param_1 - 3);
+        outgoingBuffer[uVar8 + 3] =
+             fVar2 + fVar3 + fVar2 + incomingBuffer[uVar9 + 0xb] + incomingBuffer[uVar9 + 0xf];
+      } while (uVar10 < frames - 3);
     }
-    for (; uVar10 < param_1; uVar10 = uVar10 + 1) {
+    for (; uVar10 < frames; uVar10 = uVar10 + 1) {
       uVar9 = (ulonglong)(uVar10 * 4);
       uVar8 = (ulonglong)(uVar10 << 4);
-      fVar2 = param_2[uVar8 + 2];
-      fVar3 = param_2[uVar8 + 1];
-      param_3[uVar9] =
-           fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 8] + param_2[uVar8 + 0xc];
-      fVar4 = param_2[uVar8 + 6];
-      fVar5 = param_2[uVar8 + 4];
-      param_3[uVar9 + 1] = fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 9] + param_2[uVar8 + 0xd];
-      fVar2 = param_2[uVar8 + 7];
-      fVar3 = param_2[uVar8 + 5];
-      param_3[uVar9 + 2] = fVar4 + fVar5 + fVar4 + param_2[uVar8 + 10] + param_2[uVar8 + 0xe];
-      param_3[uVar9 + 3] = fVar2 + fVar3 + fVar2 + param_2[uVar8 + 0xb] + param_2[uVar8 + 0xf];
+      fVar2 = incomingBuffer[uVar8 + 2];
+      fVar3 = incomingBuffer[uVar8 + 1];
+      outgoingBuffer[uVar9] =
+           fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 8] +
+           incomingBuffer[uVar8 + 0xc];
+      fVar4 = incomingBuffer[uVar8 + 6];
+      fVar5 = incomingBuffer[uVar8 + 4];
+      outgoingBuffer[uVar9 + 1] =
+           fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xd];
+      fVar2 = incomingBuffer[uVar8 + 7];
+      fVar3 = incomingBuffer[uVar8 + 5];
+      outgoingBuffer[uVar9 + 2] =
+           fVar4 + fVar5 + fVar4 + incomingBuffer[uVar8 + 10] + incomingBuffer[uVar8 + 0xe];
+      outgoingBuffer[uVar9 + 3] =
+           fVar2 + fVar3 + fVar2 + incomingBuffer[uVar8 + 0xb] + incomingBuffer[uVar8 + 0xf];
     }
   }
   return;
@@ -4873,7 +4936,7 @@ void __cdecl AD_ConvertMixBedFrames<0,5>(uint param_1,float *param_2,float *para
 
 // 1437DCC60  AD_ConvertMixBedFrames<0,6>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<0,6>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<0,6>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   int iVar1;
@@ -4886,71 +4949,76 @@ void __cdecl AD_ConvertMixBedFrames<0,6>(uint param_1,float *param_2,float *para
   ulonglong uVar8;
   uint uVar9;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar9 = 0;
-    if (3 < param_1) {
+    if (3 < frames) {
       do {
         iVar1 = uVar9 + 3;
         uVar5 = uVar9 * 0x10;
         iVar7 = uVar9 + 2;
         uVar4 = uVar9 * 2;
         uVar9 = uVar9 + 4;
-        fVar2 = param_2[(ulonglong)uVar5 + 2];
-        fVar3 = param_2[(ulonglong)uVar5 + 1];
-        param_3[uVar4] =
-             fVar2 * 0.5011872 + param_2[uVar5] + param_2[(ulonglong)uVar5 + 4] +
-             param_2[(ulonglong)uVar5 + 6] + param_2[(ulonglong)uVar5 + 8] +
-             param_2[(ulonglong)uVar5 + 0xc] + param_2[(ulonglong)uVar5 + 10] +
-             param_2[(ulonglong)uVar5 + 0xe];
+        fVar2 = incomingBuffer[(ulonglong)uVar5 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar5 + 1];
+        outgoingBuffer[uVar4] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar5] + incomingBuffer[(ulonglong)uVar5 + 4] +
+             incomingBuffer[(ulonglong)uVar5 + 6] + incomingBuffer[(ulonglong)uVar5 + 8] +
+             incomingBuffer[(ulonglong)uVar5 + 0xc] + incomingBuffer[(ulonglong)uVar5 + 10] +
+             incomingBuffer[(ulonglong)uVar5 + 0xe];
         uVar6 = (ulonglong)(uVar5 + 0x10);
-        param_3[(ulonglong)uVar4 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[(ulonglong)uVar5 + 5] +
-             param_2[(ulonglong)uVar5 + 7] + param_2[(ulonglong)uVar5 + 9] +
-             param_2[(ulonglong)uVar5 + 0xd] + param_2[(ulonglong)uVar5 + 0xb] +
-             param_2[(ulonglong)uVar5 + 0xf];
-        fVar2 = param_2[uVar6 + 2];
-        fVar3 = param_2[uVar6 + 1];
-        param_3[uVar4 + 2] =
-             fVar2 * 0.5011872 + param_2[uVar6] + param_2[uVar6 + 4] + param_2[uVar6 + 6] +
-             param_2[uVar6 + 8] + param_2[uVar6 + 0xc] + param_2[uVar6 + 10] + param_2[uVar6 + 0xe];
-        param_3[(ulonglong)(uVar4 + 2) + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[uVar6 + 5] + param_2[uVar6 + 7] +
-             param_2[uVar6 + 9] + param_2[uVar6 + 0xd] + param_2[uVar6 + 0xb] + param_2[uVar6 + 0xf]
-        ;
+        outgoingBuffer[(ulonglong)uVar4 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[(ulonglong)uVar5 + 5] +
+             incomingBuffer[(ulonglong)uVar5 + 7] + incomingBuffer[(ulonglong)uVar5 + 9] +
+             incomingBuffer[(ulonglong)uVar5 + 0xd] + incomingBuffer[(ulonglong)uVar5 + 0xb] +
+             incomingBuffer[(ulonglong)uVar5 + 0xf];
+        fVar2 = incomingBuffer[uVar6 + 2];
+        fVar3 = incomingBuffer[uVar6 + 1];
+        outgoingBuffer[uVar4 + 2] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar6] + incomingBuffer[uVar6 + 4] +
+             incomingBuffer[uVar6 + 6] + incomingBuffer[uVar6 + 8] + incomingBuffer[uVar6 + 0xc] +
+             incomingBuffer[uVar6 + 10] + incomingBuffer[uVar6 + 0xe];
+        outgoingBuffer[(ulonglong)(uVar4 + 2) + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar6 + 5] + incomingBuffer[uVar6 + 7] +
+             incomingBuffer[uVar6 + 9] + incomingBuffer[uVar6 + 0xd] + incomingBuffer[uVar6 + 0xb] +
+             incomingBuffer[uVar6 + 0xf];
         uVar6 = (ulonglong)(uint)(iVar7 * 2);
         uVar8 = (ulonglong)(uint)(iVar7 * 0x10);
-        fVar2 = param_2[uVar8 + 2];
-        fVar3 = param_2[uVar8 + 1];
-        param_3[uVar6] =
-             fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4] + param_2[uVar8 + 6] +
-             param_2[uVar8 + 8] + param_2[uVar8 + 0xc] + param_2[uVar8 + 10] + param_2[uVar8 + 0xe];
-        param_3[uVar6 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 5] + param_2[uVar8 + 7] +
-             param_2[uVar8 + 9] + param_2[uVar8 + 0xd] + param_2[uVar8 + 0xb] + param_2[uVar8 + 0xf]
-        ;
+        fVar2 = incomingBuffer[uVar8 + 2];
+        fVar3 = incomingBuffer[uVar8 + 1];
+        outgoingBuffer[uVar6] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4] +
+             incomingBuffer[uVar8 + 6] + incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 0xc] +
+             incomingBuffer[uVar8 + 10] + incomingBuffer[uVar8 + 0xe];
+        outgoingBuffer[uVar6 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7] +
+             incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xd] + incomingBuffer[uVar8 + 0xb] +
+             incomingBuffer[uVar8 + 0xf];
         uVar6 = (ulonglong)(uint)(iVar1 * 2);
         uVar8 = (ulonglong)(uint)(iVar1 * 0x10);
-        fVar2 = param_2[uVar8 + 2];
-        fVar3 = param_2[uVar8 + 1];
-        param_3[uVar6] =
-             fVar2 * 0.5011872 + param_2[uVar8] + param_2[uVar8 + 4] + param_2[uVar8 + 6] +
-             param_2[uVar8 + 8] + param_2[uVar8 + 0xc] + param_2[uVar8 + 10] + param_2[uVar8 + 0xe];
-        param_3[uVar6 + 1] =
-             fVar2 * 0.5011872 + fVar3 + param_2[uVar8 + 5] + param_2[uVar8 + 7] +
-             param_2[uVar8 + 9] + param_2[uVar8 + 0xd] + param_2[uVar8 + 0xb] + param_2[uVar8 + 0xf]
-        ;
-      } while (uVar9 < param_1 - 3);
+        fVar2 = incomingBuffer[uVar8 + 2];
+        fVar3 = incomingBuffer[uVar8 + 1];
+        outgoingBuffer[uVar6] =
+             fVar2 * 0.5011872 + incomingBuffer[uVar8] + incomingBuffer[uVar8 + 4] +
+             incomingBuffer[uVar8 + 6] + incomingBuffer[uVar8 + 8] + incomingBuffer[uVar8 + 0xc] +
+             incomingBuffer[uVar8 + 10] + incomingBuffer[uVar8 + 0xe];
+        outgoingBuffer[uVar6 + 1] =
+             fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar8 + 5] + incomingBuffer[uVar8 + 7] +
+             incomingBuffer[uVar8 + 9] + incomingBuffer[uVar8 + 0xd] + incomingBuffer[uVar8 + 0xb] +
+             incomingBuffer[uVar8 + 0xf];
+      } while (uVar9 < frames - 3);
     }
-    for (; uVar9 < param_1; uVar9 = uVar9 + 1) {
+    for (; uVar9 < frames; uVar9 = uVar9 + 1) {
       uVar6 = (ulonglong)(uVar9 << 4);
-      fVar2 = param_2[uVar6 + 2];
-      fVar3 = param_2[uVar6 + 1];
-      param_3[uVar9 * 2] =
-           fVar2 * 0.5011872 + param_2[uVar6] + param_2[uVar6 + 4] + param_2[uVar6 + 6] +
-           param_2[uVar6 + 8] + param_2[uVar6 + 0xc] + param_2[uVar6 + 10] + param_2[uVar6 + 0xe];
-      param_3[(ulonglong)(uVar9 * 2) + 1] =
-           fVar2 * 0.5011872 + fVar3 + param_2[uVar6 + 5] + param_2[uVar6 + 7] + param_2[uVar6 + 9]
-           + param_2[uVar6 + 0xd] + param_2[uVar6 + 0xb] + param_2[uVar6 + 0xf];
+      fVar2 = incomingBuffer[uVar6 + 2];
+      fVar3 = incomingBuffer[uVar6 + 1];
+      outgoingBuffer[uVar9 * 2] =
+           fVar2 * 0.5011872 + incomingBuffer[uVar6] + incomingBuffer[uVar6 + 4] +
+           incomingBuffer[uVar6 + 6] + incomingBuffer[uVar6 + 8] + incomingBuffer[uVar6 + 0xc] +
+           incomingBuffer[uVar6 + 10] + incomingBuffer[uVar6 + 0xe];
+      outgoingBuffer[(ulonglong)(uVar9 * 2) + 1] =
+           fVar2 * 0.5011872 + fVar3 + incomingBuffer[uVar6 + 5] + incomingBuffer[uVar6 + 7] +
+           incomingBuffer[uVar6 + 9] + incomingBuffer[uVar6 + 0xd] + incomingBuffer[uVar6 + 0xb] +
+           incomingBuffer[uVar6 + 0xf];
     }
   }
   return;
@@ -4959,7 +5027,7 @@ void __cdecl AD_ConvertMixBedFrames<0,6>(uint param_1,float *param_2,float *para
 
 // 1437DCFF0  AD_ConvertMixBedFrames<0,7>  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_mixbedconversions.h:1010)
 
-void __cdecl AD_ConvertMixBedFrames<0,7>(uint param_1,float *param_2,float *param_3)
+void __cdecl AD_ConvertMixBedFrames<0,7>(uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -4972,57 +5040,67 @@ void __cdecl AD_ConvertMixBedFrames<0,7>(uint param_1,float *param_2,float *para
   int iVar8;
   ulonglong uVar9;
   
-  if (param_2 != (float *)0x0) {
+  if (incomingBuffer != (float *)0x0) {
     uVar9 = 0;
-    if (3 < param_1) {
-      pfVar7 = param_3 + 2;
+    if (3 < frames) {
+      pfVar7 = outgoingBuffer + 2;
       do {
         iVar8 = (int)uVar9;
         uVar3 = iVar8 * 0x10;
         uVar9 = (ulonglong)(iVar8 + 4U);
         uVar4 = (ulonglong)(uVar3 + 0x10);
-        pfVar7[-2] = param_2[(ulonglong)uVar3 + 1] + param_2[uVar3] + param_2[(ulonglong)uVar3 + 2]
-                     + param_2[(ulonglong)uVar3 + 4] + param_2[(ulonglong)uVar3 + 6] +
-                     param_2[(ulonglong)uVar3 + 5] + param_2[(ulonglong)uVar3 + 7] +
-                     param_2[(ulonglong)uVar3 + 8] + param_2[(ulonglong)uVar3 + 0xc] +
-                     param_2[(ulonglong)uVar3 + 9] + param_2[(ulonglong)uVar3 + 0xd] +
-                     param_2[(ulonglong)uVar3 + 10] + param_2[(ulonglong)uVar3 + 0xe] +
-                     param_2[(ulonglong)uVar3 + 0xb] + param_2[(ulonglong)uVar3 + 0xf];
+        pfVar7[-2] = incomingBuffer[(ulonglong)uVar3 + 1] + incomingBuffer[uVar3] +
+                     incomingBuffer[(ulonglong)uVar3 + 2] + incomingBuffer[(ulonglong)uVar3 + 4] +
+                     incomingBuffer[(ulonglong)uVar3 + 6] + incomingBuffer[(ulonglong)uVar3 + 5] +
+                     incomingBuffer[(ulonglong)uVar3 + 7] + incomingBuffer[(ulonglong)uVar3 + 8] +
+                     incomingBuffer[(ulonglong)uVar3 + 0xc] + incomingBuffer[(ulonglong)uVar3 + 9] +
+                     incomingBuffer[(ulonglong)uVar3 + 0xd] + incomingBuffer[(ulonglong)uVar3 + 10]
+                     + incomingBuffer[(ulonglong)uVar3 + 0xe] +
+                     incomingBuffer[(ulonglong)uVar3 + 0xb] + incomingBuffer[(ulonglong)uVar3 + 0xf]
+        ;
         uVar6 = (ulonglong)(uint)((iVar8 + 3) * 0x10);
         uVar5 = (ulonglong)(uint)((iVar8 + 2) * 0x10);
-        pfVar7[-1] = param_2[uVar4 + 1] + param_2[uVar4] + param_2[uVar4 + 2] + param_2[uVar4 + 4] +
-                     param_2[uVar4 + 6] + param_2[uVar4 + 5] + param_2[uVar4 + 7] +
-                     param_2[uVar4 + 8] + param_2[uVar4 + 0xc] + param_2[uVar4 + 9] +
-                     param_2[uVar4 + 0xd] + param_2[uVar4 + 10] + param_2[uVar4 + 0xe] +
-                     param_2[uVar4 + 0xb] + param_2[uVar4 + 0xf];
-        fVar1 = param_2[uVar6 + 1];
-        fVar2 = param_2[uVar6];
-        *pfVar7 = param_2[uVar5 + 1] + param_2[uVar5] + param_2[uVar5 + 2] + param_2[uVar5 + 4] +
-                  param_2[uVar5 + 6] + param_2[uVar5 + 5] + param_2[uVar5 + 7] + param_2[uVar5 + 8]
-                  + param_2[uVar5 + 0xc] + param_2[uVar5 + 9] + param_2[uVar5 + 0xd] +
-                  param_2[uVar5 + 10] + param_2[uVar5 + 0xe] + param_2[uVar5 + 0xb] +
-                  param_2[uVar5 + 0xf];
-        pfVar7[1] = fVar1 + fVar2 + param_2[uVar6 + 2] + param_2[uVar6 + 4] + param_2[uVar6 + 6] +
-                    param_2[uVar6 + 5] + param_2[uVar6 + 7] + param_2[uVar6 + 8] +
-                    param_2[uVar6 + 0xc] + param_2[uVar6 + 9] + param_2[uVar6 + 0xd] +
-                    param_2[uVar6 + 10] + param_2[uVar6 + 0xe] + param_2[uVar6 + 0xb] +
-                    param_2[uVar6 + 0xf];
+        pfVar7[-1] = incomingBuffer[uVar4 + 1] + incomingBuffer[uVar4] + incomingBuffer[uVar4 + 2] +
+                     incomingBuffer[uVar4 + 4] + incomingBuffer[uVar4 + 6] +
+                     incomingBuffer[uVar4 + 5] + incomingBuffer[uVar4 + 7] +
+                     incomingBuffer[uVar4 + 8] + incomingBuffer[uVar4 + 0xc] +
+                     incomingBuffer[uVar4 + 9] + incomingBuffer[uVar4 + 0xd] +
+                     incomingBuffer[uVar4 + 10] + incomingBuffer[uVar4 + 0xe] +
+                     incomingBuffer[uVar4 + 0xb] + incomingBuffer[uVar4 + 0xf];
+        fVar1 = incomingBuffer[uVar6 + 1];
+        fVar2 = incomingBuffer[uVar6];
+        *pfVar7 = incomingBuffer[uVar5 + 1] + incomingBuffer[uVar5] + incomingBuffer[uVar5 + 2] +
+                  incomingBuffer[uVar5 + 4] + incomingBuffer[uVar5 + 6] + incomingBuffer[uVar5 + 5]
+                  + incomingBuffer[uVar5 + 7] + incomingBuffer[uVar5 + 8] +
+                  incomingBuffer[uVar5 + 0xc] + incomingBuffer[uVar5 + 9] +
+                  incomingBuffer[uVar5 + 0xd] + incomingBuffer[uVar5 + 10] +
+                  incomingBuffer[uVar5 + 0xe] + incomingBuffer[uVar5 + 0xb] +
+                  incomingBuffer[uVar5 + 0xf];
+        pfVar7[1] = fVar1 + fVar2 + incomingBuffer[uVar6 + 2] + incomingBuffer[uVar6 + 4] +
+                    incomingBuffer[uVar6 + 6] + incomingBuffer[uVar6 + 5] +
+                    incomingBuffer[uVar6 + 7] + incomingBuffer[uVar6 + 8] +
+                    incomingBuffer[uVar6 + 0xc] + incomingBuffer[uVar6 + 9] +
+                    incomingBuffer[uVar6 + 0xd] + incomingBuffer[uVar6 + 10] +
+                    incomingBuffer[uVar6 + 0xe] + incomingBuffer[uVar6 + 0xb] +
+                    incomingBuffer[uVar6 + 0xf];
         pfVar7 = pfVar7 + 4;
-      } while (iVar8 + 4U < param_1 - 3);
+      } while (iVar8 + 4U < frames - 3);
     }
-    if ((uint)uVar9 < param_1) {
-      pfVar7 = param_3 + uVar9;
+    if ((uint)uVar9 < frames) {
+      pfVar7 = outgoingBuffer + uVar9;
       do {
         uVar4 = (ulonglong)(uint)((int)uVar9 << 4);
         uVar3 = (int)uVar9 + 1;
         uVar9 = (ulonglong)uVar3;
-        *pfVar7 = param_2[uVar4 + 1] + param_2[uVar4] + param_2[uVar4 + 2] + param_2[uVar4 + 4] +
-                  param_2[uVar4 + 6] + param_2[uVar4 + 5] + param_2[uVar4 + 7] + param_2[uVar4 + 8]
-                  + param_2[uVar4 + 0xc] + param_2[uVar4 + 9] + param_2[uVar4 + 0xd] +
-                  param_2[uVar4 + 10] + param_2[uVar4 + 0xe] + param_2[uVar4 + 0xb] +
-                  param_2[uVar4 + 0xf];
+        *pfVar7 = incomingBuffer[uVar4 + 1] + incomingBuffer[uVar4] + incomingBuffer[uVar4 + 2] +
+                  incomingBuffer[uVar4 + 4] + incomingBuffer[uVar4 + 6] + incomingBuffer[uVar4 + 5]
+                  + incomingBuffer[uVar4 + 7] + incomingBuffer[uVar4 + 8] +
+                  incomingBuffer[uVar4 + 0xc] + incomingBuffer[uVar4 + 9] +
+                  incomingBuffer[uVar4 + 0xd] + incomingBuffer[uVar4 + 10] +
+                  incomingBuffer[uVar4 + 0xe] + incomingBuffer[uVar4 + 0xb] +
+                  incomingBuffer[uVar4 + 0xf];
         pfVar7 = pfVar7 + 1;
-      } while (uVar3 < param_1);
+      } while (uVar3 < frames);
     }
   }
   return;
@@ -5035,7 +5113,7 @@ void __cdecl AD_ConvertMixBedFrames<0,7>(uint param_1,float *param_2,float *para
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *param_1)
+void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *mixer)
 
 {
   bool bVar1;
@@ -5044,13 +5122,13 @@ void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *param_1)
   uint uVar4;
   bool bVar5;
   
-  if (param_1 == (AD_MasterBusMixer *)0x0) {
+  if (mixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_masterbusmixer.cpp",0x40c,
                        ASSERT_TYPE_ASSERT,"mixer != nullptr","mixer != nullptr");
   }
   uVar4 = 0;
-  pAVar3 = &(param_1->outputs).m_elements[0].pendingState;
+  pAVar3 = &(mixer->outputs).m_elements[0].pendingState;
   uVar2 = 0;
   bVar1 = false;
   do {
@@ -5063,7 +5141,7 @@ void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *param_1)
     bVar1 = (bool)(bVar1 | *pAVar3 != pAVar3[1]);
     pAVar3 = pAVar3 + 0x9090;
   } while (uVar2 != 4);
-  pAVar3 = &(param_1->inputs).m_elements[0].pendingState;
+  pAVar3 = &(mixer->inputs).m_elements[0].pendingState;
   bVar5 = true;
   do {
     if (!bVar5) {
@@ -5077,19 +5155,19 @@ void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *param_1)
     bVar5 = uVar4 < 2;
   } while (uVar4 != 2);
   if (bVar1) {
-    if ((param_1->mixerThreadSignals).event == (AD_Event *)0x0) {
+    if ((mixer->mixerThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    AD_SignalEventFlags((param_1->mixerThreadSignals).event,8);
+    AD_SignalEventFlags((mixer->mixerThreadSignals).event,8);
   }
-  if ((param_1->mixerThreadSignals).event == (AD_Event *)0x0) {
+  if ((mixer->mixerThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  AD_SignalEventFlags((param_1->mixerThreadSignals).event,2);
+  AD_SignalEventFlags((mixer->mixerThreadSignals).event,2);
   return;
 }
 
@@ -5099,7 +5177,9 @@ void __cdecl AD_MasterBusMixer_RequestMix(AD_MasterBusMixer *param_1)
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<1>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<1>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -5112,97 +5192,99 @@ void __cdecl AD_ConvertMixBedFrames<1>(AD_MixBed param_1,uint param_2,float *par
   ulonglong uVar8;
   uint uVar9;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if ((param_3 != (float *)0x0) && (uVar6 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar6 = 0, frames != 0)) {
       do {
         uVar8 = (ulonglong)(uVar6 << 4);
         uVar9 = uVar6 + 1;
         uVar6 = uVar6 * 0xc;
-        param_4[uVar8] = param_3[uVar6];
-        param_4[uVar8 + 1] = param_3[(ulonglong)uVar6 + 1];
-        param_4[uVar8 + 2] = param_3[(ulonglong)uVar6 + 2];
-        param_4[uVar8 + 3] = param_3[(ulonglong)uVar6 + 3];
-        param_4[uVar8 + 4] = param_3[(ulonglong)uVar6 + 4];
-        param_4[uVar8 + 5] = param_3[(ulonglong)uVar6 + 5];
-        param_4[uVar8 + 6] = param_3[(ulonglong)uVar6 + 6];
-        param_4[uVar8 + 7] = param_3[(ulonglong)uVar6 + 7];
-        param_4[uVar8 + 8] = param_3[(ulonglong)uVar6 + 8];
-        param_4[uVar8 + 9] = param_3[(ulonglong)uVar6 + 9];
-        param_4[uVar8 + 10] = param_3[(ulonglong)uVar6 + 10];
-        param_4[uVar8 + 0xb] = param_3[(ulonglong)uVar6 + 0xb];
-        (param_4 + uVar8 + 0xc)[0] = 0.0;
-        (param_4 + uVar8 + 0xc)[1] = 0.0;
-        (param_4 + uVar8 + 0xe)[0] = 0.0;
-        (param_4 + uVar8 + 0xe)[1] = 0.0;
+        outgoingBuffer[uVar8] = incomingBuffer[uVar6];
+        outgoingBuffer[uVar8 + 1] = incomingBuffer[(ulonglong)uVar6 + 1];
+        outgoingBuffer[uVar8 + 2] = incomingBuffer[(ulonglong)uVar6 + 2];
+        outgoingBuffer[uVar8 + 3] = incomingBuffer[(ulonglong)uVar6 + 3];
+        outgoingBuffer[uVar8 + 4] = incomingBuffer[(ulonglong)uVar6 + 4];
+        outgoingBuffer[uVar8 + 5] = incomingBuffer[(ulonglong)uVar6 + 5];
+        outgoingBuffer[uVar8 + 6] = incomingBuffer[(ulonglong)uVar6 + 6];
+        outgoingBuffer[uVar8 + 7] = incomingBuffer[(ulonglong)uVar6 + 7];
+        outgoingBuffer[uVar8 + 8] = incomingBuffer[(ulonglong)uVar6 + 8];
+        outgoingBuffer[uVar8 + 9] = incomingBuffer[(ulonglong)uVar6 + 9];
+        outgoingBuffer[uVar8 + 10] = incomingBuffer[(ulonglong)uVar6 + 10];
+        outgoingBuffer[uVar8 + 0xb] = incomingBuffer[(ulonglong)uVar6 + 0xb];
+        (outgoingBuffer + uVar8 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar8 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar8 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar8 + 0xe)[1] = 0.0;
         uVar6 = uVar9;
-      } while (uVar9 < param_2);
+      } while (uVar9 < frames);
     }
     break;
   case Surround_7_1_4:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 * 0x30));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames * 0x30));
       return;
     }
     break;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar6 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar6 = 0, frames != 0)) {
       do {
         uVar8 = (ulonglong)(uVar6 * 10);
         uVar9 = uVar6 + 1;
         uVar6 = uVar6 * 0xc;
-        param_4[uVar8] = param_3[uVar6];
-        param_4[uVar8 + 1] = param_3[(ulonglong)uVar6 + 1];
-        param_4[uVar8 + 2] = param_3[(ulonglong)uVar6 + 2];
-        param_4[uVar8 + 3] = param_3[(ulonglong)uVar6 + 3];
-        param_4[uVar8 + 4] = param_3[(ulonglong)uVar6 + 4];
-        param_4[uVar8 + 5] = param_3[(ulonglong)uVar6 + 5];
-        param_4[uVar8 + 6] = param_3[(ulonglong)uVar6 + 6];
-        param_4[uVar8 + 7] = param_3[(ulonglong)uVar6 + 7];
-        fVar1 = param_3[(ulonglong)uVar6 + 0xb];
-        fVar2 = param_3[(ulonglong)uVar6 + 9];
-        param_4[uVar8 + 8] = param_3[(ulonglong)uVar6 + 10] + param_3[(ulonglong)uVar6 + 8];
-        param_4[uVar8 + 9] = fVar1 + fVar2;
+        outgoingBuffer[uVar8] = incomingBuffer[uVar6];
+        outgoingBuffer[uVar8 + 1] = incomingBuffer[(ulonglong)uVar6 + 1];
+        outgoingBuffer[uVar8 + 2] = incomingBuffer[(ulonglong)uVar6 + 2];
+        outgoingBuffer[uVar8 + 3] = incomingBuffer[(ulonglong)uVar6 + 3];
+        outgoingBuffer[uVar8 + 4] = incomingBuffer[(ulonglong)uVar6 + 4];
+        outgoingBuffer[uVar8 + 5] = incomingBuffer[(ulonglong)uVar6 + 5];
+        outgoingBuffer[uVar8 + 6] = incomingBuffer[(ulonglong)uVar6 + 6];
+        outgoingBuffer[uVar8 + 7] = incomingBuffer[(ulonglong)uVar6 + 7];
+        fVar1 = incomingBuffer[(ulonglong)uVar6 + 0xb];
+        fVar2 = incomingBuffer[(ulonglong)uVar6 + 9];
+        outgoingBuffer[uVar8 + 8] =
+             incomingBuffer[(ulonglong)uVar6 + 10] + incomingBuffer[(ulonglong)uVar6 + 8];
+        outgoingBuffer[uVar8 + 9] = fVar1 + fVar2;
         uVar6 = uVar9;
-      } while (uVar9 < param_2);
+      } while (uVar9 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    if ((param_3 != (float *)0x0) && (uVar6 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar6 = 0, frames != 0)) {
       do {
         uVar8 = (ulonglong)(uVar6 * 8);
         uVar9 = uVar6 + 1;
         uVar6 = uVar6 * 0xc;
-        fVar1 = param_3[(ulonglong)uVar6 + 9];
-        fVar2 = param_3[(ulonglong)uVar6 + 1];
-        fVar4 = param_3[(ulonglong)uVar6 + 2];
-        fVar3 = param_3[(ulonglong)uVar6 + 0xb];
-        param_4[uVar8] = param_3[(ulonglong)uVar6 + 8] + param_3[uVar6];
-        param_4[uVar8 + 1] = fVar1 + fVar2;
-        param_4[uVar8 + 2] = fVar4;
-        param_4[uVar8 + 3] = param_3[(ulonglong)uVar6 + 3];
-        param_4[uVar8 + 4] = param_3[(ulonglong)uVar6 + 4];
-        param_4[uVar8 + 5] = param_3[(ulonglong)uVar6 + 5];
-        fVar1 = param_3[(ulonglong)uVar6 + 7];
-        param_4[uVar8 + 6] = param_3[(ulonglong)uVar6 + 10] + param_3[(ulonglong)uVar6 + 6];
-        param_4[uVar8 + 7] = fVar3 + fVar1;
+        fVar1 = incomingBuffer[(ulonglong)uVar6 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar6 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar6 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar6 + 0xb];
+        outgoingBuffer[uVar8] = incomingBuffer[(ulonglong)uVar6 + 8] + incomingBuffer[uVar6];
+        outgoingBuffer[uVar8 + 1] = fVar1 + fVar2;
+        outgoingBuffer[uVar8 + 2] = fVar4;
+        outgoingBuffer[uVar8 + 3] = incomingBuffer[(ulonglong)uVar6 + 3];
+        outgoingBuffer[uVar8 + 4] = incomingBuffer[(ulonglong)uVar6 + 4];
+        outgoingBuffer[uVar8 + 5] = incomingBuffer[(ulonglong)uVar6 + 5];
+        fVar1 = incomingBuffer[(ulonglong)uVar6 + 7];
+        outgoingBuffer[uVar8 + 6] =
+             incomingBuffer[(ulonglong)uVar6 + 10] + incomingBuffer[(ulonglong)uVar6 + 6];
+        outgoingBuffer[uVar8 + 7] = fVar3 + fVar1;
         uVar6 = uVar9;
-      } while (uVar9 < param_2);
+      } while (uVar9 < frames);
       return;
     }
     break;
   case Surround_5_1:
-    AD_ConvertMixBedFrames<1,4>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<1,4>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<1,5>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<1,5>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<1,6>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<1,6>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    AD_ConvertMixBedFrames<1,7>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<1,7>(frames,incomingBuffer,outgoingBuffer);
     return;
   default:
     AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_mixbedconversions.h","1092",Error,
@@ -5223,7 +5305,9 @@ void __cdecl AD_ConvertMixBedFrames<1>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<2>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<2>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -5236,99 +5320,99 @@ void __cdecl AD_ConvertMixBedFrames<2>(AD_MixBed param_1,uint param_2,float *par
   uint uVar8;
   uint uVar9;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if ((param_3 != (float *)0x0) && (uVar8 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar8 = 0, frames != 0)) {
       do {
         uVar7 = (ulonglong)(uVar8 << 4);
         uVar9 = uVar8 * 10;
         uVar8 = uVar8 + 1;
-        param_4[uVar7] = param_3[uVar9];
-        param_4[uVar7 + 1] = param_3[(ulonglong)uVar9 + 1];
-        param_4[uVar7 + 2] = param_3[(ulonglong)uVar9 + 2];
-        param_4[uVar7 + 3] = param_3[(ulonglong)uVar9 + 3];
-        param_4[uVar7 + 4] = param_3[(ulonglong)uVar9 + 4];
-        param_4[uVar7 + 5] = param_3[(ulonglong)uVar9 + 5];
-        param_4[uVar7 + 6] = param_3[(ulonglong)uVar9 + 6];
-        param_4[uVar7 + 7] = param_3[(ulonglong)uVar9 + 7];
-        fVar1 = param_3[(ulonglong)uVar9 + 8];
-        fVar2 = param_3[(ulonglong)uVar9 + 9];
-        param_4[uVar7 + 8] = fVar1 * 0.5011872;
-        param_4[uVar7 + 9] = fVar2 * 0.5011872;
-        param_4[uVar7 + 10] = fVar1 * 0.5011872;
-        param_4[uVar7 + 0xb] = fVar2 * 0.5011872;
-        (param_4 + uVar7 + 0xc)[0] = 0.0;
-        (param_4 + uVar7 + 0xc)[1] = 0.0;
-        (param_4 + uVar7 + 0xe)[0] = 0.0;
-        (param_4 + uVar7 + 0xe)[1] = 0.0;
-      } while (uVar8 < param_2);
+        outgoingBuffer[uVar7] = incomingBuffer[uVar9];
+        outgoingBuffer[uVar7 + 1] = incomingBuffer[(ulonglong)uVar9 + 1];
+        outgoingBuffer[uVar7 + 2] = incomingBuffer[(ulonglong)uVar9 + 2];
+        outgoingBuffer[uVar7 + 3] = incomingBuffer[(ulonglong)uVar9 + 3];
+        outgoingBuffer[uVar7 + 4] = incomingBuffer[(ulonglong)uVar9 + 4];
+        outgoingBuffer[uVar7 + 5] = incomingBuffer[(ulonglong)uVar9 + 5];
+        outgoingBuffer[uVar7 + 6] = incomingBuffer[(ulonglong)uVar9 + 6];
+        outgoingBuffer[uVar7 + 7] = incomingBuffer[(ulonglong)uVar9 + 7];
+        fVar1 = incomingBuffer[(ulonglong)uVar9 + 8];
+        fVar2 = incomingBuffer[(ulonglong)uVar9 + 9];
+        outgoingBuffer[uVar7 + 8] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar7 + 9] = fVar2 * 0.5011872;
+        outgoingBuffer[uVar7 + 10] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar7 + 0xb] = fVar2 * 0.5011872;
+        (outgoingBuffer + uVar7 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar7 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar7 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar7 + 0xe)[1] = 0.0;
+      } while (uVar8 < frames);
     }
     break;
   case Surround_7_1_4:
-    if ((param_3 != (float *)0x0) && (uVar8 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar8 = 0, frames != 0)) {
       do {
         uVar7 = (ulonglong)(uVar8 * 0xc);
         uVar9 = uVar8 * 10;
         uVar8 = uVar8 + 1;
-        param_4[uVar7] = param_3[uVar9];
-        param_4[uVar7 + 1] = param_3[(ulonglong)uVar9 + 1];
-        param_4[uVar7 + 2] = param_3[(ulonglong)uVar9 + 2];
-        param_4[uVar7 + 3] = param_3[(ulonglong)uVar9 + 3];
-        param_4[uVar7 + 4] = param_3[(ulonglong)uVar9 + 4];
-        param_4[uVar7 + 5] = param_3[(ulonglong)uVar9 + 5];
-        param_4[uVar7 + 6] = param_3[(ulonglong)uVar9 + 6];
-        param_4[uVar7 + 7] = param_3[(ulonglong)uVar9 + 7];
-        fVar1 = param_3[(ulonglong)uVar9 + 8];
-        fVar2 = param_3[(ulonglong)uVar9 + 9];
-        param_4[uVar7 + 8] = fVar1 * 0.5011872;
-        param_4[uVar7 + 9] = fVar2 * 0.5011872;
-        param_4[uVar7 + 10] = fVar1 * 0.5011872;
-        param_4[uVar7 + 0xb] = fVar2 * 0.5011872;
-      } while (uVar8 < param_2);
+        outgoingBuffer[uVar7] = incomingBuffer[uVar9];
+        outgoingBuffer[uVar7 + 1] = incomingBuffer[(ulonglong)uVar9 + 1];
+        outgoingBuffer[uVar7 + 2] = incomingBuffer[(ulonglong)uVar9 + 2];
+        outgoingBuffer[uVar7 + 3] = incomingBuffer[(ulonglong)uVar9 + 3];
+        outgoingBuffer[uVar7 + 4] = incomingBuffer[(ulonglong)uVar9 + 4];
+        outgoingBuffer[uVar7 + 5] = incomingBuffer[(ulonglong)uVar9 + 5];
+        outgoingBuffer[uVar7 + 6] = incomingBuffer[(ulonglong)uVar9 + 6];
+        outgoingBuffer[uVar7 + 7] = incomingBuffer[(ulonglong)uVar9 + 7];
+        fVar1 = incomingBuffer[(ulonglong)uVar9 + 8];
+        fVar2 = incomingBuffer[(ulonglong)uVar9 + 9];
+        outgoingBuffer[uVar7 + 8] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar7 + 9] = fVar2 * 0.5011872;
+        outgoingBuffer[uVar7 + 10] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar7 + 0xb] = fVar2 * 0.5011872;
+      } while (uVar8 < frames);
       return;
     }
     break;
   case Surround_7_1_2:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 * 0x28));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames * 0x28));
       return;
     }
     break;
   case Surround_7_1:
-    if ((param_3 != (float *)0x0) && (uVar8 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar8 = 0, frames != 0)) {
       do {
         uVar7 = (ulonglong)(uVar8 * 8);
         uVar9 = uVar8 + 1;
         uVar8 = uVar8 * 10;
-        fVar1 = param_3[(ulonglong)uVar8 + 8];
-        fVar2 = param_3[(ulonglong)uVar8 + 9];
-        fVar3 = param_3[(ulonglong)uVar8 + 6];
-        param_4[uVar7] = fVar1 * 0.5011872 + param_3[uVar8];
-        fVar4 = param_3[(ulonglong)uVar8 + 2];
-        param_4[uVar7 + 1] = fVar2 * 0.5011872 + param_3[(ulonglong)uVar8 + 1];
-        param_4[uVar7 + 2] = fVar4;
-        param_4[uVar7 + 3] = param_3[(ulonglong)uVar8 + 3];
-        param_4[uVar7 + 4] = param_3[(ulonglong)uVar8 + 4];
-        param_4[uVar7 + 5] = param_3[(ulonglong)uVar8 + 5];
-        fVar4 = param_3[(ulonglong)uVar8 + 7];
-        param_4[uVar7 + 6] = fVar1 * 0.5011872 + fVar3;
-        param_4[uVar7 + 7] = fVar2 * 0.5011872 + fVar4;
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 8];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 9];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 6];
+        outgoingBuffer[uVar7] = fVar1 * 0.5011872 + incomingBuffer[uVar8];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 2];
+        outgoingBuffer[uVar7 + 1] = fVar2 * 0.5011872 + incomingBuffer[(ulonglong)uVar8 + 1];
+        outgoingBuffer[uVar7 + 2] = fVar4;
+        outgoingBuffer[uVar7 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        outgoingBuffer[uVar7 + 4] = incomingBuffer[(ulonglong)uVar8 + 4];
+        outgoingBuffer[uVar7 + 5] = incomingBuffer[(ulonglong)uVar8 + 5];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 7];
+        outgoingBuffer[uVar7 + 6] = fVar1 * 0.5011872 + fVar3;
+        outgoingBuffer[uVar7 + 7] = fVar2 * 0.5011872 + fVar4;
         uVar8 = uVar9;
-      } while (uVar9 < param_2);
+      } while (uVar9 < frames);
       return;
     }
     break;
   case Surround_5_1:
-    AD_ConvertMixBedFrames<2,4>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<2,4>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<2,5>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<2,5>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<2,6>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<2,6>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    AD_ConvertMixBedFrames<2,7>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<2,7>(frames,incomingBuffer,outgoingBuffer);
     return;
   default:
     AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_mixbedconversions.h","1092",Error,
@@ -5349,7 +5433,9 @@ void __cdecl AD_ConvertMixBedFrames<2>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<3>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<3>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -5366,147 +5452,154 @@ void __cdecl AD_ConvertMixBedFrames<3>(AD_MixBed param_1,uint param_2,float *par
   uint uVar12;
   float *pfVar13;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar7 = uVar12 * 8;
         uVar9 = (ulonglong)(uVar12 << 4);
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar7];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar7 + 1];
-        param_4[uVar9 + 2] = param_3[(ulonglong)uVar7 + 2];
-        param_4[uVar9 + 3] = param_3[(ulonglong)uVar7 + 3];
-        param_4[uVar9 + 4] = param_3[(ulonglong)uVar7 + 4];
-        param_4[uVar9 + 5] = param_3[(ulonglong)uVar7 + 5];
-        param_4[uVar9 + 6] = param_3[(ulonglong)uVar7 + 6];
-        param_4[uVar9 + 7] = param_3[(ulonglong)uVar7 + 7];
-        (param_4 + uVar9 + 8)[0] = 0.0;
-        (param_4 + uVar9 + 8)[1] = 0.0;
-        (param_4 + uVar9 + 10)[0] = 0.0;
-        (param_4 + uVar9 + 10)[1] = 0.0;
-        (param_4 + uVar9 + 0xc)[0] = 0.0;
-        (param_4 + uVar9 + 0xc)[1] = 0.0;
-        (param_4 + uVar9 + 0xe)[0] = 0.0;
-        (param_4 + uVar9 + 0xe)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar7];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar9 + 2] = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        outgoingBuffer[uVar9 + 4] = incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[uVar9 + 5] = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar9 + 6] = incomingBuffer[(ulonglong)uVar7 + 6];
+        outgoingBuffer[uVar9 + 7] = incomingBuffer[(ulonglong)uVar7 + 7];
+        (outgoingBuffer + uVar9 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 0xe)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1_4:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar9 = (ulonglong)(uVar12 * 0xc);
         uVar7 = uVar12 * 8;
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar7];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar7 + 1];
-        param_4[uVar9 + 2] = param_3[(ulonglong)uVar7 + 2];
-        param_4[uVar9 + 3] = param_3[(ulonglong)uVar7 + 3];
-        param_4[uVar9 + 4] = param_3[(ulonglong)uVar7 + 4];
-        param_4[uVar9 + 5] = param_3[(ulonglong)uVar7 + 5];
-        param_4[uVar9 + 6] = param_3[(ulonglong)uVar7 + 6];
-        param_4[uVar9 + 7] = param_3[(ulonglong)uVar7 + 7];
-        (param_4 + uVar9 + 8)[0] = 0.0;
-        (param_4 + uVar9 + 8)[1] = 0.0;
-        (param_4 + uVar9 + 10)[0] = 0.0;
-        (param_4 + uVar9 + 10)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar7];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar9 + 2] = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        outgoingBuffer[uVar9 + 4] = incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[uVar9 + 5] = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar9 + 6] = incomingBuffer[(ulonglong)uVar7 + 6];
+        outgoingBuffer[uVar9 + 7] = incomingBuffer[(ulonglong)uVar7 + 7];
+        (outgoingBuffer + uVar9 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar9 = (ulonglong)(uVar12 * 10);
         uVar7 = uVar12 * 8;
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar7];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar7 + 1];
-        param_4[uVar9 + 2] = param_3[(ulonglong)uVar7 + 2];
-        param_4[uVar9 + 3] = param_3[(ulonglong)uVar7 + 3];
-        param_4[uVar9 + 4] = param_3[(ulonglong)uVar7 + 4];
-        param_4[uVar9 + 5] = param_3[(ulonglong)uVar7 + 5];
-        param_4[uVar9 + 6] = param_3[(ulonglong)uVar7 + 6];
-        param_4[uVar9 + 7] = param_3[(ulonglong)uVar7 + 7];
-        (param_4 + uVar9 + 8)[0] = 0.0;
-        (param_4 + uVar9 + 8)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar7];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar9 + 2] = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        outgoingBuffer[uVar9 + 4] = incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[uVar9 + 5] = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar9 + 6] = incomingBuffer[(ulonglong)uVar7 + 6];
+        outgoingBuffer[uVar9 + 7] = incomingBuffer[(ulonglong)uVar7 + 7];
+        (outgoingBuffer + uVar9 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 << 5));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames << 5));
       return;
     }
     break;
   case Surround_5_1:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar9 = (ulonglong)(uVar12 * 6);
         uVar7 = uVar12 * 8;
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar7];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar7 + 1];
-        param_4[uVar9 + 2] = param_3[(ulonglong)uVar7 + 2];
-        param_4[uVar9 + 3] = param_3[(ulonglong)uVar7 + 3];
-        fVar1 = param_3[(ulonglong)uVar7 + 7];
-        fVar2 = param_3[(ulonglong)uVar7 + 5];
-        param_4[uVar9 + 4] = param_3[(ulonglong)uVar7 + 6] + param_3[(ulonglong)uVar7 + 4];
-        param_4[uVar9 + 5] = fVar1 + fVar2;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar7];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar7 + 1];
+        outgoingBuffer[uVar9 + 2] = incomingBuffer[(ulonglong)uVar7 + 2];
+        outgoingBuffer[uVar9 + 3] = incomingBuffer[(ulonglong)uVar7 + 3];
+        fVar1 = incomingBuffer[(ulonglong)uVar7 + 7];
+        fVar2 = incomingBuffer[(ulonglong)uVar7 + 5];
+        outgoingBuffer[uVar9 + 4] =
+             incomingBuffer[(ulonglong)uVar7 + 6] + incomingBuffer[(ulonglong)uVar7 + 4];
+        outgoingBuffer[uVar9 + 5] = fVar1 + fVar2;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<3,5>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<3,5>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<3,6>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<3,6>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar9 = 0;
-      if (3 < param_2) {
-        pfVar13 = param_4 + 2;
+      if (3 < frames) {
+        pfVar13 = outgoingBuffer + 2;
         do {
           iVar6 = (int)uVar9;
           uVar12 = iVar6 * 8;
           uVar9 = (ulonglong)(uVar12 + 8);
-          fVar1 = param_3[uVar9 + 1];
-          fVar2 = param_3[uVar9];
-          pfVar13[-2] = param_3[(ulonglong)uVar12 + 1] + param_3[uVar12] +
-                        param_3[(ulonglong)uVar12 + 2] + param_3[(ulonglong)uVar12 + 4] +
-                        param_3[(ulonglong)uVar12 + 6] + param_3[(ulonglong)uVar12 + 5] +
-                        param_3[(ulonglong)uVar12 + 7];
+          fVar1 = incomingBuffer[uVar9 + 1];
+          fVar2 = incomingBuffer[uVar9];
+          pfVar13[-2] = incomingBuffer[(ulonglong)uVar12 + 1] + incomingBuffer[uVar12] +
+                        incomingBuffer[(ulonglong)uVar12 + 2] +
+                        incomingBuffer[(ulonglong)uVar12 + 4] +
+                        incomingBuffer[(ulonglong)uVar12 + 6] +
+                        incomingBuffer[(ulonglong)uVar12 + 5] +
+                        incomingBuffer[(ulonglong)uVar12 + 7];
           uVar10 = (ulonglong)(iVar6 * 8 + 0x10);
-          fVar3 = param_3[uVar10 + 1];
-          fVar4 = param_3[uVar10];
-          pfVar13[-1] = fVar1 + fVar2 + param_3[uVar9 + 2] + param_3[uVar9 + 4] + param_3[uVar9 + 6]
-                        + param_3[uVar9 + 5] + param_3[uVar9 + 7];
+          fVar3 = incomingBuffer[uVar10 + 1];
+          fVar4 = incomingBuffer[uVar10];
+          pfVar13[-1] = fVar1 + fVar2 + incomingBuffer[uVar9 + 2] + incomingBuffer[uVar9 + 4] +
+                        incomingBuffer[uVar9 + 6] + incomingBuffer[uVar9 + 5] +
+                        incomingBuffer[uVar9 + 7];
           uVar11 = (ulonglong)(iVar6 * 8 + 0x18);
           uVar9 = (ulonglong)(iVar6 + 4U);
-          fVar1 = param_3[uVar11 + 1];
-          fVar2 = param_3[uVar11];
-          *pfVar13 = fVar3 + fVar4 + param_3[uVar10 + 2] + param_3[uVar10 + 4] + param_3[uVar10 + 6]
-                     + param_3[uVar10 + 5] + param_3[uVar10 + 7];
-          pfVar13[1] = fVar1 + fVar2 + param_3[uVar11 + 2] + param_3[uVar11 + 4] +
-                       param_3[uVar11 + 6] + param_3[uVar11 + 5] + param_3[uVar11 + 7];
+          fVar1 = incomingBuffer[uVar11 + 1];
+          fVar2 = incomingBuffer[uVar11];
+          *pfVar13 = fVar3 + fVar4 + incomingBuffer[uVar10 + 2] + incomingBuffer[uVar10 + 4] +
+                     incomingBuffer[uVar10 + 6] + incomingBuffer[uVar10 + 5] +
+                     incomingBuffer[uVar10 + 7];
+          pfVar13[1] = fVar1 + fVar2 + incomingBuffer[uVar11 + 2] + incomingBuffer[uVar11 + 4] +
+                       incomingBuffer[uVar11 + 6] + incomingBuffer[uVar11 + 5] +
+                       incomingBuffer[uVar11 + 7];
           pfVar13 = pfVar13 + 4;
-        } while (iVar6 + 4U < param_2 - 3);
+        } while (iVar6 + 4U < frames - 3);
       }
-      if ((uint)uVar9 < param_2) {
-        pfVar13 = param_4 + uVar9;
+      if ((uint)uVar9 < frames) {
+        pfVar13 = outgoingBuffer + uVar9;
         do {
           uVar10 = (ulonglong)(uint)((int)uVar9 * 8);
           uVar12 = (int)uVar9 + 1;
           uVar9 = (ulonglong)uVar12;
-          *pfVar13 = param_3[uVar10 + 1] + param_3[uVar10] + param_3[uVar10 + 2] +
-                     param_3[uVar10 + 4] + param_3[uVar10 + 6] + param_3[uVar10 + 5] +
-                     param_3[uVar10 + 7];
+          *pfVar13 = incomingBuffer[uVar10 + 1] + incomingBuffer[uVar10] +
+                     incomingBuffer[uVar10 + 2] + incomingBuffer[uVar10 + 4] +
+                     incomingBuffer[uVar10 + 6] + incomingBuffer[uVar10 + 5] +
+                     incomingBuffer[uVar10 + 7];
           pfVar13 = pfVar13 + 1;
-        } while (uVar12 < param_2);
+        } while (uVar12 < frames);
         return;
       }
     }
@@ -5530,7 +5623,9 @@ void __cdecl AD_ConvertMixBedFrames<3>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<4>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<4>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   code *pcVar1;
@@ -5544,84 +5639,84 @@ void __cdecl AD_ConvertMixBedFrames<4>(AD_MixBed param_1,uint param_2,float *par
   uint uVar9;
   uint uVar10;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    AD_ConvertMixBedFrames<4,0>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<4,0>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_4:
-    AD_ConvertMixBedFrames<4,1>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<4,1>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar9 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar9 = 0, frames != 0)) {
       do {
         uVar7 = (ulonglong)(uVar9 * 10);
         uVar10 = uVar9 + 1;
         uVar9 = uVar9 * 6;
-        param_4[uVar7] = param_3[uVar9];
-        param_4[uVar7 + 1] = param_3[(ulonglong)uVar9 + 1];
-        param_4[uVar7 + 2] = param_3[(ulonglong)uVar9 + 2];
-        param_4[uVar7 + 3] = param_3[(ulonglong)uVar9 + 3];
-        param_4[uVar7 + 4] = param_3[(ulonglong)uVar9 + 4];
-        param_4[uVar7 + 5] = param_3[(ulonglong)uVar9 + 5];
-        (param_4 + uVar7 + 6)[0] = 0.0;
-        (param_4 + uVar7 + 6)[1] = 0.0;
-        (param_4 + uVar7 + 8)[0] = 0.0;
-        (param_4 + uVar7 + 8)[1] = 0.0;
+        outgoingBuffer[uVar7] = incomingBuffer[uVar9];
+        outgoingBuffer[uVar7 + 1] = incomingBuffer[(ulonglong)uVar9 + 1];
+        outgoingBuffer[uVar7 + 2] = incomingBuffer[(ulonglong)uVar9 + 2];
+        outgoingBuffer[uVar7 + 3] = incomingBuffer[(ulonglong)uVar9 + 3];
+        outgoingBuffer[uVar7 + 4] = incomingBuffer[(ulonglong)uVar9 + 4];
+        outgoingBuffer[uVar7 + 5] = incomingBuffer[(ulonglong)uVar9 + 5];
+        (outgoingBuffer + uVar7 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar7 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar7 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar7 + 8)[1] = 0.0;
         uVar9 = uVar10;
-      } while (uVar10 < param_2);
+      } while (uVar10 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    AD_ConvertMixBedFrames<4,3>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<4,3>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_5_1:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 * 0x18));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames * 0x18));
       return;
     }
     break;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<4,5>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<4,5>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<4,6>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<4,6>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar7 = 0;
-      if (3 < param_2) {
-        pfVar8 = param_4 + 2;
+      if (3 < frames) {
+        pfVar8 = outgoingBuffer + 2;
         do {
           iVar2 = (int)uVar7;
           uVar9 = iVar2 * 6;
           uVar4 = (ulonglong)(uVar9 + 6);
-          pfVar8[-2] = param_3[(ulonglong)uVar9 + 2] + param_3[uVar9] +
-                       param_3[(ulonglong)uVar9 + 4] + param_3[(ulonglong)uVar9 + 1] +
-                       param_3[(ulonglong)uVar9 + 5];
+          pfVar8[-2] = incomingBuffer[(ulonglong)uVar9 + 2] + incomingBuffer[uVar9] +
+                       incomingBuffer[(ulonglong)uVar9 + 4] + incomingBuffer[(ulonglong)uVar9 + 1] +
+                       incomingBuffer[(ulonglong)uVar9 + 5];
           uVar6 = (ulonglong)(uint)((iVar2 * 3 + 6) * 2);
           uVar5 = (ulonglong)(uint)((iVar2 * 3 + 9) * 2);
           uVar7 = (ulonglong)(iVar2 + 4U);
-          pfVar8[-1] = param_3[uVar4 + 2] + param_3[uVar4] + param_3[uVar4 + 4] + param_3[uVar4 + 1]
-                       + param_3[uVar4 + 5];
-          *pfVar8 = param_3[uVar6 + 2] + param_3[uVar6] + param_3[uVar6 + 4] + param_3[uVar6 + 1] +
-                    param_3[uVar6 + 5];
-          pfVar8[1] = param_3[uVar5 + 2] + param_3[uVar5] + param_3[uVar5 + 4] + param_3[uVar5 + 1]
-                      + param_3[uVar5 + 5];
+          pfVar8[-1] = incomingBuffer[uVar4 + 2] + incomingBuffer[uVar4] + incomingBuffer[uVar4 + 4]
+                       + incomingBuffer[uVar4 + 1] + incomingBuffer[uVar4 + 5];
+          *pfVar8 = incomingBuffer[uVar6 + 2] + incomingBuffer[uVar6] + incomingBuffer[uVar6 + 4] +
+                    incomingBuffer[uVar6 + 1] + incomingBuffer[uVar6 + 5];
+          pfVar8[1] = incomingBuffer[uVar5 + 2] + incomingBuffer[uVar5] + incomingBuffer[uVar5 + 4]
+                      + incomingBuffer[uVar5 + 1] + incomingBuffer[uVar5 + 5];
           pfVar8 = pfVar8 + 4;
-        } while (iVar2 + 4U < param_2 - 3);
+        } while (iVar2 + 4U < frames - 3);
       }
-      if ((uint)uVar7 < param_2) {
-        pfVar8 = param_4 + uVar7;
+      if ((uint)uVar7 < frames) {
+        pfVar8 = outgoingBuffer + uVar7;
         do {
           iVar2 = (int)uVar7;
           uVar9 = iVar2 + 1;
           uVar7 = (ulonglong)uVar9;
           uVar4 = (ulonglong)(uint)(iVar2 * 6);
-          *pfVar8 = param_3[uVar4 + 2] + param_3[uVar4] + param_3[uVar4 + 4] + param_3[uVar4 + 1] +
-                    param_3[uVar4 + 5];
+          *pfVar8 = incomingBuffer[uVar4 + 2] + incomingBuffer[uVar4] + incomingBuffer[uVar4 + 4] +
+                    incomingBuffer[uVar4 + 1] + incomingBuffer[uVar4 + 5];
           pfVar8 = pfVar8 + 1;
-        } while (uVar9 < param_2);
+        } while (uVar9 < frames);
         return;
       }
     }
@@ -5645,7 +5740,9 @@ void __cdecl AD_ConvertMixBedFrames<4>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<5>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<5>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -5665,130 +5762,131 @@ void __cdecl AD_ConvertMixBedFrames<5>(AD_MixBed param_1,uint param_2,float *par
   uint uVar15;
   float *pfVar16;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    AD_ConvertMixBedFrames<5,0>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<5,0>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_4:
-    AD_ConvertMixBedFrames<5,1>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<5,1>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar15 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar15 = 0, frames != 0)) {
       do {
         uVar12 = (ulonglong)(uVar15 * 10);
         uVar10 = uVar15 * 4;
         uVar15 = uVar15 + 1;
-        param_4[uVar12] = param_3[uVar10];
-        param_4[uVar12 + 1] = param_3[(ulonglong)uVar10 + 1];
-        fVar1 = param_3[(ulonglong)uVar10 + 2];
-        (param_4 + uVar12 + 2)[0] = 0.0;
-        (param_4 + uVar12 + 2)[1] = 0.0;
-        param_4[uVar12 + 4] = fVar1;
-        param_4[uVar12 + 5] = param_3[(ulonglong)uVar10 + 3];
-        (param_4 + uVar12 + 6)[0] = 0.0;
-        (param_4 + uVar12 + 6)[1] = 0.0;
-        (param_4 + uVar12 + 8)[0] = 0.0;
-        (param_4 + uVar12 + 8)[1] = 0.0;
-      } while (uVar15 < param_2);
+        outgoingBuffer[uVar12] = incomingBuffer[uVar10];
+        outgoingBuffer[uVar12 + 1] = incomingBuffer[(ulonglong)uVar10 + 1];
+        fVar1 = incomingBuffer[(ulonglong)uVar10 + 2];
+        (outgoingBuffer + uVar12 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar12 + 2)[1] = 0.0;
+        outgoingBuffer[uVar12 + 4] = fVar1;
+        outgoingBuffer[uVar12 + 5] = incomingBuffer[(ulonglong)uVar10 + 3];
+        (outgoingBuffer + uVar12 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar12 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar12 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar12 + 8)[1] = 0.0;
+      } while (uVar15 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    AD_ConvertMixBedFrames<5,3>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<5,3>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_5_1:
-    AD_ConvertMixBedFrames<5,4>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<5,4>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Quadraphonic:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 << 4));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames << 4));
       return;
     }
     break;
   case Stereo:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar15 = 0;
-      if (3 < param_2) {
+      if (3 < frames) {
         do {
           uVar9 = uVar15 * 2;
           uVar10 = uVar15 * 4;
-          fVar1 = param_3[(ulonglong)uVar10 + 3];
-          fVar2 = param_3[(ulonglong)uVar10 + 1];
-          param_4[uVar9] = param_3[(ulonglong)uVar10 + 2] + param_3[uVar10];
-          param_4[(ulonglong)uVar9 + 1] = fVar1 + fVar2;
+          fVar1 = incomingBuffer[(ulonglong)uVar10 + 3];
+          fVar2 = incomingBuffer[(ulonglong)uVar10 + 1];
+          outgoingBuffer[uVar9] = incomingBuffer[(ulonglong)uVar10 + 2] + incomingBuffer[uVar10];
+          outgoingBuffer[(ulonglong)uVar9 + 1] = fVar1 + fVar2;
           uVar12 = (ulonglong)(uVar10 + 4);
-          fVar1 = param_3[uVar12 + 3];
-          fVar2 = param_3[uVar12 + 1];
+          fVar1 = incomingBuffer[uVar12 + 3];
+          fVar2 = incomingBuffer[uVar12 + 1];
           uVar13 = (ulonglong)(uVar15 * 4 + 8);
-          fVar3 = param_3[uVar13 + 3];
-          param_4[uVar9 + 2] = param_3[uVar12 + 2] + param_3[uVar12];
-          param_4[(ulonglong)(uVar9 + 2) + 1] = fVar1 + fVar2;
-          fVar1 = param_3[uVar13 + 1];
+          fVar3 = incomingBuffer[uVar13 + 3];
+          outgoingBuffer[uVar9 + 2] = incomingBuffer[uVar12 + 2] + incomingBuffer[uVar12];
+          outgoingBuffer[(ulonglong)(uVar9 + 2) + 1] = fVar1 + fVar2;
+          fVar1 = incomingBuffer[uVar13 + 1];
           uVar14 = (ulonglong)(uVar15 * 2 + 4);
-          param_4[uVar14] = param_3[uVar13 + 2] + param_3[uVar13];
+          outgoingBuffer[uVar14] = incomingBuffer[uVar13 + 2] + incomingBuffer[uVar13];
           uVar12 = (ulonglong)(uVar15 * 4 + 0xc);
-          fVar2 = param_3[uVar12 + 3];
-          param_4[uVar14 + 1] = fVar3 + fVar1;
-          fVar1 = param_3[uVar12 + 1];
+          fVar2 = incomingBuffer[uVar12 + 3];
+          outgoingBuffer[uVar14 + 1] = fVar3 + fVar1;
+          fVar1 = incomingBuffer[uVar12 + 1];
           uVar13 = (ulonglong)(uVar15 * 2 + 6);
           uVar15 = uVar15 + 4;
-          param_4[uVar13] = param_3[uVar12 + 2] + param_3[uVar12];
-          param_4[uVar13 + 1] = fVar2 + fVar1;
-        } while (uVar15 < param_2 - 3);
+          outgoingBuffer[uVar13] = incomingBuffer[uVar12 + 2] + incomingBuffer[uVar12];
+          outgoingBuffer[uVar13 + 1] = fVar2 + fVar1;
+        } while (uVar15 < frames - 3);
       }
-      if (uVar15 < param_2) {
+      if (uVar15 < frames) {
         do {
           uVar12 = (ulonglong)(uVar15 * 4);
-          fVar1 = param_3[uVar12 + 3];
-          fVar2 = param_3[uVar12 + 1];
+          fVar1 = incomingBuffer[uVar12 + 3];
+          fVar2 = incomingBuffer[uVar12 + 1];
           uVar10 = uVar15 * 2;
           uVar15 = uVar15 + 1;
-          param_4[uVar10] = param_3[uVar12 + 2] + param_3[uVar12];
-          param_4[(ulonglong)uVar10 + 1] = fVar1 + fVar2;
-        } while (uVar15 < param_2);
+          outgoingBuffer[uVar10] = incomingBuffer[uVar12 + 2] + incomingBuffer[uVar12];
+          outgoingBuffer[(ulonglong)uVar10 + 1] = fVar1 + fVar2;
+        } while (uVar15 < frames);
         return;
       }
     }
     break;
   case Mono:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar12 = 0;
-      if (3 < param_2) {
-        pfVar16 = param_4 + 2;
+      if (3 < frames) {
+        pfVar16 = outgoingBuffer + 2;
         do {
           iVar8 = (int)uVar12;
           uVar15 = iVar8 * 4;
           uVar12 = (ulonglong)(uVar15 + 4);
-          fVar1 = param_3[uVar12 + 2];
-          fVar2 = param_3[uVar12];
-          fVar3 = param_3[uVar12 + 1];
-          pfVar16[-2] = param_3[(ulonglong)uVar15 + 2] + param_3[uVar15] +
-                        param_3[(ulonglong)uVar15 + 1] + param_3[(ulonglong)uVar15 + 3];
+          fVar1 = incomingBuffer[uVar12 + 2];
+          fVar2 = incomingBuffer[uVar12];
+          fVar3 = incomingBuffer[uVar12 + 1];
+          pfVar16[-2] = incomingBuffer[(ulonglong)uVar15 + 2] + incomingBuffer[uVar15] +
+                        incomingBuffer[(ulonglong)uVar15 + 1] +
+                        incomingBuffer[(ulonglong)uVar15 + 3];
           uVar13 = (ulonglong)(iVar8 * 4 + 8);
-          fVar4 = param_3[uVar13 + 2];
-          fVar5 = param_3[uVar13];
-          fVar6 = param_3[uVar13 + 1];
-          pfVar16[-1] = fVar1 + fVar2 + fVar3 + param_3[uVar12 + 3];
+          fVar4 = incomingBuffer[uVar13 + 2];
+          fVar5 = incomingBuffer[uVar13];
+          fVar6 = incomingBuffer[uVar13 + 1];
+          pfVar16[-1] = fVar1 + fVar2 + fVar3 + incomingBuffer[uVar12 + 3];
           uVar14 = (ulonglong)(iVar8 * 4 + 0xc);
           uVar12 = (ulonglong)(iVar8 + 4U);
-          fVar1 = param_3[uVar14 + 2];
-          fVar2 = param_3[uVar14];
-          fVar3 = param_3[uVar14 + 1];
-          *pfVar16 = fVar4 + fVar5 + fVar6 + param_3[uVar13 + 3];
-          pfVar16[1] = fVar1 + fVar2 + fVar3 + param_3[uVar14 + 3];
+          fVar1 = incomingBuffer[uVar14 + 2];
+          fVar2 = incomingBuffer[uVar14];
+          fVar3 = incomingBuffer[uVar14 + 1];
+          *pfVar16 = fVar4 + fVar5 + fVar6 + incomingBuffer[uVar13 + 3];
+          pfVar16[1] = fVar1 + fVar2 + fVar3 + incomingBuffer[uVar14 + 3];
           pfVar16 = pfVar16 + 4;
-        } while (iVar8 + 4U < param_2 - 3);
+        } while (iVar8 + 4U < frames - 3);
       }
-      if ((uint)uVar12 < param_2) {
-        pfVar16 = param_4 + uVar12;
+      if ((uint)uVar12 < frames) {
+        pfVar16 = outgoingBuffer + uVar12;
         do {
           uVar13 = (ulonglong)(uint)((int)uVar12 * 4);
           uVar15 = (int)uVar12 + 1;
           uVar12 = (ulonglong)uVar15;
-          *pfVar16 = param_3[uVar13 + 2] + param_3[uVar13] + param_3[uVar13 + 1] +
-                     param_3[uVar13 + 3];
+          *pfVar16 = incomingBuffer[uVar13 + 2] + incomingBuffer[uVar13] +
+                     incomingBuffer[uVar13 + 1] + incomingBuffer[uVar13 + 3];
           pfVar16 = pfVar16 + 1;
-        } while (uVar15 < param_2);
+        } while (uVar15 < frames);
         return;
       }
     }
@@ -5812,7 +5910,9 @@ void __cdecl AD_ConvertMixBedFrames<5>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<6>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<6>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -5828,151 +5928,151 @@ void __cdecl AD_ConvertMixBedFrames<6>(AD_MixBed param_1,uint param_2,float *par
   uint uVar11;
   uint uVar12;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar4 = uVar12 * 2;
         uVar9 = (ulonglong)(uVar12 << 4);
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar4];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar4 + 1];
-        (param_4 + uVar9 + 2)[0] = 0.0;
-        (param_4 + uVar9 + 2)[1] = 0.0;
-        (param_4 + uVar9 + 4)[0] = 0.0;
-        (param_4 + uVar9 + 4)[1] = 0.0;
-        (param_4 + uVar9 + 6)[0] = 0.0;
-        (param_4 + uVar9 + 6)[1] = 0.0;
-        (param_4 + uVar9 + 8)[0] = 0.0;
-        (param_4 + uVar9 + 8)[1] = 0.0;
-        (param_4 + uVar9 + 10)[0] = 0.0;
-        (param_4 + uVar9 + 10)[1] = 0.0;
-        (param_4 + uVar9 + 0xc)[0] = 0.0;
-        (param_4 + uVar9 + 0xc)[1] = 0.0;
-        (param_4 + uVar9 + 0xe)[0] = 0.0;
-        (param_4 + uVar9 + 0xe)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 0xe)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1_4:
-    AD_ConvertMixBedFrames<6,1>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<6,1>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar9 = (ulonglong)(uVar12 * 10);
         uVar4 = uVar12 * 2;
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar4];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar4 + 1];
-        (param_4 + uVar9 + 2)[0] = 0.0;
-        (param_4 + uVar9 + 2)[1] = 0.0;
-        (param_4 + uVar9 + 4)[0] = 0.0;
-        (param_4 + uVar9 + 4)[1] = 0.0;
-        (param_4 + uVar9 + 6)[0] = 0.0;
-        (param_4 + uVar9 + 6)[1] = 0.0;
-        (param_4 + uVar9 + 8)[0] = 0.0;
-        (param_4 + uVar9 + 8)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 8)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    AD_ConvertMixBedFrames<6,3>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<6,3>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_5_1:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar9 = (ulonglong)(uVar12 * 6);
         uVar4 = uVar12 * 2;
         uVar12 = uVar12 + 1;
-        param_4[uVar9] = param_3[uVar4];
-        param_4[uVar9 + 1] = param_3[(ulonglong)uVar4 + 1];
-        (param_4 + uVar9 + 2)[0] = 0.0;
-        (param_4 + uVar9 + 2)[1] = 0.0;
-        (param_4 + uVar9 + 4)[0] = 0.0;
-        (param_4 + uVar9 + 4)[1] = 0.0;
-      } while (uVar12 < param_2);
+        outgoingBuffer[uVar9] = incomingBuffer[uVar4];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+        (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 4)[1] = 0.0;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Quadraphonic:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar12 = 0;
-      if (3 < param_2) {
+      if (3 < frames) {
         do {
           uVar11 = uVar12 * 4;
           uVar9 = (ulonglong)(uVar11 + 4);
           uVar4 = uVar12 * 2;
-          param_4[uVar11] = param_3[uVar4];
-          param_4[(ulonglong)uVar11 + 1] = param_3[(ulonglong)uVar4 + 1];
-          (param_4 + (ulonglong)uVar11 + 2)[0] = 0.0;
-          (param_4 + (ulonglong)uVar11 + 2)[1] = 0.0;
-          param_4[uVar9] = param_3[uVar4 + 2];
-          param_4[uVar9 + 1] = param_3[(ulonglong)(uVar4 + 2) + 1];
+          outgoingBuffer[uVar11] = incomingBuffer[uVar4];
+          outgoingBuffer[(ulonglong)uVar11 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+          (outgoingBuffer + (ulonglong)uVar11 + 2)[0] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar11 + 2)[1] = 0.0;
+          outgoingBuffer[uVar9] = incomingBuffer[uVar4 + 2];
+          outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)(uVar4 + 2) + 1];
           uVar4 = uVar12 * 2 + 4;
-          (param_4 + uVar9 + 2)[0] = 0.0;
-          (param_4 + uVar9 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar9 + 2)[1] = 0.0;
           uVar9 = (ulonglong)(uVar12 * 4 + 8);
-          param_4[uVar9] = param_3[uVar4];
-          param_4[uVar9 + 1] = param_3[(ulonglong)uVar4 + 1];
+          outgoingBuffer[uVar9] = incomingBuffer[uVar4];
+          outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
           uVar4 = uVar12 * 2 + 6;
-          (param_4 + uVar9 + 2)[0] = 0.0;
-          (param_4 + uVar9 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar9 + 2)[1] = 0.0;
           uVar9 = (ulonglong)(uVar12 * 4 + 0xc);
           uVar12 = uVar12 + 4;
-          param_4[uVar9] = param_3[uVar4];
-          param_4[uVar9 + 1] = param_3[(ulonglong)uVar4 + 1];
-          (param_4 + uVar9 + 2)[0] = 0.0;
-          (param_4 + uVar9 + 2)[1] = 0.0;
-        } while (uVar12 < param_2 - 3);
+          outgoingBuffer[uVar9] = incomingBuffer[uVar4];
+          outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)uVar4 + 1];
+          (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar9 + 2)[1] = 0.0;
+        } while (uVar12 < frames - 3);
       }
-      for (; uVar12 < param_2; uVar12 = uVar12 + 1) {
+      for (; uVar12 < frames; uVar12 = uVar12 + 1) {
         uVar9 = (ulonglong)(uVar12 * 4);
-        param_4[uVar9] = param_3[uVar12 * 2];
-        param_4[uVar9 + 1] = param_3[(ulonglong)(uVar12 * 2) + 1];
-        (param_4 + uVar9 + 2)[0] = 0.0;
-        (param_4 + uVar9 + 2)[1] = 0.0;
+        outgoingBuffer[uVar9] = incomingBuffer[uVar12 * 2];
+        outgoingBuffer[uVar9 + 1] = incomingBuffer[(ulonglong)(uVar12 * 2) + 1];
+        (outgoingBuffer + uVar9 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar9 + 2)[1] = 0.0;
       }
     }
     break;
   case Stereo:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 * 8));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames * 8));
       return;
     }
     break;
   case Mono:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar9 = 0;
-      if (3 < param_2) {
-        pfVar10 = param_4 + 2;
+      if (3 < frames) {
+        pfVar10 = outgoingBuffer + 2;
         do {
           iVar5 = (int)uVar9;
           uVar12 = iVar5 * 2;
-          fVar1 = param_3[(ulonglong)(uVar12 + 2) + 1];
-          pfVar10[-2] = param_3[(ulonglong)uVar12 + 1] + param_3[uVar12];
+          fVar1 = incomingBuffer[(ulonglong)(uVar12 + 2) + 1];
+          pfVar10[-2] = incomingBuffer[(ulonglong)uVar12 + 1] + incomingBuffer[uVar12];
           uVar7 = (ulonglong)(iVar5 * 2 + 4);
-          fVar2 = param_3[uVar7 + 1];
-          pfVar10[-1] = fVar1 + param_3[uVar12 + 2];
+          fVar2 = incomingBuffer[uVar7 + 1];
+          pfVar10[-1] = fVar1 + incomingBuffer[uVar12 + 2];
           uVar8 = (ulonglong)(iVar5 * 2 + 6);
           uVar9 = (ulonglong)(iVar5 + 4U);
-          fVar1 = param_3[uVar8 + 1];
-          *pfVar10 = fVar2 + param_3[uVar7];
-          pfVar10[1] = fVar1 + param_3[uVar8];
+          fVar1 = incomingBuffer[uVar8 + 1];
+          *pfVar10 = fVar2 + incomingBuffer[uVar7];
+          pfVar10[1] = fVar1 + incomingBuffer[uVar8];
           pfVar10 = pfVar10 + 4;
-        } while (iVar5 + 4U < param_2 - 3);
+        } while (iVar5 + 4U < frames - 3);
       }
-      if ((uint)uVar9 < param_2) {
-        pfVar10 = param_4 + uVar9;
+      if ((uint)uVar9 < frames) {
+        pfVar10 = outgoingBuffer + uVar9;
         do {
           uVar7 = (ulonglong)(uint)((int)uVar9 * 2);
           uVar12 = (int)uVar9 + 1;
           uVar9 = (ulonglong)uVar12;
-          *pfVar10 = param_3[uVar7 + 1] + param_3[uVar7];
+          *pfVar10 = incomingBuffer[uVar7 + 1] + incomingBuffer[uVar7];
           pfVar10 = pfVar10 + 1;
-        } while (uVar12 < param_2);
+        } while (uVar12 < frames);
         return;
       }
     }
@@ -5996,7 +6096,9 @@ void __cdecl AD_ConvertMixBedFrames<6>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<7>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<7>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -6009,245 +6111,245 @@ void __cdecl AD_ConvertMixBedFrames<7>(AD_MixBed param_1,uint param_2,float *par
   float *pfVar8;
   uint uVar9;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if ((param_3 != (float *)0x0) && (uVar9 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar9 = 0, frames != 0)) {
       do {
-        fVar1 = *param_3;
-        param_3 = param_3 + 1;
+        fVar1 = *incomingBuffer;
+        incomingBuffer = incomingBuffer + 1;
         uVar5 = (ulonglong)(uVar9 << 4);
         uVar9 = uVar9 + 1;
-        param_4[uVar5] = fVar1 * 0.5011872;
-        param_4[uVar5 + 1] = fVar1 * 0.5011872;
-        (param_4 + uVar5 + 2)[0] = 0.0;
-        (param_4 + uVar5 + 2)[1] = 0.0;
-        (param_4 + uVar5 + 4)[0] = 0.0;
-        (param_4 + uVar5 + 4)[1] = 0.0;
-        (param_4 + uVar5 + 6)[0] = 0.0;
-        (param_4 + uVar5 + 6)[1] = 0.0;
-        (param_4 + uVar5 + 8)[0] = 0.0;
-        (param_4 + uVar5 + 8)[1] = 0.0;
-        (param_4 + uVar5 + 10)[0] = 0.0;
-        (param_4 + uVar5 + 10)[1] = 0.0;
-        (param_4 + uVar5 + 0xc)[0] = 0.0;
-        (param_4 + uVar5 + 0xc)[1] = 0.0;
-        (param_4 + uVar5 + 0xe)[0] = 0.0;
-        (param_4 + uVar5 + 0xe)[1] = 0.0;
-      } while (uVar9 < param_2);
+        outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 10)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 10)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 0xc)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 0xc)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 0xe)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 0xe)[1] = 0.0;
+      } while (uVar9 < frames);
       return;
     }
     break;
   case Surround_7_1_4:
-    AD_ConvertMixBedFrames<7,1>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<7,1>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar9 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar9 = 0, frames != 0)) {
       do {
-        fVar1 = *param_3;
+        fVar1 = *incomingBuffer;
         uVar7 = uVar9 + 1;
         uVar5 = (ulonglong)(uVar9 * 10);
-        param_3 = param_3 + 1;
-        param_4[uVar5] = fVar1 * 0.5011872;
-        param_4[uVar5 + 1] = fVar1 * 0.5011872;
-        (param_4 + uVar5 + 2)[0] = 0.0;
-        (param_4 + uVar5 + 2)[1] = 0.0;
-        (param_4 + uVar5 + 4)[0] = 0.0;
-        (param_4 + uVar5 + 4)[1] = 0.0;
-        (param_4 + uVar5 + 6)[0] = 0.0;
-        (param_4 + uVar5 + 6)[1] = 0.0;
-        (param_4 + uVar5 + 8)[0] = 0.0;
-        (param_4 + uVar5 + 8)[1] = 0.0;
+        incomingBuffer = incomingBuffer + 1;
+        outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 6)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 8)[1] = 0.0;
         uVar9 = uVar7;
-      } while (uVar7 < param_2);
+      } while (uVar7 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar5 = 0;
-      if (3 < param_2) {
-        pfVar8 = param_3 + 2;
+      if (3 < frames) {
+        pfVar8 = incomingBuffer + 2;
         do {
           fVar1 = pfVar8[-2];
           iVar3 = (int)uVar5;
           uVar9 = iVar3 * 8;
-          param_4[uVar9] = fVar1 * 0.5011872;
-          param_4[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar9] = fVar1 * 0.5011872;
+          outgoingBuffer[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[-1];
-          (param_4 + (ulonglong)uVar9 + 2)[0] = 0.0;
-          (param_4 + (ulonglong)uVar9 + 2)[1] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 2)[0] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 2)[1] = 0.0;
           uVar5 = (ulonglong)(uVar9 + 8);
-          (param_4 + (ulonglong)uVar9 + 4)[0] = 0.0;
-          (param_4 + (ulonglong)uVar9 + 4)[1] = 0.0;
-          (param_4 + (ulonglong)uVar9 + 6)[0] = 0.0;
-          (param_4 + (ulonglong)uVar9 + 6)[1] = 0.0;
-          param_4[uVar5] = fVar1 * 0.5011872;
-          param_4[uVar5 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + (ulonglong)uVar9 + 4)[0] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 4)[1] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 6)[0] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 6)[1] = 0.0;
+          outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
           fVar1 = *pfVar8;
-          (param_4 + uVar5 + 2)[0] = 0.0;
-          (param_4 + uVar5 + 2)[1] = 0.0;
-          (param_4 + uVar5 + 4)[0] = 0.0;
-          (param_4 + uVar5 + 4)[1] = 0.0;
-          (param_4 + uVar5 + 6)[0] = 0.0;
-          (param_4 + uVar5 + 6)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 4)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 6)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 6)[1] = 0.0;
           uVar5 = (ulonglong)(iVar3 * 8 + 0x10);
-          param_4[uVar5] = fVar1 * 0.5011872;
-          param_4[uVar5 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[1];
-          (param_4 + uVar5 + 2)[0] = 0.0;
-          (param_4 + uVar5 + 2)[1] = 0.0;
-          (param_4 + uVar5 + 4)[0] = 0.0;
-          (param_4 + uVar5 + 4)[1] = 0.0;
-          (param_4 + uVar5 + 6)[0] = 0.0;
-          (param_4 + uVar5 + 6)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 4)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 6)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 6)[1] = 0.0;
           uVar6 = (ulonglong)(iVar3 * 8 + 0x18);
-          param_4[uVar6] = fVar1 * 0.5011872;
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-          (param_4 + uVar6 + 2)[0] = 0.0;
-          (param_4 + uVar6 + 2)[1] = 0.0;
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + uVar6 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 2)[1] = 0.0;
           uVar5 = (ulonglong)(iVar3 + 4U);
-          (param_4 + uVar6 + 4)[0] = 0.0;
-          (param_4 + uVar6 + 4)[1] = 0.0;
-          (param_4 + uVar6 + 6)[0] = 0.0;
-          (param_4 + uVar6 + 6)[1] = 0.0;
+          (outgoingBuffer + uVar6 + 4)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 4)[1] = 0.0;
+          (outgoingBuffer + uVar6 + 6)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 6)[1] = 0.0;
           pfVar8 = pfVar8 + 4;
-        } while (iVar3 + 4U < param_2 - 3);
+        } while (iVar3 + 4U < frames - 3);
       }
-      if ((uint)uVar5 < param_2) {
-        pfVar8 = param_3 + uVar5;
+      if ((uint)uVar5 < frames) {
+        pfVar8 = incomingBuffer + uVar5;
         do {
           fVar1 = *pfVar8;
           uVar6 = (ulonglong)(uint)((int)uVar5 * 8);
           uVar9 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar9;
           pfVar8 = pfVar8 + 1;
-          param_4[uVar6] = fVar1 * 0.5011872;
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-          (param_4 + uVar6 + 2)[0] = 0.0;
-          (param_4 + uVar6 + 2)[1] = 0.0;
-          (param_4 + uVar6 + 4)[0] = 0.0;
-          (param_4 + uVar6 + 4)[1] = 0.0;
-          (param_4 + uVar6 + 6)[0] = 0.0;
-          (param_4 + uVar6 + 6)[1] = 0.0;
-        } while (uVar9 < param_2);
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + uVar6 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar6 + 4)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 4)[1] = 0.0;
+          (outgoingBuffer + uVar6 + 6)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 6)[1] = 0.0;
+        } while (uVar9 < frames);
         return;
       }
     }
     break;
   case Surround_5_1:
-    if ((param_3 != (float *)0x0) && (uVar9 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar9 = 0, frames != 0)) {
       do {
-        fVar1 = *param_3;
+        fVar1 = *incomingBuffer;
         uVar7 = uVar9 + 1;
         uVar5 = (ulonglong)(uVar9 * 6);
-        param_3 = param_3 + 1;
-        param_4[uVar5] = fVar1 * 0.5011872;
-        param_4[uVar5 + 1] = fVar1 * 0.5011872;
-        (param_4 + uVar5 + 2)[0] = 0.0;
-        (param_4 + uVar5 + 2)[1] = 0.0;
-        (param_4 + uVar5 + 4)[0] = 0.0;
-        (param_4 + uVar5 + 4)[1] = 0.0;
+        incomingBuffer = incomingBuffer + 1;
+        outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+        outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
+        (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 2)[1] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[0] = 0.0;
+        (outgoingBuffer + uVar5 + 4)[1] = 0.0;
         uVar9 = uVar7;
-      } while (uVar7 < param_2);
+      } while (uVar7 < frames);
       return;
     }
     break;
   case Quadraphonic:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar5 = 0;
-      if (3 < param_2) {
-        pfVar8 = param_3 + 2;
+      if (3 < frames) {
+        pfVar8 = incomingBuffer + 2;
         do {
           fVar1 = pfVar8[-2];
           iVar3 = (int)uVar5;
           uVar9 = iVar3 * 4;
-          param_4[uVar9] = fVar1 * 0.5011872;
-          param_4[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar9] = fVar1 * 0.5011872;
+          outgoingBuffer[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[-1];
           uVar5 = (ulonglong)(uVar9 + 4);
-          (param_4 + (ulonglong)uVar9 + 2)[0] = 0.0;
-          (param_4 + (ulonglong)uVar9 + 2)[1] = 0.0;
-          param_4[uVar5] = fVar1 * 0.5011872;
-          param_4[uVar5 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + (ulonglong)uVar9 + 2)[0] = 0.0;
+          (outgoingBuffer + (ulonglong)uVar9 + 2)[1] = 0.0;
+          outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
           fVar1 = *pfVar8;
-          (param_4 + uVar5 + 2)[0] = 0.0;
-          (param_4 + uVar5 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[1] = 0.0;
           uVar5 = (ulonglong)(iVar3 * 4 + 8);
-          param_4[uVar5] = fVar1 * 0.5011872;
-          param_4[uVar5 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[1];
-          (param_4 + uVar5 + 2)[0] = 0.0;
-          (param_4 + uVar5 + 2)[1] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar5 + 2)[1] = 0.0;
           uVar6 = (ulonglong)(iVar3 * 4 + 0xc);
-          param_4[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
           uVar5 = (ulonglong)(iVar3 + 4U);
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-          (param_4 + uVar6 + 2)[0] = 0.0;
-          (param_4 + uVar6 + 2)[1] = 0.0;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + uVar6 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 2)[1] = 0.0;
           pfVar8 = pfVar8 + 4;
-        } while (iVar3 + 4U < param_2 - 3);
+        } while (iVar3 + 4U < frames - 3);
       }
-      if ((uint)uVar5 < param_2) {
-        pfVar8 = param_3 + uVar5;
+      if ((uint)uVar5 < frames) {
+        pfVar8 = incomingBuffer + uVar5;
         do {
           fVar1 = *pfVar8;
           uVar6 = (ulonglong)(uint)((int)uVar5 * 4);
           uVar9 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar9;
           pfVar8 = pfVar8 + 1;
-          param_4[uVar6] = fVar1 * 0.5011872;
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-          (param_4 + uVar6 + 2)[0] = 0.0;
-          (param_4 + uVar6 + 2)[1] = 0.0;
-        } while (uVar9 < param_2);
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+          (outgoingBuffer + uVar6 + 2)[0] = 0.0;
+          (outgoingBuffer + uVar6 + 2)[1] = 0.0;
+        } while (uVar9 < frames);
         return;
       }
     }
     break;
   case Stereo:
-    if (param_3 != (float *)0x0) {
+    if (incomingBuffer != (float *)0x0) {
       uVar5 = 0;
-      if (3 < param_2) {
-        pfVar8 = param_3 + 2;
+      if (3 < frames) {
+        pfVar8 = incomingBuffer + 2;
         do {
           fVar1 = pfVar8[-2];
           iVar3 = (int)uVar5;
           uVar9 = iVar3 * 2;
-          param_4[uVar9] = fVar1 * 0.5011872;
-          param_4[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar9] = fVar1 * 0.5011872;
+          outgoingBuffer[(ulonglong)uVar9 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[-1];
-          param_4[uVar9 + 2] = fVar1 * 0.5011872;
-          param_4[(ulonglong)(uVar9 + 2) + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar9 + 2] = fVar1 * 0.5011872;
+          outgoingBuffer[(ulonglong)(uVar9 + 2) + 1] = fVar1 * 0.5011872;
           fVar1 = *pfVar8;
           uVar5 = (ulonglong)(iVar3 * 2 + 4);
-          param_4[uVar5] = fVar1 * 0.5011872;
-          param_4[uVar5 + 1] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar5 + 1] = fVar1 * 0.5011872;
           fVar1 = pfVar8[1];
           uVar6 = (ulonglong)(iVar3 * 2 + 6);
           uVar5 = (ulonglong)(iVar3 + 4U);
           pfVar8 = pfVar8 + 4;
-          param_4[uVar6] = fVar1 * 0.5011872;
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-        } while (iVar3 + 4U < param_2 - 3);
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+        } while (iVar3 + 4U < frames - 3);
       }
-      if ((uint)uVar5 < param_2) {
-        pfVar8 = param_3 + uVar5;
+      if ((uint)uVar5 < frames) {
+        pfVar8 = incomingBuffer + uVar5;
         do {
           fVar1 = *pfVar8;
           uVar6 = (ulonglong)(uint)((int)uVar5 * 2);
           uVar9 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar9;
           pfVar8 = pfVar8 + 1;
-          param_4[uVar6] = fVar1 * 0.5011872;
-          param_4[uVar6 + 1] = fVar1 * 0.5011872;
-        } while (uVar9 < param_2);
+          outgoingBuffer[uVar6] = fVar1 * 0.5011872;
+          outgoingBuffer[uVar6 + 1] = fVar1 * 0.5011872;
+        } while (uVar9 < frames);
         return;
       }
     }
     break;
   case Mono:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 * 4));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames * 4));
       return;
     }
     break;
@@ -6270,7 +6372,9 @@ void __cdecl AD_ConvertMixBedFrames<7>(AD_MixBed param_1,uint param_2,float *par
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_ConvertMixBedFrames<0>(AD_MixBed param_1,uint param_2,float *param_3,float *param_4)
+void __cdecl
+AD_ConvertMixBedFrames<0>
+          (AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,float *outgoingBuffer)
 
 {
   float fVar1;
@@ -6286,108 +6390,111 @@ void __cdecl AD_ConvertMixBedFrames<0>(AD_MixBed param_1,uint param_2,float *par
   uint uVar11;
   uint uVar12;
   
-  switch(param_1) {
+  switch(outgoingMixBed) {
   case Surround_7_1_4_4:
-    if (param_3 != (float *)0x0) {
-      memcpy(param_4,param_3,(ulonglong)(param_2 << 6));
+    if (incomingBuffer != (float *)0x0) {
+      memcpy(outgoingBuffer,incomingBuffer,(ulonglong)(frames << 6));
       return;
     }
     break;
   case Surround_7_1_4:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar8 = uVar12 << 4;
         uVar11 = uVar12 + 1;
         uVar10 = (ulonglong)(uVar12 * 0xc);
-        fVar1 = param_3[(ulonglong)uVar8 + 0xd];
-        fVar2 = param_3[(ulonglong)uVar8 + 1];
-        fVar4 = param_3[(ulonglong)uVar8 + 2];
-        fVar3 = param_3[(ulonglong)uVar8 + 0xf];
-        param_4[uVar10] = param_3[(ulonglong)uVar8 + 0xc] + param_3[uVar8];
-        param_4[uVar10 + 1] = fVar1 + fVar2;
-        param_4[uVar10 + 2] = fVar4;
-        param_4[uVar10 + 3] = param_3[(ulonglong)uVar8 + 3];
-        param_4[uVar10 + 4] = param_3[(ulonglong)uVar8 + 4];
-        param_4[uVar10 + 5] = param_3[(ulonglong)uVar8 + 5];
-        fVar2 = param_3[(ulonglong)uVar8 + 8];
-        fVar1 = param_3[(ulonglong)uVar8 + 7];
-        param_4[uVar10 + 6] = param_3[(ulonglong)uVar8 + 0xe] + param_3[(ulonglong)uVar8 + 6];
-        param_4[uVar10 + 7] = fVar3 + fVar1;
-        param_4[uVar10 + 8] = fVar2;
-        param_4[uVar10 + 9] = param_3[(ulonglong)uVar8 + 9];
-        param_4[uVar10 + 10] = param_3[(ulonglong)uVar8 + 10];
-        param_4[uVar10 + 0xb] = param_3[(ulonglong)uVar8 + 0xb];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 0xd];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 0xf];
+        outgoingBuffer[uVar10] = incomingBuffer[(ulonglong)uVar8 + 0xc] + incomingBuffer[uVar8];
+        outgoingBuffer[uVar10 + 1] = fVar1 + fVar2;
+        outgoingBuffer[uVar10 + 2] = fVar4;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        outgoingBuffer[uVar10 + 4] = incomingBuffer[(ulonglong)uVar8 + 4];
+        outgoingBuffer[uVar10 + 5] = incomingBuffer[(ulonglong)uVar8 + 5];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 8];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 7];
+        outgoingBuffer[uVar10 + 6] =
+             incomingBuffer[(ulonglong)uVar8 + 0xe] + incomingBuffer[(ulonglong)uVar8 + 6];
+        outgoingBuffer[uVar10 + 7] = fVar3 + fVar1;
+        outgoingBuffer[uVar10 + 8] = fVar2;
+        outgoingBuffer[uVar10 + 9] = incomingBuffer[(ulonglong)uVar8 + 9];
+        outgoingBuffer[uVar10 + 10] = incomingBuffer[(ulonglong)uVar8 + 10];
+        outgoingBuffer[uVar10 + 0xb] = incomingBuffer[(ulonglong)uVar8 + 0xb];
         uVar12 = uVar11;
-      } while (uVar11 < param_2);
+      } while (uVar11 < frames);
       return;
     }
     break;
   case Surround_7_1_2:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar10 = (ulonglong)(uVar12 * 10);
         uVar8 = uVar12 << 4;
         uVar12 = uVar12 + 1;
-        fVar1 = param_3[(ulonglong)uVar8 + 0xd];
-        fVar2 = param_3[(ulonglong)uVar8 + 1];
-        fVar4 = param_3[(ulonglong)uVar8 + 2];
-        fVar3 = param_3[(ulonglong)uVar8 + 0xf];
-        param_4[uVar10] = param_3[(ulonglong)uVar8 + 0xc] + param_3[uVar8];
-        param_4[uVar10 + 1] = fVar1 + fVar2;
-        param_4[uVar10 + 2] = fVar4;
-        param_4[uVar10 + 3] = param_3[(ulonglong)uVar8 + 3];
-        param_4[uVar10 + 4] = param_3[(ulonglong)uVar8 + 4];
-        param_4[uVar10 + 5] = param_3[(ulonglong)uVar8 + 5];
-        fVar1 = param_3[(ulonglong)uVar8 + 7];
-        param_4[uVar10 + 6] = param_3[(ulonglong)uVar8 + 0xe] + param_3[(ulonglong)uVar8 + 6];
-        fVar2 = param_3[(ulonglong)uVar8 + 10];
-        fVar4 = param_3[(ulonglong)uVar8 + 8];
-        param_4[uVar10 + 7] = fVar3 + fVar1;
-        fVar1 = param_3[(ulonglong)uVar8 + 0xb];
-        fVar3 = param_3[(ulonglong)uVar8 + 9];
-        param_4[uVar10 + 8] = fVar2 + fVar4;
-        param_4[uVar10 + 9] = fVar1 + fVar3;
-      } while (uVar12 < param_2);
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 0xd];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 2];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 0xf];
+        outgoingBuffer[uVar10] = incomingBuffer[(ulonglong)uVar8 + 0xc] + incomingBuffer[uVar8];
+        outgoingBuffer[uVar10 + 1] = fVar1 + fVar2;
+        outgoingBuffer[uVar10 + 2] = fVar4;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        outgoingBuffer[uVar10 + 4] = incomingBuffer[(ulonglong)uVar8 + 4];
+        outgoingBuffer[uVar10 + 5] = incomingBuffer[(ulonglong)uVar8 + 5];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 7];
+        outgoingBuffer[uVar10 + 6] =
+             incomingBuffer[(ulonglong)uVar8 + 0xe] + incomingBuffer[(ulonglong)uVar8 + 6];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 10];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 8];
+        outgoingBuffer[uVar10 + 7] = fVar3 + fVar1;
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 0xb];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 9];
+        outgoingBuffer[uVar10 + 8] = fVar2 + fVar4;
+        outgoingBuffer[uVar10 + 9] = fVar1 + fVar3;
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_7_1:
-    if ((param_3 != (float *)0x0) && (uVar12 = 0, param_2 != 0)) {
+    if ((incomingBuffer != (float *)0x0) && (uVar12 = 0, frames != 0)) {
       do {
         uVar10 = (ulonglong)(uVar12 * 8);
         uVar8 = uVar12 << 4;
         uVar12 = uVar12 + 1;
-        fVar1 = param_3[(ulonglong)uVar8 + 9];
-        fVar2 = param_3[(ulonglong)uVar8 + 1];
-        fVar3 = param_3[(ulonglong)uVar8 + 10];
-        param_4[uVar10] =
-             param_3[(ulonglong)uVar8 + 8] + param_3[uVar8] + param_3[(ulonglong)uVar8 + 0xc];
-        fVar6 = param_3[(ulonglong)uVar8 + 2];
-        fVar4 = param_3[(ulonglong)uVar8 + 6];
-        fVar5 = param_3[(ulonglong)uVar8 + 0xb];
-        param_4[uVar10 + 1] = fVar1 + fVar2 + param_3[(ulonglong)uVar8 + 0xd];
-        param_4[uVar10 + 2] = fVar6;
-        param_4[uVar10 + 3] = param_3[(ulonglong)uVar8 + 3];
-        param_4[uVar10 + 4] = param_3[(ulonglong)uVar8 + 4];
-        param_4[uVar10 + 5] = param_3[(ulonglong)uVar8 + 5];
-        fVar1 = param_3[(ulonglong)uVar8 + 7];
-        param_4[uVar10 + 6] = fVar3 + fVar4 + param_3[(ulonglong)uVar8 + 0xe];
-        param_4[uVar10 + 7] = fVar5 + fVar1 + param_3[(ulonglong)uVar8 + 0xf];
-      } while (uVar12 < param_2);
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 9];
+        fVar2 = incomingBuffer[(ulonglong)uVar8 + 1];
+        fVar3 = incomingBuffer[(ulonglong)uVar8 + 10];
+        outgoingBuffer[uVar10] =
+             incomingBuffer[(ulonglong)uVar8 + 8] + incomingBuffer[uVar8] +
+             incomingBuffer[(ulonglong)uVar8 + 0xc];
+        fVar6 = incomingBuffer[(ulonglong)uVar8 + 2];
+        fVar4 = incomingBuffer[(ulonglong)uVar8 + 6];
+        fVar5 = incomingBuffer[(ulonglong)uVar8 + 0xb];
+        outgoingBuffer[uVar10 + 1] = fVar1 + fVar2 + incomingBuffer[(ulonglong)uVar8 + 0xd];
+        outgoingBuffer[uVar10 + 2] = fVar6;
+        outgoingBuffer[uVar10 + 3] = incomingBuffer[(ulonglong)uVar8 + 3];
+        outgoingBuffer[uVar10 + 4] = incomingBuffer[(ulonglong)uVar8 + 4];
+        outgoingBuffer[uVar10 + 5] = incomingBuffer[(ulonglong)uVar8 + 5];
+        fVar1 = incomingBuffer[(ulonglong)uVar8 + 7];
+        outgoingBuffer[uVar10 + 6] = fVar3 + fVar4 + incomingBuffer[(ulonglong)uVar8 + 0xe];
+        outgoingBuffer[uVar10 + 7] = fVar5 + fVar1 + incomingBuffer[(ulonglong)uVar8 + 0xf];
+      } while (uVar12 < frames);
       return;
     }
     break;
   case Surround_5_1:
-    AD_ConvertMixBedFrames<0,4>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<0,4>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<0,5>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<0,5>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<0,6>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<0,6>(frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    AD_ConvertMixBedFrames<0,7>(param_2,param_3,param_4);
+    AD_ConvertMixBedFrames<0,7>(frames,incomingBuffer,outgoingBuffer);
     return;
   default:
     AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_mixbedconversions.h","1092",Error,
@@ -6410,36 +6517,37 @@ void __cdecl AD_ConvertMixBedFrames<0>(AD_MixBed param_1,uint param_2,float *par
 
 void __cdecl
 AD_ConvertMixBedFrames
-          (AD_MixBed param_1,AD_MixBed param_2,uint param_3,float *param_4,float *param_5)
+          (AD_MixBed incomingMixBed,AD_MixBed outgoingMixBed,uint frames,float *incomingBuffer,
+          float *outgoingBuffer)
 
 {
   code *pcVar1;
   AD_LogCategory AVar2;
   
-  switch(param_1) {
+  switch(incomingMixBed) {
   case Surround_7_1_4_4:
-    AD_ConvertMixBedFrames<0>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<0>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_4:
-    AD_ConvertMixBedFrames<1>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<1>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1_2:
-    AD_ConvertMixBedFrames<2>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<2>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_7_1:
-    AD_ConvertMixBedFrames<3>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<3>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Surround_5_1:
-    AD_ConvertMixBedFrames<4>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<4>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Quadraphonic:
-    AD_ConvertMixBedFrames<5>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<5>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Stereo:
-    AD_ConvertMixBedFrames<6>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<6>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   case Mono:
-    AD_ConvertMixBedFrames<7>(param_2,param_3,param_4,param_5);
+    AD_ConvertMixBedFrames<7>(outgoingMixBed,frames,incomingBuffer,outgoingBuffer);
     return;
   }
   AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_mixbedconversions.h","1126",Error,
@@ -6565,7 +6673,7 @@ void `AD_MixerThreadUpdate'::__l1::dtor_2(undefined8 param_1,longlong param_2)
 void __cdecl _dynamic_atexit_destructor_for__s_adMixer__(void)
 
 {
-  AD_EventFlagHelper<AD_MixerThreadSignals,0> AVar1;
+  AD_EventFlagHelper<AD_MixerThreadSignals,0> evt;
   
   s_adMixer.mainOutputRemixScratchBuffer._0_8_ = &AD_StaticBuffer<131072,32>::_vftable_;
   s_adMixer.mainOutputScratchBuffer._0_8_ = &AD_StaticBuffer<131072,32>::_vftable_;
@@ -6578,10 +6686,10 @@ void __cdecl _dynamic_atexit_destructor_for__s_adMixer__(void)
   _eh_vector_destructor_iterator_
             (s_adMixer.outputs.m_elements,0x24240,4,
              AD_MasterBusMixerOutput::~AD_MasterBusMixerOutput);
-  AVar1 = s_adMixer.mixerThreadSignals;
+  evt = s_adMixer.mixerThreadSignals;
   if (s_adMixer.mixerThreadSignals.event != (AD_Event *)0x0) {
     s_adMixer.mixerThreadSignals.event = (AD_Event *)0x0;
-    AD_DestroyEvent(AVar1.event);
+    AD_DestroyEvent(evt.event);
   }
   return;
 }

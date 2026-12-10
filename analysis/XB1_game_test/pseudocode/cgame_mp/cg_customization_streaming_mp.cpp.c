@@ -17,28 +17,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 14040AE60  CG_StreamingMP_RequestList_Validate<unsigned_int>  (cgame_mp/cg_streaming_mp_inline.h:54)
 
 void __cdecl
-CG_StreamingMP_RequestList_Validate<unsigned_int>(CgStreamRequestList<unsigned_int> *param_1)
+CG_StreamingMP_RequestList_Validate<unsigned_int>(CgStreamRequestList<unsigned_int> *requestList)
 
 {
-  if (param_1->cgRequests == (uint *)0x0) {
+  if (requestList->cgRequests == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x37,ASSERT_TYPE_ASSERT,"( ( requestList.cgRequests != nullptr ) )",
                        "( requestList.cgRequests ) = %p");
   }
-  if (param_1->clRequests == (ClStreamingRequest *)0x0) {
+  if (requestList->clRequests == (ClStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x38,ASSERT_TYPE_ASSERT,"( ( requestList.clRequests != nullptr ) )",
                        "( requestList.clRequests ) = %p");
   }
-  if (param_1->priorities == (AssetStreamingPriority *)0x0) {
+  if (requestList->priorities == (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x39,ASSERT_TYPE_ASSERT,"( ( requestList.priorities != nullptr ) )",
                        "( requestList.priorities ) = %p");
   }
-  if (0x40 < param_1->maxRequestCount) {
+  if (0x40 < requestList->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x3a,ASSERT_TYPE_ASSERT,
@@ -54,21 +54,25 @@ CG_StreamingMP_RequestList_Validate<unsigned_int>(CgStreamRequestList<unsigned_i
 
 void __cdecl
 CG_StreamingMP_RequestList_Copy<unsigned_int>
-          (CgStreamRequestList<unsigned_int> *param_1,CgStreamRequestList<unsigned_int> *param_2)
+          (CgStreamRequestList<unsigned_int> *dstRequestList,
+          CgStreamRequestList<unsigned_int> *srcRequestList)
 
 {
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(param_1);
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(param_2);
-  if (param_1->maxRequestCount < param_2->requestCount) {
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(dstRequestList);
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(srcRequestList);
+  if (dstRequestList->maxRequestCount < srcRequestList->requestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x56,ASSERT_TYPE_ASSERT,
                        "(dstRequestList.maxRequestCount >= srcRequestList.requestCount)","%s");
   }
-  param_1->requestCount = param_2->requestCount;
-  memcpy(param_1->cgRequests,param_2->cgRequests,(ulonglong)param_2->requestCount << 2);
-  memcpy(param_1->clRequests,param_2->clRequests,(ulonglong)param_2->requestCount * 0x3c);
-  memcpy(param_1->priorities,param_2->priorities,(ulonglong)param_2->requestCount << 2);
+  dstRequestList->requestCount = srcRequestList->requestCount;
+  memcpy(dstRequestList->cgRequests,srcRequestList->cgRequests,
+         (ulonglong)srcRequestList->requestCount << 2);
+  memcpy(dstRequestList->clRequests,srcRequestList->clRequests,
+         (ulonglong)srcRequestList->requestCount * 0x3c);
+  memcpy(dstRequestList->priorities,srcRequestList->priorities,
+         (ulonglong)srcRequestList->requestCount << 2);
   return;
 }
 
@@ -77,8 +81,8 @@ CG_StreamingMP_RequestList_Copy<unsigned_int>
 
 bool __cdecl
 CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-          (CgStreamRequestList<unsigned_int> *param_1,uint *param_2,AssetStreamingPriority param_3,
-          less<int> *param_4)
+          (CgStreamRequestList<unsigned_int> *outRequestList,uint *requestData,
+          AssetStreamingPriority priority,less<int> *lessThanFn)
 
 {
   uint *puVar1;
@@ -90,15 +94,15 @@ CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
   uint *puVar6;
   ulonglong uVar7;
   
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(param_1);
-  puVar1 = param_1->cgRequests;
-  uVar7 = (ulonglong)param_1->requestCount;
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(outRequestList);
+  puVar1 = outRequestList->cgRequests;
+  uVar7 = (ulonglong)outRequestList->requestCount;
   puVar6 = puVar1;
   if (uVar7 != 0) {
     uVar5 = uVar7;
     do {
       uVar4 = (longlong)uVar5 >> 1;
-      if ((int)puVar6[uVar4] < (int)*param_2) {
+      if ((int)puVar6[uVar4] < (int)*requestData) {
         puVar6 = puVar6 + uVar4 + 1;
         uVar4 = uVar5 + (-1 - uVar4);
       }
@@ -112,32 +116,33 @@ CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   if (puVar6 != puVar1 + uVar7) {
-    if ((int)*puVar6 < (int)*param_2) {
+    if ((int)*puVar6 < (int)*requestData) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x6c,ASSERT_TYPE_ASSERT,
                          "(lower == end || !lessThanFn( *lower, requestData ))","%s");
     }
-    if ((int)*puVar6 <= (int)*param_2) {
-      if ((param_1->priorities[uVar5 & 0xffffffff].raw & 0x3800000) < (param_3.raw & 0x3800000)) {
-        param_1->priorities[uVar5 & 0xffffffff] = param_3;
+    if ((int)*puVar6 <= (int)*requestData) {
+      if ((outRequestList->priorities[uVar5 & 0xffffffff].raw & 0x3800000) <
+          (priority.raw & 0x3800000)) {
+        outRequestList->priorities[uVar5 & 0xffffffff] = priority;
       }
       return true;
     }
   }
-  if (param_1->requestCount < param_1->maxRequestCount) {
-    CG_StreamingMP_RequestList_Validate<unsigned_int>(param_1);
+  if (outRequestList->requestCount < outRequestList->maxRequestCount) {
+    CG_StreamingMP_RequestList_Validate<unsigned_int>(outRequestList);
     uVar7 = uVar5 & 0xffffffff;
-    if (param_1->requestCount != 0) {
+    if (outRequestList->requestCount != 0) {
       uVar3 = (int)uVar5 + 1;
-      _Size = (ulonglong)(param_1->requestCount - (int)uVar5) << 2;
-      memmove(param_1->cgRequests + uVar3,param_1->cgRequests + uVar7,_Size);
-      memmove(param_1->priorities + uVar3,param_1->priorities + uVar7,_Size);
+      _Size = (ulonglong)(outRequestList->requestCount - (int)uVar5) << 2;
+      memmove(outRequestList->cgRequests + uVar3,outRequestList->cgRequests + uVar7,_Size);
+      memmove(outRequestList->priorities + uVar3,outRequestList->priorities + uVar7,_Size);
     }
-    param_1->cgRequests[uVar7] = *param_2;
-    param_1->priorities[uVar7] = param_3;
+    outRequestList->cgRequests[uVar7] = *requestData;
+    outRequestList->priorities[uVar7] = priority;
     bVar2 = true;
-    param_1->requestCount = param_1->requestCount + 1;
+    outRequestList->requestCount = outRequestList->requestCount + 1;
   }
   else {
     bVar2 = false;
@@ -162,28 +167,28 @@ CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
 
 void __cdecl
 CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
-          (LocalClientNum_t param_1,uint param_2,float param_3)
+          (LocalClientNum_t localClientNum,uint entnum,float distanceSq)
 
 {
-  cpose_t *pcVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
-  char *pcVar5;
+  cpose_t *pose;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var3;
+  char *text;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
-  pdVar3 = DCONST_DVARINT_cg_drawCustomizationStreaming;
+  pdVar2 = DCONST_DVARINT_cg_drawCustomizationStreaming;
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x81,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x82,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
@@ -195,7 +200,7 @@ CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawCustomizationStreaming);
-  if ((pdVar3->current).integer == 1) {
+  if ((pdVar2->current).integer == 1) {
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -203,53 +208,53 @@ CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < param_2) {
+    if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar1 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)param_2].pose;
-    if (pcVar1 == (cpose_t *)0x0) {
+    pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)entnum].pose;
+    if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x89,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
     }
-    if ((pcVar1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+    if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                          ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
     }
-    p_Var4 = ObfuscateGetFunctionPointer_origin((pcVar1->origin).Get_origin,pcVar1);
-    (*p_Var4)((vec4_t *)&(pcVar1->origin).origin,&local_48);
-    if (pcVar1->isPosePrecise != '\0') {
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[0]));
-      local_48.v[0] = (float)(auVar2._0_8_ * 0.000244140625);
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[1]));
-      local_48.v[1] = (float)(auVar2._0_8_ * 0.000244140625);
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[2]));
-      local_48.v[2] = (float)(auVar2._0_8_ * 0.000244140625);
+    p_Var3 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+    (*p_Var3)((vec4_t *)&(pose->origin).origin,&local_48);
+    if (pose->isPosePrecise != '\0') {
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[0]));
+      local_48.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[1]));
+      local_48.v[1] = (float)(auVar1._0_8_ * 0.000244140625);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_48.v[2]));
+      local_48.v[2] = (float)(auVar1._0_8_ * 0.000244140625);
     }
-    pcVar5 = va("[%i]: entity %d, distanceSq %f");
-    CL_AddDebugString(&local_48,&colorWhite,0.5,pcVar5,0,1);
+    text = va("[%i]: entity %d, distanceSq %f");
+    CL_AddDebugString(&local_48,&colorWhite,0.5,text,0,1);
   }
   s_sortOrderCounter = s_sortOrderCounter + 1;
-  s_sortOrderLookupTable[param_2] = s_sortOrderCounter;
+  s_sortOrderLookupTable[entnum] = s_sortOrderCounter;
   return;
 }
 
@@ -257,14 +262,14 @@ CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
 // 14040AD10  CG_StreamingMP_RequestList_Clear<unsigned_int>  (cgame_mp/cg_streaming_mp_inline.h:130)
 
 void __cdecl
-CG_StreamingMP_RequestList_Clear<unsigned_int>(CgStreamRequestList<unsigned_int> *param_1)
+CG_StreamingMP_RequestList_Clear<unsigned_int>(CgStreamRequestList<unsigned_int> *requestList)
 
 {
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(param_1);
-  DebugWipe(param_1->cgRequests,(ulonglong)param_1->maxRequestCount << 2);
-  DebugWipe(param_1->clRequests,(ulonglong)param_1->maxRequestCount * 0x3c);
-  DebugWipe(param_1->priorities,(ulonglong)param_1->maxRequestCount << 2);
-  param_1->requestCount = 0;
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(requestList);
+  DebugWipe(requestList->cgRequests,(ulonglong)requestList->maxRequestCount << 2);
+  DebugWipe(requestList->clRequests,(ulonglong)requestList->maxRequestCount * 0x3c);
+  DebugWipe(requestList->priorities,(ulonglong)requestList->maxRequestCount << 2);
+  requestList->requestCount = 0;
   return;
 }
 
@@ -273,7 +278,7 @@ CG_StreamingMP_RequestList_Clear<unsigned_int>(CgStreamRequestList<unsigned_int>
 
 void __cdecl
 CG_StreamingMP_RequestList_Alloc<unsigned_int>
-          (HunkUser *param_1,CgStreamRequestList<unsigned_int> *param_2,uint param_3)
+          (HunkUser *hunkUser,CgStreamRequestList<unsigned_int> *requestList,uint maxRequests)
 
 {
   ClStreamingRequest *pCVar1;
@@ -281,42 +286,42 @@ CG_StreamingMP_RequestList_Alloc<unsigned_int>
   AssetStreamingPriority *pAVar3;
   uint uVar4;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x8f,ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","( hunkUser ) = %p");
   }
-  if (param_2->cgRequests != (uint *)0x0) {
+  if (requestList->cgRequests != (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x90,ASSERT_TYPE_ASSERT,"( ( requestList.cgRequests == nullptr ) )",
                        "( requestList.cgRequests ) = %p");
   }
-  if (param_2->clRequests != (ClStreamingRequest *)0x0) {
+  if (requestList->clRequests != (ClStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x91,ASSERT_TYPE_ASSERT,"( ( requestList.clRequests == nullptr ) )",
                        "( requestList.clRequests ) = %p");
   }
-  if (param_2->priorities != (AssetStreamingPriority *)0x0) {
+  if (requestList->priorities != (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x92,ASSERT_TYPE_ASSERT,"( ( requestList.priorities == nullptr ) )",
                        "( requestList.priorities ) = %p");
   }
-  if (0x40 < param_3) {
+  if (0x40 < maxRequests) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x93,ASSERT_TYPE_ASSERT,"( maxRequests ) <= ( MAX_CG_STREAMING_REQUESTS )",
                        "maxRequests not in [0, MAX_CG_STREAMING_REQUESTS]\n\t%u not in [0, %u]");
   }
-  if (param_3 * 0x3c == 0) {
+  if (maxRequests * 0x3c == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0x96,ASSERT_TYPE_ASSERT,"( clRequestListAllocationSize ) != ( 0 )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar4 = param_3 * 4;
+  uVar4 = maxRequests * 4;
   if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
@@ -324,16 +329,17 @@ CG_StreamingMP_RequestList_Alloc<unsigned_int>
                        "%s != %s\n\t%i, %i");
   }
   pCVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)(param_3 * 0x3c),8,"CG_StreamingMP_RequestList_Alloc");
-  param_2->clRequests = pCVar1;
-  puVar2 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc")
+                     (hunkUser,(ulonglong)(maxRequests * 0x3c),8,"CG_StreamingMP_RequestList_Alloc")
   ;
-  param_2->cgRequests = puVar2;
-  pAVar3 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc")
-  ;
-  param_2->maxRequestCount = param_3;
-  param_2->priorities = pAVar3;
-  param_2->requestCount = 0;
+  requestList->clRequests = pCVar1;
+  puVar2 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc");
+  requestList->cgRequests = puVar2;
+  pAVar3 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)uVar4,4,"CG_StreamingMP_RequestList_Alloc");
+  requestList->maxRequestCount = maxRequests;
+  requestList->priorities = pAVar3;
+  requestList->requestCount = 0;
   return;
 }
 
@@ -343,10 +349,10 @@ CG_StreamingMP_RequestList_Alloc<unsigned_int>
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgCustomizationStreamingData * __cdecl
-CG_CustomizationStreamingMP_GetStreamingData(LocalClientNum_t param_1)
+CG_CustomizationStreamingMP_GetStreamingData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,
@@ -355,7 +361,7 @@ CG_CustomizationStreamingMP_GetStreamingData(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgCustomizationStreaming.clientData )\n\t%i not in [0, %i)"
                       );
   }
-  return &s_cgCustomizationStreaming.clientData[(int)param_1].requestData;
+  return &s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData;
 }
 
 
@@ -363,10 +369,10 @@ CG_CustomizationStreamingMP_GetStreamingData(LocalClientNum_t param_1)
 
 void __cdecl
 CG_CustomizationStreamingMP_ConvertBodyRequestToClStreamingRequest
-          (uint *param_1,AssetStreamingPriority param_2,ClStreamingRequest *param_3)
+          (uint *modelIndex,AssetStreamingPriority priority,ClStreamingRequest *outRequest)
 
 {
-  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_BODY,*param_1,param_2,param_3);
+  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_BODY,*modelIndex,priority,outRequest);
   return;
 }
 
@@ -375,10 +381,10 @@ CG_CustomizationStreamingMP_ConvertBodyRequestToClStreamingRequest
 
 void __cdecl
 CG_CustomizationStreamingMP_ConvertHeadRequestToClStreamingRequest
-          (uint *param_1,AssetStreamingPriority param_2,ClStreamingRequest *param_3)
+          (uint *modelIndex,AssetStreamingPriority priority,ClStreamingRequest *outRequest)
 
 {
-  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_HEAD,*param_1,param_2,param_3);
+  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_HEAD,*modelIndex,priority,outRequest);
   return;
 }
 
@@ -387,10 +393,11 @@ CG_CustomizationStreamingMP_ConvertHeadRequestToClStreamingRequest
 
 void __cdecl
 CG_CustomizationStreamingMP_ConvertViewArmsRequestToClStreamingRequest
-          (uint *param_1,AssetStreamingPriority param_2,ClStreamingRequest *param_3)
+          (uint *modelIndex,AssetStreamingPriority priority,ClStreamingRequest *outRequest)
 
 {
-  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_VIEWHANDS,*param_1,param_2,param_3);
+  CL_Streaming_GetCustomizationRequest(CUSTOMIZATION_TYPE_VIEWHANDS,*modelIndex,priority,outRequest)
+  ;
   return;
 }
 
@@ -398,14 +405,14 @@ CG_CustomizationStreamingMP_ConvertViewArmsRequestToClStreamingRequest
 // 14040AE40  CG_StreamingMP_RequestList_Free<unsigned_int>  (cgame_mp/cg_streaming_mp_inline.h:186)
 
 void __cdecl
-CG_StreamingMP_RequestList_Free<unsigned_int>(CgStreamRequestList<unsigned_int> *param_1)
+CG_StreamingMP_RequestList_Free<unsigned_int>(CgStreamRequestList<unsigned_int> *requestList)
 
 {
-  param_1->cgRequests = (uint *)0x0;
-  param_1->clRequests = (ClStreamingRequest *)0x0;
-  param_1->priorities = (AssetStreamingPriority *)0x0;
-  param_1->requestCount = 0;
-  param_1->maxRequestCount = 0;
+  requestList->cgRequests = (uint *)0x0;
+  requestList->clRequests = (ClStreamingRequest *)0x0;
+  requestList->priorities = (AssetStreamingPriority *)0x0;
+  requestList->requestCount = 0;
+  requestList->maxRequestCount = 0;
   return;
 }
 
@@ -417,8 +424,8 @@ CG_StreamingMP_RequestList_Free<unsigned_int>(CgStreamRequestList<unsigned_int> 
 
 bool __cdecl
 CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
-          (ClientCustomizationInfo *param_1,AssetStreamingRequestFlags param_2,
-          CgCustomizationStreamingData *param_3)
+          (ClientCustomizationInfo *ci,AssetStreamingRequestFlags flags,
+          CgCustomizationStreamingData *outRequestData)
 
 {
   uint uVar1;
@@ -430,27 +437,27 @@ CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
   less<int> local_res18 [8];
   uint local_res20 [2];
   
-  if (param_1 == (ClientCustomizationInfo *)0x0) {
+  if (ci == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0xc0,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
   }
-  uVar4 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,param_1);
+  uVar4 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,ci);
   uVar1 = s_cgCustomizationStreaming.sourceOrderCounter[2];
   local_res20[0] = (uint)uVar4;
   s_cgCustomizationStreaming.sourceOrderCounter[2] =
        s_cgCustomizationStreaming.sourceOrderCounter[2] + 1;
-  AVar5 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,param_2);
+  AVar5 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,flags);
   bVar2 = CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-                    (&param_3->bodyRequestList,local_res20,AVar5,(less<int> *)local_res8);
-  uVar4 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,param_1);
+                    (&outRequestData->bodyRequestList,local_res20,AVar5,(less<int> *)local_res8);
+  uVar4 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,ci);
   uVar1 = s_cgCustomizationStreaming.sourceOrderCounter[2];
   local_res8[0] = (uint)uVar4;
   s_cgCustomizationStreaming.sourceOrderCounter[2] =
        s_cgCustomizationStreaming.sourceOrderCounter[2] + 1;
-  AVar5 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,param_2);
+  AVar5 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,flags);
   bVar3 = CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-                    (&param_3->headRequestList,local_res8,AVar5,local_res18);
+                    (&outRequestData->headRequestList,local_res8,AVar5,local_res18);
   if ((!bVar2) && (!bVar3)) {
     return false;
   }
@@ -467,10 +474,10 @@ CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
 
 bool __cdecl
 CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl(unsigned_int_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-          (LocalClientNum_t param_1,CgStreamRequestList<unsigned_int> *param_2,
-          CgStreamRequestList<unsigned_int> *param_3,StreamSyncClientType param_4,
-          minus<int> *param_5,
-          _func___cdecl_void_uint_ptr_AssetStreamingPriority_ClStreamingRequest_ptr *param_6)
+          (LocalClientNum_t localClientNum,CgStreamRequestList<unsigned_int> *oldRequests,
+          CgStreamRequestList<unsigned_int> *newRequests,StreamSyncClientType streamSyncClientType,
+          minus<int> *compareFn,
+          _func___cdecl_void_uint_ptr_AssetStreamingPriority_ClStreamingRequest_ptr *converterFn)
 
 {
   bool bVar1;
@@ -488,14 +495,14 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
   AssetStreamingPriority *pAVar12;
   ulonglong uVar13;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xcf,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)CONCAT71(in_register_00000089,param_4)) {
+  if (5 < (uint)CONCAT71(in_register_00000089,streamSyncClientType)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd0,ASSERT_TYPE_ASSERT,
@@ -505,25 +512,25 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
                       );
   }
   uVar8 = 0;
-  if (param_2->cgRequests == (uint *)0x0) {
+  if (oldRequests->cgRequests == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd2,ASSERT_TYPE_ASSERT,"( ( oldRequests.cgRequests != nullptr ) )",
                        "( oldRequests.cgRequests ) = %p");
   }
-  if (param_3->cgRequests == (uint *)0x0) {
+  if (newRequests->cgRequests == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd3,ASSERT_TYPE_ASSERT,"( ( newRequests.cgRequests != nullptr ) )",
                        "( newRequests.cgRequests ) = %p");
   }
-  if (param_3->priorities == (AssetStreamingPriority *)0x0) {
+  if (newRequests->priorities == (AssetStreamingPriority *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd4,ASSERT_TYPE_ASSERT,"( ( newRequests.priorities != nullptr ) )",
                        "( newRequests.priorities ) = %p");
   }
-  if (0x40 < param_2->maxRequestCount) {
+  if (0x40 < oldRequests->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd5,ASSERT_TYPE_ASSERT,
@@ -531,7 +538,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
                        "oldRequests.maxRequestCount not in [0, MAX_CG_STREAMING_REQUESTS]\n\t%u not in [0, %u]"
                       );
   }
-  if (0x40 < param_3->maxRequestCount) {
+  if (0x40 < newRequests->maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                        0xd6,ASSERT_TYPE_ASSERT,
@@ -540,16 +547,17 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
                       );
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_StreamingMP_SendRequestsIfAnyAreNew");
-  pCVar6 = CL_Streaming_GetRequestBuffer(param_1,param_4,CL_STREAMING_BUFFER_CGAME);
+  pCVar6 = CL_Streaming_GetRequestBuffer
+                     (localClientNum,streamSyncClientType,CL_STREAMING_BUFFER_CGAME);
   uVar10 = uVar8;
   uVar13 = uVar8;
-  if (param_2->requestCount != 0) {
+  if (oldRequests->requestCount != 0) {
     do {
-      if (param_3->requestCount <= (uint)uVar10) break;
-      uVar5 = param_3->cgRequests[uVar10];
+      if (newRequests->requestCount <= (uint)uVar10) break;
+      uVar5 = newRequests->cgRequests[uVar10];
       uVar9 = (uint)uVar8;
-      if (param_2->cgRequests[uVar13] == uVar5) {
-        pCVar11 = param_2->clRequests + uVar13;
+      if (oldRequests->cgRequests[uVar13] == uVar5) {
+        pCVar11 = oldRequests->clRequests + uVar13;
         if (0xd < pCVar11->assetCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -558,7 +566,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
                              "oldCLRequest.assetCount not in [0, MAX_ASSETS_PER_REQUEST]\n\t%u not in [0, %u]"
                             );
         }
-        pAVar12 = &param_3->clRequests[uVar10].priority;
+        pAVar12 = &newRequests->clRequests[uVar10].priority;
         if (pCVar6->maxRequestCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -582,7 +590,7 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
         *(undefined8 *)(pCVar7->assetIds + 8) = uVar2;
         *(undefined8 *)(pCVar7->assetIds + 10) = *(undefined8 *)(pCVar11->assetIds + 10);
         pCVar7->assetIds[0xc] = pCVar11->assetIds[0xc];
-        pCVar6->requests[uVar8].priority = param_3->priorities[uVar10];
+        pCVar6->requests[uVar8].priority = newRequests->priorities[uVar10];
         uVar2 = *(undefined8 *)pCVar11->assetIds;
         uVar3 = *(undefined8 *)(pCVar11->assetIds + 2);
         uVar4 = *(undefined8 *)(pCVar11->assetIds + 4);
@@ -595,8 +603,8 @@ CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl
         *(undefined8 *)(pAVar12 + 10) = uVar2;
         *(undefined8 *)(pAVar12 + 0xc) = *(undefined8 *)(pCVar11->assetIds + 10);
         pAVar12[0xe] = *(AssetStreamingPriority *)(pCVar11->assetIds + 0xc);
-        *pAVar12 = param_3->priorities[uVar10];
-        if (param_2->priorities[uVar13].raw != param_3->priorities[uVar10].raw) {
+        *pAVar12 = newRequests->priorities[uVar10];
+        if (oldRequests->priorities[uVar13].raw != newRequests->priorities[uVar10].raw) {
           pCVar6->dirty = true;
         }
         uVar13 = (ulonglong)((int)uVar13 + 1);
@@ -605,9 +613,9 @@ LAB_14040b3f5:
         uVar10 = (ulonglong)((uint)uVar10 + 1);
       }
       else {
-        if (-1 < (int)(param_2->cgRequests[uVar13] - uVar5)) {
-          pCVar11 = param_3->clRequests + uVar10;
-          (*param_6)(param_3->cgRequests + uVar10,param_3->priorities[uVar10],pCVar11);
+        if (-1 < (int)(oldRequests->cgRequests[uVar13] - uVar5)) {
+          pCVar11 = newRequests->clRequests + uVar10;
+          (*converterFn)(newRequests->cgRequests + uVar10,newRequests->priorities[uVar10],pCVar11);
           if (0xd < pCVar11->assetCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -644,13 +652,13 @@ LAB_14040b3f5:
         }
         uVar13 = (ulonglong)((int)uVar13 + 1);
       }
-    } while ((uint)uVar13 < param_2->requestCount);
+    } while ((uint)uVar13 < oldRequests->requestCount);
   }
-  uVar5 = param_3->requestCount;
+  uVar5 = newRequests->requestCount;
   if ((uint)uVar10 < uVar5) {
     do {
-      pCVar11 = param_3->clRequests + uVar10;
-      (*param_6)(param_3->cgRequests + uVar10,param_3->priorities[uVar10],pCVar11);
+      pCVar11 = newRequests->clRequests + uVar10;
+      (*converterFn)(newRequests->cgRequests + uVar10,newRequests->priorities[uVar10],pCVar11);
       if (0xd < pCVar11->assetCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h"
@@ -686,7 +694,7 @@ LAB_14040b3f5:
       uVar9 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
       pCVar6->dirty = true;
-      uVar5 = param_3->requestCount;
+      uVar5 = newRequests->requestCount;
     } while (uVar9 < uVar5);
   }
   pCVar6->requestCount = uVar5;
@@ -705,96 +713,96 @@ LAB_14040b3f5:
 
 bool __cdecl
 CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *param_2,
-          CgDistanceCacheMpRing param_3,AssetStreamingRequestFlags param_4,
-          CgCustomizationStreamingData *param_5)
+          (LocalClientNum_t localClientNum,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring,AssetStreamingRequestFlags inFlags,
+          CgCustomizationStreamingData *outRequestData)
 
 {
-  uint uVar1;
-  float fVar2;
+  uint entnum;
+  float fVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  CgStatic *pCVar6;
+  bool bVar4;
+  CgStatic *pCVar5;
+  Page *pPVar6;
   Page *pPVar7;
-  Page *pPVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  AssetStreamingRequestFlags AVar11;
-  ushort uVar12;
-  byte bVar13;
-  float fVar14;
-  float fVar15;
+  longlong lVar8;
+  ulonglong uVar9;
+  AssetStreamingRequestFlags AVar10;
+  ushort pageIndex;
+  byte bVar11;
+  float fVar12;
+  float fVar13;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar6 = CgStatic::GetLocalClientStatics(param_1);
-  if (pCVar6 == (CgStatic *)0x0) {
+  pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
+  if (pCVar5 == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0xdc,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                        "( cgameStatic ) = %p");
   }
-  if (param_3 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar12 = param_2->m_linkPageIndices[param_3];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    pageIndex = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar12 = 0x21;
+    pageIndex = 0x21;
   }
-  bVar13 = 0;
+  bVar11 = 0;
   while( true ) {
-    if (uVar12 == 0x21) {
+    if (pageIndex == 0x21) {
       return true;
     }
-    pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                       (param_2,uVar12);
-    if (bVar13 < (pPVar7->field0_0x0).meta.keyCount) {
-      uVar10 = (ulonglong)bVar13;
-      bVar13 = bVar13 + 1;
-      pPVar8 = (Page *)&pPVar7->keys[uVar10 - 1].distanceSq;
+    pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                       (distanceCache,pageIndex);
+    if (bVar11 < (pPVar6->field0_0x0).meta.keyCount) {
+      uVar9 = (ulonglong)bVar11;
+      bVar11 = bVar11 + 1;
+      pPVar7 = (Page *)&pPVar6->keys[uVar9 - 1].distanceSq;
     }
     else {
-      if ((pPVar7->field0_0x0).meta.nextPageIndex == uVar12) {
+      if ((pPVar6->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar12 = (pPVar7->field0_0x0).meta.nextPageIndex;
-      if (0x20 < uVar12) {
+      pageIndex = (pPVar6->field0_0x0).meta.nextPageIndex;
+      if (0x20 < pageIndex) {
         return true;
       }
-      pPVar8 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
-                         (param_2,uVar12);
-      if ((pPVar7->field0_0x0).meta.keyCount == '\0') {
+      pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::GetPage
+                         (distanceCache,pageIndex);
+      if ((pPVar6->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x8b,ASSERT_TYPE_ASSERT,
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      bVar13 = 1;
+      bVar11 = 1;
     }
-    pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
-    if (pPVar8->keys == (CgDistanceCacheMpKey *)0x0) {
+    pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
+    if (pPVar7->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar1 = pPVar8->keys[0].index;
-    if (199 < uVar1) {
+    entnum = pPVar7->keys[0].index;
+    if (199 < entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0xe6,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( 200 )",
                          "entnum doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
     }
-    fVar15 = pPVar8->keys[0].distanceSq;
+    fVar13 = pPVar7->keys[0].distanceSq;
     if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -802,8 +810,8 @@ CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheM
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-    pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-    fVar14 = (pdVar3->current).value * (pdVar3->current).value;
+    pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+    fVar12 = (pdVar2->current).value * (pdVar2->current).value;
     if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -811,32 +819,32 @@ CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheM
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-    fVar2 = (pdVar4->current).value * (pdVar4->current).value;
-    if (fVar2 <= fVar14) {
+    fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+    if (fVar1 <= fVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x147,ASSERT_TYPE_ASSERT,
                          "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                          ,"%s");
     }
-    if (fVar14 < fVar15) {
-      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-      if (fVar2 <= fVar15) {
-        AVar11 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+    if (fVar12 < fVar13) {
+      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+      if (fVar1 <= fVar13) {
+        AVar10 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
       }
     }
     else {
-      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+      AVar10 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
     }
-    lVar9 = (**(code **)(pCVar6->_padding_ + 0xd0))(pCVar6,uVar1);
-    if (lVar9 == 0) break;
-    bVar5 = CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
-                      ((ClientCustomizationInfo *)(lVar9 + 0xa4),AVar11 | param_4,param_5);
-    if (!bVar5) {
+    lVar8 = (**(code **)(pCVar5->_padding_ + 0xd0))(pCVar5,entnum);
+    if (lVar8 == 0) break;
+    bVar4 = CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
+                      ((ClientCustomizationInfo *)(lVar8 + 0xa4),AVar10 | inFlags,outRequestData);
+    if (!bVar4) {
       return false;
     }
     CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
-              (param_1,uVar1,pPVar8->keys[0].distanceSq);
+              (localClientNum,entnum,pPVar7->keys[0].distanceSq);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
@@ -872,13 +880,13 @@ CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheM
 
 bool __cdecl
 CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
-          (LocalClientNum_t param_1,cgs_t *param_2,uint param_3,AssetStreamingRequestFlags param_4,
-          CgCustomizationStreamingData *param_5)
+          (LocalClientNum_t localClientNum,cgs_t *cgs,uint entnum,AssetStreamingRequestFlags flags,
+          CgCustomizationStreamingData *outRequestData)
 
 {
   bool bVar1;
   
-  if (param_2 == (cgs_t *)0x0) {
+  if (cgs == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0xfc,ASSERT_TYPE_ASSERT,"( ( cgs != nullptr ) )","( cgs ) = %p");
@@ -894,7 +902,7 @@ CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
   if (ComCharacterLimits::ms_gameData.m_clientCorpseCount <=
-      param_3 - ComCharacterLimits::ms_gameData.m_characterCount) {
+      entnum - ComCharacterLimits::ms_gameData.m_characterCount) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -926,9 +934,9 @@ CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
                        ,"%s <= %s\n\t%i, %i");
   }
   bVar1 = CG_CustomizationStreamingMP_AddWorldModelRequestsForCustomizationInfo
-                    (&param_2->corpseinfo
-                      [(int)(param_3 - ComCharacterLimits::ms_gameData.m_characterCount)].
-                      customization,param_4,param_5);
+                    (&cgs->corpseinfo
+                      [(int)(entnum - ComCharacterLimits::ms_gameData.m_characterCount)].
+                      customization,flags,outRequestData);
   return bVar1;
 }
 
@@ -961,94 +969,94 @@ CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
 
 bool __cdecl
 CG_CustomizationStreamingMP_LoadPlayerCorpsesInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *param_2,
-          CgDistanceCacheMpRing param_3,AssetStreamingRequestFlags param_4,
-          CgCustomizationStreamingData *param_5)
+          (LocalClientNum_t localClientNum,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *distanceCache,
+          CgDistanceCacheMpRing ring,AssetStreamingRequestFlags inFlags,
+          CgCustomizationStreamingData *outRequestData)
 
 {
-  uint uVar1;
-  float fVar2;
+  uint entnum;
+  float fVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  cgs_t *pcVar6;
-  Page *pPVar7;
-  Page *pPVar8;
-  ulonglong uVar9;
-  ushort uVar10;
-  AssetStreamingRequestFlags AVar11;
-  byte bVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  cgs_t *cgs;
+  Page *pPVar5;
+  Page *pPVar6;
+  ulonglong uVar7;
+  ushort pageIndex;
+  AssetStreamingRequestFlags AVar8;
+  byte bVar9;
+  float fVar10;
+  float fVar11;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar6 = CG_GetLocalClientStaticGlobals(param_1);
-  if (pcVar6 == (cgs_t *)0x0) {
+  cgs = CG_GetLocalClientStaticGlobals(localClientNum);
+  if (cgs == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,"( ( cgs != nullptr ) )","( cgs ) = %p");
   }
-  if (param_3 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar10 = param_2->m_linkPageIndices[param_3];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    pageIndex = distanceCache->m_linkPageIndices[ring];
   }
   else {
-    uVar10 = 6;
+    pageIndex = 6;
   }
-  bVar12 = 0;
+  bVar9 = 0;
   while( true ) {
-    if (uVar10 == 6) {
+    if (pageIndex == 6) {
       return true;
     }
-    pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                       (param_2,uVar10);
-    if (bVar12 < (pPVar7->field0_0x0).meta.keyCount) {
-      uVar9 = (ulonglong)bVar12;
-      bVar12 = bVar12 + 1;
-      pPVar8 = (Page *)&pPVar7->keys[uVar9 - 1].distanceSq;
+    pPVar5 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                       (distanceCache,pageIndex);
+    if (bVar9 < (pPVar5->field0_0x0).meta.keyCount) {
+      uVar7 = (ulonglong)bVar9;
+      bVar9 = bVar9 + 1;
+      pPVar6 = (Page *)&pPVar5->keys[uVar7 - 1].distanceSq;
     }
     else {
-      if ((pPVar7->field0_0x0).meta.nextPageIndex == uVar10) {
+      if ((pPVar5->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar10 = (pPVar7->field0_0x0).meta.nextPageIndex;
-      if (5 < uVar10) {
+      pageIndex = (pPVar5->field0_0x0).meta.nextPageIndex;
+      if (5 < pageIndex) {
         return true;
       }
-      pPVar8 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                         (param_2,uVar10);
-      if ((pPVar7->field0_0x0).meta.keyCount == '\0') {
+      pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                         (distanceCache,pageIndex);
+      if ((pPVar5->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x8b,ASSERT_TYPE_ASSERT,
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      bVar12 = 1;
+      bVar9 = 1;
     }
-    pdVar3 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
-    if (pPVar8->keys == (CgDistanceCacheMpKey *)0x0) {
+    pdVar2 = DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization;
+    if (pPVar6->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar1 = pPVar8->keys[0].index;
-    if (0x7ff < uVar1) {
+    entnum = pPVar6->keys[0].index;
+    if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x11e,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                          "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    fVar14 = pPVar8->keys[0].distanceSq;
+    fVar11 = pPVar6->keys[0].distanceSq;
     if (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1056,8 +1064,8 @@ CG_CustomizationStreamingMP_LoadPlayerCorpsesInCache<OneLevelSkipList<CgDistance
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMaxDistanceForNearWorldModelPrioritization);
-    pdVar4 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
-    fVar13 = (pdVar3->current).value * (pdVar3->current).value;
+    pdVar3 = DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization;
+    fVar10 = (pdVar2->current).value * (pdVar2->current).value;
     if (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1065,28 +1073,28 @@ CG_CustomizationStreamingMP_LoadPlayerCorpsesInCache<OneLevelSkipList<CgDistance
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cg_streamingMinDistanceForFarWorldModelPrioritization);
-    fVar2 = (pdVar4->current).value * (pdVar4->current).value;
-    if (fVar2 <= fVar13) {
+    fVar1 = (pdVar3->current).value * (pdVar3->current).value;
+    if (fVar1 <= fVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_streaming_mp_inline.h",
                          0x147,ASSERT_TYPE_ASSERT,
                          "(streamingMinDistanceSqForFarWorldModelPrioritization > streamingMaxDistanceSqForNearWorldModelPrioritization)"
                          ,"%s");
     }
-    if (fVar13 < fVar14) {
-      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
-      if (fVar2 <= fVar14) {
-        AVar11 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
+    if (fVar10 < fVar11) {
+      AVar8 = ASSET_STREAMING_REQUEST_FLAGS_DEFAULT;
+      if (fVar1 <= fVar11) {
+        AVar8 = ASSET_STREAMING_REQUEST_FLAGS_FAR_WORLD_MODEL;
       }
     }
     else {
-      AVar11 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
+      AVar8 = ASSET_STREAMING_REQUEST_FLAGS_NEAR_WORLD_MODEL;
     }
-    bVar5 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
-                      (param_1,pcVar6,uVar1,AVar11 | param_4,param_5);
-    if (!bVar5) break;
+    bVar4 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
+                      (localClientNum,cgs,entnum,AVar8 | inFlags,outRequestData);
+    if (!bVar4) break;
     CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
-              (param_1,uVar1,pPVar8->keys[0].distanceSq);
+              (localClientNum,entnum,pPVar6->keys[0].distanceSq);
   }
   return false;
 }
@@ -1097,16 +1105,16 @@ CG_CustomizationStreamingMP_LoadPlayerCorpsesInCache<OneLevelSkipList<CgDistance
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          ushort param_1)
+          ushort pageIndex)
 
 {
-  if (5 < param_1) {
+  if (5 < pageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x125,ASSERT_TYPE_ASSERT,"(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )"
                        ,"pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_pages + param_1;
+  return this->m_pages + pageIndex;
 }
 
 
@@ -1118,8 +1126,8 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
-          (CgStatic *param_1,int param_2,CgCustomizationStreamingData *param_3,
-          AssetStreamingRequestFlags param_4)
+          (CgStatic *cgameStatic,int clientNum,CgCustomizationStreamingData *outRequestData,
+          AssetStreamingRequestFlags flags)
 
 {
   uint uVar1;
@@ -1135,13 +1143,13 @@ CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
   less<int> local_28 [8];
   uint local_20 [2];
   
-  if (param_1 == (CgStatic *)0x0) {
+  if (cgameStatic == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x131,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                        "( cgameStatic ) = %p");
   }
-  lVar8 = (**(code **)(param_1->_padding_ + 0xd0))(param_1,param_2);
+  lVar8 = (**(code **)(cgameStatic->_padding_ + 0xd0))(cgameStatic,clientNum);
   if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
@@ -1153,26 +1161,26 @@ CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
   s_cgCustomizationStreaming.sourceOrderCounter[2] =
        s_cgCustomizationStreaming.sourceOrderCounter[2] + 1;
   local_20[0] = (uint)uVar5;
-  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,param_4);
+  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,flags);
   bVar2 = CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-                    (&param_3->bodyRequestList,local_20,AVar7,(less<int> *)local_res8);
+                    (&outRequestData->bodyRequestList,local_20,AVar7,(less<int> *)local_res8);
   uVar6 = BG_Customization_GetModelIndex
                     (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(lVar8 + 0xa4));
   uVar1 = s_cgCustomizationStreaming.sourceOrderCounter[2];
   local_res8[0] = (uint)uVar6;
   s_cgCustomizationStreaming.sourceOrderCounter[2] =
        s_cgCustomizationStreaming.sourceOrderCounter[2] + 1;
-  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,param_4);
+  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_CLASS_SELECT,uVar1,flags);
   bVar3 = CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-                    (&param_3->headRequestList,local_res8,AVar7,local_res18);
+                    (&outRequestData->headRequestList,local_res8,AVar7,local_res18);
   uVar5 = BG_Customization_GetViewhandIndexForBody((uint)uVar5);
   uVar1 = s_cgCustomizationStreaming.sourceOrderCounter[7];
   local_res8[0] = (uint)uVar5;
   s_cgCustomizationStreaming.sourceOrderCounter[7] =
        s_cgCustomizationStreaming.sourceOrderCounter[7] + 1;
-  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_VIEW,uVar1,param_4);
+  AVar7 = Com_Streaming_GetPriority(ASSET_STREAMING_REQUEST_EQUIPPED_VIEW,uVar1,flags);
   bVar4 = CG_StreamingMP_RequestList_AddRequest<unsigned_int,std::less<int>_>
-                    (&param_3->viewArmsRequestList,local_res8,AVar7,local_28);
+                    (&outRequestData->viewArmsRequestList,local_res8,AVar7,local_28);
   if (((bVar2) || (bVar3)) || (bVar2 = false, bVar4)) {
     bVar2 = true;
   }
@@ -1187,19 +1195,19 @@ CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectCustomizations_FriendlyPlayers
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgCustomizationStreamingData *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgCustomizationStreamingData *requestData)
 
 {
   bool bVar1;
-  char *pcVar2;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar3;
+  char *str;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pcVar2 = va("CG_CustomizationStreamingMP - Friendly Players ring %d");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar2);
-  pOVar3 = CG_DistanceCacheMP_GetFriendlyPlayerCache(param_1);
+  str = va("CG_CustomizationStreamingMP - Friendly Players ring %d");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
+  distanceCache = CG_DistanceCacheMP_GetFriendlyPlayerCache(localClientNum);
   bVar1 = CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar3,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,requestData);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -1212,19 +1220,19 @@ CG_CustomizationStreamingMP_CollectCustomizations_FriendlyPlayers
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectCustomizations_EnemyPlayers
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgCustomizationStreamingData *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgCustomizationStreamingData *requestData)
 
 {
   bool bVar1;
-  char *pcVar2;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar3;
+  char *str;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pcVar2 = va("CG_CustomizationStreamingMP - Enemy Players ring %d");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar2);
-  pOVar3 = CG_DistanceCacheMP_GetEnemyPlayerCache(param_1);
+  str = va("CG_CustomizationStreamingMP - Enemy Players ring %d");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
+  distanceCache = CG_DistanceCacheMP_GetEnemyPlayerCache(localClientNum);
   bVar1 = CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar3,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,requestData);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -1237,19 +1245,19 @@ CG_CustomizationStreamingMP_CollectCustomizations_EnemyPlayers
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectCustomizations_AllPlayerCorpses
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgCustomizationStreamingData *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgCustomizationStreamingData *requestData)
 
 {
   bool bVar1;
-  char *pcVar2;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *pOVar3;
+  char *str;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *distanceCache;
   
-  pcVar2 = va("CG_CustomizationStreamingMP - Player Corpses ring %d");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar2);
-  pOVar3 = CG_DistanceCacheMP_GetPlayerCorpseCache(param_1);
+  str = va("CG_CustomizationStreamingMP - Player Corpses ring %d");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
+  distanceCache = CG_DistanceCacheMP_GetPlayerCorpseCache(localClientNum);
   bVar1 = CG_CustomizationStreamingMP_LoadPlayerCorpsesInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>_>
-                    (param_1,pOVar3,param_2,param_3,param_4);
+                    (localClientNum,distanceCache,ring,flags,requestData);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -1282,31 +1290,31 @@ CG_CustomizationStreamingMP_CollectCustomizations_AllPlayerCorpses
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectCustomizations_LowPriorityCorpses
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgCustomizationStreamingData *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgCustomizationStreamingData *requestData)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this;
   Page *pPVar3;
-  char *pcVar4;
-  cgs_t *pcVar5;
-  Page *pPVar6;
-  ulonglong uVar7;
-  ushort uVar8;
-  uint uVar9;
-  byte bVar10;
+  char *str;
+  cgs_t *cgs;
+  Page *pPVar4;
+  ulonglong uVar5;
+  ushort pageIndex;
+  uint uVar6;
+  byte bVar7;
   
-  this = CG_DistanceCacheMP_GetPlayerCorpseCache(param_1);
+  this = CG_DistanceCacheMP_GetPlayerCorpseCache(localClientNum);
   pdVar1 = DVARBOOL_cg_customizationStreaming_highPriorityCorpses;
-  if (param_2 < CG_DISTANCE_CACHE_RING_COUNT) {
-    uVar8 = this->m_linkPageIndices[param_2];
+  if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+    pageIndex = this->m_linkPageIndices[ring];
   }
   else {
-    uVar8 = 6;
+    pageIndex = 6;
   }
-  bVar10 = 0;
+  bVar7 = 0;
   if (DVARBOOL_cg_customizationStreaming_highPriorityCorpses == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1314,25 +1322,26 @@ CG_CustomizationStreamingMP_CollectCustomizations_LowPriorityCorpses
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_customizationStreaming_highPriorityCorpses);
   if ((pdVar1->current).enabled != false) {
-    uVar9 = 0;
+    uVar6 = 0;
     do {
-      if (uVar8 == 6) break;
+      if (pageIndex == 6) break;
       pPVar3 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                         (this,uVar8);
-      if (bVar10 < (pPVar3->field0_0x0).meta.keyCount) {
-        bVar10 = bVar10 + 1;
+                         (this,pageIndex);
+      if (bVar7 < (pPVar3->field0_0x0).meta.keyCount) {
+        bVar7 = bVar7 + 1;
       }
       else {
-        if ((pPVar3->field0_0x0).meta.nextPageIndex == uVar8) {
+        if ((pPVar3->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x82,ASSERT_TYPE_ASSERT,
                              "( page.meta.nextPageIndex ) != ( m_pageIndex )","%s != %s\n\t%i, %i");
         }
-        uVar8 = (pPVar3->field0_0x0).meta.nextPageIndex;
-        bVar10 = 0;
-        if (5 < uVar8) break;
-        OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage(this,uVar8);
+        pageIndex = (pPVar3->field0_0x0).meta.nextPageIndex;
+        bVar7 = 0;
+        if (5 < pageIndex) break;
+        OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                  (this,pageIndex);
         if ((pPVar3->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -1340,38 +1349,38 @@ CG_CustomizationStreamingMP_CollectCustomizations_LowPriorityCorpses
                              "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                              "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
         }
-        bVar10 = 1;
+        bVar7 = 1;
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < 2);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < 2);
   }
-  pcVar4 = va("CG_CustomizationStreamingMP - Low Priority Corpses ring %d");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar4);
-  pcVar5 = CG_GetLocalClientStaticGlobals(param_1);
-  if (pcVar5 == (cgs_t *)0x0) {
+  str = va("CG_CustomizationStreamingMP - Low Priority Corpses ring %d");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
+  cgs = CG_GetLocalClientStaticGlobals(localClientNum);
+  if (cgs == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x1a8,ASSERT_TYPE_ASSERT,"( ( cgs != nullptr ) )","( cgs ) = %p");
   }
-  while (uVar8 != 6) {
+  while (pageIndex != 6) {
     pPVar3 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                       (this,uVar8);
-    if (bVar10 < (pPVar3->field0_0x0).meta.keyCount) {
-      uVar7 = (ulonglong)bVar10;
-      bVar10 = bVar10 + 1;
-      pPVar6 = (Page *)&pPVar3->keys[uVar7 - 1].distanceSq;
+                       (this,pageIndex);
+    if (bVar7 < (pPVar3->field0_0x0).meta.keyCount) {
+      uVar5 = (ulonglong)bVar7;
+      bVar7 = bVar7 + 1;
+      pPVar4 = (Page *)&pPVar3->keys[uVar5 - 1].distanceSq;
     }
     else {
-      if ((pPVar3->field0_0x0).meta.nextPageIndex == uVar8) {
+      if ((pPVar3->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x82,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( m_pageIndex )"
                            ,"%s != %s\n\t%i, %i");
       }
-      uVar8 = (pPVar3->field0_0x0).meta.nextPageIndex;
-      if (5 < uVar8) break;
-      pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                         (this,uVar8);
+      pageIndex = (pPVar3->field0_0x0).meta.nextPageIndex;
+      if (5 < pageIndex) break;
+      pPVar4 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                         (this,pageIndex);
       if ((pPVar3->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -1379,28 +1388,28 @@ CG_CustomizationStreamingMP_CollectCustomizations_LowPriorityCorpses
                            "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                            "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
       }
-      bVar10 = 1;
+      bVar7 = 1;
     }
-    if (pPVar6->keys == (CgDistanceCacheMpKey *)0x0) {
+    if (pPVar4->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
     }
-    uVar9 = pPVar6->keys[0].index;
-    if (0x7ff < uVar9) {
+    uVar6 = pPVar4->keys[0].index;
+    if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x1ad,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                          "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    bVar2 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity(param_1,pcVar5,uVar9,param_3,param_4)
-    ;
+    bVar2 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
+                      (localClientNum,cgs,uVar6,flags,requestData);
     if (!bVar2) {
       Sys_ProfEndNamedEvent();
       return false;
     }
     CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
-              (param_1,uVar9,pPVar6->keys[0].distanceSq);
+              (localClientNum,uVar6,pPVar4->keys[0].distanceSq);
   }
   Sys_ProfEndNamedEvent();
   return true;
@@ -1434,99 +1443,99 @@ CG_CustomizationStreamingMP_CollectCustomizations_LowPriorityCorpses
 
 bool __cdecl
 CG_CustomizationStreamingMP_CollectCustomizations_HighPriorityCorpses
-          (LocalClientNum_t param_1,CgDistanceCacheMpRing param_2,AssetStreamingRequestFlags param_3
-          ,CgCustomizationStreamingData *param_4)
+          (LocalClientNum_t localClientNum,CgDistanceCacheMpRing ring,
+          AssetStreamingRequestFlags flags,CgCustomizationStreamingData *requestData)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  char *pcVar4;
+  uint entnum;
+  dvar_t *pdVar1;
+  bool bVar2;
+  char *str;
   OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this;
-  cgs_t *pcVar5;
-  Page *pPVar6;
-  Page *pPVar7;
-  ulonglong uVar8;
-  byte bVar9;
-  ushort uVar10;
-  uint uVar11;
+  cgs_t *cgs;
+  Page *pPVar3;
+  Page *pPVar4;
+  ulonglong uVar5;
+  byte bVar6;
+  ushort pageIndex;
+  uint uVar7;
   
-  pdVar2 = DVARBOOL_cg_customizationStreaming_highPriorityCorpses;
+  pdVar1 = DVARBOOL_cg_customizationStreaming_highPriorityCorpses;
   if (DVARBOOL_cg_customizationStreaming_highPriorityCorpses == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_customizationStreaming_highPriorityCorpses);
-  if ((pdVar2->current).enabled != false) {
-    pcVar4 = va("CG_CustomizationStreamingMP - High Priority Corpses ring %d");
-    Sys_ProfBeginNamedEvent(0xff808080,pcVar4);
-    this = CG_DistanceCacheMP_GetPlayerCorpseCache(param_1);
-    pcVar5 = CG_GetLocalClientStaticGlobals(param_1);
-    if (pcVar5 == (cgs_t *)0x0) {
+  if ((pdVar1->current).enabled != false) {
+    str = va("CG_CustomizationStreamingMP - High Priority Corpses ring %d");
+    Sys_ProfBeginNamedEvent(0xff808080,str);
+    this = CG_DistanceCacheMP_GetPlayerCorpseCache(localClientNum);
+    cgs = CG_GetLocalClientStaticGlobals(localClientNum);
+    if (cgs == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x1c7,ASSERT_TYPE_ASSERT,"( ( cgs != nullptr ) )","( cgs ) = %p");
     }
-    uVar11 = 0;
-    if (param_2 < CG_DISTANCE_CACHE_RING_COUNT) {
-      uVar10 = this->m_linkPageIndices[param_2];
+    uVar7 = 0;
+    if (ring < CG_DISTANCE_CACHE_RING_COUNT) {
+      pageIndex = this->m_linkPageIndices[ring];
     }
     else {
-      uVar10 = 6;
+      pageIndex = 6;
     }
-    bVar9 = 0;
+    bVar6 = 0;
     do {
-      if (uVar10 == 6) break;
-      pPVar6 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                         (this,uVar10);
-      if (bVar9 < (pPVar6->field0_0x0).meta.keyCount) {
-        uVar8 = (ulonglong)bVar9;
-        bVar9 = bVar9 + 1;
-        pPVar7 = (Page *)&pPVar6->keys[uVar8 - 1].distanceSq;
+      if (pageIndex == 6) break;
+      pPVar3 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                         (this,pageIndex);
+      if (bVar6 < (pPVar3->field0_0x0).meta.keyCount) {
+        uVar5 = (ulonglong)bVar6;
+        bVar6 = bVar6 + 1;
+        pPVar4 = (Page *)&pPVar3->keys[uVar5 - 1].distanceSq;
       }
       else {
-        if ((pPVar6->field0_0x0).meta.nextPageIndex == uVar10) {
+        if ((pPVar3->field0_0x0).meta.nextPageIndex == pageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x82,ASSERT_TYPE_ASSERT,
                              "( page.meta.nextPageIndex ) != ( m_pageIndex )","%s != %s\n\t%i, %i");
         }
-        uVar10 = (pPVar6->field0_0x0).meta.nextPageIndex;
-        if (5 < uVar10) break;
-        pPVar7 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
-                           (this,uVar10);
-        if ((pPVar6->field0_0x0).meta.keyCount == '\0') {
+        pageIndex = (pPVar3->field0_0x0).meta.nextPageIndex;
+        if (5 < pageIndex) break;
+        pPVar4 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::GetPage
+                           (this,pageIndex);
+        if ((pPVar3->field0_0x0).meta.keyCount == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x8b,ASSERT_TYPE_ASSERT,
                              "(unsigned)( m_keyIndex ) < (unsigned)( page.meta.keyCount )",
                              "m_keyIndex doesn\'t index page.meta.keyCount\n\t%i not in [0, %i)");
         }
-        bVar9 = 1;
+        bVar6 = 1;
       }
-      if (pPVar7->keys == (CgDistanceCacheMpKey *)0x0) {
+      if (pPVar4->keys == (CgDistanceCacheMpKey *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x98,ASSERT_TYPE_ASSERT,"( ( m_key != nullptr ) )","( m_key ) = %p");
       }
-      uVar1 = pPVar7->keys[0].index;
-      if (0x7ff < uVar1) {
+      entnum = pPVar4->keys[0].index;
+      if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                            ,0x1cf,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )"
                            ,"entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      bVar3 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
-                        (param_1,pcVar5,uVar1,param_3,param_4);
-      if (!bVar3) {
+      bVar2 = CG_CustomizationStreamingMP_LoadPlayerCorpseEntity
+                        (localClientNum,cgs,entnum,flags,requestData);
+      if (!bVar2) {
         Sys_ProfEndNamedEvent();
         return false;
       }
       CG_CustomizationStreamingMP_DebugDrawDistanceCacheEntry
-                (param_1,uVar1,pPVar7->keys[0].distanceSq);
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < 2);
+                (localClientNum,entnum,pPVar4->keys[0].distanceSq);
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < 2);
     Sys_ProfEndNamedEvent();
   }
   return true;
@@ -1572,7 +1581,7 @@ CG_CustomizationStreamingMP_CollectCustomizations_HighPriorityCorpses
 
 void __cdecl
 CG_CustomizationStreamingMP_LoadCustomizationsInternal
-          (LocalClientNum_t param_1,CgCustomizationStreamingData *param_2)
+          (LocalClientNum_t localClientNum,CgCustomizationStreamingData *requestData)
 
 {
   int iVar1;
@@ -1582,34 +1591,35 @@ CG_CustomizationStreamingMP_LoadCustomizationsInternal
   dvar_t *pdVar4;
   dvar_t *pdVar5;
   bool bVar6;
-  CgStatic *pCVar7;
-  cg_t *pcVar8;
-  char *pcVar9;
-  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *pOVar10;
-  CgDistanceCacheMpRing CVar11;
+  CgStatic *cgameStatic;
+  cg_t *pcVar7;
+  char *str;
+  OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache;
+  CgDistanceCacheMpRing CVar8;
   _func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgCustomizationStreamingData_ptr
-  **pp_Var12;
+  **pp_Var9;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,500,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar7 = CgStatic::GetLocalClientStatics(param_1);
-  CVar11 = CG_DISTANCE_CACHE_RING_0;
-  if (pCVar7 == (CgStatic *)0x0) {
+  cgameStatic = CgStatic::GetLocalClientStatics(localClientNum);
+  CVar8 = CG_DISTANCE_CACHE_RING_0;
+  if (cgameStatic == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x163,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                        "( cgameStatic ) = %p");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   bVar6 = CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
-                    (pCVar7,pcVar8->clientNum,param_2,ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT);
+                    (cgameStatic,pcVar7->clientNum,requestData,
+                     ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT);
   if (bVar6) {
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                          ASSERT_TYPE_ASSERT,
@@ -1623,20 +1633,20 @@ CG_CustomizationStreamingMP_LoadCustomizationsInternal
                          "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                         );
     }
-    pcVar8 = cg_t::ms_cgArray[(int)param_1];
-    if (pcVar8 == (cg_t *)0x0) {
+    pcVar7 = cg_t::ms_cgArray[(int)localClientNum];
+    if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x157,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )",
                          "( cgameGlob ) = %p");
     }
-    if (pcVar8 == (cg_t *)0xfffffffffffffff8) {
+    if (pcVar7 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                          ,0x15a,ASSERT_TYPE_ASSERT,"( ( ps != nullptr ) )","( ps ) = %p");
     }
     bVar6 = CG_CustomizationStreamingMP_CollectWorldAndViewModelsForClientNum
-                      (pCVar7,(pcVar8->predictedPlayerState).clientNum,param_2,
+                      (cgameStatic,(pcVar7->predictedPlayerState).clientNum,requestData,
                        ASSET_STREAMING_REQUEST_FLAGS_LOCAL_CLIENT);
     pdVar4 = DVARINT_party_teamCount;
     if (bVar6) {
@@ -1670,62 +1680,62 @@ CG_CustomizationStreamingMP_LoadCustomizationsInternal
                   (DCONST_DVARINT_cg_streamingMaxTeamSizeForBoostedTeammatePrioritization);
         if (iVar2 / iVar1 <= (pdVar4->current).integer) {
           do {
-            pcVar9 = va("CG_CustomizationStreamingMP - Friendly Players ring %d");
-            Sys_ProfBeginNamedEvent(0xff808080,pcVar9);
-            pOVar10 = CG_DistanceCacheMP_GetFriendlyPlayerCache(param_1);
+            str = va("CG_CustomizationStreamingMP - Friendly Players ring %d");
+            Sys_ProfBeginNamedEvent(0xff808080,str);
+            distanceCache = CG_DistanceCacheMP_GetFriendlyPlayerCache(localClientNum);
             CG_CustomizationStreamingMP_LoadPlayersInCache<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                      (param_1,pOVar10,CVar11,ASSET_STREAMING_REQUEST_FLAGS_IMPORTANT_TEAMMATE,
-                       param_2);
+                      (localClientNum,distanceCache,CVar8,
+                       ASSET_STREAMING_REQUEST_FLAGS_IMPORTANT_TEAMMATE,requestData);
             Sys_ProfEndNamedEvent();
-            CVar11 = CVar11 + CG_DISTANCE_CACHE_RING_1;
-          } while (CVar11 < CG_DISTANCE_CACHE_RING_COUNT);
-          pp_Var12 = CG_CUSTOMIZATION_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY;
+            CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+          } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
+          pp_Var9 = CG_CUSTOMIZATION_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY;
           p_Var3 = CG_CUSTOMIZATION_STREAMING_RING_0_BOOSTED_TEAMMATES_STRATEGY[0];
           while ((p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgCustomizationStreamingData_ptr
                              *)0x0 &&
-                 (bVar6 = (*p_Var3)(param_1,CG_DISTANCE_CACHE_RING_0,
-                                    ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2), bVar6))) {
-            pp_Var12 = pp_Var12 + 1;
-            p_Var3 = *pp_Var12;
+                 (bVar6 = (*p_Var3)(localClientNum,CG_DISTANCE_CACHE_RING_0,
+                                    ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,requestData), bVar6))) {
+            pp_Var9 = pp_Var9 + 1;
+            p_Var3 = *pp_Var9;
           }
-          CVar11 = CG_DISTANCE_CACHE_RING_1;
+          CVar8 = CG_DISTANCE_CACHE_RING_1;
           do {
-            pp_Var12 = CG_CUSTOMIZATION_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY;
+            pp_Var9 = CG_CUSTOMIZATION_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY;
             p_Var3 = CG_CUSTOMIZATION_STREAMING_RING_N_BOOSTED_TEAMMATES_STRATEGY[0];
             while ((p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgCustomizationStreamingData_ptr
                                *)0x0 &&
-                   (bVar6 = (*p_Var3)(param_1,CVar11,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2),
-                   bVar6))) {
-              pp_Var12 = pp_Var12 + 1;
-              p_Var3 = *pp_Var12;
+                   (bVar6 = (*p_Var3)(localClientNum,CVar8,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
+                                      requestData), bVar6))) {
+              pp_Var9 = pp_Var9 + 1;
+              p_Var3 = *pp_Var9;
             }
-            CVar11 = CVar11 + CG_DISTANCE_CACHE_RING_1;
-          } while (CVar11 < CG_DISTANCE_CACHE_RING_COUNT);
+            CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+          } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
           return;
         }
       }
-      pp_Var12 = CG_CUSTOMIZATION_STREAMING_RING_0_STRATEGY;
+      pp_Var9 = CG_CUSTOMIZATION_STREAMING_RING_0_STRATEGY;
       p_Var3 = CG_CUSTOMIZATION_STREAMING_RING_0_STRATEGY[0];
       while ((p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgCustomizationStreamingData_ptr
                          *)0x0 &&
-             (bVar6 = (*p_Var3)(param_1,CG_DISTANCE_CACHE_RING_0,
-                                ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2), bVar6))) {
-        pp_Var12 = pp_Var12 + 1;
-        p_Var3 = *pp_Var12;
+             (bVar6 = (*p_Var3)(localClientNum,CG_DISTANCE_CACHE_RING_0,
+                                ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,requestData), bVar6))) {
+        pp_Var9 = pp_Var9 + 1;
+        p_Var3 = *pp_Var9;
       }
-      CVar11 = CG_DISTANCE_CACHE_RING_1;
+      CVar8 = CG_DISTANCE_CACHE_RING_1;
       do {
-        pp_Var12 = CG_CUSTOMIZATION_STREAMING_RING_N_STRATEGY;
+        pp_Var9 = CG_CUSTOMIZATION_STREAMING_RING_N_STRATEGY;
         p_Var3 = CG_CUSTOMIZATION_STREAMING_RING_N_STRATEGY[0];
         while ((p_Var3 != (_func___cdecl_bool_LocalClientNum_t_CgDistanceCacheMpRing_AssetStreamingRequestFlags_CgCustomizationStreamingData_ptr
                            *)0x0 &&
-               (bVar6 = (*p_Var3)(param_1,CVar11,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,param_2),
-               bVar6))) {
-          pp_Var12 = pp_Var12 + 1;
-          p_Var3 = *pp_Var12;
+               (bVar6 = (*p_Var3)(localClientNum,CVar8,ASSET_STREAMING_REQUEST_FLAGS_DEFAULT,
+                                  requestData), bVar6))) {
+          pp_Var9 = pp_Var9 + 1;
+          p_Var3 = *pp_Var9;
         }
-        CVar11 = CVar11 + CG_DISTANCE_CACHE_RING_1;
-      } while (CVar11 < CG_DISTANCE_CACHE_RING_COUNT);
+        CVar8 = CVar8 + CG_DISTANCE_CACHE_RING_1;
+      } while (CVar8 < CG_DISTANCE_CACHE_RING_COUNT);
     }
   }
   return;
@@ -1736,10 +1746,10 @@ CG_CustomizationStreamingMP_LoadCustomizationsInternal
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationStreamingMP_ResetClient(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationStreamingMP_ResetClient(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,
@@ -1750,62 +1760,65 @@ void __cdecl CG_CustomizationStreamingMP_ResetClient(LocalClientNum_t param_1)
   }
   CG_StreamingMP_RequestList_Validate<unsigned_int>
             ((CgStreamRequestList<unsigned_int> *)
-             (s_cgCustomizationStreaming.clientData + (int)param_1));
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+             (s_cgCustomizationStreaming.clientData + (int)localClientNum));
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             cgRequests,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             maxRequestCount << 2);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             clRequests,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             maxRequestCount * 0x3c);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             priorities,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
             maxRequestCount << 2);
-  ((CgStreamRequestList<unsigned_int> *)(s_cgCustomizationStreaming.clientData + (int)param_1))->
+  ((CgStreamRequestList<unsigned_int> *)
+  (s_cgCustomizationStreaming.clientData + (int)localClientNum))->requestCount = 0;
+  CG_StreamingMP_RequestList_Validate<unsigned_int>
+            (&s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList
+            );
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            cgRequests,
+            (ulonglong)
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            maxRequestCount << 2);
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            clRequests,
+            (ulonglong)
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            maxRequestCount * 0x3c);
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            priorities,
+            (ulonglong)
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
+            maxRequestCount << 2);
+  s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
   requestCount = 0;
   CG_StreamingMP_RequestList_Validate<unsigned_int>
-            (&s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            cgRequests,
+            (&s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+              viewArmsRequestList);
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.cgRequests,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            maxRequestCount << 2);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            clRequests,
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.maxRequestCount << 2);
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.clRequests,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            maxRequestCount * 0x3c);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            priorities,
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.maxRequestCount * 0x3c);
+  DebugWipe(s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.priorities,
             (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
-            maxRequestCount << 2);
-  s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.requestCount = 0;
-  CG_StreamingMP_RequestList_Validate<unsigned_int>
-            (&s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            cgRequests,
-            (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            maxRequestCount << 2);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            clRequests,
-            (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            maxRequestCount * 0x3c);
-  DebugWipe(s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            priorities,
-            (ulonglong)
-            s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-            maxRequestCount << 2);
-  s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.requestCount =
-       0;
-  if (0x30 < s_cgCustomizationStreaming.clientData[(int)param_1].requestData.bodyRequestList.
+            s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+            viewArmsRequestList.maxRequestCount << 2);
+  s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.viewArmsRequestList.
+  requestCount = 0;
+  if (0x30 < s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.bodyRequestList.
              maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
@@ -1815,7 +1828,7 @@ void __cdecl CG_CustomizationStreamingMP_ResetClient(LocalClientNum_t param_1)
                        "streamingData.bodyRequestList.maxRequestCount not in [0, MAX_BODIES_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  if (0x30 < s_cgCustomizationStreaming.clientData[(int)param_1].requestData.headRequestList.
+  if (0x30 < s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.headRequestList.
              maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
@@ -1825,8 +1838,8 @@ void __cdecl CG_CustomizationStreamingMP_ResetClient(LocalClientNum_t param_1)
                        "streamingData.headRequestList.maxRequestCount not in [0, MAX_HEADS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  if (0x14 < s_cgCustomizationStreaming.clientData[(int)param_1].requestData.viewArmsRequestList.
-             maxRequestCount) {
+  if (0x14 < s_cgCustomizationStreaming.clientData[(int)localClientNum].requestData.
+             viewArmsRequestList.maxRequestCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x22a,ASSERT_TYPE_ASSERT,
@@ -1959,13 +1972,13 @@ void __cdecl CG_CustomizationStreamingMP_DevReset(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationStreamingMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationStreamingMP_Init(LocalClientNum_t localClientNum)
 
 {
   Cmd_AddCommandInternal
             ("cg_customizationStreaming_reset",CG_CustomizationStreamingMP_DevReset,
              &CG_CustomizationStreamingMP_DevReset_VAR);
-  CG_CustomizationStreamingMP_ResetClient(param_1);
+  CG_CustomizationStreamingMP_ResetClient(localClientNum);
   return;
 }
 
@@ -1974,7 +1987,7 @@ void __cdecl CG_CustomizationStreamingMP_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationStreamingMP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationStreamingMP_Shutdown(LocalClientNum_t localClientNum)
 
 {
   Cmd_RemoveCommand("cg_customizationStreaming_reset");
@@ -1987,29 +2000,29 @@ void __cdecl CG_CustomizationStreamingMP_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CustomizationStreamingMP_AllocateMemory(HunkUser *param_1,int param_2)
+void __cdecl CG_CustomizationStreamingMP_AllocateMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
-  CgStreamRequestList<unsigned_int> *pCVar7;
-  char *pcVar8;
+  uint maxRequests;
+  uint maxRequests_00;
+  uint maxRequests_01;
+  int iVar1;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
+  CgStreamRequestList<unsigned_int> *requestList;
+  char *pcVar3;
   
-  LVar5 = LOCAL_CLIENT_0;
-  if (param_1 == (HunkUser *)0x0) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x24f,ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","( hunkUser ) = %p");
   }
-  s_maxLocalClients = param_2;
-  if (0 < param_2) {
-    pCVar7 = &s_cgCustomizationStreaming.clientData[0].requestData.viewArmsRequestList;
+  s_maxLocalClients = maxLocalClients;
+  if (0 < maxLocalClients) {
+    requestList = &s_cgCustomizationStreaming.clientData[0].requestData.viewArmsRequestList;
     do {
-      if (LOCAL_CLIENT_1 < LVar5) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                            ,0x9d,ASSERT_TYPE_ASSERT,
@@ -2018,66 +2031,66 @@ void __cdecl CG_CustomizationStreamingMP_AllocateMemory(HunkUser *param_1,int pa
                            "localClientNum doesn\'t index ARRAY_COUNT( s_cgCustomizationStreaming.clientData )\n\t%i not in [0, %i)"
                           );
       }
-      uVar1 = CL_Streaming_GetBodyRequestLimit(LVar5);
-      if (uVar1 == 0) {
-        pcVar6 = "( maxBodyRequests ) != ( 0 )";
-        iVar4 = 0x25c;
-        pcVar8 = "%s != %s\n\t%i, %i";
+      maxRequests = CL_Streaming_GetBodyRequestLimit(localClientNum);
+      if (maxRequests == 0) {
+        pcVar2 = "( maxBodyRequests ) != ( 0 )";
+        iVar1 = 0x25c;
+        pcVar3 = "%s != %s\n\t%i, %i";
 LAB_14040b919:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                           ,iVar4,ASSERT_TYPE_ASSERT,pcVar6,pcVar8);
+                           ,iVar1,ASSERT_TYPE_ASSERT,pcVar2,pcVar3);
       }
-      if (0x30 < uVar1) {
-        pcVar6 = 
+      if (0x30 < maxRequests) {
+        pcVar2 = 
         "( maxBodyRequests ) <= ( (2 * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 8) )"
         ;
-        iVar4 = 0x25d;
-        pcVar8 = "%s <= %s\n\t%i, %i";
+        iVar1 = 0x25d;
+        pcVar3 = "%s <= %s\n\t%i, %i";
         goto LAB_14040b919;
       }
-      uVar2 = CL_Streaming_GetHeadRequestLimit(LVar5);
-      if (uVar2 == 0) {
-        pcVar8 = "( maxHeadRequests ) != ( 0 )";
-        iVar4 = 0x260;
-        pcVar6 = "%s != %s\n\t%i, %i";
+      maxRequests_00 = CL_Streaming_GetHeadRequestLimit(localClientNum);
+      if (maxRequests_00 == 0) {
+        pcVar3 = "( maxHeadRequests ) != ( 0 )";
+        iVar1 = 0x260;
+        pcVar2 = "%s != %s\n\t%i, %i";
 LAB_14040b9a6:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                           ,iVar4,ASSERT_TYPE_ASSERT,pcVar8,pcVar6);
+                           ,iVar1,ASSERT_TYPE_ASSERT,pcVar3,pcVar2);
       }
-      if (0x30 < uVar2) {
-        pcVar8 = 
+      if (0x30 < maxRequests_00) {
+        pcVar3 = 
         "( maxHeadRequests ) <= ( (2 * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 8) )"
         ;
-        iVar4 = 0x261;
-        pcVar6 = "%s <= %s\n\t%i, %i";
+        iVar1 = 0x261;
+        pcVar2 = "%s <= %s\n\t%i, %i";
         goto LAB_14040b9a6;
       }
-      uVar3 = CL_Streaming_GetViewArmsRequestLimit(LVar5);
-      if (uVar3 == 0) {
-        pcVar8 = "( maxViewArmsRequests ) != ( 0 )";
-        iVar4 = 0x264;
-        pcVar6 = "%s != %s\n\t%i, %i";
+      maxRequests_01 = CL_Streaming_GetViewArmsRequestLimit(localClientNum);
+      if (maxRequests_01 == 0) {
+        pcVar3 = "( maxViewArmsRequests ) != ( 0 )";
+        iVar1 = 0x264;
+        pcVar2 = "%s != %s\n\t%i, %i";
 LAB_14040ba3f:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                           ,iVar4,ASSERT_TYPE_ASSERT,pcVar8,pcVar6);
+                           ,iVar1,ASSERT_TYPE_ASSERT,pcVar3,pcVar2);
       }
-      if (0x14 < uVar3) {
-        pcVar8 = 
+      if (0x14 < maxRequests_01) {
+        pcVar3 = 
         "( maxViewArmsRequests ) <= ( ((((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20))) )"
         ;
-        iVar4 = 0x265;
-        pcVar6 = "%s <= %s\n\t%i, %i";
+        iVar1 = 0x265;
+        pcVar2 = "%s <= %s\n\t%i, %i";
         goto LAB_14040ba3f;
       }
-      CG_StreamingMP_RequestList_Alloc<unsigned_int>(param_1,pCVar7 + -2,uVar1);
-      CG_StreamingMP_RequestList_Alloc<unsigned_int>(param_1,pCVar7 + -1,uVar2);
-      CG_StreamingMP_RequestList_Alloc<unsigned_int>(param_1,pCVar7,uVar3);
-      LVar5 = LVar5 + LOCAL_CLIENT_1;
-      pCVar7 = pCVar7 + 3;
-    } while ((int)LVar5 < param_2);
+      CG_StreamingMP_RequestList_Alloc<unsigned_int>(hunkUser,requestList + -2,maxRequests);
+      CG_StreamingMP_RequestList_Alloc<unsigned_int>(hunkUser,requestList + -1,maxRequests_00);
+      CG_StreamingMP_RequestList_Alloc<unsigned_int>(hunkUser,requestList,maxRequests_01);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      requestList = requestList + 3;
+    } while ((int)localClientNum < maxLocalClients);
   }
   return;
 }
@@ -2134,18 +2147,18 @@ void __cdecl CG_CustomizationStreamingMP_FreeMemory(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl CG_CustomizationStreamingMP_LoadCustomizations(LocalClientNum_t param_1)
+void __cdecl CG_CustomizationStreamingMP_LoadCustomizations(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  CgCustomizationStreamingData *pCVar5;
-  int iVar6;
-  char *pcVar7;
+  CgCustomizationStreamingData *requestList;
+  int iVar5;
+  char *pcVar6;
   undefined1 auStackY_1fd8 [32];
-  char *pcVar8;
+  char *pcVar7;
   minus<int> local_1f88 [16];
   CgCustomizationStreamingData local_1f78;
   undefined8 local_1f18;
@@ -2172,7 +2185,7 @@ void __cdecl CG_CustomizationStreamingMP_LoadCustomizations(LocalClientNum_t par
   if ((pdVar1->current).enabled == false) {
     return;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
                        ,0x28f,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2180,34 +2193,34 @@ void __cdecl CG_CustomizationStreamingMP_LoadCustomizations(LocalClientNum_t par
                       );
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_CustomizationStreamingMP_LoadCustomizations");
-  pCVar5 = CG_CustomizationStreamingMP_GetStreamingData(param_1);
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(&pCVar5->bodyRequestList);
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(&pCVar5->headRequestList);
-  CG_StreamingMP_RequestList_Validate<unsigned_int>(&pCVar5->viewArmsRequestList);
+  requestList = CG_CustomizationStreamingMP_GetStreamingData(localClientNum);
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(&requestList->bodyRequestList);
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(&requestList->headRequestList);
+  CG_StreamingMP_RequestList_Validate<unsigned_int>(&requestList->viewArmsRequestList);
   s_sortOrderCounter = 0;
   memset(s_sortOrderLookupTable,0,0x800);
-  uVar3 = CL_Streaming_GetBodyRequestLimit(param_1);
+  uVar3 = CL_Streaming_GetBodyRequestLimit(localClientNum);
   if (uVar3 == 0) {
-    pcVar8 = "%s != %s\n\t%i, %i";
-    pcVar7 = "( maxBodyRequests ) != ( 0 )";
-    iVar6 = 0x29e;
+    pcVar7 = "%s != %s\n\t%i, %i";
+    pcVar6 = "( maxBodyRequests ) != ( 0 )";
+    iVar5 = 0x29e;
   }
   else {
     if (uVar3 < 0x31) {
-      uVar4 = CL_Streaming_GetHeadRequestLimit(param_1);
+      uVar4 = CL_Streaming_GetHeadRequestLimit(localClientNum);
       if (uVar4 == 0) {
-        pcVar7 = "%s != %s\n\t%i, %i";
-        pcVar8 = "( maxHeadRequests ) != ( 0 )";
-        iVar6 = 0x2a2;
+        pcVar6 = "%s != %s\n\t%i, %i";
+        pcVar7 = "( maxHeadRequests ) != ( 0 )";
+        iVar5 = 0x2a2;
       }
       else {
         if (uVar4 < 0x31) {
           local_1f78.viewArmsRequestList.maxRequestCount =
-               CL_Streaming_GetViewArmsRequestLimit(param_1);
+               CL_Streaming_GetViewArmsRequestLimit(localClientNum);
           if (local_1f78.viewArmsRequestList.maxRequestCount == 0) {
-            pcVar7 = "%s != %s\n\t%i, %i";
-            pcVar8 = "( maxViewArmsRequests ) != ( 0 )";
-            iVar6 = 0x2a6;
+            pcVar6 = "%s != %s\n\t%i, %i";
+            pcVar7 = "( maxViewArmsRequests ) != ( 0 )";
+            iVar5 = 0x2a6;
           }
           else {
             if (local_1f78.viewArmsRequestList.maxRequestCount < 0x15) {
@@ -2236,67 +2249,68 @@ void __cdecl CG_CustomizationStreamingMP_LoadCustomizations(LocalClientNum_t par
               s_cgCustomizationStreaming.sourceOrderCounter[5] = 0;
               s_cgCustomizationStreaming.sourceOrderCounter[6] = 0;
               s_cgCustomizationStreaming.sourceOrderCounter[7] = 0;
-              CG_CustomizationStreamingMP_LoadCustomizationsInternal(param_1,&local_1f78);
+              CG_CustomizationStreamingMP_LoadCustomizationsInternal(localClientNum,&local_1f78);
               bVar2 = CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl(unsigned_int_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-                                (param_1,&pCVar5->bodyRequestList,&local_1f78.bodyRequestList,
-                                 STREAM_SYNC_CLIENT_TYPE_BODY,local_1f88,
-                                 CG_CustomizationStreamingMP_ConvertBodyRequestToClStreamingRequest)
-              ;
+                                (localClientNum,&requestList->bodyRequestList,
+                                 &local_1f78.bodyRequestList,STREAM_SYNC_CLIENT_TYPE_BODY,local_1f88
+                                 ,CG_CustomizationStreamingMP_ConvertBodyRequestToClStreamingRequest
+                                );
               if (bVar2) {
                 CG_StreamingMP_RequestList_Copy<unsigned_int>
-                          (&pCVar5->bodyRequestList,&local_1f78.bodyRequestList);
+                          (&requestList->bodyRequestList,&local_1f78.bodyRequestList);
               }
               bVar2 = CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl(unsigned_int_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-                                (param_1,&pCVar5->headRequestList,&local_1f78.headRequestList,
+                                (localClientNum,&requestList->headRequestList,
+                                 &local_1f78.headRequestList,
                                  STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL,local_1f88,
                                  CG_CustomizationStreamingMP_ConvertHeadRequestToClStreamingRequest)
               ;
               if (bVar2) {
                 CG_StreamingMP_RequestList_Copy<unsigned_int>
-                          (&pCVar5->headRequestList,&local_1f78.headRequestList);
+                          (&requestList->headRequestList,&local_1f78.headRequestList);
               }
               bVar2 = CG_StreamingMP_SendRequestsIfAnyAreNew<unsigned_int,std::minus<int>,void___cdecl(unsigned_int_const_&,AssetStreamingPriority,ClStreamingRequest_*)>
-                                (param_1,&pCVar5->viewArmsRequestList,
+                                (localClientNum,&requestList->viewArmsRequestList,
                                  &local_1f78.viewArmsRequestList,
                                  STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,local_1f88,
                                  CG_CustomizationStreamingMP_ConvertViewArmsRequestToClStreamingRequest
                                 );
               if (bVar2) {
                 CG_StreamingMP_RequestList_Copy<unsigned_int>
-                          (&pCVar5->viewArmsRequestList,&local_1f78.viewArmsRequestList);
+                          (&requestList->viewArmsRequestList,&local_1f78.viewArmsRequestList);
               }
               Sys_ProfEndNamedEvent();
               return;
             }
-            pcVar7 = "%s <= %s\n\t%i, %i";
-            pcVar8 = 
+            pcVar6 = "%s <= %s\n\t%i, %i";
+            pcVar7 = 
             "( maxViewArmsRequests ) <= ( ((((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20))) )"
             ;
-            iVar6 = 0x2a7;
+            iVar5 = 0x2a7;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                             ,iVar6,ASSERT_TYPE_ASSERT,pcVar8,pcVar7);
+                             ,iVar5,ASSERT_TYPE_ASSERT,pcVar7,pcVar6);
         }
-        pcVar7 = "%s <= %s\n\t%i, %i";
-        pcVar8 = 
+        pcVar6 = "%s <= %s\n\t%i, %i";
+        pcVar7 = 
         "( maxHeadRequests ) <= ( (2 * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 8) )"
         ;
-        iVar6 = 0x2a3;
+        iVar5 = 0x2a3;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                         ,iVar6,ASSERT_TYPE_ASSERT,pcVar8,pcVar7);
+                         ,iVar5,ASSERT_TYPE_ASSERT,pcVar7,pcVar6);
     }
-    pcVar8 = "%s <= %s\n\t%i, %i";
-    pcVar7 = 
+    pcVar7 = "%s <= %s\n\t%i, %i";
+    pcVar6 = 
     "( maxBodyRequests ) <= ( (2 * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 8) )"
     ;
-    iVar6 = 0x29f;
+    iVar5 = 0x29f;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_customization_streaming_mp.cpp"
-                     ,iVar6,ASSERT_TYPE_ASSERT,pcVar7,pcVar8);
+                     ,iVar5,ASSERT_TYPE_ASSERT,pcVar6,pcVar7);
 }
 
 
@@ -2308,8 +2322,8 @@ CG_CustomizationStreamingMP_DebugGetHudOutlineInfo
           (GfxSceneHudOutlineInfo *__return_storage_ptr__,uint param_1)
 
 {
-  dvar_t *pdVar1;
-  uint uVar2;
+  dvar_t *dvar;
+  uint uVar1;
   
   __return_storage_ptr__->color = 0;
   __return_storage_ptr__->scopeStencil = 0.0;
@@ -2328,18 +2342,18 @@ CG_CustomizationStreamingMP_DebugGetHudOutlineInfo
   __return_storage_ptr__->temperatureScale = 0.0;
   __return_storage_ptr__->characterEVOffset = 0.0;
   if (s_sortOrderLookupTable[param_1] != 0) {
-    uVar2 = CG_Utils_GetHudOutlineColor(5);
-    pdVar1 = DVARFLT_r_hudOutlineWidth;
-    __return_storage_ptr__->color = uVar2;
+    uVar1 = CG_Utils_GetHudOutlineColor(5);
+    dvar = DVARFLT_r_hudOutlineWidth;
+    __return_storage_ptr__->color = uVar1;
     __return_storage_ptr__->drawOccludedPixels = true;
     __return_storage_ptr__->drawNonOccludedPixels = true;
-    if (pdVar1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    __return_storage_ptr__->lineWidth = (uchar)(int)(pdVar1->current).value;
+    Dvar_CheckFrontendServerThread(dvar);
+    __return_storage_ptr__->lineWidth = (uchar)(int)(dvar->current).value;
     __return_storage_ptr__->renderMode = '\0';
     __return_storage_ptr__->fill = true;
   }

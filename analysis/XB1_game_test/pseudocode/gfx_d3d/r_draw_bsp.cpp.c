@@ -9,10 +9,10 @@
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 GfxWorldDrawVerts * __cdecl
-R_GetWorldDrawVertsFromSurface(GfxSurface *param_1,GfxWorldTransientDrawContext *param_2)
+R_GetWorldDrawVertsFromSurface(GfxSurface *surf,GfxWorldTransientDrawContext *worldTransientContext)
 
 {
-  if (param_2->zoneCount <= (uint)param_1->transientZone) {
+  if (worldTransientContext->zoneCount <= (uint)surf->transientZone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x2a,
                        ASSERT_TYPE_ASSERT,
@@ -21,7 +21,7 @@ R_GetWorldDrawVertsFromSurface(GfxSurface *param_1,GfxWorldTransientDrawContext 
                        "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  return param_2->drawVertsPtr[param_1->transientZone];
+  return worldTransientContext->drawVertsPtr[surf->transientZone];
 }
 
 
@@ -188,7 +188,8 @@ bool __thiscall GfxBspSurfIter::IsDone(GfxBspSurfIter *this)
 
 void __cdecl
 R_SetPrecisePrevWorldMatrixInstanceDataFromPrecise<GfxBaseInstanceData>
-          (GfxBaseInstanceData *param_1,base_vec3_t<int> *param_2,vec4_t *param_3,float param_4)
+          (GfxBaseInstanceData *instanceData,base_vec3_t<int> *preciseOrigin,vec4_t *orientation,
+          float scale)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -291,10 +292,10 @@ void __thiscall GfxBspSurfIter::SkipToNextDrawGroup(GfxBspSurfIter *this)
 
 // 14224EE80  R_SurfHasTessFactors  (gfx_d3d/r_bspsurf.h:88)
 
-bool __cdecl R_SurfHasTessFactors(uint param_1)
+bool __cdecl R_SurfHasTessFactors(uint tessellation)
 
 {
-  if (((param_1 - 1 & 0xfffffffc) == 0) && (param_1 != 2)) {
+  if (((tessellation - 1 & 0xfffffffc) == 0) && (tessellation != 2)) {
     return true;
   }
   return false;
@@ -319,46 +320,46 @@ bool __cdecl R_SurfHasTessFactors(uint param_1)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_SetBspPatchConstantBuffer(GfxCmdBufContext *param_1,int param_2)
+void __cdecl R_SetBspPatchConstantBuffer(GfxCmdBufContext *context,int indirectArgsOffset)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxConstantBufferDesc *pGVar2;
+  GfxCmdBufState *state;
+  GfxConstantBufferDesc *pGVar1;
   GfxConstantBufferDesc local_28;
   GfxConstantBufferDesc local_18;
   
-  pGVar1 = param_1->state;
-  pGVar2 = R_AllocateConstantBufferBegin(&local_18,(CmdBufState *)pGVar1,CBUFFER_BSP_PATCH,4);
-  local_28.bufferData = pGVar2->bufferData;
-  local_28.bufferSize = pGVar2->bufferSize;
-  local_28._12_4_ = *(undefined4 *)&pGVar2->field_0xc;
-  *(int *)local_28.bufferData = (param_2 + 0xc02) * 0x10;
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar1,&local_28);
-  *(void **)&pGVar1->field_0x328 = local_28.bufferData;
-  *(uint *)&pGVar1->field_0x330 = local_28.bufferSize;
-  *(uint *)&pGVar1->field_0x8 = *(uint *)&pGVar1->field_0x8 | 0x20;
+  state = context->state;
+  pGVar1 = R_AllocateConstantBufferBegin(&local_18,(CmdBufState *)state,CBUFFER_BSP_PATCH,4);
+  local_28.bufferData = pGVar1->bufferData;
+  local_28.bufferSize = pGVar1->bufferSize;
+  local_28._12_4_ = *(undefined4 *)&pGVar1->field_0xc;
+  *(int *)local_28.bufferData = (indirectArgsOffset + 0xc02) * 0x10;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_28);
+  *(void **)&state->field_0x328 = local_28.bufferData;
+  *(uint *)&state->field_0x330 = local_28.bufferSize;
+  *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 0x20;
   return;
 }
 
 
 // 14224EB30  R_DrawIndirectArgsOffset  (gfx_d3d/r_draw_bsp.cpp:185)
 
-int __cdecl R_DrawIndirectArgsOffset(GfxTessellationMode param_1,int param_2)
+int __cdecl R_DrawIndirectArgsOffset(GfxTessellationMode tessellationMode,int indirectArgsOffset)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  bVar1 = R_SurfHasTessFactors(param_1);
+  bVar1 = R_SurfHasTessFactors(tessellationMode);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
   }
-  iVar3 = (param_2 + 0xc02) * 0x10;
+  iVar3 = (indirectArgsOffset + 0xc02) * 0x10;
   iVar2 = iVar3 + 8;
-  if (param_1 != TESSELLATION_NO_TESS_BUCKET) {
+  if (tessellationMode != TESSELLATION_NO_TESS_BUCKET) {
     iVar2 = iVar3;
   }
   return iVar2 << 2;
@@ -382,28 +383,29 @@ int __cdecl R_DrawIndirectArgsOffset(GfxTessellationMode param_1,int param_2)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_DrawIndirectBspTris(GfxCmdBufContext *param_1,GfxTessellationMode param_2,int param_3)
+R_DrawIndirectBspTris
+          (GfxCmdBufContext *context,GfxTessellationMode tessellationMode,int indirectArgsOffset)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  bVar1 = R_SurfHasTessFactors(param_2);
+  bVar1 = R_SurfHasTessFactors(tessellationMode);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
   }
-  iVar2 = (param_3 + 0xc02) * 0x10;
+  iVar2 = (indirectArgsOffset + 0xc02) * 0x10;
   iVar3 = iVar2 + 8;
-  if (param_2 != TESSELLATION_NO_TESS_BUCKET) {
+  if (tessellationMode != TESSELLATION_NO_TESS_BUCKET) {
     iVar3 = iVar2;
   }
   R_DrawIndexedIndirectPrimitive
-            (param_1->state,
+            (context->state,
              *(ID3D12Resource **)
-              (*(longlong *)(*(longlong *)&param_1->state->field_0x9c8 + 0x1060) + 8),iVar3 << 2);
+              (*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1060) + 8),iVar3 << 2);
   return;
 }
 
@@ -426,7 +428,7 @@ R_DrawIndirectBspTris(GfxCmdBufContext *param_1,GfxTessellationMode param_2,int 
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawBspTris(GfxCmdBufContext *param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl R_DrawBspTris(GfxCmdBufContext *context,uint vertexCount,uint triCount,uint baseIndex)
 
 {
   GfxViewStatsTarget GVar1;
@@ -435,13 +437,13 @@ void __cdecl R_DrawBspTris(GfxCmdBufContext *param_1,uint param_2,uint param_3,u
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  GVar1 = param_1->source->viewStatsTarget;
-  local_28.trackFrameIndex = ((param_1->source->input).data)->endSwapFrame;
+  GVar1 = context->source->viewStatsTarget;
+  local_28.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
   local_28.vertIndexBase = 0;
   local_28.viewStatsTarget = (char)GVar1;
-  local_28.vertexCount = param_2;
-  local_28.primCount = param_3;
-  local_28.baseIndex = param_4;
+  local_28.vertexCount = vertexCount;
+  local_28.primCount = triCount;
+  local_28.baseIndex = baseIndex;
   if (0xff < GVar1 + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -449,7 +451,7 @@ void __cdecl R_DrawBspTris(GfxCmdBufContext *param_1,uint param_2,uint param_3,u
   }
   local_28.primStatsTarget = '\0';
   local_28.triSource = '\0';
-  R_DrawIndexedPrimitive(param_1->state,&local_28);
+  R_DrawIndexedPrimitive(context->state,&local_28);
   return;
 }
 
@@ -485,78 +487,78 @@ void __cdecl R_DrawBspTris(GfxCmdBufContext *param_1,uint param_2,uint param_3,u
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<32>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<32>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
   GfxCmdBufSourceState *pGVar2;
   GfxCmdBufState *pGVar3;
   GfxSurface *pGVar4;
-  GfxCmdBufState *pGVar5;
+  GfxCmdBufState *state;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  GfxConstantBufferDesc *pGVar12;
-  GfxWorldDrawVerts *pGVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  uint uVar17;
+  ushort uVar7;
+  int iVar8;
+  uint uVar9;
+  int iVar10;
+  GfxConstantBufferDesc *pGVar11;
+  GfxWorldDrawVerts *pGVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  uint uVar16;
   GfxConstantBufferDesc local_88;
   undefined1 local_78 [16];
   undefined1 local_68 [16];
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar15 = **(ulonglong **)param_1;
-  uVar14 = (uint)(uVar15 >> 0x36) & 0xf;
-  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
-    bVar7 = true;
+  uVar14 = **(ulonglong **)bspSurfIter;
+  uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar6 = true;
+    bVar5 = true;
     R_SetIndicesWithType
               (pGVar3,*(ID3D12Resource **)
                        (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar7 = false;
     bVar6 = false;
+    bVar5 = false;
   }
-  pGVar5 = param_2->state;
-  pGVar12 = R_AllocateConstantBufferBegin
-                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)pGVar5,
+  state = context->state;
+  pGVar11 = R_AllocateConstantBufferBegin
+                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)state,
                        CBUFFER_BSP_SURFACE_INDEX,4);
-  local_88.bufferData = pGVar12->bufferData;
-  local_88.bufferSize = pGVar12->bufferSize;
-  local_88._12_4_ = *(undefined4 *)&pGVar12->field_0xc;
+  local_88.bufferData = pGVar11->bufferData;
+  local_88.bufferSize = pGVar11->bufferSize;
+  local_88._12_4_ = *(undefined4 *)&pGVar11->field_0xc;
   *(undefined4 *)local_88.bufferData = 0xffffffff;
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar5,&local_88);
-  uVar14 = 0xffffffff;
-  ((GfxConstantBuffer *)&pGVar5->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
-  *(uint *)&pGVar5->field_0xf0 = local_88.bufferSize;
-  *(uint *)pGVar5 = *(uint *)pGVar5 | 0x200;
-  *(void **)&pGVar5->field_0x238 = local_88.bufferData;
-  *(uint *)&pGVar5->field_0x240 = local_88.bufferSize;
-  *(uint *)&pGVar5->field_0x4 = *(uint *)&pGVar5->field_0x4 | 0x200;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_88);
+  uVar13 = 0xffffffff;
+  ((GfxConstantBuffer *)&state->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
+  *(uint *)&state->field_0xf0 = local_88.bufferSize;
+  *(uint *)state = *(uint *)state | 0x200;
+  *(void **)&state->field_0x238 = local_88.bufferData;
+  *(uint *)&state->field_0x240 = local_88.bufferSize;
+  *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 0x200;
   if (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1070) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x193,
@@ -565,17 +567,17 @@ void __cdecl R_DrawBspSurf_Internal<32>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   local_88.bufferData = *(void **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
-    iVar9 = R_CheckReserveBuffers(pGVar3);
-    if (iVar9 == 0) {
+    pGVar3 = context->state;
+    iVar8 = R_CheckReserveBuffers(pGVar3);
+    if (iVar8 == 0) {
       return;
     }
-    if ((rg.drawTessellatedWorld != false) || ((uVar15 & 0x3c0000000000000) == 0)) {
-      uVar10 = (uint)(uVar15 >> 0x12) & 0x3ffff;
+    if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
+      uVar9 = (uint)(uVar14 >> 0x12) & 0x3ffff;
       pGVar4 = ((rgp.world)->surfaces).surfaces;
-      uVar8 = pGVar4[uVar10].transientZone;
-      pGVar4 = pGVar4 + uVar10;
-      if (uVar14 != uVar8) {
+      uVar7 = pGVar4[uVar9].transientZone;
+      pGVar4 = pGVar4 + uVar9;
+      if (uVar13 != uVar7) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
@@ -586,92 +588,92 @@ void __cdecl R_DrawBspSurf_Internal<32>(GfxBspSurfIter *param_1,GfxCmdBufContext
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                              ASSERT_TYPE_ASSERT,"(state->data)","%s");
         }
-        pGVar13 = R_GetWorldDrawVertsFromSurface
+        pGVar12 = R_GetWorldDrawVertsFromSurface
                             (pGVar4,(GfxWorldTransientDrawContext *)
                                     (*(longlong *)&pGVar3->field_0x9c8 + 0x169dc0));
-        if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+        if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                              ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                              "( surface->surfDataIndex ) = %u");
         }
-        if (!bVar7) {
-          R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+        if (!bVar6) {
+          R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
         }
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xe,
-                   (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
-        uVar8 = pGVar4->transientZone;
+                   (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
+        uVar7 = pGVar4->transientZone;
       }
-      uVar14 = (uint)uVar8;
-      uVar10 = (uint)(uVar15 >> 0x20);
-      if (bVar7) {
-        pGVar3 = param_2->state;
-        uVar17 = pGVar4->surfDataIndex;
-        pGVar12 = R_AllocateConstantBufferBegin
+      uVar13 = (uint)uVar7;
+      uVar9 = (uint)(uVar14 >> 0x20);
+      if (bVar6) {
+        pGVar3 = context->state;
+        uVar16 = pGVar4->surfDataIndex;
+        pGVar11 = R_AllocateConstantBufferBegin
                             (&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_78._0_8_ = pGVar12->bufferData;
-        local_78._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar17;
+        local_78._0_8_ = pGVar11->bufferData;
+        local_78._8_8_ = *(undefined8 *)&pGVar11->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar16;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_78);
-        local_68._0_8_ = param_2->source;
-        local_68._8_8_ = param_2->state;
+        local_68._0_8_ = context->source;
+        local_68._8_8_ = context->state;
         ((GfxConstantBuffer *)&pGVar3->field_0xe8)->_padding_ = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0xf0 = local_78._8_4_;
         *(uint *)pGVar3 = *(uint *)pGVar3 | 0x200;
         *(undefined8 *)&pGVar3->field_0x238 = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0x240 = local_78._8_4_;
         *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
-        uVar10 = uVar10 >> 0x16 & 0xf;
-        bVar7 = R_SurfHasTessFactors(uVar10);
-        if (!bVar7) {
+        uVar9 = uVar9 >> 0x16 & 0xf;
+        bVar6 = R_SurfHasTessFactors(uVar9);
+        if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                              ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
         }
-        iVar11 = (((uint)uVar15 & 0x3ffff) + 0xc02) * 0x10;
-        iVar9 = iVar11 + 8;
-        if (uVar10 != 4) {
-          iVar9 = iVar11;
+        iVar10 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
+        iVar8 = iVar10 + 8;
+        if (uVar9 != 4) {
+          iVar8 = iVar10;
         }
         R_DrawIndexedIndirectPrimitive
                   ((GfxCmdBufState *)local_68._8_8_,
                    *(ID3D12Resource **)
-                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar9 << 2);
+                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar8 << 2);
       }
       else {
-        uVar17 = (uint)uVar15 & 0x3ffff;
-        uVar10 = (uVar10 >> 4 & 0x3ffff) + 1;
-        uVar15 = (ulonglong)uVar10;
-        if (uVar17 < uVar10 + uVar17) {
-          lVar16 = (ulonglong)uVar17 * 0x14;
+        uVar16 = (uint)uVar14 & 0x3ffff;
+        uVar9 = (uVar9 >> 4 & 0x3ffff) + 1;
+        uVar14 = (ulonglong)uVar9;
+        if (uVar16 < uVar9 + uVar16) {
+          lVar15 = (ulonglong)uVar16 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
-                         lVar16)) {
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
+                         lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
                                  0x1f1,ASSERT_TYPE_ASSERT,
                                  "(context.state->data->bspIndirectArgs[i].startInstanceLocation < 0xFFFFFFFE)"
                                  ,"%s");
             }
-            lVar16 = lVar16 + 0x14;
-            uVar15 = uVar15 - 1;
-          } while (uVar15 != 0);
+            lVar15 = lVar15 + 0x14;
+            uVar14 = uVar14 - 1;
+          } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,*(ID3D12Resource **)local_88.bufferData,uVar17 * 0x14,uVar10);
+                  (context->state,*(ID3D12Resource **)local_88.bufferData,uVar16 * 0x14,uVar9);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
-    if (bVar7) {
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar6 = GfxBspSurfIter::IsDone(bspSurfIter);
+    if (bVar6) {
       return;
     }
-    uVar15 = **(ulonglong **)param_1;
-    if (((uVar15 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
-    bVar7 = bVar6;
-    if (((uVar15 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
+    uVar14 = **(ulonglong **)bspSurfIter;
+    if (((uVar14 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
+    bVar6 = bVar5;
+    if (((uVar14 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
       return;
     }
   }
@@ -710,78 +712,78 @@ void __cdecl R_DrawBspSurf_Internal<32>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<33>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<33>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
   GfxCmdBufSourceState *pGVar2;
   GfxCmdBufState *pGVar3;
   GfxSurface *pGVar4;
-  GfxCmdBufState *pGVar5;
+  GfxCmdBufState *state;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  GfxConstantBufferDesc *pGVar12;
-  GfxWorldDrawVerts *pGVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  uint uVar17;
+  ushort uVar7;
+  int iVar8;
+  uint uVar9;
+  int iVar10;
+  GfxConstantBufferDesc *pGVar11;
+  GfxWorldDrawVerts *pGVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  uint uVar16;
   GfxConstantBufferDesc local_88;
   undefined1 local_78 [16];
   undefined1 local_68 [16];
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar15 = **(ulonglong **)param_1;
-  uVar14 = (uint)(uVar15 >> 0x36) & 0xf;
-  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
-    bVar7 = true;
+  uVar14 = **(ulonglong **)bspSurfIter;
+  uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar6 = true;
+    bVar5 = true;
     R_SetIndicesWithType
               (pGVar3,*(ID3D12Resource **)
                        (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar7 = false;
     bVar6 = false;
+    bVar5 = false;
   }
-  pGVar5 = param_2->state;
-  pGVar12 = R_AllocateConstantBufferBegin
-                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)pGVar5,
+  state = context->state;
+  pGVar11 = R_AllocateConstantBufferBegin
+                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)state,
                        CBUFFER_BSP_SURFACE_INDEX,4);
-  local_88.bufferData = pGVar12->bufferData;
-  local_88.bufferSize = pGVar12->bufferSize;
-  local_88._12_4_ = *(undefined4 *)&pGVar12->field_0xc;
+  local_88.bufferData = pGVar11->bufferData;
+  local_88.bufferSize = pGVar11->bufferSize;
+  local_88._12_4_ = *(undefined4 *)&pGVar11->field_0xc;
   *(undefined4 *)local_88.bufferData = 0xffffffff;
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar5,&local_88);
-  uVar14 = 0xffffffff;
-  ((GfxConstantBuffer *)&pGVar5->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
-  *(uint *)&pGVar5->field_0xf0 = local_88.bufferSize;
-  *(uint *)pGVar5 = *(uint *)pGVar5 | 0x200;
-  *(void **)&pGVar5->field_0x238 = local_88.bufferData;
-  *(uint *)&pGVar5->field_0x240 = local_88.bufferSize;
-  *(uint *)&pGVar5->field_0x4 = *(uint *)&pGVar5->field_0x4 | 0x200;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_88);
+  uVar13 = 0xffffffff;
+  ((GfxConstantBuffer *)&state->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
+  *(uint *)&state->field_0xf0 = local_88.bufferSize;
+  *(uint *)state = *(uint *)state | 0x200;
+  *(void **)&state->field_0x238 = local_88.bufferData;
+  *(uint *)&state->field_0x240 = local_88.bufferSize;
+  *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 0x200;
   if (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1070) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x193,
@@ -790,17 +792,17 @@ void __cdecl R_DrawBspSurf_Internal<33>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   local_88.bufferData = *(void **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
-    iVar9 = R_CheckReserveBuffers(pGVar3);
-    if (iVar9 == 0) {
+    pGVar3 = context->state;
+    iVar8 = R_CheckReserveBuffers(pGVar3);
+    if (iVar8 == 0) {
       return;
     }
-    if ((rg.drawTessellatedWorld != false) || ((uVar15 & 0x3c0000000000000) == 0)) {
-      uVar10 = (uint)(uVar15 >> 0x12) & 0x3ffff;
+    if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
+      uVar9 = (uint)(uVar14 >> 0x12) & 0x3ffff;
       pGVar4 = ((rgp.world)->surfaces).surfaces;
-      uVar8 = pGVar4[uVar10].transientZone;
-      pGVar4 = pGVar4 + uVar10;
-      if (uVar14 != uVar8) {
+      uVar7 = pGVar4[uVar9].transientZone;
+      pGVar4 = pGVar4 + uVar9;
+      if (uVar13 != uVar7) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
@@ -811,95 +813,95 @@ void __cdecl R_DrawBspSurf_Internal<33>(GfxBspSurfIter *param_1,GfxCmdBufContext
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                              ASSERT_TYPE_ASSERT,"(state->data)","%s");
         }
-        pGVar13 = R_GetWorldDrawVertsFromSurface
+        pGVar12 = R_GetWorldDrawVertsFromSurface
                             (pGVar4,(GfxWorldTransientDrawContext *)
                                     (*(longlong *)&pGVar3->field_0x9c8 + 0x169dc0));
-        if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+        if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                              ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                              "( surface->surfDataIndex ) = %u");
         }
-        if (!bVar7) {
-          R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+        if (!bVar6) {
+          R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
         }
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xe,
-                   (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                   (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xf,
-                   (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-        uVar8 = pGVar4->transientZone;
+                   (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
+        uVar7 = pGVar4->transientZone;
       }
-      uVar14 = (uint)uVar8;
-      uVar10 = (uint)(uVar15 >> 0x20);
-      if (bVar7) {
-        pGVar3 = param_2->state;
-        uVar17 = pGVar4->surfDataIndex;
-        pGVar12 = R_AllocateConstantBufferBegin
+      uVar13 = (uint)uVar7;
+      uVar9 = (uint)(uVar14 >> 0x20);
+      if (bVar6) {
+        pGVar3 = context->state;
+        uVar16 = pGVar4->surfDataIndex;
+        pGVar11 = R_AllocateConstantBufferBegin
                             (&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_78._0_8_ = pGVar12->bufferData;
-        local_78._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar17;
+        local_78._0_8_ = pGVar11->bufferData;
+        local_78._8_8_ = *(undefined8 *)&pGVar11->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar16;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_78);
-        local_68._0_8_ = param_2->source;
-        local_68._8_8_ = param_2->state;
+        local_68._0_8_ = context->source;
+        local_68._8_8_ = context->state;
         ((GfxConstantBuffer *)&pGVar3->field_0xe8)->_padding_ = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0xf0 = local_78._8_4_;
         *(uint *)pGVar3 = *(uint *)pGVar3 | 0x200;
         *(undefined8 *)&pGVar3->field_0x238 = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0x240 = local_78._8_4_;
         *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
-        uVar10 = uVar10 >> 0x16 & 0xf;
-        bVar7 = R_SurfHasTessFactors(uVar10);
-        if (!bVar7) {
+        uVar9 = uVar9 >> 0x16 & 0xf;
+        bVar6 = R_SurfHasTessFactors(uVar9);
+        if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                              ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
         }
-        iVar11 = (((uint)uVar15 & 0x3ffff) + 0xc02) * 0x10;
-        iVar9 = iVar11 + 8;
-        if (uVar10 != 4) {
-          iVar9 = iVar11;
+        iVar10 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
+        iVar8 = iVar10 + 8;
+        if (uVar9 != 4) {
+          iVar8 = iVar10;
         }
         R_DrawIndexedIndirectPrimitive
                   ((GfxCmdBufState *)local_68._8_8_,
                    *(ID3D12Resource **)
-                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar9 << 2);
+                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar8 << 2);
       }
       else {
-        uVar17 = (uint)uVar15 & 0x3ffff;
-        uVar10 = (uVar10 >> 4 & 0x3ffff) + 1;
-        uVar15 = (ulonglong)uVar10;
-        if (uVar17 < uVar10 + uVar17) {
-          lVar16 = (ulonglong)uVar17 * 0x14;
+        uVar16 = (uint)uVar14 & 0x3ffff;
+        uVar9 = (uVar9 >> 4 & 0x3ffff) + 1;
+        uVar14 = (ulonglong)uVar9;
+        if (uVar16 < uVar9 + uVar16) {
+          lVar15 = (ulonglong)uVar16 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
-                         lVar16)) {
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
+                         lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
                                  0x1f1,ASSERT_TYPE_ASSERT,
                                  "(context.state->data->bspIndirectArgs[i].startInstanceLocation < 0xFFFFFFFE)"
                                  ,"%s");
             }
-            lVar16 = lVar16 + 0x14;
-            uVar15 = uVar15 - 1;
-          } while (uVar15 != 0);
+            lVar15 = lVar15 + 0x14;
+            uVar14 = uVar14 - 1;
+          } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,*(ID3D12Resource **)local_88.bufferData,uVar17 * 0x14,uVar10);
+                  (context->state,*(ID3D12Resource **)local_88.bufferData,uVar16 * 0x14,uVar9);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
-    if (bVar7) {
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar6 = GfxBspSurfIter::IsDone(bspSurfIter);
+    if (bVar6) {
       return;
     }
-    uVar15 = **(ulonglong **)param_1;
-    if (((uVar15 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
-    bVar7 = bVar6;
-    if (((uVar15 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
+    uVar14 = **(ulonglong **)bspSurfIter;
+    if (((uVar14 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
+    bVar6 = bVar5;
+    if (((uVar14 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
       return;
     }
   }
@@ -938,78 +940,78 @@ void __cdecl R_DrawBspSurf_Internal<33>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<34>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<34>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
   GfxCmdBufSourceState *pGVar2;
   GfxCmdBufState *pGVar3;
   GfxSurface *pGVar4;
-  GfxCmdBufState *pGVar5;
+  GfxCmdBufState *state;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  GfxConstantBufferDesc *pGVar12;
-  GfxWorldDrawVerts *pGVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  uint uVar17;
+  ushort uVar7;
+  int iVar8;
+  uint uVar9;
+  int iVar10;
+  GfxConstantBufferDesc *pGVar11;
+  GfxWorldDrawVerts *pGVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  uint uVar16;
   GfxConstantBufferDesc local_88;
   undefined1 local_78 [16];
   undefined1 local_68 [16];
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar15 = **(ulonglong **)param_1;
-  uVar14 = (uint)(uVar15 >> 0x36) & 0xf;
-  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
-    bVar7 = true;
+  uVar14 = **(ulonglong **)bspSurfIter;
+  uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar6 = true;
+    bVar5 = true;
     R_SetIndicesWithType
               (pGVar3,*(ID3D12Resource **)
                        (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar7 = false;
     bVar6 = false;
+    bVar5 = false;
   }
-  pGVar5 = param_2->state;
-  pGVar12 = R_AllocateConstantBufferBegin
-                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)pGVar5,
+  state = context->state;
+  pGVar11 = R_AllocateConstantBufferBegin
+                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)state,
                        CBUFFER_BSP_SURFACE_INDEX,4);
-  local_88.bufferData = pGVar12->bufferData;
-  local_88.bufferSize = pGVar12->bufferSize;
-  local_88._12_4_ = *(undefined4 *)&pGVar12->field_0xc;
+  local_88.bufferData = pGVar11->bufferData;
+  local_88.bufferSize = pGVar11->bufferSize;
+  local_88._12_4_ = *(undefined4 *)&pGVar11->field_0xc;
   *(undefined4 *)local_88.bufferData = 0xffffffff;
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar5,&local_88);
-  uVar14 = 0xffffffff;
-  ((GfxConstantBuffer *)&pGVar5->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
-  *(uint *)&pGVar5->field_0xf0 = local_88.bufferSize;
-  *(uint *)pGVar5 = *(uint *)pGVar5 | 0x200;
-  *(void **)&pGVar5->field_0x238 = local_88.bufferData;
-  *(uint *)&pGVar5->field_0x240 = local_88.bufferSize;
-  *(uint *)&pGVar5->field_0x4 = *(uint *)&pGVar5->field_0x4 | 0x200;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_88);
+  uVar13 = 0xffffffff;
+  ((GfxConstantBuffer *)&state->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
+  *(uint *)&state->field_0xf0 = local_88.bufferSize;
+  *(uint *)state = *(uint *)state | 0x200;
+  *(void **)&state->field_0x238 = local_88.bufferData;
+  *(uint *)&state->field_0x240 = local_88.bufferSize;
+  *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 0x200;
   if (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1070) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x193,
@@ -1018,17 +1020,17 @@ void __cdecl R_DrawBspSurf_Internal<34>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   local_88.bufferData = *(void **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
-    iVar9 = R_CheckReserveBuffers(pGVar3);
-    if (iVar9 == 0) {
+    pGVar3 = context->state;
+    iVar8 = R_CheckReserveBuffers(pGVar3);
+    if (iVar8 == 0) {
       return;
     }
-    if ((rg.drawTessellatedWorld != false) || ((uVar15 & 0x3c0000000000000) == 0)) {
-      uVar10 = (uint)(uVar15 >> 0x12) & 0x3ffff;
+    if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
+      uVar9 = (uint)(uVar14 >> 0x12) & 0x3ffff;
       pGVar4 = ((rgp.world)->surfaces).surfaces;
-      uVar8 = pGVar4[uVar10].transientZone;
-      pGVar4 = pGVar4 + uVar10;
-      if (uVar14 != uVar8) {
+      uVar7 = pGVar4[uVar9].transientZone;
+      pGVar4 = pGVar4 + uVar9;
+      if (uVar13 != uVar7) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
@@ -1039,95 +1041,95 @@ void __cdecl R_DrawBspSurf_Internal<34>(GfxBspSurfIter *param_1,GfxCmdBufContext
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                              ASSERT_TYPE_ASSERT,"(state->data)","%s");
         }
-        pGVar13 = R_GetWorldDrawVertsFromSurface
+        pGVar12 = R_GetWorldDrawVertsFromSurface
                             (pGVar4,(GfxWorldTransientDrawContext *)
                                     (*(longlong *)&pGVar3->field_0x9c8 + 0x169dc0));
-        if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+        if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                              ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                              "( surface->surfDataIndex ) = %u");
         }
-        if (!bVar7) {
-          R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+        if (!bVar6) {
+          R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
         }
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xe,
-                   (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                   (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xf,
-                   (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-        uVar8 = pGVar4->transientZone;
+                   (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
+        uVar7 = pGVar4->transientZone;
       }
-      uVar14 = (uint)uVar8;
-      uVar10 = (uint)(uVar15 >> 0x20);
-      if (bVar7) {
-        pGVar3 = param_2->state;
-        uVar17 = pGVar4->surfDataIndex;
-        pGVar12 = R_AllocateConstantBufferBegin
+      uVar13 = (uint)uVar7;
+      uVar9 = (uint)(uVar14 >> 0x20);
+      if (bVar6) {
+        pGVar3 = context->state;
+        uVar16 = pGVar4->surfDataIndex;
+        pGVar11 = R_AllocateConstantBufferBegin
                             (&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_78._0_8_ = pGVar12->bufferData;
-        local_78._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar17;
+        local_78._0_8_ = pGVar11->bufferData;
+        local_78._8_8_ = *(undefined8 *)&pGVar11->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar16;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_78);
-        local_68._0_8_ = param_2->source;
-        local_68._8_8_ = param_2->state;
+        local_68._0_8_ = context->source;
+        local_68._8_8_ = context->state;
         ((GfxConstantBuffer *)&pGVar3->field_0xe8)->_padding_ = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0xf0 = local_78._8_4_;
         *(uint *)pGVar3 = *(uint *)pGVar3 | 0x200;
         *(undefined8 *)&pGVar3->field_0x238 = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0x240 = local_78._8_4_;
         *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
-        uVar10 = uVar10 >> 0x16 & 0xf;
-        bVar7 = R_SurfHasTessFactors(uVar10);
-        if (!bVar7) {
+        uVar9 = uVar9 >> 0x16 & 0xf;
+        bVar6 = R_SurfHasTessFactors(uVar9);
+        if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                              ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
         }
-        iVar11 = (((uint)uVar15 & 0x3ffff) + 0xc02) * 0x10;
-        iVar9 = iVar11 + 8;
-        if (uVar10 != 4) {
-          iVar9 = iVar11;
+        iVar10 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
+        iVar8 = iVar10 + 8;
+        if (uVar9 != 4) {
+          iVar8 = iVar10;
         }
         R_DrawIndexedIndirectPrimitive
                   ((GfxCmdBufState *)local_68._8_8_,
                    *(ID3D12Resource **)
-                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar9 << 2);
+                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar8 << 2);
       }
       else {
-        uVar17 = (uint)uVar15 & 0x3ffff;
-        uVar10 = (uVar10 >> 4 & 0x3ffff) + 1;
-        uVar15 = (ulonglong)uVar10;
-        if (uVar17 < uVar10 + uVar17) {
-          lVar16 = (ulonglong)uVar17 * 0x14;
+        uVar16 = (uint)uVar14 & 0x3ffff;
+        uVar9 = (uVar9 >> 4 & 0x3ffff) + 1;
+        uVar14 = (ulonglong)uVar9;
+        if (uVar16 < uVar9 + uVar16) {
+          lVar15 = (ulonglong)uVar16 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
-                         lVar16)) {
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
+                         lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
                                  0x1f1,ASSERT_TYPE_ASSERT,
                                  "(context.state->data->bspIndirectArgs[i].startInstanceLocation < 0xFFFFFFFE)"
                                  ,"%s");
             }
-            lVar16 = lVar16 + 0x14;
-            uVar15 = uVar15 - 1;
-          } while (uVar15 != 0);
+            lVar15 = lVar15 + 0x14;
+            uVar14 = uVar14 - 1;
+          } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,*(ID3D12Resource **)local_88.bufferData,uVar17 * 0x14,uVar10);
+                  (context->state,*(ID3D12Resource **)local_88.bufferData,uVar16 * 0x14,uVar9);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
-    if (bVar7) {
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar6 = GfxBspSurfIter::IsDone(bspSurfIter);
+    if (bVar6) {
       return;
     }
-    uVar15 = **(ulonglong **)param_1;
-    if (((uVar15 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
-    bVar7 = bVar6;
-    if (((uVar15 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
+    uVar14 = **(ulonglong **)bspSurfIter;
+    if (((uVar14 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
+    bVar6 = bVar5;
+    if (((uVar14 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
       return;
     }
   }
@@ -1166,78 +1168,78 @@ void __cdecl R_DrawBspSurf_Internal<34>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<35>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<35>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
   GfxCmdBufSourceState *pGVar2;
   GfxCmdBufState *pGVar3;
   GfxSurface *pGVar4;
-  GfxCmdBufState *pGVar5;
+  GfxCmdBufState *state;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  GfxConstantBufferDesc *pGVar12;
-  GfxWorldDrawVerts *pGVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  uint uVar17;
+  ushort uVar7;
+  int iVar8;
+  uint uVar9;
+  int iVar10;
+  GfxConstantBufferDesc *pGVar11;
+  GfxWorldDrawVerts *pGVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  uint uVar16;
   GfxConstantBufferDesc local_88;
   undefined1 local_78 [16];
   undefined1 local_68 [16];
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_78._0_8_ = param_2->source;
-  local_78._8_8_ = param_2->state;
+  local_78._0_8_ = context->source;
+  local_78._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar15 = **(ulonglong **)param_1;
-  uVar14 = (uint)(uVar15 >> 0x36) & 0xf;
-  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
-    bVar7 = true;
+  uVar14 = **(ulonglong **)bspSurfIter;
+  uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar6 = true;
+    bVar5 = true;
     R_SetIndicesWithType
               (pGVar3,*(ID3D12Resource **)
                        (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar7 = false;
     bVar6 = false;
+    bVar5 = false;
   }
-  pGVar5 = param_2->state;
-  pGVar12 = R_AllocateConstantBufferBegin
-                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)pGVar5,
+  state = context->state;
+  pGVar11 = R_AllocateConstantBufferBegin
+                      ((GfxConstantBufferDesc *)local_68,(CmdBufState *)state,
                        CBUFFER_BSP_SURFACE_INDEX,8);
-  local_88.bufferData = pGVar12->bufferData;
-  local_88.bufferSize = pGVar12->bufferSize;
-  local_88._12_4_ = *(undefined4 *)&pGVar12->field_0xc;
+  local_88.bufferData = pGVar11->bufferData;
+  local_88.bufferSize = pGVar11->bufferSize;
+  local_88._12_4_ = *(undefined4 *)&pGVar11->field_0xc;
   *(undefined8 *)local_88.bufferData = 0xffffffffffffffff;
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar5,&local_88);
-  uVar14 = 0xffffffff;
-  ((GfxConstantBuffer *)&pGVar5->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
-  *(uint *)&pGVar5->field_0xf0 = local_88.bufferSize;
-  *(uint *)pGVar5 = *(uint *)pGVar5 | 0x200;
-  *(void **)&pGVar5->field_0x238 = local_88.bufferData;
-  *(uint *)&pGVar5->field_0x240 = local_88.bufferSize;
-  *(uint *)&pGVar5->field_0x4 = *(uint *)&pGVar5->field_0x4 | 0x200;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_88);
+  uVar13 = 0xffffffff;
+  ((GfxConstantBuffer *)&state->field_0xe8)->_padding_ = (longlong)local_88.bufferData;
+  *(uint *)&state->field_0xf0 = local_88.bufferSize;
+  *(uint *)state = *(uint *)state | 0x200;
+  *(void **)&state->field_0x238 = local_88.bufferData;
+  *(uint *)&state->field_0x240 = local_88.bufferSize;
+  *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 0x200;
   if (*(longlong *)(*(longlong *)&pGVar3->field_0x9c8 + 0x1070) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x193,
@@ -1246,17 +1248,17 @@ void __cdecl R_DrawBspSurf_Internal<35>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   local_88.bufferData = *(void **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
-    iVar9 = R_CheckReserveBuffers(pGVar3);
-    if (iVar9 == 0) {
+    pGVar3 = context->state;
+    iVar8 = R_CheckReserveBuffers(pGVar3);
+    if (iVar8 == 0) {
       return;
     }
-    if ((rg.drawTessellatedWorld != false) || ((uVar15 & 0x3c0000000000000) == 0)) {
-      uVar10 = (uint)(uVar15 >> 0x12) & 0x3ffff;
+    if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
+      uVar9 = (uint)(uVar14 >> 0x12) & 0x3ffff;
       pGVar4 = ((rgp.world)->surfaces).surfaces;
-      uVar8 = pGVar4[uVar10].transientZone;
-      pGVar4 = pGVar4 + uVar10;
-      if (uVar14 != uVar8) {
+      uVar7 = pGVar4[uVar9].transientZone;
+      pGVar4 = pGVar4 + uVar9;
+      if (uVar13 != uVar7) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
@@ -1267,98 +1269,98 @@ void __cdecl R_DrawBspSurf_Internal<35>(GfxBspSurfIter *param_1,GfxCmdBufContext
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                              ASSERT_TYPE_ASSERT,"(state->data)","%s");
         }
-        pGVar13 = R_GetWorldDrawVertsFromSurface
+        pGVar12 = R_GetWorldDrawVertsFromSurface
                             (pGVar4,(GfxWorldTransientDrawContext *)
                                     (*(longlong *)&pGVar3->field_0x9c8 + 0x169dc0));
-        if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+        if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                              ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                              "( surface->surfDataIndex ) = %u");
         }
-        if (!bVar7) {
-          R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+        if (!bVar6) {
+          R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
         }
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xe,
-                   (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                   (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
         R_SetResourceInternal
                   (pGVar3,GFX_SHADER_IMAGE_SET_VS,0xf,
-                   (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-        uVar8 = pGVar4->transientZone;
+                   (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
+        uVar7 = pGVar4->transientZone;
       }
-      uVar14 = (uint)uVar8;
-      uVar10 = (uint)(uVar15 >> 0x20);
-      if (bVar7) {
-        pGVar3 = param_2->state;
-        uVar8 = pGVar4->lightmapIndex;
-        uVar17 = pGVar4->surfDataIndex;
-        pGVar12 = R_AllocateConstantBufferBegin
+      uVar13 = (uint)uVar7;
+      uVar9 = (uint)(uVar14 >> 0x20);
+      if (bVar6) {
+        pGVar3 = context->state;
+        uVar7 = pGVar4->lightmapIndex;
+        uVar16 = pGVar4->surfDataIndex;
+        pGVar11 = R_AllocateConstantBufferBegin
                             (&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_SURFACE_INDEX,8);
-        local_78._0_8_ = pGVar12->bufferData;
-        local_78._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar17;
+        local_78._0_8_ = pGVar11->bufferData;
+        local_78._8_8_ = *(undefined8 *)&pGVar11->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m = uVar16;
         *(uint *)((longlong)&(((GfxCmdBufSourceState *)local_78._0_8_)->matrices).matrix[0].m + 4) =
-             (uint)uVar8;
+             (uint)uVar7;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_78);
-        local_68._0_8_ = param_2->source;
-        local_68._8_8_ = param_2->state;
+        local_68._0_8_ = context->source;
+        local_68._8_8_ = context->state;
         ((GfxConstantBuffer *)&pGVar3->field_0xe8)->_padding_ = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0xf0 = local_78._8_4_;
         *(uint *)pGVar3 = *(uint *)pGVar3 | 0x200;
         *(undefined8 *)&pGVar3->field_0x238 = local_78._0_8_;
         *(undefined4 *)&pGVar3->field_0x240 = local_78._8_4_;
         *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
-        uVar10 = uVar10 >> 0x16 & 0xf;
-        bVar7 = R_SurfHasTessFactors(uVar10);
-        if (!bVar7) {
+        uVar9 = uVar9 >> 0x16 & 0xf;
+        bVar6 = R_SurfHasTessFactors(uVar9);
+        if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0xba,
                              ASSERT_TYPE_ASSERT,"(R_SurfHasTessFactors( tessellationMode ))","%s");
         }
-        iVar11 = (((uint)uVar15 & 0x3ffff) + 0xc02) * 0x10;
-        iVar9 = iVar11 + 8;
-        if (uVar10 != 4) {
-          iVar9 = iVar11;
+        iVar10 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
+        iVar8 = iVar10 + 8;
+        if (uVar9 != 4) {
+          iVar8 = iVar10;
         }
         R_DrawIndexedIndirectPrimitive
                   ((GfxCmdBufState *)local_68._8_8_,
                    *(ID3D12Resource **)
-                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar9 << 2);
+                    (*(longlong *)(*(longlong *)(local_68._8_8_ + 0x9c8) + 0x1060) + 8),iVar8 << 2);
       }
       else {
-        uVar17 = (uint)uVar15 & 0x3ffff;
-        uVar10 = (uVar10 >> 4 & 0x3ffff) + 1;
-        uVar15 = (ulonglong)uVar10;
-        if (uVar17 < uVar10 + uVar17) {
-          lVar16 = (ulonglong)uVar17 * 0x14;
+        uVar16 = (uint)uVar14 & 0x3ffff;
+        uVar9 = (uVar9 >> 4 & 0x3ffff) + 1;
+        uVar14 = (ulonglong)uVar9;
+        if (uVar16 < uVar9 + uVar16) {
+          lVar15 = (ulonglong)uVar16 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
-                         lVar16)) {
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
+                         lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
                                  0x1f1,ASSERT_TYPE_ASSERT,
                                  "(context.state->data->bspIndirectArgs[i].startInstanceLocation < 0xFFFFFFFE)"
                                  ,"%s");
             }
-            lVar16 = lVar16 + 0x14;
-            uVar15 = uVar15 - 1;
-          } while (uVar15 != 0);
+            lVar15 = lVar15 + 0x14;
+            uVar14 = uVar14 - 1;
+          } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,*(ID3D12Resource **)local_88.bufferData,uVar17 * 0x14,uVar10);
+                  (context->state,*(ID3D12Resource **)local_88.bufferData,uVar16 * 0x14,uVar9);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
-    if (bVar7) {
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar6 = GfxBspSurfIter::IsDone(bspSurfIter);
+    if (bVar6) {
       return;
     }
-    uVar15 = **(ulonglong **)param_1;
-    if (((uVar15 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
-    bVar7 = bVar6;
-    if (((uVar15 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
+    uVar14 = **(ulonglong **)bspSurfIter;
+    if (((uVar14 & 0x400000000000000) != 0) && (0x40 < (int)GVar1)) break;
+    bVar6 = bVar5;
+    if (((uVar14 & 0x800000000000000) != 0) && ((int)GVar1 < 0x41)) {
       return;
     }
   }
@@ -1397,7 +1399,7 @@ void __cdecl R_DrawBspSurf_Internal<35>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
@@ -1424,25 +1426,25 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GfxConstantBufferDesc local_68;
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   R_SetPrimType(pGVar3,0x23);
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar14 = **(ulonglong **)param_1;
+  uVar14 = **(ulonglong **)bspSurfIter;
   uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
   if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar7 = true;
@@ -1465,7 +1467,7 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   puVar4 = *(undefined8 **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
+    pGVar3 = context->state;
     iVar9 = R_CheckReserveBuffers(pGVar3);
     if (iVar9 == 0) break;
     if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
@@ -1504,7 +1506,7 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
                    (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
         uVar8 = pGVar5->transientZone;
       }
-      pGVar3 = param_2->state;
+      pGVar3 = context->state;
       uVar10 = pGVar5->surfDataIndex;
       uVar13 = (uint)uVar8;
       pGVar12 = R_AllocateConstantBufferBegin
@@ -1522,7 +1524,7 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
       uVar10 = (uint)(uVar14 >> 0x20);
       if (bVar7) {
-        pGVar3 = param_2->state;
+        pGVar3 = context->state;
         pGVar12 = R_AllocateConstantBufferBegin(&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_PATCH,4)
         ;
         local_88._0_8_ = pGVar12->bufferData;
@@ -1530,8 +1532,8 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
         iVar9 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
         *(int *)&(((GfxCmdBufSourceState *)local_88._0_8_)->matrices).matrix[0].m = iVar9;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_88);
-        local_78 = param_2->source;
-        pGStack_70 = param_2->state;
+        local_78 = context->source;
+        pGStack_70 = context->state;
         *(undefined8 *)&pGVar3->field_0x328 = local_88._0_8_;
         *(undefined4 *)&pGVar3->field_0x330 = local_88._8_4_;
         *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 0x20;
@@ -1560,7 +1562,7 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
           lVar15 = (ulonglong)uVar17 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
                          lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
@@ -1573,16 +1575,17 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
           } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,(ID3D12Resource *)*puVar4,uVar17 * 0x14,uVar10);
+                  (context->state,(ID3D12Resource *)*puVar4,uVar17 * 0x14,uVar10);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar7 = GfxBspSurfIter::IsDone(bspSurfIter);
     if (((bVar7) ||
-        ((uVar14 = **(ulonglong **)param_1, (uVar14 & 0x400000000000000) != 0 && (0x40 < (int)GVar1)
-         ))) || ((bVar7 = bVar6, (uVar14 & 0x800000000000000) != 0 && ((int)GVar1 < 0x41)))) break;
+        ((uVar14 = **(ulonglong **)bspSurfIter, (uVar14 & 0x400000000000000) != 0 &&
+         (0x40 < (int)GVar1)))) ||
+       ((bVar7 = bVar6, (uVar14 & 0x800000000000000) != 0 && ((int)GVar1 < 0x41)))) break;
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -1618,7 +1621,7 @@ void __cdecl R_DrawBspSurf_Internal<36>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   GfxDrawListType GVar1;
@@ -1645,25 +1648,25 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GfxConstantBufferDesc local_68;
   GfxConstantBufferDesc local_58;
   
-  pGVar2 = param_2->source;
-  pGVar3 = param_2->state;
+  pGVar2 = context->source;
+  pGVar3 = context->state;
   pGVar2->objectPlacement = (GfxPlacement *)0x3;
   R_SetPrimType(pGVar3,0x23);
   if (pGVar3->vertDeclType != VERTDECL_NULL) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar14 = **(ulonglong **)param_1;
+  uVar14 = **(ulonglong **)bspSurfIter;
   uVar13 = (uint)(uVar14 >> 0x36) & 0xf;
   if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
     bVar7 = true;
@@ -1686,7 +1689,7 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar1 = pGVar2->drawListType;
   puVar4 = *(undefined8 **)(*(longlong *)&pGVar3->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar3 = param_2->state;
+    pGVar3 = context->state;
     iVar9 = R_CheckReserveBuffers(pGVar3);
     if (iVar9 == 0) break;
     if ((rg.drawTessellatedWorld != false) || ((uVar14 & 0x3c0000000000000) == 0)) {
@@ -1725,7 +1728,7 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
                    (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
         uVar8 = pGVar5->transientZone;
       }
-      pGVar3 = param_2->state;
+      pGVar3 = context->state;
       uVar10 = pGVar5->surfDataIndex;
       uVar13 = (uint)uVar8;
       pGVar12 = R_AllocateConstantBufferBegin
@@ -1743,7 +1746,7 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 0x200;
       uVar10 = (uint)(uVar14 >> 0x20);
       if (bVar7) {
-        pGVar3 = param_2->state;
+        pGVar3 = context->state;
         pGVar12 = R_AllocateConstantBufferBegin(&local_58,(CmdBufState *)pGVar3,CBUFFER_BSP_PATCH,4)
         ;
         local_88._0_8_ = pGVar12->bufferData;
@@ -1751,8 +1754,8 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
         iVar9 = (((uint)uVar14 & 0x3ffff) + 0xc02) * 0x10;
         *(int *)&(((GfxCmdBufSourceState *)local_88._0_8_)->matrices).matrix[0].m = iVar9;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_88);
-        local_78 = param_2->source;
-        pGStack_70 = param_2->state;
+        local_78 = context->source;
+        pGStack_70 = context->state;
         *(undefined8 *)&pGVar3->field_0x328 = local_88._0_8_;
         *(undefined4 *)&pGVar3->field_0x330 = local_88._8_4_;
         *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 0x20;
@@ -1781,7 +1784,7 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
           lVar15 = (ulonglong)uVar17 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
                          lVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
@@ -1794,16 +1797,17 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
           } while (uVar14 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,(ID3D12Resource *)*puVar4,uVar17 * 0x14,uVar10);
+                  (context->state,(ID3D12Resource *)*puVar4,uVar17 * 0x14,uVar10);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxBspSurfIter::IsDone(param_1);
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar7 = GfxBspSurfIter::IsDone(bspSurfIter);
     if (((bVar7) ||
-        ((uVar14 = **(ulonglong **)param_1, (uVar14 & 0x400000000000000) != 0 && (0x40 < (int)GVar1)
-         ))) || ((bVar7 = bVar6, (uVar14 & 0x800000000000000) != 0 && ((int)GVar1 < 0x41)))) break;
+        ((uVar14 = **(ulonglong **)bspSurfIter, (uVar14 & 0x400000000000000) != 0 &&
+         (0x40 < (int)GVar1)))) ||
+       ((bVar7 = bVar6, (uVar14 & 0x800000000000000) != 0 && ((int)GVar1 < 0x41)))) break;
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -1839,7 +1843,7 @@ void __cdecl R_DrawBspSurf_Internal<37>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
   ushort uVar1;
@@ -1867,25 +1871,25 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GfxConstantBufferDesc local_68;
   GfxConstantBufferDesc local_58;
   
-  pGVar3 = param_2->source;
-  pGVar4 = param_2->state;
+  pGVar3 = context->source;
+  pGVar4 = context->state;
   pGVar3->objectPlacement = (GfxPlacement *)0x3;
   R_SetPrimType(pGVar4,0x23);
   if (pGVar4->vertDeclType != VERTDECL_NULL) {
     pGVar4->pipelineStateDirty = true;
   }
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   pGVar4->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(370)");
-  local_88._0_8_ = param_2->source;
-  local_88._8_8_ = param_2->state;
+  local_88._0_8_ = context->source;
+  local_88._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_88,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(371)");
-  uVar15 = **(ulonglong **)param_1;
+  uVar15 = **(ulonglong **)bspSurfIter;
   uVar14 = (uint)(uVar15 >> 0x36) & 0xf;
   if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
     bVar8 = true;
@@ -1908,7 +1912,7 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
   GVar2 = pGVar3->drawListType;
   puVar5 = *(undefined8 **)(*(longlong *)&pGVar4->field_0x9c8 + 0x1068);
   while( true ) {
-    pGVar4 = param_2->state;
+    pGVar4 = context->state;
     iVar10 = R_CheckReserveBuffers(pGVar4);
     if (iVar10 == 0) break;
     if ((rg.drawTessellatedWorld != false) || ((uVar15 & 0x3c0000000000000) == 0)) {
@@ -1947,7 +1951,7 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
                    (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
         uVar9 = pGVar6->transientZone;
       }
-      pGVar4 = param_2->state;
+      pGVar4 = context->state;
       uVar1 = pGVar6->lightmapIndex;
       uVar11 = pGVar6->surfDataIndex;
       uVar14 = (uint)uVar9;
@@ -1967,7 +1971,7 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
       *(uint *)&pGVar4->field_0x4 = *(uint *)&pGVar4->field_0x4 | 0x200;
       uVar11 = (uint)(uVar15 >> 0x20);
       if (bVar8) {
-        pGVar4 = param_2->state;
+        pGVar4 = context->state;
         pGVar13 = R_AllocateConstantBufferBegin(&local_58,(CmdBufState *)pGVar4,CBUFFER_BSP_PATCH,4)
         ;
         local_88._0_8_ = pGVar13->bufferData;
@@ -1975,8 +1979,8 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
         iVar10 = (((uint)uVar15 & 0x3ffff) + 0xc02) * 0x10;
         *(int *)&(((GfxCmdBufSourceState *)local_88._0_8_)->matrices).matrix[0].m = iVar10;
         R_AllocateConstantBufferEnd((CmdBufState *)pGVar4,(GfxConstantBufferDesc *)local_88);
-        local_78 = param_2->source;
-        pGStack_70 = param_2->state;
+        local_78 = context->source;
+        pGStack_70 = context->state;
         *(undefined8 *)&pGVar4->field_0x328 = local_88._0_8_;
         *(undefined4 *)&pGVar4->field_0x330 = local_88._8_4_;
         *(uint *)&pGVar4->field_0x8 = *(uint *)&pGVar4->field_0x8 | 0x20;
@@ -2005,7 +2009,7 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
           lVar16 = (ulonglong)uVar18 * 0x14;
           do {
             if (0xfffffffd <
-                *(uint *)(*(longlong *)(*(longlong *)&param_2->state->field_0x9c8 + 0x1070) + 0x10 +
+                *(uint *)(*(longlong *)(*(longlong *)&context->state->field_0x9c8 + 0x1070) + 0x10 +
                          lVar16)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",
@@ -2018,16 +2022,17 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
           } while (uVar15 != 0);
         }
         R_DrawMultiIndexedIndirectPrimitive
-                  (param_2->state,(ID3D12Resource *)*puVar5,uVar18 * 0x14,uVar11);
+                  (context->state,(ID3D12Resource *)*puVar5,uVar18 * 0x14,uVar11);
       }
     }
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar8 = GfxBspSurfIter::IsDone(param_1);
+    *(longlong *)bspSurfIter = *(longlong *)bspSurfIter + 8;
+    bVar8 = GfxBspSurfIter::IsDone(bspSurfIter);
     if (((bVar8) ||
-        ((uVar15 = **(ulonglong **)param_1, (uVar15 & 0x400000000000000) != 0 && (0x40 < (int)GVar2)
-         ))) || ((bVar8 = bVar7, (uVar15 & 0x800000000000000) != 0 && ((int)GVar2 < 0x41)))) break;
+        ((uVar15 = **(ulonglong **)bspSurfIter, (uVar15 & 0x400000000000000) != 0 &&
+         (0x40 < (int)GVar2)))) ||
+       ((bVar8 = bVar7, (uVar15 & 0x800000000000000) != 0 && ((int)GVar2 < 0x41)))) break;
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -2049,61 +2054,61 @@ void __cdecl R_DrawBspSurf_Internal<38>(GfxBspSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DrawBspSurf(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBspSurf(GfxBspSurfIter *bspSurfIter,GfxCmdBufContext *context)
 
 {
-  MaterialConstantLayout MVar1;
+  MaterialConstantLayout precompiledIndex;
   GfxCmdBufContext aGStack_28 [2];
   
   Profile_Begin(0x4f);
-  if (param_1 == (GfxBspSurfIter *)0x0) {
+  if (bspSurfIter == (GfxBspSurfIter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(bspSurfIter)","%s");
   }
-  if (param_2->state != (GfxCmdBufState *)0x0) {
-    if (param_2->source != (GfxCmdBufSourceState *)0x0) {
-      MVar1 = param_2->state->technique->precompiledIndex;
-      switch(MVar1) {
+  if (context->state != (GfxCmdBufState *)0x0) {
+    if (context->source != (GfxCmdBufSourceState *)0x0) {
+      precompiledIndex = context->state->technique->precompiledIndex;
+      switch(precompiledIndex) {
       case MTL_CONSTANT_LAYOUT_WORLD:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<32>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<32>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_AUX:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<33>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<33>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_AUX_QUERY:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<34>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<34>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_LIT_LMAP:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<35>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<35>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_TESS:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<36>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<36>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_TESS_QUERY:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<37>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<37>(bspSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_WORLD_TESS_LIT_LMAP:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBspSurf_Internal<38>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBspSurf_Internal<38>(bspSurfIter,aGStack_28);
         break;
       default:
-        R_GetConstantLayoutName(MVar1);
+        R_GetConstantLayoutName(precompiledIndex);
         R_WarnOncePerFrame(R_WARN_INVALID_MTL_CONSTANT_LAYOUT);
-        GfxBspSurfIter::SkipToNextDrawGroup(param_1);
+        GfxBspSurfIter::SkipToNextDrawGroup(bspSurfIter);
       }
       Profile_EndInternal((double *)0x0);
       return;
@@ -2139,7 +2144,7 @@ void __cdecl R_DrawBspSurf(GfxBspSurfIter *param_1,GfxCmdBufContext *param_2)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -2147,23 +2152,23 @@ void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  GfxCmdBufState *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   uint local_114;
   undefined1 local_108 [16];
@@ -2181,54 +2186,54 @@ void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar14 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  if (pGVar14->vertDeclType != VERTDECL_NULL) {
+    pGVar14->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_f8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
+  pGVar14->vertDeclType = VERTDECL_NULL;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar19 = auVar1._0_8_;
-  uVar18 = auVar1._8_8_;
-  local_a8 = uVar19 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_e8 = uVar19;
-  local_b0 = uVar18;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar17 = auVar1._0_8_;
+  uVar16 = auVar1._8_8_;
+  local_a8 = uVar17 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_e8 = uVar17;
+  local_b0 = uVar16;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar14,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar14->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_114 = 0xffffffff;
   local_f0 = 0;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  iVar10 = R_CheckReserveBuffers(pGVar14);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_c8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar19 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar14->field_0x9c8;
+      local_c8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -2237,54 +2242,54 @@ void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar15 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar15 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar15 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
+      surf = *(GfxSurface **)(uVar15 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar16 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
         if (local_114 != uVar3) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+          pGVar14 = context->state;
+          if (pGVar14 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar14->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar14->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar14,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
-          uVar19 = local_e8;
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
+          uVar3 = surf->transientZone;
+          uVar17 = local_e8;
         }
         local_114 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_f8 == lVar7) {
-          if (local_f0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        lVar6 = *(longlong *)(uVar15 + 0x1b4e00 + lVar5);
+        if (local_f8 == lVar6) {
+          if (local_f0 != *(longlong *)(uVar15 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -2293,73 +2298,73 @@ void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_f0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_f8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar14 = context->state;
+          local_f0 = *(longlong *)(uVar15 + 0x1b4e10 + lVar5);
+          local_f8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar14,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar15 + 0x1b4e00 + lVar5);
+          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_d8.bufferSize = 0x20;
-          local_d8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_d8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_d8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_d8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (local_d8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,&local_d8);
+          (*(GfxConstantBuffer (*) [14])&pGVar14->field_0x10)[0]._padding_ =
                (longlong)local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_d8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
+          *(uint *)&pGVar14->field_0x18 = local_d8.bufferSize;
+          *(uint *)pGVar14 = *(uint *)pGVar14 | 1;
+          *(void **)&pGVar14->field_0x160 = local_d8.bufferData;
+          *(uint *)&pGVar14->field_0x168 = local_d8.bufferSize;
+          *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_108);
-        local_c8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar10) {
+        pGVar14 = context->state;
+        uVar13 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar14,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar13;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,(GfxConstantBufferDesc *)local_108);
+        local_c8 = *context;
+        ((GfxConstantBuffer *)&pGVar14->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar14 = *(uint *)pGVar14 | 0x200;
+        *(undefined8 *)&pGVar14->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 0x200;
+        if (bVar8) {
           R_DrawIndirectBspTris
                     (&local_c8,
-                     (GfxTessellationMode)(uVar18 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar19 & 0x3ff);
+                     (GfxTessellationMode)(uVar16 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar17 & 0x3ff);
         }
         else {
-          R_DrawBspTris(&local_c8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_c8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar19 = PVar2.p0;
-      uVar18 = PVar2.p1;
-      if (uVar18 != local_b0) {
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar17 = PVar2.p0;
+      uVar16 = PVar2.p1;
+      if (uVar16 != local_b0) {
         return;
       }
-      if ((uVar19 & 0xe004000003fffc00) != local_a8) {
+      if ((uVar17 & 0xe004000003fffc00) != local_a8) {
         return;
       }
-      pGVar16 = param_2->state;
-      local_e8 = uVar19;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) {
+      pGVar14 = context->state;
+      local_e8 = uVar17;
+      iVar10 = R_CheckReserveBuffers(pGVar14);
+      if (iVar10 == 0) {
         return;
       }
     }
@@ -2389,7 +2394,7 @@ void __cdecl R_DrawBModelSurf_Internal<39>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -2397,23 +2402,23 @@ void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  GfxCmdBufState *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   uint local_114;
   undefined1 local_108 [16];
@@ -2431,54 +2436,54 @@ void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar14 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  if (pGVar14->vertDeclType != VERTDECL_NULL) {
+    pGVar14->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_f8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
+  pGVar14->vertDeclType = VERTDECL_NULL;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar19 = auVar1._0_8_;
-  uVar18 = auVar1._8_8_;
-  local_a8 = uVar19 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_e8 = uVar19;
-  local_b0 = uVar18;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar17 = auVar1._0_8_;
+  uVar16 = auVar1._8_8_;
+  local_a8 = uVar17 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_e8 = uVar17;
+  local_b0 = uVar16;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar14,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar14->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_114 = 0xffffffff;
   local_f0 = 0;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  iVar10 = R_CheckReserveBuffers(pGVar14);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_c8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar19 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar14->field_0x9c8;
+      local_c8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -2487,57 +2492,57 @@ void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar15 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar15 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar15 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
+      surf = *(GfxSurface **)(uVar15 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar16 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
         if (local_114 != uVar3) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+          pGVar14 = context->state;
+          if (pGVar14 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar14->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar14->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar14,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
-          uVar19 = local_e8;
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
+          uVar17 = local_e8;
         }
         local_114 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_f8 == lVar7) {
-          if (local_f0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        lVar6 = *(longlong *)(uVar15 + 0x1b4e00 + lVar5);
+        if (local_f8 == lVar6) {
+          if (local_f0 != *(longlong *)(uVar15 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -2546,73 +2551,73 @@ void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_f0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_f8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar14 = context->state;
+          local_f0 = *(longlong *)(uVar15 + 0x1b4e10 + lVar5);
+          local_f8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar14,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar15 + 0x1b4e00 + lVar5);
+          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_d8.bufferSize = 0x20;
-          local_d8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_d8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_d8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_d8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (local_d8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,&local_d8);
+          (*(GfxConstantBuffer (*) [14])&pGVar14->field_0x10)[0]._padding_ =
                (longlong)local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_d8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
+          *(uint *)&pGVar14->field_0x18 = local_d8.bufferSize;
+          *(uint *)pGVar14 = *(uint *)pGVar14 | 1;
+          *(void **)&pGVar14->field_0x160 = local_d8.bufferData;
+          *(uint *)&pGVar14->field_0x168 = local_d8.bufferSize;
+          *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_108);
-        local_c8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar10) {
+        pGVar14 = context->state;
+        uVar13 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar14,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar13;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,(GfxConstantBufferDesc *)local_108);
+        local_c8 = *context;
+        ((GfxConstantBuffer *)&pGVar14->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar14 = *(uint *)pGVar14 | 0x200;
+        *(undefined8 *)&pGVar14->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 0x200;
+        if (bVar8) {
           R_DrawIndirectBspTris
                     (&local_c8,
-                     (GfxTessellationMode)(uVar18 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar19 & 0x3ff);
+                     (GfxTessellationMode)(uVar16 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar17 & 0x3ff);
         }
         else {
-          R_DrawBspTris(&local_c8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_c8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar19 = PVar2.p0;
-      uVar18 = PVar2.p1;
-      if (uVar18 != local_b0) {
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar17 = PVar2.p0;
+      uVar16 = PVar2.p1;
+      if (uVar16 != local_b0) {
         return;
       }
-      if ((uVar19 & 0xe004000003fffc00) != local_a8) {
+      if ((uVar17 & 0xe004000003fffc00) != local_a8) {
         return;
       }
-      pGVar16 = param_2->state;
-      local_e8 = uVar19;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) {
+      pGVar14 = context->state;
+      local_e8 = uVar17;
+      iVar10 = R_CheckReserveBuffers(pGVar14);
+      if (iVar10 == 0) {
         return;
       }
     }
@@ -2642,7 +2647,7 @@ void __cdecl R_DrawBModelSurf_Internal<40>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -2650,23 +2655,23 @@ void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  GfxCmdBufState *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   uint local_114;
   undefined1 local_108 [16];
@@ -2684,54 +2689,54 @@ void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar14 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  if (pGVar14->vertDeclType != VERTDECL_NULL) {
+    pGVar14->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_f8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
+  pGVar14->vertDeclType = VERTDECL_NULL;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar19 = auVar1._0_8_;
-  uVar18 = auVar1._8_8_;
-  local_a8 = uVar19 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_e8 = uVar19;
-  local_b0 = uVar18;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar17 = auVar1._0_8_;
+  uVar16 = auVar1._8_8_;
+  local_a8 = uVar17 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_e8 = uVar17;
+  local_b0 = uVar16;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar14,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar14->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_114 = 0xffffffff;
   local_f0 = 0;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  iVar10 = R_CheckReserveBuffers(pGVar14);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_c8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar19 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar14->field_0x9c8;
+      local_c8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -2740,57 +2745,57 @@ void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar15 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar15 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar15 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
+      surf = *(GfxSurface **)(uVar15 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar16 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
         if (local_114 != uVar3) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+          pGVar14 = context->state;
+          if (pGVar14 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar14->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar14->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar14,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
-          uVar19 = local_e8;
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
+          uVar17 = local_e8;
         }
         local_114 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_f8 == lVar7) {
-          if (local_f0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        lVar6 = *(longlong *)(uVar15 + 0x1b4e00 + lVar5);
+        if (local_f8 == lVar6) {
+          if (local_f0 != *(longlong *)(uVar15 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -2799,73 +2804,73 @@ void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_f0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_f8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar14 = context->state;
+          local_f0 = *(longlong *)(uVar15 + 0x1b4e10 + lVar5);
+          local_f8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar14,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar15 + 0x1b4e00 + lVar5);
+          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_d8.bufferSize = 0x20;
-          local_d8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_d8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_d8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_d8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (local_d8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,&local_d8);
+          (*(GfxConstantBuffer (*) [14])&pGVar14->field_0x10)[0]._padding_ =
                (longlong)local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_d8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
+          *(uint *)&pGVar14->field_0x18 = local_d8.bufferSize;
+          *(uint *)pGVar14 = *(uint *)pGVar14 | 1;
+          *(void **)&pGVar14->field_0x160 = local_d8.bufferData;
+          *(uint *)&pGVar14->field_0x168 = local_d8.bufferSize;
+          *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_108);
-        local_c8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar10) {
+        pGVar14 = context->state;
+        uVar13 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar14,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar13;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,(GfxConstantBufferDesc *)local_108);
+        local_c8 = *context;
+        ((GfxConstantBuffer *)&pGVar14->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar14 = *(uint *)pGVar14 | 0x200;
+        *(undefined8 *)&pGVar14->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 0x200;
+        if (bVar8) {
           R_DrawIndirectBspTris
                     (&local_c8,
-                     (GfxTessellationMode)(uVar18 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar19 & 0x3ff);
+                     (GfxTessellationMode)(uVar16 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)uVar17 & 0x3ff);
         }
         else {
-          R_DrawBspTris(&local_c8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_c8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar19 = PVar2.p0;
-      uVar18 = PVar2.p1;
-      if (uVar18 != local_b0) {
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar17 = PVar2.p0;
+      uVar16 = PVar2.p1;
+      if (uVar16 != local_b0) {
         return;
       }
-      if ((uVar19 & 0xe004000003fffc00) != local_a8) {
+      if ((uVar17 & 0xe004000003fffc00) != local_a8) {
         return;
       }
-      pGVar16 = param_2->state;
-      local_e8 = uVar19;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) {
+      pGVar14 = context->state;
+      local_e8 = uVar17;
+      iVar10 = R_CheckReserveBuffers(pGVar14);
+      if (iVar10 == 0) {
         return;
       }
     }
@@ -2895,7 +2900,7 @@ void __cdecl R_DrawBModelSurf_Internal<41>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -2903,24 +2908,24 @@ void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   uint uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  GfxDrawSurf *pGVar8;
+  GfxSurface *surf;
+  longlong lVar6;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  ushort uVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
-  ulonglong uVar17;
-  vec4_t *pvVar18;
-  ulonglong uVar19;
-  GfxVelocityInstanceData *pGVar20;
+  ushort uVar10;
+  int iVar11;
+  GfxWorldDrawVerts *pGVar12;
+  GfxConstantBufferDesc *pGVar13;
+  uint uVar14;
+  GfxCmdBufState *pGVar15;
+  ulonglong uVar16;
+  vec4_t *pvVar17;
+  ulonglong uVar18;
+  GfxVelocityInstanceData *instanceData;
+  undefined1 auVar19 [64];
+  float fVar20;
   undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [64];
   undefined1 auStackY_178 [32];
   undefined1 local_118 [16];
   longlong local_108;
@@ -2938,54 +2943,54 @@ void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_178;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar15 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  if (pGVar15->vertDeclType != VERTDECL_NULL) {
+    pGVar15->pipelineStateDirty = true;
   }
-  local_118._0_8_ = param_2->source;
-  local_118._8_8_ = param_2->state;
+  local_118._0_8_ = context->source;
+  local_118._8_8_ = context->state;
   local_108 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
-  local_c8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
+  pGVar15->vertDeclType = VERTDECL_NULL;
+  local_c8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_118,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_118._0_8_ = param_2->source;
-  local_118._8_8_ = param_2->state;
+  local_118._0_8_ = context->source;
+  local_118._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_118,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar21 = ZEXT1664(auVar1);
-  uVar17 = auVar1._0_8_;
-  uVar19 = auVar1._8_8_;
-  local_b8 = uVar17 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_f8 = uVar17;
-  local_c0 = uVar19;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar9 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar19 = ZEXT1664(auVar1);
+  uVar16 = auVar1._0_8_;
+  uVar18 = auVar1._8_8_;
+  local_b8 = uVar16 & 0xe004000003fffc00;
+  uVar14 = auVar1._10_4_ & 7;
+  local_f8 = uVar16;
+  local_c0 = uVar18;
+  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar15,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar15->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar9 = false;
+    bVar8 = false;
   }
   local_100 = 0;
-  uVar15 = 0xffffffff;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar22 = 4096.0;
-    auVar23 = ZEXT464(0x3f800000);
+  uVar14 = 0xffffffff;
+  iVar11 = R_CheckReserveBuffers(pGVar15);
+  if (iVar11 != 0) {
+    fVar20 = 4096.0;
+    auVar21 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_d8 = auVar21._0_16_;
-      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar15->field_0x9c8;
+      local_d8 = auVar19._0_16_;
+      if (0x3ffff < ((uint)(uVar16 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -2994,56 +2999,56 @@ void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar21._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar16 = (ulonglong)(auVar19._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar16 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar16 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar19 & 0x70000) == 0)) {
-        uVar11 = pGVar6->transientZone;
-        if (uVar15 != uVar11) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+      surf = *(GfxSurface **)(uVar16 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
+        uVar10 = surf->transientZone;
+        if (uVar14 != uVar10) {
+          pGVar15 = context->state;
+          if (pGVar15 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar15->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar12 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar15->field_0x9c8 + 0x169dc0));
+          if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar9) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar15,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar11 = pGVar6->transientZone;
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
+          uVar10 = surf->transientZone;
         }
-        uVar15 = (uint)uVar11;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_108 == lVar7) {
-          if (local_100 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        uVar14 = (uint)uVar10;
+        lVar6 = *(longlong *)(uVar16 + 0x1b4e00 + lVar5);
+        if (local_108 == lVar6) {
+          if (local_100 != *(longlong *)(uVar16 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -3052,84 +3057,84 @@ void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_100 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_108 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_b0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x50);
-          pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_e8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar15 = context->state;
+          local_100 = *(longlong *)(uVar16 + 0x1b4e10 + lVar5);
+          local_108 = lVar6;
+          pGVar13 = R_AllocateConstantBufferBegin
+                              (&local_b0,(CmdBufState *)pGVar15,CBUFFER_GENERIC,0x50);
+          pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar5);
+          local_e8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar13->bufferSize >> 0x20,0);
           local_e8.bufferSize = 0x40;
-          pGVar20 = (GfxVelocityInstanceData *)
-                    ((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_90.v[0] = (int)(fVar22 * pvVar18[1].v[0]);
-          local_90.v[1] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x14));
-          local_90.v[2] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x18));
-          local_e8.bufferData = pGVar20;
+          instanceData = (GfxVelocityInstanceData *)
+                         ((longlong)pGVar13->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_90.v[0] = (int)(fVar20 * pvVar17[1].v[0]);
+          local_90.v[1] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x14));
+          local_90.v[2] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x18));
+          local_e8.bufferData = instanceData;
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    ((GfxBaseInstanceData *)pGVar20,&local_90,pvVar18,auVar23._0_4_);
-          pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e10 + lVar5);
-          if (pvVar18 == (vec4_t *)0x0) {
-            pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
+                    ((GfxBaseInstanceData *)instanceData,&local_90,pvVar17,auVar21._0_4_);
+          pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e10 + lVar5);
+          if (pvVar17 == (vec4_t *)0x0) {
+            pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar5);
           }
-          local_80.v[0] = (int)(fVar22 * pvVar18[1].v[0]);
-          local_80.v[1] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x14));
-          local_80.v[2] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x18));
+          local_80.v[0] = (int)(fVar20 * pvVar17[1].v[0]);
+          local_80.v[1] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x14));
+          local_80.v[2] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x18));
           R_SetPrecisePrevWorldMatrixInstanceDataFromPrecise
-                    (pGVar20,&local_80,pvVar18,auVar23._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_e8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (instanceData,&local_80,pvVar17,auVar21._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,&local_e8);
+          (*(GfxConstantBuffer (*) [14])&pGVar15->field_0x10)[0]._padding_ =
                (longlong)local_e8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_e8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_e8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_e8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
+          *(uint *)&pGVar15->field_0x18 = local_e8.bufferSize;
+          *(uint *)pGVar15 = *(uint *)pGVar15 | 1;
+          *(void **)&pGVar15->field_0x160 = local_e8.bufferData;
+          *(uint *)&pGVar15->field_0x168 = local_e8.bufferSize;
+          *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 1;
         }
-        pGVar16 = param_2->state;
-        uVar3 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_a0,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_118._0_8_ = pGVar14->bufferData;
-        local_118._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
+        pGVar15 = context->state;
+        uVar3 = surf->surfDataIndex;
+        pGVar13 = R_AllocateConstantBufferBegin
+                            (&local_a0,(CmdBufState *)pGVar15,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_118._0_8_ = pGVar13->bufferData;
+        local_118._8_8_ = *(undefined8 *)&pGVar13->bufferSize;
         *(uint *)&(((GfxCmdBufSourceState *)local_118._0_8_)->matrices).matrix[0].m = uVar3;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_118);
-        local_d8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_118._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_118._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_118._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_118._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar9) {
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,(GfxConstantBufferDesc *)local_118);
+        local_d8 = *context;
+        ((GfxConstantBuffer *)&pGVar15->field_0xe8)->_padding_ = local_118._0_8_;
+        *(undefined4 *)&pGVar15->field_0xf0 = local_118._8_4_;
+        *(uint *)pGVar15 = *(uint *)pGVar15 | 0x200;
+        *(undefined8 *)&pGVar15->field_0x238 = local_118._0_8_;
+        *(undefined4 *)&pGVar15->field_0x240 = local_118._8_4_;
+        *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 0x200;
+        if (bVar8) {
           R_DrawIndirectBspTris
                     (&local_d8,
-                     (GfxTessellationMode)(uVar19 >> 0x10) &
+                     (GfxTessellationMode)(uVar18 >> 0x10) &
                      (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)local_f8 & 0x3ff);
         }
         else {
-          R_DrawBspTris(&local_d8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_d8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar8 = local_c8->current;
-      local_c8->current = pGVar8 + 1;
-      bVar10 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_c8);
-      if (bVar10) break;
-      PVar2 = pGVar8[1].packed;
-      auVar21 = ZEXT1664((undefined1  [16])PVar2);
-      uVar17 = PVar2.p0;
-      uVar19 = PVar2.p1;
-      if (uVar19 != local_c0) {
+      pGVar7 = local_c8->current;
+      local_c8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_c8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar19 = ZEXT1664((undefined1  [16])PVar2);
+      uVar16 = PVar2.p0;
+      uVar18 = PVar2.p1;
+      if (uVar18 != local_c0) {
         return;
       }
-      if ((uVar17 & 0xe004000003fffc00) != local_b8) {
+      if ((uVar16 & 0xe004000003fffc00) != local_b8) {
         return;
       }
-      pGVar16 = param_2->state;
-      local_f8 = uVar17;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) {
+      pGVar15 = context->state;
+      local_f8 = uVar16;
+      iVar11 = R_CheckReserveBuffers(pGVar15);
+      if (iVar11 == 0) {
         return;
       }
     }
@@ -3159,7 +3164,7 @@ void __cdecl R_DrawBModelSurf_Internal<42>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -3168,22 +3173,22 @@ void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   uint uVar4;
   GfxCmdBufSourceState *pGVar5;
   longlong lVar6;
-  GfxSurface *pGVar7;
-  longlong lVar8;
-  vec4_t *pvVar9;
-  GfxDrawSurf *pGVar10;
-  bool bVar11;
-  bool bVar12;
-  int iVar13;
-  GfxWorldDrawVerts *pGVar14;
-  GfxConstantBufferDesc *pGVar15;
-  uint uVar16;
-  GfxCmdBufState *pGVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  GfxSurface *surf;
+  longlong lVar7;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar8;
+  bool bVar9;
+  bool bVar10;
+  int iVar11;
+  GfxWorldDrawVerts *pGVar12;
+  GfxConstantBufferDesc *pGVar13;
+  uint uVar14;
+  GfxCmdBufState *pGVar15;
+  ulonglong uVar16;
+  ulonglong uVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   undefined1 local_108 [16];
   longlong local_f8;
@@ -3200,54 +3205,54 @@ void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar5 = param_2->source;
-  pGVar17 = param_2->state;
+  pGVar5 = context->source;
+  pGVar15 = context->state;
   pGVar5->objectPlacement = (GfxPlacement *)0x3;
   pGVar5->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  if (pGVar17->vertDeclType != VERTDECL_NULL) {
-    pGVar17->pipelineStateDirty = true;
+  if (pGVar15->vertDeclType != VERTDECL_NULL) {
+    pGVar15->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_f8 = 0;
-  pGVar17->vertDeclType = VERTDECL_NULL;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
+  pGVar15->vertDeclType = VERTDECL_NULL;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar18 = auVar1._0_8_;
-  uVar19 = auVar1._8_8_;
-  local_a8 = uVar18 & 0xe004000003fffc00;
-  uVar16 = auVar1._10_4_ & 7;
-  local_e8 = uVar18;
-  local_b0 = uVar19;
-  if (((uVar16 - 1 & 0xfffffffc) == 0) && (uVar16 != 2)) {
-    bVar11 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar16 = auVar1._0_8_;
+  uVar17 = auVar1._8_8_;
+  local_a8 = uVar16 & 0xe004000003fffc00;
+  uVar14 = auVar1._10_4_ & 7;
+  local_e8 = uVar16;
+  local_b0 = uVar17;
+  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
+    bVar9 = true;
     R_SetIndicesWithType
-              (pGVar17,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar17->field_0x9c8 + 0x1060) + 8),
+              (pGVar15,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar15->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar11 = false;
+    bVar9 = false;
   }
   local_f0 = 0;
-  uVar16 = 0xffffffff;
-  iVar13 = R_CheckReserveBuffers(pGVar17);
-  if (iVar13 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  uVar14 = 0xffffffff;
+  iVar11 = R_CheckReserveBuffers(pGVar15);
+  if (iVar11 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar6 = *(longlong *)&pGVar17->field_0x9c8;
-      local_c8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar18 >> 0x18) & 0x3fffffc)) {
+      lVar6 = *(longlong *)&pGVar15->field_0x9c8;
+      local_c8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar16 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -3256,56 +3261,56 @@ void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar18 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar18 + 0x1b4e08 + lVar6) == 0) {
+      uVar16 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar16 + 0x1b4e08 + lVar6) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar18 + 0x1b4e00 + lVar6) == 0) {
+      if (*(longlong *)(uVar16 + 0x1b4e00 + lVar6) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar7 = *(GfxSurface **)(uVar18 + 0x1b4e08 + lVar6);
-      if ((rg.drawTessellatedWorld != false) || ((uVar19 & 0x70000) == 0)) {
-        uVar3 = pGVar7->transientZone;
-        if (uVar16 != uVar3) {
-          pGVar17 = param_2->state;
-          if (pGVar17 == (GfxCmdBufState *)0x0) {
+      surf = *(GfxSurface **)(uVar16 + 0x1b4e08 + lVar6);
+      if ((rg.drawTessellatedWorld != false) || ((uVar17 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
+        if (uVar14 != uVar3) {
+          pGVar15 = context->state;
+          if (pGVar15 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar17->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar15->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar14 = R_GetWorldDrawVertsFromSurface
-                              (pGVar7,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar17->field_0x9c8 + 0x169dc0));
-          if (pGVar14 == (GfxWorldDrawVerts *)0x0) {
+          pGVar12 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar15->field_0x9c8 + 0x169dc0));
+          if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar11) {
-            R_SetIndicesWithType(pGVar17,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar9) {
+            R_SetIndicesWithType(pGVar15,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar17,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar14->posBuffer)._padding_);
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar17,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar14->auxBuffer)._padding_);
-          uVar3 = pGVar7->transientZone;
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
         }
-        uVar16 = (uint)uVar3;
-        lVar8 = *(longlong *)(uVar18 + 0x1b4e00 + lVar6);
-        if (local_f8 == lVar8) {
-          if (local_f0 != *(longlong *)(uVar18 + 0x1b4e10 + lVar6)) {
+        uVar14 = (uint)uVar3;
+        lVar7 = *(longlong *)(uVar16 + 0x1b4e00 + lVar6);
+        if (local_f8 == lVar7) {
+          if (local_f0 != *(longlong *)(uVar16 + 0x1b4e10 + lVar6)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -3314,76 +3319,76 @@ void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar17 = param_2->state;
-          local_f0 = *(longlong *)(uVar18 + 0x1b4e10 + lVar6);
-          local_f8 = lVar8;
-          pGVar15 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar17,CBUFFER_GENERIC,0x30);
-          pvVar9 = *(vec4_t **)(uVar18 + 0x1b4e00 + lVar6);
-          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar15->bufferSize >> 0x20,0);
+          pGVar15 = context->state;
+          local_f0 = *(longlong *)(uVar16 + 0x1b4e10 + lVar6);
+          local_f8 = lVar7;
+          pGVar13 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar15,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar6);
+          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar13->bufferSize >> 0x20,0);
           local_d8.bufferSize = 0x20;
-          local_d8.bufferData = (void *)((longlong)pGVar15->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar9[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar9 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar9 + 0x18));
+          local_d8.bufferData = (void *)((longlong)pGVar13->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_d8.bufferData,&local_80,pvVar9,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar17,&local_d8);
-          (*(GfxConstantBuffer (*) [14])&pGVar17->field_0x10)[0]._padding_ =
+                    (local_d8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,&local_d8);
+          (*(GfxConstantBuffer (*) [14])&pGVar15->field_0x10)[0]._padding_ =
                (longlong)local_d8.bufferData;
-          *(uint *)&pGVar17->field_0x18 = local_d8.bufferSize;
-          *(uint *)pGVar17 = *(uint *)pGVar17 | 1;
-          *(void **)&pGVar17->field_0x160 = local_d8.bufferData;
-          *(uint *)&pGVar17->field_0x168 = local_d8.bufferSize;
-          *(uint *)&pGVar17->field_0x4 = *(uint *)&pGVar17->field_0x4 | 1;
+          *(uint *)&pGVar15->field_0x18 = local_d8.bufferSize;
+          *(uint *)pGVar15 = *(uint *)pGVar15 | 1;
+          *(void **)&pGVar15->field_0x160 = local_d8.bufferData;
+          *(uint *)&pGVar15->field_0x168 = local_d8.bufferSize;
+          *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 1;
         }
-        pGVar17 = param_2->state;
-        uVar3 = pGVar7->lightmapIndex;
-        uVar4 = pGVar7->surfDataIndex;
-        pGVar15 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar17,CBUFFER_BSP_SURFACE_INDEX,8);
-        local_108._0_8_ = pGVar15->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar15->bufferSize;
+        pGVar15 = context->state;
+        uVar3 = surf->lightmapIndex;
+        uVar4 = surf->surfDataIndex;
+        pGVar13 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar15,CBUFFER_BSP_SURFACE_INDEX,8);
+        local_108._0_8_ = pGVar13->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar13->bufferSize;
         *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar4;
         *(uint *)((longlong)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m + 4)
              = (uint)uVar3;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar17,(GfxConstantBufferDesc *)local_108);
-        local_c8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar17->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar17->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar17 = *(uint *)pGVar17 | 0x200;
-        *(undefined8 *)&pGVar17->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar17->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar17->field_0x4 = *(uint *)&pGVar17->field_0x4 | 0x200;
-        if (bVar11) {
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,(GfxConstantBufferDesc *)local_108);
+        local_c8 = *context;
+        ((GfxConstantBuffer *)&pGVar15->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar15->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar15 = *(uint *)pGVar15 | 0x200;
+        *(undefined8 *)&pGVar15->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar15->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 0x200;
+        if (bVar9) {
           R_DrawIndirectBspTris
                     (&local_c8,
-                     (GfxTessellationMode)(uVar19 >> 0x10) &
+                     (GfxTessellationMode)(uVar17 >> 0x10) &
                      (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),(uint)local_e8 & 0x3ff);
         }
         else {
-          R_DrawBspTris(&local_c8,(uint)(pGVar7->tris).vertexCount,(uint)(pGVar7->tris).triCount,
-                        (pGVar7->tris).baseIndex);
+          R_DrawBspTris(&local_c8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar10 = local_b8->current;
-      local_b8->current = pGVar10 + 1;
-      bVar12 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar12) break;
-      PVar2 = pGVar10[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar18 = PVar2.p0;
-      uVar19 = PVar2.p1;
-      if (uVar19 != local_b0) {
+      pGVar8 = local_b8->current;
+      local_b8->current = pGVar8 + 1;
+      bVar10 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar10) break;
+      PVar2 = pGVar8[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar16 = PVar2.p0;
+      uVar17 = PVar2.p1;
+      if (uVar17 != local_b0) {
         return;
       }
-      if ((uVar18 & 0xe004000003fffc00) != local_a8) {
+      if ((uVar16 & 0xe004000003fffc00) != local_a8) {
         return;
       }
-      pGVar17 = param_2->state;
-      local_e8 = uVar18;
-      iVar13 = R_CheckReserveBuffers(pGVar17);
-      if (iVar13 == 0) {
+      pGVar15 = context->state;
+      local_e8 = uVar16;
+      iVar11 = R_CheckReserveBuffers(pGVar15);
+      if (iVar11 == 0) {
         return;
       }
     }
@@ -3413,7 +3418,7 @@ void __cdecl R_DrawBModelSurf_Internal<43>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -3421,23 +3426,23 @@ void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  GfxCmdBufState *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   uint local_114;
   undefined1 local_108 [16];
@@ -3455,55 +3460,55 @@ void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar14 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar16,0x23);
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
+  R_SetPrimType(pGVar14,0x23);
+  if (pGVar14->vertDeclType != VERTDECL_NULL) {
+    pGVar14->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_e8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
+  pGVar14->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar19 = auVar1._0_8_;
-  uVar18 = auVar1._8_8_;
-  local_a8 = uVar19 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_d8 = uVar19;
-  local_b0 = uVar18;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar17 = auVar1._0_8_;
+  uVar16 = auVar1._8_8_;
+  local_a8 = uVar17 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_d8 = uVar17;
+  local_b0 = uVar16;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar14,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar14->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_114 = 0xffffffff;
   local_e0 = 0;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  iVar10 = R_CheckReserveBuffers(pGVar14);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_f8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar19 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar14->field_0x9c8;
+      local_f8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -3512,57 +3517,57 @@ void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar15 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar15 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar15 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
+      surf = *(GfxSurface **)(uVar15 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar16 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
         if (local_114 != uVar3) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+          pGVar14 = context->state;
+          if (pGVar14 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar14->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar14->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar14,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
-          uVar19 = local_d8;
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
+          uVar17 = local_d8;
         }
         local_114 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_e8 == lVar7) {
-          if (local_e0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        lVar6 = *(longlong *)(uVar15 + 0x1b4e00 + lVar5);
+        if (local_e8 == lVar6) {
+          if (local_e0 != *(longlong *)(uVar15 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -3571,80 +3576,80 @@ void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_e0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_e8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar14 = context->state;
+          local_e0 = *(longlong *)(uVar15 + 0x1b4e10 + lVar5);
+          local_e8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar14,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar15 + 0x1b4e00 + lVar5);
+          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_c8.bufferSize = 0x20;
-          local_c8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_c8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_c8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_c8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (local_c8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,&local_c8);
+          (*(GfxConstantBuffer (*) [14])&pGVar14->field_0x10)[0]._padding_ =
                (longlong)local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_c8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
-          *(void **)&pGVar16->field_0x2b0 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x2b8 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0x8 = *(uint *)&pGVar16->field_0x8 | 1;
-          *(void **)&pGVar16->field_0x400 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x408 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0xc = *(uint *)&pGVar16->field_0xc | 1;
+          *(uint *)&pGVar14->field_0x18 = local_c8.bufferSize;
+          *(uint *)pGVar14 = *(uint *)pGVar14 | 1;
+          *(void **)&pGVar14->field_0x160 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x168 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 1;
+          *(void **)&pGVar14->field_0x2b0 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x2b8 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0x8 = *(uint *)&pGVar14->field_0x8 | 1;
+          *(void **)&pGVar14->field_0x400 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x408 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0xc = *(uint *)&pGVar14->field_0xc | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_108);
-        local_f8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar10) {
-          uVar15 = (uint)uVar19 & 0x3ff;
-          R_SetBspPatchConstantBuffer(&local_f8,uVar15);
-          local_f8 = *param_2;
+        pGVar14 = context->state;
+        uVar13 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar14,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar13;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,(GfxConstantBufferDesc *)local_108);
+        local_f8 = *context;
+        ((GfxConstantBuffer *)&pGVar14->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar14 = *(uint *)pGVar14 | 0x200;
+        *(undefined8 *)&pGVar14->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 0x200;
+        if (bVar8) {
+          uVar13 = (uint)uVar17 & 0x3ff;
+          R_SetBspPatchConstantBuffer(&local_f8,uVar13);
+          local_f8 = *context;
           R_DrawIndirectBspTris
                     (&local_f8,
-                     (GfxTessellationMode)(uVar18 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar15);
+                     (GfxTessellationMode)(uVar16 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar13);
         }
         else {
-          R_DrawBspTris(&local_f8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_f8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar19 = PVar2.p0;
-      uVar18 = PVar2.p1;
-      local_d8 = uVar19;
-      if ((uVar18 != local_b0) || ((uVar19 & 0xe004000003fffc00) != local_a8)) break;
-      pGVar16 = param_2->state;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) break;
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar17 = PVar2.p0;
+      uVar16 = PVar2.p1;
+      local_d8 = uVar17;
+      if ((uVar16 != local_b0) || ((uVar17 & 0xe004000003fffc00) != local_a8)) break;
+      pGVar14 = context->state;
+      iVar10 = R_CheckReserveBuffers(pGVar14);
+      if (iVar10 == 0) break;
     }
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -3670,7 +3675,7 @@ void __cdecl R_DrawBModelSurf_Internal<44>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -3678,23 +3683,23 @@ void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  GfxCmdBufState *pGVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   uint local_114;
   undefined1 local_108 [16];
@@ -3712,55 +3717,55 @@ void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar4 = context->source;
+  pGVar14 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar16,0x23);
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
+  R_SetPrimType(pGVar14,0x23);
+  if (pGVar14->vertDeclType != VERTDECL_NULL) {
+    pGVar14->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_e8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
+  pGVar14->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar19 = auVar1._0_8_;
-  uVar18 = auVar1._8_8_;
-  local_a8 = uVar19 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_d8 = uVar19;
-  local_b0 = uVar18;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar17 = auVar1._0_8_;
+  uVar16 = auVar1._8_8_;
+  local_a8 = uVar17 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_d8 = uVar17;
+  local_b0 = uVar16;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar14,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar14->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_114 = 0xffffffff;
   local_e0 = 0;
-  iVar12 = R_CheckReserveBuffers(pGVar16);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  iVar10 = R_CheckReserveBuffers(pGVar14);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar16->field_0x9c8;
-      local_f8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar19 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar14->field_0x9c8;
+      local_f8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -3769,57 +3774,57 @@ void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar5) == 0) {
+      uVar15 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar15 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar15 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
+      surf = *(GfxSurface **)(uVar15 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar16 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
         if (local_114 != uVar3) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+          pGVar14 = context->state;
+          if (pGVar14 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar14->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar14->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar16,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar14,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
-          uVar19 = local_d8;
+                    (pGVar14,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
+          uVar17 = local_d8;
         }
         local_114 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar17 + 0x1b4e00 + lVar5);
-        if (local_e8 == lVar7) {
-          if (local_e0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar5)) {
+        lVar6 = *(longlong *)(uVar15 + 0x1b4e00 + lVar5);
+        if (local_e8 == lVar6) {
+          if (local_e0 != *(longlong *)(uVar15 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -3828,80 +3833,80 @@ void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_e0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar5);
-          local_e8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar5);
-          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar14 = context->state;
+          local_e0 = *(longlong *)(uVar15 + 0x1b4e10 + lVar5);
+          local_e8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar14,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar15 + 0x1b4e00 + lVar5);
+          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_c8.bufferSize = 0x20;
-          local_c8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_c8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_c8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_c8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (local_c8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,&local_c8);
+          (*(GfxConstantBuffer (*) [14])&pGVar14->field_0x10)[0]._padding_ =
                (longlong)local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_c8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
-          *(void **)&pGVar16->field_0x2b0 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x2b8 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0x8 = *(uint *)&pGVar16->field_0x8 | 1;
-          *(void **)&pGVar16->field_0x400 = local_c8.bufferData;
-          *(uint *)&pGVar16->field_0x408 = local_c8.bufferSize;
-          *(uint *)&pGVar16->field_0xc = *(uint *)&pGVar16->field_0xc | 1;
+          *(uint *)&pGVar14->field_0x18 = local_c8.bufferSize;
+          *(uint *)pGVar14 = *(uint *)pGVar14 | 1;
+          *(void **)&pGVar14->field_0x160 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x168 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 1;
+          *(void **)&pGVar14->field_0x2b0 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x2b8 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0x8 = *(uint *)&pGVar14->field_0x8 | 1;
+          *(void **)&pGVar14->field_0x400 = local_c8.bufferData;
+          *(uint *)&pGVar14->field_0x408 = local_c8.bufferSize;
+          *(uint *)&pGVar14->field_0xc = *(uint *)&pGVar14->field_0xc | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_108);
-        local_f8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar10) {
-          uVar15 = (uint)uVar19 & 0x3ff;
-          R_SetBspPatchConstantBuffer(&local_f8,uVar15);
-          local_f8 = *param_2;
+        pGVar14 = context->state;
+        uVar13 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar14,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar13;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar14,(GfxConstantBufferDesc *)local_108);
+        local_f8 = *context;
+        ((GfxConstantBuffer *)&pGVar14->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar14 = *(uint *)pGVar14 | 0x200;
+        *(undefined8 *)&pGVar14->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar14->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar14->field_0x4 = *(uint *)&pGVar14->field_0x4 | 0x200;
+        if (bVar8) {
+          uVar13 = (uint)uVar17 & 0x3ff;
+          R_SetBspPatchConstantBuffer(&local_f8,uVar13);
+          local_f8 = *context;
           R_DrawIndirectBspTris
                     (&local_f8,
-                     (GfxTessellationMode)(uVar18 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar15);
+                     (GfxTessellationMode)(uVar16 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar13);
         }
         else {
-          R_DrawBspTris(&local_f8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_f8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar19 = PVar2.p0;
-      uVar18 = PVar2.p1;
-      local_d8 = uVar19;
-      if ((uVar18 != local_b0) || ((uVar19 & 0xe004000003fffc00) != local_a8)) break;
-      pGVar16 = param_2->state;
-      iVar12 = R_CheckReserveBuffers(pGVar16);
-      if (iVar12 == 0) break;
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar17 = PVar2.p0;
+      uVar16 = PVar2.p1;
+      local_d8 = uVar17;
+      if ((uVar16 != local_b0) || ((uVar17 & 0xe004000003fffc00) != local_a8)) break;
+      pGVar14 = context->state;
+      iVar10 = R_CheckReserveBuffers(pGVar14);
+      if (iVar10 == 0) break;
     }
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -3927,32 +3932,32 @@ void __cdecl R_DrawBModelSurf_Internal<45>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
   Packed128 PVar2;
   GfxCmdBufSourceState *pGVar3;
   longlong lVar4;
-  GfxSurface *pGVar5;
-  longlong lVar6;
-  GfxDrawSurf *pGVar7;
+  GfxSurface *surf;
+  longlong lVar5;
+  GfxDrawSurf *pGVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  ushort uVar10;
-  int iVar11;
-  GfxWorldDrawVerts *pGVar12;
-  GfxConstantBufferDesc *pGVar13;
+  ushort uVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  GfxCmdBufState *pGVar16;
-  ulonglong uVar17;
-  vec4_t *pvVar18;
-  ulonglong uVar19;
-  GfxVelocityInstanceData *pGVar20;
+  GfxCmdBufState *pGVar15;
+  ulonglong uVar16;
+  vec4_t *pvVar17;
+  ulonglong uVar18;
+  GfxVelocityInstanceData *instanceData;
+  undefined1 auVar19 [64];
+  float fVar20;
   undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [64];
   undefined1 auStackY_178 [32];
   undefined1 local_118 [16];
   GfxCmdBufContext local_108;
@@ -3970,55 +3975,55 @@ void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_178;
-  pGVar3 = param_2->source;
-  pGVar16 = param_2->state;
+  pGVar3 = context->source;
+  pGVar15 = context->state;
   pGVar3->objectPlacement = (GfxPlacement *)0x3;
   pGVar3->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  local_c8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar16,0x23);
-  if (pGVar16->vertDeclType != VERTDECL_NULL) {
-    pGVar16->pipelineStateDirty = true;
+  local_c8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
+  R_SetPrimType(pGVar15,0x23);
+  if (pGVar15->vertDeclType != VERTDECL_NULL) {
+    pGVar15->pipelineStateDirty = true;
   }
-  local_118._0_8_ = param_2->source;
-  local_118._8_8_ = param_2->state;
+  local_118._0_8_ = context->source;
+  local_118._8_8_ = context->state;
   local_f8 = 0;
-  pGVar16->vertDeclType = VERTDECL_NULL;
+  pGVar15->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_118,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_118._0_8_ = param_2->source;
-  local_118._8_8_ = param_2->state;
+  local_118._0_8_ = context->source;
+  local_118._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_118,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar21 = ZEXT1664(auVar1);
-  uVar17 = auVar1._0_8_;
-  uVar19 = auVar1._8_8_;
-  local_b8 = uVar17 & 0xe004000003fffc00;
-  uVar14 = auVar1._10_4_ & 7;
-  local_e8 = uVar17;
-  local_c0 = uVar19;
-  if (((uVar14 - 1 & 0xfffffffc) == 0) && (uVar14 != 2)) {
-    bVar8 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar19 = ZEXT1664(auVar1);
+  uVar16 = auVar1._0_8_;
+  uVar18 = auVar1._8_8_;
+  local_b8 = uVar16 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_e8 = uVar16;
+  local_c0 = uVar18;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar7 = true;
     R_SetIndicesWithType
-              (pGVar16,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar16->field_0x9c8 + 0x1060) + 8),
+              (pGVar15,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar15->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar8 = false;
+    bVar7 = false;
   }
   local_f0 = 0;
-  uVar14 = 0xffffffff;
-  iVar11 = R_CheckReserveBuffers(pGVar16);
-  if (iVar11 != 0) {
-    fVar22 = 4096.0;
-    auVar23 = ZEXT464(0x3f800000);
+  uVar13 = 0xffffffff;
+  iVar10 = R_CheckReserveBuffers(pGVar15);
+  if (iVar10 != 0) {
+    fVar20 = 4096.0;
+    auVar21 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar4 = *(longlong *)&pGVar16->field_0x9c8;
-      local_108 = auVar21._0_16_;
-      if (0x3ffff < ((uint)(uVar17 >> 0x18) & 0x3fffffc)) {
+      lVar4 = *(longlong *)&pGVar15->field_0x9c8;
+      local_108 = auVar19._0_16_;
+      if (0x3ffff < ((uint)(uVar16 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -4027,56 +4032,56 @@ void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar17 = (ulonglong)(auVar21._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar17 + 0x1b4e08 + lVar4) == 0) {
+      uVar16 = (ulonglong)(auVar19._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar16 + 0x1b4e08 + lVar4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar17 + 0x1b4e00 + lVar4) == 0) {
+      if (*(longlong *)(uVar16 + 0x1b4e00 + lVar4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar5 = *(GfxSurface **)(uVar17 + 0x1b4e08 + lVar4);
-      if ((rg.drawTessellatedWorld != false) || ((uVar19 & 0x70000) == 0)) {
-        uVar10 = pGVar5->transientZone;
-        if (uVar14 != uVar10) {
-          pGVar16 = param_2->state;
-          if (pGVar16 == (GfxCmdBufState *)0x0) {
+      surf = *(GfxSurface **)(uVar16 + 0x1b4e08 + lVar4);
+      if ((rg.drawTessellatedWorld != false) || ((uVar18 & 0x70000) == 0)) {
+        uVar9 = surf->transientZone;
+        if (uVar13 != uVar9) {
+          pGVar15 = context->state;
+          if (pGVar15 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar16->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar15->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar12 = R_GetWorldDrawVertsFromSurface
-                              (pGVar5,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar16->field_0x9c8 + 0x169dc0));
-          if (pGVar12 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar15->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar8) {
-            R_SetIndicesWithType(pGVar16,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar7) {
+            R_SetIndicesWithType(pGVar15,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar12->posBuffer)._padding_);
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar16,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar12->auxBuffer)._padding_);
-          uVar10 = pGVar5->transientZone;
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar9 = surf->transientZone;
         }
-        uVar14 = (uint)uVar10;
-        lVar6 = *(longlong *)(uVar17 + 0x1b4e00 + lVar4);
-        if (local_f8 == lVar6) {
-          if (local_f0 != *(longlong *)(uVar17 + 0x1b4e10 + lVar4)) {
+        uVar13 = (uint)uVar9;
+        lVar5 = *(longlong *)(uVar16 + 0x1b4e00 + lVar4);
+        if (local_f8 == lVar5) {
+          if (local_f0 != *(longlong *)(uVar16 + 0x1b4e10 + lVar4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -4085,91 +4090,91 @@ void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar16 = param_2->state;
-          local_f0 = *(longlong *)(uVar17 + 0x1b4e10 + lVar4);
-          local_f8 = lVar6;
-          pGVar13 = R_AllocateConstantBufferBegin
-                              (&local_b0,(CmdBufState *)pGVar16,CBUFFER_GENERIC,0x50);
-          pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar4);
-          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar13->bufferSize >> 0x20,0);
+          pGVar15 = context->state;
+          local_f0 = *(longlong *)(uVar16 + 0x1b4e10 + lVar4);
+          local_f8 = lVar5;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_b0,(CmdBufState *)pGVar15,CBUFFER_GENERIC,0x50);
+          pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar4);
+          local_d8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_d8.bufferSize = 0x40;
-          pGVar20 = (GfxVelocityInstanceData *)
-                    ((longlong)pGVar13->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_90.v[0] = (int)(fVar22 * pvVar18[1].v[0]);
-          local_90.v[1] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x14));
-          local_90.v[2] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x18));
-          local_d8.bufferData = pGVar20;
+          instanceData = (GfxVelocityInstanceData *)
+                         ((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_90.v[0] = (int)(fVar20 * pvVar17[1].v[0]);
+          local_90.v[1] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x14));
+          local_90.v[2] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x18));
+          local_d8.bufferData = instanceData;
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    ((GfxBaseInstanceData *)pGVar20,&local_90,pvVar18,auVar23._0_4_);
-          pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e10 + lVar4);
-          if (pvVar18 == (vec4_t *)0x0) {
-            pvVar18 = *(vec4_t **)(uVar17 + 0x1b4e00 + lVar4);
+                    ((GfxBaseInstanceData *)instanceData,&local_90,pvVar17,auVar21._0_4_);
+          pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e10 + lVar4);
+          if (pvVar17 == (vec4_t *)0x0) {
+            pvVar17 = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar4);
           }
-          local_80.v[0] = (int)(fVar22 * pvVar18[1].v[0]);
-          local_80.v[1] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x14));
-          local_80.v[2] = (int)(fVar22 * *(float *)((longlong)pvVar18 + 0x18));
+          local_80.v[0] = (int)(fVar20 * pvVar17[1].v[0]);
+          local_80.v[1] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x14));
+          local_80.v[2] = (int)(fVar20 * *(float *)((longlong)pvVar17 + 0x18));
           R_SetPrecisePrevWorldMatrixInstanceDataFromPrecise
-                    (pGVar20,&local_80,pvVar18,auVar23._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,&local_d8);
-          (*(GfxConstantBuffer (*) [14])&pGVar16->field_0x10)[0]._padding_ =
+                    (instanceData,&local_80,pvVar17,auVar21._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,&local_d8);
+          (*(GfxConstantBuffer (*) [14])&pGVar15->field_0x10)[0]._padding_ =
                (longlong)local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x18 = local_d8.bufferSize;
-          *(uint *)pGVar16 = *(uint *)pGVar16 | 1;
-          *(void **)&pGVar16->field_0x160 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x168 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 1;
-          *(void **)&pGVar16->field_0x2b0 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x2b8 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0x8 = *(uint *)&pGVar16->field_0x8 | 1;
-          *(void **)&pGVar16->field_0x400 = local_d8.bufferData;
-          *(uint *)&pGVar16->field_0x408 = local_d8.bufferSize;
-          *(uint *)&pGVar16->field_0xc = *(uint *)&pGVar16->field_0xc | 1;
+          *(uint *)&pGVar15->field_0x18 = local_d8.bufferSize;
+          *(uint *)pGVar15 = *(uint *)pGVar15 | 1;
+          *(void **)&pGVar15->field_0x160 = local_d8.bufferData;
+          *(uint *)&pGVar15->field_0x168 = local_d8.bufferSize;
+          *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 1;
+          *(void **)&pGVar15->field_0x2b0 = local_d8.bufferData;
+          *(uint *)&pGVar15->field_0x2b8 = local_d8.bufferSize;
+          *(uint *)&pGVar15->field_0x8 = *(uint *)&pGVar15->field_0x8 | 1;
+          *(void **)&pGVar15->field_0x400 = local_d8.bufferData;
+          *(uint *)&pGVar15->field_0x408 = local_d8.bufferSize;
+          *(uint *)&pGVar15->field_0xc = *(uint *)&pGVar15->field_0xc | 1;
         }
-        pGVar16 = param_2->state;
-        uVar15 = pGVar5->surfDataIndex;
-        pGVar13 = R_AllocateConstantBufferBegin
-                            (&local_a0,(CmdBufState *)pGVar16,CBUFFER_BSP_SURFACE_INDEX,4);
-        local_118._0_8_ = pGVar13->bufferData;
-        local_118._8_8_ = *(undefined8 *)&pGVar13->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_118._0_8_)->matrices).matrix[0].m = uVar15;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar16,(GfxConstantBufferDesc *)local_118);
-        local_108 = *param_2;
-        ((GfxConstantBuffer *)&pGVar16->field_0xe8)->_padding_ = local_118._0_8_;
-        *(undefined4 *)&pGVar16->field_0xf0 = local_118._8_4_;
-        *(uint *)pGVar16 = *(uint *)pGVar16 | 0x200;
-        *(undefined8 *)&pGVar16->field_0x238 = local_118._0_8_;
-        *(undefined4 *)&pGVar16->field_0x240 = local_118._8_4_;
-        *(uint *)&pGVar16->field_0x4 = *(uint *)&pGVar16->field_0x4 | 0x200;
-        if (bVar8) {
-          uVar15 = (uint)local_e8 & 0x3ff;
-          R_SetBspPatchConstantBuffer(&local_108,uVar15);
-          local_108 = *param_2;
+        pGVar15 = context->state;
+        uVar14 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_a0,(CmdBufState *)pGVar15,CBUFFER_BSP_SURFACE_INDEX,4);
+        local_118._0_8_ = pGVar12->bufferData;
+        local_118._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_118._0_8_)->matrices).matrix[0].m = uVar14;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,(GfxConstantBufferDesc *)local_118);
+        local_108 = *context;
+        ((GfxConstantBuffer *)&pGVar15->field_0xe8)->_padding_ = local_118._0_8_;
+        *(undefined4 *)&pGVar15->field_0xf0 = local_118._8_4_;
+        *(uint *)pGVar15 = *(uint *)pGVar15 | 0x200;
+        *(undefined8 *)&pGVar15->field_0x238 = local_118._0_8_;
+        *(undefined4 *)&pGVar15->field_0x240 = local_118._8_4_;
+        *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 0x200;
+        if (bVar7) {
+          uVar14 = (uint)local_e8 & 0x3ff;
+          R_SetBspPatchConstantBuffer(&local_108,uVar14);
+          local_108 = *context;
           R_DrawIndirectBspTris
                     (&local_108,
-                     (GfxTessellationMode)(uVar19 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar15);
+                     (GfxTessellationMode)(uVar18 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar14);
         }
         else {
-          R_DrawBspTris(&local_108,(uint)(pGVar5->tris).vertexCount,(uint)(pGVar5->tris).triCount,
-                        (pGVar5->tris).baseIndex);
+          R_DrawBspTris(&local_108,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar7 = local_c8->current;
-      local_c8->current = pGVar7 + 1;
-      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_c8);
-      if (bVar9) break;
-      PVar2 = pGVar7[1].packed;
-      auVar21 = ZEXT1664((undefined1  [16])PVar2);
-      uVar17 = PVar2.p0;
-      uVar19 = PVar2.p1;
-      local_e8 = uVar17;
-      if ((uVar19 != local_c0) || ((uVar17 & 0xe004000003fffc00) != local_b8)) break;
-      pGVar16 = param_2->state;
-      iVar11 = R_CheckReserveBuffers(pGVar16);
-      if (iVar11 == 0) break;
+      pGVar6 = local_c8->current;
+      local_c8->current = pGVar6 + 1;
+      bVar8 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_c8);
+      if (bVar8) break;
+      PVar2 = pGVar6[1].packed;
+      auVar19 = ZEXT1664((undefined1  [16])PVar2);
+      uVar16 = PVar2.p0;
+      uVar18 = PVar2.p1;
+      local_e8 = uVar16;
+      if ((uVar18 != local_c0) || ((uVar16 & 0xe004000003fffc00) != local_b8)) break;
+      pGVar15 = context->state;
+      iVar10 = R_CheckReserveBuffers(pGVar15);
+      if (iVar10 == 0) break;
     }
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -4195,7 +4200,7 @@ void __cdecl R_DrawBModelSurf_Internal<46>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
   undefined1 auVar1 [16];
@@ -4203,23 +4208,23 @@ void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ushort uVar3;
   GfxCmdBufSourceState *pGVar4;
   longlong lVar5;
-  GfxSurface *pGVar6;
-  longlong lVar7;
-  vec4_t *pvVar8;
-  GfxDrawSurf *pGVar9;
-  bool bVar10;
-  bool bVar11;
-  int iVar12;
-  GfxWorldDrawVerts *pGVar13;
-  GfxConstantBufferDesc *pGVar14;
-  uint uVar15;
-  uint uVar16;
-  GfxCmdBufState *pGVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  GfxSurface *surf;
+  longlong lVar6;
+  vec4_t *orientation;
+  GfxDrawSurf *pGVar7;
+  bool bVar8;
+  bool bVar9;
+  int iVar10;
+  GfxWorldDrawVerts *pGVar11;
+  GfxConstantBufferDesc *pGVar12;
+  uint uVar13;
+  uint uVar14;
+  GfxCmdBufState *pGVar15;
+  ulonglong uVar16;
+  ulonglong uVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
   undefined1 auStackY_168 [32];
   undefined1 local_108 [16];
   GfxCmdBufContext local_f8;
@@ -4236,55 +4241,55 @@ void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufCon
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  pGVar4 = param_2->source;
-  pGVar17 = param_2->state;
+  pGVar4 = context->source;
+  pGVar15 = context->state;
   pGVar4->objectPlacement = (GfxPlacement *)0x3;
   pGVar4->objectPlacementPrevFrame = (GfxPlacement *)0x4;
-  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar17,0x23);
-  if (pGVar17->vertDeclType != VERTDECL_NULL) {
-    pGVar17->pipelineStateDirty = true;
+  local_b8 = (GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)drawSurfIter;
+  R_SetPrimType(pGVar15,0x23);
+  if (pGVar15->vertDeclType != VERTDECL_NULL) {
+    pGVar15->pipelineStateDirty = true;
   }
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   local_e8 = 0;
-  pGVar17->vertDeclType = VERTDECL_NULL;
+  pGVar15->vertDeclType = VERTDECL_NULL;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(627)");
-  local_108._0_8_ = param_2->source;
-  local_108._8_8_ = param_2->state;
+  local_108._0_8_ = context->source;
+  local_108._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp(628)");
-  auVar1 = **(undefined1 (**) [16])param_1;
-  auVar20 = ZEXT1664(auVar1);
-  uVar18 = auVar1._0_8_;
-  uVar19 = auVar1._8_8_;
-  local_a8 = uVar18 & 0xe004000003fffc00;
-  uVar15 = auVar1._10_4_ & 7;
-  local_d8 = uVar18;
-  local_b0 = uVar19;
-  if (((uVar15 - 1 & 0xfffffffc) == 0) && (uVar15 != 2)) {
-    bVar10 = true;
+  auVar1 = **(undefined1 (**) [16])drawSurfIter;
+  auVar18 = ZEXT1664(auVar1);
+  uVar16 = auVar1._0_8_;
+  uVar17 = auVar1._8_8_;
+  local_a8 = uVar16 & 0xe004000003fffc00;
+  uVar13 = auVar1._10_4_ & 7;
+  local_d8 = uVar16;
+  local_b0 = uVar17;
+  if (((uVar13 - 1 & 0xfffffffc) == 0) && (uVar13 != 2)) {
+    bVar8 = true;
     R_SetIndicesWithType
-              (pGVar17,*(ID3D12Resource **)
-                        (*(longlong *)(*(longlong *)&pGVar17->field_0x9c8 + 0x1060) + 8),
+              (pGVar15,*(ID3D12Resource **)
+                        (*(longlong *)(*(longlong *)&pGVar15->field_0x9c8 + 0x1060) + 8),
                DXGI_FORMAT_R32_UINT);
   }
   else {
-    bVar10 = false;
+    bVar8 = false;
   }
   local_e0 = 0;
-  uVar15 = 0xffffffff;
-  iVar12 = R_CheckReserveBuffers(pGVar17);
-  if (iVar12 != 0) {
-    fVar21 = 4096.0;
-    auVar22 = ZEXT464(0x3f800000);
+  uVar13 = 0xffffffff;
+  iVar10 = R_CheckReserveBuffers(pGVar15);
+  if (iVar10 != 0) {
+    fVar19 = 4096.0;
+    auVar20 = ZEXT464(0x3f800000);
     while( true ) {
-      lVar5 = *(longlong *)&pGVar17->field_0x9c8;
-      local_f8 = auVar20._0_16_;
-      if (0x3ffff < ((uint)(uVar18 >> 0x18) & 0x3fffffc)) {
+      lVar5 = *(longlong *)&pGVar15->field_0x9c8;
+      local_f8 = auVar18._0_16_;
+      if (0x3ffff < ((uint)(uVar16 >> 0x18) & 0x3fffffc)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf_inline.h",0xc,
                            ASSERT_TYPE_ASSERT,
@@ -4293,56 +4298,56 @@ void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufCon
                            "drawSurf.fields.objectId << 2 doesn\'t index ARRAY_COUNT( data->surfsBuffer )\n\t%i not in [0, %i)"
                           );
       }
-      uVar18 = (ulonglong)(auVar20._3_4_ & 0x3fffffc);
-      if (*(longlong *)(uVar18 + 0x1b4e08 + lVar5) == 0) {
+      uVar16 = (ulonglong)(auVar18._3_4_ & 0x3fffffc);
+      if (*(longlong *)(uVar16 + 0x1b4e08 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2af,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->surf)","%s");
       }
-      if (*(longlong *)(uVar18 + 0x1b4e00 + lVar5) == 0) {
+      if (*(longlong *)(uVar16 + 0x1b4e00 + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(bmodelSurf->placement)","%s");
       }
-      pGVar6 = *(GfxSurface **)(uVar18 + 0x1b4e08 + lVar5);
-      if ((rg.drawTessellatedWorld != false) || ((uVar19 & 0x70000) == 0)) {
-        uVar3 = pGVar6->transientZone;
-        if (uVar15 != uVar3) {
-          pGVar17 = param_2->state;
-          if (pGVar17 == (GfxCmdBufState *)0x0) {
+      surf = *(GfxSurface **)(uVar16 + 0x1b4e08 + lVar5);
+      if ((rg.drawTessellatedWorld != false) || ((uVar17 & 0x70000) == 0)) {
+        uVar3 = surf->transientZone;
+        if (uVar13 != uVar3) {
+          pGVar15 = context->state;
+          if (pGVar15 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x41,
                                ASSERT_TYPE_ASSERT,"(state)","%s");
           }
-          if (*(longlong *)&pGVar17->field_0x9c8 == 0) {
+          if (*(longlong *)&pGVar15->field_0x9c8 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x43,
                                ASSERT_TYPE_ASSERT,"(state->data)","%s");
           }
-          pGVar13 = R_GetWorldDrawVertsFromSurface
-                              (pGVar6,(GfxWorldTransientDrawContext *)
-                                      (*(longlong *)&pGVar17->field_0x9c8 + 0x169dc0));
-          if (pGVar13 == (GfxWorldDrawVerts *)0x0) {
+          pGVar11 = R_GetWorldDrawVertsFromSurface
+                              (surf,(GfxWorldTransientDrawContext *)
+                                    (*(longlong *)&pGVar15->field_0x9c8 + 0x169dc0));
+          if (pGVar11 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x48,
                                ASSERT_TYPE_ASSERT,"( ( drawVerts ) )",
                                "( surface->surfDataIndex ) = %u");
           }
-          if (!bVar10) {
-            R_SetIndicesWithType(pGVar17,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+          if (!bVar8) {
+            R_SetIndicesWithType(pGVar15,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
           }
           R_SetResourceInternal
-                    (pGVar17,GFX_SHADER_IMAGE_SET_VS,0xe,
-                     (GfxShaderBufferView *)&(pGVar13->posBuffer)._padding_);
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xe,
+                     (GfxShaderBufferView *)&(pGVar11->posBuffer)._padding_);
           R_SetResourceInternal
-                    (pGVar17,GFX_SHADER_IMAGE_SET_VS,0xf,
-                     (GfxShaderBufferView *)&(pGVar13->auxBuffer)._padding_);
-          uVar3 = pGVar6->transientZone;
+                    (pGVar15,GFX_SHADER_IMAGE_SET_VS,0xf,
+                     (GfxShaderBufferView *)&(pGVar11->auxBuffer)._padding_);
+          uVar3 = surf->transientZone;
         }
-        uVar15 = (uint)uVar3;
-        lVar7 = *(longlong *)(uVar18 + 0x1b4e00 + lVar5);
-        if (local_e8 == lVar7) {
-          if (local_e0 != *(longlong *)(uVar18 + 0x1b4e10 + lVar5)) {
+        uVar13 = (uint)uVar3;
+        lVar6 = *(longlong *)(uVar16 + 0x1b4e00 + lVar5);
+        if (local_e8 == lVar6) {
+          if (local_e0 != *(longlong *)(uVar16 + 0x1b4e10 + lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x2d3
                                ,ASSERT_TYPE_ASSERT,
@@ -4351,83 +4356,83 @@ void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufCon
           }
         }
         else {
-          pGVar17 = param_2->state;
-          local_e0 = *(longlong *)(uVar18 + 0x1b4e10 + lVar5);
-          local_e8 = lVar7;
-          pGVar14 = R_AllocateConstantBufferBegin
-                              (&local_a0,(CmdBufState *)pGVar17,CBUFFER_GENERIC,0x30);
-          pvVar8 = *(vec4_t **)(uVar18 + 0x1b4e00 + lVar5);
-          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar14->bufferSize >> 0x20,0);
+          pGVar15 = context->state;
+          local_e0 = *(longlong *)(uVar16 + 0x1b4e10 + lVar5);
+          local_e8 = lVar6;
+          pGVar12 = R_AllocateConstantBufferBegin
+                              (&local_a0,(CmdBufState *)pGVar15,CBUFFER_GENERIC,0x30);
+          orientation = *(vec4_t **)(uVar16 + 0x1b4e00 + lVar5);
+          local_c8._12_4_ = SUB84((ulonglong)*(undefined8 *)&pGVar12->bufferSize >> 0x20,0);
           local_c8.bufferSize = 0x20;
-          local_c8.bufferData = (void *)((longlong)pGVar14->bufferData + 0xfU & 0xfffffffffffffff0);
-          local_80.v[0] = (int)(fVar21 * pvVar8[1].v[0]);
-          local_80.v[1] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x14));
-          local_80.v[2] = (int)(fVar21 * *(float *)((longlong)pvVar8 + 0x18));
+          local_c8.bufferData = (void *)((longlong)pGVar12->bufferData + 0xfU & 0xfffffffffffffff0);
+          local_80.v[0] = (int)(fVar19 * orientation[1].v[0]);
+          local_80.v[1] = (int)(fVar19 * *(float *)((longlong)orientation + 0x14));
+          local_80.v[2] = (int)(fVar19 * *(float *)((longlong)orientation + 0x18));
           R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                    (local_c8.bufferData,&local_80,pvVar8,auVar22._0_4_);
-          R_AllocateConstantBufferEnd((CmdBufState *)pGVar17,&local_c8);
-          (*(GfxConstantBuffer (*) [14])&pGVar17->field_0x10)[0]._padding_ =
+                    (local_c8.bufferData,&local_80,orientation,auVar20._0_4_);
+          R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,&local_c8);
+          (*(GfxConstantBuffer (*) [14])&pGVar15->field_0x10)[0]._padding_ =
                (longlong)local_c8.bufferData;
-          *(uint *)&pGVar17->field_0x18 = local_c8.bufferSize;
-          *(uint *)pGVar17 = *(uint *)pGVar17 | 1;
-          *(void **)&pGVar17->field_0x160 = local_c8.bufferData;
-          *(uint *)&pGVar17->field_0x168 = local_c8.bufferSize;
-          *(uint *)&pGVar17->field_0x4 = *(uint *)&pGVar17->field_0x4 | 1;
-          *(void **)&pGVar17->field_0x2b0 = local_c8.bufferData;
-          *(uint *)&pGVar17->field_0x2b8 = local_c8.bufferSize;
-          *(uint *)&pGVar17->field_0x8 = *(uint *)&pGVar17->field_0x8 | 1;
-          *(void **)&pGVar17->field_0x400 = local_c8.bufferData;
-          *(uint *)&pGVar17->field_0x408 = local_c8.bufferSize;
-          *(uint *)&pGVar17->field_0xc = *(uint *)&pGVar17->field_0xc | 1;
+          *(uint *)&pGVar15->field_0x18 = local_c8.bufferSize;
+          *(uint *)pGVar15 = *(uint *)pGVar15 | 1;
+          *(void **)&pGVar15->field_0x160 = local_c8.bufferData;
+          *(uint *)&pGVar15->field_0x168 = local_c8.bufferSize;
+          *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 1;
+          *(void **)&pGVar15->field_0x2b0 = local_c8.bufferData;
+          *(uint *)&pGVar15->field_0x2b8 = local_c8.bufferSize;
+          *(uint *)&pGVar15->field_0x8 = *(uint *)&pGVar15->field_0x8 | 1;
+          *(void **)&pGVar15->field_0x400 = local_c8.bufferData;
+          *(uint *)&pGVar15->field_0x408 = local_c8.bufferSize;
+          *(uint *)&pGVar15->field_0xc = *(uint *)&pGVar15->field_0xc | 1;
         }
-        pGVar17 = param_2->state;
-        uVar3 = pGVar6->lightmapIndex;
-        uVar16 = pGVar6->surfDataIndex;
-        pGVar14 = R_AllocateConstantBufferBegin
-                            (&local_90,(CmdBufState *)pGVar17,CBUFFER_BSP_SURFACE_INDEX,8);
-        local_108._0_8_ = pGVar14->bufferData;
-        local_108._8_8_ = *(undefined8 *)&pGVar14->bufferSize;
-        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar16;
+        pGVar15 = context->state;
+        uVar3 = surf->lightmapIndex;
+        uVar14 = surf->surfDataIndex;
+        pGVar12 = R_AllocateConstantBufferBegin
+                            (&local_90,(CmdBufState *)pGVar15,CBUFFER_BSP_SURFACE_INDEX,8);
+        local_108._0_8_ = pGVar12->bufferData;
+        local_108._8_8_ = *(undefined8 *)&pGVar12->bufferSize;
+        *(uint *)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m = uVar14;
         *(uint *)((longlong)&(((GfxCmdBufSourceState *)local_108._0_8_)->matrices).matrix[0].m + 4)
              = (uint)uVar3;
-        R_AllocateConstantBufferEnd((CmdBufState *)pGVar17,(GfxConstantBufferDesc *)local_108);
-        local_f8 = *param_2;
-        ((GfxConstantBuffer *)&pGVar17->field_0xe8)->_padding_ = local_108._0_8_;
-        *(undefined4 *)&pGVar17->field_0xf0 = local_108._8_4_;
-        *(uint *)pGVar17 = *(uint *)pGVar17 | 0x200;
-        *(undefined8 *)&pGVar17->field_0x238 = local_108._0_8_;
-        *(undefined4 *)&pGVar17->field_0x240 = local_108._8_4_;
-        *(uint *)&pGVar17->field_0x4 = *(uint *)&pGVar17->field_0x4 | 0x200;
-        if (bVar10) {
-          uVar16 = (uint)local_d8 & 0x3ff;
-          R_SetBspPatchConstantBuffer(&local_f8,uVar16);
-          local_f8 = *param_2;
+        R_AllocateConstantBufferEnd((CmdBufState *)pGVar15,(GfxConstantBufferDesc *)local_108);
+        local_f8 = *context;
+        ((GfxConstantBuffer *)&pGVar15->field_0xe8)->_padding_ = local_108._0_8_;
+        *(undefined4 *)&pGVar15->field_0xf0 = local_108._8_4_;
+        *(uint *)pGVar15 = *(uint *)pGVar15 | 0x200;
+        *(undefined8 *)&pGVar15->field_0x238 = local_108._0_8_;
+        *(undefined4 *)&pGVar15->field_0x240 = local_108._8_4_;
+        *(uint *)&pGVar15->field_0x4 = *(uint *)&pGVar15->field_0x4 | 0x200;
+        if (bVar8) {
+          uVar14 = (uint)local_d8 & 0x3ff;
+          R_SetBspPatchConstantBuffer(&local_f8,uVar14);
+          local_f8 = *context;
           R_DrawIndirectBspTris
                     (&local_f8,
-                     (GfxTessellationMode)(uVar19 >> 0x10) &
-                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar16);
+                     (GfxTessellationMode)(uVar17 >> 0x10) &
+                     (TESSELLATION_NO_TESS_BUCKET|TESSELLATION_TESS_BUCKET),uVar14);
         }
         else {
-          R_DrawBspTris(&local_f8,(uint)(pGVar6->tris).vertexCount,(uint)(pGVar6->tris).triCount,
-                        (pGVar6->tris).baseIndex);
+          R_DrawBspTris(&local_f8,(uint)(surf->tris).vertexCount,(uint)(surf->tris).triCount,
+                        (surf->tris).baseIndex);
         }
       }
-      pGVar9 = local_b8->current;
-      local_b8->current = pGVar9 + 1;
-      bVar11 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
-      if (bVar11) break;
-      PVar2 = pGVar9[1].packed;
-      auVar20 = ZEXT1664((undefined1  [16])PVar2);
-      uVar18 = PVar2.p0;
-      uVar19 = PVar2.p1;
-      local_d8 = uVar18;
-      if ((uVar19 != local_b0) || ((uVar18 & 0xe004000003fffc00) != local_a8)) break;
-      pGVar17 = param_2->state;
-      iVar12 = R_CheckReserveBuffers(pGVar17);
-      if (iVar12 == 0) break;
+      pGVar7 = local_b8->current;
+      local_b8->current = pGVar7 + 1;
+      bVar9 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone(local_b8);
+      if (bVar9) break;
+      PVar2 = pGVar7[1].packed;
+      auVar18 = ZEXT1664((undefined1  [16])PVar2);
+      uVar16 = PVar2.p0;
+      uVar17 = PVar2.p1;
+      local_d8 = uVar16;
+      if ((uVar17 != local_b0) || ((uVar16 & 0xe004000003fffc00) != local_a8)) break;
+      pGVar15 = context->state;
+      iVar10 = R_CheckReserveBuffers(pGVar15);
+      if (iVar10 == 0) break;
     }
   }
-  R_SetPrimType(param_2->state,4);
+  R_SetPrimType(context->state,4);
   return;
 }
 
@@ -4442,24 +4447,24 @@ void __cdecl R_DrawBModelSurf_Internal<47>(GfxDrawSurfIter *param_1,GfxCmdBufCon
 
 void __cdecl
 R_SetResourceInternal
-          (GfxCmdBufState *param_1,GfxShaderImageSetStage param_2,uint param_3,
-          GfxShaderBufferView *param_4)
+          (GfxCmdBufState *state,GfxShaderImageSetStage imageSetID,uint resourceIndex,
+          GfxShaderBufferView *view)
 
 {
   GfxShaderResource *pGVar1;
   undefined8 uVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_3;
-  if (((*(int *)((longlong)param_1->shaderResourceViews[param_2] + uVar3 * 0x10 + 8) !=
-        *(int *)&param_4->field_0x8) ||
-      (*(longlong *)(param_1->shaderResourceViews[param_2] + uVar3) != *(longlong *)param_4)) ||
-     ((param_1->resourcesClear[param_2] >> ((ulonglong)param_3 & 0x3f) & 1) == 0)) {
-    param_1->resourcesDirty[param_2] = param_1->resourcesDirty[param_2] | 1L << (uVar3 & 0x3f);
-    param_1->resourcesClear[param_2] = param_1->resourcesClear[param_2] | 1L << (uVar3 & 0x3f);
-    uVar2 = *(undefined8 *)&param_4->field_0x8;
-    pGVar1 = param_1->shaderResourceViews[param_2] + uVar3;
-    *(undefined8 *)pGVar1 = *(undefined8 *)param_4;
+  uVar3 = (ulonglong)resourceIndex;
+  if (((*(int *)((longlong)state->shaderResourceViews[imageSetID] + uVar3 * 0x10 + 8) !=
+        *(int *)&view->field_0x8) ||
+      (*(longlong *)(state->shaderResourceViews[imageSetID] + uVar3) != *(longlong *)view)) ||
+     ((state->resourcesClear[imageSetID] >> ((ulonglong)resourceIndex & 0x3f) & 1) == 0)) {
+    state->resourcesDirty[imageSetID] = state->resourcesDirty[imageSetID] | 1L << (uVar3 & 0x3f);
+    state->resourcesClear[imageSetID] = state->resourcesClear[imageSetID] | 1L << (uVar3 & 0x3f);
+    uVar2 = *(undefined8 *)&view->field_0x8;
+    pGVar1 = state->shaderResourceViews[imageSetID] + uVar3;
+    *(undefined8 *)pGVar1 = *(undefined8 *)view;
     *(undefined8 *)((longlong)pGVar1 + 8) = uVar2;
   }
   return;
@@ -4483,71 +4488,71 @@ R_SetResourceInternal
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DrawBModelSurf(GfxDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawBModelSurf(GfxDrawSurfIter *drawSurfIter,GfxCmdBufContext *context)
 
 {
-  MaterialConstantLayout MVar1;
+  MaterialConstantLayout precompiledIndex;
   GfxCmdBufContext aGStack_28 [2];
   
   Profile_Begin(0x55);
-  if (param_1 == (GfxDrawSurfIter *)0x0) {
+  if (drawSurfIter == (GfxDrawSurfIter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_bsp.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(drawSurfIter)","%s");
   }
-  if (param_2->state != (GfxCmdBufState *)0x0) {
-    if (param_2->source != (GfxCmdBufSourceState *)0x0) {
-      MVar1 = param_2->state->technique->precompiledIndex;
-      switch(MVar1) {
+  if (context->state != (GfxCmdBufState *)0x0) {
+    if (context->source != (GfxCmdBufSourceState *)0x0) {
+      precompiledIndex = context->state->technique->precompiledIndex;
+      switch(precompiledIndex) {
       case MTL_CONSTANT_LAYOUT_BMODEL:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<39>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<39>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_AUX:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<40>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<40>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_AUX_QUERY:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<41>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<41>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_VEL:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<42>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<42>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_LIT_LMAP:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<43>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<43>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_TESS:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<44>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<44>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_TESS_QUERY:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<45>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<45>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_TESS_VEL:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<46>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<46>(drawSurfIter,aGStack_28);
         break;
       case MTL_CONSTANT_LAYOUT_BMODEL_TESS_LIT_LMAP:
-        aGStack_28[0].source = param_2->source;
-        aGStack_28[0].state = param_2->state;
-        R_DrawBModelSurf_Internal<47>(param_1,aGStack_28);
+        aGStack_28[0].source = context->source;
+        aGStack_28[0].state = context->state;
+        R_DrawBModelSurf_Internal<47>(drawSurfIter,aGStack_28);
         break;
       default:
-        R_GetConstantLayoutName(MVar1);
+        R_GetConstantLayoutName(precompiledIndex);
         R_WarnOncePerFrame(R_WARN_INVALID_MTL_CONSTANT_LAYOUT);
-        GfxDrawSurfIter::SkipToNextDrawGroup(param_1);
+        GfxDrawSurfIter::SkipToNextDrawGroup(drawSurfIter);
       }
       Profile_EndInternal((double *)0x0);
       return;

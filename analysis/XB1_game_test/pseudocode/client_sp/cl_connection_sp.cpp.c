@@ -5,10 +5,10 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ClConnectionSP * __thiscall
-ClConnectionSP::ClConnectionSP(ClConnectionSP *this,LocalClientNum_t param_1)
+ClConnectionSP::ClConnectionSP(ClConnectionSP *this,LocalClientNum_t localClientNum)
 
 {
-  ClConnection::ClConnection((ClConnection *)this,param_1);
+  ClConnection::ClConnection((ClConnection *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   (this->m_connectionData).field_0x14 = 0xff;
   *(undefined4 *)&(this->m_connectionData).field_0x20418 = 0;
@@ -22,35 +22,35 @@ ClConnectionSP::ClConnectionSP(ClConnectionSP *this,LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClConnectionSP::AllocateClientConnections(HunkUser *param_1,int param_2)
+void __cdecl ClConnectionSP::AllocateClientConnections(HunkUser *hunkUser,int maxLocalClients)
 
 {
   ClConnection *this;
-  LocalClientNum_t LVar1;
-  ClConnection **ppCVar2;
+  LocalClientNum_t localClientNum;
+  ClConnection **ppCVar1;
   
   if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::NONE)","%s");
   }
-  LVar1 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x22640,8,
+                     (hunkUser,(longlong)maxLocalClients * 0x22640,8,
                       "ClConnectionSP::AllocateClientConnections");
-    if (0 < param_2) {
-      ppCVar2 = ClConnection::ms_connections;
+    if (0 < maxLocalClients) {
+      ppCVar1 = ClConnection::ms_connections;
       do {
-        ClConnection::ClConnection(this,LVar1);
+        ClConnection::ClConnection(this,localClientNum);
         this->_padding_ = (longlong)&_vftable_;
         *(undefined1 *)((longlong)&this[2]._padding_ + 4) = 0xff;
         memset(this + 1,0,0x2262c);
-        *ppCVar2 = this;
-        ppCVar2 = ppCVar2 + 1;
+        *ppCVar1 = this;
+        ppCVar1 = ppCVar1 + 1;
         this = this + 0x2264;
-        LVar1 = LVar1 + LOCAL_CLIENT_1;
-      } while ((int)LVar1 < param_2);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < maxLocalClients);
     }
     ClConnection::ms_activeConnectionType = SP;
     return;
@@ -103,19 +103,19 @@ void __cdecl ClConnectionSP::FreeClientConnections(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClConnectionSP::ClearClientConnection(LocalClientNum_t param_1)
+void __cdecl ClConnectionSP::ClearClientConnection(LocalClientNum_t localClientNum)
 
 {
   ClConnection *this;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x40,
                        ASSERT_TYPE_ASSERT,
@@ -127,18 +127,18 @@ void __cdecl ClConnectionSP::ClearClientConnection(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::SP)","%s");
   }
-  this = ClConnection::ms_connections[(int)param_1];
+  this = ClConnection::ms_connections[(int)localClientNum];
   if (this == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(connectionBuffer)","%s");
   }
   (**(code **)this->_padding_)(this,0);
-  ClConnection::ClConnection(this,param_1);
+  ClConnection::ClConnection(this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   this[0x2042].m_localClientNum = LOCAL_CLIENT_0;
   memset(this + 1,0,0x2262c);
-  ClConnection::ms_connections[(int)param_1] = this;
+  ClConnection::ms_connections[(int)localClientNum] = this;
   return;
 }
 
@@ -178,7 +178,7 @@ void __thiscall ClConnectionSP::HandleReliableOverflow(ClConnectionSP *this)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall ClConnectionSP::AddReliableCommand(ClConnectionSP *this,char *param_1)
+void __thiscall ClConnectionSP::AddReliableCommand(ClConnectionSP *this,char *cmd)
 
 {
   longlong lVar1;
@@ -186,12 +186,12 @@ void __thiscall ClConnectionSP::AddReliableCommand(ClConnectionSP *this,char *pa
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*cmd == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(cmd[0])","%s");
@@ -211,11 +211,10 @@ void __thiscall ClConnectionSP::AddReliableCommand(ClConnectionSP *this,char *pa
       do {
         lVar1 = lVar4 + 1;
         lVar4 = lVar4 + 1;
-      } while (param_1[lVar1] != '\0');
+      } while (cmd[lVar1] != '\0');
       CircularEntryBuffer<128,131072,int,0>::SetDataAndType
                 ((CircularEntryBuffer<128,131072,int,0> *)&(this->m_connectionData).field_0x14,
-                 iVar3 + 1U & 0x7f,(uchar *)param_1,(int)lVar4 + 1,
-                 (this->m_connectionData).field_0x14);
+                 iVar3 + 1U & 0x7f,(uchar *)cmd,(int)lVar4 + 1,(this->m_connectionData).field_0x14);
       lVar4 = (ulonglong)(*(int *)&(this->m_connectionData).field_0x10 + 1U & 0x7f) * 8;
       if ((0x20000 < (uint)(*(int *)&(this->m_connectionData).field_0x20418 -
                            *(int *)(&(this->m_connectionData).field_0x18 + lVar4))) ||
@@ -232,7 +231,7 @@ void __thiscall ClConnectionSP::AddReliableCommand(ClConnectionSP *this,char *pa
 // 141AF1BE0  AddReliableBinaryCommand  (client_sp/cl_connection_sp.cpp:163)
 
 void __thiscall
-ClConnectionSP::AddReliableBinaryCommand(ClConnectionSP *this,uchar *param_1,int param_2)
+ClConnectionSP::AddReliableBinaryCommand(ClConnectionSP *this,uchar *cmd,int cmdSize)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -247,8 +246,7 @@ ClConnectionSP::AddReliableBinaryCommand(ClConnectionSP *this,uchar *param_1,int
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-ClConnectionSP::ConnectedPacketEvent
-          (ClConnectionSP *this,netadr_t *param_1,msg_t *param_2,int param_3)
+ClConnectionSP::ConnectedPacketEvent(ClConnectionSP *this,netadr_t *from,msg_t *msg,int time)
 
 {
   return false;
@@ -257,7 +255,7 @@ ClConnectionSP::ConnectedPacketEvent
 
 // 141AF2120  ConnectionLessPacketProfile  (client_sp/cl_connection_sp.cpp:178)
 
-void __thiscall ClConnectionSP::ConnectionLessPacketProfile(ClConnectionSP *this,int param_1)
+void __thiscall ClConnectionSP::ConnectionLessPacketProfile(ClConnectionSP *this,int iLength)
 
 {
   return;

@@ -4,29 +4,29 @@
 // global TOOM_SQR_CUTOFF 148741584 HighGlobal int (4)
 // global KARATSUBA_SQR_CUTOFF 14874157c HighGlobal int (4)
 
-int __cdecl mp_sqr(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_sqr(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   
-  iVar1 = param_1->used;
+  iVar1 = a->used;
   if (TOOM_SQR_CUTOFF <= iVar1) {
-    iVar1 = mp_toom_sqr(param_1,param_2);
-    param_2->sign = 0;
+    iVar1 = mp_toom_sqr(a,b);
+    b->sign = 0;
     return iVar1;
   }
   if (KARATSUBA_SQR_CUTOFF <= iVar1) {
-    iVar1 = mp_karatsuba_sqr(param_1,param_2);
-    param_2->sign = 0;
+    iVar1 = mp_karatsuba_sqr(a,b);
+    b->sign = 0;
     return iVar1;
   }
   if ((iVar1 * 2 < 0x1ff) && (iVar1 < 0x80)) {
-    iVar1 = fast_s_mp_sqr(param_1,param_2);
-    param_2->sign = 0;
+    iVar1 = fast_s_mp_sqr(a,b);
+    b->sign = 0;
     return iVar1;
   }
-  iVar1 = s_mp_sqr(param_1,param_2);
-  param_2->sign = 0;
+  iVar1 = s_mp_sqr(a,b);
+  b->sign = 0;
   return iVar1;
 }
 

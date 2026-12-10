@@ -2,10 +2,10 @@
 
 // 14261C2E0  DDL_LUA_IsUserdataValid  (lui/lui_ddl.cpp:21)
 
-bool __cdecl DDL_LUA_IsUserdataValid(DDLLuaUserData *param_1)
+bool __cdecl DDL_LUA_IsUserdataValid(DDLLuaUserData *userData)
 
 {
-  if (param_1 == (DDLLuaUserData *)0x0) {
+  if (userData == (DDLLuaUserData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(userData)","%s");
@@ -16,17 +16,17 @@ bool __cdecl DDL_LUA_IsUserdataValid(DDLLuaUserData *param_1)
 
 // 14261C260  DDL_LUA_IsUserdataContextValid  (lui/lui_ddl.cpp:33)
 
-bool __cdecl DDL_LUA_IsUserdataContextValid(DDLLuaUserData *param_1)
+bool __cdecl DDL_LUA_IsUserdataContextValid(DDLLuaUserData *userData)
 
 {
   DDLContext *pDVar1;
   
-  if (param_1 == (DDLLuaUserData *)0x0) {
+  if (userData == (DDLLuaUserData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(userData)","%s");
   }
-  pDVar1 = param_1->ddlContext;
+  pDVar1 = userData->ddlContext;
   if (((pDVar1 != (DDLContext *)0x0) && (pDVar1->buff != (void *)0x0)) && (0 < pDVar1->len)) {
     return true;
   }
@@ -36,58 +36,58 @@ bool __cdecl DDL_LUA_IsUserdataContextValid(DDLLuaUserData *param_1)
 
 // 14261D1F0  DDL_LuaCreateUserData  (lui/lui_ddl.cpp:43)
 
-void __cdecl DDL_LuaCreateUserData(lua_State *param_1,DDLState *param_2,DDLContext *param_3)
+void __cdecl DDL_LuaCreateUserData(lua_State *luaVM,DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
-  DDLState *pDVar3;
-  char *pcVar4;
+  DDLState *toState;
+  char *k;
   
-  pDVar3 = lua_newuserdata(param_1,0x28);
-  *(DDLContext **)(pDVar3 + 1) = param_3;
-  DDL_StateCopy(param_2,pDVar3);
-  pDVar1 = param_2->member;
+  toState = lua_newuserdata(luaVM,0x28);
+  *(DDLContext **)(toState + 1) = ddlContext;
+  DDL_StateCopy(state,toState);
+  pDVar1 = state->member;
   if (pDVar1 == (DDLMember *)0x0) {
-    if (param_2->offset != 0) {
+    if (state->offset != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x33,
                          ASSERT_TYPE_ASSERT,"(state->offset == 0)","%s");
     }
   }
   else {
-    if (((1 < pDVar1->arraySize) && (param_2->arrayIndex == -1)) && (pDVar1->enumIndex == -1)) {
-      pcVar4 = "ddlArrayMetatable";
+    if (((1 < pDVar1->arraySize) && (state->arrayIndex == -1)) && (pDVar1->enumIndex == -1)) {
+      k = "ddlArrayMetatable";
       goto LAB_14261d2a3;
     }
     if (pDVar1->type != 9) {
-      bVar2 = DDL_StateIsEnumArrayRoot(param_2);
-      pcVar4 = "ddlLeafMetatable";
+      bVar2 = DDL_StateIsEnumArrayRoot(state);
+      k = "ddlLeafMetatable";
       if (!bVar2) goto LAB_14261d2a3;
     }
   }
-  pcVar4 = "ddlParentMetatable";
+  k = "ddlParentMetatable";
 LAB_14261d2a3:
-  lua_getfield(param_1,-10000,pcVar4);
-  lua_setmetatable(param_1,-2);
+  lua_getfield(luaVM,-10000,k);
+  lua_setmetatable(luaVM,-2);
   return;
 }
 
 
 // 14261C6E0  DDL_LUA_ParentIndex  (lui/lui_ddl.cpp:75)
 
-int __cdecl DDL_LUA_ParentIndex(lua_State *param_1)
+int __cdecl DDL_LUA_ParentIndex(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = DDL_LUA_ParentIndex_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = DDL_LUA_ParentIndex_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -97,18 +97,18 @@ int __cdecl DDL_LUA_ParentIndex(lua_State *param_1)
 
 // 14261C740  DDL_LUA_ParentIndex_impl  (lui/lui_ddl.cpp:76)
 
-int __cdecl DDL_LUA_ParentIndex_impl(lua_State *param_1)
+int __cdecl DDL_LUA_ParentIndex_impl(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
+  DDLLuaUserData *userData;
   char *local_res10 [3];
   undefined1 local_28 [32];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if ((iVar3 != 2) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x4e,
@@ -117,7 +117,7 @@ int __cdecl DDL_LUA_ParentIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x4f,
@@ -126,7 +126,7 @@ int __cdecl DDL_LUA_ParentIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isstring(param_1,2);
+  iVar4 = lua_isstring(luaVM,2);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x50,
@@ -135,12 +135,12 @@ int __cdecl DDL_LUA_ParentIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(param_1,1), iVar3 != 0)) &&
-     (iVar3 = lua_isstring(param_1,2), iVar3 != 0)) {
-    pDVar5 = luaL_checkudata(param_1,1,"ddlParentMetatable");
-    bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
+  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) &&
+     (iVar3 = lua_isstring(luaVM,2), iVar3 != 0)) {
+    userData = luaL_checkudata(luaVM,1,"ddlParentMetatable");
+    bVar2 = DDL_LUA_IsUserdataValid(userData);
     if (bVar2) {
-      local_res10[0] = lua_tolstring(param_1,2,(ulong64 *)0x0);
+      local_res10[0] = lua_tolstring(luaVM,2,(ulong64 *)0x0);
       if (local_res10[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x59,
@@ -154,39 +154,39 @@ int __cdecl DDL_LUA_ParentIndex_impl(lua_State *param_1)
         iVar3 = (*pcVar1)();
         return iVar3;
       }
-      if (((pDVar5 != (DDLLuaUserData *)0x0) && (local_res10[0] != (char *)0x0)) &&
+      if (((userData != (DDLLuaUserData *)0x0) && (local_res10[0] != (char *)0x0)) &&
          (*local_res10[0] != '\0')) {
         local_28[0] = false;
         local_28._4_4_ = 0;
         local_28._8_4_ = -1;
         local_28._16_16_ = (undefined1  [16])0x0;
-        bVar2 = DDL_MoveToPath(&pDVar5->state,(DDLState *)local_28,1,local_res10);
+        bVar2 = DDL_MoveToPath(&userData->state,(DDLState *)local_28,1,local_res10);
         if (bVar2) {
-          DDL_LuaCreateUserData(param_1,(DDLState *)local_28,pDVar5->ddlContext);
+          DDL_LuaCreateUserData(luaVM,(DDLState *)local_28,userData->ddlContext);
           return 1;
         }
       }
     }
   }
   Com_PrintError(0xd,"Unable to get ddl state. Returning nil.\n");
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
   return 1;
 }
 
 
 // 14261C9D0  DDL_LUA_ParentToString  (lui/lui_ddl.cpp:111)
 
-int __cdecl DDL_LUA_ParentToString(lua_State *param_1)
+int __cdecl DDL_LUA_ParentToString(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  char *pcVar6;
+  DDLLuaUserData *userData;
+  char *str;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x72,"numArgs == 1")
@@ -197,7 +197,7 @@ int __cdecl DDL_LUA_ParentToString(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x73,
@@ -209,29 +209,29 @@ int __cdecl DDL_LUA_ParentToString(lua_State *param_1)
     }
   }
   if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlParentMetatable");
-      bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
+      userData = luaL_checkudata(luaVM,1,"ddlParentMetatable");
+      bVar2 = DDL_LUA_IsUserdataValid(userData);
       if (bVar2) {
-        if ((pDVar5->state).member == (DDLMember *)0x0) {
-          pcVar6 = va("DDL root for version %d {size %d}");
+        if ((userData->state).member == (DDLMember *)0x0) {
+          str = va("DDL root for version %d {size %d}");
         }
         else {
-          pcVar6 = va("DDL parent element {bit %d}");
+          str = va("DDL parent element {bit %d}");
         }
         goto LAB_14261caac;
       }
     }
   }
-  pcVar6 = "##DDL EVALUATION ERROR - DDL_LUA_ParentToString##";
+  str = "##DDL EVALUATION ERROR - DDL_LUA_ParentToString##";
 LAB_14261caac:
-  lua_pushstring(param_1,pcVar6);
-  iVar3 = lua_gettop(param_1);
+  lua_pushstring(luaVM,str);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -241,16 +241,16 @@ LAB_14261caac:
 
 // 14261BF70  DDL_LUA_ArrayLen  (lui/lui_ddl.cpp:147)
 
-int __cdecl DDL_LUA_ArrayLen(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayLen(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
+  DDLLuaUserData *userData;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x95,"numArgs == 2")
@@ -261,7 +261,7 @@ int __cdecl DDL_LUA_ArrayLen(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x96,
@@ -273,41 +273,41 @@ int __cdecl DDL_LUA_ArrayLen(lua_State *param_1)
     }
   }
   if (iVar3 == 2) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlArrayMetatable");
-      bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
+      userData = luaL_checkudata(luaVM,1,"ddlArrayMetatable");
+      bVar2 = DDL_LUA_IsUserdataValid(userData);
       if (bVar2) {
-        if (((pDVar5->state).member)->arraySize < 2) {
+        if (((userData->state).member)->arraySize < 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x9f,
                              ASSERT_TYPE_ASSERT,"(ddlUserData->state.member->arraySize > 1)","%s");
         }
-        lua_pushinteger(param_1,(longlong)((pDVar5->state).member)->arraySize);
+        lua_pushinteger(luaVM,(longlong)((userData->state).member)->arraySize);
         return 1;
       }
     }
   }
   Com_PrintError(0xd,"Unable to get array size. Returning nil.\n");
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
   return 1;
 }
 
 
 // 14261B870  DDL_LUA_ArrayIndex  (lui/lui_ddl.cpp:170)
 
-int __cdecl DDL_LUA_ArrayIndex(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayIndex(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = DDL_LUA_ArrayIndex_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = DDL_LUA_ArrayIndex_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -317,18 +317,18 @@ int __cdecl DDL_LUA_ArrayIndex(lua_State *param_1)
 
 // 14261B8D0  DDL_LUA_ArrayIndex_impl  (lui/lui_ddl.cpp:171)
 
-int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  long64 lVar6;
+  DDLLuaUserData *userData;
+  long64 val;
   undefined1 local_28 [32];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if ((iVar3 != 2) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xad,
@@ -337,7 +337,7 @@ int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xae,
@@ -346,7 +346,7 @@ int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isnumber(param_1,2);
+  iVar4 = lua_isnumber(luaVM,2);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xaf,
@@ -355,29 +355,29 @@ int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(param_1,1), iVar3 != 0)) &&
-     (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-    pDVar5 = luaL_checkudata(param_1,1,"ddlArrayMetatable");
-    bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
+  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) &&
+     (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+    userData = luaL_checkudata(luaVM,1,"ddlArrayMetatable");
+    bVar2 = DDL_LUA_IsUserdataValid(userData);
     if (bVar2) {
-      iVar3 = lua_isnumber(param_1,2);
+      iVar3 = lua_isnumber(luaVM,2);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xb7,
                            ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, 2 ))","%s");
       }
-      iVar3 = lua_isnumber(param_1,2);
+      iVar3 = lua_isnumber(luaVM,2);
       if (iVar3 != 0) {
-        lVar6 = lua_tointeger(param_1,2);
-        iVar3 = truncate_cast<int,__int64>(lVar6);
-        if (iVar3 < ((pDVar5->state).member)->arraySize) {
+        val = lua_tointeger(luaVM,2);
+        iVar3 = truncate_cast<int,__int64>(val);
+        if (iVar3 < ((userData->state).member)->arraySize) {
           local_28[0] = false;
           local_28._4_4_ = 0;
           local_28._8_4_ = -1;
           local_28._16_16_ = (undefined1  [16])0x0;
-          bVar2 = DDL_MoveToIndex(&pDVar5->state,(DDLState *)local_28,iVar3);
+          bVar2 = DDL_MoveToIndex(&userData->state,(DDLState *)local_28,iVar3);
           if (bVar2) {
-            DDL_LuaCreateUserData(param_1,(DDLState *)local_28,pDVar5->ddlContext);
+            DDL_LuaCreateUserData(luaVM,(DDLState *)local_28,userData->ddlContext);
             return 1;
           }
         }
@@ -385,24 +385,24 @@ int __cdecl DDL_LUA_ArrayIndex_impl(lua_State *param_1)
     }
   }
   Com_PrintError(0xd,"Unable to index ddl array. Returning nil.\n");
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
   return 1;
 }
 
 
 // 14261C100  DDL_LUA_ArrayToString  (lui/lui_ddl.cpp:209)
 
-int __cdecl DDL_LUA_ArrayToString(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayToString(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  char *pcVar6;
+  DDLLuaUserData *userData;
+  char *str;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xd4,"numArgs == 1")
@@ -413,7 +413,7 @@ int __cdecl DDL_LUA_ArrayToString(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xd5,
@@ -425,24 +425,24 @@ int __cdecl DDL_LUA_ArrayToString(lua_State *param_1)
     }
   }
   if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlArrayMetatable");
-      bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
-      if ((bVar2) && ((pDVar5->state).member != (DDLMember *)0x0)) {
-        pcVar6 = va("DDL array of %d elements {bit %d}");
+      userData = luaL_checkudata(luaVM,1,"ddlArrayMetatable");
+      bVar2 = DDL_LUA_IsUserdataValid(userData);
+      if ((bVar2) && ((userData->state).member != (DDLMember *)0x0)) {
+        str = va("DDL array of %d elements {bit %d}");
         goto LAB_14261c1ca;
       }
     }
   }
-  pcVar6 = "##DDL EVALUATION ERROR - DDL_LUA_ArrayToString##";
+  str = "##DDL EVALUATION ERROR - DDL_LUA_ArrayToString##";
 LAB_14261c1ca:
-  lua_pushstring(param_1,pcVar6);
-  iVar3 = lua_gettop(param_1);
+  lua_pushstring(luaVM,str);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -452,18 +452,18 @@ LAB_14261c1ca:
 
 // 14261BCB0  DDL_LUA_ArrayIteratorClosure  (lui/lui_ddl.cpp:232)
 
-int __cdecl DDL_LUA_ArrayIteratorClosure(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayIteratorClosure(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = DDL_LUA_ArrayIteratorClosure_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = DDL_LUA_ArrayIteratorClosure_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -473,23 +473,23 @@ int __cdecl DDL_LUA_ArrayIteratorClosure(lua_State *param_1)
 
 // 14261BD10  DDL_LUA_ArrayIteratorClosure_impl  (lui/lui_ddl.cpp:233)
 
-int __cdecl DDL_LUA_ArrayIteratorClosure_impl(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayIteratorClosure_impl(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
-  DDLLuaUserData *pDVar4;
-  long64 lVar5;
+  DDLLuaUserData *userData;
+  long64 lVar4;
   undefined1 local_28 [32];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(numArgs == 2)","%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if ((iVar3 == 0) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xec,
@@ -498,7 +498,7 @@ int __cdecl DDL_LUA_ArrayIteratorClosure_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(luaVM,2);
   if ((iVar3 == 0) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xed,
@@ -507,51 +507,51 @@ int __cdecl DDL_LUA_ArrayIteratorClosure_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar3 = lua_isuserdata(param_1,1);
-  if ((iVar3 != 0) && (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-    pDVar4 = luaL_checkudata(param_1,1,"ddlArrayMetatable");
-    bVar2 = DDL_LUA_IsUserdataValid(pDVar4);
+  iVar3 = lua_isuserdata(luaVM,1);
+  if ((iVar3 != 0) && (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+    userData = luaL_checkudata(luaVM,1,"ddlArrayMetatable");
+    bVar2 = DDL_LUA_IsUserdataValid(userData);
     if (bVar2) {
-      lVar5 = lua_tointeger(param_1,2);
-      iVar3 = truncate_cast<int,__int64>(lVar5 + 1);
+      lVar4 = lua_tointeger(luaVM,2);
+      iVar3 = truncate_cast<int,__int64>(lVar4 + 1);
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0xf7,
                            ASSERT_TYPE_ASSERT,"(index >= 0)","%s");
       }
-      if (iVar3 < ((pDVar4->state).member)->arraySize) {
+      if (iVar3 < ((userData->state).member)->arraySize) {
         local_28[0] = false;
         local_28._4_4_ = 0;
         local_28._8_4_ = -1;
         local_28._16_16_ = (undefined1  [16])0x0;
-        bVar2 = DDL_MoveToIndex(&pDVar4->state,(DDLState *)local_28,iVar3);
+        bVar2 = DDL_MoveToIndex(&userData->state,(DDLState *)local_28,iVar3);
         if (bVar2) {
-          lua_pushinteger(param_1,(longlong)iVar3);
-          DDL_LuaCreateUserData(param_1,(DDLState *)local_28,pDVar4->ddlContext);
+          lua_pushinteger(luaVM,(longlong)iVar3);
+          DDL_LuaCreateUserData(luaVM,(DDLState *)local_28,userData->ddlContext);
           return 2;
         }
       }
     }
   }
-  lua_pushnil(param_1);
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
+  lua_pushnil(luaVM);
   return 2;
 }
 
 
 // 14261BB30  DDL_LUA_ArrayIterator  (lui/lui_ddl.cpp:267)
 
-int __cdecl DDL_LUA_ArrayIterator(lua_State *param_1)
+int __cdecl DDL_LUA_ArrayIterator(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  int iVar6;
+  DDLLuaUserData *userData;
+  int iVar5;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x10e,"numArgs == 1"
@@ -562,8 +562,8 @@ int __cdecl DDL_LUA_ArrayIterator(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar6 = 1;
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar5 = 1;
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x10f,
@@ -575,38 +575,37 @@ int __cdecl DDL_LUA_ArrayIterator(lua_State *param_1)
     }
   }
   if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlArrayMetatable");
-      bVar2 = DDL_LUA_IsUserdataValid(pDVar5);
+      userData = luaL_checkudata(luaVM,1,"ddlArrayMetatable");
+      bVar2 = DDL_LUA_IsUserdataValid(userData);
       if (bVar2) {
-        lua_pushcclosure(param_1,DDL_LUA_ArrayIteratorClosure,0);
-        lua_pushvalue(param_1,1);
-        lua_pushinteger(param_1,-1);
-        iVar6 = 3;
+        lua_pushcclosure(luaVM,DDL_LUA_ArrayIteratorClosure,0);
+        lua_pushvalue(luaVM,1);
+        lua_pushinteger(luaVM,-1);
+        iVar5 = 3;
         goto LAB_14261bc23;
       }
     }
   }
   Com_PrintError(0xd,"Error setting up ddlpairs closure.\n");
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_14261bc23:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar6) {
-    lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 14261CE10  DDL_LUA_ValueLuaToDDL  (lui/lui_ddl.cpp:297)
 
-int __cdecl
-DDL_LUA_ValueLuaToDDL(lua_State *param_1,int param_2,DDLState *param_3,DDLValue *param_4)
+int __cdecl DDL_LUA_ValueLuaToDDL(lua_State *luaVM,int stackPos,DDLState *state,DDLValue *val)
 
 {
   double dVar1;
@@ -616,62 +615,62 @@ DDL_LUA_ValueLuaToDDL(lua_State *param_1,int param_2,DDLState *param_3,DDLValue 
   ulong64 uVar5;
   char *pcVar6;
   
-  if (param_3 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_3->member == (DDLMember *)0x0) {
+  if (state->member == (DDLMember *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",299,
                        ASSERT_TYPE_ASSERT,"(state->member)","%s");
   }
-  if (param_3->member->type == -1) {
+  if (state->member->type == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",300,
                        ASSERT_TYPE_ASSERT,"(state->member->type != DDL_INVALID_TYPE)","%s");
   }
-  if ((param_3->member != (DDLMember *)0x0) && (iVar2 = param_3->member->type, iVar2 != -1)) {
+  if ((state->member != (DDLMember *)0x0) && (iVar2 = state->member->type, iVar2 != -1)) {
     switch(iVar2) {
     case 0:
     case 1:
     case 3:
-      iVar2 = lua_isnumber(param_1,param_2);
+      iVar2 = lua_isnumber(luaVM,stackPos);
       if (iVar2 != 0) {
-        lVar4 = lua_tointeger(param_1,param_2);
+        lVar4 = lua_tointeger(luaVM,stackPos);
         iVar2 = truncate_cast<int,__int64>(lVar4);
 LAB_14261cf38:
-        param_4->intValue = iVar2;
+        val->intValue = iVar2;
         return 1;
       }
-      iVar2 = lua_type(param_1,param_2);
+      iVar2 = lua_type(luaVM,stackPos);
       if (iVar2 == 1) {
-        iVar2 = lua_toboolean(param_1,param_2);
-        param_4->intValue = iVar2;
+        iVar2 = lua_toboolean(luaVM,stackPos);
+        val->intValue = iVar2;
         return 1;
       }
       break;
     case 2:
-      iVar2 = lua_isstring(param_1,param_2);
+      iVar2 = lua_isstring(luaVM,stackPos);
       if (iVar2 != 0) {
-        pcVar6 = lua_tolstring(param_1,param_2,(ulong64 *)0x0);
+        pcVar6 = lua_tolstring(luaVM,stackPos,(ulong64 *)0x0);
         uVar3 = I_atoui(pcVar6);
-        param_4->uintValue = uVar3;
+        val->uintValue = uVar3;
         return 1;
       }
-      iVar2 = lua_isnumber(param_1,param_2);
+      iVar2 = lua_isnumber(luaVM,stackPos);
       if (iVar2 != 0) {
-        lVar4 = lua_tointeger(param_1,param_2);
-        param_4->intValue = (int)lVar4;
+        lVar4 = lua_tointeger(luaVM,stackPos);
+        val->intValue = (int)lVar4;
         return 1;
       }
       break;
     case 4:
-      iVar2 = lua_isstring(param_1,param_2);
+      iVar2 = lua_isstring(luaVM,stackPos);
       if (iVar2 != 0) {
-        pcVar6 = lua_tolstring(param_1,param_2,(ulong64 *)0x0);
+        pcVar6 = lua_tolstring(luaVM,stackPos,(ulong64 *)0x0);
         uVar5 = I_atoui64(pcVar6);
-        param_4->uint64Value = uVar5;
+        val->uint64Value = uVar5;
         return 1;
       }
       break;
@@ -680,28 +679,28 @@ LAB_14261cf38:
       break;
     case 6:
     case 7:
-      iVar2 = lua_isnumber(param_1,param_2);
+      iVar2 = lua_isnumber(luaVM,stackPos);
       if (iVar2 != 0) {
-        dVar1 = lua_tonumber(param_1,param_2);
-        param_4->fixedPointValue = (float)dVar1;
+        dVar1 = lua_tonumber(luaVM,stackPos);
+        val->fixedPointValue = (float)dVar1;
         return 1;
       }
       break;
     case 8:
-      iVar2 = lua_isstring(param_1,param_2);
+      iVar2 = lua_isstring(luaVM,stackPos);
       if (iVar2 != 0) {
-        pcVar6 = lua_tolstring(param_1,param_2,(ulong64 *)0x0);
-        param_4->stringPtr = pcVar6;
+        pcVar6 = lua_tolstring(luaVM,stackPos,(ulong64 *)0x0);
+        val->stringPtr = pcVar6;
         return 1;
       }
       break;
     case 10:
-      iVar2 = lua_isstring(param_1,param_2);
+      iVar2 = lua_isstring(luaVM,stackPos);
       if (iVar2 != 0) {
-        pcVar6 = lua_tolstring(param_1,param_2,(ulong64 *)0x0);
+        pcVar6 = lua_tolstring(luaVM,stackPos,(ulong64 *)0x0);
         uVar3 = DDL::DDL_HashString(pcVar6,0);
         iVar2 = DDL::DDL_Lookup_FindEnumIndexByHash
-                          (param_3->ddlDef,param_3->member->externalIndex,uVar3);
+                          (state->ddlDef,state->member->externalIndex,uVar3);
         if (iVar2 != -1) goto LAB_14261cf38;
         Com_PrintError(0xd,
                        "Attempted to assign the value \"%s\" to %s (offset %i) but \"%s\" isn\'t part of the ddl enum for this field\n"
@@ -716,72 +715,72 @@ LAB_14261cf38:
 
 // 14261CB40  DDL_LUA_ValueDDLToLua  (lui/lui_ddl.cpp:395)
 
-void __cdecl DDL_LUA_ValueDDLToLua(lua_State *param_1,DDLState *param_2,DDLValue *param_3)
+void __cdecl DDL_LUA_ValueDDLToLua(lua_State *luaVM,DDLState *state,DDLValue *val)
 
 {
   int iVar1;
   char *pcVar2;
-  ulonglong uVar3;
+  ulonglong n;
   
-  if (param_2 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2->member == (DDLMember *)0x0) {
+  if (state->member == (DDLMember *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(state->member)","%s");
   }
-  if (param_2->member->type == -1) {
+  if (state->member->type == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(state->member->type != DDL_INVALID_TYPE)","%s");
   }
-  if (param_3 == (DDLValue *)0x0) {
+  if (val == (DDLValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",399,
                        ASSERT_TYPE_ASSERT,"(val)","%s");
   }
-  if ((param_2->member == (DDLMember *)0x0) || (iVar1 = param_2->member->type, iVar1 == -1)) {
+  if ((state->member == (DDLMember *)0x0) || (iVar1 = state->member->type, iVar1 == -1)) {
     Com_PrintError(0xd,"Invalid ddl type received when pushing a lua value.\n");
 LAB_14261cc54:
-    lua_pushnil(param_1);
+    lua_pushnil(luaVM);
     return;
   }
   switch(iVar1) {
   case 0:
   case 1:
   case 3:
-    uVar3 = (ulonglong)param_3->intValue;
+    n = (ulonglong)val->intValue;
     goto LAB_14261cca2;
   case 2:
-    uVar3 = (ulonglong)param_3->uintValue;
-    if (0x7fffffff < param_3->uintValue) {
+    n = (ulonglong)val->uintValue;
+    if (0x7fffffff < val->uintValue) {
       pcVar2 = va("%u");
-      lua_pushstring(param_1,pcVar2);
+      lua_pushstring(luaVM,pcVar2);
       return;
     }
 LAB_14261cca2:
-    lua_pushinteger(param_1,uVar3);
+    lua_pushinteger(luaVM,n);
     break;
   case 4:
     pcVar2 = va("%llu");
-    lua_pushstring(param_1,pcVar2);
+    lua_pushstring(luaVM,pcVar2);
     break;
   default:
     Com_PrintError(0xd,"Incompatible ddl type being pushed as a lua value for %s(offset %i)\n");
     goto LAB_14261cc54;
   case 6:
   case 7:
-    lua_pushnumber(param_1,(double)param_3->fixedPointValue);
+    lua_pushnumber(luaVM,(double)val->fixedPointValue);
     break;
   case 8:
-    lua_pushstring(param_1,param_3->stringPtr);
+    lua_pushstring(luaVM,val->stringPtr);
     break;
   case 10:
-    pcVar2 = DDL::DDL_Lookup_GetEnumString(param_2,param_3->intValue);
-    lua_pushstring(param_1,pcVar2);
+    pcVar2 = DDL::DDL_Lookup_GetEnumString(state,val->intValue);
+    lua_pushstring(luaVM,pcVar2);
   }
   return;
 }
@@ -789,18 +788,18 @@ LAB_14261cca2:
 
 // 14261B4A0  DDL_LUA_LeafSet  (lui/lui_ddl.cpp:457)
 
-int __cdecl DDL_LUA_LeafSet(lua_State *param_1)
+int __cdecl DDL_LUA_LeafSet(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = DDL_LUA_LeafSet_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = DDL_LUA_LeafSet_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -810,17 +809,17 @@ int __cdecl DDL_LUA_LeafSet(lua_State *param_1)
 
 // 14261C340  DDL_LUA_LeafSet_impl  (lui/lui_ddl.cpp:458)
 
-int __cdecl DDL_LUA_LeafSet_impl(lua_State *param_1)
+int __cdecl DDL_LUA_LeafSet_impl(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
+  DDLLuaUserData *userData;
   DDLValue local_res10 [3];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if ((iVar3 != 2) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x1cc,
@@ -829,7 +828,7 @@ int __cdecl DDL_LUA_LeafSet_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x1cd,
@@ -838,9 +837,9 @@ int __cdecl DDL_LUA_LeafSet_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isstring(param_1,2);
-  if ((((iVar4 == 0) && (iVar4 = lua_isnumber(param_1,2), iVar4 == 0)) &&
-      (iVar4 = lua_type(param_1,2), iVar4 != 1)) &&
+  iVar4 = lua_isstring(luaVM,2);
+  if ((((iVar4 == 0) && (iVar4 = lua_isnumber(luaVM,2), iVar4 == 0)) &&
+      (iVar4 = lua_type(luaVM,2), iVar4 != 1)) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x1ce,
                          "lua_isstring( luaVM, 2 ) || lua_isnumber( luaVM, 2 ) || (lua_type(luaVM, (2)) == 1)"
@@ -849,19 +848,18 @@ int __cdecl DDL_LUA_LeafSet_impl(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  if ((iVar3 == 2) && (iVar3 = lua_isuserdata(param_1,1), iVar3 != 0)) {
-    iVar3 = lua_isstring(param_1,2);
+  if ((iVar3 == 2) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) {
+    iVar3 = lua_isstring(luaVM,2);
     if ((iVar3 == 0) &&
-       ((iVar3 = lua_isnumber(param_1,2), iVar3 == 0 && (iVar3 = lua_type(param_1,2), iVar3 != 1))))
-    {
+       ((iVar3 = lua_isnumber(luaVM,2), iVar3 == 0 && (iVar3 = lua_type(luaVM,2), iVar3 != 1)))) {
       return 1;
     }
-    pDVar5 = luaL_checkudata(param_1,1,"ddlLeafMetatable");
-    bVar2 = DDL_LUA_IsUserdataContextValid(pDVar5);
+    userData = luaL_checkudata(luaVM,1,"ddlLeafMetatable");
+    bVar2 = DDL_LUA_IsUserdataContextValid(userData);
     if (bVar2) {
-      iVar3 = DDL_LUA_ValueLuaToDDL(param_1,2,&pDVar5->state,local_res10);
+      iVar3 = DDL_LUA_ValueLuaToDDL(luaVM,2,&userData->state,local_res10);
       if ((iVar3 != 0) &&
-         (bVar2 = DDL_SetValue(&pDVar5->state,pDVar5->ddlContext,local_res10[0]), bVar2)) {
+         (bVar2 = DDL_SetValue(&userData->state,userData->ddlContext,local_res10[0]), bVar2)) {
         return 1;
       }
       Com_PrintError(0xd,"Could not set value for %s(offset %d)\n");
@@ -875,17 +873,17 @@ int __cdecl DDL_LUA_LeafSet_impl(lua_State *param_1)
 
 // 14261B500  DDL_LUA_LeafGet  (lui/lui_ddl.cpp:490)
 
-int __cdecl DDL_LUA_LeafGet(lua_State *param_1)
+int __cdecl DDL_LUA_LeafGet(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
+  DDLLuaUserData *userData;
   DDLValue local_res10 [3];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x1ed,"numArgs == 1"
@@ -896,7 +894,7 @@ int __cdecl DDL_LUA_LeafGet(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x1ee,
@@ -908,25 +906,25 @@ int __cdecl DDL_LUA_LeafGet(lua_State *param_1)
     }
   }
   if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlLeafMetatable");
-      bVar2 = DDL_LUA_IsUserdataContextValid(pDVar5);
+      userData = luaL_checkudata(luaVM,1,"ddlLeafMetatable");
+      bVar2 = DDL_LUA_IsUserdataContextValid(userData);
       if (bVar2) {
-        local_res10[0] = DDL_GetValue(&pDVar5->state,pDVar5->ddlContext);
-        DDL_LUA_ValueDDLToLua(param_1,&pDVar5->state,local_res10);
+        local_res10[0] = DDL_GetValue(&userData->state,userData->ddlContext);
+        DDL_LUA_ValueDDLToLua(luaVM,&userData->state,local_res10);
         goto LAB_14261b5e1;
       }
       Com_PrintError(0xd,"Invalid DDL userData or userData ddlContext\n");
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_14261b5e1:
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -936,17 +934,17 @@ LAB_14261b5e1:
 
 // 14261B670  DDL_LUA_LeafIncrement  (lui/lui_ddl.cpp:516)
 
-int __cdecl DDL_LUA_LeafIncrement(lua_State *param_1)
+int __cdecl DDL_LUA_LeafIncrement(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  long64 lVar6;
+  DDLLuaUserData *userData;
+  long64 val;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if ((iVar3 != 2) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x207,
@@ -955,7 +953,7 @@ int __cdecl DDL_LUA_LeafIncrement(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x208,
@@ -964,7 +962,7 @@ int __cdecl DDL_LUA_LeafIncrement(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  iVar4 = lua_isnumber(param_1,2);
+  iVar4 = lua_isnumber(luaVM,2);
   if ((iVar4 == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x209,
@@ -973,26 +971,26 @@ int __cdecl DDL_LUA_LeafIncrement(lua_State *param_1)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(param_1,1), iVar3 != 0)) &&
-     (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-    pDVar5 = luaL_checkudata(param_1,1,"ddlLeafMetatable");
-    bVar2 = DDL_LUA_IsUserdataContextValid(pDVar5);
-    if ((bVar2) && (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-      lVar6 = lua_tointeger(param_1,2);
-      iVar3 = truncate_cast<int,__int64>(lVar6);
-      bVar2 = DDL_Increment(&pDVar5->state,pDVar5->ddlContext,iVar3);
+  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) &&
+     (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+    userData = luaL_checkudata(luaVM,1,"ddlLeafMetatable");
+    bVar2 = DDL_LUA_IsUserdataContextValid(userData);
+    if ((bVar2) && (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+      val = lua_tointeger(luaVM,2);
+      iVar3 = truncate_cast<int,__int64>(val);
+      bVar2 = DDL_Increment(&userData->state,userData->ddlContext,iVar3);
       if (!bVar2) {
         Com_PrintError(0xd,"Error incrementing %s by %d\n");
       }
     }
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (0 < iVar3) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1000,18 +998,18 @@ int __cdecl DDL_LUA_LeafIncrement(lua_State *param_1)
 
 // 14261C560  DDL_LUA_LeafToString  (lui/lui_ddl.cpp:545)
 
-int __cdecl DDL_LUA_LeafToString(lua_State *param_1)
+int __cdecl DDL_LUA_LeafToString(lua_State *luaVM)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  DDLLuaUserData *pDVar5;
-  DDLValue DVar6;
-  char *pcVar7;
+  DDLLuaUserData *userData;
+  DDLValue val;
+  char *str;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x224,"numArgs == 1"
@@ -1022,7 +1020,7 @@ int __cdecl DDL_LUA_LeafToString(lua_State *param_1)
       return iVar3;
     }
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_ddl.cpp",0x225,
@@ -1034,26 +1032,26 @@ int __cdecl DDL_LUA_LeafToString(lua_State *param_1)
     }
   }
   if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      pDVar5 = luaL_checkudata(param_1,1,"ddlLeafMetatable");
-      bVar2 = DDL_LUA_IsUserdataContextValid(pDVar5);
+      userData = luaL_checkudata(luaVM,1,"ddlLeafMetatable");
+      bVar2 = DDL_LUA_IsUserdataContextValid(userData);
       if (bVar2) {
-        DVar6 = DDL_GetValue(&pDVar5->state,pDVar5->ddlContext);
-        DDL_ValToStr(&pDVar5->state,DVar6);
-        pcVar7 = va("DDL leaf: %s {bit %d}");
+        val = DDL_GetValue(&userData->state,userData->ddlContext);
+        DDL_ValToStr(&userData->state,val);
+        str = va("DDL leaf: %s {bit %d}");
         goto LAB_14261c640;
       }
     }
   }
-  pcVar7 = "##DDL EVALUATION ERROR - DDL_LUA_LeafToString";
+  str = "##DDL EVALUATION ERROR - DDL_LUA_LeafToString";
 LAB_14261c640:
-  lua_pushstring(param_1,pcVar7);
-  iVar3 = lua_gettop(param_1);
+  lua_pushstring(luaVM,str);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1063,48 +1061,48 @@ LAB_14261c640:
 
 // 14261D310  DDL_LuaInit  (lui/lui_ddl.cpp:582)
 
-void __cdecl DDL_LuaInit(lua_State *param_1)
+void __cdecl DDL_LuaInit(lua_State *luaVM)
 
 {
-  luaL_newmetatable(param_1,"ddlParentMetatable");
-  lua_pushstring(param_1,"__index");
-  lua_pushcclosure(param_1,DDL_LUA_ParentIndex,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__tostring");
-  lua_pushcclosure(param_1,DDL_LUA_ParentToString,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__viz");
-  lua_pushcclosure(param_1,DDL_LUA_ParentToString,0);
-  lua_settable(param_1,-3);
-  lua_settop(param_1,-2);
-  luaL_newmetatable(param_1,"ddlArrayMetatable");
-  lua_pushstring(param_1,"__index");
-  lua_pushcclosure(param_1,DDL_LUA_ArrayIndex,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__len");
-  lua_pushcclosure(param_1,DDL_LUA_ArrayLen,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__tostring");
-  lua_pushcclosure(param_1,DDL_LUA_ArrayToString,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__viz");
-  lua_pushcclosure(param_1,DDL_LUA_ArrayToString,0);
-  lua_settable(param_1,-3);
-  lua_settop(param_1,-2);
-  luaL_newmetatable(param_1,"ddlLeafMetatable");
-  lua_pushstring(param_1,"__index");
-  lua_createtable(param_1,0,0);
-  luaL_register(param_1,(char *)0x0,DDL_LUA_leafMethods);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__tostring");
-  lua_pushcclosure(param_1,DDL_LUA_LeafToString,0);
-  lua_settable(param_1,-3);
-  lua_pushstring(param_1,"__viz");
-  lua_pushcclosure(param_1,DDL_LUA_LeafToString,0);
-  lua_settable(param_1,-3);
-  lua_settop(param_1,-2);
-  lua_pushcclosure(param_1,DDL_LUA_ArrayIterator,0);
-  lua_setfield(param_1,-0x2712,"ddlpairs");
+  luaL_newmetatable(luaVM,"ddlParentMetatable");
+  lua_pushstring(luaVM,"__index");
+  lua_pushcclosure(luaVM,DDL_LUA_ParentIndex,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__tostring");
+  lua_pushcclosure(luaVM,DDL_LUA_ParentToString,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__viz");
+  lua_pushcclosure(luaVM,DDL_LUA_ParentToString,0);
+  lua_settable(luaVM,-3);
+  lua_settop(luaVM,-2);
+  luaL_newmetatable(luaVM,"ddlArrayMetatable");
+  lua_pushstring(luaVM,"__index");
+  lua_pushcclosure(luaVM,DDL_LUA_ArrayIndex,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__len");
+  lua_pushcclosure(luaVM,DDL_LUA_ArrayLen,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__tostring");
+  lua_pushcclosure(luaVM,DDL_LUA_ArrayToString,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__viz");
+  lua_pushcclosure(luaVM,DDL_LUA_ArrayToString,0);
+  lua_settable(luaVM,-3);
+  lua_settop(luaVM,-2);
+  luaL_newmetatable(luaVM,"ddlLeafMetatable");
+  lua_pushstring(luaVM,"__index");
+  lua_createtable(luaVM,0,0);
+  luaL_register(luaVM,(char *)0x0,DDL_LUA_leafMethods);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__tostring");
+  lua_pushcclosure(luaVM,DDL_LUA_LeafToString,0);
+  lua_settable(luaVM,-3);
+  lua_pushstring(luaVM,"__viz");
+  lua_pushcclosure(luaVM,DDL_LUA_LeafToString,0);
+  lua_settable(luaVM,-3);
+  lua_settop(luaVM,-2);
+  lua_pushcclosure(luaVM,DDL_LUA_ArrayIterator,0);
+  lua_setfield(luaVM,-0x2712,"ddlpairs");
   return;
 }
 

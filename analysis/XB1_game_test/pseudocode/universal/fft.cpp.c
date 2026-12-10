@@ -2,19 +2,19 @@
 
 // 141882510  FFT_Init  (universal/fft.cpp:6)
 
-void __cdecl FFT_Init(int *param_1,complex_t *param_2)
+void __cdecl FFT_Init(int *fftBitswap,complex_t *fftTrigTable)
 
 {
   uint uVar1;
   uint uVar2;
   float fVar3;
   
-  if (param_1 == (int *)0x0) {
+  if (fftBitswap == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\fft.cpp",10,
                        ASSERT_TYPE_ASSERT,"(fftBitswap)","%s");
   }
-  if (param_2 == (complex_t *)0x0) {
+  if (fftTrigTable == (complex_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\fft.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(fftTrigTable)","%s");
@@ -22,43 +22,43 @@ void __cdecl FFT_Init(int *param_1,complex_t *param_2)
   fVar3 = 0.024543693;
   uVar2 = 0;
   do {
-    *param_1 = 0;
+    *fftBitswap = 0;
     uVar1 = 0;
     if ((uVar2 & 1) != 0) {
       uVar1 = 0x80;
-      *param_1 = 0x80;
+      *fftBitswap = 0x80;
     }
     if ((uVar2 & 2) != 0) {
       uVar1 = uVar1 | 0x40;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((uVar2 & 4) != 0) {
       uVar1 = uVar1 | 0x20;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((uVar2 & 8) != 0) {
       uVar1 = uVar1 | 0x10;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((uVar2 & 0x10) != 0) {
       uVar1 = uVar1 | 8;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((uVar2 & 0x20) != 0) {
       uVar1 = uVar1 | 4;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((uVar2 & 0x40) != 0) {
       uVar1 = uVar1 | 2;
-      *param_1 = uVar1;
+      *fftBitswap = uVar1;
     }
     if ((char)uVar2 < '\0') {
-      *param_1 = uVar1 | 1;
+      *fftBitswap = uVar1 | 1;
     }
-    FastSinCos((float)(int)uVar2 * fVar3,&param_2->imag,&param_2->real);
+    FastSinCos((float)(int)uVar2 * fVar3,&fftTrigTable->imag,&fftTrigTable->real);
     uVar2 = uVar2 + 1;
-    param_2 = param_2 + 1;
-    param_1 = param_1 + 1;
+    fftTrigTable = fftTrigTable + 1;
+    fftBitswap = fftBitswap + 1;
   } while ((int)uVar2 < 0x100);
   return;
 }
@@ -69,7 +69,8 @@ void __cdecl FFT_Init(int *param_1,complex_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl FFT(float *param_1,float *param_2,uint param_3,int *param_4,complex_t *param_5)
+void __cdecl
+FFT(float *data_inoutX,float *data_inoutY,uint log2_count,int *bitSwap,complex_t *trigTable)
 
 {
   uint uVar1;
@@ -109,41 +110,41 @@ void __cdecl FFT(float *param_1,float *param_2,uint param_3,int *param_4,complex
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_908;
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)data_inoutX & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\fft.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(!((uintptr_t)data_inoutX & 15))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)data_inoutY & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\fft.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(!((uintptr_t)data_inoutY & 15))","%s");
   }
-  uVar26 = 1 << ((byte)param_3 & 0x1f);
+  uVar26 = 1 << ((byte)log2_count & 0x1f);
   if ((uVar26 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\fft.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"( ( !(count & 3) ) )","( count ) = %i");
   }
-  bVar19 = 8 - (byte)param_3;
+  bVar19 = 8 - (byte)log2_count;
   if (uVar26 != 0) {
     uVar25 = 2;
     do {
       uVar17 = uVar25 - 2;
-      uVar20 = param_4[uVar17] >> (bVar19 & 0x1f);
-      uVar21 = param_4[uVar25] >> (bVar19 & 0x1f);
-      afStack_8a8[uVar20] = param_1[uVar17];
+      uVar20 = bitSwap[uVar17] >> (bVar19 & 0x1f);
+      uVar21 = bitSwap[uVar25] >> (bVar19 & 0x1f);
+      afStack_8a8[uVar20] = data_inoutX[uVar17];
       uVar1 = uVar25 - 1;
       uVar24 = uVar25 + 1;
-      uVar22 = param_4[uVar1] >> (bVar19 & 0x1f);
-      afStack_8a8[uVar22] = param_1[uVar1];
-      afStack_8a8[uVar21] = param_1[uVar25];
-      uVar18 = param_4[uVar24] >> (bVar19 & 0x1f);
-      afStack_8a8[uVar18] = param_1[uVar24];
-      afStack_4a8[uVar20] = param_2[uVar17];
-      afStack_4a8[uVar22] = param_2[uVar1];
-      afStack_4a8[uVar21] = param_2[uVar25];
-      afStack_4a8[uVar18] = param_2[uVar24];
+      uVar22 = bitSwap[uVar1] >> (bVar19 & 0x1f);
+      afStack_8a8[uVar22] = data_inoutX[uVar1];
+      afStack_8a8[uVar21] = data_inoutX[uVar25];
+      uVar18 = bitSwap[uVar24] >> (bVar19 & 0x1f);
+      afStack_8a8[uVar18] = data_inoutX[uVar24];
+      afStack_4a8[uVar20] = data_inoutY[uVar17];
+      afStack_4a8[uVar22] = data_inoutY[uVar1];
+      afStack_4a8[uVar21] = data_inoutY[uVar25];
+      afStack_4a8[uVar18] = data_inoutY[uVar24];
       uVar1 = uVar25 + 2;
       uVar25 = uVar25 + 4;
     } while (uVar1 < uVar26);
@@ -160,15 +161,15 @@ void __cdecl FFT(float *param_1,float *param_2,uint param_3,int *param_4,complex
       fVar15 = afStack_4a8[uVar1] - afStack_4a8[uVar17];
       fVar16 = afStack_4a8[uVar24] - afStack_4a8[uVar25];
       fVar8 = afStack_4a8[uVar24] + afStack_4a8[uVar25];
-      param_1[uVar1] = fVar6 + fVar5;
-      param_1[uVar24] = fVar5 - fVar6;
-      param_1[uVar17] = fVar13 - fVar16;
-      param_1[uVar25] = fVar16 + fVar13;
-      param_2[uVar1] = fVar8 + fVar7;
-      param_2[uVar24] = fVar7 - fVar8;
+      data_inoutX[uVar1] = fVar6 + fVar5;
+      data_inoutX[uVar24] = fVar5 - fVar6;
+      data_inoutX[uVar17] = fVar13 - fVar16;
+      data_inoutX[uVar25] = fVar16 + fVar13;
+      data_inoutY[uVar1] = fVar8 + fVar7;
+      data_inoutY[uVar24] = fVar7 - fVar8;
       uVar1 = uVar25 + 1;
-      param_2[uVar17] = fVar15 + fVar14;
-      param_2[uVar25] = fVar15 - fVar14;
+      data_inoutY[uVar17] = fVar15 + fVar14;
+      data_inoutY[uVar25] = fVar15 - fVar14;
       uVar25 = uVar25 + 4;
     } while (uVar1 < uVar26);
   }
@@ -184,36 +185,36 @@ void __cdecl FFT(float *param_1,float *param_2,uint param_3,int *param_4,complex
           uVar24 = iVar23 - 2;
           uVar17 = uVar24 << (bVar19 & 0x1f);
           uVar18 = iVar23 << (bVar19 & 0x1f);
-          auVar9 = vinsertps_avx(ZEXT416((uint)param_5[uVar17].real),
-                                 ZEXT416((uint)param_5[uVar20].real),0x10);
-          auVar10 = vinsertps_avx(ZEXT416((uint)param_5[uVar17].imag),
-                                  ZEXT416((uint)param_5[uVar20].imag),0x10);
-          auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_5[uVar18].imag),0x20);
-          auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_5[uVar18].real),0x20);
+          auVar9 = vinsertps_avx(ZEXT416((uint)trigTable[uVar17].real),
+                                 ZEXT416((uint)trigTable[uVar20].real),0x10);
+          auVar10 = vinsertps_avx(ZEXT416((uint)trigTable[uVar17].imag),
+                                  ZEXT416((uint)trigTable[uVar20].imag),0x10);
+          auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)trigTable[uVar18].imag),0x20);
+          auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)trigTable[uVar18].real),0x20);
           uVar17 = iVar23 + 1 << (bVar19 & 0x1f);
-          auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_5[uVar17].real),0x30);
-          auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)param_5[uVar17].imag),0x30);
+          auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)trigTable[uVar17].real),0x30);
+          auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)trigTable[uVar17].imag),0x30);
           for (; uVar24 < uVar26; uVar24 = uVar24 + uVar1) {
-            auVar4 = *(undefined1 (*) [16])(param_1 + uVar24);
+            auVar4 = *(undefined1 (*) [16])(data_inoutX + uVar24);
             uVar17 = uVar25 + uVar24;
-            pfVar2 = param_1 + uVar17;
+            pfVar2 = data_inoutX + uVar17;
             auVar28._0_4_ = auVar9._0_4_ * *pfVar2;
             auVar28._4_4_ = auVar9._4_4_ * pfVar2[1];
             auVar28._8_4_ = auVar9._8_4_ * pfVar2[2];
             auVar28._12_4_ = auVar9._12_4_ * pfVar2[3];
-            pfVar2 = param_2 + uVar17;
+            pfVar2 = data_inoutY + uVar17;
             auVar27._0_4_ = auVar10._0_4_ * *pfVar2;
             auVar27._4_4_ = auVar10._4_4_ * pfVar2[1];
             auVar27._8_4_ = auVar10._8_4_ * pfVar2[2];
             auVar27._12_4_ = auVar10._12_4_ * pfVar2[3];
-            pfVar2 = param_2 + uVar17;
+            pfVar2 = data_inoutY + uVar17;
             auVar28 = vsubps_avx(auVar28,auVar27);
-            pfVar3 = param_1 + uVar17;
+            pfVar3 = data_inoutX + uVar17;
             auVar30._0_4_ = auVar9._0_4_ * *pfVar2 + auVar10._0_4_ * *pfVar3;
             auVar30._4_4_ = auVar9._4_4_ * pfVar2[1] + auVar10._4_4_ * pfVar3[1];
             auVar30._8_4_ = auVar9._8_4_ * pfVar2[2] + auVar10._8_4_ * pfVar3[2];
             auVar30._12_4_ = auVar9._12_4_ * pfVar2[3] + auVar10._12_4_ * pfVar3[3];
-            auVar27 = *(undefined1 (*) [16])(param_2 + uVar24);
+            auVar27 = *(undefined1 (*) [16])(data_inoutY + uVar24);
             auVar11 = vsubps_avx(auVar27,auVar30);
             auVar12 = vsubps_avx(auVar4,auVar28);
             auVar31._0_4_ = auVar30._0_4_ + auVar27._0_4_;
@@ -224,10 +225,10 @@ void __cdecl FFT(float *param_1,float *param_2,uint param_3,int *param_4,complex
             auVar29._4_4_ = auVar28._4_4_ + auVar4._4_4_;
             auVar29._8_4_ = auVar28._8_4_ + auVar4._8_4_;
             auVar29._12_4_ = auVar28._12_4_ + auVar4._12_4_;
-            *(undefined1 (*) [16])(param_2 + uVar17) = auVar11;
-            *(undefined1 (*) [16])(param_1 + uVar17) = auVar12;
-            *(undefined1 (*) [16])(param_2 + uVar24) = auVar31;
-            *(undefined1 (*) [16])(param_1 + uVar24) = auVar29;
+            *(undefined1 (*) [16])(data_inoutY + uVar17) = auVar11;
+            *(undefined1 (*) [16])(data_inoutX + uVar17) = auVar12;
+            *(undefined1 (*) [16])(data_inoutY + uVar24) = auVar31;
+            *(undefined1 (*) [16])(data_inoutX + uVar24) = auVar29;
           }
           uVar24 = iVar23 + 2;
           iVar23 = iVar23 + 4;

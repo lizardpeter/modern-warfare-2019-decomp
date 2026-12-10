@@ -5,16 +5,16 @@
 host_changed_event_args * __thiscall
 xbox::services::multiplayer::manager::host_changed_event_args::host_changed_event_args
           (host_changed_event_args *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_member> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_member> *hostMember)
 
 {
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_hostMember = 0;
   *(undefined8 *)&(this->m_hostMember).field_0x8 = 0;
-  *(undefined8 *)&this->m_hostMember = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_hostMember).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_hostMember = *(undefined8 *)hostMember;
+  *(undefined8 *)&(this->m_hostMember).field_0x8 = *(undefined8 *)&hostMember->field_0x8;
+  *(undefined8 *)hostMember = 0;
+  *(undefined8 *)&hostMember->field_0x8 = 0;
   return this;
 }
 

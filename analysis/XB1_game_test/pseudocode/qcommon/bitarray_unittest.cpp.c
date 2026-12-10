@@ -2,49 +2,49 @@
 
 // 140F3FA90  testClear<bitarray<256>_>  (qcommon/bitarray_unittest.cpp:14)
 
-void __cdecl testClear<bitarray<256>_>(bitarray<256> *param_1,uint param_2,uint param_3)
+void __cdecl testClear<bitarray<256>_>(bitarray<256> *arr,uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((param_1->array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x18;
+      if ((arr->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0) {
+        expr = "(arr.testBit( i ))";
+        line = 0x18;
         goto LAB_140f3fbb3;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((param_1->array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x14;
+      if ((arr->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x14;
 LAB_140f3fbb3:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -55,52 +55,52 @@ LAB_140f3fbb3:
 
 void __cdecl
 testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_1,
-          uint param_2,uint param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *arr,
+          uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x18;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0
+         ) {
+        expr = "(arr.testBit( i ))";
+        line = 0x18;
         goto LAB_140f3fd93;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x14;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0
+         ) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x14;
 LAB_140f3fd93:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -111,52 +111,52 @@ LAB_140f3fd93:
 
 void __cdecl
 testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1,
-          uint param_2,uint param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *arr,
+          uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x18;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0
+         ) {
+        expr = "(arr.testBit( i ))";
+        line = 0x18;
         goto LAB_140f3ff73;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x14;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0
+         ) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x14;
 LAB_140f3ff73:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -165,49 +165,49 @@ LAB_140f3ff73:
 
 // 140F40030  testSet<bitarray<256>_>  (qcommon/bitarray_unittest.cpp:32)
 
-void __cdecl testSet<bitarray<256>_>(bitarray<256> *param_1,uint param_2,uint param_3)
+void __cdecl testSet<bitarray<256>_>(bitarray<256> *arr,uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((param_1->array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x2a;
+      if ((arr->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x2a;
         goto LAB_140f40153;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((param_1->array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x26;
+      if ((arr->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0) {
+        expr = "(arr.testBit( i ))";
+        line = 0x26;
 LAB_140f40153:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -218,52 +218,52 @@ LAB_140f40153:
 
 void __cdecl
 testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_1,
-          uint param_2,uint param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *arr,
+          uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x2a;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0
+         ) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x2a;
         goto LAB_140f40333;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x26;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0
+         ) {
+        expr = "(arr.testBit( i ))";
+        line = 0x26;
 LAB_140f40333:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -274,52 +274,52 @@ LAB_140f40333:
 
 void __cdecl
 testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1,
-          uint param_2,uint param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *arr,
+          uint start,uint count)
 
 {
-  int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  int line;
+  uint uVar1;
+  ulonglong uVar2;
+  char *expr;
   
+  uVar1 = 0;
   uVar2 = 0;
-  uVar3 = 0;
   do {
-    if ((uVar2 < param_2) || (param_2 + param_3 <= uVar2)) {
-      if (0xff < uVar2) {
+    if ((uVar1 < start) || (start + count <= uVar1)) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          != 0) {
-        pcVar4 = "(!arr.testBit( i ))";
-        iVar1 = 0x2a;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0
+         ) {
+        expr = "(!arr.testBit( i ))";
+        line = 0x2a;
         goto LAB_140f40513;
       }
     }
     else {
-      if (0xff < uVar2) {
+      if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_1->field_0x0 + (uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f))
-          == 0) {
-        pcVar4 = "(arr.testBit( i ))";
-        iVar1 = 0x26;
+      if ((*(uint *)(&arr->field_0x0 + (uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0
+         ) {
+        expr = "(arr.testBit( i ))";
+        line = 0x26;
 LAB_140f40513:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                           iVar1,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                           line,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
+    uVar1 = uVar1 + 1;
     uVar2 = uVar2 + 1;
-    uVar3 = uVar3 + 1;
-    if (0xff < uVar2) {
+    if (0xff < uVar1) {
       return;
     }
   } while( true );
@@ -328,18 +328,13 @@ LAB_140f40513:
 
 // 140F40BF0  testTestAnyBits<bitarray<256>_>  (qcommon/bitarray_unittest.cpp:50)
 
-void __cdecl
-testTestAnyBits<bitarray<256>_>(bitarray<256> *param_1,bitarray<256> *param_2,bool param_3)
+void __cdecl testTestAnyBits<bitarray<256>_>(bitarray<256> *lhs,bitarray<256> *rhs,bool expected)
 
 {
-  if (((((((((param_1->array[7] & param_2->array[7]) != 0 ||
-            (param_1->array[6] & param_2->array[6]) != 0) ||
-           (param_1->array[5] & param_2->array[5]) != 0) ||
-          (param_1->array[4] & param_2->array[4]) != 0) ||
-         (param_1->array[3] & param_2->array[3]) != 0) ||
-        (param_1->array[2] & param_2->array[2]) != 0) ||
-       (param_1->array[1] & param_2->array[1]) != 0) || (param_1->array[0] & param_2->array[0]) != 0
-      ) != param_3) {
+  if (((((((((lhs->array[7] & rhs->array[7]) != 0 || (lhs->array[6] & rhs->array[6]) != 0) ||
+           (lhs->array[5] & rhs->array[5]) != 0) || (lhs->array[4] & rhs->array[4]) != 0) ||
+         (lhs->array[3] & rhs->array[3]) != 0) || (lhs->array[2] & rhs->array[2]) != 0) ||
+       (lhs->array[1] & rhs->array[1]) != 0) || (lhs->array[0] & rhs->array[0]) != 0) != expected) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(lhs.testAnyBits( rhs ) == expected)","%s");
@@ -354,9 +349,9 @@ testTestAnyBits<bitarray<256>_>(bitarray<256> *param_1,bitarray<256> *param_2,bo
 
 void __cdecl
 testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_1,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_2,
-          bool param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *lhs,
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *rhs,
+          bool expected)
 
 {
   undefined1 auVar1 [16];
@@ -364,7 +359,7 @@ testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
   uint uVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)rhs - (longlong)lhs;
   uVar3 = 0;
   while( true ) {
     if (1 < uVar3) {
@@ -373,16 +368,15 @@ testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    auVar1 = vpand_avx(*(undefined1 (*) [16])param_1,
-                       *(undefined1 (*) [16])(lVar4 + (longlong)param_1));
+    auVar1 = vpand_avx(*(undefined1 (*) [16])lhs,*(undefined1 (*) [16])(lVar4 + (longlong)lhs));
     if (auVar1 != (undefined1  [16])0x0) break;
     uVar3 = uVar3 + 1;
-    param_1 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-              &param_1->field_0x10;
+    lhs = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+          &lhs->field_0x10;
     if (1 < uVar3) {
       bVar2 = false;
 LAB_140f40d62:
-      if (bVar2 == param_3) {
+      if (bVar2 == expected) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -401,9 +395,9 @@ LAB_140f40d62:
 
 void __cdecl
 testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_2,
-          bool param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *lhs,
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *rhs,
+          bool expected)
 
 {
   undefined1 auVar1 [16];
@@ -413,21 +407,21 @@ testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
   
   uVar4 = 0;
   while( true ) {
-    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&param_2->field_0x0 + (ulonglong)uVar4 * 0x10));
+    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&rhs->field_0x0 + (ulonglong)uVar4 * 0x10));
     if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&param_1->field_0x0 + (ulonglong)uVar4 * 0x10));
+    auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&lhs->field_0x0 + (ulonglong)uVar4 * 0x10));
     auVar1 = vpand_avx(auVar2,auVar1);
     if (auVar1 != (undefined1  [16])0x0) break;
     uVar4 = uVar4 + 1;
     if (1 < uVar4) {
       bVar3 = false;
 LAB_140f40ed1:
-      if (bVar3 == param_3) {
+      if (bVar3 == expected) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -442,58 +436,57 @@ LAB_140f40ed1:
 
 // 140F405E0  testTestAllBits<bitarray<256>_>  (qcommon/bitarray_unittest.cpp:57)
 
-void __cdecl
-testTestAllBits<bitarray<256>_>(bitarray<256> *param_1,bitarray<256> *param_2,bool param_3)
+void __cdecl testTestAllBits<bitarray<256>_>(bitarray<256> *lhs,bitarray<256> *rhs,bool expected)
 
 {
   bool bVar1;
   longlong lVar2;
   uint uVar3;
-  char *pcVar4;
-  uint *puVar5;
-  int iVar6;
+  char *expr;
+  uint *puVar4;
+  int iVar5;
   
   uVar3 = 0;
-  iVar6 = 0;
+  iVar5 = 0;
   lVar2 = 8;
-  puVar5 = param_1->array;
+  puVar4 = lhs->array;
   do {
-    iVar6 = iVar6 + POPCOUNT(*puVar5);
-    puVar5 = puVar5 + 1;
+    iVar5 = iVar5 + POPCOUNT(*puVar4);
+    puVar4 = puVar4 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  lVar2 = (longlong)param_2 - (longlong)param_1;
-  if (iVar6 == 0) {
-    while ((param_1->array[0] & ~*(uint *)((longlong)param_1 + lVar2)) == 0) {
+  lVar2 = (longlong)rhs - (longlong)lhs;
+  if (iVar5 == 0) {
+    while ((lhs->array[0] & ~*(uint *)((longlong)lhs + lVar2)) == 0) {
       uVar3 = uVar3 + 1;
-      param_1 = (bitarray<256> *)((longlong)param_1 + 4);
+      lhs = (bitarray<256> *)((longlong)lhs + 4);
       if (7 < uVar3) {
         return;
       }
     }
-    iVar6 = 0x3d;
-    pcVar4 = "(lhs.testAllBits( rhs ) == true)";
+    iVar5 = 0x3d;
+    expr = "(lhs.testAllBits( rhs ) == true)";
   }
   else {
     do {
-      if ((param_1->array[0] & ~*(uint *)((longlong)param_1 + lVar2)) != 0) {
+      if ((lhs->array[0] & ~*(uint *)((longlong)lhs + lVar2)) != 0) {
         bVar1 = false;
         goto LAB_140f4067c;
       }
       uVar3 = uVar3 + 1;
-      param_1 = (bitarray<256> *)((longlong)param_1 + 4);
+      lhs = (bitarray<256> *)((longlong)lhs + 4);
     } while (uVar3 < 8);
     bVar1 = true;
 LAB_140f4067c:
-    if (bVar1 == param_3) {
+    if (bVar1 == expected) {
       return;
     }
-    iVar6 = 0x41;
-    pcVar4 = "(lhs.testAllBits( rhs ) == expected)";
+    iVar5 = 0x41;
+    expr = "(lhs.testAllBits( rhs ) == expected)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",iVar6,
-                     ASSERT_TYPE_ASSERT,pcVar4,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",iVar5,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -504,29 +497,29 @@ LAB_140f4067c:
 
 void __cdecl
 testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_1,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *param_2,
-          bool param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *lhs,
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *rhs,
+          bool expected)
 
 {
   bool bVar1;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar2;
   uint uVar3;
   int iVar4;
-  char *pcVar5;
-  longlong lVar6;
+  char *expr;
+  longlong lVar5;
   
   uVar3 = 0;
   iVar4 = 0;
-  lVar6 = 8;
-  pbVar2 = param_1;
+  lVar5 = 8;
+  pbVar2 = lhs;
   do {
     iVar4 = iVar4 + POPCOUNT(*(undefined4 *)pbVar2);
     pbVar2 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
              &pbVar2->field_0x4;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  lVar6 = (longlong)param_1 - (longlong)param_2;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  lVar5 = (longlong)lhs - (longlong)rhs;
   if (iVar4 == 0) {
     do {
       if (1 < uVar3) {
@@ -536,15 +529,15 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      if ((*(undefined1 (*) [16])((longlong)param_2 + lVar6) & ~*(undefined1 (*) [16])param_2) !=
+      if ((*(undefined1 (*) [16])((longlong)rhs + lVar5) & ~*(undefined1 (*) [16])rhs) !=
           (undefined1  [16])0x0) {
         iVar4 = 0x3d;
-        pcVar5 = "(lhs.testAllBits( rhs ) == true)";
+        expr = "(lhs.testAllBits( rhs ) == true)";
         goto LAB_140f408a5;
       }
       uVar3 = uVar3 + 1;
-      param_2 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &param_2->field_0x10;
+      rhs = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+            &rhs->field_0x10;
     } while (uVar3 < 2);
   }
   else {
@@ -556,24 +549,24 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      if ((*(undefined1 (*) [16])((longlong)param_2 + lVar6) & ~*(undefined1 (*) [16])param_2) !=
+      if ((*(undefined1 (*) [16])((longlong)rhs + lVar5) & ~*(undefined1 (*) [16])rhs) !=
           (undefined1  [16])0x0) {
         bVar1 = false;
         goto LAB_140f4088d;
       }
       uVar3 = uVar3 + 1;
-      param_2 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &param_2->field_0x10;
+      rhs = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+            &rhs->field_0x10;
     } while (uVar3 < 2);
     bVar1 = true;
 LAB_140f4088d:
-    if (bVar1 != param_3) {
+    if (bVar1 != expected) {
       iVar4 = 0x41;
-      pcVar5 = "(lhs.testAllBits( rhs ) == expected)";
+      expr = "(lhs.testAllBits( rhs ) == expected)";
 LAB_140f408a5:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                         iVar4,ASSERT_TYPE_ASSERT,pcVar5,"%s");
+                         iVar4,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   return;
@@ -587,9 +580,9 @@ LAB_140f408a5:
 
 void __cdecl
 testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_2,
-          bool param_3)
+          (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *lhs,
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *rhs,
+          bool expected)
 
 {
   undefined1 auVar1 [16];
@@ -597,23 +590,23 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
   bool bVar3;
   uint uVar4;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar5;
-  char *pcVar6;
-  int iVar7;
-  longlong lVar8;
+  char *expr;
+  int iVar6;
+  longlong lVar7;
   
   uVar4 = 0;
-  iVar7 = 0;
-  lVar8 = 8;
-  pbVar5 = param_1;
+  iVar6 = 0;
+  lVar7 = 8;
+  pbVar5 = lhs;
   do {
-    iVar7 = iVar7 + POPCOUNT(*(undefined4 *)pbVar5);
+    iVar6 = iVar6 + POPCOUNT(*(undefined4 *)pbVar5);
     pbVar5 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
              &pbVar5->field_0x4;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
-  if (iVar7 == 0) {
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  if (iVar6 == 0) {
     do {
-      auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&param_1->field_0x0 + (ulonglong)uVar4 * 0x10));
+      auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&lhs->field_0x0 + (ulonglong)uVar4 * 0x10));
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
@@ -621,10 +614,10 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&param_2->field_0x0 + (ulonglong)uVar4 * 0x10));
+      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&rhs->field_0x0 + (ulonglong)uVar4 * 0x10));
       if ((auVar1 & ~auVar2) != (undefined1  [16])0x0) {
-        iVar7 = 0x3d;
-        pcVar6 = "(lhs.testAllBits( rhs ) == true)";
+        iVar6 = 0x3d;
+        expr = "(lhs.testAllBits( rhs ) == true)";
         goto LAB_140f40b29;
       }
       uVar4 = uVar4 + 1;
@@ -632,7 +625,7 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
   }
   else {
     do {
-      auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&param_1->field_0x0 + (ulonglong)uVar4 * 0x10));
+      auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&lhs->field_0x0 + (ulonglong)uVar4 * 0x10));
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
@@ -640,7 +633,7 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&param_2->field_0x0 + (ulonglong)uVar4 * 0x10));
+      auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&rhs->field_0x0 + (ulonglong)uVar4 * 0x10));
       if ((auVar1 & ~auVar2) != (undefined1  [16])0x0) {
         bVar3 = false;
         goto LAB_140f40b11;
@@ -649,13 +642,13 @@ testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits
     } while (uVar4 < 2);
     bVar3 = true;
 LAB_140f40b11:
-    if (bVar3 != param_3) {
-      iVar7 = 0x41;
-      pcVar6 = "(lhs.testAllBits( rhs ) == expected)";
+    if (bVar3 != expected) {
+      iVar6 = 0x41;
+      expr = "(lhs.testAllBits( rhs ) == expected)";
 LAB_140f40b29:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
-                         iVar7,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+                         iVar6,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   return;
@@ -673,28 +666,28 @@ LAB_140f40b29:
 void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
+  bool expected;
+  undefined1 auVar1 [16];
+  uint uVar2;
   uint uVar3;
   uint uVar4;
   uint uVar5;
   uint uVar6;
   uint uVar7;
+  uint count;
   uint uVar8;
-  uint uVar9;
-  uint uVar10;
-  uint *puVar11;
-  undefined8 *puVar12;
-  ulonglong uVar13;
-  int iVar14;
-  int iVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
-  uint uVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  longlong lVar21;
-  undefined1 auVar22 [64];
+  uint *puVar9;
+  undefined8 *puVar10;
+  ulonglong uVar11;
+  int iVar12;
+  int iVar13;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  uint uVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  longlong lVar19;
+  undefined1 auVar20 [64];
   undefined1 auStackY_1b8 [32];
   uint local_168;
   bitarray<256> local_158;
@@ -715,7 +708,7 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  iVar15 = 0;
+  iVar13 = 0;
   local_158.array[0] = 0;
   local_158.array[1] = 0;
   local_158.array[2] = 0;
@@ -724,8 +717,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[5] = 0;
   local_158.array[6] = 0;
   local_158.array[7] = 0;
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
@@ -738,16 +731,16 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[5] = 0xffffffff;
   local_158.array[6] = 0xffffffff;
   local_158.array[7] = 0xffffffff;
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  lVar21 = 100;
+  lVar19 = 100;
   do {
+    uVar4 = rand();
     uVar5 = rand();
-    uVar6 = rand();
     local_158.array[0] = 0xffffffff;
     local_158.array[1] = 0xffffffff;
     local_158.array[2] = 0xffffffff;
@@ -756,13 +749,13 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
     local_158.array[5] = 0xffffffff;
     local_158.array[6] = 0xffffffff;
     local_158.array[7] = 0xffffffff;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
-    testClear<bitarray<256>_>(&local_158,uVar5 & 0xff,0);
-    uVar7 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-    if (uVar7 != 0x100) {
+    testClear<bitarray<256>_>(&local_158,uVar4 & 0xff,0);
+    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+    if (uVar6 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
@@ -775,14 +768,14 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
     local_158.array[5] = 0;
     local_158.array[6] = 0;
     local_158.array[7] = 0;
-    uVar7 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-    if (uVar7 != 0) {
+    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+    if (uVar6 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar7 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-    if (uVar7 != 0) {
+    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+    if (uVar6 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
@@ -795,41 +788,41 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
     local_158.array[5] = 0xffffffff;
     local_158.array[6] = 0xffffffff;
     local_158.array[7] = 0xffffffff;
-    if ((uVar6 & 0xff) != 0) {
-      uVar8 = (uVar6 & 0xff) + (uVar5 & 0xff);
-      uVar7 = 0x100;
-      if (uVar8 < 0x100) {
-        uVar7 = uVar8;
+    if ((uVar5 & 0xff) != 0) {
+      uVar7 = (uVar5 & 0xff) + (uVar4 & 0xff);
+      uVar6 = 0x100;
+      if (uVar7 < 0x100) {
+        uVar6 = uVar7;
       }
-      uVar8 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar19 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar18 = uVar7 - 1 >> 5;
-      uVar7 = -1 << (0x1f - ((byte)(uVar7 - 1) & 0x1f) & 0x1f);
-      if (uVar19 == uVar18) {
-        local_158.array[uVar19] = ~(uVar7 & uVar8) & local_158.array[uVar19];
+      uVar7 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar17 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar16 = uVar6 - 1 >> 5;
+      uVar6 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
+      if (uVar17 == uVar16) {
+        local_158.array[uVar17] = ~(uVar6 & uVar7) & local_158.array[uVar17];
       }
       else {
-        local_158.array[uVar19] = ~uVar8 & local_158.array[uVar19];
-        uVar19 = uVar19 + 1;
-        if (uVar19 < uVar18) {
-          puVar11 = local_158.array + uVar19;
-          for (uVar13 = (ulonglong)(uVar18 - uVar19); uVar13 != 0; uVar13 = uVar13 - 1) {
-            *puVar11 = 0;
-            puVar11 = puVar11 + 1;
+        local_158.array[uVar17] = ~uVar7 & local_158.array[uVar17];
+        uVar17 = uVar17 + 1;
+        if (uVar17 < uVar16) {
+          puVar9 = local_158.array + uVar17;
+          for (uVar11 = (ulonglong)(uVar16 - uVar17); uVar11 != 0; uVar11 = uVar11 - 1) {
+            *puVar9 = 0;
+            puVar9 = puVar9 + 1;
           }
         }
-        local_158.array[uVar18] = local_158.array[uVar18] & ~uVar7;
+        local_158.array[uVar16] = local_158.array[uVar16] & ~uVar6;
       }
     }
-    testClear<bitarray<256>_>(&local_158,uVar5 & 0xff,uVar6 & 0xff);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-    if (uVar5 != uVar4) {
+    testClear<bitarray<256>_>(&local_158,uVar4 & 0xff,uVar5 & 0xff);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    lVar21 = lVar21 + -1;
-  } while (lVar21 != 0);
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
   local_158.array[1] = 0xffffffff;
   local_158.array[2] = 0xffffffff;
   local_158.array[3] = 0xffffffff;
@@ -839,8 +832,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0xffffffff;
   local_158.array[0] = 0x801fffff;
   testClear<bitarray<256>_>(&local_158,1,10);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xf6) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -854,8 +847,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0xffffffff;
   local_158.array[1] = 0x3ffff;
   testClear<bitarray<256>_>(&local_158,0x20,0xe);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xf2) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
@@ -869,8 +862,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[1] = 0;
   local_158.array[2] = 0x3ffff;
   testClear<bitarray<256>_>(&local_158,0x20,0x2e);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xd2) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -884,8 +877,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0;
   local_158.array[3] = 0x3ffff;
   testClear<bitarray<256>_>(&local_158,0x20,0x4e);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xb2) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -899,8 +892,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0;
   local_158.array[4] = 0x3ffff;
   testClear<bitarray<256>_>(&local_158,0x20,0x6e);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x92) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -914,8 +907,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0xffffffff;
   local_158.array[1] = 0xfff80000;
   testClear<bitarray<256>_>(&local_158,0x2d,0x13);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xed) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -929,8 +922,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[1] = 0xfff80000;
   local_158.array[2] = 0;
   testClear<bitarray<256>_>(&local_158,0x2d,0x33);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xcd) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -944,8 +937,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0;
   local_158.array[3] = 0;
   testClear<bitarray<256>_>(&local_158,0x2d,0x53);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xad) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -959,8 +952,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0;
   local_158.array[4] = 0;
   testClear<bitarray<256>_>(&local_158,0x2d,0x73);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x8d) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -974,8 +967,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0xffffffff;
   local_158.array[2] = 0;
   testClear<bitarray<256>_>(&local_158,0x40,0x20);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xe0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -989,8 +982,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0;
   local_158.array[3] = 0;
   testClear<bitarray<256>_>(&local_158,0x40,0x40);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xc0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -1004,8 +997,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0;
   local_158.array[4] = 0;
   testClear<bitarray<256>_>(&local_158,0x40,0x60);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0xa0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -1019,8 +1012,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[0] = 0x7fe00000;
   testSet<bitarray<256>_>(&local_158,1,10);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 10) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -1034,8 +1027,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[1] = 0x7fffffff;
   testSet<bitarray<256>_>(&local_158,0x21,0x1f);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x1f) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -1049,8 +1042,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[3] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x44,0x44);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x44) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -1064,8 +1057,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[4] = 0x30000000;
   testSet<bitarray<256>_>(&local_158,0x82,2);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 2) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -1079,8 +1072,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0xffffffff;
   local_158.array[3] = 0xfffc0000;
   testSet<bitarray<256>_>(&local_158,0x20,0x4e);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x4e) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -1094,8 +1087,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0xffffffff;
   local_158.array[4] = 0xfffc0000;
   testSet<bitarray<256>_>(&local_158,0x20,0x6e);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x6e) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -1109,8 +1102,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[1] = 0x7ffff;
   testSet<bitarray<256>_>(&local_158,0x2d,0x13);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x13) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -1124,8 +1117,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[1] = 0x7ffff;
   local_158.array[2] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x2d,0x33);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x33) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -1139,8 +1132,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0xffffffff;
   local_158.array[3] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x2d,0x53);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x53) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -1154,8 +1147,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0xffffffff;
   local_158.array[4] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x2d,0x73);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x73) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -1169,8 +1162,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[7] = 0;
   local_158.array[2] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x40,0x20);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x20) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -1184,8 +1177,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[2] = 0xffffffff;
   local_158.array[3] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x40,0x40);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x40) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -1199,8 +1192,8 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[3] = 0xffffffff;
   local_158.array[4] = 0xffffffff;
   testSet<bitarray<256>_>(&local_158,0x40,0x60);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 0x60) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -1214,42 +1207,42 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
   local_158.array[6] = 0;
   local_158.array[7] = 1;
   testSet<bitarray<256>_>(&local_158,0xff,1);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-  if (uVar4 != 1) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+  if (uVar3 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
   local_98 = 0xffffffffffffffff;
-  puVar12 = &local_98;
+  puVar10 = &local_98;
   local_90 = 0xffffffffffffffff;
   local_88 = 0xffffffffffffffff;
-  lVar21 = 8;
+  lVar19 = 8;
   local_80 = 0xffffffffffffffff;
-  iVar14 = iVar15;
+  iVar12 = iVar13;
   do {
-    iVar14 = iVar14 + POPCOUNT(*(undefined4 *)puVar12);
-    puVar12 = (undefined8 *)((longlong)puVar12 + 4);
-    lVar21 = lVar21 + -1;
-  } while (lVar21 != 0);
-  if (iVar14 != 0x100) {
+    iVar12 = iVar12 + POPCOUNT(*(undefined4 *)puVar10);
+    puVar10 = (undefined8 *)((longlong)puVar10 + 4);
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
+  if (iVar12 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
   local_78 = 0;
-  puVar12 = &local_78;
+  puVar10 = &local_78;
   local_70 = 0;
   local_68 = 0;
-  lVar21 = 8;
+  lVar19 = 8;
   local_60 = 0;
   do {
-    iVar15 = iVar15 + POPCOUNT(*(undefined4 *)puVar12);
-    puVar12 = (undefined8 *)((longlong)puVar12 + 4);
-    lVar21 = lVar21 + -1;
-  } while (lVar21 != 0);
-  if (iVar15 == 0) {
-    auVar22 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
+    iVar13 = iVar13 + POPCOUNT(*(undefined4 *)puVar10);
+    puVar10 = (undefined8 *)((longlong)puVar10 + 4);
+    lVar19 = lVar19 + -1;
+  } while (lVar19 != 0);
+  if (iVar13 == 0) {
+    auVar20 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
     local_168 = 0;
     while( true ) {
       local_158.array[0] = 0;
@@ -1261,37 +1254,37 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_158.array[6] = 0;
       local_158.array[7] = 0;
       if (local_168 != 0) {
-        uVar4 = 0x100;
+        uVar3 = 0x100;
         if (local_168 < 0x100) {
-          uVar4 = local_168;
+          uVar3 = local_168;
         }
-        uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
-        uVar4 = uVar4 - 1 >> 5;
-        local_158.array[0] = uVar5;
-        if (uVar4 != 0) {
+        uVar4 = -1 << (0x1f - ((byte)(uVar3 - 1) & 0x1f) & 0x1f);
+        uVar3 = uVar3 - 1 >> 5;
+        local_158.array[0] = uVar4;
+        if (uVar3 != 0) {
           local_158.array[0] = 0xffffffff;
-          if (1 < uVar4) {
-            puVar11 = local_158.array;
-            for (uVar13 = (ulonglong)(uVar4 - 1); puVar11 = puVar11 + 1, uVar13 != 0;
-                uVar13 = uVar13 - 1) {
-              *puVar11 = 0xffffffff;
+          if (1 < uVar3) {
+            puVar9 = local_158.array;
+            for (uVar11 = (ulonglong)(uVar3 - 1); puVar9 = puVar9 + 1, uVar11 != 0;
+                uVar11 = uVar11 - 1) {
+              *puVar9 = 0xffffffff;
             }
           }
-          local_158.array[uVar4] = local_158.array[uVar4] | uVar5;
+          local_158.array[uVar3] = local_158.array[uVar3] | uVar4;
         }
       }
-      uVar8 = local_158.array[6];
-      uVar7 = local_158.array[3];
-      uVar6 = local_158.array[2];
-      uVar5 = local_158.array[1];
-      uVar4 = local_158.array[0];
-      uVar18 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar18 != local_168) {
+      uVar7 = local_158.array[6];
+      uVar6 = local_158.array[3];
+      uVar5 = local_158.array[2];
+      uVar4 = local_158.array[1];
+      uVar3 = local_158.array[0];
+      uVar16 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar16 != local_168) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      uVar18 = 0;
+      uVar16 = 0;
       local_138.array[0] = 0;
       local_138.array[1] = 0;
       local_138.array[2] = 0;
@@ -1300,7 +1293,7 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_138.array[5] = 0;
       local_138.array[6] = 0;
       local_138.array[7] = 0;
-      uVar19 = 0;
+      uVar17 = 0;
       if (local_168 != 0x100) {
         if (0xff < local_168) {
                     /* WARNING: Subroutine does not return */
@@ -1309,77 +1302,77 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
                              "%s < %s\n\t%u, %u");
         }
         if (local_168 != 0x100) {
-          uVar18 = local_168 >> 5;
-          local_138.array[uVar18] =
-               local_138.array[uVar18] | 0xffffffffU >> ((byte)local_168 & 0x1f);
-          uVar4 = local_158.array[0];
-          uVar5 = local_158.array[1];
-          uVar6 = local_158.array[2];
-          uVar7 = local_158.array[3];
-          uVar8 = local_158.array[6];
-          if (uVar18 == 7) {
-            uVar18 = local_138.array[7];
+          uVar16 = local_168 >> 5;
+          local_138.array[uVar16] =
+               local_138.array[uVar16] | 0xffffffffU >> ((byte)local_168 & 0x1f);
+          uVar3 = local_158.array[0];
+          uVar4 = local_158.array[1];
+          uVar5 = local_158.array[2];
+          uVar6 = local_158.array[3];
+          uVar7 = local_158.array[6];
+          if (uVar16 == 7) {
+            uVar16 = local_138.array[7];
           }
           else {
-            uVar18 = uVar18 + 1;
-            if (uVar18 < 7) {
-              puVar11 = local_138.array + uVar18;
-              for (uVar13 = (ulonglong)(7 - uVar18); uVar13 != 0; uVar13 = uVar13 - 1) {
-                *puVar11 = 0xffffffff;
-                puVar11 = puVar11 + 1;
+            uVar16 = uVar16 + 1;
+            if (uVar16 < 7) {
+              puVar9 = local_138.array + uVar16;
+              for (uVar11 = (ulonglong)(7 - uVar16); uVar11 != 0; uVar11 = uVar11 - 1) {
+                *puVar9 = 0xffffffff;
+                puVar9 = puVar9 + 1;
               }
             }
             local_138.array[7] = 0xffffffff;
-            uVar18 = 0xffffffff;
+            uVar16 = 0xffffffff;
           }
         }
-        uVar19 = local_138.array[5];
+        uVar17 = local_138.array[5];
       }
-      uVar9 = 0x100 - local_168;
-      uVar10 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
-      uVar3 = local_158.array[4];
-      if (uVar10 != uVar9) {
+      count = 0x100 - local_168;
+      uVar8 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
+      uVar2 = local_158.array[4];
+      if (uVar8 != count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
       }
-      if ((((((((uVar8 & local_138.array[6]) != 0 || (local_158.array[5] & uVar19) != 0) ||
-              (uVar18 & local_158.array[7]) != 0) || (local_158.array[4] & local_138.array[4]) != 0)
-            || (uVar7 & local_138.array[3]) != 0) || (uVar6 & local_138.array[2]) != 0) ||
-          (uVar5 & local_138.array[1]) != 0) || (uVar4 & local_138.array[0]) != 0) {
+      if ((((((((uVar7 & local_138.array[6]) != 0 || (local_158.array[5] & uVar17) != 0) ||
+              (uVar16 & local_158.array[7]) != 0) || (local_158.array[4] & local_138.array[4]) != 0)
+            || (uVar6 & local_138.array[3]) != 0) || (uVar5 & local_138.array[2]) != 0) ||
+          (uVar4 & local_138.array[1]) != 0) || (uVar3 & local_138.array[0]) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x33,ASSERT_TYPE_ASSERT,"(lhs.testAnyBits( rhs ) == expected)","%s");
       }
-      if ((((((((uVar8 & local_138.array[6]) != 0 || (local_158.array[5] & local_138.array[5]) != 0)
-              || (uVar18 & local_158.array[7]) != 0) ||
-             (local_158.array[4] & local_138.array[4]) != 0) || (uVar7 & local_138.array[3]) != 0)
-           || (uVar6 & local_138.array[2]) != 0) || (uVar5 & local_138.array[1]) != 0) ||
-          (uVar4 & local_138.array[0]) != 0) {
+      if ((((((((uVar7 & local_138.array[6]) != 0 || (local_158.array[5] & local_138.array[5]) != 0)
+              || (uVar16 & local_158.array[7]) != 0) ||
+             (local_158.array[4] & local_138.array[4]) != 0) || (uVar6 & local_138.array[3]) != 0)
+           || (uVar5 & local_138.array[2]) != 0) || (uVar4 & local_138.array[1]) != 0) ||
+          (uVar3 & local_138.array[0]) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x33,ASSERT_TYPE_ASSERT,"(lhs.testAnyBits( rhs ) == expected)","%s");
       }
-      uVar19 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if ((((((((uVar8 != 0 || local_158.array[5] != 0) || uVar3 != 0) || uVar7 != 0) || uVar6 != 0)
-            || uVar5 != 0) || local_158.array[7] != 0) || uVar4 != 0) != (uVar19 != 0)) {
+      uVar17 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if ((((((((uVar7 != 0 || local_158.array[5] != 0) || uVar2 != 0) || uVar6 != 0) || uVar5 != 0)
+            || uVar4 != 0) || local_158.array[7] != 0) || uVar3 != 0) != (uVar17 != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x33,ASSERT_TYPE_ASSERT,"(lhs.testAnyBits( rhs ) == expected)","%s");
       }
-      uVar20 = 0;
-      puVar11 = local_138.array;
-      lVar21 = 8;
-      uVar13 = uVar20;
+      uVar18 = 0;
+      puVar9 = local_138.array;
+      lVar19 = 8;
+      uVar11 = uVar18;
       do {
-        uVar4 = (int)uVar13 + POPCOUNT(*puVar11);
-        uVar13 = (ulonglong)uVar4;
-        puVar11 = puVar11 + 1;
-        lVar21 = lVar21 + -1;
-      } while (lVar21 != 0);
-      if ((((((((uVar18 != 0 || local_138.array[6] != 0) || local_138.array[5] != 0) ||
+        uVar3 = (int)uVar11 + POPCOUNT(*puVar9);
+        uVar11 = (ulonglong)uVar3;
+        puVar9 = puVar9 + 1;
+        lVar19 = lVar19 + -1;
+      } while (lVar19 != 0);
+      if ((((((((uVar16 != 0 || local_138.array[6] != 0) || local_138.array[5] != 0) ||
               local_138.array[4] != 0) || local_138.array[3] != 0) || local_138.array[2] != 0) ||
-           local_138.array[1] != 0) || local_138.array[0] != 0) != (uVar4 != 0)) break;
+           local_138.array[1] != 0) || local_138.array[0] != 0) != (uVar3 != 0)) break;
       testTestAllBits<bitarray<256>_>(&local_158,&local_138,false);
       testTestAllBits<bitarray<256>_>(&local_138,&local_158,false);
       testTestAllBits<bitarray<256>_>(&local_158,&local_158,true);
@@ -1392,17 +1385,17 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_f8.array[5] = local_158.array[5];
       local_f8.array[6] = local_158.array[6];
       local_f8.array[7] = local_158.array[7];
-      lVar21 = 2;
-      uVar13 = uVar20;
+      lVar19 = 2;
+      uVar11 = uVar18;
       do {
-        auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)local_138.array + uVar13),
-                           *(undefined1 (*) [16])((longlong)local_f8.array + uVar13));
-        *(undefined1 (*) [16])((longlong)local_f8.array + uVar13) = auVar2;
-        uVar13 = uVar13 + 0x10;
-        lVar21 = lVar21 + -1;
-      } while (lVar21 != 0);
-      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-      if (uVar4 != 0) {
+        auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)local_138.array + uVar11),
+                           *(undefined1 (*) [16])((longlong)local_f8.array + uVar11));
+        *(undefined1 (*) [16])((longlong)local_f8.array + uVar11) = auVar1;
+        uVar11 = uVar11 + 0x10;
+        lVar19 = lVar19 + -1;
+      } while (lVar19 != 0);
+      uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+      if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -1415,17 +1408,17 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_f8.array[5] = local_158.array[5];
       local_f8.array[6] = local_158.array[6];
       local_f8.array[7] = local_158.array[7];
-      lVar21 = 2;
-      uVar13 = uVar20;
+      lVar19 = 2;
+      uVar11 = uVar18;
       do {
-        auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)local_138.array + uVar13),
-                          *(undefined1 (*) [16])((longlong)local_f8.array + uVar13));
-        *(undefined1 (*) [16])((longlong)local_f8.array + uVar13) = auVar2;
-        uVar13 = uVar13 + 0x10;
-        lVar21 = lVar21 + -1;
-      } while (lVar21 != 0);
-      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-      if (uVar4 != 0x100) {
+        auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)local_138.array + uVar11),
+                          *(undefined1 (*) [16])((longlong)local_f8.array + uVar11));
+        *(undefined1 (*) [16])((longlong)local_f8.array + uVar11) = auVar1;
+        uVar11 = uVar11 + 0x10;
+        lVar19 = lVar19 + -1;
+      } while (lVar19 != 0);
+      uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+      if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -1439,20 +1432,20 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_f8.array[5] = local_158.array[5];
       local_f8.array[6] = local_158.array[6];
       local_f8.array[7] = local_158.array[7];
-      lVar21 = 2;
-      uVar13 = uVar20;
+      lVar19 = 2;
+      uVar11 = uVar18;
       do {
-        uVar16 = *(ulonglong *)((longlong)local_138.array + uVar13 + 8);
-        uVar17 = *(ulonglong *)((longlong)local_f8.array + uVar13 + 8);
-        *(ulonglong *)((longlong)local_f8.array + uVar13) =
-             *(ulonglong *)((longlong)local_138.array + uVar13) ^
-             *(ulonglong *)((longlong)local_f8.array + uVar13);
-        *(ulonglong *)((longlong)local_f8.array + uVar13 + 8) = uVar16 ^ uVar17;
-        uVar13 = uVar13 + 0x10;
-        lVar21 = lVar21 + -1;
-      } while (lVar21 != 0);
-      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-      if (uVar4 != 0x100) {
+        uVar14 = *(ulonglong *)((longlong)local_138.array + uVar11 + 8);
+        uVar15 = *(ulonglong *)((longlong)local_f8.array + uVar11 + 8);
+        *(ulonglong *)((longlong)local_f8.array + uVar11) =
+             *(ulonglong *)((longlong)local_138.array + uVar11) ^
+             *(ulonglong *)((longlong)local_f8.array + uVar11);
+        *(ulonglong *)((longlong)local_f8.array + uVar11 + 8) = uVar14 ^ uVar15;
+        uVar11 = uVar11 + 0x10;
+        lVar19 = lVar19 + -1;
+      } while (lVar19 != 0);
+      uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+      if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -1466,33 +1459,33 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_f8.array[5] = local_138.array[5];
       local_f8.array[6] = local_138.array[6];
       local_f8.array[7] = local_138.array[7];
-      lVar21 = 2;
-      puVar11 = local_f8.array;
+      lVar19 = 2;
+      puVar9 = local_f8.array;
       do {
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])puVar11,auVar22._0_16_);
-        *(undefined1 (*) [16])puVar11 = auVar2;
-        lVar21 = lVar21 + -1;
-        puVar11 = puVar11 + 4;
-      } while (lVar21 != 0);
-      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-      uVar13 = uVar20;
-      uVar16 = uVar20;
-      if (uVar4 != local_168) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])puVar9,auVar20._0_16_);
+        *(undefined1 (*) [16])puVar9 = auVar1;
+        lVar19 = lVar19 + -1;
+        puVar9 = puVar9 + 4;
+      } while (lVar19 != 0);
+      uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+      uVar11 = uVar18;
+      uVar14 = uVar18;
+      if (uVar3 != local_168) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x13a,ASSERT_TYPE_ASSERT,"(flipTest.popCnt() == i)","%s");
       }
       do {
-        if (*(int *)((longlong)local_f8.array + uVar13) !=
-            *(int *)((longlong)local_158.array + uVar13)) {
+        if (*(int *)((longlong)local_f8.array + uVar11) !=
+            *(int *)((longlong)local_158.array + uVar11)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar4 = (int)uVar16 + 1;
-        uVar13 = uVar13 + 4;
-        uVar16 = (ulonglong)uVar4;
-      } while (uVar4 < 8);
+        uVar3 = (int)uVar14 + 1;
+        uVar11 = uVar11 + 4;
+        uVar14 = (ulonglong)uVar3;
+      } while (uVar3 < 8);
       testSet<bitarray<256>_>(&local_f8,0,local_168);
       local_f8.array[0] = local_138.array[0];
       local_f8.array[1] = local_138.array[1];
@@ -1502,38 +1495,38 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
       local_f8.array[5] = local_138.array[5];
       local_f8.array[6] = local_138.array[6];
       local_f8.array[7] = local_138.array[7];
-      lVar21 = 2;
-      uVar13 = uVar20;
+      lVar19 = 2;
+      uVar11 = uVar18;
       do {
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_158.array + uVar13),
-                            auVar22._0_16_);
-        auVar2 = vpand_avx(auVar2,*(undefined1 (*) [16])((longlong)local_f8.array + uVar13));
-        *(undefined1 (*) [16])((longlong)local_f8.array + uVar13) = auVar2;
-        lVar21 = lVar21 + -1;
-        uVar13 = uVar13 + 0x10;
-      } while (lVar21 != 0);
-      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-      uVar13 = uVar20;
-      uVar16 = uVar20;
-      if (uVar4 != uVar9) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_158.array + uVar11),
+                            auVar20._0_16_);
+        auVar1 = vpand_avx(auVar1,*(undefined1 (*) [16])((longlong)local_f8.array + uVar11));
+        *(undefined1 (*) [16])((longlong)local_f8.array + uVar11) = auVar1;
+        lVar19 = lVar19 + -1;
+        uVar11 = uVar11 + 0x10;
+      } while (lVar19 != 0);
+      uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+      uVar11 = uVar18;
+      uVar14 = uVar18;
+      if (uVar3 != count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
       do {
-        if (*(int *)((longlong)local_f8.array + uVar13) !=
-            *(int *)((longlong)local_138.array + uVar13)) {
+        if (*(int *)((longlong)local_f8.array + uVar11) !=
+            *(int *)((longlong)local_138.array + uVar11)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar4 = (int)uVar16 + 1;
-        uVar13 = uVar13 + 4;
-        uVar16 = (ulonglong)uVar4;
-      } while (uVar4 < 8);
-      testSet<bitarray<256>_>(&local_f8,local_168,uVar9);
+        uVar3 = (int)uVar14 + 1;
+        uVar11 = uVar11 + 4;
+        uVar14 = (ulonglong)uVar3;
+      } while (uVar3 < 8);
+      testSet<bitarray<256>_>(&local_f8,local_168,count);
       local_168 = local_168 + 1;
-      uVar13 = uVar20;
+      uVar11 = uVar18;
       if (0x100 < local_168) {
         do {
           local_158.array[0] = 0;
@@ -1544,30 +1537,30 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_158.array[5] = 0;
           local_158.array[6] = 0;
           local_158.array[7] = 0;
-          uVar4 = (uint)uVar13;
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+          uVar3 = (uint)uVar11;
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            local_158.array[0] = uVar6;
-            if (uVar5 != 0) {
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            local_158.array[0] = uVar5;
+            if (uVar4 != 0) {
               local_158.array[0] = 0xffffffff;
-              if (1 < uVar5) {
-                puVar11 = local_158.array;
-                for (uVar13 = (ulonglong)(uVar5 - 1); puVar11 = puVar11 + 1, uVar13 != 0;
-                    uVar13 = uVar13 - 1) {
-                  *puVar11 = 0xffffffff;
+              if (1 < uVar4) {
+                puVar9 = local_158.array;
+                for (uVar11 = (ulonglong)(uVar4 - 1); puVar9 = puVar9 + 1, uVar11 != 0;
+                    uVar11 = uVar11 - 1) {
+                  *puVar9 = 0xffffffff;
                 }
               }
-              local_158.array[uVar5] = local_158.array[uVar5] | uVar6;
+              local_158.array[uVar4] = local_158.array[uVar4] | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
@@ -1580,9 +1573,9 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_58.array[4] = local_158.array[4];
           local_58.array[7] = local_158.array[7];
           local_58.array[6] = local_158.array[6];
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
           ;
-          testTestAnyBits<bitarray<256>_>(&local_158,&local_58,uVar5 != 0);
+          testTestAnyBits<bitarray<256>_>(&local_158,&local_58,uVar4 != 0);
           testTestAllBits<bitarray<256>_>(&local_158,&local_58,true);
           local_d8.array[0] = local_158.array[0];
           local_d8.array[1] = local_158.array[1];
@@ -1592,22 +1585,22 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_d8.array[5] = local_158.array[5];
           local_d8.array[6] = local_158.array[6];
           local_d8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar13),
-                               *(undefined1 (*) [16])((longlong)local_d8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_d8.array + uVar13) = auVar2;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar11),
+                               *(undefined1 (*) [16])((longlong)local_d8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_d8.array + uVar11) = auVar1;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
-          testSet<bitarray<256>_>(&local_d8,0,uVar4);
+          testSet<bitarray<256>_>(&local_d8,0,uVar3);
           local_d8.array[0] = local_158.array[0];
           local_d8.array[1] = local_158.array[1];
           local_d8.array[2] = local_158.array[2];
@@ -1616,22 +1609,22 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_d8.array[5] = local_158.array[5];
           local_d8.array[6] = local_158.array[6];
           local_d8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar13),
-                              *(undefined1 (*) [16])((longlong)local_d8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_d8.array + uVar13) = auVar2;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar11),
+                              *(undefined1 (*) [16])((longlong)local_d8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_d8.array + uVar11) = auVar1;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
-          testSet<bitarray<256>_>(&local_d8,0,uVar4);
+          testSet<bitarray<256>_>(&local_d8,0,uVar3);
           local_d8.array[0] = local_158.array[0];
           local_d8.array[1] = local_158.array[1];
           local_d8.array[2] = local_158.array[2];
@@ -1640,20 +1633,20 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_d8.array[5] = local_158.array[5];
           local_d8.array[6] = local_158.array[6];
           local_d8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            uVar16 = *(ulonglong *)((longlong)local_58.array + uVar13 + 8);
-            uVar17 = *(ulonglong *)((longlong)local_d8.array + uVar13 + 8);
-            *(ulonglong *)((longlong)local_d8.array + uVar13) =
-                 *(ulonglong *)((longlong)local_58.array + uVar13) ^
-                 *(ulonglong *)((longlong)local_d8.array + uVar13);
-            *(ulonglong *)((longlong)local_d8.array + uVar13 + 8) = uVar16 ^ uVar17;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            uVar14 = *(ulonglong *)((longlong)local_58.array + uVar11 + 8);
+            uVar15 = *(ulonglong *)((longlong)local_d8.array + uVar11 + 8);
+            *(ulonglong *)((longlong)local_d8.array + uVar11) =
+                 *(ulonglong *)((longlong)local_58.array + uVar11) ^
+                 *(ulonglong *)((longlong)local_d8.array + uVar11);
+            *(ulonglong *)((longlong)local_d8.array + uVar11 + 8) = uVar14 ^ uVar15;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -1666,25 +1659,25 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_d8.array[5] = local_158.array[5];
           local_d8.array[6] = local_158.array[6];
           local_d8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar13),
-                                auVar22._0_16_);
-            auVar2 = vpand_avx(auVar2,*(undefined1 (*) [16])((longlong)local_d8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_d8.array + uVar13) = auVar2;
-            lVar21 = lVar21 + -1;
-            uVar13 = uVar13 + 0x10;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_58.array + uVar11),
+                                auVar20._0_16_);
+            auVar1 = vpand_avx(auVar1,*(undefined1 (*) [16])((longlong)local_d8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_d8.array + uVar11) = auVar1;
+            lVar19 = lVar19 + -1;
+            uVar11 = uVar11 + 0x10;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar13 = (ulonglong)(uVar4 + 1);
-          uVar16 = uVar20;
-        } while (uVar4 + 1 < 0x101);
+          uVar11 = (ulonglong)(uVar3 + 1);
+          uVar14 = uVar18;
+        } while (uVar3 + 1 < 0x101);
         while( true ) {
           local_158.array[0] = 0;
           local_158.array[1] = 0;
@@ -1694,30 +1687,30 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_158.array[5] = 0;
           local_158.array[6] = 0;
           local_158.array[7] = 0;
-          uVar4 = (uint)uVar16;
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+          uVar3 = (uint)uVar14;
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            local_158.array[0] = uVar6;
-            if (uVar5 != 0) {
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            local_158.array[0] = uVar5;
+            if (uVar4 != 0) {
               local_158.array[0] = 0xffffffff;
-              if (1 < uVar5) {
-                puVar11 = local_158.array;
-                for (uVar13 = (ulonglong)(uVar5 - 1); puVar11 = puVar11 + 1, uVar13 != 0;
-                    uVar13 = uVar13 - 1) {
-                  *puVar11 = 0xffffffff;
+              if (1 < uVar4) {
+                puVar9 = local_158.array;
+                for (uVar11 = (ulonglong)(uVar4 - 1); puVar9 = puVar9 + 1, uVar11 != 0;
+                    uVar11 = uVar11 - 1) {
+                  *puVar9 = 0xffffffff;
                 }
               }
-              local_158.array[uVar5] = local_158.array[uVar5] | uVar6;
+              local_158.array[uVar4] = local_158.array[uVar4] | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
@@ -1730,49 +1723,49 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_118.array[5] = 0;
           local_118.array[6] = 0;
           local_118.array[7] = 0;
-          uVar13 = uVar20;
-          uVar17 = uVar20;
-          if (uVar4 != 0) {
+          uVar11 = uVar18;
+          uVar15 = uVar18;
+          if (uVar3 != 0) {
             do {
-              uVar5 = (uint)uVar17;
-              if ((uVar17 & 1) == 0) {
-                if (0xff < uVar5) {
+              uVar4 = (uint)uVar15;
+              if ((uVar15 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                local_118.array[uVar13 >> 5] =
-                     local_118.array[uVar13 >> 5] & ~(0x80000000U >> ((byte)uVar17 & 0x1f));
+                local_118.array[uVar11 >> 5] =
+                     local_118.array[uVar11 >> 5] & ~(0x80000000U >> ((byte)uVar15 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                local_118.array[uVar13 >> 5] =
-                     local_118.array[uVar13 >> 5] | 0x80000000U >> ((byte)uVar17 & 0x1f);
+                local_118.array[uVar11 >> 5] =
+                     local_118.array[uVar11 >> 5] | 0x80000000U >> ((byte)uVar15 & 0x1f);
               }
-              uVar13 = uVar13 + 1;
-              uVar17 = (ulonglong)(uVar5 + 1);
-            } while (uVar5 + 1 < uVar4);
+              uVar11 = uVar11 + 1;
+              uVar15 = (ulonglong)(uVar4 + 1);
+            } while (uVar4 + 1 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != (uint)(uVar16 >> 1)) {
+          if (uVar4 != (uint)(uVar14 >> 1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x186,ASSERT_TYPE_ASSERT,"(other.popCnt() == i / 2)","%s");
           }
-          bVar1 = 1 < uVar4;
-          testTestAnyBits<bitarray<256>_>(&local_158,&local_118,bVar1);
-          testTestAnyBits<bitarray<256>_>(&local_118,&local_158,bVar1);
-          testTestAnyBits<bitarray<256>_>(&local_158,&local_158,uVar4 != 0);
-          testTestAnyBits<bitarray<256>_>(&local_118,&local_118,bVar1);
+          expected = 1 < uVar3;
+          testTestAnyBits<bitarray<256>_>(&local_158,&local_118,expected);
+          testTestAnyBits<bitarray<256>_>(&local_118,&local_158,expected);
+          testTestAnyBits<bitarray<256>_>(&local_158,&local_158,uVar3 != 0);
+          testTestAnyBits<bitarray<256>_>(&local_118,&local_118,expected);
           testTestAllBits<bitarray<256>_>(&local_158,&local_118,false);
-          testTestAllBits<bitarray<256>_>(&local_118,&local_158,bVar1);
+          testTestAllBits<bitarray<256>_>(&local_118,&local_158,expected);
           testTestAllBits<bitarray<256>_>(&local_158,&local_158,true);
           testTestAllBits<bitarray<256>_>(&local_118,&local_118,true);
           local_b8.array[0] = local_158.array[0];
@@ -1783,37 +1776,37 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_b8.array[5] = local_158.array[5];
           local_b8.array[6] = local_158.array[6];
           local_b8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar13),
-                               *(undefined1 (*) [16])((longlong)local_b8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_b8.array + uVar13) = auVar2;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar11),
+                               *(undefined1 (*) [16])((longlong)local_b8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_b8.array + uVar11) = auVar1;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar13 = uVar20;
-          uVar16 = uVar20;
-          if (uVar5 != uVar6) {
+          uVar11 = uVar18;
+          uVar14 = uVar18;
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
           do {
-            if (*(int *)((longlong)local_b8.array + uVar13) !=
-                *(int *)((longlong)local_118.array + uVar13)) {
+            if (*(int *)((longlong)local_b8.array + uVar11) !=
+                *(int *)((longlong)local_118.array + uVar11)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = (int)uVar16 + 1;
-            uVar13 = uVar13 + 4;
-            uVar16 = (ulonglong)uVar5;
-          } while (uVar5 < 8);
+            uVar4 = (int)uVar14 + 1;
+            uVar11 = uVar11 + 4;
+            uVar14 = (ulonglong)uVar4;
+          } while (uVar4 < 8);
           local_b8.array[0] = local_158.array[0];
           local_b8.array[1] = local_158.array[1];
           local_b8.array[2] = local_158.array[2];
@@ -1822,22 +1815,22 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_b8.array[5] = local_158.array[5];
           local_b8.array[6] = local_158.array[6];
           local_b8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar13),
-                              *(undefined1 (*) [16])((longlong)local_b8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_b8.array + uVar13) = auVar2;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
-          if (uVar5 != uVar4) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar11),
+                              *(undefined1 (*) [16])((longlong)local_b8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_b8.array + uVar11) = auVar1;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
-          testSet<bitarray<256>_>(&local_b8,0,uVar4);
+          testSet<bitarray<256>_>(&local_b8,0,uVar3);
           local_b8.array[0] = local_158.array[0];
           local_b8.array[1] = local_158.array[1];
           local_b8.array[2] = local_158.array[2];
@@ -1846,22 +1839,22 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_b8.array[5] = local_158.array[5];
           local_b8.array[6] = local_158.array[6];
           local_b8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            uVar16 = *(ulonglong *)((longlong)local_118.array + uVar13 + 8);
-            uVar17 = *(ulonglong *)((longlong)local_b8.array + uVar13 + 8);
-            *(ulonglong *)((longlong)local_b8.array + uVar13) =
-                 *(ulonglong *)((longlong)local_118.array + uVar13) ^
-                 *(ulonglong *)((longlong)local_b8.array + uVar13);
-            *(ulonglong *)((longlong)local_b8.array + uVar13 + 8) = uVar16 ^ uVar17;
-            uVar13 = uVar13 + 0x10;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            uVar14 = *(ulonglong *)((longlong)local_118.array + uVar11 + 8);
+            uVar15 = *(ulonglong *)((longlong)local_b8.array + uVar11 + 8);
+            *(ulonglong *)((longlong)local_b8.array + uVar11) =
+                 *(ulonglong *)((longlong)local_118.array + uVar11) ^
+                 *(ulonglong *)((longlong)local_b8.array + uVar11);
+            *(ulonglong *)((longlong)local_b8.array + uVar11 + 8) = uVar14 ^ uVar15;
+            uVar11 = uVar11 + 0x10;
+            lVar19 = lVar19 + -1;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
-          if (uVar6 != uVar4 - uVar5) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -1875,22 +1868,22 @@ void __cdecl BitArrayUnitTest<bitarray<256>,bitarray<256>_>(void)
           local_b8.array[5] = local_158.array[5];
           local_b8.array[6] = local_158.array[6];
           local_b8.array[7] = local_158.array[7];
-          lVar21 = 2;
-          uVar13 = uVar20;
+          lVar19 = 2;
+          uVar11 = uVar18;
           do {
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar13),
-                                auVar22._0_16_);
-            auVar2 = vpand_avx(auVar2,*(undefined1 (*) [16])((longlong)local_b8.array + uVar13));
-            *(undefined1 (*) [16])((longlong)local_b8.array + uVar13) = auVar2;
-            lVar21 = lVar21 + -1;
-            uVar13 = uVar13 + 0x10;
-          } while (lVar21 != 0);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_118.array + uVar11),
+                                auVar20._0_16_);
+            auVar1 = vpand_avx(auVar1,*(undefined1 (*) [16])((longlong)local_b8.array + uVar11));
+            *(undefined1 (*) [16])((longlong)local_b8.array + uVar11) = auVar1;
+            lVar19 = lVar19 + -1;
+            uVar11 = uVar11 + 0x10;
+          } while (lVar19 != 0);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
-          if (uVar6 != uVar4 - uVar5) break;
-          uVar16 = (ulonglong)(uVar4 + 1);
-          if (0x100 < uVar4 + 1) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_b8);
+          if (uVar5 != uVar3 - uVar4) break;
+          uVar14 = (ulonglong)(uVar3 + 1);
+          if (0x100 < uVar3 + 1) {
             return;
           }
         }
@@ -1948,28 +1941,28 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
-  undefined8 uVar3;
+  bool expected;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong *puVar7;
+  ulonglong *puVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar10;
-  int iVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  undefined4 *puVar14;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar9;
+  int iVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  undefined4 *puVar13;
+  uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
+  longlong lVar17;
+  uint count;
+  ulonglong uVar18;
+  ulonglong uVar19;
   ulonglong uVar20;
-  ulonglong uVar21;
-  ulonglong uVar22;
   undefined1 auStackY_238 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_1d8;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_1a8;
@@ -1996,121 +1989,121 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::resetAllBits
             (&local_1d8);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::setAllBits
             (&local_1d8);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  uVar12 = 0xffffffffffffffff;
-  uVar20 = 0xffffffffffffffff;
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  uVar11 = 0xffffffffffffffff;
+  uVar18 = 0xffffffffffffffff;
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar13 = 0;
+    uVar12 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar10 = &local_1d8;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar9 = &local_1d8;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < 2);
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&local_1d8,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-    if (uVar6 != 0x100) {
+              (&local_1d8,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &local_1d8;
+    uVar5 = 0;
+    pbVar9 = &local_1d8;
     do {
-      *(ulonglong *)pbVar10 = uVar21;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-    if (uVar6 != 0) {
+      *(ulonglong *)pbVar9 = uVar19;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &local_1d8;
+    uVar5 = 0;
+    pbVar9 = &local_1d8;
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar13 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar9 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&local_1d8.field_0x0 + uVar9 * 4) =
-             ~(uVar5 & uVar13) & *(uint *)(&local_1d8.field_0x0 + uVar9 * 4);
+      uVar12 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar8 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&local_1d8.field_0x0 + uVar8 * 4) =
+             ~(uVar4 & uVar12) & *(uint *)(&local_1d8.field_0x0 + uVar8 * 4);
       }
       else {
-        *(uint *)(&local_1d8.field_0x0 + uVar9 * 4) =
-             ~uVar13 & *(uint *)(&local_1d8.field_0x0 + uVar9 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar14 = (undefined4 *)(&local_1d8.field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar9 = (ulonglong)(uVar15 - uVar17); uVar9 != 0; uVar9 = uVar9 - 1) {
-            *puVar14 = 0;
-            puVar14 = puVar14 + 1;
+        *(uint *)(&local_1d8.field_0x0 + uVar8 * 4) =
+             ~uVar12 & *(uint *)(&local_1d8.field_0x0 + uVar8 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar13 = (undefined4 *)(&local_1d8.field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar8 = (ulonglong)(uVar14 - uVar16); uVar8 != 0; uVar8 = uVar8 - 1) {
+            *puVar13 = 0;
+            puVar13 = puVar13 + 1;
           }
         }
-        *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&local_1d8,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-    if (uVar5 != uVar4) {
+              (&local_1d8,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   local_1d8._4_4_ = 0xffffffff;
   local_1d8._8_4_ = 0xffffffff;
   local_1d8._12_4_ = 0xffffffff;
@@ -2121,8 +2114,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -2137,13 +2130,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar9 = 0;
+  uVar8 = 0;
   local_1d8._0_4_ = 0xffffffff;
   local_1d8._12_4_ = 0xffffffff;
   local_1d8._16_4_ = 0xffffffff;
@@ -2154,8 +2147,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -2170,8 +2163,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -2186,8 +2179,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -2202,8 +2195,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -2218,8 +2211,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -2234,8 +2227,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -2250,8 +2243,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -2266,8 +2259,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -2282,8 +2275,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -2298,8 +2291,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -2309,8 +2302,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._0_4_ = local_1d8._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -2320,8 +2313,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._4_4_ = local_1d8._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -2333,8 +2326,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -2344,8 +2337,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = local_1d8._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -2360,8 +2353,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -2376,8 +2369,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -2392,8 +2385,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -2408,8 +2401,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -2424,8 +2417,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -2440,8 +2433,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -2456,8 +2449,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -2472,8 +2465,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -2488,8 +2481,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -2504,129 +2497,129 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_1d8._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_1d8,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  puVar7 = local_98;
+  puVar6 = local_98;
   do {
-    *puVar7 = uVar12;
-    puVar7[1] = uVar20;
-    puVar7 = puVar7 + 2;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_98;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar11;
+    puVar6[1] = uVar18;
+    puVar6 = puVar6 + 2;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_98;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar7 = local_78;
-  uVar8 = uVar9;
+  puVar6 = local_78;
+  uVar7 = uVar8;
   do {
-    *puVar7 = uVar21;
-    puVar7[1] = uVar22;
-    puVar7 = puVar7 + 2;
-    uVar4 = (int)uVar8 + 1;
-    uVar8 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar7 = local_78;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar19;
+    puVar6[1] = uVar20;
+    puVar6 = puVar6 + 2;
+    uVar3 = (int)uVar7 + 1;
+    uVar7 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar6 = local_78;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar10 = &local_1d8;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar9 = &local_1d8;
+      uVar3 = uVar4;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar9;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar8;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_1d8._0_4_ = local_1d8._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_1d8._0_4_ = local_1d8._0_4_ | uVar15;
         }
         else {
           local_1d8._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar14 = (undefined4 *)&local_1d8.field_0x4;
-            for (uVar8 = (ulonglong)(uVar6 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
-              *puVar14 = 0xffffffff;
-              puVar14 = puVar14 + 1;
+          if (1 < uVar5) {
+            puVar13 = (undefined4 *)&local_1d8.field_0x4;
+            for (uVar7 = (ulonglong)(uVar5 - 1); uVar7 != 0; uVar7 = uVar7 - 1) {
+              *puVar13 = 0xffffffff;
+              puVar13 = puVar13 + 1;
             }
           }
-          *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar10 = &local_178;
+      pbVar9 = &local_178;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_178.field_0x0 + (uVar9 >> 5) * 4) =
-               *(uint *)(&local_178.field_0x0 + (uVar9 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar9 & 0x1f);
-          iVar11 = (int)(uVar9 >> 5);
-          if (iVar11 != 7) {
-            uVar5 = iVar11 + 1;
-            if (uVar5 < 7) {
-              puVar14 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar9 = (ulonglong)(7 - uVar5); uVar9 != 0; uVar9 = uVar9 - 1) {
-                *puVar14 = 0xffffffff;
-                puVar14 = puVar14 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_178.field_0x0 + (uVar8 >> 5) * 4) =
+               *(uint *)(&local_178.field_0x0 + (uVar8 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar8 & 0x1f);
+          iVar10 = (int)(uVar8 >> 5);
+          if (iVar10 != 7) {
+            uVar4 = iVar10 + 1;
+            if (uVar4 < 7) {
+              puVar13 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar8 = (ulonglong)(7 - uVar4); uVar8 != 0; uVar8 = uVar8 - 1) {
+                *puVar13 = 0xffffffff;
+                puVar13 = puVar13 + 1;
               }
             }
             local_178._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -2635,20 +2628,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_1d8,&local_178,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&local_178,&local_1d8,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_1d8,&local_1d8,uVar5 != 0);
-      iVar11 = 0;
-      pbVar10 = &local_178;
-      lVar18 = 8;
+                (&local_1d8,&local_1d8,uVar4 != 0);
+      iVar10 = 0;
+      pbVar9 = &local_178;
+      lVar17 = 8;
       do {
-        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar10 = iVar10 + POPCOUNT(*(undefined4 *)pbVar9);
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_178,&local_178,iVar11 != 0);
+                (&local_178,&local_178,iVar10 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&local_1d8,&local_178,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -2665,31 +2658,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_1a8._16_4_ = local_1d8._16_4_;
       local_1a8._28_4_ = local_1d8._28_4_;
       local_1a8._24_4_ = local_1d8._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18),
-                           *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17),
+                           *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -2702,31 +2695,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_1a8._16_4_ = local_1d8._16_4_;
       local_1a8._28_4_ = local_1d8._28_4_;
       local_1a8._24_4_ = local_1d8._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18),
-                          *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17),
+                          *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -2741,34 +2734,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_1a8._16_4_ = local_1d8._16_4_;
       local_1a8._28_4_ = local_1d8._28_4_;
       local_1a8._24_4_ = local_1d8._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        uVar9 = *(ulonglong *)(&local_178.field_0x8 + lVar18);
-        if (1 < uVar5) {
+        uVar8 = *(ulonglong *)(&local_178.field_0x8 + lVar17);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)(&local_1a8.field_0x0 + lVar18) =
-             *(ulonglong *)(&local_178.field_0x0 + lVar18) ^
-             *(ulonglong *)(&local_1a8.field_0x0 + lVar18);
-        *(ulonglong *)(&local_1a8.field_0x8 + lVar18) =
-             uVar9 ^ *(ulonglong *)(&local_1a8.field_0x8 + lVar18);
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
-      if (uVar5 != 0x100) {
+        *(ulonglong *)(&local_1a8.field_0x0 + lVar17) =
+             *(ulonglong *)(&local_178.field_0x0 + lVar17) ^
+             *(ulonglong *)(&local_1a8.field_0x0 + lVar17);
+        *(ulonglong *)(&local_1a8.field_0x8 + lVar17) =
+             uVar8 ^ *(ulonglong *)(&local_1a8.field_0x8 + lVar17);
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -2777,199 +2770,199 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_1a8,0,0x100);
       local_1a8._28_4_ = local_178._28_4_;
       local_1a8._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      pbVar10 = &local_1a8;
+      uVar4 = 0;
+      pbVar9 = &local_1a8;
       local_1a8._0_8_ = local_178._0_8_;
       local_1a8._8_8_ = local_178._8_8_;
       local_1a8._16_8_ = local_178._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)pbVar10 = uVar12 ^ *(ulonglong *)pbVar10;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar20 ^ *(ulonglong *)&pbVar10->field_0x8;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
-      lVar18 = 0;
+        *(ulonglong *)pbVar9 = uVar11 ^ *(ulonglong *)pbVar9;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar18 ^ *(ulonglong *)&pbVar9->field_0x8;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_1d8.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_1d8.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_1a8,0,uVar4);
+                (&local_1a8,0,uVar3);
       local_1a8._28_4_ = local_178._28_4_;
       local_1a8._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       local_1a8._0_8_ = local_178._0_8_;
       local_1a8._8_8_ = local_178._8_8_;
       local_1a8._16_8_ = local_178._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_1d8.field_0x0 + lVar18),
-                            *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_1d8.field_0x0 + lVar17),
+                            *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1a8);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_1a8.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_1a8,uVar4,uVar6);
-      uVar9 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (&local_1a8,uVar3,uVar5);
+      uVar8 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar10 = &local_1d8;
+          uVar4 = 0;
+          pbVar9 = &local_1d8;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_1d8._0_4_ = local_1d8._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_1d8._0_4_ = local_1d8._0_4_ | uVar5;
             }
             else {
               local_1d8._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&local_1d8.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&local_1d8.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar3 = *(undefined8 *)(&local_1d8.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar2 = *(undefined8 *)(&local_1d8.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined8 *)((longlong)local_98 + lVar18 + -0x20) =
-                 *(undefined8 *)(&local_1d8.field_0x0 + lVar18);
-            *(undefined8 *)((longlong)local_98 + lVar18 + -0x18) = uVar3;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
+            *(undefined8 *)((longlong)local_98 + lVar17 + -0x20) =
+                 *(undefined8 *)(&local_1d8.field_0x0 + lVar17);
+            *(undefined8 *)((longlong)local_98 + lVar17 + -0x18) = uVar2;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
           ;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_1d8,&local_b8,uVar5 != 0);
+                    (&local_1d8,&local_b8,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_1d8,&local_b8,true);
           local_e8._4_4_ = local_1d8._4_4_;
@@ -2980,37 +2973,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e8._16_4_ = local_1d8._16_4_;
           local_e8._28_4_ = local_1d8._28_4_;
           local_e8._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                               *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                               *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_e8,0,uVar4);
+                    (&local_e8,0,uVar3);
           local_e8._4_4_ = local_1d8._4_4_;
           local_e8._0_4_ = local_1d8._0_4_;
           local_e8._12_4_ = local_1d8._12_4_;
@@ -3019,37 +3012,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e8._16_4_ = local_1d8._16_4_;
           local_e8._28_4_ = local_1d8._28_4_;
           local_e8._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                              *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                              *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_e8,0,uVar4);
+                    (&local_e8,0,uVar3);
           local_e8._4_4_ = local_1d8._4_4_;
           local_e8._0_4_ = local_1d8._0_4_;
           local_e8._12_4_ = local_1d8._12_4_;
@@ -3058,34 +3051,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e8._16_4_ = local_1d8._16_4_;
           local_e8._28_4_ = local_1d8._28_4_;
           local_e8._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)((longlong)local_98 + lVar18 + -0x18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)((longlong)local_98 + lVar17 + -0x18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_e8.field_0x0 + lVar18) =
-                 *(ulonglong *)((longlong)local_98 + lVar18 + -0x20) ^
-                 *(ulonglong *)(&local_e8.field_0x0 + lVar18);
-            *(ulonglong *)(&local_e8.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&local_e8.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
-          if (uVar5 != 0) {
+            *(ulonglong *)(&local_e8.field_0x0 + lVar17) =
+                 *(ulonglong *)((longlong)local_98 + lVar17 + -0x20) ^
+                 *(ulonglong *)(&local_e8.field_0x0 + lVar17);
+            *(ulonglong *)(&local_e8.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&local_e8.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -3098,133 +3091,133 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e8._16_4_ = local_1d8._16_4_;
           local_e8._28_4_ = local_1d8._28_4_;
           local_e8._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                                *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                                *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar10 = &local_1d8;
+          uVar4 = 0;
+          pbVar9 = &local_1d8;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_1d8._0_4_ = local_1d8._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_1d8._0_4_ = local_1d8._0_4_ | uVar5;
             }
             else {
               local_1d8._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&local_1d8.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&local_1d8.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_1d8.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_1d8)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar10 = &local_148;
+          uVar4 = 0;
+          pbVar9 = &local_148;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar12 = 0;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar11 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_148.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&local_148.field_0x0 + (uVar12 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_148.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&local_148.field_0x0 + (uVar11 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_148.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&local_148.field_0x0 + (uVar12 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_148.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&local_148.field_0x0 + (uVar11 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar12 = uVar12 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar11 = uVar11 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
           ;
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_1d8,&local_148,bVar1);
+                    (&local_1d8,&local_148,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_148,&local_1d8,bVar1);
+                    (&local_148,&local_1d8,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_1d8,&local_1d8,uVar4 != 0);
+                    (&local_1d8,&local_1d8,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_148,&local_148,bVar1);
+                    (&local_148,&local_148,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_1d8,&local_148,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_148,&local_1d8,bVar1);
+                    (&local_148,&local_1d8,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_1d8,&local_1d8,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -3237,74 +3230,74 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_118._16_4_ = local_1d8._16_4_;
           local_118._28_4_ = local_1d8._28_4_;
           local_118._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18),
-                               *(undefined1 (*) [16])(&local_148.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17),
+                               *(undefined1 (*) [16])(&local_148.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
           ;
-          if (uVar5 != uVar6) {
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar18),
-                                  *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar17),
+                                  *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            lVar18 = lVar18 + 0x10;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+            lVar17 = lVar17 + 0x10;
+          } while (uVar4 < 2);
           local_118._4_4_ = local_1d8._4_4_;
           local_118._0_4_ = local_1d8._0_4_;
           local_118._12_4_ = local_1d8._12_4_;
@@ -3313,38 +3306,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_118._16_4_ = local_1d8._16_4_;
           local_118._28_4_ = local_1d8._28_4_;
           local_118._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_118,0,uVar4);
+                    (&local_118,0,uVar3);
           local_118._4_4_ = local_1d8._4_4_;
           local_118._0_4_ = local_1d8._0_4_;
           local_118._12_4_ = local_1d8._12_4_;
@@ -3353,37 +3346,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_118._16_4_ = local_1d8._16_4_;
           local_118._28_4_ = local_1d8._28_4_;
           local_118._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)(&local_148.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)(&local_148.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_118.field_0x0 + lVar18) =
-                 *(ulonglong *)(&local_148.field_0x0 + lVar18) ^
-                 *(ulonglong *)(&local_118.field_0x0 + lVar18);
-            *(ulonglong *)(&local_118.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&local_118.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
+            *(ulonglong *)(&local_118.field_0x0 + lVar17) =
+                 *(ulonglong *)(&local_148.field_0x0 + lVar17) ^
+                 *(ulonglong *)(&local_118.field_0x0 + lVar17);
+            *(ulonglong *)(&local_118.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&local_118.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -3397,76 +3390,76 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_118._16_4_ = local_1d8._16_4_;
           local_118._28_4_ = local_1d8._28_4_;
           local_118._24_4_ = local_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar18),
-                                *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_148.field_0x0 + lVar17),
+                                *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
+            *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_148)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
-          pbVar10 = &local_118;
+          uVar4 = 0;
+          pbVar9 = &local_118;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar10,*(undefined1 (*) [16])pbVar10);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar9,*(undefined1 (*) [16])pbVar9);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -3523,29 +3516,29 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
-  undefined8 uVar3;
+  bool expected;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong *puVar7;
-  undefined8 *puVar8;
+  ulonglong *puVar6;
+  undefined8 *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar11;
-  int iVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  undefined4 *puVar15;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar10;
+  int iVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  undefined4 *puVar14;
+  uint uVar15;
   uint uVar16;
   uint uVar17;
-  uint uVar18;
-  longlong lVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  undefined8 uVar22;
-  undefined8 uVar23;
+  longlong lVar18;
+  uint count;
+  ulonglong uVar19;
+  undefined8 uVar20;
+  undefined8 uVar21;
   undefined1 auStackY_4b8 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_400 [4];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_380 [4];
@@ -3573,121 +3566,121 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::resetAllBits
             (local_400);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::setAllBits
             (local_400);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  uVar13 = 0xffffffffffffffff;
-  uVar21 = 0xffffffffffffffff;
-  uVar22 = 0;
-  uVar23 = 0;
-  lVar19 = 100;
+  uVar12 = 0xffffffffffffffff;
+  uVar19 = 0xffffffffffffffff;
+  uVar20 = 0;
+  uVar21 = 0;
+  lVar18 = 100;
   do {
-    uVar14 = 0;
+    uVar13 = 0;
+    uVar4 = rand();
+    uVar16 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar17 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar20 = uVar6 & 0xff;
-    pbVar11 = local_400;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar10 = local_400;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(ulonglong *)pbVar11 = uVar13;
-      *(ulonglong *)&pbVar11->field_0x8 = uVar21;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar11->field_0x10;
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < 2);
+      *(ulonglong *)pbVar10 = uVar12;
+      *(ulonglong *)&pbVar10->field_0x8 = uVar19;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                &pbVar10->field_0x10;
+      uVar13 = uVar13 + 1;
+    } while (uVar13 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (local_400,uVar17,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-    if (uVar6 != 0x100) {
+              (local_400,uVar16,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = local_400;
+    uVar5 = 0;
+    pbVar10 = local_400;
     do {
-      *(undefined8 *)pbVar11 = uVar22;
-      *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-    if (uVar6 != 0) {
+      *(undefined8 *)pbVar10 = uVar20;
+      *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = local_400;
+    uVar5 = 0;
+    pbVar10 = local_400;
     do {
-      *(ulonglong *)pbVar11 = uVar13;
-      *(ulonglong *)&pbVar11->field_0x8 = uVar21;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar20 != 0) {
-      uVar6 = 0x100;
-      if (uVar20 + uVar17 < 0x100) {
-        uVar6 = uVar20 + uVar17;
+      *(ulonglong *)pbVar10 = uVar12;
+      *(ulonglong *)&pbVar10->field_0x8 = uVar19;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar16 < 0x100) {
+        uVar5 = count + uVar16;
       }
-      uVar14 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar18 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar10 = (ulonglong)uVar18;
-      uVar16 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar18 == uVar16) {
-        *(uint *)(&local_400[0].field_0x0 + uVar10 * 4) =
-             ~(uVar5 & uVar14) & *(uint *)(&local_400[0].field_0x0 + uVar10 * 4);
+      uVar13 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar17 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar9 = (ulonglong)uVar17;
+      uVar15 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar17 == uVar15) {
+        *(uint *)(&local_400[0].field_0x0 + uVar9 * 4) =
+             ~(uVar4 & uVar13) & *(uint *)(&local_400[0].field_0x0 + uVar9 * 4);
       }
       else {
-        *(uint *)(&local_400[0].field_0x0 + uVar10 * 4) =
-             ~uVar14 & *(uint *)(&local_400[0].field_0x0 + uVar10 * 4);
-        uVar18 = uVar18 + 1;
-        if (uVar18 < uVar16) {
-          puVar15 = (undefined4 *)(&local_400[0].field_0x0 + (ulonglong)uVar18 * 4);
-          for (uVar10 = (ulonglong)(uVar16 - uVar18); uVar10 != 0; uVar10 = uVar10 - 1) {
-            *puVar15 = 0;
-            puVar15 = puVar15 + 1;
+        *(uint *)(&local_400[0].field_0x0 + uVar9 * 4) =
+             ~uVar13 & *(uint *)(&local_400[0].field_0x0 + uVar9 * 4);
+        uVar17 = uVar17 + 1;
+        if (uVar17 < uVar15) {
+          puVar14 = (undefined4 *)(&local_400[0].field_0x0 + (ulonglong)uVar17 * 4);
+          for (uVar9 = (ulonglong)(uVar15 - uVar17); uVar9 != 0; uVar9 = uVar9 - 1) {
+            *puVar14 = 0;
+            puVar14 = puVar14 + 1;
           }
         }
-        *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar16 * 4) =
-             *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar16 * 4) & ~uVar5;
+        *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar15 * 4) =
+             *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar15 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (local_400,uVar17,uVar20);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-    if (uVar5 != uVar4) {
+              (local_400,uVar16,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar19 = lVar19 + -1;
-  } while (lVar19 != 0);
+    uVar3 = 0;
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
   local_400[0]._4_4_ = 0xffffffff;
   local_400[0]._8_4_ = 0xffffffff;
   local_400[0]._12_4_ = 0xffffffff;
@@ -3698,8 +3691,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -3714,13 +3707,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar10 = 0;
+  uVar9 = 0;
   local_400[0]._0_4_ = 0xffffffff;
   local_400[0]._12_4_ = 0xffffffff;
   local_400[0]._16_4_ = 0xffffffff;
@@ -3731,8 +3724,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -3747,8 +3740,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -3763,8 +3756,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -3779,8 +3772,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -3795,8 +3788,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -3811,8 +3804,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -3827,8 +3820,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -3843,8 +3836,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -3859,8 +3852,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -3875,8 +3868,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -3886,8 +3879,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._0_4_ = local_400[0]._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -3897,8 +3890,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._4_4_ = local_400[0]._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -3910,8 +3903,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -3921,8 +3914,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = local_400[0]._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -3937,8 +3930,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -3953,8 +3946,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -3969,8 +3962,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -3985,8 +3978,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -4001,8 +3994,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -4017,8 +4010,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -4033,8 +4026,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -4049,8 +4042,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -4065,8 +4058,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -4081,129 +4074,129 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_400[0]._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (local_400,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  puVar7 = local_140;
+  puVar6 = local_140;
   do {
-    *puVar7 = uVar13;
-    puVar7[1] = uVar21;
-    puVar7 = puVar7 + 2;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_140;
-  lVar19 = 8;
-  uVar9 = uVar10;
+    *puVar6 = uVar12;
+    puVar6[1] = uVar19;
+    puVar6 = puVar6 + 2;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_140;
+  lVar18 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT((int)*puVar7);
-    uVar9 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar19 = lVar19 + -1;
-  } while (lVar19 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar8 + POPCOUNT((int)*puVar6);
+    uVar8 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar8 = local_120;
-  uVar9 = uVar10;
+  puVar7 = local_120;
+  uVar8 = uVar9;
   do {
-    *puVar8 = uVar22;
-    puVar8[1] = uVar23;
-    puVar8 = puVar8 + 2;
-    uVar4 = (int)uVar9 + 1;
-    uVar9 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar8 = local_120;
-  lVar19 = 8;
-  uVar9 = uVar10;
+    *puVar7 = uVar20;
+    puVar7[1] = uVar21;
+    puVar7 = puVar7 + 2;
+    uVar3 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar7 = local_120;
+  lVar18 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*(undefined4 *)puVar8);
-    uVar9 = (ulonglong)uVar4;
-    puVar8 = (undefined8 *)((longlong)puVar8 + 4);
-    lVar19 = lVar19 + -1;
-  } while (lVar19 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar8 + POPCOUNT(*(undefined4 *)puVar7);
+    uVar8 = (ulonglong)uVar3;
+    puVar7 = (undefined8 *)((longlong)puVar7 + 4);
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar11 = local_400;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar10 = local_400;
+      uVar3 = uVar4;
       do {
-        *(undefined8 *)pbVar11 = uVar22;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar11->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar10;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(undefined8 *)pbVar10 = uVar20;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                  &pbVar10->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar9;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar17 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_400[0]._0_4_ = local_400[0]._0_4_ | uVar17;
+        uVar16 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_400[0]._0_4_ = local_400[0]._0_4_ | uVar16;
         }
         else {
           local_400[0]._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar15 = (undefined4 *)&local_400[0].field_0x4;
-            for (uVar9 = (ulonglong)(uVar6 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
-              *puVar15 = 0xffffffff;
-              puVar15 = puVar15 + 1;
+          if (1 < uVar5) {
+            puVar14 = (undefined4 *)&local_400[0].field_0x4;
+            for (uVar8 = (ulonglong)(uVar5 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
+              *puVar14 = 0xffffffff;
+              puVar14 = puVar14 + 1;
             }
           }
-          *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar6 * 4) | uVar17;
+          *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar16;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar11 = local_300;
+      pbVar10 = local_300;
       do {
-        *(undefined8 *)pbVar11 = uVar22;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(undefined8 *)pbVar10 = uVar20;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_300[0].field_0x0 + (uVar10 >> 5) * 4) =
-               *(uint *)(&local_300[0].field_0x0 + (uVar10 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar10 & 0x1f);
-          iVar12 = (int)(uVar10 >> 5);
-          if (iVar12 != 7) {
-            uVar5 = iVar12 + 1;
-            if (uVar5 < 7) {
-              puVar15 = (undefined4 *)(&local_300[0].field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar10 = (ulonglong)(7 - uVar5); uVar10 != 0; uVar10 = uVar10 - 1) {
-                *puVar15 = 0xffffffff;
-                puVar15 = puVar15 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_300[0].field_0x0 + (uVar9 >> 5) * 4) =
+               *(uint *)(&local_300[0].field_0x0 + (uVar9 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar9 & 0x1f);
+          iVar11 = (int)(uVar9 >> 5);
+          if (iVar11 != 7) {
+            uVar4 = iVar11 + 1;
+            if (uVar4 < 7) {
+              puVar14 = (undefined4 *)(&local_300[0].field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar9 = (ulonglong)(7 - uVar4); uVar9 != 0; uVar9 = uVar9 - 1) {
+                *puVar14 = 0xffffffff;
+                puVar14 = puVar14 + 1;
               }
             }
             local_300[0]._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_300);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_300);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -4212,20 +4205,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (local_400,local_300,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (local_300,local_400,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (local_400,local_400,uVar5 != 0);
-      iVar12 = 0;
-      pbVar11 = local_300;
-      lVar19 = 8;
+                (local_400,local_400,uVar4 != 0);
+      iVar11 = 0;
+      pbVar10 = local_300;
+      lVar18 = 8;
       do {
-        iVar12 = iVar12 + POPCOUNT(*(undefined4 *)pbVar11);
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar11->field_0x4;
-        lVar19 = lVar19 + -1;
-      } while (lVar19 != 0);
+        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                  &pbVar10->field_0x4;
+        lVar18 = lVar18 + -1;
+      } while (lVar18 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (local_300,local_300,iVar12 != 0);
+                (local_300,local_300,iVar11 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (local_400,local_300,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -4242,31 +4235,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_380[0]._16_4_ = local_400[0]._16_4_;
       local_380[0]._28_4_ = local_400[0]._28_4_;
       local_380[0]._24_4_ = local_400[0]._24_4_;
-      lVar19 = 0;
-      uVar5 = 0;
+      lVar18 = 0;
+      uVar4 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar19),
-                           *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19));
-        if (1 < uVar5) {
+        auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar18),
+                           *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19) = auVar2;
-        lVar19 = lVar19 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18) = auVar1;
+        lVar18 = lVar18 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -4279,31 +4272,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_380[0]._16_4_ = local_400[0]._16_4_;
       local_380[0]._28_4_ = local_400[0]._28_4_;
       local_380[0]._24_4_ = local_400[0]._24_4_;
-      uVar5 = 0;
-      lVar19 = 0;
+      uVar4 = 0;
+      lVar18 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar19),
-                          *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19));
-        if (1 < uVar5) {
+        auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar18),
+                          *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19) = auVar2;
-        lVar19 = lVar19 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18) = auVar1;
+        lVar18 = lVar18 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -4318,34 +4311,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_380[0]._16_4_ = local_400[0]._16_4_;
       local_380[0]._28_4_ = local_400[0]._28_4_;
       local_380[0]._24_4_ = local_400[0]._24_4_;
-      uVar5 = 0;
-      lVar19 = 0;
+      uVar4 = 0;
+      lVar18 = 0;
       do {
-        uVar10 = *(ulonglong *)(&local_300[0].field_0x8 + lVar19);
-        if (1 < uVar5) {
+        uVar9 = *(ulonglong *)(&local_300[0].field_0x8 + lVar18);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)(&local_380[0].field_0x0 + lVar19) =
-             *(ulonglong *)(&local_300[0].field_0x0 + lVar19) ^
-             *(ulonglong *)(&local_380[0].field_0x0 + lVar19);
-        *(ulonglong *)(&local_380[0].field_0x8 + lVar19) =
-             uVar10 ^ *(ulonglong *)(&local_380[0].field_0x8 + lVar19);
-        lVar19 = lVar19 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
-      if (uVar5 != 0x100) {
+        *(ulonglong *)(&local_380[0].field_0x0 + lVar18) =
+             *(ulonglong *)(&local_300[0].field_0x0 + lVar18) ^
+             *(ulonglong *)(&local_380[0].field_0x0 + lVar18);
+        *(ulonglong *)(&local_380[0].field_0x8 + lVar18) =
+             uVar9 ^ *(ulonglong *)(&local_380[0].field_0x8 + lVar18);
+        lVar18 = lVar18 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -4354,197 +4347,197 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (local_380,0,0x100);
       local_380[0]._28_4_ = local_300[0]._28_4_;
       local_380[0]._24_4_ = local_300[0]._24_4_;
-      uVar5 = 0;
-      pbVar11 = local_380;
+      uVar4 = 0;
+      pbVar10 = local_380;
       local_380[0]._0_8_ = local_300[0]._0_8_;
       local_380[0]._8_8_ = local_300[0]._8_8_;
       local_380[0]._16_8_ = local_300[0]._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)pbVar11 = uVar13 ^ *(ulonglong *)pbVar11;
-        *(ulonglong *)&pbVar11->field_0x8 = uVar21 ^ *(ulonglong *)&pbVar11->field_0x8;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
-      lVar19 = 0;
+        *(ulonglong *)pbVar10 = uVar12 ^ *(ulonglong *)pbVar10;
+        *(ulonglong *)&pbVar10->field_0x8 = uVar19 ^ *(ulonglong *)&pbVar10->field_0x8;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
+      lVar18 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_400[0].field_0x0 + lVar19),
-                              *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_400[0].field_0x0 + lVar18),
+                              *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar19 = lVar19 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar18 = lVar18 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (local_380,0,uVar4);
+                (local_380,0,uVar3);
       local_380[0]._28_4_ = local_300[0]._28_4_;
       local_380[0]._24_4_ = local_300[0]._24_4_;
-      uVar5 = 0;
-      lVar19 = 0;
+      uVar4 = 0;
+      lVar18 = 0;
       local_380[0]._0_8_ = local_300[0]._0_8_;
       local_380[0]._8_8_ = local_300[0]._8_8_;
       local_380[0]._16_8_ = local_300[0]._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_400[0].field_0x0 + lVar19),
-                            *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19));
-        if (1 < uVar5) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_400[0].field_0x0 + lVar18),
+                            *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19) = auVar2;
-        lVar19 = lVar19 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18) = auVar1;
+        lVar18 = lVar18 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_380);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
-      lVar19 = 0;
+      uVar4 = 0;
+      lVar18 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar19),
-                              *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar19));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_300[0].field_0x0 + lVar18),
+                              *(undefined1 (*) [16])(&local_380[0].field_0x0 + lVar18));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar19 = lVar19 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar18 = lVar18 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (local_380,uVar4,uVar6);
-      uVar10 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (local_380,uVar3,uVar5);
+      uVar9 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar11 = local_400;
+          uVar4 = 0;
+          pbVar10 = local_400;
           do {
-            *(undefined8 *)pbVar11 = uVar22;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar20;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_400[0]._0_4_ = local_400[0]._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_400[0]._0_4_ = local_400[0]._0_4_ | uVar5;
             }
             else {
               local_400[0]._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar15 = (undefined4 *)&local_400[0].field_0x4;
-                for (uVar13 = (ulonglong)(uVar5 - 1); uVar13 != 0; uVar13 = uVar13 - 1) {
-                  *puVar15 = 0xffffffff;
-                  puVar15 = puVar15 + 1;
+              if (1 < uVar4) {
+                puVar14 = (undefined4 *)&local_400[0].field_0x4;
+                for (uVar12 = (ulonglong)(uVar4 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
+                  *puVar14 = 0xffffffff;
+                  puVar14 = puVar14 + 1;
                 }
               }
-              *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-          if (uVar5 != uVar4) {
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            uVar3 = *(undefined8 *)(&local_400[0].field_0x8 + lVar19);
-            if (1 < uVar5) {
+            uVar2 = *(undefined8 *)(&local_400[0].field_0x8 + lVar18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined8 *)(&local_c0[0].field_0x0 + lVar19) =
-                 *(undefined8 *)(&local_400[0].field_0x0 + lVar19);
-            *(undefined8 *)(&local_c0[0].field_0x8 + lVar19) = uVar3;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+            *(undefined8 *)(&local_c0[0].field_0x0 + lVar18) =
+                 *(undefined8 *)(&local_400[0].field_0x0 + lVar18);
+            *(undefined8 *)(&local_c0[0].field_0x8 + lVar18) = uVar2;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_400,local_c0,uVar5 != 0);
+                    (local_400,local_c0,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (local_400,local_c0,true);
           local_180[0]._4_4_ = local_400[0]._4_4_;
@@ -4555,37 +4548,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_180[0]._16_4_ = local_400[0]._16_4_;
           local_180[0]._28_4_ = local_400[0]._28_4_;
           local_180[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar19),
-                               *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar18),
+                               *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_180,0,uVar4);
+                    (local_180,0,uVar3);
           local_180[0]._4_4_ = local_400[0]._4_4_;
           local_180[0]._0_4_ = local_400[0]._0_4_;
           local_180[0]._12_4_ = local_400[0]._12_4_;
@@ -4594,37 +4587,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_180[0]._16_4_ = local_400[0]._16_4_;
           local_180[0]._28_4_ = local_400[0]._28_4_;
           local_180[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar19),
-                              *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar18),
+                              *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_180,0,uVar4);
+                    (local_180,0,uVar3);
           local_180[0]._4_4_ = local_400[0]._4_4_;
           local_180[0]._0_4_ = local_400[0]._0_4_;
           local_180[0]._12_4_ = local_400[0]._12_4_;
@@ -4633,34 +4626,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_180[0]._16_4_ = local_400[0]._16_4_;
           local_180[0]._28_4_ = local_400[0]._28_4_;
           local_180[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            uVar13 = *(ulonglong *)(&local_c0[0].field_0x8 + lVar19);
-            if (1 < uVar5) {
+            uVar12 = *(ulonglong *)(&local_c0[0].field_0x8 + lVar18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_180[0].field_0x0 + lVar19) =
-                 *(ulonglong *)(&local_c0[0].field_0x0 + lVar19) ^
-                 *(ulonglong *)(&local_180[0].field_0x0 + lVar19);
-            *(ulonglong *)(&local_180[0].field_0x8 + lVar19) =
-                 uVar13 ^ *(ulonglong *)(&local_180[0].field_0x8 + lVar19);
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
-          if (uVar5 != 0) {
+            *(ulonglong *)(&local_180[0].field_0x0 + lVar18) =
+                 *(ulonglong *)(&local_c0[0].field_0x0 + lVar18) ^
+                 *(ulonglong *)(&local_180[0].field_0x0 + lVar18);
+            *(ulonglong *)(&local_180[0].field_0x8 + lVar18) =
+                 uVar12 ^ *(ulonglong *)(&local_180[0].field_0x8 + lVar18);
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -4673,131 +4666,131 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_180[0]._16_4_ = local_400[0]._16_4_;
           local_180[0]._28_4_ = local_400[0]._28_4_;
           local_180[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar19),
-                                *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_c0[0].field_0x0 + lVar18),
+                                *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_180[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_180);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar11 = local_400;
+          uVar4 = 0;
+          pbVar10 = local_400;
           do {
-            *(undefined8 *)pbVar11 = uVar22;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar20;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_400[0]._0_4_ = local_400[0]._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_400[0]._0_4_ = local_400[0]._0_4_ | uVar5;
             }
             else {
               local_400[0]._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar15 = (undefined4 *)&local_400[0].field_0x4;
-                for (uVar13 = (ulonglong)(uVar5 - 1); uVar13 != 0; uVar13 = uVar13 - 1) {
-                  *puVar15 = 0xffffffff;
-                  puVar15 = puVar15 + 1;
+              if (1 < uVar4) {
+                puVar14 = (undefined4 *)&local_400[0].field_0x4;
+                for (uVar12 = (ulonglong)(uVar4 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
+                  *puVar14 = 0xffffffff;
+                  puVar14 = puVar14 + 1;
                 }
               }
-              *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_400[0].field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
-          if (uVar5 != uVar4) {
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_400);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar11 = local_280;
+          uVar4 = 0;
+          pbVar10 = local_280;
           do {
-            *(undefined8 *)pbVar11 = uVar22;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar23;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar13 = 0;
+            *(undefined8 *)pbVar10 = uVar20;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar21;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar12 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_280[0].field_0x0 + (uVar13 >> 5) * 4) =
-                     *(uint *)(&local_280[0].field_0x0 + (uVar13 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_280[0].field_0x0 + (uVar12 >> 5) * 4) =
+                     *(uint *)(&local_280[0].field_0x0 + (uVar12 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_280[0].field_0x0 + (uVar13 >> 5) * 4) =
-                     *(uint *)(&local_280[0].field_0x0 + (uVar13 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_280[0].field_0x0 + (uVar12 >> 5) * 4) =
+                     *(uint *)(&local_280[0].field_0x0 + (uVar12 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar13 = uVar13 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar12 = uVar12 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_400,local_280,bVar1);
+                    (local_400,local_280,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_280,local_400,bVar1);
+                    (local_280,local_400,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_400,local_400,uVar4 != 0);
+                    (local_400,local_400,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_280,local_280,bVar1);
+                    (local_280,local_280,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (local_400,local_280,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_280,local_400,bVar1);
+                    (local_280,local_400,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (local_400,local_400,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -4810,72 +4803,72 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_200[0]._16_4_ = local_400[0]._16_4_;
           local_200[0]._28_4_ = local_400[0]._28_4_;
           local_200[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19),
-                               *(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18),
+                               *(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
-          if (uVar5 != uVar6) {
+            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar19),
-                                  *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19));
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar18),
+                                  *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18));
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            lVar19 = lVar19 + 0x10;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+            lVar18 = lVar18 + 0x10;
+          } while (uVar4 < 2);
           local_200[0]._4_4_ = local_400[0]._4_4_;
           local_200[0]._0_4_ = local_400[0]._0_4_;
           local_200[0]._12_4_ = local_400[0]._12_4_;
@@ -4884,37 +4877,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_200[0]._16_4_ = local_400[0]._16_4_;
           local_200[0]._28_4_ = local_400[0]._28_4_;
           local_200[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar19),
-                              *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar18),
+                              *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (local_200,0,uVar4);
+                    (local_200,0,uVar3);
           local_200[0]._4_4_ = local_400[0]._4_4_;
           local_200[0]._0_4_ = local_400[0]._0_4_;
           local_200[0]._12_4_ = local_400[0]._12_4_;
@@ -4923,35 +4916,35 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_200[0]._16_4_ = local_400[0]._16_4_;
           local_200[0]._28_4_ = local_400[0]._28_4_;
           local_200[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            uVar13 = *(ulonglong *)(&local_280[0].field_0x8 + lVar19);
-            if (1 < uVar5) {
+            uVar12 = *(ulonglong *)(&local_280[0].field_0x8 + lVar18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_200[0].field_0x0 + lVar19) =
-                 *(ulonglong *)(&local_280[0].field_0x0 + lVar19) ^
-                 *(ulonglong *)(&local_200[0].field_0x0 + lVar19);
-            *(ulonglong *)(&local_200[0].field_0x8 + lVar19) =
-                 uVar13 ^ *(ulonglong *)(&local_200[0].field_0x8 + lVar19);
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
-          if (uVar6 != uVar4 - uVar5) {
+            *(ulonglong *)(&local_200[0].field_0x0 + lVar18) =
+                 *(ulonglong *)(&local_280[0].field_0x0 + lVar18) ^
+                 *(ulonglong *)(&local_200[0].field_0x0 + lVar18);
+            *(ulonglong *)(&local_200[0].field_0x8 + lVar18) =
+                 uVar12 ^ *(ulonglong *)(&local_200[0].field_0x8 + lVar18);
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -4965,74 +4958,74 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_200[0]._16_4_ = local_400[0]._16_4_;
           local_200[0]._28_4_ = local_400[0]._28_4_;
           local_200[0]._24_4_ = local_400[0]._24_4_;
-          uVar5 = 0;
-          lVar19 = 0;
+          uVar4 = 0;
+          lVar18 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar19),
-                                *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_280[0].field_0x0 + lVar18),
+                                *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar19) = auVar2;
-            lVar19 = lVar19 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
-          if (uVar6 != uVar4 - uVar5) {
+            *(undefined1 (*) [16])(&local_200[0].field_0x0 + lVar18) = auVar1;
+            lVar18 = lVar18 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_280);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_200);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
-          pbVar11 = local_200;
+          uVar4 = 0;
+          pbVar10 = local_200;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar11,*(undefined1 (*) [16])pbVar11);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar10,*(undefined1 (*) [16])pbVar10);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar11->field_0x10;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
+                       *)&pbVar10->field_0x10;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -5089,28 +5082,28 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
-  undefined8 uVar3;
+  bool expected;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong *puVar7;
+  ulonglong *puVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar10;
-  int iVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  undefined4 *puVar14;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar9;
+  int iVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  undefined4 *puVar13;
+  uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
+  longlong lVar17;
+  uint count;
+  ulonglong uVar18;
+  ulonglong uVar19;
   ulonglong uVar20;
-  ulonglong uVar21;
-  ulonglong uVar22;
   undefined1 auStackY_1c8 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_178;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> local_158;
@@ -5137,121 +5130,121 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::resetAllBits
             (&local_178);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::setAllBits
             (&local_178);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  uVar12 = 0xffffffffffffffff;
-  uVar20 = 0xffffffffffffffff;
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  uVar11 = 0xffffffffffffffff;
+  uVar18 = 0xffffffffffffffff;
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar13 = 0;
+    uVar12 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar10 = &local_178;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar9 = &local_178;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < 2);
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&local_178,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0x100) {
+              (&local_178,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &local_178;
+    uVar5 = 0;
+    pbVar9 = &local_178;
     do {
-      *(ulonglong *)pbVar10 = uVar21;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0) {
+      *(ulonglong *)pbVar9 = uVar19;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &local_178;
+    uVar5 = 0;
+    pbVar9 = &local_178;
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar13 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar9 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&local_178.field_0x0 + uVar9 * 4) =
-             ~(uVar5 & uVar13) & *(uint *)(&local_178.field_0x0 + uVar9 * 4);
+      uVar12 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar8 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&local_178.field_0x0 + uVar8 * 4) =
+             ~(uVar4 & uVar12) & *(uint *)(&local_178.field_0x0 + uVar8 * 4);
       }
       else {
-        *(uint *)(&local_178.field_0x0 + uVar9 * 4) =
-             ~uVar13 & *(uint *)(&local_178.field_0x0 + uVar9 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar14 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar9 = (ulonglong)(uVar15 - uVar17); uVar9 != 0; uVar9 = uVar9 - 1) {
-            *puVar14 = 0;
-            puVar14 = puVar14 + 1;
+        *(uint *)(&local_178.field_0x0 + uVar8 * 4) =
+             ~uVar12 & *(uint *)(&local_178.field_0x0 + uVar8 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar13 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar8 = (ulonglong)(uVar14 - uVar16); uVar8 != 0; uVar8 = uVar8 - 1) {
+            *puVar13 = 0;
+            puVar13 = puVar13 + 1;
           }
         }
-        *(uint *)(&local_178.field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&local_178.field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&local_178.field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&local_178.field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&local_178,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar5 != uVar4) {
+              (&local_178,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   local_178._4_4_ = 0xffffffff;
   local_178._8_4_ = 0xffffffff;
   local_178._12_4_ = 0xffffffff;
@@ -5262,8 +5255,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -5278,13 +5271,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar9 = 0;
+  uVar8 = 0;
   local_178._0_4_ = 0xffffffff;
   local_178._12_4_ = 0xffffffff;
   local_178._16_4_ = 0xffffffff;
@@ -5295,8 +5288,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -5311,8 +5304,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -5327,8 +5320,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -5343,8 +5336,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -5359,8 +5352,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -5375,8 +5368,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -5391,8 +5384,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -5407,8 +5400,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -5423,8 +5416,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -5439,8 +5432,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -5450,8 +5443,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._0_4_ = local_178._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -5461,8 +5454,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = local_178._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -5474,8 +5467,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -5485,8 +5478,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = local_178._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -5501,8 +5494,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -5517,8 +5510,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -5533,8 +5526,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -5549,8 +5542,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -5565,8 +5558,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -5581,8 +5574,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -5597,8 +5590,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -5613,8 +5606,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -5629,8 +5622,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -5645,129 +5638,129 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&local_178,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  puVar7 = local_98;
+  puVar6 = local_98;
   do {
-    *puVar7 = uVar12;
-    puVar7[1] = uVar20;
-    puVar7 = puVar7 + 2;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_98;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar11;
+    puVar6[1] = uVar18;
+    puVar6 = puVar6 + 2;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_98;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar7 = local_78;
-  uVar8 = uVar9;
+  puVar6 = local_78;
+  uVar7 = uVar8;
   do {
-    *puVar7 = uVar21;
-    puVar7[1] = uVar22;
-    puVar7 = puVar7 + 2;
-    uVar4 = (int)uVar8 + 1;
-    uVar8 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar7 = local_78;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar19;
+    puVar6[1] = uVar20;
+    puVar6 = puVar6 + 2;
+    uVar3 = (int)uVar7 + 1;
+    uVar7 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar6 = local_78;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar10 = &local_178;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar9 = &local_178;
+      uVar3 = uVar4;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar9;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar8;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_178._0_4_ = local_178._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_178._0_4_ = local_178._0_4_ | uVar15;
         }
         else {
           local_178._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar14 = (undefined4 *)&local_178.field_0x4;
-            for (uVar8 = (ulonglong)(uVar6 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
-              *puVar14 = 0xffffffff;
-              puVar14 = puVar14 + 1;
+          if (1 < uVar5) {
+            puVar13 = (undefined4 *)&local_178.field_0x4;
+            for (uVar7 = (ulonglong)(uVar5 - 1); uVar7 != 0; uVar7 = uVar7 - 1) {
+              *puVar13 = 0xffffffff;
+              puVar13 = puVar13 + 1;
             }
           }
-          *(uint *)(&local_178.field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_178.field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar10 = &local_138;
+      pbVar9 = &local_138;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_138.field_0x0 + (uVar9 >> 5) * 4) =
-               *(uint *)(&local_138.field_0x0 + (uVar9 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar9 & 0x1f);
-          iVar11 = (int)(uVar9 >> 5);
-          if (iVar11 != 7) {
-            uVar5 = iVar11 + 1;
-            if (uVar5 < 7) {
-              puVar14 = (undefined4 *)(&local_138.field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar9 = (ulonglong)(7 - uVar5); uVar9 != 0; uVar9 = uVar9 - 1) {
-                *puVar14 = 0xffffffff;
-                puVar14 = puVar14 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_138.field_0x0 + (uVar8 >> 5) * 4) =
+               *(uint *)(&local_138.field_0x0 + (uVar8 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar8 & 0x1f);
+          iVar10 = (int)(uVar8 >> 5);
+          if (iVar10 != 7) {
+            uVar4 = iVar10 + 1;
+            if (uVar4 < 7) {
+              puVar13 = (undefined4 *)(&local_138.field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar8 = (ulonglong)(7 - uVar4); uVar8 != 0; uVar8 = uVar8 - 1) {
+                *puVar13 = 0xffffffff;
+                puVar13 = puVar13 + 1;
               }
             }
             local_138._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -5776,20 +5769,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_178,&local_138,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&local_138,&local_178,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_178,&local_178,uVar5 != 0);
-      iVar11 = 0;
-      pbVar10 = &local_138;
-      lVar18 = 8;
+                (&local_178,&local_178,uVar4 != 0);
+      iVar10 = 0;
+      pbVar9 = &local_138;
+      lVar17 = 8;
       do {
-        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar10 = iVar10 + POPCOUNT(*(undefined4 *)pbVar9);
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_138,&local_138,iVar11 != 0);
+                (&local_138,&local_138,iVar10 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&local_178,&local_138,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -5806,31 +5799,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18),
-                           *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17),
+                           *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -5843,31 +5836,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18),
-                          *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17),
+                          *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -5882,34 +5875,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        uVar9 = *(ulonglong *)(&local_138.field_0x8 + lVar18);
-        if (1 < uVar5) {
+        uVar8 = *(ulonglong *)(&local_138.field_0x8 + lVar17);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)(&local_158.field_0x0 + lVar18) =
-             *(ulonglong *)(&local_138.field_0x0 + lVar18) ^
-             *(ulonglong *)(&local_158.field_0x0 + lVar18);
-        *(ulonglong *)(&local_158.field_0x8 + lVar18) =
-             uVar9 ^ *(ulonglong *)(&local_158.field_0x8 + lVar18);
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0x100) {
+        *(ulonglong *)(&local_158.field_0x0 + lVar17) =
+             *(ulonglong *)(&local_138.field_0x0 + lVar17) ^
+             *(ulonglong *)(&local_158.field_0x0 + lVar17);
+        *(ulonglong *)(&local_158.field_0x8 + lVar17) =
+             uVar8 ^ *(ulonglong *)(&local_158.field_0x8 + lVar17);
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -5918,199 +5911,199 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_158,0,0x100);
       local_158._28_4_ = local_138._28_4_;
       local_158._24_4_ = local_138._24_4_;
-      uVar5 = 0;
-      pbVar10 = &local_158;
+      uVar4 = 0;
+      pbVar9 = &local_158;
       local_158._0_8_ = local_138._0_8_;
       local_158._8_8_ = local_138._8_8_;
       local_158._16_8_ = local_138._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)pbVar10 = uVar12 ^ *(ulonglong *)pbVar10;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar20 ^ *(ulonglong *)&pbVar10->field_0x8;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
-      lVar18 = 0;
+        *(ulonglong *)pbVar9 = uVar11 ^ *(ulonglong *)pbVar9;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar18 ^ *(ulonglong *)&pbVar9->field_0x8;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_158,0,uVar4);
+                (&local_158,0,uVar3);
       local_158._28_4_ = local_138._28_4_;
       local_158._24_4_ = local_138._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       local_158._0_8_ = local_138._0_8_;
       local_158._8_8_ = local_138._8_8_;
       local_158._16_8_ = local_138._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18),
-                            *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17),
+                            *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&local_158,uVar4,uVar6);
-      uVar9 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (&local_158,uVar3,uVar5);
+      uVar8 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar10 = &local_178;
+          uVar4 = 0;
+          pbVar9 = &local_178;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_178._0_4_ = local_178._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_178._0_4_ = local_178._0_4_ | uVar5;
             }
             else {
               local_178._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&local_178.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&local_178.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar3 = *(undefined8 *)(&local_178.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar2 = *(undefined8 *)(&local_178.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined8 *)((longlong)local_98 + lVar18 + -0x20) =
-                 *(undefined8 *)(&local_178.field_0x0 + lVar18);
-            *(undefined8 *)((longlong)local_98 + lVar18 + -0x18) = uVar3;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+            *(undefined8 *)((longlong)local_98 + lVar17 + -0x20) =
+                 *(undefined8 *)(&local_178.field_0x0 + lVar17);
+            *(undefined8 *)((longlong)local_98 + lVar17 + -0x18) = uVar2;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_178,&local_b8,uVar5 != 0);
+                    (&local_178,&local_b8,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_178,&local_b8,true);
           local_d8._4_4_ = local_178._4_4_;
@@ -6121,37 +6114,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                               *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                               *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_d8,0,uVar4);
+                    (&local_d8,0,uVar3);
           local_d8._4_4_ = local_178._4_4_;
           local_d8._0_4_ = local_178._0_4_;
           local_d8._12_4_ = local_178._12_4_;
@@ -6160,37 +6153,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                              *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                              *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_d8,0,uVar4);
+                    (&local_d8,0,uVar3);
           local_d8._4_4_ = local_178._4_4_;
           local_d8._0_4_ = local_178._0_4_;
           local_d8._12_4_ = local_178._12_4_;
@@ -6199,34 +6192,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)((longlong)local_98 + lVar18 + -0x18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)((longlong)local_98 + lVar17 + -0x18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_d8.field_0x0 + lVar18) =
-                 *(ulonglong *)((longlong)local_98 + lVar18 + -0x20) ^
-                 *(ulonglong *)(&local_d8.field_0x0 + lVar18);
-            *(ulonglong *)(&local_d8.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&local_d8.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            *(ulonglong *)(&local_d8.field_0x0 + lVar17) =
+                 *(ulonglong *)((longlong)local_98 + lVar17 + -0x20) ^
+                 *(ulonglong *)(&local_d8.field_0x0 + lVar17);
+            *(ulonglong *)(&local_d8.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&local_d8.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -6239,133 +6232,133 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar18 + -0x20),
-                                *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)local_98 + lVar17 + -0x20),
+                                *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar10 = &local_178;
+          uVar4 = 0;
+          pbVar9 = &local_178;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_178._0_4_ = local_178._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_178._0_4_ = local_178._0_4_ | uVar5;
             }
             else {
               local_178._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&local_178.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&local_178.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar10 = &local_118;
+          uVar4 = 0;
+          pbVar9 = &local_118;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar12 = 0;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar11 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_118.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&local_118.field_0x0 + (uVar12 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_118.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&local_118.field_0x0 + (uVar11 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_118.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&local_118.field_0x0 + (uVar12 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_118.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&local_118.field_0x0 + (uVar11 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar12 = uVar12 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar11 = uVar11 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_178,&local_118,bVar1);
+                    (&local_178,&local_118,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_118,&local_178,bVar1);
+                    (&local_118,&local_178,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_178,&local_178,uVar4 != 0);
+                    (&local_178,&local_178,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_118,&local_118,bVar1);
+                    (&local_118,&local_118,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_178,&local_118,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_118,&local_178,bVar1);
+                    (&local_118,&local_178,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&local_178,&local_178,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -6378,73 +6371,73 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18),
-                               *(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17),
+                               *(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != uVar6) {
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18),
-                                  *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17),
+                                  *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            lVar18 = lVar18 + 0x10;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+            lVar17 = lVar17 + 0x10;
+          } while (uVar4 < 2);
           local_f8._4_4_ = local_178._4_4_;
           local_f8._0_4_ = local_178._0_4_;
           local_f8._12_4_ = local_178._12_4_;
@@ -6453,37 +6446,37 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&local_f8,0,uVar4);
+                    (&local_f8,0,uVar3);
           local_f8._4_4_ = local_178._4_4_;
           local_f8._0_4_ = local_178._0_4_;
           local_f8._12_4_ = local_178._12_4_;
@@ -6492,36 +6485,36 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)(&local_118.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)(&local_118.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&local_f8.field_0x0 + lVar18) =
-                 *(ulonglong *)(&local_118.field_0x0 + lVar18) ^
-                 *(ulonglong *)(&local_f8.field_0x0 + lVar18);
-            *(ulonglong *)(&local_f8.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&local_f8.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(ulonglong *)(&local_f8.field_0x0 + lVar17) =
+                 *(ulonglong *)(&local_118.field_0x0 + lVar17) ^
+                 *(ulonglong *)(&local_f8.field_0x0 + lVar17);
+            *(ulonglong *)(&local_f8.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&local_f8.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar6 != uVar4 - uVar5) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -6535,75 +6528,75 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18),
-                                *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17),
+                                *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar6 != uVar4 - uVar5) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
-          pbVar10 = &local_f8;
+          uVar4 = 0;
+          pbVar9 = &local_f8;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar10,*(undefined1 (*) [16])pbVar10);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar9,*(undefined1 (*) [16])pbVar9);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -6662,28 +6655,28 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
+  bool expected;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  undefined4 *puVar7;
-  undefined8 *puVar8;
+  undefined4 *puVar6;
+  undefined8 *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar11;
-  int iVar12;
-  undefined1 (*pauVar13) [16];
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar10;
+  int iVar11;
+  undefined1 (*pauVar12) [16];
+  uint uVar13;
   uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
-  undefined1 auVar20 [64];
-  undefined8 uVar21;
-  undefined8 uVar22;
+  longlong lVar17;
+  uint count;
+  undefined1 auVar18 [64];
+  undefined8 uVar19;
+  undefined8 uVar20;
   undefined1 auStackY_1e8 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_194;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_170;
@@ -6711,118 +6704,118 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
             (&local_194);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::setAllBits
             (&local_194);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  auVar20 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  auVar18 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar14 = 0;
+    uVar13 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar11 = &local_194;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar10 = &local_194;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < 2);
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar13 = uVar13 + 1;
+    } while (uVar13 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (&local_194,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-    if (uVar6 != 0x100) {
+              (&local_194,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = &local_194;
+    uVar5 = 0;
+    pbVar10 = &local_194;
     do {
-      *(undefined8 *)pbVar11 = uVar21;
-      *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-    if (uVar6 != 0) {
+      *(undefined8 *)pbVar10 = uVar19;
+      *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = &local_194;
+    uVar5 = 0;
+    pbVar10 = &local_194;
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar14 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar10 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&local_194.field_0x0 + uVar10 * 4) =
-             ~(uVar5 & uVar14) & *(uint *)(&local_194.field_0x0 + uVar10 * 4);
+      uVar13 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar9 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&local_194.field_0x0 + uVar9 * 4) =
+             ~(uVar4 & uVar13) & *(uint *)(&local_194.field_0x0 + uVar9 * 4);
       }
       else {
-        *(uint *)(&local_194.field_0x0 + uVar10 * 4) =
-             ~uVar14 & *(uint *)(&local_194.field_0x0 + uVar10 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar7 = (undefined4 *)(&local_194.field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar10 = (ulonglong)(uVar15 - uVar17); uVar10 != 0; uVar10 = uVar10 - 1) {
-            *puVar7 = 0;
-            puVar7 = puVar7 + 1;
+        *(uint *)(&local_194.field_0x0 + uVar9 * 4) =
+             ~uVar13 & *(uint *)(&local_194.field_0x0 + uVar9 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar6 = (undefined4 *)(&local_194.field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar9 = (ulonglong)(uVar14 - uVar16); uVar9 != 0; uVar9 = uVar9 - 1) {
+            *puVar6 = 0;
+            puVar6 = puVar6 + 1;
           }
         }
-        *(uint *)(&local_194.field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&local_194.field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&local_194.field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&local_194.field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (&local_194,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-    if (uVar5 != uVar4) {
+              (&local_194,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   local_194._4_4_ = 0xffffffff;
   local_194._8_4_ = 0xffffffff;
   local_194._12_4_ = 0xffffffff;
@@ -6833,8 +6826,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -6849,13 +6842,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar10 = 0;
+  uVar9 = 0;
   local_194._0_4_ = 0xffffffff;
   local_194._12_4_ = 0xffffffff;
   local_194._16_4_ = 0xffffffff;
@@ -6866,8 +6859,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -6882,8 +6875,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -6898,8 +6891,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -6914,8 +6907,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -6930,8 +6923,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -6946,8 +6939,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -6962,8 +6955,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -6978,8 +6971,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -6994,8 +6987,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -7010,8 +7003,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -7021,8 +7014,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._0_4_ = local_194._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -7032,8 +7025,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._4_4_ = local_194._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -7045,8 +7038,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -7056,8 +7049,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = local_194._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -7072,8 +7065,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -7088,8 +7081,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -7104,8 +7097,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -7120,8 +7113,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -7136,8 +7129,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -7152,8 +7145,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -7168,8 +7161,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -7184,8 +7177,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -7200,8 +7193,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -7216,128 +7209,128 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_194._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_194,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  pauVar13 = (undefined1 (*) [16])local_9c;
+  pauVar12 = (undefined1 (*) [16])local_9c;
   do {
-    *pauVar13 = auVar20._0_16_;
-    pauVar13 = pauVar13 + 1;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_9c;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *pauVar12 = auVar18._0_16_;
+    pauVar12 = pauVar12 + 1;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_9c;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*puVar7);
-    uVar9 = (ulonglong)uVar4;
-    puVar7 = puVar7 + 1;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar8 + POPCOUNT(*puVar6);
+    uVar8 = (ulonglong)uVar3;
+    puVar6 = puVar6 + 1;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar8 = local_7c;
-  uVar9 = uVar10;
+  puVar7 = local_7c;
+  uVar8 = uVar9;
   do {
-    *puVar8 = uVar21;
-    puVar8[1] = uVar22;
-    puVar8 = puVar8 + 2;
-    uVar4 = (int)uVar9 + 1;
-    uVar9 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar8 = local_7c;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *puVar7 = uVar19;
+    puVar7[1] = uVar20;
+    puVar7 = puVar7 + 2;
+    uVar3 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar7 = local_7c;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*(undefined4 *)puVar8);
-    uVar9 = (ulonglong)uVar4;
-    puVar8 = (undefined8 *)((longlong)puVar8 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar8 + POPCOUNT(*(undefined4 *)puVar7);
+    uVar8 = (ulonglong)uVar3;
+    puVar7 = (undefined8 *)((longlong)puVar7 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar11 = &local_194;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar10 = &local_194;
+      uVar3 = uVar4;
       do {
-        *(undefined8 *)pbVar11 = uVar21;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar10;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(undefined8 *)pbVar10 = uVar19;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar9;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_194._0_4_ = local_194._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_194._0_4_ = local_194._0_4_ | uVar15;
         }
         else {
           local_194._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar7 = (undefined4 *)&local_194.field_0x4;
-            for (uVar9 = (ulonglong)(uVar6 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
-              *puVar7 = 0xffffffff;
-              puVar7 = puVar7 + 1;
+          if (1 < uVar5) {
+            puVar6 = (undefined4 *)&local_194.field_0x4;
+            for (uVar8 = (ulonglong)(uVar5 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
+              *puVar6 = 0xffffffff;
+              puVar6 = puVar6 + 1;
             }
           }
-          *(uint *)(&local_194.field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_194.field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar11 = &local_14c;
+      pbVar10 = &local_14c;
       do {
-        *(undefined8 *)pbVar11 = uVar21;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(undefined8 *)pbVar10 = uVar19;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_14c.field_0x0 + (uVar10 >> 5) * 4) =
-               *(uint *)(&local_14c.field_0x0 + (uVar10 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar10 & 0x1f);
-          iVar12 = (int)(uVar10 >> 5);
-          if (iVar12 != 7) {
-            uVar5 = iVar12 + 1;
-            if (uVar5 < 7) {
-              puVar7 = (undefined4 *)(&local_14c.field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar10 = (ulonglong)(7 - uVar5); uVar10 != 0; uVar10 = uVar10 - 1) {
-                *puVar7 = 0xffffffff;
-                puVar7 = puVar7 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_14c.field_0x0 + (uVar9 >> 5) * 4) =
+               *(uint *)(&local_14c.field_0x0 + (uVar9 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar9 & 0x1f);
+          iVar11 = (int)(uVar9 >> 5);
+          if (iVar11 != 7) {
+            uVar4 = iVar11 + 1;
+            if (uVar4 < 7) {
+              puVar6 = (undefined4 *)(&local_14c.field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar9 = (ulonglong)(7 - uVar4); uVar9 != 0; uVar9 = uVar9 - 1) {
+                *puVar6 = 0xffffffff;
+                puVar6 = puVar6 + 1;
               }
             }
             local_14c._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_14c);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_14c);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -7346,20 +7339,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_194,&local_14c,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (&local_14c,&local_194,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_194,&local_194,uVar5 != 0);
-      iVar12 = 0;
-      pbVar11 = &local_14c;
-      lVar18 = 8;
+                (&local_194,&local_194,uVar4 != 0);
+      iVar11 = 0;
+      pbVar10 = &local_14c;
+      lVar17 = 8;
       do {
-        iVar12 = iVar12 + POPCOUNT(*(undefined4 *)pbVar11);
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_14c,&local_14c,iVar12 != 0);
+                (&local_14c,&local_14c,iVar11 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (&local_194,&local_14c,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -7376,32 +7369,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_170._16_4_ = local_194._16_4_;
       local_170._28_4_ = local_194._28_4_;
       local_170._24_4_ = local_194._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar18));
-        auVar2 = vpand_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar17));
+        auVar1 = vpand_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -7414,32 +7407,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_170._16_4_ = local_194._16_4_;
       local_170._28_4_ = local_194._28_4_;
       local_170._24_4_ = local_194._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar18));
-        auVar2 = vpor_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar17));
+        auVar1 = vpor_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -7454,31 +7447,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_170._16_4_ = local_194._16_4_;
       local_170._28_4_ = local_194._28_4_;
       local_170._24_4_ = local_194._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar18) = auVar3 ^ auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar17) = auVar2 ^ auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -7487,196 +7480,196 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_170,0,0x100);
       local_170._28_4_ = local_14c._28_4_;
       local_170._24_4_ = local_14c._24_4_;
-      uVar5 = 0;
-      pbVar11 = &local_170;
+      uVar4 = 0;
+      pbVar10 = &local_170;
       local_170._0_8_ = local_14c._0_8_;
       local_170._8_8_ = local_14c._8_8_;
       local_170._16_8_ = local_14c._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])pbVar11);
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])pbVar10);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])pbVar11 = auVar2 ^ auVar20._0_16_;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
+        *(undefined1 (*) [16])pbVar10 = auVar1 ^ auVar18._0_16_;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_170,0,uVar4);
+                (&local_170,0,uVar3);
       local_170._28_4_ = local_14c._28_4_;
       local_170._24_4_ = local_14c._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       local_170._0_8_ = local_14c._0_8_;
       local_170._8_8_ = local_14c._8_8_;
       local_170._16_8_ = local_14c._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + lVar18));
-        auVar2 = vpandn_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + lVar17));
+        auVar1 = vpandn_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_170.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_170);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_14c.field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_170.field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_170,uVar4,uVar6);
-      uVar10 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (&local_170,uVar3,uVar5);
+      uVar9 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar11 = &local_194;
+          uVar4 = 0;
+          pbVar10 = &local_194;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_194._0_4_ = local_194._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_194._0_4_ = local_194._0_4_ | uVar5;
             }
             else {
               local_194._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_194.field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_194.field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_194.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_194.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_194.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_bc.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
+            *(undefined1 (*) [16])(&local_bc.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
           ;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_194,&local_bc,uVar5 != 0);
+                    (&local_194,&local_bc,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_194,&local_bc,true);
           local_e0._4_4_ = local_194._4_4_;
@@ -7687,38 +7680,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e0._16_4_ = local_194._16_4_;
           local_e0._28_4_ = local_194._28_4_;
           local_e0._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_e0,0,uVar4);
+                    (&local_e0,0,uVar3);
           local_e0._4_4_ = local_194._4_4_;
           local_e0._0_4_ = local_194._0_4_;
           local_e0._12_4_ = local_194._12_4_;
@@ -7727,38 +7720,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e0._16_4_ = local_194._16_4_;
           local_e0._28_4_ = local_194._28_4_;
           local_e0._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_e0,0,uVar4);
+                    (&local_e0,0,uVar3);
           local_e0._4_4_ = local_194._4_4_;
           local_e0._0_4_ = local_194._0_4_;
           local_e0._12_4_ = local_194._12_4_;
@@ -7767,31 +7760,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e0._16_4_ = local_194._16_4_;
           local_e0._28_4_ = local_194._28_4_;
           local_e0._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -7804,134 +7797,134 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_e0._16_4_ = local_194._16_4_;
           local_e0._28_4_ = local_194._28_4_;
           local_e0._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_bc.field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_e0.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_e0);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar11 = &local_194;
+          uVar4 = 0;
+          pbVar10 = &local_194;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_194._0_4_ = local_194._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_194._0_4_ = local_194._0_4_ | uVar5;
             }
             else {
               local_194._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_194.field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_194.field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_194.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_194.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_194.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_194)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar11 = &local_128;
+          uVar4 = 0;
+          pbVar10 = &local_128;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar10 = 0;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar9 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_128.field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_128.field_0x0 + (uVar10 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_128.field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_128.field_0x0 + (uVar9 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_128.field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_128.field_0x0 + (uVar10 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_128.field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_128.field_0x0 + (uVar9 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar10 = uVar10 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar9 = uVar9 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
           ;
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_194,&local_128,bVar1);
+                    (&local_194,&local_128,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_128,&local_194,bVar1);
+                    (&local_128,&local_194,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_194,&local_194,uVar4 != 0);
+                    (&local_194,&local_194,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_128,&local_128,bVar1);
+                    (&local_128,&local_128,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_194,&local_128,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_128,&local_194,bVar1);
+                    (&local_128,&local_194,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_194,&local_194,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -7944,76 +7937,76 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_104._16_4_ = local_194._16_4_;
           local_104._28_4_ = local_194._28_4_;
           local_104._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
+            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
           ;
-          if (uVar5 != uVar6) {
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_128.field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_128.field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_104.field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_104.field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
           local_104._4_4_ = local_194._4_4_;
           local_104._0_4_ = local_194._0_4_;
           local_104._12_4_ = local_194._12_4_;
@@ -8022,39 +8015,39 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_104._16_4_ = local_194._16_4_;
           local_104._28_4_ = local_194._28_4_;
           local_104._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
+            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_104,0,uVar4);
+                    (&local_104,0,uVar3);
           local_104._4_4_ = local_194._4_4_;
           local_104._0_4_ = local_194._0_4_;
           local_104._12_4_ = local_194._12_4_;
@@ -8063,34 +8056,34 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_104._16_4_ = local_194._16_4_;
           local_104._28_4_ = local_194._28_4_;
           local_104._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
+            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
           ;
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -8104,78 +8097,78 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_104._16_4_ = local_194._16_4_;
           local_104._28_4_ = local_194._28_4_;
           local_104._24_4_ = local_194._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_104.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_128.field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
+            *(undefined1 (*) [16])(&local_104.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_128)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_104)
           ;
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_104.field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_104.field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_104.field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_104.field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -8234,28 +8227,28 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
+  bool expected;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  undefined4 *puVar7;
-  undefined8 *puVar8;
+  undefined4 *puVar6;
+  undefined8 *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar11;
-  int iVar12;
-  undefined1 (*pauVar13) [16];
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar10;
+  int iVar11;
+  undefined1 (*pauVar12) [16];
+  uint uVar13;
   uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
-  undefined1 auVar20 [64];
-  undefined8 uVar21;
-  undefined8 uVar22;
+  longlong lVar17;
+  uint count;
+  undefined1 auVar18 [64];
+  undefined8 uVar19;
+  undefined8 uVar20;
   undefined1 auStackY_4b8 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_404 [4];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_384 [4];
@@ -8283,118 +8276,118 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
             (local_404);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::setAllBits
             (local_404);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  auVar20 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  auVar18 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar14 = 0;
+    uVar13 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar11 = local_404;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar10 = local_404;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < 2);
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar13 = uVar13 + 1;
+    } while (uVar13 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (local_404,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-    if (uVar6 != 0x100) {
+              (local_404,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = local_404;
+    uVar5 = 0;
+    pbVar10 = local_404;
     do {
-      *(undefined8 *)pbVar11 = uVar21;
-      *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-    if (uVar6 != 0) {
+      *(undefined8 *)pbVar10 = uVar19;
+      *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = local_404;
+    uVar5 = 0;
+    pbVar10 = local_404;
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar14 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar10 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&local_404[0].field_0x0 + uVar10 * 4) =
-             ~(uVar5 & uVar14) & *(uint *)(&local_404[0].field_0x0 + uVar10 * 4);
+      uVar13 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar9 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&local_404[0].field_0x0 + uVar9 * 4) =
+             ~(uVar4 & uVar13) & *(uint *)(&local_404[0].field_0x0 + uVar9 * 4);
       }
       else {
-        *(uint *)(&local_404[0].field_0x0 + uVar10 * 4) =
-             ~uVar14 & *(uint *)(&local_404[0].field_0x0 + uVar10 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar7 = (undefined4 *)(&local_404[0].field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar10 = (ulonglong)(uVar15 - uVar17); uVar10 != 0; uVar10 = uVar10 - 1) {
-            *puVar7 = 0;
-            puVar7 = puVar7 + 1;
+        *(uint *)(&local_404[0].field_0x0 + uVar9 * 4) =
+             ~uVar13 & *(uint *)(&local_404[0].field_0x0 + uVar9 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar6 = (undefined4 *)(&local_404[0].field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar9 = (ulonglong)(uVar14 - uVar16); uVar9 != 0; uVar9 = uVar9 - 1) {
+            *puVar6 = 0;
+            puVar6 = puVar6 + 1;
           }
         }
-        *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (local_404,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-    if (uVar5 != uVar4) {
+              (local_404,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   local_404[0]._4_4_ = 0xffffffff;
   local_404[0]._8_4_ = 0xffffffff;
   local_404[0]._12_4_ = 0xffffffff;
@@ -8405,8 +8398,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -8421,13 +8414,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar10 = 0;
+  uVar9 = 0;
   local_404[0]._0_4_ = 0xffffffff;
   local_404[0]._12_4_ = 0xffffffff;
   local_404[0]._16_4_ = 0xffffffff;
@@ -8438,8 +8431,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -8454,8 +8447,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -8470,8 +8463,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -8486,8 +8479,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -8502,8 +8495,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -8518,8 +8511,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -8534,8 +8527,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -8550,8 +8543,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -8566,8 +8559,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -8582,8 +8575,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -8593,8 +8586,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._0_4_ = local_404[0]._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -8604,8 +8597,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._4_4_ = local_404[0]._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -8617,8 +8610,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -8628,8 +8621,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = local_404[0]._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -8644,8 +8637,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -8660,8 +8653,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -8676,8 +8669,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -8692,8 +8685,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -8708,8 +8701,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -8724,8 +8717,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -8740,8 +8733,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -8756,8 +8749,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -8772,8 +8765,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -8788,128 +8781,128 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_404[0]._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (local_404,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  pauVar13 = (undefined1 (*) [16])local_140;
+  pauVar12 = (undefined1 (*) [16])local_140;
   do {
-    *pauVar13 = auVar20._0_16_;
-    pauVar13 = pauVar13 + 1;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_140;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *pauVar12 = auVar18._0_16_;
+    pauVar12 = pauVar12 + 1;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_140;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*puVar7);
-    uVar9 = (ulonglong)uVar4;
-    puVar7 = puVar7 + 1;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar8 + POPCOUNT(*puVar6);
+    uVar8 = (ulonglong)uVar3;
+    puVar6 = puVar6 + 1;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar8 = local_120;
-  uVar9 = uVar10;
+  puVar7 = local_120;
+  uVar8 = uVar9;
   do {
-    *puVar8 = uVar21;
-    puVar8[1] = uVar22;
-    puVar8 = puVar8 + 2;
-    uVar4 = (int)uVar9 + 1;
-    uVar9 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar8 = local_120;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *puVar7 = uVar19;
+    puVar7[1] = uVar20;
+    puVar7 = puVar7 + 2;
+    uVar3 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar7 = local_120;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*(undefined4 *)puVar8);
-    uVar9 = (ulonglong)uVar4;
-    puVar8 = (undefined8 *)((longlong)puVar8 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar8 + POPCOUNT(*(undefined4 *)puVar7);
+    uVar8 = (ulonglong)uVar3;
+    puVar7 = (undefined8 *)((longlong)puVar7 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar11 = local_404;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar10 = local_404;
+      uVar3 = uVar4;
       do {
-        *(undefined8 *)pbVar11 = uVar21;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar10;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(undefined8 *)pbVar10 = uVar19;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar9;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_404[0]._0_4_ = local_404[0]._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_404[0]._0_4_ = local_404[0]._0_4_ | uVar15;
         }
         else {
           local_404[0]._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar7 = (undefined4 *)&local_404[0].field_0x4;
-            for (uVar9 = (ulonglong)(uVar6 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
-              *puVar7 = 0xffffffff;
-              puVar7 = puVar7 + 1;
+          if (1 < uVar5) {
+            puVar6 = (undefined4 *)&local_404[0].field_0x4;
+            for (uVar8 = (ulonglong)(uVar5 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
+              *puVar6 = 0xffffffff;
+              puVar6 = puVar6 + 1;
             }
           }
-          *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar11 = local_304;
+      pbVar10 = local_304;
       do {
-        *(undefined8 *)pbVar11 = uVar21;
-        *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(undefined8 *)pbVar10 = uVar19;
+        *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_304[0].field_0x0 + (uVar10 >> 5) * 4) =
-               *(uint *)(&local_304[0].field_0x0 + (uVar10 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar10 & 0x1f);
-          iVar12 = (int)(uVar10 >> 5);
-          if (iVar12 != 7) {
-            uVar5 = iVar12 + 1;
-            if (uVar5 < 7) {
-              puVar7 = (undefined4 *)(&local_304[0].field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar10 = (ulonglong)(7 - uVar5); uVar10 != 0; uVar10 = uVar10 - 1) {
-                *puVar7 = 0xffffffff;
-                puVar7 = puVar7 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_304[0].field_0x0 + (uVar9 >> 5) * 4) =
+               *(uint *)(&local_304[0].field_0x0 + (uVar9 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar9 & 0x1f);
+          iVar11 = (int)(uVar9 >> 5);
+          if (iVar11 != 7) {
+            uVar4 = iVar11 + 1;
+            if (uVar4 < 7) {
+              puVar6 = (undefined4 *)(&local_304[0].field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar9 = (ulonglong)(7 - uVar4); uVar9 != 0; uVar9 = uVar9 - 1) {
+                *puVar6 = 0xffffffff;
+                puVar6 = puVar6 + 1;
               }
             }
             local_304[0]._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_304);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_304);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -8918,20 +8911,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (local_404,local_304,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (local_304,local_404,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (local_404,local_404,uVar5 != 0);
-      iVar12 = 0;
-      pbVar11 = local_304;
-      lVar18 = 8;
+                (local_404,local_404,uVar4 != 0);
+      iVar11 = 0;
+      pbVar10 = local_304;
+      lVar17 = 8;
       do {
-        iVar12 = iVar12 + POPCOUNT(*(undefined4 *)pbVar11);
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (local_304,local_304,iVar12 != 0);
+                (local_304,local_304,iVar11 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (local_404,local_304,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -8948,32 +8941,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_384[0]._16_4_ = local_404[0]._16_4_;
       local_384[0]._28_4_ = local_404[0]._28_4_;
       local_384[0]._24_4_ = local_404[0]._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18));
-        auVar2 = vpand_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17));
+        auVar1 = vpand_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -8986,32 +8979,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_384[0]._16_4_ = local_404[0]._16_4_;
       local_384[0]._28_4_ = local_404[0]._28_4_;
       local_384[0]._24_4_ = local_404[0]._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18));
-        auVar2 = vpor_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17));
+        auVar1 = vpor_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -9026,31 +9019,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_384[0]._16_4_ = local_404[0]._16_4_;
       local_384[0]._28_4_ = local_404[0]._28_4_;
       local_384[0]._24_4_ = local_404[0]._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_304[0].field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18) = auVar3 ^ auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17) = auVar2 ^ auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -9059,198 +9052,198 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (local_384,0,0x100);
       local_384[0]._28_4_ = local_304[0]._28_4_;
       local_384[0]._24_4_ = local_304[0]._24_4_;
-      uVar5 = 0;
-      pbVar11 = local_384;
+      uVar4 = 0;
+      pbVar10 = local_384;
       local_384[0]._0_8_ = local_304[0]._0_8_;
       local_384[0]._8_8_ = local_304[0]._8_8_;
       local_384[0]._16_8_ = local_304[0]._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])pbVar11);
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])pbVar10);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])pbVar11 = auVar2 ^ auVar20._0_16_;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
+        *(undefined1 (*) [16])pbVar10 = auVar1 ^ auVar18._0_16_;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                             (&local_404[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                             (&local_404[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                             (&local_384[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                             (&local_384[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (local_384,0,uVar4);
+                (local_384,0,uVar3);
       local_384[0]._28_4_ = local_304[0]._28_4_;
       local_384[0]._24_4_ = local_304[0]._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       local_384[0]._0_8_ = local_304[0]._0_8_;
       local_384[0]._8_8_ = local_304[0]._8_8_;
       local_384[0]._16_8_ = local_304[0]._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_404[0].field_0x0 + lVar18));
-        auVar2 = vpandn_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_404[0].field_0x0 + lVar17));
+        auVar1 = vpandn_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_384[0].field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_384);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                             (&local_304[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                             (&local_304[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                             (&local_384[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                             (&local_384[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (local_384,uVar4,uVar6);
-      uVar10 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (local_384,uVar3,uVar5);
+      uVar9 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar11 = local_404;
+          uVar4 = 0;
+          pbVar10 = local_404;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_404[0]._0_4_ = local_404[0]._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_404[0]._0_4_ = local_404[0]._0_4_ | uVar5;
             }
             else {
               local_404[0]._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_404[0].field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_404[0].field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-          if (uVar5 != uVar4) {
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_404[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_404[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+            *(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_404,local_c4,uVar5 != 0);
+                    (local_404,local_c4,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (local_404,local_c4,true);
           local_184[0]._4_4_ = local_404[0]._4_4_;
@@ -9261,38 +9254,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_184[0]._16_4_ = local_404[0]._16_4_;
           local_184[0]._28_4_ = local_404[0]._28_4_;
           local_184[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_184,0,uVar4);
+                    (local_184,0,uVar3);
           local_184[0]._4_4_ = local_404[0]._4_4_;
           local_184[0]._0_4_ = local_404[0]._0_4_;
           local_184[0]._12_4_ = local_404[0]._12_4_;
@@ -9301,38 +9294,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_184[0]._16_4_ = local_404[0]._16_4_;
           local_184[0]._28_4_ = local_404[0]._28_4_;
           local_184[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_184,0,uVar4);
+                    (local_184,0,uVar3);
           local_184[0]._4_4_ = local_404[0]._4_4_;
           local_184[0]._0_4_ = local_404[0]._0_4_;
           local_184[0]._12_4_ = local_404[0]._12_4_;
@@ -9341,31 +9334,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_184[0]._16_4_ = local_404[0]._16_4_;
           local_184[0]._28_4_ = local_404[0]._28_4_;
           local_184[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -9378,132 +9371,132 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_184[0]._16_4_ = local_404[0]._16_4_;
           local_184[0]._28_4_ = local_404[0]._28_4_;
           local_184[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_c4[0].field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_184[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_184);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar11 = local_404;
+          uVar4 = 0;
+          pbVar10 = local_404;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_404[0]._0_4_ = local_404[0]._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_404[0]._0_4_ = local_404[0]._0_4_ | uVar5;
             }
             else {
               local_404[0]._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_404[0].field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_404[0].field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_404[0].field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
-          if (uVar5 != uVar4) {
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_404);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar11 = local_284;
+          uVar4 = 0;
+          pbVar10 = local_284;
           do {
-            *(undefined8 *)pbVar11 = uVar21;
-            *(undefined8 *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar10 = 0;
+            *(undefined8 *)pbVar10 = uVar19;
+            *(undefined8 *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar9 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_284[0].field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_284[0].field_0x0 + (uVar10 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_284[0].field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_284[0].field_0x0 + (uVar9 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_284[0].field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_284[0].field_0x0 + (uVar10 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_284[0].field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_284[0].field_0x0 + (uVar9 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar10 = uVar10 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar9 = uVar9 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_404,local_284,bVar1);
+                    (local_404,local_284,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_284,local_404,bVar1);
+                    (local_284,local_404,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_404,local_404,uVar4 != 0);
+                    (local_404,local_404,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_284,local_284,bVar1);
+                    (local_284,local_284,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (local_404,local_284,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_284,local_404,bVar1);
+                    (local_284,local_404,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (local_404,local_404,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -9516,74 +9509,74 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_204[0]._16_4_ = local_404[0]._16_4_;
           local_204[0]._28_4_ = local_404[0]._28_4_;
           local_204[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
-          if (uVar5 != uVar6) {
+            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_284[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_284[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_204[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_204[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
           local_204[0]._4_4_ = local_404[0]._4_4_;
           local_204[0]._0_4_ = local_404[0]._0_4_;
           local_204[0]._12_4_ = local_404[0]._12_4_;
@@ -9592,38 +9585,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_204[0]._16_4_ = local_404[0]._16_4_;
           local_204[0]._28_4_ = local_404[0]._28_4_;
           local_204[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (local_204,0,uVar4);
+                    (local_204,0,uVar3);
           local_204[0]._4_4_ = local_404[0]._4_4_;
           local_204[0]._0_4_ = local_404[0]._0_4_;
           local_204[0]._12_4_ = local_404[0]._12_4_;
@@ -9632,32 +9625,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_204[0]._16_4_ = local_404[0]._16_4_;
           local_204[0]._28_4_ = local_404[0]._28_4_;
           local_204[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
-          if (uVar6 != uVar4 - uVar5) {
+            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -9671,76 +9664,76 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_204[0]._16_4_ = local_404[0]._16_4_;
           local_204[0]._28_4_ = local_404[0]._28_4_;
           local_204[0]._24_4_ = local_404[0]._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_284[0].field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
-          if (uVar6 != uVar4 - uVar5) {
+            *(undefined1 (*) [16])(&local_204[0].field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_284);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)local_204);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_204[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_204[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_204[0].field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_204[0].field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -9799,28 +9792,28 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           (void)
 
 {
-  bool bVar1;
+  bool expected;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  undefined4 *puVar7;
-  ulonglong *puVar8;
+  undefined4 *puVar6;
+  ulonglong *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar11;
-  int iVar12;
-  undefined1 (*pauVar13) [16];
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar10;
+  int iVar11;
+  undefined1 (*pauVar12) [16];
+  uint uVar13;
   uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
-  undefined1 auVar20 [64];
-  ulonglong uVar21;
-  ulonglong uVar22;
+  longlong lVar17;
+  uint count;
+  undefined1 auVar18 [64];
+  ulonglong uVar19;
+  ulonglong uVar20;
   undefined1 auStackY_1c8 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_178;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> local_158;
@@ -9847,118 +9840,118 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
             (&local_178);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::setAllBits
             (&local_178);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  auVar20 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  auVar18 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar14 = 0;
+    uVar13 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar11 = &local_178;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar10 = &local_178;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < 2);
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar13 = uVar13 + 1;
+    } while (uVar13 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (&local_178,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0x100) {
+              (&local_178,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = &local_178;
+    uVar5 = 0;
+    pbVar10 = &local_178;
     do {
-      *(ulonglong *)pbVar11 = uVar21;
-      *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0) {
+      *(ulonglong *)pbVar10 = uVar19;
+      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar11 = &local_178;
+    uVar5 = 0;
+    pbVar10 = &local_178;
     do {
-      *(undefined1 (*) [16])pbVar11 = auVar20._0_16_;
-      pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar11->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(undefined1 (*) [16])pbVar10 = auVar18._0_16_;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar14 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar10 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&local_178.field_0x0 + uVar10 * 4) =
-             ~(uVar5 & uVar14) & *(uint *)(&local_178.field_0x0 + uVar10 * 4);
+      uVar13 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar9 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&local_178.field_0x0 + uVar9 * 4) =
+             ~(uVar4 & uVar13) & *(uint *)(&local_178.field_0x0 + uVar9 * 4);
       }
       else {
-        *(uint *)(&local_178.field_0x0 + uVar10 * 4) =
-             ~uVar14 & *(uint *)(&local_178.field_0x0 + uVar10 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar7 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar10 = (ulonglong)(uVar15 - uVar17); uVar10 != 0; uVar10 = uVar10 - 1) {
-            *puVar7 = 0;
-            puVar7 = puVar7 + 1;
+        *(uint *)(&local_178.field_0x0 + uVar9 * 4) =
+             ~uVar13 & *(uint *)(&local_178.field_0x0 + uVar9 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar6 = (undefined4 *)(&local_178.field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar9 = (ulonglong)(uVar14 - uVar16); uVar9 != 0; uVar9 = uVar9 - 1) {
+            *puVar6 = 0;
+            puVar6 = puVar6 + 1;
           }
         }
-        *(uint *)(&local_178.field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&local_178.field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&local_178.field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&local_178.field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-              (&local_178,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-    if (uVar5 != uVar4) {
+              (&local_178,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   local_178._4_4_ = 0xffffffff;
   local_178._8_4_ = 0xffffffff;
   local_178._12_4_ = 0xffffffff;
@@ -9969,8 +9962,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -9985,13 +9978,13 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar10 = 0;
+  uVar9 = 0;
   local_178._0_4_ = 0xffffffff;
   local_178._12_4_ = 0xffffffff;
   local_178._16_4_ = 0xffffffff;
@@ -10002,8 +9995,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -10018,8 +10011,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -10034,8 +10027,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -10050,8 +10043,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -10066,8 +10059,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -10082,8 +10075,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -10098,8 +10091,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -10114,8 +10107,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -10130,8 +10123,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -10146,8 +10139,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -10157,8 +10150,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._0_4_ = local_178._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -10168,8 +10161,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = local_178._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -10181,8 +10174,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -10192,8 +10185,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = local_178._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -10208,8 +10201,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -10224,8 +10217,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -10240,8 +10233,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -10256,8 +10249,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -10272,8 +10265,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -10288,8 +10281,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -10304,8 +10297,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -10320,8 +10313,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -10336,8 +10329,8 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -10352,128 +10345,128 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
   local_178._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
             (&local_178,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  pauVar13 = (undefined1 (*) [16])local_98;
+  pauVar12 = (undefined1 (*) [16])local_98;
   do {
-    *pauVar13 = auVar20._0_16_;
-    pauVar13 = pauVar13 + 1;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = local_98;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *pauVar12 = auVar18._0_16_;
+    pauVar12 = pauVar12 + 1;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = local_98;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT(*puVar7);
-    uVar9 = (ulonglong)uVar4;
-    puVar7 = puVar7 + 1;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar8 + POPCOUNT(*puVar6);
+    uVar8 = (ulonglong)uVar3;
+    puVar6 = puVar6 + 1;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar8 = local_78;
-  uVar9 = uVar10;
+  puVar7 = local_78;
+  uVar8 = uVar9;
   do {
-    *puVar8 = uVar21;
-    puVar8[1] = uVar22;
-    puVar8 = puVar8 + 2;
-    uVar4 = (int)uVar9 + 1;
-    uVar9 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar8 = local_78;
-  lVar18 = 8;
-  uVar9 = uVar10;
+    *puVar7 = uVar19;
+    puVar7[1] = uVar20;
+    puVar7 = puVar7 + 2;
+    uVar3 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar7 = local_78;
+  lVar17 = 8;
+  uVar8 = uVar9;
   do {
-    uVar4 = (int)uVar9 + POPCOUNT((int)*puVar8);
-    uVar9 = (ulonglong)uVar4;
-    puVar8 = (ulonglong *)((longlong)puVar8 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar8 + POPCOUNT((int)*puVar7);
+    uVar8 = (ulonglong)uVar3;
+    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar11 = &local_178;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar10 = &local_178;
+      uVar3 = uVar4;
       do {
-        *(ulonglong *)pbVar11 = uVar21;
-        *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar10;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(ulonglong *)pbVar10 = uVar19;
+        *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar9;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          local_178._0_4_ = local_178._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          local_178._0_4_ = local_178._0_4_ | uVar15;
         }
         else {
           local_178._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar7 = (undefined4 *)&local_178.field_0x4;
-            for (uVar9 = (ulonglong)(uVar6 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
-              *puVar7 = 0xffffffff;
-              puVar7 = puVar7 + 1;
+          if (1 < uVar5) {
+            puVar6 = (undefined4 *)&local_178.field_0x4;
+            for (uVar8 = (ulonglong)(uVar5 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
+              *puVar6 = 0xffffffff;
+              puVar6 = puVar6 + 1;
             }
           }
-          *(uint *)(&local_178.field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&local_178.field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar11 = &local_138;
+      pbVar10 = &local_138;
       do {
-        *(ulonglong *)pbVar11 = uVar21;
-        *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(ulonglong *)pbVar10 = uVar19;
+        *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&local_138.field_0x0 + (uVar10 >> 5) * 4) =
-               *(uint *)(&local_138.field_0x0 + (uVar10 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar10 & 0x1f);
-          iVar12 = (int)(uVar10 >> 5);
-          if (iVar12 != 7) {
-            uVar5 = iVar12 + 1;
-            if (uVar5 < 7) {
-              puVar7 = (undefined4 *)(&local_138.field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar10 = (ulonglong)(7 - uVar5); uVar10 != 0; uVar10 = uVar10 - 1) {
-                *puVar7 = 0xffffffff;
-                puVar7 = puVar7 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&local_138.field_0x0 + (uVar9 >> 5) * 4) =
+               *(uint *)(&local_138.field_0x0 + (uVar9 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar9 & 0x1f);
+          iVar11 = (int)(uVar9 >> 5);
+          if (iVar11 != 7) {
+            uVar4 = iVar11 + 1;
+            if (uVar4 < 7) {
+              puVar6 = (undefined4 *)(&local_138.field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar9 = (ulonglong)(7 - uVar4); uVar9 != 0; uVar9 = uVar9 - 1) {
+                *puVar6 = 0xffffffff;
+                puVar6 = puVar6 + 1;
               }
             }
             local_138._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_138);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -10482,20 +10475,20 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_178,&local_138,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (&local_138,&local_178,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_178,&local_178,uVar5 != 0);
-      iVar12 = 0;
-      pbVar11 = &local_138;
-      lVar18 = 8;
+                (&local_178,&local_178,uVar4 != 0);
+      iVar11 = 0;
+      pbVar10 = &local_138;
+      lVar17 = 8;
       do {
-        iVar12 = iVar12 + POPCOUNT(*(undefined4 *)pbVar11);
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_138,&local_138,iVar12 != 0);
+                (&local_138,&local_138,iVar11 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                 (&local_178,&local_138,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -10512,32 +10505,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        auVar2 = vpand_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        auVar1 = vpand_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -10550,32 +10543,32 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        auVar2 = vpor_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        auVar1 = vpor_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -10590,31 +10583,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
       local_158._16_4_ = local_178._16_4_;
       local_158._28_4_ = local_178._28_4_;
       local_158._24_4_ = local_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar3 ^ auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar2 ^ auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -10623,196 +10616,196 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
                 (&local_158,0,0x100);
       local_158._28_4_ = local_138._28_4_;
       local_158._24_4_ = local_138._24_4_;
-      uVar5 = 0;
-      pbVar11 = &local_158;
+      uVar4 = 0;
+      pbVar10 = &local_158;
       local_158._0_8_ = local_138._0_8_;
       local_158._8_8_ = local_138._8_8_;
       local_158._16_8_ = local_138._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])pbVar11);
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])pbVar10);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])pbVar11 = auVar2 ^ auVar20._0_16_;
-        pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                  &pbVar11->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
+        *(undefined1 (*) [16])pbVar10 = auVar1 ^ auVar18._0_16_;
+        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &pbVar10->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_158,0,uVar4);
+                (&local_158,0,uVar3);
       local_158._28_4_ = local_138._28_4_;
       local_158._24_4_ = local_138._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       local_158._0_8_ = local_138._0_8_;
       local_158._8_8_ = local_138._8_8_;
       local_158._16_8_ = local_138._16_8_;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18));
-        auVar2 = vpandn_avx(auVar3,auVar2);
-        if (1 < uVar5) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17));
+        auVar1 = vpandn_avx(auVar2,auVar1);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&local_158.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_158);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
+      uVar4 = 0;
       do {
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + (ulonglong)uVar5 * 0x10));
-        if (1 < uVar5) {
+        auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_138.field_0x0 + (ulonglong)uVar4 * 0x10));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + (ulonglong)uVar5 * 0x10));
-        auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_158.field_0x0 + (ulonglong)uVar4 * 0x10));
+        auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                (&local_158,uVar4,uVar6);
-      uVar10 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (&local_158,uVar3,uVar5);
+      uVar9 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar11 = &local_178;
+          uVar4 = 0;
+          pbVar10 = &local_178;
           do {
-            *(ulonglong *)pbVar11 = uVar21;
-            *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar10 = uVar19;
+            *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_178._0_4_ = local_178._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_178._0_4_ = local_178._0_4_ | uVar5;
             }
             else {
               local_178._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_178.field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_178.field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_178.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_b8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+            *(undefined1 (*) [16])(&local_b8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_178,&local_b8,uVar5 != 0);
+                    (&local_178,&local_b8,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_178,&local_b8,true);
           local_d8._4_4_ = local_178._4_4_;
@@ -10823,38 +10816,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_d8,0,uVar4);
+                    (&local_d8,0,uVar3);
           local_d8._4_4_ = local_178._4_4_;
           local_d8._0_4_ = local_178._0_4_;
           local_d8._12_4_ = local_178._12_4_;
@@ -10863,38 +10856,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_d8,0,uVar4);
+                    (&local_d8,0,uVar3);
           local_d8._4_4_ = local_178._4_4_;
           local_d8._0_4_ = local_178._0_4_;
           local_d8._12_4_ = local_178._12_4_;
@@ -10903,31 +10896,31 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -10940,134 +10933,134 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_d8._16_4_ = local_178._16_4_;
           local_d8._28_4_ = local_178._28_4_;
           local_d8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_b8.field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
-          if (uVar5 != 0) {
+            *(undefined1 (*) [16])(&local_d8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_d8);
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar11 = &local_178;
+          uVar4 = 0;
+          pbVar10 = &local_178;
           do {
-            *(ulonglong *)pbVar11 = uVar21;
-            *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar10 = uVar19;
+            *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              local_178._0_4_ = local_178._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              local_178._0_4_ = local_178._0_4_ | uVar5;
             }
             else {
               local_178._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar7 = (undefined4 *)&local_178.field_0x4;
-                for (uVar10 = (ulonglong)(uVar5 - 1); uVar10 != 0; uVar10 = uVar10 - 1) {
-                  *puVar7 = 0xffffffff;
-                  puVar7 = puVar7 + 1;
+              if (1 < uVar4) {
+                puVar6 = (undefined4 *)&local_178.field_0x4;
+                for (uVar9 = (ulonglong)(uVar4 - 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+                  *puVar6 = 0xffffffff;
+                  puVar6 = puVar6 + 1;
                 }
               }
-              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&local_178.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_178)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar11 = &local_118;
+          uVar4 = 0;
+          pbVar10 = &local_118;
           do {
-            *(ulonglong *)pbVar11 = uVar21;
-            *(ulonglong *)&pbVar11->field_0x8 = uVar22;
-            pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                       *)&pbVar11->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar10 = 0;
+            *(ulonglong *)pbVar10 = uVar19;
+            *(ulonglong *)&pbVar10->field_0x8 = uVar20;
+            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                       *)&pbVar10->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar9 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_118.field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_118.field_0x0 + (uVar10 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&local_118.field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_118.field_0x0 + (uVar9 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_118.field_0x0 + (uVar10 >> 5) * 4) =
-                     *(uint *)(&local_118.field_0x0 + (uVar10 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&local_118.field_0x0 + (uVar9 >> 5) * 4) =
+                     *(uint *)(&local_118.field_0x0 + (uVar9 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar10 = uVar10 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar9 = uVar9 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_178,&local_118,bVar1);
+                    (&local_178,&local_118,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_118,&local_178,bVar1);
+                    (&local_118,&local_178,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_178,&local_178,uVar4 != 0);
+                    (&local_178,&local_178,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_118,&local_118,bVar1);
+                    (&local_118,&local_118,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_178,&local_118,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_118,&local_178,bVar1);
+                    (&local_118,&local_178,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
                     (&local_178,&local_178,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
@@ -11080,75 +11073,75 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            auVar2 = vpand_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            auVar1 = vpand_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          if (uVar5 != uVar6) {
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_118.field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_118.field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_f8.field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_f8.field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
           local_f8._4_4_ = local_178._4_4_;
           local_f8._0_4_ = local_178._0_4_;
           local_f8._12_4_ = local_178._12_4_;
@@ -11157,38 +11150,38 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            auVar2 = vpor_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            auVar1 = vpor_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar5 != uVar4) {
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                    (&local_f8,0,uVar4);
+                    (&local_f8,0,uVar3);
           local_f8._4_4_ = local_178._4_4_;
           local_f8._0_4_ = local_178._0_4_;
           local_f8._12_4_ = local_178._12_4_;
@@ -11197,33 +11190,33 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar3 ^ auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar2 ^ auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar6 != uVar4 - uVar5) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -11237,77 +11230,77 @@ BitArrayUnitTest<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_trait
           local_f8._16_4_ = local_178._16_4_;
           local_f8._28_4_ = local_178._28_4_;
           local_f8._24_4_ = local_178._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar18));
-            auVar2 = vpandn_avx(auVar3,auVar2);
-            if (1 < uVar5) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])(&local_118.field_0x0 + lVar17));
+            auVar1 = vpandn_avx(auVar2,auVar1);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
+            *(undefined1 (*) [16])(&local_f8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_118)
           ;
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
-          if (uVar6 != uVar4 - uVar5) {
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&local_f8);
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
+          uVar4 = 0;
           do {
-            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_f8.field_0x0 + (ulonglong)uVar5 * 0x10));
-            if (1 < uVar5) {
+            auVar1 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_f8.field_0x0 + (ulonglong)uVar4 * 0x10));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&local_f8.field_0x0 + (ulonglong)uVar5 * 0x10));
-            auVar2 = vpcmpeqb_avx(auVar3,auVar2);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                 (&local_f8.field_0x0 + (ulonglong)uVar4 * 0x10));
+            auVar1 = vpcmpeqb_avx(auVar2,auVar1);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }
@@ -11383,28 +11376,28 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           (void)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
-  undefined8 uVar3;
+  bool expected;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong *puVar7;
+  ulonglong *puVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar10;
-  int iVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  undefined4 *puVar14;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar9;
+  int iVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  undefined4 *puVar13;
+  uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint uVar19;
+  longlong lVar17;
+  uint count;
+  ulonglong uVar18;
+  ulonglong uVar19;
   ulonglong uVar20;
-  ulonglong uVar21;
-  ulonglong uVar22;
   undefined1 auStackY_238 [32];
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> bStack_1d8;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> bStack_1a8;
@@ -11431,121 +11424,121 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._28_4_ = 0;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::resetAllBits
             (&bStack_1d8);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar4 != 0) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::setAllBits
             (&bStack_1d8);
-  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar4 != 0x100) {
+  uVar3 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
   }
-  uVar12 = 0xffffffffffffffff;
-  uVar20 = 0xffffffffffffffff;
-  uVar21 = 0;
-  uVar22 = 0;
-  lVar18 = 100;
+  uVar11 = 0xffffffffffffffff;
+  uVar18 = 0xffffffffffffffff;
+  uVar19 = 0;
+  uVar20 = 0;
+  lVar17 = 100;
   do {
-    uVar13 = 0;
+    uVar12 = 0;
+    uVar4 = rand();
+    uVar15 = uVar4 & 0xff;
     uVar5 = rand();
-    uVar16 = uVar5 & 0xff;
-    uVar6 = rand();
-    uVar19 = uVar6 & 0xff;
-    pbVar10 = &bStack_1d8;
-    uVar4 = 0x100 - (uVar6 & 0xff);
-    if ((int)((0x100 - (uVar6 & 0xff)) - (uVar5 & 0xff)) < 0) {
-      uVar4 = uVar5 & 0xff;
+    count = uVar5 & 0xff;
+    pbVar9 = &bStack_1d8;
+    uVar3 = 0x100 - (uVar5 & 0xff);
+    if ((int)((0x100 - (uVar5 & 0xff)) - (uVar4 & 0xff)) < 0) {
+      uVar3 = uVar4 & 0xff;
     }
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < 2);
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < 2);
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&bStack_1d8,uVar16,0);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-    if (uVar6 != 0x100) {
+              (&bStack_1d8,uVar15,0);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+    if (uVar5 != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",100,
                          ASSERT_TYPE_ASSERT,"(test.popCnt() == length)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &bStack_1d8;
+    uVar5 = 0;
+    pbVar9 = &bStack_1d8;
     do {
-      *(ulonglong *)pbVar10 = uVar21;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-    if (uVar6 != 0) {
+      *(ulonglong *)pbVar9 = uVar19;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x67
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-    if (uVar6 != 0) {
+    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+    if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x6a
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == 0)","%s");
     }
-    uVar6 = 0;
-    pbVar10 = &bStack_1d8;
+    uVar5 = 0;
+    pbVar9 = &bStack_1d8;
     do {
-      *(ulonglong *)pbVar10 = uVar12;
-      *(ulonglong *)&pbVar10->field_0x8 = uVar20;
-      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                &pbVar10->field_0x10;
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 2);
-    if (uVar19 != 0) {
-      uVar6 = 0x100;
-      if (uVar19 + uVar16 < 0x100) {
-        uVar6 = uVar19 + uVar16;
+      *(ulonglong *)pbVar9 = uVar11;
+      *(ulonglong *)&pbVar9->field_0x8 = uVar18;
+      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+               &pbVar9->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    if (count != 0) {
+      uVar5 = 0x100;
+      if (count + uVar15 < 0x100) {
+        uVar5 = count + uVar15;
       }
-      uVar13 = 0xffffffff >> ((byte)uVar5 & 0x1f);
-      uVar17 = (uint)(byte)((byte)uVar5 >> 5);
-      uVar9 = (ulonglong)uVar17;
-      uVar15 = uVar6 - 1 >> 5;
-      uVar5 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-      if (uVar17 == uVar15) {
-        *(uint *)(&bStack_1d8.field_0x0 + uVar9 * 4) =
-             ~(uVar5 & uVar13) & *(uint *)(&bStack_1d8.field_0x0 + uVar9 * 4);
+      uVar12 = 0xffffffff >> ((byte)uVar4 & 0x1f);
+      uVar16 = (uint)(byte)((byte)uVar4 >> 5);
+      uVar8 = (ulonglong)uVar16;
+      uVar14 = uVar5 - 1 >> 5;
+      uVar4 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+      if (uVar16 == uVar14) {
+        *(uint *)(&bStack_1d8.field_0x0 + uVar8 * 4) =
+             ~(uVar4 & uVar12) & *(uint *)(&bStack_1d8.field_0x0 + uVar8 * 4);
       }
       else {
-        *(uint *)(&bStack_1d8.field_0x0 + uVar9 * 4) =
-             ~uVar13 & *(uint *)(&bStack_1d8.field_0x0 + uVar9 * 4);
-        uVar17 = uVar17 + 1;
-        if (uVar17 < uVar15) {
-          puVar14 = (undefined4 *)(&bStack_1d8.field_0x0 + (ulonglong)uVar17 * 4);
-          for (uVar9 = (ulonglong)(uVar15 - uVar17); uVar9 != 0; uVar9 = uVar9 - 1) {
-            *puVar14 = 0;
-            puVar14 = puVar14 + 1;
+        *(uint *)(&bStack_1d8.field_0x0 + uVar8 * 4) =
+             ~uVar12 & *(uint *)(&bStack_1d8.field_0x0 + uVar8 * 4);
+        uVar16 = uVar16 + 1;
+        if (uVar16 < uVar14) {
+          puVar13 = (undefined4 *)(&bStack_1d8.field_0x0 + (ulonglong)uVar16 * 4);
+          for (uVar8 = (ulonglong)(uVar14 - uVar16); uVar8 != 0; uVar8 = uVar8 - 1) {
+            *puVar13 = 0;
+            puVar13 = puVar13 + 1;
           }
         }
-        *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar15 * 4) =
-             *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar15 * 4) & ~uVar5;
+        *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar14 * 4) =
+             *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar14 * 4) & ~uVar4;
       }
     }
     testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-              (&bStack_1d8,uVar16,uVar19);
-    uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-    if (uVar5 != uVar4) {
+              (&bStack_1d8,uVar15,count);
+    uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+    if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x70
                          ,ASSERT_TYPE_ASSERT,"(test.popCnt() == actualCount)","%s");
     }
-    uVar4 = 0;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    uVar3 = 0;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   bStack_1d8._4_4_ = 0xffffffff;
   bStack_1d8._8_4_ = 0xffffffff;
   bStack_1d8._12_4_ = 0xffffffff;
@@ -11556,8 +11549,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._0_4_ = 0x801fffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xf6) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xf6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 10)","%s");
@@ -11572,13 +11565,13 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._4_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0xe);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xf2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xf2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 14)","%s");
   }
-  uVar9 = 0;
+  uVar8 = 0;
   bStack_1d8._0_4_ = 0xffffffff;
   bStack_1d8._12_4_ = 0xffffffff;
   bStack_1d8._16_4_ = 0xffffffff;
@@ -11589,8 +11582,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._8_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0x2e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xd2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xd2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 32))","%s");
@@ -11605,8 +11598,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xb2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xb2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 64))","%s");
@@ -11621,8 +11614,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0x3ffff;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x92) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x92) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (14 + 96))","%s");
@@ -11637,8 +11630,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._4_4_ = 0xfff80000;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xed) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - 19)","%s");
@@ -11653,8 +11646,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xcd) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xcd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 32))","%s");
@@ -11669,8 +11662,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xad) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xad) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 64))","%s");
@@ -11685,8 +11678,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x8d) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x8d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (19 + 96))","%s");
@@ -11701,8 +11694,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._8_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xe0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xe0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (32))","%s");
@@ -11717,8 +11710,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xc0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xc0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (64))","%s");
@@ -11733,8 +11726,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0;
   testClear<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0xa0) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == length - (96))","%s");
@@ -11744,8 +11737,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._0_4_ = bStack_1d8._0_4_ | 0x7fe00000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,1,10);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 10) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 10)","%s");
@@ -11755,8 +11748,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._4_4_ = bStack_1d8._4_4_ | 0x7fffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x21,0x1f);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x1f) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x1f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 31)","%s");
@@ -11768,8 +11761,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x44,0x44);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x44) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x44) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 68)","%s");
@@ -11779,8 +11772,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = bStack_1d8._16_4_ | 0x30000000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x82,2);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 2) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 2)","%s");
@@ -11795,8 +11788,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0x4e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x4e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x4e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 64)","%s");
@@ -11811,8 +11804,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0xfffc0000;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x20,0x6e);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x6e) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x6e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 14 + 96)","%s");
@@ -11827,8 +11820,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._4_4_ = 0x7ffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x13);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x13) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19)","%s");
@@ -11843,8 +11836,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x33);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x33) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x33) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 32)","%s");
@@ -11859,8 +11852,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x53);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x53) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x53) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 64)","%s");
@@ -11875,8 +11868,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x2d,0x73);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x73) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 19 + 96)","%s");
@@ -11891,8 +11884,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._8_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x20);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x20) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 32)","%s");
@@ -11907,8 +11900,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._12_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x40);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x40) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 64)","%s");
@@ -11923,8 +11916,8 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._16_4_ = 0xffffffff;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0x40,0x60);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 0x60) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 96)","%s");
@@ -11939,129 +11932,129 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
   bStack_1d8._28_4_ = 1;
   testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             (&bStack_1d8,0xff,1);
-  uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-  if (uVar5 != 1) {
+  uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+  if (uVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(test.popCnt() == 1)","%s");
   }
-  puVar7 = auStack_98;
+  puVar6 = auStack_98;
   do {
-    *puVar7 = uVar12;
-    puVar7[1] = uVar20;
-    puVar7 = puVar7 + 2;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
-  puVar7 = auStack_98;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar11;
+    puVar6[1] = uVar18;
+    puVar6 = puVar6 + 2;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
+  puVar6 = auStack_98;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 != 0x100) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(explicitSet.popCnt() == length)","%s");
   }
-  puVar7 = auStack_78;
-  uVar8 = uVar9;
+  puVar6 = auStack_78;
+  uVar7 = uVar8;
   do {
-    *puVar7 = uVar21;
-    puVar7[1] = uVar22;
-    puVar7 = puVar7 + 2;
-    uVar4 = (int)uVar8 + 1;
-    uVar8 = (ulonglong)uVar4;
-  } while (uVar4 < 2);
-  puVar7 = auStack_78;
-  lVar18 = 8;
-  uVar8 = uVar9;
+    *puVar6 = uVar19;
+    puVar6[1] = uVar20;
+    puVar6 = puVar6 + 2;
+    uVar3 = (int)uVar7 + 1;
+    uVar7 = (ulonglong)uVar3;
+  } while (uVar3 < 2);
+  puVar6 = auStack_78;
+  lVar17 = 8;
+  uVar7 = uVar8;
   do {
-    uVar4 = (int)uVar8 + POPCOUNT((int)*puVar7);
-    uVar8 = (ulonglong)uVar4;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  if (uVar4 == 0) {
+    uVar3 = (int)uVar7 + POPCOUNT((int)*puVar6);
+    uVar7 = (ulonglong)uVar3;
+    puVar6 = (ulonglong *)((longlong)puVar6 + 4);
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
+  if (uVar3 == 0) {
     while( true ) {
-      uVar5 = 0;
-      pbVar10 = &bStack_1d8;
-      uVar4 = uVar5;
+      uVar4 = 0;
+      pbVar9 = &bStack_1d8;
+      uVar3 = uVar4;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 2);
-      uVar4 = (uint)uVar9;
-      if (uVar4 != 0) {
-        uVar6 = 0x100;
-        if (uVar4 < 0x100) {
-          uVar6 = uVar4;
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < 2);
+      uVar3 = (uint)uVar8;
+      if (uVar3 != 0) {
+        uVar5 = 0x100;
+        if (uVar3 < 0x100) {
+          uVar5 = uVar3;
         }
-        uVar16 = -1 << (0x1f - ((byte)(uVar6 - 1) & 0x1f) & 0x1f);
-        uVar6 = uVar6 - 1 >> 5;
-        if (uVar6 == 0) {
-          bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar16;
+        uVar15 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
+        uVar5 = uVar5 - 1 >> 5;
+        if (uVar5 == 0) {
+          bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar15;
         }
         else {
           bStack_1d8._0_4_ = 0xffffffff;
-          if (1 < uVar6) {
-            puVar14 = (undefined4 *)&bStack_1d8.field_0x4;
-            for (uVar8 = (ulonglong)(uVar6 - 1); uVar8 != 0; uVar8 = uVar8 - 1) {
-              *puVar14 = 0xffffffff;
-              puVar14 = puVar14 + 1;
+          if (1 < uVar5) {
+            puVar13 = (undefined4 *)&bStack_1d8.field_0x4;
+            for (uVar7 = (ulonglong)(uVar5 - 1); uVar7 != 0; uVar7 = uVar7 - 1) {
+              *puVar13 = 0xffffffff;
+              puVar13 = puVar13 + 1;
             }
           }
-          *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar6 * 4) =
-               *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar6 * 4) | uVar16;
+          *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
+               *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar15;
         }
       }
-      uVar6 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-      if (uVar6 != uVar4) {
+      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+      if (uVar5 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
       }
-      pbVar10 = &bStack_178;
+      pbVar9 = &bStack_178;
       do {
-        *(ulonglong *)pbVar10 = uVar21;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      if (uVar4 != 0x100) {
-        if (0xff < uVar4) {
+        *(ulonglong *)pbVar9 = uVar19;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      if (uVar3 != 0x100) {
+        if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        if (uVar4 != 0x100) {
-          *(uint *)(&bStack_178.field_0x0 + (uVar9 >> 5) * 4) =
-               *(uint *)(&bStack_178.field_0x0 + (uVar9 >> 5) * 4) |
-               0xffffffffU >> ((byte)uVar9 & 0x1f);
-          iVar11 = (int)(uVar9 >> 5);
-          if (iVar11 != 7) {
-            uVar5 = iVar11 + 1;
-            if (uVar5 < 7) {
-              puVar14 = (undefined4 *)(&bStack_178.field_0x0 + (ulonglong)uVar5 * 4);
-              for (uVar9 = (ulonglong)(7 - uVar5); uVar9 != 0; uVar9 = uVar9 - 1) {
-                *puVar14 = 0xffffffff;
-                puVar14 = puVar14 + 1;
+        if (uVar3 != 0x100) {
+          *(uint *)(&bStack_178.field_0x0 + (uVar8 >> 5) * 4) =
+               *(uint *)(&bStack_178.field_0x0 + (uVar8 >> 5) * 4) |
+               0xffffffffU >> ((byte)uVar8 & 0x1f);
+          iVar10 = (int)(uVar8 >> 5);
+          if (iVar10 != 7) {
+            uVar4 = iVar10 + 1;
+            if (uVar4 < 7) {
+              puVar13 = (undefined4 *)(&bStack_178.field_0x0 + (ulonglong)uVar4 * 4);
+              for (uVar8 = (ulonglong)(7 - uVar4); uVar8 != 0; uVar8 = uVar8 - 1) {
+                *puVar13 = 0xffffffff;
+                puVar13 = puVar13 + 1;
               }
             }
             bStack_178._28_4_ = 0xffffffff;
           }
         }
       }
-      uVar6 = 0x100 - uVar4;
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_178);
-      if (uVar5 != uVar6) {
+      uVar5 = 0x100 - uVar3;
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_178);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x116,ASSERT_TYPE_ASSERT,"(other.popCnt() == length - i)","%s");
@@ -12070,20 +12063,20 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
                 (&bStack_1d8,&bStack_178,false);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&bStack_178,&bStack_1d8,false);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1d8);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&bStack_1d8,&bStack_1d8,uVar5 != 0);
-      iVar11 = 0;
-      pbVar10 = &bStack_178;
-      lVar18 = 8;
+                (&bStack_1d8,&bStack_1d8,uVar4 != 0);
+      iVar10 = 0;
+      pbVar9 = &bStack_178;
+      lVar17 = 8;
       do {
-        iVar11 = iVar11 + POPCOUNT(*(undefined4 *)pbVar10);
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x4;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        iVar10 = iVar10 + POPCOUNT(*(undefined4 *)pbVar9);
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x4;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
       testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&bStack_178,&bStack_178,iVar11 != 0);
+                (&bStack_178,&bStack_178,iVar10 != 0);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                 (&bStack_1d8,&bStack_178,false);
       testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -12100,31 +12093,31 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
       bStack_1a8._16_4_ = bStack_1d8._16_4_;
       bStack_1a8._28_4_ = bStack_1d8._28_4_;
       bStack_1a8._24_4_ = bStack_1d8._24_4_;
-      lVar18 = 0;
-      uVar5 = 0;
+      lVar17 = 0;
+      uVar4 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpand_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar18),
-                           *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpand_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar17),
+                           *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
-      if (uVar5 != 0) {
+        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == 0)","%s");
@@ -12137,31 +12130,31 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
       bStack_1a8._16_4_ = bStack_1d8._16_4_;
       bStack_1a8._28_4_ = bStack_1d8._28_4_;
       bStack_1a8._24_4_ = bStack_1d8._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpor_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar18),
-                          *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpor_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar17),
+                          *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
-      if (uVar5 != 0x100) {
+        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            300,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == length)","%s");
@@ -12176,34 +12169,34 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
       bStack_1a8._16_4_ = bStack_1d8._16_4_;
       bStack_1a8._28_4_ = bStack_1d8._28_4_;
       bStack_1a8._24_4_ = bStack_1d8._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        uVar9 = *(ulonglong *)(&bStack_178.field_0x8 + lVar18);
-        if (1 < uVar5) {
+        uVar8 = *(ulonglong *)(&bStack_178.field_0x8 + lVar17);
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)(&bStack_1a8.field_0x0 + lVar18) =
-             *(ulonglong *)(&bStack_178.field_0x0 + lVar18) ^
-             *(ulonglong *)(&bStack_1a8.field_0x0 + lVar18);
-        *(ulonglong *)(&bStack_1a8.field_0x8 + lVar18) =
-             uVar9 ^ *(ulonglong *)(&bStack_1a8.field_0x8 + lVar18);
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
-      if (uVar5 != 0x100) {
+        *(ulonglong *)(&bStack_1a8.field_0x0 + lVar17) =
+             *(ulonglong *)(&bStack_178.field_0x0 + lVar17) ^
+             *(ulonglong *)(&bStack_1a8.field_0x0 + lVar17);
+        *(ulonglong *)(&bStack_1a8.field_0x8 + lVar17) =
+             uVar8 ^ *(ulonglong *)(&bStack_1a8.field_0x8 + lVar17);
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
+      if (uVar4 != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == length)","%s");
@@ -12212,199 +12205,199 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
                 (&bStack_1a8,0,0x100);
       bStack_1a8._28_4_ = bStack_178._28_4_;
       bStack_1a8._24_4_ = bStack_178._24_4_;
-      uVar5 = 0;
-      pbVar10 = &bStack_1a8;
+      uVar4 = 0;
+      pbVar9 = &bStack_1a8;
       bStack_1a8._0_8_ = bStack_178._0_8_;
       bStack_1a8._8_8_ = bStack_178._8_8_;
       bStack_1a8._16_8_ = bStack_178._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(ulonglong *)pbVar10 = uVar12 ^ *(ulonglong *)pbVar10;
-        *(ulonglong *)&pbVar10->field_0x8 = uVar20 ^ *(ulonglong *)&pbVar10->field_0x8;
-        pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar10->field_0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
-      if (uVar5 != uVar4) break;
-      uVar5 = 0;
-      lVar18 = 0;
+        *(ulonglong *)pbVar9 = uVar11 ^ *(ulonglong *)pbVar9;
+        *(ulonglong *)&pbVar9->field_0x8 = uVar18 ^ *(ulonglong *)&pbVar9->field_0x8;
+        pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                 &pbVar9->field_0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
+      if (uVar4 != uVar3) break;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_1d8.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_1d8.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x13b,ASSERT_TYPE_ASSERT,"(flipTest.isEqual( test ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&bStack_1a8,0,uVar4);
+                (&bStack_1a8,0,uVar3);
       bStack_1a8._28_4_ = bStack_178._28_4_;
       bStack_1a8._24_4_ = bStack_178._24_4_;
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       bStack_1a8._0_8_ = bStack_178._0_8_;
       bStack_1a8._8_8_ = bStack_178._8_8_;
       bStack_1a8._16_8_ = bStack_178._16_8_;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpandn_avx(*(undefined1 (*) [16])(&bStack_1d8.field_0x0 + lVar18),
-                            *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18));
-        if (1 < uVar5) {
+        auVar1 = vpandn_avx(*(undefined1 (*) [16])(&bStack_1d8.field_0x0 + lVar17),
+                            *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17));
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18) = auVar2;
-        lVar18 = lVar18 + 0x10;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
-      uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
-      if (uVar5 != uVar6) {
+        *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17) = auVar1;
+        lVar17 = lVar17 + 0x10;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 2);
+      uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_1a8);
+      if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                            0x142,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == length - i)","%s");
       }
-      uVar5 = 0;
-      lVar18 = 0;
+      uVar4 = 0;
+      lVar17 = 0;
       do {
-        if (1 < uVar5) {
+        if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar18));
-        if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                     (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                     (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                     (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                     (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                     (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                     (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                     (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                     (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                     (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                     (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                     (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                     (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                     (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                     (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                    (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+        auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_178.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&bStack_1a8.field_0x0 + lVar17));
+        if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                     (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                     (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                     (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                     (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                     (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                     (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                     (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                     (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                     (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                     (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                     (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                     (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                     (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                     (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                    (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp",
                              0x143,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( other ))","%s");
         }
-        uVar5 = uVar5 + 1;
-        lVar18 = lVar18 + 0x10;
-      } while (uVar5 < 2);
+        uVar4 = uVar4 + 1;
+        lVar17 = lVar17 + 0x10;
+      } while (uVar4 < 2);
       testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                (&bStack_1a8,uVar4,uVar6);
-      uVar9 = (ulonglong)(uVar4 + 1);
-      if (0x100 < uVar4 + 1) {
-        uVar4 = 0;
+                (&bStack_1a8,uVar3,uVar5);
+      uVar8 = (ulonglong)(uVar3 + 1);
+      if (0x100 < uVar3 + 1) {
+        uVar3 = 0;
         do {
-          uVar5 = 0;
-          pbVar10 = &bStack_1d8;
+          uVar4 = 0;
+          pbVar9 = &bStack_1d8;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar5;
             }
             else {
               bStack_1d8._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&bStack_1d8.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&bStack_1d8.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x152,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar3 = *(undefined8 *)(&bStack_1d8.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar2 = *(undefined8 *)(&bStack_1d8.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined8 *)((longlong)auStack_98 + lVar18 + -0x20) =
-                 *(undefined8 *)(&bStack_1d8.field_0x0 + lVar18);
-            *(undefined8 *)((longlong)auStack_98 + lVar18 + -0x18) = uVar3;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+            *(undefined8 *)((longlong)auStack_98 + lVar17 + -0x20) =
+                 *(undefined8 *)(&bStack_1d8.field_0x0 + lVar17);
+            *(undefined8 *)((longlong)auStack_98 + lVar17 + -0x18) = uVar2;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_1d8);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_1d8,&bStack_b8,uVar5 != 0);
+                    (&bStack_1d8,&bStack_b8,uVar4 != 0);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&bStack_1d8,&bStack_b8,true);
           bStack_e8._4_4_ = bStack_1d8._4_4_;
@@ -12415,38 +12408,38 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_e8._16_4_ = bStack_1d8._16_4_;
           bStack_e8._28_4_ = bStack_1d8._28_4_;
           bStack_e8._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar18 + -0x20),
-                               *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar17 + -0x20),
+                               *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
+            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x15d,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_e8,0,uVar4);
+                    (&bStack_e8,0,uVar3);
           bStack_e8._4_4_ = bStack_1d8._4_4_;
           bStack_e8._0_4_ = bStack_1d8._0_4_;
           bStack_e8._12_4_ = bStack_1d8._12_4_;
@@ -12455,38 +12448,38 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_e8._16_4_ = bStack_1d8._16_4_;
           bStack_e8._28_4_ = bStack_1d8._28_4_;
           bStack_e8._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar18 + -0x20),
-                              *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar17 + -0x20),
+                              *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
+            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
           ;
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x164,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_e8,0,uVar4);
+                    (&bStack_e8,0,uVar3);
           bStack_e8._4_4_ = bStack_1d8._4_4_;
           bStack_e8._0_4_ = bStack_1d8._0_4_;
           bStack_e8._12_4_ = bStack_1d8._12_4_;
@@ -12495,35 +12488,35 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_e8._16_4_ = bStack_1d8._16_4_;
           bStack_e8._28_4_ = bStack_1d8._28_4_;
           bStack_e8._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)((longlong)auStack_98 + lVar18 + -0x18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)((longlong)auStack_98 + lVar17 + -0x18);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&bStack_e8.field_0x0 + lVar18) =
-                 *(ulonglong *)((longlong)auStack_98 + lVar18 + -0x20) ^
-                 *(ulonglong *)(&bStack_e8.field_0x0 + lVar18);
-            *(ulonglong *)(&bStack_e8.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&bStack_e8.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
+            *(ulonglong *)(&bStack_e8.field_0x0 + lVar17) =
+                 *(ulonglong *)((longlong)auStack_98 + lVar17 + -0x20) ^
+                 *(ulonglong *)(&bStack_e8.field_0x0 + lVar17);
+            *(ulonglong *)(&bStack_e8.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&bStack_e8.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
           ;
-          if (uVar5 != 0) {
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x16b,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == 0)","%s");
@@ -12536,134 +12529,134 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_e8._16_4_ = bStack_1d8._16_4_;
           bStack_e8._28_4_ = bStack_1d8._28_4_;
           bStack_e8._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar18 + -0x20),
-                                *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])((longlong)auStack_98 + lVar17 + -0x20),
+                                *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
+            *(undefined1 (*) [16])(&bStack_e8.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt((bitarray_base<bitarray<256>_> *)&bStack_e8)
           ;
-          if (uVar5 != 0) {
+          if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x171,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == 0)","%s");
           }
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 0x101);
-        uVar4 = 0;
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 0x101);
+        uVar3 = 0;
         while( true ) {
-          uVar5 = 0;
-          pbVar10 = &bStack_1d8;
+          uVar4 = 0;
+          pbVar9 = &bStack_1d8;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          if (uVar4 != 0) {
-            uVar5 = 0x100;
-            if (uVar4 < 0x100) {
-              uVar5 = uVar4;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          if (uVar3 != 0) {
+            uVar4 = 0x100;
+            if (uVar3 < 0x100) {
+              uVar4 = uVar3;
             }
-            uVar6 = -1 << (0x1f - ((byte)(uVar5 - 1) & 0x1f) & 0x1f);
-            uVar5 = uVar5 - 1 >> 5;
-            if (uVar5 == 0) {
-              bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar6;
+            uVar5 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
+            uVar4 = uVar4 - 1 >> 5;
+            if (uVar4 == 0) {
+              bStack_1d8._0_4_ = bStack_1d8._0_4_ | uVar5;
             }
             else {
               bStack_1d8._0_4_ = 0xffffffff;
-              if (1 < uVar5) {
-                puVar14 = (undefined4 *)&bStack_1d8.field_0x4;
-                for (uVar12 = (ulonglong)(uVar5 - 1); uVar12 != 0; uVar12 = uVar12 - 1) {
-                  *puVar14 = 0xffffffff;
-                  puVar14 = puVar14 + 1;
+              if (1 < uVar4) {
+                puVar13 = (undefined4 *)&bStack_1d8.field_0x4;
+                for (uVar11 = (ulonglong)(uVar4 - 1); uVar11 != 0; uVar11 = uVar11 - 1) {
+                  *puVar13 = 0xffffffff;
+                  puVar13 = puVar13 + 1;
                 }
               }
-              *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) =
-                   *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar5 * 4) | uVar6;
+              *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar4 * 4) =
+                   *(uint *)(&bStack_1d8.field_0x0 + (ulonglong)uVar4 * 4) | uVar5;
             }
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_1d8);
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x17f,ASSERT_TYPE_ASSERT,"(test.popCnt() == i)","%s");
           }
-          uVar5 = 0;
-          pbVar10 = &bStack_148;
+          uVar4 = 0;
+          pbVar9 = &bStack_148;
           do {
-            *(ulonglong *)pbVar10 = uVar21;
-            *(ulonglong *)&pbVar10->field_0x8 = uVar22;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = 0;
-          if (uVar4 != 0) {
-            uVar12 = 0;
+            *(ulonglong *)pbVar9 = uVar19;
+            *(ulonglong *)&pbVar9->field_0x8 = uVar20;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = 0;
+          if (uVar3 != 0) {
+            uVar11 = 0;
             do {
-              if ((uVar5 & 1) == 0) {
-                if (0xff < uVar5) {
+              if ((uVar4 & 1) == 0) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&bStack_148.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&bStack_148.field_0x0 + (uVar12 >> 5) * 4) &
-                     ~(0x80000000U >> ((byte)uVar5 & 0x1f));
+                *(uint *)(&bStack_148.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&bStack_148.field_0x0 + (uVar11 >> 5) * 4) &
+                     ~(0x80000000U >> ((byte)uVar4 & 0x1f));
               }
               else {
-                if (0xff < uVar5) {
+                if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&bStack_148.field_0x0 + (uVar12 >> 5) * 4) =
-                     *(uint *)(&bStack_148.field_0x0 + (uVar12 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar5 & 0x1f);
+                *(uint *)(&bStack_148.field_0x0 + (uVar11 >> 5) * 4) =
+                     *(uint *)(&bStack_148.field_0x0 + (uVar11 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar4 & 0x1f);
               }
-              uVar5 = uVar5 + 1;
-              uVar12 = uVar12 + 1;
-            } while (uVar5 < uVar4);
+              uVar4 = uVar4 + 1;
+              uVar11 = uVar11 + 1;
+            } while (uVar4 < uVar3);
           }
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_148);
-          if (uVar5 != uVar4 >> 1) break;
-          bVar1 = 1 < uVar4;
+          if (uVar4 != uVar3 >> 1) break;
+          expected = 1 < uVar3;
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_1d8,&bStack_148,bVar1);
+                    (&bStack_1d8,&bStack_148,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_148,&bStack_1d8,bVar1);
+                    (&bStack_148,&bStack_1d8,expected);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_1d8,&bStack_1d8,uVar4 != 0);
+                    (&bStack_1d8,&bStack_1d8,uVar3 != 0);
           testTestAnyBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_148,&bStack_148,bVar1);
+                    (&bStack_148,&bStack_148,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&bStack_1d8,&bStack_148,false);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_148,&bStack_1d8,bVar1);
+                    (&bStack_148,&bStack_1d8,expected);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
                     (&bStack_1d8,&bStack_1d8,true);
           testTestAllBits<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
@@ -12676,74 +12669,74 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_118._16_4_ = bStack_1d8._16_4_;
           bStack_118._28_4_ = bStack_1d8._28_4_;
           bStack_118._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpand_avx(*(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18),
-                               *(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpand_avx(*(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17),
+                               *(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_118);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_148);
-          if (uVar5 != uVar6) {
+          if (uVar4 != uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x196,ASSERT_TYPE_ASSERT,"(andTest.popCnt() == other.popCnt())","%s"
                               );
           }
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar18),
-                                  *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18));
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar17),
+                                  *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17));
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x197,ASSERT_TYPE_ASSERT,"(andTest.isEqual( other ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            lVar18 = lVar18 + 0x10;
-          } while (uVar5 < 2);
+            uVar4 = uVar4 + 1;
+            lVar17 = lVar17 + 0x10;
+          } while (uVar4 < 2);
           bStack_118._4_4_ = bStack_1d8._4_4_;
           bStack_118._0_4_ = bStack_1d8._0_4_;
           bStack_118._12_4_ = bStack_1d8._12_4_;
@@ -12752,38 +12745,38 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_118._16_4_ = bStack_1d8._16_4_;
           bStack_118._28_4_ = bStack_1d8._28_4_;
           bStack_118._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpor_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar18),
-                              *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpor_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar17),
+                              *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_118);
-          if (uVar5 != uVar4) {
+          if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x19d,ASSERT_TYPE_ASSERT,"(orTest.popCnt() == i)","%s");
           }
           testSet<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
-                    (&bStack_118,0,uVar4);
+                    (&bStack_118,0,uVar3);
           bStack_118._4_4_ = bStack_1d8._4_4_;
           bStack_118._0_4_ = bStack_1d8._0_4_;
           bStack_118._12_4_ = bStack_1d8._12_4_;
@@ -12792,37 +12785,37 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_118._16_4_ = bStack_1d8._16_4_;
           bStack_118._28_4_ = bStack_1d8._28_4_;
           bStack_118._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            uVar12 = *(ulonglong *)(&bStack_148.field_0x8 + lVar18);
-            if (1 < uVar5) {
+            uVar11 = *(ulonglong *)(&bStack_148.field_0x8 + lVar17);
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(ulonglong *)(&bStack_118.field_0x0 + lVar18) =
-                 *(ulonglong *)(&bStack_148.field_0x0 + lVar18) ^
-                 *(ulonglong *)(&bStack_118.field_0x0 + lVar18);
-            *(ulonglong *)(&bStack_118.field_0x8 + lVar18) =
-                 uVar12 ^ *(ulonglong *)(&bStack_118.field_0x8 + lVar18);
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+            *(ulonglong *)(&bStack_118.field_0x0 + lVar17) =
+                 *(ulonglong *)(&bStack_148.field_0x0 + lVar17) ^
+                 *(ulonglong *)(&bStack_118.field_0x0 + lVar17);
+            *(ulonglong *)(&bStack_118.field_0x8 + lVar17) =
+                 uVar11 ^ *(ulonglong *)(&bStack_118.field_0x8 + lVar17);
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_148);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_118);
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1a4,ASSERT_TYPE_ASSERT,"(xorTest.popCnt() == i - other.popCnt())",
@@ -12836,76 +12829,76 @@ BitArrayUnitTestUnaligned<bitarray_simd<256,bitarray_traits_simd128<bitarray_mem
           bStack_118._16_4_ = bStack_1d8._16_4_;
           bStack_118._28_4_ = bStack_1d8._28_4_;
           bStack_118._24_4_ = bStack_1d8._24_4_;
-          uVar5 = 0;
-          lVar18 = 0;
+          uVar4 = 0;
+          lVar17 = 0;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpandn_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar18),
-                                *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18));
-            if (1 < uVar5) {
+            auVar1 = vpandn_avx(*(undefined1 (*) [16])(&bStack_148.field_0x0 + lVar17),
+                                *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17));
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar18) = auVar2;
-            lVar18 = lVar18 + 0x10;
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < 2);
-          uVar5 = bitarray_base<bitarray<256>_>::popCnt
+            *(undefined1 (*) [16])(&bStack_118.field_0x0 + lVar17) = auVar1;
+            lVar17 = lVar17 + 0x10;
+            uVar4 = uVar4 + 1;
+          } while (uVar4 < 2);
+          uVar4 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_148);
-          uVar6 = bitarray_base<bitarray<256>_>::popCnt
+          uVar5 = bitarray_base<bitarray<256>_>::popCnt
                             ((bitarray_base<bitarray<256>_> *)&bStack_118);
-          if (uVar6 != uVar4 - uVar5) {
+          if (uVar5 != uVar3 - uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"(nandTest.popCnt() == i - other.popCnt())"
                                ,"%s");
           }
-          uVar5 = 0;
-          pbVar10 = &bStack_118;
+          uVar4 = 0;
+          pbVar9 = &bStack_118;
           do {
-            if (1 < uVar5) {
+            if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
-            auVar2 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar10,*(undefined1 (*) [16])pbVar10);
-            if ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) |
-                         (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
-                         (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
-                         (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
-                         (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
-                         (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
-                         (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
-                         (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
-                         (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
-                         (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
-                         (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
-                         (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
-                         (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
-                         (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
-                         (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
-                        (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) != 0xffff) {
+            auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])pbVar9,*(undefined1 (*) [16])pbVar9);
+            if ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) |
+                         (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1 |
+                         (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                         (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                         (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                         (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                         (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                         (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                         (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                         (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                         (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                         (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                         (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                         (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                         (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                        (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) != 0xffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray_unittest.cpp"
                                  ,0x1ab,ASSERT_TYPE_ASSERT,"(nandTest.isEqual( xorTest ))","%s");
             }
-            uVar5 = uVar5 + 1;
-            pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>
-                       *)&pbVar10->field_0x10;
-          } while (uVar5 < 2);
-          uVar4 = uVar4 + 1;
-          if (0x100 < uVar4) {
+            uVar4 = uVar4 + 1;
+            pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *
+                     )&pbVar9->field_0x10;
+          } while (uVar4 < 2);
+          uVar3 = uVar3 + 1;
+          if (0x100 < uVar3) {
             return;
           }
         }

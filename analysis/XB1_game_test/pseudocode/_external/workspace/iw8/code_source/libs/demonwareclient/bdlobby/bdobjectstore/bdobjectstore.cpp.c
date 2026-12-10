@@ -6,7 +6,8 @@
 
 bdObjectStore * __thiscall
 bdObjectStore::bdObjectStore
-          (bdObjectStore *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2,char *param_3)
+          (bdObjectStore *this,bdRemoteTaskManager *remoteTaskManager,bdLobbyService *lobbyService,
+          char *certificateAuthorityPath)
 
 {
   longlong *plVar1;
@@ -15,10 +16,11 @@ bdObjectStore::bdObjectStore
   bdReference<bdRemoteTask> local_res8;
   bdRemoteTask *local_res10;
   
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   *(undefined4 *)&this->m_environment = 3;
   local_res8.m_ptr = (bdRemoteTask *)this;
-  bdObjectStoreStreaming::bdObjectStoreStreaming(&this->m_streaming,param_1,param_2,param_3);
+  bdObjectStoreStreaming::bdObjectStoreStreaming
+            (&this->m_streaming,remoteTaskManager,lobbyService,certificateAuthorityPath);
   pbVar3 = (bdRemoteTask *)0x0;
   this->m_batchRequest = (bdStructBufferSerializable *)0x0;
   this->m_batchResponse = (bdStructBufferSerializable *)0x0;
@@ -27,7 +29,7 @@ bdObjectStore::bdObjectStore
   (this->m_batchOverallRemoteTaskRef).m_ptr = (bdRemoteTask *)0x0;
   (this->m_batchRemoteTaskRef).m_ptr = (bdRemoteTask *)0x0;
   this->m_initialized = false;
-  this->m_lobbyService = param_2;
+  this->m_lobbyService = lobbyService;
   this->m_batchDownloadStarted = false;
   local_res10 = bdMemory::allocate(0x68);
   if (local_res10 != (bdRemoteTask *)0x0) {
@@ -106,13 +108,13 @@ void __thiscall bdObjectStore::~bdObjectStore(bdObjectStore *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdObjectStore::init(bdObjectStore *this,bdEnvironment param_1)
+bool __thiscall bdObjectStore::init(bdObjectStore *this,bdEnvironment environment)
 
 {
   uint uVar1;
   undefined7 in_register_00000011;
   
-  uVar1 = (uint)CONCAT71(in_register_00000011,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000011,environment);
   if (this->m_initialized == false) {
     bdHandleAssert(uVar1 < 3,
                    "(environment >= BD_ENVIRONMENT_DEV) && (environment < BD_ENVIRONMENT_MAX)",
@@ -142,7 +144,7 @@ void __thiscall bdObjectStore::handleBatchFailure(bdObjectStore *this)
   bdObjectStoreErrorWrappedObject *pbVar3;
   bdObjectStoreGetUserSummaryObjectsResponse *this_00;
   bdObjectStoreGetPublisherObjectsResponse *this_01;
-  bdLobbyErrorCode bVar4;
+  bdLobbyErrorCode errorCode;
   
   if (this->m_batchInProgress == BD_OBJECTSTORE_PUBLISHER_BATCH_DOWNLOAD) {
     this_01 = (bdObjectStoreGetPublisherObjectsResponse *)&this->m_batchResponse[-1].field_0x18;
@@ -174,12 +176,12 @@ void __thiscall bdObjectStore::handleBatchFailure(bdObjectStore *this)
     }
     pbVar3 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectList(this_00);
   }
-  bVar4 = BD_NO_ERROR;
+  errorCode = BD_NO_ERROR;
   pbVar1 = (this->m_batchRemoteTaskRef).m_ptr;
   if (pbVar1 != (bdRemoteTask *)0x0) {
-    bVar4 = pbVar1->m_errorCode;
+    errorCode = pbVar1->m_errorCode;
   }
-  bdObjectStoreErrorWrappedObject::setError(pbVar3 + this->m_batchIndex,bVar4);
+  bdObjectStoreErrorWrappedObject::setError(pbVar3 + this->m_batchIndex,errorCode);
   return;
 }
 
@@ -248,7 +250,8 @@ bool __thiscall bdObjectStore::isIdle(bdObjectStore *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdObjectStore::updateBatchDownloadStatus(bdObjectStore *this,bdObjectStoreDownloadStatus param_1)
+bdObjectStore::updateBatchDownloadStatus
+          (bdObjectStore *this,bdObjectStoreDownloadStatus downloadStatus)
 
 {
   bdObjectStoreErrorWrappedObject *pbVar1;
@@ -275,7 +278,7 @@ bdObjectStore::updateBatchDownloadStatus(bdObjectStore *this,bdObjectStoreDownlo
     }
     pbVar1 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectList(this_00);
   }
-  bdObjectStoreErrorWrappedObject::setDownloadStatus(pbVar1 + this->m_batchIndex,param_1);
+  bdObjectStoreErrorWrappedObject::setDownloadStatus(pbVar1 + this->m_batchIndex,downloadStatus);
   return;
 }
 
@@ -726,7 +729,7 @@ void __thiscall bdObjectStore::abortHTTPOperation(bdObjectStore *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdObjectStore::setBatchInProgress(bdObjectStore *this,bdObjectStoreBatchInProgress param_1)
+bdObjectStore::setBatchInProgress(bdObjectStore *this,bdObjectStoreBatchInProgress batchInProgress)
 
 {
   bdHandleAssert(this->m_batchInProgress == BD_OBJECTSTORE_NO_BATCH,
@@ -734,7 +737,7 @@ bdObjectStore::setBatchInProgress(bdObjectStore *this,bdObjectStoreBatchInProgre
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::setBatchInProgress",0x155,
                  "Batch already in progress, either pump existing task to completion or cancel it");
-  this->m_batchInProgress = param_1;
+  this->m_batchInProgress = batchInProgress;
   return;
 }
 
@@ -745,8 +748,8 @@ bdObjectStore::setBatchInProgress(bdObjectStore *this,bdObjectStoreBatchInProgre
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObject
-          (bdObjectStore *this,bdObjectStoreGetUserObjectRequest *param_1,
-          bdObjectStoreGetUserObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectRequest *request,
+          bdObjectStoreGetUserObjectResponse *response)
 
 {
   int *piVar1;
@@ -755,50 +758,50 @@ bdObjectStore::getUserObject
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreGetUserObjectRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObject",0x15c,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreGetUserObjectResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreGetUserObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x01',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x01',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreGetUserObjectRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreGetUserObjectRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -815,7 +818,7 @@ bdObjectStore::getUserObject
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -825,8 +828,8 @@ bdObjectStore::getUserObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserSummaryObjects
-          (bdObjectStore *this,bdObjectStoreGetUserSummaryObjectsRequest *param_1,
-          bdObjectStoreGetUserSummaryObjectsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserSummaryObjectsRequest *request,
+          bdObjectStoreGetUserSummaryObjectsResponse *response)
 
 {
   longlong *plVar1;
@@ -835,17 +838,17 @@ bdObjectStore::getUserSummaryObjects
   uint uVar4;
   uint uVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *response_00;
+  bdStructBufferSerializable *request_00;
   bdObjectStoreGetUserSummaryObjectsResponse *in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdObjectStoreGetUserSummaryObjectsResponse::getObjectListSize(in_R9);
   bdObjectStoreGetUserSummaryObjectsRequest::getObjectIDsSize
-            ((bdObjectStoreGetUserSummaryObjectsRequest *)param_2);
+            ((bdObjectStoreGetUserSummaryObjectsRequest *)response);
   uVar4 = bdObjectStoreGetUserSummaryObjectsRequest::getObjectIDsSize
-                    ((bdObjectStoreGetUserSummaryObjectsRequest *)param_2);
+                    ((bdObjectStoreGetUserSummaryObjectsRequest *)response);
   uVar5 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectListSize(in_R9);
   bdHandleAssert(uVar4 == uVar5,"request->getObjectIDsSize() == response->getObjectListSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
@@ -858,21 +861,21 @@ bdObjectStore::getUserSummaryObjects
                  "Batch already in progress, either pump existing task to completion or cancel it");
   this->m_batchInProgress = BD_OBJECTSTORE_SUMMARY_BATCH_DOWNLOAD;
   bdObjectStoreGetUserSummaryObjectsRequest::setEnvironment
-            ((bdObjectStoreGetUserSummaryObjectsRequest *)param_2,
+            ((bdObjectStoreGetUserSummaryObjectsRequest *)response,
              (bdEnvironment)*(undefined4 *)&this->m_environment);
-  pbVar8 = (bdStructBufferSerializable *)&param_2->m_objectListSize;
-  if (param_2 == (bdObjectStoreGetUserSummaryObjectsResponse *)0x0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_objectListSize;
+  if (response == (bdObjectStoreGetUserSummaryObjectsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
-  this->m_batchRequest = pbVar8;
-  pbVar7 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+  this->m_batchRequest = request_00;
+  response_00 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreGetUserSummaryObjectsResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  this->m_batchResponse = pbVar7;
+  this->m_batchResponse = response_00;
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x0f',pbVar8,pbVar7,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x0f',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -883,7 +886,7 @@ bdObjectStore::getUserSummaryObjects
   ((this->m_batchOverallRemoteTaskRef).m_ptr)->m_status = BD_PENDING;
   ((this->m_batchOverallRemoteTaskRef).m_ptr)->m_errorCode = BD_NO_ERROR;
   pbVar2 = (this->m_batchOverallRemoteTaskRef).m_ptr;
-  *(bdRemoteTask **)param_1 = pbVar2;
+  *(bdRemoteTask **)request = pbVar2;
   if (pbVar2 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
@@ -899,7 +902,7 @@ bdObjectStore::getUserSummaryObjects
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -912,11 +915,11 @@ bdObjectStore::getUserSummaryObjectFromBatch(bdObjectStore *this)
 
 {
   bdObjectStoreObject *pbVar1;
-  bdObjectStoreMetadata *pbVar2;
-  char *pcVar3;
-  ulong64 uVar4;
-  uchar *puVar5;
-  bdObjectStoreDownloadInterceptor *pbVar6;
+  bdObjectStoreMetadata *metadata;
+  char *authorizationHeader;
+  ulong64 contentSize;
+  uchar *data;
+  bdObjectStoreDownloadInterceptor *downloadInterceptor;
   bdObjectStoreGetUserSummaryObjectsResponse *this_00;
   bdRemoteTask *in_RDX;
   bdObjectStoreGetUserSummaryObjectsResponse *this_01;
@@ -933,15 +936,17 @@ bdObjectStore::getUserSummaryObjectFromBatch(bdObjectStore *this)
             ((bdObjectStoreGetUserSummaryObjectsRequest *)this_00,this->m_batchIndex);
   bdObjectStoreGetUserSummaryObjectsResponse::setObjectForResponse(this_01,this->m_batchIndex);
   pbVar1 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  pbVar2 = bdObjectStoreObject::getMetadata(pbVar1);
-  pcVar3 = bdObjectStoreGetUserSummaryObjectsResponse::getAuthorizationHeaderValue(this_01);
+  metadata = bdObjectStoreObject::getMetadata(pbVar1);
+  authorizationHeader =
+       bdObjectStoreGetUserSummaryObjectsResponse::getAuthorizationHeaderValue(this_01);
   pbVar1 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  uVar4 = bdObjectStoreObject::getContentSize(pbVar1);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar1);
   pbVar1 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  puVar5 = bdObjectStoreObject::getContent(pbVar1);
+  data = bdObjectStoreObject::getContent(pbVar1);
   pbVar1 = bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  pbVar6 = bdObjectStoreObject::getDownloadInterceptor(pbVar1);
-  bdObjectStoreStreaming::initDownload(&this->m_streaming,pbVar6,puVar5,uVar4,pcVar3,pbVar2);
+  downloadInterceptor = bdObjectStoreObject::getDownloadInterceptor(pbVar1);
+  bdObjectStoreStreaming::initDownload
+            (&this->m_streaming,downloadInterceptor,data,contentSize,authorizationHeader,metadata);
   bdObjectStoreStreaming::startDownload(&this->m_streaming);
   return (bdReference<bdRemoteTask>)in_RDX;
 }
@@ -953,39 +958,39 @@ bdObjectStore::getUserSummaryObjectFromBatch(bdObjectStore *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserSummaryObject
-          (bdObjectStore *this,bdObjectStoreGetUserSummaryObjectRequest *param_1,
-          bdObjectStoreGetUserSummaryObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserSummaryObjectRequest *request,
+          bdObjectStoreGetUserSummaryObjectResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdObjectStoreObject *pbVar5;
-  bdObjectStoreMetadata *pbVar6;
-  char *pcVar7;
-  ulong64 uVar8;
-  uchar *puVar9;
-  bdObjectStoreDownloadInterceptor *pbVar10;
-  bdStructBufferSerializable *pbVar11;
+  bdStructBufferSerializable *request_00;
+  bdObjectStoreObject *pbVar4;
+  bdObjectStoreMetadata *metadata;
+  char *authorizationHeader;
+  ulong64 contentSize;
+  uchar *data;
+  bdObjectStoreDownloadInterceptor *downloadInterceptor;
+  bdStructBufferSerializable *response_00;
   bdObjectStoreGetUserSummaryObjectResponse *in_R9;
   bdObjectStoreStreaming *this_00;
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar11 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreGetUserSummaryObjectResponse *)0x0) {
-    pbVar11 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)(param_2->m_authorizationHeaderValue + 8);
-  if (param_2 == (bdObjectStoreGetUserSummaryObjectResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)(response->m_authorizationHeaderValue + 8);
+  if (response == (bdObjectStoreGetUserSummaryObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x0e',pbVar4,pbVar11,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x0e',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -994,16 +999,18 @@ bdObjectStore::getUserSummaryObject
   }
   this_00 = &this->m_streaming;
   bdObjectStoreStreaming::setRemoteTask(this_00,&local_res10);
-  pbVar5 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
-  pbVar6 = bdObjectStoreObject::getMetadata(pbVar5);
-  pcVar7 = bdObjectStoreGetUserSummaryObjectResponse::getAuthorizationHeaderValue(in_R9);
-  pbVar5 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
-  uVar8 = bdObjectStoreObject::getContentSize(pbVar5);
-  pbVar5 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
-  puVar9 = bdObjectStoreObject::getContent(pbVar5);
-  pbVar5 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
-  pbVar10 = bdObjectStoreObject::getDownloadInterceptor(pbVar5);
-  bdObjectStoreStreaming::initDownload(this_00,pbVar10,puVar9,uVar8,pcVar7,pbVar6);
+  pbVar4 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
+  metadata = bdObjectStoreObject::getMetadata(pbVar4);
+  authorizationHeader =
+       bdObjectStoreGetUserSummaryObjectResponse::getAuthorizationHeaderValue(in_R9);
+  pbVar4 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar4);
+  pbVar4 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
+  data = bdObjectStoreObject::getContent(pbVar4);
+  pbVar4 = bdObjectStoreGetUserSummaryObjectResponse::getObject(in_R9);
+  downloadInterceptor = bdObjectStoreObject::getDownloadInterceptor(pbVar4);
+  bdObjectStoreStreaming::initDownload
+            (this_00,downloadInterceptor,data,contentSize,authorizationHeader,metadata);
   bdObjectStoreStreaming::startDownload(this_00);
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1015,7 +1022,7 @@ bdObjectStore::getUserSummaryObject
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1025,39 +1032,39 @@ bdObjectStore::getUserSummaryObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObject
-          (bdObjectStore *this,bdObjectStoreGetLargeUserObjectRequest *param_1,
-          bdObjectStoreGetLargeUserObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetLargeUserObjectRequest *request,
+          bdObjectStoreGetLargeUserObjectResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdObjectStoreObject *pbVar5;
-  bdObjectStoreMetadata *pbVar6;
-  char *pcVar7;
-  ulong64 uVar8;
-  uchar *puVar9;
-  bdObjectStoreDownloadInterceptor *pbVar10;
-  bdStructBufferSerializable *pbVar11;
+  bdStructBufferSerializable *request_00;
+  bdObjectStoreObject *pbVar4;
+  bdObjectStoreMetadata *metadata;
+  char *authorizationHeader;
+  ulong64 contentSize;
+  uchar *data;
+  bdObjectStoreDownloadInterceptor *downloadInterceptor;
+  bdStructBufferSerializable *response_00;
   bdObjectStoreGetLargeUserObjectResponse *in_R9;
   bdObjectStoreStreaming *this_00;
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar11 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreGetLargeUserObjectResponse *)0x0) {
-    pbVar11 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)(param_2->m_authorizationHeaderValue + 8);
-  if (param_2 == (bdObjectStoreGetLargeUserObjectResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)(response->m_authorizationHeaderValue + 8);
+  if (response == (bdObjectStoreGetLargeUserObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x05',pbVar4,pbVar11,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x05',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -1066,16 +1073,17 @@ bdObjectStore::getUserObject
   }
   this_00 = &this->m_streaming;
   bdObjectStoreStreaming::setRemoteTask(this_00,&local_res10);
-  pbVar5 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
-  pbVar6 = bdObjectStoreObject::getMetadata(pbVar5);
-  pcVar7 = bdObjectStoreGetLargeUserObjectResponse::getAuthorizationHeaderValue(in_R9);
-  pbVar5 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
-  uVar8 = bdObjectStoreObject::getContentSize(pbVar5);
-  pbVar5 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
-  puVar9 = bdObjectStoreObject::getContent(pbVar5);
-  pbVar5 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
-  pbVar10 = bdObjectStoreObject::getDownloadInterceptor(pbVar5);
-  bdObjectStoreStreaming::initDownload(this_00,pbVar10,puVar9,uVar8,pcVar7,pbVar6);
+  pbVar4 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
+  metadata = bdObjectStoreObject::getMetadata(pbVar4);
+  authorizationHeader = bdObjectStoreGetLargeUserObjectResponse::getAuthorizationHeaderValue(in_R9);
+  pbVar4 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar4);
+  pbVar4 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
+  data = bdObjectStoreObject::getContent(pbVar4);
+  pbVar4 = bdObjectStoreGetLargeUserObjectResponse::getObject(in_R9);
+  downloadInterceptor = bdObjectStoreObject::getDownloadInterceptor(pbVar4);
+  bdObjectStoreStreaming::initDownload
+            (this_00,downloadInterceptor,data,contentSize,authorizationHeader,metadata);
   bdObjectStoreStreaming::startDownload(this_00);
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1087,7 +1095,7 @@ bdObjectStore::getUserObject
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1097,39 +1105,39 @@ bdObjectStore::getUserObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getPublisherObjectMetadatas
-          (bdObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *param_1,
-          bdObjectStoreGetPublisherObjectMetadatasResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectMetadatasResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreGetPublisherObjectsRequest::setEnvironment
-            ((bdObjectStoreGetPublisherObjectsRequest *)param_2,
+            ((bdObjectStoreGetPublisherObjectsRequest *)response,
              (bdEnvironment)*(undefined4 *)&this->m_environment);
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->m_metadataListSize;
-  if (param_2 == (bdObjectStoreGetPublisherObjectMetadatasResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_metadataListSize;
+  if (response == (bdObjectStoreGetPublisherObjectMetadatasResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x10',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x10',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -1143,7 +1151,7 @@ bdObjectStore::getPublisherObjectMetadatas
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1153,44 +1161,44 @@ bdObjectStore::getPublisherObjectMetadatas
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getPublisherObject
-          (bdObjectStore *this,bdObjectStoreGetPublisherObjectRequest *param_1,
-          bdObjectStoreGetPublisherObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetPublisherObjectRequest *request,
+          bdObjectStoreGetPublisherObjectResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdObjectStoreObject *pbVar5;
-  bdObjectStoreMetadata *pbVar6;
-  char *pcVar7;
-  ulong64 uVar8;
-  uchar *puVar9;
-  bdObjectStoreDownloadInterceptor *pbVar10;
-  bdStructBufferSerializable *pbVar11;
+  bdStructBufferSerializable *request_00;
+  bdObjectStoreObject *pbVar4;
+  bdObjectStoreMetadata *metadata;
+  char *authorizationHeader;
+  ulong64 contentSize;
+  uchar *data;
+  bdObjectStoreDownloadInterceptor *downloadInterceptor;
+  bdStructBufferSerializable *response_00;
   bdObjectStoreGetPublisherObjectResponse *in_R9;
   bdObjectStoreStreaming *this_00;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getPublisherObject",0x1f5,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar11 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreGetPublisherObjectResponse *)0x0) {
-    pbVar11 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)(param_2->m_authorizationHeaderValue + 8);
-  if (param_2 == (bdObjectStoreGetPublisherObjectResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)(response->m_authorizationHeaderValue + 8);
+  if (response == (bdObjectStoreGetPublisherObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\b',pbVar4,pbVar11,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\b',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -1199,16 +1207,17 @@ bdObjectStore::getPublisherObject
   }
   this_00 = &this->m_streaming;
   bdObjectStoreStreaming::setRemoteTask(this_00,&local_res10);
-  pbVar5 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
-  pbVar6 = bdObjectStoreObject::getMetadata(pbVar5);
-  pcVar7 = bdObjectStoreGetPublisherObjectResponse::getAuthorizationHeaderValue(in_R9);
-  pbVar5 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
-  uVar8 = bdObjectStoreObject::getContentSize(pbVar5);
-  pbVar5 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
-  puVar9 = bdObjectStoreObject::getContent(pbVar5);
-  pbVar5 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
-  pbVar10 = bdObjectStoreObject::getDownloadInterceptor(pbVar5);
-  bdObjectStoreStreaming::initDownload(this_00,pbVar10,puVar9,uVar8,pcVar7,pbVar6);
+  pbVar4 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
+  metadata = bdObjectStoreObject::getMetadata(pbVar4);
+  authorizationHeader = bdObjectStoreGetPublisherObjectResponse::getAuthorizationHeaderValue(in_R9);
+  pbVar4 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar4);
+  pbVar4 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
+  data = bdObjectStoreObject::getContent(pbVar4);
+  pbVar4 = bdObjectStoreGetPublisherObjectResponse::getObject(in_R9);
+  downloadInterceptor = bdObjectStoreObject::getDownloadInterceptor(pbVar4);
+  bdObjectStoreStreaming::initDownload
+            (this_00,downloadInterceptor,data,contentSize,authorizationHeader,metadata);
   bdObjectStoreStreaming::startDownload(this_00);
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1220,7 +1229,7 @@ bdObjectStore::getPublisherObject
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1230,8 +1239,8 @@ bdObjectStore::getPublisherObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getPublisherObjects
-          (bdObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *param_1,
-          bdObjectStoreGetPublisherObjectsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectsResponse *response)
 
 {
   longlong *plVar1;
@@ -1240,18 +1249,18 @@ bdObjectStore::getPublisherObjects
   uint uVar4;
   uint uVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *response_00;
+  bdStructBufferSerializable *request_00;
   bdObjectStoreGetPublisherObjectsResponse *in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getPublisherObjects",0x210,
                  "init() must be called on ObjectStore before requests can be made");
   uVar4 = bdObjectStoreGetPublisherObjectsRequest::getObjectIDsSize
-                    ((bdObjectStoreGetPublisherObjectsRequest *)param_2);
+                    ((bdObjectStoreGetPublisherObjectsRequest *)response);
   uVar5 = bdObjectStoreGetPublisherObjectsResponse::getObjectListSize(in_R9);
   bdHandleAssert(uVar4 == uVar5,"request->getObjectIDsSize() == response->getObjectListSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
@@ -1264,21 +1273,21 @@ bdObjectStore::getPublisherObjects
                  "Batch already in progress, either pump existing task to completion or cancel it");
   this->m_batchInProgress = BD_OBJECTSTORE_PUBLISHER_BATCH_DOWNLOAD;
   bdObjectStoreGetPublisherObjectsRequest::setEnvironment
-            ((bdObjectStoreGetPublisherObjectsRequest *)param_2,
+            ((bdObjectStoreGetPublisherObjectsRequest *)response,
              (bdEnvironment)*(undefined4 *)&this->m_environment);
-  pbVar8 = (bdStructBufferSerializable *)&param_2->m_objectListSize;
-  if (param_2 == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_objectListSize;
+  if (response == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
-  this->m_batchRequest = pbVar8;
-  pbVar7 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+  this->m_batchRequest = request_00;
+  response_00 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  this->m_batchResponse = pbVar7;
+  this->m_batchResponse = response_00;
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x10',pbVar8,pbVar7,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x10',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -1289,7 +1298,7 @@ bdObjectStore::getPublisherObjects
   ((this->m_batchOverallRemoteTaskRef).m_ptr)->m_status = BD_PENDING;
   ((this->m_batchOverallRemoteTaskRef).m_ptr)->m_errorCode = BD_NO_ERROR;
   pbVar2 = (this->m_batchOverallRemoteTaskRef).m_ptr;
-  *(bdRemoteTask **)param_1 = pbVar2;
+  *(bdRemoteTask **)request = pbVar2;
   if (pbVar2 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
@@ -1305,7 +1314,7 @@ bdObjectStore::getPublisherObjects
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1317,11 +1326,11 @@ bdReference<bdRemoteTask> __thiscall bdObjectStore::getPublisherObjectFromBatch(
 
 {
   bdObjectStoreObject *pbVar1;
-  bdObjectStoreMetadata *pbVar2;
-  char *pcVar3;
-  ulong64 uVar4;
-  uchar *puVar5;
-  bdObjectStoreDownloadInterceptor *pbVar6;
+  bdObjectStoreMetadata *metadata;
+  char *authorizationHeader;
+  ulong64 contentSize;
+  uchar *data;
+  bdObjectStoreDownloadInterceptor *downloadInterceptor;
   bdObjectStoreGetPublisherObjectsResponse *this_00;
   bdRemoteTask *in_RDX;
   bdObjectStoreGetPublisherObjectsResponse *this_01;
@@ -1342,15 +1351,17 @@ bdReference<bdRemoteTask> __thiscall bdObjectStore::getPublisherObjectFromBatch(
             ((bdObjectStoreGetPublisherObjectsRequest *)this_00,this->m_batchIndex);
   bdObjectStoreGetPublisherObjectsResponse::setObjectForResponse(this_01,this->m_batchIndex);
   pbVar1 = bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  pbVar2 = bdObjectStoreObject::getMetadata(pbVar1);
-  pcVar3 = bdObjectStoreGetPublisherObjectsResponse::getAuthorizationHeaderValue(this_01);
+  metadata = bdObjectStoreObject::getMetadata(pbVar1);
+  authorizationHeader =
+       bdObjectStoreGetPublisherObjectsResponse::getAuthorizationHeaderValue(this_01);
   pbVar1 = bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  uVar4 = bdObjectStoreObject::getContentSize(pbVar1);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar1);
   pbVar1 = bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  puVar5 = bdObjectStoreObject::getContent(pbVar1);
+  data = bdObjectStoreObject::getContent(pbVar1);
   pbVar1 = bdObjectStoreGetPublisherObjectsResponse::getObjectAtIndex(this_01,this->m_batchIndex);
-  pbVar6 = bdObjectStoreObject::getDownloadInterceptor(pbVar1);
-  bdObjectStoreStreaming::initDownload(&this->m_streaming,pbVar6,puVar5,uVar4,pcVar3,pbVar2);
+  downloadInterceptor = bdObjectStoreObject::getDownloadInterceptor(pbVar1);
+  bdObjectStoreStreaming::initDownload
+            (&this->m_streaming,downloadInterceptor,data,contentSize,authorizationHeader,metadata);
   updateBatchDownloadStatus(this,BD_DOWNLOAD_IN_PROGRESS);
   bdObjectStoreStreaming::startDownload(&this->m_streaming);
   return (bdReference<bdRemoteTask>)in_RDX;
@@ -1363,8 +1374,8 @@ bdReference<bdRemoteTask> __thiscall bdObjectStore::getPublisherObjectFromBatch(
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::listPublisherObjectsByCategory
-          (bdObjectStore *this,bdObjectStoreListPublisherObjectsByCategoryRequest *param_1,
-          bdObjectStoreListPublisherObjectsByCategoryResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreListPublisherObjectsByCategoryRequest *request,
+          bdObjectStoreListPublisherObjectsByCategoryResponse *response)
 
 {
   int *piVar1;
@@ -1373,50 +1384,50 @@ bdObjectStore::listPublisherObjectsByCategory
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreListPublisherObjectsByCategoryRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::listPublisherObjectsByCategory",0x24b,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)(param_2->m_nextPageToken + 0x170);
-  if (param_2 == (bdObjectStoreListPublisherObjectsByCategoryResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)(response->m_nextPageToken + 0x170);
+  if (response == (bdObjectStoreListPublisherObjectsByCategoryResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\t',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\t',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreListPublisherObjectsByCategoryRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreListPublisherObjectsByCategoryRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -1433,7 +1444,7 @@ bdObjectStore::listPublisherObjectsByCategory
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1443,44 +1454,44 @@ bdObjectStore::listPublisherObjectsByCategory
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::listUserObjectsByCategory
-          (bdObjectStore *this,bdObjectStoreListUserObjectsByCategoryRequest *param_1,
-          bdObjectStoreListUserObjectsByCategoryResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreListUserObjectsByCategoryRequest *request,
+          bdObjectStoreListUserObjectsByCategoryResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::listUserObjectsByCategory",0x269,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->m_objectsMetadata;
-  if (param_2 == (bdObjectStoreListUserObjectsByCategoryResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_objectsMetadata;
+  if (response == (bdObjectStoreListUserObjectsByCategoryResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\n',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\n',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -1494,7 +1505,7 @@ bdObjectStore::listUserObjectsByCategory
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1504,44 +1515,44 @@ bdObjectStore::listUserObjectsByCategory
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectIfChanged
-          (bdObjectStore *this,bdObjectStoreGetUserObjectIfChangedRequest *param_1,
-          bdObjectStoreGetUserObjectIfChangedResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectIfChangedRequest *request,
+          bdObjectStoreGetUserObjectIfChangedResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectIfChanged",0x27f,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreGetUserObjectIfChangedResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreGetUserObjectIfChangedResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x01',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x01',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -1555,7 +1566,7 @@ bdObjectStore::getUserObjectIfChanged
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1565,34 +1576,34 @@ bdObjectStore::getUserObjectIfChanged
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::uploadUserSummaryObject
-          (bdObjectStore *this,bdObjectStoreUploadUserSummaryObjectRequest *param_1,
-          bdObjectStoreUploadUserSummaryObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreUploadUserSummaryObjectRequest *request,
+          bdObjectStoreUploadUserSummaryObjectResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
   bdObjectStoreObject *pbVar4;
-  bdObjectStoreMetadata *pbVar5;
-  ulong64 uVar6;
-  uchar *puVar7;
-  char *pcVar8;
-  char *pcVar9;
-  bdStructBufferSerializable *pbVar10;
+  bdObjectStoreMetadata *metadata;
+  ulong64 contentSize;
+  uchar *data;
+  char *uploadURL;
+  char *authorizationHeader;
+  bdStructBufferSerializable *request_00;
   bdObjectStoreUploadUserSummaryObjectResponse *in_R9;
   bdObjectStoreStreaming *this_00;
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar10 = (bdStructBufferSerializable *)(param_2->m_authorizationHeaderValue + 0x10);
-  if (param_2 == (bdObjectStoreUploadUserSummaryObjectResponse *)0x0) {
-    pbVar10 = (bdStructBufferSerializable *)0x0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  request_00 = (bdStructBufferSerializable *)(response->m_authorizationHeaderValue + 0x10);
+  if (response == (bdObjectStoreUploadUserSummaryObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\r',pbVar10,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\r',request_00,
                      (bdStructBufferSerializable *)in_R9,this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -1602,18 +1613,20 @@ bdObjectStore::uploadUserSummaryObject
   this_00 = &this->m_streaming;
   bdObjectStoreStreaming::setRemoteTask(this_00,&local_res10);
   pbVar4 = bdObjectStoreUploadUserSummaryObjectRequest::getObject
-                     ((bdObjectStoreUploadUserSummaryObjectRequest *)param_2);
-  pbVar5 = bdObjectStoreObject::getMetadata(pbVar4);
+                     ((bdObjectStoreUploadUserSummaryObjectRequest *)response);
+  metadata = bdObjectStoreObject::getMetadata(pbVar4);
   pbVar4 = bdObjectStoreUploadUserSummaryObjectRequest::getObject
-                     ((bdObjectStoreUploadUserSummaryObjectRequest *)param_2);
-  uVar6 = bdObjectStoreObject::getContentSize(pbVar4);
+                     ((bdObjectStoreUploadUserSummaryObjectRequest *)response);
+  contentSize = bdObjectStoreObject::getContentSize(pbVar4);
   pbVar4 = bdObjectStoreUploadUserSummaryObjectRequest::getObject
-                     ((bdObjectStoreUploadUserSummaryObjectRequest *)param_2);
-  puVar7 = bdObjectStoreObject::getContent(pbVar4);
-  pcVar8 = bdObjectStoreUploadUserSummaryObjectResponse::getUploadURL(in_R9);
-  pcVar9 = bdObjectStoreUploadUserSummaryObjectResponse::getAuthorizationHeaderValue(in_R9);
+                     ((bdObjectStoreUploadUserSummaryObjectRequest *)response);
+  data = bdObjectStoreObject::getContent(pbVar4);
+  uploadURL = bdObjectStoreUploadUserSummaryObjectResponse::getUploadURL(in_R9);
+  authorizationHeader =
+       bdObjectStoreUploadUserSummaryObjectResponse::getAuthorizationHeaderValue(in_R9);
   bdObjectStoreStreaming::initUserSummaryUpload
-            (this_00,pcVar9,pcVar8,puVar7,uVar6,pbVar5,(bdStructBufferSerializable *)in_R9);
+            (this_00,authorizationHeader,uploadURL,data,contentSize,metadata,
+             (bdStructBufferSerializable *)in_R9);
   bdObjectStoreStreaming::startUserSummaryUpload(this_00);
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1625,7 +1638,7 @@ bdObjectStore::uploadUserSummaryObject
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1635,7 +1648,7 @@ bdObjectStore::uploadUserSummaryObject
 
 bool __thiscall
 bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest
-          (bdObjectStore *this,bdObjectStoreUploadMultipleLargeObjectsRequest *param_1)
+          (bdObjectStore *this,bdObjectStoreUploadMultipleLargeObjectsRequest *request)
 
 {
   bdObjectStoreObjectIDOwnerType bVar1;
@@ -1649,7 +1662,7 @@ bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest
   undefined7 extraout_var;
   undefined7 extraout_var_00;
   
-  uVar2 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize(param_1);
+  uVar2 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize(request);
   if (uVar2 != 2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
@@ -1657,7 +1670,7 @@ bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest
                  "2 objects should be passed to this task. A user and a summary object.");
     return false;
   }
-  this_00 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects(param_1);
+  this_00 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects(request);
   pbVar4 = bdObjectStoreObject::getMetadata(this_00 + 1);
   pbVar5 = bdObjectStoreMetadata::getObjectID(pbVar4);
   pcVar6 = bdObjectStoreObjectID::getObjectName(pbVar5);
@@ -1708,93 +1721,93 @@ bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::uploadUserObjectWithUserSummaryObject
-          (bdObjectStore *this,bdObjectStoreUploadMultipleLargeObjectsRequest *param_1,
-          bdObjectStoreUploadMultipleLargeObjectsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreUploadMultipleLargeObjectsRequest *request,
+          bdObjectStoreUploadMultipleLargeObjectsResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
-  bool bVar3;
-  bdObjectStoreObjectIDOwnerType bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  int iVar7;
+  bool expr;
+  bdObjectStoreObjectIDOwnerType bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  int iVar6;
   bdObjectStoreCompleteUploadSessionsRequest *this_00;
   bdObjectStoreCompleteUploadSessionsResponse *this_01;
-  bdObjectStoreObject *pbVar8;
-  bdStructBufferSerializable *pbVar9;
-  bdObjectStoreMetadata *pbVar10;
-  bdObjectStoreObjectID *pbVar11;
-  char *pcVar12;
+  bdObjectStoreObject *pbVar7;
+  bdStructBufferSerializable *request_00;
+  bdObjectStoreMetadata *pbVar8;
+  bdObjectStoreObjectID *pbVar9;
+  char *pcVar10;
   undefined7 extraout_var;
   undefined7 extraout_var_00;
-  bdStructBufferSerializable *pbVar13;
-  bdStructBufferSerializable *pbVar14;
+  bdStructBufferSerializable *pbVar11;
+  bdStructBufferSerializable *cachedCompleteRequest;
   bdObjectStoreUploadMultipleLargeObjectsResponse *in_R9;
   bdReference<bdStructBufferTask> local_res10 [2];
   bdObjectStoreUploadMultipleLargeObjectsResponse *local_res20;
-  char *pcVar15;
+  char *pcVar12;
   
-  pbVar14 = (bdStructBufferSerializable *)0x0;
+  cachedCompleteRequest = (bdStructBufferSerializable *)0x0;
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   local_res20 = in_R9;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  uVar5 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
-                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-  if (uVar5 == 2) {
-    pbVar8 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects
-                       ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-    pbVar10 = bdObjectStoreObject::getMetadata(pbVar8 + 1);
-    pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-    pcVar15 = bdObjectStoreObjectID::getObjectName(pbVar11);
-    pbVar10 = bdObjectStoreObject::getMetadata(pbVar8);
-    pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-    pcVar12 = bdObjectStoreObjectID::getObjectName(pbVar11);
-    iVar7 = strncmp(pcVar12,pcVar15,0x41);
-    if (iVar7 != 0) {
-      pcVar15 = "Names differ between the 2 objects";
-      uVar5 = 0x2c2;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  uVar4 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
+                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+  if (uVar4 == 2) {
+    pbVar7 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects
+                       ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+    pbVar8 = bdObjectStoreObject::getMetadata(pbVar7 + 1);
+    pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+    pcVar12 = bdObjectStoreObjectID::getObjectName(pbVar9);
+    pbVar8 = bdObjectStoreObject::getMetadata(pbVar7);
+    pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+    pcVar10 = bdObjectStoreObjectID::getObjectName(pbVar9);
+    iVar6 = strncmp(pcVar10,pcVar12,0x41);
+    if (iVar6 != 0) {
+      pcVar12 = "Names differ between the 2 objects";
+      uVar4 = 0x2c2;
       goto LAB_14364e2f8;
     }
-    pbVar10 = bdObjectStoreObject::getMetadata(pbVar8 + 1);
-    pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-    pcVar15 = bdObjectStoreObjectID::getOwner(pbVar11);
-    pbVar10 = bdObjectStoreObject::getMetadata(pbVar8);
-    pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-    pcVar12 = bdObjectStoreObjectID::getOwner(pbVar11);
-    iVar7 = strncmp(pcVar12,pcVar15,0x1e);
-    if (iVar7 != 0) {
-      pcVar15 = "Owners differ between the 2 objects";
-      uVar5 = 0x2ca;
+    pbVar8 = bdObjectStoreObject::getMetadata(pbVar7 + 1);
+    pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+    pcVar12 = bdObjectStoreObjectID::getOwner(pbVar9);
+    pbVar8 = bdObjectStoreObject::getMetadata(pbVar7);
+    pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+    pcVar10 = bdObjectStoreObjectID::getOwner(pbVar9);
+    iVar6 = strncmp(pcVar10,pcVar12,0x1e);
+    if (iVar6 != 0) {
+      pcVar12 = "Owners differ between the 2 objects";
+      uVar4 = 0x2ca;
       goto LAB_14364e2f8;
     }
-    pbVar10 = bdObjectStoreObject::getMetadata(pbVar8);
-    pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-    bVar4 = bdObjectStoreObjectID::getOwnerType(pbVar11);
-    if ((int)CONCAT71(extraout_var,bVar4) == 0) {
-      pbVar10 = bdObjectStoreObject::getMetadata(pbVar8 + 1);
-      pbVar11 = bdObjectStoreMetadata::getObjectID(pbVar10);
-      bVar4 = bdObjectStoreObjectID::getOwnerType(pbVar11);
-      if ((int)CONCAT71(extraout_var_00,bVar4) == 2) {
-        bVar3 = true;
+    pbVar8 = bdObjectStoreObject::getMetadata(pbVar7);
+    pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+    bVar3 = bdObjectStoreObjectID::getOwnerType(pbVar9);
+    if ((int)CONCAT71(extraout_var,bVar3) == 0) {
+      pbVar8 = bdObjectStoreObject::getMetadata(pbVar7 + 1);
+      pbVar9 = bdObjectStoreMetadata::getObjectID(pbVar8);
+      bVar3 = bdObjectStoreObjectID::getOwnerType(pbVar9);
+      if ((int)CONCAT71(extraout_var_00,bVar3) == 2) {
+        expr = true;
         goto LAB_14364e325;
       }
     }
   }
   else {
-    pcVar15 = "2 objects should be passed to this task. A user and a summary object.";
-    uVar5 = 0x2b6;
+    pcVar12 = "2 objects should be passed to this task. A user and a summary object.";
+    uVar4 = 0x2b6;
 LAB_14364e2f8:
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
-                 ,"bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest",uVar5,
-                 pcVar15);
+                 ,"bdObjectStore::validateUploadUserObjectWithUserSummaryObjectRequest",uVar4,
+                 pcVar12);
   }
-  bVar3 = false;
+  expr = false;
 LAB_14364e325:
-  bdHandleAssert(bVar3,"validateUploadUserObjectWithUserSummaryObjectRequest(request)",
+  bdHandleAssert(expr,"validateUploadUserObjectWithUserSummaryObjectRequest(request)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::uploadUserObjectWithUserSummaryObject",0x2df,
                  "Request is invalid for uploadUserObjectWithUserSummaryObject");
@@ -1803,42 +1816,43 @@ LAB_14364e325:
   bdObjectStoreRequestBase::setEnvironment
             ((bdObjectStoreRequestBase *)this_00,(bdEnvironment)*(undefined4 *)&this->m_environment)
   ;
-  uVar5 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
-                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-  pbVar8 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects
-                     ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-  pcVar15 = bdObjectStoreUploadMultipleLargeObjectsRequest::getContext
-                      ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-  bdObjectStoreCompleteUploadSessionsRequest::init(this_00,pcVar15,pbVar8,uVar5);
-  uVar5 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
-                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)param_2);
-  bdObjectStoreCompleteUploadSessionsResponse::init(this_01,uVar5);
-  pbVar13 = (bdStructBufferSerializable *)&local_res20->field_0x8;
+  uVar4 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
+                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+  pbVar7 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjects
+                     ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+  pcVar12 = bdObjectStoreUploadMultipleLargeObjectsRequest::getContext
+                      ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+  bdObjectStoreCompleteUploadSessionsRequest::init(this_00,pcVar12,pbVar7,uVar4);
+  uVar4 = bdObjectStoreUploadMultipleLargeObjectsRequest::getObjectSize
+                    ((bdObjectStoreUploadMultipleLargeObjectsRequest *)response);
+  bdObjectStoreCompleteUploadSessionsResponse::init(this_01,uVar4);
+  pbVar11 = (bdStructBufferSerializable *)&local_res20->field_0x8;
   if (local_res20 == (bdObjectStoreUploadMultipleLargeObjectsResponse *)0x0) {
-    pbVar13 = pbVar14;
+    pbVar11 = cachedCompleteRequest;
   }
-  pbVar9 = (bdStructBufferSerializable *)&(param_2->m_completeRequest).field_0x8;
-  if (param_2 == (bdObjectStoreUploadMultipleLargeObjectsResponse *)0x0) {
-    pbVar9 = pbVar14;
+  request_00 = (bdStructBufferSerializable *)&(response->m_completeRequest).field_0x8;
+  if (response == (bdObjectStoreUploadMultipleLargeObjectsResponse *)0x0) {
+    request_00 = cachedCompleteRequest;
   }
-  bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,0xc1,'\x17',pbVar9,pbVar13,
+  bVar5 = bdRemoteTaskManager::startStructTask
+                    (this->m_remoteTaskManager,local_res10,0xc1,'\x17',request_00,pbVar11,
                      this->m_lobbyService);
-  if (bVar6 != BD_NO_ERROR) {
+  if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
   bdObjectStoreStreaming::setRemoteTask(&this->m_streaming,local_res10);
-  pbVar13 = (bdStructBufferSerializable *)&this_01->field_0x8;
+  pbVar11 = (bdStructBufferSerializable *)&this_01->field_0x8;
   if (this_01 == (bdObjectStoreCompleteUploadSessionsResponse *)0x0) {
-    pbVar13 = pbVar14;
+    pbVar11 = cachedCompleteRequest;
   }
   if (this_00 != (bdObjectStoreCompleteUploadSessionsRequest *)0x0) {
-    pbVar14 = (bdStructBufferSerializable *)&this_00->field_0x20;
+    cachedCompleteRequest = (bdStructBufferSerializable *)&this_00->field_0x20;
   }
-  pcVar15 = bdObjectStoreCompleteUploadSessionsRequest::getAuthorizationHeaderValue(this_00);
-  bdObjectStoreStreaming::initMultipleUpload(&this->m_streaming,pcVar15,pbVar14,pbVar13);
+  pcVar12 = bdObjectStoreCompleteUploadSessionsRequest::getAuthorizationHeaderValue(this_00);
+  bdObjectStoreStreaming::initMultipleUpload
+            (&this->m_streaming,pcVar12,cachedCompleteRequest,pbVar11);
   bdObjectStoreStreaming::startMultipleUpload(&this->m_streaming);
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1850,7 +1864,7 @@ LAB_14364e325:
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1860,8 +1874,8 @@ LAB_14364e325:
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::uploadUserObject
-          (bdObjectStore *this,bdObjectStoreUploadLargeUserObjectRequest *param_1,
-          bdObjectStoreUploadLargeUserObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreUploadLargeUserObjectRequest *request,
+          bdObjectStoreUploadLargeUserObjectResponse *response)
 
 {
   longlong *plVar1;
@@ -1869,48 +1883,48 @@ bdObjectStore::uploadUserObject
   bdLobbyErrorCode bVar3;
   bdObjectStoreCompleteUploadSessionRequest *pbVar4;
   bdObjectStoreObject *pbVar5;
-  bdObjectStoreMetadata *pbVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  bdObjectStoreMetadata *metadata;
+  ulong64 uVar6;
+  char *pcVar7;
+  bdStructBufferSerializable *request_00;
+  bdObjectStoreCompleteUploadSessionResponse *pbVar8;
+  uchar *data;
+  char *authorizationHeader;
   bdStructBufferSerializable *pbVar9;
-  bdObjectStoreCompleteUploadSessionResponse *pbVar10;
-  uchar *puVar11;
-  char *pcVar12;
-  bdStructBufferSerializable *pbVar13;
   bdObjectStoreUploadLargeUserObjectResponse *in_R9;
   bdObjectStoreStreaming *this_00;
-  bdStructBufferSerializable *pbVar14;
+  bdStructBufferSerializable *cachedCompleteRequest;
   bdReference<bdStructBufferTask> local_res10;
   bdObjectStoreUploadLargeUserObjectResponse *local_res18;
   
-  pbVar14 = (bdStructBufferSerializable *)0x0;
+  cachedCompleteRequest = (bdStructBufferSerializable *)0x0;
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
-  local_res18 = param_2;
+  local_res18 = response;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
   pbVar4 = bdObjectStoreUploadLargeUserObjectResponse::getCompleteRequest(in_R9);
   bdObjectStoreRequestBase::setEnvironment
             ((bdObjectStoreRequestBase *)pbVar4,(bdEnvironment)*(undefined4 *)&this->m_environment);
   pbVar5 = bdObjectStoreUploadLargeUserObjectRequest::getObject
-                     ((bdObjectStoreUploadLargeUserObjectRequest *)param_2);
-  pbVar6 = bdObjectStoreObject::getMetadata(pbVar5);
+                     ((bdObjectStoreUploadLargeUserObjectRequest *)response);
+  metadata = bdObjectStoreObject::getMetadata(pbVar5);
   pbVar5 = bdObjectStoreUploadLargeUserObjectRequest::getObject
-                     ((bdObjectStoreUploadLargeUserObjectRequest *)param_2);
-  uVar7 = bdObjectStoreObject::getContentSize(pbVar5);
-  pcVar8 = bdObjectStoreUploadLargeUserObjectRequest::getContext
-                     ((bdObjectStoreUploadLargeUserObjectRequest *)param_2);
-  bdObjectStoreUploadLargeUserObjectResponse::setRequestData(in_R9,pcVar8,uVar7,pbVar6);
-  pbVar13 = (bdStructBufferSerializable *)&in_R9->field_0x8;
+                     ((bdObjectStoreUploadLargeUserObjectRequest *)response);
+  uVar6 = bdObjectStoreObject::getContentSize(pbVar5);
+  pcVar7 = bdObjectStoreUploadLargeUserObjectRequest::getContext
+                     ((bdObjectStoreUploadLargeUserObjectRequest *)response);
+  bdObjectStoreUploadLargeUserObjectResponse::setRequestData(in_R9,pcVar7,uVar6,metadata);
+  pbVar9 = (bdStructBufferSerializable *)&in_R9->field_0x8;
   if (in_R9 == (bdObjectStoreUploadLargeUserObjectResponse *)0x0) {
-    pbVar13 = pbVar14;
+    pbVar9 = cachedCompleteRequest;
   }
-  pbVar9 = (bdStructBufferSerializable *)(param_2->m_authorizationHeaderValue + 8);
-  if (param_2 == (bdObjectStoreUploadLargeUserObjectResponse *)0x0) {
-    pbVar9 = pbVar14;
+  request_00 = (bdStructBufferSerializable *)(response->m_authorizationHeaderValue + 8);
+  if (response == (bdObjectStoreUploadLargeUserObjectResponse *)0x0) {
+    request_00 = cachedCompleteRequest;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\v',pbVar9,pbVar13,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\v',request_00,pbVar9,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
@@ -1919,24 +1933,26 @@ bdObjectStore::uploadUserObject
   }
   this_00 = &this->m_streaming;
   bdObjectStoreStreaming::setRemoteTask(this_00,&local_res10);
-  pbVar10 = bdObjectStoreUploadLargeUserObjectResponse::getCompleteResponse(in_R9);
-  pbVar13 = (bdStructBufferSerializable *)&pbVar10->field_0x8;
-  if (pbVar10 == (bdObjectStoreCompleteUploadSessionResponse *)0x0) {
-    pbVar13 = pbVar14;
+  pbVar8 = bdObjectStoreUploadLargeUserObjectResponse::getCompleteResponse(in_R9);
+  pbVar9 = (bdStructBufferSerializable *)&pbVar8->field_0x8;
+  if (pbVar8 == (bdObjectStoreCompleteUploadSessionResponse *)0x0) {
+    pbVar9 = cachedCompleteRequest;
   }
   pbVar4 = bdObjectStoreUploadLargeUserObjectResponse::getCompleteRequest(in_R9);
   if (pbVar4 != (bdObjectStoreCompleteUploadSessionRequest *)0x0) {
-    pbVar14 = (bdStructBufferSerializable *)&pbVar4->field_0x20;
+    cachedCompleteRequest = (bdStructBufferSerializable *)&pbVar4->field_0x20;
   }
   pbVar5 = bdObjectStoreUploadLargeUserObjectRequest::getObject
-                     ((bdObjectStoreUploadLargeUserObjectRequest *)param_2);
-  uVar7 = bdObjectStoreObject::getContentSize(pbVar5);
+                     ((bdObjectStoreUploadLargeUserObjectRequest *)response);
+  uVar6 = bdObjectStoreObject::getContentSize(pbVar5);
   pbVar5 = bdObjectStoreUploadLargeUserObjectRequest::getObject
                      ((bdObjectStoreUploadLargeUserObjectRequest *)local_res18);
-  puVar11 = bdObjectStoreObject::getContent(pbVar5);
-  pcVar8 = bdObjectStoreUploadLargeUserObjectResponse::getUploadURL(in_R9);
-  pcVar12 = bdObjectStoreUploadLargeUserObjectResponse::getAuthorizationHeaderValue(in_R9);
-  bdObjectStoreStreaming::initUpload(this_00,pcVar12,pcVar8,puVar11,uVar7,pbVar14,pbVar13);
+  data = bdObjectStoreObject::getContent(pbVar5);
+  pcVar7 = bdObjectStoreUploadLargeUserObjectResponse::getUploadURL(in_R9);
+  authorizationHeader =
+       bdObjectStoreUploadLargeUserObjectResponse::getAuthorizationHeaderValue(in_R9);
+  bdObjectStoreStreaming::initUpload
+            (this_00,authorizationHeader,pcVar7,data,uVar6,cachedCompleteRequest,pbVar9);
   bdObjectStoreStreaming::startUpload(this_00);
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -1948,7 +1964,7 @@ bdObjectStore::uploadUserObject
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1958,8 +1974,8 @@ bdObjectStore::uploadUserObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::uploadUserObject
-          (bdObjectStore *this,bdObjectStoreUploadUserObjectRequest *param_1,
-          bdObjectStoreUploadUserObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreUploadUserObjectRequest *request,
+          bdObjectStoreUploadUserObjectResponse *response)
 
 {
   int *piVar1;
@@ -1968,50 +1984,50 @@ bdObjectStore::uploadUserObject
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreUploadUserObjectRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::uploadUserObject",0x323,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreUploadUserObjectResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreUploadUserObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x02',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x02',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreUploadUserObjectRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreUploadUserObjectRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -2028,7 +2044,7 @@ bdObjectStore::uploadUserObject
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2038,8 +2054,8 @@ bdObjectStore::uploadUserObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::listUserObjects
-          (bdObjectStore *this,bdObjectStoreListUserObjectsRequest *param_1,
-          bdObjectStoreListUserObjectsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreListUserObjectsRequest *request,
+          bdObjectStoreListUserObjectsResponse *response)
 
 {
   int *piVar1;
@@ -2048,50 +2064,50 @@ bdObjectStore::listUserObjects
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreListUserObjectsRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::listUserObjects",0x340,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x1d0;
-  if (param_2 == (bdObjectStoreListUserObjectsResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x1d0;
+  if (response == (bdObjectStoreListUserObjectsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x03',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x03',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreListUserObjectsRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreListUserObjectsRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -2108,7 +2124,7 @@ bdObjectStore::listUserObjects
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2118,8 +2134,8 @@ bdObjectStore::listUserObjects
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::deleteUserObject
-          (bdObjectStore *this,bdObjectStoreDeleteUserObjectRequest *param_1,
-          bdObjectStoreDeleteUserObjectResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreDeleteUserObjectRequest *request,
+          bdObjectStoreDeleteUserObjectResponse *response)
 
 {
   int *piVar1;
@@ -2128,45 +2144,45 @@ bdObjectStore::deleteUserObject
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
+  bdStructBufferSerializable *request_00;
   bdStructBufferSerializable *in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreDeleteUserObjectRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::deleteUserObject",0x35d,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreDeleteUserObjectResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreDeleteUserObjectResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x04',pbVar7,in_R9,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x04',request_00,in_R9,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreDeleteUserObjectRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreDeleteUserObjectRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -2183,7 +2199,7 @@ bdObjectStore::deleteUserObject
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2193,44 +2209,44 @@ bdObjectStore::deleteUserObject
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectMetadata
-          (bdObjectStore *this,bdObjectStoreGetUserObjectMetadataRequest *param_1,
-          bdObjectStoreGetUserObjectMetadataResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectMetadataRequest *request,
+          bdObjectStoreGetUserObjectMetadataResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectMetadata",0x37c,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)((param_2->m_metadata).m_context + 8);
-  if (param_2 == (bdObjectStoreGetUserObjectMetadataResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)((response->m_metadata).m_context + 8);
+  if (response == (bdObjectStoreGetUserObjectMetadataResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x05',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x05',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2244,7 +2260,7 @@ bdObjectStore::getUserObjectMetadata
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2254,8 +2270,8 @@ bdObjectStore::getUserObjectMetadata
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectsVectorized
-          (bdObjectStore *this,bdObjectStoreGetUserObjectsVectorizedRequest *param_1,
-          bdObjectStoreGetUserObjectsVectorizedResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectsVectorizedRequest *request,
+          bdObjectStoreGetUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
@@ -2264,50 +2280,50 @@ bdObjectStore::getUserObjectsVectorized
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreGetUserObjectsVectorizedRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectsVectorized",0x392,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x06',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\x06',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreGetUserObjectsVectorizedRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreGetUserObjectsVectorizedRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -2324,7 +2340,7 @@ bdObjectStore::getUserObjectsVectorized
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2334,8 +2350,8 @@ bdObjectStore::getUserObjectsVectorized
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::uploadUserObjectsVectorized
-          (bdObjectStore *this,bdObjectStoreUploadUserObjectsVectorizedRequest *param_1,
-          bdObjectStoreUploadUserObjectsVectorizedResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreUploadUserObjectsVectorizedRequest *request,
+          bdObjectStoreUploadUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
@@ -2344,50 +2360,50 @@ bdObjectStore::uploadUserObjectsVectorized
   undefined8 *puVar4;
   longlong lVar5;
   bdLobbyErrorCode bVar6;
-  bdStructBufferSerializable *pbVar7;
-  bdStructBufferSerializable *pbVar8;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res8;
   bdObjectStoreUploadUserObjectsVectorizedRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::uploadUserObjectsVectorized",0x3ae,
                  "init() must be called on ObjectStore before requests can be made");
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  *(undefined8 *)param_1 = 0;
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  pbVar8 = (bdStructBufferSerializable *)(in_R9 + 8);
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar8 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar7 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
-    pbVar7 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar6 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res8,0xc1,'\a',pbVar7,pbVar8,
+                    (this->m_remoteTaskManager,&local_res8,0xc1,'\a',request_00,response_00,
                      this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdObjectStoreUploadUserObjectsVectorizedRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdObjectStoreUploadUserObjectsVectorizedRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -2404,7 +2420,7 @@ bdObjectStore::uploadUserObjectsVectorized
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2414,44 +2430,44 @@ bdObjectStore::uploadUserObjectsVectorized
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::searchUsersObjectsByTags
-          (bdObjectStore *this,bdObjectStoreSearchUsersObjectsByTagsRequest *param_1,
-          bdObjectStoreSearchUsersObjectsByTagsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreSearchUsersObjectsByTagsRequest *request,
+          bdObjectStoreSearchUsersObjectsByTagsResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"isInitialized()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::searchUsersObjectsByTags",0x3ca,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 0x1b0);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->field_0x1d0;
-  if (param_2 == (bdObjectStoreSearchUsersObjectsByTagsResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x1d0;
+  if (response == (bdObjectStoreSearchUsersObjectsByTagsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x11',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x11',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2465,7 +2481,7 @@ bdObjectStore::searchUsersObjectsByTags
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2475,44 +2491,44 @@ bdObjectStore::searchUsersObjectsByTags
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::incrementUserObjectStatistic
-          (bdObjectStore *this,bdObjectStoreIncrementUserObjectStatisticRequest *param_1,
-          bdObjectStoreIncrementUserObjectStatisticResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreIncrementUserObjectStatisticRequest *request,
+          bdObjectStoreIncrementUserObjectStatisticResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"m_initialized",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::incrementUserObjectStatistic",0x3dd,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->field_0x20;
-  if (param_2 == (bdObjectStoreIncrementUserObjectStatisticResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->field_0x20;
+  if (response == (bdObjectStoreIncrementUserObjectStatisticResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x13',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x13',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2526,7 +2542,7 @@ bdObjectStore::incrementUserObjectStatistic
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2536,44 +2552,44 @@ bdObjectStore::incrementUserObjectStatistic
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectCounts
-          (bdObjectStore *this,bdObjectStoreGetUserObjectCountsRequest *param_1,
-          bdObjectStoreGetUserObjectCountsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectCountsRequest *request,
+          bdObjectStoreGetUserObjectCountsResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"m_initialized",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectCounts",0x3f0,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)(param_2->m_counts[0].m_category + 4);
-  if (param_2 == (bdObjectStoreGetUserObjectCountsResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)(response->m_counts[0].m_category + 4);
+  if (response == (bdObjectStoreGetUserObjectCountsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x12',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x12',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2587,7 +2603,7 @@ bdObjectStore::getUserObjectCounts
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2597,44 +2613,44 @@ bdObjectStore::getUserObjectCounts
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectsStatistics
-          (bdObjectStore *this,bdObjectStoreGetUserObjectsStatisticsRequest *param_1,
-          bdObjectStoreGetUserObjectsStatisticsResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectsStatisticsRequest *request,
+          bdObjectStoreGetUserObjectsStatisticsResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"m_initialized",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectsStatistics",0x403,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->m_objectsStatisticsListSize;
-  if (param_2 == (bdObjectStoreGetUserObjectsStatisticsResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_objectsStatisticsListSize;
+  if (response == (bdObjectStoreGetUserObjectsStatisticsResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x14',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x14',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2648,7 +2664,7 @@ bdObjectStore::getUserObjectsStatistics
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2658,44 +2674,44 @@ bdObjectStore::getUserObjectsStatistics
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserObjectsMetadataByStatisticRange
-          (bdObjectStore *this,bdObjectStoreGetUserObjectsMetadataByStatisticRangeRequest *param_1,
-          bdObjectStoreGetUserObjectsMetadataByStatisticRangeResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserObjectsMetadataByStatisticRangeRequest *request,
+          bdObjectStoreGetUserObjectsMetadataByStatisticRangeResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"m_initialized",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserObjectsMetadataByStatisticRange",0x416,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->m_requestedResults;
-  if (param_2 == (bdObjectStoreGetUserObjectsMetadataByStatisticRangeResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_requestedResults;
+  if (response == (bdObjectStoreGetUserObjectsMetadataByStatisticRangeResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x15',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x15',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2709,7 +2725,7 @@ bdObjectStore::getUserObjectsMetadataByStatisticRange
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2719,44 +2735,44 @@ bdObjectStore::getUserObjectsMetadataByStatisticRange
 
 bdReference<bdRemoteTask> __thiscall
 bdObjectStore::getUserVotes
-          (bdObjectStore *this,bdObjectStoreGetUserVotesRequest *param_1,
-          bdObjectStoreGetUserVotesResponse *param_2)
+          (bdObjectStore *this,bdObjectStoreGetUserVotesRequest *request,
+          bdObjectStoreGetUserVotesResponse *response)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
-  bdStructBufferSerializable *pbVar4;
-  bdStructBufferSerializable *pbVar5;
+  bdStructBufferSerializable *request_00;
+  bdStructBufferSerializable *response_00;
   longlong in_R9;
   bdReference<bdStructBufferTask> local_res10;
   
-  local_res10.m_ptr = (bdStructBufferTask *)param_1;
+  local_res10.m_ptr = (bdStructBufferTask *)request;
   bdHandleAssert(this->m_initialized,"m_initialized",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::getUserVotes",0x429,
                  "init() must be called on ObjectStore before requests can be made");
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   bdObjectStoreRequestBase::setEnvironment
-            ((bdObjectStoreRequestBase *)param_2,(bdEnvironment)*(undefined4 *)&this->m_environment)
-  ;
-  pbVar5 = (bdStructBufferSerializable *)(in_R9 + 8);
+            ((bdObjectStoreRequestBase *)response,(bdEnvironment)*(undefined4 *)&this->m_environment
+            );
+  response_00 = (bdStructBufferSerializable *)(in_R9 + 8);
   if (in_R9 == 0) {
-    pbVar5 = (bdStructBufferSerializable *)0x0;
+    response_00 = (bdStructBufferSerializable *)0x0;
   }
-  pbVar4 = (bdStructBufferSerializable *)&param_2->m_votedObjectIDsSize;
-  if (param_2 == (bdObjectStoreGetUserVotesResponse *)0x0) {
-    pbVar4 = (bdStructBufferSerializable *)0x0;
+  request_00 = (bdStructBufferSerializable *)&response->m_votedObjectIDsSize;
+  if (response == (bdObjectStoreGetUserVotesResponse *)0x0) {
+    request_00 = (bdStructBufferSerializable *)0x0;
   }
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x16',pbVar4,pbVar5,
+                    (this->m_remoteTaskManager,&local_res10,0xc1,'\x16',request_00,response_00,
                      this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -2770,7 +2786,7 @@ bdObjectStore::getUserVotes
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -2778,10 +2794,10 @@ bdObjectStore::getUserVotes
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdObjectStore::checkTaskResult(bdObjectStore *this,bdLobbyErrorCode param_1)
+void __thiscall bdObjectStore::checkTaskResult(bdObjectStore *this,bdLobbyErrorCode startTaskResult)
 
 {
-  if (param_1 != BD_NO_ERROR) {
+  if (startTaskResult != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdObjectStore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstore.cpp"
                  ,"bdObjectStore::checkTaskResult",0x43d,"Failed to start task: Error %i");

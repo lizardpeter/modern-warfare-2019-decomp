@@ -21,8 +21,8 @@ hknpVehicleDefaultBrake::hknpVehicleDefaultBrake(hknpVehicleDefaultBrake *this)
 
 void __thiscall
 hknpVehicleDefaultBrake::calcBreakingInfo
-          (hknpVehicleDefaultBrake *this,float param_1,hknpVehicleInstance *param_2,
-          FilteredDriverInputOutput *param_3,WheelBreakingOutput *param_4)
+          (hknpVehicleDefaultBrake *this,float deltaTime,hknpVehicleInstance *vehicle,
+          FilteredDriverInputOutput *filteredDriverInfo,WheelBreakingOutput *breakingInfo)
 
 {
   float fVar1;
@@ -39,11 +39,11 @@ hknpVehicleDefaultBrake::calcBreakingInfo
   float fVar13;
   ulonglong uVar9;
   
-  phVar7 = param_2->m_data;
+  phVar7 = vehicle->m_data;
   uVar6 = 0;
   bVar5 = false;
-  fVar1 = param_3->m_brakePedalInput;
-  cVar3 = (param_3->m_handbrakeOn).m_bool;
+  fVar1 = filteredDriverInfo->m_brakePedalInput;
+  cVar3 = (filteredDriverInfo->m_handbrakeOn).m_bool;
   if ('\0' < phVar7->m_numWheels) {
     bVar5 = false;
     uVar9 = uVar6;
@@ -51,22 +51,22 @@ hknpVehicleDefaultBrake::calcBreakingInfo
     uVar11 = uVar6;
     uVar12 = uVar6;
     do {
-      if ((param_3->m_allWheelHandbrakeOn).m_bool == '\0') {
-        *(bool *)(uVar10 + (param_4->m_isFixed)._padding_) =
+      if ((filteredDriverInfo->m_allWheelHandbrakeOn).m_bool == '\0') {
+        *(bool *)(uVar10 + (breakingInfo->m_isFixed)._padding_) =
              *(char *)(*(longlong *)&this->m_wheelBrakingProperties + 8 + uVar6) != '\0' &&
              cVar3 != '\0';
       }
       else {
-        *(undefined1 *)(uVar10 + (param_4->m_isFixed)._padding_) = 1;
+        *(undefined1 *)(uVar10 + (breakingInfo->m_isFixed)._padding_) = 1;
       }
       fVar4 = fVar1 * *(float *)(*(longlong *)&this->m_wheelBrakingProperties + uVar6);
       if (*(float *)(*(longlong *)&this->m_wheelBrakingProperties + 4 + uVar6) < fVar1) {
         bVar5 = true;
       }
-      phVar7 = param_2->m_data;
+      phVar7 = vehicle->m_data;
       fVar2 = *(float *)(*(longlong *)&phVar7->m_wheelParams + uVar12);
-      fVar2 = fVar2 * *(float *)(uVar11 + 0xa0 + *(longlong *)&param_2->m_wheelsInfo) *
-              (-1.0 / param_1) * *(float *)(*(longlong *)&phVar7->m_wheelParams + 4 + uVar12) *
+      fVar2 = fVar2 * *(float *)(uVar11 + 0xa0 + *(longlong *)&vehicle->m_wheelsInfo) *
+              (-1.0 / deltaTime) * *(float *)(*(longlong *)&phVar7->m_wheelParams + 4 + uVar12) *
               fVar2;
       fVar13 = fVar2;
       if ((fVar4 < ABS(fVar2)) && (fVar13 = fVar4, fVar2 <= 0.0)) {
@@ -77,14 +77,15 @@ hknpVehicleDefaultBrake::calcBreakingInfo
       uVar12 = uVar12 + 0x28;
       uVar11 = uVar11 + 0xc0;
       uVar6 = uVar6 + 0xc;
-      *(float *)((param_4->m_brakingTorque)._padding_ + uVar10 * 4) = fVar13;
+      *(float *)((breakingInfo->m_brakingTorque)._padding_ + uVar10 * 4) = fVar13;
       uVar10 = uVar10 + 1;
     } while ((int)uVar8 < (int)phVar7->m_numWheels);
   }
   uVar6 = 0;
   if (bVar5) {
-    if (param_4->m_wheelsTimeSinceMaxPedalInput < this->m_wheelsMinTimeToBlock) {
-      param_4->m_wheelsTimeSinceMaxPedalInput = param_4->m_wheelsTimeSinceMaxPedalInput + param_1;
+    if (breakingInfo->m_wheelsTimeSinceMaxPedalInput < this->m_wheelsMinTimeToBlock) {
+      breakingInfo->m_wheelsTimeSinceMaxPedalInput =
+           breakingInfo->m_wheelsTimeSinceMaxPedalInput + deltaTime;
     }
     else {
       uVar9 = uVar6;
@@ -92,18 +93,18 @@ hknpVehicleDefaultBrake::calcBreakingInfo
       if ('\0' < phVar7->m_numWheels) {
         do {
           if (*(float *)(*(longlong *)&this->m_wheelBrakingProperties + 4 + uVar9) < fVar1) {
-            *(undefined1 *)(uVar6 + (param_4->m_isFixed)._padding_) = 1;
+            *(undefined1 *)(uVar6 + (breakingInfo->m_isFixed)._padding_) = 1;
           }
           uVar8 = (int)uVar10 + 1;
           uVar6 = uVar6 + 1;
           uVar9 = uVar9 + 0xc;
           uVar10 = (ulonglong)uVar8;
-        } while ((int)uVar8 < (int)param_2->m_data->m_numWheels);
+        } while ((int)uVar8 < (int)vehicle->m_data->m_numWheels);
       }
     }
   }
   else {
-    param_4->m_wheelsTimeSinceMaxPedalInput = 0.0;
+    breakingInfo->m_wheelsTimeSinceMaxPedalInput = 0.0;
   }
   return;
 }

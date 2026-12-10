@@ -43,21 +43,21 @@ void __thiscall LerpEntityStateBeamScript::Reset(LerpEntityStateBeamScript *this
 
 // 1402A87C0  SetFXId  (bgame/bg_entitystate.cpp:32)
 
-void __thiscall LerpEntityStateBeamScript::SetFXId(LerpEntityStateBeamScript *this,int param_1)
+void __thiscall LerpEntityStateBeamScript::SetFXId(LerpEntityStateBeamScript *this,int fxId)
 
 {
   uint uVar1;
   
   uVar1 = BgDynamicLimits::GetEffectBits();
   uVar1 = 1 << ((byte)uVar1 & 0x1f);
-  if (uVar1 <= (uint)param_1) {
+  if (uVar1 <= (uint)fxId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 1u << bits ) )",
                        "index doesn\'t index ( 1u << bits )\n\t%i not in [0, %i)");
   }
   uVar1 = uVar1 - 1;
-  this->m_data = ~uVar1 & this->m_data | uVar1 & param_1;
+  this->m_data = ~uVar1 & this->m_data | uVar1 & fxId;
   return;
 }
 
@@ -91,7 +91,8 @@ int __thiscall LerpEntityStateBeamScript::GetFXId(LerpEntityStateBeamScript *thi
 // 1402A8710  SetEntityClientTagIndex  (bgame/bg_entitystate.cpp:53)
 
 void __thiscall
-LerpEntityStateBeamScript::SetEntityClientTagIndex(LerpEntityStateBeamScript *this,uint param_1)
+LerpEntityStateBeamScript::SetEntityClientTagIndex
+          (LerpEntityStateBeamScript *this,uint clientTagIndex)
 
 {
   uint uVar1;
@@ -99,7 +100,7 @@ LerpEntityStateBeamScript::SetEntityClientTagIndex(LerpEntityStateBeamScript *th
   
   uVar1 = BgDynamicLimits::GetClientAttachTagBits();
   uVar1 = 1 << ((byte)uVar1 & 0x1f);
-  if (uVar1 <= param_1) {
+  if (uVar1 <= clientTagIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 1u << bits ) )",
@@ -108,7 +109,7 @@ LerpEntityStateBeamScript::SetEntityClientTagIndex(LerpEntityStateBeamScript *th
   uVar1 = uVar1 - 1;
   uVar2 = BgDynamicLimits::GetEffectBits();
   this->m_data = ~(uVar1 << ((byte)uVar2 & 0x1f)) & this->m_data |
-                 (uVar1 & param_1) << ((byte)uVar2 & 0x1f);
+                 (uVar1 & clientTagIndex) << ((byte)uVar2 & 0x1f);
   return;
 }
 
@@ -212,7 +213,7 @@ uint __cdecl BgDynamicLimits::GetModelBits(void)
 
 // 1402A8530  SetAttachModel  (bgame/bg_entitystate.cpp:83)
 
-void __thiscall AgentAttachModelData::SetAttachModel(AgentAttachModelData *this,uint param_1)
+void __thiscall AgentAttachModelData::SetAttachModel(AgentAttachModelData *this,uint modelIndex)
 
 {
   uint uVar1;
@@ -221,13 +222,13 @@ void __thiscall AgentAttachModelData::SetAttachModel(AgentAttachModelData *this,
   uVar1 = BgDynamicLimits::GetModelBits();
   uVar2 = 1 << ((byte)uVar1 & 0x1f);
   uVar1 = uVar2 - 1;
-  if (uVar2 <= param_1) {
+  if (uVar2 <= modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 1u << bits ) )",
                        "index doesn\'t index ( 1u << bits )\n\t%i not in [0, %i)");
   }
-  this->m_data = ~uVar1 & this->m_data | uVar1 & param_1;
+  this->m_data = ~uVar1 & this->m_data | uVar1 & modelIndex;
   return;
 }
 
@@ -246,7 +247,7 @@ uint __thiscall AgentAttachModelData::GetAttachModel(AgentAttachModelData *this)
 
 // 1402A85D0  SetAttachTag  (bgame/bg_entitystate.cpp:101)
 
-void __thiscall AgentAttachModelData::SetAttachTag(AgentAttachModelData *this,uint param_1)
+void __thiscall AgentAttachModelData::SetAttachTag(AgentAttachModelData *this,uint tagIndex)
 
 {
   uint uVar1;
@@ -264,14 +265,14 @@ void __thiscall AgentAttachModelData::SetAttachTag(AgentAttachModelData *this,ui
                        ASSERT_TYPE_ASSERT,"( tagBits + modelBits ) <= ( 32u )","%s <= %s\n\t%i, %i")
     ;
   }
-  if (uVar4 <= param_1) {
+  if (uVar4 <= tagIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 1u << bits ) )",
                        "index doesn\'t index ( 1u << bits )\n\t%i not in [0, %i)");
   }
   this->m_data = ~(uVar1 << ((byte)uVar3 & 0x1f)) & this->m_data |
-                 (uVar1 & param_1) << ((byte)uVar3 & 0x1f);
+                 (uVar1 & tagIndex) << ((byte)uVar3 & 0x1f);
   return;
 }
 
@@ -309,11 +310,11 @@ int __thiscall LerpEntityStateAgentCorpse::GetModelIndex(LerpEntityStateAgentCor
 // 1402A8D40  SetModelIndex  (bgame/bg_entitystate.cpp:159)
 
 void __thiscall
-LerpEntityStateAgentCorpse::SetModelIndex(LerpEntityStateAgentCorpse *this,int param_1)
+LerpEntityStateAgentCorpse::SetModelIndex(LerpEntityStateAgentCorpse *this,int modelIndex)
 
 {
-  this->corpseInfo = this->corpseInfo ^ (this->corpseInfo ^ param_1) & 0x7ffU;
-  if ((this->corpseInfo & 0x7ffU) != param_1) {
+  this->corpseInfo = this->corpseInfo ^ (this->corpseInfo ^ modelIndex) & 0x7ffU;
+  if ((this->corpseInfo & 0x7ffU) != modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(GetModelIndex() == modelIndex)","%s");
@@ -324,21 +325,21 @@ LerpEntityStateAgentCorpse::SetModelIndex(LerpEntityStateAgentCorpse *this,int p
 
 // 1402A8860  SetHitLoc  (bgame/bg_entitystate.cpp:168)
 
-void __thiscall LerpEntityStateAgentCorpse::SetHitLoc(LerpEntityStateAgentCorpse *this,int param_1)
+void __thiscall LerpEntityStateAgentCorpse::SetHitLoc(LerpEntityStateAgentCorpse *this,int hitLoc)
 
 {
   uint uVar1;
   
-  if ((param_1 & 0x1fU) != param_1) {
+  if ((hitLoc & 0x1fU) != hitLoc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,
                        "(( hitLoc & LERP_ENTITY_STATE_AGENT_CORPSE_HITLOC_BITMASK ) == hitLoc)","%s"
                       );
   }
-  uVar1 = param_1 << 0xb | this->corpseInfo;
+  uVar1 = hitLoc << 0xb | this->corpseInfo;
   this->corpseInfo = uVar1;
-  if (param_1 != ((int)uVar1 >> 0xb & 0x1fU)) {
+  if (hitLoc != ((int)uVar1 >> 0xb & 0x1fU)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(hitLoc == GetHitLoc())","%s");
@@ -360,7 +361,7 @@ int __thiscall LerpEntityStateAgentCorpse::GetHitLoc(LerpEntityStateAgentCorpse 
 // global DVARFLT_scrAgent_ragdollMaxImpulse 14bb31c30 HighGlobal dvar_t * (8)
 
 void __thiscall
-LerpEntityStateAgentCorpse::SetImpactVector(LerpEntityStateAgentCorpse *this,vec3_t *param_1)
+LerpEntityStateAgentCorpse::SetImpactVector(LerpEntityStateAgentCorpse *this,vec3_t *impactVector)
 
 {
   float fVar1;
@@ -375,8 +376,8 @@ LerpEntityStateAgentCorpse::SetImpactVector(LerpEntityStateAgentCorpse *this,vec
   fVar6 = Dvar_GetFloat_Internal_DebugName
                     (DVARFLT_scrAgent_ragdollMaxImpulse,"scrAgent_ragdollMaxImpulse");
   if (fVar6 != 0.0) {
-    fVar8 = param_1->v[0];
-    fVar1 = param_1->v[1];
+    fVar8 = impactVector->v[0];
+    fVar1 = impactVector->v[1];
     fVar7 = fVar8;
     if ((fVar6 < ABS(fVar8)) && (fVar7 = fVar6, fVar8 <= 0.0)) {
       fVar7 = -fVar6;
@@ -425,7 +426,7 @@ LerpEntityStateAgentCorpse::SetImpactVector(LerpEntityStateAgentCorpse *this,vec
 // global DVARFLT_scrAgent_ragdollImpulseZ 14bb31c38 HighGlobal dvar_t * (8)
 
 void __thiscall
-LerpEntityStateAgentCorpse::GetImpactVector(LerpEntityStateAgentCorpse *this,vec3_t *param_1)
+LerpEntityStateAgentCorpse::GetImpactVector(LerpEntityStateAgentCorpse *this,vec3_t *impactVector)
 
 {
   byte bVar1;
@@ -445,30 +446,30 @@ LerpEntityStateAgentCorpse::GetImpactVector(LerpEntityStateAgentCorpse *this,vec
   if ((uVar2 & 0x80) == 0) {
     uVar3 = uVar4;
   }
-  param_1->v[0] = (float)(int)uVar3 * 0.007874016 * fVar5;
+  impactVector->v[0] = (float)(int)uVar3 * 0.007874016 * fVar5;
   bVar1 = *(byte *)((longlong)&this->corpseInfo + 3);
   uVar4 = (int)(char)bVar1 & 0x7f;
   uVar3 = -uVar4;
   if ((bVar1 & 0x80) == 0) {
     uVar3 = uVar4;
   }
-  param_1->v[1] = (float)(int)uVar3 * 0.007874016 * fVar5;
-  param_1->v[2] = fVar6;
+  impactVector->v[1] = (float)(int)uVar3 * 0.007874016 * fVar5;
+  impactVector->v[2] = fVar6;
   return;
 }
 
 
 // 1402A8BA0  SetImpactX  (bgame/bg_entitystate.cpp:228)
 
-void __thiscall LerpEntityStateAgentCorpse::SetImpactX(LerpEntityStateAgentCorpse *this,int param_1)
+void __thiscall LerpEntityStateAgentCorpse::SetImpactX(LerpEntityStateAgentCorpse *this,int impactX)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar3 = ((param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f) & 0x7fU) << 0x10 |
-          param_1 >> 0xf & 0x800000U | this->corpseInfo;
+  uVar3 = ((impactX ^ impactX >> 0x1f) - (impactX >> 0x1f) & 0x7fU) << 0x10 |
+          impactX >> 0xf & 0x800000U | this->corpseInfo;
   this->corpseInfo = uVar3;
   uVar3 = (int)uVar3 >> 0x10;
   uVar2 = uVar3 & 0x7f;
@@ -476,7 +477,7 @@ void __thiscall LerpEntityStateAgentCorpse::SetImpactX(LerpEntityStateAgentCorps
   if ((uVar3 & 0x80) == 0) {
     uVar1 = uVar2;
   }
-  if ((float)(int)uVar1 != (float)param_1) {
+  if ((float)(int)uVar1 != (float)impactX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(GetImpactX() == impactX)","%s");
@@ -506,15 +507,15 @@ float __thiscall LerpEntityStateAgentCorpse::GetImpactX(LerpEntityStateAgentCorp
 
 // 1402A8C70  SetImpactY  (bgame/bg_entitystate.cpp:253)
 
-void __thiscall LerpEntityStateAgentCorpse::SetImpactY(LerpEntityStateAgentCorpse *this,int param_1)
+void __thiscall LerpEntityStateAgentCorpse::SetImpactY(LerpEntityStateAgentCorpse *this,int impactY)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar3 = ((param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f) & 0x7fU) << 0x18 |
-          param_1 >> 7 & 0x80000000U | this->corpseInfo;
+  uVar3 = ((impactY ^ impactY >> 0x1f) - (impactY >> 0x1f) & 0x7fU) << 0x18 |
+          impactY >> 7 & 0x80000000U | this->corpseInfo;
   this->corpseInfo = uVar3;
   uVar3 = (int)uVar3 >> 0x18;
   uVar2 = uVar3 & 0x7f;
@@ -522,7 +523,7 @@ void __thiscall LerpEntityStateAgentCorpse::SetImpactY(LerpEntityStateAgentCorps
   if ((uVar3 & 0x80) == 0) {
     uVar1 = uVar2;
   }
-  if ((float)(int)uVar1 != (float)param_1) {
+  if ((float)(int)uVar1 != (float)impactY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(GetImpactY() == impactY)","%s");

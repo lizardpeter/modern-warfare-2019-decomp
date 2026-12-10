@@ -50,15 +50,16 @@ void __thiscall StringAppendBuffer::~StringAppendBuffer(StringAppendBuffer *this
 
 // 140F91250  SetupBuffer  (qcommon/net_dvar_info.cpp:80)
 
-void __thiscall StringAppendBuffer::SetupBuffer(StringAppendBuffer *this,char *param_1,uint param_2)
+void __thiscall
+StringAppendBuffer::SetupBuffer(StringAppendBuffer *this,char *buffer,uint bufferSize)
 
 {
-  this->m_bufferBegin = param_1;
-  this->m_bufferEnd = param_1 + param_2;
-  this->m_stringNull = param_1;
-  this->m_writePos = param_1;
-  if (param_2 != 0) {
-    *param_1 = '\0';
+  this->m_bufferBegin = buffer;
+  this->m_bufferEnd = buffer + bufferSize;
+  this->m_stringNull = buffer;
+  this->m_writePos = buffer;
+  if (bufferSize != 0) {
+    *buffer = '\0';
   }
   return;
 }
@@ -104,7 +105,7 @@ uint __thiscall StringAppendBuffer::GetCharsRemaining(StringAppendBuffer *this)
 
 // 140F91280  TryAppend  (qcommon/net_dvar_info.cpp:109)
 
-void __thiscall StringAppendBuffer::TryAppend(StringAppendBuffer *this,char *param_1)
+void __thiscall StringAppendBuffer::TryAppend(StringAppendBuffer *this,char *src)
 
 {
   char *pcVar1;
@@ -112,17 +113,17 @@ void __thiscall StringAppendBuffer::TryAppend(StringAppendBuffer *this,char *par
   
   pcVar1 = this->m_writePos;
   if (pcVar1 != (char *)0x0) {
-    cVar2 = *param_1;
+    cVar2 = *src;
     if (pcVar1 < this->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') {
           return;
         }
-        param_1 = param_1 + 1;
+        src = src + 1;
         pcVar1 = this->m_writePos + 1;
         this->m_writePos = pcVar1;
-        cVar2 = *param_1;
+        cVar2 = *src;
       } while (pcVar1 < this->m_bufferEnd);
     }
     this->m_writePos = (char *)0x0;
@@ -135,15 +136,15 @@ void __thiscall StringAppendBuffer::TryAppend(StringAppendBuffer *this,char *par
 
 void __thiscall
 StringAppendBuffer::TryAppendEscaped
-          (StringAppendBuffer *this,char *param_1,char *param_2,char param_3)
+          (StringAppendBuffer *this,char *src,char *invalidTokens,char escapeChar)
 
 {
   char cVar1;
   char *pcVar2;
   
   if (this->m_writePos != (char *)0x0) {
-    while ((cVar1 = *param_1, cVar1 == '\0' ||
-           (pcVar2 = strchr(param_2,(int)cVar1), pcVar2 == (char *)0x0))) {
+    while ((cVar1 = *src, cVar1 == '\0' ||
+           (pcVar2 = strchr(invalidTokens,(int)cVar1), pcVar2 == (char *)0x0))) {
 LAB_140f91338:
       if (this->m_bufferEnd <= this->m_writePos) goto LAB_140f91353;
       *this->m_writePos = cVar1;
@@ -151,10 +152,10 @@ LAB_140f91338:
         return;
       }
       this->m_writePos = this->m_writePos + 1;
-      param_1 = param_1 + 1;
+      src = src + 1;
     }
     if (this->m_writePos < this->m_bufferEnd) {
-      *this->m_writePos = param_3;
+      *this->m_writePos = escapeChar;
       this->m_writePos = this->m_writePos + 1;
       goto LAB_140f91338;
     }
@@ -167,14 +168,14 @@ LAB_140f91353:
 
 // 140F913A0  TryAppendEscapedDefault  (qcommon/net_dvar_info.cpp:187)
 
-void __thiscall StringAppendBuffer::TryAppendEscapedDefault(StringAppendBuffer *this,char *param_1)
+void __thiscall StringAppendBuffer::TryAppendEscapedDefault(StringAppendBuffer *this,char *src)
 
 {
   char cVar1;
   char *pcVar2;
   
   if (this->m_writePos != (char *)0x0) {
-    while ((cVar1 = *param_1, cVar1 == '\0' ||
+    while ((cVar1 = *src, cVar1 == '\0' ||
            (pcVar2 = strchr("\"\\",(int)cVar1), pcVar2 == (char *)0x0))) {
 LAB_140f913ea:
       if (this->m_bufferEnd <= this->m_writePos) goto LAB_140f91405;
@@ -183,7 +184,7 @@ LAB_140f913ea:
         return;
       }
       this->m_writePos = this->m_writePos + 1;
-      param_1 = param_1 + 1;
+      src = src + 1;
     }
     if (this->m_writePos < this->m_bufferEnd) {
       *this->m_writePos = '\\';
@@ -246,7 +247,7 @@ void __thiscall StringAppendBuffer::Discard(StringAppendBuffer *this)
 
 // 140F900A0  AppendDvarInfoKVP  (qcommon/net_dvar_info.cpp:221)
 
-void __cdecl AppendDvarInfoKVP(StringAppendBuffer *param_1,char *param_2,char *param_3,bool param_4)
+void __cdecl AppendDvarInfoKVP(StringAppendBuffer *buffer,char *key,char *value,bool first)
 
 {
   char *pcVar1;
@@ -254,90 +255,90 @@ void __cdecl AppendDvarInfoKVP(StringAppendBuffer *param_1,char *param_2,char *p
   char *pcVar3;
   char *pcVar4;
   
-  pcVar1 = param_1->m_writePos;
+  pcVar1 = buffer->m_writePos;
   pcVar3 = "\"";
-  if (param_4) {
+  if (first) {
     pcVar4 = "\"";
     if (pcVar1 == (char *)0x0) goto LAB_140f90141;
     cVar2 = '\"';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') goto LAB_140f90141;
         pcVar4 = pcVar4 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar4;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
   }
   else {
     pcVar4 = ",\"";
     if (pcVar1 == (char *)0x0) goto LAB_140f90141;
     cVar2 = ',';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') goto LAB_140f90141;
         pcVar4 = pcVar4 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar4;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
   }
-  param_1->m_writePos = (char *)0x0;
+  buffer->m_writePos = (char *)0x0;
 LAB_140f90141:
-  pcVar1 = param_1->m_writePos;
+  pcVar1 = buffer->m_writePos;
   if (pcVar1 != (char *)0x0) {
-    cVar2 = *param_2;
-    if (pcVar1 < param_1->m_bufferEnd) {
+    cVar2 = *key;
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') goto LAB_140f90182;
-        param_2 = param_2 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
-        cVar2 = *param_2;
-      } while (pcVar1 < param_1->m_bufferEnd);
+        key = key + 1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
+        cVar2 = *key;
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
   }
 LAB_140f90182:
-  pcVar1 = param_1->m_writePos;
+  pcVar1 = buffer->m_writePos;
   pcVar4 = "\":\"";
   if (pcVar1 != (char *)0x0) {
     cVar2 = '\"';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') goto LAB_140f901c1;
         pcVar4 = pcVar4 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar4;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
   }
 LAB_140f901c1:
-  StringAppendBuffer::TryAppendEscapedDefault(param_1,param_3);
-  pcVar1 = param_1->m_writePos;
+  StringAppendBuffer::TryAppendEscapedDefault(buffer,value);
+  pcVar1 = buffer->m_writePos;
   if (pcVar1 != (char *)0x0) {
     cVar2 = '\"';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') {
           return;
         }
         pcVar3 = pcVar3 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar3;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
   }
   return;
 }
@@ -348,8 +349,7 @@ LAB_140f901c1:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-AppendDvarInfoFloatKVP(StringAppendBuffer *param_1,char *param_2,float param_3,bool param_4)
+void __cdecl AppendDvarInfoFloatKVP(StringAppendBuffer *buffer,char *key,float value,bool first)
 
 {
   undefined1 auStack_58 [32];
@@ -358,68 +358,68 @@ AppendDvarInfoFloatKVP(StringAppendBuffer *param_1,char *param_2,float param_3,b
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
   Com_sprintf_truncate(local_38,0x10,"%f");
-  AppendDvarInfoKVP(param_1,param_2,local_38,param_4);
+  AppendDvarInfoKVP(buffer,key,local_38,first);
   return;
 }
 
 
 // 140F8FF20  AppendDvarInfoBegin  (qcommon/net_dvar_info.cpp:254)
 
-void __cdecl AppendDvarInfoBegin(StringAppendBuffer *param_1,char *param_2)
+void __cdecl AppendDvarInfoBegin(StringAppendBuffer *buffer,char *dvarName)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  pcVar1 = param_1->m_writePos;
+  pcVar1 = buffer->m_writePos;
   pcVar3 = "{";
   if (pcVar1 != (char *)0x0) {
     cVar2 = '{';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') goto LAB_140f8ff68;
         pcVar3 = pcVar3 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar3;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
   }
 LAB_140f8ff68:
-  AppendDvarInfoKVP(param_1,"Name",param_2,true);
+  AppendDvarInfoKVP(buffer,"Name",dvarName,true);
   return;
 }
 
 
 // 140F8FFA0  AppendDvarInfoEnd  (qcommon/net_dvar_info.cpp:261)
 
-void __cdecl AppendDvarInfoEnd(StringAppendBuffer *param_1)
+void __cdecl AppendDvarInfoEnd(StringAppendBuffer *buffer)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  pcVar1 = param_1->m_writePos;
+  pcVar1 = buffer->m_writePos;
   pcVar3 = "}\r\n";
   if (pcVar1 != (char *)0x0) {
     cVar2 = '}';
-    if (pcVar1 < param_1->m_bufferEnd) {
+    if (pcVar1 < buffer->m_bufferEnd) {
       do {
         *pcVar1 = cVar2;
         if (cVar2 == '\0') {
           return;
         }
         pcVar3 = pcVar3 + 1;
-        pcVar1 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar1;
+        pcVar1 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar1;
         cVar2 = *pcVar3;
-      } while (pcVar1 < param_1->m_bufferEnd);
+      } while (pcVar1 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
   }
   return;
 }
@@ -430,269 +430,269 @@ void __cdecl AppendDvarInfoEnd(StringAppendBuffer *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GetSingleDvarInfo(StringAppendBuffer *param_1,char *param_2)
+void __cdecl GetSingleDvarInfo(StringAppendBuffer *buffer,char *dvarName)
 
 {
   uchar uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
-  char cVar4;
-  char *pcVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  dvar_t *dvar;
+  char *pcVar2;
+  char cVar3;
+  char *pcVar4;
+  ulonglong uVar5;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStack_58 [32];
   char local_38 [16];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  pdVar2 = Dvar_FindVarByName(param_2);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = param_1->m_writePos;
-    pcVar5 = "{";
-    if (pcVar3 != (char *)0x0) {
-      cVar4 = '{';
-      if (pcVar3 < param_1->m_bufferEnd) {
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
+    pcVar2 = buffer->m_writePos;
+    pcVar4 = "{";
+    if (pcVar2 != (char *)0x0) {
+      cVar3 = '{';
+      if (pcVar2 < buffer->m_bufferEnd) {
         do {
-          *pcVar3 = cVar4;
-          if (cVar4 == '\0') goto LAB_140f90a41;
-          pcVar5 = pcVar5 + 1;
-          pcVar3 = param_1->m_writePos + 1;
-          param_1->m_writePos = pcVar3;
-          cVar4 = *pcVar5;
-        } while (pcVar3 < param_1->m_bufferEnd);
+          *pcVar2 = cVar3;
+          if (cVar3 == '\0') goto LAB_140f90a41;
+          pcVar4 = pcVar4 + 1;
+          pcVar2 = buffer->m_writePos + 1;
+          buffer->m_writePos = pcVar2;
+          cVar3 = *pcVar4;
+        } while (pcVar2 < buffer->m_bufferEnd);
       }
-      param_1->m_writePos = (char *)0x0;
+      buffer->m_writePos = (char *)0x0;
     }
 LAB_140f90a41:
-    AppendDvarInfoKVP(param_1,"Name",param_2,true);
-    AppendDvarInfoKVP(param_1,"Type","function",false);
-    pcVar3 = param_1->m_writePos;
-    pcVar5 = "}\r\n";
-    if (pcVar3 == (char *)0x0) {
+    AppendDvarInfoKVP(buffer,"Name",dvarName,true);
+    AppendDvarInfoKVP(buffer,"Type","function",false);
+    pcVar2 = buffer->m_writePos;
+    pcVar4 = "}\r\n";
+    if (pcVar2 == (char *)0x0) {
       return;
     }
-    cVar4 = '}';
-    if (pcVar3 < param_1->m_bufferEnd) {
+    cVar3 = '}';
+    if (pcVar2 < buffer->m_bufferEnd) {
       do {
-        *pcVar3 = cVar4;
-        if (cVar4 == '\0') {
+        *pcVar2 = cVar3;
+        if (cVar3 == '\0') {
           return;
         }
-        pcVar5 = pcVar5 + 1;
-        pcVar3 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar3;
-        cVar4 = *pcVar5;
-      } while (pcVar3 < param_1->m_bufferEnd);
+        pcVar4 = pcVar4 + 1;
+        pcVar2 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar2;
+        cVar3 = *pcVar4;
+      } while (pcVar2 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
     return;
   }
-  pcVar3 = Dvar_DisplayableValue(pdVar2);
-  uVar1 = pdVar2->type;
-  AppendDvarInfoBegin(param_1,param_2);
+  pcVar2 = Dvar_DisplayableValue(dvar);
+  uVar1 = dvar->type;
+  AppendDvarInfoBegin(buffer,dvarName);
   if (uVar1 == '\0') {
-    AppendDvarInfoKVP(param_1,"Type","bool",false);
-    AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-    pcVar3 = pdVar2->description;
-    if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-      AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+    AppendDvarInfoKVP(buffer,"Type","bool",false);
+    AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+    pcVar2 = dvar->description;
+    if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+      AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
     }
-    pcVar3 = param_1->m_writePos;
-    pcVar5 = "}\r\n";
-    if (pcVar3 == (char *)0x0) {
+    pcVar2 = buffer->m_writePos;
+    pcVar4 = "}\r\n";
+    if (pcVar2 == (char *)0x0) {
       return;
     }
-    cVar4 = '}';
-    if (pcVar3 < param_1->m_bufferEnd) {
+    cVar3 = '}';
+    if (pcVar2 < buffer->m_bufferEnd) {
       do {
-        *pcVar3 = cVar4;
-        if (cVar4 == '\0') {
+        *pcVar2 = cVar3;
+        if (cVar3 == '\0') {
           return;
         }
-        pcVar5 = pcVar5 + 1;
-        pcVar3 = param_1->m_writePos + 1;
-        param_1->m_writePos = pcVar3;
-        cVar4 = *pcVar5;
-      } while (pcVar3 < param_1->m_bufferEnd);
+        pcVar4 = pcVar4 + 1;
+        pcVar2 = buffer->m_writePos + 1;
+        buffer->m_writePos = pcVar2;
+        cVar3 = *pcVar4;
+      } while (pcVar2 < buffer->m_bufferEnd);
     }
-    param_1->m_writePos = (char *)0x0;
+    buffer->m_writePos = (char *)0x0;
     return;
   }
   if (uVar1 == '\x01') {
-    AppendDvarInfoKVP(param_1,"Type","float",false);
-    AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-    pcVar3 = pdVar2->description;
-    if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-      AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+    AppendDvarInfoKVP(buffer,"Type","float",false);
+    AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+    pcVar2 = dvar->description;
+    if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+      AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
     }
     Com_sprintf_truncate(local_38,0x10,"%f");
-    AppendDvarInfoKVP(param_1,"Min",local_38,false);
+    AppendDvarInfoKVP(buffer,"Min",local_38,false);
     Com_sprintf_truncate(local_38,0x10,"%f");
-    AppendDvarInfoKVP(param_1,"Max",local_38,false);
+    AppendDvarInfoKVP(buffer,"Max",local_38,false);
     Com_sprintf_truncate(local_38,0x10,"%f");
-    AppendDvarInfoKVP(param_1,"Step",local_38,false);
+    AppendDvarInfoKVP(buffer,"Step",local_38,false);
   }
   else if (uVar1 == '\x05') {
-    AppendDvarInfoKVP(param_1,"Type","int",false);
-    AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-    pcVar3 = pdVar2->description;
-    if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-      AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+    AppendDvarInfoKVP(buffer,"Type","int",false);
+    AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+    pcVar2 = dvar->description;
+    if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+      AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
     }
     Com_sprintf_truncate(local_38,0x10,"%d");
-    AppendDvarInfoKVP(param_1,"Min",local_38,false);
+    AppendDvarInfoKVP(buffer,"Min",local_38,false);
     Com_sprintf_truncate(local_38,0x10,"%d");
-    AppendDvarInfoKVP(param_1,"Max",local_38,false);
+    AppendDvarInfoKVP(buffer,"Max",local_38,false);
   }
   else {
     if (uVar1 == '\t') {
-      pcVar5 = "string";
+      pcVar4 = "string";
     }
     else {
       if (uVar1 == '\b') {
-        AppendDvarInfoKVP(param_1,"Type","enum",false);
-        AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-        pcVar3 = pdVar2->description;
-        if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-          AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+        AppendDvarInfoKVP(buffer,"Type","enum",false);
+        AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+        pcVar2 = dvar->description;
+        if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+          AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
         }
-        pcVar3 = param_1->m_writePos;
-        pcVar5 = ",\"Domain\":[";
-        uVar6 = 0;
-        if (pcVar3 != (char *)0x0) {
-          cVar4 = ',';
-          if (pcVar3 < param_1->m_bufferEnd) {
+        pcVar2 = buffer->m_writePos;
+        pcVar4 = ",\"Domain\":[";
+        uVar5 = 0;
+        if (pcVar2 != (char *)0x0) {
+          cVar3 = ',';
+          if (pcVar2 < buffer->m_bufferEnd) {
             do {
-              *pcVar3 = cVar4;
-              if (cVar4 == '\0') goto LAB_140f90e01;
-              pcVar5 = pcVar5 + 1;
-              pcVar3 = param_1->m_writePos + 1;
-              param_1->m_writePos = pcVar3;
-              cVar4 = *pcVar5;
-            } while (pcVar3 < param_1->m_bufferEnd);
+              *pcVar2 = cVar3;
+              if (cVar3 == '\0') goto LAB_140f90e01;
+              pcVar4 = pcVar4 + 1;
+              pcVar2 = buffer->m_writePos + 1;
+              buffer->m_writePos = pcVar2;
+              cVar3 = *pcVar4;
+            } while (pcVar2 < buffer->m_bufferEnd);
           }
-          param_1->m_writePos = (char *)0x0;
+          buffer->m_writePos = (char *)0x0;
         }
 LAB_140f90e01:
-        uVar8 = uVar6;
-        if (0 < (pdVar2->domain).enumeration.stringCount) {
+        uVar7 = uVar5;
+        if (0 < (dvar->domain).enumeration.stringCount) {
           do {
-            if (0 < (longlong)uVar6) {
-              pcVar3 = param_1->m_writePos;
-              pcVar5 = ",";
-              if (pcVar3 != (char *)0x0) {
-                cVar4 = ',';
-                if (pcVar3 < param_1->m_bufferEnd) {
+            if (0 < (longlong)uVar5) {
+              pcVar2 = buffer->m_writePos;
+              pcVar4 = ",";
+              if (pcVar2 != (char *)0x0) {
+                cVar3 = ',';
+                if (pcVar2 < buffer->m_bufferEnd) {
                   do {
-                    *pcVar3 = cVar4;
-                    if (cVar4 == '\0') goto LAB_140f90e61;
-                    pcVar5 = pcVar5 + 1;
-                    pcVar3 = param_1->m_writePos + 1;
-                    param_1->m_writePos = pcVar3;
-                    cVar4 = *pcVar5;
-                  } while (pcVar3 < param_1->m_bufferEnd);
+                    *pcVar2 = cVar3;
+                    if (cVar3 == '\0') goto LAB_140f90e61;
+                    pcVar4 = pcVar4 + 1;
+                    pcVar2 = buffer->m_writePos + 1;
+                    buffer->m_writePos = pcVar2;
+                    cVar3 = *pcVar4;
+                  } while (pcVar2 < buffer->m_bufferEnd);
                 }
-                param_1->m_writePos = (char *)0x0;
+                buffer->m_writePos = (char *)0x0;
               }
             }
 LAB_140f90e61:
-            pcVar3 = param_1->m_writePos;
-            pcVar5 = "\"";
-            if (pcVar3 != (char *)0x0) {
-              cVar4 = '\"';
-              if (pcVar3 < param_1->m_bufferEnd) {
+            pcVar2 = buffer->m_writePos;
+            pcVar4 = "\"";
+            if (pcVar2 != (char *)0x0) {
+              cVar3 = '\"';
+              if (pcVar2 < buffer->m_bufferEnd) {
                 do {
-                  *pcVar3 = cVar4;
-                  if (cVar4 == '\0') goto LAB_140f90ea1;
-                  pcVar5 = pcVar5 + 1;
-                  pcVar3 = param_1->m_writePos + 1;
-                  param_1->m_writePos = pcVar3;
-                  cVar4 = *pcVar5;
-                } while (pcVar3 < param_1->m_bufferEnd);
+                  *pcVar2 = cVar3;
+                  if (cVar3 == '\0') goto LAB_140f90ea1;
+                  pcVar4 = pcVar4 + 1;
+                  pcVar2 = buffer->m_writePos + 1;
+                  buffer->m_writePos = pcVar2;
+                  cVar3 = *pcVar4;
+                } while (pcVar2 < buffer->m_bufferEnd);
               }
-              param_1->m_writePos = (char *)0x0;
+              buffer->m_writePos = (char *)0x0;
             }
 LAB_140f90ea1:
             StringAppendBuffer::TryAppendEscapedDefault
-                      (param_1,(pdVar2->domain).enumeration.strings[uVar6]);
-            pcVar3 = param_1->m_writePos;
-            pcVar5 = "\"";
-            if (pcVar3 != (char *)0x0) {
-              cVar4 = '\"';
-              if (pcVar3 < param_1->m_bufferEnd) {
+                      (buffer,(dvar->domain).enumeration.strings[uVar5]);
+            pcVar2 = buffer->m_writePos;
+            pcVar4 = "\"";
+            if (pcVar2 != (char *)0x0) {
+              cVar3 = '\"';
+              if (pcVar2 < buffer->m_bufferEnd) {
                 do {
-                  *pcVar3 = cVar4;
-                  if (cVar4 == '\0') goto LAB_140f90f01;
-                  pcVar5 = pcVar5 + 1;
-                  pcVar3 = param_1->m_writePos + 1;
-                  param_1->m_writePos = pcVar3;
-                  cVar4 = *pcVar5;
-                } while (pcVar3 < param_1->m_bufferEnd);
+                  *pcVar2 = cVar3;
+                  if (cVar3 == '\0') goto LAB_140f90f01;
+                  pcVar4 = pcVar4 + 1;
+                  pcVar2 = buffer->m_writePos + 1;
+                  buffer->m_writePos = pcVar2;
+                  cVar3 = *pcVar4;
+                } while (pcVar2 < buffer->m_bufferEnd);
               }
-              param_1->m_writePos = (char *)0x0;
+              buffer->m_writePos = (char *)0x0;
             }
 LAB_140f90f01:
-            uVar7 = (int)uVar8 + 1;
-            uVar6 = uVar6 + 1;
-            uVar8 = (ulonglong)uVar7;
-          } while ((int)uVar7 < (pdVar2->domain).enumeration.stringCount);
+            uVar6 = (int)uVar7 + 1;
+            uVar5 = uVar5 + 1;
+            uVar7 = (ulonglong)uVar6;
+          } while ((int)uVar6 < (dvar->domain).enumeration.stringCount);
         }
-        pcVar3 = param_1->m_writePos;
-        pcVar5 = "]";
-        if (pcVar3 != (char *)0x0) {
-          cVar4 = ']';
-          if (pcVar3 < param_1->m_bufferEnd) {
+        pcVar2 = buffer->m_writePos;
+        pcVar4 = "]";
+        if (pcVar2 != (char *)0x0) {
+          cVar3 = ']';
+          if (pcVar2 < buffer->m_bufferEnd) {
             do {
-              *pcVar3 = cVar4;
-              if (cVar4 == '\0') goto LAB_140f9106d;
-              pcVar5 = pcVar5 + 1;
-              pcVar3 = param_1->m_writePos + 1;
-              param_1->m_writePos = pcVar3;
-              cVar4 = *pcVar5;
-            } while (pcVar3 < param_1->m_bufferEnd);
+              *pcVar2 = cVar3;
+              if (cVar3 == '\0') goto LAB_140f9106d;
+              pcVar4 = pcVar4 + 1;
+              pcVar2 = buffer->m_writePos + 1;
+              buffer->m_writePos = pcVar2;
+              cVar3 = *pcVar4;
+            } while (pcVar2 < buffer->m_bufferEnd);
           }
-          param_1->m_writePos = (char *)0x0;
+          buffer->m_writePos = (char *)0x0;
         }
         goto LAB_140f9106d;
       }
       if (uVar1 == '\n') {
-        pcVar5 = "color";
+        pcVar4 = "color";
       }
       else {
         if (uVar1 != '\v') {
           if (uVar1 == '\x02') {
-            pcVar5 = "float2";
+            pcVar4 = "float2";
           }
           else if (uVar1 == '\x03') {
-            pcVar5 = "float3";
+            pcVar4 = "float3";
           }
           else {
             if (uVar1 != '\x04') goto LAB_140f9106d;
-            pcVar5 = "float4";
+            pcVar4 = "float4";
           }
-          AppendDvarInfoKVP(param_1,"Type",pcVar5,false);
-          AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-          pcVar3 = pdVar2->description;
-          if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-            AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+          AppendDvarInfoKVP(buffer,"Type",pcVar4,false);
+          AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+          pcVar2 = dvar->description;
+          if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+            AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
           }
-          AppendDvarInfoFloatKVP(param_1,"Min",(pdVar2->domain).value.min,false);
-          AppendDvarInfoFloatKVP(param_1,"Max",(pdVar2->domain).value.max,false);
+          AppendDvarInfoFloatKVP(buffer,"Min",(dvar->domain).value.min,false);
+          AppendDvarInfoFloatKVP(buffer,"Max",(dvar->domain).value.max,false);
           goto LAB_140f9106d;
         }
-        pcVar5 = "vec3color";
+        pcVar4 = "vec3color";
       }
     }
-    AppendDvarInfoKVP(param_1,"Type",pcVar5,false);
-    AppendDvarInfoKVP(param_1,"Value",pcVar3,false);
-    pcVar3 = pdVar2->description;
-    if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-      AppendDvarInfoKVP(param_1,"Description",pcVar3,false);
+    AppendDvarInfoKVP(buffer,"Type",pcVar4,false);
+    AppendDvarInfoKVP(buffer,"Value",pcVar2,false);
+    pcVar2 = dvar->description;
+    if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
+      AppendDvarInfoKVP(buffer,"Description",pcVar2,false);
     }
   }
 LAB_140f9106d:
-  AppendDvarInfoEnd(param_1);
+  AppendDvarInfoEnd(buffer);
   return;
 }
 
@@ -708,7 +708,7 @@ LAB_140f9106d:
 // ptradd PTRSUB 14ba02790 16 1
 // ptradd PTRSUB 14ba02790 8 1
 
-void __cdecl GetDvarInfoCallback(char *param_1)
+void __cdecl GetDvarInfoCallback(char *dvarName)
 
 {
   StringAppendBuffer *pSVar1;
@@ -724,7 +724,7 @@ void __cdecl GetDvarInfoCallback(char *param_1)
   }
   if (s_dvarInfoData.writeDvars) {
     if (s_dvarInfoData.startAfterName != (char *)0x0) {
-      iVar2 = I_stricmp(param_1,s_dvarInfoData.startAfterName);
+      iVar2 = I_stricmp(dvarName,s_dvarInfoData.startAfterName);
       if (iVar2 == 0) {
         return;
       }
@@ -750,7 +750,7 @@ void __cdecl GetDvarInfoCallback(char *param_1)
       }
     }
 LAB_140f904e6:
-    GetSingleDvarInfo(pSVar1,param_1);
+    GetSingleDvarInfo(pSVar1,dvarName);
     if (((s_dvarInfoData.responseString)->m_writePos != (char *)0x0) &&
        (uVar3 = truncate_cast<unsigned_int,__int64>
                           ((longlong)(s_dvarInfoData.responseString)->m_bufferEnd -
@@ -773,7 +773,7 @@ LAB_140f904e6:
     }
   }
   else if ((s_dvarInfoData.startAfterName != (char *)0x0) &&
-          (iVar2 = I_stricmp(param_1,s_dvarInfoData.startAfterName), iVar2 == 0)) {
+          (iVar2 = I_stricmp(dvarName,s_dvarInfoData.startAfterName), iVar2 == 0)) {
     s_dvarInfoData.writeDvars = true;
     return;
   }
@@ -786,21 +786,21 @@ LAB_140f904e6:
 // global s_dvarInfoData register:00000206 HighGlobal bool (1)
 // global s_dvarInfoData unique:10000220 HighGlobal char * (8)
 
-void __cdecl GetDvarInfoImpl(char *param_1,bool param_2,char *param_3,uint param_4)
+void __cdecl GetDvarInfoImpl(char *dvarName,bool singleDvar,char *buffer,uint bufferSize)
 
 {
   char cVar1;
   char *pcVar2;
   StringAppendBuffer local_40;
   
-  local_40.m_bufferEnd = param_3 + param_4;
-  if (param_4 != 0) {
-    *param_3 = '\0';
+  local_40.m_bufferEnd = buffer + bufferSize;
+  if (bufferSize != 0) {
+    *buffer = '\0';
   }
   pcVar2 = "?INFO.[";
-  local_40.m_stringNull = param_3;
-  local_40.m_bufferBegin = param_3;
-  if (param_3 != (char *)0x0) {
+  local_40.m_stringNull = buffer;
+  local_40.m_bufferBegin = buffer;
+  if (buffer != (char *)0x0) {
     for (; local_40.m_stringNull < local_40.m_bufferEnd;
         local_40.m_stringNull = local_40.m_stringNull + 1) {
       cVar1 = *pcVar2;
@@ -813,27 +813,27 @@ void __cdecl GetDvarInfoImpl(char *param_1,bool param_2,char *param_3,uint param
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_dvar_info.cpp",
                                0xcc,ASSERT_TYPE_ASSERT,"(*m_stringNull == \'\\0\')","%s");
           }
-          if (param_2) {
-            if (param_1 == (char *)0x0) {
+          if (singleDvar) {
+            if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_dvar_info.cpp",
                                  0x1fc,ASSERT_TYPE_ASSERT,"(dvarName != nullptr)","%s");
             }
-            GetSingleDvarInfo(&local_40,param_1);
+            GetSingleDvarInfo(&local_40,dvarName);
           }
           else {
             s_dvarInfoData.responseString = &local_40;
-            s_dvarInfoData.writeDvars = param_1 == (char *)0x0;
+            s_dvarInfoData.writeDvars = dvarName == (char *)0x0;
             s_dvarInfoData.firstDvar = true;
             s_dvarInfoData.finishedWriting = false;
             s_dvarInfoData.finishedEarly = false;
-            s_dvarInfoData.startAfterName = param_1;
+            s_dvarInfoData.startAfterName = dvarName;
             Cmd_ForEach(GetDvarInfoCallback);
             Dvar_ForEachName_UNSAFE_LockBegin();
             Dvar_ForEachName_UNSAFE(GetDvarInfoCallback);
             Dvar_ForEachName_UNSAFE_LockEnd();
-            if ((s_dvarInfoData.finishedEarly != false) && (5 < param_4)) {
-              param_3[5] = '+';
+            if ((s_dvarInfoData.finishedEarly != false) && (5 < bufferSize)) {
+              buffer[5] = '+';
             }
           }
           pcVar2 = "]";
@@ -845,11 +845,11 @@ void __cdecl GetDvarInfoImpl(char *param_1,bool param_2,char *param_3,uint param
       pcVar2 = pcVar2 + 1;
     }
   }
-  if (param_3 < local_40.m_bufferEnd) {
-    *param_3 = '\0';
+  if (buffer < local_40.m_bufferEnd) {
+    *buffer = '\0';
   }
-  *param_3 = '\0';
-  local_40.m_stringNull = param_3;
+  *buffer = '\0';
+  local_40.m_stringNull = buffer;
 LAB_140f907dd:
   local_40.m_writePos = local_40.m_stringNull;
 LAB_140f907e5:
@@ -884,37 +884,37 @@ LAB_140f907b8:
   if (local_40.m_stringNull < local_40.m_bufferEnd) {
     *local_40.m_stringNull = '\0';
   }
-  *param_3 = '\0';
+  *buffer = '\0';
   goto LAB_140f907dd;
 }
 
 
 // 140F90940  GetDvarInfoSingle  (qcommon/net_dvar_info.cpp:552)
 
-void __cdecl GetDvarInfoSingle(char *param_1,char *param_2,uint param_3)
+void __cdecl GetDvarInfoSingle(char *dvarName,char *buffer,uint bufferSize)
 
 {
-  GetDvarInfoImpl(param_1,true,param_2,param_3);
+  GetDvarInfoImpl(dvarName,true,buffer,bufferSize);
   return;
 }
 
 
 // 140F903D0  GetDvarInfoBegin  (qcommon/net_dvar_info.cpp:558)
 
-void __cdecl GetDvarInfoBegin(char *param_1,uint param_2)
+void __cdecl GetDvarInfoBegin(char *buffer,uint bufferSize)
 
 {
-  GetDvarInfoImpl((char *)0x0,false,param_1,param_2);
+  GetDvarInfoImpl((char *)0x0,false,buffer,bufferSize);
   return;
 }
 
 
 // 140F90930  GetDvarInfoMore  (qcommon/net_dvar_info.cpp:564)
 
-void __cdecl GetDvarInfoMore(char *param_1,char *param_2,uint param_3)
+void __cdecl GetDvarInfoMore(char *dvarName,char *buffer,uint bufferSize)
 
 {
-  GetDvarInfoImpl(param_1,false,param_2,param_3);
+  GetDvarInfoImpl(dvarName,false,buffer,bufferSize);
   return;
 }
 

@@ -11,22 +11,22 @@ uint * __cdecl get_crc_table(void)
 
 // 1437D0C60  crc32  (zlib/crc32.c:212)
 
-ulong __cdecl crc32(ulong param_1,uchar *param_2,uint param_3)
+ulong __cdecl crc32(ulong crc,uchar *buf,uint len)
 
 {
   ulong uVar1;
   
-  if (param_2 == (uchar *)0x0) {
+  if (buf == (uchar *)0x0) {
     return 0;
   }
-  uVar1 = crc32_little(param_1,param_2,param_3);
+  uVar1 = crc32_little(crc,buf,len);
   return uVar1;
 }
 
 
 // 1437D0440  crc32_little  (zlib/crc32.c:252)
 
-ulong __cdecl crc32_little(ulong param_1,uchar *param_2,uint param_3)
+ulong __cdecl crc32_little(ulong crc,uchar *buf,uint len)
 
 {
   uint *puVar1;
@@ -37,32 +37,32 @@ ulong __cdecl crc32_little(ulong param_1,uchar *param_2,uint param_3)
   uint uVar6;
   ulonglong uVar7;
   
-  uVar4 = ~param_1;
-  for (; (uVar7 = (ulonglong)param_3, param_3 != 0 && (((ulonglong)param_2 & 3) != 0));
-      param_2 = (uchar *)((longlong)param_2 + 1)) {
-    uVar4 = crc_table[0][(byte)((byte)*(uint *)param_2 ^ (byte)uVar4)] ^ uVar4 >> 8;
-    param_3 = param_3 - 1;
+  uVar4 = ~crc;
+  for (; (uVar7 = (ulonglong)len, len != 0 && (((ulonglong)buf & 3) != 0));
+      buf = (uchar *)((longlong)buf + 1)) {
+    uVar4 = crc_table[0][(byte)((byte)*(uint *)buf ^ (byte)uVar4)] ^ uVar4 >> 8;
+    len = len - 1;
   }
-  if (0x1f < param_3) {
-    uVar5 = (ulonglong)(param_3 >> 5);
+  if (0x1f < len) {
+    uVar5 = (ulonglong)(len >> 5);
     do {
-      uVar4 = *(uint *)param_2 ^ uVar4;
+      uVar4 = *(uint *)buf ^ uVar4;
       uVar4 = crc_table[1][(ulonglong)(uVar4 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar4 >> 8) & 0xff] ^ crc_table[0][uVar4 >> 0x18] ^
-              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)param_2 + 4);
+              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)buf + 4);
       uVar4 = crc_table[1][(ulonglong)(uVar4 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar4 >> 8) & 0xff] ^ crc_table[0][uVar4 >> 0x18] ^
-              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)param_2 + 8);
-      puVar1 = (uint *)((longlong)param_2 + 0x14);
+              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)buf + 8);
+      puVar1 = (uint *)((longlong)buf + 0x14);
       uVar4 = crc_table[1][(ulonglong)(uVar4 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar4 >> 8) & 0xff] ^ crc_table[0][uVar4 >> 0x18] ^
-              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)param_2 + 0xc);
-      puVar2 = (uint *)((longlong)param_2 + 0x18);
+              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)buf + 0xc);
+      puVar2 = (uint *)((longlong)buf + 0x18);
       uVar4 = crc_table[1][(ulonglong)(uVar4 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar4 >> 8) & 0xff] ^ crc_table[0][uVar4 >> 0x18] ^
-              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)param_2 + 0x10);
-      puVar3 = (uint *)((longlong)param_2 + 0x1c);
-      param_2 = (uchar *)((longlong)param_2 + 0x20);
+              crc_table[3][(ulonglong)uVar4 & 0xff] ^ *(uint *)((longlong)buf + 0x10);
+      puVar3 = (uint *)((longlong)buf + 0x1c);
+      buf = (uchar *)((longlong)buf + 0x20);
       uVar7 = (ulonglong)((int)uVar7 - 0x20);
       uVar4 = crc_table[1][(ulonglong)(uVar4 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar4 >> 8) & 0xff] ^ crc_table[0][uVar4 >> 0x18] ^
@@ -82,9 +82,9 @@ ulong __cdecl crc32_little(ulong param_1,uchar *param_2,uint param_3)
   if (3 < (uint)uVar7) {
     uVar5 = uVar7 >> 2;
     do {
-      uVar6 = *(uint *)param_2;
+      uVar6 = *(uint *)buf;
       uVar7 = (ulonglong)((int)uVar7 - 4);
-      param_2 = (uchar *)((longlong)param_2 + 4);
+      buf = (uchar *)((longlong)buf + 4);
       uVar6 = uVar6 ^ uVar4;
       uVar4 = crc_table[1][(ulonglong)(uVar6 >> 0x10) & 0xff] ^
               crc_table[2][(ulonglong)(uVar6 >> 8) & 0xff] ^ crc_table[0][uVar6 >> 0x18] ^
@@ -94,8 +94,8 @@ ulong __cdecl crc32_little(ulong param_1,uchar *param_2,uint param_3)
   }
   uVar6 = (uint)uVar7;
   while (uVar6 != 0) {
-    uVar6 = *(uint *)param_2;
-    param_2 = (uchar *)((longlong)param_2 + 1);
+    uVar6 = *(uint *)buf;
+    buf = (uchar *)((longlong)buf + 1);
     uVar4 = crc_table[0][(byte)((byte)uVar6 ^ (byte)uVar4)] ^ uVar4 >> 8;
     uVar6 = (int)uVar7 - 1;
     uVar7 = (ulonglong)uVar6;
@@ -106,7 +106,7 @@ ulong __cdecl crc32_little(ulong param_1,uchar *param_2,uint param_3)
 
 // 1437D0880  gf2_matrix_square  (zlib/crc32.c:341)
 
-void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
+void __cdecl gf2_matrix_square(ulong *square,ulong *mat)
 
 {
   uint uVar1;
@@ -119,13 +119,13 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
   longlong lVar8;
   bool bVar9;
   
-  puVar7 = param_1 + 1;
-  lVar8 = (longlong)param_2 - (longlong)param_1;
+  puVar7 = square + 1;
+  lVar8 = (longlong)mat - (longlong)square;
   lVar4 = 2;
   do {
     uVar1 = *(uint *)(lVar8 + -4 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -138,7 +138,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     }
     puVar7[-1] = uVar5;
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     uVar1 = *(uint *)(lVar8 + (longlong)puVar7);
     if (*(uint *)(lVar8 + (longlong)puVar7) != 0) {
       do {
@@ -153,7 +153,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     *puVar7 = uVar5;
     uVar1 = *(uint *)(lVar8 + 4 + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -167,7 +167,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[1] = uVar6;
     uVar1 = *(uint *)(lVar8 + 8 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -181,7 +181,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[2] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0xc + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -195,7 +195,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[3] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x10 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -209,7 +209,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[4] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0x14 + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -223,7 +223,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[5] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x18 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -237,7 +237,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[6] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0x1c + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -251,7 +251,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[7] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x20 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -265,7 +265,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[8] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0x24 + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -279,7 +279,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[9] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x28 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -293,7 +293,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[10] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0x2c + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -307,7 +307,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[0xb] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x30 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -321,7 +321,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[0xc] = uVar5;
     uVar1 = *(uint *)(lVar8 + 0x34 + (longlong)puVar7);
     uVar6 = 0;
-    puVar2 = param_2;
+    puVar2 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -335,7 +335,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
     puVar7[0xd] = uVar6;
     uVar1 = *(uint *)(lVar8 + 0x38 + (longlong)puVar7);
     uVar5 = 0;
-    puVar3 = param_2;
+    puVar3 = mat;
     if (uVar1 != 0) {
       do {
         if ((uVar1 & 1) != 0) {
@@ -359,7 +359,7 @@ void __cdecl gf2_matrix_square(ulong *param_1,ulong *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl crc32_combine_(ulong param_1,ulong param_2,long64 param_3)
+ulong __cdecl crc32_combine_(ulong crc1,ulong crc2,long64 len2)
 
 {
   uint *puVar1;
@@ -370,7 +370,7 @@ ulong __cdecl crc32_combine_(ulong param_1,ulong param_2,long64 param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  if (0 < param_3) {
+  if (0 < len2) {
     local_118[0] = 0xedb88320;
     local_118[1] = 1;
     local_118[2] = 2;
@@ -407,31 +407,31 @@ ulong __cdecl crc32_combine_(ulong param_1,ulong param_2,long64 param_3)
     gf2_matrix_square(local_118,local_118 + 0x20);
     do {
       gf2_matrix_square(local_118 + 0x20,local_118);
-      uVar2 = param_1;
-      if ((param_3 & 1U) != 0) {
+      uVar2 = crc1;
+      if ((len2 & 1U) != 0) {
         uVar2 = 0;
         puVar1 = local_118 + 0x20;
-        if (param_1 != 0) {
+        if (crc1 != 0) {
           do {
-            if ((param_1 & 1) != 0) {
+            if ((crc1 & 1) != 0) {
               uVar2 = uVar2 ^ *puVar1;
             }
             puVar1 = puVar1 + 1;
-            bVar3 = 1 < param_1;
-            param_1 = param_1 >> 1;
+            bVar3 = 1 < crc1;
+            crc1 = crc1 >> 1;
           } while (bVar3);
         }
       }
-      param_1 = uVar2;
-      if (param_3 >> 1 == 0) break;
+      crc1 = uVar2;
+      if (len2 >> 1 == 0) break;
       gf2_matrix_square(local_118,local_118 + 0x20);
-      if ((param_3 >> 1 & 1U) != 0) {
-        param_1 = 0;
+      if ((len2 >> 1 & 1U) != 0) {
+        crc1 = 0;
         puVar1 = local_118;
         if (uVar2 != 0) {
           do {
             if ((uVar2 & 1) != 0) {
-              param_1 = param_1 ^ *puVar1;
+              crc1 = crc1 ^ *puVar1;
             }
             puVar1 = puVar1 + 1;
             bVar3 = 1 < uVar2;
@@ -439,22 +439,22 @@ ulong __cdecl crc32_combine_(ulong param_1,ulong param_2,long64 param_3)
           } while (bVar3);
         }
       }
-      param_3 = param_3 >> 2;
-    } while (param_3 != 0);
-    param_1 = param_1 ^ param_2;
+      len2 = len2 >> 2;
+    } while (len2 != 0);
+    crc1 = crc1 ^ crc2;
   }
-  return param_1;
+  return crc1;
 }
 
 
 // 1437D0C70  crc32_combine  (zlib/crc32.c:403)
 
-ulong __cdecl crc32_combine(ulong param_1,ulong param_2,long param_3)
+ulong __cdecl crc32_combine(ulong crc1,ulong crc2,long len2)
 
 {
   ulong uVar1;
   
-  uVar1 = crc32_combine_(param_1,param_2,(longlong)param_3);
+  uVar1 = crc32_combine_(crc1,crc2,(longlong)len2);
   return uVar1;
 }
 
@@ -464,7 +464,7 @@ ulong __cdecl crc32_combine(ulong param_1,ulong param_2,long param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl crc32_combine64(ulong param_1,ulong param_2,long64 param_3)
+ulong __cdecl crc32_combine64(ulong crc1,ulong crc2,long64 len2)
 
 {
   uint *puVar1;
@@ -475,7 +475,7 @@ ulong __cdecl crc32_combine64(ulong param_1,ulong param_2,long64 param_3)
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStack_138;
-  if (0 < param_3) {
+  if (0 < len2) {
     auStack_118[0] = 0xedb88320;
     auStack_118[1] = 1;
     auStack_118[2] = 2;
@@ -512,31 +512,31 @@ ulong __cdecl crc32_combine64(ulong param_1,ulong param_2,long64 param_3)
     gf2_matrix_square(auStack_118,auStack_118 + 0x20);
     do {
       gf2_matrix_square(auStack_118 + 0x20,auStack_118);
-      uVar2 = param_1;
-      if ((param_3 & 1U) != 0) {
+      uVar2 = crc1;
+      if ((len2 & 1U) != 0) {
         uVar2 = 0;
         puVar1 = auStack_118 + 0x20;
-        if (param_1 != 0) {
+        if (crc1 != 0) {
           do {
-            if ((param_1 & 1) != 0) {
+            if ((crc1 & 1) != 0) {
               uVar2 = uVar2 ^ *puVar1;
             }
             puVar1 = puVar1 + 1;
-            bVar3 = 1 < param_1;
-            param_1 = param_1 >> 1;
+            bVar3 = 1 < crc1;
+            crc1 = crc1 >> 1;
           } while (bVar3);
         }
       }
-      param_1 = uVar2;
-      if (param_3 >> 1 == 0) break;
+      crc1 = uVar2;
+      if (len2 >> 1 == 0) break;
       gf2_matrix_square(auStack_118,auStack_118 + 0x20);
-      if ((param_3 >> 1 & 1U) != 0) {
-        param_1 = 0;
+      if ((len2 >> 1 & 1U) != 0) {
+        crc1 = 0;
         puVar1 = auStack_118;
         if (uVar2 != 0) {
           do {
             if ((uVar2 & 1) != 0) {
-              param_1 = param_1 ^ *puVar1;
+              crc1 = crc1 ^ *puVar1;
             }
             puVar1 = puVar1 + 1;
             bVar3 = 1 < uVar2;
@@ -544,10 +544,10 @@ ulong __cdecl crc32_combine64(ulong param_1,ulong param_2,long64 param_3)
           } while (bVar3);
         }
       }
-      param_3 = param_3 >> 2;
-    } while (param_3 != 0);
-    param_1 = param_1 ^ param_2;
+      len2 = len2 >> 2;
+    } while (len2 != 0);
+    crc1 = crc1 ^ crc2;
   }
-  return param_1;
+  return crc1;
 }
 

@@ -2,83 +2,83 @@
 
 // 143599530  logBCryptResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:30)
 
-void __cdecl logBCryptResult(char *param_1,char *param_2,uint param_3)
+void __cdecl logBCryptResult(char *logLevel,char *functionName,uint result)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint line;
+  char *format;
   
-  if (param_3 < 0xc0000024) {
-    if (param_3 != 0xc0000023) {
-      if (param_3 == 0xc0000008) {
-        pcVar2 = "Invalid Handle for %s()";
-        uVar1 = 0x29;
+  if (result < 0xc0000024) {
+    if (result != 0xc0000023) {
+      if (result == 0xc0000008) {
+        format = "Invalid Handle for %s()";
+        line = 0x29;
       }
-      else if (param_3 == 0xc000000d) {
-        pcVar2 = "Invalid parameter for %s()";
-        uVar1 = 0x26;
+      else if (result == 0xc000000d) {
+        format = "Invalid parameter for %s()";
+        line = 0x26;
       }
       else {
-        if (param_3 != 0xc0000017) goto LAB_1435995ca;
-        pcVar2 = "No Memory issue for %s()";
-        uVar1 = 0x2c;
+        if (result != 0xc0000017) goto LAB_1435995ca;
+        format = "No Memory issue for %s()";
+        line = 0x2c;
       }
       goto LAB_143599648;
     }
   }
-  else if (param_3 != 0xc0000206) {
-    if (param_3 != 0xc000a002) {
+  else if (result != 0xc0000206) {
+    if (result != 0xc000a002) {
 LAB_1435995ca:
-      bdLogMessage(BD_LOG_WARNING,"warn/",param_1,
+      bdLogMessage(BD_LOG_WARNING,"warn/",logLevel,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.cpp"
                    ,"logBCryptResult",0x3a,"%s() Failure: [0x%X]");
       return;
     }
-    pcVar2 = "Auth Tag Mismatch for %s()";
-    uVar1 = 0x37;
+    format = "Auth Tag Mismatch for %s()";
+    line = 0x37;
     goto LAB_143599648;
   }
-  pcVar2 = "Buffer size issue for %s()";
-  uVar1 = 0x33;
+  format = "Buffer size issue for %s()";
+  line = 0x33;
 LAB_143599648:
-  bdLogMessage(BD_LOG_WARNING,"warn/",param_1,
+  bdLogMessage(BD_LOG_WARNING,"warn/",logLevel,
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.cpp"
-               ,"logBCryptResult",uVar1,pcVar2);
+               ,"logBCryptResult",line,format);
   return;
 }
 
 
 // 143598D20  getBCryptProvider  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:66)
 
-long __cdecl getBCryptProvider(void **param_1,wchar_t *param_2,ulong param_3)
+long __cdecl getBCryptProvider(void **providerHandle,wchar_t *algorithm,ulong flags)
 
 {
   uint uVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
-  uVar1 = BCryptOpenAlgorithmProvider(param_1,param_2,(LPCWSTR)0x0,param_3);
+  uVar1 = BCryptOpenAlgorithmProvider(providerHandle,algorithm,(LPCWSTR)0x0,flags);
   if (-1 < (int)uVar1) {
     return uVar1;
   }
   if (uVar1 < 0xc0000024) {
     if (uVar1 == 0xc0000023) {
 LAB_143598e5a:
-      pcVar3 = "Buffer size issue for %s()";
-      uVar2 = 0x33;
+      format = "Buffer size issue for %s()";
+      line = 0x33;
     }
     else if (uVar1 == 0xc0000008) {
-      pcVar3 = "Invalid Handle for %s()";
-      uVar2 = 0x29;
+      format = "Invalid Handle for %s()";
+      line = 0x29;
     }
     else if (uVar1 == 0xc000000d) {
-      pcVar3 = "Invalid parameter for %s()";
-      uVar2 = 0x26;
+      format = "Invalid parameter for %s()";
+      line = 0x26;
     }
     else {
       if (uVar1 != 0xc0000017) goto LAB_143598de7;
-      pcVar3 = "No Memory issue for %s()";
-      uVar2 = 0x2c;
+      format = "No Memory issue for %s()";
+      line = 0x2c;
     }
   }
   else {
@@ -90,14 +90,14 @@ LAB_143598de7:
                    ,"logBCryptResult",0x3a,"%s() Failure: [0x%X]");
       goto LAB_143598ea5;
     }
-    pcVar3 = "Auth Tag Mismatch for %s()";
-    uVar2 = 0x37;
+    format = "Auth Tag Mismatch for %s()";
+    line = 0x37;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdCryptoConfig",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.cpp"
-               ,"logBCryptResult",uVar2,pcVar3);
+               ,"logBCryptResult",line,format);
 LAB_143598ea5:
-  *param_1 = (void *)0x0;
+  *providerHandle = (void *)0x0;
   return uVar1;
 }
 
@@ -116,13 +116,13 @@ void __cdecl `dynamic_initializer_for_'bdCryptoConfig::s_ltcMutex__(void)
 // 143599510  libTomCryptMalloc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:129)
 // global m_allocateFunc 1564c4ca8 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-void * __cdecl bdCryptoConfig::libTomCryptMalloc(ulong64 param_1)
+void * __cdecl bdCryptoConfig::libTomCryptMalloc(ulong64 n)
 
 {
   void *pvVar1;
   
   if (bdMemory::m_allocateFunc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*bdMemory::m_allocateFunc)(param_1);
+    pvVar1 = (*bdMemory::m_allocateFunc)(n);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -135,13 +135,13 @@ void * __cdecl bdCryptoConfig::libTomCryptMalloc(ulong64 param_1)
 // 143599520  libTomCryptRealloc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:135)
 // global m_reallocateFunc 1564c4cb8 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 
-void * __cdecl bdCryptoConfig::libTomCryptRealloc(void *param_1,ulong64 param_2)
+void * __cdecl bdCryptoConfig::libTomCryptRealloc(void *p,ulong64 n)
 
 {
   void *pvVar1;
   
   if (bdMemory::m_reallocateFunc != (_func___cdecl_void_ptr_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*bdMemory::m_reallocateFunc)(param_1,param_2);
+    pvVar1 = (*bdMemory::m_reallocateFunc)(p,n);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -153,14 +153,14 @@ void * __cdecl bdCryptoConfig::libTomCryptRealloc(void *param_1,ulong64 param_2)
 
 // 1435994B0  libTomCryptCalloc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:141)
 
-void * __cdecl bdCryptoConfig::libTomCryptCalloc(ulong64 param_1,ulong64 param_2)
+void * __cdecl bdCryptoConfig::libTomCryptCalloc(ulong64 n,ulong64 s)
 
 {
   void *_Dst;
   
-  _Dst = bdMemory::allocate(param_1 * param_2);
+  _Dst = bdMemory::allocate(n * s);
   if (_Dst != (void *)0x0) {
-    memset(_Dst,0,param_1 * param_2);
+    memset(_Dst,0,n * s);
   }
   return _Dst;
 }
@@ -169,13 +169,13 @@ void * __cdecl bdCryptoConfig::libTomCryptCalloc(ulong64 param_1,ulong64 param_2
 // 143599500  libTomCryptFree  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoconfig.cpp:151)
 // global m_deallocateFunc 1564c4cb0 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl bdCryptoConfig::libTomCryptFree(void *param_1)
+void __cdecl bdCryptoConfig::libTomCryptFree(void *p)
 
 {
   if (bdMemory::m_deallocateFunc != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014358682c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*bdMemory::m_deallocateFunc)(param_1);
+    (*bdMemory::m_deallocateFunc)(p);
     return;
   }
   return;

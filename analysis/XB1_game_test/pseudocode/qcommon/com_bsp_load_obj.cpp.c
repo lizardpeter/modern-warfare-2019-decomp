@@ -30,12 +30,12 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Com_LoadWorld(char *param_1)
+void __cdecl Com_LoadWorld(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMWORLD,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMWORLD,name,1);
   if ((ComWorld *)XVar1.physicsLibrary != &comWorld) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_load_obj.cpp",0x6ff,

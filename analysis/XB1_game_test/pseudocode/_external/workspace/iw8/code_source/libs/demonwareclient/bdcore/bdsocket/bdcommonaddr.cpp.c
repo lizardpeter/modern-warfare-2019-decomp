@@ -51,7 +51,7 @@ void __thiscall bdCommonAddr::~bdCommonAddr(bdCommonAddr *this)
 
 // 143587FF0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdaddr.h:38)
 
-void __cdecl bdAddr::operator_delete(void *param_1,void *param_2)
+void __cdecl bdAddr::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -62,17 +62,17 @@ void __cdecl bdAddr::operator_delete(void *param_1,void *param_2)
 
 bdCommonAddr * __thiscall
 bdCommonAddr::bdCommonAddr
-          (bdCommonAddr *this,bdArray<bdAddr> *param_1,bdAddr *param_2,bdNATType param_3,
-          bdPlatformID param_4)
+          (bdCommonAddr *this,bdArray<bdAddr> *localAddrs,bdAddr *publicAddr,bdNATType natType,
+          bdPlatformID platformID)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,param_1);
-  bdAddr::bdAddr(&this->m_publicAddr,param_2);
-  this->m_natType = param_3;
+  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,localAddrs);
+  bdAddr::bdAddr(&this->m_publicAddr,publicAddr);
+  this->m_natType = natType;
   this->m_isLoopback = true;
-  this->m_platformID = param_4;
+  this->m_platformID = platformID;
   bdRelayJoinData::bdRelayJoinData(&this->m_joinData);
   bdHandleAssert((this->m_localAddrs).m_size != 0,"m_localAddrs.getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
@@ -89,7 +89,7 @@ bdCommonAddr::bdCommonAddr
 
 bdFixedArray<bdAddr,5> * __thiscall
 bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
-          (bdFixedArray<bdAddr,5> *this,bdFixedArray<bdAddr,5> *param_1)
+          (bdFixedArray<bdAddr,5> *this,bdFixedArray<bdAddr,5> *other)
 
 {
   undefined8 *puVar1;
@@ -111,10 +111,10 @@ bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
     pbVar9 = (bdFixedArray<bdAddr,5> *)(pbVar9->m_array + 1);
     lVar11 = lVar11 + -1;
   } while (lVar11 != 0);
-  uVar3 = param_1->m_size;
+  uVar3 = other->m_size;
   this->m_size = uVar3;
-  if (((param_1->m_size != 0) && (uVar3 <= param_1->m_size)) && (uVar3 != 0)) {
-    lVar11 = (longlong)param_1 - (longlong)this;
+  if (((other->m_size != 0) && (uVar3 <= other->m_size)) && (uVar3 != 0)) {
+    lVar11 = (longlong)other - (longlong)this;
     uVar10 = (ulonglong)uVar3;
     pbVar9 = this;
     do {
@@ -206,8 +206,7 @@ void __thiscall bdReference<bdBitBuffer>::~bdReference<bdBitBuffer>(bdReference<
 // 143587590  bdFixedArray<bdAddr,5>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfixedarray.inl:52)
 
 bdFixedArray<bdAddr,5> * __thiscall
-bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
-          (bdFixedArray<bdAddr,5> *this,bdArray<bdAddr> *param_1)
+bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(bdFixedArray<bdAddr,5> *this,bdArray<bdAddr> *other)
 
 {
   undefined8 *puVar1;
@@ -230,11 +229,11 @@ bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
   uVar8 = 5;
-  if (param_1->m_size < 5) {
-    uVar8 = param_1->m_size;
+  if (other->m_size < 5) {
+    uVar8 = other->m_size;
   }
   this->m_size = uVar8;
-  uVar7 = param_1->m_size;
+  uVar7 = other->m_size;
   if (5 < uVar7) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdCore/bdContainers/bdFixedArray",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfixedarray.inl"
@@ -242,13 +241,13 @@ bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
                  "Input bdArray<T> size[%u] exceeds bdFixedArray<T, MAX_SIZE[%u]>, copy MAX_SIZE elements"
                 );
     uVar8 = this->m_size;
-    uVar7 = param_1->m_size;
+    uVar7 = other->m_size;
   }
   if (((uVar7 != 0) && (uVar8 <= uVar7)) && (uVar8 != 0)) {
     uVar10 = (ulonglong)uVar8;
     lVar9 = 0;
     do {
-      pbVar3 = param_1->m_data;
+      pbVar3 = other->m_data;
       puVar1 = (undefined8 *)((longlong)&(pbVar3->m_address).inUn + lVar9);
       uVar4 = puVar1[1];
       uVar5 = puVar1[2];
@@ -304,22 +303,22 @@ bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>
 
 bdCommonAddr * __thiscall
 bdCommonAddr::bdCommonAddr
-          (bdCommonAddr *this,bdFixedArray<bdAddr,5> *param_1,bdAddr *param_2,bdNATType param_3,
-          bdPlatformID param_4)
+          (bdCommonAddr *this,bdFixedArray<bdAddr,5> *localAddrs,bdAddr *publicAddr,
+          bdNATType natType,bdPlatformID platformID)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,param_1);
-  bdAddr::bdAddr(&this->m_publicAddr,param_2);
-  this->m_natType = param_3;
+  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,localAddrs);
+  bdAddr::bdAddr(&this->m_publicAddr,publicAddr);
+  this->m_natType = natType;
   this->m_isLoopback = true;
-  this->m_platformID = param_4;
+  this->m_platformID = platformID;
   bdRelayJoinData::bdRelayJoinData(&this->m_joinData);
-  bdHandleAssert(param_1->m_size != 0,"localAddrs.getSize() > 0",
+  bdHandleAssert(localAddrs->m_size != 0,"localAddrs.getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x38,"Too few local addresses!");
-  bdHandleAssert(param_1->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
+  bdHandleAssert(localAddrs->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x39,"Too many local addresses!");
   calculateHash(this);
@@ -331,8 +330,8 @@ bdCommonAddr::bdCommonAddr
 
 bdCommonAddr * __thiscall
 bdCommonAddr::bdCommonAddr
-          (bdCommonAddr *this,bdReference<bdCommonAddr> param_1,bdArray<bdAddr> *param_2,
-          bdAddr *param_3,bdNATType param_4)
+          (bdCommonAddr *this,bdReference<bdCommonAddr> me,bdArray<bdAddr> *localAddrs,
+          bdAddr *publicAddr,bdNATType natType)
 
 {
   int *piVar1;
@@ -342,37 +341,37 @@ bdCommonAddr::bdCommonAddr
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,param_2);
-  bdAddr::bdAddr(&this->m_publicAddr,param_3);
-  this->m_natType = param_4;
+  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,localAddrs);
+  bdAddr::bdAddr(&this->m_publicAddr,publicAddr);
+  this->m_natType = natType;
   this->m_isLoopback = false;
   this->m_platformID = BD_PLATFORM_ID_XBOXONE;
   bdRelayJoinData::bdRelayJoinData(&this->m_joinData);
-  bdHandleAssert(param_2->m_size != 0,"localAddrs.getSize() > 0",
+  bdHandleAssert(localAddrs->m_size != 0,"localAddrs.getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x47,"Too few local addresses!");
-  bdHandleAssert(param_2->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
+  bdHandleAssert(localAddrs->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x48,"Too many local addresses!");
   calculateHash(this);
-  if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
-    bVar4 = hasSameAddr((bdCommonAddr *)(param_1.m_ptr)->_padding_,this);
+  if ((bdCommonAddr *)(me.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
+    bVar4 = hasSameAddr((bdCommonAddr *)(me.m_ptr)->_padding_,this);
     if (bVar4) {
       this->m_isLoopback = true;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((me.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((me.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(me.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (me.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -381,14 +380,14 @@ bdCommonAddr::bdCommonAddr
 
 // 1435880C0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfixedarray.inl:76)
 
-bdAddr * __thiscall bdFixedArray<bdAddr,5>::operator[](bdFixedArray<bdAddr,5> *this,uint param_1)
+bdAddr * __thiscall bdFixedArray<bdAddr,5>::operator[](bdFixedArray<bdAddr,5> *this,uint index)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(index)",
+  bdHandleAssert(index < this->m_size,"rangeCheck(index)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfixedarray.inl"
                  ,"bdFixedArray<class bdAddr,5>::operator []",0x4d,
                  "bdFixedArray<T,MAX_SIZE>::operator[], rangeCheck() failed");
-  return this->m_array + param_1;
+  return this->m_array + index;
 }
 
 
@@ -396,8 +395,8 @@ bdAddr * __thiscall bdFixedArray<bdAddr,5>::operator[](bdFixedArray<bdAddr,5> *t
 
 bdCommonAddr * __thiscall
 bdCommonAddr::bdCommonAddr
-          (bdCommonAddr *this,bdReference<bdCommonAddr> param_1,bdFixedArray<bdAddr,5> *param_2,
-          bdAddr *param_3,bdNATType param_4)
+          (bdCommonAddr *this,bdReference<bdCommonAddr> me,bdFixedArray<bdAddr,5> *localAddrs,
+          bdAddr *publicAddr,bdNATType natType)
 
 {
   int *piVar1;
@@ -407,37 +406,37 @@ bdCommonAddr::bdCommonAddr
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,param_2);
-  bdAddr::bdAddr(&this->m_publicAddr,param_3);
-  this->m_natType = param_4;
+  bdFixedArray<bdAddr,5>::bdFixedArray<bdAddr,5>(&this->m_localAddrs,localAddrs);
+  bdAddr::bdAddr(&this->m_publicAddr,publicAddr);
+  this->m_natType = natType;
   this->m_isLoopback = false;
   this->m_platformID = BD_PLATFORM_ID_XBOXONE;
   bdRelayJoinData::bdRelayJoinData(&this->m_joinData);
-  bdHandleAssert(param_2->m_size != 0,"localAddrs.getSize() > 0",
+  bdHandleAssert(localAddrs->m_size != 0,"localAddrs.getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x5c,"Too few local addresses!");
-  bdHandleAssert(param_2->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
+  bdHandleAssert(localAddrs->m_size < 6,"localAddrs.getSize() <= BD_MAX_LOCAL_ADDRS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x5d,"Too many local addresses!");
   calculateHash(this);
-  if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
-    bVar4 = hasSameAddr((bdCommonAddr *)(param_1.m_ptr)->_padding_,this);
+  if ((bdCommonAddr *)(me.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
+    bVar4 = hasSameAddr((bdCommonAddr *)(me.m_ptr)->_padding_,this);
     if (bVar4) {
       this->m_isLoopback = true;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((me.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((me.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(me.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (me.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -446,33 +445,33 @@ bdCommonAddr::bdCommonAddr
 
 // 1435879C0  bdCommonAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:108)
 
-bdCommonAddr * __thiscall bdCommonAddr::bdCommonAddr(bdCommonAddr *this,bdAddr *param_1)
+bdCommonAddr * __thiscall bdCommonAddr::bdCommonAddr(bdCommonAddr *this,bdAddr *publicAddr)
 
 {
-  bool bVar1;
-  longlong lVar2;
+  bool expr;
+  longlong lVar1;
   bdAddr *this_00;
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   this_00 = (this->m_localAddrs).m_array;
-  lVar2 = 5;
+  lVar1 = 5;
   do {
     bdAddr::bdAddr(this_00);
     this_00 = this_00 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   (this->m_localAddrs).m_size = 0;
-  bdAddr::bdAddr(&this->m_publicAddr,param_1);
+  bdAddr::bdAddr(&this->m_publicAddr,publicAddr);
   this->m_natType = BD_NAT_OPEN;
   this->m_isLoopback = false;
   this->m_platformID = BD_PLATFORM_ID_XBOXONE;
   bdRelayJoinData::bdRelayJoinData(&this->m_joinData);
-  bVar1 = bdSockAddr::isValid(&param_1->m_address);
-  bdHandleAssert(bVar1,"publicAddr.getAddress().isValid()",
+  expr = bdSockAddr::isValid(&publicAddr->m_address);
+  bdHandleAssert(expr,"publicAddr.getAddress().isValid()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::bdCommonAddr",0x6d,"Address not valid!");
-  bdFixedArray<bdAddr,5>::pushBack(&this->m_localAddrs,param_1);
+  bdFixedArray<bdAddr,5>::pushBack(&this->m_localAddrs,publicAddr);
   calculateHash(this);
   return this;
 }
@@ -489,7 +488,7 @@ bdNATType __thiscall bdCommonAddr::getNATType(bdCommonAddr *this)
 
 // 143588E20  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:125)
 
-void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,uchar *param_1)
+void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,uchar *buffer)
 
 {
   bdNATType bVar1;
@@ -513,7 +512,7 @@ void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,uchar *param_1)
                      "bdFixedArray<T,MAX_SIZE>::operator[], rangeCheck() failed");
       this_00 = (this->m_localAddrs).m_array + uVar4;
 LAB_143588ead:
-      bVar2 = bdAddr::serialize(this_00,param_1,0x54,local_res8[0],local_res8);
+      bVar2 = bdAddr::serialize(this_00,buffer,0x54,local_res8[0],local_res8);
       if (!bVar2) goto LAB_143588ed2;
       bVar2 = true;
     }
@@ -528,12 +527,12 @@ LAB_143588ed2:
     uVar4 = uVar4 + 1;
   } while (uVar4 < 5);
   if (bVar2) {
-    bVar2 = bdAddr::serialize(&this->m_publicAddr,param_1,0x54,local_res8[0],local_res8);
+    bVar2 = bdAddr::serialize(&this->m_publicAddr,buffer,0x54,local_res8[0],local_res8);
     if (bVar2) {
       uVar5 = (ulonglong)local_res8[0];
       bVar1 = this->m_natType;
       uVar3 = local_res8[0] + 1;
-      if ((uVar3 < 0x55) || (param_1 == (uchar *)0x0)) {
+      if ((uVar3 < 0x55) || (buffer == (uchar *)0x0)) {
         bVar2 = true;
       }
       else {
@@ -544,21 +543,21 @@ LAB_143588ed2:
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (param_1 == (uchar *)0x0) {
+      if (buffer == (uchar *)0x0) {
 LAB_143588f81:
         if (0x54 < uVar3) goto LAB_143588f86;
       }
       else {
         if (uVar3 < 0x55) {
-          param_1[uVar5] = (char)bVar1;
+          buffer[uVar5] = (char)bVar1;
           goto LAB_143588f81;
         }
 LAB_143588f86:
-        if (param_1 != (uchar *)0x0) goto LAB_14358902d;
+        if (buffer != (uchar *)0x0) goto LAB_14358902d;
       }
       uVar5 = (ulonglong)local_res8[0];
       uVar3 = local_res8[0] + 4;
-      if ((uVar3 < 0x55) || (param_1 == (uchar *)0x0)) {
+      if ((uVar3 < 0x55) || (buffer == (uchar *)0x0)) {
         bVar2 = true;
       }
       else {
@@ -569,19 +568,19 @@ LAB_143588f86:
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (param_1 == (uchar *)0x0) {
+      if (buffer == (uchar *)0x0) {
 LAB_143588ff0:
         if (0x54 < uVar3) goto LAB_143588ff5;
       }
       else {
         if (uVar3 < 0x55) {
-          *(bdPlatformID *)(param_1 + uVar5) = this->m_platformID;
+          *(bdPlatformID *)(buffer + uVar5) = this->m_platformID;
           goto LAB_143588ff0;
         }
 LAB_143588ff5:
-        if (param_1 != (uchar *)0x0) goto LAB_14358902d;
+        if (buffer != (uchar *)0x0) goto LAB_14358902d;
       }
-      bVar2 = bdRelayJoinData::serialize(&this->m_joinData,param_1,0x54,local_res8[0],local_res8);
+      bVar2 = bdRelayJoinData::serialize(&this->m_joinData,buffer,0x54,local_res8[0],local_res8);
       if ((bVar2) && (local_res8[0] == 0x54)) {
         bVar2 = true;
         goto LAB_14358902f;
@@ -603,7 +602,7 @@ LAB_14358902f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,bdReference<bdBitBuffer> param_1)
+void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,bdReference<bdBitBuffer> buffer)
 
 {
   int *piVar1;
@@ -617,21 +616,21 @@ void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,bdReference<bdBitBuff
   
   local_88 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_80 = param_1.m_ptr;
+  local_80 = buffer.m_ptr;
   serialize(this,local_78);
-  bdBitBuffer::writeBits((bdBitBuffer *)(param_1.m_ptr)->_padding_,local_78,0x2a0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bdBitBuffer::writeBits((bdBitBuffer *)(buffer.m_ptr)->_padding_,local_78,0x2a0);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -644,7 +643,7 @@ void __thiscall bdCommonAddr::serialize(bdCommonAddr *this,bdReference<bdBitBuff
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCommonAddr::deserialize(bdCommonAddr *this,bdReference<bdCommonAddr> param_1,uchar *param_2)
+bdCommonAddr::deserialize(bdCommonAddr *this,bdReference<bdCommonAddr> me,uchar *buffer)
 
 {
   int *piVar1;
@@ -678,11 +677,11 @@ bdCommonAddr::deserialize(bdCommonAddr *this,bdReference<bdCommonAddr> param_1,u
   bVar7 = true;
   (this->m_localAddrs).m_size = 0;
   lVar13 = 5;
-  local_f0 = param_1.m_ptr;
+  local_f0 = me.m_ptr;
   do {
     bdAddr::bdAddr((bdAddr *)&local_e8.m_sockaddrStorage);
     if (bVar7) {
-      bVar7 = bdAddr::deserialize((bdAddr *)&local_e8.m_sockaddrStorage,param_2,0x54,local_108,
+      bVar7 = bdAddr::deserialize((bdAddr *)&local_e8.m_sockaddrStorage,buffer,0x54,local_108,
                                   &local_108);
       if (!bVar7) goto LAB_143588505;
       bVar7 = true;
@@ -734,15 +733,15 @@ LAB_143588505:
     lVar13 = lVar13 + -1;
   } while (lVar13 != 0);
   if (bVar7) {
-    bVar7 = bdAddr::deserialize(&this->m_publicAddr,param_2,0x54,local_108,&local_108);
+    bVar7 = bdAddr::deserialize(&this->m_publicAddr,buffer,0x54,local_108,&local_108);
     if (bVar7) {
       uVar9 = (ulonglong)local_108;
       uVar10 = local_108 + 1;
       uVar12 = '\0';
       local_108 = uVar10;
-      if (param_2 != (uchar *)0x0) {
+      if (buffer != (uchar *)0x0) {
         if (uVar10 < 0x55) {
-          local_104 = param_2[uVar9];
+          local_104 = buffer[uVar9];
           uVar12 = local_104;
         }
         else {
@@ -752,12 +751,12 @@ LAB_143588505:
                        "Not enough data left to read %u bytes.");
         }
       }
-      if ((uVar10 < 0x55) || (param_2 == (uchar *)0x0)) {
+      if ((uVar10 < 0x55) || (buffer == (uchar *)0x0)) {
         uVar11 = local_108 + 4;
         uVar10 = uVar11;
-        if (param_2 != (uchar *)0x0) {
+        if (buffer != (uchar *)0x0) {
           if (uVar11 < 0x55) {
-            local_100 = *(bdPlatformID *)(param_2 + local_108);
+            local_100 = *(bdPlatformID *)(buffer + local_108);
             this->m_platformID = local_100;
           }
           else {
@@ -770,14 +769,14 @@ LAB_143588505:
           }
         }
         local_108 = uVar10;
-        if ((uVar11 < 0x55) || (param_2 == (uchar *)0x0)) {
-          bVar7 = bdRelayJoinData::deserialize(&this->m_joinData,param_2,0x54,local_108,&local_108);
+        if ((uVar11 < 0x55) || (buffer == (uchar *)0x0)) {
+          bVar7 = bdRelayJoinData::deserialize(&this->m_joinData,buffer,0x54,local_108,&local_108);
           if (bVar7) {
             bVar7 = true;
             this->m_natType = (int)(char)uVar12;
             calculateHash(this);
-            if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
-              bVar8 = hasSameAddr((bdCommonAddr *)(param_1.m_ptr)->_padding_,this);
+            if ((bdCommonAddr *)(me.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
+              bVar8 = hasSameAddr((bdCommonAddr *)(me.m_ptr)->_padding_,this);
               if (bVar8) {
                 this->m_isLoopback = true;
                 goto LAB_14358868c;
@@ -792,18 +791,18 @@ LAB_143588505:
   }
   bVar7 = false;
 LAB_14358868c:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((me.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((me.m_ptr)->_padding_ + 8);
     iVar5 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar5 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(me.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (me.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -812,7 +811,7 @@ LAB_14358868c:
 
 // 143588D30  pushBack  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfixedarray.inl:189)
 
-void __thiscall bdFixedArray<bdAddr,5>::pushBack(bdFixedArray<bdAddr,5> *this,bdAddr *param_1)
+void __thiscall bdFixedArray<bdAddr,5>::pushBack(bdFixedArray<bdAddr,5> *this,bdAddr *element)
 
 {
   bdAddr *pbVar1;
@@ -831,46 +830,46 @@ void __thiscall bdFixedArray<bdAddr,5>::pushBack(bdFixedArray<bdAddr,5> *this,bd
                  ,"bdFixedArray<class bdAddr,5>::pushBack",0xbe,"Cannot add, too many elements");
   uVar4 = this->m_size;
   if (uVar4 < 5) {
-    lVar5 = (param_1->m_address).inUn.m_sockaddrStorage.__ss_align;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18);
+    lVar5 = (element->m_address).inUn.m_sockaddrStorage.__ss_align;
+    uVar6 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x10);
+    uVar7 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x18);
     pbVar1 = this->m_array + uVar4;
-    *(undefined8 *)&(pbVar1->m_address).inUn = *(undefined8 *)&(param_1->m_address).inUn;
+    *(undefined8 *)&(pbVar1->m_address).inUn = *(undefined8 *)&(element->m_address).inUn;
     (pbVar1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar5;
     *(undefined8 *)((longlong)&(pbVar1->m_address).inUn + 0x10) = uVar6;
     *(undefined8 *)((longlong)&(pbVar1->m_address).inUn + 0x18) = uVar7;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30);
-    uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38);
+    uVar6 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x28);
+    uVar7 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x30);
+    uVar8 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x38);
     puVar2 = (undefined8 *)((longlong)&this->m_array[uVar4].m_address.inUn + 0x20);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20);
+    *puVar2 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x20);
     puVar2[1] = uVar6;
     puVar2[2] = uVar7;
     puVar2[3] = uVar8;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50);
-    uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58);
+    uVar6 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x48);
+    uVar7 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x50);
+    uVar8 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x58);
     puVar2 = (undefined8 *)((longlong)&this->m_array[uVar4].m_address.inUn + 0x40);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40);
+    *puVar2 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x40);
     puVar2[1] = uVar6;
     puVar2[2] = uVar7;
     puVar2[3] = uVar8;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70);
-    uVar8 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78);
+    uVar6 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x68);
+    uVar7 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x70);
+    uVar8 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x78);
     puVar2 = (undefined8 *)((longlong)&this->m_array[uVar4].m_address.inUn + 0x60);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60);
+    *puVar2 = *(undefined8 *)((longlong)&(element->m_address).inUn + 0x60);
     puVar2[1] = uVar6;
     puVar2[2] = uVar7;
     puVar2[3] = uVar8;
-    uVar9 = (param_1->m_relayRoute).m_relayRoutingID;
-    uVar10 = *(undefined4 *)&(param_1->m_relayRoute).field_0xc;
+    uVar9 = (element->m_relayRoute).m_relayRoutingID;
+    uVar10 = *(undefined4 *)&(element->m_relayRoute).field_0xc;
     pbVar3 = &this->m_array[uVar4].m_relayRoute;
-    pbVar3->m_relayID = (param_1->m_relayRoute).m_relayID;
+    pbVar3->m_relayID = (element->m_relayRoute).m_relayID;
     pbVar3->m_relayRoutingID = uVar9;
     *(undefined4 *)&pbVar3->field_0xc = uVar10;
-    uVar10 = *(undefined4 *)&param_1->field_0x94;
-    this->m_array[uVar4].m_type = param_1->m_type;
+    uVar10 = *(undefined4 *)&element->field_0x94;
+    this->m_array[uVar4].m_type = element->m_type;
     *(undefined4 *)&this->m_array[uVar4].field_0x94 = uVar10;
     this->m_size = this->m_size + 1;
   }
@@ -885,7 +884,7 @@ void __thiscall bdFixedArray<bdAddr,5>::pushBack(bdFixedArray<bdAddr,5> *this,bd
 
 bool __thiscall
 bdCommonAddr::deserialize
-          (bdCommonAddr *this,bdReference<bdCommonAddr> param_1,bdReference<bdBitBuffer> param_2)
+          (bdCommonAddr *this,bdReference<bdCommonAddr> me,bdReference<bdBitBuffer> buffer)
 
 {
   int *piVar1;
@@ -901,73 +900,73 @@ bdCommonAddr::deserialize
   
   local_a8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_98 = param_1.m_ptr;
-  local_90 = param_2.m_ptr;
-  bVar4 = bdBitBuffer::readBits((bdBitBuffer *)(param_2.m_ptr)->_padding_,local_88,0x2a0);
+  local_98 = me.m_ptr;
+  local_90 = buffer.m_ptr;
+  bVar4 = bdBitBuffer::readBits((bdBitBuffer *)(buffer.m_ptr)->_padding_,local_88,0x2a0);
   if (bVar4) {
-    local_a8[0] = (param_1.m_ptr)->_padding_;
+    local_a8[0] = (me.m_ptr)->_padding_;
     if (local_a8[0] != 0) {
       LOCK();
       *(int *)(local_a8[0] + 8) = *(int *)(local_a8[0] + 8) + 1;
       UNLOCK();
     }
     bVar4 = deserialize(this,(bdCommonAddr *)local_a8,local_88);
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((me.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((me.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(me.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (me.m_ptr)->_padding_ = 0;
       }
     }
-    if ((param_2.m_ptr)->_padding_ != 0) {
+    if ((buffer.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_2.m_ptr)->_padding_ = 0;
+        (buffer.m_ptr)->_padding_ = 0;
       }
     }
   }
   else {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((me.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((me.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(me.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (me.m_ptr)->_padding_ = 0;
       }
     }
-    if ((param_2.m_ptr)->_padding_ != 0) {
+    if ((buffer.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_2.m_ptr)->_padding_ = 0;
+        (buffer.m_ptr)->_padding_ = 0;
       }
     }
     bVar4 = false;
@@ -978,26 +977,26 @@ bdCommonAddr::deserialize
 
 // 143588D10  hasSameRelay  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:229)
 
-bool __thiscall bdCommonAddr::hasSameRelay(bdCommonAddr *this,bdCommonAddr *param_1)
+bool __thiscall bdCommonAddr::hasSameRelay(bdCommonAddr *this,bdCommonAddr *other)
 
 {
   bool bVar1;
   
-  bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&param_1->m_joinData);
+  bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&other->m_joinData);
   return bVar1;
 }
 
 
 // 143588C20  hasSameAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:234)
 
-bool __thiscall bdCommonAddr::hasSameAddr(bdCommonAddr *this,bdCommonAddr *param_1)
+bool __thiscall bdCommonAddr::hasSameAddr(bdCommonAddr *this,bdCommonAddr *other)
 
 {
   bool bVar1;
   bdAddr *this_00;
   bdAddr *this_01;
   
-  if (this->m_hash == param_1->m_hash) {
+  if (this->m_hash == other->m_hash) {
     this_00 = &this->m_publicAddr;
     bVar1 = bdSockAddr::isValid(&this_00->m_address);
     if (!bVar1) {
@@ -1008,14 +1007,14 @@ bool __thiscall bdCommonAddr::hasSameAddr(bdCommonAddr *this,bdCommonAddr *param
         this_00 = bdFixedArray<bdAddr,5>::operator[](&this->m_localAddrs,0);
       }
     }
-    this_01 = &param_1->m_publicAddr;
+    this_01 = &other->m_publicAddr;
     bVar1 = bdSockAddr::isValid(&this_01->m_address);
     if (!bVar1) {
-      if ((param_1->m_localAddrs).m_size == 0) {
+      if ((other->m_localAddrs).m_size == 0) {
         this_01 = &BD_CA_INVALID_ADDR;
       }
       else {
-        this_01 = bdFixedArray<bdAddr,5>::operator[](&param_1->m_localAddrs,0);
+        this_01 = bdFixedArray<bdAddr,5>::operator[](&other->m_localAddrs,0);
       }
     }
     bVar1 = bdSockAddr::compare(&this_00->m_address,&this_01->m_address,true);
@@ -1027,14 +1026,14 @@ bool __thiscall bdCommonAddr::hasSameAddr(bdCommonAddr *this,bdCommonAddr *param
 
 // 143588000  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:252)
 
-bool __thiscall bdCommonAddr::operator==(bdCommonAddr *this,bdCommonAddr *param_1)
+bool __thiscall bdCommonAddr::operator==(bdCommonAddr *this,bdCommonAddr *other)
 
 {
   bool bVar1;
   
-  bVar1 = hasSameAddr(this,param_1);
+  bVar1 = hasSameAddr(this,other);
   if (bVar1) {
-    bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&param_1->m_joinData);
+    bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&other->m_joinData);
     if (bVar1) {
       return true;
     }
@@ -1045,14 +1044,14 @@ bool __thiscall bdCommonAddr::operator==(bdCommonAddr *this,bdCommonAddr *param_
 
 // 143588060  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:257)
 
-bool __thiscall bdCommonAddr::operator!=(bdCommonAddr *this,bdCommonAddr *param_1)
+bool __thiscall bdCommonAddr::operator!=(bdCommonAddr *this,bdCommonAddr *other)
 
 {
   bool bVar1;
   
-  bVar1 = hasSameAddr(this,param_1);
+  bVar1 = hasSameAddr(this,other);
   if (bVar1) {
-    bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&param_1->m_joinData);
+    bVar1 = bdRelayJoinData::isSameRoute(&this->m_joinData,&other->m_joinData);
     if (bVar1) {
       return false;
     }
@@ -1063,10 +1062,10 @@ bool __thiscall bdCommonAddr::operator!=(bdCommonAddr *this,bdCommonAddr *param_
 
 // 143588140  operator<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:262)
 
-bool __thiscall bdCommonAddr::operator<(bdCommonAddr *this,bdCommonAddr *param_1)
+bool __thiscall bdCommonAddr::operator<(bdCommonAddr *this,bdCommonAddr *other)
 
 {
-  return this->m_hash < param_1->m_hash;
+  return this->m_hash < other->m_hash;
 }
 
 
@@ -1157,24 +1156,24 @@ bdCommonAddr::getLocalAddrsArray(bdCommonAddr *this,bdArray<bdAddr> *__return_st
 
 // 143588980  getLocalAddrByIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:289)
 
-bdAddr * __thiscall bdCommonAddr::getLocalAddrByIndex(bdCommonAddr *this,uint param_1)
+bdAddr * __thiscall bdCommonAddr::getLocalAddrByIndex(bdCommonAddr *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_localAddrs).m_size,"rangeCheck(index)",
+  bdHandleAssert(index < (this->m_localAddrs).m_size,"rangeCheck(index)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfixedarray.inl"
                  ,"bdFixedArray<class bdAddr,5>::operator []",0x4d,
                  "bdFixedArray<T,MAX_SIZE>::operator[], rangeCheck() failed");
-  return (this->m_localAddrs).m_array + param_1;
+  return (this->m_localAddrs).m_array + index;
 }
 
 
 // 1435891D0  setNATType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:295)
 
-void __thiscall bdCommonAddr::setNATType(bdCommonAddr *this,bdNATType param_1)
+void __thiscall bdCommonAddr::setNATType(bdCommonAddr *this,bdNATType natType)
 
 {
-  if (param_1 < BD_NAT_COUNT) {
-    this->m_natType = param_1;
+  if (natType < BD_NAT_COUNT) {
+    this->m_natType = natType;
     bdLogMessage(BD_LOG_WARNING,"warn/","warn",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddr.cpp"
                  ,"bdCommonAddr::setNATType",299,
@@ -1192,10 +1191,10 @@ void __thiscall bdCommonAddr::setNATType(bdCommonAddr *this,bdNATType param_1)
 
 // 143589280  setRelayJoinData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddr.cpp:309)
 
-void __thiscall bdCommonAddr::setRelayJoinData(bdCommonAddr *this,bdRelayJoinData *param_1)
+void __thiscall bdCommonAddr::setRelayJoinData(bdCommonAddr *this,bdRelayJoinData *joinData)
 
 {
-  bdRelayJoinData::operator=(&this->m_joinData,param_1);
+  bdRelayJoinData::operator=(&this->m_joinData,joinData);
   return;
 }
 

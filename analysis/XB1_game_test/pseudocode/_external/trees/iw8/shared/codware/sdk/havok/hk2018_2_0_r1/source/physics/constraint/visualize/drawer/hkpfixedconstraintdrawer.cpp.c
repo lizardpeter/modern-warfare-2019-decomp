@@ -4,29 +4,31 @@
 
 void __thiscall
 hkpFixedConstraintDrawer::drawConstraint
-          (hkpFixedConstraintDrawer *this,hkpFixedConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpFixedConstraintDrawer *this,hkpFixedConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   hkDebugDisplayHandler *phVar1;
-  ulong64 uVar2;
-  int iVar3;
+  ulong64 id_00;
+  int tag_00;
   
-  phVar1 = param_4;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  phVar1 = displayHandler;
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x50,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)&this->field_0x50,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x40,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  iVar3 = param_6;
-  uVar2 = param_5;
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,uVar2,iVar3);
+            ((hkVector4f *)&this->field_0x40,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  tag_00 = tag;
+  id_00 = id;
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id_00,tag_00);
   (**(code **)(*(longlong *)phVar1 + 0xb0))
-            (phVar1,&param_4,uVar2,&this->field_0x40,&this->field_0x50,0xffff0000,iVar3);
+            (phVar1,&displayHandler,id_00,&this->field_0x40,&this->field_0x50,0xffff0000,tag_00);
   return;
 }
 

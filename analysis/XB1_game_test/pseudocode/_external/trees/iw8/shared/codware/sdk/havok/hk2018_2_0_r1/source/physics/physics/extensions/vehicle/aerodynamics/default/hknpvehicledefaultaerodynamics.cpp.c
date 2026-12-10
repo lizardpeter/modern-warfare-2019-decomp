@@ -26,11 +26,12 @@ hknpVehicleDefaultAerodynamics::hknpVehicleDefaultAerodynamics(hknpVehicleDefaul
 
 float __thiscall
 hknpVehicleDefaultAerodynamics::calcAerodynamicDrag
-          (hknpVehicleDefaultAerodynamics *this,float param_1)
+          (hknpVehicleDefaultAerodynamics *this,float forwardVelocity)
 
 {
-  return ABS(param_1) * this->m_airDensity * -0.5 * this->m_dragCoefficient * this->m_frontalArea *
-         param_1;
+  return ABS(forwardVelocity) *
+         this->m_airDensity * -0.5 * this->m_dragCoefficient * this->m_frontalArea * forwardVelocity
+  ;
 }
 
 
@@ -38,11 +39,11 @@ hknpVehicleDefaultAerodynamics::calcAerodynamicDrag
 
 float __thiscall
 hknpVehicleDefaultAerodynamics::calcAerodynamicLift
-          (hknpVehicleDefaultAerodynamics *this,float param_1)
+          (hknpVehicleDefaultAerodynamics *this,float forwardVelocity)
 
 {
-  return this->m_airDensity * 0.5 * this->m_liftCoefficient * this->m_frontalArea * param_1 *
-         param_1;
+  return this->m_airDensity * 0.5 * this->m_liftCoefficient * this->m_frontalArea * forwardVelocity
+         * forwardVelocity;
 }
 
 
@@ -51,8 +52,8 @@ hknpVehicleDefaultAerodynamics::calcAerodynamicLift
 
 void __thiscall
 hknpVehicleDefaultAerodynamics::calcAerodynamics
-          (hknpVehicleDefaultAerodynamics *this,float param_1,hknpVehicleInstance *param_2,
-          AerodynamicsDragOutput *param_3)
+          (hknpVehicleDefaultAerodynamics *this,float deltaTime,hknpVehicleInstance *vehicle,
+          AerodynamicsDragOutput *dragInfoOut)
 
 {
   undefined1 auVar1 [16];
@@ -83,14 +84,14 @@ hknpVehicleDefaultAerodynamics::calcAerodynamics
   float fVar25;
   
   auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_1;
-  pfVar2 = (float *)(**(code **)((longlong)*param_2->m_world + 0x68))
-                              (param_2->m_world,auVar11._0_8_);
+  auVar11._0_4_ = deltaTime;
+  pfVar2 = (float *)(**(code **)((longlong)*vehicle->m_world + 0x68))
+                              (vehicle->m_world,auVar11._0_8_);
   fVar17 = *pfVar2;
   fVar18 = pfVar2[1];
   fVar19 = pfVar2[2];
   fVar14 = pfVar2[3];
-  auVar7 = *(undefined1 (*) [16])&(param_2->m_data->m_chassisOrientation).field_0x10;
+  auVar7 = *(undefined1 (*) [16])&(vehicle->m_data->m_chassisOrientation).field_0x10;
   fVar9 = pfVar2[4];
   fVar12 = pfVar2[5];
   fVar13 = pfVar2[6];
@@ -99,7 +100,7 @@ hknpVehicleDefaultAerodynamics::calcAerodynamics
   fVar23 = pfVar2[9];
   fVar24 = pfVar2[10];
   fVar25 = pfVar2[0xb];
-  auVar16 = ZEXT1664(*(undefined1 (*) [16])&param_2->m_data->m_chassisOrientation);
+  auVar16 = ZEXT1664(*(undefined1 (*) [16])&vehicle->m_data->m_chassisOrientation);
   auVar1 = vshufps_avx(auVar7,auVar7,0);
   auVar6 = vshufps_avx(auVar7,auVar7,0x55);
   auVar7 = vshufps_avx(auVar7,auVar7,0xaa);
@@ -111,10 +112,10 @@ hknpVehicleDefaultAerodynamics::calcAerodynamics
                                                  auVar7._4_4_ * fVar23,
                                                  auVar1._0_4_ * fVar17 + auVar6._0_4_ * fVar9 +
                                                  auVar7._0_4_ * fVar22))));
-  lVar3 = (**(code **)((longlong)*param_2->m_world + 0x68))
-                    (param_2->m_world,(int)param_2->_padding_);
-  lVar3 = (**(code **)((longlong)*param_2->m_world + 200))
-                    (param_2->m_world,*(undefined4 *)(lVar3 + 0x40));
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 0x68))
+                    (vehicle->m_world,(int)vehicle->_padding_);
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 200))
+                    (vehicle->m_world,*(undefined4 *)(lVar3 + 0x40));
   auVar7 = vdpps_avx(*(undefined1 (*) [16])(lVar3 + 0x40),auVar20._0_16_,0x7f);
   auVar11 = ZEXT1664(auVar7);
   uVar4 = (**(code **)(this->_padding_ + 0x20))(this,auVar7._0_8_);
@@ -139,10 +140,10 @@ hknpVehicleDefaultAerodynamics::calcAerodynamics
            auVar10._8_4_ * auVar20._8_4_;
   fVar14 = (auVar7._12_4_ * fVar14 + auVar1._12_4_ * fVar21 + auVar8._12_4_ * fVar25) *
            auVar6._12_4_ + auVar10._12_4_ * auVar20._12_4_;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[0] = fVar9;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[1] = fVar12;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[2] = fVar13;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[3] = fVar14;
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[0] = fVar9;
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[1] = fVar12;
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[2] = fVar13;
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[3] = fVar14;
   auVar7._8_8_ = 0;
   auVar7._0_8_ = *(ulonglong *)(lVar3 + 0x20);
   auVar7 = vpunpcklwd_avx((undefined1  [16])0x0,auVar7);
@@ -157,16 +158,16 @@ hknpVehicleDefaultAerodynamics::calcAerodynamics
   fVar17 = (this->m_extraGravityws).m_quad.m128_f32[1];
   fVar18 = (this->m_extraGravityws).m_quad.m128_f32[2];
   fVar19 = (this->m_extraGravityws).m_quad.m128_f32[3];
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[0] =
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[0] =
        (float)(~auVar7._0_4_ & (uint)(auVar6._0_4_ * auVar1._0_4_)) *
        (this->m_extraGravityws).m_quad.m128_f32[0] + fVar9;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[1] =
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[1] =
        (float)(~auVar7._4_4_ & (uint)(auVar6._4_4_ * auVar1._4_4_)) * fVar17 + fVar12;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[2] =
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[2] =
        (float)(~auVar7._8_4_ & (uint)(auVar6._8_4_ * auVar1._8_4_)) * fVar18 + fVar13;
-  (param_3->m_aerodynamicsForce).m_quad.m128_f32[3] =
+  (dragInfoOut->m_aerodynamicsForce).m_quad.m128_f32[3] =
        (float)(~auVar7._12_4_ & (uint)(auVar6._12_4_ * auVar1._12_4_)) * fVar19 + fVar14;
-  (param_3->m_aerodynamicsTorque).m_quad = (__m128)(ZEXT416(0) << 0x20);
+  (dragInfoOut->m_aerodynamicsTorque).m_quad = (__m128)(ZEXT416(0) << 0x20);
   return;
 }
 

@@ -5,13 +5,15 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_Macroclut_GetDaltonizeMatrix(GfxDaltonizeOptions *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl
+R_Macroclut_GetDaltonizeMatrix
+          (GfxDaltonizeOptions *daltonizeMode,tmat33_t<vec3_t> *outDaltonizeMatrix)
 
 {
   GfxDaltonizeType GVar1;
-  tmat33_t<vec3_t> *ptVar2;
-  tmat33_t<vec3_t> *ptVar3;
-  tmat33_t<vec3_t> *ptVar4;
+  tmat33_t<vec3_t> *a;
+  tmat33_t<vec3_t> *in1;
+  tmat33_t<vec3_t> *in1_00;
   undefined1 auStackY_248 [32];
   tmat33_t<vec3_t> local_218;
   tmat33_t<vec3_t> local_1f0;
@@ -31,36 +33,36 @@ void __cdecl R_Macroclut_GetDaltonizeMatrix(GfxDaltonizeOptions *param_1,tmat33_
   MatrixMultiply(&matBT2020FromLMS,correctionMatsLMS,&local_a8);
   MatrixMultiply(&matBT2020FromLMS,correctionMatsLMS + 1,&local_84);
   MatrixMultiply(&matBT2020FromLMS,correctionMatsLMS + 2,&local_60);
-  GVar1 = param_1->m_correctionMode;
-  ptVar3 = &identityMatrix33;
+  GVar1 = daltonizeMode->m_correctionMode;
+  in1 = &identityMatrix33;
   if (GVar1 == R_DALTONIZE_NONE) {
-    if (param_1->m_correctionScale != 0.0) {
+    if (daltonizeMode->m_correctionScale != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_macroclut.cpp",0x59,
                          ASSERT_TYPE_ASSERT,
                          "(correctionType != R_DALTONIZE_NONE || correctionScale == 0.0f)","%s");
     }
-    ptVar4 = &identityMatrix33;
-    ptVar2 = &identityMatrix33;
+    in1_00 = &identityMatrix33;
+    a = &identityMatrix33;
   }
   else {
-    ptVar4 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
-    ptVar2 = (tmat33_t<vec3_t> *)(local_d8 + (ulonglong)GVar1 * 0x24 + 0xc);
+    in1_00 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
+    a = (tmat33_t<vec3_t> *)(local_d8 + (ulonglong)GVar1 * 0x24 + 0xc);
   }
-  if (param_1->m_simulationMode != R_DALTONIZE_NONE) {
-    ptVar3 = (tmat33_t<vec3_t> *)
-             ((longlong)&matBT2020FromLMS + (ulonglong)param_1->m_simulationMode * 0x24 + 0xc);
+  if (daltonizeMode->m_simulationMode != R_DALTONIZE_NONE) {
+    in1 = (tmat33_t<vec3_t> *)
+          ((longlong)&matBT2020FromLMS + (ulonglong)daltonizeMode->m_simulationMode * 0x24 + 0xc);
   }
-  MatrixMultiplyUniformScale(ptVar2,param_1->m_correctionScale,&local_1a0);
+  MatrixMultiplyUniformScale(a,daltonizeMode->m_correctionScale,&local_1a0);
   MatrixMultiply(&matLMSFromBT2020,&matBT2020FromBT709,&local_218);
-  MatrixMultiply(ptVar4,&local_218,&local_1f0);
+  MatrixMultiply(in1_00,&local_218,&local_1f0);
   MatrixSub(&local_218,&local_1f0,&local_1c8);
   MatrixMultiply(&local_1a0,&local_1c8,&local_178);
   MatrixAdd(&matBT2020FromBT709,&local_178,&local_150);
   MatrixMultiply(&matLMSFromBT2020,&local_150,&local_128);
-  MatrixMultiply(ptVar3,&local_128,&local_100);
+  MatrixMultiply(in1,&local_128,&local_100);
   MatrixMultiply(&matBT2020FromLMS,&local_100,(tmat33_t<vec3_t> *)local_d8);
-  MatrixMultiply(&matBT709FromBT2020,(tmat33_t<vec3_t> *)local_d8,param_2);
+  MatrixMultiply(&matBT709FromBT2020,(tmat33_t<vec3_t> *)local_d8,outDaltonizeMatrix);
   return;
 }
 

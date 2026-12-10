@@ -5,16 +5,16 @@
 
 void __thiscall
 hkBaseSystem::InitNode::internalConstruct
-          (InitNode *this,char *param_1,_func___cdecl_hkResult_void_ptr *param_2,
-          _func___cdecl_hkResult_void_ptr *param_3,void *param_4,bool param_5)
+          (InitNode *this,char *name,_func___cdecl_hkResult_void_ptr *initfunc,
+          _func___cdecl_hkResult_void_ptr *quitfunc,void *arg,bool reg)
 
 {
-  this->m_arg = param_4;
-  this->m_name = param_1;
-  this->m_initFunction = param_2;
-  this->m_quitFunction = param_3;
+  this->m_arg = arg;
+  this->m_name = name;
+  this->m_initFunction = initfunc;
+  this->m_quitFunction = quitfunc;
   this->m_next = (InitNode *)0x0;
-  if (param_5) {
+  if (reg) {
     this->m_next = s_listHead;
     s_listHead = this;
   }
@@ -24,12 +24,12 @@ hkBaseSystem::InitNode::internalConstruct
 
 // 142B231B0  InitList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.hxx:32)
 
-InitList * __thiscall hkBaseSystem::InitList::InitList(InitList *this,char *param_1,bool param_2)
+InitList * __thiscall hkBaseSystem::InitList::InitList(InitList *this,char *name,bool reg)
 
 {
-  InitNode::internalConstruct
-            ((InitNode *)this,param_1,initNodes,quitNodes,&InitNode::s_listHead,false);
-  if (param_2) {
+  InitNode::internalConstruct((InitNode *)this,name,initNodes,quitNodes,&InitNode::s_listHead,false)
+  ;
+  if (reg) {
     registerInitList(this);
   }
   return this;
@@ -40,22 +40,22 @@ InitList * __thiscall hkBaseSystem::InitList::InitList(InitList *this,char *para
 
 hkResult __cdecl
 hkSingletonUtil::quit<_anonymous_namespace_::ErrorReport>
-          (hkRefPtr<_anonymous_namespace_::ErrorReport> *param_1)
+          (hkRefPtr<_anonymous_namespace_::ErrorReport> *ptr)
 
 {
   ErrorReport *this;
   ErrorReport *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (ErrorReport *)0x0;
   if (this != (ErrorReport *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (ErrorReport *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (ErrorReport *)0x0;
+  ptr->m_ptr = (ErrorReport *)0x0;
   if (this != (ErrorReport *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -89,14 +89,14 @@ void __cdecl `dynamic_initializer_for_'`anonymous_namespace'::ErrorReport::singl
 // 142B232F0  error  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:65)
 // global singleton 1564acce0 HighGlobal RefPtrNoDtor<`anonymous_namespace'::ErrorReport> (8)
 
-void __cdecl hkBaseSystem::error(char *param_1,void *param_2)
+void __cdecl hkBaseSystem::error(char *s,void *__formal)
 
 {
   if (*(code **)((longlong)ErrorReport::singleton + 0x18) != (code *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142b23304. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)ErrorReport::singleton + 0x18))
-              (param_1,*(undefined8 *)((longlong)ErrorReport::singleton + 0x20));
+              (s,*(undefined8 *)((longlong)ErrorReport::singleton + 0x20));
     return;
   }
   return;
@@ -152,7 +152,7 @@ void __cdecl _dynamic_initializer_for__s_initList__(void)
 // 142B23940  registerInitList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:98)
 // global s_initList 1564acd30 HighGlobal undefined8 (8)
 
-void __cdecl hkBaseSystem::registerInitList(InitList *param_1)
+void __cdecl hkBaseSystem::registerInitList(InitList *single)
 
 {
   longlong lVar1;
@@ -164,17 +164,17 @@ void __cdecl hkBaseSystem::registerInitList(InitList *param_1)
       lVar2 = lVar1;
       lVar1 = *(longlong *)(lVar2 + 0x20);
     } while (lVar1 != 0);
-    *(InitList **)(lVar2 + 0x20) = param_1;
+    *(InitList **)(lVar2 + 0x20) = single;
     return;
   }
-  s_initList._32_8_ = param_1;
+  s_initList._32_8_ = single;
   return;
 }
 
 
 // 142B239E0  unregisterInitList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:112)
 
-void __cdecl hkBaseSystem::unregisterInitList(InitList *param_1)
+void __cdecl hkBaseSystem::unregisterInitList(InitList *single)
 
 {
   InitList *pIVar1;
@@ -183,7 +183,7 @@ void __cdecl hkBaseSystem::unregisterInitList(InitList *param_1)
   pIVar2 = &s_initList;
   do {
     pIVar1 = *(InitList **)&pIVar2->field_0x20;
-    if (pIVar1 == param_1) {
+    if (pIVar1 == single) {
       *(undefined8 *)&pIVar2->field_0x20 = 0;
       return;
     }
@@ -195,7 +195,7 @@ void __cdecl hkBaseSystem::unregisterInitList(InitList *param_1)
 
 // 142B234D0  initNodes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:129)
 
-hkResult __cdecl hkBaseSystem::initNodes(InitNode **param_1)
+hkResult __cdecl hkBaseSystem::initNodes(InitNode **addrHead)
 
 {
   hkResult hVar1;
@@ -210,7 +210,7 @@ hkResult __cdecl hkBaseSystem::initNodes(InitNode **param_1)
   uint local_20;
   uint local_1c;
   
-  pIVar4 = *param_1;
+  pIVar4 = *addrHead;
   local_28 = (void *)0x0;
   local_20 = 0;
   local_1c = 0x80000000;
@@ -226,17 +226,17 @@ hkResult __cdecl hkBaseSystem::initNodes(InitNode **param_1)
         *(InitNode **)((longlong)local_28 + (longlong)(int)local_20 * 8) = this;
         local_20 = local_20 + 1;
         pIVar3 = this->m_next;
-        (*param_1)->m_next = (InitNode *)0x0;
+        (*addrHead)->m_next = (InitNode *)0x0;
         if (pIVar3 == (InitNode *)0x0) {
-          *param_1 = pIVar4;
+          *addrHead = pIVar4;
           pIVar4->m_next = (InitNode *)0x0;
           break;
         }
-        *param_1 = pIVar3;
+        *addrHead = pIVar3;
       }
       else {
-        param_1 = &this->m_next;
-        pIVar3 = *param_1;
+        addrHead = &this->m_next;
+        pIVar3 = *addrHead;
         pIVar4 = this;
       }
       this = pIVar3;
@@ -249,8 +249,8 @@ hkResult __cdecl hkBaseSystem::initNodes(InitNode **param_1)
           pIVar4 = *(InitNode **)((longlong)local_28 + lVar5 * 8);
           hVar1 = InitNode::init(pIVar4);
           if (-1 < *(int *)CONCAT44(extraout_var_00,hVar1.m_code)) {
-            *param_1 = pIVar4;
-            param_1 = &pIVar4->m_next;
+            *addrHead = pIVar4;
+            addrHead = &pIVar4->m_next;
             local_20 = local_20 - 1;
             if (local_20 != uVar2) {
               *(undefined8 *)((longlong)local_28 + lVar5 * 8) =
@@ -275,7 +275,7 @@ hkResult __cdecl hkBaseSystem::initNodes(InitNode **param_1)
 
 // 142B237F0  quitNodes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:189)
 
-hkResult __cdecl hkBaseSystem::quitNodes(InitNode **param_1)
+hkResult __cdecl hkBaseSystem::quitNodes(InitNode **head)
 
 {
   InitNode *pIVar1;
@@ -285,7 +285,7 @@ hkResult __cdecl hkBaseSystem::quitNodes(InitNode **param_1)
   uint local_10;
   uint local_c;
   
-  pIVar1 = *param_1;
+  pIVar1 = *head;
   local_18 = (void *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
@@ -316,24 +316,24 @@ hkResult __cdecl hkBaseSystem::quitNodes(InitNode **param_1)
 // 142B23980  s_moveToFront  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:204)
 // global s_listHead 1564accd0 HighGlobal InitNode * (8)
 
-void __cdecl s_moveToFront(InitNode *param_1)
+void __cdecl s_moveToFront(InitNode *newHead)
 
 {
   InitNode *pIVar1;
   InitNode *pIVar2;
   
-  if ((hkBaseSystem::InitNode::s_listHead != param_1) &&
+  if ((hkBaseSystem::InitNode::s_listHead != newHead) &&
      (pIVar2 = hkBaseSystem::InitNode::s_listHead,
      hkBaseSystem::InitNode::s_listHead != (InitNode *)0x0)) {
-    while (pIVar1 = pIVar2->m_next, pIVar1 != param_1) {
+    while (pIVar1 = pIVar2->m_next, pIVar1 != newHead) {
       pIVar2 = pIVar1;
       if (pIVar1 == (InitNode *)0x0) {
         return;
       }
     }
     pIVar2->m_next = pIVar1->m_next;
-    param_1->m_next = hkBaseSystem::InitNode::s_listHead;
-    hkBaseSystem::InitNode::s_listHead = param_1;
+    newHead->m_next = hkBaseSystem::InitNode::s_listHead;
+    hkBaseSystem::InitNode::s_listHead = newHead;
   }
   return;
 }
@@ -346,8 +346,8 @@ void __cdecl s_moveToFront(InitNode *param_1)
 // global singleton 1564acce0 HighGlobal RefPtrNoDtor<`anonymous_namespace'::ErrorReport> (8)
 
 hkResult __cdecl
-hkBaseSystem::init(hkMemoryRouter *param_1,_func___cdecl_void_char_ptr_void_ptr *param_2,
-                  void *param_3)
+hkBaseSystem::init(hkMemoryRouter *memoryRouter,
+                  _func___cdecl_void_char_ptr_void_ptr *errorReportFunction,void *errorReportObject)
 
 {
   RefPtrNoDtor<_anonymous_namespace_::ErrorReport> RVar1;
@@ -358,7 +358,7 @@ hkBaseSystem::init(hkMemoryRouter *param_1,_func___cdecl_void_char_ptr_void_ptr 
   
   if (hkBaseSystemIsInitialized.m_bool == '\0') {
     hkThreadLocalStorage::init();
-    initThread(param_1);
+    initThread(memoryRouter);
     pIVar2 = hkLog::Detail::getGlobalInitNode();
     s_moveToFront(pIVar2);
     s_moveToFront(&hkErrorRouter::singletonEntry);
@@ -380,8 +380,8 @@ hkBaseSystem::init(hkMemoryRouter *param_1,_func___cdecl_void_char_ptr_void_ptr 
       *(undefined8 *)((longlong)RVar4 + 8) = 0;
       *(undefined4 *)((longlong)RVar4 + 0x10) = 0x1ffff;
       *(undefined ***)RVar4 = _anon_9C22A910::ErrorReport::vftable;
-      *(_func___cdecl_void_char_ptr_void_ptr **)((longlong)RVar4 + 0x18) = param_2;
-      *(void **)((longlong)RVar4 + 0x20) = param_3;
+      *(_func___cdecl_void_char_ptr_void_ptr **)((longlong)RVar4 + 0x18) = errorReportFunction;
+      *(void **)((longlong)RVar4 + 0x20) = errorReportObject;
     }
     RVar1 = ErrorReport::singleton;
     if ((RVar4 != ErrorReport::singleton) &&
@@ -405,12 +405,12 @@ hkBaseSystem::init(hkMemoryRouter *param_1,_func___cdecl_void_char_ptr_void_ptr 
 // 142B23690  initThread  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/hkbasesystem.cpp:258)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 
-hkResult __cdecl hkBaseSystem::initThread(hkMemoryRouter *param_1)
+hkResult __cdecl hkBaseSystem::initThread(hkMemoryRouter *memoryRouter)
 
 {
   hkThreadLocalStorage::initThread();
   TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  hkMemoryRouter::replaceInstance(param_1);
+  hkMemoryRouter::replaceInstance(memoryRouter);
   hkMonitorStream::init();
   return (hkResult)0;
 }

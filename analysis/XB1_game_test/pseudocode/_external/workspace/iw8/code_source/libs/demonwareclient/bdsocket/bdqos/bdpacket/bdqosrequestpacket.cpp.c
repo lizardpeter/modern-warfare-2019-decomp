@@ -3,14 +3,14 @@
 // 143759FC0  bdQoSRequestPacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdpacket/bdqosrequestpacket.cpp:18)
 
 bdQoSRequestPacket * __thiscall
-bdQoSRequestPacket::bdQoSRequestPacket(bdQoSRequestPacket *this,uint param_1,uint param_2)
+bdQoSRequestPacket::bdQoSRequestPacket(bdQoSRequestPacket *this,uint secid,uint id)
 
 {
   ulong64 uVar1;
   
   this->m_type = '(';
-  this->m_id = param_2;
-  this->m_secid = param_1;
+  this->m_id = id;
+  this->m_secid = secid;
   this->m_requestingData = false;
   uVar1 = bdPlatformTiming::getHiResTimeStamp();
   this->m_timestamp = uVar1;
@@ -70,10 +70,10 @@ uint __thiscall bdQoSRequestPacket::getSecId(bdQoSRequestPacket *this)
 
 // 14375A540  setRequestingData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdpacket/bdqosrequestpacket.cpp:52)
 
-void __thiscall bdQoSRequestPacket::setRequestingData(bdQoSRequestPacket *this,bool param_1)
+void __thiscall bdQoSRequestPacket::setRequestingData(bdQoSRequestPacket *this,bool requestingData)
 
 {
-  this->m_requestingData = param_1;
+  this->m_requestingData = requestingData;
   return;
 }
 
@@ -91,16 +91,16 @@ bool __thiscall bdQoSRequestPacket::getRequestingData(bdQoSRequestPacket *this)
 
 bool __thiscall
 bdQoSRequestPacket::serialize
-          (bdQoSRequestPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdQoSRequestPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if ((size < uVar2) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -109,22 +109,22 @@ bdQoSRequestPacket::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14375a362:
-    if (param_2 < uVar2) goto LAB_14375a366;
+    if (size < uVar2) goto LAB_14375a366;
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_type;
+    if (uVar2 <= size) {
+      *(uchar *)((longlong)data + (ulonglong)offset) = this->m_type;
       goto LAB_14375a362;
     }
 LAB_14375a366:
-    if (param_1 != (void *)0x0) goto LAB_14375a497;
+    if (data != (void *)0x0) goto LAB_14375a497;
   }
-  uVar2 = *param_4;
+  uVar2 = *newOffset;
   uVar3 = uVar2 + 8;
-  *param_4 = uVar3;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar3;
+  if ((size < uVar3) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -133,27 +133,27 @@ LAB_14375a366:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14375a3e0:
-    if (param_2 < uVar3) goto LAB_14375a3e4;
+    if (size < uVar3) goto LAB_14375a3e4;
   }
   else {
-    if (uVar3 <= param_2) {
-      *(ulong64 *)((longlong)param_1 + (ulonglong)uVar2) = this->m_timestamp;
+    if (uVar3 <= size) {
+      *(ulong64 *)((longlong)data + (ulonglong)uVar2) = this->m_timestamp;
       goto LAB_14375a3e0;
     }
 LAB_14375a3e4:
-    if (param_1 != (void *)0x0) goto LAB_14375a497;
+    if (data != (void *)0x0) goto LAB_14375a497;
   }
-  bVar1 = bdBytePacker::appendBasicType<unsigned_int>(param_1,param_2,*param_4,param_4,&this->m_id);
+  bVar1 = bdBytePacker::appendBasicType<unsigned_int>(data,size,*newOffset,newOffset,&this->m_id);
   if ((!bVar1) ||
      (bVar1 = bdBytePacker::appendBasicType<unsigned_int>
-                        (param_1,param_2,*param_4,param_4,&this->m_secid), !bVar1))
+                        (data,size,*newOffset,newOffset,&this->m_secid), !bVar1))
   goto LAB_14375a497;
-  uVar2 = *param_4;
+  uVar2 = *newOffset;
   uVar3 = uVar2 + 1;
-  *param_4 = uVar3;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar3;
+  if ((size < uVar3) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -162,21 +162,21 @@ LAB_14375a3e4:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14375a48a:
-    if (uVar3 <= param_2) {
+    if (uVar3 <= size) {
       return true;
     }
   }
-  else if (uVar3 <= param_2) {
-    *(bool *)((longlong)param_1 + (ulonglong)uVar2) = this->m_requestingData;
+  else if (uVar3 <= size) {
+    *(bool *)((longlong)data + (ulonglong)uVar2) = this->m_requestingData;
     goto LAB_14375a48a;
   }
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
     return true;
   }
 LAB_14375a497:
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -185,65 +185,65 @@ LAB_14375a497:
 
 bool __thiscall
 bdQoSRequestPacket::deserialize
-          (bdQoSRequestPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdQoSRequestPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if (data != (void *)0x0) {
+    if (size < uVar2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      this->m_type = *(uchar *)((longlong)param_1 + (ulonglong)param_3);
+      this->m_type = *(uchar *)((longlong)data + (ulonglong)offset);
     }
   }
-  if ((uVar2 <= param_2) || (param_1 == (void *)0x0)) {
-    uVar2 = *param_4;
+  if ((uVar2 <= size) || (data == (void *)0x0)) {
+    uVar2 = *newOffset;
     uVar3 = uVar2 + 8;
-    *param_4 = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    *newOffset = uVar3;
+    if (data != (void *)0x0) {
+      if (size < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_timestamp = *(ulong64 *)((ulonglong)uVar2 + (longlong)param_1);
+        this->m_timestamp = *(ulong64 *)((ulonglong)uVar2 + (longlong)data);
       }
     }
-    if ((((uVar3 <= param_2) || (param_1 == (void *)0x0)) &&
+    if ((((uVar3 <= size) || (data == (void *)0x0)) &&
         (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                           (param_1,param_2,*param_4,param_4,&this->m_id), bVar1)) &&
+                           (data,size,*newOffset,newOffset,&this->m_id), bVar1)) &&
        (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                          (param_1,param_2,*param_4,param_4,&this->m_secid), bVar1)) {
-      uVar2 = *param_4;
+                          (data,size,*newOffset,newOffset,&this->m_secid), bVar1)) {
+      uVar2 = *newOffset;
       uVar3 = uVar2 + 1;
-      *param_4 = uVar3;
-      if (param_1 != (void *)0x0) {
-        if (param_2 < uVar3) {
+      *newOffset = uVar3;
+      if (data != (void *)0x0) {
+        if (size < uVar3) {
           bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::removeBasicType",0xa2,
                        "Not enough data left to read %u bytes.");
         }
         else {
-          this->m_requestingData = *(bool *)((ulonglong)uVar2 + (longlong)param_1);
+          this->m_requestingData = *(bool *)((ulonglong)uVar2 + (longlong)data);
         }
       }
-      if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
+      if ((uVar3 <= size) || (data == (void *)0x0)) {
         return true;
       }
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 

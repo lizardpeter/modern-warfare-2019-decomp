@@ -101,7 +101,7 @@ void __thiscall OnlineGroupsManager::Frame(OnlineGroupsManager *this)
 
 // 140BE7C70  ControllerFrame  (online/online_groups.cpp:145)
 
-void __thiscall OnlineGroupsManager::ControllerFrame(OnlineGroupsManager *this,int param_1)
+void __thiscall OnlineGroupsManager::ControllerFrame(OnlineGroupsManager *this,int controllerIndex)
 
 {
   return;
@@ -113,7 +113,8 @@ void __thiscall OnlineGroupsManager::ControllerFrame(OnlineGroupsManager *this,i
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineGroupsManager::OnSignedIn(OnlineGroupsManager *this,int param_1,GenericSignInState param_2)
+OnlineGroupsManager::OnSignedIn
+          (OnlineGroupsManager *this,int controllerIndex,GenericSignInState signinState)
 
 {
   longlong *plVar1;
@@ -122,7 +123,7 @@ OnlineGroupsManager::OnSignedIn(OnlineGroupsManager *this,int param_1,GenericSig
   GroupTaskData *pGVar4;
   TaskCreateRequest local_48;
   
-  if (param_2 == SignedInToDemonWare) {
+  if (signinState == SignedInToDemonWare) {
     local_48.m_asyncInfo = (IAsyncInfo *)0x0;
     local_48.m_controllerIndex = -1;
     local_48.m_appTaskType = -1;
@@ -167,10 +168,10 @@ OnlineGroupsManager::OnSignedIn(OnlineGroupsManager *this,int param_1,GenericSig
     }
     else {
       pGVar4->fenceChannel = FENCE_CHANNEL_NONE;
-      local_48.m_controllerIndex = param_1;
+      local_48.m_controllerIndex = controllerIndex;
       local_48.m_onCompletionCallback = OnRetrieveGroupMembershipsComplete;
       local_48.m_appData = pGVar4;
-      uVar3 = dwGetMemberships(&local_48,s_groupData[param_1].teamInfo,10);
+      uVar3 = dwGetMemberships(&local_48,s_groupData[controllerIndex].teamInfo,10);
       pGVar4->taskId = uVar3;
       local_48.m_onCompletionCallback =
            (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -208,7 +209,8 @@ OnlineGroupsManager::OnSignedIn(OnlineGroupsManager *this,int param_1,GenericSig
 // 140BE7E70  OnSignedOut  (online/online_groups.cpp:158)
 
 void __thiscall
-OnlineGroupsManager::OnSignedOut(OnlineGroupsManager *this,int param_1,GenericSignOutState param_2)
+OnlineGroupsManager::OnSignedOut
+          (OnlineGroupsManager *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -218,7 +220,7 @@ OnlineGroupsManager::OnSignedOut(OnlineGroupsManager *this,int param_1,GenericSi
 // 140BE7E80  OnDisconnect  (online/online_groups.cpp:164)
 
 void __thiscall
-OnlineGroupsManager::OnDisconnect(OnlineGroupsManager *this,ONLINE_DISCONNECT param_1)
+OnlineGroupsManager::OnDisconnect(OnlineGroupsManager *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -228,7 +230,7 @@ OnlineGroupsManager::OnDisconnect(OnlineGroupsManager *this,ONLINE_DISCONNECT pa
 // 140BE7E90  RegisterLuaFunctions  (online/online_groups.cpp:171)
 
 void __thiscall
-OnlineGroupsManager::RegisterLuaFunctions(OnlineGroupsManager *this,lua_State *param_1)
+OnlineGroupsManager::RegisterLuaFunctions(OnlineGroupsManager *this,lua_State *luaVM)
 
 {
   return;
@@ -237,7 +239,8 @@ OnlineGroupsManager::RegisterLuaFunctions(OnlineGroupsManager *this,lua_State *p
 
 // 140BE7EA0  OutputCurrentState  (online/online_groups.cpp:179)
 
-void __thiscall OnlineGroupsManager::OutputCurrentState(OnlineGroupsManager *this,int param_1)
+void __thiscall
+OnlineGroupsManager::OutputCurrentState(OnlineGroupsManager *this,int controllerIndex)
 
 {
   return;
@@ -269,27 +272,27 @@ GroupTaskData * __cdecl GetUnusedTaskDataSlot(void)
 
 // 140BECC50  ReleaseTaskDataSlot  (online/online_groups.cpp:201)
 
-void __cdecl ReleaseTaskDataSlot(GroupTaskData *param_1)
+void __cdecl ReleaseTaskDataSlot(GroupTaskData *taskData)
 
 {
-  if (param_1 == (GroupTaskData *)0x0) {
+  if (taskData == (GroupTaskData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(taskData)","%s");
   }
-  if (param_1->taskId == 0) {
+  if (taskData->taskId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(taskData->taskId != 0)","%s");
   }
-  if (7 < (uint)((longlong)(param_1 + -0x14a1d631) >> 4)) {
+  if (7 < (uint)((longlong)(taskData + -0x14a1d631) >> 4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( taskData - s_taskData ) < (unsigned)( 8 )",
                        "taskData - s_taskData doesn\'t index MAX_GROUP_TASKS_IN_PROGRESS\n\t%i not in [0, %i)"
                       );
   }
-  param_1->taskId = 0;
+  taskData->taskId = 0;
   return;
 }
 
@@ -298,39 +301,39 @@ void __cdecl ReleaseTaskDataSlot(GroupTaskData *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnRetrieveGroupMembershipsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnRetrieveGroupMembershipsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
+  GroupTaskData *taskData;
   bdRemoteTask *this;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  char *pcVar4;
+  char *pcVar3;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "successfully retrieved group memberships";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Group membership fetched for controller %d.\n");
-    s_groupData[param_1->m_controllerIndex].teamInfoValid = true;
-    uVar2 = bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].teamInfoCount = uVar2;
-    this = (param_1->m_remoteDemonwareTask).m_ptr;
-    uVar2 = bdRemoteTask::getNumResults(this);
-    uVar3 = bdRemoteTask::getTotalNumResults(this);
-    if (uVar2 != uVar3) {
+    s_groupData[pTask->m_controllerIndex].teamInfoValid = true;
+    uVar1 = bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].teamInfoCount = uVar1;
+    this = (pTask->m_remoteDemonwareTask).m_ptr;
+    uVar1 = bdRemoteTask::getNumResults(this);
+    uVar2 = bdRemoteTask::getTotalNumResults(this);
+    if (uVar1 != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xe9,
                          ASSERT_TYPE_ASSERT,
@@ -339,43 +342,43 @@ void __cdecl OnRetrieveGroupMembershipsComplete(GenericTask *param_1,eTaskManage
     }
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bebf12:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0xfc,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "retrieve group memberships";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GROUPS_SEARCH_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar4 = "Error fetching group membership for controller %d.\n";
+      pcVar3 = "Error fetching group membership for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bebf12;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140bebf12;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "retrieve group memberships";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar4 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        pcVar3 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar4);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar3);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar4 = "Canceled fetching  group membership for controller %d.\n";
+      pcVar3 = "Canceled fetching  group membership for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar4);
-    s_groupData[param_1->m_controllerIndex].teamInfoValid = false;
-    s_groupData[param_1->m_controllerIndex].teamInfoCount = 0;
+    Com_PrintError(0x19,pcVar3);
+    s_groupData[pTask->m_controllerIndex].teamInfoValid = false;
+    s_groupData[pTask->m_controllerIndex].teamInfoCount = 0;
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -386,7 +389,7 @@ LAB_140bebf12:
 
 void __thiscall
 OnlineGroupsManager::RetrieveGroupMemberships
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel)
 
 {
   longlong *plVar1;
@@ -414,20 +417,20 @@ OnlineGroupsManager::RetrieveGroupMemberships
   local_98.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_98.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_98.m_controllerIndex = controllerIndex;
     local_98.m_onCompletionCallback = OnRetrieveGroupMembershipsComplete;
     local_98.m_appData = pGVar4;
-    uVar3 = dwGetMemberships(&local_98,s_groupData[param_1].teamInfo,10);
+    uVar3 = dwGetMemberships(&local_98,s_groupData[controllerIndex].teamInfo,10);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_58 = 0;
       pcStack_50 = "retrieving memberships";
       local_38._0_8_ = (ulonglong)uStack_57 << 8;
       local_38.m_statusString = "retrieving memberships";
-      local_48 = param_2;
-      local_38.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_38);
+      local_48 = fenceChannel;
+      local_38.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_38);
     }
   }
   local_98.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -461,11 +464,12 @@ OnlineGroupsManager::RetrieveGroupMemberships
 
 // 140BE9510  GetMembershipCount  (online/online_groups.cpp:308)
 
-int __thiscall OnlineGroupsManager::GetMembershipCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetMembershipCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  if (s_groupData[param_1].teamInfoValid != false) {
-    return s_groupData[param_1].teamInfoCount;
+  if (s_groupData[controllerIndex].teamInfoValid != false) {
+    return s_groupData[controllerIndex].teamInfoCount;
   }
   return 0;
 }
@@ -474,11 +478,11 @@ int __thiscall OnlineGroupsManager::GetMembershipCount(OnlineGroupsManager *this
 // 140BE91F0  GetGroupName  (online/online_groups.cpp:318)
 
 char * __thiscall
-OnlineGroupsManager::GetGroupName(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetGroupName(OnlineGroupsManager *this,int controllerIndex,int teamIndex)
 
 {
-  if (s_groupData[param_1].teamInfoValid != false) {
-    return s_groupData[param_1].teamInfo[param_2].m_teamName;
+  if (s_groupData[controllerIndex].teamInfoValid != false) {
+    return s_groupData[controllerIndex].teamInfo[teamIndex].m_teamName;
   }
   return "";
 }
@@ -488,75 +492,75 @@ OnlineGroupsManager::GetGroupName(OnlineGroupsManager *this,int param_1,int para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnRetrieveGroupInvitationsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnRetrieveGroupInvitationsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  uint uVar2;
-  char *pcVar3;
+  GroupTaskData *taskData;
+  uint uVar1;
+  char *pcVar2;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "successfully retrieved group invitations";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Group invitations fetched for controller %d.\n");
-    s_groupData[param_1->m_controllerIndex].teamProposalValid = true;
-    uVar2 = bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].teamProposalCount = uVar2;
-    uVar2 = bdRemoteTask::getTotalNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].totalTeamProposalCount = uVar2;
+    s_groupData[pTask->m_controllerIndex].teamProposalValid = true;
+    uVar1 = bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].teamProposalCount = uVar1;
+    uVar1 = bdRemoteTask::getTotalNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].totalTeamProposalCount = uVar1;
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bebbcd:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x173,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "retrieve group invitations";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,RETRIEVE_INVITATIONS_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Error fetching group invitations for controller %d.\n";
+      pcVar2 = "Error fetching group invitations for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bebbcd;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140bebbcd;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "retrieve group invitations";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar3 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        pcVar2 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar3);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Canceled fetching group invitations for controller %d.\n";
+      pcVar2 = "Canceled fetching group invitations for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar3);
-    s_groupData[param_1->m_controllerIndex].teamProposalValid = false;
-    s_groupData[param_1->m_controllerIndex].teamProposalCount = 0;
-    s_groupData[param_1->m_controllerIndex].totalTeamProposalCount = 0;
+    Com_PrintError(0x19,pcVar2);
+    s_groupData[pTask->m_controllerIndex].teamProposalValid = false;
+    s_groupData[pTask->m_controllerIndex].teamProposalCount = 0;
+    s_groupData[pTask->m_controllerIndex].totalTeamProposalCount = 0;
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -567,7 +571,7 @@ LAB_140bebbcd:
 
 void __thiscall
 OnlineGroupsManager::RetrieveGroupInvitations
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int offset)
 
 {
   longlong *plVar1;
@@ -595,20 +599,20 @@ OnlineGroupsManager::RetrieveGroupInvitations
   local_98.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_98.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_98.m_controllerIndex = controllerIndex;
     local_98.m_onCompletionCallback = OnRetrieveGroupInvitationsComplete;
     local_98.m_appData = pGVar4;
-    uVar3 = dwGetIncomingProposals(&local_98,s_groupData[param_1].teamProposal,0x10,param_3);
+    uVar3 = dwGetIncomingProposals(&local_98,s_groupData[controllerIndex].teamProposal,0x10,offset);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_58 = 0;
       pcStack_50 = "retrieving invitations";
       local_38._0_8_ = (ulonglong)uStack_57 << 8;
       local_38.m_statusString = "retrieving invitations";
-      local_48 = param_2;
-      local_38.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_38);
+      local_48 = fenceChannel;
+      local_38.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_38);
     }
   }
   local_98.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -644,24 +648,24 @@ OnlineGroupsManager::RetrieveGroupInvitations
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnAcceptInvitationsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnAcceptInvitationsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Group memberships accepted for controller %d.\n");
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 3) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 3) {
       Com_PrintError(0x19,"Error accepting group memberships for controller %d.\n");
       return;
     }
-    if ((int)param_2 < 5) {
+    if ((int)taskState < 5) {
       Com_PrintError(0x19,"Canceled accepting group memberships for controller %d.\n");
       return;
     }
@@ -678,7 +682,7 @@ void __cdecl OnAcceptInvitationsComplete(GenericTask *param_1,eTaskManagerTaskSt
 
 void __thiscall
 OnlineGroupsManager::AcceptInvitations
-          (OnlineGroupsManager *this,int param_1,int *param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,int *invitationIndices,int numInvitations)
 
 {
   longlong *plVar1;
@@ -697,11 +701,11 @@ OnlineGroupsManager::AcceptInvitations
   local_68.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_68.m_cancelTaskOnSignoutEvent = true;
   local_68.m_timeoutInSeconds = 0;
-  if (0 < param_3) {
-    puVar3 = s_groupData[param_1].acceptMemberships;
-    uVar4 = (ulonglong)(uint)param_3;
+  if (0 < numInvitations) {
+    puVar3 = s_groupData[controllerIndex].acceptMemberships;
+    uVar4 = (ulonglong)(uint)numInvitations;
     do {
-      if ((uint)s_groupData[param_1].teamProposalCount <= (uint)*param_2) {
+      if ((uint)s_groupData[controllerIndex].teamProposalCount <= (uint)*invitationIndices) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x1ca,
                            ASSERT_TYPE_ASSERT,
@@ -710,17 +714,17 @@ OnlineGroupsManager::AcceptInvitations
                            "invitationIndices[invitationIndex] doesn\'t index s_groupData[controllerIndex].teamProposalCount\n\t%i not in [0, %i)"
                           );
       }
-      *puVar3 = s_groupData[param_1].teamProposal[*param_2].m_teamID;
+      *puVar3 = s_groupData[controllerIndex].teamProposal[*invitationIndices].m_teamID;
       puVar3 = puVar3 + 1;
-      param_2 = param_2 + 1;
+      invitationIndices = invitationIndices + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
   local_68.m_appTaskType = -1;
-  local_68.m_controllerIndex = param_1;
+  local_68.m_controllerIndex = controllerIndex;
   local_68.m_onCompletionCallback = OnAcceptInvitationsComplete;
-  dwAcceptMemberships(&local_68,s_groupData[param_1].acceptMemberships,
-                      s_groupData[param_1].failedAccepts,param_3);
+  dwAcceptMemberships(&local_68,s_groupData[controllerIndex].acceptMemberships,
+                      s_groupData[controllerIndex].failedAccepts,numInvitations);
   local_68.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_68.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_68.m_appSecondaryCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -754,24 +758,24 @@ OnlineGroupsManager::AcceptInvitations
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnRejectInvitationsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnRejectInvitationsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Group memberships rejected for controller %d.\n");
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 3) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 3) {
       Com_PrintError(0x19,"Error rejecting group membership for controller %d.\n");
       return;
     }
-    if ((int)param_2 < 5) {
+    if ((int)taskState < 5) {
       Com_PrintError(0x19,"Canceled rejecting group membership for controller %d.\n");
       return;
     }
@@ -788,7 +792,7 @@ void __cdecl OnRejectInvitationsComplete(GenericTask *param_1,eTaskManagerTaskSt
 
 void __thiscall
 OnlineGroupsManager::RejectInvitations
-          (OnlineGroupsManager *this,int param_1,int *param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,int *invitationIndices,int numInvitations)
 
 {
   longlong *plVar1;
@@ -807,11 +811,11 @@ OnlineGroupsManager::RejectInvitations
   local_68.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_68.m_cancelTaskOnSignoutEvent = true;
   local_68.m_timeoutInSeconds = 0;
-  if (0 < param_3) {
-    puVar3 = s_groupData[param_1].acceptMemberships;
-    uVar4 = (ulonglong)(uint)param_3;
+  if (0 < numInvitations) {
+    puVar3 = s_groupData[controllerIndex].acceptMemberships;
+    uVar4 = (ulonglong)(uint)numInvitations;
     do {
-      if ((uint)s_groupData[param_1].teamProposalCount <= (uint)*param_2) {
+      if ((uint)s_groupData[controllerIndex].teamProposalCount <= (uint)*invitationIndices) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",500,
                            ASSERT_TYPE_ASSERT,
@@ -820,17 +824,17 @@ OnlineGroupsManager::RejectInvitations
                            "invitationIndices[invitationIndex] doesn\'t index s_groupData[controllerIndex].teamProposalCount\n\t%i not in [0, %i)"
                           );
       }
-      *puVar3 = s_groupData[param_1].teamProposal[*param_2].m_teamID;
+      *puVar3 = s_groupData[controllerIndex].teamProposal[*invitationIndices].m_teamID;
       puVar3 = puVar3 + 1;
-      param_2 = param_2 + 1;
+      invitationIndices = invitationIndices + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
   local_68.m_appTaskType = -1;
-  local_68.m_controllerIndex = param_1;
+  local_68.m_controllerIndex = controllerIndex;
   local_68.m_onCompletionCallback = OnRejectInvitationsComplete;
-  dwRejectMemberships(&local_68,s_groupData[param_1].acceptMemberships,
-                      s_groupData[param_1].failedAccepts,param_3);
+  dwRejectMemberships(&local_68,s_groupData[controllerIndex].acceptMemberships,
+                      s_groupData[controllerIndex].failedAccepts,numInvitations);
   local_68.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_68.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_68.m_appSecondaryCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -864,22 +868,22 @@ OnlineGroupsManager::RejectInvitations
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnSetTeamAutoJoinComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
-  GroupTaskData *pGVar2;
-  longlong lVar3;
-  uint uVar4;
+  GroupTaskData *taskData;
+  longlong lVar2;
+  uint uVar3;
   TaskCreateRequest local_98;
   FenceFailureParameters local_58;
   undefined8 local_38;
   FenceFailureParameters local_28;
   
   local_38 = 0xfffffffffffffffe;
-  if (param_2 != TASKSTATE_PENDING) {
-    pGVar2 = param_1->m_appData;
-    if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState != TASKSTATE_PENDING) {
+    taskData = pTask->m_appData;
+    if (taskState == TASKSTATE_SUCCESS) {
       local_98.m_asyncInfo = (IAsyncInfo *)0x0;
       local_98.m_controllerIndex = -1;
       local_98.m_appTaskType = -1;
@@ -893,17 +897,17 @@ void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskStat
       local_98.m_cancelTaskOnSignoutEvent = true;
       local_98.m_timeoutInSeconds = 0;
       Com_Printf(0x19,"auto join set for controller %d.\n");
-      local_98.m_appData = param_1->m_appData;
-      local_98.m_controllerIndex = param_1->m_controllerIndex;
+      local_98.m_appData = pTask->m_appData;
+      local_98.m_controllerIndex = pTask->m_controllerIndex;
       local_98.m_onCompletionCallback = OnRetrieveGroupMembershipsComplete;
-      uVar4 = dwGetMemberships(&local_98,s_groupData[param_1->m_controllerIndex].teamInfo,10);
-      pGVar2->taskId = uVar4;
-      if (uVar4 == 0) {
-        if (pGVar2->fenceChannel != FENCE_CHANNEL_NONE) {
+      uVar3 = dwGetMemberships(&local_98,s_groupData[pTask->m_controllerIndex].teamInfo,10);
+      taskData->taskId = uVar3;
+      if (uVar3 == 0) {
+        if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
           local_58._24_8_ = local_58._24_8_ & 0xffffffffffffff00;
           local_58.m_statusString = "setting auto join";
           local_58.m_failureAction = FAILURE_FENCE;
-          local_58.m_channel = pGVar2->fenceChannel;
+          local_58.m_channel = taskData->fenceChannel;
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,SET_AUTO_JOIN_FAILED,(char *)0x0);
           local_28.m_statusString = local_58.m_statusString;
@@ -913,7 +917,7 @@ void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskStat
           local_28._25_7_ = local_58._25_7_;
           OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
         }
-        ReleaseTaskDataSlot(pGVar2);
+        ReleaseTaskDataSlot(taskData);
       }
       local_98.m_onCompletionCallback =
            (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -928,10 +932,10 @@ void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskStat
       if (local_98.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = &(local_98.m_remoteDemonwareTask.m_ptr)->_padding_;
-        lVar3 = *plVar1;
+        lVar2 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar3 == 1) {
+        if ((int)lVar2 == 1) {
           if (local_98.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
             (**(code **)(local_98.m_remoteDemonwareTask.m_ptr)->_padding_)
                       (local_98.m_remoteDemonwareTask.m_ptr,1);
@@ -943,18 +947,18 @@ void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskStat
         (**(code **)((longlong)*local_98.m_asyncInfo + 0x10))();
       }
     }
-    else if (param_2 - TASKSTATE_ERROR < 2) {
-      if (pGVar2->fenceChannel != FENCE_CHANNEL_NONE) {
+    else if (taskState - TASKSTATE_ERROR < 2) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_58._24_8_ = local_58._24_8_ & 0xffffffffffffff00;
         local_58.m_statusString = "create group";
         local_58.m_failureAction = FAILURE_FENCE;
-        local_58.m_channel = pGVar2->fenceChannel;
+        local_58.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GROUPS_CREATE_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_58);
       }
       Com_PrintError(0x19,"Error creating group for controller %d.\n");
-      ReleaseTaskDataSlot(pGVar2);
+      ReleaseTaskDataSlot(taskData);
     }
     return;
   }
@@ -968,15 +972,15 @@ void __cdecl OnSetTeamAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskStat
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnCreateNewGroupComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
   int iVar2;
-  GroupTaskData *pGVar3;
-  longlong lVar4;
-  uint uVar5;
-  char *pcVar6;
+  GroupTaskData *taskData;
+  longlong lVar3;
+  uint uVar4;
+  char *pcVar5;
   FenceFailureParameters local_b8;
   TaskCreateRequest local_98;
   undefined8 local_58;
@@ -984,13 +988,13 @@ void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState
   FenceFailureParameters local_28;
   
   local_58 = 0xfffffffffffffffe;
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar3 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
     local_98.m_asyncInfo = (IAsyncInfo *)0x0;
     local_98.m_controllerIndex = -1;
     local_98.m_appTaskType = -1;
@@ -1004,19 +1008,19 @@ void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState
     local_98.m_cancelTaskOnSignoutEvent = true;
     local_98.m_timeoutInSeconds = 0;
     Com_Printf(0x19,"Group created for controller %d.\n");
-    local_98.m_appData = param_1->m_appData;
-    iVar2 = param_1->m_controllerIndex;
+    local_98.m_appData = pTask->m_appData;
+    iVar2 = pTask->m_controllerIndex;
     local_98.m_controllerIndex = iVar2;
     local_98.m_onCompletionCallback = OnSetTeamAutoJoinComplete;
-    uVar5 = dwSetTeamAutoJoin(&local_98,s_groupData[iVar2].newTeamInfo.m_teamID,
+    uVar4 = dwSetTeamAutoJoin(&local_98,s_groupData[iVar2].newTeamInfo.m_teamID,
                               *(bool *)((longlong)iVar2 * 0x6ce8 + 0x14a1a0305));
-    pGVar3->taskId = uVar5;
-    if (uVar5 == 0) {
-      if (pGVar3->fenceChannel != FENCE_CHANNEL_NONE) {
+    taskData->taskId = uVar4;
+    if (uVar4 == 0) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_b8._24_8_ = local_b8._24_8_ & 0xffffffffffffff00;
         local_b8.m_statusString = "retrieve memberships";
         local_b8.m_failureAction = FAILURE_FENCE;
-        local_b8.m_channel = pGVar3->fenceChannel;
+        local_b8.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,SET_AUTO_JOIN_FAILED,(char *)0x0);
         local_28.m_statusString = local_b8.m_statusString;
@@ -1026,7 +1030,7 @@ void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState
         local_28._25_7_ = local_b8._25_7_;
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      ReleaseTaskDataSlot(pGVar3);
+      ReleaseTaskDataSlot(taskData);
     }
     local_98.m_onCompletionCallback =
          (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1041,10 +1045,10 @@ void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState
     if (local_98.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = &(local_98.m_remoteDemonwareTask.m_ptr)->_padding_;
-      lVar4 = *plVar1;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar4 == 1) {
+      if ((int)lVar3 == 1) {
         if (local_98.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
           (**(code **)(local_98.m_remoteDemonwareTask.m_ptr)->_padding_)
                     (local_98.m_remoteDemonwareTask.m_ptr,1);
@@ -1057,34 +1061,34 @@ void __cdecl OnCreateNewGroupComplete(GenericTask *param_1,eTaskManagerTaskState
     }
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bea855:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x279,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar3->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_b8._24_8_ = (ulonglong)(uint7)local_b8._25_7_ << 8;
         local_b8.m_statusString = "create group";
         local_b8.m_failureAction = FAILURE_FENCE;
-        local_b8.m_channel = pGVar3->fenceChannel;
+        local_b8.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GROUPS_CREATE_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_b8);
       }
-      pcVar6 = "Error creating group for controller %d.\n";
+      pcVar5 = "Error creating group for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bea855;
-      if (pGVar3->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140bea855;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_b8._24_8_ = (ulonglong)(uint7)local_b8._25_7_ << 8;
         local_b8.m_statusString = "create group";
         local_b8.m_failureAction = FAILURE_FENCE;
-        local_b8.m_channel = pGVar3->fenceChannel;
-        pcVar6 = va("%zu");
+        local_b8.m_channel = taskData->fenceChannel;
+        pcVar5 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar6);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar5);
         local_48.m_statusString = local_b8.m_statusString;
         local_48.m_failureAction = local_b8.m_failureAction;
         local_48.m_channel = local_b8.m_channel;
@@ -1092,10 +1096,10 @@ LAB_140bea855:
         local_48._25_7_ = local_b8._25_7_;
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_48);
       }
-      pcVar6 = "Canceled creating group for controller %d.\n";
+      pcVar5 = "Canceled creating group for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar6);
-    ReleaseTaskDataSlot(pGVar3);
+    Com_PrintError(0x19,pcVar5);
+    ReleaseTaskDataSlot(taskData);
   }
   return;
 }
@@ -1107,8 +1111,8 @@ LAB_140bea855:
 
 void __thiscall
 OnlineGroupsManager::CreateNewGroup
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,char *param_3,bool param_4,
-          char *param_5,char *param_6)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,char *name,
+          bool publicType,char *description,char *emblem)
 
 {
   longlong *plVar1;
@@ -1124,7 +1128,7 @@ OnlineGroupsManager::CreateNewGroup
   FenceStartParameters local_48;
   
   local_50 = 0xfffffffffffffffe;
-  lVar4 = (longlong)param_1;
+  lVar4 = (longlong)controllerIndex;
   local_a8.m_asyncInfo = (IAsyncInfo *)0x0;
   local_a8.m_controllerIndex = -1;
   local_a8.m_appTaskType = -1;
@@ -1137,22 +1141,22 @@ OnlineGroupsManager::CreateNewGroup
   local_a8.m_timeoutInSeconds = 0;
   pGVar3 = GetUnusedTaskDataSlot();
   if (pGVar3 != (GroupTaskData *)0x0) {
-    pGVar3->fenceChannel = param_2;
-    local_a8.m_controllerIndex = param_1;
+    pGVar3->fenceChannel = fenceChannel;
+    local_a8.m_controllerIndex = controllerIndex;
     local_a8.m_onCompletionCallback = OnCreateNewGroupComplete;
     local_a8.m_appData = pGVar3;
-    uVar2 = dwCreateTeam(&local_a8,param_3,&s_groupData[lVar4].newTeamProfile,true,
+    uVar2 = dwCreateTeam(&local_a8,name,&s_groupData[lVar4].newTeamProfile,true,
                          &s_groupData[lVar4].newTeamInfo);
     pGVar3->taskId = uVar2;
-    *(bool *)(lVar4 * 0x6ce8 + 0x14a1a0305) = param_4;
-    if ((pGVar3->taskId != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    *(bool *)(lVar4 * 0x6ce8 + 0x14a1a0305) = publicType;
+    if ((pGVar3->taskId != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_68 = 0;
       pcStack_60 = "creating new group";
       local_48._0_8_ = (ulonglong)uStack_67 << 8;
       local_48.m_statusString = "creating new group";
-      local_58 = param_2;
-      local_48.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_48);
+      local_58 = fenceChannel;
+      local_48.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_48);
     }
   }
   local_a8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1188,73 +1192,73 @@ OnlineGroupsManager::CreateNewGroup
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnSearchForGroupComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnSearchForGroupComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  uint uVar2;
-  char *pcVar3;
+  GroupTaskData *taskData;
+  uint uVar1;
+  char *pcVar2;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Group search succeeded for controller %d.\n");
-    uVar2 = bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].searchResultCount = uVar2;
-    uVar2 = bdRemoteTask::getTotalNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].totalSearchResultCount = uVar2;
+    uVar1 = bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].searchResultCount = uVar1;
+    uVar1 = bdRemoteTask::getTotalNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].totalSearchResultCount = uVar1;
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bec27d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x2de,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "search for groups";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GROUPS_SEARCH_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Error searching for groups for controller %d.\n";
+      pcVar2 = "Error searching for groups for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bec27d;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140bec27d;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "search for groups";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar3 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        pcVar2 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar3);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Canceled searching for groups for controller %d.\n";
+      pcVar2 = "Canceled searching for groups for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar3);
-    s_groupData[param_1->m_controllerIndex].searchResultCount = 0;
-    s_groupData[param_1->m_controllerIndex].totalSearchResultCount = 0;
+    Com_PrintError(0x19,pcVar2);
+    s_groupData[pTask->m_controllerIndex].searchResultCount = 0;
+    s_groupData[pTask->m_controllerIndex].totalSearchResultCount = 0;
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -1265,7 +1269,8 @@ LAB_140bec27d:
 
 void __thiscall
 OnlineGroupsManager::SearchForGroup
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,char *param_3,bool param_4)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,char *name,
+          bool publicType)
 
 {
   longlong *plVar1;
@@ -1294,27 +1299,28 @@ OnlineGroupsManager::SearchForGroup
   local_a8.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_a8.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_a8.m_controllerIndex = controllerIndex;
     local_a8.m_onCompletionCallback = OnSearchForGroupComplete;
     local_a8.m_appData = pGVar4;
-    if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
-      strncpy(s_groupData[param_1].searchFilters[0].m_column,"teamName",0x40);
-      strncpy(s_groupData[param_1].searchFilters[0].m_searchOperator,"LIKE",10);
-      snprintf(s_groupData[param_1].searchFilters[0].m_value,0x40,"%%%s%%");
+    if ((name != (char *)0x0) && (*name != '\0')) {
+      strncpy(s_groupData[controllerIndex].searchFilters[0].m_column,"teamName",0x40);
+      strncpy(s_groupData[controllerIndex].searchFilters[0].m_searchOperator,"LIKE",10);
+      snprintf(s_groupData[controllerIndex].searchFilters[0].m_value,0x40,"%%%s%%");
       uVar3 = 1;
     }
-    uVar3 = dwSearchTeams(&local_a8,s_groupData[param_1].searchResults,0,0,uVar3,(ulong64 *)0x0,
-                          (bdTeamSearchFilter *)0x0,s_groupData[param_1].searchFilters,0,0x14);
+    uVar3 = dwSearchTeams(&local_a8,s_groupData[controllerIndex].searchResults,0,0,uVar3,
+                          (ulong64 *)0x0,(bdTeamSearchFilter *)0x0,
+                          s_groupData[controllerIndex].searchFilters,0,0x14);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_68 = 0;
       pcStack_60 = "searching for groups";
       local_48._0_8_ = (ulonglong)uStack_67 << 8;
       local_48.m_statusString = "searching for groups";
-      local_58 = param_2;
-      local_48.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_48);
+      local_58 = fenceChannel;
+      local_48.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_48);
     }
   }
   local_a8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1348,29 +1354,31 @@ OnlineGroupsManager::SearchForGroup
 
 // 140BE9540  GetSearchResultCount  (online/online_groups.cpp:808)
 
-int __thiscall OnlineGroupsManager::GetSearchResultCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetSearchResultCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].searchResultCount;
+  return s_groupData[controllerIndex].searchResultCount;
 }
 
 
 // 140BE9770  GetTotalSearchResultCount  (online/online_groups.cpp:814)
 
-int __thiscall OnlineGroupsManager::GetTotalSearchResultCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetTotalSearchResultCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].totalSearchResultCount;
+  return s_groupData[controllerIndex].totalSearchResultCount;
 }
 
 
 // 140BE9600  GetSearchResultName  (online/online_groups.cpp:820)
 
 char * __thiscall
-OnlineGroupsManager::GetSearchResultName(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetSearchResultName(OnlineGroupsManager *this,int controllerIndex,int index)
 
 {
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x335,
                        ASSERT_TYPE_ASSERT,
@@ -1379,17 +1387,17 @@ OnlineGroupsManager::GetSearchResultName(OnlineGroupsManager *this,int param_1,i
                        "index doesn\'t index ARRAY_COUNT( s_groupData[controllerIndex].searchResults )\n\t%i not in [0, %i)"
                       );
   }
-  return s_groupData[param_1].searchResults[param_2].m_teamName;
+  return s_groupData[controllerIndex].searchResults[index].m_teamName;
 }
 
 
 // 140BE9560  GetSearchResultId  (online/online_groups.cpp:827)
 
 ulong64 __thiscall
-OnlineGroupsManager::GetSearchResultId(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetSearchResultId(OnlineGroupsManager *this,int controllerIndex,int index)
 
 {
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,
@@ -1398,17 +1406,17 @@ OnlineGroupsManager::GetSearchResultId(OnlineGroupsManager *this,int param_1,int
                        "index doesn\'t index ARRAY_COUNT( s_groupData[controllerIndex].searchResults )\n\t%i not in [0, %i)"
                       );
   }
-  return s_groupData[param_1].searchResults[param_2].m_teamID;
+  return s_groupData[controllerIndex].searchResults[index].m_teamID;
 }
 
 
 // 140BE9690  GetSearchResultType  (online/online_groups.cpp:834)
 
 int __thiscall
-OnlineGroupsManager::GetSearchResultType(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetSearchResultType(OnlineGroupsManager *this,int controllerIndex,int index)
 
 {
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x343,
                        ASSERT_TYPE_ASSERT,
@@ -1417,7 +1425,7 @@ OnlineGroupsManager::GetSearchResultType(OnlineGroupsManager *this,int param_1,i
                        "index doesn\'t index ARRAY_COUNT( s_groupData[controllerIndex].searchResults )\n\t%i not in [0, %i)"
                       );
   }
-  return (int)s_groupData[param_1].searchResults[param_2].m_teamType;
+  return (int)s_groupData[controllerIndex].searchResults[index].m_teamType;
 }
 
 
@@ -1425,43 +1433,43 @@ OnlineGroupsManager::GetSearchResultType(OnlineGroupsManager *this,int param_1,i
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnApplyToJoinComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnApplyToJoinComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  char *pcVar2;
+  GroupTaskData *taskData;
+  char *contextString;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Group application succeeded for controller %d.\n");
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bea26d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x36d,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "applying to group";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,AUTO_JOIN_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
@@ -1469,21 +1477,21 @@ LAB_140bea26d:
       Com_PrintError(0x19,"Error applying to group for controller %d.\n");
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bea26d;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140bea26d;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "applying to group";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar2 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        contextString = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,contextString);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
       Com_PrintError(0x19,"Canceled applying to group for controller %d.\n");
     }
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -1494,7 +1502,7 @@ LAB_140bea26d:
 
 void __thiscall
 OnlineGroupsManager::ApplyToJoin
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int groupId)
 
 {
   longlong *plVar1;
@@ -1522,11 +1530,11 @@ OnlineGroupsManager::ApplyToJoin
   local_a8.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_a8.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_a8.m_controllerIndex = controllerIndex;
     local_a8.m_onCompletionCallback = OnApplyToJoinComplete;
     local_a8.m_appData = pGVar4;
-    if ((uint)s_groupData[param_1].searchResultCount <= (uint)param_3) {
+    if ((uint)s_groupData[controllerIndex].searchResultCount <= (uint)groupId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x393,
                          ASSERT_TYPE_ASSERT,
@@ -1535,16 +1543,17 @@ OnlineGroupsManager::ApplyToJoin
                          "groupId doesn\'t index s_groupData[controllerIndex].searchResultCount\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = dwAddApplication(&local_a8,s_groupData[param_1].searchResults[param_3].m_teamID);
+    uVar3 = dwAddApplication(&local_a8,s_groupData[controllerIndex].searchResults[groupId].m_teamID)
+    ;
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_68 = 0;
       pcStack_60 = "applying to group";
       local_48._0_8_ = (ulonglong)uStack_67 << 8;
       local_48.m_statusString = "applying to group";
-      local_58 = param_2;
-      local_48.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_48);
+      local_58 = fenceChannel;
+      local_48.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_48);
     }
   }
   local_a8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1580,13 +1589,13 @@ OnlineGroupsManager::ApplyToJoin
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnAutoJoinComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  bdLobbyErrorCode bVar2;
-  uint uVar3;
-  char *pcVar4;
+  GroupTaskData *taskData;
+  bdLobbyErrorCode bVar1;
+  uint uVar2;
+  char *contextString;
   uint7 uStack_57;
   undefined8 local_48;
   GroupTaskData *pGStack_40;
@@ -1598,58 +1607,59 @@ void __cdecl OnAutoJoinComplete(GenericTask *param_1,eTaskManagerTaskState param
   bool local_10;
   uint local_c;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x3a7,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)pGVar1->fenceChannel !=
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)taskData->fenceChannel !=
         (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x7) {
       pGStack_40 = (GroupTaskData *)((ulonglong)uStack_57 << 8);
       local_48 = "";
-      p_Stack_38 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)pGVar1->fenceChannel;
+      p_Stack_38 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)
+                   taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_48);
     }
     Com_Printf(0x19,"Group autojoin succeeded for controller %d.\n");
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140bea50f:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x3da,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-      if (bVar2 == BD_AUTO_JOINING_DISABLED) {
+    if ((int)taskState < 3) {
+      bVar1 = bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+      if (bVar1 == BD_AUTO_JOINING_DISABLED) {
         pIStack_30 = (IAsyncInfo *)0x0;
         local_28.m_ptr = (bdRemoteTask *)0x0;
         p_Stack_38 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
         local_18 = (_func___cdecl_void_GenericTask_ptr *)0x0;
         local_10 = true;
         local_c = 0;
-        local_48 = (char *)CONCAT44(0xffffffff,param_1->m_controllerIndex);
+        local_48 = (char *)CONCAT44(0xffffffff,pTask->m_controllerIndex);
         local_20 = OnApplyToJoinComplete;
-        pGStack_40 = pGVar1;
-        uVar3 = dwAddApplication((TaskCreateRequest *)&local_48,
-                                 s_groupData[param_1->m_controllerIndex].autoJoinTeamId);
-        pGVar1->taskId = uVar3;
+        pGStack_40 = taskData;
+        uVar2 = dwAddApplication((TaskCreateRequest *)&local_48,
+                                 s_groupData[pTask->m_controllerIndex].autoJoinTeamId);
+        taskData->taskId = uVar2;
         Com_Printf(0x19,
                    "Group autojoin failed.  Sending application because auto joining is disabled for this group for controller %d.\n"
                   );
         TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)&local_48);
         return;
       }
-      if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)pGVar1->fenceChannel !=
+      if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)taskData->fenceChannel !=
           (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x7) {
         pIStack_30 = (IAsyncInfo *)((ulonglong)pIStack_30 & 0xffffffffffffff00);
         local_48 = "join group";
         pGStack_40 = (void *)0x1;
         p_Stack_38 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)
-                     pGVar1->fenceChannel;
+                     taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,AUTO_JOIN_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure
@@ -1658,24 +1668,24 @@ LAB_140bea50f:
       Com_PrintError(0x19,"Error autojoining group for controller %d.\n");
     }
     else {
-      if (4 < (int)param_2) goto LAB_140bea50f;
-      if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)pGVar1->fenceChannel !=
+      if (4 < (int)taskState) goto LAB_140bea50f;
+      if ((_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)taskData->fenceChannel !=
           (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x7) {
         pIStack_30 = (IAsyncInfo *)((ulonglong)pIStack_30 & 0xffffffffffffff00);
         local_48 = "join group";
         pGStack_40 = (void *)0x1;
         p_Stack_38 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)
-                     pGVar1->fenceChannel;
-        pcVar4 = va("%zu");
+                     taskData->fenceChannel;
+        contextString = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar4);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,contextString);
         OnlineErrorManager::FenceFailure
                   (&g_onlineMgr.m_errorManager,(FenceFailureParameters *)&local_48);
       }
       Com_PrintError(0x19,"Canceled autojoining group for controller %d.\n");
     }
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -1686,7 +1696,7 @@ LAB_140bea50f:
 
 void __thiscall
 OnlineGroupsManager::AutoJoin
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int groupId)
 
 {
   longlong *plVar1;
@@ -1715,11 +1725,11 @@ OnlineGroupsManager::AutoJoin
   local_a8.m_timeoutInSeconds = 0;
   pGVar5 = GetUnusedTaskDataSlot();
   if (pGVar5 != (GroupTaskData *)0x0) {
-    pGVar5->fenceChannel = param_2;
-    local_a8.m_controllerIndex = param_1;
+    pGVar5->fenceChannel = fenceChannel;
+    local_a8.m_controllerIndex = controllerIndex;
     local_a8.m_onCompletionCallback = OnAutoJoinComplete;
     local_a8.m_appData = pGVar5;
-    if ((uint)s_groupData[param_1].searchResultCount <= (uint)param_3) {
+    if ((uint)s_groupData[controllerIndex].searchResultCount <= (uint)groupId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x3ff,
                          ASSERT_TYPE_ASSERT,
@@ -1728,18 +1738,18 @@ OnlineGroupsManager::AutoJoin
                          "groupId doesn\'t index s_groupData[controllerIndex].searchResultCount\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = &s_groupData[param_1].searchResults[param_3].m_teamID;
+    puVar2 = &s_groupData[controllerIndex].searchResults[groupId].m_teamID;
     uVar4 = dwAutoJoinTeam(&local_a8,*puVar2);
     pGVar5->taskId = uVar4;
-    s_groupData[param_1].autoJoinTeamId = *puVar2;
-    if ((pGVar5->taskId != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    s_groupData[controllerIndex].autoJoinTeamId = *puVar2;
+    if ((pGVar5->taskId != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_68 = 0;
       pcStack_60 = "joining group";
       local_48._0_8_ = (ulonglong)uStack_67 << 8;
       local_48.m_statusString = "joining group";
-      local_58 = param_2;
-      local_48.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_48);
+      local_58 = fenceChannel;
+      local_48.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_48);
     }
   }
   local_a8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1775,73 +1785,73 @@ OnlineGroupsManager::AutoJoin
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnGetMembersComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnGetMembersComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  uint uVar2;
-  char *pcVar3;
+  GroupTaskData *taskData;
+  uint uVar1;
+  char *pcVar2;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Get Members succeeded for controller %d.\n");
-    uVar2 = bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].memberCount = uVar2;
-    uVar2 = bdRemoteTask::getTotalNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].totalMemberCount = uVar2;
+    uVar1 = bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].memberCount = uVar1;
+    uVar1 = bdRemoteTask::getTotalNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].totalMemberCount = uVar1;
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140beaf0d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x43a,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "getting group members";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GET_MEMBERS_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Error getting members for controller %d.\n";
+      pcVar2 = "Error getting members for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140beaf0d;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140beaf0d;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "getting group members";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar3 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        pcVar2 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar3);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Canceled getting members for controller %d.\n";
+      pcVar2 = "Canceled getting members for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar3);
-    s_groupData[param_1->m_controllerIndex].memberCount = 0;
-    s_groupData[param_1->m_controllerIndex].totalMemberCount = 0;
+    Com_PrintError(0x19,pcVar2);
+    s_groupData[pTask->m_controllerIndex].memberCount = 0;
+    s_groupData[pTask->m_controllerIndex].totalMemberCount = 0;
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -1852,7 +1862,8 @@ LAB_140beaf0d:
 
 void __thiscall
 OnlineGroupsManager::GetMembers
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3,int param_4)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int groupId,
+          int offset)
 
 {
   longlong *plVar1;
@@ -1880,11 +1891,11 @@ OnlineGroupsManager::GetMembers
   local_a8.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_a8.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_a8.m_controllerIndex = controllerIndex;
     local_a8.m_onCompletionCallback = OnGetMembersComplete;
     local_a8.m_appData = pGVar4;
-    if ((uint)s_groupData[param_1].teamInfoCount <= (uint)param_3) {
+    if ((uint)s_groupData[controllerIndex].teamInfoCount <= (uint)groupId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x462,
                          ASSERT_TYPE_ASSERT,
@@ -1893,17 +1904,17 @@ OnlineGroupsManager::GetMembers
                          "groupId doesn\'t index s_groupData[controllerIndex].teamInfoCount\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = dwGetMembers(&local_a8,s_groupData[param_1].teamInfo[param_3].m_teamID,
-                         s_groupData[param_1].memberList,0x14,param_4,false);
+    uVar3 = dwGetMembers(&local_a8,s_groupData[controllerIndex].teamInfo[groupId].m_teamID,
+                         s_groupData[controllerIndex].memberList,0x14,offset,false);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_68 = 0;
       pcStack_60 = "getting group members";
       local_48._0_8_ = (ulonglong)uStack_67 << 8;
       local_48.m_statusString = "getting group members";
-      local_58 = param_2;
-      local_48.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_48);
+      local_58 = fenceChannel;
+      local_48.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_48);
     }
   }
   local_a8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1937,29 +1948,30 @@ OnlineGroupsManager::GetMembers
 
 // 140BE9260  GetMemberCount  (online/online_groups.cpp:1139)
 
-int __thiscall OnlineGroupsManager::GetMemberCount(OnlineGroupsManager *this,int param_1)
+int __thiscall OnlineGroupsManager::GetMemberCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].memberCount;
+  return s_groupData[controllerIndex].memberCount;
 }
 
 
 // 140BE9750  GetTotalMemberCount  (online/online_groups.cpp:1145)
 
-int __thiscall OnlineGroupsManager::GetTotalMemberCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetTotalMemberCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].totalMemberCount;
+  return s_groupData[controllerIndex].totalMemberCount;
 }
 
 
 // 140BE9280  GetMemberName  (online/online_groups.cpp:1151)
 
 char * __thiscall
-OnlineGroupsManager::GetMemberName(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetMemberName(OnlineGroupsManager *this,int controllerIndex,int memberIndex)
 
 {
-  return s_groupData[param_1].memberList[param_2].m_userName;
+  return s_groupData[controllerIndex].memberList[memberIndex].m_userName;
 }
 
 
@@ -1967,24 +1979,24 @@ OnlineGroupsManager::GetMemberName(OnlineGroupsManager *this,int param_1,int par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnInviteUsersComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnInviteUsersComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Invite users for controller %d.\n");
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 3) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 3) {
       Com_PrintError(0x19,"Error inviting users for controller %d.\n");
       return;
     }
-    if ((int)param_2 < 5) {
+    if ((int)taskState < 5) {
       Com_PrintError(0x19,"Canceled inviting users for controller %d.\n");
       return;
     }
@@ -2003,7 +2015,7 @@ void __cdecl OnInviteUsersComplete(GenericTask *param_1,eTaskManagerTaskState pa
 
 void __thiscall
 OnlineGroupsManager::InviteUsersToGroup
-          (OnlineGroupsManager *this,int param_1,int param_2,XUID *param_3,int param_4)
+          (OnlineGroupsManager *this,int controllerIndex,int teamIndex,XUID *xuids,int numXuids)
 
 {
   longlong *plVar1;
@@ -2028,26 +2040,26 @@ OnlineGroupsManager::InviteUsersToGroup
   local_e8.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_e8.m_cancelTaskOnSignoutEvent = true;
   local_e8.m_timeoutInSeconds = 0;
-  if (0 < param_4) {
-    this_00 = s_groupData[param_1].proposedMembers;
-    uVar3 = (ulonglong)(uint)param_4;
+  if (0 < numXuids) {
+    this_00 = s_groupData[controllerIndex].proposedMembers;
+    uVar3 = (ulonglong)(uint)numXuids;
     do {
-      local_a8[0] = XUID::GetUniversalId(param_3);
+      local_a8[0] = XUID::GetUniversalId(xuids);
       bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,local_a8);
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)local_98);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
-      param_3 = param_3 + 1;
+      xuids = xuids + 1;
       this_00 = this_00 + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  local_e8.m_controllerIndex = param_1;
+  local_e8.m_controllerIndex = controllerIndex;
   local_e8.m_onCompletionCallback = OnInviteUsersComplete;
   dwProposeMultipleMemberships
-            (&local_e8,s_groupData[param_1].failedProposals,
-             s_groupData[param_1].teamInfo[param_2].m_teamID,param_4,
-             s_groupData[param_1].proposedMembers);
+            (&local_e8,s_groupData[controllerIndex].failedProposals,
+             s_groupData[controllerIndex].teamInfo[teamIndex].m_teamID,numXuids,
+             s_groupData[controllerIndex].proposedMembers);
   local_e8.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_e8.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_e8.m_appSecondaryCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -2081,73 +2093,73 @@ OnlineGroupsManager::InviteUsersToGroup
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnGetApplicationsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnGetApplicationsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  uint uVar2;
-  char *pcVar3;
+  GroupTaskData *taskData;
+  uint uVar1;
+  char *pcVar2;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"GetApplications complete for controller %d.\n");
-    uVar2 = bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].applicationCount = uVar2;
-    uVar2 = bdRemoteTask::getTotalNumResults((param_1->m_remoteDemonwareTask).m_ptr);
-    s_groupData[param_1->m_controllerIndex].totalApplicationCount = uVar2;
+    uVar1 = bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].applicationCount = uVar1;
+    uVar1 = bdRemoteTask::getTotalNumResults((pTask->m_remoteDemonwareTask).m_ptr);
+    s_groupData[pTask->m_controllerIndex].totalApplicationCount = uVar1;
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140beabfd:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x4d7,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "search for groups";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,GET_APPLICATIONS_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Error getting applications for controller %d.\n";
+      pcVar2 = "Error getting applications for controller %d.\n";
     }
     else {
-      if (4 < (int)param_2) goto LAB_140beabfd;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140beabfd;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "search for groups";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar3 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        pcVar2 = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar3);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
-      pcVar3 = "Canceled getting applications for controller %d.\n";
+      pcVar2 = "Canceled getting applications for controller %d.\n";
     }
-    Com_PrintError(0x19,pcVar3);
-    s_groupData[param_1->m_controllerIndex].applicationCount = 0;
-    s_groupData[param_1->m_controllerIndex].totalApplicationCount = 0;
+    Com_PrintError(0x19,pcVar2);
+    s_groupData[pTask->m_controllerIndex].applicationCount = 0;
+    s_groupData[pTask->m_controllerIndex].totalApplicationCount = 0;
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -2158,8 +2170,8 @@ LAB_140beabfd:
 
 void __thiscall
 OnlineGroupsManager::GetApplications
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int *param_3,int param_4,
-          int param_5)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int *teamIndex,
+          int numTeams,int offset)
 
 {
   longlong *plVar1;
@@ -2189,30 +2201,30 @@ OnlineGroupsManager::GetApplications
   local_98.m_timeoutInSeconds = 0;
   pGVar3 = GetUnusedTaskDataSlot();
   if (pGVar3 != (GroupTaskData *)0x0) {
-    if (0 < param_4) {
-      puVar5 = s_groupData[param_1].applicationTeams;
+    if (0 < numTeams) {
+      puVar5 = s_groupData[controllerIndex].applicationTeams;
       do {
-        *puVar5 = s_groupData[0].teamInfo[param_3[lVar4]].m_teamID;
+        *puVar5 = s_groupData[0].teamInfo[teamIndex[lVar4]].m_teamID;
         lVar4 = lVar4 + 1;
         puVar5 = puVar5 + 1;
-      } while (lVar4 < param_4);
+      } while (lVar4 < numTeams);
     }
-    pGVar3->fenceChannel = param_2;
-    local_98.m_controllerIndex = param_1;
+    pGVar3->fenceChannel = fenceChannel;
+    local_98.m_controllerIndex = controllerIndex;
     local_98.m_onCompletionCallback = OnGetApplicationsComplete;
     local_98.m_appData = pGVar3;
     uVar2 = dwGetApplicationsByTeamPaginated
-                      (&local_98,s_groupData[param_1].applicationTeams,param_4,
-                       s_groupData[param_1].applications,0x10,param_5);
+                      (&local_98,s_groupData[controllerIndex].applicationTeams,numTeams,
+                       s_groupData[controllerIndex].applications,0x10,offset);
     pGVar3->taskId = uVar2;
-    if ((uVar2 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar2 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_58 = 0;
       pcStack_50 = "searching for groups";
       local_38._0_8_ = (ulonglong)uStack_57 << 8;
       local_38.m_statusString = "searching for groups";
-      local_48 = param_2;
-      local_38.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_38);
+      local_48 = fenceChannel;
+      local_38.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_38);
     }
   }
   local_98.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -2246,29 +2258,32 @@ OnlineGroupsManager::GetApplications
 
 // 140BE8F50  GetApplicationCount  (online/online_groups.cpp:1299)
 
-int __thiscall OnlineGroupsManager::GetApplicationCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetApplicationCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].applicationCount;
+  return s_groupData[controllerIndex].applicationCount;
 }
 
 
 // 140BE9730  GetTotalApplicationCount  (online/online_groups.cpp:1305)
 
-int __thiscall OnlineGroupsManager::GetTotalApplicationCount(OnlineGroupsManager *this,int param_1)
+int __thiscall
+OnlineGroupsManager::GetTotalApplicationCount(OnlineGroupsManager *this,int controllerIndex)
 
 {
-  return s_groupData[param_1].totalApplicationCount;
+  return s_groupData[controllerIndex].totalApplicationCount;
 }
 
 
 // 140BE8F70  GetApplicationName  (online/online_groups.cpp:1311)
 
 char * __thiscall
-OnlineGroupsManager::GetApplicationName(OnlineGroupsManager *this,int param_1,int param_2)
+OnlineGroupsManager::GetApplicationName
+          (OnlineGroupsManager *this,int controllerIndex,int applicationIndex)
 
 {
-  return s_groupData[param_1].applications[param_2].m_userName;
+  return s_groupData[controllerIndex].applications[applicationIndex].m_userName;
 }
 
 
@@ -2276,43 +2291,43 @@ OnlineGroupsManager::GetApplicationName(OnlineGroupsManager *this,int param_1,in
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnAcceptApplicationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnAcceptApplicationComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  char *pcVar2;
+  GroupTaskData *taskData;
+  char *contextString;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x528,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Accept application complete for controller %d.\n");
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140be9ebd:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x549,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "accepting application";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,ACCEPT_APPLICATION_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
@@ -2320,21 +2335,21 @@ LAB_140be9ebd:
       Com_PrintError(0x19,"Error accepting application for controller %d.\n");
     }
     else {
-      if (4 < (int)param_2) goto LAB_140be9ebd;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (4 < (int)taskState) goto LAB_140be9ebd;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "accepting application";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar2 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        contextString = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,contextString);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
       Com_PrintError(0x19,"Canceled accepting application for controller %d.\n");
     }
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -2345,14 +2360,15 @@ LAB_140be9ebd:
 
 void __thiscall
 OnlineGroupsManager::AcceptApplication
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,
+          int applicationIndex)
 
 {
   longlong *plVar1;
   longlong lVar2;
   uint uVar3;
   GroupTaskData *pGVar4;
-  bdUserAccountID *pbVar5;
+  bdUserAccountID *applicantID;
   TaskCreateRequest local_108;
   undefined1 local_c8;
   uint7 uStack_c7;
@@ -2377,23 +2393,25 @@ OnlineGroupsManager::AcceptApplication
   local_108.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    local_108.m_controllerIndex = param_1;
+    local_108.m_controllerIndex = controllerIndex;
     local_108.m_onCompletionCallback = OnAcceptApplicationComplete;
-    pGVar4->fenceChannel = param_2;
+    pGVar4->fenceChannel = fenceChannel;
     local_108.m_appData = pGVar4;
-    pbVar5 = bdUserAccountID::bdUserAccountID
-                       (&local_78,&s_groupData[param_1].applications[param_3].m_userID);
-    uVar3 = dwAcceptApplication(&local_108,s_groupData[param_1].applications[param_3].m_teamID,
-                                pbVar5);
+    applicantID = bdUserAccountID::bdUserAccountID
+                            (&local_78,
+                             &s_groupData[controllerIndex].applications[applicationIndex].m_userID);
+    uVar3 = dwAcceptApplication(&local_108,
+                                s_groupData[controllerIndex].applications[applicationIndex].m_teamID
+                                ,applicantID);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_c8 = 0;
       pcStack_c0 = "searching for groups";
       local_98._0_8_ = (ulonglong)uStack_c7 << 8;
       local_98.m_statusString = "searching for groups";
-      local_b8 = param_2;
-      local_98.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_98);
+      local_b8 = fenceChannel;
+      local_98.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_98);
     }
   }
   local_108.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0
@@ -2431,43 +2449,43 @@ OnlineGroupsManager::AcceptApplication
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnRejectApplicationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnRejectApplicationComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  char *pcVar2;
+  GroupTaskData *taskData;
+  char *contextString;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x581,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Reject application complete for controller %d.\n");
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140beb81d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x5a2,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "rejecting application";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,REJECT_APPLICATION_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
@@ -2475,21 +2493,21 @@ LAB_140beb81d:
       Com_PrintError(0x19,"Error rejecting application for controller %d.\n");
     }
     else {
-      if (param_2 != TASKSTATE_CANCELED) goto LAB_140beb81d;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (taskState != TASKSTATE_CANCELED) goto LAB_140beb81d;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "rejecting application";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar2 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        contextString = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,contextString);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
       Com_PrintError(0x19,"Canceled rejecting application for controller %d.\n");
     }
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -2500,14 +2518,15 @@ LAB_140beb81d:
 
 void __thiscall
 OnlineGroupsManager::RejectApplication
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,
+          int applicationIndex)
 
 {
   longlong *plVar1;
   longlong lVar2;
   uint uVar3;
   GroupTaskData *pGVar4;
-  bdUserAccountID *pbVar5;
+  bdUserAccountID *applicantID;
   TaskCreateRequest local_108;
   undefined1 local_c8;
   uint7 uStack_c7;
@@ -2532,23 +2551,25 @@ OnlineGroupsManager::RejectApplication
   local_108.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    local_108.m_controllerIndex = param_1;
+    local_108.m_controllerIndex = controllerIndex;
     local_108.m_onCompletionCallback = OnRejectApplicationComplete;
-    pGVar4->fenceChannel = param_2;
+    pGVar4->fenceChannel = fenceChannel;
     local_108.m_appData = pGVar4;
-    pbVar5 = bdUserAccountID::bdUserAccountID
-                       (&local_78,&s_groupData[param_1].applications[param_3].m_userID);
-    uVar3 = dwRejectApplication(&local_108,s_groupData[param_1].applications[param_3].m_teamID,
-                                pbVar5);
+    applicantID = bdUserAccountID::bdUserAccountID
+                            (&local_78,
+                             &s_groupData[controllerIndex].applications[applicationIndex].m_userID);
+    uVar3 = dwRejectApplication(&local_108,
+                                s_groupData[controllerIndex].applications[applicationIndex].m_teamID
+                                ,applicantID);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_c8 = 0;
       pcStack_c0 = "searching for groups";
       local_98._0_8_ = (ulonglong)uStack_c7 << 8;
       local_98.m_statusString = "searching for groups";
-      local_b8 = param_2;
-      local_98.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_98);
+      local_b8 = fenceChannel;
+      local_98.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_98);
     }
   }
   local_108.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0
@@ -2586,66 +2607,67 @@ OnlineGroupsManager::RejectApplication
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnKickMemberComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnKickMemberComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  char *pcVar2;
-  Online_Error_CAT_GROUPS_t OVar3;
+  GroupTaskData *taskData;
+  char *contextString;
+  Online_Error_CAT_GROUPS_t errorCode;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x5d9,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"Kick member complete for controller %d.\n");
     goto LAB_140beb492;
   }
-  if ((int)param_2 < 1) {
+  if ((int)taskState < 1) {
 LAB_140beb349:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x5fa,
                        ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
   }
-  if ((int)param_2 < 3) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  if ((int)taskState < 3) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
       local_28.m_statusString = "kicking member";
-      pcVar2 = (char *)0x0;
+      contextString = (char *)0x0;
       local_28.m_failureAction = FAILURE_FENCE;
-      OVar3 = KICK_MEMBER_FAILED;
-      local_28.m_channel = pGVar1->fenceChannel;
+      errorCode = KICK_MEMBER_FAILED;
+      local_28.m_channel = taskData->fenceChannel;
 LAB_140beb3f0:
-      OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar3,pcVar2);
+      OnlineErrorManager::SetLastRecordedErrorCode
+                (&g_onlineMgr.m_errorManager,errorCode,contextString);
       OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
     }
   }
   else {
-    if (param_2 != TASKSTATE_CANCELED) goto LAB_140beb349;
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if (taskState != TASKSTATE_CANCELED) goto LAB_140beb349;
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
       local_28.m_statusString = "kicking member";
       local_28.m_failureAction = FAILURE_FENCE;
-      local_28.m_channel = pGVar1->fenceChannel;
-      pcVar2 = va("%zu");
-      OVar3 = TASK_CANCELED;
+      local_28.m_channel = taskData->fenceChannel;
+      contextString = va("%zu");
+      errorCode = TASK_CANCELED;
       goto LAB_140beb3f0;
     }
   }
   Com_PrintError(0x19,"Error kicking member for controller %d.\n");
 LAB_140beb492:
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -2656,14 +2678,14 @@ LAB_140beb492:
 
 void __thiscall
 OnlineGroupsManager::KickMember
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int memberIndex)
 
 {
   longlong *plVar1;
   longlong lVar2;
   uint uVar3;
   GroupTaskData *pGVar4;
-  bdUserAccountID *pbVar5;
+  bdUserAccountID *memberID;
   TaskCreateRequest local_108;
   undefined1 local_c8;
   uint7 uStack_c7;
@@ -2688,22 +2710,23 @@ OnlineGroupsManager::KickMember
   local_108.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    local_108.m_controllerIndex = param_1;
+    local_108.m_controllerIndex = controllerIndex;
     local_108.m_onCompletionCallback = OnKickMemberComplete;
-    pGVar4->fenceChannel = param_2;
+    pGVar4->fenceChannel = fenceChannel;
     local_108.m_appData = pGVar4;
-    pbVar5 = bdUserAccountID::bdUserAccountID
-                       (&local_78,&s_groupData[param_1].memberList[param_3].m_userID);
-    uVar3 = dwKickMember(&local_108,s_groupData[param_1].memberList[param_3].m_teamID,pbVar5);
+    memberID = bdUserAccountID::bdUserAccountID
+                         (&local_78,&s_groupData[controllerIndex].memberList[memberIndex].m_userID);
+    uVar3 = dwKickMember(&local_108,s_groupData[controllerIndex].memberList[memberIndex].m_teamID,
+                         memberID);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_c8 = 0;
       pcStack_c0 = "kicking member";
       local_98._0_8_ = (ulonglong)uStack_c7 << 8;
       local_98.m_statusString = "kicking member";
-      local_b8 = param_2;
-      local_98.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_98);
+      local_b8 = fenceChannel;
+      local_98.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_98);
     }
   }
   local_108.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0
@@ -2741,43 +2764,43 @@ OnlineGroupsManager::KickMember
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnLeaveGroupComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnLeaveGroupComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  GroupTaskData *pGVar1;
-  char *pcVar2;
+  GroupTaskData *taskData;
+  char *contextString;
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x631,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pGVar1 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+  taskData = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
       local_28.m_failureAction = (ulonglong)uStack_3f << 8;
       local_28.m_statusString = "successfully left group";
-      local_28.m_channel = pGVar1->fenceChannel;
+      local_28.m_channel = taskData->fenceChannel;
       OnlineErrorManager::FenceSuccess
                 (&g_onlineMgr.m_errorManager,-1,(FenceSuccessParameters *)&local_28);
     }
     Com_Printf(0x19,"group left for controller %d.\n");
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140beb58d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_groups.cpp",0x653,
                          ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+    if ((int)taskState < 3) {
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_failureAction = FAILURE_FENCE;
         local_28.m_statusString = "leave group";
-        local_28.m_channel = pGVar1->fenceChannel;
+        local_28.m_channel = taskData->fenceChannel;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,LEAVE_GROUP_FAILED,(char *)0x0);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
@@ -2785,21 +2808,21 @@ LAB_140beb58d:
       Com_PrintError(0x19,"Error leaving group for controller %d.\n");
     }
     else {
-      if (param_2 != TASKSTATE_CANCELED) goto LAB_140beb58d;
-      if (pGVar1->fenceChannel != FENCE_CHANNEL_NONE) {
+      if (taskState != TASKSTATE_CANCELED) goto LAB_140beb58d;
+      if (taskData->fenceChannel != FENCE_CHANNEL_NONE) {
         local_28._24_8_ = (ulonglong)(uint7)local_28._25_7_ << 8;
         local_28.m_statusString = "leave group";
         local_28.m_failureAction = FAILURE_FENCE;
-        local_28.m_channel = pGVar1->fenceChannel;
-        pcVar2 = va("%zu");
+        local_28.m_channel = taskData->fenceChannel;
+        contextString = va("%zu");
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,pcVar2);
+                  (&g_onlineMgr.m_errorManager,TASK_CANCELED,contextString);
         OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       }
       Com_PrintError(0x19,"Canceled leaving group for controller %d.\n");
     }
   }
-  ReleaseTaskDataSlot(pGVar1);
+  ReleaseTaskDataSlot(taskData);
   return;
 }
 
@@ -2810,7 +2833,7 @@ LAB_140beb58d:
 
 void __thiscall
 OnlineGroupsManager::LeaveGroup
-          (OnlineGroupsManager *this,int param_1,FenceChannel param_2,int param_3)
+          (OnlineGroupsManager *this,int controllerIndex,FenceChannel fenceChannel,int groupIndex)
 
 {
   longlong *plVar1;
@@ -2838,20 +2861,20 @@ OnlineGroupsManager::LeaveGroup
   local_98.m_timeoutInSeconds = 0;
   pGVar4 = GetUnusedTaskDataSlot();
   if (pGVar4 != (GroupTaskData *)0x0) {
-    pGVar4->fenceChannel = param_2;
-    local_98.m_controllerIndex = param_1;
+    pGVar4->fenceChannel = fenceChannel;
+    local_98.m_controllerIndex = controllerIndex;
     local_98.m_onCompletionCallback = OnLeaveGroupComplete;
     local_98.m_appData = pGVar4;
-    uVar3 = dwLeaveTeam(&local_98,s_groupData[param_1].teamInfo[param_3].m_teamID);
+    uVar3 = dwLeaveTeam(&local_98,s_groupData[controllerIndex].teamInfo[groupIndex].m_teamID);
     pGVar4->taskId = uVar3;
-    if ((uVar3 != 0) && (param_2 != FENCE_CHANNEL_NONE)) {
+    if ((uVar3 != 0) && (fenceChannel != FENCE_CHANNEL_NONE)) {
       local_58 = 0;
       pcStack_50 = "leaving group";
       local_38._0_8_ = (ulonglong)uStack_57 << 8;
       local_38.m_statusString = "leaving group";
-      local_48 = param_2;
-      local_38.m_channel = param_2;
-      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_38);
+      local_48 = fenceChannel;
+      local_38.m_channel = fenceChannel;
+      OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_38);
     }
   }
   local_98.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;

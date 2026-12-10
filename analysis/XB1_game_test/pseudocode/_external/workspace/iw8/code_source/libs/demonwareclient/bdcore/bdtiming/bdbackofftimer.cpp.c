@@ -59,21 +59,21 @@ void __thiscall bdBackoffTimer::reset(bdBackoffTimer *this)
 
 // 143A8FA40  bdCopyArrayN<unsigned_char>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdalgorithms.h:41)
 
-void __cdecl bdCopyArrayN<unsigned_char>(uchar *param_1,uint param_2,uchar *param_3,uint param_4)
+void __cdecl bdCopyArrayN<unsigned_char>(uchar *in,uint count,uchar *out,uint outSize)
 
 {
   ulonglong uVar1;
   longlong lVar2;
   
-  bdHandleAssert(param_2 <= param_4,"count <= outSize",
+  bdHandleAssert(count <= outSize,"count <= outSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdalgorithms.h"
                  ,"bdCopyArrayN",0x2b,"count must be <= outSize");
-  if (param_2 != 0) {
-    lVar2 = (longlong)param_1 - (longlong)param_3;
-    uVar1 = (ulonglong)param_2;
+  if (count != 0) {
+    lVar2 = (longlong)in - (longlong)out;
+    uVar1 = (ulonglong)count;
     do {
-      *param_3 = param_3[lVar2];
-      param_3 = param_3 + 1;
+      *out = out[lVar2];
+      out = out + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -128,24 +128,24 @@ bool __thiscall bdBackoffTimer::maxFailuresReached(bdBackoffTimer *this)
 
 // 143A8FCC0  setTimeouts  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdtiming/bdbackofftimer.cpp:79)
 
-void __thiscall bdBackoffTimer::setTimeouts(bdBackoffTimer *this,uchar *param_1,uint param_2)
+void __thiscall bdBackoffTimer::setTimeouts(bdBackoffTimer *this,uchar *newTimeouts,uint size)
 
 {
   uchar *puVar1;
   ulonglong uVar2;
   uint uVar3;
   
-  bdHandleAssert(param_1 != (uchar *)0x0,"newTimeouts != BD_NULL",
+  bdHandleAssert(newTimeouts != (uchar *)0x0,"newTimeouts != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdtiming\\bdbackofftimer.cpp"
                  ,"bdBackoffTimer::setTimeouts",0x50,
                  "Calling setTimeouts with BD_NULL as newTimeouts");
-  if (param_1 != (uchar *)0x0) {
-    bdHandleAssert(param_2 < 0x11,"size <= s_maxTimeouts",
+  if (newTimeouts != (uchar *)0x0) {
+    bdHandleAssert(size < 0x11,"size <= s_maxTimeouts",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdtiming\\bdbackofftimer.cpp"
                    ,"bdBackoffTimer::setTimeouts",0x53,"setTimeouts() size > s_maxTimeouts");
     uVar3 = 0x10;
-    if (param_2 < 0x10) {
-      uVar3 = param_2;
+    if (size < 0x10) {
+      uVar3 = size;
     }
     this->m_sizeTimeouts = uVar3;
     bdHandleAssert(uVar3 < 0x11,"count <= outSize",
@@ -155,7 +155,7 @@ void __thiscall bdBackoffTimer::setTimeouts(bdBackoffTimer *this,uchar *param_1,
       puVar1 = this->m_timeouts;
       uVar2 = (ulonglong)uVar3;
       do {
-        *puVar1 = puVar1[(longlong)(param_1 + (-0xc - (longlong)this))];
+        *puVar1 = puVar1[(longlong)(newTimeouts + (-0xc - (longlong)this))];
         puVar1 = puVar1 + 1;
         uVar2 = uVar2 - 1;
       } while (uVar2 != 0);

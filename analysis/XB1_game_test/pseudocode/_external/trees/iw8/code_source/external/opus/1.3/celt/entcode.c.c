@@ -2,14 +2,14 @@
 
 // 14350AE70  ec_tell_frac  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entcode.c:69)
 
-uint __cdecl ec_tell_frac(ec_ctx *param_1)
+uint __cdecl ec_tell_frac(ec_ctx *_this)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_1->rng;
+  uVar2 = _this->rng;
   iVar1 = 0x1f;
   if (uVar2 != 0) {
     for (; uVar2 >> iVar1 == 0; iVar1 = iVar1 + -1) {
@@ -17,6 +17,6 @@ uint __cdecl ec_tell_frac(ec_ctx *param_1)
   }
   uVar2 = uVar2 >> ((char)iVar1 - 0xfU & 0x1f);
   uVar3 = (uVar2 >> 0xc) - 8;
-  return ((param_1->nbits_total * 8 - (uint)(correction[uVar3] < uVar2)) - (iVar1 * 8 + 8)) - uVar3;
+  return ((_this->nbits_total * 8 - (uint)(correction[uVar3] < uVar2)) - (iVar1 * 8 + 8)) - uVar3;
 }
 

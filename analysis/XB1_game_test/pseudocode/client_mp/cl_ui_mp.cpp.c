@@ -32,22 +32,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_GetClientState(LocalClientNum_t param_1,uiClientState_t *param_2)
+void __cdecl CL_GetClientState(LocalClientNum_t localClientNum,uiClientState_t *state)
 
 {
   ClConnection *pCVar1;
   bool bVar2;
   connstate_t cVar3;
   
-  cVar3 = CL_GetLocalClientGameConnectionState(param_1);
-  param_2->connState = cVar3;
+  cVar3 = CL_GetLocalClientGameConnectionState(localClientNum);
+  state->connState = cVar3;
   if (cVar3 == CA_DISCONNECTED) {
-    param_2->connectPacketCount = 0;
-    param_2->servername[0] = '\0';
-    param_2->messageString[0] = '\0';
+    state->connectPacketCount = 0;
+    state->servername[0] = '\0';
+    state->messageString[0] = '\0';
     return;
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x8a,
                        ASSERT_TYPE_ASSERT,
@@ -61,15 +61,15 @@ void __cdecl CL_GetClientState(LocalClientNum_t param_1,uiClientState_t *param_2
                        ASSERT_TYPE_ASSERT,
                        "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x8c,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  pCVar1 = ClConnection::ms_connections[(int)param_1];
-  param_2->connectPacketCount = pCVar1[0x2492].m_numPacketsReceived;
-  Core_strcpy(param_2->servername,0x400,cls.servername);
-  Core_strcpy(param_2->messageString,0x400,(char *)(pCVar1 + 0x2493));
+  pCVar1 = ClConnection::ms_connections[(int)localClientNum];
+  state->connectPacketCount = pCVar1[0x2492].m_numPacketsReceived;
+  Core_strcpy(state->servername,0x400,cls.servername);
+  Core_strcpy(state->messageString,0x400,(char *)(pCVar1 + 0x2493));
   return;
 }
 
@@ -211,11 +211,11 @@ int __cdecl LAN_WaitServerResponse(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl LAN_GetLANPotentialHostInfo(int param_1,XSESSION_INFO *param_2)
+bool __cdecl LAN_GetLANPotentialHostInfo(int n,XSESSION_INFO *pHostInfo)
 
 {
-  if ((uint)param_1 < 0x40) {
-    XSESSION_INFO::Set(param_2,&cls.localServers[param_1].xninfo,&cls.localServers[param_1].xnaddr);
+  if ((uint)n < 0x40) {
+    XSESSION_INFO::Set(pHostInfo,&cls.localServers[n].xninfo,&cls.localServers[n].xnaddr);
     return true;
   }
   return false;
@@ -240,7 +240,7 @@ bool __cdecl LAN_GetLANPotentialHostInfo(int param_1,XSESSION_INFO *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LAN_GetServerInfo(int param_1,char *param_2,ulong64 param_3)
+void __cdecl LAN_GetServerInfo(int n,char *buf,ulong64 buflen)
 
 {
   longlong lVar1;
@@ -251,9 +251,9 @@ void __cdecl LAN_GetServerInfo(int param_1,char *param_2,ulong64 param_3)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_448;
   local_428[0] = '\0';
-  if (((uint)param_1 < 0x40) && (lVar1 = (longlong)param_1, lVar1 * 0xe4 != -0x150ad9a10)) {
-    if (param_2 != (char *)0x0) {
-      *param_2 = '\0';
+  if (((uint)n < 0x40) && (lVar1 = (longlong)n, lVar1 * 0xe4 != -0x150ad9a10)) {
+    if (buf != (char *)0x0) {
+      *buf = '\0';
       Info_SetValueForKey(local_428,"hostname",cls.localServers[lVar1].hostName);
       Info_SetValueForKey(local_428,"mapname",cls.localServers[lVar1].mapName);
       pcVar2 = va("%i");
@@ -269,11 +269,11 @@ void __cdecl LAN_GetServerInfo(int param_1,char *param_2,ulong64 param_3)
       Info_SetValueForKey(local_428,"gametype",cls.localServers[lVar1].gameType);
       pcVar2 = va("%i");
       Info_SetValueForKey(local_428,"islobby",pcVar2);
-      Core_strcpy(param_2,param_3,local_428);
+      Core_strcpy(buf,buflen,local_428);
     }
   }
-  else if (param_2 != (char *)0x0) {
-    *param_2 = '\0';
+  else if (buf != (char *)0x0) {
+    *buf = '\0';
   }
   return;
 }
@@ -295,11 +295,11 @@ void __cdecl LAN_GetServerInfo(int param_1,char *param_2,ulong64 param_3)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LAN_GetServerPing(int param_1)
+int __cdecl LAN_GetServerPing(int n)
 
 {
-  if ((uint)param_1 < 0x40) {
-    return (int)cls.localServers[param_1].ping;
+  if ((uint)n < 0x40) {
+    return (int)cls.localServers[n].ping;
   }
   return -1;
 }
@@ -321,11 +321,11 @@ int __cdecl LAN_GetServerPing(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-ClServerInfo * __cdecl LAN_GetServerPtr(int param_1)
+ClServerInfo * __cdecl LAN_GetServerPtr(int n)
 
 {
-  if ((uint)param_1 < 0x40) {
-    return cls.localServers + param_1;
+  if ((uint)n < 0x40) {
+    return cls.localServers + n;
   }
   return (ClServerInfo *)0x0;
 }
@@ -336,7 +336,7 @@ ClServerInfo * __cdecl LAN_GetServerPtr(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LAN_CompareHostname(char *param_1,char *param_2)
+int __cdecl LAN_CompareHostname(char *hostName1,char *hostName2)
 
 {
   byte *pbVar1;
@@ -356,8 +356,8 @@ int __cdecl LAN_CompareHostname(char *param_1,char *param_2)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
   pbVar8 = local_78;
-  bVar2 = *param_1;
-  pcVar7 = param_1;
+  bVar2 = *hostName1;
+  pcVar7 = hostName1;
   while (bVar2 != 0) {
     iVar4 = isalpha((uint)bVar2);
     if (iVar4 != 0) {
@@ -368,10 +368,10 @@ int __cdecl LAN_CompareHostname(char *param_1,char *param_2)
     pcVar7 = pcVar7 + 1;
     bVar2 = *pbVar1;
   }
-  bVar2 = *param_2;
+  bVar2 = *hostName2;
   *pbVar8 = 0;
   pbVar8 = local_50;
-  pcVar7 = param_2;
+  pcVar7 = hostName2;
   while (bVar2 != 0) {
     iVar4 = isalpha((uint)bVar2);
     if (iVar4 != 0) {
@@ -409,7 +409,7 @@ int __cdecl LAN_CompareHostname(char *param_1,char *param_2)
     }
     lVar10 = lVar10 + -1;
   } while (uVar6 != 0);
-  iVar4 = I_stricmp(param_1,param_2);
+  iVar4 = I_stricmp(hostName1,hostName2);
   return iVar4;
 }
 
@@ -430,81 +430,81 @@ int __cdecl LAN_CompareHostname(char *param_1,char *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LAN_CompareServers(int param_1,int param_2,int param_3,int param_4)
+int __cdecl LAN_CompareServers(int sortKey,int sortDir,int s1,int s2)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  longlong lVar6;
+  char *s1_00;
+  char *s0;
+  int iVar2;
+  longlong lVar3;
+  longlong lVar4;
   
-  if ((uint)param_3 < 0x40) {
-    lVar5 = (longlong)param_3 * 0xe4 + 0x150ad9a10;
+  if ((uint)s1 < 0x40) {
+    lVar3 = (longlong)s1 * 0xe4 + 0x150ad9a10;
   }
   else {
-    lVar5 = 0;
+    lVar3 = 0;
   }
-  if ((uint)param_4 < 0x40) {
-    lVar6 = (longlong)param_4 * 0xe4 + 0x150ad9a10;
+  if ((uint)s2 < 0x40) {
+    lVar4 = (longlong)s2 * 0xe4 + 0x150ad9a10;
   }
   else {
-    lVar6 = 0;
+    lVar4 = 0;
   }
-  if ((lVar5 == 0) || (lVar6 == 0)) {
+  if ((lVar3 == 0) || (lVar4 == 0)) {
     return 0;
   }
-  if (param_1 == 0) {
-    iVar4 = LAN_CompareHostname((char *)(lVar5 + 0x8c),(char *)(lVar6 + 0x8c));
-    if (iVar4 != 0) goto LAB_141ac2e79;
+  if (sortKey == 0) {
+    iVar2 = LAN_CompareHostname((char *)(lVar3 + 0x8c),(char *)(lVar4 + 0x8c));
+    if (iVar2 != 0) goto LAB_141ac2e79;
 LAB_141ac2e37:
-    param_2 = 0;
+    sortDir = 0;
   }
   else {
-    if (param_1 == 1) {
-      pcVar2 = UI_GetMapDisplayName((char *)(lVar6 + 0xb0));
-      pcVar3 = UI_GetMapDisplayName((char *)(lVar5 + 0xb0));
+    if (sortKey == 1) {
+      s1_00 = UI_GetMapDisplayName((char *)(lVar4 + 0xb0));
+      s0 = UI_GetMapDisplayName((char *)(lVar3 + 0xb0));
 LAB_141ac2df1:
-      iVar4 = I_stricmp(pcVar3,pcVar2);
-      if (iVar4 != 0) {
-        iVar1 = -iVar4;
-        if (param_2 == 0) {
-          iVar1 = iVar4;
+      iVar2 = I_stricmp(s0,s1_00);
+      if (iVar2 != 0) {
+        iVar1 = -iVar2;
+        if (sortDir == 0) {
+          iVar1 = iVar2;
         }
         return iVar1;
       }
       goto LAB_141ac2e37;
     }
-    if (param_1 == 2) {
-      iVar4 = (uint)*(byte *)(lVar5 + 0x80) - (uint)*(byte *)(lVar6 + 0x80);
-      if (iVar4 != 0) {
-        iVar1 = -iVar4;
-        if (param_2 == 0) {
-          iVar1 = iVar4;
+    if (sortKey == 2) {
+      iVar2 = (uint)*(byte *)(lVar3 + 0x80) - (uint)*(byte *)(lVar4 + 0x80);
+      if (iVar2 != 0) {
+        iVar1 = -iVar2;
+        if (sortDir == 0) {
+          iVar1 = iVar2;
         }
         return iVar1;
       }
       goto LAB_141ac2e37;
     }
-    if (param_1 == 3) {
-      pcVar2 = UI_GetGameTypeDisplayName((char *)(lVar6 + 0xd4));
-      pcVar3 = UI_GetGameTypeDisplayName((char *)(lVar5 + 0xd4));
+    if (sortKey == 3) {
+      s1_00 = UI_GetGameTypeDisplayName((char *)(lVar4 + 0xd4));
+      s0 = UI_GetGameTypeDisplayName((char *)(lVar3 + 0xd4));
       goto LAB_141ac2df1;
     }
-    if (param_1 != 4) {
+    if (sortKey != 4) {
       return 0;
     }
   }
-  iVar4 = (int)*(short *)(lVar5 + 0x88) - (int)*(short *)(lVar6 + 0x88);
-  if ((iVar4 == 0) && (iVar4 = I_stricmp((char *)(lVar5 + 0xd4),(char *)(lVar6 + 0xd4)), iVar4 == 0)
+  iVar2 = (int)*(short *)(lVar3 + 0x88) - (int)*(short *)(lVar4 + 0x88);
+  if ((iVar2 == 0) && (iVar2 = I_stricmp((char *)(lVar3 + 0xd4),(char *)(lVar4 + 0xd4)), iVar2 == 0)
      ) {
-    iVar4 = LAN_CompareHostname((char *)(lVar5 + 0x8c),(char *)(lVar6 + 0x8c));
+    iVar2 = LAN_CompareHostname((char *)(lVar3 + 0x8c),(char *)(lVar4 + 0x8c));
   }
 LAB_141ac2e79:
-  iVar1 = -iVar4;
-  if (param_2 == 0) {
-    iVar1 = iVar4;
+  iVar1 = -iVar2;
+  if (sortDir == 0) {
+    iVar1 = iVar2;
   }
   return iVar1;
 }
@@ -527,13 +527,13 @@ LAB_141ac2e79:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LAN_MarkServerDirty(int param_1,int param_2)
+void __cdecl LAN_MarkServerDirty(int n,int dirty)
 
 {
   uchar uVar1;
   
-  uVar1 = (uchar)param_2;
-  if (param_1 == -1) {
+  uVar1 = (uchar)dirty;
+  if (n == -1) {
     cls.localServers[0].dirty = uVar1;
     cls.localServers[1].dirty = uVar1;
     cls.localServers[2].dirty = uVar1;
@@ -600,8 +600,8 @@ void __cdecl LAN_MarkServerDirty(int param_1,int param_2)
     cls.localServers[0x3f].dirty = uVar1;
     return;
   }
-  if ((uint)param_1 < 0x40) {
-    cls.localServers[param_1].dirty = uVar1;
+  if ((uint)n < 0x40) {
+    cls.localServers[n].dirty = uVar1;
   }
   return;
 }
@@ -623,11 +623,11 @@ void __cdecl LAN_MarkServerDirty(int param_1,int param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LAN_ServerIsDirty(int param_1)
+int __cdecl LAN_ServerIsDirty(int n)
 
 {
-  if ((uint)param_1 < 0x40) {
-    return (int)cls.localServers[param_1].dirty;
+  if ((uint)n < 0x40) {
+    return (int)cls.localServers[n].dirty;
   }
   return 0;
 }
@@ -650,37 +650,38 @@ int __cdecl LAN_ServerIsDirty(int param_1)
 
 int __cdecl
 CL_GetClientNameColorize
-          (LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4,char param_5)
+          (LocalClientNum_t localClientNum,int index,char *buf,ulong64 bufSize,char post_color_index
+          )
 
 {
   bool bVar1;
   connstate_t cVar2;
   int iVar3;
   PartyData *pPVar4;
-  char *pcVar5;
-  ClActiveClientMP *pCVar6;
-  longlong lVar7;
-  ulonglong uVar8;
+  char *src;
+  ClActiveClientMP *pCVar5;
+  longlong lVar6;
+  ulonglong uVar7;
   
-  *param_3 = '\0';
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  *buf = '\0';
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar2 == CA_ACTIVE) {
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-    if ((pCVar6->snap).state == VALID) {
-      uVar8 = (ulonglong)(pCVar6->snap).numClients;
-      lVar7 = 0;
-      if (uVar8 != 0) {
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+    if ((pCVar5->snap).state == VALID) {
+      uVar7 = (ulonglong)(pCVar5->snap).numClients;
+      lVar6 = 0;
+      if (uVar7 != 0) {
         do {
-          if (pCVar6->parseClients
-              [((pCVar6->snap).parseClientsIndex + lVar7) %
-               (longlong)(ulonglong)pCVar6->parseClientsCount].clientIndex == param_2) {
-            pcVar5 = pCVar6->parseClients
-                     [((pCVar6->snap).parseClientsIndex + lVar7) %
-                      (longlong)(ulonglong)pCVar6->parseClientsCount].name;
+          if (pCVar5->parseClients
+              [((pCVar5->snap).parseClientsIndex + lVar6) %
+               (longlong)(ulonglong)pCVar5->parseClientsCount].clientIndex == index) {
+            src = pCVar5->parseClients
+                  [((pCVar5->snap).parseClientsIndex + lVar6) %
+                   (longlong)(ulonglong)pCVar5->parseClientsCount].name;
             goto LAB_141ac28be;
           }
-          lVar7 = lVar7 + 1;
-        } while (lVar7 < (longlong)uVar8);
+          lVar6 = lVar6 + 1;
+        } while (lVar6 < (longlong)uVar7);
       }
     }
   }
@@ -688,18 +689,18 @@ CL_GetClientNameColorize
     bVar1 = Lobby_IsInLobby();
     if (bVar1) {
       pPVar4 = Lobby_GetPartyData();
-      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,param_2);
+      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,index);
       if (iVar3 != 0) {
         pPVar4 = Lobby_GetPartyData();
 LAB_141ac28b4:
-        pcVar5 = Party_GetMemberName(pPVar4,param_2);
+        src = Party_GetMemberName(pPVar4,index);
 LAB_141ac28be:
-        Core_strcpy(param_3,param_4,pcVar5);
+        Core_strcpy(buf,bufSize,src);
         return 1;
       }
     }
     else if ((g_partyData.inParty != 0) &&
-            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,param_2), iVar3 != 0)) {
+            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,index), iVar3 != 0)) {
       pPVar4 = &g_partyData;
       goto LAB_141ac28b4;
     }
@@ -723,37 +724,37 @@ LAB_141ac28be:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl CL_GetClientName(LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4)
+int __cdecl CL_GetClientName(LocalClientNum_t localClientNum,int index,char *buf,ulong64 bufSize)
 
 {
   bool bVar1;
   connstate_t cVar2;
   int iVar3;
   PartyData *pPVar4;
-  char *pcVar5;
-  ClActiveClientMP *pCVar6;
-  longlong lVar7;
-  ulonglong uVar8;
+  char *src;
+  ClActiveClientMP *pCVar5;
+  longlong lVar6;
+  ulonglong uVar7;
   
-  *param_3 = '\0';
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  *buf = '\0';
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar2 == CA_ACTIVE) {
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-    if ((pCVar6->snap).state == VALID) {
-      uVar8 = (ulonglong)(pCVar6->snap).numClients;
-      lVar7 = 0;
-      if (uVar8 != 0) {
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+    if ((pCVar5->snap).state == VALID) {
+      uVar7 = (ulonglong)(pCVar5->snap).numClients;
+      lVar6 = 0;
+      if (uVar7 != 0) {
         do {
-          if (pCVar6->parseClients
-              [((pCVar6->snap).parseClientsIndex + lVar7) %
-               (longlong)(ulonglong)pCVar6->parseClientsCount].clientIndex == param_2) {
-            pcVar5 = pCVar6->parseClients
-                     [((pCVar6->snap).parseClientsIndex + lVar7) %
-                      (longlong)(ulonglong)pCVar6->parseClientsCount].name;
+          if (pCVar5->parseClients
+              [((pCVar5->snap).parseClientsIndex + lVar6) %
+               (longlong)(ulonglong)pCVar5->parseClientsCount].clientIndex == index) {
+            src = pCVar5->parseClients
+                  [((pCVar5->snap).parseClientsIndex + lVar6) %
+                   (longlong)(ulonglong)pCVar5->parseClientsCount].name;
             goto LAB_141ac21de;
           }
-          lVar7 = lVar7 + 1;
-        } while (lVar7 < (longlong)uVar8);
+          lVar6 = lVar6 + 1;
+        } while (lVar6 < (longlong)uVar7);
       }
     }
   }
@@ -761,18 +762,18 @@ int __cdecl CL_GetClientName(LocalClientNum_t param_1,int param_2,char *param_3,
     bVar1 = Lobby_IsInLobby();
     if (bVar1) {
       pPVar4 = Lobby_GetPartyData();
-      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,param_2);
+      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,index);
       if (iVar3 != 0) {
         pPVar4 = Lobby_GetPartyData();
 LAB_141ac21d4:
-        pcVar5 = Party_GetMemberName(pPVar4,param_2);
+        src = Party_GetMemberName(pPVar4,index);
 LAB_141ac21de:
-        Core_strcpy(param_3,param_4,pcVar5);
+        Core_strcpy(buf,bufSize,src);
         return 1;
       }
     }
     else if ((g_partyData.inParty != 0) &&
-            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,param_2), iVar3 != 0)) {
+            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,index), iVar3 != 0)) {
       pPVar4 = &g_partyData;
       goto LAB_141ac21d4;
     }
@@ -798,8 +799,8 @@ LAB_141ac21de:
 
 int __cdecl
 CL_GetClientNameAndClanTagColorize
-          (LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6,char param_7)
+          (LocalClientNum_t localClientNum,int index,char *nameBuf,ulong64 nameSize,char *clanTagBuf
+          ,ulong64 clanTagSize,char post_color_index)
 
 {
   bool bVar1;
@@ -808,50 +809,50 @@ CL_GetClientNameAndClanTagColorize
   PartyData *pPVar4;
   char *pcVar5;
   PartyMember *pPVar6;
-  MPBotPlayerDataContainer *pMVar7;
-  ClActiveClientMP *pCVar8;
-  longlong lVar9;
-  clientState_t *pcVar10;
-  ulonglong uVar11;
+  MPBotPlayerDataContainer *src;
+  ClActiveClientMP *pCVar7;
+  longlong lVar8;
+  clientState_t *pcVar9;
+  ulonglong uVar10;
   
-  if (param_3 == (char *)0x0) {
+  if (nameBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(nameBuf)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (clanTagBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(clanTagBuf)","%s");
   }
-  *param_3 = '\0';
-  *param_5 = '\0';
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  *nameBuf = '\0';
+  *clanTagBuf = '\0';
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (cVar2 == CA_ACTIVE) {
-    pCVar8 = ClActiveClientMP::GetClientMP(param_1);
-    if ((pCVar8->snap).state == VALID) {
-      uVar11 = (ulonglong)(pCVar8->snap).numClients;
-      lVar9 = 0;
-      if (uVar11 != 0) {
+    pCVar7 = ClActiveClientMP::GetClientMP(localClientNum);
+    if ((pCVar7->snap).state == VALID) {
+      uVar10 = (ulonglong)(pCVar7->snap).numClients;
+      lVar8 = 0;
+      if (uVar10 != 0) {
         do {
-          pcVar10 = pCVar8->parseClients +
-                    ((pCVar8->snap).parseClientsIndex + lVar9) %
-                    (longlong)(ulonglong)pCVar8->parseClientsCount;
-          if (pcVar10->clientIndex == param_2) {
-            bVar1 = CL_Anonymization_ShouldAnonymizeClient(param_1,param_2);
+          pcVar9 = pCVar7->parseClients +
+                   ((pCVar7->snap).parseClientsIndex + lVar8) %
+                   (longlong)(ulonglong)pCVar7->parseClientsCount;
+          if (pcVar9->clientIndex == index) {
+            bVar1 = CL_Anonymization_ShouldAnonymizeClient(localClientNum,index);
             if (bVar1) {
-              CL_Anonymization_GetNameForIndex(param_2,param_3);
+              CL_Anonymization_GetNameForIndex(index,nameBuf);
               return 1;
             }
-            Com_sprintf(param_3,param_4,"%s");
-            Core_strcpy(param_3,param_4,pcVar10->name);
-            if (pcVar10->clanAbbrev[0] != '\0') {
-              Com_sprintf(param_5,param_6,"[%s]");
+            Com_sprintf(nameBuf,nameSize,"%s");
+            Core_strcpy(nameBuf,nameSize,pcVar9->name);
+            if (pcVar9->clanAbbrev[0] != '\0') {
+              Com_sprintf(clanTagBuf,clanTagSize,"[%s]");
             }
             goto LAB_141ac262f;
           }
-          lVar9 = lVar9 + 1;
-        } while (lVar9 < (longlong)uVar11);
+          lVar8 = lVar8 + 1;
+        } while (lVar8 < (longlong)uVar10);
       }
     }
     else {
@@ -860,14 +861,14 @@ CL_GetClientNameAndClanTagColorize
     }
   }
   else {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+    if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",400,
                          ASSERT_TYPE_ASSERT,
@@ -877,49 +878,51 @@ CL_GetClientNameAndClanTagColorize
     bVar1 = Lobby_IsInLobby();
     if (bVar1) {
       pPVar4 = Lobby_GetPartyData();
-      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,param_2);
+      iVar3 = Party_IsMemberIndexDataAvailable(pPVar4,index);
       if (iVar3 != 0) {
         pPVar4 = Lobby_GetPartyData();
-        pcVar5 = Party_GetMemberName(pPVar4,param_2);
-        Core_strcpy(param_3,param_4,pcVar5);
-        pPVar6 = Lobby_GetMember(param_2);
+        pcVar5 = Party_GetMemberName(pPVar4,index);
+        Core_strcpy(nameBuf,nameSize,pcVar5);
+        pPVar6 = Lobby_GetMember(index);
         if (pPVar6 != (PartyMember *)0x0) {
           Com_PlayerUtils_ColorizeClanTag
-                    ((pPVar6->info).clanAbbrev,(pPVar6->info).clanTagType,param_5,param_6,param_7);
+                    ((pPVar6->info).clanAbbrev,(pPVar6->info).clanTagType,clanTagBuf,clanTagSize,
+                     post_color_index);
           return 1;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x19e,
                            ASSERT_TYPE_ASSERT,"(partyMember)","%s");
       }
-      if (199 < (uint)param_2) {
+      if (199 < (uint)index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x1a8,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 200 )",
                            "index doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
       }
-      pMVar7 = BG_GameStateInfo_GetBotMemberReadOnly(param_2);
-      if (pMVar7->isDataValid != false) {
-        Core_strcpy(param_3,param_4,(char *)pMVar7);
-        Core_strcpy(param_5,param_6,(pMVar7->botDisplayData).clanTag);
+      src = BG_GameStateInfo_GetBotMemberReadOnly(index);
+      if (src->isDataValid != false) {
+        Core_strcpy(nameBuf,nameSize,(char *)src);
+        Core_strcpy(clanTagBuf,clanTagSize,(src->botDisplayData).clanTag);
         return 1;
       }
     }
     else if ((g_partyData.inParty != 0) &&
-            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,param_2), iVar3 != 0)) {
-      pcVar5 = Party_GetMemberName(&g_partyData,param_2);
-      Core_strcpy(param_3,param_4,pcVar5);
-      pPVar6 = Lobby_GetMember(param_2);
+            (iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,index), iVar3 != 0)) {
+      pcVar5 = Party_GetMemberName(&g_partyData,index);
+      Core_strcpy(nameBuf,nameSize,pcVar5);
+      pPVar6 = Lobby_GetMember(index);
       if (pPVar6 == (PartyMember *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x1c7,
                            ASSERT_TYPE_ASSERT,"(partyMember)","%s");
       }
       Com_PlayerUtils_ColorizeClanTag
-                ((pPVar6->info).clanAbbrev,(pPVar6->info).clanTagType,param_5,param_6,param_7);
+                ((pPVar6->info).clanAbbrev,(pPVar6->info).clanTagType,clanTagBuf,clanTagSize,
+                 post_color_index);
 LAB_141ac262f:
-      param_3[param_4 - 1] = '\0';
-      param_5[param_6 - 1] = '\0';
+      nameBuf[nameSize - 1] = '\0';
+      clanTagBuf[clanTagSize - 1] = '\0';
       return 1;
     }
   }
@@ -933,13 +936,14 @@ LAB_141ac262f:
 
 int __cdecl
 CL_GetClientNameAndClanTag
-          (LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6)
+          (LocalClientNum_t localClientNum,int index,char *nameBuf,ulong64 nameSize,char *clanTagBuf
+          ,ulong64 clanTagSize)
 
 {
   int iVar1;
   
-  iVar1 = CL_GetClientNameAndClanTagColorize(param_1,param_2,param_3,param_4,param_5,param_6,'7');
+  iVar1 = CL_GetClientNameAndClanTagColorize
+                    (localClientNum,index,nameBuf,nameSize,clanTagBuf,clanTagSize,'7');
   return iVar1;
 }
 
@@ -959,7 +963,8 @@ CL_GetClientNameAndClanTag
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-CL_GetAgentName(LocalClientNum_t param_1,int param_2,int param_3,char *param_4,ulong64 param_5)
+CL_GetAgentName(LocalClientNum_t localClientNum,int index,int ownerIndex,char *nameBuf,
+               ulong64 nameSize)
 
 {
   int iVar1;
@@ -977,14 +982,14 @@ CL_GetAgentName(LocalClientNum_t param_1,int param_2,int param_3,char *param_4,u
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_508;
-  if (param_4 == (char *)0x0) {
+  if (nameBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_ui_mp.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"(nameBuf)","%s");
   }
-  if (param_5 != 0) {
-    *param_4 = '\0';
-    pCVar2 = ClActiveClientMP::GetClientMP(param_1);
+  if (nameSize != 0) {
+    *nameBuf = '\0';
+    pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
     if ((pCVar2->snap).state == VALID) {
       uVar7 = (ulonglong)(pCVar2->snap).numAgents;
       lVar5 = 0;
@@ -993,20 +998,21 @@ CL_GetAgentName(LocalClientNum_t param_1,int param_2,int param_3,char *param_4,u
           paVar6 = pCVar2->parseAgents +
                    ((pCVar2->snap).parseAgentsIndex + lVar5) %
                    (longlong)(ulonglong)pCVar2->parseAgentsCount;
-          if (paVar6->entityNum == param_2) {
+          if (paVar6->entityNum == index) {
             if (paVar6->name != 0) {
               pCVar3 = ClConfigStrings::GetClConfigStrings();
               pcVar4 = (char *)(**(code **)*pCVar3)(pCVar3,paVar6->name);
               Core_strcpy(local_438,0x400,pcVar4);
               memset(&local_4c8,0,0x50);
               pcVar4 = UI_SafeTranslateString(local_438);
-              UI_ReplaceConversions(pcVar4,&local_4c8,param_4,param_5);
+              UI_ReplaceConversions(pcVar4,&local_4c8,nameBuf,nameSize);
               return 1;
             }
-            if ((param_3 != 0x7ff) &&
+            if ((ownerIndex != 0x7ff) &&
                (iVar1 = CL_GetClientNameAndClanTagColorize
-                                  (param_1,param_3,local_468,0x24,local_478,0xc,'7'), iVar1 != 0)) {
-              Com_sprintf(param_4,param_5,"[%s]");
+                                  (localClientNum,ownerIndex,local_468,0x24,local_478,0xc,'7'),
+               iVar1 != 0)) {
+              Com_sprintf(nameBuf,nameSize,"[%s]");
             }
             return 1;
           }

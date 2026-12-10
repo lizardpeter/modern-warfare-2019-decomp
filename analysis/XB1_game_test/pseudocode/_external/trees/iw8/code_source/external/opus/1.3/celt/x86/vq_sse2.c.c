@@ -9,7 +9,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int param_4,int param_5)
+float __cdecl op_pvq_search_sse2(float *_X,int *iy,int K,int N,int arch)
 
 {
   float *pfVar1;
@@ -74,7 +74,7 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
   iVar43 = 4;
   iVar44 = 4;
   iVar45 = 4;
-  lVar15 = (longlong)param_4;
+  lVar15 = (longlong)N;
   lVar3 = lVar15 * 4;
   uVar14 = lVar3 + 0xc;
   uVar10 = lVar3 + 0x1b;
@@ -100,7 +100,7 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
   _Size = lVar15 * 4;
   unique0x00009c00 = auStack_e4 + lVar3 + lVar8 + lVar7 + -4;
   *(undefined8 *)((longlong)auStack_110 + lVar3 + lVar8 + lVar7) = 0x1435279d3;
-  memcpy(_Dst,param_1,_Size);
+  memcpy(_Dst,_X,_Size);
   puVar9 = stack0xffffffffffffff20;
   *(undefined8 *)(auStack_e4 + lVar15 * 4 + lVar8 + lVar7) = 0;
   *(undefined4 *)((longlong)*_Dst + _Size) = 0;
@@ -109,13 +109,13 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
   auVar31._0_12_ = ZEXT812(0);
   auVar33 = ZEXT1264(auVar31._0_12_);
   auVar31._12_4_ = 0.0;
-  if (0 < param_4) {
-    uVar10 = (ulonglong)((param_4 - 1U >> 2) + 1);
+  if (0 < N) {
+    uVar10 = (ulonglong)((N - 1U >> 2) + 1);
     pauVar12 = _Dst;
     do {
       auVar31 = *pauVar12;
       *(undefined1 (*) [16])(((longlong)pfVar4 - (longlong)_Dst) + (longlong)pauVar12) = auVar41;
-      *(undefined1 (*) [16])(((longlong)param_2 - (longlong)_Dst) + (longlong)pauVar12) =
+      *(undefined1 (*) [16])(((longlong)iy - (longlong)_Dst) + (longlong)pauVar12) =
            (undefined1  [16])0x0;
       fVar17 = (float)(~uVar36 & auVar31._0_4_);
       fVar19 = (float)(~uVar38 & auVar31._4_4_);
@@ -149,7 +149,7 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
   auVar32._12_4_ = auVar31._12_4_ + auVar23._12_4_;
   local_e8 = 0.0;
   fVar17 = 0.0;
-  if (param_4 >> 1 < param_3) {
+  if (N >> 1 < K) {
     if ((auVar32._0_4_ <= 1e-15) || (64.0 <= auVar32._0_4_)) {
       *(undefined4 *)*_Dst = 0x3f800000;
       lVar11 = 1;
@@ -159,8 +159,8 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
         auVar32 = ___xmm_3f8000003f8000003f8000003f800000;
       } while (lVar11 < lVar15);
     }
-    auVar24._0_4_ = (float)((double)param_3 + 0.8);
-    auVar24._4_4_ = (int)((ulonglong)((double)param_3 + 0.8) >> 0x20);
+    auVar24._0_4_ = (float)((double)K + 0.8);
+    auVar24._4_4_ = (int)((ulonglong)((double)K + 0.8) >> 0x20);
     auVar24._8_8_ = 0;
     auVar23 = vshufps_avx(auVar24,auVar24,0);
     auVar31 = vrcpps_avx(auVar32);
@@ -168,13 +168,13 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
     auVar37 = (undefined1  [16])0x0;
     auVar34 = auVar41;
     auVar35 = auVar41;
-    if (0 < param_4) {
-      uVar10 = (ulonglong)((param_4 - 1U >> 2) + 1);
-      pauVar12 = (undefined1 (*) [16])param_2;
+    if (0 < N) {
+      uVar10 = (ulonglong)((N - 1U >> 2) + 1);
+      pauVar12 = (undefined1 (*) [16])iy;
       auVar32 = auVar41;
       auVar24 = auVar41;
       do {
-        pfVar1 = (float *)(((longlong)_Dst - (longlong)param_2) + (longlong)pauVar12);
+        pfVar1 = (float *)(((longlong)_Dst - (longlong)iy) + (longlong)pauVar12);
         fVar17 = *pfVar1;
         fVar19 = pfVar1[1];
         fVar20 = pfVar1[2];
@@ -198,8 +198,7 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
         auVar37._8_4_ = auVar18._8_4_ + auVar33._8_4_;
         auVar37._12_4_ = auVar18._12_4_ + auVar33._12_4_;
         auVar33 = ZEXT1664(auVar37);
-        pfVar1 = (float *)((longlong)pfVar4 + (-0x10 - (longlong)param_2) + (longlong)(pauVar12 + 1)
-                          );
+        pfVar1 = (float *)((longlong)pfVar4 + (-0x10 - (longlong)iy) + (longlong)(pauVar12 + 1));
         *pfVar1 = fVar22 + fVar22;
         pfVar1[1] = fVar28 + fVar28;
         pfVar1[2] = fVar29 + fVar29;
@@ -234,7 +233,7 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
     auVar23 = vshufps_avx(auVar26,auVar26,0xb1);
     fVar17 = auVar23._0_4_ + auVar26._0_4_;
     local_e8 = auVar32._0_4_ + auVar25._0_4_;
-    param_3 = param_3 - (auVar31._0_4_ + auVar5._0_4_);
+    K = K - (auVar31._0_4_ + auVar5._0_4_);
   }
   fVar19 = local_e8;
   auVar31 = ___xmm_00000003000000020000000100000000;
@@ -244,21 +243,21 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
   *(undefined4 *)(auStack_e4 + lVar15 * 4 + lVar7 + 4) = 0x42c80000;
   *(undefined4 *)(auStack_e4 + lVar15 * 4 + lVar7) = 0x42c80000;
   pfVar4[lVar15] = 100.0;
-  if (param_4 + 3 < param_3) {
+  if (N + 3 < K) {
     fVar19 = *pfVar4;
-    *param_2 = *param_2 + param_3;
-    fVar17 = ((float)param_3 + fVar19) * (float)param_3 + fVar17;
+    *iy = *iy + K;
+    fVar17 = ((float)K + fVar19) * (float)K + fVar17;
   }
-  else if (0 < param_3) {
-    uVar10 = (ulonglong)(uint)param_3;
+  else if (0 < K) {
+    uVar10 = (ulonglong)(uint)K;
     do {
       fVar17 = fVar17 + 1.0;
       stack0xffffffffffffff20 = (undefined1 *)CONCAT44(fStack_dc,fVar17);
       auVar33 = ZEXT1664((undefined1  [16])0x0);
       auVar23 = (undefined1  [16])0x0;
       auVar32 = auVar41;
-      if (0 < param_4) {
-        uVar14 = (ulonglong)((param_4 - 1U >> 2) + 1);
+      if (0 < N) {
+        uVar14 = (ulonglong)((N - 1U >> 2) + 1);
         pauVar12 = _Dst;
         auVar37 = auVar31;
         do {
@@ -300,16 +299,16 @@ float __cdecl op_pvq_search_sse2(float *param_1,int *param_2,int param_3,int par
       fVar19 = fVar19 + *(float *)((longlong)*_Dst + lVar15 * 4);
       fVar17 = fVar17 + pfVar4[lVar15];
       pfVar4[lVar15] = pfVar4[lVar15] + 2.0;
-      param_2[lVar15] = param_2[lVar15] + 1;
+      iy[lVar15] = iy[lVar15] + 1;
       local_e8 = fVar19;
       uVar10 = uVar10 - 1;
     } while (uVar10 != 0);
   }
-  if (0 < param_4) {
-    uVar10 = (ulonglong)((param_4 - 1U >> 2) + 1);
-    puVar13 = (uint *)param_2;
+  if (0 < N) {
+    uVar10 = (ulonglong)((N - 1U >> 2) + 1);
+    puVar13 = (uint *)iy;
     do {
-      puVar2 = (uint *)(((longlong)puVar9 - (longlong)param_2) + (longlong)puVar13);
+      puVar2 = (uint *)(((longlong)puVar9 - (longlong)iy) + (longlong)puVar13);
       uVar36 = puVar2[1];
       uVar38 = puVar2[2];
       uVar39 = puVar2[3];

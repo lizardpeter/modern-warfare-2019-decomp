@@ -2,7 +2,7 @@
 
 // 143803A40  lj_str_cmp  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:19)
 
-int __cdecl lj_str_cmp(GCstr *param_1,GCstr *param_2)
+int __cdecl lj_str_cmp(GCstr *a,GCstr *b)
 
 {
   uint uVar1;
@@ -14,8 +14,8 @@ int __cdecl lj_str_cmp(GCstr *param_1,GCstr *param_2)
   byte bVar7;
   uint uVar8;
   
-  uVar1 = param_1->len;
-  uVar2 = param_2->len;
+  uVar1 = a->len;
+  uVar2 = b->len;
   uVar8 = uVar2;
   if (uVar1 <= uVar2) {
     uVar8 = uVar1;
@@ -23,8 +23,8 @@ int __cdecl lj_str_cmp(GCstr *param_1,GCstr *param_2)
   uVar6 = 0;
   if (uVar8 != 0) {
     do {
-      uVar4 = *(uint *)((longlong)&param_1[1].nextgc.gcptr64 + uVar6);
-      uVar3 = *(uint *)((longlong)&param_2[1].nextgc.gcptr64 + uVar6);
+      uVar4 = *(uint *)((longlong)&a[1].nextgc.gcptr64 + uVar6);
+      uVar3 = *(uint *)((longlong)&b[1].nextgc.gcptr64 + uVar6);
       if (uVar4 != uVar3) {
         iVar5 = (int)uVar6 - uVar8;
         uVar8 = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
@@ -51,7 +51,7 @@ int __cdecl lj_str_cmp(GCstr *param_1,GCstr *param_2)
 
 // 143803AE0  lj_str_find  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:63)
 
-char * __cdecl lj_str_find(char *param_1,char *param_2,uint param_3,uint param_4)
+char * __cdecl lj_str_find(char *s,char *p,uint slen,uint plen)
 
 {
   char *_Buf1;
@@ -60,21 +60,21 @@ char * __cdecl lj_str_find(char *param_1,char *param_2,uint param_3,uint param_4
   char *pcVar3;
   uint uVar4;
   
-  if (param_4 <= param_3) {
-    if (param_4 == 0) {
-      return param_1;
+  if (plen <= slen) {
+    if (plen == 0) {
+      return s;
     }
-    bVar1 = *param_2;
-    uVar4 = param_3 - (param_4 - 1);
-    while ((uVar4 != 0 &&
-           (pcVar3 = memchr(param_1,(uint)bVar1,(ulonglong)uVar4), pcVar3 != (char *)0x0))) {
+    bVar1 = *p;
+    uVar4 = slen - (plen - 1);
+    while ((uVar4 != 0 && (pcVar3 = memchr(s,(uint)bVar1,(ulonglong)uVar4), pcVar3 != (char *)0x0)))
+    {
       _Buf1 = pcVar3 + 1;
-      iVar2 = memcmp(_Buf1,param_2 + 1,(ulonglong)(param_4 - 1));
+      iVar2 = memcmp(_Buf1,p + 1,(ulonglong)(plen - 1));
       if (iVar2 == 0) {
         return pcVar3;
       }
-      uVar4 = uVar4 + ((int)param_1 - (int)_Buf1);
-      param_1 = _Buf1;
+      uVar4 = uVar4 + ((int)s - (int)_Buf1);
+      s = _Buf1;
     }
   }
   return (char *)0x0;
@@ -83,7 +83,7 @@ char * __cdecl lj_str_find(char *param_1,char *param_2,uint param_3,uint param_4
 
 // 143803BA0  lj_str_haspattern  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:83)
 
-int __cdecl lj_str_haspattern(GCstr *param_1)
+int __cdecl lj_str_haspattern(GCstr *s)
 
 {
   byte bVar1;
@@ -92,8 +92,8 @@ int __cdecl lj_str_haspattern(GCstr *param_1)
   char *pcVar4;
   GCstr *pGVar5;
   
-  uVar2 = param_1->len;
-  pGVar5 = param_1 + 1;
+  uVar2 = s->len;
+  pGVar5 = s + 1;
   pGVar3 = &pGVar5->nextgc;
   do {
     if ((GCstr *)((longlong)&pGVar3->gcptr64 + (ulonglong)uVar2) <= pGVar5) {
@@ -109,7 +109,7 @@ int __cdecl lj_str_haspattern(GCstr *param_1)
 
 // 143803C20  lj_str_resize  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:97)
 
-void __cdecl lj_str_resize(lua_State *param_1,uint param_2)
+void __cdecl lj_str_resize(lua_State *L,uint newmask)
 
 {
   longlong *plVar1;
@@ -119,14 +119,14 @@ void __cdecl lj_str_resize(lua_State *param_1,uint param_2)
   int iVar5;
   void *_Dst;
   ulonglong uVar6;
-  size_t _Size;
+  size_t nsz;
   uint uVar7;
   
-  plVar1 = (longlong *)(param_1->glref).ptr64;
-  if ((*(char *)((longlong)plVar1 + 0x41) != '\x03') && (param_2 < 0x3ffffff)) {
-    _Size = (ulonglong)(param_2 + 1) << 3;
-    _Dst = lj_mem_realloc(param_1,(void *)0x0,0,_Size);
-    memset(_Dst,0,_Size);
+  plVar1 = (longlong *)(L->glref).ptr64;
+  if ((*(char *)((longlong)plVar1 + 0x41) != '\x03') && (newmask < 0x3ffffff)) {
+    nsz = (ulonglong)(newmask + 1) << 3;
+    _Dst = lj_mem_realloc(L,(void *)0x0,0,nsz);
+    memset(_Dst,0,nsz);
     uVar7 = *(uint *)(plVar1 + 1);
     if (uVar7 != 0xffffffff) {
       do {
@@ -141,7 +141,7 @@ void __cdecl lj_str_resize(lua_State *param_1,uint param_2)
             return;
           }
           puVar2 = (undefined8 *)*puVar4;
-          uVar6 = (ulonglong)(*(uint *)((longlong)puVar4 + 0xc) & param_2);
+          uVar6 = (ulonglong)(*(uint *)((longlong)puVar4 + 0xc) & newmask);
           *puVar4 = *(undefined8 *)((longlong)_Dst + uVar6 * 8);
           *(undefined8 **)((longlong)_Dst + uVar6 * 8) = puVar4;
           puVar4 = puVar2;
@@ -153,7 +153,7 @@ void __cdecl lj_str_resize(lua_State *param_1,uint param_2)
     plVar1[6] = plVar1[6] + (ulonglong)(uVar7 + 1) * -8;
     (*(code *)plVar1[2])(plVar1[3],*plVar1,(ulonglong)(uVar7 + 1) * 8,0);
     *plVar1 = (longlong)_Dst;
-    *(uint *)(plVar1 + 1) = param_2;
+    *(uint *)(plVar1 + 1) = newmask;
   }
   return;
 }
@@ -161,7 +161,7 @@ void __cdecl lj_str_resize(lua_State *param_1,uint param_2)
 
 // 143803D40  lj_str_new  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:123)
 
-GCstr * __cdecl lj_str_new(lua_State *param_1,char *param_2,ulong64 param_3)
+GCstr * __cdecl lj_str_new(lua_State *L,char *str,ulong64 lenx)
 
 {
   longlong *plVar1;
@@ -176,39 +176,39 @@ GCstr * __cdecl lj_str_new(lua_State *param_1,char *param_2,ulong64 param_3)
   ulonglong uVar9;
   uint uVar10;
   ulonglong uVar11;
-  size_t _Size;
+  size_t nsz;
   uint uVar12;
   uint uVar13;
   
-  if (0x7ffffeff < param_3) {
+  if (0x7ffffeff < lenx) {
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_STROV);
+    lj_err_msg(L,LJ_ERR_STROV);
   }
-  plVar1 = (longlong *)(param_1->glref).ptr64;
-  uVar12 = (uint)param_3;
+  plVar1 = (longlong *)(L->glref).ptr64;
+  uVar12 = (uint)lenx;
   if (uVar12 < 4) {
     if (uVar12 == 0) {
       return (GCstr *)(plVar1 + 0x17);
     }
-    uVar13 = (uint)(byte)*param_2;
-    uVar10 = (uint)(byte)param_2[(param_3 & 0xffffffff) >> 1];
-    uVar8 = ((byte)(param_2[(param_3 & 0xffffffff) - 1] ^ param_2[(param_3 & 0xffffffff) >> 1]) ^
-            uVar12) + uVar10 * -0x4000;
+    uVar13 = (uint)(byte)*str;
+    uVar10 = (uint)(byte)str[(lenx & 0xffffffff) >> 1];
+    uVar8 = ((byte)(str[(lenx & 0xffffffff) - 1] ^ str[(lenx & 0xffffffff) >> 1]) ^ uVar12) +
+            uVar10 * -0x4000;
   }
   else {
-    uVar13 = *(uint *)param_2;
-    uVar10 = *(uint *)(param_2 + (((param_3 & 0xffffffff) >> 1) - 2));
-    uVar8 = (*(uint *)(param_2 + ((param_3 & 0xffffffff) - 4)) ^ uVar10 ^ uVar12) -
+    uVar13 = *(uint *)str;
+    uVar10 = *(uint *)(str + (((lenx & 0xffffffff) >> 1) - 2));
+    uVar8 = (*(uint *)(str + ((lenx & 0xffffffff) - 4)) ^ uVar10 ^ uVar12) -
             (uVar10 << 0xe | uVar10 >> 0x12);
-    uVar10 = uVar10 + *(int *)(param_2 + (((param_3 & 0xffffffff) >> 2) - 1));
+    uVar10 = uVar10 + *(int *)(str + (((lenx & 0xffffffff) >> 2) - 1));
   }
-  uVar9 = param_3 & 0xffffffff;
+  uVar9 = lenx & 0xffffffff;
   uVar13 = (uVar13 ^ uVar8) - (uVar8 << 0xb | uVar8 >> 0x15);
   uVar13 = (uVar10 ^ uVar13) - (uVar13 >> 7 | uVar13 * 0x2000000);
   uVar13 = (uVar13 ^ uVar8) - (uVar13 * 0x10000 | uVar13 >> 0x10);
   pGVar7 = *(GCstr **)(*plVar1 + (ulonglong)(uVar13 & *(uint *)(plVar1 + 1)) * 8);
   if (pGVar7 != (GCstr *)0x0) {
-    if (((int)param_2 + -1 + uVar12 & 0xfff) < 0xffd) {
+    if (((int)str + -1 + uVar12 & 0xfff) < 0xffd) {
       do {
         if ((pGVar7->gct != '\x04') &&
            (iVar6 = CoreAssert_Handler_AssertTypeAssert
@@ -230,7 +230,7 @@ GCstr * __cdecl lj_str_new(lua_State *param_1,char *param_2,ulong64 param_3)
           }
           while( true ) {
             uVar10 = *(uint *)((longlong)&pGVar7[1].nextgc.gcptr64 + uVar11) ^
-                     *(uint *)(param_2 + uVar11);
+                     *(uint *)(str + uVar11);
             if (uVar10 != 0) break;
             uVar10 = (int)uVar11 + 4;
             uVar11 = (ulonglong)uVar10;
@@ -259,7 +259,7 @@ LAB_143803e91:
           pGVar7 = (GCstr *)(*pcVar4)();
           return pGVar7;
         }
-        if ((pGVar7->len == uVar12) && (iVar6 = memcmp(param_2,pGVar7 + 1,uVar9), iVar6 == 0)) {
+        if ((pGVar7->len == uVar12) && (iVar6 = memcmp(str,pGVar7 + 1,uVar9), iVar6 == 0)) {
           if ((~*(byte *)(plVar1 + 8) & pGVar7->marked & 3) == 0) {
             return pGVar7;
           }
@@ -270,13 +270,13 @@ LAB_143803e91:
       } while (pGVar7 != (GCstr *)0x0);
     }
   }
-  pGVar7 = lj_mem_realloc(param_1,(void *)0x0,0,uVar9 + 0x19);
+  pGVar7 = lj_mem_realloc(L,(void *)0x0,0,uVar9 + 0x19);
   pGVar7->marked = *(byte *)(plVar1 + 8) & 3;
   pGVar7->gct = '\x04';
   pGVar7->reserved = '\0';
   pGVar7->len = uVar12;
   pGVar7->hash = uVar13;
-  memcpy(pGVar7 + 1,param_2,uVar9);
+  memcpy(pGVar7 + 1,str,uVar9);
   *(undefined1 *)((longlong)&pGVar7[1].nextgc.gcptr64 + uVar9) = 0;
   uVar12 = *(uint *)(plVar1 + 1);
   (pGVar7->nextgc).gcptr64 = *(ulong64 *)(*plVar1 + (ulonglong)(uVar12 & uVar13) * 8);
@@ -284,13 +284,13 @@ LAB_143803e91:
   uVar12 = *(uint *)((longlong)plVar1 + 0xc);
   *(uint *)((longlong)plVar1 + 0xc) = uVar12 + 1;
   if (*(uint *)(plVar1 + 1) < uVar12) {
-    plVar2 = (longlong *)(param_1->glref).ptr64;
+    plVar2 = (longlong *)(L->glref).ptr64;
     iVar6 = *(uint *)(plVar1 + 1) * 2;
     uVar12 = iVar6 + 1;
     if ((*(char *)((longlong)plVar2 + 0x41) != '\x03') && (uVar12 < 0x3ffffff)) {
-      _Size = (ulonglong)(iVar6 + 2) << 3;
-      _Dst = lj_mem_realloc(param_1,(void *)0x0,0,_Size);
-      memset(_Dst,0,_Size);
+      nsz = (ulonglong)(iVar6 + 2) << 3;
+      _Dst = lj_mem_realloc(L,(void *)0x0,0,nsz);
+      memset(_Dst,0,nsz);
       uVar13 = *(uint *)(plVar2 + 1);
       if (uVar13 != 0xffffffff) {
         do {
@@ -326,17 +326,17 @@ LAB_143803e91:
 
 // 1438040E0  lj_str_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_str.c:193)
 
-void __cdecl lj_str_free(global_State *param_1,GCstr *param_2)
+void __cdecl lj_str_free(global_State *g,GCstr *s)
 
 {
   ulong64 uVar1;
   
-  param_1->strnum = param_1->strnum - 1;
-  uVar1 = (ulonglong)param_2->len + 0x19;
-  (param_1->gc).total = (param_1->gc).total - uVar1;
+  g->strnum = g->strnum - 1;
+  uVar1 = (ulonglong)s->len + 0x19;
+  (g->gc).total = (g->gc).total - uVar1;
                     /* WARNING: Could not recover jumptable at 0x0001438040f9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->allocf)(param_1->allocd,param_2,uVar1,0);
+  (*g->allocf)(g->allocd,s,uVar1,0);
   return;
 }
 

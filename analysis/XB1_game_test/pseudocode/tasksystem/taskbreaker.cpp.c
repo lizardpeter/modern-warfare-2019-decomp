@@ -72,10 +72,10 @@ void __cdecl _dynamic_initializer_for__s_breakerTasks__(void)
 
 // 1417DE5A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdremotetask.h:57)
 
-void __cdecl bdRemoteTask::operator_delete(void *param_1)
+void __cdecl bdRemoteTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -98,17 +98,17 @@ void __cdecl TaskBreaker_SetFlags_f(void)
   int iVar1;
   uint uVar2;
   uint uVar3;
-  int iVar4;
+  int argIndex;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
     Com_PrintError(0x10,"Not enough arguments for taskbreaker_setFlags\n");
     return;
   }
-  iVar4 = 1;
+  argIndex = 1;
   if (1 < iVar1) {
     do {
-      uVar2 = Cmd_ArgInt(iVar4);
+      uVar2 = Cmd_ArgInt(argIndex);
       if (0xb < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskbreaker.cpp",0x81,
@@ -121,10 +121,10 @@ void __cdecl TaskBreaker_SetFlags_f(void)
         uVar2 = uVar2 + 7;
         uVar3 = uVar3 - 8;
       }
-      iVar4 = iVar4 + 1;
+      argIndex = argIndex + 1;
       s_taskBreakerFlags[(int)uVar2 >> 3] =
            s_taskBreakerFlags[(int)uVar2 >> 3] | (byte)(1 << (uVar3 & 0x1f));
-    } while (iVar4 < iVar1);
+    } while (argIndex < iVar1);
   }
   return;
 }
@@ -180,17 +180,17 @@ void __cdecl TaskBreaker_ClearFlags_f(void)
   int iVar1;
   uint uVar2;
   uint uVar3;
-  int iVar4;
+  int argIndex;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
     Com_PrintError(0x10,"Not enough arguments for taskbreaker_clearFlags\n");
     return;
   }
-  iVar4 = 1;
+  argIndex = 1;
   if (1 < iVar1) {
     do {
-      uVar2 = Cmd_ArgInt(iVar4);
+      uVar2 = Cmd_ArgInt(argIndex);
       if (0xb < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskbreaker.cpp",0x99,
@@ -203,10 +203,10 @@ void __cdecl TaskBreaker_ClearFlags_f(void)
         uVar2 = uVar2 + 7;
         uVar3 = uVar3 - 8;
       }
-      iVar4 = iVar4 + 1;
+      argIndex = argIndex + 1;
       s_taskBreakerFlags[(int)uVar2 >> 3] =
            s_taskBreakerFlags[(int)uVar2 >> 3] & ~(byte)(1 << (uVar3 & 0x1f));
-    } while (iVar4 < iVar1);
+    } while (argIndex < iVar1);
   }
   return;
 }
@@ -439,7 +439,7 @@ void __cdecl TaskBreaker_ErrorCleanup(void)
 // 1417DF010  TaskBreaker_ShouldHandleCall  (tasksystem/taskbreaker.cpp:262)
 // global DVARFLT_taskbreaker_break_percentage 150a51620 HighGlobal dvar_t * (8)
 
-bool __cdecl TaskBreaker_ShouldHandleCall(TaskType param_1)
+bool __cdecl TaskBreaker_ShouldHandleCall(TaskType taskType)
 
 {
   dvar_t *pdVar1;
@@ -449,8 +449,8 @@ bool __cdecl TaskBreaker_ShouldHandleCall(TaskType param_1)
   float fVar5;
   
   pdVar1 = DVARFLT_taskbreaker_break_percentage;
-  uVar3 = (int)param_1 >> 0x1f & 7;
-  iVar2 = param_1 + uVar3;
+  uVar3 = (int)taskType >> 0x1f & 7;
+  iVar2 = taskType + uVar3;
   if (((byte)(1 << (((byte)iVar2 & 7) - (char)uVar3 & 0x1f)) & s_taskBreakerFlags[iVar2 >> 3]) == 0)
   {
     return false;
@@ -474,7 +474,9 @@ bool __cdecl TaskBreaker_ShouldHandleCall(TaskType param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-TaskBreaker_CreateTask(TaskType param_1,TaskCreateRequest *param_2,TaskCreateResult *param_3)
+TaskBreaker_CreateTask
+          (TaskType taskType,TaskCreateRequest *pTaskCreateRequest,
+          TaskCreateResult *pTaskCreateResult)
 
 {
   longlong *plVar1;
@@ -483,127 +485,128 @@ TaskBreaker_CreateTask(TaskType param_1,TaskCreateRequest *param_2,TaskCreateRes
   bdRemoteTask *pbVar4;
   longlong lVar5;
   bdReference<BreakerDWTask> bVar6;
+  dvar_t *dvar;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
-  uint *puVar13;
-  char *pcVar14;
-  int iVar15;
-  IAsyncInfo *pIVar16;
+  uint uVar10;
+  int iVar11;
+  uint *puVar12;
+  char *pcVar13;
+  int iVar14;
+  IAsyncInfo *pIVar15;
+  int column;
+  bdReference<bdRemoteTask> *pbVar16;
   int iVar17;
-  bdReference<bdRemoteTask> *pbVar18;
-  int iVar19;
   StringTable *local_res20;
   
-  if (param_2 == (TaskCreateRequest *)0x0) {
+  if (pTaskCreateRequest == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskbreaker.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(pTaskCreateRequest)","%s");
   }
-  if (param_3 == (TaskCreateResult *)0x0) {
+  if (pTaskCreateResult == (TaskCreateResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskbreaker.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"(pTaskCreateResult)","%s");
   }
-  iVar12 = 0;
-  puVar13 = &s_breakerTasks[0].failTime;
-  iVar15 = 0;
+  iVar11 = 0;
+  puVar12 = &s_breakerTasks[0].failTime;
+  iVar14 = 0;
   do {
-    if (*puVar13 == 0) {
-      if (s_breakerTasks + iVar15 != (BreakerTask *)0x0) {
+    if (*puVar12 == 0) {
+      if (s_breakerTasks + iVar14 != (BreakerTask *)0x0) {
         StringTable_GetAsset("mp/taskbreakercodes.csv",&local_res20);
-        iVar9 = StringTable_LookupRowNumForValue(local_res20,0,s_TaskTypeKeys[(int)param_1]);
-        if (-1 < iVar9) {
-          iVar10 = StringTable_GetColumnCount(local_res20);
-          iVar17 = 1;
-          iVar19 = 0;
-          if (1 < iVar10) goto LAB_1417de96f;
+        iVar8 = StringTable_LookupRowNumForValue(local_res20,0,s_TaskTypeKeys[(int)taskType]);
+        if (-1 < iVar8) {
+          iVar9 = StringTable_GetColumnCount(local_res20);
+          column = 1;
+          iVar17 = 0;
+          if (1 < iVar9) goto LAB_1417de96f;
           goto LAB_1417de9c0;
         }
         Com_PrintError(0x10,"No entry for TaskType %d in %s\n");
-        iVar12 = 0;
+        iVar11 = 0;
         goto LAB_1417de9e3;
       }
       break;
     }
-    iVar15 = iVar15 + 1;
-    puVar13 = puVar13 + 0x16;
-  } while ((longlong)puVar13 < 0x14f7bfe50);
+    iVar14 = iVar14 + 1;
+    puVar12 = puVar12 + 0x16;
+  } while ((longlong)puVar12 < 0x14f7bfe50);
   Com_PrintError(0x10,"TaskBreaker_CreateTask failed - no available breaker tasks!\n");
   return false;
   while( true ) {
-    iVar19 = iVar19 + 1;
     iVar17 = iVar17 + 1;
-    if (iVar10 <= iVar17) break;
+    column = column + 1;
+    if (iVar9 <= column) break;
 LAB_1417de96f:
-    pcVar14 = StringTable_GetColumnValueForRow(local_res20,iVar9,iVar17);
-    if (*pcVar14 == '\0') break;
+    pcVar13 = StringTable_GetColumnValueForRow(local_res20,iVar8,column);
+    if (*pcVar13 == '\0') break;
   }
-  if (iVar19 < 1) {
+  if (iVar17 < 1) {
 LAB_1417de9c0:
     Com_PrintError(0x10,"No error code values for TaskType %d in %s\n");
   }
   else {
-    iVar12 = I_irand(1,iVar19 + 1);
-    pcVar14 = StringTable_GetColumnValueForRow(local_res20,iVar9,iVar12);
-    iVar12 = atoi(pcVar14);
+    iVar11 = I_irand(1,iVar17 + 1);
+    pcVar13 = StringTable_GetColumnValueForRow(local_res20,iVar8,iVar11);
+    iVar11 = atoi(pcVar13);
   }
 LAB_1417de9e3:
-  s_breakerTasks[iVar15].errorCode = iVar12;
-  s_breakerTasks[iVar15].genericTask.m_onUpdateCallback = param_2->m_onUpdateCallback;
-  s_breakerTasks[iVar15].genericTask.m_onCompletionCallback = param_2->m_onCompletionCallback;
-  s_breakerTasks[iVar15].genericTask.m_timeoutInSeconds = param_2->m_timeoutInSeconds;
-  uVar11 = Sys_GetTimeAsSeconds();
-  pdVar7 = DVARINT_taskbreaker_time_min;
-  s_breakerTasks[iVar15].genericTask.m_taskStartTimeInSeconds = uVar11;
-  s_breakerTasks[iVar15].genericTask.m_controllerIndex = param_2->m_controllerIndex;
-  s_breakerTasks[iVar15].genericTask.m_appData = param_2->m_appData;
-  s_breakerTasks[iVar15].genericTask.m_localTaskId = param_3->m_localTaskId;
-  if (pdVar7 == (dvar_t *)0x0) {
+  s_breakerTasks[iVar14].errorCode = iVar11;
+  s_breakerTasks[iVar14].genericTask.m_onUpdateCallback = pTaskCreateRequest->m_onUpdateCallback;
+  s_breakerTasks[iVar14].genericTask.m_onCompletionCallback =
+       pTaskCreateRequest->m_onCompletionCallback;
+  s_breakerTasks[iVar14].genericTask.m_timeoutInSeconds = pTaskCreateRequest->m_timeoutInSeconds;
+  uVar10 = Sys_GetTimeAsSeconds();
+  dvar = DVARINT_taskbreaker_time_min;
+  s_breakerTasks[iVar14].genericTask.m_taskStartTimeInSeconds = uVar10;
+  s_breakerTasks[iVar14].genericTask.m_controllerIndex = pTaskCreateRequest->m_controllerIndex;
+  s_breakerTasks[iVar14].genericTask.m_appData = pTaskCreateRequest->m_appData;
+  s_breakerTasks[iVar14].genericTask.m_localTaskId = pTaskCreateResult->m_localTaskId;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar7);
-  pdVar8 = DVARINT_taskbreaker_time_min;
-  iVar12 = (pdVar7->current).integer;
+  Dvar_CheckFrontendServerThread(dvar);
+  pdVar7 = DVARINT_taskbreaker_time_min;
+  iVar11 = (dvar->current).integer;
   if (DVARINT_taskbreaker_time_min != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_taskbreaker_time_min);
-    iVar12 = I_irand(iVar12,(pdVar8->current).integer);
-    iVar9 = Sys_Milliseconds();
-    s_breakerTasks[iVar15].failTime = iVar12 + iVar9;
-    pIVar3 = param_2->m_asyncInfo;
-    pIVar16 = s_breakerTasks[iVar15].genericTask.m_asyncInfo;
-    if (pIVar3 != pIVar16) {
+    iVar11 = I_irand(iVar11,(pdVar7->current).integer);
+    iVar8 = Sys_Milliseconds();
+    s_breakerTasks[iVar14].failTime = iVar11 + iVar8;
+    pIVar3 = pTaskCreateRequest->m_asyncInfo;
+    pIVar15 = s_breakerTasks[iVar14].genericTask.m_asyncInfo;
+    if (pIVar3 != pIVar15) {
       if (pIVar3 != (IAsyncInfo *)0x0) {
         (**(code **)((longlong)*pIVar3 + 8))(pIVar3);
-        pIVar16 = s_breakerTasks[iVar15].genericTask.m_asyncInfo;
+        pIVar15 = s_breakerTasks[iVar14].genericTask.m_asyncInfo;
       }
-      if (pIVar16 != (IAsyncInfo *)0x0) {
-        (**(code **)((longlong)*pIVar16 + 0x10))();
+      if (pIVar15 != (IAsyncInfo *)0x0) {
+        (**(code **)((longlong)*pIVar15 + 0x10))();
       }
-      s_breakerTasks[iVar15].genericTask.m_asyncInfo = pIVar3;
-      pIVar16 = pIVar3;
+      s_breakerTasks[iVar14].genericTask.m_asyncInfo = pIVar3;
+      pIVar15 = pIVar3;
     }
-    if (((s_breakerTasks[iVar15].genericTask.m_onUpdateCallback ==
-          (_func___cdecl_void_GenericTask_ptr *)0x0) && (pIVar16 == (IAsyncInfo *)0x0)) &&
-       (pbVar18 = &s_breakerTasks[iVar15].genericTask.m_remoteDemonwareTask,
-       pbVar18 != (bdReference<bdRemoteTask> *)&s_fakeDWTaskRef)) {
-      if (pbVar18->m_ptr != (bdRemoteTask *)0x0) {
+    if (((s_breakerTasks[iVar14].genericTask.m_onUpdateCallback ==
+          (_func___cdecl_void_GenericTask_ptr *)0x0) && (pIVar15 == (IAsyncInfo *)0x0)) &&
+       (pbVar16 = &s_breakerTasks[iVar14].genericTask.m_remoteDemonwareTask,
+       pbVar16 != (bdReference<bdRemoteTask> *)&s_fakeDWTaskRef)) {
+      if (pbVar16->m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
-        plVar1 = &pbVar18->m_ptr->_padding_;
+        plVar1 = &pbVar16->m_ptr->_padding_;
         lVar5 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar5 == 1) && (pbVar4 = pbVar18->m_ptr, pbVar4 != (bdRemoteTask *)0x0)) {
+        if (((int)lVar5 == 1) && (pbVar4 = pbVar16->m_ptr, pbVar4 != (bdRemoteTask *)0x0)) {
           (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
       bVar6.m_ptr = s_fakeDWTaskRef.m_ptr;
-      pbVar18->m_ptr = (bdRemoteTask *)s_fakeDWTaskRef.m_ptr;
+      pbVar16->m_ptr = (bdRemoteTask *)s_fakeDWTaskRef.m_ptr;
       if (bVar6.m_ptr != (BreakerDWTask *)0x0) {
         LOCK();
         puVar2 = &(bVar6.m_ptr)->field_0x8;

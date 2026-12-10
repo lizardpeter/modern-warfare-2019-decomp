@@ -6,7 +6,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *param_4)
+void __cdecl opus_pcm_soft_clip(float *_x,int N,int C,float *declip_mem)
 
 {
   float fVar1;
@@ -39,10 +39,9 @@ void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *pa
   
   auVar26 = ___xmm_c0000000c0000000c0000000c0000000;
   auVar25 = ___xmm_40000000400000004000000040000000;
-  lVar18 = (longlong)param_3;
-  if ((((0 < param_3) && (0 < param_2)) && (param_1 != (float *)0x0)) && (param_4 != (float *)0x0))
-  {
-    uVar16 = param_2 * param_3;
+  lVar18 = (longlong)C;
+  if ((((0 < C) && (0 < N)) && (_x != (float *)0x0)) && (declip_mem != (float *)0x0)) {
+    uVar16 = N * C;
     iVar13 = 0;
     if (0 < (int)uVar16) {
       if (0xf < uVar16) {
@@ -51,7 +50,7 @@ void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *pa
           uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
         }
         lVar9 = 0;
-        pauVar6 = (undefined1 (*) [16])(param_1 + 8);
+        pauVar6 = (undefined1 (*) [16])(_x + 8);
         do {
           auVar2 = vminps_avx(auVar25,pauVar6[-2]);
           auVar2 = vmaxps_avx(auVar26,auVar2);
@@ -78,7 +77,7 @@ void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *pa
           uVar7 = ((uVar16 - iVar13) - 4 >> 2) + 1;
           uVar17 = (ulonglong)uVar7;
           iVar13 = iVar13 + uVar7 * 4;
-          pfVar10 = param_1 + lVar9 + 2;
+          pfVar10 = _x + lVar9 + 2;
           do {
             auVar3 = vminss_avx(ZEXT416((uint)pfVar10[-2]),auVar26);
             auVar2 = vcmpss_avx(auVar3,auVar25,1);
@@ -102,7 +101,7 @@ void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *pa
         }
         if (iVar13 < (int)uVar16) {
           lVar9 = (longlong)(int)(uVar16 - iVar13);
-          pfVar10 = param_1 + iVar13;
+          pfVar10 = _x + iVar13;
           do {
             auVar3 = vminss_avx(ZEXT416((uint)*pfVar10),auVar26);
             auVar2 = vcmpss_avx(auVar3,auVar25,1);
@@ -114,58 +113,58 @@ void __cdecl opus_pcm_soft_clip(float *param_1,int param_2,int param_3,float *pa
         }
       }
     }
-    if (0 < param_3) {
-      lVar9 = (longlong)param_1 - (longlong)param_4;
+    if (0 < C) {
+      lVar9 = (longlong)_x - (longlong)declip_mem;
       local_b8 = lVar18;
       do {
-        fVar1 = *param_4;
+        fVar1 = *declip_mem;
         iVar13 = 0;
-        pfVar10 = (float *)(lVar9 + (longlong)param_4);
-        if (3 < param_2) {
-          iVar14 = param_3 * 2;
+        pfVar10 = (float *)(lVar9 + (longlong)declip_mem);
+        if (3 < N) {
+          iVar14 = C * 2;
           do {
-            iVar5 = param_3 * -2 + iVar14;
+            iVar5 = C * -2 + iVar14;
             fVar22 = pfVar10[iVar5] * fVar1;
             if (0.0 <= fVar22) goto LAB_1435082ee;
             pfVar10[iVar5] = (fVar22 + 1.0) * pfVar10[iVar5];
-            fVar22 = pfVar10[iVar14 - param_3] * fVar1;
+            fVar22 = pfVar10[iVar14 - C] * fVar1;
             if (0.0 <= fVar22) goto LAB_1435082ee;
-            pfVar10[iVar14 - param_3] = (fVar22 + 1.0) * pfVar10[iVar14 - param_3];
+            pfVar10[iVar14 - C] = (fVar22 + 1.0) * pfVar10[iVar14 - C];
             fVar22 = pfVar10[iVar14] * fVar1;
             if (0.0 <= fVar22) goto LAB_1435082ee;
             pfVar10[iVar14] = (fVar22 + 1.0) * pfVar10[iVar14];
-            iVar5 = iVar14 + param_3;
+            iVar5 = iVar14 + C;
             fVar22 = pfVar10[iVar5] * fVar1;
             if (0.0 <= fVar22) goto LAB_1435082ee;
             iVar13 = iVar13 + 4;
-            iVar14 = iVar14 + param_3 * 4;
+            iVar14 = iVar14 + C * 4;
             pfVar10[iVar5] = (fVar22 + 1.0) * pfVar10[iVar5];
-          } while (iVar13 < param_2 + -3);
+          } while (iVar13 < N + -3);
         }
-        if (iVar13 < param_2) {
-          iVar14 = iVar13 * param_3;
+        if (iVar13 < N) {
+          iVar14 = iVar13 * C;
           do {
             fVar22 = pfVar10[iVar14] * fVar1;
             if (0.0 <= fVar22) break;
             iVar13 = iVar13 + 1;
             pfVar10[iVar14] = (fVar22 + 1.0) * pfVar10[iVar14];
-            iVar14 = iVar14 + param_3;
-          } while (iVar13 < param_2);
+            iVar14 = iVar14 + C;
+          } while (iVar13 < N);
         }
 LAB_1435082ee:
         fVar1 = *pfVar10;
         iVar13 = 0;
         do {
           iVar14 = iVar13;
-          if (iVar13 < param_2) {
-            if (3 < param_2 - iVar13) {
+          if (iVar13 < N) {
+            if (3 < N - iVar13) {
               iVar19 = iVar13 - (iVar13 + 2);
-              iVar5 = (iVar13 + 2) * param_3;
+              iVar5 = (iVar13 + 2) * C;
               do {
-                if ((1.0 < pfVar10[iVar19 * param_3 + iVar5]) ||
-                   (pfVar10[iVar19 * param_3 + iVar5] < -1.0)) goto LAB_1435083f3;
-                if ((1.0 < pfVar10[(iVar19 + 1) * param_3 + iVar5]) ||
-                   (pfVar10[(iVar19 + 1) * param_3 + iVar5] < -1.0)) {
+                if ((1.0 < pfVar10[iVar19 * C + iVar5]) || (pfVar10[iVar19 * C + iVar5] < -1.0))
+                goto LAB_1435083f3;
+                if ((1.0 < pfVar10[(iVar19 + 1) * C + iVar5]) ||
+                   (pfVar10[(iVar19 + 1) * C + iVar5] < -1.0)) {
                   iVar14 = iVar14 + 1;
                   goto LAB_1435083f3;
                 }
@@ -173,45 +172,45 @@ LAB_1435082ee:
                   iVar14 = iVar14 + 2;
                   goto LAB_1435083f3;
                 }
-                if ((1.0 < pfVar10[(iVar19 + 3) * param_3 + iVar5]) ||
-                   (pfVar10[(iVar19 + 3) * param_3 + iVar5] < -1.0)) {
+                if ((1.0 < pfVar10[(iVar19 + 3) * C + iVar5]) ||
+                   (pfVar10[(iVar19 + 3) * C + iVar5] < -1.0)) {
                   iVar14 = iVar14 + 3;
                   goto LAB_1435083f3;
                 }
                 iVar14 = iVar14 + 4;
-                iVar5 = iVar5 + param_3 * 4;
-              } while (iVar14 < param_2 + -3);
+                iVar5 = iVar5 + C * 4;
+              } while (iVar14 < N + -3);
             }
-            if (iVar14 < param_2) {
-              iVar5 = iVar14 * param_3;
+            if (iVar14 < N) {
+              iVar5 = iVar14 * C;
               do {
                 if ((1.0 < pfVar10[iVar5]) || (pfVar10[iVar5] < -1.0)) break;
                 iVar14 = iVar14 + 1;
-                iVar5 = iVar5 + param_3;
-              } while (iVar14 < param_2);
+                iVar5 = iVar5 + C;
+              } while (iVar14 < N);
             }
           }
 LAB_1435083f3:
-          if (iVar14 == param_2) {
+          if (iVar14 == N) {
             fVar22 = 0.0;
             break;
           }
-          iVar5 = iVar14 * param_3;
+          iVar5 = iVar14 * C;
           fVar24 = pfVar10[iVar5];
           fVar23 = ABS(fVar24);
           iVar19 = iVar14;
           iVar20 = iVar14;
           if (0 < iVar14) {
-            iVar8 = (iVar14 + -1) * param_3;
+            iVar8 = (iVar14 + -1) * C;
             do {
               if (fVar24 * pfVar10[iVar8] < 0.0) break;
               iVar20 = iVar20 + -1;
-              iVar8 = iVar8 - param_3;
+              iVar8 = iVar8 - C;
             } while (0 < iVar20);
           }
-          while ((iVar14 < param_2 && (0.0 <= fVar24 * pfVar10[iVar5]))) {
+          while ((iVar14 < N && (0.0 <= fVar24 * pfVar10[iVar5]))) {
             fVar22 = ABS(pfVar10[iVar5]);
-            iVar5 = iVar5 + param_3;
+            iVar5 = iVar5 + C;
             auVar25 = vcmpss_avx(ZEXT416((uint)fVar23),ZEXT416((uint)fVar22),1);
             auVar25 = vblendvps_avx(ZEXT416((uint)fVar23),ZEXT416((uint)fVar22),auVar25);
             iVar8 = iVar14;
@@ -235,11 +234,11 @@ LAB_1435083f3:
           fVar22 = ((fVar23 - 1.0) / (fVar23 * fVar23)) * fVar22;
           if (iVar20 < iVar14) {
             if (3 < iVar14 - iVar20) {
-              lVar11 = (longlong)((iVar20 + 2) * param_3);
+              lVar11 = (longlong)((iVar20 + 2) * C);
               pfVar12 = pfVar10 + lVar11;
-              lVar15 = (iVar20 + 1) * param_3 - lVar11;
-              lVar21 = (iVar20 + 3) * param_3 - lVar11;
-              lVar11 = iVar20 * param_3 - lVar11;
+              lVar15 = (iVar20 + 1) * C - lVar11;
+              lVar21 = (iVar20 + 3) * C - lVar11;
+              lVar11 = iVar20 * C - lVar11;
               uVar16 = ((iVar14 - iVar20) - 4U >> 2) + 1;
               uVar17 = (ulonglong)uVar16;
               iVar20 = iVar20 + uVar16 * 4;
@@ -248,12 +247,12 @@ LAB_1435083f3:
                 pfVar12[lVar15] = (fVar22 * pfVar12[lVar15] + 1.0) * pfVar12[lVar15];
                 *pfVar12 = (fVar22 * *pfVar12 + 1.0) * *pfVar12;
                 pfVar12[lVar21] = (fVar22 * pfVar12[lVar21] + 1.0) * pfVar12[lVar21];
-                pfVar12 = pfVar12 + param_3 * 4;
+                pfVar12 = pfVar12 + C * 4;
                 uVar17 = uVar17 - 1;
               } while (uVar17 != 0);
             }
             if (iVar20 < iVar14) {
-              pfVar12 = pfVar10 + iVar20 * param_3;
+              pfVar12 = pfVar10 + iVar20 * C;
               lVar11 = (longlong)(iVar14 - iVar20);
               do {
                 *pfVar12 = (fVar22 * *pfVar12 + 1.0) * *pfVar12;
@@ -269,11 +268,11 @@ LAB_1435083f3:
               auVar25 = SUB6416(ZEXT464(0x3f800000),0);
               auVar26 = SUB6416(ZEXT464(0xbf800000),0);
               if (3 < iVar19 - iVar13) {
-                lVar11 = (longlong)((iVar13 + 2) * param_3);
+                lVar11 = (longlong)((iVar13 + 2) * C);
                 pfVar12 = pfVar10 + lVar11;
-                lVar21 = (iVar13 + 1) * param_3 - lVar11;
-                lVar15 = (iVar13 + 3) * param_3 - lVar11;
-                lVar11 = iVar13 * param_3 - lVar11;
+                lVar21 = (iVar13 + 1) * C - lVar11;
+                lVar15 = (iVar13 + 3) * C - lVar11;
+                lVar11 = iVar13 * C - lVar11;
                 uVar16 = ((iVar19 - iVar13) - 4U >> 2) + 1;
                 uVar17 = (ulonglong)uVar16;
                 iVar13 = iVar13 + uVar16 * 4;
@@ -297,12 +296,12 @@ LAB_1435083f3:
                   auVar2 = vcmpss_avx(auVar3,auVar26,1);
                   auVar2 = vblendvps_avx(auVar3,auVar26,auVar2);
                   pfVar12[lVar15] = auVar2._0_4_;
-                  pfVar12 = pfVar12 + param_3 * 4;
+                  pfVar12 = pfVar12 + C * 4;
                   uVar17 = uVar17 - 1;
                 } while (uVar17 != 0);
               }
               if (iVar13 < iVar19) {
-                pfVar12 = pfVar10 + iVar13 * param_3;
+                pfVar12 = pfVar10 + iVar13 * C;
                 lVar11 = (longlong)(iVar19 - iVar13);
                 do {
                   fVar24 = fVar24 - fVar23;
@@ -317,9 +316,9 @@ LAB_1435083f3:
             }
           }
           iVar13 = iVar14;
-        } while (iVar14 != param_2);
-        *param_4 = fVar22;
-        param_4 = param_4 + 1;
+        } while (iVar14 != N);
+        *declip_mem = fVar22;
+        declip_mem = declip_mem + 1;
         local_b8 = local_b8 + -1;
       } while (local_b8 != 0);
     }
@@ -330,69 +329,69 @@ LAB_1435083f3:
 
 // 143507970  encode_size  (<external>/trees/iw8/code_source/external/opus/1.3/src/opus.c:141)
 
-int __cdecl encode_size(int param_1,uchar *param_2)
+int __cdecl encode_size(int size,uchar *data)
 
 {
   byte bVar1;
   
-  if (param_1 < 0xfc) {
-    *param_2 = (byte)param_1;
+  if (size < 0xfc) {
+    *data = (byte)size;
     return 1;
   }
-  bVar1 = ((byte)param_1 & 3) - 4;
-  *param_2 = bVar1;
-  param_2[1] = (uchar)((int)(param_1 - (uint)bVar1) >> 2);
+  bVar1 = ((byte)size & 3) - 4;
+  *data = bVar1;
+  data[1] = (uchar)((int)(size - (uint)bVar1) >> 2);
   return 2;
 }
 
 
 // 143508A10  parse_size  (<external>/trees/iw8/code_source/external/opus/1.3/src/opus.c:154)
 
-int __cdecl parse_size(uchar *param_1,int param_2,short *param_3)
+int __cdecl parse_size(uchar *data,int len,short *size)
 
 {
   byte bVar1;
   
-  if (0 < param_2) {
-    bVar1 = *param_1;
+  if (0 < len) {
+    bVar1 = *data;
     if (bVar1 < 0xfc) {
-      *param_3 = (ushort)bVar1;
+      *size = (ushort)bVar1;
       return 1;
     }
-    if (1 < param_2) {
-      *param_3 = (ushort)param_1[1] * 4 + (ushort)bVar1;
+    if (1 < len) {
+      *size = (ushort)data[1] * 4 + (ushort)bVar1;
       return 2;
     }
   }
-  *param_3 = -1;
+  *size = -1;
   return -1;
 }
 
 
 // 1435079B0  opus_packet_get_samples_per_frame  (<external>/trees/iw8/code_source/external/opus/1.3/src/opus.c:175)
 
-int __cdecl opus_packet_get_samples_per_frame(uchar *param_1,int param_2)
+int __cdecl opus_packet_get_samples_per_frame(uchar *data,int Fs)
 
 {
   byte bVar1;
   int iVar2;
   
-  bVar1 = *param_1;
+  bVar1 = *data;
   if ((char)bVar1 < '\0') {
-    return (param_2 << (bVar1 >> 3 & 3)) / 400;
+    return (Fs << (bVar1 >> 3 & 3)) / 400;
   }
   if ((bVar1 & 0x60) == 0x60) {
-    iVar2 = (int)((ulonglong)((longlong)param_2 * 0x51eb851f) >> 0x20);
+    iVar2 = (int)((ulonglong)((longlong)Fs * 0x51eb851f) >> 0x20);
     if ((bVar1 & 8) != 0) {
-      return param_2 / 0x32;
+      return Fs / 0x32;
     }
   }
   else {
     bVar1 = bVar1 >> 3 & 3;
     if (bVar1 == 3) {
-      return (param_2 * 0x3c) / 1000;
+      return (Fs * 0x3c) / 1000;
     }
-    iVar2 = (int)((ulonglong)((longlong)(param_2 << bVar1) * 0x51eb851f) >> 0x20);
+    iVar2 = (int)((ulonglong)((longlong)(Fs << bVar1) * 0x51eb851f) >> 0x20);
   }
   return (iVar2 >> 5) - (iVar2 >> 0x1f);
 }
@@ -402,8 +401,8 @@ int __cdecl opus_packet_get_samples_per_frame(uchar *param_1,int param_2)
 
 int __cdecl
 opus_packet_parse_impl
-          (uchar *param_1,int param_2,int param_3,uchar *param_4,uchar **param_5,short *param_6,
-          int *param_7,int *param_8)
+          (uchar *data,int len,int self_delimited,uchar *out_toc,uchar **frames,short *size,
+          int *payload_offset,int *packet_offset)
 
 {
   byte bVar1;
@@ -420,20 +419,20 @@ opus_packet_parse_impl
   uint uVar12;
   short *psVar13;
   uint uVar14;
-  byte *pbVar15;
-  uint uVar16;
+  byte *data_00;
+  uint uVar15;
   uint local_res8;
   
   uVar9 = 0;
   uVar10 = 0;
   local_res8 = 0;
-  if ((param_6 == (short *)0x0) || (param_2 < 0)) {
+  if ((size == (short *)0x0) || (len < 0)) {
     return -1;
   }
-  if (param_2 == 0) {
+  if (len == 0) {
     return -4;
   }
-  bVar1 = *param_1;
+  bVar1 = *data;
   if ((char)bVar1 < '\0') {
     iVar7 = 48000 << (bVar1 >> 3 & 3);
     iVar7 = iVar7 / 400 + (iVar7 >> 0x1f);
@@ -455,10 +454,10 @@ LAB_143507b88:
     }
     iVar7 = 0xb40;
   }
-  uVar16 = param_2 - 1;
-  pbVar15 = param_1 + 1;
+  uVar15 = len - 1;
+  data_00 = data + 1;
   bVar5 = 0;
-  uVar14 = uVar16;
+  uVar14 = uVar15;
   if ((bVar1 & 3) == 0) {
     uVar11 = 1;
     local_res8 = uVar10;
@@ -467,35 +466,35 @@ LAB_143507b88:
     uVar11 = 2;
     bVar5 = 1;
     local_res8 = uVar10;
-    if (param_3 == 0) {
-      if ((uVar16 & 1) != 0) {
+    if (self_delimited == 0) {
+      if ((uVar15 & 1) != 0) {
         return -4;
       }
-      *param_6 = (short)((int)uVar16 / 2);
-      uVar14 = (int)uVar16 / 2;
+      *size = (short)((int)uVar15 / 2);
+      uVar14 = (int)uVar15 / 2;
     }
   }
   else if ((bVar1 & 3) == 2) {
     uVar11 = 2;
-    iVar7 = parse_size(pbVar15,uVar16,param_6);
-    sVar3 = *param_6;
-    uVar16 = uVar16 - iVar7;
+    iVar7 = parse_size(data_00,uVar15,size);
+    sVar3 = *size;
+    uVar15 = uVar15 - iVar7;
     if (sVar3 < 0) {
       return -4;
     }
-    if ((int)uVar16 < (int)sVar3) {
+    if ((int)uVar15 < (int)sVar3) {
       return -4;
     }
-    pbVar15 = pbVar15 + iVar7;
+    data_00 = data_00 + iVar7;
     local_res8 = uVar10;
-    uVar14 = uVar16 - (int)sVar3;
+    uVar14 = uVar15 - (int)sVar3;
   }
   else {
-    if ((int)uVar16 < 1) {
+    if ((int)uVar15 < 1) {
       return -4;
     }
-    bVar5 = *pbVar15;
-    pbVar15 = param_1 + 2;
+    bVar5 = *data_00;
+    data_00 = data + 2;
     uVar10 = bVar5 & 0x3f;
     uVar11 = (ulonglong)uVar10;
     if ((bVar5 & 0x3f) == 0) {
@@ -504,45 +503,45 @@ LAB_143507b88:
     if (0x1680 < (int)(iVar7 * uVar10)) {
       return -4;
     }
-    uVar16 = param_2 - 2;
+    uVar15 = len - 2;
     uVar6 = uVar9;
     if ((bVar5 & 0x40) != 0) {
       do {
-        if ((int)uVar16 < 1) {
+        if ((int)uVar15 < 1) {
           return -4;
         }
-        bVar2 = *pbVar15;
-        pbVar15 = pbVar15 + 1;
+        bVar2 = *data_00;
+        data_00 = data_00 + 1;
         uVar12 = (uint)bVar2;
         if (bVar2 == 0xff) {
           uVar12 = 0xfe;
         }
         local_res8 = (int)uVar6 + uVar12;
-        uVar16 = uVar16 + (-1 - uVar12);
+        uVar15 = uVar15 + (-1 - uVar12);
         uVar6 = (ulonglong)local_res8;
       } while (bVar2 == 0xff);
     }
-    if ((int)uVar16 < 0) {
+    if ((int)uVar15 < 0) {
       return -4;
     }
     bVar5 = ~(bVar5 >> 7) & 1;
     if (bVar5 == 0) {
       uVar6 = uVar9;
-      psVar13 = param_6;
-      uVar14 = uVar16;
+      psVar13 = size;
+      uVar14 = uVar15;
       if (0 < (int)(uVar10 - 1)) {
         do {
-          iVar7 = parse_size(pbVar15,uVar16,param_6 + (int)uVar6);
+          iVar7 = parse_size(data_00,uVar15,size + (int)uVar6);
           sVar3 = *psVar13;
-          uVar16 = uVar16 - iVar7;
+          uVar15 = uVar15 - iVar7;
           if (sVar3 < 0) {
             return -4;
           }
-          if ((int)uVar16 < (int)sVar3) {
+          if ((int)uVar15 < (int)sVar3) {
             return -4;
           }
           uVar12 = (int)uVar6 + 1;
-          pbVar15 = pbVar15 + iVar7;
+          data_00 = data_00 + iVar7;
           uVar14 = uVar14 - (iVar7 + sVar3);
           uVar6 = (ulonglong)uVar12;
           psVar13 = psVar13 + 1;
@@ -552,13 +551,13 @@ LAB_143507b88:
         return -4;
       }
     }
-    else if (param_3 == 0) {
-      uVar14 = (int)uVar16 / (int)uVar10;
-      if (uVar10 * uVar14 != uVar16) {
+    else if (self_delimited == 0) {
+      uVar14 = (int)uVar15 / (int)uVar10;
+      if (uVar10 * uVar14 != uVar15) {
         return -4;
       }
       if (0 < (int)(uVar10 - 1)) {
-        psVar13 = param_6;
+        psVar13 = size;
         for (uVar6 = uVar11 * 2 - 2 >> 1; uVar6 != 0; uVar6 = uVar6 - 1) {
           *psVar13 = (short)uVar14;
           psVar13 = psVar13 + 1;
@@ -567,47 +566,47 @@ LAB_143507b88:
     }
   }
   iVar7 = (int)uVar11;
-  if (param_3 == 0) {
+  if (self_delimited == 0) {
     if ((int)uVar14 < 0x4fc) {
-      param_6[uVar11 - 1] = (short)uVar14;
+      size[uVar11 - 1] = (short)uVar14;
       goto LAB_143507ded;
     }
   }
   else {
-    iVar4 = parse_size(pbVar15,uVar16,param_6 + (uVar11 - 1));
-    if ((-1 < param_6[uVar11 - 1]) &&
-       (iVar8 = (int)param_6[uVar11 - 1], iVar8 <= (int)(uVar16 - iVar4))) {
-      pbVar15 = pbVar15 + iVar4;
+    iVar4 = parse_size(data_00,uVar15,size + (uVar11 - 1));
+    if ((-1 < size[uVar11 - 1]) && (iVar8 = (int)size[uVar11 - 1], iVar8 <= (int)(uVar15 - iVar4)))
+    {
+      data_00 = data_00 + iVar4;
       if (bVar5 == 0) {
         if (iVar4 + iVar8 <= (int)uVar14) goto LAB_143507ded;
       }
-      else if (iVar8 * iVar7 <= (int)(uVar16 - iVar4)) {
+      else if (iVar8 * iVar7 <= (int)(uVar15 - iVar4)) {
         uVar6 = uVar9;
         if (0 < (longlong)(uVar11 - 1)) {
           do {
-            param_6[uVar6] = param_6[uVar11 - 1];
+            size[uVar6] = size[uVar11 - 1];
             uVar6 = uVar6 + 1;
           } while ((longlong)uVar6 < (longlong)(uVar11 - 1));
         }
 LAB_143507ded:
-        if (param_7 != (int *)0x0) {
-          *param_7 = (int)pbVar15 - (int)param_1;
+        if (payload_offset != (int *)0x0) {
+          *payload_offset = (int)data_00 - (int)data;
         }
         if (iVar7 != 0) {
           do {
-            if (param_5 != (uchar **)0x0) {
-              param_5[uVar9] = pbVar15;
+            if (frames != (uchar **)0x0) {
+              frames[uVar9] = data_00;
             }
-            psVar13 = param_6 + uVar9;
+            psVar13 = size + uVar9;
             uVar9 = uVar9 + 1;
-            pbVar15 = pbVar15 + *psVar13;
+            data_00 = data_00 + *psVar13;
           } while ((longlong)uVar9 < (longlong)uVar11);
         }
-        if (param_8 != (int *)0x0) {
-          *param_8 = ((int)pbVar15 - (int)param_1) + local_res8;
+        if (packet_offset != (int *)0x0) {
+          *packet_offset = ((int)data_00 - (int)data) + local_res8;
         }
-        if (param_4 != (uchar *)0x0) {
-          *param_4 = bVar1;
+        if (out_toc != (uchar *)0x0) {
+          *out_toc = bVar1;
           return iVar7;
         }
         return iVar7;
@@ -621,13 +620,12 @@ LAB_143507ded:
 // 143507A60  opus_packet_parse  (<external>/trees/iw8/code_source/external/opus/1.3/src/opus.c:352)
 
 int __cdecl
-opus_packet_parse(uchar *param_1,int param_2,uchar *param_3,uchar **param_4,short *param_5,
-                 int *param_6)
+opus_packet_parse(uchar *data,int len,uchar *out_toc,uchar **frames,short *size,int *payload_offset)
 
 {
   int iVar1;
   
-  iVar1 = opus_packet_parse_impl(param_1,param_2,0,param_3,param_4,param_5,param_6,(int *)0x0);
+  iVar1 = opus_packet_parse_impl(data,len,0,out_toc,frames,size,payload_offset,(int *)0x0);
   return iVar1;
 }
 

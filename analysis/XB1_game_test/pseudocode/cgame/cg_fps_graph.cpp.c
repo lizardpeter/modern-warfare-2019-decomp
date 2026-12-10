@@ -14,13 +14,13 @@ FpsGraph * __thiscall FpsGraph::FpsGraph(FpsGraph *this)
 // 141CC8750  InitGraph  (cgame/cg_fps_graph.cpp:21)
 
 void __thiscall
-FpsGraph::InitGraph(FpsGraph *this,vec2_t *param_1,int param_2,int param_3,int param_4,char *param_5
-                   ,float param_6,float param_7)
+FpsGraph::InitGraph(FpsGraph *this,vec2_t *origin,int width,int height,int sampleCount,char *label,
+                   float targetMS,float timeNormalizationScale)
 
 {
-  CG_InitDebugBufferData(&this->m_graph,param_1,param_2,param_3,param_5,param_4,true,0.0);
-  this->m_targetMS = param_6;
-  (this->m_graph).dataInfo.normalizationScale = param_7;
+  CG_InitDebugBufferData(&this->m_graph,origin,width,height,label,sampleCount,true,0.0);
+  this->m_targetMS = targetMS;
+  (this->m_graph).dataInfo.normalizationScale = timeNormalizationScale;
   this->m_initialized = true;
   (this->m_graph).drawInfo.usePointColors = true;
   (this->m_graph).dataInfo.normalizeData = true;
@@ -63,30 +63,30 @@ void __thiscall FpsGraph::AddTimeSample(FpsGraph *this)
   float fVar1;
   ulong64 uVar2;
   longlong lVar3;
-  GfxColor GVar4;
-  float fVar5;
+  GfxColor color;
+  float fVar4;
   
   uVar2 = Sys_Microseconds();
   lVar3 = uVar2 - this->m_previousTimeSample;
-  fVar5 = (float)lVar3;
+  fVar4 = (float)lVar3;
   if (lVar3 < 0) {
-    fVar5 = fVar5 + 1.8446744e+19;
+    fVar4 = fVar4 + 1.8446744e+19;
   }
   fVar1 = this->m_targetMS;
-  fVar5 = fVar5 * 0.001;
+  fVar4 = fVar4 * 0.001;
   if (fVar1 == 0.0) {
-    GVar4.packed = 0xffffffff;
+    color.packed = 0xffffffff;
   }
-  else if (fVar5 <= fVar1 * 2.0) {
-    GVar4.packed = 0xffffffff;
-    if (fVar1 < fVar5) {
-      GVar4.packed = 0xff00ffff;
+  else if (fVar4 <= fVar1 * 2.0) {
+    color.packed = 0xffffffff;
+    if (fVar1 < fVar4) {
+      color.packed = 0xff00ffff;
     }
   }
   else {
-    GVar4.packed = 0xff0064ff;
+    color.packed = 0xff0064ff;
   }
-  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar5,GVar4,0.0);
+  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar4,color,0.0);
   this->m_previousTimeSample = uVar2;
   return;
 }
@@ -100,88 +100,88 @@ void __thiscall FpsGraph::AddTimeSampleAdditive(FpsGraph *this)
   float fVar1;
   ulong64 uVar2;
   longlong lVar3;
-  GfxColor GVar4;
-  float fVar5;
+  GfxColor color;
+  float fVar4;
   
   uVar2 = Sys_Microseconds();
   lVar3 = uVar2 - this->m_previousTimeSample;
-  fVar5 = (float)lVar3;
+  fVar4 = (float)lVar3;
   if (lVar3 < 0) {
-    fVar5 = fVar5 + 1.8446744e+19;
+    fVar4 = fVar4 + 1.8446744e+19;
   }
   fVar1 = this->m_targetMS;
-  fVar5 = fVar5 * 0.001;
+  fVar4 = fVar4 * 0.001;
   if (fVar1 == 0.0) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar5,(GfxColor)0xffffffff,0.0);
+    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar4,(GfxColor)0xffffffff,0.0);
     return;
   }
-  if (fVar1 * 2.0 < fVar5) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar5,(GfxColor)0xff0064ff,0.0);
+  if (fVar1 * 2.0 < fVar4) {
+    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar4,(GfxColor)0xff0064ff,0.0);
     return;
   }
-  GVar4.packed = 0xffffffff;
-  if (fVar1 < fVar5) {
-    GVar4.packed = 0xff00ffff;
+  color.packed = 0xffffffff;
+  if (fVar1 < fVar4) {
+    color.packed = 0xff00ffff;
   }
-  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar5,GVar4,0.0);
+  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar4,color,0.0);
   return;
 }
 
 
 // 141CC81A0  AddTimeMS  (cgame/cg_fps_graph.cpp:94)
 
-void __thiscall FpsGraph::AddTimeMS(FpsGraph *this,float param_1)
+void __thiscall FpsGraph::AddTimeMS(FpsGraph *this,float milliseconds)
 
 {
   float fVar1;
-  GfxColor GVar2;
+  GfxColor color;
   
   fVar1 = this->m_targetMS;
   if (fVar1 == 0.0) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,param_1,(GfxColor)0xffffffff,0.0);
+    CG_AddDebugBufferDataAndColor(&this->m_graph,milliseconds,(GfxColor)0xffffffff,0.0);
     return;
   }
-  if (fVar1 * 2.0 < param_1) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,param_1,(GfxColor)0xff0064ff,0.0);
+  if (fVar1 * 2.0 < milliseconds) {
+    CG_AddDebugBufferDataAndColor(&this->m_graph,milliseconds,(GfxColor)0xff0064ff,0.0);
     return;
   }
-  GVar2.packed = 0xffffffff;
-  if (fVar1 < param_1) {
-    GVar2.packed = 0xff00ffff;
+  color.packed = 0xffffffff;
+  if (fVar1 < milliseconds) {
+    color.packed = 0xff00ffff;
   }
-  CG_AddDebugBufferDataAndColor(&this->m_graph,param_1,GVar2,0.0);
+  CG_AddDebugBufferDataAndColor(&this->m_graph,milliseconds,color,0.0);
   return;
 }
 
 
 // 141CC83B0  AddTimeUS  (cgame/cg_fps_graph.cpp:119)
 
-void __thiscall FpsGraph::AddTimeUS(FpsGraph *this,ulong64 param_1)
+void __thiscall FpsGraph::AddTimeUS(FpsGraph *this,ulong64 microseconds)
 
 {
   float fVar1;
-  GfxColor GVar2;
-  float fVar3;
+  GfxColor color;
+  float fVar2;
   
-  fVar3 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
-    fVar3 = fVar3 + 1.8446744e+19;
+  fVar2 = (float)(longlong)microseconds;
+  if ((longlong)microseconds < 0) {
+    fVar2 = fVar2 + 1.8446744e+19;
   }
   fVar1 = this->m_targetMS;
-  fVar3 = fVar3 * 0.001;
+  fVar2 = fVar2 * 0.001;
   if (fVar1 == 0.0) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar3,(GfxColor)0xffffffff,0.0);
+    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar2,(GfxColor)0xffffffff,0.0);
     return;
   }
-  if (fVar1 * 2.0 < fVar3) {
-    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar3,(GfxColor)0xff0064ff,0.0);
+  if (fVar1 * 2.0 < fVar2) {
+    CG_AddDebugBufferDataAndColor(&this->m_graph,fVar2,(GfxColor)0xff0064ff,0.0);
     return;
   }
-  GVar2.packed = 0xffffffff;
-  if (fVar1 < fVar3) {
-    GVar2.packed = 0xff00ffff;
+  color.packed = 0xffffffff;
+  if (fVar1 < fVar2) {
+    color.packed = 0xff00ffff;
   }
-  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar3,GVar2,0.0);
+  CG_AddDebugBufferDataAndColor(&this->m_graph,fVar2,color,0.0);
   return;
 }
 
@@ -196,44 +196,44 @@ void __thiscall FpsGraph::DrawGraph(FpsGraph *this)
 {
   float fVar1;
   char *pcVar2;
+  int y;
   int iVar3;
+  int x;
   int iVar4;
-  int iVar5;
-  int iVar6;
-  float fVar7;
+  float fVar5;
   undefined1 auStack_68 [32];
   vec2_t local_48;
   vec2_t local_40;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  fVar7 = 1.0 / (this->m_graph).dataInfo.normalizationScale;
+  fVar5 = 1.0 / (this->m_graph).dataInfo.normalizationScale;
   fVar1 = (float)(this->m_graph).drawInfo.height * this->m_targetMS;
-  iVar4 = (int)(fVar1 * 2.0 * fVar7);
+  iVar3 = (int)(fVar1 * 2.0 * fVar5);
   local_40.v[0] = (this->m_graph).drawInfo.origin.v[0];
-  iVar6 = (int)(fVar7 * fVar1);
-  local_48.v[1] = (this->m_graph).drawInfo.origin.v[1] - (float)iVar4;
+  iVar4 = (int)(fVar5 * fVar1);
+  local_48.v[1] = (this->m_graph).drawInfo.origin.v[1] - (float)iVar3;
   local_48.v[0] = (float)(this->m_graph).drawInfo.width + local_40.v[0];
   local_40.v[1] = local_48.v[1];
   DevGui_DrawLine(&local_40,&local_48,(this->m_graph).drawInfo.graphLineThickness,
                   HALF_TARGET_COLOR.array);
   local_40.v[0] = (this->m_graph).drawInfo.origin.v[0];
-  local_48.v[1] = (this->m_graph).drawInfo.origin.v[1] - (float)iVar6;
+  local_48.v[1] = (this->m_graph).drawInfo.origin.v[1] - (float)iVar4;
   local_48.v[0] = (float)(this->m_graph).drawInfo.width + local_40.v[0];
   local_40.v[1] = local_48.v[1];
   DevGui_DrawLine(&local_40,&local_48,(this->m_graph).drawInfo.graphLineThickness,TARGET_COLOR.array
                  );
-  iVar5 = (int)((float)(this->m_graph).drawInfo.width + (this->m_graph).drawInfo.origin.v[0]) + 4;
-  iVar3 = (int)(this->m_graph).drawInfo.origin.v[1] + -4;
-  DevGui_DrawFont(iVar5,iVar3,WHITE.array,"0 ms");
+  x = (int)((float)(this->m_graph).drawInfo.width + (this->m_graph).drawInfo.origin.v[0]) + 4;
+  y = (int)(this->m_graph).drawInfo.origin.v[1] + -4;
+  DevGui_DrawFont(x,y,WHITE.array,"0 ms");
   if (this->m_targetMS != 0.0) {
-    pcVar2 = va("%.1f ms");
-    DevGui_DrawFont(iVar5,iVar3 - iVar6,TARGET_COLOR.array,pcVar2);
-    pcVar2 = va("%.1f ms");
-    DevGui_DrawFont(iVar5,iVar3 - iVar4,HALF_TARGET_COLOR.array,pcVar2);
+    pcVar2 = ::va("%.1f ms");
+    DevGui_DrawFont(x,y - iVar4,TARGET_COLOR.array,pcVar2);
+    pcVar2 = ::va("%.1f ms");
+    DevGui_DrawFont(x,y - iVar3,HALF_TARGET_COLOR.array,pcVar2);
   }
-  pcVar2 = va("%.1f ms");
-  DevGui_DrawFont(iVar5,iVar3 - (this->m_graph).drawInfo.height,HALF_TARGET_COLOR.array,pcVar2);
+  pcVar2 = ::va("%.1f ms");
+  DevGui_DrawFont(x,y - (this->m_graph).drawInfo.height,HALF_TARGET_COLOR.array,pcVar2);
   CG_DebugBufferDraw(&this->m_graph);
   return;
 }

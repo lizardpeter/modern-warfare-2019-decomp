@@ -36,12 +36,12 @@ bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(bdStructFixedSizeStri
 
 bdStructFixedSizeString<100> * __thiscall
 bdStructFixedSizeString<100>::bdStructFixedSizeString<100>
-          (bdStructFixedSizeString<100> *this,char *param_1)
+          (bdStructFixedSizeString<100> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x65);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x65);
   if (100 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -117,8 +117,9 @@ bdAchievementState * __thiscall bdAchievementState::bdAchievementState(bdAchieve
 
 bdAchievementState * __thiscall
 bdAchievementState::bdAchievementState
-          (bdAchievementState *this,char *param_1,ushort param_2,uint param_3,uint param_4,
-          Enum param_5,ulong64 param_6,ulong64 param_7,ulong64 param_8,uint param_9)
+          (bdAchievementState *this,char *name,ushort kind,uint progress,uint progressTarget,
+          Enum status,ulong64 completionTimestamp,ulong64 activationTimestamp,
+          ulong64 expirationTimestamp,uint completionCount)
 
 {
   int in_stack_00000058;
@@ -134,15 +135,15 @@ bdAchievementState::bdAchievementState
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
   this->m_id = 0;
-  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,param_1);
-  this->m_kind = param_2;
-  this->m_progress = param_3;
-  this->m_progressTarget = param_4;
-  this->m_status = param_5;
-  this->m_completionTimestamp = param_6;
-  this->m_activationTimestamp = param_7;
-  this->m_expirationTimestamp = param_8;
-  this->m_completionCount = param_9;
+  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,name);
+  this->m_kind = kind;
+  this->m_progress = progress;
+  this->m_progressTarget = progressTarget;
+  this->m_status = status;
+  this->m_completionTimestamp = completionTimestamp;
+  this->m_activationTimestamp = activationTimestamp;
+  this->m_expirationTimestamp = expirationTimestamp;
+  this->m_completionCount = completionCount;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_multiProgress,0x58,4,bdAchievementProgress::bdAchievementProgress,
              bdAchievementProgress::_vbase_destructor_);
@@ -155,7 +156,7 @@ bdAchievementState::bdAchievementState
 
 bdStructFixedSizeArray<bdAchievementProgress,4> * __thiscall
 bdStructFixedSizeArray<bdAchievementProgress,4>::pushBack
-          (bdStructFixedSizeArray<bdAchievementProgress,4> *this,bdAchievementProgress *param_1)
+          (bdStructFixedSizeArray<bdAchievementProgress,4> *this,bdAchievementProgress *value)
 
 {
   uint uVar1;
@@ -175,19 +176,19 @@ bdStructFixedSizeArray<bdAchievementProgress,4>::pushBack
                (this->m_elements[uVar1].m_targetName.m_buffer +
                (longlong)*(int *)(*(longlong *)&this->m_elements[uVar1].field_0x8 + 4) + -8),
                (bdReferencable *)
-               ((param_1->m_targetName).m_buffer +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
-    uVar2 = *(undefined8 *)((param_1->m_targetName).m_buffer + 8);
-    uVar3 = *(undefined8 *)((param_1->m_targetName).m_buffer + 0x10);
-    uVar4 = *(undefined8 *)((param_1->m_targetName).m_buffer + 0x18);
+               ((value->m_targetName).m_buffer +
+               (longlong)*(int *)(*(longlong *)&value->field_0x8 + 4) + -8));
+    uVar2 = *(undefined8 *)((value->m_targetName).m_buffer + 8);
+    uVar3 = *(undefined8 *)((value->m_targetName).m_buffer + 0x10);
+    uVar4 = *(undefined8 *)((value->m_targetName).m_buffer + 0x18);
     *(undefined8 *)this->m_elements[uVar1].m_targetName.m_buffer =
-         *(undefined8 *)(param_1->m_targetName).m_buffer;
+         *(undefined8 *)(value->m_targetName).m_buffer;
     *(undefined8 *)(this->m_elements[uVar1].m_targetName.m_buffer + 8) = uVar2;
     *(undefined8 *)(this->m_elements[uVar1].m_targetName.m_buffer + 0x10) = uVar3;
     *(undefined8 *)(this->m_elements[uVar1].m_targetName.m_buffer + 0x18) = uVar4;
-    this->m_elements[uVar1].m_targetName.m_buffer[0x20] = (param_1->m_targetName).m_buffer[0x20];
-    this->m_elements[uVar1].m_currentProgress = param_1->m_currentProgress;
-    this->m_elements[uVar1].m_targetProgress = param_1->m_targetProgress;
+    this->m_elements[uVar1].m_targetName.m_buffer[0x20] = (value->m_targetName).m_buffer[0x20];
+    this->m_elements[uVar1].m_currentProgress = value->m_currentProgress;
+    this->m_elements[uVar1].m_targetProgress = value->m_targetProgress;
   }
   return this;
 }
@@ -215,8 +216,9 @@ char * __thiscall bdStructFixedSizeString<100>::getBuffer(bdStructFixedSizeStrin
 
 bdAchievementState * __thiscall
 bdAchievementState::bdAchievementState
-          (bdAchievementState *this,char *param_1,ulong64 param_2,ushort param_3,uint param_4,
-          uint param_5,Enum param_6,ulong64 param_7,ulong64 param_8,ulong64 param_9,uint param_10)
+          (bdAchievementState *this,char *name,ulong64 id,ushort kind,uint progress,
+          uint progressTarget,Enum status,ulong64 completionTimestamp,ulong64 activationTimestamp,
+          ulong64 expirationTimestamp,uint completionCount)
 
 {
   int in_stack_00000060;
@@ -231,16 +233,16 @@ bdAchievementState::bdAchievementState
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
-  this->m_id = param_2;
-  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,param_1);
-  this->m_kind = param_3;
-  this->m_progress = param_4;
-  this->m_progressTarget = param_5;
-  this->m_status = param_6;
-  this->m_completionTimestamp = param_7;
-  this->m_activationTimestamp = param_8;
-  this->m_expirationTimestamp = param_9;
-  this->m_completionCount = param_10;
+  this->m_id = id;
+  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,name);
+  this->m_kind = kind;
+  this->m_progress = progress;
+  this->m_progressTarget = progressTarget;
+  this->m_status = status;
+  this->m_completionTimestamp = completionTimestamp;
+  this->m_activationTimestamp = activationTimestamp;
+  this->m_expirationTimestamp = expirationTimestamp;
+  this->m_completionCount = completionCount;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_multiProgress,0x58,4,bdAchievementProgress::bdAchievementProgress,
              bdAchievementProgress::_vbase_destructor_);
@@ -256,8 +258,8 @@ bdAchievementState::bdAchievementState
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdAchievementProgress,4> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdAchievementProgress,4> *objects)
 
 {
   uint uVar1;
@@ -278,22 +280,21 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   bVar4 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
       return bVar4;
     }
     bdAchievementProgress::bdAchievementProgress((bdAchievementProgress *)local_a8);
-    if ((bVar4) && (bVar4 = readObject(this,param_1,(bdStructBufferSerializable *)local_a8), bVar4))
-    {
+    if ((bVar4) && (bVar4 = readObject(this,tag,(bdStructBufferSerializable *)local_a8), bVar4)) {
       bVar4 = true;
       bVar5 = getLastReadResult(this);
       if (bVar5 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (3 < param_2->m_size) {
+        if (3 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -304,15 +305,15 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::pushBack",0x40,
                        "No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 4) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (param_2->m_elements[uVar1].m_targetName.m_buffer +
-                     (longlong)*(int *)(*(longlong *)&param_2->m_elements[uVar1].field_0x8 + 4) + -8
+                     (objects->m_elements[uVar1].m_targetName.m_buffer +
+                     (longlong)*(int *)(*(longlong *)&objects->m_elements[uVar1].field_0x8 + 4) + -8
                      ),(bdReferencable *)(local_a8 + (longlong)*(int *)(local_a8._8_8_ + 4) + 8));
-          pbVar3 = param_2->m_elements + uVar1;
+          pbVar3 = objects->m_elements + uVar1;
           (pbVar3->m_targetName).m_buffer[0] = local_98._0_1_;
           (pbVar3->m_targetName).m_buffer[1] = local_98._1_1_;
           (pbVar3->m_targetName).m_buffer[2] = local_98._2_1_;
@@ -321,7 +322,7 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
           (pbVar3->m_targetName).m_buffer[5] = local_98._5_1_;
           (pbVar3->m_targetName).m_buffer[6] = local_98._6_1_;
           (pbVar3->m_targetName).m_buffer[7] = local_98._7_1_;
-          pbVar3 = param_2->m_elements + uVar1;
+          pbVar3 = objects->m_elements + uVar1;
           (pbVar3->m_targetName).m_buffer[8] = local_98._8_1_;
           (pbVar3->m_targetName).m_buffer[9] = local_98._9_1_;
           (pbVar3->m_targetName).m_buffer[10] = local_98._10_1_;
@@ -330,7 +331,7 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
           (pbVar3->m_targetName).m_buffer[0xd] = local_98._13_1_;
           (pbVar3->m_targetName).m_buffer[0xe] = local_98._14_1_;
           (pbVar3->m_targetName).m_buffer[0xf] = local_98._15_1_;
-          pbVar3 = param_2->m_elements + uVar1;
+          pbVar3 = objects->m_elements + uVar1;
           (pbVar3->m_targetName).m_buffer[0x10] = local_98._16_1_;
           (pbVar3->m_targetName).m_buffer[0x11] = local_98._17_1_;
           (pbVar3->m_targetName).m_buffer[0x12] = local_98._18_1_;
@@ -339,7 +340,7 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
           (pbVar3->m_targetName).m_buffer[0x15] = local_98._21_1_;
           (pbVar3->m_targetName).m_buffer[0x16] = local_98._22_1_;
           (pbVar3->m_targetName).m_buffer[0x17] = local_98._23_1_;
-          pbVar3 = param_2->m_elements + uVar1;
+          pbVar3 = objects->m_elements + uVar1;
           (pbVar3->m_targetName).m_buffer[0x18] = local_98._24_1_;
           (pbVar3->m_targetName).m_buffer[0x19] = local_98._25_1_;
           (pbVar3->m_targetName).m_buffer[0x1a] = local_98._26_1_;
@@ -348,9 +349,9 @@ bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
           (pbVar3->m_targetName).m_buffer[0x1d] = local_98._29_1_;
           (pbVar3->m_targetName).m_buffer[0x1e] = local_98._30_1_;
           (pbVar3->m_targetName).m_buffer[0x1f] = local_98._31_1_;
-          param_2->m_elements[uVar1].m_targetName.m_buffer[0x20] = local_78;
-          param_2->m_elements[uVar1].m_currentProgress = local_70;
-          param_2->m_elements[uVar1].m_targetProgress = local_68;
+          objects->m_elements[uVar1].m_targetName.m_buffer[0x20] = local_78;
+          objects->m_elements[uVar1].m_currentProgress = local_70;
+          objects->m_elements[uVar1].m_targetProgress = local_68;
         }
       }
     }
@@ -381,7 +382,7 @@ LAB_1435b6aa3:
 // 1435B7770  addMultiProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:77)
 
 bdAchievementState * __thiscall
-bdAchievementState::addMultiProgress(bdAchievementState *this,bdAchievementProgress *param_1)
+bdAchievementState::addMultiProgress(bdAchievementState *this,bdAchievementProgress *progress)
 
 {
   if ((this->m_multiProgress).m_size == 0x20) {
@@ -391,7 +392,7 @@ bdAchievementState::addMultiProgress(bdAchievementState *this,bdAchievementProgr
                    "Reach maximun number of multiProgresses");
     return this;
   }
-  bdStructFixedSizeArray<bdAchievementProgress,4>::pushBack(&this->m_multiProgress,param_1);
+  bdStructFixedSizeArray<bdAchievementProgress,4>::pushBack(&this->m_multiProgress,progress);
   return this;
 }
 
@@ -407,12 +408,12 @@ ulong64 __thiscall bdStructFixedSizeString<100>::getBufferSize(bdStructFixedSize
 
 // 1435B77F0  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<100>::copy(bdStructFixedSizeString<100> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<100>::copy(bdStructFixedSizeString<100> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x65);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x65);
   if (100 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -429,7 +430,7 @@ void __thiscall bdStructFixedSizeString<100>::copy(bdStructFixedSizeString<100> 
 
 // 1435B7330  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:90)
 
-bool __thiscall bdAchievementState::operator==(bdAchievementState *this,bdAchievementState *param_1)
+bool __thiscall bdAchievementState::operator==(bdAchievementState *this,bdAchievementState *rhs)
 
 {
   uint uVar1;
@@ -437,17 +438,16 @@ bool __thiscall bdAchievementState::operator==(bdAchievementState *this,bdAchiev
   uint uVar3;
   bool bVar4;
   
-  if ((((((this->m_id == param_1->m_id) &&
-         (iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100), iVar2 == 0)) &&
-        (this->m_kind == param_1->m_kind)) &&
-       ((this->m_progress == param_1->m_progress &&
-        (this->m_progressTarget == param_1->m_progressTarget)))) &&
-      ((this->m_status == param_1->m_status &&
-       ((this->m_completionTimestamp == param_1->m_completionTimestamp &&
-        (this->m_activationTimestamp == param_1->m_activationTimestamp)))))) &&
-     ((this->m_expirationTimestamp == param_1->m_expirationTimestamp &&
-      ((this->m_completionCount == param_1->m_completionCount &&
-       (uVar1 = (this->m_multiProgress).m_size, uVar1 == (param_1->m_multiProgress).m_size)))))) {
+  if ((((((this->m_id == rhs->m_id) &&
+         (iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100), iVar2 == 0)) &&
+        (this->m_kind == rhs->m_kind)) &&
+       ((this->m_progress == rhs->m_progress && (this->m_progressTarget == rhs->m_progressTarget))))
+      && ((this->m_status == rhs->m_status &&
+          ((this->m_completionTimestamp == rhs->m_completionTimestamp &&
+           (this->m_activationTimestamp == rhs->m_activationTimestamp)))))) &&
+     ((this->m_expirationTimestamp == rhs->m_expirationTimestamp &&
+      ((this->m_completionCount == rhs->m_completionCount &&
+       (uVar1 = (this->m_multiProgress).m_size, uVar1 == (rhs->m_multiProgress).m_size)))))) {
     uVar3 = 0;
     if (uVar1 != 0) {
       bVar4 = uVar1 != 0;
@@ -456,13 +456,13 @@ bool __thiscall bdAchievementState::operator==(bdAchievementState *this,bdAchiev
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                        "i is out of range");
-        bdHandleAssert(uVar3 < (param_1->m_multiProgress).m_size,"i < m_size",
+        bdHandleAssert(uVar3 < (rhs->m_multiProgress).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                        "i is out of range");
         bVar4 = bdAchievementProgress::operator!=
                           ((this->m_multiProgress).m_elements + uVar3,
-                           (param_1->m_multiProgress).m_elements + uVar3);
+                           (rhs->m_multiProgress).m_elements + uVar3);
         if (bVar4) {
           return false;
         }
@@ -478,7 +478,7 @@ bool __thiscall bdAchievementState::operator==(bdAchievementState *this,bdAchiev
 
 // 1435B7550  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:106)
 
-bool __thiscall bdAchievementState::operator!=(bdAchievementState *this,bdAchievementState *param_1)
+bool __thiscall bdAchievementState::operator!=(bdAchievementState *this,bdAchievementState *rhs)
 
 {
   uint uVar1;
@@ -486,17 +486,16 @@ bool __thiscall bdAchievementState::operator!=(bdAchievementState *this,bdAchiev
   uint uVar3;
   bool bVar4;
   
-  if ((((((this->m_id == param_1->m_id) &&
-         (iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100), iVar2 == 0)) &&
-        (this->m_kind == param_1->m_kind)) &&
-       ((this->m_progress == param_1->m_progress &&
-        (this->m_progressTarget == param_1->m_progressTarget)))) &&
-      ((this->m_status == param_1->m_status &&
-       ((this->m_completionTimestamp == param_1->m_completionTimestamp &&
-        (this->m_activationTimestamp == param_1->m_activationTimestamp)))))) &&
-     ((this->m_expirationTimestamp == param_1->m_expirationTimestamp &&
-      ((this->m_completionCount == param_1->m_completionCount &&
-       (uVar1 = (this->m_multiProgress).m_size, uVar1 == (param_1->m_multiProgress).m_size)))))) {
+  if ((((((this->m_id == rhs->m_id) &&
+         (iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100), iVar2 == 0)) &&
+        (this->m_kind == rhs->m_kind)) &&
+       ((this->m_progress == rhs->m_progress && (this->m_progressTarget == rhs->m_progressTarget))))
+      && ((this->m_status == rhs->m_status &&
+          ((this->m_completionTimestamp == rhs->m_completionTimestamp &&
+           (this->m_activationTimestamp == rhs->m_activationTimestamp)))))) &&
+     ((this->m_expirationTimestamp == rhs->m_expirationTimestamp &&
+      ((this->m_completionCount == rhs->m_completionCount &&
+       (uVar1 = (this->m_multiProgress).m_size, uVar1 == (rhs->m_multiProgress).m_size)))))) {
     uVar3 = 0;
     if (uVar1 != 0) {
       bVar4 = uVar1 != 0;
@@ -505,13 +504,13 @@ bool __thiscall bdAchievementState::operator!=(bdAchievementState *this,bdAchiev
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                        "i is out of range");
-        bdHandleAssert(uVar3 < (param_1->m_multiProgress).m_size,"i < m_size",
+        bdHandleAssert(uVar3 < (rhs->m_multiProgress).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                        "i is out of range");
         bVar4 = bdAchievementProgress::operator!=
                           ((this->m_multiProgress).m_elements + uVar3,
-                           (param_1->m_multiProgress).m_elements + uVar3);
+                           (rhs->m_multiProgress).m_elements + uVar3);
         if (bVar4) {
           return true;
         }
@@ -565,16 +564,16 @@ uint __thiscall bdAchievementState::getProgress(bdAchievementState *this)
 
 bool __cdecl
 operator==<bdAchievementProgress,4>
-          (bdStructFixedSizeArray<bdAchievementProgress,4> *param_1,
-          bdStructFixedSizeArray<bdAchievementProgress,4> *param_2)
+          (bdStructFixedSizeArray<bdAchievementProgress,4> *lhs,
+          bdStructFixedSizeArray<bdAchievementProgress,4> *rhs)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  uVar1 = param_1->m_size;
-  if (uVar1 != param_2->m_size) {
+  uVar1 = lhs->m_size;
+  if (uVar1 != rhs->m_size) {
     return false;
   }
   uVar2 = 0;
@@ -585,18 +584,17 @@ operator==<bdAchievementProgress,4>
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                      "i is out of range");
-      bdHandleAssert(uVar2 < param_2->m_size,"i < m_size",
+      bdHandleAssert(uVar2 < rhs->m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                      "i is out of range");
-      bVar3 = bdAchievementProgress::operator!=
-                        (param_1->m_elements + uVar2,param_2->m_elements + uVar2);
+      bVar3 = bdAchievementProgress::operator!=(lhs->m_elements + uVar2,rhs->m_elements + uVar2);
       if (bVar3) {
         return false;
       }
       uVar2 = uVar2 + 1;
       bVar3 = true;
-    } while (uVar2 < param_1->m_size);
+    } while (uVar2 < lhs->m_size);
     return true;
   }
   return true;
@@ -605,13 +603,13 @@ operator==<bdAchievementProgress,4>
 
 // 1435B7C80  getProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:131)
 
-ulong64 __thiscall bdAchievementState::getProgress(bdAchievementState *this,char *param_1)
+ulong64 __thiscall bdAchievementState::getProgress(bdAchievementState *this,char *name)
 
 {
   uint uVar1;
   ulong64 uVar2;
   
-  uVar1 = findMultiProgressIndex(this,param_1);
+  uVar1 = findMultiProgressIndex(this,name);
   if (-1 < (int)uVar1) {
     bdHandleAssert(uVar1 < (this->m_multiProgress).m_size,"i < m_size",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -627,10 +625,10 @@ ulong64 __thiscall bdAchievementState::getProgress(bdAchievementState *this,char
 
 // 1435B7F40  setProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:144)
 
-void __thiscall bdAchievementState::setProgress(bdAchievementState *this,uint param_1)
+void __thiscall bdAchievementState::setProgress(bdAchievementState *this,uint newProgress)
 
 {
-  this->m_progress = param_1;
+  this->m_progress = newProgress;
   return;
 }
 
@@ -638,12 +636,12 @@ void __thiscall bdAchievementState::setProgress(bdAchievementState *this,uint pa
 // 1435B7F50  setProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:149)
 
 bool __thiscall
-bdAchievementState::setProgress(bdAchievementState *this,char *param_1,ulong64 param_2)
+bdAchievementState::setProgress(bdAchievementState *this,char *name,ulong64 newProgress)
 
 {
   uint uVar1;
   
-  uVar1 = findMultiProgressIndex(this,param_1);
+  uVar1 = findMultiProgressIndex(this,name);
   if ((int)uVar1 < 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementState",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementstate.cpp"
@@ -656,7 +654,7 @@ bdAchievementState::setProgress(bdAchievementState *this,char *param_1,ulong64 p
                    ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x4d,
                    "i is out of range");
     bdAchievementProgress::setAchievementCurrentProgress
-              ((this->m_multiProgress).m_elements + uVar1,param_2);
+              ((this->m_multiProgress).m_elements + uVar1,newProgress);
   }
   return (int)uVar1 >= 0;
 }
@@ -673,13 +671,13 @@ uint __thiscall bdAchievementState::getProgressTarget(bdAchievementState *this)
 
 // 1435B7D30  getProgressTarget  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:169)
 
-ulong64 __thiscall bdAchievementState::getProgressTarget(bdAchievementState *this,char *param_1)
+ulong64 __thiscall bdAchievementState::getProgressTarget(bdAchievementState *this,char *name)
 
 {
   uint uVar1;
   ulong64 uVar2;
   
-  uVar1 = findMultiProgressIndex(this,param_1);
+  uVar1 = findMultiProgressIndex(this,name);
   if (-1 < (int)uVar1) {
     bdHandleAssert(uVar1 < (this->m_multiProgress).m_size,"i < m_size",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -704,10 +702,10 @@ Enum __thiscall bdAchievementState::getStatus(bdAchievementState *this)
 
 // 1435B8060  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:187)
 
-void __thiscall bdAchievementState::setStatus(bdAchievementState *this,Enum param_1)
+void __thiscall bdAchievementState::setStatus(bdAchievementState *this,Enum newStatus)
 
 {
-  this->m_status = param_1;
+  this->m_status = newStatus;
   return;
 }
 
@@ -716,12 +714,12 @@ void __thiscall bdAchievementState::setStatus(bdAchievementState *this,Enum para
 
 bool __thiscall
 bdStructBufferDeserializer::readString<100>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<100> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<100> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x65);
+  bVar1 = readString(this,tag,string->m_buffer,0x65);
   return bVar1;
 }
 
@@ -737,10 +735,11 @@ ulong64 __thiscall bdAchievementState::getCompletionTimestamp(bdAchievementState
 
 // 1435B7F30  setCompletionTimestamp  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:197)
 
-void __thiscall bdAchievementState::setCompletionTimestamp(bdAchievementState *this,ulong64 param_1)
+void __thiscall
+bdAchievementState::setCompletionTimestamp(bdAchievementState *this,ulong64 newCompletionTimestamp)
 
 {
-  this->m_completionTimestamp = param_1;
+  this->m_completionTimestamp = newCompletionTimestamp;
   return;
 }
 
@@ -774,10 +773,11 @@ uint __thiscall bdAchievementState::getCompletionCount(bdAchievementState *this)
 
 // 1435B7F20  setCompletionCount  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:217)
 
-void __thiscall bdAchievementState::setCompletionCount(bdAchievementState *this,uint param_1)
+void __thiscall
+bdAchievementState::setCompletionCount(bdAchievementState *this,uint newCompletionCount)
 
 {
-  this->m_completionCount = param_1;
+  this->m_completionCount = newCompletionCount;
   return;
 }
 
@@ -794,21 +794,21 @@ uint __thiscall bdAchievementState::getNumMultiProgresses(bdAchievementState *th
 // 1435B7BD0  getMultiProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:227)
 
 bdAchievementProgress * __thiscall
-bdAchievementState::getMultiProgress(bdAchievementState *this,uint param_1)
+bdAchievementState::getMultiProgress(bdAchievementState *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_multiProgress).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_multiProgress).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                  "i is out of range");
-  return (this->m_multiProgress).m_elements + param_1;
+  return (this->m_multiProgress).m_elements + index;
 }
 
 
 // 1435B7ED0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:232)
 
 bool __thiscall
-bdAchievementState::serialize(bdAchievementState *this,bdStructBufferSerializer *param_1)
+bdAchievementState::serialize(bdAchievementState *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -821,36 +821,37 @@ bdAchievementState::serialize(bdAchievementState *this,bdStructBufferSerializer 
 // 1435B78B0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:238)
 
 bool __thiscall
-bdAchievementState::deserialize(bdAchievementState *this,bdStructBufferDeserializer *param_1)
+bdAchievementState::deserialize(bdAchievementState *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_name).m_buffer,0x65);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_name).m_buffer,0x65);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt16(param_1,2,&this->m_kind);
+    bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,2,&this->m_kind);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_progress);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_progress);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt32(param_1,4,&this->m_progressTarget);
+        bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,4,&this->m_progressTarget);
         if (bVar1) {
-          bVar1 = bdAchievementStatus::deserialize(param_1,5,&this->m_status);
+          bVar1 = bdAchievementStatus::deserialize(deserializer,5,&this->m_status);
           if (bVar1) {
-            bVar1 = bdStructBufferDeserializer::readUInt64(param_1,6,&this->m_completionTimestamp);
+            bVar1 = bdStructBufferDeserializer::readUInt64
+                              (deserializer,6,&this->m_completionTimestamp);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt64(param_1,7,&this->m_activationTimestamp)
-              ;
+              bVar1 = bdStructBufferDeserializer::readUInt64
+                                (deserializer,7,&this->m_activationTimestamp);
               if (bVar1) {
                 bVar1 = bdStructBufferDeserializer::readUInt64
-                                  (param_1,8,&this->m_expirationTimestamp);
+                                  (deserializer,8,&this->m_expirationTimestamp);
                 if (bVar1) {
-                  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,9,&this->m_completionCount)
-                  ;
+                  bVar1 = bdStructBufferDeserializer::readUInt32
+                                    (deserializer,9,&this->m_completionCount);
                   if (bVar1) {
                     bVar1 = bdStructBufferDeserializer::readObjectArray<bdAchievementProgress,4>
-                                      (param_1,10,&this->m_multiProgress);
+                                      (deserializer,10,&this->m_multiProgress);
                     if (bVar1) {
-                      bVar1 = bdStructBufferDeserializer::readUInt64(param_1,0xb,&this->m_id);
+                      bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,0xb,&this->m_id);
                       if (bVar1) {
                         return true;
                       }
@@ -907,7 +908,7 @@ bdString __thiscall bdAchievementState::toString(bdAchievementState *this)
 
 // 1435B7A50  findMultiProgressIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstate.cpp:262)
 
-int __thiscall bdAchievementState::findMultiProgressIndex(bdAchievementState *this,char *param_1)
+int __thiscall bdAchievementState::findMultiProgressIndex(bdAchievementState *this,char *name)
 
 {
   int iVar1;
@@ -922,7 +923,7 @@ int __thiscall bdAchievementState::findMultiProgressIndex(bdAchievementState *th
                      ,"bdStructFixedSizeArray<class bdAchievementProgress,4>::operator []",0x54,
                      "i is out of range");
       _Str1 = bdAchievementProgress::getTargetName((this->m_multiProgress).m_elements + uVar2);
-      iVar1 = strncmp(_Str1,param_1,0x20);
+      iVar1 = strncmp(_Str1,name,0x20);
       if (iVar1 == 0) {
         return uVar2;
       }

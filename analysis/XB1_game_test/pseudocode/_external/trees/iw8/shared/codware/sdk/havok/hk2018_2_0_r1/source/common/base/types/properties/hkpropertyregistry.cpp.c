@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_> *this,
-          Key *param_1)
+          Key *item)
 
 {
   int iVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>
   uint uVar5;
   ulonglong uVar6;
   
-  uVar5 = hkHashValue(param_1);
+  uVar5 = hkHashValue(item);
   pEVar2 = (this->m_index).m_entries;
   uVar6 = (ulonglong)(uVar5 & (this->m_index).m_hashMod);
   pEVar3 = pEVar2 + uVar6;
@@ -24,7 +24,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>
     if (iVar1 < 0) {
       return (Entry *)0x0;
     }
-    bVar4 = ::operator==((Key *)(*(longlong *)&this->m_items + (longlong)iVar1 * 0x18),param_1);
+    bVar4 = ::operator==((Key *)(*(longlong *)&this->m_items + (longlong)iVar1 * 0x18),item);
     if (bVar4) break;
     pEVar2 = (this->m_index).m_entries;
     uVar6 = (ulonglong)((int)uVar6 + 1U & (this->m_index).m_hashMod);
@@ -39,8 +39,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>
 
 bool __thiscall
 hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*>::insert
-          (hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*> *this,Key *param_1,
-          hkPropertyDesc **param_2)
+          (hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*> *this,Key *key,hkPropertyDesc **val)
 
 {
   uint *puVar1;
@@ -48,46 +47,46 @@ hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*>::insert
   undefined8 uVar3;
   bool bVar4;
   uint uVar5;
-  hkMemoryAllocator *phVar6;
-  int iVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  hkMemoryAllocator *mem;
+  int n;
+  ulonglong uVar6;
+  uint uVar7;
   
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if (*(int *)&this->field_0x18 * 2 < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
+  n = *(int *)&this->field_0x8 + 1;
+  if (*(int *)&this->field_0x18 * 2 < n * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,n);
   }
-  uVar5 = hkHashValue(param_1);
-  uVar8 = (ulonglong)(*(uint *)&this->field_0x18 & uVar5);
-  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar8 * 8);
-  uVar9 = *(uint *)(*(longlong *)&this->field_0x10 + 4 + uVar8 * 8);
+  uVar5 = hkHashValue(key);
+  uVar6 = (ulonglong)(*(uint *)&this->field_0x18 & uVar5);
+  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar6 * 8);
+  uVar7 = *(uint *)(*(longlong *)&this->field_0x10 + 4 + uVar6 * 8);
   while( true ) {
-    if ((int)uVar9 < 0) {
-      uVar9 = *(uint *)&this->field_0x8;
+    if ((int)uVar7 < 0) {
+      uVar7 = *(uint *)&this->field_0x8;
       *puVar1 = uVar5;
-      puVar1[1] = uVar9;
-      phVar6 = hkMemHeapAllocator();
-      uVar9 = *(uint *)&this->field_0x8;
-      if (uVar9 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar6,this,0x18);
-        uVar9 = *(uint *)&this->field_0x8;
+      puVar1[1] = uVar7;
+      mem = hkMemHeapAllocator();
+      uVar7 = *(uint *)&this->field_0x8;
+      if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,this,0x18);
+        uVar7 = *(uint *)&this->field_0x8;
       }
-      puVar2 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar9 * 0x18);
-      *(uint *)&this->field_0x8 = uVar9 + 1;
-      uVar3 = *(undefined8 *)&param_1->typeCode;
-      *puVar2 = param_1->name;
+      puVar2 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar7 * 0x18);
+      *(uint *)&this->field_0x8 = uVar7 + 1;
+      uVar3 = *(undefined8 *)&key->typeCode;
+      *puVar2 = key->name;
       puVar2[1] = uVar3;
-      puVar2[2] = *param_2;
+      puVar2[2] = *val;
       return true;
     }
-    bVar4 = ::operator==((Key *)(*(longlong *)this + (longlong)(int)uVar9 * 0x18),param_1);
+    bVar4 = ::operator==((Key *)(*(longlong *)this + (longlong)(int)uVar7 * 0x18),key);
     if (bVar4) break;
     puVar1 = (uint *)(*(longlong *)&this->field_0x10 +
                      (((longlong)puVar1 - *(longlong *)&this->field_0x10 >> 3) + 1U &
                      (longlong)*(int *)&this->field_0x18) * 8);
-    uVar9 = puVar1[1];
+    uVar7 = puVar1[1];
   }
-  *(hkPropertyDesc **)(*(longlong *)this + 0x10 + (longlong)(int)puVar1[1] * 0x18) = *param_2;
+  *(hkPropertyDesc **)(*(longlong *)this + 0x10 + (longlong)(int)puVar1[1] * 0x18) = *val;
   return false;
 }
 
@@ -96,7 +95,7 @@ hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*>::insert
 // global singleton 1564adf50 HighGlobal RefPtrNoDtor<hkPropertyRegistry> (8)
 // global head 1564adf20 HighGlobal hkStaticPropertyDescBase * (8)
 
-hkResult __cdecl registerStaticProperties(void *param_1)
+hkResult __cdecl registerStaticProperties(void *__formal)
 
 {
   bool bVar1;
@@ -117,12 +116,12 @@ hkResult __cdecl registerStaticProperties(void *param_1)
 // 142B92B30  make  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:23)
 // global singleton 1564adf50 HighGlobal RefPtrNoDtor<hkPropertyRegistry> (8)
 
-hkPropertyId __cdecl hkPropertyId::make(Type *param_1,char *param_2,Enum param_3)
+hkPropertyId __cdecl hkPropertyId::make(Type *type,char *name,Enum flags)
 
 {
   hkPropertyRegistry::getPropertyId
-            ((hkPropertyRegistry *)hkPropertyRegistry::singleton,param_1,param_2,param_3);
-  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)param_1;
+            ((hkPropertyRegistry *)hkPropertyRegistry::singleton,type,name,flags);
+  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)type;
 }
 
 
@@ -130,7 +129,7 @@ hkPropertyId __cdecl hkPropertyId::make(Type *param_1,char *param_2,Enum param_3
 // global singleton 1564adf50 HighGlobal RefPtrNoDtor<hkPropertyRegistry> (8)
 // global head 1564adf20 HighGlobal hkStaticPropertyDescBase * (8)
 
-hkResult __cdecl unregisterStaticProperties(void *param_1)
+hkResult __cdecl unregisterStaticProperties(void *__formal)
 
 {
   if (hkPropertyRegistry::singleton != (RefPtrNoDtor<hkPropertyRegistry>)0x0) {
@@ -192,22 +191,22 @@ void __cdecl _dynamic_initializer_for__s_initStaticProperties__(void)
 
 // 142B91E50  quit<hkPropertyRegistry>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkPropertyRegistry>(hkRefPtr<hkPropertyRegistry> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkPropertyRegistry>(hkRefPtr<hkPropertyRegistry> *ptr)
 
 {
   hkPropertyRegistry *this;
   hkPropertyRegistry *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkPropertyRegistry *)0x0;
   if (this != (hkPropertyRegistry *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkPropertyRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkPropertyRegistry *)0x0;
+  ptr->m_ptr = (hkPropertyRegistry *)0x0;
   if (this != (hkPropertyRegistry *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -219,18 +218,17 @@ hkResult __cdecl hkSingletonUtil::quit<hkPropertyRegistry>(hkRefPtr<hkPropertyRe
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkPropertyId::tryBuildDesc(hkPropertyId *this,BuildingData *param_1)
+void __thiscall hkPropertyId::tryBuildDesc(hkPropertyId *this,BuildingData *data)
 
 {
   hkPropertyId hVar1;
   hkMemoryRouter *phVar2;
   Type local_res10;
   
-  if (((param_1->type != (Type *)0x0) && (param_1->nameIsSet != false)) &&
-     (param_1->flagsAreSet != false)) {
+  if (((data->type != (Type *)0x0) && (data->nameIsSet != false)) && (data->flagsAreSet != false)) {
     (this->m_desc).m_ptrAndInt =
          (hkPropertyDesc *)((ulonglong)(this->m_desc).m_ptrAndInt & 0xfffffffffffffffe);
-    hVar1 = make(&local_res10,(char *)param_1->type,(Enum)param_1->name);
+    hVar1 = make(&local_res10,(char *)data->type,(Enum)data->name);
     (this->m_desc).m_ptrAndInt =
          (hkPropertyDesc *)
          ((ulonglong)
@@ -240,7 +238,7 @@ void __thiscall hkPropertyId::tryBuildDesc(hkPropertyId *this,BuildingData *para
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,param_1,0x18);
+    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,data,0x18);
   }
   return;
 }
@@ -250,7 +248,7 @@ void __thiscall hkPropertyId::tryBuildDesc(hkPropertyId *this,BuildingData *para
 
 int __thiscall
 hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
-          (hkArrayView<hkReflect::Type_const_*_const> *this,Type **param_1)
+          (hkArrayView<hkReflect::Type_const_*_const> *this,Type **needle)
 
 {
   Type **ppTVar1;
@@ -264,7 +262,7 @@ hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
   if (0 < iVar4) {
     uVar3 = uVar2;
     do {
-      if (*ppTVar1 == *param_1) {
+      if (*ppTVar1 == *needle) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -297,51 +295,51 @@ void __thiscall hkPropertyId::afterReflectNew(hkPropertyId *this)
 
 // 142B930A0  setType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:72)
 
-bool __thiscall hkPropertyId::setType(hkPropertyId *this,Type *param_1)
+bool __thiscall hkPropertyId::setType(hkPropertyId *this,Type *type)
 
 {
-  BuildingData *pBVar1;
+  BuildingData *data;
   
-  pBVar1 = buildingData(this);
-  pBVar1->type = param_1;
-  tryBuildDesc(this,pBVar1);
+  data = buildingData(this);
+  data->type = type;
+  tryBuildDesc(this,data);
   return true;
 }
 
 
 // 142B92FF0  setName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:83)
 
-bool __thiscall hkPropertyId::setName(hkPropertyId *this,char *param_1)
+bool __thiscall hkPropertyId::setName(hkPropertyId *this,char *name)
 
 {
-  BuildingData *pBVar1;
+  BuildingData *data;
   
-  pBVar1 = buildingData(this);
-  pBVar1->name = param_1;
-  pBVar1->nameIsSet = true;
-  tryBuildDesc(this,pBVar1);
+  data = buildingData(this);
+  data->name = name;
+  data->nameIsSet = true;
+  tryBuildDesc(this,data);
   return true;
 }
 
 
 // 142B92FB0  setFlags  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:94)
 
-bool __thiscall hkPropertyId::setFlags(hkPropertyId *this,Enum param_1)
+bool __thiscall hkPropertyId::setFlags(hkPropertyId *this,Enum flags)
 
 {
-  BuildingData *pBVar1;
+  BuildingData *data;
   
-  pBVar1 = buildingData(this);
-  pBVar1->flags = param_1;
-  pBVar1->flagsAreSet = true;
-  tryBuildDesc(this,pBVar1);
+  data = buildingData(this);
+  data->flags = flags;
+  data->flagsAreSet = true;
+  tryBuildDesc(this,data);
   return true;
 }
 
 
 // 142B91D40  getValueAttribute<hk::Untracked>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflecttype.inl:102)
 
-bool __thiscall hkReflect::Type::getValueAttribute<hk::Untracked>(Type *this,bool param_1)
+bool __thiscall hkReflect::Type::getValueAttribute<hk::Untracked>(Type *this,bool ifNotFound)
 
 {
   undefined1 *puVar1;
@@ -356,13 +354,13 @@ bool __thiscall hkReflect::Type::getValueAttribute<hk::Untracked>(Type *this,boo
   if (puVar1 != (undefined1 *)0x0) {
     return (bool)*puVar1;
   }
-  return param_1;
+  return ifNotFound;
 }
 
 
 // 142B927A0  flagsFromType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:105)
 
-Enum __cdecl flagsFromType(Type *param_1)
+Enum __cdecl flagsFromType(Type *type)
 
 {
   Enum EVar1;
@@ -376,35 +374,35 @@ Enum __cdecl flagsFromType(Type *param_1)
   
   EVar1 = DEFAULT;
   while( true ) {
-    if (param_1 == (Type *)0x0) {
+    if (type == (Type *)0x0) {
       return EVar1;
     }
-    hVar4 = hkReflect::Type::getTypeFlags(param_1);
+    hVar4 = hkReflect::Type::getTypeFlags(type);
     EVar6 = EVar1 | NO_SERIALIZE;
     if ((~*(byte *)CONCAT44(extraout_var,hVar4.m_storage) & 1) != 0) {
       EVar6 = EVar1;
     }
-    bVar2 = hkReflect::Type::getValueAttribute<hk::Untracked>(param_1,false);
+    bVar2 = hkReflect::Type::getValueAttribute<hk::Untracked>(type,false);
     if (bVar2) {
       EVar6 = EVar6 | NO_TRACK;
     }
-    puVar5 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+    puVar5 = hkReflect::Type::addressGlobal(type,FORMAT);
     bVar3 = 0;
     if (puVar5 != (ulong64 *)0x0) {
       bVar3 = (byte)*puVar5;
     }
     this = (Type *)0x0;
     if ((bVar3 & 0xf) == 6) {
-      this = param_1;
+      this = type;
     }
     if (this == (Type *)0x0) break;
     puVar5 = hkReflect::Type::addressDecorator(this,SUBTYPE);
     EVar1 = EVar6;
     if (puVar5 == (ulong64 *)0x0) {
-      param_1 = (Type *)0x0;
+      type = (Type *)0x0;
     }
     else {
-      param_1 = (Type *)*puVar5;
+      type = (Type *)*puVar5;
     }
   }
   return EVar6;
@@ -413,13 +411,13 @@ Enum __cdecl flagsFromType(Type *param_1)
 
 // 142B92520  computeTypeCode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:134)
 
-uint __cdecl computeTypeCode(Type *param_1)
+uint __cdecl computeTypeCode(Type *typeIn)
 
 {
   InheritanceInfo *pIVar1;
   
-  if (param_1 != (Type *)0x0) {
-    pIVar1 = hkReflect::TypeDetail::getInheritance(param_1);
+  if (typeIn != (Type *)0x0) {
+    pIVar1 = hkReflect::TypeDetail::getInheritance(typeIn);
     return (uint)pIVar1->m_data;
   }
   return 0xffffffff;
@@ -430,13 +428,13 @@ uint __cdecl computeTypeCode(Type *param_1)
 
 void __thiscall
 hkRefPtr<hkReferencedObject>::moveAssign<hkReferencedObject>
-          (hkRefPtr<hkReferencedObject> *this,hkRefPtr<hkReferencedObject> *param_1)
+          (hkRefPtr<hkReferencedObject> *this,hkRefPtr<hkReferencedObject> *rp)
 
 {
   hkReferencedObject *phVar1;
   
-  phVar1 = param_1->m_ptr;
-  param_1->m_ptr = (hkReferencedObject *)0x0;
+  phVar1 = rp->m_ptr;
+  rp->m_ptr = (hkReferencedObject *)0x0;
   if (this->m_ptr != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this->m_ptr);
   }
@@ -447,28 +445,28 @@ hkRefPtr<hkReferencedObject>::moveAssign<hkReferencedObject>
 
 // 142B92950  hkHashValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:145)
 
-uint __cdecl hkHashValue(Key *param_1)
+uint __cdecl hkHashValue(Key *key)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1->name == (char *)0x0) {
+  if (key->name == (char *)0x0) {
     uVar1 = 0xffffffff;
   }
   else {
-    uVar1 = hkHash::computeFNV1Hash32(param_1->name);
+    uVar1 = hkHash::computeFNV1Hash32(key->name);
   }
-  uVar2 = param_1->typeCode * -0x61c8864f;
+  uVar2 = key->typeCode * -0x61c8864f;
   uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 |
-          param_1->typeCode * -0x4f000000;
+          key->typeCode * -0x4f000000;
   return uVar2 * 0x40 + -0x61c88647 + (uVar1 >> 2) + uVar1 ^ uVar2;
 }
 
 
 // 142B92140  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:150)
 
-bool __cdecl operator==(Key *param_1,Key *param_2)
+bool __cdecl operator==(Key *lhs,Key *rhs)
 
 {
   char *pcVar1;
@@ -476,14 +474,14 @@ bool __cdecl operator==(Key *param_1,Key *param_2)
   hkStringView local_28;
   hkStringView local_18;
   
-  pcVar1 = param_2->name;
+  pcVar1 = rhs->name;
   local_28.m_end = (char *)0x0;
   local_28.m_begin = pcVar1;
   if (pcVar1 != (char *)0x0) {
     iVar2 = hkString::strLen(pcVar1);
     local_28.m_end = pcVar1 + iVar2;
   }
-  pcVar1 = param_1->name;
+  pcVar1 = lhs->name;
   local_18.m_end = (char *)0x0;
   local_18.m_begin = pcVar1;
   if (pcVar1 != (char *)0x0) {
@@ -491,7 +489,7 @@ bool __cdecl operator==(Key *param_1,Key *param_2)
     local_18.m_end = pcVar1 + iVar2;
   }
   iVar2 = hkStringView::compare(&local_18,&local_28);
-  if ((iVar2 == 0) && (param_1->typeCode == param_2->typeCode)) {
+  if ((iVar2 == 0) && (lhs->typeCode == rhs->typeCode)) {
     return true;
   }
   return false;
@@ -502,7 +500,7 @@ bool __cdecl operator==(Key *param_1,Key *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl `anonymous_namespace'::createPropertyReg(hkRefPtr<hkPropertyRegistry> *param_1)
+hkResult __cdecl `anonymous_namespace'::createPropertyReg(hkRefPtr<hkPropertyRegistry> *ptr)
 
 {
   MutableTypeReg *pMVar1;
@@ -523,10 +521,10 @@ hkResult __cdecl `anonymous_namespace'::createPropertyReg(hkRefPtr<hkPropertyReg
     else {
       phVar3 = hkPropertyRegistry::hkPropertyRegistry(phVar3);
     }
-    if (param_1->m_ptr != (hkPropertyRegistry *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)param_1->m_ptr);
+    if (ptr->m_ptr != (hkPropertyRegistry *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)ptr->m_ptr);
     }
-    param_1->m_ptr = phVar3;
+    ptr->m_ptr = phVar3;
     return (hkResult)0;
   }
   return (hkResult)-0x7ffbfe00;
@@ -535,17 +533,17 @@ hkResult __cdecl `anonymous_namespace'::createPropertyReg(hkRefPtr<hkPropertyReg
 
 // 142B92B70  onTypeRegChanges  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:170)
 
-void __cdecl `anonymous_namespace'::onTypeRegChanges(TypesChangedFuncArgs *param_1,void *param_2)
+void __cdecl `anonymous_namespace'::onTypeRegChanges(TypesChangedFuncArgs *args,void *ptr)
 
 {
   hkArrayView<hkReflect::MutableTypeReg::TypeReplacement> local_18;
   
-  hkPropertyRegistry::addTypes(param_2,&param_1->m_added);
-  hkPropertyRegistry::removeTypes(param_2,&param_1->m_removed);
-  local_18.m_begin = (param_1->m_replaced).m_begin;
-  local_18.m_end = (param_1->m_replaced).m_end;
-  hkPropertyRegistry::replaceTypes(param_2,&local_18);
-  hkPropertyRegistry::rebuildIdFromKey(param_2);
+  hkPropertyRegistry::addTypes(ptr,&args->m_added);
+  hkPropertyRegistry::removeTypes(ptr,&args->m_removed);
+  local_18.m_begin = (args->m_replaced).m_begin;
+  local_18.m_end = (args->m_replaced).m_end;
+  hkPropertyRegistry::replaceTypes(ptr,&local_18);
+  hkPropertyRegistry::rebuildIdFromKey(ptr);
   return;
 }
 
@@ -618,39 +616,39 @@ hkPropertyRegistry * __thiscall hkPropertyRegistry::hkPropertyRegistry(hkPropert
 
 void __thiscall
 hkPropertyRegistry::registerStaticProperties
-          (hkPropertyRegistry *this,hkStaticPropertyDescBase *param_1)
+          (hkPropertyRegistry *this,hkStaticPropertyDescBase *head)
 
 {
   Enum EVar1;
   MutableTypeReg *pMVar2;
-  Type *pTVar3;
-  hkMemoryAllocator *phVar4;
-  longlong *plVar5;
-  uint uVar6;
+  Type *type;
+  hkMemoryAllocator *mem;
+  longlong *plVar3;
+  uint uVar4;
   uint7 uStack_f;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
   pMVar2 = hkReflect::getTypeReg();
-  for (; param_1 != (hkStaticPropertyDescBase *)0x0; param_1 = param_1->next) {
-    if (((int)param_1->_padding_ == -1) &&
-       (pTVar3 = (Type *)(**(code **)(*(longlong *)pMVar2 + 0x20))(pMVar2,param_1->_padding_),
-       pTVar3 != (Type *)0x0)) {
-      EVar1 = flagsFromType(pTVar3);
-      *(Enum *)&param_1->_padding_ = EVar1;
+  for (; head != (hkStaticPropertyDescBase *)0x0; head = head->next) {
+    if (((int)head->_padding_ == -1) &&
+       (type = (Type *)(**(code **)(*(longlong *)pMVar2 + 0x20))(pMVar2,head->_padding_),
+       type != (Type *)0x0)) {
+      EVar1 = flagsFromType(type);
+      *(Enum *)&head->_padding_ = EVar1;
     }
-    phVar4 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_properties).field_0x8;
-    if (uVar6 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_properties,0x10);
-      uVar6 = *(uint *)&(this->m_properties).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_properties).field_0x8;
+    if (uVar4 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_properties,0x10);
+      uVar4 = *(uint *)&(this->m_properties).field_0x8;
     }
-    plVar5 = (longlong *)((longlong)(int)uVar6 * 0x10 + *(longlong *)&this->m_properties);
-    if (plVar5 != (longlong *)0x0) {
-      *plVar5 = (longlong)param_1;
-      plVar5[1] = (ulonglong)uStack_f << 8;
-      uVar6 = *(uint *)&(this->m_properties).field_0x8;
+    plVar3 = (longlong *)((longlong)(int)uVar4 * 0x10 + *(longlong *)&this->m_properties);
+    if (plVar3 != (longlong *)0x0) {
+      *plVar3 = (longlong)head;
+      plVar3[1] = (ulonglong)uStack_f << 8;
+      uVar4 = *(uint *)&(this->m_properties).field_0x8;
     }
-    *(uint *)&(this->m_properties).field_0x8 = uVar6 + 1;
+    *(uint *)&(this->m_properties).field_0x8 = uVar4 + 1;
   }
   rebuildIdFromKey(this);
                     /* WARNING: Could not recover jumptable at 0x000142b92dec. Too many branches */
@@ -667,7 +665,7 @@ hkPropertyRegistry::registerStaticProperties
 
 void __thiscall
 hkPropertyRegistry::unregisterStaticProperties
-          (hkPropertyRegistry *this,hkStaticPropertyDescBase *param_1)
+          (hkPropertyRegistry *this,hkStaticPropertyDescBase *head)
 
 {
   int iVar1;
@@ -676,8 +674,8 @@ hkPropertyRegistry::unregisterStaticProperties
   undefined8 *puVar4;
   longlong *plVar5;
   int iVar6;
-  char *pcVar7;
-  longlong lVar8;
+  char *s;
+  longlong lVar7;
   undefined1 auStack_268 [32];
   hkOstream local_248;
   char local_228 [512];
@@ -686,7 +684,7 @@ hkPropertyRegistry::unregisterStaticProperties
   local_28 = __security_cookie ^ (ulonglong)auStack_268;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
   do {
-    if (param_1 == (hkStaticPropertyDescBase *)0x0) {
+    if (head == (hkStaticPropertyDescBase *)0x0) {
       rebuildIdFromKey(this);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
       return;
@@ -697,7 +695,7 @@ hkPropertyRegistry::unregisterStaticProperties
     if (0 < iVar1) {
       plVar5 = *(longlong **)&this->m_properties;
       do {
-        if (((hkStaticPropertyDescBase *)*plVar5 == param_1) && ((char)plVar5[1] == '\0'))
+        if (((hkStaticPropertyDescBase *)*plVar5 == head) && ((char)plVar5[1] == '\0'))
         goto LAB_142b93245;
         iVar6 = iVar6 + 1;
         lVar2 = lVar2 + 1;
@@ -709,12 +707,12 @@ hkPropertyRegistry::unregisterStaticProperties
 LAB_142b93245:
     if (lVar2 == -1) {
       hkErrStream::hkErrStream((hkErrStream *)&local_248,local_228,0x200);
-      pcVar7 = "empty!";
-      if ((char *)param_1->_padding_ != (char *)0x0) {
-        pcVar7 = (char *)param_1->_padding_;
+      s = "empty!";
+      if ((char *)head->_padding_ != (char *)0x0) {
+        s = (char *)head->_padding_;
       }
       phVar3 = hkOstream::operator<<(&local_248,"Could not find static property to unregister - ");
-      phVar3 = hkOstream::operator<<(phVar3,pcVar7);
+      phVar3 = hkOstream::operator<<(phVar3,s);
       hkOstream::operator<<(phVar3,", ignoring.");
       hkErrorFwd::messageWarning
                 (-0x54457fc3,local_228,"Types\\Properties\\hkPropertyRegistry.cpp",0xde);
@@ -725,16 +723,16 @@ LAB_142b93245:
       if (iVar1 + -1 != iVar6) {
         puVar4 = (undefined8 *)(lVar2 * 0x10 + *(longlong *)&this->m_properties);
         lVar2 = 2;
-        lVar8 = (*(longlong *)&this->m_properties + -0x10 + (longlong)iVar1 * 0x10) -
+        lVar7 = (*(longlong *)&this->m_properties + -0x10 + (longlong)iVar1 * 0x10) -
                 (longlong)puVar4;
         do {
-          *puVar4 = *(undefined8 *)(lVar8 + (longlong)puVar4);
+          *puVar4 = *(undefined8 *)(lVar7 + (longlong)puVar4);
           puVar4 = puVar4 + 1;
           lVar2 = lVar2 + -1;
         } while (lVar2 != 0);
       }
     }
-    param_1 = param_1->next;
+    head = head->next;
   } while( true );
 }
 
@@ -811,7 +809,7 @@ void __thiscall hkPropertyRegistry::~hkPropertyRegistry(hkPropertyRegistry *this
 // 142B92860  getPropertyId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:249)
 
 hkPropertyId __thiscall
-hkPropertyRegistry::getPropertyId(hkPropertyRegistry *this,Type *param_1,char *param_2,Enum param_3)
+hkPropertyRegistry::getPropertyId(hkPropertyRegistry *this,Type *type,char *name,Enum flags)
 
 {
   ulong64 uVar1;
@@ -820,8 +818,8 @@ hkPropertyRegistry::getPropertyId(hkPropertyRegistry *this,Type *param_1,char *p
   Key local_28;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  local_28.name = (char *)CONCAT44(in_register_0000008c,param_3);
-  local_28.typeCode = computeTypeCode((Type *)param_2);
+  local_28.name = (char *)CONCAT44(in_register_0000008c,flags);
+  local_28.typeCode = computeTypeCode((Type *)name);
   pEVar2 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>::
            _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hkPropertyRegistry::Key,hkPropertyDesc_*>_>
                        *)&this->m_propertyIdFromKey,&local_28);
@@ -829,13 +827,13 @@ hkPropertyRegistry::getPropertyId(hkPropertyRegistry *this,Type *param_1,char *p
      (uVar1 = *(ulong64 *)
                (*(longlong *)&this->m_propertyIdFromKey + 0x10 + (longlong)pEVar2->idx * 0x18),
      uVar1 == 0)) {
-    createPropertyId(this,param_1,param_2,param_3);
+    createPropertyId(this,type,name,flags);
   }
   else {
-    param_1->m_optional = uVar1;
+    type->m_optional = uVar1;
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)param_1;
+  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)type;
 }
 
 
@@ -844,16 +842,15 @@ hkPropertyRegistry::getPropertyId(hkPropertyRegistry *this,Type *param_1,char *p
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkPropertyId __thiscall
-hkPropertyRegistry::createPropertyId
-          (hkPropertyRegistry *this,Type *param_1,char *param_2,Enum param_3)
+hkPropertyRegistry::createPropertyId(hkPropertyRegistry *this,Type *type,char *name,Enum flags)
 
 {
   char *pcVar1;
   hkMemoryRouter *phVar2;
   hkPropertyDesc *phVar3;
-  hkMemoryAllocator *phVar4;
-  ulong64 *puVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  ulong64 *puVar4;
+  uint uVar5;
   undefined4 in_register_0000008c;
   hkPropertyDesc *local_res8;
   Enum in_stack_00000028;
@@ -863,12 +860,12 @@ hkPropertyRegistry::createPropertyId
   undefined7 uStack_1f;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  local_38.typeCode = computeTypeCode((Type *)param_2);
-  if ((char *)CONCAT44(in_register_0000008c,param_3) == (char *)0x0) {
+  local_38.typeCode = computeTypeCode((Type *)name);
+  if ((char *)CONCAT44(in_register_0000008c,flags) == (char *)0x0) {
     local_38.name = (char *)0x0;
   }
   else {
-    local_38.name = hkString::strDup((char *)CONCAT44(in_register_0000008c,param_3));
+    local_38.name = hkString::strDup((char *)CONCAT44(in_register_0000008c,flags));
   }
   pcVar1 = local_38.name;
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -881,45 +878,45 @@ hkPropertyRegistry::createPropertyId
   }
   else {
     if (in_stack_00000028 == UNSET) {
-      in_stack_00000028 = flagsFromType((Type *)param_2);
+      in_stack_00000028 = flagsFromType((Type *)name);
     }
-    phVar3->type = (Type *)param_2;
+    phVar3->type = (Type *)name;
     phVar3->name = pcVar1;
     (phVar3->flags).m_storage = in_stack_00000028;
   }
   uStack_20 = 1;
   local_res8 = phVar3;
   local_28 = phVar3;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_properties).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_properties,0x10);
-    uVar6 = *(uint *)&(this->m_properties).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_properties).field_0x8;
+  if (uVar5 == (*(uint *)&(this->m_properties).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_properties,0x10);
+    uVar5 = *(uint *)&(this->m_properties).field_0x8;
   }
-  puVar5 = (ulong64 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)&this->m_properties);
-  if (puVar5 != (ulong64 *)0x0) {
-    *puVar5 = (ulong64)local_28;
-    puVar5[1] = CONCAT71(uStack_1f,uStack_20);
-    uVar6 = *(uint *)&(this->m_properties).field_0x8;
+  puVar4 = (ulong64 *)((longlong)(int)uVar5 * 0x10 + *(longlong *)&this->m_properties);
+  if (puVar4 != (ulong64 *)0x0) {
+    *puVar4 = (ulong64)local_28;
+    puVar4[1] = CONCAT71(uStack_1f,uStack_20);
+    uVar5 = *(uint *)&(this->m_properties).field_0x8;
   }
-  *(uint *)&(this->m_properties).field_0x8 = uVar6 + 1;
+  *(uint *)&(this->m_properties).field_0x8 = uVar5 + 1;
   hkHashMap<hkPropertyRegistry::Key,hkPropertyDesc_*>::insert
             (&this->m_propertyIdFromKey,&local_38,&local_res8);
-  param_1->m_optional = (ulong64)phVar3;
+  type->m_optional = (ulong64)phVar3;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)param_1;
+  return (hkPropertyId)(hkPtrAndInt<hkPropertyDesc_const_,unsigned_int,1>)type;
 }
 
 
 // 142B93040  setPropertyFlags  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertyregistry.cpp:274)
 
 void __thiscall
-hkPropertyRegistry::setPropertyFlags(hkPropertyRegistry *this,hkPropertyDesc *param_1,Enum param_2)
+hkPropertyRegistry::setPropertyFlags(hkPropertyRegistry *this,hkPropertyDesc *desc,Enum flags)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  if ((param_1->flags).m_storage == 0xffffffff) {
-    (param_1->flags).m_storage = param_2;
+  if ((desc->flags).m_storage == 0xffffffff) {
+    (desc->flags).m_storage = flags;
   }
                     /* WARNING: Could not recover jumptable at 0x000142b9307d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -932,30 +929,30 @@ hkPropertyRegistry::setPropertyFlags(hkPropertyRegistry *this,hkPropertyDesc *pa
 
 void __thiscall
 hkPropertyRegistry::addTypes
-          (hkPropertyRegistry *this,hkArrayView<hkReflect::Type_const_*_const> *param_1)
+          (hkPropertyRegistry *this,hkArrayView<hkReflect::Type_const_*_const> *typesAdded)
 
 {
-  Type **ppTVar1;
-  int iVar2;
-  Enum EVar3;
-  int iVar4;
-  longlong lVar5;
+  Type **needle;
+  int iVar1;
+  Enum EVar2;
+  int iVar3;
+  longlong lVar4;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  iVar4 = 0;
+  iVar3 = 0;
   if (0 < *(int *)&(this->m_properties).field_0x8) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      ppTVar1 = *(Type ***)(lVar5 + *(longlong *)&this->m_properties);
-      if ((*(int *)(ppTVar1 + 2) == -1) &&
-         (iVar2 = hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
-                            (param_1,ppTVar1), iVar2 != -1)) {
-        EVar3 = flagsFromType(*ppTVar1);
-        *(Enum *)(ppTVar1 + 2) = EVar3;
+      needle = *(Type ***)(lVar4 + *(longlong *)&this->m_properties);
+      if ((*(int *)(needle + 2) == -1) &&
+         (iVar1 = hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
+                            (typesAdded,needle), iVar1 != -1)) {
+        EVar2 = flagsFromType(*needle);
+        *(Enum *)(needle + 2) = EVar2;
       }
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 0x10;
-    } while (iVar4 < *(int *)&(this->m_properties).field_0x8);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 0x10;
+    } while (iVar3 < *(int *)&(this->m_properties).field_0x8);
   }
                     /* WARNING: Could not recover jumptable at 0x000142b92411. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -968,32 +965,32 @@ hkPropertyRegistry::addTypes
 
 void __thiscall
 hkPropertyRegistry::removeTypes
-          (hkPropertyRegistry *this,hkArrayView<hkReflect::Type_const_*_const> *param_1)
+          (hkPropertyRegistry *this,hkArrayView<hkReflect::Type_const_*_const> *typesRemoved)
 
 {
-  Type **ppTVar1;
-  int iVar2;
-  uint uVar3;
-  ulonglong uVar5;
+  Type **needle;
+  int iVar1;
+  uint uVar2;
   ulonglong uVar4;
+  ulonglong uVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_cs);
-  uVar4 = 0;
-  uVar5 = uVar4;
+  uVar3 = 0;
+  uVar4 = uVar3;
   if (0 < *(int *)&(this->m_properties).field_0x8) {
     do {
-      if (*(char *)(*(longlong *)&this->m_properties + 8 + uVar5) != '\0') {
-        ppTVar1 = *(Type ***)(*(longlong *)&this->m_properties + uVar5);
-        iVar2 = hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
-                          (param_1,ppTVar1);
-        if (iVar2 != -1) {
-          *ppTVar1 = (Type *)0x0;
+      if (*(char *)(*(longlong *)&this->m_properties + 8 + uVar4) != '\0') {
+        needle = *(Type ***)(*(longlong *)&this->m_properties + uVar4);
+        iVar1 = hkArrayView<hkReflect::Type_const_*_const>::indexOf<hkReflect::Type_const_*>
+                          (typesRemoved,needle);
+        if (iVar1 != -1) {
+          *needle = (Type *)0x0;
         }
       }
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-      uVar5 = uVar5 + 0x10;
-    } while ((int)uVar3 < *(int *)&(this->m_properties).field_0x8);
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      uVar4 = uVar4 + 0x10;
+    } while ((int)uVar2 < *(int *)&(this->m_properties).field_0x8);
   }
                     /* WARNING: Could not recover jumptable at 0x000142b92eb9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1006,8 +1003,8 @@ hkPropertyRegistry::removeTypes
 
 void __thiscall
 hkPropertyRegistry::replaceTypes
-          (hkPropertyRegistry *this,hkArrayView<hkReflect::MutableTypeReg::TypeReplacement> *param_1
-          )
+          (hkPropertyRegistry *this,
+          hkArrayView<hkReflect::MutableTypeReg::TypeReplacement> *typeReplacements)
 
 {
   longlong *plVar1;
@@ -1022,8 +1019,8 @@ hkPropertyRegistry::replaceTypes
   for (; puVar4 != puVar5; puVar4 = puVar4 + 2) {
     plVar1 = (longlong *)*puVar4;
     if (*(char *)(puVar4 + 1) != '\0') {
-      pTVar2 = param_1->m_end;
-      for (pTVar3 = param_1->m_begin; pTVar3 != pTVar2; pTVar3 = pTVar3 + 1) {
+      pTVar2 = typeReplacements->m_end;
+      for (pTVar3 = typeReplacements->m_begin; pTVar3 != pTVar2; pTVar3 = pTVar3 + 1) {
         if ((Type *)*plVar1 == pTVar3->m_old) {
           *plVar1 = (longlong)pTVar3->m_new;
         }

@@ -22,7 +22,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t localClientNum)
 
 {
   char *pcVar1;
@@ -40,11 +40,11 @@ void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
   undefined1 extraout_var_00 [56];
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  float fVar14;
+  float max;
+  undefined1 auVar14 [64];
   undefined1 auVar15 [64];
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
   uint local_68 [2];
   char *local_60 [9];
   undefined1 extraout_var_01 [56];
@@ -82,8 +82,8 @@ void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
   fVar11 = (pdVar3->current).value;
   if (DVARFLT_ATClient_BRInfilPctMax != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_ATClient_BRInfilPctMax);
-    fVar14 = (pdVar4->current).value;
-    pcVar7 = ATClient_GetLocalClientState(param_1);
+    max = (pdVar4->current).value;
+    pcVar7 = ATClient_GetLocalClientState(localClientNum);
     local_68[0] = Sys_GetTimeAsSeconds();
     iVar8 = 0;
     if (pcVar7 != (clientState_t *)0x0) {
@@ -91,16 +91,16 @@ void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
     }
     local_68[0] = local_68[0] + iVar8;
     BG_srand(local_68);
-    s_brDeployClientData[(int)param_1].m_reachedDropPoint = false;
-    fVar11 = BG_flrand(fVar11,fVar14,local_68);
-    s_brDeployClientData[(int)param_1].m_targetPercentage = fVar11;
-    s_brDeployClientData[(int)param_1].m_retryTimer = 0;
-    s_brDeployClientData[(int)param_1].m_retryCount = 0;
-    s_brDeployClientData[(int)param_1].m_hasPrevPos = false;
-    *(undefined8 *)&s_brDeployClientData[(int)param_1].m_curPos = 0;
-    s_brDeployClientData[(int)param_1].m_curPos.v[2] = 0.0;
-    *(undefined8 *)&s_brDeployClientData[(int)param_1].m_prevPos = 0;
-    s_brDeployClientData[(int)param_1].m_prevPos.v[2] = 0.0;
+    s_brDeployClientData[(int)localClientNum].m_reachedDropPoint = false;
+    fVar11 = BG_flrand(fVar11,max,local_68);
+    s_brDeployClientData[(int)localClientNum].m_targetPercentage = fVar11;
+    s_brDeployClientData[(int)localClientNum].m_retryTimer = 0;
+    s_brDeployClientData[(int)localClientNum].m_retryCount = 0;
+    s_brDeployClientData[(int)localClientNum].m_hasPrevPos = false;
+    *(undefined8 *)&s_brDeployClientData[(int)localClientNum].m_curPos = 0;
+    s_brDeployClientData[(int)localClientNum].m_curPos.v[2] = 0.0;
+    *(undefined8 *)&s_brDeployClientData[(int)localClientNum].m_prevPos = 0;
+    s_brDeployClientData[(int)localClientNum].m_prevPos.v[2] = 0.0;
     local_60[0] = CL_GetConfigString(10);
     Com_Parse(local_60);
     bVar5 = Com_GameMode_SupportsFeature(PLAYER_SPECTATOR);
@@ -108,31 +108,31 @@ void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
       Com_Parse(local_60);
     }
     pcVar9 = Com_Parse(local_60);
-    auVar15._0_8_ = atof(pcVar9);
-    auVar15._8_56_ = extraout_var;
-    auVar18 = ZEXT1664(CONCAT124(auVar15._4_12_,(float)auVar15._0_8_));
+    auVar14._0_8_ = atof(pcVar9);
+    auVar14._8_56_ = extraout_var;
+    auVar17 = ZEXT1664(CONCAT124(auVar14._4_12_,(float)auVar14._0_8_));
     pcVar9 = Com_Parse(local_60);
-    auVar16._0_8_ = atof(pcVar9);
-    auVar16._8_56_ = extraout_var_00;
-    auVar17 = ZEXT1664(CONCAT124(auVar16._4_12_,(float)auVar16._0_8_));
+    auVar15._0_8_ = atof(pcVar9);
+    auVar15._8_56_ = extraout_var_00;
+    auVar16 = ZEXT1664(CONCAT124(auVar15._4_12_,(float)auVar15._0_8_));
     pcVar9 = Com_Parse(local_60);
     auVar12._0_8_ = atof(pcVar9);
     auVar12._8_56_ = extraout_var_01;
-    auVar16 = ZEXT1664(CONCAT124(auVar12._4_12_,(float)auVar12._0_8_));
+    auVar15 = ZEXT1664(CONCAT124(auVar12._4_12_,(float)auVar12._0_8_));
     pcVar9 = Com_Parse(local_60);
     auVar13._0_8_ = atof(pcVar9);
     auVar13._8_56_ = extraout_var_02;
-    auVar15 = ZEXT1664(CONCAT124(auVar13._4_12_,(float)auVar13._0_8_));
-    fVar11 = (float)fminf(auVar18._0_8_,auVar16._0_8_);
-    s_brDeployClientData[(int)param_1].m_minimapMins.v[0] = fVar11;
+    auVar14 = ZEXT1664(CONCAT124(auVar13._4_12_,(float)auVar13._0_8_));
     fVar11 = (float)fminf(auVar17._0_8_,auVar15._0_8_);
-    s_brDeployClientData[(int)param_1].m_minimapMins.v[1] = fVar11;
-    s_brDeployClientData[(int)param_1].m_minimapMins.v[2] = -10.0;
-    fVar11 = (float)fmaxf(auVar18._0_8_,auVar16._0_8_);
-    s_brDeployClientData[(int)param_1].m_minimapMaxs.v[0] = fVar11;
+    s_brDeployClientData[(int)localClientNum].m_minimapMins.v[0] = fVar11;
+    fVar11 = (float)fminf(auVar16._0_8_,auVar14._0_8_);
+    s_brDeployClientData[(int)localClientNum].m_minimapMins.v[1] = fVar11;
+    s_brDeployClientData[(int)localClientNum].m_minimapMins.v[2] = -10.0;
     fVar11 = (float)fmaxf(auVar17._0_8_,auVar15._0_8_);
-    s_brDeployClientData[(int)param_1].m_minimapMaxs.v[1] = fVar11;
-    s_brDeployClientData[(int)param_1].m_minimapMaxs.v[2] = 10.0;
+    s_brDeployClientData[(int)localClientNum].m_minimapMaxs.v[0] = fVar11;
+    fVar11 = (float)fmaxf(auVar16._0_8_,auVar14._0_8_);
+    s_brDeployClientData[(int)localClientNum].m_minimapMaxs.v[1] = fVar11;
+    s_brDeployClientData[(int)localClientNum].m_minimapMaxs.v[2] = 10.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -149,21 +149,21 @@ void __cdecl ATClient_StateMachineBRDeployEnter(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRDeployUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineBRDeployUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
+  vec3_t *rayOrigin;
+  float fVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  longlong lVar7;
+  longlong lVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
-  undefined1 auVar12 [64];
+  undefined1 auVar9 [16];
+  float fVar10;
+  undefined1 auVar11 [64];
   undefined1 auStackY_118 [32];
   float local_d8;
   float local_d4;
@@ -173,102 +173,107 @@ void __cdecl ATClient_StateMachineBRDeployUpdate(LocalClientNum_t param_1,int pa
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinebrdeploy.cpp"
                        ,0x60,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  fVar11 = 0.0;
-  if (s_brDeployClientData[(int)param_1].m_reachedDropPoint == false) {
-    if ((uint)cl_maxLocalClients <= param_1) {
+  fVar10 = 0.0;
+  if (s_brDeployClientData[(int)localClientNum].m_reachedDropPoint == false) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa6,ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                          "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
     }
-    fVar11 = 0.0;
-    bVar5 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
-    if (!bVar5) {
+    fVar10 = 0.0;
+    bVar4 = BG_GameInterface_GameModeIsMP(ClActiveClient::ms_activeClientType);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa7,ASSERT_TYPE_ASSERT,
                          "(BG_GameInterface_GameModeIsMP( ms_activeClientType ))","%s");
     }
-    if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+    if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                          0xa8,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
     }
-    lVar7 = (**(code **)(ClActiveClient::ms_activeClients[(int)param_1]->_padding_ + 8))();
-    pvVar1 = &s_brDeployClientData[(int)param_1].m_curPos;
-    if (s_brDeployClientData[(int)param_1].m_hasPrevPos == false) {
-      s_brDeployClientData[(int)param_1].m_hasPrevPos = true;
-      s_brDeployClientData[(int)param_1].m_prevPos.v[0] = *(float *)(lVar7 + 0x30);
-      s_brDeployClientData[(int)param_1].m_prevPos.v[1] = *(float *)(lVar7 + 0x34);
-      pvVar1->v[0] = *(float *)(lVar7 + 0x30);
-      s_brDeployClientData[(int)param_1].m_curPos.v[1] = *(float *)(lVar7 + 0x34);
+    lVar6 = (**(code **)(ClActiveClient::ms_activeClients[(int)localClientNum]->_padding_ + 8))();
+    rayOrigin = &s_brDeployClientData[(int)localClientNum].m_curPos;
+    if (s_brDeployClientData[(int)localClientNum].m_hasPrevPos == false) {
+      s_brDeployClientData[(int)localClientNum].m_hasPrevPos = true;
+      s_brDeployClientData[(int)localClientNum].m_prevPos.v[0] = *(float *)(lVar6 + 0x30);
+      s_brDeployClientData[(int)localClientNum].m_prevPos.v[1] = *(float *)(lVar6 + 0x34);
+      rayOrigin->v[0] = *(float *)(lVar6 + 0x30);
+      s_brDeployClientData[(int)localClientNum].m_curPos.v[1] = *(float *)(lVar6 + 0x34);
     }
     else {
-      s_brDeployClientData[(int)param_1].m_prevPos.v[0] = pvVar1->v[0];
-      s_brDeployClientData[(int)param_1].m_prevPos.v[1] =
-           s_brDeployClientData[(int)param_1].m_curPos.v[1];
-      fVar8 = *(float *)(lVar7 + 0x30);
-      pvVar1->v[0] = fVar8;
-      fVar2 = *(float *)(lVar7 + 0x34);
-      s_brDeployClientData[(int)param_1].m_curPos.v[1] = fVar2;
-      local_d0.v[0] = fVar8 - s_brDeployClientData[(int)param_1].m_prevPos.v[0];
-      local_d0.v[1] = fVar2 - s_brDeployClientData[(int)param_1].m_prevPos.v[1];
+      s_brDeployClientData[(int)localClientNum].m_prevPos.v[0] = rayOrigin->v[0];
+      s_brDeployClientData[(int)localClientNum].m_prevPos.v[1] =
+           s_brDeployClientData[(int)localClientNum].m_curPos.v[1];
+      fVar7 = *(float *)(lVar6 + 0x30);
+      rayOrigin->v[0] = fVar7;
+      fVar1 = *(float *)(lVar6 + 0x34);
+      s_brDeployClientData[(int)localClientNum].m_curPos.v[1] = fVar1;
+      local_d0.v[0] = fVar7 - s_brDeployClientData[(int)localClientNum].m_prevPos.v[0];
+      local_d0.v[1] = fVar1 - s_brDeployClientData[(int)localClientNum].m_prevPos.v[1];
       local_d0.v[2] =
-           s_brDeployClientData[(int)param_1].m_curPos.v[2] -
-           s_brDeployClientData[(int)param_1].m_prevPos.v[2];
-      local_c0.v[0] = fVar11;
-      local_c0.v[1] = fVar11;
-      local_c0.v[2] = fVar11;
-      bVar5 = VecNCompareCustomEpsilon(local_d0.v,local_c0.v,0.001,3);
-      if (!bVar5) {
-        auVar10 = ZEXT416((uint)SQRT(local_d0.v[1] * local_d0.v[1] + local_d0.v[0] * local_d0.v[0] +
-                                     local_d0.v[2] * local_d0.v[2]));
-        auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-        auVar12 = ZEXT464(0x3f800000);
-        auVar3 = vblendvps_avx(auVar10,auVar12._0_16_,auVar3);
-        fVar8 = 1.0 / auVar3._0_4_;
-        local_d0.v[0] = local_d0.v[0] * fVar8;
-        local_d0.v[2] = local_d0.v[2] * fVar8;
+           s_brDeployClientData[(int)localClientNum].m_curPos.v[2] -
+           s_brDeployClientData[(int)localClientNum].m_prevPos.v[2];
+      local_c0.v[0] = fVar10;
+      local_c0.v[1] = fVar10;
+      local_c0.v[2] = fVar10;
+      bVar4 = VecNCompareCustomEpsilon(local_d0.v,local_c0.v,0.001,3);
+      if (!bVar4) {
+        auVar9 = ZEXT416((uint)SQRT(local_d0.v[1] * local_d0.v[1] + local_d0.v[0] * local_d0.v[0] +
+                                    local_d0.v[2] * local_d0.v[2]));
+        auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+        auVar11 = ZEXT464(0x3f800000);
+        auVar2 = vblendvps_avx(auVar9,auVar11._0_16_,auVar2);
+        fVar7 = 1.0 / auVar2._0_4_;
+        local_d0.v[0] = local_d0.v[0] * fVar7;
+        local_d0.v[2] = local_d0.v[2] * fVar7;
         local_c0.v[0] = -local_d0.v[0];
-        local_d0.v[1] = local_d0.v[1] * fVar8;
+        local_d0.v[1] = local_d0.v[1] * fVar7;
         local_c0.v[2] = -local_d0.v[2];
         local_c0.v[1] = -local_d0.v[1];
-        bVar5 = IntersectRayAABB(pvVar1,&local_d0,&s_brDeployClientData[(int)param_1].m_minimapMins,
-                                 &s_brDeployClientData[(int)param_1].m_minimapMaxs,&local_d4);
-        bVar6 = IntersectRayAABB(pvVar1,&local_c0,&s_brDeployClientData[(int)param_1].m_minimapMins,
-                                 &s_brDeployClientData[(int)param_1].m_minimapMaxs,&local_d8);
-        if ((bVar5) && (bVar6)) {
-          fVar8 = local_d8 * local_c0.v[1] + s_brDeployClientData[(int)param_1].m_curPos.v[1];
-          fVar2 = local_d8 * local_c0.v[0] + pvVar1->v[0];
-          fVar9 = (local_d4 * local_d0.v[0] + pvVar1->v[0]) - fVar2;
-          fVar4 = (local_d4 * local_d0.v[1] + s_brDeployClientData[(int)param_1].m_curPos.v[1]) -
-                  fVar8;
-          fVar2 = fVar2 - pvVar1->v[0];
-          fVar8 = fVar8 - s_brDeployClientData[(int)param_1].m_curPos.v[1];
-          fVar9 = SQRT(fVar4 * fVar4 + fVar9 * fVar9);
-          if ((fVar11 < fVar9) &&
-             (s_brDeployClientData[(int)param_1].m_targetPercentage <=
-              SQRT(fVar8 * fVar8 + fVar2 * fVar2) * (auVar12._0_4_ / fVar9))) {
-            s_brDeployClientData[(int)param_1].m_reachedDropPoint = true;
+        bVar4 = IntersectRayAABB(rayOrigin,&local_d0,
+                                 &s_brDeployClientData[(int)localClientNum].m_minimapMins,
+                                 &s_brDeployClientData[(int)localClientNum].m_minimapMaxs,&local_d4)
+        ;
+        bVar5 = IntersectRayAABB(rayOrigin,&local_c0,
+                                 &s_brDeployClientData[(int)localClientNum].m_minimapMins,
+                                 &s_brDeployClientData[(int)localClientNum].m_minimapMaxs,&local_d8)
+        ;
+        if ((bVar4) && (bVar5)) {
+          fVar7 = local_d8 * local_c0.v[1] + s_brDeployClientData[(int)localClientNum].m_curPos.v[1]
+          ;
+          fVar1 = local_d8 * local_c0.v[0] + rayOrigin->v[0];
+          fVar8 = (local_d4 * local_d0.v[0] + rayOrigin->v[0]) - fVar1;
+          fVar3 = (local_d4 * local_d0.v[1] +
+                  s_brDeployClientData[(int)localClientNum].m_curPos.v[1]) - fVar7;
+          fVar1 = fVar1 - rayOrigin->v[0];
+          fVar7 = fVar7 - s_brDeployClientData[(int)localClientNum].m_curPos.v[1];
+          fVar8 = SQRT(fVar3 * fVar3 + fVar8 * fVar8);
+          if ((fVar10 < fVar8) &&
+             (s_brDeployClientData[(int)localClientNum].m_targetPercentage <=
+              SQRT(fVar7 * fVar7 + fVar1 * fVar1) * (auVar11._0_4_ / fVar8))) {
+            s_brDeployClientData[(int)localClientNum].m_reachedDropPoint = true;
           }
         }
       }
     }
   }
   else {
-    s_brDeployClientData[(int)param_1].m_retryTimer =
-         s_brDeployClientData[(int)param_1].m_retryTimer - param_2;
+    s_brDeployClientData[(int)localClientNum].m_retryTimer =
+         s_brDeployClientData[(int)localClientNum].m_retryTimer - msec;
   }
-  if ((s_brDeployClientData[(int)param_1].m_retryTimer < 1) &&
-     (s_brDeployClientData[(int)param_1].m_reachedDropPoint != false)) {
+  if ((s_brDeployClientData[(int)localClientNum].m_retryTimer < 1) &&
+     (s_brDeployClientData[(int)localClientNum].m_reachedDropPoint != false)) {
     local_b0.keys.keyBits.array[0] = 0x40000000;
     local_b0.holdTimeSeconds = 0.25;
     local_b0.keys.keyBits.array[1] = 0;
@@ -279,11 +284,11 @@ void __cdecl ATClient_StateMachineBRDeployUpdate(LocalClientNum_t param_1,int pa
     local_b0.keys.keyBits.array[6] = 0;
     local_b0.moveStick = (vec2_t)0x0;
     local_b0.lookStick = (vec2_t)0x0;
-    local_b0.deferTimeSeconds = fVar11;
-    CL_Input_AddAutomatedSequence(param_1,&local_b0,1);
-    s_brDeployClientData[(int)param_1].m_retryCount =
-         s_brDeployClientData[(int)param_1].m_retryCount + 1;
-    s_brDeployClientData[(int)param_1].m_retryTimer = 0x9c4;
+    local_b0.deferTimeSeconds = fVar10;
+    CL_Input_AddAutomatedSequence(localClientNum,&local_b0,1);
+    s_brDeployClientData[(int)localClientNum].m_retryCount =
+         s_brDeployClientData[(int)localClientNum].m_retryCount + 1;
+    s_brDeployClientData[(int)localClientNum].m_retryTimer = 0x9c4;
   }
   return;
 }
@@ -293,27 +298,28 @@ void __cdecl ATClient_StateMachineBRDeployUpdate(LocalClientNum_t param_1,int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineBRDeployTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineBRDeployTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   int local_res8 [2];
   
-  *param_2 = 0xfffffffe;
-  if (LOCAL_CLIENT_1 < param_1) {
+  *outNewState = 0xfffffffe;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinebrdeploy.cpp"
                        ,0xd5,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (2 < s_brDeployClientData[(int)param_1].m_retryCount) {
-    *param_2 = 3;
+  if (2 < s_brDeployClientData[(int)localClientNum].m_retryCount) {
+    *outNewState = 3;
     return true;
   }
-  bVar1 = ATClient_GetOmnvarValueInt32(param_1,"ui_br_infiled",0,local_res8);
+  bVar1 = ATClient_GetOmnvarValueInt32(localClientNum,"ui_br_infiled",0,local_res8);
   if ((bVar1) && (local_res8[0] != 0)) {
-    *param_2 = 0;
+    *outNewState = 0;
     return true;
   }
   return false;

@@ -42,19 +42,19 @@ void __thiscall bdFileID::~bdFileID(bdFileID *this)
 
 // 1435B5C70  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdfileid.cpp:24)
 
-bool __thiscall bdFileID::serialize(bdFileID *this,bdByteBuffer *param_1)
+bool __thiscall bdFileID::serialize(bdFileID *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x10);
   return bVar1;
 }
 
 
 // 1435B5BB0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdfileid.cpp:33)
 
-bool __thiscall bdFileID::deserialize(bdFileID *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdFileID::deserialize(bdFileID *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -65,19 +65,19 @@ bool __thiscall bdFileID::deserialize(bdFileID *this,bdReference<bdByteBuffer> p
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileID);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileID);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -95,11 +95,11 @@ uint __thiscall bdFileID::sizeOf(bdFileID *this)
 
 // 1435B5C40  printInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdfileid.cpp:48)
 
-void __cdecl printInfo(bdFileID *param_1,char *param_2,uint param_3)
+void __cdecl printInfo(bdFileID *fileID,char *buf,uint length)
 
 {
-  if (param_3 != 0) {
-    bdSnprintf(param_2,(ulonglong)param_3,"FileID : %I64d");
+  if (length != 0) {
+    bdSnprintf(buf,(ulonglong)length,"FileID : %I64d");
     return;
   }
   return;

@@ -7,15 +7,15 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_VehicleInit(sd_vehicle *param_1)
+void __cdecl SD_VehicleInit(sd_vehicle *vehicle)
 
 {
-  if (param_1 == (sd_vehicle *)0x0) {
+  if (vehicle == (sd_vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_vehicle.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(vehicle)","%s");
   }
-  param_1->lastUpdateTimeMs = g_snd.time;
+  vehicle->lastUpdateTimeMs = g_snd.time;
   return;
 }
 

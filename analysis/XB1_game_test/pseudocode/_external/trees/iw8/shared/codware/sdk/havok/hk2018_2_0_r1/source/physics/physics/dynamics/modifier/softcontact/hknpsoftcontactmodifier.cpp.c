@@ -17,9 +17,9 @@ int __thiscall hknpSoftContactModifier::getEnabledFunctions(hknpSoftContactModif
 
 void __thiscall
 hknpSoftContactModifier::manifoldCreatedCallback
-          (hknpSoftContactModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldCreatedCallbackInput *param_5)
+          (hknpSoftContactModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *bodyDataA,hknpCdBody *bodyDataB,
+          ManifoldCreatedCallbackInput *info)
 
 {
   float fVar1;
@@ -32,13 +32,13 @@ hknpSoftContactModifier::manifoldCreatedCallback
   undefined1 auVar8 [16];
   
   puVar2 = hknpManifoldCollisionCache::allocateProperty
-                     (param_5->m_collisionCache,SOFT_CONTACT_PROPERTY,0x10,0x10);
+                     (info->m_collisionCache,SOFT_CONTACT_PROPERTY,0x10,0x10);
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
-  lVar4 = param_3->_padding_;
-  if ((int)*(short *)(param_4->_padding_ + 0x4c) - 1U <=
-      (int)*(short *)(param_3->_padding_ + 0x4c) - 1U) {
-    lVar4 = param_4->_padding_;
+  lVar4 = bodyDataA->_padding_;
+  if ((int)*(short *)(bodyDataB->_padding_ + 0x4c) - 1U <=
+      (int)*(short *)(bodyDataA->_padding_ + 0x4c) - 1U) {
+    lVar4 = bodyDataB->_padding_;
   }
   fVar1 = (float)((int)*(short *)(lVar4 + 0x4e) << 0x10);
   fVar3 = (float)((int)*(short *)(lVar4 + 0x4c) << 0x10);
@@ -71,9 +71,9 @@ hknpSoftContactModifier::manifoldCreatedCallback
 
 void __thiscall
 hknpSoftContactModifier::manifoldProcessCallback
-          (hknpSoftContactModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifold *param_5)
+          (hknpSoftContactModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,
+          hknpManifold *manifold)
 
 {
   uchar *puVar1;
@@ -91,7 +91,7 @@ hknpSoftContactModifier::manifoldProcessCallback
   undefined1 auVar13 [16];
   
   puVar9 = (uchar *)0x0;
-  phVar6 = param_5->m_collisionCache;
+  phVar6 = manifold->m_collisionCache;
   uVar4 = *(uint *)((longlong)&phVar6->_padding_ + 4);
   if ((phVar6->_padding_ & 0x80000000000) == 0) {
     uVar11 = (uint)*(byte *)((longlong)&phVar6->_padding_ + 3);
@@ -104,16 +104,16 @@ hknpSoftContactModifier::manifoldProcessCallback
   bVar3 = phVar6->m_numContactPoints;
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
-  iVar5 = (int)param_5->_padding_;
+  iVar5 = (int)manifold->_padding_;
   if (0 < iVar5) {
     uVar10 = (ulonglong)((iVar5 - 1U >> 2) + 1);
     puVar9 = phVar6->m_padding2 +
              ((ulonglong)bVar3 + 3 & 0xfffffffffffffffc) * 4 +
              (ulonglong)(((uVar4 & 0xff) + 0xf & 0xfffffff0) + uVar11 * 0x10) + -0x3e;
     do {
-      phVar7 = param_2->m_solverInfo;
+      phVar7 = sharedData->m_solverInfo;
       puVar1 = puVar9 + 0x10 +
-               (longlong)param_5 +
+               (longlong)manifold +
                (0x20 - (longlong)
                        (phVar6->m_padding2 +
                        ((ulonglong)bVar3 + 3 & 0xfffffffffffffffc) * 4 +
@@ -137,16 +137,16 @@ hknpSoftContactModifier::manifoldProcessCallback
 
 void __thiscall
 hknpSoftContactModifier::manifoldFullCastCallback
-          (hknpSoftContactModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldFullCastCallbackInput *param_5)
+          (hknpSoftContactModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *bodyDataA,hknpCdBody *bodyDataB,
+          ManifoldFullCastCallbackInput *input)
 
 {
   hkFlags<hknpManifold::DataFields,unsigned_char> *phVar1;
   
-  if (*(float *)((longlong)&param_5->m_manifold->_padding_ + 4) <
-      (param_2->m_collisionTolerance).m_real.m128_f32[0]) {
-    phVar1 = &param_5->m_manifold->m_dataFields;
+  if (*(float *)((longlong)&input->m_manifold->_padding_ + 4) <
+      (sharedData->m_collisionTolerance).m_real.m128_f32[0]) {
+    phVar1 = &input->m_manifold->m_dataFields;
     phVar1->m_storage = phVar1->m_storage | 0x10;
   }
   return;
@@ -158,8 +158,8 @@ hknpSoftContactModifier::manifoldFullCastCallback
 
 void __cdecl
 modifyCacheAndJacobian
-          (hknpSolverInfo *param_1,hknpManifoldCollisionCache *param_2,
-          SoftContactProperties *param_3,hknpStreamContactJacobian *param_4)
+          (hknpSolverInfo *solverInfo,hknpManifoldCollisionCache *mcc,SoftContactProperties *props,
+          hknpStreamContactJacobian *jac)
 
 {
   uchar *puVar1;
@@ -173,52 +173,52 @@ modifyCacheAndJacobian
   int iVar9;
   uint uVar10;
   longlong lVar11;
-  uchar *puVar12;
-  ulonglong uVar13;
-  longlong lVar14;
+  uchar *distances;
+  ulonglong uVar12;
+  longlong lVar13;
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
   
-  fVar3 = param_3->m_rhsFactor;
-  uVar13 = (ulonglong)
-           ((uint)*(byte *)((longlong)&param_2->_padding_ + 3) * 0x10 +
-           (*(byte *)((longlong)&param_2->_padding_ + 4) + 0xf & 0xfffffff0));
+  fVar3 = props->m_rhsFactor;
+  uVar12 = (ulonglong)
+           ((uint)*(byte *)((longlong)&mcc->_padding_ + 3) * 0x10 +
+           (*(byte *)((longlong)&mcc->_padding_ + 4) + 0xf & 0xfffffff0));
   iVar9 = 0;
-  uVar10 = param_2->m_numContactPoints + 3 & 0xfffffffc;
-  auVar4 = vshufps_avx(ZEXT416((uint)param_3->m_softContactSeparationVelocity),
-                       ZEXT416((uint)param_3->m_softContactSeparationVelocity),0);
-  auVar16._0_4_ = auVar4._0_4_ * (param_1->m_deltaTime).m_real.m128_f32[0];
-  auVar16._4_4_ = auVar4._4_4_ * (param_1->m_deltaTime).m_real.m128_f32[1];
-  auVar16._8_4_ = auVar4._8_4_ * (param_1->m_deltaTime).m_real.m128_f32[2];
-  auVar16._12_4_ = auVar4._12_4_ * (param_1->m_deltaTime).m_real.m128_f32[3];
-  lVar14 = uVar10 * 4 + uVar13;
-  puVar12 = param_2->m_padding2 + uVar10 * 8 + uVar13 + -0x3e;
-  if ((param_4->m_info).m_data.m_numPoints != '\0') {
+  uVar10 = mcc->m_numContactPoints + 3 & 0xfffffffc;
+  auVar4 = vshufps_avx(ZEXT416((uint)props->m_softContactSeparationVelocity),
+                       ZEXT416((uint)props->m_softContactSeparationVelocity),0);
+  auVar15._0_4_ = auVar4._0_4_ * (solverInfo->m_deltaTime).m_real.m128_f32[0];
+  auVar15._4_4_ = auVar4._4_4_ * (solverInfo->m_deltaTime).m_real.m128_f32[1];
+  auVar15._8_4_ = auVar4._8_4_ * (solverInfo->m_deltaTime).m_real.m128_f32[2];
+  auVar15._12_4_ = auVar4._12_4_ * (solverInfo->m_deltaTime).m_real.m128_f32[3];
+  lVar13 = uVar10 * 4 + uVar12;
+  distances = mcc->m_padding2 + uVar10 * 8 + uVar12 + -0x3e;
+  if ((jac->m_info).m_data.m_numPoints != '\0') {
     do {
       lVar11 = (longlong)iVar9;
       iVar9 = iVar9 + 4;
-      auVar5 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],auVar16);
-      auVar4 = *(undefined1 (*) [16])(puVar12 + lVar11 * 4);
-      auVar15._0_4_ = auVar4._0_4_ * fVar3;
-      auVar15._4_4_ = auVar4._4_4_ * fVar3;
-      auVar15._8_4_ = auVar4._8_4_ * fVar3;
-      auVar15._12_4_ = auVar4._12_4_ * fVar3;
-      auVar15 = vmaxps_avx(auVar4,auVar15);
-      auVar15 = vmaxps_avx(auVar15,auVar5);
-      *(undefined1 (*) [16])(puVar12 + lVar11 * 4) = auVar15;
-      auVar4 = vsubps_avx(auVar4,auVar15);
-      puVar1 = param_2->m_padding2 + lVar11 * 4 + lVar14 + -0x3e;
+      auVar5 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],auVar15);
+      auVar4 = *(undefined1 (*) [16])(distances + lVar11 * 4);
+      auVar14._0_4_ = auVar4._0_4_ * fVar3;
+      auVar14._4_4_ = auVar4._4_4_ * fVar3;
+      auVar14._8_4_ = auVar4._8_4_ * fVar3;
+      auVar14._12_4_ = auVar4._12_4_ * fVar3;
+      auVar14 = vmaxps_avx(auVar4,auVar14);
+      auVar14 = vmaxps_avx(auVar14,auVar5);
+      *(undefined1 (*) [16])(distances + lVar11 * 4) = auVar14;
+      auVar4 = vsubps_avx(auVar4,auVar14);
+      puVar1 = mcc->m_padding2 + lVar11 * 4 + lVar13 + -0x3e;
       fVar6 = *(float *)(puVar1 + 4);
       fVar7 = *(float *)(puVar1 + 8);
       fVar8 = *(float *)(puVar1 + 0xc);
-      puVar2 = param_2->m_padding2 + lVar11 * 4 + lVar14 + -0x3e;
+      puVar2 = mcc->m_padding2 + lVar11 * 4 + lVar13 + -0x3e;
       *(float *)puVar2 = auVar4._0_4_ + *(float *)puVar1;
       *(float *)(puVar2 + 4) = auVar4._4_4_ + fVar6;
       *(float *)(puVar2 + 8) = auVar4._8_4_ + fVar7;
       *(float *)(puVar2 + 0xc) = auVar4._12_4_ + fVar8;
-    } while (iVar9 < (int)(uint)(param_4->m_info).m_data.m_numPoints);
+    } while (iVar9 < (int)(uint)(jac->m_info).m_data.m_numPoints);
   }
-  hknpStreamContactJacobianUtil::setDistances(param_1,(float *)puVar12,param_4);
+  hknpStreamContactJacobianUtil::setDistances(solverInfo,(float *)distances,jac);
   return;
 }
 
@@ -227,22 +227,22 @@ modifyCacheAndJacobian
 
 void __thiscall
 hknpSoftContactModifier::postContactJacobianReused
-          (hknpSoftContactModifier *this,hknpSimulationThreadContext *param_1,
-          hknpSolverInfo *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifoldCollisionCache *param_5,hknpStreamContactJacobian *param_6)
+          (hknpSoftContactModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *mcc,
+          hknpStreamContactJacobian *jac)
 
 {
-  SoftContactProperties *pSVar1;
+  SoftContactProperties *props;
   
-  pSVar1 = (SoftContactProperties *)0x0;
-  if ((param_5->_padding_ & 0x80000000000) != 0) {
-    pSVar1 = (SoftContactProperties *)
-             (param_5->m_padding2 +
-             ((ulonglong)
-              ((*(uint *)((longlong)&param_5->_padding_ + 4) >> 10 & 0x3c) +
-              (uint)*(byte *)((longlong)&param_5->_padding_ + 3) * 0x10) - 0x3e));
+  props = (SoftContactProperties *)0x0;
+  if ((mcc->_padding_ & 0x80000000000) != 0) {
+    props = (SoftContactProperties *)
+            (mcc->m_padding2 +
+            ((ulonglong)
+             ((*(uint *)((longlong)&mcc->_padding_ + 4) >> 10 & 0x3c) +
+             (uint)*(byte *)((longlong)&mcc->_padding_ + 3) * 0x10) - 0x3e));
   }
-  modifyCacheAndJacobian(param_2,param_5,pSVar1,param_6);
+  modifyCacheAndJacobian(solverInfo,mcc,props,jac);
   return;
 }
 
@@ -253,61 +253,60 @@ hknpSoftContactModifier::postContactJacobianReused
 
 void __thiscall
 hknpSoftContactModifier::postContactJacobianSetup
-          (hknpSoftContactModifier *this,hknpSimulationThreadContext *param_1,
-          hknpSolverInfo *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifoldCollisionCache *param_5,hknpManifold *param_6,
-          hknpStreamContactJacobian *param_7)
+          (hknpSoftContactModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpManifold *manifold,hknpStreamContactJacobian *jac)
 
 {
   float fVar1;
   float fVar2;
-  SoftContactProperties *pSVar3;
-  hknpMaterial *phVar4;
+  SoftContactProperties *props;
+  hknpMaterial *phVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
   
-  if (param_5 == (hknpManifoldCollisionCache *)0x0) {
-    phVar4 = param_3->m_material;
-    if ((int)(param_4->m_material->m_softContactForceFactor).m_value - 1U <=
-        (int)(param_3->m_material->m_softContactForceFactor).m_value - 1U) {
-      phVar4 = param_4->m_material;
+  if (cache == (hknpManifoldCollisionCache *)0x0) {
+    phVar3 = cdBodyA->m_material;
+    if ((int)(cdBodyB->m_material->m_softContactForceFactor).m_value - 1U <=
+        (int)(cdBodyA->m_material->m_softContactForceFactor).m_value - 1U) {
+      phVar3 = cdBodyB->m_material;
     }
-    fVar1 = (float)((int)(phVar4->m_softContactForceFactor).m_value << 0x10);
-    fVar2 = (float)((int)(phVar4->m_softContactDampFactor).m_value << 0x10);
-    auVar7._4_4_ = fVar2;
-    auVar7._0_4_ = fVar2;
-    auVar7._8_4_ = fVar2;
-    auVar7._12_4_ = fVar2;
-    auVar8 = ZEXT1664(auVar7);
-    auVar7 = vrcpps_avx(auVar7);
-    auVar5._0_4_ = fVar2 * auVar7._0_4_;
-    auVar5._4_4_ = fVar2 * auVar7._4_4_;
-    auVar5._8_4_ = fVar2 * auVar7._8_4_;
-    auVar5._12_4_ = fVar2 * auVar7._12_4_;
-    auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar5);
-    auVar6._0_4_ = auVar5._0_4_ * auVar7._0_4_ * fVar1;
-    auVar6._4_4_ = auVar5._4_4_ * auVar7._4_4_ * fVar1;
-    auVar6._8_4_ = auVar5._8_4_ * auVar7._8_4_ * fVar1;
-    auVar6._12_4_ = auVar5._12_4_ * auVar7._12_4_ * fVar1;
-    auVar7 = vminps_avx(auVar6,(undefined1  [16])g_vectorfConstants[6]);
-    hknpContactJacobianUtil::scalePenetrations(param_7,auVar7._0_4_);
-    fVar1 = auVar8._0_4_;
+    fVar1 = (float)((int)(phVar3->m_softContactForceFactor).m_value << 0x10);
+    fVar2 = (float)((int)(phVar3->m_softContactDampFactor).m_value << 0x10);
+    auVar6._4_4_ = fVar2;
+    auVar6._0_4_ = fVar2;
+    auVar6._8_4_ = fVar2;
+    auVar6._12_4_ = fVar2;
+    auVar7 = ZEXT1664(auVar6);
+    auVar6 = vrcpps_avx(auVar6);
+    auVar4._0_4_ = fVar2 * auVar6._0_4_;
+    auVar4._4_4_ = fVar2 * auVar6._4_4_;
+    auVar4._8_4_ = fVar2 * auVar6._8_4_;
+    auVar4._12_4_ = fVar2 * auVar6._12_4_;
+    auVar4 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar4);
+    auVar5._0_4_ = auVar4._0_4_ * auVar6._0_4_ * fVar1;
+    auVar5._4_4_ = auVar4._4_4_ * auVar6._4_4_ * fVar1;
+    auVar5._8_4_ = auVar4._8_4_ * auVar6._8_4_ * fVar1;
+    auVar5._12_4_ = auVar4._12_4_ * auVar6._12_4_ * fVar1;
+    auVar6 = vminps_avx(auVar5,(undefined1  [16])g_vectorfConstants[6]);
+    hknpContactJacobianUtil::scalePenetrations(jac,auVar6._0_4_);
+    fVar1 = auVar7._0_4_;
   }
   else {
-    pSVar3 = (SoftContactProperties *)0x0;
-    if ((param_5->_padding_ & 0x80000000000) != 0) {
-      pSVar3 = (SoftContactProperties *)
-               (param_5->m_padding2 +
-               ((ulonglong)
-                ((*(uint *)((longlong)&param_5->_padding_ + 4) >> 10 & 0x3c) +
-                (uint)*(byte *)((longlong)&param_5->_padding_ + 3) * 0x10) - 0x3e));
+    props = (SoftContactProperties *)0x0;
+    if ((cache->_padding_ & 0x80000000000) != 0) {
+      props = (SoftContactProperties *)
+              (cache->m_padding2 +
+              ((ulonglong)
+               ((*(uint *)((longlong)&cache->_padding_ + 4) >> 10 & 0x3c) +
+               (uint)*(byte *)((longlong)&cache->_padding_ + 3) * 0x10) - 0x3e));
     }
-    modifyCacheAndJacobian(param_2,param_5,pSVar3,param_7);
-    fVar1 = pSVar3->m_effMassFactor;
+    modifyCacheAndJacobian(solverInfo,cache,props,jac);
+    fVar1 = props->m_effMassFactor;
   }
-  hknpContactJacobianUtil::scaleEffectiveMass(param_7,fVar1);
+  hknpContactJacobianUtil::scaleEffectiveMass(jac,fVar1);
   return;
 }
 
@@ -318,16 +317,16 @@ hknpSoftContactModifier::postContactJacobianSetup
 
 SoftContactProperties * __thiscall
 hknpManifoldCollisionCache::accessProperty<hknpSoftContactModifier::SoftContactProperties>
-          (hknpManifoldCollisionCache *this,PropertyKey param_1)
+          (hknpManifoldCollisionCache *this,PropertyKey key)
 
 {
-  if ((*(byte *)((longlong)&this->_padding_ + 5) & (byte)(1 << ((byte)param_1 & 0x1f))) != 0) {
+  if ((*(byte *)((longlong)&this->_padding_ + 5) & (byte)(1 << ((byte)key & 0x1f))) != 0) {
     return (SoftContactProperties *)
            (this->m_padding2 +
            ((ulonglong)
             ((uint)*(byte *)((longlong)&this->_padding_ + 3) * 0x10 +
-            (*(uint *)((longlong)&this->_padding_ + 4) >> ((byte)param_1 * '\x04' - 2 & 0x1f) & 0x3c
-            )) - 0x3e));
+            (*(uint *)((longlong)&this->_padding_ + 4) >> ((byte)key * '\x04' - 2 & 0x1f) & 0x3c)) -
+           0x3e));
   }
   return (SoftContactProperties *)0x0;
 }

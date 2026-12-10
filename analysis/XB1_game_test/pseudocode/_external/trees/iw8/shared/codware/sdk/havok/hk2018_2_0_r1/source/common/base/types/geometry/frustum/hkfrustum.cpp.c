@@ -73,7 +73,8 @@ hkFrustum * __thiscall hkFrustum::hkFrustum(hkFrustum *this)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hkFrustum::setFromViewProjection(hkFrustum *this,hkMatrix4Impl<float> *param_1,Enum param_2)
+hkFrustum::setFromViewProjection
+          (hkFrustum *this,hkMatrix4Impl<float> *viewProjection,Enum depthRange)
 
 {
   __m128 _Var1;
@@ -92,12 +93,16 @@ hkFrustum::setFromViewProjection(hkFrustum *this,hkMatrix4Impl<float> *param_1,E
   __m128 _Var14;
   undefined1 auVar15 [16];
   
-  _Var1 = (param_1->m_col0).m_quad;
-  auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col1).m_quad,0xee);
-  auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col1).m_quad,0x44);
-  _Var1 = (param_1->m_col2).m_quad;
-  auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col3).m_quad,0x44);
-  auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col3).m_quad,0xee);
+  _Var1 = (viewProjection->m_col0).m_quad;
+  auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(viewProjection->m_col1).m_quad,
+                       0xee);
+  auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(viewProjection->m_col1).m_quad,
+                       0x44);
+  _Var1 = (viewProjection->m_col2).m_quad;
+  auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(viewProjection->m_col3).m_quad,
+                        0x44);
+  auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(viewProjection->m_col3).m_quad,
+                       0xee);
   auVar5 = vshufps_avx(auVar2,auVar4,0x88);
   auVar6 = vshufps_avx(auVar3,auVar15,0x88);
   auVar3 = vshufps_avx(auVar3,auVar15,0xdd);
@@ -107,7 +112,7 @@ hkFrustum::setFromViewProjection(hkFrustum *this,hkMatrix4Impl<float> *param_1,E
   fVar12 = auVar2._8_4_;
   fVar13 = auVar2._12_4_;
   auVar15 = auVar5;
-  if (param_2 == MinusOneToOne) {
+  if (depthRange == MinusOneToOne) {
     auVar15._0_4_ = auVar5._0_4_ + fVar10;
     auVar15._4_4_ = auVar5._4_4_ + fVar11;
     auVar15._8_4_ = auVar5._8_4_ + fVar12;
@@ -265,7 +270,7 @@ hkFrustum::setFromViewProjection(hkFrustum *this,hkMatrix4Impl<float> *param_1,E
 
 // 1438D1F80  contains  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:69)
 
-bool __thiscall hkFrustum::contains(hkFrustum *this,hkVector4f *param_1)
+bool __thiscall hkFrustum::contains(hkFrustum *this,hkVector4f *point)
 
 {
   __m128 _Var1;
@@ -277,7 +282,7 @@ bool __thiscall hkFrustum::contains(hkFrustum *this,hkVector4f *param_1)
   do {
     _Var1 = (((hkPlane *)&this->m_planes[0].m_equation)->m_equation).m_quad;
     auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-    auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])param_1->m_quad,0x7f);
+    auVar2 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])point->m_quad,0x7f);
     if (auVar3._0_4_ + auVar2._0_4_ < 0.0) {
       return false;
     }
@@ -290,12 +295,12 @@ bool __thiscall hkFrustum::contains(hkFrustum *this,hkVector4f *param_1)
 
 // 1438D1ED0  computePoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:87)
 
-void __thiscall hkFrustum::computePoint(hkFrustum *this,Points param_1,hkVector4f *param_2)
+void __thiscall hkFrustum::computePoint(hkFrustum *this,Points pointIn,hkVector4f *pointOut)
 
 {
   hkPlane::intersectThreePlanes
-            (this->m_planes + ((int)(int3)(param_1 >> 8) & 0xf),
-             this->m_planes + ((int)param_1 >> 4 & 0xf),this->m_planes + (param_1 & 0xf),param_2);
+            (this->m_planes + ((int)(int3)(pointIn >> 8) & 0xf),
+             this->m_planes + ((int)pointIn >> 4 & 0xf),this->m_planes + (pointIn & 0xf),pointOut);
   return;
 }
 
@@ -303,24 +308,24 @@ void __thiscall hkFrustum::computePoint(hkFrustum *this,Points param_1,hkVector4
 // 1438D18E0  calculatePlaneIntersectionPoints  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:99)
 
 void __thiscall
-hkFrustum::calculatePlaneIntersectionPoints(hkFrustum *this,hkVector4f (*param_1) [8])
+hkFrustum::calculatePlaneIntersectionPoints(hkFrustum *this,hkVector4f (*intersectionPoints) [8])
 
 {
-  computePoint(this,NEAR_TOP_LEFT_POINT,*param_1);
-  computePoint(this,NEAR_BOTTOM_LEFT_POINT,*param_1 + 1);
-  computePoint(this,NEAR_BOTTOM_RIGHT_POINT,*param_1 + 2);
-  computePoint(this,NEAR_TOP_RIGHT_POINT,*param_1 + 3);
-  computePoint(this,FAR_TOP_LEFT_POINT,*param_1 + 4);
-  computePoint(this,FAR_BOTTOM_LEFT_POINT,*param_1 + 5);
-  computePoint(this,FAR_BOTTOM_RIGHT_POINT,*param_1 + 6);
-  computePoint(this,FAR_TOP_RIGHT_POINT,*param_1 + 7);
+  computePoint(this,NEAR_TOP_LEFT_POINT,*intersectionPoints);
+  computePoint(this,NEAR_BOTTOM_LEFT_POINT,*intersectionPoints + 1);
+  computePoint(this,NEAR_BOTTOM_RIGHT_POINT,*intersectionPoints + 2);
+  computePoint(this,NEAR_TOP_RIGHT_POINT,*intersectionPoints + 3);
+  computePoint(this,FAR_TOP_LEFT_POINT,*intersectionPoints + 4);
+  computePoint(this,FAR_BOTTOM_LEFT_POINT,*intersectionPoints + 5);
+  computePoint(this,FAR_BOTTOM_RIGHT_POINT,*intersectionPoints + 6);
+  computePoint(this,FAR_TOP_RIGHT_POINT,*intersectionPoints + 7);
   return;
 }
 
 
 // 1438D1BA0  computeGeometry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:117)
 
-void __thiscall hkFrustum::computeGeometry(hkFrustum *this,hkGeometry *param_1)
+void __thiscall hkFrustum::computeGeometry(hkFrustum *this,hkGeometry *geomOut)
 
 {
   undefined4 *puVar1;
@@ -329,7 +334,7 @@ void __thiscall hkFrustum::computeGeometry(hkFrustum *this,hkGeometry *param_1)
   uint uVar4;
   
   phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_vertices).field_0xc & 0x3fffffff;
+  uVar3 = *(uint *)&(geomOut->m_vertices).field_0xc & 0x3fffffff;
   if (uVar3 < 8) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
@@ -339,11 +344,11 @@ void __thiscall hkFrustum::computeGeometry(hkFrustum *this,hkGeometry *param_1)
     if (8 < uVar3) {
       uVar4 = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,&param_1->m_vertices,uVar4,0x10);
+    hkArrayUtil::_reserve(phVar2,&geomOut->m_vertices,uVar4,0x10);
   }
-  *(undefined4 *)&(param_1->m_vertices).field_0x8 = 8;
+  *(undefined4 *)&(geomOut->m_vertices).field_0x8 = 8;
   phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_triangles).field_0xc & 0x3fffffff;
+  uVar3 = *(uint *)&(geomOut->m_triangles).field_0xc & 0x3fffffff;
   if (uVar3 < 0xc) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
@@ -353,11 +358,11 @@ void __thiscall hkFrustum::computeGeometry(hkFrustum *this,hkGeometry *param_1)
     if (0xc < uVar3) {
       uVar4 = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,&param_1->m_triangles,uVar4,0x10);
+    hkArrayUtil::_reserve(phVar2,&geomOut->m_triangles,uVar4,0x10);
   }
-  *(undefined4 *)&(param_1->m_triangles).field_0x8 = 0xc;
-  calculatePlaneIntersectionPoints(this,*(hkVector4f (**) [8])&param_1->m_vertices);
-  puVar1 = *(undefined4 **)&param_1->m_triangles;
+  *(undefined4 *)&(geomOut->m_triangles).field_0x8 = 0xc;
+  calculatePlaneIntersectionPoints(this,*(hkVector4f (**) [8])&geomOut->m_vertices);
+  puVar1 = *(undefined4 **)&geomOut->m_triangles;
   *puVar1 = 0;
   puVar1[1] = 1;
   puVar1[2] = 3;
@@ -458,7 +463,8 @@ float __thiscall hkFrustum::computeVerticalFov(hkFrustum *this)
 // 1438D1AF0  computeBisector  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:168)
 
 void __cdecl
-`anonymous_namespace'::computeBisector(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3)
+`anonymous_namespace'::computeBisector
+          (hkVector4f *planeA,hkVector4f *planeB,hkVector4f *bisectorOut)
 
 {
   undefined1 auVar1 [16];
@@ -467,8 +473,8 @@ void __cdecl
   __m128 _Var4;
   undefined1 auVar5 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(planeA->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(planeB->m_quad).m128_f32;
   _Var4._0_4_ = auVar2._0_4_ + auVar1._0_4_;
   _Var4._4_4_ = auVar2._4_4_ + auVar1._4_4_;
   _Var4._8_4_ = auVar2._8_4_ + auVar1._8_4_;
@@ -495,10 +501,10 @@ void __cdecl
   }
   auVar1 = vdpps_avx((undefined1  [16])_Var4,auVar2,0x7f);
   if (0.0 < auVar1._0_4_) {
-    *(undefined1 (*) [16])(param_3->m_quad).m128_f32 = auVar5;
+    *(undefined1 (*) [16])(bisectorOut->m_quad).m128_f32 = auVar5;
     return;
   }
-  param_3->m_quad = _Var4;
+  bisectorOut->m_quad = _Var4;
   return;
 }
 
@@ -506,69 +512,69 @@ void __cdecl
 // 1438D19B0  computeAxis  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/frustum/hkfrustum.cpp:199)
 // global g_vectorfConstants 1486ed0f0 HighGlobal __m128 (16)
 
-void __thiscall hkFrustum::computeAxis(hkFrustum *this,hkVector4f *param_1)
+void __thiscall hkFrustum::computeAxis(hkFrustum *this,hkVector4f *axisOut)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined4 uVar3;
   undefined1 (*extraout_RAX) [16];
-  __m128 *p_Var4;
-  hkPlane *phVar5;
-  hkPlane *phVar6;
+  __m128 *planeA;
+  hkPlane *planeA_00;
+  hkPlane *planeB;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   __m128 local_28;
   __m128 local_18;
   
-  p_Var4 = (__m128 *)(this->m_planes + 1);
-  phVar5 = this->m_planes + 5;
-  phVar6 = this->m_planes + 4;
+  planeA = (__m128 *)(this->m_planes + 1);
+  planeA_00 = this->m_planes + 5;
+  planeB = this->m_planes + 4;
   `anonymous_namespace'::computeBisector
-            ((hkVector4f *)p_Var4,&this->m_planes[2].m_equation,(hkVector4f *)&local_18);
+            ((hkVector4f *)planeA,&this->m_planes[2].m_equation,(hkVector4f *)&local_18);
   `anonymous_namespace'::computeBisector
-            (&phVar5->m_equation,&phVar6->m_equation,(hkVector4f *)&local_28);
+            (&planeA_00->m_equation,&planeB->m_equation,(hkVector4f *)&local_28);
   auVar1 = vshufps_avx((undefined1  [16])local_28,(undefined1  [16])local_28,0xc9);
-  auVar8._0_4_ = auVar1._0_4_ * local_18.m128_f32[0];
-  auVar8._4_4_ = auVar1._4_4_ * local_18.m128_f32[1];
-  auVar8._8_4_ = auVar1._8_4_ * local_18.m128_f32[2];
-  auVar8._12_4_ = auVar1._12_4_ * local_18.m128_f32[3];
+  auVar5._0_4_ = auVar1._0_4_ * local_18.m128_f32[0];
+  auVar5._4_4_ = auVar1._4_4_ * local_18.m128_f32[1];
+  auVar5._8_4_ = auVar1._8_4_ * local_18.m128_f32[2];
+  auVar5._12_4_ = auVar1._12_4_ * local_18.m128_f32[3];
   auVar1 = vshufps_avx((undefined1  [16])local_18,(undefined1  [16])local_18,0xc9);
-  auVar7._0_4_ = auVar1._0_4_ * local_28.m128_f32[0];
-  auVar7._4_4_ = auVar1._4_4_ * local_28.m128_f32[1];
-  auVar7._8_4_ = auVar1._8_4_ * local_28.m128_f32[2];
-  auVar7._12_4_ = auVar1._12_4_ * local_28.m128_f32[3];
-  auVar1 = vsubps_avx(auVar8,auVar7);
+  auVar4._0_4_ = auVar1._0_4_ * local_28.m128_f32[0];
+  auVar4._4_4_ = auVar1._4_4_ * local_28.m128_f32[1];
+  auVar4._8_4_ = auVar1._8_4_ * local_28.m128_f32[2];
+  auVar4._12_4_ = auVar1._12_4_ * local_28.m128_f32[3];
+  auVar1 = vsubps_avx(auVar5,auVar4);
   auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
-  *(undefined1 (*) [16])(param_1->m_quad).m128_f32 = auVar2;
-  auVar7 = vdpps_avx(auVar2,auVar2,0x7f);
-  auVar1 = vcmpps_avx(auVar7,(undefined1  [16])g_vectorfConstants[0x27],1);
-  auVar8 = vsqrtps_avx(auVar7);
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  auVar7 = vcmpps_avx(auVar7,auVar10,2);
-  auVar8 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar8);
-  auVar9._0_4_ = (float)(~auVar7._0_4_ & auVar8._0_4_) * auVar2._0_4_;
-  auVar9._4_4_ = (float)(~auVar7._4_4_ & auVar8._4_4_) * auVar2._4_4_;
-  auVar9._8_4_ = (float)(~auVar7._8_4_ & auVar8._8_4_) * auVar2._8_4_;
-  auVar9._12_4_ = (float)(~auVar7._12_4_ & auVar8._12_4_) * auVar2._12_4_;
-  auVar1 = vblendvps_avx(auVar9,(undefined1  [16])g_vectorfConstants[0x20],auVar1);
-  *(undefined1 (*) [16])(param_1->m_quad).m128_f32 = auVar1;
-  auVar7 = vdpps_avx(auVar1,*extraout_RAX,0x72);
-  auVar8 = vdpps_avx(auVar1,(undefined1  [16])*p_Var4,0x71);
-  auVar2 = vdpps_avx(auVar1,(undefined1  [16])(phVar5->m_equation).m_quad,0x74);
-  auVar9 = vdpps_avx(auVar1,(undefined1  [16])(phVar6->m_equation).m_quad,0x78);
-  auVar7 = vcmpps_avx(auVar7 | auVar8 | auVar2 | auVar9,auVar10,2);
-  uVar3 = vmovmskps_avx(auVar7);
+  *(undefined1 (*) [16])(axisOut->m_quad).m128_f32 = auVar2;
+  auVar4 = vdpps_avx(auVar2,auVar2,0x7f);
+  auVar1 = vcmpps_avx(auVar4,(undefined1  [16])g_vectorfConstants[0x27],1);
+  auVar5 = vsqrtps_avx(auVar4);
+  auVar7._0_12_ = ZEXT812(0);
+  auVar7._12_4_ = 0;
+  auVar4 = vcmpps_avx(auVar4,auVar7,2);
+  auVar5 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar5);
+  auVar6._0_4_ = (float)(~auVar4._0_4_ & auVar5._0_4_) * auVar2._0_4_;
+  auVar6._4_4_ = (float)(~auVar4._4_4_ & auVar5._4_4_) * auVar2._4_4_;
+  auVar6._8_4_ = (float)(~auVar4._8_4_ & auVar5._8_4_) * auVar2._8_4_;
+  auVar6._12_4_ = (float)(~auVar4._12_4_ & auVar5._12_4_) * auVar2._12_4_;
+  auVar1 = vblendvps_avx(auVar6,(undefined1  [16])g_vectorfConstants[0x20],auVar1);
+  *(undefined1 (*) [16])(axisOut->m_quad).m128_f32 = auVar1;
+  auVar4 = vdpps_avx(auVar1,*extraout_RAX,0x72);
+  auVar5 = vdpps_avx(auVar1,(undefined1  [16])*planeA,0x71);
+  auVar2 = vdpps_avx(auVar1,(undefined1  [16])(planeA_00->m_equation).m_quad,0x74);
+  auVar6 = vdpps_avx(auVar1,(undefined1  [16])(planeB->m_equation).m_quad,0x78);
+  auVar4 = vcmpps_avx(auVar4 | auVar5 | auVar2 | auVar6,auVar7,2);
+  uVar3 = vmovmskps_avx(auVar4);
   if ((uint)POPCOUNT(uVar3) < 3) {
-    auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-    auVar7 = vpshufd_avx(auVar7,0);
-    (param_1->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar7._0_4_;
-    (param_1->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar7._4_4_;
-    (param_1->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar7._8_4_;
-    (param_1->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar7._12_4_;
+    auVar4 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+    auVar4 = vpshufd_avx(auVar4,0);
+    (axisOut->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar4._0_4_;
+    (axisOut->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar4._4_4_;
+    (axisOut->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar4._8_4_;
+    (axisOut->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar4._12_4_;
   }
   return;
 }

@@ -40,26 +40,26 @@ void __cdecl G_ActorVisSP_Update(void)
 
 {
   undefined1 auVar1 [16];
-  gentity_s *pgVar2;
+  gentity_s *ent;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  ushort uVar6;
-  int iVar7;
-  bitarray<224> *pbVar8;
-  actor_s *paVar9;
-  actor_s *paVar10;
+  bool bVar4;
+  ushort uVar5;
+  int iVar6;
+  bitarray<224> *pbVar7;
+  actor_s *pPrevActor;
+  actor_s *paVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
   undefined1 in_ZMM9 [64];
-  float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
   undefined1 auStackY_1f8 [32];
   vec3_t local_1b8;
   vec3_t local_1a8;
@@ -71,49 +71,50 @@ void __cdecl G_ActorVisSP_Update(void)
   trace_t local_138;
   ulonglong local_d8;
   undefined1 local_68 [16];
-  undefined1 auVar18 [64];
+  undefined1 auVar16 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  iVar7 = G_IsEntityInUse(0);
-  pgVar2 = g_entities;
-  if ((iVar7 != 0) && (g_entities->client != (gclient_s *)0x0)) {
+  iVar6 = G_IsEntityInUse(0);
+  ent = g_entities;
+  if ((iVar6 != 0) && (g_entities->client != (gclient_s *)0x0)) {
     G_Client_GetViewOrigin(&g_entities->client->ps,&local_1b8);
-    G_Client_GetViewDirection(pgVar2,&local_198,&local_148,&local_158);
-    paVar10 = (actor_s *)0x0;
-    bVar5 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (bVar5) {
-      pbVar8 = Com_TeamsSP_GetAllTeamFlags();
+    G_Client_GetViewDirection(ent,&local_198,&local_148,&local_158);
+    paVar8 = (actor_s *)0x0;
+    bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+    if (bVar4) {
+      pbVar7 = Com_TeamsSP_GetAllTeamFlags();
     }
     else {
-      pbVar8 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar7 = Com_TeamsMP_GetAllTeamFlags();
     }
-    local_188.array._0_8_ = *(undefined8 *)pbVar8->array;
-    local_188.array._8_8_ = *(undefined8 *)(pbVar8->array + 2);
-    local_188.array._16_8_ = *(undefined8 *)(pbVar8->array + 4);
-    local_188.array[6] = pbVar8->array[6];
-    paVar9 = AIActorInterface::FirstActor(&local_188);
-    if (paVar9 != (actor_s *)0x0) {
-      auVar16 = ZEXT464(0x3f800000);
-      fVar19 = 0.017453292;
-      fVar20 = 1.5707964;
-      auVar21 = ZEXT464(0x80000000);
+    local_188.array._0_8_ = *(undefined8 *)pbVar7->array;
+    local_188.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
+    local_188.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
+    local_188.array[6] = pbVar7->array[6];
+    pPrevActor = AIActorInterface::FirstActor(&local_188);
+    if (pPrevActor != (actor_s *)0x0) {
+      auVar14 = ZEXT464(0x3f800000);
+      fVar17 = 0.017453292;
+      fVar18 = 1.5707964;
+      auVar19 = ZEXT464(0x80000000);
       local_68 = in_ZMM9._0_16_;
       do {
-        if ((((int)paVar9->_padding_ != 0) && (*(char *)((longlong)&paVar9->_padding_ + 3) == '\0'))
-           && ((sentient_s *)paVar9->_padding_ != (sentient_s *)0x0)) {
-          Sentient_GetEyePosition((sentient_s *)paVar9->_padding_,&local_1a8);
-          pdVar3 = DVARFLT_actorVisibilityCheckAngleDistMin;
-          fVar15 = local_1a8.v[0] - local_1b8.v[0];
-          fVar12 = local_1a8.v[1] - local_1b8.v[1];
-          fVar11 = local_1a8.v[2] - local_1b8.v[2];
-          auVar17 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar15 * fVar15 + fVar11 * fVar11));
-          auVar18 = ZEXT1664(auVar17);
-          auVar1 = vcmpss_avx(auVar17,auVar21._0_16_,2);
-          auVar1 = vblendvps_avx(auVar17,auVar16._0_16_,auVar1);
-          fVar13 = auVar16._0_4_ / auVar1._0_4_;
-          fVar15 = fVar13 * fVar15;
-          fVar12 = fVar13 * fVar12;
-          fVar13 = fVar13 * fVar11;
+        if ((((int)pPrevActor->_padding_ != 0) &&
+            (*(char *)((longlong)&pPrevActor->_padding_ + 3) == '\0')) &&
+           ((sentient_s *)pPrevActor->_padding_ != (sentient_s *)0x0)) {
+          Sentient_GetEyePosition((sentient_s *)pPrevActor->_padding_,&local_1a8);
+          pdVar2 = DVARFLT_actorVisibilityCheckAngleDistMin;
+          fVar13 = local_1a8.v[0] - local_1b8.v[0];
+          fVar10 = local_1a8.v[1] - local_1b8.v[1];
+          fVar9 = local_1a8.v[2] - local_1b8.v[2];
+          auVar15 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar13 * fVar13 + fVar9 * fVar9));
+          auVar16 = ZEXT1664(auVar15);
+          auVar1 = vcmpss_avx(auVar15,auVar19._0_16_,2);
+          auVar1 = vblendvps_avx(auVar15,auVar14._0_16_,auVar1);
+          fVar11 = auVar14._0_4_ / auVar1._0_4_;
+          fVar13 = fVar11 * fVar13;
+          fVar10 = fVar11 * fVar10;
+          fVar11 = fVar11 * fVar9;
           if (DVARFLT_actorVisibilityCheckAngleDistMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -121,8 +122,8 @@ void __cdecl G_ActorVisSP_Update(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_actorVisibilityCheckAngleDistMin);
-          pdVar4 = DVARFLT_actorVisibilityCheckAngleDistMax;
-          fVar11 = (pdVar3->current).value;
+          pdVar3 = DVARFLT_actorVisibilityCheckAngleDistMax;
+          fVar9 = (pdVar2->current).value;
           if (DVARFLT_actorVisibilityCheckAngleDistMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -130,8 +131,8 @@ void __cdecl G_ActorVisSP_Update(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_actorVisibilityCheckAngleDistMax);
-          pdVar3 = DVARFLT_actorVisibilityCheckAngleDistMin;
-          fVar14 = (pdVar4->current).value;
+          pdVar2 = DVARFLT_actorVisibilityCheckAngleDistMin;
+          fVar12 = (pdVar3->current).value;
           if (DVARFLT_actorVisibilityCheckAngleDistMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -139,9 +140,9 @@ void __cdecl G_ActorVisSP_Update(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_actorVisibilityCheckAngleDistMin);
-          fVar11 = I_fclamp((auVar18._0_4_ - fVar11) / (fVar14 - (pdVar3->current).value),0.0,
-                            auVar16._0_4_);
-          pdVar3 = DVARFLT_actorVisibilityMinCheckAngle;
+          fVar9 = I_fclamp((auVar16._0_4_ - fVar9) / (fVar12 - (pdVar2->current).value),0.0,
+                           auVar14._0_4_);
+          pdVar2 = DVARFLT_actorVisibilityMinCheckAngle;
           if (DVARFLT_actorVisibilityMinCheckAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -149,27 +150,27 @@ void __cdecl G_ActorVisSP_Update(void)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_actorVisibilityMinCheckAngle);
-          fVar15 = fVar12 * local_198.v[1] + fVar15 * local_198.v[0] + fVar13 * local_198.v[2];
-          fVar12 = cosf(fVar11 * (pdVar3->current).value * fVar19 +
-                        (auVar16._0_4_ - fVar11) * fVar20);
-          if ((fVar12 <= fVar15) &&
-             ((paVar10 == (actor_s *)0x0 ||
-              (paVar9->timeLastCheckedPlayerVisibility < paVar10->timeLastCheckedPlayerVisibility)))
-             ) {
-            paVar10 = paVar9;
+          fVar13 = fVar10 * local_198.v[1] + fVar13 * local_198.v[0] + fVar11 * local_198.v[2];
+          fVar10 = cosf(fVar9 * (pdVar2->current).value * fVar17 + (auVar14._0_4_ - fVar9) * fVar18)
+          ;
+          if ((fVar10 <= fVar13) &&
+             ((paVar8 == (actor_s *)0x0 ||
+              (pPrevActor->timeLastCheckedPlayerVisibility < paVar8->timeLastCheckedPlayerVisibility
+              )))) {
+            paVar8 = pPrevActor;
           }
         }
-        paVar9 = AIActorInterface::NextActor(paVar9,&local_188);
-      } while (paVar9 != (actor_s *)0x0);
-      if (paVar10 != (actor_s *)0x0) {
-        paVar10->timeLastCheckedPlayerVisibility = level.time;
-        Sentient_GetEyePosition((sentient_s *)paVar10->_padding_,&local_168);
+        pPrevActor = AIActorInterface::NextActor(pPrevActor,&local_188);
+      } while (pPrevActor != (actor_s *)0x0);
+      if (paVar8 != (actor_s *)0x0) {
+        paVar8->timeLastCheckedPlayerVisibility = level.time;
+        Sentient_GetEyePosition((sentient_s *)paVar8->_padding_,&local_168);
         G_Main_LocationalTrace(&local_138,&local_1b8,&local_168,0,0x2806d21,(uchar *)0x0);
-        uVar6 = truncate_cast<unsigned_short,unsigned_int>(local_138.hitId);
-        if ((auVar16._0_4_ <= local_138.fraction) ||
+        uVar5 = truncate_cast<unsigned_short,unsigned_int>(local_138.hitId);
+        if ((auVar14._0_4_ <= local_138.fraction) ||
            ((local_138.hitType == TRACE_HITTYPE_ENTITY &&
-            ((uint)uVar6 == (int)*(short *)paVar10->_padding_)))) {
-          paVar10->timeLastSeenByPlayer = level.time;
+            ((uint)uVar5 == (int)*(short *)paVar8->_padding_)))) {
+          paVar8->timeLastSeenByPlayer = level.time;
         }
       }
     }
@@ -221,9 +222,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_ActorVisSP_HasBeenSeenByPlayerWithin(actor_s *param_1,int param_2)
+bool __cdecl G_ActorVisSP_HasBeenSeenByPlayerWithin(actor_s *pActor,int msec)
 
 {
-  return level.time - param_2 <= param_1->timeLastSeenByPlayer;
+  return level.time - msec <= pActor->timeLastSeenByPlayer;
 }
 

@@ -39,7 +39,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl CG_Pose_DoVehicleControllers(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   byte bVar1;
@@ -57,13 +57,14 @@ void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPar
   ulonglong uVar12;
   byte bVar13;
   uint uVar14;
-  vec4_t *pvVar15;
-  ushort *puVar16;
-  short *psVar17;
+  vec4_t *quat;
+  ushort *puVar15;
+  short *psVar16;
+  ulonglong uVar17;
   ulonglong uVar18;
-  ulonglong uVar19;
+  float fVar19;
   float fVar20;
-  float fVar21;
+  undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
@@ -73,27 +74,26 @@ void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPar
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
-  undefined1 auVar31 [16];
-  float fVar32;
+  float fVar31;
   float _X;
-  undefined4 uVar33;
-  undefined1 auVar34 [64];
-  float fVar35;
+  undefined4 uVar32;
+  undefined1 auVar33 [64];
+  float fVar34;
+  undefined4 uVar35;
   undefined4 uVar36;
   undefined4 uVar37;
   undefined4 uVar38;
   undefined4 uVar39;
   undefined4 uVar40;
   undefined4 uVar41;
-  undefined4 uVar42;
-  float fVar43;
-  undefined1 auVar44 [16];
-  undefined1 auVar45 [64];
-  undefined1 auVar46 [16];
-  undefined1 auVar47 [64];
-  undefined1 auVar48 [16];
+  float fVar42;
+  undefined1 auVar43 [16];
+  undefined1 auVar44 [64];
+  undefined1 auVar45 [16];
+  undefined1 auVar46 [64];
+  undefined1 auVar47 [16];
+  undefined1 auVar48 [64];
   undefined1 auVar49 [64];
-  undefined1 auVar50 [64];
   undefined1 auStackY_2b8 [32];
   byte local_278 [4];
   float local_274;
@@ -133,82 +133,81 @@ void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPar
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  _local_238 = param_1;
-  if (param_1 == (cpose_t *)0x0) {
+  _local_238 = pose;
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  fVar35 = 0.005493164;
-  local_198.v[2] = (param_1->field20_0xa0).turret.barrelRoll;
-  local_1b8.v[0] = (float)(int)(param_1->field20_0xa0).vehicle.pitch * 0.005493164;
-  local_1b8.v[2] = (float)(int)(param_1->field20_0xa0).vehicle.roll * 0.005493164;
-  auVar34 = ZEXT1264(ZEXT812(0));
-  local_198.v[0] = (float)(int)(param_1->field20_0xa0).vehicle.barrelPitch * 0.005493164;
-  local_1a8.v[1] = (float)(int)(param_1->field20_0xa0).vehicle.yaw * 0.005493164;
+  fVar34 = 0.005493164;
+  local_198.v[2] = (pose->field20_0xa0).turret.barrelRoll;
+  local_1b8.v[0] = (float)(int)(pose->field20_0xa0).vehicle.pitch * 0.005493164;
+  local_1b8.v[2] = (float)(int)(pose->field20_0xa0).vehicle.roll * 0.005493164;
+  auVar33 = ZEXT1264(ZEXT812(0));
+  local_198.v[0] = (float)(int)(pose->field20_0xa0).vehicle.barrelPitch * 0.005493164;
+  local_1a8.v[1] = (float)(int)(pose->field20_0xa0).vehicle.yaw * 0.005493164;
   local_1a8.v[0] = 0.0;
   local_1a8.v[2] = 0.0;
   local_198.v[1] = 0.0;
   local_1b8.v[1] = 0.0;
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).vehicle.tag_body,&vec3_origin,
-                  &local_1b8);
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).vehicle.tag_turret,&vec3_origin,
-                  &local_1a8);
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).vehicle.tag_barrel,&vec3_origin,
-                  &local_198);
-  fVar32 = (param_1->field20_0xa0).turret.barrelPitch;
-  AnglesToAxis(&param_1->angles,(tmat33_t<vec3_t> *)local_188);
-  CG_GetPoseOrigin(param_1,(vec3_t *)(local_188 + 0x24));
-  auVar44._4_8_ = local_258._4_8_;
-  auVar44._0_4_ = local_188._0_4_;
-  auVar44._12_4_ = 0;
-  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)local_188._4_4_),0x10);
-  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)local_188._8_4_),0x20);
-  auVar45 = ZEXT1664(auVar44);
-  auVar46._4_8_ = auVar44._4_8_;
-  auVar46._0_4_ = local_188._12_4_;
-  auVar46._12_4_ = 0;
-  auVar46 = vinsertps_avx(auVar46,ZEXT416((uint)local_188._16_4_),0x10);
-  auVar46 = vinsertps_avx(auVar46,ZEXT416((uint)local_188._20_4_),0x20);
-  auVar47 = ZEXT1664(auVar46);
-  auVar48._4_8_ = auVar46._4_8_;
-  auVar48._0_4_ = local_188._24_4_;
-  auVar48._12_4_ = 0;
-  auVar48 = vinsertps_avx(auVar48,ZEXT416((uint)local_188._28_4_),0x10);
-  auVar48 = vinsertps_avx(auVar48,ZEXT416((uint)local_188._32_4_),0x20);
-  auVar49 = ZEXT1664(auVar48);
-  auVar28._4_8_ = auVar48._4_8_;
-  auVar28._0_4_ = local_188._36_4_;
-  auVar28._12_4_ = 0;
-  auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)local_188._40_4_),0x10);
-  auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)local_188._44_4_),0x20);
-  local_f8 = (g_one.v._0_4_ ^ auVar28._0_4_) & g_keepW.v._0_4_ ^ auVar28._0_4_;
-  uStack_f4 = (g_one.v._4_4_ ^ auVar28._4_4_) & g_keepW.v._4_4_ ^ auVar28._4_4_;
-  uStack_f0 = (g_one.v._8_4_ ^ auVar28._8_4_) & g_keepW.v._8_4_ ^ auVar28._8_4_;
-  uStack_ec = (g_one.v._12_4_ ^ auVar28._12_4_) & g_keepW.v._12_4_ ^ auVar28._12_4_;
-  auVar28 = vshufps_avx(auVar48,(undefined1  [16])g_one.v,0x44);
-  auVar22 = vshufps_avx(auVar44,auVar46,0x44);
-  local_128._0_16_ = vshufps_avx(auVar22,auVar28,0x88);
-  local_128._16_16_ = vshufps_avx(auVar22,auVar28,0xdd);
-  auVar44 = vshufps_avx(auVar44,auVar46,0xee);
-  auVar46 = vshufps_avx(auVar48,(undefined1  [16])g_one.v,0xee);
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).vehicle.tag_body,&vec3_origin,&local_1b8);
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).vehicle.tag_turret,&vec3_origin,&local_1a8
+                 );
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).vehicle.tag_barrel,&vec3_origin,&local_198
+                 );
+  fVar31 = (pose->field20_0xa0).turret.barrelPitch;
+  AnglesToAxis(&pose->angles,(tmat33_t<vec3_t> *)local_188);
+  CG_GetPoseOrigin(pose,(vec3_t *)(local_188 + 0x24));
+  auVar43._4_8_ = local_258._4_8_;
+  auVar43._0_4_ = local_188._0_4_;
+  auVar43._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)local_188._4_4_),0x10);
+  auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)local_188._8_4_),0x20);
+  auVar44 = ZEXT1664(auVar43);
+  auVar45._4_8_ = auVar43._4_8_;
+  auVar45._0_4_ = local_188._12_4_;
+  auVar45._12_4_ = 0;
+  auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)local_188._16_4_),0x10);
+  auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)local_188._20_4_),0x20);
+  auVar46 = ZEXT1664(auVar45);
+  auVar47._4_8_ = auVar45._4_8_;
+  auVar47._0_4_ = local_188._24_4_;
+  auVar47._12_4_ = 0;
+  auVar47 = vinsertps_avx(auVar47,ZEXT416((uint)local_188._28_4_),0x10);
+  auVar47 = vinsertps_avx(auVar47,ZEXT416((uint)local_188._32_4_),0x20);
+  auVar48 = ZEXT1664(auVar47);
+  auVar27._4_8_ = auVar47._4_8_;
+  auVar27._0_4_ = local_188._36_4_;
+  auVar27._12_4_ = 0;
+  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)local_188._40_4_),0x10);
+  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)local_188._44_4_),0x20);
+  local_f8 = (g_one.v._0_4_ ^ auVar27._0_4_) & g_keepW.v._0_4_ ^ auVar27._0_4_;
+  uStack_f4 = (g_one.v._4_4_ ^ auVar27._4_4_) & g_keepW.v._4_4_ ^ auVar27._4_4_;
+  uStack_f0 = (g_one.v._8_4_ ^ auVar27._8_4_) & g_keepW.v._8_4_ ^ auVar27._8_4_;
+  uStack_ec = (g_one.v._12_4_ ^ auVar27._12_4_) & g_keepW.v._12_4_ ^ auVar27._12_4_;
+  auVar27 = vshufps_avx(auVar47,(undefined1  [16])g_one.v,0x44);
+  auVar21 = vshufps_avx(auVar43,auVar45,0x44);
+  local_128._0_16_ = vshufps_avx(auVar21,auVar27,0x88);
+  local_128._16_16_ = vshufps_avx(auVar21,auVar27,0xdd);
+  auVar43 = vshufps_avx(auVar43,auVar45,0xee);
+  auVar45 = vshufps_avx(auVar47,(undefined1  [16])g_one.v,0xee);
   local_258._4_4_ = local_188._40_4_;
   local_258._0_4_ = local_188._36_4_;
   uStack_250._0_4_ = local_188._44_4_;
   uStack_250._4_4_ = 0;
-  auVar44 = vshufps_avx(auVar44,auVar46,0x88);
-  auVar50 = ZEXT1664(auVar44);
-  pXVar6 = DObjGetModel(param_2,0);
+  auVar43 = vshufps_avx(auVar43,auVar45,0x88);
+  auVar49 = ZEXT1664(auVar43);
+  pXVar6 = DObjGetModel(obj,0);
   if (pXVar6 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x9e,
@@ -220,10 +219,10 @@ void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPar
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(boneMtxList)","%s");
   }
-  uVar19 = 0;
+  uVar18 = 0;
   local_268 = (CgVehicleSystem *)0x0;
-  if (0 < param_1->physicsId) {
-    LVar3 = CG_Entity_GetLocalClientNumForDobj(param_1->physicsId + -1,param_2);
+  if (0 < pose->physicsId) {
+    LVar3 = CG_Entity_GetLocalClientNumForDobj(pose->physicsId + -1,obj);
     if ((LVar3 != LOCAL_CLIENT_INVALID) && ((int)LVar3 < cg_maxLocalClients)) {
       if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -249,99 +248,98 @@ void __cdecl CG_Pose_DoVehicleControllers(cpose_t *param_1,DObj *param_2,DObjPar
       local_268 = CgVehicleSystem::ms_vehicleSystemArray[(int)LVar3];
     }
   }
-  auVar44 = _local_258;
-  uVar8 = (param_1->field20_0xa0).vehicle.boneUsage;
+  auVar43 = _local_258;
+  uVar8 = (pose->field20_0xa0).vehicle.boneUsage;
   if (uVar8 == '\0') {
     local_274 = (float)BGVehicles::GetWheelCount((VehicleDef *)0x0);
     uVar11 = SEXT48((int)local_274);
     _local_228 = SEXT48((int)local_274 + 4);
-    fVar43 = (float)(int)(param_1->field20_0xa0).vehicle.steerYaw * fVar35;
+    fVar42 = (float)(int)(pose->field20_0xa0).vehicle.steerYaw * fVar34;
     if (0 < (int)local_274 + 4) {
-      fVar20 = 1.5259022e-05;
-      auVar45 = ZEXT464(0x3f800000);
-      auVar47 = ZEXT464(0x41200000);
-      local_248._0_8_ = (undefined1 *)((longlong)&param_1->field20_0xa0 + 0x18);
+      fVar19 = 1.5259022e-05;
+      auVar44 = ZEXT464(0x3f800000);
+      auVar46 = ZEXT464(0x41200000);
+      local_248._0_8_ = (undefined1 *)((longlong)&pose->field20_0xa0 + 0x18);
       uVar12 = uVar11;
-      uVar18 = uVar19;
+      uVar17 = uVar18;
       _local_218 = uVar11;
       do {
         iVar4 = (int)uVar12;
-        uVar14 = (uint)uVar19;
-        uVar19 = uVar18 - uVar11;
+        uVar14 = (uint)uVar18;
+        uVar18 = uVar17 - uVar11;
         if ((int)uVar14 < iVar4) {
-          bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + uVar18 + 0x30);
-          uVar19 = uVar18;
+          bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + uVar17 + 0x30);
+          uVar18 = uVar17;
         }
         else {
-          bVar13 = *(byte *)((longlong)param_1 + uVar19 + 0xdc);
+          bVar13 = *(byte *)((longlong)pose + uVar18 + 0xdc);
         }
         if (bVar13 < 0xfe) {
-          fVar21 = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + uVar19 * 2 + 0x44) *
-                   fVar35;
+          fVar20 = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + uVar18 * 2 + 0x44) *
+                   fVar34;
           if (iVar4 <= (int)uVar14) {
             uVar8 = '\x02';
           }
           else {
-            uVar8 = (param_1->field20_0xa0).vehicle.spinWheelBones;
+            uVar8 = (pose->field20_0xa0).vehicle.spinWheelBones;
           }
           if (uVar8 == '\0') {
 LAB_141d3774d:
-            local_1e8.v[0] = (float)auVar34._0_4_;
+            local_1e8.v[0] = (float)auVar33._0_4_;
           }
           else {
             if (uVar8 == '\x01') {
               local_278[0] = bVar13;
-              iVar5 = DObjGetNextChildBoneIndex(param_2,bVar13,local_278);
-              if ((((iVar5 != 0) && (bVar13 != local_278[0])) && (fVar21 != auVar34._0_4_)) &&
-                 (iVar5 = DObjSetRotTransIndex(param_2,param_3,(uint)local_278[0]),
-                 auVar44 = _local_258, iVar5 != 0)) {
-                local_258._4_4_ = auVar34._0_4_;
-                local_258._0_4_ = fVar21;
-                uStack_250._4_4_ = auVar44._12_4_;
-                uStack_250._0_4_ = auVar34._0_4_;
-                DObjSetLocalTagInternal(param_2,&vec3_origin,(vec3_t *)local_258,(uint)local_278[0])
-                ;
+              iVar5 = DObjGetNextChildBoneIndex(obj,bVar13,local_278);
+              if ((((iVar5 != 0) && (bVar13 != local_278[0])) && (fVar20 != auVar33._0_4_)) &&
+                 (iVar5 = DObjSetRotTransIndex(obj,partBits,(uint)local_278[0]),
+                 auVar43 = _local_258, iVar5 != 0)) {
+                local_258._4_4_ = auVar33._0_4_;
+                local_258._0_4_ = fVar20;
+                uStack_250._4_4_ = auVar43._12_4_;
+                uStack_250._0_4_ = auVar33._0_4_;
+                DObjSetLocalTagInternal(obj,&vec3_origin,(vec3_t *)local_258,(uint)local_278[0]);
               }
               goto LAB_141d3774d;
             }
             if (uVar8 == '\x02') {
-              local_1e8.v[0] = fVar21;
+              local_1e8.v[0] = fVar20;
             }
           }
           local_270 = (float)(uint)bVar13;
-          iVar5 = DObjSetRotTransIndex(param_2,param_3,(int)local_270);
+          iVar5 = DObjSetRotTransIndex(obj,partBits,(int)local_270);
           if (iVar5 != 0) {
             pDVar10 = (DObjAnimMat *)((ulonglong)bVar13 * 0x20 + local_208._0_8_);
-            fVar21 = auVar34._0_4_;
+            fVar20 = auVar33._0_4_;
             if (iVar4 > (int)uVar14) {
-              fVar21 = I_fclamp(auVar45._0_4_ - (float)*(ushort *)local_248._0_8_ * fVar20,fVar21,
-                                auVar45._0_4_);
+              fVar20 = I_fclamp(auVar44._0_4_ - (float)*(ushort *)local_248._0_8_ * fVar19,fVar20,
+                                auVar44._0_4_);
             }
-            fVar21 = fVar21 * fVar32;
-            local_1f8._4_4_ = (fVar21 * 0.0 + (pDVar10->trans).v[1]) - (pDVar10->trans).v[1];
-            local_1f8._0_4_ = (fVar21 * 0.0 + (pDVar10->trans).v[0]) - (pDVar10->trans).v[0];
-            fStack_1f0 = (fVar21 * 1.0 + (pDVar10->trans).v[2]) - (pDVar10->trans).v[2];
-            fVar21 = auVar34._0_4_;
-            if (uVar14 <= *(byte *)((longlong)&param_1->field20_0xa0 + 0x41)) {
+            fVar20 = fVar20 * fVar31;
+            local_1f8._4_4_ = (fVar20 * 0.0 + (pDVar10->trans).v[1]) - (pDVar10->trans).v[1];
+            local_1f8._0_4_ = (fVar20 * 0.0 + (pDVar10->trans).v[0]) - (pDVar10->trans).v[0];
+            fStack_1f0 = (fVar20 * 1.0 + (pDVar10->trans).v[2]) - (pDVar10->trans).v[2];
+            fVar20 = auVar33._0_4_;
+            if (uVar14 <= *(byte *)((longlong)&pose->field20_0xa0 + 0x41)) {
               uVar9 = uVar14 >> 1;
-              fVar21 = auVar45._0_4_;
+              fVar20 = auVar44._0_4_;
               if ((uVar9 != 0) &&
-                 (fVar21 = (float)*(ushort *)((longlong)&param_1->field20_0xa0 + 0x42) * fVar20,
+                 (fVar20 = (float)*(ushort *)((longlong)&pose->field20_0xa0 + 0x42) * fVar19,
                  uVar9 != 1)) {
                 _X = (float)uVar9;
-                fVar21 = I_fclamp(fVar21,auVar34._0_4_,auVar45._0_4_);
-                fVar21 = powf(_X,fVar21);
+                fVar20 = I_fclamp(fVar20,auVar33._0_4_,auVar44._0_4_);
+                fVar20 = powf(_X,fVar20);
               }
             }
-            local_1e8.v[1] = fVar21 * fVar43;
-            if (((auVar34._0_4_ < local_1e8.v[1]) && (uVar14 == 1)) ||
-               ((local_1e8.v[1] < auVar34._0_4_ && (uVar14 == 0)))) {
-              fVar21 = I_fclamp((float)(int)(param_1->field20_0xa0).vehicle.steerYawAckermannRatio *
-                                fVar35,auVar45._0_4_,auVar47._0_4_);
-              local_1e8.v[1] = local_1e8.v[1] / fVar21;
+            local_1e8.v[1] = fVar20 * fVar42;
+            if (((auVar33._0_4_ < local_1e8.v[1]) && (uVar14 == 1)) ||
+               ((local_1e8.v[1] < auVar33._0_4_ && (uVar14 == 0)))) {
+              fVar20 = I_fclamp((float)(int)(pose->field20_0xa0).vehicle.steerYawAckermannRatio *
+                                fVar34,auVar44._0_4_,auVar46._0_4_);
+              local_1e8.v[1] = local_1e8.v[1] / fVar20;
             }
-            local_1e8.v[2] = (float)auVar34._0_4_;
-            DObjSetLocalTagInternal(param_2,(vec3_t *)local_1f8,&local_1e8,(int)local_270);
+            local_1e8.v[2] = (float)auVar33._0_4_;
+            DObjSetLocalTagInternal(obj,(vec3_t *)local_1f8,&local_1e8,(int)local_270);
           }
           uVar12 = (ulonglong)(uint)local_274;
           uVar11 = _local_218;
@@ -354,341 +352,339 @@ LAB_141d3774d:
                              "( static_cast<int>( wheelBoneIndex ) ) = %i");
         }
         local_248._0_8_ = local_248._0_8_ + 2;
-        uVar19 = (ulonglong)(uVar14 + 1);
-        uVar18 = uVar18 + 1;
-      } while ((longlong)uVar18 < (longlong)_local_228);
+        uVar18 = (ulonglong)(uVar14 + 1);
+        uVar17 = uVar17 + 1;
+      } while ((longlong)uVar17 < (longlong)_local_228);
     }
     lVar7 = 2;
-    bVar13 = (param_1->field20_0xa0).player.animCtrl;
+    bVar13 = (pose->field20_0xa0).player.animCtrl;
     if ((bVar13 < 0xfe) &&
-       (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = _local_258, iVar4 != 0
-       )) {
-      local_258._4_4_ = auVar34._0_4_;
-      local_258._0_4_ = fVar43;
-      uStack_250._4_4_ = auVar44._12_4_;
-      uStack_250._0_4_ = auVar34._0_4_;
+       (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = _local_258, iVar4 != 0))
+    {
+      local_258._4_4_ = auVar33._0_4_;
+      local_258._0_4_ = fVar42;
+      uStack_250._4_4_ = auVar43._12_4_;
+      uStack_250._0_4_ = auVar33._0_4_;
       DObjSetLocalTagInternal
-                (param_2,&vec3_origin,(vec3_t *)local_258,
-                 (uint)(param_1->field20_0xa0).player.animCtrl);
+                (obj,&vec3_origin,(vec3_t *)local_258,(uint)(pose->field20_0xa0).player.animCtrl);
     }
     this = local_268;
     if (local_268 == (CgVehicleSystem *)0x0) {
       return;
     }
-    puVar16 = (ushort *)((longlong)&param_1->field20_0xa0 + 0x60);
+    puVar15 = (ushort *)((longlong)&pose->field20_0xa0 + 0x60);
     do {
-      if (*puVar16 != 0) {
+      if (*puVar15 != 0) {
         CgVehicleSystem::TreadBoneAnimDoPose
-                  (this,*puVar16,(tmat43_t<vec3_t> *)local_188,param_2,param_3);
+                  (this,*puVar15,(tmat43_t<vec3_t> *)local_188,obj,partBits);
       }
-      puVar16 = puVar16 + 1;
+      puVar15 = puVar15 + 1;
       lVar7 = lVar7 + -1;
-      param_1 = (cpose_t *)_local_238;
+      pose = (cpose_t *)_local_238;
     } while (lVar7 != 0);
   }
   else if (uVar8 == '\x01') {
-    uVar33 = auVar34._0_4_;
-    if ((param_1->field20_0xa0).turret.useOnVehicleAngles == false) {
-      fVar43 = 1.0;
-      local_258._4_4_ = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x22) * fVar35;
-      fVar32 = (float)*(ushort *)((longlong)&param_1->field20_0xa0 + 0x1a) * 1.5259022e-05 * 2.0 -
-               1.0;
-      local_274 = (float)*(ushort *)((longlong)&param_1->field20_0xa0 + 0x1c) * 1.5259022e-05 * 2.0
-                  - 1.0;
-      local_270 = (float)*(ushort *)((longlong)&param_1->field20_0xa0 + 0x1e) * 1.5259022e-05 * 2.0
-                  - 1.0;
-      local_258._0_4_ = uVar33;
-      auVar46 = _local_258;
-      uStack_250._4_4_ = auVar44._12_4_;
-      local_258 = auVar46._0_8_;
-      uStack_250._0_4_ = uVar33;
-      local_218 = fVar32;
-      uVar33 = local_128._16_4_;
-      uVar36 = local_128._20_4_;
-      uVar37 = local_128._24_4_;
-      uVar38 = local_128._28_4_;
-      uVar39 = local_128._0_4_;
-      uVar40 = local_128._4_4_;
-      uVar41 = local_128._8_4_;
-      uVar42 = local_128._12_4_;
+    uVar32 = auVar33._0_4_;
+    if ((pose->field20_0xa0).turret.useOnVehicleAngles == false) {
+      fVar42 = 1.0;
+      local_258._4_4_ = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x22) * fVar34;
+      fVar31 = (float)*(ushort *)((longlong)&pose->field20_0xa0 + 0x1a) * 1.5259022e-05 * 2.0 - 1.0;
+      local_274 = (float)*(ushort *)((longlong)&pose->field20_0xa0 + 0x1c) * 1.5259022e-05 * 2.0 -
+                  1.0;
+      local_270 = (float)*(ushort *)((longlong)&pose->field20_0xa0 + 0x1e) * 1.5259022e-05 * 2.0 -
+                  1.0;
+      local_258._0_4_ = uVar32;
+      auVar45 = _local_258;
+      uStack_250._4_4_ = auVar43._12_4_;
+      local_258 = auVar45._0_8_;
+      uStack_250._0_4_ = uVar32;
+      local_218 = fVar31;
+      uVar32 = local_128._16_4_;
+      uVar35 = local_128._20_4_;
+      uVar36 = local_128._24_4_;
+      uVar37 = local_128._28_4_;
+      uVar38 = local_128._0_4_;
+      uVar39 = local_128._4_4_;
+      uVar40 = local_128._8_4_;
+      uVar41 = local_128._12_4_;
       do {
-        bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + uVar19 + 0x26);
-        bVar1 = *(byte *)((longlong)&param_1->field20_0xa0 + uVar19 + 0x25);
-        bVar2 = *(byte *)((longlong)&param_1->field20_0xa0 + uVar19 + 0x24);
-        if ((bVar13 < 0xfe) &&
-           (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), iVar4 != 0)) {
+        bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + uVar18 + 0x26);
+        bVar1 = *(byte *)((longlong)&pose->field20_0xa0 + uVar18 + 0x25);
+        bVar2 = *(byte *)((longlong)&pose->field20_0xa0 + uVar18 + 0x24);
+        if ((bVar13 < 0xfe) && (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), iVar4 != 0)
+           ) {
           lVar7 = (ulonglong)bVar13 * 0x20;
-          auVar29._4_8_ = local_1c8._4_8_;
-          auVar29._0_4_ = *(undefined4 *)(lVar7 + 0x10 + local_208._0_8_);
-          auVar29._12_4_ = 0;
-          auVar44 = vinsertps_avx(auVar29,ZEXT416(*(uint *)(lVar7 + 0x14 + local_208._0_8_)),0x10);
-          local_1c8 = vinsertps_avx(auVar44,ZEXT416(*(uint *)(lVar7 + 0x18 + local_208._0_8_)),0x20)
+          auVar28._4_8_ = local_1c8._4_8_;
+          auVar28._0_4_ = *(undefined4 *)(lVar7 + 0x10 + local_208._0_8_);
+          auVar28._12_4_ = 0;
+          auVar43 = vinsertps_avx(auVar28,ZEXT416(*(uint *)(lVar7 + 0x14 + local_208._0_8_)),0x10);
+          local_1c8 = vinsertps_avx(auVar43,ZEXT416(*(uint *)(lVar7 + 0x18 + local_208._0_8_)),0x20)
           ;
-          auVar44 = vshufps_avx(local_1c8,local_1c8,0xaa);
-          auVar46 = vshufps_avx(local_1c8,local_1c8,0x55);
-          auVar48 = vshufps_avx(local_1c8,local_1c8,0);
+          auVar43 = vshufps_avx(local_1c8,local_1c8,0xaa);
+          auVar45 = vshufps_avx(local_1c8,local_1c8,0x55);
+          auVar47 = vshufps_avx(local_1c8,local_1c8,0);
+          auVar21._0_4_ =
+               auVar47._0_4_ * auVar44._0_4_ +
+               auVar45._0_4_ * auVar46._0_4_ + auVar43._0_4_ * auVar48._0_4_;
+          auVar21._4_4_ =
+               auVar47._4_4_ * auVar44._4_4_ +
+               auVar45._4_4_ * auVar46._4_4_ + auVar43._4_4_ * auVar48._4_4_;
+          auVar21._8_4_ =
+               auVar47._8_4_ * auVar44._8_4_ +
+               auVar45._8_4_ * auVar46._8_4_ + auVar43._8_4_ * auVar48._8_4_;
+          auVar21._12_4_ =
+               auVar47._12_4_ * auVar44._12_4_ +
+               auVar45._12_4_ * auVar46._12_4_ + auVar43._12_4_ * auVar48._12_4_;
+          auVar43 = vshufps_avx(auVar21,auVar21,0xaa);
+          auVar45 = vshufps_avx(auVar21,auVar21,0x55);
+          auVar47 = vshufps_avx(auVar21,auVar21,0);
           auVar22._0_4_ =
-               auVar48._0_4_ * auVar45._0_4_ +
-               auVar46._0_4_ * auVar47._0_4_ + auVar44._0_4_ * auVar49._0_4_;
+               (float)uVar38 * auVar47._0_4_ +
+               (float)uVar32 * auVar45._0_4_ + auVar49._0_4_ * auVar43._0_4_;
           auVar22._4_4_ =
-               auVar48._4_4_ * auVar45._4_4_ +
-               auVar46._4_4_ * auVar47._4_4_ + auVar44._4_4_ * auVar49._4_4_;
+               (float)uVar39 * auVar47._4_4_ +
+               (float)uVar35 * auVar45._4_4_ + auVar49._4_4_ * auVar43._4_4_;
           auVar22._8_4_ =
-               auVar48._8_4_ * auVar45._8_4_ +
-               auVar46._8_4_ * auVar47._8_4_ + auVar44._8_4_ * auVar49._8_4_;
+               (float)uVar40 * auVar47._8_4_ +
+               (float)uVar36 * auVar45._8_4_ + auVar49._8_4_ * auVar43._8_4_;
           auVar22._12_4_ =
-               auVar48._12_4_ * auVar45._12_4_ +
-               auVar46._12_4_ * auVar47._12_4_ + auVar44._12_4_ * auVar49._12_4_;
-          auVar44 = vshufps_avx(auVar22,auVar22,0xaa);
-          auVar46 = vshufps_avx(auVar22,auVar22,0x55);
-          auVar48 = vshufps_avx(auVar22,auVar22,0);
-          auVar23._0_4_ =
-               (float)uVar39 * auVar48._0_4_ +
-               (float)uVar33 * auVar46._0_4_ + auVar50._0_4_ * auVar44._0_4_;
-          auVar23._4_4_ =
-               (float)uVar40 * auVar48._4_4_ +
-               (float)uVar36 * auVar46._4_4_ + auVar50._4_4_ * auVar44._4_4_;
-          auVar23._8_4_ =
-               (float)uVar41 * auVar48._8_4_ +
-               (float)uVar37 * auVar46._8_4_ + auVar50._8_4_ * auVar44._8_4_;
-          auVar23._12_4_ =
-               (float)uVar42 * auVar48._12_4_ +
-               (float)uVar38 * auVar46._12_4_ + auVar50._12_4_ * auVar44._12_4_;
-          _local_1f8 = vsubps_avx(auVar23,local_1c8);
-          DObjSetLocalTagInternal(param_2,(vec3_t *)local_1f8,(vec3_t *)local_258,(uint)bVar13);
+               (float)uVar41 * auVar47._12_4_ +
+               (float)uVar37 * auVar45._12_4_ + auVar49._12_4_ * auVar43._12_4_;
+          _local_1f8 = vsubps_avx(auVar22,local_1c8);
+          DObjSetLocalTagInternal(obj,(vec3_t *)local_1f8,(vec3_t *)local_258,(uint)bVar13);
         }
-        if ((bVar1 < 0xfe) &&
-           (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar1), iVar4 != 0)) {
+        if ((bVar1 < 0xfe) && (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar1), iVar4 != 0))
+        {
           pDVar10 = (DObjAnimMat *)((ulonglong)bVar1 * 0x20 + local_208._0_8_);
-          local_220 = auVar34._0_4_;
-          auVar30._4_8_ = local_1d8._4_8_;
-          auVar30._0_4_ = (pDVar10->trans).v[0];
-          auVar30._12_4_ = 0;
-          auVar44 = vinsertps_avx(auVar30,ZEXT416((uint)(pDVar10->trans).v[1]),0x10);
-          _local_1d8 = vinsertps_avx(auVar44,ZEXT416((uint)(pDVar10->trans).v[2]),0x20);
-          auVar44 = vshufps_avx(_local_1d8,_local_1d8,0xaa);
-          auVar46 = vshufps_avx(_local_1d8,_local_1d8,0x55);
-          auVar48 = vshufps_avx(_local_1d8,_local_1d8,0);
+          local_220 = auVar33._0_4_;
+          auVar29._4_8_ = local_1d8._4_8_;
+          auVar29._0_4_ = (pDVar10->trans).v[0];
+          auVar29._12_4_ = 0;
+          auVar43 = vinsertps_avx(auVar29,ZEXT416((uint)(pDVar10->trans).v[1]),0x10);
+          _local_1d8 = vinsertps_avx(auVar43,ZEXT416((uint)(pDVar10->trans).v[2]),0x20);
+          auVar43 = vshufps_avx(_local_1d8,_local_1d8,0xaa);
+          auVar45 = vshufps_avx(_local_1d8,_local_1d8,0x55);
+          auVar47 = vshufps_avx(_local_1d8,_local_1d8,0);
+          auVar23._0_4_ =
+               auVar47._0_4_ * auVar44._0_4_ +
+               auVar45._0_4_ * auVar46._0_4_ + auVar43._0_4_ * auVar48._0_4_;
+          auVar23._4_4_ =
+               auVar47._4_4_ * auVar44._4_4_ +
+               auVar45._4_4_ * auVar46._4_4_ + auVar43._4_4_ * auVar48._4_4_;
+          auVar23._8_4_ =
+               auVar47._8_4_ * auVar44._8_4_ +
+               auVar45._8_4_ * auVar46._8_4_ + auVar43._8_4_ * auVar48._8_4_;
+          auVar23._12_4_ =
+               auVar47._12_4_ * auVar44._12_4_ +
+               auVar45._12_4_ * auVar46._12_4_ + auVar43._12_4_ * auVar48._12_4_;
+          auVar43 = vshufps_avx(auVar23,auVar23,0xaa);
+          auVar45 = vshufps_avx(auVar23,auVar23,0x55);
+          auVar47 = vshufps_avx(auVar23,auVar23,0);
           auVar24._0_4_ =
-               auVar48._0_4_ * auVar45._0_4_ +
-               auVar46._0_4_ * auVar47._0_4_ + auVar44._0_4_ * auVar49._0_4_;
+               (float)uVar38 * auVar47._0_4_ +
+               (float)uVar32 * auVar45._0_4_ + auVar49._0_4_ * auVar43._0_4_;
           auVar24._4_4_ =
-               auVar48._4_4_ * auVar45._4_4_ +
-               auVar46._4_4_ * auVar47._4_4_ + auVar44._4_4_ * auVar49._4_4_;
+               (float)uVar39 * auVar47._4_4_ +
+               (float)uVar35 * auVar45._4_4_ + auVar49._4_4_ * auVar43._4_4_;
           auVar24._8_4_ =
-               auVar48._8_4_ * auVar45._8_4_ +
-               auVar46._8_4_ * auVar47._8_4_ + auVar44._8_4_ * auVar49._8_4_;
+               (float)uVar40 * auVar47._8_4_ +
+               (float)uVar36 * auVar45._8_4_ + auVar49._8_4_ * auVar43._8_4_;
           auVar24._12_4_ =
-               auVar48._12_4_ * auVar45._12_4_ +
-               auVar46._12_4_ * auVar47._12_4_ + auVar44._12_4_ * auVar49._12_4_;
-          auVar44 = vshufps_avx(auVar24,auVar24,0xaa);
-          auVar46 = vshufps_avx(auVar24,auVar24,0x55);
-          auVar48 = vshufps_avx(auVar24,auVar24,0);
-          auVar25._0_4_ =
-               (float)uVar39 * auVar48._0_4_ +
-               (float)uVar33 * auVar46._0_4_ + auVar50._0_4_ * auVar44._0_4_;
-          auVar25._4_4_ =
-               (float)uVar40 * auVar48._4_4_ +
-               (float)uVar36 * auVar46._4_4_ + auVar50._4_4_ * auVar44._4_4_;
-          auVar25._8_4_ =
-               (float)uVar41 * auVar48._8_4_ +
-               (float)uVar37 * auVar46._8_4_ + auVar50._8_4_ * auVar44._8_4_;
-          auVar25._12_4_ =
-               (float)uVar42 * auVar48._12_4_ +
-               (float)uVar38 * auVar46._12_4_ + auVar50._12_4_ * auVar44._12_4_;
-          _local_1f8 = vsubps_avx(auVar25,_local_1d8);
+               (float)uVar41 * auVar47._12_4_ +
+               (float)uVar37 * auVar45._12_4_ + auVar49._12_4_ * auVar43._12_4_;
+          _local_1f8 = vsubps_avx(auVar24,_local_1d8);
           local_228 = (float)local_220;
           fStack_224 = (float)local_220;
           LocalConvertQuatToMat(pDVar10,&local_158);
-          local_228 = (local_274 * (float)local_158._4_4_ + fVar32 * (float)local_158._0_4_) *
-                      (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x20) * fVar35 +
+          local_228 = (local_274 * (float)local_158._4_4_ + fVar31 * (float)local_158._0_4_) *
+                      (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x20) * fVar34 +
                       local_228;
-          DObjSetLocalTagInternal(param_2,(vec3_t *)local_1f8,(vec3_t *)&local_228,(uint)bVar1);
+          DObjSetLocalTagInternal(obj,(vec3_t *)local_1f8,(vec3_t *)&local_228,(uint)bVar1);
         }
-        if ((bVar2 < 0xfe) &&
-           (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar2), iVar4 != 0)) {
-          pvVar15 = (vec4_t *)((ulonglong)bVar2 * 0x20 + local_208._0_8_);
-          local_230 = auVar34._0_4_;
+        if ((bVar2 < 0xfe) && (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar2), iVar4 != 0))
+        {
+          quat = (vec4_t *)((ulonglong)bVar2 * 0x20 + local_208._0_8_);
+          local_230 = auVar33._0_4_;
           fStack_234 = (float)local_230;
           local_238 = (float)local_230;
-          auVar31._4_8_ = local_248._4_8_;
-          auVar31._0_4_ = pvVar15[1].v[0];
-          auVar31._12_4_ = 0;
-          auVar44 = vinsertps_avx(auVar31,ZEXT416(*(uint *)((longlong)pvVar15 + 0x14)),0x10);
-          local_248 = vinsertps_avx(auVar44,ZEXT416(*(uint *)((longlong)pvVar15 + 0x18)),0x20);
-          auVar44 = vshufps_avx(local_248,local_248,0xaa);
-          auVar46 = vshufps_avx(local_248,local_248,0x55);
-          auVar48 = vshufps_avx(local_248,local_248,0);
+          auVar30._4_8_ = local_248._4_8_;
+          auVar30._0_4_ = quat[1].v[0];
+          auVar30._12_4_ = 0;
+          auVar43 = vinsertps_avx(auVar30,ZEXT416(*(uint *)((longlong)quat + 0x14)),0x10);
+          local_248 = vinsertps_avx(auVar43,ZEXT416(*(uint *)((longlong)quat + 0x18)),0x20);
+          auVar43 = vshufps_avx(local_248,local_248,0xaa);
+          auVar45 = vshufps_avx(local_248,local_248,0x55);
+          auVar47 = vshufps_avx(local_248,local_248,0);
+          auVar25._0_4_ =
+               auVar47._0_4_ * auVar44._0_4_ +
+               auVar45._0_4_ * auVar46._0_4_ + auVar43._0_4_ * auVar48._0_4_;
+          auVar25._4_4_ =
+               auVar47._4_4_ * auVar44._4_4_ +
+               auVar45._4_4_ * auVar46._4_4_ + auVar43._4_4_ * auVar48._4_4_;
+          auVar25._8_4_ =
+               auVar47._8_4_ * auVar44._8_4_ +
+               auVar45._8_4_ * auVar46._8_4_ + auVar43._8_4_ * auVar48._8_4_;
+          auVar25._12_4_ =
+               auVar47._12_4_ * auVar44._12_4_ +
+               auVar45._12_4_ * auVar46._12_4_ + auVar43._12_4_ * auVar48._12_4_;
+          auVar43 = vshufps_avx(auVar25,auVar25,0xaa);
+          auVar45 = vshufps_avx(auVar25,auVar25,0x55);
+          auVar47 = vshufps_avx(auVar25,auVar25,0);
           auVar26._0_4_ =
-               auVar48._0_4_ * auVar45._0_4_ +
-               auVar46._0_4_ * auVar47._0_4_ + auVar44._0_4_ * auVar49._0_4_;
+               (float)uVar38 * auVar47._0_4_ +
+               (float)uVar32 * auVar45._0_4_ + auVar49._0_4_ * auVar43._0_4_;
           auVar26._4_4_ =
-               auVar48._4_4_ * auVar45._4_4_ +
-               auVar46._4_4_ * auVar47._4_4_ + auVar44._4_4_ * auVar49._4_4_;
+               (float)uVar39 * auVar47._4_4_ +
+               (float)uVar35 * auVar45._4_4_ + auVar49._4_4_ * auVar43._4_4_;
           auVar26._8_4_ =
-               auVar48._8_4_ * auVar45._8_4_ +
-               auVar46._8_4_ * auVar47._8_4_ + auVar44._8_4_ * auVar49._8_4_;
+               (float)uVar40 * auVar47._8_4_ +
+               (float)uVar36 * auVar45._8_4_ + auVar49._8_4_ * auVar43._8_4_;
           auVar26._12_4_ =
-               auVar48._12_4_ * auVar45._12_4_ +
-               auVar46._12_4_ * auVar47._12_4_ + auVar44._12_4_ * auVar49._12_4_;
-          auVar44 = vshufps_avx(auVar26,auVar26,0xaa);
-          auVar46 = vshufps_avx(auVar26,auVar26,0x55);
-          auVar48 = vshufps_avx(auVar26,auVar26,0);
-          auVar27._0_4_ =
-               (float)uVar39 * auVar48._0_4_ +
-               (float)uVar33 * auVar46._0_4_ + auVar50._0_4_ * auVar44._0_4_;
-          auVar27._4_4_ =
-               (float)uVar40 * auVar48._4_4_ +
-               (float)uVar36 * auVar46._4_4_ + auVar50._4_4_ * auVar44._4_4_;
-          auVar27._8_4_ =
-               (float)uVar41 * auVar48._8_4_ +
-               (float)uVar37 * auVar46._8_4_ + auVar50._8_4_ * auVar44._8_4_;
-          auVar27._12_4_ =
-               (float)uVar42 * auVar48._12_4_ +
-               (float)uVar38 * auVar46._12_4_ + auVar50._12_4_ * auVar44._12_4_;
-          _local_1f8 = vsubps_avx(auVar27,local_248);
-          LocalConvertQuatToMat((DObjAnimMat *)&pvVar15->_s_1,&local_158);
-          QuatToAxis(pvVar15,&local_128);
+               (float)uVar41 * auVar47._12_4_ +
+               (float)uVar37 * auVar45._12_4_ + auVar49._12_4_ * auVar43._12_4_;
+          _local_1f8 = vsubps_avx(auVar26,local_248);
+          LocalConvertQuatToMat((DObjAnimMat *)&quat->_s_1,&local_158);
+          QuatToAxis(quat,&local_128);
           AxisToAngles(&local_128,(vec3_t *)&local_238);
-          fVar32 = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x20) * fVar35;
-          fVar20 = I_fclamp(local_274 * (float)local_158._16_4_ +
-                            local_218 * (float)local_158._12_4_ + local_270,-1.0,fVar43);
-          local_230 = (float)local_230 - fVar20 * fVar32;
-          DObjSetLocalTagInternal(param_2,(vec3_t *)local_1f8,(vec3_t *)&local_238,(uint)bVar2);
-          fVar32 = local_218;
+          fVar31 = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x20) * fVar34;
+          fVar19 = I_fclamp(local_274 * (float)local_158._16_4_ +
+                            local_218 * (float)local_158._12_4_ + local_270,-1.0,fVar42);
+          local_230 = (float)local_230 - fVar19 * fVar31;
+          DObjSetLocalTagInternal(obj,(vec3_t *)local_1f8,(vec3_t *)&local_238,(uint)bVar2);
+          fVar31 = local_218;
         }
-        uVar19 = uVar19 + 3;
-      } while ((longlong)uVar19 < 0x18);
+        uVar18 = uVar18 + 3;
+      } while ((longlong)uVar18 < 0x18);
     }
     else {
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x2e);
-      local_220 = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x1a) * fVar35;
-      fStack_224 = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x1c) * fVar35;
-      local_228 = (float)uVar33;
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x2e);
+      local_220 = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x1a) * fVar34;
+      fStack_224 = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x1c) * fVar34;
+      local_228 = (float)uVar32;
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
-        local_248._4_4_ = auVar34._0_4_;
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,(vec3_t *)&local_228,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,(vec3_t *)&local_228,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x2f);
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x2f);
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
-        local_248._4_4_ = auVar34._0_4_;
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,(vec3_t *)&local_228,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,(vec3_t *)&local_228,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x30);
-      local_230 = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x22) * fVar35;
-      fStack_234 = (float)auVar34._0_4_;
-      local_238 = (float)auVar34._0_4_;
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x30);
+      local_230 = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x22) * fVar34;
+      fStack_234 = (float)auVar33._0_4_;
+      local_238 = (float)auVar33._0_4_;
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
-        local_248._4_4_ = auVar34._0_4_;
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,(vec3_t *)&local_238,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,(vec3_t *)&local_238,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x31);
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x31);
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
         local_230 = -(float)local_230;
-        local_248._4_4_ = auVar34._0_4_;
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,(vec3_t *)&local_238,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,(vec3_t *)&local_238,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x34);
-      local_208.v[2] = (float)(int)*(short *)((longlong)&param_1->field20_0xa0 + 0x1e) * fVar35;
-      local_208.v[1] = (float)auVar34._0_4_;
-      local_208.v[0] = (float)auVar34._0_4_;
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x34);
+      local_208.v[2] = (float)(int)*(short *)((longlong)&pose->field20_0xa0 + 0x1e) * fVar34;
+      local_208.v[1] = (float)auVar33._0_4_;
+      local_208.v[0] = (float)auVar33._0_4_;
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
-        local_248._4_4_ = auVar34._0_4_;
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,&local_208,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,&local_208,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x35);
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x35);
       if ((bVar13 < 0xfe) &&
-         (iVar4 = DObjSetRotTransIndex(param_2,param_3,(uint)bVar13), auVar44 = local_248,
-         iVar4 != 0)) {
-        local_248._4_4_ = auVar34._0_4_;
+         (iVar4 = DObjSetRotTransIndex(obj,partBits,(uint)bVar13), auVar43 = local_248, iVar4 != 0))
+      {
+        local_248._4_4_ = auVar33._0_4_;
         local_248._0_4_ = local_248._4_4_;
-        local_248._12_4_ = auVar44._12_4_;
+        local_248._12_4_ = auVar43._12_4_;
         local_248._8_4_ = local_248._4_4_;
-        DObjSetLocalTagInternal(param_2,(vec3_t *)local_248,&local_208,(uint)bVar13);
+        DObjSetLocalTagInternal(obj,(vec3_t *)local_248,&local_208,(uint)bVar13);
       }
-      bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + 0x24);
+      bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + 0x24);
       uVar14 = (uint)bVar13;
-      if ((uint)bVar13 < (uint)param_2->numClientBones + (uint)param_2->numBones) {
-        psVar17 = (short *)((longlong)&param_1->field20_0xa0 + 0x3c);
-        local_248._0_8_ = psVar17;
-        uVar12 = uVar19;
+      if ((uint)bVar13 < (uint)obj->numClientBones + (uint)obj->numBones) {
+        psVar16 = (short *)((longlong)&pose->field20_0xa0 + 0x3c);
+        local_248._0_8_ = psVar16;
+        uVar12 = uVar18;
         do {
-          iVar4 = DObjSetRotTransIndex(param_2,param_3,uVar14);
-          auVar44 = _local_1d8;
+          iVar4 = DObjSetRotTransIndex(obj,partBits,uVar14);
+          auVar43 = _local_1d8;
           if (iVar4 == 0) break;
-          local_210 = auVar34._0_4_;
-          fStack_214 = (float)(int)*psVar17 * fVar35;
+          local_210 = auVar33._0_4_;
+          fStack_214 = (float)(int)*psVar16 * fVar34;
           local_218 = (float)local_210;
           local_1d8._4_4_ = local_210;
           local_1d8._0_4_ = local_210;
-          uStack_1cc = auVar44._12_4_;
+          uStack_1cc = auVar43._12_4_;
           fStack_1d0 = (float)local_210;
-          DObjSetLocalTagInternal(param_2,(vec3_t *)local_1d8,(vec3_t *)&local_218,uVar14);
-          bVar13 = *(byte *)((longlong)&param_1->field20_0xa0 + uVar19 + 0x68);
+          DObjSetLocalTagInternal(obj,(vec3_t *)local_1d8,(vec3_t *)&local_218,uVar14);
+          bVar13 = *(byte *)((longlong)&pose->field20_0xa0 + uVar18 + 0x68);
           uVar14 = (uint)bVar13;
-          if ((uint)bVar13 < (uint)param_2->numClientBones + (uint)param_2->numBones) {
-            psVar17 = (short *)((longlong)&param_1->field20_0xa0 + uVar19 * 2 + 0x56);
-            uVar18 = uVar19;
+          if ((uint)bVar13 < (uint)obj->numClientBones + (uint)obj->numBones) {
+            psVar16 = (short *)((longlong)&pose->field20_0xa0 + uVar18 * 2 + 0x56);
+            uVar17 = uVar18;
             do {
-              iVar4 = DObjSetRotTransIndex(param_2,param_3,uVar14);
-              auVar46 = local_1c8;
-              auVar44 = _local_258;
-              uVar19 = uVar18;
+              iVar4 = DObjSetRotTransIndex(obj,partBits,uVar14);
+              auVar45 = local_1c8;
+              auVar43 = _local_258;
+              uVar18 = uVar17;
               if (iVar4 == 0) break;
-              local_1c8._0_4_ = (float)(int)psVar17[-0xb] * fVar35;
-              auVar48 = local_1c8;
-              local_1c8._12_4_ = auVar46._12_4_;
-              local_1c8._0_8_ = auVar48._0_8_;
-              local_1c8._8_4_ = (float)(int)*psVar17 * fVar35;
-              local_258._4_4_ = auVar34._0_4_;
+              local_1c8._0_4_ = (float)(int)psVar16[-0xb] * fVar34;
+              auVar47 = local_1c8;
+              local_1c8._12_4_ = auVar45._12_4_;
+              local_1c8._0_8_ = auVar47._0_8_;
+              local_1c8._8_4_ = (float)(int)*psVar16 * fVar34;
+              local_258._4_4_ = auVar33._0_4_;
               local_1c8._4_4_ = local_258._4_4_;
               local_258._0_4_ = local_258._4_4_;
-              uStack_250._4_4_ = auVar44._12_4_;
+              uStack_250._4_4_ = auVar43._12_4_;
               uStack_250._0_4_ = local_258._4_4_;
-              DObjSetLocalTagInternal(param_2,(vec3_t *)local_258,(vec3_t *)local_1c8,uVar14);
-              uVar19 = uVar18 + 1;
-              psVar17 = psVar17 + 1;
-              uVar14 = (uint)*(byte *)((longlong)&param_1->field20_0xa0 + uVar18 + 0x69);
-              uVar18 = uVar19;
-            } while (uVar14 < (uint)param_2->numClientBones + (uint)param_2->numBones);
-            psVar17 = (short *)local_248._0_8_;
+              DObjSetLocalTagInternal(obj,(vec3_t *)local_258,(vec3_t *)local_1c8,uVar14);
+              uVar18 = uVar17 + 1;
+              psVar16 = psVar16 + 1;
+              uVar14 = (uint)*(byte *)((longlong)&pose->field20_0xa0 + uVar17 + 0x69);
+              uVar17 = uVar18;
+            } while (uVar14 < (uint)obj->numClientBones + (uint)obj->numBones);
+            psVar16 = (short *)local_248._0_8_;
           }
-          psVar17 = psVar17 + 1;
-          uVar19 = uVar19 + 1;
-          local_248._0_8_ = psVar17;
-          uVar14 = (uint)*(byte *)((longlong)&param_1->field20_0xa0 + uVar12 + 0x25);
+          psVar16 = psVar16 + 1;
+          uVar18 = uVar18 + 1;
+          local_248._0_8_ = psVar16;
+          uVar14 = (uint)*(byte *)((longlong)&pose->field20_0xa0 + uVar12 + 0x25);
           uVar12 = uVar12 + 1;
-        } while (uVar14 < (uint)param_2->numClientBones + (uint)param_2->numBones);
+        } while (uVar14 < (uint)obj->numClientBones + (uint)obj->numBones);
       }
     }
   }
   if (local_268 != (CgVehicleSystem *)0x0) {
-    CgVehicleAnimSystem::DoPose(&local_268->m_vehicleAnimSystem,param_2,param_1,param_3);
+    CgVehicleAnimSystem::DoPose(&local_268->m_vehicleAnimSystem,obj,pose,partBits);
   }
   return;
 }
@@ -714,7 +710,7 @@ LAB_141d3774d:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl CG_Pose_DoTurretControllers(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   uchar uVar1;
@@ -755,56 +751,55 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  fVar25 = (param_1->field20_0xa0).actor.height;
+  fVar25 = (pose->field20_0xa0).actor.height;
   fVar23 = 0.0027777778;
   fVar24 = 0.5;
   auVar22 = ZEXT464(0x43b40000);
   auVar21 = ZEXT1264(ZEXT812(0));
-  if ((param_1->field20_0xa0).turret.remoteTurret == false) {
-    if ((param_1->field20_0xa0).turret.playerUsing == false) {
-      fVar5 = (param_1->field20_0xa0).actor.pitch;
-      fVar14 = (param_1->field20_0xa0).actor.roll;
-      auVar11 = vpcmpeqd_avx(ZEXT116((param_1->field20_0xa0).turret.worldSpaceTransform),ZEXT416(0))
-      ;
+  if ((pose->field20_0xa0).turret.remoteTurret == false) {
+    if ((pose->field20_0xa0).turret.playerUsing == false) {
+      fVar5 = (pose->field20_0xa0).actor.pitch;
+      fVar14 = (pose->field20_0xa0).actor.roll;
+      auVar11 = vpcmpeqd_avx(ZEXT116((pose->field20_0xa0).turret.worldSpaceTransform),ZEXT416(0));
       auVar11 = vblendvps_avx(ZEXT416((uint)(fVar5 - fVar25)),ZEXT416((uint)fVar5),auVar11);
       auVar16 = ZEXT1664(auVar11);
       cVar4 = '\0';
     }
     else {
-      if ((param_1->field20_0xa0).turret.useOnVehicleAngles == false) {
-        if ((param_1->field20_0xa0).player.control == (clientControllers_t *)0x0) {
+      if ((pose->field20_0xa0).turret.useOnVehicleAngles == false) {
+        if ((pose->field20_0xa0).player.control == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x2ce,
                              ASSERT_TYPE_ASSERT,"(pose->turret.viewAngles)","%s");
         }
-        pcVar2 = (param_1->field20_0xa0).player.control;
+        pcVar2 = (pose->field20_0xa0).player.control;
         local_1b0[0]._0_4_ = pcVar2->angles[0].v[0];
         local_1b0[0]._4_4_ = pcVar2->angles[0].v[1];
         local_1b0[0]._8_4_ = pcVar2->angles[0].v[2];
       }
       else {
-        local_1b0[0]._0_4_ = (param_1->field20_0xa0).actor.pitch;
-        local_1b0[0]._4_4_ = (param_1->field20_0xa0).actor.roll;
+        local_1b0[0]._0_4_ = (pose->field20_0xa0).actor.pitch;
+        local_1b0[0]._4_4_ = (pose->field20_0xa0).actor.roll;
         local_1b0[0].v[2] = 0.0;
       }
-      if ((param_1->field20_0xa0).turret.worldSpaceTransform == false) {
-        cVar4 = (param_1->field20_0xa0).turret.playerUsing;
-        fVar5 = ((float)local_1b0[0]._0_4_ - (param_1->angles).v[0]) * 0.0027777778;
+      if ((pose->field20_0xa0).turret.worldSpaceTransform == false) {
+        cVar4 = (pose->field20_0xa0).turret.playerUsing;
+        fVar5 = ((float)local_1b0[0]._0_4_ - (pose->angles).v[0]) * 0.0027777778;
         auVar13._0_12_ = ZEXT812(0);
         auVar13._12_4_ = 0;
         auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar5 + 0.5)),1);
-        fVar14 = ((float)local_1b0[0]._4_4_ - (param_1->angles).v[1]) * 0.0027777778;
+        fVar14 = ((float)local_1b0[0]._4_4_ - (pose->angles).v[1]) * 0.0027777778;
         auVar13 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 + 0.5)),1);
         auVar16 = ZEXT464((uint)((fVar5 - auVar11._0_4_) * 360.0));
         fVar14 = (fVar14 - auVar13._0_4_) * 360.0;
       }
       else {
-        AnglesToAxis(&param_1->angles,&local_158);
+        AnglesToAxis(&pose->angles,&local_158);
         MatrixTranspose(&local_158,&local_130);
         AnglesToAxis(local_1b0,&local_108);
         MatrixMultiply(&local_108,&local_130,&local_188);
         AxisToAngles(&local_188,(vec3_t *)local_198);
-        cVar4 = (param_1->field20_0xa0).turret.playerUsing;
+        cVar4 = (pose->field20_0xa0).turret.playerUsing;
         auVar16 = ZEXT464((uint)local_198._0_4_);
         fVar25 = 0.0;
         fVar14 = (float)local_198._4_4_;
@@ -824,22 +819,22 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
     local_164 = local_1b0[0]._8_4_;
     local_160 = local_1b0[0]._8_4_;
     local_15c = local_1b0[0]._8_4_;
-    if (((param_1->field20_0xa0).turret.playerUsing == false) ||
-       ((param_1->field20_0xa0).turret.useOnVehicleAngles != false)) {
-      local_1b0[0]._0_4_ = (param_1->field20_0xa0).actor.pitch;
-      local_1b0[0]._4_4_ = (param_1->field20_0xa0).actor.roll;
+    if (((pose->field20_0xa0).turret.playerUsing == false) ||
+       ((pose->field20_0xa0).turret.useOnVehicleAngles != false)) {
+      local_1b0[0]._0_4_ = (pose->field20_0xa0).actor.pitch;
+      local_1b0[0]._4_4_ = (pose->field20_0xa0).actor.roll;
     }
     else {
-      if ((param_1->field20_0xa0).player.control == (clientControllers_t *)0x0) {
+      if ((pose->field20_0xa0).player.control == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x29f,
                            ASSERT_TYPE_ASSERT,"(pose->turret.viewAngles)","%s");
       }
-      pcVar2 = (param_1->field20_0xa0).player.control;
+      pcVar2 = (pose->field20_0xa0).player.control;
       local_1b0[0]._0_4_ = pcVar2->angles[0].v[0];
       local_1b0[0]._4_4_ = pcVar2->angles[0].v[1];
     }
-    AnglesToAxis(&param_1->angles,&local_188);
+    AnglesToAxis(&pose->angles,&local_188);
     auVar19._4_8_ = local_198._4_8_;
     auVar19._0_4_ = local_188._0_4_;
     auVar19._12_4_ = 0;
@@ -899,7 +894,7 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
       auVar8._4_4_ = 0x80000000;
       auVar8._8_4_ = 0x80000000;
       auVar8._12_4_ = 0x80000000;
-      cVar4 = (param_1->field20_0xa0).turret.playerUsing;
+      cVar4 = (pose->field20_0xa0).turret.playerUsing;
       auVar11 = vcmpss_avx(auVar21._0_16_,auVar8,2);
       auVar11 = vblendvps_avx(SUB6416(ZEXT464(0x43870000),0),SUB6416(ZEXT464(0x42b40000),0),auVar11)
       ;
@@ -913,7 +908,7 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
       auVar20 = ZEXT464((uint)(fVar5 * 57.295776 + auVar11._0_4_));
       fVar5 = atan2f((float)local_198._8_4_,
                      SQRT(auVar16._0_4_ * auVar16._0_4_ + auVar18._0_4_ * auVar18._0_4_));
-      cVar4 = (param_1->field20_0xa0).turret.playerUsing;
+      cVar4 = (pose->field20_0xa0).turret.playerUsing;
       auVar11 = vcmpss_avx(auVar21._0_16_,ZEXT416((uint)(fVar5 * -57.295776)),2);
       auVar11 = vblendvps_avx(auVar22._0_16_,auVar21._0_16_,auVar11);
       auVar16 = ZEXT464((uint)(fVar5 * -57.295776 + auVar11._0_4_));
@@ -921,14 +916,14 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
     }
   }
   local_1b0[0]._0_4_ = auVar21._0_4_;
-  if ((cVar4 == '\0') || ((param_1->field20_0xa0).turret.playerViewArms == false)) {
+  if ((cVar4 == '\0') || ((pose->field20_0xa0).turret.playerViewArms == false)) {
     auVar9._4_8_ = SUB128(ZEXT812(0),4);
     auVar9._0_4_ = fVar14 * fVar23 + fVar24;
     auVar9._12_4_ = 0;
     auVar11 = vroundss_avx(ZEXT816(0),auVar9,1);
     auVar11 = vminss_avx(ZEXT416((uint)((fVar14 * fVar23 - auVar11._0_4_) * auVar22._0_4_)),
-                         ZEXT416((uint)(param_1->field20_0xa0).turret.visualYawLimitLeft));
-    auVar6._0_4_ = -(param_1->field20_0xa0).turret.visualYawLimitRight;
+                         ZEXT416((uint)(pose->field20_0xa0).turret.visualYawLimitLeft));
+    auVar6._0_4_ = -(pose->field20_0xa0).turret.visualYawLimitRight;
     auVar6._4_4_ = 0x80000000;
     auVar6._8_4_ = 0x80000000;
     auVar6._12_4_ = 0x80000000;
@@ -938,28 +933,28 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
   local_1b0[0]._4_4_ = local_1b0[0]._0_4_;
   local_1b0[0]._8_4_ = local_1b0[0]._0_4_;
   local_1b0[0]._4_4_ = AngleNormalize360(fVar14);
-  uVar1 = (param_1->field20_0xa0).turret.tagIdx_aim_pivot;
+  uVar1 = (pose->field20_0xa0).turret.tagIdx_aim_pivot;
   if (uVar1 != 0xff) {
     if (uVar1 == 0xfe) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x309,
                          ASSERT_TYPE_ASSERT,"(pose->turret.tagIdx_aim_pivot != 254)","%s");
     }
-    DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).turret.tagIdx_aim_pivot,
-                    &vec3_origin,local_1b0);
+    DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).turret.tagIdx_aim_pivot,&vec3_origin,
+                    local_1b0);
     local_1b0[0]._4_4_ = auVar21._0_4_;
   }
   bVar3 = Com_GameMode_SupportsFeature(TURRET_PITCH_LIMIT_VIEWHANDS_FIX);
   fVar5 = auVar16._0_4_;
-  if (((!bVar3) || ((param_1->field20_0xa0).turret.playerUsing == false)) ||
-     ((param_1->field20_0xa0).turret.playerViewArms == false)) {
+  if (((!bVar3) || ((pose->field20_0xa0).turret.playerUsing == false)) ||
+     ((pose->field20_0xa0).turret.playerViewArms == false)) {
     auVar10._4_8_ = SUB128(ZEXT812(0),4);
     auVar10._0_4_ = fVar5 * fVar23 + fVar24;
     auVar10._12_4_ = 0;
     auVar11 = vroundss_avx(ZEXT816(0),auVar10,1);
     auVar11 = vminss_avx(ZEXT416((uint)((fVar5 * fVar23 - auVar11._0_4_) * auVar22._0_4_)),
-                         ZEXT416((uint)(param_1->field20_0xa0).turret.visualPitchLimitBottom));
-    auVar7._0_4_ = -(param_1->field20_0xa0).turret.visualPitchLimitTop;
+                         ZEXT416((uint)(pose->field20_0xa0).turret.visualPitchLimitBottom));
+    auVar7._0_4_ = -(pose->field20_0xa0).turret.visualPitchLimitTop;
     auVar7._4_4_ = 0x80000000;
     auVar7._8_4_ = 0x80000000;
     auVar7._12_4_ = 0x80000000;
@@ -967,18 +962,17 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
     fVar5 = auVar11._0_4_;
   }
   local_1b0[0]._0_4_ = AngleNormalize360(fVar5);
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).turret.tagIdx_aim,&vec3_origin,
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).turret.tagIdx_aim,&vec3_origin,local_1b0);
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).turret.tagIdx_aim_animated,&vec3_origin,
                   local_1b0);
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).turret.tagIdx_aim_animated,
-                  &vec3_origin,local_1b0);
   local_1b0[0]._4_4_ = auVar21._0_4_;
   local_1b0[0]._0_4_ = fVar25;
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).turret.tagIdx_flash,&vec3_origin,
-                  local_1b0);
-  local_1b0[0]._8_4_ = (param_1->field20_0xa0).turret.barrelRoll;
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).turret.tagIdx_flash,&vec3_origin,local_1b0
+                 );
+  local_1b0[0]._8_4_ = (pose->field20_0xa0).turret.barrelRoll;
   local_1b0[0]._0_4_ = auVar21._0_4_;
   local_1b0[0]._4_4_ = local_1b0[0]._0_4_;
-  DObjSetLocalTag(param_2,param_3,(uint)(param_1->field20_0xa0).turret.tagIdx_barrel,&vec3_origin,
+  DObjSetLocalTag(obj,partBits,(uint)(pose->field20_0xa0).turret.tagIdx_barrel,&vec3_origin,
                   local_1b0);
   return;
 }
@@ -1003,13 +997,13 @@ void __cdecl CG_Pose_DoTurretControllers(cpose_t *param_1,DObj *param_2,DObjPart
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Pose_DoCoverWallControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl CG_Pose_DoCoverWallControllers(cpose_t *pose,DObj *obj,DObjPartBits *setPartBits)
 
 {
   bool bVar1;
+  int gridXCoord;
   int iVar2;
-  int iVar3;
-  int iVar4;
+  int gridZCoord;
   undefined1 auStackY_a8 [32];
   vec3_t local_70;
   vec3_t local_60;
@@ -1017,17 +1011,17 @@ void __cdecl CG_Pose_DoCoverWallControllers(cpose_t *param_1,DObj *param_2,DObjP
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (DObjPartBits *)0x0) {
+  if (setPartBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x335,
                        ASSERT_TYPE_ASSERT,"(setPartBits)","%s");
@@ -1038,36 +1032,36 @@ void __cdecl CG_Pose_DoCoverWallControllers(cpose_t *param_1,DObj *param_2,DObjP
   local_60.v[0] = 0.0;
   local_60.v[1] = 0.0;
   local_60.v[2] = 0.0;
-  iVar3 = 0;
-  iVar4 = -4;
+  iVar2 = 0;
+  gridZCoord = -4;
   do {
-    iVar2 = -6;
+    gridXCoord = -6;
     do {
-      bVar1 = BG_CoverWall_GetGridPos((uint *)&param_1->field20_0xa0,iVar2,0,iVar4);
+      bVar1 = BG_CoverWall_GetGridPos((uint *)&pose->field20_0xa0,gridXCoord,0,gridZCoord);
       if (bVar1) {
-        if (0xff < iVar3 + 1) {
+        if (0xff < iVar2 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x341,
                              ASSERT_TYPE_ASSERT,"(1 + coverBlockCount <= 255)","%s");
         }
-        if (0x7f < (byte)(iVar3 + 1U)) {
+        if (0x7f < (byte)(iVar2 + 1U)) {
           Com_PrintWarning(0x10,"out of cover block bones bailing early\n");
           break;
         }
         BG_CoverWall_GridPosToLocalPos
-                  (iVar2,0,iVar4,(param_1->field20_0xa0).coverWall.sag,&local_70);
-        BG_CoverWall_CalcAnglesForPosition(iVar2,0,iVar4,&local_60);
-        BG_CoverWall_CalcNoiseForPosition(iVar2,0,iVar4,&local_50);
+                  (gridXCoord,0,gridZCoord,(pose->field20_0xa0).coverWall.sag,&local_70);
+        BG_CoverWall_CalcAnglesForPosition(gridXCoord,0,gridZCoord,&local_60);
+        BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,gridZCoord,&local_50);
         local_70.v[0] = local_70.v[0] + local_50.v[0];
         local_70.v[1] = local_70.v[1] + local_50.v[1];
         local_70.v[2] = local_70.v[2] + local_50.v[2];
-        DObjSetLocalTag(param_2,param_3,iVar3 + 1U & 0xff,&local_70,&local_60);
-        iVar3 = iVar3 + 1;
+        DObjSetLocalTag(obj,setPartBits,iVar2 + 1U & 0xff,&local_70,&local_60);
+        iVar2 = iVar2 + 1;
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 7);
-    iVar4 = iVar4 + 1;
-    if (9 < iVar4) {
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+    if (9 < gridZCoord) {
       return;
     }
   } while( true );
@@ -1101,7 +1095,7 @@ void __cdecl CG_Pose_DoCoverWallControllers(cpose_t *param_1,DObj *param_2,DObjP
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Pose_DoBaseOriginController(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl CG_Pose_DoBaseOriginController(cpose_t *pose,DObj *obj,DObjPartBits *setPartBits)
 
 {
   undefined1 auVar1 [16];
@@ -1115,16 +1109,16 @@ void __cdecl CG_Pose_DoBaseOriginController(cpose_t *param_1,DObj *param_2,DObjP
   uint uVar9;
   vec3_t *pvVar10;
   int iVar11;
-  int iVar12;
+  int boneIndex;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  double dVar18;
-  float fVar19;
+  double dVar17;
+  float fVar18;
+  double dVar19;
   double dVar20;
-  double dVar21;
   undefined1 auStackY_228 [32];
   vec3_t local_1f0;
   float local_1e0;
@@ -1151,9 +1145,9 @@ void __cdecl CG_Pose_DoBaseOriginController(cpose_t *param_1,DObj *param_2,DObjP
   
   local_1b8 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_228;
-  *(uint *)&param_3->field_0x1c = *(uint *)&param_3->field_0x1c & 0xfffffffd;
-  local_1c0 = param_2;
-  uVar2 = DObjGetRootBoneCount(param_2);
+  *(uint *)&setPartBits->field_0x1c = *(uint *)&setPartBits->field_0x1c & 0xfffffffd;
+  local_1c0 = obj;
+  uVar2 = DObjGetRootBoneCount(obj);
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x369,
@@ -1161,9 +1155,9 @@ void __cdecl CG_Pose_DoBaseOriginController(cpose_t *param_1,DObj *param_2,DObjP
   }
   iVar11 = uVar2 - 1;
   uVar9 = iVar11 >> 5;
-  iVar12 = 0;
+  boneIndex = 0;
   uVar2 = 0;
-  pDVar4 = param_3;
+  pDVar4 = setPartBits;
   if (uVar9 != 0) {
     do {
       if (*(int *)pDVar4 != -1) goto LAB_141d34673;
@@ -1171,80 +1165,80 @@ void __cdecl CG_Pose_DoBaseOriginController(cpose_t *param_1,DObj *param_2,DObjP
       pDVar4 = (DObjPartBits *)&pDVar4->field_0x4;
     } while (uVar2 < uVar9);
   }
-  if ((*(uint *)(&param_3->field_0x0 + (ulonglong)uVar9 * 4) |
+  if ((*(uint *)(&setPartBits->field_0x0 + (ulonglong)uVar9 * 4) |
       0xffffffffU >> (((byte)iVar11 & 0x1f) + 1 & 0x1f)) != 0xffffffff) {
 LAB_141d34673:
-    pDVar5 = DObjGetRotTransArray(param_2);
+    pDVar5 = DObjGetRotTransArray(obj);
     if (pDVar5 != (DObjAnimMat *)0x0) {
-      AnglesToQuat(&param_1->angles,&local_198);
+      AnglesToQuat(&pose->angles,&local_198);
       local_100 = (undefined1  [16])0x0;
       local_f0 = 0;
       local_e8 = 0;
-      fVar16 = (g_activeRefDef->viewOffset).v[0];
-      fVar17 = (g_activeRefDef->viewOffset).v[1];
-      fVar19 = (g_activeRefDef->viewOffset).v[2];
+      fVar15 = (g_activeRefDef->viewOffset).v[0];
+      fVar16 = (g_activeRefDef->viewOffset).v[1];
+      fVar18 = (g_activeRefDef->viewOffset).v[2];
       if (-1 < iVar11) {
         pfVar8 = (pDVar5->trans).v + 2;
-        dVar18 = 0.000244140625;
-        fVar15 = 4096.0;
+        dVar17 = 0.000244140625;
+        fVar14 = 4096.0;
         local_120._28_4_ =
              __ymm_8000000000000000000000000000000000000000000000000000000000000000._28_4_;
         uVar2 = local_120._28_4_;
-        local_1dc = fVar16;
-        local_1d8 = fVar17;
-        local_1d4 = fVar19;
+        local_1dc = fVar15;
+        local_1d8 = fVar16;
+        local_1d4 = fVar18;
         local_120 = ___ymm_8000000000000000000000000000000000000000000000000000000000000000;
         do {
-          if ((*(uint *)(&param_3->field_0x0 + (ulonglong)(uint)(iVar12 >> 5) * 4) & uVar2) == 0) {
+          if ((*(uint *)(&setPartBits->field_0x0 + (ulonglong)(uint)(boneIndex >> 5) * 4) & uVar2)
+              == 0) {
             iVar3 = DObjSetRotTransIndex
-                              (param_2,(DObjPartBits *)
-                                       (&local_120.field_0x0 + (ulonglong)(7 - (iVar12 >> 5)) * 4),
-                               iVar12);
+                              (obj,(DObjPartBits *)
+                                   (&local_120.field_0x0 + (ulonglong)(7 - (boneIndex >> 5)) * 4),
+                               boneIndex);
             if (iVar3 == 0) {
               local_188.v[1] = local_198.v[1];
               local_188.v[0] = local_198.v[0];
               local_188.v[3] = local_198.v[3];
               local_188.v[2] = local_198.v[2];
-              if (param_1->isPosePrecise == '\0') {
-                if ((param_1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
-                {
+              if (pose->isPosePrecise == '\0') {
+                if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                      ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
                 }
-                p_Var6 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-                (*p_Var6)((vec4_t *)&(param_1->origin).origin,&local_1d0);
-                if (param_1->isPosePrecise != '\0') {
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[0]));
-                  local_1d0.v[0] = (float)(auVar14._0_8_ * dVar18);
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[1]));
-                  local_1d0.v[1] = (float)(auVar14._0_8_ * dVar18);
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[2]));
-                  local_1d0.v[2] = (float)(auVar14._0_8_ * dVar18);
+                p_Var6 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+                (*p_Var6)((vec4_t *)&(pose->origin).origin,&local_1d0);
+                if (pose->isPosePrecise != '\0') {
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[0]));
+                  local_1d0.v[0] = (float)(auVar13._0_8_ * dVar17);
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[1]));
+                  local_1d0.v[1] = (float)(auVar13._0_8_ * dVar17);
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1d0.v[2]));
+                  local_1d0.v[2] = (float)(auVar13._0_8_ * dVar17);
                 }
                 DObjSetTrans((DObjAnimMat *)&local_188._s_1,&local_1d0);
-                auVar14._0_4_ = local_188.v[0] * local_188.v[0];
-                auVar14._4_4_ = local_188.v[1] * local_188.v[1];
-                auVar14._8_4_ = local_188.v[2] * local_188.v[2];
-                auVar14._12_4_ = local_188.v[3] * local_188.v[3];
-                auVar14 = vhaddps_avx(auVar14,auVar14);
-                auVar14 = vhaddps_avx(auVar14,auVar14);
-                auVar14 = vsqrtps_avx(auVar14);
-                local_188.v = (float  [4])vdivps_avx(local_188.v,auVar14);
+                auVar13._0_4_ = local_188.v[0] * local_188.v[0];
+                auVar13._4_4_ = local_188.v[1] * local_188.v[1];
+                auVar13._8_4_ = local_188.v[2] * local_188.v[2];
+                auVar13._12_4_ = local_188.v[3] * local_188.v[3];
+                auVar13 = vhaddps_avx(auVar13,auVar13);
+                auVar13 = vhaddps_avx(auVar13,auVar13);
+                auVar13 = vsqrtps_avx(auVar13);
+                local_188.v = (float  [4])vdivps_avx(local_188.v,auVar13);
                 local_16c = 0x40000000;
-                fVar16 = pfVar8[-3];
-                local_1e0 = local_198.v[0] * fVar16;
-                fVar17 = pfVar8[-6];
-                fVar19 = pfVar8[-4];
-                fVar15 = pfVar8[-5];
-                pfVar8[-3] = ((local_198.v[3] * pfVar8[-3] - fVar17 * local_198.v[0]) -
-                             local_198.v[1] * fVar15) - local_198.v[2] * fVar19;
-                pfVar8[-6] = (local_198.v[3] * fVar17 + local_1e0 + local_198.v[1] * fVar19) -
-                             local_198.v[2] * fVar15;
-                pfVar8[-5] = (local_198.v[3] * fVar15 - local_198.v[0] * fVar19) +
-                             local_198.v[1] * fVar16 + local_198.v[2] * fVar17;
-                pfVar8[-4] = ((local_198.v[0] * fVar15 + local_198.v[3] * fVar19) -
-                             local_198.v[1] * fVar17) + local_198.v[2] * fVar16;
+                fVar15 = pfVar8[-3];
+                local_1e0 = local_198.v[0] * fVar15;
+                fVar16 = pfVar8[-6];
+                fVar18 = pfVar8[-4];
+                fVar14 = pfVar8[-5];
+                pfVar8[-3] = ((local_198.v[3] * pfVar8[-3] - fVar16 * local_198.v[0]) -
+                             local_198.v[1] * fVar14) - local_198.v[2] * fVar18;
+                pfVar8[-6] = (local_198.v[3] * fVar16 + local_1e0 + local_198.v[1] * fVar18) -
+                             local_198.v[2] * fVar14;
+                pfVar8[-5] = (local_198.v[3] * fVar14 - local_198.v[0] * fVar18) +
+                             local_198.v[1] * fVar15 + local_198.v[2] * fVar16;
+                pfVar8[-4] = ((local_198.v[0] * fVar14 + local_198.v[3] * fVar18) -
+                             local_198.v[1] * fVar16) + local_198.v[2] * fVar15;
                 LocalConvertQuatToMat((DObjAnimMat *)&local_188._s_1,&local_158);
                 local_1f0.v[0] =
                      (float)local_158._0_4_ * pfVar8[-2] + (float)local_158._12_4_ * pfVar8[-1] +
@@ -1262,41 +1256,40 @@ LAB_141d34673:
                 }
               }
               else {
-                if ((param_1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
-                {
+                if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x1d0,
                                      ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
                 }
-                if (param_1->isPosePrecise == '\0') {
+                if (pose->isPosePrecise == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x1d1,
                                      ASSERT_TYPE_ASSERT,"(pose->isPosePrecise != 0)","%s");
                 }
-                p_Var6 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-                (*p_Var6)((vec4_t *)&(param_1->origin).origin,&local_130);
-                auVar13._0_4_ = local_188.v[0] * local_188.v[0];
-                auVar13._4_4_ = local_188.v[1] * local_188.v[1];
-                auVar13._8_4_ = local_188.v[2] * local_188.v[2];
-                auVar13._12_4_ = local_188.v[3] * local_188.v[3];
-                auVar14 = vhaddps_avx(auVar13,auVar13);
-                auVar14 = vhaddps_avx(auVar14,auVar14);
-                auVar14 = vsqrtps_avx(auVar14);
-                local_188.v = (float  [4])vdivps_avx(local_188.v,auVar14);
+                p_Var6 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+                (*p_Var6)((vec4_t *)&(pose->origin).origin,&local_130);
+                auVar12._0_4_ = local_188.v[0] * local_188.v[0];
+                auVar12._4_4_ = local_188.v[1] * local_188.v[1];
+                auVar12._8_4_ = local_188.v[2] * local_188.v[2];
+                auVar12._12_4_ = local_188.v[3] * local_188.v[3];
+                auVar13 = vhaddps_avx(auVar12,auVar12);
+                auVar13 = vhaddps_avx(auVar13,auVar13);
+                auVar13 = vsqrtps_avx(auVar13);
+                local_188.v = (float  [4])vdivps_avx(local_188.v,auVar13);
                 local_16c = 0x40000000;
-                fVar16 = pfVar8[-3];
-                fVar17 = pfVar8[-6];
-                local_1e0 = local_198.v[3] * fVar17;
-                fVar19 = pfVar8[-4];
-                fVar15 = pfVar8[-5];
-                pfVar8[-3] = ((local_198.v[3] * pfVar8[-3] - fVar17 * local_198.v[0]) -
-                             local_198.v[1] * fVar15) - local_198.v[2] * fVar19;
-                pfVar8[-6] = (local_1e0 + local_198.v[0] * fVar16 + local_198.v[1] * fVar19) -
-                             local_198.v[2] * fVar15;
-                pfVar8[-5] = (local_198.v[3] * fVar15 - local_198.v[0] * fVar19) +
-                             local_198.v[1] * fVar16 + local_198.v[2] * fVar17;
-                pfVar8[-4] = ((local_198.v[3] * fVar19 + local_198.v[0] * fVar15) -
-                             local_198.v[1] * fVar17) + local_198.v[2] * fVar16;
+                fVar15 = pfVar8[-3];
+                fVar16 = pfVar8[-6];
+                local_1e0 = local_198.v[3] * fVar16;
+                fVar18 = pfVar8[-4];
+                fVar14 = pfVar8[-5];
+                pfVar8[-3] = ((local_198.v[3] * pfVar8[-3] - fVar16 * local_198.v[0]) -
+                             local_198.v[1] * fVar14) - local_198.v[2] * fVar18;
+                pfVar8[-6] = (local_1e0 + local_198.v[0] * fVar15 + local_198.v[1] * fVar18) -
+                             local_198.v[2] * fVar14;
+                pfVar8[-5] = (local_198.v[3] * fVar14 - local_198.v[0] * fVar18) +
+                             local_198.v[1] * fVar15 + local_198.v[2] * fVar16;
+                pfVar8[-4] = ((local_198.v[3] * fVar18 + local_198.v[0] * fVar14) -
+                             local_198.v[1] * fVar16) + local_198.v[2] * fVar15;
                 if ((((((uint)local_188.v[0] & 0x7f800000) == 0x7f800000) ||
                      (((uint)local_188.v[1] & 0x7f800000) == 0x7f800000)) ||
                     (((uint)local_188.v[2] & 0x7f800000) == 0x7f800000)) ||
@@ -1307,108 +1300,106 @@ LAB_141d34673:
                                      "( !IS_NAN( ( mat->quat )[0] ) && !IS_NAN( ( mat->quat )[1] ) && !IS_NAN( ( mat->quat )[2] ) && !IS_NAN( ( mat->quat )[3] ) )"
                                      ,"%s");
                 }
-                fVar16 = local_188.v[0] * 2.0;
-                fVar17 = local_188.v[1] * 2.0;
-                fVar19 = local_188.v[2] * local_188.v[2] * 2.0;
-                fVar15 = local_188.v[3] * local_188.v[2] * 2.0;
-                local_158._0_4_ = 1.0 - (fVar19 + local_188.v[1] * fVar17);
-                local_158._4_4_ = local_188.v[1] * fVar16 + fVar15;
-                local_158._8_4_ = local_188.v[2] * fVar16 - local_188.v[3] * fVar17;
-                local_158._12_4_ = local_188.v[1] * fVar16 - fVar15;
-                local_158._16_4_ = 1.0 - (fVar16 * local_188.v[0] + fVar19);
-                local_158._20_4_ = local_188.v[2] * fVar17 + local_188.v[3] * fVar16;
-                local_158._24_4_ = local_188.v[3] * fVar17 + local_188.v[2] * fVar16;
-                local_158._28_4_ = local_188.v[2] * fVar17 - local_188.v[3] * fVar16;
-                local_158._32_4_ = 1.0 - (fVar16 * local_188.v[0] + local_188.v[1] * fVar17);
-                dVar21 = (double)pfVar8[-1];
-                dVar18 = (double)pfVar8[-2];
-                dVar20 = (double)*pfVar8;
-                auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_130.v[0]));
-                auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_130.v[1]));
+                fVar15 = local_188.v[0] * 2.0;
+                fVar16 = local_188.v[1] * 2.0;
+                fVar18 = local_188.v[2] * local_188.v[2] * 2.0;
+                fVar14 = local_188.v[3] * local_188.v[2] * 2.0;
+                local_158._0_4_ = 1.0 - (fVar18 + local_188.v[1] * fVar16);
+                local_158._4_4_ = local_188.v[1] * fVar15 + fVar14;
+                local_158._8_4_ = local_188.v[2] * fVar15 - local_188.v[3] * fVar16;
+                local_158._12_4_ = local_188.v[1] * fVar15 - fVar14;
+                local_158._16_4_ = 1.0 - (fVar15 * local_188.v[0] + fVar18);
+                local_158._20_4_ = local_188.v[2] * fVar16 + local_188.v[3] * fVar15;
+                local_158._24_4_ = local_188.v[3] * fVar16 + local_188.v[2] * fVar15;
+                local_158._28_4_ = local_188.v[2] * fVar16 - local_188.v[3] * fVar15;
+                local_158._32_4_ = 1.0 - (fVar15 * local_188.v[0] + local_188.v[1] * fVar16);
+                dVar20 = (double)pfVar8[-1];
+                dVar17 = (double)pfVar8[-2];
+                dVar19 = (double)*pfVar8;
+                auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_130.v[0]));
+                auVar12 = vcvtdq2pd_avx(ZEXT416((uint)local_130.v[1]));
                 auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_130.v[2]));
                 local_168.v[0] =
-                     (float)(int)(((double)(float)local_158._0_4_ * dVar18 +
-                                   (double)(float)local_158._12_4_ * dVar21 +
-                                   (double)(float)local_158._24_4_ * dVar20 +
-                                  auVar14._0_8_ * 0.000244140625) * 4096.0);
-                local_168.v[1] =
-                     (float)(int)(((double)(float)local_158._4_4_ * dVar18 +
-                                   (double)(float)local_158._16_4_ * dVar21 +
-                                   (double)(float)local_158._28_4_ * dVar20 +
+                     (float)(int)(((double)(float)local_158._0_4_ * dVar17 +
+                                   (double)(float)local_158._12_4_ * dVar20 +
+                                   (double)(float)local_158._24_4_ * dVar19 +
                                   auVar13._0_8_ * 0.000244140625) * 4096.0);
+                local_168.v[1] =
+                     (float)(int)(((double)(float)local_158._4_4_ * dVar17 +
+                                   (double)(float)local_158._16_4_ * dVar20 +
+                                   (double)(float)local_158._28_4_ * dVar19 +
+                                  auVar12._0_8_ * 0.000244140625) * 4096.0);
                 local_168.v[2] =
-                     (float)(int)(((double)(float)local_158._8_4_ * dVar18 +
-                                   (double)(float)local_158._20_4_ * dVar21 +
-                                   (double)(float)local_158._32_4_ * dVar20 +
+                     (float)(int)(((double)(float)local_158._8_4_ * dVar17 +
+                                   (double)(float)local_158._20_4_ * dVar20 +
+                                   (double)(float)local_158._32_4_ * dVar19 +
                                   auVar1._0_8_ * 0.000244140625) * 4096.0);
               }
-              dVar18 = 0.000244140625;
-              fVar15 = 4096.0;
-              fVar16 = local_1dc;
-              fVar17 = local_1d8;
-              fVar19 = local_1d4;
+              dVar17 = 0.000244140625;
+              fVar14 = 4096.0;
+              fVar15 = local_1dc;
+              fVar16 = local_1d8;
+              fVar18 = local_1d4;
             }
             else {
               pfVar8[-6] = local_198.v[0];
               pfVar8[-5] = local_198.v[1];
               pfVar8[-4] = local_198.v[2];
               pfVar8[-3] = local_198.v[3];
-              if (param_1->isPosePrecise == '\0') {
-                if ((param_1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
-                {
+              if (pose->isPosePrecise == '\0') {
+                if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                      ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
                 }
-                p_Var6 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-                (*p_Var6)((vec4_t *)&(param_1->origin).origin,&local_1f0);
-                if (param_1->isPosePrecise != '\0') {
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[0]));
-                  local_1f0.v[0] = (float)(auVar14._0_8_ * dVar18);
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[1]));
-                  local_1f0.v[1] = (float)(auVar14._0_8_ * dVar18);
-                  auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[2]));
-                  local_1f0.v[2] = (float)(auVar14._0_8_ * dVar18);
+                p_Var6 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+                (*p_Var6)((vec4_t *)&(pose->origin).origin,&local_1f0);
+                if (pose->isPosePrecise != '\0') {
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[0]));
+                  local_1f0.v[0] = (float)(auVar13._0_8_ * dVar17);
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[1]));
+                  local_1f0.v[1] = (float)(auVar13._0_8_ * dVar17);
+                  auVar13 = vcvtdq2pd_avx(ZEXT416((uint)local_1f0.v[2]));
+                  local_1f0.v[2] = (float)(auVar13._0_8_ * dVar17);
                 }
               }
               else {
-                if ((param_1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
-                {
+                if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x1d0,
                                      ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
                 }
-                if (param_1->isPosePrecise == '\0') {
+                if (pose->isPosePrecise == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x1d1,
                                      ASSERT_TYPE_ASSERT,"(pose->isPosePrecise != 0)","%s");
                 }
-                p_Var6 = ObfuscateGetFunctionPointer_origin((param_1->origin).Get_origin,param_1);
-                (*p_Var6)((vec4_t *)&(param_1->origin).origin,&local_168);
+                p_Var6 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+                (*p_Var6)((vec4_t *)&(pose->origin).origin,&local_168);
               }
             }
-            if (param_1->isPosePrecise == '\0') {
-              local_1f0.v[0] = local_1f0.v[0] - fVar16;
-              local_1f0.v[1] = local_1f0.v[1] - fVar17;
-              local_1f0.v[2] = local_1f0.v[2] - fVar19;
+            if (pose->isPosePrecise == '\0') {
+              local_1f0.v[0] = local_1f0.v[0] - fVar15;
+              local_1f0.v[1] = local_1f0.v[1] - fVar16;
+              local_1f0.v[2] = local_1f0.v[2] - fVar18;
             }
             else {
-              local_168.v[0] = (float)((int)local_168.v[0] - (int)(fVar16 * fVar15));
-              local_168.v[1] = (float)((int)local_168.v[1] - (int)(fVar17 * fVar15));
-              local_168.v[2] = (float)((int)local_168.v[2] - (int)(fVar19 * fVar15));
-              local_1f0.v[0] = (float)((double)(int)local_168.v[0] * dVar18);
-              local_1f0.v[1] = (float)((double)(int)local_168.v[1] * dVar18);
-              local_1f0.v[2] = (float)((double)(int)local_168.v[2] * dVar18);
+              local_168.v[0] = (float)((int)local_168.v[0] - (int)(fVar15 * fVar14));
+              local_168.v[1] = (float)((int)local_168.v[1] - (int)(fVar16 * fVar14));
+              local_168.v[2] = (float)((int)local_168.v[2] - (int)(fVar18 * fVar14));
+              local_1f0.v[0] = (float)((double)(int)local_168.v[0] * dVar17);
+              local_1f0.v[1] = (float)((double)(int)local_168.v[1] * dVar17);
+              local_1f0.v[2] = (float)((double)(int)local_168.v[2] * dVar17);
             }
             DObjSetTrans((DObjAnimMat *)(pfVar8 + -6),&local_1f0);
-            param_2 = local_1c0;
+            obj = local_1c0;
             uVar2 = local_120._28_4_;
           }
-          iVar12 = iVar12 + 1;
+          boneIndex = boneIndex + 1;
           uVar2 = uVar2 >> 1 | (uint)((uVar2 & 1) != 0) << 0x1f;
           local_120._28_4_ = uVar2;
           pfVar8 = pfVar8 + 8;
-        } while (iVar12 <= iVar11);
+        } while (boneIndex <= iVar11);
       }
     }
   }
@@ -1442,17 +1433,17 @@ LAB_141d34673:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Pose_DoControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl CG_Pose_DoControllers(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   uchar uVar1;
   int iVar2;
   LocalClientNum_t LVar3;
-  vec4_t *pvVar4;
-  DObjPartBits *pDVar5;
-  uint uVar6;
+  vec4_t *out;
+  DObjPartBits *pDVar4;
+  uint uVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_e8 [32];
   vec3_t vStack_a8;
   undefined1 auStack_98 [12];
@@ -1463,76 +1454,76 @@ void __cdecl CG_Pose_DoControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
   Profile_Begin(0x1ae);
-  DObjGetSetBones(param_2,&local_78);
-  uVar6 = 0;
-  switch(param_1->eType) {
+  DObjGetSetBones(obj,&local_78);
+  uVar5 = 0;
+  switch(pose->eType) {
   case '\x01':
   case '\x11':
-    if ((param_1->field20_0xa0).player.control != (clientControllers_t *)0x0) {
-      if (param_3 == (DObjPartBits *)0x0) {
+    if ((pose->field20_0xa0).player.control != (clientControllers_t *)0x0) {
+      if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x2a,
                            ASSERT_TYPE_ASSERT,"(partBits)","%s");
       }
-      if ((param_1->field20_0xa0).player.animCtrl == '\x02') {
-        BG_Pose_DoDogControllers(&(param_1->field20_0xa0).player,param_2,param_3);
+      if ((pose->field20_0xa0).player.animCtrl == '\x02') {
+        BG_Pose_DoDogControllers(&(pose->field20_0xa0).player,obj,partBits);
       }
       else {
-        BG_Pose_DoPlayerControllers(&(param_1->field20_0xa0).player,param_2,param_3);
+        BG_Pose_DoPlayerControllers(&(pose->field20_0xa0).player,obj,partBits);
       }
     }
     break;
   case '\x06':
-    if (param_2 == (DObj *)0x0) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x247,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (param_3 == (DObjPartBits *)0x0) {
+    if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x248,
                          ASSERT_TYPE_ASSERT,"(partBits)","%s");
     }
-    if ((param_1->eType != '\x06') ||
-       ((param_1->field20_0xa0).scriptMover.doVehicleControllers == '\0')) {
-      CG_Train_TryDoTrainPoseController(param_1,param_2,param_3);
+    if ((pose->eType != '\x06') || ((pose->field20_0xa0).scriptMover.doVehicleControllers == '\0'))
+    {
+      CG_Train_TryDoTrainPoseController(pose,obj,partBits);
       break;
     }
   case '\f':
   case '\x0e':
-    CG_Pose_DoVehicleControllers(param_1,param_2,param_3);
+    CG_Pose_DoVehicleControllers(pose,obj,partBits);
     break;
   case '\v':
-    CG_Pose_DoTurretControllers(param_1,param_2,param_3);
+    CG_Pose_DoTurretControllers(pose,obj,partBits);
     break;
   case '\x13':
   case '\x15':
-    if (param_2 == (DObj *)0x0) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x25c,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (param_3 == (DObjPartBits *)0x0) {
+    if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x25d,
                          ASSERT_TYPE_ASSERT,"(partBits)","%s");
     }
-    if ((((param_1->field20_0xa0).actor.proneType != '\0') &&
-        (pvVar4 = &DObjGetRotTransArray(param_2)->quat, pvVar4 != (vec4_t *)0x0)) &&
-       (iVar2 = DObjSetRotTransIndex(param_2,param_3,0), iVar2 != 0)) {
-      uVar1 = (param_1->field20_0xa0).actor.proneType;
-      fVar8 = 0.0;
+    if ((((pose->field20_0xa0).actor.proneType != '\0') &&
+        (out = &DObjGetRotTransArray(obj)->quat, out != (vec4_t *)0x0)) &&
+       (iVar2 = DObjSetRotTransIndex(obj,partBits,0), iVar2 != 0)) {
+      uVar1 = (pose->field20_0xa0).actor.proneType;
+      fVar7 = 0.0;
       if (uVar1 == '\x02') {
-        fVar7 = 0.008726646;
+        fVar6 = 0.008726646;
         auStack_98._0_4_ = 0.0;
         auStack_98._8_4_ = 0.0;
-        FastSinCos((param_1->field20_0xa0).actor.pitch * 0.008726646,(float *)(auStack_98 + 4),
+        FastSinCos((pose->field20_0xa0).actor.pitch * 0.008726646,(float *)(auStack_98 + 4),
                    &fStack_8c);
-        auStack_88._4_4_ = fVar8;
-        auStack_88._8_4_ = fVar8;
-        FastSinCos(fVar7 * (param_1->field20_0xa0).actor.roll,(float *)auStack_88,
+        auStack_88._4_4_ = fVar7;
+        auStack_88._8_4_ = fVar7;
+        FastSinCos(fVar6 * (pose->field20_0xa0).actor.roll,(float *)auStack_88,
                    (float *)(auStack_88 + 0xc));
-        QuatMultiply((vec4_t *)auStack_88,(vec4_t *)auStack_98,pvVar4);
+        QuatMultiply((vec4_t *)auStack_88,(vec4_t *)auStack_98,out);
       }
       else {
         if (uVar1 != '\x01') {
@@ -1542,45 +1533,45 @@ void __cdecl CG_Pose_DoControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *
                              "( ( pose->actor.proneType == CENT_ACTOR_PRONE_NORMAL ) )",
                              "( pose->actor.proneType ) = %i");
         }
-        fVar7 = (param_1->field20_0xa0).actor.pitch;
-        pvVar4->v[0] = 0.0;
-        pvVar4->v[2] = 0.0;
-        FastSinCos(fVar7 * 0.008726646,pvVar4->v + 1,pvVar4->v + 3);
+        fVar6 = (pose->field20_0xa0).actor.pitch;
+        out->v[0] = 0.0;
+        out->v[2] = 0.0;
+        FastSinCos(fVar6 * 0.008726646,out->v + 1,out->v + 3);
       }
-      vStack_a8.v[2] = (param_1->field20_0xa0).actor.height;
-      vStack_a8.v[0] = fVar8;
-      vStack_a8.v[1] = fVar8;
-      DObjSetTrans((DObjAnimMat *)&pvVar4->_s_1,&vStack_a8);
+      vStack_a8.v[2] = (pose->field20_0xa0).actor.height;
+      vStack_a8.v[0] = fVar7;
+      vStack_a8.v[1] = fVar7;
+      DObjSetTrans((DObjAnimMat *)&out->_s_1,&vStack_a8);
     }
     break;
   case '\x1b':
-    CG_Pose_DoCoverWallControllers(param_1,param_2,param_3);
+    CG_Pose_DoCoverWallControllers(pose,obj,partBits);
   }
-  if ((param_1->ragdollFlags & 1) != 0) {
-    Ragdoll_AddPartBits(param_1->killcamRagdollHandle,param_3);
-    Ragdoll_AddPartBits(param_1->ragdollHandle,param_3);
+  if ((pose->ragdollFlags & 1) != 0) {
+    Ragdoll_AddPartBits(pose->killcamRagdollHandle,partBits);
+    Ragdoll_AddPartBits(pose->ragdollHandle,partBits);
   }
-  CG_Pose_DoBaseOriginController(param_1,param_2,&local_78);
-  iVar2 = param_1->physicsId;
+  CG_Pose_DoBaseOriginController(pose,obj,&local_78);
+  iVar2 = pose->physicsId;
   if (iVar2 != 0) {
     if (iVar2 + -1 < 0x800) {
-      LVar3 = CG_Entity_GetLocalClientNumForDobj(iVar2 + -1,param_2);
-      CG_PhysicsObject_MapPose(param_1,param_2,param_3,param_1->physicsId,LVar3);
+      LVar3 = CG_Entity_GetLocalClientNumForDobj(iVar2 + -1,obj);
+      CG_PhysicsObject_MapPose(pose,obj,partBits,pose->physicsId,LVar3);
     }
     else if (iVar2 - 0x846U < 0x180) {
-      LVar3 = CG_ClientModel_GetLocalClientNumForDobj(iVar2 - 0x846,param_2);
-      CG_ClientModel_Physics_MapPose(LVar3,iVar2 - 0x846,param_3);
+      LVar3 = CG_ClientModel_GetLocalClientNumForDobj(iVar2 - 0x846,obj);
+      CG_ClientModel_Physics_MapPose(LVar3,iVar2 - 0x846,partBits);
     }
   }
-  pDVar5 = param_3;
-  if (param_1->isMayhem != false) {
+  pDVar4 = partBits;
+  if (pose->isMayhem != false) {
     do {
-      *(undefined8 *)pDVar5 = 0xffffffffffffffff;
-      *(undefined8 *)&pDVar5->field_0x8 = 0xffffffffffffffff;
-      uVar6 = uVar6 + 1;
-      pDVar5 = (DObjPartBits *)&pDVar5->field_0x10;
-    } while (uVar6 < 2);
-    Mayhem_UpdatePose(param_1,param_2,param_3,(uint)param_1->mayhemInstanceId);
+      *(undefined8 *)pDVar4 = 0xffffffffffffffff;
+      *(undefined8 *)&pDVar4->field_0x8 = 0xffffffffffffffff;
+      uVar5 = uVar5 + 1;
+      pDVar4 = (DObjPartBits *)&pDVar4->field_0x10;
+    } while (uVar5 < 2);
+    Mayhem_UpdatePose(pose,obj,partBits,(uint)pose->mayhemInstanceId);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -1589,10 +1580,10 @@ void __cdecl CG_Pose_DoControllers(cpose_t *param_1,DObj *param_2,DObjPartBits *
 
 // 141D380B0  CG_Pose_IsHierarchyFlattened  (cgame/cg_pose.cpp:1091)
 
-bool __cdecl CG_Pose_IsHierarchyFlattened(cpose_t *param_1)
+bool __cdecl CG_Pose_IsHierarchyFlattened(cpose_t *pose)
 
 {
-  return param_1->isMayhem;
+  return pose->isMayhem;
 }
 
 
@@ -1632,7 +1623,7 @@ bool __cdecl CG_Pose_IsHierarchyFlattened(cpose_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Pose_ValidateSetEntityPoseOrigin(cpose_t *param_1)
+void __cdecl CG_Pose_ValidateSetEntityPoseOrigin(cpose_t *pose)
 
 {
   ushort uVar1;
@@ -1640,12 +1631,12 @@ void __cdecl CG_Pose_ValidateSetEntityPoseOrigin(cpose_t *param_1)
   dvar_t *pdVar3;
   
   pdVar3 = DVARBOOL_cg_pose_assertOnStaleAccess;
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x44f,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_1->isEntityPose == '\0') {
+  if (pose->isEntityPose == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"(pose->isEntityPose)","%s");
@@ -1686,8 +1677,8 @@ void __cdecl CG_Pose_ValidateSetEntityPoseOrigin(cpose_t *param_1)
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    if (&cg_t::ms_cgArray[0]->firstPersonLegsPose != param_1) {
-      uVar1 = *(ushort *)((longlong)&param_1[1].prevOrigin.prevOrigin + 8);
+    if (&cg_t::ms_cgArray[0]->firstPersonLegsPose != pose) {
+      uVar1 = *(ushort *)((longlong)&pose[1].prevOrigin.prevOrigin + 8);
       if (0x9e4 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
@@ -1745,7 +1736,7 @@ void __cdecl CG_Pose_ValidateSetEntityPoseOrigin(cpose_t *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Pose_ValidateEntityPoseOrigin(DObj *param_1,cpose_t *param_2)
+void __cdecl CG_Pose_ValidateEntityPoseOrigin(DObj *obj,cpose_t *pose)
 
 {
   dvar_t *pdVar1;
@@ -1753,23 +1744,23 @@ void __cdecl CG_Pose_ValidateEntityPoseOrigin(DObj *param_1,cpose_t *param_2)
   
   pdVar2 = DVARBOOL_cg_pose_assertOnStaleAccess;
   pdVar1 = DVARBOOL_cg_pose_entityFixup;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1->locked == 0) {
+  if (obj->locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x471,
                        ASSERT_TYPE_ASSERT,"(obj->locked)","%s");
   }
-  if (param_2 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_2->isEntityPose != '\0') {
-    if (param_2->entOriginSet == '\0') {
+  if (pose->isEntityPose != '\0') {
+    if (pose->entOriginSet == '\0') {
       if (DVARBOOL_cg_pose_assertOnStaleAccess == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1792,11 +1783,11 @@ void __cdecl CG_Pose_ValidateEntityPoseOrigin(DObj *param_1,cpose_t *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cg_pose_entityFixup);
-      if (((pdVar1->current).enabled != false) && (param_2->hasStaleEntityPose != '\0')) {
-        if ((param_1->skel).partBits.animCalculated != false) {
-          DObjSkelReset(param_1);
+      if (((pdVar1->current).enabled != false) && (pose->hasStaleEntityPose != '\0')) {
+        if ((obj->skel).partBits.animCalculated != false) {
+          DObjSkelReset(obj);
         }
-        param_2->hasStaleEntityPose = '\0';
+        pose->hasStaleEntityPose = '\0';
         return;
       }
     }
@@ -1822,37 +1813,37 @@ void __cdecl CG_Pose_ValidateEntityPoseOrigin(DObj *param_1,cpose_t *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObjAnimMat * __cdecl CG_Pose_CalcDObjPose(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+DObjAnimMat * __cdecl CG_Pose_CalcDObjPose(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   bool bVar1;
   int iVar2;
   DObjAnimMat *local_res8;
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x491,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x492,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  CG_Pose_ValidateEntityPoseOrigin(param_2,param_1);
-  iVar2 = CL_Pose_DObjCreateSkelForBones(param_2,param_3,&local_res8);
+  CG_Pose_ValidateEntityPoseOrigin(obj,pose);
+  iVar2 = CL_Pose_DObjCreateSkelForBones(obj,partBits,&local_res8);
   if (iVar2 == 0) {
-    bVar1 = param_1->isMayhem;
+    bVar1 = pose->isMayhem;
     if (bVar1 == false) {
-      DObjCompleteHierarchyBits(param_2,param_3);
+      DObjCompleteHierarchyBits(obj,partBits);
     }
-    CG_Pose_DoControllers(param_1,param_2,param_3);
-    if (param_1->reusePreviousSkelPose != false) {
-      DObjApplyPreviousSkelPose(param_2);
-      param_1->reusePreviousSkelPose = false;
+    CG_Pose_DoControllers(pose,obj,partBits);
+    if (pose->reusePreviousSkelPose != false) {
+      DObjApplyPreviousSkelPose(obj);
+      pose->reusePreviousSkelPose = false;
     }
     if (bVar1 == false) {
-      DObjCalcSkel(param_2,param_3);
+      DObjCalcSkel(obj,partBits);
     }
   }
   return local_res8;
@@ -1876,28 +1867,27 @@ DObjAnimMat * __cdecl CG_Pose_CalcDObjPose(cpose_t *param_1,DObj *param_2,DObjPa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObjAnimMat * __cdecl
-CG_Pose_CalcDObjPoseForMark(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+DObjAnimMat * __cdecl CG_Pose_CalcDObjPoseForMark(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   int iVar1;
   XAnimTree *pXVar2;
   DObjAnimMat *local_res8;
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x4b4,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1 != (cpose_t *)0x0) {
-    CG_Pose_ValidateEntityPoseOrigin(param_2,param_1);
-    iVar1 = CL_Pose_DObjCreateSkelForBones(param_2,param_3,&local_res8);
+  if (pose != (cpose_t *)0x0) {
+    CG_Pose_ValidateEntityPoseOrigin(obj,pose);
+    iVar1 = CL_Pose_DObjCreateSkelForBones(obj,partBits,&local_res8);
     if (iVar1 == 0) {
-      pXVar2 = DObjGetTree(param_2);
+      pXVar2 = DObjGetTree(obj);
       if (pXVar2 == (XAnimTree *)0x0) {
-        DObjCompleteHierarchyBits(param_2,param_3);
-        CG_Pose_DoControllers(param_1,param_2,param_3);
-        DObjCalcSkelNoAnim(param_2,param_3);
+        DObjCompleteHierarchyBits(obj,partBits);
+        CG_Pose_DoControllers(pose,obj,partBits);
+        DObjCalcSkelNoAnim(obj,partBits);
       }
       else {
         local_res8 = (DObjAnimMat *)0x0;
@@ -1917,36 +1907,36 @@ CG_Pose_CalcDObjPoseForMark(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3
 // global s_aab_set_pointer_prevorigin 147f9f074 HighGlobal uint (4)
 // global s_aab_get_pointer_prevorigin 147f9f078 HighGlobal uint (4)
 
-void __cdecl CG_ResetPoseZero(cpose_t *param_1,int param_2,int param_3)
+void __cdecl CG_ResetPoseZero(cpose_t *pose,int randValOrigin,int randValPrevOrigin)
 
 {
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr **pp_Var1;
   
-  pp_Var1 = &(param_1->origin).Get_origin;
+  pp_Var1 = &(pose->origin).Get_origin;
   SetObfuscatedFunction
-            (param_2,(ulong64)pp_Var1,(ulong64)&param_1->origin,&(param_1->origin).Set_origin,
+            (randValOrigin,(ulong64)pp_Var1,(ulong64)&pose->origin,&(pose->origin).Set_origin,
              pp_Var1,s_aab_set_pointer_origin,s_aab_get_pointer_origin);
-  CG_SetPoseOrigin(param_1,&vec3_origin);
-  pp_Var1 = &(param_1->prevOrigin).Get_prevOrigin;
+  CG_SetPoseOrigin(pose,&vec3_origin);
+  pp_Var1 = &(pose->prevOrigin).Get_prevOrigin;
   SetObfuscatedFunction
-            (param_3,(ulong64)pp_Var1,(ulong64)&param_1->prevOrigin,
-             &(param_1->prevOrigin).Set_prevOrigin,pp_Var1,s_aab_set_pointer_prevorigin,
+            (randValPrevOrigin,(ulong64)pp_Var1,(ulong64)&pose->prevOrigin,
+             &(pose->prevOrigin).Set_prevOrigin,pp_Var1,s_aab_set_pointer_prevorigin,
              s_aab_get_pointer_prevorigin);
-  CG_SetPrevPoseOrigin(param_1,&vec3_origin);
+  CG_SetPrevPoseOrigin(pose,&vec3_origin);
   return;
 }
 
 
 // 141D37F20  CG_Pose_GetActiveRagdollHandle  (cgame/cg_pose.cpp:1240)
 
-int __cdecl CG_Pose_GetActiveRagdollHandle(cpose_t *param_1)
+int __cdecl CG_Pose_GetActiveRagdollHandle(cpose_t *pose)
 
 {
   int iVar1;
   
-  iVar1 = param_1->killcamRagdollHandle;
-  if (param_1->killcamRagdollHandle == 0) {
-    iVar1 = param_1->ragdollHandle;
+  iVar1 = pose->killcamRagdollHandle;
+  if (pose->killcamRagdollHandle == 0) {
+    iVar1 = pose->ragdollHandle;
   }
   return iVar1;
 }
@@ -1956,44 +1946,46 @@ int __cdecl CG_Pose_GetActiveRagdollHandle(cpose_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Pose_InitializeRagdoll(cpose_t *param_1,bool param_2,bool param_3)
+void __cdecl
+CG_Pose_InitializeRagdoll(cpose_t *pose,bool killcamActive,bool createdOnMovingPlatform)
 
 {
   byte bVar1;
-  int iVar2;
-  byte bVar3;
+  int ragdollHandle;
+  byte bVar2;
   
-  iVar2 = param_1->killcamRagdollHandle;
-  if (param_1->killcamRagdollHandle == 0) {
-    iVar2 = param_1->ragdollHandle;
+  ragdollHandle = pose->killcamRagdollHandle;
+  if (pose->killcamRagdollHandle == 0) {
+    ragdollHandle = pose->ragdollHandle;
   }
-  if (iVar2 != 0) {
-    if (0x3f < iVar2 - 1U) {
+  if (ragdollHandle != 0) {
+    if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                          ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                          "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
     }
-    if ((Ragdoll *)(&DAT_154f16624 + (longlong)iVar2 * 0x3724) == (Ragdoll *)0x0) {
+    if ((Ragdoll *)(&DAT_154f16624 + (longlong)ragdollHandle * 0x3724) == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.cpp",0x4ee,
                          ASSERT_TYPE_ASSERT,"(ragdoll != 0)","%s");
     }
-    Ragdoll_ResetAllContactsWithMovers((Ragdoll *)(&DAT_154f16624 + (longlong)iVar2 * 0x3724));
-    (&DAT_154f1676b)[(longlong)iVar2 * 0x3724] = param_3;
-    bVar1 = param_1->ragdollFlags;
-    bVar3 = bVar1 | 1;
-    param_1->ragdollFlags = bVar3;
-    if (param_2) {
-      bVar3 = bVar1 | 9;
-      param_1->ragdollFlags = bVar3;
+    Ragdoll_ResetAllContactsWithMovers
+              ((Ragdoll *)(&DAT_154f16624 + (longlong)ragdollHandle * 0x3724));
+    (&DAT_154f1676b)[(longlong)ragdollHandle * 0x3724] = createdOnMovingPlatform;
+    bVar1 = pose->ragdollFlags;
+    bVar2 = bVar1 | 1;
+    pose->ragdollFlags = bVar2;
+    if (killcamActive) {
+      bVar2 = bVar1 | 9;
+      pose->ragdollFlags = bVar2;
     }
-    if ((bVar3 & 2) != 0) {
-      Ragdoll_DisablePoseController(iVar2,0.0);
-      bVar3 = param_1->ragdollFlags;
+    if ((bVar2 & 2) != 0) {
+      Ragdoll_DisablePoseController(ragdollHandle,0.0);
+      bVar2 = pose->ragdollFlags;
     }
-    if ((bVar3 & 4) != 0) {
-      Ragdoll_DisablePoseControllerRoot(iVar2,0.0);
+    if ((bVar2 & 4) != 0) {
+      Ragdoll_DisablePoseControllerRoot(ragdollHandle,0.0);
     }
   }
   return;
@@ -2002,19 +1994,19 @@ void __cdecl CG_Pose_InitializeRagdoll(cpose_t *param_1,bool param_2,bool param_
 
 // 141D380D0  CG_Pose_IsRagdoll  (cgame/cg_pose.cpp:1289)
 
-bool __cdecl CG_Pose_IsRagdoll(cpose_t *param_1)
+bool __cdecl CG_Pose_IsRagdoll(cpose_t *pose)
 
 {
-  return (bool)(param_1->ragdollFlags & 1);
+  return (bool)(pose->ragdollFlags & 1);
 }
 
 
 // 141D34510  CG_Pose_ClearRagdollFlags  (cgame/cg_pose.cpp:1295)
 
-void __cdecl CG_Pose_ClearRagdollFlags(cpose_t *param_1)
+void __cdecl CG_Pose_ClearRagdollFlags(cpose_t *pose)
 
 {
-  param_1->ragdollFlags = '\0';
+  pose->ragdollFlags = '\0';
   return;
 }
 
@@ -2023,21 +2015,21 @@ void __cdecl CG_Pose_ClearRagdollFlags(cpose_t *param_1)
 // global ragdoll_poseController_defaultBlendDuration 154f19c50 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 154f19c50 40 1
 
-void __cdecl CG_Pose_StopAnimatedRagdoll(cpose_t *param_1)
+void __cdecl CG_Pose_StopAnimatedRagdoll(cpose_t *pose)
 
 {
-  int iVar1;
+  int ragdollHandle;
   
-  if ((param_1->ragdollFlags & 1) != 0) {
-    iVar1 = param_1->killcamRagdollHandle;
-    if (param_1->killcamRagdollHandle == 0) {
-      iVar1 = param_1->ragdollHandle;
+  if ((pose->ragdollFlags & 1) != 0) {
+    ragdollHandle = pose->killcamRagdollHandle;
+    if (pose->killcamRagdollHandle == 0) {
+      ragdollHandle = pose->ragdollHandle;
     }
     Ragdoll_DisablePoseController
-              (iVar1,(ragdoll_poseController_defaultBlendDuration->current).value);
+              (ragdollHandle,(ragdoll_poseController_defaultBlendDuration->current).value);
     return;
   }
-  param_1->ragdollFlags = param_1->ragdollFlags | 2;
+  pose->ragdollFlags = pose->ragdollFlags | 2;
   return;
 }
 
@@ -2046,58 +2038,58 @@ void __cdecl CG_Pose_StopAnimatedRagdoll(cpose_t *param_1)
 // global ragdoll_poseController_defaultBlendDuration 154f19c50 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 154f19c50 40 1
 
-void __cdecl CG_Pose_DisableAnimatedRagdollRootControl(cpose_t *param_1)
+void __cdecl CG_Pose_DisableAnimatedRagdollRootControl(cpose_t *pose)
 
 {
-  int iVar1;
+  int ragdollHandle;
   
-  if ((param_1->ragdollFlags & 1) != 0) {
-    iVar1 = param_1->killcamRagdollHandle;
-    if (param_1->killcamRagdollHandle == 0) {
-      iVar1 = param_1->ragdollHandle;
+  if ((pose->ragdollFlags & 1) != 0) {
+    ragdollHandle = pose->killcamRagdollHandle;
+    if (pose->killcamRagdollHandle == 0) {
+      ragdollHandle = pose->ragdollHandle;
     }
     Ragdoll_DisablePoseControllerRoot
-              (iVar1,(ragdoll_poseController_defaultBlendDuration->current).value);
+              (ragdollHandle,(ragdoll_poseController_defaultBlendDuration->current).value);
     return;
   }
-  param_1->ragdollFlags = param_1->ragdollFlags | 4;
+  pose->ragdollFlags = pose->ragdollFlags | 4;
   return;
 }
 
 
 // 141D380C0  CG_Pose_IsKillcamRagdoll  (cgame/cg_pose.cpp:1331)
 
-bool __cdecl CG_Pose_IsKillcamRagdoll(cpose_t *param_1)
+bool __cdecl CG_Pose_IsKillcamRagdoll(cpose_t *pose)
 
 {
-  return (param_1->ragdollFlags & 9) == 9;
+  return (pose->ragdollFlags & 9) == 9;
 }
 
 
 // 141D380F0  CG_Pose_SetUsingRagdollOrigin  (cgame/cg_pose.cpp:1339)
 
-bool __cdecl CG_Pose_SetUsingRagdollOrigin(cpose_t *param_1,bool param_2)
+bool __cdecl CG_Pose_SetUsingRagdollOrigin(cpose_t *pose,bool usingRagdollOrigin)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar1 = param_1->ragdollFlags;
+  bVar1 = pose->ragdollFlags;
   bVar2 = bVar1 | 0x10;
-  if (!param_2) {
+  if (!usingRagdollOrigin) {
     bVar2 = bVar1 & 0xef;
   }
-  param_1->ragdollFlags = bVar2;
-  return (bool)(bVar1 >> 4 & 1 ^ param_2);
+  pose->ragdollFlags = bVar2;
+  return (bool)(bVar1 >> 4 & 1 ^ usingRagdollOrigin);
 }
 
 
 // 141D380E0  CG_Pose_IsUsingRagdollOrigin  (cgame/cg_pose.cpp:1355)
 
-bool __cdecl CG_Pose_IsUsingRagdollOrigin(cpose_t *param_1)
+bool __cdecl CG_Pose_IsUsingRagdollOrigin(cpose_t *pose)
 
 {
-  return (bool)(param_1->ragdollFlags >> 4 & 1);
+  return (bool)(pose->ragdollFlags >> 4 & 1);
 }
 
 

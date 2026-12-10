@@ -8,27 +8,27 @@
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_GPUCallbackThread(uint param_1)
+void __cdecl R_GPUCallbackThread(uint __formal)
 
 {
   DWORD DVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *fmt;
   
   do {
     DVar1 = WaitForSingleObject(g_dx.flipQueuedEvent,0xffffffff);
     if (DVar1 != 0) {
-      iVar2 = 0x34;
-      pcVar3 = "Failed waiting for g_dx.flipQueuedEvent.  Error=0x%x";
+      line = 0x34;
+      fmt = "Failed waiting for g_dx.flipQueuedEvent.  Error=0x%x";
 LAB_1420b9926:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_callback_d3d.cpp",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar3);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_callback_d3d.cpp",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
     DVar1 = WaitForSingleObject(g_dx.flipCompletedEvent,0xffffffff);
     if (DVar1 != 0) {
-      iVar2 = 0x2f;
-      pcVar3 = "Failed waiting for g_dx.flipCompletedEvent.  Error=0x%x";
+      line = 0x2f;
+      fmt = "Failed waiting for g_dx.flipCompletedEvent.  Error=0x%x";
       goto LAB_1420b9926;
     }
     DXGIXGetFrameStatistics(4,s_frameStatistics);
@@ -51,14 +51,14 @@ void __cdecl R_HW_InitCallbacks(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int hr;
   
   g_dx.flipQueuedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
   g_dx.flipHandledEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,1,(LPCWSTR)0x0);
   g_dx.flipCompletedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  iVar2 = DXGIXSetFrameNotification(2,g_dx.flipCompletedEvent);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  hr = DXGIXSetFrameNotification(2,g_dx.flipCompletedEvent);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x144365210);
   }
   bVar1 = Sys_SpawnGPUInterruptThread(R_GPUCallbackThread);

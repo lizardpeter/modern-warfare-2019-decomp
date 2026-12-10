@@ -3,7 +3,7 @@
 // 1436CF0B0  bdRewardEventJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardeventjson.cpp:73)
 
 bdRewardEventJSON * __thiscall
-bdRewardEventJSON::bdRewardEventJSON(bdRewardEventJSON *this,char *param_1)
+bdRewardEventJSON::bdRewardEventJSON(bdRewardEventJSON *this,char *jsonData)
 
 {
   void *pvVar1;
@@ -21,14 +21,14 @@ bdRewardEventJSON::bdRewardEventJSON(bdRewardEventJSON *this,char *param_1)
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_jsonData + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20)
        = &_vftable__for__bdReferencable__;
-  bdHandleAssert(param_1 != (char *)0x0,"(jsonData != BD_NULL)",
+  bdHandleAssert(jsonData != (char *)0x0,"(jsonData != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardeventjson.cpp"
                  ,"bdRewardEventJSON::bdRewardEventJSON",0x49,
                  "bdRewardEventJSON jsonData must not be NULL");
-  pvVar1 = memchr(param_1,0,0x800);
+  pvVar1 = memchr(jsonData,0,0x800);
   uVar2 = 0x800;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_1;
+    uVar2 = (longlong)pvVar1 - (longlong)jsonData;
   }
   bdHandleAssert(uVar2 < 0x800,
                  "(bdStrnlen(jsonData, BD_REWARD_EVENT_JSON_MAX_SIZE) < BD_REWARD_EVENT_JSON_MAX_SIZE)"
@@ -36,7 +36,7 @@ bdRewardEventJSON::bdRewardEventJSON(bdRewardEventJSON *this,char *param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardeventjson.cpp"
                  ,"bdRewardEventJSON::bdRewardEventJSON",0x49,
                  "bdRewardEventJSON jsonData must be shorter than BD_REWARD_EVENT_JSON_MAX_SIZE");
-  bdStrlcpy(this->m_jsonData,param_1,0x800);
+  bdStrlcpy(this->m_jsonData,jsonData,0x800);
   return this;
 }
 
@@ -82,7 +82,7 @@ void __thiscall bdRewardEventJSON::~bdRewardEventJSON(bdRewardEventJSON *this)
 // 1436CF460  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardeventjson.cpp:73)
 
 bool __thiscall
-bdRewardEventJSON::deserialize(bdRewardEventJSON *this,bdReference<bdByteBuffer> param_1)
+bdRewardEventJSON::deserialize(bdRewardEventJSON *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -92,13 +92,13 @@ bdRewardEventJSON::deserialize(bdRewardEventJSON *this,bdReference<bdByteBuffer>
   longlong local_res8;
   bdByteBuffer *local_res10;
   
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = bdRewardEvent::deserialize((bdRewardEvent *)this,(bdByteBuffer *)&local_res8);
   bdHandleAssert(*(int *)&this->field_0x20 == 1,"(m_type == BD_REWARD_EVENT_JSON)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdrewardeventjson.cpp"
@@ -106,7 +106,7 @@ bdRewardEventJSON::deserialize(bdRewardEventJSON *this,bdReference<bdByteBuffer>
                  "Error RewardEventType is not bdRewardEventJSON");
   if ((bVar4) && (*(int *)&this->field_0x20 == 1)) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_jsonData,0x800);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_jsonData,0x800);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436cf505;
@@ -114,18 +114,18 @@ bdRewardEventJSON::deserialize(bdRewardEventJSON *this,bdReference<bdByteBuffer>
   }
   bVar4 = false;
 LAB_1436cf505:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -144,14 +144,14 @@ void __thiscall bdRewardEventJSON::reset(bdRewardEventJSON *this)
 
 // 1436CF5B0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardeventjson.cpp:73)
 
-bool __thiscall bdRewardEventJSON::serialize(bdRewardEventJSON *this,bdByteBuffer *param_1)
+bool __thiscall bdRewardEventJSON::serialize(bdRewardEventJSON *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdRewardEvent::serialize((bdRewardEvent *)this,param_1);
+  bVar1 = bdRewardEvent::serialize((bdRewardEvent *)this,buffer);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeString(param_1,&this->field_0x18,0x800);
+    bVar1 = bdByteBuffer::writeString(buffer,&this->field_0x18,0x800);
     if (bVar1) {
       return true;
     }
@@ -162,14 +162,14 @@ bool __thiscall bdRewardEventJSON::serialize(bdRewardEventJSON *this,bdByteBuffe
 
 // 1436CF610  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdrewardeventjson.cpp:73)
 
-bool __thiscall bdRewardEventJSON::set(bdRewardEventJSON *this,char *param_1)
+bool __thiscall bdRewardEventJSON::set(bdRewardEventJSON *this,char *jsonData)
 
 {
   void *pvVar1;
   
-  pvVar1 = memchr(param_1,0,0x800);
-  if ((pvVar1 != (void *)0x0) && ((ulonglong)((longlong)pvVar1 - (longlong)param_1) < 0x800)) {
-    bdStrlcpy(this->m_jsonData,param_1,0x800);
+  pvVar1 = memchr(jsonData,0,0x800);
+  if ((pvVar1 != (void *)0x0) && ((ulonglong)((longlong)pvVar1 - (longlong)jsonData) < 0x800)) {
+    bdStrlcpy(this->m_jsonData,jsonData,0x800);
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdReward/bdRewardEventJSON",

@@ -17,7 +17,7 @@ void __thiscall hkProcessContext::~hkProcessContext(hkProcessContext *this)
 // 142C258E0  fire  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.hxx:156)
 
 void __thiscall
-hkSignal1<hkProcessContext_*>::fire(hkSignal1<hkProcessContext_*> *this,hkProcessContext *param_1)
+hkSignal1<hkProcessContext_*>::fire(hkSignal1<hkProcessContext_*> *this,hkProcessContext *p0)
 
 {
   hkSignal1<hkProcessContext_*> hVar1;
@@ -37,7 +37,7 @@ hkSignal1<hkProcessContext_*>::fire(hkSignal1<hkProcessContext_*> *this,hkProces
       phVar6 = (hkSignal1<hkProcessContext_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);

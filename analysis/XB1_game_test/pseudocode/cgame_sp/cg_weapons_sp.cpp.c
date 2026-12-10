@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -148,19 +148,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __thiscall
 CgWeaponSystemSP::SimulateBulletFire_UseEventBasedHitEffect
-          (CgWeaponSystemSP *this,int param_1,int param_2,int param_3)
+          (CgWeaponSystemSP *this,int sourceEntityNum,int targetEntityNum,int event)
 
 {
   centity_t *pcVar1;
   
-  if (((param_3 == 0x60) || (param_3 < 0x5e)) || (0x62 < param_3)) {
-    pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  if (((event == 0x60) || (event < 0x5e)) || (0x62 < event)) {
+    pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,sourceEntityNum);
     if (pcVar1 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if ((((pcVar1->nextState).eType - ET_PLAYER & 0xffef) != 0) || (1 < param_2 - 0x7feU)) {
+    if ((((pcVar1->nextState).eType - ET_PLAYER & 0xffef) != 0) || (1 < targetEntityNum - 0x7feU)) {
       return 1;
     }
   }
@@ -192,30 +192,31 @@ CgWeaponSystemSP::SimulateBulletFire_UseEventBasedHitEffect
 
 bool __thiscall
 CgWeaponSystemSP::CheckFirePenetrateStop
-          (CgWeaponSystemSP *this,centity_t *param_1,centity_t *param_2,bool param_3)
+          (CgWeaponSystemSP *this,centity_t *attacker,centity_t *hitEntity,bool penetratedGlass)
 
 {
   bool bVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (attacker == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"( attacker )","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (hitEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( hitEntity )","%s");
   }
-  if (((param_3) || ((param_2->flags & 1) == 0)) || ((param_2->nextState).eType != ET_PLAYER)) {
+  if (((penetratedGlass) || ((hitEntity->flags & 1) == 0)) ||
+     ((hitEntity->nextState).eType != ET_PLAYER)) {
 LAB_141f71127:
-    if ((param_2->flags & 1) != 0) {
-      BG_IsActorEntity(&param_2->nextState);
-      if ((param_2->flags & 1) != 0) {
-        bVar1 = BG_IsActorEntity(&param_2->nextState);
-        if ((bVar1) && (!param_3)) {
-          if ((param_1->flags & 1) != 0) {
-            bVar1 = BG_IsActorEntity(&param_1->nextState);
+    if ((hitEntity->flags & 1) != 0) {
+      BG_IsActorEntity(&hitEntity->nextState);
+      if ((hitEntity->flags & 1) != 0) {
+        bVar1 = BG_IsActorEntity(&hitEntity->nextState);
+        if ((bVar1) && (!penetratedGlass)) {
+          if ((attacker->flags & 1) != 0) {
+            bVar1 = BG_IsActorEntity(&attacker->nextState);
             if (bVar1) {
               bVar1 = Dvar_GetBool_Internal_DebugName
                                 (DVARBOOL_bullet_penetrationActorHitsActors,
@@ -278,10 +279,10 @@ LAB_141f711ad:
 
 bool __thiscall
 CgWeaponSystemSP::SimulateBulletFire_Orientation
-          (CgWeaponSystemSP *this,centity_t *param_1,Weapon *param_2,bool param_3,TagPair param_4,
-          bool param_5,bool param_6,PlayerHandIndex param_7,bool param_8,
-          CgFireEventHighPrecisionData *param_9,orientation_t *param_10,float *param_11,
-          vec3_t *param_12)
+          (CgWeaponSystemSP *this,centity_t *inflictorEnt,Weapon *weapon,bool isAlternate,
+          TagPair tagPair,bool isPlayerView,bool isPlayerWeaponView,PlayerHandIndex hand,
+          bool calculateExactOrigin,CgFireEventHighPrecisionData *highPrecisionFireData,
+          orientation_t *outOrient,float *outAimSpreadAmount,vec3_t *outTracerStart)
 
 {
   playerState_s *ppVar1;
@@ -300,15 +301,15 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
   scr_string_t sVar14;
   cg_t *pcVar15;
   DObj *pDVar16;
-  CgHandler *pCVar17;
-  longlong lVar18;
-  ulong64 *puVar19;
-  usercmd_s *puVar20;
-  int iVar21;
-  scr_string_t *psVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
+  CgHandler *handler;
+  longlong lVar17;
+  ulong64 *puVar18;
+  usercmd_s *puVar19;
+  int handle;
+  scr_string_t *psVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [64];
   undefined1 auStackY_268 [32];
   byte local_208 [4];
   scr_string_t local_204;
@@ -327,9 +328,9 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
   
   local_1d8 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_1f0 = param_11;
-  uVar4 = param_2->weaponIdx;
-  local_1f8 = param_2;
+  local_1f0 = outAimSpreadAmount;
+  uVar4 = weapon->weaponIdx;
+  local_1f8 = weapon;
   if (bg_lastParsedWeaponIndex <= uVar4 && uVar4 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -343,23 +344,23 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
   }
   pcVar15 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   pdVar11 = DCONST_DVARBOOL_bg_aimSpreadDebugLog;
-  if (!param_6) {
-    bVar12 = BG_IsActorEntity(&param_1->nextState);
+  if (!isPlayerWeaponView) {
+    bVar12 = BG_IsActorEntity(&inflictorEnt->nextState);
     if (bVar12) {
-      fVar23 = BG_ADSSpread(local_1f8,param_3,false,false);
-      *local_1f0 = fVar23;
-      iVar21 = (int)(param_1->nextState).number;
+      fVar21 = BG_ADSSpread(local_1f8,isAlternate,false,false);
+      *local_1f0 = fVar21;
+      handle = (int)(inflictorEnt->nextState).number;
       local_208[0] = 0xfe;
       local_200[0] = 0;
-      pDVar16 = Com_GetClientDObj(iVar21,(LocalClientNum_t)this->_padding_);
+      pDVar16 = Com_GetClientDObj(handle,(LocalClientNum_t)this->_padding_);
       if (((pDVar16 != (DObj *)0x0) &&
-          (bVar12 = TagPair::GetTagNameAndBoneIndex(&param_4,pDVar16,local_200,local_208), bVar12))
+          (bVar12 = TagPair::GetTagNameAndBoneIndex(&tagPair,pDVar16,local_200,local_208), bVar12))
          && (bVar12 = CG_Entity_GetBoneOrientation
-                                ((LocalClientNum_t)this->_padding_,iVar21,(uint)local_208[0],
-                                 param_10), bVar12)) {
-        param_12->v[0] = (param_10->origin).v[0];
-        param_12->v[1] = (param_10->origin).v[1];
-        param_12->v[2] = (param_10->origin).v[2];
+                                ((LocalClientNum_t)this->_padding_,handle,(uint)local_208[0],
+                                 outOrient), bVar12)) {
+        outTracerStart->v[0] = (outOrient->origin).v[0];
+        outTracerStart->v[1] = (outOrient->origin).v[1];
+        outTracerStart->v[2] = (outOrient->origin).v[2];
         return true;
       }
     }
@@ -381,9 +382,9 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
                "C: SimulateBulletFire_Orientation: Last aim spread scale: %.5f Aim spread scale ps: %.5f Time: %d\n"
               );
   }
-  local_200[0] = param_7 + 0x800;
-  auVar25 = ZEXT464((uint)((pcVar15->lastFrame).aimSpreadScale * 0.003921569));
-  CG_GetPlayerViewOrigin((LocalClientNum_t)this->_padding_,ppVar1,&param_10->origin);
+  local_200[0] = hand + 0x800;
+  auVar23 = ZEXT464((uint)((pcVar15->lastFrame).aimSpreadScale * 0.003921569));
+  CG_GetPlayerViewOrigin((LocalClientNum_t)this->_padding_,ppVar1,&outOrient->origin);
   LVar5 = pcVar15->localClientNum;
   if (LVar5 < (uint)cl_maxLocalClients) {
     if (ClActiveClient::ms_activeClientType != SP) {
@@ -405,73 +406,73 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
     }
     if (((int)(sVar14 - 0x80) < (int)uVar13) && (0 < (int)uVar13)) {
-      puVar20 = local_1e8->cmds + (uVar13 & 0x7f);
-      psVar22 = &local_204;
-      for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-        *(undefined1 *)psVar22 = 0;
-        psVar22 = (scr_string_t *)((longlong)psVar22 + 1);
+      puVar19 = local_1e8->cmds + (uVar13 & 0x7f);
+      psVar20 = &local_204;
+      for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+        *(undefined1 *)psVar20 = 0;
+        psVar20 = (scr_string_t *)((longlong)psVar20 + 1);
       }
-      if (puVar20 == (usercmd_s *)0x0) {
+      if (puVar19 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x181,
                            ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
       }
-      lVar18 = 2;
-      puVar19 = local_1c8;
+      lVar17 = 2;
+      puVar18 = local_1c8;
       do {
-        uVar7 = *(ulong64 *)&puVar20->stateFlags;
-        uVar8 = *(ulong64 *)&puVar20->commandTime;
-        bVar9 = (puVar20->angles).xy;
-        *puVar19 = puVar20->buttons;
-        puVar19[1] = uVar7;
-        puVar19[2] = uVar8;
-        *(base_vec2_t<int> *)(puVar19 + 3) = bVar9;
-        uVar7 = *(ulong64 *)((puVar20->weapon).stickerIndices + 1);
-        uVar8 = *(ulong64 *)&(puVar20->weapon).weaponOthers;
-        uVar10 = *(ulong64 *)((puVar20->weapon).weaponAttachments + 6);
-        puVar19[4] = *(ulong64 *)((longlong)&puVar20->angles + 8);
-        puVar19[5] = uVar7;
-        puVar19[6] = uVar8;
-        puVar19[7] = uVar10;
-        uVar7 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 9);
-        uVar8 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 0x11);
-        uVar10 = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 0x19);
-        puVar19[8] = *(ulong64 *)((puVar20->weapon).attachmentVariationIndices + 1);
-        puVar19[9] = uVar7;
-        puVar19[10] = uVar8;
-        puVar19[0xb] = uVar10;
-        uVar7 = *(ulong64 *)((puVar20->offHand).stickerIndices + 3);
-        puVar19[0xc] = *(ulong64 *)&puVar20->offHand;
-        puVar19[0xd] = uVar7;
-        puVar2 = puVar19 + 0x10;
-        uVar7 = *(ulong64 *)((puVar20->offHand).weaponAttachments + 10);
-        puVar19[0xe] = *(ulong64 *)((puVar20->offHand).weaponAttachments + 2);
-        puVar19[0xf] = uVar7;
-        puVar20 = (usercmd_s *)((puVar20->offHand).attachmentVariationIndices + 5);
-        lVar18 = lVar18 + -1;
-        puVar19 = puVar2;
-      } while (lVar18 != 0);
-      *puVar2 = puVar20->buttons;
+        uVar7 = *(ulong64 *)&puVar19->stateFlags;
+        uVar8 = *(ulong64 *)&puVar19->commandTime;
+        bVar9 = (puVar19->angles).xy;
+        *puVar18 = puVar19->buttons;
+        puVar18[1] = uVar7;
+        puVar18[2] = uVar8;
+        *(base_vec2_t<int> *)(puVar18 + 3) = bVar9;
+        uVar7 = *(ulong64 *)((puVar19->weapon).stickerIndices + 1);
+        uVar8 = *(ulong64 *)&(puVar19->weapon).weaponOthers;
+        uVar10 = *(ulong64 *)((puVar19->weapon).weaponAttachments + 6);
+        puVar18[4] = *(ulong64 *)((longlong)&puVar19->angles + 8);
+        puVar18[5] = uVar7;
+        puVar18[6] = uVar8;
+        puVar18[7] = uVar10;
+        uVar7 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 9);
+        uVar8 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x11);
+        uVar10 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x19);
+        puVar18[8] = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 1);
+        puVar18[9] = uVar7;
+        puVar18[10] = uVar8;
+        puVar18[0xb] = uVar10;
+        uVar7 = *(ulong64 *)((puVar19->offHand).stickerIndices + 3);
+        puVar18[0xc] = *(ulong64 *)&puVar19->offHand;
+        puVar18[0xd] = uVar7;
+        puVar2 = puVar18 + 0x10;
+        uVar7 = *(ulong64 *)((puVar19->offHand).weaponAttachments + 10);
+        puVar18[0xe] = *(ulong64 *)((puVar19->offHand).weaponAttachments + 2);
+        puVar18[0xf] = uVar7;
+        puVar19 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
+        lVar17 = lVar17 + -1;
+        puVar18 = puVar2;
+      } while (lVar17 != 0);
+      *puVar2 = puVar19->buttons;
       local_b8.v[0] = local_fc;
     }
     else {
-      psVar22 = &local_204;
-      for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-        *(undefined1 *)psVar22 = 0;
-        psVar22 = (scr_string_t *)((longlong)psVar22 + 1);
+      psVar20 = &local_204;
+      for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+        *(undefined1 *)psVar20 = 0;
+        psVar20 = (scr_string_t *)((longlong)psVar20 + 1);
       }
       local_b8.v[0] = (pcVar15->gunAngles).v[0];
       local_f8 = (pcVar15->gunAngles).v[1];
     }
-    auVar24 = ZEXT1264(ZEXT812(0));
+    auVar22 = ZEXT1264(ZEXT812(0));
     local_b8.v[2] = 0.0;
     local_b8.v[1] = local_f8;
-    bVar12 = TagPair::IsEmpty(&param_4);
+    bVar12 = TagPair::IsEmpty(&tagPair);
     sVar14 = local_200[0];
     if (bVar12) {
-      param_12->v[0] = (param_10->origin).v[0];
-      param_12->v[1] = (param_10->origin).v[1];
-      param_12->v[2] = (param_10->origin).v[2];
+      outTracerStart->v[0] = (outOrient->origin).v[0];
+      outTracerStart->v[1] = (outOrient->origin).v[1];
+      outTracerStart->v[2] = (outOrient->origin).v[2];
     }
     else {
       local_208[0] = 0xfe;
@@ -480,7 +481,7 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
       if (pDVar16 == (DObj *)0x0) {
         return false;
       }
-      bVar12 = TagPair::GetTagNameAndBoneIndex(&param_4,pDVar16,&local_204,local_208);
+      bVar12 = TagPair::GetTagNameAndBoneIndex(&tagPair,pDVar16,&local_204,local_208);
       if (!bVar12) {
         return false;
       }
@@ -490,14 +491,14 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
       if (!bVar12) {
         return false;
       }
-      param_12->v[0] = (float)local_a8[0]._0_4_;
-      param_12->v[1] = (float)local_a8[0]._4_4_;
-      param_12->v[2] = (float)local_a8[0]._8_4_;
+      outTracerStart->v[0] = (float)local_a8[0]._0_4_;
+      outTracerStart->v[1] = (float)local_a8[0]._4_4_;
+      outTracerStart->v[2] = (float)local_a8[0]._8_4_;
     }
-    AngleVectors(&local_b8,(param_10->axis).m,(param_10->axis).m + 1,(param_10->axis).m + 2);
-    fVar23 = *(float *)((longlong)&param_10->axis + 4);
-    fVar3 = *(float *)((longlong)&param_10->axis + 8);
-    if (0.002 <= ABS((*(float *)&param_10->axis * *(float *)&param_10->axis + fVar23 * fVar23 +
+    AngleVectors(&local_b8,(outOrient->axis).m,(outOrient->axis).m + 1,(outOrient->axis).m + 2);
+    fVar21 = *(float *)((longlong)&outOrient->axis + 4);
+    fVar3 = *(float *)((longlong)&outOrient->axis + 8);
+    if (0.002 <= ABS((*(float *)&outOrient->axis * *(float *)&outOrient->axis + fVar21 * fVar21 +
                      fVar3 * fVar3) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0xd2,
@@ -505,17 +506,17 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
                          "%s\n\tCgWeaponSystemSP::SimulateBulletFire_Orientation - Firing dir is not normalized. Forward: %f %f %f, Gun Pitch: %f Gun Yaw: %f"
                         );
     }
-    Vec3NormalizeFast((param_10->axis).m);
-    Vec3NormalizeFast((param_10->axis).m + 1);
-    Vec3NormalizeFast((param_10->axis).m + 2);
+    Vec3NormalizeFast((outOrient->axis).m);
+    Vec3NormalizeFast((outOrient->axis).m + 1);
+    Vec3NormalizeFast((outOrient->axis).m + 2);
     ppVar1 = local_1e0;
     auVar6 = vcmpss_avx(ZEXT416((uint)(local_1e0->weapCommon).fWeaponPosFrac),ZEXT416(0x3f800000),0)
     ;
-    auVar6 = vblendvps_avx(auVar25._0_16_,auVar24._0_16_,auVar6);
-    auVar25 = ZEXT1664(auVar6);
-    pCVar17 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
-    fVar23 = BG_CalculateFinalSpreadForWeapon((BgHandler *)pCVar17,ppVar1,local_1f8,auVar25._0_4_);
-    *local_1f0 = fVar23;
+    auVar6 = vblendvps_avx(auVar23._0_16_,auVar22._0_16_,auVar6);
+    auVar23 = ZEXT1664(auVar6);
+    handler = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
+    fVar21 = BG_CalculateFinalSpreadForWeapon((BgHandler *)handler,ppVar1,local_1f8,auVar23._0_4_);
+    *local_1f0 = fVar21;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -548,11 +549,11 @@ CgWeaponSystemSP::SimulateBulletFire_Orientation
 
 void __cdecl
 CG_WeaponsSP_WeaponFlash
-          (LocalClientNum_t param_1,int param_2,Weapon *param_3,bool param_4,int param_5,
-          TagPair param_6,bool param_7,int param_8,bool param_9)
+          (LocalClientNum_t localClientNum,int dobjHandle,Weapon *weapon,bool isAlternate,
+          int bViewFlash,TagPair tagPair,bool inADS,int inDualFov,bool isFirstFlash)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   undefined1 auStack_68 [32];
   uchar local_48 [4];
   scr_string_t local_44;
@@ -563,21 +564,23 @@ CG_WeaponsSP_WeaponFlash
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   local_38.array[0] = 0;
   local_38.array[1] = 0;
-  if (param_5 == 0) {
+  if (bViewFlash == 0) {
     local_40.m_particleSystemDef =
-         (ParticleSystemDef *)BG_WorldFlashEffect((bitarray<64>)0x0,param_3,param_4,param_9);
+         (ParticleSystemDef *)BG_WorldFlashEffect((bitarray<64>)0x0,weapon,isAlternate,isFirstFlash)
+    ;
   }
   else {
-    if (param_7) {
-      if (param_8 != 0) {
+    if (inADS) {
+      if (inDualFov != 0) {
         return;
       }
       local_40.m_particleSystemDef =
-           (ParticleSystemDef *)BG_ViewFlashADSEffect((bitarray<64>)0x0,param_3,param_4,param_9);
+           (ParticleSystemDef *)
+           BG_ViewFlashADSEffect((bitarray<64>)0x0,weapon,isAlternate,isFirstFlash);
       if (local_40.m_particleSystemDef != (ParticleSystemDef *)0x0) goto LAB_141f70fa6;
     }
     local_40.m_particleSystemDef =
-         (ParticleSystemDef *)BG_ViewFlashEffect(local_38,param_3,param_4,param_9);
+         (ParticleSystemDef *)BG_ViewFlashEffect(local_38,weapon,isAlternate,isFirstFlash);
   }
   if (local_40.m_particleSystemDef == (ParticleSystemDef *)0x0) {
     return;
@@ -585,9 +588,9 @@ CG_WeaponsSP_WeaponFlash
 LAB_141f70fa6:
   local_48[0] = 0xfe;
   local_44 = 0;
-  pDVar1 = Com_GetClientDObj(param_2,param_1);
-  TagPair::GetTagNameAndBoneIndex(&param_6,pDVar1,&local_44,local_48);
-  CG_PlayBoltedEffect(param_1,&local_40,param_2,local_44);
+  obj = Com_GetClientDObj(dobjHandle,localClientNum);
+  TagPair::GetTagNameAndBoneIndex(&tagPair,obj,&local_44,local_48);
+  CG_PlayBoltedEffect(localClientNum,&local_40,dobjHandle,local_44);
   return;
 }
 
@@ -733,7 +736,7 @@ void __thiscall CgWeaponSystemSP::ShutdownViewModel(CgWeaponSystemSP *this)
 
 void __thiscall
 CgWeaponSystemSP::InitCustomAttachModel
-          (CgWeaponSystemSP *this,int param_1,vec3_t *param_2,vec3_t *param_3)
+          (CgWeaponSystemSP *this,int modelIndex,vec3_t *offset,vec3_t *angles)
 
 {
   XModel *pXVar1;
@@ -743,8 +746,8 @@ CgWeaponSystemSP::InitCustomAttachModel
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  lVar2 = (longlong)param_1;
-  if (0xf < param_1) {
+  lVar2 = (longlong)modelIndex;
+  if (0xf < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",400,
                        ASSERT_TYPE_ASSERT,"(modelIndex < MAX_CUSTOM_ATTACH_MODELS)","%s");
@@ -763,11 +766,11 @@ CgWeaponSystemSP::InitCustomAttachModel
   *pXVar1->boneNames = s_customBoneNames[lVar2][0];
   pXVar1->boneNames[1] = s_customBoneNames[lVar2][1];
   pXVar1->trans = (float *)(s_customTrans + lVar2);
-  pXVar1->quats = s_customQuats + param_1 * 4;
-  s_customTrans[lVar2].v[0] = param_2->v[0];
-  *(float *)((longlong)s_customTrans + lVar2 * 0xc + 4) = param_2->v[1];
-  *(float *)((longlong)s_customTrans + lVar2 * 0xc + 8) = param_2->v[2];
-  AnglesToQuat(param_3,&local_48);
+  pXVar1->quats = s_customQuats + modelIndex * 4;
+  s_customTrans[lVar2].v[0] = offset->v[0];
+  *(float *)((longlong)s_customTrans + lVar2 * 0xc + 4) = offset->v[1];
+  *(float *)((longlong)s_customTrans + lVar2 * 0xc + 8) = offset->v[2];
+  AnglesToQuat(angles,&local_48);
   *pXVar1->quats = (short)(int)(local_48.v[0] * 32767.0);
   pXVar1->quats[1] = (short)(int)(local_48.v[1] * 32767.0);
   pXVar1->quats[2] = (short)(int)(local_48.v[2] * 32767.0);
@@ -793,17 +796,17 @@ CgWeaponSystemSP::InitCustomAttachModel
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __thiscall CgWeaponSystemSP::GetCustomAttachModel(CgWeaponSystemSP *this,int param_1)
+XModel * __thiscall CgWeaponSystemSP::GetCustomAttachModel(CgWeaponSystemSP *this,int modelIndex)
 
 {
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIndex ) < (unsigned)( MAX_CUSTOM_ATTACH_MODELS )",
                        "modelIndex doesn\'t index MAX_CUSTOM_ATTACH_MODELS\n\t%i not in [0, %i)");
   }
-  return s_customAttachModels[param_1];
+  return s_customAttachModels[modelIndex];
 }
 
 
@@ -836,7 +839,7 @@ XModel * __thiscall CgWeaponSystemSP::GetCustomAttachModel(CgWeaponSystemSP *thi
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-CgWeaponSystemSP::ArchiveWeaponAttachModels(CgWeaponSystemSP *this,MemoryFile *param_1)
+CgWeaponSystemSP::ArchiveWeaponAttachModels(CgWeaponSystemSP *this,MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -852,17 +855,17 @@ CgWeaponSystemSP::ArchiveWeaponAttachModels(CgWeaponSystemSP *this,MemoryFile *p
   scr_string_t *psVar11;
   char *local_res8;
   
-  bVar1 = MemFile_IsWriting(param_1);
-  MemFile_ArchiveData(param_1,0x40,(this->m_weaponAttachModels).m_addedViewModelIndex);
-  MemFile_ArchiveData(param_1,0xc0,(this->m_weaponAttachModels).m_addedViewModelOffset);
-  MemFile_ArchiveData(param_1,0xc0,(this->m_weaponAttachModels).m_addedViewModelAngles);
-  MemFile_ArchiveData(param_1,4,&(this->m_weaponAttachModels).m_numAddedViewModels);
+  bVar1 = MemFile_IsWriting(memFile);
+  MemFile_ArchiveData(memFile,0x40,(this->m_weaponAttachModels).m_addedViewModelIndex);
+  MemFile_ArchiveData(memFile,0xc0,(this->m_weaponAttachModels).m_addedViewModelOffset);
+  MemFile_ArchiveData(memFile,0xc0,(this->m_weaponAttachModels).m_addedViewModelAngles);
+  MemFile_ArchiveData(memFile,4,&(this->m_weaponAttachModels).m_numAddedViewModels);
   if (bVar1) {
     psVar11 = (this->m_weaponAttachModels).m_addedViewModelBone;
     lVar7 = 0x10;
     do {
       local_res8 = SL_ConvertToString(*psVar11);
-      MemFile_WriteCString(param_1,local_res8);
+      MemFile_WriteCString(memFile,local_res8);
       psVar11 = psVar11 + 1;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
@@ -874,7 +877,7 @@ CgWeaponSystemSP::ArchiveWeaponAttachModels(CgWeaponSystemSP *this,MemoryFile *p
   if ((this->m_weaponAttachModels).m_numAddedViewModels != 0) {
     do {
       (this->m_weaponAttachModels).m_addedViewModelIndex[uVar9] =
-           (uint)level.modelMap[(this->m_weaponAttachModels).m_addedViewModelIndex[uVar9]];
+           (uint)::level.modelMap[(this->m_weaponAttachModels).m_addedViewModelIndex[uVar9]];
       local_res8 = (char *)(**(code **)((longlong)*pCVar3 + 0x10))(pCVar3);
       pcVar4 = Com_Parse(&local_res8);
       if (*pcVar4 == '\0') {
@@ -897,7 +900,7 @@ CgWeaponSystemSP::ArchiveWeaponAttachModels(CgWeaponSystemSP *this,MemoryFile *p
 LAB_141f6fd7f:
   psVar11 = (this->m_weaponAttachModels).m_addedViewModelBone;
   do {
-    local_res8 = MemFile_ReadCString(param_1);
+    local_res8 = MemFile_ReadCString(memFile);
     pcVar4 = Com_Parse(&local_res8);
     if (*pcVar4 == '\0') {
       sVar2 = 0;
@@ -947,21 +950,21 @@ LAB_141f6fd7f:
 
 void __thiscall
 CgWeaponSystemSP::ArchiveWeaponInfo
-          (CgWeaponSystemSP *this,LocalClientNum_t param_1,MemoryFile *param_2)
+          (CgWeaponSystemSP *this,LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
-  playerState_s *ppVar1;
-  cg_t *pcVar2;
-  CgWeaponMap *pCVar3;
-  bool bVar4;
-  int iVar5;
-  Weapon *pWVar6;
-  int *piVar7;
-  uint uVar8;
+  playerState_s *ps;
+  cg_t *pcVar1;
+  CgWeaponMap *weaponMap;
+  bool bVar2;
+  int iVar3;
+  Weapon *pWVar4;
+  int *data;
+  uint uVar5;
   
-  bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-  pcVar2 = cg_t::ms_cgArray[0];
-  if (!bVar4) {
+  bVar2 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+  pcVar1 = cg_t::ms_cgArray[0];
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                        ASSERT_TYPE_ASSERT,
@@ -975,7 +978,7 @@ CgWeaponSystemSP::ArchiveWeaponInfo
                        "%s\n\tShould not use this function when more than one local clients are possible."
                       );
   }
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_globals_sp.h",0x45,
                        ASSERT_TYPE_ASSERT,"( ( localClientNum == CL_GetOnlyLocalClientNum() ) )",
@@ -988,52 +991,52 @@ CgWeaponSystemSP::ArchiveWeaponInfo
                        "%s\n\tCgGlobalsSP::GetLocalClientGlobals: Trying to get single-player globals but the globals were not allocated as single-player. Allocated type is:%d\n"
                       );
   }
-  ppVar1 = cg_t::ms_cgArray[0]->nextPs;
-  if (param_2 == (MemoryFile *)0x0) {
+  ps = cg_t::ms_cgArray[0]->nextPs;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  bVar4 = MemFile_IsWriting(param_2);
-  pCVar3 = CgWeaponMap::ms_instance[0];
+  bVar2 = MemFile_IsWriting(memFile);
+  weaponMap = CgWeaponMap::ms_instance[0];
   if (CgWeaponMap::ms_instance[0] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  uVar8 = 0;
-  piVar7 = &pcVar2->m_weaponHand[0].hasAnimTree;
+  uVar5 = 0;
+  data = &pcVar1->m_weaponHand[0].hasAnimTree;
   do {
-    if (1 < uVar8) {
+    if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b0,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    if (bVar4) {
-      pWVar6 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pCVar3,ppVar1);
-      if ((pWVar6->weaponIdx == 0) || (*(XAnimTree **)(piVar7 + -6) == (XAnimTree *)0x0)) {
-        iVar5 = 0;
+    if (bVar2) {
+      pWVar4 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,ps);
+      if ((pWVar4->weaponIdx == 0) || (*(XAnimTree **)(data + -6) == (XAnimTree *)0x0)) {
+        iVar3 = 0;
       }
       else {
-        iVar5 = 1;
+        iVar3 = 1;
       }
-      *piVar7 = iVar5;
+      *data = iVar3;
     }
-    MemFile_ArchiveData(param_2,4,piVar7);
-    MemFile_ArchiveData(param_2,4,piVar7 + -2);
-    uVar8 = uVar8 + 1;
-    piVar7 = piVar7 + 10;
-  } while ((int)uVar8 < 2);
-  MemFile_ArchiveData(param_2,0x3c,&pcVar2->weaponSelect);
-  MemFile_ArchiveData(param_2,4,&pcVar2->weaponSelectTime);
-  MemFile_ArchiveData(param_2,0x3c,&pcVar2->equippedOffHand);
-  MemFile_ArchiveData(param_2,0x360,pcVar2->viewDamage);
-  MemFile_ArchiveData(param_2,4,&pcVar2->holdBreathTime);
-  MemFile_ArchiveData(param_2,4,&pcVar2->holdBreathDelay);
-  MemFile_ArchiveFloat(param_2,&pcVar2->holdBreathFrac);
-  ArchiveWeaponAttachModels(this,param_2);
+    MemFile_ArchiveData(memFile,4,data);
+    MemFile_ArchiveData(memFile,4,data + -2);
+    uVar5 = uVar5 + 1;
+    data = data + 10;
+  } while ((int)uVar5 < 2);
+  MemFile_ArchiveData(memFile,0x3c,&pcVar1->weaponSelect);
+  MemFile_ArchiveData(memFile,4,&pcVar1->weaponSelectTime);
+  MemFile_ArchiveData(memFile,0x3c,&pcVar1->equippedOffHand);
+  MemFile_ArchiveData(memFile,0x360,pcVar1->viewDamage);
+  MemFile_ArchiveData(memFile,4,&pcVar1->holdBreathTime);
+  MemFile_ArchiveData(memFile,4,&pcVar1->holdBreathDelay);
+  MemFile_ArchiveFloat(memFile,&pcVar1->holdBreathFrac);
+  ArchiveWeaponAttachModels(this,memFile);
   return;
 }
 
@@ -1058,14 +1061,14 @@ CgWeaponSystemSP::ArchiveWeaponInfo
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __thiscall CgWeaponSystemSP::DrawUFOViewModel(CgWeaponSystemSP *this,playerState_s *param_1)
+int __thiscall CgWeaponSystemSP::DrawUFOViewModel(CgWeaponSystemSP *this,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1->pm_type - 2U < 2) {
+  if (ps->pm_type - 2U < 2) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&param_1->otherFlags,ACTIVE,0x20);
+            TestFlagInternal(&ps->otherFlags,ACTIVE,0x20);
     if (!bVar1) {
       return 0;
     }
@@ -1098,25 +1101,25 @@ int __thiscall CgWeaponSystemSP::DrawUFOViewModel(CgWeaponSystemSP *this,playerS
 
 int __thiscall
 CgWeaponSystemSP::IsPlayerUsingVehicleWeapon
-          (CgWeaponSystemSP *this,playerState_s *param_1,entityState_t *param_2)
+          (CgWeaponSystemSP *this,playerState_s *playerState,entityState_t *vehicleState)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x229,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (vehicleState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"(vehicleState)","%s");
   }
-  if (param_2->eType == ET_VEHICLE) {
+  if (vehicleState->eType == ET_VEHICLE) {
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_2->lerp,ACTIVE,0xb);
-    if ((bVar1) && (param_1->viewlocked_entNum == param_2->number)) {
+            ::TestFlagInternal(&vehicleState->lerp,ACTIVE,0xb);
+    if ((bVar1) && (playerState->viewlocked_entNum == vehicleState->number)) {
       return 1;
     }
   }
@@ -1145,12 +1148,12 @@ CgWeaponSystemSP::IsPlayerUsingVehicleWeapon
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __thiscall CgWeaponSystemSP::IsLaserFlagOn(CgWeaponSystemSP *this,playerState_s *param_1)
+bool __thiscall CgWeaponSystemSP::IsLaserFlagOn(CgWeaponSystemSP *this,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x234,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1162,7 +1165,7 @@ bool __thiscall CgWeaponSystemSP::IsLaserFlagOn(CgWeaponSystemSP *this,playerSta
                        "%s\n\tThis function must be used in a SP-only context");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_1->eFlags,ACTIVE,0x13);
+          ::TestFlagInternal(&ps->eFlags,ACTIVE,0x13);
   return bVar1;
 }
 
@@ -1186,7 +1189,7 @@ bool __thiscall CgWeaponSystemSP::IsLaserFlagOn(CgWeaponSystemSP *this,playerSta
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-int __thiscall CgWeaponSystemSP::IsGrenadeDangerous(CgWeaponSystemSP *this,centity_t *param_1)
+int __thiscall CgWeaponSystemSP::IsGrenadeDangerous(CgWeaponSystemSP *this,centity_t *grenadeEntity)
 
 {
   return 1;
@@ -1210,7 +1213,7 @@ int __thiscall CgWeaponSystemSP::IsGrenadeDangerous(CgWeaponSystemSP *this,centi
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall CgWeaponSystemSP::EnableWeaponUVAnimOverride(CgWeaponSystemSP *this,int param_1)
+void __thiscall CgWeaponSystemSP::EnableWeaponUVAnimOverride(CgWeaponSystemSP *this,int enable)
 
 {
   return;
@@ -1234,7 +1237,7 @@ void __thiscall CgWeaponSystemSP::EnableWeaponUVAnimOverride(CgWeaponSystemSP *t
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall CgWeaponSystemSP::SetWeaponUVAnimTimeOverride(CgWeaponSystemSP *this,int param_1)
+void __thiscall CgWeaponSystemSP::SetWeaponUVAnimTimeOverride(CgWeaponSystemSP *this,int time)
 
 {
   return;
@@ -1284,7 +1287,7 @@ float __thiscall CgWeaponSystemSP::GetWeaponUVAnimOverride(CgWeaponSystemSP *thi
 
 void __thiscall
 CgWeaponSystemSP::AddWeaponAttachModel
-          (CgWeaponSystemSP *this,int param_1,int param_2,vec3_t *param_3,vec3_t *param_4)
+          (CgWeaponSystemSP *this,int modelIndex,int boneIndex,vec3_t *offset,vec3_t *angles)
 
 {
   uint *puVar1;
@@ -1297,11 +1300,11 @@ CgWeaponSystemSP::AddWeaponAttachModel
   char *local_28 [2];
   
   pCVar4 = ClConfigStrings::GetClConfigStrings();
-  local_28[0] = (char *)(**(code **)((longlong)*pCVar4 + 0x18))(pCVar4,param_2);
+  local_28[0] = (char *)(**(code **)((longlong)*pCVar4 + 0x18))(pCVar4,boneIndex);
   pcVar5 = Com_Parse(local_28);
   if (*pcVar5 != '\0') {
     sVar3 = SL_FindString(pcVar5);
-    local_28[0] = (char *)(**(code **)((longlong)*pCVar4 + 0x10))(pCVar4,param_1);
+    local_28[0] = (char *)(**(code **)((longlong)*pCVar4 + 0x10))(pCVar4,modelIndex);
     pcVar5 = Com_Parse(local_28);
     if (*pcVar5 != '\0') {
       uVar2 = (this->m_weaponAttachModels).m_numAddedViewModels;
@@ -1315,20 +1318,20 @@ CgWeaponSystemSP::AddWeaponAttachModel
                           );
       }
       if (uVar2 < 0x10) {
-        (this->m_weaponAttachModels).m_addedViewModelIndex[uVar7] = param_1;
+        (this->m_weaponAttachModels).m_addedViewModelIndex[uVar7] = modelIndex;
         pXVar6 = R_RegisterModel(pcVar5);
         (this->m_weaponAttachModels).m_addedViewModels[uVar7] = pXVar6;
         (this->m_weaponAttachModels).m_addedViewModelBone[uVar7] = sVar3;
-        (this->m_weaponAttachModels).m_addedViewModelOffset[uVar7].v[0] = param_3->v[0];
+        (this->m_weaponAttachModels).m_addedViewModelOffset[uVar7].v[0] = offset->v[0];
         *(float *)((longlong)(this->m_weaponAttachModels).m_addedViewModelOffset + uVar7 * 0xc + 4)
-             = param_3->v[1];
+             = offset->v[1];
         *(float *)((longlong)(this->m_weaponAttachModels).m_addedViewModelOffset + uVar7 * 0xc + 8)
-             = param_3->v[2];
-        (this->m_weaponAttachModels).m_addedViewModelAngles[uVar7].v[0] = param_4->v[0];
+             = offset->v[2];
+        (this->m_weaponAttachModels).m_addedViewModelAngles[uVar7].v[0] = angles->v[0];
         *(float *)((longlong)(this->m_weaponAttachModels).m_addedViewModelAngles + uVar7 * 0xc + 4)
-             = param_4->v[1];
+             = angles->v[1];
         *(float *)((longlong)(this->m_weaponAttachModels).m_addedViewModelAngles + uVar7 * 0xc + 8)
-             = param_4->v[2];
+             = angles->v[2];
         puVar1 = &(this->m_weaponAttachModels).m_numAddedViewModels;
         *puVar1 = *puVar1 + 1;
       }
@@ -1368,8 +1371,7 @@ CgWeaponSystemSP::AddWeaponAttachModel
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgWeaponSystemSP::AddWeaponLaserForCharacter
-          (CgWeaponSystemSP *this,Weapon *param_1,centity_t *param_2)
+CgWeaponSystemSP::AddWeaponLaserForCharacter(CgWeaponSystemSP *this,Weapon *weapon,centity_t *cent)
 
 {
   dvar_t *pdVar1;
@@ -1377,9 +1379,9 @@ CgWeaponSystemSP::AddWeaponLaserForCharacter
   char cVar3;
   bool bVar4;
   cg_t *pcVar5;
-  BgWeaponMap *pBVar6;
+  BgWeaponMap *weaponMap;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -1390,9 +1392,9 @@ CgWeaponSystemSP::AddWeaponLaserForCharacter
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((pcVar5->predictedPlayerState).clientNum == (int)(param_2->nextState).number) {
-    pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance((LocalClientNum_t)this->_padding_);
-    bVar2 = BG_IsThirdPersonMode(pBVar6,&pcVar5->predictedPlayerState);
+  if ((pcVar5->predictedPlayerState).clientNum == (int)(cent->nextState).number) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance((LocalClientNum_t)this->_padding_);
+    bVar2 = BG_IsThirdPersonMode(weaponMap,&pcVar5->predictedPlayerState);
     if (!bVar2) {
       bVar2 = Com_GameMode_SupportsFeature(PLAYER_THIRD_PERSON);
       pdVar1 = DCONST_DVARBOOL_bg_thirdPerson;
@@ -1411,13 +1413,13 @@ CgWeaponSystemSP::AddWeaponLaserForCharacter
       }
     }
   }
-  cVar3 = (**(code **)(this->_padding_ + 0x18))(this,param_1,0,param_2);
+  cVar3 = (**(code **)(this->_padding_ + 0x18))(this,weapon,0,cent);
   if (GameModeFlagValues::ms_spValue == ACTIVE) {
     bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,0x13);
+            ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x13);
     bVar4 = CG_LaserForceOnEnabled();
     if (((bVar4) || (cVar3 != '\0')) || (bVar2)) {
-      CG_LaserAdd((LocalClientNum_t)this->_padding_,(int)(param_2->nextState).number,TEAM_ALLIES);
+      CG_LaserAdd((LocalClientNum_t)this->_padding_,(int)(cent->nextState).number,TEAM_ALLIES);
     }
     return;
   }
@@ -1606,19 +1608,19 @@ void __thiscall CgWeaponSystemSP::TouchHandModel(CgWeaponSystemSP *this)
 {
   cg_t *pcVar1;
   ClConfigStrings *pCVar2;
-  char *pcVar3;
-  XModel *pXVar4;
+  char *name;
+  XModel *model;
   
   pcVar1 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   if ((pcVar1->predictedPlayerState).viewmodelIndex < 1) {
     return;
   }
   pCVar2 = ClConfigStrings::GetClConfigStrings();
-  pcVar3 = (char *)(**(code **)((longlong)*pCVar2 + 0x10))
-                             (pCVar2,(pcVar1->predictedPlayerState).viewmodelIndex);
-  if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-    pXVar4 = R_RegisterModel(pcVar3);
-    Stream_TouchXModel(pXVar4);
+  name = (char *)(**(code **)((longlong)*pCVar2 + 0x10))
+                           (pCVar2,(pcVar1->predictedPlayerState).viewmodelIndex);
+  if ((name != (char *)0x0) && (*name != '\0')) {
+    model = R_RegisterModel(name);
+    Stream_TouchXModel(model);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1672,7 +1674,8 @@ void __thiscall CgWeaponSystemSP::ClearWeaponAttachModels(CgWeaponSystemSP *this
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ushort __thiscall
-CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DObjModel *param_2)
+CgWeaponSystemSP::GetWeaponAttachModels
+          (CgWeaponSystemSP *this,ushort modelIndex,DObjModel *outDObjModels)
 
 {
   XModel *pXVar1;
@@ -1690,12 +1693,12 @@ CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DO
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (DObjModel *)0x0) {
+  if (outDObjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x2e4,
                        ASSERT_TYPE_ASSERT,"(outDObjModels)","%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( ( 32 ) )",
@@ -1749,15 +1752,15 @@ CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DO
                           );
       }
       pXVar1 = s_customAttachModels[lVar7];
-      if (0x1f < param_1) {
+      if (0x1f < modelIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x2f1
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( ( 32 ) )",
                            "modelIndex doesn\'t index DOBJ_MAX_CHARACTER_SUBMODELS\n\t%i not in [0, %i)"
                           );
       }
-      DObjInitModel(pXVar1,*psVar5,true,false,(DObjCamoParams *)0x0,param_2 + param_1);
-      if (0x1f < (ushort)(param_1 + 1)) {
+      DObjInitModel(pXVar1,*psVar5,true,false,(DObjCamoParams *)0x0,outDObjModels + modelIndex);
+      if (0x1f < (ushort)(modelIndex + 1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x2f5
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( ( 32 ) )",
@@ -1765,8 +1768,8 @@ CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DO
                           );
       }
       DObjInitModel(pCVar8->m_addedViewModels[0],pXVar1->boneNames[1],true,false,
-                    (DObjCamoParams *)0x0,param_2 + (ushort)(param_1 + 1));
-      param_1 = param_1 + 2;
+                    (DObjCamoParams *)0x0,outDObjModels + (ushort)(modelIndex + 1));
+      modelIndex = modelIndex + 2;
       uVar4 = uVar4 + 1;
       local_78 = local_78 + 4;
     }
@@ -1776,7 +1779,7 @@ CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DO
     pCVar8 = (CgAddonViewModelInfo *)(pCVar8->m_addedViewModels + 1);
     pfVar6 = pfVar6 + 3;
     if (0xf < uVar2) {
-      return param_1;
+      return modelIndex;
     }
   } while( true );
 }
@@ -1805,24 +1808,26 @@ CgWeaponSystemSP::GetWeaponAttachModels(CgWeaponSystemSP *this,ushort param_1,DO
 
 void __thiscall
 CgWeaponSystemSP::UpdateBulletFire
-          (CgWeaponSystemSP *this,int param_1,centity_t *param_2,int param_3,Weapon *param_4,
-          bool param_5,TagPair param_6,bool param_7,bool param_8,PlayerHandIndex param_9,
-          int param_10,CgEventLodData *param_11,CgFireEventHighPrecisionData *param_12)
+          (CgWeaponSystemSP *this,int eventId,centity_t *inflictorEnt,int knownHitClientNum,
+          Weapon *weapon,bool isAlternate,TagPair tagPair,bool isPlayerView,bool isPlayerWeaponView,
+          PlayerHandIndex hand,int fireSequenceIndex,CgEventLodData *optionalEventLod,
+          CgFireEventHighPrecisionData *highPrecisionFireData)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = BG_IsBeamWeapon(param_4,param_5);
-  if ((param_8) || (((param_2->nextState).eType == ET_ACTOR && ((bVar1 || (param_1 - 0xcdU < 2))))))
-  {
-    iVar2 = CG_Weapons_IsBulletWeapon(param_4,param_5);
+  bVar1 = BG_IsBeamWeapon(weapon,isAlternate);
+  if ((isPlayerWeaponView) ||
+     (((inflictorEnt->nextState).eType == ET_ACTOR && ((bVar1 || (eventId - 0xcdU < 2)))))) {
+    iVar2 = CG_Weapons_IsBulletWeapon(weapon,isAlternate);
     if (iVar2 != 0) {
-      bVar1 = BG_IsBallWeapon(param_4);
+      bVar1 = BG_IsBallWeapon(weapon);
       if (!bVar1) {
         CgWeaponSystem::SimulateBulletFire
-                  ((CgWeaponSystem *)this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                   param_8,param_9,param_10,param_11,param_12);
+                  ((CgWeaponSystem *)this,eventId,inflictorEnt,knownHitClientNum,weapon,isAlternate,
+                   tagPair,isPlayerView,isPlayerWeaponView,hand,fireSequenceIndex,optionalEventLod,
+                   highPrecisionFireData);
       }
     }
   }
@@ -1862,20 +1867,20 @@ CgWeaponSystemSP::UpdateBulletFire
 
 void __thiscall
 CgWeaponSystemSP::UpdateMuzzleFlash
-          (CgWeaponSystemSP *this,centity_t *param_1,Weapon *param_2,bool param_3,int param_4,
-          int param_5,CgEventLodData *param_6)
+          (CgWeaponSystemSP *this,centity_t *cent,Weapon *weapon,bool isAlternate,int bViewModel,
+          int bDrawGun,CgEventLodData *unusedEventLodData)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
-  cg_t *pcVar5;
-  TagPair TVar6;
-  DObj *pDVar7;
-  PlayerHandIndex PVar8;
-  int iVar9;
-  bool bVar10;
+  uint uVar3;
+  cg_t *pcVar4;
+  TagPair TVar5;
+  DObj *obj;
+  PlayerHandIndex hand;
+  int handle;
+  bool isFirstFlash;
   undefined1 auStackY_e8 [32];
   uchar local_98 [4];
   scr_string_t local_94;
@@ -1887,81 +1892,82 @@ CgWeaponSystemSP::UpdateMuzzleFlash
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pcVar5 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  local_90 = pcVar5;
-  if (pcVar5 == (cg_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  local_90 = pcVar4;
+  if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",800,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar2 = CG_View_IsUsingDualFOV((LocalClientNum_t)this->_padding_);
-  uVar4 = param_1->flags;
-  local_88 = (uint)bVar2;
-  if ((uVar4 & 0x14) != 0) {
-    if (param_5 != 0) {
-      PVar8 = WEAPON_HAND_DEFAULT;
+  bVar1 = CG_View_IsUsingDualFOV((LocalClientNum_t)this->_padding_);
+  uVar3 = cent->flags;
+  local_88 = (uint)bVar1;
+  if ((uVar3 & 0x14) != 0) {
+    if (bDrawGun != 0) {
+      hand = WEAPON_HAND_DEFAULT;
       do {
-        uVar4 = 0x10;
-        if (PVar8 == WEAPON_HAND_DEFAULT) {
-          uVar4 = 4;
+        uVar3 = 0x10;
+        if (hand == WEAPON_HAND_DEFAULT) {
+          uVar3 = 4;
         }
-        if ((param_1->flags & uVar4) != 0) {
-          if (1 < (int)PVar8) {
+        if ((cent->flags & uVar3) != 0) {
+          if (1 < (int)hand) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x28c,
                                ASSERT_TYPE_ASSERT,"(hand < NUM_WEAPON_HANDS)","%s");
           }
-          uVar4 = 0x20;
-          if (PVar8 == WEAPON_HAND_DEFAULT) {
-            uVar4 = 8;
+          uVar3 = 0x20;
+          if (hand == WEAPON_HAND_DEFAULT) {
+            uVar3 = 8;
           }
-          bVar10 = (param_1->flags & uVar4) != 0;
-          bVar2 = SUB81(param_2,0);
-          if (param_4 == 0) {
-            if (PVar8 == WEAPON_HAND_DEFAULT) {
-              bVar3 = BG_InADS(&pcVar5->predictedPlayerState);
-              TVar6 = BG_GetWeaponFlashTagname((Weapon *)(local_78 + 2),bVar2,(uint)param_3);
+          isFirstFlash = (cent->flags & uVar3) != 0;
+          bVar1 = SUB81(weapon,0);
+          if (bViewModel == 0) {
+            if (hand == WEAPON_HAND_DEFAULT) {
+              bVar2 = BG_InADS(&pcVar4->predictedPlayerState);
+              TVar5 = BG_GetWeaponFlashTagname((Weapon *)(local_78 + 2),bVar1,(uint)isAlternate);
               CG_WeaponsSP_WeaponFlash
-                        ((LocalClientNum_t)this->_padding_,(int)(param_1->nextState).number,param_2,
-                         param_3,0,*(TagPair *)TVar6,bVar3,0,bVar10);
-              pcVar5 = local_90;
+                        ((LocalClientNum_t)this->_padding_,(int)(cent->nextState).number,weapon,
+                         isAlternate,0,*(TagPair *)TVar5,bVar2,0,isFirstFlash);
+              pcVar4 = local_90;
             }
             else {
-              local_78[0] = BG_GetWeaponFlashTagname((Weapon *)(local_78 + 3),bVar2,(uint)param_3);
-              iVar9 = (int)(param_1->nextState).number;
-              LVar1 = (LocalClientNum_t)this->_padding_;
+              local_78[0] = BG_GetWeaponFlashTagname
+                                      ((Weapon *)(local_78 + 3),bVar1,(uint)isAlternate);
+              handle = (int)(cent->nextState).number;
+              localClientNum = (LocalClientNum_t)this->_padding_;
               local_78[0] = *(TagPair *)local_78[0];
               local_80.m_particleSystemDef = (ParticleSystemDef *)0x0;
               local_58 = 0;
               local_80.m_particleSystemDef =
                    (ParticleSystemDef *)
-                   BG_WorldFlashEffect((bitarray<64>)0x0,param_2,param_3,bVar10);
-              pcVar5 = local_90;
+                   BG_WorldFlashEffect((bitarray<64>)0x0,weapon,isAlternate,isFirstFlash);
+              pcVar4 = local_90;
               if (local_80.m_particleSystemDef != (ParticleSystemDef *)0x0) {
                 local_98[0] = 0xfe;
                 local_94 = 0;
-                pDVar7 = Com_GetClientDObj(iVar9,LVar1);
-                TagPair::GetTagNameAndBoneIndex(local_78,pDVar7,&local_94,local_98);
-                CG_PlayBoltedEffectOnSecondTag(LVar1,&local_80,iVar9,local_94);
-                pcVar5 = local_90;
+                obj = Com_GetClientDObj(handle,localClientNum);
+                TagPair::GetTagNameAndBoneIndex(local_78,obj,&local_94,local_98);
+                CG_PlayBoltedEffectOnSecondTag(localClientNum,&local_80,handle,local_94);
+                pcVar4 = local_90;
               }
             }
           }
           else {
-            PM_GetWeaponLastChamberFired(&pcVar5->predictedPlayerState,param_2,param_3,PVar8);
-            bVar3 = BG_InADS(&pcVar5->predictedPlayerState);
-            TVar6 = BG_GetWeaponFlashTagname((Weapon *)(local_78 + 1),bVar2,(uint)param_3);
+            PM_GetWeaponLastChamberFired(&pcVar4->predictedPlayerState,weapon,isAlternate,hand);
+            bVar2 = BG_InADS(&pcVar4->predictedPlayerState);
+            TVar5 = BG_GetWeaponFlashTagname((Weapon *)(local_78 + 1),bVar1,(uint)isAlternate);
             CG_WeaponsSP_WeaponFlash
-                      ((LocalClientNum_t)this->_padding_,PVar8 + 0x800,param_2,param_3,1,
-                       *(TagPair *)TVar6,bVar3,local_88,bVar10);
-            pcVar5 = local_90;
+                      ((LocalClientNum_t)this->_padding_,hand + 0x800,weapon,isAlternate,1,
+                       *(TagPair *)TVar5,bVar2,local_88,isFirstFlash);
+            pcVar4 = local_90;
           }
         }
-        PVar8 = PVar8 + WEAPON_HAND_LEFT;
-      } while ((int)PVar8 < 2);
-      uVar4 = param_1->flags;
+        hand = hand + WEAPON_HAND_LEFT;
+      } while ((int)hand < 2);
+      uVar3 = cent->flags;
     }
-    param_1->flags = uVar4 & 0xffffff83;
+    cent->flags = uVar3 & 0xffffff83;
   }
   return;
 }
@@ -1999,18 +2005,18 @@ CgWeaponSystemSP::UpdateMuzzleFlash
 
 void __thiscall
 CgWeaponSystemSP::UpdateMuzzleFlashNonPlayer
-          (CgWeaponSystemSP *this,entityState_t *param_1,TagPair param_2,Weapon *param_3,
-          bool param_4,bool param_5)
+          (CgWeaponSystemSP *this,entityState_t *ent,TagPair tagPair,Weapon *weapon,bool isAlternate
+          ,bool isPlayerView)
 
 {
   entityType_s eVar1;
   short sVar2;
-  LocalClientNum_t LVar3;
-  bool bVar4;
-  int iVar5;
-  cg_t *pcVar6;
-  DObj *pDVar7;
-  ClActiveClient *pCVar8;
+  LocalClientNum_t localClientNum;
+  bool bVar3;
+  int iVar4;
+  cg_t *pcVar5;
+  DObj *obj;
+  ClActiveClient *pCVar6;
   undefined1 auStackY_a8 [32];
   uchar local_58 [8];
   TagPair local_50;
@@ -2019,16 +2025,16 @@ CgWeaponSystemSP::UpdateMuzzleFlashNonPlayer
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (entityState_t *)0x0) {
+  if (ent == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
-  eVar1 = param_1->eType;
+  pcVar5 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  eVar1 = ent->eType;
   if (eVar1 == ET_TURRET) {
-    bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-    if (!bVar4) {
+    bVar3 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                          ASSERT_TYPE_ASSERT,
@@ -2048,43 +2054,43 @@ CgWeaponSystemSP::UpdateMuzzleFlashNonPlayer
                          ASSERT_TYPE_ASSERT,"( ( m_localClientNum == CL_GetOnlyLocalClientNum() ) )"
                          ,"( m_localClientNum ) = %i");
     }
-    bVar4 = BG_IsTurretActiveFlags(&(param_1->lerp).eFlags);
-    if (bVar4) {
-      pCVar8 = ClActiveClient::GetClient((LocalClientNum_t)this->_padding_);
-      iVar5 = (**(code **)(pCVar8->_padding_ + 0x78))(pCVar8);
-      if (iVar5 != 0) {
+    bVar3 = BG_IsTurretActiveFlags(&(ent->lerp).eFlags);
+    if (bVar3) {
+      pCVar6 = ClActiveClient::GetClient((LocalClientNum_t)this->_padding_);
+      iVar4 = (**(code **)(pCVar6->_padding_ + 0x78))(pCVar6);
+      if (iVar4 != 0) {
         return;
       }
-      iVar5 = CgWeaponSystem::ClientViewLockedOnTurret((CgWeaponSystem *)this,(int)param_1->number);
-      bVar4 = BG_InADS(&pcVar6->predictedPlayerState);
-      sVar2 = param_1->number;
+      iVar4 = CgWeaponSystem::ClientViewLockedOnTurret((CgWeaponSystem *)this,(int)ent->number);
+      bVar3 = BG_InADS(&pcVar5->predictedPlayerState);
+      sVar2 = ent->number;
     }
     else {
-      bVar4 = BG_InADS(&pcVar6->predictedPlayerState);
-      sVar2 = param_1->number;
-      iVar5 = 0;
+      bVar3 = BG_InADS(&pcVar5->predictedPlayerState);
+      sVar2 = ent->number;
+      iVar4 = 0;
     }
     CG_WeaponsSP_WeaponFlash
-              ((LocalClientNum_t)this->_padding_,(int)sVar2,param_3,param_4,iVar5,param_2,bVar4,0,
-               false);
+              ((LocalClientNum_t)this->_padding_,(int)sVar2,weapon,isAlternate,iVar4,tagPair,bVar3,0
+               ,false);
   }
   else if ((((eVar1 == ET_HELICOPTER) || (eVar1 == ET_VEHICLE)) || (eVar1 == ET_ACTOR)) &&
-          (iVar5 = CGMovingPlatformsSP::BoltActorWeaponFlash
-                             (param_1,(LocalClientNum_t)this->_padding_,param_3,param_2,param_4),
-          iVar5 == 0)) {
-    BG_InADS(&pcVar6->predictedPlayerState);
-    sVar2 = param_1->number;
-    LVar3 = (LocalClientNum_t)this->_padding_;
+          (iVar4 = CGMovingPlatformsSP::BoltActorWeaponFlash
+                             (ent,(LocalClientNum_t)this->_padding_,weapon,tagPair,isAlternate),
+          iVar4 == 0)) {
+    BG_InADS(&pcVar5->predictedPlayerState);
+    sVar2 = ent->number;
+    localClientNum = (LocalClientNum_t)this->_padding_;
     local_40 = 0;
-    local_50 = param_2;
+    local_50 = tagPair;
     local_48.m_particleSystemDef =
-         (ParticleSystemDef *)BG_WorldFlashEffect((bitarray<64>)0x0,param_3,param_4,false);
+         (ParticleSystemDef *)BG_WorldFlashEffect((bitarray<64>)0x0,weapon,isAlternate,false);
     if (local_48.m_particleSystemDef != (ParticleSystemDef *)0x0) {
       local_58[0] = 0xfe;
       local_40 = local_40 & 0xffffffff00000000;
-      pDVar7 = Com_GetClientDObj((int)sVar2,LVar3);
-      TagPair::GetTagNameAndBoneIndex(&local_50,pDVar7,(scr_string_t *)&local_40,local_58);
-      CG_PlayBoltedEffect(LVar3,&local_48,(int)sVar2,(scr_string_t)local_40);
+      obj = Com_GetClientDObj((int)sVar2,localClientNum);
+      TagPair::GetTagNameAndBoneIndex(&local_50,obj,(scr_string_t *)&local_40,local_58);
+      CG_PlayBoltedEffect(localClientNum,&local_48,(int)sVar2,(scr_string_t)local_40);
     }
   }
   return;
@@ -2111,8 +2117,7 @@ CgWeaponSystemSP::UpdateMuzzleFlashNonPlayer
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall
-CgWeaponSystemSP::UpdateWeaponPossession(CgWeaponSystemSP *this,playerState_s *param_1)
+void __thiscall CgWeaponSystemSP::UpdateWeaponPossession(CgWeaponSystemSP *this,playerState_s *ps)
 
 {
   return;
@@ -2151,82 +2156,83 @@ CgWeaponSystemSP::UpdateWeaponPossession(CgWeaponSystemSP *this,playerState_s *p
 
 void __thiscall
 CgWeaponSystemSP::BulletTrajectoryEffects
-          (CgWeaponSystemSP *this,int param_1,Weapon *param_2,bool param_3,vec3_t *param_4,
-          vec3_t *param_5,int param_6,int param_7)
+          (CgWeaponSystemSP *this,int sourceEntityNum,Weapon *weapon,bool isAlternate,
+          vec3_t *startPos,vec3_t *position,int surfType,int event)
 
 {
   RefdefView *pRVar1;
-  meansOfDeath_t mVar2;
-  uint uVar3;
-  int iVar4;
+  meansOfDeath_t mod;
+  uint uVar2;
+  int iVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  centity_t *pcVar7;
-  cg_t *pcVar8;
-  bool bVar9;
-  longlong lVar10;
-  RefdefViewOrg *pRVar11;
-  vec3_t *pvVar12;
+  centity_t *pcVar6;
+  cg_t *pcVar7;
+  bool hasBulletExploded;
+  longlong lVar8;
+  RefdefViewOrg *pRVar9;
+  vec3_t *pvVar10;
   undefined1 auStackY_a8 [32];
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 < 0) {
+  if (sourceEntityNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(sourceEntityNum >= 0)","%s");
   }
-  pcVar7 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  if (pcVar7 == (centity_t *)0x0) {
+  pcVar6 = CG_GetEntity((LocalClientNum_t)this->_padding_,sourceEntityNum);
+  if (pcVar6 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x38c,
                        ASSERT_TYPE_ASSERT,"(attackerEnt)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
+  pcVar7 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   local_60._0_8_ = 0;
-  mVar2 = BG_WeaponBulletFire_GetMethodOfDeath((bitarray<64>)0x0,param_2,param_3);
-  if ((param_7 == 0x5e) || (param_7 == 0x61)) {
-    bVar9 = true;
+  mod = BG_WeaponBulletFire_GetMethodOfDeath((bitarray<64>)0x0,weapon,isAlternate);
+  if ((event == 0x5e) || (event == 0x61)) {
+    hasBulletExploded = true;
   }
   else {
-    bVar9 = false;
+    hasBulletExploded = false;
   }
   CgWeaponSystem::BulletClientAuthPhysicsImpact
-            ((CgWeaponSystem *)this,param_1,param_2,param_3,bVar9,mVar2,param_4,param_5);
-  uVar3 = DB_AssetCount(ASSET_TYPE_FXWORLD);
-  if (uVar3 != 1) {
+            ((CgWeaponSystem *)this,sourceEntityNum,weapon,isAlternate,hasBulletExploded,mod,
+             startPos,position);
+  uVar2 = DB_AssetCount(ASSET_TYPE_FXWORLD);
+  if (uVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x399,
                        ASSERT_TYPE_ASSERT,"(DB_AssetCount( ASSET_TYPE_FXWORLD ) == 1)","%s");
   }
-  iVar4 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,param_2,param_3);
-  if (0 < iVar4) {
-    pRVar1 = &(pcVar8->refdef).view;
+  iVar3 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,weapon,isAlternate);
+  if (0 < iVar3) {
+    pRVar1 = &(pcVar7->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar3 = (pcVar8->refdef).view.refdefViewOrg_aab;
-    pRVar11 = &(pcVar8->refdef).view.org;
-    if (pRVar11 == (RefdefViewOrg *)0x0) {
+    uVar2 = (pcVar7->refdef).view.refdefViewOrg_aab;
+    pRVar9 = &(pcVar7->refdef).view.org;
+    if (pRVar9 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar5 = (uint)pRVar11 ^ uVar3;
-    iVar4 = (int)pRVar1;
-    uVar6 = iVar4 + 0xcU ^ uVar3;
-    local_60.v[1] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
-    local_60.v[0] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar11->org).v[0]);
-    uVar3 = iVar4 + 0x10U ^ uVar3;
-    local_60.v[2] = (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar3 + 2) * uVar3);
-    Glass_TraceLine(&fxWorld.glassSys,param_4,param_5,&local_60);
-    pvVar12 = &local_60;
-    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    uVar4 = (uint)pRVar9 ^ uVar2;
+    iVar3 = (int)pRVar1;
+    uVar5 = iVar3 + 0xcU ^ uVar2;
+    local_60.v[1] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pcVar7->refdef).view.org.org.v[1]);
+    local_60.v[0] = (float)((uVar4 + 2) * uVar4 ^ (uint)(pRVar9->org).v[0]);
+    uVar2 = iVar3 + 0x10U ^ uVar2;
+    local_60.v[2] = (float)((uint)(pcVar7->refdef).view.org.org.v[2] ^ (uVar2 + 2) * uVar2);
+    Glass_TraceLine(&fxWorld.glassSys,startPos,position,&local_60);
+    pvVar10 = &local_60;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar10 = 0;
+      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
     }
   }
   return;
@@ -2255,23 +2261,25 @@ CgWeaponSystemSP::BulletTrajectoryEffects
 
 void __thiscall
 CgWeaponSystemSP::BulletHitEvent
-          (CgWeaponSystemSP *this,int param_1,int param_2,uint param_3,uchar param_4,Weapon *param_5
-          ,bool param_6,vec3_t *param_7,vec3_t *param_8,vec3_t *param_9,vec3_t *param_10,
-          int param_11,int param_12,uint param_13,int param_14,uint param_15,scr_string_t param_16,
-          bool param_17,int param_18,SndHitArmorType param_19,SndHitmarkerType param_20,
-          CgEventLodData *param_21)
+          (CgWeaponSystemSP *this,int sourceEntityNum,int targetEntityNum,
+          uint targetScriptableInstanceIndex,uchar boneIndex,Weapon *weapon,bool isAlternate,
+          vec3_t *initialPos,vec3_t *startPos,vec3_t *position,vec3_t *normal,int surfType,int event
+          ,uint impactEffects,int hitContents,uint flags,scr_string_t partName,
+          bool forceClientSideHandling,int hitImpactDelayOverride,SndHitArmorType hitArmorType,
+          SndHitmarkerType hitmarkerType,CgEventLodData *unusedEventLodData)
 
 {
   uint uVar1;
   byte bVar2;
   CgSfxImpactInfo local_48;
   
-  BulletImpactEffects(this,param_1,param_2,param_3,param_4,param_5,param_6,param_8,param_9,param_10,
-                      param_11,param_12,param_13,param_14,param_15,param_16,param_19,&local_48);
-  bVar2 = ~(byte)(param_13 >> 2) & 1;
+  BulletImpactEffects(this,sourceEntityNum,targetEntityNum,targetScriptableInstanceIndex,boneIndex,
+                      weapon,isAlternate,startPos,position,normal,surfType,event,impactEffects,
+                      hitContents,flags,partName,hitArmorType,&local_48);
+  bVar2 = ~(byte)(impactEffects >> 2) & 1;
   if (bVar2 != 0) {
     (**(code **)(this->_padding_ + 0xa8))
-              (this,param_1,param_5,param_6,param_8,param_9,param_11,param_12);
+              (this,sourceEntityNum,weapon,isAlternate,startPos,position,surfType,event);
   }
   uVar1 = (uint)this->_padding_;
   if (CgSoundSystem::ms_allocatedType == NONE) {
@@ -2295,8 +2303,9 @@ CgWeaponSystemSP::BulletHitEvent
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
   (**(code **)(CgSoundSystem::ms_soundSystemArray[(int)uVar1]->_padding_ + 0x38))
-            (CgSoundSystem::ms_soundSystemArray[(int)uVar1],&local_48,bVar2,param_1,param_7,param_8,
-             param_9,param_11,param_5,param_6,param_18,param_20);
+            (CgSoundSystem::ms_soundSystemArray[(int)uVar1],&local_48,bVar2,sourceEntityNum,
+             initialPos,startPos,position,surfType,weapon,isAlternate,hitImpactDelayOverride,
+             hitmarkerType);
   return;
 }
 
@@ -2336,10 +2345,10 @@ CgWeaponSystemSP::BulletHitEvent
 
 void __thiscall
 CgWeaponSystemSP::BulletImpactEffects
-          (CgWeaponSystemSP *this,int param_1,int param_2,uint param_3,uchar param_4,Weapon *param_5
-          ,bool param_6,vec3_t *param_7,vec3_t *param_8,vec3_t *param_9,int param_10,int param_11,
-          uint param_12,int param_13,uint param_14,scr_string_t param_15,SndHitArmorType param_16,
-          CgSfxImpactInfo *param_17)
+          (CgWeaponSystemSP *this,int sourceEntityNum,int targetEntityNum,uint targetScriptableIndex
+          ,uchar boneIndex,Weapon *weapon,bool isAlternate,vec3_t *startPosition,vec3_t *position,
+          vec3_t *normal,int surfType,int event,uint impactFlags,int hitContents,uint flags,
+          scr_string_t partName,SndHitArmorType hitArmorType,CgSfxImpactInfo *outSfxInfo)
 
 {
   dvar_t *pdVar1;
@@ -2381,39 +2390,41 @@ CgWeaponSystemSP::BulletImpactEffects
                        ASSERT_TYPE_ASSERT,"( ( m_localClientNum == CL_GetOnlyLocalClientNum() ) )",
                        "( m_localClientNum ) = %i");
   }
-  if (param_1 < 0) {
+  if (sourceEntityNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,"(sourceEntityNum >= 0)","%s");
   }
-  if (param_1 == 0x7ff) {
+  if (sourceEntityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(sourceEntityNum != ENTITYNUM_NONE)","%s");
   }
-  if (0x3f < (uint)param_10) {
+  if (0x3f < (uint)surfType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_weapons_sp.cpp",0x3d4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( surfType ) < (unsigned)( 64 )",
                        "surfType doesn\'t index SURF_TYPECOUNT\n\t%i not in [0, %i)");
   }
   uVar8 = 0;
-  param_17->hitSound = (SndAliasList *)0x0;
-  iVar4 = CGMovingPlatforms::ShouldDynamicBoltBullet((LocalClientNum_t)this->_padding_,param_2);
+  outSfxInfo->hitSound = (SndAliasList *)0x0;
+  iVar4 = CGMovingPlatforms::ShouldDynamicBoltBullet
+                    ((LocalClientNum_t)this->_padding_,targetEntityNum);
   pcVar5 = CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   CG_GetImpactEffectForWeapon
-            ((LocalClientNum_t)this->_padding_,param_1,param_2,true,param_13,param_5,param_6,
-             param_10,param_12,param_16,local_48,&param_17->hitSound,&param_17->isExplosion);
-  if ((iVar4 == 0) || (iVar4 = param_2, param_2 == 0x7ff)) {
+            ((LocalClientNum_t)this->_padding_,sourceEntityNum,targetEntityNum,true,hitContents,
+             weapon,isAlternate,surfType,impactFlags,hitArmorType,local_48,&outSfxInfo->hitSound,
+             &outSfxInfo->isExplosion);
+  if ((iVar4 == 0) || (iVar4 = targetEntityNum, targetEntityNum == 0x7ff)) {
     iVar4 = 0x7fe;
   }
-  param_17->impactEnt = iVar4;
+  outSfxInfo->impactEnt = iVar4;
   pFVar6 = local_48;
   fVar9 = 0.0;
   do {
     if (pFVar6->m_particleSystemDef != (ParticleSystemDef *)0x0) {
-      if (param_10 == 7) {
-        CgWeaponSystem::BloodSplatterOnShield((CgWeaponSystem *)this,param_2);
+      if (surfType == 7) {
+        CgWeaponSystem::BloodSplatterOnShield((CgWeaponSystem *)this,targetEntityNum);
         pdVar1 = DVARBOOL_cg_blood;
         if (DVARBOOL_cg_blood == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2458,16 +2469,18 @@ LAB_141f70940:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cg_marks_ents_player_only);
-      if (((pdVar1->current).enabled != false) && (param_1 < 1)) {
-        param_2 = 0x7ff;
+      if (((pdVar1->current).enabled != false) && (sourceEntityNum < 1)) {
+        targetEntityNum = 0x7ff;
       }
       iVar4 = CgWeaponSystem::CullBulletHitEffect
-                        ((CgWeaponSystem *)this,param_11,param_8,param_9,param_1,param_2,param_12);
+                        ((CgWeaponSystem *)this,event,position,normal,sourceEntityNum,
+                         targetEntityNum,impactFlags);
       if ((iVar4 == 0) &&
-         (((fVar9 != param_9->v[0] || (fVar9 != param_9->v[1])) || (fVar9 != param_9->v[2])))) {
+         (((fVar9 != normal->v[0] || (fVar9 != normal->v[1])) || (fVar9 != normal->v[2])))) {
         CG_PlayBulletImpactEffect
-                  ((LocalClientNum_t)this->_padding_,param_1,param_2,param_3,param_4,param_8,param_9
-                   ,param_10,param_12,local_48[(int)uVar8].m_particleSystemDef,true);
+                  ((LocalClientNum_t)this->_padding_,sourceEntityNum,targetEntityNum,
+                   targetScriptableIndex,boneIndex,position,normal,surfType,impactFlags,
+                   local_48[(int)uVar8].m_particleSystemDef,true);
       }
     }
     uVar8 = uVar8 + 1;
@@ -2496,12 +2509,12 @@ LAB_141f70940:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgWeaponSystemSP::IsWeaponViewModelLoaded(CgWeaponSystemSP *this,Weapon *param_1)
+bool __thiscall CgWeaponSystemSP::IsWeaponViewModelLoaded(CgWeaponSystemSP *this,Weapon *r_weapon)
 
 {
   bool bVar1;
   
-  bVar1 = BG_WeaponsSP_AreWeaponModelsLoaded(param_1,true);
+  bVar1 = BG_WeaponsSP_AreWeaponModelsLoaded(r_weapon,true);
   return bVar1;
 }
 
@@ -2523,12 +2536,12 @@ bool __thiscall CgWeaponSystemSP::IsWeaponViewModelLoaded(CgWeaponSystemSP *this
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgWeaponSystemSP::IsWeaponWorldModelLoaded(CgWeaponSystemSP *this,Weapon *param_1)
+bool __thiscall CgWeaponSystemSP::IsWeaponWorldModelLoaded(CgWeaponSystemSP *this,Weapon *r_weapon)
 
 {
   bool bVar1;
   
-  bVar1 = BG_WeaponsSP_AreWeaponModelsLoaded(param_1,false);
+  bVar1 = BG_WeaponsSP_AreWeaponModelsLoaded(r_weapon,false);
   return bVar1;
 }
 

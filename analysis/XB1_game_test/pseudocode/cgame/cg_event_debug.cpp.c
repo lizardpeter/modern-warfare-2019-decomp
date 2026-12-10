@@ -18,10 +18,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Event_Debug_Init(LocalClientNum_t param_1)
+void __cdecl CG_Event_Debug_Init(LocalClientNum_t localClientNum)
 
 {
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     memset(&s_CgEventDebugData,0,0x3004);
     return;
   }
@@ -36,11 +36,11 @@ void __cdecl CG_Event_Debug_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_Event_Debug_AddCount(LocalClientNum_t param_1,CgEventLodEventType param_2,bool param_3)
+CG_Event_Debug_AddCount(LocalClientNum_t localClientNum,CgEventLodEventType eventId,bool performed)
 
 {
-  if ((!g_disableCgEventLogging) && (param_1 == LOCAL_CLIENT_0)) {
-    if (CG_EVENT_LOD_TYPE_PLAYER_MUZZLE_FLASH_VFX < param_2) {
+  if ((!g_disableCgEventLogging) && (localClientNum == LOCAL_CLIENT_0)) {
+    if (CG_EVENT_LOD_TYPE_PLAYER_MUZZLE_FLASH_VFX < eventId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event_debug.cpp",0x52,
                          ASSERT_TYPE_ASSERT,
@@ -48,10 +48,10 @@ CG_Event_Debug_AddCount(LocalClientNum_t param_1,CgEventLodEventType param_2,boo
                          "eventId doesn\'t index CG_EVENT_LOD_TYPE_COUNT\n\t%i not in [0, %i)");
     }
     Sys_InterlockedIncrement
-              (s_CgEventDebugData.totalEventCount[param_2] + s_CgEventDebugData.currentIndex);
-    if (param_3) {
+              (s_CgEventDebugData.totalEventCount[eventId] + s_CgEventDebugData.currentIndex);
+    if (performed) {
       Sys_InterlockedIncrement
-                (s_CgEventDebugData.performedEventCount[param_2] + s_CgEventDebugData.currentIndex);
+                (s_CgEventDebugData.performedEventCount[eventId] + s_CgEventDebugData.currentIndex);
     }
   }
   return;
@@ -64,13 +64,14 @@ CG_Event_Debug_AddCount(LocalClientNum_t param_1,CgEventLodEventType param_2,boo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_Event_Debug_AddOverBudgetCount(LocalClientNum_t param_1,CgPlayerEventInventoryType param_2)
+CG_Event_Debug_AddOverBudgetCount
+          (LocalClientNum_t localClientNum,CgPlayerEventInventoryType inventoryType)
 
 {
   int *piVar1;
   
-  if (param_1 == LOCAL_CLIENT_0) {
-    if (CG_PLAYER_EVENT_INVENTORY_TYPE_EJECT_BRASS < param_2) {
+  if (localClientNum == LOCAL_CLIENT_0) {
+    if (CG_PLAYER_EVENT_INVENTORY_TYPE_EJECT_BRASS < inventoryType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event_debug.cpp",0x62,
                          ASSERT_TYPE_ASSERT,
@@ -79,7 +80,7 @@ CG_Event_Debug_AddOverBudgetCount(LocalClientNum_t param_1,CgPlayerEventInventor
                          "inventoryType doesn\'t index CG_PLAYER_EVENT_INVENTORY_TYPE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    piVar1 = s_CgEventDebugData.skippedEventCount[param_2] + s_CgEventDebugData.currentIndex;
+    piVar1 = s_CgEventDebugData.skippedEventCount[inventoryType] + s_CgEventDebugData.currentIndex;
     *piVar1 = *piVar1 + 1;
   }
   return;
@@ -91,14 +92,14 @@ CG_Event_Debug_AddOverBudgetCount(LocalClientNum_t param_1,CgPlayerEventInventor
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Event_Debug_FlipFrame(LocalClientNum_t param_1)
+void __cdecl CG_Event_Debug_FlipFrame(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
   int *piVar2;
   longlong lVar3;
   
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     lVar3 = 9;
     uVar1 = s_CgEventDebugData.currentIndex + 1 & 0x7f;
     piVar2 = s_CgEventDebugData.totalEventCount[0] + uVar1;
@@ -136,7 +137,7 @@ void __cdecl CG_Event_Debug_FlipFrame(LocalClientNum_t param_1)
 // global colorPurple 14468d9e8 HighGlobal vec4_t (16)
 // global colorPink 14468da28 HighGlobal vec4_t (16)
 
-void __cdecl CG_Event_Debug_Draw(ScreenPlacement *param_1)
+void __cdecl CG_Event_Debug_Draw(ScreenPlacement *scrPlace)
 
 {
   dvar_t *pdVar1;
@@ -144,77 +145,77 @@ void __cdecl CG_Event_Debug_Draw(ScreenPlacement *param_1)
   int (*paiVar3) [128];
   longlong lVar4;
   longlong lVar5;
-  vec4_t *pvVar6;
-  uint uVar7;
-  int (*paiVar8) [128];
-  ushort uVar9;
-  vec4_t *pvVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
+  vec4_t *color;
+  uint uVar6;
+  int (*data) [128];
+  ushort uVar7;
+  vec4_t *setColor;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
+  float fVar12;
+  float fVar13;
+  float x;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  float x_00;
+  float min;
+  float height;
+  undefined1 auVar16 [64];
   longlong local_res20;
   
   pdVar1 = DVARINT_cg_event_debugAnalytics_Type;
-  uVar9 = s_CgEventDebugData.currentIndex - 1 & 0x7f;
-  fVar15 = 8.0;
+  uVar7 = s_CgEventDebugData.currentIndex - 1 & 0x7f;
+  fVar12 = 8.0;
   if (DVARINT_cg_event_debugAnalytics_Type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar17 = fVar15;
+  x = fVar12;
   Dvar_CheckFrontendServerThread(DVARINT_cg_event_debugAnalytics_Type);
-  fVar20 = 20.0;
-  auVar19 = ZEXT464(0x40a00000);
-  fVar22 = 100.0;
-  auVar23 = ZEXT464(0x44000000);
-  fVar21 = 0.0;
+  x_00 = 20.0;
+  auVar15 = ZEXT464(0x40a00000);
+  height = 100.0;
+  auVar16 = ZEXT464(0x44000000);
+  min = 0.0;
   if ((byte)(pdVar1->current).unsignedInt < 9) {
-    uVar7 = (pdVar1->current).unsignedInt & 0xff;
+    uVar6 = (pdVar1->current).unsignedInt & 0xff;
     pcVar2 = va("CgEventLod: %s");
-    CG_DrawStringExt(param_1,fVar17,fVar17,pcVar2,&colorWhite,0,1,fVar17,0);
+    CG_DrawStringExt(scrPlace,x,x,pcVar2,&colorWhite,0,1,x,0);
     pcVar2 = va("Total Events: %i");
-    CG_DrawStringExt(param_1,fVar20,16.0,pcVar2,&colorBlue,0,1,fVar17,0);
+    CG_DrawStringExt(scrPlace,x_00,16.0,pcVar2,&colorBlue,0,1,x,0);
     pcVar2 = va("Performed Events: %i");
-    CG_DrawStringExt(param_1,fVar20,24.0,pcVar2,&colorRed,0,1,fVar17,0);
+    CG_DrawStringExt(scrPlace,x_00,24.0,pcVar2,&colorRed,0,1,x,0);
     lVar5 = 0x10;
-    auVar13 = ZEXT1664((undefined1  [16])0x0);
-    auVar14 = ZEXT1664((undefined1  [16])0x0);
-    paiVar3 = s_CgEventDebugData.totalEventCount + uVar7;
+    auVar10 = ZEXT1664((undefined1  [16])0x0);
+    auVar11 = ZEXT1664((undefined1  [16])0x0);
+    paiVar3 = s_CgEventDebugData.totalEventCount + uVar6;
     do {
-      auVar18 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])*paiVar3);
-      auVar13 = ZEXT1664(auVar18);
-      auVar11 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])(*paiVar3 + 4));
-      auVar14 = ZEXT1664(auVar11);
+      auVar14 = vpmaxsd_avx(auVar10._0_16_,*(undefined1 (*) [16])*paiVar3);
+      auVar10 = ZEXT1664(auVar14);
+      auVar8 = vpmaxsd_avx(auVar11._0_16_,*(undefined1 (*) [16])(*paiVar3 + 4));
+      auVar11 = ZEXT1664(auVar8);
       paiVar3 = (int (*) [128])(*paiVar3 + 8);
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
-    fVar15 = 42.0;
-    auVar18 = vpmaxsd_avx(auVar18,auVar11);
-    auVar11 = vpsrldq_avx(auVar18,8);
-    auVar18 = vpmaxsd_avx(auVar18,auVar11);
-    auVar11 = vpsrldq_avx(auVar18,4);
-    auVar18 = vpmaxsd_avx(auVar18,auVar11);
-    auVar18 = vmaxss_avx(ZEXT416((uint)(float)auVar18._0_4_),auVar19._0_16_);
-    auVar13 = ZEXT1664(auVar18);
+    fVar12 = 42.0;
+    auVar14 = vpmaxsd_avx(auVar14,auVar8);
+    auVar8 = vpsrldq_avx(auVar14,8);
+    auVar14 = vpmaxsd_avx(auVar14,auVar8);
+    auVar8 = vpsrldq_avx(auVar14,4);
+    auVar14 = vpmaxsd_avx(auVar14,auVar8);
+    auVar14 = vmaxss_avx(ZEXT416((uint)(float)auVar14._0_4_),auVar15._0_16_);
+    auVar10 = ZEXT1664(auVar14);
     CG_DebugGraphs_DrawGraphData
-              (param_1,fVar20,42.0,auVar23._0_4_,fVar22,fVar21,auVar18._0_4_,
-               s_CgEventDebugData.totalEventCount[uVar7],0x80,(uint)uVar9,&colorBlue);
+              (scrPlace,x_00,42.0,auVar16._0_4_,height,min,auVar14._0_4_,
+               s_CgEventDebugData.totalEventCount[uVar6],0x80,(uint)uVar7,&colorBlue);
     CG_DebugGraphs_DrawGraphData
-              (param_1,fVar20,fVar15,auVar23._0_4_,fVar22,fVar21,auVar13._0_4_,
-               s_CgEventDebugData.performedEventCount[uVar7],0x80,(uint)uVar9,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,fVar20,fVar15,auVar23._0_4_,fVar22,&colorWhite);
-    fVar15 = 152.0;
+              (scrPlace,x_00,fVar12,auVar16._0_4_,height,min,auVar10._0_4_,
+               s_CgEventDebugData.performedEventCount[uVar6],0x80,(uint)uVar7,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,x_00,fVar12,auVar16._0_4_,height,&colorWhite);
+    fVar12 = 152.0;
   }
   pdVar1 = DVARBOOL_cg_event_debugAnalytics_overBudgetSkipped;
   if (DVARBOOL_cg_event_debugAnalytics_overBudgetSkipped != (dvar_t *)0x0) {
@@ -231,53 +232,53 @@ void __cdecl CG_Event_Debug_Draw(ScreenPlacement *param_1)
         debugColors[5] = colorPink;
         _Init_thread_footer(&DAT_148c4f604);
       }
-      fVar16 = 1080.0;
-      if ((fVar21 < fVar15) && (fVar15 < 1080.0)) {
-        CG_DrawStringExt(param_1,fVar17,fVar15,"CgEventLod skipped overbudget events",&colorWhite,0,
-                         1,fVar17,0);
+      fVar13 = 1080.0;
+      if ((min < fVar12) && (fVar12 < 1080.0)) {
+        CG_DrawStringExt(scrPlace,x,fVar12,"CgEventLod skipped overbudget events",&colorWhite,0,1,x,
+                         0);
       }
-      paiVar8 = s_CgEventDebugData.skippedEventCount;
-      pvVar6 = debugColors;
+      data = s_CgEventDebugData.skippedEventCount;
+      color = debugColors;
       lVar5 = 6;
-      fVar15 = fVar15 + fVar17;
-      auVar13 = ZEXT1664((undefined1  [16])0x0);
+      fVar12 = fVar12 + x;
+      auVar10 = ZEXT1664((undefined1  [16])0x0);
       local_res20 = 6;
       paiVar3 = s_CgEventDebugData.skippedEventCount;
-      pvVar10 = debugColors;
+      setColor = debugColors;
       do {
         pcVar2 = va("%s : %i");
-        auVar18 = auVar19._0_16_;
-        if ((fVar21 < fVar15) && (fVar15 < fVar16)) {
-          CG_DrawStringExt(param_1,fVar20,fVar15,pcVar2,pvVar10,0,1,fVar17,0);
-          auVar18 = auVar19._0_16_;
+        auVar14 = auVar15._0_16_;
+        if ((min < fVar12) && (fVar12 < fVar13)) {
+          CG_DrawStringExt(scrPlace,x_00,fVar12,pcVar2,setColor,0,1,x,0);
+          auVar14 = auVar15._0_16_;
         }
-        auVar11 = auVar13._0_16_;
-        fVar15 = fVar15 + fVar17;
+        auVar8 = auVar10._0_16_;
+        fVar12 = fVar12 + x;
         lVar4 = 0x10;
-        auVar12 = auVar11;
+        auVar9 = auVar8;
         do {
-          auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])*paiVar3);
-          auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar3 + 4));
+          auVar8 = vpmaxsd_avx(auVar8,*(undefined1 (*) [16])*paiVar3);
+          auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar3 + 4));
           paiVar3 = (int (*) [128])(*paiVar3 + 8);
           lVar4 = lVar4 + -1;
         } while (lVar4 != 0);
-        auVar11 = vpmaxsd_avx(auVar11,auVar12);
-        auVar12 = vpsrldq_avx(auVar11,8);
-        auVar11 = vpmaxsd_avx(auVar11,auVar12);
-        auVar12 = vpsrldq_avx(auVar11,4);
-        auVar11 = vpmaxsd_avx(auVar11,auVar12);
-        pvVar10 = pvVar10 + 1;
-        auVar18 = vmaxss_avx(ZEXT416((uint)(float)auVar11._0_4_),auVar18);
-        auVar19 = ZEXT1664(auVar18);
+        auVar8 = vpmaxsd_avx(auVar8,auVar9);
+        auVar9 = vpsrldq_avx(auVar8,8);
+        auVar8 = vpmaxsd_avx(auVar8,auVar9);
+        auVar9 = vpsrldq_avx(auVar8,4);
+        auVar8 = vpmaxsd_avx(auVar8,auVar9);
+        setColor = setColor + 1;
+        auVar14 = vmaxss_avx(ZEXT416((uint)(float)auVar8._0_4_),auVar14);
+        auVar15 = ZEXT1664(auVar14);
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
-      CG_DebugGraphs_DrawAxes(param_1,fVar20,fVar15,auVar23._0_4_,fVar22,&colorWhite);
+      CG_DebugGraphs_DrawAxes(scrPlace,x_00,fVar12,auVar16._0_4_,height,&colorWhite);
       do {
         CG_DebugGraphs_DrawGraphData
-                  (param_1,fVar20,fVar15,auVar23._0_4_,fVar22,fVar21,auVar19._0_4_,*paiVar8,0x80,
-                   (uint)uVar9,pvVar6);
-        pvVar6 = pvVar6 + 1;
-        paiVar8 = paiVar8 + 1;
+                  (scrPlace,x_00,fVar12,auVar16._0_4_,height,min,auVar15._0_4_,*data,0x80,
+                   (uint)uVar7,color);
+        color = color + 1;
+        data = data + 1;
         local_res20 = local_res20 + -1;
       } while (local_res20 != 0);
     }

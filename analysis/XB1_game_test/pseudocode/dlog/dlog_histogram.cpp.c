@@ -2,39 +2,39 @@
 
 // 14099E0E0  DLog_Histogram_ValidateDescriptor  (dlog/dlog_histogram.cpp:9)
 
-void __cdecl DLog_Histogram_ValidateDescriptor(DlogHistogramDesc_t *param_1)
+void __cdecl DLog_Histogram_ValidateDescriptor(DlogHistogramDesc_t *desc)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (DlogHistogramDesc_t *)0x0) {
+  if (desc == (DlogHistogramDesc_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",10,
                        ASSERT_TYPE_ASSERT,"(desc != 0)","%s");
   }
-  if (param_1->binTypeCount == 0) {
+  if (desc->binTypeCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(desc->binTypeCount > 0)","%s");
   }
   uVar1 = 0;
   uVar2 = 0;
-  if (param_1->binTypeCount != 0) {
+  if (desc->binTypeCount != 0) {
     do {
-      if (param_1->binTypes[uVar2].binCount == 0) {
+      if (desc->binTypes[uVar2].binCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x10,
                            ASSERT_TYPE_ASSERT,"(desc->binTypes[i].binCount > 0)","%s");
       }
-      uVar1 = uVar1 + param_1->binTypes[uVar2].binCount;
-      if (param_1->binTypes[uVar2].binLength == 0) {
+      uVar1 = uVar1 + desc->binTypes[uVar2].binCount;
+      if (desc->binTypes[uVar2].binLength == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x12,
                            ASSERT_TYPE_ASSERT,"(desc->binTypes[i].binLength > 0)","%s");
       }
-      if ((param_1->binTypes[uVar2].binLength == 0x7fffffff) &&
-         ((uVar2 != param_1->binTypeCount - 1 || (param_1->binTypes[uVar2].binCount != 1)))) {
+      if ((desc->binTypes[uVar2].binLength == 0x7fffffff) &&
+         ((uVar2 != desc->binTypeCount - 1 || (desc->binTypes[uVar2].binCount != 1)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x13,
                            ASSERT_TYPE_ASSERT,
@@ -42,9 +42,9 @@ void __cdecl DLog_Histogram_ValidateDescriptor(DlogHistogramDesc_t *param_1)
                            ,"%s");
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->binTypeCount);
+    } while (uVar2 < desc->binTypeCount);
   }
-  if (param_1->totalBinCount == uVar1) {
+  if (desc->totalBinCount == uVar1) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -55,7 +55,7 @@ void __cdecl DLog_Histogram_ValidateDescriptor(DlogHistogramDesc_t *param_1)
 
 // 14099DCC0  DLog_Histogram_AddValue  (dlog/dlog_histogram.cpp:28)
 
-void __cdecl DLog_Histogram_AddValue(uint param_1,uint *param_2,DlogHistogramDesc_t *param_3)
+void __cdecl DLog_Histogram_AddValue(uint value,uint *histogram,DlogHistogramDesc_t *desc)
 
 {
   uint uVar1;
@@ -65,38 +65,38 @@ void __cdecl DLog_Histogram_AddValue(uint param_1,uint *param_2,DlogHistogramDes
   uint uVar5;
   uint uVar6;
   
-  if (param_2 == (uint *)0x0) {
+  if (histogram == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(histogram != 0)","%s");
   }
-  if (param_3 == (DlogHistogramDesc_t *)0x0) {
+  if (desc == (DlogHistogramDesc_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(desc != 0)","%s");
   }
-  if (param_3->binTypeCount == 0) {
+  if (desc->binTypeCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(desc->binTypeCount > 0)","%s");
   }
   uVar4 = 0;
   uVar2 = 0;
-  if (param_3->binTypeCount != 0) {
+  if (desc->binTypeCount != 0) {
     do {
-      if (param_3->binTypes[uVar2].binCount == 0) {
+      if (desc->binTypes[uVar2].binCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x10,
                            ASSERT_TYPE_ASSERT,"(desc->binTypes[i].binCount > 0)","%s");
       }
-      uVar4 = uVar4 + param_3->binTypes[uVar2].binCount;
-      if (param_3->binTypes[uVar2].binLength == 0) {
+      uVar4 = uVar4 + desc->binTypes[uVar2].binCount;
+      if (desc->binTypes[uVar2].binLength == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x12,
                            ASSERT_TYPE_ASSERT,"(desc->binTypes[i].binLength > 0)","%s");
       }
-      if ((param_3->binTypes[uVar2].binLength == 0x7fffffff) &&
-         (((int)uVar2 != param_3->binTypeCount - 1 || (param_3->binTypes[uVar2].binCount != 1)))) {
+      if ((desc->binTypes[uVar2].binLength == 0x7fffffff) &&
+         (((int)uVar2 != desc->binTypeCount - 1 || (desc->binTypes[uVar2].binCount != 1)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x13,
                            ASSERT_TYPE_ASSERT,
@@ -105,20 +105,20 @@ void __cdecl DLog_Histogram_AddValue(uint param_1,uint *param_2,DlogHistogramDes
       }
       uVar5 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar5;
-    } while (uVar5 < param_3->binTypeCount);
+    } while (uVar5 < desc->binTypeCount);
   }
-  if (param_3->totalBinCount != uVar4) {
+  if (desc->totalBinCount != uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(desc->totalBinCount == totalBinCount)","%s");
   }
   uVar2 = 0;
-  if (param_3->binTypeCount != 0) {
+  if (desc->binTypeCount != 0) {
     uVar4 = 0;
     uVar5 = 0;
     while( true ) {
-      uVar1 = param_3->binTypes[uVar2].binLength;
-      uVar6 = param_3->binTypes[uVar2].binCount;
+      uVar1 = desc->binTypes[uVar2].binLength;
+      uVar6 = desc->binTypes[uVar2].binCount;
       if (uVar1 < 0x7fffffff) {
         uVar3 = uVar4 + uVar1 * uVar6;
       }
@@ -126,16 +126,16 @@ void __cdecl DLog_Histogram_AddValue(uint param_1,uint *param_2,DlogHistogramDes
         uVar3 = 0x7fffffff;
       }
       uVar6 = uVar5 + uVar6;
-      if (param_1 < uVar3) break;
+      if (value < uVar3) break;
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
       uVar4 = uVar3;
       uVar5 = uVar6;
-      if (param_3->binTypeCount <= uVar1) {
+      if (desc->binTypeCount <= uVar1) {
         return;
       }
     }
-    uVar4 = uVar5 + (param_1 - uVar4) / uVar1;
+    uVar4 = uVar5 + (value - uVar4) / uVar1;
     if ((uVar4 < uVar5) || (uVar6 - 1 < uVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x3c,
@@ -145,15 +145,15 @@ void __cdecl DLog_Histogram_AddValue(uint param_1,uint *param_2,DlogHistogramDes
                          "index not in [previousBoundaryIndex, boundaryIndex - 1]\n\t%i not in [%i, %i]"
                         );
     }
-    if (param_3->totalBinCount <= uVar4) {
+    if (desc->totalBinCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_histogram.cpp",0x3d,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( index ) < (unsigned)( desc->totalBinCount )",
                          "index doesn\'t index desc->totalBinCount\n\t%i not in [0, %i)");
     }
-    if (uVar4 < param_3->totalBinCount) {
-      param_2[uVar4] = param_2[uVar4] + 1;
+    if (uVar4 < desc->totalBinCount) {
+      histogram[uVar4] = histogram[uVar4] + 1;
     }
   }
   return;

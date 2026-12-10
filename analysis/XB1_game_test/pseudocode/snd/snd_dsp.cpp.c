@@ -254,7 +254,7 @@ void __cdecl SND_DspInit(void)
 
 // 14275BA70  SND_DspBiquadNormalize  (snd/snd_dsp.cpp:52)
 
-void __cdecl SND_DspBiquadNormalize(float *param_1,float *param_2,SndDspBiQuadCoef *param_3)
+void __cdecl SND_DspBiquadNormalize(float *a,float *b,SndDspBiQuadCoef *coef)
 
 {
   float fVar1;
@@ -262,71 +262,71 @@ void __cdecl SND_DspBiquadNormalize(float *param_1,float *param_2,SndDspBiQuadCo
   float fVar3;
   float fVar4;
   
-  if (param_1 == param_2) {
+  if (a == b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(a != b)","%s");
   }
-  if (((uint)*param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*b & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[0] ))","%s");
   }
-  if (((uint)param_2[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)b[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[1] ))","%s");
   }
-  if (((uint)param_2[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)b[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( b[2] ))","%s");
   }
-  if (((uint)*param_1 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*a & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( a[0] ))","%s");
   }
-  if (((uint)param_1[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)a[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( a[1] ))","%s");
   }
-  if (((uint)param_1[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)a[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( a[2] ))","%s");
   }
-  fVar4 = 1.0 / *param_1;
-  fVar1 = *param_2;
-  fVar2 = param_2[2];
-  param_3->s[1] = fVar4 * param_2[1];
-  param_3->s[3] = fVar4 * param_1[1];
-  fVar3 = param_1[2];
-  param_3->s[0] = fVar4 * fVar1;
-  param_3->s[2] = fVar4 * fVar2;
-  param_3->s[4] = fVar4 * fVar3;
+  fVar4 = 1.0 / *a;
+  fVar1 = *b;
+  fVar2 = b[2];
+  coef->s[1] = fVar4 * b[1];
+  coef->s[3] = fVar4 * a[1];
+  fVar3 = a[2];
+  coef->s[0] = fVar4 * fVar1;
+  coef->s[2] = fVar4 * fVar2;
+  coef->s[4] = fVar4 * fVar3;
   if (((uint)(fVar4 * fVar1) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( coef->s[0] ))","%s");
   }
-  if (((uint)param_3->s[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)coef->s[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( coef->s[1] ))","%s");
   }
-  if (((uint)param_3->s[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)coef->s[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( coef->s[2] ))","%s");
   }
-  if (((uint)param_3->s[3] & 0x7f800000) == 0x7f800000) {
+  if (((uint)coef->s[3] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( coef->s[3] ))","%s");
   }
-  if (((uint)param_3->s[4] & 0x7f800000) == 0x7f800000) {
+  if (((uint)coef->s[4] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( coef->s[4] ))","%s");
@@ -337,9 +337,7 @@ void __cdecl SND_DspBiquadNormalize(float *param_1,float *param_2,SndDspBiQuadCo
 
 // 14275B570  SND_DspBiquadLShelve  (snd/snd_dsp.cpp:123)
 
-void __cdecl
-SND_DspBiquadLShelve
-          (float param_1,float param_2,float param_3,float param_4,SndDspBiQuadCoef *param_5)
+void __cdecl SND_DspBiquadLShelve(float Fs,float db,float Fhz,float q,SndDspBiQuadCoef *coef)
 
 {
   undefined1 auVar1 [16];
@@ -358,18 +356,18 @@ SND_DspBiquadLShelve
   float local_84;
   float local_80;
   
-  if (param_1 <= 1000.0) {
+  if (Fs <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(Fs > 1000)","%s");
   }
-  if (100000.0 <= param_1) {
+  if (100000.0 <= Fs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(Fs < 100000)","%s");
   }
   fVar9 = 2.0;
-  fVar2 = (param_3 / param_1) * 2.0;
+  fVar2 = (Fhz / Fs) * 2.0;
   auVar8 = ZEXT464((uint)fVar2);
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -381,37 +379,37 @@ SND_DspBiquadLShelve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( f0 ))","%s");
   }
-  if (param_4 <= 0.0) {
+  if (q <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(q > 0.0f)","%s");
   }
-  if (32.0 <= param_4) {
+  if (32.0 <= q) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(q < 32.0f)","%s");
   }
-  if (((uint)param_4 & 0x7f800000) == 0x7f800000) {
+  if (((uint)q & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( q ))","%s");
   }
-  if (50.0 <= param_2) {
+  if (50.0 <= db) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(db < 50.0f)","%s");
   }
-  if (param_2 <= -1000.0) {
+  if (db <= -1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(db > -1000.0f)","%s");
   }
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)db & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( db ))","%s");
   }
-  fVar7 = powf(10.0,param_2 * 0.025);
+  fVar7 = powf(10.0,db * 0.025);
   auVar1 = vmaxss_avx(auVar8._0_16_,ZEXT416(0x358637bd));
   auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar1._0_4_ * 3.1415927));
   __libm_sse2_sincosf_();
@@ -419,7 +417,7 @@ SND_DspBiquadLShelve
   fVar2 = fVar7 + 1.0;
   auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
   local_80 = fVar5 * auVar1._0_4_;
-  fVar3 = auVar8._0_4_ * (0.5 / param_4) * SQRT(fVar7) * fVar9;
+  fVar3 = auVar8._0_4_ * (0.5 / q) * SQRT(fVar7) * fVar9;
   fVar6 = fVar2 - local_80;
   local_98 = (fVar6 + fVar3) * fVar7;
   fVar4 = fVar2 * auVar1._0_4_;
@@ -429,14 +427,14 @@ SND_DspBiquadLShelve
   local_88 = local_80 + fVar3;
   local_84 = fVar5 * -2.0 - fVar4 * fVar9;
   local_80 = local_80 - fVar3;
-  SND_DspBiquadNormalize(&local_88,&local_98,param_5);
+  SND_DspBiquadNormalize(&local_88,&local_98,coef);
   return;
 }
 
 
 // 14275AF00  SND_DspBiquadBpf  (snd/snd_dsp.cpp:202)
 
-void __cdecl SND_DspBiquadBpf(float param_1,float param_2,float param_3,SndDspBiQuadCoef *param_4)
+void __cdecl SND_DspBiquadBpf(float Fs,float Fhz,float q,SndDspBiQuadCoef *coef)
 
 {
   undefined1 auVar1 [16];
@@ -450,17 +448,17 @@ void __cdecl SND_DspBiquadBpf(float param_1,float param_2,float param_3,SndDspBi
   float local_44;
   float local_40;
   
-  if (param_1 <= 1000.0) {
+  if (Fs <= 1000.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(Fs > 1000)","%s");
   }
-  if (100000.0 <= param_1) {
+  if (100000.0 <= Fs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(Fs < 100000)","%s");
   }
-  fVar2 = (param_2 / param_1) * 2.0;
+  fVar2 = (Fhz / Fs) * 2.0;
   uVar4 = 0;
   if (fVar2 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -472,17 +470,17 @@ void __cdecl SND_DspBiquadBpf(float param_1,float param_2,float param_3,SndDspBi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( f0 ))","%s");
   }
-  if (param_3 <= 0.0) {
+  if (q <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(q > 0.0f)","%s");
   }
-  if (32.0 < param_3) {
+  if (32.0 < q) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(q <= 32.0f)","%s");
   }
-  if (((uint)param_3 & 0x7f800000) == 0x7f800000) {
+  if (((uint)q & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( q ))","%s");
@@ -490,21 +488,21 @@ void __cdecl SND_DspBiquadBpf(float param_1,float param_2,float param_3,SndDspBi
   auVar1 = vmaxss_avx(ZEXT416((uint)fVar2),ZEXT416(0x358637bd));
   auVar3 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar1._0_4_ * 3.1415927));
   __libm_sse2_sincosf_();
-  local_58 = auVar3._0_4_ * (0.5 / param_3);
+  local_58 = auVar3._0_4_ * (0.5 / q);
   local_50 = -local_58;
   auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
   local_44 = auVar1._0_4_ * -2.0;
   local_40 = 1.0 - local_58;
   local_48 = local_58 + 1.0;
   local_54 = uVar4;
-  SND_DspBiquadNormalize(&local_48,&local_58,param_4);
+  SND_DspBiquadNormalize(&local_48,&local_58,coef);
   return;
 }
 
 
 // 14275C860  SND_DspPolyDistortion  (snd/snd_dsp.cpp:235)
 
-void __cdecl SND_DspPolyDistortion(uint param_1,float param_2,float *param_3,float *param_4)
+void __cdecl SND_DspPolyDistortion(uint count,float amount,float *frame,float *temp)
 
 {
   undefined1 auVar1 [16];
@@ -522,29 +520,29 @@ void __cdecl SND_DspPolyDistortion(uint param_1,float param_2,float *param_3,flo
   undefined1 auVar13 [16];
   undefined1 auVar14 [64];
   
-  if (param_3 == param_4) {
+  if (frame == temp) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(frame != temp)","%s");
   }
-  fVar12 = I_fclamp(param_2,0.0,1.0);
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  fVar12 = I_fclamp(amount,0.0,1.0);
+  if (((ulonglong)frame & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1ca,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in ) ) = 0x%llx");
   }
-  if (((ulonglong)param_4 & 0x1f) != 0) {
+  if (((ulonglong)temp & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1cb,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) == 0) {
-    uVar11 = (ulonglong)(param_1 >> 3);
-    pfVar9 = param_4;
-    pfVar10 = param_3;
-    if (param_1 >> 3 != 0) {
+  if ((count & 7) == 0) {
+    uVar11 = (ulonglong)(count >> 3);
+    pfVar9 = temp;
+    pfVar10 = frame;
+    if (count >> 3 != 0) {
       do {
         fVar2 = pfVar10[1];
         fVar3 = pfVar10[2];
@@ -571,9 +569,9 @@ void __cdecl SND_DspPolyDistortion(uint param_1,float param_2,float *param_3,flo
     auVar13 = auVar14._0_16_;
     auVar1 = vshufps_avx(auVar13,auVar13,1);
     auVar14 = ZEXT1664(auVar13);
-    SND_DspScale(param_1,auVar1._0_4_,param_3,param_3);
-    SND_DspScale(param_1,auVar14._0_4_,param_4,param_4);
-    SND_DspSum(param_1,param_4,param_3);
+    SND_DspScale(count,auVar1._0_4_,frame,frame);
+    SND_DspScale(count,auVar14._0_4_,temp,temp);
+    SND_DspSum(count,temp,frame);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -586,8 +584,8 @@ void __cdecl SND_DspPolyDistortion(uint param_1,float param_2,float *param_3,flo
 // 14275CC30  SND_DspSquelch  (snd/snd_dsp.cpp:280)
 
 void __cdecl
-SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float param_3,uint param_4,
-              float *param_5)
+SND_DspSquelch(SndDspSquelchParam *param,SndDspSquelchState *state,float frameRate,uint frameCount,
+              float *input)
 
 {
   float fVar1;
@@ -603,9 +601,9 @@ SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float par
   undefined1 auVar11 [16];
   float fVar12;
   
-  fVar1 = param_1->tg;
+  fVar1 = param->tg;
   fVar10 = 0.0;
-  fVar9 = 1.0 / param_3;
+  fVar9 = 1.0 / frameRate;
   if (fVar1 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x103,
@@ -629,16 +627,16 @@ SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float par
   if (fVar9 < fVar1) {
     fVar10 = (fVar9 * 5.1808167) / fVar1;
   }
-  fVar1 = param_1->th;
+  fVar1 = param->th;
   uVar7 = 0;
-  fVar9 = param_2->g;
+  fVar9 = state->g;
   fVar3 = 1.0 - fVar10;
   fVar12 = 1.0 / fVar1;
-  if (3 < param_4) {
-    uVar5 = (param_4 - 4 >> 2) + 1;
+  if (3 < frameCount) {
+    uVar5 = (frameCount - 4 >> 2) + 1;
     uVar8 = (ulonglong)uVar5;
     uVar7 = (ulonglong)(uVar5 * 4);
-    pfVar6 = param_5 + 2;
+    pfVar6 = input + 2;
     do {
       auVar11 = ZEXT416((uint)fVar1);
       auVar2 = vmaxss_avx(ZEXT416((uint)ABS(pfVar6[-2])),auVar11);
@@ -664,11 +662,11 @@ SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float par
       uVar8 = uVar8 - 1;
       pfVar6 = pfVar6 + 4;
     } while (uVar8 != 0);
-    param_2->g = fVar9;
+    state->g = fVar9;
   }
-  if ((uint)uVar7 < param_4) {
-    uVar8 = (ulonglong)(param_4 - (uint)uVar7);
-    pfVar6 = param_5 + uVar7;
+  if ((uint)uVar7 < frameCount) {
+    uVar8 = (ulonglong)(frameCount - (uint)uVar7);
+    pfVar6 = input + uVar7;
     do {
       auVar2 = vmaxss_avx(ZEXT416((uint)ABS(*pfVar6)),ZEXT416((uint)fVar1));
       fVar4 = 1.0 - auVar2._0_4_;
@@ -678,7 +676,7 @@ SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float par
       uVar8 = uVar8 - 1;
       pfVar6 = pfVar6 + 1;
     } while (uVar8 != 0);
-    param_2->g = fVar9;
+    state->g = fVar9;
   }
   if (((uint)fVar9 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -693,7 +691,7 @@ SND_DspSquelch(SndDspSquelchParam *param_1,SndDspSquelchState *param_2,float par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspClip(uint param_1,float *param_2,float param_3,float param_4)
+void __cdecl SND_DspClip(uint count,float *c,float minimum,float maximum)
 
 {
   undefined1 auVar1 [32];
@@ -709,22 +707,22 @@ void __cdecl SND_DspClip(uint param_1,float *param_2,float param_3,float param_4
   undefined1 auVar9 [64];
   
   auVar9._4_60_ = in_register_000012c4;
-  auVar9._0_4_ = param_4;
+  auVar9._0_4_ = maximum;
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
-  if (((ulonglong)param_2 & 0x1f) == 0) {
+  auVar7._0_4_ = minimum;
+  if (((ulonglong)c & 0x1f) == 0) {
     auVar2 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,0);
     auVar3 = vshufps_avx(auVar7._0_16_,auVar7._0_16_,0);
     auVar6._16_16_ = auVar2;
     auVar6._0_16_ = auVar2;
     auVar8._16_16_ = auVar3;
     auVar8._0_16_ = auVar3;
-    if (param_1 >> 3 != 0) {
-      uVar4 = (ulonglong)(param_1 >> 3);
-      pauVar5 = (undefined1 (*) [32])param_2;
+    if (count >> 3 != 0) {
+      uVar4 = (ulonglong)(count >> 3);
+      pauVar5 = (undefined1 (*) [32])c;
       do {
-        auVar1 = vmaxps_avx(auVar8,*(undefined1 (*) [32])param_2);
-        param_2 = (float *)((longlong)param_2 + 0x20);
+        auVar1 = vmaxps_avx(auVar8,*(undefined1 (*) [32])c);
+        c = (float *)((longlong)c + 0x20);
         auVar1 = vminps_avx(auVar6,auVar1);
         *pauVar5 = auVar1;
         uVar4 = uVar4 - 1;
@@ -746,8 +744,8 @@ void __cdecl SND_DspClip(uint param_1,float *param_2,float param_3,float param_4
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-SND_DspFutzMono(SndDspFutzParam *param_1,SndDspFutzState *param_2,float param_3,uint param_4,
-               float *param_5,float *param_6,float *param_7)
+SND_DspFutzMono(SndDspFutzParam *param,SndDspFutzState *state,float rate,uint count,float *input,
+               float *tempa,float *tempb)
 
 {
   float fVar1;
@@ -757,17 +755,17 @@ SND_DspFutzMono(SndDspFutzParam *param_1,SndDspFutzState *param_2,float param_3,
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_5 == param_6) {
+  if (input == tempa) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"(input != tempa)","%s");
   }
-  if (param_6 == param_7) {
+  if (tempa == tempb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"(tempa != tempb)","%s");
   }
-  fVar1 = param_1->blend;
+  fVar1 = param->blend;
   if (1.52879e-05 <= fVar1) {
     if (fVar1 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -780,19 +778,19 @@ SND_DspFutzMono(SndDspFutzParam *param_1,SndDspFutzState *param_2,float param_3,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.cpp",0x14c,
                          ASSERT_TYPE_ASSERT,"(param->blend <= 1.0f)","%s");
     }
-    SND_DspScale(param_4,param_1->pregain,param_5,param_6);
-    SND_DspPolyDistortion(param_4,param_1->distortion,param_6,param_7);
-    SND_DspClip(param_4,param_6,-param_1->preclip,param_1->preclip);
-    SND_DspBiquadBpf(param_3,param_1->bpfF,param_1->bpfQ,&local_88);
-    SND_DspBiquadInPlace(&local_88,&param_2->bpf,param_4,param_6);
-    SND_DspBiquadLShelve(param_3,param_1->lsG,param_1->lsF,param_1->lsQ,&local_88);
-    SND_DspBiquadInPlace(&local_88,&param_2->ls,param_4,param_6);
-    SND_DspSquelch(&param_1->squelch,&param_2->squelch,param_3,param_4,param_6);
-    fVar1 = param_1->blend;
-    SND_DspScale(param_4,fVar1 * param_1->postgain,param_6,param_6);
-    SND_DspScale(param_4,fVar2 - fVar1,param_5,param_5);
-    SND_DspSum(param_4,param_6,param_5);
-    SND_DspClip(param_4,param_5,-param_1->postclip,param_1->postclip);
+    SND_DspScale(count,param->pregain,input,tempa);
+    SND_DspPolyDistortion(count,param->distortion,tempa,tempb);
+    SND_DspClip(count,tempa,-param->preclip,param->preclip);
+    SND_DspBiquadBpf(rate,param->bpfF,param->bpfQ,&local_88);
+    SND_DspBiquadInPlace(&local_88,&state->bpf,count,tempa);
+    SND_DspBiquadLShelve(rate,param->lsG,param->lsF,param->lsQ,&local_88);
+    SND_DspBiquadInPlace(&local_88,&state->ls,count,tempa);
+    SND_DspSquelch(&param->squelch,&state->squelch,rate,count,tempa);
+    fVar1 = param->blend;
+    SND_DspScale(count,fVar1 * param->postgain,tempa,tempa);
+    SND_DspScale(count,fVar2 - fVar1,input,input);
+    SND_DspSum(count,tempa,input);
+    SND_DspClip(count,input,-param->postclip,param->postclip);
   }
   return;
 }
@@ -802,7 +800,7 @@ SND_DspFutzMono(SndDspFutzParam *param_1,SndDspFutzState *param_2,float param_3,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspScale(uint param_1,float param_2,float *param_3,float *param_4)
+void __cdecl SND_DspScale(uint count,float scale,float *in,float *out)
 
 {
   undefined1 auVar1 [16];
@@ -819,38 +817,38 @@ void __cdecl SND_DspScale(uint param_1,float param_2,float *param_3,float *param
   undefined1 auVar11 [64];
   
   auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_2;
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  auVar11._0_4_ = scale;
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x148,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in ) ) = 0x%llx");
   }
-  if (((ulonglong)param_4 & 0x1f) == 0) {
-    if ((param_1 & 7) == 0) {
+  if (((ulonglong)out & 0x1f) == 0) {
+    if ((count & 7) == 0) {
       auVar1 = vshufps_avx(auVar11._0_16_,auVar11._0_16_,0);
-      if (param_1 >> 3 != 0) {
-        uVar10 = (ulonglong)(param_1 >> 3);
+      if (count >> 3 != 0) {
+        uVar10 = (ulonglong)(count >> 3);
         do {
-          fVar2 = *param_3;
-          fVar3 = param_3[1];
-          fVar4 = param_3[2];
-          fVar5 = param_3[3];
-          fVar6 = param_3[4];
-          fVar7 = param_3[5];
-          fVar8 = param_3[6];
-          fVar9 = param_3[7];
-          param_3 = param_3 + 8;
-          *param_4 = auVar1._0_4_ * fVar2;
-          param_4[1] = auVar1._4_4_ * fVar3;
-          param_4[2] = auVar1._8_4_ * fVar4;
-          param_4[3] = auVar1._12_4_ * fVar5;
-          param_4[4] = auVar1._0_4_ * fVar6;
-          param_4[5] = auVar1._4_4_ * fVar7;
-          param_4[6] = auVar1._8_4_ * fVar8;
-          param_4[7] = auVar1._12_4_ * fVar9;
+          fVar2 = *in;
+          fVar3 = in[1];
+          fVar4 = in[2];
+          fVar5 = in[3];
+          fVar6 = in[4];
+          fVar7 = in[5];
+          fVar8 = in[6];
+          fVar9 = in[7];
+          in = in + 8;
+          *out = auVar1._0_4_ * fVar2;
+          out[1] = auVar1._4_4_ * fVar3;
+          out[2] = auVar1._8_4_ * fVar4;
+          out[3] = auVar1._12_4_ * fVar5;
+          out[4] = auVar1._0_4_ * fVar6;
+          out[5] = auVar1._4_4_ * fVar7;
+          out[6] = auVar1._8_4_ * fVar8;
+          out[7] = auVar1._12_4_ * fVar9;
           uVar10 = uVar10 - 1;
-          param_4 = param_4 + 8;
+          out = out + 8;
         } while (uVar10 != 0);
       }
       return;
@@ -870,8 +868,7 @@ void __cdecl SND_DspScale(uint param_1,float param_2,float *param_3,float *param
 // 14275B260  SND_DspBiquadInPlace  (snd/snd_dsp.h:700)
 
 void __cdecl
-SND_DspBiquadInPlace
-          (SndDspBiQuadCoef *param_1,SndDspBiQuadState *param_2,uint param_3,float *param_4)
+SND_DspBiquadInPlace(SndDspBiQuadCoef *coef,SndDspBiQuadState *state,uint count,float *input)
 
 {
   float fVar1;
@@ -886,81 +883,81 @@ SND_DspBiquadInPlace
   ulonglong uVar10;
   
   uVar10 = 0;
-  if (3 < param_3) {
-    uVar7 = (param_3 - 4 >> 2) + 1;
+  if (3 < count) {
+    uVar7 = (count - 4 >> 2) + 1;
     uVar8 = (ulonglong)uVar7;
     uVar10 = (ulonglong)(uVar7 * 4);
-    pfVar9 = param_4 + 2;
+    pfVar9 = input + 2;
     do {
-      param_2->x[2] = param_2->x[1];
-      param_2->x[1] = param_2->x[0];
-      param_2->x[0] = pfVar9[-2];
-      fVar1 = param_2->y[1];
-      fVar2 = param_2->y[0];
-      param_2->y[1] = fVar2;
-      param_2->y[2] = fVar1;
-      fVar6 = ((param_2->x[0] * param_1->s[0] + param_2->x[1] * param_1->s[1] +
-               param_2->x[2] * param_1->s[2]) - fVar2 * param_1->s[3]) - fVar1 * param_1->s[4];
-      param_2->y[0] = fVar6;
-      param_2->x[2] = param_2->x[1];
-      param_2->x[1] = param_2->x[0];
-      param_2->x[0] = pfVar9[-1];
-      fVar1 = param_2->y[1];
-      fVar2 = param_2->y[0];
-      param_2->y[1] = fVar2;
-      param_2->y[2] = fVar1;
-      fVar3 = param_2->x[0];
-      fVar4 = param_1->s[0];
-      fVar5 = param_2->x[2];
+      state->x[2] = state->x[1];
+      state->x[1] = state->x[0];
+      state->x[0] = pfVar9[-2];
+      fVar1 = state->y[1];
+      fVar2 = state->y[0];
+      state->y[1] = fVar2;
+      state->y[2] = fVar1;
+      fVar6 = ((state->x[0] * coef->s[0] + state->x[1] * coef->s[1] + state->x[2] * coef->s[2]) -
+              fVar2 * coef->s[3]) - fVar1 * coef->s[4];
+      state->y[0] = fVar6;
+      state->x[2] = state->x[1];
+      state->x[1] = state->x[0];
+      state->x[0] = pfVar9[-1];
+      fVar1 = state->y[1];
+      fVar2 = state->y[0];
+      state->y[1] = fVar2;
+      state->y[2] = fVar1;
+      fVar3 = state->x[0];
+      fVar4 = coef->s[0];
+      fVar5 = state->x[2];
       pfVar9[-2] = fVar6;
-      fVar6 = ((fVar3 * fVar4 + param_2->x[1] * param_1->s[1] + fVar5 * param_1->s[2]) -
-              fVar2 * param_1->s[3]) - fVar1 * param_1->s[4];
-      param_2->y[0] = fVar6;
-      param_2->x[2] = param_2->x[1];
-      param_2->x[1] = param_2->x[0];
-      param_2->x[0] = *pfVar9;
-      fVar1 = param_2->y[1];
-      fVar2 = param_2->y[0];
-      param_2->y[2] = fVar1;
-      param_2->y[1] = fVar2;
-      fVar3 = param_2->x[0];
-      fVar4 = param_1->s[0];
-      fVar5 = param_2->x[2];
+      fVar6 = ((fVar3 * fVar4 + state->x[1] * coef->s[1] + fVar5 * coef->s[2]) - fVar2 * coef->s[3])
+              - fVar1 * coef->s[4];
+      state->y[0] = fVar6;
+      state->x[2] = state->x[1];
+      state->x[1] = state->x[0];
+      state->x[0] = *pfVar9;
+      fVar1 = state->y[1];
+      fVar2 = state->y[0];
+      state->y[2] = fVar1;
+      state->y[1] = fVar2;
+      fVar3 = state->x[0];
+      fVar4 = coef->s[0];
+      fVar5 = state->x[2];
       pfVar9[-1] = fVar6;
-      fVar3 = ((fVar3 * fVar4 + param_2->x[1] * param_1->s[1] + fVar5 * param_1->s[2]) -
-              fVar2 * param_1->s[3]) - fVar1 * param_1->s[4];
-      param_2->y[0] = fVar3;
-      param_2->x[2] = param_2->x[1];
-      param_2->x[1] = param_2->x[0];
-      param_2->x[0] = pfVar9[1];
-      fVar1 = param_2->y[1];
-      fVar2 = param_2->y[0];
-      param_2->y[2] = fVar1;
+      fVar3 = ((fVar3 * fVar4 + state->x[1] * coef->s[1] + fVar5 * coef->s[2]) - fVar2 * coef->s[3])
+              - fVar1 * coef->s[4];
+      state->y[0] = fVar3;
+      state->x[2] = state->x[1];
+      state->x[1] = state->x[0];
+      state->x[0] = pfVar9[1];
+      fVar1 = state->y[1];
+      fVar2 = state->y[0];
+      state->y[2] = fVar1;
       *pfVar9 = fVar3;
-      param_2->y[1] = fVar2;
-      fVar1 = ((param_2->x[0] * param_1->s[0] + param_2->x[1] * param_1->s[1] +
-               param_2->x[2] * param_1->s[2]) - fVar2 * param_1->s[3]) - fVar1 * param_1->s[4];
+      state->y[1] = fVar2;
+      fVar1 = ((state->x[0] * coef->s[0] + state->x[1] * coef->s[1] + state->x[2] * coef->s[2]) -
+              fVar2 * coef->s[3]) - fVar1 * coef->s[4];
       pfVar9[1] = fVar1;
-      param_2->y[0] = fVar1;
+      state->y[0] = fVar1;
       uVar8 = uVar8 - 1;
       pfVar9 = pfVar9 + 4;
     } while (uVar8 != 0);
   }
-  if ((uint)uVar10 < param_3) {
-    uVar8 = (ulonglong)(param_3 - (uint)uVar10);
-    pfVar9 = param_4 + uVar10;
+  if ((uint)uVar10 < count) {
+    uVar8 = (ulonglong)(count - (uint)uVar10);
+    pfVar9 = input + uVar10;
     do {
-      param_2->x[2] = param_2->x[1];
-      param_2->x[1] = param_2->x[0];
-      param_2->x[0] = *pfVar9;
-      fVar1 = param_2->y[1];
-      fVar2 = param_2->y[0];
-      param_2->y[2] = fVar1;
-      param_2->y[1] = fVar2;
-      fVar1 = ((param_2->x[0] * param_1->s[0] + param_2->x[1] * param_1->s[1] +
-               param_2->x[2] * param_1->s[2]) - fVar2 * param_1->s[3]) - fVar1 * param_1->s[4];
+      state->x[2] = state->x[1];
+      state->x[1] = state->x[0];
+      state->x[0] = *pfVar9;
+      fVar1 = state->y[1];
+      fVar2 = state->y[0];
+      state->y[2] = fVar1;
+      state->y[1] = fVar2;
+      fVar1 = ((state->x[0] * coef->s[0] + state->x[1] * coef->s[1] + state->x[2] * coef->s[2]) -
+              fVar2 * coef->s[3]) - fVar1 * coef->s[4];
       *pfVar9 = fVar1;
-      param_2->y[0] = fVar1;
+      state->y[0] = fVar1;
       uVar8 = uVar8 - 1;
       pfVar9 = pfVar9 + 1;
     } while (uVar8 != 0);

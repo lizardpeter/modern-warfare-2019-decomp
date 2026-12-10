@@ -4,7 +4,7 @@
 
 void __thiscall
 hclVolumeConstraint::_calculateFramePosition
-          (hclVolumeConstraint *this,hkTransformf *param_1,hkVector4f *param_2)
+          (hclVolumeConstraint *this,hkTransformf *instanceTransform,hkVector4f *positionsIn)
 
 {
   hkVector4f *phVar1;
@@ -30,7 +30,7 @@ hclVolumeConstraint::_calculateFramePosition
       uVar3 = *puVar5;
       fVar2 = *(float *)(puVar5 + 2);
       puVar5 = puVar5 + 0x10;
-      phVar1 = param_2 + uVar3;
+      phVar1 = positionsIn + uVar3;
       fVar7 = fVar2 * (phVar1->m_quad).m128_f32[0] + fVar7;
       fVar8 = fVar2 * (phVar1->m_quad).m128_f32[1] + fVar8;
       fVar9 = fVar2 * (phVar1->m_quad).m128_f32[2] + fVar9;
@@ -38,10 +38,10 @@ hclVolumeConstraint::_calculateFramePosition
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  (param_1->m_translation).m_quad.m128_f32[0] = fVar7;
-  (param_1->m_translation).m_quad.m128_f32[1] = fVar8;
-  (param_1->m_translation).m_quad.m128_f32[2] = fVar9;
-  (param_1->m_translation).m_quad.m128_f32[3] = fVar10;
+  (instanceTransform->m_translation).m_quad.m128_f32[0] = fVar7;
+  (instanceTransform->m_translation).m_quad.m128_f32[1] = fVar8;
+  (instanceTransform->m_translation).m_quad.m128_f32[2] = fVar9;
+  (instanceTransform->m_translation).m_quad.m128_f32[3] = fVar10;
   return;
 }
 
@@ -58,8 +58,8 @@ hclVolumeConstraint::_calculateFramePosition
 
 void __thiscall
 hclVolumeConstraint::_calculateFrameRotation
-          (hclVolumeConstraint *this,hkTransformf *param_1,hkMatrix3Impl<float> *param_2,
-          hkVector4f *param_3)
+          (hclVolumeConstraint *this,hkTransformf *instanceTransform,
+          hkMatrix3Impl<float> *cachedEigenVec,hkVector4f *positionsIn)
 
 {
   undefined1 (*pauVar1) [16];
@@ -153,8 +153,8 @@ hclVolumeConstraint::_calculateFrameRotation
       pauVar13 = pauVar13 + 2;
       auVar7 = vpshufb_avx(auVar2,hkVector4f_indexToComponent32_SSE3._16_16_);
       auVar14 = vpshufb_avx(auVar2,hkVector4f_indexToComponent32_SSE3._32_16_);
-      auVar8 = vsubps_avx((undefined1  [16])param_3[*(ushort *)*pauVar1].m_quad,
-                          (undefined1  [16])(param_1->m_translation).m_quad);
+      auVar8 = vsubps_avx((undefined1  [16])positionsIn[*(ushort *)*pauVar1].m_quad,
+                          (undefined1  [16])(instanceTransform->m_translation).m_quad);
       auVar2 = vpshufb_avx(auVar2,hkVector4f_indexToComponent32_SSE3._0_16_);
       fVar28 = auVar8._0_4_;
       fVar29 = auVar8._4_4_;
@@ -187,8 +187,8 @@ hclVolumeConstraint::_calculateFrameRotation
   hkMatrix3Impl<float>::setMul
             (&local_d8,(hkMatrix3Impl<float> *)&local_198,(hkMatrix3Impl<float> *)&local_1c8);
   hkMatrix3Impl<float>::diagonalizeSymmetricWarmStart
-            (&local_d8,(hkMatrix3Impl<float> *)local_218,&param_2->m_col0,(int)local_1d8,2.8026e-44)
-  ;
+            (&local_d8,(hkMatrix3Impl<float> *)local_218,&cachedEigenVec->m_col0,(int)local_1d8,
+             2.8026e-44);
   fVar31 = ABS((float)local_1d8._0_4_);
   fVar32 = ABS((float)local_1d8._4_4_);
   local_1d8 = local_1d8 & 0x7fffffff7fffffff;
@@ -205,10 +205,10 @@ hclVolumeConstraint::_calculateFrameRotation
   auVar22._8_4_ = fStack_1d0 * fVar29 * fVar29;
   auVar22._12_4_ = fStack_1cc * fVar30 * fVar30;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar22);
-  local_168.m128_u64[0] = (param_2->m_col0).m_quad.m128_u64[0];
-  local_168.m128_u64[1] = (param_2->m_col0).m_quad.m128_u64[1];
-  uStack_158 = (param_2->m_col1).m_quad.m128_u64[0];
-  uStack_150 = (param_2->m_col1).m_quad.m128_u64[1];
+  local_168.m128_u64[0] = (cachedEigenVec->m_col0).m_quad.m128_u64[0];
+  local_168.m128_u64[1] = (cachedEigenVec->m_col0).m_quad.m128_u64[1];
+  uStack_158 = (cachedEigenVec->m_col1).m_quad.m128_u64[0];
+  uStack_150 = (cachedEigenVec->m_col1).m_quad.m128_u64[1];
   local_118 = (float)(~auVar2._0_4_ & (uint)(auVar7._0_4_ * fVar26 * (float)0x3f000000 * fVar31)) +
               auVar33._0_4_;
   fStack_114 = (float)(~auVar2._4_4_ & (uint)(auVar7._4_4_ * fVar28 * (float)0x3f000000 * fVar32)) +
@@ -231,14 +231,14 @@ hclVolumeConstraint::_calculateFrameRotation
   fStack_114 = fStack_114 * g_vectorfConstants[0x22].m128_f32[1];
   fStack_110 = fStack_110 * g_vectorfConstants[0x22].m128_f32[2];
   fStack_10c = fStack_10c * g_vectorfConstants[0x22].m128_f32[3];
-  local_148 = (param_2->m_col2).m_quad.m128_u64[0];
-  uStack_140 = (param_2->m_col2).m_quad.m128_u64[1];
+  local_148 = (cachedEigenVec->m_col2).m_quad.m128_u64[0];
+  uStack_140 = (cachedEigenVec->m_col2).m_quad.m128_u64[1];
   hkMatrix3Impl<float>::transpose((hkMatrix3Impl<float> *)&local_168);
   hkMatrix3Impl<float>::setMul
             ((hkMatrix3Impl<float> *)(local_218 + 0x10),(hkMatrix3Impl<float> *)&local_138,
              (hkMatrix3Impl<float> *)&local_168);
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)(local_218 + 0x10),param_2,
+            ((hkMatrix3Impl<float> *)(local_218 + 0x10),cachedEigenVec,
              (hkMatrix3Impl<float> *)(local_218 + 0x10));
   auVar8._4_4_ = local_218._20_4_;
   auVar8._0_4_ = local_218._16_4_;
@@ -339,12 +339,12 @@ hclVolumeConstraint::_calculateFrameRotation
   hkMatrix3Impl<float>::setMul
             ((hkMatrix3Impl<float> *)&local_108,(hkMatrix3Impl<float> *)&local_1c8,
              (hkMatrix3Impl<float> *)(local_218 + 0x10));
-  *(ulong64 *)&param_1->m_rotation = local_108.m128_u64[0];
-  *(ulong64 *)&(param_1->m_rotation).field_0x8 = local_108.m128_u64[1];
-  *(undefined8 *)&(param_1->m_rotation).field_0x10 = uStack_f8;
-  *(undefined8 *)&(param_1->m_rotation).field_0x18 = uStack_f0;
-  *(undefined8 *)&(param_1->m_rotation).field_0x20 = local_e8;
-  *(undefined8 *)&(param_1->m_rotation).field_0x28 = uStack_e0;
+  *(ulong64 *)&instanceTransform->m_rotation = local_108.m128_u64[0];
+  *(ulong64 *)&(instanceTransform->m_rotation).field_0x8 = local_108.m128_u64[1];
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x10 = uStack_f8;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x18 = uStack_f0;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x20 = local_e8;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x28 = uStack_e0;
   return;
 }
 

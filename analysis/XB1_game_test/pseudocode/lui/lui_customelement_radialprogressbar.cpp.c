@@ -11,21 +11,21 @@
 
 void __cdecl
 LUIElement_RadialProgressBar_DrawPiece
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,vec4_t (*param_4) [4],
-          vec4_t *param_5,float param_6,lua_State *param_7)
+          (LocalClientNum_t localClientNum,LUIElement *element,float uOffset,vec4_t (*quadVerts) [4]
+          ,vec4_t *color,float progress,lua_State *luaVM)
 
 {
   bool bVar1;
   
-  bVar1 = LUIElement_IsImageLike(param_2);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialprogressbar.cpp"
                        ,0x11,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
   LUI_Render_DrawImageRotatedUV
-            (param_1,param_2,param_7,param_4,0.5,0.5,0.5,0.5,param_3,0.0,param_3 + 0.5,1.0,
-             param_6 * -360.0,param_5,(param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,quadVerts,0.5,0.5,0.5,0.5,uOffset,0.0,uOffset + 0.5,1.0,
+             progress * -360.0,color,(element->field36_0x110).imageData.image);
   return;
 }
 
@@ -43,8 +43,8 @@ LUIElement_RadialProgressBar_DrawPiece
 
 void __cdecl
 LUIElement_RadialProgressBar_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   short sVar1;
@@ -54,7 +54,7 @@ LUIElement_RadialProgressBar_Render
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
+  float uOffset;
   undefined1 auStackY_148 [32];
   vec4_t local_108;
   vec4_t local_f8 [4];
@@ -62,21 +62,21 @@ LUIElement_RadialProgressBar_Render
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_108.v[0] = param_5;
-  local_108.v[2] = param_7;
-  sVar1 = (param_2->currentAnimationState).field7_0x48.userDataShorts[1];
-  fVar5 = (float)(int)(param_2->currentAnimationState).field7_0x48.userDataShorts[0] * 3.051851e-05;
-  fVar8 = 0.5;
-  fVar4 = (param_2->right + param_2->left) * 0.5;
-  local_108.v[1] = param_6;
-  local_108.v[3] = param_4;
-  LUI_CoD_GenerateQuadVerts(fVar4,param_2->top,param_2->right,param_2->bottom,&local_f8);
-  LUI_CoD_GenerateQuadVerts(param_2->left,param_2->top,fVar4,param_2->bottom,&local_b8);
+  local_108.v[0] = red;
+  local_108.v[2] = blue;
+  sVar1 = (element->currentAnimationState).field7_0x48.userDataShorts[1];
+  fVar5 = (float)(int)(element->currentAnimationState).field7_0x48.userDataShorts[0] * 3.051851e-05;
+  uOffset = 0.5;
+  fVar4 = (element->right + element->left) * 0.5;
+  local_108.v[1] = green;
+  local_108.v[3] = alpha;
+  LUI_CoD_GenerateQuadVerts(fVar4,element->top,element->right,element->bottom,&local_f8);
+  LUI_CoD_GenerateQuadVerts(element->left,element->top,fVar4,element->bottom,&local_b8);
   if (sVar1 == 0) {
     fVar6 = 0.0;
-    fVar4 = I_fclamp(fVar5 + fVar8,0.0,1.0);
-    fVar5 = I_fclamp(fVar5 - fVar8,0.0,1.0);
-    bVar2 = fVar8 < fVar4;
+    fVar4 = I_fclamp(fVar5 + uOffset,0.0,1.0);
+    fVar5 = I_fclamp(fVar5 - uOffset,0.0,1.0);
+    bVar2 = uOffset < fVar4;
     bVar3 = fVar6 < fVar5;
   }
   else {
@@ -89,11 +89,12 @@ LUIElement_RadialProgressBar_Render
     bVar3 = fVar5 < fVar7;
   }
   if (bVar2) {
-    LUIElement_RadialProgressBar_DrawPiece(param_1,param_2,fVar8,&local_f8,&local_108,fVar4,param_8)
-    ;
+    LUIElement_RadialProgressBar_DrawPiece
+              (localClientNum,element,uOffset,&local_f8,&local_108,fVar4,luaVM);
   }
   if (bVar3) {
-    LUIElement_RadialProgressBar_DrawPiece(param_1,param_2,0.0,&local_b8,&local_108,fVar5,param_8);
+    LUIElement_RadialProgressBar_DrawPiece
+              (localClientNum,element,0.0,&local_b8,&local_108,fVar5,luaVM);
   }
   return;
 }
@@ -115,18 +116,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1425FA0F0  LUIElement_RadialProgressBar_SetProgress  (lui/lui_customelement_radialprogressbar.cpp:81)
 
-int __cdecl LUIElement_RadialProgressBar_SetProgress(lua_State *param_1)
+int __cdecl LUIElement_RadialProgressBar_SetProgress(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_RadialProgressBar_SetProgress_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_RadialProgressBar_SetProgress_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -143,62 +144,60 @@ int __cdecl LUIElement_RadialProgressBar_SetProgress(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialProgressBar_SetProgress_impl(lua_State *param_1)
+int __cdecl LUIElement_RadialProgressBar_SetProgress_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  ushort uVar6;
-  float fVar7;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  ushort uVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-      ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))))))
-  {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-          (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-        ((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))))
-       && ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-          )) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) && (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)
+      ) && (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+            && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)
+                ))))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         ((iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0 &&
+          (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)))) &&
+        ((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) &&
+       ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar7 = lui_tonumber32(param_1,2);
-        fVar7 = I_fclamp(fVar7,0.0,1.0);
-        iVar2 = lua_gettop(param_1);
-        uVar6 = (ushort)(int)(fVar7 * 32767.0);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar5 = lui_tonumber32(luaVM,2);
+        fVar5 = I_fclamp(fVar5,0.0,1.0);
+        iVar2 = lua_gettop(luaVM);
+        uVar4 = (ushort)(int)(fVar5 * 32767.0);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = RADIAL_BAR_FILL;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).shortValue =
-               (pLVar4->currentAnimationState).field7_0x48._s_0.dataSource;
-          (pLVar5->endValue).shortValue = uVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = RADIAL_BAR_FILL;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).shortValue =
+               (element->currentAnimationState).field7_0x48._s_0.dataSource;
+          (tweenToAdd->endValue).shortValue = uVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,RADIAL_BAR_FILL,param_1);
-        (pLVar4->currentAnimationState).field7_0x48._s_0.dataSource = uVar6;
+        LUI_Tween_InterruptElementTween(element,RADIAL_BAR_FILL,luaVM);
+        (element->currentAnimationState).field7_0x48._s_0.dataSource = uVar4;
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetProgressInC( progress, ?duration, ?easing )");
+  luaL_error(luaVM,"USAGE: element:SetProgressInC( progress, ?duration, ?easing )");
 }
 
 
@@ -211,37 +210,37 @@ int __cdecl LUIElement_RadialProgressBar_SetProgress_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialProgressBar_SetProgressBarCounterClockwise(lua_State *param_1)
+int __cdecl LUIElement_RadialProgressBar_SetProgressBarCounterClockwise(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_type(param_1,2), iVar2 != 1)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_type(luaVM,2), iVar2 != 1)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetProgressBarCounterClockwise( isCounterClockwise )");
+    luaL_error(luaVM,"USAGE: element:SetProgressBarCounterClockwise( isCounterClockwise )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_type(param_1,2), iVar2 == 1)) {
-    pLVar3 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_type(luaVM,2), iVar2 == 1)) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      iVar2 = lua_toboolean(param_1,2);
-      *(ushort *)((longlong)&(pLVar3->currentAnimationState).field7_0x48 + 2) = (ushort)(iVar2 != 0)
-      ;
+      iVar2 = lua_toboolean(luaVM,2);
+      *(ushort *)((longlong)&(element->currentAnimationState).field7_0x48 + 2) =
+           (ushort)(iVar2 != 0);
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -269,39 +268,39 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupRadialProgressBar
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadialProgressBar(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadialProgressBar(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
+  LUIElement *element;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  LUI_LUIElement_RegisterMethods(pLVar2,param_1,s_radialProgressBarMethods);
-  pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
-  LUI_LUIElement_SetupUIBaseImage(pLVar2,LUIElement_RadialProgressBar_Render);
-  iVar1 = lua_toboolean(param_1,2);
-  (pLVar2->currentAnimationState).field7_0x48._s_0.dataSource = 0;
-  *(ushort *)((longlong)&(pLVar2->currentAnimationState).field7_0x48 + 2) = (ushort)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  element = LUI_ToElement(luaVM,1);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_radialProgressBarMethods);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  LUI_LUIElement_SetupUIBaseImage(element,LUIElement_RadialProgressBar_Render);
+  iVar1 = lua_toboolean(luaVM,2);
+  (element->currentAnimationState).field7_0x48._s_0.dataSource = 0;
+  *(ushort *)((longlong)&(element->currentAnimationState).field7_0x48 + 2) = (ushort)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

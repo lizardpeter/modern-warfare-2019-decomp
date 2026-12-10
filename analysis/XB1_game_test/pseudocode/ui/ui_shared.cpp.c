@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14278A260  Com_Unicode_UTF8Encode  (qcommon/string.h:70)
 
-int __cdecl Com_Unicode_UTF8Encode(int param_1,char *param_2,ulong64 param_3)
+int __cdecl Com_Unicode_UTF8Encode(int unicodeChar,char *destText,ulong64 bytesAvailable)
 
 {
   byte bVar1;
@@ -24,45 +24,45 @@ int __cdecl Com_Unicode_UTF8Encode(int param_1,char *param_2,ulong64 param_3)
   int iVar3;
   byte bVar4;
   
-  if (param_1 < 0) {
+  if (unicodeChar < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x49,
                        ASSERT_TYPE_ASSERT,"(unicodeChar >= 0)","%s");
   }
   iVar3 = 0;
-  bVar4 = (byte)param_1;
-  if (param_1 < 0x80) {
+  bVar4 = (byte)unicodeChar;
+  if (unicodeChar < 0x80) {
     iVar3 = 0;
-    if (param_3 != 0) {
-      *param_2 = bVar4 & 0x7f;
+    if (bytesAvailable != 0) {
+      *destText = bVar4 & 0x7f;
       return 1;
     }
   }
   else {
-    bVar1 = (byte)(param_1 >> 6);
-    if (param_1 < 0x800) {
+    bVar1 = (byte)(unicodeChar >> 6);
+    if (unicodeChar < 0x800) {
       iVar3 = 0;
-      if (1 < param_3) {
-        *param_2 = (bVar1 & 0x1f) - 0x40;
-        param_2[1] = (bVar4 & 0x3f) + 0x80;
+      if (1 < bytesAvailable) {
+        *destText = (bVar1 & 0x1f) - 0x40;
+        destText[1] = (bVar4 & 0x3f) + 0x80;
         return 2;
       }
     }
     else {
-      bVar2 = (byte)(param_1 >> 0xc);
-      if (param_1 < 0x10000) {
-        if (2 < param_3) {
-          *param_2 = (bVar2 & 0xf) - 0x20;
-          param_2[1] = (bVar1 & 0x3f) + 0x80;
-          param_2[2] = (bVar4 & 0x3f) + 0x80;
+      bVar2 = (byte)(unicodeChar >> 0xc);
+      if (unicodeChar < 0x10000) {
+        if (2 < bytesAvailable) {
+          *destText = (bVar2 & 0xf) - 0x20;
+          destText[1] = (bVar1 & 0x3f) + 0x80;
+          destText[2] = (bVar4 & 0x3f) + 0x80;
           return 3;
         }
       }
-      else if ((param_1 < 0x200000) && (3 < param_3)) {
-        *param_2 = ((byte)(param_1 >> 0x12) & 7) - 0x10;
-        param_2[1] = (bVar2 & 0x3f) + 0x80;
-        param_2[2] = (bVar1 & 0x3f) + 0x80;
-        param_2[3] = (bVar4 & 0x3f) + 0x80;
+      else if ((unicodeChar < 0x200000) && (3 < bytesAvailable)) {
+        *destText = ((byte)(unicodeChar >> 0x12) & 7) - 0x10;
+        destText[1] = (bVar2 & 0x3f) + 0x80;
+        destText[2] = (bVar1 & 0x3f) + 0x80;
+        destText[3] = (bVar4 & 0x3f) + 0x80;
         iVar3 = 4;
       }
     }
@@ -75,29 +75,29 @@ int __cdecl Com_Unicode_UTF8Encode(int param_1,char *param_2,ulong64 param_3)
 // global DCONST_DVARBOOL_loc_warnings 14cdc9ed8 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_loc_warningsAsErrors 14cdc9ee8 HighGlobal dvar_t * (8)
 
-int __cdecl String_Parse(char **param_1,char *param_2,ulong64 param_3)
+int __cdecl String_Parse(char **p,char *out,ulong64 outSize)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   char *pcVar4;
-  char *pcVar5;
+  char *src;
   
-  pcVar4 = Com_ParseOnLine(param_1);
+  pcVar4 = Com_ParseOnLine(p);
   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (*param_1 == (char *)0x0) {
+  if (*p == (char *)0x0) {
     iVar3 = 0;
   }
   else {
-    pcVar5 = pcVar4;
+    src = pcVar4;
     if ((*pcVar4 == '@') &&
-       (pcVar5 = SEH_StringEd_GetString(pcVar4 + 1), pdVar1 = DCONST_DVARBOOL_loc_warnings,
-       pcVar5 == (char *)0x0)) {
+       (src = SEH_StringEd_GetString(pcVar4 + 1), pdVar1 = DCONST_DVARBOOL_loc_warnings,
+       src == (char *)0x0)) {
       if (DCONST_DVARBOOL_loc_warnings == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -105,7 +105,7 @@ int __cdecl String_Parse(char **param_1,char *param_2,ulong64 param_3)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_loc_warnings);
-      pcVar5 = pcVar4;
+      src = pcVar4;
       if ((pdVar1->current).enabled != false) {
         bVar2 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_loc_warningsAsErrors,"loc_warningsAsErrors");
@@ -117,7 +117,7 @@ int __cdecl String_Parse(char **param_1,char *param_2,ulong64 param_3)
         }
       }
     }
-    Core_strcpy(param_2,param_3,pcVar5);
+    Core_strcpy(out,outSize,src);
     iVar3 = 1;
   }
   return iVar3;
@@ -126,19 +126,19 @@ int __cdecl String_Parse(char **param_1,char *param_2,ulong64 param_3)
 
 // 14278DA40  UI_ShowGamerCard  (ui/ui_shared.cpp:260)
 
-void __cdecl UI_ShowGamerCard(int param_1,XUID param_2)
+void __cdecl UI_ShowGamerCard(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 platformId;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_2.m_id;
+  local_res10[0].m_id = xuid.m_id;
   bVar1 = XUID::IsValid(local_res10);
   if (bVar1) {
-    uVar3 = XUID::GetPlatformIdFromXuid(local_res10[0]);
-    iVar2 = XShowGamerCardUI(param_1,uVar3);
+    platformId = XUID::GetPlatformIdFromXuid(local_res10[0]);
+    iVar2 = XShowGamerCardUI(controllerIndex,platformId);
     if (iVar2 != 0) {
       Com_PrintError(0x10,"Error %x when trying to show gamercard for XUID %x\n");
     }
@@ -152,12 +152,12 @@ void __cdecl UI_ShowGamerCard(int param_1,XUID param_2)
 
 // 14278DAC0  UI_ShowGamerCardWithPlatformId  (ui/ui_shared.cpp:305)
 
-void __cdecl UI_ShowGamerCardWithPlatformId(int param_1,ulong64 param_2)
+void __cdecl UI_ShowGamerCardWithPlatformId(int controllerIndex,ulong64 platformId)
 
 {
   int iVar1;
   
-  if ((param_2 != 0) && (iVar1 = XShowGamerCardUI(param_1,param_2), iVar1 != 0)) {
+  if ((platformId != 0) && (iVar1 = XShowGamerCardUI(controllerIndex,platformId), iVar1 != 0)) {
     Com_PrintError(0x10,"Error %x when trying to show gamercard for platformId %x\n");
   }
   return;
@@ -174,12 +174,12 @@ void __cdecl UI_ShowGamerCardWithPlatformId(int param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl UI_ReportPlayer(LocalClientNum_t param_1,ReportOffense param_2)
+void __cdecl UI_ReportPlayer(LocalClientNum_t localClientNum,ReportOffense offense)
 
 {
   bool bVar1;
-  int iVar2;
-  ulong64 uVar3;
+  int controllerIndex;
+  ulong64 player;
   XUID local_res18;
   XUID local_res20;
   
@@ -188,10 +188,10 @@ void __cdecl UI_ReportPlayer(LocalClientNum_t param_1,ReportOffense param_2)
   XUID::operator=(&local_res18,&local_res20);
   bVar1 = XUID::IsValid(&local_res18);
   if (bVar1) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar3 = XUID::GetUniversalId(&local_res18);
-    LiveAntiCheat_ReportPlayer(iVar2,param_2,uVar3);
-    bVar1 = LUI_CoD_IsLUIKeyCatcherActive(param_1);
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    player = XUID::GetUniversalId(&local_res18);
+    LiveAntiCheat_ReportPlayer(controllerIndex,offense,player);
+    bVar1 = LUI_CoD_IsLUIKeyCatcherActive(localClientNum);
     if (!bVar1) {
       Com_SetErrorMessage("MENU/REPORT_OFFENSIVE_SUBMIT");
     }
@@ -207,33 +207,33 @@ void __cdecl UI_ReportPlayer(LocalClientNum_t param_1,ReportOffense param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_KickPlayer(XUID param_1)
+void __cdecl UI_KickPlayer(XUID xuid)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   XUID local_res8;
   
-  pPVar4 = &g_partyData;
-  local_res8.m_id = param_1.m_id;
+  party = &g_partyData;
+  local_res8.m_id = xuid.m_id;
   iVar3 = Party_InParty(&g_partyData);
   if (iVar3 != 0) {
 LAB_14278d184:
     bVar2 = XUID::IsValid(&local_res8);
     if (bVar2) {
-      iVar3 = Party_AreWeHost(pPVar4);
+      iVar3 = Party_AreWeHost(party);
       if (iVar3 != 0) {
         bVar2 = Live_XUIDIsLocalPlayer(local_res8);
         if (bVar2) {
           Com_Printf(0xe,"Attempted to kick a local player.\n");
           return;
         }
-        iVar3 = Party_FindMemberByXUID_AllowNotPresent(pPVar4,local_res8);
+        iVar3 = Party_FindMemberByXUID_AllowNotPresent(party,local_res8);
         if (-1 < iVar3) {
           Com_Printf(0xe,"Kicking client %i in UI_KickPlayer()\n");
-          PartyHost_KickPlayer(pPVar4,iVar3,KICKED_FROM_PARTY);
+          PartyHost_KickPlayer(party,iVar3,KICKED_FROM_PARTY);
           return;
         }
         Com_Printf(0xe,"Attempted to kick an unknown player.\n");
@@ -251,7 +251,7 @@ LAB_14278d184:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
     if ((pdVar1->current).enabled != false) {
-      pPVar4 = Lobby_GetPartyData();
+      party = Lobby_GetPartyData();
       goto LAB_14278d184;
     }
   }
@@ -262,11 +262,10 @@ LAB_14278d184:
 
 // 14278A230  Core_ReplaceAll_Copy<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:461)
 
-void __cdecl
-Core_ReplaceAll_Copy<64>(char (*param_1) [64],char *param_2,char *param_3,char *param_4)
+void __cdecl Core_ReplaceAll_Copy<64>(char (*dest) [64],char *src,char *search,char *format)
 
 {
-  Core_ReplaceAll_Copy(*param_1,0x40,param_2,param_3,param_4);
+  Core_ReplaceAll_Copy(*dest,0x40,src,search,format);
   return;
 }
 
@@ -277,24 +276,24 @@ Core_ReplaceAll_Copy<64>(char (*param_1) [64],char *param_2,char *param_3,char *
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_MakeHost(XUID param_1)
+void __cdecl UI_MakeHost(XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   XUID local_res8;
   
-  local_res8.m_id = param_1.m_id;
-  pPVar4 = Party_GetActiveParty();
-  iVar2 = Party_AreWeHost(pPVar4);
+  local_res8.m_id = xuid.m_id;
+  party = Party_GetActiveParty();
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 == 0) {
     Com_PrintError(0xf,"Makehost - We aren\'t host of this party/lobby, so we can\'t change hosts\n"
                   );
     return;
   }
-  bVar1 = Party_IsGameLobby(pPVar4);
+  bVar1 = Party_IsGameLobby(party);
   if (bVar1) {
     Com_PrintError(0xf,"Makehost - Attempt to change hosts in a lobby.\n");
     return;
@@ -309,19 +308,19 @@ void __cdecl UI_MakeHost(XUID param_1)
     Com_PrintError(0xf,"Makehost - Can\'t make us the host.\n");
     return;
   }
-  iVar2 = Party_FindMemberByXUID(pPVar4,local_res8);
+  iVar2 = Party_FindMemberByXUID(party,local_res8);
   if (iVar2 < 0) {
     XUID::ToDevString(&local_res8);
     Com_PrintError(0xf,"Makehost - Can\'t find the client num with xuid %s.\n");
     return;
   }
-  iVar3 = PartyMigrate_MigrateActive(pPVar4);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 != 0) {
     Com_PrintError(0xf,"Makehost - Migration already active.\n");
     return;
   }
   Com_Printf(0xe,"Makehost - Requesting host change to client %i in UI_MakeHost()\n");
-  PartyMigrate_AskArbitratorToChangeHost(pPVar4,iVar2,local_res8);
+  PartyMigrate_AskArbitratorToChangeHost(party,iVar2,local_res8);
   return;
 }
 
@@ -332,20 +331,20 @@ void __cdecl UI_MakeHost(XUID param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_TogglePlayerMute(int param_1,XUID param_2)
+void __cdecl UI_TogglePlayerMute(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
+  uint memberIndex;
   uint uVar3;
-  uint uVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
-  PartyData *pPVar7;
+  LocalClientNum_t localClientNum;
+  char *fmt;
+  PartyData *party;
   XUID local_res10;
   
-  pPVar7 = &g_partyData;
-  local_res10.m_id = param_2.m_id;
+  party = &g_partyData;
+  local_res10.m_id = xuid.m_id;
   iVar2 = Party_InParty(&g_partyData);
   if (iVar2 == 0) {
     bVar1 = Lobby_IsInRunningLobby();
@@ -353,34 +352,35 @@ void __cdecl UI_TogglePlayerMute(int param_1,XUID param_2)
       Com_PrintError(0xf,"Attempt to mute a player while not in a party/lobby.\n");
       return;
     }
-    pPVar7 = Lobby_GetPartyData();
+    party = Lobby_GetPartyData();
   }
   bVar1 = XUID::IsValid(&local_res10);
   if (bVar1) {
-    uVar3 = Party_FindMemberByXUID(pPVar7,local_res10);
-    if (((int)uVar3 < 0) || (uVar4 = Live_GetOurClientNum(param_1,pPVar7), uVar3 == uVar4)) {
-      pcVar6 = "Attempted to toggle mute on ourself or an unknown client.\n";
+    memberIndex = Party_FindMemberByXUID(party,local_res10);
+    if (((int)memberIndex < 0) ||
+       (uVar3 = Live_GetOurClientNum(controllerIndex,party), memberIndex == uVar3)) {
+      fmt = "Attempted to toggle mute on ourself or an unknown client.\n";
     }
     else {
-      iVar2 = Party_IsMemberLocalPlayer(pPVar7,uVar3);
+      iVar2 = Party_IsMemberLocalPlayer(party,memberIndex);
       if (iVar2 == 0) {
-        if (pPVar7->partyMembers[(int)uVar3].status != '\x06') {
-          bVar1 = CL_CanChangePlayerMute(pPVar7,uVar3);
+        if (party->partyMembers[(int)memberIndex].status != '\x06') {
+          bVar1 = CL_CanChangePlayerMute(party,memberIndex);
           if (bVar1) {
-            CL_TogglePlayerMute(pPVar7,uVar3);
+            CL_TogglePlayerMute(party,memberIndex);
             return;
           }
-          LVar5 = CL_Mgr_GetClientFromController(param_1);
-          LUI_OpenMenu(LVar5,"playerUnmutable",1,0,1);
+          localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+          LUI_OpenMenu(localClientNum,"playerUnmutable",1,0,1);
           return;
         }
-        pcVar6 = "Attempted to toggle mute on a test client.\n";
+        fmt = "Attempted to toggle mute on a test client.\n";
       }
       else {
-        pcVar6 = "Attempted to toggle mute on a local player.\n";
+        fmt = "Attempted to toggle mute on a local player.\n";
       }
     }
-    Com_Printf(0xe,pcVar6);
+    Com_Printf(0xe,fmt);
     return;
   }
   return;
@@ -399,57 +399,58 @@ void __cdecl UI_TogglePlayerMute(int param_1,XUID param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl UI_TogglePlayerMute(LocalClientNum_t param_1)
+void __cdecl UI_TogglePlayerMute(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
+  int controllerIndex;
   int iVar2;
-  int iVar3;
-  uint uVar4;
-  uint uVar5;
-  LocalClientNum_t LVar6;
-  char *pcVar7;
-  PartyData *pPVar8;
+  uint memberIndex;
+  uint uVar3;
+  LocalClientNum_t localClientNum_00;
+  char *fmt;
+  PartyData *party;
   XUID local_res10;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  pPVar8 = &g_partyData;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  party = &g_partyData;
   local_res10.m_id = sharedUiInfo.partyMemberXuid.m_id;
-  iVar3 = Party_InParty(&g_partyData);
-  if (iVar3 == 0) {
+  iVar2 = Party_InParty(&g_partyData);
+  if (iVar2 == 0) {
     bVar1 = Lobby_IsInRunningLobby();
     if (!bVar1) {
       Com_PrintError(0xf,"Attempt to mute a player while not in a party/lobby.\n");
       return;
     }
-    pPVar8 = Lobby_GetPartyData();
+    party = Lobby_GetPartyData();
   }
   bVar1 = XUID::IsValid(&local_res10);
   if (bVar1) {
-    uVar4 = Party_FindMemberByXUID(pPVar8,local_res10);
-    if (((int)uVar4 < 0) || (uVar5 = Live_GetOurClientNum(iVar2,pPVar8), uVar4 == uVar5)) {
-      pcVar7 = "Attempted to toggle mute on ourself or an unknown client.\n";
+    memberIndex = Party_FindMemberByXUID(party,local_res10);
+    if (((int)memberIndex < 0) ||
+       (uVar3 = Live_GetOurClientNum(controllerIndex,party), memberIndex == uVar3)) {
+      fmt = "Attempted to toggle mute on ourself or an unknown client.\n";
     }
     else {
-      iVar3 = Party_IsMemberLocalPlayer(pPVar8,uVar4);
-      if (iVar3 == 0) {
-        if (pPVar8->partyMembers[(int)uVar4].status != '\x06') {
-          bVar1 = CL_CanChangePlayerMute(pPVar8,uVar4);
+      iVar2 = Party_IsMemberLocalPlayer(party,memberIndex);
+      if (iVar2 == 0) {
+        if (party->partyMembers[(int)memberIndex].status != '\x06') {
+          bVar1 = CL_CanChangePlayerMute(party,memberIndex);
           if (bVar1) {
-            CL_TogglePlayerMute(pPVar8,uVar4);
+            CL_TogglePlayerMute(party,memberIndex);
             return;
           }
-          LVar6 = CL_Mgr_GetClientFromController(iVar2);
-          LUI_OpenMenu(LVar6,"playerUnmutable",1,0,1);
+          localClientNum_00 = CL_Mgr_GetClientFromController(controllerIndex);
+          LUI_OpenMenu(localClientNum_00,"playerUnmutable",1,0,1);
           return;
         }
-        pcVar7 = "Attempted to toggle mute on a test client.\n";
+        fmt = "Attempted to toggle mute on a test client.\n";
       }
       else {
-        pcVar7 = "Attempted to toggle mute on a local player.\n";
+        fmt = "Attempted to toggle mute on a local player.\n";
       }
     }
-    Com_Printf(0xe,pcVar7);
+    Com_Printf(0xe,fmt);
     return;
   }
   return;
@@ -474,40 +475,40 @@ void __cdecl UI_TogglePlayerMute(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-GfxFont * __cdecl UI_GetFontHandleFromEnum(int param_1)
+GfxFont * __cdecl UI_GetFontHandleFromEnum(int fontEnum)
 
 {
   GfxFont *pGVar1;
   
-  if (param_1 == 2) {
+  if (fontEnum == 2) {
     return sharedUiInfo.assets.bigFont;
   }
-  if (param_1 == 3) {
+  if (fontEnum == 3) {
     return sharedUiInfo.assets.smallFont;
   }
-  if (param_1 == 5) {
+  if (fontEnum == 5) {
     return cls.consoleFont;
   }
-  if (param_1 == 6) {
+  if (fontEnum == 6) {
     return sharedUiInfo.assets.objectiveFont;
   }
-  if (param_1 == 4) {
+  if (fontEnum == 4) {
     return sharedUiInfo.assets.boldFont;
   }
-  if (param_1 == 7) {
+  if (fontEnum == 7) {
     return sharedUiInfo.assets.textFont;
   }
-  if (param_1 == 8) {
+  if (fontEnum == 8) {
     return sharedUiInfo.assets.extraBigFont;
   }
-  if (param_1 == 9) {
+  if (fontEnum == 9) {
     return sharedUiInfo.assets.hudBigFont;
   }
-  if (param_1 == 10) {
+  if (fontEnum == 10) {
     return sharedUiInfo.assets.hudSmallFont;
   }
   pGVar1 = (GfxFont *)0x0;
-  if (param_1 == 0xb) {
+  if (fontEnum == 0xb) {
     pGVar1 = sharedUiInfo.assets.bigNotoFont;
   }
   return pGVar1;
@@ -539,24 +540,24 @@ GfxFont * __cdecl UI_GetFontHandleFromEnum(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-GfxFont * __cdecl UI_GetFontHandle(ScreenPlacement *param_1,int param_2,float param_3)
+GfxFont * __cdecl UI_GetFontHandle(ScreenPlacement *scrPlace,int fontEnum,float scale)
 
 {
   float fVar1;
   GfxFont *pGVar2;
   
   pGVar2 = sharedUiInfo.assets.bigFont;
-  if (((((((param_2 != 2) && (pGVar2 = sharedUiInfo.assets.smallFont, param_2 != 3)) &&
-         (pGVar2 = cls.consoleFont, param_2 != 5)) &&
-        ((pGVar2 = sharedUiInfo.assets.objectiveFont, param_2 != 6 &&
-         (pGVar2 = sharedUiInfo.assets.boldFont, param_2 != 4)))) &&
-       ((pGVar2 = sharedUiInfo.assets.textFont, param_2 != 7 &&
-        ((pGVar2 = sharedUiInfo.assets.extraBigFont, param_2 != 8 &&
-         (pGVar2 = sharedUiInfo.assets.hudBigFont, param_2 != 9)))))) &&
-      ((pGVar2 = sharedUiInfo.assets.hudSmallFont, param_2 != 10 &&
-       (pGVar2 = sharedUiInfo.assets.bigNotoFont, param_2 != 0xb)))) || (pGVar2 == (GfxFont *)0x0))
+  if (((((((fontEnum != 2) && (pGVar2 = sharedUiInfo.assets.smallFont, fontEnum != 3)) &&
+         (pGVar2 = cls.consoleFont, fontEnum != 5)) &&
+        ((pGVar2 = sharedUiInfo.assets.objectiveFont, fontEnum != 6 &&
+         (pGVar2 = sharedUiInfo.assets.boldFont, fontEnum != 4)))) &&
+       ((pGVar2 = sharedUiInfo.assets.textFont, fontEnum != 7 &&
+        ((pGVar2 = sharedUiInfo.assets.extraBigFont, fontEnum != 8 &&
+         (pGVar2 = sharedUiInfo.assets.hudBigFont, fontEnum != 9)))))) &&
+      ((pGVar2 = sharedUiInfo.assets.hudSmallFont, fontEnum != 10 &&
+       (pGVar2 = sharedUiInfo.assets.bigNotoFont, fontEnum != 0xb)))) || (pGVar2 == (GfxFont *)0x0))
   {
-    fVar1 = param_3 * cg_hudSplitscreenScale * 1.5;
+    fVar1 = scale * cg_hudSplitscreenScale * 1.5;
     if (fVar1 <= (ui_smallFont->current).value) {
       return sharedUiInfo.assets.smallFont;
     }
@@ -613,24 +614,24 @@ void __cdecl UI_RegisterFonts(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-_DrawWrappedText(ScreenPlacement *param_1,char *param_2,rectDef_s *param_3,GfxFont *param_4,
-                float param_5,vec4_t *param_6,int param_7,int param_8,bool param_9,vec4_t *param_10,
-                Material *param_11,Material *param_12,int param_13,int param_14,int param_15,
-                int param_16)
+_DrawWrappedText(ScreenPlacement *scrPlace,char *text,rectDef_s *rect,GfxFont *font,float scale,
+                vec4_t *color,int style,int textAlignMode,bool glow,vec4_t *glowColor,
+                Material *fxMaterial,Material *fxMaterialGlow,int fxBirthTime,int fxLetterTime,
+                int fxDecayStartTime,int fxDecayDuration)
 
 {
-  bool bVar1;
-  int iVar2;
-  int iVar3;
-  FontGlowStyle *pFVar4;
-  TextLine *pTVar5;
-  uint uVar6;
-  undefined1 auVar7 [16];
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  bool usePost;
+  int fontSize;
+  int iVar1;
+  FontGlowStyle *glowStyle;
+  TextLine *pTVar2;
+  uint uVar3;
+  undefined1 auVar4 [16];
+  float x;
+  float scale_00;
+  float fVar5;
+  float y;
+  float rotation;
   undefined1 auStackY_3568 [32];
   char local_3504 [4];
   float local_3500;
@@ -647,74 +648,74 @@ _DrawWrappedText(ScreenPlacement *param_1,char *param_2,rectDef_s *param_3,GfxFo
   
   local_48 = 0x14278e88f;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_3568;
-  local_34fc = param_3->w;
-  local_34e8[0] = param_3->h;
-  local_34f0 = param_3->x;
-  local_34f4 = param_3->y;
-  ScrPlace_ApplyRect(param_1,&local_34f0,&local_34f4,&local_34fc,local_34e8,(uint)param_3->horzAlign
-                     ,(uint)param_3->vertAlign);
-  pFVar4 = R_Font_GetLegacyFontStyle(param_7);
-  bVar1 = R_Font_UsePost(param_7);
-  local_3500 = param_5 * 48.0;
-  ScrPlace_ApplyRect(param_1,&local_34f8,&local_34f8,&local_34f8,&local_3500,
-                     (uint)param_3->horzAlign,(uint)param_3->vertAlign);
-  fVar10 = 0.5;
-  if (pFVar4 == (FontGlowStyle *)0x0) {
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
-    auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(local_3500 + 0.5)),1);
-    iVar2 = (int)auVar7._0_4_;
+  local_34fc = rect->w;
+  local_34e8[0] = rect->h;
+  local_34f0 = rect->x;
+  local_34f4 = rect->y;
+  ScrPlace_ApplyRect(scrPlace,&local_34f0,&local_34f4,&local_34fc,local_34e8,(uint)rect->horzAlign,
+                     (uint)rect->vertAlign);
+  glowStyle = R_Font_GetLegacyFontStyle(style);
+  usePost = R_Font_UsePost(style);
+  local_3500 = scale * 48.0;
+  ScrPlace_ApplyRect(scrPlace,&local_34f8,&local_34f8,&local_34f8,&local_3500,(uint)rect->horzAlign,
+                     (uint)rect->vertAlign);
+  fVar5 = 0.5;
+  if (glowStyle == (FontGlowStyle *)0x0) {
+    auVar4._0_12_ = ZEXT812(0);
+    auVar4._12_4_ = 0;
+    auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(local_3500 + 0.5)),1);
+    fontSize = (int)auVar4._0_4_;
   }
   else {
-    iVar2 = FontCache_GetMinHeightForDistanceField();
+    fontSize = FontCache_GetMinHeightForDistanceField();
   }
-  fVar9 = local_3500 / (float)iVar2;
-  iVar3 = Language_IsRightToLeft();
-  R_Font_WordWrap(param_2,local_34fc,param_4,iVar2,fVar9,'\0',0x200,iVar3 == 0,local_34d8,
+  scale_00 = local_3500 / (float)fontSize;
+  iVar1 = Language_IsRightToLeft();
+  R_Font_WordWrap(text,local_34fc,font,fontSize,scale_00,'\0',0x200,iVar1 == 0,local_34d8,
                   &local_34ec);
-  iVar3 = 0;
+  iVar1 = 0;
   local_3504[0] = '\0';
   local_3504[1] = '\0';
   if (0 < local_34ec) {
-    pTVar5 = local_34d8;
-    uVar6 = param_8 & 3;
-    fVar12 = 0.0;
-    fVar11 = local_34f4;
+    pTVar2 = local_34d8;
+    uVar3 = textAlignMode & 3;
+    rotation = 0.0;
+    y = local_34f4;
     do {
-      if ((pTVar5->textLeft == (char *)0x0) || (pTVar5->textRight == (char *)0x0)) {
+      if ((pTVar2->textLeft == (char *)0x0) || (pTVar2->textRight == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x2cd,
                            ASSERT_TYPE_ASSERT,
                            "(textLine->textLeft != 0 && textLine->textRight != 0)","%s");
       }
-      if (pTVar5->textRight < pTVar5->textLeft) {
+      if (pTVar2->textRight < pTVar2->textLeft) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x2ce,
                            ASSERT_TYPE_ASSERT,"(textLine->textLeft <= textLine->textRight)","%s");
       }
-      fVar8 = local_34f0;
-      if (uVar6 != 0) {
-        if (uVar6 == 1) {
-          fVar8 = (local_34fc - pTVar5->pixelWidth) * fVar10 + local_34f0;
+      x = local_34f0;
+      if (uVar3 != 0) {
+        if (uVar3 == 1) {
+          x = (local_34fc - pTVar2->pixelWidth) * fVar5 + local_34f0;
         }
         else {
-          if (uVar6 != 2) {
+          if (uVar3 != 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0xd0,
                                ASSERT_TYPE_ASSERT,"( alignX ) == ( 2 )","%s == %s\n\t%i, %i");
           }
-          fVar8 = (local_34fc - pTVar5->pixelWidth) + local_34f0;
+          x = (local_34fc - pTVar2->pixelWidth) + local_34f0;
         }
       }
-      R_PrepareTextLine(pTVar5->textLeft,
-                        (long64)(pTVar5->textRight + (1 - (longlong)pTVar5->textLeft)),local_4d8,
+      R_PrepareTextLine(pTVar2->textLeft,
+                        (long64)(pTVar2->textRight + (1 - (longlong)pTVar2->textLeft)),local_4d8,
                         0x402,true,local_3504);
-      R_AddCmdDrawText(local_4d8,0x7fffffff,param_4,iVar2,fVar8,fVar11,fVar9,fVar9,fVar12,param_6,
-                       pFVar4,bVar1);
-      fVar11 = fVar11 + local_3500;
-      iVar3 = iVar3 + 1;
-      pTVar5 = pTVar5 + 1;
-    } while (iVar3 < local_34ec);
+      R_AddCmdDrawText(local_4d8,0x7fffffff,font,fontSize,x,y,scale_00,scale_00,rotation,color,
+                       glowStyle,usePost);
+      y = y + local_3500;
+      iVar1 = iVar1 + 1;
+      pTVar2 = pTVar2 + 1;
+    } while (iVar1 < local_34ec);
   }
   return;
 }
@@ -730,11 +731,11 @@ _DrawWrappedText(ScreenPlacement *param_1,char *param_2,rectDef_s *param_3,GfxFo
 
 void __cdecl
 UI_DrawWrappedTextSubtitled
-          (ScreenPlacement *param_1,char *param_2,rectDef_s *param_3,GfxFont *param_4,float param_5,
-          vec4_t *param_6,int param_7,int param_8,vec4_t *param_9,bool param_10)
+          (ScreenPlacement *scrPlace,char *text,rectDef_s *rect,GfxFont *font,float scale,
+          vec4_t *color,int style,int textAlignMode,vec4_t *subtitleGlowColor,bool cinematic)
 
 {
-  _DrawWrappedText(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,true,param_9,
+  _DrawWrappedText(scrPlace,text,rect,font,scale,color,style,textAlignMode,true,subtitleGlowColor,
                    (Material *)0x0,(Material *)0x0,0,0,0,0);
   return;
 }
@@ -752,8 +753,8 @@ UI_DrawWrappedTextSubtitled
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,ulong64 param_4,
-                  int *param_5)
+UI_GetSubtitleData(LocalClientNum_t localClientNum,StringTable *table,char *outText,
+                  ulong64 outTextSize,int *outVerticalOffset)
 
 {
   byte bVar1;
@@ -770,11 +771,11 @@ UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,u
   char *pcVar12;
   byte *pbVar13;
   uint uVar14;
+  int row;
   int iVar15;
-  int iVar16;
-  uint uVar17;
+  uint uVar16;
+  double dVar17;
   double dVar18;
-  double dVar19;
   undefined1 auStackY_108 [32];
   uint local_d8;
   LocalClientNum_t local_d4;
@@ -786,21 +787,21 @@ UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,u
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_b8 = param_5;
-  local_d4 = param_1;
-  local_d0 = param_4;
-  if (param_4 == 0) {
+  local_b8 = outVerticalOffset;
+  local_d4 = localClientNum;
+  local_d0 = outTextSize;
+  if (outTextSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(outTextSize >= 1)","%s");
   }
-  *param_3 = '\0';
+  *outText = '\0';
   if (loc_language == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"(loc_language)","%s");
   }
-  if (param_2 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
     return;
   }
   bVar4 = R_Cinematic_GetFilenameAndTimeInMsec((char *)local_a8,0x40,&local_d8);
@@ -811,17 +812,17 @@ UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,u
     return;
   }
   if ((ui_cinematicsTimestamp->current).enabled != false) {
-    Com_sprintf(param_3,param_4,"%i.%01is ");
+    Com_sprintf(outText,outTextSize,"%i.%01is ");
     lVar9 = -1;
     do {
       lVar9 = lVar9 + 1;
-    } while (param_3[lVar9] != '\0');
-    param_3 = param_3 + lVar9;
-    param_4 = param_4 - lVar9;
-    local_d0 = param_4;
+    } while (outText[lVar9] != '\0');
+    outText = outText + lVar9;
+    outTextSize = outTextSize - lVar9;
+    local_d0 = outTextSize;
   }
-  if ((-1 < s_PrevRowUsed) && (s_PrevRowUsed < param_2->rowCount)) {
-    pcVar10 = StringTable_GetColumnValueForRow(param_2,s_PrevRowUsed,0);
+  if ((-1 < s_PrevRowUsed) && (s_PrevRowUsed < table->rowCount)) {
+    pcVar10 = StringTable_GetColumnValueForRow(table,s_PrevRowUsed,0);
     pbVar13 = local_a8;
     lVar9 = (longlong)pcVar10 - (longlong)pbVar13;
     do {
@@ -830,18 +831,18 @@ UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,u
       if (bVar1 != bVar2) break;
       pbVar13 = pbVar13 + 1;
     } while (bVar2 != 0);
-    iVar16 = s_PrevRowUsed;
+    iVar15 = s_PrevRowUsed;
     iVar8 = s_LastKnownGoodRow;
     if (bVar1 == bVar2) goto LAB_14278c9b3;
   }
   iVar8 = 0;
-  iVar16 = param_2->rowCount + -1;
-  if (iVar16 < 0) {
+  iVar15 = table->rowCount + -1;
+  if (iVar15 < 0) {
     return;
   }
   do {
-    iVar15 = iVar16 + iVar8 >> 1;
-    pbVar13 = (byte *)StringTable_GetColumnValueForRow(param_2,iVar15,0);
+    row = iVar15 + iVar8 >> 1;
+    pbVar13 = (byte *)StringTable_GetColumnValueForRow(table,row,0);
     if ((*pbVar13 & 0xdf) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x319,
@@ -862,22 +863,22 @@ UI_GetSubtitleData(LocalClientNum_t param_1,StringTable *param_2,char *param_3,u
     uVar6 = 0;
 LAB_14278c918:
     if ((int)uVar6 < 0) {
-      iVar16 = iVar15 + -1;
+      iVar15 = row + -1;
     }
     else {
       if ((int)uVar6 < 1) break;
-      iVar8 = iVar15 + 1;
+      iVar8 = row + 1;
     }
-  } while (iVar8 <= iVar16);
+  } while (iVar8 <= iVar15);
   if (uVar6 != 0) {
     return;
   }
   do {
-    param_4 = local_d0;
-    iVar16 = iVar15;
-    iVar8 = iVar15;
-    if (iVar15 < 1) break;
-    pbVar13 = (byte *)StringTable_GetColumnValueForRow(param_2,iVar15 + -1,0);
+    outTextSize = local_d0;
+    iVar15 = row;
+    iVar8 = row;
+    if (row < 1) break;
+    pbVar13 = (byte *)StringTable_GetColumnValueForRow(table,row + -1,0);
     if ((*pbVar13 & 0xdf) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x333,
@@ -893,22 +894,22 @@ LAB_14278c918:
       if (bVar1 != bVar2) break;
       pbVar11 = pbVar11 + 1;
     } while (bVar2 != 0);
-    param_4 = local_d0;
-    iVar15 = iVar15 + -1;
+    outTextSize = local_d0;
+    row = row + -1;
   } while (bVar1 == bVar2);
 LAB_14278c9b3:
   s_LastKnownGoodRow = iVar8;
-  s_PrevRowUsed = iVar16;
+  s_PrevRowUsed = iVar15;
   uVar6 = 0xffffffff;
   local_c0 = 0;
-  if (s_PrevRowUsed < param_2->rowCount) {
-    dVar19 = 1000.0;
-    pcVar10 = param_3;
-    iVar16 = s_PrevRowUsed;
-    local_c8 = param_4;
+  if (s_PrevRowUsed < table->rowCount) {
+    dVar18 = 1000.0;
+    pcVar10 = outText;
+    iVar15 = s_PrevRowUsed;
+    local_c8 = outTextSize;
     do {
-      if ((s_LastKnownGoodRow < 0) || (iVar8 = s_LastKnownGoodRow, s_LastKnownGoodRow < iVar16)) {
-        pcVar12 = StringTable_GetColumnValueForRow(param_2,iVar16,0);
+      if ((s_LastKnownGoodRow < 0) || (iVar8 = s_LastKnownGoodRow, s_LastKnownGoodRow < iVar15)) {
+        pcVar12 = StringTable_GetColumnValueForRow(table,iVar15,0);
         pbVar13 = local_a8;
         lVar9 = (longlong)pcVar12 - (longlong)pbVar13;
         do {
@@ -921,14 +922,14 @@ LAB_14278c9b3:
         } while (bVar1 != 0);
         uVar7 = 0;
 LAB_14278ca19:
-        iVar8 = iVar16;
+        iVar8 = iVar15;
         if (uVar7 != 0) {
           return;
         }
       }
       s_LastKnownGoodRow = iVar8;
       uVar7 = SEH_GetCurrentLanguage();
-      pcVar12 = StringTable_GetColumnValueForRow(param_2,iVar16,5);
+      pcVar12 = StringTable_GetColumnValueForRow(table,iVar15,5);
       iVar8 = atoi(pcVar12);
       if ((iVar8 == 0) || (uVar7 < 2)) {
         bVar4 = false;
@@ -936,56 +937,56 @@ LAB_14278ca19:
       else {
         bVar4 = true;
       }
-      bVar5 = CL_SubtitlesEnabled(param_1);
+      bVar5 = CL_SubtitlesEnabled(localClientNum);
       if ((bVar5) || (bVar4)) {
-        pcVar12 = StringTable_GetColumnValueForRow(param_2,iVar16,1);
-        dVar18 = atof(pcVar12);
-        uVar7 = (uint)(longlong)(dVar18 * dVar19);
+        pcVar12 = StringTable_GetColumnValueForRow(table,iVar15,1);
+        dVar17 = atof(pcVar12);
+        uVar7 = (uint)(longlong)(dVar17 * dVar18);
         if (local_d8 < uVar7) {
           return;
         }
-        pcVar12 = StringTable_GetColumnValueForRow(param_2,iVar16,2);
-        dVar18 = atof(pcVar12);
-        dVar18 = dVar18 * dVar19;
-        pcVar12 = StringTable_GetColumnValueForRow(param_2,iVar16,4);
+        pcVar12 = StringTable_GetColumnValueForRow(table,iVar15,2);
+        dVar17 = atof(pcVar12);
+        dVar17 = dVar17 * dVar18;
+        pcVar12 = StringTable_GetColumnValueForRow(table,iVar15,4);
         iVar8 = atoi(pcVar12);
         *local_b8 = iVar8;
-        uVar14 = (uint)(longlong)dVar18;
-        uVar17 = uVar7 + 3000;
+        uVar14 = (uint)(longlong)dVar17;
+        uVar16 = uVar7 + 3000;
         if (2999 < uVar14 - uVar7) {
-          uVar17 = uVar14;
+          uVar16 = uVar14;
         }
-        param_1 = local_d4;
-        if (local_d8 < uVar17) {
+        localClientNum = local_d4;
+        if (local_d8 < uVar16) {
           if (-1 < (int)uVar6) {
             if ((uVar7 <= uVar6) && (uVar6 - uVar7 < 0x46)) {
               local_d0 = local_c8;
-              pcVar10 = param_3;
+              pcVar10 = outText;
             }
-            param_3[local_c0] = '\n';
+            outText[local_c0] = '\n';
           }
-          param_3 = pcVar10;
-          pcVar10 = StringTable_GetColumnValueForRow(param_2,iVar16,3);
+          outText = pcVar10;
+          pcVar10 = StringTable_GetColumnValueForRow(table,iVar15,3);
           uVar3 = local_d0;
-          Core_strcpy(param_3,local_d0,pcVar10);
+          Core_strcpy(outText,local_d0,pcVar10);
           lVar9 = -1;
           do {
             local_c0 = lVar9;
             lVar9 = local_c0 + 1;
           } while (pcVar10[local_c0 + 1] != '\0');
           local_c8 = uVar3;
-          pcVar10 = param_3 + local_c0 + 2;
+          pcVar10 = outText + local_c0 + 2;
           local_d0 = uVar3 - (local_c0 + 2);
           local_c0 = local_c0 + 1;
-          param_1 = local_d4;
-          uVar6 = uVar17;
+          localClientNum = local_d4;
+          uVar6 = uVar16;
           if (local_d0 == 0) {
             return;
           }
         }
       }
-      iVar16 = iVar16 + 1;
-    } while (iVar16 < param_2->rowCount);
+      iVar15 = iVar15 + 1;
+    } while (iVar15 < table->rowCount);
   }
   return;
 }
@@ -994,32 +995,33 @@ LAB_14278ca19:
 // 14278AB10  ParseDirective  (ui/ui_shared.cpp:988)
 
 void __cdecl
-ParseDirective(char *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5)
+ParseDirective(char *directive,char *resultName,ulong64 resultNameSize,char *resultArg0,
+              ulong64 resultArg0Size)
 
 {
   char *pcVar1;
   size_t _Size;
   
-  if (param_1 == (char *)0x0) {
+  if (directive == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x3df,
                        ASSERT_TYPE_ASSERT,"(directive)","%s");
   }
-  pcVar1 = strstr(param_1,":");
+  pcVar1 = strstr(directive,":");
   if (pcVar1 == (char *)0x0) {
-    Core_strcpy(param_2,param_3,param_1);
-    *param_4 = '\0';
+    Core_strcpy(resultName,resultNameSize,directive);
+    *resultArg0 = '\0';
   }
   else {
-    _Size = (size_t)(int)((longlong)pcVar1 - (longlong)param_1);
-    if (0xffffffff < ((longlong)pcVar1 - (longlong)param_1) + 0x80000000U) {
+    _Size = (size_t)(int)((longlong)pcVar1 - (longlong)directive);
+    if (0xffffffff < ((longlong)pcVar1 - (longlong)directive) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    memcpy(param_2,param_1,_Size);
-    param_2[_Size] = '\0';
-    Core_strcpy(param_4,param_5,pcVar1 + 1);
+    memcpy(resultName,directive,_Size);
+    resultName[_Size] = '\0';
+    Core_strcpy(resultArg0,resultArg0Size,pcVar1 + 1);
   }
   return;
 }
@@ -1031,17 +1033,17 @@ ParseDirective(char *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl GetUnboundDirectiveString(LocalClientNum_t param_1,char *param_2,char *param_3)
+bool __cdecl GetUnboundDirectiveString(LocalClientNum_t localClientNum,char *directive,char *result)
 
 {
   char cVar1;
-  GameModeType GVar2;
-  bool bVar3;
-  char *pcVar4;
-  clientUIActive_t *pcVar5;
+  GameModeType gameMode;
+  bool bVar2;
+  char *pcVar3;
+  clientUIActive_t *pcVar4;
   char *_Str;
-  undefined4 uVar6;
-  longlong lVar7;
+  undefined4 uVar5;
+  longlong lVar6;
   undefined1 auStackY_178 [32];
   StringTable *local_148;
   int local_140;
@@ -1052,44 +1054,44 @@ bool __cdecl GetUnboundDirectiveString(LocalClientNum_t param_1,char *param_2,ch
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  lVar7 = -(longlong)param_2;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  lVar6 = -(longlong)directive;
   do {
-    cVar1 = *param_2;
-    param_2[(longlong)(local_128 + lVar7)] = cVar1;
-    param_2 = param_2 + 1;
+    cVar1 = *directive;
+    directive[(longlong)(local_128 + lVar6)] = cVar1;
+    directive = directive + 1;
   } while (cVar1 != '\0');
   _Str = local_128;
-  bVar3 = BG_GameInterface_GameModeIsMP(GVar2);
-  if (bVar3) {
-    uVar6 = 5;
+  bVar2 = BG_GameInterface_GameModeIsMP(gameMode);
+  if (bVar2) {
+    uVar5 = 5;
   }
   else {
-    uVar6 = 4;
-    if (GVar2 == CP) {
-      uVar6 = 6;
+    uVar5 = 4;
+    if (gameMode == CP) {
+      uVar5 = 6;
     }
   }
-  pcVar4 = strchr(local_128,0x3b);
-  if (pcVar4 != (char *)0x0) {
-    pcVar5 = CL_GetLocalClientUIGlobals(param_1);
-    if (((uint)pcVar5->keyCatchers >> 6 & 1) == 0) {
-      bVar3 = CL_Input_IsGamepadEnabled(param_1);
+  pcVar3 = strchr(local_128,0x3b);
+  if (pcVar3 != (char *)0x0) {
+    pcVar4 = CL_GetLocalClientUIGlobals(localClientNum);
+    if (((uint)pcVar4->keyCatchers >> 6 & 1) == 0) {
+      bVar2 = CL_Input_IsGamepadEnabled(localClientNum);
     }
     else {
-      bVar3 = pcVar5->lastInputType == GAMEPAD;
+      bVar2 = pcVar4->lastInputType == GAMEPAD;
     }
-    if (bVar3 == false) {
-      _Str = pcVar4 + 1;
+    if (bVar2 == false) {
+      _Str = pcVar3 + 1;
     }
     else {
-      *pcVar4 = '\0';
+      *pcVar3 = '\0';
     }
   }
   local_140 = 3;
   local_130 = &s_Y;
   local_138 = _Str;
-  local_13c = uVar6;
+  local_13c = uVar5;
   do {
     if ((_Str == (char *)0x0) || (*_Str == '\0')) {
       return false;
@@ -1100,22 +1102,22 @@ bool __cdecl GetUnboundDirectiveString(LocalClientNum_t param_1,char *param_2,ch
       _Str = _Str + 1;
     }
     StringTable_GetAsset("keyBindingsAction.csv",&local_148);
-    pcVar4 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
-    if (*pcVar4 != '\0') break;
+    pcVar3 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
+    if (*pcVar3 != '\0') break;
     StringTable_GetAsset("keyBindingsMovement.csv",&local_148);
-    pcVar4 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
-    if (*pcVar4 != '\0') break;
+    pcVar3 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
+    if (*pcVar3 != '\0') break;
     StringTable_GetAsset("keyBindingsLook.csv",&local_148);
-    pcVar4 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
-    if (*pcVar4 != '\0') break;
+    pcVar3 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
+    if (*pcVar3 != '\0') break;
     StringTable_GetAsset("keyBindingsChat.csv",&local_148);
-    pcVar4 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
-  } while (*pcVar4 == '\0');
-  lVar7 = (longlong)param_3 - (longlong)pcVar4;
+    pcVar3 = StringTable_MultipleKeyLookup(local_148,&local_140,&local_138,2,2);
+  } while (*pcVar3 == '\0');
+  lVar6 = (longlong)result - (longlong)pcVar3;
   do {
-    cVar1 = *pcVar4;
-    pcVar4[lVar7] = cVar1;
-    pcVar4 = pcVar4 + 1;
+    cVar1 = *pcVar3;
+    pcVar3[lVar6] = cVar1;
+    pcVar3 = pcVar3 + 1;
   } while (cVar1 != '\0');
   return true;
 }
@@ -1155,7 +1157,8 @@ bool __cdecl GetUnboundDirectiveString(LocalClientNum_t param_1,char *param_2,ch
 
 void __cdecl
 ProcessStringDirective
-          (LocalClientNum_t param_1,char *param_2,char *param_3,ulong64 param_4,bool param_5)
+          (LocalClientNum_t localClientNum,char *directive,char *result,ulong64 resultSize,
+          bool forceNoBacking)
 
 {
   char cVar1;
@@ -1167,16 +1170,16 @@ ProcessStringDirective
   int iVar6;
   int iVar7;
   char *pcVar8;
-  char *pcVar9;
+  char *src;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  char *pcVar13;
-  longlong lVar14;
+  ulonglong uVar11;
+  char *pcVar12;
+  longlong lVar13;
+  ulonglong uVar14;
   ulonglong uVar15;
-  ulonglong uVar16;
-  longlong lVar17;
-  uint uVar18;
+  longlong lVar16;
+  uint uVar17;
   undefined1 auStackY_fb8 [32];
   InputContext local_f78;
   uint local_f68;
@@ -1190,13 +1193,13 @@ ProcessStringDirective
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_fb8;
-  uVar12 = 0;
   uVar11 = 0;
+  uVar10 = 0;
   local_f78 = COUNT;
   iVar7 = 0;
-  uVar18 = 0;
-  Core_strcpy(local_f58,0x100,param_2);
-  pcVar13 = local_f58;
+  uVar17 = 0;
+  Core_strcpy(local_f58,0x100,directive);
+  pcVar12 = local_f58;
   pcVar8 = strchr(local_f58,0x3a);
   if (pcVar8 != (char *)0x0) {
     *pcVar8 = '\0';
@@ -1206,39 +1209,39 @@ ProcessStringDirective
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x472,
                          ASSERT_TYPE_ASSERT,"(inputContext != InputContext::INVALID)","%s");
     }
-    pcVar13 = pcVar8 + 1;
+    pcVar12 = pcVar8 + 1;
   }
-  pcVar8 = strchr(pcVar13,0x3b);
+  pcVar8 = strchr(pcVar12,0x3b);
   if (pcVar8 != (char *)0x0) {
-    bVar4 = CL_Input_IsGamepadActiveForContext(param_1,local_f78);
+    bVar4 = CL_Input_IsGamepadActiveForContext(localClientNum,local_f78);
     if (bVar4) {
       *pcVar8 = '\0';
     }
     else {
-      pcVar13 = pcVar8 + 1;
+      pcVar12 = pcVar8 + 1;
     }
   }
-  cVar1 = *pcVar13;
-  uVar15 = uVar12;
-  _Str = pcVar13 + 1;
+  cVar1 = *pcVar12;
+  uVar14 = uVar11;
+  _Str = pcVar12 + 1;
   if (cVar1 != '!') {
-    _Str = pcVar13;
+    _Str = pcVar12;
   }
-  while ((_Str != (char *)0x0 && (uVar18 = (uint)uVar15, *_Str != '\0'))) {
-    pcVar13 = strchr(_Str,0x2c);
-    if (pcVar13 != (char *)0x0) {
-      Core_strcpy(local_a58 + uVar15 * 0x100,0x100,pcVar13);
-      uVar15 = (ulonglong)(uVar18 + 1);
-      *pcVar13 = '\0';
-      pcVar13 = pcVar13 + 1;
+  while ((_Str != (char *)0x0 && (uVar17 = (uint)uVar14, *_Str != '\0'))) {
+    pcVar12 = strchr(_Str,0x2c);
+    if (pcVar12 != (char *)0x0) {
+      Core_strcpy(local_a58 + uVar14 * 0x100,0x100,pcVar12);
+      uVar14 = (ulonglong)(uVar17 + 1);
+      *pcVar12 = '\0';
+      pcVar12 = pcVar12 + 1;
     }
     I_strlwr(_Str);
-    Core_strcpy(local_a58 + uVar15 * 0x100,0x100,_Str);
-    uVar18 = (int)uVar15 + 1;
-    uVar15 = (ulonglong)uVar18;
-    bVar4 = CL_Input_IsGamepadActiveForContext(param_1,local_f78);
+    Core_strcpy(local_a58 + uVar14 * 0x100,0x100,_Str);
+    uVar17 = (int)uVar14 + 1;
+    uVar14 = (ulonglong)uVar17;
+    bVar4 = CL_Input_IsGamepadActiveForContext(localClientNum,local_f78);
     if (bVar4) {
-      GVar5 = CL_Gamepad_GetAlternateAxisBinding(param_1,_Str,local_f78);
+      GVar5 = CL_Gamepad_GetAlternateAxisBinding(localClientNum,_Str,local_f78);
       if (GVar5 != GPAD_PHYSAXIS_NONE) {
         switch(GVar5) {
         case GPAD_PHYSAXIS_RSTICK_X:
@@ -1247,23 +1250,23 @@ ProcessStringDirective
         case GPAD_PHYSAXIS_LSTICK_Y:
           break;
         case GPAD_PHYSAXIS_RTRIGGER:
-          uVar11 = 0x13;
+          uVar10 = 0x13;
           break;
         case GPAD_PHYSAXIS_LTRIGGER:
-          uVar11 = 0x12;
+          uVar10 = 0x12;
           break;
         default:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x609,
                              ASSERT_TYPE_ASSERT,"","Invalid GamepadPhysicalAxis");
         }
-        bVar4 = FontIcons_IsCodePointAnIcon(uVar11);
+        bVar4 = FontIcons_IsCodePointAnIcon(uVar10);
         if (bVar4) {
-          if (uVar11 != 0) {
-            iVar7 = Com_Unicode_UTF8Encode(uVar11,param_3,param_4);
+          if (uVar10 != 0) {
+            iVar7 = Com_Unicode_UTF8Encode(uVar10,result,resultSize);
           }
-          if ((ulonglong)(longlong)iVar7 < param_4) {
-            param_3[iVar7] = '\0';
+          if ((ulonglong)(longlong)iVar7 < resultSize) {
+            result[iVar7] = '\0';
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -1277,100 +1280,101 @@ ProcessStringDirective
       }
     }
     else {
-      pcVar9 = SEH_SafeTranslateString("KEY/UNBOUND");
-      Core_strcpy(param_3,param_4,pcVar9);
+      src = SEH_SafeTranslateString("KEY/UNBOUND");
+      Core_strcpy(result,resultSize,src);
     }
     iVar6 = UI_GetKeyBindLocalizedString
-                      (param_1,_Str,param_3,param_4,local_f78,param_5,cVar1 == '!');
-    _Str = pcVar13;
+                      (localClientNum,_Str,result,resultSize,local_f78,forceNoBacking,cVar1 == '!');
+    _Str = pcVar12;
     if (iVar6 != 0) {
       return;
     }
   }
-  ParseDirective(param_2,(char *)local_d58,0x100,local_e58,0x100);
-  lVar14 = 0x7fffffff;
-  uVar15 = uVar12;
-  lVar17 = 0x7fffffff;
+  ParseDirective(directive,(char *)local_d58,0x100,local_e58,0x100);
+  lVar13 = 0x7fffffff;
+  uVar14 = uVar11;
+  lVar16 = 0x7fffffff;
   do {
-    bVar2 = local_d58[uVar15];
-    uVar11 = (uint)bVar2;
-    bVar3 = "FAKE_INTRO_SECONDS"[uVar15];
-    uVar15 = uVar15 + 1;
-    if (lVar17 == 0) break;
+    bVar2 = local_d58[uVar14];
+    uVar10 = (uint)bVar2;
+    bVar3 = "FAKE_INTRO_SECONDS"[uVar14];
+    uVar14 = uVar14 + 1;
+    if (lVar16 == 0) break;
     if ((uint)bVar2 != (uint)bVar3) {
-      uVar11 = bVar2 + 0x20;
+      uVar10 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar11 = (uint)bVar2;
+        uVar10 = (uint)bVar2;
       }
-      uVar10 = bVar3 + 0x20;
+      uVar9 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar10 = (uint)bVar3;
+        uVar9 = (uint)bVar3;
       }
-      uVar16 = uVar12;
-      if (uVar11 != uVar10) goto LAB_14278b10e;
+      uVar15 = uVar11;
+      if (uVar10 != uVar9) goto LAB_14278b10e;
     }
-    lVar17 = lVar17 + -1;
-  } while (uVar11 != 0);
+    lVar16 = lVar16 + -1;
+  } while (uVar10 != 0);
   sscanf(local_e58,"%d");
-  bVar4 = CL_IsGameClientActive(param_1);
+  bVar4 = CL_IsGameClientActive(localClientNum);
   if (bVar4) {
-    CG_GetLocalClientGlobals(param_1);
+    CG_GetLocalClientGlobals(localClientNum);
   }
-  Com_sprintf(param_3,param_4,"%02d");
+  Com_sprintf(result,resultSize,"%02d");
   return;
   while( true ) {
     if ((uint)bVar2 != (uint)bVar3) {
-      uVar11 = bVar2 + 0x20;
+      uVar10 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar11 = (uint)bVar2;
+        uVar10 = (uint)bVar2;
       }
-      uVar10 = bVar3 + 0x20;
+      uVar9 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar10 = (uint)bVar3;
+        uVar9 = (uint)bVar3;
       }
-      if (uVar11 != uVar10) {
-        if (uVar18 != 0) {
+      if (uVar10 != uVar9) {
+        if (uVar17 != 0) {
           do {
             bVar4 = FontIcons_GetIconReference
-                              (param_1,local_a58 + uVar12 * 0x100,local_f78,param_4,param_3);
+                              (localClientNum,local_a58 + uVar11 * 0x100,local_f78,resultSize,result
+                              );
             if (bVar4) {
               return;
             }
-            uVar11 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar11;
-          } while (uVar11 < uVar18);
+            uVar10 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar10;
+          } while (uVar10 < uVar17);
         }
         memset(local_c58,0,0x100);
-        bVar4 = GetUnboundDirectiveString(param_1,param_2,local_c58);
+        bVar4 = GetUnboundDirectiveString(localClientNum,directive,local_c58);
         UI_SafeTranslateString("KEY/UNBOUND");
         if (bVar4) {
-          pcVar13 = "%s ( %s )";
+          pcVar12 = "%s ( %s )";
           UI_SafeTranslateString(local_c58);
         }
         else {
-          pcVar13 = "%s (%s)";
+          pcVar12 = "%s (%s)";
         }
-        Com_sprintf(local_b58,param_4,pcVar13);
-        if (param_5) {
-          Com_sprintf(param_3,param_4,"%s");
+        Com_sprintf(local_b58,resultSize,pcVar12);
+        if (forceNoBacking) {
+          Com_sprintf(result,resultSize,"%s");
         }
         else {
-          Com_sprintf(param_3,param_4,"%s%s %s %s");
+          Com_sprintf(result,resultSize,"%s%s %s %s");
         }
         return;
       }
     }
-    lVar14 = lVar14 + -1;
-    uVar16 = uVar16 + 1;
-    if (uVar11 == 0) break;
+    lVar13 = lVar13 + -1;
+    uVar15 = uVar15 + 1;
+    if (uVar10 == 0) break;
 LAB_14278b10e:
-    bVar2 = local_d58[uVar16];
-    uVar11 = (uint)bVar2;
-    bVar3 = "FAKE_INTRO_TIME"[uVar16];
-    if (lVar14 == 0) break;
+    bVar2 = local_d58[uVar15];
+    uVar10 = (uint)bVar2;
+    bVar3 = "FAKE_INTRO_TIME"[uVar15];
+    if (lVar13 == 0) break;
   }
   sscanf(local_e58,"%d:%d:%d");
-  local_f60 = (int)param_2;
+  local_f60 = (int)directive;
   if (local_f60 < 0) {
     Com_PrintWarning(1,"Argument \"%d\" hours for FAKE_INTRO_TIME is invalid.\n");
   }
@@ -1378,11 +1382,11 @@ LAB_14278b10e:
   if (0x3b < local_f68) {
     Com_PrintWarning(1,"Argument \"%d\" minutes for FAKE_INTRO_TIME is invalid.\n");
   }
-  bVar4 = CL_IsGameClientActive(param_1);
+  bVar4 = CL_IsGameClientActive(localClientNum);
   if (bVar4) {
-    CG_GetLocalClientGlobals(param_1);
+    CG_GetLocalClientGlobals(localClientNum);
   }
-  Com_sprintf(param_3,param_4,"%02d:%02d:%02d");
+  Com_sprintf(result,resultSize,"%02d:%02d:%02d");
   return;
 }
 
@@ -1394,26 +1398,26 @@ LAB_14278b10e:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl IsStringDirectiveBound(LocalClientNum_t param_1,char *param_2)
+bool __cdecl IsStringDirectiveBound(LocalClientNum_t localClientNum,char *directive)
 
 {
   char cVar1;
   byte bVar2;
   byte bVar3;
-  InputContext IVar4;
-  bool bVar5;
-  int iVar6;
+  InputContext inputContext;
+  bool bVar4;
+  int iVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  ulonglong uVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
   longlong lVar16;
-  longlong lVar17;
   undefined1 auStackY_d78 [32];
   char local_d48 [256];
   byte local_c48 [256];
@@ -1422,147 +1426,148 @@ bool __cdecl IsStringDirectiveBound(LocalClientNum_t param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d78;
-  uVar15 = 0;
-  uVar12 = 0;
-  IVar4 = COUNT;
-  pcVar8 = param_2;
+  uVar14 = 0;
+  uVar11 = 0;
+  inputContext = COUNT;
+  pcVar7 = directive;
   do {
-    cVar1 = *pcVar8;
-    pcVar8[(longlong)(local_d48 + -(longlong)param_2)] = cVar1;
-    pcVar8 = pcVar8 + 1;
+    cVar1 = *pcVar7;
+    pcVar7[(longlong)(local_d48 + -(longlong)directive)] = cVar1;
+    pcVar7 = pcVar7 + 1;
   } while (cVar1 != '\0');
-  pcVar8 = local_d48;
-  pcVar7 = strchr(local_d48,0x3a);
-  if (pcVar7 != (char *)0x0) {
-    *pcVar7 = '\0';
-    IVar4 = CL_InputContext_FromName(local_d48);
-    if (IVar4 == COUNT) {
+  pcVar7 = local_d48;
+  pcVar6 = strchr(local_d48,0x3a);
+  if (pcVar6 != (char *)0x0) {
+    *pcVar6 = '\0';
+    inputContext = CL_InputContext_FromName(local_d48);
+    if (inputContext == COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x507,
                          ASSERT_TYPE_ASSERT,"(inputContext != InputContext::INVALID)","%s");
     }
-    pcVar8 = pcVar7 + 1;
+    pcVar7 = pcVar6 + 1;
   }
-  pcVar7 = strchr(pcVar8,0x3b);
-  if (pcVar7 != (char *)0x0) {
-    bVar5 = CL_Input_IsGamepadActiveForContext(param_1,IVar4);
-    if (bVar5) {
-      *pcVar7 = '\0';
+  pcVar6 = strchr(pcVar7,0x3b);
+  if (pcVar6 != (char *)0x0) {
+    bVar4 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
+    if (bVar4) {
+      *pcVar6 = '\0';
     }
     else {
-      pcVar8 = pcVar7 + 1;
+      pcVar7 = pcVar6 + 1;
     }
   }
-  pcVar7 = pcVar8 + 1;
-  uVar13 = uVar15;
-  if (*pcVar8 != '!') {
-    pcVar7 = pcVar8;
+  pcVar6 = pcVar7 + 1;
+  uVar12 = uVar14;
+  if (*pcVar7 != '!') {
+    pcVar6 = pcVar7;
   }
   do {
-    if ((pcVar7 == (char *)0x0) || (uVar12 = (uint)uVar13, *pcVar7 == '\0')) {
-      ParseDirective(param_2,(char *)local_c48,0x100,local_b48,0x100);
-      lVar17 = 0x7fffffff;
-      uVar13 = uVar15;
+    if ((pcVar6 == (char *)0x0) || (uVar11 = (uint)uVar12, *pcVar6 == '\0')) {
+      ParseDirective(directive,(char *)local_c48,0x100,local_b48,0x100);
       lVar16 = 0x7fffffff;
+      uVar12 = uVar14;
+      lVar15 = 0x7fffffff;
       do {
-        bVar2 = local_c48[uVar13];
-        uVar14 = (uint)bVar2;
-        bVar3 = "FAKE_INTRO_SECONDS"[uVar13];
-        uVar13 = uVar13 + 1;
-        if (lVar16 == 0) {
+        bVar2 = local_c48[uVar12];
+        uVar13 = (uint)bVar2;
+        bVar3 = "FAKE_INTRO_SECONDS"[uVar12];
+        uVar12 = uVar12 + 1;
+        if (lVar15 == 0) {
           return true;
         }
         if ((uint)bVar2 != (uint)bVar3) {
-          uVar14 = bVar2 + 0x20;
+          uVar13 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar14 = (uint)bVar2;
+            uVar13 = (uint)bVar2;
           }
-          uVar11 = bVar3 + 0x20;
+          uVar10 = bVar3 + 0x20;
           if (0x19 < bVar3 - 0x41) {
-            uVar11 = (uint)bVar3;
+            uVar10 = (uint)bVar3;
           }
-          uVar9 = uVar15;
-          if (uVar14 != uVar11) {
+          uVar8 = uVar14;
+          if (uVar13 != uVar10) {
             do {
-              bVar2 = local_c48[uVar9];
-              uVar14 = (uint)bVar2;
-              bVar3 = "FAKE_INTRO_TIME"[uVar9];
-              if (lVar17 == 0) {
+              bVar2 = local_c48[uVar8];
+              uVar13 = (uint)bVar2;
+              bVar3 = "FAKE_INTRO_TIME"[uVar8];
+              if (lVar16 == 0) {
                 return true;
               }
               if ((uint)bVar2 != (uint)bVar3) {
-                uVar14 = bVar2 + 0x20;
+                uVar13 = bVar2 + 0x20;
                 if (0x19 < bVar2 - 0x41) {
-                  uVar14 = (uint)bVar2;
+                  uVar13 = (uint)bVar2;
                 }
-                uVar11 = bVar3 + 0x20;
+                uVar10 = bVar3 + 0x20;
                 if (0x19 < bVar3 - 0x41) {
-                  uVar11 = (uint)bVar3;
+                  uVar10 = (uint)bVar3;
                 }
-                if (uVar14 != uVar11) {
-                  if (uVar12 == 0) {
+                if (uVar13 != uVar10) {
+                  if (uVar11 == 0) {
                     return false;
                   }
                   do {
-                    bVar5 = FontIcons_HasIconReference(param_1,local_a48 + uVar15 * 0x100,IVar4);
-                    if (bVar5) {
+                    bVar4 = FontIcons_HasIconReference
+                                      (localClientNum,local_a48 + uVar14 * 0x100,inputContext);
+                    if (bVar4) {
                       return true;
                     }
-                    uVar14 = (int)uVar15 + 1;
-                    uVar15 = (ulonglong)uVar14;
-                  } while (uVar14 < uVar12);
+                    uVar13 = (int)uVar14 + 1;
+                    uVar14 = (ulonglong)uVar13;
+                  } while (uVar13 < uVar11);
                   return false;
                 }
               }
-              uVar9 = uVar9 + 1;
-              lVar17 = lVar17 + -1;
-              if (uVar14 == 0) {
+              uVar8 = uVar8 + 1;
+              lVar16 = lVar16 + -1;
+              if (uVar13 == 0) {
                 return true;
               }
             } while( true );
           }
         }
-        lVar16 = lVar16 + -1;
-        if (uVar14 == 0) {
+        lVar15 = lVar15 + -1;
+        if (uVar13 == 0) {
           return true;
         }
       } while( true );
     }
-    pcVar8 = strchr(pcVar7,0x2c);
-    if (pcVar8 != (char *)0x0) {
-      Core_strcpy(local_a48 + uVar13 * 0x100,0x100,pcVar8);
-      uVar13 = (ulonglong)(uVar12 + 1);
-      *pcVar8 = '\0';
-      pcVar8 = pcVar8 + 1;
+    pcVar7 = strchr(pcVar6,0x2c);
+    if (pcVar7 != (char *)0x0) {
+      Core_strcpy(local_a48 + uVar12 * 0x100,0x100,pcVar7);
+      uVar12 = (ulonglong)(uVar11 + 1);
+      *pcVar7 = '\0';
+      pcVar7 = pcVar7 + 1;
     }
-    I_strlwr(pcVar7);
-    Core_strcpy(local_a48 + uVar13 * 0x100,0x100,pcVar7);
-    uVar12 = (int)uVar13 + 1;
-    uVar13 = (ulonglong)uVar12;
-    bVar5 = CL_Input_IsGamepadActiveForContext(param_1,IVar4);
-    if (bVar5) {
-      iVar6 = strcmp(pcVar7,"+activate");
-      uVar9 = uVar15;
-      if (iVar6 != 0) {
+    I_strlwr(pcVar6);
+    Core_strcpy(local_a48 + uVar12 * 0x100,0x100,pcVar6);
+    uVar11 = (int)uVar12 + 1;
+    uVar12 = (ulonglong)uVar11;
+    bVar4 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
+    if (bVar4) {
+      iVar5 = strcmp(pcVar6,"+activate");
+      uVar8 = uVar14;
+      if (iVar5 != 0) {
         do {
-          uVar10 = uVar9 + 1;
-          if (pcVar7[uVar9] != "+reload"[uVar9]) goto LAB_14278a8bb;
-          uVar9 = uVar10;
-        } while (uVar10 != 8);
+          uVar9 = uVar8 + 1;
+          if (pcVar6[uVar8] != "+reload"[uVar8]) goto LAB_14278a8bb;
+          uVar8 = uVar9;
+        } while (uVar9 != 8);
       }
-      pcVar7 = "+usereload";
+      pcVar6 = "+usereload";
 LAB_14278a8bb:
-      bVar5 = CL_Keys_IsGamepadKeyBound(param_1,pcVar7,IVar4);
+      bVar4 = CL_Keys_IsGamepadKeyBound(localClientNum,pcVar6,inputContext);
     }
     else {
-      bVar5 = CL_Keys_IsKBMKeyBound(param_1,pcVar7,IVar4);
+      bVar4 = CL_Keys_IsKBMKeyBound(localClientNum,pcVar6,inputContext);
     }
-    if (bVar5 != false) {
+    if (bVar4 != false) {
       return true;
     }
-    bVar5 = CL_Keys_IsAlternateKeyBound(param_1,pcVar7,IVar4);
-    pcVar7 = pcVar8;
-    if (bVar5) {
+    bVar4 = CL_Keys_IsAlternateKeyBound(localClientNum,pcVar6,inputContext);
+    pcVar6 = pcVar7;
+    if (bVar4) {
       return true;
     }
   } while( true );
@@ -1576,16 +1581,16 @@ LAB_14278a8bb:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UI_ReplaceDirective(LocalClientNum_t param_1,char *param_2,char *param_3,ulong64 param_4,
-                   bool param_5)
+UI_ReplaceDirective(LocalClientNum_t localClientNum,char *srcString,char *dstString,
+                   ulong64 dstBufferSize,bool forceNoBacking)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
+  char *dest;
   char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
   undefined1 auStackY_2b8 [32];
   char local_258 [255];
   char local_159;
@@ -1593,36 +1598,36 @@ UI_ReplaceDirective(LocalClientNum_t param_1,char *param_2,char *param_3,ulong64
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_2 == (char *)0x0) {
+  if (srcString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x55e,
                        ASSERT_TYPE_ASSERT,"(srcString)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (dstString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x55f,
                        ASSERT_TYPE_ASSERT,"(dstString)","%s");
   }
-  if (param_2 == param_3) {
+  if (srcString == dstString) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x560,
                        ASSERT_TYPE_ASSERT,"(srcString != dstString)","%s");
   }
-  if (param_4 == 0) {
+  if (dstBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x561,
                        ASSERT_TYPE_ASSERT,"(dstBufferSize > 0)","%s");
   }
-  pcVar1 = param_3 + param_4;
+  pcVar1 = dstString + dstBufferSize;
   bVar3 = false;
   pcVar1[-1] = '\0';
-  pcVar5 = local_258;
-  cVar2 = *param_2;
-  pcVar4 = param_3;
+  pcVar4 = local_258;
+  cVar2 = *srcString;
+  dest = dstString;
   do {
-    if ((cVar2 == '\0') || (pcVar1 + -1 <= pcVar4)) {
-      if (pcVar4 < pcVar1) {
-        *pcVar4 = '\0';
+    if ((cVar2 == '\0') || (pcVar1 + -1 <= dest)) {
+      if (dest < pcVar1) {
+        *dest = '\0';
       }
       if (bVar3) {
         Com_PrintError(0xd,"No end token to match begin token in string \'%s\'");
@@ -1630,54 +1635,55 @@ UI_ReplaceDirective(LocalClientNum_t param_1,char *param_2,char *param_3,ulong64
       return;
     }
     if (cVar2 == '[') {
-      if (param_2[1] == '{') {
-        pcVar5 = local_258;
+      if (srcString[1] == '{') {
+        pcVar4 = local_258;
         bVar3 = true;
         memset(local_258,0,0x100);
-        pcVar6 = param_2 + 1;
+        pcVar5 = srcString + 1;
       }
       else {
 LAB_14278d835:
-        pcVar6 = param_2;
+        pcVar5 = srcString;
         if (bVar3) {
-          if (pcVar5 < &local_159) {
-            *pcVar5 = cVar2;
-            pcVar5 = pcVar5 + 1;
+          if (pcVar4 < &local_159) {
+            *pcVar4 = cVar2;
+            pcVar4 = pcVar4 + 1;
           }
-          else if (pcVar5 == &local_159) {
+          else if (pcVar4 == &local_159) {
             Com_PrintError(0xd,"Directive is too long \'%s\'");
           }
         }
         else {
-          *pcVar4 = cVar2;
-          pcVar4 = pcVar4 + 1;
+          *dest = cVar2;
+          dest = dest + 1;
         }
       }
     }
     else {
-      if ((cVar2 != '}') || (pcVar6 = param_2 + 1, param_2[1] != ']')) goto LAB_14278d835;
+      if ((cVar2 != '}') || (pcVar5 = srcString + 1, srcString[1] != ']')) goto LAB_14278d835;
       bVar3 = false;
-      if (pcVar5 == local_258) {
+      if (pcVar4 == local_258) {
         Com_PrintError(0xd,"Directive empty in string \'%s\'");
       }
       else {
-        ProcessStringDirective(param_1,local_258,local_158,0x100,param_5);
-        if (pcVar4 < param_3) {
+        ProcessStringDirective(localClientNum,local_258,local_158,0x100,forceNoBacking);
+        if (dest < dstString) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x57d,
                              ASSERT_TYPE_ASSERT,"( destPos ) >= ( dstString )","%s >= %s\n\t%p, %p")
           ;
         }
-        Core_strcpy_truncate(pcVar4,(ulong64)(param_3 + (param_4 - (longlong)pcVar4)),local_158);
-        cVar2 = *pcVar4;
+        Core_strcpy_truncate(dest,(ulong64)(dstString + (dstBufferSize - (longlong)dest)),local_158)
+        ;
+        cVar2 = *dest;
         while (bVar3 = false, cVar2 != '\0') {
-          pcVar4 = pcVar4 + 1;
-          cVar2 = *pcVar4;
+          dest = dest + 1;
+          cVar2 = *dest;
         }
       }
     }
-    cVar2 = pcVar6[1];
-    param_2 = pcVar6 + 1;
+    cVar2 = pcVar5[1];
+    srcString = pcVar5 + 1;
   } while( true );
 }
 
@@ -1688,7 +1694,7 @@ LAB_14278d835:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl UI_IsDirectiveBound(LocalClientNum_t param_1,char *param_2)
+bool __cdecl UI_IsDirectiveBound(LocalClientNum_t localClientNum,char *srcString)
 
 {
   char cVar1;
@@ -1700,12 +1706,12 @@ bool __cdecl UI_IsDirectiveBound(LocalClientNum_t param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (char *)0x0) {
+  if (srcString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x5a7,
                        ASSERT_TYPE_ASSERT,"(srcString)","%s");
   }
-  cVar1 = *param_2;
+  cVar1 = *srcString;
   pcVar4 = local_128;
   bVar2 = false;
   do {
@@ -1713,15 +1719,15 @@ bool __cdecl UI_IsDirectiveBound(LocalClientNum_t param_1,char *param_2)
       return false;
     }
     if (cVar1 == '[') {
-      if (param_2[1] == '{') {
+      if (srcString[1] == '{') {
         pcVar4 = local_128;
         bVar2 = true;
         memset(local_128,0,0x100);
-        pcVar3 = param_2 + 1;
+        pcVar3 = srcString + 1;
       }
       else {
 LAB_14278cdef:
-        pcVar3 = param_2;
+        pcVar3 = srcString;
         if (bVar2) {
           *pcVar4 = cVar1;
           pcVar4 = pcVar4 + 1;
@@ -1729,36 +1735,38 @@ LAB_14278cdef:
       }
     }
     else {
-      if ((cVar1 != '}') || (pcVar3 = param_2 + 1, param_2[1] != ']')) goto LAB_14278cdef;
+      if ((cVar1 != '}') || (pcVar3 = srcString + 1, srcString[1] != ']')) goto LAB_14278cdef;
       bVar2 = false;
       if (pcVar4 != local_128) {
-        bVar2 = IsStringDirectiveBound(param_1,local_128);
+        bVar2 = IsStringDirectiveBound(localClientNum,local_128);
         return bVar2;
       }
       Com_PrintError(0xd,"Directive empty in string \'%s\'");
     }
     cVar1 = pcVar3[1];
-    param_2 = pcVar3 + 1;
+    srcString = pcVar3 + 1;
   } while( true );
 }
 
 
 // 14278BB50  UI_FormatLocalizedKeyName  (ui/ui_shared.cpp:1502)
 
-void __cdecl UI_FormatLocalizedKeyName(char *param_1,ulong64 param_2,char *param_3,bool param_4)
+void __cdecl
+UI_FormatLocalizedKeyName
+          (char *result,ulong64 resultSize,char *localizedKeyName,bool forceNoBacking)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint unicodeCodePoint;
   int local_res20 [2];
   
   local_res20[0] = 0;
-  uVar2 = SEH_DecodeLetter(param_3,local_res20);
-  if ((!param_4) && (bVar1 = FontIcons_DoesRequireBacking(uVar2), bVar1)) {
-    Com_sprintf(param_1,param_2,"%s %s %s");
+  unicodeCodePoint = SEH_DecodeLetter(localizedKeyName,local_res20);
+  if ((!forceNoBacking) && (bVar1 = FontIcons_DoesRequireBacking(unicodeCodePoint), bVar1)) {
+    Com_sprintf(result,resultSize,"%s %s %s");
     return;
   }
-  Core_strcpy(param_1,param_2,param_3);
+  Core_strcpy(result,resultSize,localizedKeyName);
   return;
 }
 
@@ -1773,40 +1781,40 @@ void __cdecl UI_FormatLocalizedKeyName(char *param_1,ulong64 param_2,char *param
 
 int __cdecl
 UI_GetBoundKeyLocalizedString
-          (LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4,
-          char *param_5,ulong64 param_6)
+          (LocalClientNum_t localClientNum,InputContext inputContext,Bind action,CL_KeyBindSlot slot
+          ,char *result,ulong64 resultSize)
 
 {
   bool bVar1;
   Bind BVar2;
   keyNum_t kVar3;
   int iVar4;
-  uint uVar5;
-  char *pcVar6;
+  uint unicodeCodePoint;
+  char *pcVar5;
   int local_18 [4];
   
-  bVar1 = LUI_CoD_GetWaitingForKeyBind(param_1);
-  if ((bVar1) && (BVar2 = LUI_CoD_GetBind(param_1), BVar2 == param_3)) {
-    pcVar6 = SEH_SafeTranslateString("MENU/BIND_KEY_PENDING");
-    Core_strcpy(param_5,param_6,pcVar6);
+  bVar1 = LUI_CoD_GetWaitingForKeyBind(localClientNum);
+  if ((bVar1) && (BVar2 = LUI_CoD_GetBind(localClientNum), BVar2 == action)) {
+    pcVar5 = SEH_SafeTranslateString("MENU/BIND_KEY_PENDING");
+    Core_strcpy(result,resultSize,pcVar5);
     return 0;
   }
-  kVar3 = CL_Keys_GetBoundKey(param_1,param_2,param_3,param_4,true);
+  kVar3 = CL_Keys_GetBoundKey(localClientNum,inputContext,action,slot,true);
   if (kVar3 == K_NONE) {
-    Core_strcpy(param_5,param_6,"");
+    Core_strcpy(result,resultSize,"");
     iVar4 = 0;
   }
   else {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-    pcVar6 = Com_Keys_KeynumToLocalizedKeyName(iVar4,(uint)kVar3);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    pcVar5 = Com_Keys_KeynumToLocalizedKeyName(iVar4,(uint)kVar3);
     local_18[0] = 0;
-    uVar5 = SEH_DecodeLetter(pcVar6,local_18);
-    bVar1 = FontIcons_DoesRequireBacking(uVar5);
+    unicodeCodePoint = SEH_DecodeLetter(pcVar5,local_18);
+    bVar1 = FontIcons_DoesRequireBacking(unicodeCodePoint);
     if (bVar1) {
-      Com_sprintf(param_5,param_6,"%s %s %s");
+      Com_sprintf(result,resultSize,"%s %s %s");
     }
     else {
-      Core_strcpy(param_5,param_6,pcVar6);
+      Core_strcpy(result,resultSize,pcVar5);
     }
     iVar4 = 1;
   }
@@ -1824,32 +1832,32 @@ UI_GetBoundKeyLocalizedString
 
 int __cdecl
 UI_GetDefaultKeyLocalizedString
-          (LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4,
-          char *param_5,ulong64 param_6)
+          (LocalClientNum_t localClientNum,InputContext inputContext,Bind action,CL_KeyBindSlot slot
+          ,char *result,ulong64 resultSize)
 
 {
   keyNum_t kVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  char *pcVar5;
+  int controllerIndex;
+  uint unicodeCodePoint;
+  char *psText;
   int local_18 [4];
   
-  kVar1 = CL_Keys_GetDefaultKey(param_1,param_2,param_3,param_4,true);
+  kVar1 = CL_Keys_GetDefaultKey(localClientNum,inputContext,action,slot,true);
   if (kVar1 == K_NONE) {
-    Core_strcpy(param_5,param_6,"");
+    Core_strcpy(result,resultSize,"");
     return 0;
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  pcVar5 = Com_Keys_KeynumToLocalizedKeyName(iVar3,(uint)kVar1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  psText = Com_Keys_KeynumToLocalizedKeyName(controllerIndex,(uint)kVar1);
   local_18[0] = 0;
-  uVar4 = SEH_DecodeLetter(pcVar5,local_18);
-  bVar2 = FontIcons_DoesRequireBacking(uVar4);
+  unicodeCodePoint = SEH_DecodeLetter(psText,local_18);
+  bVar2 = FontIcons_DoesRequireBacking(unicodeCodePoint);
   if (bVar2) {
-    Com_sprintf(param_5,param_6,"%s %s %s");
+    Com_sprintf(result,resultSize,"%s %s %s");
     return 1;
   }
-  Core_strcpy(param_5,param_6,pcVar5);
+  Core_strcpy(result,resultSize,psText);
   return 1;
 }
 
@@ -1863,16 +1871,16 @@ UI_GetDefaultKeyLocalizedString
 
 int __cdecl
 UI_GetKeyBindLocalizedString
-          (LocalClientNum_t param_1,char *param_2,char *param_3,ulong64 param_4,InputContext param_5
-          ,bool param_6,bool param_7)
+          (LocalClientNum_t localClientNum,char *command,char *result,ulong64 resultSize,
+          InputContext inputContext,bool forceNoBacking,bool useMultipleBindings)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *src;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   undefined1 auStackY_398 [32];
   int local_358 [4];
   char local_348 [128];
@@ -1882,48 +1890,48 @@ UI_GetKeyBindLocalizedString
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_398;
-  bVar1 = CL_Input_IsGamepadActiveForContext(param_1,param_5);
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
   if (bVar1) {
-    iVar2 = strcmp(param_2,"+activate");
+    iVar2 = strcmp(command,"+activate");
     if (iVar2 != 0) {
-      lVar5 = 0;
+      lVar4 = 0;
       do {
-        lVar6 = lVar5 + 1;
-        if (param_2[lVar5] != "+reload"[lVar5]) goto LAB_14278c37a;
-        lVar5 = lVar6;
-      } while (lVar6 != 8);
+        lVar5 = lVar4 + 1;
+        if (command[lVar4] != "+reload"[lVar4]) goto LAB_14278c37a;
+        lVar4 = lVar5;
+      } while (lVar5 != 8);
     }
-    param_2 = "+usereload";
+    command = "+usereload";
 LAB_14278c37a:
-    iVar2 = CL_Keys_GetGamePadBinding(param_1,param_2,&local_348,param_5);
+    iVar2 = CL_Keys_GetGamePadBinding(localClientNum,command,&local_348,inputContext);
   }
   else {
-    iVar2 = CL_Keys_GetKeyBinding(param_1,param_2,&local_348,param_5);
+    iVar2 = CL_Keys_GetKeyBinding(localClientNum,command,&local_348,inputContext);
   }
   if (iVar2 == 0) {
-    iVar2 = CL_Keys_GetAlternateKeyBinding(param_1,param_2,&local_348,param_5);
+    iVar2 = CL_Keys_GetAlternateKeyBinding(localClientNum,command,&local_348,inputContext);
   }
-  if ((1 < iVar2) && (!param_7)) {
+  if ((1 < iVar2) && (!useMultipleBindings)) {
     iVar2 = 1;
   }
   if (iVar2 == 0) {
-    pcVar4 = UI_SafeTranslateString("KEY/UNBOUND");
-    if (param_6) {
-      Core_strcpy(param_3,param_4,pcVar4);
+    src = UI_SafeTranslateString("KEY/UNBOUND");
+    if (forceNoBacking) {
+      Core_strcpy(result,resultSize,src);
       return 0;
     }
-    Com_sprintf(param_3,param_4,"%s%s %s %s");
+    Com_sprintf(result,resultSize,"%s%s %s %s");
     return 0;
   }
   if (iVar2 == 1) {
-    UI_FormatLocalizedKeyName(param_3,param_4,local_348,param_6);
+    UI_FormatLocalizedKeyName(result,resultSize,local_348,forceNoBacking);
     return 1;
   }
   if (iVar2 == 2) {
     UI_SafeTranslateString("KEY/OR");
     local_358[0] = 0;
     uVar3 = SEH_DecodeLetter(local_348,local_358);
-    if ((param_6) || (bVar1 = FontIcons_DoesRequireBacking(uVar3), !bVar1)) {
+    if ((forceNoBacking) || (bVar1 = FontIcons_DoesRequireBacking(uVar3), !bVar1)) {
       Core_strcpy(local_148,0x100,local_348);
     }
     else {
@@ -1931,13 +1939,13 @@ LAB_14278c37a:
     }
     local_358[0] = 0;
     uVar3 = SEH_DecodeLetter(local_2c8,local_358);
-    if ((param_6) || (bVar1 = FontIcons_DoesRequireBacking(uVar3), !bVar1)) {
+    if ((forceNoBacking) || (bVar1 = FontIcons_DoesRequireBacking(uVar3), !bVar1)) {
       Core_strcpy(local_248,0x100,local_2c8);
     }
     else {
       Com_sprintf(local_248,0x100,"%s %s %s");
     }
-    Com_sprintf(param_3,param_4,"%s %s %s");
+    Com_sprintf(result,resultSize,"%s %s %s");
     return 2;
   }
                     /* WARNING: Subroutine does not return */
@@ -1953,22 +1961,22 @@ LAB_14278c37a:
 
 int __cdecl
 UI_GetAxisBindLocalizedString
-          (LocalClientNum_t param_1,char *param_2,char *param_3,ulong64 param_4,InputContext param_5
-          )
+          (LocalClientNum_t localClientNum,char *command,char *result,ulong64 resultSize,
+          InputContext inputContext)
 
 {
   bool bVar1;
   GamepadPhysicalAxis GVar2;
   int iVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *src;
+  uint unicodeCodePoint;
   
   iVar3 = 0;
-  bVar1 = CL_Input_IsGamepadActiveForContext(param_1,param_5);
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
   if (bVar1) {
-    GVar2 = CL_Gamepad_GetAlternateAxisBinding(param_1,param_2,param_5);
+    GVar2 = CL_Gamepad_GetAlternateAxisBinding(localClientNum,command,inputContext);
     if (GVar2 != GPAD_PHYSAXIS_NONE) {
-      uVar5 = 0;
+      unicodeCodePoint = 0;
       switch(GVar2) {
       case GPAD_PHYSAXIS_RSTICK_X:
       case GPAD_PHYSAXIS_RSTICK_Y:
@@ -1976,23 +1984,23 @@ UI_GetAxisBindLocalizedString
       case GPAD_PHYSAXIS_LSTICK_Y:
         break;
       case GPAD_PHYSAXIS_RTRIGGER:
-        uVar5 = 0x13;
+        unicodeCodePoint = 0x13;
         break;
       case GPAD_PHYSAXIS_LTRIGGER:
-        uVar5 = 0x12;
+        unicodeCodePoint = 0x12;
         break;
       default:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x609,
                            ASSERT_TYPE_ASSERT,"","Invalid GamepadPhysicalAxis");
       }
-      bVar1 = FontIcons_IsCodePointAnIcon(uVar5);
+      bVar1 = FontIcons_IsCodePointAnIcon(unicodeCodePoint);
       if (bVar1) {
-        if (uVar5 != 0) {
-          iVar3 = Com_Unicode_UTF8Encode(uVar5,param_3,param_4);
+        if (unicodeCodePoint != 0) {
+          iVar3 = Com_Unicode_UTF8Encode(unicodeCodePoint,result,resultSize);
         }
-        if ((ulonglong)(longlong)iVar3 < param_4) {
-          param_3[iVar3] = '\0';
+        if ((ulonglong)(longlong)iVar3 < resultSize) {
+          result[iVar3] = '\0';
           return 1;
         }
                     /* WARNING: Subroutine does not return */
@@ -2006,8 +2014,8 @@ UI_GetAxisBindLocalizedString
     }
   }
   else {
-    pcVar4 = SEH_SafeTranslateString("KEY/UNBOUND");
-    Core_strcpy(param_3,param_4,pcVar4);
+    src = SEH_SafeTranslateString("KEY/UNBOUND");
+    Core_strcpy(result,resultSize,src);
   }
   return 0;
 }
@@ -2018,7 +2026,8 @@ UI_GetAxisBindLocalizedString
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl UI_IsKeyBindStringBound(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+bool __cdecl
+UI_IsKeyBindStringBound(LocalClientNum_t localClientNum,char *command,InputContext inputContext)
 
 {
   bool bVar1;
@@ -2026,26 +2035,26 @@ bool __cdecl UI_IsKeyBindStringBound(LocalClientNum_t param_1,char *param_2,Inpu
   longlong lVar3;
   longlong lVar4;
   
-  bVar1 = CL_Input_IsGamepadActiveForContext(param_1,param_3);
+  bVar1 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
   if (bVar1) {
-    iVar2 = strcmp(param_2,"+activate");
+    iVar2 = strcmp(command,"+activate");
     if (iVar2 != 0) {
       lVar3 = 0;
       do {
         lVar4 = lVar3 + 1;
-        if (param_2[lVar3] != "+reload"[lVar3]) goto LAB_14278cedb;
+        if (command[lVar3] != "+reload"[lVar3]) goto LAB_14278cedb;
         lVar3 = lVar4;
       } while (lVar4 != 8);
     }
-    param_2 = "+usereload";
+    command = "+usereload";
 LAB_14278cedb:
-    bVar1 = CL_Keys_IsGamepadKeyBound(param_1,param_2,param_3);
+    bVar1 = CL_Keys_IsGamepadKeyBound(localClientNum,command,inputContext);
   }
   else {
-    bVar1 = CL_Keys_IsKBMKeyBound(param_1,param_2,param_3);
+    bVar1 = CL_Keys_IsKBMKeyBound(localClientNum,command,inputContext);
   }
   if (bVar1 == false) {
-    bVar1 = CL_Keys_IsAlternateKeyBound(param_1,param_2,param_3);
+    bVar1 = CL_Keys_IsAlternateKeyBound(localClientNum,command,inputContext);
   }
   return bVar1;
 }
@@ -2053,12 +2062,12 @@ LAB_14278cedb:
 
 // 14278E5E0  UI_TryFindAlias  (ui/ui_shared.cpp:1714)
 
-bool __cdecl UI_TryFindAlias(char *param_1)
+bool __cdecl UI_TryFindAlias(char *aliasname)
 
 {
   SndAliasList *pSVar1;
   
-  pSVar1 = SND_TryFindAlias(param_1);
+  pSVar1 = SND_TryFindAlias(aliasname);
   return pSVar1 != (SndAliasList *)0x0;
 }
 
@@ -2067,12 +2076,12 @@ bool __cdecl UI_TryFindAlias(char *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl UI_PlayLocalSoundAlias(LocalClientNum_t param_1,SndAliasList *param_2)
+int __cdecl UI_PlayLocalSoundAlias(LocalClientNum_t localClientNum,SndAliasList *aliasList)
 
 {
   uint uVar1;
   
-  uVar1 = SND_PlayLocalSoundAlias(param_1,param_2,SASYS_UI);
+  uVar1 = SND_PlayLocalSoundAlias(localClientNum,aliasList,SASYS_UI);
   return uVar1;
 }
 
@@ -2081,19 +2090,19 @@ int __cdecl UI_PlayLocalSoundAlias(LocalClientNum_t param_1,SndAliasList *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl UI_PlayLocalSoundAliasByName(LocalClientNum_t param_1,char *param_2)
+uint __cdecl UI_PlayLocalSoundAliasByName(LocalClientNum_t localClientNum,char *aliasname)
 
 {
-  int iVar1;
-  int iVar2;
-  uint uVar3;
+  int seed;
+  int seed_00;
+  uint uVar1;
   
-  iVar1 = Com_GetSoundAliasSeed();
-  iVar2 = Sys_Milliseconds();
-  Com_SetSoundAliasSeed(iVar2);
-  uVar3 = SND_PlayLocalSoundAlias(param_1,param_2,SASYS_UI);
-  Com_SetSoundAliasSeed(iVar1);
-  return uVar3;
+  seed = Com_GetSoundAliasSeed();
+  seed_00 = Sys_Milliseconds();
+  Com_SetSoundAliasSeed(seed_00);
+  uVar1 = SND_PlayLocalSoundAlias(localClientNum,aliasname,SASYS_UI);
+  Com_SetSoundAliasSeed(seed);
+  return uVar1;
 }
 
 
@@ -2101,12 +2110,12 @@ uint __cdecl UI_PlayLocalSoundAliasByName(LocalClientNum_t param_1,char *param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl UI_IsPlaybackIdPlaying(LocalClientNum_t param_1,uint param_2)
+bool __cdecl UI_IsPlaybackIdPlaying(LocalClientNum_t localClientNum,uint id)
 
 {
   bool bVar1;
   
-  bVar1 = SND_IsPlaybackIdPlaying(param_2);
+  bVar1 = SND_IsPlaybackIdPlaying(id);
   return bVar1;
 }
 
@@ -2115,12 +2124,12 @@ bool __cdecl UI_IsPlaybackIdPlaying(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl UI_StopLocalSoundAliasById(LocalClientNum_t param_1,uint param_2)
+bool __cdecl UI_StopLocalSoundAliasById(LocalClientNum_t localClientNum,uint id)
 
 {
   bool bVar1;
   
-  bVar1 = SND_StopSoundAliasById(param_2);
+  bVar1 = SND_StopSoundAliasById(id);
   return bVar1;
 }
 
@@ -2129,12 +2138,12 @@ bool __cdecl UI_StopLocalSoundAliasById(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl UI_GetSubtitleForPlaybackId(LocalClientNum_t param_1,uint param_2)
+char * __cdecl UI_GetSubtitleForPlaybackId(LocalClientNum_t localClientNum,uint id)
 
 {
   char *pcVar1;
   
-  pcVar1 = SND_GetSubtitleForPlaybackId(param_2);
+  pcVar1 = SND_GetSubtitleForPlaybackId(id);
   return pcVar1;
 }
 
@@ -2144,31 +2153,31 @@ char * __cdecl UI_GetSubtitleForPlaybackId(LocalClientNum_t param_1,uint param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-UI_FadeLocalSoundAliasById(LocalClientNum_t param_1,uint param_2,float param_3,int param_4)
+UI_FadeLocalSoundAliasById(LocalClientNum_t localClientNum,uint id,float fadeValue,int msec)
 
 {
   bool bVar1;
   
-  bVar1 = SND_FadeLocalSoundAliasById(param_1,param_2,param_3,param_4,SASYS_UI);
+  bVar1 = SND_FadeLocalSoundAliasById(localClientNum,id,fadeValue,msec,SASYS_UI);
   return bVar1;
 }
 
 
 // 14278CF60  UI_IsUTF8String  (ui/ui_shared.cpp:1790)
 
-bool __cdecl UI_IsUTF8String(char *param_1)
+bool __cdecl UI_IsUTF8String(char *str)
 
 {
   byte bVar1;
   longlong lVar2;
   uint uVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x702,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar1 = *param_1;
+  bVar1 = *str;
   do {
     if (bVar1 == 0) {
       return true;
@@ -2176,13 +2185,13 @@ bool __cdecl UI_IsUTF8String(char *param_1)
     uVar3 = (uint)bVar1;
     if ((char)bVar1 < '\0') {
       if ((bVar1 & 0xe0) == 0xc0) {
-        if (((uVar3 & 0x1f) << 6 | (byte)param_1[1] & 0x7f) < 0x80) {
+        if (((uVar3 & 0x1f) << 6 | (byte)str[1] & 0x7f) < 0x80) {
           return false;
         }
         lVar2 = 2;
       }
       else if ((bVar1 & 0xf0) == 0xe0) {
-        uVar3 = ((uVar3 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
+        uVar3 = ((uVar3 & 0xf) << 6 | (byte)str[1] & 0x7f) << 6 | (byte)str[2] & 0x7f;
         if ((0xcfff < uVar3 - 0x800) && (uVar3 < 0xe000)) {
           return false;
         }
@@ -2192,9 +2201,9 @@ bool __cdecl UI_IsUTF8String(char *param_1)
         if ((bVar1 & 0xf8) != 0xf0) {
           return false;
         }
-        if (0xffffe < ((byte)param_1[3] & 0x7f |
-                      (((uVar3 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f)
-                      << 6) - 0x10000) {
+        if (0xffffe < ((byte)str[3] & 0x7f |
+                      (((uVar3 & 7) << 6 | (byte)str[1] & 0x7f) << 6 | (byte)str[2] & 0x7f) << 6) -
+                      0x10000) {
           return false;
         }
         lVar2 = 4;
@@ -2203,98 +2212,98 @@ bool __cdecl UI_IsUTF8String(char *param_1)
     else {
       lVar2 = 1;
     }
-    param_1 = param_1 + lVar2;
-    bVar1 = *param_1;
+    str = str + lVar2;
+    bVar1 = *str;
   } while( true );
 }
 
 
 // 14278E600  UI_VerifyString  (ui/ui_shared.cpp:1816)
 
-bool __cdecl UI_VerifyString(char *param_1,wchar_t *param_2)
+bool __cdecl UI_VerifyString(char *str,wchar_t *strOrig)
 
 {
   bool bVar1;
   byte bVar2;
-  uint uVar3;
-  wchar_t *pwVar4;
-  bool bVar5;
+  uint uiCodepoint;
+  wchar_t *pwVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
   
-  bVar5 = false;
-  if (param_1 == (char *)0x0) {
+  bVar4 = false;
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x71d,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  bVar2 = *param_1;
-  iVar7 = 0;
-  pwVar4 = param_2;
+  bVar2 = *str;
+  iVar6 = 0;
+  pwVar3 = strOrig;
   if (bVar2 != 0) {
     do {
       if ((char)bVar2 < '\0') {
         if ((bVar2 & 0xe0) == 0xc0) {
-          uVar3 = (bVar2 & 0x1f) << 6 | (byte)param_1[1] & 0x7f;
-          if (uVar3 < 0x80) {
+          uiCodepoint = (bVar2 & 0x1f) << 6 | (byte)str[1] & 0x7f;
+          if (uiCodepoint < 0x80) {
             return false;
           }
-          iVar6 = 2;
+          iVar5 = 2;
         }
         else if ((bVar2 & 0xf0) == 0xe0) {
-          uVar3 = ((bVar2 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
-          if ((0xcfff < uVar3 - 0x800) && (uVar3 < 0xe000)) {
+          uiCodepoint = ((bVar2 & 0xf) << 6 | (byte)str[1] & 0x7f) << 6 | (byte)str[2] & 0x7f;
+          if ((0xcfff < uiCodepoint - 0x800) && (uiCodepoint < 0xe000)) {
             return false;
           }
-          iVar6 = 3;
+          iVar5 = 3;
         }
         else {
           if ((bVar2 & 0xf8) != 0xf0) {
             return false;
           }
-          uVar3 = (((bVar2 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f) << 6
-                  | (byte)param_1[3] & 0x7f;
-          if (0xffffe < uVar3 - 0x10000) {
+          uiCodepoint = (((bVar2 & 7) << 6 | (byte)str[1] & 0x7f) << 6 | (byte)str[2] & 0x7f) << 6 |
+                        (byte)str[3] & 0x7f;
+          if (0xffffe < uiCodepoint - 0x10000) {
             return false;
           }
-          iVar6 = 4;
+          iVar5 = 4;
         }
       }
       else {
-        uVar3 = (uint)bVar2;
-        iVar6 = 1;
+        uiCodepoint = (uint)bVar2;
+        iVar5 = 1;
       }
-      if (uVar3 < 0x10000) {
-        if ((uVar3 - 0x22 < 0x3d) &&
-           ((0x1e00000042000009U >> ((ulonglong)(uVar3 - 0x22) & 0x3f) & 1) != 0)) {
+      if (uiCodepoint < 0x10000) {
+        if ((uiCodepoint - 0x22 < 0x3d) &&
+           ((0x1e00000042000009U >> ((ulonglong)(uiCodepoint - 0x22) & 0x3f) & 1) != 0)) {
           return false;
         }
-        if ((uVar3 - 0x7b < 0x2a) &&
-           ((0x20000000005U >> ((ulonglong)(uVar3 - 0x7b) & 0x3f) & 1) != 0)) {
+        if ((uiCodepoint - 0x7b < 0x2a) &&
+           ((0x20000000005U >> ((ulonglong)(uiCodepoint - 0x7b) & 0x3f) & 1) != 0)) {
           return false;
         }
       }
       else {
-        uVar3 = 0x20;
+        uiCodepoint = 0x20;
       }
-      if ((param_2 == (wchar_t *)0x0) || (uVar3 != 0x3f)) {
-        if (0x5f < uVar3 - 0x20) {
+      if ((strOrig == (wchar_t *)0x0) || (uiCodepoint != 0x3f)) {
+        if (0x5f < uiCodepoint - 0x20) {
           return false;
         }
       }
-      else if (*pwVar4 != L'?') {
+      else if (*pwVar3 != L'?') {
         return false;
       }
-      if ((bVar5 != false) || (bVar1 = R_IsSpace(uVar3), !bVar1)) {
-        bVar5 = true;
+      if ((bVar4 != false) || (bVar1 = R_IsSpace(uiCodepoint), !bVar1)) {
+        bVar4 = true;
       }
-      iVar7 = iVar7 + 1;
-      param_1 = param_1 + iVar6;
-      bVar2 = *param_1;
-      pwVar4 = pwVar4 + 1;
+      iVar6 = iVar6 + 1;
+      str = str + iVar5;
+      bVar2 = *str;
+      pwVar3 = pwVar3 + 1;
     } while (bVar2 != 0);
-    if (iVar7 != 0) {
-      return bVar5;
+    if (iVar6 != 0) {
+      return bVar4;
     }
   }
   return true;
@@ -2303,7 +2312,7 @@ bool __cdecl UI_VerifyString(char *param_1,wchar_t *param_2)
 
 // 14278EDA0  stripSpaces  (ui/ui_shared.cpp:1872)
 
-char * __cdecl stripSpaces(char *param_1)
+char * __cdecl stripSpaces(char *string)
 
 {
   char *pcVar1;
@@ -2314,7 +2323,7 @@ char * __cdecl stripSpaces(char *param_1)
   uVar3 = 0xffffffffffffffff;
   do {
     uVar3 = uVar3 + 1;
-  } while (param_1[uVar3] != '\0');
+  } while (string[uVar3] != '\0');
   if (0xff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x754,
@@ -2322,14 +2331,14 @@ char * __cdecl stripSpaces(char *param_1)
   }
   memset(finalString,0,0x100);
   pcVar4 = finalString;
-  cVar2 = *param_1;
+  cVar2 = *string;
   while (cVar2 != '\0') {
     if ((cVar2 != ' ') && (cVar2 != '\t')) {
       *pcVar4 = cVar2;
       pcVar4 = pcVar4 + 1;
     }
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pcVar1 = string + 1;
+    string = string + 1;
     cVar2 = *pcVar1;
   }
   return finalString;
@@ -2341,7 +2350,7 @@ char * __cdecl stripSpaces(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl UI_ActivisionClanTagAllowedForGamerTag(int param_1,char *param_2)
+bool __cdecl UI_ActivisionClanTagAllowedForGamerTag(int controllerIndex,char *clanTag)
 
 {
   char cVar1;
@@ -2358,10 +2367,10 @@ bool __cdecl UI_ActivisionClanTagAllowedForGamerTag(int param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
     return false;
   }
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
+  if ((clanTag == (char *)0x0) || (*clanTag == '\0')) {
 LAB_14278b94a:
     bVar2 = true;
   }
@@ -2375,19 +2384,19 @@ LAB_14278b94a:
       Com_PrintError(0xe,"%s: Unable to find string table %s\n");
     }
     else {
-      pcVar3 = StringTable_Lookup(local_68[0],1,param_2,0);
+      pcVar3 = StringTable_Lookup(local_68[0],1,clanTag,0);
       if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) goto LAB_14278b94a;
       pcVar4 = (char *)0x0;
       if (local_78->rowCount < 1) {
 LAB_14278b86b:
         if (0 < local_70->rowCount) {
-          pcVar4 = Live_GetLocalClientFullName(param_1);
+          pcVar4 = Live_GetLocalClientFullName(controllerIndex);
           Core_ReplaceAll_Copy(local_58,0x40,pcVar4,"#","%%");
           pcVar4 = StringTable_Lookup(local_70,1,local_58,0);
         }
       }
       else {
-        pcVar4 = Live_GetLocalClientPlatformUsername(param_1);
+        pcVar4 = Live_GetLocalClientPlatformUsername(controllerIndex);
         Core_ReplaceAll_Copy(local_58,0x40,pcVar4,"#","%%");
         pcVar4 = StringTable_Lookup(local_78,1,local_58,0);
         if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) goto LAB_14278b86b;
@@ -2409,8 +2418,8 @@ LAB_14278b86b:
         } while (*pcVar4 != '\0');
         goto LAB_14278b94a;
       }
-      Live_GetLocalClientFullName(param_1);
-      Live_GetLocalClientPlatformUsername(param_1);
+      Live_GetLocalClientFullName(controllerIndex);
+      Live_GetLocalClientPlatformUsername(controllerIndex);
       pcVar3 = "%s: Unable to find gamertag %s or %s tied to company clan tag %s\n";
 LAB_14278b8e5:
       Com_PrintError(0xe,pcVar3);
@@ -2433,21 +2442,21 @@ int __cdecl UI_GetMapCount(void)
 
 // 14278C6B0  UI_GetMapIdForNum  (ui/ui_shared.cpp:2000)
 
-int __cdecl UI_GetMapIdForNum(int param_1)
+int __cdecl UI_GetMapIdForNum(int num)
 
 {
-  return param_1;
+  return num;
 }
 
 
 // 14278C6C0  UI_GetMapLoadNameForCurrentIndex  (ui/ui_shared.cpp:2006)
 
-char * __cdecl UI_GetMapLoadNameForCurrentIndex(int param_1)
+char * __cdecl UI_GetMapLoadNameForCurrentIndex(int currentIndex)
 
 {
   mapInfo *pmVar1;
   
-  pmVar1 = Com_GameInfo_GetMapInfoForIndex(param_1);
+  pmVar1 = Com_GameInfo_GetMapInfoForIndex(currentIndex);
   return pmVar1->mapLoadName;
 }
 
@@ -2462,19 +2471,19 @@ char * __cdecl UI_GetMapLoadNameForCurrentIndex(int param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 char * __cdecl
-UI_FeederItemText_Maps(LocalClientNum_t param_1,int param_2,int param_3,Material **param_4)
+UI_FeederItemText_Maps(LocalClientNum_t localClientNum,int index,int column,Material **material)
 
 {
   int iVar1;
-  mapInfo *pmVar2;
-  char *pcVar3;
+  mapInfo *reference;
+  char *pcVar2;
   
-  if ((param_3 == 0) && (-1 < param_2)) {
+  if ((column == 0) && (-1 < index)) {
     iVar1 = Com_GameInfo_GetMapCount();
-    if (param_2 < iVar1) {
-      pmVar2 = Com_GameInfo_GetMapInfoForIndex(param_2);
-      pcVar3 = UI_SafeTranslateString(pmVar2->mapName);
-      return pcVar3;
+    if (index < iVar1) {
+      reference = Com_GameInfo_GetMapInfoForIndex(index);
+      pcVar2 = UI_SafeTranslateString(reference->mapName);
+      return pcVar2;
     }
   }
   return "";
@@ -2504,69 +2513,71 @@ char * __cdecl UI_FormattedBuildNumber(void)
 
 // 14278E060  UI_Text_IsLanguageAgnostic  (ui/ui_shared.cpp:2054)
 
-bool __cdecl UI_Text_IsLanguageAgnostic(char *param_1)
+bool __cdecl UI_Text_IsLanguageAgnostic(char *input)
 
 {
   byte bVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
+  uint unicodeCodePoint;
+  int iVar3;
   
-  R_TextValidatePrintable(param_1);
-  bVar1 = *param_1;
+  R_TextValidatePrintable(input);
+  bVar1 = *input;
   do {
     if (bVar1 == 0) {
       return true;
     }
-    uVar3 = 0xffffffff;
+    unicodeCodePoint = 0xffffffff;
     if ((char)bVar1 < '\0') {
       if ((bVar1 & 0xe0) == 0xc0) {
-        uVar3 = (bVar1 & 0x1f) << 6 | (byte)param_1[1] & 0x7f;
-        if (uVar3 < 0x80) goto LAB_14278e139;
-        iVar4 = 2;
+        unicodeCodePoint = (bVar1 & 0x1f) << 6 | (byte)input[1] & 0x7f;
+        if (unicodeCodePoint < 0x80) goto LAB_14278e139;
+        iVar3 = 2;
         goto LAB_14278e201;
       }
       if ((bVar1 & 0xf0) == 0xe0) {
-        uVar3 = ((bVar1 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
-        if ((uVar3 - 0x800 < 0xd000) || (0xdfff < uVar3)) {
-          iVar4 = 3;
+        unicodeCodePoint = ((bVar1 & 0xf) << 6 | (byte)input[1] & 0x7f) << 6 | (byte)input[2] & 0x7f
+        ;
+        if ((unicodeCodePoint - 0x800 < 0xd000) || (0xdfff < unicodeCodePoint)) {
+          iVar3 = 3;
           goto LAB_14278e201;
         }
 LAB_14278e12e:
-        iVar4 = 0;
-        uVar3 = 0xffffffff;
+        iVar3 = 0;
+        unicodeCodePoint = 0xffffffff;
       }
       else {
-        iVar4 = 0;
+        iVar3 = 0;
         if ((bVar1 & 0xf8) == 0xf0) {
-          uVar3 = (((bVar1 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f) << 6
-                  | (byte)param_1[3] & 0x7f;
-          if (0xffffe < uVar3 - 0x10000) goto LAB_14278e12e;
-          iVar4 = 4;
+          unicodeCodePoint =
+               (((bVar1 & 7) << 6 | (byte)input[1] & 0x7f) << 6 | (byte)input[2] & 0x7f) << 6 |
+               (byte)input[3] & 0x7f;
+          if (0xffffe < unicodeCodePoint - 0x10000) goto LAB_14278e12e;
+          iVar3 = 4;
           goto LAB_14278e201;
         }
       }
     }
     else {
-      uVar3 = (uint)bVar1;
-      iVar4 = 1;
+      unicodeCodePoint = (uint)bVar1;
+      iVar3 = 1;
 LAB_14278e201:
-      if (0xffff < uVar3) {
-        uVar3 = 0x20;
+      if (0xffff < unicodeCodePoint) {
+        unicodeCodePoint = 0x20;
       }
     }
-    if (iVar4 == 0) {
+    if (iVar3 == 0) {
 LAB_14278e139:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x80d,
                          ASSERT_TYPE_ASSERT,"(bytesUsed > 0)","%s");
     }
-    bVar2 = FontIcons_IsCodePointAnIcon(uVar3);
-    if (((9 < uVar3 - 0x30) && (uVar3 != 0x20)) && (!bVar2)) {
+    bVar2 = FontIcons_IsCodePointAnIcon(unicodeCodePoint);
+    if (((9 < unicodeCodePoint - 0x30) && (unicodeCodePoint != 0x20)) && (!bVar2)) {
       return false;
     }
-    param_1 = param_1 + iVar4;
-    bVar1 = *param_1;
+    input = input + iVar3;
+    bVar1 = *input;
   } while( true );
 }
 
@@ -2576,7 +2587,7 @@ LAB_14278e139:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UI_Text_InsertLocalizationWarnings(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl UI_Text_InsertLocalizationWarnings(char *input,char *output,ulong64 outputSize)
 
 {
   char *pcVar1;
@@ -2599,47 +2610,47 @@ void __cdecl UI_Text_InsertLocalizationWarnings(char *param_1,char *param_2,ulon
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_898;
-  if (param_1 == (char *)0x0) {
+  if (input == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (output == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x820,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  if (param_1 == param_2) {
+  if (input == output) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x821,
                        ASSERT_TYPE_ASSERT,"(input != output)","%s");
   }
-  if (param_3 == 0) {
+  if (outputSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x822,
                        ASSERT_TYPE_ASSERT,"(outputSize > 0)","%s");
   }
-  R_TextValidatePrintable(param_1);
-  lVar8 = param_3 - 1;
+  R_TextValidatePrintable(input);
+  lVar8 = outputSize - 1;
   bVar10 = false;
-  cVar2 = *param_1;
+  cVar2 = *input;
   local_858 = lVar8;
-  pcVar4 = param_1;
-  local_860 = param_2;
+  pcVar4 = input;
+  local_860 = output;
   while (cVar2 != '\0') {
     pcVar1 = pcVar4 + 1;
     if (((byte)(cVar2 - 0x1eU) < 2) || (pcVar4[1] == '\0')) {
-      if (param_1 < pcVar4) {
-        _Size = ((longlong)pcVar4 - (longlong)param_1) + 1;
+      if (input < pcVar4) {
+        _Size = ((longlong)pcVar4 - (longlong)input) + 1;
         if (pcVar4[1] != '\0') {
-          _Size = (longlong)pcVar4 - (longlong)param_1;
+          _Size = (longlong)pcVar4 - (longlong)input;
         }
         if (0x7ff < _Size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_shared.cpp",0x841,
                              ASSERT_TYPE_ASSERT,"(chunkSize < sizeof( chunk ))","%s");
         }
-        memcpy(local_848,param_1,_Size);
+        memcpy(local_848,input,_Size);
         if (0x7ff < _Size) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
@@ -2706,18 +2717,18 @@ void __cdecl UI_Text_InsertLocalizationWarnings(char *param_1,char *param_2,ulon
         }
         *_Dst = '\0';
         lVar8 = local_858 - ((longlong)_Dst - (longlong)local_860);
-        param_2 = local_860 + ((longlong)_Dst - (longlong)local_860);
-        local_860 = param_2;
+        output = local_860 + ((longlong)_Dst - (longlong)local_860);
+        local_860 = output;
         local_858 = lVar8;
         if (bVar10) break;
       }
       bVar10 = *pcVar4 == '\x1f';
-      param_1 = pcVar1;
+      input = pcVar1;
     }
     pcVar4 = pcVar1;
     cVar2 = *pcVar1;
   }
-  *param_2 = '\0';
+  *output = '\0';
   return;
 }
 

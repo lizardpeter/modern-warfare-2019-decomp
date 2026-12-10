@@ -27,12 +27,12 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StartScriptedAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StartScriptedAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -41,12 +41,12 @@ void __cdecl AICallback_OnScrCmd_StartScriptedAnim(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1336__flat______(this);
   return;
@@ -81,12 +81,12 @@ void __cdecl AICallback_OnScrCmd_StartScriptedAnim(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_ShouldPlayMeleeDeathAnim(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_ShouldPlayMeleeDeathAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -95,12 +95,12 @@ AICallback_OnScrCmd_ShouldPlayMeleeDeathAnim(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1344__flat______(this);
   return;
@@ -134,12 +134,12 @@ AICallback_OnScrCmd_ShouldPlayMeleeDeathAnim(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnterProne(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnterProne(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -148,12 +148,12 @@ void __cdecl AICallback_OnScrCmd_EnterProne(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1352__flat______(this);
   return;
@@ -187,12 +187,12 @@ void __cdecl AICallback_OnScrCmd_EnterProne(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ExitProne(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ExitProne(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -201,12 +201,12 @@ void __cdecl AICallback_OnScrCmd_ExitProne(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1360__flat______(this);
   return;
@@ -240,12 +240,12 @@ void __cdecl AICallback_OnScrCmd_ExitProne(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetProneAnimNodes(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetProneAnimNodes(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -254,12 +254,12 @@ void __cdecl AICallback_OnScrCmd_SetProneAnimNodes(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1368__flat______(this);
   return;
@@ -293,12 +293,12 @@ void __cdecl AICallback_OnScrCmd_SetProneAnimNodes(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UpdateProne(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UpdateProne(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -307,12 +307,12 @@ void __cdecl AICallback_OnScrCmd_UpdateProne(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1376__flat______(this);
   return;
@@ -346,12 +346,12 @@ void __cdecl AICallback_OnScrCmd_UpdateProne(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAnimLookAtRanges(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAnimLookAtRanges(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -360,14 +360,14 @@ void __cdecl AICallback_OnScrCmd_SetAnimLookAtRanges(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAnimLookAtRanges(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAnimLookAtRanges(this,scrContext);
   return;
 }
 
@@ -399,12 +399,13 @@ void __cdecl AICallback_OnScrCmd_SetAnimLookAtRanges(scrContext_t *param_1,scr_e
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAnimLookAtNeutralDir(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetAnimLookAtNeutralDir(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -413,14 +414,14 @@ void __cdecl AICallback_OnScrCmd_SetAnimLookAtNeutralDir(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAnimLookAtNeutralDir(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAnimLookAtNeutralDir(this,scrContext);
   return;
 }
 
@@ -452,12 +453,13 @@ void __cdecl AICallback_OnScrCmd_SetAnimLookAtNeutralDir(scrContext_t *param_1,s
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetupLookAtForNotetrack(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetupLookAtForNotetrack(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -466,14 +468,14 @@ void __cdecl AICallback_OnScrCmd_SetupLookAtForNotetrack(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetupLookAtForNotetrack(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetupLookAtForNotetrack(this,scrContext);
   return;
 }
 
@@ -519,12 +521,12 @@ bot_info_t * __thiscall AIBotInterface::GetAI(AIBotInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetLookAt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetLookAt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -533,14 +535,14 @@ void __cdecl AICallback_OnScrCmd_SetLookAt(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetLookAt(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetLookAt(this,scrContext);
   return;
 }
 
@@ -572,12 +574,12 @@ void __cdecl AICallback_OnScrCmd_SetLookAt(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetLookAtEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetLookAtEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -586,14 +588,14 @@ void __cdecl AICallback_OnScrCmd_SetLookAtEntity(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetLookAtEntity(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetLookAtEntity(this,scrContext);
   return;
 }
 
@@ -625,12 +627,12 @@ void __cdecl AICallback_OnScrCmd_SetLookAtEntity(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GlanceAtPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GlanceAtPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -639,14 +641,14 @@ void __cdecl AICallback_OnScrCmd_GlanceAtPos(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GlanceAtPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_GlanceAtPos(this,scrContext);
   return;
 }
 
@@ -692,12 +694,12 @@ bool __thiscall AIBotInterface::Is3D(AIBotInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GlanceAtEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GlanceAtEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -706,14 +708,14 @@ void __cdecl AICallback_OnScrCmd_GlanceAtEntity(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GlanceAtEntity(this,param_1);
+  AIScriptedInterface::OnScrCmd_GlanceAtEntity(this,scrContext);
   return;
 }
 
@@ -745,12 +747,12 @@ void __cdecl AICallback_OnScrCmd_GlanceAtEntity(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnableStateLookAt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnableStateLookAt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -759,14 +761,14 @@ void __cdecl AICallback_OnScrCmd_EnableStateLookAt(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_EnableStateLookAt(this,param_1);
+  AIScriptedInterface::OnScrCmd_EnableStateLookAt(this,scrContext);
   return;
 }
 
@@ -798,12 +800,12 @@ void __cdecl AICallback_OnScrCmd_EnableStateLookAt(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnableScriptedLookAt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnableScriptedLookAt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -812,14 +814,14 @@ void __cdecl AICallback_OnScrCmd_EnableScriptedLookAt(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_EnableScriptedLookAt(this,param_1);
+  AIScriptedInterface::OnScrCmd_EnableScriptedLookAt(this,scrContext);
   return;
 }
 
@@ -851,12 +853,13 @@ void __cdecl AICallback_OnScrCmd_EnableScriptedLookAt(scrContext_t *param_1,scr_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetLookAtStateOverride(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetLookAtStateOverride(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -865,14 +868,14 @@ void __cdecl AICallback_OnScrCmd_SetLookAtStateOverride(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetLookAtStateOverride(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetLookAtStateOverride(this,scrContext);
   return;
 }
 
@@ -905,12 +908,12 @@ void __cdecl AICallback_OnScrCmd_SetLookAtStateOverride(scrContext_t *param_1,sc
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_ClearLookAtStateOverride(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_ClearLookAtStateOverride(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -919,14 +922,14 @@ AICallback_OnScrCmd_ClearLookAtStateOverride(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearLookAtStateOverride(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearLookAtStateOverride(this,scrContext);
   return;
 }
 
@@ -958,12 +961,12 @@ AICallback_OnScrCmd_ClearLookAtStateOverride(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_Teleport(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_Teleport(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -972,12 +975,12 @@ void __cdecl AICallback_OnScrCmd_Teleport(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1384__flat______(this);
   return;
@@ -1011,12 +1014,12 @@ void __cdecl AICallback_OnScrCmd_Teleport(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ForceTeleport(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ForceTeleport(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1025,14 +1028,14 @@ void __cdecl AICallback_OnScrCmd_ForceTeleport(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ForceTeleport(this,param_1);
+  AIScriptedInterface::OnScrCmd_ForceTeleport(this,scrContext);
   return;
 }
 
@@ -1064,12 +1067,12 @@ void __cdecl AICallback_OnScrCmd_ForceTeleport(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SafeTeleport(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SafeTeleport(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1078,14 +1081,14 @@ void __cdecl AICallback_OnScrCmd_SafeTeleport(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SafeTeleport(this,param_1);
+  AIScriptedInterface::OnScrCmd_SafeTeleport(this,scrContext);
   return;
 }
 
@@ -1117,12 +1120,12 @@ void __cdecl AICallback_OnScrCmd_SafeTeleport(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UseTurret(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UseTurret(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1131,12 +1134,12 @@ void __cdecl AICallback_OnScrCmd_UseTurret(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1392__flat______(this);
   return;
@@ -1150,7 +1153,7 @@ void __cdecl AICallback_OnScrCmd_UseTurret(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall AIBotInterface::SetClothType(AIBotInterface *this,uchar param_1)
+void __thiscall AIBotInterface::SetClothType(AIBotInterface *this,uchar clothType)
 
 {
   return;
@@ -1184,12 +1187,12 @@ void __thiscall AIBotInterface::SetClothType(AIBotInterface *this,uchar param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StopUseTurret(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StopUseTurret(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1198,12 +1201,12 @@ void __cdecl AICallback_OnScrCmd_StopUseTurret(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1400__flat______(this);
   return;
@@ -1251,12 +1254,12 @@ uchar __thiscall AIBotInterface::GetClothType(AIBotInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanUseTurret(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanUseTurret(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1265,12 +1268,12 @@ void __cdecl AICallback_OnScrCmd_CanUseTurret(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1408__flat______(this);
   return;
@@ -1318,12 +1321,12 @@ AI_STAIRS_STATE __thiscall AIBotInterface::GetStairsState(AIBotInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetTurretAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetTurretAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1332,12 +1335,12 @@ void __cdecl AICallback_OnScrCmd_SetTurretAnim(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1416__flat______(this);
   return;
@@ -1371,12 +1374,12 @@ void __cdecl AICallback_OnScrCmd_SetTurretAnim(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetTurret(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetTurret(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1385,12 +1388,12 @@ void __cdecl AICallback_OnScrCmd_GetTurret(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1424__flat______(this);
   return;
@@ -1424,12 +1427,12 @@ void __cdecl AICallback_OnScrCmd_GetTurret(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AnimCustom(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AnimCustom(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1438,12 +1441,12 @@ void __cdecl AICallback_OnScrCmd_AnimCustom(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1432__flat______(this);
   return;
@@ -1477,12 +1480,12 @@ void __cdecl AICallback_OnScrCmd_AnimCustom(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CheckProne(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CheckProne(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1491,12 +1494,12 @@ void __cdecl AICallback_OnScrCmd_CheckProne(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1440__flat______(this);
   return;
@@ -1544,12 +1547,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetTalkToSpecies(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetTalkToSpecies(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1558,12 +1561,12 @@ void __cdecl AICallback_OnScrCmd_SetTalkToSpecies(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1448__flat______(this);
   return;
@@ -1597,12 +1600,12 @@ void __cdecl AICallback_OnScrCmd_SetTalkToSpecies(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_LaserAltOn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_LaserAltOn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1611,12 +1614,12 @@ void __cdecl AICallback_OnScrCmd_LaserAltOn(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1456__flat______(this);
   return;
@@ -1650,12 +1653,12 @@ void __cdecl AICallback_OnScrCmd_LaserAltOn(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_LaserAltOff(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_LaserAltOff(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1664,12 +1667,12 @@ void __cdecl AICallback_OnScrCmd_LaserAltOff(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1464__flat______(this);
   return;
@@ -1703,12 +1706,12 @@ void __cdecl AICallback_OnScrCmd_LaserAltOff(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_InvisibleNotSolid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_InvisibleNotSolid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1717,12 +1720,12 @@ void __cdecl AICallback_OnScrCmd_InvisibleNotSolid(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1472__flat______(this);
   return;
@@ -1756,12 +1759,12 @@ void __cdecl AICallback_OnScrCmd_InvisibleNotSolid(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_VisibleSolid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_VisibleSolid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1770,12 +1773,12 @@ void __cdecl AICallback_OnScrCmd_VisibleSolid(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1480__flat______(this);
   return;
@@ -1809,12 +1812,12 @@ void __cdecl AICallback_OnScrCmd_VisibleSolid(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_VisibleNotSolid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_VisibleNotSolid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1823,12 +1826,12 @@ void __cdecl AICallback_OnScrCmd_VisibleNotSolid(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1488__flat______(this);
   return;
@@ -1862,12 +1865,12 @@ void __cdecl AICallback_OnScrCmd_VisibleNotSolid(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_InitRiotshieldHealth(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_InitRiotshieldHealth(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1876,12 +1879,12 @@ void __cdecl AICallback_OnScrCmd_InitRiotshieldHealth(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1496__flat______(this);
   return;
@@ -1915,12 +1918,12 @@ void __cdecl AICallback_OnScrCmd_InitRiotshieldHealth(scrContext_t *param_1,scr_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AimAssistOn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AimAssistOn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1929,12 +1932,12 @@ void __cdecl AICallback_OnScrCmd_AimAssistOn(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1504__flat______(this);
   return;
@@ -1968,12 +1971,12 @@ void __cdecl AICallback_OnScrCmd_AimAssistOn(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AimAssistOff(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AimAssistOff(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -1982,12 +1985,12 @@ void __cdecl AICallback_OnScrCmd_AimAssistOff(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1512__flat______(this);
   return;
@@ -2021,12 +2024,12 @@ void __cdecl AICallback_OnScrCmd_AimAssistOff(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CodeMoveAnimRate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CodeMoveAnimRate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2035,12 +2038,12 @@ void __cdecl AICallback_OnScrCmd_CodeMoveAnimRate(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1520__flat______(this);
   return;
@@ -2074,12 +2077,12 @@ void __cdecl AICallback_OnScrCmd_CodeMoveAnimRate(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetMoveAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetMoveAnimKnob(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2088,12 +2091,12 @@ void __cdecl AICallback_OnScrCmd_SetMoveAnimKnob(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__864__flat______(this);
   return;
@@ -2127,12 +2130,12 @@ void __cdecl AICallback_OnScrCmd_SetMoveAnimKnob(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetLaserFlag(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetLaserFlag(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2141,12 +2144,12 @@ void __cdecl AICallback_OnScrCmd_SetLaserFlag(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1528__flat______(this);
   return;
@@ -2180,12 +2183,12 @@ void __cdecl AICallback_OnScrCmd_SetLaserFlag(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2194,12 +2197,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnim(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__784__flat______(this);
   return;
@@ -2233,12 +2236,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnim(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2247,12 +2250,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimLimited(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__800__flat______(this);
   return;
@@ -2286,12 +2289,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimLimited(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AIClearAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AIClearAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2300,12 +2303,12 @@ void __cdecl AICallback_OnScrCmd_AIClearAnim(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__792__flat______(this);
   return;
@@ -2339,12 +2342,12 @@ void __cdecl AICallback_OnScrCmd_AIClearAnim(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimKnob(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimKnob(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2353,12 +2356,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnob(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__808__flat______(this);
   return;
@@ -2392,12 +2395,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnob(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimKnobLimited(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimKnobLimited(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2406,12 +2409,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnobLimited(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__824__flat______(this);
   return;
@@ -2445,12 +2448,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnobLimited(scrContext_t *param_1,scr_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimKnobRestart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimKnobRestart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2459,12 +2462,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnobRestart(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__816__flat______(this);
   return;
@@ -2498,12 +2501,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimKnobRestart(scrContext_t *param_1,scr_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimRate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimRate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2512,12 +2515,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimRate(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__832__flat______(this);
   return;
@@ -2551,12 +2554,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimRate(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimBlendCurve(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimBlendCurve(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2565,12 +2568,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimBlendCurve(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__840__flat______(this);
   return;
@@ -2604,12 +2607,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimBlendCurve(scrContext_t *param_1,scr_e
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISetAnimTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2618,12 +2621,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimTime(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__848__flat______(this);
   return;
@@ -2657,12 +2660,12 @@ void __cdecl AICallback_OnScrCmd_AISetAnimTime(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetPupilDiameter(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetPupilDiameter(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2671,12 +2674,12 @@ void __cdecl AICallback_OnScrCmd_SetPupilDiameter(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__856__flat______(this);
   return;
@@ -2710,12 +2713,12 @@ void __cdecl AICallback_OnScrCmd_SetPupilDiameter(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAnimset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAnimset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2724,14 +2727,14 @@ void __cdecl AICallback_OnScrCmd_SetAnimset(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAnimset(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAnimset(this,scrContext);
   return;
 }
 
@@ -2763,12 +2766,12 @@ void __cdecl AICallback_OnScrCmd_SetAnimset(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetAnimset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetAnimset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2777,14 +2780,14 @@ void __cdecl AICallback_OnScrCmd_GetAnimset(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetAnimset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetAnimset(this,scrContext);
   return;
 }
 
@@ -2816,12 +2819,12 @@ void __cdecl AICallback_OnScrCmd_GetAnimset(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetCivilianFocus(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetCivilianFocus(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2830,14 +2833,14 @@ void __cdecl AICallback_OnScrCmd_SetCivilianFocus(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetCivilianFocus(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetCivilianFocus(this,scrContext);
   return;
 }
 
@@ -2869,12 +2872,12 @@ void __cdecl AICallback_OnScrCmd_SetCivilianFocus(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAimState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAimState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2883,14 +2886,14 @@ void __cdecl AICallback_OnScrCmd_SetAimState(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAimState(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAimState(this,scrContext);
   return;
 }
 
@@ -2922,12 +2925,12 @@ void __cdecl AICallback_OnScrCmd_SetAimState(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CalcSuppressSpot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CalcSuppressSpot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2936,14 +2939,14 @@ void __cdecl AICallback_OnScrCmd_CalcSuppressSpot(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CalcSuppressSpot(this,param_1);
+  AIScriptedInterface::OnScrCmd_CalcSuppressSpot(this,scrContext);
   return;
 }
 
@@ -2975,12 +2978,12 @@ void __cdecl AICallback_OnScrCmd_CalcSuppressSpot(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnableAvoidance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnableAvoidance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -2989,14 +2992,14 @@ void __cdecl AICallback_OnScrCmd_EnableAvoidance(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_EnableAvoidance(this,param_1);
+  AIScriptedInterface::OnScrCmd_EnableAvoidance(this,scrContext);
   return;
 }
 
@@ -3028,12 +3031,13 @@ void __cdecl AICallback_OnScrCmd_EnableAvoidance(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAvoidanceReciprocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetAvoidanceReciprocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3042,14 +3046,14 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceReciprocity(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAvoidanceReciprocity(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAvoidanceReciprocity(this,scrContext);
   return;
 }
 
@@ -3081,12 +3085,12 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceReciprocity(scrContext_t *param_1,s
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAvoidanceRadius(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAvoidanceRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3095,14 +3099,14 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceRadius(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAvoidanceRadius(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAvoidanceRadius(this,scrContext);
   return;
 }
 
@@ -3134,12 +3138,12 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceRadius(scrContext_t *param_1,scr_en
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAvoidanceBounds(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAvoidanceBounds(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3148,14 +3152,14 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceBounds(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAvoidanceBounds(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAvoidanceBounds(this,scrContext);
   return;
 }
 
@@ -3187,12 +3191,12 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceBounds(scrContext_t *param_1,scr_en
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAvoidanceIgnoreEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAvoidanceIgnoreEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3201,14 +3205,14 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceIgnoreEnt(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAvoidanceIgnoreEnt(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAvoidanceIgnoreEnt(this,scrContext);
   return;
 }
 
@@ -3240,12 +3244,13 @@ void __cdecl AICallback_OnScrCmd_SetAvoidanceIgnoreEnt(scrContext_t *param_1,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearAvoidanceIgnoreEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_ClearAvoidanceIgnoreEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3254,14 +3259,14 @@ void __cdecl AICallback_OnScrCmd_ClearAvoidanceIgnoreEnt(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearAvoidanceIgnoreEnt(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearAvoidanceIgnoreEnt(this,scrContext);
   return;
 }
 
@@ -3293,12 +3298,12 @@ void __cdecl AICallback_OnScrCmd_ClearAvoidanceIgnoreEnt(scrContext_t *param_1,s
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StopLookAt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StopLookAt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3307,14 +3312,14 @@ void __cdecl AICallback_OnScrCmd_StopLookAt(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_StopLookAt(this,param_1);
+  AIScriptedInterface::OnScrCmd_StopLookAt(this,scrContext);
   return;
 }
 
@@ -3346,12 +3351,12 @@ void __cdecl AICallback_OnScrCmd_StopLookAt(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunchPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunchPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3360,14 +3365,14 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunchPos(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos(this,scrContext);
   return;
 }
 
@@ -3399,12 +3404,12 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunchPos(scrContext_t *param_1,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3413,14 +3418,14 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunch(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(this,param_1);
+  AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(this,scrContext);
   return;
 }
 
@@ -3452,12 +3457,12 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeLaunch(scrContext_t *param_1,scr_en
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_PickUpGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_PickUpGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3466,14 +3471,14 @@ void __cdecl AICallback_OnScrCmd_PickUpGrenade(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_PickUpGrenade(this,param_1);
+  AIScriptedInterface::OnScrCmd_PickUpGrenade(this,scrContext);
   return;
 }
 
@@ -3505,12 +3510,12 @@ void __cdecl AICallback_OnScrCmd_PickUpGrenade(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ThrowGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ThrowGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3519,14 +3524,14 @@ void __cdecl AICallback_OnScrCmd_ThrowGrenade(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ThrowGrenade(this,param_1);
+  AIScriptedInterface::OnScrCmd_ThrowGrenade(this,scrContext);
   return;
 }
 
@@ -3558,12 +3563,12 @@ void __cdecl AICallback_OnScrCmd_ThrowGrenade(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsGrenadePosSafe(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsGrenadePosSafe(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3572,14 +3577,14 @@ void __cdecl AICallback_OnScrCmd_IsGrenadePosSafe(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsGrenadePosSafe(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsGrenadePosSafe(this,scrContext);
   return;
 }
 
@@ -3611,12 +3616,12 @@ void __cdecl AICallback_OnScrCmd_IsGrenadePosSafe(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CheckGrenadeThrow(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CheckGrenadeThrow(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3625,14 +3630,14 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeThrow(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(this,param_1);
+  AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(this,scrContext);
   return;
 }
 
@@ -3664,12 +3669,12 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeThrow(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CheckGrenadeThrowPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CheckGrenadeThrowPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3678,14 +3683,14 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeThrowPos(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CheckGrenadeThrowPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_CheckGrenadeThrowPos(this,scrContext);
   return;
 }
 
@@ -3717,12 +3722,12 @@ void __cdecl AICallback_OnScrCmd_CheckGrenadeThrowPos(scrContext_t *param_1,scr_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_MagicGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_MagicGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3731,14 +3736,14 @@ void __cdecl AICallback_OnScrCmd_MagicGrenade(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MagicGrenade(this,param_1);
+  AIScriptedInterface::OnScrCmd_MagicGrenade(this,scrContext);
   return;
 }
 
@@ -3770,12 +3775,12 @@ void __cdecl AICallback_OnScrCmd_MagicGrenade(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_MagicGrenadeManual(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_MagicGrenadeManual(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3784,14 +3789,14 @@ void __cdecl AICallback_OnScrCmd_MagicGrenadeManual(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MagicGrenadeManual(this,param_1);
+  AIScriptedInterface::OnScrCmd_MagicGrenadeManual(this,scrContext);
   return;
 }
 
@@ -3823,12 +3828,12 @@ void __cdecl AICallback_OnScrCmd_MagicGrenadeManual(scrContext_t *param_1,scr_en
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetGrenadeTossVel(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetGrenadeTossVel(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3837,14 +3842,14 @@ void __cdecl AICallback_OnScrCmd_GetGrenadeTossVel(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetGrenadeTossVel(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetGrenadeTossVel(this,scrContext);
   return;
 }
 
@@ -3876,12 +3881,12 @@ void __cdecl AICallback_OnScrCmd_GetGrenadeTossVel(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_Shoot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_Shoot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3890,14 +3895,14 @@ void __cdecl AICallback_OnScrCmd_Shoot(scrContext_t *param_1,scr_entref_t param_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_Shoot(this,param_1);
+  AIScriptedInterface::OnScrCmd_Shoot(this,scrContext);
   return;
 }
 
@@ -3929,12 +3934,12 @@ void __cdecl AICallback_OnScrCmd_Shoot(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ShootCustomWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ShootCustomWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3943,14 +3948,14 @@ void __cdecl AICallback_OnScrCmd_ShootCustomWeapon(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ShootCustomWeapon(this,param_1);
+  AIScriptedInterface::OnScrCmd_ShootCustomWeapon(this,scrContext);
   return;
 }
 
@@ -3982,12 +3987,13 @@ void __cdecl AICallback_OnScrCmd_ShootCustomWeapon(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetupShootStyleAdditive(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetupShootStyleAdditive(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -3996,14 +4002,14 @@ void __cdecl AICallback_OnScrCmd_SetupShootStyleAdditive(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetupShootStyleAdditive(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetupShootStyleAdditive(this,scrContext);
   return;
 }
 
@@ -4018,13 +4024,13 @@ void __cdecl AICallback_OnScrCmd_SetupShootStyleAdditive(scrContext_t *param_1,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl GScr_BtRegisterTree(scrContext_t *param_1)
+void __cdecl GScr_BtRegisterTree(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *name;
   
-  pcVar1 = Scr_GetString(param_1,0);
-  AI_BT_RegisterBehaviorTree(pcVar1);
+  name = Scr_GetString(scrContext,0);
+  AI_BT_RegisterBehaviorTree(name);
   return;
 }
 
@@ -4057,12 +4063,12 @@ void __cdecl GScr_BtRegisterTree(scrContext_t *param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_EnableMissedBulletClientOnly(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_EnableMissedBulletClientOnly(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -4071,14 +4077,14 @@ AICallback_OnScrCmd_EnableMissedBulletClientOnly(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_EnableMissedBulletClientOnly(this,param_1);
+  AIScriptedInterface::OnScrCmd_EnableMissedBulletClientOnly(this,scrContext);
   return;
 }
 
@@ -4110,12 +4116,12 @@ AICallback_OnScrCmd_EnableMissedBulletClientOnly(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ShootStopSound(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ShootStopSound(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -4124,14 +4130,14 @@ void __cdecl AICallback_OnScrCmd_ShootStopSound(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ShootStopSound(this,param_1);
+  AIScriptedInterface::OnScrCmd_ShootStopSound(this,scrContext);
   return;
 }
 
@@ -4163,12 +4169,12 @@ void __cdecl AICallback_OnScrCmd_ShootStopSound(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_MayShoot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_MayShoot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -4177,14 +4183,14 @@ void __cdecl AICallback_OnScrCmd_MayShoot(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MayShoot(this,param_1);
+  AIScriptedInterface::OnScrCmd_MayShoot(this,scrContext);
   return;
 }
 
@@ -4216,12 +4222,12 @@ void __cdecl AICallback_OnScrCmd_MayShoot(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetArrivalAnimData(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetArrivalAnimData(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -4230,14 +4236,14 @@ void __cdecl AICallback_OnScrCmd_SetArrivalAnimData(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetArrivalAnimData(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetArrivalAnimData(this,scrContext);
   return;
 }
 
@@ -4251,23 +4257,23 @@ void __cdecl AICallback_OnScrCmd_SetArrivalAnimData(scrContext_t *param_1,scr_en
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_SetSpeedThreshold(scrContext_t *param_1)
+void __cdecl AIScr_SetSpeedThreshold(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  int iVar3;
+  scr_string_t archetypeName;
+  scr_string_t thresholdName;
+  int thresholdValue;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = Scr_GetConstString(param_1,1);
-  iVar3 = Scr_GetInt(param_1,2);
-  if (iVar3 < 1) {
+  archetypeName = Scr_GetConstString(scrContext,0);
+  thresholdName = Scr_GetConstString(scrContext,1);
+  thresholdValue = Scr_GetInt(scrContext,2);
+  if (thresholdValue < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(thresholdValue > 0)",
                        "%s\n\tSpeed threshold values need to be greater than 0");
   }
-  SetSpeedThresholdEntry(sVar1,sVar2,iVar3);
+  SetSpeedThresholdEntry(archetypeName,thresholdName,thresholdValue);
   return;
 }
 
@@ -4289,7 +4295,7 @@ void __cdecl AIScr_SetSpeedThreshold(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_InitMaxSpeedForPathLengthTable(scrContext_t *param_1)
+void __cdecl AIScr_InitMaxSpeedForPathLengthTable(scrContext_t *scrContext)
 
 {
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
@@ -4345,15 +4351,15 @@ void __cdecl AIScr_InitMaxSpeedForPathLengthTable(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_AnimSpeedThresholdsExist(scrContext_t *param_1)
+void __cdecl AIScr_AnimSpeedThresholdsExist(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t archetypeName;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  bVar1 = HasAnimSpeedThresholdsForArchetype(sVar2);
-  Scr_AddBool(param_1,(uint)bVar1);
+  archetypeName = Scr_GetConstString(scrContext,0);
+  bVar1 = HasAnimSpeedThresholdsForArchetype(archetypeName);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -4367,17 +4373,17 @@ void __cdecl AIScr_AnimSpeedThresholdsExist(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_HasAnimSpeedThresholdString(scrContext_t *param_1)
+void __cdecl AIScr_HasAnimSpeedThresholdString(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
+  scr_string_t archetypeName;
+  scr_string_t thresholdName;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = HasAnimSpeedThresholdEntryForArchetype(sVar2,sVar3);
-  Scr_AddBool(param_1,(uint)bVar1);
+  archetypeName = Scr_GetConstString(scrContext,0);
+  thresholdName = Scr_GetConstString(scrContext,1);
+  bVar1 = HasAnimSpeedThresholdEntryForArchetype(archetypeName,thresholdName);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -4391,21 +4397,21 @@ void __cdecl AIScr_HasAnimSpeedThresholdString(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetAnimSpeedThreshold(scrContext_t *param_1)
+void __cdecl AIScr_GetAnimSpeedThreshold(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  int iVar3;
+  scr_string_t archetypeName;
+  scr_string_t thresholdName;
+  int value;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = Scr_GetConstString(param_1,1);
-  iVar3 = GetAnimSpeedThresholdValue(sVar1,sVar2);
-  if (-1 < iVar3) {
-    Scr_AddInt(param_1,iVar3);
+  archetypeName = Scr_GetConstString(scrContext,0);
+  thresholdName = Scr_GetConstString(scrContext,1);
+  value = GetAnimSpeedThresholdValue(archetypeName,thresholdName);
+  if (-1 < value) {
+    Scr_AddInt(scrContext,value);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -4419,20 +4425,20 @@ void __cdecl AIScr_GetAnimSpeedThreshold(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetNearestSpeedThresholdName(scrContext_t *param_1)
+void __cdecl AIScr_GetNearestSpeedThresholdName(scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
-  float fVar2;
+  float desiredSpeed;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  fVar2 = Scr_GetFloat(param_1,1);
-  sVar1 = GetNearestSpeedThresholdString(sVar1,fVar2);
+  sVar1 = Scr_GetConstString(scrContext,0);
+  desiredSpeed = Scr_GetFloat(scrContext,1);
+  sVar1 = GetNearestSpeedThresholdString(sVar1,desiredSpeed);
   if (sVar1 != 0) {
-    Scr_AddConstString(param_1,sVar1);
+    Scr_AddConstString(scrContext,sVar1);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -4454,27 +4460,27 @@ void __cdecl AIScr_GetNearestSpeedThresholdName(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AICommonWrapper::Setup(AICommonWrapper *this,gentity_s *param_1)
+void __thiscall AICommonWrapper::Setup(AICommonWrapper *this,gentity_s *ent)
 
 {
   int iVar1;
-  ai_agent_t *paVar2;
-  bot_data_t *pbVar3;
+  ai_agent_t *pAI;
+  bot_data_t *pbVar2;
   AIBotInterface *this_00;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
     return;
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (ent->sentient == (sentient_s *)0x0) {
     return;
   }
-  if (param_1->sentient->ai == (ai_common_t *)0x0) {
+  if (ent->sentient->ai == (ai_common_t *)0x0) {
     return;
   }
-  if (param_1->agent == (gagent_s *)0x0) {
-    if (param_1->actor != (actor_s *)0x0) {
-      if (param_1->actor->_padding_ != 0) {
-        AIActorInterface::SetActor(&this->m_actorInterface,param_1->actor);
+  if (ent->agent == (gagent_s *)0x0) {
+    if (ent->actor != (actor_s *)0x0) {
+      if (ent->actor->_padding_ != 0) {
+        AIActorInterface::SetActor(&this->m_actorInterface,ent->actor);
         this->m_pAI = (AICommonInterface *)this;
         return;
       }
@@ -4482,11 +4488,11 @@ void __thiscall AICommonWrapper::Setup(AICommonWrapper *this,gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x102,
                          ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo != nullptr )","%s");
     }
-    pbVar3 = Bot_GetEntityData(param_1);
-    if (pbVar3 == (bot_data_t *)0x0) {
+    pbVar2 = Bot_GetEntityData(ent);
+    if (pbVar2 == (bot_data_t *)0x0) {
       return;
     }
-    if ((pbVar3->field1_0x8).botInfo._padding_ == 0) {
+    if ((pbVar2->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x10b,
                          ASSERT_TYPE_ASSERT,"( botData->botInfo.sentientInfo != nullptr )","%s");
@@ -4494,43 +4500,43 @@ void __thiscall AICommonWrapper::Setup(AICommonWrapper *this,gentity_s *param_1)
     this_00 = &this->m_botInterface;
   }
   else {
-    iVar1 = SV_Agent_IsScripted((int)(param_1->s).number);
+    iVar1 = SV_Agent_IsScripted((int)(ent->s).number);
     if (iVar1 != 0) {
-      paVar2 = AIAgentInterface::GetScriptedAgentInfo(param_1);
-      if (paVar2 == (ai_agent_t *)0x0) {
+      pAI = AIAgentInterface::GetScriptedAgentInfo(ent);
+      if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0xf0,
                            ASSERT_TYPE_ASSERT,"( pAgentInfo )","%s");
       }
-      if (paVar2->_padding_ == 0) {
+      if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0xf1,
                            ASSERT_TYPE_ASSERT,"( pAgentInfo->sentientInfo != nullptr )","%s");
       }
       this_00 = (AIBotInterface *)&this->m_newAgentInterface;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)this_00,paVar2);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)this_00,pAI);
       goto LAB_140c813f5;
     }
-    iVar1 = SV_IsAgentBot((int)(param_1->s).number);
+    iVar1 = SV_IsAgentBot((int)(ent->s).number);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0xf8,
                          ASSERT_TYPE_ASSERT,"(SV_IsAgentBot( ent->s.number ))","%s");
     }
-    pbVar3 = Agent_GetBotDataForEnt(param_1);
-    if (pbVar3 == (bot_data_t *)0x0) {
+    pbVar2 = Agent_GetBotDataForEnt(ent);
+    if (pbVar2 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0xfa,
                          ASSERT_TYPE_ASSERT,"( botData )","%s");
     }
-    if ((pbVar3->field1_0x8).botInfo._padding_ == 0) {
+    if ((pbVar2->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0xfb,
                          ASSERT_TYPE_ASSERT,"( botData->botInfo.sentientInfo != nullptr )","%s");
     }
     this_00 = (AIBotInterface *)&this->m_botAgentInterface;
   }
-  AIBotInterface::SetBot(this_00,&(pbVar3->field1_0x8).botInfo);
+  AIBotInterface::SetBot(this_00,&(pbVar2->field1_0x8).botInfo);
 LAB_140c813f5:
   this->m_pAI = (AICommonInterface *)this_00;
   return;
@@ -4546,20 +4552,20 @@ LAB_140c813f5:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetNextLowestSpeedThresholdString(scrContext_t *param_1)
+void __cdecl AIScr_GetNextLowestSpeedThresholdString(scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
-  float fVar2;
+  float desiredSpeed;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  fVar2 = Scr_GetFloat(param_1,1);
-  sVar1 = GetNextLowestSpeedThresholdName(sVar1,fVar2);
+  sVar1 = Scr_GetConstString(scrContext,0);
+  desiredSpeed = Scr_GetFloat(scrContext,1);
+  sVar1 = GetNextLowestSpeedThresholdName(sVar1,desiredSpeed);
   if (sVar1 != 0) {
-    Scr_AddConstString(param_1,sVar1);
+    Scr_AddConstString(scrContext,sVar1);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -4573,24 +4579,25 @@ void __cdecl AIScr_GetNextLowestSpeedThresholdString(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetAnimSpeedBetweenThresholds(scrContext_t *param_1)
+void __cdecl AIScr_GetAnimSpeedBetweenThresholds(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
-  float fVar4;
+  scr_string_t archetypeName;
+  scr_string_t firstThresholdName;
+  scr_string_t secondThresholdName;
+  float fVar1;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = Scr_GetConstString(param_1,1);
-  sVar3 = Scr_GetConstString(param_1,2);
-  fVar4 = Scr_GetFloat(param_1,3);
-  fVar4 = GetAnimSpeedBetweenThresholdEntries(sVar1,sVar2,sVar3,fVar4);
-  if (fVar4 < 0.0) {
-    Scr_AddUndefined(param_1);
+  archetypeName = Scr_GetConstString(scrContext,0);
+  firstThresholdName = Scr_GetConstString(scrContext,1);
+  secondThresholdName = Scr_GetConstString(scrContext,2);
+  fVar1 = Scr_GetFloat(scrContext,3);
+  fVar1 = GetAnimSpeedBetweenThresholdEntries
+                    (archetypeName,firstThresholdName,secondThresholdName,fVar1);
+  if (fVar1 < 0.0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    Scr_AddFloat(param_1,fVar4);
+    Scr_AddFloat(scrContext,fVar1);
   }
   return;
 }
@@ -4608,54 +4615,54 @@ void __cdecl AIScr_GetAnimSpeedBetweenThresholds(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetCoverAngleLimits(scrContext_t *param_1)
+void __cdecl AIScr_GetCoverAngleLimits(scrContext_t *scrContext)
 
 {
   ushort uVar1;
   scr_string_t sVar2;
   pathnode_t *this;
-  char *pcVar3;
-  float *pfVar4;
-  uint uVar5;
-  ushort uVar6;
-  int iVar7;
-  ai_stance_e aVar8;
+  char *error;
+  float *pfVar3;
+  uint uVar4;
+  ushort nodeType;
+  int iVar5;
+  ai_stance_e coverStance;
   undefined1 auStack_58 [32];
   int local_38 [2];
   vec3_t local_30;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  this = Scr_GetPathnode(param_1,0);
-  sVar2 = Scr_GetConstString(param_1,1);
-  aVar8 = STANCE_ANY;
+  this = Scr_GetPathnode(scrContext,0);
+  sVar2 = Scr_GetConstString(scrContext,1);
+  coverStance = STANCE_ANY;
   if (sVar2 == scr_const.stand) {
-    aVar8 = STANCE_STAND;
+    coverStance = STANCE_STAND;
   }
-  iVar7 = 0;
+  iVar5 = 0;
   local_38[0] = 0;
   uVar1 = (this->constant).type;
-  uVar6 = uVar1;
+  nodeType = uVar1;
   if (uVar1 == 0x1f) {
-    uVar6 = (this->dynamic).field4_0x1e.coverMultiType;
+    nodeType = (this->dynamic).field4_0x1e.coverMultiType;
   }
-  uVar5 = 1 << ((byte)uVar1 & 0x1f);
-  if (((uVar5 & 0x1e300000) != 0) || ((uVar5 >> 0x16 & 1) != 0)) {
+  uVar4 = 1 << ((byte)uVar1 & 0x1f);
+  if (((uVar4 & 0x1e300000) != 0) || ((uVar4 >> 0x16 & 1) != 0)) {
     pathnode_t::GetPos(this,&local_30);
     vtos(&local_30);
     Path_ConvertNodeToIndex(this);
-    pcVar3 = va("Cannot get cover angle limits for 3D node %d at %s");
-    Scr_Error(COM_ERR_5903,param_1,pcVar3);
+    error = va("Cannot get cover angle limits for 3D node %d at %s");
+    Scr_Error(COM_ERR_5903,scrContext,error);
   }
-  pfVar4 = GetCoverAngleLimits(uVar6,aVar8,local_38);
-  Scr_MakeArray(param_1);
+  pfVar3 = GetCoverAngleLimits(nodeType,coverStance,local_38);
+  Scr_MakeArray(scrContext);
   if (0 < local_38[0]) {
     do {
-      Scr_AddFloat(param_1,*pfVar4);
-      Scr_AddArray(param_1);
-      iVar7 = iVar7 + 1;
-      pfVar4 = pfVar4 + 1;
-    } while (iVar7 < local_38[0]);
+      Scr_AddFloat(scrContext,*pfVar3);
+      Scr_AddArray(scrContext);
+      iVar5 = iVar5 + 1;
+      pfVar3 = pfVar3 + 1;
+    } while (iVar5 < local_38[0]);
   }
   return;
 }
@@ -4670,7 +4677,7 @@ void __cdecl AIScr_GetCoverAngleLimits(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_Get3DCoverAngleLimits(scrContext_t *param_1)
+void __cdecl AIScr_Get3DCoverAngleLimits(scrContext_t *scrContext)
 
 {
   pathnode_t *ppVar1;
@@ -4678,15 +4685,15 @@ void __cdecl AIScr_Get3DCoverAngleLimits(scrContext_t *param_1)
   int iVar3;
   int local_res10 [2];
   
-  ppVar1 = Scr_GetPathnode(param_1,0);
+  ppVar1 = Scr_GetPathnode(scrContext,0);
   iVar3 = 0;
   local_res10[0] = 0;
   pfVar2 = Get3DCoverAngleLimits((ppVar1->constant).type,local_res10);
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   if (0 < local_res10[0]) {
     do {
-      Scr_AddFloat(param_1,*pfVar2);
-      Scr_AddArray(param_1);
+      Scr_AddFloat(scrContext,*pfVar2);
+      Scr_AddArray(scrContext);
       iVar3 = iVar3 + 1;
       pfVar2 = pfVar2 + 1;
     } while (iVar3 < local_res10[0]);
@@ -4704,26 +4711,26 @@ void __cdecl AIScr_Get3DCoverAngleLimits(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_GetCoverCrouchAngleLimits(scrContext_t *param_1)
+void __cdecl AIScr_GetCoverCrouchAngleLimits(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  float *pfVar2;
-  int iVar3;
+  scr_string_t nodeType;
+  float *pfVar1;
+  int iVar2;
   int local_res10 [2];
   
-  sVar1 = Scr_GetConstLowercaseString(param_1,0);
-  iVar3 = 0;
+  nodeType = Scr_GetConstLowercaseString(scrContext,0);
+  iVar2 = 0;
   local_res10[0] = 0;
-  pfVar2 = GetCoverCrouchAngleLimits(sVar1,local_res10);
-  Scr_MakeArray(param_1);
+  pfVar1 = GetCoverCrouchAngleLimits(nodeType,local_res10);
+  Scr_MakeArray(scrContext);
   if (0 < local_res10[0]) {
     do {
-      Scr_AddFloat(param_1,*pfVar2);
-      Scr_AddArray(param_1);
-      iVar3 = iVar3 + 1;
-      pfVar2 = pfVar2 + 1;
-    } while (iVar3 < local_res10[0]);
+      Scr_AddFloat(scrContext,*pfVar1);
+      Scr_AddArray(scrContext);
+      iVar2 = iVar2 + 1;
+      pfVar1 = pfVar1 + 1;
+    } while (iVar2 < local_res10[0]);
   }
   return;
 }
@@ -4740,41 +4747,41 @@ void __cdecl AIScr_GetCoverCrouchAngleLimits(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetAngleIndices(scrContext_t *param_1)
+void __cdecl GScr_GetAngleIndices(scrContext_t *scrContext)
 
 {
   uint uVar1;
   ulonglong uVar2;
-  float fVar3;
+  float threshold;
   undefined1 extraout_var [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float angle;
+  undefined1 auVar3 [64];
   undefined1 auStack_58 [32];
   uint local_38 [2];
   int local_30 [4];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  auVar5._0_4_ = Scr_GetFloat(param_1,0);
-  auVar5._4_60_ = extraout_var;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  uVar1 = Scr_GetNumParam(param_1);
-  fVar4 = auVar5._0_4_;
+  auVar3._0_4_ = Scr_GetFloat(scrContext,0);
+  auVar3._4_60_ = extraout_var;
+  auVar3 = ZEXT1664(auVar3._0_16_);
+  uVar1 = Scr_GetNumParam(scrContext);
+  angle = auVar3._0_4_;
   if (uVar1 == 2) {
-    fVar3 = Scr_GetFloat(param_1,1);
-    fVar4 = auVar5._0_4_;
+    threshold = Scr_GetFloat(scrContext,1);
+    angle = auVar3._0_4_;
   }
   else {
-    fVar3 = 10.0;
+    threshold = 10.0;
   }
   uVar2 = 0;
   local_38[0] = 0;
-  G_GetAngleIndices(fVar4,fVar3,local_30,local_38);
-  Scr_MakeArray(param_1);
+  G_GetAngleIndices(angle,threshold,local_30,local_38);
+  Scr_MakeArray(scrContext);
   if (local_38[0] != 0) {
     do {
-      Scr_AddInt(param_1,local_30[uVar2]);
-      Scr_AddArray(param_1);
+      Scr_AddInt(scrContext,local_30[uVar2]);
+      Scr_AddArray(scrContext);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < local_38[0]);
@@ -4792,30 +4799,30 @@ void __cdecl GScr_GetAngleIndices(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetAngleIndex(scrContext_t *param_1)
+void __cdecl GScr_GetAngleIndex(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  int iVar2;
-  float fVar3;
+  int value;
+  float threshold;
   undefined1 extraout_var [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float angle;
+  undefined1 auVar2 [64];
   
-  auVar5._0_4_ = Scr_GetFloat(param_1,0);
-  auVar5._4_60_ = extraout_var;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  uVar1 = Scr_GetNumParam(param_1);
-  fVar4 = auVar5._0_4_;
+  auVar2._0_4_ = Scr_GetFloat(scrContext,0);
+  auVar2._4_60_ = extraout_var;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  uVar1 = Scr_GetNumParam(scrContext);
+  angle = auVar2._0_4_;
   if (uVar1 == 2) {
-    fVar3 = Scr_GetFloat(param_1,1);
-    fVar4 = auVar5._0_4_;
+    threshold = Scr_GetFloat(scrContext,1);
+    angle = auVar2._0_4_;
   }
   else {
-    fVar3 = 10.0;
+    threshold = 10.0;
   }
-  iVar2 = G_GetAngleIndex(fVar4,fVar3);
-  Scr_AddInt(param_1,iVar2);
+  value = G_GetAngleIndex(angle,threshold);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -4830,7 +4837,7 @@ void __cdecl GScr_GetAngleIndex(scrContext_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl HasRoomToPlayPeekout(pathnode_t *param_1,scr_string_t *param_2)
+bool __cdecl HasRoomToPlayPeekout(pathnode_t *pNode,scr_string_t *dir)
 
 {
   ushort uVar1;
@@ -4844,21 +4851,21 @@ bool __cdecl HasRoomToPlayPeekout(pathnode_t *param_1,scr_string_t *param_2)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_c8;
-  pathnode_t::GetForward(param_1,local_a8);
-  uVar1 = (param_1->constant).totalLinkCount;
+  pathnode_t::GetForward(pNode,local_a8);
+  uVar1 = (pNode->constant).totalLinkCount;
   uVar6 = 0;
   if (uVar1 != 0) {
     do {
-      uVar2 = (param_1->constant).Links[uVar6].nodeNum;
-      fVar3 = pathData.nodes[uVar2].constant.vLocalOrigin.v[0] -
-              (param_1->constant).vLocalOrigin.v[0];
-      fVar4 = pathData.nodes[uVar2].constant.vLocalOrigin.v[1] -
-              (param_1->constant).vLocalOrigin.v[1];
-      fVar5 = pathData.nodes[uVar2].constant.vLocalOrigin.v[2] -
-              (param_1->constant).vLocalOrigin.v[2];
+      uVar2 = (pNode->constant).Links[uVar6].nodeNum;
+      fVar3 = pathData.nodes[uVar2].constant.vLocalOrigin.v[0] - (pNode->constant).vLocalOrigin.v[0]
+      ;
+      fVar4 = pathData.nodes[uVar2].constant.vLocalOrigin.v[1] - (pNode->constant).vLocalOrigin.v[1]
+      ;
+      fVar5 = pathData.nodes[uVar2].constant.vLocalOrigin.v[2] - (pNode->constant).vLocalOrigin.v[2]
+      ;
       if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < 8836.0) &&
          (((fVar3 = (float)local_a8[0]._0_4_ * fVar4 - (float)local_a8[0]._4_4_ * fVar3, 0.0 < fVar3
-           && (*param_2 == scr_const.left)) || ((fVar3 < 0.0 && (*param_2 == scr_const.right)))))) {
+           && (*dir == scr_const.left)) || ((fVar3 < 0.0 && (*dir == scr_const.right)))))) {
         return false;
       }
       uVar6 = uVar6 + 1;
@@ -4877,22 +4884,22 @@ bool __cdecl HasRoomToPlayPeekout(pathnode_t *param_1,scr_string_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_HasRoomToPlayPeekout(scrContext_t *param_1)
+void __cdecl GScr_HasRoomToPlayPeekout(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
-  uint uVar3;
+  pathnode_t *pNode;
+  uint value;
   scr_string_t local_res10 [6];
   
-  ppVar2 = Scr_GetPathnode(param_1,0);
-  uVar3 = 1;
-  if ((ppVar2->constant).totalLinkCount != 0) {
-    local_res10[0] = Scr_GetConstString(param_1,1);
-    bVar1 = HasRoomToPlayPeekout(ppVar2,local_res10);
-    uVar3 = (uint)bVar1;
+  pNode = Scr_GetPathnode(scrContext,0);
+  value = 1;
+  if ((pNode->constant).totalLinkCount != 0) {
+    local_res10[0] = Scr_GetConstString(scrContext,1);
+    bVar1 = HasRoomToPlayPeekout(pNode,local_res10);
+    value = (uint)bVar1;
   }
-  Scr_AddBool(param_1,uVar3);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -4906,7 +4913,7 @@ void __cdecl GScr_HasRoomToPlayPeekout(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl GetVectorArray(scrContext_t *param_1,int param_2,vec3_t *param_3,int param_4)
+int __cdecl GetVectorArray(scrContext_t *scrContext,int argIdx,vec3_t *pVecArray,int maxNumVecs)
 
 {
   VariableType VVar1;
@@ -4918,44 +4925,44 @@ int __cdecl GetVectorArray(scrContext_t *param_1,int param_2,vec3_t *param_3,int
   VariableUnion local_28;
   byte local_20;
   
-  if (param_3 == (vec3_t *)0x0) {
+  if (pVecArray == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(pVecArray)","%s");
   }
-  if (0 < param_4) {
+  if (0 < maxNumVecs) {
     iVar5 = 0;
-    VVar1 = Scr_GetPointerType(param_1,param_2);
+    VVar1 = Scr_GetPointerType(scrContext,argIdx);
     if (VVar1 != VAR_ARRAY) {
       pcVar4 = va("arg %d expecting array.");
-      Scr_Error(COM_ERR_3811,param_1,pcVar4);
+      Scr_Error(COM_ERR_3811,scrContext,pcVar4);
     }
-    uVar2 = Scr_GetObject(param_1,param_2);
-    uVar3 = GetArraySize(param_1,uVar2);
-    if (param_4 < (int)uVar3) {
+    uVar2 = Scr_GetObject(scrContext,argIdx);
+    uVar3 = GetArraySize(scrContext,uVar2);
+    if (maxNumVecs < (int)uVar3) {
       pcVar4 = va("exceeded max number of points (%d)");
-      Scr_Error(COM_ERR_3812,param_1,pcVar4);
+      Scr_Error(COM_ERR_3812,scrContext,pcVar4);
     }
     if (uVar3 == 0) {
       iVar5 = 0;
     }
     else {
-      uVar2 = FindFirstSibling(param_1,uVar2);
+      uVar2 = FindFirstSibling(scrContext,uVar2);
       if (uVar2 != 0) {
-        pfVar6 = param_3->v + 2;
+        pfVar6 = pVecArray->v + 2;
         do {
-          Scr_EvalVariable_Out(param_1,uVar2,(VariableValue *)&local_28);
+          Scr_EvalVariable_Out(scrContext,uVar2,(VariableValue *)&local_28);
           if (local_20 != 4) {
             pcVar4 = va("element %d in array is not a valid vector.");
-            Scr_Error(COM_ERR_3813,param_1,pcVar4);
+            Scr_Error(COM_ERR_3813,scrContext,pcVar4);
           }
           pfVar6[-2] = *local_28.vectorValue;
           pfVar6[-1] = *(float *)((longlong)&((local_28.stackValue)->codePos).field0_0x0 + 4);
           *pfVar6 = *(float *)&(local_28.stackValue)->size;
-          RemoveRefToValue(param_1,(uint)local_20,local_28);
+          RemoveRefToValue(scrContext,(uint)local_20,local_28);
           iVar5 = iVar5 + 1;
           pfVar6 = pfVar6 + 3;
-          uVar2 = FindNextSibling(param_1,uVar2);
+          uVar2 = FindNextSibling(scrContext,uVar2);
         } while (uVar2 != 0);
       }
     }
@@ -4990,15 +4997,15 @@ int __cdecl GetVectorArray(scrContext_t *param_1,int param_2,vec3_t *param_3,int
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_FindClosestLOSPointWithinVolume(scrContext_t *param_1)
+void __cdecl AIScr_FindClosestLOSPointWithinVolume(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  tacpoint_t *ptVar5;
-  float fVar6;
+  int numIgnoreVecs;
+  gentity_s *pVolume;
+  tacpoint_t *ptVar3;
+  float ignoreRadius;
   undefined1 auStackY_678 [32];
   vec3_t local_648;
   vec3_t local_638;
@@ -5007,35 +5014,35 @@ void __cdecl AIScr_FindClosestLOSPointWithinVolume(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_678;
-  pgVar4 = GScr_GetEntity(0);
-  iVar3 = 1;
-  Scr_GetVector(param_1,1,&local_638);
-  ptVar5 = TacGraph_FindClosestPoint(&local_638);
-  if (ptVar5 == (tacpoint_t *)0x0) {
+  pVolume = GScr_GetEntity(0);
+  numIgnoreVecs = 1;
+  Scr_GetVector(scrContext,1,&local_638);
+  ptVar3 = TacGraph_FindClosestPoint(&local_638);
+  if (ptVar3 == (tacpoint_t *)0x0) {
     return;
   }
-  Scr_GetVector(param_1,2,&local_648);
-  uVar2 = Scr_GetNumParam(param_1);
-  if ((3 < (int)uVar2) && (VVar1 = Scr_GetType(param_1,3), VVar1 != VAR_UNDEFINED)) {
-    VVar1 = Scr_GetType(param_1,3);
+  Scr_GetVector(scrContext,2,&local_648);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if ((3 < (int)uVar2) && (VVar1 = Scr_GetType(scrContext,3), VVar1 != VAR_UNDEFINED)) {
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 == VAR_VECTOR) {
-      Scr_GetVector(param_1,3,local_618);
+      Scr_GetVector(scrContext,3,local_618);
     }
     else {
-      iVar3 = GetVectorArray(param_1,3,local_618,0x80);
+      numIgnoreVecs = GetVectorArray(scrContext,3,local_618,0x80);
     }
-    fVar6 = Scr_GetFloat(param_1,4);
-    if (iVar3 != 0) {
-      ptVar5 = TacGraph_FindClosestPointWithVisWithinVolumeIgnorePoints
-                         (pgVar4,&local_648,ptVar5,local_618,iVar3,fVar6);
+    ignoreRadius = Scr_GetFloat(scrContext,4);
+    if (numIgnoreVecs != 0) {
+      ptVar3 = TacGraph_FindClosestPointWithVisWithinVolumeIgnorePoints
+                         (pVolume,&local_648,ptVar3,local_618,numIgnoreVecs,ignoreRadius);
       goto LAB_140c62adc;
     }
   }
-  ptVar5 = TacGraph_FindClosestPointWithVisWithinVolume(pgVar4,&local_648,ptVar5);
+  ptVar3 = TacGraph_FindClosestPointWithVisWithinVolume(pVolume,&local_648,ptVar3);
 LAB_140c62adc:
-  if (ptVar5 != (tacpoint_t *)0x0) {
-    TacGraph_GetApproxGroundPosForPoint(ptVar5,&local_628);
-    Scr_AddVector(param_1,local_628.v);
+  if (ptVar3 != (tacpoint_t *)0x0) {
+    TacGraph_GetApproxGroundPosForPoint(ptVar3,&local_628);
+    Scr_AddVector(scrContext,local_628.v);
   }
   return;
 }
@@ -5052,15 +5059,15 @@ LAB_140c62adc:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_FindClosestLOSPointWithinRadius(scrContext_t *param_1)
+void __cdecl AIScr_FindClosestLOSPointWithinRadius(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
-  tacpoint_t *ptVar4;
-  float fVar5;
-  float fVar6;
+  int numIgnoreVecs;
+  tacpoint_t *ptVar3;
+  float radius;
+  float ignoreRadius;
   undefined1 auStackY_3a8 [32];
   vec3_t local_368;
   vec3_t local_358;
@@ -5070,36 +5077,36 @@ void __cdecl AIScr_FindClosestLOSPointWithinRadius(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  Scr_GetVector(param_1,0,&local_358);
-  iVar3 = 1;
-  fVar5 = Scr_GetFloat(param_1,1);
-  Scr_GetVector(param_1,2,&local_348);
-  ptVar4 = TacGraph_FindClosestPoint(&local_348);
-  if (ptVar4 == (tacpoint_t *)0x0) {
+  Scr_GetVector(scrContext,0,&local_358);
+  numIgnoreVecs = 1;
+  radius = Scr_GetFloat(scrContext,1);
+  Scr_GetVector(scrContext,2,&local_348);
+  ptVar3 = TacGraph_FindClosestPoint(&local_348);
+  if (ptVar3 == (tacpoint_t *)0x0) {
     return;
   }
-  Scr_GetVector(param_1,3,&local_368);
-  uVar2 = Scr_GetNumParam(param_1);
-  if ((4 < (int)uVar2) && (VVar1 = Scr_GetType(param_1,4), VVar1 != VAR_UNDEFINED)) {
-    VVar1 = Scr_GetType(param_1,4);
+  Scr_GetVector(scrContext,3,&local_368);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if ((4 < (int)uVar2) && (VVar1 = Scr_GetType(scrContext,4), VVar1 != VAR_UNDEFINED)) {
+    VVar1 = Scr_GetType(scrContext,4);
     if (VVar1 == VAR_VECTOR) {
-      Scr_GetVector(param_1,4,local_328);
+      Scr_GetVector(scrContext,4,local_328);
     }
     else {
-      iVar3 = GetVectorArray(param_1,4,local_328,0x40);
+      numIgnoreVecs = GetVectorArray(scrContext,4,local_328,0x40);
     }
-    fVar6 = Scr_GetFloat(param_1,5);
-    if (iVar3 != 0) {
-      ptVar4 = TacGraph_FindClosestPointWithVisWithinRadiusIgnorePoints
-                         (&local_358,fVar5,&local_368,ptVar4,local_328,iVar3,fVar6);
+    ignoreRadius = Scr_GetFloat(scrContext,5);
+    if (numIgnoreVecs != 0) {
+      ptVar3 = TacGraph_FindClosestPointWithVisWithinRadiusIgnorePoints
+                         (&local_358,radius,&local_368,ptVar3,local_328,numIgnoreVecs,ignoreRadius);
       goto LAB_140c62cac;
     }
   }
-  ptVar4 = TacGraph_FindClosestPointWithVisWithinRadius(&local_358,fVar5,&local_368,ptVar4);
+  ptVar3 = TacGraph_FindClosestPointWithVisWithinRadius(&local_358,radius,&local_368,ptVar3);
 LAB_140c62cac:
-  if (ptVar4 != (tacpoint_t *)0x0) {
-    TacGraph_GetApproxGroundPosForPoint(ptVar4,&local_338);
-    Scr_AddVector(param_1,local_338.v);
+  if (ptVar3 != (tacpoint_t *)0x0) {
+    TacGraph_GetApproxGroundPosForPoint(ptVar3,&local_338);
+    Scr_AddVector(scrContext,local_338.v);
   }
   return;
 }
@@ -5128,15 +5135,15 @@ LAB_140c62cac:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_FindClosestNonLOSPointWithinVolume(scrContext_t *param_1)
+void __cdecl AIScr_FindClosestNonLOSPointWithinVolume(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  tacpoint_t *ptVar5;
-  float fVar6;
+  int numIgnoreVecs;
+  gentity_s *pVolume;
+  tacpoint_t *ptVar3;
+  float fVar4;
   undefined1 auStackY_528 [32];
   vec3_t local_4f8;
   vec3_t local_4e8;
@@ -5146,61 +5153,61 @@ void __cdecl AIScr_FindClosestNonLOSPointWithinVolume(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_528;
-  fVar6 = -1.0;
-  pgVar4 = GScr_GetEntity(0);
-  Scr_GetVector(param_1,1,&local_4e8);
-  ptVar5 = TacGraph_FindClosestPoint(&local_4e8);
-  if (ptVar5 != (tacpoint_t *)0x0) {
-    Scr_GetVector(param_1,2,&local_4f8);
-    uVar2 = Scr_GetNumParam(param_1);
-    iVar3 = 0;
+  fVar4 = -1.0;
+  pVolume = GScr_GetEntity(0);
+  Scr_GetVector(scrContext,1,&local_4e8);
+  ptVar3 = TacGraph_FindClosestPoint(&local_4e8);
+  if (ptVar3 != (tacpoint_t *)0x0) {
+    Scr_GetVector(scrContext,2,&local_4f8);
+    uVar2 = Scr_GetNumParam(scrContext);
+    numIgnoreVecs = 0;
     if (3 < (int)uVar2) {
-      VVar1 = Scr_GetType(param_1,3);
-      iVar3 = 0;
+      VVar1 = Scr_GetType(scrContext,3);
+      numIgnoreVecs = 0;
       if (VVar1 != VAR_UNDEFINED) {
         if ((int)uVar2 < 5) {
-          Scr_Error(COM_ERR_3814,param_1,"ignore points specified without providing radius.");
+          Scr_Error(COM_ERR_3814,scrContext,"ignore points specified without providing radius.");
         }
-        fVar6 = Scr_GetFloat(param_1,4);
-        if (fVar6 <= 0.0) {
-          Scr_Error(COM_ERR_3815,param_1,"ignore radius must be > 0");
+        fVar4 = Scr_GetFloat(scrContext,4);
+        if (fVar4 <= 0.0) {
+          Scr_Error(COM_ERR_3815,scrContext,"ignore radius must be > 0");
         }
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 == VAR_VECTOR) {
-          Scr_GetVector(param_1,3,local_4b8);
-          iVar3 = 1;
+          Scr_GetVector(scrContext,3,local_4b8);
+          numIgnoreVecs = 1;
         }
         else {
-          iVar3 = GetVectorArray(param_1,3,local_4b8,0x60);
+          numIgnoreVecs = GetVectorArray(scrContext,3,local_4b8,0x60);
         }
       }
     }
     if ((int)uVar2 < 6) {
-      if (iVar3 < 1) {
-        ptVar5 = TacGraph_FindClosestPointWithoutVisWithinVolume(pgVar4,&local_4f8,ptVar5);
+      if (numIgnoreVecs < 1) {
+        ptVar3 = TacGraph_FindClosestPointWithoutVisWithinVolume(pVolume,&local_4f8,ptVar3);
       }
       else {
-        ptVar5 = TacGraph_FindClosestPointWithoutVisWithinVolumeIgnorePoints
-                           (pgVar4,&local_4f8,ptVar5,local_4b8,iVar3,fVar6);
+        ptVar3 = TacGraph_FindClosestPointWithoutVisWithinVolumeIgnorePoints
+                           (pVolume,&local_4f8,ptVar3,local_4b8,numIgnoreVecs,fVar4);
       }
     }
     else {
       if ((int)uVar2 < 7) {
-        Scr_Error(COM_ERR_3816,param_1,"direction specified without providing weight.");
+        Scr_Error(COM_ERR_3816,scrContext,"direction specified without providing weight.");
       }
-      Scr_GetVector(param_1,5,&local_4d8);
-      fVar6 = Scr_GetFloat(param_1,6);
-      if (0 < iVar3) {
-        Scr_Error(COM_ERR_3817,param_1,
+      Scr_GetVector(scrContext,5,&local_4d8);
+      fVar4 = Scr_GetFloat(scrContext,6);
+      if (0 < numIgnoreVecs) {
+        Scr_Error(COM_ERR_3817,scrContext,
                   "no one was using this function, so did not bother implementing an ignorepoints version."
                  );
       }
-      ptVar5 = TacGraph_FindClosestPointWithoutVisNearConeWithinVolume
-                         (pgVar4,&local_4f8,ptVar5,&local_4d8,fVar6);
+      ptVar3 = TacGraph_FindClosestPointWithoutVisNearConeWithinVolume
+                         (pVolume,&local_4f8,ptVar3,&local_4d8,fVar4);
     }
-    if (ptVar5 != (tacpoint_t *)0x0) {
-      TacGraph_GetApproxGroundPosForPoint(ptVar5,&local_4c8);
-      Scr_AddVector(param_1,local_4c8.v);
+    if (ptVar3 != (tacpoint_t *)0x0) {
+      TacGraph_GetApproxGroundPosForPoint(ptVar3,&local_4c8);
+      Scr_AddVector(scrContext,local_4c8.v);
     }
   }
   return;
@@ -5218,15 +5225,15 @@ void __cdecl AIScr_FindClosestNonLOSPointWithinVolume(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_FindClosestNonLOSPointWithinRadius(scrContext_t *param_1)
+void __cdecl AIScr_FindClosestNonLOSPointWithinRadius(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
-  tacpoint_t *ptVar4;
-  float fVar5;
-  float fVar6;
+  int numIgnoreVecs;
+  tacpoint_t *ptVar3;
+  float radius;
+  float fVar4;
   undefined1 auStackY_3c8 [32];
   vec3_t local_388;
   vec3_t local_378;
@@ -5237,60 +5244,60 @@ void __cdecl AIScr_FindClosestNonLOSPointWithinRadius(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_3c8;
-  fVar6 = -1.0;
-  Scr_GetVector(param_1,0,&local_378);
-  fVar5 = Scr_GetFloat(param_1,1);
-  Scr_GetVector(param_1,2,&local_368);
-  ptVar4 = TacGraph_FindClosestPoint(&local_368);
-  if (ptVar4 != (tacpoint_t *)0x0) {
-    Scr_GetVector(param_1,3,&local_388);
-    uVar2 = Scr_GetNumParam(param_1);
-    iVar3 = 0;
+  fVar4 = -1.0;
+  Scr_GetVector(scrContext,0,&local_378);
+  radius = Scr_GetFloat(scrContext,1);
+  Scr_GetVector(scrContext,2,&local_368);
+  ptVar3 = TacGraph_FindClosestPoint(&local_368);
+  if (ptVar3 != (tacpoint_t *)0x0) {
+    Scr_GetVector(scrContext,3,&local_388);
+    uVar2 = Scr_GetNumParam(scrContext);
+    numIgnoreVecs = 0;
     if (4 < (int)uVar2) {
-      VVar1 = Scr_GetType(param_1,4);
-      iVar3 = 0;
+      VVar1 = Scr_GetType(scrContext,4);
+      numIgnoreVecs = 0;
       if (VVar1 != VAR_UNDEFINED) {
-        fVar6 = Scr_GetFloat(param_1,5);
-        if (fVar6 <= 0.0) {
-          Scr_Error(COM_ERR_3819,param_1,"ignore radius must be > 0");
+        fVar4 = Scr_GetFloat(scrContext,5);
+        if (fVar4 <= 0.0) {
+          Scr_Error(COM_ERR_3819,scrContext,"ignore radius must be > 0");
         }
-        VVar1 = Scr_GetType(param_1,4);
+        VVar1 = Scr_GetType(scrContext,4);
         if (VVar1 == VAR_VECTOR) {
-          Scr_GetVector(param_1,4,local_338);
-          iVar3 = 1;
+          Scr_GetVector(scrContext,4,local_338);
+          numIgnoreVecs = 1;
         }
         else {
-          iVar3 = GetVectorArray(param_1,4,local_338,0x40);
+          numIgnoreVecs = GetVectorArray(scrContext,4,local_338,0x40);
         }
       }
     }
     if ((int)uVar2 < 7) {
-      if (iVar3 < 1) {
-        ptVar4 = TacGraph_FindClosestPointWithoutVisWithinRadius(&local_378,fVar5,&local_388,ptVar4)
-        ;
+      if (numIgnoreVecs < 1) {
+        ptVar3 = TacGraph_FindClosestPointWithoutVisWithinRadius
+                           (&local_378,radius,&local_388,ptVar3);
       }
       else {
-        ptVar4 = TacGraph_FindClosestPointWithoutVisWithinRadiusIgnorePoints
-                           (&local_378,fVar5,&local_388,ptVar4,local_338,iVar3,fVar6);
+        ptVar3 = TacGraph_FindClosestPointWithoutVisWithinRadiusIgnorePoints
+                           (&local_378,radius,&local_388,ptVar3,local_338,numIgnoreVecs,fVar4);
       }
     }
     else {
       if ((int)uVar2 < 8) {
-        Scr_Error(COM_ERR_3820,param_1,"direction specified without providing weight.");
+        Scr_Error(COM_ERR_3820,scrContext,"direction specified without providing weight.");
       }
-      Scr_GetVector(param_1,6,&local_358);
-      fVar6 = Scr_GetFloat(param_1,7);
-      if (0 < iVar3) {
-        Scr_Error(COM_ERR_3821,param_1,
+      Scr_GetVector(scrContext,6,&local_358);
+      fVar4 = Scr_GetFloat(scrContext,7);
+      if (0 < numIgnoreVecs) {
+        Scr_Error(COM_ERR_3821,scrContext,
                   "no one was using this function, so did not bother implementing an ignorepoints version."
                  );
       }
-      ptVar4 = TacGraph_FindClosestPointWithoutVisNearConeWithinRadius
-                         (&local_378,fVar5,&local_388,ptVar4,&local_358,fVar6);
+      ptVar3 = TacGraph_FindClosestPointWithoutVisNearConeWithinRadius
+                         (&local_378,radius,&local_388,ptVar3,&local_358,fVar4);
     }
-    if (ptVar4 != (tacpoint_t *)0x0) {
-      TacGraph_GetApproxGroundPosForPoint(ptVar4,&local_348);
-      Scr_AddVector(param_1,local_348.v);
+    if (ptVar3 != (tacpoint_t *)0x0) {
+      TacGraph_GetApproxGroundPosForPoint(ptVar3,&local_348);
+      Scr_AddVector(scrContext,local_348.v);
     }
   }
   return;
@@ -5299,7 +5306,7 @@ void __cdecl AIScr_FindClosestNonLOSPointWithinRadius(scrContext_t *param_1)
 
 // 140C73EE0  FindBestSlice  (game/ai/ai_scr.cpp:840)
 
-int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
+int __cdecl FindBestSlice(float *results,int maxSlices,float minDist)
 
 {
   float fVar1;
@@ -5324,13 +5331,13 @@ int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
   iVar4 = -1;
   auVar14 = ZEXT1264(ZEXT812(0));
   auVar13 = ZEXT1264(ZEXT812(0));
-  pfVar8 = param_1;
-  if (0 < param_2) {
+  pfVar8 = results;
+  if (0 < maxSlices) {
     do {
       fVar1 = *pfVar8;
-      if (fVar1 <= param_3) {
-        if ((fVar1 != 0.0) || ((iVar12 == param_2 + -1 && (iVar9 <= iVar10)))) {
-          if (iVar10 == param_2) {
+      if (fVar1 <= minDist) {
+        if ((fVar1 != 0.0) || ((iVar12 == maxSlices + -1 && (iVar9 <= iVar10)))) {
+          if (iVar10 == maxSlices) {
             return -1;
           }
           bVar2 = iVar9 < iVar10;
@@ -5342,7 +5349,7 @@ int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
             auVar14 = ZEXT1664(auVar13._0_16_);
             iVar9 = iVar10;
             if (iVar4 < 0) {
-              iVar4 = iVar4 + param_2;
+              iVar4 = iVar4 + maxSlices;
             }
           }
           iVar10 = 0;
@@ -5354,8 +5361,8 @@ int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
         iVar10 = iVar10 + 1;
         auVar3 = vmaxss_avx(ZEXT416((uint)fVar1),auVar13._0_16_);
         auVar13 = ZEXT1664(auVar3);
-        if ((iVar12 == 0) && (iVar6 = param_2 + -1, iVar6 != 0)) {
-          pfVar5 = param_1 + (longlong)param_2 + -1;
+        if ((iVar12 == 0) && (iVar6 = maxSlices + -1, iVar6 != 0)) {
+          pfVar5 = results + (longlong)maxSlices + -1;
           iVar11 = 0;
           do {
             iVar11 = iVar11 + -1;
@@ -5380,7 +5387,7 @@ int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
       }
       iVar12 = iVar12 + 1;
       pfVar8 = pfVar8 + 1;
-    } while (iVar12 < param_2);
+    } while (iVar12 < maxSlices);
   }
   return iVar4;
 }
@@ -5409,21 +5416,21 @@ int __cdecl FindBestSlice(float *param_1,int param_2,float param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_FindOpenLookDir(scrContext_t *param_1)
+void __cdecl AIScr_FindOpenLookDir(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  ai_common_t *paVar5;
+  gentity_s *pEnt;
+  ai_common_t *paVar4;
   AINavigator2D *this;
-  AreaHandle *pAVar6;
-  AINavigator *pAVar7;
-  float fVar8;
+  AreaHandle *hArea;
+  AINavigator *pAVar5;
+  float fVar6;
   undefined1 extraout_var [60];
-  float fVar9;
-  undefined1 auVar10 [64];
+  float fVar7;
+  undefined1 auVar8 [64];
   undefined1 auStackY_e8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -5432,54 +5439,54 @@ void __cdecl AIScr_FindOpenLookDir(scrContext_t *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pgVar4 = (gentity_s *)0x0;
-  VVar1 = Scr_GetType(param_1,0);
+  pEnt = (gentity_s *)0x0;
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_VECTOR) {
-    Scr_GetVector(param_1,0,&local_a8);
+    Scr_GetVector(scrContext,0,&local_a8);
   }
   else {
-    pgVar4 = GScr_GetEntity(0);
+    pEnt = GScr_GetEntity(0);
   }
-  fVar8 = Scr_GetFloat(param_1,1);
-  fVar9 = 0.0;
-  auVar10 = ZEXT1264(ZEXT812(0));
-  uVar2 = Scr_GetNumParam(param_1);
-  if ((2 < uVar2) && (VVar1 = Scr_GetType(param_1,2), VVar1 != VAR_UNDEFINED)) {
-    auVar10._0_4_ = Scr_GetFloat(param_1,2);
-    auVar10._4_60_ = extraout_var;
-    auVar10 = ZEXT1664(auVar10._0_16_);
+  fVar6 = Scr_GetFloat(scrContext,1);
+  fVar7 = 0.0;
+  auVar8 = ZEXT1264(ZEXT812(0));
+  uVar2 = Scr_GetNumParam(scrContext);
+  if ((2 < uVar2) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    auVar8._0_4_ = Scr_GetFloat(scrContext,2);
+    auVar8._4_60_ = extraout_var;
+    auVar8 = ZEXT1664(auVar8._0_16_);
   }
-  if (pgVar4 == (gentity_s *)0x0) {
-    TacGraph_CalcOpenView(&local_a8,fVar8,local_88,0x10);
-    fVar8 = auVar10._0_4_;
+  if (pEnt == (gentity_s *)0x0) {
+    TacGraph_CalcOpenView(&local_a8,fVar6,local_88,0x10);
+    fVar6 = auVar8._0_4_;
   }
   else {
-    paVar5 = AI_GetAICommon(pgVar4);
-    if (paVar5 == (ai_common_t *)0x0) {
-      Scr_Error(COM_ERR_3822,param_1,"ent (arg1) was not an AI");
+    paVar4 = AI_GetAICommon(pEnt);
+    if (paVar4 == (ai_common_t *)0x0) {
+      Scr_Error(COM_ERR_3822,scrContext,"ent (arg1) was not an AI");
     }
-    pAVar7 = paVar5->pNavigator;
-    if (pAVar7 == (AINavigator *)0x0) {
-      Scr_Error(COM_ERR_3823,param_1,"AI (arg1) does not have a navigator");
-      pAVar7 = paVar5->pNavigator;
+    pAVar5 = paVar4->pNavigator;
+    if (pAVar5 == (AINavigator *)0x0) {
+      Scr_Error(COM_ERR_3823,scrContext,"AI (arg1) does not have a navigator");
+      pAVar5 = paVar4->pNavigator;
     }
-    this = (AINavigator2D *)(**(code **)(pAVar7->_padding_ + 0x250))();
+    this = (AINavigator2D *)(**(code **)(pAVar5->_padding_ + 0x250))();
     if (this == (AINavigator2D *)0x0) {
-      Scr_Error(COM_ERR_3824,param_1,"FindOpenLookDir only works with AI with 2D nav");
+      Scr_Error(COM_ERR_3824,scrContext,"FindOpenLookDir only works with AI with 2D nav");
     }
-    pAVar6 = AINavigator2D::GetCurArea(this);
-    TacGraph_CalcOpenView(&(pgVar4->r).currentOrigin,fVar8,pAVar6,local_88,0x10);
-    fVar8 = auVar10._0_4_;
+    hArea = AINavigator2D::GetCurArea(this);
+    TacGraph_CalcOpenView(&(pEnt->r).currentOrigin,fVar6,hArea,local_88,0x10);
+    fVar6 = auVar8._0_4_;
   }
-  iVar3 = FindBestSlice(local_88,0x10,fVar8);
+  iVar3 = FindBestSlice(local_88,0x10,fVar6);
   if ((iVar3 < 0) && (iVar3 = FindBestSlice(local_88,0x10,0.0), iVar3 < 0)) {
     return;
   }
   local_b8.v[1] = (float)iVar3 * 22.5 + 11.25;
-  local_b8.v[0] = fVar9;
-  local_b8.v[2] = fVar9;
+  local_b8.v[0] = fVar7;
+  local_b8.v[2] = fVar7;
   AngleVectors(&local_b8,&local_98,(vec3_t *)0x0,(vec3_t *)0x0);
-  Scr_AddVector(param_1,local_98.v);
+  Scr_AddVector(scrContext,local_98.v);
   return;
 }
 
@@ -5515,7 +5522,7 @@ void __cdecl AIScr_FindOpenLookDir(scrContext_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
+void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *scrContext)
 
 {
   AINavigator *pAVar1;
@@ -5526,22 +5533,22 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
   undefined4 uVar6;
   undefined1 uVar7;
   undefined3 uVar9;
-  VariableUnion VVar10;
-  VariableUnion VVar11;
-  VariableType VVar12;
-  bool bVar13;
-  bool bVar14;
-  uint uVar15;
-  uint uVar16;
-  char *pcVar17;
-  ai_common_t *paVar18;
+  VariableUnion u;
+  VariableUnion u_00;
+  VariableType VVar10;
+  bool bVar11;
+  bool bVar12;
+  uint uVar13;
+  uint uVar14;
+  char *error;
+  ai_common_t *paVar15;
   AINavigator2D *this;
-  AreaHandle *pAVar19;
-  ulonglong uVar20;
-  ulonglong uVar21;
-  float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  AreaHandle *rhs;
+  ulonglong uVar16;
+  ulonglong uVar17;
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auStackY_248 [32];
   undefined1 local_208 [16];
   VariableValue local_1f8;
@@ -5571,7 +5578,7 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
   local_b8.m_areaPenaltyFlags = 0xffffffff;
   local_b8.m_linkUsageFlags = 0xffffffff;
   local_b8.m_usePathSharingPenalty = false;
-  fVar22 = 0.0;
+  fVar18 = 0.0;
   local_b8.m_pathSharingPenalty = 0.0;
   local_b8.m_maxPathSharingPenalty = 0.0;
   local_b8.m_maxSearchDist = 0.0;
@@ -5580,51 +5587,51 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
   local_1d8[0] = '\0';
   local_1d8._4_4_ = -NAN;
   bfx::MultiPathGoal::MultiPathGoal(&local_1c8);
-  Scr_GetVector(param_1,1,&local_160);
-  auVar24 = ZEXT464(0xbf800000);
+  Scr_GetVector(scrContext,1,&local_160);
+  auVar20 = ZEXT464(0xbf800000);
   Nav_GetClosestVerticalPosInMostLikelySpace
             (&local_160,NAV_LAYER_DOG,-1.0,&local_b8,&local_160,&local_1c8.m_goalArea);
   local_1c8.m_goalPos.m_x = local_160.v[0];
   local_1c8.m_goalPos.m_y = local_160.v[1];
   local_1c8.m_goalPos.m_z = local_160.v[2];
-  uVar15 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar16 = GetArraySize(param_1,uVar15);
-  if (0x10 < uVar16) {
-    pcVar17 = va("Exceeded max number of elements (%d).");
-    Scr_ParamError(COM_ERR_5904,param_1,0,pcVar17);
+  uVar13 = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar14 = GetArraySize(scrContext,uVar13);
+  if (0x10 < uVar14) {
+    error = va("Exceeded max number of elements (%d).");
+    Scr_ParamError(COM_ERR_5904,scrContext,0,error);
   }
-  fVar23 = 999999.0;
-  uVar20 = 0x7ff;
+  fVar19 = 999999.0;
+  uVar16 = 0x7ff;
   bfx::AreaHandle::AreaHandle(&local_1e8);
-  uVar15 = FindFirstSibling(param_1,uVar15);
-  if (uVar15 != 0) {
+  uVar13 = FindFirstSibling(scrContext,uVar13);
+  if (uVar13 != 0) {
     do {
-      uVar21 = 0x7ff;
+      uVar17 = 0x7ff;
       local_108._0_4_ = BLOCKED_IF_ANY_MATCH;
       local_108._4_4_ = 0xffffffff;
       local_108._8_4_ = 0xffffffff;
       local_108._12_4_ = 0xffffffff;
       local_108._16_4_ = 0xffffffff;
       local_108._20_4_ = local_108._20_4_ & 0xffffff00;
-      local_108._28_4_ = fVar22;
-      local_108._24_4_ = fVar22;
-      local_108._32_4_ = fVar22;
+      local_108._28_4_ = fVar18;
+      local_108._24_4_ = fVar18;
+      local_108._32_4_ = fVar18;
       bfx::PenaltyTable::PenaltyTable((PenaltyTable *)auStack_e4);
       local_c8._12_4_ = 0;
-      bVar14 = true;
-      Scr_EvalVariable_Out(param_1,uVar15,&local_1f8);
+      bVar12 = true;
+      Scr_EvalVariable_Out(scrContext,uVar13,&local_1f8);
       if (local_1f8.type == VAR_VECTOR) {
         Nav_GetClosestVerticalPosInMostLikelySpace
                   ((vec3_t *)CONCAT44(local_1f8.u.scriptCodePosValue._4_4_,local_1f8.u.intValue),
-                   NAV_LAYER_DOG,auVar24._0_4_,&local_b8,&local_140,&local_1e8);
+                   NAV_LAYER_DOG,auVar20._0_4_,&local_b8,&local_140,&local_1e8);
         local_208._0_8_ = local_140._0_8_;
         local_208._8_4_ = local_140.v[2];
       }
       else if ((local_1f8.type == VAR_BEGIN_REF) &&
-              (VVar12 = GetObjectType(param_1,local_1f8.u.uintValue), VVar12 == VAR_ENTITY)) {
-        uVar16 = Scr_GetEntNum(param_1,local_1f8.u.uintValue);
-        uVar21 = (ulonglong)(int)uVar16;
-        if (0x7ff < uVar16) {
+              (VVar10 = GetObjectType(scrContext,local_1f8.u.uintValue), VVar10 == VAR_ENTITY)) {
+        uVar14 = Scr_GetEntNum(scrContext,local_1f8.u.uintValue);
+        uVar17 = (ulonglong)(int)uVar14;
+        if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x402,
                              ASSERT_TYPE_ASSERT,"(unsigned)( testEntNum ) < (unsigned)( ( 2048 ) )",
@@ -5635,23 +5642,23 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[uVar21].r.isInUse != g_entityIsInUse[uVar21]) {
+        if (g_entities[uVar17].r.isInUse != g_entityIsInUse[uVar17]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[uVar21] == '\0') {
+        if (g_entityIsInUse[uVar17] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x403,
                              ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( testEntNum ))","%s");
         }
-        paVar18 = AI_GetAICommon(g_entities + uVar21);
-        if ((paVar18 == (ai_common_t *)0x0) ||
-           (pAVar1 = paVar18->pNavigator, pAVar1 == (AINavigator *)0x0)) {
+        paVar15 = AI_GetAICommon(g_entities + uVar17);
+        if ((paVar15 == (ai_common_t *)0x0) ||
+           (pAVar1 = paVar15->pNavigator, pAVar1 == (AINavigator *)0x0)) {
           Nav_GetClosestVerticalPosInMostLikelySpace
-                    (&g_entities[uVar21].r.currentOrigin,NAV_LAYER_DOG,auVar24._0_4_,&local_b8,
+                    (&g_entities[uVar17].r.currentOrigin,NAV_LAYER_DOG,auVar20._0_4_,&local_b8,
                      &local_130,&local_1e8);
           local_208._0_8_ = local_130._0_8_;
           local_208._8_4_ = local_130.v[2];
@@ -5660,14 +5667,14 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
           (**(code **)(pAVar1->_padding_ + 0x10))(pAVar1);
           local_208._0_8_ = local_150._0_8_;
           local_208._8_4_ = local_150.v[2];
-          this = (AINavigator2D *)(**(code **)(paVar18->pNavigator->_padding_ + 0x250))();
+          this = (AINavigator2D *)(**(code **)(paVar15->pNavigator->_padding_ + 0x250))();
           if (this == (AINavigator2D *)0x0) {
             Nav_GetClosestVerticalPosInMostLikelySpace
-                      (&local_150,NAV_LAYER_DOG,auVar24._0_4_,&local_b8,&local_150,&local_1e8);
+                      (&local_150,NAV_LAYER_DOG,auVar20._0_4_,&local_b8,&local_150,&local_1e8);
           }
           else {
-            pAVar19 = AINavigator2D::GetCurArea(this);
-            bfx::AreaHandle::operator=(&local_1e8,pAVar19);
+            rhs = AINavigator2D::GetCurArea(this);
+            bfx::AreaHandle::operator=(&local_1e8,rhs);
             uVar2 = (this->m_BasePathSpec).m_obstacleMode;
             uVar3 = (this->m_BasePathSpec).m_obstacleBlockageFlags;
             uVar4 = (this->m_BasePathSpec).m_areaUsageFlags;
@@ -5712,47 +5719,48 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
             local_108._12_4_ = uVar5;
             local_108._16_4_ = uVar6;
             local_108._20_4_ = uVar8;
-            bVar13 = bfx::AreaHandle::IsUsable(&local_1c8.m_goalArea,(PathSpec *)local_108);
-            if (!bVar13) {
-              bVar14 = false;
+            bVar11 = bfx::AreaHandle::IsUsable(&local_1c8.m_goalArea,(PathSpec *)local_108);
+            if (!bVar11) {
+              bVar12 = false;
             }
           }
         }
       }
       else {
-        VVar10.scriptCodePosValue._4_4_ = local_1f8.u.scriptCodePosValue._4_4_;
-        VVar10.uintValue = local_1f8.u.intValue;
-        RemoveRefToValue(param_1,(uint)local_1f8.type,VVar10);
-        Scr_Error(COM_ERR_5905,param_1,"Some element of array is neither a vector nor an entity.");
+        u.scriptCodePosValue._4_4_ = local_1f8.u.scriptCodePosValue._4_4_;
+        u.uintValue = local_1f8.u.intValue;
+        RemoveRefToValue(scrContext,(uint)local_1f8.type,u);
+        Scr_Error(COM_ERR_5905,scrContext,"Some element of array is neither a vector nor an entity."
+                 );
       }
-      VVar11.scriptCodePosValue._4_4_ = local_1f8.u.scriptCodePosValue._4_4_;
-      VVar11.uintValue = local_1f8.u.intValue;
-      RemoveRefToValue(param_1,(uint)local_1f8.type,VVar11);
-      if (bVar14) {
+      u_00.scriptCodePosValue._4_4_ = local_1f8.u.scriptCodePosValue._4_4_;
+      u_00.uintValue = local_1f8.u.intValue;
+      RemoveRefToValue(scrContext,(uint)local_1f8.type,u_00);
+      if (bVar12) {
         bfx::SearchToMultipleGoals
                   ((AreaHandle *)local_1d0,(Vector3 *)&local_1e8,(PathSpec *)local_208,
                    (MultiPathSpec *)local_108,(MultiPathGoal *)local_1d8,(int)&local_1c8);
         bfx::MultiPathGoalOutput::MultiPathGoalOutput(&local_198);
-        bVar14 = bfx::MultiPathRCPtr::GetGoalOutput((MultiPathRCPtr *)local_1d0,0,&local_198);
-        if (((bVar14) && (local_198.m_goalReached != false)) &&
-           (local_198.m_approxPathCost < fVar23)) {
+        bVar12 = bfx::MultiPathRCPtr::GetGoalOutput((MultiPathRCPtr *)local_1d0,0,&local_198);
+        if (((bVar12) && (local_198.m_goalReached != false)) &&
+           (local_198.m_approxPathCost < fVar19)) {
           local_120._0_8_ = local_208._0_8_;
           local_120._8_4_ = local_208._8_4_;
-          uVar20 = uVar21 & 0xffffffff;
-          fVar23 = local_198.m_approxPathCost;
+          uVar16 = uVar17 & 0xffffffff;
+          fVar19 = local_198.m_approxPathCost;
         }
         bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_198.m_path);
         bfx::AreaHandle::~AreaHandle(&local_198.m_goalArea);
         bfx::MultiPathRCPtr::~MultiPathRCPtr((MultiPathRCPtr *)local_1d0);
       }
-      uVar15 = FindNextSibling(param_1,uVar15);
-    } while (uVar15 != 0);
-    if (fVar23 < 999999.0) {
-      if ((int)uVar20 == 0x7ff) {
-        Scr_AddVector(param_1,(float *)local_120);
+      uVar13 = FindNextSibling(scrContext,uVar13);
+    } while (uVar13 != 0);
+    if (fVar19 < 999999.0) {
+      if ((int)uVar16 == 0x7ff) {
+        Scr_AddVector(scrContext,(float *)local_120);
       }
       else {
-        Scr_AddEntityNum(param_1,(int)uVar20,ENTITY_CLASS_GENTITY);
+        Scr_AddEntityNum(scrContext,(int)uVar16,ENTITY_CLASS_GENTITY);
       }
     }
   }
@@ -5789,12 +5797,12 @@ void __cdecl AIScr_FindClosestPointByApproxPathDist(scrContext_t *param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -5803,14 +5811,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalPos(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalPos(this,scrContext);
   return;
 }
 
@@ -5844,23 +5852,23 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalPos(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalPos(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
+  ai_bt_goal_priority_t priority;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  Scr_GetVector(param_1,1,&local_28);
-  SetBTGoalPos(this,aVar1,&local_28);
+  Scr_GetVector(scrContext,1,&local_28);
+  SetBTGoalPos(this,priority,&local_28);
   return;
 }
 
@@ -5892,12 +5900,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalPos(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -5906,14 +5914,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalNode(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalNode(this,scrContext);
   return;
 }
 
@@ -5945,20 +5953,20 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalNode(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
-  pathnode_t *ppVar2;
+  ai_bt_goal_priority_t priority;
+  pathnode_t *pNode;
   
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  ppVar2 = Scr_GetPathnode(param_1,1);
-  SetBTGoalNode(this,aVar1,ppVar2);
+  pNode = Scr_GetPathnode(scrContext,1);
+  SetBTGoalNode(this,priority,pNode);
   return;
 }
 
@@ -5990,12 +5998,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalNode(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6004,14 +6012,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalEnt(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalEnt(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalEnt(this,scrContext);
   return;
 }
 
@@ -6043,20 +6051,20 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalEnt(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalEnt(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalEnt(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
-  gentity_s *pgVar2;
+  ai_bt_goal_priority_t priority;
+  gentity_s *pGoalEnt;
   
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  pgVar2 = GScr_GetEntity(1);
-  SetBTGoalEnt(this,aVar1,pgVar2);
+  pGoalEnt = GScr_GetEntity(1);
+  SetBTGoalEnt(this,priority,pGoalEnt);
   return;
 }
 
@@ -6088,12 +6096,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalEnt(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6102,14 +6110,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalVolume(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalVolume(this,scrContext);
   return;
 }
 
@@ -6141,25 +6149,25 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalVolume(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalVolume(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalVolume(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
-  int iVar2;
-  gentity_s *pgVar3;
+  ai_bt_goal_priority_t priority;
+  int iVar1;
+  gentity_s *pVolume;
   
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  pgVar3 = GScr_GetEntity(1);
-  iVar2 = EntHandle::isDefined(&this->m_pAI->btGoals[(int)aVar1].hEnt);
-  if (iVar2 != 0) {
-    Scr_Error(COM_ERR_3827,param_1,"cannot set goal volume when a goal entity is set");
+  pVolume = GScr_GetEntity(1);
+  iVar1 = EntHandle::isDefined(&this->m_pAI->btGoals[(int)priority].hEnt);
+  if (iVar1 != 0) {
+    Scr_Error(COM_ERR_3827,scrContext,"cannot set goal volume when a goal entity is set");
   }
-  SetBTGoalVolume(this,aVar1,pgVar3);
+  SetBTGoalVolume(this,priority,pVolume);
   return;
 }
 
@@ -6191,12 +6199,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalVolume(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearBTGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearBTGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6205,14 +6213,14 @@ void __cdecl AICallback_OnScrCmd_ClearBTGoal(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearBTGoal(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearBTGoal(this,scrContext);
   return;
 }
 
@@ -6244,18 +6252,18 @@ void __cdecl AICallback_OnScrCmd_ClearBTGoal(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearBTGoal(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearBTGoal(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
+  ai_bt_goal_priority_t priority;
   
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  ClearBTGoal(this,aVar1);
+  ClearBTGoal(this,priority);
   return;
 }
 
@@ -6287,12 +6295,12 @@ AIScriptedInterface::OnScrCmd_ClearBTGoal(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalRadius(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6301,14 +6309,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalRadius(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalRadius(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalRadius(this,scrContext);
   return;
 }
 
@@ -6340,20 +6348,20 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalRadius(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalRadius(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalRadius(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ai_bt_goal_priority_t aVar1;
-  float fVar2;
+  ai_bt_goal_priority_t priority;
+  float radius;
   
-  aVar1 = Scr_GetInt(param_1,0);
-  if (2 < (int)aVar1) {
+  priority = Scr_GetInt(scrContext,0);
+  if (2 < (int)priority) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x4d5,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,1);
-  SetBTGoalRadius(this,aVar1,fVar2);
+  radius = Scr_GetFloat(scrContext,1);
+  SetBTGoalRadius(this,priority,radius);
   return;
 }
 
@@ -6385,12 +6393,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalRadius(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBTGoalHeight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBTGoalHeight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6399,14 +6407,14 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalHeight(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBTGoalHeight(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBTGoalHeight(this,scrContext);
   return;
 }
 
@@ -6438,19 +6446,19 @@ void __cdecl AICallback_OnScrCmd_SetBTGoalHeight(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBTGoalHeight(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBTGoalHeight(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   float fVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (2 < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x4ec,
                        ASSERT_TYPE_ASSERT,"(priority < AI_BT_GOAL_PRIORITY_COUNT)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,1);
+  fVar2 = Scr_GetFloat(scrContext,1);
   *(float *)&this->m_pAI->btGoals[iVar1]._padding_ = fVar2;
   return;
 }
@@ -6483,12 +6491,12 @@ AIScriptedInterface::OnScrCmd_SetBTGoalHeight(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_BTGoalValid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_BTGoalValid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6497,14 +6505,14 @@ void __cdecl AICallback_OnScrCmd_BTGoalValid(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_BTGoalValid(this,param_1);
+  AIScriptedInterface::OnScrCmd_BTGoalValid(this,scrContext);
   return;
 }
 
@@ -6536,13 +6544,13 @@ void __cdecl AICallback_OnScrCmd_BTGoalValid(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_BTGoalValid(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_BTGoalValid(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = IsBTGoalValid(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -6575,12 +6583,12 @@ AIScriptedInterface::OnScrCmd_BTGoalValid(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_IsWithinScriptGoalRadius(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_IsWithinScriptGoalRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6589,14 +6597,14 @@ AICallback_OnScrCmd_IsWithinScriptGoalRadius(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsWithinScriptGoalRadius(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsWithinScriptGoalRadius(this,scrContext);
   return;
 }
 
@@ -6631,25 +6639,25 @@ AICallback_OnScrCmd_IsWithinScriptGoalRadius(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_IsWithinScriptGoalRadius
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
   uint uVar3;
   longlong lVar4;
-  float fVar5;
+  float buffer;
   undefined1 auStack_68 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   lVar4 = (**(code **)(this->_padding_ + 0x70))(this);
   if (0 < (int)uVar3) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,0,&local_48);
+      Scr_GetVector(scrContext,0,&local_48);
       goto LAB_140c7af7b;
     }
   }
@@ -6657,16 +6665,16 @@ AIScriptedInterface::OnScrCmd_IsWithinScriptGoalRadius
   local_48.v[1] = *(float *)(lVar4 + 0x134);
   local_48.v[2] = *(float *)(lVar4 + 0x138);
 LAB_140c7af7b:
-  fVar5 = 0.0;
+  buffer = 0.0;
   if (1 < (int)uVar3) {
-    fVar5 = 0.0;
-    VVar1 = Scr_GetType(param_1,1);
+    buffer = 0.0;
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      fVar5 = Scr_GetFloat(param_1,1);
+      buffer = Scr_GetFloat(scrContext,1);
     }
   }
-  bVar2 = IsWithinScriptGoalRadius(this,&local_48,fVar5);
-  Scr_AddBool(param_1,(uint)bVar2);
+  bVar2 = IsWithinScriptGoalRadius(this,&local_48,buffer);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -6699,12 +6707,12 @@ LAB_140c7af7b:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_ConstrainToScriptGoalRadius(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_ConstrainToScriptGoalRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -6713,14 +6721,14 @@ AICallback_OnScrCmd_ConstrainToScriptGoalRadius(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ConstrainToScriptGoalRadius(this,param_1);
+  AIScriptedInterface::OnScrCmd_ConstrainToScriptGoalRadius(this,scrContext);
   return;
 }
 
@@ -6755,7 +6763,7 @@ AICallback_OnScrCmd_ConstrainToScriptGoalRadius(scrContext_t *param_1,scr_entref
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_ConstrainToScriptGoalRadius
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -6763,9 +6771,9 @@ AIScriptedInterface::OnScrCmd_ConstrainToScriptGoalRadius
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
+  Scr_GetVector(scrContext,0,&local_28);
   ConstrainToScriptGoalRadius(this,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -6793,12 +6801,12 @@ AIScriptedInterface::OnScrCmd_ConstrainToScriptGoalRadius
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_FindLastPointOnPathWithinVolume(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_FindLastPointOnPathWithinVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -6813,14 +6821,14 @@ AICallback_OnScrCmd_FindLastPointOnPathWithinVolume(scrContext_t *param_1,scr_en
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_FindLastPointOnPathWithinVolume(this,param_1);
+  AICommonInterface::OnScrCmd_FindLastPointOnPathWithinVolume(this,scrContext);
   return;
 }
 
@@ -6850,13 +6858,13 @@ AICallback_OnScrCmd_FindLastPointOnPathWithinVolume(scrContext_t *param_1,scr_en
 
 void __thiscall
 AICommonInterface::OnScrCmd_FindLastPointOnPathWithinVolume
-          (AICommonInterface *this,scrContext_t *param_1)
+          (AICommonInterface *this,scrContext_t *scrContext)
 
 {
   char cVar1;
   AINavigator *pAVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *pgVar3;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   float local_28 [4];
@@ -6866,14 +6874,14 @@ AICommonInterface::OnScrCmd_FindLastPointOnPathWithinVolume
   pAVar2 = GetNavigator(this);
   if (pAVar2 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar3 = va("FindLastPointOnPathWithinVolume: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_3828,param_1,pcVar3);
+    error = ::va("FindLastPointOnPathWithinVolume: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_3828,scrContext,error);
   }
-  Scr_GetVector(param_1,0,&local_38);
-  pgVar4 = GScr_GetEntity(1);
-  cVar1 = (**(code **)(pAVar2->_padding_ + 400))(pAVar2,&local_38,pgVar4,local_28);
+  Scr_GetVector(scrContext,0,&local_38);
+  pgVar3 = GScr_GetEntity(1);
+  cVar1 = (**(code **)(pAVar2->_padding_ + 400))(pAVar2,&local_38,pgVar3,local_28);
   if (cVar1 != '\0') {
-    Scr_AddVector(param_1,local_28);
+    Scr_AddVector(scrContext,local_28);
   }
   return;
 }
@@ -6902,12 +6910,12 @@ AICommonInterface::OnScrCmd_FindLastPointOnPathWithinVolume
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetLastPathPointWithinGoal(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetLastPathPointWithinGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -6922,14 +6930,14 @@ AICallback_OnScrCmd_GetLastPathPointWithinGoal(scrContext_t *param_1,scr_entref_
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetLastPathPointWithinGoal(this,param_1);
+  AICommonInterface::OnScrCmd_GetLastPathPointWithinGoal(this,scrContext);
   return;
 }
 
@@ -6959,13 +6967,13 @@ AICallback_OnScrCmd_GetLastPathPointWithinGoal(scrContext_t *param_1,scr_entref_
 
 void __thiscall
 AICommonInterface::OnScrCmd_GetLastPathPointWithinGoal
-          (AICommonInterface *this,scrContext_t *param_1)
+          (AICommonInterface *this,scrContext_t *scrContext)
 
 {
   char cVar1;
   AINavigator *pAVar2;
-  char *pcVar3;
-  longlong lVar4;
+  char *error;
+  longlong lVar3;
   undefined1 auStack_48 [32];
   float local_28 [4];
   ulonglong local_18;
@@ -6974,15 +6982,15 @@ AICommonInterface::OnScrCmd_GetLastPathPointWithinGoal
   pAVar2 = GetNavigator(this);
   if (pAVar2 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar3 = va("GetLastPathPointWithinGoal: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_3829,param_1,pcVar3);
+    error = ::va("GetLastPathPointWithinGoal: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_3829,scrContext,error);
   }
-  lVar4 = (**(code **)(this->_padding_ + 8))(this);
-  if (lVar4 != 0) {
+  lVar3 = (**(code **)(this->_padding_ + 8))(this);
+  if (lVar3 != 0) {
     cVar1 = (**(code **)(pAVar2->_padding_ + 0x200))
-                      (pAVar2,lVar4,*(undefined4 *)(lVar4 + 0xc),local_28);
+                      (pAVar2,lVar3,*(undefined4 *)(lVar3 + 0xc),local_28);
     if (cVar1 != '\0') {
-      Scr_AddVector(param_1,local_28);
+      Scr_AddVector(scrContext,local_28);
     }
   }
   return;
@@ -7011,12 +7019,12 @@ AICommonInterface::OnScrCmd_GetLastPathPointWithinGoal
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetPosOnPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetPosOnPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7031,14 +7039,14 @@ void __cdecl AICallback_OnScrCmd_GetPosOnPath(scrContext_t *param_1,scr_entref_t
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetPosOnPath(this,param_1);
+  AICommonInterface::OnScrCmd_GetPosOnPath(this,scrContext);
   return;
 }
 
@@ -7067,14 +7075,14 @@ void __cdecl AICallback_OnScrCmd_GetPosOnPath(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetPosOnPath(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetPosOnPath(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   AINavigator *pAVar1;
-  char *pcVar2;
-  float fVar3;
+  char *error;
+  float fVar2;
   undefined1 extraout_var [12];
-  undefined1 auVar4 [64];
+  undefined1 auVar3 [64];
   undefined1 auStack_98 [32];
   undefined1 local_78;
   undefined8 local_68;
@@ -7088,16 +7096,16 @@ AICommonInterface::OnScrCmd_GetPosOnPath(AICommonInterface *this,scrContext_t *p
   pAVar1 = GetNavigator(this);
   if (pAVar1 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar2 = va("GetPosOnPath: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_3830,param_1,pcVar2);
+    error = ::va("GetPosOnPath: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_3830,scrContext,error);
   }
-  fVar3 = Scr_GetFloat(param_1,0);
-  auVar4 = ZEXT1664(CONCAT124(extraout_var,fVar3));
+  fVar2 = Scr_GetFloat(scrContext,0);
+  auVar3 = ZEXT1664(CONCAT124(extraout_var,fVar2));
   bfx::AreaHandle::AreaHandle(&local_4c);
   bfx::LinkHandle::LinkHandle(&local_3c);
   local_78 = 0;
-  (**(code **)(pAVar1->_padding_ + 0x1a0))(pAVar1,auVar4._0_8_,1,local_60);
-  Scr_AddVector(param_1,local_60);
+  (**(code **)(pAVar1->_padding_ + 0x1a0))(pAVar1,auVar3._0_8_,1,local_60);
+  Scr_AddVector(scrContext,local_60);
   bfx::LinkHandle::~LinkHandle(&local_3c);
   bfx::AreaHandle::~AreaHandle(&local_4c);
   return;
@@ -7131,12 +7139,13 @@ AICommonInterface::OnScrCmd_GetPosOnPath(AICommonInterface *this,scrContext_t *p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsAtValidLongDeathSpot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_IsAtValidLongDeathSpot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -7145,14 +7154,14 @@ void __cdecl AICallback_OnScrCmd_IsAtValidLongDeathSpot(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsAtValidLongDeathSpot(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsAtValidLongDeathSpot(this,scrContext);
   return;
 }
 
@@ -7188,7 +7197,7 @@ void __cdecl AICallback_OnScrCmd_IsAtValidLongDeathSpot(scrContext_t *param_1,sc
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_IsAtValidLongDeathSpot
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong *plVar1;
@@ -7196,7 +7205,7 @@ AIScriptedInterface::OnScrCmd_IsAtValidLongDeathSpot
   bool bVar3;
   uint uVar4;
   short *psVar5;
-  char *pcVar6;
+  char *error;
   undefined1 auStackY_168 [32];
   vec3_t local_108;
   vec3_t local_f8;
@@ -7208,14 +7217,14 @@ AIScriptedInterface::OnScrCmd_IsAtValidLongDeathSpot
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
   psVar5 = (short *)(**(code **)(this->_padding_ + 0x70))();
   if (this->m_pAI->_padding_ == 0) {
-    pcVar6 = va("IsAtValidLongDeathSpot: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_3831,param_1,pcVar6);
+    error = ::va("IsAtValidLongDeathSpot: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_3831,scrContext,error);
   }
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 != 0) {
-    VVar2 = Scr_GetType(param_1,0);
+    VVar2 = Scr_GetType(scrContext,0);
     if (VVar2 == VAR_VECTOR) {
-      Scr_GetVector(param_1,0,&local_f8);
+      Scr_GetVector(scrContext,0,&local_f8);
       goto LAB_140c7a495;
     }
   }
@@ -7240,7 +7249,7 @@ LAB_140c7a495:
       uVar4 = (uint)(local_c8.fraction < 1.0);
     }
   }
-  Scr_AddBool(param_1,uVar4);
+  Scr_AddBool(scrContext,uVar4);
   return;
 }
 
@@ -7267,12 +7276,12 @@ LAB_140c7a495:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetStairsStateAtDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetStairsStateAtDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7287,14 +7296,14 @@ void __cdecl AICallback_OnScrCmd_GetStairsStateAtDist(scrContext_t *param_1,scr_
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetStairsStateAtDist(this,param_1);
+  AICommonInterface::OnScrCmd_GetStairsStateAtDist(this,scrContext);
   return;
 }
 
@@ -7325,17 +7334,17 @@ void __cdecl AICallback_OnScrCmd_GetStairsStateAtDist(scrContext_t *param_1,scr_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   short *psVar3;
   AINavigator *pAVar4;
-  char *pcVar5;
-  longlong *plVar6;
-  scr_string_t sVar7;
-  undefined1 auVar8 [64];
+  char *error;
+  longlong *plVar5;
+  scr_string_t value;
+  undefined1 auVar6 [64];
   undefined1 auStackY_158 [32];
   float local_f0;
   float local_ec;
@@ -7351,18 +7360,18 @@ AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrCont
   psVar3 = (short *)(**(code **)(this->_padding_ + 0x70))();
   pAVar4 = GetNavigator(this);
   if (pAVar4 == (AINavigator *)0x0) {
-    pcVar5 = va("GetStairsStateAtDist: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_5906,param_1,pcVar5);
+    error = ::va("GetStairsStateAtDist: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_5906,scrContext,error);
   }
-  plVar6 = (longlong *)(**(code **)(pAVar4->_padding_ + 0x250))(pAVar4);
-  if (plVar6 == (longlong *)0x0) {
-    Scr_AddConstString(param_1,scr_const.none);
+  plVar5 = (longlong *)(**(code **)(pAVar4->_padding_ + 0x250))(pAVar4);
+  if (plVar5 == (longlong *)0x0) {
+    Scr_AddConstString(scrContext,scr_const.none);
   }
   else {
-    auVar8._0_4_ = Scr_GetFloat(param_1,0);
-    auVar8._4_60_ = extraout_var;
-    iVar2 = (**(code **)(*plVar6 + 0x148))(plVar6,auVar8._0_8_,&local_f0);
-    sVar7 = scr_const.none;
+    auVar6._0_4_ = Scr_GetFloat(scrContext,0);
+    auVar6._4_60_ = extraout_var;
+    iVar2 = (**(code **)(*plVar5 + 0x148))(plVar5,auVar6._0_8_,&local_f0);
+    value = scr_const.none;
     if (iVar2 != 0) {
       if (((((uint)local_f0 & 0x7f800000) == 0x7f800000) ||
           (((uint)local_ec & 0x7f800000) == 0x7f800000)) ||
@@ -7373,7 +7382,7 @@ AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrCont
                            "( !IS_NAN( ( posAtDist )[0] ) && !IS_NAN( ( posAtDist )[1] ) && !IS_NAN( ( posAtDist )[2] ) )"
                            ,"%s");
       }
-      Nav_GetSpaceUp((nav_space_s *)plVar6[2],&local_e0);
+      Nav_GetSpaceUp((nav_space_s *)plVar5[2],&local_e0);
       local_c0[0]._0_4_ = local_e0.v[0] * 32.0 + local_f0;
       local_c0[0]._4_4_ = local_e0.v[1] * 32.0 + local_ec;
       local_c0[0]._8_4_ = local_e0.v[2] * 32.0 + local_e8;
@@ -7384,12 +7393,12 @@ AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrCont
                 (PHYSICS_WORLD_ID_FIRST,&local_a8,local_c0,&local_d0,&bounds_origin,(int)*psVar3,1,
                  0x2020011,0,(uchar *)0x0,All);
       bVar1 = Path_TraceHitStairs(&local_a8);
-      sVar7 = scr_const.none;
-      if ((bVar1) && (sVar7 = scr_const.down, iVar2 == 1)) {
-        sVar7 = scr_const.up;
+      value = scr_const.none;
+      if ((bVar1) && (value = scr_const.down, iVar2 == 1)) {
+        value = scr_const.up;
       }
     }
-    Scr_AddConstString(param_1,sVar7);
+    Scr_AddConstString(scrContext,value);
   }
   return;
 }
@@ -7417,12 +7426,12 @@ AICommonInterface::OnScrCmd_GetStairsStateAtDist(AICommonInterface *this,scrCont
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StairsWithinDistance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StairsWithinDistance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7437,12 +7446,12 @@ void __cdecl AICallback_OnScrCmd_StairsWithinDistance(scrContext_t *param_1,scr_
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
   AICommonInterface::_vcall__440__flat______(this);
   return;
@@ -7471,27 +7480,27 @@ void __cdecl AICallback_OnScrCmd_StairsWithinDistance(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_StairsWithinDistance(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_StairsWithinDistance(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
   byte bVar2;
   AINavigator *pAVar3;
-  char *pcVar4;
-  float fVar5;
+  char *error;
+  float fVar4;
   undefined1 extraout_var [12];
   
   pAVar3 = GetNavigator(this);
   if (pAVar3 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar4 = va("StairsWithinDistance: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_5907,param_1,pcVar4);
+    error = ::va("StairsWithinDistance: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_5907,scrContext,error);
   }
-  fVar5 = Scr_GetFloat(param_1,0);
+  fVar4 = Scr_GetFloat(scrContext,0);
   auVar1._4_12_ = extraout_var;
-  auVar1._0_4_ = fVar5;
+  auVar1._0_4_ = fVar4;
   bVar2 = (**(code **)(pAVar3->_padding_ + 0x150))(pAVar3,auVar1._0_8_);
-  Scr_AddBool(param_1,(uint)bVar2);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -7518,12 +7527,12 @@ AICommonInterface::OnScrCmd_StairsWithinDistance(AICommonInterface *this,scrCont
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetPathDistToGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetPathDistToGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7538,14 +7547,14 @@ void __cdecl AICallback_OnScrCmd_GetPathDistToGoal(scrContext_t *param_1,scr_ent
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetPathDistToGoal(this,param_1);
+  AICommonInterface::OnScrCmd_GetPathDistToGoal(this,scrContext);
   return;
 }
 
@@ -7572,35 +7581,35 @@ void __cdecl AICallback_OnScrCmd_GetPathDistToGoal(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetPathDistToGoal(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetPathDistToGoal(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   AINavigator *pAVar3;
-  char *pcVar4;
-  bool bVar5;
-  float fVar6;
+  char *error;
+  bool bVar4;
+  float value;
   
   pAVar3 = GetNavigator(this);
   if (pAVar3 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar4 = va("PathDistToGoal: Entity %d must have a navigator.");
-    Scr_Error(COM_ERR_3832,param_1,pcVar4);
+    error = ::va("PathDistToGoal: Entity %d must have a navigator.");
+    Scr_Error(COM_ERR_3832,scrContext,error);
   }
-  bVar5 = false;
-  uVar1 = Scr_GetNumParam(param_1);
+  bVar4 = false;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    iVar2 = Scr_GetInt(param_1,0);
-    bVar5 = iVar2 != 0;
+    iVar2 = Scr_GetInt(scrContext,0);
+    bVar4 = iVar2 != 0;
   }
-  if (bVar5) {
-    fVar6 = (float)(**(code **)(pAVar3->_padding_ + 0xd0))();
+  if (bVar4) {
+    value = (float)(**(code **)(pAVar3->_padding_ + 0xd0))();
   }
   else {
-    fVar6 = (float)(**(code **)(pAVar3->_padding_ + 200))(pAVar3);
+    value = (float)(**(code **)(pAVar3->_padding_ + 200))(pAVar3);
   }
-  Scr_AddFloat(param_1,fVar6);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -7627,12 +7636,12 @@ AICommonInterface::OnScrCmd_GetPathDistToGoal(AICommonInterface *this,scrContext
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnableTeamwalking(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnableTeamwalking(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7647,14 +7656,14 @@ void __cdecl AICallback_OnScrCmd_EnableTeamwalking(scrContext_t *param_1,scr_ent
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_EnableTeamwalking(this,param_1);
+  AICommonInterface::OnScrCmd_EnableTeamwalking(this,scrContext);
   return;
 }
 
@@ -7681,34 +7690,34 @@ void __cdecl AICallback_OnScrCmd_EnableTeamwalking(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_EnableTeamwalking(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_EnableTeamwalking(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
   AINavigator *pAVar4;
-  char *pcVar5;
-  bool bVar6;
+  char *error;
+  bool bVar5;
   
   pAVar4 = GetNavigator(this);
   if (pAVar4 == (AINavigator *)0x0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar5 = va("EnableTeamwalking: Entity %d does not have a navigator.");
-    Scr_Error(COM_ERR_3833,param_1,pcVar5);
+    error = ::va("EnableTeamwalking: Entity %d does not have a navigator.");
+    Scr_Error(COM_ERR_3833,scrContext,error);
   }
-  bVar6 = true;
-  uVar2 = Scr_GetNumParam(param_1);
+  bVar5 = true;
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,0);
-      bVar6 = iVar3 != 0;
+      iVar3 = Scr_GetInt(scrContext,0);
+      bVar5 = iVar3 != 0;
     }
   }
                     /* WARNING: Could not recover jumptable at 0x000140c77951. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pAVar4->_padding_ + 0x1d8))(pAVar4,bVar6);
+  (**(code **)(pAVar4->_padding_ + 0x1d8))(pAVar4,bVar5);
   return;
 }
 
@@ -7735,25 +7744,25 @@ AICommonInterface::OnScrCmd_EnableTeamwalking(AICommonInterface *this,scrContext
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_BtRegisterTreeInstance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_BtRegisterTreeInstance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  scr_string_t stringValue;
+  char *name;
+  gentity_s *pgVar1;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  pcVar2 = SL_ConvertToString(sVar1);
-  SL_AddRefToString(sVar1);
-  pgVar3 = GetEntity(param_2);
-  if (pgVar3 == (gentity_s *)0x0) {
+  stringValue = Scr_GetConstString(scrContext,0);
+  name = SL_ConvertToString(stringValue);
+  SL_AddRefToString(stringValue);
+  pgVar1 = GetEntity(entref);
+  if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  AI_BT_CreateBehaviorTreeInstance(pcVar2,(int)(pgVar3->s).number,true);
-  SL_RemoveRefToString(sVar1);
-  Scr_AddInt(param_1,1);
+  AI_BT_CreateBehaviorTreeInstance(name,(int)(pgVar1->s).number,true);
+  SL_RemoveRefToString(stringValue);
+  Scr_AddInt(scrContext,1);
   return;
 }
 
@@ -7780,21 +7789,21 @@ void __cdecl GScr_BtRegisterTreeInstance(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_BtTerminateTreeInstance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_BtTerminateTreeInstance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
-  int iVar2;
+  int entnum;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x689,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  iVar2 = (int)(pgVar1->s).number;
-  AI_BT_Terminate(iVar2);
-  AI_BT_FreeTreeInstance(iVar2);
+  entnum = (int)(pgVar1->s).number;
+  AI_BT_Terminate(entnum);
+  AI_BT_FreeTreeInstance(entnum);
   return;
 }
 
@@ -7821,12 +7830,12 @@ void __cdecl GScr_BtTerminateTreeInstance(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_BtTick(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_BtTick(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   AI_BT_Tick((int)(pgVar1->s).number);
   return;
 }
@@ -7854,12 +7863,12 @@ void __cdecl GScr_BtTick(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetSecondaryTargets(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetSecondaryTargets(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -7874,14 +7883,14 @@ void __cdecl AICallback_OnScrCmd_GetSecondaryTargets(scrContext_t *param_1,scr_e
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetSecondaryTargets(this,param_1);
+  AICommonInterface::OnScrCmd_GetSecondaryTargets(this,scrContext);
   return;
 }
 
@@ -7917,7 +7926,7 @@ void __cdecl AICallback_OnScrCmd_GetSecondaryTargets(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetSecondaryTargets(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetSecondaryTargets(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   ushort *puVar1;
@@ -7928,7 +7937,7 @@ AICommonInterface::OnScrCmd_GetSecondaryTargets(AICommonInterface *this,scrConte
   int iVar6;
   
   if (0 < (this->m_pAI->threat).numSecondaryTarget) {
-    Scr_MakeArray(param_1);
+    Scr_MakeArray(scrContext);
     paVar3 = this->m_pAI;
     iVar6 = 0;
     if (0 < (paVar3->threat).numSecondaryTarget) {
@@ -8003,7 +8012,7 @@ AICommonInterface::OnScrCmd_GetSecondaryTargets(AICommonInterface *this,scrConte
                                  "%s\n\t( number - 1 ) = %i");
             }
             GScr_AddEntity(g_entities + ((ulonglong)*puVar1 - 1));
-            Scr_AddArray(param_1);
+            Scr_AddArray(scrContext);
           }
         }
         paVar3 = this->m_pAI;
@@ -8038,12 +8047,13 @@ AICommonInterface::OnScrCmd_GetSecondaryTargets(AICommonInterface *this,scrConte
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNegotiationStartNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_GetNegotiationStartNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -8058,14 +8068,14 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationStartNode(scrContext_t *param_1,s
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetNegotiationStartNode(this,param_1);
+  AICommonInterface::OnScrCmd_GetNegotiationStartNode(this,scrContext);
   return;
 }
 
@@ -8092,17 +8102,18 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationStartNode(scrContext_t *param_1,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetNegotiationStartNode(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetNegotiationStartNode
+          (AICommonInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
   bVar1 = bfx::LinkHandle::IsValid(&this->m_pAI->pNavigator->m_hLink);
   if (bVar1) {
-    ppVar2 = Nav_GetStartNodeFromLink(&this->m_pAI->pNavigator->m_hLink);
-    if (ppVar2 != (pathnode_t *)0x0) {
-      Scr_AddPathnode(ppVar2);
+    node = Nav_GetStartNodeFromLink(&this->m_pAI->pNavigator->m_hLink);
+    if (node != (pathnode_t *)0x0) {
+      Scr_AddPathnode(node);
       return;
     }
   }
@@ -8133,12 +8144,12 @@ AICommonInterface::OnScrCmd_GetNegotiationStartNode(AICommonInterface *this,scrC
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetNearbyNegotiationInfo(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetNearbyNegotiationInfo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -8153,14 +8164,14 @@ AICallback_OnScrCmd_GetNearbyNegotiationInfo(scrContext_t *param_1,scr_entref_t 
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo(this,param_1);
+  AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo(this,scrContext);
   return;
 }
 
@@ -8190,13 +8201,14 @@ AICallback_OnScrCmd_GetNearbyNegotiationInfo(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo
+          (AICommonInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
-  pathnode_t *ppVar3;
-  float fVar4;
+  pathnode_t *node;
+  pathnode_t *node_00;
+  float dist;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   vec3_t local_70;
@@ -8205,23 +8217,23 @@ AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo(AICommonInterface *this,scr
   
   local_78 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_98;
-  fVar4 = Scr_GetFloat(param_1,0);
+  dist = Scr_GetFloat(scrContext,0);
   bfx::AreaHandle::AreaHandle(&local_60.m_hArea);
   bfx::LinkHandle::LinkHandle(&local_60.m_hLink);
-  bVar1 = Nav_GetPosAlongPath(this->m_pAI->pNavigator,fVar4,true,&local_60);
+  bVar1 = Nav_GetPosAlongPath(this->m_pAI->pNavigator,dist,true,&local_60);
   if ((bVar1) && (local_60.m_PosType == POS_ON_LINK)) {
-    ppVar2 = Nav_GetStartNodeFromLink(&local_60.m_hLink);
-    if (ppVar2 != (pathnode_t *)0x0) {
+    node = Nav_GetStartNodeFromLink(&local_60.m_hLink);
+    if (node != (pathnode_t *)0x0) {
       Nav_GetEndPosFromLink(&local_60.m_hLink,&local_70);
-      ppVar3 = Nav_GetEndNodeFromLink(&local_60.m_hLink);
-      Scr_MakeArray(param_1);
-      Scr_AddPathnode(ppVar2);
-      Scr_AddArrayStringIndexed(param_1,scr_const.node);
-      Scr_AddVector(param_1,local_70.v);
-      Scr_AddArrayStringIndexed(param_1,scr_const.position);
-      if (ppVar3 != (pathnode_t *)0x0) {
-        Scr_AddPathnode(ppVar3);
-        Scr_AddArrayStringIndexed(param_1,scr_const.finish);
+      node_00 = Nav_GetEndNodeFromLink(&local_60.m_hLink);
+      Scr_MakeArray(scrContext);
+      Scr_AddPathnode(node);
+      Scr_AddArrayStringIndexed(scrContext,scr_const.node);
+      Scr_AddVector(scrContext,local_70.v);
+      Scr_AddArrayStringIndexed(scrContext,scr_const.position);
+      if (node_00 != (pathnode_t *)0x0) {
+        Scr_AddPathnode(node_00);
+        Scr_AddArrayStringIndexed(scrContext,scr_const.finish);
       }
     }
   }
@@ -8253,12 +8265,12 @@ AICommonInterface::OnScrCmd_GetNearbyNegotiationInfo(AICommonInterface *this,scr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNegotiationEndNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNegotiationEndNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -8273,14 +8285,14 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationEndNode(scrContext_t *param_1,scr
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetNegotiationEndNode(this,param_1);
+  AICommonInterface::OnScrCmd_GetNegotiationEndNode(this,scrContext);
   return;
 }
 
@@ -8307,17 +8319,17 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationEndNode(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetNegotiationEndNode(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetNegotiationEndNode(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
   bVar1 = bfx::LinkHandle::IsValid(&this->m_pAI->pNavigator->m_hLink);
   if (bVar1) {
-    ppVar2 = Nav_GetEndNodeFromLink(&this->m_pAI->pNavigator->m_hLink);
-    if (ppVar2 != (pathnode_t *)0x0) {
-      Scr_AddPathnode(ppVar2);
+    node = Nav_GetEndNodeFromLink(&this->m_pAI->pNavigator->m_hLink);
+    if (node != (pathnode_t *)0x0) {
+      Scr_AddPathnode(node);
       return;
     }
   }
@@ -8347,12 +8359,12 @@ AICommonInterface::OnScrCmd_GetNegotiationEndNode(AICommonInterface *this,scrCon
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNegotiationEndPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNegotiationEndPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -8367,14 +8379,14 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationEndPos(scrContext_t *param_1,scr_
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetNegotiationEndPos(this,param_1);
+  AICommonInterface::OnScrCmd_GetNegotiationEndPos(this,scrContext);
   return;
 }
 
@@ -8403,7 +8415,7 @@ void __cdecl AICallback_OnScrCmd_GetNegotiationEndPos(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetNegotiationEndPos(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetNegotiationEndPos(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -8420,7 +8432,7 @@ AICommonInterface::OnScrCmd_GetNegotiationEndPos(AICommonInterface *this,scrCont
   bVar1 = bfx::LinkHandle::IsValid(&this->m_pAI->pNavigator->m_hLink);
   if (bVar1) {
     Nav_GetEndPosFromLink(&this->m_pAI->pNavigator->m_hLink,&local_28);
-    Scr_AddVector(param_1,local_28.v);
+    Scr_AddVector(scrContext,local_28.v);
   }
   return;
 }
@@ -8453,12 +8465,12 @@ AICommonInterface::OnScrCmd_GetNegotiationEndPos(AICommonInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindBestCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindBestCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -8467,14 +8479,14 @@ void __cdecl AICallback_OnScrCmd_FindBestCoverNode(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindBestCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindBestCoverNode(this,scrContext);
   return;
 }
 
@@ -8508,69 +8520,69 @@ void __cdecl AICallback_OnScrCmd_FindBestCoverNode(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindBestCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindBestCoverNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  longlong lVar6;
-  pathnode_t *ppVar7;
-  bool bVar8;
+  scr_string_t coverSelector;
+  int iVar4;
+  longlong lVar5;
+  pathnode_t *node;
+  bool searchCenteredOnAI;
   undefined1 auStackY_b8 [32];
   float local_88 [4];
   CoverNodeMetricParams local_78;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar6 = (**(code **)(this->_padding_ + 0x78))();
-  if ((lVar6 != 0) && (*(int *)(lVar6 + 0x10) == 5)) {
+  lVar5 = (**(code **)(this->_padding_ + 0x78))();
+  if ((lVar5 != 0) && (*(int *)(lVar5 + 0x10) == 5)) {
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar1) {
-      Scr_Error(COM_ERR_3837,param_1,"FindBestCoverNode: Called on a dead actor!");
+      Scr_Error(COM_ERR_3837,scrContext,"FindBestCoverNode: Called on a dead actor!");
     }
   }
   bVar1 = false;
-  bVar8 = false;
+  searchCenteredOnAI = false;
   GetCoverNodeMetricParams(this,&local_78);
-  uVar3 = Scr_GetNumParam(param_1);
-  sVar4 = 0;
+  uVar3 = Scr_GetNumParam(scrContext);
+  coverSelector = 0;
   if (uVar3 != 0) {
-    VVar2 = Scr_GetType(param_1,0);
-    sVar4 = 0;
+    VVar2 = Scr_GetType(scrContext,0);
+    coverSelector = 0;
     if (VVar2 == VAR_STRING) {
-      sVar4 = Scr_GetConstString(param_1,0);
+      coverSelector = Scr_GetConstString(scrContext,0);
     }
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (1 < uVar3) {
-    VVar2 = Scr_GetType(param_1,1);
+    VVar2 = Scr_GetType(scrContext,1);
     if (VVar2 == VAR_INTEGER) {
-      iVar5 = Scr_GetInt(param_1,1);
-      bVar1 = iVar5 != 0;
+      iVar4 = Scr_GetInt(scrContext,1);
+      bVar1 = iVar4 != 0;
     }
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (2 < uVar3) {
-    VVar2 = Scr_GetType(param_1,2);
+    VVar2 = Scr_GetType(scrContext,2);
     if (VVar2 == VAR_VECTOR) {
-      Scr_GetVector(param_1,2,&local_78.lastKnownEnemyOrigin);
+      Scr_GetVector(scrContext,2,&local_78.lastKnownEnemyOrigin);
       local_78.lastKnownValid = true;
     }
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (3 < uVar3) {
-    VVar2 = Scr_GetType(param_1,3);
+    VVar2 = Scr_GetType(scrContext,3);
     if (VVar2 == VAR_INTEGER) {
-      iVar5 = Scr_GetInt(param_1,3);
-      bVar8 = iVar5 != 0;
+      iVar4 = Scr_GetInt(scrContext,3);
+      searchCenteredOnAI = iVar4 != 0;
     }
   }
-  ppVar7 = Cover_FindBestCover(this,sVar4,bVar1,bVar8,&local_78,local_88);
-  if (ppVar7 != (pathnode_t *)0x0) {
-    Scr_AddPathnode(ppVar7);
+  node = Cover_FindBestCover(this,coverSelector,bVar1,searchCenteredOnAI,&local_78,local_88);
+  if (node != (pathnode_t *)0x0) {
+    Scr_AddPathnode(node);
   }
   return;
 }
@@ -8604,12 +8616,12 @@ AIScriptedInterface::OnScrCmd_FindBestCoverNode(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_AmbushIsCurrentNodeValid(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_AmbushIsCurrentNodeValid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -8618,14 +8630,14 @@ AICallback_OnScrCmd_AmbushIsCurrentNodeValid(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AmbushIsCurrentNodeValid(this,param_1);
+  AIScriptedInterface::OnScrCmd_AmbushIsCurrentNodeValid(this,scrContext);
   return;
 }
 
@@ -8658,11 +8670,11 @@ AICallback_OnScrCmd_AmbushIsCurrentNodeValid(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_AmbushIsCurrentNodeValid
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   Ambush_IsCurrentNodeValid(this);
-  Scr_AddBool(param_1,(uint)(this->m_pAI->combat).currentAmbushNodeValid);
+  Scr_AddBool(scrContext,(uint)(this->m_pAI->combat).currentAmbushNodeValid);
   return;
 }
 
@@ -8694,12 +8706,13 @@ AIScriptedInterface::OnScrCmd_AmbushIsCurrentNodeValid
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AmbushGetNextAmbushNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_AmbushGetNextAmbushNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -8708,14 +8721,14 @@ void __cdecl AICallback_OnScrCmd_AmbushGetNextAmbushNode(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AmbushGetNextAmbushNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_AmbushGetNextAmbushNode(this,scrContext);
   return;
 }
 
@@ -8748,14 +8761,14 @@ void __cdecl AICallback_OnScrCmd_AmbushGetNextAmbushNode(scrContext_t *param_1,s
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_AmbushGetNextAmbushNode
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  pathnode_t *ppVar1;
+  pathnode_t *node;
   
-  ppVar1 = Ambush_GetAmbushNode(this);
-  if (ppVar1 != (pathnode_t *)0x0) {
-    Scr_AddPathnode(ppVar1);
+  node = Ambush_GetAmbushNode(this);
+  if (node != (pathnode_t *)0x0) {
+    Scr_AddPathnode(node);
     return;
   }
   return;
@@ -8789,12 +8802,12 @@ AIScriptedInterface::OnScrCmd_AmbushGetNextAmbushNode
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AmbushCheckPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AmbushCheckPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -8803,14 +8816,14 @@ void __cdecl AICallback_OnScrCmd_AmbushCheckPath(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AmbushCheckPath(this,param_1);
+  AIScriptedInterface::OnScrCmd_AmbushCheckPath(this,scrContext);
   return;
 }
 
@@ -8842,15 +8855,15 @@ void __cdecl AICallback_OnScrCmd_AmbushCheckPath(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AmbushCheckPath(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AmbushCheckPath(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
-  ppVar2 = Scr_GetPathnode(param_1,0);
-  bVar1 = Ambush_CheckPathToNode(this,ppVar2);
-  Scr_AddBool(param_1,(uint)bVar1);
+  node = Scr_GetPathnode(scrContext,0);
+  bVar1 = Ambush_CheckPathToNode(this,node);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -8882,12 +8895,12 @@ AIScriptedInterface::OnScrCmd_AmbushCheckPath(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindBestCoverList(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindBestCoverList(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -8896,14 +8909,14 @@ void __cdecl AICallback_OnScrCmd_FindBestCoverList(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindBestCoverList(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindBestCoverList(this,scrContext);
   return;
 }
 
@@ -8937,7 +8950,7 @@ void __cdecl AICallback_OnScrCmd_FindBestCoverList(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindBestCoverList(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindBestCoverList(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -8957,15 +8970,15 @@ AIScriptedInterface::OnScrCmd_FindBestCoverList(AIScriptedInterface *this,scrCon
   if ((lVar5 != 0) && (*(int *)(lVar5 + 0x10) == 5)) {
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar1) {
-      Scr_Error(COM_ERR_3838,param_1,"FindBestCoverList: Called on a dead actor!");
+      Scr_Error(COM_ERR_3838,scrContext,"FindBestCoverList: Called on a dead actor!");
     }
   }
   bVar1 = false;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 0) {
-    VVar2 = Scr_GetType(param_1,0);
+    VVar2 = Scr_GetType(scrContext,0);
     if (VVar2 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,0);
+      iVar4 = Scr_GetInt(scrContext,0);
       bVar1 = iVar4 != 0;
     }
   }
@@ -8973,11 +8986,11 @@ AIScriptedInterface::OnScrCmd_FindBestCoverList(AIScriptedInterface *this,scrCon
   iVar4 = Cover_FindBestCoverList
                     (this,local_828,0x100,(this->m_pAI->combat).combatMode,bVar1,0,&local_878,
                      local_888);
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   if (0 < (longlong)iVar4) {
     do {
       Scr_AddPathnode(local_828[lVar5]);
-      Scr_AddArray(param_1);
+      Scr_AddArray(scrContext);
       lVar5 = lVar5 + 1;
     } while (lVar5 < iVar4);
   }
@@ -9012,12 +9025,12 @@ AIScriptedInterface::OnScrCmd_FindBestCoverList(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UseCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UseCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9026,14 +9039,14 @@ void __cdecl AICallback_OnScrCmd_UseCoverNode(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_UseCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_UseCoverNode(this,scrContext);
   return;
 }
 
@@ -9065,35 +9078,35 @@ void __cdecl AICallback_OnScrCmd_UseCoverNode(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_UseCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_UseCoverNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
   int iVar4;
-  pathnode_t *ppVar5;
+  pathnode_t *node;
   
   if (this->m_pAI->fixedNode != false) {
-    Scr_Error(COM_ERR_3839,param_1,"cannot change node when using fixedNode mode");
+    Scr_Error(COM_ERR_3839,scrContext,"cannot change node when using fixedNode mode");
   }
   bVar1 = KeepClaimedNode(this);
   if (bVar1) {
-    Scr_Error(COM_ERR_3840,param_1,"cannot change node when nodeSelect.keepClaimedNode is set");
+    Scr_Error(COM_ERR_3840,scrContext,"cannot change node when nodeSelect.keepClaimedNode is set");
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (1 < uVar3) {
-    VVar2 = Scr_GetType(param_1,1);
+    VVar2 = Scr_GetType(scrContext,1);
     if (VVar2 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,1);
+      iVar4 = Scr_GetInt(scrContext,1);
       if (iVar4 == 0) goto LAB_140c80db9;
     }
   }
   (**(code **)(this->_padding_ + 0xb0))(this);
 LAB_140c80db9:
-  ppVar5 = Scr_GetPathnode(param_1,0);
-  bVar1 = Cover_UseCoverNode(this,ppVar5);
-  Scr_AddBool(param_1,(uint)bVar1);
+  node = Scr_GetPathnode(scrContext,0);
+  bVar1 = Cover_UseCoverNode(this,node);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -9126,12 +9139,12 @@ LAB_140c80db9:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_IsCoverValidAgainstEnemy(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_IsCoverValidAgainstEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9140,14 +9153,14 @@ AICallback_OnScrCmd_IsCoverValidAgainstEnemy(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsCoverValidAgainstEnemy(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsCoverValidAgainstEnemy(this,scrContext);
   return;
 }
 
@@ -9180,15 +9193,15 @@ AICallback_OnScrCmd_IsCoverValidAgainstEnemy(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_IsCoverValidAgainstEnemy
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
   longlong lVar4;
-  pathnode_t *ppVar5;
-  bool bVar6;
+  pathnode_t *node;
+  bool bVar5;
   
   lVar4 = (**(code **)(this->_padding_ + 0x78))();
   if (lVar4 == 0) {
@@ -9196,30 +9209,30 @@ AIScriptedInterface::OnScrCmd_IsCoverValidAgainstEnemy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x816,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
-  ppVar5 = *(pathnode_t **)(lVar4 + 0x70);
-  uVar2 = Scr_GetNumParam(param_1);
+  node = *(pathnode_t **)(lVar4 + 0x70);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (0 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      ppVar5 = Scr_GetPathnode(param_1,0);
+      node = Scr_GetPathnode(scrContext,0);
     }
   }
-  if (ppVar5 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
     uVar2 = 0;
   }
   else {
-    bVar6 = true;
+    bVar5 = true;
     if (1 < (int)uVar2) {
-      VVar1 = Scr_GetType(param_1,1);
+      VVar1 = Scr_GetType(scrContext,1);
       if (VVar1 != VAR_UNDEFINED) {
-        iVar3 = Scr_GetInt(param_1,1);
-        bVar6 = iVar3 != 0;
+        iVar3 = Scr_GetInt(scrContext,1);
+        bVar5 = iVar3 != 0;
       }
     }
-    bVar6 = Cover_IsValidAgainstEnemy(this,ppVar5,bVar6);
-    uVar2 = (uint)bVar6;
+    bVar5 = Cover_IsValidAgainstEnemy(this,node,bVar5);
+    uVar2 = (uint)bVar5;
   }
-  Scr_AddBool(param_1,uVar2);
+  Scr_AddBool(scrContext,uVar2);
   return;
 }
 
@@ -9251,12 +9264,12 @@ AIScriptedInterface::OnScrCmd_IsCoverValidAgainstEnemy
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsSuppressed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsSuppressed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9265,14 +9278,14 @@ void __cdecl AICallback_OnScrCmd_IsSuppressed(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsSuppressed(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsSuppressed(this,scrContext);
   return;
 }
 
@@ -9304,13 +9317,13 @@ void __cdecl AICallback_OnScrCmd_IsSuppressed(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsSuppressed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsSuppressed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = IsSuppressed(this);
-  Scr_AddInt(param_1,iVar1);
+  value = IsSuppressed(this);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -9342,12 +9355,12 @@ AIScriptedInterface::OnScrCmd_IsSuppressed(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsMoveSuppressed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsMoveSuppressed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9356,14 +9369,14 @@ void __cdecl AICallback_OnScrCmd_IsMoveSuppressed(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsMoveSuppressed(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsMoveSuppressed(this,scrContext);
   return;
 }
 
@@ -9395,13 +9408,13 @@ void __cdecl AICallback_OnScrCmd_IsMoveSuppressed(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsMoveSuppressed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsMoveSuppressed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = IsMoveSuppressed(this);
-  Scr_AddInt(param_1,iVar1);
+  value = IsMoveSuppressed(this);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -9433,12 +9446,12 @@ AIScriptedInterface::OnScrCmd_IsMoveSuppressed(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanDoRetreat(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanDoRetreat(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9447,14 +9460,14 @@ void __cdecl AICallback_OnScrCmd_CanDoRetreat(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanDoRetreat(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanDoRetreat(this,scrContext);
   return;
 }
 
@@ -9486,12 +9499,12 @@ void __cdecl AICallback_OnScrCmd_CanDoRetreat(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanDoRetreat(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanDoRetreat(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   (this->m_pAI->field247_0xe10).retreatAllowed = (byte)-(iVar1 != 0) >> 1;
   return;
 }
@@ -9524,12 +9537,12 @@ AIScriptedInterface::OnScrCmd_CanDoRetreat(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindShuffleCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindShuffleCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9538,14 +9551,14 @@ void __cdecl AICallback_OnScrCmd_FindShuffleCoverNode(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindShuffleCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindShuffleCoverNode(this,scrContext);
   return;
 }
 
@@ -9577,14 +9590,15 @@ void __cdecl AICallback_OnScrCmd_FindShuffleCoverNode(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindShuffleCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindShuffleCoverNode
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  pathnode_t *ppVar1;
+  pathnode_t *node;
   
-  ppVar1 = Cover_FindShuffleCoverNode(this);
-  if (ppVar1 != (pathnode_t *)0x0) {
-    Scr_AddPathnode(ppVar1);
+  node = Cover_FindShuffleCoverNode(this);
+  if (node != (pathnode_t *)0x0) {
+    Scr_AddPathnode(node);
     return;
   }
   return;
@@ -9618,12 +9632,12 @@ AIScriptedInterface::OnScrCmd_FindShuffleCoverNode(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindNearbyCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindNearbyCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9632,14 +9646,14 @@ void __cdecl AICallback_OnScrCmd_FindNearbyCoverNode(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindNearbyCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindNearbyCoverNode(this,scrContext);
   return;
 }
 
@@ -9671,24 +9685,25 @@ void __cdecl AICallback_OnScrCmd_FindNearbyCoverNode(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindNearbyCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindNearbyCoverNode
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong lVar1;
-  pathnode_t *ppVar2;
-  float fVar3;
+  pathnode_t *node;
+  float searchRadius;
   
-  fVar3 = Scr_GetFloat(param_1,0);
+  searchRadius = Scr_GetFloat(scrContext,0);
   lVar1 = (**(code **)(this->_padding_ + 0x70))(this);
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x88f,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  ppVar2 = Cover_FindNearByCoverNode
-                     (this,(vec3_t *)(lVar1 + 0x130),fVar3,(this->m_pAI->combat).combatMode);
-  if (ppVar2 != (pathnode_t *)0x0) {
-    Scr_AddPathnode(ppVar2);
+  node = Cover_FindNearByCoverNode
+                   (this,(vec3_t *)(lVar1 + 0x130),searchRadius,(this->m_pAI->combat).combatMode);
+  if (node != (pathnode_t *)0x0) {
+    Scr_AddPathnode(node);
   }
   return;
 }
@@ -9721,12 +9736,12 @@ AIScriptedInterface::OnScrCmd_FindNearbyCoverNode(AIScriptedInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9735,14 +9750,14 @@ void __cdecl AICallback_OnScrCmd_FindCoverNode(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindCoverNode(this,scrContext);
   return;
 }
 
@@ -9774,7 +9789,7 @@ void __cdecl AICallback_OnScrCmd_FindCoverNode(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindCoverNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   Cover_FindCoverNode(this,(this->m_pAI->combat).combatMode);
@@ -9809,12 +9824,12 @@ AIScriptedInterface::OnScrCmd_FindCoverNode(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetCoverNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetCoverNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9823,14 +9838,14 @@ void __cdecl AICallback_OnScrCmd_GetCoverNode(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetCoverNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetCoverNode(this,scrContext);
   return;
 }
 
@@ -9862,14 +9877,14 @@ void __cdecl AICallback_OnScrCmd_GetCoverNode(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetCoverNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetCoverNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  pathnode_t *ppVar1;
+  pathnode_t *node;
   
-  ppVar1 = Cover_GetCoverNode(this);
-  if (ppVar1 != (pathnode_t *)0x0) {
-    Scr_AddPathnode(ppVar1);
+  node = Cover_GetCoverNode(this);
+  if (node != (pathnode_t *)0x0) {
+    Scr_AddPathnode(node);
     return;
   }
   return;
@@ -9903,12 +9918,12 @@ AIScriptedInterface::OnScrCmd_GetCoverNode(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SeeRecently(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SeeRecently(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -9917,14 +9932,14 @@ void __cdecl AICallback_OnScrCmd_SeeRecently(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SeeRecently(this,param_1);
+  AIScriptedInterface::OnScrCmd_SeeRecently(this,scrContext);
   return;
 }
 
@@ -9956,28 +9971,28 @@ void __cdecl AICallback_OnScrCmd_SeeRecently(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SeeRecently(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SeeRecently(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
-  gentity_s *pgVar2;
-  float fVar3;
+  int value;
+  gentity_s *pOtherEnt;
+  float fVar1;
   
-  pgVar2 = GScr_GetEntity(0);
-  if (pgVar2 == (gentity_s *)0x0) {
+  pOtherEnt = GScr_GetEntity(0);
+  if (pOtherEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x8d1,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
-  if (pgVar2->sentient == (sentient_s *)0x0) {
-    iVar1 = AICommonInterface::CanSeeEntity((AICommonInterface *)this,pgVar2);
+  if (pOtherEnt->sentient == (sentient_s *)0x0) {
+    value = AICommonInterface::CanSeeEntity((AICommonInterface *)this,pOtherEnt);
   }
   else {
-    fVar3 = Scr_GetFloat(param_1,1);
-    iVar1 = AICommonInterface::RecentlySeeSentient
-                      ((AICommonInterface *)this,pgVar2->sentient,(int)(fVar3 * 1000.0));
+    fVar1 = Scr_GetFloat(scrContext,1);
+    value = AICommonInterface::RecentlySeeSentient
+                      ((AICommonInterface *)this,pOtherEnt->sentient,(int)(fVar1 * 1000.0));
   }
-  Scr_AddBool(param_1,iVar1);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -10009,12 +10024,12 @@ AIScriptedInterface::OnScrCmd_SeeRecently(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsStanceAllowed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsStanceAllowed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10023,14 +10038,14 @@ void __cdecl AICallback_OnScrCmd_IsStanceAllowed(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsStanceAllowed(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsStanceAllowed(this,scrContext);
   return;
 }
 
@@ -10063,32 +10078,32 @@ void __cdecl AICallback_OnScrCmd_IsStanceAllowed(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsStanceAllowed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsStanceAllowed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  ai_stance_e aVar4;
+  scr_string_t stringValue;
+  char *error;
+  ai_stance_e eStance;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  aVar4 = STANCE_BAD;
-  if (sVar2 == scr_const.stand) {
-    aVar4 = STANCE_STAND;
+  stringValue = Scr_GetConstString(scrContext,0);
+  eStance = STANCE_BAD;
+  if (stringValue == scr_const.stand) {
+    eStance = STANCE_STAND;
   }
-  else if (sVar2 == scr_const.crouch) {
-    aVar4 = STANCE_CROUCH;
+  else if (stringValue == scr_const.crouch) {
+    eStance = STANCE_CROUCH;
   }
-  else if (sVar2 == scr_const.prone) {
-    aVar4 = STANCE_PRONE;
+  else if (stringValue == scr_const.prone) {
+    eStance = STANCE_PRONE;
   }
   else {
-    SL_ConvertToString(sVar2);
-    pcVar3 = va("invalid stance \'%s\' in isStanceAllowed()\n");
-    Scr_Error(COM_ERR_3841,param_1,pcVar3);
+    SL_ConvertToString(stringValue);
+    error = ::va("invalid stance \'%s\' in isStanceAllowed()\n");
+    Scr_Error(COM_ERR_3841,scrContext,error);
   }
-  bVar1 = IsStanceAllowed(this,aVar4);
-  Scr_AddInt(param_1,(uint)bVar1);
+  bVar1 = IsStanceAllowed(this,eStance);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -10120,12 +10135,12 @@ AIScriptedInterface::OnScrCmd_IsStanceAllowed(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UpdateLastCoverTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UpdateLastCoverTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10134,14 +10149,14 @@ void __cdecl AICallback_OnScrCmd_UpdateLastCoverTime(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_UpdateLastCoverTime(this,param_1);
+  AIScriptedInterface::OnScrCmd_UpdateLastCoverTime(this,scrContext);
   return;
 }
 
@@ -10185,10 +10200,11 @@ void __cdecl AICallback_OnScrCmd_UpdateLastCoverTime(scrContext_t *param_1,scr_e
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_UpdateLastCoverTime(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_UpdateLastCoverTime
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  this->m_pAI->lastCoverTime = level.time;
+  this->m_pAI->lastCoverTime = ::level.time;
   return;
 }
 
@@ -10220,12 +10236,12 @@ AIScriptedInterface::OnScrCmd_UpdateLastCoverTime(AIScriptedInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10234,14 +10250,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalNode(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalNode(this,scrContext);
   return;
 }
 
@@ -10275,27 +10291,27 @@ void __cdecl AICallback_OnScrCmd_SetGoalNode(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   pathnode_t *this_00;
-  char *pcVar2;
+  char *error;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  this_00 = Scr_GetPathnode(param_1,0);
+  this_00 = Scr_GetPathnode(scrContext,0);
   pathnode_t::GetPos(this_00,&local_28);
   bVar1 = SetScriptGoalPos(this,&local_28,this_00);
   if (!bVar1) {
     vtos(&local_28);
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar2 = va(
-               "SetGoalNode( ent %d, node pos %s ) : Unable to find navmesh in this area.  Either no mesh is loaded, or this is a moving platform where all of the mesh has been invalidated due to an obstacle."
-               );
-    Scr_Error(COM_ERR_3842,param_1,pcVar2);
+    error = ::va(
+                "SetGoalNode( ent %d, node pos %s ) : Unable to find navmesh in this area.  Either no mesh is loaded, or this is a moving platform where all of the mesh has been invalidated due to an obstacle."
+                );
+    Scr_Error(COM_ERR_3842,scrContext,error);
   }
   return;
 }
@@ -10328,12 +10344,12 @@ AIScriptedInterface::OnScrCmd_SetGoalNode(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10342,14 +10358,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalPos(this,scrContext);
   return;
 }
 
@@ -10383,25 +10399,25 @@ void __cdecl AICallback_OnScrCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalPos(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *error;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
+  Scr_GetVector(scrContext,0,&local_28);
   bVar1 = SetScriptGoalPos(this,&local_28,(pathnode_t *)0x0);
   if (!bVar1) {
     vtos(&local_28);
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar2 = va(
-               "SetGoalPos( ent %d, pos %s ) : Unable to find navmesh at this position.  Either there is no mesh loaded, or this is a moving platform where the whole mesh has been invalidated by an obstacle."
-               );
-    Scr_Error(COM_ERR_3843,param_1,pcVar2);
+    error = ::va(
+                "SetGoalPos( ent %d, pos %s ) : Unable to find navmesh at this position.  Either there is no mesh loaded, or this is a moving platform where the whole mesh has been invalidated by an obstacle."
+                );
+    Scr_Error(COM_ERR_3843,scrContext,error);
   }
   return;
 }
@@ -10434,12 +10450,12 @@ AIScriptedInterface::OnScrCmd_SetGoalPos(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10448,14 +10464,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalEntity(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalEntity(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalEntity(this,scrContext);
   return;
 }
 
@@ -10487,19 +10503,19 @@ void __cdecl AICallback_OnScrCmd_SetGoalEntity(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalEntity(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalEntity(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *pGoalEnt;
   
-  pgVar3 = GScr_GetEntity(0);
+  pGoalEnt = GScr_GetEntity(0);
   (**(code **)(this->_padding_ + 0x1b0))(this);
-  SetScriptGoalEntity(this,pgVar3);
-  uVar1 = Scr_GetNumParam(param_1);
+  SetScriptGoalEntity(this,pGoalEnt);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (1 < uVar1) {
-    iVar2 = Scr_GetInt(param_1,1);
+    iVar2 = Scr_GetInt(scrContext,1);
     (this->m_pAI->scriptGoal).entUpdateInterval = iVar2;
   }
   return;
@@ -10533,12 +10549,12 @@ AIScriptedInterface::OnScrCmd_SetGoalEntity(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10547,14 +10563,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalPath(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalPath(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalPath(this,scrContext);
   return;
 }
 
@@ -10590,26 +10606,26 @@ void __cdecl AICallback_OnScrCmd_SetGoalPath(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalPath(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalPath(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
   longlong *plVar2;
   VariableType VVar3;
+  uint id;
   uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  int iVar7;
-  char *pcVar8;
-  scr_entref_t sVar9;
-  pathnode_t *ppVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  int iVar13;
-  uint uVar14;
-  float *pfVar16;
-  ulonglong uVar17;
-  float fVar18;
+  uint id_00;
+  int iVar5;
+  char *pcVar6;
+  scr_entref_t entref;
+  pathnode_t *ppVar7;
+  longlong lVar8;
+  vec3_t *v;
+  int iVar9;
+  uint uVar10;
+  float *pfVar12;
+  ulonglong uVar13;
+  float fVar14;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStack_158 [32];
@@ -10621,103 +10637,103 @@ AIScriptedInterface::OnScrCmd_SetGoalPath(AIScriptedInterface *this,scrContext_t
   ulonglong local_58;
   undefined8 local_48;
   undefined8 uStack_40;
-  pathnode_t *ppVar15;
+  pathnode_t *ppVar11;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_158;
-  ppVar15 = (pathnode_t *)0x0;
+  ppVar11 = (pathnode_t *)0x0;
   local_128 = this;
-  uVar4 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar5 = GetArraySize(param_1,uVar4);
-  if (0x10 < (int)uVar5) {
-    pcVar8 = va("SetGoalPath: %d exceeds max allowed scripted path points (%d)");
-    Scr_Error(COM_ERR_3844,param_1,pcVar8);
+  id = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar4 = GetArraySize(scrContext,id);
+  if (0x10 < (int)uVar4) {
+    pcVar6 = ::va("SetGoalPath: %d exceeds max allowed scripted path points (%d)");
+    Scr_Error(COM_ERR_3844,scrContext,pcVar6);
   }
-  uVar14 = 0;
-  AddRefToObject(param_1,uVar4);
-  Scr_ClearOutParams(param_1);
-  uVar6 = FindLastSibling(param_1,uVar4);
-  ppVar10 = ppVar15;
-  if (uVar6 != 0) {
-    pfVar16 = ((vec3_t *)local_118)->v + 2;
+  uVar10 = 0;
+  AddRefToObject(scrContext,id);
+  Scr_ClearOutParams(scrContext);
+  id_00 = FindLastSibling(scrContext,id);
+  ppVar7 = ppVar11;
+  if (id_00 != 0) {
+    pfVar12 = ((vec3_t *)local_118)->v + 2;
     do {
-      Scr_EvalVariable_Out(param_1,uVar6,(VariableValue *)&local_138);
-      iVar13 = (int)ppVar15;
+      Scr_EvalVariable_Out(scrContext,id_00,(VariableValue *)&local_138);
+      iVar9 = (int)ppVar11;
       if (local_130 == 4) {
-        fVar18 = *(float *)&(local_138.stackValue)->size;
+        fVar14 = *(float *)&(local_138.stackValue)->size;
         fVar1 = *local_138.vectorValue;
-        pfVar16[-1] = *(float *)((longlong)&((local_138.stackValue)->codePos).field0_0x0 + 4);
-        *pfVar16 = fVar18;
-        pfVar16[-2] = fVar1;
-        RemoveRefToValue(param_1,4,local_138);
+        pfVar12[-1] = *(float *)((longlong)&((local_138.stackValue)->codePos).field0_0x0 + 4);
+        *pfVar12 = fVar14;
+        pfVar12[-2] = fVar1;
+        RemoveRefToValue(scrContext,4,local_138);
       }
       else if (local_130 == 1) {
-        uVar14 = FindObject(param_1,uVar6);
-        if (uVar14 == 0) {
-          RemoveRefToValue(param_1,(uint)local_130,local_138);
-          RemoveRefToObject(param_1,uVar4);
-          pcVar8 = va("SetGoalPath: Invalid object %d in array.");
-          Scr_Error(COM_ERR_3845,param_1,pcVar8);
+        uVar10 = FindObject(scrContext,id_00);
+        if (uVar10 == 0) {
+          RemoveRefToValue(scrContext,(uint)local_130,local_138);
+          RemoveRefToObject(scrContext,id);
+          pcVar6 = ::va("SetGoalPath: Invalid object %d in array.");
+          Scr_Error(COM_ERR_3845,scrContext,pcVar6);
         }
-        iVar7 = Scr_GetObjectOrigin(param_1,uVar14,(vec3_t *)local_118 + iVar13);
-        if (iVar7 == 0) {
-          RemoveRefToValue(param_1,(uint)local_130,local_138);
-          RemoveRefToObject(param_1,uVar4);
-          pcVar8 = va("SetGoalPath: Unable to find origin vector in object %d in array.");
-          Scr_Error(COM_ERR_3846,param_1,pcVar8);
+        iVar5 = Scr_GetObjectOrigin(scrContext,uVar10,(vec3_t *)local_118 + iVar9);
+        if (iVar5 == 0) {
+          RemoveRefToValue(scrContext,(uint)local_130,local_138);
+          RemoveRefToObject(scrContext,id);
+          pcVar6 = ::va("SetGoalPath: Unable to find origin vector in object %d in array.");
+          Scr_Error(COM_ERR_3846,scrContext,pcVar6);
         }
-        if (((iVar13 == uVar5 - 1) && (VVar3 = GetObjectType(param_1,uVar14), VVar3 == VAR_ENTITY))
-           && (sVar9 = Scr_GetEntityIdRef(param_1,uVar14), sVar9.entclass == ENTITY_CLASS_PATHNODE))
-        {
-          ppVar10 = Path_GetNodeFromEntref(param_1,sVar9);
+        if (((iVar9 == uVar4 - 1) && (VVar3 = GetObjectType(scrContext,uVar10), VVar3 == VAR_ENTITY)
+            ) && (entref = Scr_GetEntityIdRef(scrContext,uVar10),
+                 entref.entclass == ENTITY_CLASS_PATHNODE)) {
+          ppVar7 = Path_GetNodeFromEntref(scrContext,entref);
         }
-        RemoveRefToValue(param_1,(uint)local_130,local_138);
+        RemoveRefToValue(scrContext,(uint)local_130,local_138);
       }
       else {
-        RemoveRefToValue(param_1,(uint)local_130,local_138);
-        RemoveRefToObject(param_1,uVar4);
-        pcVar8 = va("SetGoalPath: array element %d is not a vector.");
-        Scr_Error(COM_ERR_3847,param_1,pcVar8);
+        RemoveRefToValue(scrContext,(uint)local_130,local_138);
+        RemoveRefToObject(scrContext,id);
+        pcVar6 = ::va("SetGoalPath: array element %d is not a vector.");
+        Scr_Error(COM_ERR_3847,scrContext,pcVar6);
       }
-      uVar14 = iVar13 + 1;
-      ppVar15 = (pathnode_t *)(ulonglong)uVar14;
-      pfVar16 = pfVar16 + 3;
-      uVar6 = FindPrevSibling(param_1,uVar6);
+      uVar10 = iVar9 + 1;
+      ppVar11 = (pathnode_t *)(ulonglong)uVar10;
+      pfVar12 = pfVar12 + 3;
+      id_00 = FindPrevSibling(scrContext,id_00);
       this = local_128;
-    } while (uVar6 != 0);
+    } while (id_00 != 0);
   }
-  RemoveRefToObject(param_1,uVar4);
-  if (uVar14 == 0) {
-    Scr_Error(COM_ERR_3848,param_1,"SetGoalPath: no path points provided.");
+  RemoveRefToObject(scrContext,id);
+  if (uVar10 == 0) {
+    Scr_Error(COM_ERR_3848,scrContext,"SetGoalPath: no path points provided.");
   }
   plVar2 = (longlong *)this->m_pAI->_padding_;
-  if ((plVar2 == (longlong *)0x0) || (lVar11 = (**(code **)(*plVar2 + 600))(), lVar11 != 0)) {
-    Scr_Error(COM_ERR_3849,param_1,
+  if ((plVar2 == (longlong *)0x0) || (lVar8 = (**(code **)(*plVar2 + 600))(), lVar8 != 0)) {
+    Scr_Error(COM_ERR_3849,scrContext,
               "SetGoalPath called on ent with invalid/unsupported navigator type.");
   }
-  if ((1 < (int)uVar14) && (0 < (int)(uVar14 - 1))) {
+  if ((1 < (int)uVar10) && (0 < (int)(uVar10 - 1))) {
     local_48 = unaff_XMM6_Qa;
     uStack_40 = unaff_XMM6_Qb;
-    pvVar12 = (vec3_t *)local_118;
-    fVar18 = 1.0000001e-06;
-    pfVar16 = local_10c;
-    uVar17 = (ulonglong)(uVar14 - 1);
+    v = (vec3_t *)local_118;
+    fVar14 = 1.0000001e-06;
+    pfVar12 = local_10c;
+    uVar13 = (ulonglong)(uVar10 - 1);
     do {
-      if (((pfVar16[-3] - *pfVar16) * (pfVar16[-3] - *pfVar16) <= fVar18) &&
-         ((pfVar16[-2] - pfVar16[1]) * (pfVar16[-2] - pfVar16[1]) <= fVar18)) {
-        vtos(pvVar12);
-        pcVar8 = va("SetGoalPath called with duplicated path point %s");
-        Scr_Error(COM_ERR_3850,param_1,pcVar8);
+      if (((pfVar12[-3] - *pfVar12) * (pfVar12[-3] - *pfVar12) <= fVar14) &&
+         ((pfVar12[-2] - pfVar12[1]) * (pfVar12[-2] - pfVar12[1]) <= fVar14)) {
+        vtos(v);
+        pcVar6 = ::va("SetGoalPath called with duplicated path point %s");
+        Scr_Error(COM_ERR_3850,scrContext,pcVar6);
       }
-      pvVar12 = pvVar12 + 1;
-      pfVar16 = pfVar16 + 3;
-      uVar17 = uVar17 - 1;
+      v = v + 1;
+      pfVar12 = pfVar12 + 3;
+      uVar13 = uVar13 - 1;
       this = local_128;
-    } while (uVar17 != 0);
+    } while (uVar13 != 0);
   }
-  SetScriptGoalPath(this,(vec3_t *)local_118,uVar14);
-  if (ppVar10 != (pathnode_t *)0x0) {
+  SetScriptGoalPath(this,(vec3_t *)local_118,uVar10);
+  if (ppVar7 != (pathnode_t *)0x0) {
     (this->m_pAI->nodeSelect).keepClaimedNode = false;
-    (this->m_pAI->scriptGoal)._padding_ = (longlong)ppVar10;
+    (this->m_pAI->scriptGoal)._padding_ = (longlong)ppVar7;
   }
   return;
 }
@@ -10750,12 +10766,12 @@ AIScriptedInterface::OnScrCmd_SetGoalPath(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10764,14 +10780,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalVolume(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalVolume(this,scrContext);
   return;
 }
 
@@ -10804,34 +10820,35 @@ void __cdecl AICallback_OnScrCmd_SetGoalVolume(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalVolume(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalVolume(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  uint physicsInstanceId;
+  char *pcVar2;
+  gentity_s *ent;
   
   iVar1 = EntHandle::isDefined(&(this->m_pAI->scriptGoal).hEnt);
   if (iVar1 != 0) {
-    pcVar3 = va("Cannot set goal volume when a goal entity is set. AI: %d");
-    Scr_Error(COM_ERR_3851,param_1,pcVar3);
+    pcVar2 = ::va("Cannot set goal volume when a goal entity is set. AI: %d");
+    Scr_Error(COM_ERR_3851,scrContext,pcVar2);
   }
   if (this->m_pAI->fixedNode != false) {
     Com_PrintError(0x12,"Setting goal volume for fixed node AI: %d\n");
   }
-  pgVar4 = GScr_GetEntity(0);
-  uVar2 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar4);
+  ent = GScr_GetEntity(0);
+  physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,ent);
   iVar1 = PhysicsQuery_LegacyEntityContactPoint
-                    (PHYSICS_WORLD_ID_FIRST,(vec3_t *)&this->m_pAI->scriptGoal,uVar2,pgVar4);
+                    (PHYSICS_WORLD_ID_FIRST,(vec3_t *)&this->m_pAI->scriptGoal,physicsInstanceId,ent
+                    );
   if (iVar1 == 0) {
     vtos((vec3_t *)&this->m_pAI->scriptGoal);
-    vtos(&(pgVar4->r).currentOrigin);
-    pcVar3 = va("Cannot set goal volume (%s) on AI %d which does not contain goal position %s.");
-    Scr_Error(COM_ERR_3852,param_1,pcVar3);
+    vtos(&(ent->r).currentOrigin);
+    pcVar2 = ::va("Cannot set goal volume (%s) on AI %d which does not contain goal position %s.");
+    Scr_Error(COM_ERR_3852,scrContext,pcVar2);
   }
   (**(code **)(this->_padding_ + 0x1b0))(this);
-  SetScriptGoalVolume(this,pgVar4);
+  SetScriptGoalVolume(this,ent);
   return;
 }
 
@@ -10863,12 +10880,12 @@ AIScriptedInterface::OnScrCmd_SetGoalVolume(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGoalVolumeAuto(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGoalVolumeAuto(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -10877,14 +10894,14 @@ void __cdecl AICallback_OnScrCmd_SetGoalVolumeAuto(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(this,scrContext);
   return;
 }
 
@@ -10918,7 +10935,7 @@ void __cdecl AICallback_OnScrCmd_SetGoalVolumeAuto(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -10928,12 +10945,12 @@ AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(AIScriptedInterface *this,scrCon
   VariableType VVar5;
   int iVar6;
   uint uVar7;
+  gentity_s *ent2;
+  char *error;
   gentity_s *pgVar8;
-  char *pcVar9;
-  gentity_s *pgVar10;
-  pathnode_t *ppVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  pathnode_t *node;
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auStackY_d8 [32];
   float local_a8 [2];
   vec3_t local_a0 [2];
@@ -10943,69 +10960,69 @@ AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(AIScriptedInterface *this,scrCon
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   iVar6 = EntHandle::isDefined(&(this->m_pAI->scriptGoal).hEnt);
   if (iVar6 != 0) {
-    Scr_Error(COM_ERR_3853,param_1,"cannot set goal volume when a goal entity is set");
+    Scr_Error(COM_ERR_3853,scrContext,"cannot set goal volume when a goal entity is set");
   }
-  pgVar8 = GScr_GetEntity(0);
+  ent2 = GScr_GetEntity(0);
   EntHandle::setEnt((EntHandle *)&(this->m_pAI->scriptGoal)._padding_,(gentity_s *)0x0);
-  iVar6 = Scr_IsTouchingInternal(param_1,(gentity_s *)this->m_pAI->_padding_,pgVar8);
+  iVar6 = Scr_IsTouchingInternal(scrContext,(gentity_s *)this->m_pAI->_padding_,ent2);
   if (iVar6 == 0) {
     (**(code **)(this->_padding_ + 0x1b0))(this);
   }
-  bVar4 = SetScriptGoalPos(this,&(pgVar8->r).absBox.midPoint,(pathnode_t *)0x0);
+  bVar4 = SetScriptGoalPos(this,&(ent2->r).absBox.midPoint,(pathnode_t *)0x0);
   if (!bVar4) {
-    vtos(&(pgVar8->r).absBox.midPoint);
-    pcVar9 = va(
-               "SetGoalVolumeAuto( ent %d, vol midpt %s ): Unable to find navmesh at this position.  Either no mesh is loaded, or this is a moving platform that has had all of its mesh invalidated."
-               );
-    Scr_Error(COM_ERR_3854,param_1,pcVar9);
+    vtos(&(ent2->r).absBox.midPoint);
+    error = ::va(
+                "SetGoalVolumeAuto( ent %d, vol midpt %s ): Unable to find navmesh at this position.  Either no mesh is loaded, or this is a moving platform that has had all of its mesh invalidated."
+                );
+    Scr_Error(COM_ERR_3854,scrContext,error);
   }
-  fVar12 = (pgVar8->r).absBox.halfSize.v[1];
-  fVar1 = (pgVar8->r).absBox.halfSize.v[0];
-  auVar3 = vmaxss_avx(ZEXT416((uint)(SQRT(fVar1 * fVar1 + fVar12 * fVar12) + 15.0)),
+  fVar9 = (ent2->r).absBox.halfSize.v[1];
+  fVar1 = (ent2->r).absBox.halfSize.v[0];
+  auVar3 = vmaxss_avx(ZEXT416((uint)(SQRT(fVar1 * fVar1 + fVar9 * fVar9) + 15.0)),
                       ZEXT416(0x42800000));
   *(int *)((longlong)&(this->m_pAI->scriptGoal)._padding_ + 4) = auVar3._0_4_;
-  *(float *)&(this->m_pAI->scriptGoal)._padding_ = (pgVar8->r).absBox.halfSize.v[2] + 36.0;
-  SetScriptGoalVolume(this,pgVar8);
-  pgVar10 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-  if (pgVar10 == (gentity_s *)0x0) {
-    uVar7 = Scr_GetNumParam(param_1);
+  *(float *)&(this->m_pAI->scriptGoal)._padding_ = (ent2->r).absBox.halfSize.v[2] + 36.0;
+  SetScriptGoalVolume(this,ent2);
+  pgVar8 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+  if (pgVar8 == (gentity_s *)0x0) {
+    uVar7 = Scr_GetNumParam(scrContext);
     if (1 < uVar7) {
-      VVar5 = Scr_GetType(param_1,1);
+      VVar5 = Scr_GetType(scrContext,1);
       if (VVar5 != VAR_UNDEFINED) {
-        VVar5 = Scr_GetType(param_1,1);
+        VVar5 = Scr_GetType(scrContext,1);
         if (VVar5 == VAR_VECTOR) {
-          Scr_GetVector(param_1,1,local_a0);
-          auVar13 = ZEXT416((uint)SQRT((float)local_a0[0]._0_4_ * (float)local_a0[0]._0_4_ +
+          Scr_GetVector(scrContext,1,local_a0);
+          auVar10 = ZEXT416((uint)SQRT((float)local_a0[0]._0_4_ * (float)local_a0[0]._0_4_ +
                                        (float)local_a0[0]._4_4_ * (float)local_a0[0]._4_4_ +
                                        (float)local_a0[0]._8_4_ * (float)local_a0[0]._8_4_));
-          auVar3 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-          auVar3 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-          fVar12 = 1.0 / auVar3._0_4_;
-          local_a0[0]._0_4_ = (float)local_a0[0]._0_4_ * fVar12;
-          local_a0[0]._8_4_ = (float)local_a0[0]._8_4_ * fVar12;
-          local_a0[0]._4_4_ = (float)local_a0[0]._4_4_ * fVar12;
+          auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+          auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+          fVar9 = 1.0 / auVar3._0_4_;
+          local_a0[0]._0_4_ = (float)local_a0[0]._0_4_ * fVar9;
+          local_a0[0]._8_4_ = (float)local_a0[0]._8_4_ * fVar9;
+          local_a0[0]._4_4_ = (float)local_a0[0]._4_4_ * fVar9;
           GetCoverNodeMetricParams(this,&local_88);
-          fVar12 = (pgVar8->r).absBox.halfSize.v[0];
-          fVar1 = (pgVar8->r).absBox.halfSize.v[1];
-          fVar2 = (pgVar8->r).absBox.halfSize.v[2];
-          fVar12 = SQRT(fVar12 * fVar12 + fVar1 * fVar1 + fVar2 * fVar2) * 4.0;
+          fVar9 = (ent2->r).absBox.halfSize.v[0];
+          fVar1 = (ent2->r).absBox.halfSize.v[1];
+          fVar2 = (ent2->r).absBox.halfSize.v[2];
+          fVar9 = SQRT(fVar9 * fVar9 + fVar1 * fVar1 + fVar2 * fVar2) * 4.0;
           local_88.lastKnownEnemyOrigin.v[0] =
-               fVar12 * (float)local_a0[0]._0_4_ + (pgVar8->r).currentOrigin.v[0];
+               fVar9 * (float)local_a0[0]._0_4_ + (ent2->r).currentOrigin.v[0];
           local_88.lastKnownEnemyOrigin.v[1] =
-               fVar12 * (float)local_a0[0]._4_4_ + (pgVar8->r).currentOrigin.v[1];
+               fVar9 * (float)local_a0[0]._4_4_ + (ent2->r).currentOrigin.v[1];
           local_88.lastKnownEnemyOrigin.v[2] =
-               fVar12 * (float)local_a0[0]._8_4_ + (pgVar8->r).currentOrigin.v[2];
+               fVar9 * (float)local_a0[0]._8_4_ + (ent2->r).currentOrigin.v[2];
           local_88.lastKnownValid = true;
           UpdateGoalPos(this);
-          ppVar11 = Cover_FindBestCover(this,0,false,false,&local_88,local_a8);
-          if ((ppVar11 != (pathnode_t *)0x0) &&
-             (ppVar11 != *(pathnode_t **)(this->m_pAI->_padding_ + 0x70))) {
+          node = Cover_FindBestCover(this,0,false,false,&local_88,local_a8);
+          if ((node != (pathnode_t *)0x0) &&
+             (node != *(pathnode_t **)(this->m_pAI->_padding_ + 0x70))) {
             (**(code **)(this->_padding_ + 0x1b0))(this);
-            Cover_UseCoverNode(this,ppVar11);
+            Cover_UseCoverNode(this,node);
           }
         }
         else {
-          Scr_Error(COM_ERR_3855,param_1,
+          Scr_Error(COM_ERR_3855,scrContext,
                     "SetGoalVolumeAuto: Parameter 1 must be a vector or undefined.");
         }
       }
@@ -11042,12 +11059,12 @@ AIScriptedInterface::OnScrCmd_SetGoalVolumeAuto(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetGoalVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetGoalVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11056,14 +11073,14 @@ void __cdecl AICallback_OnScrCmd_GetGoalVolume(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetGoalVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetGoalVolume(this,scrContext);
   return;
 }
 
@@ -11095,16 +11112,16 @@ void __cdecl AICallback_OnScrCmd_GetGoalVolume(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetGoalVolume(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetGoalVolume(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   iVar1 = EntHandle::isDefined((EntHandle *)&(this->m_pAI->scriptGoal)._padding_);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent((EntHandle *)&(this->m_pAI->scriptGoal)._padding_);
-    GScr_AddEntity(pgVar2);
+    ent = EntHandle::ent((EntHandle *)&(this->m_pAI->scriptGoal)._padding_);
+    GScr_AddEntity(ent);
     return;
   }
   return;
@@ -11138,12 +11155,12 @@ AIScriptedInterface::OnScrCmd_GetGoalVolume(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearGoalVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearGoalVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11152,14 +11169,14 @@ void __cdecl AICallback_OnScrCmd_ClearGoalVolume(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearGoalVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearGoalVolume(this,scrContext);
   return;
 }
 
@@ -11191,7 +11208,7 @@ void __cdecl AICallback_OnScrCmd_ClearGoalVolume(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearGoalVolume(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearGoalVolume(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   EntHandle::setEnt((EntHandle *)&(this->m_pAI->scriptGoal)._padding_,(gentity_s *)0x0);
@@ -11226,12 +11243,12 @@ AIScriptedInterface::OnScrCmd_ClearGoalVolume(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetCoverTacPoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetCoverTacPoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11240,14 +11257,14 @@ void __cdecl AICallback_OnScrCmd_GetCoverTacPoint(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetCoverTacPoint(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetCoverTacPoint(this,scrContext);
   return;
 }
 
@@ -11281,29 +11298,29 @@ void __cdecl AICallback_OnScrCmd_GetCoverTacPoint(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetCoverTacPoint(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetCoverTacPoint(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  tacpoint_t *ptVar3;
+  tacpoint_t *pPoint;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  ptVar3 = GetCoverTacPoint(this);
-  if (ptVar3 != (tacpoint_t *)0x0) {
-    uVar1 = Scr_GetNumParam(param_1);
-    if ((uVar1 == 0) || (iVar2 = Scr_GetInt(param_1,0), iVar2 == 0)) {
-      local_28.v[0] = (ptVar3->m_Pos).v[0];
-      local_28.v[1] = (ptVar3->m_Pos).v[1];
-      local_28.v[2] = (ptVar3->m_Pos).v[2];
+  pPoint = GetCoverTacPoint(this);
+  if (pPoint != (tacpoint_t *)0x0) {
+    uVar1 = Scr_GetNumParam(scrContext);
+    if ((uVar1 == 0) || (iVar2 = Scr_GetInt(scrContext,0), iVar2 == 0)) {
+      local_28.v[0] = (pPoint->m_Pos).v[0];
+      local_28.v[1] = (pPoint->m_Pos).v[1];
+      local_28.v[2] = (pPoint->m_Pos).v[2];
     }
     else {
-      TacGraph_GetApproxGroundPosForPoint(ptVar3,&local_28);
+      TacGraph_GetApproxGroundPosForPoint(pPoint,&local_28);
     }
-    Scr_AddVector(param_1,local_28.v);
+    Scr_AddVector(scrContext,local_28.v);
     return;
   }
   return;
@@ -11337,12 +11354,12 @@ AIScriptedInterface::OnScrCmd_GetCoverTacPoint(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsInGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsInGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11351,14 +11368,14 @@ void __cdecl AICallback_OnScrCmd_IsInGoal(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsInGoal(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsInGoal(this,scrContext);
   return;
 }
 
@@ -11392,7 +11409,7 @@ void __cdecl AICallback_OnScrCmd_IsInGoal(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsInGoal(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsInGoal(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -11402,15 +11419,15 @@ AIScriptedInterface::OnScrCmd_IsInGoal(AIScriptedInterface *this,scrContext_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 1) {
-    Scr_GetVector(param_1,0,&local_28);
+    Scr_GetVector(scrContext,0,&local_28);
     bVar1 = AICommonInterface::PointAtGoal
                       ((AICommonInterface *)this,&local_28,&this->m_pAI->codeGoal);
-    Scr_AddBool(param_1,(uint)bVar1);
+    Scr_AddBool(scrContext,(uint)bVar1);
   }
   else {
-    Scr_Error(COM_ERR_3856,param_1,"illegal call to isingoal()");
+    Scr_Error(COM_ERR_3856,scrContext,"illegal call to isingoal()");
   }
   return;
 }
@@ -11443,12 +11460,12 @@ AIScriptedInterface::OnScrCmd_IsInGoal(AIScriptedInterface *this,scrContext_t *p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBackupCoverFromPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBackupCoverFromPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11457,14 +11474,14 @@ void __cdecl AICallback_OnScrCmd_SetBackupCoverFromPos(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBackupCoverFromPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBackupCoverFromPos(this,scrContext);
   return;
 }
 
@@ -11496,17 +11513,18 @@ void __cdecl AICallback_OnScrCmd_SetBackupCoverFromPos(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBackupCoverFromPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBackupCoverFromPos
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,0,&this->m_pAI->backupCoverFromPos);
+      Scr_GetVector(scrContext,0,&this->m_pAI->backupCoverFromPos);
       this->m_pAI->bUseBackupCoverFromPos = true;
       return;
     }
@@ -11543,12 +11561,12 @@ AIScriptedInterface::OnScrCmd_SetBackupCoverFromPos(AIScriptedInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanShootEnemy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanShootEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11557,14 +11575,14 @@ void __cdecl AICallback_OnScrCmd_CanShootEnemy(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanShootEnemy(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanShootEnemy(this,scrContext);
   return;
 }
 
@@ -11596,7 +11614,7 @@ void __cdecl AICallback_OnScrCmd_CanShootEnemy(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanShootEnemy(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanShootEnemy(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -11604,9 +11622,9 @@ AIScriptedInterface::OnScrCmd_CanShootEnemy(AIScriptedInterface *this,scrContext
   uint uVar3;
   int iVar4;
   longlong lVar5;
-  char *pcVar6;
-  bool bVar7;
-  bool bVar8;
+  char *error;
+  bool bVar6;
+  bool bUseActualEnemyPos;
   
   lVar5 = (**(code **)(this->_padding_ + 0x70))();
   if (lVar5 == 0) {
@@ -11624,37 +11642,37 @@ AIScriptedInterface::OnScrCmd_CanShootEnemy(AIScriptedInterface *this,scrContext
   iVar2 = EntHandle::isDefined((EntHandle *)(lVar5 + 0x48));
   if (iVar2 == 0) {
     (**(code **)(this->_padding_ + 0x70))(this);
-    pcVar6 = va("CanShootEnemy() called with no enemy set for entity %d");
-    Scr_Error(COM_ERR_3861,param_1,pcVar6);
+    error = ::va("CanShootEnemy() called with no enemy set for entity %d");
+    Scr_Error(COM_ERR_3861,scrContext,error);
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (0 < (int)uVar3) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar2 = Scr_GetInt(param_1,0);
+      iVar2 = Scr_GetInt(scrContext,0);
       goto LAB_140c766df;
     }
   }
   iVar2 = 0xfa;
 LAB_140c766df:
-  bVar7 = false;
+  bVar6 = false;
   if (1 < (int)uVar3) {
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,1);
-      bVar7 = iVar4 != 0;
+      iVar4 = Scr_GetInt(scrContext,1);
+      bVar6 = iVar4 != 0;
     }
   }
-  bVar8 = false;
+  bUseActualEnemyPos = false;
   if (2 < (int)uVar3) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,2);
-      bVar8 = iVar4 != 0;
+      iVar4 = Scr_GetInt(scrContext,2);
+      bUseActualEnemyPos = iVar4 != 0;
     }
   }
-  bVar7 = CanShootEnemy(this,iVar2,bVar7,bVar8);
-  Scr_AddInt(param_1,(uint)bVar7);
+  bVar6 = CanShootEnemy(this,iVar2,bVar6,bUseActualEnemyPos);
+  Scr_AddInt(scrContext,(uint)bVar6);
   return;
 }
 
@@ -11686,12 +11704,12 @@ LAB_140c766df:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsGunBlockedByWall(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsGunBlockedByWall(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11700,14 +11718,14 @@ void __cdecl AICallback_OnScrCmd_IsGunBlockedByWall(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsGunBlockedByWall(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsGunBlockedByWall(this,scrContext);
   return;
 }
 
@@ -11739,22 +11757,22 @@ void __cdecl AICallback_OnScrCmd_IsGunBlockedByWall(scrContext_t *param_1,scr_en
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsGunBlockedByWall(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsGunBlockedByWall(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  float fVar3;
-  undefined1 auVar4 [64];
+  float bufferDist;
+  undefined1 auVar3 [64];
   
-  auVar4 = ZEXT464(0x41400000);
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar3 = auVar4._0_4_;
+  auVar3 = ZEXT464(0x41400000);
+  uVar2 = Scr_GetNumParam(scrContext);
+  bufferDist = auVar3._0_4_;
   if (uVar2 != 0) {
-    fVar3 = Scr_GetFloat(param_1,0);
+    bufferDist = Scr_GetFloat(scrContext,0);
   }
-  bVar1 = IsGunBlockedByWall(this,fVar3);
-  Scr_AddInt(param_1,(uint)bVar1);
+  bVar1 = IsGunBlockedByWall(this,bufferDist);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -11786,12 +11804,12 @@ AIScriptedInterface::OnScrCmd_IsGunBlockedByWall(AIScriptedInterface *this,scrCo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_EnableTraversals(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_EnableTraversals(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -11800,14 +11818,14 @@ void __cdecl AICallback_OnScrCmd_EnableTraversals(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_EnableTraversals((AICommonInterface *)this,param_1);
+  AICommonInterface::OnScrCmd_EnableTraversals((AICommonInterface *)this,scrContext);
   return;
 }
 
@@ -11839,91 +11857,91 @@ void __cdecl AICallback_OnScrCmd_EnableTraversals(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_EnableTraversals(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_EnableTraversals(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   AINavigator *pAVar1;
-  gentity_s *pgVar2;
-  VariableType VVar3;
-  uint uVar4;
-  int iVar5;
+  gentity_s *ent;
+  VariableType VVar2;
+  uint uVar3;
+  int iVar4;
+  scr_string_t sVar5;
   scr_string_t sVar6;
-  scr_string_t sVar7;
-  char *pcVar8;
-  longlong lVar9;
-  ai_common_t *paVar10;
-  char **ppcVar11;
-  byte bVar12;
-  uint uVar13;
-  uint uVar14;
-  bool bVar15;
+  char *error;
+  longlong lVar7;
+  ai_common_t *paVar8;
+  char **ppcVar9;
+  byte bVar10;
+  uint index;
+  uint flags;
+  bool bVar11;
   undefined1 local_78 [32];
   AIAgentInterface local_58;
   AIScriptedInterface *local_38;
   
-  bVar15 = true;
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((uVar4 != 0) && (VVar3 = Scr_GetType(param_1,0), VVar3 != VAR_UNDEFINED)) {
-    iVar5 = Scr_GetInt(param_1,0);
-    bVar15 = iVar5 != 0;
+  bVar11 = true;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((uVar3 != 0) && (VVar2 = Scr_GetType(scrContext,0), VVar2 != VAR_UNDEFINED)) {
+    iVar4 = Scr_GetInt(scrContext,0);
+    bVar11 = iVar4 != 0;
   }
-  paVar10 = this->m_pAI;
-  if (paVar10->pNavigator == (AINavigator *)0x0) {
-    pcVar8 = va("EnableTraversals: AI %d does not have a valid navigator.");
-    Scr_Error(COM_ERR_3862,param_1,pcVar8);
-    paVar10 = this->m_pAI;
+  paVar8 = this->m_pAI;
+  if (paVar8->pNavigator == (AINavigator *)0x0) {
+    error = ::va("EnableTraversals: AI %d does not have a valid navigator.");
+    Scr_Error(COM_ERR_3862,scrContext,error);
+    paVar8 = this->m_pAI;
   }
-  if (!bVar15) {
+  if (!bVar11) {
                     /* WARNING: Could not recover jumptable at 0x000140c77a0c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(paVar10->pNavigator->_padding_ + 0x60))(paVar10->pNavigator,0);
+    (**(code **)(paVar8->pNavigator->_padding_ + 0x60))(paVar8->pNavigator,0);
     return;
   }
-  iVar5 = SV_BotIsBotEnt(paVar10->ent);
-  if (iVar5 != 0) {
+  iVar4 = SV_BotIsBotEnt(paVar8->ent);
+  if (iVar4 != 0) {
     pAVar1 = this->m_pAI->pNavigator;
                     /* WARNING: Could not recover jumptable at 0x000140c77a3a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(pAVar1->_padding_ + 0x60))(pAVar1,0x700);
     return;
   }
-  uVar14 = 0;
-  uVar13 = 1;
-  uVar4 = Scr_GetNumParam(param_1);
-  if (1 < uVar4) {
+  flags = 0;
+  index = 1;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (1 < uVar3) {
     do {
-      sVar6 = Scr_GetConstLowercaseString(param_1,uVar13);
-      ppcVar11 = g_AILinkUsageNames;
-      bVar12 = 0;
+      sVar5 = Scr_GetConstLowercaseString(scrContext,index);
+      ppcVar9 = g_AILinkUsageNames;
+      bVar10 = 0;
       do {
-        sVar7 = SL_FindLowercaseString(*ppcVar11);
-        if (sVar7 == sVar6) {
-          uVar14 = uVar14 | 1 << (bVar12 & 0x1f);
+        sVar6 = SL_FindLowercaseString(*ppcVar9);
+        if (sVar6 == sVar5) {
+          flags = flags | 1 << (bVar10 & 0x1f);
           break;
         }
-        bVar12 = bVar12 + 1;
-        ppcVar11 = ppcVar11 + 1;
-      } while ((longlong)ppcVar11 < 0x147926bf0);
-      uVar13 = uVar13 + 1;
-      uVar4 = Scr_GetNumParam(param_1);
-    } while (uVar13 < uVar4);
+        bVar10 = bVar10 + 1;
+        ppcVar9 = ppcVar9 + 1;
+      } while ((longlong)ppcVar9 < 0x147926bf0);
+      index = index + 1;
+      uVar3 = Scr_GetNumParam(scrContext);
+    } while (index < uVar3);
   }
-  pgVar2 = this->m_pAI->ent;
+  ent = this->m_pAI->ent;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_78);
   AIAgentInterface::AIAgentInterface(&local_58);
   local_38 = (AIScriptedInterface *)0x0;
   local_58._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  AIWrapper::Setup((AIWrapper *)local_78,pgVar2);
-  if (uVar14 != 0) {
-    Nav_SetLinkUsageFlags(this->m_pAI->pNavigator,uVar14);
+  AIWrapper::Setup((AIWrapper *)local_78,ent);
+  if (flags != 0) {
+    Nav_SetLinkUsageFlags(this->m_pAI->pNavigator,flags);
     return;
   }
   if (local_38 == (AIScriptedInterface *)0x0) {
-    Scr_Error(COM_ERR_3863,param_1,"EnableTraversals: improper usageflag set.");
+    Scr_Error(COM_ERR_3863,scrContext,"EnableTraversals: improper usageflag set.");
     return;
   }
-  lVar9 = (**(code **)local_38->_padding_)();
-  Nav_SetLinkUsageFlagsForUnitType(this->m_pAI->pNavigator,*(int *)(lVar9 + 0xbe8));
+  lVar7 = (**(code **)local_38->_padding_)();
+  Nav_SetLinkUsageFlagsForUnitType(this->m_pAI->pNavigator,*(int *)(lVar7 + 0xbe8));
   return;
 }
 
@@ -11950,12 +11968,12 @@ AICommonInterface::OnScrCmd_EnableTraversals(AICommonInterface *this,scrContext_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetC8ObstacleFlag(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetC8ObstacleFlag(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -11970,14 +11988,14 @@ void __cdecl AICallback_OnScrCmd_SetC8ObstacleFlag(scrContext_t *param_1,scr_ent
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_SetC8ObstacleFlag(this,param_1);
+  AICommonInterface::OnScrCmd_SetC8ObstacleFlag(this,scrContext);
   return;
 }
 
@@ -12004,7 +12022,7 @@ void __cdecl AICallback_OnScrCmd_SetC8ObstacleFlag(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_SetC8ObstacleFlag(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_SetC8ObstacleFlag(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -12016,20 +12034,20 @@ AICommonInterface::OnScrCmd_SetC8ObstacleFlag(AICommonInterface *this,scrContext
   
   paVar5 = this->m_pAI;
   if (paVar5->ent->actor != (actor_s *)0x0) {
-    Scr_Error(COM_ERR_3864,param_1,
+    Scr_Error(COM_ERR_3864,scrContext,
               "SetC8ObstacleFlag - doesn\'t apply to actors.  C8s should use their own nav layer and have obstacles applied to those layers."
              );
     paVar5 = this->m_pAI;
   }
   plVar4 = (longlong *)(**(code **)(paVar5->pNavigator->_padding_ + 0x250))();
   if (plVar4 == (longlong *)0x0) {
-    Scr_Error(COM_ERR_3865,param_1,"SetC8ObstacleFlag - only applies to 2D navigators.");
+    Scr_Error(COM_ERR_3865,scrContext,"SetC8ObstacleFlag - only applies to 2D navigators.");
   }
   uVar1 = (**(code **)(*plVar4 + 0x68))(plVar4);
   bVar6 = true;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     bVar6 = iVar3 != 0;
   }
   if (bVar6) {
@@ -12067,12 +12085,12 @@ AICommonInterface::OnScrCmd_SetC8ObstacleFlag(AICommonInterface *this,scrContext
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetNavLayer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetNavLayer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -12087,14 +12105,14 @@ void __cdecl AICallback_OnScrCmd_SetNavLayer(scrContext_t *param_1,scr_entref_t 
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_SetNavLayer(this,param_1);
+  AICommonInterface::OnScrCmd_SetNavLayer(this,scrContext);
   return;
 }
 
@@ -12122,44 +12140,44 @@ void __cdecl AICallback_OnScrCmd_SetNavLayer(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_SetNavLayer(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_SetNavLayer(AICommonInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  uint uVar3;
-  longlong *plVar4;
-  char *pcVar5;
-  uint uVar6;
+  scr_string_t stringValue;
+  int iVar1;
+  uint uVar2;
+  longlong *plVar3;
+  char *pcVar4;
+  uint uVar5;
   
-  plVar4 = (longlong *)(**(code **)(this->m_pAI->pNavigator->_padding_ + 0x250))();
-  if (plVar4 == (longlong *)0x0) {
-    Scr_Error(COM_ERR_3866,param_1,"SetNavLayer - only applies to 2D navigators.");
+  plVar3 = (longlong *)(**(code **)(this->m_pAI->pNavigator->_padding_ + 0x250))();
+  if (plVar3 == (longlong *)0x0) {
+    Scr_Error(COM_ERR_3866,scrContext,"SetNavLayer - only applies to 2D navigators.");
   }
-  sVar1 = Scr_GetConstLowercaseString(param_1,0);
-  uVar6 = 0xffffffff;
-  if (sVar1 == scr_const.human) {
-    uVar6 = 0;
+  stringValue = Scr_GetConstLowercaseString(scrContext,0);
+  uVar5 = 0xffffffff;
+  if (stringValue == scr_const.human) {
+    uVar5 = 0;
   }
   else {
-    pcVar5 = Scr_GetString(param_1,0);
-    iVar2 = I_stricmp(pcVar5,"superslasher");
-    if (iVar2 == 0) {
-      uVar6 = 1;
+    pcVar4 = Scr_GetString(scrContext,0);
+    iVar1 = I_stricmp(pcVar4,"superslasher");
+    if (iVar1 == 0) {
+      uVar5 = 1;
     }
     else {
-      Scr_Error(COM_ERR_3867,param_1,"SetNavLayer - unknown nav layer name.");
+      Scr_Error(COM_ERR_3867,scrContext,"SetNavLayer - unknown nav layer name.");
     }
   }
-  uVar3 = bfx::GetLayersLoaded();
-  if ((uVar3 >> (uVar6 & 0x1f) & 1) == 0) {
-    SL_ConvertToString(sVar1);
-    pcVar5 = va("SetNavLayer - no navmesh present for layer %s");
-    Scr_Error(COM_ERR_3868,param_1,pcVar5);
+  uVar2 = bfx::GetLayersLoaded();
+  if ((uVar2 >> (uVar5 & 0x1f) & 1) == 0) {
+    SL_ConvertToString(stringValue);
+    pcVar4 = ::va("SetNavLayer - no navmesh present for layer %s");
+    Scr_Error(COM_ERR_3868,scrContext,pcVar4);
   }
                     /* WARNING: Could not recover jumptable at 0x000140c7e556. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*plVar4 + 0x40))(plVar4,uVar6);
+  (**(code **)(*plVar3 + 0x40))(plVar3,uVar5);
   return;
 }
 
@@ -12186,12 +12204,12 @@ AICommonInterface::OnScrCmd_SetNavLayer(AICommonInterface *this,scrContext_t *pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsInBadplace(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsInBadplace(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -12206,14 +12224,14 @@ void __cdecl AICallback_OnScrCmd_IsInBadplace(scrContext_t *param_1,scr_entref_t
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_IsInBadplace(this,param_1);
+  AICommonInterface::OnScrCmd_IsInBadplace(this,scrContext);
   return;
 }
 
@@ -12240,7 +12258,7 @@ void __cdecl AICallback_OnScrCmd_IsInBadplace(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_IsInBadplace(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_IsInBadplace(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   gentity_s *pgVar1;
@@ -12251,7 +12269,7 @@ AICommonInterface::OnScrCmd_IsInBadplace(AICommonInterface *this,scrContext_t *p
   if ((pgVar1 != (gentity_s *)0x0) && (pgVar1->tagInfo != (EntityTagInfo *)0x0)) {
     bVar2 = 0;
   }
-  Scr_AddBool(param_1,(uint)bVar2);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -12278,12 +12296,12 @@ AICommonInterface::OnScrCmd_IsInBadplace(AICommonInterface *this,scrContext_t *p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetPosOutsideBadplace(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetPosOutsideBadplace(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -12298,14 +12316,14 @@ void __cdecl AICallback_OnScrCmd_GetPosOutsideBadplace(scrContext_t *param_1,scr
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_GetPosOutsideBadplace(this,param_1);
+  AICommonInterface::OnScrCmd_GetPosOutsideBadplace(this,scrContext);
   return;
 }
 
@@ -12334,25 +12352,25 @@ void __cdecl AICallback_OnScrCmd_GetPosOutsideBadplace(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_GetPosOutsideBadplace(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_GetPosOutsideBadplace(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   gentity_s *pgVar1;
   bool bVar2;
-  float fVar3;
+  float safeDist;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  fVar3 = Scr_GetFloat(param_1,0);
+  safeDist = Scr_GetFloat(scrContext,0);
   pgVar1 = this->m_pAI->ent;
-  local_28.v[0] = fVar3 + (pgVar1->r).currentOrigin.v[0];
-  local_28.v[1] = fVar3 + (pgVar1->r).currentOrigin.v[1];
+  local_28.v[0] = safeDist + (pgVar1->r).currentOrigin.v[0];
+  local_28.v[1] = safeDist + (pgVar1->r).currentOrigin.v[1];
   local_28.v[2] = (pgVar1->r).currentOrigin.v[2];
-  bVar2 = FindSafePosOutsideBadplace(this,fVar3,&local_28);
+  bVar2 = FindSafePosOutsideBadplace(this,safeDist,&local_28);
   if (bVar2) {
-    Scr_AddVector(param_1,local_28.v);
+    Scr_AddVector(scrContext,local_28.v);
   }
   return;
 }
@@ -12380,12 +12398,12 @@ AICommonInterface::OnScrCmd_GetPosOutsideBadplace(AICommonInterface *this,scrCon
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsNodeInBadplace(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsNodeInBadplace(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -12400,14 +12418,14 @@ void __cdecl AICallback_OnScrCmd_IsNodeInBadplace(scrContext_t *param_1,scr_entr
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
-  AICommonInterface::OnScrCmd_IsNodeInBadplace(this,param_1);
+  AICommonInterface::OnScrCmd_IsNodeInBadplace(this,scrContext);
   return;
 }
 
@@ -12436,24 +12454,24 @@ void __cdecl AICallback_OnScrCmd_IsNodeInBadplace(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::OnScrCmd_IsNodeInBadplace(AICommonInterface *this,scrContext_t *param_1)
+AICommonInterface::OnScrCmd_IsNodeInBadplace(AICommonInterface *this,scrContext_t *scrContext)
 
 {
   AINavigator *pAVar1;
   bool bVar2;
   char cVar3;
-  int iVar4;
+  int usageFlags;
   pathnode_t *this_00;
-  uint uVar5;
+  uint uVar4;
   undefined1 auStackY_a8 [32];
   bitarray<224> local_58;
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  this_00 = Scr_GetPathnode(param_1,0);
+  this_00 = Scr_GetPathnode(scrContext,0);
   pathnode_t::GetPos(this_00,&local_38);
-  uVar5 = *(uint *)&this->m_pAI->sentient->eTeam;
+  uVar4 = *(uint *)&this->m_pAI->sentient->eTeam;
   local_58.array[0] = 0;
   local_58.array[1] = 0;
   local_58.array[2] = 0;
@@ -12461,24 +12479,25 @@ AICommonInterface::OnScrCmd_IsNodeInBadplace(AICommonInterface *this,scrContext_
   local_58.array[4] = 0;
   local_58.array[5] = 0;
   local_58.array[6] = 0;
-  if (0xdf < uVar5) {
+  if (0xdf < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  local_58.array[uVar5 >> 5] = local_58.array[uVar5 >> 5] | 0x80000000U >> ((byte)uVar5 & 0x1f);
-  iVar4 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_58);
-  bVar2 = Nav_IsPointInRepulsorBadplace(&local_38,iVar4,(int)(this->m_pAI->ent->s).number,0x7ff);
+  local_58.array[uVar4 >> 5] = local_58.array[uVar4 >> 5] | 0x80000000U >> ((byte)uVar4 & 0x1f);
+  usageFlags = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_58);
+  bVar2 = Nav_IsPointInRepulsorBadplace
+                    (&local_38,usageFlags,(int)(this->m_pAI->ent->s).number,0x7ff);
   if (bVar2) {
-    uVar5 = 1;
+    uVar4 = 1;
   }
   else {
     pAVar1 = this->m_pAI->pNavigator;
     cVar3 = (**(code **)(pAVar1->_padding_ + 0x240))(pAVar1,this_00);
-    uVar5 = (uint)(cVar3 == '\0');
+    uVar4 = (uint)(cVar3 == '\0');
   }
-  Scr_AddBool(param_1,uVar5);
+  Scr_AddBool(scrContext,uVar4);
   return;
 }
 
@@ -12510,12 +12529,12 @@ AICommonInterface::OnScrCmd_IsNodeInBadplace(AICommonInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CodeMoveRequested(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CodeMoveRequested(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -12524,14 +12543,14 @@ void __cdecl AICallback_OnScrCmd_CodeMoveRequested(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CodeMoveRequested(this,param_1);
+  AIScriptedInterface::OnScrCmd_CodeMoveRequested(this,scrContext);
   return;
 }
 
@@ -12563,13 +12582,13 @@ void __cdecl AICallback_OnScrCmd_CodeMoveRequested(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CodeMoveRequested(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CodeMoveRequested(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   byte bVar1;
   
   bVar1 = (**(code **)(this->_padding_ + 0x490))();
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -12601,12 +12620,12 @@ AIScriptedInterface::OnScrCmd_CodeMoveRequested(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetDesiredSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetDesiredSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -12615,14 +12634,14 @@ void __cdecl AICallback_OnScrCmd_SetDesiredSpeed(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetDesiredSpeed(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetDesiredSpeed(this,scrContext);
   return;
 }
 
@@ -12654,20 +12673,20 @@ void __cdecl AICallback_OnScrCmd_SetDesiredSpeed(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetDesiredSpeed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetDesiredSpeed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   char *pcVar1;
   float fVar2;
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   if (fVar2 < 0.0) {
-    pcVar1 = va("AISetDesiredSpeed: speed cannot be negative. (%.2f)");
-    Scr_Error(COM_ERR_3869,param_1,pcVar1);
+    pcVar1 = ::va("AISetDesiredSpeed: speed cannot be negative. (%.2f)");
+    Scr_Error(COM_ERR_3869,scrContext,pcVar1);
   }
   if (300.0 < fVar2) {
-    pcVar1 = va("AISetDesiredSpeed: speed way larger than anything we were expecting: %.2f");
-    Scr_Error(COM_ERR_3870,param_1,pcVar1);
+    pcVar1 = ::va("AISetDesiredSpeed: speed way larger than anything we were expecting: %.2f");
+    Scr_Error(COM_ERR_3870,scrContext,pcVar1);
   }
   this->m_pAI->script_desiredSpeed = fVar2;
   this->m_pAI->script_desiredSpeedEnabled = true;
@@ -12702,12 +12721,12 @@ AIScriptedInterface::OnScrCmd_SetDesiredSpeed(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearDesiredSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearDesiredSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -12716,14 +12735,14 @@ void __cdecl AICallback_OnScrCmd_ClearDesiredSpeed(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearDesiredSpeed(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearDesiredSpeed(this,scrContext);
   return;
 }
 
@@ -12755,7 +12774,7 @@ void __cdecl AICallback_OnScrCmd_ClearDesiredSpeed(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearDesiredSpeed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearDesiredSpeed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   this->m_pAI->script_desiredSpeedEnabled = false;
@@ -12790,12 +12809,12 @@ AIScriptedInterface::OnScrCmd_ClearDesiredSpeed(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetDesiredSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetDesiredSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -12804,14 +12823,14 @@ void __cdecl AICallback_OnScrCmd_GetDesiredSpeed(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetDesiredSpeed(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetDesiredSpeed(this,scrContext);
   return;
 }
 
@@ -12843,13 +12862,13 @@ void __cdecl AICallback_OnScrCmd_GetDesiredSpeed(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetDesiredSpeed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetDesiredSpeed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  float fVar1;
+  float value;
   
-  fVar1 = GetDefaultSpeed(this);
-  Scr_AddFloat(param_1,fVar1);
+  value = GetDefaultSpeed(this);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -12881,12 +12900,12 @@ AIScriptedInterface::OnScrCmd_GetDesiredSpeed(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetSpeedScaleMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetSpeedScaleMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -12895,14 +12914,14 @@ void __cdecl AICallback_OnScrCmd_SetSpeedScaleMode(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(this,scrContext);
   return;
 }
 
@@ -12935,13 +12954,13 @@ void __cdecl AICallback_OnScrCmd_SetSpeedScaleMode(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
+  char *error;
   
-  sVar1 = Scr_GetConstString(param_1,0);
+  sVar1 = Scr_GetConstString(scrContext,0);
   if (sVar1 == scr_const.none) {
     this->m_pAI->speedScaleMode = NONE;
     return;
@@ -12959,9 +12978,9 @@ AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(AIScriptedInterface *this,scrCon
     G_AIAnim_UpdateFieldByName((gentity_s *)this->m_pAI->_padding_,scr_const.strafeyaw);
     return;
   }
-  Scr_GetString(param_1,0);
-  pcVar2 = va("invalid speedscale mode %s. supports none, speed, strafe.");
-  Scr_Error(COM_ERR_3871,param_1,pcVar2);
+  Scr_GetString(scrContext,0);
+  error = ::va("invalid speedscale mode %s. supports none, speed, strafe.");
+  Scr_Error(COM_ERR_3871,scrContext,error);
   return;
 }
 
@@ -12993,12 +13012,12 @@ AIScriptedInterface::OnScrCmd_SetSpeedScaleMode(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetTargetSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetTargetSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13007,14 +13026,14 @@ void __cdecl AICallback_OnScrCmd_GetTargetSpeed(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetTargetSpeed(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetTargetSpeed(this,scrContext);
   return;
 }
 
@@ -13046,10 +13065,10 @@ void __cdecl AICallback_OnScrCmd_GetTargetSpeed(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetTargetSpeed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetTargetSpeed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_AddFloat(param_1,(this->m_pAI->animData).desiredSpeed);
+  Scr_AddFloat(scrContext,(this->m_pAI->animData).desiredSpeed);
   return;
 }
 
@@ -13081,12 +13100,12 @@ AIScriptedInterface::OnScrCmd_GetTargetSpeed(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetTargetSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetTargetSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13095,14 +13114,14 @@ void __cdecl AICallback_OnScrCmd_SetTargetSpeed(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetTargetSpeed(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetTargetSpeed(this,scrContext);
   return;
 }
 
@@ -13134,12 +13153,12 @@ void __cdecl AICallback_OnScrCmd_SetTargetSpeed(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetTargetSpeed(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetTargetSpeed(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   (this->m_pAI->animData).desiredSpeed = fVar1;
   return;
 }
@@ -13173,12 +13192,13 @@ AIScriptedInterface::OnScrCmd_SetTargetSpeed(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetDesiredScaledSpeedForPosAlongPath(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetDesiredScaledSpeedForPosAlongPath
+          (scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13187,14 +13207,14 @@ AICallback_OnScrCmd_GetDesiredScaledSpeedForPosAlongPath(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetDesiredScaledSpeedForPosAlongPath(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetDesiredScaledSpeedForPosAlongPath(this,scrContext);
   return;
 }
 
@@ -13229,12 +13249,12 @@ AICallback_OnScrCmd_GetDesiredScaledSpeedForPosAlongPath(scrContext_t *param_1,s
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetDesiredScaledSpeedForPosAlongPath
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  float fVar3;
+  float distanceAlongPath;
   undefined1 auStackY_68 [32];
   bool local_38 [4];
   float local_34;
@@ -13242,20 +13262,21 @@ AIScriptedInterface::OnScrCmd_GetDesiredScaledSpeedForPosAlongPath
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
-    Scr_Error(COM_ERR_3872,param_1,"GetDesiredScaledSpeedForPosAlongPath: Invalid argument count");
+    Scr_Error(COM_ERR_3872,scrContext,"GetDesiredScaledSpeedForPosAlongPath: Invalid argument count"
+             );
   }
   else {
     bVar1 = AICommonInterface::HasPath((AICommonInterface *)this);
     if (bVar1) {
-      fVar3 = Scr_GetFloat(param_1,0);
+      distanceAlongPath = Scr_GetFloat(scrContext,0);
       local_34 = GetTargetSpeed(this);
-      ProcessSharpTurnSpeedScale(this,fVar3,&local_30,&local_34,local_38);
-      Scr_AddFloat(param_1,local_34);
+      ProcessSharpTurnSpeedScale(this,distanceAlongPath,&local_30,&local_34,local_38);
+      Scr_AddFloat(scrContext,local_34);
     }
     else {
-      Scr_Error(COM_ERR_3873,param_1,
+      Scr_Error(COM_ERR_3873,scrContext,
                 "GetDesiredScaledSpeedForPosAlongPath: AI doesn\'t have path yet");
     }
   }
@@ -13291,12 +13312,12 @@ AIScriptedInterface::OnScrCmd_GetDesiredScaledSpeedForPosAlongPath
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_CanBoundingOverwatchMove(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_CanBoundingOverwatchMove(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13305,14 +13326,14 @@ AICallback_OnScrCmd_CanBoundingOverwatchMove(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanBoundingOverwatchMove(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanBoundingOverwatchMove(this,scrContext);
   return;
 }
 
@@ -13345,13 +13366,13 @@ AICallback_OnScrCmd_CanBoundingOverwatchMove(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_CanBoundingOverwatchMove
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = CanBoundingOverwatchMove(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -13384,12 +13405,12 @@ AIScriptedInterface::OnScrCmd_CanBoundingOverwatchMove
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_SetCoverSelectionFocusEnt(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_SetCoverSelectionFocusEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13398,14 +13419,14 @@ AICallback_OnScrCmd_SetCoverSelectionFocusEnt(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetCoverSelectionFocusEnt(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetCoverSelectionFocusEnt(this,scrContext);
   return;
 }
 
@@ -13438,15 +13459,15 @@ AICallback_OnScrCmd_SetCoverSelectionFocusEnt(scrContext_t *param_1,scr_entref_t
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_SetCoverSelectionFocusEnt
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   paVar1 = this->m_pAI;
-  pgVar2 = GScr_GetEntity(0);
-  EntHandle::setEnt(&paVar1->coverSelectionFocusEnt,pgVar2);
+  ent = GScr_GetEntity(0);
+  EntHandle::setEnt(&paVar1->coverSelectionFocusEnt,ent);
   return;
 }
 
@@ -13478,12 +13499,12 @@ AIScriptedInterface::OnScrCmd_SetCoverSelectionFocusEnt
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_OrientMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_OrientMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13492,14 +13513,14 @@ void __cdecl AICallback_OnScrCmd_OrientMode(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_OrientMode(this,param_1);
+  AIScriptedInterface::OnScrCmd_OrientMode(this,scrContext);
   return;
 }
 
@@ -13535,7 +13556,7 @@ void __cdecl AICallback_OnScrCmd_OrientMode(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   short sVar1;
@@ -13548,87 +13569,88 @@ AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t 
   Ai_Asm *this_00;
   ASM_Instance *pAVar8;
   ASM_State *pAVar9;
-  char *pcVar10;
-  undefined1 uVar11;
-  float fVar12;
+  char *error;
+  undefined1 uVar10;
+  float fVar11;
   undefined1 auStackY_88 [32];
   vec3_t local_50;
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  sVar4 = Scr_GetConstString(param_1,0);
+  sVar4 = Scr_GetConstString(scrContext,0);
   if (sVar4 == scr_const.face_angle) {
     cVar2 = (**(code **)(this->_padding_ + 0x18))(this);
     if (cVar2 != '\0') {
-      Scr_Error(COM_ERR_3874,param_1,
+      Scr_Error(COM_ERR_3874,scrContext,
                 "Invalid OrientMode \'face angle\' on a 3D actor.  Did you mean to use \'face angle 3d\'?"
                );
     }
-    local_50.v[1] = Scr_GetFloat(param_1,1);
+    local_50.v[1] = Scr_GetFloat(scrContext,1);
     local_50.v[0] = 0.0;
     local_50.v[2] = 0.0;
     if (((uint)local_50.v[1] & 0x7f800000) == 0x7f800000) {
-      Scr_Error(COM_ERR_3875,param_1,"OrientMode - invalid angle provided to \'face angle\'");
+      Scr_Error(COM_ERR_3875,scrContext,"OrientMode - invalid angle provided to \'face angle\'");
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar11 = 1;
+    uVar5 = Scr_GetNumParam(scrContext);
+    uVar10 = 1;
     if (2 < uVar5) {
-      iVar6 = Scr_GetInt(param_1,2);
-      uVar11 = 1;
+      iVar6 = Scr_GetInt(scrContext,2);
+      uVar10 = 1;
       if (iVar6 != 0) {
-        uVar11 = 0;
+        uVar10 = 0;
       }
     }
-    (**(code **)(this->_padding_ + 0x468))(this,&local_50,0,uVar11);
+    (**(code **)(this->_padding_ + 0x468))(this,&local_50,0,uVar10);
   }
   else if (sVar4 == scr_const.face_angle_3d) {
-    Scr_GetVector(param_1,1,&local_50);
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar11 = 1;
+    Scr_GetVector(scrContext,1,&local_50);
+    uVar5 = Scr_GetNumParam(scrContext);
+    uVar10 = 1;
     if (2 < uVar5) {
-      iVar6 = Scr_GetInt(param_1,2);
-      uVar11 = 1;
+      iVar6 = Scr_GetInt(scrContext,2);
+      uVar10 = 1;
       if (iVar6 != 0) {
-        uVar11 = 0;
+        uVar10 = 0;
       }
     }
     if (((((uint)local_50.v[0] & 0x7f800000) == 0x7f800000) ||
         (((uint)local_50.v[1] & 0x7f800000) == 0x7f800000)) ||
        (((uint)local_50.v[2] & 0x7f800000) == 0x7f800000)) {
-      Scr_Error(COM_ERR_3876,param_1,"OrientMode - invalid angles provided to \'face angle 3d\'");
+      Scr_Error(COM_ERR_3876,scrContext,"OrientMode - invalid angles provided to \'face angle 3d\'")
+      ;
     }
-    (**(code **)(this->_padding_ + 0x468))(this,&local_50,1,uVar11);
+    (**(code **)(this->_padding_ + 0x468))(this,&local_50,1,uVar10);
   }
   else if (sVar4 == scr_const.face_current) {
-    uVar5 = Scr_GetNumParam(param_1);
+    uVar5 = Scr_GetNumParam(scrContext);
     if (2 < uVar5) {
-      Scr_GetInt(param_1,2);
+      Scr_GetInt(scrContext,2);
     }
     (**(code **)(this->_padding_ + 0x470))(this);
   }
   else if (sVar4 == scr_const.face_direction) {
-    Scr_GetVector(param_1,1,&local_50);
-    fVar12 = 0.0;
+    Scr_GetVector(scrContext,1,&local_50);
+    fVar11 = 0.0;
     if (local_50.v[0] == 0.0) {
       if ((local_50.v[1] == 0.0) &&
-         (fVar12 = 0.0, cVar2 = (**(code **)(this->_padding_ + 0x18))(this), cVar2 == '\0')) {
-        Scr_Error(COM_ERR_3877,param_1,"2D Actor cannot face (0, 0, *)");
+         (fVar11 = 0.0, cVar2 = (**(code **)(this->_padding_ + 0x18))(this), cVar2 == '\0')) {
+        Scr_Error(COM_ERR_3877,scrContext,"2D Actor cannot face (0, 0, *)");
       }
-      if (((local_50.v[0] == fVar12) && (local_50.v[1] == fVar12)) && (local_50.v[2] == fVar12)) {
-        Scr_Error(COM_ERR_3878,param_1,"cannot face (0, 0, 0)");
+      if (((local_50.v[0] == fVar11) && (local_50.v[1] == fVar11)) && (local_50.v[2] == fVar11)) {
+        Scr_Error(COM_ERR_3878,scrContext,"cannot face (0, 0, 0)");
       }
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar11 = 1;
+    uVar5 = Scr_GetNumParam(scrContext);
+    uVar10 = 1;
     if (2 < uVar5) {
-      iVar6 = Scr_GetInt(param_1,2);
-      uVar11 = 1;
+      iVar6 = Scr_GetInt(scrContext,2);
+      uVar10 = 1;
       if (iVar6 != 0) {
-        uVar11 = 0;
+        uVar10 = 0;
       }
     }
-    (**(code **)(this->_padding_ + 0x478))(this,&local_50,uVar11);
+    (**(code **)(this->_padding_ + 0x478))(this,&local_50,uVar10);
   }
   else if (sVar4 == scr_const.face_enemy) {
     (**(code **)(this->_padding_ + 0x460))(this);
@@ -13643,20 +13665,20 @@ AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t 
     (**(code **)(this->_padding_ + 0x460))(this);
   }
   else if (sVar4 == scr_const.face_point) {
-    Scr_GetVector(param_1,1,&local_40);
+    Scr_GetVector(scrContext,1,&local_40);
     lVar7 = (**(code **)(this->_padding_ + 0x70))(this);
     local_50.v[0] = local_40.v[0] - *(float *)(lVar7 + 0x130);
     local_50.v[1] = local_40.v[1] - *(float *)(lVar7 + 0x134);
     local_50.v[2] = local_40.v[2] - *(float *)(lVar7 + 0x138);
     cVar2 = (**(code **)(this->_padding_ + 0x18))(this);
     if (cVar2 == '\0') {
-      fVar12 = local_50.v[1] * local_50.v[1] + local_50.v[0] * local_50.v[0];
+      fVar11 = local_50.v[1] * local_50.v[1] + local_50.v[0] * local_50.v[0];
     }
     else {
-      fVar12 = local_50.v[1] * local_50.v[1] + local_50.v[0] * local_50.v[0] +
+      fVar11 = local_50.v[1] * local_50.v[1] + local_50.v[0] * local_50.v[0] +
                local_50.v[2] * local_50.v[2];
     }
-    if (1.0 <= fVar12) {
+    if (1.0 <= fVar11) {
       (**(code **)(this->_padding_ + 0x478))(this,&local_50,0);
     }
   }
@@ -13674,7 +13696,7 @@ AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t 
     (**(code **)(this->_padding_ + 0x460))(this);
   }
   else {
-    Scr_Error(COM_ERR_3879,param_1,
+    Scr_Error(COM_ERR_3879,scrContext,
               "orientMode must be \'face angle\', \'face angle 3d\', \'face current\', \'face direction\', \'face enemy\', \'face enemy or motion\', \'face goal\', \'face motion\', \'face point\', or \'face default\'\n\'face direction\' and \'face point\' take a second argument that is a vector giving the way to face\n\'face angle\' takes a second argument that is a yaw angle\n"
              );
   }
@@ -13690,16 +13712,16 @@ AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t 
     }
     pAVar9 = Common_Asm::Utils::GetState(pAVar8->m_pASM,pAVar8->m_CurState);
     SL_ConvertToString(pAVar9->m_Name);
-    pcVar10 = va(
+    error = ::va(
                 "Script OrientMode must be set to face_angles during motionwarp. Current ASM State: %s"
                 );
-    Scr_Error(COM_ERR_3880,param_1,pcVar10);
+    Scr_Error(COM_ERR_3880,scrContext,error);
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if ((2 < uVar5) && (iVar6 = Scr_GetInt(param_1,2), 0 < iVar6)) {
+  uVar5 = Scr_GetNumParam(scrContext);
+  if ((2 < uVar5) && (iVar6 = Scr_GetInt(scrContext,2), 0 < iVar6)) {
     cVar2 = (**(code **)(this->_padding_ + 0x18))(this);
     if (cVar2 != '\0') {
-      Scr_Error(COM_ERR_3881,param_1,"Invalid OrientMode option used on a 3D actor");
+      Scr_Error(COM_ERR_3881,scrContext,"Invalid OrientMode option used on a 3D actor");
     }
     (**(code **)(this->_padding_ + 0x480))(this);
   }
@@ -13734,12 +13756,12 @@ AIScriptedInterface::OnScrCmd_OrientMode(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AnimMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AnimMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13748,14 +13770,14 @@ void __cdecl AICallback_OnScrCmd_AnimMode(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AnimMode(this,param_1);
+  AIScriptedInterface::OnScrCmd_AnimMode(this,scrContext);
   return;
 }
 
@@ -13787,19 +13809,19 @@ void __cdecl AICallback_OnScrCmd_AnimMode(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AnimMode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AnimMode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   char cVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t stringValue;
+  char *error;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  cVar1 = (**(code **)(this->_padding_ + 0x378))(this,sVar2);
+  stringValue = Scr_GetConstString(scrContext,0);
+  cVar1 = (**(code **)(this->_padding_ + 0x378))(this,stringValue);
   if (cVar1 == '\0') {
-    SL_ConvertToString(sVar2);
-    pcVar3 = va("illegal call to animmode(%s)");
-    Scr_Error(COM_ERR_3882,param_1,pcVar3);
+    SL_ConvertToString(stringValue);
+    error = ::va("illegal call to animmode(%s)");
+    Scr_Error(COM_ERR_3882,scrContext,error);
   }
   return;
 }
@@ -13832,12 +13854,12 @@ AIScriptedInterface::OnScrCmd_AnimMode(AIScriptedInterface *this,scrContext_t *p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanShoot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanShoot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13846,14 +13868,14 @@ void __cdecl AICallback_OnScrCmd_CanShoot(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanShoot(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanShoot(this,scrContext);
   return;
 }
 
@@ -13887,7 +13909,7 @@ void __cdecl AICallback_OnScrCmd_CanShoot(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanShoot(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanShoot(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -13900,12 +13922,12 @@ AIScriptedInterface::OnScrCmd_CanShoot(AIScriptedInterface *this,scrContext_t *p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar2 = Scr_GetNumParam(param_1);
-  Scr_GetVector(param_1,0,&local_38);
+  uVar2 = Scr_GetNumParam(scrContext);
+  Scr_GetVector(scrContext,0,&local_38);
   if (1 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,1,&local_48);
+      Scr_GetVector(scrContext,1,&local_48);
       goto LAB_140c7652a;
     }
   }
@@ -13915,14 +13937,14 @@ AIScriptedInterface::OnScrCmd_CanShoot(AIScriptedInterface *this,scrContext_t *p
 LAB_140c7652a:
   bVar4 = false;
   if (2 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,2);
+      iVar3 = Scr_GetInt(scrContext,2);
       bVar4 = iVar3 != 0;
     }
   }
   bVar4 = CanShoot(this,&local_38,&local_48,bVar4);
-  Scr_AddInt(param_1,(uint)bVar4);
+  Scr_AddInt(scrContext,(uint)bVar4);
   return;
 }
 
@@ -13954,12 +13976,12 @@ LAB_140c7652a:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanSee(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanSee(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -13968,14 +13990,14 @@ void __cdecl AICallback_OnScrCmd_CanSee(scrContext_t *param_1,scr_entref_t param
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanSee(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanSee(this,scrContext);
   return;
 }
 
@@ -14007,7 +14029,7 @@ void __cdecl AICallback_OnScrCmd_CanSee(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanSee(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanSee(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   byte bVar1;
@@ -14022,12 +14044,12 @@ AIScriptedInterface::OnScrCmd_CanSee(AIScriptedInterface *this,scrContext_t *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0xdac,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    iVar3 = Scr_GetInt(param_1,1);
+    iVar3 = Scr_GetInt(scrContext,1);
   }
   bVar1 = (**(code **)(this->_padding_ + 0x498))(this,pgVar4,iVar3);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -14059,12 +14081,12 @@ AIScriptedInterface::OnScrCmd_CanSee(AIScriptedInterface *this,scrContext_t *par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanSeePeripheral(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanSeePeripheral(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14073,14 +14095,14 @@ void __cdecl AICallback_OnScrCmd_CanSeePeripheral(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanSeePeripheral(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanSeePeripheral(this,scrContext);
   return;
 }
 
@@ -14112,7 +14134,7 @@ void __cdecl AICallback_OnScrCmd_CanSeePeripheral(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanSeePeripheral(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanSeePeripheral(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   byte bVar1;
@@ -14128,14 +14150,14 @@ AIScriptedInterface::OnScrCmd_CanSeePeripheral(AIScriptedInterface *this,scrCont
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
   if (pgVar4->sentient == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_3883,param_1,"Sorry, CanSeePeripheral only works with sentient targets.");
+    Scr_Error(COM_ERR_3883,scrContext,"Sorry, CanSeePeripheral only works with sentient targets.");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    iVar3 = Scr_GetInt(param_1,1);
+    iVar3 = Scr_GetInt(scrContext,1);
   }
   bVar1 = (**(code **)(this->_padding_ + 0x4a0))(this,pgVar4,iVar3);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -14167,12 +14189,12 @@ AIScriptedInterface::OnScrCmd_CanSeePeripheral(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ShootBlank(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ShootBlank(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14181,14 +14203,14 @@ void __cdecl AICallback_OnScrCmd_ShootBlank(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ShootBlank(this,param_1);
+  AIScriptedInterface::OnScrCmd_ShootBlank(this,scrContext);
   return;
 }
 
@@ -14222,25 +14244,25 @@ void __cdecl AICallback_OnScrCmd_ShootBlank(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ShootBlank(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ShootBlank(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  bool bVar1;
-  weapType_t wVar2;
-  Weapon *pWVar3;
-  char *pcVar4;
+  bool isAlternate;
+  weapType_t wVar1;
+  Weapon *r_weapon;
+  char *error;
   undefined1 auStack_448 [32];
   char local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_448;
-  pWVar3 = GScr_Weapon_GetWeapon(param_1,this->m_pAI->currentWeapon);
-  bVar1 = GScr_Weapon_IsAlternate(param_1,this->m_pAI->currentWeapon);
-  wVar2 = BG_GetWeaponType(pWVar3,bVar1);
-  if (wVar2 != WEAPTYPE_BULLET) {
-    BG_GetWeaponNameComplete(pWVar3,bVar1,local_428,0x400);
-    pcVar4 = va("ShootBlank() only works with bullet weapons.  Using weapon [%s]");
-    Scr_Error(COM_ERR_3885,param_1,pcVar4);
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,this->m_pAI->currentWeapon);
+  isAlternate = GScr_Weapon_IsAlternate(scrContext,this->m_pAI->currentWeapon);
+  wVar1 = BG_GetWeaponType(r_weapon,isAlternate);
+  if (wVar1 != WEAPTYPE_BULLET) {
+    BG_GetWeaponNameComplete(r_weapon,isAlternate,local_428,0x400);
+    error = ::va("ShootBlank() only works with bullet weapons.  Using weapon [%s]");
+    Scr_Error(COM_ERR_3885,scrContext,error);
   }
   ShootBlank(this);
   return;
@@ -14274,12 +14296,12 @@ AIScriptedInterface::OnScrCmd_ShootBlank(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_Melee(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_Melee(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14288,14 +14310,14 @@ void __cdecl AICallback_OnScrCmd_Melee(scrContext_t *param_1,scr_entref_t param_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_Melee(this,param_1);
+  AIScriptedInterface::OnScrCmd_Melee(this,scrContext);
   return;
 }
 
@@ -14328,68 +14350,69 @@ void __cdecl AICallback_OnScrCmd_Melee(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::OnScrCmd_Melee(AIScriptedInterface *this,scrContext_t *param_1)
+void __thiscall
+AIScriptedInterface::OnScrCmd_Melee(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  vec3_t *pvVar5;
-  float fVar6;
-  float fVar7;
+  int damageOverride;
+  gentity_s *ent;
+  vec3_t *direction;
+  float fVar3;
+  float height;
   undefined1 extraout_var [12];
-  float fVar8;
-  undefined1 auVar9 [64];
+  float range;
+  undefined1 auVar4 [64];
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar2 = Scr_GetNumParam(param_1);
-  pvVar5 = (vec3_t *)0x0;
+  uVar2 = Scr_GetNumParam(scrContext);
+  direction = (vec3_t *)0x0;
   if (0 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,0,&local_68);
-      pvVar5 = &local_68;
+      Scr_GetVector(scrContext,0,&local_68);
+      direction = &local_68;
     }
   }
-  iVar3 = -1;
+  damageOverride = -1;
   if (1 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,1);
+      damageOverride = Scr_GetInt(scrContext,1);
     }
   }
-  auVar9 = ZEXT464(0x42800000);
+  auVar4 = ZEXT464(0x42800000);
   if (2 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      fVar6 = Scr_GetFloat(param_1,2);
-      auVar9 = ZEXT1664(CONCAT124(extraout_var,fVar6));
+      fVar3 = Scr_GetFloat(scrContext,2);
+      auVar4 = ZEXT1664(CONCAT124(extraout_var,fVar3));
     }
   }
-  fVar7 = 0.0;
-  fVar6 = 0.0;
+  height = 0.0;
+  fVar3 = 0.0;
   if (3 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,3);
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 != VAR_UNDEFINED) {
-      fVar6 = Scr_GetFloat(param_1,3);
+      fVar3 = Scr_GetFloat(scrContext,3);
     }
   }
-  fVar8 = auVar9._0_4_;
+  range = auVar4._0_4_;
   if (4 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,4);
-    fVar8 = auVar9._0_4_;
+    VVar1 = Scr_GetType(scrContext,4);
+    range = auVar4._0_4_;
     if (VVar1 != VAR_UNDEFINED) {
-      fVar7 = Scr_GetFloat(param_1,4);
-      fVar8 = auVar9._0_4_;
+      height = Scr_GetFloat(scrContext,4);
+      range = auVar4._0_4_;
     }
   }
-  pgVar4 = Melee(this,pvVar5,iVar3,fVar8,fVar6,fVar7);
-  if (pgVar4 != (gentity_s *)0x0) {
-    GScr_AddEntity(pgVar4);
+  ent = Melee(this,direction,damageOverride,range,fVar3,height);
+  if (ent != (gentity_s *)0x0) {
+    GScr_AddEntity(ent);
   }
   return;
 }
@@ -14422,12 +14445,12 @@ void __thiscall AIScriptedInterface::OnScrCmd_Melee(AIScriptedInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_NearClaimNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_NearClaimNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14436,14 +14459,14 @@ void __cdecl AICallback_OnScrCmd_NearClaimNode(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_NearClaimNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_NearClaimNode(this,scrContext);
   return;
 }
 
@@ -14475,13 +14498,13 @@ void __cdecl AICallback_OnScrCmd_NearClaimNode(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_NearClaimNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_NearClaimNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = AtClaimNode(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -14513,12 +14536,12 @@ AIScriptedInterface::OnScrCmd_NearClaimNode(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_NearClaimNodeAndAngle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_NearClaimNodeAndAngle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14527,14 +14550,14 @@ void __cdecl AICallback_OnScrCmd_NearClaimNodeAndAngle(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_NearClaimNodeAndAngle(this,param_1);
+  AIScriptedInterface::OnScrCmd_NearClaimNodeAndAngle(this,scrContext);
   return;
 }
 
@@ -14566,13 +14589,14 @@ void __cdecl AICallback_OnScrCmd_NearClaimNodeAndAngle(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_NearClaimNodeAndAngle(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_NearClaimNodeAndAngle
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = AtClaimNodeAndAngle(this);
-  Scr_AddBool(param_1,iVar1);
+  value = AtClaimNodeAndAngle(this);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -14604,12 +14628,12 @@ AIScriptedInterface::OnScrCmd_NearClaimNodeAndAngle(AIScriptedInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetDefaultAimLimits(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetDefaultAimLimits(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14618,14 +14642,14 @@ void __cdecl AICallback_OnScrCmd_SetDefaultAimLimits(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetDefaultAimLimits(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetDefaultAimLimits(this,scrContext);
   return;
 }
 
@@ -14657,18 +14681,19 @@ void __cdecl AICallback_OnScrCmd_SetDefaultAimLimits(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetDefaultAimLimits(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetDefaultAimLimits
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
-  ppVar2 = (pathnode_t *)0x0;
-  uVar1 = Scr_GetNumParam(param_1);
+  node = (pathnode_t *)0x0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    ppVar2 = Scr_GetPathnode(param_1,0);
+    node = Scr_GetPathnode(scrContext,0);
   }
-  Cover_SetAimLimits(this,ppVar2);
+  Cover_SetAimLimits(this,node);
   return;
 }
 
@@ -14700,12 +14725,12 @@ AIScriptedInterface::OnScrCmd_SetDefaultAimLimits(AIScriptedInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsSuppressionWaiting(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsSuppressionWaiting(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14714,14 +14739,14 @@ void __cdecl AICallback_OnScrCmd_IsSuppressionWaiting(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsSuppressionWaiting(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsSuppressionWaiting(this,scrContext);
   return;
 }
 
@@ -14753,13 +14778,14 @@ void __cdecl AICallback_OnScrCmd_IsSuppressionWaiting(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsSuppressionWaiting(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsSuppressionWaiting
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = IsSuppressionWaiting(this);
-  Scr_AddInt(param_1,iVar1);
+  value = IsSuppressionWaiting(this);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -14791,12 +14817,12 @@ AIScriptedInterface::OnScrCmd_IsSuppressionWaiting(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetMotionAngle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetMotionAngle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14805,14 +14831,14 @@ void __cdecl AICallback_OnScrCmd_GetMotionAngle(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetMotionAngle(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetMotionAngle(this,scrContext);
   return;
 }
 
@@ -14846,7 +14872,7 @@ void __cdecl AICallback_OnScrCmd_GetMotionAngle(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetMotionAngle(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetMotionAngle(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -14856,7 +14882,7 @@ AIScriptedInterface::OnScrCmd_GetMotionAngle(AIScriptedInterface *this,scrContex
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   (**(code **)(this->_padding_ + 0x4c0))(this,local_28);
-  Scr_AddFloat(param_1,local_24);
+  Scr_AddFloat(scrContext,local_24);
   return;
 }
 
@@ -14888,12 +14914,12 @@ AIScriptedInterface::OnScrCmd_GetMotionAngle(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetMotionAngle3D(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetMotionAngle3D(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14902,14 +14928,14 @@ void __cdecl AICallback_OnScrCmd_GetMotionAngle3D(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetMotionAngle3D(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetMotionAngle3D(this,scrContext);
   return;
 }
 
@@ -14943,7 +14969,7 @@ void __cdecl AICallback_OnScrCmd_GetMotionAngle3D(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetMotionAngle3D(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetMotionAngle3D(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -14952,7 +14978,7 @@ AIScriptedInterface::OnScrCmd_GetMotionAngle3D(AIScriptedInterface *this,scrCont
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   (**(code **)(this->_padding_ + 0x4c0))(this,local_28);
-  Scr_AddVector(param_1,local_28);
+  Scr_AddVector(scrContext,local_28);
   return;
 }
 
@@ -14984,12 +15010,12 @@ AIScriptedInterface::OnScrCmd_GetMotionAngle3D(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetFlashBanged(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetFlashBanged(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -14998,14 +15024,14 @@ void __cdecl AICallback_OnScrCmd_SetFlashBanged(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetFlashBanged(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetFlashBanged(this,scrContext);
   return;
 }
 
@@ -15037,12 +15063,12 @@ void __cdecl AICallback_OnScrCmd_SetFlashBanged(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetFlashBanged(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetFlashBanged(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   SetFlashed(this,iVar1 == 1);
   return;
 }
@@ -15075,12 +15101,12 @@ AIScriptedInterface::OnScrCmd_SetFlashBanged(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FlagEnemyUnattackable(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FlagEnemyUnattackable(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15089,14 +15115,14 @@ void __cdecl AICallback_OnScrCmd_FlagEnemyUnattackable(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable(this,param_1);
+  AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable(this,scrContext);
   return;
 }
 
@@ -15141,7 +15167,8 @@ void __cdecl AICallback_OnScrCmd_FlagEnemyUnattackable(scrContext_t *param_1,scr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
@@ -15167,10 +15194,10 @@ AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable(AIScriptedInterface *this,sc
   if ((psVar2 != (sentient_s *)0x0) &&
      (paVar1 = this->m_pAI, paVar1->eState[paVar1->stateLevel] == AIS_BEHAVE)) {
     lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)psVar2 - (longlong)level.sentients),8) +
-            ((longlong)psVar2 - (longlong)level.sentients);
-    *(int *)(((lVar3 >> 7) - (lVar3 >> 0x3f)) * 0x40 + 0x18 + paVar1->_padding_) = level.time + 5000
-    ;
+                   SEXT816((longlong)psVar2 - (longlong)::level.sentients),8) +
+            ((longlong)psVar2 - (longlong)::level.sentients);
+    *(int *)(((lVar3 >> 7) - (lVar3 >> 0x3f)) * 0x40 + 0x18 + paVar1->_padding_) =
+         ::level.time + 5000;
     SetSubState(this,STATE_EXPOSED_NONCOMBAT);
   }
   return;
@@ -15204,12 +15231,12 @@ AIScriptedInterface::OnScrCmd_FlagEnemyUnattackable(AIScriptedInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_MayMoveToPoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_MayMoveToPoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15218,14 +15245,14 @@ void __cdecl AICallback_OnScrCmd_MayMoveToPoint(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MayMoveToPoint(this,param_1);
+  AIScriptedInterface::OnScrCmd_MayMoveToPoint(this,scrContext);
   return;
 }
 
@@ -15271,76 +15298,76 @@ void __cdecl AICallback_OnScrCmd_MayMoveToPoint(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_MayMoveToPoint(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_MayMoveToPoint(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  longlong lVar7;
+  vec3_t *start;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  longlong lVar6;
   AINavigator2D *this_00;
-  AreaHandle *pAVar8;
-  ai_scripted_t *paVar9;
+  AreaHandle *hStartArea;
+  ai_scripted_t *paVar7;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  Scr_GetVector(param_1,0,&local_58);
-  uVar3 = Scr_GetNumParam(param_1);
-  if (uVar3 < 2) {
-    uVar3 = 1;
+  Scr_GetVector(scrContext,0,&local_58);
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 < 2) {
+    uVar2 = 1;
   }
   else {
-    iVar4 = Scr_GetInt(param_1,1);
-    uVar3 = (uint)(iVar4 != 0);
+    iVar3 = Scr_GetInt(scrContext,1);
+    uVar2 = (uint)(iVar3 != 0);
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar5 < 3) {
-    uVar5 = 0;
+  uVar4 = Scr_GetNumParam(scrContext);
+  if (uVar4 < 3) {
+    uVar4 = 0;
   }
   else {
-    iVar4 = Scr_GetInt(param_1,2);
-    uVar5 = (uint)(iVar4 != 0);
+    iVar3 = Scr_GetInt(scrContext,2);
+    uVar4 = (uint)(iVar3 != 0);
   }
-  lVar7 = (**(code **)(this->_padding_ + 0x70))(this);
-  pvVar1 = (vec3_t *)(lVar7 + 0x130);
-  iVar4 = 0;
-  if (*(longlong *)(lVar7 + 0x2c0) == 0) {
-    iVar6 = MayMove_CheckFriendlyFire(this,pvVar1,&local_58);
-    if (iVar6 == 0) {
-      paVar9 = this->m_pAI;
-      if (paVar9->_padding_ == 0) {
-        Scr_Error(COM_ERR_3886,param_1,"AI does not have a navigator");
-        paVar9 = this->m_pAI;
+  lVar6 = (**(code **)(this->_padding_ + 0x70))(this);
+  start = (vec3_t *)(lVar6 + 0x130);
+  iVar3 = 0;
+  if (*(longlong *)(lVar6 + 0x2c0) == 0) {
+    iVar5 = MayMove_CheckFriendlyFire(this,start,&local_58);
+    if (iVar5 == 0) {
+      paVar7 = this->m_pAI;
+      if (paVar7->_padding_ == 0) {
+        Scr_Error(COM_ERR_3886,scrContext,"AI does not have a navigator");
+        paVar7 = this->m_pAI;
       }
-      this_00 = (AINavigator2D *)(**(code **)(*(longlong *)paVar9->_padding_ + 0x250))();
+      this_00 = (AINavigator2D *)(**(code **)(*(longlong *)paVar7->_padding_ + 0x250))();
       if (this_00 == (AINavigator2D *)0x0) {
-        Scr_Error(COM_ERR_3887,param_1,
+        Scr_Error(COM_ERR_3887,scrContext,
                   "MayMoveToPoint does not work with 3D nav.  Use a nav trace (allow edge) instead."
                  );
       }
       else {
         (**(code **)(*(longlong *)this_00 + 0x10))(this_00,&local_48);
-        pAVar8 = AINavigator2D::GetCurArea(this_00);
-        bVar2 = MayMoveFromPointToPoint(this,&local_48,pAVar8,&local_58,uVar5,uVar3);
-        iVar4 = 0;
-        if (!bVar2) goto LAB_140c7b3a5;
+        hStartArea = AINavigator2D::GetCurArea(this_00);
+        bVar1 = MayMoveFromPointToPoint(this,&local_48,hStartArea,&local_58,uVar4,uVar2);
+        iVar3 = 0;
+        if (!bVar1) goto LAB_140c7b3a5;
       }
-      (**(code **)(this->_padding_ + 0x48))(this,level.time);
-      MayMove_Debug(pvVar1,&local_58,&colorGreen,DEBUGMAYMOVE_LIFTED);
-      iVar4 = 1;
+      (**(code **)(this->_padding_ + 0x48))(this,::level.time);
+      MayMove_Debug(start,&local_58,&colorGreen,DEBUGMAYMOVE_LIFTED);
+      iVar3 = 1;
     }
   }
   else {
-    MayMove_Debug(pvVar1,&local_58,&colorMagenta,DEBUGMAYMOVE_LIFTED);
+    MayMove_Debug(start,&local_58,&colorMagenta,DEBUGMAYMOVE_LIFTED);
   }
 LAB_140c7b3a5:
-  Scr_AddBool(param_1,iVar4);
+  Scr_AddBool(scrContext,iVar3);
   return;
 }
 
@@ -15372,12 +15399,12 @@ LAB_140c7b3a5:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AtDangerousNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AtDangerousNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15386,14 +15413,14 @@ void __cdecl AICallback_OnScrCmd_AtDangerousNode(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AtDangerousNode(this,param_1);
+  AIScriptedInterface::OnScrCmd_AtDangerousNode(this,scrContext);
   return;
 }
 
@@ -15425,30 +15452,30 @@ void __cdecl AICallback_OnScrCmd_AtDangerousNode(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AtDangerousNode(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AtDangerousNode(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   bool bVar2;
-  int iVar3;
-  longlong lVar4;
-  bitarray<224> *pbVar5;
+  int value;
+  longlong lVar3;
+  bitarray<224> *pbVar4;
   
-  lVar4 = (**(code **)(this->_padding_ + 0x78))();
-  if (lVar4 == 0) {
+  lVar3 = (**(code **)(this->_padding_ + 0x78))();
+  if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0xf25,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
   bVar2 = AtClaimNode(this);
   if (bVar2) {
-    uVar1 = *(uint *)(lVar4 + 0x10);
+    uVar1 = *(uint *)(lVar3 + 0x10);
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar2) {
-      pbVar5 = Com_TeamsSP_GetAllCombatTeamFlags();
+      pbVar4 = Com_TeamsSP_GetAllCombatTeamFlags();
     }
     else {
-      pbVar5 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar4 = Com_TeamsMP_GetAllTeamFlags();
     }
     if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -15456,20 +15483,20 @@ AIScriptedInterface::OnScrCmd_AtDangerousNode(AIScriptedInterface *this,scrConte
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if ((pbVar5->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
-      if (*(longlong *)(lVar4 + 0x70) == 0) {
+    if ((pbVar4->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+      if (*(longlong *)(lVar3 + 0x70) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0xf29,
                            ASSERT_TYPE_ASSERT,"(sentient->pClaimedNode)","%s");
       }
-      iVar3 = Path_ActorIsReallyDangerousNode
-                        (*(pathnode_t **)(lVar4 + 0x70),(team_t)*(undefined4 *)(lVar4 + 0x10));
+      value = Path_ActorIsReallyDangerousNode
+                        (*(pathnode_t **)(lVar3 + 0x70),(team_t)*(undefined4 *)(lVar3 + 0x10));
       goto LAB_140c757eb;
     }
   }
-  iVar3 = 0;
+  value = 0;
 LAB_140c757eb:
-  Scr_AddBool(param_1,iVar3);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -15502,12 +15529,12 @@ LAB_140c757eb:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_MayMoveCheckFriendlyFire(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_MayMoveCheckFriendlyFire(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15516,14 +15543,14 @@ AICallback_OnScrCmd_MayMoveCheckFriendlyFire(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MayMoveCheckFriendlyFire(this,param_1);
+  AIScriptedInterface::OnScrCmd_MayMoveCheckFriendlyFire(this,scrContext);
   return;
 }
 
@@ -15558,7 +15585,7 @@ AICallback_OnScrCmd_MayMoveCheckFriendlyFire(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_MayMoveCheckFriendlyFire
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -15567,9 +15594,9 @@ AIScriptedInterface::OnScrCmd_MayMoveCheckFriendlyFire
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
+  Scr_GetVector(scrContext,0,&local_28);
   iVar1 = MayMove_CheckFriendlyFire(this,(vec3_t *)(this->m_pAI->_padding_ + 0x130),&local_28);
-  Scr_AddBool(param_1,(uint)(iVar1 == 0));
+  Scr_AddBool(scrContext,(uint)(iVar1 == 0));
   return;
 }
 
@@ -15601,12 +15628,13 @@ AIScriptedInterface::OnScrCmd_MayMoveCheckFriendlyFire
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_MayMoveFromPointToPoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_MayMoveFromPointToPoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15615,14 +15643,14 @@ void __cdecl AICallback_OnScrCmd_MayMoveFromPointToPoint(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_MayMoveFromPointToPoint(this,param_1);
+  AIScriptedInterface::OnScrCmd_MayMoveFromPointToPoint(this,scrContext);
   return;
 }
 
@@ -15657,7 +15685,7 @@ void __cdecl AICallback_OnScrCmd_MayMoveFromPointToPoint(scrContext_t *param_1,s
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_MayMoveFromPointToPoint
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -15673,27 +15701,27 @@ AIScriptedInterface::OnScrCmd_MayMoveFromPointToPoint
   
   local_48 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  Scr_GetVector(param_1,0,&local_30);
-  Scr_GetVector(param_1,1,&local_40);
-  uVar2 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_30);
+  Scr_GetVector(scrContext,1,&local_40);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 4) {
     uVar2 = 0;
   }
   else {
-    iVar3 = Scr_GetInt(param_1,3);
+    iVar3 = Scr_GetInt(scrContext,3);
     uVar2 = (uint)(iVar3 != 0);
   }
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 3) {
     uVar4 = 1;
   }
   else {
-    iVar3 = Scr_GetInt(param_1,2);
+    iVar3 = Scr_GetInt(scrContext,2);
     uVar4 = (uint)(iVar3 != 0);
   }
   bfx::AreaHandle::AreaHandle(&local_58);
   bVar1 = MayMoveFromPointToPoint(this,&local_30,&local_58,&local_40,uVar2,uVar4);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   bfx::AreaHandle::~AreaHandle(&local_58);
   return;
 }
@@ -15726,12 +15754,12 @@ AIScriptedInterface::OnScrCmd_MayMoveFromPointToPoint
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsKnownEnemyInVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsKnownEnemyInVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15740,14 +15768,14 @@ void __cdecl AICallback_OnScrCmd_IsKnownEnemyInVolume(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume(this,scrContext);
   return;
 }
 
@@ -15779,7 +15807,8 @@ void __cdecl AICallback_OnScrCmd_IsKnownEnemyInVolume(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -15788,12 +15817,12 @@ AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume(AIScriptedInterface *this,scr
   
   iVar2 = 0;
   pgVar3 = GScr_GetEntity(0);
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (1 < uVar1) {
-    iVar2 = Scr_GetInt(param_1,1);
+    iVar2 = Scr_GetInt(scrContext,1);
   }
   pgVar3 = IsKnownEnemyInRegion(this,pgVar3,&vec3_origin,0.0,iVar2 != 0);
-  Scr_AddInt(param_1,(uint)(pgVar3 != (gentity_s *)0x0));
+  Scr_AddInt(scrContext,(uint)(pgVar3 != (gentity_s *)0x0));
   return;
 }
 
@@ -15825,12 +15854,12 @@ AIScriptedInterface::OnScrCmd_IsKnownEnemyInVolume(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsKnownEnemyInRadius(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsKnownEnemyInRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15839,14 +15868,14 @@ void __cdecl AICallback_OnScrCmd_IsKnownEnemyInRadius(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsKnownEnemyInRadius(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsKnownEnemyInRadius(this,scrContext);
   return;
 }
 
@@ -15880,27 +15909,28 @@ void __cdecl AICallback_OnScrCmd_IsKnownEnemyInRadius(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsKnownEnemyInRadius(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsKnownEnemyInRadius
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   gentity_s *pgVar3;
-  float fVar4;
+  float radius;
   undefined1 auStack_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   iVar2 = 0;
-  Scr_GetVector(param_1,0,&local_38);
-  uVar1 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_38);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (2 < uVar1) {
-    iVar2 = Scr_GetInt(param_1,2);
+    iVar2 = Scr_GetInt(scrContext,2);
   }
-  fVar4 = Scr_GetFloat(param_1,1);
-  pgVar3 = IsKnownEnemyInRegion(this,(gentity_s *)0x0,&local_38,fVar4,iVar2 != 0);
-  Scr_AddInt(param_1,(uint)(pgVar3 != (gentity_s *)0x0));
+  radius = Scr_GetFloat(scrContext,1);
+  pgVar3 = IsKnownEnemyInRegion(this,(gentity_s *)0x0,&local_38,radius,iVar2 != 0);
+  Scr_AddInt(scrContext,(uint)(pgVar3 != (gentity_s *)0x0));
   return;
 }
 
@@ -15932,12 +15962,12 @@ AIScriptedInterface::OnScrCmd_IsKnownEnemyInRadius(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsPathDirect(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsPathDirect(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -15946,14 +15976,14 @@ void __cdecl AICallback_OnScrCmd_IsPathDirect(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsPathDirect(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsPathDirect(this,scrContext);
   return;
 }
 
@@ -15985,7 +16015,7 @@ void __cdecl AICallback_OnScrCmd_IsPathDirect(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsPathDirect(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsPathDirect(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -15993,10 +16023,10 @@ AIScriptedInterface::OnScrCmd_IsPathDirect(AIScriptedInterface *this,scrContext_
   bVar1 = AICommonInterface::HasPath((AICommonInterface *)this);
   if (bVar1) {
     bVar1 = Nav_IsStraightLineToGoal((AINavigator *)this->m_pAI->_padding_);
-    Scr_AddInt(param_1,(uint)bVar1);
+    Scr_AddInt(scrContext,(uint)bVar1);
     return;
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -16023,12 +16053,12 @@ AIScriptedInterface::OnScrCmd_IsPathDirect(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -16043,12 +16073,12 @@ void __cdecl AICallback_OnScrCmd_ClearPath(scrContext_t *param_1,scr_entref_t pa
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  ent = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3805,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3805,scrContext,error);
   }
   AICommonInterface::_vcall__448__flat______(this);
   return;
@@ -16076,7 +16106,8 @@ void __cdecl AICallback_OnScrCmd_ClearPath(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AICommonInterface::OnScrCmd_ClearPath(AICommonInterface *this,scrContext_t *param_1)
+void __thiscall
+AICommonInterface::OnScrCmd_ClearPath(AICommonInterface *this,scrContext_t *scrContext)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140c643a3. Too many branches */
@@ -16113,12 +16144,12 @@ void __thiscall AICommonInterface::OnScrCmd_ClearPath(AICommonInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearEnemy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16127,14 +16158,14 @@ void __cdecl AICallback_OnScrCmd_ClearEnemy(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearEnemy(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearEnemy(this,scrContext);
   return;
 }
 
@@ -16178,44 +16209,44 @@ void __cdecl AICallback_OnScrCmd_ClearEnemy(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearEnemy(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearEnemy(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
+  sentient_s *self;
   sentient_s *psVar2;
-  sentient_s *psVar3;
+  gentity_s *pgVar3;
   gentity_s *pgVar4;
-  gentity_s *pgVar5;
-  longlong lVar6;
+  longlong lVar5;
   
-  psVar2 = (sentient_s *)(**(code **)(this->_padding_ + 0x78))();
-  if (psVar2 == (sentient_s *)0x0) {
+  self = (sentient_s *)(**(code **)(this->_padding_ + 0x78))();
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0xfed,
                        ASSERT_TYPE_ASSERT,"(pSentient)","%s");
   }
-  psVar3 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar3 != (sentient_s *)0x0) {
+  psVar2 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (psVar2 != (sentient_s *)0x0) {
     if (this->m_pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0xff3,
                          ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
     }
-    lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)psVar3 - (longlong)level.sentients),8) +
-            ((longlong)psVar3 - (longlong)level.sentients);
-    *(undefined4 *)(((lVar6 >> 7) - (lVar6 >> 0x3f)) * 0x40 + 0x14 + this->m_pAI->_padding_) = 0;
+    lVar5 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                   SEXT816((longlong)psVar2 - (longlong)::level.sentients),8) +
+            ((longlong)psVar2 - (longlong)::level.sentients);
+    *(undefined4 *)(((lVar5 >> 7) - (lVar5 >> 0x3f)) * 0x40 + 0x14 + this->m_pAI->_padding_) = 0;
   }
-  iVar1 = EntHandle::isDefined(&psVar2->scriptTargetEnt);
+  iVar1 = EntHandle::isDefined(&self->scriptTargetEnt);
   if (iVar1 != 0) {
-    pgVar4 = EntHandle::ent(&psVar2->scriptTargetEnt);
-    pgVar5 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-    if (pgVar5 == pgVar4) {
-      EntHandle::setEnt(&psVar2->scriptTargetEnt,(gentity_s *)0x0);
-      psVar2->scriptTargetHasTagEye = false;
+    pgVar3 = EntHandle::ent(&self->scriptTargetEnt);
+    pgVar4 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+    if (pgVar4 == pgVar3) {
+      EntHandle::setEnt(&self->scriptTargetEnt,(gentity_s *)0x0);
+      self->scriptTargetHasTagEye = false;
     }
   }
-  Sentient_SetEnemy(psVar2,(gentity_s *)0x0,1,0);
+  Sentient_SetEnemy(self,(gentity_s *)0x0,1,0);
   return;
 }
 
@@ -16247,12 +16278,12 @@ AIScriptedInterface::OnScrCmd_ClearEnemy(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetGroundEntType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetGroundEntType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16261,14 +16292,14 @@ void __cdecl AICallback_OnScrCmd_GetGroundEntType(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetGroundEntType(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetGroundEntType(this,scrContext);
   return;
 }
 
@@ -16314,22 +16345,22 @@ void __cdecl AICallback_OnScrCmd_GetGroundEntType(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetGroundEntType(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetGroundEntType(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  ushort uVar2;
+  scr_string_t value;
+  ushort uVar1;
   
-  uVar2 = GetGroundEntNum(this);
-  if (uVar2 == 0x7ff) {
-    Scr_AddConstString(param_1,scr_const.none);
+  uVar1 = GetGroundEntNum(this);
+  if (uVar1 == 0x7ff) {
+    Scr_AddConstString(scrContext,scr_const.none);
     return;
   }
-  sVar1 = scr_const.world;
-  if ((level.gentities[uVar2].flags.m_flags[0] >> 8 & 1) != 0) {
-    sVar1 = scr_const.obstacle;
+  value = scr_const.world;
+  if ((::level.gentities[uVar1].flags.m_flags[0] >> 8 & 1) != 0) {
+    value = scr_const.obstacle;
   }
-  Scr_AddConstString(param_1,sVar1);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -16361,12 +16392,12 @@ AIScriptedInterface::OnScrCmd_GetGroundEntType(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearEntityTarget(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearEntityTarget(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16375,14 +16406,14 @@ void __cdecl AICallback_OnScrCmd_ClearEntityTarget(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearEntityTarget(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearEntityTarget(this,scrContext);
   return;
 }
 
@@ -16414,25 +16445,25 @@ void __cdecl AICallback_OnScrCmd_ClearEntityTarget(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearEntityTarget(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearEntityTarget(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
-  sentient_s *psVar2;
+  sentient_s *self;
+  gentity_s *pgVar2;
   gentity_s *pgVar3;
-  gentity_s *pgVar4;
   
-  psVar2 = (sentient_s *)(**(code **)(this->_padding_ + 0x78))();
-  iVar1 = EntHandle::isDefined(&psVar2->scriptTargetEnt);
+  self = (sentient_s *)(**(code **)(this->_padding_ + 0x78))();
+  iVar1 = EntHandle::isDefined(&self->scriptTargetEnt);
   if (iVar1 != 0) {
-    pgVar3 = EntHandle::ent(&psVar2->scriptTargetEnt);
-    pgVar4 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-    if (pgVar4 == pgVar3) {
-      Sentient_SetEnemy(psVar2,(gentity_s *)0x0,1,1);
+    pgVar2 = EntHandle::ent(&self->scriptTargetEnt);
+    pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+    if (pgVar3 == pgVar2) {
+      Sentient_SetEnemy(self,(gentity_s *)0x0,1,1);
     }
   }
-  EntHandle::setEnt(&psVar2->scriptTargetEnt,(gentity_s *)0x0);
-  psVar2->scriptTargetHasTagEye = false;
+  EntHandle::setEnt(&self->scriptTargetEnt,(gentity_s *)0x0);
+  self->scriptTargetHasTagEye = false;
   return;
 }
 
@@ -16464,12 +16495,12 @@ AIScriptedInterface::OnScrCmd_ClearEntityTarget(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearPotentialThreat(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearPotentialThreat(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16478,14 +16509,14 @@ void __cdecl AICallback_OnScrCmd_ClearPotentialThreat(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearPotentialThreat(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearPotentialThreat(this,scrContext);
   return;
 }
 
@@ -16517,21 +16548,22 @@ void __cdecl AICallback_OnScrCmd_ClearPotentialThreat(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearPotentialThreat(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearPotentialThreat
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   char cVar1;
   uint uVar2;
   
   if (this->m_pAI != (ai_scripted_t *)0x0) {
-    uVar2 = Scr_GetNumParam(param_1);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 == 0) goto LAB_140c76f57;
   }
-  Scr_Error(COM_ERR_3888,param_1,"illegal call to ClearPotentialThreat()");
+  Scr_Error(COM_ERR_3888,scrContext,"illegal call to ClearPotentialThreat()");
 LAB_140c76f57:
   cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
   if (cVar1 != '\0') {
-    Scr_Error(COM_ERR_3889,param_1,"3D actors cannot use ClearPotentialThreat()");
+    Scr_Error(COM_ERR_3889,scrContext,"3D actors cannot use ClearPotentialThreat()");
   }
   ClearPotentialThreat(this);
   return;
@@ -16565,12 +16597,12 @@ LAB_140c76f57:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetPotentialThreat(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetPotentialThreat(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16579,14 +16611,14 @@ void __cdecl AICallback_OnScrCmd_SetPotentialThreat(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetPotentialThreat(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetPotentialThreat(this,scrContext);
   return;
 }
 
@@ -16618,25 +16650,25 @@ void __cdecl AICallback_OnScrCmd_SetPotentialThreat(scrContext_t *param_1,scr_en
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetPotentialThreat(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetPotentialThreat(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   char cVar1;
   uint uVar2;
-  float fVar3;
+  float yaw;
   
   if (this->m_pAI != (ai_scripted_t *)0x0) {
-    uVar2 = Scr_GetNumParam(param_1);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 == 1) goto LAB_140c7e728;
   }
-  Scr_Error(COM_ERR_3890,param_1,"illegal call to SetPotentialThreat()");
+  Scr_Error(COM_ERR_3890,scrContext,"illegal call to SetPotentialThreat()");
 LAB_140c7e728:
   cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
   if (cVar1 != '\0') {
-    Scr_Error(COM_ERR_3891,param_1,"3D actors cannot use SetPotentialThreat()");
+    Scr_Error(COM_ERR_3891,scrContext,"3D actors cannot use SetPotentialThreat()");
   }
-  fVar3 = Scr_GetFloat(param_1,0);
-  SetPotentialThreat(this,fVar3);
+  yaw = Scr_GetFloat(scrContext,0);
+  SetPotentialThreat(this,yaw);
   return;
 }
 
@@ -16668,12 +16700,12 @@ LAB_140c7e728:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_PointInFOV(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_PointInFOV(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16682,14 +16714,14 @@ void __cdecl AICallback_OnScrCmd_PointInFOV(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_PointInFOV(this,param_1);
+  AIScriptedInterface::OnScrCmd_PointInFOV(this,scrContext);
   return;
 }
 
@@ -16723,18 +16755,18 @@ void __cdecl AICallback_OnScrCmd_PointInFOV(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_PointInFOV(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_PointInFOV(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int value;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  iVar1 = AICommonInterface::PointInFov((AICommonInterface *)this,&local_28);
-  Scr_AddInt(param_1,iVar1);
+  Scr_GetVector(scrContext,0,&local_28);
+  value = AICommonInterface::PointInFov((AICommonInterface *)this,&local_28);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -16766,12 +16798,12 @@ AIScriptedInterface::OnScrCmd_PointInFOV(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AllowedStances(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AllowedStances(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16780,14 +16812,14 @@ void __cdecl AICallback_OnScrCmd_AllowedStances(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AllowedStances(this,param_1);
+  AIScriptedInterface::OnScrCmd_AllowedStances(this,scrContext);
   return;
 }
 
@@ -16820,47 +16852,47 @@ void __cdecl AICallback_OnScrCmd_AllowedStances(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AllowedStances(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AllowedStances(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_stance_e *paVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  char *pcVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  char *error;
+  uint index;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((int)uVar2 < 1) {
-    Scr_Error(COM_ERR_3892,param_1,"no stances given in allowedStances()\n");
+    Scr_Error(COM_ERR_3892,scrContext,"no stances given in allowedStances()\n");
   }
-  uVar5 = 0;
+  index = 0;
   this->m_pAI->eAllowedStances = STANCE_BAD;
   if (0 < (int)uVar2) {
     do {
-      sVar3 = Scr_GetConstString(param_1,uVar5);
-      if (sVar3 == scr_const.stand) {
+      stringValue = Scr_GetConstString(scrContext,index);
+      if (stringValue == scr_const.stand) {
         paVar1 = &this->m_pAI->eAllowedStances;
         *paVar1 = *paVar1 | STANCE_STAND;
       }
-      else if (sVar3 == scr_const.crouch) {
+      else if (stringValue == scr_const.crouch) {
         paVar1 = &this->m_pAI->eAllowedStances;
         *paVar1 = *paVar1 | STANCE_CROUCH;
       }
-      else if (sVar3 == scr_const.prone) {
+      else if (stringValue == scr_const.prone) {
         paVar1 = &this->m_pAI->eAllowedStances;
         *paVar1 = *paVar1 | STANCE_PRONE;
       }
       else {
-        SL_ConvertToString(sVar3);
-        pcVar4 = va("invalid stance \'%s\' in allowedStances()\n");
-        Scr_Error(COM_ERR_3893,param_1,pcVar4);
+        SL_ConvertToString(stringValue);
+        error = ::va("invalid stance \'%s\' in allowedStances()\n");
+        Scr_Error(COM_ERR_3893,scrContext,error);
       }
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 < (int)uVar2);
+      index = index + 1;
+    } while ((int)index < (int)uVar2);
   }
   if (this->m_pAI->eAllowedStances == STANCE_BAD) {
     this->m_pAI->eAllowedStances = STANCE_ANY;
-    Scr_Error(COM_ERR_3894,param_1,"no allowed stances given");
+    Scr_Error(COM_ERR_3894,scrContext,"no allowed stances given");
   }
   return;
 }
@@ -16893,12 +16925,12 @@ AIScriptedInterface::OnScrCmd_AllowedStances(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetEngagementMinDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetEngagementMinDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -16907,14 +16939,14 @@ void __cdecl AICallback_OnScrCmd_SetEngagementMinDist(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetEngagementMinDist(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetEngagementMinDist(this,scrContext);
   return;
 }
 
@@ -16946,19 +16978,20 @@ void __cdecl AICallback_OnScrCmd_SetEngagementMinDist(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetEngagementMinDist(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetEngagementMinDist
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *error;
+  float fVar1;
   
-  fVar2 = Scr_GetFloat(param_1,0);
-  (this->m_pAI->nodeSelect).engageMinDist = fVar2;
-  fVar2 = Scr_GetFloat(param_1,1);
-  (this->m_pAI->nodeSelect).engageMinFalloffDist = fVar2;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  (this->m_pAI->nodeSelect).engageMinDist = fVar1;
+  fVar1 = Scr_GetFloat(scrContext,1);
+  (this->m_pAI->nodeSelect).engageMinFalloffDist = fVar1;
   if ((this->m_pAI->nodeSelect).engageMinDist < (this->m_pAI->nodeSelect).engageMinFalloffDist) {
-    pcVar1 = va("Min dist falloff must be <= min dist. [%f < %f]");
-    Scr_Error(COM_ERR_3895,param_1,pcVar1);
+    error = ::va("Min dist falloff must be <= min dist. [%f < %f]");
+    Scr_Error(COM_ERR_3895,scrContext,error);
   }
   return;
 }
@@ -16991,12 +17024,12 @@ AIScriptedInterface::OnScrCmd_SetEngagementMinDist(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetEngagementMaxDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetEngagementMaxDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17005,14 +17038,14 @@ void __cdecl AICallback_OnScrCmd_SetEngagementMaxDist(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetEngagementMaxDist(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetEngagementMaxDist(this,scrContext);
   return;
 }
 
@@ -17044,19 +17077,20 @@ void __cdecl AICallback_OnScrCmd_SetEngagementMaxDist(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetEngagementMaxDist(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetEngagementMaxDist
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *error;
+  float fVar1;
   
-  fVar2 = Scr_GetFloat(param_1,0);
-  (this->m_pAI->nodeSelect).engageMaxDist = fVar2;
-  fVar2 = Scr_GetFloat(param_1,1);
-  (this->m_pAI->nodeSelect).engageMaxFalloffDist = fVar2;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  (this->m_pAI->nodeSelect).engageMaxDist = fVar1;
+  fVar1 = Scr_GetFloat(scrContext,1);
+  (this->m_pAI->nodeSelect).engageMaxFalloffDist = fVar1;
   if ((this->m_pAI->nodeSelect).engageMaxFalloffDist < (this->m_pAI->nodeSelect).engageMaxDist) {
-    pcVar1 = va("Max dist falloff must be >= max dist. [%f > %f]");
-    Scr_Error(COM_ERR_3896,param_1,pcVar1);
+    error = ::va("Max dist falloff must be >= max dist. [%f > %f]");
+    Scr_Error(COM_ERR_3896,scrContext,error);
   }
   return;
 }
@@ -17090,12 +17124,12 @@ AIScriptedInterface::OnScrCmd_SetEngagementMaxDist(AIScriptedInterface *this,scr
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetAnglesToLikelyEnemyPath(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetAnglesToLikelyEnemyPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17104,14 +17138,14 @@ AICallback_OnScrCmd_GetAnglesToLikelyEnemyPath(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetAnglesToLikelyEnemyPath(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetAnglesToLikelyEnemyPath(this,scrContext);
   return;
 }
 
@@ -17144,14 +17178,14 @@ AICallback_OnScrCmd_GetAnglesToLikelyEnemyPath(scrContext_t *param_1,scr_entref_
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetAnglesToLikelyEnemyPath
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = GetAnglesToLikelyEnemyPath(this);
   if (bVar1) {
-    Scr_AddVector(param_1,(float *)((longlong)&this->m_pAI->_padding_ + 4));
+    Scr_AddVector(scrContext,(float *)((longlong)&this->m_pAI->_padding_ + 4));
   }
   return;
 }
@@ -17180,15 +17214,15 @@ AIScriptedInterface::OnScrCmd_GetAnglesToLikelyEnemyPath
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::SetIdleFacingUseAlliesPos(AIScriptedInterface *this,vec3_t *param_1)
+AIScriptedInterface::SetIdleFacingUseAlliesPos(AIScriptedInterface *this,vec3_t *pos)
 
 {
   ai_scripted_t *paVar1;
   
   paVar1 = this->m_pAI;
-  (paVar1->cachedIdleFacingUseAlliesPos).v[0] = param_1->v[0];
-  (paVar1->cachedIdleFacingUseAlliesPos).v[1] = param_1->v[1];
-  (paVar1->cachedIdleFacingUseAlliesPos).v[2] = param_1->v[2];
+  (paVar1->cachedIdleFacingUseAlliesPos).v[0] = pos->v[0];
+  (paVar1->cachedIdleFacingUseAlliesPos).v[1] = pos->v[1];
+  (paVar1->cachedIdleFacingUseAlliesPos).v[2] = pos->v[2];
   paVar1->bCachedIdleFacingPosValid = true;
   return;
 }
@@ -17251,12 +17285,12 @@ void __thiscall AIScriptedInterface::ClearIdleFacingUseAlliesPos(AIScriptedInter
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UpdateAimInfo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UpdateAimInfo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17265,14 +17299,14 @@ void __cdecl AICallback_OnScrCmd_UpdateAimInfo(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_UpdateAimInfo(this,param_1);
+  AIScriptedInterface::OnScrCmd_UpdateAimInfo(this,scrContext);
   return;
 }
 
@@ -17319,34 +17353,34 @@ void __cdecl AICallback_OnScrCmd_UpdateAimInfo(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_UpdateAimInfo(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_UpdateAimInfo(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  sentient_s *psVar1;
-  longlong *plVar2;
+  sentient_s *enemy;
+  longlong *plVar1;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  char cVar5;
-  bool bVar6;
-  int iVar7;
-  sentient_s *psVar8;
-  sentient_info_t *psVar9;
-  tacpoint_t *ptVar10;
-  tacpoint_t *ptVar11;
-  pathnode_t *ppVar12;
-  vec3_t *pvVar13;
-  longlong lVar14;
+  char cVar4;
+  bool bVar5;
+  int iVar6;
+  sentient_s *psVar7;
+  sentient_info_t *psVar8;
+  tacpoint_t *ptVar9;
+  tacpoint_t *pPoint2;
+  pathnode_t *ppVar10;
+  vec3_t *pvVar11;
+  longlong lVar12;
   AINavigator2D *this_00;
-  AreaHandle *pAVar15;
-  ai_scripted_t *paVar16;
-  gentity_s *pgVar17;
-  vec4_t *pvVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  undefined1 auVar22 [16];
-  float fVar23;
-  float fVar24;
+  AreaHandle *hArea;
+  ai_scripted_t *paVar13;
+  gentity_s *enemy_00;
+  vec4_t *color;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
+  float minRadius;
+  float fVar18;
   undefined1 auStackY_158 [32];
   vec3_t local_110;
   undefined1 local_100 [16];
@@ -17358,282 +17392,285 @@ AIScriptedInterface::OnScrCmd_UpdateAimInfo(AIScriptedInterface *this,scrContext
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
   Sys_ProfBeginNamedEvent(0xff808080,"UpdateAimInfo");
-  psVar8 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  cVar5 = (**(code **)(this->_padding_ + 0x508))(this);
-  if (cVar5 != '\0') goto LAB_140c7fe8f;
-  cVar5 = (**(code **)(this->_padding_ + 0x4a8))(this);
-  if (cVar5 != '\0') goto LAB_140c7fe8f;
-  if (psVar8 == (sentient_s *)0x0) goto LAB_140c7f5c5;
-  iVar7 = AICommonInterface::CanSeeEnemy((AICommonInterface *)this);
-  pgVar17 = psVar8->ent;
-  if (iVar7 != 0) {
+  psVar7 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  cVar4 = (**(code **)(this->_padding_ + 0x508))(this);
+  if (cVar4 != '\0') goto LAB_140c7fe8f;
+  cVar4 = (**(code **)(this->_padding_ + 0x4a8))(this);
+  if (cVar4 != '\0') goto LAB_140c7fe8f;
+  if (psVar7 == (sentient_s *)0x0) goto LAB_140c7f5c5;
+  iVar6 = AICommonInterface::CanSeeEnemy((AICommonInterface *)this);
+  enemy_00 = psVar7->ent;
+  if (iVar6 != 0) {
 LAB_140c7f53b:
-    Scr_AddVector(param_1,(pgVar17->r).currentOrigin.v);
+    Scr_AddVector(scrContext,(enemy_00->r).currentOrigin.v);
     goto LAB_140c7fe8f;
   }
-  Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,pgVar17,&local_110);
-  fVar19 = 50.0;
+  Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,enemy_00,&local_110);
+  fVar14 = 50.0;
   local_110.v[2] = local_110.v[2] + 50.0;
-  bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
-  if (!bVar6) {
-    iVar7 = AICommonInterface::RecentlySeeEnemy((AICommonInterface *)this);
-    if (iVar7 == 0) {
-      psVar1 = psVar8->ent->sentient;
-      if (psVar1 == (sentient_s *)0x0) {
-        iVar7 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,psVar8,10000);
-        bVar6 = iVar7 != 0;
+  bVar5 = AICommonInterface::HasPath((AICommonInterface *)this);
+  if (!bVar5) {
+    iVar6 = AICommonInterface::RecentlySeeEnemy((AICommonInterface *)this);
+    if (iVar6 == 0) {
+      enemy = psVar7->ent->sentient;
+      if (enemy == (sentient_s *)0x0) {
+        iVar6 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,psVar7,10000);
+        bVar5 = iVar6 != 0;
       }
       else {
-        psVar9 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,psVar1);
-        bVar6 = level.time - psVar9->lastKnownPosTime < 10000;
+        psVar8 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,enemy);
+        bVar5 = ::level.time - psVar8->lastKnownPosTime < 10000;
       }
-      if (bVar6) {
-        bVar6 = Com_GameMode_SupportsFeature(AGENTS);
-        if ((bVar6) && ((this->m_pAI->combat).doingAmbush == false)) {
-          ptVar10 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
-          ptVar11 = Sentient_NearestTacPoint(psVar8);
-          if ((ptVar10 != (tacpoint_t *)0x0) && (ptVar11 != (tacpoint_t *)0x0)) {
-            bVar6 = TacVisGraph_HasVis(ptVar10,ptVar11);
-            if (bVar6) {
-              pgVar17 = psVar8->ent;
+      if (bVar5) {
+        bVar5 = Com_GameMode_SupportsFeature(AGENTS);
+        if ((bVar5) && ((this->m_pAI->combat).doingAmbush == false)) {
+          ptVar9 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
+          pPoint2 = Sentient_NearestTacPoint(psVar7);
+          if ((ptVar9 != (tacpoint_t *)0x0) && (pPoint2 != (tacpoint_t *)0x0)) {
+            bVar5 = TacVisGraph_HasVis(ptVar9,pPoint2);
+            if (bVar5) {
+              enemy_00 = psVar7->ent;
               goto LAB_140c7f53b;
             }
           }
         }
-        bVar6 = GetAnglesToLikelyEnemyPath(this);
-        if (!bVar6) goto LAB_140c7f5c5;
+        bVar5 = GetAnglesToLikelyEnemyPath(this);
+        if (!bVar5) goto LAB_140c7f5c5;
         local_100._0_8_ = *(undefined8 *)((longlong)&this->m_pAI->_padding_ + 4);
         local_100._8_4_ = *(float *)((longlong)&this->m_pAI->_padding_ + 4);
         GetApproxEyePos(this,&local_f0,true);
-        local_100._8_4_ = fVar19 + (float)local_100._8_4_;
+        local_100._8_4_ = fVar14 + (float)local_100._8_4_;
         if (((float)local_100._4_4_ - local_f0.v[1]) * ((float)local_100._4_4_ - local_f0.v[1]) +
             ((float)local_100._0_4_ - local_f0.v[0]) * ((float)local_100._0_4_ - local_f0.v[0]) <=
             1024.0) goto LAB_140c7f5c5;
 LAB_140c7f78f:
-        Scr_AddVector(param_1,(float *)local_100);
+        Scr_AddVector(scrContext,(float *)local_100);
         goto LAB_140c7fe8f;
       }
 LAB_140c7f5c5:
-      ppVar12 = GetCoverNode(this);
-      bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
-      if ((!bVar6) &&
-         ((((ppVar12 == (pathnode_t *)0x0 || (*(longlong *)(this->m_pAI->_padding_ + 0x70) == 0)) &&
+      ppVar10 = GetCoverNode(this);
+      bVar5 = AICommonInterface::HasPath((AICommonInterface *)this);
+      if ((!bVar5) &&
+         ((((ppVar10 == (pathnode_t *)0x0 || (*(longlong *)(this->m_pAI->_padding_ + 0x70) == 0)) &&
            ((this->m_pAI->arrivalInfo).arriving == 0)) &&
           (*(int *)(this->m_pAI->_padding_ + 0x10) == 2)))) {
-        bVar6 = IsDoingReacquire(this);
-        if (!bVar6) {
-          iVar7 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
-          if ((iVar7 != 0) || (this->m_pAI->fixedNodeNudged != false)) {
+        bVar5 = IsDoingReacquire(this);
+        if (!bVar5) {
+          iVar6 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
+          if ((iVar6 != 0) || (this->m_pAI->fixedNodeNudged != false)) {
 LAB_140c7f667:
             if (*(longlong *)(this->m_pAI->_padding_ + 0x70) != 0) {
-              bVar6 = AICommonInterface::NearClaimNode((AICommonInterface *)this,12.0);
-              if (bVar6) {
+              bVar5 = AICommonInterface::NearClaimNode((AICommonInterface *)this,12.0);
+              if (bVar5) {
                 pathnode_t::GetAngles(*(pathnode_t **)(this->m_pAI->_padding_ + 0x70),&local_110);
-                if (ppVar12 != (pathnode_t *)0x0) {
-                  fVar19 = (float)(**(code **)(this->_padding_ + 0xc0))(this,ppVar12);
-                  fVar19 = (fVar19 + local_110.v[1]) * 0.0027777778;
-                  auVar22._4_8_ = SUB128(ZEXT812(0),4);
-                  auVar22._0_4_ = fVar19 + 0.5;
-                  auVar22._12_4_ = 0;
-                  auVar22 = vroundss_avx(ZEXT816(0),auVar22,1);
-                  local_110.v[1] = (fVar19 - auVar22._0_4_) * 360.0;
+                if (ppVar10 != (pathnode_t *)0x0) {
+                  fVar14 = (float)(**(code **)(this->_padding_ + 0xc0))(this,ppVar10);
+                  fVar14 = (fVar14 + local_110.v[1]) * 0.0027777778;
+                  auVar17._4_8_ = SUB128(ZEXT812(0),4);
+                  auVar17._0_4_ = fVar14 + 0.5;
+                  auVar17._12_4_ = 0;
+                  auVar17 = vroundss_avx(ZEXT816(0),auVar17,1);
+                  local_110.v[1] = (fVar14 - auVar17._0_4_) * 360.0;
                 }
                 AngleVectors(&local_110,(vec3_t *)local_100,(vec3_t *)0x0,(vec3_t *)0x0);
-                lVar14 = this->m_pAI->_padding_;
-                local_100._4_4_ = (float)local_100._4_4_ * 120.0 + *(float *)(lVar14 + 0x134);
-                local_100._0_4_ = (float)local_100._0_4_ * 120.0 + *(float *)(lVar14 + 0x130);
-                local_100._8_4_ = (float)local_100._8_4_ * 120.0 + *(float *)(lVar14 + 0x138);
-                bVar6 = Dvar_GetBool_Internal_DebugName
+                lVar12 = this->m_pAI->_padding_;
+                local_100._4_4_ = (float)local_100._4_4_ * 120.0 + *(float *)(lVar12 + 0x134);
+                local_100._0_4_ = (float)local_100._0_4_ * 120.0 + *(float *)(lVar12 + 0x130);
+                local_100._8_4_ = (float)local_100._8_4_ * 120.0 + *(float *)(lVar12 + 0x138);
+                bVar5 = Dvar_GetBool_Internal_DebugName
                                   (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                if (bVar6) {
+                if (bVar5) {
                   G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),(vec3_t *)local_100,
                               &colorWhite,0);
                 }
                 goto LAB_140c7f78f;
               }
             }
-            paVar16 = this->m_pAI;
-            fVar19 = 0.0;
-            if (level.time - paVar16->iLastIdleFacingUseAlliesTime < 0x3e9) {
-              if (paVar16->bCachedIdleFacingPosValid != false) {
-                bVar6 = Dvar_GetBool_Internal_DebugName
+            paVar13 = this->m_pAI;
+            fVar14 = 0.0;
+            if (::level.time - paVar13->iLastIdleFacingUseAlliesTime < 0x3e9) {
+              if (paVar13->bCachedIdleFacingPosValid != false) {
+                bVar5 = Dvar_GetBool_Internal_DebugName
                                   (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                if (bVar6) {
+                if (bVar5) {
                   G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),
                               &this->m_pAI->cachedIdleFacingUseAlliesPos,&colorLtGrey,0);
                 }
-                Scr_AddVector(param_1,(this->m_pAI->cachedIdleFacingUseAlliesPos).v);
+                Scr_AddVector(scrContext,(this->m_pAI->cachedIdleFacingUseAlliesPos).v);
                 goto LAB_140c7fe8f;
               }
             }
             else {
-              paVar16->iLastIdleFacingUseAlliesTime = level.time;
-              iVar7 = 0;
-              fVar21 = 0.0;
+              paVar13->iLastIdleFacingUseAlliesTime = ::level.time;
+              iVar6 = 0;
+              fVar16 = 0.0;
               Com_Teams_GetTeamFlag
                         (&local_d0,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10));
-              psVar8 = Sentient_FirstSentient(&local_d0);
-              fVar23 = 60.0;
-              if (psVar8 == (sentient_s *)0x0) {
+              psVar7 = Sentient_FirstSentient(&local_d0);
+              minRadius = 60.0;
+              if (psVar7 == (sentient_s *)0x0) {
 LAB_140c7f94d:
-                ppVar12 = GetPrevCoverNode(this);
-                if (ppVar12 != (pathnode_t *)0x0) {
-                  local_f0.v[0] = fVar19;
-                  local_f0.v[1] = pathnode_t::GetAngle(ppVar12);
-                  local_f0.v[2] = fVar19;
+                ppVar10 = GetPrevCoverNode(this);
+                if (ppVar10 != (pathnode_t *)0x0) {
+                  local_f0.v[0] = fVar14;
+                  local_f0.v[1] = pathnode_t::GetAngle(ppVar10);
+                  local_f0.v[2] = fVar14;
                   AngleVectors(&local_f0,(vec3_t *)local_100,(vec3_t *)0x0,(vec3_t *)0x0);
-                  bVar6 = Dvar_GetBool_Internal_DebugName
+                  bVar5 = Dvar_GetBool_Internal_DebugName
                                     (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                  if (bVar6) {
-                    paVar16 = this->m_pAI;
-                    lVar14 = paVar16->_padding_;
-                    local_110.v[0] = fVar23 * (float)local_100._0_4_ + *(float *)(lVar14 + 0x130);
-                    local_110.v[1] = fVar23 * (float)local_100._4_4_ + *(float *)(lVar14 + 0x134);
-                    local_110.v[2] = fVar23 * (float)local_100._8_4_ + *(float *)(lVar14 + 0x138);
-                    pvVar18 = &colorPink;
-                    pvVar13 = &local_110;
+                  if (bVar5) {
+                    paVar13 = this->m_pAI;
+                    lVar12 = paVar13->_padding_;
+                    local_110.v[0] = minRadius * (float)local_100._0_4_ + *(float *)(lVar12 + 0x130)
+                    ;
+                    local_110.v[1] = minRadius * (float)local_100._4_4_ + *(float *)(lVar12 + 0x134)
+                    ;
+                    local_110.v[2] = minRadius * (float)local_100._8_4_ + *(float *)(lVar12 + 0x138)
+                    ;
+                    color = &colorPink;
+                    pvVar11 = &local_110;
                     goto LAB_140c7f9f3;
                   }
                   goto LAB_140c7fa05;
                 }
               }
               else {
-                fVar24 = 262144.0;
+                fVar18 = 262144.0;
                 do {
-                  if (((psVar8 != (sentient_s *)this->m_pAI->_padding_) &&
-                      (psVar8->ai != (ai_common_t *)0x0)) &&
-                     (psVar8->pClaimedNode != (pathnode_t *)0x0)) {
-                    pathnode_t::GetPos(psVar8->pClaimedNode,&local_110);
-                    lVar14 = this->m_pAI->_padding_;
-                    fVar20 = *(float *)(lVar14 + 0x130) - local_110.v[0];
-                    fVar3 = *(float *)(lVar14 + 0x134) - local_110.v[1];
-                    fVar4 = *(float *)(lVar14 + 0x138) - local_110.v[2];
-                    if (fVar3 * fVar3 + fVar20 * fVar20 + fVar4 * fVar4 <= fVar24) {
-                      fVar20 = pathnode_t::GetAngle(psVar8->pClaimedNode);
-                      fVar20 = AngleNormalize360(fVar20);
-                      fVar21 = fVar21 + fVar20;
-                      iVar7 = iVar7 + 1;
+                  if (((psVar7 != (sentient_s *)this->m_pAI->_padding_) &&
+                      (psVar7->ai != (ai_common_t *)0x0)) &&
+                     (psVar7->pClaimedNode != (pathnode_t *)0x0)) {
+                    pathnode_t::GetPos(psVar7->pClaimedNode,&local_110);
+                    lVar12 = this->m_pAI->_padding_;
+                    fVar15 = *(float *)(lVar12 + 0x130) - local_110.v[0];
+                    fVar2 = *(float *)(lVar12 + 0x134) - local_110.v[1];
+                    fVar3 = *(float *)(lVar12 + 0x138) - local_110.v[2];
+                    if (fVar2 * fVar2 + fVar15 * fVar15 + fVar3 * fVar3 <= fVar18) {
+                      fVar15 = pathnode_t::GetAngle(psVar7->pClaimedNode);
+                      fVar15 = AngleNormalize360(fVar15);
+                      fVar16 = fVar16 + fVar15;
+                      iVar6 = iVar6 + 1;
                     }
                   }
-                  psVar8 = Sentient_NextSentient(psVar8,&local_d0);
-                } while (psVar8 != (sentient_s *)0x0);
-                if (iVar7 < 1) goto LAB_140c7f94d;
-                local_110.v[1] = fVar21 / (float)iVar7;
-                local_110.v[0] = fVar19;
-                local_110.v[2] = fVar19;
+                  psVar7 = Sentient_NextSentient(psVar7,&local_d0);
+                } while (psVar7 != (sentient_s *)0x0);
+                if (iVar6 < 1) goto LAB_140c7f94d;
+                local_110.v[1] = fVar16 / (float)iVar6;
+                local_110.v[0] = fVar14;
+                local_110.v[2] = fVar14;
                 AngleVectors(&local_110,(vec3_t *)local_100,(vec3_t *)0x0,(vec3_t *)0x0);
-                bVar6 = Dvar_GetBool_Internal_DebugName
+                bVar5 = Dvar_GetBool_Internal_DebugName
                                   (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                if (bVar6) {
-                  paVar16 = this->m_pAI;
-                  lVar14 = paVar16->_padding_;
-                  local_f0.v[0] = fVar23 * (float)local_100._0_4_ + *(float *)(lVar14 + 0x130);
-                  local_f0.v[1] = fVar23 * (float)local_100._4_4_ + *(float *)(lVar14 + 0x134);
-                  local_f0.v[2] = fVar23 * (float)local_100._8_4_ + *(float *)(lVar14 + 0x138);
-                  pvVar18 = &colorLtOrange;
-                  pvVar13 = &local_f0;
+                if (bVar5) {
+                  paVar13 = this->m_pAI;
+                  lVar12 = paVar13->_padding_;
+                  local_f0.v[0] = minRadius * (float)local_100._0_4_ + *(float *)(lVar12 + 0x130);
+                  local_f0.v[1] = minRadius * (float)local_100._4_4_ + *(float *)(lVar12 + 0x134);
+                  local_f0.v[2] = minRadius * (float)local_100._8_4_ + *(float *)(lVar12 + 0x138);
+                  color = &colorLtOrange;
+                  pvVar11 = &local_f0;
 LAB_140c7f9f3:
-                  G_DebugLine((vec3_t *)(paVar16->_padding_ + 0x130),pvVar13,pvVar18,0);
+                  G_DebugLine((vec3_t *)(paVar13->_padding_ + 0x130),pvVar11,color,0);
                 }
 LAB_140c7fa05:
-                ptVar10 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
-                if (ptVar10 != (tacpoint_t *)0x0) {
-                  lVar14 = this->m_pAI->_padding_;
-                  local_110.v[0] = *(float *)(lVar14 + 0x130);
-                  local_110.v[1] = *(float *)(lVar14 + 0x134);
-                  local_110.v[2] = fVar23 + *(float *)(lVar14 + 0x138);
-                  fVar21 = 0.94;
-                  fVar24 = 512.0;
-                  pvVar13 = &TacGraph_FindClosestPointWithVisWithinConeWithinRadius
-                                       (&local_110,fVar23,512.0,&local_110,ptVar10,
+                ptVar9 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
+                if (ptVar9 != (tacpoint_t *)0x0) {
+                  lVar12 = this->m_pAI->_padding_;
+                  local_110.v[0] = *(float *)(lVar12 + 0x130);
+                  local_110.v[1] = *(float *)(lVar12 + 0x134);
+                  local_110.v[2] = minRadius + *(float *)(lVar12 + 0x138);
+                  fVar16 = 0.94;
+                  fVar18 = 512.0;
+                  pvVar11 = &TacGraph_FindClosestPointWithVisWithinConeWithinRadius
+                                       (&local_110,minRadius,512.0,&local_110,ptVar9,
                                         (vec3_t *)local_100,0.94,false)->m_Pos;
-                  if (pvVar13 != (vec3_t *)0x0) {
-                    paVar16 = this->m_pAI;
-                    (paVar16->cachedIdleFacingUseAlliesPos).v[0] = pvVar13->v[0];
-                    (paVar16->cachedIdleFacingUseAlliesPos).v[1] = pvVar13->v[1];
-                    (paVar16->cachedIdleFacingUseAlliesPos).v[2] = pvVar13->v[2];
+                  if (pvVar11 != (vec3_t *)0x0) {
+                    paVar13 = this->m_pAI;
+                    (paVar13->cachedIdleFacingUseAlliesPos).v[0] = pvVar11->v[0];
+                    (paVar13->cachedIdleFacingUseAlliesPos).v[1] = pvVar11->v[1];
+                    (paVar13->cachedIdleFacingUseAlliesPos).v[2] = pvVar11->v[2];
                     this->m_pAI->bCachedIdleFacingPosValid = true;
-                    Scr_AddVector(param_1,pvVar13->v);
-                    bVar6 = Dvar_GetBool_Internal_DebugName
+                    Scr_AddVector(scrContext,pvVar11->v);
+                    bVar5 = Dvar_GetBool_Internal_DebugName
                                       (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                    if (bVar6) {
-                      G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar13,&colorLtYellow,
+                    if (bVar5) {
+                      G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar11,&colorLtYellow,
                                   0);
                     }
                     goto LAB_140c7fe8f;
                   }
-                  pvVar13 = &TacGraph_FindClosestPointWithoutVisWithinConeWithinRadius
-                                       (&local_110,fVar23,fVar24,&local_110,ptVar10,
-                                        (vec3_t *)local_100,fVar21,false)->m_Pos;
-                  if (pvVar13 != (vec3_t *)0x0) {
-                    bVar6 = Dvar_GetBool_Internal_DebugName
+                  pvVar11 = &TacGraph_FindClosestPointWithoutVisWithinConeWithinRadius
+                                       (&local_110,minRadius,fVar18,&local_110,ptVar9,
+                                        (vec3_t *)local_100,fVar16,false)->m_Pos;
+                  if (pvVar11 != (vec3_t *)0x0) {
+                    bVar5 = Dvar_GetBool_Internal_DebugName
                                       (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                    if (bVar6) {
-                      G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar13,&colorLtGrey,0)
+                    if (bVar5) {
+                      G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar11,&colorLtGrey,0)
                       ;
                     }
-                    TacGraph_GetApproxGroundPosForPoint((tacpoint_t *)&pvVar13->_s_1,&local_e0);
-                    plVar2 = (longlong *)this->m_pAI->_padding_;
-                    (**(code **)(*plVar2 + 0x10))(plVar2,&local_f0);
-                    plVar2 = (longlong *)this->m_pAI->_padding_;
-                    pvVar13 = (vec3_t *)(**(code **)(*plVar2 + 0x178))(plVar2,&local_e0,ptVar10);
-                    if (pvVar13 != (vec3_t *)0x0) {
-                      bVar6 = Dvar_GetBool_Internal_DebugName
+                    TacGraph_GetApproxGroundPosForPoint((tacpoint_t *)&pvVar11->_s_1,&local_e0);
+                    plVar1 = (longlong *)this->m_pAI->_padding_;
+                    (**(code **)(*plVar1 + 0x10))(plVar1,&local_f0);
+                    plVar1 = (longlong *)this->m_pAI->_padding_;
+                    pvVar11 = (vec3_t *)(**(code **)(*plVar1 + 0x178))(plVar1,&local_e0,ptVar9);
+                    if (pvVar11 != (vec3_t *)0x0) {
+                      bVar5 = Dvar_GetBool_Internal_DebugName
                                         (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-                      if (bVar6) {
-                        G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar13,&colorLtGreen
+                      if (bVar5) {
+                        G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),pvVar11,&colorLtGreen
                                     ,0);
                       }
-                      paVar16 = this->m_pAI;
-                      (paVar16->cachedIdleFacingUseAlliesPos).v[0] = pvVar13->v[0];
-                      (paVar16->cachedIdleFacingUseAlliesPos).v[1] = pvVar13->v[1];
-                      (paVar16->cachedIdleFacingUseAlliesPos).v[2] = pvVar13->v[2];
+                      paVar13 = this->m_pAI;
+                      (paVar13->cachedIdleFacingUseAlliesPos).v[0] = pvVar11->v[0];
+                      (paVar13->cachedIdleFacingUseAlliesPos).v[1] = pvVar11->v[1];
+                      (paVar13->cachedIdleFacingUseAlliesPos).v[2] = pvVar11->v[2];
                       this->m_pAI->bCachedIdleFacingPosValid = true;
-                      Scr_AddVector(param_1,pvVar13->v);
+                      Scr_AddVector(scrContext,pvVar11->v);
                       goto LAB_140c7fe8f;
                     }
                   }
                 }
               }
               this->m_pAI->bCachedIdleFacingPosValid = false;
-              paVar16 = this->m_pAI;
+              paVar13 = this->m_pAI;
             }
-            lVar14 = (**(code **)(*(longlong *)paVar16->_padding_ + 0x250))();
-            if (lVar14 == 0) {
+            lVar12 = (**(code **)(*(longlong *)paVar13->_padding_ + 0x250))();
+            if (lVar12 == 0) {
               TacGraph_CalcOpenView((vec3_t *)(this->m_pAI->_padding_ + 0x130),128.0,local_a0,0xc);
             }
             else {
               this_00 = (AINavigator2D *)
                         (**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
-              pAVar15 = AINavigator2D::GetCurArea(this_00);
+              hArea = AINavigator2D::GetCurArea(this_00);
               TacGraph_CalcOpenView
-                        ((vec3_t *)(this->m_pAI->_padding_ + 0x130),128.0,pAVar15,local_a0,0xc);
+                        ((vec3_t *)(this->m_pAI->_padding_ + 0x130),128.0,hArea,local_a0,0xc);
             }
-            fVar21 = AngleNormalize360(*(float *)(this->m_pAI->_padding_ + 0x140));
-            if (64.0 <= local_a0[(int)(fVar21 * 0.033333335)]) goto LAB_140c7fe8f;
-            iVar7 = FindBestSlice(local_a0,0xc,36.0);
-            if (iVar7 < 0) {
-              iVar7 = FindBestSlice(local_a0,0xc,fVar19);
-              if (iVar7 < 0) goto LAB_140c7fe8f;
+            fVar16 = AngleNormalize360(*(float *)(this->m_pAI->_padding_ + 0x140));
+            if (64.0 <= local_a0[(int)(fVar16 * 0.033333335)]) goto LAB_140c7fe8f;
+            iVar6 = FindBestSlice(local_a0,0xc,36.0);
+            if (iVar6 < 0) {
+              iVar6 = FindBestSlice(local_a0,0xc,fVar14);
+              if (iVar6 < 0) goto LAB_140c7fe8f;
             }
-            local_f0.v[1] = (float)iVar7 * 30.0 + 15.0;
-            local_f0.v[0] = fVar19;
-            local_f0.v[2] = fVar19;
+            local_f0.v[1] = (float)iVar6 * 30.0 + 15.0;
+            local_f0.v[0] = fVar14;
+            local_f0.v[2] = fVar14;
             AngleVectors(&local_f0,(vec3_t *)local_100,(vec3_t *)0x0,(vec3_t *)0x0);
-            lVar14 = this->m_pAI->_padding_;
-            local_110.v[0] = (float)local_100._0_4_ * 120.0 + *(float *)(lVar14 + 0x130);
-            local_110.v[1] = (float)local_100._4_4_ * 120.0 + *(float *)(lVar14 + 0x134);
-            local_110.v[2] = (float)local_100._8_4_ * 120.0 + *(float *)(lVar14 + 0x138);
-            bVar6 = Dvar_GetBool_Internal_DebugName
+            lVar12 = this->m_pAI->_padding_;
+            local_110.v[0] = (float)local_100._0_4_ * 120.0 + *(float *)(lVar12 + 0x130);
+            local_110.v[1] = (float)local_100._4_4_ * 120.0 + *(float *)(lVar12 + 0x134);
+            local_110.v[2] = (float)local_100._8_4_ * 120.0 + *(float *)(lVar12 + 0x138);
+            bVar5 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_ai_whereshouldiface,"ai_whereshouldiface");
-            if (bVar6) {
+            if (bVar5) {
               G_DebugLine((vec3_t *)(this->m_pAI->_padding_ + 0x130),&local_110,&colorMdCyan,0);
             }
             goto LAB_140c7fe74;
           }
           if (this->m_pAI->fixedNode != false) {
-            bVar6 = IsFixedNodeUseable(this,true);
-            if (!bVar6) goto LAB_140c7f667;
+            bVar5 = IsFixedNodeUseable(this,true);
+            if (!bVar5) goto LAB_140c7f667;
           }
         }
       }
@@ -17642,7 +17679,7 @@ LAB_140c7fa05:
     }
   }
 LAB_140c7fe74:
-  Scr_AddVector(param_1,local_110.v);
+  Scr_AddVector(scrContext,local_110.v);
 LAB_140c7fe8f:
   Sys_ProfEndNamedEvent();
   return;
@@ -17676,12 +17713,12 @@ LAB_140c7fe8f:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetGunAdditive(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetGunAdditive(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17690,14 +17727,14 @@ void __cdecl AICallback_OnScrCmd_SetGunAdditive(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetGunAdditive(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetGunAdditive(this,scrContext);
   return;
 }
 
@@ -17730,7 +17767,7 @@ void __cdecl AICallback_OnScrCmd_SetGunAdditive(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetGunAdditive(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetGunAdditive(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
@@ -17740,7 +17777,7 @@ AIScriptedInterface::OnScrCmd_SetGunAdditive(AIScriptedInterface *this,scrContex
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1233,
                        ASSERT_TYPE_ASSERT,"( m_pAI )","%s");
   }
-  sVar1 = Scr_GetConstString(param_1,0);
+  sVar1 = Scr_GetConstString(scrContext,0);
   if (sVar1 == scr_const.gun_additive_disable) {
     (this->m_pAI->animData).gunAdditiveIndex = '\0';
     return;
@@ -17757,7 +17794,7 @@ AIScriptedInterface::OnScrCmd_SetGunAdditive(AIScriptedInterface *this,scrContex
     (this->m_pAI->animData).gunAdditiveIndex = '\x03';
     return;
   }
-  Scr_Error(COM_ERR_3897,param_1,
+  Scr_Error(COM_ERR_3897,scrContext,
             " Invalid argument to SetGunAdditive(), check function description for valid options ");
   return;
 }
@@ -17790,12 +17827,12 @@ AIScriptedInterface::OnScrCmd_SetGunAdditive(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetFacialIndex(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetFacialIndex(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17804,14 +17841,14 @@ void __cdecl AICallback_OnScrCmd_SetFacialIndex(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetFacialIndex(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetFacialIndex(this,scrContext);
   return;
 }
 
@@ -17843,19 +17880,19 @@ void __cdecl AICallback_OnScrCmd_SetFacialIndex(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetFacialIndex(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetFacialIndex(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   AIFacialIndex AVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t facial;
+  char *error;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  AVar1 = AI_StringToFacialIndex(sVar2);
+  facial = Scr_GetConstString(scrContext,0);
+  AVar1 = AI_StringToFacialIndex(facial);
   if (AVar1 == COUNT) {
-    Scr_GetString(param_1,0);
-    pcVar3 = va("Unknown facial state %s");
-    Scr_Error(COM_ERR_5691,param_1,pcVar3);
+    Scr_GetString(scrContext,0);
+    error = ::va("Unknown facial state %s");
+    Scr_Error(COM_ERR_5691,scrContext,error);
   }
   (this->m_pAI->animData).facialIndex = AVar1;
   return;
@@ -17889,12 +17926,12 @@ AIScriptedInterface::OnScrCmd_SetFacialIndex(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetFacialIndexFromASM(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetFacialIndexFromASM(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -17903,14 +17940,14 @@ void __cdecl AICallback_OnScrCmd_SetFacialIndexFromASM(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetFacialIndexFromASM(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetFacialIndexFromASM(this,scrContext);
   return;
 }
 
@@ -17955,100 +17992,101 @@ void __cdecl AICallback_OnScrCmd_SetFacialIndexFromASM(scrContext_t *param_1,scr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetFacialIndexFromASM(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetFacialIndexFromASM
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   short sVar1;
   bool bVar2;
   VariableType VVar3;
   scr_string_t sVar4;
-  scr_string_t sVar5;
-  int iVar6;
+  scr_string_t stateName;
+  int entryIndex;
   Ai_Asm *this_00;
-  ASM_Instance *pAVar7;
-  char *pcVar8;
-  Animset *pAVar9;
-  DObj *pDVar10;
-  scr_anim_t sVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  ASM_Instance *pInst;
+  char *pcVar5;
+  Animset *animset;
+  DObj *pDVar6;
+  scr_anim_t sVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
   int local_res8 [2];
   AnimsetState *local_res18;
   
   sVar1 = *(short *)this->m_pAI->_padding_;
   this_00 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(this_00,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 == (ASM_Instance *)0x0) {
-    pcVar8 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_6494,param_1,pcVar8);
+  pInst = Ai_Asm::GetInstance(this_00,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = ::va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_6494,scrContext,pcVar5);
   }
-  sVar4 = Scr_GetConstString(param_1,0);
-  sVar5 = Scr_GetConstString(param_1,1);
-  if (pAVar7->m_pASM == (ASM *)0x0) {
+  sVar4 = Scr_GetConstString(scrContext,0);
+  stateName = Scr_GetConstString(scrContext,1);
+  if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1279,
                        ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
   }
-  if (pAVar7->m_pASM->m_Name == sVar4) {
+  if (pInst->m_pASM->m_Name == sVar4) {
     sVar4 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-    pAVar9 = Animset_Find(sVar4);
-    if (pAVar9 == (Animset *)0x0) {
+    animset = Animset_Find(sVar4);
+    if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x127f,
                          ASSERT_TYPE_ASSERT,"( pAnimset )","%s");
     }
     local_res18 = (AnimsetState *)0x0;
-    bVar2 = BG_Animset_GetStateInfoByName(pAVar9,sVar5,&local_res18,local_res8);
+    bVar2 = BG_Animset_GetStateInfoByName(animset,stateName,&local_res18,local_res8);
     if (!bVar2) {
-      Scr_GetString(param_1,1);
-      pcVar8 = va("Unable to find state %s in animset %s");
-      Scr_Error(COM_ERR_6495,param_1,pcVar8);
+      Scr_GetString(scrContext,1);
+      pcVar5 = ::va("Unable to find state %s in animset %s");
+      Scr_Error(COM_ERR_6495,scrContext,pcVar5);
     }
-    VVar3 = Scr_GetType(param_1,2);
+    VVar3 = Scr_GetType(scrContext,2);
     if (VVar3 == VAR_UNDEFINED) {
-      iVar6 = -1;
+      entryIndex = -1;
     }
     else {
-      VVar3 = Scr_GetType(param_1,2);
+      VVar3 = Scr_GetType(scrContext,2);
       if (VVar3 == VAR_INTEGER) {
-        iVar6 = Scr_GetInt(param_1,2);
+        entryIndex = Scr_GetInt(scrContext,2);
       }
       else {
-        pDVar10 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
-        if (pDVar10 == (DObj *)0x0) {
+        pDVar6 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
+        if (pDVar6 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1292,
                              ASSERT_TYPE_ASSERT,"(obj)","%s");
         }
-        sVar11 = Scr_GetAnim(param_1,2,pDVar10->tree);
-        iVar6 = 0;
-        uVar15 = 0;
+        sVar7 = Scr_GetAnim(scrContext,2,pDVar6->tree);
+        entryIndex = 0;
+        uVar11 = 0;
         if (local_res18->numAnimAliases != 0) {
           do {
-            uVar13 = 0;
-            uVar14 = local_res18->animAliases[uVar15].numAnims;
-            if (uVar14 != 0) {
+            uVar9 = 0;
+            uVar10 = local_res18->animAliases[uVar11].numAnims;
+            if (uVar10 != 0) {
               do {
-                if (local_res18->animAliases[uVar15].anims[uVar13].anim.field0_0x0._s_0.index ==
-                    sVar11.field0_0x0._0_2_) goto LAB_140c7d50f;
-                iVar6 = iVar6 + 1;
-                uVar12 = (int)uVar13 + 1;
-                uVar13 = (ulonglong)uVar12;
-              } while (uVar12 < uVar14);
+                if (local_res18->animAliases[uVar11].anims[uVar9].anim.field0_0x0._s_0.index ==
+                    sVar7.field0_0x0._0_2_) goto LAB_140c7d50f;
+                entryIndex = entryIndex + 1;
+                uVar8 = (int)uVar9 + 1;
+                uVar9 = (ulonglong)uVar8;
+              } while (uVar8 < uVar10);
             }
-            uVar14 = (int)uVar15 + 1;
-            uVar15 = (ulonglong)uVar14;
-          } while (uVar14 < local_res18->numAnimAliases);
+            uVar10 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar10;
+          } while (uVar10 < local_res18->numAnimAliases);
         }
-        Scr_GetString(param_1,1);
-        pcVar8 = va("Unable to find anim in state %s in animset %s");
-        Scr_Error(COM_ERR_6496,param_1,pcVar8);
+        Scr_GetString(scrContext,1);
+        pcVar5 = ::va("Unable to find anim in state %s in animset %s");
+        Scr_Error(COM_ERR_6496,scrContext,pcVar5);
       }
     }
 LAB_140c7d50f:
-    SetFacialIndexFromASM(this,pAVar7,pAVar9,local_res8[0],iVar6);
+    SetFacialIndexFromASM(this,pInst,animset,local_res8[0],entryIndex);
   }
   return;
 }
@@ -18081,12 +18119,12 @@ LAB_140c7d50f:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsCurrentEnemyValid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsCurrentEnemyValid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18095,14 +18133,14 @@ void __cdecl AICallback_OnScrCmd_IsCurrentEnemyValid(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsCurrentEnemyValid(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsCurrentEnemyValid(this,scrContext);
   return;
 }
 
@@ -18134,13 +18172,14 @@ void __cdecl AICallback_OnScrCmd_IsCurrentEnemyValid(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsCurrentEnemyValid(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsCurrentEnemyValid
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = IsCurrentEnemyValid(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -18172,12 +18211,12 @@ AIScriptedInterface::OnScrCmd_IsCurrentEnemyValid(AIScriptedInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetAimAngle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetAimAngle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18186,14 +18225,14 @@ void __cdecl AICallback_OnScrCmd_GetAimAngle(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetAimAngle(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetAimAngle(this,scrContext);
   return;
 }
 
@@ -18225,10 +18264,10 @@ void __cdecl AICallback_OnScrCmd_GetAimAngle(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetAimAngle(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetAimAngle(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_AddVector(param_1,(this->m_pAI->aimAngles).v);
+  Scr_AddVector(scrContext,(this->m_pAI->aimAngles).v);
   return;
 }
 
@@ -18260,12 +18299,12 @@ AIScriptedInterface::OnScrCmd_GetAimAngle(AIScriptedInterface *this,scrContext_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetAimAngles(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetAimAngles(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18274,14 +18313,14 @@ void __cdecl AICallback_OnScrCmd_SetAimAngles(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetAimAngles(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetAimAngles(this,scrContext);
   return;
 }
 
@@ -18316,7 +18355,7 @@ void __cdecl AICallback_OnScrCmd_SetAimAngles(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetAimAngles(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetAimAngles(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -18350,9 +18389,9 @@ AIScriptedInterface::OnScrCmd_SetAimAngles(AIScriptedInterface *this,scrContext_
   local_88.v[0] = 0.0;
   local_88.v[1] = 0.0;
   local_88.v[2] = 0.0;
-  uVar5 = Scr_GetNumParam(param_1);
+  uVar5 = Scr_GetNumParam(scrContext);
   if (uVar5 == 1) {
-    Scr_GetVector(param_1,0,&local_88);
+    Scr_GetVector(scrContext,0,&local_88);
     if (bVar1 == false) goto LAB_140c7c55f;
     local_68._0_8_ = CONCAT44(local_88.v[1],local_88.v[0]);
     local_68.v[2] = local_88.v[2];
@@ -18362,14 +18401,14 @@ AIScriptedInterface::OnScrCmd_SetAimAngles(AIScriptedInterface *this,scrContext_
     local_78.v[2] = *(float *)(lVar2 + 0x138) + 60.0;
   }
   else {
-    Scr_GetVector(param_1,0,&local_78);
-    Scr_GetVector(param_1,1,&local_58);
-    iVar6 = Scr_GetInt(param_1,2);
-    Scr_GetVector(param_1,3,&local_3c);
-    local_30 = Scr_GetFloat(param_1,4);
-    iVar7 = Scr_GetInt(param_1,5);
+    Scr_GetVector(scrContext,0,&local_78);
+    Scr_GetVector(scrContext,1,&local_58);
+    iVar6 = Scr_GetInt(scrContext,2);
+    Scr_GetVector(scrContext,3,&local_3c);
+    local_30 = Scr_GetFloat(scrContext,4);
+    iVar7 = Scr_GetInt(scrContext,5);
     local_2c = iVar7 != 0;
-    iVar7 = Scr_GetInt(param_1,6);
+    iVar7 = Scr_GetInt(scrContext,6);
     local_2b = iVar7 != 0;
     if (iVar6 == 0) {
       GetAimAnglesForNoShootPos(this,(ActorAimAngleParam *)&local_48._s_1,&local_78,&local_88);
@@ -18394,7 +18433,7 @@ LAB_140c7c55f:
   (paVar3->aimAngles).v[0] = local_88.v[0];
   (paVar3->aimAngles).v[1] = local_88.v[1];
   (paVar3->aimAngles).v[2] = local_88.v[2];
-  Scr_AddVector(param_1,local_88.v);
+  Scr_AddVector(scrContext,local_88.v);
   return;
 }
 
@@ -18426,12 +18465,13 @@ LAB_140c7c55f:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetFixedNodeSafeVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetFixedNodeSafeVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18440,14 +18480,14 @@ void __cdecl AICallback_OnScrCmd_SetFixedNodeSafeVolume(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetFixedNodeSafeVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetFixedNodeSafeVolume(this,scrContext);
   return;
 }
 
@@ -18480,17 +18520,17 @@ void __cdecl AICallback_OnScrCmd_SetFixedNodeSafeVolume(scrContext_t *param_1,sc
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_SetFixedNodeSafeVolume
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
   float fVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
-  pgVar3 = GScr_GetEntity(0);
-  EntHandle::setEnt(&this->m_pAI->fixedNodeSafeVolume,pgVar3);
-  fVar1 = ABS((pgVar3->r).box.midPoint.v[0]) + (pgVar3->r).box.halfSize.v[0];
-  fVar2 = ABS((pgVar3->r).box.midPoint.v[1]) + (pgVar3->r).box.halfSize.v[1];
+  ent = GScr_GetEntity(0);
+  EntHandle::setEnt(&this->m_pAI->fixedNodeSafeVolume,ent);
+  fVar1 = ABS((ent->r).box.midPoint.v[0]) + (ent->r).box.halfSize.v[0];
+  fVar2 = ABS((ent->r).box.midPoint.v[1]) + (ent->r).box.halfSize.v[1];
   this->m_pAI->fixedNodeSafeVolumeRadiusSq = fVar1 * fVar1 + fVar2 * fVar2;
   return;
 }
@@ -18523,12 +18563,13 @@ AIScriptedInterface::OnScrCmd_SetFixedNodeSafeVolume
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetFixedNodeSafeVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_GetFixedNodeSafeVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18537,14 +18578,14 @@ void __cdecl AICallback_OnScrCmd_GetFixedNodeSafeVolume(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetFixedNodeSafeVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetFixedNodeSafeVolume(this,scrContext);
   return;
 }
 
@@ -18577,16 +18618,16 @@ void __cdecl AICallback_OnScrCmd_GetFixedNodeSafeVolume(scrContext_t *param_1,sc
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetFixedNodeSafeVolume
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
   iVar1 = EntHandle::isDefined(&this->m_pAI->fixedNodeSafeVolume);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent(&this->m_pAI->fixedNodeSafeVolume);
-    GScr_AddEntity(pgVar2);
+    ent = EntHandle::ent(&this->m_pAI->fixedNodeSafeVolume);
+    GScr_AddEntity(ent);
     return;
   }
   return;
@@ -18621,12 +18662,12 @@ AIScriptedInterface::OnScrCmd_GetFixedNodeSafeVolume
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_ClearFixedNodeSafeVolume(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_ClearFixedNodeSafeVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18635,14 +18676,14 @@ AICallback_OnScrCmd_ClearFixedNodeSafeVolume(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearFixedNodeSafeVolume(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearFixedNodeSafeVolume(this,scrContext);
   return;
 }
 
@@ -18675,7 +18716,7 @@ AICallback_OnScrCmd_ClearFixedNodeSafeVolume(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_ClearFixedNodeSafeVolume
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   EntHandle::setEnt(&this->m_pAI->fixedNodeSafeVolume,(gentity_s *)0x0);
@@ -18711,12 +18752,12 @@ AIScriptedInterface::OnScrCmd_ClearFixedNodeSafeVolume
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetEntityTarget(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetEntityTarget(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18725,14 +18766,14 @@ void __cdecl AICallback_OnScrCmd_SetEntityTarget(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetEntityTarget(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetEntityTarget(this,scrContext);
   return;
 }
 
@@ -18765,55 +18806,56 @@ void __cdecl AICallback_OnScrCmd_SetEntityTarget(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetEntityTarget(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetEntityTarget(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   uint uVar2;
-  gentity_s *pgVar3;
-  sentient_s *psVar4;
-  char *pcVar5;
-  undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
-  float fVar8;
+  gentity_s *ent;
+  sentient_s *self;
+  char *error;
+  undefined1 auVar3 [64];
+  undefined1 auVar4 [64];
+  float max;
   undefined1 extraout_var [60];
   
-  pgVar3 = GScr_GetEntity(0);
-  if (pgVar3 == (gentity_s *)0x0) {
+  ent = GScr_GetEntity(0);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1370,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (pgVar3->sentient != (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_3898,param_1,"Do not use setentitytarget to set an AI or player as a target");
+  if (ent->sentient != (sentient_s *)0x0) {
+    Scr_Error(COM_ERR_3898,scrContext,
+              "Do not use setentitytarget to set an AI or player as a target");
   }
-  psVar4 = (sentient_s *)(**(code **)(this->_padding_ + 0x78))(this);
-  if (psVar4 != (sentient_s *)0x0) {
-    EntHandle::setEnt(&psVar4->scriptTargetEnt,pgVar3);
-    iVar1 = SV_Game_DObjGetBoneIndex(pgVar3,scr_const.tag_eye);
-    psVar4->scriptTargetHasTagEye = -1 < iVar1;
-    uVar2 = Scr_GetNumParam(param_1);
+  self = (sentient_s *)(**(code **)(this->_padding_ + 0x78))(this);
+  if (self != (sentient_s *)0x0) {
+    EntHandle::setEnt(&self->scriptTargetEnt,ent);
+    iVar1 = SV_Game_DObjGetBoneIndex(ent,scr_const.tag_eye);
+    self->scriptTargetHasTagEye = -1 < iVar1;
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 < 2) {
-      psVar4->entityTargetThreat = 1.0;
+      self->entityTargetThreat = 1.0;
     }
     else {
-      auVar6._0_4_ = Scr_GetFloat(param_1,1);
-      auVar6._4_60_ = extraout_var;
-      fVar8 = 1.0;
-      auVar7 = ZEXT1664(auVar6._0_16_);
-      if ((auVar6._0_4_ <= 0.0) || (1.0 < auVar6._0_4_)) {
-        fVar8 = 1.0;
+      auVar3._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar3._4_60_ = extraout_var;
+      max = 1.0;
+      auVar4 = ZEXT1664(auVar3._0_16_);
+      if ((auVar3._0_4_ <= 0.0) || (1.0 < auVar3._0_4_)) {
+        max = 1.0;
         (**(code **)(this->_padding_ + 0x70))(this);
-        pcVar5 = va("Threat fraction must be in (0, 1] for AI %d");
-        Scr_Error(COM_ERR_3899,param_1,pcVar5);
-        auVar6._0_4_ = I_fclamp(auVar7._0_4_,0.0,fVar8);
+        error = ::va("Threat fraction must be in (0, 1] for AI %d");
+        Scr_Error(COM_ERR_3899,scrContext,error);
+        auVar3._0_4_ = I_fclamp(auVar4._0_4_,0.0,max);
       }
-      psVar4->entityTargetThreat = auVar6._0_4_;
-      if (auVar6._0_4_ != fVar8) {
+      self->entityTargetThreat = auVar3._0_4_;
+      if (auVar3._0_4_ != max) {
         return;
       }
     }
-    Sentient_SetEnemy(psVar4,pgVar3,1,1);
+    Sentient_SetEnemy(self,ent,1,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -18849,12 +18891,12 @@ AIScriptedInterface::OnScrCmd_SetEntityTarget(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ResetThreatUpdate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ResetThreatUpdate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18863,14 +18905,14 @@ void __cdecl AICallback_OnScrCmd_ResetThreatUpdate(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ResetThreatUpdate(this,param_1);
+  AIScriptedInterface::OnScrCmd_ResetThreatUpdate(this,scrContext);
   return;
 }
 
@@ -18902,7 +18944,7 @@ void __cdecl AICallback_OnScrCmd_ResetThreatUpdate(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ResetThreatUpdate(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ResetThreatUpdate(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   *(undefined4 *)((longlong)&this->m_pAI->_padding_ + 4) = 0;
@@ -18937,12 +18979,12 @@ AIScriptedInterface::OnScrCmd_ResetThreatUpdate(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ReacquireClear(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ReacquireClear(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -18951,14 +18993,14 @@ void __cdecl AICallback_OnScrCmd_ReacquireClear(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ReacquireClear(this,param_1);
+  AIScriptedInterface::OnScrCmd_ReacquireClear(this,scrContext);
   return;
 }
 
@@ -18990,7 +19032,7 @@ void __cdecl AICallback_OnScrCmd_ReacquireClear(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ReacquireClear(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ReacquireClear(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   SetReacquire(this,AI_REACQUIRE_DISABLED,0x7ff);
@@ -19026,12 +19068,12 @@ AIScriptedInterface::OnScrCmd_ReacquireClear(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ReacquireStep(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ReacquireStep(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19040,14 +19082,14 @@ void __cdecl AICallback_OnScrCmd_ReacquireStep(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ReacquireStep(this,param_1);
+  AIScriptedInterface::OnScrCmd_ReacquireStep(this,scrContext);
   return;
 }
 
@@ -19079,15 +19121,15 @@ void __cdecl AICallback_OnScrCmd_ReacquireStep(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ReacquireStep(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ReacquireStep(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  float fVar2;
+  float fDist;
   
-  fVar2 = Scr_GetFloat(param_1,0);
-  bVar1 = Behave_ReacquireStepMove(this,fVar2);
-  Scr_AddBool(param_1,(uint)bVar1);
+  fDist = Scr_GetFloat(scrContext,0);
+  bVar1 = Behave_ReacquireStepMove(this,fDist);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -19119,12 +19161,13 @@ AIScriptedInterface::OnScrCmd_ReacquireStep(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindReacquireDirectPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_FindReacquireDirectPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19133,14 +19176,14 @@ void __cdecl AICallback_OnScrCmd_FindReacquireDirectPath(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindReacquireDirectPath(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindReacquireDirectPath(this,scrContext);
   return;
 }
 
@@ -19173,14 +19216,14 @@ void __cdecl AICallback_OnScrCmd_FindReacquireDirectPath(scrContext_t *param_1,s
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_FindReacquireDirectPath
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_GetInt(param_1,0);
+    Scr_GetInt(scrContext,0);
   }
   Behave_FindReacquireDirectPath(this,1);
   return;
@@ -19214,12 +19257,12 @@ AIScriptedInterface::OnScrCmd_FindReacquireDirectPath
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ReacquireMove(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ReacquireMove(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19228,14 +19271,14 @@ void __cdecl AICallback_OnScrCmd_ReacquireMove(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ReacquireMove(this,param_1);
+  AIScriptedInterface::OnScrCmd_ReacquireMove(this,scrContext);
   return;
 }
 
@@ -19267,13 +19310,13 @@ void __cdecl AICallback_OnScrCmd_ReacquireMove(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ReacquireMove(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ReacquireMove(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = Behave_StartReacquireMove(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -19305,12 +19348,12 @@ AIScriptedInterface::OnScrCmd_ReacquireMove(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetReacquireState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetReacquireState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19319,14 +19362,14 @@ void __cdecl AICallback_OnScrCmd_GetReacquireState(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetReacquireState(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetReacquireState(this,scrContext);
   return;
 }
 
@@ -19358,7 +19401,7 @@ void __cdecl AICallback_OnScrCmd_GetReacquireState(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetReacquireState(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetReacquireState(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_reacquire_state_t aVar1;
@@ -19371,7 +19414,7 @@ AIScriptedInterface::OnScrCmd_GetReacquireState(AIScriptedInterface *this,scrCon
                        "(unsigned)( reacquireState ) < (unsigned)( AI_REACQUIRE_COUNT )",
                        "reacquireState doesn\'t index AI_REACQUIRE_COUNT\n\t%i not in [0, %i)");
   }
-  Scr_AddConstString(param_1,*AIReacquireStateStrings[(int)aVar1]);
+  Scr_AddConstString(scrContext,*AIReacquireStateStrings[(int)aVar1]);
   return;
 }
 
@@ -19403,12 +19446,12 @@ AIScriptedInterface::OnScrCmd_GetReacquireState(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StartCoverArrival(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StartCoverArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19417,12 +19460,12 @@ void __cdecl AICallback_OnScrCmd_StartCoverArrival(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1312__flat______(this);
   return;
@@ -19456,7 +19499,7 @@ void __cdecl AICallback_OnScrCmd_StartCoverArrival(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StartCoverArrival(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StartCoverArrival(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   StartArrivalState(this,AIS_BEHAVE);
@@ -19491,12 +19534,12 @@ AIScriptedInterface::OnScrCmd_StartCoverArrival(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FinishCoverArrival(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FinishCoverArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19505,14 +19548,14 @@ void __cdecl AICallback_OnScrCmd_FinishCoverArrival(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FinishCoverArrival(this,param_1);
+  AIScriptedInterface::OnScrCmd_FinishCoverArrival(this,scrContext);
   return;
 }
 
@@ -19544,7 +19587,7 @@ void __cdecl AICallback_OnScrCmd_FinishCoverArrival(scrContext_t *param_1,scr_en
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FinishCoverArrival(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FinishCoverArrival(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->arrivalInfo).arriving = 0;
@@ -19581,12 +19624,12 @@ AIScriptedInterface::OnScrCmd_FinishCoverArrival(AIScriptedInterface *this,scrCo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StartZeroArrival(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StartZeroArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19595,14 +19638,14 @@ void __cdecl AICallback_OnScrCmd_StartZeroArrival(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_StartZeroArrival(this,param_1);
+  AIScriptedInterface::OnScrCmd_StartZeroArrival(this,scrContext);
   return;
 }
 
@@ -19634,7 +19677,7 @@ void __cdecl AICallback_OnScrCmd_StartZeroArrival(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StartZeroArrival(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StartZeroArrival(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->arrivalInfo).arrivalTimeLeft = 1;
@@ -19669,12 +19712,12 @@ AIScriptedInterface::OnScrCmd_StartZeroArrival(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FinishZeroArrival(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FinishZeroArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19683,14 +19726,14 @@ void __cdecl AICallback_OnScrCmd_FinishZeroArrival(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FinishZeroArrival(this,param_1);
+  AIScriptedInterface::OnScrCmd_FinishZeroArrival(this,scrContext);
   return;
 }
 
@@ -19722,7 +19765,7 @@ void __cdecl AICallback_OnScrCmd_FinishZeroArrival(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FinishZeroArrival(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FinishZeroArrival(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->arrivalInfo).arrivalTimeLeft = 0;
@@ -19757,12 +19800,12 @@ AIScriptedInterface::OnScrCmd_FinishZeroArrival(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StartTraverseArrival(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StartTraverseArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19771,14 +19814,14 @@ void __cdecl AICallback_OnScrCmd_StartTraverseArrival(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_StartTraverseArrival(this,param_1);
+  AIScriptedInterface::OnScrCmd_StartTraverseArrival(this,scrContext);
   return;
 }
 
@@ -19812,33 +19855,34 @@ void __cdecl AICallback_OnScrCmd_StartTraverseArrival(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StartTraverseArrival(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StartTraverseArrival
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
   pathnode_t *ppVar4;
-  ComErrorCode CVar5;
-  float fVar6;
+  ComErrorCode uniqueErrorCode;
+  float dist;
   undefined1 auStackY_98 [32];
   nav_posAlongPathResults_t local_60;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  fVar6 = Scr_GetFloat(param_1,0);
+  dist = Scr_GetFloat(scrContext,0);
   bfx::AreaHandle::AreaHandle(&local_60.m_hArea);
   bfx::LinkHandle::LinkHandle(&local_60.m_hLink);
-  bVar1 = Nav_GetPosAlongPath((AINavigator *)this->m_pAI->_padding_,fVar6,true,&local_60);
+  bVar1 = Nav_GetPosAlongPath((AINavigator *)this->m_pAI->_padding_,dist,true,&local_60);
   if (bVar1) {
     bVar1 = bfx::LinkHandle::IsValid(&local_60.m_hLink);
     if (!bVar1) {
-      pcVar3 = va("Unable to find valid traverse within %.f units down the path.");
-      Scr_Error(COM_ERR_5909,param_1,pcVar3);
+      pcVar3 = ::va("Unable to find valid traverse within %.f units down the path.");
+      Scr_Error(COM_ERR_5909,scrContext,pcVar3);
     }
     ppVar4 = Nav_GetStartNodeFromLink(&local_60.m_hLink);
     if (ppVar4 == (pathnode_t *)0x0) {
-      Scr_Error(COM_ERR_5658,param_1,"Unable to find start node for traverse.");
+      Scr_Error(COM_ERR_5658,scrContext,"Unable to find start node for traverse.");
     }
     iVar2 = PushState(this,AIS_NEGOTIATION);
     if (iVar2 != 0) {
@@ -19860,13 +19904,13 @@ AIScriptedInterface::OnScrCmd_StartTraverseArrival(AIScriptedInterface *this,scr
       goto LAB_140c7f29b;
     }
     pcVar3 = "Failed to properly start negotiation.";
-    CVar5 = COM_ERR_5659;
+    uniqueErrorCode = COM_ERR_5659;
   }
   else {
     pcVar3 = "AI cannot start traverse when there is no path.";
-    CVar5 = COM_ERR_5660;
+    uniqueErrorCode = COM_ERR_5660;
   }
-  Scr_Error(CVar5,param_1,pcVar3);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar3);
 LAB_140c7f29b:
   bfx::LinkHandle::~LinkHandle(&local_60.m_hLink);
   bfx::AreaHandle::~AreaHandle(&local_60.m_hArea);
@@ -19902,12 +19946,12 @@ LAB_140c7f29b:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetPointAfterNegotiation(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetPointAfterNegotiation(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -19916,14 +19960,14 @@ AICallback_OnScrCmd_GetPointAfterNegotiation(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetPointAfterNegotiation(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetPointAfterNegotiation(this,scrContext);
   return;
 }
 
@@ -19958,7 +20002,7 @@ AICallback_OnScrCmd_GetPointAfterNegotiation(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetPointAfterNegotiation
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong *plVar1;
@@ -19973,7 +20017,7 @@ AIScriptedInterface::OnScrCmd_GetPointAfterNegotiation
     plVar1 = (longlong *)this->m_pAI->_padding_;
     cVar2 = (**(code **)(*plVar1 + 0x1b8))(plVar1,local_28);
     if (cVar2 != '\0') {
-      Scr_AddVector(param_1,local_28);
+      Scr_AddVector(scrContext,local_28);
     }
   }
   return;
@@ -20007,12 +20051,12 @@ AIScriptedInterface::OnScrCmd_GetPointAfterNegotiation
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_DropWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_DropWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20021,14 +20065,14 @@ void __cdecl AICallback_OnScrCmd_DropWeapon(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_DropWeapon(this,param_1);
+  AIScriptedInterface::OnScrCmd_DropWeapon(this,scrContext);
   return;
 }
 
@@ -20077,7 +20121,7 @@ void __cdecl AICallback_OnScrCmd_DropWeapon(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -20087,16 +20131,16 @@ AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t 
   dvar_t *pdVar5;
   scr_string_t sVar6;
   int iVar7;
-  gentity_s *pgVar8;
-  ActorDelayedWeaponDrop *pAVar9;
-  scr_string_t sVar10;
-  scr_string_t sVar11;
-  undefined1 auVar12 [16];
+  gentity_s *droppedEnt;
+  ActorDelayedWeaponDrop *pAVar8;
+  scr_string_t sVar9;
+  scr_string_t tag;
+  undefined1 auVar10 [16];
   undefined1 extraout_var [60];
-  undefined1 auVar13 [16];
+  undefined1 auVar11 [16];
+  float fVar12;
+  undefined1 auVar13 [64];
   float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
   undefined1 auStackY_108 [32];
   bool local_c4 [4];
   Weapon local_c0;
@@ -20104,60 +20148,61 @@ AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t 
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  GScr_Main_GetWeaponParam(param_1,0,&local_c0,local_c4);
+  GScr_Main_GetWeaponParam(scrContext,0,&local_c0,local_c4);
   if (local_c0.weaponIdx != 0) {
-    sVar6 = Scr_GetConstString(param_1,1);
-    auVar15._0_4_ = Scr_GetFloat(param_1,2);
-    auVar15._4_60_ = extraout_var;
-    auVar15 = ZEXT1664(auVar15._0_16_);
-    sVar11 = 0;
-    sVar10 = scr_const.tag_weapon_left;
+    sVar6 = Scr_GetConstString(scrContext,1);
+    auVar13._0_4_ = Scr_GetFloat(scrContext,2);
+    auVar13._4_60_ = extraout_var;
+    auVar13 = ZEXT1664(auVar13._0_16_);
+    tag = 0;
+    sVar9 = scr_const.tag_weapon_left;
     if (((((sVar6 == scr_const.left) ||
-          (sVar10 = scr_const.tag_weapon_right, sVar6 == scr_const.right)) ||
-         (sVar10 = scr_const.tag_weapon_chest, sVar6 == scr_const.chest)) ||
-        ((sVar10 = scr_const.tag_stowed_back, sVar6 == scr_const.back ||
-         (sVar10 = scr_const.tag_stowed_thigh, sVar6 == scr_const.thigh)))) &&
-       ((sVar11 = sVar10, sVar10 != 0 &&
+          (sVar9 = scr_const.tag_weapon_right, sVar6 == scr_const.right)) ||
+         (sVar9 = scr_const.tag_weapon_chest, sVar6 == scr_const.chest)) ||
+        ((sVar9 = scr_const.tag_stowed_back, sVar6 == scr_const.back ||
+         (sVar9 = scr_const.tag_stowed_thigh, sVar6 == scr_const.thigh)))) &&
+       ((tag = sVar9, sVar9 != 0 &&
         (iVar7 = BGMovingPlatforms::IsMovingPlatform((uint)(this->m_pAI->Physics).groundEntNum),
         iVar7 == 0)))) {
-      for (pAVar9 = this->m_pAI->weapDrops;
-          pAVar9 != (ActorDelayedWeaponDrop *)&this->m_pAI->speedScaleMultiplier;
-          pAVar9 = pAVar9 + 1) {
-        if (pAVar9->state == ACTOR_WEAP_DROP_NONE) {
-          (pAVar9->weapon).weaponIdx = local_c0.weaponIdx;
-          (pAVar9->weapon).stickerIndices[0] = local_c0.stickerIndices[0];
-          (pAVar9->weapon).stickerIndices[1] = local_c0.stickerIndices[1];
-          (pAVar9->weapon).stickerIndices[2] = local_c0.stickerIndices[2];
-          *(undefined8 *)((pAVar9->weapon).stickerIndices + 3) = local_c0._8_8_;
-          *(undefined8 *)((pAVar9->weapon).weaponAttachments + 2) = local_c0.weaponAttachments._2_8_
+      for (pAVar8 = this->m_pAI->weapDrops;
+          pAVar8 != (ActorDelayedWeaponDrop *)&this->m_pAI->speedScaleMultiplier;
+          pAVar8 = pAVar8 + 1) {
+        if (pAVar8->state == ACTOR_WEAP_DROP_NONE) {
+          (pAVar8->weapon).weaponIdx = local_c0.weaponIdx;
+          (pAVar8->weapon).stickerIndices[0] = local_c0.stickerIndices[0];
+          (pAVar8->weapon).stickerIndices[1] = local_c0.stickerIndices[1];
+          (pAVar8->weapon).stickerIndices[2] = local_c0.stickerIndices[2];
+          *(undefined8 *)((pAVar8->weapon).stickerIndices + 3) = local_c0._8_8_;
+          *(undefined8 *)((pAVar8->weapon).weaponAttachments + 2) = local_c0.weaponAttachments._2_8_
           ;
-          *(undefined8 *)((pAVar9->weapon).weaponAttachments + 10) = local_c0._24_8_;
-          *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 5) =
+          *(undefined8 *)((pAVar8->weapon).weaponAttachments + 10) = local_c0._24_8_;
+          *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 5) =
                local_c0.attachmentVariationIndices._5_8_;
-          *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0xd) =
+          *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0xd) =
                local_c0.attachmentVariationIndices._13_8_;
-          *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0x15) =
+          *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15) =
                local_c0.attachmentVariationIndices._21_8_;
-          (pAVar9->weapon).weaponCamo = local_c0.weaponCamo;
-          (pAVar9->weapon).weaponLootId = local_c0.weaponLootId;
-          (pAVar9->weapon).scopeVariation = local_c0.scopeVariation;
-          (pAVar9->weapon).visualAttachmentHighAddr = local_c0.visualAttachmentHighAddr;
-          pAVar9->tagName = sVar10;
-          pAVar9->state = ACTOR_WEAP_DROP_GRAB_INITIAL_VALUE;
+          (pAVar8->weapon).weaponCamo = local_c0.weaponCamo;
+          (pAVar8->weapon).weaponLootId = local_c0.weaponLootId;
+          (pAVar8->weapon).scopeVariation = local_c0.scopeVariation;
+          (pAVar8->weapon).visualAttachmentHighAddr = local_c0.visualAttachmentHighAddr;
+          pAVar8->tagName = sVar9;
+          pAVar8->state = ACTOR_WEAP_DROP_GRAB_INITIAL_VALUE;
           return;
         }
       }
     }
     G_Items_GetStateFromTag
-              ((gentity_s *)this->m_pAI->_padding_,sVar11,(gentity_s *)0x0,&local_80,false);
-    pgVar8 = G_Items_DropWeapon((gentity_s *)this->m_pAI->_padding_,&local_c0,true,true,&local_80);
-    if (pgVar8 != (gentity_s *)0x0) {
-      G_Items_SetStateFromTag((gentity_s *)this->m_pAI->_padding_,sVar11,pgVar8,false);
+              ((gentity_s *)this->m_pAI->_padding_,tag,(gentity_s *)0x0,&local_80,false);
+    droppedEnt = G_Items_DropWeapon((gentity_s *)this->m_pAI->_padding_,&local_c0,true,true,
+                                    &local_80);
+    if (droppedEnt != (gentity_s *)0x0) {
+      G_Items_SetStateFromTag((gentity_s *)this->m_pAI->_padding_,tag,droppedEnt,false);
       pdVar5 = DVARFLT_actorDropItemMaxVelocity;
-      fVar16 = 0.0;
-      if (auVar15._0_4_ == 0.0) {
-        *(undefined8 *)&(pgVar8->s).lerp.pos.trDelta = 0;
-        (pgVar8->s).lerp.pos.trDelta.v[2] = 0.0;
+      fVar14 = 0.0;
+      if (auVar13._0_4_ == 0.0) {
+        *(undefined8 *)&(droppedEnt->s).lerp.pos.trDelta = 0;
+        (droppedEnt->s).lerp.pos.trDelta.v[2] = 0.0;
       }
       else {
         if (DVARFLT_actorDropItemMaxVelocity == (dvar_t *)0x0) {
@@ -20167,35 +20212,35 @@ AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t 
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_actorDropItemMaxVelocity);
-        if (auVar15._0_4_ < fVar16) {
-          auVar12._0_4_ = (pdVar5->current).unsignedInt ^ 0x80000000;
-          auVar12._4_4_ = 0x80000000;
-          auVar12._8_4_ = 0x80000000;
-          auVar12._12_4_ = 0x80000000;
-          auVar12 = vmaxss_avx(auVar12,auVar15._0_16_);
-          fVar16 = auVar12._0_4_;
+        if (auVar13._0_4_ < fVar14) {
+          auVar10._0_4_ = (pdVar5->current).unsignedInt ^ 0x80000000;
+          auVar10._4_4_ = 0x80000000;
+          auVar10._8_4_ = 0x80000000;
+          auVar10._12_4_ = 0x80000000;
+          auVar10 = vmaxss_avx(auVar10,auVar13._0_16_);
+          fVar14 = auVar10._0_4_;
         }
         else {
-          auVar12 = vminss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar15._0_16_);
-          fVar16 = auVar12._0_4_;
+          auVar10 = vminss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar13._0_16_);
+          fVar14 = auVar10._0_4_;
         }
         lVar1 = this->m_pAI->_padding_;
-        fVar3 = (pgVar8->r).currentOrigin.v[1] - *(float *)(lVar1 + 0x134);
-        fVar4 = (pgVar8->r).currentOrigin.v[0] - *(float *)(lVar1 + 0x130);
-        fVar2 = ((pgVar8->r).currentOrigin.v[2] -
+        fVar3 = (droppedEnt->r).currentOrigin.v[1] - *(float *)(lVar1 + 0x134);
+        fVar4 = (droppedEnt->r).currentOrigin.v[0] - *(float *)(lVar1 + 0x130);
+        fVar2 = ((droppedEnt->r).currentOrigin.v[2] -
                 (*(float *)(lVar1 + 0x114) + *(float *)(lVar1 + 0x138))) + 2.0;
-        auVar13 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar2 * fVar2));
-        auVar12 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-        auVar12 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar12);
-        fVar14 = 1.0 / auVar12._0_4_;
-        (pgVar8->s).lerp.pos.trDelta.v[0] = fVar4 * fVar14 * fVar16;
-        (pgVar8->s).lerp.pos.trDelta.v[2] = fVar2 * fVar14 * fVar16;
-        (pgVar8->s).lerp.pos.trDelta.v[1] = fVar3 * fVar14 * fVar16;
+        auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar2 * fVar2));
+        auVar10 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+        auVar10 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar10);
+        fVar12 = 1.0 / auVar10._0_4_;
+        (droppedEnt->s).lerp.pos.trDelta.v[0] = fVar4 * fVar12 * fVar14;
+        (droppedEnt->s).lerp.pos.trDelta.v[2] = fVar2 * fVar12 * fVar14;
+        (droppedEnt->s).lerp.pos.trDelta.v[1] = fVar3 * fVar12 * fVar14;
       }
-      (pgVar8->s).lerp.pos.trTime = level.time;
-      if (((((uint)(pgVar8->s).lerp.pos.trDelta.v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(pgVar8->s).lerp.pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(pgVar8->s).lerp.pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
+      (droppedEnt->s).lerp.pos.trTime = ::level.time;
+      if (((((uint)(droppedEnt->s).lerp.pos.trDelta.v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(droppedEnt->s).lerp.pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(droppedEnt->s).lerp.pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x14fa,
                            ASSERT_TYPE_SANITY,
@@ -20215,11 +20260,12 @@ AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t 
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
       iVar7 = GMovingPlatformEntityTracking::DropItem
-                        (&pgVar8->movingPlatformTrack,(uint)(this->m_pAI->Physics).groundEntNum);
+                        (&droppedEnt->movingPlatformTrack,(uint)(this->m_pAI->Physics).groundEntNum)
+      ;
       if (iVar7 == 0) {
-        G_Items_EnablePhysics(pgVar8);
+        G_Items_EnablePhysics(droppedEnt);
       }
-      GScr_AddEntity(pgVar8);
+      GScr_AddEntity(droppedEnt);
       GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.weapon_dropped,1);
     }
   }
@@ -20254,12 +20300,12 @@ AIScriptedInterface::OnScrCmd_DropWeapon(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_DropWeaponNoVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_DropWeaponNoVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20268,14 +20314,14 @@ void __cdecl AICallback_OnScrCmd_DropWeaponNoVelocity(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(this,param_1);
+  AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(this,scrContext);
   return;
 }
 
@@ -20322,13 +20368,14 @@ void __cdecl AICallback_OnScrCmd_DropWeaponNoVelocity(scrContext_t *param_1,scr_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  scr_string_t sVar4;
+  gentity_s *droppedEnt;
+  scr_string_t tag;
   undefined1 auStackY_b8 [32];
   bool local_84 [4];
   Weapon local_80;
@@ -20336,27 +20383,27 @@ AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(AIScriptedInterface *this,scr
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_b8;
-  GScr_Main_GetWeaponParam(param_1,0,&local_80,local_84);
+  GScr_Main_GetWeaponParam(scrContext,0,&local_80,local_84);
   if (local_80.weaponIdx != 0) {
-    sVar1 = Scr_GetConstString(param_1,1);
-    sVar4 = scr_const.tag_weapon_left;
-    if ((((sVar1 != scr_const.left) &&
-         (sVar4 = scr_const.tag_weapon_right, sVar1 != scr_const.right)) &&
-        (sVar4 = scr_const.tag_weapon_chest, sVar1 != scr_const.chest)) &&
-       (sVar4 = 0, sVar1 == scr_const.back)) {
-      sVar4 = scr_const.tag_stowed_back;
+    sVar1 = Scr_GetConstString(scrContext,1);
+    tag = scr_const.tag_weapon_left;
+    if ((((sVar1 != scr_const.left) && (tag = scr_const.tag_weapon_right, sVar1 != scr_const.right))
+        && (tag = scr_const.tag_weapon_chest, sVar1 != scr_const.chest)) &&
+       (tag = 0, sVar1 == scr_const.back)) {
+      tag = scr_const.tag_stowed_back;
     }
     G_Items_GetStateFromTag
-              ((gentity_s *)this->m_pAI->_padding_,sVar4,(gentity_s *)0x0,&local_40,false);
-    pgVar3 = G_Items_DropWeapon((gentity_s *)this->m_pAI->_padding_,&local_80,true,true,&local_40);
-    if (pgVar3 != (gentity_s *)0x0) {
-      G_Items_SetStateFromTag((gentity_s *)this->m_pAI->_padding_,sVar4,pgVar3,false);
-      *(undefined8 *)&(pgVar3->s).lerp.pos.trDelta = 0;
-      (pgVar3->s).lerp.pos.trDelta.v[2] = 0.0;
-      (pgVar3->s).lerp.pos.trTime = level.time;
-      if (((((uint)(pgVar3->s).lerp.pos.trDelta.v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(pgVar3->s).lerp.pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(pgVar3->s).lerp.pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
+              ((gentity_s *)this->m_pAI->_padding_,tag,(gentity_s *)0x0,&local_40,false);
+    droppedEnt = G_Items_DropWeapon((gentity_s *)this->m_pAI->_padding_,&local_80,true,true,
+                                    &local_40);
+    if (droppedEnt != (gentity_s *)0x0) {
+      G_Items_SetStateFromTag((gentity_s *)this->m_pAI->_padding_,tag,droppedEnt,false);
+      *(undefined8 *)&(droppedEnt->s).lerp.pos.trDelta = 0;
+      (droppedEnt->s).lerp.pos.trDelta.v[2] = 0.0;
+      (droppedEnt->s).lerp.pos.trTime = ::level.time;
+      if (((((uint)(droppedEnt->s).lerp.pos.trDelta.v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(droppedEnt->s).lerp.pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(droppedEnt->s).lerp.pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1540,
                            ASSERT_TYPE_SANITY,
@@ -20365,11 +20412,12 @@ AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(AIScriptedInterface *this,scr
       }
       BG_WeaponDef(&local_80,false);
       iVar2 = GMovingPlatformEntityTracking::DropItem
-                        (&pgVar3->movingPlatformTrack,(uint)(this->m_pAI->Physics).groundEntNum);
+                        (&droppedEnt->movingPlatformTrack,(uint)(this->m_pAI->Physics).groundEntNum)
+      ;
       if (iVar2 == 0) {
-        G_Items_EnablePhysics(pgVar3);
+        G_Items_EnablePhysics(droppedEnt);
       }
-      GScr_AddEntity(pgVar3);
+      GScr_AddEntity(droppedEnt);
       GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.weapon_dropped,1);
     }
   }
@@ -20404,12 +20452,12 @@ AIScriptedInterface::OnScrCmd_DropWeaponNoVelocity(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearPitchOrient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearPitchOrient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20418,14 +20466,14 @@ void __cdecl AICallback_OnScrCmd_ClearPitchOrient(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearPitchOrient(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearPitchOrient(this,scrContext);
   return;
 }
 
@@ -20457,7 +20505,7 @@ void __cdecl AICallback_OnScrCmd_ClearPitchOrient(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearPitchOrient(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearPitchOrient(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->ProneInfo).prone = false;
@@ -20493,12 +20541,12 @@ AIScriptedInterface::OnScrCmd_ClearPitchOrient(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetPitchOrient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetPitchOrient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20507,14 +20555,14 @@ void __cdecl AICallback_OnScrCmd_SetPitchOrient(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetPitchOrient(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetPitchOrient(this,scrContext);
   return;
 }
 
@@ -20546,7 +20594,7 @@ void __cdecl AICallback_OnScrCmd_SetPitchOrient(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetPitchOrient(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetPitchOrient(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->ProneInfo).prone = true;
@@ -20582,12 +20630,12 @@ AIScriptedInterface::OnScrCmd_SetPitchOrient(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeHideYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNodeHideYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20596,14 +20644,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeHideYaw(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeHideYaw(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeHideYaw(this,scrContext);
   return;
 }
 
@@ -20637,7 +20685,7 @@ void __cdecl AICallback_OnScrCmd_GetNodeHideYaw(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetNodeHideYaw(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetNodeHideYaw(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -20648,26 +20696,26 @@ AIScriptedInterface::OnScrCmd_GetNodeHideYaw(AIScriptedInterface *this,scrContex
   int iVar6;
   scr_string_t sVar7;
   scr_entref_t sVar8;
-  pathnode_t *ppVar9;
-  float fVar10;
+  pathnode_t *node;
+  float value;
   
-  ppVar9 = (pathnode_t *)0x0;
+  node = (pathnode_t *)0x0;
   sVar5 = 0;
-  sVar8 = Scr_GetEntityRef(param_1,0);
+  sVar8 = Scr_GetEntityRef(scrContext,0);
   if (sVar8.entclass == ENTITY_CLASS_PATHNODE) {
-    ppVar9 = Scr_GetPathnode(param_1,0);
+    node = Scr_GetPathnode(scrContext,0);
   }
-  sVar3 = Scr_GetConstString(param_1,1);
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(param_1,2), VVar1 != VAR_UNDEFINED)) {
-    sVar5 = Scr_GetConstString(param_1,2);
+  sVar3 = Scr_GetConstString(scrContext,1);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    sVar5 = Scr_GetConstString(scrContext,2);
   }
-  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(param_1,3), VVar1 == VAR_UNDEFINED)) ||
-     (iVar6 = Scr_GetInt(param_1,3), sVar7 = sVar3, iVar6 != 0)) {
+  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(scrContext,3), VVar1 == VAR_UNDEFINED)) ||
+     (iVar6 = Scr_GetInt(scrContext,3), sVar7 = sVar3, iVar6 != 0)) {
     sVar7 = AI_StanceToString(this->m_pAI->eCurrentStance);
-    if (((sVar5 == 0) && (sVar5 = sVar7, ppVar9 != (pathnode_t *)0x0)) &&
-       (bVar2 = Path_DoesNodeAllowStance(ppVar9,sVar7), !bVar2)) {
-      sVar5 = Path_GetHighestNodeStance(ppVar9);
+    if (((sVar5 == 0) && (sVar5 = sVar7, node != (pathnode_t *)0x0)) &&
+       (bVar2 = Path_DoesNodeAllowStance(node,sVar7), !bVar2)) {
+      sVar5 = Path_GetHighestNodeStance(node);
     }
     if (((sVar3 != scr_const.cover_left_cc) ||
         (sVar7 = scr_const.cover_left_crouch_cc, sVar5 != scr_const.crouch)) &&
@@ -20676,8 +20724,8 @@ AIScriptedInterface::OnScrCmd_GetNodeHideYaw(AIScriptedInterface *this,scrContex
     }
   }
   sVar5 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar10 = BG_Animset_GetNodeHideYawOffset(sVar5,sVar7);
-  Scr_AddFloat(param_1,fVar10);
+  value = BG_Animset_GetNodeHideYawOffset(sVar5,sVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -20709,12 +20757,12 @@ AIScriptedInterface::OnScrCmd_GetNodeHideYaw(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeHideYawOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNodeHideYawOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20723,14 +20771,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeHideYawOffset(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeHideYawOffset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeHideYawOffset(this,scrContext);
   return;
 }
 
@@ -20762,17 +20810,18 @@ void __cdecl AICallback_OnScrCmd_GetNodeHideYawOffset(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetNodeHideYawOffset(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetNodeHideYawOffset
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  float fVar3;
+  scr_string_t nodeType;
+  scr_string_t animsetName;
+  float value;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar3 = BG_Animset_GetNodeHideYawOffset(sVar2,sVar1);
-  Scr_AddFloat(param_1,fVar3);
+  nodeType = Scr_GetConstString(scrContext,0);
+  animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  value = BG_Animset_GetNodeHideYawOffset(animsetName,nodeType);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -20804,12 +20853,12 @@ AIScriptedInterface::OnScrCmd_GetNodeHideYawOffset(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeSnapYawOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNodeSnapYawOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20818,14 +20867,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeSnapYawOffset(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeSnapYawOffset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeSnapYawOffset(this,scrContext);
   return;
 }
 
@@ -20857,17 +20906,18 @@ void __cdecl AICallback_OnScrCmd_GetNodeSnapYawOffset(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetNodeSnapYawOffset(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetNodeSnapYawOffset
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  float fVar3;
+  scr_string_t nodeType;
+  scr_string_t animsetName;
+  float value;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar3 = BG_Animset_GetNodeSnapYawOffset(sVar2,sVar1);
-  Scr_AddFloat(param_1,fVar3);
+  nodeType = Scr_GetConstString(scrContext,0);
+  animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  value = BG_Animset_GetNodeSnapYawOffset(animsetName,nodeType);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -20899,12 +20949,12 @@ AIScriptedInterface::OnScrCmd_GetNodeSnapYawOffset(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -20913,14 +20963,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYaw(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(this,scrContext);
   return;
 }
 
@@ -20954,7 +21004,7 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYaw(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -20965,26 +21015,26 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(AIScriptedInterface *this,scrCon
   int iVar6;
   scr_string_t sVar7;
   scr_entref_t sVar8;
-  pathnode_t *ppVar9;
-  float fVar10;
+  pathnode_t *node;
+  float value;
   
-  ppVar9 = (pathnode_t *)0x0;
+  node = (pathnode_t *)0x0;
   sVar5 = 0;
-  sVar8 = Scr_GetEntityRef(param_1,0);
+  sVar8 = Scr_GetEntityRef(scrContext,0);
   if (sVar8.entclass == ENTITY_CLASS_PATHNODE) {
-    ppVar9 = Scr_GetPathnode(param_1,0);
+    node = Scr_GetPathnode(scrContext,0);
   }
-  sVar3 = Scr_GetConstString(param_1,1);
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(param_1,2), VVar1 != VAR_UNDEFINED)) {
-    sVar5 = Scr_GetConstString(param_1,2);
+  sVar3 = Scr_GetConstString(scrContext,1);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    sVar5 = Scr_GetConstString(scrContext,2);
   }
-  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(param_1,3), VVar1 == VAR_UNDEFINED)) ||
-     (iVar6 = Scr_GetInt(param_1,3), sVar7 = sVar3, iVar6 != 0)) {
+  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(scrContext,3), VVar1 == VAR_UNDEFINED)) ||
+     (iVar6 = Scr_GetInt(scrContext,3), sVar7 = sVar3, iVar6 != 0)) {
     sVar7 = AI_StanceToString(this->m_pAI->eCurrentStance);
-    if (((sVar5 == 0) && (sVar5 = sVar7, ppVar9 != (pathnode_t *)0x0)) &&
-       (bVar2 = Path_DoesNodeAllowStance(ppVar9,sVar7), !bVar2)) {
-      sVar5 = Path_GetHighestNodeStance(ppVar9);
+    if (((sVar5 == 0) && (sVar5 = sVar7, node != (pathnode_t *)0x0)) &&
+       (bVar2 = Path_DoesNodeAllowStance(node,sVar7), !bVar2)) {
+      sVar5 = Path_GetHighestNodeStance(node);
     }
     if (((sVar3 != scr_const.cover_left_cc) ||
         (sVar7 = scr_const.cover_left_crouch_cc, sVar5 != scr_const.crouch)) &&
@@ -20993,8 +21043,8 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(AIScriptedInterface *this,scrCon
     }
   }
   sVar5 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar10 = BG_Animset_GetNodeLeanAimYawOffset(sVar5,sVar7);
-  Scr_AddFloat(param_1,fVar10);
+  value = BG_Animset_GetNodeLeanAimYawOffset(sVar5,sVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -21026,12 +21076,12 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimYaw(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeLeanAimPitch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetNodeLeanAimPitch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -21040,14 +21090,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimPitch(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(this,scrContext);
   return;
 }
 
@@ -21081,7 +21131,8 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimPitch(scrContext_t *param_1,scr_e
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -21092,26 +21143,26 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(AIScriptedInterface *this,scrC
   int iVar6;
   scr_string_t sVar7;
   scr_entref_t sVar8;
-  pathnode_t *ppVar9;
-  float fVar10;
+  pathnode_t *node;
+  float value;
   
-  ppVar9 = (pathnode_t *)0x0;
+  node = (pathnode_t *)0x0;
   sVar5 = 0;
-  sVar8 = Scr_GetEntityRef(param_1,0);
+  sVar8 = Scr_GetEntityRef(scrContext,0);
   if (sVar8.entclass == ENTITY_CLASS_PATHNODE) {
-    ppVar9 = Scr_GetPathnode(param_1,0);
+    node = Scr_GetPathnode(scrContext,0);
   }
-  sVar3 = Scr_GetConstString(param_1,1);
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(param_1,2), VVar1 != VAR_UNDEFINED)) {
-    sVar5 = Scr_GetConstString(param_1,2);
+  sVar3 = Scr_GetConstString(scrContext,1);
+  uVar4 = Scr_GetNumParam(scrContext);
+  if ((2 < (int)uVar4) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    sVar5 = Scr_GetConstString(scrContext,2);
   }
-  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(param_1,3), VVar1 == VAR_UNDEFINED)) ||
-     (iVar6 = Scr_GetInt(param_1,3), sVar7 = sVar3, iVar6 != 0)) {
+  if ((((int)uVar4 < 4) || (VVar1 = Scr_GetType(scrContext,3), VVar1 == VAR_UNDEFINED)) ||
+     (iVar6 = Scr_GetInt(scrContext,3), sVar7 = sVar3, iVar6 != 0)) {
     sVar7 = AI_StanceToString(this->m_pAI->eCurrentStance);
-    if (((sVar5 == 0) && (sVar5 = sVar7, ppVar9 != (pathnode_t *)0x0)) &&
-       (bVar2 = Path_DoesNodeAllowStance(ppVar9,sVar7), !bVar2)) {
-      sVar5 = Path_GetHighestNodeStance(ppVar9);
+    if (((sVar5 == 0) && (sVar5 = sVar7, node != (pathnode_t *)0x0)) &&
+       (bVar2 = Path_DoesNodeAllowStance(node,sVar7), !bVar2)) {
+      sVar5 = Path_GetHighestNodeStance(node);
     }
     if (((sVar3 != scr_const.cover_left_cc) ||
         (sVar7 = scr_const.cover_left_crouch_cc, sVar5 != scr_const.crouch)) &&
@@ -21120,8 +21171,8 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(AIScriptedInterface *this,scrC
     }
   }
   sVar5 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar10 = BG_Animset_GetNodeLeanAimPitchOffset(sVar5,sVar7);
-  Scr_AddFloat(param_1,fVar10);
+  value = BG_Animset_GetNodeLeanAimPitchOffset(sVar5,sVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -21153,12 +21204,13 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitch(AIScriptedInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYawOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_GetNodeLeanAimYawOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -21167,14 +21219,14 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYawOffset(scrContext_t *param_1,s
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeLeanAimYawOffset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeLeanAimYawOffset(this,scrContext);
   return;
 }
 
@@ -21207,17 +21259,17 @@ void __cdecl AICallback_OnScrCmd_GetNodeLeanAimYawOffset(scrContext_t *param_1,s
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetNodeLeanAimYawOffset
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  float fVar3;
+  scr_string_t nodeType;
+  scr_string_t animsetName;
+  float value;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar3 = BG_Animset_GetNodeLeanAimYawOffset(sVar2,sVar1);
-  Scr_AddFloat(param_1,fVar3);
+  nodeType = Scr_GetConstString(scrContext,0);
+  animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  value = BG_Animset_GetNodeLeanAimYawOffset(animsetName,nodeType);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -21250,12 +21302,12 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimYawOffset
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetNodeLeanAimPitchOffset(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetNodeLeanAimPitchOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -21264,14 +21316,14 @@ AICallback_OnScrCmd_GetNodeLeanAimPitchOffset(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitchOffset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitchOffset(this,scrContext);
   return;
 }
 
@@ -21304,17 +21356,17 @@ AICallback_OnScrCmd_GetNodeLeanAimPitchOffset(scrContext_t *param_1,scr_entref_t
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitchOffset
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  float fVar3;
+  scr_string_t nodeType;
+  scr_string_t animsetName;
+  float value;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  fVar3 = BG_Animset_GetNodeLeanAimPitchOffset(sVar2,sVar1);
-  Scr_AddFloat(param_1,fVar3);
+  nodeType = Scr_GetConstString(scrContext,0);
+  animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  value = BG_Animset_GetNodeLeanAimPitchOffset(animsetName,nodeType);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -21342,8 +21394,7 @@ AIScriptedInterface::OnScrCmd_GetNodeLeanAimPitchOffset
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-ai_stance_e __cdecl
-ChooseArrivalPose(AIScriptedInterface *param_1,pathnode_t *param_2,vec3_t *param_3)
+ai_stance_e __cdecl ChooseArrivalPose(AIScriptedInterface *pAI,pathnode_t *pNode,vec3_t *nodePos)
 
 {
   scr_string_t sVar1;
@@ -21352,19 +21403,19 @@ ChooseArrivalPose(AIScriptedInterface *param_1,pathnode_t *param_2,vec3_t *param
   undefined8 *puVar4;
   float fVar5;
   
-  puVar4 = (undefined8 *)(**(code **)param_1->_padding_)();
+  puVar4 = (undefined8 *)(**(code **)pAI->_padding_)();
   sVar1 = *(scr_string_t *)(puVar4 + 0x3c);
-  if (((param_2 == (pathnode_t *)0x0) ||
-      (bVar2 = Path_DoesNodeAllowStance(param_2,scr_const.stand), bVar2)) &&
-     (bVar2 = AIScriptedInterface::IsStanceAllowed(param_1,STANCE_STAND), bVar2)) {
+  if (((pNode == (pathnode_t *)0x0) ||
+      (bVar2 = Path_DoesNodeAllowStance(pNode,scr_const.stand), bVar2)) &&
+     (bVar2 = AIScriptedInterface::IsStanceAllowed(pAI,STANCE_STAND), bVar2)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  if (((param_2 == (pathnode_t *)0x0) ||
-      (bVar3 = Path_DoesNodeAllowStance(param_2,scr_const.crouch), bVar3)) &&
-     ((bVar3 = AIScriptedInterface::IsStanceAllowed(param_1,STANCE_CROUCH), bVar3 &&
+  if (((pNode == (pathnode_t *)0x0) ||
+      (bVar3 = Path_DoesNodeAllowStance(pNode,scr_const.crouch), bVar3)) &&
+     ((bVar3 = AIScriptedInterface::IsStanceAllowed(pAI,STANCE_CROUCH), bVar3 &&
       ((sVar1 != scr_const.casual && (sVar1 != scr_const.casual_gun)))))) {
     bVar3 = true;
   }
@@ -21372,7 +21423,7 @@ ChooseArrivalPose(AIScriptedInterface *param_1,pathnode_t *param_2,vec3_t *param
     bVar3 = false;
   }
   if (bVar2) {
-    fVar5 = AIScriptedInterface::GetTargetSpeed(param_1);
+    fVar5 = AIScriptedInterface::GetTargetSpeed(pAI);
     if (fVar5 < 115.0) {
       return STANCE_STAND;
     }
@@ -21380,7 +21431,7 @@ ChooseArrivalPose(AIScriptedInterface *param_1,pathnode_t *param_2,vec3_t *param
   else if (!bVar3) {
     return STANCE_PRONE;
   }
-  if (((((int)(param_3->v[1] + param_3->v[0] + param_3->v[2] + (float)(int)*(short *)*puVar4) & 1U)
+  if (((((int)(nodePos->v[1] + nodePos->v[0] + nodePos->v[2] + (float)(int)*(short *)*puVar4) & 1U)
         != 0) || (!bVar2)) && (bVar3)) {
     return STANCE_CROUCH;
   }
@@ -21415,12 +21466,12 @@ ChooseArrivalPose(AIScriptedInterface *param_1,pathnode_t *param_2,vec3_t *param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ChooseArrivalType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ChooseArrivalType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -21429,14 +21480,14 @@ void __cdecl AICallback_OnScrCmd_ChooseArrivalType(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ChooseArrivalType(this,param_1);
+  AIScriptedInterface::OnScrCmd_ChooseArrivalType(this,scrContext);
   return;
 }
 
@@ -21472,15 +21523,15 @@ void __cdecl AICallback_OnScrCmd_ChooseArrivalType(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ChooseArrivalType(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ChooseArrivalType(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
-  uint uVar2;
-  ai_stance_e aVar3;
-  scr_entref_t sVar4;
-  pathnode_t *ppVar5;
-  scr_string_t sVar6;
+  uint id;
+  ai_stance_e aVar2;
+  scr_entref_t sVar3;
+  pathnode_t *pNode;
+  scr_string_t value;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   vec3_t local_40 [2];
@@ -21489,49 +21540,49 @@ AIScriptedInterface::OnScrCmd_ChooseArrivalType(AIScriptedInterface *this,scrCon
   local_48 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   Sys_ProfBeginNamedEvent(0xff808080,"ScrCmd_ChooseArrivalType");
-  ppVar5 = (pathnode_t *)0x0;
-  sVar4 = Scr_GetEntityRef(param_1,0);
-  if (sVar4.entclass == ENTITY_CLASS_PATHNODE) {
-    ppVar5 = Scr_GetPathnode(param_1,0);
+  pNode = (pathnode_t *)0x0;
+  sVar3 = Scr_GetEntityRef(scrContext,0);
+  if (sVar3.entclass == ENTITY_CLASS_PATHNODE) {
+    pNode = Scr_GetPathnode(scrContext,0);
   }
-  sVar1 = Scr_GetConstString(param_1,1);
-  uVar2 = Scr_GetObject(param_1,0);
-  AddRefToObject(param_1,uVar2);
-  Scr_ClearOutParams(param_1);
-  Scr_GetObjectOrigin(param_1,uVar2,local_40);
-  RemoveRefToObject(param_1,uVar2);
-  sVar6 = scr_const.cover_crouch_cc;
+  sVar1 = Scr_GetConstString(scrContext,1);
+  id = Scr_GetObject(scrContext,0);
+  AddRefToObject(scrContext,id);
+  Scr_ClearOutParams(scrContext);
+  Scr_GetObjectOrigin(scrContext,id,local_40);
+  RemoveRefToObject(scrContext,id);
+  value = scr_const.cover_crouch_cc;
   if (((((sVar1 != scr_const.cover_crouch_cc) &&
-        (sVar6 = scr_const.cover_crouch_cc, sVar1 != scr_const.conceal_crouch_cc)) &&
-       (sVar6 = scr_const.cover_crouch_cc, sVar1 != scr_const.cover_crouch_window_cc)) &&
-      ((sVar6 = scr_const.cover_stand_cc, sVar1 != scr_const.cover_stand_cc &&
-       (sVar6 = scr_const.cover_stand_cc, sVar1 != scr_const.conceal_stand_cc)))) &&
-     ((sVar6 = scr_const.cover_prone_cc, sVar1 != scr_const.cover_prone_cc &&
-      (sVar6 = scr_const.cover_prone_cc, sVar1 != scr_const.conceal_prone_cc)))) {
+        (value = scr_const.cover_crouch_cc, sVar1 != scr_const.conceal_crouch_cc)) &&
+       (value = scr_const.cover_crouch_cc, sVar1 != scr_const.cover_crouch_window_cc)) &&
+      ((value = scr_const.cover_stand_cc, sVar1 != scr_const.cover_stand_cc &&
+       (value = scr_const.cover_stand_cc, sVar1 != scr_const.conceal_stand_cc)))) &&
+     ((value = scr_const.cover_prone_cc, sVar1 != scr_const.cover_prone_cc &&
+      (value = scr_const.cover_prone_cc, sVar1 != scr_const.conceal_prone_cc)))) {
     if ((sVar1 == scr_const.path_cc) || (sVar1 == scr_const.exposed_cc)) {
-      aVar3 = ChooseArrivalPose(this,ppVar5,local_40);
-      sVar6 = scr_const.cover_prone_cc;
-      if ((aVar3 != STANCE_PRONE) && (sVar6 = scr_const.exposed_cc, aVar3 == STANCE_CROUCH)) {
-        sVar6 = scr_const.exposed_crouch_cc;
+      aVar2 = ChooseArrivalPose(this,pNode,local_40);
+      value = scr_const.cover_prone_cc;
+      if ((aVar2 != STANCE_PRONE) && (value = scr_const.exposed_cc, aVar2 == STANCE_CROUCH)) {
+        value = scr_const.exposed_crouch_cc;
       }
     }
     else if (sVar1 == scr_const.cover_right_cc) {
-      aVar3 = ChooseArrivalPose(this,ppVar5,local_40);
-      sVar6 = scr_const.cover_right_cc;
-      if (aVar3 == STANCE_CROUCH) {
-        sVar6 = scr_const.cover_right_crouch_cc;
+      aVar2 = ChooseArrivalPose(this,pNode,local_40);
+      value = scr_const.cover_right_cc;
+      if (aVar2 == STANCE_CROUCH) {
+        value = scr_const.cover_right_crouch_cc;
       }
     }
     else {
-      sVar6 = sVar1;
+      value = sVar1;
       if ((sVar1 == scr_const.cover_left_cc) &&
-         (aVar3 = ChooseArrivalPose(this,ppVar5,local_40), sVar6 = scr_const.cover_left_cc,
-         aVar3 == STANCE_CROUCH)) {
-        sVar6 = scr_const.cover_left_crouch_cc;
+         (aVar2 = ChooseArrivalPose(this,pNode,local_40), value = scr_const.cover_left_cc,
+         aVar2 == STANCE_CROUCH)) {
+        value = scr_const.cover_left_crouch_cc;
       }
     }
   }
-  Scr_AddConstString(param_1,sVar6);
+  Scr_AddConstString(scrContext,value);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -21565,12 +21616,12 @@ AIScriptedInterface::OnScrCmd_ChooseArrivalType(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_IW7ShipHack_SetMayMoveTime(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_IW7ShipHack_SetMayMoveTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -21579,14 +21630,14 @@ AICallback_OnScrCmd_IW7ShipHack_SetMayMoveTime(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IW7ShipHack_SetMayMoveTime(this,param_1);
+  AIScriptedInterface::OnScrCmd_IW7ShipHack_SetMayMoveTime(this,scrContext);
   return;
 }
 
@@ -21619,12 +21670,12 @@ AICallback_OnScrCmd_IW7ShipHack_SetMayMoveTime(scrContext_t *param_1,scr_entref_
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_IW7ShipHack_SetMayMoveTime
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   this->m_pAI->mayMoveTime = iVar1;
   return;
 }
@@ -21674,7 +21725,7 @@ AIScriptedInterface::OnScrCmd_IW7ShipHack_SetMayMoveTime
 
 bool __thiscall
 AIScriptedInterface::CanDoTurnAnim
-          (AIScriptedInterface *this,scr_anim_t param_1,vec3_t *param_2,vec3_t *param_3)
+          (AIScriptedInterface *this,scr_anim_t turnAnim,vec3_t *corner,vec3_t *nextPathPoint)
 
 {
   float fVar1;
@@ -21688,22 +21739,22 @@ AIScriptedInterface::CanDoTurnAnim
   dvar_t *pdVar9;
   scr_string_t sVar10;
   bool bVar11;
-  gentity_s *pgVar12;
-  scrContext_t *psVar13;
-  XAnim_s *pXVar14;
-  char *pcVar15;
-  uint uVar16;
-  vec4_t *pvVar17;
-  float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
+  gentity_s *pSelf;
+  scrContext_t *scrContext;
+  XAnim_s *pXVar12;
+  char *error;
+  uint animIndex;
+  vec4_t *color;
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
   undefined1 extraout_var [60];
+  float fVar16;
+  float fVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
-  float fVar26;
   undefined1 auStackY_168 [32];
   vec3_t local_120;
   vec3_t local_110;
@@ -21712,70 +21763,70 @@ AIScriptedInterface::CanDoTurnAnim
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_168;
-  pgVar12 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  psVar13 = ScriptContext_Server();
+  pSelf = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  scrContext = ScriptContext_Server();
   sVar10 = scr_const.code_move;
-  uVar8 = param_1.field0_0x0._2_4_;
-  pXVar14 = Scr_GetAnims(psVar13,uVar8 & 0xffff);
-  uVar16 = (uint)param_1.field0_0x0._s_0 & 0xffff;
-  fVar18 = XAnimGetNotetrackTime(pXVar14,uVar16,sVar10);
+  uVar8 = turnAnim.field0_0x0._2_4_;
+  pXVar12 = Scr_GetAnims(scrContext,uVar8 & 0xffff);
+  animIndex = (uint)turnAnim.field0_0x0._s_0 & 0xffff;
+  fVar13 = XAnimGetNotetrackTime(pXVar12,animIndex,sVar10);
   sVar10 = scr_const.corner;
-  pXVar14 = Scr_GetAnims(psVar13,uVar8 & 0xffff);
-  auVar23._0_4_ = XAnimGetNotetrackTime(pXVar14,uVar16,sVar10);
-  auVar23._4_60_ = extraout_var;
-  fVar19 = 1.0;
-  auVar25 = ZEXT1264(ZEXT812(0));
-  auVar20 = auVar23._0_16_;
-  auVar23 = ZEXT1664(auVar20);
-  if (fVar18 < 0.0) {
-    pXVar14 = Scr_GetAnims(psVar13,uVar8 & 0xffff);
-    XAnimGetAnimName(pXVar14,uVar16);
-    fVar18 = fVar19;
-    pcVar15 = va("Turn anim %s does not have code_move notetrack!");
-    Scr_Error(COM_ERR_3901,psVar13,pcVar15);
-    auVar20 = auVar23._0_16_;
-    fVar19 = fVar18;
+  pXVar12 = Scr_GetAnims(scrContext,uVar8 & 0xffff);
+  auVar18._0_4_ = XAnimGetNotetrackTime(pXVar12,animIndex,sVar10);
+  auVar18._4_60_ = extraout_var;
+  fVar14 = 1.0;
+  auVar20 = ZEXT1264(ZEXT812(0));
+  auVar15 = auVar18._0_16_;
+  auVar18 = ZEXT1664(auVar15);
+  if (fVar13 < 0.0) {
+    pXVar12 = Scr_GetAnims(scrContext,uVar8 & 0xffff);
+    XAnimGetAnimName(pXVar12,animIndex);
+    fVar13 = fVar14;
+    error = ::va("Turn anim %s does not have code_move notetrack!");
+    Scr_Error(COM_ERR_3901,scrContext,error);
+    auVar15 = auVar18._0_16_;
+    fVar14 = fVar13;
   }
-  auVar6 = vcmpss_avx(auVar20,auVar25._0_16_,1);
-  auVar20 = vblendvps_avx(auVar20,SUB6416(ZEXT464(0x3f19999a),0),auVar6);
-  if (fVar19 < fVar18) {
+  auVar6 = vcmpss_avx(auVar15,auVar20._0_16_,1);
+  auVar15 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f19999a),0),auVar6);
+  if (fVar14 < fVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1703,
                        ASSERT_TYPE_ASSERT,"(codeMoveTime <= 1.f)","%s");
   }
-  G_GetMoveDelta(psVar13,param_1,0.0,fVar18,&local_110);
-  G_LocalToWorldCoords(pgVar12,&local_110,&local_f0);
-  G_GetMoveDelta(psVar13,param_1,0.0,auVar20._0_4_,&local_100);
-  G_LocalToWorldCoords(pgVar12,&local_100,&local_120);
+  G_GetMoveDelta(scrContext,turnAnim,0.0,fVar13,&local_110);
+  G_LocalToWorldCoords(pSelf,&local_110,&local_f0);
+  G_GetMoveDelta(scrContext,turnAnim,0.0,auVar15._0_4_,&local_100);
+  G_LocalToWorldCoords(pSelf,&local_100,&local_120);
   pdVar9 = DVARBOOL_ai_debugTurns;
   paVar5 = this->m_pAI;
-  fVar18 = (pgVar12->r).currentOrigin.v[0];
-  fVar1 = (pgVar12->r).currentOrigin.v[1];
-  fVar2 = (pgVar12->r).currentOrigin.v[2];
+  fVar13 = (pSelf->r).currentOrigin.v[0];
+  fVar1 = (pSelf->r).currentOrigin.v[1];
+  fVar2 = (pSelf->r).currentOrigin.v[2];
   fVar3 = (paVar5->Physics).vWishDelta.v[0];
   fVar4 = (paVar5->Physics).vWishDelta.v[1];
-  fVar21 = (paVar5->Physics).vWishDelta.v[2];
-  fVar7 = param_2->v[0] - fVar18;
-  fVar21 = SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar21 * fVar21);
-  fVar3 = param_2->v[1] - fVar1;
-  fVar4 = param_2->v[2] - fVar2;
-  fVar26 = SQRT(fVar3 * fVar3 + fVar7 * fVar7 + fVar4 * fVar4);
-  auVar20 = vpcmpeqd_avx(ZEXT416(*(uint *)(paVar5->_padding_ + 0x74)),ZEXT416((uint)level.time));
-  auVar20 = vblendvps_avx(auVar25._0_16_,ZEXT416((uint)fVar21),auVar20);
-  if (fVar26 < auVar20._0_4_ + fVar19) {
+  fVar16 = (paVar5->Physics).vWishDelta.v[2];
+  fVar7 = corner->v[0] - fVar13;
+  fVar16 = SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar16 * fVar16);
+  fVar3 = corner->v[1] - fVar1;
+  fVar4 = corner->v[2] - fVar2;
+  fVar21 = SQRT(fVar3 * fVar3 + fVar7 * fVar7 + fVar4 * fVar4);
+  auVar15 = vpcmpeqd_avx(ZEXT416(*(uint *)(paVar5->_padding_ + 0x74)),ZEXT416((uint)::level.time));
+  auVar15 = vblendvps_avx(auVar20._0_16_,ZEXT416((uint)fVar16),auVar15);
+  if (fVar21 < auVar15._0_4_ + fVar14) {
 LAB_140c72975:
     bVar11 = true;
   }
   else {
-    fVar18 = local_120.v[0] - fVar18;
+    fVar13 = local_120.v[0] - fVar13;
     fVar1 = local_120.v[1] - fVar1;
     fVar2 = local_120.v[2] - fVar2;
-    fVar22 = fVar19 / fVar26;
-    fVar24 = SQRT(fVar1 * fVar1 + fVar18 * fVar18 + fVar2 * fVar2);
-    fVar19 = fVar19 / fVar24;
-    if (fVar26 - fVar21 <= fVar3 * fVar22 * fVar1 + fVar7 * fVar22 * fVar18 + fVar4 * fVar22 * fVar2
+    fVar17 = fVar14 / fVar21;
+    fVar19 = SQRT(fVar1 * fVar1 + fVar13 * fVar13 + fVar2 * fVar2);
+    fVar14 = fVar14 / fVar19;
+    if (fVar21 - fVar16 <= fVar3 * fVar17 * fVar1 + fVar7 * fVar17 * fVar13 + fVar4 * fVar17 * fVar2
        ) {
-      if (fVar24 * 0.5 <= fVar1 * fVar19 * fVar3 + fVar18 * fVar19 * fVar7 + fVar4 * fVar2 * fVar19)
+      if (fVar19 * 0.5 <= fVar1 * fVar14 * fVar3 + fVar13 * fVar14 * fVar7 + fVar4 * fVar2 * fVar14)
       {
         if (DVARBOOL_ai_debugTurns == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -21785,7 +21836,7 @@ LAB_140c72975:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugTurns);
         if ((pdVar9->current).enabled != false) {
-          G_DebugLineWithDuration(&(pgVar12->r).currentOrigin,&local_120,&colorTeal,0,10);
+          G_DebugLineWithDuration(&(pSelf->r).currentOrigin,&local_120,&colorTeal,0,10);
         }
         goto LAB_140c72975;
       }
@@ -21797,7 +21848,7 @@ LAB_140c72975:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugTurns);
       if ((pdVar9->current).enabled != false) {
-        pvVar17 = &colorRedHeat;
+        color = &colorRedHeat;
         goto LAB_140c728db;
       }
     }
@@ -21810,9 +21861,9 @@ LAB_140c72975:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugTurns);
       if ((pdVar9->current).enabled != false) {
-        pvVar17 = &colorOrangeHeat;
+        color = &colorOrangeHeat;
 LAB_140c728db:
-        G_DebugLineWithDuration(&(pgVar12->r).currentOrigin,&local_120,pvVar17,0,10);
+        G_DebugLineWithDuration(&(pSelf->r).currentOrigin,&local_120,color,0,10);
       }
     }
     bVar11 = false;
@@ -21852,9 +21903,9 @@ LAB_140c728db:
 
 bool __thiscall
 AIScriptedInterface::CalculateSharpTurnExitAnim
-          (AIScriptedInterface *this,int *param_1,uint param_2,scr_string_t param_3,
-          scr_string_t param_4,char *param_5,char *param_6,scr_anim_t *param_7,int *param_8,
-          int *param_9)
+          (AIScriptedInterface *this,int *angleIndices,uint angleIndexCount,scr_string_t animsetName
+          ,scr_string_t stateName,char *prefix,char *suffix,scr_anim_t *outAnim,int *outAngleIndex,
+          int *outAnimEntryIndex)
 
 {
   float fVar1;
@@ -21866,22 +21917,22 @@ AIScriptedInterface::CalculateSharpTurnExitAnim
   int iVar7;
   ai_scripted_t *paVar8;
   undefined1 auVar9 [16];
-  scr_anim_t sVar10;
-  scr_anim_t_u_0 sVar11;
-  bool bVar12;
-  scr_string_t sVar13;
-  longlong lVar14;
+  scr_anim_t anim;
+  scr_anim_t_u_0 sVar10;
+  bool bVar11;
+  scr_string_t sVar12;
+  longlong lVar13;
   AINavigator2D *this_00;
-  AreaHandle *pAVar15;
-  char *pcVar16;
-  scrContext_t *psVar17;
-  XAnim_s *pXVar18;
-  uint uVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
+  AreaHandle *rhs;
+  char *str;
+  scrContext_t *scrContext;
+  XAnim_s *anims;
+  uint uVar14;
+  float fVar15;
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [64];
   undefined1 auStackY_1d8 [32];
   ushort local_1a8;
   ushort uStack_1a6;
@@ -21909,74 +21960,74 @@ AIScriptedInterface::CalculateSharpTurnExitAnim
   
   local_158 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_180 = param_5;
-  local_188 = param_6;
-  local_168 = &param_7->field0_0x0;
-  local_160 = param_8;
-  local_170 = param_9;
-  local_1a0 = param_3;
-  lVar14 = (**(code **)(this->_padding_ + 0x70))();
+  local_180 = prefix;
+  local_188 = suffix;
+  local_168 = &outAnim->field0_0x0;
+  local_160 = outAngleIndex;
+  local_170 = outAnimEntryIndex;
+  local_1a0 = animsetName;
+  lVar13 = (**(code **)(this->_padding_ + 0x70))();
   local_f8[0] = "exit2";
   local_f8[1] = "exit3";
   local_f8[2] = "exit6";
-  uVar19 = 0;
+  uVar14 = 0;
   local_f8[3] = (char *)0x0;
   local_d8 = (undefined1  [16])0x0;
   local_c8 = "exit4";
   local_c0 = "exit1";
   local_b8 = 0;
-  local_178 = (vec3_t *)(lVar14 + 0x13c);
+  local_178 = (vec3_t *)(lVar13 + 0x13c);
   AngleVectors(local_178,&local_130,(vec3_t *)0x0,(vec3_t *)0x0);
   paVar8 = this->m_pAI;
   fVar1 = (paVar8->Physics).vVelocity.v[1];
   fVar2 = (paVar8->Physics).vVelocity.v[0];
   fVar3 = (paVar8->Physics).vVelocity.v[2];
-  if (param_9 == (int *)0x0) {
+  if (outAnimEntryIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x174c,
                        ASSERT_TYPE_ASSERT,"(outAnimEntryIndex)","%s");
   }
-  *param_9 = -1;
+  *outAnimEntryIndex = -1;
   paVar8 = this->m_pAI;
   fVar4 = (paVar8->Physics).vVelocity.v[1];
   fVar5 = (paVar8->Physics).vVelocity.v[0];
   fVar6 = (paVar8->Physics).vVelocity.v[2];
-  auVar22 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
-  auVar9 = vcmpss_avx(auVar22,ZEXT416(0x80000000),2);
-  auVar23 = ZEXT464(0x3f800000);
-  auVar9 = vblendvps_avx(auVar22,auVar23._0_16_,auVar9);
-  fVar20 = 1.0 / auVar9._0_4_;
+  auVar17 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+  auVar9 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
+  auVar18 = ZEXT464(0x3f800000);
+  auVar9 = vblendvps_avx(auVar17,auVar18._0_16_,auVar9);
+  fVar15 = 1.0 / auVar9._0_4_;
   if ((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < 1.0) ||
-     (fVar4 * fVar20 * local_130.v[1] + fVar5 * fVar20 * local_130.v[0] +
-      fVar6 * fVar20 * local_130.v[2] < 0.173)) {
+     (fVar4 * fVar15 * local_130.v[1] + fVar5 * fVar15 * local_130.v[0] +
+      fVar6 * fVar15 * local_130.v[2] < 0.173)) {
     Nav_GetPos((AINavigator *)paVar8->_padding_,&local_140);
     bfx::AreaHandle::AreaHandle(&local_198);
     this_00 = (AINavigator2D *)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
     if (this_00 != (AINavigator2D *)0x0) {
-      pAVar15 = AINavigator2D::GetCurArea(this_00);
-      bfx::AreaHandle::operator=(&local_198,pAVar15);
+      rhs = AINavigator2D::GetCurArea(this_00);
+      bfx::AreaHandle::operator=(&local_198,rhs);
     }
-    if (param_2 != 0) {
-      auVar24 = ZEXT1264(ZEXT812(0));
+    if (angleIndexCount != 0) {
+      auVar19 = ZEXT1264(ZEXT812(0));
       do {
-        iVar7 = *param_1;
+        iVar7 = *angleIndices;
         if (local_f8[iVar7] != (char *)0x0) {
-          pcVar16 = va("%s%s%s");
-          sVar13 = SL_FindString(pcVar16);
-          if ((sVar13 != 0) &&
-             ((**(code **)(this->_padding_ + 0x2b8))(this,&local_1a8,param_3,param_4),
+          str = ::va("%s%s%s");
+          sVar12 = SL_FindString(str);
+          if ((sVar12 != 0) &&
+             ((**(code **)(this->_padding_ + 0x2b8))(this,&local_1a8,animsetName,stateName),
              CONCAT44(uStack_1a4,CONCAT22(uStack_1a6,local_1a8)) != 0)) {
-            psVar17 = ScriptContext_Server();
-            sVar13 = scr_const.code_move;
-            pXVar18 = Scr_GetAnims(psVar17,(uint)uStack_1a6);
-            auVar21._0_4_ = XAnimGetNotetrackTime(pXVar18,(uint)local_1a8,sVar13);
-            auVar21._4_60_ = extraout_var;
-            auVar9 = vcmpss_avx(auVar24._0_16_,auVar21._0_16_,1);
-            auVar9 = vblendvps_avx(auVar23._0_16_,auVar21._0_16_,auVar9);
-            sVar10.field0_0x0._s_0.tree = uStack_1a6;
-            sVar10.field0_0x0._s_0.index = local_1a8;
-            sVar10.field0_0x0.linkPointer._4_4_ = uStack_1a4;
-            G_GetMoveDelta(psVar17,sVar10,auVar24._0_4_,auVar9._0_4_,&local_150);
+            scrContext = ScriptContext_Server();
+            sVar12 = scr_const.code_move;
+            anims = Scr_GetAnims(scrContext,(uint)uStack_1a6);
+            auVar16._0_4_ = XAnimGetNotetrackTime(anims,(uint)local_1a8,sVar12);
+            auVar16._4_60_ = extraout_var;
+            auVar9 = vcmpss_avx(auVar19._0_16_,auVar16._0_16_,1);
+            auVar9 = vblendvps_avx(auVar18._0_16_,auVar16._0_16_,auVar9);
+            anim.field0_0x0._s_0.tree = uStack_1a6;
+            anim.field0_0x0._s_0.index = local_1a8;
+            anim.field0_0x0.linkPointer._4_4_ = uStack_1a4;
+            G_GetMoveDelta(scrContext,anim,auVar19._0_4_,auVar9._0_4_,&local_150);
             AnglesToAxis(local_178,&local_120);
             fVar1 = local_150.v[0] * (float)local_120._4_4_;
             fVar2 = local_150.v[0] * (float)local_120._8_4_;
@@ -21989,22 +22040,22 @@ AIScriptedInterface::CalculateSharpTurnExitAnim
                  local_150.v[2] * (float)local_120._28_4_ + local_140.v[1];
             local_150.v[2] =
                  fVar2 + fVar3 + local_150.v[2] * (float)local_120._32_4_ + local_140.v[2];
-            bVar12 = MayMoveFromPointToPoint(this,&local_140,&local_198,&local_150,1,1);
-            param_3 = local_1a0;
-            if (bVar12) {
-              sVar11._s_0.tree = uStack_1a6;
-              sVar11._s_0.index = local_1a8;
-              sVar11.linkPointer._4_4_ = uStack_1a4;
-              *local_168 = sVar11;
+            bVar11 = MayMoveFromPointToPoint(this,&local_140,&local_198,&local_150,1,1);
+            animsetName = local_1a0;
+            if (bVar11) {
+              sVar10._s_0.tree = uStack_1a6;
+              sVar10._s_0.index = local_1a8;
+              sVar10.linkPointer._4_4_ = uStack_1a4;
+              *local_168 = sVar10;
               *local_160 = iVar7;
               bfx::AreaHandle::~AreaHandle(&local_198);
               return true;
             }
           }
         }
-        uVar19 = uVar19 + 1;
-        param_1 = param_1 + 1;
-      } while (uVar19 < param_2);
+        uVar14 = uVar14 + 1;
+        angleIndices = angleIndices + 1;
+      } while (uVar14 < angleIndexCount);
     }
     bfx::AreaHandle::~AreaHandle(&local_198);
   }
@@ -22038,18 +22089,19 @@ AIScriptedInterface::CalculateSharpTurnExitAnim
 
 bool __thiscall
 AIScriptedInterface::CalculateSharpTurnAnim
-          (AIScriptedInterface *this,uint param_1,int *param_2,scr_string_t param_3,
-          scr_string_t param_4,vec3_t *param_5,vec3_t *param_6,char *param_7,char *param_8,
-          char *param_9,scr_anim_t *param_10,int *param_11,int *param_12)
+          (AIScriptedInterface *this,uint angleIndexCount,int *angleIndices,scr_string_t animsetName
+          ,scr_string_t stateName,vec3_t *corner,vec3_t *nextPathPoint,char *footPrefix,
+          char *optionalPrefix,char *optionalSuffix,scr_anim_t *outAnim,int *outAngleIndex,
+          int *outAnimEntryIndex)
 
 {
   uint uVar1;
-  undefined8 uVar2;
-  bool bVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  char *pcVar6;
-  uint uVar7;
+  undefined8 s1;
+  bool bVar2;
+  scr_string_t sVar3;
+  int iVar4;
+  char *pcVar5;
+  uint uVar6;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   uint local_b8;
@@ -22065,23 +22117,23 @@ AIScriptedInterface::CalculateSharpTurnAnim
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_88 = param_9;
-  local_80 = &param_10->field0_0x0;
-  local_78 = (uint *)param_11;
-  local_70 = param_12;
-  local_c8._0_8_ = param_7;
-  local_b8 = param_1;
-  if (param_2 == (int *)0x0) {
+  local_88 = optionalSuffix;
+  local_80 = &outAnim->field0_0x0;
+  local_78 = (uint *)outAngleIndex;
+  local_70 = outAnimEntryIndex;
+  local_c8._0_8_ = footPrefix;
+  local_b8 = angleIndexCount;
+  if (angleIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1787,
                        ASSERT_TYPE_ASSERT,"(angleIndices)","%s");
   }
-  if (param_7 == (char *)0x0) {
+  if (footPrefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1788,
                        ASSERT_TYPE_ASSERT,"(footPrefix)","%s");
   }
-  uVar7 = 0;
+  uVar6 = 0;
   local_68[8] = 2;
   local_68[0] = 2;
   local_68[1] = 3;
@@ -22091,10 +22143,10 @@ AIScriptedInterface::CalculateSharpTurnAnim
   local_68[5] = 7;
   local_68[6] = 4;
   local_68[7] = 1;
-  if (param_1 != 0) {
+  if (angleIndexCount != 0) {
     do {
-      uVar2 = local_c8._0_8_;
-      uVar1 = *param_2;
+      s1 = local_c8._0_8_;
+      uVar1 = *angleIndices;
       if ((2 < uVar1) && (2 < uVar1 - 6)) {
         return false;
       }
@@ -22103,17 +22155,17 @@ AIScriptedInterface::CalculateSharpTurnAnim
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1796,
                            ASSERT_TYPE_ASSERT,"(keyPadDirection[angleIndex] > 0)","%s");
       }
-      pcVar6 = va("%s%d%s");
-      sVar4 = SL_FindString(pcVar6);
-      if ((sVar4 != 0) &&
-         ((**(code **)(this->_padding_ + 0x2b8))(this,&local_a8,param_3,param_4),
+      pcVar5 = ::va("%s%d%s");
+      sVar3 = SL_FindString(pcVar5);
+      if ((sVar3 != 0) &&
+         ((**(code **)(this->_padding_ + 0x2b8))(this,&local_a8,animsetName,stateName),
          local_a8._0_8_ != 0)) {
-        local_c8._0_8_ = *(undefined8 *)param_6;
-        local_c8.v[2] = param_6->v[2];
-        local_98._0_8_ = *(undefined8 *)param_5;
-        local_98.v[2] = param_5->v[2];
-        bVar3 = CanDoTurnAnim(this,(scr_anim_t)local_a8._0_8_,&local_98,&local_c8);
-        if (!bVar3) {
+        local_c8._0_8_ = *(undefined8 *)nextPathPoint;
+        local_c8.v[2] = nextPathPoint->v[2];
+        local_98._0_8_ = *(undefined8 *)corner;
+        local_98.v[2] = corner->v[2];
+        bVar2 = CanDoTurnAnim(this,(scr_anim_t)local_a8._0_8_,&local_98,&local_c8);
+        if (!bVar2) {
           return false;
         }
         local_80->linkPointer = local_a8._0_8_;
@@ -22124,19 +22176,19 @@ AIScriptedInterface::CalculateSharpTurnAnim
         *local_70 = local_b4;
         return true;
       }
-      if (((param_8 != (char *)0x0) && (*param_8 != '\0')) &&
-         (iVar5 = I_stricmp(param_8,(char *)uVar2), iVar5 != 0)) {
-        pcVar6 = va("%s%d%s");
-        sVar4 = SL_FindString(pcVar6);
-        if ((sVar4 != 0) &&
-           ((**(code **)(this->_padding_ + 0x2b8))(this,&local_98,param_3,param_4),
+      if (((optionalPrefix != (char *)0x0) && (*optionalPrefix != '\0')) &&
+         (iVar4 = I_stricmp(optionalPrefix,(char *)s1), iVar4 != 0)) {
+        pcVar5 = ::va("%s%d%s");
+        sVar3 = SL_FindString(pcVar5);
+        if ((sVar3 != 0) &&
+           ((**(code **)(this->_padding_ + 0x2b8))(this,&local_98,animsetName,stateName),
            local_98._0_8_ != 0)) {
-          local_c8._0_8_ = *(undefined8 *)param_6;
-          local_c8.v[2] = param_6->v[2];
-          local_a8._0_8_ = *(undefined8 *)param_5;
-          local_a8.v[2] = param_5->v[2];
-          bVar3 = CanDoTurnAnim(this,(scr_anim_t)local_98._0_8_,&local_a8,&local_c8);
-          if (!bVar3) {
+          local_c8._0_8_ = *(undefined8 *)nextPathPoint;
+          local_c8.v[2] = nextPathPoint->v[2];
+          local_a8._0_8_ = *(undefined8 *)corner;
+          local_a8.v[2] = corner->v[2];
+          bVar2 = CanDoTurnAnim(this,(scr_anim_t)local_98._0_8_,&local_a8,&local_c8);
+          if (!bVar2) {
             return false;
           }
           local_80->linkPointer = local_98._0_8_;
@@ -22148,9 +22200,9 @@ AIScriptedInterface::CalculateSharpTurnAnim
           return true;
         }
       }
-      uVar7 = uVar7 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar7 < local_b8);
+      uVar6 = uVar6 + 1;
+      angleIndices = angleIndices + 1;
+    } while (uVar6 < local_b8);
   }
   return false;
 }
@@ -22183,12 +22235,12 @@ AIScriptedInterface::CalculateSharpTurnAnim
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CalcSharpTurnAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CalcSharpTurnAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -22197,14 +22249,14 @@ void __cdecl AICallback_OnScrCmd_CalcSharpTurnAnim(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(this,param_1);
+  AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(this,scrContext);
   return;
 }
 
@@ -22238,19 +22290,19 @@ void __cdecl AICallback_OnScrCmd_CalcSharpTurnAnim(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   VariableType VVar3;
   bool bVar4;
-  scr_string_t sVar5;
-  scr_string_t sVar6;
-  char *pcVar7;
-  char *pcVar8;
-  char *pcVar9;
-  float fVar10;
+  scr_string_t animsetName;
+  scr_string_t stateName;
+  char *footPrefix;
+  char *prefix;
+  char *suffix;
+  float threshold;
   undefined1 auStackY_158 [32];
   int local_e8;
   uint local_e4;
@@ -22267,23 +22319,23 @@ AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(AIScriptedInterface *this,scrCon
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
   local_e0 = (**(code **)(this->_padding_ + 0x70))();
-  sVar5 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  sVar6 = Scr_GetConstString(param_1,0);
-  Scr_GetVector(param_1,1,&local_98);
-  Scr_GetVector(param_1,2,&local_a8);
-  fVar10 = Scr_GetFloat(param_1,3);
-  pcVar7 = Scr_GetString(param_1,4);
-  VVar3 = Scr_GetType(param_1,5);
-  pcVar9 = "";
+  animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  stateName = Scr_GetConstString(scrContext,0);
+  Scr_GetVector(scrContext,1,&local_98);
+  Scr_GetVector(scrContext,2,&local_a8);
+  threshold = Scr_GetFloat(scrContext,3);
+  footPrefix = Scr_GetString(scrContext,4);
+  VVar3 = Scr_GetType(scrContext,5);
+  suffix = "";
   if (VVar3 == VAR_UNDEFINED) {
-    pcVar8 = "";
+    prefix = "";
   }
   else {
-    pcVar8 = Scr_GetString(param_1,5);
+    prefix = Scr_GetString(scrContext,5);
   }
-  VVar3 = Scr_GetType(param_1,6);
+  VVar3 = Scr_GetType(scrContext,6);
   if (VVar3 != VAR_UNDEFINED) {
-    pcVar9 = Scr_GetString(param_1,6);
+    suffix = Scr_GetString(scrContext,6);
   }
   local_88.v[0] = local_a8.v[0] - local_98.v[0];
   local_88.v[1] = local_a8.v[1] - local_98.v[1];
@@ -22293,32 +22345,32 @@ AIScriptedInterface::OnScrCmd_CalcSharpTurnAnim(AIScriptedInterface *this,scrCon
   auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
   local_e4 = 0;
   local_e8 = -1;
-  G_GetAngleIndices((fVar1 - auVar2._0_4_) * 360.0,fVar10,local_68,&local_e4);
+  G_GetAngleIndices((fVar1 - auVar2._0_4_) * 360.0,threshold,local_68,&local_e4);
   bVar4 = CalculateSharpTurnExitAnim
-                    (this,local_68,local_e4,sVar5,sVar6,pcVar8,pcVar9,local_d8,(int *)&local_e0,
-                     &local_e8);
+                    (this,local_68,local_e4,animsetName,stateName,prefix,suffix,local_d8,
+                     (int *)&local_e0,&local_e8);
   if (bVar4) {
-    Scr_MakeArray(param_1);
+    Scr_MakeArray(scrContext);
   }
   else {
     local_c8.v[2] = local_a8.v[2];
     local_b8.v[2] = local_98.v[2];
     bVar4 = CalculateSharpTurnAnim
-                      (this,local_e4,local_68,sVar5,sVar6,&local_b8,&local_c8,pcVar7,pcVar8,pcVar9,
-                       local_d8,(int *)&local_e0,&local_e8);
-    Scr_MakeArray(param_1);
+                      (this,local_e4,local_68,animsetName,stateName,&local_b8,&local_c8,footPrefix,
+                       prefix,suffix,local_d8,(int *)&local_e0,&local_e8);
+    Scr_MakeArray(scrContext);
     if (!bVar4) {
-      Scr_AddUndefined(param_1);
-      Scr_AddArray(param_1);
-      Scr_AddUndefined(param_1);
+      Scr_AddUndefined(scrContext);
+      Scr_AddArray(scrContext);
+      Scr_AddUndefined(scrContext);
       goto LAB_140c75b27;
     }
   }
-  Scr_AddInt(param_1,local_e8);
-  Scr_AddArray(param_1);
-  Scr_AddInt(param_1,(int)local_e0);
+  Scr_AddInt(scrContext,local_e8);
+  Scr_AddArray(scrContext);
+  Scr_AddInt(scrContext,(int)local_e0);
 LAB_140c75b27:
-  Scr_AddArray(param_1);
+  Scr_AddArray(scrContext);
   return;
 }
 
@@ -22350,8 +22402,8 @@ LAB_140c75b27:
 
 scr_anim_t __thiscall
 AIScriptedInterface::CalculateStopAnim
-          (AIScriptedInterface *this,int param_1,scr_string_t param_2,scr_string_t param_3,
-          char *param_4,char *param_5,char *param_6,int *param_7)
+          (AIScriptedInterface *this,int angleIndex,scr_string_t animsetName,scr_string_t stateName,
+          char *footPrefix,char *optionalPrefix,char *speedString,int *outAnimEntryIndex)
 
 {
   dvar_t *pdVar1;
@@ -22367,17 +22419,17 @@ AIScriptedInterface::CalculateStopAnim
   ulonglong local_40;
   
   sVar4.linkPointer._4_4_ = in_register_00000014;
-  sVar4._s_0 = (scr_anim_t_u_0_s_0)param_1;
+  sVar4._s_0 = (scr_anim_t_u_0_s_0)angleIndex;
   local_d8[1] = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
   local_e0 = in_stack_00000048;
   Sys_ProfBeginNamedEvent(0xff808080,"CalculateStopAnim");
-  if (keyPadDirection[(int)param_2] < 1) {
+  if (keyPadDirection[(int)animsetName] < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x181f,
                        ASSERT_TYPE_ASSERT,"(keyPadDirection[angleIndex] > 0)","%s");
   }
-  if ((param_7 == (int *)0x0) || ((char)*param_7 == '\0')) {
+  if ((outAnimEntryIndex == (int *)0x0) || ((char)*outAnimEntryIndex == '\0')) {
     Com_sprintf(local_c8,0x80,"%s%d%s");
   }
   else {
@@ -22385,7 +22437,8 @@ AIScriptedInterface::CalculateStopAnim
   }
   sVar3 = SL_FindString(local_c8);
   if ((sVar3 != 0) &&
-     ((**(code **)(this->_padding_ + 0x2b8))(this,local_d8,param_3,(ulonglong)param_4 & 0xffffffff),
+     ((**(code **)(this->_padding_ + 0x2b8))
+                (this,local_d8,stateName,(ulonglong)footPrefix & 0xffffffff),
      pdVar1 = DCONST_DVARBOOL_ai_showArrivalCalcInfo, local_d8[0] != 0)) {
     if (DCONST_DVARBOOL_ai_showArrivalCalcInfo != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_showArrivalCalcInfo);
@@ -22400,8 +22453,8 @@ AIScriptedInterface::CalculateStopAnim
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  if ((param_6 != (char *)0x0) && (param_6 != param_5)) {
-    if ((param_7 == (int *)0x0) || ((char)*param_7 == '\0')) {
+  if ((speedString != (char *)0x0) && (speedString != optionalPrefix)) {
+    if ((outAnimEntryIndex == (int *)0x0) || ((char)*outAnimEntryIndex == '\0')) {
       Com_sprintf(local_c8,0x80,"%s%d%s");
     }
     else {
@@ -22410,7 +22463,7 @@ AIScriptedInterface::CalculateStopAnim
     sVar3 = SL_FindString(local_c8);
     if ((sVar3 != 0) &&
        ((**(code **)(this->_padding_ + 0x2b8))
-                  (this,&local_e0,param_3,(ulonglong)param_4 & 0xffffffff), local_e0 != 0)) {
+                  (this,&local_e0,stateName,(ulonglong)footPrefix & 0xffffffff), local_e0 != 0)) {
       bVar2 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_ai_showArrivalCalcInfo,"ai_showArrivalCalcInfo");
       if (bVar2) {
@@ -22434,7 +22487,7 @@ AIScriptedInterface::CalculateStopAnim
 
 void __cdecl
 AIScriptedInterface::CalcAnimStartPos
-          (vec3_t *param_1,float param_2,vec3_t *param_3,float param_4,vec3_t *param_5)
+          (vec3_t *stopPos,float stopYaw,vec3_t *animDelta,float animAngleDelta,vec3_t *outPos)
 
 {
   float fVar1;
@@ -22447,30 +22500,27 @@ AIScriptedInterface::CalcAnimStartPos
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_68.v[1] = param_2 - param_4;
+  local_68.v[1] = stopYaw - animAngleDelta;
   local_68.v[0] = 0.0;
   local_68.v[2] = 0.0;
   AnglesToAxis(&local_68,&local_58);
-  if (param_3 == &local_30) {
+  if (animDelta == &local_30) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
-  param_5->v[0] =
-       param_1->v[0] -
-       (fVar2 * (float)local_58._0_4_ + fVar1 * (float)local_58._12_4_ +
-       fVar3 * (float)local_58._24_4_);
-  param_5->v[1] =
-       param_1->v[1] -
-       (fVar2 * (float)local_58._4_4_ + fVar1 * (float)local_58._16_4_ +
-       fVar3 * (float)local_58._28_4_);
-  param_5->v[2] =
-       param_1->v[2] -
-       (fVar2 * (float)local_58._8_4_ + fVar1 * (float)local_58._20_4_ +
-       fVar3 * (float)local_58._32_4_);
+  fVar1 = animDelta->v[1];
+  fVar2 = animDelta->v[0];
+  fVar3 = animDelta->v[2];
+  outPos->v[0] = stopPos->v[0] -
+                 (fVar2 * (float)local_58._0_4_ + fVar1 * (float)local_58._12_4_ +
+                 fVar3 * (float)local_58._24_4_);
+  outPos->v[1] = stopPos->v[1] -
+                 (fVar2 * (float)local_58._4_4_ + fVar1 * (float)local_58._16_4_ +
+                 fVar3 * (float)local_58._28_4_);
+  outPos->v[2] = stopPos->v[2] -
+                 (fVar2 * (float)local_58._8_4_ + fVar1 * (float)local_58._20_4_ +
+                 fVar3 * (float)local_58._32_4_);
   return;
 }
 
@@ -22501,8 +22551,8 @@ AIScriptedInterface::CalcAnimStartPos
 
 bool __thiscall
 AIScriptedInterface::SetupMotionWarpForTurn
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4
-          ,float param_5)
+          (AIScriptedInterface *this,vec3_t *corner,vec3_t *nextPathPoint,
+          vec3_t *turnStartAnimTranslation,vec3_t *turnStartAnimRot,float turnStartSecs)
 
 {
   longlong lVar1;
@@ -22536,9 +22586,9 @@ AIScriptedInterface::SetupMotionWarpForTurn
                        ASSERT_TYPE_ASSERT,"(m_pAI->pNavigator)","%s");
   }
   lVar1 = this->m_pAI->_padding_;
-  fVar11 = param_1->v[0] - *(float *)(lVar1 + 0x130);
-  auVar7 = ZEXT464((uint)(param_1->v[2] - *(float *)(lVar1 + 0x138)));
-  fVar10 = param_1->v[1] - *(float *)(lVar1 + 0x134);
+  fVar11 = corner->v[0] - *(float *)(lVar1 + 0x130);
+  auVar7 = ZEXT464((uint)(corner->v[2] - *(float *)(lVar1 + 0x138)));
+  fVar10 = corner->v[1] - *(float *)(lVar1 + 0x134);
   bVar5 = (**(code **)(this->_padding_ + 0x18))();
   auVar4 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
   auVar8._0_12_ = ZEXT812(0);
@@ -22550,15 +22600,15 @@ AIScriptedInterface::SetupMotionWarpForTurn
   if (auVar9._0_4_ <=
       fVar10 * local_110.v[1] + fVar11 * local_110.v[0] + auVar7._0_4_ * local_110.v[2]) {
     AnglesToQuat((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_120);
-    QuatTransform(&local_120,param_3,&local_130);
+    QuatTransform(&local_120,turnStartAnimTranslation,&local_130);
     lVar1 = this->m_pAI->_padding_;
     local_100 = local_130.v[0] + *(float *)(lVar1 + 0x130);
     local_fc = local_130.v[1] + *(float *)(lVar1 + 0x134);
     local_f8 = local_130.v[2] + *(float *)(lVar1 + 0x138);
     plVar2 = (longlong *)this->m_pAI->_padding_;
-    cVar6 = (**(code **)(*plVar2 + 0x128))(plVar2,&local_100,param_2);
+    cVar6 = (**(code **)(*plVar2 + 0x128))(plVar2,&local_100,nextPathPoint);
     if (cVar6 == '\0') {
-      AnglesToQuat(param_4,&local_e0);
+      AnglesToQuat(turnStartAnimRot,&local_e0);
       local_d0.v[0] =
            (local_e0.v[0] * local_120.v[3] + local_120.v[0] * local_e0.v[3] +
            local_e0.v[1] * local_120.v[2]) - local_e0.v[2] * local_120.v[1];
@@ -22572,13 +22622,13 @@ AIScriptedInterface::SetupMotionWarpForTurn
            ((local_120.v[3] * local_e0.v[3] - local_e0.v[0] * local_120.v[0]) -
            local_120.v[1] * local_e0.v[1]) - local_e0.v[2] * local_120.v[2];
       QuatToAngles(&local_d0,&local_c0);
-      local_f0.v[0] = param_1->v[0] - local_130.v[0];
-      local_f0.v[1] = param_1->v[1] - local_130.v[1];
-      local_f0.v[2] = param_1->v[2] - local_130.v[2];
+      local_f0.v[0] = corner->v[0] - local_130.v[0];
+      local_f0.v[1] = corner->v[1] - local_130.v[1];
+      local_f0.v[2] = corner->v[2] - local_130.v[2];
       psVar3 = (short *)this->m_pAI->_padding_;
       G_MotionWarp_StartWithAnim
-                ((int)*psVar3,&local_f0,(vec3_t *)(psVar3 + 0x9e),param_1,&local_c0,
-                 (int)(param_5 * 1000.0));
+                ((int)*psVar3,&local_f0,(vec3_t *)(psVar3 + 0x9e),corner,&local_c0,
+                 (int)(turnStartSecs * 1000.0));
       return true;
     }
   }
@@ -22589,10 +22639,10 @@ AIScriptedInterface::SetupMotionWarpForTurn
 // 140C73DF0  DebugArrivalsOnActor  (game/ai/ai_scr.cpp:6317)
 // global DVARSTR_debug_arrivals 14a626d00 HighGlobal dvar_t * (8)
 
-bool __cdecl DebugArrivalsOnActor(int param_1)
+bool __cdecl DebugArrivalsOnActor(int entnum)
 
 {
-  char *_Str;
+  char *s0;
   dvar_t *pdVar1;
   int iVar2;
   
@@ -22603,13 +22653,13 @@ bool __cdecl DebugArrivalsOnActor(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARSTR_debug_arrivals);
-  _Str = (pdVar1->current).string;
-  iVar2 = I_strcmp(_Str,"off");
+  s0 = (pdVar1->current).string;
+  iVar2 = I_strcmp(s0,"off");
   if (iVar2 == 0) {
     return false;
   }
-  iVar2 = I_strcmp(_Str,"on");
-  if ((iVar2 != 0) && (iVar2 = atoi(_Str), iVar2 != param_1)) {
+  iVar2 = I_strcmp(s0,"on");
+  if ((iVar2 != 0) && (iVar2 = atoi(s0), iVar2 != entnum)) {
     return false;
   }
   return true;
@@ -22635,7 +22685,7 @@ bool __cdecl DebugArrivalsOnActor(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DebugArrivalPosition(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl DebugArrivalPosition(gentity_s *pEnt,vec3_t *goalOrigin,vec3_t *arrivalAngles)
 
 {
   bool bVar1;
@@ -22646,19 +22696,19 @@ void __cdecl DebugArrivalPosition(gentity_s *param_1,vec3_t *param_2,vec3_t *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar1 = DebugArrivalsOnActor((int)(param_1->s).number);
+  bVar1 = DebugArrivalsOnActor((int)(pEnt->s).number);
   if (bVar1) {
-    AngleVectors(param_3,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
+    AngleVectors(arrivalAngles,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
     local_28._0_8_ = 0x3ecccccd3f800000;
     local_28._8_8_ = 0x3f80000000000000;
-    local_48.v[0] = local_38.v[0] * 16.0 + param_2->v[0];
-    local_48.v[1] = local_38.v[1] * 16.0 + param_2->v[1];
-    local_48.v[2] = local_38.v[2] * 16.0 + param_2->v[2];
-    G_DebugLineWithDuration(param_2,&local_48,&local_28,0,1);
-    local_48.v[0] = param_2->v[0];
-    local_48.v[1] = param_2->v[1];
-    local_48.v[2] = param_2->v[2] + 64.0;
-    G_DebugLineWithDuration(param_2,&local_48,&local_28,0,1);
+    local_48.v[0] = local_38.v[0] * 16.0 + goalOrigin->v[0];
+    local_48.v[1] = local_38.v[1] * 16.0 + goalOrigin->v[1];
+    local_48.v[2] = local_38.v[2] * 16.0 + goalOrigin->v[2];
+    G_DebugLineWithDuration(goalOrigin,&local_48,&local_28,0,1);
+    local_48.v[0] = goalOrigin->v[0];
+    local_48.v[1] = goalOrigin->v[1];
+    local_48.v[2] = goalOrigin->v[2] + 64.0;
+    G_DebugLineWithDuration(goalOrigin,&local_48,&local_28,0,1);
   }
   return;
 }
@@ -22692,12 +22742,12 @@ void __cdecl DebugArrivalPosition(gentity_s *param_1,vec3_t *param_2,vec3_t *par
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_PreCalcShouldStartArrival(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_PreCalcShouldStartArrival(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -22706,14 +22756,14 @@ AICallback_OnScrCmd_PreCalcShouldStartArrival(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival(this,param_1);
+  AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival(this,scrContext);
   return;
 }
 
@@ -22749,7 +22799,7 @@ AICallback_OnScrCmd_PreCalcShouldStartArrival(scrContext_t *param_1,scr_entref_t
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -22757,10 +22807,10 @@ AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival
   ai_scripted_t *paVar3;
   float fVar4;
   bool bVar5;
-  scr_string_t sVar6;
-  int iVar7;
+  scr_string_t thresholdName;
+  int iVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStack_68 [32];
   vec3_t local_48;
   ulonglong local_38;
@@ -22770,33 +22820,33 @@ AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival
   if (bVar5) {
     AICommonInterface::GetPathFinalGoal((AICommonInterface *)this,&local_48);
     lVar2 = this->m_pAI->_padding_;
-    fVar8 = local_48.v[0] - *(float *)(lVar2 + 0x130);
-    fVar9 = local_48.v[1] - *(float *)(lVar2 + 0x134);
+    fVar7 = local_48.v[0] - *(float *)(lVar2 + 0x130);
+    fVar8 = local_48.v[1] - *(float *)(lVar2 + 0x134);
     fVar4 = local_48.v[2] - *(float *)(lVar2 + 0x138);
-    fVar8 = fVar9 * fVar9 + fVar8 * fVar8 + fVar4 * fVar4;
-    if (fVar8 <= 65536.0) {
+    fVar7 = fVar8 * fVar8 + fVar7 * fVar7 + fVar4 * fVar4;
+    if (fVar7 <= 65536.0) {
       GetDefaultSpeed(this);
-      Scr_MakeArray(param_1);
+      Scr_MakeArray(scrContext);
       paVar3 = this->m_pAI;
       if (((paVar3->unitType == AI_UNITTYPE_SOLDIER) || (paVar3->unitType == AI_UNITTYPE_JUGGERNAUT)
           ) && ((paVar3->blackboard).m_MoveType == scr_const.combat)) {
-        fVar9 = (paVar3->Physics).vVelocity.v[0];
+        fVar8 = (paVar3->Physics).vVelocity.v[0];
         fVar4 = (paVar3->Physics).vVelocity.v[1];
         fVar1 = (paVar3->Physics).vVelocity.v[2];
-        fVar8 = SQRT(fVar8);
-        fVar9 = SQRT(fVar9 * fVar9 + fVar4 * fVar4 + fVar1 * fVar1);
-        if ((64.0 <= fVar8) && (fVar8 <= 110.0)) {
-          fVar8 = (fVar8 - 64.0) * 0.02173913;
-          fVar9 = (1.0 - fVar8) * (paVar3->animData).desiredSpeed + fVar8 * fVar9;
+        fVar7 = SQRT(fVar7);
+        fVar8 = SQRT(fVar8 * fVar8 + fVar4 * fVar4 + fVar1 * fVar1);
+        if ((64.0 <= fVar7) && (fVar7 <= 110.0)) {
+          fVar7 = (fVar7 - 64.0) * 0.02173913;
+          fVar8 = (1.0 - fVar7) * (paVar3->animData).desiredSpeed + fVar7 * fVar8;
         }
-        Scr_AddFloat(param_1,fVar9);
-        Scr_AddArrayStringIndexed(param_1,scr_const.desiredspeed);
-        sVar6 = GetNearestSpeedThresholdString(this->m_pAI->baseArchetype,fVar9);
-        iVar7 = GetAnimSpeedThresholdValue(this->m_pAI->baseArchetype,sVar6);
-        Scr_AddFloat(param_1,(float)iVar7);
-        Scr_AddArrayStringIndexed(param_1,scr_const.targetspeed);
-        Scr_AddConstString(param_1,sVar6);
-        Scr_AddArrayStringIndexed(param_1,scr_const.speed);
+        Scr_AddFloat(scrContext,fVar8);
+        Scr_AddArrayStringIndexed(scrContext,scr_const.desiredspeed);
+        thresholdName = GetNearestSpeedThresholdString(this->m_pAI->baseArchetype,fVar8);
+        iVar6 = GetAnimSpeedThresholdValue(this->m_pAI->baseArchetype,thresholdName);
+        Scr_AddFloat(scrContext,(float)iVar6);
+        Scr_AddArrayStringIndexed(scrContext,scr_const.targetspeed);
+        Scr_AddConstString(scrContext,thresholdName);
+        Scr_AddArrayStringIndexed(scrContext,scr_const.speed);
       }
     }
   }
@@ -22827,57 +22877,58 @@ AIScriptedInterface::OnScrCmd_PreCalcShouldStartArrival
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PushStopDataToScript(scrContext_t *param_1,gentity_s *param_2,AIAnimStopData *param_3)
+void __cdecl
+PushStopDataToScript(scrContext_t *scrContext,gentity_s *pEnt,AIAnimStopData *pStopData)
 
 {
   nav_space_s *pnVar1;
   uint uVar2;
   int iVar3;
   AINavigator *pAVar4;
-  scrContext_t *psVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
+  scrContext_t *scrContext_00;
+  char *error;
+  gentity_s *pgVar5;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1914,
                        ASSERT_TYPE_ASSERT,"( pEnt )","%s");
   }
-  if (param_3 == (AIAnimStopData *)0x0) {
+  if (pStopData == (AIAnimStopData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1915,
                        ASSERT_TYPE_ASSERT,"( pStopData )","%s");
   }
-  Scr_MakeStruct(param_1);
-  Scr_AddInt(param_1,param_3->stopAnimIndex);
+  Scr_MakeStruct(scrContext);
+  Scr_AddInt(scrContext,pStopData->stopAnimIndex);
   uVar2 = SL_GetCanonicalString("stopanim");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddInt(param_1,param_3->angleIndex);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddInt(scrContext,pStopData->angleIndex);
   uVar2 = SL_GetCanonicalString("angleindex");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddVector(param_1,(param_3->startPos).v);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddVector(scrContext,(pStopData->startPos).v);
   uVar2 = SL_GetCanonicalString("startpos");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddFloat(param_1,param_3->angleDelta);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddFloat(scrContext,pStopData->angleDelta);
   uVar2 = SL_GetCanonicalString("angledelta");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddVector(param_1,(param_3->angles).v);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddVector(scrContext,(pStopData->angles).v);
   uVar2 = SL_GetCanonicalString("angles");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddVector(param_1,(param_3->finalAngles).v);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddVector(scrContext,(pStopData->finalAngles).v);
   uVar2 = SL_GetCanonicalString("finalangles");
-  Scr_AddStructField(param_1,uVar2);
-  Scr_AddVector(param_1,(param_3->moveDelta).v);
+  Scr_AddStructField(scrContext,uVar2);
+  Scr_AddVector(scrContext,(pStopData->moveDelta).v);
   uVar2 = SL_GetCanonicalString("movedelta");
-  Scr_AddStructField(param_1,uVar2);
-  pAVar4 = Nav_GetNavigator(param_2);
+  Scr_AddStructField(scrContext,uVar2);
+  pAVar4 = Nav_GetNavigator(pEnt);
   pnVar1 = pAVar4->m_pSpace;
   if (pnVar1->parentEntNum != 0x7ff) {
     iVar3 = G_IsEntityInUse(pnVar1->parentEntNum);
     if (iVar3 == 0) {
-      psVar5 = ScriptContext_Server();
-      pcVar6 = va("GetNavSpaceEnt : Space has invalid parent ent %d.");
-      Scr_Error(COM_ERR_3903,psVar5,pcVar6);
+      scrContext_00 = ScriptContext_Server();
+      error = va("GetNavSpaceEnt : Space has invalid parent ent %d.");
+      Scr_Error(COM_ERR_3903,scrContext_00,error);
     }
     if (0x7ff < (uint)pnVar1->parentEntNum) {
                     /* WARNING: Subroutine does not return */
@@ -22886,14 +22937,14 @@ void __cdecl PushStopDataToScript(scrContext_t *param_1,gentity_s *param_2,AIAni
                          "(unsigned)( pSpace->parentEntNum ) < (unsigned)( ( 2048 ) )",
                          "pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pgVar7 = g_entities + pnVar1->parentEntNum;
-    if (pgVar7 != (gentity_s *)0x0) {
-      Scr_AddVector(param_1,(pgVar7->r).currentOrigin.v);
+    pgVar5 = g_entities + pnVar1->parentEntNum;
+    if (pgVar5 != (gentity_s *)0x0) {
+      Scr_AddVector(scrContext,(pgVar5->r).currentOrigin.v);
       uVar2 = SL_GetCanonicalString("parentpos");
-      Scr_AddStructField(param_1,uVar2);
-      Scr_AddVector(param_1,(pgVar7->r).currentAngles.v);
+      Scr_AddStructField(scrContext,uVar2);
+      Scr_AddVector(scrContext,(pgVar5->r).currentAngles.v);
       uVar2 = SL_GetCanonicalString("parentangles");
-      Scr_AddStructField(param_1,uVar2);
+      Scr_AddStructField(scrContext,uVar2);
     }
   }
   return;
@@ -22927,12 +22978,12 @@ void __cdecl PushStopDataToScript(scrContext_t *param_1,gentity_s *param_2,AIAni
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CalcStopData(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CalcStopData(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -22941,14 +22992,14 @@ void __cdecl AICallback_OnScrCmd_CalcStopData(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CalcStopData(this,param_1);
+  AIScriptedInterface::OnScrCmd_CalcStopData(this,scrContext);
   return;
 }
 
@@ -22983,7 +23034,7 @@ void __cdecl AICallback_OnScrCmd_CalcStopData(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong *plVar1;
@@ -22993,15 +23044,15 @@ AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_
   scr_string_t sVar5;
   scr_string_t sVar6;
   uint uVar7;
-  gentity_s *pgVar8;
-  char *pcVar9;
-  char *pcVar10;
-  char *pcVar11;
-  vec3_t *pvVar12;
-  bool bVar13;
-  bool bVar14;
-  float fVar15;
-  float fVar16;
+  gentity_s *pEnt;
+  char *footPrefix;
+  char *optionalPrefix;
+  char *speedString;
+  vec3_t *arrivalAngles;
+  bool bVar8;
+  bool bVar9;
+  float fVar10;
+  float fVar11;
   undefined1 auStackY_218 [32];
   scr_string_t local_198;
   scr_string_t local_194;
@@ -23033,37 +23084,37 @@ AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_
   local_18c[1] = 0xfffffffe;
   local_18c[2] = 0xffffffff;
   local_60 = __security_cookie ^ (ulonglong)auStackY_218;
-  pgVar8 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  Scr_GetVector(param_1,0,&local_180);
-  VVar2 = Scr_GetType(param_1,2);
-  bVar13 = VVar2 != VAR_UNDEFINED;
-  iVar4 = Scr_GetInt(param_1,4);
-  bVar14 = iVar4 == 0;
+  pEnt = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  Scr_GetVector(scrContext,0,&local_180);
+  VVar2 = Scr_GetType(scrContext,2);
+  bVar8 = VVar2 != VAR_UNDEFINED;
+  iVar4 = Scr_GetInt(scrContext,4);
+  bVar9 = iVar4 == 0;
   if (iVar4 != 0) {
-    Scr_GetVector(param_1,1,&local_140);
+    Scr_GetVector(scrContext,1,&local_140);
   }
-  if (bVar13) {
-    Scr_GetVector(param_1,2,&local_120);
+  if (bVar8) {
+    Scr_GetVector(scrContext,2,&local_120);
   }
-  local_130.v[0] = local_180.v[0] - (pgVar8->r).currentOrigin.v[0];
-  local_130.v[1] = local_180.v[1] - (pgVar8->r).currentOrigin.v[1];
-  local_130.v[2] = local_180.v[2] - (pgVar8->r).currentOrigin.v[2];
-  if (bVar13) {
-    pvVar12 = &local_120;
+  local_130.v[0] = local_180.v[0] - (pEnt->r).currentOrigin.v[0];
+  local_130.v[1] = local_180.v[1] - (pEnt->r).currentOrigin.v[1];
+  local_130.v[2] = local_180.v[2] - (pEnt->r).currentOrigin.v[2];
+  if (bVar8) {
+    arrivalAngles = &local_120;
   }
-  else if (bVar14) {
+  else if (bVar9) {
     vectoangles(&local_130,&local_150);
-    pvVar12 = &(pgVar8->r).currentAngles;
+    arrivalAngles = &(pEnt->r).currentAngles;
   }
   else {
-    pvVar12 = &local_140;
+    arrivalAngles = &local_140;
   }
-  DebugArrivalPosition(pgVar8,&local_180,pvVar12);
-  fVar16 = 0.0;
+  DebugArrivalPosition(pEnt,&local_180,arrivalAngles);
+  fVar11 = 0.0;
   local_150.v[0] = 0.0;
   local_150.v[2] = 0.0;
-  local_18c[0] = Scr_GetConstString(param_1,5);
-  if (bVar14) {
+  local_18c[0] = Scr_GetConstString(scrContext,5);
+  if (bVar9) {
     AICommonInterface::GetPathFinalGoal((AICommonInterface *)this,&local_100);
     vectoangles(&local_130,(vec3_t *)&local_160);
     _local_170 = _local_160;
@@ -23073,83 +23124,83 @@ AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_
     local_100.v[2] = local_180.v[2];
     _local_160 = CONCAT44(local_140.v[1],local_140.v[0]);
     local_158 = local_140.v[2];
-    local_170 = fVar16;
-    local_168 = fVar16;
-    fVar15 = Scr_GetFloat(param_1,6);
-    fStack_16c = fVar15;
+    local_170 = fVar11;
+    local_168 = fVar11;
+    fVar10 = Scr_GetFloat(scrContext,6);
+    fStack_16c = fVar10;
   }
-  if (bVar13) {
+  if (bVar8) {
     _local_170 = CONCAT44(local_120.v[1],local_120.v[0]);
     local_158 = local_120.v[2];
     local_168 = local_120.v[2];
     _local_160 = _local_170;
   }
-  local_190 = Scr_GetConstString(param_1,0xb);
+  local_190 = Scr_GetConstString(scrContext,0xb);
   if ((((local_190 == scr_const.exposed_cc) || (local_190 == scr_const.exposed_crouch_cc)) &&
-      (!bVar13)) && (bVar14)) {
-    fVar15 = (float)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 200))();
+      (!bVar8)) && (bVar9)) {
+    fVar10 = (float)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 200))();
     bfx::AreaHandle::AreaHandle(&local_cc);
     bfx::LinkHandle::LinkHandle(&local_bc);
     plVar1 = (longlong *)this->m_pAI->_padding_;
-    (**(code **)(*plVar1 + 0x1a0))(plVar1,fVar15 * 0.4,1,&local_e0);
+    (**(code **)(*plVar1 + 0x1a0))(plVar1,fVar10 * 0.4,1,&local_e0);
     local_110.v[0] = local_180.v[0] - local_e0;
     local_110.v[1] = local_180.v[1] - local_dc;
     local_108 = local_180.v[2] - local_d8;
     fStack_16c = vectoyaw(&local_110);
-    local_170 = fVar16;
+    local_170 = fVar11;
     fStack_15c = fStack_16c;
-    local_160 = fVar16;
-    local_168 = fVar16;
-    local_158 = fVar16;
+    local_160 = fVar11;
+    local_168 = fVar11;
+    local_158 = fVar11;
     bfx::LinkHandle::~LinkHandle(&local_bc);
     bfx::AreaHandle::~AreaHandle(&local_cc);
   }
-  pcVar9 = Scr_GetString(param_1,7);
-  pcVar10 = Scr_GetString(param_1,8);
-  sVar5 = Scr_GetConstString(param_1,8);
-  sVar6 = Scr_GetConstString(param_1,7);
-  pcVar11 = (char *)0x0;
+  footPrefix = Scr_GetString(scrContext,7);
+  optionalPrefix = Scr_GetString(scrContext,8);
+  sVar5 = Scr_GetConstString(scrContext,8);
+  sVar6 = Scr_GetConstString(scrContext,7);
+  speedString = (char *)0x0;
   if (sVar6 == sVar5) {
-    pcVar10 = pcVar11;
+    optionalPrefix = speedString;
   }
-  VVar2 = Scr_GetType(param_1,3);
+  VVar2 = Scr_GetType(scrContext,3);
   if (VVar2 != VAR_UNDEFINED) {
-    Scr_GetVector(param_1,3,&local_f0);
+    Scr_GetVector(scrContext,3,&local_f0);
   }
-  VVar3 = Scr_GetType(param_1,9);
-  fVar16 = -1.0;
+  VVar3 = Scr_GetType(scrContext,9);
+  fVar11 = -1.0;
   if (VVar3 == VAR_UNDEFINED) {
-    fVar15 = -1.0;
+    fVar10 = -1.0;
   }
   else {
-    fVar15 = Scr_GetFloat(param_1,9);
+    fVar10 = Scr_GetFloat(scrContext,9);
   }
-  VVar3 = Scr_GetType(param_1,10);
+  VVar3 = Scr_GetType(scrContext,10);
   if (VVar3 != VAR_UNDEFINED) {
-    fVar16 = Scr_GetFloat(param_1,10);
+    fVar11 = Scr_GetFloat(scrContext,10);
   }
   local_194 = 0;
   local_198 = 0;
-  VVar3 = Scr_GetType(param_1,0xc);
+  VVar3 = Scr_GetType(scrContext,0xc);
   if (VVar3 != VAR_UNDEFINED) {
-    local_194 = Scr_GetConstString(param_1,0xc);
+    local_194 = Scr_GetConstString(scrContext,0xc);
   }
-  VVar3 = Scr_GetType(param_1,0xd);
+  VVar3 = Scr_GetType(scrContext,0xd);
   if (VVar3 != VAR_UNDEFINED) {
-    local_198 = Scr_GetConstString(param_1,0xd);
+    local_198 = Scr_GetConstString(scrContext,0xd);
   }
-  uVar7 = Scr_GetNumParam(param_1);
+  uVar7 = Scr_GetNumParam(scrContext);
   if (0xe < uVar7) {
-    VVar3 = Scr_GetType(param_1,0xe);
+    VVar3 = Scr_GetType(scrContext,0xe);
     if (VVar3 != VAR_UNDEFINED) {
-      pcVar11 = Scr_GetString(param_1,0xe);
+      speedString = Scr_GetString(scrContext,0xe);
     }
   }
-  bVar13 = CalcStopData(this,&local_180,&local_150,(vec3_t *)&local_170,&local_f0,
-                        VVar2 != VAR_UNDEFINED,local_18c,pcVar9,pcVar10,fVar15,fVar16,&local_190,
-                        &local_194,&local_198,pcVar11,&local_a0);
-  if (bVar13) {
-    PushStopDataToScript(param_1,pgVar8,&local_a0);
+  bVar8 = CalcStopData(this,&local_180,&local_150,(vec3_t *)&local_170,&local_f0,
+                       VVar2 != VAR_UNDEFINED,local_18c,footPrefix,optionalPrefix,fVar10,fVar11,
+                       &local_190,&local_194,&local_198,speedString,&local_a0);
+  if (bVar8) {
+    PushStopDataToScript(scrContext,pEnt,&local_a0);
   }
   return;
 }
@@ -23186,10 +23237,11 @@ AIScriptedInterface::OnScrCmd_CalcStopData(AIScriptedInterface *this,scrContext_
 
 bool __thiscall
 AIScriptedInterface::CalcStopData
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4
-          ,bool param_5,scr_string_t *param_6,char *param_7,char *param_8,float param_9,
-          float param_10,scr_string_t *param_11,scr_string_t *param_12,scr_string_t *param_13,
-          char *param_14,AIAnimStopData *param_15)
+          (AIScriptedInterface *this,vec3_t *targetPos,vec3_t *targetAngles,vec3_t *animTargetAngles
+          ,vec3_t *codeApproachDir,bool bApproachDirValid,scr_string_t *stateName,char *footPrefix,
+          char *optionalPrefix,float maxLerpScale,float overShootRatio,scr_string_t *nodeType,
+          scr_string_t *startNotetrack,scr_string_t *endNotetrack,char *speedString,
+          AIAnimStopData *outStopData)
 
 {
   longlong lVar1;
@@ -23198,28 +23250,28 @@ AIScriptedInterface::CalcStopData
   dvar_t *pdVar4;
   bool bVar5;
   char cVar6;
-  scr_string_t sVar7;
-  Animset *pAVar8;
-  XAnimTree *pXVar9;
-  XAnim_s *pXVar10;
-  AINavigator *pAVar11;
-  float fVar12;
+  scr_string_t animsetName;
+  Animset *animset;
+  XAnimTree *tree;
+  XAnim_s *anims;
+  AINavigator *pAVar7;
+  float fVar8;
   undefined1 extraout_var [60];
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  float fVar17;
-  uint uVar18;
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  float fVar23;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
+  float fVar13;
+  uint uVar14;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
+  float fVar19;
+  float fVar20;
+  undefined1 auVar21 [64];
+  undefined4 uVar22;
+  undefined1 auVar23 [64];
   float fVar24;
-  undefined1 auVar25 [64];
-  undefined4 uVar26;
-  undefined1 auVar27 [64];
-  float fVar28;
   undefined1 auStackY_228 [32];
   undefined8 in_stack_fffffffffffffdf8;
   uint local_1d4;
@@ -23246,210 +23298,210 @@ AIScriptedInterface::CalcStopData
   vec4_t local_100;
   ulonglong local_f0;
   undefined1 extraout_var_00 [60];
-  undefined1 auVar22 [64];
+  undefined1 auVar18 [64];
   
-  uVar26 = (undefined4)((ulonglong)in_stack_fffffffffffffdf8 >> 0x20);
+  uVar22 = (undefined4)((ulonglong)in_stack_fffffffffffffdf8 >> 0x20);
   local_f0 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1c0 = param_4;
-  local_1a0 = param_7;
-  local_190 = param_8;
-  local_188 = param_12;
-  _local_178 = param_13;
-  local_1b0 = (int *)param_14;
-  local_180 = param_2;
+  local_1c0 = codeApproachDir;
+  local_1a0 = footPrefix;
+  local_190 = optionalPrefix;
+  local_188 = startNotetrack;
+  _local_178 = endNotetrack;
+  local_1b0 = (int *)speedString;
+  local_180 = targetAngles;
   local_1cc = (float)BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
   lVar1 = this->m_pAI->_padding_;
-  local_158.v[0] = param_1->v[0] - *(float *)(lVar1 + 0x130);
-  local_158.v[1] = param_1->v[1] - *(float *)(lVar1 + 0x134);
-  local_158.v[2] = param_1->v[2] - *(float *)(lVar1 + 0x138);
-  fVar28 = local_158.v[1] * local_158.v[1] + local_158.v[0] * local_158.v[0] +
+  local_158.v[0] = targetPos->v[0] - *(float *)(lVar1 + 0x130);
+  local_158.v[1] = targetPos->v[1] - *(float *)(lVar1 + 0x134);
+  local_158.v[2] = targetPos->v[2] - *(float *)(lVar1 + 0x138);
+  fVar24 = local_158.v[1] * local_158.v[1] + local_158.v[0] * local_158.v[0] +
            local_158.v[2] * local_158.v[2];
   vectoangles(&local_158,&local_148);
-  fVar14 = 0.0027777778;
-  fVar23 = 0.5;
-  fVar24 = 360.0;
-  fVar17 = 22.5;
-  fVar12 = (param_2->v[1] - local_148.v[1]) * 0.0027777778;
-  auVar20._0_12_ = ZEXT812(0);
-  auVar20._12_4_ = 0;
-  auVar22 = ZEXT1664(auVar20);
-  auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(fVar12 + 0.5)),1);
-  sVar7 = G_GetAngleIndex((fVar12 - auVar20._0_4_) * 360.0,22.5);
-  if ((param_5) && (((fVar28 < 5625.0 || (sVar7 < 2)) || (sVar7 - 7 < 2)))) {
+  fVar10 = 0.0027777778;
+  fVar19 = 0.5;
+  fVar20 = 360.0;
+  fVar13 = 22.5;
+  fVar8 = (targetAngles->v[1] - local_148.v[1]) * 0.0027777778;
+  auVar16._0_12_ = ZEXT812(0);
+  auVar16._12_4_ = 0;
+  auVar18 = ZEXT1664(auVar16);
+  auVar16 = vroundss_avx(auVar16,ZEXT416((uint)(fVar8 + 0.5)),1);
+  animsetName = G_GetAngleIndex((fVar8 - auVar16._0_4_) * 360.0,22.5);
+  if ((bApproachDirValid) && (((fVar24 < 5625.0 || (animsetName < 2)) || (animsetName - 7 < 2)))) {
     vectoangles(local_1c0,&local_148);
-    fVar12 = (param_2->v[1] - local_148.v[1]) * fVar14;
-    auVar20 = vroundss_avx(auVar22._0_16_,ZEXT416((uint)(fVar12 + fVar23)),1);
-    sVar7 = G_GetAngleIndex((fVar12 - auVar20._0_4_) * fVar24,fVar17);
+    fVar8 = (targetAngles->v[1] - local_148.v[1]) * fVar10;
+    auVar16 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar8 + fVar19)),1);
+    animsetName = G_GetAngleIndex((fVar8 - auVar16._0_4_) * fVar20,fVar13);
   }
   bVar5 = DebugArrivalsOnActor((int)*(short *)this->m_pAI->_padding_);
   if (bVar5) {
     Com_Printf(0x12,"Trying arrival index %d.\n");
   }
-  fVar12 = local_1cc;
+  fVar8 = local_1cc;
   local_1d0 = -1;
-  CalculateStopAnim(this,(int)&local_1a0,sVar7,(scr_string_t)local_1cc,
-                    (char *)CONCAT44(uVar26,*param_6),local_1a0,local_190,local_1b0);
+  CalculateStopAnim(this,(int)&local_1a0,animsetName,(scr_string_t)local_1cc,
+                    (char *)CONCAT44(uVar22,*stateName),local_1a0,local_190,local_1b0);
   if (local_1d0 < 0) {
     this->m_pAI->bArrivalFailed = true;
     return false;
   }
-  pAVar8 = Animset_Find((scr_string_t)fVar12);
+  animset = Animset_Find((scr_string_t)fVar8);
   local_1a8 = (AnimsetState *)0x0;
-  BG_Animset_GetStateInfoByName(pAVar8,*param_6,&local_1a8,local_1b8);
+  BG_Animset_GetStateInfoByName(animset,*stateName,&local_1a8,local_1b8);
   if (local_1a8 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1a10,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            (pAVar8,local_1b8[0],local_1d0,&local_1d4,local_198,local_1c8,(XAnimCurveID *)0x0);
-  pXVar9 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  pXVar10 = XAnimGetSubTreeAnims(pXVar9,local_1c8[0]);
+            (animset,local_1b8[0],local_1d0,&local_1d4,local_198,local_1c8,(XAnimCurveID *)0x0);
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  anims = XAnimGetSubTreeAnims(tree,local_1c8[0]);
   if (*local_188 == 0) {
-    auVar20 = SUB6416(ZEXT464(0xbf800000),0);
+    auVar16 = SUB6416(ZEXT464(0xbf800000),0);
   }
   else {
-    auVar19._0_4_ = XAnimGetNotetrackTime(pXVar10,local_1d4,*local_188);
-    auVar19._4_60_ = extraout_var;
-    auVar20 = auVar19._0_16_;
+    auVar15._0_4_ = XAnimGetNotetrackTime(anims,local_1d4,*local_188);
+    auVar15._4_60_ = extraout_var;
+    auVar16 = auVar15._0_16_;
   }
-  auVar27 = ZEXT464(0x3f800000);
-  auVar15._0_12_ = ZEXT812(0);
-  auVar15._12_4_ = 0;
-  auVar25 = ZEXT1664(auVar15);
-  auVar20 = vmaxss_avx(auVar20,auVar15);
-  auVar19 = ZEXT1664(auVar20);
+  auVar23 = ZEXT464(0x3f800000);
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar21 = ZEXT1664(auVar11);
+  auVar16 = vmaxss_avx(auVar16,auVar11);
+  auVar15 = ZEXT1664(auVar16);
   if (*(scr_string_t *)_local_178 != 0) {
-    fVar12 = XAnimGetNotetrackTime(pXVar10,local_1d4,*(scr_string_t *)_local_178);
-    fVar17 = auVar19._0_4_;
-    if (auVar25._0_4_ <= fVar12) goto LAB_140c70efa;
+    fVar8 = XAnimGetNotetrackTime(anims,local_1d4,*(scr_string_t *)_local_178);
+    fVar13 = auVar15._0_4_;
+    if (auVar21._0_4_ <= fVar8) goto LAB_140c70efa;
   }
-  auVar13._0_4_ = XAnimGetNotetrackTime(pXVar10,local_1d4,scr_const.finish);
-  fVar17 = auVar19._0_4_;
-  auVar13._4_60_ = extraout_var_00;
-  auVar20 = vcmpss_avx(auVar13._0_16_,auVar25._0_16_,1);
-  auVar20 = vblendvps_avx(auVar13._0_16_,auVar27._0_16_,auVar20);
-  fVar12 = auVar20._0_4_;
-  local_1c0 = (vec3_t *)CONCAT44(local_1c0._4_4_,fVar12);
+  auVar9._0_4_ = XAnimGetNotetrackTime(anims,local_1d4,scr_const.finish);
+  fVar13 = auVar15._0_4_;
+  auVar9._4_60_ = extraout_var_00;
+  auVar16 = vcmpss_avx(auVar9._0_16_,auVar21._0_16_,1);
+  auVar16 = vblendvps_avx(auVar9._0_16_,auVar23._0_16_,auVar16);
+  fVar8 = auVar16._0_4_;
+  local_1c0 = (vec3_t *)CONCAT44(local_1c0._4_4_,fVar8);
 LAB_140c70efa:
-  XAnimGetRelDelta3D(pXVar10,local_1d4,&local_100,&local_168,fVar17,fVar12);
+  XAnimGetRelDelta3D(anims,local_1d4,&local_100,&local_168,fVar13,fVar8);
   QuatToAngles(&local_100,&local_110);
   pdVar4 = DCONST_DVARBOOL_ai_showArrivalCalcInfo;
   paVar2 = this->m_pAI;
-  auVar20 = vcmpss_avx(ZEXT416((uint)param_9),auVar25._0_16_,1);
-  auVar20 = vblendvps_avx(ZEXT416((uint)param_9),SUB6416(ZEXT464(0x3d591687),0),auVar20);
-  fVar12 = (paVar2->Physics).vVelocity.v[1];
-  auVar15 = vcmpss_avx(ZEXT416((uint)param_10),auVar25._0_16_,1);
-  auVar15 = vblendvps_avx(ZEXT416((uint)param_10),SUB6416(ZEXT464(0x3f400000),0),auVar15);
-  fVar17 = (paVar2->Physics).vVelocity.v[0];
-  fVar16 = (paVar2->Physics).vVelocity.v[2];
-  fVar12 = SQRT(fVar17 * fVar17 + fVar12 * fVar12 + fVar16 * fVar16) * auVar20._0_4_ * 1.5;
-  fVar28 = SQRT(fVar28);
+  auVar16 = vcmpss_avx(ZEXT416((uint)maxLerpScale),auVar21._0_16_,1);
+  auVar16 = vblendvps_avx(ZEXT416((uint)maxLerpScale),SUB6416(ZEXT464(0x3d591687),0),auVar16);
+  fVar8 = (paVar2->Physics).vVelocity.v[1];
+  auVar11 = vcmpss_avx(ZEXT416((uint)overShootRatio),auVar21._0_16_,1);
+  auVar11 = vblendvps_avx(ZEXT416((uint)overShootRatio),SUB6416(ZEXT464(0x3f400000),0),auVar11);
+  fVar13 = (paVar2->Physics).vVelocity.v[0];
+  fVar12 = (paVar2->Physics).vVelocity.v[2];
+  fVar8 = SQRT(fVar13 * fVar13 + fVar8 * fVar8 + fVar12 * fVar12) * auVar16._0_4_ * 1.5;
+  fVar24 = SQRT(fVar24);
   local_1cc = SQRT(local_168.v[0] * local_168.v[0] + local_168.v[1] * local_168.v[1] +
                    local_168.v[2] * local_168.v[2]);
-  fVar17 = fVar28 - local_1cc;
-  fVar16 = auVar15._0_4_;
-  local_1b0 = (int *)CONCAT44(local_1b0._4_4_,fVar16);
-  bVar5 = fVar28 / local_1cc < fVar16;
-  local_1c0 = (vec3_t *)CONCAT44(local_1c0._4_4_,fVar12);
+  fVar13 = fVar24 - local_1cc;
+  fVar12 = auVar11._0_4_;
+  local_1b0 = (int *)CONCAT44(local_1b0._4_4_,fVar12);
+  bVar5 = fVar24 / local_1cc < fVar12;
+  local_1c0 = (vec3_t *)CONCAT44(local_1c0._4_4_,fVar8);
   if (DCONST_DVARBOOL_ai_showArrivalCalcInfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  uVar26 = local_110.v[1];
+  uVar22 = local_110.v[1];
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_showArrivalCalcInfo);
-  auVar21 = auVar22._0_16_;
+  auVar17 = auVar18._0_16_;
   if ((pdVar4->current).enabled != false) {
     lVar1 = this->m_pAI->_padding_;
-    fVar23 = *(float *)(lVar1 + 0x130) - param_1->v[0];
-    fVar24 = *(float *)(lVar1 + 0x134) - param_1->v[1];
-    fVar16 = *(float *)(lVar1 + 0x138) - param_1->v[2];
-    auVar15 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar23 * fVar23 + fVar16 * fVar16));
-    auVar20 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-    auVar20 = vblendvps_avx(auVar15,auVar27._0_16_,auVar20);
-    fVar14 = auVar27._0_4_ / auVar20._0_4_;
-    fVar23 = fVar23 * fVar14;
-    fVar24 = fVar24 * fVar14;
-    fVar16 = fVar16 * fVar14;
-    local_170 = fVar16 * local_1cc + param_1->v[2];
-    fStack_174 = fVar24 * local_1cc + param_1->v[1];
-    local_178 = fVar23 * local_1cc + param_1->v[0];
-    fVar14 = local_1cc;
-    G_DebugLine(param_1,(vec3_t *)&local_178,&colorGreen,0);
-    fVar3 = fVar14 * local_1b0._0_4_;
-    local_170 = fVar16 * fVar3 + param_1->v[2];
-    fStack_174 = fVar24 * fVar3 + param_1->v[1];
-    local_178 = fVar23 * fVar3 + param_1->v[0];
-    G_DebugSphere((vec3_t *)&local_178,auVar27._0_4_,&colorRed,0,1);
-    fVar14 = fVar14 + local_1c0._0_4_;
-    local_170 = fVar16 * fVar14 + param_1->v[2];
-    fStack_174 = fVar24 * fVar14 + param_1->v[1];
-    local_178 = fVar23 * fVar14 + param_1->v[0];
-    G_DebugSphere((vec3_t *)&local_178,auVar27._0_4_,&colorBlue,0,1);
-    G_DebugSphere((vec3_t *)(this->m_pAI->_padding_ + 0x130),auVar27._0_4_,&colorYellow,0,1);
-    fVar14 = 0.0027777778;
-    fVar23 = 0.5;
-    fVar24 = 360.0;
-    auVar21._0_12_ = ZEXT812(0);
-    auVar21._12_4_ = 0;
+    fVar19 = *(float *)(lVar1 + 0x130) - targetPos->v[0];
+    fVar20 = *(float *)(lVar1 + 0x134) - targetPos->v[1];
+    fVar12 = *(float *)(lVar1 + 0x138) - targetPos->v[2];
+    auVar11 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar19 * fVar19 + fVar12 * fVar12));
+    auVar16 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar16 = vblendvps_avx(auVar11,auVar23._0_16_,auVar16);
+    fVar10 = auVar23._0_4_ / auVar16._0_4_;
+    fVar19 = fVar19 * fVar10;
+    fVar20 = fVar20 * fVar10;
+    fVar12 = fVar12 * fVar10;
+    local_170 = fVar12 * local_1cc + targetPos->v[2];
+    fStack_174 = fVar20 * local_1cc + targetPos->v[1];
+    local_178 = fVar19 * local_1cc + targetPos->v[0];
+    fVar10 = local_1cc;
+    G_DebugLine(targetPos,(vec3_t *)&local_178,&colorGreen,0);
+    fVar3 = fVar10 * local_1b0._0_4_;
+    local_170 = fVar12 * fVar3 + targetPos->v[2];
+    fStack_174 = fVar20 * fVar3 + targetPos->v[1];
+    local_178 = fVar19 * fVar3 + targetPos->v[0];
+    G_DebugSphere((vec3_t *)&local_178,auVar23._0_4_,&colorRed,0,1);
+    fVar10 = fVar10 + local_1c0._0_4_;
+    local_170 = fVar12 * fVar10 + targetPos->v[2];
+    fStack_174 = fVar20 * fVar10 + targetPos->v[1];
+    local_178 = fVar19 * fVar10 + targetPos->v[0];
+    G_DebugSphere((vec3_t *)&local_178,auVar23._0_4_,&colorBlue,0,1);
+    G_DebugSphere((vec3_t *)(this->m_pAI->_padding_ + 0x130),auVar23._0_4_,&colorYellow,0,1);
+    fVar10 = 0.0027777778;
+    fVar19 = 0.5;
+    fVar20 = 360.0;
+    auVar17._0_12_ = ZEXT812(0);
+    auVar17._12_4_ = 0;
   }
-  fVar16 = auVar25._0_4_;
-  if ((fVar12 < fVar17) || (bVar5)) {
+  fVar12 = auVar21._0_4_;
+  if ((fVar8 < fVar13) || (bVar5)) {
     this->m_pAI->bArrivalFailed = bVar5;
   }
   else {
-    uVar18 = 0x7fffffff;
-    fVar14 = (*(float *)(this->m_pAI->_padding_ + 0x140) - (param_3->v[1] - (float)uVar26)) * fVar14
-    ;
-    auVar20 = vroundss_avx(auVar21,ZEXT416((uint)(fVar14 + fVar23)),1);
-    if (ABS((fVar14 - auVar20._0_4_) * fVar24) <= 90.0) {
-      if ((*param_11 == scr_const.exposed_cc) || (*param_11 == scr_const.exposed_crouch_cc)) {
-        pAVar11 = AICommonInterface::GetNavigator((AICommonInterface *)this);
-        if (pAVar11 == (AINavigator *)0x0) {
+    uVar14 = 0x7fffffff;
+    fVar10 = (*(float *)(this->m_pAI->_padding_ + 0x140) - (animTargetAngles->v[1] - (float)uVar22))
+             * fVar10;
+    auVar16 = vroundss_avx(auVar17,ZEXT416((uint)(fVar10 + fVar19)),1);
+    if (ABS((fVar10 - auVar16._0_4_) * fVar20) <= 90.0) {
+      if ((*nodeType == scr_const.exposed_cc) || (*nodeType == scr_const.exposed_crouch_cc)) {
+        pAVar7 = AICommonInterface::GetNavigator((AICommonInterface *)this);
+        if (pAVar7 == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1a68,
                              ASSERT_TYPE_ASSERT,"(pNav)","%s");
         }
-        fVar12 = (float)(**(code **)(pAVar11->_padding_ + 200))(pAVar11);
+        fVar8 = (float)(**(code **)(pAVar7->_padding_ + 200))(pAVar7);
         cVar6 = (**(code **)(this->_padding_ + 0x4e0))(this);
-        fVar16 = auVar25._0_4_;
-        if ((cVar6 == '\0') && (15.0 < (float)((uint)(fVar12 - fVar28) & uVar18))) {
+        fVar12 = auVar21._0_4_;
+        if ((cVar6 == '\0') && (15.0 < (float)((uint)(fVar8 - fVar24) & uVar14))) {
           this->m_pAI->bArrivalFailed = true;
           return false;
         }
       }
-      fStack_174 = param_3->v[1] - (float)uVar26;
-      local_178 = fVar16;
-      local_170 = fVar16;
+      fStack_174 = animTargetAngles->v[1] - (float)uVar22;
+      local_178 = fVar12;
+      local_170 = fVar12;
       AnglesToAxis((vec3_t *)&local_178,&local_138);
-      fVar28 = param_1->v[0];
-      fVar12 = param_1->v[1];
-      fVar14 = param_1->v[2];
-      param_15->stopAnimIndex = local_1d0;
-      param_15->angleIndex = sVar7;
-      (param_15->startPos).v[0] =
-           fVar28 - (local_168.v[0] * (float)local_138._0_4_ +
+      fVar24 = targetPos->v[0];
+      fVar8 = targetPos->v[1];
+      fVar10 = targetPos->v[2];
+      outStopData->stopAnimIndex = local_1d0;
+      outStopData->angleIndex = animsetName;
+      (outStopData->startPos).v[0] =
+           fVar24 - (local_168.v[0] * (float)local_138._0_4_ +
                      local_168.v[1] * (float)local_138._12_4_ +
                     local_168.v[2] * (float)local_138._24_4_);
-      (param_15->startPos).v[1] =
-           fVar12 - (local_168.v[0] * (float)local_138._4_4_ +
-                     local_168.v[1] * (float)local_138._16_4_ +
-                    local_168.v[2] * (float)local_138._28_4_);
-      (param_15->startPos).v[2] =
-           fVar14 - (local_168.v[0] * (float)local_138._8_4_ +
+      (outStopData->startPos).v[1] =
+           fVar8 - (local_168.v[0] * (float)local_138._4_4_ +
+                    local_168.v[1] * (float)local_138._16_4_ +
+                   local_168.v[2] * (float)local_138._28_4_);
+      (outStopData->startPos).v[2] =
+           fVar10 - (local_168.v[0] * (float)local_138._8_4_ +
                      local_168.v[1] * (float)local_138._20_4_ +
                     local_168.v[2] * (float)local_138._32_4_);
-      param_15->angleDelta = (float)uVar26;
-      (param_15->angles).v[0] = local_180->v[0];
-      (param_15->angles).v[1] = local_180->v[1];
-      (param_15->angles).v[2] = local_180->v[2];
-      (param_15->finalAngles).v[0] = param_3->v[0];
-      (param_15->finalAngles).v[1] = param_3->v[1];
-      (param_15->finalAngles).v[2] = param_3->v[2];
-      (param_15->moveDelta).v[0] = local_168.v[0];
-      (param_15->moveDelta).v[1] = local_168.v[1];
-      (param_15->moveDelta).v[2] = local_168.v[2];
+      outStopData->angleDelta = (float)uVar22;
+      (outStopData->angles).v[0] = local_180->v[0];
+      (outStopData->angles).v[1] = local_180->v[1];
+      (outStopData->angles).v[2] = local_180->v[2];
+      (outStopData->finalAngles).v[0] = animTargetAngles->v[0];
+      (outStopData->finalAngles).v[1] = animTargetAngles->v[1];
+      (outStopData->finalAngles).v[2] = animTargetAngles->v[2];
+      (outStopData->moveDelta).v[0] = local_168.v[0];
+      (outStopData->moveDelta).v[1] = local_168.v[1];
+      (outStopData->moveDelta).v[2] = local_168.v[2];
       return true;
     }
   }
@@ -23484,12 +23536,13 @@ LAB_140c70efa:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetupMotionWarpForTurn(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_SetupMotionWarpForTurn(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -23498,14 +23551,14 @@ void __cdecl AICallback_OnScrCmd_SetupMotionWarpForTurn(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn(this,scrContext);
   return;
 }
 
@@ -23540,10 +23593,10 @@ void __cdecl AICallback_OnScrCmd_SetupMotionWarpForTurn(scrContext_t *param_1,sc
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  float fVar1;
+  float turnStartSecs;
   undefined1 auStackY_c8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -23556,11 +23609,11 @@ AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_GetVector(param_1,2,&local_48);
-  Scr_GetVector(param_1,3,&local_58);
-  fVar1 = Scr_GetFloat(param_1,4);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_GetVector(scrContext,2,&local_48);
+  Scr_GetVector(scrContext,3,&local_58);
+  turnStartSecs = Scr_GetFloat(scrContext,4);
   local_98.v[2] = local_58.v[2];
   local_98._0_8_ = local_58._0_8_;
   local_88.v[2] = local_48.v[2];
@@ -23569,7 +23622,7 @@ AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn
   local_78._0_8_ = local_38._0_8_;
   local_68.v[2] = local_28.v[2];
   local_68._0_8_ = local_28._0_8_;
-  SetupMotionWarpForTurn(this,&local_68,&local_78,&local_88,&local_98,fVar1);
+  SetupMotionWarpForTurn(this,&local_68,&local_78,&local_88,&local_98,turnStartSecs);
   return;
 }
 
@@ -23601,12 +23654,12 @@ AIScriptedInterface::OnScrCmd_SetupMotionWarpForTurn
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetGroundSlope(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetGroundSlope(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -23615,14 +23668,14 @@ void __cdecl AICallback_OnScrCmd_GetGroundSlope(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetGroundSlope(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetGroundSlope(this,scrContext);
   return;
 }
 
@@ -23654,10 +23707,10 @@ void __cdecl AICallback_OnScrCmd_GetGroundSlope(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetGroundSlope(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetGroundSlope(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_AddFloat(param_1,(this->m_pAI->Physics).groundplaneSlope);
+  Scr_AddFloat(scrContext,(this->m_pAI->Physics).groundplaneSlope);
   return;
 }
 
@@ -23689,12 +23742,12 @@ AIScriptedInterface::OnScrCmd_GetGroundSlope(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_PushPlayer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_PushPlayer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -23703,14 +23756,14 @@ void __cdecl AICallback_OnScrCmd_PushPlayer(scrContext_t *param_1,scr_entref_t p
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_PushPlayer(this,param_1);
+  AIScriptedInterface::OnScrCmd_PushPlayer(this,scrContext);
   return;
 }
 
@@ -23742,7 +23795,7 @@ void __cdecl AICallback_OnScrCmd_PushPlayer(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_PushPlayer(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_PushPlayer(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -23754,10 +23807,10 @@ AIScriptedInterface::OnScrCmd_PushPlayer(AIScriptedInterface *this,scrContext_t 
   
   plVar5 = (longlong *)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
   if (plVar5 == (longlong *)0x0) {
-    Scr_Error(COM_ERR_6577,param_1,"Cannot push player on non-2D navigator");
+    Scr_Error(COM_ERR_6577,scrContext,"Cannot push player on non-2D navigator");
   }
   uVar3 = (**(code **)(*plVar5 + 0x68))(plVar5);
-  iVar4 = Scr_GetInt(param_1,0);
+  iVar4 = Scr_GetInt(scrContext,0);
   paVar2 = this->m_pAI;
   uVar1 = (paVar2->Physics).iTraceMask;
   if (iVar4 == 0) {
@@ -23809,12 +23862,12 @@ AIScriptedInterface::OnScrCmd_PushPlayer(AIScriptedInterface *this,scrContext_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsInScriptedState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsInScriptedState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -23823,14 +23876,14 @@ void __cdecl AICallback_OnScrCmd_IsInScriptedState(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_IsInScriptedState(this,param_1);
+  AIScriptedInterface::OnScrCmd_IsInScriptedState(this,scrContext);
   return;
 }
 
@@ -23862,13 +23915,13 @@ void __cdecl AICallback_OnScrCmd_IsInScriptedState(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsInScriptedState(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsInScriptedState(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   byte bVar1;
   
   bVar1 = (**(code **)(this->_padding_ + 0x508))();
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -23900,12 +23953,12 @@ AIScriptedInterface::OnScrCmd_IsInScriptedState(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetBlackboard(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetBlackboard(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -23914,14 +23967,14 @@ void __cdecl AICallback_OnScrCmd_GetBlackboard(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetBlackboard(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetBlackboard(this,scrContext);
   return;
 }
 
@@ -23953,7 +24006,7 @@ void __cdecl AICallback_OnScrCmd_GetBlackboard(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetBlackboard(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetBlackboard(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   short *psVar1;
@@ -23991,12 +24044,12 @@ AIScriptedInterface::OnScrCmd_GetBlackboard(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearBlackboard(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearBlackboard(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24005,14 +24058,14 @@ void __cdecl AICallback_OnScrCmd_ClearBlackboard(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearBlackboard(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearBlackboard(this,scrContext);
   return;
 }
 
@@ -24044,7 +24097,7 @@ void __cdecl AICallback_OnScrCmd_ClearBlackboard(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearBlackboard(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearBlackboard(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   short *psVar1;
@@ -24085,12 +24138,12 @@ AIScriptedInterface::OnScrCmd_ClearBlackboard(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_IsLegacyAgent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_IsLegacyAgent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24099,12 +24152,12 @@ void __cdecl AICallback_OnScrCmd_IsLegacyAgent(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1328__flat______(this);
   return;
@@ -24138,10 +24191,10 @@ void __cdecl AICallback_OnScrCmd_IsLegacyAgent(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsLegacyAgent(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsLegacyAgent(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -24173,12 +24226,12 @@ AIScriptedInterface::OnScrCmd_IsLegacyAgent(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AIGetAnimWeight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AIGetAnimWeight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24187,14 +24240,14 @@ void __cdecl AICallback_OnScrCmd_AIGetAnimWeight(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AIGetAnimWeight(this,param_1);
+  AIScriptedInterface::OnScrCmd_AIGetAnimWeight(this,scrContext);
   return;
 }
 
@@ -24229,18 +24282,18 @@ void __cdecl AICallback_OnScrCmd_AIGetAnimWeight(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AIGetAnimWeight(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AIGetAnimWeight(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  scr_string_t sVar5;
-  XAnimTree *pXVar6;
-  entityState_t *peVar7;
-  scr_anim_t sVar8;
-  float fVar9;
+  scr_string_t stateName;
+  int entryIndex;
+  scr_string_t animsetName;
+  XAnimTree *tree;
+  entityState_t *es;
+  scr_anim_t sVar3;
+  float value;
   XAnimSubTreeID local_res8 [4];
   uint local_res18 [2];
   uint local_res20 [2];
@@ -24249,35 +24302,36 @@ AIScriptedInterface::OnScrCmd_AIGetAnimWeight(AIScriptedInterface *this,scrConte
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_3911,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_3911,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pXVar6 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  if (pXVar6 == (XAnimTree *)0x0) {
-    Scr_Error(COM_ERR_6351,param_1,"ent does not have a valid anim tree.");
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  if (tree == (XAnimTree *)0x0) {
+    Scr_Error(COM_ERR_6351,scrContext,"ent does not have a valid anim tree.");
   }
-  VVar2 = Scr_GetType(param_1,0);
+  VVar2 = Scr_GetType(scrContext,0);
   if (VVar2 == VAR_STRING) {
-    peVar7 = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
-    sVar3 = Scr_GetConstString(param_1,0);
-    iVar4 = Scr_GetInt(param_1,1);
-    sVar5 = BG_AnimationState_GetAnimsetName(peVar7);
+    es = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
+    stateName = Scr_GetConstString(scrContext,0);
+    entryIndex = Scr_GetInt(scrContext,1);
+    animsetName = BG_AnimationState_GetAnimsetName(es);
     local_30 = (AnimsetState *)0x0;
-    BG_Animset_GetStateInfoByName(sVar5,sVar3,&local_30,local_38);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,&local_30,local_38);
     if (local_30 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1b4c,
                          ASSERT_TYPE_ASSERT,"(pState)","%s");
     }
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar5,local_38[0],iVar4,local_res18,local_res20,local_res8,(XAnimCurveID *)0x0);
+              (animsetName,local_38[0],entryIndex,local_res18,local_res20,local_res8,
+               (XAnimCurveID *)0x0);
   }
   else {
-    sVar8 = Scr_GetAnim(param_1,0,pXVar6);
-    local_res18[0] = (uint)sVar8.field0_0x0._s_0 & 0xffff;
-    FixupExtraAnimParams(param_1,1,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
+    sVar3 = Scr_GetAnim(scrContext,0,tree);
+    local_res18[0] = (uint)sVar3.field0_0x0._s_0 & 0xffff;
+    FixupExtraAnimParams(scrContext,1,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
   }
-  fVar9 = XAnimGetWeight(pXVar6,local_res20[0],local_res8[0],local_res18[0]);
-  Scr_AddFloat(param_1,fVar9);
+  value = XAnimGetWeight(tree,local_res20[0],local_res8[0],local_res18[0]);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -24309,12 +24363,12 @@ AIScriptedInterface::OnScrCmd_AIGetAnimWeight(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AIGetAnimTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AIGetAnimTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24323,14 +24377,14 @@ void __cdecl AICallback_OnScrCmd_AIGetAnimTime(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AIGetAnimTime(this,param_1);
+  AIScriptedInterface::OnScrCmd_AIGetAnimTime(this,scrContext);
   return;
 }
 
@@ -24365,58 +24419,59 @@ void __cdecl AICallback_OnScrCmd_AIGetAnimTime(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AIGetAnimTime(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AIGetAnimTime(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  uint uVar1;
-  bool bVar2;
-  VariableType VVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  scr_string_t sVar6;
-  entityState_t *peVar7;
-  XAnimTree *pXVar8;
-  scr_anim_t sVar9;
-  XAnim_s *pXVar10;
-  float fVar11;
+  uint animIndex;
+  bool bVar1;
+  VariableType VVar2;
+  scr_string_t stateName;
+  int entryIndex;
+  scr_string_t animsetName;
+  entityState_t *es;
+  XAnimTree *tree;
+  scr_anim_t sVar3;
+  XAnim_s *anims;
+  float value;
   XAnimSubTreeID local_res8 [8];
   uint local_res18 [2];
   uint local_res20 [2];
   int local_38 [2];
   AnimsetState *local_30;
   
-  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar2) {
-    Scr_Error(COM_ERR_3912,param_1,"AnimScripted entities are not supported in this game mode");
+  bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar1) {
+    Scr_Error(COM_ERR_3912,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  peVar7 = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
-  pXVar8 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  if (pXVar8 == (XAnimTree *)0x0) {
-    Scr_Error(COM_ERR_6352,param_1,"ent does not have a valid anim tree.");
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  if (tree == (XAnimTree *)0x0) {
+    Scr_Error(COM_ERR_6352,scrContext,"ent does not have a valid anim tree.");
   }
-  VVar3 = Scr_GetType(param_1,0);
-  if (VVar3 == VAR_STRING) {
-    sVar4 = Scr_GetConstString(param_1,0);
-    iVar5 = Scr_GetInt(param_1,1);
-    sVar6 = BG_AnimationState_GetAnimsetName(peVar7);
-    BG_Animset_GetStateInfoByName(sVar6,sVar4,&local_30,local_38);
+  VVar2 = Scr_GetType(scrContext,0);
+  if (VVar2 == VAR_STRING) {
+    stateName = Scr_GetConstString(scrContext,0);
+    entryIndex = Scr_GetInt(scrContext,1);
+    animsetName = BG_AnimationState_GetAnimsetName(es);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,&local_30,local_38);
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar6,local_38[0],iVar5,local_res18,local_res20,local_res8,(XAnimCurveID *)0x0);
+              (animsetName,local_38[0],entryIndex,local_res18,local_res20,local_res8,
+               (XAnimCurveID *)0x0);
   }
   else {
-    sVar9 = Scr_GetAnim(param_1,0,pXVar8);
-    local_res18[0] = (uint)sVar9.field0_0x0._s_0 & 0xffff;
-    FixupExtraAnimParams(param_1,1,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
+    sVar3 = Scr_GetAnim(scrContext,0,tree);
+    local_res18[0] = (uint)sVar3.field0_0x0._s_0 & 0xffff;
+    FixupExtraAnimParams(scrContext,1,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
   }
-  uVar1 = local_res18[0];
-  pXVar10 = XAnimGetSubTreeAnims(pXVar8,local_res8[0]);
-  bVar2 = XAnimHasTime(pXVar10,uVar1);
-  if (!bVar2) {
-    Scr_ParamError(COM_ERR_3913,param_1,0,"blended nonsynchronized animation has no concept of time"
-                  );
+  animIndex = local_res18[0];
+  anims = XAnimGetSubTreeAnims(tree,local_res8[0]);
+  bVar1 = XAnimHasTime(anims,animIndex);
+  if (!bVar1) {
+    Scr_ParamError(COM_ERR_3913,scrContext,0,
+                   "blended nonsynchronized animation has no concept of time");
   }
-  fVar11 = XAnimGetTime(pXVar8,local_res20[0],local_res8[0],local_res18[0]);
-  Scr_AddFloat(param_1,fVar11);
+  value = XAnimGetTime(tree,local_res20[0],local_res8[0],local_res18[0]);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -24448,12 +24503,12 @@ AIScriptedInterface::OnScrCmd_AIGetAnimTime(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FinishTraverse(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FinishTraverse(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24462,12 +24517,12 @@ void __cdecl AICallback_OnScrCmd_FinishTraverse(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__1320__flat______(this);
   return;
@@ -24501,7 +24556,7 @@ void __cdecl AICallback_OnScrCmd_FinishTraverse(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FinishTraverse(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FinishTraverse(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -24542,12 +24597,12 @@ AIScriptedInterface::OnScrCmd_FinishTraverse(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ForceUpdateGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ForceUpdateGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24556,14 +24611,14 @@ void __cdecl AICallback_OnScrCmd_ForceUpdateGoalPos(scrContext_t *param_1,scr_en
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ForceUpdateGoalPos(this,param_1);
+  AIScriptedInterface::OnScrCmd_ForceUpdateGoalPos(this,scrContext);
   return;
 }
 
@@ -24595,7 +24650,7 @@ void __cdecl AICallback_OnScrCmd_ForceUpdateGoalPos(scrContext_t *param_1,scr_en
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ForceUpdateGoalPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ForceUpdateGoalPos(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
@@ -24669,12 +24724,12 @@ AIScriptedInterface::OnScrCmd_ForceUpdateGoalPos(AIScriptedInterface *this,scrCo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetApproxEyePos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetApproxEyePos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24683,14 +24738,14 @@ void __cdecl AICallback_OnScrCmd_GetApproxEyePos(scrContext_t *param_1,scr_entre
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetApproxEyePos(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetApproxEyePos(this,scrContext);
   return;
 }
 
@@ -24724,7 +24779,7 @@ void __cdecl AICallback_OnScrCmd_GetApproxEyePos(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetApproxEyePos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetApproxEyePos(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -24733,7 +24788,7 @@ AIScriptedInterface::OnScrCmd_GetApproxEyePos(AIScriptedInterface *this,scrConte
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   GetApproxEyePos(this,&local_28,false);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -24765,12 +24820,12 @@ AIScriptedInterface::OnScrCmd_GetApproxEyePos(AIScriptedInterface *this,scrConte
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StartBeam(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StartBeam(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24779,14 +24834,14 @@ void __cdecl AICallback_OnScrCmd_StartBeam(scrContext_t *param_1,scr_entref_t pa
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_StartBeam(this,param_1);
+  AIScriptedInterface::OnScrCmd_StartBeam(this,scrContext);
   return;
 }
 
@@ -24818,22 +24873,22 @@ void __cdecl AICallback_OnScrCmd_StartBeam(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StartBeam(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StartBeam(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
   uint uVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   paVar1 = this->m_pAI;
   if (uVar2 == 0) {
-    pgVar3 = (gentity_s *)0x0;
+    ent = (gentity_s *)0x0;
   }
   else {
-    pgVar3 = GScr_GetEntity(0);
+    ent = GScr_GetEntity(0);
   }
-  EntHandle::setEnt(&paVar1->pBeamTargetEnt,pgVar3);
+  EntHandle::setEnt(&paVar1->pBeamTargetEnt,ent);
   this->m_pAI->bContinuousFire = true;
   return;
 }
@@ -24866,12 +24921,12 @@ AIScriptedInterface::OnScrCmd_StartBeam(AIScriptedInterface *this,scrContext_t *
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_StopBeam(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_StopBeam(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24880,14 +24935,14 @@ void __cdecl AICallback_OnScrCmd_StopBeam(scrContext_t *param_1,scr_entref_t par
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_StopBeam(this,param_1);
+  AIScriptedInterface::OnScrCmd_StopBeam(this,scrContext);
   return;
 }
 
@@ -24919,7 +24974,7 @@ void __cdecl AICallback_OnScrCmd_StopBeam(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_StopBeam(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_StopBeam(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ClearLookAtEntity(this);
@@ -24955,12 +25010,12 @@ AIScriptedInterface::OnScrCmd_StopBeam(AIScriptedInterface *this,scrContext_t *p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AIPlayGesture(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AIPlayGesture(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -24969,14 +25024,14 @@ void __cdecl AICallback_OnScrCmd_AIPlayGesture(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AIPlayGesture(this,param_1);
+  AIScriptedInterface::OnScrCmd_AIPlayGesture(this,scrContext);
   return;
 }
 
@@ -25011,74 +25066,74 @@ void __cdecl AICallback_OnScrCmd_AIPlayGesture(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AIPlayGesture(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AIPlayGesture(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   longlong *plVar1;
-  scr_anim_t sVar2;
-  bool bVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  uint uVar8;
-  XAnimTree *pXVar9;
-  ushort *puVar10;
-  XAnim_s *pXVar11;
+  scr_anim_t value;
+  bool bVar2;
+  uint uVar3;
+  scr_string_t alias;
+  scr_string_t animsetName;
+  int iVar4;
+  uint uVar5;
+  XAnimTree *tree;
+  ushort *puVar6;
+  XAnim_s *anims;
   XAnimSubTreeID local_res8 [4];
   scr_anim_t_u_0 local_res18;
   scr_anim_t_u_0 local_res20;
   
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 1) {
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1c1c,
                        ASSERT_TYPE_ASSERT,"(Scr_GetNumParam( scrContext ) == 1)","%s");
   }
-  pXVar9 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  if (pXVar9 == (XAnimTree *)0x0) {
-    Scr_Error(COM_ERR_6353,param_1,"ent does not have a valid anim tree.");
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  if (tree == (XAnimTree *)0x0) {
+    Scr_Error(COM_ERR_6353,scrContext,"ent does not have a valid anim tree.");
   }
-  sVar5 = Scr_GetConstString(param_1,0);
+  alias = Scr_GetConstString(scrContext,0);
   if (*(longlong *)
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) != 0
      ) {
     plVar1 = *(longlong **)
               (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x110);
-    puVar10 = (ushort *)(**(code **)(*plVar1 + 0x20))(plVar1,(int)*(short *)this->m_pAI->_padding_);
-    if (puVar10 != (ushort *)0x0) {
-      sVar6 = BG_AnimationState_GetAnimsetNameByIndex((uint)*puVar10);
-      uVar4 = 0;
-      bVar3 = BG_Animset_GetAddonAnimFromBlendtree
-                        (sVar6,(uint)puVar10[1],(uint)puVar10[2],ANIMSTATE_GESTURE,
+    puVar6 = (ushort *)(**(code **)(*plVar1 + 0x20))(plVar1,(int)*(short *)this->m_pAI->_padding_);
+    if (puVar6 != (ushort *)0x0) {
+      animsetName = BG_AnimationState_GetAnimsetNameByIndex((uint)*puVar6);
+      uVar3 = 0;
+      bVar2 = BG_Animset_GetAddonAnimFromBlendtree
+                        (animsetName,(uint)puVar6[1],(uint)puVar6[2],ANIMSTATE_GESTURE,
                          scr_const.gesture_knob,scr_const.gesture,(scr_anim_t *)&local_res18._s_0,
                          (XAnimSubTreeID *)0x0);
-      if ((bVar3) &&
-         (bVar3 = BG_Animset_GetAddonAnimFromBlendtree
-                            (sVar6,(uint)puVar10[1],(uint)puVar10[2],ANIMSTATE_GESTURE,sVar5,
-                             scr_const.gesture,(scr_anim_t *)&local_res20._s_0,local_res8), bVar3))
+      if ((bVar2) &&
+         (bVar2 = BG_Animset_GetAddonAnimFromBlendtree
+                            (animsetName,(uint)puVar6[1],(uint)puVar6[2],ANIMSTATE_GESTURE,alias,
+                             scr_const.gesture,(scr_anim_t *)&local_res20._s_0,local_res8), bVar2))
       {
-        pXVar11 = XAnimGetSubTreeAnims(pXVar9,local_res8[0]);
-        iVar7 = XAnimGetNumChildren(pXVar11,(uint)local_res18._s_0.index);
-        if (0 < iVar7) {
+        anims = XAnimGetSubTreeAnims(tree,local_res8[0]);
+        iVar4 = XAnimGetNumChildren(anims,(uint)local_res18._s_0.index);
+        if (0 < iVar4) {
           do {
-            uVar8 = XAnimGetChildAt(pXVar11,(uint)local_res18._s_0.index,uVar4);
-            if (local_res20._s_0.index == uVar8) {
-              if ((int)uVar4 < 0x80) {
-                (this->m_pAI->animData).gestureIndex = (char)uVar4 + '\x01';
-                sVar2.field0_0x0.linkPointer._2_6_ = local_res20.linkPointer._2_6_;
-                sVar2.field0_0x0._s_0.index = local_res20._s_0.index;
-                Scr_AddAnim(param_1,sVar2);
+            uVar5 = XAnimGetChildAt(anims,(uint)local_res18._s_0.index,uVar3);
+            if (local_res20._s_0.index == uVar5) {
+              if ((int)uVar3 < 0x80) {
+                (this->m_pAI->animData).gestureIndex = (char)uVar3 + '\x01';
+                value.field0_0x0.linkPointer._2_6_ = local_res20.linkPointer._2_6_;
+                value.field0_0x0._s_0.index = local_res20._s_0.index;
+                Scr_AddAnim(scrContext,value);
                 return;
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1c3d
                                  ,ASSERT_TYPE_ASSERT,"(childIndex < 2 << 6)","%s");
             }
-            uVar4 = uVar4 + 1;
-            iVar7 = XAnimGetNumChildren(pXVar11,(uint)local_res18._s_0.index);
-          } while ((int)uVar4 < iVar7);
+            uVar3 = uVar3 + 1;
+            iVar4 = XAnimGetNumChildren(anims,(uint)local_res18._s_0.index);
+          } while ((int)uVar3 < iVar4);
         }
       }
     }
@@ -25117,12 +25172,12 @@ AIScriptedInterface::OnScrCmd_AIPlayGesture(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AIClearGesture(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AIClearGesture(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25131,14 +25186,14 @@ void __cdecl AICallback_OnScrCmd_AIClearGesture(scrContext_t *param_1,scr_entref
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AIClearGesture(this,param_1);
+  AIScriptedInterface::OnScrCmd_AIClearGesture(this,scrContext);
   return;
 }
 
@@ -25170,7 +25225,7 @@ void __cdecl AICallback_OnScrCmd_AIClearGesture(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AIClearGesture(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AIClearGesture(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->animData).gestureIndex = '\0';
@@ -25205,12 +25260,12 @@ AIScriptedInterface::OnScrCmd_AIClearGesture(AIScriptedInterface *this,scrContex
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetWorldWeaponOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetWorldWeaponOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25219,14 +25274,14 @@ void __cdecl AICallback_OnScrCmd_GetWorldWeaponOffset(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset(this,scrContext);
   return;
 }
 
@@ -25260,7 +25315,8 @@ void __cdecl AICallback_OnScrCmd_GetWorldWeaponOffset(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_78 [32];
@@ -25280,7 +25336,7 @@ AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset(AIScriptedInterface *this,scr
              local_58.v[2] * (float)local_38._28_4_;
   local_40 = (float)local_38._8_4_ * local_58.v[0] + (float)local_38._20_4_ * local_58.v[1] +
              local_58.v[2] * (float)local_38._32_4_;
-  Scr_AddVector(param_1,&local_48);
+  Scr_AddVector(scrContext,&local_48);
   return;
 }
 
@@ -25312,12 +25368,12 @@ AIScriptedInterface::OnScrCmd_GetWorldWeaponOffset(AIScriptedInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ForceThreatUpdate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ForceThreatUpdate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25326,14 +25382,14 @@ void __cdecl AICallback_OnScrCmd_ForceThreatUpdate(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ForceThreatUpdate(this,param_1);
+  AIScriptedInterface::OnScrCmd_ForceThreatUpdate(this,scrContext);
   return;
 }
 
@@ -25377,16 +25433,16 @@ void __cdecl AICallback_OnScrCmd_ForceThreatUpdate(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ForceThreatUpdate(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ForceThreatUpdate(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  AITask_ThreatUpdate *pAVar1;
+  AITask_ThreatUpdate *pTask;
   
-  *(int *)((longlong)&this->m_pAI->_padding_ + 4) = level.time;
+  *(int *)((longlong)&this->m_pAI->_padding_ + 4) = ::level.time;
   AICommonInterface::UpdateThreat_Internal((AICommonInterface *)this);
-  pAVar1 = &this->m_pAI->threatUpdateTask;
-  if (pAVar1->field_0x0 == '\x01') {
-    AIScheduler::RemoveThreatTask((AITask *)pAVar1);
+  pTask = &this->m_pAI->threatUpdateTask;
+  if (pTask->field_0x0 == '\x01') {
+    AIScheduler::RemoveThreatTask((AITask *)pTask);
     AIScheduler::AddThreatTask((AITask *)&this->m_pAI->threatUpdateTask);
     return;
   }
@@ -25421,12 +25477,12 @@ AIScriptedInterface::OnScrCmd_ForceThreatUpdate(AIScriptedInterface *this,scrCon
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetupDoorOpen(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetupDoorOpen(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25435,14 +25491,14 @@ void __cdecl AICallback_OnScrCmd_SetupDoorOpen(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetupDoorOpen(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetupDoorOpen(this,scrContext);
   return;
 }
 
@@ -25477,7 +25533,7 @@ void __cdecl AICallback_OnScrCmd_SetupDoorOpen(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -25486,11 +25542,11 @@ AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext
   uint uVar4;
   scr_string_t sVar5;
   AINavigator2D *this_00;
-  char *pcVar6;
+  char *error;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  undefined8 *puVar9;
-  float fVar10;
+  undefined8 *puVar8;
+  float approachDist;
   undefined1 auStackY_188 [32];
   vec3_t local_148;
   vec3_t local_138;
@@ -25520,15 +25576,16 @@ AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext
   local_70 = __security_cookie ^ (ulonglong)auStackY_188;
   bVar1 = AICommonInterface::HasPath((AICommonInterface *)this);
   if (!bVar1) {
-    Scr_Error(COM_ERR_5727,param_1,"Cannot setup door open on AI without a path.");
+    Scr_Error(COM_ERR_5727,scrContext,"Cannot setup door open on AI without a path.");
   }
   this_00 = (AINavigator2D *)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
   if (this_00 == (AINavigator2D *)0x0) {
-    Scr_Error(COM_ERR_5725,param_1,"Cannot setup door on non-2D navigator");
+    Scr_Error(COM_ERR_5725,scrContext,"Cannot setup door on non-2D navigator");
   }
-  fVar10 = Scr_GetFloat(param_1,1);
+  approachDist = Scr_GetFloat(scrContext,1);
   bVar1 = AINavigator2D::GetModifierApproachDir
-                    (this_00,0x10000000,200.0,fVar10,&local_118,&local_128,&local_138,&local_148);
+                    (this_00,0x10000000,200.0,approachDist,&local_118,&local_128,&local_138,
+                     &local_148);
   if (!bVar1) {
     local_148.v[0] = 1.0;
     local_148.v[1] = 0.0;
@@ -25570,37 +25627,37 @@ AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext
   local_e8 = 0x14c9b4114;
   local_e0 = 0x14c9b4648;
   local_d8 = 0x14c9b4640;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (2 < uVar4) {
-    sVar5 = Scr_GetConstString(param_1,2);
+    sVar5 = Scr_GetConstString(scrContext,2);
   }
-  puVar9 = &local_a0;
-  iVar8 = 6;
+  puVar8 = &local_a0;
+  iVar7 = 6;
   if (sVar5 == scr_const.civilian) {
-    puVar9 = &local_c8;
-    iVar8 = 5;
+    puVar8 = &local_c8;
+    iVar7 = 5;
   }
   else if (sVar5 == scr_const.civilian_panic) {
-    puVar9 = &local_108;
-    iVar8 = 4;
+    puVar8 = &local_108;
+    iVar7 = 4;
   }
   else if (sVar5 == scr_const.juggernaut) {
-    puVar9 = &local_e8;
-    iVar8 = 4;
+    puVar8 = &local_e8;
+    iVar7 = 4;
   }
   else if (sVar5 != scr_const.soldier) {
-    Scr_GetString(param_1,2);
-    pcVar6 = va("Unsupported door-open lookup type %s");
-    Scr_Error(COM_ERR_5728,param_1,pcVar6);
+    Scr_GetString(scrContext,2);
+    error = ::va("Unsupported door-open lookup type %s");
+    Scr_Error(COM_ERR_5728,scrContext,error);
   }
-  iVar7 = 0;
+  iVar6 = 0;
   do {
-    if (sVar3 == *(scr_string_t *)puVar9[iVar7]) {
-      (this->m_pAI->animData).doorSpeedIndex = (uchar)iVar7;
+    if (sVar3 == *(scr_string_t *)puVar8[iVar6]) {
+      (this->m_pAI->animData).doorSpeedIndex = (uchar)iVar6;
       return;
     }
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < iVar8);
+    iVar6 = iVar6 + 1;
+  } while (iVar6 < iVar7);
   return;
 }
 
@@ -25632,12 +25689,12 @@ AIScriptedInterface::OnScrCmd_SetupDoorOpen(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearDoorOpen(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ClearDoorOpen(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25646,14 +25703,14 @@ void __cdecl AICallback_OnScrCmd_ClearDoorOpen(scrContext_t *param_1,scr_entref_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearDoorOpen(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearDoorOpen(this,scrContext);
   return;
 }
 
@@ -25685,7 +25742,7 @@ void __cdecl AICallback_OnScrCmd_ClearDoorOpen(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ClearDoorOpen(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ClearDoorOpen(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   (this->m_pAI->animData).doorIndex = '\0';
@@ -25721,12 +25778,12 @@ AIScriptedInterface::OnScrCmd_ClearDoorOpen(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ShouldCautiousStrafe(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_ShouldCautiousStrafe(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25735,14 +25792,14 @@ void __cdecl AICallback_OnScrCmd_ShouldCautiousStrafe(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ShouldCautiousStrafe(this,param_1);
+  AIScriptedInterface::OnScrCmd_ShouldCautiousStrafe(this,scrContext);
   return;
 }
 
@@ -25774,13 +25831,14 @@ void __cdecl AICallback_OnScrCmd_ShouldCautiousStrafe(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ShouldCautiousStrafe(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ShouldCautiousStrafe
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = ShouldCautiousStrafe(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -25813,12 +25871,12 @@ AIScriptedInterface::OnScrCmd_ShouldCautiousStrafe(AIScriptedInterface *this,scr
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AICallback_OnScrCmd_GetAdjustedExitDirection(scrContext_t *param_1,scr_entref_t param_2)
+AICallback_OnScrCmd_GetAdjustedExitDirection(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -25827,14 +25885,14 @@ AICallback_OnScrCmd_GetAdjustedExitDirection(scrContext_t *param_1,scr_entref_t 
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetAdjustedExitDirection(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetAdjustedExitDirection(this,scrContext);
   return;
 }
 
@@ -25869,35 +25927,35 @@ AICallback_OnScrCmd_GetAdjustedExitDirection(scrContext_t *param_1,scr_entref_t 
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_GetAdjustedExitDirection
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
   undefined1 auVar2 [16];
   bool bVar3;
   uint uVar4;
-  uint uVar5;
-  float fVar6;
+  uint value;
+  float fVar5;
   undefined1 extraout_var [60];
-  float fVar7;
-  undefined1 auVar8 [64];
+  float fMoveDist;
+  undefined1 auVar6 [64];
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (2 < uVar4 - 1) {
-    Scr_Error(COM_ERR_6049,param_1,"GetAdjustedExitDirection takes between 1 and 4 args.");
+    Scr_Error(COM_ERR_6049,scrContext,"GetAdjustedExitDirection takes between 1 and 4 args.");
   }
-  auVar8._0_4_ = Scr_GetFloat(param_1,0);
-  auVar8._4_60_ = extraout_var;
-  auVar8 = ZEXT1664(auVar8._0_16_);
-  fVar6 = GetTargetSpeed(this);
-  fVar7 = auVar8._0_4_;
-  uVar5 = 2;
-  this->m_pAI->pre_avoidance_desiredSpeed = fVar6;
+  auVar6._0_4_ = Scr_GetFloat(scrContext,0);
+  auVar6._4_60_ = extraout_var;
+  auVar6 = ZEXT1664(auVar6._0_16_);
+  fVar5 = GetTargetSpeed(this);
+  fMoveDist = auVar6._0_4_;
+  value = 2;
+  this->m_pAI->pre_avoidance_desiredSpeed = fVar5;
   paVar1 = this->m_pAI;
   local_58.v[2] = (paVar1->Physics).vVelocity.v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(paVar1->Physics).vVelocity.v[0]),
@@ -25907,20 +25965,20 @@ AIScriptedInterface::OnScrCmd_GetAdjustedExitDirection
   local_48.v[2] = local_58.v[2];
   if (uVar4 != 2) {
     if (uVar4 != 3) goto LAB_140c78554;
-    Scr_GetVector(param_1,2,&local_48);
+    Scr_GetVector(scrContext,2,&local_48);
   }
-  Scr_GetVector(param_1,1,&local_58);
-  fVar7 = auVar8._0_4_;
+  Scr_GetVector(scrContext,1,&local_58);
+  fMoveDist = auVar6._0_4_;
 LAB_140c78554:
-  bVar3 = GetAvoidanceDelta(this,fVar7,false,&local_58,&local_48);
-  Scr_MakeArray(param_1);
+  bVar3 = GetAvoidanceDelta(this,fMoveDist,false,&local_58,&local_48);
+  Scr_MakeArray(scrContext);
   if (!bVar3) {
-    uVar5 = (uint)this->m_pAI->avoidance_active;
+    value = (uint)this->m_pAI->avoidance_active;
   }
-  Scr_AddInt(param_1,uVar5);
-  Scr_AddArray(param_1);
-  Scr_AddVector(param_1,local_48.v);
-  Scr_AddArray(param_1);
+  Scr_AddInt(scrContext,value);
+  Scr_AddArray(scrContext);
+  Scr_AddVector(scrContext,local_48.v);
+  Scr_AddArray(scrContext);
   return;
 }
 
@@ -25951,7 +26009,7 @@ LAB_140c78554:
 
 bool __thiscall
 AIScriptedInterface::CheckPitchVisibility
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,pathnode_t *param_3)
+          (AIScriptedInterface *this,vec3_t *fromPoint,vec3_t *toPoint,pathnode_t *pNode)
 
 {
   longlong lVar1;
@@ -25976,13 +26034,13 @@ AIScriptedInterface::CheckPitchVisibility
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
   fVar8 = *(float *)((longlong)&this->m_pAI->_padding_ + 4) + 20.0;
   fVar9 = *(float *)&this->m_pAI->_padding_ - 20.0;
-  local_80 = param_2->v[2] - param_1->v[2];
-  fStack_84 = param_2->v[1] - param_1->v[1];
-  local_88 = param_2->v[0] - param_1->v[0];
+  local_80 = toPoint->v[2] - fromPoint->v[2];
+  fStack_84 = toPoint->v[1] - fromPoint->v[1];
+  local_88 = toPoint->v[0] - fromPoint->v[0];
   cVar2 = (**(code **)(this->_padding_ + 0x18))();
   if (cVar2 != '\0') {
-    if ((param_3 == (pathnode_t *)0x0) ||
-       ((uVar4 = 1 << ((byte)(param_3->constant).type & 0x1f), (uVar4 & 0x1e300000) == 0 &&
+    if ((pNode == (pathnode_t *)0x0) ||
+       ((uVar4 = 1 << ((byte)(pNode->constant).type & 0x1f), (uVar4 & 0x1e300000) == 0 &&
         ((uVar4 >> 0x16 & 1) == 0)))) {
       lVar1 = this->m_pAI->_padding_;
       local_78.v[0] = *(float *)(lVar1 + 0x13c);
@@ -25990,7 +26048,7 @@ AIScriptedInterface::CheckPitchVisibility
       local_78.v[2] = *(float *)(lVar1 + 0x144);
     }
     else {
-      pathnode_t::GetAngles(param_3,&local_78);
+      pathnode_t::GetAngles(pNode,&local_78);
     }
     AnglesToQuat(&local_78,&local_68);
     local_58.v[0] = -local_68.v[0];
@@ -26011,7 +26069,7 @@ AIScriptedInterface::CheckPitchVisibility
   fVar5 = (fVar5 * 0.0027777778 - auVar6._0_4_) * 360.0;
   if ((fVar5 < fVar9) ||
      ((fVar8 < fVar5 &&
-      (((param_3 != (pathnode_t *)0x0 && (1 < (ushort)((param_3->constant).type - 3))) ||
+      (((pNode != (pathnode_t *)0x0 && (1 < (ushort)((pNode->constant).type - 3))) ||
        (fVar8 + 55.0 < fVar5)))))) {
     bVar3 = false;
   }
@@ -26048,17 +26106,17 @@ AIScriptedInterface::CheckPitchVisibility
 
 bool __thiscall
 AIScriptedInterface::CanSeePointFromExposedAtNode
-          (AIScriptedInterface *this,vec3_t *param_1,pathnode_t *param_2,ai_stance_e param_3)
+          (AIScriptedInterface *this,vec3_t *point,pathnode_t *pNode,ai_stance_e stance)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  ushort nodeType;
+  int ignoreEnt1;
+  int ignoreEnt1_00;
+  float fVar3;
+  float fVar4;
+  undefined1 auVar5 [16];
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -26071,64 +26129,64 @@ AIScriptedInterface::CanSeePointFromExposedAtNode
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  pathnode_t::GetPos(param_2,&local_c8);
-  uVar3 = (param_2->constant).type;
-  if (uVar3 == 0x1f) {
-    uVar3 = (param_2->dynamic).field4_0x1e.coverMultiType;
+  pathnode_t::GetPos(pNode,&local_c8);
+  nodeType = (pNode->constant).type;
+  if (nodeType == 0x1f) {
+    nodeType = (pNode->dynamic).field4_0x1e.coverMultiType;
   }
-  if (uVar3 - 6 < 2) {
-    local_a8.v[0] = param_1->v[0] - local_c8.v[0];
-    local_a8.v[1] = param_1->v[1] - local_c8.v[1];
-    local_a0 = param_1->v[2] - local_c8.v[2];
-    fVar6 = vectoyaw(&local_a8);
-    fVar7 = pathnode_t::GetAngle(param_2);
-    fVar6 = (fVar6 - fVar7) * 0.0027777778;
-    auVar8._4_8_ = SUB128(ZEXT812(0),4);
-    auVar8._0_4_ = fVar6 + 0.5;
-    auVar8._12_4_ = 0;
-    auVar8 = vroundss_avx(ZEXT816(0),auVar8,1);
-    fVar6 = (fVar6 - auVar8._0_4_) * 360.0;
-    if (60.0 < ABS(fVar6)) {
+  if (nodeType - 6 < 2) {
+    local_a8.v[0] = point->v[0] - local_c8.v[0];
+    local_a8.v[1] = point->v[1] - local_c8.v[1];
+    local_a0 = point->v[2] - local_c8.v[2];
+    fVar3 = vectoyaw(&local_a8);
+    fVar4 = pathnode_t::GetAngle(pNode);
+    fVar3 = (fVar3 - fVar4) * 0.0027777778;
+    auVar5._4_8_ = SUB128(ZEXT812(0),4);
+    auVar5._0_4_ = fVar3 + 0.5;
+    auVar5._12_4_ = 0;
+    auVar5 = vroundss_avx(ZEXT816(0),auVar5,1);
+    fVar3 = (fVar3 - auVar5._0_4_) * 360.0;
+    if (60.0 < ABS(fVar3)) {
       return false;
     }
-    if ((uVar3 == 7) && (fVar6 < -14.0)) {
+    if ((nodeType == 7) && (fVar3 < -14.0)) {
       return false;
     }
-    if (12.0 < fVar6) {
+    if (12.0 < fVar3) {
       return false;
     }
   }
-  GetNodeExposedEyeOffset(uVar3,param_3,&local_78);
-  pathnode_t::GetAngles(param_2,&local_88);
+  GetNodeExposedEyeOffset(nodeType,stance,&local_78);
+  pathnode_t::GetAngles(pNode,&local_88);
   AnglesToQuat(&local_88,&local_68);
   QuatTransform(&local_68,&local_78,&local_98);
   local_b8.v[0] = local_98.v[0] + local_c8.v[0];
   local_b8.v[1] = local_98.v[1] + local_c8.v[1];
   local_b8.v[2] = local_98.v[2] + local_c8.v[2];
-  bVar1 = CheckPitchVisibility(this,&local_b8,param_1,param_2);
+  bVar1 = CheckPitchVisibility(this,&local_b8,point,pNode);
   if (bVar1) {
     pgVar2 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-    iVar5 = 0x7ff;
+    ignoreEnt1_00 = 0x7ff;
     if (pgVar2 == (gentity_s *)0x0) {
-      iVar4 = 0x7ff;
+      ignoreEnt1 = 0x7ff;
     }
     else {
-      iVar4 = (int)(pgVar2->s).number;
+      ignoreEnt1 = (int)(pgVar2->s).number;
     }
-    bVar1 = SightTracePassed(this,&local_b8,param_1,iVar4,(int)*(short *)this->m_pAI->_padding_,true
-                             ,false,false);
+    bVar1 = SightTracePassed(this,&local_b8,point,ignoreEnt1,(int)*(short *)this->m_pAI->_padding_,
+                             true,false,false);
     if (bVar1) {
       return true;
     }
-    if ((ushort)((param_2->constant).type - 3) < 2) {
+    if ((ushort)((pNode->constant).type - 3) < 2) {
       local_b8.v[0] = local_c8.v[0];
       local_b8.v[2] = local_c8.v[2] + 64.0;
       local_b8.v[1] = local_c8.v[1];
       if (pgVar2 != (gentity_s *)0x0) {
-        iVar5 = (int)(pgVar2->s).number;
+        ignoreEnt1_00 = (int)(pgVar2->s).number;
       }
-      bVar1 = SightTracePassed(this,&local_b8,param_1,iVar5,(int)*(short *)this->m_pAI->_padding_,
-                               true,false,false);
+      bVar1 = SightTracePassed(this,&local_b8,point,ignoreEnt1_00,
+                               (int)*(short *)this->m_pAI->_padding_,true,false,false);
       return bVar1;
     }
   }
@@ -26161,15 +26219,15 @@ AIScriptedInterface::CanSeePointFromExposedAtNode
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::CanSeeEnemyFromExposed(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::CanSeeEnemyFromExposed(AIScriptedInterface *this,pathnode_t *pNode)
 
 {
   char cVar1;
   bool bVar2;
   int iVar3;
   uint uVar4;
-  gentity_s *pgVar5;
-  bool bVar6;
+  gentity_s *ent;
+  bool bVar5;
   undefined1 auStack_b8 [32];
   undefined8 local_98;
   undefined1 local_88 [32];
@@ -26181,27 +26239,27 @@ AIScriptedInterface::CanSeeEnemyFromExposed(AIScriptedInterface *this,pathnode_t
   local_98 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_b8;
   Sys_ProfBeginNamedEvent(0xff808080,"AIScr_CanSeeEnemyFromExposed");
-  pgVar5 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-  if (pgVar5 == (gentity_s *)0x0) {
-    bVar6 = false;
+  ent = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+  if (ent == (gentity_s *)0x0) {
+    bVar5 = false;
   }
   else {
     AIActorInterface::AIActorInterface((AIActorInterface *)local_88);
     AIAgentInterface::AIAgentInterface(&local_68);
     local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
     local_48 = (AIScriptedInterface *)0x0;
-    AIWrapper::Setup((AIWrapper *)local_88,pgVar5);
-    if (param_1 == (pathnode_t *)0x0) {
+    AIWrapper::Setup((AIWrapper *)local_88,ent);
+    if (pNode == (pathnode_t *)0x0) {
       iVar3 = AICommonInterface::CanSeeEnemy((AICommonInterface *)this);
-      bVar6 = iVar3 != 0;
+      bVar5 = iVar3 != 0;
     }
     else {
       if (local_48 == (AIScriptedInterface *)0x0) {
-        if (pgVar5->sentient == (sentient_s *)0x0) {
-          G_Utils_EntityCentroid(pgVar5,local_38);
+        if (ent->sentient == (sentient_s *)0x0) {
+          G_Utils_EntityCentroid(ent,local_38);
         }
         else {
-          Sentient_GetEyePosition(pgVar5->sentient,local_38);
+          Sentient_GetEyePosition(ent->sentient,local_38);
         }
       }
       else {
@@ -26209,21 +26267,21 @@ AIScriptedInterface::CanSeeEnemyFromExposed(AIScriptedInterface *this,pathnode_t
       }
       cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
       if ((cVar1 != '\0') &&
-         ((uVar4 = 1 << ((byte)(param_1->constant).type & 0x1f), (uVar4 & 0x1e300000) != 0 ||
+         ((uVar4 = 1 << ((byte)(pNode->constant).type & 0x1f), (uVar4 & 0x1e300000) != 0 ||
           ((uVar4 >> 0x16 & 1) != 0)))) {
-        bVar2 = CanSeePointFromExposedAtNode(this,local_38,param_1,this->m_pAI->eCurrentStance);
-        bVar6 = true;
+        bVar2 = CanSeePointFromExposedAtNode(this,local_38,pNode,this->m_pAI->eCurrentStance);
+        bVar5 = true;
         if (bVar2) goto LAB_140c72dcc;
-        local_38[0]._0_4_ = ((float)local_38[0]._0_4_ + (pgVar5->r).currentOrigin.v[0]) * 0.5;
-        local_38[0]._4_4_ = ((float)local_38[0]._4_4_ + (pgVar5->r).currentOrigin.v[1]) * 0.5;
-        local_38[0]._8_4_ = ((float)local_38[0]._8_4_ + (pgVar5->r).currentOrigin.v[2]) * 0.5;
+        local_38[0]._0_4_ = ((float)local_38[0]._0_4_ + (ent->r).currentOrigin.v[0]) * 0.5;
+        local_38[0]._4_4_ = ((float)local_38[0]._4_4_ + (ent->r).currentOrigin.v[1]) * 0.5;
+        local_38[0]._8_4_ = ((float)local_38[0]._8_4_ + (ent->r).currentOrigin.v[2]) * 0.5;
       }
-      bVar6 = CanSeePointFromExposedAtNode(this,local_38,param_1,this->m_pAI->eCurrentStance);
+      bVar5 = CanSeePointFromExposedAtNode(this,local_38,pNode,this->m_pAI->eCurrentStance);
     }
   }
 LAB_140c72dcc:
   Sys_ProfEndNamedEvent();
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -26255,25 +26313,25 @@ LAB_140c72dcc:
 
 int __cdecl
 CullCoverPosesForShort
-          (ai_scripted_t *param_1,pathnode_t *param_2,scr_string_t *param_3,int param_4,
-          scr_string_t *param_5)
+          (ai_scripted_t *pScripted,pathnode_t *pNode,scr_string_t *possiblePoses,
+          int numPossiblePoses,scr_string_t *curCoverPose)
 
 {
-  vec3_t *pvVar1;
-  scr_string_t sVar2;
-  dvar_t *pdVar3;
+  vec3_t *in1;
+  scr_string_t sVar1;
+  dvar_t *pdVar2;
   AIScriptedInterface *this;
-  bool bVar4;
-  ushort uVar5;
+  bool bVar3;
+  ushort uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  int iVar8;
-  longlong lVar9;
-  undefined8 *puVar10;
-  vec4_t *pvVar11;
-  ulonglong uVar12;
-  float fVar13;
-  float fVar14;
+  int iVar7;
+  longlong lVar8;
+  undefined8 *puVar9;
+  vec4_t *color;
+  ulonglong uVar10;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_1f8 [32];
   undefined1 auStack_198 [32];
   AIAgentInterface AStack_178;
@@ -26301,13 +26359,13 @@ CullCoverPosesForShort
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  uVar12 = (ulonglong)(uint)param_4;
+  uVar10 = (ulonglong)(uint)numPossiblePoses;
   Sys_ProfBeginNamedEvent(0xff808080,"AIScr_CullCoverPosesForShort");
   local_e0 = 0;
   uStack_d8 = 0x42380000;
   uStack_d0 = 0;
   uStack_c8 = 0;
-  fVar13 = 0.0;
+  fVar11 = 0.0;
   local_c0 = 0;
   local_b8 = 0;
   uStack_b0 = 0x42100000;
@@ -26319,102 +26377,102 @@ CullCoverPosesForShort
   uStack_80 = 0;
   uStack_78 = 0;
   local_70 = 0;
-  uVar5 = (param_2->constant).type;
-  if (uVar5 == 0x1f) {
-    uVar5 = (param_2->dynamic).field4_0x1e.turretEntNumber;
+  uVar4 = (pNode->constant).type;
+  if (uVar4 == 0x1f) {
+    uVar4 = (pNode->dynamic).field4_0x1e.turretEntNumber;
   }
-  switch(uVar5) {
+  switch(uVar4) {
   case 2:
   case 10:
-    puVar10 = &local_e0;
+    puVar9 = &local_e0;
     break;
   case 3:
   case 4:
   case 0xb:
-    puVar10 = &local_b8;
+    puVar9 = &local_b8;
     break;
   default:
-    iVar8 = param_4;
+    iVar7 = numPossiblePoses;
     goto LAB_140c73b0d;
   case 6:
   case 7:
-    puVar10 = &local_90;
+    puVar9 = &local_90;
   }
-  pathnode_t::GetPos(param_2,&vStack_128);
-  pathnode_t::GetAngles(param_2,&vStack_118);
+  pathnode_t::GetPos(pNode,&vStack_128);
+  pathnode_t::GetAngles(pNode,&vStack_118);
   AnglesToAxis(&vStack_118,&tStack_108);
   AIActorInterface::AIActorInterface((AIActorInterface *)auStack_198);
   AIAgentInterface::AIAgentInterface(&AStack_178);
   AStack_178._padding_ = (longlong)&AINewAgentInterface::_vftable_;
   pAStack_158 = (AIScriptedInterface *)0x0;
-  AIWrapper::Setup((AIWrapper *)auStack_198,(gentity_s *)param_1->_padding_);
+  AIWrapper::Setup((AIWrapper *)auStack_198,(gentity_s *)pScripted->_padding_);
   this = pAStack_158;
   if (pAStack_158 == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1e14,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  iVar8 = 0;
-  if (0 < param_4) {
-    lVar7 = 0;
-    lVar9 = 0;
-    fVar14 = 32.0;
-    iVar8 = 0;
+  iVar7 = 0;
+  if (0 < numPossiblePoses) {
+    lVar6 = 0;
+    lVar8 = 0;
+    fVar12 = 32.0;
+    iVar7 = 0;
     do {
-      sVar2 = param_3[lVar9];
-      if ((sVar2 == scr_const.full_exposed) || (sVar2 == *param_5)) {
-        if (lVar9 < lVar7) {
+      sVar1 = possiblePoses[lVar8];
+      if ((sVar1 == scr_const.full_exposed) || (sVar1 == *curCoverPose)) {
+        if (lVar8 < lVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1e1d,
                              ASSERT_TYPE_ASSERT,"(numPoses <= iPose)","%s");
         }
 LAB_140c73922:
-        param_3[lVar7] = param_3[lVar9];
-        iVar8 = iVar8 + 1;
-        lVar7 = lVar7 + 1;
+        possiblePoses[lVar6] = possiblePoses[lVar8];
+        iVar7 = iVar7 + 1;
+        lVar6 = lVar6 + 1;
       }
       else {
-        if (sVar2 == scr_const.left) {
-          lVar6 = 1;
+        if (sVar1 == scr_const.left) {
+          lVar5 = 1;
         }
         else {
-          lVar6 = 0;
-          if (sVar2 == scr_const.right) {
-            lVar6 = 2;
+          lVar5 = 0;
+          if (sVar1 == scr_const.right) {
+            lVar5 = 2;
           }
         }
-        pvVar1 = (vec3_t *)((longlong)puVar10 + lVar6 * 0xc);
-        if (((fVar13 == pvVar1->v[0]) && (fVar13 == pvVar1->v[1])) && (fVar13 == pvVar1->v[2])) {
-          if (lVar9 < lVar7) {
+        in1 = (vec3_t *)((longlong)puVar9 + lVar5 * 0xc);
+        if (((fVar11 == in1->v[0]) && (fVar11 == in1->v[1])) && (fVar11 == in1->v[2])) {
+          if (lVar8 < lVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1e48,
                                ASSERT_TYPE_ASSERT,"(numPoses <= iPose)","%s");
           }
           goto LAB_140c73922;
         }
-        MatrixTransformVector(pvVar1,&tStack_108,&vStack_148);
+        MatrixTransformVector(in1,&tStack_108,&vStack_148);
         vStack_148.v[0] = vStack_128.v[0] + vStack_148.v[0];
         vStack_148.v[1] = vStack_128.v[1] + vStack_148.v[1];
         vStack_148.v[2] = vStack_128.v[2] + vStack_148.v[2];
-        vStack_138.v[0] = fVar14 * (float)tStack_108._0_4_ + vStack_148.v[0];
-        vStack_138.v[1] = fVar14 * (float)tStack_108._4_4_ + vStack_148.v[1];
-        vStack_138.v[2] = fVar14 * (float)tStack_108._8_4_ + vStack_148.v[2];
-        pvVar11 = &colorRed;
-        bVar4 = AIScriptedInterface::SightTracePassed
-                          (this,&vStack_148,&vStack_138,(int)*(short *)param_1->_padding_,0x7ff,true
-                           ,false,true);
-        if (bVar4) {
-          if (lVar9 < lVar7) {
+        vStack_138.v[0] = fVar12 * (float)tStack_108._0_4_ + vStack_148.v[0];
+        vStack_138.v[1] = fVar12 * (float)tStack_108._4_4_ + vStack_148.v[1];
+        vStack_138.v[2] = fVar12 * (float)tStack_108._8_4_ + vStack_148.v[2];
+        color = &colorRed;
+        bVar3 = AIScriptedInterface::SightTracePassed
+                          (this,&vStack_148,&vStack_138,(int)*(short *)pScripted->_padding_,0x7ff,
+                           true,false,true);
+        if (bVar3) {
+          if (lVar8 < lVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1e38,
                                ASSERT_TYPE_ASSERT,"(numPoses <= iPose)","%s");
           }
-          param_3[lVar7] = param_3[lVar9];
-          iVar8 = iVar8 + 1;
-          lVar7 = lVar7 + 1;
-          pvVar11 = &colorGreen;
+          possiblePoses[lVar6] = possiblePoses[lVar8];
+          iVar7 = iVar7 + 1;
+          lVar6 = lVar6 + 1;
+          color = &colorGreen;
         }
-        pdVar3 = DVARBOOL_ai_debugShort;
+        pdVar2 = DVARBOOL_ai_debugShort;
         if (DVARBOOL_ai_debugShort == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -26422,17 +26480,17 @@ LAB_140c73922:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugShort);
-        if ((pdVar3->current).enabled != false) {
-          G_DebugLineWithDuration(&vStack_148,&vStack_138,pvVar11,0,0x14);
+        if ((pdVar2->current).enabled != false) {
+          G_DebugLineWithDuration(&vStack_148,&vStack_138,color,0,0x14);
         }
       }
-      lVar9 = lVar9 + 1;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      lVar8 = lVar8 + 1;
+      uVar10 = uVar10 - 1;
+    } while (uVar10 != 0);
   }
 LAB_140c73b0d:
   Sys_ProfEndNamedEvent();
-  return iVar8;
+  return iVar7;
 }
 
 
@@ -26463,12 +26521,12 @@ LAB_140c73b0d:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_UpdateCoverExposeType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_UpdateCoverExposeType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -26477,14 +26535,14 @@ void __cdecl AICallback_OnScrCmd_UpdateCoverExposeType(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_UpdateCoverExposeType(this,param_1);
+  AIScriptedInterface::OnScrCmd_UpdateCoverExposeType(this,scrContext);
   return;
 }
 
@@ -26519,7 +26577,8 @@ void __cdecl AICallback_OnScrCmd_UpdateCoverExposeType(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_UpdateCoverExposeType(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_UpdateCoverExposeType
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -26530,26 +26589,26 @@ AIScriptedInterface::OnScrCmd_UpdateCoverExposeType(AIScriptedInterface *this,sc
   int iVar6;
   int iVar7;
   weapClass_t wVar8;
-  pathnode_t *ppVar9;
-  float *pfVar10;
-  Weapon *pWVar11;
-  ai_scripted_t *paVar12;
-  scr_string_t *psVar13;
-  scr_string_t sVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
-  scr_string_t sVar18;
-  ushort uVar19;
-  bool bVar20;
-  bool bVar21;
+  pathnode_t *node;
+  float *pfVar9;
+  Weapon *r_weapon;
+  ai_scripted_t *paVar10;
+  scr_string_t *psVar11;
+  scr_string_t sVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  scr_string_t sVar16;
+  ushort nodeType;
+  bool bVar17;
+  bool bVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 auStackY_118 [32];
   int local_d4;
   int local_d0 [2];
@@ -26557,89 +26616,89 @@ AIScriptedInterface::OnScrCmd_UpdateCoverExposeType(AIScriptedInterface *this,sc
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_118;
-  ppVar9 = GetCoverNode(this);
-  if (ppVar9 == (pathnode_t *)0x0) {
-    Scr_Error(COM_ERR_6179,param_1,"UpdateCoverExposeType called with invalid cover node.");
+  node = GetCoverNode(this);
+  if (node == (pathnode_t *)0x0) {
+    Scr_Error(COM_ERR_6179,scrContext,"UpdateCoverExposeType called with invalid cover node.");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"AIScr_UpdateCoverExposeType");
-  fVar22 = Scr_GetFloat(param_1,0);
-  fVar23 = Scr_GetFloat(param_1,1);
-  iVar6 = Scr_GetInt(param_1,2);
-  iVar7 = Scr_GetInt(param_1,3);
-  bVar20 = iVar7 != 0;
-  local_d4 = Scr_GetInt(param_1,4);
-  uVar16 = 0;
-  uVar15 = 0;
-  sVar18 = (this->m_pAI->blackboard).m_CoverExposeType;
-  if ((sVar18 == 0) || (sVar18 == scr_const.none)) {
+  fVar19 = Scr_GetFloat(scrContext,0);
+  fVar20 = Scr_GetFloat(scrContext,1);
+  iVar6 = Scr_GetInt(scrContext,2);
+  iVar7 = Scr_GetInt(scrContext,3);
+  bVar17 = iVar7 != 0;
+  local_d4 = Scr_GetInt(scrContext,4);
+  uVar14 = 0;
+  uVar13 = 0;
+  sVar16 = (this->m_pAI->blackboard).m_CoverExposeType;
+  if ((sVar16 == 0) || (sVar16 == scr_const.none)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  bVar21 = (this->m_pAI->blackboard).m_CoverState == scr_const.exposed;
-  if ((!bVar5) || (bVar21)) {
+  bVar18 = (this->m_pAI->blackboard).m_CoverState == scr_const.exposed;
+  if ((!bVar5) || (bVar18)) {
     bVar3 = true;
   }
   else {
     iVar7 = G_irand(0,100);
     bVar3 = iVar7 < 0x14;
   }
-  uVar1 = (ppVar9->constant).type;
-  uVar19 = uVar1;
+  uVar1 = (node->constant).type;
+  nodeType = uVar1;
   if (uVar1 == 0x1f) {
-    uVar19 = (ppVar9->dynamic).field4_0x1e.coverMultiType;
+    nodeType = (node->dynamic).field4_0x1e.coverMultiType;
   }
-  if (uVar19 - 6 < 2) {
-    pfVar10 = GetCoverAngleLimits(uVar19,this->m_pAI->eCurrentStance,local_d0);
+  if (nodeType - 6 < 2) {
+    pfVar9 = GetCoverAngleLimits(nodeType,this->m_pAI->eCurrentStance,local_d0);
     if (local_d0[0] < 6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1e8d,
                          ASSERT_TYPE_ASSERT,"( numLimits >= 6 )","%s");
     }
-    fVar23 = pfVar10[2];
-    fVar26 = pfVar10[3];
-    fVar24 = pfVar10[4];
-    fVar25 = pfVar10[5];
-    if ((sVar18 == scr_const.lean) && (bVar21)) {
-      bVar20 = true;
+    fVar20 = pfVar9[2];
+    fVar23 = pfVar9[3];
+    fVar21 = pfVar9[4];
+    fVar22 = pfVar9[5];
+    if ((sVar16 == scr_const.lean) && (bVar18)) {
+      bVar17 = true;
     }
     else {
-      bVar20 = false;
+      bVar17 = false;
     }
-    pWVar11 = (Weapon *)(**(code **)(this->_padding_ + 0x390))(this);
-    wVar8 = BG_GetWeaponClass(pWVar11,false);
+    r_weapon = (Weapon *)(**(code **)(this->_padding_ + 0x390))(this);
+    wVar8 = BG_GetWeaponClass(r_weapon,false);
     if ((((wVar8 == WEAPCLASS_ROCKETLAUNCHER) || (wVar8 == WEAPCLASS_MG)) ||
-        ((bVar21 && (sVar18 == scr_const.covertype_b)))) ||
-       ((fVar22 < fVar23 || (fVar26 <= fVar22)))) {
-      if (bVar20) {
+        ((bVar18 && (sVar16 == scr_const.covertype_b)))) ||
+       ((fVar19 < fVar20 || (fVar23 <= fVar19)))) {
+      if (bVar17) {
 LAB_140c805bb:
         iVar6 = 0;
         goto LAB_140c80a60;
       }
 LAB_140c80440:
-      iVar7 = (int)uVar16;
-      if ((bVar5) && (bVar21)) {
-        if (sVar18 == scr_const.covertype_a) {
-          fVar24 = fVar24 + -5.0;
-          fVar25 = fVar25 + 5.0;
+      iVar7 = (int)uVar14;
+      if ((bVar5) && (bVar18)) {
+        if (sVar16 == scr_const.covertype_a) {
+          fVar21 = fVar21 + -5.0;
+          fVar22 = fVar22 + 5.0;
         }
         else {
-          fVar24 = fVar24 + 5.0;
-          fVar25 = fVar25 + -5.0;
+          fVar21 = fVar21 + 5.0;
+          fVar22 = fVar22 + -5.0;
         }
       }
       if (iVar6 != 0) {
         if (this->m_pAI->fixedNode == false) {
           Sys_ProfEndNamedEvent();
-          Scr_Error(COM_ERR_6180,param_1,"only allowed to disable stepouts if we\'re in fixednode.")
-          ;
+          Scr_Error(COM_ERR_6180,scrContext,
+                    "only allowed to disable stepouts if we\'re in fixednode.");
         }
         goto LAB_140c804a7;
       }
       if ((local_d4 < 5000) &&
-         ((sVar18 == scr_const.covertype_a || (sVar18 == scr_const.covertype_b)))) {
-        local_c8[uVar16] = sVar18;
+         ((sVar16 == scr_const.covertype_a || (sVar16 == scr_const.covertype_b)))) {
+        local_c8[uVar14] = sVar16;
 LAB_140c8049b:
         iVar7 = iVar7 + 1;
 LAB_140c804a7:
@@ -26647,219 +26706,218 @@ LAB_140c804a7:
         if (!bVar5) goto LAB_140c805bb;
       }
       else {
-        if ((fVar24 <= fVar22) && (fVar22 < fVar25)) {
-          if ((bVar3) || (sVar18 != scr_const.covertype_a)) {
-            local_c8[uVar16] = scr_const.covertype_a;
+        if ((fVar21 <= fVar19) && (fVar19 < fVar22)) {
+          if ((bVar3) || (sVar16 != scr_const.covertype_a)) {
+            local_c8[uVar14] = scr_const.covertype_a;
             goto LAB_140c8049b;
           }
           goto LAB_140c804a7;
         }
-        if ((!bVar3) && (sVar18 == scr_const.covertype_b)) goto LAB_140c804a7;
-        if (((bVar21) && (sVar18 == scr_const.covertype_b)) ||
-           (bVar20 = HasRoomToFullExposeCorner(this,ppVar9), bVar20)) {
-          bVar20 = true;
+        if ((!bVar3) && (sVar16 == scr_const.covertype_b)) goto LAB_140c804a7;
+        if (((bVar18) && (sVar16 == scr_const.covertype_b)) ||
+           (bVar17 = HasRoomToFullExposeCorner(this,node), bVar17)) {
+          bVar17 = true;
         }
         else {
-          bVar20 = false;
+          bVar17 = false;
         }
         cVar4 = (**(code **)(this->_padding_ + 0x4e0))();
-        if ((bVar20) &&
+        if ((bVar17) &&
            ((((this->m_pAI->combat).doingAmbush != false || (cVar4 != '\0')) ||
-            (bVar20 = CanSeeEnemyFromExposed(this,ppVar9), bVar20)))) {
-          local_c8[uVar16] = scr_const.covertype_b;
+            (bVar17 = CanSeeEnemyFromExposed(this,node), bVar17)))) {
+          local_c8[uVar14] = scr_const.covertype_b;
           goto LAB_140c8049b;
         }
         if (iVar7 == 0) goto LAB_140c805bb;
 LAB_140c8054e:
         iVar6 = G_irand(0,iVar7);
-        sVar18 = local_c8[iVar6];
+        sVar16 = local_c8[iVar6];
       }
-      psVar13 = &(this->m_pAI->blackboard).m_CoverExposeType;
-      if (*psVar13 != sVar18) {
-        Scr_SetString(psVar13,sVar18);
+      psVar11 = &(this->m_pAI->blackboard).m_CoverExposeType;
+      if (*psVar11 != sVar16) {
+        Scr_SetString(psVar11,sVar16);
       }
       goto LAB_140c80a3e;
     }
-    paVar12 = this->m_pAI;
-    if ((paVar12->combat).doingAmbush == false) {
-      if (!bVar20) {
-        if ((!bVar21) && ((bVar3 || (sVar18 != scr_const.lean)))) {
+    paVar10 = this->m_pAI;
+    if ((paVar10->combat).doingAmbush == false) {
+      if (!bVar17) {
+        if ((!bVar18) && ((bVar3 || (sVar16 != scr_const.lean)))) {
           local_c8[0] = scr_const.lean;
-          uVar16 = 1;
+          uVar14 = 1;
         }
         goto LAB_140c80440;
       }
     }
     else {
-      psVar13 = &(paVar12->blackboard).m_CoverState;
-      if (*psVar13 != scr_const.exposed) {
-        Scr_SetString(psVar13,scr_const.exposed);
-        paVar12 = this->m_pAI;
+      psVar11 = &(paVar10->blackboard).m_CoverState;
+      if (*psVar11 != scr_const.exposed) {
+        Scr_SetString(psVar11,scr_const.exposed);
+        paVar10 = this->m_pAI;
       }
     }
-    psVar13 = &(paVar12->blackboard).m_CoverExposeType;
-    if (*psVar13 != scr_const.lean) {
-      Scr_SetString(psVar13,scr_const.lean);
+    psVar11 = &(paVar10->blackboard).m_CoverExposeType;
+    if (*psVar11 != scr_const.lean) {
+      Scr_SetString(psVar11,scr_const.lean);
     }
   }
   else {
     if (((ushort)(uVar1 - 3) < 2) &&
-       ((sVar14 = (this->m_pAI->blackboard).m_CrouchArrivalType,
-        sVar14 == scr_const.cover_right_crouch_cc || (sVar14 == scr_const.cover_left_crouch_cc)))) {
-      pfVar10 = GetCoverCrouchAngleLimits(sVar14,&local_d4);
+       ((sVar12 = (this->m_pAI->blackboard).m_CrouchArrivalType,
+        sVar12 == scr_const.cover_right_crouch_cc || (sVar12 == scr_const.cover_left_crouch_cc)))) {
+      pfVar9 = GetCoverCrouchAngleLimits(sVar12,&local_d4);
       if (local_d4 < 0x12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scr.cpp",0x1f0b,
                            ASSERT_TYPE_ASSERT,"(numLimits >= 18)","%s");
       }
-      fVar26 = pfVar10[8];
-      fVar24 = pfVar10[10];
-      fVar25 = pfVar10[0xb];
-      fVar27 = pfVar10[0xc];
-      fVar28 = pfVar10[0xd];
-      if (((fVar23 <= 40.0) || (fVar22 < pfVar10[6])) || (pfVar10[7] <= fVar22)) {
-        sVar14 = scr_const.aim;
-        if ((bVar5) && (bVar21)) {
-          if (((pfVar10[2] <= fVar22) && (fVar22 < pfVar10[3])) &&
-             ((bVar3 || (sVar18 != scr_const.aim)))) {
-            uVar16 = 1;
+      fVar23 = pfVar9[8];
+      fVar21 = pfVar9[10];
+      fVar22 = pfVar9[0xb];
+      fVar24 = pfVar9[0xc];
+      fVar25 = pfVar9[0xd];
+      if (((fVar20 <= 40.0) || (fVar19 < pfVar9[6])) || (pfVar9[7] <= fVar19)) {
+        sVar12 = scr_const.aim;
+        if ((bVar5) && (bVar18)) {
+          if (((pfVar9[2] <= fVar19) && (fVar19 < pfVar9[3])) &&
+             ((bVar3 || (sVar16 != scr_const.aim)))) {
+            uVar14 = 1;
             local_c8[0] = scr_const.aim;
           }
-          uVar17 = uVar16;
-          if (((pfVar10[4] <= fVar22) && (fVar22 < pfVar10[5])) &&
-             ((bVar3 || (sVar18 != scr_const.full_exposed)))) {
-            uVar17 = (ulonglong)((int)uVar16 + 1);
-            local_c8[uVar16] = scr_const.full_exposed;
+          uVar15 = uVar14;
+          if (((pfVar9[4] <= fVar19) && (fVar19 < pfVar9[5])) &&
+             ((bVar3 || (sVar16 != scr_const.full_exposed)))) {
+            uVar15 = (ulonglong)((int)uVar14 + 1);
+            local_c8[uVar14] = scr_const.full_exposed;
           }
-          uVar15 = (ppVar9->constant).spawnflags;
-          if ((((((uVar15 >> 0x15 & 1) != 0) && ((uVar15 & 8) == 0)) && (fVar26 <= fVar22)) &&
-              ((fVar22 < pfVar10[9] &&
-               (bVar20 = HasRoomToPlayPeekout(ppVar9,&scr_const.left), bVar20)))) &&
-             ((bVar3 || (sVar18 != scr_const.left)))) {
-            if (9 < (uint)uVar17) {
-              Scr_Error(COM_ERR_6246,param_1,
+          uVar13 = (node->constant).spawnflags;
+          if ((((((uVar13 >> 0x15 & 1) != 0) && ((uVar13 & 8) == 0)) && (fVar23 <= fVar19)) &&
+              ((fVar19 < pfVar9[9] && (bVar17 = HasRoomToPlayPeekout(node,&scr_const.left), bVar17))
+              )) && ((bVar3 || (sVar16 != scr_const.left)))) {
+            if (9 < (uint)uVar15) {
+              Scr_Error(COM_ERR_6246,scrContext,
                         "UpdateCoverExposeType exceeded max possible pose count.");
             }
-            local_c8[uVar17] = scr_const.left;
-            uVar17 = (ulonglong)((uint)uVar17 + 1);
+            local_c8[uVar15] = scr_const.left;
+            uVar15 = (ulonglong)((uint)uVar15 + 1);
           }
-          uVar15 = (ppVar9->constant).spawnflags;
-          uVar16 = uVar17;
-          if (((((uVar15 >> 0x16 & 1) != 0) && ((uVar15 & 8) == 0)) &&
-              ((fVar24 <= fVar22 &&
-               ((fVar22 < fVar25 && (bVar20 = HasRoomToPlayPeekout(ppVar9,&scr_const.right), bVar20)
-                ))))) && ((bVar3 || (sVar18 != scr_const.right)))) {
-            if (9 < (uint)uVar17) {
-              Scr_Error(COM_ERR_6246,param_1,
+          uVar13 = (node->constant).spawnflags;
+          uVar14 = uVar15;
+          if (((((uVar13 >> 0x16 & 1) != 0) && ((uVar13 & 8) == 0)) &&
+              ((fVar21 <= fVar19 &&
+               ((fVar19 < fVar22 && (bVar17 = HasRoomToPlayPeekout(node,&scr_const.right), bVar17)))
+               ))) && ((bVar3 || (sVar16 != scr_const.right)))) {
+            if (9 < (uint)uVar15) {
+              Scr_Error(COM_ERR_6246,scrContext,
                         "UpdateCoverExposeType exceeded max possible pose count.");
             }
-            uVar16 = (ulonglong)((uint)uVar17 + 1);
-            local_c8[uVar17] = scr_const.right;
+            uVar14 = (ulonglong)((uint)uVar15 + 1);
+            local_c8[uVar15] = scr_const.right;
           }
-          uVar15 = (uint)uVar16;
-          if (((fVar27 <= fVar22) && (fVar22 < fVar28)) &&
-             ((bVar3 || (sVar18 != scr_const.standhigh)))) {
-            if (9 < uVar15) {
-              Scr_Error(COM_ERR_6246,param_1,
+          uVar13 = (uint)uVar14;
+          if (((fVar24 <= fVar19) && (fVar19 < fVar25)) &&
+             ((bVar3 || (sVar16 != scr_const.standhigh)))) {
+            if (9 < uVar13) {
+              Scr_Error(COM_ERR_6246,scrContext,
                         "UpdateCoverExposeType exceeded max possible pose count.");
             }
-            uVar15 = uVar15 + 1;
-            local_c8[uVar16] = scr_const.standhigh;
+            uVar13 = uVar13 + 1;
+            local_c8[uVar14] = scr_const.standhigh;
           }
-          sVar14 = scr_const.aim;
-          if (uVar15 != 0) {
-            iVar6 = G_irand(0,uVar15);
-            sVar14 = local_c8[iVar6];
+          sVar12 = scr_const.aim;
+          if (uVar13 != 0) {
+            iVar6 = G_irand(0,uVar13);
+            sVar12 = local_c8[iVar6];
           }
         }
       }
       else {
         local_c8[0] = scr_const.overlean;
         iVar6 = G_irand(0,1);
-        sVar14 = local_c8[iVar6];
+        sVar12 = local_c8[iVar6];
       }
-      psVar13 = &(this->m_pAI->blackboard).m_CoverExposeType;
-      if (*psVar13 != sVar14) {
-        Scr_SetString(psVar13,sVar14);
+      psVar11 = &(this->m_pAI->blackboard).m_CoverExposeType;
+      if (*psVar11 != sVar12) {
+        Scr_SetString(psVar11,sVar12);
       }
     }
     else {
-      if (uVar19 == 0x15) {
-        sVar18 = scr_const.exposed;
-        if ((bVar5) && (!bVar21)) goto LAB_140c80a3e;
+      if (nodeType == 0x15) {
+        sVar16 = scr_const.exposed;
+        if ((bVar5) && (!bVar18)) goto LAB_140c80a3e;
       }
       else {
-        if ((bVar5) && (bVar21)) goto LAB_140c80a3e;
+        if ((bVar5) && (bVar18)) goto LAB_140c80a3e;
         if (((ushort)(uVar1 - 3) < 2) &&
-           (((sVar18 = scr_const.leanover, 14.0 < fVar23 ||
-             ((10.0 < fVar23 &&
-              ((bVar20 ||
-               (bVar5 = Path_DoesNodeAllowStance(ppVar9,scr_const.stand),
-               sVar18 = scr_const.full_exposed, bVar5)))))) && (sVar18 != 0)))) goto LAB_140c80a25;
-        if ((ushort)((ppVar9->constant).type - 3) < 2) {
-          if ((bVar20) || (bVar5 = Path_DoesNodeAllowStance(ppVar9,scr_const.stand), bVar5)) {
-            uVar15 = 1;
+           (((sVar16 = scr_const.leanover, 14.0 < fVar20 ||
+             ((10.0 < fVar20 &&
+              ((bVar17 ||
+               (bVar5 = Path_DoesNodeAllowStance(node,scr_const.stand),
+               sVar16 = scr_const.full_exposed, bVar5)))))) && (sVar16 != 0)))) goto LAB_140c80a25;
+        if ((ushort)((node->constant).type - 3) < 2) {
+          if ((bVar17) || (bVar5 = Path_DoesNodeAllowStance(node,scr_const.stand), bVar5)) {
+            uVar13 = 1;
             local_c8[0] = scr_const.full_exposed;
           }
-          uVar16 = (ulonglong)(uVar15 + 1);
-          uVar2 = (ppVar9->constant).spawnflags;
-          local_c8[uVar15] = scr_const.exposed;
+          uVar14 = (ulonglong)(uVar13 + 1);
+          uVar2 = (node->constant).spawnflags;
+          local_c8[uVar13] = scr_const.exposed;
           if (((uVar2 >> 0x15 & 1) == 0) || ((uVar2 & 8) != 0)) {
             if (((uVar2 >> 10 & 1) != 0) && ((uVar2 & 0x204) == 0)) {
-              local_c8[(ulonglong)uVar15 + 1] = scr_const.left;
+              local_c8[(ulonglong)uVar13 + 1] = scr_const.left;
               goto LAB_140c80975;
             }
           }
           else {
-            local_c8[uVar16] = scr_const.left;
+            local_c8[uVar14] = scr_const.left;
 LAB_140c80975:
-            uVar16 = (ulonglong)(uVar15 + 2);
+            uVar14 = (ulonglong)(uVar13 + 2);
           }
           if (((uVar2 >> 0x16 & 1) == 0) || ((uVar2 & 8) != 0)) {
             if (((uVar2 >> 0xb & 1) != 0) && ((uVar2 & 0x204) == 0)) {
-              local_c8[uVar16] = scr_const.right;
-              uVar16 = (ulonglong)((int)uVar16 + 1);
+              local_c8[uVar14] = scr_const.right;
+              uVar14 = (ulonglong)((int)uVar14 + 1);
             }
           }
           else {
-            local_c8[uVar16] = scr_const.right;
-            uVar16 = (ulonglong)((int)uVar16 + 1);
+            local_c8[uVar14] = scr_const.right;
+            uVar14 = (ulonglong)((int)uVar14 + 1);
           }
         }
         else {
-          uVar16 = 1;
-          uVar15 = (ppVar9->constant).spawnflags;
+          uVar14 = 1;
+          uVar13 = (node->constant).spawnflags;
           local_c8[0] = scr_const.full_exposed;
-          if ((((uVar15 >> 0x14 & 1) != 0) && ((uVar15 & 8) == 0)) ||
-             (((uVar15 >> 9 & 1) != 0 && ((uVar15 & 4) == 0)))) {
-            uVar16 = 2;
+          if ((((uVar13 >> 0x14 & 1) != 0) && ((uVar13 & 8) == 0)) ||
+             (((uVar13 >> 9 & 1) != 0 && ((uVar13 & 4) == 0)))) {
+            uVar14 = 2;
             local_c8[1] = scr_const.exposed;
           }
         }
-        iVar6 = (int)uVar16;
-        if (bVar20) {
+        iVar6 = (int)uVar14;
+        if (bVar17) {
           iVar6 = CullCoverPosesForShort
-                            (this->m_pAI,ppVar9,local_c8,iVar6,
+                            (this->m_pAI,node,local_c8,iVar6,
                              &(this->m_pAI->blackboard).m_CoverExposeType);
         }
         iVar6 = G_irand(0,iVar6);
-        sVar18 = local_c8[iVar6];
+        sVar16 = local_c8[iVar6];
       }
 LAB_140c80a25:
-      psVar13 = &(this->m_pAI->blackboard).m_CoverExposeType;
-      if (*psVar13 != sVar18) {
-        Scr_SetString(psVar13,sVar18);
+      psVar11 = &(this->m_pAI->blackboard).m_CoverExposeType;
+      if (*psVar11 != sVar16) {
+        Scr_SetString(psVar11,sVar16);
       }
     }
 LAB_140c80a3e:
-    psVar13 = &(this->m_pAI->blackboard).m_CoverState;
-    if (*psVar13 != scr_const.exposed) {
-      Scr_SetString(psVar13,scr_const.exposed);
+    psVar11 = &(this->m_pAI->blackboard).m_CoverState;
+    if (*psVar11 != scr_const.exposed) {
+      Scr_SetString(psVar11,scr_const.exposed);
     }
   }
   iVar6 = 1;
 LAB_140c80a60:
-  Scr_AddBool(param_1,iVar6);
+  Scr_AddBool(scrContext,iVar6);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -26892,12 +26950,12 @@ LAB_140c80a60:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetStrafeReverse(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetStrafeReverse(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -26906,14 +26964,14 @@ void __cdecl AICallback_OnScrCmd_SetStrafeReverse(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetStrafeReverse(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetStrafeReverse(this,scrContext);
   return;
 }
 
@@ -26945,13 +27003,13 @@ void __cdecl AICallback_OnScrCmd_SetStrafeReverse(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetStrafeReverse(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetStrafeReverse(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   longlong lVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   lVar2 = (**(code **)this->_padding_)(this);
   *(bool *)(lVar2 + 0x6ce) = iVar1 != 0;
   return;
@@ -26985,12 +27043,12 @@ AIScriptedInterface::OnScrCmd_SetStrafeReverse(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetRiotshieldWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetRiotshieldWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -26999,12 +27057,12 @@ void __cdecl AICallback_OnScrCmd_SetRiotshieldWeapon(scrContext_t *param_1,scr_e
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
   AIScriptedInterface::_vcall__936__flat______(this);
   return;
@@ -27040,7 +27098,8 @@ void __cdecl AICallback_OnScrCmd_SetRiotshieldWeapon(scrContext_t *param_1,scr_e
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetRiotshieldWeapon(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetRiotshieldWeapon
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auStack_78 [32];
@@ -27049,7 +27108,7 @@ AIScriptedInterface::OnScrCmd_SetRiotshieldWeapon(AIScriptedInterface *this,scrC
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
-  GScr_Main_GetWeaponParam(param_1,0,&local_50,local_58);
+  GScr_Main_GetWeaponParam(scrContext,0,&local_50,local_58);
   (**(code **)(this->_padding_ + 0x3a0))(this,&local_50);
   return;
 }
@@ -27085,12 +27144,12 @@ bool __thiscall AIScriptedInterface::AISuppressAI(AIScriptedInterface *this)
   undefined1 auVar1 [16];
   AIScriptedInterface *this_00;
   bool bVar2;
-  sentient_s *psVar3;
-  sentient_s *psVar4;
-  ai_scripted_t *paVar5;
-  pathnode_t *this_01;
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [64];
+  sentient_s *pOther;
+  sentient_s *pSelf;
+  ai_scripted_t *paVar3;
+  pathnode_t *inNode;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
   undefined1 auStack_d8 [32];
   undefined1 local_b8 [32];
   AIAgentInterface local_98;
@@ -27102,51 +27161,51 @@ bool __thiscall AIScriptedInterface::AISuppressAI(AIScriptedInterface *this)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
-  psVar3 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar3 != (sentient_s *)0x0) {
-    psVar4 = (sentient_s *)(**(code **)(this->_padding_ + 0x78))(this);
-    bVar2 = Sentient_HasDecentVis(psVar4,psVar3);
+  pOther = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (pOther != (sentient_s *)0x0) {
+    pSelf = (sentient_s *)(**(code **)(this->_padding_ + 0x78))(this);
+    bVar2 = Sentient_HasDecentVis(pSelf,pOther);
     if ((bVar2) || (this->m_pAI->bForceSuppressAI != false)) {
-      auVar7 = ZEXT1264(ZEXT812(0));
+      auVar5 = ZEXT1264(ZEXT812(0));
       local_68.v[0] = 0.0;
       local_68.v[1] = 0.0;
       local_68.v[2] = 0.0;
-      paVar5 = AI_GetAIScripted(psVar3->ent);
-      if (paVar5 == (ai_scripted_t *)0x0) {
-        Sentient_GetEyePosition(psVar3,&local_68);
-        auVar6 = auVar7._0_16_;
+      paVar3 = AI_GetAIScripted(pOther->ent);
+      if (paVar3 == (ai_scripted_t *)0x0) {
+        Sentient_GetEyePosition(pOther,&local_68);
+        auVar4 = auVar5._0_16_;
       }
       else {
         AIActorInterface::AIActorInterface((AIActorInterface *)local_b8);
         AIAgentInterface::AIAgentInterface(&local_98);
         local_98._padding_ = (longlong)&AINewAgentInterface::_vftable_;
         local_78 = (AIScriptedInterface *)0x0;
-        AIWrapper::Setup((AIWrapper *)local_b8,(gentity_s *)paVar5->_padding_);
+        AIWrapper::Setup((AIWrapper *)local_b8,(gentity_s *)paVar3->_padding_);
         this_00 = local_78;
-        this_01 = GetCoverNode(local_78);
-        if (this_01 == (pathnode_t *)0x0) {
+        inNode = GetCoverNode(local_78);
+        if (inNode == (pathnode_t *)0x0) {
           GetApproxEyePos(this_00,&local_68,false);
-          auVar6 = auVar7._0_16_;
+          auVar4 = auVar5._0_16_;
         }
         else {
-          GetNodeExposedOffset(this_01,&local_58);
-          pathnode_t::GetPos(this_01,&local_48);
-          auVar6 = auVar7._0_16_;
+          GetNodeExposedOffset(inNode,&local_58);
+          pathnode_t::GetPos(inNode,&local_48);
+          auVar4 = auVar5._0_16_;
           local_68.v[0] = local_48.v[0] + local_58.v[0];
           local_68.v[1] = local_48.v[1] + local_58.v[1];
           local_68.v[2] = local_48.v[2] + local_58.v[2];
         }
       }
-      auVar1 = vunpcklps_avx(auVar6,auVar6);
-      local_58.v[2] = (float)auVar6._0_4_;
+      auVar1 = vunpcklps_avx(auVar4,auVar4);
+      local_58.v[2] = (float)auVar4._0_4_;
       local_38._0_8_ = auVar1._0_8_;
       local_38.v[2] = local_58.v[2];
       bVar2 = CanShoot(this,&local_68,&local_38,false);
       if ((bVar2) || (this->m_pAI->bForceSuppressAI != false)) {
-        paVar5 = this->m_pAI;
-        (paVar5->vGoodShootPos).v[0] = local_68.v[0];
-        (paVar5->vGoodShootPos).v[1] = local_68.v[1];
-        (paVar5->vGoodShootPos).v[2] = local_68.v[2];
+        paVar3 = this->m_pAI;
+        (paVar3->vGoodShootPos).v[0] = local_68.v[0];
+        (paVar3->vGoodShootPos).v[1] = local_68.v[1];
+        (paVar3->vGoodShootPos).v[2] = local_68.v[2];
         this->m_pAI->bGoodShootPos = true;
         return true;
       }
@@ -27183,12 +27242,12 @@ bool __thiscall AIScriptedInterface::AISuppressAI(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_AISuppressAI(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_AISuppressAI(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -27197,14 +27256,14 @@ void __cdecl AICallback_OnScrCmd_AISuppressAI(scrContext_t *param_1,scr_entref_t
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_AISuppressAI(this,param_1);
+  AIScriptedInterface::OnScrCmd_AISuppressAI(this,scrContext);
   return;
 }
 
@@ -27236,13 +27295,13 @@ void __cdecl AICallback_OnScrCmd_AISuppressAI(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_AISuppressAI(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_AISuppressAI(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = AISuppressAI(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -27271,7 +27330,7 @@ AIScriptedInterface::OnScrCmd_AISuppressAI(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::CanSeeAndShootPoint(AIScriptedInterface *this,vec3_t *param_1)
+bool __thiscall AIScriptedInterface::CanSeeAndShootPoint(AIScriptedInterface *this,vec3_t *vPoint)
 
 {
   bool bVar1;
@@ -27286,11 +27345,11 @@ bool __thiscall AIScriptedInterface::CanSeeAndShootPoint(AIScriptedInterface *th
   if (*psVar2 != 0) {
     GetApproxEyePos(this,&local_38,false);
     bVar1 = AICommonInterface::SightTrace
-                      ((AICommonInterface *)this,&local_38,param_1,0x7ff,NORMAL_FOLIAGE_CHECKS);
+                      ((AICommonInterface *)this,&local_38,vPoint,0x7ff,NORMAL_FOLIAGE_CHECKS);
     if (bVar1) {
       GetMuzzlePosApprox(this,&local_28);
       bVar1 = AICommonInterface::SightTrace
-                        ((AICommonInterface *)this,&local_28,param_1,0x7ff,NORMAL_FOLIAGE_CHECKS);
+                        ((AICommonInterface *)this,&local_28,vPoint,0x7ff,NORMAL_FOLIAGE_CHECKS);
       if (bVar1) {
         return true;
       }
@@ -27414,43 +27473,46 @@ bool __thiscall AIScriptedInterface::NeedRecalculateSuppressSpot(AIScriptedInter
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::GetEnemySuppressPos(AIScriptedInterface *this,vec3_t *param_1)
+void __thiscall
+AIScriptedInterface::GetEnemySuppressPos(AIScriptedInterface *this,vec3_t *outEnemyEyePos)
 
 {
   ai_scripted_t *paVar1;
-  sentient_s *psVar2;
+  sentient_s *self;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  psVar2 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar2 == (sentient_s *)0x0) {
+  self = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (self == (sentient_s *)0x0) {
     paVar1 = this->m_pAI;
-    if ((paVar1->lastEnemySuppressTime < 1) || (level.time <= paVar1->lastEnemySuppressTime + 3000))
-    {
-      GetApproxEyePos(this,param_1,false);
+    if ((paVar1->lastEnemySuppressTime < 1) ||
+       (::level.time <= paVar1->lastEnemySuppressTime + 3000)) {
+      GetApproxEyePos(this,outEnemyEyePos,false);
       paVar1 = this->m_pAI;
-      param_1->v[0] = *(float *)((longlong)&paVar1->_padding_ + 4) * 196.0 + param_1->v[0];
-      param_1->v[1] = *(float *)&paVar1->_padding_ * 196.0 + param_1->v[1];
-      param_1->v[2] = *(float *)((longlong)&paVar1->_padding_ + 4) * 196.0 + param_1->v[2];
+      outEnemyEyePos->v[0] =
+           *(float *)((longlong)&paVar1->_padding_ + 4) * 196.0 + outEnemyEyePos->v[0];
+      outEnemyEyePos->v[1] = *(float *)&paVar1->_padding_ * 196.0 + outEnemyEyePos->v[1];
+      outEnemyEyePos->v[2] =
+           *(float *)((longlong)&paVar1->_padding_ + 4) * 196.0 + outEnemyEyePos->v[2];
     }
     else {
-      param_1->v[0] = (paVar1->vLastEnemySuppressPos).v[0];
-      param_1->v[1] = (paVar1->vLastEnemySuppressPos).v[1];
-      param_1->v[2] = (paVar1->vLastEnemySuppressPos).v[2];
+      outEnemyEyePos->v[0] = (paVar1->vLastEnemySuppressPos).v[0];
+      outEnemyEyePos->v[1] = (paVar1->vLastEnemySuppressPos).v[1];
+      outEnemyEyePos->v[2] = (paVar1->vLastEnemySuppressPos).v[2];
     }
   }
   else {
-    Sentient_GetEyePosition(psVar2,&local_28);
+    Sentient_GetEyePosition(self,&local_28);
     paVar1 = this->m_pAI;
     (paVar1->vLastEnemySuppressPos).v[0] = local_28.v[0];
     (paVar1->vLastEnemySuppressPos).v[1] = local_28.v[1];
     (paVar1->vLastEnemySuppressPos).v[2] = local_28.v[2];
-    param_1->v[0] = local_28.v[0];
-    param_1->v[2] = local_28.v[2];
-    param_1->v[1] = local_28.v[1];
-    this->m_pAI->lastEnemySuppressTime = level.time;
+    outEnemyEyePos->v[0] = local_28.v[0];
+    outEnemyEyePos->v[2] = local_28.v[2];
+    outEnemyEyePos->v[1] = local_28.v[1];
+    this->m_pAI->lastEnemySuppressTime = ::level.time;
   }
   return;
 }
@@ -27492,7 +27554,8 @@ void __thiscall AIScriptedInterface::GetEnemySuppressPos(AIScriptedInterface *th
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::FindGoodSuppressSpot(AIScriptedInterface *this,vec3_t *param_1)
+bool __thiscall
+AIScriptedInterface::FindGoodSuppressSpot(AIScriptedInterface *this,vec3_t *startOffset)
 
 {
   longlong lVar1;
@@ -27546,7 +27609,7 @@ bool __thiscall AIScriptedInterface::FindGoodSuppressSpot(AIScriptedInterface *t
     if (psVar7 == (sentient_s *)0x0) {
       paVar8 = this->m_pAI;
       if ((paVar8->lastEnemySuppressTime < 1) ||
-         (level.time <= paVar8->lastEnemySuppressTime + 3000)) {
+         (::level.time <= paVar8->lastEnemySuppressTime + 3000)) {
         GetApproxEyePos(this,(vec3_t *)local_38,false);
         paVar8 = this->m_pAI;
         local_38._4_4_ = *(float *)&paVar8->_padding_ * 196.0 + (float)local_38._4_4_;
@@ -27568,11 +27631,11 @@ bool __thiscall AIScriptedInterface::FindGoodSuppressSpot(AIScriptedInterface *t
       (paVar8->vLastEnemySuppressPos).v[2] = local_28.v[2];
       local_38._0_8_ = CONCAT44(local_28.v[1],local_28.v[0]);
       local_38._8_4_ = local_28.v[2];
-      this->m_pAI->lastEnemySuppressTime = level.time;
+      this->m_pAI->lastEnemySuppressTime = ::level.time;
       paVar8 = this->m_pAI;
     }
     local_48 = &paVar8->vGoodShootPos;
-    bVar6 = (bool)(**(code **)(this->_padding_ + 0x4b8))(this,param_1,local_38,0xffffffff);
+    bVar6 = (bool)(**(code **)(this->_padding_ + 0x4b8))(this,startOffset,local_38,0xffffffff);
     this->m_pAI->bGoodShootPos = bVar6;
   }
   else {
@@ -27806,12 +27869,12 @@ LAB_140c709bd:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetOverrideArchetype(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetOverrideArchetype(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -27820,14 +27883,14 @@ void __cdecl AICallback_OnScrCmd_SetOverrideArchetype(scrContext_t *param_1,scr_
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetOverrideArchetype(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetOverrideArchetype(this,scrContext);
   return;
 }
 
@@ -27859,43 +27922,44 @@ void __cdecl AICallback_OnScrCmd_SetOverrideArchetype(scrContext_t *param_1,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetOverrideArchetype(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetOverrideArchetype
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  ArcOverridePriority AVar2;
-  uint uVar3;
-  int iVar4;
-  scr_string_t sVar5;
-  scr_string_t sVar6;
-  bool bVar7;
+  ArcOverridePriority priority;
+  uint uVar2;
+  int iVar3;
+  scr_string_t arcOverridePriority;
+  scr_string_t archetype;
+  bool forceChangeNow;
   
-  bVar7 = false;
-  uVar3 = Scr_GetNumParam(param_1);
-  if (uVar3 != 2) {
-    if (uVar3 != 3) {
-      Scr_Error(COM_ERR_6527,param_1,"Invalid parameter count to setoverridearchetype");
+  forceChangeNow = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 != 2) {
+    if (uVar2 != 3) {
+      Scr_Error(COM_ERR_6527,scrContext,"Invalid parameter count to setoverridearchetype");
       return;
     }
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,2);
-      if (iVar4 != 0) {
-        bVar7 = true;
+      iVar3 = Scr_GetInt(scrContext,2);
+      if (iVar3 != 0) {
+        forceChangeNow = true;
         goto LAB_140c7e617;
       }
     }
-    bVar7 = false;
+    forceChangeNow = false;
   }
 LAB_140c7e617:
-  sVar5 = Scr_GetConstString(param_1,0);
-  sVar6 = Scr_GetConstString(param_1,1);
-  AVar2 = AI_StringToArcOverridePriority(sVar5);
-  if (AVar2 == ARC_PRIORITY_COUNT) {
-    Scr_Error(COM_ERR_6528,param_1,"invalid priority string");
+  arcOverridePriority = Scr_GetConstString(scrContext,0);
+  archetype = Scr_GetConstString(scrContext,1);
+  priority = AI_StringToArcOverridePriority(arcOverridePriority);
+  if (priority == ARC_PRIORITY_COUNT) {
+    Scr_Error(COM_ERR_6528,scrContext,"invalid priority string");
   }
   else {
-    SetOverrideArchetype(this,AVar2,sVar6,bVar7);
+    SetOverrideArchetype(this,priority,archetype,forceChangeNow);
   }
   return;
 }
@@ -27928,12 +27992,13 @@ LAB_140c7e617:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_ClearOverrideArchetype(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+AICallback_OnScrCmd_ClearOverrideArchetype(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -27942,14 +28007,14 @@ void __cdecl AICallback_OnScrCmd_ClearOverrideArchetype(scrContext_t *param_1,sc
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_ClearOverrideArchetype(this,param_1);
+  AIScriptedInterface::OnScrCmd_ClearOverrideArchetype(this,scrContext);
   return;
 }
 
@@ -27982,50 +28047,50 @@ void __cdecl AICallback_OnScrCmd_ClearOverrideArchetype(scrContext_t *param_1,sc
 
 void __thiscall
 AIScriptedInterface::OnScrCmd_ClearOverrideArchetype
-          (AIScriptedInterface *this,scrContext_t *param_1)
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  ArcOverridePriority AVar2;
-  uint uVar3;
-  int iVar4;
-  scr_string_t sVar5;
-  bool bVar6;
-  bool bVar7;
+  ArcOverridePriority priority;
+  uint uVar2;
+  int iVar3;
+  scr_string_t arcOverridePriority;
+  bool forceChangeNow;
+  bool dontPickNewArchetype;
   
-  bVar7 = false;
-  bVar6 = false;
-  uVar3 = Scr_GetNumParam(param_1);
-  if (uVar3 != 1) {
-    bVar6 = false;
-    if (uVar3 != 2) {
-      if (uVar3 != 3) {
-        Scr_Error(COM_ERR_6529,param_1,"Invalid parameter count to setoverridearchetype");
+  dontPickNewArchetype = false;
+  forceChangeNow = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 != 1) {
+    forceChangeNow = false;
+    if (uVar2 != 2) {
+      if (uVar2 != 3) {
+        Scr_Error(COM_ERR_6529,scrContext,"Invalid parameter count to setoverridearchetype");
         return;
       }
-      VVar1 = Scr_GetType(param_1,2);
-      if ((VVar1 == VAR_UNDEFINED) || (iVar4 = Scr_GetInt(param_1,2), iVar4 == 0)) {
-        bVar6 = false;
+      VVar1 = Scr_GetType(scrContext,2);
+      if ((VVar1 == VAR_UNDEFINED) || (iVar3 = Scr_GetInt(scrContext,2), iVar3 == 0)) {
+        forceChangeNow = false;
       }
       else {
-        bVar6 = true;
+        forceChangeNow = true;
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
-    if ((VVar1 == VAR_UNDEFINED) || (iVar4 = Scr_GetInt(param_1,1), iVar4 == 0)) {
-      bVar7 = false;
+    VVar1 = Scr_GetType(scrContext,1);
+    if ((VVar1 == VAR_UNDEFINED) || (iVar3 = Scr_GetInt(scrContext,1), iVar3 == 0)) {
+      dontPickNewArchetype = false;
     }
     else {
-      bVar7 = true;
+      dontPickNewArchetype = true;
     }
   }
-  sVar5 = Scr_GetConstString(param_1,0);
-  AVar2 = AI_StringToArcOverridePriority(sVar5);
-  if (AVar2 == ARC_PRIORITY_COUNT) {
-    Scr_Error(COM_ERR_6530,param_1,"invalid priority string");
+  arcOverridePriority = Scr_GetConstString(scrContext,0);
+  priority = AI_StringToArcOverridePriority(arcOverridePriority);
+  if (priority == ARC_PRIORITY_COUNT) {
+    Scr_Error(COM_ERR_6530,scrContext,"invalid priority string");
   }
   else {
-    ClearOverrideArchetype(this,AVar2,bVar7,bVar6);
+    ClearOverrideArchetype(this,priority,dontPickNewArchetype,forceChangeNow);
   }
   return;
 }
@@ -28058,12 +28123,12 @@ AIScriptedInterface::OnScrCmd_ClearOverrideArchetype
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_FindOverrideArchetype(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_FindOverrideArchetype(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -28072,14 +28137,14 @@ void __cdecl AICallback_OnScrCmd_FindOverrideArchetype(scrContext_t *param_1,scr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_FindOverrideArchetype(this,param_1);
+  AIScriptedInterface::OnScrCmd_FindOverrideArchetype(this,scrContext);
   return;
 }
 
@@ -28111,21 +28176,22 @@ void __cdecl AICallback_OnScrCmd_FindOverrideArchetype(scrContext_t *param_1,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_FindOverrideArchetype(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_FindOverrideArchetype
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ArcOverridePriority AVar1;
-  scr_string_t sVar2;
+  ArcOverridePriority priority;
+  scr_string_t sVar1;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  AVar1 = AI_StringToArcOverridePriority(sVar2);
-  if (AVar1 == ARC_PRIORITY_COUNT) {
-    Scr_Error(COM_ERR_6531,param_1,"invalid priority string");
+  sVar1 = Scr_GetConstString(scrContext,0);
+  priority = AI_StringToArcOverridePriority(sVar1);
+  if (priority == ARC_PRIORITY_COUNT) {
+    Scr_Error(COM_ERR_6531,scrContext,"invalid priority string");
     return;
   }
-  sVar2 = FindOverrideArchetype(this,AVar1);
-  if (sVar2 != 0) {
-    Scr_AddConstString(param_1,sVar2);
+  sVar1 = FindOverrideArchetype(this,priority);
+  if (sVar1 != 0) {
+    Scr_AddConstString(scrContext,sVar1);
   }
   return;
 }
@@ -28158,12 +28224,12 @@ AIScriptedInterface::OnScrCmd_FindOverrideArchetype(AIScriptedInterface *this,sc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_GetBaseArchetype(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_GetBaseArchetype(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -28172,14 +28238,14 @@ void __cdecl AICallback_OnScrCmd_GetBaseArchetype(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_GetBaseArchetype(this,param_1);
+  AIScriptedInterface::OnScrCmd_GetBaseArchetype(this,scrContext);
   return;
 }
 
@@ -28211,14 +28277,14 @@ void __cdecl AICallback_OnScrCmd_GetBaseArchetype(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetBaseArchetype(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetBaseArchetype(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   
-  sVar1 = GetBaseOverrideArchetype(this);
-  if (sVar1 != 0) {
-    Scr_AddConstString(param_1,sVar1);
+  value = GetBaseOverrideArchetype(this);
+  if (value != 0) {
+    Scr_AddConstString(scrContext,value);
     return;
   }
   return;
@@ -28252,12 +28318,12 @@ AIScriptedInterface::OnScrCmd_GetBaseArchetype(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_SetBaseArchetype(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_SetBaseArchetype(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -28266,14 +28332,14 @@ void __cdecl AICallback_OnScrCmd_SetBaseArchetype(scrContext_t *param_1,scr_entr
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_SetBaseArchetype(this,param_1);
+  AIScriptedInterface::OnScrCmd_SetBaseArchetype(this,scrContext);
   return;
 }
 
@@ -28305,13 +28371,13 @@ void __cdecl AICallback_OnScrCmd_SetBaseArchetype(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SetBaseArchetype(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SetBaseArchetype(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
+  scr_string_t archetype;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  SetBaseOverrideArchetype(this,sVar1);
+  archetype = Scr_GetConstString(scrContext,0);
+  SetBaseOverrideArchetype(this,archetype);
   return;
 }
 
@@ -28343,12 +28409,12 @@ AIScriptedInterface::OnScrCmd_SetBaseArchetype(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AICallback_OnScrCmd_CanAimWhileMoving(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AICallback_OnScrCmd_CanAimWhileMoving(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AIScriptedInterface *this;
-  gentity_s *pgVar1;
-  char *pcVar2;
+  gentity_s *ent;
+  char *error;
   undefined1 local_58 [32];
   AIAgentInterface local_38;
   AIScriptedInterface *local_18;
@@ -28357,14 +28423,14 @@ void __cdecl AICallback_OnScrCmd_CanAimWhileMoving(scrContext_t *param_1,scr_ent
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIScriptedInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  pgVar1 = GetEntity(param_2);
-  AIWrapper::Setup((AIWrapper *)local_58,pgVar1);
+  ent = GetEntity(entref);
+  AIWrapper::Setup((AIWrapper *)local_58,ent);
   this = local_18;
   if (local_18 == (AIScriptedInterface *)0x0) {
-    pcVar2 = va("Entity %d does not have a valid AI type for this function.");
-    Scr_Error(COM_ERR_3804,param_1,pcVar2);
+    error = va("Entity %d does not have a valid AI type for this function.");
+    Scr_Error(COM_ERR_3804,scrContext,error);
   }
-  AIScriptedInterface::OnScrCmd_CanAimWhileMoving(this,param_1);
+  AIScriptedInterface::OnScrCmd_CanAimWhileMoving(this,scrContext);
   return;
 }
 
@@ -28396,13 +28462,13 @@ void __cdecl AICallback_OnScrCmd_CanAimWhileMoving(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CanAimWhileMoving(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CanAimWhileMoving(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = CanAimWhileMoving(this);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 

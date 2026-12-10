@@ -54,12 +54,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Health__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_Health(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_Health(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).stats[0];
 }
 
@@ -105,12 +105,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxHealth__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxHealth(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxHealth(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).stats[2];
 }
 
@@ -156,13 +156,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AffectedByEMP__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AffectedByEMP(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AffectedByEMP(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = BG_IsEMPJammed(&pcVar2->predictedPlayerState);
   return iVar1 == 1;
 }
@@ -209,13 +209,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AffectedByUAVJam__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AffectedByUAVJam(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AffectedByUAVJam(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_IsUAVJammed(&pcVar2->predictedPlayerState);
   return bVar1;
 }
@@ -262,12 +262,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AffectedByRSD__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AffectedByRSD(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AffectedByRSD(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return pcVar1->rsdJamming;
 }
 
@@ -290,12 +290,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AffectedByFlashbang__(v
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AffectedByFlashbang(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_AffectedByFlashbang(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_GetFlashbangedRemainingTime(param_1);
+  iVar1 = CG_GetFlashbangedRemainingTime(localClientNum);
   return 0 < iVar1;
 }
 
@@ -341,13 +341,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasPerkMarskman__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasPerkMarskman(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasPerkMarskman(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   uVar1 = BG_GetPerkNetworkPriorityIndex(0x3e);
   if ((int)uVar1 < 0) {
     return false;
@@ -404,14 +404,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_LookPitchAngle__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_LookPitchAngle(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_LookPitchAngle(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   cg_t *pcVar3;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   fVar1 = (pcVar3->refdefViewAngles).v[0] * 0.0027777778;
   auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
   return (fVar1 - auVar2._0_4_) * -360.0;
@@ -459,12 +459,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SpawnCount__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_SpawnCount(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_SpawnCount(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).stats[3];
 }
 
@@ -510,12 +510,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsInKillCam__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsInKillCam(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsInKillCam(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return pcVar1->inKillCam == 1;
 }
 
@@ -563,28 +563,28 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsInActionCam__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsInActionCam(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsInActionCam(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
-  dvar_t *pdVar2;
-  bool bVar3;
-  cg_t *pcVar4;
+  dvar_t *pdVar1;
+  bool bVar2;
+  cg_t *pcVar3;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar4->renderingThirdPerson == 0) {
-    ppVar1 = &pcVar4->predictedPlayerState;
-    if (ppVar1 == (playerState_s *)0x0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3->renderingThirdPerson == 0) {
+    ps = &pcVar3->predictedPlayerState;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x888,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    this = &(pcVar4->predictedPlayerState).eFlags;
-    bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+    this = &(pcVar3->predictedPlayerState).eFlags;
+    bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(this,ACTIVE,0xb);
-    if (!bVar3) {
-      if (ppVar1 == (playerState_s *)0x0) {
+    if (!bVar2) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x876,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -595,12 +595,12 @@ bool __cdecl s_LUI_DataBinding_Get_IsInActionCam(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x818,
                            ASSERT_TYPE_ASSERT,"(esFlags)","%s");
       }
-      bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,ACTIVE,7);
-      pdVar2 = DCONST_DVARBOOL_helmetCamForceEnable;
-      if (bVar3) {
-        bVar3 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
-        if (!bVar3) {
+      pdVar1 = DCONST_DVARBOOL_helmetCamForceEnable;
+      if (bVar2) {
+        bVar2 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x81c,
                              ASSERT_TYPE_ASSERT,
@@ -616,12 +616,12 @@ bool __cdecl s_LUI_DataBinding_Get_IsInActionCam(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_helmetCamForceEnable);
-        if ((((pdVar2->current).enabled != false) ||
-            ((bVar3 = BG_IsSpectating(ppVar1), bVar3 &&
-             (bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                      ::TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,
-                                         GameModeFlagValues::ms_mpValue,0x2c), bVar3)))) ||
-           ((bVar3 = BG_IsSpectating(ppVar1), bVar3 && (pcVar4->spectatingHelmetCam != 0)))) {
+        if ((((pdVar1->current).enabled != false) ||
+            ((bVar2 = BG_IsSpectating(ps), bVar2 &&
+             (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                      ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
+                                         GameModeFlagValues::ms_mpValue,0x2c), bVar2)))) ||
+           ((bVar2 = BG_IsSpectating(ps), bVar2 && (pcVar3->spectatingHelmetCam != 0)))) {
           return true;
         }
       }
@@ -672,12 +672,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsKillCamEntityActive__
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsKillCamEntityActive(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsKillCamEntityActive(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam == 0) {
     return false;
   }
@@ -726,12 +726,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsInExecution__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsInExecution(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsInExecution(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).activeExecution != 0xff;
 }
 
@@ -776,13 +776,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Name__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Name(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_Name(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  Game_GetPlayerName(param_1,pcVar1->clientNum,(longlong)(int)param_2,param_3);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  Game_GetPlayerName(localClientNum,pcVar1->clientNum,(longlong)(int)outStringSize,outString);
   return true;
 }
 
@@ -827,32 +828,33 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Stance__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Stance(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_Stance(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   EffectiveStance EVar1;
   cg_t *pcVar2;
-  char *pcVar3;
+  char *src;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   EVar1 = PM_GetEffectiveStance(&pcVar2->predictedPlayerState);
   if (EVar1 == PM_EFF_STANCE_DEFAULT) {
-    pcVar3 = "stand";
+    src = "stand";
   }
   else {
     if (EVar1 != PM_EFF_STANCE_PRONE) {
       if (EVar1 == PM_EFF_STANCE_DUCKED) {
-        pcVar3 = "crouch";
+        src = "crouch";
         goto LAB_142610e6a;
       }
       if (EVar1 != PM_EFF_STANCE_LASTSTANDCRAWL) {
         return true;
       }
     }
-    pcVar3 = "prone";
+    src = "prone";
   }
 LAB_142610e6a:
-  Core_strcpy(param_3,param_2,pcVar3);
+  Core_strcpy(outString,outStringSize,src);
   return true;
 }
 
@@ -898,12 +900,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ClientNum__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ClientNum(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ClientNum(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return pcVar1->clientNum;
 }
 
@@ -950,24 +952,24 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_PlayerStateClientNum__(
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_PlayerStateClientNum(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_PlayerStateClientNum(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_game.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).clientNum;
 }
 
@@ -990,14 +992,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasKeyboardInputDevice_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasKeyboardInputDevice(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasKeyboardInputDevice(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = IN_IsKeyboardConnected(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = IN_IsKeyboardConnected(controllerIndex);
   return bVar1;
 }
 
@@ -1043,17 +1045,17 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsCrawling__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsCrawling(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsCrawling(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  CgHandler *pCVar3;
+  CgHandler *pmoveHandler;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pCVar3 = CgHandler::getHandler(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pmoveHandler = CgHandler::getHandler(localClientNum);
   bVar1 = BG_ShouldPlayAdditiveCrawlAnim
-                    (&pcVar2->predictedPlayerState,WEAPON_HAND_DEFAULT,(BgHandler *)pCVar3);
+                    (&pcVar2->predictedPlayerState,WEAPON_HAND_DEFAULT,(BgHandler *)pmoveHandler);
   return bVar1;
 }
 
@@ -1099,13 +1101,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsSprinting__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsSprinting(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsSprinting(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = PM_IsSprinting(&pcVar2->predictedPlayerState);
   return bVar1;
 }
@@ -1156,7 +1158,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsJogging__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsJogging(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsJogging(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -1166,13 +1168,13 @@ bool __cdecl s_LUI_DataBinding_Get_IsJogging(LocalClientNum_t param_1)
   float fVar5;
   float fVar6;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  bVar3 = BG_CanJog((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+  bVar3 = BG_CanJog((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                     &pcVar4->predictedPlayerState);
   if (bVar3) {
     fVar5 = BG_CmdScale_CalcCmdScale
@@ -1257,13 +1259,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsWeaponInspecting__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsWeaponInspecting(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsWeaponInspecting(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARINT_bg_weapon_inspect_dof_off_time_ms;
   if ((pcVar2->predictedPlayerState).weapState[0].weaponState == 0x4e) {
     if (DCONST_DVARINT_bg_weapon_inspect_dof_off_time_ms == (dvar_t *)0x0) {
@@ -1321,12 +1323,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AccessoryIndex__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_AccessoryIndex(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_AccessoryIndex(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).accessoryIndex;
 }
 
@@ -1372,12 +1374,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_FootstepCount__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_FootstepCount(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_FootstepCount(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (int)(pcVar1->predictedPlayerState).footstepCount;
 }
 
@@ -1424,13 +1426,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MountHintType__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_MountHintType(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_MountHintType
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   ContextMountType CVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   CVar1 = (pcVar2->mountHint).type;
   if (MOUNT_TYPE_RIGHT < CVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1439,7 +1442,7 @@ s_LUI_DataBinding_Get_MountHintType(LocalClientNum_t param_1,ulong64 param_2,cha
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( mountTypeNames ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( mountTypeNames )\n\t%i not in [0, %i)");
   }
-  Core_strcpy(param_3,param_2,mountTypeNames[(int)CVar1]);
+  Core_strcpy(outString,outStringSize,mountTypeNames[(int)CVar1]);
   return true;
 }
 
@@ -1462,14 +1465,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_GpadEnabled__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_GpadEnabled(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_GpadEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   return bVar1;
 }
 
@@ -1492,14 +1495,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_UseReloadProfile__(void
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_UseReloadProfile(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_UseReloadProfile(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadUseReloadProfile(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadUseReloadProfile(controllerIndex);
   return (int)bVar1;
 }
 
@@ -1545,12 +1548,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ExecutionHintEnabled__(
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_ExecutionHintEnabled(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_ExecutionHintEnabled(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).activeExecutionHint;
 }
 
@@ -1596,12 +1599,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ExecutionHoldTime__(voi
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ExecutionHoldTime(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ExecutionHoldTime(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).holdExecutionTime;
 }
 
@@ -1624,16 +1627,16 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HoldKBMEnabled__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HoldKBMEnabled(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HoldKBMEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (!bVar1) {
-    bVar1 = GamerProfile_GetUseHoldKBMProfile(iVar2);
+    bVar1 = GamerProfile_GetUseHoldKBMProfile(controllerIndex);
     return bVar1;
   }
   return false;
@@ -1681,12 +1684,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_EquipDeployLocationVali
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_EquipDeployLocationValid(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_EquipDeployLocationValid(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->equipDeployState).state == VALID;
 }
 
@@ -1733,16 +1736,16 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_LocationHasCollision__(
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_LocationHasCollision(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_LocationHasCollision(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   short local_res8 [16];
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = WorldCollision_IsCollisionReadyAt
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+                    (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
                      (vec2_t *)&(pcVar2->predictedPlayerState).origin,local_res8);
   return bVar1;
 }
@@ -1789,13 +1792,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsOnLadder__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsOnLadder(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsOnLadder(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar2->predictedPlayerState).pm_flags,ACTIVE,6);
   return bVar1;
@@ -1806,34 +1809,34 @@ bool __cdecl s_LUI_DataBinding_Get_IsOnLadder(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Player_SnapshotUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Player_SnapshotUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  LUIBinding::PushInt(&s_LUI_DataBinding_Health,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxHealth,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByEMP,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByUAVJam,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByRSD,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByFlashbang,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HasPerkMarskman,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HasKeyboardInputDevice,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_AccessoryIndex,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_FootstepCount,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_GpadEnabled,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_UseReloadProfile,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HoldKBMEnabled,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_LocationHasCollision,param_1);
+  LUIBinding::PushInt(&s_LUI_DataBinding_Health,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxHealth,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByEMP,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByUAVJam,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByRSD,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_AffectedByFlashbang,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HasPerkMarskman,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HasKeyboardInputDevice,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_AccessoryIndex,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_FootstepCount,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_GpadEnabled,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_UseReloadProfile,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HoldKBMEnabled,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_LocationHasCollision,localClientNum);
   bVar1 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
   if (bVar1) {
-    LUIBinding::PushInt(&s_LUI_DataBinding_SpawnCount,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsInKillCam,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsKillCamEntityActive,param_1);
-    LUIBinding::PushString(&s_LUI_DataBinding_Name,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_ClientNum,param_1);
-    LUIBinding::PushInt(&s_LUI_DataBinding_PlayerStateClientNum,param_1);
-    LUIBinding::PushBool(&s_LUI_DataBinding_IsInExecution,param_1);
+    LUIBinding::PushInt(&s_LUI_DataBinding_SpawnCount,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsInKillCam,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsKillCamEntityActive,localClientNum);
+    LUIBinding::PushString(&s_LUI_DataBinding_Name,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_ClientNum,localClientNum);
+    LUIBinding::PushInt(&s_LUI_DataBinding_PlayerStateClientNum,localClientNum);
+    LUIBinding::PushBool(&s_LUI_DataBinding_IsInExecution,localClientNum);
     return;
   }
   return;
@@ -1844,22 +1847,22 @@ void __cdecl LUI_DataBinding_Player_SnapshotUpdate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Player_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Player_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_Player_FrameUpdate");
-  LUIBinding::PushFloat(&s_LUI_DataBinding_LookPitchAngle,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_Stance,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsCrawling,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsSprinting,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsJogging,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsWeaponInspecting,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_MountHintType,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_EquipDeployLocationValid,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsInActionCam,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_ExecutionHintEnabled,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ExecutionHoldTime,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsOnLadder,param_1);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_LookPitchAngle,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_Stance,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsCrawling,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsSprinting,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsJogging,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsWeaponInspecting,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_MountHintType,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_EquipDeployLocationValid,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsInActionCam,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_ExecutionHintEnabled,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ExecutionHoldTime,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsOnLadder,localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }

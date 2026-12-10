@@ -2,69 +2,69 @@
 
 // 1424262B0  LuaShared_LuaCall_TableLookup  (luashared/luashared_stringtable.cpp:25)
 
-int __cdecl LuaShared_LuaCall_TableLookup(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableLookup(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  int valueColumn;
+  char *pcVar3;
+  char *value;
   StringTable *local_res10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookup( <filename>, <searchColumnNum>, <searchValue>, <returnValueColumnNum> ) - Incorrect number of parameters.\n"
               );
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookup( <filename>, <searchColumnNum>, <searchValue>, <returnValueColumnNum> ) - <filename> is not a string.\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookup( <filename>, <searchColumnNum>, <searchValue>, <returnValueColumnNum> ) - <searchColumnNum> is not a number.\n"
               );
   }
-  iVar2 = lua_isstring(param_1,3);
+  iVar2 = lua_isstring(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookup( <filename>, <searchColumnNum>, <searchValue>, <returnValueColumnNum> ) - <searchValue> is not a string.\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,4);
+  iVar2 = lua_isnumber(luaVM,4);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookup( <filename>, <searchColumnNum>, <searchValue>, <returnValueColumnNum> ) - <returnValueColumnNum> is not a number.\n"
               );
   }
-  pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  iVar2 = lua_tointeger32(param_1,2);
-  pcVar5 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-  iVar3 = lua_tointeger32(param_1,4);
-  bVar1 = Stringtable_GetAssetNonDefault(pcVar4,&local_res10);
+  pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  iVar2 = lua_tointeger32(luaVM,2);
+  value = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+  valueColumn = lua_tointeger32(luaVM,4);
+  bVar1 = Stringtable_GetAssetNonDefault(pcVar3,&local_res10);
   if (bVar1) {
-    pcVar4 = StringTable_Lookup(local_res10,iVar2,pcVar5,iVar3);
+    pcVar3 = StringTable_Lookup(local_res10,iVar2,value,valueColumn);
   }
   else {
-    LUI_ReportErrorWithInfo("StringTable.TableLookup: Table not found",pcVar4,param_1);
-    pcVar4 = "";
+    LUI_ReportErrorWithInfo("StringTable.TableLookup: Table not found",pcVar3,luaVM);
+    pcVar3 = "";
   }
-  lua_pushstring(param_1,pcVar4);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,pcVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -89,7 +89,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 142426CA0  LuaShared_ParseLookupPairs  (luashared/luashared_stringtable.cpp:70)
 
 uint __cdecl
-LuaShared_ParseLookupPairs(lua_State *param_1,int param_2,int *param_3,char **param_4,uint param_5)
+LuaShared_ParseLookupPairs
+          (lua_State *luaVM,int tableIndexInLuaVM,int *lookupColumns,char **lookupKeys,
+          uint maxLookupPairs)
 
 {
   int iVar1;
@@ -98,16 +100,16 @@ LuaShared_ParseLookupPairs(lua_State *param_1,int param_2,int *param_3,char **pa
   uint uVar4;
   ulonglong uVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   uVar5 = 0;
-  lua_pushinteger(param_1,1);
-  lua_gettable(param_1,param_2);
-  iVar2 = lua_type(param_1,-1);
+  lua_pushinteger(luaVM,1);
+  lua_gettable(luaVM,tableIndexInLuaVM);
+  iVar2 = lua_type(luaVM,-1);
   do {
     uVar4 = (uint)uVar5;
     if (iVar2 == 0) {
-      lua_settop(param_1,-2);
-      iVar2 = lua_gettop(param_1);
+      lua_settop(luaVM,-2);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 != iVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_stringtable.cpp"
@@ -116,39 +118,39 @@ LuaShared_ParseLookupPairs(lua_State *param_1,int param_2,int *param_3,char **pa
       }
       return uVar4;
     }
-    if (uVar4 < param_5) {
-      lua_getfield(param_1,-1,"col");
-      iVar2 = lua_isnumber(param_1,-1);
+    if (uVar4 < maxLookupPairs) {
+      lua_getfield(luaVM,-1,"col");
+      iVar2 = lua_isnumber(luaVM,-1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Each lookup pair must use the following format: { { col = 1, key = \"key1\" }, { col = 5, key = \"key2\" }, ... }.\n"
                   );
       }
-      iVar2 = lua_tointeger32(param_1,-1);
-      param_3[uVar5] = iVar2;
-      lua_settop(param_1,-2);
-      lua_getfield(param_1,-1,"key");
-      iVar2 = lua_isstring(param_1,-1);
+      iVar2 = lua_tointeger32(luaVM,-1);
+      lookupColumns[uVar5] = iVar2;
+      lua_settop(luaVM,-2);
+      lua_getfield(luaVM,-1,"key");
+      iVar2 = lua_isstring(luaVM,-1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Each lookup pair must use the following format: { { col = 1, key = \"key1\" }, { col = 5, key = \"key2\" }, ... }.\n"
                   );
       }
-      pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-      param_4[uVar5] = pcVar3;
-      lua_settop(param_1,-2);
+      pcVar3 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+      lookupKeys[uVar5] = pcVar3;
+      lua_settop(luaVM,-2);
       uVar5 = (ulonglong)(uVar4 + 1);
     }
     else {
-      iVar2 = LuaShared_GetComPrintChannelForVM(param_1);
+      iVar2 = LuaShared_GetComPrintChannelForVM(luaVM);
       Com_PrintError(iVar2,"Too many pairs specified for table lookup.\n");
     }
-    lua_settop(param_1,-2);
-    lua_pushinteger(param_1,(ulonglong)((int)uVar5 + 1));
-    lua_gettable(param_1,param_2);
-    iVar2 = lua_type(param_1,-1);
+    lua_settop(luaVM,-2);
+    lua_pushinteger(luaVM,(ulonglong)((int)uVar5 + 1));
+    lua_gettable(luaVM,tableIndexInLuaVM);
+    iVar2 = lua_type(luaVM,-1);
   } while( true );
 }
 
@@ -158,13 +160,13 @@ LuaShared_ParseLookupPairs(lua_State *param_1,int param_2,int *param_3,char **pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LuaShared_LuaCall_TableLookupMultipleKeys(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableLookupMultipleKeys(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint numLookupPairs;
+  char *pcVar3;
   undefined1 auStackY_88 [32];
   StringTable *local_58;
   int local_50 [6];
@@ -172,51 +174,51 @@ int __cdecl LuaShared_LuaCall_TableLookupMultipleKeys(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupMultipleKeys( <filename>, <lookupPairs>, <returnValueColumnNum> ) - Incorrect number of parameters.\n"
               );
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupMultipleKeys( <filename>, <lookupPairs>, <returnValueColumnNum> ) - <filename> is not a string.\n"
               );
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupMultipleKeys( <filename>, <lookupPairs>, <returnValueColumnNum> ) - <lookupPairs> is not a table.\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupMultipleKeys( <filename>, <lookupPairs>, <returnValueColumnNum> ) - <returnValueColumnNum> is not a number.\n"
               );
   }
-  pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  iVar2 = lua_tointeger32(param_1,3);
-  bVar1 = Stringtable_GetAssetNonDefault(pcVar4,&local_58);
+  pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  iVar2 = lua_tointeger32(luaVM,3);
+  bVar1 = Stringtable_GetAssetNonDefault(pcVar3,&local_58);
   if (bVar1) {
-    uVar3 = LuaShared_ParseLookupPairs(param_1,2,local_50,local_38,5);
-    pcVar4 = StringTable_MultipleKeyLookup(local_58,local_50,local_38,uVar3,iVar2);
+    numLookupPairs = LuaShared_ParseLookupPairs(luaVM,2,local_50,local_38,5);
+    pcVar3 = StringTable_MultipleKeyLookup(local_58,local_50,local_38,numLookupPairs,iVar2);
   }
   else {
-    LUI_ReportErrorWithInfo("StringTable.TableLookupMultipleKeys: Table not found",pcVar4,param_1);
-    pcVar4 = "";
+    LUI_ReportErrorWithInfo("StringTable.TableLookupMultipleKeys: Table not found",pcVar3,luaVM);
+    pcVar3 = "";
   }
-  lua_pushstring(param_1,pcVar4);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,pcVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -226,60 +228,60 @@ int __cdecl LuaShared_LuaCall_TableLookupMultipleKeys(lua_State *param_1)
 
 // 142426680  LuaShared_LuaCall_TableLookupByRow  (luashared/luashared_stringtable.cpp:185)
 
-int __cdecl LuaShared_LuaCall_TableLookupByRow(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableLookupByRow(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
+  int row;
+  char *pcVar3;
   StringTable *local_res10 [3];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupByRow( <filename>, <findRow>, <returnColumn> ) - Incorrect number of parameters.\n"
               );
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupByRow( <filename>, <findRow>, <returnColumn> ) - <filename> is not a string.\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupByRow( <filename>, <findRow>, <returnColumn> ) - <findRow> is not a number.\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: StringTable.TableLookupByRow( <filename>, <findRow>, <returnColumn> ) - <returnColumn> is not a number.\n"
               );
   }
-  pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  bVar1 = Stringtable_GetAssetNonDefault(pcVar4,local_res10);
+  pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  bVar1 = Stringtable_GetAssetNonDefault(pcVar3,local_res10);
   if (bVar1) {
-    iVar2 = lua_tointeger32(param_1,3);
-    iVar3 = lua_tointeger32(param_1,2);
-    pcVar4 = StringTable_GetColumnValueForRow(local_res10[0],iVar3,iVar2);
+    iVar2 = lua_tointeger32(luaVM,3);
+    row = lua_tointeger32(luaVM,2);
+    pcVar3 = StringTable_GetColumnValueForRow(local_res10[0],row,iVar2);
   }
   else {
-    LUI_ReportErrorWithInfo("StringTable.TableLookupByRow: Table not found",pcVar4,param_1);
-    pcVar4 = "";
+    LUI_ReportErrorWithInfo("StringTable.TableLookupByRow: Table not found",pcVar3,luaVM);
+    pcVar3 = "";
   }
-  lua_pushstring(param_1,pcVar4);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,pcVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -289,7 +291,7 @@ int __cdecl LuaShared_LuaCall_TableLookupByRow(lua_State *param_1)
 
 // 142426810  LuaShared_LuaCall_TableLookupGetRowNum  (luashared/luashared_stringtable.cpp:232)
 
-int __cdecl LuaShared_LuaCall_TableLookupGetRowNum(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableLookupGetRowNum(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -297,32 +299,32 @@ int __cdecl LuaShared_LuaCall_TableLookupGetRowNum(lua_State *param_1)
   char *pcVar3;
   StringTable *local_res10 [3];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
+          pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
           bVar1 = Stringtable_GetAssetNonDefault(pcVar3,local_res10);
           if (bVar1) {
-            pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-            iVar2 = lua_tointeger32(param_1,2);
+            pcVar3 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+            iVar2 = lua_tointeger32(luaVM,2);
             iVar2 = StringTable_LookupRowNumForValue(local_res10[0],iVar2,pcVar3);
-            lua_pushinteger(param_1,(longlong)iVar2);
+            lua_pushinteger(luaVM,(longlong)iVar2);
           }
           else {
             LUI_ReportErrorWithInfo
-                      ("StringTable.TableLookupGetRowNum: Table not found",pcVar3,param_1);
-            lua_pushstring(param_1,"");
+                      ("StringTable.TableLookupGetRowNum: Table not found",pcVar3,luaVM);
+            lua_pushstring(luaVM,"");
           }
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 1) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -332,7 +334,7 @@ int __cdecl LuaShared_LuaCall_TableLookupGetRowNum(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: StringTable.TableLookupRowNum( <filename>, <column>, <reference> )\n");
+  luaL_error(luaVM,"USAGE: StringTable.TableLookupRowNum( <filename>, <column>, <reference> )\n");
 }
 
 
@@ -341,13 +343,13 @@ int __cdecl LuaShared_LuaCall_TableLookupGetRowNum(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LuaShared_LuaCall_TableLookupMultipleKeysGetRowNum(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableLookupMultipleKeysGetRowNum(lua_State *luaVM)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  char *pcVar4;
+  uint numLookupPairs;
+  int iVar2;
+  char *fileName;
   undefined1 auStackY_88 [32];
   StringTable *local_58;
   int local_50 [6];
@@ -355,30 +357,31 @@ int __cdecl LuaShared_LuaCall_TableLookupMultipleKeysGetRowNum(lua_State *param_
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar2 = LuaShared_ParseLookupPairs(param_1,2,local_50,local_38,5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 2) {
-    iVar3 = lua_isstring(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_type(param_1,2);
-      if (iVar3 == 5) {
-        pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-        bVar1 = Stringtable_GetAssetNonDefault(pcVar4,&local_58);
+  numLookupPairs = LuaShared_ParseLookupPairs(luaVM,2,local_50,local_38,5);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 2) {
+    iVar2 = lua_isstring(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_type(luaVM,2);
+      if (iVar2 == 5) {
+        fileName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+        bVar1 = Stringtable_GetAssetNonDefault(fileName,&local_58);
         if (bVar1) {
-          iVar3 = StringTable_LookupRowNumForMultipleKeyValues(local_58,local_50,local_38,uVar2);
-          lua_pushinteger(param_1,(longlong)iVar3);
+          iVar2 = StringTable_LookupRowNumForMultipleKeyValues
+                            (local_58,local_50,local_38,numLookupPairs);
+          lua_pushinteger(luaVM,(longlong)iVar2);
         }
         else {
           LUI_ReportErrorWithInfo
-                    ("StringTable.TableLookupMultipleKeysGetRowNum: Table not found",pcVar4,param_1)
+                    ("StringTable.TableLookupMultipleKeysGetRowNum: Table not found",fileName,luaVM)
           ;
-          lua_pushstring(param_1,"");
+          lua_pushstring(luaVM,"");
         }
-        iVar3 = lua_gettop(param_1);
-        if (iVar3 < 1) {
-          lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
+        if (iVar2 < 1) {
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -387,47 +390,47 @@ int __cdecl LuaShared_LuaCall_TableLookupMultipleKeysGetRowNum(lua_State *param_
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: StringTable.TableLookupMultipleKeysGetRowNum( <filename>, <lookupPairs> )\n");
 }
 
 
 // 142426B00  LuaShared_LuaCall_TableGetRowCount  (luashared/luashared_stringtable.cpp:320)
 
-int __cdecl LuaShared_LuaCall_TableGetRowCount(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableGetRowCount(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *fileName;
   StringTable *local_res10;
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isstring(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isstring(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: StringTable.TableGetRowCount( <tableName> )");
+    luaL_error(luaVM,"USAGE: StringTable.TableGetRowCount( <tableName> )");
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   iVar2 = 0;
-  if ((iVar3 == 1) && (iVar3 = lua_isstring(param_1,1), iVar2 = 0, iVar3 != 0)) {
-    pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    bVar1 = Stringtable_GetAssetNonDefault(pcVar4,&local_res10);
+  if ((iVar3 == 1) && (iVar3 = lua_isstring(luaVM,1), iVar2 = 0, iVar3 != 0)) {
+    fileName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    bVar1 = Stringtable_GetAssetNonDefault(fileName,&local_res10);
     if (bVar1) {
       iVar2 = StringTable_GetRowCount(local_res10);
     }
     else {
-      LUI_ReportErrorWithInfo("StringTable.TableGetRowCount: Table not found",pcVar4,param_1);
+      LUI_ReportErrorWithInfo("StringTable.TableGetRowCount: Table not found",fileName,luaVM);
     }
   }
-  lua_pushinteger(param_1,(longlong)iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -435,22 +438,22 @@ int __cdecl LuaShared_LuaCall_TableGetRowCount(lua_State *param_1)
 
 // 142426C20  LuaShared_LuaCall_TableExists  (luashared/luashared_stringtable.cpp:356)
 
-int __cdecl LuaShared_LuaCall_TableExists(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_TableExists(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *fileName;
   StringTable *local_res10 [3];
   
-  pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  bVar1 = Stringtable_GetAssetNonDefault(pcVar3,local_res10);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  fileName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  bVar1 = Stringtable_GetAssetNonDefault(fileName,local_res10);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -460,11 +463,11 @@ int __cdecl LuaShared_LuaCall_TableExists(lua_State *param_1)
 
 // 142426F10  LuaShared_RegisterTableFunctions  (luashared/luashared_stringtable.cpp:386)
 
-void __cdecl LuaShared_RegisterTableFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterTableFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"StringTable",s_tableFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"StringTable",s_tableFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

@@ -4,7 +4,7 @@
 
 StaticModels_HavokShapeInternalsSimdTreeKeyMask * __thiscall
 StaticModels_HavokShapeInternalsSimdTreeKeyMask::StaticModels_HavokShapeInternalsSimdTreeKeyMask
-          (StaticModels_HavokShapeInternalsSimdTreeKeyMask *this,StaticModels_HavokShape *param_1)
+          (StaticModels_HavokShapeInternalsSimdTreeKeyMask *this,StaticModels_HavokShape *shape)
 
 {
   hkBitField *this_00;
@@ -31,7 +31,7 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::StaticModels_HavokShapeInternal
   uint local_44;
   
   this->_padding_ = (longlong)&_vftable_;
-  (this->m_shape).m_ptr = param_1;
+  (this->m_shape).m_ptr = shape;
   pvVar14 = (void *)0x0;
   *(undefined8 *)&this->m_instanceMasks = 0;
   *(undefined4 *)&(this->m_instanceMasks).field_0x8 = 0;
@@ -62,7 +62,7 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::StaticModels_HavokShapeInternal
   local_50 = (ushort *)0x0;
   local_48 = 0;
   local_44 = 0x80000000;
-  uVar15 = *(uint *)&(param_1->m_instances).field_0xc & 0x3fffffff;
+  uVar15 = *(uint *)&(shape->m_instances).field_0xc & 0x3fffffff;
   phVar6 = hkMemHeapAllocator();
   if ((local_44 & 0x3fffffff) < uVar15) {
     uVar11 = (local_44 & 0x3fffffff) * 2;
@@ -128,10 +128,10 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::StaticModels_HavokShapeInternal
   if (0 < (int)local_48) {
     do {
       uVar1 = *(ushort *)
-               (*(longlong *)&param_1->m_instances +
+               (*(longlong *)&shape->m_instances +
                (ulonglong)*(ushort *)((longlong)pvVar7 + (longlong)local_50) * 4);
       plVar8 = StaticModels_GetCollisionTileModelShape
-                         ((bool)((byte)(uVar1 >> 0xe) & 1),param_1->m_tileIdx,uVar1 & 0x3fff);
+                         ((bool)((byte)(uVar1 >> 0xe) & 1),shape->m_tileIdx,uVar1 & 0x3fff);
       if (*(char *)((longlong)plVar8 + 0x1c) == '\x03') {
         uVar9 = (**(code **)(*plVar8 + 0x98))(plVar8);
         *(undefined8 *)
@@ -258,7 +258,7 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::commitChanges
 void __thiscall
 StaticModels_HavokShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
           (StaticModels_HavokShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1,bool param_2)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key,bool isEnabled)
 
 {
   uint *puVar1;
@@ -267,16 +267,16 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
   uint uVar4;
   
   bVar2 = *(byte *)((longlong)&((this->m_shape).m_ptr)->_padding_ + 3);
-  uVar4 = param_1.m_value >> (0x20 - bVar2 & 0x1f);
+  uVar4 = key.m_value >> (0x20 - bVar2 & 0x1f);
   plVar3 = *(longlong **)(*(longlong *)&this->m_instanceMasks + (ulonglong)(uVar4 & 0xffff) * 8);
   if (plVar3 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141bbfdc3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*plVar3 + 0x10))(plVar3,(param_1.m_value + 1 << (bVar2 & 0x1f)) + -1,param_2);
+    (**(code **)(*plVar3 + 0x10))(plVar3,(key.m_value + 1 << (bVar2 & 0x1f)) + -1,isEnabled);
     return;
   }
   uVar4 = uVar4 & 0xffff;
-  if (param_2) {
+  if (isEnabled) {
     puVar1 = (uint *)(*(longlong *)&this->m_enableInstances +
                      ((ulonglong)(longlong)(int)uVar4 >> 5) * 4);
     *puVar1 = *puVar1 | 1 << ((byte)uVar4 & 0x1f);
@@ -293,7 +293,7 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
 bool __thiscall
 StaticModels_HavokShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
           (StaticModels_HavokShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key)
 
 {
   byte bVar1;
@@ -303,12 +303,12 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
   uint uVar5;
   
   bVar1 = *(byte *)((longlong)&((this->m_shape).m_ptr)->_padding_ + 3);
-  uVar5 = param_1.m_value >> (0x20 - bVar1 & 0x1f);
+  uVar5 = key.m_value >> (0x20 - bVar1 & 0x1f);
   plVar2 = *(longlong **)(*(longlong *)&this->m_instanceMasks + (ulonglong)(uVar5 & 0xffff) * 8);
   if (plVar2 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141bbfd43. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar3 = (**(code **)(*plVar2 + 0x20))(plVar2,(param_1.m_value + 1 << (bVar1 & 0x1f)) + -1);
+    uVar3 = (**(code **)(*plVar2 + 0x20))(plVar2,(key.m_value + 1 << (bVar1 & 0x1f)) + -1);
     return (bool)uVar3;
   }
   iVar4 = (**(code **)(this->_padding_ + 0x28))(this,uVar5 & 0xffff);
@@ -321,11 +321,11 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
 uint __thiscall
 StaticModels_HavokShapeInternalsSimdTreeKeyMask::isInstanceEnabled
           (StaticModels_HavokShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_short,65535,StaticModels_HavokShapeInstanceIdDiscriminant> param_1)
+          hkHandle<unsigned_short,65535,StaticModels_HavokShapeInstanceIdDiscriminant> id)
 
 {
-  return *(uint *)(*(longlong *)&this->m_enableInstances + (ulonglong)(param_1.m_value >> 5) * 4) >>
-         ((byte)param_1.m_value & 0x1f) & 1;
+  return *(uint *)(*(longlong *)&this->m_enableInstances + (ulonglong)(id.m_value >> 5) * 4) >>
+         ((byte)id.m_value & 0x1f) & 1;
 }
 
 
@@ -334,80 +334,80 @@ StaticModels_HavokShapeInternalsSimdTreeKeyMask::isInstanceEnabled
 void __thiscall
 hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::setSizeAndFill
           (hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_> *this
-          ,int param_1,int param_2,int param_3)
+          ,int startBit,int numNewBits,int fillValue)
 
 {
   longlong lVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  uint *puVar6;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  uint *puVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  iVar7 = (this->m_storage).m_numBits;
-  (this->m_storage).m_numBits = param_2;
-  uVar5 = param_2 + 0x1f >> 5;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_storage).m_words.field_0xc & 0x3fffffff;
-  if ((int)uVar3 < (int)uVar5) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  iVar6 = (this->m_storage).m_numBits;
+  (this->m_storage).m_numBits = numNewBits;
+  uVar4 = numNewBits + 0x1f >> 5;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_storage).m_words.field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar4) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar9 = uVar5;
-    if ((int)uVar5 < (int)uVar3) {
-      uVar9 = uVar3;
+    uVar8 = uVar4;
+    if ((int)uVar4 < (int)uVar2) {
+      uVar8 = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,this,uVar9,4);
+    hkArrayUtil::_reserve(mem,this,uVar8,4);
   }
-  *(uint *)&(this->m_storage).m_words.field_0x8 = uVar5;
-  if ((iVar7 < param_2) && (0 < param_2 - iVar7)) {
+  *(uint *)&(this->m_storage).m_words.field_0x8 = uVar4;
+  if ((iVar6 < numNewBits) && (0 < numNewBits - iVar6)) {
     lVar1 = *(longlong *)&(this->m_storage).m_words;
-    iVar8 = iVar7 >> 5;
-    uVar10 = -1 << ((byte)iVar7 & 0x1f);
-    iVar7 = param_2 >> 5;
-    uVar3 = -1 << ((byte)param_2 & 0x1f);
-    uVar9 = -param_3;
-    uVar5 = ~uVar3;
-    if (iVar8 == iVar7) {
-      uVar5 = uVar5 & uVar10;
-      if (uVar5 != 0) {
-        puVar6 = (uint *)(lVar1 + (longlong)iVar8 * 4);
-        *puVar6 = ~uVar5 & *puVar6 | uVar5 & uVar9;
+    iVar7 = iVar6 >> 5;
+    uVar9 = -1 << ((byte)iVar6 & 0x1f);
+    iVar6 = numNewBits >> 5;
+    uVar2 = -1 << ((byte)numNewBits & 0x1f);
+    uVar8 = -fillValue;
+    uVar4 = ~uVar2;
+    if (iVar7 == iVar6) {
+      uVar4 = uVar4 & uVar9;
+      if (uVar4 != 0) {
+        puVar5 = (uint *)(lVar1 + (longlong)iVar7 * 4);
+        *puVar5 = ~uVar4 & *puVar5 | uVar4 & uVar8;
       }
     }
     else {
-      puVar6 = (uint *)(lVar1 + (longlong)iVar8 * 4);
-      *puVar6 = ~uVar10 & *puVar6 | uVar9 & uVar10;
-      if (uVar5 != 0) {
-        puVar6 = (uint *)(lVar1 + (longlong)iVar7 * 4);
-        *puVar6 = uVar3 & *puVar6 | uVar9 & uVar5;
+      puVar5 = (uint *)(lVar1 + (longlong)iVar7 * 4);
+      *puVar5 = ~uVar9 & *puVar5 | uVar8 & uVar9;
+      if (uVar4 != 0) {
+        puVar5 = (uint *)(lVar1 + (longlong)iVar6 * 4);
+        *puVar5 = uVar2 & *puVar5 | uVar8 & uVar4;
       }
-      if (-1 < (iVar7 - iVar8) + -2) {
-        puVar6 = (uint *)(lVar1 + (longlong)(iVar8 + 1) * 4);
-        for (uVar4 = (ulonglong)((iVar7 - iVar8) - 1); uVar4 != 0; uVar4 = uVar4 - 1) {
-          *puVar6 = uVar9;
-          puVar6 = puVar6 + 1;
+      if (-1 < (iVar6 - iVar7) + -2) {
+        puVar5 = (uint *)(lVar1 + (longlong)(iVar7 + 1) * 4);
+        for (uVar3 = (ulonglong)((iVar6 - iVar7) - 1); uVar3 != 0; uVar3 = uVar3 - 1) {
+          *puVar5 = uVar8;
+          puVar5 = puVar5 + 1;
         }
       }
     }
   }
-  if (param_2 != 0) {
-    iVar7 = (this->m_storage).m_numBits;
-    iVar8 = iVar7 + -1 >> 5;
-    iVar7 = iVar7 + iVar8 * -0x20;
-    puVar6 = (uint *)(*(longlong *)&(this->m_storage).m_words + (longlong)iVar8 * 4);
-    if (iVar7 < 0x20) {
-      uVar3 = -1 << ((byte)iVar7 & 0x1f);
-      if (param_3 == 0) {
-        *puVar6 = ~uVar3 & *puVar6;
+  if (numNewBits != 0) {
+    iVar6 = (this->m_storage).m_numBits;
+    iVar7 = iVar6 + -1 >> 5;
+    iVar6 = iVar6 + iVar7 * -0x20;
+    puVar5 = (uint *)(*(longlong *)&(this->m_storage).m_words + (longlong)iVar7 * 4);
+    if (iVar6 < 0x20) {
+      uVar2 = -1 << ((byte)iVar6 & 0x1f);
+      if (fillValue == 0) {
+        *puVar5 = ~uVar2 & *puVar5;
         return;
       }
-      *puVar6 = *puVar6 | uVar3;
+      *puVar5 = *puVar5 | uVar2;
     }
   }
   return;
@@ -419,7 +419,7 @@ hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_
 void __thiscall
 hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::fillUnusedBits
           (hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_> *this
-          ,int param_1)
+          ,int fillValue)
 
 {
   uint *puVar1;
@@ -433,7 +433,7 @@ hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_
   puVar1 = (uint *)(*(longlong *)&(this->m_storage).m_words + (longlong)iVar3 * 4);
   if (iVar4 < 0x20) {
     uVar2 = -1 << ((byte)iVar4 & 0x1f);
-    if (param_1 == 0) {
+    if (fillValue == 0) {
       *puVar1 = ~uVar2 & *puVar1;
       return;
     }

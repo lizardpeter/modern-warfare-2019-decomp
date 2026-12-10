@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __thiscall
 hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::remove
           (hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   longlong lVar1;
@@ -35,7 +35,7 @@ hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipe
   
   this->m_numElems = this->m_numElems + -1;
   uVar7 = *(int *)&(this->m_elem).field_0x8 - 1;
-  iVar5 = (int)param_1;
+  iVar5 = (int)it;
   *(undefined8 *)(*(longlong *)&this->m_elem + (longlong)iVar5 * 8) = 0xffffffffffffffff;
   lVar6 = *(longlong *)&this->m_elem;
   uVar8 = iVar5 + uVar7 & uVar7;
@@ -57,11 +57,11 @@ hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipe
              (int)uVar3 * -0x4f000000;
     uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar5 * -0x4f000000;
     uVar9 = ((uVar10 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar10 ^ uVar9) & uVar7;
-    uVar10 = (uint)param_1;
+    uVar10 = (uint)it;
     if ((((uVar4 < uVar8) || (uVar9 <= uVar10)) &&
         ((uVar10 <= uVar4 || ((uVar9 <= uVar10 && (uVar4 < uVar9)))))) &&
        ((uVar9 <= uVar10 || (uVar8 <= uVar9)))) {
-      param_1 = (Dummy *)(ulonglong)uVar4;
+      it = (Dummy *)(ulonglong)uVar4;
       *(undefined8 *)(lVar6 + (longlong)(int)uVar10 * 8) = uVar3;
       *(undefined8 *)(lVar1 + *(longlong *)&this->m_elem) = 0xffffffffffffffff;
       lVar6 = *(longlong *)&this->m_elem;
@@ -79,7 +79,7 @@ hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipe
 void __thiscall
 hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::remove
           (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_> *this
-          ,Dummy *param_1)
+          ,Dummy *it)
 
 {
   longlong lVar1;
@@ -95,7 +95,7 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
   
   this->m_numElems = this->m_numElems + -1;
   uVar7 = *(int *)&(this->m_elem).field_0x8 - 1;
-  iVar5 = (int)param_1;
+  iVar5 = (int)it;
   *(undefined8 *)(*(longlong *)&this->m_elem + (longlong)iVar5 * 8) = 0xffffffffffffffff;
   lVar6 = *(longlong *)&this->m_elem;
   uVar8 = iVar5 + uVar7 & uVar7;
@@ -117,11 +117,11 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
              (int)uVar3 * -0x4f000000;
     uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar5 * -0x4f000000;
     uVar9 = ((uVar10 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar10 ^ uVar9) & uVar7;
-    uVar10 = (uint)param_1;
+    uVar10 = (uint)it;
     if ((((uVar4 < uVar8) || (uVar9 <= uVar10)) &&
         ((uVar10 <= uVar4 || ((uVar9 <= uVar10 && (uVar4 < uVar9)))))) &&
        ((uVar9 <= uVar10 || (uVar8 <= uVar9)))) {
-      param_1 = (Dummy *)(ulonglong)uVar4;
+      it = (Dummy *)(ulonglong)uVar4;
       *(undefined8 *)(lVar6 + (longlong)(int)uVar10 * 8) = uVar3;
       *(undefined8 *)(lVar1 + *(longlong *)&this->m_elem) = 0xffffffffffffffff;
       lVar6 = *(longlong *)&this->m_elem;
@@ -140,13 +140,13 @@ hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkCont
 * __thiscall
 hkSerialize::InplaceLoad::
 toObject<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
-          (InplaceLoad *this,void *param_1,ulong64 param_2)
+          (InplaceLoad *this,void *buf,ulong64 bufLen)
 
 {
   bool bVar1;
   Var local_20;
   
-  toVar(this,&local_20,param_1,param_2,(QualifiedType<hkReflect::Type>)0x147f9be70);
+  toVar(this,&local_20,buf,bufLen,(QualifiedType<hkReflect::Type>)0x147f9be70);
   if (local_20.m_addr ==
       (hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>
        *)0x0) {
@@ -339,21 +339,21 @@ void __cdecl HavokPhysicsFX_InitAssets(void)
 
 void __cdecl
 hkPointerMap<PhysicsFXShape_*,hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_*,hkContainerHeapAllocator>
-::operator_delete(void *param_1,ulong64 param_2)
+::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     (**(code **)((longlong)*phVar1->m_heap + 0x10))
-              (phVar1->m_heap,param_1,param_2 & 0xffffffff,in_R9,uVar2);
+              (phVar1->m_heap,p,nbytes & 0xffffffff,in_R9,uVar2);
   }
   return;
 }
@@ -538,17 +538,17 @@ void __cdecl HavokPhysicsFX_ShutdownAssets(void)
 hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>
 * __cdecl hkReflect::
           upCast<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>,void>
-                    (void *param_1,Type *param_2)
+                    (void *object,Type *srcType)
 
 {
   bool bVar1;
   
-  if (param_2 != (Type *)0x0) {
+  if (srcType != (Type *)0x0) {
     bVar1 = Type::extendsOrEquals
-                      (param_2,(Type *)ReflectionOf<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
+                      (srcType,(Type *)ReflectionOf<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
                                        ::typeData);
     if (bVar1) {
-      return param_1;
+      return object;
     }
   }
   return (hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>
@@ -590,7 +590,7 @@ upCast<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float
 Dummy * __thiscall
 hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::
 findElement(hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
-            *this,PhysicsFXPipeline *param_1)
+            *this,PhysicsFXPipeline *key)
 
 {
   int iVar1;
@@ -605,16 +605,16 @@ findElement(hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<P
   uVar7 = iVar1 - 1;
   pDVar4 = (Dummy *)(longlong)iVar1;
   if (0 < (int)uVar7) {
-    uVar6 = (int)param_1 * -0x61c8864f;
-    iVar3 = (int)((ulonglong)param_1 >> 0x20);
+    uVar6 = (int)key * -0x61c8864f;
+    iVar3 = (int)((ulonglong)key >> 0x20);
     uVar5 = iVar3 * -0x61c8864f;
-    uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
-            (int)param_1 * -0x4f000000;
+    uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | (int)key * -0x4f000000
+    ;
     uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | iVar3 * -0x4f000000;
     uVar5 = ((uVar6 >> 2) + 0x9e3779b9 + uVar5 * 0x40 + uVar6 ^ uVar5) & uVar7;
     pPVar2 = *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar5 * 8);
     while ((pDVar4 = (Dummy *)(longlong)iVar1, pPVar2 != (PhysicsFXPipeline *)0xffffffffffffffff &&
-           (pDVar4 = (Dummy *)(ulonglong)uVar5, pPVar2 != param_1))) {
+           (pDVar4 = (Dummy *)(ulonglong)uVar5, pPVar2 != key))) {
       uVar5 = uVar5 + 1 & uVar7;
       pPVar2 = *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar5 * 8);
     }
@@ -629,7 +629,7 @@ findElement(hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<P
 // ptradd PTRSUB 150e0a528 0 1
 // ptradd PTRSUB 150e0a528 16 1
 
-void __cdecl HavokPhysicsFX_AddPhysicsFXPipeline(PhysicsFXPipeline *param_1)
+void __cdecl HavokPhysicsFX_AddPhysicsFXPipeline(PhysicsFXPipeline *physicsFXPipeline)
 
 {
   PhysicsFXPipeline *pPVar1;
@@ -667,12 +667,12 @@ void __cdecl HavokPhysicsFX_AddPhysicsFXPipeline(PhysicsFXPipeline *param_1)
     resizeTable(s_havokPhysicsFXPipelines,(int)local_res8);
     iVar5 = *(int *)&(phVar2->m_elem).field_0x8;
   }
-  uVar7 = (int)param_1 * -0x61c8864f;
+  uVar7 = (int)physicsFXPipeline * -0x61c8864f;
   iVar8 = 1;
-  iVar4 = (int)((ulonglong)param_1 >> 0x20);
+  iVar4 = (int)((ulonglong)physicsFXPipeline >> 0x20);
   uVar6 = iVar4 * -0x61c8864f;
   uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
-          (int)param_1 * -0x4f000000;
+          (int)physicsFXPipeline * -0x4f000000;
   uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | iVar4 * -0x4f000000;
   uVar6 = ((uVar7 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar7 ^ uVar6) & iVar5 - 1U;
   pPVar1 = *(PhysicsFXPipeline **)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar6 * 8);
@@ -680,7 +680,8 @@ void __cdecl HavokPhysicsFX_AddPhysicsFXPipeline(PhysicsFXPipeline *param_1)
     if (pPVar1 == (PhysicsFXPipeline *)0xffffffffffffffff) {
 LAB_141b8e37d:
       phVar2->m_numElems = phVar2->m_numElems + iVar8;
-      *(PhysicsFXPipeline **)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar6 * 8) = param_1;
+      *(PhysicsFXPipeline **)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar6 * 8) =
+           physicsFXPipeline;
       if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -692,7 +693,7 @@ LAB_141b8e37d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar1 == param_1) {
+    if (pPVar1 == physicsFXPipeline) {
       iVar8 = 0;
       goto LAB_141b8e37d;
     }
@@ -736,7 +737,7 @@ ReflectionOf<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>_>::typeRegNode_
 // global s_havokPhysicsFXPipelines 150e0a528 HighGlobal hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_> * (8)
 // global s_havokPhysicsFXAssetLock 150e0a51c HighGlobal threadId_t (4)
 
-void __cdecl HavokPhysicsFX_ReleasePhysicsFXPipeline(PhysicsFXPipeline *param_1)
+void __cdecl HavokPhysicsFX_ReleasePhysicsFXPipeline(PhysicsFXPipeline *physicsFXPipeline)
 
 {
   bool bVar1;
@@ -778,7 +779,7 @@ void __cdecl HavokPhysicsFX_ReleasePhysicsFXPipeline(PhysicsFXPipeline *param_1)
 
 // 141B8E220  operator_delete  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/types/hkrefptr.h:131)
 
-void __cdecl hkRefPtr<hkReferencedObject>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkRefPtr<hkReferencedObject>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -790,7 +791,7 @@ void __cdecl hkRefPtr<hkReferencedObject>::operator_delete(void *param_1,void *p
 hkResult __thiscall
 hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::remove
           (hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
-           *this,PhysicsFXPipeline *param_1)
+           *this,PhysicsFXPipeline *key)
 
 {
   longlong lVar1;
@@ -845,11 +846,11 @@ hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipe
       lVar1 = (longlong)(int)uVar6 * 8;
       lVar2 = *(longlong *)(lVar1 + lVar7);
     }
-    *(undefined4 *)&param_1->name = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)&key->name = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->name = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->name = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -858,7 +859,7 @@ hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipe
 hkResult __thiscall
 hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::remove
           (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_> *this
-          ,PhysicsFXShape *param_1)
+          ,PhysicsFXShape *key)
 
 {
   uint uVar1;
@@ -892,8 +893,8 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
     }
   }
   if ((int)uVar1 < (int)uVar6) {
-    *(undefined4 *)&param_1->name = 0x80040200;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)&key->name = 0x80040200;
+    return (hkResult)(int)key;
   }
   this->m_numElems = this->m_numElems + -1;
   *(undefined8 *)(*(longlong *)&this->m_elem + (longlong)(int)uVar6 * 8) = 0xffffffffffffffff;
@@ -929,8 +930,8 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
     lVar2 = (longlong)(int)uVar10 * 8;
     lVar3 = *(longlong *)(lVar2 + lVar8);
   }
-  *(undefined4 *)&param_1->name = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->name = 0;
+  return (hkResult)(int)key;
 }
 
 
@@ -938,8 +939,7 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
 // global s_havokPhysicsFXPipelines 150e0a528 HighGlobal hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_> * (8)
 // global s_havokPhysicsFXAssetLock 150e0a51c HighGlobal threadId_t (4)
 
-void __cdecl
-HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipeline *param_2)
+void __cdecl HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *from,PhysicsFXPipeline *to)
 
 {
   int *piVar1;
@@ -1010,48 +1010,48 @@ HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
                        ,0x96,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXPipelines->remove( to ).isSuccess())","%s");
   }
-  iVar25 = param_2->numParticlesPerInstance;
-  fVar7 = param_2->friction;
-  fVar8 = param_2->restitution;
-  bVar20 = param_2->particleParticleCollisions;
-  bVar9 = param_2->raiseCollisionCallbacks;
-  uVar10 = *(undefined2 *)&param_2->field_0x16;
-  fVar11 = param_2->callbackImpulseThreshold;
-  PVar12 = (param_2->integrator).type;
-  pcVar6 = param_1->name;
-  iVar26 = param_1->numParticlesPerInstance;
-  fVar13 = param_1->friction;
-  fVar14 = param_1->restitution;
-  bVar15 = param_1->particleParticleCollisions;
-  bVar16 = param_1->raiseCollisionCallbacks;
-  uVar17 = *(undefined2 *)&param_1->field_0x16;
-  fVar18 = param_1->callbackImpulseThreshold;
-  PVar19 = (param_1->integrator).type;
-  uVar3 = *(undefined8 *)&(param_1->integrator).u;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->integrator).u + 8);
-  param_1->name = param_2->name;
-  param_1->numParticlesPerInstance = iVar25;
-  param_1->friction = fVar7;
-  param_1->restitution = fVar8;
-  param_1->particleParticleCollisions = bVar20;
-  param_1->raiseCollisionCallbacks = bVar9;
-  *(undefined2 *)&param_1->field_0x16 = uVar10;
-  param_1->callbackImpulseThreshold = fVar11;
-  (param_1->integrator).type = PVar12;
-  uVar5 = *(undefined8 *)((longlong)&(param_2->integrator).u + 8);
-  *(undefined8 *)&(param_1->integrator).u = *(undefined8 *)&(param_2->integrator).u;
-  *(undefined8 *)((longlong)&(param_1->integrator).u + 8) = uVar5;
-  param_2->name = pcVar6;
-  param_2->numParticlesPerInstance = iVar26;
-  param_2->friction = fVar13;
-  param_2->restitution = fVar14;
-  param_2->particleParticleCollisions = bVar15;
-  param_2->raiseCollisionCallbacks = bVar16;
-  *(undefined2 *)&param_2->field_0x16 = uVar17;
-  param_2->callbackImpulseThreshold = fVar18;
-  (param_2->integrator).type = PVar19;
-  *(undefined8 *)&(param_2->integrator).u = uVar3;
-  *(undefined8 *)((longlong)&(param_2->integrator).u + 8) = uVar4;
+  iVar25 = to->numParticlesPerInstance;
+  fVar7 = to->friction;
+  fVar8 = to->restitution;
+  bVar20 = to->particleParticleCollisions;
+  bVar9 = to->raiseCollisionCallbacks;
+  uVar10 = *(undefined2 *)&to->field_0x16;
+  fVar11 = to->callbackImpulseThreshold;
+  PVar12 = (to->integrator).type;
+  pcVar6 = from->name;
+  iVar26 = from->numParticlesPerInstance;
+  fVar13 = from->friction;
+  fVar14 = from->restitution;
+  bVar15 = from->particleParticleCollisions;
+  bVar16 = from->raiseCollisionCallbacks;
+  uVar17 = *(undefined2 *)&from->field_0x16;
+  fVar18 = from->callbackImpulseThreshold;
+  PVar19 = (from->integrator).type;
+  uVar3 = *(undefined8 *)&(from->integrator).u;
+  uVar4 = *(undefined8 *)((longlong)&(from->integrator).u + 8);
+  from->name = to->name;
+  from->numParticlesPerInstance = iVar25;
+  from->friction = fVar7;
+  from->restitution = fVar8;
+  from->particleParticleCollisions = bVar20;
+  from->raiseCollisionCallbacks = bVar9;
+  *(undefined2 *)&from->field_0x16 = uVar10;
+  from->callbackImpulseThreshold = fVar11;
+  (from->integrator).type = PVar12;
+  uVar5 = *(undefined8 *)((longlong)&(to->integrator).u + 8);
+  *(undefined8 *)&(from->integrator).u = *(undefined8 *)&(to->integrator).u;
+  *(undefined8 *)((longlong)&(from->integrator).u + 8) = uVar5;
+  to->name = pcVar6;
+  to->numParticlesPerInstance = iVar26;
+  to->friction = fVar13;
+  to->restitution = fVar14;
+  to->particleParticleCollisions = bVar15;
+  to->raiseCollisionCallbacks = bVar16;
+  *(undefined2 *)&to->field_0x16 = uVar17;
+  to->callbackImpulseThreshold = fVar18;
+  (to->integrator).type = PVar19;
+  *(undefined8 *)&(to->integrator).u = uVar3;
+  *(undefined8 *)((longlong)&(to->integrator).u + 8) = uVar4;
   iVar25 = *(int *)&(this->m_elem).field_0x8;
   piVar1 = &this->m_numElems;
   this_00 = this;
@@ -1061,18 +1061,18 @@ HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     iVar25 = *(int *)&(this->m_elem).field_0x8;
     this_00 = s_havokPhysicsFXPipelines;
   }
-  uVar24 = (int)param_1 * -0x61c8864f;
+  uVar24 = (int)from * -0x61c8864f;
   iVar23 = 1;
-  iVar26 = (int)((ulonglong)param_1 >> 0x20);
+  iVar26 = (int)((ulonglong)from >> 0x20);
   uVar22 = iVar26 * -0x61c8864f;
   uVar24 = uVar24 >> 0x18 | (uVar24 & 0xff0000) >> 8 | (uVar24 & 0xff00) << 8 |
-           (int)param_1 * -0x4f000000;
+           (int)from * -0x4f000000;
   uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 | iVar26 * -0x4f000000
   ;
   uVar22 = ((uVar24 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar24 ^ uVar22) & iVar25 - 1U;
   pPVar2 = *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8);
   while (iVar26 = 1, pPVar2 != (PhysicsFXPipeline *)0xffffffffffffffff) {
-    if (pPVar2 == param_1) {
+    if (pPVar2 == from) {
       iVar26 = 0;
       break;
     }
@@ -1080,7 +1080,7 @@ HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     pPVar2 = *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8);
   }
   *piVar1 = *piVar1 + iVar26;
-  *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8) = param_1;
+  *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8) = from;
   if (iVar26 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1092,11 +1092,11 @@ HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     resizeTable(this_00,(int)local_res8);
     iVar25 = *(int *)&(this_00->m_elem).field_0x8;
   }
-  uVar24 = (int)param_2 * -0x61c8864f;
-  iVar26 = (int)((ulonglong)param_2 >> 0x20);
+  uVar24 = (int)to * -0x61c8864f;
+  iVar26 = (int)((ulonglong)to >> 0x20);
   uVar22 = iVar26 * -0x61c8864f;
   uVar24 = uVar24 >> 0x18 | (uVar24 & 0xff0000) >> 8 | (uVar24 & 0xff00) << 8 |
-           (int)param_2 * -0x4f000000;
+           (int)to * -0x4f000000;
   uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 | iVar26 * -0x4f000000
   ;
   uVar22 = ((uVar24 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar24 ^ uVar22) & iVar25 - 1U;
@@ -1105,7 +1105,7 @@ HavokPhysicsFX_SwapPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     if (pPVar2 == (PhysicsFXPipeline *)0xffffffffffffffff) {
 LAB_141b90f9c:
       this_00->m_numElems = this_00->m_numElems + iVar23;
-      *(PhysicsFXPipeline **)(*(longlong *)&this_00->m_elem + (longlong)(int)uVar22 * 8) = param_2;
+      *(PhysicsFXPipeline **)(*(longlong *)&this_00->m_elem + (longlong)(int)uVar22 * 8) = to;
       if (iVar23 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1117,7 +1117,7 @@ LAB_141b90f9c:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar2 == param_2) {
+    if (pPVar2 == to) {
       iVar23 = 0;
       goto LAB_141b90f9c;
     }
@@ -1131,8 +1131,7 @@ LAB_141b90f9c:
 // global s_havokPhysicsFXPipelines 150e0a528 HighGlobal hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_> * (8)
 // global s_havokPhysicsFXAssetLock 150e0a51c HighGlobal threadId_t (4)
 
-void __cdecl
-HavokPhysicsFX_MovePhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipeline *param_2)
+void __cdecl HavokPhysicsFX_MovePhysicsFXPipeline(PhysicsFXPipeline *from,PhysicsFXPipeline *to)
 
 {
   PhysicsFXPipeline *pPVar1;
@@ -1183,38 +1182,38 @@ HavokPhysicsFX_MovePhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
   }
   hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::remove
             (this,(PhysicsFXPipeline *)(local_res8 + 8));
-  iVar14 = param_1->numParticlesPerInstance;
-  fVar3 = param_1->friction;
-  fVar4 = param_1->restitution;
-  bVar9 = param_1->particleParticleCollisions;
-  bVar5 = param_1->raiseCollisionCallbacks;
-  uVar6 = *(undefined2 *)&param_1->field_0x16;
-  fVar7 = param_1->callbackImpulseThreshold;
-  PVar8 = (param_1->integrator).type;
-  param_2->name = param_1->name;
-  param_2->numParticlesPerInstance = iVar14;
-  param_2->friction = fVar3;
-  param_2->restitution = fVar4;
-  param_2->particleParticleCollisions = bVar9;
-  param_2->raiseCollisionCallbacks = bVar5;
-  *(undefined2 *)&param_2->field_0x16 = uVar6;
-  param_2->callbackImpulseThreshold = fVar7;
-  (param_2->integrator).type = PVar8;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->integrator).u + 8);
-  *(undefined8 *)&(param_2->integrator).u = *(undefined8 *)&(param_1->integrator).u;
-  *(undefined8 *)((longlong)&(param_2->integrator).u + 8) = uVar2;
+  iVar14 = from->numParticlesPerInstance;
+  fVar3 = from->friction;
+  fVar4 = from->restitution;
+  bVar9 = from->particleParticleCollisions;
+  bVar5 = from->raiseCollisionCallbacks;
+  uVar6 = *(undefined2 *)&from->field_0x16;
+  fVar7 = from->callbackImpulseThreshold;
+  PVar8 = (from->integrator).type;
+  to->name = from->name;
+  to->numParticlesPerInstance = iVar14;
+  to->friction = fVar3;
+  to->restitution = fVar4;
+  to->particleParticleCollisions = bVar9;
+  to->raiseCollisionCallbacks = bVar5;
+  *(undefined2 *)&to->field_0x16 = uVar6;
+  to->callbackImpulseThreshold = fVar7;
+  (to->integrator).type = PVar8;
+  uVar2 = *(undefined8 *)((longlong)&(from->integrator).u + 8);
+  *(undefined8 *)&(to->integrator).u = *(undefined8 *)&(from->integrator).u;
+  *(undefined8 *)((longlong)&(to->integrator).u + 8) = uVar2;
   iVar14 = *(int *)&(this->m_elem).field_0x8;
   if (iVar14 + -1 < this->m_numElems * 2) {
     hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::
     resizeTable(this,(int)local_res8);
     iVar14 = *(int *)&(this->m_elem).field_0x8;
   }
-  uVar13 = (int)param_2 * -0x61c8864f;
+  uVar13 = (int)to * -0x61c8864f;
   iVar15 = 1;
-  iVar11 = (int)((ulonglong)param_2 >> 0x20);
+  iVar11 = (int)((ulonglong)to >> 0x20);
   uVar12 = iVar11 * -0x61c8864f;
   uVar13 = uVar13 >> 0x18 | (uVar13 & 0xff0000) >> 8 | (uVar13 & 0xff00) << 8 |
-           (int)param_2 * -0x4f000000;
+           (int)to * -0x4f000000;
   uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 | iVar11 * -0x4f000000
   ;
   uVar12 = ((uVar13 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar13 ^ uVar12) & iVar14 - 1U;
@@ -1223,7 +1222,7 @@ HavokPhysicsFX_MovePhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     if (pPVar1 == (PhysicsFXPipeline *)0xffffffffffffffff) {
 LAB_141b8fe7d:
       this->m_numElems = this->m_numElems + iVar15;
-      *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar12 * 8) = param_2;
+      *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar12 * 8) = to;
       if (iVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1235,7 +1234,7 @@ LAB_141b8fe7d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar1 == param_2) {
+    if (pPVar1 == to) {
       iVar15 = 0;
       goto LAB_141b8fe7d;
     }
@@ -1249,8 +1248,7 @@ LAB_141b8fe7d:
 // global s_havokPhysicsFXPipelines 150e0a528 HighGlobal hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_> * (8)
 // global s_havokPhysicsFXAssetLock 150e0a51c HighGlobal threadId_t (4)
 
-void __cdecl
-HavokPhysicsFX_CopyPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipeline *param_2)
+void __cdecl HavokPhysicsFX_CopyPhysicsFXPipeline(PhysicsFXPipeline *from,PhysicsFXPipeline *to)
 
 {
   PhysicsFXPipeline *pPVar1;
@@ -1284,7 +1282,7 @@ HavokPhysicsFX_CopyPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
                       );
   }
   pDVar4 = hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
-           ::findElement(s_havokPhysicsFXPipelines,param_1);
+           ::findElement(s_havokPhysicsFXPipelines,from);
   if (*(int *)&(this->m_elem).field_0x8 + -1 < (int)pDVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1297,12 +1295,11 @@ HavokPhysicsFX_CopyPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     resizeTable(this,(int)local_res10);
     iVar5 = *(int *)&(this->m_elem).field_0x8;
   }
-  uVar7 = (int)param_2 * -0x61c8864f;
+  uVar7 = (int)to * -0x61c8864f;
   iVar8 = 1;
-  iVar3 = (int)((ulonglong)param_2 >> 0x20);
+  iVar3 = (int)((ulonglong)to >> 0x20);
   uVar6 = iVar3 * -0x61c8864f;
-  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
-          (int)param_2 * -0x4f000000;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | (int)to * -0x4f000000;
   uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | iVar3 * -0x4f000000;
   uVar6 = ((uVar7 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar7 ^ uVar6) & iVar5 - 1U;
   pPVar1 = *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar6 * 8);
@@ -1310,7 +1307,7 @@ HavokPhysicsFX_CopyPhysicsFXPipeline(PhysicsFXPipeline *param_1,PhysicsFXPipelin
     if (pPVar1 == (PhysicsFXPipeline *)0xffffffffffffffff) {
 LAB_141b8eabd:
       this->m_numElems = this->m_numElems + iVar8;
-      *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar6 * 8) = param_2;
+      *(PhysicsFXPipeline **)(*(longlong *)&this->m_elem + (longlong)(int)uVar6 * 8) = to;
       if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1322,7 +1319,7 @@ LAB_141b8eabd:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar1 == param_2) {
+    if (pPVar1 == to) {
       iVar8 = 0;
       goto LAB_141b8eabd;
     }
@@ -1337,102 +1334,102 @@ LAB_141b8eabd:
 hkResult __thiscall
 hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::
 resizeTable(hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
-            *this,int param_1)
+            *this,int newcap)
 
 {
   int iVar1;
   uint uVar2;
-  void *pvVar3;
+  void *p;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  undefined1 auVar7 [16];
-  hkResult hVar8;
-  int iVar9;
-  hkMemoryAllocator *phVar10;
-  longlong lVar11;
+  undefined1 auVar6 [16];
+  hkResult hVar7;
+  int iVar8;
+  hkMemoryAllocator *phVar9;
+  longlong lVar10;
   undefined4 in_register_00000014;
   uint in_R8D;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
   undefined1 local_res18 [16];
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  auVar7 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
-  iVar15 = auVar7._0_4_;
-  pvVar3 = *(void **)&this->m_elem;
+  auVar6 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
+  iVar14 = auVar6._0_4_;
+  p = *(void **)&this->m_elem;
   *(undefined8 *)&this->m_elem = 0;
   *(undefined4 *)&(this->m_elem).field_0x8 = 0;
   uVar2 = *(uint *)&(this->m_elem).field_0xc;
   *(undefined4 *)&(this->m_elem).field_0xc = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar15) {
-    hVar8 = hkArrayUtil::_reserve(phVar10,this,iVar15,8);
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar14) {
+    hVar7 = hkArrayUtil::_reserve(phVar9,this,iVar14,8);
   }
   else {
-    hVar8.m_code = 0;
+    hVar7.m_code = 0;
   }
-  if (hVar8.m_code < 0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    phVar10 = hkMemHeapAllocator();
+  if (hVar7.m_code < 0) {
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
   else {
-    *(int *)&(this->m_elem).field_0x8 = iVar15;
-    if (0 < iVar15) {
-      lVar11 = 0;
+    *(int *)&(this->m_elem).field_0x8 = iVar14;
+    if (0 < iVar14) {
+      lVar10 = 0;
       do {
-        *(undefined8 *)(*(longlong *)&this->m_elem + lVar11 * 8) = 0xffffffffffffffff;
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar15);
+        *(undefined8 *)(*(longlong *)&this->m_elem + lVar10 * 8) = 0xffffffffffffffff;
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar14);
     }
     this->m_numElems = 0;
     if (0 < iVar1) {
-      lVar11 = 0;
+      lVar10 = 0;
       do {
-        lVar4 = *(longlong *)((longlong)pvVar3 + lVar11 * 8);
-        if (lVar4 != -1) {
-          iVar15 = *(int *)&(this->m_elem).field_0x8;
-          if (iVar15 + -1 < this->m_numElems * 2) {
+        lVar3 = *(longlong *)((longlong)p + lVar10 * 8);
+        if (lVar3 != -1) {
+          iVar14 = *(int *)&(this->m_elem).field_0x8;
+          if (iVar14 + -1 < this->m_numElems * 2) {
             resizeTable(this,(int)local_res18);
-            iVar15 = *(int *)&(this->m_elem).field_0x8;
+            iVar14 = *(int *)&(this->m_elem).field_0x8;
           }
-          iVar14 = 1;
-          uVar12 = (int)lVar4 * -0x61c8864f;
-          uVar13 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   (int)lVar4 * -0x4f000000;
-          iVar9 = (int)((ulonglong)lVar4 >> 0x20);
-          uVar12 = iVar9 * -0x61c8864f;
-          uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   iVar9 * -0x4f000000;
-          uVar12 = ((uVar13 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar13 ^ uVar12) & iVar15 - 1U;
-          lVar5 = *(longlong *)&this->m_elem;
-          lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
-          while (lVar6 != -1) {
-            if (lVar6 == lVar4) {
-              iVar14 = 0;
+          iVar13 = 1;
+          uVar11 = (int)lVar3 * -0x61c8864f;
+          uVar12 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   (int)lVar3 * -0x4f000000;
+          iVar8 = (int)((ulonglong)lVar3 >> 0x20);
+          uVar11 = iVar8 * -0x61c8864f;
+          uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   iVar8 * -0x4f000000;
+          uVar11 = ((uVar12 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar12 ^ uVar11) & iVar14 - 1U;
+          lVar4 = *(longlong *)&this->m_elem;
+          lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
+          while (lVar5 != -1) {
+            if (lVar5 == lVar3) {
+              iVar13 = 0;
               break;
             }
-            uVar12 = uVar12 + 1 & iVar15 - 1U;
-            lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
+            uVar11 = uVar11 + 1 & iVar14 - 1U;
+            lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
           }
-          this->m_numElems = this->m_numElems + iVar14;
-          *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8) = lVar4;
+          this->m_numElems = this->m_numElems + iVar13;
+          *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8) = lVar3;
         }
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar1);
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar1);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar10 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 
@@ -1441,102 +1438,102 @@ resizeTable(hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<P
 hkResult __thiscall
 hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
           (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_> *this
-          ,int param_1)
+          ,int newcap)
 
 {
   int iVar1;
   uint uVar2;
-  void *pvVar3;
+  void *p;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  undefined1 auVar7 [16];
-  hkResult hVar8;
-  int iVar9;
-  hkMemoryAllocator *phVar10;
-  longlong lVar11;
+  undefined1 auVar6 [16];
+  hkResult hVar7;
+  int iVar8;
+  hkMemoryAllocator *phVar9;
+  longlong lVar10;
   undefined4 in_register_00000014;
   uint in_R8D;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
   undefined1 local_res18 [16];
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  auVar7 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
-  iVar15 = auVar7._0_4_;
-  pvVar3 = *(void **)&this->m_elem;
+  auVar6 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
+  iVar14 = auVar6._0_4_;
+  p = *(void **)&this->m_elem;
   *(undefined8 *)&this->m_elem = 0;
   *(undefined4 *)&(this->m_elem).field_0x8 = 0;
   uVar2 = *(uint *)&(this->m_elem).field_0xc;
   *(undefined4 *)&(this->m_elem).field_0xc = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar15) {
-    hVar8 = hkArrayUtil::_reserve(phVar10,this,iVar15,8);
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar14) {
+    hVar7 = hkArrayUtil::_reserve(phVar9,this,iVar14,8);
   }
   else {
-    hVar8.m_code = 0;
+    hVar7.m_code = 0;
   }
-  if (hVar8.m_code < 0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    phVar10 = hkMemHeapAllocator();
+  if (hVar7.m_code < 0) {
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
   else {
-    *(int *)&(this->m_elem).field_0x8 = iVar15;
-    if (0 < iVar15) {
-      lVar11 = 0;
+    *(int *)&(this->m_elem).field_0x8 = iVar14;
+    if (0 < iVar14) {
+      lVar10 = 0;
       do {
-        *(undefined8 *)(*(longlong *)&this->m_elem + lVar11 * 8) = 0xffffffffffffffff;
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar15);
+        *(undefined8 *)(*(longlong *)&this->m_elem + lVar10 * 8) = 0xffffffffffffffff;
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar14);
     }
     this->m_numElems = 0;
     if (0 < iVar1) {
-      lVar11 = 0;
+      lVar10 = 0;
       do {
-        lVar4 = *(longlong *)((longlong)pvVar3 + lVar11 * 8);
-        if (lVar4 != -1) {
-          iVar15 = *(int *)&(this->m_elem).field_0x8;
-          if (iVar15 + -1 < this->m_numElems * 2) {
+        lVar3 = *(longlong *)((longlong)p + lVar10 * 8);
+        if (lVar3 != -1) {
+          iVar14 = *(int *)&(this->m_elem).field_0x8;
+          if (iVar14 + -1 < this->m_numElems * 2) {
             resizeTable(this,(int)local_res18);
-            iVar15 = *(int *)&(this->m_elem).field_0x8;
+            iVar14 = *(int *)&(this->m_elem).field_0x8;
           }
-          iVar14 = 1;
-          uVar12 = (int)lVar4 * -0x61c8864f;
-          uVar13 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   (int)lVar4 * -0x4f000000;
-          iVar9 = (int)((ulonglong)lVar4 >> 0x20);
-          uVar12 = iVar9 * -0x61c8864f;
-          uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   iVar9 * -0x4f000000;
-          uVar12 = ((uVar13 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar13 ^ uVar12) & iVar15 - 1U;
-          lVar5 = *(longlong *)&this->m_elem;
-          lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
-          while (lVar6 != -1) {
-            if (lVar6 == lVar4) {
-              iVar14 = 0;
+          iVar13 = 1;
+          uVar11 = (int)lVar3 * -0x61c8864f;
+          uVar12 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   (int)lVar3 * -0x4f000000;
+          iVar8 = (int)((ulonglong)lVar3 >> 0x20);
+          uVar11 = iVar8 * -0x61c8864f;
+          uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   iVar8 * -0x4f000000;
+          uVar11 = ((uVar12 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar12 ^ uVar11) & iVar14 - 1U;
+          lVar4 = *(longlong *)&this->m_elem;
+          lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
+          while (lVar5 != -1) {
+            if (lVar5 == lVar3) {
+              iVar13 = 0;
               break;
             }
-            uVar12 = uVar12 + 1 & iVar15 - 1U;
-            lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
+            uVar11 = uVar11 + 1 & iVar14 - 1U;
+            lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
           }
-          this->m_numElems = this->m_numElems + iVar14;
-          *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8) = lVar4;
+          this->m_numElems = this->m_numElems + iVar13;
+          *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8) = lVar3;
         }
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar1);
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar1);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar10 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 
@@ -1547,7 +1544,7 @@ hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*
 // ptradd PTRSUB 150e0a530 0 1
 // ptradd PTRSUB 150e0a530 16 1
 
-void __cdecl HavokPhysicsFX_AddPhysicsFXShape(PhysicsFXShape *param_1)
+void __cdecl HavokPhysicsFX_AddPhysicsFXShape(PhysicsFXShape *physicsFXShape)
 
 {
   longlong lVar1;
@@ -1558,12 +1555,12 @@ void __cdecl HavokPhysicsFX_AddPhysicsFXShape(PhysicsFXShape *param_1)
   bool bVar4;
   int iVar5;
   InplaceLoad *this_00;
-  hkMemoryAllocator *phVar6;
-  void *pvVar7;
+  hkMemoryAllocator *alloc;
+  void *pvVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
+  int iVar9;
   int iVar10;
-  int iVar11;
   void *local_res8;
   PhysicsFXShape *local_res10;
   InplaceLoad local_40;
@@ -1596,40 +1593,40 @@ void __cdecl HavokPhysicsFX_AddPhysicsFXShape(PhysicsFXShape *param_1)
                        "%s\n\tHavokPhysicsFX - calling AddPhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  if (param_1->havokData == (char *)0x0) {
+  if (physicsFXShape->havokData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0xcf,ASSERT_TYPE_ASSERT,"(physicsFXShape->havokData)",
                        "%s\n\tTrying to add a Physics Asset with NULL data");
   }
-  if (param_1->havokDataSize == 0) {
+  if (physicsFXShape->havokDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0xd0,ASSERT_TYPE_ASSERT,"(physicsFXShape->havokDataSize > 0)",
                        "%s\n\tTrying to add a Physics Asset with 0 data size");
   }
-  iVar10 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
-  if (iVar10 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
+  iVar9 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
+  if (iVar9 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
     hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
               (s_havokPhysicsFXShapes,(int)&local_res8);
-    iVar10 = *(int *)&(phVar3->m_elem).field_0x8;
+    iVar9 = *(int *)&(phVar3->m_elem).field_0x8;
   }
-  iVar11 = 1;
-  uVar8 = (int)param_1 * -0x61c8864f;
-  uVar9 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
-          (int)param_1 * -0x4f000000;
-  iVar5 = (int)((ulonglong)param_1 >> 0x20);
-  uVar8 = iVar5 * -0x61c8864f;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar5 * -0x4f000000;
-  uVar8 = ((uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8) & iVar10 - 1U;
+  iVar10 = 1;
+  uVar7 = (int)physicsFXShape * -0x61c8864f;
+  uVar8 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
+          (int)physicsFXShape * -0x4f000000;
+  iVar5 = (int)((ulonglong)physicsFXShape >> 0x20);
+  uVar7 = iVar5 * -0x61c8864f;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar5 * -0x4f000000;
+  uVar7 = ((uVar8 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar8 ^ uVar7) & iVar9 - 1U;
   lVar1 = *(longlong *)&phVar3->m_elem;
-  pPVar2 = *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar8 * 8);
+  pPVar2 = *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar7 * 8);
   do {
     if (pPVar2 == (PhysicsFXShape *)0xffffffffffffffff) {
 LAB_141b8e684:
-      phVar3->m_numElems = phVar3->m_numElems + iVar11;
-      *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar8 * 8) = param_1;
-      if (iVar11 == 0) {
+      phVar3->m_numElems = phVar3->m_numElems + iVar10;
+      *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar7 * 8) = physicsFXShape;
+      if (iVar10 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xd3,ASSERT_TYPE_ASSERT,
@@ -1637,14 +1634,15 @@ LAB_141b8e684:
       }
       this_00 = hkSerialize::InplaceLoad::InplaceLoad(&local_40);
       hkSerialize::InplaceLoad::toVar
-                (this_00,&local_30,param_1->havokData,(ulonglong)param_1->havokDataSize,
+                (this_00,&local_30,physicsFXShape->havokData,
+                 (ulonglong)physicsFXShape->havokDataSize,
                  (QualifiedType<hkReflect::Type>)0x147f9be70);
       if (local_30.m_addr == (void *)0x0) {
         if (((ulonglong)local_30.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_30.m_impl & 0xfffffffffffffffe));
         }
-        pvVar7 = (void *)0x0;
+        pvVar6 = (void *)0x0;
       }
       else {
         if ((local_30.m_type.m_type == (Type *)0x0) ||
@@ -1652,8 +1650,8 @@ LAB_141b8e684:
                               (local_30.m_type.m_type,
                                (Type *)hkReflect::
                                        ReflectionOf<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
-                                       ::typeData), pvVar7 = local_30.m_addr, !bVar4)) {
-          pvVar7 = (void *)0x0;
+                                       ::typeData), pvVar6 = local_30.m_addr, !bVar4)) {
+          pvVar6 = (void *)0x0;
         }
         if (((ulonglong)local_30.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
@@ -1662,18 +1660,18 @@ LAB_141b8e684:
       }
       hkSerialize::InplaceLoad::~InplaceLoad(&local_40);
       this = s_havokPhysicsFXHKShapes;
-      if (pvVar7 == (void *)0x0) {
+      if (pvVar6 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xd7,ASSERT_TYPE_ASSERT,"(shapeTuple)","%s");
       }
-      local_res8 = pvVar7;
-      local_res10 = param_1;
-      phVar6 = hkMemHeapAllocator();
-      uVar8 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      local_res8 = pvVar6;
+      local_res10 = physicsFXShape;
+      alloc = hkMemHeapAllocator();
+      uVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar6,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
-      if (uVar8 == 0) {
+                      *)this,alloc,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
+      if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xda,ASSERT_TYPE_ASSERT,
@@ -1684,12 +1682,12 @@ LAB_141b8e684:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar2 == param_1) {
-      iVar11 = 0;
+    if (pPVar2 == physicsFXShape) {
+      iVar10 = 0;
       goto LAB_141b8e684;
     }
-    uVar8 = uVar8 + 1 & iVar10 - 1U;
-    pPVar2 = *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar8 * 8);
+    uVar7 = uVar7 + 1 & iVar9 - 1U;
+    pPVar2 = *(PhysicsFXShape **)(lVar1 + (longlong)(int)uVar7 * 8);
   } while( true );
 }
 
@@ -1699,7 +1697,8 @@ LAB_141b8e684:
 // global s_havokPhysicsFXHKShapes 150e0a538 HighGlobal hkPointerMap<PhysicsFXShape_*,hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_*,hkContainerHeapAllocator> * (8)
 // global s_havokPhysicsFXAssetLock 150e0a51c HighGlobal threadId_t (4)
 
-void __cdecl HavokPhysicsFX_ReleasePhysicsFXShape(PhysicsFXShape *param_1,bool param_2)
+void __cdecl
+HavokPhysicsFX_ReleasePhysicsFXShape(PhysicsFXShape *physicsFXShape,bool unloadPackFileData)
 
 {
   bool bVar1;
@@ -1734,7 +1733,7 @@ void __cdecl HavokPhysicsFX_ReleasePhysicsFXShape(PhysicsFXShape *param_1,bool p
                        "%s\n\tHavokPhysicsFX - calling ReleasePhysicsFXShape but the HK Shape pointermap is NULL"
                       );
   }
-  local_res18 = param_1;
+  local_res18 = physicsFXShape;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)local_res10);
@@ -1744,8 +1743,8 @@ void __cdecl HavokPhysicsFX_ReleasePhysicsFXShape(PhysicsFXShape *param_1,bool p
                        ,0xeb,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXHKShapes->remove( physicsFXShape ).isSuccess())","%s");
   }
-  if (param_2) {
-    HavokPhysics_InplaceUnload(param_1->havokData,(ulonglong)param_1->havokDataSize);
+  if (unloadPackFileData) {
+    HavokPhysics_InplaceUnload(physicsFXShape->havokData,(ulonglong)physicsFXShape->havokDataSize);
   }
   hVar2 = hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::
           remove(s_havokPhysicsFXShapes,(PhysicsFXShape *)&stack0x00000008);
@@ -1770,7 +1769,7 @@ void __cdecl HavokPhysicsFX_ReleasePhysicsFXShape(PhysicsFXShape *param_1,bool p
 // ptradd PTRSUB 150e0a538 0 1
 // ptradd PTRSUB 150e0a538 0 1
 
-void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFXShape *param_2)
+void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *from,PhysicsFXShape *to)
 
 {
   int *piVar1;
@@ -1840,11 +1839,11 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        "%s\n\tHavokPhysicsFX - calling SwapPhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = from;
   pDVar24 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
-  local_res10 = param_2;
+  local_res10 = to;
   pDVar25 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res10);
@@ -1864,7 +1863,7 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
             (*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 + (longlong)(int)pDVar24 * 0x10);
   pPVar3 = *(PhysicsFXShape **)
             (*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 + (longlong)(int)pDVar25 * 0x10);
-  local_res18 = param_1;
+  local_res18 = from;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -1874,7 +1873,7 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        ,0x10f,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXHKShapes->remove( from ).isSuccess())","%s");
   }
-  local_res20 = param_2;
+  local_res20 = to;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&local_res10);
@@ -1901,40 +1900,40 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        ,0x113,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXShapes->remove( to ).isSuccess())","%s");
   }
-  uVar27 = param_2->havokDataSize;
-  uVar11 = *(undefined4 *)&param_2->field_0xc;
-  pcVar6 = param_2->havokData;
-  pcVar7 = param_2->soundAlias;
-  pcVar8 = param_1->name;
-  uVar28 = param_1->havokDataSize;
-  uVar15 = *(undefined4 *)&param_1->field_0xc;
-  pcVar9 = param_1->havokData;
-  pcVar10 = param_1->soundAlias;
-  fVar16 = param_1->soundMinImpulse;
-  fVar17 = param_1->soundMaxImpulse;
-  fVar18 = param_1->soundMinImpulseVolume;
-  fVar19 = param_1->soundMaxImpulseVolume;
-  param_1->name = param_2->name;
-  param_1->havokDataSize = uVar27;
-  *(undefined4 *)&param_1->field_0xc = uVar11;
-  param_1->havokData = pcVar6;
-  param_1->soundAlias = pcVar7;
-  fVar12 = param_2->soundMaxImpulse;
-  fVar13 = param_2->soundMinImpulseVolume;
-  fVar14 = param_2->soundMaxImpulseVolume;
-  param_1->soundMinImpulse = param_2->soundMinImpulse;
-  param_1->soundMaxImpulse = fVar12;
-  param_1->soundMinImpulseVolume = fVar13;
-  param_1->soundMaxImpulseVolume = fVar14;
-  param_2->name = pcVar8;
-  param_2->havokDataSize = uVar28;
-  *(undefined4 *)&param_2->field_0xc = uVar15;
-  param_2->havokData = pcVar9;
-  param_2->soundAlias = pcVar10;
-  param_2->soundMinImpulse = fVar16;
-  param_2->soundMaxImpulse = fVar17;
-  param_2->soundMinImpulseVolume = fVar18;
-  param_2->soundMaxImpulseVolume = fVar19;
+  uVar27 = to->havokDataSize;
+  uVar11 = *(undefined4 *)&to->field_0xc;
+  pcVar6 = to->havokData;
+  pcVar7 = to->soundAlias;
+  pcVar8 = from->name;
+  uVar28 = from->havokDataSize;
+  uVar15 = *(undefined4 *)&from->field_0xc;
+  pcVar9 = from->havokData;
+  pcVar10 = from->soundAlias;
+  fVar16 = from->soundMinImpulse;
+  fVar17 = from->soundMaxImpulse;
+  fVar18 = from->soundMinImpulseVolume;
+  fVar19 = from->soundMaxImpulseVolume;
+  from->name = to->name;
+  from->havokDataSize = uVar27;
+  *(undefined4 *)&from->field_0xc = uVar11;
+  from->havokData = pcVar6;
+  from->soundAlias = pcVar7;
+  fVar12 = to->soundMaxImpulse;
+  fVar13 = to->soundMinImpulseVolume;
+  fVar14 = to->soundMaxImpulseVolume;
+  from->soundMinImpulse = to->soundMinImpulse;
+  from->soundMaxImpulse = fVar12;
+  from->soundMinImpulseVolume = fVar13;
+  from->soundMaxImpulseVolume = fVar14;
+  to->name = pcVar8;
+  to->havokDataSize = uVar28;
+  *(undefined4 *)&to->field_0xc = uVar15;
+  to->havokData = pcVar9;
+  to->soundAlias = pcVar10;
+  to->soundMinImpulse = fVar16;
+  to->soundMaxImpulse = fVar17;
+  to->soundMinImpulseVolume = fVar18;
+  to->soundMaxImpulseVolume = fVar19;
   iVar29 = *(int *)&(this->m_elem).field_0x8;
   piVar1 = &this->m_numElems;
   this_00 = this;
@@ -1944,19 +1943,19 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
     iVar29 = *(int *)&(this->m_elem).field_0x8;
     this_00 = s_havokPhysicsFXShapes;
   }
-  uVar28 = (int)param_1 * -0x61c8864f;
+  uVar28 = (int)from * -0x61c8864f;
   iVar31 = 1;
   iVar30 = 1;
-  iVar23 = (int)((ulonglong)param_1 >> 0x20);
+  iVar23 = (int)((ulonglong)from >> 0x20);
   uVar27 = iVar23 * -0x61c8864f;
   uVar28 = uVar28 >> 0x18 | (uVar28 & 0xff0000) >> 8 | (uVar28 & 0xff00) << 8 |
-           (int)param_1 * -0x4f000000;
+           (int)from * -0x4f000000;
   uVar27 = uVar27 >> 0x18 | (uVar27 & 0xff0000) >> 8 | (uVar27 & 0xff00) << 8 | iVar23 * -0x4f000000
   ;
   uVar27 = ((uVar28 >> 2) + 0x9e3779b9 + uVar27 * 0x40 + uVar28 ^ uVar27) & iVar29 - 1U;
   pPVar4 = *(PhysicsFXShape **)(*(longlong *)&this->m_elem + (longlong)(int)uVar27 * 8);
   while (pPVar4 != (PhysicsFXShape *)0xffffffffffffffff) {
-    if (pPVar4 == param_1) {
+    if (pPVar4 == from) {
       iVar30 = 0;
       break;
     }
@@ -1964,7 +1963,7 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
     pPVar4 = *(PhysicsFXShape **)(*(longlong *)&this->m_elem + (longlong)(int)uVar27 * 8);
   }
   *piVar1 = *piVar1 + iVar30;
-  *(PhysicsFXShape **)(*(longlong *)&this->m_elem + (longlong)(int)uVar27 * 8) = param_1;
+  *(PhysicsFXShape **)(*(longlong *)&this->m_elem + (longlong)(int)uVar27 * 8) = from;
   if (iVar30 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -1976,11 +1975,11 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
               (this_00,(int)&local_res8);
     iVar29 = *(int *)&(this_00->m_elem).field_0x8;
   }
-  uVar28 = (int)param_2 * -0x61c8864f;
-  iVar23 = (int)((ulonglong)param_2 >> 0x20);
+  uVar28 = (int)to * -0x61c8864f;
+  iVar23 = (int)((ulonglong)to >> 0x20);
   uVar27 = iVar23 * -0x61c8864f;
   uVar28 = uVar28 >> 0x18 | (uVar28 & 0xff0000) >> 8 | (uVar28 & 0xff00) << 8 |
-           (int)param_2 * -0x4f000000;
+           (int)to * -0x4f000000;
   uVar27 = uVar27 >> 0x18 | (uVar27 & 0xff0000) >> 8 | (uVar27 & 0xff00) << 8 | iVar23 * -0x4f000000
   ;
   lVar5 = *(longlong *)&this_00->m_elem;
@@ -1990,7 +1989,7 @@ void __cdecl HavokPhysicsFX_SwapPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
     if (pPVar4 == (PhysicsFXShape *)0xffffffffffffffff) {
 LAB_141b9159d:
       this_00->m_numElems = this_00->m_numElems + iVar31;
-      *(PhysicsFXShape **)(lVar5 + (longlong)(int)uVar27 * 8) = param_2;
+      *(PhysicsFXShape **)(lVar5 + (longlong)(int)uVar27 * 8) = to;
       phVar20 = s_havokPhysicsFXHKShapes;
       if (iVar31 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1998,7 +1997,7 @@ LAB_141b9159d:
                            ,0x11a,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXShapes->insert( to ))","%s");
       }
       local_res8 = pPVar2;
-      local_res18 = param_2;
+      local_res18 = to;
       phVar26 = hkMemHeapAllocator();
       uVar27 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -2011,7 +2010,7 @@ LAB_141b9159d:
                            "(s_havokPhysicsFXHKShapes->insert( to, fromShapeTuple ))","%s");
       }
       local_res10 = pPVar3;
-      local_res20 = param_1;
+      local_res20 = from;
       phVar26 = hkMemHeapAllocator();
       uVar27 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -2027,7 +2026,7 @@ LAB_141b9159d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar4 == param_2) {
+    if (pPVar4 == to) {
       iVar31 = 0;
       goto LAB_141b9159d;
     }
@@ -2044,7 +2043,7 @@ LAB_141b9159d:
 // ptradd PTRSUB 150e0a538 0 1
 // ptradd PTRSUB 150e0a538 0 1
 
-void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFXShape *param_2)
+void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *from,PhysicsFXShape *to)
 
 {
   char *pcVar1;
@@ -2065,11 +2064,11 @@ void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
   Dummy *pDVar13;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  hkMemoryAllocator *phVar14;
+  hkMemoryAllocator *alloc;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
+  int iVar16;
   int iVar17;
-  int iVar18;
   char *local_res8;
   PhysicsFXShape *local_res10;
   PhysicsFXShape *local_res18;
@@ -2101,7 +2100,7 @@ void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        "%s\n\tHavokPhysicsFX - calling MovePhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  local_res10 = param_1;
+  local_res10 = from;
   pDVar13 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res10);
@@ -2113,7 +2112,7 @@ void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
   }
   pcVar1 = *(char **)(*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 +
                      (longlong)(int)pDVar13 * 0x10);
-  local_res18 = param_1;
+  local_res18 = from;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2123,7 +2122,7 @@ void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        ,0x134,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXHKShapes->remove( from ).isSuccess())","%s");
   }
-  local_res20 = param_2;
+  local_res20 = to;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&local_res10);
@@ -2150,57 +2149,57 @@ void __cdecl HavokPhysicsFX_MovePhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        ,0x138,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXShapes->remove( to ).isSuccess())","%s");
   }
-  uVar15 = param_1->havokDataSize;
-  uVar6 = *(undefined4 *)&param_1->field_0xc;
-  pcVar4 = param_1->havokData;
-  pcVar5 = param_1->soundAlias;
-  param_2->name = param_1->name;
-  param_2->havokDataSize = uVar15;
-  *(undefined4 *)&param_2->field_0xc = uVar6;
-  param_2->havokData = pcVar4;
-  param_2->soundAlias = pcVar5;
-  fVar7 = param_1->soundMaxImpulse;
-  fVar8 = param_1->soundMinImpulseVolume;
-  fVar9 = param_1->soundMaxImpulseVolume;
-  param_2->soundMinImpulse = param_1->soundMinImpulse;
-  param_2->soundMaxImpulse = fVar7;
-  param_2->soundMinImpulseVolume = fVar8;
-  param_2->soundMaxImpulseVolume = fVar9;
-  iVar17 = *(int *)&(this->m_elem).field_0x8;
-  if (iVar17 + -1 < this->m_numElems * 2) {
+  uVar14 = from->havokDataSize;
+  uVar6 = *(undefined4 *)&from->field_0xc;
+  pcVar4 = from->havokData;
+  pcVar5 = from->soundAlias;
+  to->name = from->name;
+  to->havokDataSize = uVar14;
+  *(undefined4 *)&to->field_0xc = uVar6;
+  to->havokData = pcVar4;
+  to->soundAlias = pcVar5;
+  fVar7 = from->soundMaxImpulse;
+  fVar8 = from->soundMinImpulseVolume;
+  fVar9 = from->soundMaxImpulseVolume;
+  to->soundMinImpulse = from->soundMinImpulse;
+  to->soundMaxImpulse = fVar7;
+  to->soundMinImpulseVolume = fVar8;
+  to->soundMaxImpulseVolume = fVar9;
+  iVar16 = *(int *)&(this->m_elem).field_0x8;
+  if (iVar16 + -1 < this->m_numElems * 2) {
     hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
               (this,(int)&local_res8);
-    iVar17 = *(int *)&(this->m_elem).field_0x8;
+    iVar16 = *(int *)&(this->m_elem).field_0x8;
   }
-  uVar16 = (int)param_2 * -0x61c8864f;
-  iVar18 = 1;
-  iVar12 = (int)((ulonglong)param_2 >> 0x20);
-  uVar15 = iVar12 * -0x61c8864f;
-  uVar16 = uVar16 >> 0x18 | (uVar16 & 0xff0000) >> 8 | (uVar16 & 0xff00) << 8 |
-           (int)param_2 * -0x4f000000;
-  uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 | iVar12 * -0x4f000000
+  uVar15 = (int)to * -0x61c8864f;
+  iVar17 = 1;
+  iVar12 = (int)((ulonglong)to >> 0x20);
+  uVar14 = iVar12 * -0x61c8864f;
+  uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 |
+           (int)to * -0x4f000000;
+  uVar14 = uVar14 >> 0x18 | (uVar14 & 0xff0000) >> 8 | (uVar14 & 0xff00) << 8 | iVar12 * -0x4f000000
   ;
   lVar2 = *(longlong *)&this->m_elem;
-  uVar15 = ((uVar16 >> 2) + 0x9e3779b9 + uVar15 * 0x40 + uVar16 ^ uVar15) & iVar17 - 1U;
-  pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar15 * 8);
+  uVar14 = ((uVar15 >> 2) + 0x9e3779b9 + uVar14 * 0x40 + uVar15 ^ uVar14) & iVar16 - 1U;
+  pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar14 * 8);
   do {
     if (pPVar3 == (PhysicsFXShape *)0xffffffffffffffff) {
 LAB_141b902bd:
-      this->m_numElems = this->m_numElems + iVar18;
-      *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar15 * 8) = param_2;
+      this->m_numElems = this->m_numElems + iVar17;
+      *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar14 * 8) = to;
       this_00 = s_havokPhysicsFXHKShapes;
-      if (iVar18 == 0) {
+      if (iVar17 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x13e,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXShapes->insert( to ))","%s");
       }
       local_res8 = pcVar1;
-      local_res18 = param_2;
-      phVar14 = hkMemHeapAllocator();
-      uVar15 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      local_res18 = to;
+      alloc = hkMemHeapAllocator();
+      uVar14 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                       *)this_00,phVar14,(ulong64 *)&local_res18,(ulong64 *)&local_res8);
-      if (uVar15 == 0) {
+                       *)this_00,alloc,(ulong64 *)&local_res18,(ulong64 *)&local_res8);
+      if (uVar14 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x140,ASSERT_TYPE_ASSERT,
@@ -2211,12 +2210,12 @@ LAB_141b902bd:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar3 == param_2) {
-      iVar18 = 0;
+    if (pPVar3 == to) {
+      iVar17 = 0;
       goto LAB_141b902bd;
     }
-    uVar15 = uVar15 + 1 & iVar17 - 1U;
-    pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar15 * 8);
+    uVar14 = uVar14 + 1 & iVar16 - 1U;
+    pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar14 * 8);
   } while( true );
 }
 
@@ -2230,7 +2229,7 @@ LAB_141b902bd:
 // ptradd PTRSUB 150e0a530 0 1
 // ptradd PTRSUB 150e0a530 16 1
 
-void __cdecl HavokPhysicsFX_CopyPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFXShape *param_2)
+void __cdecl HavokPhysicsFX_CopyPhysicsFXShape(PhysicsFXShape *from,PhysicsFXShape *to)
 
 {
   ulong64 uVar1;
@@ -2242,11 +2241,11 @@ void __cdecl HavokPhysicsFX_CopyPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
   bool bVar5;
   int iVar6;
   Dummy *pDVar7;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
+  int iVar10;
   int iVar11;
-  int iVar12;
   ulong64 local_res8;
   PhysicsFXShape *local_res10;
   PhysicsFXShape *local_res18;
@@ -2277,7 +2276,7 @@ void __cdecl HavokPhysicsFX_CopyPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        "%s\n\tHavokPhysicsFX - calling CopyPhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  local_res10 = param_1;
+  local_res10 = from;
   pDVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res10);
@@ -2288,42 +2287,41 @@ void __cdecl HavokPhysicsFX_CopyPhysicsFXShape(PhysicsFXShape *param_1,PhysicsFX
                        ,0x152,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXHKShapes->isValid( fromIt ))",
                        "%s");
   }
-  iVar11 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
+  iVar10 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
   uVar1 = *(ulong64 *)
            (*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 + (longlong)(int)pDVar7 * 0x10);
-  if (iVar11 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
+  if (iVar10 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
     hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
               (s_havokPhysicsFXShapes,(int)&local_res8);
-    iVar11 = *(int *)&(phVar4->m_elem).field_0x8;
+    iVar10 = *(int *)&(phVar4->m_elem).field_0x8;
   }
-  uVar10 = (int)param_2 * -0x61c8864f;
-  iVar12 = 1;
-  iVar6 = (int)((ulonglong)param_2 >> 0x20);
-  uVar9 = iVar6 * -0x61c8864f;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 |
-           (int)param_2 * -0x4f000000;
-  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar9 = (int)to * -0x61c8864f;
+  iVar11 = 1;
+  iVar6 = (int)((ulonglong)to >> 0x20);
+  uVar8 = iVar6 * -0x61c8864f;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | (int)to * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar6 * -0x4f000000;
   lVar2 = *(longlong *)&phVar4->m_elem;
-  uVar9 = ((uVar10 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar10 ^ uVar9) & iVar11 - 1U;
-  pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar9 * 8);
+  uVar8 = ((uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8) & iVar10 - 1U;
+  pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar8 * 8);
   do {
     if (pPVar3 == (PhysicsFXShape *)0xffffffffffffffff) {
 LAB_141b8edbd:
-      phVar4->m_numElems = phVar4->m_numElems + iVar12;
-      *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar9 * 8) = param_2;
+      phVar4->m_numElems = phVar4->m_numElems + iVar11;
+      *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar8 * 8) = to;
       this = s_havokPhysicsFXHKShapes;
-      if (iVar12 == 0) {
+      if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x157,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXShapes->insert( to ))","%s");
       }
       local_res8 = uVar1;
-      local_res18 = param_2;
-      phVar8 = hkMemHeapAllocator();
-      uVar9 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      local_res18 = to;
+      alloc = hkMemHeapAllocator();
+      uVar8 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar8,(ulong64 *)&local_res18,&local_res8);
-      if (uVar9 == 0) {
+                      *)this,alloc,(ulong64 *)&local_res18,&local_res8);
+      if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x159,ASSERT_TYPE_ASSERT,
@@ -2334,12 +2332,12 @@ LAB_141b8edbd:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar3 == param_2) {
-      iVar12 = 0;
+    if (pPVar3 == to) {
+      iVar11 = 0;
       goto LAB_141b8edbd;
     }
-    uVar9 = uVar9 + 1 & iVar11 - 1U;
-    pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar9 * 8);
+    uVar8 = uVar8 + 1 & iVar10 - 1U;
+    pPVar3 = *(PhysicsFXShape **)(lVar2 + (longlong)(int)uVar8 * 8);
   } while( true );
 }
 
@@ -2408,7 +2406,7 @@ HavokPhysicsFX_GetFXShapes(void)
 // ptradd PTRSUB 150e0a538 0 1
 // ptradd PTRSUB 150e0a538 0 1
 
-uint __cdecl HavokPhysicsFX_GetNumScaledShapes(PhysicsFXShape *param_1)
+uint __cdecl HavokPhysicsFX_GetNumScaledShapes(PhysicsFXShape *physicsFXShape)
 
 {
   longlong lVar1;
@@ -2433,7 +2431,7 @@ uint __cdecl HavokPhysicsFX_GetNumScaledShapes(PhysicsFXShape *param_1)
                        "%s\n\tHavokPhysicsFX - calling HavokPhysicsFX_GetFXShapes but Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = physicsFXShape;
   pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2459,15 +2457,15 @@ uint __cdecl HavokPhysicsFX_GetNumScaledShapes(PhysicsFXShape *param_1)
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   undefined4 *puVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar1 = (undefined4 *)((longlong)param_1 + 0x1c);
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = (undefined4 *)((longlong)p + 0x1c);
     do {
       if ((undefined8 *)(puVar1 + -7) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar1 + -7) = 0;
@@ -2491,7 +2489,7 @@ ExplicitWrapper<64,hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,h
 // ptradd PTRSUB 150e0a538 0 1
 
 hkArray<hknpConvexShape_*,hkContainerHeapAllocator> * __cdecl
-HavokPhysicsFX_GetFXHKShapes(PhysicsFXShape *param_1)
+HavokPhysicsFX_GetFXHKShapes(PhysicsFXShape *physicsFXShape)
 
 {
   hkArray<hknpConvexShape_*,hkContainerHeapAllocator> *phVar1;
@@ -2516,7 +2514,7 @@ HavokPhysicsFX_GetFXHKShapes(PhysicsFXShape *param_1)
                        "%s\n\tHavokPhysicsFX - calling HavokPhysicsFX_GetFXShapes but Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = physicsFXShape;
   pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2541,25 +2539,25 @@ HavokPhysicsFX_GetFXHKShapes(PhysicsFXShape *param_1)
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkReferencedObject>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar1 = (longlong)param_4;
-    lVar2 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar1 = (longlong)num;
+    lVar2 = (longlong)source - (longlong)target;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        this = *(hkReferencedObject **)(lVar2 + (longlong)param_1);
-        *(hkReferencedObject **)param_1 = this;
+      if (target != (undefined8 *)0x0) {
+        this = *(hkReferencedObject **)(lVar2 + (longlong)target);
+        *(hkReferencedObject **)target = this;
         if (this != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(this);
         }
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      target = (void *)((longlong)target + 8);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -2572,7 +2570,7 @@ hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkReferencedObject>_>::func
 // ptradd PTRSUB 150e0a538 0 1
 // ptradd PTRSUB 150e0a538 0 1
 
-hknpConvexShape * __cdecl HavokPhysicsFX_GetFXHKShape(PhysicsFXShape *param_1,int param_2)
+hknpConvexShape * __cdecl HavokPhysicsFX_GetFXHKShape(PhysicsFXShape *physicsFXShape,int scaleIndex)
 
 {
   longlong *plVar1;
@@ -2597,7 +2595,7 @@ hknpConvexShape * __cdecl HavokPhysicsFX_GetFXHKShape(PhysicsFXShape *param_1,in
                        "%s\n\tHavokPhysicsFX - calling HavokPhysicsFX_GetFXShapes but Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = physicsFXShape;
   pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2614,14 +2612,14 @@ hknpConvexShape * __cdecl HavokPhysicsFX_GetFXHKShape(PhysicsFXShape *param_1,in
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0x19e,ASSERT_TYPE_ASSERT,"(shapeTuple)","%s");
   }
-  if (*(uint *)(plVar1 + 1) <= (uint)param_2) {
+  if (*(uint *)(plVar1 + 1) <= (uint)scaleIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0x1a1,ASSERT_TYPE_ASSERT,
                        "(unsigned)( scaleIndex ) < (unsigned)( shapeTuple->m_0.getSize() )",
                        "scaleIndex doesn\'t index shapeTuple->m_0.getSize()\n\t%i not in [0, %i)");
   }
-  return *(hknpConvexShape **)(*plVar1 + (longlong)param_2 * 8);
+  return *(hknpConvexShape **)(*plVar1 + (longlong)scaleIndex * 8);
 }
 
 
@@ -2629,16 +2627,16 @@ hknpConvexShape * __cdecl HavokPhysicsFX_GetFXHKShape(PhysicsFXShape *param_1,in
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkReferencedObject>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   
-  lVar1 = (longlong)(param_3 + -1);
-  if (-1 < param_3 + -1) {
+  lVar1 = (longlong)(num + -1);
+  if (-1 < num + -1) {
     do {
-      this = *(hkReferencedObject **)((longlong)param_1 + lVar1 * 8);
+      this = *(hkReferencedObject **)((longlong)p + lVar1 * 8);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
       }
@@ -2655,7 +2653,7 @@ hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkReferencedObject>_>::func
 // ptradd PTRSUB 150e0a538 0 1
 
 hkArray<float,hkContainerHeapAllocator> * __cdecl
-HavokPhysicsFX_GetShapeScales(PhysicsFXShape *param_1)
+HavokPhysicsFX_GetShapeScales(PhysicsFXShape *physicsFXShape)
 
 {
   longlong lVar1;
@@ -2680,7 +2678,7 @@ HavokPhysicsFX_GetShapeScales(PhysicsFXShape *param_1)
                        "%s\n\tHavokPhysicsFX - calling HavokPhysicsFX_GetFXShapes but Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = physicsFXShape;
   pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2705,26 +2703,26 @@ HavokPhysicsFX_GetShapeScales(PhysicsFXShape *param_1)
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkReferencedObject>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
+      this = *(hkReferencedObject **)(lVar1 + (longlong)target);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this);
       }
-      if (*(hkReferencedObject **)param_1 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)param_1);
+      if (*(hkReferencedObject **)target != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)target);
       }
-      *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + (longlong)param_1);
-      param_1 = (void *)((longlong)param_1 + 8);
+      *(undefined8 *)target = *(undefined8 *)(lVar1 + (longlong)target);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -2737,7 +2735,7 @@ hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkReferencedObject>_>::func
 // ptradd PTRSUB 150e0a538 0 1
 // ptradd PTRSUB 150e0a538 0 1
 
-float __cdecl HavokPhysicsFX_GetShapeScale(PhysicsFXShape *param_1,int param_2)
+float __cdecl HavokPhysicsFX_GetShapeScale(PhysicsFXShape *physicsFXShape,int scaleIndex)
 
 {
   longlong lVar1;
@@ -2762,7 +2760,7 @@ float __cdecl HavokPhysicsFX_GetShapeScale(PhysicsFXShape *param_1,int param_2)
                        "%s\n\tHavokPhysicsFX - calling HavokPhysicsFX_GetFXShapes but Shape pointer map is NULL"
                       );
   }
-  local_res8 = param_1;
+  local_res8 = physicsFXShape;
   pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)s_havokPhysicsFXHKShapes,(ulong64 *)&local_res8);
@@ -2779,14 +2777,14 @@ float __cdecl HavokPhysicsFX_GetShapeScale(PhysicsFXShape *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0x1c4,ASSERT_TYPE_ASSERT,"(shapeTuple)","%s");
   }
-  if (*(uint *)(lVar1 + 0x18) <= (uint)param_2) {
+  if (*(uint *)(lVar1 + 0x18) <= (uint)scaleIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0x1c7,ASSERT_TYPE_ASSERT,
                        "(unsigned)( scaleIndex ) < (unsigned)( shapeTuple->m_1.getSize() )",
                        "scaleIndex doesn\'t index shapeTuple->m_1.getSize()\n\t%i not in [0, %i)");
   }
-  return *(float *)(*(longlong *)(lVar1 + 0x10) + (longlong)param_2 * 4);
+  return *(float *)(*(longlong *)(lVar1 + 0x10) + (longlong)scaleIndex * 4);
 }
 
 
@@ -2893,7 +2891,7 @@ hkArray<PhysicsFXShape_*,hkContainerHeapAllocator>::
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hknpConvexShape_*,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -2904,7 +2902,7 @@ hkReflect::Tracker::hkArrayHandler<hknpConvexShape_*,hkContainerHeapAllocator>::
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<float,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

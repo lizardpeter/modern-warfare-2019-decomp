@@ -3,10 +3,10 @@
 // 140F47830  SetModeLimits  (qcommon/com_character_limits.cpp:15)
 // global ms_modeData 14b88f980 HighGlobal ComCharacterLimitModeData (4)
 
-void __cdecl ComCharacterLimits::SetModeLimits(uint param_1)
+void __cdecl ComCharacterLimits::SetModeLimits(uint clientMaxCount)
 
 {
-  ms_modeData.m_clientMaxCount = param_1;
+  ms_modeData.m_clientMaxCount = clientMaxCount;
   return;
 }
 
@@ -16,17 +16,18 @@ void __cdecl ComCharacterLimits::SetModeLimits(uint param_1)
 // global ms_isGameDataValid 14b88f984 HighGlobal bool (1)
 
 void __cdecl
-ComCharacterLimits::UpdateGameLimits(uint param_1,uint param_2,uint param_3,uint param_4)
+ComCharacterLimits::UpdateGameLimits
+          (uint clientCount,uint agentCount,uint clientCorpseCount,uint agentCorpseCount)
 
 {
-  uint uVar1;
+  uint num;
   
-  ms_gameData.m_clientCount = param_1;
-  if (param_1 < 2) {
+  ms_gameData.m_clientCount = clientCount;
+  if (clientCount < 2) {
     ms_gameData.m_clientBits = 1;
   }
   else {
-    ms_gameData.m_clientBits = GetMinBitCountForNum(param_1 - 1);
+    ms_gameData.m_clientBits = GetMinBitCountForNum(clientCount - 1);
     if (8 < ms_gameData.m_clientBits) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
@@ -34,13 +35,13 @@ ComCharacterLimits::UpdateGameLimits(uint param_1,uint param_2,uint param_3,uint
                          "%s <= %s\n\t%i, %i");
     }
   }
-  uVar1 = param_1 + param_2;
-  ms_gameData.m_agentCount = param_2;
-  if (uVar1 < 2) {
+  num = clientCount + agentCount;
+  ms_gameData.m_agentCount = agentCount;
+  if (num < 2) {
     ms_gameData.m_agentBits = 1;
   }
   else {
-    ms_gameData.m_agentBits = GetMinBitCountForNum(uVar1 - 1);
+    ms_gameData.m_agentBits = GetMinBitCountForNum(num - 1);
     if (8 < ms_gameData.m_agentBits) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
@@ -48,22 +49,22 @@ ComCharacterLimits::UpdateGameLimits(uint param_1,uint param_2,uint param_3,uint
                          "%s <= %s\n\t%i, %i");
     }
   }
-  if (uVar1 < 2) {
+  if (num < 2) {
     ms_gameData.m_characterBits = 1;
   }
   else {
-    ms_gameData.m_characterBits = GetMinBitCountForNum(uVar1);
+    ms_gameData.m_characterBits = GetMinBitCountForNum(num);
   }
-  ms_gameData.m_characterCount = uVar1;
+  ms_gameData.m_characterCount = num;
   if (8 < ms_gameData.m_characterBits) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x26,ASSERT_TYPE_ASSERT,"( ms_gameData.m_characterBits ) <= ( 8 )",
                        "%s <= %s\n\t%i, %i");
   }
-  ms_gameData.m_clientCorpseCount = param_3;
-  ms_gameData.m_staticEntityCount = uVar1 + param_3 + param_4;
-  ms_gameData.m_agentCorpseCount = param_4;
+  ms_gameData.m_clientCorpseCount = clientCorpseCount;
+  ms_gameData.m_staticEntityCount = num + clientCorpseCount + agentCorpseCount;
+  ms_gameData.m_agentCorpseCount = agentCorpseCount;
   if (0x7fe < ms_gameData.m_staticEntityCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
@@ -95,7 +96,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global ms_gameData 14b88f98c HighGlobal uint (4)
 
 void __cdecl
-ComCharacterLimits::ValidateGameLimits(uint param_1,uint param_2,uint param_3,uint param_4)
+ComCharacterLimits::ValidateGameLimits
+          (uint clientCount,uint agentCount,uint clientCorpseCount,uint agentCorpseCount)
 
 {
   if (!ms_isGameDataValid) {
@@ -103,26 +105,27 @@ ComCharacterLimits::ValidateGameLimits(uint param_1,uint param_2,uint param_3,ui
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x38,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ms_gameData.m_clientCount != param_1) {
+  if (ms_gameData.m_clientCount != clientCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x39,ASSERT_TYPE_ASSERT,"( ms_gameData.m_clientCount ) == ( clientCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if (ms_gameData.m_agentCount != param_2) {
+  if (ms_gameData.m_agentCount != agentCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x3a,ASSERT_TYPE_ASSERT,"( ms_gameData.m_agentCount ) == ( agentCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if (ms_gameData.m_characterCount != param_1 + param_2) {
+  if (ms_gameData.m_characterCount != clientCount + agentCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x3b,ASSERT_TYPE_ASSERT,
                        "( ms_gameData.m_characterCount ) == ( clientCount + agentCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if (ms_gameData.m_staticEntityCount != param_3 + ms_gameData.m_characterCount + param_4) {
+  if (ms_gameData.m_staticEntityCount !=
+      clientCorpseCount + ms_gameData.m_characterCount + agentCorpseCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.cpp",
                        0x3c,ASSERT_TYPE_ASSERT,

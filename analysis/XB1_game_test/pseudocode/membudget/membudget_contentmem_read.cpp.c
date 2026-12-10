@@ -6,31 +6,31 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_BuildType param_2)
+MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType hardware,MemBudget_BuildType build)
 
 {
   MemBudget_PollType MVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *str;
   char *_String;
-  longlong lVar5;
-  uint uVar6;
+  longlong lVar4;
+  uint row;
+  float fVar5;
+  double dVar6;
   float fVar7;
-  double dVar8;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_168 [32];
   StringTable *local_128 [2];
   char local_118 [64];
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_168;
-  MemBudget_GetBuildTypeName(param_2);
-  MemBudget_GetHardwareTypeName(param_1);
+  MemBudget_GetBuildTypeName(build);
+  MemBudget_GetHardwareTypeName(hardware);
   iVar2 = Com_sprintf_truncate(local_118,0x40,"budgets/ContentMem_%s_%s.csv");
   if (0 < iVar2) {
     StringTable_GetAsset(local_118,local_128);
@@ -39,18 +39,18 @@ MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_Buil
       Com_PrintError(0x10,"No contentmem entries in \'%s\'\n");
     }
     else {
-      uVar6 = 0;
+      row = 0;
       if (uVar3 != 0) {
-        fVar9 = 9.223372e+18;
-        fVar10 = 1.8446744e+19;
-        fVar11 = 0.5;
-        fVar13 = 1048576.0;
-        fVar12 = 0.0;
+        fVar7 = 9.223372e+18;
+        fVar8 = 1.8446744e+19;
+        fVar9 = 0.5;
+        fVar11 = 1048576.0;
+        fVar10 = 0.0;
         do {
-          pcVar4 = StringTable_GetColumnValueForRow(local_128[0],uVar6,0);
-          _String = StringTable_GetColumnValueForRow(local_128[0],uVar6,1);
-          if ((pcVar4 != (char *)0x0) && (*pcVar4 != '\0')) {
-            MVar1 = MemBudget_GetPollTypeFromName(pcVar4);
+          str = StringTable_GetColumnValueForRow(local_128[0],row,0);
+          _String = StringTable_GetColumnValueForRow(local_128[0],row,1);
+          if ((str != (char *)0x0) && (*str != '\0')) {
+            MVar1 = MemBudget_GetPollTypeFromName(str);
             if (MVar1 == Count) {
               Com_PrintWarning(0x10,"WARNING: Unknown contentmem entry type: %s in %s\n");
             }
@@ -65,9 +65,9 @@ MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_Buil
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                                    ,0x31,ASSERT_TYPE_ASSERT,"(memStr[0])","%s");
               }
-              dVar8 = atof(_String);
-              fVar7 = (float)dVar8 * fVar13;
-              if ((fVar7 < fVar12) || (fVar10 + -1.0 < fVar7)) {
+              dVar6 = atof(_String);
+              fVar5 = (float)dVar6 * fVar11;
+              if ((fVar5 < fVar10) || (fVar8 + -1.0 < fVar5)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                                    ,0x34,ASSERT_TYPE_ASSERT,
@@ -76,12 +76,12 @@ MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_Buil
                                    "floatVal not in [0.0f, std::numeric_limits<size_t>::max()]\n\t%g not in [%g, %g]"
                                   );
               }
-              fVar7 = fVar7 + fVar11;
-              lVar5 = 0;
-              if ((fVar9 <= fVar7) && (fVar7 = fVar7 - fVar9, fVar7 < fVar9)) {
-                lVar5 = -0x8000000000000000;
+              fVar5 = fVar5 + fVar9;
+              lVar4 = 0;
+              if ((fVar7 <= fVar5) && (fVar5 = fVar5 - fVar7, fVar5 < fVar7)) {
+                lVar4 = -0x8000000000000000;
               }
-              if (Scorpio < param_1) {
+              if (Scorpio < hardware) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                                    ,0x37,ASSERT_TYPE_ASSERT,
@@ -90,7 +90,7 @@ MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_Buil
                                    "hardware doesn\'t index ARRAY_COUNT( s_contentMemFiles )\n\t%i not in [0, %i)"
                                   );
               }
-              if (Ship < param_2) {
+              if (Ship < build) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                                    ,0x38,ASSERT_TYPE_ASSERT,
@@ -108,17 +108,17 @@ MemBudget_ContentMemRead_ParseFile(MemBudget_HardwareType param_1,MemBudget_Buil
                                    "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                                   );
               }
-              s_contentMemFiles[param_1][param_2].pollValues[MVar1] = (longlong)fVar7 + lVar5;
+              s_contentMemFiles[hardware][build].pollValues[MVar1] = (longlong)fVar5 + lVar4;
               if (MVar1 == FreePages) {
                 MemBudget_Poll_GetBootPoll();
-                MemBudget_GetBuildTypeName(param_2);
-                MemBudget_GetHardwareTypeName(param_1);
+                MemBudget_GetBuildTypeName(build);
+                MemBudget_GetHardwareTypeName(hardware);
                 Com_Printf(0,"Contentmem Diff from %7s %5s : %.3fmb (%.3fmb - %.3fmb)\n");
               }
             }
           }
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < uVar3);
+          row = row + 1;
+        } while (row < uVar3);
       }
     }
   }
@@ -152,10 +152,10 @@ void __cdecl MemBudget_ContentMemRead_Init(void)
 // 140B59DC0  MemBudget_ContentMemRead_GetContentMem  (membudget/membudget_contentmem_read.cpp:101)
 
 MemBudget_PollArray * __cdecl
-MemBudget_ContentMemRead_GetContentMem(MemBudget_HardwareType param_1,MemBudget_BuildType param_2)
+MemBudget_ContentMemRead_GetContentMem(MemBudget_HardwareType hardware,MemBudget_BuildType build)
 
 {
-  if (Scorpio < param_1) {
+  if (Scorpio < hardware) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                        ,0x66,ASSERT_TYPE_ASSERT,
@@ -164,7 +164,7 @@ MemBudget_ContentMemRead_GetContentMem(MemBudget_HardwareType param_1,MemBudget_
                        "hardware doesn\'t index ARRAY_COUNT( s_contentMemFiles )\n\t%i not in [0, %i)"
                       );
   }
-  if (Ship < param_2) {
+  if (Ship < build) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_contentmem_read.cpp"
                        ,0x67,ASSERT_TYPE_ASSERT,
@@ -173,6 +173,6 @@ MemBudget_ContentMemRead_GetContentMem(MemBudget_HardwareType param_1,MemBudget_
                        "build doesn\'t index ARRAY_COUNT( s_contentMemFiles[0] )\n\t%i not in [0, %i)"
                       );
   }
-  return s_contentMemFiles[param_1] + param_2;
+  return s_contentMemFiles[hardware] + build;
 }
 

@@ -4,8 +4,8 @@
 
 void __cdecl
 bfx::CollectDataOnObstacleVert
-          (DVert *param_1,int param_2,Array<bfx::DEdge_*> *param_3,Array<bfx::DEdge_*> *param_4,
-          Array<bfx::DVert_*> *param_5)
+          (DVert *pVert,int obID,Array<bfx::DEdge_*> *obstacleEdges,
+          Array<bfx::DEdge_*> *partitionEdges,Array<bfx::DVert_*> *obstacleVerts)
 
 {
   undefined1 *puVar1;
@@ -14,64 +14,64 @@ bfx::CollectDataOnObstacleVert
   DVert **ppDVar4;
   DEdge *pDVar5;
   
-  if (param_1->m_processed == 0) {
-    iVar2 = param_5->m_cap;
-    if (iVar2 == param_5->m_size) {
+  if (pVert->m_processed == 0) {
+    iVar2 = obstacleVerts->m_cap;
+    if (iVar2 == obstacleVerts->m_size) {
       iVar3 = iVar2 * 2;
       if (iVar2 == 0) {
         iVar3 = 1;
       }
-      Array<bfx::DVert_*>::expand_cap(param_5,iVar3);
-      ppDVar4 = param_5->m_data + param_5->m_size;
+      Array<bfx::DVert_*>::expand_cap(obstacleVerts,iVar3);
+      ppDVar4 = obstacleVerts->m_data + obstacleVerts->m_size;
     }
     else {
-      ppDVar4 = param_5->m_data + param_5->m_size;
+      ppDVar4 = obstacleVerts->m_data + obstacleVerts->m_size;
     }
     if (ppDVar4 != (DVert **)0x0) {
-      *ppDVar4 = param_1;
+      *ppDVar4 = pVert;
     }
-    param_5->m_size = param_5->m_size + 1;
-    param_1->m_processed = 1;
-    pDVar5 = param_1->m_pIncidentEdge;
+    obstacleVerts->m_size = obstacleVerts->m_size + 1;
+    pVert->m_processed = 1;
+    pDVar5 = pVert->m_pIncidentEdge;
     do {
       if (pDVar5->m_processed == 0) {
-        if ((pDVar5->m_obID == param_2) || (pDVar5->m_pTwin->m_obID == param_2)) {
-          iVar3 = param_3->m_size;
-          iVar2 = param_3->m_cap;
+        if ((pDVar5->m_obID == obID) || (pDVar5->m_pTwin->m_obID == obID)) {
+          iVar3 = obstacleEdges->m_size;
+          iVar2 = obstacleEdges->m_cap;
           if (iVar2 == iVar3) {
             iVar3 = iVar2 * 2;
             if (iVar2 == 0) {
               iVar3 = 1;
             }
-            Array<bfx::DEdge_*>::expand_cap(param_3,iVar3);
-            iVar3 = param_3->m_size;
+            Array<bfx::DEdge_*>::expand_cap(obstacleEdges,iVar3);
+            iVar3 = obstacleEdges->m_size;
           }
-          if (param_3->m_data + iVar3 != (DEdge **)0x0) {
-            param_3->m_data[iVar3] = pDVar5;
+          if (obstacleEdges->m_data + iVar3 != (DEdge **)0x0) {
+            obstacleEdges->m_data[iVar3] = pDVar5;
           }
-          param_3->m_size = param_3->m_size + 1;
+          obstacleEdges->m_size = obstacleEdges->m_size + 1;
         }
         else if (pDVar5->m_partition != 0) {
-          iVar3 = param_4->m_size;
-          iVar2 = param_4->m_cap;
+          iVar3 = partitionEdges->m_size;
+          iVar2 = partitionEdges->m_cap;
           if (iVar2 == iVar3) {
             iVar3 = iVar2 * 2;
             if (iVar2 == 0) {
               iVar3 = 1;
             }
-            Array<bfx::DEdge_*>::expand_cap(param_4,iVar3);
-            iVar3 = param_4->m_size;
+            Array<bfx::DEdge_*>::expand_cap(partitionEdges,iVar3);
+            iVar3 = partitionEdges->m_size;
           }
-          if (param_4->m_data + iVar3 != (DEdge **)0x0) {
-            param_4->m_data[iVar3] = pDVar5;
+          if (partitionEdges->m_data + iVar3 != (DEdge **)0x0) {
+            partitionEdges->m_data[iVar3] = pDVar5;
           }
-          param_4->m_size = param_4->m_size + 1;
+          partitionEdges->m_size = partitionEdges->m_size + 1;
         }
         pDVar5->m_processed = 1;
         pDVar5->m_pTwin->m_processed = 1;
       }
       pDVar5 = pDVar5->m_pTwin->m_pNext;
-    } while (pDVar5 != param_1->m_pIncidentEdge);
+    } while (pDVar5 != pVert->m_pIncidentEdge);
   }
   return;
 }
@@ -79,38 +79,38 @@ bfx::CollectDataOnObstacleVert
 
 // 142AA31A0  CheckForHoleCreation  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxremoveobstacle.cpp:50)
 
-bool __cdecl bfx::CheckForHoleCreation(DEdge *param_1,DEdge **param_2,DEdge **param_3)
+bool __cdecl bfx::CheckForHoleCreation(DEdge *pEdge,DEdge **pEdgeAOut,DEdge **pEdgeBOut)
 
 {
   DEdge *pDVar1;
   DEdge *pDVar2;
   bool bVar3;
   
-  pDVar1 = param_1->m_pTwin;
-  if ((param_1->m_pNext != pDVar1) && (param_1->m_pPrev != pDVar1)) {
+  pDVar1 = pEdge->m_pTwin;
+  if ((pEdge->m_pNext != pDVar1) && (pEdge->m_pPrev != pDVar1)) {
     bVar3 = false;
-    *param_2 = (DEdge *)0x0;
-    pDVar2 = param_1;
+    *pEdgeAOut = (DEdge *)0x0;
+    pDVar2 = pEdge;
     do {
       if (pDVar2 == pDVar1) {
         bVar3 = true;
         break;
       }
       if (pDVar2->m_willBeRemoved == 0) {
-        *param_2 = pDVar2;
+        *pEdgeAOut = pDVar2;
       }
       pDVar2 = pDVar2->m_pNext;
-    } while (pDVar2 != param_1);
-    *param_3 = (DEdge *)0x0;
+    } while (pDVar2 != pEdge);
+    *pEdgeBOut = (DEdge *)0x0;
     if (bVar3) {
-      bVar3 = *param_2 == (DEdge *)0x0;
+      bVar3 = *pEdgeAOut == (DEdge *)0x0;
       while (!bVar3) {
         if (pDVar1->m_willBeRemoved == 0) {
-          *param_3 = pDVar1;
+          *pEdgeBOut = pDVar1;
           return true;
         }
         pDVar1 = pDVar1->m_pNext;
-        bVar3 = pDVar1 == param_1;
+        bVar3 = pDVar1 == pEdge;
       }
     }
   }
@@ -147,71 +147,72 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 // 142AA40E0  RemoveEdges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxremoveobstacle.cpp:98)
 
 void __thiscall
-bfx::DGraph::RemoveEdges(DGraph *this,Array<bfx::DEdge_*> *param_1,Array<bfx::HoleRecord> *param_2)
+bfx::DGraph::RemoveEdges
+          (DGraph *this,Array<bfx::DEdge_*> *edges,Array<bfx::HoleRecord> *holesCreated)
 
 {
   DEdge **ppDVar1;
   int iVar2;
+  DEdge *pEdge;
   DEdge *pDVar3;
   DEdge *pDVar4;
   DEdge *pDVar5;
-  DEdge *pDVar6;
-  HoleRecord *pHVar7;
-  int iVar8;
-  DEdge *pDVar9;
-  int iVar10;
+  HoleRecord *pHVar6;
+  int iVar7;
+  DEdge *pDVar8;
+  int iVar9;
   
-  iVar10 = 0;
-  if (param_1->m_size < 1) {
+  iVar9 = 0;
+  if (edges->m_size < 1) {
     return;
   }
 LAB_142aa410e:
-  pDVar3 = param_1->m_data[iVar10];
-  pDVar6 = pDVar3->m_pTwin;
-  if ((pDVar3->m_pNext != pDVar6) && (pDVar3->m_pPrev != pDVar6)) {
-    pDVar4 = pDVar3;
-    pDVar5 = (DEdge *)0x0;
+  pEdge = edges->m_data[iVar9];
+  pDVar5 = pEdge->m_pTwin;
+  if ((pEdge->m_pNext != pDVar5) && (pEdge->m_pPrev != pDVar5)) {
+    pDVar3 = pEdge;
+    pDVar4 = (DEdge *)0x0;
     do {
-      if (pDVar4 == pDVar6) {
-        if (pDVar5 != (DEdge *)0x0) goto LAB_142aa4167;
+      if (pDVar3 == pDVar5) {
+        if (pDVar4 != (DEdge *)0x0) goto LAB_142aa4167;
         break;
       }
-      ppDVar1 = &pDVar4->m_pNext;
-      pDVar9 = pDVar4;
-      if (pDVar4->m_willBeRemoved != 0) {
-        pDVar9 = pDVar5;
+      ppDVar1 = &pDVar3->m_pNext;
+      pDVar8 = pDVar3;
+      if (pDVar3->m_willBeRemoved != 0) {
+        pDVar8 = pDVar4;
       }
-      pDVar4 = *ppDVar1;
-      pDVar5 = pDVar9;
-    } while (*ppDVar1 != pDVar3);
+      pDVar3 = *ppDVar1;
+      pDVar4 = pDVar8;
+    } while (*ppDVar1 != pEdge);
   }
   goto LAB_142aa41c3;
-  while (pDVar6 = pDVar6->m_pNext, pDVar6 != pDVar3) {
+  while (pDVar5 = pDVar5->m_pNext, pDVar5 != pEdge) {
 LAB_142aa4167:
-    if (pDVar6->m_willBeRemoved == 0) {
-      iVar8 = param_2->m_size;
-      iVar2 = param_2->m_cap;
-      if (iVar2 == iVar8) {
-        iVar8 = iVar2 * 2;
+    if (pDVar5->m_willBeRemoved == 0) {
+      iVar7 = holesCreated->m_size;
+      iVar2 = holesCreated->m_cap;
+      if (iVar2 == iVar7) {
+        iVar7 = iVar2 * 2;
         if (iVar2 == 0) {
-          iVar8 = 1;
+          iVar7 = 1;
         }
-        Array<bfx::HoleRecord>::expand_cap(param_2,iVar8);
-        iVar8 = param_2->m_size;
+        Array<bfx::HoleRecord>::expand_cap(holesCreated,iVar7);
+        iVar7 = holesCreated->m_size;
       }
-      pHVar7 = param_2->m_data + iVar8;
-      if (pHVar7 != (HoleRecord *)0x0) {
-        pHVar7->m_pEdgeA = pDVar5;
-        pHVar7->m_pEdgeB = pDVar6;
+      pHVar6 = holesCreated->m_data + iVar7;
+      if (pHVar6 != (HoleRecord *)0x0) {
+        pHVar6->m_pEdgeA = pDVar4;
+        pHVar6->m_pEdgeB = pDVar5;
       }
-      param_2->m_size = param_2->m_size + 1;
+      holesCreated->m_size = holesCreated->m_size + 1;
       break;
     }
   }
 LAB_142aa41c3:
-  DeleteEdgePair(this,pDVar3);
-  iVar10 = iVar10 + 1;
-  if (param_1->m_size <= iVar10) {
+  DeleteEdgePair(this,pEdge);
+  iVar9 = iVar9 + 1;
+  if (edges->m_size <= iVar9) {
     return;
   }
   goto LAB_142aa410e;
@@ -220,10 +221,10 @@ LAB_142aa41c3:
 
 // 142AA3D80  EdgeLoopHasOnlyThreeEdges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxremoveobstacle.cpp:117)
 
-bool __cdecl bfx::EdgeLoopHasOnlyThreeEdges(DEdge *param_1)
+bool __cdecl bfx::EdgeLoopHasOnlyThreeEdges(DEdge *pEdge)
 
 {
-  return param_1 == param_1->m_pNext->m_pNext->m_pNext;
+  return pEdge == pEdge->m_pNext->m_pNext->m_pNext;
 }
 
 
@@ -231,26 +232,27 @@ bool __cdecl bfx::EdgeLoopHasOnlyThreeEdges(DEdge *param_1)
 
 void __thiscall
 bfx::DGraph::RecombineSubdividedEdges
-          (DGraph *this,Array<bfx::DVert_*> *param_1,Array<bfx::HoleRecord> *param_2)
+          (DGraph *this,Array<bfx::DVert_*> *remainingVertsOnObstacle,
+          Array<bfx::HoleRecord> *holesCreated)
 
 {
-  DVert *pDVar1;
-  DEdge *pDVar2;
-  int iVar3;
+  DVert *pDeleteMeVert;
+  DEdge *pEdgeBeingDeleted;
+  int iVar1;
   
-  iVar3 = 0;
-  if (0 < param_1->m_size) {
+  iVar1 = 0;
+  if (0 < remainingVertsOnObstacle->m_size) {
     do {
-      pDVar1 = param_1->m_data[iVar3];
-      pDVar2 = pDVar1->m_pIncidentEdge;
-      if ((pDVar2 != pDVar2->m_pNext->m_pNext->m_pNext) &&
-         (pDVar2->m_pTwin != pDVar2->m_pTwin->m_pNext->m_pNext->m_pNext)) {
-        UpdateHoleRecordsForEdgeDeletion(pDVar2,param_2);
-        UpdateHoleRecordsForEdgeDeletion(pDVar2->m_pTwin,param_2);
-        RemoveVertAndEdgePair(this,pDVar1,pDVar2);
+      pDeleteMeVert = remainingVertsOnObstacle->m_data[iVar1];
+      pEdgeBeingDeleted = pDeleteMeVert->m_pIncidentEdge;
+      if ((pEdgeBeingDeleted != pEdgeBeingDeleted->m_pNext->m_pNext->m_pNext) &&
+         (pEdgeBeingDeleted->m_pTwin != pEdgeBeingDeleted->m_pTwin->m_pNext->m_pNext->m_pNext)) {
+        UpdateHoleRecordsForEdgeDeletion(pEdgeBeingDeleted,holesCreated);
+        UpdateHoleRecordsForEdgeDeletion(pEdgeBeingDeleted->m_pTwin,holesCreated);
+        RemoveVertAndEdgePair(this,pDeleteMeVert,pEdgeBeingDeleted);
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < param_1->m_size);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < remainingVertsOnObstacle->m_size);
   }
   return;
 }
@@ -258,7 +260,7 @@ bfx::DGraph::RecombineSubdividedEdges
 
 // 142AA3FC0  MarkEdgesBeingRemoved  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxremoveobstacle.cpp:152)
 
-void __cdecl bfx::MarkEdgesBeingRemoved(Array<bfx::DEdge_*> *param_1)
+void __cdecl bfx::MarkEdgesBeingRemoved(Array<bfx::DEdge_*> *edges)
 
 {
   undefined1 *puVar1;
@@ -267,14 +269,14 @@ void __cdecl bfx::MarkEdgesBeingRemoved(Array<bfx::DEdge_*> *param_1)
   longlong lVar4;
   
   iVar3 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < edges->m_size) {
     do {
       lVar4 = (longlong)iVar3;
       iVar3 = iVar3 + 1;
-      pDVar2 = param_1->m_data[lVar4];
+      pDVar2 = edges->m_data[lVar4];
       pDVar2->m_willBeRemoved = 1;
       pDVar2->m_pTwin->m_willBeRemoved = 1;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < edges->m_size);
   }
   return;
 }
@@ -285,7 +287,7 @@ void __cdecl bfx::MarkEdgesBeingRemoved(Array<bfx::DEdge_*> *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::DGraph::FixFacesForEdgeRemoval(DGraph *this,Array<bfx::DFace_*> *param_1)
+void __thiscall bfx::DGraph::FixFacesForEdgeRemoval(DGraph *this,Array<bfx::DFace_*> *facesDeleted)
 
 {
   DFace *pDVar1;
@@ -312,21 +314,21 @@ void __thiscall bfx::DGraph::FixFacesForEdgeRemoval(DGraph *this,Array<bfx::DFac
         do {
           pDVar1 = local_68.m_data[iVar6];
           SetFacePtrForEdgeLoop(pDVar1->m_pOuterEdge,(DFace *)0x0);
-          iVar4 = param_1->m_size;
-          iVar7 = param_1->m_cap;
+          iVar4 = facesDeleted->m_size;
+          iVar7 = facesDeleted->m_cap;
           if (iVar7 == iVar4) {
             iVar4 = iVar7 * 2;
             if (iVar7 == 0) {
               iVar4 = 1;
             }
-            Array<bfx::DFace_*>::expand_cap(param_1,iVar4);
-            iVar4 = param_1->m_size;
+            Array<bfx::DFace_*>::expand_cap(facesDeleted,iVar4);
+            iVar4 = facesDeleted->m_size;
           }
-          if (param_1->m_data + iVar4 != (DFace **)0x0) {
-            param_1->m_data[iVar4] = pDVar1;
-            iVar4 = param_1->m_size;
+          if (facesDeleted->m_data + iVar4 != (DFace **)0x0) {
+            facesDeleted->m_data[iVar4] = pDVar1;
+            iVar4 = facesDeleted->m_size;
           }
-          param_1->m_size = iVar4 + 1;
+          facesDeleted->m_size = iVar4 + 1;
           DestroyFace(this,pDVar1);
           iVar6 = iVar6 + 1;
         } while (iVar6 < local_68.m_size);
@@ -393,25 +395,26 @@ void __thiscall bfx::DGraph::FixFacesForEdgeRemoval(DGraph *this,Array<bfx::DFac
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-DResult __thiscall bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstacleData *param_1)
+DResult __thiscall
+bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstacleData *coreRemoveObstacleData)
 
 {
   undefined1 *puVar1;
-  uint uVar2;
-  ListNode *pLVar3;
-  DEdge *pDVar4;
-  DVert *pDVar5;
-  MemoryManager *pMVar6;
-  bool bVar7;
-  bfxMemTag bVar8;
-  DResult DVar9;
-  undefined8 *puVar10;
-  longlong lVar11;
+  uint obID;
+  ListNode *pLVar2;
+  DEdge *pDVar3;
+  DVert *pDVar4;
+  MemoryManager *pMVar5;
+  bool bVar6;
+  bfxMemTag tag;
+  DResult DVar7;
+  undefined8 *puVar8;
+  longlong lVar9;
+  int iVar10;
+  undefined8 *puVar11;
   int iVar12;
-  undefined8 *puVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
-  int iVar16;
   undefined8 *local_488;
   int local_480;
   int local_47c;
@@ -429,12 +432,12 @@ DResult __thiscall bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstac
   Array<bfx::DEdge_*> local_c8;
   DEdge *local_b0 [17];
   
-  uVar2 = param_1->m_obID;
-  iVar14 = 0;
+  obID = coreRemoveObstacleData->m_obID;
+  iVar12 = 0;
   local_c8.m_data = local_b0;
   local_c8.m_size = 0;
   local_3e8.m_data = local_3d0;
-  pLVar3 = this->m_pPrimaryEdgesHeadNode;
+  pLVar2 = this->m_pPrimaryEdgesHeadNode;
   local_3e8.m_flags = (byte)(undefined1)MEM_BFXPLANNER | 0x100;
   local_2a8.m_data = local_290;
   local_c8.m_cap = 0x10;
@@ -444,35 +447,35 @@ DResult __thiscall bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstac
   local_2a8.m_cap = 0x10;
   local_2a8.m_flags = local_3e8.m_flags;
   local_c8.m_flags = local_3e8.m_flags;
-  for (; pLVar3 != (ListNode *)0x0; pLVar3 = pLVar3->m_pNextListNode) {
-    if (((*(uint *)&pLVar3[7].m_pPrevListNode & 0x3fff) == uVar2) ||
-       ((*(uint *)&pLVar3[1].m_pPrevListNode[7].m_pPrevListNode & 0x3fff) == uVar2)) {
+  for (; pLVar2 != (ListNode *)0x0; pLVar2 = pLVar2->m_pNextListNode) {
+    if (((*(uint *)&pLVar2[7].m_pPrevListNode & 0x3fff) == obID) ||
+       ((*(uint *)&pLVar2[1].m_pPrevListNode[7].m_pPrevListNode & 0x3fff) == obID)) {
       CollectDataOnObstacleVert
-                ((DVert *)pLVar3[1].m_pNextListNode,uVar2,&local_c8,&local_3e8,&local_2a8);
+                ((DVert *)pLVar2[1].m_pNextListNode,obID,&local_c8,&local_3e8,&local_2a8);
       CollectDataOnObstacleVert
-                ((DVert *)pLVar3[1].m_pPrevListNode[1].m_pNextListNode,uVar2,&local_c8,&local_3e8,
+                ((DVert *)pLVar2[1].m_pPrevListNode[1].m_pNextListNode,obID,&local_c8,&local_3e8,
                  &local_2a8);
     }
   }
-  iVar12 = iVar14;
+  iVar10 = iVar12;
   if (0 < local_c8.m_size) {
     do {
-      lVar11 = (longlong)iVar12;
-      iVar12 = iVar12 + 1;
-      pDVar4 = local_c8.m_data[lVar11];
-      pDVar4->m_willBeRemoved = 1;
-      pDVar4->m_pTwin->m_willBeRemoved = 1;
-    } while (iVar12 < local_c8.m_size);
+      lVar9 = (longlong)iVar10;
+      iVar10 = iVar10 + 1;
+      pDVar3 = local_c8.m_data[lVar9];
+      pDVar3->m_willBeRemoved = 1;
+      pDVar3->m_pTwin->m_willBeRemoved = 1;
+    } while (iVar10 < local_c8.m_size);
   }
-  iVar12 = iVar14;
+  iVar10 = iVar12;
   if (0 < local_3e8.m_size) {
     do {
-      lVar11 = (longlong)iVar12;
-      iVar12 = iVar12 + 1;
-      pDVar4 = local_3e8.m_data[lVar11];
-      pDVar4->m_willBeRemoved = 1;
-      pDVar4->m_pTwin->m_willBeRemoved = 1;
-    } while (iVar12 < local_3e8.m_size);
+      lVar9 = (longlong)iVar10;
+      iVar10 = iVar10 + 1;
+      pDVar3 = local_3e8.m_data[lVar9];
+      pDVar3->m_willBeRemoved = 1;
+      pDVar3->m_pTwin->m_willBeRemoved = 1;
+    } while (iVar10 < local_3e8.m_size);
   }
   local_348.m_data = local_330;
   local_348.m_flags = (byte)(undefined1)MEM_BFXPLANNER | 0x100;
@@ -482,108 +485,108 @@ DResult __thiscall bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstac
   RemoveEdges(this,&local_3e8,&local_348);
   local_488 = local_470;
   local_480 = 0;
-  iVar12 = 0x10;
-  bVar8 = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER;
-  bVar7 = true;
+  iVar10 = 0x10;
+  tag = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER;
+  bVar6 = true;
   local_47c = 0x10;
-  iVar16 = iVar14;
+  iVar14 = iVar12;
   if (0 < local_2a8.m_size) {
     do {
-      pDVar5 = local_2a8.m_data[iVar16];
-      if (pDVar5->m_pIncidentEdge == (DEdge *)0x0) {
-        DestroyVert(this,pDVar5);
-        iVar12 = local_47c;
+      pDVar4 = local_2a8.m_data[iVar14];
+      if (pDVar4->m_pIncidentEdge == (DEdge *)0x0) {
+        DestroyVert(this,pDVar4);
+        iVar10 = local_47c;
       }
       else {
-        puVar10 = local_488;
-        if (iVar12 == local_480) {
-          if (iVar12 == 0) {
-            puVar10 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,bVar8);
+        puVar8 = local_488;
+        if (iVar10 == local_480) {
+          if (iVar10 == 0) {
+            puVar8 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,tag);
             if (0 < local_480) {
-              puVar13 = puVar10;
-              iVar12 = iVar14;
+              puVar11 = puVar8;
+              iVar10 = iVar12;
               do {
-                if (puVar13 != (undefined8 *)0x0) {
-                  *puVar13 = *(undefined8 *)
-                              (((longlong)local_488 - (longlong)puVar10) + (longlong)puVar13);
+                if (puVar11 != (undefined8 *)0x0) {
+                  *puVar11 = *(undefined8 *)
+                              (((longlong)local_488 - (longlong)puVar8) + (longlong)puVar11);
                 }
-                iVar12 = iVar12 + 1;
-                puVar13 = puVar13 + 1;
-              } while (iVar12 < local_480);
+                iVar10 = iVar10 + 1;
+                puVar11 = puVar11 + 1;
+              } while (iVar10 < local_480);
             }
             if (local_488 != (undefined8 *)0x0) {
-              if (bVar7) {
-                bVar7 = false;
+              if (bVar6) {
+                bVar6 = false;
               }
               else {
-                pMVar6 = g_pCurInstance->m_pMemoryManager;
-                if (pMVar6->m_debugFlags == 0) {
-                  (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+                pMVar5 = g_pCurInstance->m_pMemoryManager;
+                if (pMVar5->m_debugFlags == 0) {
+                  (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
                 }
                 else {
-                  MemoryManager::Free(pMVar6,local_488);
+                  MemoryManager::Free(pMVar5,local_488);
                 }
               }
             }
-            iVar12 = 1;
-            local_47c = iVar12;
+            iVar10 = 1;
+            local_47c = iVar10;
           }
           else {
-            iVar12 = iVar12 * 2;
-            puVar10 = MemoryManager::MallocWrapper
-                                (g_pCurInstance->m_pMemoryManager,(longlong)iVar12 << 3,bVar8);
+            iVar10 = iVar10 * 2;
+            puVar8 = MemoryManager::MallocWrapper
+                               (g_pCurInstance->m_pMemoryManager,(longlong)iVar10 << 3,tag);
             if (0 < local_480) {
-              puVar13 = puVar10;
-              iVar15 = iVar14;
+              puVar11 = puVar8;
+              iVar13 = iVar12;
               do {
-                if (puVar13 != (undefined8 *)0x0) {
-                  *puVar13 = *(undefined8 *)
-                              (((longlong)local_488 - (longlong)puVar10) + (longlong)puVar13);
+                if (puVar11 != (undefined8 *)0x0) {
+                  *puVar11 = *(undefined8 *)
+                              (((longlong)local_488 - (longlong)puVar8) + (longlong)puVar11);
                 }
-                iVar15 = iVar15 + 1;
-                puVar13 = puVar13 + 1;
-              } while (iVar15 < local_480);
+                iVar13 = iVar13 + 1;
+                puVar11 = puVar11 + 1;
+              } while (iVar13 < local_480);
             }
-            local_47c = iVar12;
+            local_47c = iVar10;
             if (local_488 != (undefined8 *)0x0) {
-              if (bVar7) {
-                bVar7 = false;
+              if (bVar6) {
+                bVar6 = false;
               }
               else {
-                pMVar6 = g_pCurInstance->m_pMemoryManager;
-                if (pMVar6->m_debugFlags == 0) {
-                  (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+                pMVar5 = g_pCurInstance->m_pMemoryManager;
+                if (pMVar5->m_debugFlags == 0) {
+                  (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
                 }
                 else {
-                  MemoryManager::Free(pMVar6,local_488);
+                  MemoryManager::Free(pMVar5,local_488);
                 }
               }
             }
           }
         }
-        local_488 = puVar10;
+        local_488 = puVar8;
         if (local_488 + local_480 != (undefined8 *)0x0) {
-          local_488[local_480] = pDVar5;
-          iVar12 = local_47c;
+          local_488[local_480] = pDVar4;
+          iVar10 = local_47c;
         }
         local_480 = local_480 + 1;
       }
-      iVar16 = iVar16 + 1;
-    } while (iVar16 < local_2a8.m_size);
+      iVar14 = iVar14 + 1;
+    } while (iVar14 < local_2a8.m_size);
   }
-  iVar12 = iVar14;
+  iVar10 = iVar12;
   if (0 < local_480) {
     do {
-      pDVar5 = (DVert *)local_488[iVar12];
-      pDVar4 = pDVar5->m_pIncidentEdge;
-      if ((pDVar4 != pDVar4->m_pNext->m_pNext->m_pNext) &&
-         (pDVar4->m_pTwin != pDVar4->m_pTwin->m_pNext->m_pNext->m_pNext)) {
-        UpdateHoleRecordsForEdgeDeletion(pDVar4,&local_348);
-        UpdateHoleRecordsForEdgeDeletion(pDVar4->m_pTwin,&local_348);
-        RemoveVertAndEdgePair(this,pDVar5,pDVar4);
+      pDVar4 = (DVert *)local_488[iVar10];
+      pDVar3 = pDVar4->m_pIncidentEdge;
+      if ((pDVar3 != pDVar3->m_pNext->m_pNext->m_pNext) &&
+         (pDVar3->m_pTwin != pDVar3->m_pTwin->m_pNext->m_pNext->m_pNext)) {
+        UpdateHoleRecordsForEdgeDeletion(pDVar3,&local_348);
+        UpdateHoleRecordsForEdgeDeletion(pDVar3->m_pTwin,&local_348);
+        RemoveVertAndEdgePair(this,pDVar4,pDVar3);
       }
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < local_480);
+      iVar10 = iVar10 + 1;
+    } while (iVar10 < local_480);
   }
   local_168.m_data = local_150;
   local_168.m_size = 0;
@@ -595,31 +598,31 @@ DResult __thiscall bfx::DGraph::CoreRemoveObstacle(DGraph *this,CoreRemoveObstac
   local_208.m_flags = (byte)(undefined1)MEM_BFXPLANNER | 0x100;
   local_208.m_cap = 0x10;
   BuildFaces(this,&local_208);
-  ValidateObstacleListsIdenticalAroundEdgeLoops(this,uVar2);
+  ValidateObstacleListsIdenticalAroundEdgeLoops(this,obID);
   if (0 < local_208.m_size) {
     do {
-      DVar9 = PartitionFace(this,local_208.m_data[iVar14],
+      DVar7 = PartitionFace(this,local_208.m_data[iVar12],
                             &(this->m_staticAreaData).m_data
-                             [local_208.m_data[iVar14]->m_pOuterEdge->m_indexOfStaticArea].
+                             [local_208.m_data[iVar12]->m_pOuterEdge->m_indexOfStaticArea].
                              m_staticAreaNormal,&local_168);
-      if (DVar9 != SUCCESS) goto LAB_142aa3911;
-      iVar14 = iVar14 + 1;
-    } while (iVar14 < local_208.m_size);
+      if (DVar7 != SUCCESS) goto LAB_142aa3911;
+      iVar12 = iVar12 + 1;
+    } while (iVar12 < local_208.m_size);
   }
   RemoveAllInnessentialDiagonals(this,&local_168);
   Validate(this);
   ValidateFaces(this);
-  DVar9 = SUCCESS;
+  DVar7 = SUCCESS;
 LAB_142aa3911:
   local_208.m_size = 0;
   if (local_208.m_data != (DFace **)0x0) {
     if ((local_208.m_flags >> 8 & 1) == 0) {
-      pMVar6 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar6->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+      pMVar5 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar5->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar6,local_208.m_data);
+        MemoryManager::Free(pMVar5,local_208.m_data);
       }
     }
     else {
@@ -631,12 +634,12 @@ LAB_142aa3911:
   local_168.m_size = 0;
   if (local_168.m_data != (DEdge **)0x0) {
     if ((local_168.m_flags >> 8 & 1) == 0) {
-      pMVar6 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar6->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+      pMVar5 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar5->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar6,local_168.m_data);
+        MemoryManager::Free(pMVar5,local_168.m_data);
       }
     }
     else {
@@ -645,24 +648,24 @@ LAB_142aa3911:
     local_168.m_data = (DEdge **)0x0;
   }
   local_168.m_cap = 0;
-  if ((local_488 != (undefined8 *)0x0) && (!bVar7)) {
-    pMVar6 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar6->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+  if ((local_488 != (undefined8 *)0x0) && (!bVar6)) {
+    pMVar5 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar5->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar6,local_488);
+      MemoryManager::Free(pMVar5,local_488);
     }
   }
   local_348.m_size = 0;
   if (local_348.m_data != (HoleRecord *)0x0) {
     if ((local_348.m_flags >> 8 & 1) == 0) {
-      pMVar6 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar6->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+      pMVar5 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar5->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar6,local_348.m_data);
+        MemoryManager::Free(pMVar5,local_348.m_data);
       }
     }
     else {
@@ -674,12 +677,12 @@ LAB_142aa3911:
   local_2a8.m_size = 0;
   if (local_2a8.m_data != (DVert **)0x0) {
     if ((local_2a8.m_flags >> 8 & 1) == 0) {
-      pMVar6 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar6->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+      pMVar5 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar5->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar6,local_2a8.m_data);
+        MemoryManager::Free(pMVar5,local_2a8.m_data);
       }
     }
     else {
@@ -691,12 +694,12 @@ LAB_142aa3911:
   local_3e8.m_size = 0;
   if (local_3e8.m_data != (DEdge **)0x0) {
     if ((local_3e8.m_flags >> 8 & 1) == 0) {
-      pMVar6 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar6->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
+      pMVar5 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar5->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar6,local_3e8.m_data);
+        MemoryManager::Free(pMVar5,local_3e8.m_data);
       }
     }
     else {
@@ -707,13 +710,13 @@ LAB_142aa3911:
   local_3e8.m_cap = 0;
   local_c8.m_size = 0;
   if ((local_c8.m_data != (DEdge **)0x0) && ((local_c8.m_flags >> 8 & 1) == 0)) {
-    pMVar6 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar6->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
-      return DVar9;
+    pMVar5 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar5->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+      return DVar7;
     }
-    MemoryManager::Free(pMVar6,local_c8.m_data);
+    MemoryManager::Free(pMVar5,local_c8.m_data);
   }
-  return DVar9;
+  return DVar7;
 }
 

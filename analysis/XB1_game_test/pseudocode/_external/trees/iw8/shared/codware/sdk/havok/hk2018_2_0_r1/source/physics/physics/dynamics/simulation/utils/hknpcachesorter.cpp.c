@@ -9,26 +9,26 @@
 
 void __cdecl
 hknpCollisionCacheSorter::sortCaches
-          (hknpSimulationThreadContext *param_1,hknpCollisionCacheStreams *param_2)
+          (hknpSimulationThreadContext *threadContext,hknpCollisionCacheStreams *cacheStreamInOut)
 
 {
   undefined8 *puVar1;
   ulonglong uVar2;
   undefined8 uVar3;
   hkMemoryRouter *phVar4;
-  CacheInfo *pCVar5;
-  hknpCollisionCache *phVar6;
-  uchar *puVar7;
-  longlong lVar8;
+  CacheInfo *base;
+  hknpCollisionCache *phVar5;
+  uchar *puVar6;
+  longlong lVar7;
   hkMemoryAllocator *this;
-  void *pvVar9;
-  CacheInfo *pCVar10;
-  uint uVar11;
-  uint uVar12;
-  ulong64 uVar13;
-  ulong64 uVar14;
-  int iVar15;
-  ulonglong uVar16;
+  void *pvVar8;
+  CacheInfo *pCVar9;
+  uint uVar10;
+  uint numBytes;
+  ulong64 uVar11;
+  ulong64 uVar12;
+  int iVar13;
+  ulonglong uVar14;
   undefined1 auStackY_218 [32];
   CompareBodyIds local_1e8;
   Reader local_1c8;
@@ -39,108 +39,110 @@ hknpCollisionCacheSorter::sortCaches
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_218;
-  iVar15 = *(int *)&(param_2->m_caches).field_0x8;
-  if (iVar15 != 0) {
-    uVar16 = 0;
-    local_188 = param_2;
+  iVar13 = *(int *)&(cacheStreamInOut->m_caches).field_0x8;
+  if (iVar13 != 0) {
+    uVar14 = 0;
+    local_188 = cacheStreamInOut;
     phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar4 == (hkMemoryRouter *)0x0) {
       phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar12 = iVar15 * 0x10 + 0x7fU & 0xffffff80;
-    pCVar5 = (phVar4->m_stack).m_cur;
-    pvVar9 = (void *)((longlong)&pCVar5->m_sortKey + (longlong)(int)uVar12);
-    if (((phVar4->m_stack).m_slabSize < (int)uVar12) || ((phVar4->m_stack).m_end < pvVar9)) {
-      pCVar5 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar12);
+    numBytes = iVar13 * 0x10 + 0x7fU & 0xffffff80;
+    base = (phVar4->m_stack).m_cur;
+    pvVar8 = (void *)((longlong)&base->m_sortKey + (longlong)(int)numBytes);
+    if (((phVar4->m_stack).m_slabSize < (int)numBytes) || ((phVar4->m_stack).m_end < pvVar8)) {
+      base = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,numBytes);
     }
     else {
-      (phVar4->m_stack).m_cur = pvVar9;
+      (phVar4->m_stack).m_cur = pvVar8;
     }
-    hkBlockStream::Reader::setToStartOfStream(&local_1c8,(hkBlockStream *)param_2);
-    phVar6 = (hknpCollisionCache *)local_1c8.m_currentByteLocation;
-    while (iVar15 = (int)uVar16, phVar6 != (hknpCollisionCache *)0x0) {
-      uVar2._0_4_ = phVar6->m_bodyB;
-      uVar2._4_4_ = phVar6->m_bodyA;
-      uVar16 = (ulonglong)(iVar15 + 1);
-      pCVar5[iVar15].m_sortKey = uVar2 & 0xffffff00ffffff;
-      pCVar5[iVar15].m_cache = phVar6;
+    hkBlockStream::Reader::setToStartOfStream(&local_1c8,(hkBlockStream *)cacheStreamInOut);
+    phVar5 = (hknpCollisionCache *)local_1c8.m_currentByteLocation;
+    while (iVar13 = (int)uVar14, phVar5 != (hknpCollisionCache *)0x0) {
+      uVar2._0_4_ = phVar5->m_bodyB;
+      uVar2._4_4_ = phVar5->m_bodyA;
+      uVar14 = (ulonglong)(iVar13 + 1);
+      base[iVar13].m_sortKey = uVar2 & 0xffffff00ffffff;
+      base[iVar13].m_cache = phVar5;
       local_1c8.m_numElementsToReadInThisBlock = local_1c8.m_numElementsToReadInThisBlock + -1;
       if (local_1c8.m_numElementsToReadInThisBlock < 1) {
-        phVar6 = hkBlockStream::Reader::advanceToNewBlock(&local_1c8);
+        phVar5 = hkBlockStream::Reader::advanceToNewBlock(&local_1c8);
       }
       else {
-        phVar6 = (hknpCollisionCache *)
-                 ((longlong)local_1c8.m_currentByteLocation + (ulonglong)phVar6->m_sizeDiv16 * 0x10)
+        phVar5 = (hknpCollisionCache *)
+                 ((longlong)local_1c8.m_currentByteLocation + (ulonglong)phVar5->m_sizeDiv16 * 0x10)
         ;
-        local_1c8.m_currentByteLocation = (char *)phVar6;
+        local_1c8.m_currentByteLocation = (char *)phVar5;
       }
     }
     local_148.m_allocator = (hkBlockStreamAllocator *)0x0;
     local_148.m_blocks._padding_._0_4_ = 0;
     local_148.m_blocks._padding_._4_4_ = 0x80000018;
     local_148.m_blocks._padding_ = (longlong)local_148.m_blocks.m_storage;
-    hkBlockStream::init(&local_148,param_1->m_blockAllocator,
+    hkBlockStream::init(&local_148,threadContext->m_blockAllocator,
                         "hknpCollisionCacheSorter::cacheStreamOut");
     local_1b0.m_accessSize.member = 0;
     local_1b0.m_blockStream = (hkBlockStream *)0x0;
-    hkBlockStream::Writer::setToStartOfStream(&local_1b0,param_1->m_blockAllocator,&local_148);
+    hkBlockStream::Writer::setToStartOfStream(&local_1b0,threadContext->m_blockAllocator,&local_148)
+    ;
     hkAlgorithm::
     explicitStackQuickSort<_anonymous_namespace_::CacheInfo,A0x0bcc9f07::CacheInfo::CompareBodyIds>
-              (pCVar5,iVar15,local_1e8);
-    local_180.m_allocator = param_1->m_blockAllocator;
-    local_180.m_blockStream = (hkBlockStream *)&param_2->m_children;
+              (base,iVar13,local_1e8);
+    local_180.m_allocator = threadContext->m_blockAllocator;
+    local_180.m_blockStream = (hkBlockStream *)&cacheStreamInOut->m_children;
     local_180.m_numElementsToFreeInThisBlock = 0;
     local_180.m_blockToConsume = (Block *)0x0;
-    if (0 < iVar15) {
-      pCVar10 = pCVar5;
-      uVar13 = 0xffffffffffffffff;
+    if (0 < iVar13) {
+      pCVar9 = base;
+      uVar11 = 0xffffffffffffffff;
       do {
-        uVar14 = pCVar10->m_sortKey;
-        phVar6 = pCVar10->m_cache;
-        if (uVar14 == uVar13) {
+        uVar12 = pCVar9->m_sortKey;
+        phVar5 = pCVar9->m_cache;
+        if (uVar12 == uVar11) {
           hknpCollisionCache::destructAndKillJacobian
-                    (phVar6,param_1,(hknpCollisionCacheBatchConsumer *)&local_180,
-                     (hknpBodyId)(phVar6->m_bodyA).m_serialAndIndex,
-                     (hknpBodyId)(phVar6->m_bodyB).m_serialAndIndex);
-          uVar14 = uVar13;
+                    (phVar5,threadContext,(hknpCollisionCacheBatchConsumer *)&local_180,
+                     (hknpBodyId)(phVar5->m_bodyA).m_serialAndIndex,
+                     (hknpBodyId)(phVar5->m_bodyB).m_serialAndIndex);
+          uVar12 = uVar11;
         }
         else {
-          uVar11 = (uint)phVar6->m_sizeDiv16;
-          iVar15 = (uint)phVar6->m_sizeDiv16 * 0x10;
-          if (local_1b0.m_currentByteOffset + iVar15 < 0xee1) {
-            puVar7 = (local_1b0.m_currentBlock)->m_data + local_1b0.m_currentByteOffset;
+          uVar10 = (uint)phVar5->m_sizeDiv16;
+          iVar13 = (uint)phVar5->m_sizeDiv16 * 0x10;
+          if (local_1b0.m_currentByteOffset + iVar13 < 0xee1) {
+            puVar6 = (local_1b0.m_currentBlock)->m_data + local_1b0.m_currentByteOffset;
           }
           else {
-            puVar7 = hkBlockStream::Writer::allocateAndAccessNewBlock(&local_1b0);
+            puVar6 = hkBlockStream::Writer::allocateAndAccessNewBlock(&local_1b0);
           }
-          lVar8 = (longlong)puVar7 - (longlong)phVar6;
+          lVar7 = (longlong)puVar6 - (longlong)phVar5;
           do {
-            uVar3 = *(undefined8 *)&phVar6->m_type;
-            uVar11 = uVar11 - 1;
-            puVar1 = (undefined8 *)(lVar8 + (longlong)phVar6);
-            *puVar1 = *(undefined8 *)phVar6;
+            uVar3 = *(undefined8 *)&phVar5->m_type;
+            uVar10 = uVar10 - 1;
+            puVar1 = (undefined8 *)(lVar7 + (longlong)phVar5);
+            *puVar1 = *(undefined8 *)phVar5;
             puVar1[1] = uVar3;
-            phVar6 = phVar6 + 1;
-          } while (0 < (int)uVar11);
-          local_1b0.m_currentByteOffset = local_1b0.m_currentByteOffset + iVar15;
+            phVar5 = phVar5 + 1;
+          } while (0 < (int)uVar10);
+          local_1b0.m_currentByteOffset = local_1b0.m_currentByteOffset + iVar13;
           local_1b0.m_currentBlockNumElems = local_1b0.m_currentBlockNumElems + 1;
-          if (((((pCVar10->m_cache->m_type).m_storage == '\x02') &&
-               (2 < pCVar10->m_cache->m_sizeDiv16)) && (*(longlong *)(puVar7 + 0x28) != 0)) &&
-             ((*(ushort *)(puVar7 + 10) & 0x400) != 0)) {
-            *(uchar **)((ulonglong)*(ushort *)(puVar7 + 0x30) + 0x38 + *(longlong *)(puVar7 + 0x28))
-                 = puVar7;
+          if (((((pCVar9->m_cache->m_type).m_storage == '\x02') &&
+               (2 < pCVar9->m_cache->m_sizeDiv16)) && (*(longlong *)(puVar6 + 0x28) != 0)) &&
+             ((*(ushort *)(puVar6 + 10) & 0x400) != 0)) {
+            *(uchar **)((ulonglong)*(ushort *)(puVar6 + 0x30) + 0x38 + *(longlong *)(puVar6 + 0x28))
+                 = puVar6;
           }
         }
-        pCVar10 = pCVar10 + 1;
-        uVar16 = uVar16 - 1;
-        param_2 = local_188;
-        uVar13 = uVar14;
-      } while (uVar16 != 0);
+        pCVar9 = pCVar9 + 1;
+        uVar14 = uVar14 - 1;
+        cacheStreamInOut = local_188;
+        uVar11 = uVar12;
+      } while (uVar14 != 0);
     }
     hkBlockStream::BatchConsumerBase::finalizeConsumer(&local_180);
     hkBlockStream::Writer::finalize(&local_1b0);
-    hkBlockStream::clear((hkBlockStream *)param_2,param_1->m_blockAllocator);
-    hkBlockStream::append((hkBlockStream *)param_2,param_1->m_blockAllocator,&local_148);
+    hkBlockStream::clear((hkBlockStream *)cacheStreamInOut,threadContext->m_blockAllocator);
+    hkBlockStream::append
+              ((hkBlockStream *)cacheStreamInOut,threadContext->m_blockAllocator,&local_148);
     if (local_148.m_allocator != (hkBlockStreamAllocator *)0x0) {
       hkBlockStream::clear(&local_148,(hkThreadLocalBlockStreamAllocator *)0x0);
     }
@@ -157,13 +159,13 @@ hknpCollisionCacheSorter::sortCaches
     if (phVar4 == (hkMemoryRouter *)0x0) {
       phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    if ((((phVar4->m_stack).m_slabSize < (int)uVar12) ||
-        ((void *)((longlong)&pCVar5->m_sortKey + (longlong)(int)uVar12) != (phVar4->m_stack).m_cur))
-       || ((phVar4->m_stack).m_firstNonLifoEnd == pCVar5)) {
-      hkLifoAllocator::slowBlockFree(&phVar4->m_stack,pCVar5,uVar12);
+    if ((((phVar4->m_stack).m_slabSize < (int)numBytes) ||
+        ((void *)((longlong)&base->m_sortKey + (longlong)(int)numBytes) != (phVar4->m_stack).m_cur))
+       || ((phVar4->m_stack).m_firstNonLifoEnd == base)) {
+      hkLifoAllocator::slowBlockFree(&phVar4->m_stack,base,numBytes);
     }
     else {
-      (phVar4->m_stack).m_cur = pCVar5;
+      (phVar4->m_stack).m_cur = base;
     }
     hkMemHeapAllocator();
   }
@@ -179,7 +181,7 @@ hknpCollisionCacheSorter::sortCaches
 void __cdecl
 hkAlgorithm::
 explicitStackQuickSort<_anonymous_namespace_::CacheInfo,A0x0bcc9f07::CacheInfo::CompareBodyIds>
-          (CacheInfo *param_1,int param_2,CompareBodyIds param_3)
+          (CacheInfo *base,int numMem,CompareBodyIds cmpLess)
 
 {
   ulonglong uVar1;
@@ -199,11 +201,11 @@ explicitStackQuickSort<_anonymous_namespace_::CacheInfo,A0x0bcc9f07::CacheInfo::
   CacheInfo *local_228 [64];
   ulonglong local_28;
   
-  if (1 < param_2) {
+  if (1 < numMem) {
     local_28 = __security_cookie ^ (ulonglong)local_438;
-    local_228[0] = param_1 + (param_2 + -1);
+    local_228[0] = base + (numMem + -1);
     lVar9 = 0;
-    local_428[0] = param_1;
+    local_428[0] = base;
     do {
       pCVar12 = local_228[lVar9];
       pCVar11 = local_428[lVar9];

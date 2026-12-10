@@ -6,7 +6,8 @@
 
 hkDefaultError * __thiscall
 hkDefaultError::hkDefaultError
-          (hkDefaultError *this,_func___cdecl_void_char_ptr_void_ptr *param_1,void *param_2)
+          (hkDefaultError *this,_func___cdecl_void_char_ptr_void_ptr *errorReportFunction,
+          void *errorReportObject)
 
 {
   code *pcVar1;
@@ -15,8 +16,8 @@ hkDefaultError::hkDefaultError
   this->_padding_ = (longlong)vftable;
   pcVar1 = hkBaseSystem::error;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  if (param_1 != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    pcVar1 = param_1;
+  if (errorReportFunction != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
+    pcVar1 = errorReportFunction;
   }
   *(undefined8 *)&(this->m_disabledAssertIds).m_map = 0;
   *(undefined4 *)&(this->m_disabledAssertIds).m_map.field_0x8 = 0;
@@ -26,7 +27,7 @@ hkDefaultError::hkDefaultError
   *(undefined4 *)&(this->m_sectionIds).field_0xc = 0x80000000;
   this->m_minimumMessageLevel = MESSAGE_ALL;
   this->m_errorFunction = pcVar1;
-  this->m_errorObject = param_2;
+  this->m_errorObject = errorReportObject;
   hkCriticalSection::hkCriticalSection(&this->m_lock,0);
   return this;
 }
@@ -36,27 +37,27 @@ hkDefaultError::hkDefaultError
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-void __thiscall hkDefaultError::setEnabled(hkDefaultError *this,int param_1,hkBool param_2)
+void __thiscall hkDefaultError::setEnabled(hkDefaultError *this,int id,hkBool enabled)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   ulong64 local_res8;
   ulong64 local_res18;
   ulong64 local_res20;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  if (param_2.m_bool == '\0') {
-    if (param_1 != 0) {
+  if (enabled.m_bool == '\0') {
+    if (id != 0) {
       local_res8 = 1;
-      local_res20 = (longlong)param_1;
-      phVar1 = hkMemHeapAllocator();
+      local_res20 = (longlong)id;
+      alloc = hkMemHeapAllocator();
       hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
                 ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-                 &this->m_disabledAssertIds,phVar1,&local_res20,&local_res8);
+                 &this->m_disabledAssertIds,alloc,&local_res20,&local_res8);
     }
   }
   else {
-    local_res8 = (longlong)param_1;
+    local_res8 = (longlong)id;
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                &this->m_disabledAssertIds,&local_res18);
@@ -72,7 +73,7 @@ void __thiscall hkDefaultError::setEnabled(hkDefaultError *this,int param_1,hkBo
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-hkBool __thiscall hkDefaultError::isEnabled(hkDefaultError *this,int param_1)
+hkBool __thiscall hkDefaultError::isEnabled(hkDefaultError *this,int id)
 
 {
   ulong64 *puVar1;
@@ -87,9 +88,9 @@ hkBool __thiscall hkDefaultError::isEnabled(hkDefaultError *this,int param_1)
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_disabledAssertIds,&local_res10,&local_res8);
-  *(bool *)CONCAT44(in_register_00000014,param_1) = (int)*puVar1 == 0;
+  *(bool *)CONCAT44(in_register_00000014,id) = (int)*puVar1 == 0;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)id;
 }
 
 
@@ -116,7 +117,7 @@ void __thiscall hkDefaultError::enableAll(hkDefaultError *this)
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-void __thiscall hkError::setMinimumMessageLevel(hkError *this,Message param_1)
+void __thiscall hkError::setMinimumMessageLevel(hkError *this,Message msg)
 
 {
   return;
@@ -138,17 +139,17 @@ Message __thiscall hkError::getMinimumMessageLevel(hkError *this)
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-void __thiscall hkDefaultError::setMinimumMessageLevel(hkDefaultError *this,Message param_1)
+void __thiscall hkDefaultError::setMinimumMessageLevel(hkDefaultError *this,Message msg)
 
 {
-  this->m_minimumMessageLevel = param_1;
+  this->m_minimumMessageLevel = msg;
   return;
 }
 
 
 // 142B56510  sectionBegin  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerror.h:65)
 
-void __thiscall hkError::sectionBegin(hkError *this,int param_1,char *param_2)
+void __thiscall hkError::sectionBegin(hkError *this,int id,char *sectionName)
 
 {
   return;
@@ -181,26 +182,26 @@ void __thiscall hkError::sectionEnd(hkError *this)
 
 void __thiscall
 hkDefaultError::formMessage
-          (hkDefaultError *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5,
-          hkStringBuf *param_6)
+          (hkDefaultError *this,Message msg,int id,char *desc,char *file,int line,
+          hkStringBuf *messageOut)
 
 {
   undefined4 in_register_00000014;
   char *local_res8;
   
   local_res8 = "";
-  (**(code **)(this->_padding_ + 0x68))(this,CONCAT44(in_register_00000014,param_1),&local_res8);
-  if (param_2 == 0) {
-    if (param_4 == (char *)0x0) {
-      hkStringBuf::printf(param_6,"%s");
+  (**(code **)(this->_padding_ + 0x68))(this,CONCAT44(in_register_00000014,msg),&local_res8);
+  if (id == 0) {
+    if (file == (char *)0x0) {
+      hkStringBuf::printf(messageOut,"%s");
       return;
     }
   }
-  else if (param_2 != -1) {
-    hkStringBuf::printf(param_6,"%s(%d): [0x%08X] %s: %s\n");
+  else if (id != -1) {
+    hkStringBuf::printf(messageOut,"%s(%d): [0x%08X] %s: %s\n");
     return;
   }
-  hkStringBuf::printf(param_6,"%s(%d): %s: %s\n");
+  hkStringBuf::printf(messageOut,"%s(%d): %s: %s\n");
   return;
 }
 
@@ -212,8 +213,7 @@ hkDefaultError::formMessage
 /* WARNING: Enum "Message": Some values do not have unique names */
 
 void __thiscall
-hkDefaultError::showMessage
-          (hkDefaultError *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5)
+hkDefaultError::showMessage(hkDefaultError *this,Message msg,int id,char *desc,char *file,int line)
 
 {
   char cVar1;
@@ -236,9 +236,9 @@ hkDefaultError::showMessage
   local_4b0 = 1;
   local_4a8[0] = '\0';
   (**(code **)(this->_padding_ + 0x60))
-            (this,CONCAT44(in_register_00000014,param_1),CONCAT44(in_register_00000084,param_2));
+            (this,CONCAT44(in_register_00000014,msg),CONCAT44(in_register_00000084,id));
   (*this->m_errorFunction)(local_4b8,this->m_errorObject);
-  cVar1 = (**(code **)(this->_padding_ + 0x70))(this,param_1);
+  cVar1 = (**(code **)(this->_padding_ + 0x70))(this,msg);
   if (cVar1 != '\0') {
     hkStackTracer::hkStackTracer(local_4c8);
     iVar2 = hkStackTracer::getStackTrace(local_4c8,local_428,0x80,0,(void *)0x0);
@@ -266,7 +266,7 @@ hkDefaultError::showMessage
 
 int __thiscall
 hkDefaultError::message
-          (hkDefaultError *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5)
+          (hkDefaultError *this,Message msg,int id,char *description,char *file,int line)
 
 {
   int iVar1;
@@ -275,16 +275,16 @@ hkDefaultError::message
   undefined1 local_res10 [8];
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  if ((param_2 == -1) && (*(int *)&(this->m_sectionIds).field_0x8 != 0)) {
-    param_2 = *(int *)(*(longlong *)&this->m_sectionIds + -4 +
-                      (longlong)*(int *)&(this->m_sectionIds).field_0x8 * 4);
+  if ((id == -1) && (*(int *)&(this->m_sectionIds).field_0x8 != 0)) {
+    id = *(int *)(*(longlong *)&this->m_sectionIds + -4 +
+                 (longlong)*(int *)&(this->m_sectionIds).field_0x8 * 4);
   }
   iVar1 = (**(code **)(this->_padding_ + 0x38))(this);
-  if (iVar1 <= (int)param_1) {
-    pcVar2 = (char *)(**(code **)(this->_padding_ + 0x28))(this,local_res10,param_2);
+  if (iVar1 <= (int)msg) {
+    pcVar2 = (char *)(**(code **)(this->_padding_ + 0x28))(this,local_res10,id);
     if (*pcVar2 != '\0') {
-      (**(code **)(this->_padding_ + 0x58))(this,param_1,param_2,param_3,param_4,param_5);
-      uVar3 = (uint)(param_1 - MESSAGE_ASSERT < 2);
+      (**(code **)(this->_padding_ + 0x58))(this,msg,id,description,file,line);
+      uVar3 = (uint)(msg - MESSAGE_ASSERT < 2);
       goto LAB_142b56428;
     }
   }
@@ -300,33 +300,33 @@ LAB_142b56428:
 /* WARNING: Enum "Message": Some values do not have unique names */
 
 void __thiscall
-hkDefaultError::getMessageTypeString(hkDefaultError *this,Message param_1,char **param_2)
+hkDefaultError::getMessageTypeString(hkDefaultError *this,Message msg,char **msgType)
 
 {
   code *pcVar1;
   
-  if (param_1 == MESSAGE_ALL) {
-    *param_2 = "Report";
+  if (msg == MESSAGE_ALL) {
+    *msgType = "Report";
     return;
   }
-  if (param_1 == MESSAGE_WARNING) {
-    *param_2 = "Warning";
+  if (msg == MESSAGE_WARNING) {
+    *msgType = "Warning";
     return;
   }
-  if (param_1 == MESSAGE_ASSERT) {
-    *param_2 = "Assert";
+  if (msg == MESSAGE_ASSERT) {
+    *msgType = "Assert";
     return;
   }
-  if (param_1 != MESSAGE_ERROR) {
-    if (param_1 != MESSAGE_FATAL_ERROR) {
+  if (msg != MESSAGE_ERROR) {
+    if (msg != MESSAGE_FATAL_ERROR) {
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    *param_2 = "Fatal Error";
+    *msgType = "Fatal Error";
     return;
   }
-  *param_2 = "Error";
+  *msgType = "Error";
   return;
 }
 
@@ -335,10 +335,10 @@ hkDefaultError::getMessageTypeString(hkDefaultError *this,Message param_1,char *
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-bool __thiscall hkDefaultError::shouldReportStackTrace(hkDefaultError *this,Message param_1)
+bool __thiscall hkDefaultError::shouldReportStackTrace(hkDefaultError *this,Message msg)
 
 {
-  return param_1 - MESSAGE_ASSERT < 2;
+  return msg - MESSAGE_ASSERT < 2;
 }
 
 
@@ -346,21 +346,21 @@ bool __thiscall hkDefaultError::shouldReportStackTrace(hkDefaultError *this,Mess
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-void __thiscall hkDefaultError::sectionBegin(hkDefaultError *this,int param_1,char *param_2)
+void __thiscall hkDefaultError::sectionBegin(hkDefaultError *this,int id,char *sectionName)
 
 {
   undefined1 *puVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
+  hkMemoryAllocator *mem;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
-  phVar3 = hkMemHeapAllocator();
+  mem = hkMemHeapAllocator();
   uVar2 = *(uint *)&(this->m_sectionIds).field_0x8;
   if (uVar2 == (*(uint *)&(this->m_sectionIds).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_sectionIds,4);
+    hkArrayUtil::_reserveMore(mem,&this->m_sectionIds,4);
     uVar2 = *(uint *)&(this->m_sectionIds).field_0x8;
   }
-  *(int *)(*(longlong *)&this->m_sectionIds + (longlong)(int)uVar2 * 4) = param_1;
+  *(int *)(*(longlong *)&this->m_sectionIds + (longlong)(int)uVar2 * 4) = id;
   puVar1 = &(this->m_sectionIds).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
                     /* WARNING: Could not recover jumptable at 0x000142b564eb. Too many branches */

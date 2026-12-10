@@ -64,8 +64,8 @@ hkpDeformableFixedConstraintData::hkpDeformableFixedConstraintData
 
 void __thiscall
 hkpDeformableFixedConstraintData::setInWorldSpace
-          (hkpDeformableFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkTransformf *param_4)
+          (hkpDeformableFixedConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkTransformf *pivotA,hkTransformf *pivotB)
 
 {
   int iVar1;
@@ -83,37 +83,38 @@ hkpDeformableFixedConstraintData::setInWorldSpace
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_98;
-  _Var2 = (param_3->m_translation).m_quad;
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,(undefined1  [16])_Var2,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,(undefined1  [16])_Var2
-                     ,0x72);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,(undefined1  [16])_Var2
-                     ,0x74);
+  _Var2 = (pivotA->m_translation).m_quad;
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,(undefined1  [16])_Var2,0x71)
+  ;
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,
+                     (undefined1  [16])_Var2,0x72);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,
+                     (undefined1  [16])_Var2,0x74);
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad =
        (__m128)(auVar7 | auVar3 | auVar4);
-  auVar7 = *(undefined1 (*) [16])&(param_3->m_rotation).field_0x20;
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar7,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar7,0x72);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar7,0x74);
+  auVar7 = *(undefined1 (*) [16])&(pivotA->m_rotation).field_0x20;
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar7,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar7,0x72);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar7,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar3 | auVar4 | auVar7;
-  auVar7 = *(undefined1 (*) [16])&(param_3->m_rotation).field_0x10;
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar7,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar7,0x72);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar7,0x74);
+  auVar7 = *(undefined1 (*) [16])&(pivotA->m_rotation).field_0x10;
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar7,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar7,0x72);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar7,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
        auVar3 | auVar4 | auVar7;
-  auVar7 = *(undefined1 (*) [16])&param_3->m_rotation;
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar7,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar7,0x72);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar7,0x74);
+  auVar7 = *(undefined1 (*) [16])&pivotA->m_rotation;
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar7,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar7,0x72);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar7,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation =
        auVar3 | auVar4 | auVar7;
-  auVar4 = vsubps_avx((undefined1  [16])(param_3->m_translation).m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar4,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar4,0x72);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar4,0x74);
+  auVar4 = vsubps_avx((undefined1  [16])(pivotA->m_translation).m_quad,
+                      (undefined1  [16])(bodyATransform->m_translation).m_quad);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar4,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar4,0x72);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar4,0x74);
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad =
        (__m128)(auVar3 | auVar7 | auVar4);
   lVar6 = 3;
@@ -121,30 +122,30 @@ hkpDeformableFixedConstraintData::setInWorldSpace
   do {
     lVar6 = lVar6 + -1;
     auVar7 = *(undefined1 (*) [16])
-              (((longlong)param_4 - (longlong)&(this->m_atoms).m_transforms.m_transformB) +
+              (((longlong)pivotB - (longlong)&(this->m_atoms).m_transforms.m_transformB) +
               (longlong)p_Var5);
-    auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar7,0x72);
-    auVar4 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar7,0x71);
-    auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar7,0x74);
+    auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar7,0x72);
+    auVar4 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar7,0x71);
+    auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar7,0x74);
     *p_Var5 = (__m128)(auVar4 | auVar3 | auVar7);
     p_Var5 = p_Var5 + -1;
   } while (-1 < lVar6);
-  auVar4 = vsubps_avx((undefined1  [16])(param_4->m_translation).m_quad,
-                      (undefined1  [16])(param_2->m_translation).m_quad);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar4,0x72);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar4,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar4,0x74);
+  auVar4 = vsubps_avx((undefined1  [16])(pivotB->m_translation).m_quad,
+                      (undefined1  [16])(bodyBTransform->m_translation).m_quad);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar4,0x72);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar4,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar4,0x74);
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad =
        (__m128)(auVar7 | auVar3 | auVar4);
-  auVar3 = vsubps_avx((undefined1  [16])(param_4->m_translation).m_quad,
-                      (undefined1  [16])(param_3->m_translation).m_quad);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = vsubps_avx((undefined1  [16])(pivotB->m_translation).m_quad,
+                      (undefined1  [16])(pivotA->m_translation).m_quad);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar3,0x74);
   auVar9 = ZEXT1664(auVar7);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar3,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar3,0x72);
   auVar8 = ZEXT1664(auVar3 | auVar7);
   hkMatrix3Impl<float>::setMulInverseMul
-            (&local_68,&param_3->m_rotation,(hkMatrix3Impl<float> *)param_4);
+            (&local_68,&pivotA->m_rotation,(hkMatrix3Impl<float> *)pivotB);
   hkQuaternionf::setAndNormalize((hkQuaternionf *)&local_78,(hkRotationImpl<float> *)&local_68);
   iVar1 = (this->m_atoms).m_lin.m_offset.m_quad.m128_i32[3];
   auVar7._4_4_ = iVar1;
@@ -165,43 +166,43 @@ hkpDeformableFixedConstraintData::setInWorldSpace
 
 void __thiscall
 hkpDeformableFixedConstraintData::setInBodySpace
-          (hkpDeformableFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2)
+          (hkpDeformableFixedConstraintData *this,hkTransformf *pivotA,hkTransformf *pivotB)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x8;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation =
-       *(undefined8 *)&param_1->m_rotation;
+       *(undefined8 *)&pivotA->m_rotation;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x10;
+       *(undefined8 *)&(pivotA->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x20;
+       *(undefined8 *)&(pivotA->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_translation).m_quad.m128_u64[1];
+  uVar2 = (pivotA->m_translation).m_quad.m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_translation).m_quad.m128_u64[0];
+       (pivotA->m_translation).m_quad.m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x8;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x8;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation =
-       *(undefined8 *)&param_2->m_rotation;
+       *(undefined8 *)&pivotB->m_rotation;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x10;
+       *(undefined8 *)&(pivotB->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x20;
+       *(undefined8 *)&(pivotB->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
+  uVar2 = (pivotB->m_translation).m_quad.m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_translation).m_quad.m128_u64[0];
+       (pivotB->m_translation).m_quad.m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
   return;
 }
@@ -211,10 +212,10 @@ hkpDeformableFixedConstraintData::setInBodySpace
 
 void __thiscall
 hkpDeformableFixedConstraintData::getConstraintInfo
-          (hkpDeformableFixedConstraintData *this,ConstraintInfo *param_1)
+          (hkpDeformableFixedConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x150,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x150,infoOut);
   return;
 }
 
@@ -223,11 +224,11 @@ hkpDeformableFixedConstraintData::getConstraintInfo
 
 void __thiscall
 hkpDeformableFixedConstraintData::getRuntimeInfo
-          (hkpDeformableFixedConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpDeformableFixedConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = -(uint)(param_1.m_bool != '\0') & 6;
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 0x30;
+  infoOut->m_numSolverResults = -(uint)(wantRuntime.m_bool != '\0') & 6;
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 0x30;
   return;
 }
 
@@ -257,8 +258,8 @@ int __thiscall hkpDeformableFixedConstraintData::getType(hkpDeformableFixedConst
 
 void __thiscall
 hkpDeformableFixedConstraintData::getAppliedLinearImpulse
-          (hkpDeformableFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpDeformableFixedConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -266,10 +267,10 @@ hkpDeformableFixedConstraintData::getAppliedLinearImpulse
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)param_3),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 8)),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x10)),0x20);
-  param_4->m_quad = _Var1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)runtime),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtime + 8)),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtime + 0x10)),0x20);
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -278,8 +279,8 @@ hkpDeformableFixedConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpDeformableFixedConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpDeformableFixedConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpDeformableFixedConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -288,16 +289,16 @@ hkpDeformableFixedConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(param_1 + 0x18),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(runtime + 0x18),
+             impulseOut,local_res10,local_res8);
   return;
 }
 

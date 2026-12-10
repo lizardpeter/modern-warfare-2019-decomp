@@ -23,21 +23,22 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_HasAmmo(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_HasAmmo(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  ai_scripted_t *paVar3;
+  gentity_s *ent;
+  ai_scripted_t *paVar2;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
-  paVar3 = AI_GetAIScripted(pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
+  paVar2 = AI_GetAIScripted(ent);
   bVar1 = AICommonInterface::IsUsingTurret((AICommonInterface *)local_58.m_pAI);
   if ((!bVar1) &&
-     ((paVar3->currentWeapon == 0 ||
-      (((paVar3->weaponInfo).bDisableReload == false && ((paVar3->weaponInfo).bulletsInClip == 0))))
+     ((paVar2->currentWeapon == 0 ||
+      (((paVar2->weaponInfo).bDisableReload == false && ((paVar2->weaponInfo).bulletsInClip == 0))))
      )) {
     return 0;
   }
@@ -82,15 +83,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_HasGrenades(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_HasGrenades(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  ai_scripted_t *paVar2;
+  gentity_s *ent;
+  ai_scripted_t *paVar1;
   
-  pgVar1 = BT_GetEnt(param_2);
-  paVar2 = AI_GetAIScripted(pgVar1);
-  return (int)((paVar2->weaponInfo).grenadeAmmo != '\0');
+  ent = BT_GetEnt(entNum);
+  paVar1 = AI_GetAIScripted(ent);
+  return (int)((paVar1->weaponInfo).grenadeAmmo != '\0');
 }
 
 
@@ -120,25 +122,25 @@ int __cdecl BT_HasGrenades(BehaviorTree *param_1,int param_2,int param_3,int par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-float __cdecl GetPistolDist(AIScriptedInterface *param_1,bool param_2)
+float __cdecl GetPistolDist(AIScriptedInterface *pAI,bool bCurrentlyUsingPistol)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   weapClass_t wVar3;
   longlong lVar4;
-  scrContext_t *psVar5;
-  Weapon *pWVar6;
-  undefined1 auVar7 [64];
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  undefined1 auVar5 [64];
   
-  auVar7 = ZEXT464(0x43cc8000);
-  lVar4 = (**(code **)param_1->_padding_)();
-  psVar5 = ScriptContext_Server();
-  pWVar6 = GScr_Weapon_GetWeapon(psVar5,*(scr_weapon_t *)(lVar4 + 0x484));
-  wVar3 = BG_GetWeaponClass(pWVar6,false);
+  auVar5 = ZEXT464(0x43cc8000);
+  lVar4 = (**(code **)pAI->_padding_)();
+  scrContext = ScriptContext_Server();
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)(lVar4 + 0x484));
+  wVar3 = BG_GetWeaponClass(r_weapon,false);
   auVar1 = vpcmpeqd_avx(ZEXT416(wVar3),ZEXT416(1));
-  auVar1 = vblendvps_avx(auVar7._0_16_,SUB6416(ZEXT464(0x44000000),0),auVar1);
-  auVar2 = vpcmpeqd_avx(ZEXT116(param_2),ZEXT416(0));
+  auVar1 = vblendvps_avx(auVar5._0_16_,SUB6416(ZEXT464(0x44000000),0),auVar1);
+  auVar2 = vpcmpeqd_avx(ZEXT116(bCurrentlyUsingPistol),ZEXT416(0));
   auVar1 = vblendvps_avx(ZEXT416((uint)(auVar1._0_4_ + 36.0)),auVar1,auVar2);
   return auVar1._0_4_;
 }
@@ -172,7 +174,7 @@ float __cdecl GetPistolDist(AIScriptedInterface *param_1,bool param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-BT_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_ShouldReload(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   ushort uVar1;
@@ -185,52 +187,52 @@ BT_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   weapClass_t wVar8;
   gentity_s *pgVar9;
   longlong lVar10;
-  Weapon *pWVar11;
-  longlong *plVar12;
-  Weapon *pWVar13;
-  scrContext_t *psVar14;
-  float fVar15;
-  float fVar16;
+  Weapon *r_weapon;
+  longlong *plVar11;
+  Weapon *pWVar12;
+  scrContext_t *scrContext;
+  float fVar13;
+  float fVar14;
   AIWrapper local_88;
   
-  pgVar9 = BT_GetEnt(param_2);
+  pgVar9 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_88,pgVar9);
   lVar10 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
   if ((*(char *)(lVar10 + 0x495) != '\0') ||
-     (pWVar11 = (Weapon *)(**(code **)((local_88.m_pAI)->_padding_ + 0x390))(local_88.m_pAI),
-     pWVar11->weaponIdx == 0)) {
+     (r_weapon = (Weapon *)(**(code **)((local_88.m_pAI)->_padding_ + 0x390))(local_88.m_pAI),
+     r_weapon->weaponIdx == 0)) {
     return 0;
   }
   pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_88.m_pAI);
-  iVar7 = BG_GetClipSize((playerState_s *)0x0,pWVar11,false);
+  iVar7 = BG_GetClipSize((playerState_s *)0x0,r_weapon,false);
   uVar1 = *(ushort *)(lVar10 + 0x490);
-  fVar16 = (float)uVar1;
-  if ((pgVar9 != (gentity_s *)0x0) || ((float)iVar7 * 0.5 <= fVar16)) {
-    plVar12 = (longlong *)(**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
-    if (*(char *)((longlong)plVar12 + 0x497) == '\0') {
-      pWVar13 = (Weapon *)(**(code **)((local_88.m_pAI)->_padding_ + 0x390))(local_88.m_pAI);
-      wVar8 = BG_GetWeaponClass(pWVar13,false);
+  fVar14 = (float)uVar1;
+  if ((pgVar9 != (gentity_s *)0x0) || ((float)iVar7 * 0.5 <= fVar14)) {
+    plVar11 = (longlong *)(**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
+    if (*(char *)((longlong)plVar11 + 0x497) == '\0') {
+      pWVar12 = (Weapon *)(**(code **)((local_88.m_pAI)->_padding_ + 0x390))(local_88.m_pAI);
+      wVar8 = BG_GetWeaponClass(pWVar12,false);
       if (((wVar8 != WEAPCLASS_PISTOL) &&
           (pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_88.m_pAI),
           pgVar9 != (gentity_s *)0x0)) &&
          (bVar6 = AICommonInterface::HasPath((AICommonInterface *)local_88.m_pAI), !bVar6)) {
-        psVar14 = ScriptContext_Server();
-        pWVar13 = GScr_Weapon_GetWeapon(psVar14,*(scr_weapon_t *)((longlong)plVar12 + 0x48c));
-        if ((pWVar13->weaponIdx != 0) &&
-           (wVar8 = BG_GetWeaponClass(pWVar13,false), wVar8 == WEAPCLASS_PISTOL)) {
-          fVar15 = GetPistolDist(local_88.m_pAI,false);
-          lVar2 = *plVar12;
+        scrContext = ScriptContext_Server();
+        pWVar12 = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)((longlong)plVar11 + 0x48c));
+        if ((pWVar12->weaponIdx != 0) &&
+           (wVar8 = BG_GetWeaponClass(pWVar12,false), wVar8 == WEAPCLASS_PISTOL)) {
+          fVar13 = GetPistolDist(local_88.m_pAI,false);
+          lVar2 = *plVar11;
           fVar3 = (pgVar9->r).currentOrigin.v[0] - *(float *)(lVar2 + 0x130);
           fVar4 = (pgVar9->r).currentOrigin.v[1] - *(float *)(lVar2 + 0x134);
           fVar5 = (pgVar9->r).currentOrigin.v[2] - *(float *)(lVar2 + 0x138);
-          if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar15 * fVar15) {
+          if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar13 * fVar13) {
             return 0;
           }
         }
       }
     }
     if (uVar1 != 0) {
-      if ((float)iVar7 * 0.1 < fVar16) {
+      if ((float)iVar7 * 0.1 < fVar14) {
         return 0;
       }
       bVar6 = AICommonInterface::HasPath((AICommonInterface *)local_88.m_pAI);
@@ -238,12 +240,12 @@ BT_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
         if (*(char *)(lVar10 + 0x496) != '\0') {
           return 0;
         }
-        wVar8 = BG_GetWeaponClass(pWVar11,false);
+        wVar8 = BG_GetWeaponClass(r_weapon,false);
         if (WEAPCLASS_SPREAD < wVar8) {
           return 0;
         }
-        fVar16 = Nav_GetPathDistToGoal(*(AINavigator **)(lVar10 + 0x188));
-        if (fVar16 < 256.0) {
+        fVar14 = Nav_GetPathDistToGoal(*(AINavigator **)(lVar10 + 0x188));
+        if (fVar14 < 256.0) {
           return 0;
         }
       }
@@ -275,24 +277,24 @@ BT_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Reload_CheatAmmo(ai_scripted_t *param_1,int param_2)
+void __cdecl Reload_CheatAmmo(ai_scripted_t *pScripted,int clipSize)
 
 {
   int iVar1;
   
-  if (param_2 < 0) {
+  if (clipSize < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  iVar1 = (int)((float)param_2 * 0.5);
-  if (param_2 < (int)((float)param_2 * 0.5)) {
-    iVar1 = param_2;
+  iVar1 = (int)((float)clipSize * 0.5);
+  if (clipSize < (int)((float)clipSize * 0.5)) {
+    iVar1 = clipSize;
   }
   if (iVar1 < 0) {
     iVar1 = 0;
   }
-  (param_1->weaponInfo).bulletsInClip = (ushort)iVar1;
+  (pScripted->weaponInfo).bulletsInClip = (ushort)iVar1;
   return;
 }
 
@@ -332,33 +334,34 @@ void __cdecl Reload_CheatAmmo(ai_scripted_t *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl BT_Reload_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_Reload_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
-  ai_bt_instance_data *paVar4;
+  gentity_s *ent;
+  longlong lVar2;
+  ai_bt_instance_data *paVar3;
   AIWrapper local_58;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_weapon.cpp",
                        0xa8,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
-  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  *(undefined1 *)(lVar3 + 0x239) = 1;
-  paVar4 = BT_AllocInstanceData(param_5);
-  if (paVar4 == (ai_bt_instance_data *)0x0) {
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
+  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  *(undefined1 *)(lVar2 + 0x239) = 1;
+  paVar3 = BT_AllocInstanceData(pInOutInstIndex);
+  if (paVar3 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_weapon.cpp",
                        0xb0,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  (paVar4->u).grenadeAvoid.m_EndTime = level.time + 5000;
+  (paVar3->u).grenadeAvoid.m_EndTime = level.time + 5000;
   bVar1 = AICommonInterface::HasPath((AICommonInterface *)local_58.m_pAI);
-  (paVar4->u).reload.m_bHadPath = bVar1;
+  (paVar3->u).reload.m_bHadPath = bVar1;
   return 1;
 }
 
@@ -404,56 +407,56 @@ int __cdecl BT_Reload_Init(BehaviorTree *param_1,int param_2,int param_3,int par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_Reload_Update(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Reload_Update(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
-  bool bVar4;
-  char cVar5;
-  uint uVar6;
-  gentity_s *pgVar7;
-  ai_scripted_t *paVar8;
-  Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  ai_bt_instance_data *paVar11;
-  Weapon *pWVar12;
+  scr_string_t tagName;
+  scr_string_t eventName;
+  bool bVar2;
+  char cVar3;
+  uint clipSize;
+  gentity_s *ent;
+  ai_scripted_t *pScripted;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  ai_bt_instance_data *paVar5;
+  Weapon *r_weapon;
   AIWrapper local_58;
   
-  pgVar7 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar7);
-  paVar8 = (ai_scripted_t *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  sVar1 = (pgVar7->s).number;
-  pAVar9 = Ai_Asm::Singleton();
-  pAVar10 = Ai_Asm::GetInstance(pAVar9,(ASM_Context *)0x0,(int)sVar1);
-  sVar3 = scr_const.end;
-  sVar2 = scr_const.reload;
-  pAVar9 = Ai_Asm::Singleton();
-  bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar9,pAVar10,sVar2,sVar3);
-  if (!bVar4) {
-    if (param_5 == (uchar *)0x0) {
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
+  pScripted = (ai_scripted_t *)(**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  sVar1 = (ent->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  eventName = scr_const.end;
+  tagName = scr_const.reload;
+  pAVar4 = Ai_Asm::Singleton();
+  bVar2 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar4,pInst,tagName,eventName);
+  if (!bVar2) {
+    if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_weapon.cpp",
                          0xc3,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
     }
-    paVar11 = BT_GetInstanceData(*param_5);
-    if (level.time <= (paVar11->u).grenadeAvoid.m_EndTime) {
-      pWVar12 = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))();
-      uVar6 = BG_GetClipSize((playerState_s *)0x0,pWVar12,false);
-      bVar4 = AIScriptedInterface::IsSniper(local_58.m_pAI,true);
-      if ((bVar4) || ((paVar8->weaponInfo).bulletsInClip != uVar6)) {
-        if ((((paVar8->weaponInfo).bDisableReload == false) && (paVar8->bRunNGun == false)) &&
-           ((((bVar4 = AICommonInterface::HasPath((AICommonInterface *)local_58.m_pAI), !bVar4 ||
-              (*(char *)((longlong)&paVar8->_padding_ + 2) != '\0')) ||
-             (cVar5 = (**(code **)((local_58.m_pAI)->_padding_ + 0x18))(local_58.m_pAI),
-             cVar5 != '\0')) &&
-            (((paVar11->u).reload.m_bHadPath != false ||
-             (bVar4 = AICommonInterface::HasPath((AICommonInterface *)local_58.m_pAI), !bVar4))))))
+    paVar5 = BT_GetInstanceData(*pInOutInstIndex);
+    if (level.time <= (paVar5->u).grenadeAvoid.m_EndTime) {
+      r_weapon = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))();
+      clipSize = BG_GetClipSize((playerState_s *)0x0,r_weapon,false);
+      bVar2 = AIScriptedInterface::IsSniper(local_58.m_pAI,true);
+      if ((bVar2) || ((pScripted->weaponInfo).bulletsInClip != clipSize)) {
+        if ((((pScripted->weaponInfo).bDisableReload == false) && (pScripted->bRunNGun == false)) &&
+           ((((bVar2 = AICommonInterface::HasPath((AICommonInterface *)local_58.m_pAI), !bVar2 ||
+              (*(char *)((longlong)&pScripted->_padding_ + 2) != '\0')) ||
+             (cVar3 = (**(code **)((local_58.m_pAI)->_padding_ + 0x18))(local_58.m_pAI),
+             cVar3 != '\0')) &&
+            (((paVar5->u).reload.m_bHadPath != false ||
+             (bVar2 = AICommonInterface::HasPath((AICommonInterface *)local_58.m_pAI), !bVar2))))))
         {
           return 2;
         }
-        Reload_CheatAmmo(paVar8,uVar6);
+        Reload_CheatAmmo(pScripted,clipSize);
       }
     }
   }
@@ -485,23 +488,23 @@ BT_Reload_Update(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Reload_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Reload_Terminate(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
+  gentity_s *ent;
+  longlong lVar1;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
-  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)();
-  *(undefined1 *)(lVar2 + 0x239) = 0;
-  if (param_5 == (uchar *)0x0) {
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
+  lVar1 = (**(code **)(local_58.m_pAI)->_padding_)();
+  *(undefined1 *)(lVar1 + 0x239) = 0;
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_weapon.cpp",
                        0xf8,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  BT_FreeInstanceData(param_5);
+  BT_FreeInstanceData(pInOutInstIndex);
   return 1;
 }
 
@@ -529,7 +532,7 @@ BT_Reload_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uc
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-float __cdecl GetWeaponScore(AIScriptedInterface *param_1,weapClass_t param_2)
+float __cdecl GetWeaponScore(AIScriptedInterface *pAI,weapClass_t weapClass)
 
 {
   longlong lVar1;
@@ -545,43 +548,42 @@ float __cdecl GetWeaponScore(AIScriptedInterface *param_1,weapClass_t param_2)
   float fVar11;
   float fVar12;
   
-  plVar7 = (longlong *)(**(code **)param_1->_padding_)();
-  if (param_2 == WEAPCLASS_MG) {
-    pWVar8 = (Weapon *)(**(code **)(param_1->_padding_ + 0x390))(param_1);
+  plVar7 = (longlong *)(**(code **)pAI->_padding_)();
+  if (weapClass == WEAPCLASS_MG) {
+    pWVar8 = (Weapon *)(**(code **)(pAI->_padding_ + 0x390))(pAI);
     wVar5 = BG_GetWeaponClass(pWVar8,false);
-    ppVar10 = AIScriptedInterface::GetCoverNode(param_1);
+    ppVar10 = AIScriptedInterface::GetCoverNode(pAI);
     if (wVar5 != WEAPCLASS_PISTOL) {
       return 100.0;
     }
     if (ppVar10 == (pathnode_t *)0x0) {
       return 100.0;
     }
-    bVar4 = AIScriptedInterface::Cover_IsValidAgainstEnemy(param_1,ppVar10,true);
+    bVar4 = AIScriptedInterface::Cover_IsValidAgainstEnemy(pAI,ppVar10,true);
     if (bVar4) {
       return 100.0;
     }
   }
-  else if (param_2 == WEAPCLASS_PISTOL) {
+  else if (weapClass == WEAPCLASS_PISTOL) {
     if (*(char *)((longlong)plVar7 + 0x497) == '\0') {
-      pWVar8 = (Weapon *)(**(code **)(param_1->_padding_ + 0x390))(param_1);
+      pWVar8 = (Weapon *)(**(code **)(pAI->_padding_ + 0x390))(pAI);
       wVar5 = BG_GetWeaponClass(pWVar8,false);
       if ((wVar5 != WEAPCLASS_ROCKETLAUNCHER) || (*(char *)((longlong)plVar7 + 0x493) != '\0')) {
-        pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)param_1);
+        pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)pAI);
         if (pgVar9 == (gentity_s *)0x0) {
           return 0.0;
         }
-        ppVar10 = AIScriptedInterface::GetCoverNode(param_1);
+        ppVar10 = AIScriptedInterface::GetCoverNode(pAI);
         if (ppVar10 != (pathnode_t *)0x0) {
           if ((wVar5 == WEAPCLASS_MG) &&
-             (bVar4 = AIScriptedInterface::Cover_IsValidAgainstEnemy(param_1,ppVar10,true), !bVar4))
-          {
+             (bVar4 = AIScriptedInterface::Cover_IsValidAgainstEnemy(pAI,ppVar10,true), !bVar4)) {
             return 1000.0;
           }
           if (*(scr_string_t *)(plVar7 + 0x3d) != scr_const.hide) {
             return 0.0;
           }
         }
-        fVar11 = GetPistolDist(param_1,wVar5 == WEAPCLASS_PISTOL);
+        fVar11 = GetPistolDist(pAI,wVar5 == WEAPCLASS_PISTOL);
         lVar1 = *plVar7;
         fVar12 = (pgVar9->r).currentOrigin.v[0] - *(float *)(lVar1 + 0x130);
         fVar2 = (pgVar9->r).currentOrigin.v[1] - *(float *)(lVar1 + 0x134);
@@ -591,7 +593,7 @@ float __cdecl GetWeaponScore(AIScriptedInterface *param_1,weapClass_t param_2)
           if (fVar11 * fVar11 <= fVar12) {
             return 0.0;
           }
-          bVar4 = AIScriptedInterface::IsSniper(param_1,false);
+          bVar4 = AIScriptedInterface::IsSniper(pAI,false);
           if (((!bVar4) && (pWVar8->weaponIdx != 0)) &&
              ((int)plVar7[0x90] == *(int *)((longlong)plVar7 + 0x484))) {
             fVar12 = (float)*(ushort *)(plVar7 + 0x92);
@@ -605,12 +607,12 @@ float __cdecl GetWeaponScore(AIScriptedInterface *param_1,weapClass_t param_2)
       return 1000.0;
     }
   }
-  else if (param_2 == WEAPCLASS_ROCKETLAUNCHER) {
+  else if (weapClass == WEAPCLASS_ROCKETLAUNCHER) {
     if (*(char *)((longlong)plVar7 + 0x493) != '\0') {
       return 100.0;
     }
   }
-  else if (param_2 != WEAPCLASS_NONE) {
+  else if (weapClass != WEAPCLASS_NONE) {
     return 100.0;
   }
   return 0.0;
@@ -655,7 +657,7 @@ float __cdecl GetWeaponScore(AIScriptedInterface *param_1,weapClass_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-BT_UpdateWeapon(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_UpdateWeapon(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
@@ -663,43 +665,43 @@ BT_UpdateWeapon(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   weapClass_t wVar3;
   weapClass_t wVar4;
   int iVar5;
-  gentity_s *pgVar6;
-  longlong *plVar7;
-  longlong lVar8;
-  scrContext_t *psVar9;
-  Weapon *pWVar10;
-  pathnode_t *ppVar11;
-  ulonglong uVar12;
-  char *pcVar13;
+  gentity_s *ent;
+  longlong *plVar6;
+  longlong lVar7;
+  scrContext_t *scrContext;
+  Weapon *pWVar8;
+  pathnode_t *ppVar9;
+  ulonglong uVar10;
+  char *pcVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_e8 [32];
   AIWrapper local_a8;
   char local_58 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pgVar6 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_a8,pgVar6);
-  plVar7 = (longlong *)(**(code **)(local_a8.m_pAI)->_padding_)(local_a8.m_pAI);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_a8,ent);
+  plVar6 = (longlong *)(**(code **)(local_a8.m_pAI)->_padding_)(local_a8.m_pAI);
   bVar1 = false;
   bVar2 = AICommonInterface::HasPath((AICommonInterface *)local_a8.m_pAI);
   if ((!bVar2) ||
-     (*(float *)(plVar7 + 0x107) * *(float *)(plVar7 + 0x107) +
-      *(float *)((longlong)plVar7 + 0x83c) * *(float *)((longlong)plVar7 + 0x83c) +
-      *(float *)(plVar7 + 0x108) * *(float *)(plVar7 + 0x108) < 1.0)) {
-    lVar8 = (**(code **)(local_a8.m_pAI)->_padding_)(local_a8.m_pAI);
+     (*(float *)(plVar6 + 0x107) * *(float *)(plVar6 + 0x107) +
+      *(float *)((longlong)plVar6 + 0x83c) * *(float *)((longlong)plVar6 + 0x83c) +
+      *(float *)(plVar6 + 0x108) * *(float *)(plVar6 + 0x108) < 1.0)) {
+    lVar7 = (**(code **)(local_a8.m_pAI)->_padding_)(local_a8.m_pAI);
     bVar2 = AICommonInterface::IsUsingTurret((AICommonInterface *)local_a8.m_pAI);
     bVar1 = false;
     if (bVar2) {
       wVar4 = WEAPCLASS_NONE;
     }
     else {
-      if ((*(char *)(lVar8 + 0x494) == '\0') && (*(char *)(lVar8 + 0x23a) == '\0')) {
+      if ((*(char *)(lVar7 + 0x494) == '\0') && (*(char *)(lVar7 + 0x23a) == '\0')) {
         wVar4 = WEAPCLASS_NONE;
-        fVar16 = 0.0;
-        psVar9 = ScriptContext_Server();
+        fVar14 = 0.0;
+        scrContext = ScriptContext_Server();
         local_58[0] = '\0';
         local_58[1] = '\0';
         local_58[2] = '\0';
@@ -715,36 +717,36 @@ BT_UpdateWeapon(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
         local_58[0xc] = '\0';
         local_58[0xd] = '\0';
         local_58[0xe] = 0;
-        pWVar10 = (Weapon *)(**(code **)((local_a8.m_pAI)->_padding_ + 0x390))(local_a8.m_pAI);
-        if (pWVar10->weaponIdx != 0) {
-          wVar3 = BG_GetWeaponClass(pWVar10,false);
+        pWVar8 = (Weapon *)(**(code **)((local_a8.m_pAI)->_padding_ + 0x390))(local_a8.m_pAI);
+        if (pWVar8->weaponIdx != 0) {
+          wVar3 = BG_GetWeaponClass(pWVar8,false);
           local_58[(int)wVar3] = '\x01';
         }
-        pWVar10 = GScr_Weapon_GetWeapon(psVar9,*(scr_weapon_t *)(lVar8 + 0x484));
-        if (pWVar10->weaponIdx != 0) {
-          wVar3 = BG_GetWeaponClass(pWVar10,false);
+        pWVar8 = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)(lVar7 + 0x484));
+        if (pWVar8->weaponIdx != 0) {
+          wVar3 = BG_GetWeaponClass(pWVar8,false);
           local_58[(int)wVar3] = '\x01';
         }
-        pWVar10 = GScr_Weapon_GetWeapon(psVar9,*(scr_weapon_t *)(lVar8 + 0x488));
-        if (pWVar10->weaponIdx != 0) {
-          wVar3 = BG_GetWeaponClass(pWVar10,false);
+        pWVar8 = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)(lVar7 + 0x488));
+        if (pWVar8->weaponIdx != 0) {
+          wVar3 = BG_GetWeaponClass(pWVar8,false);
           local_58[(int)wVar3] = '\x01';
         }
-        pWVar10 = GScr_Weapon_GetWeapon(psVar9,*(scr_weapon_t *)(lVar8 + 0x48c));
-        if (pWVar10->weaponIdx != 0) {
-          wVar3 = BG_GetWeaponClass(pWVar10,false);
+        pWVar8 = GScr_Weapon_GetWeapon(scrContext,*(scr_weapon_t *)(lVar7 + 0x48c));
+        if (pWVar8->weaponIdx != 0) {
+          wVar3 = BG_GetWeaponClass(pWVar8,false);
           local_58[(int)wVar3] = '\x01';
         }
         wVar3 = WEAPCLASS_RIFLE;
-        pcVar13 = local_58;
+        pcVar11 = local_58;
         do {
-          if ((*pcVar13 != '\0') && (fVar14 = GetWeaponScore(local_a8.m_pAI,wVar3), fVar16 < fVar14)
+          if ((*pcVar11 != '\0') && (fVar12 = GetWeaponScore(local_a8.m_pAI,wVar3), fVar14 < fVar12)
              ) {
-            fVar16 = fVar14;
+            fVar14 = fVar12;
             wVar4 = wVar3;
           }
           wVar3 = wVar3 + WEAPCLASS_SNIPER;
-          pcVar13 = pcVar13 + 1;
+          pcVar11 = pcVar11 + 1;
         } while ((int)wVar3 < 0xf);
         if (wVar4 == WEAPCLASS_NONE) goto LAB_1409f125a;
       }
@@ -752,41 +754,41 @@ BT_UpdateWeapon(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
         wVar4 = WEAPCLASS_PISTOL;
       }
       bVar1 = false;
-      if (*(weapClass_t *)((longlong)plVar7 + 0x214) != wVar4) {
+      if (*(weapClass_t *)((longlong)plVar6 + 0x214) != wVar4) {
         bVar1 = true;
       }
     }
 LAB_1409f125a:
-    *(weapClass_t *)((longlong)plVar7 + 0x214) = wVar4;
+    *(weapClass_t *)((longlong)plVar6 + 0x214) = wVar4;
   }
-  if (*(char *)((longlong)plVar7 + 0x211) == '\0') {
+  if (*(char *)((longlong)plVar6 + 0x211) == '\0') {
     return 1;
   }
   bVar2 = AIScriptedInterface::IsSniper(local_a8.m_pAI,false);
   if (bVar2) {
-    pWVar10 = (Weapon *)(**(code **)((local_a8.m_pAI)->_padding_ + 0x390))(local_a8.m_pAI);
-    wVar4 = BG_GetWeaponClass(pWVar10,false);
+    pWVar8 = (Weapon *)(**(code **)((local_a8.m_pAI)->_padding_ + 0x390))(local_a8.m_pAI);
+    wVar4 = BG_GetWeaponClass(pWVar8,false);
     if (bVar1) {
-      *(undefined1 *)((longlong)plVar7 + 0x20f) = 0;
+      *(undefined1 *)((longlong)plVar6 + 0x20f) = 0;
     }
     if (wVar4 != WEAPCLASS_SNIPER) {
       return 1;
     }
-    ppVar11 = AIScriptedInterface::GetCoverNode(local_a8.m_pAI);
-    if (ppVar11 != (pathnode_t *)0x0) {
+    ppVar9 = AIScriptedInterface::GetCoverNode(local_a8.m_pAI);
+    if (ppVar9 != (pathnode_t *)0x0) {
       return 1;
     }
-    if (*(char *)((longlong)plVar7 + 0x20d) == '\0') {
-      iVar5 = EntHandle::isDefined((EntHandle *)((longlong)plVar7 + 0x1fc));
+    if (*(char *)((longlong)plVar6 + 0x20d) == '\0') {
+      iVar5 = EntHandle::isDefined((EntHandle *)((longlong)plVar6 + 0x1fc));
       if (iVar5 == 0) goto LAB_1409f14ff;
-      if (0x7fe < *(ushort *)((longlong)plVar7 + 0x1fc) - 1) {
+      if (0x7fe < *(ushort *)((longlong)plVar6 + 0x1fc) - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      if (0x7ff < *(ushort *)((longlong)plVar7 + 0x1fc) - 1) {
+      if (0x7ff < *(ushort *)((longlong)plVar6 + 0x1fc) - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -797,38 +799,38 @@ LAB_1409f125a:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar8 = (ulonglong)*(ushort *)((longlong)plVar7 + 0x1fc) - 1;
-      if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
+      lVar7 = (ulonglong)*(ushort *)((longlong)plVar6 + 0x1fc) - 1;
+      if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar8] == '\0') {
+      if (g_entityIsInUse[lVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      lVar8 = *plVar7;
-      uVar12 = (ulonglong)*(ushort *)((longlong)plVar7 + 0x1fc);
-      fVar16 = g_entities[uVar12 - 1].r.currentOrigin.v[0] - *(float *)(lVar8 + 0x130);
-      fVar14 = g_entities[uVar12 - 1].r.currentOrigin.v[2] - *(float *)(lVar8 + 0x138);
-      fVar15 = g_entities[uVar12 - 1].r.currentOrigin.v[1] - *(float *)(lVar8 + 0x134);
+      lVar7 = *plVar6;
+      uVar10 = (ulonglong)*(ushort *)((longlong)plVar6 + 0x1fc);
+      fVar14 = g_entities[uVar10 - 1].r.currentOrigin.v[0] - *(float *)(lVar7 + 0x130);
+      fVar12 = g_entities[uVar10 - 1].r.currentOrigin.v[2] - *(float *)(lVar7 + 0x138);
+      fVar13 = g_entities[uVar10 - 1].r.currentOrigin.v[1] - *(float *)(lVar7 + 0x134);
     }
     else {
-      lVar8 = *plVar7;
-      fVar16 = *(float *)(plVar7 + 0x3e) - *(float *)(lVar8 + 0x130);
-      fVar14 = *(float *)(plVar7 + 0x3f) - *(float *)(lVar8 + 0x138);
-      fVar15 = *(float *)((longlong)plVar7 + 500) - *(float *)(lVar8 + 0x134);
+      lVar7 = *plVar6;
+      fVar14 = *(float *)(plVar6 + 0x3e) - *(float *)(lVar7 + 0x130);
+      fVar12 = *(float *)(plVar6 + 0x3f) - *(float *)(lVar7 + 0x138);
+      fVar13 = *(float *)((longlong)plVar6 + 500) - *(float *)(lVar7 + 0x134);
     }
-    if (262144.0 <= fVar15 * fVar15 + fVar16 * fVar16 + fVar14 * fVar14) {
+    if (262144.0 <= fVar13 * fVar13 + fVar14 * fVar14 + fVar12 * fVar12) {
       return 1;
     }
   }
 LAB_1409f14ff:
-  *(undefined1 *)((longlong)plVar7 + 0x20f) = 0;
+  *(undefined1 *)((longlong)plVar6 + 0x20f) = 0;
   return 1;
 }
 
@@ -856,18 +858,19 @@ LAB_1409f14ff:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_IsSniper(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_IsSniper(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   bVar1 = true;
-  if (param_4 != 0xffff) {
-    bVar1 = BT_Builtin_GetBoolParam(param_1,param_3,param_4);
+  if (paramsID != 0xffff) {
+    bVar1 = BT_Builtin_GetBoolParam(pTree,taskID,paramsID);
   }
   bVar1 = AIScriptedInterface::IsSniper(local_58.m_pAI,bVar1);
   return (int)bVar1;

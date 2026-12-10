@@ -4,7 +4,7 @@
 
 void __thiscall
 bdQueue<bdReference<bdConnection>_>::enqueue
-          (bdQueue<bdReference<bdConnection>_> *this,bdReference<bdConnection> *param_1)
+          (bdQueue<bdReference<bdConnection>_> *this,bdReference<bdConnection> *item)
 
 {
   uint *puVar1;
@@ -18,7 +18,7 @@ bdQueue<bdReference<bdConnection>_>::enqueue
     pNVar4 = (Node *)0x0;
   }
   else {
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = item->m_ptr;
     (pNVar4->m_data).m_ptr = pbVar3;
     if (pbVar3 != (bdConnection *)0x0) {
       LOCK();
@@ -100,21 +100,21 @@ bdLinkedList<bdReference<bdConnection>_>::~bdLinkedList<bdReference<bdConnection
   Node *pNVar2;
   bdConnection *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdConnection *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -122,16 +122,16 @@ bdLinkedList<bdReference<bdConnection>_>::~bdLinkedList<bdReference<bdConnection
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdConnection *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdConnection *)0x0;
+          (p->m_data).m_ptr = (bdConnection *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -142,10 +142,10 @@ bdLinkedList<bdReference<bdConnection>_>::~bdLinkedList<bdReference<bdConnection
 
 // 143A7A100  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdloopbackconnection.h:32)
 
-void __cdecl bdLoopbackConnection::operator_delete(void *param_1)
+void __cdecl bdLoopbackConnection::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -230,10 +230,10 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 
 // 143A7A120  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.h:40)
 
-void __cdecl bdUnicastConnection::operator_delete(void *param_1)
+void __cdecl bdUnicastConnection::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -242,7 +242,7 @@ void __cdecl bdUnicastConnection::operator_delete(void *param_1)
 
 bool __thiscall
 bdConnectionStore::init
-          (bdConnectionStore *this,bdSocketRouter *param_1,bdConnectionStoreConfig *param_2)
+          (bdConnectionStore *this,bdSocketRouter *socket,bdConnectionStoreConfig *config)
 
 {
   float fVar1;
@@ -255,7 +255,7 @@ bdConnectionStore::init
   bdMutex::lock(&this->m_mutex);
   bVar6 = true;
   if (this->m_status == BD_CONNECTION_STORE_UNINITIALIZED) {
-    if (param_1 == (bdSocketRouter *)0x0) {
+    if (socket == (bdSocketRouter *)0x0) {
       bVar6 = false;
       bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/connectionstore",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
@@ -263,14 +263,14 @@ bdConnectionStore::init
                    "A valid socket router pointer is required by this class");
     }
     else {
-      this->m_socket = param_1;
-      pbVar5 = bdSocketRouter::getAddressMap(param_1);
+      this->m_socket = socket;
+      pbVar5 = bdSocketRouter::getAddressMap(socket);
       this->m_addrMap = pbVar5;
-      fVar1 = param_2->m_maxShutdownDuration;
-      uVar2 = param_2->m_maxFlushIterations;
-      bVar3 = param_2->m_acceptOutOfOrder;
-      uVar4 = *(undefined3 *)&param_2->field_0xd;
-      (this->m_config).m_maxReceiveIterations = param_2->m_maxReceiveIterations;
+      fVar1 = config->m_maxShutdownDuration;
+      uVar2 = config->m_maxFlushIterations;
+      bVar3 = config->m_acceptOutOfOrder;
+      uVar4 = *(undefined3 *)&config->field_0xd;
+      (this->m_config).m_maxReceiveIterations = config->m_maxReceiveIterations;
       (this->m_config).m_maxShutdownDuration = fVar1;
       (this->m_config).m_maxFlushIterations = uVar2;
       (this->m_config).m_acceptOutOfOrder = bVar3;
@@ -299,37 +299,37 @@ bdArray<bdReference<bdConnection>_>::~bdArray<bdReference<bdConnection>_>
   longlong *plVar1;
   bdConnection *pbVar2;
   longlong lVar3;
-  bdReference<bdConnection> *pbVar4;
-  ulonglong uVar5;
+  bdReference<bdConnection> *p;
+  ulonglong uVar4;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      if (pbVar4->m_ptr != (bdConnection *)0x0) {
+      if (p->m_ptr != (bdConnection *)0x0) {
         LOCK();
-        plVar1 = &pbVar4->m_ptr->_padding_;
+        plVar1 = &p->m_ptr->_padding_;
         lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = pbVar4->m_ptr;
+          pbVar2 = p->m_ptr;
           if (pbVar2 != (bdConnection *)0x0) {
-            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar5);
           }
-          pbVar4->m_ptr = (bdConnection *)0x0;
+          p->m_ptr = (bdConnection *)0x0;
         }
       }
-      pbVar4 = pbVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      p = p + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdReference<bdConnection> *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -379,7 +379,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
   longlong lVar5;
   Node **ppNVar6;
   uint uVar7;
-  Node *pNVar9;
+  Node *p;
   ulonglong uVar8;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -393,11 +393,11 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
   if (this->m_capacity != 0) {
     do {
       ppNVar6 = this->m_map;
-      pNVar9 = ppNVar6[uVar8];
+      p = ppNVar6[uVar8];
       if (ppNVar6[uVar8] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar9->m_next;
-          pbVar3 = (pNVar9->m_key).m_handle.m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_key).m_handle.m_ptr;
           if (pbVar3 != (bdAddrHandle *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -405,14 +405,14 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar3 = (pNVar9->m_key).m_handle.m_ptr;
+              pbVar3 = (p->m_key).m_handle.m_ptr;
               if (pbVar3 != (bdAddrHandle *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar9->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
+              (p->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
             }
           }
-          pbVar4 = (pNVar9->m_data).m_ptr;
+          pbVar4 = (p->m_data).m_ptr;
           if (pbVar4 != (bdConnection *)0x0) {
             LOCK();
             plVar1 = &pbVar4->_padding_;
@@ -420,15 +420,15 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar4 = (pNVar9->m_data).m_ptr;
+              pbVar4 = (p->m_data).m_ptr;
               if (pbVar4 != (bdConnection *)0x0) {
                 (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar9->m_data).m_ptr = (bdConnection *)0x0;
+              (p->m_data).m_ptr = (bdConnection *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar9);
-          pNVar9 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar6 = this->m_map;
       }
@@ -445,7 +445,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 // 143A7A140  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:64)
 
 void __thiscall
-bdReference<bdConnection>::operator=(bdReference<bdConnection> *this,bdConnection *param_1)
+bdReference<bdConnection>::operator=(bdReference<bdConnection> *this,bdConnection *p)
 
 {
   longlong *plVar1;
@@ -462,10 +462,10 @@ bdReference<bdConnection>::operator=(bdReference<bdConnection> *this,bdConnectio
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  this->m_ptr = param_1;
-  if (param_1 != (bdConnection *)0x0) {
+  this->m_ptr = p;
+  if (p != (bdConnection *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&p->_padding_ = (int)p->_padding_ + 1;
     UNLOCK();
   }
   return;
@@ -488,27 +488,27 @@ bool __thiscall bdConnectionStore::flushAll(bdConnectionStore *this)
   bdSocketRouter *pbVar5;
   code *pcVar6;
   bdAddrHandle *pbVar7;
-  Node *pNVar8;
-  longlong lVar9;
-  undefined8 uVar10;
-  undefined1 auVar11 [16];
-  bool bVar12;
-  char cVar13;
-  bool bVar14;
-  int iVar15;
-  uint uVar16;
-  bdReference<bdCommonAddr> bVar17;
-  bdReference<bdAddrHandle> *pbVar18;
-  bdAddrHandleRefWrapper *this_01;
-  uint uVar19;
-  bdReference<bdConnection> this_02;
-  bdConnection *pbVar21;
-  Node *pNVar22;
-  Node **ppNVar23;
+  Node *p;
+  longlong lVar8;
+  undefined8 uVar9;
+  undefined1 auVar10 [16];
+  bool bVar11;
+  char cVar12;
+  bool bVar13;
+  int iVar14;
+  uint uVar15;
+  bdReference<bdCommonAddr> bVar16;
+  bdReference<bdAddrHandle> *pbVar17;
+  bdAddrHandleRefWrapper *addr;
+  uint uVar18;
+  bdReference<bdConnection> this_01;
+  bdConnection *pbVar20;
+  Node *pNVar21;
+  Node **ppNVar22;
+  Node *pNVar23;
   Node *pNVar24;
-  Node *pNVar25;
-  bool bVar26;
-  float fVar27;
+  bool expr;
+  float fVar25;
   undefined1 auStackY_188 [32];
   bool local_148;
   bdReference<bdConnection> local_140;
@@ -533,107 +533,107 @@ bool __thiscall bdConnectionStore::flushAll(bdConnectionStore *this)
   char local_68 [24];
   char local_50 [24];
   ulonglong local_38;
-  Node *pNVar20;
+  Node *pNVar19;
   
   local_c0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   local_c8 = &this->m_mutex;
   bdMutex::lock(local_c8);
-  bVar14 = false;
+  bVar13 = false;
   if (this->m_status - BD_CONNECTION_STORE_INITIALIZED < 2) {
-    bVar14 = true;
+    bVar13 = true;
     local_148 = true;
     local_130 = (undefined1  [16])0x0;
-    pNVar22 = (Node *)0x0;
-    uVar19 = 0;
+    pNVar21 = (Node *)0x0;
+    uVar18 = 0;
     local_120 = 0;
     (**(code **)(this->m_socket->_padding_ + 0x20))();
     if ((this->m_connectionMap).m_size != 0) {
-      uVar16 = (this->m_connectionMap).m_capacity;
-      if (uVar16 != 0) {
-        pNVar20 = pNVar22;
+      uVar15 = (this->m_connectionMap).m_capacity;
+      if (uVar15 != 0) {
+        pNVar19 = pNVar21;
         do {
-          uVar19 = (uint)pNVar20;
-          if ((this->m_connectionMap).m_map[(longlong)pNVar20] != (Node *)0x0) break;
-          uVar19 = uVar19 + 1;
-          pNVar20 = (Node *)(ulonglong)uVar19;
-        } while (uVar19 < uVar16);
+          uVar18 = (uint)pNVar19;
+          if ((this->m_connectionMap).m_map[(longlong)pNVar19] != (Node *)0x0) break;
+          uVar18 = uVar18 + 1;
+          pNVar19 = (Node *)(ulonglong)uVar18;
+        } while (uVar18 < uVar15);
       }
-      ppNVar23 = (this->m_connectionMap).m_map;
-      if (ppNVar23[uVar19] != (Node *)0x0) {
+      ppNVar22 = (this->m_connectionMap).m_map;
+      if (ppNVar22[uVar18] != (Node *)0x0) {
         LOCK();
         pbVar1 = &(this->m_connectionMap).m_numIterators;
         pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
         UNLOCK();
-        ppNVar23 = (this->m_connectionMap).m_map;
+        ppNVar22 = (this->m_connectionMap).m_map;
       }
-      pNVar24 = ppNVar23[uVar19];
-      if (pNVar24 != (Node *)0x0) {
+      pNVar23 = ppNVar22[uVar18];
+      if (pNVar23 != (Node *)0x0) {
         do {
-          this_00 = (bdLoopbackConnection *)(pNVar24->m_data).m_ptr;
+          this_00 = (bdLoopbackConnection *)(pNVar23->m_data).m_ptr;
           if (this_00 != (bdLoopbackConnection *)0x0) {
             LOCK();
             *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
             UNLOCK();
           }
           local_140.m_ptr = (bdConnection *)this_00;
-          bVar17 = bdConnection::getAddress((bdConnection *)this_00);
-          cVar13 = *(char *)((bVar17.m_ptr)->_padding_ + 0x3b0);
-          this_02.m_ptr = (bdConnection *)this_00;
+          bVar16 = bdConnection::getAddress((bdConnection *)this_00);
+          cVar12 = *(char *)((bVar16.m_ptr)->_padding_ + 0x3b0);
+          this_01.m_ptr = (bdConnection *)this_00;
           if (local_f8 != (undefined8 *)0x0) {
             LOCK();
             piVar2 = (int *)(local_f8 + 1);
-            iVar15 = *piVar2;
+            iVar14 = *piVar2;
             *piVar2 = *piVar2 + -1;
             UNLOCK();
-            this_02.m_ptr = local_140.m_ptr;
-            if (iVar15 == 1) {
+            this_01.m_ptr = local_140.m_ptr;
+            if (iVar14 == 1) {
               if (local_f8 != (undefined8 *)0x0) {
                 (**(code **)*local_f8)(local_f8,1);
               }
               local_f8 = (undefined8 *)0x0;
-              this_02.m_ptr = local_140.m_ptr;
+              this_01.m_ptr = local_140.m_ptr;
             }
           }
-          if (cVar13 != '\0') {
+          if (cVar12 != '\0') {
             if (this_00 != (bdLoopbackConnection *)0x0) {
               LOCK();
               *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
               UNLOCK();
               LOCK();
               plVar3 = &this_00->_padding_;
-              lVar9 = *plVar3;
+              lVar8 = *plVar3;
               *(int *)plVar3 = (int)*plVar3 + -1;
               UNLOCK();
-              this_02.m_ptr = local_140.m_ptr;
-              if ((int)lVar9 == 1) {
+              this_01.m_ptr = local_140.m_ptr;
+              if ((int)lVar8 == 1) {
                 (**(code **)(local_140.m_ptr)->_padding_)(local_140.m_ptr,1);
               }
             }
-            bdLoopbackConnection::updateStatus((bdLoopbackConnection *)this_02.m_ptr);
-            iVar15 = (**(code **)(((bdLoopbackConnection *)this_02.m_ptr)->_padding_ + 0x28))
-                               (this_02.m_ptr);
-            if (iVar15 == 4) {
+            bdLoopbackConnection::updateStatus((bdLoopbackConnection *)this_01.m_ptr);
+            iVar14 = (**(code **)(((bdLoopbackConnection *)this_01.m_ptr)->_padding_ + 0x28))
+                               (this_01.m_ptr);
+            if (iVar14 == 4) {
               local_e8 = bdMemory::allocate(0x18);
-              pNVar20 = pNVar22;
+              pNVar19 = pNVar21;
               if (local_e8 != (Node *)0x0) {
-                (local_e8->m_data).m_ptr = this_02.m_ptr;
+                (local_e8->m_data).m_ptr = this_01.m_ptr;
                 LOCK();
                 *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
                 UNLOCK();
-                this_02.m_ptr = local_140.m_ptr;
-                pNVar20 = local_e8;
+                this_01.m_ptr = local_140.m_ptr;
+                pNVar19 = local_e8;
               }
-              uVar10 = local_130._8_8_;
+              uVar9 = local_130._8_8_;
               if ((Node *)local_130._8_8_ == (Node *)0x0) {
-                pNVar20->m_next = (Node *)0x0;
-                pNVar20->m_prev = (Node *)0x0;
-                local_130._8_8_ = pNVar20;
-                local_130._0_8_ = pNVar20;
+                pNVar19->m_next = (Node *)0x0;
+                pNVar19->m_prev = (Node *)0x0;
+                local_130._8_8_ = pNVar19;
+                local_130._0_8_ = pNVar19;
               }
               else {
-                pNVar20->m_next = *(Node **)(local_130._8_8_ + 8);
-                pNVar20->m_prev = (Node *)local_130._8_8_;
+                pNVar19->m_next = *(Node **)(local_130._8_8_ + 8);
+                pNVar19->m_prev = (Node *)local_130._8_8_;
                 if (*(Node **)(local_130._8_8_ + 8) == (Node *)0x0) {
                   bdHandleAssert(true,"node == m_tail",
                                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
@@ -642,12 +642,12 @@ bool __thiscall bdConnectionStore::flushAll(bdConnectionStore *this)
                                  ,0x176,
                                  "bdLinkedList::insertAfter, node has no next entry, but is not the tail."
                                 );
-                  local_130._8_8_ = pNVar20;
-                  *(Node **)(uVar10 + 8) = pNVar20;
+                  local_130._8_8_ = pNVar19;
+                  *(Node **)(uVar9 + 8) = pNVar19;
                 }
                 else {
-                  (*(Node **)(local_130._8_8_ + 8))->m_prev = pNVar20;
-                  *(Node **)(local_130._8_8_ + 8) = pNVar20;
+                  (*(Node **)(local_130._8_8_ + 8))->m_prev = pNVar19;
+                  *(Node **)(local_130._8_8_ + 8) = pNVar19;
                 }
               }
               local_120 = local_120 + 1;
@@ -656,23 +656,23 @@ bool __thiscall bdConnectionStore::flushAll(bdConnectionStore *this)
           }
           pbVar5 = this->m_socket;
           pcVar6 = *(code **)(pbVar5->_padding_ + 0x48);
-          pbVar18 = bdConnection::getAddressHandle(this_02.m_ptr);
-          local_e0 = pbVar18->m_ptr;
+          pbVar17 = bdConnection::getAddressHandle(this_01.m_ptr);
+          local_e0 = pbVar17->m_ptr;
           if (local_e0 != (bdAddrHandle *)0x0) {
             LOCK();
             *(int *)&local_e0->_padding_ = (int)local_e0->_padding_ + 1;
             UNLOCK();
-            this_02.m_ptr = local_140.m_ptr;
+            this_01.m_ptr = local_140.m_ptr;
           }
           local_d0 = (*pcVar6)(pbVar5,&local_e0);
           if (local_d0 == 0) {
-            pbVar18 = bdConnection::getAddressHandle(this_02.m_ptr);
-            local_108.m_ptr = pbVar18->m_ptr;
+            pbVar17 = bdConnection::getAddressHandle(this_01.m_ptr);
+            local_108.m_ptr = pbVar17->m_ptr;
             if (local_108.m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               *(int *)&(local_108.m_ptr)->_padding_ = (int)(local_108.m_ptr)->_padding_ + 1;
               UNLOCK();
-              this_02.m_ptr = local_140.m_ptr;
+              this_01.m_ptr = local_140.m_ptr;
             }
             bdAddressMap::addrToString(&local_108,local_80,0x16);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
@@ -682,16 +682,16 @@ bool __thiscall bdConnectionStore::flushAll(bdConnectionStore *this)
             if (local_108.m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               plVar3 = &(local_108.m_ptr)->_padding_;
-              lVar9 = *plVar3;
+              lVar8 = *plVar3;
               *(int *)plVar3 = (int)*plVar3 + -1;
               UNLOCK();
-              this_02.m_ptr = local_140.m_ptr;
-              if ((int)lVar9 == 1) {
+              this_01.m_ptr = local_140.m_ptr;
+              if ((int)lVar8 == 1) {
                 if (local_108.m_ptr != (bdAddrHandle *)0x0) {
                   (**(code **)(local_108.m_ptr)->_padding_)(local_108.m_ptr,1);
                 }
                 local_108.m_ptr = (bdAddrHandle *)0x0;
-                this_02.m_ptr = local_140.m_ptr;
+                this_01.m_ptr = local_140.m_ptr;
               }
             }
 LAB_143a7b718:
@@ -699,25 +699,25 @@ LAB_143a7b718:
                       ((bdQueue<bdReference<bdConnection>_> *)local_130,&local_140);
           }
           else if (local_d0 == 2) {
-            pNVar20 = pNVar22;
+            pNVar19 = pNVar21;
             if ((this->m_config).m_maxFlushIterations != 0) {
               do {
-                uVar19 = flush(this,this_02.m_ptr);
-                if (uVar19 == 0) break;
-                uVar19 = (int)pNVar20 + 1;
-                pNVar20 = (Node *)(ulonglong)uVar19;
-              } while (uVar19 < (this->m_config).m_maxFlushIterations);
+                uVar18 = flush(this,this_01.m_ptr);
+                if (uVar18 == 0) break;
+                uVar18 = (int)pNVar19 + 1;
+                pNVar19 = (Node *)(ulonglong)uVar18;
+              } while (uVar18 < (this->m_config).m_maxFlushIterations);
             }
-            iVar15 = (**(code **)(((bdLoopbackConnection *)this_02.m_ptr)->_padding_ + 0x28))
-                               (this_02.m_ptr);
-            if (iVar15 == 4) {
-              pbVar18 = bdConnection::getAddressHandle(this_02.m_ptr);
-              local_110.m_ptr = pbVar18->m_ptr;
+            iVar14 = (**(code **)(((bdLoopbackConnection *)this_01.m_ptr)->_padding_ + 0x28))
+                               (this_01.m_ptr);
+            if (iVar14 == 4) {
+              pbVar17 = bdConnection::getAddressHandle(this_01.m_ptr);
+              local_110.m_ptr = pbVar17->m_ptr;
               if (local_110.m_ptr != (bdAddrHandle *)0x0) {
                 LOCK();
                 *(int *)&(local_110.m_ptr)->_padding_ = (int)(local_110.m_ptr)->_padding_ + 1;
                 UNLOCK();
-                this_02.m_ptr = local_140.m_ptr;
+                this_01.m_ptr = local_140.m_ptr;
               }
               bdAddressMap::addrToString(&local_110,local_98,0x16);
               bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connectionstore",
@@ -727,29 +727,29 @@ LAB_143a7b718:
               if (local_110.m_ptr != (bdAddrHandle *)0x0) {
                 LOCK();
                 plVar3 = &(local_110.m_ptr)->_padding_;
-                lVar9 = *plVar3;
+                lVar8 = *plVar3;
                 *(int *)plVar3 = (int)*plVar3 + -1;
                 UNLOCK();
-                this_02.m_ptr = local_140.m_ptr;
-                if ((int)lVar9 == 1) {
+                this_01.m_ptr = local_140.m_ptr;
+                if ((int)lVar8 == 1) {
                   if (local_110.m_ptr != (bdAddrHandle *)0x0) {
                     (**(code **)(local_110.m_ptr)->_padding_)(local_110.m_ptr,1);
                   }
                   local_110.m_ptr = (bdAddrHandle *)0x0;
-                  this_02.m_ptr = local_140.m_ptr;
+                  this_01.m_ptr = local_140.m_ptr;
                 }
               }
               goto LAB_143a7b718;
             }
           }
           else if (local_d0 == 3) {
-            pbVar18 = bdConnection::getAddressHandle(this_02.m_ptr);
-            local_118.m_ptr = pbVar18->m_ptr;
+            pbVar17 = bdConnection::getAddressHandle(this_01.m_ptr);
+            local_118.m_ptr = pbVar17->m_ptr;
             if (local_118.m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               *(int *)&(local_118.m_ptr)->_padding_ = (int)(local_118.m_ptr)->_padding_ + 1;
               UNLOCK();
-              this_02.m_ptr = local_140.m_ptr;
+              this_01.m_ptr = local_140.m_ptr;
             }
             bdAddressMap::addrToString(&local_118,local_b0,0x16);
             bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connectionstore",
@@ -759,90 +759,90 @@ LAB_143a7b718:
             if (local_118.m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               plVar3 = &(local_118.m_ptr)->_padding_;
-              lVar9 = *plVar3;
+              lVar8 = *plVar3;
               *(int *)plVar3 = (int)*plVar3 + -1;
               UNLOCK();
-              this_02.m_ptr = local_140.m_ptr;
-              if ((int)lVar9 == 1) {
+              this_01.m_ptr = local_140.m_ptr;
+              if ((int)lVar8 == 1) {
                 if (local_118.m_ptr != (bdAddrHandle *)0x0) {
                   (**(code **)(local_118.m_ptr)->_padding_)(local_118.m_ptr,1);
                 }
                 local_118.m_ptr = (bdAddrHandle *)0x0;
-                this_02.m_ptr = local_140.m_ptr;
+                this_01.m_ptr = local_140.m_ptr;
               }
             }
             goto LAB_143a7b718;
           }
 LAB_143a7b81e:
-          pNVar25 = pNVar24->m_next;
-          if (pNVar25 == (Node *)0x0) {
-            uVar16 = bdAddrHandleRefWrapper::getHash
-                               (&(this->m_connectionMap).m_hashClass,&pNVar24->m_key);
-            uVar19 = (this->m_connectionMap).m_capacity;
-            uVar16 = (uVar19 - 1 & uVar16) + 1;
-            if (uVar16 < uVar19) {
+          pNVar24 = pNVar23->m_next;
+          if (pNVar24 == (Node *)0x0) {
+            uVar15 = bdAddrHandleRefWrapper::getHash
+                               (&(this->m_connectionMap).m_hashClass,&pNVar23->m_key);
+            uVar18 = (this->m_connectionMap).m_capacity;
+            uVar15 = (uVar18 - 1 & uVar15) + 1;
+            if (uVar15 < uVar18) {
               do {
-                pNVar25 = (this->m_connectionMap).m_map[uVar16];
-                if (pNVar25 != (Node *)0x0) goto LAB_143a7b86e;
-                uVar16 = uVar16 + 1;
-              } while (uVar16 < uVar19);
+                pNVar24 = (this->m_connectionMap).m_map[uVar15];
+                if (pNVar24 != (Node *)0x0) goto LAB_143a7b86e;
+                uVar15 = uVar15 + 1;
+              } while (uVar15 < uVar18);
             }
-            pNVar25 = (Node *)0x0;
+            pNVar24 = (Node *)0x0;
             LOCK();
             pbVar1 = &(this->m_connectionMap).m_numIterators;
             pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
             UNLOCK();
-            this_02.m_ptr = local_140.m_ptr;
+            this_01.m_ptr = local_140.m_ptr;
           }
 LAB_143a7b86e:
-          if ((bdLoopbackConnection *)this_02.m_ptr != (bdLoopbackConnection *)0x0) {
+          if ((bdLoopbackConnection *)this_01.m_ptr != (bdLoopbackConnection *)0x0) {
             LOCK();
-            plVar3 = &((bdLoopbackConnection *)this_02.m_ptr)->_padding_;
-            lVar9 = *plVar3;
+            plVar3 = &((bdLoopbackConnection *)this_01.m_ptr)->_padding_;
+            lVar8 = *plVar3;
             *(int *)plVar3 = (int)*plVar3 + -1;
             UNLOCK();
-            if ((int)lVar9 == 1) {
+            if ((int)lVar8 == 1) {
               (**(code **)(local_140.m_ptr)->_padding_)(local_140.m_ptr,1);
             }
           }
-          pNVar24 = pNVar25;
-          bVar14 = local_148;
-        } while (pNVar25 != (Node *)0x0);
+          pNVar23 = pNVar24;
+          bVar13 = local_148;
+        } while (pNVar24 != (Node *)0x0);
         while (local_120 != 0) {
-          bVar26 = local_120 != 0;
-          bdHandleAssert(bVar26,"getSize() > 0",
+          expr = local_120 != 0;
+          bdHandleAssert(expr,"getSize() > 0",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                          ,"bdQueue<class bdReference<class bdConnection> >::peek",0x19,
                          "bdQueue::dequeue, queue empty, can\'t peek.");
-          uVar10 = local_130._0_8_;
+          uVar9 = local_130._0_8_;
           bdHandleAssert((Node *)local_130._0_8_ != (Node *)0x0,"m_head != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                          ,"bdLinkedList<class bdReference<class bdConnection> >::getHead",0x42,
                          "bdLinkedList::GetHead, list is empty so has no head.");
-          pbVar21 = ((bdReference<bdConnection> *)uVar10)->m_ptr;
-          if (pbVar21 != (bdConnection *)0x0) {
+          pbVar20 = ((bdReference<bdConnection> *)uVar9)->m_ptr;
+          if (pbVar20 != (bdConnection *)0x0) {
             LOCK();
-            *(int *)&pbVar21->_padding_ = (int)pbVar21->_padding_ + 1;
+            *(int *)&pbVar20->_padding_ = (int)pbVar20->_padding_ + 1;
             UNLOCK();
           }
-          local_100 = pbVar21;
-          pbVar18 = bdConnection::getAddressHandle(pbVar21);
-          local_138.m_ptr = pbVar18->m_ptr;
+          local_100 = pbVar20;
+          pbVar17 = bdConnection::getAddressHandle(pbVar20);
+          local_138.m_ptr = pbVar17->m_ptr;
           if (local_138.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             *(int *)&(local_138.m_ptr)->_padding_ = (int)(local_138.m_ptr)->_padding_ + 1;
             UNLOCK();
-            pbVar21 = local_100;
+            pbVar20 = local_100;
           }
-          (**(code **)(pbVar21->_padding_ + 0x40))(pbVar21);
+          (**(code **)(pbVar20->_padding_ + 0x40))(pbVar20);
           local_d8 = local_138.m_ptr;
           if (local_138.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             *(int *)&(local_138.m_ptr)->_padding_ = (int)(local_138.m_ptr)->_padding_ + 1;
             UNLOCK();
           }
-          this_01 = bdAddrHandleRefWrapper::bdAddrHandleRefWrapper
-                              (&local_f0,(bdAddrHandle *)&local_d8);
+          addr = bdAddrHandleRefWrapper::bdAddrHandleRefWrapper(&local_f0,(bdAddrHandle *)&local_d8)
+          ;
           bdHandleAssert((this->m_connectionMap).m_numIterators.m_value == (atomic<unsigned_int>)0x0
                          ,"(m_numIterators == 0)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -851,74 +851,74 @@ LAB_143a7b86e:
                          ,0xa5,
                          "bdHashMap::remove, another iterator is being held while removing from hashmap"
                         );
-          uVar19 = bdAddrHandleRefWrapper::getHash(&(this->m_connectionMap).m_hashClass,this_01);
-          uVar19 = (this->m_connectionMap).m_capacity - 1 & uVar19;
-          pNVar25 = (this->m_connectionMap).m_map[uVar19];
-          pNVar24 = (Node *)0x0;
-          while (pNVar8 = pNVar25, pNVar8 != (Node *)0x0) {
-            bVar12 = bdAddrHandleRefWrapper::operator==(this_01,&pNVar8->m_key);
-            if (bVar12) {
-              if (pNVar24 == (Node *)0x0) {
-                (this->m_connectionMap).m_map[uVar19] = pNVar8->m_next;
+          uVar18 = bdAddrHandleRefWrapper::getHash(&(this->m_connectionMap).m_hashClass,addr);
+          uVar18 = (this->m_connectionMap).m_capacity - 1 & uVar18;
+          pNVar24 = (this->m_connectionMap).m_map[uVar18];
+          pNVar23 = (Node *)0x0;
+          while (p = pNVar24, p != (Node *)0x0) {
+            bVar11 = bdAddrHandleRefWrapper::operator==(addr,&p->m_key);
+            if (bVar11) {
+              if (pNVar23 == (Node *)0x0) {
+                (this->m_connectionMap).m_map[uVar18] = p->m_next;
               }
               else {
-                pNVar24->m_next = pNVar8->m_next;
+                pNVar23->m_next = p->m_next;
               }
-              pbVar7 = (pNVar8->m_key).m_handle.m_ptr;
+              pbVar7 = (p->m_key).m_handle.m_ptr;
               if (pbVar7 != (bdAddrHandle *)0x0) {
                 LOCK();
                 plVar3 = &pbVar7->_padding_;
-                lVar9 = *plVar3;
+                lVar8 = *plVar3;
                 *(int *)plVar3 = (int)*plVar3 + -1;
                 UNLOCK();
-                if ((int)lVar9 == 1) {
-                  pbVar7 = (pNVar8->m_key).m_handle.m_ptr;
+                if ((int)lVar8 == 1) {
+                  pbVar7 = (p->m_key).m_handle.m_ptr;
                   if (pbVar7 != (bdAddrHandle *)0x0) {
                     (**(code **)pbVar7->_padding_)(pbVar7,1);
                   }
-                  (pNVar8->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
+                  (p->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
                 }
               }
-              pbVar21 = (pNVar8->m_data).m_ptr;
-              if (pbVar21 != (bdConnection *)0x0) {
+              pbVar20 = (p->m_data).m_ptr;
+              if (pbVar20 != (bdConnection *)0x0) {
                 LOCK();
-                plVar3 = &pbVar21->_padding_;
-                lVar9 = *plVar3;
+                plVar3 = &pbVar20->_padding_;
+                lVar8 = *plVar3;
                 *(int *)plVar3 = (int)*plVar3 + -1;
                 UNLOCK();
-                if ((int)lVar9 == 1) {
-                  pbVar21 = (pNVar8->m_data).m_ptr;
-                  if (pbVar21 != (bdConnection *)0x0) {
-                    (**(code **)pbVar21->_padding_)(pbVar21,1);
+                if ((int)lVar8 == 1) {
+                  pbVar20 = (p->m_data).m_ptr;
+                  if (pbVar20 != (bdConnection *)0x0) {
+                    (**(code **)pbVar20->_padding_)(pbVar20,1);
                   }
-                  (pNVar8->m_data).m_ptr = (bdConnection *)0x0;
+                  (p->m_data).m_ptr = (bdConnection *)0x0;
                 }
               }
-              bdMemory::deallocate(pNVar8);
+              bdMemory::deallocate(p);
               (this->m_connectionMap).m_size = (this->m_connectionMap).m_size - 1;
-              bVar12 = true;
+              bVar11 = true;
               goto LAB_143a7ba0c;
             }
-            pNVar24 = pNVar8;
-            pNVar25 = pNVar8->m_next;
+            pNVar23 = p;
+            pNVar24 = p->m_next;
           }
-          bVar12 = false;
+          bVar11 = false;
 LAB_143a7ba0c:
           if (local_f0.m_handle.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             plVar3 = (longlong *)((longlong)local_f0.m_handle.m_ptr + 8);
-            iVar15 = *(int *)plVar3;
+            iVar14 = *(int *)plVar3;
             *(int *)plVar3 = *(int *)plVar3 + -1;
             UNLOCK();
-            if (iVar15 == 1) {
+            if (iVar14 == 1) {
               if (local_f0.m_handle.m_ptr != (bdAddrHandle *)0x0) {
                 (*(code *)**(undefined8 **)local_f0.m_handle.m_ptr)(local_f0.m_handle.m_ptr,1);
               }
               local_f0.m_handle.m_ptr = (bdReference<bdAddrHandle>)(bdAddrHandle *)0x0;
             }
           }
-          local_148 = bVar14;
-          if (!bVar12) {
+          local_148 = bVar13;
+          if (!bVar11) {
             bdAddressMap::addrToString(&local_138,local_68,0x16);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
@@ -926,8 +926,8 @@ LAB_143a7ba0c:
                          "Failed to remove addr [%s] from connection map");
             local_148 = false;
           }
-          cVar13 = (**(code **)(this->m_socket->_padding_ + 0x38))(this->m_socket,&local_138);
-          if (cVar13 == '\0') {
+          cVar12 = (**(code **)(this->m_socket->_padding_ + 0x38))(this->m_socket,&local_138);
+          if (cVar12 == '\0') {
             bdAddressMap::addrToString(&local_138,local_50,0x16);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
@@ -935,44 +935,44 @@ LAB_143a7ba0c:
                          "Failed to disconnect secure association for addr [%s]");
             local_148 = false;
           }
-          bdHandleAssert(bVar26,"getSize() > 0",
+          bdHandleAssert(expr,"getSize() > 0",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                          ,"bdQueue<class bdReference<class bdConnection> >::dequeue",0x12,
                          "bdQueue::dequeue, queue empty, can\'t dequeue.");
-          uVar10 = local_130._0_8_;
+          uVar9 = local_130._0_8_;
           ppNVar4 = (Node **)(local_130._0_8_ + 8);
-          pNVar22 = *ppNVar4;
-          local_130._0_8_ = pNVar22;
-          auVar11 = *(undefined1 (*) [16])ppNVar4;
-          if (uVar10 != local_130._8_8_) {
-            pNVar22->m_prev = *(Node **)(uVar10 + 0x10);
-            auVar11 = local_130;
+          pNVar21 = *ppNVar4;
+          local_130._0_8_ = pNVar21;
+          auVar10 = *(undefined1 (*) [16])ppNVar4;
+          if (uVar9 != local_130._8_8_) {
+            pNVar21->m_prev = *(Node **)(uVar9 + 0x10);
+            auVar10 = local_130;
           }
-          local_130 = auVar11;
-          pbVar21 = ((bdReference<bdConnection> *)uVar10)->m_ptr;
-          if (pbVar21 != (bdConnection *)0x0) {
+          local_130 = auVar10;
+          pbVar20 = ((bdReference<bdConnection> *)uVar9)->m_ptr;
+          if (pbVar20 != (bdConnection *)0x0) {
             LOCK();
-            plVar3 = &pbVar21->_padding_;
-            lVar9 = *plVar3;
+            plVar3 = &pbVar20->_padding_;
+            lVar8 = *plVar3;
             *(int *)plVar3 = (int)*plVar3 + -1;
             UNLOCK();
-            if ((int)lVar9 == 1) {
-              pbVar21 = ((bdReference<bdConnection> *)uVar10)->m_ptr;
-              if (pbVar21 != (bdConnection *)0x0) {
-                (**(code **)pbVar21->_padding_)(pbVar21,1);
+            if ((int)lVar8 == 1) {
+              pbVar20 = ((bdReference<bdConnection> *)uVar9)->m_ptr;
+              if (pbVar20 != (bdConnection *)0x0) {
+                (**(code **)pbVar20->_padding_)(pbVar20,1);
               }
-              ((bdReference<bdConnection> *)uVar10)->m_ptr = (bdConnection *)0x0;
+              ((bdReference<bdConnection> *)uVar9)->m_ptr = (bdConnection *)0x0;
             }
           }
-          bdMemory::deallocate((void *)uVar10);
+          bdMemory::deallocate((void *)uVar9);
           local_120 = local_120 - 1;
           if (local_138.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             plVar3 = &(local_138.m_ptr)->_padding_;
-            lVar9 = *plVar3;
+            lVar8 = *plVar3;
             *(int *)plVar3 = (int)*plVar3 + -1;
             UNLOCK();
-            if ((int)lVar9 == 1) {
+            if ((int)lVar8 == 1) {
               if (local_138.m_ptr != (bdAddrHandle *)0x0) {
                 (**(code **)(local_138.m_ptr)->_padding_)(local_138.m_ptr,1);
               }
@@ -981,11 +981,11 @@ LAB_143a7ba0c:
           }
           LOCK();
           plVar3 = &local_100->_padding_;
-          lVar9 = *plVar3;
+          lVar8 = *plVar3;
           *(int *)plVar3 = (int)*plVar3 + -1;
           UNLOCK();
-          bVar14 = local_148;
-          if ((int)lVar9 == 1) {
+          bVar13 = local_148;
+          if ((int)lVar8 == 1) {
             (**(code **)local_100->_padding_)(local_100,1);
           }
         }
@@ -993,9 +993,9 @@ LAB_143a7ba0c:
     }
     if ((this->m_status == BD_CONNECTION_STORE_SHUTTING_DOWN) &&
        (((this->m_connectionMap).m_size == 0 ||
-        (fVar27 = bdStopwatch::getElapsedTimeInSeconds(&this->m_shutdownTimer),
-        (this->m_config).m_maxShutdownDuration < fVar27)))) {
-      bVar14 = startShutdown(this,BD_CONNECTION_STORE_SHUTDOWN_IMMEDIATE);
+        (fVar25 = bdStopwatch::getElapsedTimeInSeconds(&this->m_shutdownTimer),
+        (this->m_config).m_maxShutdownDuration < fVar25)))) {
+      bVar13 = startShutdown(this,BD_CONNECTION_STORE_SHUTDOWN_IMMEDIATE);
     }
     bdLinkedList<bdReference<bdConnection>_>::~bdLinkedList<bdReference<bdConnection>_>
               ((bdLinkedList<bdReference<bdConnection>_> *)local_130);
@@ -1007,7 +1007,7 @@ LAB_143a7ba0c:
                  "Cannot call flushAll unless class is initialized.");
   }
   bdMutex::unlock(local_c8);
-  return bVar14;
+  return bVar13;
 }
 
 
@@ -1016,7 +1016,7 @@ LAB_143a7ba0c:
 bool __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::get
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          bdAddrHandleRefWrapper *param_1,bdReference<bdConnection> *param_2)
+          bdAddrHandleRefWrapper *key,bdReference<bdConnection> *value)
 
 {
   longlong *plVar1;
@@ -1027,10 +1027,10 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
   uint uVar6;
   
   if (this->m_size != 0) {
-    uVar6 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,param_1);
+    uVar6 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,key);
     for (pNVar2 = this->m_map[this->m_capacity - 1 & uVar6]; pNVar2 != (Node *)0x0;
         pNVar2 = pNVar2->m_next) {
-      bVar5 = bdAddrHandleRefWrapper::operator==(param_1,&pNVar2->m_key);
+      bVar5 = bdAddrHandleRefWrapper::operator==(key,&pNVar2->m_key);
       if (bVar5) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1039,19 +1039,19 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
         if (pNVar2 == (Node *)0x0) {
           return false;
         }
-        if (pNVar2 != (Node *)param_2) {
-          if (param_2->m_ptr != (bdConnection *)0x0) {
+        if (pNVar2 != (Node *)value) {
+          if (value->m_ptr != (bdConnection *)0x0) {
             LOCK();
-            plVar1 = &param_2->m_ptr->_padding_;
+            plVar1 = &value->m_ptr->_padding_;
             lVar4 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if (((int)lVar4 == 1) && (pbVar3 = param_2->m_ptr, pbVar3 != (bdConnection *)0x0)) {
+            if (((int)lVar4 == 1) && (pbVar3 = value->m_ptr, pbVar3 != (bdConnection *)0x0)) {
               (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
           }
           pbVar3 = (pNVar2->m_data).m_ptr;
-          param_2->m_ptr = pbVar3;
+          value->m_ptr = pbVar3;
           if (pbVar3 != (bdConnection *)0x0) {
             LOCK();
             *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
@@ -1083,7 +1083,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 bool __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::put
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          bdAddrHandleRefWrapper *param_1,bdReference<bdConnection> *param_2)
+          bdAddrHandleRefWrapper *key,bdReference<bdConnection> *value)
 
 {
   Node *pNVar1;
@@ -1101,7 +1101,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
                  ,
                  "bdHashMap<class bdAddrHandleRefWrapper,class bdReference<class bdConnection>,class bdAddrHandleRefWrapper>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar5 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,param_1);
+  uVar5 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,key);
   uVar8 = (ulonglong)(this->m_capacity - 1 & uVar5);
   pNVar6 = this->m_map[uVar8];
   while( true ) {
@@ -1119,14 +1119,14 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
       }
       else {
         pNVar1 = this->m_map[uVar8];
-        pbVar2 = param_2->m_ptr;
+        pbVar2 = value->m_ptr;
         (pNVar6->m_data).m_ptr = pbVar2;
         if (pbVar2 != (bdConnection *)0x0) {
           LOCK();
           *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
           UNLOCK();
         }
-        pbVar3 = (param_1->m_handle).m_ptr;
+        pbVar3 = (key->m_handle).m_ptr;
         (pNVar6->m_key).m_handle.m_ptr = pbVar3;
         if (pbVar3 != (bdAddrHandle *)0x0) {
           LOCK();
@@ -1138,7 +1138,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
       this->m_map[uVar8] = pNVar6;
       return true;
     }
-    bVar4 = bdAddrHandleRefWrapper::operator==(param_1,&pNVar6->m_key);
+    bVar4 = bdAddrHandleRefWrapper::operator==(key,&pNVar6->m_key);
     if (bVar4) break;
     pNVar6 = pNVar6->m_next;
   }
@@ -1151,7 +1151,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 bool __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::remove
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          bdAddrHandleRefWrapper *param_1)
+          bdAddrHandleRefWrapper *key)
 
 {
   Node *this_00;
@@ -1167,7 +1167,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
                  "bdHashMap<class bdAddrHandleRefWrapper,class bdReference<class bdConnection>,class bdAddrHandleRefWrapper>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar4 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,param_1);
+  uVar4 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,key);
   uVar4 = this->m_capacity - 1 & uVar4;
   pNVar2 = this->m_map[uVar4];
   pNVar1 = (Node *)0x0;
@@ -1176,7 +1176,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdAddrHandleRefWrapper::operator==(param_1,&this_00->m_key);
+    bVar3 = bdAddrHandleRefWrapper::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -1196,14 +1196,14 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 // 143A79BB0  reference_cast<bdLoopbackConnection,bdConnection>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
 bdLoopbackConnection * __cdecl
-reference_cast<bdLoopbackConnection,bdConnection>(bdReference<bdConnection> param_1)
+reference_cast<bdLoopbackConnection,bdConnection>(bdReference<bdConnection> referenceClass)
 
 {
   longlong *plVar1;
   bdLoopbackConnection *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdLoopbackConnection *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdLoopbackConnection *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdLoopbackConnection *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -1211,10 +1211,10 @@ reference_cast<bdLoopbackConnection,bdConnection>(bdReference<bdConnection> para
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -1234,16 +1234,16 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
   uint uVar3;
   bool bVar4;
   char cVar5;
-  uint uVar6;
-  Status SVar7;
-  int iVar8;
-  bdReference<bdAddrHandle> *pbVar9;
+  uint bufferSize;
+  Status SVar6;
+  int iVar7;
+  bdReference<bdAddrHandle> *pbVar8;
   bdAddr *this_00;
   bdUnicastConnection *this_01;
   bdReference<bdConnection> this_02;
   bdMutex *this_03;
+  bool bVar9;
   bool bVar10;
-  bool bVar11;
   undefined1 auStackY_808 [32];
   uint local_7c4;
   bdReference<bdAddrHandle> local_7c0;
@@ -1268,17 +1268,17 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
   this_03 = &this->m_mutex;
   local_780 = this_03;
   bdMutex::lock(this_03);
-  bVar10 = true;
+  bVar9 = true;
   if (this->m_status - BD_CONNECTION_STORE_INITIALIZED < 2) {
     local_7c4 = 0;
     do {
       local_7c0.m_ptr = (bdAddrHandle *)0x0;
-      uVar6 = (**(code **)(this->m_socket->_padding_ + 0x70))
-                        (this->m_socket,&local_7c0,local_548,0x508);
-      bVar11 = 0 < (int)uVar6;
-      if ((int)uVar6 < 0) {
-        bVar11 = false;
-        switch(uVar6) {
+      bufferSize = (**(code **)(this->m_socket->_padding_ + 0x70))
+                             (this->m_socket,&local_7c0,local_548,0x508);
+      bVar10 = 0 < (int)bufferSize;
+      if ((int)bufferSize < 0) {
+        bVar10 = false;
+        switch(bufferSize) {
         case 0xfffffff3:
         case 0xfffffff4:
         case 0xfffffff5:
@@ -1294,14 +1294,14 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                        ,"bdConnectionStore::receiveAll",0x130,
                        "Encountered error: %i while receiving from the socket router ");
-          bVar10 = false;
+          bVar9 = false;
           break;
         case 0xfffffffb:
+          bVar9 = true;
           bVar10 = true;
-          bVar11 = true;
           break;
         case 0xfffffffe:
-          bVar10 = true;
+          bVar9 = true;
         }
       }
       else {
@@ -1327,7 +1327,7 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
           this_02.m_ptr = local_7b0.m_ptr;
           if (((bVar4) && (local_7b0.m_ptr != (bdConnection *)0x0)) &&
              (cVar5 = (**(code **)((local_7b0.m_ptr)->_padding_ + 8))
-                                (local_7b0.m_ptr,local_548,uVar6), cVar5 != '\0')) {
+                                (local_7b0.m_ptr,local_548,bufferSize), cVar5 != '\0')) {
             bVar4 = true;
           }
           else {
@@ -1337,11 +1337,11 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
           if (local_7a8.m_handle.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             plVar1 = (longlong *)((longlong)local_7a8.m_handle.m_ptr + 8);
-            iVar8 = *(int *)plVar1;
+            iVar7 = *(int *)plVar1;
             *(int *)plVar1 = *(int *)plVar1 + -1;
             UNLOCK();
             this_02.m_ptr = local_7b0.m_ptr;
-            if (iVar8 == 1) {
+            if (iVar7 == 1) {
               if (local_7a8.m_handle.m_ptr != (bdAddrHandle *)0x0) {
                 (*(code *)**(undefined8 **)local_7a8.m_handle.m_ptr)(local_7a8.m_handle.m_ptr,1);
               }
@@ -1350,8 +1350,8 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
             }
           }
           if (bVar4) {
-            pbVar9 = bdConnection::getAddressHandle(this_02.m_ptr);
-            this_00 = bdAddrHandle::getRealAddr(pbVar9->m_ptr,&local_5e8);
+            pbVar8 = bdConnection::getAddressHandle(this_02.m_ptr);
+            this_00 = bdAddrHandle::getRealAddr(pbVar8->m_ptr,&local_5e8);
             bVar4 = bdSockAddr::isValid(&this_00->m_address);
             if (!bVar4) {
               bdConnection::setAddressHandle(this_02.m_ptr,&local_7c0);
@@ -1361,10 +1361,10 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
             bdUnicastConnection::bdUnicastConnection
                       (&local_768,this->m_addrMap,(this->m_config).m_acceptOutOfOrder);
             bdConnection::setAddressHandle((bdConnection *)&local_768,&local_7c0);
-            bVar4 = bdUnicastConnection::receive(&local_768,local_548,uVar6);
+            bVar4 = bdUnicastConnection::receive(&local_768,local_548,bufferSize);
             if (bVar4) {
-              SVar7 = bdUnicastConnection::getStatus(&local_768);
-              if (SVar7 == BD_CONNECTED) {
+              SVar6 = bdUnicastConnection::getStatus(&local_768);
+              if (SVar6 == BD_CONNECTED) {
                 local_770 = bdMemory::allocate(0x180);
                 if (local_770 == (bdUnicastConnection *)0x0) {
                   this_01 = (bdUnicastConnection *)0x0;
@@ -1381,9 +1381,9 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
                 }
                 local_788.m_ptr = (bdConnection *)this_01;
                 bdConnection::setAddressHandle((bdConnection *)this_01,&local_7c0);
-                cVar5 = (**(code **)(this_01->_padding_ + 8))(this_01,local_548,uVar6);
+                cVar5 = (**(code **)(this_01->_padding_ + 8))(this_01,local_548,bufferSize);
                 if ((cVar5 != '\0') &&
-                   (iVar8 = (**(code **)(this_01->_padding_ + 0x28))(this_01), iVar8 == 2)) {
+                   (iVar7 = (**(code **)(this_01->_padding_ + 0x28))(this_01), iVar7 == 2)) {
                   local_790 = local_7c0.m_ptr;
                   if (local_7c0.m_ptr != (bdAddrHandle *)0x0) {
                     LOCK();
@@ -1397,10 +1397,10 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
                   if (local_7a0.m_handle.m_ptr != (bdAddrHandle *)0x0) {
                     LOCK();
                     plVar1 = (longlong *)((longlong)local_7a0.m_handle.m_ptr + 8);
-                    iVar8 = *(int *)plVar1;
+                    iVar7 = *(int *)plVar1;
                     *(int *)plVar1 = *(int *)plVar1 + -1;
                     UNLOCK();
-                    if (iVar8 == 1) {
+                    if (iVar7 == 1) {
                       if (local_7a0.m_handle.m_ptr != (bdAddrHandle *)0x0) {
                         (*(code *)**(undefined8 **)local_7a0.m_handle.m_ptr)
                                   (local_7a0.m_handle.m_ptr,1);
@@ -1431,7 +1431,7 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
               }
             }
             else {
-              bVar10 = false;
+              bVar9 = false;
             }
             bdUnicastConnection::~bdUnicastConnection(&local_768);
           }
@@ -1458,19 +1458,19 @@ bool __thiscall bdConnectionStore::receiveAll(bdConnectionStore *this)
         }
       }
       this_03 = local_780;
-    } while ((bVar11) &&
-            (bVar11 = local_7c4 < (this->m_config).m_maxReceiveIterations, local_7c4 = local_7c4 + 1
-            , bVar11));
+    } while ((bVar10) &&
+            (bVar10 = local_7c4 < (this->m_config).m_maxReceiveIterations, local_7c4 = local_7c4 + 1
+            , bVar10));
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                  ,"bdConnectionStore::receiveAll",0x19e,
                  "Cannot call receiveAll unless class is initialized.");
-    bVar10 = false;
+    bVar9 = false;
   }
   bdMutex::unlock(this_03);
-  return bVar10;
+  return bVar9;
 }
 
 
@@ -1513,7 +1513,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 void * __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::getIterator
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          bdAddrHandleRefWrapper *param_1)
+          bdAddrHandleRefWrapper *key)
 
 {
   Node *pNVar1;
@@ -1521,10 +1521,10 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,param_1);
+    uVar3 = bdAddrHandleRefWrapper::getHash(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdAddrHandleRefWrapper::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdAddrHandleRefWrapper::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1543,10 +1543,10 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 void __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::releaseIterator
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          void *param_1)
+          void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1568,32 +1568,32 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 void __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::next
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          void **param_1)
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
   uVar3 = bdAddrHandleRefWrapper::getHash
-                    (&this->m_hashClass,(bdAddrHandleRefWrapper *)((longlong)*param_1 + 8));
+                    (&this->m_hashClass,(bdAddrHandleRefWrapper *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -1623,7 +1623,7 @@ void __thiscall bdConnectionStore::dispatchAll(bdConnectionStore *this)
   Node **ppNVar15;
   Node *pNVar16;
   ulonglong uVar17;
-  bool bVar18;
+  bool expr;
   longlong local_res8;
   bdMutex *local_res10;
   longlong *local_50;
@@ -1767,9 +1767,9 @@ LAB_143a7ad93:
     uVar14 = 0;
     plVar9 = plVar13;
     if ((int)uVar17 != 0) {
-      bVar18 = (int)uVar17 != 0;
+      expr = (int)uVar17 != 0;
       do {
-        bdHandleAssert(bVar18,"rangeCheck(i)",
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdReference<class bdConnection> >::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
@@ -1783,7 +1783,7 @@ LAB_143a7ad93:
         bdDispatcher::process(&this->m_dispatcher,(bdConnection *)&local_res8);
         uVar14 = uVar14 + 1;
         plVar13 = plVar13 + 1;
-        bVar18 = true;
+        expr = true;
         plVar9 = local_50;
       } while (uVar14 < (uint)uVar17);
     }
@@ -1819,7 +1819,7 @@ LAB_143a7ad93:
 // 143A7D3A0  startShutdown  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstore.cpp:442)
 
 bool __thiscall
-bdConnectionStore::startShutdown(bdConnectionStore *this,bdConnectionStoreShutdownType param_1)
+bdConnectionStore::startShutdown(bdConnectionStore *this,bdConnectionStoreShutdownType shutdownType)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -1831,16 +1831,16 @@ bdConnectionStore::startShutdown(bdConnectionStore *this,bdConnectionStoreShutdo
   Node *pNVar7;
   Node *pNVar8;
   uint uVar9;
-  char *pcVar10;
+  char *format;
   
   bVar3 = this->m_status;
   if (bVar3 == BD_CONNECTION_STORE_UNINITIALIZED) {
-    pcVar10 = "Class is uninitialized, nothing for shutdown to do.";
+    format = "Class is uninitialized, nothing for shutdown to do.";
     uVar9 = 499;
   }
   else {
-    if (param_1 != BD_CONNECTION_STORE_SHUTDOWN_ELEGANT) {
-      if (param_1 != BD_CONNECTION_STORE_SHUTDOWN_IMMEDIATE) {
+    if (shutdownType != BD_CONNECTION_STORE_SHUTDOWN_ELEGANT) {
+      if (shutdownType != BD_CONNECTION_STORE_SHUTDOWN_IMMEDIATE) {
         return false;
       }
       pNVar7 = bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::
@@ -1946,12 +1946,12 @@ LAB_143a7d593:
     if (bVar3 != BD_CONNECTION_STORE_SHUTTING_DOWN) {
       return false;
     }
-    pcVar10 = "Already shutting down; Shutdown call ignored.";
+    format = "Already shutting down; Shutdown call ignored.";
     uVar9 = 0x1d6;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
-               ,"bdConnectionStore::startShutdown",uVar9,pcVar10);
+               ,"bdConnectionStore::startShutdown",uVar9,format);
   return false;
 }
 
@@ -1961,13 +1961,13 @@ LAB_143a7d593:
 void __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::createMap
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          uint param_1,float param_2)
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -1976,10 +1976,10 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -1991,20 +1991,20 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 
 uint __cdecl
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::getNextCapacity
-          (uint param_1)
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -2015,7 +2015,7 @@ bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrappe
 
 bdReference<bdConnection> __thiscall
 bdConnectionStore::create
-          (bdConnectionStore *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2)
+          (bdConnectionStore *this,bdReference<bdCommonAddr> addr,bdSecurityID *secID)
 
 {
   bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this_00;
@@ -2028,15 +2028,15 @@ bdConnectionStore::create
   bool bVar7;
   char cVar8;
   bool bVar9;
-  bdUnicastConnection *pbVar10;
-  bdLogMessageType bVar11;
-  char *pcVar12;
+  bdUnicastConnection *p;
+  bdLogMessageType type;
+  char *baseChannel;
   bdSecurityID *in_R9;
   bdReference<bdAddrHandle> local_res8;
   bdCommonAddr *local_res10;
   bdSecurityID *local_res18;
-  uint uVar13;
-  char *pcVar14;
+  uint line;
+  char *format;
   bdAddrHandleRefWrapper local_a0;
   bdAddrHandleRefWrapper local_98;
   bdAddrHandleRefWrapper local_90;
@@ -2051,14 +2051,14 @@ bdConnectionStore::create
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  pbVar10 = (bdUnicastConnection *)0x0;
+  p = (bdUnicastConnection *)0x0;
   local_50 = &this->m_mutex;
-  local_res10 = param_1.m_ptr;
-  local_res18 = param_2;
+  local_res10 = addr.m_ptr;
+  local_res18 = secID;
   bdMutex::lock(local_50);
-  (param_1.m_ptr)->_padding_ = 0;
+  (addr.m_ptr)->_padding_ = 0;
   if (this->m_status == BD_CONNECTION_STORE_INITIALIZED) {
-    lVar4 = *(longlong *)param_2->ab;
+    lVar4 = *(longlong *)secID->ab;
     if (lVar4 != 0) {
       local_res8.m_ptr = (bdAddrHandle *)0x0;
       pbVar5 = this->m_addrMap;
@@ -2083,7 +2083,7 @@ bdConnectionStore::create
         }
         bdAddrHandleRefWrapper::bdAddrHandleRefWrapper(&local_a0,(bdAddrHandle *)&local_88);
         bVar7 = bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::
-                get(this_00,&local_a0,(bdReference<bdConnection> *)param_1.m_ptr);
+                get(this_00,&local_a0,(bdReference<bdConnection> *)addr.m_ptr);
         if (local_a0.m_handle.m_ptr != (bdAddrHandle *)0x0) {
           LOCK();
           plVar1 = (longlong *)((longlong)local_a0.m_handle.m_ptr + 8);
@@ -2099,7 +2099,7 @@ bdConnectionStore::create
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                        ,"bdConnectionStore::create",0x20f,"a connection already exists to host.");
         }
-        else if (*(char *)(*(longlong *)param_2->ab + 0x3b0) == '\0') {
+        else if (*(char *)(*(longlong *)secID->ab + 0x3b0) == '\0') {
           bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connectionstore",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                        ,"bdConnectionStore::create",0x220,"Creating new unicast connection.");
@@ -2107,18 +2107,18 @@ bdConnectionStore::create
           if (local_68 != (bdUnicastConnection *)0x0) {
             bVar7 = (this->m_config).m_acceptOutOfOrder;
             pbVar5 = this->m_addrMap;
-            local_78 = *(longlong *)param_2->ab;
+            local_78 = *(longlong *)secID->ab;
             if (local_78 != 0) {
               LOCK();
               *(int *)(local_78 + 8) = *(int *)(local_78 + 8) + 1;
               UNLOCK();
             }
-            pbVar10 = bdUnicastConnection::bdUnicastConnection
-                                (local_68,(bdCommonAddr *)&local_78,pbVar5,bVar7);
+            p = bdUnicastConnection::bdUnicastConnection
+                          (local_68,(bdCommonAddr *)&local_78,pbVar5,bVar7);
           }
           bdReference<bdConnection>::operator=
-                    ((bdReference<bdConnection> *)param_1.m_ptr,(bdConnection *)pbVar10);
-          bdConnection::setAddressHandle((bdConnection *)(param_1.m_ptr)->_padding_,&local_res8);
+                    ((bdReference<bdConnection> *)addr.m_ptr,(bdConnection *)p);
+          bdConnection::setAddressHandle((bdConnection *)(addr.m_ptr)->_padding_,&local_res8);
           cVar8 = (**(code **)(this->m_socket->_padding_ + 0x30))(this->m_socket,&local_res8);
           if (cVar8 == '\0') {
             bVar7 = false;
@@ -2135,7 +2135,7 @@ LAB_143a7a77d:
             bdAddrHandleRefWrapper::bdAddrHandleRefWrapper(&local_90,(bdAddrHandle *)&local_70);
             bVar7 = true;
             bVar9 = bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>
-                    ::put(this_00,&local_90,(bdReference<bdConnection> *)param_1.m_ptr);
+                    ::put(this_00,&local_90,(bdReference<bdConnection> *)addr.m_ptr);
             if (!bVar9) goto LAB_143a7a77d;
             bVar9 = true;
           }
@@ -2150,8 +2150,8 @@ LAB_143a7a77d:
             }
           }
           if (!bVar9) {
-            (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x38))();
-            (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x40))();
+            (**(code **)(*(longlong *)(addr.m_ptr)->_padding_ + 0x38))();
+            (**(code **)(*(longlong *)(addr.m_ptr)->_padding_ + 0x40))();
             goto LAB_143a7a812;
           }
         }
@@ -2161,19 +2161,19 @@ LAB_143a7a77d:
                        ,"bdConnectionStore::create",0x215,"Creating new loopback connection.");
           local_68 = bdMemory::allocate(0x50);
           if (local_68 != (bdUnicastConnection *)0x0) {
-            local_80 = *(longlong *)param_2->ab;
+            local_80 = *(longlong *)secID->ab;
             if (local_80 != 0) {
               LOCK();
               *(int *)(local_80 + 8) = *(int *)(local_80 + 8) + 1;
               UNLOCK();
             }
-            pbVar10 = (bdUnicastConnection *)
-                      bdLoopbackConnection::bdLoopbackConnection
-                                ((bdLoopbackConnection *)local_68,(bdCommonAddr *)&local_80);
+            p = (bdUnicastConnection *)
+                bdLoopbackConnection::bdLoopbackConnection
+                          ((bdLoopbackConnection *)local_68,(bdCommonAddr *)&local_80);
           }
           bdReference<bdConnection>::operator=
-                    ((bdReference<bdConnection> *)param_1.m_ptr,(bdConnection *)pbVar10);
-          bdConnection::setAddressHandle((bdConnection *)(param_1.m_ptr)->_padding_,&local_res8);
+                    ((bdReference<bdConnection> *)addr.m_ptr,(bdConnection *)p);
+          bdConnection::setAddressHandle((bdConnection *)(addr.m_ptr)->_padding_,&local_res8);
           local_58 = local_res8.m_ptr;
           if (local_res8.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
@@ -2182,7 +2182,7 @@ LAB_143a7a77d:
           }
           bdAddrHandleRefWrapper::bdAddrHandleRefWrapper(&local_98,(bdAddrHandle *)&local_58);
           bVar7 = bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>
-                  ::put(this_00,&local_98,(bdReference<bdConnection> *)param_1.m_ptr);
+                  ::put(this_00,&local_98,(bdReference<bdConnection> *)addr.m_ptr);
           if (local_98.m_handle.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
             plVar1 = (longlong *)((longlong)local_98.m_handle.m_ptr + 8);
@@ -2202,18 +2202,18 @@ LAB_143a7a77d:
                      ,"bdConnectionStore::create",0x233,
                      "Failed to create connection as addr handle retrieval failed.");
 LAB_143a7a812:
-        if ((param_1.m_ptr)->_padding_ != 0) {
+        if ((addr.m_ptr)->_padding_ != 0) {
           LOCK();
-          piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+          piVar2 = (int *)((addr.m_ptr)->_padding_ + 8);
           iVar3 = *piVar2;
           *piVar2 = *piVar2 + -1;
           UNLOCK();
           if ((iVar3 == 1) &&
-             (puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_, puVar6 != (undefined8 *)0x0)) {
+             (puVar6 = (undefined8 *)(addr.m_ptr)->_padding_, puVar6 != (undefined8 *)0x0)) {
             (**(code **)*puVar6)(puVar6,1);
           }
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addr.m_ptr)->_padding_ = 0;
       }
 LAB_143a7a87d:
       if (local_res8.m_ptr != (bdAddrHandle *)0x0) {
@@ -2228,37 +2228,37 @@ LAB_143a7a87d:
       }
       goto LAB_143a7a8e9;
     }
-    pcVar14 = "An invalid common addr ref used to create connection.";
-    uVar13 = 0x201;
-    pcVar12 = "err/";
-    bVar11 = BD_LOG_ERROR;
+    format = "An invalid common addr ref used to create connection.";
+    line = 0x201;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
   }
   else {
-    pcVar14 = "Cannot create a connection when store is not initialized.";
-    uVar13 = 0x23f;
-    pcVar12 = "warn/";
-    bVar11 = BD_LOG_WARNING;
+    format = "Cannot create a connection when store is not initialized.";
+    line = 0x23f;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
   }
-  bdLogMessage(bVar11,pcVar12,"bdConnection/connectionstore",
+  bdLogMessage(type,baseChannel,"bdConnection/connectionstore",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
-               ,"bdConnectionStore::create",uVar13,pcVar14);
+               ,"bdConnectionStore::create",line,format);
 LAB_143a7a8e9:
   bdMutex::unlock(local_50);
-  if (*(longlong *)param_2->ab != 0) {
+  if (*(longlong *)secID->ab != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)param_2->ab + 8);
+    piVar2 = (int *)(*(longlong *)secID->ab + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar6 = *(undefined8 **)param_2->ab;
+      puVar6 = *(undefined8 **)secID->ab;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      *(undefined8 *)param_2->ab = 0;
+      *(undefined8 *)secID->ab = 0;
     }
   }
-  return (bdReference<bdConnection>)(bdConnection *)param_1.m_ptr;
+  return (bdReference<bdConnection>)(bdConnection *)addr.m_ptr;
 }
 
 
@@ -2267,77 +2267,77 @@ LAB_143a7a8e9:
 void __thiscall
 bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper>::resize
           (bdHashMap<bdAddrHandleRefWrapper,bdReference<bdConnection>,bdAddrHandleRefWrapper> *this,
-          uint param_1)
+          uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdAddrHandle *pbVar5;
-  bdConnection *pbVar6;
-  Node *pNVar7;
-  longlong lVar8;
-  uint uVar9;
-  Node **ppNVar10;
-  ulonglong uVar11;
+  Node **p;
+  Node *pNVar3;
+  bdAddrHandle *pbVar4;
+  bdConnection *pbVar5;
+  Node *value;
+  longlong lVar6;
+  uint uVar7;
+  Node **ppNVar8;
+  ulonglong uVar9;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar9 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar9) {
-    this->m_capacity = uVar9;
-    this->m_threshold = (uint)(longlong)((float)uVar9 * this->m_loadFactor);
-    ppNVar10 = bdMemory::allocate((ulonglong)uVar9 * 8);
-    this->m_map = ppNVar10;
+  uVar7 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar7) {
+    this->m_capacity = uVar7;
+    this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
+    ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
+    this->m_map = ppNVar8;
     this->m_size = 0;
-    memset(ppNVar10,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar11 = (ulonglong)uVar2;
-      ppNVar10 = ppNVar3;
+      uVar9 = (ulonglong)uVar2;
+      ppNVar8 = p;
       do {
-        pNVar7 = *ppNVar10;
-        while (pNVar7 != (Node *)0x0) {
-          put(this,&pNVar7->m_key,&pNVar7->m_data);
-          pNVar4 = pNVar7->m_next;
-          pbVar5 = (pNVar7->m_key).m_handle.m_ptr;
-          if (pbVar5 != (bdAddrHandle *)0x0) {
+        value = *ppNVar8;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_key).m_handle.m_ptr;
+          if (pbVar4 != (bdAddrHandle *)0x0) {
+            LOCK();
+            plVar1 = &pbVar4->_padding_;
+            lVar6 = *plVar1;
+            *(int *)plVar1 = (int)*plVar1 + -1;
+            UNLOCK();
+            if ((int)lVar6 == 1) {
+              pbVar4 = (value->m_key).m_handle.m_ptr;
+              if (pbVar4 != (bdAddrHandle *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
+              }
+              (value->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
+            }
+          }
+          pbVar5 = (value->m_data).m_ptr;
+          if (pbVar5 != (bdConnection *)0x0) {
             LOCK();
             plVar1 = &pbVar5->_padding_;
-            lVar8 = *plVar1;
+            lVar6 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar5 = (pNVar7->m_key).m_handle.m_ptr;
-              if (pbVar5 != (bdAddrHandle *)0x0) {
+            if ((int)lVar6 == 1) {
+              pbVar5 = (value->m_data).m_ptr;
+              if (pbVar5 != (bdConnection *)0x0) {
                 (**(code **)pbVar5->_padding_)(pbVar5,1);
               }
-              (pNVar7->m_key).m_handle.m_ptr = (bdAddrHandle *)0x0;
+              (value->m_data).m_ptr = (bdConnection *)0x0;
             }
           }
-          pbVar6 = (pNVar7->m_data).m_ptr;
-          if (pbVar6 != (bdConnection *)0x0) {
-            LOCK();
-            plVar1 = &pbVar6->_padding_;
-            lVar8 = *plVar1;
-            *(int *)plVar1 = (int)*plVar1 + -1;
-            UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar6 = (pNVar7->m_data).m_ptr;
-              if (pbVar6 != (bdConnection *)0x0) {
-                (**(code **)pbVar6->_padding_)(pbVar6,1);
-              }
-              (pNVar7->m_data).m_ptr = (bdConnection *)0x0;
-            }
-          }
-          bdMemory::deallocate(pNVar7);
-          pNVar7 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar10 = ppNVar10 + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        ppNVar8 = ppNVar8 + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -2356,10 +2356,10 @@ bdConnectionStoreStatus __thiscall bdConnectionStore::getStatus(bdConnectionStor
 
 void __thiscall
 bdConnectionStore::registerDispatchInterceptor
-          (bdConnectionStore *this,bdDispatchInterceptor *param_1)
+          (bdConnectionStore *this,bdDispatchInterceptor *interceptor)
 
 {
-  bdDispatcher::registerInterceptor(&this->m_dispatcher,param_1);
+  bdDispatcher::registerInterceptor(&this->m_dispatcher,interceptor);
   return;
 }
 
@@ -2368,10 +2368,10 @@ bdConnectionStore::registerDispatchInterceptor
 
 void __thiscall
 bdConnectionStore::unregisterDispatchInterceptor
-          (bdConnectionStore *this,bdDispatchInterceptor *param_1)
+          (bdConnectionStore *this,bdDispatchInterceptor *interceptor)
 
 {
-  bdDispatcher::unregisterInterceptor(&this->m_dispatcher,param_1);
+  bdDispatcher::unregisterInterceptor(&this->m_dispatcher,interceptor);
   return;
 }
 
@@ -2381,7 +2381,7 @@ bdConnectionStore::unregisterDispatchInterceptor
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __thiscall bdConnectionStore::flush(bdConnectionStore *this,bdConnection *param_1)
+uint __thiscall bdConnectionStore::flush(bdConnectionStore *this,bdConnection *connection)
 
 {
   longlong *plVar1;
@@ -2393,8 +2393,8 @@ uint __thiscall bdConnectionStore::flush(bdConnectionStore *this,bdConnection *p
   int iVar7;
   bdReference<bdAddrHandle> *pbVar8;
   undefined1 auStackY_588 [32];
-  uint uVar9;
-  char *pcVar10;
+  uint line;
+  char *format;
   bdAddrHandle *local_540;
   undefined8 local_538;
   undefined1 local_528 [1280];
@@ -2402,11 +2402,11 @@ uint __thiscall bdConnectionStore::flush(bdConnectionStore *this,bdConnection *p
   
   local_538 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_588;
-  uVar6 = (**(code **)(param_1->_padding_ + 0x48))(param_1,local_528,0x4f6);
+  uVar6 = (**(code **)(connection->_padding_ + 0x48))(connection,local_528,0x4f6);
   if (uVar6 == 0) {
     return 0;
   }
-  pbVar8 = bdConnection::getAddressHandle(param_1);
+  pbVar8 = bdConnection::getAddressHandle(connection);
   pbVar2 = pbVar8->m_ptr;
   plVar1 = &pbVar2->_padding_;
   if (pbVar2 != (bdAddrHandle *)0x0) {
@@ -2428,25 +2428,25 @@ uint __thiscall bdConnectionStore::flush(bdConnectionStore *this,bdConnection *p
       bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connectionstore",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                    ,"bdConnectionStore::flush",0x26b,"Invalid address. Closing connection.");
-      (**(code **)(param_1->_padding_ + 0x40))(param_1);
+      (**(code **)(connection->_padding_ + 0x40))(connection);
     }
     else {
       if (iVar7 == -3) {
-        pcVar10 = "net subsystem error!";
-        uVar9 = 0x266;
+        format = "net subsystem error!";
+        line = 0x266;
       }
       else if (iVar7 == -2) {
-        pcVar10 = "would block.";
-        uVar9 = 0x278;
+        format = "would block.";
+        line = 0x278;
       }
       else {
         if (iVar7 != -1) goto LAB_143a7b206;
-        pcVar10 = "unknown error.";
-        uVar9 = 0x272;
+        format = "unknown error.";
+        line = 0x272;
       }
       bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
-                   ,"bdConnectionStore::flush",uVar9,pcVar10);
+                   ,"bdConnectionStore::flush",line,format);
     }
   }
 LAB_143a7b206:
@@ -2470,7 +2470,8 @@ LAB_143a7b206:
 
 uint __thiscall
 bdConnectionStore::prepareFlush
-          (bdConnectionStore *this,bdConnection *param_1,uchar *param_2,bdSocketRouterData *param_3)
+          (bdConnectionStore *this,bdConnection *connection,uchar *outData,
+          bdSocketRouterData *header)
 
 {
   longlong *plVar1;
@@ -2489,9 +2490,9 @@ bdConnectionStore::prepareFlush
   
   local_558 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_5a8;
-  uVar6 = (**(code **)(param_1->_padding_ + 0x48))(param_1,local_548,0x4f6);
+  uVar6 = (**(code **)(connection->_padding_ + 0x48))(connection,local_548,0x4f6);
   if (uVar6 != 0) {
-    pbVar8 = bdConnection::getAddressHandle(param_1);
+    pbVar8 = bdConnection::getAddressHandle(connection);
     pbVar2 = pbVar8->m_ptr;
     plVar1 = &pbVar2->_padding_;
     if (pbVar2 != (bdAddrHandle *)0x0) {
@@ -2531,43 +2532,44 @@ bdConnectionStore::prepareFlush
 
 uint __thiscall
 bdConnectionStore::flushPrepared
-          (bdConnectionStore *this,bdConnection *param_1,bdSocketRouterData *param_2,uint param_3)
+          (bdConnectionStore *this,bdConnection *connection,bdSocketRouterData *headers,
+          uint numHeaders)
 
 {
   int iVar1;
   uint local_res8 [8];
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(this->m_socket->_padding_ + 0x80))(this->m_socket,param_2,param_3,local_res8)
-  ;
+  iVar1 = (**(code **)(this->m_socket->_padding_ + 0x80))
+                    (this->m_socket,headers,numHeaders,local_res8);
   if (iVar1 < 0) {
     if (iVar1 != -7) {
       if (iVar1 == -3) {
-        pcVar3 = "net subsystem error!";
-        uVar2 = 0x2b9;
+        format = "net subsystem error!";
+        line = 0x2b9;
       }
       else if (iVar1 == -2) {
-        pcVar3 = "would block.";
-        uVar2 = 0x2cb;
+        format = "would block.";
+        line = 0x2cb;
       }
       else {
         if (iVar1 != -1) {
           return local_res8[0];
         }
-        pcVar3 = "unknown error.";
-        uVar2 = 0x2c5;
+        format = "unknown error.";
+        line = 0x2c5;
       }
       bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connectionstore",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
-                   ,"bdConnectionStore::flushPrepared",uVar2,pcVar3);
+                   ,"bdConnectionStore::flushPrepared",line,format);
       return local_res8[0];
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connectionstore",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnectionstore.cpp"
                  ,"bdConnectionStore::flushPrepared",0x2be,"Invalid address. Closing connection.");
-    (**(code **)(param_1->_padding_ + 0x40))(param_1);
+    (**(code **)(connection->_padding_ + 0x40))(connection);
   }
   return local_res8[0];
 }
@@ -2576,7 +2578,7 @@ bdConnectionStore::flushPrepared
 // 143A7D390  setConfig  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstore.cpp:748)
 
 void __thiscall
-bdConnectionStore::setConfig(bdConnectionStore *this,bdConnectionStoreConfig *param_1)
+bdConnectionStore::setConfig(bdConnectionStore *this,bdConnectionStoreConfig *config)
 
 {
   float fVar1;
@@ -2584,11 +2586,11 @@ bdConnectionStore::setConfig(bdConnectionStore *this,bdConnectionStoreConfig *pa
   bool bVar3;
   undefined3 uVar4;
   
-  fVar1 = param_1->m_maxShutdownDuration;
-  uVar2 = param_1->m_maxFlushIterations;
-  bVar3 = param_1->m_acceptOutOfOrder;
-  uVar4 = *(undefined3 *)&param_1->field_0xd;
-  (this->m_config).m_maxReceiveIterations = param_1->m_maxReceiveIterations;
+  fVar1 = config->m_maxShutdownDuration;
+  uVar2 = config->m_maxFlushIterations;
+  bVar3 = config->m_acceptOutOfOrder;
+  uVar4 = *(undefined3 *)&config->field_0xd;
+  (this->m_config).m_maxReceiveIterations = config->m_maxReceiveIterations;
   (this->m_config).m_maxShutdownDuration = fVar1;
   (this->m_config).m_maxFlushIterations = uVar2;
   (this->m_config).m_acceptOutOfOrder = bVar3;
@@ -2600,7 +2602,7 @@ bdConnectionStore::setConfig(bdConnectionStore *this,bdConnectionStoreConfig *pa
 // 143A7C2A0  getConfig  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstore.cpp:753)
 
 void __thiscall
-bdConnectionStore::getConfig(bdConnectionStore *this,bdConnectionStoreConfig *param_1)
+bdConnectionStore::getConfig(bdConnectionStore *this,bdConnectionStoreConfig *config)
 
 {
   float fVar1;
@@ -2612,11 +2614,11 @@ bdConnectionStore::getConfig(bdConnectionStore *this,bdConnectionStoreConfig *pa
   uVar2 = (this->m_config).m_maxFlushIterations;
   bVar3 = (this->m_config).m_acceptOutOfOrder;
   uVar4 = *(undefined3 *)&(this->m_config).field_0xd;
-  param_1->m_maxReceiveIterations = (this->m_config).m_maxReceiveIterations;
-  param_1->m_maxShutdownDuration = fVar1;
-  param_1->m_maxFlushIterations = uVar2;
-  param_1->m_acceptOutOfOrder = bVar3;
-  *(undefined3 *)&param_1->field_0xd = uVar4;
+  config->m_maxReceiveIterations = (this->m_config).m_maxReceiveIterations;
+  config->m_maxShutdownDuration = fVar1;
+  config->m_maxFlushIterations = uVar2;
+  config->m_acceptOutOfOrder = bVar3;
+  *(undefined3 *)&config->field_0xd = uVar4;
   return;
 }
 
@@ -2632,21 +2634,21 @@ bdQueue<bdReference<bdConnection>_>::~bdQueue<bdReference<bdConnection>_>
   Node *pNVar2;
   bdConnection *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = (this->m_list).m_head;
-  if (pNVar5 == (Node *)0x0) {
+  uVar5 = 0xfffffffffffffffe;
+  p = (this->m_list).m_head;
+  if (p == (Node *)0x0) {
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdConnection *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -2654,16 +2656,16 @@ bdQueue<bdReference<bdConnection>_>::~bdQueue<bdReference<bdConnection>_>
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdConnection *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdConnection *)0x0;
+          (p->m_data).m_ptr = (bdConnection *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       (this->m_list).m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;

@@ -9,15 +9,15 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MemFileCache_FlushWrite(scrContext_t *param_1,MemoryFile *param_2)
+void __cdecl Scr_MemFileCache_FlushWrite(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
+  ulong64 byteCount;
   
-  uVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (uVar1 != 0) {
-    MemFile_WriteData(param_2,uVar1,&param_1->m_readWriteGlob);
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (byteCount != 0) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
   }
   return;
 }
@@ -32,18 +32,18 @@ void __cdecl Scr_MemFileCache_FlushWrite(scrContext_t *param_1,MemoryFile *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MemFileCache_WriteByte(scrContext_t *param_1,uchar param_2,MemoryFile *param_3)
+void __cdecl Scr_MemFileCache_WriteByte(scrContext_t *scrContext,uchar b,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
+  ulong64 byteCount;
   
-  uVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (0x2800 < uVar1 + 1) {
-    MemFile_WriteData(param_3,uVar1,&param_1->m_readWriteGlob);
-    uVar1 = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (0x2800 < byteCount + 1) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    byteCount = 0;
   }
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar1] = param_2;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar1 + 1;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[byteCount] = b;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount + 1;
   return;
 }
 
@@ -57,18 +57,18 @@ void __cdecl Scr_MemFileCache_WriteByte(scrContext_t *param_1,uchar param_2,Memo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MemFileCache_WriteShort(scrContext_t *param_1,ushort param_2,MemoryFile *param_3)
+void __cdecl Scr_MemFileCache_WriteShort(scrContext_t *scrContext,ushort i,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
+  ulong64 byteCount;
   
-  uVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (0x2800 < uVar1 + 2) {
-    MemFile_WriteData(param_3,uVar1,&param_1->m_readWriteGlob);
-    uVar1 = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (0x2800 < byteCount + 2) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    byteCount = 0;
   }
-  *(ushort *)((param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar1) = param_2;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar1 + 2;
+  *(ushort *)((scrContext->m_readWriteGlob).m_srcMemFileWriteCache + byteCount) = i;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount + 2;
   return;
 }
 
@@ -83,43 +83,43 @@ void __cdecl Scr_MemFileCache_WriteShort(scrContext_t *param_1,ushort param_2,Me
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_MemFileCache_WriteString(scrContext_t *param_1,scr_string_t param_2,MemoryFile *param_3)
+Scr_MemFileCache_WriteString(scrContext_t *scrContext,scr_string_t str,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
-  char *pcVar2;
+  ulong64 byteCount;
+  char *string;
   
-  uVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (uVar1 != 0) {
-    MemFile_WriteData(param_3,uVar1,&param_1->m_readWriteGlob);
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (byteCount != 0) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
   }
-  pcVar2 = SL_ConvertToString(param_2);
-  MemFile_WriteCString(param_3,pcVar2);
+  string = SL_ConvertToString(str);
+  MemFile_WriteCString(memFile,string);
   return;
 }
 
 
 // 141572B70  Scr_ReadString  (script/scr_readwrite.cpp:139)
 
-scr_string_t __cdecl Scr_ReadString(MemoryFile *param_1)
+scr_string_t __cdecl Scr_ReadString(MemoryFile *memFile)
 
 {
   longlong lVar1;
   scr_string_t sVar2;
-  char *pcVar3;
-  longlong lVar4;
+  char *str;
+  longlong lVar3;
   
-  pcVar3 = MemFile_ReadCString(param_1);
-  if (pcVar3 == (char *)0x0) {
+  str = MemFile_ReadCString(memFile);
+  if (str == (char *)0x0) {
     return 0;
   }
-  lVar4 = -1;
+  lVar3 = -1;
   do {
-    lVar1 = lVar4 + 1;
-    lVar4 = lVar4 + 1;
-  } while (pcVar3[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(pcVar3,0,(ulonglong)((int)lVar4 + 1),0x11);
+    lVar1 = lVar3 + 1;
+    lVar3 = lVar3 + 1;
+  } while (str[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(str,0,(ulonglong)((int)lVar3 + 1),0x11);
   return sVar2;
 }
 
@@ -133,29 +133,29 @@ scr_string_t __cdecl Scr_ReadString(MemoryFile *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MemFileCache_WriteInt(scrContext_t *param_1,int param_2,MemoryFile *param_3)
+void __cdecl Scr_MemFileCache_WriteInt(scrContext_t *scrContext,int i,MemoryFile *memFile)
 
 {
   uchar *puVar1;
-  ulong64 uVar2;
+  ulong64 byteCount;
   uchar uStackX_11;
   uchar uStackX_12;
   uchar uStackX_13;
   
-  uVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (0x2800 < uVar2 + 4) {
-    MemFile_WriteData(param_3,uVar2,&param_1->m_readWriteGlob);
-    uVar2 = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (0x2800 < byteCount + 4) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    byteCount = 0;
   }
-  uStackX_11 = (uchar)((uint)param_2 >> 8);
-  puVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar2;
-  *puVar1 = (uchar)param_2;
+  uStackX_11 = (uchar)((uint)i >> 8);
+  puVar1 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCache + byteCount;
+  *puVar1 = (uchar)i;
   puVar1[1] = uStackX_11;
-  uStackX_12 = (uchar)((uint)param_2 >> 0x10);
+  uStackX_12 = (uchar)((uint)i >> 0x10);
   puVar1[2] = uStackX_12;
-  uStackX_13 = (uchar)((uint)param_2 >> 0x18);
+  uStackX_13 = (uchar)((uint)i >> 0x18);
   puVar1[3] = uStackX_13;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 4;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount + 4;
   return;
 }
 
@@ -169,36 +169,36 @@ void __cdecl Scr_MemFileCache_WriteInt(scrContext_t *param_1,int param_2,MemoryF
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MemFileCache_WriteFloat(scrContext_t *param_1,float param_2,MemoryFile *param_3)
+void __cdecl Scr_MemFileCache_WriteFloat(scrContext_t *scrContext,float f,MemoryFile *memFile)
 
 {
   uchar *puVar1;
-  ulong64 uVar2;
+  ulong64 byteCount;
   uchar local_res10;
   uchar uStackX_11;
   uchar uStackX_12;
   uchar uStackX_13;
   
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)f & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x9f,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( f ) )","%s");
   }
-  uVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if (0x2800 < uVar2 + 4) {
-    MemFile_WriteData(param_3,uVar2,&param_1->m_readWriteGlob);
-    uVar2 = 0;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if (0x2800 < byteCount + 4) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    byteCount = 0;
   }
-  local_res10 = SUB41(param_2,0);
-  puVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar2;
+  local_res10 = SUB41(f,0);
+  puVar1 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCache + byteCount;
   *puVar1 = local_res10;
-  uStackX_11 = (uchar)((uint)param_2 >> 8);
+  uStackX_11 = (uchar)((uint)f >> 8);
   puVar1[1] = uStackX_11;
-  uStackX_12 = (uchar)((uint)param_2 >> 0x10);
+  uStackX_12 = (uchar)((uint)f >> 0x10);
   puVar1[2] = uStackX_12;
-  uStackX_13 = (uchar)((uint)param_2 >> 0x18);
+  uStackX_13 = (uchar)((uint)f >> 0x18);
   puVar1[3] = uStackX_13;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 4;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount + 4;
   return;
 }
 
@@ -212,30 +212,30 @@ void __cdecl Scr_MemFileCache_WriteFloat(scrContext_t *param_1,float param_2,Mem
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl WriteCodepos(scrContext_t *param_1,ScriptCodePos param_2,MemoryFile *param_3)
+void __cdecl WriteCodepos(scrContext_t *scrContext,ScriptCodePos codePos,MemoryFile *memFile)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  longlong lVar4;
+  char *pos;
+  longlong lVar3;
   ScriptCodePos_u_0 local_res10;
   
-  local_res10 = param_2.field0_0x0;
+  local_res10 = codePos.field0_0x0;
   bVar1 = ScriptCodePos::IsScriptPos((ScriptCodePos *)&local_res10);
   if (bVar1) {
-    pcVar3 = ScriptCodePos::GetScriptPos((ScriptCodePos *)&local_res10,param_1);
-    bVar1 = G_Main_IsPtrInAnimHunk(pcVar3);
+    pos = ScriptCodePos::GetScriptPos((ScriptCodePos *)&local_res10,scrContext);
+    bVar1 = G_Main_IsPtrInAnimHunk(pos);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0xd1,
                          ASSERT_TYPE_ASSERT,"( !G_Main_IsPtrInAnimHunk( pos ) )","%s");
     }
-    if (pcVar3 == &g_EndPos) {
-      lVar4 = -1;
+    if (pos == &g_EndPos) {
+      lVar3 = -1;
     }
     else {
-      iVar2 = Scr_IsInOpcodeMemory(param_1,pcVar3);
+      iVar2 = Scr_IsInOpcodeMemory(scrContext,pos);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0xd5,
@@ -243,14 +243,14 @@ void __cdecl WriteCodepos(scrContext_t *param_1,ScriptCodePos param_2,MemoryFile
                            "(( pos == &g_EndPos ) || Scr_IsInOpcodeMemory( scrContext, pos ))",
                            "%s\n\tcodepos %p is outside of range [%p, %p). Please save a dump.");
       }
-      lVar4 = (longlong)pcVar3 - (longlong)(param_1->m_varPub).programBuffer;
-      if (0x80000000 < lVar4 + 1U) {
+      lVar3 = (longlong)pos - (longlong)(scrContext->m_varPub).programBuffer;
+      if (0x80000000 < lVar3 + 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0xd7,
                            ASSERT_TYPE_ASSERT,"( offset >= (-1) && offset <= 2147483647 )","%s");
       }
     }
-    Scr_MemFileCache_WriteInt(param_1,(int)lVar4,param_3);
+    Scr_MemFileCache_WriteInt(scrContext,(int)lVar3,memFile);
   }
   return;
 }
@@ -265,35 +265,35 @@ void __cdecl WriteCodepos(scrContext_t *param_1,ScriptCodePos param_2,MemoryFile
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ScriptCodePos __cdecl Scr_ReadCodepos(scrContext_t *param_1,MemoryFile *param_2)
+ScriptCodePos __cdecl Scr_ReadCodepos(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
   int iVar1;
   ScriptCodePos SVar2;
-  char *pcVar3;
+  char *pos;
   int local_res18 [4];
   
-  MemFile_ReadData(param_2,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   if (local_res18[0] < -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"( offset >= (-1) )","%s");
   }
   if ((local_res18[0] < 0) ||
-     (((param_1->m_parserPub).useCodeOffsetMap != 0 &&
-      (local_res18[0] = Scr_GetNewCodeOffset(param_1,local_res18[0]), local_res18[0] < 0)))) {
-    pcVar3 = &g_EndPos;
+     (((scrContext->m_parserPub).useCodeOffsetMap != 0 &&
+      (local_res18[0] = Scr_GetNewCodeOffset(scrContext,local_res18[0]), local_res18[0] < 0)))) {
+    pos = &g_EndPos;
   }
   else {
-    pcVar3 = (param_1->m_varPub).programBuffer + local_res18[0];
-    iVar1 = Scr_IsInOpcodeMemory(param_1,pcVar3);
+    pos = (scrContext->m_varPub).programBuffer + local_res18[0];
+    iVar1 = Scr_IsInOpcodeMemory(scrContext,pos);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x12a,
                          ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, pos ) )","%s");
     }
   }
-  SVar2 = ScriptCodePos::CreateScriptPos(pcVar3);
+  SVar2 = ScriptCodePos::CreateScriptPos(pos);
   return (ScriptCodePos)SVar2.field0_0x0;
 }
 
@@ -308,70 +308,70 @@ ScriptCodePos __cdecl Scr_ReadCodepos(scrContext_t *param_1,MemoryFile *param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_MemFileCache_WriteId(scrContext_t *param_1,uint param_2,uint param_3,MemoryFile *param_4)
+Scr_MemFileCache_WriteId(scrContext_t *scrContext,uint id,uint opcode,MemoryFile *memFile)
 
 {
-  uint uVar1;
-  int iVar2;
-  ulong64 uVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  uint *puVar6;
+  uint i;
+  int iVar1;
+  ulong64 byteCount;
+  uint uVar2;
+  ulonglong uVar3;
+  uint *puVar4;
   
-  if (((param_1->m_varPub).saveIdMap[param_2] == 0) && (param_2 != 0)) {
+  if (((scrContext->m_varPub).saveIdMap[id] == 0) && (id != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMap[id] || !id )","%s");
   }
-  if ((param_3 & 0xfffffff8) != 0) {
+  if ((opcode & 0xfffffff8) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"( ( !(opcode & ~7) ) )","%s\n\t( opcode ) = %i");
   }
-  iVar2 = 1;
-  uVar4 = param_1->m_idHistoryIndex + 1;
-  uVar5 = (ulonglong)uVar4;
-  uVar1 = (param_1->m_varPub).saveIdMap[param_2];
-  if (uVar4 < 0x10) {
-    puVar6 = param_1->m_idHistory + uVar5;
+  iVar1 = 1;
+  uVar2 = scrContext->m_idHistoryIndex + 1;
+  uVar3 = (ulonglong)uVar2;
+  i = (scrContext->m_varPub).saveIdMap[id];
+  if (uVar2 < 0x10) {
+    puVar4 = scrContext->m_idHistory + uVar3;
     do {
-      if (uVar1 == *puVar6 + 1) goto LAB_1415725c6;
-      if (uVar1 == *puVar6) goto LAB_1415725c4;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-      puVar6 = puVar6 + 1;
-      iVar2 = iVar2 + 2;
-    } while (uVar4 < 0x10);
+      if (i == *puVar4 + 1) goto LAB_1415725c6;
+      if (i == *puVar4) goto LAB_1415725c4;
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      puVar4 = puVar4 + 1;
+      iVar1 = iVar1 + 2;
+    } while (uVar2 < 0x10);
   }
-  uVar5 = 0;
+  uVar3 = 0;
   do {
-    if (uVar1 == param_1->m_idHistory[uVar5] + 1) goto LAB_1415725c6;
-    if (uVar1 == param_1->m_idHistory[uVar5]) goto LAB_1415725c4;
-    uVar4 = (int)uVar5 + 1;
-    uVar5 = (ulonglong)uVar4;
-    iVar2 = iVar2 + 2;
-  } while (uVar4 <= param_1->m_idHistoryIndex);
-  iVar2 = 0;
+    if (i == scrContext->m_idHistory[uVar3] + 1) goto LAB_1415725c6;
+    if (i == scrContext->m_idHistory[uVar3]) goto LAB_1415725c4;
+    uVar2 = (int)uVar3 + 1;
+    uVar3 = (ulonglong)uVar2;
+    iVar1 = iVar1 + 2;
+  } while (uVar2 <= scrContext->m_idHistoryIndex);
+  iVar1 = 0;
 LAB_1415725c6:
-  uVar3 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  uVar4 = 0;
-  if ((uint)(iVar2 * 8) < 0x100) {
-    uVar4 = iVar2 * 8;
+  byteCount = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  uVar2 = 0;
+  if ((uint)(iVar1 * 8) < 0x100) {
+    uVar2 = iVar1 * 8;
   }
-  if (0x2800 < uVar3 + 1) {
-    MemFile_WriteData(param_4,uVar3,&param_1->m_readWriteGlob);
-    uVar3 = 0;
+  if (0x2800 < byteCount + 1) {
+    MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+    byteCount = 0;
   }
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar3] = (char)param_3 + (char)uVar4;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar3 + 1;
-  if (uVar4 == 0) {
-    Scr_MemFileCache_WriteInt(param_1,uVar1,param_4);
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[byteCount] = (char)opcode + (char)uVar2;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount + 1;
+  if (uVar2 == 0) {
+    Scr_MemFileCache_WriteInt(scrContext,i,memFile);
   }
-  param_1->m_idHistory[param_1->m_idHistoryIndex] = uVar1;
-  param_1->m_idHistoryIndex = param_1->m_idHistoryIndex - 1 & 0xf;
+  scrContext->m_idHistory[scrContext->m_idHistoryIndex] = i;
+  scrContext->m_idHistoryIndex = scrContext->m_idHistoryIndex - 1 & 0xf;
   return;
 LAB_1415725c4:
-  iVar2 = iVar2 + 1;
+  iVar1 = iVar1 + 1;
   goto LAB_1415725c6;
 }
 
@@ -385,18 +385,18 @@ LAB_1415725c4:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_ReadId(scrContext_t *param_1,MemoryFile *param_2,uint param_3)
+uint __cdecl Scr_ReadId(scrContext_t *scrContext,MemoryFile *memFile,uint opcode)
 
 {
+  uint id;
   uint uVar1;
-  uint uVar2;
   uint local_res18 [2];
   
-  uVar2 = param_3 >> 3;
-  if (uVar2 == 0) {
-    MemFile_ReadData(param_2,4,local_res18);
-    uVar2 = local_res18[0];
-    if (param_1->m_variableListParentSize <= local_res18[0]) {
+  uVar1 = opcode >> 3;
+  if (uVar1 == 0) {
+    MemFile_ReadData(memFile,4,local_res18);
+    uVar1 = local_res18[0];
+    if (scrContext->m_variableListParentSize <= local_res18[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x1ab,
                          ASSERT_TYPE_ASSERT,"(index < scrContext.m_variableListParentSize)",
@@ -404,8 +404,9 @@ uint __cdecl Scr_ReadId(scrContext_t *param_1,MemoryFile *param_2,uint param_3)
     }
   }
   else {
-    uVar2 = (uVar2 & 1) + param_1->m_idHistory[(uVar2 + 1 >> 1) + param_1->m_idHistoryIndex & 0xf];
-    if (param_1->m_variableListParentSize <= uVar2) {
+    uVar1 = (uVar1 & 1) +
+            scrContext->m_idHistory[(uVar1 + 1 >> 1) + scrContext->m_idHistoryIndex & 0xf];
+    if (scrContext->m_variableListParentSize <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x1a5,
                          ASSERT_TYPE_ASSERT,"(index < scrContext.m_variableListParentSize)",
@@ -413,20 +414,20 @@ uint __cdecl Scr_ReadId(scrContext_t *param_1,MemoryFile *param_2,uint param_3)
       ;
     }
   }
-  if (uVar2 == 0) {
-    uVar1 = 0;
+  if (uVar1 == 0) {
+    id = 0;
   }
   else {
-    uVar1 = (param_1->m_varPub).saveIdMapRev[uVar2];
-    if (uVar1 == 0) {
-      uVar1 = AllocObject(param_1);
-      (param_1->m_varPub).saveIdMapRev[uVar2] = uVar1;
+    id = (scrContext->m_varPub).saveIdMapRev[uVar1];
+    if (id == 0) {
+      id = AllocObject(scrContext);
+      (scrContext->m_varPub).saveIdMapRev[uVar1] = id;
     }
-    AddRefToObject(param_1,uVar1);
+    AddRefToObject(scrContext,id);
   }
-  param_1->m_idHistory[param_1->m_idHistoryIndex] = uVar2;
-  param_1->m_idHistoryIndex = param_1->m_idHistoryIndex - 1 & 0xf;
-  return uVar1;
+  scrContext->m_idHistory[scrContext->m_idHistoryIndex] = uVar1;
+  scrContext->m_idHistoryIndex = scrContext->m_idHistoryIndex - 1 & 0xf;
+  return id;
 }
 
 
@@ -439,7 +440,7 @@ uint __cdecl Scr_ReadId(scrContext_t *param_1,MemoryFile *param_2,uint param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddSaveStackInternal(scrContext_t *param_1,VariableStackBuffer *param_2)
+void __cdecl AddSaveStackInternal(scrContext_t *scrContext,VariableStackBuffer *stackBuf)
 
 {
   char *pcVar1;
@@ -447,34 +448,35 @@ void __cdecl AddSaveStackInternal(scrContext_t *param_1,VariableStackBuffer *par
   char cVar3;
   uint uVar4;
   uint *puVar5;
-  VariableStackBuffer *pVVar6;
-  ushort uVar7;
+  VariableStackBuffer *stackBuf_00;
+  ushort uVar6;
   
-  uVar4 = param_2->localId;
-  if ((uVar4 != 0) && (puVar5 = (param_1->m_varPub).saveIdMap, puVar5[uVar4] == 0)) {
-    puVar2 = &(param_1->m_varPub).savecount;
+  uVar4 = stackBuf->localId;
+  if ((uVar4 != 0) && (puVar5 = (scrContext->m_varPub).saveIdMap, puVar5[uVar4] == 0)) {
+    puVar2 = &(scrContext->m_varPub).savecount;
     *puVar2 = *puVar2 + 1;
-    puVar5[uVar4] = (param_1->m_varPub).savecount;
-    (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar4;
+    puVar5[uVar4] = (scrContext->m_varPub).savecount;
+    (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar4;
   }
-  uVar7 = param_2->size;
-  pcVar1 = param_2->buf;
-  while (uVar7 != 0) {
+  uVar6 = stackBuf->size;
+  pcVar1 = stackBuf->buf;
+  while (uVar6 != 0) {
     cVar3 = *pcVar1;
-    uVar7 = uVar7 - 1;
-    pVVar6 = *(VariableStackBuffer **)(pcVar1 + 1);
+    uVar6 = uVar6 - 1;
+    stackBuf_00 = *(VariableStackBuffer **)(pcVar1 + 1);
     pcVar1 = pcVar1 + 9;
     if (cVar3 == '\x01') {
-      if (((uint)pVVar6 != 0) &&
-         (puVar5 = (param_1->m_varPub).saveIdMap, puVar5[(ulonglong)pVVar6 & 0xffffffff] == 0)) {
-        puVar2 = &(param_1->m_varPub).savecount;
+      if (((uint)stackBuf_00 != 0) &&
+         (puVar5 = (scrContext->m_varPub).saveIdMap,
+         puVar5[(ulonglong)stackBuf_00 & 0xffffffff] == 0)) {
+        puVar2 = &(scrContext->m_varPub).savecount;
         *puVar2 = *puVar2 + 1;
-        puVar5[(ulonglong)pVVar6 & 0xffffffff] = (param_1->m_varPub).savecount;
-        (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = (uint)pVVar6;
+        puVar5[(ulonglong)stackBuf_00 & 0xffffffff] = (scrContext->m_varPub).savecount;
+        (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = (uint)stackBuf_00;
       }
     }
     else if (cVar3 == '\f') {
-      AddSaveStackInternal(param_1,pVVar6);
+      AddSaveStackInternal(scrContext,stackBuf_00);
     }
   }
   return;
@@ -492,30 +494,29 @@ void __cdecl AddSaveStackInternal(scrContext_t *param_1,VariableStackBuffer *par
 
 void __cdecl
 Scr_ReadWrite_DoSaveEntry
-          (scrContext_t *param_1,VariableValue *param_2,uint param_3,bool param_4,
-          MemoryFile *param_5)
+          (scrContext_t *scrContext,VariableValue *value,uint name,bool isArray,MemoryFile *memFile)
 
 {
   ulong64 uVar1;
   VariableUnion local_18;
   char local_10;
   
-  if (param_2 == (VariableValue *)0x0) {
+  if (value == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x254,
                        ASSERT_TYPE_ASSERT,"( value )","%s");
   }
-  uVar1 = MemFile_GetUsedSize(param_5);
+  uVar1 = MemFile_GetUsedSize(memFile);
   ProfMem_Begin("DoSaveEntry",uVar1);
-  uVar1 = MemFile_GetUsedSize(param_5);
+  uVar1 = MemFile_GetUsedSize(memFile);
   ProfMem_Begin("DoSaveEntryInternal",uVar1);
-  Scr_ReadWrite_DoSaveEntryInternal(param_1,(uint)param_2->type,param_2->u,param_5);
-  uVar1 = MemFile_GetUsedSize(param_5);
+  Scr_ReadWrite_DoSaveEntryInternal(scrContext,(uint)value->type,value->u,memFile);
+  uVar1 = MemFile_GetUsedSize(memFile);
   ProfMem_End(uVar1);
-  if (param_4) {
-    Scr_GetArrayIndexValue_Out(param_3,(VariableValue *)&local_18);
+  if (isArray) {
+    Scr_GetArrayIndexValue_Out(name,(VariableValue *)&local_18);
     if (local_10 == '\x01') {
-      Scr_MemFileCache_WriteId(param_1,local_18.uintValue,5,param_5);
+      Scr_MemFileCache_WriteId(scrContext,local_18.uintValue,5,memFile);
       goto LAB_141572e58;
     }
     if (local_10 != '\x02') {
@@ -525,43 +526,43 @@ Scr_ReadWrite_DoSaveEntry
                            ASSERT_TYPE_SANITY,"","bad case");
       }
       if (local_18.intValue == 0) {
-        Scr_MemFileCache_WriteByte(param_1,'\0',param_5);
+        Scr_MemFileCache_WriteByte(scrContext,'\0',memFile);
       }
       else if (local_18.intValue + 0x80 < 0x100) {
-        Scr_MemFileCache_WriteByte(param_1,'\x01',param_5);
-        Scr_MemFileCache_WriteByte(param_1,local_18.uintValue._0_1_,param_5);
+        Scr_MemFileCache_WriteByte(scrContext,'\x01',memFile);
+        Scr_MemFileCache_WriteByte(scrContext,local_18.uintValue._0_1_,memFile);
       }
       else if (local_18.intValue + 0x8000 < 0x10000) {
-        Scr_MemFileCache_WriteByte(param_1,'\x02',param_5);
-        Scr_MemFileCache_WriteShort(param_1,local_18.uintValue._0_2_,param_5);
+        Scr_MemFileCache_WriteByte(scrContext,'\x02',memFile);
+        Scr_MemFileCache_WriteShort(scrContext,local_18.uintValue._0_2_,memFile);
       }
       else {
-        Scr_MemFileCache_WriteByte(param_1,'\x03',param_5);
-        Scr_MemFileCache_WriteInt(param_1,local_18.intValue,param_5);
+        Scr_MemFileCache_WriteByte(scrContext,'\x03',memFile);
+        Scr_MemFileCache_WriteInt(scrContext,local_18.intValue,memFile);
       }
       goto LAB_141572e58;
     }
-    uVar1 = MemFile_GetUsedSize(param_5);
+    uVar1 = MemFile_GetUsedSize(memFile);
     ProfMem_Begin("string array index",uVar1);
-    Scr_MemFileCache_WriteByte(param_1,'\x04',param_5);
-    Scr_MemFileCache_WriteString(param_1,local_18.uintValue,param_5);
+    Scr_MemFileCache_WriteByte(scrContext,'\x04',memFile);
+    Scr_MemFileCache_WriteString(scrContext,local_18.uintValue,memFile);
   }
   else {
-    uVar1 = MemFile_GetUsedSize(param_5);
+    uVar1 = MemFile_GetUsedSize(memFile);
     ProfMem_Begin("non-array",uVar1);
-    if ((param_3 & 0xff000000) != 0) {
+    if ((name & 0xff000000) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x25f,
                          ASSERT_TYPE_ASSERT,"( ( !(name & 0xFF000000) ) )","%s\n\t( name ) = %i");
     }
-    Scr_MemFileCache_WriteByte(param_1,(uchar)param_3,param_5);
-    Scr_MemFileCache_WriteByte(param_1,(uchar)(param_3 >> 8),param_5);
-    Scr_MemFileCache_WriteByte(param_1,(uchar)(param_3 >> 0x10),param_5);
+    Scr_MemFileCache_WriteByte(scrContext,(uchar)name,memFile);
+    Scr_MemFileCache_WriteByte(scrContext,(uchar)(name >> 8),memFile);
+    Scr_MemFileCache_WriteByte(scrContext,(uchar)(name >> 0x10),memFile);
   }
-  uVar1 = MemFile_GetUsedSize(param_5);
+  uVar1 = MemFile_GetUsedSize(memFile);
   ProfMem_End(uVar1);
 LAB_141572e58:
-  uVar1 = MemFile_GetUsedSize(param_5);
+  uVar1 = MemFile_GetUsedSize(memFile);
   ProfMem_End(uVar1);
   return;
 }
@@ -579,7 +580,7 @@ LAB_141572e58:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile *param_3)
+Scr_DoLoadEntryInternal(scrContext_t *scrContext,VariableValue *value,MemoryFile *memFile)
 
 {
   uint *puVar1;
@@ -601,9 +602,9 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  MemFile_ReadData(param_3,1,&local_68);
+  MemFile_ReadData(memFile,1,&local_68);
   if ((local_68 & 7) == 0) {
-    param_2->type = local_68 >> 3;
+    value->type = local_68 >> 3;
     switch(local_68 >> 3) {
     case 0:
     case 8:
@@ -614,13 +615,13 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
                          ASSERT_TYPE_SANITY,"","unknown type %i");
     case 2:
     case 3:
-      sVar5 = Scr_ReadString(param_3);
-      if (param_2 == (VariableValue *)0x0) {
+      sVar5 = Scr_ReadString(memFile);
+      if (value == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x41,
                            ASSERT_TYPE_ASSERT,"( variable )","%s");
       }
-      if (1 < (byte)(param_2->type - VAR_STRING)) {
+      if (1 < (byte)(value->type - VAR_STRING)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x42,
                            ASSERT_TYPE_ASSERT,
@@ -632,12 +633,12 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x43,
                            ASSERT_TYPE_ASSERT,"( stringValue != 0 )","%s");
       }
-      (param_2->u).uintValue = sVar5;
+      (value->u).uintValue = sVar5;
       break;
     case 4:
-      VStack_58.floatValue = MemFile_ReadFloat(param_3);
-      VStack_58.scriptCodePosValue._4_4_ = MemFile_ReadFloat(param_3);
-      fStack_50 = MemFile_ReadFloat(param_3);
+      VStack_58.floatValue = MemFile_ReadFloat(memFile);
+      VStack_58.scriptCodePosValue._4_4_ = MemFile_ReadFloat(memFile);
+      fStack_50 = MemFile_ReadFloat(memFile);
       VStack_60.intValue = VStack_58.intValue;
       if ((((VStack_58.uintValue & 0x7f800000) == 0x7f800000) ||
           (VStack_60.intValue = VStack_58._4_4_,
@@ -649,30 +650,30 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
                            "( !IS_NAN( ( v )[0] ) && !IS_NAN( ( v )[1] ) && !IS_NAN( ( v )[2] ) )",
                            "%s");
       }
-      pfVar6 = Scr_AllocVector(param_1,&VStack_58.floatValue);
-      (param_2->u).vectorValue = pfVar6;
+      pfVar6 = Scr_AllocVector(scrContext,&VStack_58.floatValue);
+      (value->u).vectorValue = pfVar6;
       break;
     case 5:
-      fVar10 = MemFile_ReadFloat(param_3);
-      (param_2->u).floatValue = fVar10;
+      fVar10 = MemFile_ReadFloat(memFile);
+      (value->u).floatValue = fVar10;
       break;
     case 6:
     case 10:
     case 0xb:
     case 0xd:
-      MemFile_ReadData(param_3,4,&VStack_60);
-      (param_2->u).intValue = VStack_60.intValue;
+      MemFile_ReadData(memFile,4,&VStack_60);
+      (value->u).intValue = VStack_60.intValue;
       break;
     case 7:
     case 9:
-      VStack_60 = (VariableUnion)Scr_ReadCodepos(param_1,param_3);
-      param_2->u = VStack_60;
+      VStack_60 = (VariableUnion)Scr_ReadCodepos(scrContext,memFile);
+      value->u = VStack_60;
       bVar3 = ScriptCodePos::IsEndPos((ScriptCodePos *)&VStack_60);
       if (bVar3) {
-        if (param_2->type == VAR_FUNCTION) {
-          param_2->type = VAR_UNDEFINED;
+        if (value->type == VAR_FUNCTION) {
+          value->type = VAR_UNDEFINED;
         }
-        else if (param_2->type != VAR_CODEPOS) {
+        else if (value->type != VAR_CODEPOS) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x2c9
                              ,ASSERT_TYPE_ASSERT,"( ( value->type == VAR_CODEPOS ) )",
@@ -681,7 +682,7 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
       }
       break;
     case 0xc:
-      MemFile_ReadData(param_3,2,&VStack_60);
+      MemFile_ReadData(memFile,2,&VStack_60);
       uVar9 = VStack_60.intValue._0_2_ * 9 + 0x11;
       if (ZEXT24(VStack_60.uintValue._0_2_) * 9 + 0x11 != (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -689,33 +690,33 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
                            ASSERT_TYPE_ASSERT,"( bufLen == (unsigned short)bufLen )","%s");
       }
       pSVar7 = MT_Alloc((VStack_60.scriptCodePosValue & 0xffff) * 9 + 0x11,1);
-      puVar1 = &(param_1->m_varPub).numScriptThreads;
+      puVar1 = &(scrContext->m_varPub).numScriptThreads;
       *puVar1 = *puVar1 + 1;
       *(undefined2 *)(pSVar7 + 1) = VStack_60.intValue._0_2_;
       *(ushort *)((longlong)pSVar7 + 10) = uVar9;
-      SVar8 = (ScriptCodePos_u_0)Scr_ReadCodepos(param_1,param_3);
+      SVar8 = (ScriptCodePos_u_0)Scr_ReadCodepos(scrContext,memFile);
       *pSVar7 = SVar8;
-      MemFile_ReadData(param_3,1,&local_68);
-      uVar4 = Scr_ReadId(param_1,param_3,(uint)local_68);
+      MemFile_ReadData(memFile,1,&local_68);
+      uVar4 = Scr_ReadId(scrContext,memFile,(uint)local_68);
       *(uint *)((longlong)pSVar7 + 0xc) = uVar4;
-      MemFile_ReadData(param_3,1,auStack_67);
+      MemFile_ReadData(memFile,1,auStack_67);
       *(undefined1 *)(pSVar7 + 2) = auStack_67[0];
       puVar2 = (undefined1 *)((longlong)pSVar7 + 0x11);
       for (; VStack_60.intValue._0_2_ != 0; VStack_60.intValue._0_2_ = VStack_60.intValue._0_2_ - 1)
       {
-        Scr_DoLoadEntryInternal(param_1,(VariableValue *)&VStack_58,param_3);
+        Scr_DoLoadEntryInternal(scrContext,(VariableValue *)&VStack_58,memFile);
         *puVar2 = fStack_50._0_1_;
         *(ulonglong *)(puVar2 + 1) = CONCAT44(VStack_58.scriptCodePosValue._4_4_,VStack_58.intValue)
         ;
         puVar2 = puVar2 + 9;
       }
-      (param_2->u).stackValue = (VariableStackBuffer *)pSVar7;
+      (value->u).stackValue = (VariableStackBuffer *)pSVar7;
     }
   }
   else {
-    param_2->type = VAR_BEGIN_REF;
-    uVar4 = Scr_ReadId(param_1,param_3,(uint)local_68);
-    (param_2->u).uintValue = uVar4;
+    value->type = VAR_BEGIN_REF;
+    uVar4 = Scr_ReadId(scrContext,memFile,(uint)local_68);
+    (value->u).uintValue = uVar4;
   }
   return;
 }
@@ -730,93 +731,93 @@ Scr_DoLoadEntryInternal(scrContext_t *param_1,VariableValue *param_2,MemoryFile 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddSaveObjectChildren(scrContext_t *param_1,uint param_2)
+void __cdecl AddSaveObjectChildren(scrContext_t *scrContext,uint parentId)
 
 {
   uint *puVar1;
-  ObjectVariableValue *pOVar2;
-  byte bVar3;
-  uint *puVar4;
-  <unnamed_type_f> <Var5;
-  bool bVar6;
-  uint uVar7;
-  byte bVar8;
-  ChildVariableValue *pCVar9;
+  ObjectVariableValue *value;
+  byte bVar2;
+  uint *puVar3;
+  <unnamed_type_f> stackBuf;
+  bool bVar4;
+  uint uVar5;
+  byte bVar6;
+  ChildVariableValue *value_00;
   VariableUnion local_38;
   char local_30;
   
-  pOVar2 = (param_1->m_varGlob).objectVariableValue + param_2;
-  bVar6 = IsValidObject(pOVar2);
-  if (!bVar6) {
+  value = (scrContext->m_varGlob).objectVariableValue + parentId;
+  bVar4 = IsValidObject(value);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x314,
                        ASSERT_TYPE_ASSERT,"( IsValidObject( parentValue ) )","%s");
   }
-  bVar3 = *(byte *)&pOVar2->w;
-  for (uVar7 = FindLastSibling(param_1,param_2); uVar7 != 0; uVar7 = FindPrevSibling(param_1,uVar7))
-  {
-    pCVar9 = (param_1->m_varGlob).childVariableValue + uVar7;
-    bVar6 = IsValidChild(pCVar9);
-    if (!bVar6) {
+  bVar2 = *(byte *)&value->w;
+  for (uVar5 = FindLastSibling(scrContext,parentId); uVar5 != 0;
+      uVar5 = FindPrevSibling(scrContext,uVar5)) {
+    value_00 = (scrContext->m_varGlob).childVariableValue + uVar5;
+    bVar4 = IsValidChild(value_00);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x31c,
                          ASSERT_TYPE_ASSERT,"( IsValidChild( entryValue ) )","%s");
     }
-    if (bVar3 == 0x18) {
-      if ((pCVar9->k).match < 0x4000) {
+    if (bVar2 == 0x18) {
+      if ((value_00->k).match < 0x4000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",
                            0x13b,ASSERT_TYPE_ASSERT,"( GetParentId() )","%s");
       }
       Scr_GetArrayIndexValue_Out
-                ((pCVar9->tn).name_lo + ((pCVar9->k).match & 0x3fff) * 0x400,
+                ((value_00->tn).name_lo + ((value_00->k).match & 0x3fff) * 0x400,
                  (VariableValue *)&local_38);
       if (((local_30 == '\x01') && (local_38.intValue != 0)) &&
-         (puVar4 = (param_1->m_varPub).saveIdMap, puVar4[local_38.uintValue] == 0)) {
-        puVar1 = &(param_1->m_varPub).savecount;
+         (puVar3 = (scrContext->m_varPub).saveIdMap, puVar3[local_38.uintValue] == 0)) {
+        puVar1 = &(scrContext->m_varPub).savecount;
         *puVar1 = *puVar1 + 1;
-        puVar4[local_38.uintValue] = (param_1->m_varPub).savecount;
-        (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = local_38.intValue;
+        puVar3[local_38.uintValue] = (scrContext->m_varPub).savecount;
+        (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = local_38.intValue;
       }
     }
-    <Var5 = (pCVar9->u).f;
-    bVar8 = (pCVar9->tn).type;
-    if (bVar8 == 1) {
-      if (<Var5.prev != 0) {
-        puVar4 = (param_1->m_varPub).saveIdMap;
-        if (puVar4[(ulonglong)<Var5 & 0xffffffff] == 0) {
-          puVar1 = &(param_1->m_varPub).savecount;
+    stackBuf = (value_00->u).f;
+    bVar6 = (value_00->tn).type;
+    if (bVar6 == 1) {
+      if (stackBuf.prev != 0) {
+        puVar3 = (scrContext->m_varPub).saveIdMap;
+        if (puVar3[(ulonglong)stackBuf & 0xffffffff] == 0) {
+          puVar1 = &(scrContext->m_varPub).savecount;
           *puVar1 = *puVar1 + 1;
-          puVar4[(ulonglong)<Var5 & 0xffffffff] = (param_1->m_varPub).savecount;
-          (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = <Var5.prev;
+          puVar3[(ulonglong)stackBuf & 0xffffffff] = (scrContext->m_varPub).savecount;
+          (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = stackBuf.prev;
         }
       }
     }
-    else if (bVar8 == 0xc) {
-      AddSaveStackInternal(param_1,(VariableStackBuffer *)<Var5);
+    else if (bVar6 == 0xc) {
+      AddSaveStackInternal(scrContext,(VariableStackBuffer *)stackBuf);
     }
   }
-  if (0x10 < bVar3) {
-    if (0x13 < bVar3) {
-      if (bVar3 == 0x14) {
-        uVar7 = (pOVar2->w).type >> 8;
-        if ((uVar7 != 0) && (puVar4 = (param_1->m_varPub).saveIdMap, puVar4[uVar7] == 0)) {
-          puVar1 = &(param_1->m_varPub).savecount;
+  if (0x10 < bVar2) {
+    if (0x13 < bVar2) {
+      if (bVar2 == 0x14) {
+        uVar5 = (value->w).type >> 8;
+        if ((uVar5 != 0) && (puVar3 = (scrContext->m_varPub).saveIdMap, puVar3[uVar5] == 0)) {
+          puVar1 = &(scrContext->m_varPub).savecount;
           *puVar1 = *puVar1 + 1;
-          puVar4[uVar7] = (param_1->m_varPub).savecount;
-          (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar7;
+          puVar3[uVar5] = (scrContext->m_varPub).savecount;
+          (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar5;
         }
       }
-      else if (bVar3 != 0x16) {
+      else if (bVar2 != 0x16) {
         return;
       }
     }
-    uVar7 = (pOVar2->u).f.next;
-    if ((uVar7 != 0) && (puVar4 = (param_1->m_varPub).saveIdMap, puVar4[uVar7] == 0)) {
-      puVar1 = &(param_1->m_varPub).savecount;
+    uVar5 = (value->u).f.next;
+    if ((uVar5 != 0) && (puVar3 = (scrContext->m_varPub).saveIdMap, puVar3[uVar5] == 0)) {
+      puVar1 = &(scrContext->m_varPub).savecount;
       *puVar1 = *puVar1 + 1;
-      puVar4[uVar7] = (param_1->m_varPub).savecount;
-      (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar7;
+      puVar3[uVar5] = (scrContext->m_varPub).savecount;
+      (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar5;
     }
   }
   return;
@@ -832,7 +833,7 @@ void __cdecl AddSaveObjectChildren(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AddSaveObject(scrContext_t *param_1,uint param_2)
+void __cdecl AddSaveObject(scrContext_t *scrContext,uint parentId)
 
 {
   uint *puVar1;
@@ -840,21 +841,21 @@ void __cdecl AddSaveObject(scrContext_t *param_1,uint param_2)
   uint uVar3;
   ulonglong uVar4;
   
-  uVar3 = (param_1->m_varPub).savecount;
+  uVar3 = (scrContext->m_varPub).savecount;
   uVar4 = (ulonglong)uVar3;
   uVar2 = uVar3;
-  if ((param_2 != 0) && (puVar1 = (param_1->m_varPub).saveIdMap, puVar1[param_2] == 0)) {
-    (param_1->m_varPub).savecount = uVar3 + 1;
-    puVar1[param_2] = uVar3 + 1;
-    (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = param_2;
-    uVar2 = (param_1->m_varPub).savecount;
+  if ((parentId != 0) && (puVar1 = (scrContext->m_varPub).saveIdMap, puVar1[parentId] == 0)) {
+    (scrContext->m_varPub).savecount = uVar3 + 1;
+    puVar1[parentId] = uVar3 + 1;
+    (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = parentId;
+    uVar2 = (scrContext->m_varPub).savecount;
   }
   if (uVar3 < uVar2) {
     do {
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      AddSaveObjectChildren(param_1,(param_1->m_varPub).saveIdMapRev[uVar4]);
-    } while (uVar3 < (param_1->m_varPub).savecount);
+      AddSaveObjectChildren(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar4]);
+    } while (uVar3 < (scrContext->m_varPub).savecount);
   }
   return;
 }
@@ -869,23 +870,24 @@ void __cdecl AddSaveObject(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ReadWrite_DoSaveObjectInfo(scrContext_t *param_1,uint param_2,MemoryFile *param_3)
+void __cdecl
+Scr_ReadWrite_DoSaveObjectInfo(scrContext_t *scrContext,uint parentId,MemoryFile *memFile)
 
 {
-  ObjectVariableValue *pOVar1;
-  uchar *puVar2;
-  char cVar3;
-  scr_weapon_t sVar4;
-  DebugCallStackEntry2 *pDVar5;
-  bool bVar6;
-  byte bVar7;
-  ushort uVar8;
-  uint uVar9;
-  ulong64 uVar10;
-  ulong64 uVar11;
-  uchar uVar12;
-  uint uVar13;
-  VariableUnion *pVVar14;
+  ObjectVariableValue *value;
+  uchar *puVar1;
+  char cVar2;
+  scr_weapon_t weap;
+  DebugCallStackEntry2 *pDVar3;
+  bool bVar4;
+  byte bVar5;
+  ushort uVar6;
+  uint uVar7;
+  ulong64 uVar8;
+  ulong64 byteCount;
+  uchar uVar9;
+  uint uVar10;
+  VariableUnion *value_00;
   uchar uStackX_9;
   uchar uStackX_a;
   uchar uStackX_11;
@@ -894,171 +896,171 @@ void __cdecl Scr_ReadWrite_DoSaveObjectInfo(scrContext_t *param_1,uint param_2,M
   VariableUnion local_48;
   byte local_40;
   
-  pOVar1 = (param_1->m_varGlob).objectVariableValue + param_2;
-  bVar6 = IsValidObject(pOVar1);
-  if (!bVar6) {
+  value = (scrContext->m_varGlob).objectVariableValue + parentId;
+  bVar4 = IsValidObject(value);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x3a1,
                        ASSERT_TYPE_ASSERT,"( IsValidObject( parentValue ) )","%s");
   }
-  cVar3 = *(char *)&pOVar1->w;
-  switch(cVar3) {
+  cVar2 = *(char *)&value->w;
+  switch(cVar2) {
   case '\x11':
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->u).f.next,1,param_3);
+    Scr_MemFileCache_WriteId(scrContext,(value->u).f.next,1,memFile);
     break;
   case '\x12':
-    uVar10 = MemFile_GetUsedSize(param_3);
-    ProfMem_Begin("VAR_NOTIFY_THREAD",uVar10);
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->u).f.next,2,param_3);
-    Scr_MemFileCache_WriteString(param_1,(pOVar1->w).type >> 8,param_3);
-    uVar10 = MemFile_GetUsedSize(param_3);
-    ProfMem_End(uVar10);
+    uVar8 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("VAR_NOTIFY_THREAD",uVar8);
+    Scr_MemFileCache_WriteId(scrContext,(value->u).f.next,2,memFile);
+    Scr_MemFileCache_WriteString(scrContext,(value->w).type >> 8,memFile);
+    uVar8 = MemFile_GetUsedSize(memFile);
+    ProfMem_End(uVar8);
     break;
   case '\x13':
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->u).f.next,3,param_3);
-    uVar10 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-    uVar9 = (pOVar1->w).type;
-    if (0x2800 < uVar10 + 3) {
-      MemFile_WriteData(param_3,uVar10,&param_1->m_readWriteGlob);
-      uVar10 = 0;
+    Scr_MemFileCache_WriteId(scrContext,(value->u).f.next,3,memFile);
+    uVar8 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+    uVar7 = (value->w).type;
+    if (0x2800 < uVar8 + 3) {
+      MemFile_WriteData(memFile,uVar8,&scrContext->m_readWriteGlob);
+      uVar8 = 0;
     }
-    uStackX_9 = (uchar)(uVar9 >> 0x10);
-    puVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar10;
-    *puVar2 = (uchar)(uVar9 >> 8);
-    puVar2[1] = uStackX_9;
-    uStackX_a = (uchar)(uVar9 >> 0x18);
-    puVar2[2] = uStackX_a;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar10 + 3;
+    uStackX_9 = (uchar)(uVar7 >> 0x10);
+    puVar1 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCache + uVar8;
+    *puVar1 = (uchar)(uVar7 >> 8);
+    puVar1[1] = uStackX_9;
+    uStackX_a = (uchar)(uVar7 >> 0x18);
+    puVar1[2] = uStackX_a;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8 + 3;
     break;
   case '\x14':
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->u).f.next,4,param_3);
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->w).type >> 8,0,param_3);
+    Scr_MemFileCache_WriteId(scrContext,(value->u).f.next,4,memFile);
+    Scr_MemFileCache_WriteId(scrContext,(value->w).type >> 8,0,memFile);
     break;
   default:
-    uVar10 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-    if (0x2800 < uVar10 + 1) {
-      MemFile_WriteData(param_3,uVar10,&param_1->m_readWriteGlob);
-      uVar10 = 0;
+    uVar8 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+    if (0x2800 < uVar8 + 1) {
+      MemFile_WriteData(memFile,uVar8,&scrContext->m_readWriteGlob);
+      uVar8 = 0;
     }
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar10] = cVar3 << 3;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar10 + 1;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar8] = cVar2 << 3;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8 + 1;
     break;
   case '\x16':
-    Scr_MemFileCache_WriteId(param_1,(pOVar1->u).f.next,5,param_3);
+    Scr_MemFileCache_WriteId(scrContext,(value->u).f.next,5,memFile);
     break;
   case '\x17':
-    Scr_MemFileCache_WriteByte(param_1,0xb8,param_3);
-    if (0x7fff < (pOVar1->w).type >> 8) {
+    Scr_MemFileCache_WriteByte(scrContext,0xb8,memFile);
+    if (0x7fff < (value->w).type >> 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    Scr_MemFileCache_WriteShort(param_1,(ushort)((pOVar1->w).type >> 8),param_3);
-    sVar4 = (pOVar1->u).f.next;
-    bVar7 = (byte)((pOVar1->w).type >> 8);
-    if (7 < bVar7) {
-      if (bVar7 == 8) {
-        Scr_MemFileCache_WriteInt(param_1,sVar4,param_3);
+    Scr_MemFileCache_WriteShort(scrContext,(ushort)((value->w).type >> 8),memFile);
+    weap = (value->u).f.next;
+    bVar5 = (byte)((value->w).type >> 8);
+    if (7 < bVar5) {
+      if (bVar5 == 8) {
+        Scr_MemFileCache_WriteInt(scrContext,weap,memFile);
         break;
       }
-      if (bVar7 != 9) {
-        if (bVar7 != 10) {
+      if (bVar5 != 9) {
+        if (bVar5 != 10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x381
                              ,ASSERT_TYPE_ASSERT,"","bad class num %u");
         }
-        Scr_MemFileCache_FlushWrite(param_1,param_3);
-        GScr_Weapon_Save(param_1,sVar4,param_3);
+        Scr_MemFileCache_FlushWrite(scrContext,memFile);
+        GScr_Weapon_Save(scrContext,weap,memFile);
         break;
       }
     }
-    uVar8 = truncate_cast<unsigned_short,unsigned_int>(sVar4);
-    Scr_MemFileCache_WriteShort(param_1,uVar8,param_3);
+    uVar6 = truncate_cast<unsigned_short,unsigned_int>(weap);
+    Scr_MemFileCache_WriteShort(scrContext,uVar6,memFile);
   }
-  uVar10 = MemFile_GetUsedSize(param_3);
-  ProfMem_Begin("children",uVar10);
-  uVar13 = 0;
-  uVar9 = FindFirstSibling(param_1,param_2);
-  if (uVar9 != 0) {
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("children",uVar8);
+  uVar10 = 0;
+  uVar7 = FindFirstSibling(scrContext,parentId);
+  if (uVar7 != 0) {
     do {
-      uVar13 = uVar13 + 1;
-      uVar9 = FindNextSibling(param_1,uVar9);
-    } while (uVar9 != 0);
-    if (0xffff < uVar13) {
+      uVar10 = uVar10 + 1;
+      uVar7 = FindNextSibling(scrContext,uVar7);
+    } while (uVar7 != 0);
+    if (0xffff < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x3d6,
                          ASSERT_TYPE_ASSERT,"(childCount <= 0xffff)",
                          "%s\n\texceeded maximum number of array values for variable %d");
     }
   }
-  uVar8 = truncate_cast<unsigned_short,unsigned_int>(uVar13);
-  Scr_MemFileCache_WriteShort(param_1,uVar8,param_3);
-  for (uVar9 = FindLastSibling(param_1,param_2); uVar9 != 0; uVar9 = FindPrevSibling(param_1,uVar9))
-  {
-    pVVar14 = (VariableUnion *)((param_1->m_varGlob).childVariableValue + uVar9);
-    bVar6 = IsValidChild((ChildVariableValue *)pVVar14);
-    if (!bVar6) {
+  uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
+  Scr_MemFileCache_WriteShort(scrContext,uVar6,memFile);
+  for (uVar7 = FindLastSibling(scrContext,parentId); uVar7 != 0;
+      uVar7 = FindPrevSibling(scrContext,uVar7)) {
+    value_00 = (VariableUnion *)((scrContext->m_varGlob).childVariableValue + uVar7);
+    bVar4 = IsValidChild((ChildVariableValue *)value_00);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x3de,
                          ASSERT_TYPE_ASSERT,"( IsValidChild( entryValue ) )","%s");
     }
-    if (pVVar14[2].uintValue < 0x4000) {
+    if (value_00[2].uintValue < 0x4000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",0x13b,
                          ASSERT_TYPE_ASSERT,"( GetParentId() )","%s");
     }
-    local_40 = ((TypeAndName *)((longlong)pVVar14 + 0xc))->type;
-    local_48 = *pVVar14;
+    local_40 = ((TypeAndName *)((longlong)value_00 + 0xc))->type;
+    local_48 = *value_00;
     Scr_ReadWrite_DoSaveEntry
-              (param_1,(VariableValue *)&local_48,
-               ((TypeAndName *)((longlong)pVVar14 + 0xc))->name_lo +
-               (pVVar14[2].uintValue & 0x3fff) * 0x400,cVar3 == '\x18',param_3);
+              (scrContext,(VariableValue *)&local_48,
+               ((TypeAndName *)((longlong)value_00 + 0xc))->name_lo +
+               (value_00[2].uintValue & 0x3fff) * 0x400,cVar2 == '\x18',memFile);
   }
-  uVar10 = MemFile_GetUsedSize(param_3);
-  ProfMem_End(uVar10);
-  if ((param_1->m_varPub).developer != false) {
-    uVar9 = (param_1->m_debuggerGlob).m_debugCallStack[param_2];
-    uVar12 = '\0';
-    if (uVar9 != 0) {
-      uVar10 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  if ((scrContext->m_varPub).developer != false) {
+    uVar7 = (scrContext->m_debuggerGlob).m_debugCallStack[parentId];
+    uVar9 = '\0';
+    if (uVar7 != 0) {
+      uVar8 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
       do {
-        uVar12 = '\x01';
-        if (uVar9 == 1) break;
-        if (0x2800 < uVar10 + 1) {
-          MemFile_WriteData(param_3,uVar10,&param_1->m_readWriteGlob);
-          uVar10 = 0;
+        uVar9 = '\x01';
+        if (uVar7 == 1) break;
+        if (0x2800 < uVar8 + 1) {
+          MemFile_WriteData(memFile,uVar8,&scrContext->m_readWriteGlob);
+          uVar8 = 0;
         }
-        (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar10] = '\x02';
-        uVar11 = uVar10 + 1;
-        pDVar5 = (param_1->m_debuggerGlob).m_debugCallStackEntry2;
-        (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar11;
-        uVar13 = pDVar5[uVar9].next;
-        uVar9 = (param_1->m_debuggerGlob).m_debugCallStackEntry[uVar9].codeOffset;
-        if (0x2800 < uVar10 + 5) {
-          MemFile_WriteData(param_3,uVar11,&param_1->m_readWriteGlob);
-          uVar11 = 0;
+        (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar8] = '\x02';
+        byteCount = uVar8 + 1;
+        pDVar3 = (scrContext->m_debuggerGlob).m_debugCallStackEntry2;
+        (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = byteCount;
+        uVar10 = pDVar3[uVar7].next;
+        uVar7 = (scrContext->m_debuggerGlob).m_debugCallStackEntry[uVar7].codeOffset;
+        if (0x2800 < uVar8 + 5) {
+          MemFile_WriteData(memFile,byteCount,&scrContext->m_readWriteGlob);
+          byteCount = 0;
         }
-        uStackX_11 = (uchar)(uVar9 >> 8);
-        puVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar11;
-        *puVar2 = (uchar)uVar9;
-        uVar10 = uVar11 + 4;
-        puVar2[1] = uStackX_11;
-        uStackX_12 = (uchar)(uVar9 >> 0x10);
-        puVar2[2] = uStackX_12;
-        uStackX_13 = (uchar)(uVar9 >> 0x18);
-        puVar2[3] = uStackX_13;
-        (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar10;
-        uVar12 = '\0';
-        uVar9 = uVar13;
-      } while (uVar13 != 0);
+        uStackX_11 = (uchar)(uVar7 >> 8);
+        puVar1 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCache + byteCount;
+        *puVar1 = (uchar)uVar7;
+        uVar8 = byteCount + 4;
+        puVar1[1] = uStackX_11;
+        uStackX_12 = (uchar)(uVar7 >> 0x10);
+        puVar1[2] = uStackX_12;
+        uStackX_13 = (uchar)(uVar7 >> 0x18);
+        puVar1[3] = uStackX_13;
+        (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8;
+        uVar9 = '\0';
+        uVar7 = uVar10;
+      } while (uVar10 != 0);
     }
-    uVar10 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-    if (0x2800 < uVar10 + 1) {
-      MemFile_WriteData(param_3,uVar10,&param_1->m_readWriteGlob);
-      uVar10 = 0;
+    uVar8 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+    if (0x2800 < uVar8 + 1) {
+      MemFile_WriteData(memFile,uVar8,&scrContext->m_readWriteGlob);
+      uVar8 = 0;
     }
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar10] = uVar12;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar10 + 1;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar8] = uVar9;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8 + 1;
   }
   return;
 }
@@ -1073,19 +1075,19 @@ void __cdecl Scr_ReadWrite_DoSaveObjectInfo(scrContext_t *param_1,uint param_2,M
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_ConvertObjectToSave(scrContext_t *param_1,uint param_2)
+uint __cdecl Scr_ConvertObjectToSave(scrContext_t *scrContext,uint id)
 
 {
-  if (param_2 == 0) {
+  if (id == 0) {
     return 0;
   }
-  AddSaveObject(param_1,param_2);
-  if ((param_1->m_varPub).saveIdMap[param_2] == 0) {
+  AddSaveObject(scrContext,id);
+  if ((scrContext->m_varPub).saveIdMap[id] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMap[id] )","%s");
   }
-  return (param_1->m_varPub).saveIdMap[param_2];
+  return (scrContext->m_varPub).saveIdMap[id];
 }
 
 
@@ -1098,26 +1100,26 @@ uint __cdecl Scr_ConvertObjectToSave(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_ConvertObjectFromLoad(scrContext_t *param_1,uint param_2)
+uint __cdecl Scr_ConvertObjectFromLoad(scrContext_t *scrContext,uint index)
 
 {
   ushort *puVar1;
-  uint uVar2;
+  uint id;
   
-  if (param_2 == 0) {
+  if (index == 0) {
     return 0;
   }
-  uVar2 = (param_1->m_varPub).saveIdMapRev[param_2];
-  if (uVar2 == 0) {
-    uVar2 = AllocObject(param_1);
-    (param_1->m_varPub).saveIdMapRev[param_2] = uVar2;
+  id = (scrContext->m_varPub).saveIdMapRev[index];
+  if (id == 0) {
+    id = AllocObject(scrContext);
+    (scrContext->m_varPub).saveIdMapRev[index] = id;
   }
-  AddRefToObject(param_1,uVar2);
-  if ((param_1->m_varDebugPub).m_Inited != false) {
-    puVar1 = (param_1->m_varDebugPub).extRefCount + uVar2;
+  AddRefToObject(scrContext,id);
+  if ((scrContext->m_varDebugPub).m_Inited != false) {
+    puVar1 = (scrContext->m_varDebugPub).extRefCount + id;
     *puVar1 = *puVar1 + 1;
   }
-  return uVar2;
+  return id;
 }
 
 
@@ -1130,19 +1132,19 @@ uint __cdecl Scr_ConvertObjectFromLoad(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_ConvertThreadToSave(scrContext_t *param_1,uint param_2)
+uint __cdecl Scr_ConvertThreadToSave(scrContext_t *scrContext,uint handle)
 
 {
-  if (param_2 == 0) {
+  if (handle == 0) {
     return 0;
   }
-  AddSaveObject(param_1,param_2);
-  if ((param_1->m_varPub).saveIdMap[param_2] == 0) {
+  AddSaveObject(scrContext,handle);
+  if ((scrContext->m_varPub).saveIdMap[handle] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x437,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMap[handle] )","%s");
   }
-  return (param_1->m_varPub).saveIdMap[param_2];
+  return (scrContext->m_varPub).saveIdMap[handle];
 }
 
 
@@ -1155,30 +1157,30 @@ uint __cdecl Scr_ConvertThreadToSave(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_ConvertThreadFromLoad(scrContext_t *param_1,uint param_2)
+uint __cdecl Scr_ConvertThreadFromLoad(scrContext_t *scrContext,uint handle)
 
 {
   int *piVar1;
   ushort *puVar2;
-  uint uVar3;
+  uint id;
   
-  if (param_2 == 0) {
+  if (handle == 0) {
     return 0;
   }
-  if ((param_1->m_varPub).saveIdMapRev[param_2] == 0) {
+  if ((scrContext->m_varPub).saveIdMapRev[handle] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x441,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMapRev[handle] )","%s");
   }
-  uVar3 = (param_1->m_varPub).saveIdMapRev[param_2];
-  piVar1 = &(param_1->m_varPub).ext_threadcount;
+  id = (scrContext->m_varPub).saveIdMapRev[handle];
+  piVar1 = &(scrContext->m_varPub).ext_threadcount;
   *piVar1 = *piVar1 + 1;
-  AddRefToObject(param_1,uVar3);
-  if ((param_1->m_varDebugPub).m_Inited != false) {
-    puVar2 = (param_1->m_varDebugPub).extRefCount + uVar3;
+  AddRefToObject(scrContext,id);
+  if ((scrContext->m_varDebugPub).m_Inited != false) {
+    puVar2 = (scrContext->m_varDebugPub).extRefCount + id;
     *puVar2 = *puVar2 + 1;
   }
-  return uVar3;
+  return id;
 }
 
 
@@ -1192,59 +1194,59 @@ uint __cdecl Scr_ConvertThreadFromLoad(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_DoLoadEntity(scrContext_t *param_1,uint param_2,ObjectVariableValue *param_3,MemoryFile *param_4
-                )
+Scr_DoLoadEntity(scrContext_t *scrContext,uint parentId,ObjectVariableValue *inOutParentValue,
+                MemoryFile *memFile)
 
 {
-  VariableUnion VVar1;
-  byte bVar2;
-  scr_weapon_t sVar3;
-  uint uVar4;
+  VariableUnion u;
+  byte bVar1;
+  scr_weapon_t weap;
+  uint uVar2;
   uint local_res18 [2];
   VariableUnion local_18;
   byte local_10;
   
-  bVar2 = (byte)((param_3->w).type >> 8);
-  if (7 < bVar2) {
-    if (bVar2 == 8) {
-      MemFile_ReadData(param_4,4,local_res18);
-      (param_3->u).f.next = local_res18[0];
+  bVar1 = (byte)((inOutParentValue->w).type >> 8);
+  if (7 < bVar1) {
+    if (bVar1 == 8) {
+      MemFile_ReadData(memFile,4,local_res18);
+      (inOutParentValue->u).f.next = local_res18[0];
       return;
     }
-    if (bVar2 != 9) {
-      if (bVar2 != 10) {
+    if (bVar1 != 9) {
+      if (bVar1 != 10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x485,
                            ASSERT_TYPE_ASSERT,"","bad class num %u");
       }
       local_10 = 1;
-      local_18.uintValue = param_2;
-      sVar3 = GScr_Weapon_Load(param_1,param_4);
-      if ((-1 < (int)sVar3) && (sVar3 < 0x10000)) {
-        uVar4 = 0;
-        (param_3->u).f.next = sVar3 & 0xffff;
-        if ((param_3->u).o.refCount != 0) {
+      local_18.uintValue = parentId;
+      weap = GScr_Weapon_Load(scrContext,memFile);
+      if ((-1 < (int)weap) && (weap < 0x10000)) {
+        uVar2 = 0;
+        (inOutParentValue->u).f.next = weap & 0xffff;
+        if ((inOutParentValue->u).o.refCount != 0) {
           do {
-            GScr_Weapon_AddReference(param_1,sVar3);
-            uVar4 = uVar4 + 1;
-          } while (uVar4 < (param_3->u).o.refCount);
+            GScr_Weapon_AddReference(scrContext,weap);
+            uVar2 = uVar2 + 1;
+          } while (uVar2 < (inOutParentValue->u).o.refCount);
         }
-        uVar4 = (param_1->m_varPub).m_classMap[10].entArrayId;
-        if (uVar4 == 0) {
+        uVar2 = (scrContext->m_varPub).m_classMap[10].entArrayId;
+        if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x468
                              ,ASSERT_TYPE_ASSERT,"( entArrayId )","%s");
         }
-        uVar4 = GetNewArrayVariable(param_1,uVar4,(param_3->u).f.next);
-        if (uVar4 == 0) {
+        uVar2 = GetNewArrayVariable(scrContext,uVar2,(inOutParentValue->u).f.next);
+        if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x46b
                              ,ASSERT_TYPE_ASSERT,"( id )","%s");
         }
-        SetNewVariableValue(param_1,uVar4,(VariableValue *)&local_18);
-        VVar1.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-        VVar1.uintValue = local_18.intValue;
-        AddRefToValue(param_1,(uint)local_10,VVar1);
+        SetNewVariableValue(scrContext,uVar2,(VariableValue *)&local_18);
+        u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+        u.uintValue = local_18.intValue;
+        AddRefToValue(scrContext,(uint)local_10,u);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1252,8 +1254,8 @@ Scr_DoLoadEntity(scrContext_t *param_1,uint param_2,ObjectVariableValue *param_3
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
   }
-  MemFile_ReadData(param_4,2,local_res18);
-  (param_3->u).f.next = local_res18[0] & 0xffff;
+  MemFile_ReadData(memFile,2,local_res18);
+  (inOutParentValue->u).f.next = local_res18[0] & 0xffff;
   return;
 }
 
@@ -1267,28 +1269,28 @@ Scr_DoLoadEntity(scrContext_t *param_1,uint param_2,ObjectVariableValue *param_3
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DoLoadObjectInfo(scrContext_t *param_1,uint param_2,MemoryFile *param_3)
+void __cdecl Scr_DoLoadObjectInfo(scrContext_t *scrContext,uint parentId,MemoryFile *memFile)
 
 {
-  ObjectVariableValue *pOVar1;
-  char cVar2;
-  ChildVariableValue *pCVar3;
-  uint *puVar4;
-  byte bVar5;
-  longlong lVar6;
-  DebugCallStackEntry2 *pDVar7;
-  bool bVar8;
-  uint uVar9;
-  char *pcVar10;
-  longlong lVar11;
+  ObjectVariableValue *value;
+  char cVar1;
+  ChildVariableValue *pCVar2;
+  uint *puVar3;
+  byte bVar4;
+  longlong lVar5;
+  DebugCallStackEntry2 *pDVar6;
+  bool bVar7;
+  uint uVar8;
+  char *pcVar9;
+  longlong lVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  VariableUnion *pVVar15;
-  int iVar16;
-  scr_string_t sVar17;
-  ulonglong uVar18;
-  DebugCallStackEntry2 *pDVar19;
+  ulonglong uVar13;
+  VariableUnion *pVVar14;
+  int iVar15;
+  scr_string_t sVar16;
+  ulonglong uVar17;
+  DebugCallStackEntry2 *pDVar18;
   uint local_res8 [2];
   uint local_res10 [2];
   DebugCallStackEntry *local_res20;
@@ -1305,168 +1307,168 @@ void __cdecl Scr_DoLoadObjectInfo(scrContext_t *param_1,uint param_2,MemoryFile 
   VariableUnion local_48;
   byte local_40;
   
-  uVar14 = (ulonglong)param_2;
-  pOVar1 = (param_1->m_varGlob).objectVariableValue + uVar14;
-  local_res10[0] = param_2;
-  local_60 = uVar14;
-  bVar8 = IsValidObject(pOVar1);
-  if (!bVar8) {
+  uVar13 = (ulonglong)parentId;
+  value = (scrContext->m_varGlob).objectVariableValue + uVar13;
+  local_res10[0] = parentId;
+  local_60 = uVar13;
+  bVar7 = IsValidObject(value);
+  if (!bVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"( IsValidObject( parentValue ) )","%s");
   }
-  MemFile_ReadData(param_3,1,local_res8);
-  uVar9 = (pOVar1->w).type;
-  uVar12 = local_res8[0] & 7;
-  uVar13 = local_res8[0] & 0xff;
-  if (uVar12 == 1) {
-    uVar9 = uVar9 & 0xffffff11 | 0x11;
+  MemFile_ReadData(memFile,1,local_res8);
+  uVar8 = (value->w).type;
+  uVar11 = local_res8[0] & 7;
+  uVar12 = local_res8[0] & 0xff;
+  if (uVar11 == 1) {
+    uVar8 = uVar8 & 0xffffff11 | 0x11;
   }
   else {
-    if (uVar12 == 2) {
-      (pOVar1->w).type = uVar9 & 0xffffff12 | 0x12;
-      uVar12 = Scr_ReadId(param_1,param_3,local_res8[0] & 0xff);
-      uVar9 = (pOVar1->w).type;
-      (pOVar1->u).f.next = uVar12;
-      if ((uVar9 & 0xffffff00) != 0) {
+    if (uVar11 == 2) {
+      (value->w).type = uVar8 & 0xffffff12 | 0x12;
+      uVar11 = Scr_ReadId(scrContext,memFile,local_res8[0] & 0xff);
+      uVar8 = (value->w).type;
+      (value->u).f.next = uVar11;
+      if ((uVar8 & 0xffffff00) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4a8,
                            ASSERT_TYPE_ASSERT,
                            "( !(parentValue->w.notifyName & VAR_NAME_HIGH_MASK) )","%s");
       }
-      pcVar10 = MemFile_ReadCString(param_3);
-      if (pcVar10 == (char *)0x0) {
-        sVar17 = 0;
+      pcVar9 = MemFile_ReadCString(memFile);
+      if (pcVar9 == (char *)0x0) {
+        sVar16 = 0;
       }
       else {
-        lVar11 = -1;
+        lVar10 = -1;
         do {
-          lVar6 = lVar11 + 1;
-          lVar11 = lVar11 + 1;
-        } while (pcVar10[lVar6] != '\0');
-        sVar17 = SL_GetStringOfSize(pcVar10,0,(ulonglong)((int)lVar11 + 1),0x11);
+          lVar5 = lVar10 + 1;
+          lVar10 = lVar10 + 1;
+        } while (pcVar9[lVar5] != '\0');
+        sVar16 = SL_GetStringOfSize(pcVar9,0,(ulonglong)((int)lVar10 + 1),0x11);
       }
-      if ((sVar17 & 0xff000000) != 0) {
+      if ((sVar16 & 0xff000000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",0x9e
                            ,ASSERT_TYPE_ASSERT,"( !( (unsigned)name & VAR_NAME_TEST_MASK ) )","%s");
       }
-      (pOVar1->w).type = sVar17 << 8 | 0x12;
-      uVar14 = (ulonglong)local_res10[0];
+      (value->w).type = sVar16 << 8 | 0x12;
+      uVar13 = (ulonglong)local_res10[0];
       goto LAB_141570f26;
     }
-    if (uVar12 == 3) {
-      (pOVar1->w).type = uVar9 & 0xffffff13 | 0x13;
-      uVar12 = Scr_ReadId(param_1,param_3,uVar13);
-      uVar9 = (pOVar1->w).type;
-      (pOVar1->u).f.next = uVar12;
-      if ((uVar9 & 0xffffff00) != 0) {
+    if (uVar11 == 3) {
+      (value->w).type = uVar8 & 0xffffff13 | 0x13;
+      uVar11 = Scr_ReadId(scrContext,memFile,uVar12);
+      uVar8 = (value->w).type;
+      (value->u).f.next = uVar11;
+      if ((uVar8 & 0xffffff00) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4b0,
                            ASSERT_TYPE_ASSERT,"( !(parentValue->w.waitTime & VAR_NAME_HIGH_MASK) )",
                            "%s");
       }
       local_6c = 0;
-      MemFile_ReadData(param_3,3,&local_6c);
+      MemFile_ReadData(memFile,3,&local_6c);
       if ((local_6c & 0xff000000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",0xac
                            ,ASSERT_TYPE_ASSERT,"( !( ( unsigned ) waitTime & VAR_NAME_TEST_MASK ) )"
                            ,"%s");
       }
-      (pOVar1->w).type = local_6c << 8 | 0x13;
-      uVar14 = (ulonglong)local_res10[0];
+      (value->w).type = local_6c << 8 | 0x13;
+      uVar13 = (ulonglong)local_res10[0];
       goto LAB_141570f26;
     }
-    if (uVar12 == 4) {
-      (pOVar1->w).type = uVar9 & 0xffffff14 | 0x14;
-      uVar9 = Scr_ReadId(param_1,param_3,uVar13);
-      (pOVar1->u).f.next = uVar9;
-      MemFile_ReadData(param_3,1,local_res8);
-      if (((pOVar1->w).type & 0xffffff00) != 0) {
+    if (uVar11 == 4) {
+      (value->w).type = uVar8 & 0xffffff14 | 0x14;
+      uVar8 = Scr_ReadId(scrContext,memFile,uVar12);
+      (value->u).f.next = uVar8;
+      MemFile_ReadData(memFile,1,local_res8);
+      if (((value->w).type & 0xffffff00) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4bb,
                            ASSERT_TYPE_ASSERT,
                            "( !(parentValue->w.parentLocalId & VAR_NAME_HIGH_MASK) )","%s");
       }
-      uVar9 = Scr_ReadId(param_1,param_3,local_res8[0] & 0xff);
-      if ((uVar9 & 0xff000000) != 0) {
+      uVar8 = Scr_ReadId(scrContext,memFile,local_res8[0] & 0xff);
+      if ((uVar8 & 0xff000000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",0xba
                            ,ASSERT_TYPE_ASSERT,
                            "( !( ( unsigned ) parentLocalId & VAR_NAME_TEST_MASK ) )","%s");
       }
-      (pOVar1->w).type = uVar9 << 8 | 0x14;
-      uVar14 = (ulonglong)local_res10[0];
+      (value->w).type = uVar8 << 8 | 0x14;
+      uVar13 = (ulonglong)local_res10[0];
       goto LAB_141570f26;
     }
-    if (uVar12 != 5) {
-      bVar5 = (byte)local_res8[0] >> 3;
-      (pOVar1->w).type = uVar9 & 0xffffff00 | (uint)bVar5;
-      if (bVar5 == 0x17) {
-        if ((uVar9 & 0xffffff00) != 0) {
+    if (uVar11 != 5) {
+      bVar4 = (byte)local_res8[0] >> 3;
+      (value->w).type = uVar8 & 0xffffff00 | (uint)bVar4;
+      if (bVar4 == 0x17) {
+        if ((uVar8 & 0xffffff00) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4c8
                              ,ASSERT_TYPE_ASSERT,
                              "( !(parentValue->w.entInfo & VAR_NAME_HIGH_MASK) )","%s");
         }
-        MemFile_ReadData(param_3,2,local_res8);
-        (pOVar1->w).type = (pOVar1->w).type | (int)(short)local_res8[0] << 8;
-        Scr_DoLoadEntity(param_1,param_2,pOVar1,param_3);
+        MemFile_ReadData(memFile,2,local_res8);
+        (value->w).type = (value->w).type | (int)(short)local_res8[0] << 8;
+        Scr_DoLoadEntity(scrContext,parentId,value,memFile);
       }
-      else if (bVar5 == 0x18) {
-        (pOVar1->u).f.next = 0;
+      else if (bVar4 == 0x18) {
+        (value->u).f.next = 0;
       }
       goto LAB_141570f26;
     }
-    uVar9 = uVar9 & 0xffffff16 | 0x16;
+    uVar8 = uVar8 & 0xffffff16 | 0x16;
   }
-  (pOVar1->w).type = uVar9;
-  uVar9 = Scr_ReadId(param_1,param_3,uVar13);
-  (pOVar1->u).f.next = uVar9;
+  (value->w).type = uVar8;
+  uVar8 = Scr_ReadId(scrContext,memFile,uVar12);
+  (value->u).f.next = uVar8;
 LAB_141570f26:
-  cVar2 = *(char *)&pOVar1->w;
-  MemFile_ReadData(param_3,2,local_74);
-  iVar16 = 0;
-  uVar18 = (ulonglong)param_2;
+  cVar1 = *(char *)&value->w;
+  MemFile_ReadData(memFile,2,local_74);
+  iVar15 = 0;
+  uVar17 = (ulonglong)parentId;
   if (local_74[0] != 0) {
     do {
-      Scr_DoLoadEntryInternal(param_1,(VariableValue *)&local_48,param_3);
-      if (cVar2 == '\x18') {
-        MemFile_ReadData(param_3,1,&local_77);
+      Scr_DoLoadEntryInternal(scrContext,(VariableValue *)&local_48,memFile);
+      if (cVar1 == '\x18') {
+        MemFile_ReadData(memFile,1,&local_77);
         switch(local_77 & 7) {
         case 0:
-          sVar17 = 0x800000;
+          sVar16 = 0x800000;
           break;
         case 1:
-          MemFile_ReadData(param_3,1,acStack_76);
-          sVar17 = (int)acStack_76[0] + 0x800000;
+          MemFile_ReadData(memFile,1,acStack_76);
+          sVar16 = (int)acStack_76[0] + 0x800000;
           break;
         case 2:
-          MemFile_ReadData(param_3,2,asStack_70);
-          sVar17 = (int)asStack_70[0] + 0x800000;
+          MemFile_ReadData(memFile,2,asStack_70);
+          sVar16 = (int)asStack_70[0] + 0x800000;
           break;
         case 3:
-          MemFile_ReadData(param_3,4,aiStack_68);
-          sVar17 = aiStack_68[0] + 0x800000;
+          MemFile_ReadData(memFile,4,aiStack_68);
+          sVar16 = aiStack_68[0] + 0x800000;
           break;
         case 4:
-          pcVar10 = MemFile_ReadCString(param_3);
-          if (pcVar10 == (char *)0x0) {
-            sVar17 = 0;
+          pcVar9 = MemFile_ReadCString(memFile);
+          if (pcVar9 == (char *)0x0) {
+            sVar16 = 0;
           }
           else {
-            lVar11 = -1;
+            lVar10 = -1;
             do {
-              lVar6 = lVar11 + 1;
-              lVar11 = lVar11 + 1;
-            } while (pcVar10[lVar6] != '\0');
-            sVar17 = SL_GetStringOfSize(pcVar10,0,(ulonglong)((int)lVar11 + 1),0x11);
+              lVar5 = lVar10 + 1;
+              lVar10 = lVar10 + 1;
+            } while (pcVar9[lVar5] != '\0');
+            sVar16 = SL_GetStringOfSize(pcVar9,0,(ulonglong)((int)lVar10 + 1),0x11);
           }
           break;
         case 5:
-          uVar9 = Scr_ReadId(param_1,param_3,(uint)local_77);
-          sVar17 = uVar9 + 0x80000;
+          uVar8 = Scr_ReadId(scrContext,memFile,(uint)local_77);
+          sVar16 = uVar8 + 0x80000;
           break;
         default:
                     /* WARNING: Subroutine does not return */
@@ -1475,82 +1477,83 @@ LAB_141570f26:
         }
       }
       else {
-        MemFile_ReadData(param_3,1,&local_78);
-        MemFile_ReadData(param_3,1,&local_res20);
-        MemFile_ReadData(param_3,1,local_res8);
-        sVar17 = (scr_string_t)CONCAT21(CONCAT11((byte)local_res8[0],local_res20._0_1_),local_78);
+        MemFile_ReadData(memFile,1,&local_78);
+        MemFile_ReadData(memFile,1,&local_res20);
+        MemFile_ReadData(memFile,1,local_res8);
+        sVar16 = (scr_string_t)CONCAT21(CONCAT11((byte)local_res8[0],local_res20._0_1_),local_78);
       }
-      pCVar3 = (param_1->m_varGlob).childVariableValue;
-      uVar9 = GetVariable(param_1,(uint)uVar14,sVar17);
-      pVVar15 = (VariableUnion *)(pCVar3 + uVar9);
-      if (cVar2 == '\x18') {
-        Scr_GetArrayIndexValue_Out(sVar17,(VariableValue *)&local_58);
-        RemoveRefToValue(param_1,(uint)local_50,local_58);
+      pCVar2 = (scrContext->m_varGlob).childVariableValue;
+      uVar8 = GetVariable(scrContext,(uint)uVar13,sVar16);
+      pVVar14 = (VariableUnion *)(pCVar2 + uVar8);
+      if (cVar1 == '\x18') {
+        Scr_GetArrayIndexValue_Out(sVar16,(VariableValue *)&local_58);
+        RemoveRefToValue(scrContext,(uint)local_50,local_58);
       }
-      if (((TypeAndName *)((longlong)pVVar15 + 0xc))->type != 0) {
+      if (((TypeAndName *)((longlong)pVVar14 + 0xc))->type != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4e3,
                            ASSERT_TYPE_ASSERT,"( entryValue->GetType() == VAR_UNDEFINED )","%s");
       }
-      ((TypeAndName *)((longlong)pVVar15 + 0xc))->type = 0;
-      iVar16 = iVar16 + 1;
-      *(TypeAndName *)((longlong)pVVar15 + 0xc) =
+      ((TypeAndName *)((longlong)pVVar14 + 0xc))->type = 0;
+      iVar15 = iVar15 + 1;
+      *(TypeAndName *)((longlong)pVVar14 + 0xc) =
            (TypeAndName)
-           ((ushort)*(TypeAndName *)((longlong)pVVar15 + 0xc) | (ushort)(local_40 & 0x3f));
-      *pVVar15 = local_48;
-      uVar14 = (ulonglong)local_res10[0];
-      uVar18 = local_60;
-    } while (iVar16 < (int)(uint)local_74[0]);
+           ((ushort)*(TypeAndName *)((longlong)pVVar14 + 0xc) | (ushort)(local_40 & 0x3f));
+      *pVVar14 = local_48;
+      uVar13 = (ulonglong)local_res10[0];
+      uVar17 = local_60;
+    } while (iVar15 < (int)(uint)local_74[0]);
   }
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_debuggerGlob).m_debugCallStack[uVar18] != 0) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_debuggerGlob).m_debugCallStack[uVar17] != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4f1,
                          ASSERT_TYPE_ASSERT,
                          "(!scrContext.m_debuggerGlob.m_debugCallStack[parentId])","%s");
     }
-    puVar4 = (param_1->m_debuggerGlob).m_debugCallStack;
-    MemFile_ReadData(param_3,1,local_res10);
-    pDVar7 = (DebugCallStackEntry2 *)(puVar4 + uVar18);
-    while ((uVar9 = local_res10[0] & 0xff, (char)local_res10[0] != '\0' &&
-           (bVar8 = uVar9 != 1, uVar9 = 1, bVar8))) {
-      uVar9 = (param_1->m_debuggerGlob).m_freeDebugCallStack;
-      if (uVar9 == 0) {
+    puVar3 = (scrContext->m_debuggerGlob).m_debugCallStack;
+    MemFile_ReadData(memFile,1,local_res10);
+    pDVar6 = (DebugCallStackEntry2 *)(puVar3 + uVar17);
+    while ((uVar8 = local_res10[0] & 0xff, (char)local_res10[0] != '\0' &&
+           (bVar7 = uVar8 != 1, uVar8 = 1, bVar7))) {
+      uVar8 = (scrContext->m_debuggerGlob).m_freeDebugCallStack;
+      if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x4fe,
                            ASSERT_TYPE_ASSERT,"(entryIndex)","%s");
       }
-      pDVar19 = (param_1->m_debuggerGlob).m_debugCallStackEntry2 + uVar9;
-      (param_1->m_debuggerGlob).m_freeDebugCallStack = pDVar19->next;
-      local_res20 = (param_1->m_debuggerGlob).m_debugCallStackEntry + uVar9;
-      MemFile_ReadData(param_3,4,local_res8);
-      uVar12 = local_res8[0];
+      pDVar18 = (scrContext->m_debuggerGlob).m_debugCallStackEntry2 + uVar8;
+      (scrContext->m_debuggerGlob).m_freeDebugCallStack = pDVar18->next;
+      local_res20 = (scrContext->m_debuggerGlob).m_debugCallStackEntry + uVar8;
+      MemFile_ReadData(memFile,4,local_res8);
+      uVar11 = local_res8[0];
       if (local_res8[0] != 0xffffffff) {
-        uVar12 = local_res8[0] & 1;
-        uVar13 = local_res8[0] >> 1;
-        if (((param_1->m_parserPub).useCodeOffsetMap == 0) ||
-           (uVar13 = Scr_GetNewCodeOffset(param_1,uVar13), -1 < (int)uVar13)) {
-          iVar16 = Scr_IsInOpcodeMemory(param_1,(param_1->m_varPub).programBuffer + (int)uVar13);
-          if (iVar16 == 0) {
+        uVar11 = local_res8[0] & 1;
+        uVar12 = local_res8[0] >> 1;
+        if (((scrContext->m_parserPub).useCodeOffsetMap == 0) ||
+           (uVar12 = Scr_GetNewCodeOffset(scrContext,uVar12), -1 < (int)uVar12)) {
+          iVar15 = Scr_IsInOpcodeMemory
+                             (scrContext,(scrContext->m_varPub).programBuffer + (int)uVar12);
+          if (iVar15 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x156,ASSERT_TYPE_ASSERT,
                                "( Scr_IsInOpcodeMemory( scrContext, scrContext.m_varPub.programBuffer + offset ) )"
                                ,"%s");
           }
-          uVar12 = uVar13 * 2 | uVar12;
+          uVar11 = uVar12 * 2 | uVar11;
         }
         else {
-          uVar12 = 0xffffffff;
+          uVar11 = 0xffffffff;
         }
       }
-      local_res20->codeOffset = uVar12;
-      pDVar19->next = 0;
-      pDVar7->next = uVar9;
-      MemFile_ReadData(param_3,1,local_res10);
-      pDVar7 = pDVar19;
+      local_res20->codeOffset = uVar11;
+      pDVar18->next = 0;
+      pDVar6->next = uVar8;
+      MemFile_ReadData(memFile,1,local_res10);
+      pDVar6 = pDVar18;
     }
-    pDVar7->next = uVar9;
+    pDVar6->next = uVar8;
   }
   return;
 }
@@ -1565,7 +1568,7 @@ LAB_141570f26:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SavePreNormal(scrContext_t *param_1,int param_2)
+void __cdecl Scr_SavePreNormal(scrContext_t *scrContext,int scriptRunning)
 
 {
   uint *puVar1;
@@ -1574,183 +1577,183 @@ void __cdecl Scr_SavePreNormal(scrContext_t *param_1,int param_2)
   uint uVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  scr_string_t sVar8;
-  ChildVariableValue *pCVar9;
-  VariableUnion *pVVar10;
-  byte bVar11;
-  longlong lVar12;
-  uint *puVar13;
+  uint id;
+  scr_string_t sVar7;
+  ChildVariableValue *pCVar8;
+  VariableUnion *pVVar9;
+  byte bVar10;
+  longlong lVar11;
+  uint *puVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  ulonglong uVar16;
+  ulonglong uVar15;
   
-  uVar14 = (param_1->m_varPub).gameId;
-  if (uVar14 != 0) {
-    pCVar9 = (param_1->m_varGlob).childVariableValue + uVar14;
-    bVar11 = (pCVar9->tn).type;
-    if (bVar11 == 1) {
-      AddSaveObject(param_1,(pCVar9->u).f.prev);
+  uVar13 = (scrContext->m_varPub).gameId;
+  if (uVar13 != 0) {
+    pCVar8 = (scrContext->m_varGlob).childVariableValue + uVar13;
+    bVar10 = (pCVar8->tn).type;
+    if (bVar10 == 1) {
+      AddSaveObject(scrContext,(pCVar8->u).f.prev);
     }
-    else if (bVar11 == 0xc) {
+    else if (bVar10 == 0xc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x243,
                          ASSERT_TYPE_ASSERT,"","unimplemented");
     }
   }
-  if (param_2 != 0) {
-    if ((param_1->m_varPub).timeArrayId == 0) {
+  if (scriptRunning != 0) {
+    if ((scrContext->m_varPub).timeArrayId == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x54e,
                          ASSERT_TYPE_ASSERT,"( pScrVarPub->timeArrayId )","%s");
     }
-    Scr_Variable_CheckReferences(param_1);
-    Scr_RemoveDebuggerRefs(param_1);
-    AddSaveObject(param_1,(param_1->m_varPub).levelId);
-    AddSaveObject(param_1,(param_1->m_varPub).animId);
-    AddSaveObject(param_1,(param_1->m_varPub).freeEntList);
-    puVar13 = &(param_1->m_varPub).m_classMap[0].entArrayId;
-    lVar12 = 10;
-    uVar14 = (param_1->m_varPub).savecount;
+    Scr_Variable_CheckReferences(scrContext);
+    Scr_RemoveDebuggerRefs(scrContext);
+    AddSaveObject(scrContext,(scrContext->m_varPub).levelId);
+    AddSaveObject(scrContext,(scrContext->m_varPub).animId);
+    AddSaveObject(scrContext,(scrContext->m_varPub).freeEntList);
+    puVar12 = &(scrContext->m_varPub).m_classMap[0].entArrayId;
+    lVar11 = 10;
+    uVar13 = (scrContext->m_varPub).savecount;
     do {
-      uVar16 = (ulonglong)uVar14;
-      uVar4 = *puVar13;
-      uVar5 = uVar14;
-      if ((uVar4 != 0) && (puVar2 = (param_1->m_varPub).saveIdMap, puVar2[uVar4] == 0)) {
-        puVar1 = &(param_1->m_varPub).savecount;
+      uVar15 = (ulonglong)uVar13;
+      uVar4 = *puVar12;
+      uVar5 = uVar13;
+      if ((uVar4 != 0) && (puVar2 = (scrContext->m_varPub).saveIdMap, puVar2[uVar4] == 0)) {
+        puVar1 = &(scrContext->m_varPub).savecount;
         *puVar1 = *puVar1 + 1;
-        puVar2[uVar4] = (param_1->m_varPub).savecount;
-        (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar4;
-        uVar5 = (param_1->m_varPub).savecount;
+        puVar2[uVar4] = (scrContext->m_varPub).savecount;
+        (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar4;
+        uVar5 = (scrContext->m_varPub).savecount;
       }
-      if (uVar14 < uVar5) {
+      if (uVar13 < uVar5) {
         do {
-          uVar14 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar14;
-          AddSaveObjectChildren(param_1,(param_1->m_varPub).saveIdMapRev[uVar16]);
-          uVar5 = (param_1->m_varPub).savecount;
-        } while (uVar14 < uVar5);
+          uVar13 = (int)uVar15 + 1;
+          uVar15 = (ulonglong)uVar13;
+          AddSaveObjectChildren(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar15]);
+          uVar5 = (scrContext->m_varPub).savecount;
+        } while (uVar13 < uVar5);
       }
-      puVar13 = puVar13 + 6;
-      lVar12 = lVar12 + -1;
-      uVar14 = uVar5;
-    } while (lVar12 != 0);
-    uVar14 = (param_1->m_varPub).savecount;
-    for (uVar4 = FindFirstSibling(param_1,(param_1->m_varPub).timeArrayId); uVar4 != 0;
-        uVar4 = FindNextSibling(param_1,uVar4)) {
-      uVar5 = FindObject(param_1,uVar4);
-      for (uVar5 = FindFirstSibling(param_1,uVar5); uVar5 != 0;
-          uVar5 = FindNextSibling(param_1,uVar5)) {
-        VVar3 = GetValueType(param_1,uVar5);
+      puVar12 = puVar12 + 6;
+      lVar11 = lVar11 + -1;
+      uVar13 = uVar5;
+    } while (lVar11 != 0);
+    uVar13 = (scrContext->m_varPub).savecount;
+    for (uVar4 = FindFirstSibling(scrContext,(scrContext->m_varPub).timeArrayId); uVar4 != 0;
+        uVar4 = FindNextSibling(scrContext,uVar4)) {
+      uVar5 = FindObject(scrContext,uVar4);
+      for (uVar5 = FindFirstSibling(scrContext,uVar5); uVar5 != 0;
+          uVar5 = FindNextSibling(scrContext,uVar5)) {
+        VVar3 = GetValueType(scrContext,uVar5);
         if (VVar3 != VAR_UNDEFINED) {
-          VVar3 = GetValueType(param_1,uVar5);
+          VVar3 = GetValueType(scrContext,uVar5);
           if (VVar3 != VAR_STACK) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x56c,ASSERT_TYPE_ASSERT,
                                "( GetValueType( scrContext, stackId ) == VAR_STACK )","%s");
           }
-          pVVar10 = GetVariableValueAddress(param_1,uVar5);
-          AddSaveStackInternal(param_1,pVVar10->stackValue);
-          uVar6 = GetVariableKeyObject(param_1,uVar5);
+          pVVar9 = GetVariableValueAddress(scrContext,uVar5);
+          AddSaveStackInternal(scrContext,pVVar9->stackValue);
+          uVar6 = GetVariableKeyObject(scrContext,uVar5);
           if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x572,ASSERT_TYPE_ASSERT,"( startLocalId )","%s");
           }
-          puVar13 = (param_1->m_varPub).saveIdMap;
-          if (puVar13[uVar6] == 0) {
-            puVar2 = &(param_1->m_varPub).savecount;
+          puVar12 = (scrContext->m_varPub).saveIdMap;
+          if (puVar12[uVar6] == 0) {
+            puVar2 = &(scrContext->m_varPub).savecount;
             *puVar2 = *puVar2 + 1;
-            puVar13[uVar6] = (param_1->m_varPub).savecount;
-            (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar6;
+            puVar12[uVar6] = (scrContext->m_varPub).savecount;
+            (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar6;
           }
         }
       }
     }
-    for (uVar4 = FindFirstSibling(param_1,(param_1->m_varPub).pauseArrayId); uVar4 != 0;
-        uVar4 = FindNextSibling(param_1,uVar4)) {
-      uVar6 = FindObject(param_1,uVar4);
-      for (uVar5 = FindFirstSibling(param_1,uVar6); uVar5 != 0;
-          uVar5 = FindNextSibling(param_1,uVar5)) {
-        if ((param_1->m_varGlob).childVariableValue[uVar5].tn.type != 1) {
+    for (uVar4 = FindFirstSibling(scrContext,(scrContext->m_varPub).pauseArrayId); uVar4 != 0;
+        uVar4 = FindNextSibling(scrContext,uVar4)) {
+      uVar6 = FindObject(scrContext,uVar4);
+      for (uVar5 = FindFirstSibling(scrContext,uVar6); uVar5 != 0;
+          uVar5 = FindNextSibling(scrContext,uVar5)) {
+        if ((scrContext->m_varGlob).childVariableValue[uVar5].tn.type != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x57e
                              ,ASSERT_TYPE_ASSERT,
                              "( scrContext.m_varGlob.childVariableValue[notifyListEntry].GetType() == VAR_POINTER )"
                              ,"%s");
         }
-        pCVar9 = (param_1->m_varGlob).childVariableValue;
-        if (pCVar9[uVar5].k.match < 0x4000) {
+        pCVar8 = (scrContext->m_varGlob).childVariableValue;
+        if (pCVar8[uVar5].k.match < 0x4000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable_local.h",
                              0x13b,ASSERT_TYPE_ASSERT,"( GetParentId() )","%s");
         }
-        uVar15 = (pCVar9[uVar5].k.match & 0x3fff) * 0x400 + -0x80000 + pCVar9[uVar5].tn.name_lo;
-        if (0xffff < uVar15) {
+        uVar14 = (pCVar8[uVar5].k.match & 0x3fff) * 0x400 + -0x80000 + pCVar8[uVar5].tn.name_lo;
+        if (0xffff < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x580
                              ,ASSERT_TYPE_ASSERT,"( (name - MEMORY_NODE_COUNT) < (1 << 16) )","%s");
         }
-        if ((uVar15 != 0) && (puVar13 = (param_1->m_varPub).saveIdMap, puVar13[uVar15] == 0)) {
-          puVar2 = &(param_1->m_varPub).savecount;
+        if ((uVar14 != 0) && (puVar12 = (scrContext->m_varPub).saveIdMap, puVar12[uVar14] == 0)) {
+          puVar2 = &(scrContext->m_varPub).savecount;
           *puVar2 = *puVar2 + 1;
-          puVar13[uVar15] = (param_1->m_varPub).savecount;
-          (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar15;
+          puVar12[uVar14] = (scrContext->m_varPub).savecount;
+          (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar14;
         }
-        uVar15 = FindObjectVariable(param_1,uVar6,uVar15);
-        pVVar10 = GetVariableValueAddress(param_1,uVar15);
-        uVar15 = pVVar10->uintValue;
-        if ((uVar15 != 0) && (puVar13 = (param_1->m_varPub).saveIdMap, puVar13[uVar15] == 0)) {
-          puVar2 = &(param_1->m_varPub).savecount;
+        uVar14 = FindObjectVariable(scrContext,uVar6,uVar14);
+        pVVar9 = GetVariableValueAddress(scrContext,uVar14);
+        uVar14 = pVVar9->uintValue;
+        if ((uVar14 != 0) && (puVar12 = (scrContext->m_varPub).saveIdMap, puVar12[uVar14] == 0)) {
+          puVar2 = &(scrContext->m_varPub).savecount;
           *puVar2 = *puVar2 + 1;
-          puVar13[uVar15] = (param_1->m_varPub).savecount;
-          (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar15;
+          puVar12[uVar14] = (scrContext->m_varPub).savecount;
+          (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar14;
         }
       }
     }
-    for (uVar4 = FindFirstSibling(param_1,(param_1->m_varPub).notifyArrayId); uVar4 != 0;
-        uVar4 = FindNextSibling(param_1,uVar4)) {
-      uVar5 = FindObject(param_1,uVar4);
-      for (uVar5 = FindFirstSibling(param_1,uVar5); uVar5 != 0;
-          uVar5 = FindNextSibling(param_1,uVar5)) {
-        uVar6 = FindObject(param_1,uVar5);
-        for (uVar6 = FindFirstSibling(param_1,uVar6); uVar6 != 0;
-            uVar6 = FindNextSibling(param_1,uVar6)) {
-          uVar15 = GetVariableKeyObject(param_1,uVar6);
-          if (uVar15 == 0) {
+    for (uVar4 = FindFirstSibling(scrContext,(scrContext->m_varPub).notifyArrayId); uVar4 != 0;
+        uVar4 = FindNextSibling(scrContext,uVar4)) {
+      uVar5 = FindObject(scrContext,uVar4);
+      for (uVar5 = FindFirstSibling(scrContext,uVar5); uVar5 != 0;
+          uVar5 = FindNextSibling(scrContext,uVar5)) {
+        uVar6 = FindObject(scrContext,uVar5);
+        for (uVar6 = FindFirstSibling(scrContext,uVar6); uVar6 != 0;
+            uVar6 = FindNextSibling(scrContext,uVar6)) {
+          uVar14 = GetVariableKeyObject(scrContext,uVar6);
+          if (uVar14 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x594,ASSERT_TYPE_ASSERT,"( startLocalId )","%s");
           }
-          puVar13 = (param_1->m_varPub).saveIdMap;
-          if (puVar13[uVar15] == 0) {
-            puVar2 = &(param_1->m_varPub).savecount;
+          puVar12 = (scrContext->m_varPub).saveIdMap;
+          if (puVar12[uVar14] == 0) {
+            puVar2 = &(scrContext->m_varPub).savecount;
             *puVar2 = *puVar2 + 1;
-            puVar13[uVar15] = (param_1->m_varPub).savecount;
-            (param_1->m_varPub).saveIdMapRev[(param_1->m_varPub).savecount] = uVar15;
+            puVar12[uVar14] = (scrContext->m_varPub).savecount;
+            (scrContext->m_varPub).saveIdMapRev[(scrContext->m_varPub).savecount] = uVar14;
           }
-          VVar3 = GetValueType(param_1,uVar6);
-          uVar7 = uVar6;
+          VVar3 = GetValueType(scrContext,uVar6);
+          id = uVar6;
           if (VVar3 == VAR_STACK) {
 LAB_1415748c8:
-            pVVar10 = GetVariableValueAddress(param_1,uVar7);
-            AddSaveStackInternal(param_1,pVVar10->stackValue);
+            pVVar9 = GetVariableValueAddress(scrContext,id);
+            AddSaveStackInternal(scrContext,pVVar9->stackValue);
           }
           else {
-            uVar15 = Scr_GetSelf(param_1,uVar15);
-            uVar15 = GetStartLocalId(param_1,uVar15);
-            uVar7 = FindObjectVariable(param_1,(param_1->m_varPub).objectStackId,uVar15);
-            if (uVar7 != 0) {
-              sVar8 = Scr_GetThreadNotifyName(param_1,uVar15);
-              if (sVar8 != 0) {
+            uVar14 = Scr_GetSelf(scrContext,uVar14);
+            uVar14 = GetStartLocalId(scrContext,uVar14);
+            id = FindObjectVariable(scrContext,(scrContext->m_varPub).objectStackId,uVar14);
+            if (id != 0) {
+              sVar7 = Scr_GetThreadNotifyName(scrContext,uVar14);
+              if (sVar7 != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp"
                                    ,0x5a4,ASSERT_TYPE_ASSERT,
                                    "( Scr_GetThreadNotifyName( scrContext, selfStartLocalId ) == ( static_cast< scr_string_t >( 0 ) ) )"
                                    ,"%s");
               }
-              VVar3 = GetValueType(param_1,uVar7);
+              VVar3 = GetValueType(scrContext,id);
               if (VVar3 != VAR_STACK) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp"
@@ -1763,13 +1766,13 @@ LAB_1415748c8:
         }
       }
     }
-    uVar16 = (ulonglong)uVar14;
-    if (uVar14 < (param_1->m_varPub).savecount) {
+    uVar15 = (ulonglong)uVar13;
+    if (uVar13 < (scrContext->m_varPub).savecount) {
       do {
-        uVar14 = (int)uVar16 + 1;
-        uVar16 = (ulonglong)uVar14;
-        AddSaveObjectChildren(param_1,(param_1->m_varPub).saveIdMapRev[uVar16]);
-      } while (uVar14 < (param_1->m_varPub).savecount);
+        uVar13 = (int)uVar15 + 1;
+        uVar15 = (ulonglong)uVar13;
+        AddSaveObjectChildren(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar15]);
+      } while (uVar13 < (scrContext->m_varPub).savecount);
     }
   }
   return;
@@ -1785,14 +1788,15 @@ LAB_1415748c8:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SavePre(scrContext_t *param_1,int param_2)
+void __cdecl Scr_SavePre(scrContext_t *scrContext,int scriptRunning)
 
 {
-  memset((param_1->m_varPub).saveIdMap,0,(ulonglong)param_1->m_variableListParentSize << 2);
-  memset((param_1->m_varPub).saveIdMapRev,0,(ulonglong)param_1->m_variableListParentSize << 2);
-  (param_1->m_varPub).savecount = 0;
-  (param_1->m_varPub).savecountMark = 0;
-  Scr_SavePreNormal(param_1,param_2);
+  memset((scrContext->m_varPub).saveIdMap,0,(ulonglong)scrContext->m_variableListParentSize << 2);
+  memset((scrContext->m_varPub).saveIdMapRev,0,(ulonglong)scrContext->m_variableListParentSize << 2)
+  ;
+  (scrContext->m_varPub).savecount = 0;
+  (scrContext->m_varPub).savecountMark = 0;
+  Scr_SavePreNormal(scrContext,scriptRunning);
   return;
 }
 
@@ -1806,15 +1810,15 @@ void __cdecl Scr_SavePre(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SavePre2(scrContext_t *param_1,int param_2)
+void __cdecl Scr_SavePre2(scrContext_t *scrContext,int scriptRunning)
 
 {
-  (param_1->m_varPub).savecountMark = (param_1->m_varPub).savecount;
-  if (param_2 != 0) {
-    AddSaveObject(param_1,(param_1->m_varPub).timeArrayId);
-    AddSaveObject(param_1,(param_1->m_varPub).pauseArrayId);
-    AddSaveObject(param_1,(param_1->m_varPub).notifyArrayId);
-    AddSaveObject(param_1,(param_1->m_varPub).objectStackId);
+  (scrContext->m_varPub).savecountMark = (scrContext->m_varPub).savecount;
+  if (scriptRunning != 0) {
+    AddSaveObject(scrContext,(scrContext->m_varPub).timeArrayId);
+    AddSaveObject(scrContext,(scrContext->m_varPub).pauseArrayId);
+    AddSaveObject(scrContext,(scrContext->m_varPub).notifyArrayId);
+    AddSaveObject(scrContext,(scrContext->m_varPub).objectStackId);
     return;
   }
   return;
@@ -1830,154 +1834,154 @@ void __cdecl Scr_SavePre2(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl WriteProfileData(scrContext_t *param_1,MemoryFile *param_2)
+void __cdecl WriteProfileData(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
   uchar *puVar1;
   uint uVar2;
-  uint uVar3;
-  bool bVar4;
-  int iVar5;
-  uint *puVar6;
-  int *piVar7;
-  ulong64 uVar8;
-  int iVar9;
-  uint uVar10;
-  bitarray<128> *pbVar11;
-  uint uVar12;
-  uint *puVar13;
-  ulonglong uVar14;
+  uint i;
+  bool bVar3;
+  int iVar4;
+  uint *puVar5;
+  int *piVar6;
+  ulong64 uVar7;
+  int iVar8;
+  uint uVar9;
+  bitarray<128> *pbVar10;
+  uint uVar11;
+  uint *puVar12;
+  ulonglong uVar13;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
   
-  uVar2 = param_1->m_variableListParentSize;
-  iVar5 = 0;
+  uVar2 = scrContext->m_variableListParentSize;
+  iVar4 = 0;
   if (uVar2 != 0) {
-    puVar13 = ((param_1->m_profileScript).threadId)->array;
-    uVar14 = (ulonglong)uVar2;
-    iVar9 = 0;
+    puVar12 = ((scrContext->m_profileScript).threadId)->array;
+    uVar13 = (ulonglong)uVar2;
+    iVar8 = 0;
     do {
-      uVar12 = 0;
-      puVar6 = puVar13;
+      uVar11 = 0;
+      puVar5 = puVar12;
       do {
-        if (*puVar6 != 0) {
-          bVar4 = true;
+        if (*puVar5 != 0) {
+          bVar3 = true;
           goto LAB_141575f45;
         }
-        uVar12 = uVar12 + 1;
-        puVar6 = puVar6 + 1;
-      } while (uVar12 < 4);
-      bVar4 = false;
+        uVar11 = uVar11 + 1;
+        puVar5 = puVar5 + 1;
+      } while (uVar11 < 4);
+      bVar3 = false;
 LAB_141575f45:
-      iVar5 = iVar9 + 1;
-      if (!bVar4) {
-        iVar5 = iVar9;
+      iVar4 = iVar8 + 1;
+      if (!bVar3) {
+        iVar4 = iVar8;
       }
-      puVar13 = puVar13 + 4;
-      uVar14 = uVar14 - 1;
-      iVar9 = iVar5;
-    } while (uVar14 != 0);
+      puVar12 = puVar12 + 4;
+      uVar13 = uVar13 - 1;
+      iVar8 = iVar4;
+    } while (uVar13 != 0);
   }
-  Scr_MemFileCache_WriteInt(param_1,iVar5,param_2);
-  uVar12 = 0;
+  Scr_MemFileCache_WriteInt(scrContext,iVar4,memFile);
+  uVar11 = 0;
   if (uVar2 == 0) {
     return;
   }
-  lVar16 = 0;
   lVar15 = 0;
+  lVar14 = 0;
 LAB_141575f96:
-  uVar10 = 0;
-  piVar7 = (int *)((longlong)((param_1->m_profileScript).threadId)->array + lVar15);
+  uVar9 = 0;
+  piVar6 = (int *)((longlong)((scrContext->m_profileScript).threadId)->array + lVar14);
   do {
-    if (*piVar7 != 0) {
-      if ((*(int *)(lVar16 + (longlong)(param_1->m_varPub).saveIdMap) == 0) && (uVar12 != 0)) {
+    if (*piVar6 != 0) {
+      if ((*(int *)(lVar15 + (longlong)(scrContext->m_varPub).saveIdMap) == 0) && (uVar11 != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x185,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMap[id] || !id )","%s");
       }
-      uVar3 = *(uint *)(lVar16 + (longlong)(param_1->m_varPub).saveIdMap);
-      iVar5 = 1;
-      uVar10 = param_1->m_idHistoryIndex + 1;
-      uVar14 = (ulonglong)uVar10;
-      if (0xf < uVar10) goto LAB_14157603e;
-      puVar13 = param_1->m_idHistory + uVar14;
+      i = *(uint *)(lVar15 + (longlong)(scrContext->m_varPub).saveIdMap);
+      iVar4 = 1;
+      uVar9 = scrContext->m_idHistoryIndex + 1;
+      uVar13 = (ulonglong)uVar9;
+      if (0xf < uVar9) goto LAB_14157603e;
+      puVar12 = scrContext->m_idHistory + uVar13;
       goto LAB_141576020;
     }
-    uVar10 = uVar10 + 1;
-    piVar7 = piVar7 + 1;
-  } while (uVar10 < 4);
+    uVar9 = uVar9 + 1;
+    piVar6 = piVar6 + 1;
+  } while (uVar9 < 4);
   goto LAB_1415761a5;
   while( true ) {
-    if (uVar3 == *puVar13) goto LAB_141576063;
-    uVar10 = (int)uVar14 + 1;
-    uVar14 = (ulonglong)uVar10;
-    puVar13 = puVar13 + 1;
-    iVar5 = iVar5 + 2;
-    if (0xf < uVar10) break;
+    if (i == *puVar12) goto LAB_141576063;
+    uVar9 = (int)uVar13 + 1;
+    uVar13 = (ulonglong)uVar9;
+    puVar12 = puVar12 + 1;
+    iVar4 = iVar4 + 2;
+    if (0xf < uVar9) break;
 LAB_141576020:
-    if (uVar3 == *puVar13 + 1) goto LAB_141576065;
+    if (i == *puVar12 + 1) goto LAB_141576065;
   }
 LAB_14157603e:
-  uVar14 = 0;
+  uVar13 = 0;
   do {
-    if (uVar3 == param_1->m_idHistory[uVar14] + 1) goto LAB_141576065;
-    if (uVar3 == param_1->m_idHistory[uVar14]) goto LAB_141576063;
-    uVar10 = (int)uVar14 + 1;
-    uVar14 = (ulonglong)uVar10;
-    iVar5 = iVar5 + 2;
-  } while (uVar10 <= param_1->m_idHistoryIndex);
-  iVar5 = 0;
+    if (i == scrContext->m_idHistory[uVar13] + 1) goto LAB_141576065;
+    if (i == scrContext->m_idHistory[uVar13]) goto LAB_141576063;
+    uVar9 = (int)uVar13 + 1;
+    uVar13 = (ulonglong)uVar9;
+    iVar4 = iVar4 + 2;
+  } while (uVar9 <= scrContext->m_idHistoryIndex);
+  iVar4 = 0;
 LAB_141576065:
-  uVar8 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  uVar10 = 0;
-  if ((uint)(iVar5 * 8) < 0x100) {
-    uVar10 = iVar5 * 8;
+  uVar7 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  uVar9 = 0;
+  if ((uint)(iVar4 * 8) < 0x100) {
+    uVar9 = iVar4 * 8;
   }
-  if (0x2800 < uVar8 + 1) {
-    MemFile_WriteData(param_2,uVar8,&param_1->m_readWriteGlob);
-    uVar8 = 0;
+  if (0x2800 < uVar7 + 1) {
+    MemFile_WriteData(memFile,uVar7,&scrContext->m_readWriteGlob);
+    uVar7 = 0;
   }
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar8] = (uchar)uVar10;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8 + 1;
-  if (uVar10 == 0) {
-    Scr_MemFileCache_WriteInt(param_1,uVar3,param_2);
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar7] = (uchar)uVar9;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar7 + 1;
+  if (uVar9 == 0) {
+    Scr_MemFileCache_WriteInt(scrContext,i,memFile);
   }
-  param_1->m_idHistory[param_1->m_idHistoryIndex] = uVar3;
-  uVar8 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  param_1->m_idHistoryIndex = param_1->m_idHistoryIndex - 1 & 0xf;
-  pbVar11 = (param_1->m_profileScript).threadId + uVar12;
-  if (0x2800 < uVar8 + 0x10) {
-    MemFile_WriteData(param_2,uVar8,&param_1->m_readWriteGlob);
-    uVar8 = 0;
+  scrContext->m_idHistory[scrContext->m_idHistoryIndex] = i;
+  uVar7 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  scrContext->m_idHistoryIndex = scrContext->m_idHistoryIndex - 1 & 0xf;
+  pbVar10 = (scrContext->m_profileScript).threadId + uVar11;
+  if (0x2800 < uVar7 + 0x10) {
+    MemFile_WriteData(memFile,uVar7,&scrContext->m_readWriteGlob);
+    uVar7 = 0;
   }
-  puVar1 = (param_1->m_readWriteGlob).m_srcMemFileWriteCache + uVar8;
-  *puVar1 = (uchar)pbVar11->array[0];
-  puVar1[1] = *(uchar *)((longlong)pbVar11->array + 1);
-  puVar1[2] = *(uchar *)((longlong)pbVar11->array + 2);
-  puVar1[3] = *(uchar *)((longlong)pbVar11->array + 3);
-  puVar1[4] = (uchar)pbVar11->array[1];
-  puVar1[5] = *(uchar *)((longlong)pbVar11->array + 5);
-  puVar1[6] = *(uchar *)((longlong)pbVar11->array + 6);
-  puVar1[7] = *(uchar *)((longlong)pbVar11->array + 7);
-  puVar1[8] = (uchar)pbVar11->array[2];
-  puVar1[9] = *(uchar *)((longlong)pbVar11->array + 9);
-  puVar1[10] = *(uchar *)((longlong)pbVar11->array + 10);
-  puVar1[0xb] = *(uchar *)((longlong)pbVar11->array + 0xb);
-  puVar1[0xc] = (uchar)pbVar11->array[3];
-  puVar1[0xd] = *(uchar *)((longlong)pbVar11->array + 0xd);
-  puVar1[0xe] = *(uchar *)((longlong)pbVar11->array + 0xe);
-  puVar1[0xf] = *(uchar *)((longlong)pbVar11->array + 0xf);
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar8 + 0x10;
+  puVar1 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCache + uVar7;
+  *puVar1 = (uchar)pbVar10->array[0];
+  puVar1[1] = *(uchar *)((longlong)pbVar10->array + 1);
+  puVar1[2] = *(uchar *)((longlong)pbVar10->array + 2);
+  puVar1[3] = *(uchar *)((longlong)pbVar10->array + 3);
+  puVar1[4] = (uchar)pbVar10->array[1];
+  puVar1[5] = *(uchar *)((longlong)pbVar10->array + 5);
+  puVar1[6] = *(uchar *)((longlong)pbVar10->array + 6);
+  puVar1[7] = *(uchar *)((longlong)pbVar10->array + 7);
+  puVar1[8] = (uchar)pbVar10->array[2];
+  puVar1[9] = *(uchar *)((longlong)pbVar10->array + 9);
+  puVar1[10] = *(uchar *)((longlong)pbVar10->array + 10);
+  puVar1[0xb] = *(uchar *)((longlong)pbVar10->array + 0xb);
+  puVar1[0xc] = (uchar)pbVar10->array[3];
+  puVar1[0xd] = *(uchar *)((longlong)pbVar10->array + 0xd);
+  puVar1[0xe] = *(uchar *)((longlong)pbVar10->array + 0xe);
+  puVar1[0xf] = *(uchar *)((longlong)pbVar10->array + 0xf);
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar7 + 0x10;
 LAB_1415761a5:
-  uVar12 = uVar12 + 1;
-  lVar15 = lVar15 + 0x10;
-  lVar16 = lVar16 + 4;
-  if (uVar2 <= uVar12) {
+  uVar11 = uVar11 + 1;
+  lVar14 = lVar14 + 0x10;
+  lVar15 = lVar15 + 4;
+  if (uVar2 <= uVar11) {
     return;
   }
   goto LAB_141575f96;
 LAB_141576063:
-  iVar5 = iVar5 + 1;
+  iVar4 = iVar4 + 1;
   goto LAB_141576065;
 }
 
@@ -1991,25 +1995,25 @@ LAB_141576063:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ReadProfileData(scrContext_t *param_1,MemoryFile *param_2)
+void __cdecl ReadProfileData(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
+  uint id;
   uint uVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  ulonglong uVar2;
   uint local_res8 [2];
   uint local_res18 [4];
   
-  MemFile_ReadData(param_2,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   if (0 < (int)local_res8[0]) {
-    uVar3 = (ulonglong)local_res8[0];
+    uVar2 = (ulonglong)local_res8[0];
     do {
-      MemFile_ReadData(param_2,1,local_res8);
-      uVar2 = local_res8[0] >> 3 & 0x1f;
-      if (uVar2 == 0) {
-        MemFile_ReadData(param_2,4,local_res18);
-        uVar2 = local_res18[0];
-        if (param_1->m_variableListParentSize <= local_res18[0]) {
+      MemFile_ReadData(memFile,1,local_res8);
+      uVar1 = local_res8[0] >> 3 & 0x1f;
+      if (uVar1 == 0) {
+        MemFile_ReadData(memFile,4,local_res18);
+        uVar1 = local_res18[0];
+        if (scrContext->m_variableListParentSize <= local_res18[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x1ab
                              ,ASSERT_TYPE_ASSERT,"(index < scrContext.m_variableListParentSize)",
@@ -2017,9 +2021,9 @@ void __cdecl ReadProfileData(scrContext_t *param_1,MemoryFile *param_2)
         }
       }
       else {
-        uVar2 = (local_res8[0] >> 3 & 1) +
-                param_1->m_idHistory[(uVar2 + 1 >> 1) + param_1->m_idHistoryIndex & 0xf];
-        if (param_1->m_variableListParentSize <= uVar2) {
+        uVar1 = (local_res8[0] >> 3 & 1) +
+                scrContext->m_idHistory[(uVar1 + 1 >> 1) + scrContext->m_idHistoryIndex & 0xf];
+        if (scrContext->m_variableListParentSize <= uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x1a5
                              ,ASSERT_TYPE_ASSERT,"(index < scrContext.m_variableListParentSize)",
@@ -2027,23 +2031,23 @@ void __cdecl ReadProfileData(scrContext_t *param_1,MemoryFile *param_2)
                             );
         }
       }
-      if (uVar2 == 0) {
-        uVar1 = 0;
+      if (uVar1 == 0) {
+        id = 0;
       }
       else {
-        uVar1 = (param_1->m_varPub).saveIdMapRev[uVar2];
-        if (uVar1 == 0) {
-          uVar1 = AllocObject(param_1);
-          (param_1->m_varPub).saveIdMapRev[uVar2] = uVar1;
+        id = (scrContext->m_varPub).saveIdMapRev[uVar1];
+        if (id == 0) {
+          id = AllocObject(scrContext);
+          (scrContext->m_varPub).saveIdMapRev[uVar1] = id;
         }
-        AddRefToObject(param_1,uVar1);
+        AddRefToObject(scrContext,id);
       }
-      param_1->m_idHistory[param_1->m_idHistoryIndex] = uVar2;
-      param_1->m_idHistoryIndex = param_1->m_idHistoryIndex - 1 & 0xf;
-      RemoveRefToObject(param_1,uVar1);
-      MemFile_ReadData(param_2,0x10,(param_1->m_profileScript).threadId + uVar1);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      scrContext->m_idHistory[scrContext->m_idHistoryIndex] = uVar1;
+      scrContext->m_idHistoryIndex = scrContext->m_idHistoryIndex - 1 & 0xf;
+      RemoveRefToObject(scrContext,id);
+      MemFile_ReadData(memFile,0x10,(scrContext->m_profileScript).threadId + id);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -2058,7 +2062,7 @@ void __cdecl ReadProfileData(scrContext_t *param_1,MemoryFile *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SavePost(scrContext_t *param_1,MemoryFile *param_2,int param_3)
+void __cdecl Scr_SavePost(scrContext_t *scrContext,MemoryFile *memFile,int scriptRunning)
 
 {
   ChildVariableValue *pCVar1;
@@ -2071,97 +2075,97 @@ void __cdecl Scr_SavePost(scrContext_t *param_1,MemoryFile *param_2,int param_3)
   longlong lVar8;
   uint *puVar9;
   
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
-  DebugWipe(&param_1->m_readWriteGlob,0x2800);
-  param_1->m_idHistory[0] = 0;
-  param_1->m_idHistory[1] = 0;
-  param_1->m_idHistory[2] = 0;
-  param_1->m_idHistory[3] = 0;
-  param_1->m_idHistory[4] = 0;
-  param_1->m_idHistory[5] = 0;
-  param_1->m_idHistory[6] = 0;
-  param_1->m_idHistory[7] = 0;
-  param_1->m_idHistory[8] = 0;
-  param_1->m_idHistory[9] = 0;
-  param_1->m_idHistory[10] = 0;
-  param_1->m_idHistory[0xb] = 0;
-  param_1->m_idHistory[0xc] = 0;
-  param_1->m_idHistory[0xd] = 0;
-  param_1->m_idHistory[0xe] = 0;
-  param_1->m_idHistory[0xf] = 0;
-  param_1->m_idHistoryIndex = 0;
-  if (param_3 != 0) {
-    if ((param_1->m_varPub).framerate <= 0.0) {
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
+  DebugWipe(&scrContext->m_readWriteGlob,0x2800);
+  scrContext->m_idHistory[0] = 0;
+  scrContext->m_idHistory[1] = 0;
+  scrContext->m_idHistory[2] = 0;
+  scrContext->m_idHistory[3] = 0;
+  scrContext->m_idHistory[4] = 0;
+  scrContext->m_idHistory[5] = 0;
+  scrContext->m_idHistory[6] = 0;
+  scrContext->m_idHistory[7] = 0;
+  scrContext->m_idHistory[8] = 0;
+  scrContext->m_idHistory[9] = 0;
+  scrContext->m_idHistory[10] = 0;
+  scrContext->m_idHistory[0xb] = 0;
+  scrContext->m_idHistory[0xc] = 0;
+  scrContext->m_idHistory[0xd] = 0;
+  scrContext->m_idHistory[0xe] = 0;
+  scrContext->m_idHistory[0xf] = 0;
+  scrContext->m_idHistoryIndex = 0;
+  if (scriptRunning != 0) {
+    if ((scrContext->m_varPub).framerate <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x637,
                          ASSERT_TYPE_ASSERT,"( pScrVarPub->framerate > 0.0f )","%s");
     }
-    Scr_MemFileCache_WriteFloat(param_1,(param_1->m_varPub).framerate,param_2);
-    Scr_MemFileCache_WriteInt(param_1,(param_1->m_varPub).time,param_2);
+    Scr_MemFileCache_WriteFloat(scrContext,(scrContext->m_varPub).framerate,memFile);
+    Scr_MemFileCache_WriteInt(scrContext,(scrContext->m_varPub).time,memFile);
   }
-  Scr_MemFileCache_WriteInt(param_1,(param_1->m_varPub).savecount,param_2);
-  Scr_MemFileCache_WriteInt(param_1,(param_1->m_varPub).savecountMark,param_2);
-  uVar2 = MemFile_GetUsedSize(param_2);
+  Scr_MemFileCache_WriteInt(scrContext,(scrContext->m_varPub).savecount,memFile);
+  Scr_MemFileCache_WriteInt(scrContext,(scrContext->m_varPub).savecountMark,memFile);
+  uVar2 = MemFile_GetUsedSize(memFile);
   ProfMem_Begin("DoSaveObjectInfo",uVar2);
   uVar6 = 1;
   uVar5 = 0;
-  if ((param_1->m_varPub).savecountMark != 0) {
+  if ((scrContext->m_varPub).savecountMark != 0) {
     do {
-      Scr_ReadWrite_DoSaveObjectInfo(param_1,(param_1->m_varPub).saveIdMapRev[uVar6],param_2);
-      uVar5 = (param_1->m_varPub).savecountMark;
+      Scr_ReadWrite_DoSaveObjectInfo(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar6],memFile);
+      uVar5 = (scrContext->m_varPub).savecountMark;
       uVar4 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar4;
     } while (uVar4 <= uVar5);
   }
   uVar5 = uVar5 + 1;
-  if (uVar5 <= (param_1->m_varPub).savecount) {
+  if (uVar5 <= (scrContext->m_varPub).savecount) {
     do {
-      Scr_ReadWrite_DoSaveObjectInfo(param_1,(param_1->m_varPub).saveIdMapRev[uVar5],param_2);
+      Scr_ReadWrite_DoSaveObjectInfo(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar5],memFile);
       uVar5 = uVar5 + 1;
-    } while (uVar5 <= (param_1->m_varPub).savecount);
+    } while (uVar5 <= (scrContext->m_varPub).savecount);
   }
-  uVar2 = MemFile_GetUsedSize(param_2);
+  uVar2 = MemFile_GetUsedSize(memFile);
   ProfMem_End(uVar2);
-  uVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-  if ((param_1->m_varPub).gameId == 0) {
+  uVar2 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  if ((scrContext->m_varPub).gameId == 0) {
     if (0x2800 < uVar2 + 1) {
-      MemFile_WriteData(param_2,uVar2,&param_1->m_readWriteGlob);
+      MemFile_WriteData(memFile,uVar2,&scrContext->m_readWriteGlob);
       uVar2 = 0;
     }
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = '\0';
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = '\0';
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
   }
   else {
     if (0x2800 < uVar2 + 1) {
-      MemFile_WriteData(param_2,uVar2,&param_1->m_readWriteGlob);
+      MemFile_WriteData(memFile,uVar2,&scrContext->m_readWriteGlob);
       uVar2 = 0;
     }
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = '\x01';
-    pCVar1 = (param_1->m_varGlob).childVariableValue;
-    uVar5 = (param_1->m_varPub).gameId;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = '\x01';
+    pCVar1 = (scrContext->m_varGlob).childVariableValue;
+    uVar5 = (scrContext->m_varPub).gameId;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
     Scr_ReadWrite_DoSaveEntryInternal
-              (param_1,pCVar1[uVar5].tn.type,*(VariableUnion *)(pCVar1 + uVar5),param_2);
+              (scrContext,pCVar1[uVar5].tn.type,*(VariableUnion *)(pCVar1 + uVar5),memFile);
   }
-  if (param_3 != 0) {
-    Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).levelId,0,param_2);
-    Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).animId,0,param_2);
-    Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).freeEntList,0,param_2);
+  if (scriptRunning != 0) {
+    Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).levelId,0,memFile);
+    Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).animId,0,memFile);
+    Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).freeEntList,0,memFile);
     lVar8 = 10;
-    puVar9 = &(param_1->m_varPub).m_classMap[0].entArrayId;
+    puVar9 = &(scrContext->m_varPub).m_classMap[0].entArrayId;
 LAB_141573e78:
     uVar5 = *puVar9;
-    if (((param_1->m_varPub).saveIdMap[uVar5] == 0) && (uVar5 != 0)) {
+    if (((scrContext->m_varPub).saveIdMap[uVar5] == 0) && (uVar5 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x185,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.saveIdMap[id] || !id )","%s");
     }
     iVar3 = 1;
-    uVar4 = param_1->m_idHistoryIndex + 1;
+    uVar4 = scrContext->m_idHistoryIndex + 1;
     uVar6 = (ulonglong)uVar4;
-    uVar5 = (param_1->m_varPub).saveIdMap[uVar5];
+    uVar5 = (scrContext->m_varPub).saveIdMap[uVar5];
     if (uVar4 < 0x10) {
-      puVar7 = param_1->m_idHistory + uVar6;
+      puVar7 = scrContext->m_idHistory + uVar6;
       do {
         if (uVar5 == *puVar7 + 1) goto LAB_141573f45;
         if (uVar5 == *puVar7) goto LAB_141573f43;
@@ -2173,51 +2177,51 @@ LAB_141573e78:
     }
     uVar6 = 0;
     do {
-      if (uVar5 == param_1->m_idHistory[uVar6] + 1) goto LAB_141573f45;
-      if (uVar5 == param_1->m_idHistory[uVar6]) goto LAB_141573f43;
+      if (uVar5 == scrContext->m_idHistory[uVar6] + 1) goto LAB_141573f45;
+      if (uVar5 == scrContext->m_idHistory[uVar6]) goto LAB_141573f43;
       uVar4 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar4;
       iVar3 = iVar3 + 2;
-    } while (uVar4 <= param_1->m_idHistoryIndex);
+    } while (uVar4 <= scrContext->m_idHistoryIndex);
     iVar3 = 0;
     goto LAB_141573f45;
   }
 LAB_14157403b:
-  uVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  uVar2 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
   if (uVar2 != 0) {
-    MemFile_WriteData(param_2,uVar2,&param_1->m_readWriteGlob);
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
+    MemFile_WriteData(memFile,uVar2,&scrContext->m_readWriteGlob);
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = 0;
   }
   return;
 LAB_141573f43:
   iVar3 = iVar3 + 1;
 LAB_141573f45:
-  uVar2 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+  uVar2 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
   uVar4 = 0;
   if ((uint)(iVar3 * 8) < 0x100) {
     uVar4 = iVar3 * 8;
   }
   if (0x2800 < uVar2 + 1) {
-    MemFile_WriteData(param_2,uVar2,&param_1->m_readWriteGlob);
+    MemFile_WriteData(memFile,uVar2,&scrContext->m_readWriteGlob);
     uVar2 = 0;
   }
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = (uchar)uVar4;
-  (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar2] = (uchar)uVar4;
+  (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar2 + 1;
   if (uVar4 == 0) {
-    Scr_MemFileCache_WriteInt(param_1,uVar5,param_2);
+    Scr_MemFileCache_WriteInt(scrContext,uVar5,memFile);
   }
   puVar9 = puVar9 + 6;
-  param_1->m_idHistory[param_1->m_idHistoryIndex] = uVar5;
-  param_1->m_idHistoryIndex = param_1->m_idHistoryIndex - 1 & 0xf;
+  scrContext->m_idHistory[scrContext->m_idHistoryIndex] = uVar5;
+  scrContext->m_idHistoryIndex = scrContext->m_idHistoryIndex - 1 & 0xf;
   lVar8 = lVar8 + -1;
   if (lVar8 == 0) goto code_r0x000141573fd6;
   goto LAB_141573e78;
 code_r0x000141573fd6:
-  Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).timeArrayId,0,param_2);
-  Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).pauseArrayId,0,param_2);
-  Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).notifyArrayId,0,param_2);
-  Scr_MemFileCache_WriteId(param_1,(param_1->m_varPub).objectStackId,0,param_2);
-  WriteProfileData(param_1,param_2);
+  Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).timeArrayId,0,memFile);
+  Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).pauseArrayId,0,memFile);
+  Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).notifyArrayId,0,memFile);
+  Scr_MemFileCache_WriteId(scrContext,(scrContext->m_varPub).objectStackId,0,memFile);
+  WriteProfileData(scrContext,memFile);
   goto LAB_14157403b;
 }
 
@@ -2231,7 +2235,7 @@ code_r0x000141573fd6:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SaveShutdown(scrContext_t *param_1,bool param_2,int param_3)
+void __cdecl Scr_SaveShutdown(scrContext_t *scrContext,bool savegame,int scriptRunning)
 
 {
   bool bVar1;
@@ -2239,58 +2243,59 @@ void __cdecl Scr_SaveShutdown(scrContext_t *param_1,bool param_2,int param_3)
   bool bVar3;
   char *pcVar4;
   longlong lVar5;
-  ObjectVariableValue *pOVar6;
-  ulonglong uVar7;
+  ObjectVariableValue *value;
+  ulonglong uVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   ScriptCodePos_u_0 local_res8;
   char local_res10;
   int local_res18;
   
   bVar1 = false;
-  local_res10 = param_2;
-  local_res18 = param_3;
-  if (((param_1->m_varDebugPub).m_Inited != false) && (1 < param_1->m_variableListParentSize)) {
+  local_res10 = savegame;
+  local_res18 = scriptRunning;
+  if (((scrContext->m_varDebugPub).m_Inited != false) && (1 < scrContext->m_variableListParentSize))
+  {
     lVar5 = 4;
-    uVar7 = (ulonglong)(param_1->m_variableListParentSize - 1);
-    lVar8 = 0xc;
-    lVar9 = 8;
+    uVar6 = (ulonglong)(scrContext->m_variableListParentSize - 1);
+    lVar7 = 0xc;
+    lVar8 = 8;
     do {
-      pOVar6 = (ObjectVariableValue *)
-               ((longlong)&((param_1->m_varGlob).objectVariableValue)->u + lVar8);
-      if (*(char *)&pOVar6->w != '\x1a') {
-        bVar3 = IsValidObject(pOVar6);
+      value = (ObjectVariableValue *)
+              ((longlong)&((scrContext->m_varGlob).objectVariableValue)->u + lVar7);
+      if (*(char *)&value->w != '\x1a') {
+        bVar3 = IsValidObject(value);
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x67c
                              ,ASSERT_TYPE_ASSERT,"( IsValidObject( entryValue ) )","%s");
         }
         local_res8 = *(ScriptCodePos_u_0 *)
-                      ((longlong)&((param_1->m_varDebugPub).objectVarUsage)->field0_0x0 + lVar9);
+                      ((longlong)&((scrContext->m_varDebugPub).objectVarUsage)->field0_0x0 + lVar8);
         pcVar4 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res8);
         if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x67e
                              ,ASSERT_TYPE_ASSERT,"( pos.GetVarUsagePos() )","%s");
         }
-        if ((*(int *)(lVar5 + (longlong)(param_1->m_varPub).saveIdMap) == 0) &&
-           (*(char *)&pOVar6->w != '\x18')) {
+        if ((*(int *)(lVar5 + (longlong)(scrContext->m_varPub).saveIdMap) == 0) &&
+           (*(char *)&value->w != '\x18')) {
           if (!bVar1) {
             bVar1 = true;
             Com_Printf(0x17,"\n****script variable cyclic leak*****\n");
           }
-          Scr_PrintPrevCodePos(param_1,0x17,(ScriptCodePos)local_res8,0,true);
+          Scr_PrintPrevCodePos(scrContext,0x17,(ScriptCodePos)local_res8,0,true);
         }
       }
-      lVar8 = lVar8 + 0xc;
-      lVar9 = lVar9 + 8;
+      lVar7 = lVar7 + 0xc;
+      lVar8 = lVar8 + 8;
       lVar5 = lVar5 + 4;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   cVar2 = local_res10;
   if (local_res18 != 0) {
-    Scr_AddDebuggerRefs(param_1);
+    Scr_AddDebuggerRefs(scrContext);
   }
   if (!bVar1) {
     return;
@@ -2314,211 +2319,213 @@ void __cdecl Scr_SaveShutdown(scrContext_t *param_1,bool param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_LoadPre(scrContext_t *param_1,MemoryFile *param_2,int param_3)
+void __cdecl Scr_LoadPre(scrContext_t *scrContext,MemoryFile *memFile,int scriptRunning)
 
 {
   TypeAndName *pTVar1;
   ushort *puVar2;
   ChildVariableValue *pCVar3;
-  uint uVar4;
-  char *pcVar5;
-  uint uVar6;
-  uint *puVar7;
-  longlong lVar8;
-  float fVar9;
+  uint parentId;
+  char *pcVar4;
+  uint uVar5;
+  uint *puVar6;
+  longlong lVar7;
+  float fVar8;
   uint local_res18 [2];
   VariableUnion local_38;
   byte local_30;
   
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+  if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     MT_Reset();
   }
-  Scr_FixupFreeLists(param_1);
-  pcVar5 = ScriptCodePos::GetVarUsagePos(&(param_1->m_varPub).varUsagePos);
-  if (pcVar5 != (char *)0x0) {
+  Scr_FixupFreeLists(scrContext);
+  pcVar4 = ScriptCodePos::GetVarUsagePos(&(scrContext->m_varPub).varUsagePos);
+  if (pcVar4 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6b3,
                        ASSERT_TYPE_ASSERT,"( !pScrVarPub->varUsagePos.GetVarUsagePos() )","%s");
   }
-  ScriptCodePos::SetVarUsagePos(&(param_1->m_varPub).varUsagePos,"<save game variable>");
-  memset((param_1->m_profileScript).threadId,0,(ulonglong)param_1->m_variableListParentSize << 4);
-  if (param_3 != 0) {
-    fVar9 = MemFile_ReadFloat(param_2);
-    (param_1->m_varPub).framerate = fVar9;
-    if (fVar9 <= 0.0) {
+  ScriptCodePos::SetVarUsagePos(&(scrContext->m_varPub).varUsagePos,"<save game variable>");
+  memset((scrContext->m_profileScript).threadId,0,
+         (ulonglong)scrContext->m_variableListParentSize << 4);
+  if (scriptRunning != 0) {
+    fVar8 = MemFile_ReadFloat(memFile);
+    (scrContext->m_varPub).framerate = fVar8;
+    if (fVar8 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6be,
                          ASSERT_TYPE_ASSERT,"( pScrVarPub->framerate > 0.0f )","%s");
     }
-    MemFile_ReadData(param_2,4,local_res18);
-    (param_1->m_varPub).time = local_res18[0];
+    MemFile_ReadData(memFile,4,local_res18);
+    (scrContext->m_varPub).time = local_res18[0];
   }
-  MemFile_ReadData(param_2,4,local_res18);
-  (param_1->m_varPub).savecount = local_res18[0];
-  MemFile_ReadData(param_2,4,local_res18);
-  (param_1->m_varPub).savecountMark = local_res18[0];
-  memset((param_1->m_varPub).saveIdMapRev,0,(ulonglong)param_1->m_variableListParentSize << 2);
-  uVar6 = 1;
-  param_1->m_idHistory[0] = 0;
-  param_1->m_idHistory[1] = 0;
-  param_1->m_idHistory[2] = 0;
-  param_1->m_idHistory[3] = 0;
-  param_1->m_idHistory[4] = 0;
-  param_1->m_idHistory[5] = 0;
-  param_1->m_idHistory[6] = 0;
-  param_1->m_idHistory[7] = 0;
-  param_1->m_idHistory[8] = 0;
-  param_1->m_idHistory[9] = 0;
-  param_1->m_idHistory[10] = 0;
-  param_1->m_idHistory[0xb] = 0;
-  param_1->m_idHistory[0xc] = 0;
-  param_1->m_idHistory[0xd] = 0;
-  param_1->m_idHistory[0xe] = 0;
-  param_1->m_idHistory[0xf] = 0;
-  param_1->m_idHistoryIndex = 0;
-  if ((param_1->m_varPub).savecount != 0) {
+  MemFile_ReadData(memFile,4,local_res18);
+  (scrContext->m_varPub).savecount = local_res18[0];
+  MemFile_ReadData(memFile,4,local_res18);
+  (scrContext->m_varPub).savecountMark = local_res18[0];
+  memset((scrContext->m_varPub).saveIdMapRev,0,(ulonglong)scrContext->m_variableListParentSize << 2)
+  ;
+  uVar5 = 1;
+  scrContext->m_idHistory[0] = 0;
+  scrContext->m_idHistory[1] = 0;
+  scrContext->m_idHistory[2] = 0;
+  scrContext->m_idHistory[3] = 0;
+  scrContext->m_idHistory[4] = 0;
+  scrContext->m_idHistory[5] = 0;
+  scrContext->m_idHistory[6] = 0;
+  scrContext->m_idHistory[7] = 0;
+  scrContext->m_idHistory[8] = 0;
+  scrContext->m_idHistory[9] = 0;
+  scrContext->m_idHistory[10] = 0;
+  scrContext->m_idHistory[0xb] = 0;
+  scrContext->m_idHistory[0xc] = 0;
+  scrContext->m_idHistory[0xd] = 0;
+  scrContext->m_idHistory[0xe] = 0;
+  scrContext->m_idHistory[0xf] = 0;
+  scrContext->m_idHistoryIndex = 0;
+  if ((scrContext->m_varPub).savecount != 0) {
     do {
-      uVar4 = (param_1->m_varPub).saveIdMapRev[uVar6];
-      if (uVar4 == 0) {
-        uVar4 = AllocObject(param_1);
-        (param_1->m_varPub).saveIdMapRev[uVar6] = uVar4;
+      parentId = (scrContext->m_varPub).saveIdMapRev[uVar5];
+      if (parentId == 0) {
+        parentId = AllocObject(scrContext);
+        (scrContext->m_varPub).saveIdMapRev[uVar5] = parentId;
       }
-      Scr_DoLoadObjectInfo(param_1,uVar4,param_2);
-      uVar6 = uVar6 + 1;
-    } while (uVar6 <= (param_1->m_varPub).savecount);
+      Scr_DoLoadObjectInfo(scrContext,parentId,memFile);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 <= (scrContext->m_varPub).savecount);
   }
-  if ((param_1->m_varPub).gameId != 0) {
+  if ((scrContext->m_varPub).gameId != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x5ef,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.gameId )","%s");
   }
-  MemFile_ReadData(param_2,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res18);
   if ((byte)local_res18[0] != '\0') {
-    uVar6 = AllocValue(param_1);
-    (param_1->m_varPub).gameId = uVar6;
-    Scr_DoLoadEntryInternal(param_1,(VariableValue *)&local_38,param_2);
-    uVar6 = (param_1->m_varPub).gameId;
-    pCVar3 = (param_1->m_varGlob).childVariableValue;
+    uVar5 = AllocValue(scrContext);
+    (scrContext->m_varPub).gameId = uVar5;
+    Scr_DoLoadEntryInternal(scrContext,(VariableValue *)&local_38,memFile);
+    uVar5 = (scrContext->m_varPub).gameId;
+    pCVar3 = (scrContext->m_varGlob).childVariableValue;
     pTVar1->type = 0;
-    pTVar1 = &pCVar3[uVar6].tn;
+    pTVar1 = &pCVar3[uVar5].tn;
     *pTVar1 = (TypeAndName)((ushort)*pTVar1 | (ushort)(local_30 & 0x3f));
-    *(VariableUnion *)((param_1->m_varGlob).childVariableValue + (param_1->m_varPub).gameId) =
+    *(VariableUnion *)((scrContext->m_varGlob).childVariableValue + (scrContext->m_varPub).gameId) =
          local_38;
   }
-  if (param_3 != 0) {
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).levelId != 0) {
+  if (scriptRunning != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).levelId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6dd,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->levelId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).levelId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).levelId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).animId != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).animId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6e5,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->animId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).animId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).animId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).freeEntList != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).freeEntList != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6ed,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->freeEntList )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).freeEntList = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).freeEntList = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    puVar7 = &(param_1->m_varPub).m_classMap[0].entArrayId;
-    lVar8 = 10;
+    puVar6 = &(scrContext->m_varPub).m_classMap[0].entArrayId;
+    lVar7 = 10;
     do {
-      if (*puVar7 != 0) {
-        uVar6 = GetArraySize(param_1,*puVar7);
-        if (uVar6 != 0) {
+      if (*puVar6 != 0) {
+        uVar5 = GetArraySize(scrContext,*puVar6);
+        if (uVar5 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x6f8
                              ,ASSERT_TYPE_ASSERT,
                              "( !GetArraySize( scrContext, scrContext.m_varPub.m_classMap[classnum].entArrayId ) )"
                              ,"%s");
         }
-        if ((param_1->m_varDebugPub).m_Inited != false) {
-          puVar2 = (param_1->m_varDebugPub).extRefCount + *puVar7;
+        if ((scrContext->m_varDebugPub).m_Inited != false) {
+          puVar2 = (scrContext->m_varDebugPub).extRefCount + *puVar6;
           *puVar2 = *puVar2 - 1;
         }
-        RemoveRefToObject(param_1,*puVar7);
-        MemFile_ReadData(param_2,1,local_res18);
-        uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-        *puVar7 = uVar6;
-        if ((param_1->m_varDebugPub).m_Inited != false) {
-          puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+        RemoveRefToObject(scrContext,*puVar6);
+        MemFile_ReadData(memFile,1,local_res18);
+        uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+        *puVar6 = uVar5;
+        if ((scrContext->m_varDebugPub).m_Inited != false) {
+          puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
           *puVar2 = *puVar2 + 1;
         }
       }
-      puVar7 = puVar7 + 6;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).timeArrayId != 0) {
+      puVar6 = puVar6 + 6;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).timeArrayId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x70c,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->timeArrayId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).timeArrayId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).timeArrayId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).pauseArrayId != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).pauseArrayId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x714,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->pauseArrayId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).pauseArrayId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).pauseArrayId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).notifyArrayId != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).notifyArrayId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x71c,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->notifyArrayId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,local_res18[0] & 0xff);
-    (param_1->m_varPub).notifyArrayId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,local_res18[0] & 0xff);
+    (scrContext->m_varPub).notifyArrayId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    MemFile_ReadData(param_2,1,local_res18);
-    if ((param_1->m_varPub).objectStackId != 0) {
+    MemFile_ReadData(memFile,1,local_res18);
+    if ((scrContext->m_varPub).objectStackId != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x724,
                          ASSERT_TYPE_ASSERT,"( !pScrVarPub->objectStackId )","%s");
     }
-    uVar6 = Scr_ReadId(param_1,param_2,(uint)(byte)local_res18[0]);
-    (param_1->m_varPub).objectStackId = uVar6;
-    if ((param_1->m_varDebugPub).m_Inited != false) {
-      puVar2 = (param_1->m_varDebugPub).extRefCount + uVar6;
+    uVar5 = Scr_ReadId(scrContext,memFile,(uint)(byte)local_res18[0]);
+    (scrContext->m_varPub).objectStackId = uVar5;
+    if ((scrContext->m_varDebugPub).m_Inited != false) {
+      puVar2 = (scrContext->m_varDebugPub).extRefCount + uVar5;
       *puVar2 = *puVar2 + 1;
     }
-    ReadProfileData(param_1,param_2);
+    ReadProfileData(scrContext,memFile);
   }
   return;
 }
@@ -2533,7 +2540,8 @@ void __cdecl Scr_LoadPre(scrContext_t *param_1,MemoryFile *param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_LoadShutdown(scrContext_t *param_1,int param_2,ScrThreadMode param_3)
+void __cdecl
+Scr_LoadShutdown(scrContext_t *scrContext,int scriptRunning,ScrThreadMode scrThreadMode)
 
 {
   ChildVariableValue *pCVar1;
@@ -2542,32 +2550,33 @@ void __cdecl Scr_LoadShutdown(scrContext_t *param_1,int param_2,ScrThreadMode pa
   longlong lVar4;
   
   uVar3 = 1;
-  if ((param_1->m_varPub).savecount != 0) {
+  if ((scrContext->m_varPub).savecount != 0) {
     do {
-      RemoveRefToObject(param_1,(param_1->m_varPub).saveIdMapRev[uVar3]);
+      RemoveRefToObject(scrContext,(scrContext->m_varPub).saveIdMapRev[uVar3]);
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 <= (param_1->m_varPub).savecount);
+    } while (uVar2 <= (scrContext->m_varPub).savecount);
   }
-  if (param_2 != 0) {
-    if ((((param_1->m_varPub).developer != false) && ((param_1->m_parserPub).useCodeOffsetMap != 0))
-       && (param_1->m_variableListChildSize != 0)) {
+  if (scriptRunning != 0) {
+    if ((((scrContext->m_varPub).developer != false) &&
+        ((scrContext->m_parserPub).useCodeOffsetMap != 0)) &&
+       (scrContext->m_variableListChildSize != 0)) {
       lVar4 = 0;
-      uVar3 = (ulonglong)param_1->m_variableListChildSize;
+      uVar3 = (ulonglong)scrContext->m_variableListChildSize;
       do {
-        pCVar1 = (param_1->m_varGlob).childVariableValue;
+        pCVar1 = (scrContext->m_varGlob).childVariableValue;
         if (((&(pCVar1->tn).field_0x0)[lVar4] & 0x3f) == 0xc) {
-          Scr_FixLocalVariables(param_1,*(VariableStackBuffer **)((longlong)&pCVar1->u + lVar4));
+          Scr_FixLocalVariables(scrContext,*(VariableStackBuffer **)((longlong)&pCVar1->u + lVar4));
         }
         lVar4 = lVar4 + 0x20;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
-    Scr_InitDebuggerSystem(param_1,param_3);
+    Scr_InitDebuggerSystem(scrContext,scrThreadMode);
   }
-  ScriptCodePos::SetVarUsagePos(&(param_1->m_varPub).varUsagePos,(char *)0x0);
-  if (param_2 != 0) {
-    Scr_Variable_CheckReferences(param_1);
+  ScriptCodePos::SetVarUsagePos(&(scrContext->m_varPub).varUsagePos,(char *)0x0);
+  if (scriptRunning != 0) {
+    Scr_Variable_CheckReferences(scrContext);
   }
   MT_Reset();
   return;
@@ -2585,7 +2594,7 @@ void __cdecl Scr_LoadShutdown(scrContext_t *param_1,int param_2,ScrThreadMode pa
 
 void __cdecl
 Scr_ReadWrite_DoSaveEntryInternal
-          (scrContext_t *param_1,uint param_2,VariableUnion param_3,MemoryFile *param_4)
+          (scrContext_t *scrContext,uint type,VariableUnion u,MemoryFile *memFile)
 
 {
   VariableUnion *pVVar1;
@@ -2593,58 +2602,57 @@ Scr_ReadWrite_DoSaveEntryInternal
   uchar uVar3;
   byte bVar4;
   ulong64 uVar5;
-  ScriptCodePos SVar6;
-  char *pcVar7;
-  float fVar8;
-  int iVar9;
-  ushort uVar10;
+  ScriptCodePos codePos;
+  char *pcVar6;
+  float f;
+  int line;
+  ushort i;
   
-  if (param_2 != (param_2 & 0xff)) {
+  if (type != (type & 0xff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"( type == (unsigned char)type )","%s");
   }
-  uVar5 = MemFile_GetUsedSize(param_4);
-  fVar8 = (float)param_3.uintValue;
-  if (param_2 == 1) {
+  uVar5 = MemFile_GetUsedSize(memFile);
+  f = (float)u.uintValue;
+  if (type == 1) {
     ProfMem_Begin("pointer",uVar5);
-    Scr_MemFileCache_WriteId(param_1,(uint)fVar8,1,param_4);
-    uVar5 = MemFile_GetUsedSize(param_4);
+    Scr_MemFileCache_WriteId(scrContext,(uint)f,1,memFile);
+    uVar5 = MemFile_GetUsedSize(memFile);
     ProfMem_End(uVar5);
     return;
   }
   ProfMem_Begin("type",uVar5);
-  Scr_MemFileCache_WriteByte(param_1,(char)param_2 << 3,param_4);
-  uVar5 = MemFile_GetUsedSize(param_4);
+  Scr_MemFileCache_WriteByte(scrContext,(char)type << 3,memFile);
+  uVar5 = MemFile_GetUsedSize(memFile);
   ProfMem_End(uVar5);
-  switch(param_2) {
+  switch(type) {
   case 0:
   case 8:
     return;
   default:
-    pcVar7 = "unknown type";
-    iVar9 = 0x79b;
+    pcVar6 = "unknown type";
+    line = 0x79b;
     break;
   case 2:
   case 3:
-    Scr_MemFileCache_WriteString(param_1,(scr_string_t)fVar8,param_4);
+    Scr_MemFileCache_WriteString(scrContext,(scr_string_t)f,memFile);
     return;
   case 4:
-    if (param_3.vectorValue == (float *)0x0) {
+    if (u.vectorValue == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0xa7,
                          ASSERT_TYPE_ASSERT,"( v )","%s");
     }
-    if (((((uint)*param_3.vectorValue & 0x7f800000) != 0x7f800000) &&
-        ((*(uint *)((longlong)&((param_3.stackValue)->codePos).field0_0x0 + 4) & 0x7f800000) !=
-         0x7f800000)) &&
-       (uVar2._0_2_ = *(ushort *)((longlong)param_3 + 8),
-       uVar2._2_2_ = *(ushort *)((longlong)param_3 + 10), (uVar2 & 0x7f800000) != 0x7f800000)) {
-      Scr_MemFileCache_WriteFloat(param_1,*param_3.vectorValue,param_4);
+    if (((((uint)*u.vectorValue & 0x7f800000) != 0x7f800000) &&
+        ((*(uint *)((longlong)&((u.stackValue)->codePos).field0_0x0 + 4) & 0x7f800000) != 0x7f800000
+        )) && (uVar2._0_2_ = *(ushort *)((longlong)u + 8),
+              uVar2._2_2_ = *(ushort *)((longlong)u + 10), (uVar2 & 0x7f800000) != 0x7f800000)) {
+      Scr_MemFileCache_WriteFloat(scrContext,*u.vectorValue,memFile);
       Scr_MemFileCache_WriteFloat
-                (param_1,*(float *)((longlong)&((param_3.stackValue)->codePos).field0_0x0 + 4),
-                 param_4);
-      Scr_MemFileCache_WriteFloat(param_1,*(float *)&(param_3.stackValue)->size,param_4);
+                (scrContext,*(float *)((longlong)&((u.stackValue)->codePos).field0_0x0 + 4),memFile)
+      ;
+      Scr_MemFileCache_WriteFloat(scrContext,*(float *)&(u.stackValue)->size,memFile);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2653,56 +2661,56 @@ Scr_ReadWrite_DoSaveEntryInternal
                        "( !IS_NAN( ( v )[0] ) && !IS_NAN( ( v )[1] ) && !IS_NAN( ( v )[2] ) )","%s")
     ;
   case 5:
-    Scr_MemFileCache_WriteFloat(param_1,fVar8,param_4);
+    Scr_MemFileCache_WriteFloat(scrContext,f,memFile);
     return;
   case 6:
   case 10:
   case 0xb:
   case 0xd:
-    Scr_MemFileCache_WriteInt(param_1,(int)fVar8,param_4);
+    Scr_MemFileCache_WriteInt(scrContext,(int)f,memFile);
     return;
   case 7:
   case 9:
-    SVar6 = ScriptCodePos::CreateGenericPos(param_3.scriptCodePosValue);
-    WriteCodepos(param_1,SVar6,param_4);
+    codePos = ScriptCodePos::CreateGenericPos(u.scriptCodePosValue);
+    WriteCodepos(scrContext,codePos,memFile);
     return;
   case 0xc:
-    if (param_3.vectorValue == (float *)0x0) {
+    if (u.vectorValue == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x1cc,
                          ASSERT_TYPE_ASSERT,"( stackBuf )","%s");
     }
-    uVar10 = (param_3.stackValue)->size;
-    Scr_MemFileCache_WriteShort(param_1,uVar10,param_4);
-    WriteCodepos(param_1,(ScriptCodePos)((param_3.stackValue)->codePos).field0_0x0,param_4);
-    Scr_MemFileCache_WriteId(param_1,(param_3.stackValue)->localId,0,param_4);
-    uVar5 = (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount;
-    uVar3 = (param_3.stackValue)->time;
+    i = (u.stackValue)->size;
+    Scr_MemFileCache_WriteShort(scrContext,i,memFile);
+    WriteCodepos(scrContext,(ScriptCodePos)((u.stackValue)->codePos).field0_0x0,memFile);
+    Scr_MemFileCache_WriteId(scrContext,(u.stackValue)->localId,0,memFile);
+    uVar5 = (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount;
+    uVar3 = (u.stackValue)->time;
     if (0x2800 < uVar5 + 1) {
-      MemFile_WriteData(param_4,uVar5,&param_1->m_readWriteGlob);
+      MemFile_WriteData(memFile,uVar5,&scrContext->m_readWriteGlob);
       uVar5 = 0;
     }
-    pcVar7 = (param_3.stackValue)->buf;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCache[uVar5] = uVar3;
-    (param_1->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar5 + 1;
-    if (uVar10 == 0) {
+    pcVar6 = (u.stackValue)->buf;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCache[uVar5] = uVar3;
+    (scrContext->m_readWriteGlob).m_srcMemFileWriteCacheCount = uVar5 + 1;
+    if (i == 0) {
       return;
     }
     do {
-      bVar4 = *pcVar7;
-      pVVar1 = (VariableUnion *)(pcVar7 + 1);
-      pcVar7 = pcVar7 + 9;
-      Scr_ReadWrite_DoSaveEntryInternal(param_1,(uint)bVar4,*pVVar1,param_4);
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      bVar4 = *pcVar6;
+      pVVar1 = (VariableUnion *)(pcVar6 + 1);
+      pcVar6 = pcVar6 + 9;
+      Scr_ReadWrite_DoSaveEntryInternal(scrContext,(uint)bVar4,*pVVar1,memFile);
+      i = i - 1;
+    } while (i != 0);
     return;
   case 0x10:
-    pcVar7 = "VAR_ANIM_TREE should be cleared before save. Ignoring.";
-    iVar9 = 0x798;
+    pcVar6 = "VAR_ANIM_TREE should be cleared before save. Ignoring.";
+    line = 0x798;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",iVar9,
-                     ASSERT_TYPE_ASSERT,"",pcVar7);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",line,
+                     ASSERT_TYPE_ASSERT,"",pcVar6);
 }
 
 
@@ -2715,27 +2723,27 @@ Scr_ReadWrite_DoSaveEntryInternal
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SaveSource(scrContext_t *param_1,MemoryFile *param_2)
+void __cdecl Scr_SaveSource(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
-  MemFile_WriteData(param_2,1,&(param_1->m_varPub).developer);
-  MemFile_WriteData(param_2,1,&(param_1->m_varPub).developer_script);
+  MemFile_WriteData(memFile,1,&(scrContext->m_varPub).developer);
+  MemFile_WriteData(memFile,1,&(scrContext->m_varPub).developer_script);
   return;
 }
 
 
 // 14156FFD0  SaveMemory_SaveWriteImmediateBufFlush  (script/scr_readwrite.cpp:1972)
 
-void __cdecl SaveMemory_SaveWriteImmediateBufFlush(SaveImmediate *param_1)
+void __cdecl SaveMemory_SaveWriteImmediateBufFlush(SaveImmediate *save)
 
 {
-  uint uVar1;
+  uint size;
   
-  uVar1 = param_1->bufOffset;
-  if (uVar1 != 0) {
-    MemCard_WriteFile((MemCardFileHandle)(param_1->f).handle,param_1->buf,uVar1);
-    param_1->saveByteCount = param_1->saveByteCount + uVar1;
-    param_1->bufOffset = 0;
+  size = save->bufOffset;
+  if (size != 0) {
+    MemCard_WriteFile((MemCardFileHandle)(save->f).handle,save->buf,size);
+    save->saveByteCount = save->saveByteCount + size;
+    save->bufOffset = 0;
   }
   return;
 }
@@ -2743,62 +2751,62 @@ void __cdecl SaveMemory_SaveWriteImmediateBufFlush(SaveImmediate *param_1)
 
 // 14156FD80  SaveMemory_SaveWriteImmediate  (script/scr_readwrite.cpp:1982)
 
-void __cdecl SaveMemory_SaveWriteImmediate(void *param_1,int param_2,SaveImmediate *param_3)
+void __cdecl SaveMemory_SaveWriteImmediate(void *buffer,int len,SaveImmediate *save)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_2 == 0) {
+  if (len == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7c1,
                        ASSERT_TYPE_ASSERT,"( len )","%s");
   }
   ProfLoad_Begin("SaveMemory_SaveWriteImmediate");
   do {
-    if ((param_3->bufOffset != 0) || (param_2 < 0x20000)) {
-      uVar1 = 0x20000 - param_3->bufOffset;
-      uVar2 = param_2;
-      if ((int)uVar1 < param_2) {
+    if ((save->bufOffset != 0) || (len < 0x20000)) {
+      uVar1 = 0x20000 - save->bufOffset;
+      uVar2 = len;
+      if ((int)uVar1 < len) {
         uVar2 = uVar1;
       }
       ProfLoad_Begin("memcpy");
-      memcpy(param_3->buf + param_3->bufOffset,param_1,(longlong)(int)uVar2);
+      memcpy(save->buf + save->bufOffset,buffer,(longlong)(int)uVar2);
       ProfLoad_End();
-      param_3->bufOffset = param_3->bufOffset + uVar2;
-      if (param_3->bufOffset < 0x20000) {
-        if (param_2 != uVar2) {
+      save->bufOffset = save->bufOffset + uVar2;
+      if (save->bufOffset < 0x20000) {
+        if (len != uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7d2
                              ,ASSERT_TYPE_ASSERT,"( len == size )","%s");
         }
         break;
       }
-      if (param_3->bufOffset != 0x20000) {
+      if (save->bufOffset != 0x20000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7d6,
                            ASSERT_TYPE_ASSERT,"( ( save->bufOffset == (128 * 1024) ) )",
                            "%s\n\t( save->bufOffset ) = %i");
       }
-      param_2 = param_2 - uVar2;
-      param_1 = (void *)((longlong)param_1 + (longlong)(int)uVar2);
+      len = len - uVar2;
+      buffer = (void *)((longlong)buffer + (longlong)(int)uVar2);
     }
     ProfLoad_Begin("SaveMemory_SaveWriteImmediateBufFlush");
-    uVar2 = param_3->bufOffset;
+    uVar2 = save->bufOffset;
     if (uVar2 != 0) {
-      MemCard_WriteFile((MemCardFileHandle)(param_3->f).handle,param_3->buf,uVar2);
-      param_3->saveByteCount = param_3->saveByteCount + uVar2;
-      param_3->bufOffset = 0;
+      MemCard_WriteFile((MemCardFileHandle)(save->f).handle,save->buf,uVar2);
+      save->saveByteCount = save->saveByteCount + uVar2;
+      save->bufOffset = 0;
     }
     ProfLoad_End();
-    if (0x1ffff < param_2) {
+    if (0x1ffff < len) {
       ProfLoad_Begin("SaveMemory_SaveWriteImmediateFlush");
-      MemCard_WriteFile((MemCardFileHandle)(param_3->f).handle,param_1,param_2);
-      param_3->saveByteCount = param_3->saveByteCount + param_2;
+      MemCard_WriteFile((MemCardFileHandle)(save->f).handle,buffer,len);
+      save->saveByteCount = save->saveByteCount + len;
       ProfLoad_End();
       break;
     }
-  } while (param_2 != 0);
+  } while (len != 0);
   ProfLoad_End();
   return;
 }
@@ -2806,57 +2814,56 @@ void __cdecl SaveMemory_SaveWriteImmediate(void *param_1,int param_2,SaveImmedia
 
 // 14156FB80  SaveMemory_SaveWriteFileImmediate  (script/scr_readwrite.cpp:2027)
 
-void __cdecl
-SaveMemory_SaveWriteFileImmediate(sysFileHandle_t param_1,int param_2,SaveImmediate *param_3)
+void __cdecl SaveMemory_SaveWriteFileImmediate(sysFileHandle_t file,int len,SaveImmediate *save)
 
 {
-  uint uVar1;
+  uint size;
+  int iVar1;
   int iVar2;
-  int iVar3;
   
-  if (param_2 == 0) {
+  if (len == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7ee,
                        ASSERT_TYPE_ASSERT,"( len )","%s");
   }
-  iVar3 = 0x20000 - param_3->bufOffset;
-  iVar2 = param_2;
-  if (iVar3 < param_2) {
-    iVar2 = iVar3;
+  iVar2 = 0x20000 - save->bufOffset;
+  iVar1 = len;
+  if (iVar2 < len) {
+    iVar1 = iVar2;
   }
-  FS_FileRead(param_3->buf + param_3->bufOffset,(longlong)iVar2,param_1);
-  iVar3 = param_3->bufOffset + iVar2;
-  param_3->bufOffset = iVar3;
+  FS_FileRead(save->buf + save->bufOffset,(longlong)iVar1,file);
+  iVar2 = save->bufOffset + iVar1;
+  save->bufOffset = iVar2;
   while( true ) {
-    if (iVar3 < 0x20000) {
-      if (param_2 == iVar2) {
+    if (iVar2 < 0x20000) {
+      if (len == iVar1) {
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7f9,
                          ASSERT_TYPE_ASSERT,"( len == size )","%s");
     }
-    if (iVar3 != 0x20000) {
+    if (iVar2 != 0x20000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x7fd,
                          ASSERT_TYPE_ASSERT,"( ( save->bufOffset == (128 * 1024) ) )",
                          "%s\n\t( save->bufOffset ) = %i");
     }
-    uVar1 = param_3->bufOffset;
-    param_2 = param_2 - iVar2;
-    if (uVar1 != 0) {
-      MemCard_WriteFile((MemCardFileHandle)(param_3->f).handle,param_3->buf,uVar1);
-      param_3->saveByteCount = param_3->saveByteCount + uVar1;
-      param_3->bufOffset = 0;
+    size = save->bufOffset;
+    len = len - iVar1;
+    if (size != 0) {
+      MemCard_WriteFile((MemCardFileHandle)(save->f).handle,save->buf,size);
+      save->saveByteCount = save->saveByteCount + size;
+      save->bufOffset = 0;
     }
-    if (param_2 == 0) break;
-    iVar2 = param_2;
-    if (0x20000 < param_2) {
-      iVar2 = 0x20000;
+    if (len == 0) break;
+    iVar1 = len;
+    if (0x20000 < len) {
+      iVar1 = 0x20000;
     }
-    FS_FileRead(param_3->buf,(longlong)iVar2,param_1);
-    param_3->bufOffset = param_3->bufOffset + iVar2;
-    iVar3 = param_3->bufOffset;
+    FS_FileRead(save->buf,(longlong)iVar1,file);
+    save->bufOffset = save->bufOffset + iVar1;
+    iVar2 = save->bufOffset;
   }
   return;
 }
@@ -2876,25 +2883,25 @@ SaveMemory_SaveWriteFileImmediate(sysFileHandle_t param_1,int param_2,SaveImmedi
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SaveSourceImmediateInternal(scrContext_t *param_1,SaveImmediate *param_2)
+void __cdecl Scr_SaveSourceImmediateInternal(scrContext_t *scrContext,SaveImmediate *save)
 
 {
   OpcodeLookup *pOVar1;
   SourceLookup *pSVar2;
   char *pcVar3;
-  CanonicalStringData *pCVar4;
-  int iVar5;
-  MemcardError *pMVar6;
-  bool *pbVar7;
-  SourceBufferInfo *pSVar8;
-  uint uVar9;
-  int *piVar10;
-  int iVar11;
-  uint *puVar12;
-  ulonglong uVar13;
-  int iVar14;
+  CanonicalStringData *buffer;
+  int iVar4;
+  MemcardError *pMVar5;
+  bool *pbVar6;
+  SourceBufferInfo *pSVar7;
+  uint uVar8;
+  int *piVar9;
+  int iVar10;
+  uint *puVar11;
+  ulonglong uVar12;
+  int iVar13;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
   undefined1 auStackY_20d8 [32];
   int local_2088;
   int local_2084;
@@ -2914,20 +2921,20 @@ void __cdecl Scr_SaveSourceImmediateInternal(scrContext_t *param_1,SaveImmediate
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_20d8;
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x850,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  if (param_2->buf == (uchar *)0x0) {
+  if (save->buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x852,
                        ASSERT_TYPE_ASSERT,"( save->buf != nullptr )","%s");
   }
-  local_2080 = param_2->saveByteCount;
-  param_2->bufOffset = 0;
-  pCVar4 = g_scrCanonicalStringPub.canonicalStringData;
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+  local_2080 = save->saveByteCount;
+  save->bufOffset = 0;
+  buffer = g_scrCanonicalStringPub.canonicalStringData;
+  if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     if (g_scrCanonicalStringPub.canonicalStringData == (CanonicalStringData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x85d,
@@ -2940,114 +2947,117 @@ void __cdecl Scr_SaveSourceImmediateInternal(scrContext_t *param_1,SaveImmediate
                          ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.canonicalStringLimit > 0 )",
                          "%s");
     }
-    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringBufferSize,4,param_2);
-    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringLimit,4,param_2);
+    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringBufferSize,4,save);
+    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringLimit,4,save);
     SaveMemory_SaveWriteImmediate
-              (pCVar4->stringBuffer,g_scrCanonicalStringPub.canonicalStringBufferSize,param_2);
+              (buffer->stringBuffer,g_scrCanonicalStringPub.canonicalStringBufferSize,save);
     if (0x7fffffff < (ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     SaveMemory_SaveWriteImmediate
-              (pCVar4,(int)((ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2),param_2);
-    pMVar6 = MemCard_GetWriteError();
-    if (pMVar6 == (MemcardError *)0x0) {
+              (buffer,(int)((ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2),save);
+    pMVar5 = MemCard_GetWriteError();
+    if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                          ASSERT_TYPE_ASSERT,"( error )","%s");
     }
-    lVar16 = (param_2->f).handle;
-    if (pMVar6->isError != false) {
-      if (lVar16 == 0) {
+    lVar15 = (save->f).handle;
+    if (pMVar5->isError != false) {
+      if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                            ASSERT_TYPE_ASSERT,"( save->f )","%s");
       }
       goto LAB_14157510f;
     }
-    if (lVar16 == 0) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
-    local_2080 = param_2->bufOffset + param_2->saveByteCount;
+    local_2080 = save->bufOffset + save->saveByteCount;
     Com_Printf(10,"   bytes to write script %s: %i kb\n");
   }
-  uVar9 = (param_1->m_parserGlob).opcodeLookupLen;
-  iVar14 = 0;
+  uVar8 = (scrContext->m_parserGlob).opcodeLookupLen;
+  iVar13 = 0;
   local_2088 = 0;
-  if (uVar9 != 0) {
-    uVar13 = (ulonglong)uVar9;
-    puVar12 = &((param_1->m_parserGlob).opcodeLookup)->sourcePosIndex;
+  if (uVar8 != 0) {
+    uVar12 = (ulonglong)uVar8;
+    puVar11 = &((scrContext->m_parserGlob).opcodeLookup)->sourcePosIndex;
     do {
-      iVar11 = 0;
-      if (*(ushort *)(puVar12 + 1) != 0) {
+      iVar10 = 0;
+      if (*(ushort *)(puVar11 + 1) != 0) {
         do {
-          if (((uint)(param_1->m_parserGlob).sourcePosLookup[iVar11 + *puVar12] & 0x9e000000) != 0)
-          {
-            iVar14 = iVar14 + 1;
-            local_2088 = iVar14;
+          if (((uint)(scrContext->m_parserGlob).sourcePosLookup[iVar10 + *puVar11] & 0x9e000000) !=
+              0) {
+            iVar13 = iVar13 + 1;
+            local_2088 = iVar13;
           }
-          iVar11 = iVar11 + 1;
-        } while (iVar11 < (int)(uint)*(ushort *)(puVar12 + 1));
+          iVar10 = iVar10 + 1;
+        } while (iVar10 < (int)(uint)*(ushort *)(puVar11 + 1));
       }
-      puVar12 = puVar12 + 6;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      puVar11 = puVar11 + 6;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  SaveMemory_SaveWriteImmediate(&local_2088,4,param_2);
-  uVar13 = 0;
-  iVar14 = 0;
+  SaveMemory_SaveWriteImmediate(&local_2088,4,save);
+  uVar12 = 0;
+  iVar13 = 0;
   local_206c = 0;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
-    lVar16 = 0;
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
+    lVar15 = 0;
     do {
-      local_2058 = uVar13 * 0x18;
-      local_2050 = OpcodeLookup::GetCodePos((param_1->m_parserGlob).opcodeLookup + uVar13,param_1);
-      pOVar1 = (param_1->m_parserGlob).opcodeLookup;
-      local_2070 = pOVar1[uVar13].sourcePosIndex;
-      iVar11 = 0;
-      local_2078 = (uint)pOVar1[uVar13].sourcePosCount;
+      local_2058 = uVar12 * 0x18;
+      local_2050 = OpcodeLookup::GetCodePos
+                             ((scrContext->m_parserGlob).opcodeLookup + uVar12,scrContext);
+      pOVar1 = (scrContext->m_parserGlob).opcodeLookup;
+      local_2070 = pOVar1[uVar12].sourcePosIndex;
+      iVar10 = 0;
+      local_2078 = (uint)pOVar1[uVar12].sourcePosCount;
       if (local_2078 != 0) {
         do {
-          pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
-          uVar9 = local_2070 + iVar11;
-          iVar5 = Scr_GetOpcodeTypeInfo
-                            (param_1,pSVar2[uVar9].type,local_2050,(int *)&local_2064,&local_2074);
-          if (iVar5 != 0) {
-            lVar15 = lVar16;
-            if (iVar14 == 0x200) {
-              SaveMemory_SaveWriteImmediate(local_2048,0x2000,param_2);
-              iVar14 = 0;
-              lVar15 = 0;
+          pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
+          uVar8 = local_2070 + iVar10;
+          iVar4 = Scr_GetOpcodeTypeInfo
+                            (scrContext,pSVar2[uVar8].type,local_2050,(int *)&local_2064,&local_2074
+                            );
+          if (iVar4 != 0) {
+            lVar14 = lVar15;
+            if (iVar13 == 0x200) {
+              SaveMemory_SaveWriteImmediate(local_2048,0x2000,save);
+              iVar13 = 0;
+              lVar14 = 0;
             }
-            iVar14 = iVar14 + 1;
-            lVar16 = lVar15 + 1;
-            if (iVar11 != local_2074) {
+            iVar13 = iVar13 + 1;
+            lVar15 = lVar14 + 1;
+            if (iVar10 != local_2074) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                  0x8a3,ASSERT_TYPE_ASSERT,"( ( k == sourceIndex ) )",
                                  "%s\n\t( k ) = %i");
             }
-            local_2044[lVar15 * 4 + 1] = local_2064;
-            local_2044[lVar15 * 4 + 2] =
-                 (uint)(param_1->m_parserGlob).sourcePosLookup[local_2070 + local_2074] & 0xffffff;
-            local_2048[lVar15 * 0x10] = pSVar2[uVar9].type & 0x9e;
+            local_2044[lVar14 * 4 + 1] = local_2064;
+            local_2044[lVar14 * 4 + 2] =
+                 (uint)(scrContext->m_parserGlob).sourcePosLookup[local_2070 + local_2074] &
+                 0xffffff;
+            local_2048[lVar14 * 0x10] = pSVar2[uVar8].type & 0x9e;
             local_2088 = local_2088 + -1;
-            local_2044[lVar15 * 4] =
+            local_2044[lVar14 * 4] =
                  (uint)*(ushort *)
-                        ((longlong)&((param_1->m_parserGlob).opcodeLookup)->cumulOffset + local_2058
-                        );
+                        ((longlong)&((scrContext->m_parserGlob).opcodeLookup)->cumulOffset +
+                        local_2058);
           }
-          iVar11 = iVar11 + 1;
-        } while (iVar11 < (int)local_2078);
+          iVar10 = iVar10 + 1;
+        } while (iVar10 < (int)local_2078);
       }
       local_206c = local_206c + 1;
-      uVar13 = (ulonglong)local_206c;
-    } while (local_206c < (param_1->m_parserGlob).opcodeLookupLen);
-    if (iVar14 != 0) {
-      SaveMemory_SaveWriteImmediate(local_2048,iVar14 << 4,param_2);
+      uVar12 = (ulonglong)local_206c;
+    } while (local_206c < (scrContext->m_parserGlob).opcodeLookupLen);
+    if (iVar13 != 0) {
+      SaveMemory_SaveWriteImmediate(local_2048,iVar13 << 4,save);
     }
   }
   if (local_2088 != 0) {
@@ -3055,166 +3065,167 @@ void __cdecl Scr_SaveSourceImmediateInternal(scrContext_t *param_1,SaveImmediate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x8b5,
                        ASSERT_TYPE_ASSERT,"( !count )","%s");
   }
-  pMVar6 = MemCard_GetWriteError();
-  if (pMVar6 == (MemcardError *)0x0) {
+  pMVar5 = MemCard_GetWriteError();
+  if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                        ASSERT_TYPE_ASSERT,"( error )","%s");
   }
-  lVar16 = (param_2->f).handle;
-  if (pMVar6->isError == false) {
-    if (lVar16 == 0) {
+  lVar15 = (save->f).handle;
+  if (pMVar5->isError == false) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
-    local_2078 = param_2->bufOffset + param_2->saveByteCount;
+    local_2078 = save->bufOffset + save->saveByteCount;
     Com_Printf(10,"   bytes to write script %s: %i kb\n");
-    uVar9 = (param_1->m_parserPub).sourceBufferLookupLen;
-    uVar13 = (ulonglong)uVar9;
-    iVar14 = 0;
+    uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
+    uVar12 = (ulonglong)uVar8;
+    iVar13 = 0;
     local_2088 = 0;
-    if (uVar9 != 0) {
-      pbVar7 = &((param_1->m_parserPub).sourceBufferLookup)->archive;
+    if (uVar8 != 0) {
+      pbVar6 = &((scrContext->m_parserPub).sourceBufferLookup)->archive;
       do {
-        if (*pbVar7 != false) {
-          iVar14 = iVar14 + 1;
-          local_2088 = iVar14;
+        if (*pbVar6 != false) {
+          iVar13 = iVar13 + 1;
+          local_2088 = iVar13;
         }
-        pbVar7 = pbVar7 + 0x78;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        pbVar6 = pbVar6 + 0x78;
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
-    SaveMemory_SaveWriteImmediate(&local_2088,4,param_2);
-    uVar9 = (param_1->m_parserPub).sourceBufferLookupLen;
-    if (uVar9 != 0) {
-      uVar13 = (ulonglong)uVar9;
-      piVar10 = &((param_1->m_parserPub).sourceBufferLookup)->len;
+    SaveMemory_SaveWriteImmediate(&local_2088,4,save);
+    uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
+    if (uVar8 != 0) {
+      uVar12 = (ulonglong)uVar8;
+      piVar9 = &((scrContext->m_parserPub).sourceBufferLookup)->len;
       do {
-        if (*(bool *)(piVar10 + 2) != false) {
-          if (*piVar10 < 0) {
+        if (*(bool *)(piVar9 + 2) != false) {
+          if (*piVar9 < 0) {
             local_2084 = -1;
           }
           else {
-            lVar16 = -1;
+            lVar15 = -1;
             do {
-              lVar15 = lVar16 + 1;
-              lVar16 = lVar16 + 1;
-            } while ((*(char **)(piVar10 + -4))[lVar15] != '\0');
-            local_207c = (int)lVar16 + 1;
-            local_2084 = *piVar10 + local_207c;
+              lVar14 = lVar15 + 1;
+              lVar15 = lVar15 + 1;
+            } while ((*(char **)(piVar9 + -4))[lVar14] != '\0');
+            local_207c = (int)lVar15 + 1;
+            local_2084 = *piVar9 + local_207c;
           }
         }
-        piVar10 = piVar10 + 0x1e;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        piVar9 = piVar9 + 0x1e;
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
     Com_Printf(10,"Script source count = %d, name size = %d, source size = %d, total size = %d\n");
-    uVar9 = 0;
-    if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+    uVar8 = 0;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
       do {
-        pSVar8 = (param_1->m_parserPub).sourceBufferLookup + uVar9;
-        if (pSVar8->archive != false) {
-          if (pSVar8->len < 0) {
+        pSVar7 = (scrContext->m_parserPub).sourceBufferLookup + uVar8;
+        if (pSVar7->archive != false) {
+          if (pSVar7->len < 0) {
             local_2084 = -1;
-            piVar10 = &local_2084;
+            piVar9 = &local_2084;
           }
           else {
-            lVar16 = -1;
+            lVar15 = -1;
             do {
-              lVar15 = lVar16 + 1;
-              lVar16 = lVar16 + 1;
-            } while (pSVar8->buf[lVar15] != '\0');
-            local_207c = (int)lVar16 + 1;
-            local_2084 = local_207c + pSVar8->len;
-            SaveMemory_SaveWriteImmediate(&local_2084,4,param_2);
-            SaveMemory_SaveWriteImmediate(&local_207c,4,param_2);
-            SaveMemory_SaveWriteImmediate(pSVar8->buf,local_207c,param_2);
-            if (0 < pSVar8->len) {
-              SaveMemory_SaveWriteImmediate(pSVar8->sourceBuf,pSVar8->len,param_2);
+              lVar14 = lVar15 + 1;
+              lVar15 = lVar15 + 1;
+            } while (pSVar7->buf[lVar14] != '\0');
+            local_207c = (int)lVar15 + 1;
+            local_2084 = local_207c + pSVar7->len;
+            SaveMemory_SaveWriteImmediate(&local_2084,4,save);
+            SaveMemory_SaveWriteImmediate(&local_207c,4,save);
+            SaveMemory_SaveWriteImmediate(pSVar7->buf,local_207c,save);
+            if (0 < pSVar7->len) {
+              SaveMemory_SaveWriteImmediate(pSVar7->sourceBuf,pSVar7->len,save);
             }
-            pcVar3 = pSVar8->codePos;
+            pcVar3 = pSVar7->codePos;
             if (pcVar3 == (char *)0x0) {
               local_2068 = -1;
               local_2060[0] = -1;
             }
             else {
-              if (pcVar3 < (param_1->m_varPub).programBuffer) {
+              if (pcVar3 < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                    0xc5,ASSERT_TYPE_ASSERT,
                                    "( codePos >= scrContext.m_varPub.programBuffer )","%s");
               }
               if (0x7fffff <
-                  (ulonglong)((longlong)pcVar3 - (longlong)(param_1->m_varPub).programBuffer)) {
+                  (ulonglong)((longlong)pcVar3 - (longlong)(scrContext->m_varPub).programBuffer)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",199
                                    ,ASSERT_TYPE_ASSERT,
                                    "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )"
                                    ,"%s");
               }
-              local_2068 = (int)pcVar3 - *(int *)&(param_1->m_varPub).programBuffer;
-              pSVar8 = Scr_GetNextSourceBufData(param_1,uVar9);
-              if ((pSVar8 == (SourceBufferInfo *)0x0) ||
-                 (pcVar3 = pSVar8->codePos, pcVar3 == (char *)0x0)) {
+              local_2068 = (int)pcVar3 - *(int *)&(scrContext->m_varPub).programBuffer;
+              pSVar7 = Scr_GetNextSourceBufData(scrContext,uVar8);
+              if ((pSVar7 == (SourceBufferInfo *)0x0) ||
+                 (pcVar3 = pSVar7->codePos, pcVar3 == (char *)0x0)) {
                 local_2060[0] = 0x7fffffff;
               }
               else {
-                if (pcVar3 < (param_1->m_varPub).programBuffer) {
+                if (pcVar3 < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                      0xc5,ASSERT_TYPE_ASSERT,
                                      "( codePos >= scrContext.m_varPub.programBuffer )","%s");
                 }
                 if (0x7fffff <
-                    (ulonglong)((longlong)pcVar3 - (longlong)(param_1->m_varPub).programBuffer)) {
+                    (ulonglong)((longlong)pcVar3 - (longlong)(scrContext->m_varPub).programBuffer))
+                {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                      199,ASSERT_TYPE_ASSERT,
                                      "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )"
                                      ,"%s");
                 }
-                local_2060[0] = (int)pcVar3 - *(int *)&(param_1->m_varPub).programBuffer;
+                local_2060[0] = (int)pcVar3 - *(int *)&(scrContext->m_varPub).programBuffer;
               }
             }
-            SaveMemory_SaveWriteImmediate(&local_2068,4,param_2);
-            piVar10 = local_2060;
+            SaveMemory_SaveWriteImmediate(&local_2068,4,save);
+            piVar9 = local_2060;
           }
-          SaveMemory_SaveWriteImmediate(piVar10,4,param_2);
+          SaveMemory_SaveWriteImmediate(piVar9,4,save);
         }
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < (param_1->m_parserPub).sourceBufferLookupLen);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < (scrContext->m_parserPub).sourceBufferLookupLen);
     }
-    pMVar6 = MemCard_GetWriteError();
-    if (pMVar6 == (MemcardError *)0x0) {
+    pMVar5 = MemCard_GetWriteError();
+    if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                          ASSERT_TYPE_ASSERT,"( error )","%s");
     }
-    lVar16 = (param_2->f).handle;
-    if (pMVar6->isError == false) {
-      if (lVar16 == 0) {
+    lVar15 = (save->f).handle;
+    if (pMVar5->isError == false) {
+      if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                            ASSERT_TYPE_ASSERT,"( save->f )","%s");
       }
       Com_Printf(10,"   bytes to write script %s: %i kb\n");
-      uVar9 = param_2->bufOffset;
-      if (uVar9 == 0) {
+      uVar8 = save->bufOffset;
+      if (uVar8 == 0) {
         return;
       }
-      MemCard_WriteFile((MemCardFileHandle)(param_2->f).handle,param_2->buf,uVar9);
-      param_2->saveByteCount = param_2->saveByteCount + uVar9;
-      param_2->bufOffset = 0;
+      MemCard_WriteFile((MemCardFileHandle)(save->f).handle,save->buf,uVar8);
+      save->saveByteCount = save->saveByteCount + uVar8;
+      save->bufOffset = 0;
       return;
     }
-    if (lVar16 == 0) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
   }
-  else if (lVar16 == 0) {
+  else if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                        ASSERT_TYPE_ASSERT,"( save->f )","%s");
@@ -3239,25 +3250,25 @@ LAB_14157510f:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SaveSourceImmediate(scrContext_t *param_1,SaveImmediate *param_2)
+void __cdecl Scr_SaveSourceImmediate(scrContext_t *scrContext,SaveImmediate *save)
 
 {
   OpcodeLookup *pOVar1;
   SourceLookup *pSVar2;
   char *pcVar3;
-  CanonicalStringData *pCVar4;
-  int iVar5;
-  MemcardError *pMVar6;
-  bool *pbVar7;
-  SourceBufferInfo *pSVar8;
-  uint uVar9;
-  int *piVar10;
-  int iVar11;
-  uint *puVar12;
-  ulonglong uVar13;
-  int iVar14;
+  CanonicalStringData *buffer;
+  int iVar4;
+  MemcardError *pMVar5;
+  bool *pbVar6;
+  SourceBufferInfo *pSVar7;
+  uint uVar8;
+  int *piVar9;
+  int iVar10;
+  uint *puVar11;
+  ulonglong uVar12;
+  int iVar13;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
   undefined1 auStackY_20d8 [32];
   int iStack_2088;
   int iStack_2084;
@@ -3276,24 +3287,24 @@ void __cdecl Scr_SaveSourceImmediate(scrContext_t *param_1,SaveImmediate *param_
   uint auStack_2044 [2047];
   ulonglong uStack_48;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
     return;
   }
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_20d8;
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x850,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  if (param_2->buf == (uchar *)0x0) {
+  if (save->buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x852,
                        ASSERT_TYPE_ASSERT,"( save->buf != nullptr )","%s");
   }
-  iStack_2080 = param_2->saveByteCount;
-  param_2->bufOffset = 0;
-  pCVar4 = g_scrCanonicalStringPub.canonicalStringData;
-  if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
+  iStack_2080 = save->saveByteCount;
+  save->bufOffset = 0;
+  buffer = g_scrCanonicalStringPub.canonicalStringData;
+  if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     if (g_scrCanonicalStringPub.canonicalStringData == (CanonicalStringData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x85d,
@@ -3306,117 +3317,117 @@ void __cdecl Scr_SaveSourceImmediate(scrContext_t *param_1,SaveImmediate *param_
                          ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.canonicalStringLimit > 0 )",
                          "%s");
     }
-    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringBufferSize,4,param_2);
-    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringLimit,4,param_2);
+    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringBufferSize,4,save);
+    SaveMemory_SaveWriteImmediate(&g_scrCanonicalStringPub.canonicalStringLimit,4,save);
     SaveMemory_SaveWriteImmediate
-              (pCVar4->stringBuffer,g_scrCanonicalStringPub.canonicalStringBufferSize,param_2);
+              (buffer->stringBuffer,g_scrCanonicalStringPub.canonicalStringBufferSize,save);
     if (0x7fffffff < (ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     SaveMemory_SaveWriteImmediate
-              (pCVar4,(int)((ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2),param_2);
-    pMVar6 = MemCard_GetWriteError();
-    if (pMVar6 == (MemcardError *)0x0) {
+              (buffer,(int)((ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2),save);
+    pMVar5 = MemCard_GetWriteError();
+    if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                          ASSERT_TYPE_ASSERT,"( error )","%s");
     }
-    lVar16 = (param_2->f).handle;
-    if (pMVar6->isError != false) {
-      if (lVar16 == 0) {
+    lVar15 = (save->f).handle;
+    if (pMVar5->isError != false) {
+      if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                            ASSERT_TYPE_ASSERT,"( save->f )","%s");
       }
       goto LAB_14157510f;
     }
-    if (lVar16 == 0) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
-    iStack_2080 = param_2->bufOffset + param_2->saveByteCount;
+    iStack_2080 = save->bufOffset + save->saveByteCount;
     Com_Printf(10,"   bytes to write script %s: %i kb\n");
   }
-  uVar9 = (param_1->m_parserGlob).opcodeLookupLen;
-  iVar14 = 0;
+  uVar8 = (scrContext->m_parserGlob).opcodeLookupLen;
+  iVar13 = 0;
   iStack_2088 = 0;
-  if (uVar9 != 0) {
-    uVar13 = (ulonglong)uVar9;
-    puVar12 = &((param_1->m_parserGlob).opcodeLookup)->sourcePosIndex;
+  if (uVar8 != 0) {
+    uVar12 = (ulonglong)uVar8;
+    puVar11 = &((scrContext->m_parserGlob).opcodeLookup)->sourcePosIndex;
     do {
-      iVar11 = 0;
-      if (*(ushort *)(puVar12 + 1) != 0) {
+      iVar10 = 0;
+      if (*(ushort *)(puVar11 + 1) != 0) {
         do {
-          if (((uint)(param_1->m_parserGlob).sourcePosLookup[iVar11 + *puVar12] & 0x9e000000) != 0)
-          {
-            iVar14 = iVar14 + 1;
-            iStack_2088 = iVar14;
+          if (((uint)(scrContext->m_parserGlob).sourcePosLookup[iVar10 + *puVar11] & 0x9e000000) !=
+              0) {
+            iVar13 = iVar13 + 1;
+            iStack_2088 = iVar13;
           }
-          iVar11 = iVar11 + 1;
-        } while (iVar11 < (int)(uint)*(ushort *)(puVar12 + 1));
+          iVar10 = iVar10 + 1;
+        } while (iVar10 < (int)(uint)*(ushort *)(puVar11 + 1));
       }
-      puVar12 = puVar12 + 6;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      puVar11 = puVar11 + 6;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  SaveMemory_SaveWriteImmediate(&iStack_2088,4,param_2);
-  uVar13 = 0;
-  iVar14 = 0;
+  SaveMemory_SaveWriteImmediate(&iStack_2088,4,save);
+  uVar12 = 0;
+  iVar13 = 0;
   uStack_206c = 0;
-  if ((param_1->m_parserGlob).opcodeLookupLen != 0) {
-    lVar16 = 0;
+  if ((scrContext->m_parserGlob).opcodeLookupLen != 0) {
+    lVar15 = 0;
     do {
-      lStack_2058 = uVar13 * 0x18;
-      pcStack_2050 = OpcodeLookup::GetCodePos((param_1->m_parserGlob).opcodeLookup + uVar13,param_1)
-      ;
-      pOVar1 = (param_1->m_parserGlob).opcodeLookup;
-      uStack_2070 = pOVar1[uVar13].sourcePosIndex;
-      iVar11 = 0;
-      uStack_2078 = (uint)pOVar1[uVar13].sourcePosCount;
+      lStack_2058 = uVar12 * 0x18;
+      pcStack_2050 = OpcodeLookup::GetCodePos
+                               ((scrContext->m_parserGlob).opcodeLookup + uVar12,scrContext);
+      pOVar1 = (scrContext->m_parserGlob).opcodeLookup;
+      uStack_2070 = pOVar1[uVar12].sourcePosIndex;
+      iVar10 = 0;
+      uStack_2078 = (uint)pOVar1[uVar12].sourcePosCount;
       if (uStack_2078 != 0) {
         do {
-          pSVar2 = (param_1->m_parserGlob).sourcePosLookup;
-          uVar9 = uStack_2070 + iVar11;
-          iVar5 = Scr_GetOpcodeTypeInfo
-                            (param_1,pSVar2[uVar9].type,pcStack_2050,(int *)&uStack_2064,
+          pSVar2 = (scrContext->m_parserGlob).sourcePosLookup;
+          uVar8 = uStack_2070 + iVar10;
+          iVar4 = Scr_GetOpcodeTypeInfo
+                            (scrContext,pSVar2[uVar8].type,pcStack_2050,(int *)&uStack_2064,
                              &iStack_2074);
-          if (iVar5 != 0) {
-            lVar15 = lVar16;
-            if (iVar14 == 0x200) {
-              SaveMemory_SaveWriteImmediate(abStack_2048,0x2000,param_2);
-              iVar14 = 0;
-              lVar15 = 0;
+          if (iVar4 != 0) {
+            lVar14 = lVar15;
+            if (iVar13 == 0x200) {
+              SaveMemory_SaveWriteImmediate(abStack_2048,0x2000,save);
+              iVar13 = 0;
+              lVar14 = 0;
             }
-            iVar14 = iVar14 + 1;
-            lVar16 = lVar15 + 1;
-            if (iVar11 != iStack_2074) {
+            iVar13 = iVar13 + 1;
+            lVar15 = lVar14 + 1;
+            if (iVar10 != iStack_2074) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                  0x8a3,ASSERT_TYPE_ASSERT,"( ( k == sourceIndex ) )",
                                  "%s\n\t( k ) = %i");
             }
-            auStack_2044[lVar15 * 4 + 1] = uStack_2064;
-            auStack_2044[lVar15 * 4 + 2] =
-                 (uint)(param_1->m_parserGlob).sourcePosLookup[uStack_2070 + iStack_2074] & 0xffffff
-            ;
-            abStack_2048[lVar15 * 0x10] = pSVar2[uVar9].type & 0x9e;
+            auStack_2044[lVar14 * 4 + 1] = uStack_2064;
+            auStack_2044[lVar14 * 4 + 2] =
+                 (uint)(scrContext->m_parserGlob).sourcePosLookup[uStack_2070 + iStack_2074] &
+                 0xffffff;
+            abStack_2048[lVar14 * 0x10] = pSVar2[uVar8].type & 0x9e;
             iStack_2088 = iStack_2088 + -1;
-            auStack_2044[lVar15 * 4] =
+            auStack_2044[lVar14 * 4] =
                  (uint)*(ushort *)
-                        ((longlong)&((param_1->m_parserGlob).opcodeLookup)->cumulOffset +
+                        ((longlong)&((scrContext->m_parserGlob).opcodeLookup)->cumulOffset +
                         lStack_2058);
           }
-          iVar11 = iVar11 + 1;
-        } while (iVar11 < (int)uStack_2078);
+          iVar10 = iVar10 + 1;
+        } while (iVar10 < (int)uStack_2078);
       }
       uStack_206c = uStack_206c + 1;
-      uVar13 = (ulonglong)uStack_206c;
-    } while (uStack_206c < (param_1->m_parserGlob).opcodeLookupLen);
-    if (iVar14 != 0) {
-      SaveMemory_SaveWriteImmediate(abStack_2048,iVar14 << 4,param_2);
+      uVar12 = (ulonglong)uStack_206c;
+    } while (uStack_206c < (scrContext->m_parserGlob).opcodeLookupLen);
+    if (iVar13 != 0) {
+      SaveMemory_SaveWriteImmediate(abStack_2048,iVar13 << 4,save);
     }
   }
   if (iStack_2088 != 0) {
@@ -3424,166 +3435,167 @@ void __cdecl Scr_SaveSourceImmediate(scrContext_t *param_1,SaveImmediate *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x8b5,
                        ASSERT_TYPE_ASSERT,"( !count )","%s");
   }
-  pMVar6 = MemCard_GetWriteError();
-  if (pMVar6 == (MemcardError *)0x0) {
+  pMVar5 = MemCard_GetWriteError();
+  if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                        ASSERT_TYPE_ASSERT,"( error )","%s");
   }
-  lVar16 = (param_2->f).handle;
-  if (pMVar6->isError == false) {
-    if (lVar16 == 0) {
+  lVar15 = (save->f).handle;
+  if (pMVar5->isError == false) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
-    uStack_2078 = param_2->bufOffset + param_2->saveByteCount;
+    uStack_2078 = save->bufOffset + save->saveByteCount;
     Com_Printf(10,"   bytes to write script %s: %i kb\n");
-    uVar9 = (param_1->m_parserPub).sourceBufferLookupLen;
-    uVar13 = (ulonglong)uVar9;
-    iVar14 = 0;
+    uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
+    uVar12 = (ulonglong)uVar8;
+    iVar13 = 0;
     iStack_2088 = 0;
-    if (uVar9 != 0) {
-      pbVar7 = &((param_1->m_parserPub).sourceBufferLookup)->archive;
+    if (uVar8 != 0) {
+      pbVar6 = &((scrContext->m_parserPub).sourceBufferLookup)->archive;
       do {
-        if (*pbVar7 != false) {
-          iVar14 = iVar14 + 1;
-          iStack_2088 = iVar14;
+        if (*pbVar6 != false) {
+          iVar13 = iVar13 + 1;
+          iStack_2088 = iVar13;
         }
-        pbVar7 = pbVar7 + 0x78;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        pbVar6 = pbVar6 + 0x78;
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
-    SaveMemory_SaveWriteImmediate(&iStack_2088,4,param_2);
-    uVar9 = (param_1->m_parserPub).sourceBufferLookupLen;
-    if (uVar9 != 0) {
-      uVar13 = (ulonglong)uVar9;
-      piVar10 = &((param_1->m_parserPub).sourceBufferLookup)->len;
+    SaveMemory_SaveWriteImmediate(&iStack_2088,4,save);
+    uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
+    if (uVar8 != 0) {
+      uVar12 = (ulonglong)uVar8;
+      piVar9 = &((scrContext->m_parserPub).sourceBufferLookup)->len;
       do {
-        if (*(bool *)(piVar10 + 2) != false) {
-          if (*piVar10 < 0) {
+        if (*(bool *)(piVar9 + 2) != false) {
+          if (*piVar9 < 0) {
             iStack_2084 = -1;
           }
           else {
-            lVar16 = -1;
+            lVar15 = -1;
             do {
-              lVar15 = lVar16 + 1;
-              lVar16 = lVar16 + 1;
-            } while ((*(char **)(piVar10 + -4))[lVar15] != '\0');
-            iStack_207c = (int)lVar16 + 1;
-            iStack_2084 = *piVar10 + iStack_207c;
+              lVar14 = lVar15 + 1;
+              lVar15 = lVar15 + 1;
+            } while ((*(char **)(piVar9 + -4))[lVar14] != '\0');
+            iStack_207c = (int)lVar15 + 1;
+            iStack_2084 = *piVar9 + iStack_207c;
           }
         }
-        piVar10 = piVar10 + 0x1e;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        piVar9 = piVar9 + 0x1e;
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
     Com_Printf(10,"Script source count = %d, name size = %d, source size = %d, total size = %d\n");
-    uVar9 = 0;
-    if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+    uVar8 = 0;
+    if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
       do {
-        pSVar8 = (param_1->m_parserPub).sourceBufferLookup + uVar9;
-        if (pSVar8->archive != false) {
-          if (pSVar8->len < 0) {
+        pSVar7 = (scrContext->m_parserPub).sourceBufferLookup + uVar8;
+        if (pSVar7->archive != false) {
+          if (pSVar7->len < 0) {
             iStack_2084 = -1;
-            piVar10 = &iStack_2084;
+            piVar9 = &iStack_2084;
           }
           else {
-            lVar16 = -1;
+            lVar15 = -1;
             do {
-              lVar15 = lVar16 + 1;
-              lVar16 = lVar16 + 1;
-            } while (pSVar8->buf[lVar15] != '\0');
-            iStack_207c = (int)lVar16 + 1;
-            iStack_2084 = iStack_207c + pSVar8->len;
-            SaveMemory_SaveWriteImmediate(&iStack_2084,4,param_2);
-            SaveMemory_SaveWriteImmediate(&iStack_207c,4,param_2);
-            SaveMemory_SaveWriteImmediate(pSVar8->buf,iStack_207c,param_2);
-            if (0 < pSVar8->len) {
-              SaveMemory_SaveWriteImmediate(pSVar8->sourceBuf,pSVar8->len,param_2);
+              lVar14 = lVar15 + 1;
+              lVar15 = lVar15 + 1;
+            } while (pSVar7->buf[lVar14] != '\0');
+            iStack_207c = (int)lVar15 + 1;
+            iStack_2084 = iStack_207c + pSVar7->len;
+            SaveMemory_SaveWriteImmediate(&iStack_2084,4,save);
+            SaveMemory_SaveWriteImmediate(&iStack_207c,4,save);
+            SaveMemory_SaveWriteImmediate(pSVar7->buf,iStack_207c,save);
+            if (0 < pSVar7->len) {
+              SaveMemory_SaveWriteImmediate(pSVar7->sourceBuf,pSVar7->len,save);
             }
-            pcVar3 = pSVar8->codePos;
+            pcVar3 = pSVar7->codePos;
             if (pcVar3 == (char *)0x0) {
               iStack_2068 = -1;
               aiStack_2060[0] = -1;
             }
             else {
-              if (pcVar3 < (param_1->m_varPub).programBuffer) {
+              if (pcVar3 < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                    0xc5,ASSERT_TYPE_ASSERT,
                                    "( codePos >= scrContext.m_varPub.programBuffer )","%s");
               }
               if (0x7fffff <
-                  (ulonglong)((longlong)pcVar3 - (longlong)(param_1->m_varPub).programBuffer)) {
+                  (ulonglong)((longlong)pcVar3 - (longlong)(scrContext->m_varPub).programBuffer)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",199
                                    ,ASSERT_TYPE_ASSERT,
                                    "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )"
                                    ,"%s");
               }
-              iStack_2068 = (int)pcVar3 - *(int *)&(param_1->m_varPub).programBuffer;
-              pSVar8 = Scr_GetNextSourceBufData(param_1,uVar9);
-              if ((pSVar8 == (SourceBufferInfo *)0x0) ||
-                 (pcVar3 = pSVar8->codePos, pcVar3 == (char *)0x0)) {
+              iStack_2068 = (int)pcVar3 - *(int *)&(scrContext->m_varPub).programBuffer;
+              pSVar7 = Scr_GetNextSourceBufData(scrContext,uVar8);
+              if ((pSVar7 == (SourceBufferInfo *)0x0) ||
+                 (pcVar3 = pSVar7->codePos, pcVar3 == (char *)0x0)) {
                 aiStack_2060[0] = 0x7fffffff;
               }
               else {
-                if (pcVar3 < (param_1->m_varPub).programBuffer) {
+                if (pcVar3 < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                      0xc5,ASSERT_TYPE_ASSERT,
                                      "( codePos >= scrContext.m_varPub.programBuffer )","%s");
                 }
                 if (0x7fffff <
-                    (ulonglong)((longlong)pcVar3 - (longlong)(param_1->m_varPub).programBuffer)) {
+                    (ulonglong)((longlong)pcVar3 - (longlong)(scrContext->m_varPub).programBuffer))
+                {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",
                                      199,ASSERT_TYPE_ASSERT,
                                      "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )"
                                      ,"%s");
                 }
-                aiStack_2060[0] = (int)pcVar3 - *(int *)&(param_1->m_varPub).programBuffer;
+                aiStack_2060[0] = (int)pcVar3 - *(int *)&(scrContext->m_varPub).programBuffer;
               }
             }
-            SaveMemory_SaveWriteImmediate(&iStack_2068,4,param_2);
-            piVar10 = aiStack_2060;
+            SaveMemory_SaveWriteImmediate(&iStack_2068,4,save);
+            piVar9 = aiStack_2060;
           }
-          SaveMemory_SaveWriteImmediate(piVar10,4,param_2);
+          SaveMemory_SaveWriteImmediate(piVar9,4,save);
         }
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < (param_1->m_parserPub).sourceBufferLookupLen);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < (scrContext->m_parserPub).sourceBufferLookupLen);
     }
-    pMVar6 = MemCard_GetWriteError();
-    if (pMVar6 == (MemcardError *)0x0) {
+    pMVar5 = MemCard_GetWriteError();
+    if (pMVar5 == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x809,
                          ASSERT_TYPE_ASSERT,"( error )","%s");
     }
-    lVar16 = (param_2->f).handle;
-    if (pMVar6->isError == false) {
-      if (lVar16 == 0) {
+    lVar15 = (save->f).handle;
+    if (pMVar5->isError == false) {
+      if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                            ASSERT_TYPE_ASSERT,"( save->f )","%s");
       }
       Com_Printf(10,"   bytes to write script %s: %i kb\n");
-      uVar9 = param_2->bufOffset;
-      if (uVar9 == 0) {
+      uVar8 = save->bufOffset;
+      if (uVar8 == 0) {
         return;
       }
-      MemCard_WriteFile((MemCardFileHandle)(param_2->f).handle,param_2->buf,uVar9);
-      param_2->saveByteCount = param_2->saveByteCount + uVar9;
-      param_2->bufOffset = 0;
+      MemCard_WriteFile((MemCardFileHandle)(save->f).handle,save->buf,uVar8);
+      save->saveByteCount = save->saveByteCount + uVar8;
+      save->bufOffset = 0;
       return;
     }
-    if (lVar16 == 0) {
+    if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"( save->f )","%s");
     }
   }
-  else if (lVar16 == 0) {
+  else if (lVar15 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x815,
                        ASSERT_TYPE_ASSERT,"( save->f )","%s");
@@ -3604,80 +3616,82 @@ LAB_14157510f:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_LoadSource(scrContext_t *param_1,MemoryFile *param_2,MemCardFileHandle param_3,bool param_4)
+Scr_LoadSource(scrContext_t *scrContext,MemoryFile *memFile,MemCardFileHandle fileHandle,
+              bool saveGameHasScriptSource)
 
 {
   int iVar1;
   SaveSourceBufferInfo *pSVar2;
-  void *pvVar3;
+  void *buffer;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  longlong *plVar6;
-  longlong lVar7;
+  longlong *plVar5;
+  longlong lVar6;
   int local_res8 [2];
   int local_38;
   uint local_34 [3];
   
-  if ((param_1->m_parserGlob).saveSourceBufferLookup != (SaveSourceBufferInfo *)0x0) {
+  if ((scrContext->m_parserGlob).saveSourceBufferLookup != (SaveSourceBufferInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",0x953,
                        ASSERT_TYPE_ASSERT,"( !pScrParserGlob->saveSourceBufferLookup )","%s");
   }
-  MemFile_ReadData(param_2,1,&(param_1->m_varPub).developer);
-  MemFile_ReadData(param_2,1,&(param_1->m_varPub).developer_script);
-  if (((param_1->m_varPub).developer != false) && (param_4)) {
+  MemFile_ReadData(memFile,1,&(scrContext->m_varPub).developer);
+  MemFile_ReadData(memFile,1,&(scrContext->m_varPub).developer_script);
+  if (((scrContext->m_varPub).developer != false) && (saveGameHasScriptSource)) {
     Mem_Ownership_AllocAcquire(SCRIPT_COMPILE_DEBUG);
-    if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
-      Scr_SkipCanonicalStrings(param_3);
+    if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
+      Scr_SkipCanonicalStrings(fileHandle);
     }
-    ReadFromDevice(local_34,4,param_3);
-    ReadFromDevice((void *)0x0,(ulonglong)local_34[0] << 4,param_3);
-    ReadFromDevice(&(param_1->m_parserGlob).saveSourceBufferLookupLen,4,param_3);
-    pSVar2 = Scr_Mem_DebugAlloc(param_1,(ulonglong)(param_1->m_parserGlob).saveSourceBufferLookupLen
-                                        * 0x18,"Scr_LoadSource");
-    (param_1->m_parserGlob).saveSourceBufferLookup = pSVar2;
-    iVar1 = (param_1->m_parserGlob).saveSourceBufferLookupLen - 1;
-    lVar5 = (longlong)iVar1;
+    ReadFromDevice(local_34,4,fileHandle);
+    ReadFromDevice((void *)0x0,(ulonglong)local_34[0] << 4,fileHandle);
+    ReadFromDevice(&(scrContext->m_parserGlob).saveSourceBufferLookupLen,4,fileHandle);
+    pSVar2 = Scr_Mem_DebugAlloc(scrContext,
+                                (ulonglong)(scrContext->m_parserGlob).saveSourceBufferLookupLen *
+                                0x18,"Scr_LoadSource");
+    (scrContext->m_parserGlob).saveSourceBufferLookup = pSVar2;
+    iVar1 = (scrContext->m_parserGlob).saveSourceBufferLookupLen - 1;
+    lVar4 = (longlong)iVar1;
     if (-1 < iVar1) {
-      lVar7 = lVar5 * 0x18;
+      lVar6 = lVar4 * 0x18;
       do {
-        plVar6 = (longlong *)
-                 ((longlong)&((param_1->m_parserGlob).saveSourceBufferLookup)->buf + lVar7);
-        ReadFromDevice(local_res8,4,param_3);
+        plVar5 = (longlong *)
+                 ((longlong)&((scrContext->m_parserGlob).saveSourceBufferLookup)->buf + lVar6);
+        ReadFromDevice(local_res8,4,fileHandle);
         if (local_res8[0] < 0) {
-          *plVar6 = 0;
-          plVar6[1] = 0;
-          *(undefined4 *)(plVar6 + 2) = 0xffffffff;
+          *plVar5 = 0;
+          plVar5[1] = 0;
+          *(undefined4 *)(plVar5 + 2) = 0xffffffff;
         }
         else {
-          ReadFromDevice(&local_38,4,param_3);
-          pvVar3 = Scr_Mem_DebugAlloc(param_1,(longlong)(local_res8[0] + 1),"Scr_LoadSource");
-          *plVar6 = (longlong)pvVar3;
-          ReadFromDevice(pvVar3,(longlong)local_res8[0],param_3);
-          *(undefined1 *)((longlong)local_res8[0] + *plVar6) = 0;
-          lVar4 = -1;
+          ReadFromDevice(&local_38,4,fileHandle);
+          buffer = Scr_Mem_DebugAlloc(scrContext,(longlong)(local_res8[0] + 1),"Scr_LoadSource");
+          *plVar5 = (longlong)buffer;
+          ReadFromDevice(buffer,(longlong)local_res8[0],fileHandle);
+          *(undefined1 *)((longlong)local_res8[0] + *plVar5) = 0;
+          lVar3 = -1;
           do {
-            lVar4 = lVar4 + 1;
-          } while (*(char *)(*plVar6 + lVar4) != '\0');
-          if (local_38 != (int)lVar4 + 1) {
+            lVar3 = lVar3 + 1;
+          } while (*(char *)(*plVar5 + lVar3) != '\0');
+          if (local_38 != (int)lVar3 + 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x97f,ASSERT_TYPE_ASSERT,
                                "( nameLen == (int)I_strlen( saveSourceBuffer->buf ) + 1 )","%s");
           }
-          plVar6[1] = (longlong)local_38 + *plVar6;
-          *(int *)(plVar6 + 2) = local_res8[0] - local_38;
+          plVar5[1] = (longlong)local_38 + *plVar5;
+          *(int *)(plVar5 + 2) = local_res8[0] - local_38;
           if (local_res8[0] - local_38 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_readwrite.cpp",
                                0x982,ASSERT_TYPE_ASSERT,"( ( saveSourceBuffer->len >= 0 ) )",
                                "%s\n\t( saveSourceBuffer->len ) = %i");
           }
-          ReadFromDevice((void *)0x0,8,param_3);
+          ReadFromDevice((void *)0x0,8,fileHandle);
         }
-        lVar7 = lVar7 + -0x18;
-        lVar5 = lVar5 + -1;
-      } while (-1 < lVar5);
+        lVar6 = lVar6 + -0x18;
+        lVar4 = lVar4 + -1;
+      } while (-1 < lVar4);
     }
     Mem_Ownership_AllocRelease(SCRIPT_COMPILE_DEBUG);
   }
@@ -3695,7 +3709,8 @@ Scr_LoadSource(scrContext_t *param_1,MemoryFile *param_2,MemCardFileHandle param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_SkipSource(scrContext_t *param_1,MemoryFile *param_2,MemCardFileHandle param_3,bool param_4)
+Scr_SkipSource(scrContext_t *scrContext,MemoryFile *memFile,MemCardFileHandle fileHandle,
+              bool saveGameHasScriptSource)
 
 {
   int iVar1;
@@ -3703,23 +3718,24 @@ Scr_SkipSource(scrContext_t *param_1,MemoryFile *param_2,MemCardFileHandle param
   int local_28;
   int local_24 [3];
   
-  MemFile_ReadData(param_2,1,&(param_1->m_varPub).developer);
-  MemFile_ReadData(param_2,1,&(param_1->m_varPub).developer_script);
-  if ((((param_1->m_varPub).developer != false) && (param_4)) && (param_3.handle != 0)) {
-    if (param_1->m_Instance == SCRIPTINSTANCE_SERVER) {
-      Scr_SkipCanonicalStrings(param_3);
+  MemFile_ReadData(memFile,1,&(scrContext->m_varPub).developer);
+  MemFile_ReadData(memFile,1,&(scrContext->m_varPub).developer_script);
+  if ((((scrContext->m_varPub).developer != false) && (saveGameHasScriptSource)) &&
+     (fileHandle.handle != 0)) {
+    if (scrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
+      Scr_SkipCanonicalStrings(fileHandle);
     }
-    ReadFromDevice(local_res8,4,param_3);
+    ReadFromDevice(local_res8,4,fileHandle);
     if (local_res8[0] != 0) {
-      ReadFromDevice((void *)0x0,(ulonglong)local_res8[0] << 4,param_3);
+      ReadFromDevice((void *)0x0,(ulonglong)local_res8[0] << 4,fileHandle);
     }
-    ReadFromDevice(&local_28,4,param_3);
+    ReadFromDevice(&local_28,4,fileHandle);
     iVar1 = local_28;
     while (iVar1 = iVar1 + -1, -1 < iVar1) {
-      ReadFromDevice(local_24,4,param_3);
+      ReadFromDevice(local_24,4,fileHandle);
       if (-1 < local_24[0]) {
-        ReadFromDevice((void *)0x0,(longlong)local_24[0] + 4,param_3);
-        ReadFromDevice((void *)0x0,8,param_3);
+        ReadFromDevice((void *)0x0,(longlong)local_24[0] + 4,fileHandle);
+        ReadFromDevice((void *)0x0,8,fileHandle);
       }
     }
   }

@@ -33,7 +33,7 @@ void __cdecl Com_EmergencyMemory_Update(void)
 {
   bool bVar1;
   ulong64 uVar2;
-  ulong64 uVar3;
+  ulong64 size;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -42,7 +42,7 @@ void __cdecl Com_EmergencyMemory_Update(void)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   uVar2 = Mem_Paged_GetDevMemorySize();
-  uVar3 = 0;
+  size = 0;
   if (uVar2 == 0) {
     bVar1 = Com_GameMode_SupportsFeature(EMERGENCY_MEM_SP_BASE);
     if (bVar1) {
@@ -51,7 +51,7 @@ void __cdecl Com_EmergencyMemory_Update(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_emergency_mem.cpp",
                            0x56,ASSERT_TYPE_ASSERT,"(com_emergencymem_sp_base)","%s");
       }
-      uVar3 = (ulong64)(com_emergencymem_sp_base->current).integer;
+      size = (ulong64)(com_emergencymem_sp_base->current).integer;
     }
     bVar1 = Com_GameMode_SupportsFeature(EMERGENCY_MEM_MP_BASE);
     if (bVar1) {
@@ -60,12 +60,12 @@ void __cdecl Com_EmergencyMemory_Update(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_emergency_mem.cpp",
                            0x60,ASSERT_TYPE_ASSERT,"(com_emergencymem_mp_base)","%s");
       }
-      uVar3 = uVar3 + (longlong)(com_emergencymem_mp_base->current).integer;
+      size = size + (longlong)(com_emergencymem_mp_base->current).integer;
     }
   }
-  if (uVar3 != s_currentEmergencyAllocation) {
-    PMem_UpdateStashedMemory(STASHED_EMERGENCY,uVar3);
-    s_currentEmergencyAllocation = uVar3;
+  if (size != s_currentEmergencyAllocation) {
+    PMem_UpdateStashedMemory(STASHED_EMERGENCY,size);
+    s_currentEmergencyAllocation = size;
   }
   return;
 }

@@ -2,29 +2,29 @@
 
 // 142B14500  memCpy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/util/hkmemutil.cpp:31)
 
-void __cdecl hkMemUtil::memCpy(void *param_1,void *param_2,long64 param_3)
+void __cdecl hkMemUtil::memCpy(void *dst,void *src,long64 nbytes)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438b3b12. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  memcpy(param_1,param_2,param_3);
+  memcpy(dst,src,nbytes);
   return;
 }
 
 
 // 142B146D0  memSet  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/util/hkmemutil.cpp:38)
 
-void __cdecl hkMemUtil::memSet(void *param_1,int param_2,long64 param_3)
+void __cdecl hkMemUtil::memSet(void *dst,int c,long64 nbytes)
 
 {
-  memset(param_1,param_2,param_3 & 0xffffffff);
+  memset(dst,c,nbytes & 0xffffffff);
   return;
 }
 
 
 // 142B14520  memCpyBackwards  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/util/hkmemutil.cpp:43)
 
-void __cdecl hkMemUtil::memCpyBackwards(void *param_1,void *param_2,long64 param_3)
+void __cdecl hkMemUtil::memCpyBackwards(void *dst,void *src,long64 nbytes)
 
 {
   undefined8 *puVar1;
@@ -34,62 +34,62 @@ void __cdecl hkMemUtil::memCpyBackwards(void *param_1,void *param_2,long64 param
   ulonglong uVar5;
   ulonglong uVar6;
   
-  uVar6 = param_3 & 0xfffffffffffffff8;
-  if ((uVar6 != 0) && ((((byte)param_1 | (byte)param_2 | (byte)param_3) & 7) == 0)) {
-    if (7 < param_3) {
+  uVar6 = nbytes & 0xfffffffffffffff8;
+  if ((uVar6 != 0) && ((((byte)dst | (byte)src | (byte)nbytes) & 7) == 0)) {
+    if (7 < nbytes) {
       puVar1 = (undefined8 *)
-               ((longlong)param_1 +
-               ((longlong)(param_3 + (ulonglong)((uint)(param_3 >> 0x3f) & 7)) >> 3) * 8 + -8);
-      uVar5 = (ulonglong)param_3 >> 3;
+               ((longlong)dst +
+               ((longlong)(nbytes + (ulonglong)((uint)(nbytes >> 0x3f) & 7)) >> 3) * 8 + -8);
+      uVar5 = (ulonglong)nbytes >> 3;
       do {
-        *puVar1 = *(undefined8 *)(((longlong)param_2 - (longlong)param_1) + (longlong)puVar1);
+        *puVar1 = *(undefined8 *)(((longlong)src - (longlong)dst) + (longlong)puVar1);
         puVar1 = puVar1 + -1;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
-    param_1 = (void *)((longlong)param_1 + uVar6);
-    param_2 = (void *)((longlong)param_2 + uVar6);
-    param_3 = (long64)((uint)param_3 & 7);
+    dst = (void *)((longlong)dst + uVar6);
+    src = (void *)((longlong)src + uVar6);
+    nbytes = (long64)((uint)nbytes & 7);
   }
-  uVar6 = param_3 & 0xfffffffffffffffc;
-  if ((uVar6 != 0) && ((((byte)param_1 | (byte)param_2 | (byte)param_3) & 3) == 0)) {
-    if (3 < param_3) {
+  uVar6 = nbytes & 0xfffffffffffffffc;
+  if ((uVar6 != 0) && ((((byte)dst | (byte)src | (byte)nbytes) & 3) == 0)) {
+    if (3 < nbytes) {
       puVar2 = (undefined4 *)
-               ((longlong)param_1 +
-               ((longlong)(param_3 + (ulonglong)((uint)(param_3 >> 0x3f) & 3)) >> 2) * 4 + -4);
-      uVar5 = (ulonglong)param_3 >> 2;
+               ((longlong)dst +
+               ((longlong)(nbytes + (ulonglong)((uint)(nbytes >> 0x3f) & 3)) >> 2) * 4 + -4);
+      uVar5 = (ulonglong)nbytes >> 2;
       do {
-        *puVar2 = *(undefined4 *)((longlong)puVar2 + ((longlong)param_2 - (longlong)param_1));
+        *puVar2 = *(undefined4 *)((longlong)puVar2 + ((longlong)src - (longlong)dst));
         puVar2 = puVar2 + -1;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
-    param_1 = (void *)((longlong)param_1 + uVar6);
-    param_2 = (void *)((longlong)param_2 + uVar6);
-    param_3 = (long64)((uint)param_3 & 3);
+    dst = (void *)((longlong)dst + uVar6);
+    src = (void *)((longlong)src + uVar6);
+    nbytes = (long64)((uint)nbytes & 3);
   }
-  uVar6 = param_3 & 0xfffffffffffffffe;
-  if ((uVar6 != 0) && ((((ulonglong)param_1 | (ulonglong)param_2 | param_3) & 1) == 0)) {
-    if (1 < param_3) {
-      puVar3 = (undefined2 *)((longlong)param_1 + (param_3 / 2) * 2 + -2);
-      uVar5 = (ulonglong)param_3 >> 1;
+  uVar6 = nbytes & 0xfffffffffffffffe;
+  if ((uVar6 != 0) && ((((ulonglong)dst | (ulonglong)src | nbytes) & 1) == 0)) {
+    if (1 < nbytes) {
+      puVar3 = (undefined2 *)((longlong)dst + (nbytes / 2) * 2 + -2);
+      uVar5 = (ulonglong)nbytes >> 1;
       do {
-        *puVar3 = *(undefined2 *)((longlong)puVar3 + ((longlong)param_2 - (longlong)param_1));
+        *puVar3 = *(undefined2 *)((longlong)puVar3 + ((longlong)src - (longlong)dst));
         puVar3 = puVar3 + -1;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
-    param_1 = (void *)((longlong)param_1 + uVar6);
-    param_2 = (void *)((longlong)param_2 + uVar6);
-    param_3 = (long64)((uint)param_3 & 1);
+    dst = (void *)((longlong)dst + uVar6);
+    src = (void *)((longlong)src + uVar6);
+    nbytes = (long64)((uint)nbytes & 1);
   }
-  if (0 < param_3) {
-    puVar4 = (undefined1 *)((param_3 - 1U) + (longlong)param_1);
+  if (0 < nbytes) {
+    puVar4 = (undefined1 *)((nbytes - 1U) + (longlong)dst);
     do {
-      *puVar4 = puVar4[(longlong)param_2 - (longlong)param_1];
+      *puVar4 = puVar4[(longlong)src - (longlong)dst];
       puVar4 = puVar4 + -1;
-      param_3 = param_3 - 1;
-    } while (param_3 != 0);
+      nbytes = nbytes - 1;
+    } while (nbytes != 0);
   }
   return;
 }
@@ -97,7 +97,7 @@ void __cdecl hkMemUtil::memCpyBackwards(void *param_1,void *param_2,long64 param
 
 // 142B146B0  memMove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/util/hkmemutil.cpp:72)
 
-void __cdecl hkMemUtil::memMove(void *param_1,void *param_2,long64 param_3)
+void __cdecl hkMemUtil::memMove(void *dst,void *src,long64 nbytes)
 
 {
   undefined8 *puVar1;
@@ -107,97 +107,97 @@ void __cdecl hkMemUtil::memMove(void *param_1,void *param_2,long64 param_3)
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (param_2 < param_1) {
-    uVar6 = param_3 & 0xfffffffffffffff8;
-    if ((uVar6 != 0) && ((((byte)param_1 | (byte)param_2 | (byte)param_3) & 7) == 0)) {
-      if (7 < param_3) {
+  if (src < dst) {
+    uVar6 = nbytes & 0xfffffffffffffff8;
+    if ((uVar6 != 0) && ((((byte)dst | (byte)src | (byte)nbytes) & 7) == 0)) {
+      if (7 < nbytes) {
         puVar1 = (undefined8 *)
-                 ((longlong)param_1 +
-                 ((longlong)(param_3 + (ulonglong)((uint)(param_3 >> 0x3f) & 7)) >> 3) * 8 + -8);
-        uVar5 = (ulonglong)param_3 >> 3;
+                 ((longlong)dst +
+                 ((longlong)(nbytes + (ulonglong)((uint)(nbytes >> 0x3f) & 7)) >> 3) * 8 + -8);
+        uVar5 = (ulonglong)nbytes >> 3;
         do {
-          *puVar1 = *(undefined8 *)(((longlong)param_2 - (longlong)param_1) + (longlong)puVar1);
+          *puVar1 = *(undefined8 *)(((longlong)src - (longlong)dst) + (longlong)puVar1);
           puVar1 = puVar1 + -1;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
       }
-      param_1 = (void *)((longlong)param_1 + uVar6);
-      param_2 = (void *)((longlong)param_2 + uVar6);
-      param_3 = (long64)((uint)param_3 & 7);
+      dst = (void *)((longlong)dst + uVar6);
+      src = (void *)((longlong)src + uVar6);
+      nbytes = (long64)((uint)nbytes & 7);
     }
-    uVar6 = param_3 & 0xfffffffffffffffc;
-    if ((uVar6 != 0) && ((((byte)param_1 | (byte)param_2 | (byte)param_3) & 3) == 0)) {
-      if (3 < param_3) {
+    uVar6 = nbytes & 0xfffffffffffffffc;
+    if ((uVar6 != 0) && ((((byte)dst | (byte)src | (byte)nbytes) & 3) == 0)) {
+      if (3 < nbytes) {
         puVar2 = (undefined4 *)
-                 ((longlong)param_1 +
-                 ((longlong)(param_3 + (ulonglong)((uint)(param_3 >> 0x3f) & 3)) >> 2) * 4 + -4);
-        uVar5 = (ulonglong)param_3 >> 2;
+                 ((longlong)dst +
+                 ((longlong)(nbytes + (ulonglong)((uint)(nbytes >> 0x3f) & 3)) >> 2) * 4 + -4);
+        uVar5 = (ulonglong)nbytes >> 2;
         do {
-          *puVar2 = *(undefined4 *)((longlong)puVar2 + ((longlong)param_2 - (longlong)param_1));
+          *puVar2 = *(undefined4 *)((longlong)puVar2 + ((longlong)src - (longlong)dst));
           puVar2 = puVar2 + -1;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
       }
-      param_1 = (void *)((longlong)param_1 + uVar6);
-      param_2 = (void *)((longlong)param_2 + uVar6);
-      param_3 = (long64)((uint)param_3 & 3);
+      dst = (void *)((longlong)dst + uVar6);
+      src = (void *)((longlong)src + uVar6);
+      nbytes = (long64)((uint)nbytes & 3);
     }
-    uVar6 = param_3 & 0xfffffffffffffffe;
-    if ((uVar6 != 0) && ((((ulonglong)param_1 | (ulonglong)param_2 | param_3) & 1) == 0)) {
-      if (1 < param_3) {
-        puVar3 = (undefined2 *)((longlong)param_1 + (param_3 / 2) * 2 + -2);
-        uVar5 = (ulonglong)param_3 >> 1;
+    uVar6 = nbytes & 0xfffffffffffffffe;
+    if ((uVar6 != 0) && ((((ulonglong)dst | (ulonglong)src | nbytes) & 1) == 0)) {
+      if (1 < nbytes) {
+        puVar3 = (undefined2 *)((longlong)dst + (nbytes / 2) * 2 + -2);
+        uVar5 = (ulonglong)nbytes >> 1;
         do {
-          *puVar3 = *(undefined2 *)((longlong)puVar3 + ((longlong)param_2 - (longlong)param_1));
+          *puVar3 = *(undefined2 *)((longlong)puVar3 + ((longlong)src - (longlong)dst));
           puVar3 = puVar3 + -1;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
       }
-      param_1 = (void *)((longlong)param_1 + uVar6);
-      param_2 = (void *)((longlong)param_2 + uVar6);
-      param_3 = (long64)((uint)param_3 & 1);
+      dst = (void *)((longlong)dst + uVar6);
+      src = (void *)((longlong)src + uVar6);
+      nbytes = (long64)((uint)nbytes & 1);
     }
-    if (0 < param_3) {
-      puVar4 = (undefined1 *)((param_3 - 1U) + (longlong)param_1);
+    if (0 < nbytes) {
+      puVar4 = (undefined1 *)((nbytes - 1U) + (longlong)dst);
       do {
-        *puVar4 = puVar4[(longlong)param_2 - (longlong)param_1];
+        *puVar4 = puVar4[(longlong)src - (longlong)dst];
         puVar4 = puVar4 + -1;
-        param_3 = param_3 - 1;
-      } while (param_3 != 0);
+        nbytes = nbytes - 1;
+      } while (nbytes != 0);
     }
     return;
   }
-  if (param_2 <= param_1) {
+  if (src <= dst) {
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x0001438b3b30. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  memmove(param_1,param_2,param_3);
+  memmove(dst,src,nbytes);
   return;
 }
 
 
 // 142B144A0  memCmp  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/util/hkmemutil.cpp:84)
 
-int __cdecl hkMemUtil::memCmp(void *param_1,void *param_2,long64 param_3)
+int __cdecl hkMemUtil::memCmp(void *a,void *b,long64 n)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < param_3) {
-    lVar2 = (longlong)param_2 - (longlong)param_1;
+  if (0 < n) {
+    lVar2 = (longlong)b - (longlong)a;
     do {
-      if (*(byte *)param_1 < *(byte *)((longlong)param_1 + lVar2)) {
+      if (*(byte *)a < *(byte *)((longlong)a + lVar2)) {
         return -1;
       }
-      if (*(byte *)param_1 != *(byte *)((longlong)param_1 + lVar2)) {
+      if (*(byte *)a != *(byte *)((longlong)a + lVar2)) {
         return 1;
       }
       iVar1 = iVar1 + 1;
-      param_1 = (void *)((longlong)param_1 + 1);
-    } while (iVar1 < param_3);
+      a = (void *)((longlong)a + 1);
+    } while (iVar1 < n);
   }
   return 0;
 }

@@ -2,21 +2,21 @@
 
 // 14388CDF0  indyfs_LZ4F_isError  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:195)
 
-uint __cdecl indyfs_LZ4F_isError(ulong64 param_1)
+uint __cdecl indyfs_LZ4F_isError(ulong64 code)
 
 {
-  return (uint)(0xffffffffffffffec < param_1);
+  return (uint)(0xffffffffffffffec < code);
 }
 
 
 // 14388CB20  indyfs_LZ4F_getErrorName  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:200)
 // global codeError 14888e168 HighGlobal char * (8)
 
-char * __cdecl indyfs_LZ4F_getErrorName(ulong64 param_1)
+char * __cdecl indyfs_LZ4F_getErrorName(ulong64 code)
 
 {
-  if (0xffffffffffffffec < param_1) {
-    return indyfs_LZ4F_errorStrings[-(longlong)(int)param_1];
+  if (0xffffffffffffffec < code) {
+    return indyfs_LZ4F_errorStrings[-(longlong)(int)code];
   }
   return codeError;
 }
@@ -24,13 +24,13 @@ char * __cdecl indyfs_LZ4F_getErrorName(ulong64 param_1)
 
 // 14388CB00  indyfs_LZ4F_getErrorCode  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:208)
 
-indyfs_LZ4F_errorCodes __cdecl indyfs_LZ4F_getErrorCode(ulong64 param_1)
+indyfs_LZ4F_errorCodes __cdecl indyfs_LZ4F_getErrorCode(ulong64 functionResult)
 
 {
-  if (param_1 < 0xffffffffffffffed) {
+  if (functionResult < 0xffffffffffffffed) {
     return indyfs_LZ4F_OK_NoError;
   }
-  return -(int)param_1;
+  return -(int)functionResult;
 }
 
 
@@ -59,7 +59,7 @@ int __cdecl indyfs_LZ4F_compressionLevel_max(void)
 
 ulong64 __cdecl
 indyfs_LZ4F_compressBound_internal
-          (ulong64 param_1,indyfs_LZ4F_preferences_t *param_2,ulong64 param_3)
+          (ulong64 srcSize,indyfs_LZ4F_preferences_t *preferencesPtr,ulong64 alreadyBuffered)
 
 {
   ulonglong uVar1;
@@ -86,8 +86,8 @@ indyfs_LZ4F_compressBound_internal
   local_48.reserved[1] = 0;
   local_48.reserved[2] = 0;
   piVar8 = &local_48;
-  if (param_2 != (indyfs_LZ4F_preferences_t *)0x0) {
-    piVar8 = param_2;
+  if (preferencesPtr != (indyfs_LZ4F_preferences_t *)0x0) {
+    piVar8 = preferencesPtr;
   }
   local_48.frameInfo.contentChecksumFlag = indyfs_LZ4F_contentChecksumEnabled;
   local_48.frameInfo.frameType = indyfs_LZ4F_frame;
@@ -103,16 +103,16 @@ indyfs_LZ4F_compressBound_internal
   }
   uVar1 = uVar6 - 1;
   uVar5 = uVar1;
-  if (param_3 < uVar1) {
-    uVar5 = param_3;
+  if (alreadyBuffered < uVar1) {
+    uVar5 = alreadyBuffered;
   }
   auVar2._8_8_ = 0;
   auVar2._0_8_ = uVar6;
   auVar3._8_8_ = 0;
-  auVar3._0_8_ = uVar5 + param_1;
+  auVar3._0_8_ = uVar5 + srcSize;
   uVar7 = 0;
-  if (param_1 == 0 || piVar8->autoFlush != 0) {
-    uVar7 = uVar1 & uVar5 + param_1;
+  if (srcSize == 0 || piVar8->autoFlush != 0) {
+    uVar7 = uVar1 & uVar5 + srcSize;
   }
   return (SUB168(auVar3 / auVar2,0) & 0xffffffff) * uVar6 +
          (longlong)(int)((piVar8->frameInfo).contentChecksumFlag * 4 + 4) + uVar7 +
@@ -126,7 +126,8 @@ indyfs_LZ4F_compressBound_internal
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl indyfs_LZ4F_compressFrameBound(ulong64 param_1,indyfs_LZ4F_preferences_t *param_2)
+ulong64 __cdecl
+indyfs_LZ4F_compressFrameBound(ulong64 srcSize,indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
   undefined4 uVar1;
@@ -136,7 +137,7 @@ ulong64 __cdecl indyfs_LZ4F_compressFrameBound(ulong64 param_1,indyfs_LZ4F_prefe
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_2 == (indyfs_LZ4F_preferences_t *)0x0) {
+  if (preferencesPtr == (indyfs_LZ4F_preferences_t *)0x0) {
     local_48.frameInfo.blockSizeID = indyfs_LZ4F_default;
     local_48.frameInfo.blockMode = indyfs_LZ4F_blockLinked;
     local_48.frameInfo.contentChecksumFlag = indyfs_LZ4F_noContentChecksum;
@@ -151,21 +152,21 @@ ulong64 __cdecl indyfs_LZ4F_compressFrameBound(ulong64 param_1,indyfs_LZ4F_prefe
     local_48.reserved[2] = 0;
   }
   else {
-    local_48.frameInfo.blockSizeID = (param_2->frameInfo).blockSizeID;
-    local_48.frameInfo.blockMode = (param_2->frameInfo).blockMode;
-    local_48.frameInfo.contentChecksumFlag = (param_2->frameInfo).contentChecksumFlag;
-    local_48.frameInfo.frameType = (param_2->frameInfo).frameType;
-    local_48.frameInfo.contentSize = (param_2->frameInfo).contentSize;
-    local_48.frameInfo.dictID = (param_2->frameInfo).dictID;
-    local_48.frameInfo.blockChecksumFlag = (param_2->frameInfo).blockChecksumFlag;
-    uVar1 = param_2->compressionLevel;
-    local_48.favorDecSpeed = param_2->favorDecSpeed;
-    local_48.reserved[0] = param_2->reserved[0];
-    local_48.reserved._4_8_ = *(undefined8 *)(param_2->reserved + 1);
+    local_48.frameInfo.blockSizeID = (preferencesPtr->frameInfo).blockSizeID;
+    local_48.frameInfo.blockMode = (preferencesPtr->frameInfo).blockMode;
+    local_48.frameInfo.contentChecksumFlag = (preferencesPtr->frameInfo).contentChecksumFlag;
+    local_48.frameInfo.frameType = (preferencesPtr->frameInfo).frameType;
+    local_48.frameInfo.contentSize = (preferencesPtr->frameInfo).contentSize;
+    local_48.frameInfo.dictID = (preferencesPtr->frameInfo).dictID;
+    local_48.frameInfo.blockChecksumFlag = (preferencesPtr->frameInfo).blockChecksumFlag;
+    uVar1 = preferencesPtr->compressionLevel;
+    local_48.favorDecSpeed = preferencesPtr->favorDecSpeed;
+    local_48.reserved[0] = preferencesPtr->reserved[0];
+    local_48.reserved._4_8_ = *(undefined8 *)(preferencesPtr->reserved + 1);
     local_48.compressionLevel = uVar1;
   }
   local_48.autoFlush = 1;
-  uVar2 = indyfs_LZ4F_compressBound_internal(param_1,&local_48,0);
+  uVar2 = indyfs_LZ4F_compressBound_internal(srcSize,&local_48,0);
   return uVar2 + 0x13;
 }
 
@@ -177,8 +178,8 @@ ulong64 __cdecl indyfs_LZ4F_compressFrameBound(ulong64 param_1,indyfs_LZ4F_prefe
 
 ulong64 __cdecl
 indyfs_LZ4F_compressFrame_usingCDict
-          (indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,void *param_4,ulong64 param_5,
-          indyfs_LZ4F_CDict_s *param_6,indyfs_LZ4F_preferences_t *param_7)
+          (indyfs_LZ4F_cctx_s *cctx,void *dstBuffer,ulong64 dstCapacity,void *srcBuffer,
+          ulong64 srcSize,indyfs_LZ4F_CDict_s *cdict,indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
   undefined4 uVar1;
@@ -206,29 +207,29 @@ indyfs_LZ4F_compressFrame_usingCDict
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_7 == (indyfs_LZ4F_preferences_t *)0x0) {
-    local_d8._0_8_ = param_7;
-    local_d8._8_8_ = param_7;
-    piStack_c0 = param_7;
+  if (preferencesPtr == (indyfs_LZ4F_preferences_t *)0x0) {
+    local_d8._0_8_ = preferencesPtr;
+    local_d8._8_8_ = preferencesPtr;
+    piStack_c0 = preferencesPtr;
     local_b8 = 0;
-    piStack_b0 = param_7;
+    piStack_b0 = preferencesPtr;
     uVar4 = 0;
     local_a8[0] = 0;
     local_a8[1] = 0;
   }
   else {
-    local_d8._0_8_ = *(undefined8 *)&param_7->frameInfo;
-    local_d8._8_8_ = *(undefined8 *)&(param_7->frameInfo).contentChecksumFlag;
-    uVar4 = (param_7->frameInfo).contentSize;
-    piStack_c0 = *(indyfs_LZ4F_preferences_t **)&(param_7->frameInfo).dictID;
-    uVar1 = param_7->compressionLevel;
-    piStack_b0 = *(indyfs_LZ4F_preferences_t **)&param_7->favorDecSpeed;
-    local_a8 = *(uint (*) [2])(param_7->reserved + 1);
+    local_d8._0_8_ = *(undefined8 *)&preferencesPtr->frameInfo;
+    local_d8._8_8_ = *(undefined8 *)&(preferencesPtr->frameInfo).contentChecksumFlag;
+    uVar4 = (preferencesPtr->frameInfo).contentSize;
+    piStack_c0 = *(indyfs_LZ4F_preferences_t **)&(preferencesPtr->frameInfo).dictID;
+    uVar1 = preferencesPtr->compressionLevel;
+    piStack_b0 = *(indyfs_LZ4F_preferences_t **)&preferencesPtr->favorDecSpeed;
+    local_a8 = *(uint (*) [2])(preferencesPtr->reserved + 1);
     local_b8 = uVar1;
   }
   uStack_c8 = 0;
   if (uVar4 != 0) {
-    uStack_c8 = param_5;
+    uStack_c8 = srcSize;
   }
   uVar5 = 0x10000;
   iVar2 = indyfs_LZ4F_max64KB;
@@ -236,7 +237,7 @@ indyfs_LZ4F_compressFrame_usingCDict
   if (4 < (int)local_d8._0_4_) {
     do {
       iVar3 = iVar2;
-      if (param_5 <= uVar5) break;
+      if (srcSize <= uVar5) break;
       iVar2 = iVar2 + 1;
       uVar5 = uVar5 << 2;
       iVar3 = local_d8._0_4_;
@@ -253,7 +254,7 @@ indyfs_LZ4F_compressFrame_usingCDict
   else {
     uVar5 = 0xfffffffffffffffe;
   }
-  if (param_5 <= uVar5) {
+  if (srcSize <= uVar5) {
     local_d8._4_4_ = indyfs_LZ4F_blockIndependent;
   }
   local_d8._0_4_ = iVar3;
@@ -269,25 +270,25 @@ indyfs_LZ4F_compressFrame_usingCDict
   piStack_78 = piStack_c0;
   uStack_80 = uStack_c8;
   local_60 = local_a8;
-  uVar4 = indyfs_LZ4F_compressBound_internal(param_5,(indyfs_LZ4F_preferences_t *)local_90,0);
-  if (param_3 < uVar4 + 0x13) {
+  uVar4 = indyfs_LZ4F_compressBound_internal(srcSize,(indyfs_LZ4F_preferences_t *)local_90,0);
+  if (dstCapacity < uVar4 + 0x13) {
     uVar4 = 0xfffffffffffffff5;
   }
   else {
     uVar4 = indyfs_LZ4F_compressBegin_usingCDict
-                      (param_1,param_2,param_3,param_6,(indyfs_LZ4F_preferences_t *)local_d8);
+                      (cctx,dstBuffer,dstCapacity,cdict,(indyfs_LZ4F_preferences_t *)local_d8);
     if (uVar4 < 0xffffffffffffffed) {
-      pvVar6 = (void *)((longlong)param_2 + uVar4);
+      pvVar6 = (void *)((longlong)dstBuffer + uVar4);
       uVar4 = indyfs_LZ4F_compressUpdate
-                        (param_1,pvVar6,(longlong)param_2 + (param_3 - (longlong)pvVar6),param_4,
-                         param_5,&local_a0);
+                        (cctx,pvVar6,(longlong)dstBuffer + (dstCapacity - (longlong)pvVar6),
+                         srcBuffer,srcSize,&local_a0);
       if (uVar4 < 0xffffffffffffffed) {
         pvVar6 = (void *)((longlong)pvVar6 + uVar4);
         uVar4 = indyfs_LZ4F_compressEnd
-                          (param_1,pvVar6,(longlong)param_2 + (param_3 - (longlong)pvVar6),&local_a0
-                          );
+                          (cctx,pvVar6,(longlong)dstBuffer + (dstCapacity - (longlong)pvVar6),
+                           &local_a0);
         if (uVar4 < 0xffffffffffffffed) {
-          uVar4 = (uVar4 - (longlong)param_2) + (longlong)pvVar6;
+          uVar4 = (uVar4 - (longlong)dstBuffer) + (longlong)pvVar6;
         }
       }
     }
@@ -304,8 +305,8 @@ indyfs_LZ4F_compressFrame_usingCDict
 
 ulong64 __cdecl
 indyfs_LZ4F_compressFrame
-          (void *param_1,ulong64 param_2,void *param_3,ulong64 param_4,
-          indyfs_LZ4F_preferences_t *param_5)
+          (void *dstBuffer,ulong64 dstCapacity,void *srcBuffer,ulong64 srcSize,
+          indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
   ulong64 uVar1;
@@ -320,16 +321,18 @@ indyfs_LZ4F_compressFrame
   memset(&local_4118,0,0xb8);
   local_4118.version = 100;
   local_4118.maxBufferSize = 0x500000;
-  if ((param_5 == (indyfs_LZ4F_preferences_t *)0x0) || (param_5->compressionLevel < 3)) {
+  if ((preferencesPtr == (indyfs_LZ4F_preferences_t *)0x0) || (preferencesPtr->compressionLevel < 3)
+     ) {
     indyfs_LZ4_resetStream(&local_4058);
     local_4118.indyfs_LZ4CtxPtr = &local_4058;
     local_4118.indyfs_LZ4CtxAlloc = 1;
     local_4118.indyfs_LZ4CtxState = 1;
   }
   uVar1 = indyfs_LZ4F_compressFrame_usingCDict
-                    (&local_4118,param_1,param_2,param_3,param_4,(indyfs_LZ4F_CDict_s *)0x0,param_5)
-  ;
-  if ((param_5 != (indyfs_LZ4F_preferences_t *)0x0) && (2 < param_5->compressionLevel)) {
+                    (&local_4118,dstBuffer,dstCapacity,srcBuffer,srcSize,(indyfs_LZ4F_CDict_s *)0x0,
+                     preferencesPtr);
+  if ((preferencesPtr != (indyfs_LZ4F_preferences_t *)0x0) && (2 < preferencesPtr->compressionLevel)
+     ) {
     free(local_4118.indyfs_LZ4CtxPtr);
   }
   return uVar1;
@@ -338,57 +341,57 @@ indyfs_LZ4F_compressFrame
 
 // 14388B5A0  indyfs_LZ4F_createCDict  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:452)
 
-indyfs_LZ4F_CDict_s * __cdecl indyfs_LZ4F_createCDict(void *param_1,ulong64 param_2)
+indyfs_LZ4F_CDict_s * __cdecl indyfs_LZ4F_createCDict(void *dictBuffer,ulong64 dictSize)
 
 {
-  indyfs_LZ4F_CDict_s *_Memory;
+  indyfs_LZ4F_CDict_s *p;
   void *pvVar1;
   indyfs_LZ4_stream_u *piVar2;
   indyfs_LZ4_streamHC_u *piVar3;
   
-  _Memory = malloc(0x18);
-  if (_Memory == (indyfs_LZ4F_CDict_s *)0x0) {
+  p = malloc(0x18);
+  if (p == (indyfs_LZ4F_CDict_s *)0x0) {
     return (indyfs_LZ4F_CDict_s *)0x0;
   }
-  if (0x10000 < param_2) {
-    param_1 = (void *)((param_2 - 0x10000) + (longlong)param_1);
-    param_2 = 0x10000;
+  if (0x10000 < dictSize) {
+    dictBuffer = (void *)((dictSize - 0x10000) + (longlong)dictBuffer);
+    dictSize = 0x10000;
   }
-  pvVar1 = malloc(param_2);
-  _Memory->dictContent = pvVar1;
+  pvVar1 = malloc(dictSize);
+  p->dictContent = pvVar1;
   piVar2 = indyfs_LZ4_createStream();
-  _Memory->fastCtx = piVar2;
+  p->fastCtx = piVar2;
   piVar3 = indyfs_LZ4_createStreamHC();
-  pvVar1 = _Memory->dictContent;
-  _Memory->HCCtx = piVar3;
-  if (((pvVar1 == (void *)0x0) || (_Memory->fastCtx == (indyfs_LZ4_stream_u *)0x0)) ||
+  pvVar1 = p->dictContent;
+  p->HCCtx = piVar3;
+  if (((pvVar1 == (void *)0x0) || (p->fastCtx == (indyfs_LZ4_stream_u *)0x0)) ||
      (piVar3 == (indyfs_LZ4_streamHC_u *)0x0)) {
     free(pvVar1);
-    indyfs_LZ4_freeStream(_Memory->fastCtx);
-    indyfs_LZ4_freeStreamHC(_Memory->HCCtx);
-    free(_Memory);
-    _Memory = (indyfs_LZ4F_CDict_s *)0x0;
+    indyfs_LZ4_freeStream(p->fastCtx);
+    indyfs_LZ4_freeStreamHC(p->HCCtx);
+    free(p);
+    p = (indyfs_LZ4F_CDict_s *)0x0;
   }
   else {
-    memcpy(pvVar1,param_1,param_2);
-    indyfs_LZ4_loadDict(_Memory->fastCtx,_Memory->dictContent,(int)param_2);
-    indyfs_LZ4_setCompressionLevel(_Memory->HCCtx,9);
-    indyfs_LZ4_loadDictHC(_Memory->HCCtx,_Memory->dictContent,(int)param_2);
+    memcpy(pvVar1,dictBuffer,dictSize);
+    indyfs_LZ4_loadDict(p->fastCtx,p->dictContent,(int)dictSize);
+    indyfs_LZ4_setCompressionLevel(p->HCCtx,9);
+    indyfs_LZ4_loadDictHC(p->HCCtx,p->dictContent,(int)dictSize);
   }
-  return _Memory;
+  return p;
 }
 
 
 // 14388CA00  indyfs_LZ4F_freeCDict  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:478)
 
-void __cdecl indyfs_LZ4F_freeCDict(indyfs_LZ4F_CDict_s *param_1)
+void __cdecl indyfs_LZ4F_freeCDict(indyfs_LZ4F_CDict_s *cdict)
 
 {
-  if (param_1 != (indyfs_LZ4F_CDict_s *)0x0) {
-    free(param_1->dictContent);
-    indyfs_LZ4_freeStream(param_1->fastCtx);
-    indyfs_LZ4_freeStreamHC(param_1->HCCtx);
-    free(param_1);
+  if (cdict != (indyfs_LZ4F_CDict_s *)0x0) {
+    free(cdict->dictContent);
+    indyfs_LZ4_freeStream(cdict->fastCtx);
+    indyfs_LZ4_freeStreamHC(cdict->HCCtx);
+    free(cdict);
   }
   return;
 }
@@ -396,7 +399,9 @@ void __cdecl indyfs_LZ4F_freeCDict(indyfs_LZ4F_CDict_s *param_1)
 
 // 14388B6E0  indyfs_LZ4F_createCompressionContext  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:500)
 
-ulong64 __cdecl indyfs_LZ4F_createCompressionContext(indyfs_LZ4F_cctx_s **param_1,uint param_2)
+ulong64 __cdecl
+indyfs_LZ4F_createCompressionContext
+          (indyfs_LZ4F_cctx_s **indyfs_LZ4F_compressionContextPtr,uint version)
 
 {
   indyfs_LZ4F_cctx_s *piVar1;
@@ -405,22 +410,23 @@ ulong64 __cdecl indyfs_LZ4F_createCompressionContext(indyfs_LZ4F_cctx_s **param_
   if (piVar1 == (indyfs_LZ4F_cctx_s *)0x0) {
     return 0xfffffffffffffff7;
   }
-  piVar1->version = param_2;
+  piVar1->version = version;
   piVar1->cStage = 0;
-  *param_1 = piVar1;
+  *indyfs_LZ4F_compressionContextPtr = piVar1;
   return 0;
 }
 
 
 // 14388CA50  indyfs_LZ4F_freeCompressionContext  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:514)
 
-ulong64 __cdecl indyfs_LZ4F_freeCompressionContext(indyfs_LZ4F_cctx_s *param_1)
+ulong64 __cdecl
+indyfs_LZ4F_freeCompressionContext(indyfs_LZ4F_cctx_s *indyfs_LZ4F_compressionContext)
 
 {
-  if (param_1 != (indyfs_LZ4F_cctx_s *)0x0) {
-    free(param_1->indyfs_LZ4CtxPtr);
-    free(param_1->tmpBuff);
-    free(param_1);
+  if (indyfs_LZ4F_compressionContext != (indyfs_LZ4F_cctx_s *)0x0) {
+    free(indyfs_LZ4F_compressionContext->indyfs_LZ4CtxPtr);
+    free(indyfs_LZ4F_compressionContext->tmpBuff);
+    free(indyfs_LZ4F_compressionContext);
   }
   return 0;
 }
@@ -428,24 +434,24 @@ ulong64 __cdecl indyfs_LZ4F_freeCompressionContext(indyfs_LZ4F_cctx_s *param_1)
 
 // 14388CD40  indyfs_LZ4F_initStream  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:538)
 
-void __cdecl indyfs_LZ4F_initStream(void *param_1,indyfs_LZ4F_CDict_s *param_2,int param_3)
+void __cdecl indyfs_LZ4F_initStream(void *ctx,indyfs_LZ4F_CDict_s *cdict,int level)
 
 {
-  if (2 < param_3) {
-    indyfs_LZ4_resetStreamHC_fast(param_1,param_3);
-    if (param_2 != (indyfs_LZ4F_CDict_s *)0x0) {
-      indyfs_LZ4_attach_HC_dictionary(param_1,param_2->HCCtx);
+  if (2 < level) {
+    indyfs_LZ4_resetStreamHC_fast(ctx,level);
+    if (cdict != (indyfs_LZ4F_CDict_s *)0x0) {
+      indyfs_LZ4_attach_HC_dictionary(ctx,cdict->HCCtx);
       return;
     }
-    indyfs_LZ4_attach_HC_dictionary(param_1,(indyfs_LZ4_streamHC_u *)0x0);
+    indyfs_LZ4_attach_HC_dictionary(ctx,(indyfs_LZ4_streamHC_u *)0x0);
     return;
   }
-  indyfs_LZ4_resetStream_fast(param_1);
-  if (param_2 != (indyfs_LZ4F_CDict_s *)0x0) {
-    indyfs_LZ4_attach_dictionary(param_1,param_2->fastCtx);
+  indyfs_LZ4_resetStream_fast(ctx);
+  if (cdict != (indyfs_LZ4F_CDict_s *)0x0) {
+    indyfs_LZ4_attach_dictionary(ctx,cdict->fastCtx);
     return;
   }
-  indyfs_LZ4_attach_dictionary(param_1,(indyfs_LZ4_stream_u *)0x0);
+  indyfs_LZ4_attach_dictionary(ctx,(indyfs_LZ4_stream_u *)0x0);
   return;
 }
 
@@ -458,43 +464,43 @@ void __cdecl indyfs_LZ4F_initStream(void *param_1,indyfs_LZ4F_CDict_s *param_2,i
 
 ulong64 __cdecl
 indyfs_LZ4F_compressBegin_usingCDict
-          (indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,indyfs_LZ4F_CDict_s *param_4,
-          indyfs_LZ4F_preferences_t *param_5)
+          (indyfs_LZ4F_cctx_s *cctxPtr,void *dstBuffer,ulong64 dstCapacity,
+          indyfs_LZ4F_CDict_s *cdict,indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
-  char *pcVar1;
-  int iVar2;
-  indyfs_LZ4F_blockMode_t iVar3;
-  indyfs_LZ4F_contentChecksum_t iVar4;
-  indyfs_LZ4F_frameType_t iVar5;
-  indyfs_LZ4F_blockChecksum_t iVar6;
-  uint uVar7;
-  uint uVar8;
-  char cVar9;
-  indyfs_LZ4F_blockSizeID_t iVar10;
-  uint uVar11;
-  indyfs_LZ4_streamHC_u *piVar12;
-  ulong64 uVar13;
-  uchar *puVar14;
-  undefined1 *puVar15;
-  indyfs_LZ4F_preferences_t *piVar16;
-  ushort uVar17;
-  ulonglong _Size;
+  char *input;
+  int compressionLevel;
+  indyfs_LZ4F_blockMode_t iVar1;
+  indyfs_LZ4F_contentChecksum_t iVar2;
+  indyfs_LZ4F_frameType_t iVar3;
+  indyfs_LZ4F_blockChecksum_t iVar4;
+  uint uVar5;
+  uint uVar6;
+  char cVar7;
+  indyfs_LZ4F_blockSizeID_t iVar8;
+  uint uVar9;
+  indyfs_LZ4_streamHC_u *piVar10;
+  ulong64 uVar11;
+  uchar *puVar12;
+  undefined1 *puVar13;
+  indyfs_LZ4F_preferences_t *piVar14;
+  ushort uVar15;
+  ulonglong s;
   undefined1 auStack_88 [32];
   indyfs_LZ4F_preferences_t local_68;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
-  if (param_3 < 0x13) {
+  if (dstCapacity < 0x13) {
     return 0xfffffffffffffff5;
   }
   local_68.frameInfo.blockSizeID = indyfs_LZ4F_default;
   local_68.frameInfo.blockMode = indyfs_LZ4F_blockLinked;
   local_68.frameInfo.contentChecksumFlag = indyfs_LZ4F_noContentChecksum;
   local_68.frameInfo.frameType = indyfs_LZ4F_frame;
-  piVar16 = &local_68;
-  if (param_5 != (indyfs_LZ4F_preferences_t *)0x0) {
-    piVar16 = param_5;
+  piVar14 = &local_68;
+  if (preferencesPtr != (indyfs_LZ4F_preferences_t *)0x0) {
+    piVar14 = preferencesPtr;
   }
   local_68.frameInfo.contentSize = 0;
   local_68.frameInfo.dictID = 0;
@@ -505,142 +511,142 @@ indyfs_LZ4F_compressBegin_usingCDict
   local_68.reserved[0] = 0;
   local_68.reserved[1] = 0;
   local_68.reserved[2] = 0;
-  iVar3 = (piVar16->frameInfo).blockMode;
-  iVar4 = (piVar16->frameInfo).contentChecksumFlag;
-  iVar5 = (piVar16->frameInfo).frameType;
-  uVar13 = (piVar16->frameInfo).contentSize;
-  uVar11 = (piVar16->frameInfo).dictID;
-  iVar6 = (piVar16->frameInfo).blockChecksumFlag;
-  (param_1->prefs).frameInfo.blockSizeID = (piVar16->frameInfo).blockSizeID;
-  (param_1->prefs).frameInfo.blockMode = iVar3;
-  (param_1->prefs).frameInfo.contentChecksumFlag = iVar4;
-  (param_1->prefs).frameInfo.frameType = iVar5;
-  (param_1->prefs).frameInfo.contentSize = uVar13;
-  (param_1->prefs).frameInfo.dictID = uVar11;
-  (param_1->prefs).frameInfo.blockChecksumFlag = iVar6;
-  uVar11 = piVar16->autoFlush;
-  uVar7 = piVar16->favorDecSpeed;
-  uVar8 = piVar16->reserved[0];
-  (param_1->prefs).compressionLevel = piVar16->compressionLevel;
-  (param_1->prefs).autoFlush = uVar11;
-  (param_1->prefs).favorDecSpeed = uVar7;
-  (param_1->prefs).reserved[0] = uVar8;
-  *(undefined8 *)((param_1->prefs).reserved + 1) = *(undefined8 *)(piVar16->reserved + 1);
-  iVar2 = (param_1->prefs).compressionLevel;
-  uVar17 = (2 < iVar2) + 1;
-  if (param_1->indyfs_LZ4CtxAlloc < uVar17) {
-    free(param_1->indyfs_LZ4CtxPtr);
-    if ((param_1->prefs).compressionLevel < 3) {
-      piVar12 = (indyfs_LZ4_streamHC_u *)indyfs_LZ4_createStream();
+  iVar1 = (piVar14->frameInfo).blockMode;
+  iVar2 = (piVar14->frameInfo).contentChecksumFlag;
+  iVar3 = (piVar14->frameInfo).frameType;
+  uVar11 = (piVar14->frameInfo).contentSize;
+  uVar9 = (piVar14->frameInfo).dictID;
+  iVar4 = (piVar14->frameInfo).blockChecksumFlag;
+  (cctxPtr->prefs).frameInfo.blockSizeID = (piVar14->frameInfo).blockSizeID;
+  (cctxPtr->prefs).frameInfo.blockMode = iVar1;
+  (cctxPtr->prefs).frameInfo.contentChecksumFlag = iVar2;
+  (cctxPtr->prefs).frameInfo.frameType = iVar3;
+  (cctxPtr->prefs).frameInfo.contentSize = uVar11;
+  (cctxPtr->prefs).frameInfo.dictID = uVar9;
+  (cctxPtr->prefs).frameInfo.blockChecksumFlag = iVar4;
+  uVar9 = piVar14->autoFlush;
+  uVar5 = piVar14->favorDecSpeed;
+  uVar6 = piVar14->reserved[0];
+  (cctxPtr->prefs).compressionLevel = piVar14->compressionLevel;
+  (cctxPtr->prefs).autoFlush = uVar9;
+  (cctxPtr->prefs).favorDecSpeed = uVar5;
+  (cctxPtr->prefs).reserved[0] = uVar6;
+  *(undefined8 *)((cctxPtr->prefs).reserved + 1) = *(undefined8 *)(piVar14->reserved + 1);
+  compressionLevel = (cctxPtr->prefs).compressionLevel;
+  uVar15 = (2 < compressionLevel) + 1;
+  if (cctxPtr->indyfs_LZ4CtxAlloc < uVar15) {
+    free(cctxPtr->indyfs_LZ4CtxPtr);
+    if ((cctxPtr->prefs).compressionLevel < 3) {
+      piVar10 = (indyfs_LZ4_streamHC_u *)indyfs_LZ4_createStream();
     }
     else {
-      piVar12 = indyfs_LZ4_createStreamHC();
+      piVar10 = indyfs_LZ4_createStreamHC();
     }
-    param_1->indyfs_LZ4CtxPtr = piVar12;
-    if (piVar12 != (indyfs_LZ4_streamHC_u *)0x0) {
-      param_1->indyfs_LZ4CtxAlloc = uVar17;
+    cctxPtr->indyfs_LZ4CtxPtr = piVar10;
+    if (piVar10 != (indyfs_LZ4_streamHC_u *)0x0) {
+      cctxPtr->indyfs_LZ4CtxAlloc = uVar15;
 LAB_14388a553:
-      param_1->indyfs_LZ4CtxState = uVar17;
+      cctxPtr->indyfs_LZ4CtxState = uVar15;
       goto LAB_14388a55a;
     }
 LAB_14388a5e1:
-    puVar15 = (undefined1 *)0xfffffffffffffff7;
+    puVar13 = (undefined1 *)0xfffffffffffffff7;
   }
   else {
-    if (param_1->indyfs_LZ4CtxState != uVar17) {
-      if (iVar2 < 3) {
-        indyfs_LZ4_resetStream((indyfs_LZ4_stream_u *)param_1->indyfs_LZ4CtxPtr);
+    if (cctxPtr->indyfs_LZ4CtxState != uVar15) {
+      if (compressionLevel < 3) {
+        indyfs_LZ4_resetStream((indyfs_LZ4_stream_u *)cctxPtr->indyfs_LZ4CtxPtr);
       }
       else {
-        indyfs_LZ4_resetStreamHC(param_1->indyfs_LZ4CtxPtr,iVar2);
+        indyfs_LZ4_resetStreamHC(cctxPtr->indyfs_LZ4CtxPtr,compressionLevel);
       }
       goto LAB_14388a553;
     }
 LAB_14388a55a:
-    iVar10 = (param_1->prefs).frameInfo.blockSizeID;
-    if (iVar10 == indyfs_LZ4F_default) {
-      (param_1->prefs).frameInfo.blockSizeID = indyfs_LZ4F_max64KB;
-      iVar10 = indyfs_LZ4F_max64KB;
+    iVar8 = (cctxPtr->prefs).frameInfo.blockSizeID;
+    if (iVar8 == indyfs_LZ4F_default) {
+      (cctxPtr->prefs).frameInfo.blockSizeID = indyfs_LZ4F_max64KB;
+      iVar8 = indyfs_LZ4F_max64KB;
     }
-    if (iVar10 - indyfs_LZ4F_max64KB < 4) {
-      uVar13 = (&DAT_144754980)[iVar10 - indyfs_LZ4F_max64KB];
+    if (iVar8 - indyfs_LZ4F_max64KB < 4) {
+      uVar11 = (&DAT_144754980)[iVar8 - indyfs_LZ4F_max64KB];
     }
     else {
-      uVar13 = 0xfffffffffffffffe;
+      uVar11 = 0xfffffffffffffffe;
     }
-    iVar3 = (param_1->prefs).frameInfo.blockMode;
-    _Size = 0;
-    param_1->maxBlockSize = uVar13;
-    if (piVar16->autoFlush == 0) {
-      if (iVar3 == indyfs_LZ4F_blockLinked) {
-        _Size = 0x20000;
+    iVar1 = (cctxPtr->prefs).frameInfo.blockMode;
+    s = 0;
+    cctxPtr->maxBlockSize = uVar11;
+    if (piVar14->autoFlush == 0) {
+      if (iVar1 == indyfs_LZ4F_blockLinked) {
+        s = 0x20000;
       }
-      _Size = _Size + uVar13;
+      s = s + uVar11;
     }
-    else if (iVar3 == indyfs_LZ4F_blockLinked) {
-      _Size = 0x10000;
+    else if (iVar1 == indyfs_LZ4F_blockLinked) {
+      s = 0x10000;
     }
-    if (param_1->maxBufferSize < _Size) {
-      param_1->maxBufferSize = 0;
-      free(param_1->tmpBuff);
-      puVar14 = calloc(1,_Size);
-      param_1->tmpBuff = puVar14;
-      if (puVar14 == (uchar *)0x0) goto LAB_14388a5e1;
-      param_1->maxBufferSize = _Size;
+    if (cctxPtr->maxBufferSize < s) {
+      cctxPtr->maxBufferSize = 0;
+      free(cctxPtr->tmpBuff);
+      puVar12 = calloc(1,s);
+      cctxPtr->tmpBuff = puVar12;
+      if (puVar12 == (uchar *)0x0) goto LAB_14388a5e1;
+      cctxPtr->maxBufferSize = s;
     }
-    param_1->tmpIn = param_1->tmpBuff;
-    param_1->tmpInSize = 0;
-    indyfs_XXH32_reset(&param_1->indyfs_XXH,0);
-    iVar3 = (param_1->prefs).frameInfo.blockMode;
-    param_1->cdict = param_4;
-    if (iVar3 == indyfs_LZ4F_blockLinked) {
-      indyfs_LZ4F_initStream(param_1->indyfs_LZ4CtxPtr,param_4,(param_1->prefs).compressionLevel);
+    cctxPtr->tmpIn = cctxPtr->tmpBuff;
+    cctxPtr->tmpInSize = 0;
+    indyfs_XXH32_reset(&cctxPtr->indyfs_XXH,0);
+    iVar1 = (cctxPtr->prefs).frameInfo.blockMode;
+    cctxPtr->cdict = cdict;
+    if (iVar1 == indyfs_LZ4F_blockLinked) {
+      indyfs_LZ4F_initStream(cctxPtr->indyfs_LZ4CtxPtr,cdict,(cctxPtr->prefs).compressionLevel);
     }
-    if (2 < piVar16->compressionLevel) {
-      indyfs_LZ4_favorDecompressionSpeed(param_1->indyfs_LZ4CtxPtr,piVar16->favorDecSpeed);
+    if (2 < piVar14->compressionLevel) {
+      indyfs_LZ4_favorDecompressionSpeed(cctxPtr->indyfs_LZ4CtxPtr,piVar14->favorDecSpeed);
     }
-    *(undefined4 *)param_2 = 0x184d2204;
-    pcVar1 = (char *)((longlong)param_2 + 4);
-    cVar9 = '\x10';
-    if ((param_1->prefs).frameInfo.contentSize != 0) {
-      cVar9 = '\x12';
+    *(undefined4 *)dstBuffer = 0x184d2204;
+    input = (char *)((longlong)dstBuffer + 4);
+    cVar7 = '\x10';
+    if ((cctxPtr->prefs).frameInfo.contentSize != 0) {
+      cVar7 = '\x12';
     }
-    *pcVar1 = ((((char)(param_1->prefs).frameInfo.blockMode & indyfs_LZ4F_blockIndependent) * '\x02'
-               + ((char)(param_1->prefs).frameInfo.blockChecksumFlag &
-                 indyfs_LZ4F_blockChecksumEnabled)) * '\x04' +
-               ((char)(param_1->prefs).frameInfo.contentChecksumFlag &
-               indyfs_LZ4F_contentChecksumEnabled) + cVar9) * '\x04' +
-              ((param_1->prefs).frameInfo.dictID != 0);
-    *(undefined1 *)((longlong)param_2 + 5) =
-         ((char)(param_1->prefs).frameInfo.blockSizeID & indyfs_LZ4F_max4MB) << 4;
-    puVar15 = (undefined1 *)((longlong)param_2 + 6);
-    uVar13 = (param_1->prefs).frameInfo.contentSize;
-    if (uVar13 != 0) {
-      *puVar15 = (char)uVar13;
-      *(char *)((longlong)param_2 + 7) = (char)(uVar13 >> 8);
-      *(char *)((longlong)param_2 + 8) = (char)(uVar13 >> 0x10);
-      *(char *)((longlong)param_2 + 9) = (char)(uVar13 >> 0x18);
-      *(char *)((longlong)param_2 + 10) = (char)(uVar13 >> 0x20);
-      *(char *)((longlong)param_2 + 0xb) = (char)(uVar13 >> 0x28);
-      *(char *)((longlong)param_2 + 0xc) = (char)(uVar13 >> 0x30);
-      *(char *)((longlong)param_2 + 0xd) = (char)(uVar13 >> 0x38);
-      puVar15 = (undefined1 *)((longlong)param_2 + 0xe);
-      param_1->totalInSize = 0;
-    }
-    uVar11 = (param_1->prefs).frameInfo.dictID;
+    *input = ((((char)(cctxPtr->prefs).frameInfo.blockMode & indyfs_LZ4F_blockIndependent) * '\x02'
+              + ((char)(cctxPtr->prefs).frameInfo.blockChecksumFlag &
+                indyfs_LZ4F_blockChecksumEnabled)) * '\x04' +
+              ((char)(cctxPtr->prefs).frameInfo.contentChecksumFlag &
+              indyfs_LZ4F_contentChecksumEnabled) + cVar7) * '\x04' +
+             ((cctxPtr->prefs).frameInfo.dictID != 0);
+    *(undefined1 *)((longlong)dstBuffer + 5) =
+         ((char)(cctxPtr->prefs).frameInfo.blockSizeID & indyfs_LZ4F_max4MB) << 4;
+    puVar13 = (undefined1 *)((longlong)dstBuffer + 6);
+    uVar11 = (cctxPtr->prefs).frameInfo.contentSize;
     if (uVar11 != 0) {
-      *puVar15 = (char)uVar11;
-      puVar15[1] = (char)(uVar11 >> 8);
-      puVar15[2] = (char)(uVar11 >> 0x10);
-      puVar15[3] = (char)(uVar11 >> 0x18);
-      puVar15 = puVar15 + 4;
+      *puVar13 = (char)uVar11;
+      *(char *)((longlong)dstBuffer + 7) = (char)(uVar11 >> 8);
+      *(char *)((longlong)dstBuffer + 8) = (char)(uVar11 >> 0x10);
+      *(char *)((longlong)dstBuffer + 9) = (char)(uVar11 >> 0x18);
+      *(char *)((longlong)dstBuffer + 10) = (char)(uVar11 >> 0x20);
+      *(char *)((longlong)dstBuffer + 0xb) = (char)(uVar11 >> 0x28);
+      *(char *)((longlong)dstBuffer + 0xc) = (char)(uVar11 >> 0x30);
+      *(char *)((longlong)dstBuffer + 0xd) = (char)(uVar11 >> 0x38);
+      puVar13 = (undefined1 *)((longlong)dstBuffer + 0xe);
+      cctxPtr->totalInSize = 0;
     }
-    uVar11 = indyfs_XXH32(pcVar1,(longlong)puVar15 - (longlong)pcVar1,0);
-    *puVar15 = (char)(uVar11 >> 8);
-    param_1->cStage = 1;
-    puVar15 = puVar15 + (1 - (longlong)param_2);
+    uVar9 = (cctxPtr->prefs).frameInfo.dictID;
+    if (uVar9 != 0) {
+      *puVar13 = (char)uVar9;
+      puVar13[1] = (char)(uVar9 >> 8);
+      puVar13[2] = (char)(uVar9 >> 0x10);
+      puVar13[3] = (char)(uVar9 >> 0x18);
+      puVar13 = puVar13 + 4;
+    }
+    uVar9 = indyfs_XXH32(input,(longlong)puVar13 - (longlong)input,0);
+    *puVar13 = (char)(uVar9 >> 8);
+    cctxPtr->cStage = 1;
+    puVar13 = puVar13 + (1 - (longlong)dstBuffer);
   }
-  return (ulong64)puVar15;
+  return (ulong64)puVar13;
 }
 
 
@@ -648,26 +654,26 @@ LAB_14388a55a:
 
 ulong64 __cdecl
 indyfs_LZ4F_compressBegin
-          (indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,
-          indyfs_LZ4F_preferences_t *param_4)
+          (indyfs_LZ4F_cctx_s *cctxPtr,void *dstBuffer,ulong64 dstCapacity,
+          indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
   ulong64 uVar1;
   
   uVar1 = indyfs_LZ4F_compressBegin_usingCDict
-                    (param_1,param_2,param_3,(indyfs_LZ4F_CDict_s *)0x0,param_4);
+                    (cctxPtr,dstBuffer,dstCapacity,(indyfs_LZ4F_CDict_s *)0x0,preferencesPtr);
   return uVar1;
 }
 
 
 // 14388A9D0  indyfs_LZ4F_compressBound  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:698)
 
-ulong64 __cdecl indyfs_LZ4F_compressBound(ulong64 param_1,indyfs_LZ4F_preferences_t *param_2)
+ulong64 __cdecl indyfs_LZ4F_compressBound(ulong64 srcSize,indyfs_LZ4F_preferences_t *preferencesPtr)
 
 {
   ulong64 uVar1;
   
-  uVar1 = indyfs_LZ4F_compressBound_internal(param_1,param_2,0xffffffffffffffff);
+  uVar1 = indyfs_LZ4F_compressBound_internal(srcSize,preferencesPtr,0xffffffffffffffff);
   return uVar1;
 }
 
@@ -676,38 +682,38 @@ ulong64 __cdecl indyfs_LZ4F_compressBound(ulong64 param_1,indyfs_LZ4F_preference
 
 ulong64 __cdecl
 indyfs_LZ4F_makeBlock
-          (void *param_1,void *param_2,ulong64 param_3,
-          _func___cdecl_int_void_ptr_char_ptr_char_ptr_int_int_int_indyfs_LZ4F_CDict_s_ptr *param_4,
-          void *param_5,int param_6,indyfs_LZ4F_CDict_s *param_7,indyfs_LZ4F_blockChecksum_t param_8
-          )
+          (void *dst,void *src,ulong64 srcSize,
+          _func___cdecl_int_void_ptr_char_ptr_char_ptr_int_int_int_indyfs_LZ4F_CDict_s_ptr *compress
+          ,void *indyfs_LZ4ctx,int level,indyfs_LZ4F_CDict_s *cdict,
+          indyfs_LZ4F_blockChecksum_t crcFlag)
 
 {
   uint uVar1;
-  ulong64 uVar2;
+  ulong64 len;
   
-  uVar1 = (*param_4)(param_5,param_2,(char *)((longlong)param_1 + 4),(int)param_3,(int)param_3 + -1,
-                     param_6,param_7);
-  *(char *)param_1 = (char)uVar1;
-  uVar2 = (ulong64)uVar1;
-  *(char *)((longlong)param_1 + 1) = (char)(uVar1 >> 8);
-  *(char *)((longlong)param_1 + 2) = (char)(uVar1 >> 0x10);
-  *(char *)((longlong)param_1 + 3) = (char)(uVar1 >> 0x18);
+  uVar1 = (*compress)(indyfs_LZ4ctx,src,(char *)((longlong)dst + 4),(int)srcSize,(int)srcSize + -1,
+                      level,cdict);
+  *(char *)dst = (char)uVar1;
+  len = (ulong64)uVar1;
+  *(char *)((longlong)dst + 1) = (char)(uVar1 >> 8);
+  *(char *)((longlong)dst + 2) = (char)(uVar1 >> 0x10);
+  *(char *)((longlong)dst + 3) = (char)(uVar1 >> 0x18);
   if (uVar1 == 0) {
-    *(char *)param_1 = (char)param_3;
-    uVar2 = param_3 & 0xffffffff;
-    *(char *)((longlong)param_1 + 1) = (char)(param_3 >> 8);
-    *(byte *)((longlong)param_1 + 3) = (byte)(param_3 >> 0x18) | 0x80;
-    *(char *)((longlong)param_1 + 2) = (char)(param_3 >> 0x10);
-    memcpy((void *)((longlong)param_1 + 4),param_2,param_3);
+    *(char *)dst = (char)srcSize;
+    len = srcSize & 0xffffffff;
+    *(char *)((longlong)dst + 1) = (char)(srcSize >> 8);
+    *(byte *)((longlong)dst + 3) = (byte)(srcSize >> 0x18) | 0x80;
+    *(char *)((longlong)dst + 2) = (char)(srcSize >> 0x10);
+    memcpy((void *)((longlong)dst + 4),src,srcSize);
   }
-  if (param_8 != indyfs_LZ4F_noBlockChecksum) {
-    uVar1 = indyfs_XXH32((void *)((longlong)param_1 + 4),uVar2,0);
-    *(char *)(uVar2 + 4 + (longlong)param_1) = (char)uVar1;
-    *(char *)(uVar2 + 5 + (longlong)param_1) = (char)(uVar1 >> 8);
-    *(char *)(uVar2 + 7 + (longlong)param_1) = (char)(uVar1 >> 0x18);
-    *(char *)(uVar2 + 6 + (longlong)param_1) = (char)(uVar1 >> 0x10);
+  if (crcFlag != indyfs_LZ4F_noBlockChecksum) {
+    uVar1 = indyfs_XXH32((void *)((longlong)dst + 4),len,0);
+    *(char *)(len + 4 + (longlong)dst) = (char)uVar1;
+    *(char *)(len + 5 + (longlong)dst) = (char)(uVar1 >> 8);
+    *(char *)(len + 7 + (longlong)dst) = (char)(uVar1 >> 0x18);
+    *(char *)(len + 6 + (longlong)dst) = (char)(uVar1 >> 0x10);
   }
-  return (ulonglong)((int)uVar2 + 4 + param_8 * 4);
+  return (ulonglong)((int)len + 4 + crcFlag * 4);
 }
 
 
@@ -715,25 +721,24 @@ indyfs_LZ4F_makeBlock
 
 int __cdecl
 indyfs_LZ4F_compressBlock
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6,
-          indyfs_LZ4F_CDict_s *param_7)
+          (void *ctx,char *src,char *dst,int srcSize,int dstCapacity,int level,
+          indyfs_LZ4F_CDict_s *cdict)
 
 {
   int iVar1;
   
-  if (param_6 < -1) {
-    iVar1 = -param_6;
+  if (level < -1) {
+    iVar1 = -level;
   }
   else {
     iVar1 = 1;
   }
-  indyfs_LZ4F_initStream(param_1,param_7,param_6);
-  if (param_7 == (indyfs_LZ4F_CDict_s *)0x0) {
-    iVar1 = indyfs_LZ4_compress_fast_extState_fastReset
-                      (param_1,param_2,param_3,param_4,param_5,iVar1);
+  indyfs_LZ4F_initStream(ctx,cdict,level);
+  if (cdict == (indyfs_LZ4F_CDict_s *)0x0) {
+    iVar1 = indyfs_LZ4_compress_fast_extState_fastReset(ctx,src,dst,srcSize,dstCapacity,iVar1);
   }
   else {
-    iVar1 = indyfs_LZ4_compress_fast_continue(param_1,param_2,param_3,param_4,param_5,iVar1);
+    iVar1 = indyfs_LZ4_compress_fast_continue(ctx,src,dst,srcSize,dstCapacity,iVar1);
   }
   return iVar1;
 }
@@ -743,19 +748,19 @@ indyfs_LZ4F_compressBlock
 
 int __cdecl
 indyfs_LZ4F_compressBlock_continue
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6,
-          indyfs_LZ4F_CDict_s *param_7)
+          (void *ctx,char *src,char *dst,int srcSize,int dstCapacity,int level,
+          indyfs_LZ4F_CDict_s *cdict)
 
 {
   int iVar1;
   
-  if (param_6 < -1) {
-    iVar1 = -param_6;
+  if (level < -1) {
+    iVar1 = -level;
   }
   else {
     iVar1 = 1;
   }
-  iVar1 = indyfs_LZ4_compress_fast_continue(param_1,param_2,param_3,param_4,param_5,iVar1);
+  iVar1 = indyfs_LZ4_compress_fast_continue(ctx,src,dst,srcSize,dstCapacity,iVar1);
   return iVar1;
 }
 
@@ -764,19 +769,18 @@ indyfs_LZ4F_compressBlock_continue
 
 int __cdecl
 indyfs_LZ4F_compressBlockHC
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6,
-          indyfs_LZ4F_CDict_s *param_7)
+          (void *ctx,char *src,char *dst,int srcSize,int dstCapacity,int level,
+          indyfs_LZ4F_CDict_s *cdict)
 
 {
   int iVar1;
   
-  indyfs_LZ4F_initStream(param_1,param_7,param_6);
-  if (param_7 == (indyfs_LZ4F_CDict_s *)0x0) {
-    iVar1 = indyfs_LZ4_compress_HC_extStateHC_fastReset
-                      (param_1,param_2,param_3,param_4,param_5,param_6);
+  indyfs_LZ4F_initStream(ctx,cdict,level);
+  if (cdict == (indyfs_LZ4F_CDict_s *)0x0) {
+    iVar1 = indyfs_LZ4_compress_HC_extStateHC_fastReset(ctx,src,dst,srcSize,dstCapacity,level);
   }
   else {
-    iVar1 = indyfs_LZ4_compress_HC_continue(param_1,param_2,param_3,param_4,param_5);
+    iVar1 = indyfs_LZ4_compress_HC_continue(ctx,src,dst,srcSize,dstCapacity);
   }
   return iVar1;
 }
@@ -786,17 +790,17 @@ indyfs_LZ4F_compressBlockHC
 
 int __cdecl
 indyfs_LZ4F_compressBlockHC_continue
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6,
-          indyfs_LZ4F_CDict_s *param_7)
+          (void *ctx,char *src,char *dst,int srcSize,int dstCapacity,int level,
+          indyfs_LZ4F_CDict_s *cdict)
 
 {
   int iVar1;
   int aiStackX_20 [2];
   
-  aiStackX_20[0] = param_4;
-  iVar1 = indyfs_LZ4_compressBound(param_4);
+  aiStackX_20[0] = srcSize;
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
   iVar1 = indyfs_LZ4_compressHC_continue_generic
-                    (param_1,param_2,param_3,aiStackX_20,param_5,(uint)(param_5 < iVar1));
+                    (ctx,src,dst,aiStackX_20,dstCapacity,(uint)(dstCapacity < iVar1));
   return iVar1;
 }
 
@@ -808,203 +812,204 @@ indyfs_LZ4F_compressBlockHC_continue
 
 ulong64 __cdecl
 indyfs_LZ4F_compressUpdate
-          (indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,void *param_4,ulong64 param_5,
-          indyfs_LZ4F_compressOptions_t *param_6)
+          (indyfs_LZ4F_cctx_s *cctxPtr,void *dstBuffer,ulong64 dstCapacity,void *srcBuffer,
+          ulong64 srcSize,indyfs_LZ4F_compressOptions_t *compressOptionsPtr)
 
 {
   void *pvVar1;
-  ulonglong uVar2;
-  uchar *puVar3;
-  int iVar4;
-  ulong64 uVar5;
-  ulong64 uVar6;
-  code *pcVar7;
-  indyfs_LZ4F_compressOptions_t *piVar8;
-  void *pvVar9;
+  ulonglong srcSize_00;
+  uchar *safeBuffer;
+  int iVar2;
+  ulong64 uVar3;
+  ulong64 uVar4;
+  code *pcVar5;
+  indyfs_LZ4F_compressOptions_t *piVar6;
+  void *dst;
   ulonglong _Size;
-  void *_Src;
-  uchar *puVar10;
-  code *pcVar11;
+  void *src;
+  uchar *puVar7;
+  code *compress;
   undefined1 auStackY_b8 [32];
   int local_78;
   indyfs_LZ4F_compressOptions_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar2 = param_1->maxBlockSize;
-  pvVar1 = (void *)((longlong)param_4 + param_5);
+  srcSize_00 = cctxPtr->maxBlockSize;
+  pvVar1 = (void *)((longlong)srcBuffer + srcSize);
   local_78 = 0;
-  if ((param_1->prefs).compressionLevel < 3) {
-    pcVar11 = indyfs_LZ4F_compressBlock_continue;
-    pcVar7 = indyfs_LZ4F_compressBlock;
+  if ((cctxPtr->prefs).compressionLevel < 3) {
+    compress = indyfs_LZ4F_compressBlock_continue;
+    pcVar5 = indyfs_LZ4F_compressBlock;
   }
   else {
-    pcVar11 = indyfs_LZ4F_compressBlockHC_continue;
-    pcVar7 = indyfs_LZ4F_compressBlockHC;
+    compress = indyfs_LZ4F_compressBlockHC_continue;
+    pcVar5 = indyfs_LZ4F_compressBlockHC;
   }
-  if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
-    pcVar11 = pcVar7;
+  if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
+    compress = pcVar5;
   }
-  if (param_1->cStage == 1) {
-    uVar6 = param_1->tmpInSize;
-    uVar5 = indyfs_LZ4F_compressBound_internal(param_5,&param_1->prefs,uVar6);
-    if (param_3 < uVar5) {
+  if (cctxPtr->cStage == 1) {
+    uVar4 = cctxPtr->tmpInSize;
+    uVar3 = indyfs_LZ4F_compressBound_internal(srcSize,&cctxPtr->prefs,uVar4);
+    if (dstCapacity < uVar3) {
       return 0xfffffffffffffff5;
     }
     local_58.stableSrc = 0;
     local_58.reserved[0] = 0;
     local_58.reserved[1] = 0;
     local_58.reserved[2] = 0;
-    piVar8 = &local_58;
-    if (param_6 != (indyfs_LZ4F_compressOptions_t *)0x0) {
-      piVar8 = param_6;
+    piVar6 = &local_58;
+    if (compressOptionsPtr != (indyfs_LZ4F_compressOptions_t *)0x0) {
+      piVar6 = compressOptionsPtr;
     }
-    pvVar9 = param_2;
-    _Src = param_4;
-    if (uVar6 != 0) {
-      _Size = uVar2 - uVar6;
-      if (param_5 < _Size) {
-        memcpy(param_1->tmpIn + uVar6,param_4,param_5);
-        param_1->tmpInSize = param_1->tmpInSize + param_5;
-        _Src = pvVar1;
+    dst = dstBuffer;
+    src = srcBuffer;
+    if (uVar4 != 0) {
+      _Size = srcSize_00 - uVar4;
+      if (srcSize < _Size) {
+        memcpy(cctxPtr->tmpIn + uVar4,srcBuffer,srcSize);
+        cctxPtr->tmpInSize = cctxPtr->tmpInSize + srcSize;
+        src = pvVar1;
       }
       else {
         local_78 = 1;
-        memcpy(param_1->tmpIn + uVar6,param_4,_Size);
-        uVar6 = indyfs_LZ4F_makeBlock
-                          (param_2,param_1->tmpIn,uVar2,pcVar11,param_1->indyfs_LZ4CtxPtr,
-                           (param_1->prefs).compressionLevel,param_1->cdict,
-                           (param_1->prefs).frameInfo.blockChecksumFlag);
-        if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
-          param_1->tmpIn = param_1->tmpIn + uVar2;
+        memcpy(cctxPtr->tmpIn + uVar4,srcBuffer,_Size);
+        uVar4 = indyfs_LZ4F_makeBlock
+                          (dstBuffer,cctxPtr->tmpIn,srcSize_00,compress,cctxPtr->indyfs_LZ4CtxPtr,
+                           (cctxPtr->prefs).compressionLevel,cctxPtr->cdict,
+                           (cctxPtr->prefs).frameInfo.blockChecksumFlag);
+        if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
+          cctxPtr->tmpIn = cctxPtr->tmpIn + srcSize_00;
         }
-        param_1->tmpInSize = 0;
-        pvVar9 = (void *)(uVar6 + (longlong)param_2);
-        _Src = (void *)(_Size + (longlong)param_4);
+        cctxPtr->tmpInSize = 0;
+        dst = (void *)(uVar4 + (longlong)dstBuffer);
+        src = (void *)(_Size + (longlong)srcBuffer);
       }
     }
-    if (uVar2 <= (ulonglong)((longlong)pvVar1 - (longlong)_Src)) {
+    if (srcSize_00 <= (ulonglong)((longlong)pvVar1 - (longlong)src)) {
       local_78 = 2;
       do {
-        uVar6 = indyfs_LZ4F_makeBlock
-                          (pvVar9,_Src,uVar2,pcVar11,param_1->indyfs_LZ4CtxPtr,
-                           (param_1->prefs).compressionLevel,param_1->cdict,
-                           (param_1->prefs).frameInfo.blockChecksumFlag);
-        pvVar9 = (void *)((longlong)pvVar9 + uVar6);
-        _Src = (void *)((longlong)_Src + uVar2);
-      } while (uVar2 <= (ulonglong)((longlong)pvVar1 - (longlong)_Src));
+        uVar4 = indyfs_LZ4F_makeBlock
+                          (dst,src,srcSize_00,compress,cctxPtr->indyfs_LZ4CtxPtr,
+                           (cctxPtr->prefs).compressionLevel,cctxPtr->cdict,
+                           (cctxPtr->prefs).frameInfo.blockChecksumFlag);
+        dst = (void *)((longlong)dst + uVar4);
+        src = (void *)((longlong)src + srcSize_00);
+      } while (srcSize_00 <= (ulonglong)((longlong)pvVar1 - (longlong)src));
     }
-    if (((param_1->prefs).autoFlush != 0) && (_Src < pvVar1)) {
+    if (((cctxPtr->prefs).autoFlush != 0) && (src < pvVar1)) {
       local_78 = 2;
-      uVar6 = indyfs_LZ4F_makeBlock
-                        (pvVar9,_Src,(longlong)pvVar1 - (longlong)_Src,pcVar11,
-                         param_1->indyfs_LZ4CtxPtr,(param_1->prefs).compressionLevel,param_1->cdict,
-                         (param_1->prefs).frameInfo.blockChecksumFlag);
-      pvVar9 = (void *)((longlong)pvVar9 + uVar6);
-      _Src = pvVar1;
+      uVar4 = indyfs_LZ4F_makeBlock
+                        (dst,src,(longlong)pvVar1 - (longlong)src,compress,cctxPtr->indyfs_LZ4CtxPtr
+                         ,(cctxPtr->prefs).compressionLevel,cctxPtr->cdict,
+                         (cctxPtr->prefs).frameInfo.blockChecksumFlag);
+      dst = (void *)((longlong)dst + uVar4);
+      src = pvVar1;
     }
-    if (((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) && (local_78 == 2)) {
-      puVar10 = param_1->tmpBuff;
-      if (piVar8->stableSrc == 0) {
-        if ((param_1->prefs).compressionLevel < 3) {
-          iVar4 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)param_1->indyfs_LZ4CtxPtr,
-                                      (char *)puVar10,0x10000);
+    if (((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) && (local_78 == 2)) {
+      puVar7 = cctxPtr->tmpBuff;
+      if (piVar6->stableSrc == 0) {
+        if ((cctxPtr->prefs).compressionLevel < 3) {
+          iVar2 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)cctxPtr->indyfs_LZ4CtxPtr,
+                                      (char *)puVar7,0x10000);
         }
         else {
-          iVar4 = indyfs_LZ4_saveDictHC(param_1->indyfs_LZ4CtxPtr,(char *)puVar10,0x10000);
+          iVar2 = indyfs_LZ4_saveDictHC(cctxPtr->indyfs_LZ4CtxPtr,(char *)puVar7,0x10000);
         }
-        if (iVar4 == 0) goto LAB_14388b48d;
-        param_1->tmpIn = param_1->tmpBuff + iVar4;
+        if (iVar2 == 0) goto LAB_14388b48d;
+        cctxPtr->tmpIn = cctxPtr->tmpBuff + iVar2;
       }
       else {
-        param_1->tmpIn = puVar10;
+        cctxPtr->tmpIn = puVar7;
       }
     }
-    puVar10 = param_1->tmpIn;
-    puVar3 = param_1->tmpBuff;
-    if ((puVar3 + param_1->maxBufferSize < puVar10 + uVar2) && ((param_1->prefs).autoFlush == 0)) {
-      if ((param_1->prefs).compressionLevel < 3) {
-        iVar4 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)param_1->indyfs_LZ4CtxPtr,(char *)puVar3,
-                                    0x10000);
+    puVar7 = cctxPtr->tmpIn;
+    safeBuffer = cctxPtr->tmpBuff;
+    if ((safeBuffer + cctxPtr->maxBufferSize < puVar7 + srcSize_00) &&
+       ((cctxPtr->prefs).autoFlush == 0)) {
+      if ((cctxPtr->prefs).compressionLevel < 3) {
+        iVar2 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)cctxPtr->indyfs_LZ4CtxPtr,
+                                    (char *)safeBuffer,0x10000);
       }
       else {
-        iVar4 = indyfs_LZ4_saveDictHC(param_1->indyfs_LZ4CtxPtr,(char *)puVar3,0x10000);
+        iVar2 = indyfs_LZ4_saveDictHC(cctxPtr->indyfs_LZ4CtxPtr,(char *)safeBuffer,0x10000);
       }
-      puVar10 = param_1->tmpBuff + iVar4;
-      param_1->tmpIn = puVar10;
+      puVar7 = cctxPtr->tmpBuff + iVar2;
+      cctxPtr->tmpIn = puVar7;
     }
-    if (_Src < pvVar1) {
-      memcpy(puVar10,_Src,(longlong)pvVar1 - (longlong)_Src);
-      param_1->tmpInSize = (longlong)pvVar1 - (longlong)_Src;
+    if (src < pvVar1) {
+      memcpy(puVar7,src,(longlong)pvVar1 - (longlong)src);
+      cctxPtr->tmpInSize = (longlong)pvVar1 - (longlong)src;
     }
-    if ((param_1->prefs).frameInfo.contentChecksumFlag == indyfs_LZ4F_contentChecksumEnabled) {
-      indyfs_XXH32_update(&param_1->indyfs_XXH,param_4,param_5);
+    if ((cctxPtr->prefs).frameInfo.contentChecksumFlag == indyfs_LZ4F_contentChecksumEnabled) {
+      indyfs_XXH32_update(&cctxPtr->indyfs_XXH,srcBuffer,srcSize);
     }
-    param_1->totalInSize = param_1->totalInSize + param_5;
-    uVar6 = (longlong)pvVar9 - (longlong)param_2;
+    cctxPtr->totalInSize = cctxPtr->totalInSize + srcSize;
+    uVar4 = (longlong)dst - (longlong)dstBuffer;
   }
   else {
 LAB_14388b48d:
-    uVar6 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
   }
-  return uVar6;
+  return uVar4;
 }
 
 
 // 14388C880  indyfs_LZ4F_flush  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:914)
 
 ulong64 __cdecl
-indyfs_LZ4F_flush(indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,
-                 indyfs_LZ4F_compressOptions_t *param_4)
+indyfs_LZ4F_flush(indyfs_LZ4F_cctx_s *cctxPtr,void *dstBuffer,ulong64 dstCapacity,
+                 indyfs_LZ4F_compressOptions_t *compressOptionsPtr)
 
 {
-  uchar *puVar1;
-  int iVar2;
-  ulong64 uVar3;
-  code *pcVar4;
-  code *pcVar5;
+  uchar *safeBuffer;
+  int iVar1;
+  ulong64 uVar2;
+  code *pcVar3;
+  code *compress;
   
-  uVar3 = param_1->tmpInSize;
-  if (uVar3 == 0) {
+  uVar2 = cctxPtr->tmpInSize;
+  if (uVar2 == 0) {
     return 0;
   }
-  if (param_1->cStage != 1) {
+  if (cctxPtr->cStage != 1) {
     return 0xffffffffffffffff;
   }
-  if (param_3 < uVar3 + 4) {
+  if (dstCapacity < uVar2 + 4) {
     return 0xfffffffffffffff5;
   }
-  iVar2 = (param_1->prefs).compressionLevel;
-  if (iVar2 < 3) {
-    pcVar5 = indyfs_LZ4F_compressBlock_continue;
-    pcVar4 = indyfs_LZ4F_compressBlock;
+  iVar1 = (cctxPtr->prefs).compressionLevel;
+  if (iVar1 < 3) {
+    compress = indyfs_LZ4F_compressBlock_continue;
+    pcVar3 = indyfs_LZ4F_compressBlock;
   }
   else {
-    pcVar5 = indyfs_LZ4F_compressBlockHC_continue;
-    pcVar4 = indyfs_LZ4F_compressBlockHC;
+    compress = indyfs_LZ4F_compressBlockHC_continue;
+    pcVar3 = indyfs_LZ4F_compressBlockHC;
   }
-  if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
-    pcVar5 = pcVar4;
+  if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
+    compress = pcVar3;
   }
-  uVar3 = indyfs_LZ4F_makeBlock
-                    (param_2,param_1->tmpIn,uVar3,pcVar5,param_1->indyfs_LZ4CtxPtr,iVar2,
-                     param_1->cdict,(param_1->prefs).frameInfo.blockChecksumFlag);
-  if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
-    param_1->tmpIn = param_1->tmpIn + param_1->tmpInSize;
+  uVar2 = indyfs_LZ4F_makeBlock
+                    (dstBuffer,cctxPtr->tmpIn,uVar2,compress,cctxPtr->indyfs_LZ4CtxPtr,iVar1,
+                     cctxPtr->cdict,(cctxPtr->prefs).frameInfo.blockChecksumFlag);
+  if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
+    cctxPtr->tmpIn = cctxPtr->tmpIn + cctxPtr->tmpInSize;
   }
-  puVar1 = param_1->tmpBuff;
-  param_1->tmpInSize = 0;
-  if (puVar1 + param_1->maxBufferSize < param_1->tmpIn + param_1->maxBlockSize) {
-    if ((param_1->prefs).compressionLevel < 3) {
-      iVar2 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)param_1->indyfs_LZ4CtxPtr,(char *)puVar1,
-                                  0x10000);
+  safeBuffer = cctxPtr->tmpBuff;
+  cctxPtr->tmpInSize = 0;
+  if (safeBuffer + cctxPtr->maxBufferSize < cctxPtr->tmpIn + cctxPtr->maxBlockSize) {
+    if ((cctxPtr->prefs).compressionLevel < 3) {
+      iVar1 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)cctxPtr->indyfs_LZ4CtxPtr,
+                                  (char *)safeBuffer,0x10000);
     }
     else {
-      iVar2 = indyfs_LZ4_saveDictHC(param_1->indyfs_LZ4CtxPtr,(char *)puVar1,0x10000);
+      iVar1 = indyfs_LZ4_saveDictHC(cctxPtr->indyfs_LZ4CtxPtr,(char *)safeBuffer,0x10000);
     }
-    param_1->tmpIn = param_1->tmpBuff + iVar2;
+    cctxPtr->tmpIn = cctxPtr->tmpBuff + iVar1;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -1012,88 +1017,90 @@ indyfs_LZ4F_flush(indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,
 
 ulong64 __cdecl
 indyfs_LZ4F_compressEnd
-          (indyfs_LZ4F_cctx_s *param_1,void *param_2,ulong64 param_3,
-          indyfs_LZ4F_compressOptions_t *param_4)
+          (indyfs_LZ4F_cctx_s *cctxPtr,void *dstBuffer,ulong64 dstMaxSize,
+          indyfs_LZ4F_compressOptions_t *compressOptionsPtr)
 
 {
-  uchar *puVar1;
-  int iVar2;
-  uint uVar3;
-  ulong64 uVar4;
-  code *pcVar5;
+  uchar *safeBuffer;
+  int iVar1;
+  uint uVar2;
+  ulong64 uVar3;
+  code *pcVar4;
+  undefined4 *puVar5;
   undefined4 *puVar6;
-  undefined4 *puVar7;
-  code *pcVar8;
+  code *compress;
   
-  uVar4 = param_1->tmpInSize;
-  if (uVar4 == 0) {
-    uVar4 = 0;
+  uVar3 = cctxPtr->tmpInSize;
+  if (uVar3 == 0) {
+    uVar3 = 0;
   }
   else {
-    if (param_1->cStage != 1) {
+    if (cctxPtr->cStage != 1) {
       return 0xffffffffffffffff;
     }
-    if (param_3 < uVar4 + 4) {
+    if (dstMaxSize < uVar3 + 4) {
       return 0xfffffffffffffff5;
     }
-    iVar2 = (param_1->prefs).compressionLevel;
-    if (iVar2 < 3) {
-      pcVar8 = indyfs_LZ4F_compressBlock_continue;
-      pcVar5 = indyfs_LZ4F_compressBlock;
+    iVar1 = (cctxPtr->prefs).compressionLevel;
+    if (iVar1 < 3) {
+      compress = indyfs_LZ4F_compressBlock_continue;
+      pcVar4 = indyfs_LZ4F_compressBlock;
     }
     else {
-      pcVar8 = indyfs_LZ4F_compressBlockHC_continue;
-      pcVar5 = indyfs_LZ4F_compressBlockHC;
+      compress = indyfs_LZ4F_compressBlockHC_continue;
+      pcVar4 = indyfs_LZ4F_compressBlockHC;
     }
-    if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
-      pcVar8 = pcVar5;
+    if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockIndependent) {
+      compress = pcVar4;
     }
-    uVar4 = indyfs_LZ4F_makeBlock
-                      (param_2,param_1->tmpIn,uVar4,pcVar8,param_1->indyfs_LZ4CtxPtr,iVar2,
-                       param_1->cdict,(param_1->prefs).frameInfo.blockChecksumFlag);
-    if ((param_1->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
-      param_1->tmpIn = param_1->tmpIn + param_1->tmpInSize;
+    uVar3 = indyfs_LZ4F_makeBlock
+                      (dstBuffer,cctxPtr->tmpIn,uVar3,compress,cctxPtr->indyfs_LZ4CtxPtr,iVar1,
+                       cctxPtr->cdict,(cctxPtr->prefs).frameInfo.blockChecksumFlag);
+    if ((cctxPtr->prefs).frameInfo.blockMode == indyfs_LZ4F_blockLinked) {
+      cctxPtr->tmpIn = cctxPtr->tmpIn + cctxPtr->tmpInSize;
     }
-    puVar1 = param_1->tmpBuff;
-    param_1->tmpInSize = 0;
-    if (puVar1 + param_1->maxBufferSize < param_1->tmpIn + param_1->maxBlockSize) {
-      if ((param_1->prefs).compressionLevel < 3) {
-        iVar2 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)param_1->indyfs_LZ4CtxPtr,(char *)puVar1,
-                                    0x10000);
+    safeBuffer = cctxPtr->tmpBuff;
+    cctxPtr->tmpInSize = 0;
+    if (safeBuffer + cctxPtr->maxBufferSize < cctxPtr->tmpIn + cctxPtr->maxBlockSize) {
+      if ((cctxPtr->prefs).compressionLevel < 3) {
+        iVar1 = indyfs_LZ4_saveDict((indyfs_LZ4_stream_u *)cctxPtr->indyfs_LZ4CtxPtr,
+                                    (char *)safeBuffer,0x10000);
       }
       else {
-        iVar2 = indyfs_LZ4_saveDictHC(param_1->indyfs_LZ4CtxPtr,(char *)puVar1,0x10000);
+        iVar1 = indyfs_LZ4_saveDictHC(cctxPtr->indyfs_LZ4CtxPtr,(char *)safeBuffer,0x10000);
       }
-      param_1->tmpIn = param_1->tmpBuff + iVar2;
+      cctxPtr->tmpIn = cctxPtr->tmpBuff + iVar1;
     }
-    if (0xffffffffffffffec < uVar4) {
-      return uVar4;
+    if (0xffffffffffffffec < uVar3) {
+      return uVar3;
     }
   }
-  puVar6 = (undefined4 *)(uVar4 + (longlong)param_2);
-  *puVar6 = 0;
-  puVar7 = puVar6 + 1;
-  if ((param_1->prefs).frameInfo.contentChecksumFlag == indyfs_LZ4F_contentChecksumEnabled) {
-    uVar3 = indyfs_XXH32_digest(&param_1->indyfs_XXH);
-    *(char *)puVar7 = (char)uVar3;
-    *(char *)((longlong)puVar6 + 5) = (char)(uVar3 >> 8);
-    *(char *)((longlong)puVar6 + 6) = (char)(uVar3 >> 0x10);
-    *(char *)((longlong)puVar6 + 7) = (char)(uVar3 >> 0x18);
-    puVar7 = puVar6 + 2;
+  puVar5 = (undefined4 *)(uVar3 + (longlong)dstBuffer);
+  *puVar5 = 0;
+  puVar6 = puVar5 + 1;
+  if ((cctxPtr->prefs).frameInfo.contentChecksumFlag == indyfs_LZ4F_contentChecksumEnabled) {
+    uVar2 = indyfs_XXH32_digest(&cctxPtr->indyfs_XXH);
+    *(char *)puVar6 = (char)uVar2;
+    *(char *)((longlong)puVar5 + 5) = (char)(uVar2 >> 8);
+    *(char *)((longlong)puVar5 + 6) = (char)(uVar2 >> 0x10);
+    *(char *)((longlong)puVar5 + 7) = (char)(uVar2 >> 0x18);
+    puVar6 = puVar5 + 2;
   }
-  uVar4 = (param_1->prefs).frameInfo.contentSize;
-  param_1->cStage = 0;
-  param_1->maxBufferSize = 0;
-  if ((uVar4 != 0) && (uVar4 != param_1->totalInSize)) {
+  uVar3 = (cctxPtr->prefs).frameInfo.contentSize;
+  cctxPtr->cStage = 0;
+  cctxPtr->maxBufferSize = 0;
+  if ((uVar3 != 0) && (uVar3 != cctxPtr->totalInSize)) {
     return 0xfffffffffffffff2;
   }
-  return (longlong)puVar7 - (longlong)param_2;
+  return (longlong)puVar6 - (longlong)dstBuffer;
 }
 
 
 // 14388B750  indyfs_LZ4F_createDecompressionContext  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:998)
 
-ulong64 __cdecl indyfs_LZ4F_createDecompressionContext(indyfs_LZ4F_dctx_s **param_1,uint param_2)
+ulong64 __cdecl
+indyfs_LZ4F_createDecompressionContext
+          (indyfs_LZ4F_dctx_s **indyfs_LZ4F_decompressionContextPtr,uint versionNumber)
 
 {
   indyfs_LZ4F_dctx_s *piVar1;
@@ -1102,24 +1109,24 @@ ulong64 __cdecl indyfs_LZ4F_createDecompressionContext(indyfs_LZ4F_dctx_s **para
   if (piVar1 == (indyfs_LZ4F_dctx_s *)0x0) {
     return 0xffffffffffffffff;
   }
-  piVar1->version = param_2;
-  *param_1 = piVar1;
+  piVar1->version = versionNumber;
+  *indyfs_LZ4F_decompressionContextPtr = piVar1;
   return 0;
 }
 
 
 // 14388CAA0  indyfs_LZ4F_freeDecompressionContext  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:1009)
 
-ulong64 __cdecl indyfs_LZ4F_freeDecompressionContext(indyfs_LZ4F_dctx_s *param_1)
+ulong64 __cdecl indyfs_LZ4F_freeDecompressionContext(indyfs_LZ4F_dctx_s *dctx)
 
 {
   dStage_t dVar1;
   
-  if (param_1 != (indyfs_LZ4F_dctx_s *)0x0) {
-    dVar1 = param_1->dStage;
-    free(param_1->tmpIn);
-    free(param_1->tmpOutBuffer);
-    free(param_1);
+  if (dctx != (indyfs_LZ4F_dctx_s *)0x0) {
+    dVar1 = dctx->dStage;
+    free(dctx->tmpIn);
+    free(dctx->tmpOutBuffer);
+    free(dctx);
     return (longlong)(int)dVar1;
   }
   return 0;
@@ -1128,19 +1135,19 @@ ulong64 __cdecl indyfs_LZ4F_freeDecompressionContext(indyfs_LZ4F_dctx_s *param_1
 
 // 14388CF40  indyfs_LZ4F_resetDecompressionContext  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:1024)
 
-void __cdecl indyfs_LZ4F_resetDecompressionContext(indyfs_LZ4F_dctx_s *param_1)
+void __cdecl indyfs_LZ4F_resetDecompressionContext(indyfs_LZ4F_dctx_s *dctx)
 
 {
-  param_1->dStage = dstage_getFrameHeader;
-  param_1->dict = (uchar *)0x0;
-  param_1->dictSize = 0;
+  dctx->dStage = dstage_getFrameHeader;
+  dctx->dict = (uchar *)0x0;
+  dctx->dictSize = 0;
   return;
 }
 
 
 // 14388B7B0  indyfs_LZ4F_decodeHeader  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4frame.c:1066)
 
-ulong64 __cdecl indyfs_LZ4F_decodeHeader(indyfs_LZ4F_dctx_s *param_1,void *param_2,ulong64 param_3)
+ulong64 __cdecl indyfs_LZ4F_decodeHeader(indyfs_LZ4F_dctx_s *dctx,void *src,ulong64 srcSize)
 
 {
   ulonglong uVar1;
@@ -1150,92 +1157,91 @@ ulong64 __cdecl indyfs_LZ4F_decodeHeader(indyfs_LZ4F_dctx_s *param_1,void *param
   uint uVar5;
   indyfs_LZ4F_blockSizeID_t iVar6;
   
-  if (param_3 < 7) {
+  if (srcSize < 7) {
     return 0xfffffffffffffff4;
   }
-  (param_1->frameInfo).blockSizeID = indyfs_LZ4F_default;
-  (param_1->frameInfo).blockMode = indyfs_LZ4F_blockLinked;
-  (param_1->frameInfo).contentChecksumFlag = indyfs_LZ4F_noContentChecksum;
-  (param_1->frameInfo).frameType = indyfs_LZ4F_frame;
-  (param_1->frameInfo).contentSize = 0;
-  (param_1->frameInfo).dictID = 0;
-  (param_1->frameInfo).blockChecksumFlag = indyfs_LZ4F_noBlockChecksum;
-  uVar5 = (uint)*(byte *)((longlong)param_2 + 2) * 0x10000 +
-          (uint)*(byte *)((longlong)param_2 + 1) * 0x100 +
-          (uint)*(byte *)((longlong)param_2 + 3) * 0x1000000 + (uint)*(byte *)param_2;
+  (dctx->frameInfo).blockSizeID = indyfs_LZ4F_default;
+  (dctx->frameInfo).blockMode = indyfs_LZ4F_blockLinked;
+  (dctx->frameInfo).contentChecksumFlag = indyfs_LZ4F_noContentChecksum;
+  (dctx->frameInfo).frameType = indyfs_LZ4F_frame;
+  (dctx->frameInfo).contentSize = 0;
+  (dctx->frameInfo).dictID = 0;
+  (dctx->frameInfo).blockChecksumFlag = indyfs_LZ4F_noBlockChecksum;
+  uVar5 = (uint)*(byte *)((longlong)src + 2) * 0x10000 + (uint)*(byte *)((longlong)src + 1) * 0x100
+          + (uint)*(byte *)((longlong)src + 3) * 0x1000000 + (uint)*(byte *)src;
   if ((uVar5 & 0xfffffff0) == 0x184d2a50) {
-    (param_1->frameInfo).frameType = indyfs_LZ4F_skippableFrame;
-    if (param_2 != param_1->header) {
-      param_1->dStage = dstage_getSFrameSize;
+    (dctx->frameInfo).frameType = indyfs_LZ4F_skippableFrame;
+    if (src != dctx->header) {
+      dctx->dStage = dstage_getSFrameSize;
       return 4;
     }
-    param_1->tmpInSize = param_3;
-    param_1->tmpInTarget = 8;
-    param_1->dStage = dstage_storeSFrameSize;
-    return param_3;
+    dctx->tmpInSize = srcSize;
+    dctx->tmpInTarget = 8;
+    dctx->dStage = dstage_storeSFrameSize;
+    return srcSize;
   }
   if (uVar5 != 0x184d2204) {
     return 0xfffffffffffffff3;
   }
-  bVar2 = *(byte *)((longlong)param_2 + 4);
+  bVar2 = *(byte *)((longlong)src + 4);
   if ((bVar2 & 2) == 0) {
     if ((bVar2 & 0xc0) != 0x40) {
       return 0xfffffffffffffffa;
     }
     uVar1 = (ulonglong)((bVar2 & 1) * 4) + 7 + (ulonglong)((bVar2 >> 3 & 1) * 8);
-    if (param_3 < uVar1) {
-      if (param_2 != param_1->header) {
-        memcpy(param_1->header,param_2,param_3);
+    if (srcSize < uVar1) {
+      if (src != dctx->header) {
+        memcpy(dctx->header,src,srcSize);
       }
-      param_1->tmpInSize = param_3;
-      param_1->tmpInTarget = uVar1;
-      param_1->dStage = dstage_storeFrameHeader;
-      return param_3;
+      dctx->tmpInSize = srcSize;
+      dctx->tmpInTarget = uVar1;
+      dctx->dStage = dstage_storeFrameHeader;
+      return srcSize;
     }
-    bVar3 = *(byte *)((longlong)param_2 + 5);
+    bVar3 = *(byte *)((longlong)src + 5);
     iVar6 = bVar3 >> 4 & indyfs_LZ4F_max4MB;
     if (bVar3 < 0x80) {
       if (iVar6 < indyfs_LZ4F_max64KB) {
         return 0xfffffffffffffffe;
       }
       if ((bVar3 & 0xf) == 0) {
-        uVar5 = indyfs_XXH32((void *)((longlong)param_2 + 4),uVar1 - 5,0);
-        if ((char)(uVar5 >> 8) != *(char *)((uVar1 - 1) + (longlong)param_2)) {
+        uVar5 = indyfs_XXH32((void *)((longlong)src + 4),uVar1 - 5,0);
+        if ((char)(uVar5 >> 8) != *(char *)((uVar1 - 1) + (longlong)src)) {
           return 0xffffffffffffffef;
         }
-        (param_1->frameInfo).blockSizeID = iVar6;
-        (param_1->frameInfo).blockMode = bVar2 >> 5 & indyfs_LZ4F_blockIndependent;
+        (dctx->frameInfo).blockSizeID = iVar6;
+        (dctx->frameInfo).blockMode = bVar2 >> 5 & indyfs_LZ4F_blockIndependent;
         if ((bVar3 >> 4 & 7) == 0) {
           iVar6 = indyfs_LZ4F_max64KB;
         }
-        (param_1->frameInfo).blockChecksumFlag = bVar2 >> 4 & indyfs_LZ4F_blockChecksumEnabled;
-        (param_1->frameInfo).contentChecksumFlag = bVar2 >> 2 & indyfs_LZ4F_contentChecksumEnabled;
+        (dctx->frameInfo).blockChecksumFlag = bVar2 >> 4 & indyfs_LZ4F_blockChecksumEnabled;
+        (dctx->frameInfo).contentChecksumFlag = bVar2 >> 2 & indyfs_LZ4F_contentChecksumEnabled;
         if (iVar6 - indyfs_LZ4F_max64KB < 4) {
           uVar4 = (&DAT_144754980)[iVar6 - indyfs_LZ4F_max64KB];
         }
         else {
           uVar4 = 0xfffffffffffffffe;
         }
-        param_1->maxBlockSize = uVar4;
+        dctx->maxBlockSize = uVar4;
         if ((bVar2 >> 3 & 1) != 0) {
-          uVar4 = ((((((ulonglong)*(ushort *)((longlong)param_2 + 0xc) * 0x100 +
-                      (ulonglong)*(byte *)((longlong)param_2 + 0xb)) * 0x100 +
-                     (ulonglong)*(byte *)((longlong)param_2 + 10)) * 0x100 +
-                    (ulonglong)*(byte *)((longlong)param_2 + 9)) * 0x100 +
-                   (ulonglong)*(byte *)((longlong)param_2 + 8)) * 0x100 +
-                  (ulonglong)*(byte *)((longlong)param_2 + 7)) * 0x100 +
-                  (ulonglong)*(byte *)((longlong)param_2 + 6);
-          (param_1->frameInfo).contentSize = uVar4;
-          param_1->frameRemainingSize = uVar4;
+          uVar4 = ((((((ulonglong)*(ushort *)((longlong)src + 0xc) * 0x100 +
+                      (ulonglong)*(byte *)((longlong)src + 0xb)) * 0x100 +
+                     (ulonglong)*(byte *)((longlong)src + 10)) * 0x100 +
+                    (ulonglong)*(byte *)((longlong)src + 9)) * 0x100 +
+                   (ulonglong)*(byte *)((longlong)src + 8)) * 0x100 +
+                  (ulonglong)*(byte *)((longlong)src + 7)) * 0x100 +
+                  (ulonglong)*(byte *)((longlong)src + 6);
+          (dctx->frameInfo).contentSize = uVar4;
+          dctx->frameRemainingSize = uVar4;
         }
         if ((bVar2 & 1) != 0) {
-          (param_1->frameInfo).dictID =
-               (uint)*(byte *)((uVar1 - 3) + (longlong)param_2) * 0x10000 +
-               (uint)*(byte *)((uVar1 - 4) + (longlong)param_2) * 0x100 +
-               (uint)*(byte *)((uVar1 - 2) + (longlong)param_2) * 0x1000000 +
-               (uint)*(byte *)((uVar1 - 5) + (longlong)param_2);
+          (dctx->frameInfo).dictID =
+               (uint)*(byte *)((uVar1 - 3) + (longlong)src) * 0x10000 +
+               (uint)*(byte *)((uVar1 - 4) + (longlong)src) * 0x100 +
+               (uint)*(byte *)((uVar1 - 2) + (longlong)src) * 0x1000000 +
+               (uint)*(byte *)((uVar1 - 5) + (longlong)src);
         }
-        param_1->dStage = dstage_init;
+        dctx->dStage = dstage_init;
         return uVar1;
       }
     }
@@ -1248,8 +1254,8 @@ ulong64 __cdecl indyfs_LZ4F_decodeHeader(indyfs_LZ4F_dctx_s *param_1,void *param
 
 ulong64 __cdecl
 indyfs_LZ4F_getFrameInfo
-          (indyfs_LZ4F_dctx_s *param_1,indyfs_LZ4F_frameInfo_t *param_2,void *param_3,
-          ulong64 *param_4)
+          (indyfs_LZ4F_dctx_s *dctx,indyfs_LZ4F_frameInfo_t *frameInfoPtr,void *srcBuffer,
+          ulong64 *srcSizePtr)
 
 {
   indyfs_LZ4F_blockMode_t iVar1;
@@ -1263,55 +1269,55 @@ indyfs_LZ4F_getFrameInfo
   ulong64 local_res8;
   ulong64 local_18 [2];
   
-  if (1 < (int)param_1->dStage) {
-    *param_4 = 0;
-    iVar1 = (param_1->frameInfo).blockMode;
-    iVar2 = (param_1->frameInfo).contentChecksumFlag;
-    iVar3 = (param_1->frameInfo).frameType;
-    uVar5 = (param_1->frameInfo).contentSize;
-    uVar8 = (param_1->frameInfo).dictID;
-    iVar4 = (param_1->frameInfo).blockChecksumFlag;
+  if (1 < (int)dctx->dStage) {
+    *srcSizePtr = 0;
+    iVar1 = (dctx->frameInfo).blockMode;
+    iVar2 = (dctx->frameInfo).contentChecksumFlag;
+    iVar3 = (dctx->frameInfo).frameType;
+    uVar5 = (dctx->frameInfo).contentSize;
+    uVar8 = (dctx->frameInfo).dictID;
+    iVar4 = (dctx->frameInfo).blockChecksumFlag;
     local_18[0] = 0;
     local_res8 = 0;
-    param_2->blockSizeID = (param_1->frameInfo).blockSizeID;
-    param_2->blockMode = iVar1;
-    param_2->contentChecksumFlag = iVar2;
-    param_2->frameType = iVar3;
-    param_2->contentSize = uVar5;
-    param_2->dictID = uVar8;
-    param_2->blockChecksumFlag = iVar4;
+    frameInfoPtr->blockSizeID = (dctx->frameInfo).blockSizeID;
+    frameInfoPtr->blockMode = iVar1;
+    frameInfoPtr->contentChecksumFlag = iVar2;
+    frameInfoPtr->frameType = iVar3;
+    frameInfoPtr->contentSize = uVar5;
+    frameInfoPtr->dictID = uVar8;
+    frameInfoPtr->blockChecksumFlag = iVar4;
     uVar5 = indyfs_LZ4F_decompress
-                      (param_1,(void *)0x0,local_18,(void *)0x0,&local_res8,
+                      (dctx,(void *)0x0,local_18,(void *)0x0,&local_res8,
                        (indyfs_LZ4F_decompressOptions_t *)0x0);
     return uVar5;
   }
-  if (param_1->dStage == dstage_storeFrameHeader) {
-    *param_4 = 0;
+  if (dctx->dStage == dstage_storeFrameHeader) {
+    *srcSizePtr = 0;
     return 0xffffffffffffffed;
   }
-  if (*param_4 < 5) {
-    *param_4 = 0;
+  if (*srcSizePtr < 5) {
+    *srcSizePtr = 0;
     return 0xfffffffffffffff4;
   }
-  uVar8 = (uint)*(byte *)((longlong)param_3 + 2) * 0x10000 +
-          (uint)*(byte *)((longlong)param_3 + 1) * 0x100 +
-          (uint)*(byte *)((longlong)param_3 + 3) * 0x1000000 + (uint)*(byte *)param_3;
+  uVar8 = (uint)*(byte *)((longlong)srcBuffer + 2) * 0x10000 +
+          (uint)*(byte *)((longlong)srcBuffer + 1) * 0x100 +
+          (uint)*(byte *)((longlong)srcBuffer + 3) * 0x1000000 + (uint)*(byte *)srcBuffer;
   if ((uVar8 & 0xfffffff0) == 0x184d2a50) {
     uVar5 = 8;
   }
   else {
     if (uVar8 != 0x184d2204) {
-      *param_4 = 0;
+      *srcSizePtr = 0;
       return 0xfffffffffffffff3;
     }
-    uVar5 = (ulonglong)((*(byte *)((longlong)param_3 + 4) >> 3 & 1) << 3) + 7 +
-            (ulonglong)((*(byte *)((longlong)param_3 + 4) & 1) << 2);
+    uVar5 = (ulonglong)((*(byte *)((longlong)srcBuffer + 4) >> 3 & 1) << 3) + 7 +
+            (ulonglong)((*(byte *)((longlong)srcBuffer + 4) & 1) << 2);
   }
-  if (*param_4 < uVar5) {
-    *param_4 = 0;
+  if (*srcSizePtr < uVar5) {
+    *srcSizePtr = 0;
     return 0xfffffffffffffff4;
   }
-  uVar5 = indyfs_LZ4F_decodeHeader(param_1,param_3,uVar5);
+  uVar5 = indyfs_LZ4F_decodeHeader(dctx,srcBuffer,uVar5);
   if (uVar5 < 0xffffffffffffffed) {
     uVar7 = 4;
     uVar6 = uVar5;
@@ -1320,20 +1326,20 @@ indyfs_LZ4F_getFrameInfo
     uVar6 = 0;
     uVar7 = uVar5;
   }
-  *param_4 = uVar6;
-  iVar1 = (param_1->frameInfo).blockMode;
-  iVar2 = (param_1->frameInfo).contentChecksumFlag;
-  iVar3 = (param_1->frameInfo).frameType;
-  uVar5 = (param_1->frameInfo).contentSize;
-  uVar8 = (param_1->frameInfo).dictID;
-  iVar4 = (param_1->frameInfo).blockChecksumFlag;
-  param_2->blockSizeID = (param_1->frameInfo).blockSizeID;
-  param_2->blockMode = iVar1;
-  param_2->contentChecksumFlag = iVar2;
-  param_2->frameType = iVar3;
-  param_2->contentSize = uVar5;
-  param_2->dictID = uVar8;
-  param_2->blockChecksumFlag = iVar4;
+  *srcSizePtr = uVar6;
+  iVar1 = (dctx->frameInfo).blockMode;
+  iVar2 = (dctx->frameInfo).contentChecksumFlag;
+  iVar3 = (dctx->frameInfo).frameType;
+  uVar5 = (dctx->frameInfo).contentSize;
+  uVar8 = (dctx->frameInfo).dictID;
+  iVar4 = (dctx->frameInfo).blockChecksumFlag;
+  frameInfoPtr->blockSizeID = (dctx->frameInfo).blockSizeID;
+  frameInfoPtr->blockMode = iVar1;
+  frameInfoPtr->contentChecksumFlag = iVar2;
+  frameInfoPtr->frameType = iVar3;
+  frameInfoPtr->contentSize = uVar5;
+  frameInfoPtr->dictID = uVar8;
+  frameInfoPtr->blockChecksumFlag = iVar4;
   return uVar7;
 }
 
@@ -1342,7 +1348,7 @@ indyfs_LZ4F_getFrameInfo
 
 void __cdecl
 indyfs_LZ4F_updateDict
-          (indyfs_LZ4F_dctx_s *param_1,uchar *param_2,ulong64 param_3,uchar *param_4,uint param_5)
+          (indyfs_LZ4F_dctx_s *dctx,uchar *dstPtr,ulong64 dstSize,uchar *dstPtr0,uint withinTmp)
 
 {
   ulonglong uVar1;
@@ -1353,63 +1359,63 @@ indyfs_LZ4F_updateDict
   uchar *_Dst;
   uchar *puVar5;
   
-  uVar1 = param_1->dictSize;
+  uVar1 = dctx->dictSize;
   if (uVar1 == 0) {
-    param_1->dict = param_2;
-    puVar5 = param_2;
+    dctx->dict = dstPtr;
+    puVar5 = dstPtr;
   }
   else {
-    puVar5 = param_1->dict;
+    puVar5 = dctx->dict;
   }
-  if (puVar5 + uVar1 != param_2) {
-    if ((uchar *)0xffff < param_2 + (param_3 - (longlong)param_4)) {
-      param_1->dict = param_4;
-      param_1->dictSize = (ulong64)(param_2 + (param_3 - (longlong)param_4));
+  if (puVar5 + uVar1 != dstPtr) {
+    if ((uchar *)0xffff < dstPtr + (dstSize - (longlong)dstPtr0)) {
+      dctx->dict = dstPtr0;
+      dctx->dictSize = (ulong64)(dstPtr + (dstSize - (longlong)dstPtr0));
       return;
     }
-    _Dst = param_1->tmpOutBuffer;
-    if ((param_5 == 0) || (puVar5 != _Dst)) {
-      if (param_5 == 0) {
+    _Dst = dctx->tmpOutBuffer;
+    if ((withinTmp == 0) || (puVar5 != _Dst)) {
+      if (withinTmp == 0) {
         if (puVar5 == _Dst) {
           uVar4 = uVar1;
-          if (param_1->maxBufferSize < uVar1 + param_3) {
-            uVar4 = 0x10000 - param_3;
+          if (dctx->maxBufferSize < uVar1 + dstSize) {
+            uVar4 = 0x10000 - dstSize;
             memcpy(_Dst,puVar5 + (uVar1 - uVar4),uVar4);
-            _Dst = param_1->tmpOutBuffer;
-            param_1->dictSize = uVar4;
+            _Dst = dctx->tmpOutBuffer;
+            dctx->dictSize = uVar4;
           }
-          memcpy(_Dst + uVar4,param_2,param_3);
-          param_1->dictSize = param_1->dictSize + param_3;
+          memcpy(_Dst + uVar4,dstPtr,dstSize);
+          dctx->dictSize = dctx->dictSize + dstSize;
           return;
         }
         uVar4 = uVar1;
-        if (0x10000 - param_3 <= uVar1) {
-          uVar4 = 0x10000 - param_3;
+        if (0x10000 - dstSize <= uVar1) {
+          uVar4 = 0x10000 - dstSize;
         }
         memcpy(_Dst,puVar5 + (uVar1 - uVar4),uVar4);
-        memcpy(param_1->tmpOutBuffer + uVar4,param_2,param_3);
-        param_1->dict = param_1->tmpOutBuffer;
-        uVar2 = uVar4 + param_3;
+        memcpy(dctx->tmpOutBuffer + uVar4,dstPtr,dstSize);
+        dctx->dict = dctx->tmpOutBuffer;
+        uVar2 = uVar4 + dstSize;
       }
       else {
-        uVar3 = (longlong)param_1->tmpOut - (longlong)_Dst;
+        uVar3 = (longlong)dctx->tmpOut - (longlong)_Dst;
         uVar4 = 0;
-        if (param_1->tmpOutSize < 0x10001) {
-          uVar4 = 0x10000 - param_1->tmpOutSize;
+        if (dctx->tmpOutSize < 0x10001) {
+          uVar4 = 0x10000 - dctx->tmpOutSize;
         }
         _Size = uVar3;
         if (uVar4 <= uVar3) {
           _Size = uVar4;
         }
-        memcpy(_Dst + (uVar3 - _Size),puVar5 + ((uVar1 - _Size) - param_1->tmpOutStart),_Size);
-        param_1->dict = param_1->tmpOutBuffer;
-        uVar2 = uVar3 + param_3 + param_1->tmpOutStart;
+        memcpy(_Dst + (uVar3 - _Size),puVar5 + ((uVar1 - _Size) - dctx->tmpOutStart),_Size);
+        dctx->dict = dctx->tmpOutBuffer;
+        uVar2 = uVar3 + dstSize + dctx->tmpOutStart;
       }
-      param_1->dictSize = uVar2;
+      dctx->dictSize = uVar2;
       return;
     }
   }
-  param_1->dictSize = uVar1 + param_3;
+  dctx->dictSize = uVar1 + dstSize;
   return;
 }
 
@@ -1421,8 +1427,8 @@ indyfs_LZ4F_updateDict
 
 ulong64 __cdecl
 indyfs_LZ4F_decompress
-          (indyfs_LZ4F_dctx_s *param_1,void *param_2,ulong64 *param_3,void *param_4,ulong64 *param_5
-          ,indyfs_LZ4F_decompressOptions_t *param_6)
+          (indyfs_LZ4F_dctx_s *dctx,void *dstBuffer,ulong64 *dstSizePtr,void *srcBuffer,
+          ulong64 *srcSizePtr,indyfs_LZ4F_decompressOptions_t *decompressOptionsPtr)
 
 {
   byte bVar1;
@@ -1450,7 +1456,7 @@ indyfs_LZ4F_decompress
   uchar *puVar22;
   size_t _Size;
   uchar *puVar23;
-  uchar *_Dst;
+  uchar *dstPtr;
   ulong64 uVar24;
   byte *pbVar25;
   undefined1 auStackY_c8 [32];
@@ -1458,39 +1464,39 @@ indyfs_LZ4F_decompress
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  puVar23 = (uchar *)(*param_3 + (longlong)param_2);
+  puVar23 = (uchar *)(*dstSizePtr + (longlong)dstBuffer);
   local_60.stableDst = 0;
   local_60.reserved[0] = 0;
   bVar7 = true;
   local_60.reserved[1] = 0;
   local_60.reserved[2] = 0;
   uVar16 = 1;
-  pbVar25 = (byte *)(*param_5 + (longlong)param_4);
+  pbVar25 = (byte *)(*srcSizePtr + (longlong)srcBuffer);
   bVar8 = true;
   piVar21 = &local_60;
-  if (param_6 != (indyfs_LZ4F_decompressOptions_t *)0x0) {
-    piVar21 = param_6;
+  if (decompressOptionsPtr != (indyfs_LZ4F_decompressOptions_t *)0x0) {
+    piVar21 = decompressOptionsPtr;
   }
   uVar24 = 0;
-  *param_5 = 0;
-  *param_3 = 0;
-  _Src = param_4;
-  _Dst = param_2;
+  *srcSizePtr = 0;
+  *dstSizePtr = 0;
+  _Src = srcBuffer;
+  dstPtr = dstBuffer;
   do {
-    dVar14 = param_1->dStage;
+    dVar14 = dctx->dStage;
     puVar17 = _Src;
     switch(dVar14) {
     case dstage_getFrameHeader:
       if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) < 0x13) {
-        param_1->tmpInSize = 0;
+        dctx->tmpInSize = 0;
         if (pbVar25 == _Src) {
           return 7;
         }
-        param_1->tmpInTarget = 7;
-        param_1->dStage = dstage_storeFrameHeader;
+        dctx->tmpInTarget = 7;
+        dctx->dStage = dstage_storeFrameHeader;
         goto switchD_14388bbd7_caseD_1;
       }
-      uVar18 = indyfs_LZ4F_decodeHeader(param_1,_Src,(longlong)pbVar25 - (longlong)_Src);
+      uVar18 = indyfs_LZ4F_decodeHeader(dctx,_Src,(longlong)pbVar25 - (longlong)_Src);
       if (0xffffffffffffffec < uVar18) {
         return uVar18;
       }
@@ -1498,63 +1504,63 @@ indyfs_LZ4F_decompress
       break;
     case dstage_storeFrameHeader:
 switchD_14388bbd7_caseD_1:
-      uVar19 = param_1->tmpInTarget - param_1->tmpInSize;
+      uVar19 = dctx->tmpInTarget - dctx->tmpInSize;
       if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) <= uVar19) {
         uVar19 = (longlong)pbVar25 - (longlong)_Src;
       }
-      memcpy(param_1->header + param_1->tmpInSize,_Src,uVar19);
-      param_1->tmpInSize = param_1->tmpInSize + uVar19;
+      memcpy(dctx->header + dctx->tmpInSize,_Src,uVar19);
+      dctx->tmpInSize = dctx->tmpInSize + uVar19;
       _Src = _Src + uVar19;
-      uVar19 = param_1->tmpInTarget;
-      if (param_1->tmpInSize < uVar19) {
-        uVar16 = (uVar19 - param_1->tmpInSize) + 4;
+      uVar19 = dctx->tmpInTarget;
+      if (dctx->tmpInSize < uVar19) {
+        uVar16 = (uVar19 - dctx->tmpInSize) + 4;
         goto LAB_14388c459;
       }
-      uVar18 = indyfs_LZ4F_decodeHeader(param_1,param_1->header,uVar19);
+      uVar18 = indyfs_LZ4F_decodeHeader(dctx,dctx->header,uVar19);
       bVar7 = bVar8;
       if (0xffffffffffffffec < uVar18) {
         return uVar18;
       }
       break;
     case dstage_init:
-      if ((param_1->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
-        indyfs_XXH32_reset(&param_1->xxh,0);
+      if ((dctx->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
+        indyfs_XXH32_reset(&dctx->xxh,0);
       }
       uVar18 = uVar24;
-      if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+      if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
         uVar18 = 0x20000;
       }
-      if (param_1->maxBufferSize < uVar18 + param_1->maxBlockSize) {
+      if (dctx->maxBufferSize < uVar18 + dctx->maxBlockSize) {
         return 0xfffffffffffffff7;
       }
       dVar14 = dstage_getBlockHeader;
-      param_1->tmpOut = param_1->tmpOutBuffer;
-      param_1->tmpInSize = 0;
-      param_1->tmpInTarget = 0;
-      param_1->tmpOutStart = 0;
-      param_1->tmpOutSize = 0;
-      param_1->dStage = dstage_getBlockHeader;
+      dctx->tmpOut = dctx->tmpOutBuffer;
+      dctx->tmpInSize = 0;
+      dctx->tmpInTarget = 0;
+      dctx->tmpOutStart = 0;
+      dctx->tmpOutSize = 0;
+      dctx->dStage = dstage_getBlockHeader;
     case dstage_getBlockHeader:
       if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) < 4) {
-        param_1->tmpInSize = 0;
-        param_1->dStage = dstage_storeBlockHeader;
+        dctx->tmpInSize = 0;
+        dctx->dStage = dstage_storeBlockHeader;
 switchD_14388bbd7_caseD_4:
-        uVar20 = 4 - param_1->tmpInSize;
+        uVar20 = 4 - dctx->tmpInSize;
         uVar19 = (longlong)pbVar25 - (longlong)puVar17;
         if (uVar20 < (ulonglong)((longlong)pbVar25 - (longlong)puVar17)) {
           uVar19 = uVar20;
         }
-        memcpy(param_1->tmpIn + param_1->tmpInSize,puVar17,uVar19);
-        param_1->tmpInSize = param_1->tmpInSize + uVar19;
+        memcpy(dctx->tmpIn + dctx->tmpInSize,puVar17,uVar19);
+        dctx->tmpInSize = dctx->tmpInSize + uVar19;
         _Src = puVar17 + uVar19;
-        uVar19 = param_1->tmpInSize;
+        uVar19 = dctx->tmpInSize;
         if (uVar19 < 4) {
 LAB_14388c3cb:
           uVar16 = 4 - uVar19;
           goto LAB_14388c459;
         }
         puVar17 = _Src;
-        puVar22 = param_1->tmpIn;
+        puVar22 = dctx->tmpIn;
         bVar7 = bVar8;
       }
       else {
@@ -1563,38 +1569,38 @@ LAB_14388c3cb:
         if (dVar14 == dstage_storeBlockHeader) goto switchD_14388bbd7_caseD_4;
       }
       _Src = puVar17;
-      iVar5 = (param_1->frameInfo).blockChecksumFlag;
+      iVar5 = (dctx->frameInfo).blockChecksumFlag;
       uVar15 = (uint)puVar22[2] * 0x10000 + (uint)puVar22[1] * 0x100 + (uint)puVar22[3] * 0x1000000
                + (uint)*puVar22;
       uVar11 = uVar15 & 0x7fffffff;
       uVar19 = (ulonglong)uVar11;
       if (uVar11 == 0) {
-        param_1->dStage = dstage_getSuffix;
+        dctx->dStage = dstage_getSuffix;
       }
       else {
-        if (param_1->maxBlockSize < uVar19) {
+        if (dctx->maxBlockSize < uVar19) {
           return 0xfffffffffffffffe;
         }
         if ((int)uVar15 < 0) {
-          param_1->tmpInTarget = uVar19;
+          dctx->tmpInTarget = uVar19;
           if (iVar5 != indyfs_LZ4F_noBlockChecksum) {
-            indyfs_XXH32_reset(&param_1->blockChecksum,0);
+            indyfs_XXH32_reset(&dctx->blockChecksum,0);
           }
-          param_1->dStage = dstage_copyDirect;
+          dctx->dStage = dstage_copyDirect;
         }
         else {
           uVar13 = uVar19 + (longlong)(int)(iVar5 * 4);
-          param_1->dStage = dstage_getCBlock;
+          dctx->dStage = dstage_getCBlock;
           uVar18 = uVar13 + 4;
           bVar8 = false;
           bVar9 = false;
-          if (_Dst != puVar23) {
+          if (dstPtr != puVar23) {
             uVar18 = uVar16;
             bVar8 = bVar7;
             bVar9 = bVar7;
           }
 LAB_14388c2c7:
-          param_1->tmpInTarget = uVar13;
+          dctx->tmpInTarget = uVar13;
           uVar16 = uVar18;
           bVar7 = bVar9;
         }
@@ -1604,58 +1610,58 @@ LAB_14388c2c7:
       goto switchD_14388bbd7_caseD_4;
     case dstage_copyDirect:
       uVar19 = (longlong)pbVar25 - (longlong)_Src;
-      if ((ulonglong)((longlong)puVar23 - (longlong)_Dst) <=
+      if ((ulonglong)((longlong)puVar23 - (longlong)dstPtr) <=
           (ulonglong)((longlong)pbVar25 - (longlong)_Src)) {
-        uVar19 = (longlong)puVar23 - (longlong)_Dst;
+        uVar19 = (longlong)puVar23 - (longlong)dstPtr;
       }
-      uVar20 = param_1->tmpInTarget;
-      if (uVar19 <= param_1->tmpInTarget) {
+      uVar20 = dctx->tmpInTarget;
+      if (uVar19 <= dctx->tmpInTarget) {
         uVar20 = uVar19;
       }
-      memcpy(_Dst,_Src,uVar20);
-      if ((param_1->frameInfo).blockChecksumFlag != indyfs_LZ4F_noBlockChecksum) {
-        indyfs_XXH32_update(&param_1->blockChecksum,_Src,uVar20);
+      memcpy(dstPtr,_Src,uVar20);
+      if ((dctx->frameInfo).blockChecksumFlag != indyfs_LZ4F_noBlockChecksum) {
+        indyfs_XXH32_update(&dctx->blockChecksum,_Src,uVar20);
       }
-      if ((param_1->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
-        indyfs_XXH32_update(&param_1->xxh,_Src,uVar20);
+      if ((dctx->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
+        indyfs_XXH32_update(&dctx->xxh,_Src,uVar20);
       }
-      if ((param_1->frameInfo).contentSize != 0) {
-        param_1->frameRemainingSize = param_1->frameRemainingSize - uVar20;
+      if ((dctx->frameInfo).contentSize != 0) {
+        dctx->frameRemainingSize = dctx->frameRemainingSize - uVar20;
       }
-      if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
-        indyfs_LZ4F_updateDict(param_1,_Dst,uVar20,param_2,0);
+      if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+        indyfs_LZ4F_updateDict(dctx,dstPtr,uVar20,dstBuffer,0);
       }
       _Src = _Src + uVar20;
-      _Dst = _Dst + uVar20;
-      if (uVar20 != param_1->tmpInTarget) {
-        iVar6 = (param_1->frameInfo).contentChecksumFlag;
-        uVar16 = param_1->tmpInTarget - uVar20;
-        param_1->tmpInTarget = uVar16;
+      dstPtr = dstPtr + uVar20;
+      if (uVar20 != dctx->tmpInTarget) {
+        iVar6 = (dctx->frameInfo).contentChecksumFlag;
+        uVar16 = dctx->tmpInTarget - uVar20;
+        dctx->tmpInTarget = uVar16;
         uVar16 = (longlong)(int)(iVar6 << 2) + 4 + uVar16;
         goto LAB_14388c459;
       }
-      if ((param_1->frameInfo).blockChecksumFlag == indyfs_LZ4F_noBlockChecksum) {
-        param_1->dStage = dstage_getBlockHeader;
+      if ((dctx->frameInfo).blockChecksumFlag == indyfs_LZ4F_noBlockChecksum) {
+        dctx->dStage = dstage_getBlockHeader;
         bVar7 = bVar8;
       }
       else {
-        param_1->tmpInSize = 0;
-        param_1->dStage = dstage_getBlockChecksum;
+        dctx->tmpInSize = 0;
+        dctx->dStage = dstage_getBlockChecksum;
         bVar7 = bVar8;
       }
       break;
     case dstage_getBlockChecksum:
-      if (((longlong)pbVar25 - (longlong)_Src < 4) || (param_1->tmpInSize != 0)) {
-        puVar17 = param_1->header;
-        uVar19 = 4 - param_1->tmpInSize;
+      if (((longlong)pbVar25 - (longlong)_Src < 4) || (dctx->tmpInSize != 0)) {
+        puVar17 = dctx->header;
+        uVar19 = 4 - dctx->tmpInSize;
         if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) <= uVar19) {
           uVar19 = (longlong)pbVar25 - (longlong)_Src;
         }
-        memcpy(puVar17 + param_1->tmpInSize,_Src,uVar19);
-        param_1->tmpInSize = param_1->tmpInSize + uVar19;
+        memcpy(puVar17 + dctx->tmpInSize,_Src,uVar19);
+        dctx->tmpInSize = dctx->tmpInSize + uVar19;
         _Src = _Src + uVar19;
         puVar22 = _Src;
-        if (param_1->tmpInSize < 4) goto LAB_14388c459;
+        if (dctx->tmpInSize < 4) goto LAB_14388c459;
       }
       else {
         puVar22 = _Src + 4;
@@ -1665,45 +1671,45 @@ LAB_14388c2c7:
       bVar2 = puVar17[1];
       bVar3 = puVar17[3];
       bVar4 = *puVar17;
-      uVar11 = indyfs_XXH32_digest(&param_1->blockChecksum);
+      uVar11 = indyfs_XXH32_digest(&dctx->blockChecksum);
       if ((uint)bVar1 * 0x10000 + (uint)bVar2 * 0x100 + (uint)bVar3 * 0x1000000 + (uint)bVar4 !=
           uVar11) {
         return 0xfffffffffffffff9;
       }
-      param_1->dStage = dstage_getBlockHeader;
+      dctx->dStage = dstage_getBlockHeader;
       bVar7 = bVar8;
       break;
     case dstage_getCBlock:
-      uVar19 = param_1->tmpInTarget;
+      uVar19 = dctx->tmpInTarget;
       if (uVar19 <= (ulonglong)((longlong)pbVar25 - (longlong)_Src)) {
         puVar17 = _Src + uVar19;
         puVar22 = _Src;
         goto LAB_14388bfc3;
       }
-      param_1->tmpInSize = 0;
-      param_1->dStage = dstage_storeCBlock;
+      dctx->tmpInSize = 0;
+      dctx->dStage = dstage_storeCBlock;
       break;
     case dstage_storeCBlock:
-      uVar20 = param_1->tmpInTarget - param_1->tmpInSize;
+      uVar20 = dctx->tmpInTarget - dctx->tmpInSize;
       uVar19 = (longlong)pbVar25 - (longlong)_Src;
       if (uVar20 < (ulonglong)((longlong)pbVar25 - (longlong)_Src)) {
         uVar19 = uVar20;
       }
-      memcpy(param_1->tmpIn + param_1->tmpInSize,_Src,uVar19);
-      param_1->tmpInSize = param_1->tmpInSize + uVar19;
+      memcpy(dctx->tmpIn + dctx->tmpInSize,_Src,uVar19);
+      dctx->tmpInSize = dctx->tmpInSize + uVar19;
       _Src = _Src + uVar19;
-      uVar19 = param_1->tmpInTarget;
-      if (param_1->tmpInSize < uVar19) {
-        uVar16 = (uVar19 - param_1->tmpInSize) + 4;
+      uVar19 = dctx->tmpInTarget;
+      if (dctx->tmpInSize < uVar19) {
+        uVar16 = (uVar19 - dctx->tmpInSize) + 4;
         goto LAB_14388c459;
       }
       puVar17 = _Src;
-      puVar22 = param_1->tmpIn;
+      puVar22 = dctx->tmpIn;
 LAB_14388bfc3:
       _Src = puVar17;
-      if ((param_1->frameInfo).blockChecksumFlag != indyfs_LZ4F_noBlockChecksum) {
+      if ((dctx->frameInfo).blockChecksumFlag != indyfs_LZ4F_noBlockChecksum) {
         uVar18 = uVar19 - 4;
-        param_1->tmpInTarget = uVar18;
+        dctx->tmpInTarget = uVar18;
         bVar1 = puVar22[uVar19 - 2];
         bVar2 = puVar22[uVar19 - 3];
         bVar3 = puVar22[uVar19 - 1];
@@ -1714,18 +1720,18 @@ LAB_14388bfc3:
           return 0xfffffffffffffff9;
         }
       }
-      uVar19 = param_1->maxBlockSize;
-      if ((ulonglong)((longlong)puVar23 - (longlong)_Dst) < uVar19) {
-        if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
-          puVar17 = param_1->tmpOutBuffer;
-          uVar20 = param_1->dictSize;
-          if (param_1->dict == puVar17) {
+      uVar19 = dctx->maxBlockSize;
+      if ((ulonglong)((longlong)puVar23 - (longlong)dstPtr) < uVar19) {
+        if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+          puVar17 = dctx->tmpOutBuffer;
+          uVar20 = dctx->dictSize;
+          if (dctx->dict == puVar17) {
             if (0x20000 < uVar20) {
-              memcpy(puVar17,param_1->dict + (uVar20 - 0x10000),0x10000);
-              puVar17 = param_1->tmpOutBuffer;
+              memcpy(puVar17,dctx->dict + (uVar20 - 0x10000),0x10000);
+              puVar17 = dctx->tmpOutBuffer;
               uVar20 = 0x10000;
-              uVar19 = (ulonglong)(uint)param_1->maxBlockSize;
-              param_1->dictSize = 0x10000;
+              uVar19 = (ulonglong)(uint)dctx->maxBlockSize;
+              dctx->dictSize = 0x10000;
             }
             puVar17 = puVar17 + uVar20;
           }
@@ -1736,86 +1742,86 @@ LAB_14388bfc3:
             }
             puVar17 = puVar17 + uVar12;
           }
-          param_1->tmpOut = puVar17;
+          dctx->tmpOut = puVar17;
         }
-        puVar17 = param_1->dict;
-        uVar20 = param_1->dictSize;
+        puVar17 = dctx->dict;
+        uVar20 = dctx->dictSize;
         if ((puVar17 != (uchar *)0x0) && (0x40000000 < uVar20)) {
           puVar17 = puVar17 + (uVar20 - 0x40000000);
           uVar20 = 0x40000000;
         }
         iVar10 = indyfs_LZ4_decompress_safe_usingDict
-                           ((char *)puVar22,(char *)param_1->tmpOut,(int)param_1->tmpInTarget,
-                            (int)uVar19,(char *)puVar17,(int)uVar20);
+                           ((char *)puVar22,(char *)dctx->tmpOut,(int)dctx->tmpInTarget,(int)uVar19,
+                            (char *)puVar17,(int)uVar20);
         if (iVar10 < 0) {
           return 0xfffffffffffffff0;
         }
         uVar18 = (ulong64)iVar10;
-        if ((param_1->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
-          indyfs_XXH32_update(&param_1->xxh,param_1->tmpOut,uVar18);
+        if ((dctx->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
+          indyfs_XXH32_update(&dctx->xxh,dctx->tmpOut,uVar18);
         }
-        if ((param_1->frameInfo).contentSize != 0) {
-          param_1->frameRemainingSize = param_1->frameRemainingSize - uVar18;
+        if ((dctx->frameInfo).contentSize != 0) {
+          dctx->frameRemainingSize = dctx->frameRemainingSize - uVar18;
         }
-        param_1->tmpOutSize = uVar18;
-        param_1->tmpOutStart = 0;
-        param_1->dStage = dstage_flushOut;
+        dctx->tmpOutSize = uVar18;
+        dctx->tmpOutStart = 0;
+        dctx->dStage = dstage_flushOut;
         goto switchD_14388bbd7_caseD_9;
       }
-      puVar17 = param_1->dict;
-      uVar20 = param_1->dictSize;
+      puVar17 = dctx->dict;
+      uVar20 = dctx->dictSize;
       if ((puVar17 != (uchar *)0x0) && (0x40000000 < uVar20)) {
         puVar17 = puVar17 + (uVar20 - 0x40000000);
         uVar20 = 0x40000000;
       }
       iVar10 = indyfs_LZ4_decompress_safe_usingDict
-                         ((char *)puVar22,(char *)_Dst,(int)param_1->tmpInTarget,(int)uVar19,
+                         ((char *)puVar22,(char *)dstPtr,(int)dctx->tmpInTarget,(int)uVar19,
                           (char *)puVar17,(int)uVar20);
       if (iVar10 < 0) {
         return 0xffffffffffffffff;
       }
       uVar18 = (ulong64)iVar10;
-      if ((param_1->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
-        indyfs_XXH32_update(&param_1->xxh,_Dst,uVar18);
+      if ((dctx->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
+        indyfs_XXH32_update(&dctx->xxh,dstPtr,uVar18);
       }
-      if ((param_1->frameInfo).contentSize != 0) {
-        param_1->frameRemainingSize = param_1->frameRemainingSize - uVar18;
+      if ((dctx->frameInfo).contentSize != 0) {
+        dctx->frameRemainingSize = dctx->frameRemainingSize - uVar18;
       }
-      if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
-        indyfs_LZ4F_updateDict(param_1,_Dst,uVar18,param_2,0);
+      if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+        indyfs_LZ4F_updateDict(dctx,dstPtr,uVar18,dstBuffer,0);
       }
-      _Dst = _Dst + uVar18;
-      param_1->dStage = dstage_getBlockHeader;
+      dstPtr = dstPtr + uVar18;
+      dctx->dStage = dstage_getBlockHeader;
       bVar7 = bVar8;
       break;
     case dstage_flushOut:
 switchD_14388bbd7_caseD_9:
-      uVar19 = param_1->tmpOutSize - param_1->tmpOutStart;
-      if ((ulonglong)((longlong)puVar23 - (longlong)_Dst) <= uVar19) {
-        uVar19 = (longlong)puVar23 - (longlong)_Dst;
+      uVar19 = dctx->tmpOutSize - dctx->tmpOutStart;
+      if ((ulonglong)((longlong)puVar23 - (longlong)dstPtr) <= uVar19) {
+        uVar19 = (longlong)puVar23 - (longlong)dstPtr;
       }
-      memcpy(_Dst,param_1->tmpOut + param_1->tmpOutStart,uVar19);
-      if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
-        indyfs_LZ4F_updateDict(param_1,_Dst,uVar19,param_2,1);
+      memcpy(dstPtr,dctx->tmpOut + dctx->tmpOutStart,uVar19);
+      if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+        indyfs_LZ4F_updateDict(dctx,dstPtr,uVar19,dstBuffer,1);
       }
-      param_1->tmpOutStart = param_1->tmpOutStart + uVar19;
-      _Dst = _Dst + uVar19;
-      if (param_1->tmpOutStart != param_1->tmpOutSize) {
+      dctx->tmpOutStart = dctx->tmpOutStart + uVar19;
+      dstPtr = dstPtr + uVar19;
+      if (dctx->tmpOutStart != dctx->tmpOutSize) {
         uVar16 = 4;
         goto LAB_14388c459;
       }
-      param_1->dStage = dstage_getBlockHeader;
+      dctx->dStage = dstage_getBlockHeader;
       bVar7 = bVar8;
       break;
     case dstage_getSuffix:
-      if (param_1->frameRemainingSize != 0) {
+      if (dctx->frameRemainingSize != 0) {
         return 0xfffffffffffffff2;
       }
       uVar16 = uVar24;
-      if ((param_1->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
+      if ((dctx->frameInfo).contentChecksumFlag != indyfs_LZ4F_noContentChecksum) {
         if ((longlong)pbVar25 - (longlong)_Src < 4) {
-          param_1->tmpInSize = 0;
-          param_1->dStage = dstage_storeSuffix;
+          dctx->tmpInSize = 0;
+          dctx->dStage = dstage_storeSuffix;
           goto switchD_14388bbd7_caseD_b;
         }
         puVar23 = _Src + 4;
@@ -1824,24 +1830,24 @@ switchD_14388bbd7_caseD_9:
       goto LAB_14388c44d;
     case dstage_storeSuffix:
 switchD_14388bbd7_caseD_b:
-      uVar20 = 4 - param_1->tmpInSize;
+      uVar20 = 4 - dctx->tmpInSize;
       uVar19 = (longlong)pbVar25 - (longlong)_Src;
       if (uVar20 < (ulonglong)((longlong)pbVar25 - (longlong)_Src)) {
         uVar19 = uVar20;
       }
-      memcpy(param_1->tmpIn + param_1->tmpInSize,_Src,uVar19);
-      param_1->tmpInSize = param_1->tmpInSize + uVar19;
+      memcpy(dctx->tmpIn + dctx->tmpInSize,_Src,uVar19);
+      dctx->tmpInSize = dctx->tmpInSize + uVar19;
       puVar23 = _Src + uVar19;
-      uVar19 = param_1->tmpInSize;
+      uVar19 = dctx->tmpInSize;
       _Src = puVar23;
       if (3 < uVar19) {
-        _Src = param_1->tmpIn;
+        _Src = dctx->tmpIn;
 LAB_14388c3f1:
         bVar1 = _Src[2];
         bVar2 = _Src[1];
         bVar3 = _Src[3];
         bVar4 = *_Src;
-        uVar11 = indyfs_XXH32_digest(&param_1->xxh);
+        uVar11 = indyfs_XXH32_digest(&dctx->xxh);
         uVar16 = uVar24;
         _Src = puVar23;
         if ((uint)bVar1 * 0x10000 + (uint)bVar2 * 0x100 + (uint)bVar3 * 0x1000000 + (uint)bVar4 !=
@@ -1853,68 +1859,68 @@ LAB_14388c3f1:
       goto LAB_14388c3cb;
     case dstage_getSFrameSize:
       if ((longlong)pbVar25 - (longlong)_Src < 4) {
-        param_1->tmpInSize = 4;
-        param_1->tmpInTarget = 8;
-        param_1->dStage = dstage_storeSFrameSize;
+        dctx->tmpInSize = 4;
+        dctx->tmpInTarget = 8;
+        dctx->dStage = dstage_storeSFrameSize;
         goto switchD_14388bbd7_caseD_d;
       }
       puVar17 = _Src + 4;
       goto LAB_14388c298;
     case dstage_storeSFrameSize:
 switchD_14388bbd7_caseD_d:
-      uVar19 = param_1->tmpInTarget - param_1->tmpInSize;
+      uVar19 = dctx->tmpInTarget - dctx->tmpInSize;
       if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) <= uVar19) {
         uVar19 = (longlong)pbVar25 - (longlong)_Src;
       }
-      memcpy(param_1->header + param_1->tmpInSize,_Src,uVar19);
-      param_1->tmpInSize = param_1->tmpInSize + uVar19;
+      memcpy(dctx->header + dctx->tmpInSize,_Src,uVar19);
+      dctx->tmpInSize = dctx->tmpInSize + uVar19;
       puVar17 = _Src + uVar19;
-      if (param_1->tmpInTarget <= param_1->tmpInSize) {
-        _Src = param_1->header + 4;
+      if (dctx->tmpInTarget <= dctx->tmpInSize) {
+        _Src = dctx->header + 4;
         bVar7 = bVar8;
 LAB_14388c298:
         uVar13 = ((ulonglong)*(ushort *)(_Src + 2) * 0x100 + (ulonglong)_Src[1]) * 0x100 +
                  (ulonglong)*_Src;
-        param_1->dStage = dstage_skipSkippable;
-        (param_1->frameInfo).contentSize = uVar13;
+        dctx->dStage = dstage_skipSkippable;
+        (dctx->frameInfo).contentSize = uVar13;
         uVar18 = uVar16;
         _Src = puVar17;
         bVar9 = bVar7;
         goto LAB_14388c2c7;
       }
-      uVar16 = param_1->tmpInTarget - param_1->tmpInSize;
+      uVar16 = dctx->tmpInTarget - dctx->tmpInSize;
       _Src = puVar17;
       goto LAB_14388c459;
     case dstage_skipSkippable:
-      uVar19 = param_1->tmpInTarget;
+      uVar19 = dctx->tmpInTarget;
       uVar20 = uVar19;
       if ((ulonglong)((longlong)pbVar25 - (longlong)_Src) <= uVar19) {
         uVar20 = (longlong)pbVar25 - (longlong)_Src;
       }
       _Src = _Src + uVar20;
       uVar16 = uVar19 - uVar20;
-      param_1->tmpInTarget = uVar16;
+      dctx->tmpInTarget = uVar16;
       if (uVar16 == 0) {
 LAB_14388c44d:
-        param_1->dStage = dstage_getFrameHeader;
-        param_1->dict = (uchar *)0x0;
-        param_1->dictSize = 0;
+        dctx->dStage = dstage_getFrameHeader;
+        dctx->dict = (uchar *)0x0;
+        dctx->dictSize = 0;
       }
       goto LAB_14388c459;
     }
     if (!bVar7) {
 LAB_14388c459:
-      if ((param_1->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
-        puVar23 = param_1->dict;
-        puVar17 = param_1->tmpOutBuffer;
-        if (((puVar23 != puVar17) && (piVar21->stableDst == 0)) &&
-           (param_1->dStage - dstage_init < 8)) {
-          uVar19 = param_1->dictSize;
-          if (param_1->dStage == dstage_flushOut) {
-            uVar20 = (longlong)param_1->tmpOut - (longlong)puVar17;
-            uVar18 = param_1->tmpOutStart;
-            if (param_1->tmpOutSize < 0x10001) {
-              uVar24 = 0x10000 - param_1->tmpOutSize;
+      if ((dctx->frameInfo).blockMode == indyfs_LZ4F_blockLinked) {
+        puVar23 = dctx->dict;
+        puVar17 = dctx->tmpOutBuffer;
+        if (((puVar23 != puVar17) && (piVar21->stableDst == 0)) && (dctx->dStage - dstage_init < 8))
+        {
+          uVar19 = dctx->dictSize;
+          if (dctx->dStage == dstage_flushOut) {
+            uVar20 = (longlong)dctx->tmpOut - (longlong)puVar17;
+            uVar18 = dctx->tmpOutStart;
+            if (dctx->tmpOutSize < 0x10001) {
+              uVar24 = 0x10000 - dctx->tmpOutSize;
             }
             uVar12 = uVar20;
             if (uVar24 <= uVar20) {
@@ -1922,10 +1928,10 @@ LAB_14388c459:
             }
             if (uVar12 != 0) {
               memcpy(puVar17 + (uVar20 - uVar12),puVar23 + uVar19 + (-uVar12 - uVar18),uVar12);
-              puVar17 = param_1->tmpOutBuffer;
-              uVar18 = param_1->tmpOutStart;
+              puVar17 = dctx->tmpOutBuffer;
+              uVar18 = dctx->tmpOutStart;
             }
-            param_1->dictSize = uVar18 + uVar20;
+            dctx->dictSize = uVar18 + uVar20;
           }
           else {
             _Size = 0x10000;
@@ -1934,16 +1940,16 @@ LAB_14388c459:
             }
             if (_Size != 0) {
               memcpy(puVar17,puVar23 + (uVar19 - _Size),_Size);
-              puVar17 = param_1->tmpOutBuffer;
+              puVar17 = dctx->tmpOutBuffer;
             }
-            param_1->dictSize = _Size;
-            param_1->tmpOut = puVar17 + _Size;
+            dctx->dictSize = _Size;
+            dctx->tmpOut = puVar17 + _Size;
           }
-          param_1->dict = puVar17;
+          dctx->dict = puVar17;
         }
       }
-      *param_5 = (longlong)_Src - (longlong)param_4;
-      *param_3 = (longlong)_Dst - (longlong)param_2;
+      *srcSizePtr = (longlong)_Src - (longlong)srcBuffer;
+      *dstSizePtr = (longlong)dstPtr - (longlong)dstBuffer;
       return uVar16;
     }
   } while( true );
@@ -1954,17 +1960,19 @@ LAB_14388c459:
 
 ulong64 __cdecl
 indyfs_LZ4F_decompress_usingDict
-          (indyfs_LZ4F_dctx_s *param_1,void *param_2,ulong64 *param_3,void *param_4,ulong64 *param_5
-          ,void *param_6,ulong64 param_7,indyfs_LZ4F_decompressOptions_t *param_8)
+          (indyfs_LZ4F_dctx_s *dctx,void *dstBuffer,ulong64 *dstSizePtr,void *srcBuffer,
+          ulong64 *srcSizePtr,void *dict,ulong64 dictSize,
+          indyfs_LZ4F_decompressOptions_t *decompressOptionsPtr)
 
 {
   ulong64 uVar1;
   
-  if ((int)param_1->dStage < 3) {
-    param_1->dict = param_6;
-    param_1->dictSize = param_7;
+  if ((int)dctx->dStage < 3) {
+    dctx->dict = dict;
+    dctx->dictSize = dictSize;
   }
-  uVar1 = indyfs_LZ4F_decompress(param_1,param_2,param_3,param_4,param_5,param_8);
+  uVar1 = indyfs_LZ4F_decompress
+                    (dctx,dstBuffer,dstSizePtr,srcBuffer,srcSizePtr,decompressOptionsPtr);
   return uVar1;
 }
 

@@ -73,9 +73,9 @@ bool __thiscall QosPayload::Init(QosPayload *this)
 {
   undefined1 *puVar1;
   bool bVar2;
-  uint uVar3;
-  bdQoSProbe *pbVar4;
-  bdSecurityID *pbVar5;
+  uint maxBandwidth;
+  bdQoSProbe *pbVar3;
+  bdSecurityID *secid;
   
   bVar2 = NET_IsStarted();
   if (!bVar2) {
@@ -89,13 +89,13 @@ bool __thiscall QosPayload::Init(QosPayload *this)
   this->m_disabledJIPDueToTime = false;
   this->m_disabledJIPDueToScore = false;
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  pbVar4 = dwGetQoSProber();
-  uVar3 = Dvar_GetInt_Internal_DebugName
-                    (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
-  bdQoSProbe::setMaxBandwidth(pbVar4,uVar3);
-  pbVar4 = dwGetQoSProber();
-  pbVar5 = XSESSION_INFO::GetSecurityId(&this->m_session);
-  bVar2 = bdQoSProbe::listen(pbVar4,pbVar5,&(this->m_payload).m_numAvailableSlots,2);
+  pbVar3 = dwGetQoSProber();
+  maxBandwidth = Dvar_GetInt_Internal_DebugName
+                           (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
+  bdQoSProbe::setMaxBandwidth(pbVar3,maxBandwidth);
+  pbVar3 = dwGetQoSProber();
+  secid = XSESSION_INFO::GetSecurityId(&this->m_session);
+  bVar2 = bdQoSProbe::listen(pbVar3,secid,&(this->m_payload).m_numAvailableSlots,2);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   if (bVar2) {
     this->m_dataEnabled = true;
@@ -168,14 +168,14 @@ void __thiscall QosPayload::Frame(QosPayload *this)
 
 bdReference<bdCommonAddr> * __thiscall
 bdReference<bdCommonAddr>::operator=
-          (bdReference<bdCommonAddr> *this,bdReference<bdCommonAddr> *param_1)
+          (bdReference<bdCommonAddr> *this,bdReference<bdCommonAddr> *other)
 
 {
   longlong *plVar1;
   bdCommonAddr *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdCommonAddr *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -186,7 +186,7 @@ bdReference<bdCommonAddr>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -201,7 +201,7 @@ bdReference<bdCommonAddr>::operator=
 
 // 140E335C0  ControllerFrame  (online/online_qos.cpp:123)
 
-void __thiscall QosPayload::ControllerFrame(QosPayload *this,int param_1)
+void __thiscall QosPayload::ControllerFrame(QosPayload *this,int controllerIndex)
 
 {
   return;
@@ -210,7 +210,8 @@ void __thiscall QosPayload::ControllerFrame(QosPayload *this,int param_1)
 
 // 140E33BB0  OnSignedIn  (online/online_qos.cpp:129)
 
-void __thiscall QosPayload::OnSignedIn(QosPayload *this,int param_1,GenericSignInState param_2)
+void __thiscall
+QosPayload::OnSignedIn(QosPayload *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -219,7 +220,8 @@ void __thiscall QosPayload::OnSignedIn(QosPayload *this,int param_1,GenericSignI
 
 // 140E33BC0  OnSignedOut  (online/online_qos.cpp:135)
 
-void __thiscall QosPayload::OnSignedOut(QosPayload *this,int param_1,GenericSignOutState param_2)
+void __thiscall
+QosPayload::OnSignedOut(QosPayload *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -228,7 +230,7 @@ void __thiscall QosPayload::OnSignedOut(QosPayload *this,int param_1,GenericSign
 
 // 140E33B90  OnDisconnect  (online/online_qos.cpp:141)
 
-void __thiscall QosPayload::OnDisconnect(QosPayload *this,ONLINE_DISCONNECT param_1)
+void __thiscall QosPayload::OnDisconnect(QosPayload *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -237,7 +239,7 @@ void __thiscall QosPayload::OnDisconnect(QosPayload *this,ONLINE_DISCONNECT para
 
 // 140E346D0  RegisterLuaFunctions  (online/online_qos.cpp:148)
 
-void __thiscall QosPayload::RegisterLuaFunctions(QosPayload *this,lua_State *param_1)
+void __thiscall QosPayload::RegisterLuaFunctions(QosPayload *this,lua_State *luaVM)
 
 {
   return;
@@ -246,7 +248,7 @@ void __thiscall QosPayload::RegisterLuaFunctions(QosPayload *this,lua_State *par
 
 // 140E33BE0  OutputCurrentState  (online/online_qos.cpp:155)
 
-void __thiscall QosPayload::OutputCurrentState(QosPayload *this,int param_1)
+void __thiscall QosPayload::OutputCurrentState(QosPayload *this,int controllerIndex)
 
 {
   return;
@@ -257,7 +259,7 @@ void __thiscall QosPayload::OutputCurrentState(QosPayload *this,int param_1)
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<tQosEntry>_>::remove
-          (list_head_base<ntl::internal::list_node<tQosEntry>_> *this,list_node<tQosEntry> *param_1)
+          (list_head_base<ntl::internal::list_node<tQosEntry>_> *this,list_node<tQosEntry> *p_node)
 
 {
   list_node_base *plVar1;
@@ -273,33 +275,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<tQosEntry>_>::remove
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<tQosEntry> *)this) {
+  if (p_node == (list_node<tQosEntry> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -333,38 +335,38 @@ void __thiscall QosPayload::Update(QosPayload *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_>::insert_before
           (list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_> *this,
-          list_node<QosDestinationEndpoint> *param_1,list_node<QosDestinationEndpoint> *param_2)
+          list_node<QosDestinationEndpoint> *p_posNode,list_node<QosDestinationEndpoint> *p_newNode)
 
 {
-  if (param_2 == (list_node<QosDestinationEndpoint> *)0x0) {
+  if (p_newNode == (list_node<QosDestinationEndpoint> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<QosDestinationEndpoint> *)0x0) {
+  if (p_posNode == (list_node<QosDestinationEndpoint> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<QosDestinationEndpoint> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<QosDestinationEndpoint> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -373,39 +375,39 @@ ntl::internal::list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_>
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<tQosEntry>_>::insert_before
-          (list_head_base<ntl::internal::list_node<tQosEntry>_> *this,list_node<tQosEntry> *param_1,
-          list_node<tQosEntry> *param_2)
+          (list_head_base<ntl::internal::list_node<tQosEntry>_> *this,
+          list_node<tQosEntry> *p_posNode,list_node<tQosEntry> *p_newNode)
 
 {
-  if (param_2 == (list_node<tQosEntry> *)0x0) {
+  if (p_newNode == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<tQosEntry> *)0x0) {
+  if (p_posNode == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<tQosEntry> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<tQosEntry> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -420,21 +422,21 @@ bool __thiscall QosPayload::StartQos(QosPayload *this)
 {
   undefined1 *puVar1;
   bool bVar2;
-  uint uVar3;
-  bdQoSProbe *pbVar4;
-  bdSecurityID *pbVar5;
+  uint maxBandwidth;
+  bdQoSProbe *pbVar3;
+  bdSecurityID *secid;
   
   (this->m_payload).m_numAvailableSlots = 200;
   this->m_disabledJIPDueToTime = false;
   this->m_disabledJIPDueToScore = false;
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  pbVar4 = dwGetQoSProber();
-  uVar3 = Dvar_GetInt_Internal_DebugName
-                    (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
-  bdQoSProbe::setMaxBandwidth(pbVar4,uVar3);
-  pbVar4 = dwGetQoSProber();
-  pbVar5 = XSESSION_INFO::GetSecurityId(&this->m_session);
-  bVar2 = bdQoSProbe::listen(pbVar4,pbVar5,&(this->m_payload).m_numAvailableSlots,2);
+  pbVar3 = dwGetQoSProber();
+  maxBandwidth = Dvar_GetInt_Internal_DebugName
+                           (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
+  bdQoSProbe::setMaxBandwidth(pbVar3,maxBandwidth);
+  pbVar3 = dwGetQoSProber();
+  secid = XSESSION_INFO::GetSecurityId(&this->m_session);
+  bVar2 = bdQoSProbe::listen(pbVar3,secid,&(this->m_payload).m_numAvailableSlots,2);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   if (bVar2) {
     this->m_dataEnabled = true;
@@ -521,7 +523,7 @@ void __thiscall QosPayload::EnableJoinInProgressForTime(QosPayload *this)
 
 // 140E33900  IsValidMatch  (online/online_qos.cpp:253)
 
-bool __thiscall QosPayload::IsValidMatch(QosPayload *this,PayloadData *param_1,uint param_2)
+bool __thiscall QosPayload::IsValidMatch(QosPayload *this,PayloadData *payloadData,uint memberCount)
 
 {
   bool bVar1;
@@ -529,23 +531,23 @@ bool __thiscall QosPayload::IsValidMatch(QosPayload *this,PayloadData *param_1,u
   bool bVar3;
   bool bVar4;
   
-  bVar1 = param_2 <= param_1->m_numAvailableSlots;
+  bVar1 = memberCount <= payloadData->m_numAvailableSlots;
   if (!bVar1) {
     Com_Printf(0x19,
                "QosPayload - Ignoring party qos response because there are not enough slots, need(%i), available(%i)\n"
               );
   }
-  bVar2 = param_1->field_0x1;
-  bVar3 = !param_1->m_isMigrating;
+  bVar2 = payloadData->field_0x1;
+  bVar3 = !payloadData->m_isMigrating;
   if (!bVar3) {
     Com_Printf(0x19,"QosPayload - Ignoring party qos response because the host is migrating\n");
-    bVar2 = param_1->field_0x1;
+    bVar2 = payloadData->field_0x1;
   }
   bVar4 = (bVar2 & 2) == 0;
   if (!bVar4) {
     Com_Printf(0x19,
                "QosPayload - Ignoring party qos response because the match about to end (score)\n");
-    bVar2 = param_1->field_0x1;
+    bVar2 = payloadData->field_0x1;
   }
   if ((bVar2 & 1) != 0) {
     Com_Printf(0x19,
@@ -593,22 +595,22 @@ Qos * __thiscall Qos::Qos(Qos *this)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort param_3,
-          _func___cdecl_void_tQosEntry_ptr_void_ptr *param_4,void *param_5)
+Qos::Probe(Qos *this,ulong64 transactionId,bdArray<bdQoSRemoteAddr> *qosHosts,ushort numProbes,
+          _func___cdecl_void_tQosEntry_ptr_void_ptr *callback,void *callbackData)
 
 {
   int *piVar1;
   undefined1 *puVar2;
   int iVar3;
-  list_node<tQosEntry> *plVar4;
-  longlong *plVar5;
-  undefined1 auVar6 [8];
-  list_node<QosDestinationEndpoint> *plVar7;
+  list_node<tQosEntry> *p_newNode;
+  longlong *plVar4;
+  undefined1 p_newNode_00 [8];
+  list_node<QosDestinationEndpoint> *plVar5;
   OnlineTimeSeriesLog *this_00;
   bdQoSProbe *this_01;
-  list_node<QosDestinationEndpoint> *plVar8;
-  bdQoSRemoteAddr *pbVar9;
-  uint uVar10;
+  list_node<QosDestinationEndpoint> *plVar6;
+  bdQoSRemoteAddr *other;
+  uint uVar7;
   undefined1 auStackY_8bd8 [32];
   undefined1 local_8b78 [16];
   undefined1 local_8b68 [35200];
@@ -624,21 +626,21 @@ Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort pa
   uint local_5c;
   ulonglong local_58;
   undefined8 uStack_48;
-  ulonglong uVar11;
+  ulonglong uVar8;
   
   uStack_48 = 0x140e33c1f;
   local_58 = __security_cookie ^ (ulonglong)auStackY_8bd8;
   bdQoSProbeListener::bdQoSProbeListener((bdQoSProbeListener *)local_8b78);
   local_8b78._0_8_ = &tQosEntry::_vftable_;
-  uVar11 = 0;
+  uVar8 = 0;
   local_8b78._8_4_ = eIDLE;
-  plVar7 = (list_node<QosDestinationEndpoint> *)(local_8b68 + 0x8820);
-  plVar8 = (list_node<QosDestinationEndpoint> *)local_1e8;
+  plVar5 = (list_node<QosDestinationEndpoint> *)(local_8b68 + 0x8820);
+  plVar6 = (list_node<QosDestinationEndpoint> *)local_1e8;
   do {
-    local_1e8 = (undefined1  [8])plVar7;
-    ((list_node<QosDestinationEndpoint> *)local_1e8)->_padding_ = (longlong)plVar8;
-    plVar7 = (list_node<QosDestinationEndpoint> *)((longlong)local_1e8 + -0x160);
-    plVar8 = (list_node<QosDestinationEndpoint> *)local_1e8;
+    local_1e8 = (undefined1  [8])plVar5;
+    ((list_node<QosDestinationEndpoint> *)local_1e8)->_padding_ = (longlong)plVar6;
+    plVar5 = (list_node<QosDestinationEndpoint> *)((longlong)local_1e8 + -0x160);
+    plVar6 = (list_node<QosDestinationEndpoint> *)local_1e8;
   } while ((list_node<QosDestinationEndpoint> *)local_8b68 < (ulonglong)local_1e8);
   if (local_1e8 == (undefined1  [8])0x0) {
                     /* WARNING: Subroutine does not return */
@@ -650,17 +652,18 @@ Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort pa
   local_1e0._8_8_ = local_1e0;
   local_1b0.m_ptr = (bdCommonAddr *)0x0;
   local_8b78._8_4_ = eREADY_TO_START;
-  local_1e0._16_8_ = param_5;
-  local_1c8.ab = (uchar  [8])param_4;
+  local_1e0._16_8_ = callbackData;
+  local_1c8.ab = (uchar  [8])callback;
   local_1a0._0_8_ = (undefined8 *)0x0;
-  local_1c0.ab = (uchar  [8])param_1;
+  local_1c0.ab = (uchar  [8])transactionId;
   bdSecurityID::bdSecurityID((bdSecurityID *)(local_1a0 + 8));
   bdSecurityKey::bdSecurityKey(&local_190);
   bdQoSProbeInfo::bdQoSProbeInfo(&local_180);
   this_00 = OnlineTimeSeriesLog::Get();
-  OnlineTimeSeriesLog::WriteEventCounter(this_00,"qosing.endpoints.initiate.count",param_2->m_size);
-  if (param_2->m_size != 0) {
-    if (param_2->m_size == 0) {
+  OnlineTimeSeriesLog::WriteEventCounter(this_00,"qosing.endpoints.initiate.count",qosHosts->m_size)
+  ;
+  if (qosHosts->m_size != 0) {
+    if (qosHosts->m_size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_qos.cpp",0x13d,
                          ASSERT_TYPE_ASSERT,"",
@@ -668,14 +671,14 @@ Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort pa
                         );
     }
     do {
-      pbVar9 = param_2->m_data + uVar11;
-      bdReference<bdCommonAddr>::operator=((bdReference<bdCommonAddr> *)local_1a0,&pbVar9->m_addr);
-      auVar6 = local_1e8;
-      local_1a0._8_8_ = *(undefined8 *)(pbVar9->m_id).ab;
-      local_190.ab._0_8_ = *(undefined8 *)(pbVar9->m_key).ab;
-      local_190.ab._8_8_ = *(undefined8 *)((pbVar9->m_key).ab + 8);
+      other = qosHosts->m_data + uVar8;
+      bdReference<bdCommonAddr>::operator=((bdReference<bdCommonAddr> *)local_1a0,&other->m_addr);
+      p_newNode_00 = local_1e8;
+      local_1a0._8_8_ = *(undefined8 *)(other->m_id).ab;
+      local_190.ab._0_8_ = *(undefined8 *)(other->m_key).ab;
+      local_190.ab._8_8_ = *(undefined8 *)((other->m_key).ab + 8);
       local_1a8._0_4_ = 0;
-      local_5c = (uint)param_3;
+      local_5c = (uint)numProbes;
       if (local_1e8 == (undefined1  [8])0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -688,20 +691,20 @@ Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort pa
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      plVar5 = (longlong *)local_1e8;
+      plVar4 = (longlong *)local_1e8;
       local_1e8 = (undefined1  [8])*(longlong *)local_1e8;
-      *plVar5 = 0;
-      *(longlong *)((longlong)auVar6 + 8) = 0;
+      *plVar4 = 0;
+      *(longlong *)((longlong)p_newNode_00 + 8) = 0;
       QosDestinationEndpoint::QosDestinationEndpoint
-                ((QosDestinationEndpoint *)((longlong)auVar6 + 0x10),
+                ((QosDestinationEndpoint *)((longlong)p_newNode_00 + 0x10),
                  (QosDestinationEndpoint *)local_1a8);
       ntl::internal::list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_>::
       insert_before((list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_> *)local_1e0,
                     (list_node<QosDestinationEndpoint> *)local_1e0,
-                    (list_node<QosDestinationEndpoint> *)auVar6);
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-    } while (uVar10 < param_2->m_size);
+                    (list_node<QosDestinationEndpoint> *)p_newNode_00);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < qosHosts->m_size);
   }
   puVar2 = &(this->m_qosEntries).field_0xd76e0;
   if (*(longlong *)puVar2 == 0) {
@@ -711,20 +714,20 @@ Qos::Probe(Qos *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,ushort pa
                        "This container was memset to zero");
   }
   if (*(undefined1 **)puVar2 != puVar2) {
-    plVar4 = *(list_node<tQosEntry> **)puVar2;
-    *(longlong *)puVar2 = plVar4->_padding_;
-    plVar4->_padding_ = 0;
-    plVar4->_padding_ = 0;
-    tQosEntry::tQosEntry(&plVar4->m_data,(tQosEntry *)local_8b78);
+    p_newNode = *(list_node<tQosEntry> **)puVar2;
+    *(longlong *)puVar2 = p_newNode->_padding_;
+    p_newNode->_padding_ = 0;
+    p_newNode->_padding_ = 0;
+    tQosEntry::tQosEntry(&p_newNode->m_data,(tQosEntry *)local_8b78);
     puVar2 = &(this->m_qosEntries).field_0xd76e8;
     ntl::internal::list_head_base<ntl::internal::list_node<tQosEntry>_>::insert_before
               ((list_head_base<ntl::internal::list_node<tQosEntry>_> *)puVar2,
-               (list_node<tQosEntry> *)puVar2,plVar4);
+               (list_node<tQosEntry> *)puVar2,p_newNode);
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
     this_01 = dwGetQoSProber();
-    uVar10 = Dvar_GetInt_Internal_DebugName
-                       (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
-    bdQoSProbe::setMaxBandwidth(this_01,uVar10);
+    uVar7 = Dvar_GetInt_Internal_DebugName
+                      (DVARINT_online_qos_max_bandwidth,"online_qos_max_bandwidth");
+    bdQoSProbe::setMaxBandwidth(this_01,uVar7);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
     if (local_180.m_addr.m_ptr != (bdCommonAddr *)0x0) {
       LOCK();
@@ -819,7 +822,7 @@ void __thiscall Qos::CancelProbes(Qos *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall Qos::LaunchProbeAgainst(Qos *this,tQosEntry *param_1)
+bool __thiscall Qos::LaunchProbeAgainst(Qos *this,tQosEntry *entry)
 
 {
   undefined1 *puVar1;
@@ -842,9 +845,9 @@ bool __thiscall Qos::LaunchProbeAgainst(Qos *this,tQosEntry *param_1)
   bdRandom::bdRandom(local_58,uVar3);
   bdSecurityID::bdSecurityID(&local_48);
   bdSecurityKey::bdSecurityKey(&local_40);
-  puVar1 = *(undefined1 **)&(param_1->m_addressesToQos).field_0x8990;
+  puVar1 = *(undefined1 **)&(entry->m_addressesToQos).field_0x8990;
   while( true ) {
-    if (puVar1 == &(param_1->m_addressesToQos).field_0x8988) {
+    if (puVar1 == &(entry->m_addressesToQos).field_0x8988) {
       bdSecurityKey::~bdSecurityKey(&local_40);
       bdSecurityID::~bdSecurityID(&local_48);
       bdRandom::~bdRandom(local_58);
@@ -853,15 +856,15 @@ bool __thiscall Qos::LaunchProbeAgainst(Qos *this,tQosEntry *param_1)
     if (puVar1 == (undefined1 *)0x0) break;
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
     this_00 = dwGetQoSProber();
-    bVar2 = bdQoSProbe::probe(this_00,(bdQoSRemoteAddr *)(puVar1 + 0x18),
-                              (bdQoSProbeListener *)param_1,*(uint *)(puVar1 + 0x15c));
+    bVar2 = bdQoSProbe::probe(this_00,(bdQoSRemoteAddr *)(puVar1 + 0x18),(bdQoSProbeListener *)entry
+                              ,*(uint *)(puVar1 + 0x15c));
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
     if (bVar2) {
       *(undefined4 *)(puVar1 + 0x10) = 1;
       iVar4 = Sys_Milliseconds();
       *(int *)(puVar1 + 0x154) = iVar4;
       uVar3 = Sys_Milliseconds();
-      param_1->m_startTime = uVar3;
+      entry->m_startTime = uVar3;
       bVar5 = true;
     }
     else {
@@ -878,20 +881,20 @@ bool __thiscall Qos::LaunchProbeAgainst(Qos *this,tQosEntry *param_1)
 
 // 140E34230  ProbeComplete  (online/online_qos.cpp:380)
 
-void __thiscall Qos::ProbeComplete(Qos *this,tQosEntry *param_1)
+void __thiscall Qos::ProbeComplete(Qos *this,tQosEntry *entry)
 
 {
   OnlineTimeSeriesLog *pOVar1;
   
   pOVar1 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter
-            (pOVar1,"qosing.endpoints.success.count",param_1->m_countSuccess);
+            (pOVar1,"qosing.endpoints.success.count",entry->m_countSuccess);
   pOVar1 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter
-            (pOVar1,"qosing.endpoints.failure.count",param_1->m_countFailure);
+            (pOVar1,"qosing.endpoints.failure.count",entry->m_countFailure);
                     /* WARNING: Could not recover jumptable at 0x000140e34285. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->m_callback)(param_1,param_1->m_callbackData);
+  (*entry->m_callback)(entry,entry->m_callbackData);
   return;
 }
 
@@ -914,8 +917,8 @@ void __thiscall Qos::Pump(Qos *this)
   bdQoSProbe *this_00;
   OnlineTimeSeriesLog *pOVar7;
   undefined1 *puVar8;
+  list_node<tQosEntry> *p_node;
   list_node<tQosEntry> *plVar9;
-  list_node<tQosEntry> *plVar10;
   list_node<tQosEntry> *this_01;
   undefined1 auStackY_98 [32];
   bdRandom local_68 [2];
@@ -927,25 +930,25 @@ void __thiscall Qos::Pump(Qos *this)
   
   local_58 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  plVar9 = *(list_node<tQosEntry> **)&(this->m_qosEntries).field_0xd76f0;
+  p_node = *(list_node<tQosEntry> **)&(this->m_qosEntries).field_0xd76f0;
   this_01 = (list_node<tQosEntry> *)&(this->m_qosEntries).field_0xd76e8;
   local_60 = this;
-  if (plVar9 != this_01) {
+  if (p_node != this_01) {
     do {
-      if (plVar9 == (list_node<tQosEntry> *)0x0) {
+      if (p_node == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      QVar2 = (plVar9->m_data).m_state;
+      QVar2 = (p_node->m_data).m_state;
       if (QVar2 == eREADY_TO_START) {
         bVar3 = false;
         uVar5 = Sys_MillisecondsRaw();
         bdRandom::bdRandom(local_68,uVar5);
         bdSecurityID::bdSecurityID(&local_50);
         bdSecurityKey::bdSecurityKey(&local_48);
-        puVar8 = *(undefined1 **)&(plVar9->m_data).m_addressesToQos.field_0x8990;
-        puVar1 = &(plVar9->m_data).m_addressesToQos.field_0x8988;
+        puVar8 = *(undefined1 **)&(p_node->m_data).m_addressesToQos.field_0x8990;
+        puVar1 = &(p_node->m_data).m_addressesToQos.field_0x8988;
         if (puVar8 != puVar1) {
           do {
             if (puVar8 == (undefined1 *)0x0) {
@@ -956,7 +959,7 @@ void __thiscall Qos::Pump(Qos *this)
             Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
             this_00 = dwGetQoSProber();
             bVar4 = bdQoSProbe::probe(this_00,(bdQoSRemoteAddr *)(puVar8 + 0x18),
-                                      (bdQoSProbeListener *)&plVar9->m_data,
+                                      (bdQoSProbeListener *)&p_node->m_data,
                                       *(uint *)(puVar8 + 0x15c));
             Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
             if (bVar4) {
@@ -964,7 +967,7 @@ void __thiscall Qos::Pump(Qos *this)
               iVar6 = Sys_Milliseconds();
               *(int *)(puVar8 + 0x154) = iVar6;
               uVar5 = Sys_Milliseconds();
-              (plVar9->m_data).m_startTime = uVar5;
+              (p_node->m_data).m_startTime = uVar5;
               bVar3 = true;
             }
             else {
@@ -980,49 +983,49 @@ void __thiscall Qos::Pump(Qos *this)
         bdSecurityID::~bdSecurityID(&local_50);
         bdRandom::~bdRandom(local_68);
         if (bVar3) {
-          if (plVar9 == (list_node<tQosEntry> *)0x0) {
+          if (p_node == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          (plVar9->m_data).m_state = eIN_PROGRESS;
+          (p_node->m_data).m_state = eIN_PROGRESS;
         }
         else {
-          if (plVar9 == (list_node<tQosEntry> *)0x0) {
+          if (p_node == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          (plVar9->m_data).m_state = eFAILURE;
+          (p_node->m_data).m_state = eFAILURE;
         }
 LAB_140e344f3:
-        plVar10 = (list_node<tQosEntry> *)plVar9->_padding_;
+        plVar9 = (list_node<tQosEntry> *)p_node->_padding_;
       }
       else {
         if ((int)QVar2 < 3) goto LAB_140e344f3;
         pOVar7 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter
-                  (pOVar7,"qosing.endpoints.success.count",(plVar9->m_data).m_countSuccess);
+                  (pOVar7,"qosing.endpoints.success.count",(p_node->m_data).m_countSuccess);
         pOVar7 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter
-                  (pOVar7,"qosing.endpoints.failure.count",(plVar9->m_data).m_countFailure);
-        (*(plVar9->m_data).m_callback)(&plVar9->m_data,(plVar9->m_data).m_callbackData);
-        if (plVar9 == (list_node<tQosEntry> *)0x0) {
+                  (pOVar7,"qosing.endpoints.failure.count",(p_node->m_data).m_countFailure);
+        (*(p_node->m_data).m_callback)(&p_node->m_data,(p_node->m_data).m_callbackData);
+        if (p_node == (list_node<tQosEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
         }
-        plVar10 = (list_node<tQosEntry> *)plVar9->_padding_;
+        plVar9 = (list_node<tQosEntry> *)p_node->_padding_;
         ntl::internal::list_head_base<ntl::internal::list_node<tQosEntry>_>::remove
-                  ((list_head_base<ntl::internal::list_node<tQosEntry>_> *)this_01,plVar9);
+                  ((list_head_base<ntl::internal::list_node<tQosEntry>_> *)this_01,p_node);
         ntl::fixed_list<QosDestinationEndpoint,100,0>::~fixed_list<QosDestinationEndpoint,100,0>
-                  (&(plVar9->m_data).m_addressesToQos);
-        bdQoSProbeListener::~bdQoSProbeListener((bdQoSProbeListener *)&plVar9->m_data);
-        plVar9->_padding_ = *(longlong *)&(this->m_qosEntries).field_0xd76e0;
-        *(list_node<tQosEntry> **)&(this->m_qosEntries).field_0xd76e0 = plVar9;
+                  (&(p_node->m_data).m_addressesToQos);
+        bdQoSProbeListener::~bdQoSProbeListener((bdQoSProbeListener *)&p_node->m_data);
+        p_node->_padding_ = *(longlong *)&(this->m_qosEntries).field_0xd76e0;
+        *(list_node<tQosEntry> **)&(this->m_qosEntries).field_0xd76e0 = p_node;
       }
-      plVar9 = plVar10;
-    } while (plVar10 != this_01);
+      p_node = plVar9;
+    } while (plVar9 != this_01);
   }
   return;
 }
@@ -1088,10 +1091,10 @@ bool __thiscall tQosEntry::AreProbesComplete(tQosEntry *this)
 
 // 140E34EA0  onQoSProbeSuccess  (online/online_qos.cpp:461)
 
-void __thiscall tQosEntry::onQoSProbeSuccess(tQosEntry *this,bdQoSProbeInfo *param_1)
+void __thiscall tQosEntry::onQoSProbeSuccess(tQosEntry *this,bdQoSProbeInfo *info)
 
 {
-  processQoSProbe(this,param_1,true);
+  processQoSProbe(this,info,true);
   return;
 }
 
@@ -1102,7 +1105,7 @@ void __thiscall tQosEntry::onQoSProbeSuccess(tQosEntry *this,bdQoSProbeInfo *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> addr,bdAddr *realAddr)
 
 {
   longlong *plVar1;
@@ -1121,9 +1124,9 @@ tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAd
   
   local_158 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_178;
-  local_150 = param_1.m_ptr;
+  local_150 = addr.m_ptr;
   bdQoSProbeInfo::bdQoSProbeInfo((bdQoSProbeInfo *)local_148);
-  if (param_1.m_ptr != (bdCommonAddr *)local_148) {
+  if (addr.m_ptr != (bdCommonAddr *)local_148) {
     if ((bdCommonAddr *)local_148._0_8_ != (bdCommonAddr *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_148._0_8_ + 8);
@@ -1134,7 +1137,7 @@ tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAd
         (**(code **)*(longlong *)local_148._0_8_)(local_148._0_8_,1);
       }
     }
-    local_148._0_8_ = (param_1.m_ptr)->_padding_;
+    local_148._0_8_ = (addr.m_ptr)->_padding_;
     if ((bdCommonAddr *)local_148._0_8_ != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&((bdCommonAddr *)local_148._0_8_)->_padding_ =
@@ -1142,27 +1145,27 @@ tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAd
       UNLOCK();
     }
   }
-  local_148._8_8_ = *(undefined8 *)&(param_2->m_address).inUn;
-  <Stack_138._0_8_ = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
+  local_148._8_8_ = *(undefined8 *)&(realAddr->m_address).inUn;
+  <Stack_138._0_8_ = (realAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
   <Stack_138.m_sockaddrStorage.__ss_align =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-  <Stack_138._16_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
-  <Stack_138._24_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
-  <Stack_138._32_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-  <Stack_138._40_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-  <Stack_138._48_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
-  <Stack_138._56_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
-  <Stack_138._64_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-  <Stack_138._72_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-  <Stack_138._80_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
-  <Stack_138._88_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
-  <Stack_138._96_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-  <Stack_138._104_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-  <Stack_138._112_8_ = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
-  <Stack_138._120_8_ = (param_2->m_relayRoute).m_relayID;
-  uStack_b8 = *(ulong64 *)&(param_2->m_relayRoute).m_relayRoutingID;
-  local_b0._0_4_ = param_2->m_type;
-  local_b0._4_4_ = *(undefined4 *)&param_2->field_0x94;
+       *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x10);
+  <Stack_138._16_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x18);
+  <Stack_138._24_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x20);
+  <Stack_138._32_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x28);
+  <Stack_138._40_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x30);
+  <Stack_138._48_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x38);
+  <Stack_138._56_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x40);
+  <Stack_138._64_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x48);
+  <Stack_138._72_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x50);
+  <Stack_138._80_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x58);
+  <Stack_138._88_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x60);
+  <Stack_138._96_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x68);
+  <Stack_138._104_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x70);
+  <Stack_138._112_8_ = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x78);
+  <Stack_138._120_8_ = (realAddr->m_relayRoute).m_relayID;
+  uStack_b8 = *(ulong64 *)&(realAddr->m_relayRoute).m_relayRoutingID;
+  local_b0._0_4_ = realAddr->m_type;
+  local_b0._4_4_ = *(undefined4 *)&realAddr->field_0x94;
   processQoSProbe(this,(bdQoSProbeInfo *)local_148,false);
   if ((bdCommonAddr *)local_148._0_8_ != (bdCommonAddr *)0x0) {
     LOCK();
@@ -1177,18 +1180,18 @@ tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAd
       local_148._0_8_ = (bdCommonAddr *)0x0;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1197,10 +1200,10 @@ tQosEntry::onQoSProbeFail(tQosEntry *this,bdReference<bdCommonAddr> param_1,bdAd
 
 // 140E34CC0  onQoSProbeFail  (online/online_qos.cpp:477)
 
-void __thiscall tQosEntry::onQoSProbeFail(tQosEntry *this,bdQoSProbeInfo *param_1)
+void __thiscall tQosEntry::onQoSProbeFail(tQosEntry *this,bdQoSProbeInfo *info)
 
 {
-  processQoSProbe(this,param_1,false);
+  processQoSProbe(this,info,false);
   return;
 }
 
@@ -1210,7 +1213,7 @@ void __thiscall tQosEntry::onQoSProbeFail(tQosEntry *this,bdQoSProbeInfo *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall tQosEntry::processQoSProbe(tQosEntry *this,bdQoSProbeInfo *param_1,bool param_2)
+void __thiscall tQosEntry::processQoSProbe(tQosEntry *this,bdQoSProbeInfo *info,bool success)
 
 {
   undefined1 *puVar1;
@@ -1236,94 +1239,94 @@ void __thiscall tQosEntry::processQoSProbe(tQosEntry *this,bdQoSProbeInfo *param
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(bdCommonAddr **)(puVar7 + 0x18) == (param_1->m_addr).m_ptr) {
+      if (*(bdCommonAddr **)(puVar7 + 0x18) == (info->m_addr).m_ptr) {
         iVar6 = Sys_Milliseconds();
         *(int *)(puVar7 + 0x158) = iVar6;
         bdReference<bdCommonAddr>::operator=
-                  ((bdReference<bdCommonAddr> *)(puVar7 + 0x38),&param_1->m_addr);
-        lVar3 = (param_1->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-        uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x10);
-        uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x18);
-        *(undefined8 *)(puVar7 + 0x40) = *(undefined8 *)&(param_1->m_realAddr).m_address.inUn;
+                  ((bdReference<bdCommonAddr> *)(puVar7 + 0x38),&info->m_addr);
+        lVar3 = (info->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+        uVar2 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x10);
+        uVar4 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x18);
+        *(undefined8 *)(puVar7 + 0x40) = *(undefined8 *)&(info->m_realAddr).m_address.inUn;
         *(long64 *)(puVar7 + 0x48) = lVar3;
         *(undefined8 *)(puVar7 + 0x50) = uVar2;
         *(undefined8 *)(puVar7 + 0x58) = uVar4;
-        uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x28);
-        uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x30);
-        uVar5 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x38);
+        uVar2 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x28);
+        uVar4 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x30);
+        uVar5 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x38);
         *(undefined8 *)(puVar7 + 0x60) =
-             *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x20);
+             *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x20);
         *(undefined8 *)(puVar7 + 0x68) = uVar2;
         *(undefined8 *)(puVar7 + 0x70) = uVar4;
         *(undefined8 *)(puVar7 + 0x78) = uVar5;
-        uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x48);
-        uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x50);
-        uVar5 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x58);
+        uVar2 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x48);
+        uVar4 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x50);
+        uVar5 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x58);
         *(undefined8 *)(puVar7 + 0x80) =
-             *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x40);
+             *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x40);
         *(undefined8 *)(puVar7 + 0x88) = uVar2;
         *(undefined8 *)(puVar7 + 0x90) = uVar4;
         *(undefined8 *)(puVar7 + 0x98) = uVar5;
-        uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x68);
-        uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x70);
-        uVar5 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x78);
+        uVar2 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x68);
+        uVar4 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x70);
+        uVar5 = *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x78);
         *(undefined8 *)(puVar7 + 0xa0) =
-             *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x60);
+             *(undefined8 *)((longlong)&(info->m_realAddr).m_address.inUn + 0x60);
         *(undefined8 *)(puVar7 + 0xa8) = uVar2;
         *(undefined8 *)(puVar7 + 0xb0) = uVar4;
         *(undefined8 *)(puVar7 + 0xb8) = uVar5;
-        uVar2 = *(undefined8 *)&(param_1->m_realAddr).m_relayRoute.m_relayRoutingID;
-        *(ulong64 *)(puVar7 + 0xc0) = (param_1->m_realAddr).m_relayRoute.m_relayID;
+        uVar2 = *(undefined8 *)&(info->m_realAddr).m_relayRoute.m_relayRoutingID;
+        *(ulong64 *)(puVar7 + 0xc0) = (info->m_realAddr).m_relayRoute.m_relayID;
         *(undefined8 *)(puVar7 + 200) = uVar2;
-        *(undefined8 *)(puVar7 + 0xd0) = *(undefined8 *)&(param_1->m_realAddr).m_type;
-        *(float *)(puVar7 + 0xd8) = param_1->m_latency;
-        *(uchar **)(puVar7 + 0xe0) = param_1->m_data;
-        *(uint *)(puVar7 + 0xe8) = param_1->m_dataSize;
-        puVar7[0xec] = param_1->m_disabled;
-        *(uint *)(puVar7 + 0xf0) = param_1->m_bandwidthDown;
-        *(uint *)(puVar7 + 0xf4) = param_1->m_bandwidthUp;
-        *(float *)(puVar7 + 0xf8) = param_1->m_minLatency;
-        *(uint *)(puVar7 + 0xfc) = param_1->m_numReplies;
-        *(float *)(puVar7 + 0x100) = param_1->m_replies[0];
-        *(float *)(puVar7 + 0x104) = param_1->m_replies[1];
-        *(float *)(puVar7 + 0x108) = param_1->m_replies[2];
-        *(float *)(puVar7 + 0x10c) = param_1->m_replies[3];
-        *(float *)(puVar7 + 0x110) = param_1->m_replies[4];
-        *(float *)(puVar7 + 0x114) = param_1->m_replies[5];
-        *(float *)(puVar7 + 0x118) = param_1->m_replies[6];
-        *(float *)(puVar7 + 0x11c) = param_1->m_replies[7];
-        *(float *)(puVar7 + 0x120) = param_1->m_replies[8];
-        *(float *)(puVar7 + 0x124) = param_1->m_replies[9];
-        *(float *)(puVar7 + 0x128) = param_1->m_replies[10];
-        *(float *)(puVar7 + 300) = param_1->m_replies[0xb];
-        *(float *)(puVar7 + 0x130) = param_1->m_replies[0xc];
-        *(float *)(puVar7 + 0x134) = param_1->m_replies[0xd];
-        *(float *)(puVar7 + 0x138) = param_1->m_replies[0xe];
-        *(float *)(puVar7 + 0x13c) = param_1->m_replies[0xf];
-        *(uint *)(puVar7 + 0x140) = param_1->m_numProbesReceived;
-        *(uint *)(puVar7 + 0x144) = param_1->m_numProbesExpected;
-        *(uint *)(puVar7 + 0x148) = param_1->m_numRetries;
-        *(bdQoSProbeFailureReason *)(puVar7 + 0x14c) = param_1->m_failureReason;
+        *(undefined8 *)(puVar7 + 0xd0) = *(undefined8 *)&(info->m_realAddr).m_type;
+        *(float *)(puVar7 + 0xd8) = info->m_latency;
+        *(uchar **)(puVar7 + 0xe0) = info->m_data;
+        *(uint *)(puVar7 + 0xe8) = info->m_dataSize;
+        puVar7[0xec] = info->m_disabled;
+        *(uint *)(puVar7 + 0xf0) = info->m_bandwidthDown;
+        *(uint *)(puVar7 + 0xf4) = info->m_bandwidthUp;
+        *(float *)(puVar7 + 0xf8) = info->m_minLatency;
+        *(uint *)(puVar7 + 0xfc) = info->m_numReplies;
+        *(float *)(puVar7 + 0x100) = info->m_replies[0];
+        *(float *)(puVar7 + 0x104) = info->m_replies[1];
+        *(float *)(puVar7 + 0x108) = info->m_replies[2];
+        *(float *)(puVar7 + 0x10c) = info->m_replies[3];
+        *(float *)(puVar7 + 0x110) = info->m_replies[4];
+        *(float *)(puVar7 + 0x114) = info->m_replies[5];
+        *(float *)(puVar7 + 0x118) = info->m_replies[6];
+        *(float *)(puVar7 + 0x11c) = info->m_replies[7];
+        *(float *)(puVar7 + 0x120) = info->m_replies[8];
+        *(float *)(puVar7 + 0x124) = info->m_replies[9];
+        *(float *)(puVar7 + 0x128) = info->m_replies[10];
+        *(float *)(puVar7 + 300) = info->m_replies[0xb];
+        *(float *)(puVar7 + 0x130) = info->m_replies[0xc];
+        *(float *)(puVar7 + 0x134) = info->m_replies[0xd];
+        *(float *)(puVar7 + 0x138) = info->m_replies[0xe];
+        *(float *)(puVar7 + 0x13c) = info->m_replies[0xf];
+        *(uint *)(puVar7 + 0x140) = info->m_numProbesReceived;
+        *(uint *)(puVar7 + 0x144) = info->m_numProbesExpected;
+        *(uint *)(puVar7 + 0x148) = info->m_numRetries;
+        *(bdQoSProbeFailureReason *)(puVar7 + 0x14c) = info->m_failureReason;
         *(undefined8 *)(puVar7 + 0xf0) = 0;
         if (fVar8 == *(float *)(puVar7 + 0xf8)) {
           *(undefined4 *)(puVar7 + 0xf8) = 0x3f800000;
         }
-        if (param_2) {
+        if (success) {
           this->m_countSuccess = this->m_countSuccess + 1;
           *(undefined4 *)(puVar7 + 0x10) = 2;
-          if (param_1->m_dataSize != 2) {
+          if (info->m_dataSize != 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_qos.cpp",0x1fa,
                                ASSERT_TYPE_ASSERT,"(info.m_dataSize == sizeof( PayloadData ))","%s")
             ;
           }
-          *(undefined2 *)(puVar7 + 0x150) = *(undefined2 *)param_1->m_data;
+          *(undefined2 *)(puVar7 + 0x150) = *(undefined2 *)info->m_data;
         }
         else {
           this->m_countFailure = this->m_countFailure + 1;
           *(undefined4 *)(puVar7 + 0x10) = 3;
         }
-        bdAddr::toString(&param_1->m_realAddr,local_a8,0x40);
+        bdAddr::toString(&info->m_realAddr,local_a8,0x40);
         Com_Printf(0x19,"%s - received %s callback. (%s : avg=%ims : min=%ims)\n");
       }
       puVar7 = *(undefined1 **)(puVar7 + 8);
@@ -1356,7 +1359,7 @@ list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<Q
 ::assign<ntl::fixed_pool_allocator<ntl::internal::list_node<QosDestinationEndpoint>,100,0>_>
           (list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<QosDestinationEndpoint>,100,0>_>
            *this,list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<QosDestinationEndpoint>,100,0>_>
-                 *param_1)
+                 *r_rhs)
 
 {
   list_head_base<ntl::internal::list_node<QosDestinationEndpoint>_> *plVar1;
@@ -1375,8 +1378,8 @@ list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<Q
   }
   (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
   (this->m_listHead).m_sentinel.mp_next = &plVar1->m_sentinel;
-  plVar4 = (param_1->m_listHead).m_sentinel.mp_next;
-  if (plVar4 != &(param_1->m_listHead).m_sentinel) {
+  plVar4 = (r_rhs->m_listHead).m_sentinel.mp_next;
+  if (plVar4 != &(r_rhs->m_listHead).m_sentinel) {
     plVar2 = &this->_padding_;
     do {
       if (plVar4 == (list_node_base *)0x0) {
@@ -1432,7 +1435,7 @@ list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<Q
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
       plVar4 = plVar4->mp_next;
-    } while (plVar4 != &(param_1->m_listHead).m_sentinel);
+    } while (plVar4 != &(r_rhs->m_listHead).m_sentinel);
   }
   return;
 }
@@ -1442,7 +1445,7 @@ list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<Q
 
 QosDestinationEndpoint * __thiscall
 QosDestinationEndpoint::QosDestinationEndpoint
-          (QosDestinationEndpoint *this,QosDestinationEndpoint *param_1)
+          (QosDestinationEndpoint *this,QosDestinationEndpoint *__that)
 
 {
   bdCommonAddr *pbVar1;
@@ -1450,70 +1453,69 @@ QosDestinationEndpoint::QosDestinationEndpoint
   undefined8 uVar3;
   undefined8 uVar4;
   
-  this->m_state = param_1->m_state;
-  pbVar1 = (param_1->m_addr).m_addr.m_ptr;
+  this->m_state = __that->m_state;
+  pbVar1 = (__that->m_addr).m_addr.m_ptr;
   (this->m_addr).m_addr.m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  bdSecurityID::bdSecurityID(&(this->m_addr).m_id,&(param_1->m_addr).m_id);
-  bdSecurityKey::bdSecurityKey(&(this->m_addr).m_key,&(param_1->m_addr).m_key);
-  pbVar1 = (param_1->m_qosResponse).m_addr.m_ptr;
+  bdSecurityID::bdSecurityID(&(this->m_addr).m_id,&(__that->m_addr).m_id);
+  bdSecurityKey::bdSecurityKey(&(this->m_addr).m_key,&(__that->m_addr).m_key);
+  pbVar1 = (__that->m_qosResponse).m_addr.m_ptr;
   (this->m_qosResponse).m_addr.m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  bdAddr::bdAddr(&(this->m_qosResponse).m_realAddr,&(param_1->m_qosResponse).m_realAddr);
-  (this->m_qosResponse).m_latency = (param_1->m_qosResponse).m_latency;
-  (this->m_qosResponse).m_data = (param_1->m_qosResponse).m_data;
-  (this->m_qosResponse).m_dataSize = (param_1->m_qosResponse).m_dataSize;
-  (this->m_qosResponse).m_disabled = (param_1->m_qosResponse).m_disabled;
-  (this->m_qosResponse).m_bandwidthDown = (param_1->m_qosResponse).m_bandwidthDown;
-  (this->m_qosResponse).m_bandwidthUp = (param_1->m_qosResponse).m_bandwidthUp;
-  (this->m_qosResponse).m_minLatency = (param_1->m_qosResponse).m_minLatency;
-  (this->m_qosResponse).m_numReplies = (param_1->m_qosResponse).m_numReplies;
-  uVar2 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 2);
-  uVar3 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 4);
-  uVar4 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 6);
-  *(undefined8 *)(this->m_qosResponse).m_replies = *(undefined8 *)(param_1->m_qosResponse).m_replies
-  ;
+  bdAddr::bdAddr(&(this->m_qosResponse).m_realAddr,&(__that->m_qosResponse).m_realAddr);
+  (this->m_qosResponse).m_latency = (__that->m_qosResponse).m_latency;
+  (this->m_qosResponse).m_data = (__that->m_qosResponse).m_data;
+  (this->m_qosResponse).m_dataSize = (__that->m_qosResponse).m_dataSize;
+  (this->m_qosResponse).m_disabled = (__that->m_qosResponse).m_disabled;
+  (this->m_qosResponse).m_bandwidthDown = (__that->m_qosResponse).m_bandwidthDown;
+  (this->m_qosResponse).m_bandwidthUp = (__that->m_qosResponse).m_bandwidthUp;
+  (this->m_qosResponse).m_minLatency = (__that->m_qosResponse).m_minLatency;
+  (this->m_qosResponse).m_numReplies = (__that->m_qosResponse).m_numReplies;
+  uVar2 = *(undefined8 *)((__that->m_qosResponse).m_replies + 2);
+  uVar3 = *(undefined8 *)((__that->m_qosResponse).m_replies + 4);
+  uVar4 = *(undefined8 *)((__that->m_qosResponse).m_replies + 6);
+  *(undefined8 *)(this->m_qosResponse).m_replies = *(undefined8 *)(__that->m_qosResponse).m_replies;
   *(undefined8 *)((this->m_qosResponse).m_replies + 2) = uVar2;
   *(undefined8 *)((this->m_qosResponse).m_replies + 4) = uVar3;
   *(undefined8 *)((this->m_qosResponse).m_replies + 6) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 10);
-  uVar3 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 0xc);
-  uVar4 = *(undefined8 *)((param_1->m_qosResponse).m_replies + 0xe);
+  uVar2 = *(undefined8 *)((__that->m_qosResponse).m_replies + 10);
+  uVar3 = *(undefined8 *)((__that->m_qosResponse).m_replies + 0xc);
+  uVar4 = *(undefined8 *)((__that->m_qosResponse).m_replies + 0xe);
   *(undefined8 *)((this->m_qosResponse).m_replies + 8) =
-       *(undefined8 *)((param_1->m_qosResponse).m_replies + 8);
+       *(undefined8 *)((__that->m_qosResponse).m_replies + 8);
   *(undefined8 *)((this->m_qosResponse).m_replies + 10) = uVar2;
   *(undefined8 *)((this->m_qosResponse).m_replies + 0xc) = uVar3;
   *(undefined8 *)((this->m_qosResponse).m_replies + 0xe) = uVar4;
-  (this->m_qosResponse).m_numProbesReceived = (param_1->m_qosResponse).m_numProbesReceived;
-  (this->m_qosResponse).m_numProbesExpected = (param_1->m_qosResponse).m_numProbesExpected;
-  (this->m_qosResponse).m_numRetries = (param_1->m_qosResponse).m_numRetries;
-  (this->m_qosResponse).m_failureReason = (param_1->m_qosResponse).m_failureReason;
-  this->m_payload = param_1->m_payload;
-  this->m_qosStartTime_ms = param_1->m_qosStartTime_ms;
-  this->m_qosEndTime_ms = param_1->m_qosEndTime_ms;
-  this->m_numQosProbes = param_1->m_numQosProbes;
+  (this->m_qosResponse).m_numProbesReceived = (__that->m_qosResponse).m_numProbesReceived;
+  (this->m_qosResponse).m_numProbesExpected = (__that->m_qosResponse).m_numProbesExpected;
+  (this->m_qosResponse).m_numRetries = (__that->m_qosResponse).m_numRetries;
+  (this->m_qosResponse).m_failureReason = (__that->m_qosResponse).m_failureReason;
+  this->m_payload = __that->m_payload;
+  this->m_qosStartTime_ms = __that->m_qosStartTime_ms;
+  this->m_qosEndTime_ms = __that->m_qosEndTime_ms;
+  this->m_numQosProbes = __that->m_numQosProbes;
   return this;
 }
 
 
 // 140E32F40  tQosEntry  (line unknown)
 
-tQosEntry * __thiscall tQosEntry::tQosEntry(tQosEntry *this,tQosEntry *param_1)
+tQosEntry * __thiscall tQosEntry::tQosEntry(tQosEntry *this,tQosEntry *__that)
 
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_state = param_1->m_state;
+  this->m_state = __that->m_state;
   puVar2 = &(this->m_addressesToQos).field_0x8980;
   do {
     puVar1 = puVar2 + -0x160;
@@ -1536,14 +1538,14 @@ tQosEntry * __thiscall tQosEntry::tQosEntry(tQosEntry *this,tQosEntry *param_1)
             ((list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<QosDestinationEndpoint>,100,0>_>
               *)&this->m_addressesToQos,
              (list<QosDestinationEndpoint,ntl::fixed_pool_allocator<ntl::internal::list_node<QosDestinationEndpoint>,100,0>_>
-              *)&param_1->m_addressesToQos);
-  this->m_callbackData = param_1->m_callbackData;
-  this->m_callback = param_1->m_callback;
-  this->m_DWQosTransactionId = param_1->m_DWQosTransactionId;
-  this->m_taskId = param_1->m_taskId;
-  this->m_startTime = param_1->m_startTime;
-  this->m_countSuccess = param_1->m_countSuccess;
-  this->m_countFailure = param_1->m_countFailure;
+              *)&__that->m_addressesToQos);
+  this->m_callbackData = __that->m_callbackData;
+  this->m_callback = __that->m_callback;
+  this->m_DWQosTransactionId = __that->m_DWQosTransactionId;
+  this->m_taskId = __that->m_taskId;
+  this->m_startTime = __that->m_startTime;
+  this->m_countSuccess = __that->m_countSuccess;
+  this->m_countFailure = __that->m_countFailure;
   return this;
 }
 

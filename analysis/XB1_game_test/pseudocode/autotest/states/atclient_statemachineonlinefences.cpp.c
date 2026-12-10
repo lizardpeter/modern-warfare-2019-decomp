@@ -6,14 +6,14 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineOnlineFencesEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineOnlineFencesEnter(LocalClientNum_t localClientNum)
 
 {
   GameModeType GVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   GVar1 = Com_GameMode_GetActiveGameMode();
   Live_SyncOnlineDataFence_Request(iVar2,(uint)GVar1,false);
   iVar2 = Dvar_GetInt_Internal_DebugName
@@ -32,21 +32,22 @@ void __cdecl ATClient_StateMachineOnlineFencesEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineOnlineFencesTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineOnlineFencesTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   GameModeType GVar1;
   ODSFState OVar2;
   int iVar3;
   
-  *param_2 = 0xfffffffe;
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+  *outNewState = 0xfffffffe;
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
   GVar1 = Com_GameMode_GetActiveGameMode();
   OVar2 = Live_SyncOnlineDataFence_GetState(iVar3,(uint)GVar1);
   if (OVar2 == SUCCESS) {
     iVar3 = Sys_Milliseconds();
     if (s_timestampBeforeTransitionAllowed <= iVar3) {
-      *param_2 = 1;
+      *outNewState = 1;
       return true;
     }
   }

@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __cdecl
-hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new(ulong64 param_1)
+hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -17,8 +17,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new(u
   }
                     /* WARNING: Could not recover jumptable at 0x000142bd562e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -27,10 +26,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new(u
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -39,7 +38,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __cdecl
-hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new(ulong64 param_1)
+hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -51,8 +50,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new(ul
   }
                     /* WARNING: Could not recover jumptable at 0x000142bd567e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -61,10 +59,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new(ul
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -73,7 +71,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __cdecl
-hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new(ulong64 param_1)
+hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -85,8 +83,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new(ul
   }
                     /* WARNING: Could not recover jumptable at 0x000142bd56ce. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -95,10 +92,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new(ul
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -106,7 +103,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -119,17 +116,17 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delet
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -139,7 +136,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delet
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -152,17 +149,17 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -172,7 +169,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -185,17 +182,17 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_delete
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -205,7 +202,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_delete
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -221,7 +218,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_new__
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -237,7 +234,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_new__
 
 void * __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new__
-          (ulong64 param_1,void *param_2)
+          (ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -253,7 +250,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_new__
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -268,7 +265,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::operator_delet
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -283,7 +280,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::operator_delete
 
 void __cdecl
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::operator_delete__
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -300,15 +297,15 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>
           (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,
-          hkStringMapOperations param_1)
+          hkStringMapOperations ops)
 
 {
-  Elem *pEVar1;
+  Elem *dst;
   
-  pEVar1 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,0x10);
-  this->m_elem = pEVar1;
-  hkString::memSet(pEVar1,0xff,0x180);
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,0x10);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,0x180);
   this->m_numElems = 0;
   this->m_hashMod = 0xf;
   return this;
@@ -321,16 +318,16 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>
           (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,
-          hkStringMapOperations param_1)
+          hkStringMapOperations ops)
 
 {
   hkMemoryAllocator *this_00;
-  Elem *pEVar1;
+  Elem *dst;
   
   this_00 = hkMemHeapAllocator();
-  pEVar1 = hkMemoryAllocator::blockAlloc2(this_00,0x18,0x10);
-  this->m_elem = pEVar1;
-  hkString::memSet(pEVar1,0xff,0x180);
+  dst = hkMemoryAllocator::blockAlloc2(this_00,0x18,0x10);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,0x180);
   this->m_numElems = 0;
   this->m_hashMod = 0xf;
   return this;
@@ -343,15 +340,15 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>
           (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,
-          hkStringMapOperations param_1)
+          hkStringMapOperations ops)
 
 {
-  Elem *pEVar1;
+  Elem *dst;
   
-  pEVar1 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,0x10);
-  this->m_elem = pEVar1;
-  hkString::memSet(pEVar1,0xff,0x180);
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,0x10);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,0x180);
   this->m_numElems = 0;
   this->m_hashMod = 0xf;
   return this;
@@ -486,14 +483,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getIterator
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::hasKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   return uVar1;
 }
 
@@ -502,14 +499,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::hasKey
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::hasKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   return uVar1;
 }
 
@@ -518,14 +515,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::hasKey
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::hasKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   return uVar1;
 }
 
@@ -534,10 +531,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::hasKey
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].key;
+  return this->m_elem[(int)it].key;
 }
 
 
@@ -545,10 +542,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getKey
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].key;
+  return this->m_elem[(int)it].key;
 }
 
 
@@ -556,10 +553,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].key;
+  return this->m_elem[(int)it].key;
 }
 
 
@@ -567,10 +564,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getKey
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].value;
+  return this->m_elem[(int)it].value;
 }
 
 
@@ -578,10 +575,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getValue
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].value;
+  return this->m_elem[(int)it].value;
 }
 
 
@@ -589,10 +586,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it)
 
 {
-  return this->m_elem[(int)param_1].value;
+  return this->m_elem[(int)it].value;
 }
 
 
@@ -633,11 +630,11 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getSize
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::setValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it,
+          ulong64 val)
 
 {
-  this->m_elem[(int)param_1].value = param_2;
+  this->m_elem[(int)it].value = val;
   return;
 }
 
@@ -646,11 +643,11 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::setValue
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::setValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it,
+          ulong64 val)
 
 {
-  this->m_elem[(int)param_1].value = param_2;
+  this->m_elem[(int)it].value = val;
   return;
 }
 
@@ -659,11 +656,11 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::setValue
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::setValue
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it,
+          ulong64 val)
 
 {
-  this->m_elem[(int)param_1].value = param_2;
+  this->m_elem[(int)it].value = val;
   return;
 }
 
@@ -672,14 +669,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::setValue
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getNext
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Elem *pEVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pEVar3 = this->m_elem + lVar2;
@@ -698,14 +695,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getNext
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Elem *pEVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pEVar3 = this->m_elem + lVar2;
@@ -724,14 +721,14 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getNext
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Elem *pEVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pEVar3 = this->m_elem + lVar2;
@@ -750,10 +747,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getNext
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::isValid
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it)
 
 {
-  return (uint)((int)param_1 <= this->m_hashMod);
+  return (uint)((int)it <= this->m_hashMod);
 }
 
 
@@ -761,10 +758,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::isValid
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it)
 
 {
-  return (uint)((int)param_1 <= this->m_hashMod);
+  return (uint)((int)it <= this->m_hashMod);
 }
 
 
@@ -772,10 +769,10 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::isValid
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it)
 
 {
-  return (uint)((int)param_1 <= this->m_hashMod);
+  return (uint)((int)it <= this->m_hashMod);
 }
 
 
@@ -783,8 +780,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::isValid
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::insert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key,
+          ulong64 val)
 
 {
   uint uVar1;
@@ -794,7 +791,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::insert
   ulonglong uVar5;
   int iVar6;
   
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   iVar6 = this->m_numElems;
   iVar2 = this->m_hashMod;
   uVar4 = (ulonglong)uVar1;
@@ -809,7 +806,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::insert
   if (pEVar3[uVar5].hash != 0xffffffffffffffff) {
     do {
       if (pEVar3[uVar5].hash == uVar4) {
-        iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[uVar5].key);
+        iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[uVar5].key);
         if (iVar2 == 0) goto LAB_142bd678c;
         pEVar3 = this->m_elem;
       }
@@ -820,8 +817,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::insert
   this->m_numElems = iVar2 + 1;
 LAB_142bd678c:
   this->m_elem[uVar5].hash = uVar4;
-  this->m_elem[uVar5].key = param_1;
-  this->m_elem[uVar5].value = param_2;
+  this->m_elem[uVar5].key = key;
+  this->m_elem[uVar5].value = val;
   return (uint)(iVar6 != this->m_numElems);
 }
 
@@ -830,8 +827,8 @@ LAB_142bd678c:
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key,
+          ulong64 val)
 
 {
   uint uVar1;
@@ -841,7 +838,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
   ulonglong uVar5;
   int iVar6;
   
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   iVar6 = this->m_numElems;
   iVar2 = this->m_hashMod;
   uVar4 = (ulonglong)uVar1;
@@ -856,7 +853,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
   if (pEVar3[uVar5].hash != 0xffffffffffffffff) {
     do {
       if (pEVar3[uVar5].hash == uVar4) {
-        iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[uVar5].key);
+        iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[uVar5].key);
         if (iVar2 == 0) goto LAB_142bd68bc;
         pEVar3 = this->m_elem;
       }
@@ -867,8 +864,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
   this->m_numElems = iVar2 + 1;
 LAB_142bd68bc:
   this->m_elem[uVar5].hash = uVar4;
-  this->m_elem[uVar5].key = param_1;
-  this->m_elem[uVar5].value = param_2;
+  this->m_elem[uVar5].key = key;
+  this->m_elem[uVar5].value = val;
   return (uint)(iVar6 != this->m_numElems);
 }
 
@@ -877,8 +874,8 @@ LAB_142bd68bc:
 
 uint __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::insert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key,
+          ulong64 val)
 
 {
   uint uVar1;
@@ -888,7 +885,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::insert
   ulonglong uVar5;
   int iVar6;
   
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   iVar6 = this->m_numElems;
   iVar2 = this->m_hashMod;
   uVar4 = (ulonglong)uVar1;
@@ -903,7 +900,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::insert
   if (pEVar3[uVar5].hash != 0xffffffffffffffff) {
     do {
       if (pEVar3[uVar5].hash == uVar4) {
-        iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[uVar5].key);
+        iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[uVar5].key);
         if (iVar2 == 0) goto LAB_142bd69ec;
         pEVar3 = this->m_elem;
       }
@@ -914,8 +911,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::insert
   this->m_numElems = iVar2 + 1;
 LAB_142bd69ec:
   this->m_elem[uVar5].hash = uVar4;
-  this->m_elem[uVar5].key = param_1;
-  this->m_elem[uVar5].value = param_2;
+  this->m_elem[uVar5].key = key;
+  this->m_elem[uVar5].value = val;
   return (uint)(iVar6 != this->m_numElems);
 }
 
@@ -924,7 +921,7 @@ LAB_142bd69ec:
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key)
 
 {
   Elem *pEVar1;
@@ -933,7 +930,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findKey
   int iVar4;
   Dummy *pDVar5;
   
-  uVar3 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar3 = hkHash::computeFNV1Hash32((char *)key);
   iVar4 = this->m_hashMod;
   pEVar1 = this->m_elem;
   pDVar5 = (Dummy *)((longlong)iVar4 & (ulonglong)uVar3);
@@ -943,7 +940,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findKey
       return (Dummy *)(longlong)(iVar4 + 1);
     }
     if ((pEVar1[(longlong)pDVar5].hash == (ulonglong)uVar3) &&
-       (iVar4 = hkString::strCmp((char *)param_1,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
+       (iVar4 = hkString::strCmp((char *)key,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
     break;
     iVar4 = this->m_hashMod;
     pEVar1 = this->m_elem;
@@ -958,7 +955,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findKey
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key)
 
 {
   Elem *pEVar1;
@@ -967,7 +964,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
   int iVar4;
   Dummy *pDVar5;
   
-  uVar3 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar3 = hkHash::computeFNV1Hash32((char *)key);
   iVar4 = this->m_hashMod;
   pEVar1 = this->m_elem;
   pDVar5 = (Dummy *)((longlong)iVar4 & (ulonglong)uVar3);
@@ -977,7 +974,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
       return (Dummy *)(longlong)(iVar4 + 1);
     }
     if ((pEVar1[(longlong)pDVar5].hash == (ulonglong)uVar3) &&
-       (iVar4 = hkString::strCmp((char *)param_1,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
+       (iVar4 = hkString::strCmp((char *)key,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
     break;
     iVar4 = this->m_hashMod;
     pEVar1 = this->m_elem;
@@ -992,7 +989,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key)
 
 {
   Elem *pEVar1;
@@ -1001,7 +998,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findKey
   int iVar4;
   Dummy *pDVar5;
   
-  uVar3 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar3 = hkHash::computeFNV1Hash32((char *)key);
   iVar4 = this->m_hashMod;
   pEVar1 = this->m_elem;
   pDVar5 = (Dummy *)((longlong)iVar4 & (ulonglong)uVar3);
@@ -1011,7 +1008,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findKey
       return (Dummy *)(longlong)(iVar4 + 1);
     }
     if ((pEVar1[(longlong)pDVar5].hash == (ulonglong)uVar3) &&
-       (iVar4 = hkString::strCmp((char *)param_1,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
+       (iVar4 = hkString::strCmp((char *)key,(char *)pEVar1[(longlong)pDVar5].key), iVar4 == 0))
     break;
     iVar4 = this->m_hashMod;
     pEVar1 = this->m_elem;
@@ -1026,8 +1023,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findKey
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findOrInsertKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key,
+          ulong64 value)
 
 {
   uint uVar1;
@@ -1039,18 +1036,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findOrInsertKe
   if (this->m_hashMod < this->m_numElems * 2) {
     resizeTable(this,this->m_hashMod * 2 + 2);
   }
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   pEVar3 = this->m_elem;
   uVar5 = (ulonglong)uVar1;
   pDVar4 = (Dummy *)((longlong)this->m_hashMod & uVar5);
   while ((pEVar3[(longlong)pDVar4].hash != uVar5 ||
-         (iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0
-         ))) {
+         (iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0)))
+  {
     pEVar3 = this->m_elem;
     if (pEVar3[(longlong)pDVar4].hash == 0xffffffffffffffff) {
       pEVar3[(longlong)pDVar4].hash = uVar5;
-      this->m_elem[(longlong)pDVar4].key = param_1;
-      this->m_elem[(longlong)pDVar4].value = param_2;
+      this->m_elem[(longlong)pDVar4].key = key;
+      this->m_elem[(longlong)pDVar4].value = value;
       this->m_numElems = this->m_numElems + 1;
       return pDVar4;
     }
@@ -1064,8 +1061,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::findOrInsertKe
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findOrInsertKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key,
+          ulong64 value)
 
 {
   uint uVar1;
@@ -1077,18 +1074,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findOrInsertKey
   if (this->m_hashMod < this->m_numElems * 2) {
     resizeTable(this,this->m_hashMod * 2 + 2);
   }
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   pEVar3 = this->m_elem;
   uVar5 = (ulonglong)uVar1;
   pDVar4 = (Dummy *)((longlong)this->m_hashMod & uVar5);
   while ((pEVar3[(longlong)pDVar4].hash != uVar5 ||
-         (iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0
-         ))) {
+         (iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0)))
+  {
     pEVar3 = this->m_elem;
     if (pEVar3[(longlong)pDVar4].hash == 0xffffffffffffffff) {
       pEVar3[(longlong)pDVar4].hash = uVar5;
-      this->m_elem[(longlong)pDVar4].key = param_1;
-      this->m_elem[(longlong)pDVar4].value = param_2;
+      this->m_elem[(longlong)pDVar4].key = key;
+      this->m_elem[(longlong)pDVar4].value = value;
       this->m_numElems = this->m_numElems + 1;
       return pDVar4;
     }
@@ -1102,8 +1099,8 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findOrInsertKey
 
 Dummy * __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findOrInsertKey
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key,
+          ulong64 value)
 
 {
   uint uVar1;
@@ -1115,18 +1112,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findOrInsertKey
   if (this->m_hashMod < this->m_numElems * 2) {
     resizeTable(this,this->m_hashMod * 2 + 2);
   }
-  uVar1 = hkHash::computeFNV1Hash32((char *)param_1);
+  uVar1 = hkHash::computeFNV1Hash32((char *)key);
   pEVar3 = this->m_elem;
   uVar5 = (ulonglong)uVar1;
   pDVar4 = (Dummy *)((longlong)this->m_hashMod & uVar5);
   while ((pEVar3[(longlong)pDVar4].hash != uVar5 ||
-         (iVar2 = hkString::strCmp((char *)param_1,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0
-         ))) {
+         (iVar2 = hkString::strCmp((char *)key,(char *)pEVar3[(longlong)pDVar4].key), iVar2 != 0)))
+  {
     pEVar3 = this->m_elem;
     if (pEVar3[(longlong)pDVar4].hash == 0xffffffffffffffff) {
       pEVar3[(longlong)pDVar4].hash = uVar5;
-      this->m_elem[(longlong)pDVar4].key = param_1;
-      this->m_elem[(longlong)pDVar4].value = param_2;
+      this->m_elem[(longlong)pDVar4].key = key;
+      this->m_elem[(longlong)pDVar4].value = value;
       this->m_numElems = this->m_numElems + 1;
       return pDVar4;
     }
@@ -1140,26 +1137,26 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::findOrInsertKey
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::get
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1,
-          ulong64 *param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key,
+          ulong64 *out)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
-  ulong64 uVar3;
+  Dummy *it;
+  ulong64 uVar2;
   ulong64 *in_R9;
   
-  pDVar2 = findKey(this,(ulong64)param_2);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,(ulong64)out);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)key = 0x80040200;
   }
   else {
-    uVar3 = getValue(this,pDVar2);
-    *in_R9 = uVar3;
-    *(undefined4 *)param_1 = 0;
+    uVar2 = getValue(this,it);
+    *in_R9 = uVar2;
+    *(undefined4 *)key = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)key;
 }
 
 
@@ -1167,26 +1164,26 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::get
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::get
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1,
-          ulong64 *param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key,
+          ulong64 *out)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
-  ulong64 uVar3;
+  Dummy *it;
+  ulong64 uVar2;
   ulong64 *in_R9;
   
-  pDVar2 = findKey(this,(ulong64)param_2);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,(ulong64)out);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)key = 0x80040200;
   }
   else {
-    uVar3 = getValue(this,pDVar2);
-    *in_R9 = uVar3;
-    *(undefined4 *)param_1 = 0;
+    uVar2 = getValue(this,it);
+    *in_R9 = uVar2;
+    *(undefined4 *)key = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)key;
 }
 
 
@@ -1194,26 +1191,26 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::get
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::get
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1,
-          ulong64 *param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key,
+          ulong64 *out)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
-  ulong64 uVar3;
+  Dummy *it;
+  ulong64 uVar2;
   ulong64 *in_R9;
   
-  pDVar2 = findKey(this,(ulong64)param_2);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,(ulong64)out);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)key = 0x80040200;
   }
   else {
-    uVar3 = getValue(this,pDVar2);
-    *in_R9 = uVar3;
-    *(undefined4 *)param_1 = 0;
+    uVar2 = getValue(this,it);
+    *in_R9 = uVar2;
+    *(undefined4 *)key = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)key;
 }
 
 
@@ -1221,22 +1218,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::get
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getOrInsert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key,
+          ulong64 ifNotFound)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    insert(this,param_1,param_2);
+    insert(this,key,ifNotFound);
   }
   else {
-    param_2 = getValue(this,pDVar2);
+    ifNotFound = getValue(this,it);
   }
-  return param_2;
+  return ifNotFound;
 }
 
 
@@ -1244,22 +1241,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getOrInsert
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getOrInsert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key,
+          ulong64 ifNotFound)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    insert(this,param_1,param_2);
+    insert(this,key,ifNotFound);
   }
   else {
-    param_2 = getValue(this,pDVar2);
+    ifNotFound = getValue(this,it);
   }
-  return param_2;
+  return ifNotFound;
 }
 
 
@@ -1267,22 +1264,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getOrInsert
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getOrInsert
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key,
+          ulong64 ifNotFound)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   
-  pDVar2 = findKey(this,param_1);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,key);
+  uVar1 = isValid(this,it);
   if (uVar1 == 0) {
-    insert(this,param_1,param_2);
+    insert(this,key,ifNotFound);
   }
   else {
-    param_2 = getValue(this,pDVar2);
+    ifNotFound = getValue(this,it);
   }
-  return param_2;
+  return ifNotFound;
 }
 
 
@@ -1290,15 +1287,15 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getOrInsert
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getWithDefault
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key,
+          ulong64 def)
 
 {
   undefined1 local_res18 [8];
   ulong64 local_res20;
   
-  local_res20 = param_2;
-  get(this,(ulong64)local_res18,(ulong64 *)param_1);
+  local_res20 = def;
+  get(this,(ulong64)local_res18,(ulong64 *)key);
   return local_res20;
 }
 
@@ -1307,15 +1304,15 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::getWithDefault
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key,
+          ulong64 def)
 
 {
   undefined1 local_res18 [8];
   ulong64 local_res20;
   
-  local_res20 = param_2;
-  get(this,(ulong64)local_res18,(ulong64 *)param_1);
+  local_res20 = def;
+  get(this,(ulong64)local_res18,(ulong64 *)key);
   return local_res20;
 }
 
@@ -1324,15 +1321,15 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
 
 ulong64 __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getWithDefault
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1,
-          ulong64 param_2)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key,
+          ulong64 def)
 
 {
   undefined1 local_res18 [8];
   ulong64 local_res20;
   
-  local_res20 = param_2;
-  get(this,(ulong64)local_res18,(ulong64 *)param_1);
+  local_res20 = def;
+  get(this,(ulong64)local_res18,(ulong64 *)key);
   return local_res20;
 }
 
@@ -1341,7 +1338,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getWithDefault
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,Dummy *it)
 
 {
   ulong64 uVar1;
@@ -1353,30 +1350,30 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::remove
   Elem *pEVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(longlong)param_1].hash = 0xffffffffffffffff;
+  this->m_elem[(longlong)it].hash = 0xffffffffffffffff;
   uVar6 = (ulonglong)this->m_hashMod;
   pEVar7 = this->m_elem;
-  uVar4 = (ulonglong)(param_1 + uVar6) & uVar6;
+  uVar4 = (ulonglong)(it + uVar6) & uVar6;
   uVar1 = pEVar7[uVar4].hash;
   while (uVar1 != 0xffffffffffffffff) {
     uVar4 = uVar4 + uVar6 & uVar6;
     uVar1 = pEVar7[uVar4].hash;
   }
   pDVar3 = (Dummy *)(uVar4 + 1 & uVar6);
-  pDVar5 = (Dummy *)((ulonglong)(param_1 + 1) & uVar6);
+  pDVar5 = (Dummy *)((ulonglong)(it + 1) & uVar6);
   uVar1 = pEVar7[(longlong)pDVar5].hash;
   while (uVar1 != 0xffffffffffffffff) {
     pDVar2 = (Dummy *)((longlong)(int)uVar6 & pEVar7[(longlong)pDVar5].hash);
-    if ((((pDVar5 < pDVar3) || (pDVar2 <= param_1)) &&
-        ((param_1 <= pDVar5 || ((pDVar2 <= param_1 && (pDVar5 < pDVar2)))))) &&
-       ((pDVar2 <= param_1 || (pDVar3 <= pDVar2)))) {
-      pEVar7[(longlong)param_1].hash = pEVar7[(longlong)pDVar5].hash;
-      this->m_elem[(longlong)param_1].key = this->m_elem[(longlong)pDVar5].key;
-      this->m_elem[(longlong)param_1].value = this->m_elem[(longlong)pDVar5].value;
+    if ((((pDVar5 < pDVar3) || (pDVar2 <= it)) &&
+        ((it <= pDVar5 || ((pDVar2 <= it && (pDVar5 < pDVar2)))))) &&
+       ((pDVar2 <= it || (pDVar3 <= pDVar2)))) {
+      pEVar7[(longlong)it].hash = pEVar7[(longlong)pDVar5].hash;
+      this->m_elem[(longlong)it].key = this->m_elem[(longlong)pDVar5].key;
+      this->m_elem[(longlong)it].value = this->m_elem[(longlong)pDVar5].value;
       this->m_elem[(longlong)pDVar5].hash = 0xffffffffffffffff;
       uVar6 = (ulonglong)(uint)this->m_hashMod;
       pEVar7 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     pDVar5 = (Dummy *)((ulonglong)(pDVar5 + 1) & (longlong)(int)uVar6);
     uVar1 = pEVar7[(longlong)pDVar5].hash;
@@ -1389,7 +1386,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::remove
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,Dummy *it)
 
 {
   ulong64 uVar1;
@@ -1401,30 +1398,30 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::remove
   Elem *pEVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(longlong)param_1].hash = 0xffffffffffffffff;
+  this->m_elem[(longlong)it].hash = 0xffffffffffffffff;
   uVar6 = (ulonglong)this->m_hashMod;
   pEVar7 = this->m_elem;
-  uVar4 = (ulonglong)(param_1 + uVar6) & uVar6;
+  uVar4 = (ulonglong)(it + uVar6) & uVar6;
   uVar1 = pEVar7[uVar4].hash;
   while (uVar1 != 0xffffffffffffffff) {
     uVar4 = uVar4 + uVar6 & uVar6;
     uVar1 = pEVar7[uVar4].hash;
   }
   pDVar3 = (Dummy *)(uVar4 + 1 & uVar6);
-  pDVar5 = (Dummy *)((ulonglong)(param_1 + 1) & uVar6);
+  pDVar5 = (Dummy *)((ulonglong)(it + 1) & uVar6);
   uVar1 = pEVar7[(longlong)pDVar5].hash;
   while (uVar1 != 0xffffffffffffffff) {
     pDVar2 = (Dummy *)((longlong)(int)uVar6 & pEVar7[(longlong)pDVar5].hash);
-    if ((((pDVar5 < pDVar3) || (pDVar2 <= param_1)) &&
-        ((param_1 <= pDVar5 || ((pDVar2 <= param_1 && (pDVar5 < pDVar2)))))) &&
-       ((pDVar2 <= param_1 || (pDVar3 <= pDVar2)))) {
-      pEVar7[(longlong)param_1].hash = pEVar7[(longlong)pDVar5].hash;
-      this->m_elem[(longlong)param_1].key = this->m_elem[(longlong)pDVar5].key;
-      this->m_elem[(longlong)param_1].value = this->m_elem[(longlong)pDVar5].value;
+    if ((((pDVar5 < pDVar3) || (pDVar2 <= it)) &&
+        ((it <= pDVar5 || ((pDVar2 <= it && (pDVar5 < pDVar2)))))) &&
+       ((pDVar2 <= it || (pDVar3 <= pDVar2)))) {
+      pEVar7[(longlong)it].hash = pEVar7[(longlong)pDVar5].hash;
+      this->m_elem[(longlong)it].key = this->m_elem[(longlong)pDVar5].key;
+      this->m_elem[(longlong)it].value = this->m_elem[(longlong)pDVar5].value;
       this->m_elem[(longlong)pDVar5].hash = 0xffffffffffffffff;
       uVar6 = (ulonglong)(uint)this->m_hashMod;
       pEVar7 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     pDVar5 = (Dummy *)((ulonglong)(pDVar5 + 1) & (longlong)(int)uVar6);
     uVar1 = pEVar7[(longlong)pDVar5].hash;
@@ -1437,7 +1434,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::remove
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,Dummy *it)
 
 {
   ulong64 uVar1;
@@ -1449,30 +1446,30 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::remove
   Elem *pEVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(longlong)param_1].hash = 0xffffffffffffffff;
+  this->m_elem[(longlong)it].hash = 0xffffffffffffffff;
   uVar6 = (ulonglong)this->m_hashMod;
   pEVar7 = this->m_elem;
-  uVar4 = (ulonglong)(param_1 + uVar6) & uVar6;
+  uVar4 = (ulonglong)(it + uVar6) & uVar6;
   uVar1 = pEVar7[uVar4].hash;
   while (uVar1 != 0xffffffffffffffff) {
     uVar4 = uVar4 + uVar6 & uVar6;
     uVar1 = pEVar7[uVar4].hash;
   }
   pDVar3 = (Dummy *)(uVar4 + 1 & uVar6);
-  pDVar5 = (Dummy *)((ulonglong)(param_1 + 1) & uVar6);
+  pDVar5 = (Dummy *)((ulonglong)(it + 1) & uVar6);
   uVar1 = pEVar7[(longlong)pDVar5].hash;
   while (uVar1 != 0xffffffffffffffff) {
     pDVar2 = (Dummy *)((longlong)(int)uVar6 & pEVar7[(longlong)pDVar5].hash);
-    if ((((pDVar5 < pDVar3) || (pDVar2 <= param_1)) &&
-        ((param_1 <= pDVar5 || ((pDVar2 <= param_1 && (pDVar5 < pDVar2)))))) &&
-       ((pDVar2 <= param_1 || (pDVar3 <= pDVar2)))) {
-      pEVar7[(longlong)param_1].hash = pEVar7[(longlong)pDVar5].hash;
-      this->m_elem[(longlong)param_1].key = this->m_elem[(longlong)pDVar5].key;
-      this->m_elem[(longlong)param_1].value = this->m_elem[(longlong)pDVar5].value;
+    if ((((pDVar5 < pDVar3) || (pDVar2 <= it)) &&
+        ((it <= pDVar5 || ((pDVar2 <= it && (pDVar5 < pDVar2)))))) &&
+       ((pDVar2 <= it || (pDVar3 <= pDVar2)))) {
+      pEVar7[(longlong)it].hash = pEVar7[(longlong)pDVar5].hash;
+      this->m_elem[(longlong)it].key = this->m_elem[(longlong)pDVar5].key;
+      this->m_elem[(longlong)it].value = this->m_elem[(longlong)pDVar5].value;
       this->m_elem[(longlong)pDVar5].hash = 0xffffffffffffffff;
       uVar6 = (ulonglong)(uint)this->m_hashMod;
       pEVar7 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     pDVar5 = (Dummy *)((ulonglong)(pDVar5 + 1) & (longlong)(int)uVar6);
     uVar1 = pEVar7[(longlong)pDVar5].hash;
@@ -1485,22 +1482,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::remove
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   ulong64 in_R8;
   
-  pDVar2 = findKey(this,in_R8);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,in_R8);
+  uVar1 = isValid(this,it);
   if (uVar1 != 0) {
-    remove(this,pDVar2);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    remove(this,it);
+    *(undefined4 *)key = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1508,22 +1505,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::remove
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   ulong64 in_R8;
   
-  pDVar2 = findKey(this,in_R8);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,in_R8);
+  uVar1 = isValid(this,it);
   if (uVar1 != 0) {
-    remove(this,pDVar2);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    remove(this,it);
+    *(undefined4 *)key = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1531,22 +1528,22 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::remove
 
 hkResult __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::remove
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,ulong64 key)
 
 {
   uint uVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   ulong64 in_R8;
   
-  pDVar2 = findKey(this,in_R8);
-  uVar1 = isValid(this,pDVar2);
+  it = findKey(this,in_R8);
+  uVar1 = isValid(this,it);
   if (uVar1 != 0) {
-    remove(this,pDVar2);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    remove(this,it);
+    *(undefined4 *)key = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1554,36 +1551,36 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::remove
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::resizeTable
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,int newcap)
 
 {
-  Elem *pEVar1;
-  Elem *pEVar2;
-  ulong64 *puVar3;
-  longlong lVar4;
-  int iVar5;
+  Elem *p;
+  Elem *dst;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num;
   
-  pEVar1 = this->m_elem;
-  iVar5 = this->m_hashMod + 1;
-  pEVar2 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,param_1);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,param_1 * 0x18);
+  p = this->m_elem;
+  num = this->m_hashMod + 1;
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,newcap);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,newcap * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = param_1 + -1;
-  lVar4 = (longlong)iVar5;
-  if (0 < iVar5) {
-    puVar3 = &pEVar1->key;
+  this->m_hashMod = newcap + -1;
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar3 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar3,puVar3[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar3 = puVar3 + 3;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  hkMemoryAllocator::blockFree2
-            ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,pEVar1,0x18,iVar5);
+  hkMemoryAllocator::blockFree2((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,p,0x18,num)
+  ;
   return;
 }
 
@@ -1592,36 +1589,36 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::resizeTable
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::resizeTable
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,int newcap)
 
 {
-  Elem *pEVar1;
+  Elem *p;
   hkMemoryAllocator *this_00;
-  Elem *pEVar2;
-  ulong64 *puVar3;
-  longlong lVar4;
-  int iVar5;
+  Elem *dst;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num;
   
-  pEVar1 = this->m_elem;
-  iVar5 = this->m_hashMod + 1;
+  p = this->m_elem;
+  num = this->m_hashMod + 1;
   this_00 = hkMemHeapAllocator();
-  pEVar2 = hkMemoryAllocator::blockAlloc2(this_00,0x18,param_1);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,param_1 * 0x18);
+  dst = hkMemoryAllocator::blockAlloc2(this_00,0x18,newcap);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,newcap * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = param_1 + -1;
-  lVar4 = (longlong)iVar5;
-  if (0 < iVar5) {
-    puVar3 = &pEVar1->key;
+  this->m_hashMod = newcap + -1;
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar3 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar3,puVar3[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar3 = puVar3 + 3;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  hkMemoryAllocator::blockFree2(this_00,pEVar1,0x18,iVar5);
+  hkMemoryAllocator::blockFree2(this_00,p,0x18,num);
   return;
 }
 
@@ -1630,36 +1627,35 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::resizeTable
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::resizeTable
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,int newcap)
 
 {
-  Elem *pEVar1;
-  Elem *pEVar2;
-  ulong64 *puVar3;
-  longlong lVar4;
-  int iVar5;
+  Elem *p;
+  Elem *dst;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num;
   
-  pEVar1 = this->m_elem;
-  iVar5 = this->m_hashMod + 1;
-  pEVar2 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,param_1);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,param_1 * 0x18);
+  p = this->m_elem;
+  num = this->m_hashMod + 1;
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,newcap);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,newcap * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = param_1 + -1;
-  lVar4 = (longlong)iVar5;
-  if (0 < iVar5) {
-    puVar3 = &pEVar1->key;
+  this->m_hashMod = newcap + -1;
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar3 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar3,puVar3[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar3 = puVar3 + 3;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  hkMemoryAllocator::blockFree2
-            ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pEVar1,0x18,iVar5);
+  hkMemoryAllocator::blockFree2((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,p,0x18,num);
   return;
 }
 
@@ -1672,40 +1668,40 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::isOk
 
 {
   ulonglong uVar1;
-  char *pcVar2;
-  int iVar3;
+  char *a;
+  int iVar2;
   undefined1 *in_RDX;
-  ulonglong uVar4;
-  int iVar5;
-  longlong lVar6;
+  ulonglong uVar3;
+  int iVar4;
+  longlong lVar5;
   
-  iVar5 = 0;
-  iVar3 = this->m_hashMod;
-  if (iVar3 < 0) {
+  iVar4 = 0;
+  iVar2 = this->m_hashMod;
+  if (iVar2 < 0) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
-  lVar6 = 0;
+  lVar5 = 0;
 LAB_142bd6aa3:
-  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar6);
+  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar5);
   if (uVar1 != 0xffffffffffffffff) {
-    pcVar2 = *(char **)((longlong)&this->m_elem->key + lVar6);
-    uVar4 = (longlong)iVar3 & uVar1;
+    a = *(char **)((longlong)&this->m_elem->key + lVar5);
+    uVar3 = (longlong)iVar2 & uVar1;
     do {
-      if (this->m_elem[uVar4].hash == uVar1) {
-        iVar3 = hkString::strCmp(pcVar2,(char *)this->m_elem[uVar4].key);
-        if (iVar3 == 0) goto LAB_142bd6ae7;
+      if (this->m_elem[uVar3].hash == uVar1) {
+        iVar2 = hkString::strCmp(a,(char *)this->m_elem[uVar3].key);
+        if (iVar2 == 0) goto LAB_142bd6ae7;
       }
-      uVar4 = uVar4 + 1 & (longlong)this->m_hashMod;
+      uVar3 = uVar3 + 1 & (longlong)this->m_hashMod;
     } while( true );
   }
   goto LAB_142bd6aea;
 LAB_142bd6ae7:
-  iVar3 = this->m_hashMod;
+  iVar2 = this->m_hashMod;
 LAB_142bd6aea:
-  iVar5 = iVar5 + 1;
-  lVar6 = lVar6 + 0x18;
-  if (iVar3 < iVar5) {
+  iVar4 = iVar4 + 1;
+  lVar5 = lVar5 + 0x18;
+  if (iVar2 < iVar4) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
@@ -1721,40 +1717,40 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isOk
 
 {
   ulonglong uVar1;
-  char *pcVar2;
-  int iVar3;
+  char *a;
+  int iVar2;
   undefined1 *in_RDX;
-  ulonglong uVar4;
-  int iVar5;
-  longlong lVar6;
+  ulonglong uVar3;
+  int iVar4;
+  longlong lVar5;
   
-  iVar5 = 0;
-  iVar3 = this->m_hashMod;
-  if (iVar3 < 0) {
+  iVar4 = 0;
+  iVar2 = this->m_hashMod;
+  if (iVar2 < 0) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
-  lVar6 = 0;
+  lVar5 = 0;
 LAB_142bd6b93:
-  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar6);
+  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar5);
   if (uVar1 != 0xffffffffffffffff) {
-    pcVar2 = *(char **)((longlong)&this->m_elem->key + lVar6);
-    uVar4 = (longlong)iVar3 & uVar1;
+    a = *(char **)((longlong)&this->m_elem->key + lVar5);
+    uVar3 = (longlong)iVar2 & uVar1;
     do {
-      if (this->m_elem[uVar4].hash == uVar1) {
-        iVar3 = hkString::strCmp(pcVar2,(char *)this->m_elem[uVar4].key);
-        if (iVar3 == 0) goto LAB_142bd6bd7;
+      if (this->m_elem[uVar3].hash == uVar1) {
+        iVar2 = hkString::strCmp(a,(char *)this->m_elem[uVar3].key);
+        if (iVar2 == 0) goto LAB_142bd6bd7;
       }
-      uVar4 = uVar4 + 1 & (longlong)this->m_hashMod;
+      uVar3 = uVar3 + 1 & (longlong)this->m_hashMod;
     } while( true );
   }
   goto LAB_142bd6bda;
 LAB_142bd6bd7:
-  iVar3 = this->m_hashMod;
+  iVar2 = this->m_hashMod;
 LAB_142bd6bda:
-  iVar5 = iVar5 + 1;
-  lVar6 = lVar6 + 0x18;
-  if (iVar3 < iVar5) {
+  iVar4 = iVar4 + 1;
+  lVar5 = lVar5 + 0x18;
+  if (iVar2 < iVar4) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
@@ -1770,40 +1766,40 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::isOk
 
 {
   ulonglong uVar1;
-  char *pcVar2;
-  int iVar3;
+  char *a;
+  int iVar2;
   undefined1 *in_RDX;
-  ulonglong uVar4;
-  int iVar5;
-  longlong lVar6;
+  ulonglong uVar3;
+  int iVar4;
+  longlong lVar5;
   
-  iVar5 = 0;
-  iVar3 = this->m_hashMod;
-  if (iVar3 < 0) {
+  iVar4 = 0;
+  iVar2 = this->m_hashMod;
+  if (iVar2 < 0) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
-  lVar6 = 0;
+  lVar5 = 0;
 LAB_142bd6c83:
-  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar6);
+  uVar1 = *(ulonglong *)((longlong)&this->m_elem->hash + lVar5);
   if (uVar1 != 0xffffffffffffffff) {
-    pcVar2 = *(char **)((longlong)&this->m_elem->key + lVar6);
-    uVar4 = (longlong)iVar3 & uVar1;
+    a = *(char **)((longlong)&this->m_elem->key + lVar5);
+    uVar3 = (longlong)iVar2 & uVar1;
     do {
-      if (this->m_elem[uVar4].hash == uVar1) {
-        iVar3 = hkString::strCmp(pcVar2,(char *)this->m_elem[uVar4].key);
-        if (iVar3 == 0) goto LAB_142bd6cc7;
+      if (this->m_elem[uVar3].hash == uVar1) {
+        iVar2 = hkString::strCmp(a,(char *)this->m_elem[uVar3].key);
+        if (iVar2 == 0) goto LAB_142bd6cc7;
       }
-      uVar4 = uVar4 + 1 & (longlong)this->m_hashMod;
+      uVar3 = uVar3 + 1 & (longlong)this->m_hashMod;
     } while( true );
   }
   goto LAB_142bd6cca;
 LAB_142bd6cc7:
-  iVar3 = this->m_hashMod;
+  iVar2 = this->m_hashMod;
 LAB_142bd6cca:
-  iVar5 = iVar5 + 1;
-  lVar6 = lVar6 + 0x18;
-  if (iVar3 < iVar5) {
+  iVar4 = iVar4 + 1;
+  lVar5 = lVar5 + 0x18;
+  if (iVar2 < iVar4) {
     *in_RDX = 1;
     return (hkBool)(char)in_RDX;
   }
@@ -1888,7 +1884,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::clear
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::swap
           (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *other)
 
 {
   int iVar1;
@@ -1898,12 +1894,12 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::swap
   pEVar3 = this->m_elem;
   iVar1 = this->m_numElems;
   iVar2 = this->m_hashMod;
-  this->m_elem = param_1->m_elem;
-  this->m_numElems = param_1->m_numElems;
-  this->m_hashMod = param_1->m_hashMod;
-  param_1->m_elem = pEVar3;
-  param_1->m_numElems = iVar1;
-  param_1->m_hashMod = iVar2;
+  this->m_elem = other->m_elem;
+  this->m_numElems = other->m_numElems;
+  this->m_hashMod = other->m_hashMod;
+  other->m_elem = pEVar3;
+  other->m_numElems = iVar1;
+  other->m_hashMod = iVar2;
   return;
 }
 
@@ -1913,7 +1909,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::swap
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::swap
           (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *other)
 
 {
   int iVar1;
@@ -1923,12 +1919,12 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::swap
   pEVar3 = this->m_elem;
   iVar1 = this->m_numElems;
   iVar2 = this->m_hashMod;
-  this->m_elem = param_1->m_elem;
-  this->m_numElems = param_1->m_numElems;
-  this->m_hashMod = param_1->m_hashMod;
-  param_1->m_elem = pEVar3;
-  param_1->m_numElems = iVar1;
-  param_1->m_hashMod = iVar2;
+  this->m_elem = other->m_elem;
+  this->m_numElems = other->m_numElems;
+  this->m_hashMod = other->m_hashMod;
+  other->m_elem = pEVar3;
+  other->m_numElems = iVar1;
+  other->m_hashMod = iVar2;
   return;
 }
 
@@ -1938,7 +1934,7 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::swap
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::swap
           (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *other)
 
 {
   int iVar1;
@@ -1948,12 +1944,12 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::swap
   pEVar3 = this->m_elem;
   iVar1 = this->m_numElems;
   iVar2 = this->m_hashMod;
-  this->m_elem = param_1->m_elem;
-  this->m_numElems = param_1->m_numElems;
-  this->m_hashMod = param_1->m_hashMod;
-  param_1->m_elem = pEVar3;
-  param_1->m_numElems = iVar1;
-  param_1->m_hashMod = iVar2;
+  this->m_elem = other->m_elem;
+  this->m_numElems = other->m_numElems;
+  this->m_hashMod = other->m_hashMod;
+  other->m_elem = pEVar3;
+  other->m_numElems = iVar1;
+  other->m_hashMod = iVar2;
   return;
 }
 
@@ -1963,18 +1959,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::swap
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::merge
           (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *other)
 
 {
   Elem *pEVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (-1 < (longlong)param_1->m_hashMod) {
+  if (-1 < (longlong)other->m_hashMod) {
     lVar2 = 0;
-    lVar3 = (longlong)param_1->m_hashMod + 1;
+    lVar3 = (longlong)other->m_hashMod + 1;
     do {
-      pEVar1 = param_1->m_elem;
+      pEVar1 = other->m_elem;
       if (*(longlong *)((longlong)&pEVar1->hash + lVar2) != -1) {
         insert(this,*(ulong64 *)((longlong)&pEVar1->key + lVar2),
                *(ulong64 *)((longlong)&pEVar1->value + lVar2));
@@ -1992,18 +1988,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::merge
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::merge
           (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *other)
 
 {
   Elem *pEVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (-1 < (longlong)param_1->m_hashMod) {
+  if (-1 < (longlong)other->m_hashMod) {
     lVar2 = 0;
-    lVar3 = (longlong)param_1->m_hashMod + 1;
+    lVar3 = (longlong)other->m_hashMod + 1;
     do {
-      pEVar1 = param_1->m_elem;
+      pEVar1 = other->m_elem;
       if (*(longlong *)((longlong)&pEVar1->hash + lVar2) != -1) {
         insert(this,*(ulong64 *)((longlong)&pEVar1->key + lVar2),
                *(ulong64 *)((longlong)&pEVar1->value + lVar2));
@@ -2021,18 +2017,18 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::merge
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::merge
           (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,
-          hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *param_1)
+          hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *other)
 
 {
   Elem *pEVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (-1 < (longlong)param_1->m_hashMod) {
+  if (-1 < (longlong)other->m_hashMod) {
     lVar2 = 0;
-    lVar3 = (longlong)param_1->m_hashMod + 1;
+    lVar3 = (longlong)other->m_hashMod + 1;
     do {
-      pEVar1 = param_1->m_elem;
+      pEVar1 = other->m_elem;
       if (*(longlong *)((longlong)&pEVar1->hash + lVar2) != -1) {
         insert(this,*(ulong64 *)((longlong)&pEVar1->key + lVar2),
                *(ulong64 *)((longlong)&pEVar1->value + lVar2));
@@ -2082,46 +2078,46 @@ hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::getCapacity
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::reserve
-          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator> *this,int numElements)
 
 {
-  Elem *pEVar1;
-  Elem *pEVar2;
-  int iVar3;
-  ulong64 *puVar4;
-  longlong lVar5;
-  int iVar6;
+  Elem *p;
+  Elem *dst;
+  int num;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num_00;
   
-  iVar3 = 8;
-  if (8 < param_1 * 2) {
+  num = 8;
+  if (8 < numElements * 2) {
     do {
-      iVar3 = iVar3 * 2;
-    } while (iVar3 < param_1 * 2);
+      num = num * 2;
+    } while (num < numElements * 2);
   }
-  if (iVar3 <= this->m_hashMod + 1) {
+  if (num <= this->m_hashMod + 1) {
     return;
   }
-  pEVar1 = this->m_elem;
-  iVar6 = this->m_hashMod + 1;
-  pEVar2 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,iVar3);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,iVar3 * 0x18);
+  p = this->m_elem;
+  num_00 = this->m_hashMod + 1;
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,0x18,num);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,num * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = iVar3 + -1;
-  lVar5 = (longlong)iVar6;
-  if (0 < iVar6) {
-    puVar4 = &pEVar1->key;
+  this->m_hashMod = num + -1;
+  lVar2 = (longlong)num_00;
+  if (0 < num_00) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar4 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar4,puVar4[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar4 = puVar4 + 3;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
   hkMemoryAllocator::blockFree2
-            ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,pEVar1,0x18,iVar6);
+            ((hkMemoryAllocator *)&hkContainerDebugAllocator::s_alloc,p,0x18,num_00);
   return;
 }
 
@@ -2130,46 +2126,46 @@ hkCachedHashMap<hkStringMapOperations,hkContainerDebugAllocator>::reserve
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::reserve
-          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this,int numElements)
 
 {
-  Elem *pEVar1;
+  Elem *p;
   hkMemoryAllocator *this_00;
-  Elem *pEVar2;
-  int iVar3;
-  ulong64 *puVar4;
-  longlong lVar5;
-  int iVar6;
+  Elem *dst;
+  int num;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num_00;
   
-  iVar3 = 8;
-  if (8 < param_1 * 2) {
+  num = 8;
+  if (8 < numElements * 2) {
     do {
-      iVar3 = iVar3 * 2;
-    } while (iVar3 < param_1 * 2);
+      num = num * 2;
+    } while (num < numElements * 2);
   }
-  if (iVar3 <= this->m_hashMod + 1) {
+  if (num <= this->m_hashMod + 1) {
     return;
   }
-  pEVar1 = this->m_elem;
-  iVar6 = this->m_hashMod + 1;
+  p = this->m_elem;
+  num_00 = this->m_hashMod + 1;
   this_00 = hkMemHeapAllocator();
-  pEVar2 = hkMemoryAllocator::blockAlloc2(this_00,0x18,iVar3);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,iVar3 * 0x18);
+  dst = hkMemoryAllocator::blockAlloc2(this_00,0x18,num);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,num * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = iVar3 + -1;
-  lVar5 = (longlong)iVar6;
-  if (0 < iVar6) {
-    puVar4 = &pEVar1->key;
+  this->m_hashMod = num + -1;
+  lVar2 = (longlong)num_00;
+  if (0 < num_00) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar4 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar4,puVar4[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar4 = puVar4 + 3;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  hkMemoryAllocator::blockFree2(this_00,pEVar1,0x18,iVar6);
+  hkMemoryAllocator::blockFree2(this_00,p,0x18,num_00);
   return;
 }
 
@@ -2178,46 +2174,46 @@ hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::reserve
 
 void __thiscall
 hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator>::reserve
-          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,int param_1)
+          (hkCachedHashMap<hkStringMapOperations,hkContainerTempAllocator> *this,int numElements)
 
 {
-  Elem *pEVar1;
-  Elem *pEVar2;
-  int iVar3;
-  ulong64 *puVar4;
-  longlong lVar5;
-  int iVar6;
+  Elem *p;
+  Elem *dst;
+  int num;
+  ulong64 *puVar1;
+  longlong lVar2;
+  int num_00;
   
-  iVar3 = 8;
-  if (8 < param_1 * 2) {
+  num = 8;
+  if (8 < numElements * 2) {
     do {
-      iVar3 = iVar3 * 2;
-    } while (iVar3 < param_1 * 2);
+      num = num * 2;
+    } while (num < numElements * 2);
   }
-  if (iVar3 <= this->m_hashMod + 1) {
+  if (num <= this->m_hashMod + 1) {
     return;
   }
-  pEVar1 = this->m_elem;
-  iVar6 = this->m_hashMod + 1;
-  pEVar2 = hkMemoryAllocator::blockAlloc2
-                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,iVar3);
-  this->m_elem = pEVar2;
-  hkString::memSet(pEVar2,0xff,iVar3 * 0x18);
+  p = this->m_elem;
+  num_00 = this->m_hashMod + 1;
+  dst = hkMemoryAllocator::blockAlloc2
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x18,num);
+  this->m_elem = dst;
+  hkString::memSet(dst,0xff,num * 0x18);
   this->m_numElems = 0;
-  this->m_hashMod = iVar3 + -1;
-  lVar5 = (longlong)iVar6;
-  if (0 < iVar6) {
-    puVar4 = &pEVar1->key;
+  this->m_hashMod = num + -1;
+  lVar2 = (longlong)num_00;
+  if (0 < num_00) {
+    puVar1 = &p->key;
     do {
-      if (((Elem *)(puVar4 + -1))->hash != 0xffffffffffffffff) {
-        insert(this,*puVar4,puVar4[1]);
+      if (((Elem *)(puVar1 + -1))->hash != 0xffffffffffffffff) {
+        insert(this,*puVar1,puVar1[1]);
       }
-      puVar4 = puVar4 + 3;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      puVar1 = puVar1 + 3;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
   hkMemoryAllocator::blockFree2
-            ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pEVar1,0x18,iVar6);
+            ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,p,0x18,num_00);
   return;
 }
 

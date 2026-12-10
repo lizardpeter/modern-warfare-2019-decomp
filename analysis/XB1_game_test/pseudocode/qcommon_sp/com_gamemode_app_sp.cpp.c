@@ -77,7 +77,7 @@ void __thiscall ComGameModeAppSP::ShutdownGameMode(ComGameModeAppSP *this)
 
 // 1426BBA00  RunFrameHeadless  (qcommon_sp/com_gamemode_app_sp.cpp:100)
 
-void __thiscall ComGameModeAppSP::RunFrameHeadless(ComGameModeAppSP *this,int param_1)
+void __thiscall ComGameModeAppSP::RunFrameHeadless(ComGameModeAppSP *this,int msec)
 
 {
   return;
@@ -117,20 +117,20 @@ void __thiscall ComGameModeAppSP::RunFrameHeadless(ComGameModeAppSP *this,int pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-ComGameModeAppSP::EquipWeaponRiotShield(ComGameModeAppSP *this,Weapon *param_1,int param_2)
+ComGameModeAppSP::EquipWeaponRiotShield(ComGameModeAppSP *this,Weapon *weapon,int clientNum)
 
 {
   ushort uVar1;
   WeaponDef *pWVar2;
   bool bVar3;
   
-  bVar3 = BG_IsRiotShield(param_1,false);
+  bVar3 = BG_IsRiotShield(weapon,false);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\com_gamemode_app_sp.cpp",
                        0x6c,ASSERT_TYPE_ASSERT,"(BG_IsRiotShield( weapon, false ))","%s");
   }
-  uVar1 = param_1->weaponIdx;
+  uVar1 = weapon->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -148,21 +148,21 @@ ComGameModeAppSP::EquipWeaponRiotShield(ComGameModeAppSP *this,Weapon *param_1,i
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\com_gamemode_app_sp.cpp",
                        0x6f,ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_2 == 0) {
+  if (clientNum == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\com_gamemode_app_sp.cpp",
                        0x71,ASSERT_TYPE_ASSERT,"( ( clientNum ) )","( level.maxclients ) = %i");
   }
-  if (g_entities[param_2].client == (gclient_s *)0x0) {
+  if (g_entities[clientNum].client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\com_gamemode_app_sp.cpp",
                        0x74,ASSERT_TYPE_ASSERT,"(player->client)","%s");
   }
   if (pWVar2->riotShieldEnableDamage == false) {
-    (g_entities[param_2].client)->shieldHealth = 1;
+    (g_entities[clientNum].client)->shieldHealth = 1;
   }
   else {
-    (g_entities[param_2].client)->shieldHealth = pWVar2->riotShieldHealth;
+    (g_entities[clientNum].client)->shieldHealth = pWVar2->riotShieldHealth;
   }
   return;
 }
@@ -170,10 +170,10 @@ ComGameModeAppSP::EquipWeaponRiotShield(ComGameModeAppSP *this,Weapon *param_1,i
 
 // 1426BBA10  SetupWeaponDefDevGui  (qcommon_sp/com_gamemode_app_sp.cpp:123)
 
-void __thiscall ComGameModeAppSP::SetupWeaponDefDevGui(ComGameModeAppSP *this,Weapon *param_1)
+void __thiscall ComGameModeAppSP::SetupWeaponDefDevGui(ComGameModeAppSP *this,Weapon *weapon)
 
 {
-  AI_InitWeaponAccuracyGraphForWeapon(param_1);
+  AI_InitWeaponAccuracyGraphForWeapon(weapon);
   return;
 }
 

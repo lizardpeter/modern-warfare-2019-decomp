@@ -18,10 +18,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerVisibilityMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_PlayerVisibilityMP_Init(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x7e,ASSERT_TYPE_ASSERT,
@@ -30,16 +30,18 @@ void __cdecl CG_PlayerVisibilityMP_Init(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  s_crosshairsVisibilityTests[(int)param_1].readableResultIndex = 0xff;
-  s_crosshairsVisibilityTests[(int)param_1].nextWriteIndex = '\0';
-  s_crosshairsVisibilityTests[(int)param_1].registeredTestCount = '\0';
-  memset(s_crosshairsVisibilityTests[(int)param_1].tests,0,0x300);
-  s_crosshairsVisibilityTests[(int)param_1].isInitialized = true;
-  s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock = 0;
-  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)param_1) + 0))->id = 0xff;
-  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)param_1) + 0))->generation = '\0';
-  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)param_1) + 2))->id = 0xff;
-  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)param_1) + 2))->generation = '\0';
+  s_crosshairsVisibilityTests[(int)localClientNum].readableResultIndex = 0xff;
+  s_crosshairsVisibilityTests[(int)localClientNum].nextWriteIndex = '\0';
+  s_crosshairsVisibilityTests[(int)localClientNum].registeredTestCount = '\0';
+  memset(s_crosshairsVisibilityTests[(int)localClientNum].tests,0,0x300);
+  s_crosshairsVisibilityTests[(int)localClientNum].isInitialized = true;
+  s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock = 0;
+  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)localClientNum) + 0))->id = 0xff;
+  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)localClientNum) + 0))->generation =
+       '\0';
+  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)localClientNum) + 2))->id = 0xff;
+  ((CgPlayerVisibilityTestRefId *)((longlong)(s_testId + (int)localClientNum) + 2))->generation =
+       '\0';
   return;
 }
 
@@ -49,11 +51,11 @@ void __cdecl CG_PlayerVisibilityMP_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_PlayerVisibilityMP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_PlayerVisibilityMP_Shutdown(LocalClientNum_t localClientNum)
 
 {
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_PLAYER_VISIBILITY_CROSSHAIRS_TEST);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,
@@ -62,7 +64,7 @@ void __cdecl CG_PlayerVisibilityMP_Shutdown(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  s_crosshairsVisibilityTests[(int)param_1].isInitialized = false;
+  s_crosshairsVisibilityTests[(int)localClientNum].isInitialized = false;
   return;
 }
 
@@ -84,13 +86,14 @@ void __cdecl CG_PlayerVisibilityMP_WaitForAllWorkers(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CG_PlayerVisibilityMP_TestIdIsValid(LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2)
+CG_PlayerVisibilityMP_TestIdIsValid
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId)
 
 {
   byte bVar1;
   uchar uStackX_11;
   
-  bVar1 = param_2.id;
+  bVar1 = testId.id;
   if (bVar1 == 0xff) {
     return false;
   }
@@ -103,8 +106,8 @@ CG_PlayerVisibilityMP_TestIdIsValid(LocalClientNum_t param_1,CgPlayerVisibilityT
                        "testId.id doesn\'t index s_crosshairsVisibilityTests[localClientNum].tests\n\t%i not in [0, %i)"
                       );
   }
-  uStackX_11 = param_2.generation;
-  return s_crosshairsVisibilityTests[(int)param_1].tests[bVar1].generation == uStackX_11;
+  uStackX_11 = testId.generation;
+  return s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar1].generation == uStackX_11;
 }
 
 
@@ -185,7 +188,8 @@ CG_PlayerVisibilityMP_CreateConfigData
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgPlayerVisibilityTestRefId __cdecl
-CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,ConfigData *param_2)
+CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal
+          (LocalClientNum_t localClientNum,ConfigData *newConfigData)
 
 {
   long *plVar1;
@@ -213,7 +217,7 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
   CgPlayerVisibilityTestRefId local_res8;
   
   lVar22 = 2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x10f,ASSERT_TYPE_ASSERT,
@@ -222,14 +226,14 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
                        "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  pCVar21 = s_crosshairsVisibilityTests + (int)param_1;
+  pCVar21 = s_crosshairsVisibilityTests + (int)localClientNum;
   if (pCVar21->isInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x110,ASSERT_TYPE_ASSERT,
                        "(s_crosshairsVisibilityTests[localClientNum].isInitialized)","%s");
   }
-  plVar1 = &s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock;
+  plVar1 = &s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock;
   do {
     if (*plVar1 == 0) {
       LOCK();
@@ -254,11 +258,13 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
         uVar15 = uVar19;
       }
     }
-    else if ((((param_2->testSameTeam == pCVar21->tests[uVar18].config.testSameTeam) &&
-              (param_2->testEnemyTeam == pCVar21->tests[uVar18].config.testEnemyTeam)) &&
-             (pCVar21->tests[uVar18].config.worldSpacePadding == param_2->worldSpacePadding)) &&
-            ((pCVar21->tests[uVar18].config.extendedPitchAngle == param_2->extendedPitchAngle &&
-             (pCVar21->tests[uVar18].config.extendedYawAngle == param_2->extendedYawAngle)))) {
+    else if ((((newConfigData->testSameTeam == pCVar21->tests[uVar18].config.testSameTeam) &&
+              (newConfigData->testEnemyTeam == pCVar21->tests[uVar18].config.testEnemyTeam)) &&
+             (pCVar21->tests[uVar18].config.worldSpacePadding == newConfigData->worldSpacePadding))
+            && ((pCVar21->tests[uVar18].config.extendedPitchAngle ==
+                 newConfigData->extendedPitchAngle &&
+                (pCVar21->tests[uVar18].config.extendedYawAngle == newConfigData->extendedYawAngle))
+               )) {
       if (uVar5 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
@@ -292,8 +298,8 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
                            "(unsigned)( firstFreeIndex ) < (unsigned)( ( sizeof( *array_counter( r_testGlob.tests ) ) + 0 ) )"
                            ,"firstFreeIndex doesn\'t index r_testGlob.tests\n\t%i not in [0, %i)");
       }
-      bVar16 = s_crosshairsVisibilityTests[(int)param_1].registeredTestCount + 1;
-      s_crosshairsVisibilityTests[(int)param_1].registeredTestCount = bVar16;
+      bVar16 = s_crosshairsVisibilityTests[(int)localClientNum].registeredTestCount + 1;
+      s_crosshairsVisibilityTests[(int)localClientNum].registeredTestCount = bVar16;
       if (8 < bVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
@@ -304,17 +310,17 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
       uVar18 = (ulonglong)(int)uVar19;
       pCVar21->tests[uVar18].generation = pCVar21->tests[uVar18].generation + '\x01';
       pCVar21->tests[uVar18].refCount = 1;
-      bVar6 = param_2->testEnemyTeam;
-      uVar7 = *(undefined2 *)&param_2->field_0x2;
-      fVar8 = param_2->worldSpacePadding;
-      fVar9 = param_2->extendedPitchAngle;
-      fVar10 = param_2->extendedPitchSinAngle;
-      fVar11 = param_2->extendedPitchCosAngle;
-      fVar12 = param_2->extendedYawAngle;
-      fVar13 = param_2->extendedYawSinAngle;
-      fVar14 = param_2->extendedYawCosAngle;
+      bVar6 = newConfigData->testEnemyTeam;
+      uVar7 = *(undefined2 *)&newConfigData->field_0x2;
+      fVar8 = newConfigData->worldSpacePadding;
+      fVar9 = newConfigData->extendedPitchAngle;
+      fVar10 = newConfigData->extendedPitchSinAngle;
+      fVar11 = newConfigData->extendedPitchCosAngle;
+      fVar12 = newConfigData->extendedYawAngle;
+      fVar13 = newConfigData->extendedYawSinAngle;
+      fVar14 = newConfigData->extendedYawCosAngle;
       pCVar3 = &pCVar21->tests[uVar18].config;
-      pCVar3->testSameTeam = param_2->testSameTeam;
+      pCVar3->testSameTeam = newConfigData->testSameTeam;
       pCVar3->testEnemyTeam = bVar6;
       *(undefined2 *)&pCVar3->field_0x2 = uVar7;
       pCVar3->worldSpacePadding = fVar8;
@@ -342,12 +348,12 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(LocalClientNum_t param_1,C
 LAB_140422c8b:
       local_res8.generation = pCVar21->tests[uVar18].generation;
       if (pCVar21 != (CgPlayerCrosshairsVisibilityTestGlob *)0x0) {
-        if (s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock == 0) {
+        if (s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                              ,0xbd,ASSERT_TYPE_ASSERT,"(testGlob.addRemoveTestLock)","%s");
         }
-        s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock = 0;
+        s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock = 0;
       }
       return local_res8;
     }
@@ -361,16 +367,17 @@ LAB_140422c8b:
 
 CgPlayerVisibilityTestRefId __cdecl
 CG_PlayerVisibilityMP_RegisterCrosshairsTest
-          (LocalClientNum_t param_1,bool param_2,bool param_3,float param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,bool testSameTeam,bool testEnemyTeam,
+          float worldSpacePadding,float extendedPitchAngle,float extendedYawAngle)
 
 {
   CgPlayerVisibilityTestRefId CVar1;
   ConfigData *pCVar2;
   ConfigData local_28;
   
-  pCVar2 = CG_PlayerVisibilityMP_CreateConfigData(&local_28,param_2,param_3,param_4,param_5,param_6)
-  ;
+  pCVar2 = CG_PlayerVisibilityMP_CreateConfigData
+                     (&local_28,testSameTeam,testEnemyTeam,worldSpacePadding,extendedPitchAngle,
+                      extendedYawAngle);
   local_28.testSameTeam = pCVar2->testSameTeam;
   local_28.testEnemyTeam = pCVar2->testEnemyTeam;
   local_28._2_2_ = *(undefined2 *)&pCVar2->field_0x2;
@@ -381,7 +388,7 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest
   local_28.extendedYawAngle = pCVar2->extendedYawAngle;
   local_28.extendedYawSinAngle = pCVar2->extendedYawSinAngle;
   local_28.extendedYawCosAngle = pCVar2->extendedYawCosAngle;
-  CVar1 = CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(param_1,&local_28);
+  CVar1 = CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(localClientNum,&local_28);
   return CVar1;
 }
 
@@ -393,7 +400,7 @@ CG_PlayerVisibilityMP_RegisterCrosshairsTest
 
 CgPlayerVisibilityTestRefId __cdecl
 CG_PlayerVisibilityMP_DeregisterCrosshairsTest
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId)
 
 {
   long *plVar1;
@@ -407,8 +414,8 @@ CG_PlayerVisibilityMP_DeregisterCrosshairsTest
   CgPlayerVisibilityTestRefId CVar5;
   CgPlayerVisibilityTestRefId CVar6;
   
-  lVar9 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar9 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x14d,ASSERT_TYPE_ASSERT,
@@ -418,7 +425,7 @@ CG_PlayerVisibilityMP_DeregisterCrosshairsTest
                       );
   }
   if ((s_crosshairsVisibilityTests[lVar9].isInitialized == false) ||
-     (bVar7 = param_2.id, bVar7 == 0xff)) {
+     (bVar7 = testId.id, bVar7 == 0xff)) {
     CVar4.id = 0xff;
     CVar4.generation = '\0';
     return CVar4;
@@ -433,7 +440,7 @@ CG_PlayerVisibilityMP_DeregisterCrosshairsTest
                       );
   }
   lVar8 = (ulonglong)bVar7 * 0x60;
-  uStackX_11 = param_2.generation;
+  uStackX_11 = testId.generation;
   if (s_crosshairsVisibilityTests[lVar9].tests[bVar7].generation == uStackX_11) {
     plVar1 = &s_crosshairsVisibilityTests[lVar9].addRemoveTestLock;
     do {
@@ -497,8 +504,9 @@ CG_PlayerVisibilityMP_DeregisterCrosshairsTest
 
 CgPlayerVisibilityTestRefId __cdecl
 CG_PlayerVisibilityMP_UpdateCrosshairsTest
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2,bool param_3,bool param_4,
-          float param_5,float param_6,float param_7)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId oldTestId,bool testSameTeam,
+          bool testEnemyTeam,float worldSpacePadding,float extendedPitchAngle,float extendedYawAngle
+          )
 
 {
   undefined8 uVar1;
@@ -509,7 +517,7 @@ CG_PlayerVisibilityMP_UpdateCrosshairsTest
   ConfigData local_58;
   ConfigData local_38;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x170,ASSERT_TYPE_ASSERT,
@@ -518,16 +526,17 @@ CG_PlayerVisibilityMP_UpdateCrosshairsTest
                        "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  if (s_crosshairsVisibilityTests[(int)param_1].isInitialized != false) {
-    if ((!param_3) && (!param_4)) {
+  if (s_crosshairsVisibilityTests[(int)localClientNum].isInitialized != false) {
+    if ((!testSameTeam) && (!testEnemyTeam)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x173,ASSERT_TYPE_ASSERT,"(testSameTeam || testEnemyTeam)","%s");
     }
-    bVar2 = CG_PlayerVisibilityMP_TestIdIsValid(param_1,param_2);
+    bVar2 = CG_PlayerVisibilityMP_TestIdIsValid(localClientNum,oldTestId);
     if (bVar2) {
       pCVar4 = CG_PlayerVisibilityMP_CreateConfigData
-                         (&local_38,param_3,param_4,param_5,param_6,param_7);
+                         (&local_38,testSameTeam,testEnemyTeam,worldSpacePadding,extendedPitchAngle,
+                          extendedYawAngle);
       local_58.testSameTeam = pCVar4->testSameTeam;
       local_58.testEnemyTeam = pCVar4->testEnemyTeam;
       local_58._2_2_ = *(undefined2 *)&pCVar4->field_0x2;
@@ -538,26 +547,28 @@ CG_PlayerVisibilityMP_UpdateCrosshairsTest
       local_58.extendedYawAngle = pCVar4->extendedYawAngle;
       local_58.extendedYawSinAngle = pCVar4->extendedYawSinAngle;
       local_58.extendedYawCosAngle = pCVar4->extendedYawCosAngle;
-      bVar5 = param_2.id;
+      bVar5 = oldTestId.id;
       if ((((pCVar4->testSameTeam ==
-             s_crosshairsVisibilityTests[(int)param_1].tests[bVar5].config.testSameTeam) &&
+             s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar5].config.testSameTeam) &&
            (pCVar4->testEnemyTeam ==
-            s_crosshairsVisibilityTests[(int)param_1].tests[bVar5].config.testEnemyTeam)) &&
+            s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar5].config.testEnemyTeam)) &&
           (local_58.worldSpacePadding ==
-           s_crosshairsVisibilityTests[(int)param_1].tests[bVar5].config.worldSpacePadding)) &&
-         ((local_58.extendedPitchAngle = (float)*(undefined7 *)&pCVar4->extendedPitchAngle,
-          local_58.extendedPitchAngle ==
-          s_crosshairsVisibilityTests[(int)param_1].tests[bVar5].config.extendedPitchAngle &&
-          (local_58.extendedYawAngle ==
-           s_crosshairsVisibilityTests[(int)param_1].tests[bVar5].config.extendedYawAngle)))) {
-        return param_2;
+           s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar5].config.worldSpacePadding))
+         && ((local_58.extendedPitchAngle = (float)*(undefined7 *)&pCVar4->extendedPitchAngle,
+             local_58.extendedPitchAngle ==
+             s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar5].config.extendedPitchAngle
+             && (local_58.extendedYawAngle ==
+                 s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar5].config.
+                 extendedYawAngle)))) {
+        return oldTestId;
       }
       local_58._8_8_ = uVar1;
-      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(param_1,param_2);
+      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(localClientNum,oldTestId);
     }
     else {
       pCVar4 = CG_PlayerVisibilityMP_CreateConfigData
-                         (&local_38,param_3,param_4,param_5,param_6,param_7);
+                         (&local_38,testSameTeam,testEnemyTeam,worldSpacePadding,extendedPitchAngle,
+                          extendedYawAngle);
       local_58.testSameTeam = pCVar4->testSameTeam;
       local_58.testEnemyTeam = pCVar4->testEnemyTeam;
       local_58._2_2_ = *(undefined2 *)&pCVar4->field_0x2;
@@ -569,7 +580,7 @@ CG_PlayerVisibilityMP_UpdateCrosshairsTest
       local_58.extendedYawSinAngle = pCVar4->extendedYawSinAngle;
       local_58.extendedYawCosAngle = pCVar4->extendedYawCosAngle;
     }
-    CVar3 = CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(param_1,&local_58);
+    CVar3 = CG_PlayerVisibilityMP_RegisterCrosshairsTest_Internal(localClientNum,&local_58);
     return CVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -586,7 +597,7 @@ CG_PlayerVisibilityMP_UpdateCrosshairsTest
 
 CgPlayerVisibilityTestRefId __cdecl
 CG_PlayerVisibilityMP_CopyCrosshairsTest
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId)
 
 {
   long *plVar1;
@@ -596,7 +607,7 @@ CG_PlayerVisibilityMP_CopyCrosshairsTest
   CgPlayerVisibilityTestRefId CVar5;
   CgPlayerCrosshairsVisibilityTestGlob *pCVar6;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,
@@ -605,20 +616,20 @@ CG_PlayerVisibilityMP_CopyCrosshairsTest
                        "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  pCVar6 = s_crosshairsVisibilityTests + (int)param_1;
+  pCVar6 = s_crosshairsVisibilityTests + (int)localClientNum;
   if (pCVar6->isInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x188,ASSERT_TYPE_ASSERT,
                        "(s_crosshairsVisibilityTests[localClientNum].isInitialized)","%s");
   }
-  bVar4 = CG_PlayerVisibilityMP_TestIdIsValid(param_1,param_2);
+  bVar4 = CG_PlayerVisibilityMP_TestIdIsValid(localClientNum,testId);
   if (!bVar4) {
     CVar5.id = 0xff;
     CVar5.generation = '\0';
     return CVar5;
   }
-  plVar1 = &s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock;
+  plVar1 = &s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock;
   do {
     if (*plVar1 == 0) {
       LOCK();
@@ -628,7 +639,7 @@ CG_PlayerVisibilityMP_CopyCrosshairsTest
       }
       UNLOCK();
       if (iVar3 == 0) {
-        puVar2 = &pCVar6->tests[param_2.id].refCount;
+        puVar2 = &pCVar6->tests[testId.id].refCount;
         if (*puVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
@@ -637,11 +648,11 @@ CG_PlayerVisibilityMP_CopyCrosshairsTest
         }
         *puVar2 = *puVar2 + 1;
         if (pCVar6 == (CgPlayerCrosshairsVisibilityTestGlob *)0x0) {
-          return param_2;
+          return testId;
         }
-        if (s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock != 0) {
-          s_crosshairsVisibilityTests[(int)param_1].addRemoveTestLock = 0;
-          return param_2;
+        if (s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock != 0) {
+          s_crosshairsVisibilityTests[(int)localClientNum].addRemoveTestLock = 0;
+          return testId;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
@@ -675,7 +686,7 @@ CG_PlayerVisibilityMP_CopyCrosshairsTest
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_PlayerVisibilityMP_QueueVisibilityTests(LocalClientNum_t param_1)
+void __cdecl CG_PlayerVisibilityMP_QueueVisibilityTests(LocalClientNum_t localClientNum)
 
 {
   long *plVar1;
@@ -706,8 +717,8 @@ void __cdecl CG_PlayerVisibilityMP_QueueVisibilityTests(LocalClientNum_t param_1
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  lVar12 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar12 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,
@@ -749,14 +760,14 @@ void __cdecl CG_PlayerVisibilityMP_QueueVisibilityTests(LocalClientNum_t param_1
                                "CG_PlayerVisibilityMP_CrosshairsTestCmd: invalid worker cmd management--trying to write to the current readIndex"
                               );
           }
-          pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+          pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
           if (pCVar7 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                                ,0x1a9,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
           }
           DebugWipe(&local_60,0x30);
-          local_60 = param_1;
+          local_60 = localClientNum;
           if (&pCVar7->_padding_ == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
@@ -853,18 +864,18 @@ void __cdecl CG_PlayerVisibilityMP_QueueVisibilityTests(LocalClientNum_t param_1
 
 // 1404231E0  I_snap  (universal/com_math.h:424)
 
-float __cdecl I_snap(float param_1,float param_2)
+float __cdecl I_snap(float f,float step)
 
 {
   undefined1 auVar1 [16];
   
-  if (param_2 == 0.0) {
+  if (step == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x1a9,
                        ASSERT_TYPE_ASSERT,"(step != 0.0f)","%s");
   }
-  auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(param_1 / param_2 + 0.5)),1);
-  return auVar1._0_4_ * param_2;
+  auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(f / step + 0.5)),1);
+  return auVar1._0_4_ * step;
 }
 
 
@@ -875,8 +886,8 @@ float __cdecl I_snap(float param_1,float param_2)
 
 void __cdecl
 CG_PlayerVisibilityMP_ParseTestCmd
-          (CgPlayerVisibilityCrossHairsTestCmd *param_1,
-          CgPlayerCrosshairsVisibilityParsedCmdData *param_2)
+          (CgPlayerVisibilityCrossHairsTestCmd *cmd,
+          CgPlayerCrosshairsVisibilityParsedCmdData *parsedCmd)
 
 {
   TestData *pTVar1;
@@ -894,8 +905,8 @@ CG_PlayerVisibilityMP_ParseTestCmd
   undefined1 local_b0 [16];
   undefined8 local_98;
   
-  DebugWipe(param_2,0x178);
-  if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+  DebugWipe(parsedCmd,0x178);
+  if (LOCAL_CLIENT_1 < cmd->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x1cf,ASSERT_TYPE_ASSERT,
@@ -904,36 +915,36 @@ CG_PlayerVisibilityMP_ParseTestCmd
                        "cmd.localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                       );
   }
-  LVar2 = param_1->localClientNum;
-  (param_2->viewOrigin).field0_0x0._s_0.x = (param_1->viewOrigin).field0_0x0._s_0.x;
-  (param_2->viewOrigin).field0_0x0._s_0.y = (param_1->viewOrigin).field0_0x0._s_0.y;
-  (param_2->viewOrigin).field0_0x0._s_0.z = (param_1->viewOrigin).field0_0x0._s_0.z;
-  fVar8 = (param_1->viewDir).field0_0x0._s_0.x;
-  (param_2->viewDir).v[0] = fVar8;
-  (param_2->viewDir).v[1] = (param_1->viewDir).field0_0x0._s_0.y;
-  (param_2->viewDir).v[2] = (param_1->viewDir).field0_0x0._s_0.z;
-  fVar8 = SQRT(fVar8 * fVar8 + (param_2->viewDir).v[1] * (param_2->viewDir).v[1]);
-  param_2->viewDirXYLen = fVar8;
-  param_2->viewDirXYIsValid = 1e-06 <= fVar8;
+  LVar2 = cmd->localClientNum;
+  (parsedCmd->viewOrigin).field0_0x0._s_0.x = (cmd->viewOrigin).field0_0x0._s_0.x;
+  (parsedCmd->viewOrigin).field0_0x0._s_0.y = (cmd->viewOrigin).field0_0x0._s_0.y;
+  (parsedCmd->viewOrigin).field0_0x0._s_0.z = (cmd->viewOrigin).field0_0x0._s_0.z;
+  fVar8 = (cmd->viewDir).field0_0x0._s_0.x;
+  (parsedCmd->viewDir).v[0] = fVar8;
+  (parsedCmd->viewDir).v[1] = (cmd->viewDir).field0_0x0._s_0.y;
+  (parsedCmd->viewDir).v[2] = (cmd->viewDir).field0_0x0._s_0.z;
+  fVar8 = SQRT(fVar8 * fVar8 + (parsedCmd->viewDir).v[1] * (parsedCmd->viewDir).v[1]);
+  parsedCmd->viewDirXYLen = fVar8;
+  parsedCmd->viewDirXYIsValid = 1e-06 <= fVar8;
   if (1e-06 <= fVar8) {
-    auVar6 = vunpcklps_avx(ZEXT416((uint)((1.0 / fVar8) * (param_2->viewDir).v[0])),
-                           ZEXT416((uint)((1.0 / fVar8) * (param_2->viewDir).v[1])));
+    auVar6 = vunpcklps_avx(ZEXT416((uint)((1.0 / fVar8) * (parsedCmd->viewDir).v[0])),
+                           ZEXT416((uint)((1.0 / fVar8) * (parsedCmd->viewDir).v[1])));
     local_b0._8_4_ = 0;
     local_98 = auVar6._0_8_;
   }
   else {
     local_98 = 0;
   }
-  *(undefined8 *)&param_2->viewDirXY = local_98;
-  (param_2->viewDirXY).v[2] = 0.0;
-  fVar8 = atan2f((param_2->viewDir).v[2],fVar8);
+  *(undefined8 *)&parsedCmd->viewDirXY = local_98;
+  (parsedCmd->viewDirXY).v[2] = 0.0;
+  fVar8 = atan2f((parsedCmd->viewDir).v[2],fVar8);
   bVar5 = 0;
-  param_2->enemyTestsCount = '\0';
-  param_2->viewPitch = fVar8;
-  param_2->friendlyTestsCount = '\0';
-  if (param_1->testCount != '\0') {
+  parsedCmd->enemyTestsCount = '\0';
+  parsedCmd->viewPitch = fVar8;
+  parsedCmd->friendlyTestsCount = '\0';
+  if (cmd->testCount != '\0') {
     do {
-      bVar3 = param_1->tests[bVar5].id;
+      bVar3 = cmd->tests[bVar5].id;
       if (bVar3 == 0xff) {
 LAB_140421edb:
                     /* WARNING: Subroutine does not return */
@@ -951,11 +962,11 @@ LAB_140421edb:
                            "testId.id doesn\'t index s_crosshairsVisibilityTests[localClientNum].tests\n\t%i not in [0, %i)"
                           );
       }
-      uStack_b7 = param_1->tests[bVar5].generation;
-      if (s_crosshairsVisibilityTests[(int)param_1->localClientNum].tests[bVar3].generation !=
-          uStack_b7) goto LAB_140421edb;
-      bVar3 = param_1->tests[bVar5].id;
-      fVar8 = param_2->viewPitch;
+      uStack_b7 = cmd->tests[bVar5].generation;
+      if (s_crosshairsVisibilityTests[(int)cmd->localClientNum].tests[bVar3].generation != uStack_b7
+         ) goto LAB_140421edb;
+      bVar3 = cmd->tests[bVar5].id;
+      fVar8 = parsedCmd->viewPitch;
       local_b0[0] = bVar3;
       pcVar4 = (char *)((ulonglong)bVar3 * 0x60 + (longlong)(int)LVar2 * 0x308 + 0x148c648ec);
       fVar9 = *(float *)(pcVar4 + 8);
@@ -972,7 +983,7 @@ LAB_140421edb:
       local_b0 = vinsertps_avx(auVar6,auVar7._0_16_,0x30);
       fVar8 = (float)vextractps_avx(auVar7._0_16_,1);
       if (pcVar4[1] != '\0') {
-        if (7 < param_2->enemyTestsCount) {
+        if (7 < parsedCmd->enemyTestsCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                              ,0x1eb,ASSERT_TYPE_ASSERT,
@@ -981,18 +992,18 @@ LAB_140421edb:
                              "parsedCmd.enemyTestsCount doesn\'t index parsedCmd.enemyTests\n\t%i not in [0, %i)"
                             );
         }
-        bVar3 = param_2->enemyTestsCount;
-        pTVar1 = param_2->enemyTests + bVar3;
+        bVar3 = parsedCmd->enemyTestsCount;
+        pTVar1 = parsedCmd->enemyTests + bVar3;
         pTVar1->testId = local_b0[0];
         *(int3 *)&pTVar1->field_0x1 = local_b0._1_3_;
         pTVar1->sinViewPitchPlusExtended = (float)local_b0._4_4_;
         pTVar1->cosViewPitchPlusExtended = (float)local_b0._8_4_;
         pTVar1->sinViewPitchMinusExtended = (float)local_b0._12_4_;
-        param_2->enemyTests[bVar3].cosViewPitchMinusExtended = fVar8;
-        param_2->enemyTestsCount = param_2->enemyTestsCount + '\x01';
+        parsedCmd->enemyTests[bVar3].cosViewPitchMinusExtended = fVar8;
+        parsedCmd->enemyTestsCount = parsedCmd->enemyTestsCount + '\x01';
       }
       if (*pcVar4 != '\0') {
-        if (7 < param_2->friendlyTestsCount) {
+        if (7 < parsedCmd->friendlyTestsCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                              ,0x1f1,ASSERT_TYPE_ASSERT,
@@ -1001,18 +1012,18 @@ LAB_140421edb:
                              "parsedCmd.friendlyTestsCount doesn\'t index parsedCmd.friendlyTests\n\t%i not in [0, %i)"
                             );
         }
-        bVar3 = param_2->friendlyTestsCount;
-        pTVar1 = param_2->friendlyTests + bVar3;
+        bVar3 = parsedCmd->friendlyTestsCount;
+        pTVar1 = parsedCmd->friendlyTests + bVar3;
         pTVar1->testId = local_b0[0];
         *(int3 *)&pTVar1->field_0x1 = local_b0._1_3_;
         pTVar1->sinViewPitchPlusExtended = (float)local_b0._4_4_;
         pTVar1->cosViewPitchPlusExtended = (float)local_b0._8_4_;
         pTVar1->sinViewPitchMinusExtended = (float)local_b0._12_4_;
-        param_2->friendlyTests[bVar3].cosViewPitchMinusExtended = fVar8;
-        param_2->friendlyTestsCount = param_2->friendlyTestsCount + '\x01';
+        parsedCmd->friendlyTests[bVar3].cosViewPitchMinusExtended = fVar8;
+        parsedCmd->friendlyTestsCount = parsedCmd->friendlyTestsCount + '\x01';
       }
       bVar5 = bVar5 + 1;
-    } while (bVar5 < param_1->testCount);
+    } while (bVar5 < cmd->testCount);
   }
   return;
 }
@@ -1046,8 +1057,9 @@ LAB_140421edb:
 
 void __cdecl
 CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
-          (CgPlayerCrosshairsVisibilityParsedCmdData *param_1,centity_t *param_2,
-          characterInfo_t *param_3,bool param_4,CgPlayerCrosshairsVisibilityPlayerData *param_5)
+          (CgPlayerCrosshairsVisibilityParsedCmdData *parsedCmd,centity_t *entity,
+          characterInfo_t *entityCharacterInfo,bool isSameTeam,
+          CgPlayerCrosshairsVisibilityPlayerData *outData)
 
 {
   undefined1 auVar1 [16];
@@ -1062,24 +1074,24 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
   float fVar11;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x1fb,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (entityCharacterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x1fc,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
   }
-  DebugWipe(param_5,0x48);
-  if (param_4) {
-    bVar5 = param_1->friendlyTestsCount;
+  DebugWipe(outData,0x48);
+  if (isSameTeam) {
+    bVar5 = parsedCmd->friendlyTestsCount;
   }
   else {
-    bVar5 = param_1->enemyTestsCount;
+    bVar5 = parsedCmd->enemyTestsCount;
   }
-  param_5->testCount = bVar5;
+  outData->testCount = bVar5;
   if (bVar5 != 0) {
     if (8 < bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1089,24 +1101,24 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
                          ,"%s <= %s\n\t%u, %u");
     }
     lVar8 = 0xd8;
-    if (!param_4) {
+    if (!isSameTeam) {
       lVar8 = 0x34;
     }
-    param_5->tests = (TestData *)((longlong)param_1->enemyTests + lVar8 + -0x34);
-    pSVar9 = BG_GetSuitDef(param_3->suitIndex);
+    outData->tests = (TestData *)((longlong)parsedCmd->enemyTests + lVar8 + -0x34);
+    pSVar9 = BG_GetSuitDef(entityCharacterInfo->suitIndex);
     if (pSVar9 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x20b,ASSERT_TYPE_ASSERT,"(suitDef)","%s");
     }
     bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,4);
+            ::TestFlagInternal(&(entity->nextState).lerp,ACTIVE,4);
     if (bVar6) {
       iVar7 = pSVar9->bounds_height_prone;
     }
     else {
       bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,3);
+              ::TestFlagInternal(&(entity->nextState).lerp,ACTIVE,3);
       if (bVar6) {
         iVar7 = pSVar9->bounds_height_crouch;
       }
@@ -1114,7 +1126,7 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
         iVar7 = pSVar9->bounds_height_stand;
       }
     }
-    param_5->halfBoundsHeight = (float)iVar7 * 0.5;
+    outData->halfBoundsHeight = (float)iVar7 * 0.5;
     if ((float)iVar7 * 0.5 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
@@ -1122,7 +1134,7 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
                          "%s >= %s\n\t%g, %g");
     }
     fVar11 = (float)pSVar9->bounds_radius;
-    param_5->radius = fVar11;
+    outData->radius = fVar11;
     if ((fVar11 < -16777216.0) || (16777216.0 < fVar11)) {
       bVar6 = false;
     }
@@ -1141,7 +1153,7 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
     if ((int)fVar11 != pSVar9->bounds_radius) {
-      fVar11 = param_5->radius;
+      fVar11 = outData->radius;
       if ((fVar11 < -16777216.0) || (16777216.0 < fVar11)) {
         bVar6 = false;
       }
@@ -1165,50 +1177,51 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
-    if (param_5->radius < 0.0) {
+    if (outData->radius < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x21d,ASSERT_TYPE_ASSERT,"( outData.radius ) >= ( 0.0f )",
                          "%s >= %s\n\t%g, %g");
     }
-    if (param_2 == (centity_t *)0x0) {
+    if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                          ASSERT_TYPE_ASSERT,"(pose)","%s");
     }
-    if ((param_2->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+    if ((entity->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                          ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
     }
-    p_Var10 = ObfuscateGetFunctionPointer_origin((param_2->pose).origin.Get_origin,&param_2->pose);
-    (*p_Var10)((vec4_t *)&(param_2->pose).origin.origin,(vec3_t *)&param_5->center);
-    if ((param_2->pose).isPosePrecise != '\0') {
-      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)(param_5->center).field0_0x0._s_0.x));
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)(param_5->center).field0_0x0._s_0.y));
-      (param_5->center).field0_0x0._s_0.x = (float)(auVar1._0_8_ * 0.000244140625);
-      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)(param_5->center).field0_0x0._s_0.z));
-      (param_5->center).field0_0x0._s_0.y = (float)(auVar2._0_8_ * 0.000244140625);
-      (param_5->center).field0_0x0._s_0.z = (float)(auVar1._0_8_ * 0.000244140625);
+    p_Var10 = ObfuscateGetFunctionPointer_origin((entity->pose).origin.Get_origin,&entity->pose);
+    (*p_Var10)((vec4_t *)&(entity->pose).origin.origin,(vec3_t *)&outData->center);
+    if ((entity->pose).isPosePrecise != '\0') {
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)(outData->center).field0_0x0._s_0.x));
+      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)(outData->center).field0_0x0._s_0.y));
+      (outData->center).field0_0x0._s_0.x = (float)(auVar1._0_8_ * 0.000244140625);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)(outData->center).field0_0x0._s_0.z));
+      (outData->center).field0_0x0._s_0.y = (float)(auVar2._0_8_ * 0.000244140625);
+      (outData->center).field0_0x0._s_0.z = (float)(auVar1._0_8_ * 0.000244140625);
     }
-    (param_5->center).field0_0x0._s_0.z =
-         param_5->halfBoundsHeight + (param_5->center).field0_0x0._s_0.z;
-    fVar11 = (param_5->center).field0_0x0._s_0.x - (param_1->viewOrigin).field0_0x0._s_0.x;
-    (param_5->viewToEntity).field0_0x0._s_0.x = fVar11;
-    fVar3 = (param_5->center).field0_0x0._s_0.y - (param_1->viewOrigin).field0_0x0._s_0.y;
-    (param_5->viewToEntity).field0_0x0._s_0.y = fVar3;
-    (param_5->viewToEntity).field0_0x0._s_0.z =
-         (param_5->center).field0_0x0._s_0.z - (param_1->viewOrigin).field0_0x0._s_0.z;
+    (outData->center).field0_0x0._s_0.z =
+         outData->halfBoundsHeight + (outData->center).field0_0x0._s_0.z;
+    fVar11 = (outData->center).field0_0x0._s_0.x - (parsedCmd->viewOrigin).field0_0x0._s_0.x;
+    (outData->viewToEntity).field0_0x0._s_0.x = fVar11;
+    fVar3 = (outData->center).field0_0x0._s_0.y - (parsedCmd->viewOrigin).field0_0x0._s_0.y;
+    (outData->viewToEntity).field0_0x0._s_0.y = fVar3;
+    (outData->viewToEntity).field0_0x0._s_0.z =
+         (outData->center).field0_0x0._s_0.z - (parsedCmd->viewOrigin).field0_0x0._s_0.z;
     fVar11 = fVar11 * fVar11 + fVar3 * fVar3;
-    param_5->entityXYDistSq = fVar11;
+    outData->entityXYDistSq = fVar11;
     fVar11 = SQRT(fVar11);
-    param_5->entityXYDist = fVar11;
-    param_5->viewToEntityXY = *(vec2_t *)&(param_5->viewToEntity).field0_0x0;
-    if (param_1->viewDirXYIsValid != false) {
-      param_5->entityXYDistTimesCosYaw =
-           (param_5->viewToEntityXY).v[1] * (param_1->viewDirXY).v[1] +
-           (param_5->viewToEntityXY).v[0] * (param_1->viewDirXY).v[0];
-      param_5->zViewDirHeightAtEntity = (fVar11 * (param_1->viewDir).v[2]) / param_1->viewDirXYLen;
+    outData->entityXYDist = fVar11;
+    outData->viewToEntityXY = *(vec2_t *)&(outData->viewToEntity).field0_0x0;
+    if (parsedCmd->viewDirXYIsValid != false) {
+      outData->entityXYDistTimesCosYaw =
+           (outData->viewToEntityXY).v[1] * (parsedCmd->viewDirXY).v[1] +
+           (outData->viewToEntityXY).v[0] * (parsedCmd->viewDirXY).v[0];
+      outData->zViewDirHeightAtEntity =
+           (fVar11 * (parsedCmd->viewDir).v[2]) / parsedCmd->viewDirXYLen;
     }
   }
   return;
@@ -1219,9 +1232,9 @@ CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
 
 void __cdecl
 CG_PlayerVisibilityMP_CrosshairsTestForPlayer
-          (uint param_1,CgPlayerCrosshairsVisibilityTestGlob *param_2,
-          CgPlayerCrosshairsVisibilityParsedCmdData *param_3,
-          CgPlayerCrosshairsVisibilityPlayerData *param_4)
+          (uint clientNum,CgPlayerCrosshairsVisibilityTestGlob *testGlob,
+          CgPlayerCrosshairsVisibilityParsedCmdData *parsedCmd,
+          CgPlayerCrosshairsVisibilityPlayerData *playerData)
 
 {
   uint *puVar1;
@@ -1239,11 +1252,11 @@ CG_PlayerVisibilityMP_CrosshairsTestForPlayer
   uint uVar13;
   
   bVar9 = 0;
-  if (param_4->testCount != '\0') {
+  if (playerData->testCount != '\0') {
     uVar13 = 0x80000000;
     auVar12 = ZEXT1264(ZEXT812(0));
     do {
-      if (7 < param_4->tests[bVar9].testId) {
+      if (7 < playerData->tests[bVar9].testId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                            ,0x236,ASSERT_TYPE_ASSERT,
@@ -1252,34 +1265,34 @@ CG_PlayerVisibilityMP_CrosshairsTestForPlayer
                            "playerData.tests[playerTestIdx].testId doesn\'t index testGlob.tests\n\t%i not in [0, %i)"
                           );
       }
-      bVar5 = param_4->tests[bVar9].testId;
-      fVar2 = param_2->tests[bVar5].config.worldSpacePadding;
-      fVar7 = fVar2 + param_4->radius;
-      fVar2 = fVar2 + param_4->halfBoundsHeight;
+      bVar5 = playerData->tests[bVar9].testId;
+      fVar2 = testGlob->tests[bVar5].config.worldSpacePadding;
+      fVar7 = fVar2 + playerData->radius;
+      fVar2 = fVar2 + playerData->halfBoundsHeight;
       fVar11 = auVar12._0_4_;
-      if (param_3->viewDirXYIsValid == false) {
-        auVar8 = vcmpss_avx(auVar12._0_16_,ZEXT416((uint)param_3->viewPitch),1);
-        auVar8 = vblendvps_avx(ZEXT416((uint)(fVar2 - (param_4->viewToEntity).field0_0x0._s_0.z)),
-                               ZEXT416((uint)(fVar2 + (param_4->viewToEntity).field0_0x0._s_0.z)),
-                               auVar8);
+      if (parsedCmd->viewDirXYIsValid == false) {
+        auVar8 = vcmpss_avx(auVar12._0_16_,ZEXT416((uint)parsedCmd->viewPitch),1);
+        auVar8 = vblendvps_avx(ZEXT416((uint)(fVar2 - (playerData->viewToEntity).field0_0x0._s_0.z))
+                               ,ZEXT416((uint)(fVar2 + (playerData->viewToEntity).field0_0x0._s_0.z)
+                                       ),auVar8);
         if ((fVar11 <= auVar8._0_4_) &&
-           (fVar2 = param_2->tests[bVar5].config.extendedPitchCosAngle,
-           fVar2 * param_4->entityXYDist <=
-           auVar8._0_4_ * param_2->tests[bVar5].config.extendedPitchSinAngle + fVar2 * fVar7)) {
-          if (0xdf < param_1) {
+           (fVar2 = testGlob->tests[bVar5].config.extendedPitchCosAngle,
+           fVar2 * playerData->entityXYDist <=
+           auVar8._0_4_ * testGlob->tests[bVar5].config.extendedPitchSinAngle + fVar2 * fVar7)) {
+          if (0xdf < clientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (uint *)(&param_2->tests[bVar5].results[param_2->nextWriteIndex].field_0x0 +
-                           (ulonglong)(param_1 >> 5) * 4);
-          *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_1 & 0x1f);
+          puVar1 = (uint *)(&testGlob->tests[bVar5].results[testGlob->nextWriteIndex].field_0x0 +
+                           (ulonglong)(clientNum >> 5) * 4);
+          *puVar1 = *puVar1 | 0x80000000U >> ((byte)clientNum & 0x1f);
         }
       }
-      else if (param_2->tests[bVar5].config.extendedYawCosAngle < fVar11) {
-        fVar3 = param_4->entityXYDistTimesCosYaw;
-        fVar4 = fVar3 * param_2->tests[bVar5].config.extendedYawSinAngle;
+      else if (testGlob->tests[bVar5].config.extendedYawCosAngle < fVar11) {
+        fVar3 = playerData->entityXYDistTimesCosYaw;
+        fVar4 = fVar3 * testGlob->tests[bVar5].config.extendedYawSinAngle;
         if (fVar4 < (float)((uint)fVar7 ^ uVar13)) {
           fVar4 = fVar4 + fVar7;
           if (fVar11 < fVar4) {
@@ -1288,50 +1301,50 @@ CG_PlayerVisibilityMP_CrosshairsTestForPlayer
                                ,0x287,ASSERT_TYPE_ASSERT,"( discriminant ) <= ( 0.0f )",
                                "%s <= %s\n\t%g, %g");
           }
-          fVar7 = param_2->tests[bVar5].config.extendedYawCosAngle;
-          bVar10 = fVar7 * fVar7 * (param_4->entityXYDistSq - fVar3 * fVar3) < fVar4 * fVar4;
+          fVar7 = testGlob->tests[bVar5].config.extendedYawCosAngle;
+          bVar10 = fVar7 * fVar7 * (playerData->entityXYDistSq - fVar3 * fVar3) < fVar4 * fVar4;
           goto LAB_140420805;
         }
 LAB_140420810:
-        fVar7 = (param_4->viewToEntity).field0_0x0._s_0.z;
-        pTVar6 = param_4->tests;
-        if (fVar7 < param_4->zViewDirHeightAtEntity) {
+        fVar7 = (playerData->viewToEntity).field0_0x0._s_0.z;
+        pTVar6 = playerData->tests;
+        if (fVar7 < playerData->zViewDirHeightAtEntity) {
           if (fVar11 < pTVar6[bVar9].cosViewPitchMinusExtended) {
             bVar10 = fVar7 + fVar2 <
-                     (pTVar6[bVar9].sinViewPitchMinusExtended * param_4->entityXYDist) /
+                     (pTVar6[bVar9].sinViewPitchMinusExtended * playerData->entityXYDist) /
                      pTVar6[bVar9].cosViewPitchMinusExtended;
             goto LAB_14042086c;
           }
         }
         else if (fVar11 < pTVar6[bVar9].cosViewPitchPlusExtended) {
-          bVar10 = (pTVar6[bVar9].sinViewPitchPlusExtended * param_4->entityXYDist) /
+          bVar10 = (pTVar6[bVar9].sinViewPitchPlusExtended * playerData->entityXYDist) /
                    pTVar6[bVar9].cosViewPitchPlusExtended < fVar7 - fVar2;
 LAB_14042086c:
           if (bVar10) goto LAB_14042094d;
         }
         bitarray_base<bitarray<224>_>::setBit
                   ((bitarray_base<bitarray<224>_> *)
-                   (param_2->tests[bVar5].results + param_2->nextWriteIndex),param_1);
+                   (testGlob->tests[bVar5].results + testGlob->nextWriteIndex),clientNum);
       }
       else {
-        fVar3 = param_4->entityXYDistTimesCosYaw;
+        fVar3 = playerData->entityXYDistTimesCosYaw;
         if ((float)((uint)fVar7 ^ uVar13) <= fVar3) {
-          fVar7 = fVar3 * param_2->tests[bVar5].config.extendedYawSinAngle + fVar7;
+          fVar7 = fVar3 * testGlob->tests[bVar5].config.extendedYawSinAngle + fVar7;
           if (fVar7 < fVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                                ,0x262,ASSERT_TYPE_ASSERT,"( discriminant ) >= ( 0.0f )",
                                "%s >= %s\n\t%g, %g");
           }
-          fVar4 = param_2->tests[bVar5].config.extendedYawCosAngle;
-          bVar10 = fVar7 * fVar7 < fVar4 * fVar4 * (param_4->entityXYDistSq - fVar3 * fVar3);
+          fVar4 = testGlob->tests[bVar5].config.extendedYawCosAngle;
+          bVar10 = fVar7 * fVar7 < fVar4 * fVar4 * (playerData->entityXYDistSq - fVar3 * fVar3);
 LAB_140420805:
           if (!bVar10) goto LAB_140420810;
         }
       }
 LAB_14042094d:
       bVar9 = bVar9 + 1;
-    } while (bVar9 < param_4->testCount);
+    } while (bVar9 < playerData->testCount);
   }
   return;
 }
@@ -1361,42 +1374,42 @@ LAB_14042094d:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
+void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *cmdInfo)
 
 {
-  centity_t *pcVar1;
-  uchar uVar2;
-  int iVar3;
+  centity_t *entity;
+  uchar uVar1;
+  int iVar2;
+  int characterIndex;
+  uint uVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  bool bVar8;
+  int iVar5;
+  bool bVar6;
   CgGlobalsMP *this;
-  characterInfo_t *pcVar9;
-  characterInfo_t *pcVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  byte bVar13;
-  SecureVec3 *pSVar14;
-  CgPlayerCrosshairsVisibilityParsedCmdData *pCVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  ulonglong uVar18;
+  characterInfo_t *pcVar7;
+  characterInfo_t *entityCharacterInfo;
+  ulonglong uVar8;
+  longlong lVar9;
+  byte bVar10;
+  SecureVec3 *pSVar11;
+  CgPlayerCrosshairsVisibilityParsedCmdData *pCVar12;
+  ulonglong uVar13;
+  uint clientNum;
+  ulonglong uVar14;
   undefined1 auStackY_288 [32];
   CgPlayerCrosshairsVisibilityPlayerData local_208;
   CgPlayerCrosshairsVisibilityParsedCmdData local_1b8;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x2ed,ASSERT_TYPE_ASSERT,"(cmdInfo)","%s");
   }
-  if (*(char *)((longlong)param_1 + 0x1c) != '\0') {
-    CG_PlayerVisibilityMP_ParseTestCmd(param_1,&local_1b8);
-    if (1 < *(uint *)param_1) {
+  if (*(char *)((longlong)cmdInfo + 0x1c) != '\0') {
+    CG_PlayerVisibilityMP_ParseTestCmd(cmdInfo,&local_1b8);
+    if (1 < *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x2f8,ASSERT_TYPE_ASSERT,
@@ -1405,14 +1418,14 @@ void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
                          "cmd->localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                         );
     }
-    iVar3 = *(int *)param_1;
-    if (s_crosshairsVisibilityTests[iVar3].isInitialized == false) {
+    iVar2 = *(int *)cmdInfo;
+    if (s_crosshairsVisibilityTests[iVar2].isInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x2fa,ASSERT_TYPE_ASSERT,"(r_testGlob.isInitialized)","%s");
     }
-    if (s_crosshairsVisibilityTests[iVar3].nextWriteIndex ==
-        s_crosshairsVisibilityTests[iVar3].readableResultIndex) {
+    if (s_crosshairsVisibilityTests[iVar2].nextWriteIndex ==
+        s_crosshairsVisibilityTests[iVar2].readableResultIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x2fc,ASSERT_TYPE_ASSERT,
@@ -1420,27 +1433,27 @@ void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
                          "CG_PlayerVisibilityMP_CrosshairsTestCmd: invalid worker cmd management--trying to write to the current readIndex"
                         );
     }
-    this = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)param_1);
-    iVar4 = *(int *)((longlong)&this->_padding_ + 4);
-    pcVar9 = CgGlobalsMP::GetCharacterInfo(this,iVar4);
-    if (pcVar9 == (characterInfo_t *)0x0) {
+    this = CgGlobalsMP::GetLocalClientGlobals(*(LocalClientNum_t *)cmdInfo);
+    characterIndex = *(int *)((longlong)&this->_padding_ + 4);
+    pcVar7 = CgGlobalsMP::GetCharacterInfo(this,characterIndex);
+    if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x301,ASSERT_TYPE_ASSERT,"(myCharacterInfo)","%s");
     }
-    uVar11 = 0;
-    uVar16 = uVar11;
-    uVar18 = uVar11;
+    uVar8 = 0;
+    uVar13 = uVar8;
+    uVar14 = uVar8;
     while( true ) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      uVar17 = (uint)uVar18;
-      if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)uVar17) break;
-      if (uVar16 != (longlong)iVar4) {
-        uVar5 = *(uint *)param_1;
+      clientNum = (uint)uVar14;
+      if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)clientNum) break;
+      if (uVar13 != (longlong)characterIndex) {
+        uVar3 = *(uint *)cmdInfo;
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1448,7 +1461,7 @@ void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= uVar5) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -1456,101 +1469,101 @@ void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)uVar5] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)uVar3] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar17) {
+        if (0x7ff < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = (centity_t *)
-                 (&CgEntitySystem::ms_entitySystemArray[(int)uVar5]->m_entities[0].pose.eType +
-                 uVar11);
-        if (pcVar1 == (centity_t *)0x0) {
+        entity = (centity_t *)
+                 (&CgEntitySystem::ms_entitySystemArray[(int)uVar3]->m_entities[0].pose.eType +
+                 uVar8);
+        if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                              ,0x30b,ASSERT_TYPE_ASSERT,"(cent)","%s");
         }
-        if ((((pcVar1->flags & 1) != 0) && ((pcVar1->nextState).eType == ET_PLAYER)) &&
-           (bVar8 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&(pcVar1->nextState).lerp,ACTIVE,0x11), !bVar8)) {
-          pcVar10 = CgGlobalsMP::GetCharacterInfo(this,uVar17);
-          iVar6._0_1_ = pcVar10->team;
-          iVar6._1_1_ = pcVar10->field_0xd;
-          iVar6._2_2_ = pcVar10->_padding_;
-          iVar7._0_1_ = pcVar9->team;
-          iVar7._1_1_ = pcVar9->field_0xd;
-          iVar7._2_2_ = pcVar9->_padding_;
+        if ((((entity->flags & 1) != 0) && ((entity->nextState).eType == ET_PLAYER)) &&
+           (bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                    ::TestFlagInternal(&(entity->nextState).lerp,ACTIVE,0x11), !bVar6)) {
+          entityCharacterInfo = CgGlobalsMP::GetCharacterInfo(this,clientNum);
+          iVar4._0_1_ = entityCharacterInfo->team;
+          iVar4._1_1_ = entityCharacterInfo->field_0xd;
+          iVar4._2_2_ = entityCharacterInfo->_padding_;
+          iVar5._0_1_ = pcVar7->team;
+          iVar5._1_1_ = pcVar7->field_0xd;
+          iVar5._2_2_ = pcVar7->_padding_;
           if (this == (CgGlobalsMP *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                                ASSERT_TYPE_ASSERT,"(playerState)","%s");
           }
-          if (pcVar1 == (centity_t *)0xfffffffffffffe70) {
+          if (entity == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                                ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
           }
-          if ((iVar7 == 0) || (iVar7 != iVar6)) {
-            bVar8 = false;
+          if ((iVar5 == 0) || (iVar5 != iVar4)) {
+            bVar6 = false;
           }
           else {
-            bVar8 = true;
+            bVar6 = true;
           }
           CG_PlayerVisibilityMP_CalcCrosshairsTestPlayerData
-                    (&local_1b8,pcVar1,pcVar10,bVar8,&local_208);
+                    (&local_1b8,entity,entityCharacterInfo,bVar6,&local_208);
           if (local_208.testCount != '\0') {
             CG_PlayerVisibilityMP_CrosshairsTestForPlayer
-                      (uVar17,s_crosshairsVisibilityTests + iVar3,&local_1b8,&local_208);
+                      (clientNum,s_crosshairsVisibilityTests + iVar2,&local_1b8,&local_208);
           }
-          pSVar14 = &local_208.viewToEntity;
-          for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-            *(undefined1 *)&pSVar14->field0_0x0 = 0;
-            pSVar14 = (SecureVec3 *)((longlong)&pSVar14->field0_0x0 + 1);
+          pSVar11 = &local_208.viewToEntity;
+          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+            *(undefined1 *)&pSVar11->field0_0x0 = 0;
+            pSVar11 = (SecureVec3 *)((longlong)&pSVar11->field0_0x0 + 1);
           }
-          pSVar14 = &local_208.center;
-          for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-            *(undefined1 *)&pSVar14->field0_0x0 = 0;
-            pSVar14 = (SecureVec3 *)((longlong)&pSVar14->field0_0x0 + 1);
+          pSVar11 = &local_208.center;
+          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+            *(undefined1 *)&pSVar11->field0_0x0 = 0;
+            pSVar11 = (SecureVec3 *)((longlong)&pSVar11->field0_0x0 + 1);
           }
         }
       }
-      uVar18 = (ulonglong)(uVar17 + 1);
-      uVar16 = uVar16 + 1;
-      uVar11 = uVar11 + 0x2f8;
+      uVar14 = (ulonglong)(clientNum + 1);
+      uVar13 = uVar13 + 1;
+      uVar8 = uVar8 + 0x2f8;
     }
-    if (8 < *(byte *)((longlong)param_1 + 0x1c)) {
+    if (8 < *(byte *)((longlong)cmdInfo + 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x326,ASSERT_TYPE_ASSERT,
                          "( cmd->testCount ) <= ( ( sizeof( *array_counter( cmd->tests ) ) + 0 ) )",
                          "%s <= %s\n\t%u, %u");
     }
-    bVar13 = 0;
-    if (*(char *)((longlong)param_1 + 0x1c) != '\0') {
+    bVar10 = 0;
+    if (*(char *)((longlong)cmdInfo + 0x1c) != '\0') {
       do {
         CG_PlayerVisibilityMP_DeregisterCrosshairsTest
-                  (*(LocalClientNum_t *)param_1,
+                  (*(LocalClientNum_t *)cmdInfo,
                    *(CgPlayerVisibilityTestRefId *)
-                    ((longlong)param_1 + (ulonglong)bVar13 * 2 + 0x1d));
-        bVar13 = bVar13 + 1;
-      } while (bVar13 < *(byte *)((longlong)param_1 + 0x1c));
+                    ((longlong)cmdInfo + (ulonglong)bVar10 * 2 + 0x1d));
+        bVar10 = bVar10 + 1;
+      } while (bVar10 < *(byte *)((longlong)cmdInfo + 0x1c));
     }
-    uVar2 = s_crosshairsVisibilityTests[iVar3].nextWriteIndex;
-    s_crosshairsVisibilityTests[iVar3].readableResultIndex = uVar2;
-    s_crosshairsVisibilityTests[iVar3].nextWriteIndex = uVar2 - 1 & 1;
-    pCVar15 = &local_1b8;
-    for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-      *(undefined1 *)&(pCVar15->viewOrigin).field0_0x0 = 0;
-      pCVar15 = (CgPlayerCrosshairsVisibilityParsedCmdData *)
-                ((longlong)&(pCVar15->viewOrigin).field0_0x0 + 1);
+    uVar1 = s_crosshairsVisibilityTests[iVar2].nextWriteIndex;
+    s_crosshairsVisibilityTests[iVar2].readableResultIndex = uVar1;
+    s_crosshairsVisibilityTests[iVar2].nextWriteIndex = uVar1 - 1 & 1;
+    pCVar12 = &local_1b8;
+    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+      *(undefined1 *)&(pCVar12->viewOrigin).field0_0x0 = 0;
+      pCVar12 = (CgPlayerCrosshairsVisibilityParsedCmdData *)
+                ((longlong)&(pCVar12->viewOrigin).field0_0x0 + 1);
     }
   }
   return;
@@ -1563,13 +1576,13 @@ void __cdecl CG_PlayerVisibilityMP_CrosshairsTestCmd(void *param_1)
 
 ClientBits * __cdecl
 CG_PlayerVisibilityMP_GetCrosshairsTestResult
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId)
 
 {
   byte bVar1;
   uchar uStackX_11;
   
-  bVar1 = param_2.id;
+  bVar1 = testId.id;
   if (bVar1 != 0xff) {
     if (7 < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1580,14 +1593,14 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResult
                          "testId.id doesn\'t index s_crosshairsVisibilityTests[localClientNum].tests\n\t%i not in [0, %i)"
                         );
     }
-    uStackX_11 = param_2.generation;
-    if (s_crosshairsVisibilityTests[(int)param_1].tests[bVar1].generation != uStackX_11) {
+    uStackX_11 = testId.generation;
+    if (s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar1].generation != uStackX_11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x33b,ASSERT_TYPE_ASSERT,
                          "(CG_PlayerVisibilityMP_TestIdIsValid( localClientNum, testId ))","%s");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x33d,ASSERT_TYPE_ASSERT,
@@ -1596,13 +1609,13 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResult
                          "localClientNum doesn\'t index s_crosshairsVisibilityTests\n\t%i not in [0, %i)"
                         );
     }
-    if (s_crosshairsVisibilityTests[(int)param_1].isInitialized == false) {
+    if (s_crosshairsVisibilityTests[(int)localClientNum].isInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                          ,0x33f,ASSERT_TYPE_ASSERT,"(r_testGlob.isInitialized)","%s");
     }
-    if (s_crosshairsVisibilityTests[(int)param_1].readableResultIndex != 0xff) {
-      if (1 < s_crosshairsVisibilityTests[(int)param_1].readableResultIndex) {
+    if (s_crosshairsVisibilityTests[(int)localClientNum].readableResultIndex != 0xff) {
+      if (1 < s_crosshairsVisibilityTests[(int)localClientNum].readableResultIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                            ,0x346,ASSERT_TYPE_ASSERT,
@@ -1611,8 +1624,8 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResult
                            "r_testGlob.readableResultIndex doesn\'t index r_testGlob.tests[testId.id].results\n\t%i not in [0, %i)"
                           );
       }
-      return s_crosshairsVisibilityTests[(int)param_1].tests[bVar1].results +
-             s_crosshairsVisibilityTests[(int)param_1].readableResultIndex;
+      return s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar1].results +
+             s_crosshairsVisibilityTests[(int)localClientNum].readableResultIndex;
     }
   }
   return (ClientBits *)0x0;
@@ -1625,23 +1638,23 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResult
 
 bool __cdecl
 CG_PlayerVisibilityMP_GetCrosshairsTestResultForPlayer
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2,int param_3)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId,int clientNum)
 
 {
   ClientBits *pCVar1;
   
-  pCVar1 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(param_1,param_2);
+  pCVar1 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(localClientNum,testId);
   if (pCVar1 == (ClientBits *)0x0) {
     return false;
   }
-  if (0xdf < (uint)param_3) {
+  if (0xdf < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(&pCVar1->field_0x0 + (ulonglong)((uint)param_3 >> 5) * 4) &
-         0x80000000U >> ((byte)param_3 & 0x1f)) != 0;
+  return (*(uint *)(&pCVar1->field_0x0 + (ulonglong)((uint)clientNum >> 5) * 4) &
+         0x80000000U >> ((byte)clientNum & 0x1f)) != 0;
 }
 
 
@@ -1652,7 +1665,7 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResultForPlayer
 
 ClientBits * __cdecl
 CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId)
 
 {
   bool bVar1;
@@ -1665,7 +1678,7 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
                        ,0x359,ASSERT_TYPE_ASSERT,"(!Sys_IsAnyWorkerContext())","%s");
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_PLAYER_VISIBILITY_CROSSHAIRS_TEST);
-  pCVar2 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(param_1,param_2);
+  pCVar2 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(localClientNum,testId);
   return pCVar2;
 }
 
@@ -1677,7 +1690,7 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
 
 bool __cdecl
 CG_PlayerVisibilityMP_GetCrosshairsTestResultForPlayerWithWait
-          (LocalClientNum_t param_1,CgPlayerVisibilityTestRefId param_2,int param_3)
+          (LocalClientNum_t localClientNum,CgPlayerVisibilityTestRefId testId,int clientNum)
 
 {
   bool bVar1;
@@ -1690,18 +1703,18 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResultForPlayerWithWait
                        ,0x361,ASSERT_TYPE_ASSERT,"(!Sys_IsAnyWorkerContext())","%s");
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_PLAYER_VISIBILITY_CROSSHAIRS_TEST);
-  pCVar2 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(param_1,param_2);
+  pCVar2 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(localClientNum,testId);
   if (pCVar2 == (ClientBits *)0x0) {
     return false;
   }
-  if (0xdf < (uint)param_3) {
+  if (0xdf < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(&pCVar2->field_0x0 + (ulonglong)((uint)param_3 >> 5) * 4) &
-         0x80000000U >> ((byte)param_3 & 0x1f)) != 0;
+  return (*(uint *)(&pCVar2->field_0x0 + (ulonglong)((uint)clientNum >> 5) * 4) &
+         0x80000000U >> ((byte)clientNum & 0x1f)) != 0;
 }
 
 
@@ -1721,35 +1734,35 @@ CG_PlayerVisibilityMP_GetCrosshairsTestResultForPlayerWithWait
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
+void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t localClientNum)
 
 {
-  centity_t *pcVar1;
-  bool bVar2;
+  centity_t *cent;
+  bool bVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
+  bool bVar4;
+  CgPlayerVisibilityTestRefId CVar5;
   CgPlayerVisibilityTestRefId CVar6;
-  CgPlayerVisibilityTestRefId CVar7;
-  ClientBits *pCVar8;
-  byte bVar9;
-  longlong lVar10;
-  CgPlayerVisibilityTestRefId *pCVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  uint uVar15;
-  longlong lVar16;
-  uint uVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
+  ClientBits *pCVar7;
+  byte bVar8;
+  longlong lVar9;
+  CgPlayerVisibilityTestRefId *pCVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  longlong lVar13;
+  uint uVar14;
+  longlong lVar15;
+  uint uVar16;
+  float extendedYawAngle;
+  float extendedPitchAngle;
+  float worldSpacePadding;
   uchar uStackX_9;
   uint local_res10;
   
-  pdVar3 = DCONST_DVARBOOL_cg_player_visibility_test_active;
-  lVar16 = 2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  pdVar2 = DCONST_DVARBOOL_cg_player_visibility_test_active;
+  lVar15 = 2;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                        ,0x36a,ASSERT_TYPE_ASSERT,
@@ -1762,26 +1775,26 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_player_visibility_test_active);
-  if ((pdVar3->current).enabled == false) {
-    lVar10 = 0;
-    lVar14 = lVar10;
+  if ((pdVar2->current).enabled == false) {
+    lVar9 = 0;
+    lVar13 = lVar9;
     do {
-      CVar7 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest(param_1,s_testId[(int)param_1][lVar10])
-      ;
-      s_testId[(int)param_1][lVar14] = CVar7;
-      lVar10 = lVar10 + 1;
-      lVar14 = lVar14 + 1;
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
+      CVar6 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest
+                        (localClientNum,s_testId[(int)localClientNum][lVar9]);
+      s_testId[(int)localClientNum][lVar13] = CVar6;
+      lVar9 = lVar9 + 1;
+      lVar13 = lVar13 + 1;
+      lVar15 = lVar15 + -1;
+    } while (lVar15 != 0);
   }
   else {
-    pCVar11 = s_testId[(int)param_1];
+    pCVar10 = s_testId[(int)localClientNum];
     local_res10 = 0;
     do {
-      pdVar3 = DCONST_DVARBOOL_cg_player_visibility_test_getResultWithWait;
-      bVar9 = (*pCVar11).id;
-      if (bVar9 != 0xff) {
-        if (7 < bVar9) {
+      pdVar2 = DCONST_DVARBOOL_cg_player_visibility_test_getResultWithWait;
+      bVar8 = (*pCVar10).id;
+      if (bVar8 != 0xff) {
+        if (7 < bVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                              ,0xaf,ASSERT_TYPE_ASSERT,
@@ -1790,8 +1803,8 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                              "testId.id doesn\'t index s_crosshairsVisibilityTests[localClientNum].tests\n\t%i not in [0, %i)"
                             );
         }
-        uStackX_9 = (*pCVar11).generation;
-        if (s_crosshairsVisibilityTests[(int)param_1].tests[bVar9].generation == uStackX_9) {
+        uStackX_9 = (*pCVar10).generation;
+        if (s_crosshairsVisibilityTests[(int)localClientNum].tests[bVar8].generation == uStackX_9) {
           if (DCONST_DVARBOOL_cg_player_visibility_test_getResultWithWait == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1800,42 +1813,42 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
           }
           Dvar_CheckFrontendServerThread
                     (DCONST_DVARBOOL_cg_player_visibility_test_getResultWithWait);
-          bVar2 = (pdVar3->current).enabled;
-          if (bVar2 == false) {
-            CVar7 = s_testId[(int)param_1][local_res10];
+          bVar1 = (pdVar2->current).enabled;
+          if (bVar1 == false) {
+            CVar6 = s_testId[(int)localClientNum][local_res10];
           }
           else {
-            CVar7 = *pCVar11;
-            bVar5 = Sys_IsAnyWorkerContext();
-            if (bVar5) {
+            CVar6 = *pCVar10;
+            bVar4 = Sys_IsAnyWorkerContext();
+            if (bVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                                  ,0x359,ASSERT_TYPE_ASSERT,"(!Sys_IsAnyWorkerContext())","%s");
             }
             Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_PLAYER_VISIBILITY_CROSSHAIRS_TEST);
           }
-          pCVar8 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(param_1,CVar7);
-          if (pCVar8 != (ClientBits *)0x0) {
-            uVar12 = *(uint *)pCVar8;
-            uVar13 = 0;
+          pCVar7 = CG_PlayerVisibilityMP_GetCrosshairsTestResult(localClientNum,CVar6);
+          if (pCVar7 != (ClientBits *)0x0) {
+            uVar11 = *(uint *)pCVar7;
+            uVar12 = 0;
             while( true ) {
-              while (uVar12 != 0) {
-                uVar15 = LZCOUNT(uVar12);
-                uVar17 = (int)uVar13 * 0x20 + uVar15;
-                if (0x1f < uVar15) {
+              while (uVar11 != 0) {
+                uVar14 = LZCOUNT(uVar11);
+                uVar16 = (int)uVar12 * 0x20 + uVar14;
+                if (0x1f < uVar14) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h"
                                      ,0x68,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( count ) < (unsigned)( 32 )",
                                      "count doesn\'t index 32\n\t%i not in [0, %i)");
                 }
-                uVar15 = 0x80000000 >> ((byte)uVar15 & 0x1f);
-                if ((uVar15 & uVar12) == 0) {
+                uVar14 = 0x80000000 >> ((byte)uVar14 & 0x1f);
+                if ((uVar14 & uVar11) == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h"
                                      ,0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
                 }
-                uVar12 = uVar12 & ~uVar15;
+                uVar11 = uVar11 & ~uVar14;
                 if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",
@@ -1844,7 +1857,7 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                                      "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                                     );
                 }
-                if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+                if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",
                                      0x121,ASSERT_TYPE_ASSERT,
@@ -1853,7 +1866,8 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                                      "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                                     );
                 }
-                if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+                if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] ==
+                    (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",
                                      0x122,ASSERT_TYPE_ASSERT,
@@ -1861,7 +1875,7 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                                      "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                                     );
                 }
-                if (0x7ff < uVar17) {
+                if (0x7ff < uVar16) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",
                                      0x206,ASSERT_TYPE_ASSERT,
@@ -1869,35 +1883,35 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                                      "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                                     );
                 }
-                pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities +
-                         (int)uVar17;
-                if (pcVar1 == (centity_t *)0x0) {
+                cent = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                       (int)uVar16;
+                if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                                      ,0x37f,ASSERT_TYPE_ASSERT,"(cent)","%s");
                 }
-                if (((pcVar1->flags & 1) == 0) || ((pcVar1->nextState).eType != ET_PLAYER)) {
-                  if (bVar2 != false) {
+                if (((cent->flags & 1) == 0) || ((cent->nextState).eType != ET_PLAYER)) {
+                  if (bVar1 != false) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_visibility_mp.cpp"
                                        ,0x382,ASSERT_TYPE_ASSERT,"(!waitForResult)","%s");
                   }
                 }
                 else {
-                  CG_DrawDebugMP_DrawBoxAroundPlayer(param_1,pcVar1,&colorRed,0,0);
+                  CG_DrawDebugMP_DrawBoxAroundPlayer(localClientNum,cent,&colorRed,0,0);
                 }
               }
-              uVar12 = (int)uVar13 + 1;
-              uVar13 = (ulonglong)uVar12;
-              if (6 < uVar12) break;
-              uVar12 = *(uint *)(&pCVar8->field_0x0 + uVar13 * 4);
+              uVar11 = (int)uVar12 + 1;
+              uVar12 = (ulonglong)uVar11;
+              if (6 < uVar11) break;
+              uVar11 = *(uint *)(&pCVar7->field_0x0 + uVar12 * 4);
             }
           }
         }
       }
-      pdVar3 = DCONST_DVARFLT_cg_player_visibility_test_worldspacePadding;
+      pdVar2 = DCONST_DVARFLT_cg_player_visibility_test_worldspacePadding;
       local_res10 = local_res10 + 1;
-      pCVar11 = pCVar11 + 1;
+      pCVar10 = pCVar10 + 1;
     } while (local_res10 < 2);
     if (DCONST_DVARFLT_cg_player_visibility_test_worldspacePadding == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1905,30 +1919,32 @@ void __cdecl CG_PlayerVisibilityMP_DebugTest(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_player_visibility_test_worldspacePadding);
-    pdVar4 = DCONST_DVARFLT_cg_player_visibility_test_extendedPitchAngle;
-    fVar20 = (pdVar3->current).value;
+    pdVar3 = DCONST_DVARFLT_cg_player_visibility_test_extendedPitchAngle;
+    worldSpacePadding = (pdVar2->current).value;
     if (DCONST_DVARFLT_cg_player_visibility_test_extendedPitchAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_player_visibility_test_extendedPitchAngle);
-    pdVar3 = DCONST_DVARFLT_cg_player_visibility_test_extendedYawAngle;
-    fVar19 = (pdVar4->current).value;
+    pdVar2 = DCONST_DVARFLT_cg_player_visibility_test_extendedYawAngle;
+    extendedPitchAngle = (pdVar3->current).value;
     if (DCONST_DVARFLT_cg_player_visibility_test_extendedYawAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_player_visibility_test_extendedYawAngle);
-    fVar18 = (pdVar3->current).value;
+    extendedYawAngle = (pdVar2->current).value;
+    CVar5 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
+                      (localClientNum,s_testId[(int)localClientNum][0],false,true,worldSpacePadding,
+                       extendedPitchAngle,extendedYawAngle);
+    CVar6 = s_testId[(int)localClientNum][1];
+    s_testId[(int)localClientNum][0] = CVar5;
     CVar6 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                      (param_1,s_testId[(int)param_1][0],false,true,fVar20,fVar19,fVar18);
-    CVar7 = s_testId[(int)param_1][1];
-    s_testId[(int)param_1][0] = CVar6;
-    CVar7 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                      (param_1,CVar7,true,false,fVar20,fVar19,fVar18);
-    s_testId[(int)param_1][1] = CVar7;
+                      (localClientNum,CVar6,true,false,worldSpacePadding,extendedPitchAngle,
+                       extendedYawAngle);
+    s_testId[(int)localClientNum][1] = CVar6;
   }
   return;
 }

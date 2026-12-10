@@ -7,56 +7,56 @@
 
 void __thiscall
 hknpMotionManager::initialize
-          (hknpMotionManager *this,hknpMotion *param_1,int param_2,hknpBodyManager *param_3,
-          hknpDeactivationManager *param_4)
+          (hknpMotionManager *this,hknpMotion *userMotionBuffer,int capacity,
+          hknpBodyManager *bodyManager,hknpDeactivationManager *deactivationManager)
 
 {
   undefined4 *puVar1;
   undefined1 (*pauVar2) [32];
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong *plVar5;
-  longlong lVar6;
-  undefined1 auVar7 [32];
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong *plVar4;
+  longlong lVar5;
+  undefined1 auVar6 [32];
   uint local_res8 [2];
   
-  this->m_bodyManager = param_3;
-  this->m_deactivationManager = param_4;
-  relocateMotionBuffer(this,(hknpMotion *)&param_4,(uint)param_1);
+  this->m_bodyManager = bodyManager;
+  this->m_deactivationManager = deactivationManager;
+  relocateMotionBuffer(this,(hknpMotion *)&deactivationManager,(uint)userMotionBuffer);
   hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::allocate
             (&this->m_motions,local_res8);
   pauVar2 = *(undefined1 (**) [32])&(this->m_motions).m_objects;
-  plVar5 = &this->m_activeMotionsPerCell[0]._padding_;
-  auVar7._16_16_ = (undefined1  [16])g_vectorfConstants[5];
-  auVar7._0_16_ = (undefined1  [16])g_vectorfConstants[5];
-  *pauVar2 = auVar7;
-  pauVar2[1] = auVar7;
-  pauVar2[2] = auVar7;
-  pauVar2[3] = auVar7;
+  plVar4 = &this->m_activeMotionsPerCell[0]._padding_;
+  auVar6._16_16_ = (undefined1  [16])g_vectorfConstants[5];
+  auVar6._0_16_ = (undefined1  [16])g_vectorfConstants[5];
+  *pauVar2 = auVar6;
+  pauVar2[1] = auVar6;
+  pauVar2[2] = auVar6;
+  pauVar2[3] = auVar6;
   *(__m128 *)(*pauVar2 + 0x10) = g_vectorfConstants[0x23];
   pauVar2[1][0x1e] = 0xff;
   *(undefined2 *)(pauVar2[1] + 0x18) = 0;
-  lVar6 = 0x20;
+  lVar5 = 0x20;
   *(undefined1 *)(*(longlong *)&(this->m_motions).m_objects + 0x3f) = 1;
   do {
-    phVar3 = hkMemHeapAllocator();
-    uVar4 = (uint)*plVar5;
-    if (uVar4 == (*(uint *)((longlong)plVar5 + 4) & 0x3fffffff)) {
+    mem = hkMemHeapAllocator();
+    uVar3 = (uint)*plVar4;
+    if (uVar3 == (*(uint *)((longlong)plVar4 + 4) & 0x3fffffff)) {
       hkArrayUtil::_reserveMore
-                (phVar3,(hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar5 + -1),4);
-      uVar4 = (uint)*plVar5;
+                (mem,(hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar4 + -1),4);
+      uVar3 = (uint)*plVar4;
     }
     puVar1 = (undefined4 *)
-             (((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar5 + -1))->_padding_
-             + (longlong)(int)uVar4 * 4);
+             (((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar4 + -1))->_padding_
+             + (longlong)(int)uVar3 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0;
-      uVar4 = (uint)*plVar5;
+      uVar3 = (uint)*plVar4;
     }
-    *(uint *)plVar5 = uVar4 + 1;
-    plVar5 = plVar5 + 3;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    *(uint *)plVar4 = uVar3 + 1;
+    plVar4 = plVar4 + 3;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   return;
 }
 
@@ -66,64 +66,64 @@ hknpMotionManager::initialize
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkResult __thiscall
-hknpMotionManager::relocateMotionBuffer(hknpMotionManager *this,hknpMotion *param_1,uint param_2)
+hknpMotionManager::relocateMotionBuffer(hknpMotionManager *this,hknpMotion *buffer,uint capacity)
 
 {
-  hknpWorld *phVar1;
-  hknpDeactivationManager *phVar2;
-  undefined1 auVar3 [16];
+  hknpWorld *p0;
+  hknpDeactivationManager *phVar1;
+  undefined1 auVar2 [16];
+  uint numElem;
+  bool bVar3;
+  hkMemoryAllocator *mem;
   uint uVar4;
-  bool bVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
   uint in_R9D;
-  uint uVar8;
+  uint uVar5;
   undefined4 local_res8;
   
-  bVar5 = hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::canRelocateBuffer
+  bVar3 = hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::canRelocateBuffer
                     (&this->m_motions,in_R9D);
-  if (bVar5) {
-    phVar1 = this->m_bodyManager->m_world;
-    if (phVar1 != (hknpWorld *)0x0) {
+  if (bVar3) {
+    p0 = this->m_bodyManager->m_world;
+    if (p0 != (hknpWorld *)0x0) {
       hkSignal2<hknpWorld_*,hknpMotionManager_*>::fire
                 ((hkSignal2<hknpWorld_*,hknpMotionManager_*> *)
-                 &(phVar1->m_signals).m_motionBufferWillChange,phVar1,this);
+                 &(p0->m_signals).m_motionBufferWillChange,p0,this);
     }
     hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::relocateBuffer
-              (&this->m_motions,(hknpMotion *)&stack0x00000008,param_2);
+              (&this->m_motions,(hknpMotion *)&stack0x00000008,capacity);
     if (-1 < (int)local_res8) {
-      phVar2 = this->m_deactivationManager;
-      if (phVar2 != (hknpDeactivationManager *)0x0) {
-        auVar3 = vpmaxsd_avx(ZEXT416(in_R9D),
-                             ZEXT416(*(uint *)&(phVar2->m_deactivationStates).field_0x8));
-        uVar8 = auVar3._0_4_;
-        phVar6 = hkMemHeapAllocator();
-        uVar7 = *(uint *)&(phVar2->m_deactivationStates).field_0xc & 0x3fffffff;
-        if ((int)uVar7 < (int)uVar8) {
-          uVar7 = uVar7 * 2;
-          if (0x3ffffffe < uVar7) {
-            uVar7 = 0x3ffffffe;
+      phVar1 = this->m_deactivationManager;
+      if (phVar1 != (hknpDeactivationManager *)0x0) {
+        auVar2 = vpmaxsd_avx(ZEXT416(in_R9D),
+                             ZEXT416(*(uint *)&(phVar1->m_deactivationStates).field_0x8));
+        uVar5 = auVar2._0_4_;
+        mem = hkMemHeapAllocator();
+        uVar4 = *(uint *)&(phVar1->m_deactivationStates).field_0xc & 0x3fffffff;
+        if ((int)uVar4 < (int)uVar5) {
+          uVar4 = uVar4 * 2;
+          if (0x3ffffffe < uVar4) {
+            uVar4 = 0x3ffffffe;
           }
-          uVar4 = uVar8;
-          if ((int)uVar8 < (int)uVar7) {
-            uVar4 = uVar7;
+          numElem = uVar5;
+          if ((int)uVar5 < (int)uVar4) {
+            numElem = uVar4;
           }
-          hkArrayUtil::_reserve(phVar6,&phVar2->m_deactivationStates,uVar4,0x20);
+          hkArrayUtil::_reserve(mem,&phVar1->m_deactivationStates,numElem,0x20);
         }
-        *(uint *)&(phVar2->m_deactivationStates).field_0x8 = uVar8;
+        *(uint *)&(phVar1->m_deactivationStates).field_0x8 = uVar5;
       }
-      if (phVar1 != (hknpWorld *)0x0) {
+      if (p0 != (hknpWorld *)0x0) {
         hkSignal2<hknpWorld_*,hknpMotionManager_*>::fire
                   ((hkSignal2<hknpWorld_*,hknpMotionManager_*> *)
-                   &(phVar1->m_signals).m_motionBufferChanged,phVar1,this);
+                   &(p0->m_signals).m_motionBufferChanged,p0,this);
       }
     }
-    (param_1->m_centerOfMass).m_quad.m128_i32[0] = local_res8;
+    (buffer->m_centerOfMass).m_quad.m128_i32[0] = local_res8;
   }
   else {
-    (param_1->m_centerOfMass).m_quad.m128_f32[0] = -3.68059e-40;
+    (buffer->m_centerOfMass).m_quad.m128_f32[0] = -3.68059e-40;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)buffer;
 }
 
 
@@ -132,7 +132,7 @@ hknpMotionManager::relocateMotionBuffer(hknpMotionManager *this,hknpMotion *para
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpMotionId __thiscall
-hknpMotionManager::allocateMotion(hknpMotionManager *this,hknpMotionCinfo *param_1)
+hknpMotionManager::allocateMotion(hknpMotionManager *this,hknpMotionCinfo *motionCinfo)
 
 {
   hkResult hVar1;
@@ -147,15 +147,15 @@ hknpMotionManager::allocateMotion(hknpMotionManager *this,hknpMotionCinfo *param
     hknpMotion::init((hknpMotion *)
                      ((longlong)local_res8 * 0x80 + *(longlong *)&(this->m_motions).m_objects),in_R8
                     );
-    param_1->m_motionPropertiesId = (hknpMotionPropertiesId)(undefined2)local_res8;
-    param_1->m_enableDeactivation = (hkBool)local_res8._2_1_;
-    param_1->field_0x3 = local_res8._3_1_;
-    return SUB84(param_1,0);
+    motionCinfo->m_motionPropertiesId = (hknpMotionPropertiesId)(undefined2)local_res8;
+    motionCinfo->m_enableDeactivation = (hkBool)local_res8._2_1_;
+    motionCinfo->field_0x3 = local_res8._3_1_;
+    return SUB84(motionCinfo,0);
   }
-  param_1->m_motionPropertiesId = (hknpMotionPropertiesId)0xffff;
-  param_1->m_enableDeactivation = -1;
-  param_1->field_0x3 = 0x7f;
-  return SUB84(param_1,0);
+  motionCinfo->m_motionPropertiesId = (hknpMotionPropertiesId)0xffff;
+  motionCinfo->m_enableDeactivation = -1;
+  motionCinfo->field_0x3 = 0x7f;
+  return SUB84(motionCinfo,0);
 }
 
 
@@ -164,7 +164,7 @@ hknpMotionManager::allocateMotion(hknpMotionManager *this,hknpMotionCinfo *param
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpMotionManager::freeMotion(hknpMotionManager *this,hknpMotionId param_1)
+void __thiscall hknpMotionManager::freeMotion(hknpMotionManager *this,hknpMotionId id)
 
 {
   FreeListHead *pFVar1;
@@ -177,9 +177,9 @@ void __thiscall hknpMotionManager::freeMotion(hknpMotionManager *this,hknpMotion
   bool bVar8;
   undefined1 auVar9 [32];
   
-  if ((int)param_1 < *(int *)&(this->m_motions).m_objects.field_0x8) {
+  if ((int)id < *(int *)&(this->m_motions).m_objects.field_0x8) {
     lVar4 = *(longlong *)&(this->m_motions).m_objects;
-    lVar7 = (longlong)(int)param_1 * 0x80;
+    lVar7 = (longlong)(int)id * 0x80;
     if (*(char *)(lVar4 + 0x3f + lVar7) != '\0') {
       auVar9._16_16_ = (undefined1  [16])g_vectorfConstants[5];
       auVar9._0_16_ = (undefined1  [16])g_vectorfConstants[5];
@@ -203,7 +203,7 @@ void __thiscall hknpMotionManager::freeMotion(hknpMotionManager *this,hknpMotion
         LOCK();
         bVar8 = uVar3 == pFVar1->m_serialAndIndex;
         if (bVar8) {
-          pFVar1->m_serialAndIndex = uVar3 & 0xff000000 | (uint)param_1 & 0xffffff;
+          pFVar1->m_serialAndIndex = uVar3 & 0xff000000 | (uint)id & 0xffffff;
         }
         UNLOCK();
       } while (!bVar8);
@@ -223,7 +223,7 @@ void __thiscall hknpMotionManager::freeMotion(hknpMotionManager *this,hknpMotion
 
 void __thiscall
 hknpMotionManager::getMotionCinfo
-          (hknpMotionManager *this,hknpMotionId param_1,hknpMotionCinfo *param_2)
+          (hknpMotionManager *this,hknpMotionId motionId,hknpMotionCinfo *cinfoOut)
 
 {
   float fVar1;
@@ -233,26 +233,26 @@ hknpMotionManager::getMotionCinfo
   undefined1 auVar4 [16];
   
   this_00 = (hknpMotion *)
-            ((longlong)(int)param_1 * 0x80 + *(longlong *)&(this->m_motions).m_objects);
-  hknpMotion::getAngularVelocity(this_00,&param_2->m_angularVelocity);
+            ((longlong)(int)motionId * 0x80 + *(longlong *)&(this->m_motions).m_objects);
+  hknpMotion::getAngularVelocity(this_00,&cinfoOut->m_angularVelocity);
   uVar3 = (this_00->m_centerOfMass).m_quad.m128_u64[1];
-  (param_2->m_centerOfMassWorld).m_quad.m128_u64[0] = (this_00->m_centerOfMass).m_quad.m128_u64[0];
-  (param_2->m_centerOfMassWorld).m_quad.m128_u64[1] = uVar3;
+  (cinfoOut->m_centerOfMassWorld).m_quad.m128_u64[0] = (this_00->m_centerOfMass).m_quad.m128_u64[0];
+  (cinfoOut->m_centerOfMassWorld).m_quad.m128_u64[1] = uVar3;
   auVar4._8_8_ = 0;
   auVar4._0_8_ = *(ulonglong *)this_00->m_inverseInertia;
   _Var2 = (__m128)vpunpcklwd_avx((undefined1  [16])0x0,auVar4);
   fVar1 = (float)vextractps_avx((undefined1  [16])_Var2,3);
-  param_2->m_inverseMass = fVar1;
-  (param_2->m_inverseInertiaLocal).m_quad = _Var2;
+  cinfoOut->m_inverseMass = fVar1;
+  (cinfoOut->m_inverseInertiaLocal).m_quad = _Var2;
   uVar3 = (this_00->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[1];
-  (param_2->m_linearVelocity).m_quad.m128_u64[0] =
+  (cinfoOut->m_linearVelocity).m_quad.m128_u64[0] =
        (this_00->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[0];
-  (param_2->m_linearVelocity).m_quad.m128_u64[1] = uVar3;
-  param_2->m_motionPropertiesId = this_00->m_motionPropertiesId;
+  (cinfoOut->m_linearVelocity).m_quad.m128_u64[1] = uVar3;
+  cinfoOut->m_motionPropertiesId = this_00->m_motionPropertiesId;
   uVar3 = (this_00->m_orientation).m_vec.m_quad.m128_u64[1];
-  (param_2->m_orientation).m_vec.m_quad.m128_u64[0] =
+  (cinfoOut->m_orientation).m_vec.m_quad.m128_u64[0] =
        (this_00->m_orientation).m_vec.m_quad.m128_u64[0];
-  (param_2->m_orientation).m_vec.m_quad.m128_u64[1] = uVar3;
+  (cinfoOut->m_orientation).m_vec.m_quad.m128_u64[1] = uVar3;
   return;
 }
 
@@ -273,19 +273,18 @@ void __thiscall hknpMotionManager::rebuildFreeList(hknpMotionManager *this)
 // 142F3EFC0  copy<hknpMotionId>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
 void __cdecl
-hkArrayBase<hknpMotionId>::copy<hknpMotionId>
-          (hknpMotionId *param_1,hknpMotionId *param_2,int param_3)
+hkArrayBase<hknpMotionId>::copy<hknpMotionId>(hknpMotionId *dst,hknpMotionId *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      *param_1 = *(hknpMotionId *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      *dst = *(hknpMotionId *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -298,29 +297,28 @@ hkArrayBase<hknpMotionId>::copy<hknpMotionId>
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMotionManager::activateMotion(hknpMotionManager *this,hknpMotion *param_1,hknpMotionId param_2)
+hknpMotionManager::activateMotion(hknpMotionManager *this,hknpMotion *motion,hknpMotionId motionId)
 
 {
   hknpMotionId *phVar1;
-  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *phVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *array;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = this->m_activeMotionsPerCell + param_1->m_cellIndex;
-  (param_1->m_solverId).m_value = (uint)this->m_activeMotionsPerCell[param_1->m_cellIndex]._padding_
-  ;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)phVar2->_padding_;
-  if (uVar4 == (*(uint *)((longlong)&phVar2->_padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,phVar2,4);
-    uVar4 = (uint)phVar2->_padding_;
+  array = this->m_activeMotionsPerCell + motion->m_cellIndex;
+  (motion->m_solverId).m_value = (uint)this->m_activeMotionsPerCell[motion->m_cellIndex]._padding_;
+  mem = hkMemHeapAllocator();
+  uVar2 = (uint)array->_padding_;
+  if (uVar2 == (*(uint *)((longlong)&array->_padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,4);
+    uVar2 = (uint)array->_padding_;
   }
-  phVar1 = (hknpMotionId *)(phVar2->_padding_ + (longlong)(int)uVar4 * 4);
+  phVar1 = (hknpMotionId *)(array->_padding_ + (longlong)(int)uVar2 * 4);
   if (phVar1 != (hknpMotionId *)0x0) {
-    *phVar1 = param_2;
-    uVar4 = (uint)phVar2->_padding_;
+    *phVar1 = motionId;
+    uVar2 = (uint)array->_padding_;
   }
-  *(uint *)&phVar2->_padding_ = uVar4 + 1;
+  *(uint *)&array->_padding_ = uVar2 + 1;
   return;
 }
 
@@ -331,7 +329,7 @@ hknpMotionManager::activateMotion(hknpMotionManager *this,hknpMotion *param_1,hk
 
 void __thiscall
 hknpMotionManager::deactivateMotion
-          (hknpMotionManager *this,hknpMotion *param_1,hknpMotionId param_2)
+          (hknpMotionManager *this,hknpMotion *motion,hknpMotionId motionId)
 
 {
   longlong *plVar1;
@@ -339,16 +337,16 @@ hknpMotionManager::deactivateMotion
   uint uVar3;
   int iVar4;
   
-  bVar2 = param_1->m_cellIndex;
-  uVar3 = (param_1->m_solverId).m_value;
+  bVar2 = motion->m_cellIndex;
+  uVar3 = (motion->m_solverId).m_value;
   iVar4 = (int)this->m_activeMotionsPerCell[bVar2]._padding_;
   if (uVar3 < iVar4 - 1U) {
     iVar4 = *(int *)(this->m_activeMotionsPerCell[bVar2]._padding_ + -4 + (longlong)iVar4 * 4);
     *(uint *)((longlong)iVar4 * 0x80 + 0x2c + *(longlong *)&(this->m_motions).m_objects) = uVar3;
     *(int *)(this->m_activeMotionsPerCell[bVar2]._padding_ + (longlong)(int)uVar3 * 4) = iVar4;
   }
-  param_1->m_cellIndex = 0xff;
-  (param_1->m_solverId).m_value = 0x7fffffff;
+  motion->m_cellIndex = 0xff;
+  (motion->m_solverId).m_value = 0x7fffffff;
   plVar1 = &this->m_activeMotionsPerCell[bVar2]._padding_;
   *(int *)plVar1 = (int)*plVar1 + -1;
   return;
@@ -361,7 +359,7 @@ hknpMotionManager::deactivateMotion
 
 void __thiscall
 hknpMotionManager::buildCellIndexToSolverIdMap
-          (hknpMotionManager *this,hknpGrid<hknpIdxRange> *param_1)
+          (hknpMotionManager *this,hknpGrid<hknpIdxRange> *cellIdxToGlobalSolverIdOut)
 
 {
   ulonglong *puVar1;
@@ -378,7 +376,7 @@ hknpMotionManager::buildCellIndexToSolverIdMap
     plVar4 = &this->m_activeMotionsPerCell[0]._padding_;
     do {
       iVar2 = (int)*plVar4;
-      puVar1 = (ulonglong *)(*(longlong *)&param_1->m_entries + lVar3 * 8);
+      puVar1 = (ulonglong *)(*(longlong *)&cellIdxToGlobalSolverIdOut->m_entries + lVar3 * 8);
       if (iVar2 < 2) {
         *puVar1 = (ulonglong)uVar5;
       }
@@ -400,78 +398,79 @@ hknpMotionManager::buildCellIndexToSolverIdMap
 
 void __thiscall
 hknpMotionManager::buildSolverIdToMotionIdMap
-          (hknpMotionManager *this,hkArray<hknpMotionId,hkContainerHeapAllocator> *param_1)
+          (hknpMotionManager *this,
+          hkArray<hknpMotionId,hkContainerHeapAllocator> *solverIdToMotionIdOut)
 
 {
   int iVar1;
-  hkMemoryAllocator *phVar2;
-  longlong lVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  longlong lVar2;
+  uint uVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  uint uVar7;
-  longlong *plVar8;
-  undefined4 *puVar9;
-  int iVar10;
-  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *phVar11;
-  longlong lVar12;
+  uint uVar6;
+  longlong *plVar7;
+  undefined4 *puVar8;
+  int iVar9;
+  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *phVar10;
+  longlong lVar11;
   
-  iVar10 = 0;
+  iVar9 = 0;
   iVar1 = this->m_bodyManager->m_world->m_spaceSplitter->m_numGridCells;
-  lVar5 = (longlong)iVar1;
+  lVar4 = (longlong)iVar1;
   if (0 < iVar1) {
-    plVar8 = &this->m_activeMotionsPerCell[0]._padding_;
-    lVar12 = lVar5;
-    iVar10 = 0;
+    plVar7 = &this->m_activeMotionsPerCell[0]._padding_;
+    lVar11 = lVar4;
+    iVar9 = 0;
     do {
-      lVar3 = *plVar8;
-      plVar8 = plVar8 + 3;
-      iVar10 = iVar10 + -1 + (int)lVar3;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
+      lVar2 = *plVar7;
+      plVar7 = plVar7 + 3;
+      iVar9 = iVar9 + -1 + (int)lVar2;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
   }
-  uVar7 = iVar10 + iVar1 * 4;
-  phVar2 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar7) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  uVar6 = iVar9 + iVar1 * 4;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&solverIdToMotionIdOut->field_0xc & 0x3fffffff;
+  if ((int)uVar3 < (int)uVar6) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar4) {
-      uVar7 = uVar4;
+    if ((int)uVar6 < (int)uVar3) {
+      uVar6 = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,param_1,uVar7,4);
+    hkArrayUtil::_reserve(mem,solverIdToMotionIdOut,uVar6,4);
   }
-  if (0 < lVar5) {
-    phVar11 = this->m_activeMotionsPerCell;
+  if (0 < lVar4) {
+    phVar10 = this->m_activeMotionsPerCell;
     do {
-      iVar1 = (int)phVar11->_padding_;
+      iVar1 = (int)phVar10->_padding_;
       if (1 < iVar1) {
-        iVar10 = *(int *)&param_1->field_0x8;
-        uVar7 = iVar1 + 3U & 0xfffffffc;
-        *(uint *)&param_1->field_0x8 = iVar10 + uVar7;
-        lVar12 = *(longlong *)param_1;
-        *(undefined4 *)(lVar12 + (longlong)iVar10 * 4) = 0;
-        lVar12 = lVar12 + (longlong)iVar10 * 4;
-        lVar3 = 1;
+        iVar9 = *(int *)&solverIdToMotionIdOut->field_0x8;
+        uVar6 = iVar1 + 3U & 0xfffffffc;
+        *(uint *)&solverIdToMotionIdOut->field_0x8 = iVar9 + uVar6;
+        lVar11 = *(longlong *)solverIdToMotionIdOut;
+        *(undefined4 *)(lVar11 + (longlong)iVar9 * 4) = 0;
+        lVar11 = lVar11 + (longlong)iVar9 * 4;
+        lVar2 = 1;
         if (1 < (longlong)iVar1) {
           do {
-            *(undefined4 *)(lVar12 + lVar3 * 4) = *(undefined4 *)(phVar11->_padding_ + lVar3 * 4);
-            lVar3 = lVar3 + 1;
-          } while (lVar3 < iVar1);
+            *(undefined4 *)(lVar11 + lVar2 * 4) = *(undefined4 *)(phVar10->_padding_ + lVar2 * 4);
+            lVar2 = lVar2 + 1;
+          } while (lVar2 < iVar1);
         }
-        if (lVar3 < (int)uVar7) {
-          puVar9 = (undefined4 *)(lVar12 + lVar3 * 4);
-          for (lVar6 = (int)uVar7 - lVar3; lVar6 != 0; lVar6 = lVar6 + -1) {
-            *puVar9 = 0;
-            puVar9 = puVar9 + 1;
+        if (lVar2 < (int)uVar6) {
+          puVar8 = (undefined4 *)(lVar11 + lVar2 * 4);
+          for (lVar5 = (int)uVar6 - lVar2; lVar5 != 0; lVar5 = lVar5 + -1) {
+            *puVar8 = 0;
+            puVar8 = puVar8 + 1;
           }
         }
       }
-      phVar11 = phVar11 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      phVar10 = phVar10 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return;
 }
@@ -482,95 +481,96 @@ hknpMotionManager::buildSolverIdToMotionIdMap
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMotionManager::rebuildCellIndexToMotionsMap(hknpMotionManager *this,hknpSpaceSplitter *param_1)
+hknpMotionManager::rebuildCellIndexToMotionsMap
+          (hknpMotionManager *this,hknpSpaceSplitter *spaceSplitter)
 
 {
   undefined4 *puVar1;
   uint *puVar2;
-  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *phVar3;
-  hknpBodyManager *phVar4;
-  int iVar5;
-  uint uVar6;
-  hkMemoryAllocator *phVar7;
-  longlong lVar8;
-  longlong *plVar9;
-  char cVar10;
-  longlong lVar11;
+  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *array;
+  hknpBodyManager *phVar3;
+  int iVar4;
+  uint uVar5;
+  hkMemoryAllocator *phVar6;
+  longlong lVar7;
+  longlong *plVar8;
+  char cVar9;
+  longlong lVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
   
-  plVar9 = &this->m_activeMotionsPerCell[0]._padding_;
-  lVar11 = 0x20;
+  plVar8 = &this->m_activeMotionsPerCell[0]._padding_;
+  lVar10 = 0x20;
   do {
-    phVar7 = hkMemHeapAllocator();
-    *(uint *)plVar9 = 0;
-    if (-1 < (int)*(uint *)((longlong)plVar9 + 4)) {
+    phVar6 = hkMemHeapAllocator();
+    *(uint *)plVar8 = 0;
+    if (-1 < (int)*(uint *)((longlong)plVar8 + 4)) {
       hkMemoryAllocator::bufFree2
-                (phVar7,(void *)((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)
-                                (plVar9 + -1))->_padding_,4,
-                 *(uint *)((longlong)plVar9 + 4) & 0x3fffffff);
+                (phVar6,(void *)((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)
+                                (plVar8 + -1))->_padding_,4,
+                 *(uint *)((longlong)plVar8 + 4) & 0x3fffffff);
     }
-    ((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar9 + -1))->_padding_ = 0;
-    *(uint *)((longlong)plVar9 + 4) = 0x80000000;
-    phVar7 = hkMemHeapAllocator();
-    uVar13 = (uint)*plVar9;
-    if (uVar13 == (*(uint *)((longlong)plVar9 + 4) & 0x3fffffff)) {
+    ((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar8 + -1))->_padding_ = 0;
+    *(uint *)((longlong)plVar8 + 4) = 0x80000000;
+    phVar6 = hkMemHeapAllocator();
+    uVar12 = (uint)*plVar8;
+    if (uVar12 == (*(uint *)((longlong)plVar8 + 4) & 0x3fffffff)) {
       hkArrayUtil::_reserveMore
-                (phVar7,(hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar9 + -1),4);
-      uVar13 = (uint)*plVar9;
+                (phVar6,(hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar8 + -1),4);
+      uVar12 = (uint)*plVar8;
     }
     puVar1 = (undefined4 *)
-             (((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar9 + -1))->_padding_
-             + (longlong)(int)uVar13 * 4);
+             (((hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *)(plVar8 + -1))->_padding_
+             + (longlong)(int)uVar12 * 4);
     if (puVar1 != (undefined4 *)0x0) {
       *puVar1 = 0;
-      uVar13 = (uint)*plVar9;
+      uVar12 = (uint)*plVar8;
     }
-    *(uint *)plVar9 = uVar13 + 1;
-    plVar9 = plVar9 + 3;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
-  uVar13 = 1;
+    *(uint *)plVar8 = uVar12 + 1;
+    plVar8 = plVar8 + 3;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
+  uVar12 = 1;
   if (1 < *(uint *)&(this->m_motions).m_objects.field_0x8) {
     do {
-      lVar11 = (longlong)(int)uVar13 * 0x80 + *(longlong *)&(this->m_motions).m_objects;
-      if ((*(int *)(lVar11 + 0x2c) != 0) && (*(int *)(lVar11 + 0x2c) != 0x7fffffff)) {
-        iVar5 = (**(code **)(param_1->_padding_ + 0x18))(param_1,lVar11);
-        lVar8 = this->m_activeMotionsPerCell[iVar5]._padding_;
-        phVar3 = this->m_activeMotionsPerCell + iVar5;
-        phVar7 = hkMemHeapAllocator();
-        uVar12 = (uint)phVar3->_padding_;
-        if (uVar12 == (*(uint *)((longlong)&phVar3->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar7,phVar3,4);
-          uVar12 = (uint)phVar3->_padding_;
+      lVar10 = (longlong)(int)uVar12 * 0x80 + *(longlong *)&(this->m_motions).m_objects;
+      if ((*(int *)(lVar10 + 0x2c) != 0) && (*(int *)(lVar10 + 0x2c) != 0x7fffffff)) {
+        iVar4 = (**(code **)(spaceSplitter->_padding_ + 0x18))(spaceSplitter,lVar10);
+        lVar7 = this->m_activeMotionsPerCell[iVar4]._padding_;
+        array = this->m_activeMotionsPerCell + iVar4;
+        phVar6 = hkMemHeapAllocator();
+        uVar11 = (uint)array->_padding_;
+        if (uVar11 == (*(uint *)((longlong)&array->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar6,array,4);
+          uVar11 = (uint)array->_padding_;
         }
-        puVar2 = (uint *)(phVar3->_padding_ + (longlong)(int)uVar12 * 4);
+        puVar2 = (uint *)(array->_padding_ + (longlong)(int)uVar11 * 4);
         if (puVar2 != (uint *)0x0) {
-          *puVar2 = uVar13;
-          uVar12 = (uint)phVar3->_padding_;
+          *puVar2 = uVar12;
+          uVar11 = (uint)array->_padding_;
         }
-        *(uint *)&phVar3->_padding_ = uVar12 + 1;
-        *(int *)(lVar11 + 0x2c) = (int)lVar8;
-        cVar10 = (char)iVar5;
-        if (*(char *)(lVar11 + 0x3e) != cVar10) {
-          uVar12 = *(uint *)(lVar11 + 0x28);
-          phVar4 = this->m_bodyManager;
-          uVar6 = uVar12;
+        *(uint *)&array->_padding_ = uVar11 + 1;
+        *(int *)(lVar10 + 0x2c) = (int)lVar7;
+        cVar9 = (char)iVar4;
+        if (*(char *)(lVar10 + 0x3e) != cVar9) {
+          uVar11 = *(uint *)(lVar10 + 0x28);
+          phVar3 = this->m_bodyManager;
+          uVar5 = uVar11;
           do {
-            lVar8 = (ulonglong)(uVar6 & 0xffffff) * 0xb0 +
-                    *(longlong *)&(phVar4->m_bodies).m_objects;
-            if ((*(byte *)(lVar8 + 0x44) & 8) != 0) {
-              *(char *)((ulonglong)(uVar6 & 0xffffff) +
-                       *(longlong *)&phVar4->m_bodyIndexToCellIndexMap) = cVar10;
+            lVar7 = (ulonglong)(uVar5 & 0xffffff) * 0xb0 +
+                    *(longlong *)&(phVar3->m_bodies).m_objects;
+            if ((*(byte *)(lVar7 + 0x44) & 8) != 0) {
+              *(char *)((ulonglong)(uVar5 & 0xffffff) +
+                       *(longlong *)&phVar3->m_bodyIndexToCellIndexMap) = cVar9;
             }
-            *(ushort *)(lVar8 + 0x48) = *(ushort *)(lVar8 + 0x48) | 0x20;
-            uVar6 = *(uint *)(lVar8 + 0x78);
-          } while (uVar6 != uVar12);
-          *(char *)(lVar11 + 0x3e) = cVar10;
+            *(ushort *)(lVar7 + 0x48) = *(ushort *)(lVar7 + 0x48) | 0x20;
+            uVar5 = *(uint *)(lVar7 + 0x78);
+          } while (uVar5 != uVar11);
+          *(char *)(lVar10 + 0x3e) = cVar9;
         }
       }
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < *(uint *)&(this->m_motions).m_objects.field_0x8);
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < *(uint *)&(this->m_motions).m_objects.field_0x8);
   }
   hknpBodyManager::checkConsistency(this->m_bodyManager);
   return;
@@ -581,7 +581,7 @@ hknpMotionManager::rebuildCellIndexToMotionsMap(hknpMotionManager *this,hknpSpac
 
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::allocate
-          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,uint *param_1)
+          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,uint *indexOut)
 
 {
   uint uVar1;
@@ -596,8 +596,8 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::allocate
     uVar4 = uVar2 & 0xffffff;
     if (uVar4 == 0xffffff) {
       *in_R8 = 0xffffffff;
-      *param_1 = 0x80040200;
-      return (hkResult)(int)param_1;
+      *indexOut = 0x80040200;
+      return (hkResult)(int)indexOut;
     }
     LOCK();
     bVar5 = uVar2 == (this->m_freeListHead).m_serialAndIndex;
@@ -634,8 +634,8 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::allocate
     }
   }
   *in_R8 = uVar4;
-  *param_1 = 0;
-  return (hkResult)(int)param_1;
+  *indexOut = 0;
+  return (hkResult)(int)indexOut;
 }
 
 
@@ -652,7 +652,7 @@ void __thiscall hknpMotionManager::checkConsistency(hknpMotionManager *this)
 
 // 142F40140  trackerHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionmanager.cpp:343)
 
-void __cdecl hknpMotionManager::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hknpMotionManager::trackerHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -663,51 +663,51 @@ void __cdecl hknpMotionManager::trackerHandler(Var *param_1,hkMemoryTrackerSnaps
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpMotionManager::copyFrom(hknpMotionManager *this,hknpMotionManager *param_1)
+void __thiscall hknpMotionManager::copyFrom(hknpMotionManager *this,hknpMotionManager *other)
 
 {
-  int iVar1;
-  hknpMotionId *phVar2;
-  hkMemoryAllocator *phVar3;
-  undefined4 *puVar4;
-  longlong lVar5;
-  int iVar6;
-  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *phVar7;
-  longlong lVar8;
-  longlong lVar9;
+  int numElem;
+  hknpMotionId *src;
+  hkMemoryAllocator *mem;
+  undefined4 *puVar1;
+  longlong lVar2;
+  int n;
+  hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator> *array;
+  longlong lVar3;
+  longlong lVar4;
   
   hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::copyFrom
-            (&this->m_motions,&param_1->m_motions);
-  phVar7 = this->m_activeMotionsPerCell;
-  lVar9 = 0x20;
+            (&this->m_motions,&other->m_motions);
+  array = this->m_activeMotionsPerCell;
+  lVar4 = 0x20;
   do {
-    iVar1 = *(int *)(((longlong)param_1 - (longlong)this) + 8 + (longlong)phVar7);
-    phVar2 = *(hknpMotionId **)(((longlong)param_1 - (longlong)this) + (longlong)phVar7);
-    phVar3 = hkMemHeapAllocator();
-    if ((int)(*(uint *)((longlong)&phVar7->_padding_ + 4) & 0x3fffffff) < iVar1) {
-      hkArrayUtil::_reserve(phVar3,phVar7,iVar1,4);
+    numElem = *(int *)(((longlong)other - (longlong)this) + 8 + (longlong)array);
+    src = *(hknpMotionId **)(((longlong)other - (longlong)this) + (longlong)array);
+    mem = hkMemHeapAllocator();
+    if ((int)(*(uint *)((longlong)&array->_padding_ + 4) & 0x3fffffff) < numElem) {
+      hkArrayUtil::_reserve(mem,array,numElem,4);
     }
-    iVar6 = iVar1;
-    if ((int)phVar7->_padding_ < iVar1) {
-      iVar6 = (int)phVar7->_padding_;
+    n = numElem;
+    if ((int)array->_padding_ < numElem) {
+      n = (int)array->_padding_;
     }
-    hkArrayBase<hknpMotionId>::copy<hknpMotionId>((hknpMotionId *)phVar7->_padding_,phVar2,iVar6);
-    lVar5 = (longlong)(iVar1 - iVar6);
-    puVar4 = (undefined4 *)(phVar7->_padding_ + (longlong)iVar6 * 4);
-    if (0 < iVar1 - iVar6) {
-      lVar8 = (longlong)iVar6 * 4 - (longlong)puVar4;
+    hkArrayBase<hknpMotionId>::copy<hknpMotionId>((hknpMotionId *)array->_padding_,src,n);
+    lVar2 = (longlong)(numElem - n);
+    puVar1 = (undefined4 *)(array->_padding_ + (longlong)n * 4);
+    if (0 < numElem - n) {
+      lVar3 = (longlong)n * 4 - (longlong)puVar1;
       do {
-        if (puVar4 != (undefined4 *)0x0) {
-          *puVar4 = *(undefined4 *)(lVar8 + (longlong)phVar2 + (longlong)puVar4);
+        if (puVar1 != (undefined4 *)0x0) {
+          *puVar1 = *(undefined4 *)(lVar3 + (longlong)src + (longlong)puVar1);
         }
-        puVar4 = puVar4 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        puVar1 = puVar1 + 1;
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
     }
-    *(int *)&phVar7->_padding_ = iVar1;
-    phVar7 = phVar7 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    *(int *)&array->_padding_ = numElem;
+    array = array + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -718,7 +718,7 @@ void __thiscall hknpMotionManager::copyFrom(hknpMotionManager *this,hknpMotionMa
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __thiscall
-hknpMotionManager::isProbablyEqualTo(hknpMotionManager *this,hknpMotionManager *param_1)
+hknpMotionManager::isProbablyEqualTo(hknpMotionManager *this,hknpMotionManager *other)
 
 {
   uint uVar1;
@@ -731,15 +731,15 @@ hknpMotionManager::isProbablyEqualTo(hknpMotionManager *this,hknpMotionManager *
   longlong lVar8;
   
   if (((*(int *)&(this->m_motions).m_objects.field_0x8 !=
-        *(int *)&(param_1->m_motions).m_objects.field_0x8) ||
-      (uVar1 = (this->m_motions).m_peakIndex, uVar1 != (param_1->m_motions).m_peakIndex)) ||
-     ((this->m_motions).m_numAllocated != (param_1->m_motions).m_numAllocated)) {
+        *(int *)&(other->m_motions).m_objects.field_0x8) ||
+      (uVar1 = (this->m_motions).m_peakIndex, uVar1 != (other->m_motions).m_peakIndex)) ||
+     ((this->m_motions).m_numAllocated != (other->m_motions).m_numAllocated)) {
     return false;
   }
   iVar6 = uVar1 + 1;
   if (0 < iVar6) {
     lVar8 = *(longlong *)&(this->m_motions).m_objects;
-    pauVar4 = *(undefined1 (**) [16])&(param_1->m_motions).m_objects;
+    pauVar4 = *(undefined1 (**) [16])&(other->m_motions).m_objects;
     lVar7 = 0;
     pauVar5 = (undefined1 (*) [16])(lVar8 + 0x40);
     lVar8 = lVar8 - (longlong)pauVar4;
@@ -855,7 +855,7 @@ joined_r0x000142f3f4ff:
 void __thiscall
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::copyFrom
           (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,
-          hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *param_1)
+          hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *other)
 
 {
   undefined8 *puVar1;
@@ -868,13 +868,13 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::copyFrom
   undefined1 auVar8 [32];
   
   relocateBuffer(this,(hknpMotion *)&stack0x00000008,0);
-  uVar4 = *(uint *)&(param_1->m_objects).field_0x8;
+  uVar4 = *(uint *)&(other->m_objects).field_0x8;
   uVar3 = 0;
   if (uVar4 != 0) {
     do {
       if ((int)uVar3 < (int)uVar4) {
         lVar5 = (longlong)(int)uVar3 * 0x80;
-        puVar7 = (undefined8 *)(*(longlong *)&param_1->m_objects + lVar5);
+        puVar7 = (undefined8 *)(*(longlong *)&other->m_objects + lVar5);
         if (*(char *)((longlong)puVar7 + 0x3f) == '\0') goto LAB_142f3f6df;
         uVar2 = puVar7[1];
         lVar6 = *(longlong *)&this->m_objects;
@@ -925,15 +925,15 @@ LAB_142f3f6df:
           lVar5 = *(longlong *)&this->m_objects;
         }
         *(undefined4 *)(lVar5 + lVar6) =
-             *(undefined4 *)((ulonglong)uVar3 * 0x80 + *(longlong *)&param_1->m_objects);
+             *(undefined4 *)((ulonglong)uVar3 * 0x80 + *(longlong *)&other->m_objects);
       }
-      uVar4 = *(uint *)&(param_1->m_objects).field_0x8;
+      uVar4 = *(uint *)&(other->m_objects).field_0x8;
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar4);
   }
-  this->m_peakIndex = param_1->m_peakIndex;
-  (this->m_freeListHead).m_serialAndIndex = (param_1->m_freeListHead).m_serialAndIndex;
-  this->m_numAllocated = param_1->m_numAllocated;
+  this->m_peakIndex = other->m_peakIndex;
+  (this->m_freeListHead).m_serialAndIndex = (other->m_freeListHead).m_serialAndIndex;
+  this->m_numAllocated = other->m_numAllocated;
   return;
 }
 

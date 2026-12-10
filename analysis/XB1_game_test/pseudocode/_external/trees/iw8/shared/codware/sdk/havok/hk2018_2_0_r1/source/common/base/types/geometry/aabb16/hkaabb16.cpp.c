@@ -2,7 +2,7 @@
 
 // 1438DCAA0  setExtents  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/aabb16/hkaabb16.cpp:16)
 
-void __thiscall hkAabb16::setExtents(hkAabb16 *this,hkAabb16 *param_1,int param_2)
+void __thiscall hkAabb16::setExtents(hkAabb16 *this,hkAabb16 *aabbsIn,int numAabbsIn)
 
 {
   hkAabb16 hVar1;
@@ -10,16 +10,16 @@ void __thiscall hkAabb16::setExtents(hkAabb16 *this,hkAabb16 *param_1,int param_
   undefined8 uVar3;
   hkAabb16 hVar4;
   
-  hVar4 = *param_1;
+  hVar4 = *aabbsIn;
   uVar3 = hVar4._0_8_;
-  if (1 < param_2) {
-    uVar2 = (ulonglong)(param_2 - 1);
+  if (1 < numAabbsIn) {
+    uVar2 = (ulonglong)(numAabbsIn - 1);
     hVar1 = hVar4;
     do {
-      param_1 = param_1 + 1;
-      hVar1 = (hkAabb16)vpminsw_avx((undefined1  [16])hVar1,(undefined1  [16])*param_1);
+      aabbsIn = aabbsIn + 1;
+      hVar1 = (hkAabb16)vpminsw_avx((undefined1  [16])hVar1,(undefined1  [16])*aabbsIn);
       uVar3 = hVar1._0_8_;
-      hVar4 = (hkAabb16)vpmaxsw_avx((undefined1  [16])hVar4,(undefined1  [16])*param_1);
+      hVar4 = (hkAabb16)vpmaxsw_avx((undefined1  [16])hVar4,(undefined1  [16])*aabbsIn);
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -34,7 +34,7 @@ void __thiscall hkAabb16::setExtents(hkAabb16 *this,hkAabb16 *param_1,int param_
 
 // 1438DCB00  setExtentsOfCenters  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/aabb16/hkaabb16.cpp:43)
 
-void __thiscall hkAabb16::setExtentsOfCenters(hkAabb16 *this,hkAabb16 *param_1,int param_2)
+void __thiscall hkAabb16::setExtentsOfCenters(hkAabb16 *this,hkAabb16 *aabbsIn,int numAabbsIn)
 
 {
   undefined1 auVar1 [16];
@@ -46,19 +46,19 @@ void __thiscall hkAabb16::setExtentsOfCenters(hkAabb16 *this,hkAabb16 *param_1,i
   undefined1 auVar6 [64];
   undefined8 uVar7;
   
-  auVar1 = vpshufd_avx((undefined1  [16])*param_1,0xfe);
-  auVar1 = vpaddusw_avx(auVar1,(undefined1  [16])*param_1);
+  auVar1 = vpshufd_avx((undefined1  [16])*aabbsIn,0xfe);
+  auVar1 = vpaddusw_avx(auVar1,(undefined1  [16])*aabbsIn);
   auVar6._16_48_ = in_ZMM3._16_48_;
   auVar6._0_16_ = vpsrlw_avx(auVar1,1);
   uVar5 = auVar6._0_8_;
   uVar7 = uVar5;
-  if (1 < param_2) {
-    uVar3 = (ulonglong)(param_2 - 1);
+  if (1 < numAabbsIn) {
+    uVar3 = (ulonglong)(numAabbsIn - 1);
     auVar1 = auVar6._0_16_;
     do {
-      param_1 = param_1 + 1;
-      auVar2 = vpshufd_avx((undefined1  [16])*param_1,0xfe);
-      auVar2 = vpaddusw_avx(auVar2,(undefined1  [16])*param_1);
+      aabbsIn = aabbsIn + 1;
+      auVar2 = vpshufd_avx((undefined1  [16])*aabbsIn,0xfe);
+      auVar2 = vpaddusw_avx(auVar2,(undefined1  [16])*aabbsIn);
       auVar4 = vpsrlw_avx(auVar2,1);
       auVar2 = vpminsw_avx(auVar6._0_16_,auVar4);
       auVar6 = ZEXT1664(auVar2);

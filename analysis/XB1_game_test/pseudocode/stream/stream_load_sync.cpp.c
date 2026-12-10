@@ -500,7 +500,7 @@ void __cdecl Stream_LoadSync_EndSP(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_LoadSync_SetSPWaitType(StreamSyncSPWaitType param_1)
+void __cdecl Stream_LoadSync_SetSPWaitType(StreamSyncSPWaitType waitType)
 
 {
   bool bVar1;
@@ -514,7 +514,7 @@ void __cdecl Stream_LoadSync_SetSPWaitType(StreamSyncSPWaitType param_1)
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())","%s");
     }
   }
-  (streamFrontendGlob->loadSync).waitType = param_1;
+  (streamFrontendGlob->loadSync).waitType = waitType;
   return;
 }
 
@@ -524,80 +524,80 @@ void __cdecl Stream_LoadSync_SetSPWaitType(StreamSyncSPWaitType param_1)
 // global DCONST_DVARINT_stream_syncSP_timeoutSeconds 14ec40f40 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_stream_syncSP_maxTimeSeconds 14ec40f50 HighGlobal dvar_t * (8)
 
-bool __cdecl Stream_LoadSync_WaitSP_CB(void *param_1)
+bool __cdecl Stream_LoadSync_WaitSP_CB(void *userData)
 
 {
-  int iVar1;
-  bool bVar2;
+  int timeoutSeconds;
+  bool bVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  StreamLoadSyncResult SVar6;
-  longlong lVar7;
-  float fVar8;
+  bool bVar4;
+  StreamLoadSyncResult SVar5;
+  longlong lVar6;
+  float fVar7;
   float local_res8 [2];
   
-  pdVar3 = DCONST_DVARFLT_stream_syncSP_imageQuality;
+  pdVar2 = DCONST_DVARFLT_stream_syncSP_imageQuality;
   if (DCONST_DVARFLT_stream_syncSP_imageQuality == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_syncSP_imageQuality);
-  pdVar4 = DCONST_DVARINT_stream_syncSP_timeoutSeconds;
-  fVar8 = (pdVar3->current).value;
+  pdVar3 = DCONST_DVARINT_stream_syncSP_timeoutSeconds;
+  fVar7 = (pdVar2->current).value;
   if (DCONST_DVARINT_stream_syncSP_timeoutSeconds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_syncSP_timeoutSeconds);
-  pdVar3 = DCONST_DVARINT_stream_syncSP_maxTimeSeconds;
-  iVar1 = (pdVar4->current).integer;
+  pdVar2 = DCONST_DVARINT_stream_syncSP_maxTimeSeconds;
+  timeoutSeconds = (pdVar3->current).integer;
   if (DCONST_DVARINT_stream_syncSP_maxTimeSeconds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_syncSP_maxTimeSeconds);
-  SVar6 = Stream_LoadSync_IsDone(fVar8,iVar1,(pdVar3->current).integer,0,local_res8);
-  *(StreamLoadSyncResult *)param_1 = SVar6;
-  if (SVar6 == WAITING) {
+  SVar5 = Stream_LoadSync_IsDone(fVar7,timeoutSeconds,(pdVar2->current).integer,0,local_res8);
+  *(StreamLoadSyncResult *)userData = SVar5;
+  if (SVar5 == WAITING) {
     local_res8[0] = local_res8[0] * 100.0;
-    lVar7 = 0;
-    fVar8 = local_res8[0];
+    lVar6 = 0;
+    fVar7 = local_res8[0];
     if ((9.223372e+18 <= local_res8[0]) &&
-       (fVar8 = local_res8[0] - 9.223372e+18, fVar8 < 9.223372e+18)) {
-      lVar7 = -0x8000000000000000;
+       (fVar7 = local_res8[0] - 9.223372e+18, fVar7 < 9.223372e+18)) {
+      lVar6 = -0x8000000000000000;
     }
     if ((local_res8[0] < 0.0) || (16777216.0 < local_res8[0])) {
-      bVar5 = false;
+      bVar4 = false;
     }
     else {
-      bVar5 = true;
+      bVar4 = true;
     }
     if ((local_res8[0] < 0.0) || (1.8446744e+19 < local_res8[0])) {
-      bVar2 = false;
+      bVar1 = false;
     }
     else {
-      bVar2 = true;
+      bVar1 = true;
     }
-    if ((!bVar5) || (!bVar2)) {
+    if ((!bVar4) || (!bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
-    LoadBar_ReadStreamSyncSP((longlong)fVar8 + lVar7);
-    bVar5 = Sys_IsMainThread();
-    if (bVar5) {
+    LoadBar_ReadStreamSyncSP((longlong)fVar7 + lVar6);
+    bVar4 = Sys_IsMainThread();
+    if (bVar4) {
       Sys_LoadingProcessEvents();
     }
-    bVar5 = false;
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -635,7 +635,7 @@ bool __cdecl Stream_LoadSync_WaitSP_CB(void *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_LoadSync_WaitAndEndSP(bool param_1,bool param_2)
+void __cdecl Stream_LoadSync_WaitAndEndSP(bool savegame,bool mapRestart)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -657,7 +657,7 @@ void __cdecl Stream_LoadSync_WaitAndEndSP(bool param_1,bool param_2)
   if (iVar4 == 0) {
     SVar5 = (pSVar1->loadSync).waitType;
   }
-  if (((param_1) || (param_2)) || (iVar4 = 0, SVar5 == WAIT_AFTER_LEVEL_LOAD)) {
+  if (((savegame) || (mapRestart)) || (iVar4 = 0, SVar5 == WAIT_AFTER_LEVEL_LOAD)) {
     bVar2 = Sys_IsMainThread();
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -731,12 +731,12 @@ void __cdecl Stream_LoadSync_WaitAndEndSP(bool param_1,bool param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Stream_LoadSync_BeginLevelLoad(char *param_1)
+void __cdecl Stream_LoadSync_BeginLevelLoad(char *mapName)
 
 {
   bool bVar1;
   uint uVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   vec3_t local_28;
@@ -781,12 +781,12 @@ void __cdecl Stream_LoadSync_BeginLevelLoad(char *param_1)
       local_38.v[2] = (cm.broadphaseMax.v[2] + cm.broadphaseMin.v[2]) * 0.5;
     }
     Com_Printf(0x23,"Stream_LoadSync_BeginLevelLoad starting (%.1f, %.1f, %.1f)\n");
-    LVar3 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     if (0 < cl_maxLocalClients) {
       do {
-        Stream_LoadSync_BeginMP(LVar3,&local_38);
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
-      } while ((int)LVar3 < cl_maxLocalClients);
+        Stream_LoadSync_BeginMP(localClientNum,&local_38);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
   }
   return;
@@ -824,13 +824,13 @@ void __cdecl Stream_LoadSync_BeginLevelLoad(char *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Stream_LoadSync_BeginMP(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl Stream_LoadSync_BeginMP(LocalClientNum_t localClientNum,vec3_t *cameraPos)
 
 {
   StreamFrontendGlob *pSVar1;
   bool bVar2;
   GameModeType GVar3;
-  vec3_t *pvVar4;
+  vec3_t *origin;
   ScopedStreamFrontendUpdateLock local_res18 [16];
   
   bVar2 = Sys_IsMainThread();
@@ -853,9 +853,9 @@ void __cdecl Stream_LoadSync_BeginMP(LocalClientNum_t param_1,vec3_t *param_2)
     Stream_LoadSync_Begin();
     (pSVar1->loadSync).allowTransientLoads = true;
     (pSVar1->loadSync).allowOriginUpdate = true;
-    (pSVar1->loadSync).streamOrigin.v[0] = param_2->v[0];
-    (pSVar1->loadSync).streamOrigin.v[1] = param_2->v[1];
-    (pSVar1->loadSync).streamOrigin.v[2] = param_2->v[2];
+    (pSVar1->loadSync).streamOrigin.v[0] = cameraPos->v[0];
+    (pSVar1->loadSync).streamOrigin.v[1] = cameraPos->v[1];
+    (pSVar1->loadSync).streamOrigin.v[2] = cameraPos->v[2];
     if ((pSVar1->loadSync).startTimeMs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_load_sync.cpp",0x183,
@@ -863,34 +863,34 @@ void __cdecl Stream_LoadSync_BeginMP(LocalClientNum_t param_1,vec3_t *param_2)
     }
     Com_Printf(0x23,"Stream_LoadSync_BeginMP: Start: %d (%.2f,%.2f,%.2f)\n");
   }
-  pvVar4 = &(pSVar1->loadSync).streamOrigin;
+  origin = &(pSVar1->loadSync).streamOrigin;
   if (((pSVar1->loadSync).allowOriginUpdate != false) &&
-     (bVar2 = VecNCompareCustomEpsilon(param_2->v,pvVar4->v,0.001,3), !bVar2)) {
+     (bVar2 = VecNCompareCustomEpsilon(cameraPos->v,origin->v,0.001,3), !bVar2)) {
     Com_Printf(0x23,
                "Stream_LoadSync_BeginMP: Origin changed from %.2f,%.2f,%.2f to %.2f,%.2f,%.2f\n");
-    pvVar4->v[0] = param_2->v[0];
-    (pSVar1->loadSync).streamOrigin.v[1] = param_2->v[1];
-    (pSVar1->loadSync).streamOrigin.v[2] = param_2->v[2];
+    origin->v[0] = cameraPos->v[0];
+    (pSVar1->loadSync).streamOrigin.v[1] = cameraPos->v[1];
+    (pSVar1->loadSync).streamOrigin.v[2] = cameraPos->v[2];
     (pSVar1->loadSync).allowOriginUpdate = false;
     Stream_LoadSync_ResetTimers();
   }
   bVar2 = DB_IsDebugZoneActive();
   if (bVar2) {
-    bVar2 = CL_StreamViews_IsManualViewSet(CLIENT_CAMERA,param_1);
+    bVar2 = CL_StreamViews_IsManualViewSet(CLIENT_CAMERA,localClientNum);
     if (bVar2) goto LAB_14178b553;
     (pSVar1->loadSync).fakeManualView = true;
   }
   else {
-    CL_StreamViews_ClearAllManualViews(param_1);
+    CL_StreamViews_ClearAllManualViews(localClientNum);
   }
-  CL_StreamViews_SetManualView(CLIENT_CAMERA,param_1,pvVar4,&vec3_origin,&vec3_origin,1.0,0.0,false)
-  ;
+  CL_StreamViews_SetManualView
+            (CLIENT_CAMERA,localClientNum,origin,&vec3_origin,&vec3_origin,1.0,0.0,false);
 LAB_14178b553:
-  CG_WorldStreaming_TouchClientStreamManualViews(param_1);
-  CG_DistanceCacheMP_SetClientStreamManualViews(param_1);
+  CG_WorldStreaming_TouchClientStreamManualViews(localClientNum);
+  CG_DistanceCacheMP_SetClientStreamManualViews(localClientNum);
   bVar2 = CL_TransientsWorldMP_IsActive();
   if (bVar2) {
-    if ((uint)cl_maxLocalClients <= param_1) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                          ASSERT_TYPE_ASSERT,
@@ -916,7 +916,7 @@ LAB_14178b553:
                          "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                          "%s\n\tClient active data has not been setup");
     }
-    if (param_1 == cls.m_localClientsActive.firstActiveIndex) {
+    if (localClientNum == cls.m_localClientsActive.firstActiveIndex) {
       if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x150,
@@ -926,8 +926,8 @@ LAB_14178b553:
       CL_TransientsWorldMP_ResetGridStreaming(1 < cls.m_localClientsActive.activeCount);
       CL_TransientsCollisionMP_ResetGridStreaming();
     }
-    CL_TransientsWorldMP_SetGridStreamingClientStreamViews(param_1);
-    CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(param_1);
+    CL_TransientsWorldMP_SetGridStreamingClientStreamViews(localClientNum);
+    CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(localClientNum);
     CL_TransientsCollisionMP_SetPriorityMode(CL_TRANSIENTS_COLLISION_MP_PRIORITYMODE_LOW);
   }
   ScopedStreamFrontendUpdateLock::~ScopedStreamFrontendUpdateLock(local_res18);
@@ -958,7 +958,7 @@ LAB_14178b553:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl Stream_LoadSync_EndMP(LocalClientNum_t param_1)
+void __cdecl Stream_LoadSync_EndMP(LocalClientNum_t localClientNum)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -990,13 +990,13 @@ void __cdecl Stream_LoadSync_EndMP(LocalClientNum_t param_1)
     if (bVar2) {
       if ((pSVar1->loadSync).fakeManualView != false) {
         CL_StreamViews_SetManualView
-                  (CLIENT_CAMERA,param_1,&s_world.bounds.midPoint,&vec3_origin,&vec3_origin,1.0,0.0,
-                   false);
+                  (CLIENT_CAMERA,localClientNum,&s_world.bounds.midPoint,&vec3_origin,&vec3_origin,
+                   1.0,0.0,false);
         (pSVar1->loadSync).fakeManualView = false;
       }
     }
     else {
-      bVar2 = CL_StreamViews_IsManualViewSet(CLIENT_CAMERA,param_1);
+      bVar2 = CL_StreamViews_IsManualViewSet(CLIENT_CAMERA,localClientNum);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_load_sync.cpp",
@@ -1004,7 +1004,7 @@ void __cdecl Stream_LoadSync_EndMP(LocalClientNum_t param_1)
                            "(CL_StreamViews_IsManualViewSet( StreamManualViewType::CLIENT_CAMERA, localClientNum ))"
                            ,"%s");
       }
-      CL_StreamViews_ClearAllManualViews(param_1);
+      CL_StreamViews_ClearAllManualViews(localClientNum);
     }
     (pSVar1->loadSync).allowTransientLoads = true;
     (pSVar1->loadSync).allowOriginUpdate = true;
@@ -1054,7 +1054,9 @@ void __cdecl Stream_LoadSync_EndMP(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 StreamLoadSyncResult __cdecl
-Stream_LoadSync_IsDone(float param_1,int param_2,int param_3,int param_4,float *param_5)
+Stream_LoadSync_IsDone
+          (float enoughQuality,int timeoutSeconds,int maxTimeSeconds,int maxTRPortionSeconds,
+          float *outPercentage)
 
 {
   uint uVar1;
@@ -1074,7 +1076,7 @@ Stream_LoadSync_IsDone(float param_1,int param_2,int param_3,int param_4,float *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_load_sync.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 < 0.0) {
+  if (enoughQuality < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_load_sync.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"(enoughQuality >= 0.0f)","%s");
@@ -1100,7 +1102,7 @@ Stream_LoadSync_IsDone(float param_1,int param_2,int param_3,int param_4,float *
     s_maxDistance = SQRT(s_maxDistanceSq);
     _Init_thread_footer(&DAT_14ec41668);
   }
-  if (s_maxDistance < param_1) {
+  if (s_maxDistance < enoughQuality) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_load_sync.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"( enoughQuality ) <= ( s_maxDistance )",
@@ -1108,8 +1110,8 @@ Stream_LoadSync_IsDone(float param_1,int param_2,int param_3,int param_4,float *
   }
   ScopedStreamFrontendUpdateLock::ScopedStreamFrontendUpdateLock(local_res8);
   fVar9 = streamFrontendGlob->imageStreamingQuality;
-  auVar2 = vminss_avx(ZEXT416((uint)((fVar9 * 100.0) / param_1)),ZEXT416(0x42c80000));
-  *param_5 = auVar2._0_4_;
+  auVar2 = vminss_avx(ZEXT416((uint)((fVar9 * 100.0) / enoughQuality)),ZEXT416(0x42c80000));
+  *outPercentage = auVar2._0_4_;
   pSVar3 = streamFrontendGlob;
   uVar5 = StreamUpdateScheduler::FrameIndex(&streamFrontendGlob->globalScheduler);
   iVar6 = Sys_Milliseconds();
@@ -1127,7 +1129,7 @@ Stream_LoadSync_IsDone(float param_1,int param_2,int param_3,int param_4,float *
     }
 LAB_14178c65a:
     SVar8 = WAITING;
-    *param_5 = 0.0;
+    *outPercentage = 0.0;
   }
   else {
     bVar4 = Stream_CanStreamMore();
@@ -1140,7 +1142,8 @@ LAB_14178c65a:
     if (((pSVar3->loadSync).allowTransientLoads != false) &&
        (bVar4 = CL_TransientsMP_HasPendingLoadsAbovePriority(0xbb9), bVar4)) {
       CL_TransientsMP_GetRemainingLoadCountAbovePriority(0xbb9);
-      if ((param_4 == 0x7fffffff) || (iVar6 - (pSVar3->loadSync).startTimeMs < param_4 * 1000)) {
+      if ((maxTRPortionSeconds == 0x7fffffff) ||
+         (iVar6 - (pSVar3->loadSync).startTimeMs < maxTRPortionSeconds * 1000)) {
         Com_sprintf<128>(&(pSVar3->loadSync).debugText,
                          "Loading high priority transients (%d, %d) (%.2f secs) (%.2f/%.2f%%) %u remaining"
                         );
@@ -1155,8 +1158,8 @@ LAB_14178c65a:
                     );
     }
     (pSVar3->loadSync).allowTransientLoads = false;
-    if (param_1 <= fVar9) {
-      *param_5 = 100.0;
+    if (enoughQuality <= fVar9) {
+      *outPercentage = 100.0;
       Com_Printf(0x23,
                  "Stream load sync: Loaded high priority images (%d, %d) (%.2f secs) (%.2f/%.2f%%)\n"
                 );
@@ -1164,7 +1167,8 @@ LAB_14178c65a:
                        "Loaded high priority images (%d, %d) (%.2f secs) (%.2f/%.2f%%)");
       SVar8 = SUCCESS;
     }
-    else if ((param_3 == 0x7fffffff) || (iVar6 - (pSVar3->loadSync).startTimeMs < param_3 * 1000)) {
+    else if ((maxTimeSeconds == 0x7fffffff) ||
+            (iVar6 - (pSVar3->loadSync).startTimeMs < maxTimeSeconds * 1000)) {
       bVar4 = Stream_IsYieldingRequested();
       if (!bVar4) {
         Stream_IsYielding();

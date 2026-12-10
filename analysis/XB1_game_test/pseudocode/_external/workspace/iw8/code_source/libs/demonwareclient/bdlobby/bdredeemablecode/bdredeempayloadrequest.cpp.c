@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<64>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<64> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<64> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x40);
-  uVar3 = 0x40;
+  pvVar2 = memchr(string,0,0x40);
+  size = 0x40;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -159,12 +159,13 @@ bdRedeemPayloadRequest::bdRedeemPayloadRequest(bdRedeemPayloadRequest *this)
 
 void __thiscall
 bdRedeemPayloadRequest::init
-          (bdRedeemPayloadRequest *this,char *param_1,char *param_2,char *param_3,char *param_4)
+          (bdRedeemPayloadRequest *this,char *context,char *clientTransactionId,char *payload,
+          char *payloadSignature)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -175,7 +176,7 @@ bdRedeemPayloadRequest::init
                  ,"bdStructFixedSizeString<16>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  uVar1 = bdStrlcpy((this->m_clientTransactionId).m_buffer,param_2,0x1a);
+  uVar1 = bdStrlcpy((this->m_clientTransactionId).m_buffer,clientTransactionId,0x1a);
   if (0x19 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -186,7 +187,7 @@ bdRedeemPayloadRequest::init
                  ,"bdStructFixedSizeString<25>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  uVar1 = bdStrlcpy((this->m_payload).m_buffer,param_3,0x401);
+  uVar1 = bdStrlcpy((this->m_payload).m_buffer,payload,0x401);
   if (0x400 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -197,7 +198,7 @@ bdRedeemPayloadRequest::init
                  ,"bdStructFixedSizeString<1024>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  uVar1 = bdStrlcpy((this->m_payloadSignature).m_buffer,param_4,0x41);
+  uVar1 = bdStrlcpy((this->m_payloadSignature).m_buffer,payloadSignature,0x41);
   if (0x40 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -215,48 +216,48 @@ bdRedeemPayloadRequest::init
 // 1436EFF90  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeempayloadrequest.cpp:28)
 
 bool __thiscall
-bdRedeemPayloadRequest::serialize(bdRedeemPayloadRequest *this,bdStructBufferSerializer *param_1)
+bdRedeemPayloadRequest::serialize(bdRedeemPayloadRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
-  bdStructFixedSizeString<25> *_Buf_00;
-  bdStructFixedSizeString<1024> *_Buf_01;
-  bdStructFixedSizeString<64> *_Buf_02;
+  bdStructFixedSizeString<16> *value;
+  bdStructFixedSizeString<25> *value_00;
+  bdStructFixedSizeString<1024> *value_01;
+  bdStructFixedSizeString<64> *value_02;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
   uVar3 = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (bVar1) {
-    _Buf_00 = &this->m_clientTransactionId;
-    pvVar2 = memchr(_Buf_00,0,0x19);
+    value_00 = &this->m_clientTransactionId;
+    pvVar2 = memchr(value_00,0,0x19);
     uVar3 = 0x19;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf_00;
+      uVar3 = (int)pvVar2 - (int)value_00;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,_Buf_00->m_buffer,uVar3);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,value_00->m_buffer,uVar3);
     if (bVar1) {
-      _Buf_01 = &this->m_payload;
-      pvVar2 = memchr(_Buf_01,0,0x400);
+      value_01 = &this->m_payload;
+      pvVar2 = memchr(value_01,0,0x400);
       uVar3 = 0x400;
       if (pvVar2 != (void *)0x0) {
-        uVar3 = (int)pvVar2 - (int)_Buf_01;
+        uVar3 = (int)pvVar2 - (int)value_01;
       }
-      bVar1 = bdStructBufferSerializer::writeString(param_1,3,_Buf_01->m_buffer,uVar3);
+      bVar1 = bdStructBufferSerializer::writeString(serializer,3,value_01->m_buffer,uVar3);
       if (bVar1) {
-        _Buf_02 = &this->m_payloadSignature;
-        pvVar2 = memchr(_Buf_02,0,0x40);
+        value_02 = &this->m_payloadSignature;
+        pvVar2 = memchr(value_02,0,0x40);
         uVar3 = 0x40;
         if (pvVar2 != (void *)0x0) {
-          uVar3 = (int)pvVar2 - (int)_Buf_02;
+          uVar3 = (int)pvVar2 - (int)value_02;
         }
-        bVar1 = bdStructBufferSerializer::writeString(param_1,4,_Buf_02->m_buffer,uVar3);
+        bVar1 = bdStructBufferSerializer::writeString(serializer,4,value_02->m_buffer,uVar3);
         if (bVar1) {
           return true;
         }
@@ -270,12 +271,12 @@ bdRedeemPayloadRequest::serialize(bdRedeemPayloadRequest *this,bdStructBufferSer
 // 1436EFA80  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<25> * __thiscall
-bdStructFixedSizeString<25>::operator=(bdStructFixedSizeString<25> *this,char *param_1)
+bdStructFixedSizeString<25>::operator=(bdStructFixedSizeString<25> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x1a);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x1a);
   if (0x19 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -294,7 +295,7 @@ bdStructFixedSizeString<25>::operator=(bdStructFixedSizeString<25> *this,char *p
 
 bool __thiscall
 bdRedeemPayloadRequest::deserialize
-          (bdRedeemPayloadRequest *this,bdStructBufferDeserializer *param_1)
+          (bdRedeemPayloadRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

@@ -2,16 +2,16 @@
 
 // 14203B960  UpdateDefaultVelocity  (game_sp/g_items_sp.cpp:15)
 
-void __thiscall GItemsSP::UpdateDefaultVelocity(GItemsSP *this,vec3_t *param_1)
+void __thiscall GItemsSP::UpdateDefaultVelocity(GItemsSP *this,vec3_t *velocity)
 
 {
   float fVar1;
   
-  param_1->v[0] = param_1->v[0] * 150.0;
-  param_1->v[1] = param_1->v[1] * 150.0;
-  param_1->v[2] = param_1->v[2] * 150.0;
+  velocity->v[0] = velocity->v[0] * 150.0;
+  velocity->v[1] = velocity->v[1] * 150.0;
+  velocity->v[2] = velocity->v[2] * 150.0;
   fVar1 = G_crandom();
-  param_1->v[2] = fVar1 * 50.0 + param_1->v[2] + 200.0;
+  velocity->v[2] = fVar1 * 50.0 + velocity->v[2] + 200.0;
   return;
 }
 
@@ -34,7 +34,7 @@ void __thiscall GItemsSP::UpdateDefaultVelocity(GItemsSP *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GItemsSP::RestrictPickupForOwner(GItemsSP *this,gentity_s *param_1,gentity_s *param_2)
+GItemsSP::RestrictPickupForOwner(GItemsSP *this,gentity_s *ownerEnt,gentity_s *dropped)
 
 {
   return;
@@ -69,20 +69,20 @@ GItemsSP::RestrictPickupForOwner(GItemsSP *this,gentity_s *param_1,gentity_s *pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall GItemsSP::SetEntModel(GItemsSP *this,gentity_s *param_1,XModel *param_2)
+void __thiscall GItemsSP::SetEntModel(GItemsSP *this,gentity_s *itemEnt,XModel *xmodel)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (itemEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"( itemEnt )","%s");
   }
-  if (param_2 == (XModel *)0x0) {
+  if (xmodel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"( xmodel )","%s");
   }
-  G_Utils_SetModel(param_1,param_2->name);
+  G_Utils_SetModel(itemEnt,xmodel->name);
   return;
 }
 
@@ -132,21 +132,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 GItemsSP::SetRiotShieldHealthOnTransfer
-          (GItemsSP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3,bool param_4)
+          (GItemsSP *this,gentity_s *owner,gentity_s *weaponEnt,Weapon *weapon,bool isAlternate)
 
 {
   ushort uVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  bVar2 = BG_IsRiotShield(param_3,param_4);
+  bVar2 = BG_IsRiotShield(weapon,isAlternate);
   if (bVar2) {
-    uVar1 = param_3->weaponIdx;
+    uVar1 = weapon->weaponIdx;
     if (bg_lastParsedWeaponIndex <= uVar1 && uVar1 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -164,9 +164,9 @@ GItemsSP::SetRiotShieldHealthOnTransfer
     else {
       iVar3 = bg_weaponDefs[uVar1]->riotShieldHealth;
     }
-    (param_2->c).item[0].shieldHealth = iVar3;
-    if ((param_1 != (gentity_s *)0x0) && (param_1->actor != (actor_s *)0x0)) {
-      (param_2->c).item[0].shieldHealth = param_1->actor->shieldHealth;
+    (weaponEnt->c).item[0].shieldHealth = iVar3;
+    if ((owner != (gentity_s *)0x0) && (owner->actor != (actor_s *)0x0)) {
+      (weaponEnt->c).item[0].shieldHealth = owner->actor->shieldHealth;
     }
   }
   return;
@@ -192,30 +192,30 @@ GItemsSP::SetRiotShieldHealthOnTransfer
 
 void __thiscall
 GItemsSP::SaveRiotShieldHealthFromOwner
-          (GItemsSP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsSP *this,gentity_s *owner,gentity_s *itemEnt,Weapon *item)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_2 != (gentity_s *)0x0) {
-    bVar1 = BG_IsRiotShield(param_3,false);
+  if (itemEnt != (gentity_s *)0x0) {
+    bVar1 = BG_IsRiotShield(item,false);
     if (bVar1) {
-      if (param_1->client == (gclient_s *)0x0) {
-        if (param_1->actor == (actor_s *)0x0) {
+      if (owner->client == (gclient_s *)0x0) {
+        if (owner->actor == (actor_s *)0x0) {
           return;
         }
-        iVar2 = param_1->actor->shieldHealth;
+        iVar2 = owner->actor->shieldHealth;
       }
       else {
-        iVar2 = param_1->client->shieldHealth;
+        iVar2 = owner->client->shieldHealth;
       }
-      (param_2->c).item[0].shieldHealth = iVar2;
+      (itemEnt->c).item[0].shieldHealth = iVar2;
     }
     return;
   }
@@ -244,30 +244,30 @@ GItemsSP::SaveRiotShieldHealthFromOwner
 
 void __thiscall
 GItemsSP::RestoreRiotShieldHealthOnPickup
-          (GItemsSP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsSP *this,gentity_s *owner,gentity_s *itemEnt,Weapon *item)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (itemEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"( itemEnt )","%s");
   }
-  bVar1 = BG_IsRiotShield(param_3,false);
+  bVar1 = BG_IsRiotShield(item,false);
   if (bVar1) {
-    if (param_1->client == (gclient_s *)0x0) {
-      if (param_1->actor != (actor_s *)0x0) {
-        param_1->actor->shieldHealth = (param_2->c).item[0].shieldHealth;
+    if (owner->client == (gclient_s *)0x0) {
+      if (owner->actor != (actor_s *)0x0) {
+        owner->actor->shieldHealth = (itemEnt->c).item[0].shieldHealth;
       }
     }
     else {
-      param_1->client->shieldHealth = (param_2->c).item[0].shieldHealth;
+      owner->client->shieldHealth = (itemEnt->c).item[0].shieldHealth;
     }
   }
   return;
@@ -292,8 +292,7 @@ GItemsSP::RestoreRiotShieldHealthOnPickup
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GItemsSP::ShouldAbortDropWeapon
-          (GItemsSP *this,gentity_s *param_1,playerState_s *param_2,Weapon *param_3)
+GItemsSP::ShouldAbortDropWeapon(GItemsSP *this,gentity_s *owner,playerState_s *ps,Weapon *weapon)
 
 {
   return false;
@@ -358,37 +357,37 @@ bool __thiscall GItemsSP::ShouldDropAkimboWeapon(GItemsSP *this)
 
 void __thiscall
 GItemsSP::WeaponPickupExtraNotifies
-          (GItemsSP *this,gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,
-          WeaponDef *param_4,bool param_5)
+          (GItemsSP *this,gentity_s *thisItem,gentity_s *newDroppedItem,gentity_s *player,
+          WeaponDef *weapDef,bool pickedUp)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (thisItem == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"( thisItem )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_4 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",99,
                        ASSERT_TYPE_ASSERT,"( weapDef )","%s");
   }
-  if ((param_5) && (param_3->client != (gclient_s *)0x0)) {
-    psVar1 = ScriptContext_Server();
-    if (param_2 == (gentity_s *)0x0) {
-      Scr_AddUndefined(psVar1);
+  if ((pickedUp) && (player->client != (gclient_s *)0x0)) {
+    scrContext = ScriptContext_Server();
+    if (newDroppedItem == (gentity_s *)0x0) {
+      Scr_AddUndefined(scrContext);
     }
     else {
-      GScr_AddEntity(param_2);
+      GScr_AddEntity(newDroppedItem);
     }
-    GScr_AddEntity(param_1);
-    GScr_Notify(param_3,scr_const.pickup,2);
+    GScr_AddEntity(thisItem);
+    GScr_Notify(player,scr_const.pickup,2);
   }
   return;
 }
@@ -413,7 +412,7 @@ GItemsSP::WeaponPickupExtraNotifies
 
 void __thiscall
 GItemsSP::WeaponDropExtraNotifies
-          (GItemsSP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsSP *this,gentity_s *droppedItem,gentity_s *player,Weapon *r_weapon)
 
 {
   return;
@@ -437,16 +436,16 @@ GItemsSP::WeaponDropExtraNotifies
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GItemsSP::UpdateSpecialGroundOrientation(GItemsSP *this,gentity_s *param_1)
+bool __thiscall GItemsSP::UpdateSpecialGroundOrientation(GItemsSP *this,gentity_s *itemEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (itemEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"( itemEnt )","%s");
   }
-  if ((param_1->s).eType == ET_ACTOR_CORPSE) {
-    AIActorInterface::OrientCorpseToGround(param_1,0);
+  if ((itemEnt->s).eType == ET_ACTOR_CORPSE) {
+    AIActorInterface::OrientCorpseToGround(itemEnt,0);
     return true;
   }
   return false;
@@ -470,7 +469,7 @@ bool __thiscall GItemsSP::UpdateSpecialGroundOrientation(GItemsSP *this,gentity_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GItemsSP::TouchLogPickup(GItemsSP *this,gentity_s *param_1,Weapon *param_2)
+void __thiscall GItemsSP::TouchLogPickup(GItemsSP *this,gentity_s *other,Weapon *weapon)
 
 {
   return;
@@ -496,21 +495,21 @@ void __thiscall GItemsSP::TouchLogPickup(GItemsSP *this,gentity_s *param_1,Weapo
 
 void __thiscall
 GItemsSP::TouchSendEvent
-          (GItemsSP *this,gentity_s *param_1,BgWeaponHandle param_2,entity_event_t param_3,
-          bool param_4)
+          (GItemsSP *this,gentity_s *clientEnt,BgWeaponHandle weaponHandle,
+          entity_event_t pickupEvent,bool predictable)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"( clientEnt )","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (clientEnt->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_items_sp.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"( clientEnt->client )","%s");
   }
-  G_Utils_AddEvent(param_1,param_3,param_2.m_mapEntryId);
+  G_Utils_AddEvent(clientEnt,pickupEvent,weaponHandle.m_mapEntryId);
   return;
 }
 
@@ -535,7 +534,8 @@ bool __thiscall GItemsSP::CanDeferItemDrop(GItemsSP *this)
 
 // 14203B280  DeferItemDrop  (game_sp/g_items_sp.cpp:166)
 
-void __thiscall GItemsSP::DeferItemDrop(GItemsSP *this,int param_1,int param_2,scr_string_t param_3)
+void __thiscall
+GItemsSP::DeferItemDrop(GItemsSP *this,int characterIndex,int dropIndex,scr_string_t dropTag)
 
 {
   return;

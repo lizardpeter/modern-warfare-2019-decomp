@@ -7,8 +7,8 @@
 
 log_entry * __thiscall
 xbox::services::log_entry::log_entry
-          (log_entry *this,log_level param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (log_entry *this,log_level level,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *category)
 
 {
   basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -18,8 +18,8 @@ xbox::services::log_entry::log_entry
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_78 [32];
   undefined4 local_58;
   undefined8 local_50;
@@ -32,19 +32,19 @@ xbox::services::log_entry::log_entry
   local_50 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
   local_58 = 0;
-  this->m_logLevel = param_1;
+  this->m_logLevel = level;
   *(undefined8 *)&(this->m_category).field_0x10 = 0;
   *(undefined8 *)&(this->m_category).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_category = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&category->field_0x8;
+  uVar4 = *(undefined8 *)&category->field_0x10;
+  uVar5 = *(undefined8 *)&category->field_0x18;
+  *(undefined8 *)&this->m_category = *(undefined8 *)category;
   *(undefined8 *)&(this->m_category).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_category).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_category).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&category->field_0x10 = 0;
+  *(undefined8 *)&category->field_0x18 = 0xf;
+  *(undefined1 *)category = 0;
   this_00 = &this->m_message;
   *(undefined1 **)this_00 =
        &std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::
@@ -54,7 +54,7 @@ xbox::services::log_entry::log_entry
         _vbtable__for__std__basic_ostream<char,std::char_traits<char>_>__;
   local_48 = this;
   local_40 = this_00;
-  local_30 = param_2;
+  local_30 = category;
   std::basic_ios<char,std::char_traits<char>_>::basic_ios<char,std::char_traits<char>_>
             ((basic_ios<char,std::char_traits<char>_> *)&(this->m_message).field_0x98);
   local_58 = 1;
@@ -73,24 +73,24 @@ xbox::services::log_entry::log_entry
        (longlong)std::basic_stringbuf<char,std::char_traits<char>,std::allocator<char>_>::vftable;
   (this->m_message)._Stringbuffer._Seekhigh = (char *)0x0;
   (this->m_message)._Stringbuffer._Mystate = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  uVar1 = *(ulonglong *)&category->field_0x18;
   if (0xf < uVar1) {
-    uVar7 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      uVar7 = uVar1 + 0x28;
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)category;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&category->field_0x10 = 0;
+  *(undefined8 *)&category->field_0x18 = 0xf;
+  *(undefined1 *)category = 0;
   return this;
 }
 
@@ -102,9 +102,9 @@ xbox::services::log_entry::log_entry
 
 log_entry * __thiscall
 xbox::services::log_entry::log_entry
-          (log_entry *this,log_level param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          (log_entry *this,log_level level,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *category,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *msg)
 
 {
   basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -115,8 +115,8 @@ xbox::services::log_entry::log_entry
   undefined8 uVar4;
   undefined8 uVar5;
   void *pvVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  ulong64 uVar8;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Data;
+  ulong64 uVar7;
   undefined1 auStack_88 [32];
   undefined4 local_68;
   undefined8 local_60;
@@ -130,19 +130,19 @@ xbox::services::log_entry::log_entry
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
   local_68 = 0;
-  this->m_logLevel = param_1;
+  this->m_logLevel = level;
   *(undefined8 *)&(this->m_category).field_0x10 = 0;
   *(undefined8 *)&(this->m_category).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_category = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&category->field_0x8;
+  uVar4 = *(undefined8 *)&category->field_0x10;
+  uVar5 = *(undefined8 *)&category->field_0x18;
+  *(undefined8 *)&this->m_category = *(undefined8 *)category;
   *(undefined8 *)&(this->m_category).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_category).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_category).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&category->field_0x10 = 0;
+  *(undefined8 *)&category->field_0x18 = 0xf;
+  *(undefined1 *)category = 0;
   this_00 = &this->m_message;
   *(undefined1 **)this_00 =
        &std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::
@@ -152,8 +152,8 @@ xbox::services::log_entry::log_entry
         _vbtable__for__std__basic_ostream<char,std::char_traits<char>_>__;
   local_58 = this;
   local_50 = this_00;
-  local_40 = param_2;
-  local_38 = param_3;
+  local_40 = category;
+  local_38 = msg;
   std::basic_ios<char,std::char_traits<char>_>::basic_ios<char,std::char_traits<char>_>
             ((basic_ios<char,std::char_traits<char>_> *)&(this->m_message).field_0x98);
   local_68 = 1;
@@ -172,49 +172,49 @@ xbox::services::log_entry::log_entry
        (longlong)std::basic_stringbuf<char,std::char_traits<char>,std::allocator<char>_>::vftable;
   (this->m_message)._Stringbuffer._Seekhigh = (char *)0x0;
   (this->m_message)._Stringbuffer._Mystate = 0;
-  pbVar7 = param_3;
-  if (0xf < *(ulonglong *)&param_3->field_0x18) {
-    pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_3;
+  _Data = msg;
+  if (0xf < *(ulonglong *)&msg->field_0x18) {
+    _Data = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)msg;
   }
   std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
             ((basic_ostream<char,std::char_traits<char>_> *)&(this->m_message).field_0x10,
-             (char *)pbVar7,*(ulong64 *)&param_3->field_0x10);
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+             (char *)_Data,*(ulong64 *)&msg->field_0x10);
+  uVar1 = *(ulonglong *)&category->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar8 = uVar1 + 1;
+    pvVar2 = *(void **)category;
+    uVar7 = uVar1 + 1;
     pvVar6 = pvVar2;
-    if (0xfff < uVar8) {
-      uVar8 = uVar1 + 0x28;
+    if (0xfff < uVar7) {
+      uVar7 = uVar1 + 0x28;
       pvVar6 = *(void **)((longlong)pvVar2 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&category->field_0x10 = 0;
+  *(undefined8 *)&category->field_0x18 = 0xf;
+  *(undefined1 *)category = 0;
+  uVar1 = *(ulonglong *)&msg->field_0x18;
   if (0xf < uVar1) {
-    uVar8 = uVar1 + 1;
-    pvVar2 = *(void **)param_3;
+    uVar7 = uVar1 + 1;
+    pvVar2 = *(void **)msg;
     pvVar6 = pvVar2;
-    if (0xfff < uVar8) {
-      uVar8 = uVar1 + 0x28;
+    if (0xfff < uVar7) {
+      uVar7 = uVar1 + 0x28;
       pvVar6 = *(void **)((longlong)pvVar2 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&msg->field_0x10 = 0;
+  *(undefined8 *)&msg->field_0x18 = 0xf;
+  *(undefined1 *)msg = 0;
   return this;
 }
 

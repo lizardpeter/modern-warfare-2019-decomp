@@ -30,8 +30,7 @@ void __cdecl _dynamic_initializer_for__s_start__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl
-DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5)
+void __cdecl DLog_ErrorVA(DLogContext *context,char *member,char *message,char *fmt,char *args)
 
 {
   longlong lVar1;
@@ -40,8 +39,8 @@ DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char
   longlong *plVar4;
   DLogHooks *pDVar5;
   ulong64 uVar6;
-  ulong64 uVar7;
-  DLogError DVar8;
+  ulong64 dataSize;
+  DLogError DVar7;
   undefined1 auStack_c68 [32];
   undefined8 local_c48;
   char *local_c40;
@@ -51,13 +50,13 @@ DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_c68;
-  DLog_GetContextPath(param_1,param_2,local_438,0x400);
+  DLog_GetContextPath(context,member,local_438,0x400);
   DLog_sprintf<1024>(&local_838,"%s %s");
   puVar2 = __local_stdio_printf_options();
-  DVar8 = DLOG_ERROR_NONE;
-  local_c40 = param_5;
+  DVar7 = DLOG_ERROR_NONE;
+  local_c40 = args;
   local_c48 = 0;
-  __stdio_common_vsprintf(*puVar2 | 2,local_c38,0x400,param_4);
+  __stdio_common_vsprintf(*puVar2 | 2,local_c38,0x400,fmt);
   uVar3 = 0xffffffffffffffff;
   do {
     uVar6 = uVar3 + 1;
@@ -67,11 +66,11 @@ DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char
   uVar6 = XXHash_Hash64(local_c38,uVar6,0);
   uVar3 = 0xffffffffffffffff;
   do {
-    uVar7 = uVar3 + 1;
+    dataSize = uVar3 + 1;
     lVar1 = uVar3 + 1;
-    uVar3 = uVar7;
+    uVar3 = dataSize;
   } while (local_838[lVar1] != '\0');
-  uVar3 = XXHash_Hash64(local_838,uVar7,0);
+  uVar3 = XXHash_Hash64(local_838,dataSize,0);
   plVar4 = &DAT_1564c8790;
   do {
     if (*plVar4 == uVar6 + uVar3) {
@@ -87,10 +86,10 @@ DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char
   if (s_recordingErrorEvent == false) {
     s_recordingErrorEvent = true;
     pDVar5 = DLog_GetHooks();
-    if (param_1 != (DLogContext *)0x0) {
-      DVar8 = param_1->error;
+    if (context != (DLogContext *)0x0) {
+      DVar7 = context->error;
     }
-    (**(code **)((longlong)*pDVar5 + 0x38))(pDVar5,DVar8,local_838,local_c38);
+    (**(code **)((longlong)*pDVar5 + 0x38))(pDVar5,DVar7,local_838,local_c38);
     s_recordingErrorEvent = false;
   }
   return;
@@ -99,52 +98,52 @@ DLog_ErrorVA(DLogContext *param_1,char *param_2,char *param_3,char *param_4,char
 
 // 1437751A0  DLog_PrintInfo  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:132)
 
-void __cdecl DLog_PrintInfo(char *param_1)
+void __cdecl DLog_PrintInfo(char *fmt)
 
 {
   DLogHooks *pDVar1;
   undefined1 local_res10 [24];
   
   pDVar1 = DLog_GetHooks();
-  (**(code **)*pDVar1)(pDVar1,0,param_1,local_res10);
+  (**(code **)*pDVar1)(pDVar1,0,fmt,local_res10);
   return;
 }
 
 
 // 1437751F0  DLog_PrintWarning  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:142)
 
-void __cdecl DLog_PrintWarning(char *param_1)
+void __cdecl DLog_PrintWarning(char *fmt)
 
 {
   DLogHooks *pDVar1;
   undefined1 local_res10 [24];
   
   pDVar1 = DLog_GetHooks();
-  (**(code **)*pDVar1)(pDVar1,1,param_1,local_res10);
+  (**(code **)*pDVar1)(pDVar1,1,fmt,local_res10);
   return;
 }
 
 
 // 143775140  DLog_PrintError  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:152)
 
-void __cdecl DLog_PrintError(char *param_1)
+void __cdecl DLog_PrintError(char *fmt)
 
 {
   DLogHooks *pDVar1;
   undefined1 local_res10 [24];
   
   pDVar1 = DLog_GetHooks();
-  (**(code **)*pDVar1)(pDVar1,2,param_1,local_res10);
+  (**(code **)*pDVar1)(pDVar1,2,fmt,local_res10);
   return;
 }
 
 
 // 143773770  DLog_Error  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:162)
 
-void __cdecl DLog_Error(DLogContext *param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl DLog_Error(DLogContext *context,char *member,char *message,char *fmt)
 
 {
-  DLog_ErrorVA(param_1,param_2,param_3,param_4,&stack0x00000028);
+  DLog_ErrorVA(context,member,message,fmt,&stack0x00000028);
   return;
 }
 
@@ -154,7 +153,7 @@ void __cdecl DLog_Error(DLogContext *param_1,char *param_2,char *param_3,char *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DLog_ErrorFatal(char *param_1)
+void __cdecl DLog_ErrorFatal(char *fmt)
 
 {
   ulong64 *puVar1;
@@ -166,9 +165,9 @@ void __cdecl DLog_ErrorFatal(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
-  DLog_ErrorVA((DLogContext *)0x0,(char *)0x0,"fatal error",param_1,local_res10);
+  DLog_ErrorVA((DLogContext *)0x0,(char *)0x0,"fatal error",fmt,local_res10);
   puVar1 = __local_stdio_printf_options();
-  __stdio_common_vsprintf(*puVar1 | 2,local_818,0x400,param_1);
+  __stdio_common_vsprintf(*puVar1 | 2,local_818,0x400,fmt);
   DLog_sprintf<1024>(&local_418,"DLog %s\n");
   pDVar2 = DLog_GetHooks();
   (**(code **)((longlong)*pDVar2 + 8))(pDVar2,local_418);
@@ -181,7 +180,7 @@ void __cdecl DLog_ErrorFatal(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-DLogFirstPartyAccountType __cdecl DLog_GetFirstPartyAccountTypeFromString(char *param_1)
+DLogFirstPartyAccountType __cdecl DLog_GetFirstPartyAccountTypeFromString(char *accountTypeString)
 
 {
   char cVar1;
@@ -213,10 +212,10 @@ DLogFirstPartyAccountType __cdecl DLog_GetFirstPartyAccountTypeFromString(char *
   local_28 = "ul";
   local_20 = "atvi";
   do {
-    pcVar3 = param_1;
+    pcVar3 = accountTypeString;
     do {
       cVar1 = *pcVar3;
-      cVar2 = pcVar3[(longlong)*ppcVar5 - (longlong)param_1];
+      cVar2 = pcVar3[(longlong)*ppcVar5 - (longlong)accountTypeString];
       if (cVar1 != cVar2) break;
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
@@ -235,16 +234,16 @@ DLogFirstPartyAccountType __cdecl DLog_GetFirstPartyAccountTypeFromString(char *
 
 // 1437753C0  DLog_TypeToString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:219)
 
-char * __cdecl DLog_TypeToString(DLogType param_1)
+char * __cdecl DLog_TypeToString(DLogType type)
 
 {
-  return s_dlogTypeNames[param_1];
+  return s_dlogTypeNames[type];
 }
 
 
 // 143775360  DLog_TypeFromString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:225)
 
-DLogType __cdecl DLog_TypeFromString(char *param_1)
+DLogType __cdecl DLog_TypeFromString(char *type)
 
 {
   char cVar1;
@@ -257,7 +256,7 @@ DLogType __cdecl DLog_TypeFromString(char *param_1)
   do {
     pcVar3 = s_dlogTypeNames[(int)uVar5];
     if (pcVar3 != (char *)0x0) {
-      lVar4 = (longlong)param_1 - (longlong)pcVar3;
+      lVar4 = (longlong)type - (longlong)pcVar3;
       do {
         cVar1 = *pcVar3;
         cVar2 = pcVar3[lVar4];
@@ -278,15 +277,15 @@ DLogType __cdecl DLog_TypeFromString(char *param_1)
 
 // 1437741D0  DLog_FindRow  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:237)
 
-DLogRow * __cdecl DLog_FindRow(DLogEvent *param_1,char *param_2)
+DLogRow * __cdecl DLog_FindRow(DLogEvent *event,char *name)
 
 {
   bool bVar1;
   int local_res8 [8];
   
-  bVar1 = DLog_HashTableFind(&param_1->rowHashTable,param_2,local_res8);
+  bVar1 = DLog_HashTableFind(&event->rowHashTable,name,local_res8);
   if (bVar1) {
-    return param_1->rows + local_res8[0];
+    return event->rows + local_res8[0];
   }
   return (DLogRow *)0x0;
 }
@@ -294,24 +293,24 @@ DLogRow * __cdecl DLog_FindRow(DLogEvent *param_1,char *param_2)
 
 // 143774020  DLog_FindColumn  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:249)
 
-DLogColumn * __cdecl DLog_FindColumn(DLogContext *param_1,char *param_2)
+DLogColumn * __cdecl DLog_FindColumn(DLogContext *context,char *name)
 
 {
   bool bVar1;
   int local_res8 [8];
   
-  if (param_1->row == (DLogRow *)0x0) {
-    if (param_1->event != (DLogEvent *)0x0) {
-      bVar1 = DLog_HashTableFind(&param_1->event->columnHashTable,param_2,local_res8);
+  if (context->row == (DLogRow *)0x0) {
+    if (context->event != (DLogEvent *)0x0) {
+      bVar1 = DLog_HashTableFind(&context->event->columnHashTable,name,local_res8);
       if (bVar1) {
-        return param_1->event->columns + local_res8[0];
+        return context->event->columns + local_res8[0];
       }
     }
   }
   else {
-    bVar1 = DLog_HashTableFind(&param_1->row->columnHashTable,param_2,local_res8);
+    bVar1 = DLog_HashTableFind(&context->row->columnHashTable,name,local_res8);
     if (bVar1) {
-      return param_1->row->columns + local_res8[0];
+      return context->row->columns + local_res8[0];
     }
   }
   return (DLogColumn *)0x0;
@@ -320,16 +319,16 @@ DLogColumn * __cdecl DLog_FindColumn(DLogContext *param_1,char *param_2)
 
 // 1437736D0  DLog_CompareHash  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:305)
 
-int __cdecl DLog_CompareHash(void *param_1,void *param_2)
+int __cdecl DLog_CompareHash(void *elem1,void *elem2)
 
 {
   int iVar1;
   
-  if ((uint)*(undefined8 *)param_1 == (uint)*(undefined8 *)param_2) {
+  if ((uint)*(undefined8 *)elem1 == (uint)*(undefined8 *)elem2) {
     return 0;
   }
   iVar1 = 1;
-  if ((uint)*(undefined8 *)param_1 < (uint)*(undefined8 *)param_2) {
+  if ((uint)*(undefined8 *)elem1 < (uint)*(undefined8 *)elem2) {
     iVar1 = -1;
   }
   return iVar1;
@@ -338,19 +337,19 @@ int __cdecl DLog_CompareHash(void *param_1,void *param_2)
 
 // 1437748B0  DLog_HashTableCreate  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:324)
 
-void __cdecl DLog_HashTableCreate(DLogHashTable *param_1,DLogHash *param_2,int param_3)
+void __cdecl DLog_HashTableCreate(DLogHashTable *table,DLogHash *list,int listSize)
 
 {
-  param_1->count = 0;
-  param_1->list = param_2;
-  param_1->max = param_3;
+  table->count = 0;
+  table->list = list;
+  table->max = listSize;
   return;
 }
 
 
 // 1437748E0  DLog_HashTableFind  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:332)
 
-bool __cdecl DLog_HashTableFind(DLogHashTable *param_1,char *param_2,int *param_3)
+bool __cdecl DLog_HashTableFind(DLogHashTable *table,char *name,int *index)
 
 {
   uint uVar1;
@@ -363,17 +362,17 @@ bool __cdecl DLog_HashTableFind(DLogHashTable *param_1,char *param_2,int *param_
   int iVar8;
   
   iVar8 = 0;
-  iVar7 = param_1->count + -1;
+  iVar7 = table->count + -1;
   uVar6 = 0;
-  if ((param_2 != (char *)0x0) && (uVar6 = 0, *param_2 != '\0')) {
+  if ((name != (char *)0x0) && (uVar6 = 0, *name != '\0')) {
     lVar4 = -1;
     do {
       lVar4 = lVar4 + 1;
-    } while (param_2[lVar4] != '\0');
-    pcVar5 = param_2;
+    } while (name[lVar4] != '\0');
+    pcVar5 = name;
     do {
-      if (((longlong)(int)lVar4 != 0) &&
-         ((longlong)(int)lVar4 <= (longlong)pcVar5 - (longlong)param_2)) break;
+      if (((longlong)(int)lVar4 != 0) && ((longlong)(int)lVar4 <= (longlong)pcVar5 - (longlong)name)
+         ) break;
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       uVar6 = uVar6 * 0x1f + (int)cVar2;
@@ -382,13 +381,13 @@ bool __cdecl DLog_HashTableFind(DLogHashTable *param_1,char *param_2,int *param_
   if (-1 < iVar7) {
     do {
       iVar3 = (iVar7 + iVar8) / 2;
-      uVar1 = param_1->list[iVar3].hash;
+      uVar1 = table->list[iVar3].hash;
       if (uVar1 < uVar6) {
         iVar8 = iVar3 + 1;
       }
       else {
         if (uVar1 <= uVar6) {
-          *param_3 = param_1->list[iVar3].index;
+          *index = table->list[iVar3].index;
           return true;
         }
         iVar7 = iVar3 + -1;
@@ -401,7 +400,7 @@ bool __cdecl DLog_HashTableFind(DLogHashTable *param_1,char *param_2,int *param_
 
 // 1437747A0  DLog_HashTableAdd  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:363)
 
-bool __cdecl DLog_HashTableAdd(DLogHashTable *param_1,char *param_2,int param_3)
+bool __cdecl DLog_HashTableAdd(DLogHashTable *table,char *name,int index)
 
 {
   char cVar1;
@@ -412,31 +411,31 @@ bool __cdecl DLog_HashTableAdd(DLogHashTable *param_1,char *param_2,int param_3)
   uint uVar6;
   char *pcVar7;
   
-  iVar2 = param_1->count;
-  if (param_1->max <= iVar2) {
+  iVar2 = table->count;
+  if (table->max <= iVar2) {
     DLog_PrintError("Tried to add a new hash for \'%s\' in a hash table that is full.\n");
     return false;
   }
   iVar5 = 0;
   uVar6 = 0;
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((name != (char *)0x0) && (*name != '\0')) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_2[lVar3] != '\0');
-    pcVar7 = param_2;
+    } while (name[lVar3] != '\0');
+    pcVar7 = name;
     do {
-      if (((longlong)(int)lVar3 != 0) &&
-         ((longlong)(int)lVar3 <= (longlong)pcVar7 - (longlong)param_2)) break;
+      if (((longlong)(int)lVar3 != 0) && ((longlong)(int)lVar3 <= (longlong)pcVar7 - (longlong)name)
+         ) break;
       cVar1 = *pcVar7;
       pcVar7 = pcVar7 + 1;
       uVar6 = uVar6 * 0x1f + (int)cVar1;
     } while (*pcVar7 != '\0');
   }
   if (0 < iVar2) {
-    pDVar4 = param_1->list;
+    pDVar4 = table->list;
     do {
-      if ((pDVar4->hash == uVar6) || (pDVar4->index == param_3)) {
+      if ((pDVar4->hash == uVar6) || (pDVar4->index == index)) {
         DLog_PrintError("Hash collision for \'%s\'\n");
         return false;
       }
@@ -444,40 +443,40 @@ bool __cdecl DLog_HashTableAdd(DLogHashTable *param_1,char *param_2,int param_3)
       pDVar4 = pDVar4 + 1;
     } while (iVar5 < iVar2);
   }
-  param_1->list[iVar2].hash = uVar6;
-  param_1->list[param_1->count].index = param_3;
-  param_1->count = param_1->count + 1;
+  table->list[iVar2].hash = uVar6;
+  table->list[table->count].index = index;
+  table->count = table->count + 1;
   return true;
 }
 
 
 // 1437734E0  DLog_vsprintf<1024>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:388)
 
-ulong64 __cdecl DLog_vsprintf<1024>(char (*param_1) [1024],char *param_2,char *param_3)
+ulong64 __cdecl DLog_vsprintf<1024>(char (*dest) [1024],char *fmt,char *vargs)
 
 {
   ulong64 uVar1;
   
-  uVar1 = DLog_vsprintf(*param_1,0x400,param_2,param_3);
+  uVar1 = DLog_vsprintf(*dest,0x400,fmt,vargs);
   return uVar1;
 }
 
 
 // 1437749C0  DLog_HashTableSort  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:389)
 
-void __cdecl DLog_HashTableSort(DLogHashTable *param_1)
+void __cdecl DLog_HashTableSort(DLogHashTable *table)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001437749d4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  qsort(param_1->list,(longlong)param_1->count,8,DLog_CompareHash);
+  qsort(table->list,(longlong)table->count,8,DLog_CompareHash);
   return;
 }
 
 
 // 1437740C0  DLog_FindEvent  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:395)
 
-DLogEvent * __cdecl DLog_FindEvent(DLogSchema *param_1,char *param_2)
+DLogEvent * __cdecl DLog_FindEvent(DLogSchema *schema,char *name)
 
 {
   bool bVar1;
@@ -492,61 +491,61 @@ DLogEvent * __cdecl DLog_FindEvent(DLogSchema *param_1,char *param_2)
   int local_res8 [2];
   DLogEvent *pDVar6;
   
-  bVar1 = DLog_HashTableFind(&param_1->eventHashTable,param_2,local_res8);
+  bVar1 = DLog_HashTableFind(&schema->eventHashTable,name,local_res8);
   if (!bVar1) {
     iVar8 = -1;
     pDVar6 = (DLogEvent *)0x0;
     pDVar9 = pDVar6;
     pDVar10 = pDVar6;
-    if (0 < param_1->eventCount) {
+    if (0 < schema->eventCount) {
       do {
-        pDVar7 = (DLogEvent *)((longlong)&pDVar9->name + (longlong)&param_1->events->name);
+        pDVar7 = (DLogEvent *)((longlong)&pDVar9->name + (longlong)&schema->events->name);
         pcVar3 = strchr(pDVar7->name,0x2a);
         if (((pcVar3 != (char *)0x0) && (iVar4 = (int)pcVar3 - *(int *)&pDVar7->name, iVar8 < iVar4)
-            ) && (iVar2 = strncmp(param_2,pDVar7->name,(longlong)iVar4), iVar2 == 0)) {
+            ) && (iVar2 = strncmp(name,pDVar7->name,(longlong)iVar4), iVar2 == 0)) {
           pDVar10 = pDVar7;
           iVar8 = iVar4;
         }
         uVar5 = (int)pDVar6 + 1;
         pDVar6 = (DLogEvent *)(ulonglong)uVar5;
         pDVar9 = pDVar9 + 1;
-      } while ((int)uVar5 < param_1->eventCount);
+      } while ((int)uVar5 < schema->eventCount);
     }
     return pDVar10;
   }
-  return param_1->events + local_res8[0];
+  return schema->events + local_res8[0];
 }
 
 
 // 143773460  DLog_sprintf<32>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<32>(char (*param_1) [32],char *param_2)
+ulong64 __cdecl DLog_sprintf<32>(char (*dest) [32],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x20,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x20,fmt,local_res18);
   return uVar1;
 }
 
 
 // 1437734A0  DLog_sprintf<1024>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<1024>(char (*param_1) [1024],char *param_2)
+ulong64 __cdecl DLog_sprintf<1024>(char (*dest) [1024],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x400,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x400,fmt,local_res18);
   return uVar1;
 }
 
 
 // 143774FA0  DLog_IsUserInGroup  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:447)
 
-bool __cdecl DLog_IsUserInGroup(ulong64 param_1,char *param_2)
+bool __cdecl DLog_IsUserInGroup(ulong64 userId,char *name)
 
 {
   undefined1 uVar1;
@@ -556,7 +555,7 @@ bool __cdecl DLog_IsUserInGroup(ulong64 param_1,char *param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774fcf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pDVar2 + 0x50))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0x50));
+                    (pDVar2,userId,name,*(code **)((longlong)*pDVar2 + 0x50));
   return (bool)uVar1;
 }
 
@@ -601,7 +600,7 @@ DLogEnv __cdecl DLog_GetEnv(void)
 
 // 143774BB0  DLog_IsEventActive  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:471)
 
-bool __cdecl DLog_IsEventActive(char *param_1,bool param_2)
+bool __cdecl DLog_IsEventActive(char *name,bool active)
 
 {
   undefined1 uVar1;
@@ -611,7 +610,7 @@ bool __cdecl DLog_IsEventActive(char *param_1,bool param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774be3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pDVar2 + 0xa8))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xa8));
+                    (pDVar2,name,active,*(code **)((longlong)*pDVar2 + 0xa8));
   return (bool)uVar1;
 }
 
@@ -619,21 +618,21 @@ bool __cdecl DLog_IsEventActive(char *param_1,bool param_2)
 // 143774310  DLog_GetEventChannelSample  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:477)
 
 DLogSample __cdecl
-DLog_GetEventChannelSample(char *param_1,char *param_2,DLogEnv param_3,DLogSample param_4)
+DLog_GetEventChannelSample(char *name,char *channel,DLogEnv env,DLogSample sample)
 
 {
   DLogSample DVar1;
   DLogHooks *pDVar2;
   
   pDVar2 = DLog_GetHooks();
-  DVar1 = (**(code **)((longlong)*pDVar2 + 0xb8))(pDVar2,param_1,param_2,param_3,param_4);
+  DVar1 = (**(code **)((longlong)*pDVar2 + 0xb8))(pDVar2,name,channel,env,sample);
   return DVar1;
 }
 
 
 // 143774470  DLog_GetEventThrottleTimeMilliseconds  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:483)
 
-int __cdecl DLog_GetEventThrottleTimeMilliseconds(char *param_1,int param_2)
+int __cdecl DLog_GetEventThrottleTimeMilliseconds(char *name,int throttleTime)
 
 {
   int iVar1;
@@ -643,14 +642,14 @@ int __cdecl DLog_GetEventThrottleTimeMilliseconds(char *param_1,int param_2)
                     /* WARNING: Could not recover jumptable at 0x0001437744a1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = (**(code **)((longlong)*pDVar2 + 0xc0))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xc0));
+                    (pDVar2,name,throttleTime,*(code **)((longlong)*pDVar2 + 0xc0));
   return iVar1;
 }
 
 
 // 143774420  DLog_GetEventThrottleCount  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:489)
 
-int __cdecl DLog_GetEventThrottleCount(char *param_1,int param_2)
+int __cdecl DLog_GetEventThrottleCount(char *name,int throttleCount)
 
 {
   int iVar1;
@@ -660,14 +659,14 @@ int __cdecl DLog_GetEventThrottleCount(char *param_1,int param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774451. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = (**(code **)((longlong)*pDVar2 + 200))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 200));
+                    (pDVar2,name,throttleCount,*(code **)((longlong)*pDVar2 + 200));
   return iVar1;
 }
 
 
 // 1437743D0  DLog_GetEventSampleType  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:495)
 
-DLogSampleType __cdecl DLog_GetEventSampleType(char *param_1,DLogSampleType param_2)
+DLogSampleType __cdecl DLog_GetEventSampleType(char *name,DLogSampleType sampleType)
 
 {
   DLogSampleType DVar1;
@@ -677,14 +676,14 @@ DLogSampleType __cdecl DLog_GetEventSampleType(char *param_1,DLogSampleType para
                     /* WARNING: Could not recover jumptable at 0x000143774403. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   DVar1 = (**(code **)((longlong)*pDVar2 + 0xb0))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xb0));
+                    (pDVar2,name,sampleType,*(code **)((longlong)*pDVar2 + 0xb0));
   return DVar1;
 }
 
 
 // 143774380  DLog_GetEventSampleRate  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:501)
 
-float __cdecl DLog_GetEventSampleRate(char *param_1,float param_2)
+float __cdecl DLog_GetEventSampleRate(char *name,float sampleRate)
 
 {
   DLogHooks *pDVar1;
@@ -692,18 +691,18 @@ float __cdecl DLog_GetEventSampleRate(char *param_1,float param_2)
   undefined1 in_register_00001244 [12];
   undefined1 auVar3 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,sampleRate));
   pDVar1 = DLog_GetHooks();
                     /* WARNING: Could not recover jumptable at 0x0001437743b7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar2 = (float)(**(code **)((longlong)*pDVar1 + 0xd0))(pDVar1,param_1,auVar3._0_8_);
+  fVar2 = (float)(**(code **)((longlong)*pDVar1 + 0xd0))(pDVar1,name,auVar3._0_8_);
   return fVar2;
 }
 
 
 // 143774AC0  DLog_IsChannelActive  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:507)
 
-bool __cdecl DLog_IsChannelActive(char *param_1,bool param_2)
+bool __cdecl DLog_IsChannelActive(char *name,bool active)
 
 {
   undefined1 uVar1;
@@ -713,14 +712,14 @@ bool __cdecl DLog_IsChannelActive(char *param_1,bool param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774af3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pDVar2 + 0xd8))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xd8));
+                    (pDVar2,name,active,*(code **)((longlong)*pDVar2 + 0xd8));
   return (bool)uVar1;
 }
 
 
 // 143774250  DLog_GetChannelBufferTimeMilliseconds  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:513)
 
-int __cdecl DLog_GetChannelBufferTimeMilliseconds(char *param_1,int param_2)
+int __cdecl DLog_GetChannelBufferTimeMilliseconds(char *name,int bufferTime)
 
 {
   int iVar1;
@@ -730,14 +729,14 @@ int __cdecl DLog_GetChannelBufferTimeMilliseconds(char *param_1,int param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774281. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = (**(code **)((longlong)*pDVar2 + 0xe0))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xe0));
+                    (pDVar2,name,bufferTime,*(code **)((longlong)*pDVar2 + 0xe0));
   return iVar1;
 }
 
 
 // 143774B60  DLog_IsEndpointActive  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:519)
 
-bool __cdecl DLog_IsEndpointActive(char *param_1,bool param_2)
+bool __cdecl DLog_IsEndpointActive(char *name,bool active)
 
 {
   undefined1 uVar1;
@@ -747,14 +746,14 @@ bool __cdecl DLog_IsEndpointActive(char *param_1,bool param_2)
                     /* WARNING: Could not recover jumptable at 0x000143774b93. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pDVar2 + 0xe8))
-                    (pDVar2,param_1,param_2,*(code **)((longlong)*pDVar2 + 0xe8));
+                    (pDVar2,name,active,*(code **)((longlong)*pDVar2 + 0xe8));
   return (bool)uVar1;
 }
 
 
 // 143774B10  DLog_IsChannelReady  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:525)
 
-bool __cdecl DLog_IsChannelReady(DLogChannel *param_1)
+bool __cdecl DLog_IsChannelReady(DLogChannel *channel)
 
 {
   undefined1 uVar1;
@@ -764,7 +763,7 @@ bool __cdecl DLog_IsChannelReady(DLogChannel *param_1)
                     /* WARNING: Could not recover jumptable at 0x000143774b33. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pDVar2 + 0xf0))
-                    (pDVar2,param_1,*(code **)((longlong)*pDVar2 + 0xf0));
+                    (pDVar2,channel,*(code **)((longlong)*pDVar2 + 0xf0));
   return (bool)uVar1;
 }
 
@@ -787,7 +786,7 @@ bool __cdecl DLog_IsMetricsActive(void)
 
 // 143773570  DLog_Alloc  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:537)
 
-void * __cdecl DLog_Alloc(ulong64 param_1)
+void * __cdecl DLog_Alloc(ulong64 size)
 
 {
   DLogHooks *pDVar1;
@@ -797,21 +796,21 @@ void * __cdecl DLog_Alloc(ulong64 param_1)
                     /* WARNING: Could not recover jumptable at 0x000143773590. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*pDVar1 + 0x10))
-                             (pDVar1,param_1,*(code **)((longlong)*pDVar1 + 0x10));
+                             (pDVar1,size,*(code **)((longlong)*pDVar1 + 0x10));
   return pvVar2;
 }
 
 
 // 143774220  DLog_Free  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:543)
 
-void __cdecl DLog_Free(void *param_1)
+void __cdecl DLog_Free(void *p)
 
 {
   DLogHooks *pDVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     pDVar1 = DLog_GetHooks();
-    (**(code **)((longlong)*pDVar1 + 0x18))(pDVar1,param_1);
+    (**(code **)((longlong)*pDVar1 + 0x18))(pDVar1,p);
   }
   return;
 }
@@ -819,7 +818,7 @@ void __cdecl DLog_Free(void *param_1)
 
 // 1437752F0  DLog_TempAlloc  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:552)
 
-void * __cdecl DLog_TempAlloc(ulong64 param_1)
+void * __cdecl DLog_TempAlloc(ulong64 size)
 
 {
   DLogHooks *pDVar1;
@@ -829,14 +828,14 @@ void * __cdecl DLog_TempAlloc(ulong64 param_1)
                     /* WARNING: Could not recover jumptable at 0x000143775310. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*pDVar1 + 0x20))
-                             (pDVar1,param_1,*(code **)((longlong)*pDVar1 + 0x20));
+                             (pDVar1,size,*(code **)((longlong)*pDVar1 + 0x20));
   return pvVar2;
 }
 
 
 // 143775320  DLog_TempFree  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:558)
 
-void __cdecl DLog_TempFree(void *param_1)
+void __cdecl DLog_TempFree(void *p)
 
 {
   DLogHooks *pDVar1;
@@ -844,14 +843,14 @@ void __cdecl DLog_TempFree(void *param_1)
   pDVar1 = DLog_GetHooks();
                     /* WARNING: Could not recover jumptable at 0x00014377533c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pDVar1 + 0x28))(pDVar1,param_1);
+  (**(code **)((longlong)*pDVar1 + 0x28))(pDVar1,p);
   return;
 }
 
 
 // 1437750F0  DLog_Print  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:564)
 
-void __cdecl DLog_Print(DLogPrintType param_1,char *param_2,char *param_3)
+void __cdecl DLog_Print(DLogPrintType type,char *fmt,char *args)
 
 {
   DLogHooks *pDVar1;
@@ -859,28 +858,27 @@ void __cdecl DLog_Print(DLogPrintType param_1,char *param_2,char *param_3)
   pDVar1 = DLog_GetHooks();
                     /* WARNING: Could not recover jumptable at 0x000143775129. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)*pDVar1)(pDVar1,param_1,param_2,param_3);
+  (**(code **)*pDVar1)(pDVar1,type,fmt,args);
   return;
 }
 
 
 // 143773690  DLog_Assert  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:571)
 
-void __cdecl DLog_Assert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5)
+void __cdecl DLog_Assert(bool expr,char *exprString,char *file,char *function,int line)
 
 {
-  DLog_Assert(param_1,param_2,param_3,param_4,param_5,"");
+  DLog_Assert(expr,exprString,file,function,line,"");
   return;
 }
 
 
 // 1437736C0  DLog_AssertMsg  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:577)
 
-void __cdecl
-DLog_AssertMsg(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6)
+void __cdecl DLog_AssertMsg(bool expr,char *exprString,char *file,char *function,int line,char *msg)
 
 {
-  DLog_Assert(param_1,param_2,param_3,param_4,param_5,param_6);
+  DLog_Assert(expr,exprString,file,function,line,msg);
   return;
 }
 
@@ -890,8 +888,7 @@ DLog_AssertMsg(bool param_1,char *param_2,char *param_3,char *param_4,int param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-DLog_Assert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6)
+void __cdecl DLog_Assert(bool expr,char *exprString,char *file,char *function,int line,char *fmt)
 
 {
   ulong64 *puVar1;
@@ -903,17 +900,17 @@ DLog_Assert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,c
   undefined1 local_438 [1024];
   ulonglong local_38;
   
-  if (!param_1) {
+  if (!expr) {
     local_38 = __security_cookie ^ (ulonglong)auStack_478;
     puVar1 = __local_stdio_printf_options();
     local_458 = (char *)0x0;
     local_450 = &stack0x00000038;
-    __stdio_common_vsprintf(*puVar1 | 2,local_438,0x400,param_6);
+    __stdio_common_vsprintf(*puVar1 | 2,local_438,0x400,fmt);
     pDVar2 = DLog_GetHooks();
     local_448 = local_438;
-    local_450 = (undefined1 *)CONCAT44(local_450._4_4_,param_5);
-    local_458 = param_4;
-    (**(code **)((longlong)*pDVar2 + 0x40))(pDVar2,0,param_2,param_3);
+    local_450 = (undefined1 *)CONCAT44(local_450._4_4_,line);
+    local_458 = function;
+    (**(code **)((longlong)*pDVar2 + 0x40))(pDVar2,0,exprString,file);
   }
   return;
 }
@@ -921,7 +918,7 @@ DLog_Assert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,c
 
 // 143773700  DLog_EnterCriticalSection  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:598)
 
-void __cdecl DLog_EnterCriticalSection(DLogCriticalSection param_1)
+void __cdecl DLog_EnterCriticalSection(DLogCriticalSection id)
 
 {
   DLogHooks *pDVar1;
@@ -929,14 +926,14 @@ void __cdecl DLog_EnterCriticalSection(DLogCriticalSection param_1)
   pDVar1 = DLog_GetHooks();
                     /* WARNING: Could not recover jumptable at 0x00014377371c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pDVar1 + 0x58))(pDVar1,param_1);
+  (**(code **)((longlong)*pDVar1 + 0x58))(pDVar1,id);
   return;
 }
 
 
 // 143774FE0  DLog_LeaveCriticalSection  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:604)
 
-void __cdecl DLog_LeaveCriticalSection(DLogCriticalSection param_1)
+void __cdecl DLog_LeaveCriticalSection(DLogCriticalSection id)
 
 {
   DLogHooks *pDVar1;
@@ -944,7 +941,7 @@ void __cdecl DLog_LeaveCriticalSection(DLogCriticalSection param_1)
   pDVar1 = DLog_GetHooks();
                     /* WARNING: Could not recover jumptable at 0x000143774ffc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*pDVar1 + 0x60))(pDVar1,param_1);
+  (**(code **)((longlong)*pDVar1 + 0x60))(pDVar1,id);
   return;
 }
 
@@ -967,7 +964,7 @@ uint __cdecl DLog_GetUTC(void)
 
 // 1437746F0  DLog_GetUnoIdFromUserId  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:616)
 
-ulong64 __cdecl DLog_GetUnoIdFromUserId(ulong64 param_1)
+ulong64 __cdecl DLog_GetUnoIdFromUserId(ulong64 userId)
 
 {
   DLogHooks *pDVar1;
@@ -977,14 +974,14 @@ ulong64 __cdecl DLog_GetUnoIdFromUserId(ulong64 param_1)
                     /* WARNING: Could not recover jumptable at 0x000143774710. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar2 = (**(code **)((longlong)*pDVar1 + 0x70))
-                    (pDVar1,param_1,*(code **)((longlong)*pDVar1 + 0x70));
+                    (pDVar1,userId,*(code **)((longlong)*pDVar1 + 0x70));
   return uVar2;
 }
 
 
 // 143774610  DLog_GetFirstPartyUserIdFromUserId  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:622)
 
-ulong64 __cdecl DLog_GetFirstPartyUserIdFromUserId(ulong64 param_1)
+ulong64 __cdecl DLog_GetFirstPartyUserIdFromUserId(ulong64 userId)
 
 {
   DLogHooks *pDVar1;
@@ -994,7 +991,7 @@ ulong64 __cdecl DLog_GetFirstPartyUserIdFromUserId(ulong64 param_1)
                     /* WARNING: Could not recover jumptable at 0x000143774630. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar2 = (**(code **)((longlong)*pDVar1 + 0x78))
-                    (pDVar1,param_1,*(code **)((longlong)*pDVar1 + 0x78));
+                    (pDVar1,userId,*(code **)((longlong)*pDVar1 + 0x78));
   return uVar2;
 }
 
@@ -1069,87 +1066,87 @@ ulong64 __cdecl DLog_EpochTime(void)
 
 // 143773C50  DLog_ErrorOutOfMemory  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:670)
 
-void __cdecl DLog_ErrorOutOfMemory(DLogContext *param_1)
+void __cdecl DLog_ErrorOutOfMemory(DLogContext *context)
 
 {
-  param_1->rowName[0] = '\0';
-  DLog_Error(param_1,(char *)0x0,"out of memory","failed to allocate %d bytes\n");
-  param_1->error = DLOG_ERROR_OUT_OF_MEMORY;
+  context->rowName[0] = '\0';
+  DLog_Error(context,(char *)0x0,"out of memory","failed to allocate %d bytes\n");
+  context->error = DLOG_ERROR_OUT_OF_MEMORY;
   return;
 }
 
 
 // 1437737A0  DLog_ErrorContextOutOfMemory  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:681)
 
-void __cdecl DLog_ErrorContextOutOfMemory(DLogContext *param_1,int param_2)
+void __cdecl DLog_ErrorContextOutOfMemory(DLogContext *context,int size)
 
 {
-  param_1->rowName[0] = '\0';
-  DLog_Error(param_1,(char *)0x0,"context out of memory",
+  context->rowName[0] = '\0';
+  DLog_Error(context,(char *)0x0,"context out of memory",
              "failed to write %d bytes to context with %d / %d bytes free\n");
-  param_1->error = DLOG_ERROR_OUT_OF_MEMORY;
+  context->error = DLOG_ERROR_OUT_OF_MEMORY;
   return;
 }
 
 
 // 143773CA0  DLog_ErrorTruncatedArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:692)
 
-void __cdecl DLog_ErrorTruncatedArray(DLogContext *param_1,char *param_2,int param_3,int param_4)
+void __cdecl DLog_ErrorTruncatedArray(DLogContext *context,char *member,int expected,int found)
 
 {
-  DLog_Error(param_1,param_2,"array value truncated","array size %d exceeds maximum of %d\n");
-  param_1->error = DLOG_ERROR_ARRAY_TRUNCATED;
+  DLog_Error(context,member,"array value truncated","array size %d exceeds maximum of %d\n");
+  context->error = DLOG_ERROR_ARRAY_TRUNCATED;
   return;
 }
 
 
 // 143773DA0  DLog_ErrorUnexpectedMember  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:699)
 
-void __cdecl DLog_ErrorUnexpectedMember(DLogContext *param_1,char *param_2,char *param_3)
+void __cdecl DLog_ErrorUnexpectedMember(DLogContext *context,char *expected,char *found)
 
 {
-  DLog_Error(param_1,param_3,"unexpected member","was expecting %s\n");
-  param_1->error = DLOG_ERROR_UNEXPECTED_FIELD_NAME;
+  DLog_Error(context,found,"unexpected member","was expecting %s\n");
+  context->error = DLOG_ERROR_UNEXPECTED_FIELD_NAME;
   return;
 }
 
 
 // 143773D60  DLog_ErrorUnexpectedEnd  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:706)
 
-void __cdecl DLog_ErrorUnexpectedEnd(DLogContext *param_1)
+void __cdecl DLog_ErrorUnexpectedEnd(DLogContext *context)
 
 {
-  DLog_Error(param_1,(char *)0x0,"unexpected end","\n");
-  param_1->error = DLOG_ERROR_UNEXPECTED_END;
+  DLog_Error(context,(char *)0x0,"unexpected end","\n");
+  context->error = DLOG_ERROR_UNEXPECTED_END;
   return;
 }
 
 
 // 143773B30  DLog_ErrorIncompleteEvent  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:713)
 
-void __cdecl DLog_ErrorIncompleteEvent(DLogContext *param_1)
+void __cdecl DLog_ErrorIncompleteEvent(DLogContext *context)
 
 {
-  DLog_Error(param_1,(char *)0x0,"event not ended","\n");
-  param_1->error = DLOG_ERROR_UNFINISHED_EVENT;
+  DLog_Error(context,(char *)0x0,"event not ended","\n");
+  context->error = DLOG_ERROR_UNFINISHED_EVENT;
   return;
 }
 
 
 // 143773B70  DLog_ErrorIncompleteRow  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:720)
 
-void __cdecl DLog_ErrorIncompleteRow(DLogContext *param_1)
+void __cdecl DLog_ErrorIncompleteRow(DLogContext *context)
 
 {
-  DLog_Error(param_1,(char *)0x0,"row not ended","\n");
-  param_1->error = DLOG_ERROR_UNFINISHED_ROW;
+  DLog_Error(context,(char *)0x0,"row not ended","\n");
+  context->error = DLOG_ERROR_UNFINISHED_ROW;
   return;
 }
 
 
 // 143773800  DLog_ErrorEventRequiresSchema  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:727)
 
-void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
+void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *context,char *name)
 
 {
   longlong lVar1;
@@ -1166,9 +1163,9 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
   longlong lVar12;
   int local_res18 [4];
   
-  param_1->error = DLOG_ERROR_SCHEMA_NOT_FOUND;
+  context->error = DLOG_ERROR_SCHEMA_NOT_FOUND;
   pDVar4 = DLog_GetSchema();
-  bVar2 = DLog_HashTableFind(&pDVar4->eventHashTable,param_2,local_res18);
+  bVar2 = DLog_HashTableFind(&pDVar4->eventHashTable,name,local_res18);
   if (bVar2) {
     pDVar10 = pDVar4->events + local_res18[0];
   }
@@ -1183,7 +1180,7 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
         pcVar5 = strchr(pDVar8->name,0x2a);
         if (((pcVar5 != (char *)0x0) &&
             (iVar6 = (int)pcVar5 - *(int *)&pDVar8->name, iVar11 < iVar6)) &&
-           (iVar3 = strncmp(param_2,pDVar8->name,(longlong)iVar6), iVar3 == 0)) {
+           (iVar3 = strncmp(name,pDVar8->name,(longlong)iVar6), iVar3 == 0)) {
           pDVar10 = pDVar8;
           iVar11 = iVar6;
         }
@@ -1193,7 +1190,7 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
     }
   }
   if (pDVar10 == (DLogEvent *)0x0) {
-    DLog_Error(param_1,param_2,"requires schema","Event not found %s!\n");
+    DLog_Error(context,name,"requires schema","Event not found %s!\n");
   }
   else {
     iVar11 = 0;
@@ -1206,7 +1203,7 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
           lVar9 = 0;
           do {
             if (**(char **)(lVar9 + *(longlong *)(lVar1 + 8)) != '\0') {
-              DLog_Error(param_1,param_2,"schema required",
+              DLog_Error(context,name,"schema required",
                          "Missing schema definition for event \'%s\' using channel \'%s\' using serializer \'%s\' which requires a schema definition\n"
                         );
             }
@@ -1215,7 +1212,7 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
           } while (iVar7 < *(int *)(lVar1 + 0x10));
         }
         if (**(char **)(lVar1 + 0x28) != '\0') {
-          DLog_Error(param_1,param_2,"schema required",
+          DLog_Error(context,name,"schema required",
                      "Missing schema definition for event \'%s\' using channel \'%s\' using endpoint \'%s\' which requires a schema definition\n"
                     );
         }
@@ -1230,67 +1227,67 @@ void __cdecl DLog_ErrorEventRequiresSchema(DLogContext *param_1,char *param_2)
 
 // 143773C10  DLog_ErrorNotAMember  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:758)
 
-void __cdecl DLog_ErrorNotAMember(DLogContext *param_1,char *param_2)
+void __cdecl DLog_ErrorNotAMember(DLogContext *context,char *member)
 
 {
-  DLog_Error(param_1,param_2,"not a member","\n");
-  param_1->error = DLOG_ERROR_MEMBER_NOT_FOUND;
+  DLog_Error(context,member,"not a member","\n");
+  context->error = DLOG_ERROR_MEMBER_NOT_FOUND;
   return;
 }
 
 
 // 143773CE0  DLog_ErrorTypeMismatch  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:765)
 
-void __cdecl DLog_ErrorTypeMismatch(DLogContext *param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl DLog_ErrorTypeMismatch(DLogContext *context,char *member,char *expected,char *found)
 
 {
-  DLog_Error(param_1,param_2,"type mismatch","expected type %s but found type %s\n");
-  param_1->error = DLOG_ERROR_TYPE_MISMATCH;
+  DLog_Error(context,member,"type mismatch","expected type %s but found type %s\n");
+  context->error = DLOG_ERROR_TYPE_MISMATCH;
   return;
 }
 
 
 // 143773BB0  DLog_ErrorIntRange  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:772)
 
-void __cdecl DLog_ErrorIntRange(DLogContext *param_1,char *param_2,long64 param_3,DLogType param_4)
+void __cdecl DLog_ErrorIntRange(DLogContext *context,char *member,long64 value,DLogType type)
 
 {
-  DLog_Error(param_1,param_2,"value out of range","value %lld outside range of type %s\n");
-  param_1->error = DLOG_ERROR_TYPE_MISMATCH;
+  DLog_Error(context,member,"value out of range","value %lld outside range of type %s\n");
+  context->error = DLOG_ERROR_TYPE_MISMATCH;
   return;
 }
 
 
 // 143773D20  DLog_ErrorUnexpected  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:779)
 
-void __cdecl DLog_ErrorUnexpected(DLogContext *param_1,char *param_2,char *param_3)
+void __cdecl DLog_ErrorUnexpected(DLogContext *context,char *member,char *msg)
 
 {
-  DLog_Error(param_1,param_2,"unexpected field","%s\n");
-  param_1->error = DLOG_ERROR_UNEXPECTED;
+  DLog_Error(context,member,"unexpected field","%s\n");
+  context->error = DLOG_ERROR_UNEXPECTED;
   return;
 }
 
 
 // 143773500  DLog_AddMetric  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:786)
 
-void __cdecl DLog_AddMetric(char *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4)
+void __cdecl DLog_AddMetric(char *name,ulong64 count,ulong64 bytes,ulong64 timeMicroseconds)
 
 {
   DLogHooks *pDVar1;
   
   pDVar1 = DLog_GetHooks();
-  (**(code **)((longlong)*pDVar1 + 0x48))(pDVar1,param_1,param_2,param_3,param_4);
+  (**(code **)((longlong)*pDVar1 + 0x48))(pDVar1,name,count,bytes,timeMicroseconds);
   return;
 }
 
 
 // 1437753E0  DLog_atoi64hex  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:792)
 
-long64 __cdecl DLog_atoi64hex(char *param_1)
+long64 __cdecl DLog_atoi64hex(char *str)
 
 {
-  sscanf_s(param_1,"%lld");
+  sscanf_s(str,"%lld");
   return 0;
 }
 
@@ -1300,7 +1297,7 @@ long64 __cdecl DLog_atoi64hex(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DLog_IsEventSampled(ulong64 param_1,DLogEvent *param_2)
+bool __cdecl DLog_IsEventSampled(ulong64 userId,DLogEvent *event)
 
 {
   DLogSampleType DVar1;
@@ -1325,12 +1322,12 @@ bool __cdecl DLog_IsEventSampled(ulong64 param_1,DLogEvent *param_2)
   ulonglong uVar13;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  DVar1 = (param_2->sampleGroup).type;
-  pcVar2 = param_2->name;
+  DVar1 = (event->sampleGroup).type;
+  pcVar2 = event->name;
   pDVar9 = DLog_GetHooks();
   cVar3 = (**(code **)((longlong)*pDVar9 + 0xb0))(pDVar9,pcVar2,DVar1);
-  auVar17 = ZEXT464((uint)(param_2->sampleGroup).rate);
-  pcVar2 = param_2->name;
+  auVar17 = ZEXT464((uint)(event->sampleGroup).rate);
+  pcVar2 = event->name;
   pDVar9 = DLog_GetHooks();
   fVar14 = (float)(**(code **)((longlong)*pDVar9 + 0xd0))(pDVar9,pcVar2,auVar17._0_8_);
   if (cVar3 == '\0') {
@@ -1354,7 +1351,7 @@ LAB_143774e72:
   }
   else {
     if (cVar3 == '\x02') {
-      if (param_1 != 0) {
+      if (userId != 0) {
         uVar11 = DLog_sprintf<32>(&local_58,"%s%llu");
         pDVar9 = DLog_GetHooks();
         iVar6 = (**(code **)((longlong)*pDVar9 + 0x88))(pDVar9);
@@ -1407,9 +1404,9 @@ LAB_143774d51:
     }
     else {
       if (cVar3 == '\x04') {
-        pcVar2 = (param_2->sampleGroup).name;
+        pcVar2 = (event->sampleGroup).name;
         pDVar9 = DLog_GetHooks();
-        uVar5 = (**(code **)((longlong)*pDVar9 + 0x50))(pDVar9,param_1,pcVar2);
+        uVar5 = (**(code **)((longlong)*pDVar9 + 0x50))(pDVar9,userId,pcVar2);
         return (bool)uVar5;
       }
       DLog_Assert(false,"0 && \"Unhandled DLogSampleType: %d\"",
@@ -1424,57 +1421,57 @@ LAB_143774d51:
 
 // 1437754C0  DLog_strncpy  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:913)
 
-void __cdecl DLog_strncpy(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+void __cdecl DLog_strncpy(char *dest,ulong64 destSize,char *src,ulong64 srcSize)
 
 {
   ulonglong uVar1;
   longlong lVar2;
   
-  uVar1 = param_2 - 1;
-  if (param_4 < param_2 - 1) {
-    uVar1 = param_4;
+  uVar1 = destSize - 1;
+  if (srcSize < destSize - 1) {
+    uVar1 = srcSize;
   }
   if (uVar1 != 0) {
-    lVar2 = (longlong)param_3 - (longlong)param_1;
+    lVar2 = (longlong)src - (longlong)dest;
     do {
-      if (param_1[lVar2] == '\0') break;
-      *param_1 = param_1[lVar2];
-      param_1 = param_1 + 1;
+      if (dest[lVar2] == '\0') break;
+      *dest = dest[lVar2];
+      dest = dest + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
-  *param_1 = '\0';
+  *dest = '\0';
   return;
 }
 
 
 // 143775460  DLog_strcpy  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:925)
 
-void __cdecl DLog_strcpy(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl DLog_strcpy(char *dest,ulong64 destSize,char *src)
 
 {
   longlong lVar1;
   
-  if (param_2 - 1 <= param_2) {
-    param_2 = param_2 - 1;
+  if (destSize - 1 <= destSize) {
+    destSize = destSize - 1;
   }
-  if (param_2 != 0) {
-    lVar1 = (longlong)param_3 - (longlong)param_1;
+  if (destSize != 0) {
+    lVar1 = (longlong)src - (longlong)dest;
     do {
-      if (param_1[lVar1] == '\0') break;
-      *param_1 = param_1[lVar1];
-      param_1 = param_1 + 1;
-      param_2 = param_2 - 1;
-    } while (param_2 != 0);
+      if (dest[lVar1] == '\0') break;
+      *dest = dest[lVar1];
+      dest = dest + 1;
+      destSize = destSize - 1;
+    } while (destSize != 0);
   }
-  *param_1 = '\0';
+  *dest = '\0';
   return;
 }
 
 
 // 143775510  DLog_vsprintf  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:932)
 
-ulong64 __cdecl DLog_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+ulong64 __cdecl DLog_vsprintf(char *dest,ulong64 destSize,char *fmt,char *vargs)
 
 {
   int iVar1;
@@ -1482,7 +1479,7 @@ ulong64 __cdecl DLog_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
   ulong64 uVar3;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,param_4);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,dest,destSize,fmt,0,vargs);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -1491,8 +1488,8 @@ ulong64 __cdecl DLog_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
   }
   else {
     uVar3 = (longlong)iVar1;
-    if (param_2 - 1 < (ulonglong)(longlong)iVar1) {
-      uVar3 = param_2 - 1;
+    if (destSize - 1 < (ulonglong)(longlong)iVar1) {
+      uVar3 = destSize - 1;
     }
   }
   return uVar3;
@@ -1501,34 +1498,34 @@ ulong64 __cdecl DLog_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
 
 // 143775420  DLog_sprintf  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:948)
 
-ulong64 __cdecl DLog_sprintf(char *param_1,ulong64 param_2,char *param_3)
+ulong64 __cdecl DLog_sprintf(char *dest,ulong64 destSize,char *fmt)
 
 {
   ulong64 uVar1;
   char local_res20 [8];
   
-  uVar1 = DLog_vsprintf(param_1,param_2,param_3,local_res20);
+  uVar1 = DLog_vsprintf(dest,destSize,fmt,local_res20);
   return uVar1;
 }
 
 
 // 143774720  DLog_HashString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:958)
 
-uint __cdecl DLog_HashString(char *param_1)
+uint __cdecl DLog_HashString(char *str)
 
 {
   char cVar1;
   uint uVar2;
   
-  DLog_Assert(param_1 != (char *)0x0,"str != nullptr",
+  DLog_Assert(str != (char *)0x0,"str != nullptr",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_utils.cpp",
               "DLog_HashString",0x3bf,"");
   uVar2 = 0;
-  cVar1 = *param_1;
+  cVar1 = *str;
   while (cVar1 != '\0') {
-    param_1 = param_1 + 1;
+    str = str + 1;
     uVar2 = uVar2 * 0x1f + (int)cVar1;
-    cVar1 = *param_1;
+    cVar1 = *str;
   }
   return uVar2;
 }
@@ -1576,12 +1573,12 @@ bool __cdecl DLog_ShutdownTrulyRandom(void)
 // 143774640  DLog_GetTrulyRandom  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:1035)
 // global s_bcryptProvider 1564c8780 HighGlobal void * (8)
 
-bool __cdecl DLog_GetTrulyRandom(void *param_1,ulong64 param_2)
+bool __cdecl DLog_GetTrulyRandom(void *bytes,ulong64 byteCount)
 
 {
   NTSTATUS NVar1;
   
-  NVar1 = BCryptGenRandom(s_bcryptProvider,param_1,(ULONG)param_2,0);
+  NVar1 = BCryptGenRandom(s_bcryptProvider,bytes,(ULONG)byteCount,0);
   if (NVar1 != 0) {
     DLog_PrintError("DLog_GetTrulyRandom failed: %d\n");
     DLog_Assert(false,"false && \"DLog_GetTrulyRandom failed\"",
@@ -1595,10 +1592,10 @@ bool __cdecl DLog_GetTrulyRandom(void *param_1,ulong64 param_2)
 
 // 143774B40  DLog_IsDLogTypeInt  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_utils.cpp:1072)
 
-bool __cdecl DLog_IsDLogTypeInt(DLogType param_1)
+bool __cdecl DLog_IsDLogTypeInt(DLogType type)
 
 {
-  if ((7 < (byte)(param_1 - DLOG_TYPE_INT8)) && (param_1 != DLOG_TYPE_BOOL)) {
+  if ((7 < (byte)(type - DLOG_TYPE_INT8)) && (type != DLOG_TYPE_BOOL)) {
     return false;
   }
   return true;

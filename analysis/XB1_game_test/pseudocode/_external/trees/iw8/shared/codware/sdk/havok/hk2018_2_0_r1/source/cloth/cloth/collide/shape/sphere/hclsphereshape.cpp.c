@@ -2,7 +2,7 @@
 
 // 142D228B0  hclSphereShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/collide/shape/sphere/hclsphereshape.cpp:16)
 
-hclSphereShape * __thiscall hclSphereShape::hclSphereShape(hclSphereShape *this,hkSphere *param_1)
+hclSphereShape * __thiscall hclSphereShape::hclSphereShape(hclSphereShape *this,hkSphere *sp)
 
 {
   ulong64 uVar1;
@@ -11,8 +11,8 @@ hclSphereShape * __thiscall hclSphereShape::hclSphereShape(hclSphereShape *this,
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_pos).m_quad.m128_u64[1];
-  (this->m_sphere).m_pos.m_quad.m128_u64[0] = (param_1->m_pos).m_quad.m128_u64[0];
+  uVar1 = (sp->m_pos).m_quad.m128_u64[1];
+  (this->m_sphere).m_pos.m_quad.m128_u64[0] = (sp->m_pos).m_quad.m128_u64[0];
   (this->m_sphere).m_pos.m_quad.m128_u64[1] = uVar1;
   return this;
 }

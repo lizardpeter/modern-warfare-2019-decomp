@@ -37,7 +37,7 @@ void __cdecl VoiceMute_Init(void)
 // 141AEE410  VoiceMute_FindUserIndex  (client_mp/voicemute.cpp:83)
 // global g_muteData 150d4a2d0 HighGlobal uchar (1)
 
-uint __cdecl VoiceMute_FindUserIndex(XUID param_1)
+uint __cdecl VoiceMute_FindUserIndex(XUID userId)
 
 {
   bool bVar1;
@@ -47,7 +47,7 @@ uint __cdecl VoiceMute_FindUserIndex(XUID param_1)
   XUID local_res10;
   XUID local_res18 [2];
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = userId.m_id;
   bVar1 = XUID::IsValid(&local_res8);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -79,17 +79,17 @@ uint __cdecl VoiceMute_FindUserIndex(XUID param_1)
 // 141AEE730  VoiceMute_ObliterateUser  (client_mp/voicemute.cpp:111)
 // global g_muteData 150d4a2d0 HighGlobal uchar (1)
 
-void __cdecl VoiceMute_ObliterateUser(uint param_1)
+void __cdecl VoiceMute_ObliterateUser(uint userIndex)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
-  if (param_1 == 0x80) {
+  if (userIndex == 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(userIndex != 128)","%s");
   }
-  if (g_muteData.userCount <= param_1) {
+  if (g_muteData.userCount <= userIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"( ( muteData->userCount > userIndex ) )",
@@ -101,16 +101,16 @@ void __cdecl VoiceMute_ObliterateUser(uint param_1)
                        ASSERT_TYPE_ASSERT,"( ( muteData->userCount <= 128 ) )",
                        "( muteData->userCount ) = %i");
   }
-  memmove(g_muteData.users + param_1,g_muteData.users + (param_1 + 1),
-          (ulonglong)((g_muteData.userCount - param_1) - 1) << 3);
+  memmove(g_muteData.users + userIndex,g_muteData.users + (userIndex + 1),
+          (ulonglong)((g_muteData.userCount - userIndex) - 1) << 3);
   g_muteData.userCount = g_muteData.userCount + 0xff;
-  if (param_1 == 0x80) {
+  if (userIndex == 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(userIndex != 128)","%s");
   }
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(g_muteData.users + g_muteData.userCount,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(g_muteData.users + g_muteData.userCount,(XUID *)xuid.m_id);
   return;
 }
 
@@ -118,14 +118,14 @@ void __cdecl VoiceMute_ObliterateUser(uint param_1)
 // 141AEE580  VoiceMute_InsertUser  (client_mp/voicemute.cpp:135)
 // global g_muteData 150d4a2d0 HighGlobal uchar (1)
 
-void __cdecl VoiceMute_InsertUser(XUID param_1)
+void __cdecl VoiceMute_InsertUser(XUID userId)
 
 {
   bool bVar1;
   XUID local_res8;
   XUID local_res10;
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = userId.m_id;
   bVar1 = XUID::IsValid(&local_res8);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -160,14 +160,14 @@ void __cdecl VoiceMute_InsertUser(XUID param_1)
 // 141AEE2A0  VoiceMute_AddUser  (client_mp/voicemute.cpp:155)
 // global g_muteData 150d4a2d0 HighGlobal uchar (1)
 
-void __cdecl VoiceMute_AddUser(XUID param_1)
+void __cdecl VoiceMute_AddUser(XUID userId)
 
 {
   bool bVar1;
   uint uVar2;
   XUID local_res8 [4];
   
-  local_res8[0].m_id = param_1.m_id;
+  local_res8[0].m_id = userId.m_id;
   bVar1 = XUID::IsValid(local_res8);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -201,23 +201,23 @@ void __cdecl VoiceMute_AddUser(XUID param_1)
 
 // 141AEEA30  VoiceMute_RemoveUser  (client_mp/voicemute.cpp:185)
 
-void __cdecl VoiceMute_RemoveUser(XUID param_1)
+void __cdecl VoiceMute_RemoveUser(XUID userId)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint userIndex;
   XUID local_res8 [4];
   
-  local_res8[0].m_id = param_1.m_id;
+  local_res8[0].m_id = userId.m_id;
   bVar1 = XUID::IsValid(local_res8);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(userId.IsValid())","%s");
   }
-  uVar2 = VoiceMute_FindUserIndex(local_res8[0]);
-  if (uVar2 != 0x80) {
-    VoiceMute_ObliterateUser(uVar2);
+  userIndex = VoiceMute_FindUserIndex(local_res8[0]);
+  if (userIndex != 0x80) {
+    VoiceMute_ObliterateUser(userIndex);
     XUID::ToDevString(local_res8);
     Com_Printf(0x19,"Voice: Removing Mute [XUID %s].\n");
   }
@@ -228,31 +228,31 @@ void __cdecl VoiceMute_RemoveUser(XUID param_1)
 // 141AEE8E0  VoiceMute_QueryAndRefreshUserStatus  (client_mp/voicemute.cpp:204)
 // global g_muteData 150d4a2d0 HighGlobal uchar (1)
 
-int __cdecl VoiceMute_QueryAndRefreshUserStatus(XUID param_1)
+int __cdecl VoiceMute_QueryAndRefreshUserStatus(XUID userId)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint userIndex;
   XUID local_res8;
   
-  local_res8.m_id = param_1.m_id;
+  local_res8.m_id = userId.m_id;
   bVar1 = XUID::IsValid(&local_res8);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(userId.IsValid())","%s");
   }
-  uVar2 = VoiceMute_FindUserIndex(local_res8);
-  if (uVar2 == 0x80) {
+  userIndex = VoiceMute_FindUserIndex(local_res8);
+  if (userIndex == 0x80) {
     return 0;
   }
-  if (g_muteData.userCount <= uVar2) {
+  if (g_muteData.userCount <= userIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\voicemute.cpp",0xdb,
                        ASSERT_TYPE_SANITY,"( muteData->userCount > userIndex )","%s");
   }
-  if (200 < g_muteData.userCount - uVar2) {
-    VoiceMute_ObliterateUser(uVar2);
+  if (200 < g_muteData.userCount - userIndex) {
+    VoiceMute_ObliterateUser(userIndex);
     VoiceMute_InsertUser(local_res8);
     XUID::ToDevString(&local_res8);
     Com_Printf(0x19,"Voice: Refreshing Mute [XUID %s].\n");

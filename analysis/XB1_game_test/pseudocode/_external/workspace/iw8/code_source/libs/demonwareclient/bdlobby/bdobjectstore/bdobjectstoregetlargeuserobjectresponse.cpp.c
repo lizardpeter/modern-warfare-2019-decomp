@@ -32,7 +32,7 @@ bdObjectStoreGetLargeUserObjectResponse::bdObjectStoreGetLargeUserObjectResponse
 
 bdObjectStoreGetLargeUserObjectResponse * __thiscall
 bdObjectStoreGetLargeUserObjectResponse::bdObjectStoreGetLargeUserObjectResponse
-          (bdObjectStoreGetLargeUserObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetLargeUserObjectResponse *this,bdObjectStoreObject *object)
 
 {
   int in_R8D;
@@ -50,7 +50,7 @@ bdObjectStoreGetLargeUserObjectResponse::bdObjectStoreGetLargeUserObjectResponse
   *(undefined ***)
    (this->m_authorizationHeaderValue + (longlong)*(int *)(*(longlong *)&this->field_0x10 + 4) + -8)
        = &_vftable__for__bdReferencable__;
-  this->m_object = param_1;
+  this->m_object = object;
   return this;
 }
 
@@ -71,14 +71,14 @@ bdObjectStoreGetLargeUserObjectResponse::reset(bdObjectStoreGetLargeUserObjectRe
 
 bool __thiscall
 bdObjectStoreGetLargeUserObjectResponse::deserialize
-          (bdObjectStoreGetLargeUserObjectResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetLargeUserObjectResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeLargeObjectMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,param_1,USER_OWNER_TYPE
-                     ,&this->field_0x10,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x1028,deserializer,
+                     USER_OWNER_TYPE,&this->field_0x10,
                      *(bdObjectStoreObject **)(this->m_authorizationHeaderValue + 0xff8));
   return bVar1;
 }
@@ -88,7 +88,7 @@ bdObjectStoreGetLargeUserObjectResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetLargeUserObjectResponse::serialize
-          (bdObjectStoreGetLargeUserObjectResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetLargeUserObjectResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -128,10 +128,10 @@ bdObjectStoreGetLargeUserObjectResponse::getAuthorizationHeaderValue
 
 void __thiscall
 bdObjectStoreGetLargeUserObjectResponse::setObject
-          (bdObjectStoreGetLargeUserObjectResponse *this,bdObjectStoreObject *param_1)
+          (bdObjectStoreGetLargeUserObjectResponse *this,bdObjectStoreObject *object)
 
 {
-  this->m_object = param_1;
+  this->m_object = object;
   return;
 }
 

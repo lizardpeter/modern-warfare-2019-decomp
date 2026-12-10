@@ -15,14 +15,14 @@ void __cdecl _dynamic_initializer_for__s_exprHeap__(void)
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-sval_u __cdecl node1_(int param_1)
+sval_u __cdecl node1_(int val1)
 
 {
   sval_u sVar1;
   undefined4 uStackX_14;
   
   sVar1._4_4_ = uStackX_14;
-  sVar1.type = param_1;
+  sVar1.type = val1;
   return (sval_u)sVar1.node;
 }
 
@@ -31,14 +31,14 @@ sval_u __cdecl node1_(int param_1)
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-sval_u __cdecl node_pos(uint param_1)
+sval_u __cdecl node_pos(uint pos)
 
 {
   sval_u sVar1;
   undefined4 uStackX_14;
   
   sVar1._4_4_ = uStackX_14;
-  sVar1.canonicalString = param_1;
+  sVar1.canonicalString = pos;
   return (sval_u)sVar1.node;
 }
 
@@ -52,19 +52,19 @@ sval_u __cdecl node_pos(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitAllocNodeUser(scrContext_t *param_1)
+void __cdecl Scr_InitAllocNodeUser(scrContext_t *scrContext)
 
 {
   HunkUser *pHVar1;
   
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser != (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(!scrContext.m_parseTreeGlob.m_allocNodeUser)","%s");
   }
   pHVar1 = Mem_HunkUser_Create(0x2000000,"Scr_InitAllocNode",TRACK_SCRIPT,
                                MEM_ALLOC_FLAG_MINIMAL_TRACKING|MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_parseTreeGlob).m_allocNodeUser = pHVar1;
+  (scrContext->m_parseTreeGlob).m_allocNodeUser = pHVar1;
   return;
 }
 
@@ -78,16 +78,16 @@ void __cdecl Scr_InitAllocNodeUser(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownAllocNodeUser(scrContext_t *param_1)
+void __cdecl Scr_ShutdownAllocNodeUser(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_parseTreeGlob.m_allocNodeUser)","%s");
   }
-  Mem_HunkUser_Destroy((param_1->m_parseTreeGlob).m_allocNodeUser);
-  (param_1->m_parseTreeGlob).m_allocNodeUser = (HunkUser *)0x0;
+  Mem_HunkUser_Destroy((scrContext->m_parseTreeGlob).m_allocNodeUser);
+  (scrContext->m_parseTreeGlob).m_allocNodeUser = (HunkUser *)0x0;
   return;
 }
 
@@ -101,15 +101,15 @@ void __cdecl Scr_ShutdownAllocNodeUser(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PreCommitNodeUser(scrContext_t *param_1)
+void __cdecl Scr_PreCommitNodeUser(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_parseTreeGlob.m_allocNodeUser)","%s");
   }
-  Mem_HunkUser_CommitReserve((param_1->m_parseTreeGlob).m_allocNodeUser);
+  Mem_HunkUser_CommitReserve((scrContext->m_parseTreeGlob).m_allocNodeUser);
   return;
 }
 
@@ -123,15 +123,15 @@ void __cdecl Scr_PreCommitNodeUser(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DecommitUnusedNodeUser(scrContext_t *param_1)
+void __cdecl Scr_DecommitUnusedNodeUser(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_parseTreeGlob.m_allocNodeUser)","%s");
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_parseTreeGlob).m_allocNodeUser);
+  Mem_HunkUser_DecommitUnused((scrContext->m_parseTreeGlob).m_allocNodeUser);
   return;
 }
 
@@ -145,10 +145,10 @@ void __cdecl Scr_DecommitUnusedNodeUser(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitAllocNode(scrContext_t *param_1)
+void __cdecl Scr_InitAllocNode(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",100,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_parseTreeGlob.m_allocNodeUser )","%s");
@@ -166,15 +166,15 @@ void __cdecl Scr_InitAllocNode(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownAllocNode(scrContext_t *param_1)
+void __cdecl Scr_ShutdownAllocNode(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_parseTreeGlob.m_allocNodeUser )","%s");
   }
-  Mem_HunkUser_Reset((param_1->m_parseTreeGlob).m_allocNodeUser);
+  Mem_HunkUser_Reset((scrContext->m_parseTreeGlob).m_allocNodeUser);
   return;
 }
 
@@ -188,18 +188,18 @@ void __cdecl Scr_ShutdownAllocNode(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u * __cdecl Scr_AllocNode(scrContext_t *param_1,int param_2)
+sval_u * __cdecl Scr_AllocNode(scrContext_t *scrContext,int size)
 
 {
   sval_u *psVar1;
   
-  if ((param_1->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
+  if ((scrContext->m_parseTreeGlob).m_allocNodeUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_parseTreeGlob.m_allocNodeUser )","%s");
   }
   psVar1 = Mem_HunkUser_AllocInternal
-                     ((param_1->m_parseTreeGlob).m_allocNodeUser,(longlong)param_2 << 3,8,
+                     ((scrContext->m_parseTreeGlob).m_allocNodeUser,(longlong)size << 3,8,
                       "Scr_AllocNode");
   return psVar1;
 }
@@ -215,14 +215,14 @@ sval_u * __cdecl Scr_AllocNode(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node0(int param_1)
+sval_u __cdecl node0(int type)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,1);
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
+  (sVar1.block)->abortLevel = type;
   return (sval_u)sVar1.node;
 }
 
@@ -237,15 +237,15 @@ sval_u __cdecl node0(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node1(int param_1,sval_u param_2)
+sval_u __cdecl node1(int type,sval_u val1)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,2);
   *sVar1.node = (sval_u)0x0;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->abortLevel = param_1;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->abortLevel = type;
   return (sval_u)sVar1.node;
 }
 
@@ -260,16 +260,16 @@ sval_u __cdecl node1(int param_1,sval_u param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node2(int param_1,sval_u param_2,sval_u param_3)
+sval_u __cdecl node2(int type,sval_u val1,sval_u val2)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,3);
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -284,14 +284,14 @@ sval_u __cdecl node2(int param_1,sval_u param_2,sval_u param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node2_(sval_u param_1,sval_u param_2)
+sval_u __cdecl node2_(sval_u val1,sval_u val2)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,2);
-  *sVar1.node = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
+  *sVar1.node = val1;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -306,17 +306,17 @@ sval_u __cdecl node2_(sval_u param_1,sval_u param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node3(int param_1,sval_u param_2,sval_u param_3,sval_u param_4)
+sval_u __cdecl node3(int type,sval_u val1,sval_u val2,sval_u val3)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,4);
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -331,15 +331,15 @@ sval_u __cdecl node3(int param_1,sval_u param_2,sval_u param_3,sval_u param_4)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node3_(sval_u param_1,sval_u param_2,sval_u param_3)
+sval_u __cdecl node3_(sval_u val1,sval_u val2,sval_u val3)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,3);
-  *sVar1.node = param_1;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
+  *sVar1.node = val1;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val3;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -354,18 +354,18 @@ sval_u __cdecl node3_(sval_u param_1,sval_u param_2,sval_u param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node4(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5)
+sval_u __cdecl node4(int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,5);
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_5;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
   return (sval_u)sVar1.node;
 }
 
@@ -380,16 +380,16 @@ sval_u __cdecl node4(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sv
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl node4_(sval_u param_1,sval_u param_2,sval_u param_3,sval_u param_4)
+sval_u __cdecl node4_(sval_u val1,sval_u val2,sval_u val3,sval_u val4)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,4);
-  *sVar1.node = param_1;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
+  *sVar1.node = val1;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val3;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val4;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -404,20 +404,19 @@ sval_u __cdecl node4_(sval_u param_1,sval_u param_2,sval_u param_3,sval_u param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl
-node5(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sval_u param_6)
+sval_u __cdecl node5(int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,sval_u val5)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,6);
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_5;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_6;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -433,21 +432,20 @@ node5(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sv
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-node6(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sval_u param_6,
-     sval_u param_7)
+node6(int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,sval_u val5,sval_u val6)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,7);
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_5;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_6;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)((sVar1.block)->localVars + 3) = param_7;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 3) = val6;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -463,22 +461,21 @@ node6(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sv
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-node7(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sval_u param_6,
-     sval_u param_7,sval_u param_8)
+node7(int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,sval_u val5,sval_u val6,sval_u val7)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,8);
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_5;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_6;
-  *(sval_u *)((sVar1.block)->localVars + 3) = param_7;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
+  *(sval_u *)((sVar1.block)->localVars + 3) = val6;
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)((sVar1.block)->localVars + 4) = param_8;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 4) = val7;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -494,23 +491,23 @@ node7(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sv
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-node8(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sval_u param_6,
-     sval_u param_7,sval_u param_8,sval_u param_9)
+node8(int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,sval_u val5,sval_u val6,sval_u val7,
+     sval_u val8)
 
 {
   sval_u sVar1;
   
   sVar1.node = Scr_AllocNode(g_pScrCompileContext,9);
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_5;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_6;
-  *(sval_u *)((sVar1.block)->localVars + 3) = param_7;
-  *(sval_u *)((sVar1.block)->localVars + 4) = param_8;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
+  *(sval_u *)((sVar1.block)->localVars + 3) = val6;
+  *(sval_u *)((sVar1.block)->localVars + 4) = val7;
   *sVar1.node = (sval_u)0x0;
-  (sVar1.block)->abortLevel = param_1;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_2;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_4;
-  *(sval_u *)((sVar1.block)->localVars + 5) = param_9;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_3;
+  (sVar1.block)->abortLevel = type;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 5) = val8;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -519,22 +516,22 @@ node8(int param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sv
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-sval_u __cdecl node_reverse_list(sval_u param_1)
+sval_u __cdecl node_reverse_list(sval_u val)
 
 {
   sval_u sVar1;
   sval_u sVar2;
   sval_u sVar3;
   
-  sVar1 = *param_1.node;
+  sVar1 = *val.node;
   sVar3.node = (sval_u *)0x0;
   while (sVar2 = sVar1, sVar2.node != (sval_u *)0x0) {
     sVar1 = (sval_u)*(sval_u *)&(sVar2.block)->localVarsPublicCount;
     *(sval_u *)&(sVar2.block)->localVarsPublicCount = (sval_u *)sVar3;
     sVar3 = sVar2;
   }
-  *param_1.node = sVar3;
-  return (sval_u)param_1.node;
+  *val.node = sVar3;
+  return (sval_u)val.node;
 }
 
 
@@ -548,14 +545,14 @@ sval_u __cdecl node_reverse_list(sval_u param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl linked_list_end(sval_u param_1)
+sval_u __cdecl linked_list_end(sval_u val)
 
 {
   sval_u *psVar1;
   sval_u sVar2;
   
   psVar1 = Scr_AllocNode(g_pScrCompileContext,2);
-  *psVar1 = param_1;
+  *psVar1 = val;
   psVar1[1].node = (sval_u *)0x0;
   sVar2.node = Scr_AllocNode(g_pScrCompileContext,2);
   *(sval_u **)sVar2.codePosValue = psVar1;
@@ -574,16 +571,16 @@ sval_u __cdecl linked_list_end(sval_u param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl prepend_node(sval_u param_1,sval_u param_2)
+sval_u __cdecl prepend_node(sval_u val1,sval_u val2)
 
 {
   sval_u *psVar1;
   
   psVar1 = Scr_AllocNode(g_pScrCompileContext,2);
-  *psVar1 = param_1;
-  psVar1[1] = *param_2.node;
-  *(sval_u **)param_2.codePosValue = psVar1;
-  return (sval_u)param_2.node;
+  *psVar1 = val1;
+  psVar1[1] = *val2.node;
+  *(sval_u **)val2.codePosValue = psVar1;
+  return (sval_u)val2.node;
 }
 
 
@@ -597,17 +594,17 @@ sval_u __cdecl prepend_node(sval_u param_1,sval_u param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl append_node(sval_u param_1,sval_u param_2)
+sval_u __cdecl append_node(sval_u val1,sval_u val2)
 
 {
   sval_u *psVar1;
   
   psVar1 = Scr_AllocNode(g_pScrCompileContext,2);
-  *psVar1 = param_2;
+  *psVar1 = val2;
   psVar1[1].node = (sval_u *)0x0;
-  *(sval_u **)(*(longlong *)&(param_1.block)->localVarsPublicCount + 8) = psVar1;
-  *(sval_u **)&(param_1.block)->localVarsPublicCount = psVar1;
-  return (sval_u)param_1.node;
+  *(sval_u **)(*(longlong *)&(val1.block)->localVarsPublicCount + 8) = psVar1;
+  *(sval_u **)&(val1.block)->localVarsPublicCount = psVar1;
+  return (sval_u)val1.node;
 }
 
 
@@ -615,16 +612,16 @@ sval_u __cdecl append_node(sval_u param_1,sval_u param_2)
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-sval_u __cdecl append_lists(sval_u param_1,sval_u param_2)
+sval_u __cdecl append_lists(sval_u val1,sval_u val2)
 
 {
   int iVar1;
   
-  *(sval_u *)(*(longlong *)&(param_1.block)->localVarsPublicCount + 8) = *param_2.node;
-  iVar1 = *(int *)((longlong)param_2 + 0xc);
-  *(int *)((longlong)param_1 + 8) = *(int *)((longlong)param_2 + 8);
-  *(int *)((longlong)param_1 + 0xc) = iVar1;
-  return (sval_u)param_1.node;
+  *(sval_u *)(*(longlong *)&(val1.block)->localVarsPublicCount + 8) = *val2.node;
+  iVar1 = *(int *)((longlong)val2 + 0xc);
+  *(int *)((longlong)val1 + 8) = *(int *)((longlong)val2 + 8);
+  *(int *)((longlong)val1 + 0xc) = iVar1;
+  return (sval_u)val1.node;
 }
 
 
@@ -637,20 +634,21 @@ sval_u __cdecl append_lists(sval_u param_1,sval_u param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitParseTreeMemory(scrContext_t *param_1)
+void __cdecl Scr_InitParseTreeMemory(scrContext_t *scrContext)
 
 {
   ScriptInstanceType SVar1;
   nxheap *this;
   
-  if ((param_1->m_parseTreeGlob).m_exprHeapInited != false) {
+  if ((scrContext->m_parseTreeGlob).m_exprHeapInited != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(!scrContext.m_parseTreeGlob.m_exprHeapInited)","%s");
   }
-  SVar1 = param_1->m_Instance;
+  SVar1 = scrContext->m_Instance;
   this = (nxheap *)(s_exprHeap + SVar1);
-  (param_1->m_parseTreeGlob).m_pExprHeap = (in_place<ntl::fixed_heap_allocator<131072,0>,0> *)this;
+  (scrContext->m_parseTreeGlob).m_pExprHeap =
+       (in_place<ntl::fixed_heap_allocator<131072,0>,0> *)this;
   ntl::nxheap::nxheap(this);
   ntl::nxheap_region::nxheap_region((nxheap_region *)(s_exprHeap[SVar1].m_data.m_buffer + 0x20050));
   if (*(longlong *)(s_exprHeap[SVar1].m_data.m_buffer + 0x20050) != 0) {
@@ -668,7 +666,7 @@ void __cdecl Scr_InitParseTreeMemory(scrContext_t *param_1)
   }
   ntl::nxheap::init(this,(nxheap_region *)(s_exprHeap[SVar1].m_data.m_buffer + 0x20050),
                     DIR_BOTTOM_UP);
-  (param_1->m_parseTreeGlob).m_exprHeapInited = true;
+  (scrContext->m_parseTreeGlob).m_exprHeapInited = true;
   return;
 }
 
@@ -682,16 +680,16 @@ void __cdecl Scr_InitParseTreeMemory(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownParseTreeMemory(scrContext_t *param_1)
+void __cdecl Scr_ShutdownParseTreeMemory(scrContext_t *scrContext)
 
 {
   nxheap *this;
   
-  if ((param_1->m_parseTreeGlob).m_exprHeapInited != false) {
-    this = (nxheap *)(param_1->m_parseTreeGlob).m_pExprHeap;
+  if ((scrContext->m_parseTreeGlob).m_exprHeapInited != false) {
+    this = (nxheap *)(scrContext->m_parseTreeGlob).m_pExprHeap;
     ntl::nxheap_region::~nxheap_region((nxheap_region *)&this[0x667].m_num_used_blocks);
     ntl::nxheap::~nxheap(this);
-    (param_1->m_parseTreeGlob).m_exprHeapInited = false;
+    (scrContext->m_parseTreeGlob).m_exprHeapInited = false;
   }
   return;
 }
@@ -706,11 +704,11 @@ void __cdecl Scr_ShutdownParseTreeMemory(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ClearDebugExpr(scrContext_t *param_1,debugger_sval_s *param_2)
+void __cdecl Scr_ClearDebugExpr(scrContext_t *scrContext,debugger_sval_s *debugExprHead)
 
 {
-  for (; param_2 != (debugger_sval_s *)0x0; param_2 = param_2->next) {
-    Scr_ClearDebugExprValue(param_1,(sval_u *)(param_2 + 1));
+  for (; debugExprHead != (debugger_sval_s *)0x0; debugExprHead = debugExprHead->next) {
+    Scr_ClearDebugExprValue(scrContext,(sval_u *)(debugExprHead + 1));
   }
   return;
 }
@@ -725,26 +723,26 @@ void __cdecl Scr_ClearDebugExpr(scrContext_t *param_1,debugger_sval_s *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl Scr_AllocDebugExpr(scrContext_t *param_1,int param_2,ulong64 param_3,char *param_4)
+sval_u __cdecl Scr_AllocDebugExpr(scrContext_t *scrContext,int type,ulong64 size,char *name)
 
 {
   debugger_sval_s *_Dst;
   
-  if ((param_1->m_parseTreeGlob).m_exprHeapInited == false) {
+  if ((scrContext->m_parseTreeGlob).m_exprHeapInited == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_parseTreeGlob.m_exprHeapInited)","%s");
   }
-  _Dst = ntl::nxheap::allocate((nxheap *)(param_1->m_parseTreeGlob).m_pExprHeap,param_3 + 8,4,true);
+  _Dst = ntl::nxheap::allocate((nxheap *)(scrContext->m_parseTreeGlob).m_pExprHeap,size + 8,4,true);
   if (_Dst == (debugger_sval_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"( debugExprHead )","%s");
   }
-  memset(_Dst,0,param_3 + 8);
-  _Dst->next = (param_1->m_parseTreeGlob).m_debugExprHead;
-  (param_1->m_parseTreeGlob).m_debugExprHead = _Dst;
-  ((scr_block_t *)(_Dst + 1))->abortLevel = param_2;
+  memset(_Dst,0,size + 8);
+  _Dst->next = (scrContext->m_parseTreeGlob).m_debugExprHead;
+  (scrContext->m_parseTreeGlob).m_debugExprHead = _Dst;
+  ((scr_block_t *)(_Dst + 1))->abortLevel = type;
   return (sval_u)((scr_block_t *)(_Dst + 1)).node;
 }
 
@@ -758,27 +756,27 @@ sval_u __cdecl Scr_AllocDebugExpr(scrContext_t *param_1,int param_2,ulong64 para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreeDebugExpr(scrContext_t *param_1,ScriptExpression_t *param_2)
+void __cdecl Scr_FreeDebugExpr(scrContext_t *scrContext,ScriptExpression_t *expr)
 
 {
   int *piVar1;
   debugger_sval_s *pdVar2;
-  debugger_sval_s *pdVar3;
+  debugger_sval_s *p_addr;
   
-  if (param_2->breakonExpr != 0) {
-    piVar1 = &(param_1->m_vmDebugPub).checkBreakon;
+  if (expr->breakonExpr != 0) {
+    piVar1 = &(scrContext->m_vmDebugPub).checkBreakon;
     *piVar1 = *piVar1 + -1;
   }
-  pdVar3 = param_2->exprHead;
+  p_addr = expr->exprHead;
   while( true ) {
-    if (pdVar3 == (debugger_sval_s *)0x0) {
+    if (p_addr == (debugger_sval_s *)0x0) {
       return;
     }
-    Scr_FreeDebugExprValue(param_1,(sval_u *)(pdVar3 + 1));
-    pdVar2 = pdVar3->next;
-    if ((param_1->m_parseTreeGlob).m_exprHeapInited == false) break;
-    ntl::nxheap::free((nxheap *)(param_1->m_parseTreeGlob).m_pExprHeap,pdVar3);
-    pdVar3 = pdVar2;
+    Scr_FreeDebugExprValue(scrContext,(sval_u *)(p_addr + 1));
+    pdVar2 = p_addr->next;
+    if ((scrContext->m_parseTreeGlob).m_exprHeapInited == false) break;
+    ntl::nxheap::free((nxheap *)(scrContext->m_parseTreeGlob).m_pExprHeap,p_addr);
+    p_addr = pdVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x1cd,
@@ -790,11 +788,11 @@ void __cdecl Scr_FreeDebugExpr(scrContext_t *param_1,ScriptExpression_t *param_2
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl Scr_AddDebugExprRefCount(ushort *param_1,debugger_sval_s *param_2)
+void __cdecl Scr_AddDebugExprRefCount(ushort *refCount,debugger_sval_s *debugExprHead)
 
 {
-  for (; param_2 != (debugger_sval_s *)0x0; param_2 = param_2->next) {
-    Scr_AddDebugExprValueRefCount(param_1,(sval_u *)(param_2 + 1));
+  for (; debugExprHead != (debugger_sval_s *)0x0; debugExprHead = debugExprHead->next) {
+    Scr_AddDebugExprValueRefCount(refCount,(sval_u *)(debugExprHead + 1));
   }
   return;
 }
@@ -809,12 +807,12 @@ void __cdecl Scr_AddDebugExprRefCount(ushort *param_1,debugger_sval_s *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl debugger_node0(scrContext_t *param_1,int param_2)
+sval_u __cdecl debugger_node0(scrContext_t *scrContext,int type)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,8,"debugger_node0");
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,8,"debugger_node0");
   return (sval_u)sVar1.node;
 }
 
@@ -828,13 +826,13 @@ sval_u __cdecl debugger_node0(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl debugger_node1(scrContext_t *param_1,int param_2,sval_u param_3)
+sval_u __cdecl debugger_node1(scrContext_t *scrContext,int type,sval_u val1)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x10,"debugger_node1");
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x10,"debugger_node1");
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
   return (sval_u)sVar1.node;
 }
 
@@ -848,14 +846,14 @@ sval_u __cdecl debugger_node1(scrContext_t *param_1,int param_2,sval_u param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl debugger_node2(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4)
+sval_u __cdecl debugger_node2(scrContext_t *scrContext,int type,sval_u val1,sval_u val2)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x18,"debugger_node2");
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_4;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x18,"debugger_node2");
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -869,16 +867,15 @@ sval_u __cdecl debugger_node2(scrContext_t *param_1,int param_2,sval_u param_3,s
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl
-debugger_node3(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,sval_u param_5)
+sval_u __cdecl debugger_node3(scrContext_t *scrContext,int type,sval_u val1,sval_u val2,sval_u val3)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x20,"debugger_node3");
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_4;
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_5;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x20,"debugger_node3");
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
   return (sval_u)sVar1.node;
 }
 
@@ -893,17 +890,16 @@ debugger_node3(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-debugger_node4(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,sval_u param_5,
-              sval_u param_6)
+debugger_node4(scrContext_t *scrContext,int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x28,"debugger_node4");
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_5;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_6;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_4;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x28,"debugger_node4");
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -918,18 +914,18 @@ debugger_node4(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-debugger_node5(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,sval_u param_5,
-              sval_u param_6,sval_u param_7)
+debugger_node5(scrContext_t *scrContext,int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,
+              sval_u val5)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x30,"debugger_node5");
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_5;
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_6;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_7;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_4;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x30,"debugger_node5");
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -944,19 +940,19 @@ debugger_node5(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-debugger_node6(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,sval_u param_5,
-              sval_u param_6,sval_u param_7,sval_u param_8)
+debugger_node6(scrContext_t *scrContext,int type,sval_u val1,sval_u val2,sval_u val3,sval_u val4,
+              sval_u val5,sval_u val6)
 
 {
   sval_u sVar1;
   
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,0x38,"debugger_node5");
-  (sVar1.block)->localVars[0] = (scr_localVar_t)param_5;
-  *(sval_u *)((sVar1.block)->localVars + 1) = param_6;
-  *(sval_u *)((sVar1.block)->localVars + 2) = param_7;
-  *(sval_u *)&(sVar1.block)->localVarsPublicCount = param_3;
-  *(sval_u *)((sVar1.block)->localVars + 3) = param_8;
-  *(sval_u *)(sVar1.block)->localVarsInitBits = param_4;
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,0x38,"debugger_node5");
+  (sVar1.block)->localVars[0] = (scr_localVar_t)val3;
+  *(sval_u *)((sVar1.block)->localVars + 1) = val4;
+  *(sval_u *)((sVar1.block)->localVars + 2) = val5;
+  *(sval_u *)&(sVar1.block)->localVarsPublicCount = val1;
+  *(sval_u *)((sVar1.block)->localVars + 3) = val6;
+  *(sval_u *)(sVar1.block)->localVarsInitBits = val2;
   return (sval_u)sVar1.node;
 }
 
@@ -970,18 +966,18 @@ debugger_node6(scrContext_t *param_1,int param_2,sval_u param_3,sval_u param_4,s
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl debugger_prepend_node(scrContext_t *param_1,sval_u param_2,sval_u param_3)
+sval_u __cdecl debugger_prepend_node(scrContext_t *scrContext,sval_u val1,sval_u val2)
 
 {
   sval_u sVar1;
   sval_u sVar2;
   
-  sVar1 = *param_3.node;
-  sVar2 = Scr_AllocDebugExpr(param_1,0,0x18,"debugger_node2");
-  *(sval_u *)&(sVar2.block)->localVarsPublicCount = param_2;
+  sVar1 = *val2.node;
+  sVar2 = Scr_AllocDebugExpr(scrContext,0,0x18,"debugger_node2");
+  *(sval_u *)&(sVar2.block)->localVarsPublicCount = val1;
   *(sval_u *)(sVar2.block)->localVarsInitBits = sVar1;
-  *param_3.node = (sval_u)&(sVar2.block)->localVarsPublicCount;
-  return (sval_u)param_3.node;
+  *val2.node = (sval_u)&(sVar2.block)->localVarsPublicCount;
+  return (sval_u)val2.node;
 }
 
 
@@ -995,20 +991,20 @@ sval_u __cdecl debugger_prepend_node(scrContext_t *param_1,sval_u param_2,sval_u
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-debugger_buffer(scrContext_t *param_1,int param_2,char *param_3,ulong64 param_4,ulong64 param_5)
+debugger_buffer(scrContext_t *scrContext,int type,char *buf,ulong64 size,ulong64 alignment)
 
 {
   sval_u sVar1;
   void *_Dst;
   
-  if ((param_5 & param_5 - 1) != 0) {
+  if ((alignment & alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_parsetree.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"( IsPowerOf2( alignment ) )","%s");
   }
-  sVar1 = Scr_AllocDebugExpr(param_1,param_2,param_5 + 0xf + param_4,"debugger_buffer");
-  _Dst = (void *)((longlong)sVar1.node + param_5 + 0xf & ~(param_5 - 1));
-  memcpy(_Dst,param_3,param_4);
+  sVar1 = Scr_AllocDebugExpr(scrContext,type,alignment + 0xf + size,"debugger_buffer");
+  _Dst = (void *)((longlong)sVar1.node + alignment + 0xf & ~(alignment - 1));
+  memcpy(_Dst,buf,size);
   *(void **)&(sVar1.block)->localVarsPublicCount = _Dst;
   return (sval_u)sVar1.codePosValue;
 }
@@ -1023,7 +1019,7 @@ debugger_buffer(scrContext_t *param_1,int param_2,char *param_3,ulong64 param_4,
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-sval_u __cdecl debugger_string(scrContext_t *param_1,int param_2,char *param_3)
+sval_u __cdecl debugger_string(scrContext_t *scrContext,int type,char *s)
 
 {
   longlong lVar1;
@@ -1034,9 +1030,9 @@ sval_u __cdecl debugger_string(scrContext_t *param_1,int param_2,char *param_3)
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_3[lVar2 + 1] != '\0');
-  sVar3 = Scr_AllocDebugExpr(param_1,param_2,lVar2 + 0x12,"debugger_buffer");
-  memcpy((sVar3.block)->localVarsInitBits,param_3,lVar2 + 2);
+  } while (s[lVar2 + 1] != '\0');
+  sVar3 = Scr_AllocDebugExpr(scrContext,type,lVar2 + 0x12,"debugger_buffer");
+  memcpy((sVar3.block)->localVarsInitBits,s,lVar2 + 2);
   *(uchar **)&(sVar3.block)->localVarsPublicCount = (sVar3.block)->localVarsInitBits;
   return (sval_u)sVar3.node;
 }

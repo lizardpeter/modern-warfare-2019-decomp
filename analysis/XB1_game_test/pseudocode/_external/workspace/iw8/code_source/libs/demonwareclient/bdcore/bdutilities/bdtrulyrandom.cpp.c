@@ -28,11 +28,10 @@ ulong64 __thiscall bdTrulyRandomImpl::getRandomUInt64(bdTrulyRandomImpl *this)
 
 // 1435892A0  getRandomUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtrulyrandom.cpp:33)
 
-void __thiscall
-bdTrulyRandomImpl::getRandomUByte8(bdTrulyRandomImpl *this,uchar *param_1,uint param_2)
+void __thiscall bdTrulyRandomImpl::getRandomUByte8(bdTrulyRandomImpl *this,uchar *in,uint length)
 
 {
-  bdGetRandomUChar8(param_1,param_2);
+  bdGetRandomUChar8(in,length);
   return;
 }
 

@@ -2,7 +2,7 @@
 
 // 1418AD700  Com_SurfaceTypeFromName  (universal/surfaceflags.cpp:155)
 
-int __cdecl Com_SurfaceTypeFromName(char *param_1)
+int __cdecl Com_SurfaceTypeFromName(char *name)
 
 {
   byte bVar1;
@@ -19,7 +19,7 @@ int __cdecl Com_SurfaceTypeFromName(char *param_1)
   iVar6 = 0;
 LAB_1418ad747:
   pbVar5 = (byte *)*puVar7;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -29,7 +29,7 @@ LAB_1418ad747:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_1 - (longlong)pbVar5;
+  lVar9 = (longlong)name - (longlong)pbVar5;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar9];
@@ -65,29 +65,29 @@ LAB_1418ad7fe:
 
 // 1418AD8B0  Com_SurfaceTypeToName  (universal/surfaceflags.cpp:178)
 
-char * __cdecl Com_SurfaceTypeToName(int param_1)
+char * __cdecl Com_SurfaceTypeToName(int iTypeIndex)
 
 {
-  if (0x3e < param_1 - 1U) {
+  if (0x3e < iTypeIndex - 1U) {
     return "default";
   }
-  if (((int)(&DAT_147f8be5c)[(longlong)param_1 * 4] >> 0x13 & 0x3fU) != param_1) {
+  if (((int)(&DAT_147f8be5c)[(longlong)iTypeIndex * 4] >> 0x13 & 0x3fU) != iTypeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\surfaceflags.cpp",0xb7,
                        ASSERT_TYPE_SANITY,
                        "( ((byte) (((infoParms[iTypeIndex].surfaceFlags) & (((1 << 6) - 1) << 19)) >> 19)) == iTypeIndex )"
                        ,"%s");
   }
-  return *(char **)(&infoParms + (longlong)param_1 * 0x10);
+  return *(char **)(&infoParms + (longlong)iTypeIndex * 0x10);
 }
 
 
 // 1418AD6D0  Com_IsSurfaceTypeBreakableGlass  (universal/surfaceflags.cpp:199)
 
-bool __cdecl Com_IsSurfaceTypeBreakableGlass(int param_1)
+bool __cdecl Com_IsSurfaceTypeBreakableGlass(int surfFlag)
 
 {
-  if (((param_1 & 0x1f80000U) != 0x480000) && ((param_1 & 0x1f80000U) != 0x1400000)) {
+  if (((surfFlag & 0x1f80000U) != 0x480000) && ((surfFlag & 0x1f80000U) != 0x1400000)) {
     return false;
   }
   return true;

@@ -4,21 +4,25 @@
 
 _EXCEPTION_DISPOSITION __cdecl
 __GSHandlerCheck_SEH
-          (_EXCEPTION_RECORD *param_1,void *param_2,_CONTEXT *param_3,_DISPATCHER_CONTEXT *param_4)
+          (_EXCEPTION_RECORD *ExceptionRecord,void *EstablisherFrame,_CONTEXT *ContextRecord,
+          _DISPATCHER_CONTEXT *DispatcherContext)
 
 {
   uint uVar1;
   uint *puVar2;
   EXCEPTION_DISPOSITION EVar3;
   
-  puVar2 = param_4->HandlerData;
+  puVar2 = DispatcherContext->HandlerData;
   uVar1 = *puVar2;
-  __GSHandlerCheckCommon(param_2,param_4,(_GS_HANDLER_DATA *)(puVar2 + (ulonglong)uVar1 * 4 + 1));
+  __GSHandlerCheckCommon
+            (EstablisherFrame,DispatcherContext,
+             (_GS_HANDLER_DATA *)(puVar2 + (ulonglong)uVar1 * 4 + 1));
   EVar3 = ExceptionContinueSearch;
-  if ((puVar2[(ulonglong)uVar1 * 4 + 1] & ((param_1->ExceptionFlags & 0x66) != 0) + 1) != 0) {
+  if ((puVar2[(ulonglong)uVar1 * 4 + 1] & ((ExceptionRecord->ExceptionFlags & 0x66) != 0) + 1) != 0)
+  {
     EVar3 = __C_specific_handler
-                      ((_EXCEPTION_RECORD *)param_1,param_2,(_CONTEXT *)param_3,
-                       (_DISPATCHER_CONTEXT *)param_4);
+                      ((_EXCEPTION_RECORD *)ExceptionRecord,EstablisherFrame,
+                       (_CONTEXT *)ContextRecord,(_DISPATCHER_CONTEXT *)DispatcherContext);
   }
   return EVar3;
 }

@@ -2,7 +2,7 @@
 
 // 142D18B90  notifyPreExecution  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:13)
 
-void __thiscall hclOperator::notifyPreExecution(hclOperator *this,hclOperatorExecutionData *param_1)
+void __thiscall hclOperator::notifyPreExecution(hclOperator *this,hclOperatorExecutionData *data)
 
 {
   return;
@@ -12,7 +12,8 @@ void __thiscall hclOperator::notifyPreExecution(hclOperator *this,hclOperatorExe
 // 142D18B40  _getStepTempMemorySize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:19)
 
 uint __thiscall
-hclOperator::_getStepTempMemorySize(hclOperator *this,hclWorld *param_1,hclClothInstance *param_2)
+hclOperator::_getStepTempMemorySize
+          (hclOperator *this,hclWorld *__formal,hclClothInstance *clothInstance)
 
 {
   return 0;
@@ -23,7 +24,7 @@ hclOperator::_getStepTempMemorySize(hclOperator *this,hclWorld *param_1,hclCloth
 
 uint __thiscall
 hclOperator::_prepareStepTempMemory
-          (hclOperator *this,hclWorld *param_1,hclClothInstance *param_2,void *param_3)
+          (hclOperator *this,hclWorld *__formal,hclClothInstance *clothInstance,void *stepBuffer)
 
 {
   return 0;
@@ -32,7 +33,8 @@ hclOperator::_prepareStepTempMemory
 
 // 142D18B30  _getOperatorTempMemorySize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:29)
 
-uint __thiscall hclOperator::_getOperatorTempMemorySize(hclOperator *this,hclClothInstance *param_1)
+uint __thiscall
+hclOperator::_getOperatorTempMemorySize(hclOperator *this,hclClothInstance *clothInstance)
 
 {
   return 0;
@@ -42,7 +44,8 @@ uint __thiscall hclOperator::_getOperatorTempMemorySize(hclOperator *this,hclClo
 // 142D18B50  _prepareOperatorTempMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:34)
 
 uint __thiscall
-hclOperator::_prepareOperatorTempMemory(hclOperator *this,hclClothInstance *param_1,void *param_2)
+hclOperator::_prepareOperatorTempMemory
+          (hclOperator *this,hclClothInstance *clothInstance,void *operatorBuffer)
 
 {
   return 0;
@@ -52,7 +55,7 @@ hclOperator::_prepareOperatorTempMemory(hclOperator *this,hclClothInstance *para
 // 142D18B70  createInstanceData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:39)
 
 hkReferencedObject * __thiscall
-hclOperator::createInstanceData(hclOperator *this,hclClothInstance *param_1)
+hclOperator::createInstanceData(hclOperator *this,hclClothInstance *clothInstance)
 
 {
   return (hkReferencedObject *)0x0;
@@ -62,7 +65,7 @@ hclOperator::createInstanceData(hclOperator *this,hclClothInstance *param_1)
 // 142D18B80  createStateInstanceData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/hcloperator.cpp:44)
 
 hkReferencedObject * __thiscall
-hclOperator::createStateInstanceData(hclOperator *this,hclClothInstance *param_1,uint param_2)
+hclOperator::createStateInstanceData(hclOperator *this,hclClothInstance *clothInstance,uint stateId)
 
 {
   return (hkReferencedObject *)0x0;

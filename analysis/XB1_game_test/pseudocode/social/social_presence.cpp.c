@@ -19,88 +19,88 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 bdStructOptionalObject<bdLocalizationToken> * __thiscall
 bdStructOptionalObject<bdLocalizationToken>::operator=
           (bdStructOptionalObject<bdLocalizationToken> *this,
-          bdStructOptionalObject<bdLocalizationToken> *param_1)
+          bdStructOptionalObject<bdLocalizationToken> *o)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (this != param_1) {
-    this->m_hasValue = param_1->m_hasValue;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 8);
-    uVar2 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x10);
-    uVar3 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x18);
+  if (this != o) {
+    this->m_hasValue = o->m_hasValue;
+    uVar1 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 8);
+    uVar2 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x10);
+    uVar3 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x18);
     *(undefined8 *)(this->m_value).m_stringSetIdentifier.m_buffer =
-         *(undefined8 *)(param_1->m_value).m_stringSetIdentifier.m_buffer;
+         *(undefined8 *)(o->m_value).m_stringSetIdentifier.m_buffer;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 8) = uVar1;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x10) = uVar2;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x18) = uVar3;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x28);
-    uVar2 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x30);
-    uVar3 = *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x38);
+    uVar1 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x28);
+    uVar2 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x30);
+    uVar3 = *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x38);
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x20) =
-         *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x20);
+         *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x20);
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x28) = uVar1;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x30) = uVar2;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x38) = uVar3;
     *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x40) =
-         *(undefined8 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x40);
+         *(undefined8 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x40);
     *(undefined4 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x48) =
-         *(undefined4 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x48);
+         *(undefined4 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x48);
     *(undefined2 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x4c) =
-         *(undefined2 *)((param_1->m_value).m_stringSetIdentifier.m_buffer + 0x4c);
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 8);
+         *(undefined2 *)((o->m_value).m_stringSetIdentifier.m_buffer + 0x4c);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 8);
     *(undefined8 *)(this->m_value).m_localizationToken.m_buffer =
-         *(undefined8 *)(param_1->m_value).m_localizationToken.m_buffer;
+         *(undefined8 *)(o->m_value).m_localizationToken.m_buffer;
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 8) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x18);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x18);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x10) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x10);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x10);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x28);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x28);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x20) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x20);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x20);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x28) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x38);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x38);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x30) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x30);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x30);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x38) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x48);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x48);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x40) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x40);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x40);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x48) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x58);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x58);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x50) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x50);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x50);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x58) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x68);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x68);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x60) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x60);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x60);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x68) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x78);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x78);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x70) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x70);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x70);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x78) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x88);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x88);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x80) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x80);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x80);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x88) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x98);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x98);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x90) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0x90);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0x90);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x98) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0xa8);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0xa8);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xa0) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0xa0);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0xa0);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xa8) = uVar1;
-    uVar1 = *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0xb8);
+    uVar1 = *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0xb8);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xb0) =
-         *(undefined8 *)((param_1->m_value).m_localizationToken.m_buffer + 0xb0);
+         *(undefined8 *)((o->m_value).m_localizationToken.m_buffer + 0xb0);
     *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xb8) = uVar1;
     *(undefined4 *)((this->m_value).m_localizationToken.m_buffer + 0xc0) =
-         *(undefined4 *)((param_1->m_value).m_localizationToken.m_buffer + 0xc0);
-    (this->m_value).m_apiVersion = (param_1->m_value).m_apiVersion;
+         *(undefined4 *)((o->m_value).m_localizationToken.m_buffer + 0xc0);
+    (this->m_value).m_apiVersion = (o->m_value).m_apiVersion;
   }
   return this;
 }
@@ -146,10 +146,10 @@ void __cdecl _dynamic_initializer_for__s_presenceData__(void)
 
 // 142772650  SetClanTag  (social/social_presence.cpp:317)
 
-void __thiscall SocialPresence::SetClanTag(SocialPresence *this,char *param_1)
+void __thiscall SocialPresence::SetClanTag(SocialPresence *this,char *clanTag)
 
 {
-  Core_strcpy(this->m_clanTag,0xc,param_1);
+  Core_strcpy(this->m_clanTag,0xc,clanTag);
   return;
 }
 
@@ -160,49 +160,49 @@ PresencePlatform __thiscall SocialPresence::GetPlatform(SocialPresence *this)
 
 {
   char *pcVar1;
-  bdPlatformType bVar2;
-  char cVar3;
+  bdPlatformType platformType;
+  char cVar2;
+  char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
-  uint uVar6;
-  longlong lVar7;
-  char **ppcVar8;
+  uint uVar5;
+  longlong lVar6;
+  char **ppcVar7;
   
-  bVar2 = (this->m_crossTitlePresenceData).platform;
-  if (bVar2 == PLATFORM_TYPE_UNKNOWN) {
+  platformType = (this->m_crossTitlePresenceData).platform;
+  if (platformType == PLATFORM_TYPE_UNKNOWN) {
     return PRESENCE_PLATFORM_NONE;
   }
-  pcVar4 = bdPlatformTypeToStr(bVar2);
-  ppcVar8 = &s_presencePlatformMapping[0].m_platformString;
-  uVar6 = 0;
+  pcVar3 = bdPlatformTypeToStr(platformType);
+  ppcVar7 = &s_presencePlatformMapping[0].m_platformString;
+  uVar5 = 0;
   do {
-    if (*ppcVar8 == (char *)0x0) {
+    if (*ppcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pcVar4 == (char *)0x0) {
+    if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar5 = pcVar4;
-    lVar7 = 0x7fffffff;
+    pcVar4 = pcVar3;
+    lVar6 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)*ppcVar8 - (longlong)pcVar4);
-      cVar3 = *pcVar5;
-      pcVar5 = pcVar5 + 1;
-      if (lVar7 == 0) goto LAB_14277189e;
-      if (*pcVar1 != cVar3) break;
-      lVar7 = lVar7 + -1;
+      pcVar1 = pcVar4 + ((longlong)*ppcVar7 - (longlong)pcVar3);
+      cVar2 = *pcVar4;
+      pcVar4 = pcVar4 + 1;
+      if (lVar6 == 0) goto LAB_14277189e;
+      if (*pcVar1 != cVar2) break;
+      lVar6 = lVar6 + -1;
       if (*pcVar1 == '\0') {
 LAB_14277189e:
-        return s_presencePlatformMapping[(int)uVar6].m_platform;
+        return s_presencePlatformMapping[(int)uVar5].m_platform;
       }
     }
-    uVar6 = uVar6 + 1;
-    ppcVar8 = ppcVar8 + 3;
-    if (5 < uVar6) {
+    uVar5 = uVar5 + 1;
+    ppcVar7 = ppcVar7 + 3;
+    if (5 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x14c,
                          ASSERT_TYPE_ASSERT,"","Invalid account type");
@@ -213,12 +213,12 @@ LAB_14277189e:
 
 // 142772670  SetPlatform  (social/social_presence.cpp:365)
 
-void __thiscall SocialPresence::SetPlatform(SocialPresence *this,PresencePlatform param_1)
+void __thiscall SocialPresence::SetPlatform(SocialPresence *this,PresencePlatform platform)
 
 {
   bdPlatformType bVar1;
   
-  bVar1 = bdStrToPlatformType(s_presencePlatformMapping[param_1].m_platformString);
+  bVar1 = bdStrToPlatformType(s_presencePlatformMapping[platform].m_platformString);
   (this->m_crossTitlePresenceData).platform = bVar1;
   return;
 }
@@ -235,21 +235,21 @@ ulong64 __thiscall SocialPresence::GetPlatformId(SocialPresence *this)
 
 // 1427726B0  SetPlatformId  (social/social_presence.cpp:386)
 
-void __thiscall SocialPresence::SetPlatformId(SocialPresence *this,ulong64 param_1)
+void __thiscall SocialPresence::SetPlatformId(SocialPresence *this,ulong64 platformId)
 
 {
-  (this->m_crossTitlePresenceData).platformId = param_1;
+  (this->m_crossTitlePresenceData).platformId = platformId;
   return;
 }
 
 
 // 142770150  truncate_cast<signed_char,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-schar __cdecl truncate_cast<signed_char,unsigned_int>(uint param_1)
+schar __cdecl truncate_cast<signed_char,unsigned_int>(uint val)
 
 {
-  if ((param_1 < 0x80000000) && (param_1 + 0x80 < 0x100)) {
-    return (schar)param_1;
+  if ((val < 0x80000000) && (val + 0x80 < 0x100)) {
+    return (schar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -273,7 +273,7 @@ PresencePlatform __cdecl Social_GetPresencePlatform(void)
 
 void __cdecl
 Social_FormatSocialPresence
-          (SocialPresence *param_1,PresencePlatform param_2,char *param_3,ulong64 param_4)
+          (SocialPresence *presence,PresencePlatform platform,char *outputString,ulong64 outputSize)
 
 {
   uint uVar1;
@@ -281,8 +281,8 @@ Social_FormatSocialPresence
   uint uVar3;
   uint uVar4;
   char *pcVar5;
-  int iVar6;
-  char cVar7;
+  int row;
+  char cVar6;
   undefined1 auStackY_298 [32];
   StringTable *local_268;
   char *local_260;
@@ -297,38 +297,38 @@ Social_FormatSocialPresence
                        ASSERT_TYPE_ASSERT,"(titleIDTable)","%s");
   }
   iVar2 = StringTable_GetRowCount(local_268);
-  uVar1 = (param_1->m_crossTitlePresenceData).titleId;
+  uVar1 = (presence->m_crossTitlePresenceData).titleId;
   uVar4 = 0;
-  iVar6 = 0;
+  row = 0;
   if (0 < iVar2) {
     do {
-      cVar7 = (char)uVar4;
-      if (cVar7 != '\0') break;
-      pcVar5 = StringTable_GetColumnValueForRow(local_268,iVar6,1);
+      cVar6 = (char)uVar4;
+      if (cVar6 != '\0') break;
+      pcVar5 = StringTable_GetColumnValueForRow(local_268,row,1);
       Core_strcpy_truncate(local_258,0x200,pcVar5);
       local_260 = (char *)0x0;
       pcVar5 = I_strtok_r(local_258,"|",&local_260);
       while (pcVar5 != (char *)0x0) {
         uVar3 = I_atoui(pcVar5);
         if (uVar3 == uVar1) {
-          pcVar5 = StringTable_GetColumnValueForRow(local_268,iVar6,0);
+          pcVar5 = StringTable_GetColumnValueForRow(local_268,row,0);
           uVar4 = I_atoui(pcVar5);
           break;
         }
         pcVar5 = I_strtok_r((char *)0x0,"|",&local_260);
       }
-      cVar7 = (char)uVar4;
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < iVar2);
-    if (cVar7 == '\x02') {
+      cVar6 = (char)uVar4;
+      row = row + 1;
+    } while (row < iVar2);
+    if (cVar6 == '\x02') {
       pcVar5 = UI_SafeTranslateString("PRESENCE/PLAYING_COLD_WAR");
-      Core_strcpy(param_3,param_4,pcVar5);
+      Core_strcpy(outputString,outputSize,pcVar5);
       return;
     }
   }
   Social_FormatPresenceStatus
-            ((int)param_1->m_context,(int)param_1->m_mapIndex,(int)param_1->m_gametype,param_2,
-             param_3,param_4);
+            ((int)presence->m_context,(int)presence->m_mapIndex,(int)presence->m_gametype,platform,
+             outputString,outputSize);
   return;
 }
 
@@ -337,58 +337,58 @@ Social_FormatSocialPresence
 
 void __cdecl
 Social_FormatPresenceStatus
-          (int param_1,int param_2,int param_3,PresencePlatform param_4,char *param_5,
-          ulong64 param_6)
+          (int context,int mapIndex,int gameType,PresencePlatform platform,char *outputString,
+          ulong64 outputSize)
 
 {
-  char *pcVar1;
+  char *sourceString;
   ConversionArguments local_68;
   
   memset(&local_68,0,0x50);
-  pcVar1 = (char *)0x0;
-  switch(param_1) {
+  sourceString = (char *)0x0;
+  switch(context) {
   case 0:
   case 5:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/NOTINGAME");
+    sourceString = UI_SafeTranslateString("PRESENCE/NOTINGAME");
     break;
   case 1:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/PLAYINGMP");
-    if (0x1e < (uint)param_3) {
+    sourceString = UI_SafeTranslateString("PRESENCE/PLAYINGMP");
+    if (0x1e < (uint)gameType) {
       Com_PrintWarning(0x19,"WARNING: Presence gametype index %i is invalid\n");
-      param_3 = 0;
+      gameType = 0;
     }
-    if (0x59 < (uint)param_2) {
+    if (0x59 < (uint)mapIndex) {
       Com_PrintWarning(0x19,"WARNING: Presence map index %i is invalid\n");
-      param_2 = 0;
+      mapIndex = 0;
     }
     local_68.argCount = 2;
-    local_68.args[0] = UI_SafeTranslateString(gametypePresenceNameReference[param_3]);
-    local_68.args[1] = UI_SafeTranslateString(mapPresenceNameReferenceMP[param_2]);
+    local_68.args[0] = UI_SafeTranslateString(gametypePresenceNameReference[gameType]);
+    local_68.args[1] = UI_SafeTranslateString(mapPresenceNameReferenceMP[mapIndex]);
     break;
   case 2:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/PLAYINGSP");
-    if (0xe < (uint)param_2) {
+    sourceString = UI_SafeTranslateString("PRESENCE/PLAYINGSP");
+    if (0xe < (uint)mapIndex) {
       Com_PrintWarning(0x19,"WARNING: Presence map index %i is invalid\n");
-      param_2 = 0;
+      mapIndex = 0;
     }
     local_68.argCount = 1;
-    local_68.args[0] = UI_SafeTranslateString(mapPresenceNameReferenceSP[param_2]);
+    local_68.args[0] = UI_SafeTranslateString(mapPresenceNameReferenceSP[mapIndex]);
     break;
   case 3:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/LOBBY");
+    sourceString = UI_SafeTranslateString("PRESENCE/LOBBY");
     break;
   case 4:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/PARTY");
+    sourceString = UI_SafeTranslateString("PRESENCE/PARTY");
     break;
   case 9:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/PLAYINGTHEATRE");
+    sourceString = UI_SafeTranslateString("PRESENCE/PLAYINGTHEATRE");
     break;
   case 10:
-    pcVar1 = UI_SafeTranslateString("PRESENCE/WATCHINGCREDITS");
+    sourceString = UI_SafeTranslateString("PRESENCE/WATCHINGCREDITS");
   }
-  UI_ReplaceConversions(pcVar1,&local_68,param_5,param_6);
-  if (param_4 != PRESENCE_PLATFORM_NONE) {
-    I_strcat(param_5,param_6,s_presencePlatformMapping[param_4].m_presencePlatformString);
+  UI_ReplaceConversions(sourceString,&local_68,outputString,outputSize);
+  if (platform != PRESENCE_PLATFORM_NONE) {
+    I_strcat(outputString,outputSize,s_presencePlatformMapping[platform].m_presencePlatformString);
   }
   return;
 }
@@ -396,16 +396,16 @@ Social_FormatPresenceStatus
 
 // 142771660  GetFetchPresenceStore  (social/social_presence.cpp:588)
 
-RemoteUserFetchPresenceStore * __cdecl GetFetchPresenceStore(int param_1)
+RemoteUserFetchPresenceStore * __cdecl GetFetchPresenceStore(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_dwFetchPresenceStore + param_1;
+  return s_dwFetchPresenceStore + controllerIndex;
 }
 
 
@@ -488,30 +488,30 @@ void __cdecl Social_InitPresence(void)
 
 // 1427723D0  ReadPresenceData  (social/social_presence.cpp:657)
 
-bool __cdecl ReadPresenceData(bdPresenceData *param_1,SocialPresence *param_2)
+bool __cdecl ReadPresenceData(bdPresenceData *presenceData,SocialPresence *socialPresenceOut)
 
 {
   bool bVar1;
   char cVar2;
   schar sVar3;
-  char *pcVar4;
+  char *src;
   uint local_res8 [2];
   bdString local_res10;
   
-  if (param_1 == (bdPresenceData *)0x0) {
+  if (presenceData == (bdPresenceData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(presenceData)","%s");
   }
   local_res8[0] = 0;
   bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                    ((bdCrossPlatformUserMetadata *)param_1,"version",local_res8);
+                    ((bdCrossPlatformUserMetadata *)presenceData,"version",local_res8);
   if (!bVar1) {
-    cVar2 = param_2->m_version;
+    cVar2 = socialPresenceOut->m_version;
   }
   else {
     cVar2 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_version = cVar2;
+    socialPresenceOut->m_version = cVar2;
   }
   bVar1 = bVar1;
   if (cVar2 != '\t') {
@@ -519,35 +519,35 @@ bool __cdecl ReadPresenceData(bdPresenceData *param_1,SocialPresence *param_2)
   }
   if (bVar1) {
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"context",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"context",local_res8);
     if (!bVar1) goto LAB_142772565;
     sVar3 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_context = sVar3;
+    socialPresenceOut->m_context = sVar3;
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"gametype",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"gametype",local_res8);
     if (!bVar1) goto LAB_142772565;
     sVar3 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_gametype = sVar3;
+    socialPresenceOut->m_gametype = sVar3;
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"mapindex",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"mapindex",local_res8);
     if (!bVar1) goto LAB_142772565;
     sVar3 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_mapIndex = sVar3;
+    socialPresenceOut->m_mapIndex = sVar3;
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"sessionFlags",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"sessionFlags",local_res8);
     if (!bVar1) goto LAB_142772565;
-    param_2->m_sessionFlags = local_res8[0];
+    socialPresenceOut->m_sessionFlags = local_res8[0];
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"flags",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"flags",local_res8);
     if (!bVar1) goto LAB_142772565;
     sVar3 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_flags = sVar3;
+    socialPresenceOut->m_flags = sVar3;
     bVar1 = bdCrossPlatformUserMetadata::readUInt32
-                      ((bdCrossPlatformUserMetadata *)param_1,"inputType",local_res8);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"inputType",local_res8);
     if (!bVar1) goto LAB_142772565;
     bVar1 = true;
     sVar3 = truncate_cast<signed_char,unsigned_int>(local_res8[0]);
-    param_2->m_inputType = sVar3;
+    socialPresenceOut->m_inputType = sVar3;
   }
   else {
 LAB_142772565:
@@ -556,11 +556,11 @@ LAB_142772565:
   bdString::bdString(&local_res10);
   if (bVar1) {
     bVar1 = bdCrossPlatformUserMetadata::readString
-                      ((bdCrossPlatformUserMetadata *)param_1,"clanTag",&local_res10);
+                      ((bdCrossPlatformUserMetadata *)presenceData,"clanTag",&local_res10);
     if (bVar1) {
       bVar1 = true;
-      pcVar4 = bdString::getBuffer(&local_res10);
-      Core_strcpy(param_2->m_clanTag,0xc,pcVar4);
+      src = bdString::getBuffer(&local_res10);
+      Core_strcpy(socialPresenceOut->m_clanTag,0xc,src);
       goto LAB_1427725b1;
     }
   }
@@ -576,22 +576,22 @@ LAB_1427725b1:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SetPresenceComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (7 < (uint)param_1->m_controllerIndex) {
+  if (7 < (uint)task->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"(unsigned)( task->m_controllerIndex ) < (unsigned)( 8 )",
                        "task->m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)")
     ;
   }
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Demonware presence set complete: controller %d, transaction %zu\n");
   }
   else {
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintWarning(0x19,
                      "Demonware presence set error: controller %d, code %d, transaction Id %zu\n");
   }
@@ -605,7 +605,7 @@ void __cdecl SetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl CreatePresenceInfo(int param_1,bdUserPresenceInfoV3 *param_2)
+bool __cdecl CreatePresenceInfo(int controllerIndex,bdUserPresenceInfoV3 *info)
 
 {
   bdPlatformType bVar1;
@@ -616,56 +616,60 @@ bool __cdecl CreatePresenceInfo(int param_1,bdUserPresenceInfoV3 *param_2)
   DWServicesAccess *this;
   bdCrossPlatformUserMetadata local_20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_crossTitlePresenceData.online = true;
-  uVar5 = Live_GetPlatformUserId(param_1);
-  s_presenceData[param_1].current.m_crossTitlePresenceData.platformId = uVar5;
+  s_presenceData[controllerIndex].current.m_crossTitlePresenceData.online = true;
+  uVar5 = Live_GetPlatformUserId(controllerIndex);
+  s_presenceData[controllerIndex].current.m_crossTitlePresenceData.platformId = uVar5;
   bVar1 = bdStrToPlatformType(s_presencePlatformMapping[1].m_platformString);
-  s_presenceData[param_1].current.m_crossTitlePresenceData.platform = bVar1;
+  s_presenceData[controllerIndex].current.m_crossTitlePresenceData.platform = bVar1;
   this = DWServicesAccess::GetInstance();
   uVar3 = DWServicesAccess::GetTitleID(this);
-  s_presenceData[param_1].current.m_crossTitlePresenceData.titleId = uVar3;
-  bVar2 = LiveCrossTitlePresence_Write((CrossTitlePresenceData *)(s_presenceData + param_1),param_2)
-  ;
+  s_presenceData[controllerIndex].current.m_crossTitlePresenceData.titleId = uVar3;
+  bVar2 = LiveCrossTitlePresence_Write
+                    ((CrossTitlePresenceData *)(s_presenceData + controllerIndex),info);
   if (!bVar2) {
     Com_PrintError(0x19,"%s: [%i] Error writing cross title presence data\n");
     return false;
   }
   iVar4 = Sys_Milliseconds();
-  bdUserPresenceInfoV3::setUpdateTime(param_2,(longlong)iVar4);
-  bdUserPresenceInfoV3::getData(param_2,(bdPresenceData *)&local_20);
+  bdUserPresenceInfoV3::setUpdateTime(info,(longlong)iVar4);
+  bdUserPresenceInfoV3::getData(info,(bdPresenceData *)&local_20);
   bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                    (&local_20,"version",(int)s_presenceData[param_1].current.m_version);
+                    (&local_20,"version",(int)s_presenceData[controllerIndex].current.m_version);
   if (bVar2) {
     bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                      (&local_20,"context",(int)s_presenceData[param_1].current.m_context);
+                      (&local_20,"context",(int)s_presenceData[controllerIndex].current.m_context);
     if (bVar2) {
       bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                        (&local_20,"gametype",(int)s_presenceData[param_1].current.m_gametype);
+                        (&local_20,"gametype",
+                         (int)s_presenceData[controllerIndex].current.m_gametype);
       if (bVar2) {
         bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                          (&local_20,"mapindex",(int)s_presenceData[param_1].current.m_mapIndex);
+                          (&local_20,"mapindex",
+                           (int)s_presenceData[controllerIndex].current.m_mapIndex);
         if (bVar2) {
           bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                            (&local_20,"sessionFlags",s_presenceData[param_1].current.m_sessionFlags
-                            );
+                            (&local_20,"sessionFlags",
+                             s_presenceData[controllerIndex].current.m_sessionFlags);
           if (bVar2) {
             bVar2 = bdCrossPlatformUserMetadata::writeUInt32
-                              (&local_20,"flags",(int)s_presenceData[param_1].current.m_flags);
+                              (&local_20,"flags",
+                               (int)s_presenceData[controllerIndex].current.m_flags);
             if (bVar2) {
               bVar2 = bdCrossPlatformUserMetadata::writeUInt32
                                 (&local_20,"inputType",
-                                 (int)s_presenceData[param_1].current.m_inputType);
+                                 (int)s_presenceData[controllerIndex].current.m_inputType);
               if (bVar2) {
                 bVar2 = bdCrossPlatformUserMetadata::writeString
-                                  (&local_20,"clanTag",s_presenceData[param_1].current.m_clanTag);
+                                  (&local_20,"clanTag",
+                                   s_presenceData[controllerIndex].current.m_clanTag);
                 if (bVar2) {
-                  bdUserPresenceInfoV3::setData(param_2,(bdPresenceData *)&local_20);
+                  bdUserPresenceInfoV3::setData(info,(bdPresenceData *)&local_20);
                   bVar2 = true;
                   goto LAB_1427710f9;
                 }
@@ -690,7 +694,7 @@ LAB_1427710f9:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl BuildCurrentSocialPresence(int param_1)
+void __cdecl BuildCurrentSocialPresence(int controllerIndex)
 
 {
   bool bVar1;
@@ -698,98 +702,98 @@ void __cdecl BuildCurrentSocialPresence(int param_1)
   schar sVar3;
   PartyPrivacySetting PVar4;
   LocalClientNum_t LVar5;
-  PartyData *pPVar6;
-  PartyData *pPVar7;
-  ulong64 uVar8;
-  char *pcVar9;
-  uint uVar10;
-  uint uVar11;
+  PartyData *party;
+  PartyData *party_00;
+  ulong64 uVar6;
+  char *src;
+  uint uVar7;
+  uint val;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  uVar11 = 0;
-  pPVar6 = Live_GetSharableParty();
-  if (((pPVar6 == (PartyData *)0x0) || (bVar1 = Session_IsValid(pPVar6->session), !bVar1)) ||
-     (bVar1 = CL_Mgr_IsControllerActive(param_1), !bVar1)) {
-    uVar10 = 4;
+  val = 0;
+  party = Live_GetSharableParty();
+  if (((party == (PartyData *)0x0) || (bVar1 = Session_IsValid(party->session), !bVar1)) ||
+     (bVar1 = CL_Mgr_IsControllerActive(controllerIndex), !bVar1)) {
+    uVar7 = 4;
     goto LAB_142770c52;
   }
-  bVar1 = Party_IsGameFull(pPVar6);
-  uVar10 = (uint)bVar1;
+  bVar1 = Party_IsGameFull(party);
+  uVar7 = (uint)bVar1;
   bVar1 = Live_IsInGameBattlesGame();
   bVar2 = Live_IsInSystemlinkLobby();
   if ((bVar2) || (bVar1)) {
 LAB_142770bad:
-    uVar10 = uVar10 | 2;
+    uVar7 = uVar7 | 2;
   }
   else {
-    pPVar7 = Party_GetActiveParty();
-    bVar1 = Live_ShouldPlatformSessionBeInviteOnly(pPVar7);
+    party_00 = Party_GetActiveParty();
+    bVar1 = Live_ShouldPlatformSessionBeInviteOnly(party_00);
     if (bVar1) goto LAB_142770bad;
   }
-  bVar1 = Party_ShouldCurrentSessionBeClosed(pPVar6);
+  bVar1 = Party_ShouldCurrentSessionBeClosed(party);
   if (bVar1) {
-    uVar10 = uVar10 | 0x20;
+    uVar7 = uVar7 | 0x20;
   }
   else {
-    PVar4 = Party_GetPrivacySetting(pPVar6);
+    PVar4 = Party_GetPrivacySetting(party);
     if (PVar4 == INVITE_ONLY) {
-      uVar10 = uVar10 | 2;
+      uVar7 = uVar7 | 2;
     }
     else {
-      PVar4 = Party_GetPrivacySetting(pPVar6);
+      PVar4 = Party_GetPrivacySetting(party);
       if (PVar4 == JOINABLE_BY_FRIENDS) {
-        uVar10 = uVar10 | 0x200;
+        uVar7 = uVar7 | 0x200;
       }
     }
   }
   bVar1 = Party_IsSearchingForPlaylistsThatDisabledInviteJoins();
   if (bVar1) {
-    uVar10 = uVar10 | 0x40;
+    uVar7 = uVar7 | 0x40;
   }
-  bVar1 = Party_GetPartyRestrictsF2PUsersFlag(pPVar6);
+  bVar1 = Party_GetPartyRestrictsF2PUsersFlag(party);
   if (bVar1) {
-    uVar10 = uVar10 | 0x80;
+    uVar7 = uVar7 | 0x80;
   }
-  bVar1 = LiveStorage_IsPaidUser(param_1);
+  bVar1 = LiveStorage_IsPaidUser(controllerIndex);
   if (!bVar1) {
-    uVar10 = uVar10 | 0x100;
+    uVar7 = uVar7 | 0x100;
   }
-  bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(param_1);
-  uVar11 = 0;
+  bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex);
+  val = 0;
   if (!bVar1) {
-    uVar11 = 2;
+    val = 2;
   }
-  bVar1 = Live_GetDoesUserHaveUGCPrivilege(param_1);
+  bVar1 = Live_GetDoesUserHaveUGCPrivilege(controllerIndex);
   if (!bVar1) {
-    uVar11 = uVar11 | 4;
+    val = val | 4;
   }
-  bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(param_1);
+  bVar1 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(controllerIndex);
   if (!bVar1) {
-    uVar11 = uVar11 | 8;
+    val = val | 8;
   }
-  bVar1 = Live_HasCrossPlayPermissions(param_1);
+  bVar1 = Live_HasCrossPlayPermissions(controllerIndex);
   if (!bVar1) {
-    uVar11 = uVar11 | 0x10;
+    val = val | 0x10;
   }
 LAB_142770c52:
-  s_presenceData[param_1].current.m_sessionFlags = uVar10;
-  sVar3 = truncate_cast<signed_char,unsigned_int>(uVar11);
-  s_presenceData[param_1].current.m_flags = sVar3;
-  uVar8 = Live_GetPlatformUserId(param_1);
-  s_presenceData[param_1].current.m_crossTitlePresenceData.platformId = uVar8;
-  pcVar9 = CL_PlayerData_GetClanTag(param_1);
-  if (pcVar9 == (char *)0x0) {
+  s_presenceData[controllerIndex].current.m_sessionFlags = uVar7;
+  sVar3 = truncate_cast<signed_char,unsigned_int>(val);
+  s_presenceData[controllerIndex].current.m_flags = sVar3;
+  uVar6 = Live_GetPlatformUserId(controllerIndex);
+  s_presenceData[controllerIndex].current.m_crossTitlePresenceData.platformId = uVar6;
+  src = CL_PlayerData_GetClanTag(controllerIndex);
+  if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(clanTag)","%s");
   }
-  Core_strcpy(s_presenceData[param_1].current.m_clanTag,0xc,pcVar9);
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
+  Core_strcpy(s_presenceData[controllerIndex].current.m_clanTag,0xc,src);
+  LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
   if (LOCAL_CLIENT_1 < LVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
@@ -797,7 +801,8 @@ LAB_142770c52:
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  s_presenceData[param_1].current.m_inputType = (char)clientUIActives[(int)LVar5].lastInputType;
+  s_presenceData[controllerIndex].current.m_inputType =
+       (char)clientUIActives[(int)LVar5].lastInputType;
   return;
 }
 
@@ -814,7 +819,7 @@ LAB_142770c52:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SetPresence(int param_1)
+void __cdecl SetPresence(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -826,8 +831,8 @@ void __cdecl SetPresence(int param_1)
   XUID this;
   DWServicesAccess *this_00;
   DWRichPresenceService *this_01;
-  bdUserAccountID *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar7;
   TaskManager *this_02;
   undefined1 auStackY_538 [32];
   undefined8 *local_4f8 [2];
@@ -854,29 +859,30 @@ void __cdecl SetPresence(int param_1)
   local_490[6] = -1;
   local_490[7] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_538;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   iVar6 = Sys_Milliseconds();
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].nextUpdateTimestamp = (dw_presence_put_rate->current).integer + iVar6;
-  BuildCurrentSocialPresence(param_1);
-  if (7 < (uint)param_1) {
+  s_presenceData[controllerIndex].nextUpdateTimestamp =
+       (dw_presence_put_rate->current).integer + iVar6;
+  BuildCurrentSocialPresence(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   bdUserPresenceInfoV3::bdUserPresenceInfoV3((bdUserPresenceInfoV3 *)(local_3f0 + 0x18));
-  bVar5 = CreatePresenceInfo(param_1,(bdUserPresenceInfoV3 *)(local_3f0 + 0x18));
+  bVar5 = CreatePresenceInfo(controllerIndex,(bdUserPresenceInfoV3 *)(local_3f0 + 0x18));
   if (!bVar5) goto LAB_142772ab9;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_428);
   this = Live_GetXuid((int)local_490 + 8);
@@ -895,7 +901,7 @@ void __cdecl SetPresence(int param_1)
   local_4a8.m_localTaskId = 0;
   local_4a8.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetRichPresence(this_00,param_1);
+  this_01 = DWServicesAccess::GetRichPresence(this_00,controllerIndex);
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_1560660e8) && (_Init_thread_header(&DAT_1560660e8), DAT_1560660e8 == -1)
      ) {
@@ -904,11 +910,11 @@ void __cdecl SetPresence(int param_1)
     atexit(`GetSetUserTaskResponse'::__l2::_dynamic_atexit_destructor_for__s_getTaskResponse__);
     _Init_thread_footer(&DAT_1560660e8);
   }
-  pbVar7 = bdUserAccountID::bdUserAccountID(&local_478,(bdUserAccountID *)local_428);
-  bVar8 = DWRichPresenceService::setInfo
+  response = bdUserAccountID::bdUserAccountID(&local_478,(bdUserAccountID *)local_428);
+  bVar7 = DWRichPresenceService::setInfo
                     (this_01,(bdUserPresenceInfoV3 *)local_4f8,(bdUserAccountID *)(local_3f0 + 0x18)
-                     ,(bdSetUserPresenceResponse *)pbVar7);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_4e8 + 0x20)) {
+                     ,(bdSetUserPresenceResponse *)response);
+  if (bVar7.m_ptr != (bdRemoteTask *)(local_4e8 + 0x20)) {
     if ((bdRemoteTask *)local_4e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_4e8._32_8_ + 8);
@@ -919,7 +925,7 @@ void __cdecl SetPresence(int param_1)
         (**(code **)*(longlong *)local_4e8._32_8_)(local_4e8._32_8_,1);
       }
     }
-    local_4e8._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_4e8._32_8_ = (bVar7.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_4e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_4e8._32_8_)->_padding_ =
@@ -941,7 +947,7 @@ void __cdecl SetPresence(int param_1)
     }
   }
   local_4c0 = SetPresenceComplete;
-  local_4e8._0_4_ = param_1;
+  local_4e8._0_4_ = controllerIndex;
   if ((bdRemoteTask *)local_4e8._32_8_ == (bdRemoteTask *)0x0) {
 LAB_142772a27:
     Com_PrintError(0x19,
@@ -953,18 +959,18 @@ LAB_142772a27:
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_4e8,&local_4a8);
     if (!bVar5) goto LAB_142772a27;
     Social_FormatPresenceStatus
-              ((int)s_presenceData[param_1].current.m_context,
-               (int)s_presenceData[param_1].current.m_mapIndex,
-               (int)s_presenceData[param_1].current.m_gametype,PRESENCE_PLATFORM_XBOX_ONE,local_138,
-               0x100);
+              ((int)s_presenceData[controllerIndex].current.m_context,
+               (int)s_presenceData[controllerIndex].current.m_mapIndex,
+               (int)s_presenceData[controllerIndex].current.m_gametype,PRESENCE_PLATFORM_XBOX_ONE,
+               local_138,0x100);
     Com_Printf(0x19,"Setting Demonware presence for controller %d: %s\n");
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x21b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    s_presenceData[param_1].lastUpdateTimestamp = iVar6;
+    s_presenceData[controllerIndex].lastUpdateTimestamp = iVar6;
     s_setTaskId = local_4a8.m_localTaskId;
   }
   local_4c0 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1002,7 +1008,7 @@ LAB_142772ab9:
 // 1427711A0  GatherPresenceUsers  (social/social_presence.cpp:1062)
 // global DVARBOOL_demonware_presence_notifications_enabled 150a51d48 HighGlobal dvar_t * (8)
 
-bool __cdecl GatherPresenceUsers(int param_1)
+bool __cdecl GatherPresenceUsers(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1028,20 +1034,20 @@ bool __cdecl GatherPresenceUsers(int param_1)
   ulonglong uVar8;
   
   uVar11 = 0;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  _Dst = s_dwFetchPresenceStore + param_1;
+  _Dst = s_dwFetchPresenceStore + controllerIndex;
   memset(_Dst,0,0x4330);
-  s_dwFetchPresenceStore[param_1].numXuidsToFetch = 0;
-  s_dwFetchPresenceStore[param_1].nextPresenceCount = 0;
-  s_dwFetchPresenceStore[param_1].fetched = false;
+  s_dwFetchPresenceStore[controllerIndex].numXuidsToFetch = 0;
+  s_dwFetchPresenceStore[controllerIndex].nextPresenceCount = 0;
+  s_dwFetchPresenceStore[controllerIndex].fetched = false;
   local_res18 = (UserList *)0x0;
   this = OnlineUserLists::GetInstance();
-  bVar2 = OnlineUserLists::GetUserList(this,param_1,RECENT_PLAYERS,&local_res18);
+  bVar2 = OnlineUserLists::GetUserList(this,controllerIndex,RECENT_PLAYERS,&local_res18);
   uVar8 = uVar11;
   if ((bVar2) && (uVar8 = 0, uVar9 = uVar11, uVar10 = uVar11, local_res18->m_numUsers != 0)) {
     do {
@@ -1076,7 +1082,7 @@ bool __cdecl GatherPresenceUsers(int param_1)
     Dvar_CheckFrontendServerThread(DVARBOOL_demonware_presence_notifications_enabled);
     if ((pdVar1->current).enabled == false) {
       pOVar3 = Online_Friends::GetInstance();
-      pFVar4 = Online_Friends::GetFriends(pOVar3,param_1);
+      pFVar4 = Online_Friends::GetFriends(pOVar3,controllerIndex);
       uVar9 = uVar11;
       if (pFVar4->count != 0) {
         do {
@@ -1105,7 +1111,7 @@ bool __cdecl GatherPresenceUsers(int param_1)
       local_res8[0] = 0;
       pOVar3 = Online_Friends::GetInstancePtr();
       bVar2 = Online_Friends::Crossplay_GetFriends
-                        (pOVar3,param_1,(DWFriend **)&local_res20,local_res8);
+                        (pOVar3,controllerIndex,(DWFriend **)&local_res20,local_res8);
       if ((bVar2) && (uVar9 = uVar11, uVar10 = uVar11, 0 < (int)local_res8[0])) {
         do {
           local_res10.m_id = *(undefined8 *)(uVar9 + local_res20.m_id);
@@ -1130,10 +1136,10 @@ bool __cdecl GatherPresenceUsers(int param_1)
       iVar6 = (int)uVar8;
       local_68 = 0;
       pOVar5 = OnlineClansManager::GetInstance();
-      bVar2 = OnlineClansManager::GetActiveClan(pOVar5,param_1,&local_68);
+      bVar2 = OnlineClansManager::GetActiveClan(pOVar5,controllerIndex,&local_68);
       if (bVar2) {
         pOVar5 = OnlineClansManager::GetInstance();
-        this_00 = OnlineClansManager::GetClanById(pOVar5,param_1,local_68);
+        this_00 = OnlineClansManager::GetClanById(pOVar5,controllerIndex,local_68);
         local_60 = (OnlineClanMember *)0x0;
         local_res10.m_id = local_res10.m_id & 0xffffffff00000000;
         bVar2 = OnlineClan::GetMembers(this_00,&local_60,(uint *)&local_res10);
@@ -1163,7 +1169,7 @@ bool __cdecl GatherPresenceUsers(int param_1)
         }
       }
     }
-    s_dwFetchPresenceStore[param_1].numXuidsToFetch = iVar6;
+    s_dwFetchPresenceStore[controllerIndex].numXuidsToFetch = iVar6;
     return 0 < iVar6;
   }
                     /* WARNING: Subroutine does not return */
@@ -1180,7 +1186,7 @@ bool __cdecl GatherPresenceUsers(int param_1)
 
 void __cdecl
 CopyBdPresenceInfoToRemoteUserPresenceData
-          (bdUserPresenceInfoV3 *param_1,RemoteUserPresenceData *param_2)
+          (bdUserPresenceInfoV3 *presenceInfo,RemoteUserPresenceData *remoteUserPresence)
 
 {
   bool bVar1;
@@ -1194,51 +1200,52 @@ CopyBdPresenceInfoToRemoteUserPresenceData
   
   local_48 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
-  local_28 = param_1;
-  bVar1 = bdUserPresenceInfoV3::getOnline(param_1);
+  local_28 = presenceInfo;
+  bVar1 = bdUserPresenceInfoV3::getOnline(presenceInfo);
   if (bVar1) {
-    bVar1 = LiveCrossTitlePresence_Read(&(param_2->presence).m_crossTitlePresenceData,param_1);
+    bVar1 = LiveCrossTitlePresence_Read
+                      (&(remoteUserPresence->presence).m_crossTitlePresenceData,presenceInfo);
     this = DWServicesAccess::GetInstance();
     uVar2 = DWServicesAccess::GetTitleID(this);
-    if ((bVar1) && ((param_2->presence).m_crossTitlePresenceData.titleId == uVar2)) {
-      bdUserPresenceInfoV3::getData(param_1,&local_40);
-      bVar1 = ReadPresenceData(&local_40,&param_2->presence);
+    if ((bVar1) && ((remoteUserPresence->presence).m_crossTitlePresenceData.titleId == uVar2)) {
+      bdUserPresenceInfoV3::getData(presenceInfo,&local_40);
+      bVar1 = ReadPresenceData(&local_40,&remoteUserPresence->presence);
       if (!bVar1) {
-        XUID::ToDevString(&param_2->xuid);
+        XUID::ToDevString(&remoteUserPresence->xuid);
         Com_PrintError(0x19,"Invalid presence read in for user %s\n");
       }
       bdPresenceData::~bdPresenceData(&local_40);
     }
   }
   else {
-    (param_2->presence).m_crossTitlePresenceData.platformId = 0;
-    (param_2->presence).m_crossTitlePresenceData.version = 0;
-    (param_2->presence).m_crossTitlePresenceData.titleId = 0;
-    (param_2->presence).m_crossTitlePresenceData.platform = PLATFORM_TYPE_UNKNOWN;
-    (param_2->presence).m_crossTitlePresenceData.online = false;
-    *(undefined6 *)&(param_2->presence).m_crossTitlePresenceData.field_0x12 = 0;
-    (param_2->presence).m_sessionFlags = 0;
-    (param_2->presence).m_clanTag[0] = '\0';
-    (param_2->presence).m_clanTag[1] = '\0';
-    (param_2->presence).m_clanTag[2] = '\0';
-    (param_2->presence).m_clanTag[3] = '\0';
-    (param_2->presence).m_clanTag[4] = '\0';
-    (param_2->presence).m_clanTag[5] = '\0';
-    (param_2->presence).m_clanTag[6] = '\0';
-    (param_2->presence).m_clanTag[7] = '\0';
-    (param_2->presence).m_clanTag[8] = '\0';
-    (param_2->presence).m_clanTag[9] = '\0';
-    (param_2->presence).m_clanTag[10] = '\0';
-    (param_2->presence).m_clanTag[0xb] = '\0';
-    (param_2->presence).m_version = '\0';
-    (param_2->presence).m_context = '\0';
-    (param_2->presence).m_gametype = '\0';
-    (param_2->presence).m_mapIndex = '\0';
-    (param_2->presence).m_flags = '\0';
-    (param_2->presence).m_inputType = '\0';
-    *(undefined2 *)&(param_2->presence).field_0x2e = 0;
+    (remoteUserPresence->presence).m_crossTitlePresenceData.platformId = 0;
+    (remoteUserPresence->presence).m_crossTitlePresenceData.version = 0;
+    (remoteUserPresence->presence).m_crossTitlePresenceData.titleId = 0;
+    (remoteUserPresence->presence).m_crossTitlePresenceData.platform = PLATFORM_TYPE_UNKNOWN;
+    (remoteUserPresence->presence).m_crossTitlePresenceData.online = false;
+    *(undefined6 *)&(remoteUserPresence->presence).m_crossTitlePresenceData.field_0x12 = 0;
+    (remoteUserPresence->presence).m_sessionFlags = 0;
+    (remoteUserPresence->presence).m_clanTag[0] = '\0';
+    (remoteUserPresence->presence).m_clanTag[1] = '\0';
+    (remoteUserPresence->presence).m_clanTag[2] = '\0';
+    (remoteUserPresence->presence).m_clanTag[3] = '\0';
+    (remoteUserPresence->presence).m_clanTag[4] = '\0';
+    (remoteUserPresence->presence).m_clanTag[5] = '\0';
+    (remoteUserPresence->presence).m_clanTag[6] = '\0';
+    (remoteUserPresence->presence).m_clanTag[7] = '\0';
+    (remoteUserPresence->presence).m_clanTag[8] = '\0';
+    (remoteUserPresence->presence).m_clanTag[9] = '\0';
+    (remoteUserPresence->presence).m_clanTag[10] = '\0';
+    (remoteUserPresence->presence).m_clanTag[0xb] = '\0';
+    (remoteUserPresence->presence).m_version = '\0';
+    (remoteUserPresence->presence).m_context = '\0';
+    (remoteUserPresence->presence).m_gametype = '\0';
+    (remoteUserPresence->presence).m_mapIndex = '\0';
+    (remoteUserPresence->presence).m_flags = '\0';
+    (remoteUserPresence->presence).m_inputType = '\0';
+    *(undefined2 *)&(remoteUserPresence->presence).field_0x2e = 0;
   }
-  bdUserPresenceInfoV3::~bdUserPresenceInfoV3(param_1);
+  bdUserPresenceInfoV3::~bdUserPresenceInfoV3(presenceInfo);
   return;
 }
 
@@ -1250,7 +1257,7 @@ CopyBdPresenceInfoToRemoteUserPresenceData
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl GetPresenceComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   RemoteUserPresenceData *this;
@@ -1266,12 +1273,12 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
   bdGetUsersPresenceResponseV3 *this_00;
   RemoteUserFetchPresenceStore *pRVar10;
   bdUserPresenceV3 *this_01;
-  XUID XVar11;
-  bdUserPresenceInfoV3 *pbVar12;
-  DWServicesAccess *pDVar13;
-  bool *pbVar14;
-  int iVar15;
-  uint uVar16;
+  XUID xuid;
+  bdUserPresenceInfoV3 *pbVar11;
+  DWServicesAccess *pDVar12;
+  bool *pbVar13;
+  int iVar14;
+  uint index;
   undefined1 auStackY_658 [32];
   undefined1 local_5f0 [8];
   bdUserPresenceInfoV3 *local_5e8;
@@ -1282,9 +1289,9 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_658;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     this_00 = GetGetUserTaskResponse();
-    pRVar10 = GetFetchPresenceStore(param_1->m_controllerIndex);
+    pRVar10 = GetFetchPresenceStore(task->m_controllerIndex);
     uVar5 = bdGetUsersPresenceResponseV3::getNumUsers(this_00);
     if (0x866 < uVar5 + pRVar10->nextPresenceCount) {
                     /* WARNING: Subroutine does not return */
@@ -1293,50 +1300,50 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
                          "(store->nextPresenceCount + response->getNumUsers() <= 200 + 250 + 1200 + ( 500 ))"
                          ,"%s");
     }
-    uVar16 = 0;
+    index = 0;
     uVar5 = bdGetUsersPresenceResponseV3::getNumUsers(this_00);
     if (0 < (int)uVar5) {
       do {
-        this_01 = bdGetUsersPresenceResponseV3::getUserPresence(this_00,uVar16);
-        this = pRVar10->nextPresence + (int)(pRVar10->nextPresenceCount + uVar16);
+        this_01 = bdGetUsersPresenceResponseV3::getUserPresence(this_00,index);
+        this = pRVar10->nextPresence + (int)(pRVar10->nextPresenceCount + index);
         bdUserPresenceV3::getUser(this_01,(bdUserAccountID *)local_88);
-        XVar11 = XUID::FromUniversalId((ulong64)local_5f0);
-        XUID::operator=(&this->xuid,(XUID *)XVar11.m_id);
+        xuid = XUID::FromUniversalId((ulong64)local_5f0);
+        XUID::operator=(&this->xuid,(XUID *)xuid.m_id);
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
         bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
         bdUserPresenceInfoV3::bdUserPresenceInfoV3(&local_328);
         bdUserPresenceInfoV3::setOnline(&local_328,false);
         uVar5 = bdUserPresenceV3::getNumPresences(this_01);
         if (uVar5 != 0) {
-          pbVar12 = bdUserPresenceV3::getPresence(this_01,0);
-          bdUserPresenceInfoV3::operator=(&local_328,pbVar12);
-          pDVar13 = DWServicesAccess::GetInstance();
-          uVar6 = DWServicesAccess::GetTitleID(pDVar13);
+          pbVar11 = bdUserPresenceV3::getPresence(this_01,0);
+          bdUserPresenceInfoV3::operator=(&local_328,pbVar11);
+          pDVar12 = DWServicesAccess::GetInstance();
+          uVar6 = DWServicesAccess::GetTitleID(pDVar12);
           uVar7 = bdUserPresenceInfoV3::getTitleID(&local_328);
           if ((uVar7 != uVar6) && (uVar7 = 0, uVar5 != 0)) {
             do {
-              pbVar12 = bdUserPresenceV3::getPresence(this_01,uVar7);
-              local_5c8.m_online = pbVar12->m_online;
-              local_5c8.m_platform.m_hasValue = (pbVar12->m_platform).m_hasValue;
-              uVar1 = *(undefined8 *)(pbVar12->m_platform).m_value.m_buffer;
+              pbVar11 = bdUserPresenceV3::getPresence(this_01,uVar7);
+              local_5c8.m_online = pbVar11->m_online;
+              local_5c8.m_platform.m_hasValue = (pbVar11->m_platform).m_hasValue;
+              uVar1 = *(undefined8 *)(pbVar11->m_platform).m_value.m_buffer;
               local_5c8.m_platform.m_value.m_buffer._8_8_ =
-                   *(undefined8 *)((pbVar12->m_platform).m_value.m_buffer + 8);
+                   *(undefined8 *)((pbVar11->m_platform).m_value.m_buffer + 8);
               local_5c8.m_platform.m_value.m_buffer._0_6_ = SUB86(uVar1,0);
               local_5c8.m_platform.m_value.m_buffer._6_2_ = SUB82((ulonglong)uVar1 >> 0x30,0);
               local_5c8.m_platform.m_value.m_buffer[0x10] =
-                   (pbVar12->m_platform).m_value.m_buffer[0x10];
+                   (pbVar11->m_platform).m_value.m_buffer[0x10];
               bdStructOptionalObject<bdLocalizationToken>::
               bdStructOptionalObject<bdLocalizationToken>
-                        (&local_5c8.m_titleToken,&pbVar12->m_titleToken);
+                        (&local_5c8.m_titleToken,&pbVar11->m_titleToken);
               bdStructOptionalObject<bdLocalizationToken>::
               bdStructOptionalObject<bdLocalizationToken>
-                        (&local_5c8.m_presenceToken,&pbVar12->m_presenceToken);
-              local_5c8.m_titleID.m_hasValue = (pbVar12->m_titleID).m_hasValue;
-              local_5c8.m_titleID.m_value = (pbVar12->m_titleID).m_value;
-              local_5c8.m_data.m_hasValue = (pbVar12->m_data).m_hasValue;
-              bdPresenceData::bdPresenceData(&local_5c8.m_data.m_value,&(pbVar12->m_data).m_value);
-              local_5c8.m_updateTime.m_hasValue = (pbVar12->m_updateTime).m_hasValue;
-              local_5c8.m_updateTime.m_value = (pbVar12->m_updateTime).m_value;
+                        (&local_5c8.m_presenceToken,&pbVar11->m_presenceToken);
+              local_5c8.m_titleID.m_hasValue = (pbVar11->m_titleID).m_hasValue;
+              local_5c8.m_titleID.m_value = (pbVar11->m_titleID).m_value;
+              local_5c8.m_data.m_hasValue = (pbVar11->m_data).m_hasValue;
+              bdPresenceData::bdPresenceData(&local_5c8.m_data.m_value,&(pbVar11->m_data).m_value);
+              local_5c8.m_updateTime.m_hasValue = (pbVar11->m_updateTime).m_hasValue;
+              local_5c8.m_updateTime.m_value = (pbVar11->m_updateTime).m_value;
               uVar8 = bdUserPresenceInfoV3::getTitleID(&local_5c8);
               if (uVar8 == uVar6) {
                 local_328.m_online = local_5c8.m_online;
@@ -1413,8 +1420,8 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
         if (bVar4) {
           bVar4 = LiveCrossTitlePresence_Read(&(this->presence).m_crossTitlePresenceData,&local_5c8)
           ;
-          pDVar13 = DWServicesAccess::GetInstance();
-          uVar5 = DWServicesAccess::GetTitleID(pDVar13);
+          pDVar12 = DWServicesAccess::GetInstance();
+          uVar5 = DWServicesAccess::GetTitleID(pDVar12);
           if ((bVar4) && ((this->presence).m_crossTitlePresenceData.titleId == uVar5)) {
             bdUserPresenceInfoV3::getData(&local_5c8,&local_5e0);
             bVar4 = ReadPresenceData(&local_5e0,&this->presence);
@@ -1455,9 +1462,9 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
         }
         bdUserPresenceInfoV3::~bdUserPresenceInfoV3(&local_5c8);
         bdUserPresenceInfoV3::~bdUserPresenceInfoV3(&local_328);
-        uVar16 = uVar16 + 1;
+        index = index + 1;
         uVar5 = bdGetUsersPresenceResponseV3::getNumUsers(this_00);
-      } while ((int)uVar16 < (int)uVar5);
+      } while ((int)index < (int)uVar5);
     }
     uVar5 = bdGetUsersPresenceResponseV3::getNumUsers(this_00);
     pRVar10->nextPresenceCount = pRVar10->nextPresenceCount + uVar5;
@@ -1468,35 +1475,35 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
                          "%s");
     }
     if (pRVar10->numXuidsToFetch == pRVar10->nextPresenceCount) {
-      uVar5 = param_1->m_controllerIndex;
+      uVar5 = task->m_controllerIndex;
       if (7 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x24d
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                            "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      iVar15 = 0;
+      iVar14 = 0;
       iVar9 = s_dwFetchPresenceStore[(int)uVar5].nextPresenceCount;
       if (0 < iVar9) {
-        pbVar14 = &s_dwFetchPresenceStore[(int)uVar5].activePresence[0].presence.
+        pbVar13 = &s_dwFetchPresenceStore[(int)uVar5].activePresence[0].presence.
                    m_crossTitlePresenceData.online;
         do {
-          *pbVar14 = pbVar14[0x1d650];
-          XUID::operator=((XUID *)(pbVar14 + -0x19),(XUID *)(pbVar14 + 0x1d637));
-          uVar1 = *(undefined8 *)(pbVar14 + 0x1d647);
-          uVar2 = *(undefined8 *)(pbVar14 + 0x1d64f);
-          uVar3 = *(undefined8 *)(pbVar14 + 0x1d657);
-          ((CrossTitlePresenceData *)(pbVar14 + -0x11))->platformId =
-               *(ulong64 *)(pbVar14 + 0x1d63f);
-          *(undefined8 *)(pbVar14 + -9) = uVar1;
-          *(undefined8 *)(pbVar14 + -1) = uVar2;
-          *(undefined8 *)(pbVar14 + 7) = uVar3;
-          *(undefined8 *)(pbVar14 + 0xf) = *(undefined8 *)(pbVar14 + 0x1d65f);
-          *(undefined8 *)(pbVar14 + 0x17) = *(undefined8 *)(pbVar14 + 0x1d667);
-          iVar15 = iVar15 + 1;
-          pbVar14 = pbVar14 + 0x38;
+          *pbVar13 = pbVar13[0x1d650];
+          XUID::operator=((XUID *)(pbVar13 + -0x19),(XUID *)(pbVar13 + 0x1d637));
+          uVar1 = *(undefined8 *)(pbVar13 + 0x1d647);
+          uVar2 = *(undefined8 *)(pbVar13 + 0x1d64f);
+          uVar3 = *(undefined8 *)(pbVar13 + 0x1d657);
+          ((CrossTitlePresenceData *)(pbVar13 + -0x11))->platformId =
+               *(ulong64 *)(pbVar13 + 0x1d63f);
+          *(undefined8 *)(pbVar13 + -9) = uVar1;
+          *(undefined8 *)(pbVar13 + -1) = uVar2;
+          *(undefined8 *)(pbVar13 + 7) = uVar3;
+          *(undefined8 *)(pbVar13 + 0xf) = *(undefined8 *)(pbVar13 + 0x1d65f);
+          *(undefined8 *)(pbVar13 + 0x17) = *(undefined8 *)(pbVar13 + 0x1d667);
+          iVar14 = iVar14 + 1;
+          pbVar13 = pbVar13 + 0x38;
           iVar9 = s_dwFetchPresenceStore[(int)uVar5].nextPresenceCount;
-        } while (iVar15 < iVar9);
+        } while (iVar14 < iVar9);
       }
       s_dwFetchPresenceStore[(int)uVar5].activePresenceCount = iVar9;
       pRVar10->fetched = true;
@@ -1505,14 +1512,14 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
       pRVar10->fetchedTime = iVar9;
     }
     else {
-      BatchFetchPresence(param_1->m_controllerIndex);
+      BatchFetchPresence(task->m_controllerIndex);
       iVar9 = Sys_Milliseconds();
       pRVar10->fetchedTime = iVar9;
     }
   }
   else {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintWarning(0x19,
                      "Demonware presence request returned error: controller %d, code %d, transaction %zu\n"
                     );
@@ -1533,22 +1540,22 @@ void __cdecl GetPresenceComplete(GenericTask *param_1,eTaskManagerTaskState para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl BatchFetchPresence(int param_1)
+void __cdecl BatchFetchPresence(int controllerIndex)
 
 {
   longlong *plVar1;
   undefined8 *puVar2;
-  undefined1 *puVar3;
-  bool bVar4;
-  longlong lVar5;
+  undefined1 *ptr;
+  bool bVar3;
+  longlong lVar4;
   DWServicesAccess *this;
   DWRichPresenceService *this_00;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   TaskManager *this_01;
-  int iVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  int iVar6;
+  char *dest;
+  ulonglong uVar7;
+  uint uVar8;
   undefined1 auStackY_1d58 [32];
   undefined1 local_1d18 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_1cf0;
@@ -1565,51 +1572,52 @@ void __cdecl BatchFetchPresence(int param_1)
   ulonglong local_38;
   undefined8 local_30;
   
-  puVar3 = local_1c70 + 0x18;
+  ptr = local_1c70 + 0x18;
   local_30 = 0x14277054c;
   local_1cb0._0_1_ = -2;
   local_1cb0._1_1_ = -1;
   local_1cb0._2_6_ = 0xffffffffffff;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1d58;
   _eh_vector_vbase_constructor_iterator_
-            (puVar3,0x48,100,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_);
-  uVar10 = 0;
-  if (7 < (uint)param_1) {
+            (ptr,0x48,100,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_);
+  uVar8 = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_dwFetchPresenceStore[param_1].numXuidsToFetch <=
-      s_dwFetchPresenceStore[param_1].nextPresenceCount) {
+  if (s_dwFetchPresenceStore[controllerIndex].numXuidsToFetch <=
+      s_dwFetchPresenceStore[controllerIndex].nextPresenceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x509,
                        ASSERT_TYPE_ASSERT,"(store->nextPresenceCount < store->numXuidsToFetch)","%s"
                       );
   }
-  iVar7 = s_dwFetchPresenceStore[param_1].nextPresenceCount;
-  if (iVar7 < s_dwFetchPresenceStore[param_1].numXuidsToFetch) {
+  iVar6 = s_dwFetchPresenceStore[controllerIndex].nextPresenceCount;
+  if (iVar6 < s_dwFetchPresenceStore[controllerIndex].numXuidsToFetch) {
     do {
-      if (uVar10 == 100) break;
+      if (uVar8 == 100) break;
       local_1cd0 = (bdTaskResult *)
-                   XUID::GetUniversalId(s_dwFetchPresenceStore[param_1].xuidsToFetch + iVar7);
+                   XUID::GetUniversalId
+                             (s_dwFetchPresenceStore[controllerIndex].xuidsToFetch + iVar6);
       bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1ca8,(ulong64 *)&local_1cd0);
-      lVar5 = (longlong)(int)uVar10;
-      uVar10 = uVar10 + 1;
+      lVar4 = (longlong)(int)uVar8;
+      uVar8 = uVar8 + 1;
       bdUserAccountID::operator=
-                ((bdUserAccountID *)(puVar3 + lVar5 * 0x48),(bdUserAccountID *)local_1ca8);
+                ((bdUserAccountID *)(ptr + lVar4 * 0x48),(bdUserAccountID *)local_1ca8);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1c70);
       bdReferencable::~bdReferencable((bdReferencable *)local_1c70);
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < s_dwFetchPresenceStore[param_1].numXuidsToFetch);
-    if (0 < (int)uVar10) {
-      pcVar8 = local_1c38;
-      uVar9 = (ulonglong)uVar10;
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < s_dwFetchPresenceStore[controllerIndex].numXuidsToFetch);
+    if (0 < (int)uVar8) {
+      dest = local_1c38;
+      uVar7 = (ulonglong)uVar8;
       do {
-        Core_strcpy(pcVar8,10,"uno");
-        pcVar8 = pcVar8 + 0x48;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        Core_strcpy(dest,10,"uno");
+        dest = dest + 0x48;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x6ec) < DAT_15607620c) &&
          (_Init_thread_header(&DAT_15607620c), DAT_15607620c == -1)) {
@@ -1631,22 +1639,22 @@ void __cdecl BatchFetchPresence(int param_1)
       local_1cc8.m_localTaskId = 0;
       local_1cc8.m_task = (GenericTask *)0x0;
       this = DWServicesAccess::GetInstance();
-      this_00 = DWServicesAccess::GetRichPresence(this,param_1);
-      bVar6 = DWRichPresenceService::getInfo
-                        (this_00,(bdUserAccountID *)&local_1cd8,(int)puVar3,
-                         (bdGetUsersPresenceResponseV3 *)(ulonglong)uVar10);
-      if (bVar6.m_ptr != (bdRemoteTask *)(local_1d18 + 0x20)) {
+      this_00 = DWServicesAccess::GetRichPresence(this,controllerIndex);
+      bVar5 = DWRichPresenceService::getInfo
+                        (this_00,(bdUserAccountID *)&local_1cd8,(int)ptr,
+                         (bdGetUsersPresenceResponseV3 *)(ulonglong)uVar8);
+      if (bVar5.m_ptr != (bdRemoteTask *)(local_1d18 + 0x20)) {
         if ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_1d18._32_8_ + 8);
-          lVar5 = *plVar1;
+          lVar4 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar5 == 1) && ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0)) {
+          if (((int)lVar4 == 1) && ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0)) {
             (**(code **)*(longlong *)local_1d18._32_8_)(local_1d18._32_8_,1);
           }
         }
-        local_1d18._32_8_ = (bVar6.m_ptr)->_padding_;
+        local_1d18._32_8_ = (bVar5.m_ptr)->_padding_;
         if ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           *(int *)&((bdRemoteTask *)local_1d18._32_8_)->_padding_ =
@@ -1657,30 +1665,30 @@ void __cdecl BatchFetchPresence(int param_1)
       if (local_1cd8 != (undefined8 *)0x0) {
         LOCK();
         puVar2 = local_1cd8 + 1;
-        iVar7 = *(int *)puVar2;
+        iVar6 = *(int *)puVar2;
         *(int *)puVar2 = *(int *)puVar2 + -1;
         UNLOCK();
-        if ((iVar7 == 1) && (local_1cd8 != (undefined8 *)0x0)) {
+        if ((iVar6 == 1) && (local_1cd8 != (undefined8 *)0x0)) {
           (**(code **)*local_1cd8)(local_1cd8,1);
         }
       }
       local_1cf0 = GetPresenceComplete;
-      local_1d18._0_4_ = param_1;
+      local_1d18._0_4_ = controllerIndex;
       if ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0) {
         this_01 = TaskManager::GetInstance();
-        bVar4 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_1d18,&local_1cc8);
-        if (bVar4) {
+        bVar3 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_1d18,&local_1cc8);
+        if (bVar3) {
           Com_Printf(0x19,"Demonware presence requesting presence for controller %d with users:\n");
-          lVar5 = (longlong)(int)uVar10;
-          if (0 < lVar5) {
+          lVar4 = (longlong)(int)uVar8;
+          if (0 < lVar4) {
             do {
               Com_Printf(0x19,"%zu, ");
-              lVar5 = lVar5 + -1;
-            } while (lVar5 != 0);
+              lVar4 = lVar4 + -1;
+            } while (lVar4 != 0);
           }
           Com_Printf(0x19,"\n");
-          iVar7 = Sys_Milliseconds();
-          s_dwFetchPresenceStore[param_1].fetchedTime = iVar7;
+          iVar6 = Sys_Milliseconds();
+          s_dwFetchPresenceStore[controllerIndex].fetchedTime = iVar6;
           s_getTaskId = local_1cc8.m_localTaskId;
         }
       }
@@ -1695,10 +1703,10 @@ void __cdecl BatchFetchPresence(int param_1)
       if ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_1d18._32_8_ + 8);
-        lVar5 = *plVar1;
+        lVar4 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar5 == 1) {
+        if ((int)lVar4 == 1) {
           if ((bdRemoteTask *)local_1d18._32_8_ != (bdRemoteTask *)0x0) {
             (**(code **)*(longlong *)local_1d18._32_8_)(local_1d18._32_8_,1);
           }
@@ -1708,7 +1716,7 @@ void __cdecl BatchFetchPresence(int param_1)
       if ((IAsyncInfo *)local_1d18._24_8_ != (IAsyncInfo *)0x0) {
         (**(code **)((longlong)*(IAsyncInfo *)local_1d18._24_8_ + 0x10))();
       }
-      _eh_vector_destructor_iterator_(puVar3,0x48,100,bdUserAccountID::_vbase_destructor_);
+      _eh_vector_destructor_iterator_(ptr,0x48,100,bdUserAccountID::_vbase_destructor_);
       return;
     }
   }
@@ -1730,7 +1738,7 @@ void __cdecl BatchFetchPresence(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ShouldGetPresence(int param_1)
+bool __cdecl ShouldGetPresence(int controllerIndex)
 
 {
   bool bVar1;
@@ -1747,13 +1755,13 @@ bool __cdecl ShouldGetPresence(int param_1)
                        ASSERT_TYPE_ASSERT,"(dw_presence_get_rate)","%s");
   }
   if (dw_presence_get_delay != (dvar_t *)0x0) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x24d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (s_dwFetchPresenceStore[param_1].fetched == false) {
+    if (s_dwFetchPresenceStore[controllerIndex].fetched == false) {
       iVar4 = (dw_presence_get_delay->current).integer;
       if ((dw_presence_get_rate->current).integer < (dw_presence_get_delay->current).integer) {
         iVar4 = (dw_presence_get_rate->current).integer;
@@ -1765,20 +1773,20 @@ bool __cdecl ShouldGetPresence(int param_1)
     this = TaskManager::GetInstance();
     pTVar3 = TaskManager::FindTaskById(this,s_getTaskId);
     if (pTVar3 == (TaskItem *)0x0) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x274
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                            "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      bVar1 = Live_IsUserSignedInToDemonware(param_1);
-      if (((bVar1) && (bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8), bVar1)) &&
-         (iVar2 = LUI_IsMenuOpenAndVisible(local_res8[0],"SocialMenu"), iVar2 != 0)) {
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
+      if (((bVar1) && (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8), bVar1)
+          ) && (iVar2 = LUI_IsMenuOpenAndVisible(local_res8[0],"SocialMenu"), iVar2 != 0)) {
         this_00 = DWServicesAccess::GetInstance();
-        bVar1 = DWServicesAccess::isReady(this_00,param_1);
+        bVar1 = DWServicesAccess::isReady(this_00,controllerIndex);
         if ((bVar1) &&
-           (iVar2 = Sys_Milliseconds(), iVar4 < iVar2 - s_dwFetchPresenceStore[param_1].fetchedTime)
-           ) {
+           (iVar2 = Sys_Milliseconds(),
+           iVar4 < iVar2 - s_dwFetchPresenceStore[controllerIndex].fetchedTime)) {
           return true;
         }
       }
@@ -1798,7 +1806,7 @@ bool __cdecl ShouldGetPresence(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Social_UpdatePresence(int param_1)
+void __cdecl Social_UpdatePresence(int controllerIndex)
 
 {
   bool bVar1;
@@ -1809,29 +1817,30 @@ void __cdecl Social_UpdatePresence(int param_1)
   
   this = TaskManager::GetInstance();
   pTVar3 = TaskManager::FindTaskById(this,s_setTaskId);
-  if ((pTVar3 == (TaskItem *)0x0) && (bVar1 = Live_IsUserSignedInToDemonware(param_1), bVar1)) {
+  if ((pTVar3 == (TaskItem *)0x0) &&
+     (bVar1 = Live_IsUserSignedInToDemonware(controllerIndex), bVar1)) {
     this_00 = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(this_00,param_1);
+    bVar1 = DWServicesAccess::isReady(this_00,controllerIndex);
     if (bVar1) {
       iVar2 = Sys_Milliseconds();
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x233
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                            "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      if (iVar2 <= s_presenceData[param_1].nextUpdateTimestamp) {
-        if (7 < (uint)param_1) {
+      if (iVar2 <= s_presenceData[controllerIndex].nextUpdateTimestamp) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",
                              0x223,ASSERT_TYPE_ASSERT,
                              "(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                              "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
         }
-        if (iVar2 <= s_presenceData[param_1].lastUpdateTimestamp +
+        if (iVar2 <= s_presenceData[controllerIndex].lastUpdateTimestamp +
                      (dw_presence_put_rate->current).integer) goto LAB_14277485c;
       }
-      SetPresence(param_1);
+      SetPresence(controllerIndex);
     }
     else {
       Com_PrintError(0x19,
@@ -1840,9 +1849,9 @@ void __cdecl Social_UpdatePresence(int param_1)
     }
   }
 LAB_14277485c:
-  bVar1 = ShouldGetPresence(param_1);
-  if ((bVar1) && (bVar1 = GatherPresenceUsers(param_1), bVar1)) {
-    BatchFetchPresence(param_1);
+  bVar1 = ShouldGetPresence(controllerIndex);
+  if ((bVar1) && (bVar1 = GatherPresenceUsers(controllerIndex), bVar1)) {
+    BatchFetchPresence(controllerIndex);
     return;
   }
   return;
@@ -1851,7 +1860,7 @@ LAB_14277485c:
 
 // 1427721A0  GetRemoteUserPresence  (social/social_presence.cpp:1398)
 
-RemoteUserPresenceData * __cdecl GetRemoteUserPresence(int param_1,XUID param_2)
+RemoteUserPresenceData * __cdecl GetRemoteUserPresence(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -1861,11 +1870,11 @@ RemoteUserPresenceData * __cdecl GetRemoteUserPresence(int param_1,XUID param_2)
   int iVar4;
   XUID local_res10;
   
-  local_res10.m_id = param_2.m_id;
+  local_res10.m_id = xuid.m_id;
   this = OnlinePresenceNotifications::GetInstance();
-  pRVar2 = OnlinePresenceNotifications::GetSubscribedUserPresence(this,param_1,local_res10);
+  pRVar2 = OnlinePresenceNotifications::GetSubscribedUserPresence(this,controllerIndex,local_res10);
   if (pRVar2 == (RemoteUserPresenceData *)0x0) {
-    pRVar3 = GetFetchPresenceStore(param_1);
+    pRVar3 = GetFetchPresenceStore(controllerIndex);
     iVar4 = 0;
     if (0 < pRVar3->activePresenceCount) {
       do {
@@ -1884,12 +1893,12 @@ RemoteUserPresenceData * __cdecl GetRemoteUserPresence(int param_1,XUID param_2)
 
 // 142773C10  Social_IsRemotePlayerOnline  (social/social_presence.cpp:1422)
 
-bool __cdecl Social_IsRemotePlayerOnline(int param_1,XUID param_2)
+bool __cdecl Social_IsRemotePlayerOnline(int controllerIndex,XUID userId)
 
 {
   RemoteUserPresenceData *pRVar1;
   
-  pRVar1 = GetRemoteUserPresence(param_1,param_2);
+  pRVar1 = GetRemoteUserPresence(controllerIndex,userId);
   if (pRVar1 == (RemoteUserPresenceData *)0x0) {
     return false;
   }
@@ -1899,12 +1908,12 @@ bool __cdecl Social_IsRemotePlayerOnline(int param_1,XUID param_2)
 
 // 1427734B0  Social_GetPresence  (social/social_presence.cpp:1434)
 
-SocialPresence * __cdecl Social_GetPresence(int param_1,XUID param_2)
+SocialPresence * __cdecl Social_GetPresence(int controllerIndex,XUID userId)
 
 {
   RemoteUserPresenceData *pRVar1;
   
-  pRVar1 = GetRemoteUserPresence(param_1,param_2);
+  pRVar1 = GetRemoteUserPresence(controllerIndex,userId);
   if (pRVar1 != (RemoteUserPresenceData *)0x0) {
     return &pRVar1->presence;
   }
@@ -1914,46 +1923,46 @@ SocialPresence * __cdecl Social_GetPresence(int param_1,XUID param_2)
 
 // 1427734F0  Social_GetPresenceString  (social/social_presence.cpp:1446)
 
-char * __cdecl Social_GetPresenceString(int param_1,XUID param_2,bdUserAccountID *param_3)
+char * __cdecl Social_GetPresenceString(int controllerIndex,XUID userId,bdUserAccountID *ucdId)
 
 {
   ulonglong uVar1;
-  PresencePlatform PVar2;
-  int iVar3;
-  uint uVar4;
-  RemoteUserPresenceData *pRVar5;
-  ulong64 uVar6;
-  char *pcVar7;
+  PresencePlatform platform;
+  int iVar2;
+  uint uVar3;
+  RemoteUserPresenceData *pRVar4;
+  ulong64 uVar5;
+  char *pcVar6;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res10[0].m_id = userId.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x5ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  pRVar5 = GetRemoteUserPresence(param_1,param_2);
-  if (pRVar5 == (RemoteUserPresenceData *)0x0) {
-    pcVar7 = SEH_SafeTranslateString("XBOXLIVE/OFFLINE");
-    return pcVar7;
+  pRVar4 = GetRemoteUserPresence(controllerIndex,userId);
+  if (pRVar4 == (RemoteUserPresenceData *)0x0) {
+    pcVar6 = SEH_SafeTranslateString("XBOXLIVE/OFFLINE");
+    return pcVar6;
   }
-  if ((pRVar5->presence).m_crossTitlePresenceData.online != false) {
-    PVar2 = SocialPresence::GetPlatform(&pRVar5->presence);
+  if ((pRVar4->presence).m_crossTitlePresenceData.online != false) {
+    platform = SocialPresence::GetPlatform(&pRVar4->presence);
     Social_FormatPresenceStatus
-              ((int)(pRVar5->presence).m_context,(int)(pRVar5->presence).m_mapIndex,
-               (int)(pRVar5->presence).m_gametype,PVar2,s_presenceString,0x400);
+              ((int)(pRVar4->presence).m_context,(int)(pRVar4->presence).m_mapIndex,
+               (int)(pRVar4->presence).m_gametype,platform,s_presenceString,0x400);
     return s_presenceString;
   }
-  uVar6 = XUID::ToUint64(local_res10);
-  iVar3 = Sys_Milliseconds();
-  uVar1 = (ulonglong)(longlong)iVar3 / (((ulonglong)((uint)uVar6 & 7) * 5 + 0x96) * 2);
-  uVar4 = (uint)uVar1 & 3;
+  uVar5 = XUID::ToUint64(local_res10);
+  iVar2 = Sys_Milliseconds();
+  uVar1 = (ulonglong)(longlong)iVar2 / (((ulonglong)((uint)uVar5 & 7) * 5 + 0x96) * 2);
+  uVar3 = (uint)uVar1 & 3;
   if ((uVar1 & 3) != 0) {
-    if (uVar4 == 1) {
+    if (uVar3 == 1) {
       return "..";
     }
-    if (uVar4 != 2) {
+    if (uVar3 != 2) {
       return "";
     }
     return ".";
@@ -1964,13 +1973,13 @@ char * __cdecl Social_GetPresenceString(int param_1,XUID param_2,bdUserAccountID
 
 // 142773F50  Social_IsUserOnSamePlatform  (social/social_presence.cpp:1492)
 
-bool __cdecl Social_IsUserOnSamePlatform(int param_1,XUID param_2)
+bool __cdecl Social_IsUserOnSamePlatform(int controllerIndex,XUID xuid)
 
 {
   PresencePlatform PVar1;
   RemoteUserPresenceData *pRVar2;
   
-  pRVar2 = GetRemoteUserPresence(param_1,param_2);
+  pRVar2 = GetRemoteUserPresence(controllerIndex,xuid);
   if ((pRVar2 != (RemoteUserPresenceData *)0x0) &&
      ((pRVar2->presence).m_crossTitlePresenceData.online != false)) {
     PVar1 = SocialPresence::GetPlatform(&pRVar2->presence);
@@ -1984,21 +1993,21 @@ bool __cdecl Social_IsUserOnSamePlatform(int param_1,XUID param_2)
 
 // 142773420  Social_GetPlatformId  (social/social_presence.cpp:1507)
 
-bool __cdecl Social_GetPlatformId(int param_1,XUID param_2,ulong64 *param_3)
+bool __cdecl Social_GetPlatformId(int controllerIndex,XUID dwXuid,ulong64 *platformIdOut)
 
 {
   PresencePlatform PVar1;
   RemoteUserPresenceData *pRVar2;
   
-  pRVar2 = GetRemoteUserPresence(param_1,param_2);
+  pRVar2 = GetRemoteUserPresence(controllerIndex,dwXuid);
   if ((pRVar2 != (RemoteUserPresenceData *)0x0) &&
      ((pRVar2->presence).m_crossTitlePresenceData.online != false)) {
     PVar1 = SocialPresence::GetPlatform(&pRVar2->presence);
     if (PVar1 == PRESENCE_PLATFORM_XBOX_ONE) {
-      pRVar2 = GetRemoteUserPresence(param_1,param_2);
+      pRVar2 = GetRemoteUserPresence(controllerIndex,dwXuid);
       if ((pRVar2 != (RemoteUserPresenceData *)0x0) && (&pRVar2->presence != (SocialPresence *)0x0))
       {
-        *param_3 = (pRVar2->presence).m_crossTitlePresenceData.platformId;
+        *platformIdOut = (pRVar2->presence).m_crossTitlePresenceData.platformId;
         return true;
       }
     }
@@ -2009,7 +2018,7 @@ bool __cdecl Social_GetPlatformId(int param_1,XUID param_2,ulong64 *param_3)
 
 // 142773880  Social_GetXUIDFromPlatformID  (social/social_presence.cpp:1525)
 
-bool __cdecl Social_GetXUIDFromPlatformID(int param_1,ulong64 param_2,XUID *param_3)
+bool __cdecl Social_GetXUIDFromPlatformID(int controllerIndex,ulong64 userId,XUID *xuidOut)
 
 {
   OnlinePresenceNotifications *this;
@@ -2019,19 +2028,19 @@ bool __cdecl Social_GetXUIDFromPlatformID(int param_1,ulong64 param_2,XUID *para
   ulonglong uVar4;
   
   this = OnlinePresenceNotifications::GetInstance();
-  pRVar1 = OnlinePresenceNotifications::GetSubscribedUserPresence(this,param_1,param_2);
+  pRVar1 = OnlinePresenceNotifications::GetSubscribedUserPresence(this,controllerIndex,userId);
   if (pRVar1 != (RemoteUserPresenceData *)0x0) {
-    XUID::operator=(param_3,&pRVar1->xuid);
+    XUID::operator=(xuidOut,&pRVar1->xuid);
     return true;
   }
-  pRVar2 = GetFetchPresenceStore(param_1);
+  pRVar2 = GetFetchPresenceStore(controllerIndex);
   uVar3 = 0;
   if (0 < (longlong)pRVar2->activePresenceCount) {
     pRVar1 = pRVar2->activePresence;
     uVar4 = uVar3;
     do {
-      if ((pRVar1->presence).m_crossTitlePresenceData.platformId == param_2) {
-        XUID::operator=(param_3,&pRVar2->activePresence[(int)uVar4].xuid);
+      if ((pRVar1->presence).m_crossTitlePresenceData.platformId == userId) {
+        XUID::operator=(xuidOut,&pRVar2->activePresence[(int)uVar4].xuid);
         return true;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -2048,7 +2057,7 @@ bool __cdecl Social_GetXUIDFromPlatformID(int param_1,ulong64 param_2,XUID *para
 // global dw_presence_put_delay 14b6bb1d8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb1d8 40 1
 
-void __cdecl PresenceChanged(int param_1)
+void __cdecl PresenceChanged(int controllerIndex)
 
 {
   int iVar1;
@@ -2064,13 +2073,14 @@ void __cdecl PresenceChanged(int param_1)
                        ASSERT_TYPE_ASSERT,"(dw_presence_put_delay)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].nextUpdateTimestamp = (dw_presence_put_delay->current).integer + iVar1;
+  s_presenceData[controllerIndex].nextUpdateTimestamp =
+       (dw_presence_put_delay->current).integer + iVar1;
   Com_Printf(0x19,"Delaying social presence update until %d -- currentTime:%d delay:%d\n");
   return;
 }
@@ -2078,176 +2088,176 @@ void __cdecl PresenceChanged(int param_1)
 
 // 1427746B0  Social_SetWatchingTheatrePresence  (social/social_presence.cpp:1570)
 
-void __cdecl Social_SetWatchingTheatrePresence(int param_1)
+void __cdecl Social_SetWatchingTheatrePresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\t';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\t';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 142774630  Social_SetWatchingCreditsPresence  (social/social_presence.cpp:1579)
 
-void __cdecl Social_SetWatchingCreditsPresence(int param_1)
+void __cdecl Social_SetWatchingCreditsPresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\n';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\n';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 142774250  Social_SetNotPlayingPresence  (social/social_presence.cpp:1588)
 
-void __cdecl Social_SetNotPlayingPresence(int param_1)
+void __cdecl Social_SetNotPlayingPresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\x05';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\x05';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 142774120  Social_SetMainMenuPresence  (social/social_presence.cpp:1597)
 
-void __cdecl Social_SetMainMenuPresence(int param_1)
+void __cdecl Social_SetMainMenuPresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\0';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\0';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 1427740A0  Social_SetLobbyPresence  (social/social_presence.cpp:1606)
 
-void __cdecl Social_SetLobbyPresence(int param_1)
+void __cdecl Social_SetLobbyPresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\x03';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\x03';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 1427742E0  Social_SetPartyPresence  (social/social_presence.cpp:1615)
 
-void __cdecl Social_SetPartyPresence(int param_1)
+void __cdecl Social_SetPartyPresence(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].current.m_context = '\x04';
-  PresenceChanged(param_1);
+  s_presenceData[controllerIndex].current.m_context = '\x04';
+  PresenceChanged(controllerIndex);
   return;
 }
 
 
 // 1427741A0  Social_SetMapPresence  (social/social_presence.cpp:1624)
 
-void __cdecl Social_SetMapPresence(int param_1,int param_2,int param_3)
+void __cdecl Social_SetMapPresence(int controllerIndex,int context,int mapIndex)
 
 {
   schar sVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  sVar1 = truncate_cast<signed_char,int>(param_2);
-  s_presenceData[param_1].current.m_context = sVar1;
-  sVar1 = truncate_cast<signed_char,int>(param_3);
-  s_presenceData[param_1].current.m_mapIndex = sVar1;
+  sVar1 = truncate_cast<signed_char,int>(context);
+  s_presenceData[controllerIndex].current.m_context = sVar1;
+  sVar1 = truncate_cast<signed_char,int>(mapIndex);
+  s_presenceData[controllerIndex].current.m_mapIndex = sVar1;
   return;
 }
 
 
 // 142774010  Social_SetGameTypePresence  (social/social_presence.cpp:1633)
 
-void __cdecl Social_SetGameTypePresence(int param_1,int param_2)
+void __cdecl Social_SetGameTypePresence(int controllerIndex,int gameType)
 
 {
   schar sVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  sVar1 = truncate_cast<signed_char,int>(param_2);
-  s_presenceData[param_1].current.m_gametype = sVar1;
+  sVar1 = truncate_cast<signed_char,int>(gameType);
+  s_presenceData[controllerIndex].current.m_gametype = sVar1;
   return;
 }
 
 
 // 142774560  Social_SetUsingSecondScreenPresence  (social/social_presence.cpp:1641)
 
-void __cdecl Social_SetUsingSecondScreenPresence(int param_1,bool param_2)
+void __cdecl Social_SetUsingSecondScreenPresence(int controllerIndex,bool usingSecondScreen)
 
 {
   schar *psVar1;
   bool bVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = Social_IsUsingSecondScreen(param_1);
-  if (param_2) {
+  bVar2 = Social_IsUsingSecondScreen(controllerIndex);
+  if (usingSecondScreen) {
     if (bVar2) {
       return;
     }
-    psVar1 = &s_presenceData[param_1].current.m_flags;
+    psVar1 = &s_presenceData[controllerIndex].current.m_flags;
     *psVar1 = *psVar1 | 1;
   }
   else {
     if (!bVar2) {
       return;
     }
-    psVar1 = &s_presenceData[param_1].current.m_flags;
+    psVar1 = &s_presenceData[controllerIndex].current.m_flags;
     *psVar1 = *psVar1 & 0xfe;
   }
-  PresenceChanged(param_1);
+  PresenceChanged(controllerIndex);
   return;
 }
 
@@ -2257,7 +2267,7 @@ void __cdecl Social_SetUsingSecondScreenPresence(int param_1,bool param_2)
 // global dw_presence_put_delay 14b6bb1d8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb1d8 40 1
 
-void __cdecl Social_SetNotUsingSecondScreenPresence(int param_1)
+void __cdecl Social_SetNotUsingSecondScreenPresence(int controllerIndex)
 
 {
   int iVar1;
@@ -2273,13 +2283,14 @@ void __cdecl Social_SetNotUsingSecondScreenPresence(int param_1)
                        ASSERT_TYPE_ASSERT,"(dw_presence_put_delay)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_presenceData[param_1].nextUpdateTimestamp = (dw_presence_put_delay->current).integer + iVar1;
+  s_presenceData[controllerIndex].nextUpdateTimestamp =
+       (dw_presence_put_delay->current).integer + iVar1;
   Com_Printf(0x19,"Delaying social presence update until %d -- currentTime:%d delay:%d\n");
   return;
 }
@@ -2287,16 +2298,16 @@ void __cdecl Social_SetNotUsingSecondScreenPresence(int param_1)
 
 // 142773F90  Social_IsUsingSecondScreen  (social/social_presence.cpp:1664)
 
-bool __cdecl Social_IsUsingSecondScreen(int param_1)
+bool __cdecl Social_IsUsingSecondScreen(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return (bool)(s_presenceData[param_1].current.m_flags & 1);
+  return (bool)(s_presenceData[controllerIndex].current.m_flags & 1);
 }
 
 
@@ -2304,72 +2315,73 @@ bool __cdecl Social_IsUsingSecondScreen(int param_1)
 
 bool __cdecl
 Social_IsPresenceJoinable
-          (int param_1,SocialPresence *param_2,bool param_3,char **param_4,char **param_5)
+          (int controllerIndex,SocialPresence *presence,bool isFriend,char **errorString,
+          char **devErrorString)
 
 {
   uint uVar1;
   PresencePlatform PVar2;
   bool bVar3;
   
-  PVar2 = SocialPresence::GetPlatform(param_2);
+  PVar2 = SocialPresence::GetPlatform(presence);
   if (PVar2 == PRESENCE_PLATFORM_NONE) {
-    *param_4 = "ONLINE/CANT_INVITE_NO_PRESENCE";
-    *param_5 = "DW Presence platform NONE";
+    *errorString = "ONLINE/CANT_INVITE_NO_PRESENCE";
+    *devErrorString = "DW Presence platform NONE";
     return false;
   }
-  PVar2 = SocialPresence::GetPlatform(param_2);
+  PVar2 = SocialPresence::GetPlatform(presence);
   if (PVar2 != PRESENCE_PLATFORM_XBOX_ONE) {
-    bVar3 = Live_HasCrossPlayPermissions(param_1);
+    bVar3 = Live_HasCrossPlayPermissions(controllerIndex);
     if (!bVar3) {
-      *param_4 = "ONLINE/LOCAL_USER_CROSSPLAY_PERMISSIONS_MISSING";
+      *errorString = "ONLINE/LOCAL_USER_CROSSPLAY_PERMISSIONS_MISSING";
       return false;
     }
-    if ((param_2->m_flags & 0x10U) != 0) {
-      *param_4 = "ONLINE/REMOTE_USER_CROSSPLAY_PERMISSIONS_MISSING";
+    if ((presence->m_flags & 0x10U) != 0) {
+      *errorString = "ONLINE/REMOTE_USER_CROSSPLAY_PERMISSIONS_MISSING";
       return false;
     }
   }
-  uVar1 = param_2->m_sessionFlags;
+  uVar1 = presence->m_sessionFlags;
   if ((uVar1 & 4) == 0) {
     if ((uVar1 & 1) == 0) {
       if ((uVar1 & 0x40) == 0) {
-        if (((char)uVar1 < '\0') && (bVar3 = LiveStorage_IsPaidUser(param_1), !bVar3)) {
-          *param_4 = "ONLINE/JOIN_DISABLED_USER_IN_F2P_RESTRICTED_AREA";
+        if (((char)uVar1 < '\0') && (bVar3 = LiveStorage_IsPaidUser(controllerIndex), !bVar3)) {
+          *errorString = "ONLINE/JOIN_DISABLED_USER_IN_F2P_RESTRICTED_AREA";
           return false;
         }
-        uVar1 = param_2->m_sessionFlags;
+        uVar1 = presence->m_sessionFlags;
         if ((uVar1 & 0x20) == 0) {
           if ((uVar1 & 2) == 0) {
-            if ((param_3) || ((uVar1 >> 9 & 1) == 0)) {
+            if ((isFriend) || ((uVar1 >> 9 & 1) == 0)) {
               bVar3 = true;
             }
             else {
-              *param_4 = "MENU/JOIN_SESSION_JOINABLE_BY_FRIENDS";
+              *errorString = "MENU/JOIN_SESSION_JOINABLE_BY_FRIENDS";
               bVar3 = false;
             }
           }
           else {
-            *param_4 = "MENU/JOIN_SESSION_INVITE_ONLY";
+            *errorString = "MENU/JOIN_SESSION_INVITE_ONLY";
             bVar3 = false;
           }
         }
         else {
-          *param_4 = "MENU/JOIN_SESSION_CLOSED";
+          *errorString = "MENU/JOIN_SESSION_CLOSED";
           bVar3 = false;
         }
       }
       else {
-        *param_4 = "ONLINE/PLAYLIST_JOIN_DISABLED";
+        *errorString = "ONLINE/PLAYLIST_JOIN_DISABLED";
         bVar3 = false;
       }
     }
     else {
-      *param_4 = "XBOXLIVE/JOIN_FULL_GAME";
+      *errorString = "XBOXLIVE/JOIN_FULL_GAME";
       bVar3 = false;
     }
   }
   else {
-    *param_4 = "MENU/JOIN_SESSION_INVALID";
+    *errorString = "MENU/JOIN_SESSION_INVALID";
     bVar3 = false;
   }
   return bVar3;
@@ -2379,7 +2391,8 @@ Social_IsPresenceJoinable
 // 142773DB0  Social_IsUserJoinable  (social/social_presence.cpp:1807)
 
 bool __cdecl
-Social_IsUserJoinable(int param_1,XUID param_2,bool param_3,char **param_4,char **param_5)
+Social_IsUserJoinable
+          (int controllerIndex,XUID xuid,bool isFriend,char **errorString,char **devErrorString)
 
 {
   SocialPresence *this;
@@ -2389,7 +2402,7 @@ Social_IsUserJoinable(int param_1,XUID param_2,bool param_3,char **param_4,char 
   RemoteUserPresenceData *pRVar4;
   char *pcVar5;
   
-  pRVar4 = GetRemoteUserPresence(param_1,param_2);
+  pRVar4 = GetRemoteUserPresence(controllerIndex,xuid);
   if ((pRVar4 == (RemoteUserPresenceData *)0x0) ||
      (this = &pRVar4->presence, this == (SocialPresence *)0x0)) {
     pcVar5 = "DW Presence not available";
@@ -2399,52 +2412,52 @@ Social_IsUserJoinable(int param_1,XUID param_2,bool param_3,char **param_4,char 
     if (PVar2 != PRESENCE_PLATFORM_NONE) {
       PVar2 = SocialPresence::GetPlatform(this);
       if (PVar2 != PRESENCE_PLATFORM_XBOX_ONE) {
-        bVar3 = Live_HasCrossPlayPermissions(param_1);
+        bVar3 = Live_HasCrossPlayPermissions(controllerIndex);
         if (!bVar3) {
-          *param_4 = "ONLINE/LOCAL_USER_CROSSPLAY_PERMISSIONS_MISSING";
+          *errorString = "ONLINE/LOCAL_USER_CROSSPLAY_PERMISSIONS_MISSING";
           return false;
         }
         if (((pRVar4->presence).m_flags & 0x10U) != 0) {
-          *param_4 = "ONLINE/REMOTE_USER_CROSSPLAY_PERMISSIONS_MISSING";
+          *errorString = "ONLINE/REMOTE_USER_CROSSPLAY_PERMISSIONS_MISSING";
           return false;
         }
       }
       uVar1 = (pRVar4->presence).m_sessionFlags;
       if ((uVar1 & 4) != 0) {
-        *param_4 = "MENU/JOIN_SESSION_INVALID";
+        *errorString = "MENU/JOIN_SESSION_INVALID";
         return false;
       }
       if ((uVar1 & 1) != 0) {
-        *param_4 = "XBOXLIVE/JOIN_FULL_GAME";
+        *errorString = "XBOXLIVE/JOIN_FULL_GAME";
         return false;
       }
       if ((uVar1 & 0x40) != 0) {
-        *param_4 = "ONLINE/PLAYLIST_JOIN_DISABLED";
+        *errorString = "ONLINE/PLAYLIST_JOIN_DISABLED";
         return false;
       }
-      if (((char)uVar1 < '\0') && (bVar3 = LiveStorage_IsPaidUser(param_1), !bVar3)) {
-        *param_4 = "ONLINE/JOIN_DISABLED_USER_IN_F2P_RESTRICTED_AREA";
+      if (((char)uVar1 < '\0') && (bVar3 = LiveStorage_IsPaidUser(controllerIndex), !bVar3)) {
+        *errorString = "ONLINE/JOIN_DISABLED_USER_IN_F2P_RESTRICTED_AREA";
         return false;
       }
       uVar1 = (pRVar4->presence).m_sessionFlags;
       if ((uVar1 & 0x20) != 0) {
-        *param_4 = "MENU/JOIN_SESSION_CLOSED";
+        *errorString = "MENU/JOIN_SESSION_CLOSED";
         return false;
       }
       if ((uVar1 & 2) != 0) {
-        *param_4 = "MENU/JOIN_SESSION_INVITE_ONLY";
+        *errorString = "MENU/JOIN_SESSION_INVITE_ONLY";
         return false;
       }
-      if ((!param_3) && ((uVar1 >> 9 & 1) != 0)) {
-        *param_4 = "MENU/JOIN_SESSION_JOINABLE_BY_FRIENDS";
+      if ((!isFriend) && ((uVar1 >> 9 & 1) != 0)) {
+        *errorString = "MENU/JOIN_SESSION_JOINABLE_BY_FRIENDS";
         return false;
       }
       return true;
     }
     pcVar5 = "DW Presence platform NONE";
   }
-  *param_4 = "ONLINE/CANT_INVITE_NO_PRESENCE";
-  *param_5 = pcVar5;
+  *errorString = "ONLINE/CANT_INVITE_NO_PRESENCE";
+  *devErrorString = pcVar5;
   return false;
 }
 
@@ -2456,7 +2469,8 @@ Social_IsUserJoinable(int param_1,XUID param_2,bool param_3,char **param_4,char 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Social_IsUserInvitable(int param_1,XUID param_2,char **param_3,char **param_4)
+bool __cdecl
+Social_IsUserInvitable(int controllerIndex,XUID xuid,char **errorString,char **devErrorString)
 
 {
   SocialPresence *this;
@@ -2464,28 +2478,29 @@ bool __cdecl Social_IsUserInvitable(int param_1,XUID param_2,char **param_3,char
   bool bVar2;
   RemoteUserPresenceData *pRVar3;
   char *pcVar4;
-  PartyData *pPVar5;
+  PartyData *party;
   
-  pRVar3 = GetRemoteUserPresence(param_1,param_2);
+  pRVar3 = GetRemoteUserPresence(controllerIndex,xuid);
   if ((pRVar3 == (RemoteUserPresenceData *)0x0) ||
      (this = &pRVar3->presence, this == (SocialPresence *)0x0)) {
-    *param_3 = "ONLINE/CANT_INVITE_NO_PRESENCE";
+    *errorString = "ONLINE/CANT_INVITE_NO_PRESENCE";
     return false;
   }
   PVar1 = SocialPresence::GetPlatform(this);
   if (PVar1 == PRESENCE_PLATFORM_NONE) {
-    *param_3 = "ONLINE/CANT_INVITE_NO_PRESENCE";
-    *param_4 = "DW Presence platform NONE";
+    *errorString = "ONLINE/CANT_INVITE_NO_PRESENCE";
+    *devErrorString = "DW Presence platform NONE";
     return false;
   }
   PVar1 = SocialPresence::GetPlatform(this);
   bVar2 = Live_HasOnlineServicesAndRequirementsToInvite
-                    (param_1,param_3,param_4,PVar1 == PRESENCE_PLATFORM_XBOX_ONE);
+                    (controllerIndex,errorString,devErrorString,PVar1 == PRESENCE_PLATFORM_XBOX_ONE)
+  ;
   if (!bVar2) {
     return false;
   }
   if (PVar1 != PRESENCE_PLATFORM_XBOX_ONE) {
-    bVar2 = Live_HasCrossPlayPermissions(param_1);
+    bVar2 = Live_HasCrossPlayPermissions(controllerIndex);
     if (!bVar2) {
       pcVar4 = "ONLINE/LOCAL_USER_CROSSPLAY_PERMISSIONS_MISSING";
       goto LAB_142773ce8;
@@ -2499,8 +2514,8 @@ bool __cdecl Social_IsUserInvitable(int param_1,XUID param_2,char **param_3,char
     if (((pRVar3->presence).m_sessionFlags & 0x100) == 0) {
       return true;
     }
-    pPVar5 = Party_GetActiveParty();
-    bVar2 = Party_GetPartyRestrictsF2PUsersFlag(pPVar5);
+    party = Party_GetActiveParty();
+    bVar2 = Party_GetPartyRestrictsF2PUsersFlag(party);
     if (!bVar2) {
       return true;
     }
@@ -2510,44 +2525,44 @@ bool __cdecl Social_IsUserInvitable(int param_1,XUID param_2,char **param_3,char
     pcVar4 = "ONLINE/CANT_INVITE_PLATFORM_PERMISSIONS";
   }
 LAB_142773ce8:
-  *param_3 = pcVar4;
+  *errorString = pcVar4;
   return false;
 }
 
 
 // 1427748E0  Social_havePlatformPermissionsToBeInvited  (social/social_presence.cpp:1912)
 
-bool __cdecl Social_havePlatformPermissionsToBeInvited(SocialPresence *param_1)
+bool __cdecl Social_havePlatformPermissionsToBeInvited(SocialPresence *presence)
 
 {
-  return (bool)(~((byte)param_1->m_flags >> 3) & 1);
+  return (bool)(~((byte)presence->m_flags >> 3) & 1);
 }
 
 
 // 142773990  Social_HavePlatformPermissionsToChat  (social/social_presence.cpp:1923)
 
-bool __cdecl Social_HavePlatformPermissionsToChat(SocialPresence *param_1)
+bool __cdecl Social_HavePlatformPermissionsToChat(SocialPresence *presence)
 
 {
-  return (bool)(~((byte)param_1->m_flags >> 1) & 1);
+  return (bool)(~((byte)presence->m_flags >> 1) & 1);
 }
 
 
 // 1427739B0  Social_HavePlatformPermissionsToShareUGC  (social/social_presence.cpp:1934)
 
-bool __cdecl Social_HavePlatformPermissionsToShareUGC(SocialPresence *param_1)
+bool __cdecl Social_HavePlatformPermissionsToShareUGC(SocialPresence *presence)
 
 {
-  return (bool)(~((byte)param_1->m_flags >> 2) & 1);
+  return (bool)(~((byte)presence->m_flags >> 2) & 1);
 }
 
 
 // 1427739A0  Social_HavePlatformPermissionsToCrossplay  (social/social_presence.cpp:1945)
 
-bool __cdecl Social_HavePlatformPermissionsToCrossplay(SocialPresence *param_1)
+bool __cdecl Social_HavePlatformPermissionsToCrossplay(SocialPresence *presence)
 
 {
-  return (bool)(~((byte)param_1->m_flags >> 4) & 1);
+  return (bool)(~((byte)presence->m_flags >> 4) & 1);
 }
 
 
@@ -2555,62 +2570,62 @@ bool __cdecl Social_HavePlatformPermissionsToCrossplay(SocialPresence *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Social_SetPresenceContextForAllActiveClients(int param_1)
+void __cdecl Social_SetPresenceContextForAllActiveClients(int presenceContext)
 
 {
   bool bVar1;
-  uint uVar2;
-  LocalClientNum_t LVar3;
+  uint controllerIndex;
+  LocalClientNum_t clientNum;
   
-  LVar3 = LOCAL_CLIENT_0;
+  clientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_Mgr_IsClientActive(LVar3);
+    bVar1 = CL_Mgr_IsClientActive(clientNum);
     if (bVar1) {
-      uVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-      if (param_1 == 0) {
-        Live_SetMainMenuPresence(uVar2);
-        if (7 < uVar2) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+      if (presenceContext == 0) {
+        Live_SetMainMenuPresence(controllerIndex);
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",
                              0x213,ASSERT_TYPE_ASSERT,
                              "(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                              "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
         }
-        s_presenceData[(int)uVar2].current.m_context = '\0';
+        s_presenceData[(int)controllerIndex].current.m_context = '\0';
       }
-      else if (param_1 == 3) {
-        Live_SetLobbyPresence(uVar2);
-        if (7 < uVar2) {
+      else if (presenceContext == 3) {
+        Live_SetLobbyPresence(controllerIndex);
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",
                              0x213,ASSERT_TYPE_ASSERT,
                              "(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                              "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
         }
-        s_presenceData[(int)uVar2].current.m_context = '\x03';
+        s_presenceData[(int)controllerIndex].current.m_context = '\x03';
       }
       else {
-        if (param_1 != 4) {
+        if (presenceContext != 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",
                              0x7c8,ASSERT_TYPE_ASSERT,"",
                              "Live_SetPresenceContextForAllActiveClients called with unsupported presence context"
                             );
         }
-        Live_SetPartyPresence(uVar2);
-        if (7 < uVar2) {
+        Live_SetPartyPresence(controllerIndex);
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\social\\social_presence.cpp",
                              0x213,ASSERT_TYPE_ASSERT,
                              "(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                              "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
         }
-        s_presenceData[(int)uVar2].current.m_context = '\x04';
+        s_presenceData[(int)controllerIndex].current.m_context = '\x04';
       }
-      PresenceChanged(uVar2);
+      PresenceChanged(controllerIndex);
     }
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar3) {
+    clientNum = clientNum + LOCAL_CLIENT_1;
+    if (1 < (int)clientNum) {
       return;
     }
   } while( true );
@@ -2623,7 +2638,8 @@ void __cdecl Social_SetPresenceContextForAllActiveClients(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Social_GetReleventPresenceInfo(bdUserPresenceV3 *param_1,bdUserPresenceInfoV3 *param_2)
+void __cdecl
+Social_GetReleventPresenceInfo(bdUserPresenceV3 *userPresence,bdUserPresenceInfoV3 *outPresenceInfo)
 
 {
   uint uVar1;
@@ -2639,17 +2655,17 @@ void __cdecl Social_GetReleventPresenceInfo(bdUserPresenceV3 *param_1,bdUserPres
   
   local_2e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_308;
-  bdUserPresenceInfoV3::setOnline(param_2,false);
-  uVar1 = bdUserPresenceV3::getNumPresences(param_1);
+  bdUserPresenceInfoV3::setOnline(outPresenceInfo,false);
+  uVar1 = bdUserPresenceV3::getNumPresences(userPresence);
   if (uVar1 != 0) {
-    pbVar5 = bdUserPresenceV3::getPresence(param_1,0);
-    bdUserPresenceInfoV3::operator=(param_2,pbVar5);
+    pbVar5 = bdUserPresenceV3::getPresence(userPresence,0);
+    bdUserPresenceInfoV3::operator=(outPresenceInfo,pbVar5);
     this = DWServicesAccess::GetInstance();
     uVar2 = DWServicesAccess::GetTitleID(this);
-    uVar3 = bdUserPresenceInfoV3::getTitleID(param_2);
+    uVar3 = bdUserPresenceInfoV3::getTitleID(outPresenceInfo);
     if ((uVar3 != uVar2) && (uVar3 = 0, uVar1 != 0)) {
       do {
-        pbVar5 = bdUserPresenceV3::getPresence(param_1,uVar3);
+        pbVar5 = bdUserPresenceV3::getPresence(userPresence,uVar3);
         local_2d8.m_online = pbVar5->m_online;
         local_2d8.m_platform.m_hasValue = (pbVar5->m_platform).m_hasValue;
         local_2d8.m_platform.m_value.m_buffer._0_8_ =
@@ -2669,7 +2685,7 @@ void __cdecl Social_GetReleventPresenceInfo(bdUserPresenceV3 *param_1,bdUserPres
         local_2d8.m_updateTime.m_value = (pbVar5->m_updateTime).m_value;
         uVar4 = bdUserPresenceInfoV3::getTitleID(&local_2d8);
         if (uVar4 == uVar2) {
-          bdUserPresenceInfoV3::operator=(param_2,&local_2d8);
+          bdUserPresenceInfoV3::operator=(outPresenceInfo,&local_2d8);
           bdUserPresenceInfoV3::~bdUserPresenceInfoV3(&local_2d8);
           return;
         }
@@ -2744,37 +2760,36 @@ RemoteUserPresenceData::RemoteUserPresenceData(RemoteUserPresenceData *this)
 // 142770430  operator=  (line unknown)
 
 bdUserPresenceInfoV3 * __thiscall
-bdUserPresenceInfoV3::operator=(bdUserPresenceInfoV3 *this,bdUserPresenceInfoV3 *param_1)
+bdUserPresenceInfoV3::operator=(bdUserPresenceInfoV3 *this,bdUserPresenceInfoV3 *__that)
 
 {
   undefined8 uVar1;
   
-  this->m_online = param_1->m_online;
-  if (&this->m_platform != &param_1->m_platform) {
-    (this->m_platform).m_hasValue = (param_1->m_platform).m_hasValue;
-    uVar1 = *(undefined8 *)((param_1->m_platform).m_value.m_buffer + 8);
+  this->m_online = __that->m_online;
+  if (&this->m_platform != &__that->m_platform) {
+    (this->m_platform).m_hasValue = (__that->m_platform).m_hasValue;
+    uVar1 = *(undefined8 *)((__that->m_platform).m_value.m_buffer + 8);
     *(undefined8 *)(this->m_platform).m_value.m_buffer =
-         *(undefined8 *)(param_1->m_platform).m_value.m_buffer;
+         *(undefined8 *)(__that->m_platform).m_value.m_buffer;
     *(undefined8 *)((this->m_platform).m_value.m_buffer + 8) = uVar1;
-    (this->m_platform).m_value.m_buffer[0x10] = (param_1->m_platform).m_value.m_buffer[0x10];
+    (this->m_platform).m_value.m_buffer[0x10] = (__that->m_platform).m_value.m_buffer[0x10];
   }
-  bdStructOptionalObject<bdLocalizationToken>::operator=(&this->m_titleToken,&param_1->m_titleToken)
-  ;
+  bdStructOptionalObject<bdLocalizationToken>::operator=(&this->m_titleToken,&__that->m_titleToken);
   bdStructOptionalObject<bdLocalizationToken>::operator=
-            (&this->m_presenceToken,&param_1->m_presenceToken);
-  if (&this->m_titleID != &param_1->m_titleID) {
-    (this->m_titleID).m_hasValue = (param_1->m_titleID).m_hasValue;
-    (this->m_titleID).m_value = (param_1->m_titleID).m_value;
+            (&this->m_presenceToken,&__that->m_presenceToken);
+  if (&this->m_titleID != &__that->m_titleID) {
+    (this->m_titleID).m_hasValue = (__that->m_titleID).m_hasValue;
+    (this->m_titleID).m_value = (__that->m_titleID).m_value;
   }
-  if (&this->m_data != &param_1->m_data) {
-    (this->m_data).m_hasValue = (param_1->m_data).m_hasValue;
+  if (&this->m_data != &__that->m_data) {
+    (this->m_data).m_hasValue = (__that->m_data).m_hasValue;
     bdCrossPlatformUserMetadata::operator=
               ((bdCrossPlatformUserMetadata *)&(this->m_data).m_value,
-               (bdCrossPlatformUserMetadata *)&(param_1->m_data).m_value);
+               (bdCrossPlatformUserMetadata *)&(__that->m_data).m_value);
   }
-  if (&this->m_updateTime != &param_1->m_updateTime) {
-    (this->m_updateTime).m_hasValue = (param_1->m_updateTime).m_hasValue;
-    (this->m_updateTime).m_value = (param_1->m_updateTime).m_value;
+  if (&this->m_updateTime != &__that->m_updateTime) {
+    (this->m_updateTime).m_hasValue = (__that->m_updateTime).m_hasValue;
+    (this->m_updateTime).m_value = (__that->m_updateTime).m_value;
   }
   return this;
 }

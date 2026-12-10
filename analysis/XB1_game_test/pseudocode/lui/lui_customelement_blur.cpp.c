@@ -11,22 +11,22 @@
 
 void __cdecl
 LUIElement_Blur_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   
-  LUI_Render_PushBlur((param_2->currentAnimationState).field7_0x48.userData);
-  bVar1 = LUIElement_IsImageLike(param_2);
+  LUI_Render_PushBlur((element->currentAnimationState).field7_0x48.userData);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_blur.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
   LUI_Render_ImageFill
-            (param_1,param_2,param_5,param_6,param_7,param_4,
-             (param_2->field36_0x110).imageData.image,param_8);
+            (localClientNum,element,red,green,blue,alpha,(element->field36_0x110).imageData.image,
+             luaVM);
   LUI_Render_PopBlur();
   return;
 }
@@ -54,31 +54,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupBlur__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupBlur(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupBlur(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
+  LUIElement *element;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
-  LUI_LUIElement_SetupUIBaseImage(pLVar2,LUIElement_Blur_Render);
-  (pLVar2->currentAnimationState).field7_0x48.userDataInt = 0x3f000000;
-  iVar1 = lua_gettop(param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  LUI_LUIElement_SetupUIBaseImage(element,LUIElement_Blur_Render);
+  (element->currentAnimationState).field7_0x48.userDataInt = 0x3f000000;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_DevGuiFrame(LocalClientNum_t param_1)
+void __cdecl CL_DevGuiFrame(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -43,7 +43,7 @@ void __cdecl CL_DevGuiFrame(LocalClientNum_t param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_CreateDevGui(int param_1,char *param_2,char *param_3)
+void __cdecl CL_CreateDevGui(int fsMenuEntries,char *modeCfg,char *mapsCfg)
 
 {
   int iVar1;
@@ -80,7 +80,7 @@ void __cdecl CL_CreateDevGui(int param_1,char *param_2,char *param_3)
     s_cmd_superUser_textArray[0].cmdsize = s_cmd_superUser_textArray[0].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
-  if (param_2 != (char *)0x0) {
+  if (modeCfg != (char *)0x0) {
     Com_sprintf(local_58,0x40,"exec %s");
     Sys_EnterCriticalSection(CRITSECT_CBUF);
     uVar6 = 0xffffffffffffffff;
@@ -110,7 +110,7 @@ void __cdecl CL_CreateDevGui(int param_1,char *param_2,char *param_3)
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
   }
-  if (param_3 != (char *)0x0) {
+  if (mapsCfg != (char *)0x0) {
     Com_sprintf(local_58,0x40,"exec %s");
     Sys_EnterCriticalSection(CRITSECT_CBUF);
     uVar6 = 0xffffffffffffffff;

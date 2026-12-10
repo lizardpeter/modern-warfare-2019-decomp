@@ -18,29 +18,29 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-overlappedTask * __cdecl TaskManager_GetTaskSetListFromSet(OverlappedTaskSet *param_1)
+overlappedTask * __cdecl TaskManager_GetTaskSetListFromSet(OverlappedTaskSet *taskSet)
 
 {
-  if (param_1->registeredIndex == 0) {
+  if (taskSet->registeredIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(taskSet->registeredIndex != 0)","%s");
   }
-  if (taskManagerGlob.constructedTaskSets[param_1->registeredIndex - 1] != param_1) {
+  if (taskManagerGlob.constructedTaskSets[taskSet->registeredIndex - 1] != taskSet) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x22,
                        ASSERT_TYPE_ASSERT,
                        "(taskManagerGlob.constructedTaskSets[taskSet->registeredIndex - 1] == taskSet)"
                        ,"%s");
   }
-  if (taskManagerGlob.constructedTaskSetNames[param_1->registeredIndex - 1] == (char *)0x0) {
+  if (taskManagerGlob.constructedTaskSetNames[taskSet->registeredIndex - 1] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x23,
                        ASSERT_TYPE_ASSERT,
                        "(taskManagerGlob.constructedTaskSetNames[taskSet->registeredIndex - 1])",
                        "%s");
   }
-  return param_1->tasks;
+  return taskSet->tasks;
 }
 
 
@@ -48,49 +48,50 @@ overlappedTask * __cdecl TaskManager_GetTaskSetListFromSet(OverlappedTaskSet *pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl TaskManager_ClearOverlappedTasksForController(overlappedTask *param_1,int param_2)
+void __cdecl
+TaskManager_ClearOverlappedTasksForController(overlappedTask *overlappedTasks,int controllerIndex)
 
 {
+  OverlappedTaskSet *task;
   OverlappedTaskSet *pOVar1;
-  OverlappedTaskSet *pOVar2;
-  uchar *puVar3;
-  longlong lVar4;
+  uchar *puVar2;
+  longlong lVar3;
   
-  puVar3 = &param_1->taskSetIndex;
-  lVar4 = 0x20;
+  puVar2 = &overlappedTasks->taskSetIndex;
+  lVar3 = 0x20;
   do {
-    if ((uint)puVar3[-1] == param_2) {
-      pOVar1 = (OverlappedTaskSet *)(puVar3 + -0x1e);
-      if (pOVar1 == (OverlappedTaskSet *)0x0) {
+    if ((uint)puVar2[-1] == controllerIndex) {
+      task = (OverlappedTaskSet *)(puVar2 + -0x1e);
+      if (task == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x139,
                            ASSERT_TYPE_ASSERT,"(task)","%s");
       }
-      if (*puVar3 == 0) {
+      if (*puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",300,
                            ASSERT_TYPE_ASSERT,"(taskSetIndex)","%s");
       }
-      pOVar2 = taskManagerGlob.constructedTaskSets[(ulonglong)*puVar3 - 1];
-      if (pOVar2 == (OverlappedTaskSet *)0x0) {
+      pOVar1 = taskManagerGlob.constructedTaskSets[(ulonglong)*puVar2 - 1];
+      if (pOVar1 == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x12e,
                            ASSERT_TYPE_ASSERT,"(taskSet)","%s");
       }
-      if ((pOVar1 < pOVar2->tasks) || (pOVar2 + 1 <= pOVar1)) {
+      if ((task < pOVar1->tasks) || (pOVar1 + 1 <= task)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x131,
                            ASSERT_TYPE_ASSERT,"(task >= taskSetBegin && task < taskSetEnd)","%s");
       }
-      dwClearTask((overlappedTask *)pOVar1);
-      puVar3[-2] = false;
-      *(void **)(puVar3 + 2) = (void *)0x0;
-      (((taskShim *)(puVar3 + -0x16))->remoteTask).m_ptr = (bdRemoteTask *)0x0;
-      *(undefined8 *)(puVar3 + -0xe) = 0;
+      dwClearTask((overlappedTask *)task);
+      puVar2[-2] = false;
+      *(void **)(puVar2 + 2) = (void *)0x0;
+      (((taskShim *)(puVar2 + -0x16))->remoteTask).m_ptr = (bdRemoteTask *)0x0;
+      *(undefined8 *)(puVar2 + -0xe) = 0;
     }
-    puVar3 = puVar3 + 0x28;
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
+    puVar2 = puVar2 + 0x28;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       return;
     }
   } while( true );
@@ -102,51 +103,51 @@ void __cdecl TaskManager_ClearOverlappedTasksForController(overlappedTask *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl TaskManager_ConstructTaskSet(OverlappedTaskSet *param_1,char *param_2)
+void __cdecl TaskManager_ConstructTaskSet(OverlappedTaskSet *taskSet,char *name)
 
 {
   byte bVar1;
   OverlappedTaskSet **ppOVar2;
-  overlappedTask *poVar3;
-  uint uVar4;
-  longlong lVar5;
-  uchar *puVar6;
-  longlong lVar7;
+  overlappedTask *task;
+  uint uVar3;
+  longlong lVar4;
+  uchar *puVar5;
+  longlong lVar6;
   
-  if (param_1->registeredIndex != 0) {
+  if (taskSet->registeredIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"( ( taskSet->registeredIndex == 0 ) )",
                        "( taskSet->registeredIndex ) = %i");
   }
   ppOVar2 = taskManagerGlob.constructedTaskSets;
-  uVar4 = 0;
+  uVar3 = 0;
   do {
     if (*ppOVar2 == (OverlappedTaskSet *)0x0) {
-      puVar6 = &param_1->tasks[0].taskSetIndex;
-      param_1->registeredIndex = uVar4 + 1;
-      taskManagerGlob.constructedTaskSets[(int)uVar4] = param_1;
-      taskManagerGlob.constructedTaskSetNames[(int)uVar4] = param_2;
-      lVar7 = 0x20;
-      lVar5 = 0x20;
+      puVar5 = &taskSet->tasks[0].taskSetIndex;
+      taskSet->registeredIndex = uVar3 + 1;
+      taskManagerGlob.constructedTaskSets[(int)uVar3] = taskSet;
+      taskManagerGlob.constructedTaskSetNames[(int)uVar3] = name;
+      lVar6 = 0x20;
+      lVar4 = 0x20;
       while( true ) {
-        if (param_1->registeredIndex == 0) {
+        if (taskSet->registeredIndex == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x6b,
                              ASSERT_TYPE_ASSERT,"(taskSet->registeredIndex)","%s");
         }
-        bVar1 = (byte)param_1->registeredIndex;
-        *puVar6 = bVar1;
-        if ((uint)bVar1 != param_1->registeredIndex) break;
-        puVar6 = puVar6 + 0x28;
-        lVar5 = lVar5 + -1;
-        if (lVar5 == 0) {
-          poVar3 = TaskManager_GetTaskSetListFromSet(param_1);
+        bVar1 = (byte)taskSet->registeredIndex;
+        *puVar5 = bVar1;
+        if ((uint)bVar1 != taskSet->registeredIndex) break;
+        puVar5 = puVar5 + 0x28;
+        lVar4 = lVar4 + -1;
+        if (lVar4 == 0) {
+          task = TaskManager_GetTaskSetListFromSet(taskSet);
           do {
-            TaskManager_ClearTask(poVar3);
-            poVar3 = poVar3 + 1;
-            lVar7 = lVar7 + -1;
-          } while (lVar7 != 0);
+            TaskManager_ClearTask(task);
+            task = task + 1;
+            lVar6 = lVar6 + -1;
+          } while (lVar6 != 0);
           taskManagerGlob.constructedTaskSetCount = taskManagerGlob.constructedTaskSetCount + 1;
           return;
         }
@@ -158,7 +159,7 @@ void __cdecl TaskManager_ConstructTaskSet(OverlappedTaskSet *param_1,char *param
                          "( taskSet->registeredIndex ) = %i");
     }
     ppOVar2 = ppOVar2 + 1;
-    uVar4 = uVar4 + 1;
+    uVar3 = uVar3 + 1;
   } while (ppOVar2 != (OverlappedTaskSet **)taskManagerGlob.constructedTaskSetNames);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x79,
@@ -170,26 +171,26 @@ void __cdecl TaskManager_ConstructTaskSet(OverlappedTaskSet *param_1,char *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl TaskManager_CancelTask(overlappedTask *param_1)
+bool __cdecl TaskManager_CancelTask(overlappedTask *task)
 
 {
   bdRemoteTask *pbVar1;
   
-  if (param_1->subsystem != TASKSUBSYSTEM_NATIVE) {
+  if (task->subsystem != TASKSUBSYSTEM_NATIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"","Unknown task subsystem type %i");
   }
-  pbVar1 = (param_1->u).remoteTask.m_ptr;
+  pbVar1 = (task->u).remoteTask.m_ptr;
   if (pbVar1 != (bdRemoteTask *)0x0) {
     if ((int)pbVar1->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x86,
                          ASSERT_TYPE_ASSERT,"(task->u.remoteTask->getRefCount() != 0)","%s");
     }
-    bdRemoteTask::cancelTask((param_1->u).remoteTask.m_ptr);
+    bdRemoteTask::cancelTask((task->u).remoteTask.m_ptr);
   }
-  TaskManager_ClearTask(param_1);
+  TaskManager_ClearTask(task);
   return true;
 }
 
@@ -198,7 +199,7 @@ bool __cdecl TaskManager_CancelTask(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl TaskManager_CancelTasks(OverlappedTaskSet *param_1,int param_2)
+int __cdecl TaskManager_CancelTasks(OverlappedTaskSet *taskSet,int type)
 
 {
   bool bVar1;
@@ -207,15 +208,15 @@ int __cdecl TaskManager_CancelTasks(OverlappedTaskSet *param_1,int param_2)
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (OverlappedTaskSet *)0x0) {
+  if (taskSet == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"(taskSet)","%s");
   }
-  poVar2 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar2 = TaskManager_GetTaskSetListFromSet(taskSet);
   uVar5 = 0;
   piVar3 = &poVar2->type;
-  while (((*(bool *)(piVar3 + 1) == false || (*piVar3 != param_2)) ||
+  while (((*(bool *)(piVar3 + 1) == false || (*piVar3 != type)) ||
          (bVar1 = TaskManager_CancelTask(poVar2 + uVar5), bVar1))) {
     uVar4 = (int)uVar5 + 1;
     uVar5 = (ulonglong)uVar4;
@@ -232,31 +233,31 @@ int __cdecl TaskManager_CancelTasks(OverlappedTaskSet *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl TaskManager_CancelTasksAndFireCallbacks(OverlappedTaskSet *param_1,int param_2)
+int __cdecl TaskManager_CancelTasksAndFireCallbacks(OverlappedTaskSet *taskSet,int type)
 
 {
   bool bVar1;
-  overlappedTask *poVar2;
-  uint uVar3;
+  overlappedTask *task;
+  uint uVar2;
   
-  if (param_1 == (OverlappedTaskSet *)0x0) {
+  if (taskSet == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(taskSet)","%s");
   }
-  poVar2 = TaskManager_GetTaskSetListFromSet(param_1);
-  uVar3 = 0;
+  task = TaskManager_GetTaskSetListFromSet(taskSet);
+  uVar2 = 0;
   do {
-    if ((poVar2->active != false) && (poVar2->type == param_2)) {
-      LiveStorage_Task_FailureCallback(poVar2,param_2);
-      bVar1 = TaskManager_CancelTask(poVar2);
+    if ((task->active != false) && (task->type == type)) {
+      LiveStorage_Task_FailureCallback(task,type);
+      bVar1 = TaskManager_CancelTask(task);
       if (!bVar1) {
         return 0;
       }
     }
-    uVar3 = uVar3 + 1;
-    poVar2 = poVar2 + 1;
-  } while (uVar3 < 0x20);
+    uVar2 = uVar2 + 1;
+    task = task + 1;
+  } while (uVar2 < 0x20);
   return 1;
 }
 
@@ -265,7 +266,8 @@ int __cdecl TaskManager_CancelTasksAndFireCallbacks(OverlappedTaskSet *param_1,i
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl TaskManager_CancelTasksForController(OverlappedTaskSet *param_1,int param_2,int param_3)
+int __cdecl
+TaskManager_CancelTasksForController(OverlappedTaskSet *taskSet,int type,int controllerIndex)
 
 {
   bool bVar1;
@@ -274,16 +276,16 @@ int __cdecl TaskManager_CancelTasksForController(OverlappedTaskSet *param_1,int 
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (OverlappedTaskSet *)0x0) {
+  if (taskSet == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(taskSet)","%s");
   }
-  poVar2 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar2 = TaskManager_GetTaskSetListFromSet(taskSet);
   uVar5 = 0;
   piVar3 = &poVar2->type;
-  while ((((*(bool *)(piVar3 + 1) == false || (*piVar3 != param_2)) ||
-          ((uint)*(uchar *)((longlong)piVar3 + 5) != param_3)) ||
+  while ((((*(bool *)(piVar3 + 1) == false || (*piVar3 != type)) ||
+          ((uint)*(uchar *)((longlong)piVar3 + 5) != controllerIndex)) ||
          (bVar1 = TaskManager_CancelTask(poVar2 + uVar5), bVar1))) {
     uVar4 = (int)uVar5 + 1;
     uVar5 = (ulonglong)uVar4;
@@ -302,7 +304,7 @@ int __cdecl TaskManager_CancelTasksForController(OverlappedTaskSet *param_1,int 
 
 overlappedTask * __cdecl
 TaskManager_GetOpenTaskSlot_Try
-          (OverlappedTaskSet *param_1,int param_2,int param_3,TaskSubsystem param_4)
+          (OverlappedTaskSet *taskSet,int controllerIndex,int type,TaskSubsystem subsystem)
 
 {
   overlappedTask *poVar1;
@@ -311,7 +313,7 @@ TaskManager_GetOpenTaskSlot_Try
   int iVar4;
   ulonglong uVar5;
   
-  poVar1 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar1 = TaskManager_GetTaskSetListFromSet(taskSet);
   uVar3 = 0;
   pbVar2 = &poVar1->active;
   uVar5 = uVar3;
@@ -321,15 +323,15 @@ TaskManager_GetOpenTaskSlot_Try
       poVar1[iVar4].u.remoteTask.m_ptr = (bdRemoteTask *)0x0;
       poVar1 = poVar1 + iVar4;
       *(undefined8 *)&(poVar1->u).rest_results = 0;
-      poVar1->type = param_3;
-      if (7 < (uint)param_2) {
+      poVar1->type = type;
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0xfd,
                            ASSERT_TYPE_ASSERT,"( ( controllerIndex >= 0 && controllerIndex < 8 ) )",
                            "( controllerIndex ) = %i");
       }
-      poVar1->subsystem = param_4;
-      poVar1->controllerIndex = (uchar)param_2;
+      poVar1->subsystem = subsystem;
+      poVar1->controllerIndex = (uchar)controllerIndex;
       poVar1->active = true;
       return poVar1;
     }
@@ -346,14 +348,14 @@ TaskManager_GetOpenTaskSlot_Try
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 overlappedTask * __cdecl
-TaskManager_GetOpenTaskSlot(OverlappedTaskSet *param_1,int param_2,int param_3)
+TaskManager_GetOpenTaskSlot(OverlappedTaskSet *taskSet,int controllerIndex,int type)
 
 {
   overlappedTask *poVar1;
   
-  poVar1 = TaskManager_GetOpenTaskSlot_Try(param_1,param_2,param_3,TASKSUBSYSTEM_NATIVE);
+  poVar1 = TaskManager_GetOpenTaskSlot_Try(taskSet,controllerIndex,type,TASKSUBSYSTEM_NATIVE);
   if (poVar1 == (overlappedTask *)0x0) {
-    poVar1 = TaskManager_GetOpenTaskSlot_Try(param_1,param_2,param_3,TASKSUBSYSTEM_NATIVE);
+    poVar1 = TaskManager_GetOpenTaskSlot_Try(taskSet,controllerIndex,type,TASKSUBSYSTEM_NATIVE);
     if (poVar1 == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x116,
@@ -368,33 +370,33 @@ TaskManager_GetOpenTaskSlot(OverlappedTaskSet *param_1,int param_2,int param_3)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl TaskManager_ClearTask(overlappedTask *param_1)
+void __cdecl TaskManager_ClearTask(overlappedTask *task)
 
 {
   OverlappedTaskSet *pOVar1;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->taskSetIndex == 0) {
+  if (task->taskSetIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",300,
                        ASSERT_TYPE_ASSERT,"(taskSetIndex)","%s");
   }
-  pOVar1 = taskManagerGlob.constructedTaskSets[(ulonglong)param_1->taskSetIndex - 1];
+  pOVar1 = taskManagerGlob.constructedTaskSets[(ulonglong)task->taskSetIndex - 1];
   if (pOVar1 == (OverlappedTaskSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(taskSet)","%s");
   }
-  if ((pOVar1->tasks <= param_1) && (param_1 < pOVar1 + 1)) {
-    dwClearTask(param_1);
-    param_1->active = false;
-    param_1->data = (void *)0x0;
-    (param_1->u).remoteTask.m_ptr = (bdRemoteTask *)0x0;
-    *(undefined8 *)&(param_1->u).rest_results = 0;
+  if ((pOVar1->tasks <= task) && (task < pOVar1 + 1)) {
+    dwClearTask(task);
+    task->active = false;
+    task->data = (void *)0x0;
+    (task->u).remoteTask.m_ptr = (bdRemoteTask *)0x0;
+    *(undefined8 *)&(task->u).rest_results = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -407,14 +409,14 @@ void __cdecl TaskManager_ClearTask(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl TaskManager_AnyTaskInProgress(OverlappedTaskSet *param_1)
+bool __cdecl TaskManager_AnyTaskInProgress(OverlappedTaskSet *taskSet)
 
 {
   overlappedTask *poVar1;
   bool *pbVar2;
   longlong lVar3;
   
-  poVar1 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar1 = TaskManager_GetTaskSetListFromSet(taskSet);
   lVar3 = 0;
   pbVar2 = &poVar1->active;
   do {
@@ -432,17 +434,17 @@ bool __cdecl TaskManager_AnyTaskInProgress(OverlappedTaskSet *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl TaskManager_TaskIsInProgress(OverlappedTaskSet *param_1,int param_2)
+bool __cdecl TaskManager_TaskIsInProgress(OverlappedTaskSet *taskSet,int type)
 
 {
   overlappedTask *poVar1;
   int *piVar2;
   longlong lVar3;
   
-  poVar1 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar1 = TaskManager_GetTaskSetListFromSet(taskSet);
   lVar3 = 0;
   piVar2 = &poVar1->type;
-  while ((*(bool *)(piVar2 + 1) == false || (*piVar2 != param_2))) {
+  while ((*(bool *)(piVar2 + 1) == false || (*piVar2 != type))) {
     lVar3 = lVar3 + 1;
     piVar2 = piVar2 + 10;
     if (0x1f < lVar3) {
@@ -458,18 +460,19 @@ bool __cdecl TaskManager_TaskIsInProgress(OverlappedTaskSet *param_1,int param_2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-TaskManager_TaskIsInProgressForController(OverlappedTaskSet *param_1,int param_2,int param_3)
+TaskManager_TaskIsInProgressForController
+          (OverlappedTaskSet *taskSet,int type,int localControllerIndex)
 
 {
   overlappedTask *poVar1;
   int *piVar2;
   longlong lVar3;
   
-  poVar1 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar1 = TaskManager_GetTaskSetListFromSet(taskSet);
   lVar3 = 0;
   piVar2 = &poVar1->type;
-  while (((*(bool *)(piVar2 + 1) == false || (*piVar2 != param_2)) ||
-         ((uint)*(uchar *)((longlong)piVar2 + 5) != param_3))) {
+  while (((*(bool *)(piVar2 + 1) == false || (*piVar2 != type)) ||
+         ((uint)*(uchar *)((longlong)piVar2 + 5) != localControllerIndex))) {
     lVar3 = lVar3 + 1;
     piVar2 = piVar2 + 10;
     if (0x1f < lVar3) {
@@ -484,108 +487,108 @@ TaskManager_TaskIsInProgressForController(OverlappedTaskSet *param_1,int param_2
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl TaskManager_CountTasksInProgress(OverlappedTaskSet *param_1,int param_2)
+int __cdecl TaskManager_CountTasksInProgress(OverlappedTaskSet *taskSet,int type)
 
 {
   int iVar1;
   overlappedTask *poVar2;
   
-  poVar2 = TaskManager_GetTaskSetListFromSet(param_1);
+  poVar2 = TaskManager_GetTaskSetListFromSet(taskSet);
   iVar1 = 0;
-  if ((poVar2->active != false) && (iVar1 = 0, poVar2->type == param_2)) {
+  if ((poVar2->active != false) && (iVar1 = 0, poVar2->type == type)) {
     iVar1 = 1;
   }
-  if ((poVar2[1].active != false) && (poVar2[1].type == param_2)) {
+  if ((poVar2[1].active != false) && (poVar2[1].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[2].active != false) && (poVar2[2].type == param_2)) {
+  if ((poVar2[2].active != false) && (poVar2[2].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[3].active != false) && (poVar2[3].type == param_2)) {
+  if ((poVar2[3].active != false) && (poVar2[3].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[4].active != false) && (poVar2[4].type == param_2)) {
+  if ((poVar2[4].active != false) && (poVar2[4].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[5].active != false) && (poVar2[5].type == param_2)) {
+  if ((poVar2[5].active != false) && (poVar2[5].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[6].active != false) && (poVar2[6].type == param_2)) {
+  if ((poVar2[6].active != false) && (poVar2[6].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[7].active != false) && (poVar2[7].type == param_2)) {
+  if ((poVar2[7].active != false) && (poVar2[7].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[8].active != false) && (poVar2[8].type == param_2)) {
+  if ((poVar2[8].active != false) && (poVar2[8].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[9].active != false) && (poVar2[9].type == param_2)) {
+  if ((poVar2[9].active != false) && (poVar2[9].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[10].active != false) && (poVar2[10].type == param_2)) {
+  if ((poVar2[10].active != false) && (poVar2[10].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0xb].active != false) && (poVar2[0xb].type == param_2)) {
+  if ((poVar2[0xb].active != false) && (poVar2[0xb].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0xc].active != false) && (poVar2[0xc].type == param_2)) {
+  if ((poVar2[0xc].active != false) && (poVar2[0xc].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0xd].active != false) && (poVar2[0xd].type == param_2)) {
+  if ((poVar2[0xd].active != false) && (poVar2[0xd].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0xe].active != false) && (poVar2[0xe].type == param_2)) {
+  if ((poVar2[0xe].active != false) && (poVar2[0xe].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0xf].active != false) && (poVar2[0xf].type == param_2)) {
+  if ((poVar2[0xf].active != false) && (poVar2[0xf].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x10].active != false) && (poVar2[0x10].type == param_2)) {
+  if ((poVar2[0x10].active != false) && (poVar2[0x10].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x11].active != false) && (poVar2[0x11].type == param_2)) {
+  if ((poVar2[0x11].active != false) && (poVar2[0x11].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x12].active != false) && (poVar2[0x12].type == param_2)) {
+  if ((poVar2[0x12].active != false) && (poVar2[0x12].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x13].active != false) && (poVar2[0x13].type == param_2)) {
+  if ((poVar2[0x13].active != false) && (poVar2[0x13].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x14].active != false) && (poVar2[0x14].type == param_2)) {
+  if ((poVar2[0x14].active != false) && (poVar2[0x14].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x15].active != false) && (poVar2[0x15].type == param_2)) {
+  if ((poVar2[0x15].active != false) && (poVar2[0x15].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x16].active != false) && (poVar2[0x16].type == param_2)) {
+  if ((poVar2[0x16].active != false) && (poVar2[0x16].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x17].active != false) && (poVar2[0x17].type == param_2)) {
+  if ((poVar2[0x17].active != false) && (poVar2[0x17].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x18].active != false) && (poVar2[0x18].type == param_2)) {
+  if ((poVar2[0x18].active != false) && (poVar2[0x18].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x19].active != false) && (poVar2[0x19].type == param_2)) {
+  if ((poVar2[0x19].active != false) && (poVar2[0x19].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1a].active != false) && (poVar2[0x1a].type == param_2)) {
+  if ((poVar2[0x1a].active != false) && (poVar2[0x1a].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1b].active != false) && (poVar2[0x1b].type == param_2)) {
+  if ((poVar2[0x1b].active != false) && (poVar2[0x1b].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1c].active != false) && (poVar2[0x1c].type == param_2)) {
+  if ((poVar2[0x1c].active != false) && (poVar2[0x1c].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1d].active != false) && (poVar2[0x1d].type == param_2)) {
+  if ((poVar2[0x1d].active != false) && (poVar2[0x1d].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1e].active != false) && (poVar2[0x1e].type == param_2)) {
+  if ((poVar2[0x1e].active != false) && (poVar2[0x1e].type == type)) {
     iVar1 = iVar1 + 1;
   }
-  if ((poVar2[0x1f].active != false) && (poVar2[0x1f].type == param_2)) {
+  if ((poVar2[0x1f].active != false) && (poVar2[0x1f].type == type)) {
     iVar1 = iVar1 + 1;
   }
   return iVar1;
@@ -596,20 +599,20 @@ int __cdecl TaskManager_CountTasksInProgress(OverlappedTaskSet *param_1,int para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl TaskManager_SetTaskData(overlappedTask *param_1,void *param_2)
+void __cdecl TaskManager_SetTaskData(overlappedTask *overlappedTask,void *data)
 
 {
-  if (param_1 == (overlappedTask *)0x0) {
+  if (overlappedTask == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"(overlappedTask)","%s");
   }
-  if (param_1->active == false) {
+  if (overlappedTask->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x197,
                        ASSERT_TYPE_ASSERT,"(overlappedTask->active)","%s");
   }
-  param_1->data = param_2;
+  overlappedTask->data = data;
   return;
 }
 
@@ -618,19 +621,19 @@ void __cdecl TaskManager_SetTaskData(overlappedTask *param_1,void *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void * __cdecl TaskManager_GetTaskData(overlappedTask *param_1)
+void * __cdecl TaskManager_GetTaskData(overlappedTask *overlappedTask)
 
 {
-  if (param_1 == (overlappedTask *)0x0) {
+  if (overlappedTask == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"(overlappedTask)","%s");
   }
-  if (param_1->active == false) {
+  if (overlappedTask->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_tasks.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(overlappedTask->active)","%s");
   }
-  return param_1->data;
+  return overlappedTask->data;
 }
 

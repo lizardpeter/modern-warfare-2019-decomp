@@ -17,13 +17,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140A71BC0  G_WorldStreaming_DebugSPrintfRequest  (game/g_world_streaming.cpp:80)
 
 int __cdecl
-G_WorldStreaming_DebugSPrintfRequest(char *param_1,ulong64 param_2,GWorldStreamingRequest *param_3)
+G_WorldStreaming_DebugSPrintfRequest(char *buffer,ulong64 len,GWorldStreamingRequest *request)
 
 {
   int iVar1;
   
-  BG_WorldStreaming_GetNameForViewType(param_3->viewType);
-  if (LOADED < param_3->state) {
+  BG_WorldStreaming_GetNameForViewType(request->viewType);
+  if (LOADED < request->state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,
@@ -31,37 +31,37 @@ G_WorldStreaming_DebugSPrintfRequest(char *param_1,ulong64 param_2,GWorldStreami
                        ,"stateIndex doesn\'t index ARRAY_COUNT( STATE_NAMES )\n\t%i not in [0, %i)")
     ;
   }
-  iVar1 = Com_sprintf(param_1,param_2,"{ #%u, [ %f, %f, %f ], \'%s\', \'%s\' }");
+  iVar1 = Com_sprintf(buffer,len,"{ #%u, [ %f, %f, %f ], \'%s\', \'%s\' }");
   return iVar1;
 }
 
 
 // 140A71CE0  G_WorldStreaming_GetClientData  (game/g_world_streaming.cpp:87)
 
-GWorldStreamingClientData * __cdecl G_WorldStreaming_GetClientData(uint param_1)
+GWorldStreamingClientData * __cdecl G_WorldStreaming_GetClientData(uint clientNum)
 
 {
-  if (199 < param_1) {
+  if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x58,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( ((1 >= 200) ? 1 : 200) )",
                        "clientNum doesn\'t index MAX_CLIENTS_STATIC\n\t%i not in [0, %i)");
   }
-  return s_gWorldStreaming.clientData + param_1;
+  return s_gWorldStreaming.clientData + clientNum;
 }
 
 
 // 140A71DA0  G_WorldStreaming_GetRequestForClient  (game/g_world_streaming.cpp:95)
 
 GWorldStreamingRequest * __cdecl
-G_WorldStreaming_GetRequestForClient(uint param_1,BgWorldStreamingViewType param_2)
+G_WorldStreaming_GetRequestForClient(uint clientNum,BgWorldStreamingViewType viewType)
 
 {
   GWorldStreamingClientData *pGVar1;
   
-  pGVar1 = G_WorldStreaming_GetClientData(param_1);
-  if (SCRIPT1 < param_2) {
+  pGVar1 = G_WorldStreaming_GetClientData(clientNum);
+  if (SCRIPT1 < viewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",99,
                        ASSERT_TYPE_ASSERT,
@@ -70,13 +70,13 @@ G_WorldStreaming_GetRequestForClient(uint param_1,BgWorldStreamingViewType param
                        "viewIndex doesn\'t index ARRAY_COUNT( clientData.requests )\n\t%i not in [0, %i)"
                       );
   }
-  return pGVar1->requests + param_2;
+  return pGVar1->requests + viewType;
 }
 
 
 // 140A72430  G_WorldStreaming_ResetRequestsForClient  (game/g_world_streaming.cpp:113)
 
-void __cdecl G_WorldStreaming_ResetRequestsForClient(uint param_1)
+void __cdecl G_WorldStreaming_ResetRequestsForClient(uint clientNum)
 
 {
   GWorldStreamingClientData *pGVar1;
@@ -86,7 +86,7 @@ void __cdecl G_WorldStreaming_ResetRequestsForClient(uint param_1)
   
   uVar4 = 0;
   do {
-    pGVar1 = G_WorldStreaming_GetClientData(param_1);
+    pGVar1 = G_WorldStreaming_GetClientData(clientNum);
     uVar2 = uVar4 & 0xff;
     if (2 < (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -108,15 +108,15 @@ void __cdecl G_WorldStreaming_ResetRequestsForClient(uint param_1)
 
 // 140A71B40  G_WorldStreaming_ClientConnect  (game/g_world_streaming.cpp:129)
 
-void __cdecl G_WorldStreaming_ClientConnect(uint param_1)
+void __cdecl G_WorldStreaming_ClientConnect(uint clientNum)
 
 {
   GWorldStreamingClientData *pGVar1;
   
-  pGVar1 = G_WorldStreaming_GetClientData(param_1);
+  pGVar1 = G_WorldStreaming_GetClientData(clientNum);
   if (pGVar1->connected == 0) {
-    G_WorldStreaming_ResetRequestsForClient(param_1);
-    pGVar1 = G_WorldStreaming_GetClientData(param_1);
+    G_WorldStreaming_ResetRequestsForClient(clientNum);
+    pGVar1 = G_WorldStreaming_GetClientData(clientNum);
     pGVar1->nextSequenceNum = pGVar1->nextSequenceNum + '5';
     pGVar1->connected = 1;
   }
@@ -126,15 +126,15 @@ void __cdecl G_WorldStreaming_ClientConnect(uint param_1)
 
 // 140A71B80  G_WorldStreaming_ClientDisconnect  (game/g_world_streaming.cpp:145)
 
-void __cdecl G_WorldStreaming_ClientDisconnect(uint param_1)
+void __cdecl G_WorldStreaming_ClientDisconnect(uint clientNum)
 
 {
   GWorldStreamingClientData *pGVar1;
   
-  pGVar1 = G_WorldStreaming_GetClientData(param_1);
+  pGVar1 = G_WorldStreaming_GetClientData(clientNum);
   if (pGVar1->connected != 0) {
-    G_WorldStreaming_ResetRequestsForClient(param_1);
-    pGVar1 = G_WorldStreaming_GetClientData(param_1);
+    G_WorldStreaming_ResetRequestsForClient(clientNum);
+    pGVar1 = G_WorldStreaming_GetClientData(clientNum);
     pGVar1->connected = 0;
   }
   return;
@@ -146,8 +146,8 @@ void __cdecl G_WorldStreaming_ClientDisconnect(uint param_1)
 
 bool __cdecl
 G_WorldStreaming_HasRequestChanged
-          (BgWorldStreamingViewMode param_1,vec3_t *param_2,vec3_t *param_3,short param_4,
-          GWorldStreamingRequest *param_5)
+          (BgWorldStreamingViewMode viewMode,vec3_t *streamPos,vec3_t *velocity,short entNum,
+          GWorldStreamingRequest *oldRequest)
 
 {
   float fVar1;
@@ -158,26 +158,26 @@ G_WorldStreaming_HasRequestChanged
   char cVar6;
   
   pdVar4 = DCONST_DVARFLT_g_worldstreaming_newRequestMinDistance;
-  if ((param_4 == param_5->entNum) && (param_1 == param_5->viewMode)) {
+  if ((entNum == oldRequest->entNum) && (viewMode == oldRequest->viewMode)) {
     if (DCONST_DVARFLT_g_worldstreaming_newRequestMinDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_g_worldstreaming_newRequestMinDistance);
-    fVar1 = param_2->v[0] - (param_5->position).v[0];
-    fVar2 = param_2->v[1] - (param_5->position).v[1];
-    fVar3 = param_2->v[2] - (param_5->position).v[2];
+    fVar1 = streamPos->v[0] - (oldRequest->position).v[0];
+    fVar2 = streamPos->v[1] - (oldRequest->position).v[1];
+    fVar3 = streamPos->v[2] - (oldRequest->position).v[2];
     if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <
         (pdVar4->current).value * (pdVar4->current).value) {
-      if ((((param_5->velocity).v[0] == 0.0) && ((param_5->velocity).v[1] == 0.0)) &&
-         ((param_5->velocity).v[2] == 0.0)) {
+      if ((((oldRequest->velocity).v[0] == 0.0) && ((oldRequest->velocity).v[1] == 0.0)) &&
+         ((oldRequest->velocity).v[2] == 0.0)) {
         cVar6 = '\0';
       }
       else {
         cVar6 = '\x01';
       }
-      if (((param_3->v[0] == 0.0) && (param_3->v[1] == 0.0)) && (param_3->v[2] == 0.0)) {
+      if (((velocity->v[0] == 0.0) && (velocity->v[1] == 0.0)) && (velocity->v[2] == 0.0)) {
         cVar5 = '\0';
       }
       else {
@@ -218,8 +218,8 @@ G_WorldStreaming_HasRequestChanged
 
 void __cdecl
 G_WorldStreaming_SetNextStreamView_Internal
-          (uint param_1,BgWorldStreamingViewType param_2,BgWorldStreamingViewMode param_3,
-          vec3_t *param_4,vec3_t *param_5,short param_6,int param_7)
+          (uint clientNum,BgWorldStreamingViewType viewType,BgWorldStreamingViewMode viewMode,
+          vec3_t *streamPos,vec3_t *streamVel,short entNum,int keepAlive)
 
 {
   GWorldStreamingRequestState GVar1;
@@ -229,8 +229,8 @@ G_WorldStreaming_SetNextStreamView_Internal
   int iVar5;
   int iVar6;
   GWorldStreamingClientData *pGVar7;
-  GWorldStreamingRequest *pGVar8;
-  SvClientMP *pSVar9;
+  GWorldStreamingRequest *oldRequest;
+  SvClientMP *client;
   undefined1 auStackY_568 [32];
   BgWorldStreamingViewType local_528 [8];
   long64 local_520;
@@ -241,7 +241,7 @@ G_WorldStreaming_SetNextStreamView_Internal
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_568;
-  local_528[0] = param_2;
+  local_528[0] = viewType;
   bVar4 = Sys_IsServerThread();
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -257,10 +257,10 @@ G_WorldStreaming_SetNextStreamView_Internal
                       );
   }
   bVar4 = BG_WorldStreaming_IsEnabled();
-  if ((bVar4) && (pGVar7 = G_WorldStreaming_GetClientData(param_1), pGVar7->connected != 0)) {
-    pGVar8 = G_WorldStreaming_GetRequestForClient(param_1,local_528[0]);
+  if ((bVar4) && (pGVar7 = G_WorldStreaming_GetClientData(clientNum), pGVar7->connected != 0)) {
+    oldRequest = G_WorldStreaming_GetRequestForClient(clientNum,local_528[0]);
     pdVar3 = DCONST_DVARINT_g_worldstreaming_newRequestMinTimeMs;
-    GVar1 = pGVar8->state;
+    GVar1 = oldRequest->state;
     if (GVar1 != EMPTY) {
       if (GVar1 == LOADING) {
         if (DCONST_DVARINT_g_worldstreaming_newRequestMinTimeMs == (dvar_t *)0x0) {
@@ -272,7 +272,7 @@ G_WorldStreaming_SetNextStreamView_Internal
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_worldstreaming_newRequestMinTimeMs);
         iVar6 = (pdVar3->current).integer;
         iVar5 = Sys_Milliseconds();
-        iVar5 = iVar5 - pGVar8->loadStartTime;
+        iVar5 = iVar5 - oldRequest->loadStartTime;
       }
       else {
         if (GVar1 != LOADED) {
@@ -289,35 +289,35 @@ G_WorldStreaming_SetNextStreamView_Internal
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_worldstreaming_newRequestMinTimeMs);
         iVar6 = (pdVar3->current).integer;
         iVar5 = Sys_Milliseconds();
-        iVar5 = iVar5 - pGVar8->loadEndTime;
+        iVar5 = iVar5 - oldRequest->loadEndTime;
       }
       if ((iVar5 < iVar6) &&
-         (bVar4 = G_WorldStreaming_HasRequestChanged(param_3,param_4,param_5,param_6,pGVar8), !bVar4
-         )) {
+         (bVar4 = G_WorldStreaming_HasRequestChanged(viewMode,streamPos,streamVel,entNum,oldRequest)
+         , !bVar4)) {
         return;
       }
     }
-    pGVar7 = G_WorldStreaming_GetClientData(param_1);
+    pGVar7 = G_WorldStreaming_GetClientData(clientNum);
     bVar2 = pGVar7->nextSequenceNum;
     pGVar7->nextSequenceNum = bVar2 + 1;
-    pGVar8->sequence = bVar2;
-    *(undefined8 *)&pGVar8->position = *(undefined8 *)param_4;
-    (pGVar8->position).v[2] = param_4->v[2];
-    *(undefined8 *)&pGVar8->velocity = *(undefined8 *)param_5;
-    (pGVar8->velocity).v[2] = param_5->v[2];
-    pGVar8->entNum = param_6;
-    pGVar8->state = LOADING;
+    oldRequest->sequence = bVar2;
+    *(undefined8 *)&oldRequest->position = *(undefined8 *)streamPos;
+    (oldRequest->position).v[2] = streamPos->v[2];
+    *(undefined8 *)&oldRequest->velocity = *(undefined8 *)streamVel;
+    (oldRequest->velocity).v[2] = streamVel->v[2];
+    oldRequest->entNum = entNum;
+    oldRequest->state = LOADING;
     iVar6 = Sys_Milliseconds();
-    pGVar8->loadStartTime = iVar6;
-    pGVar8->viewType = local_528[0];
-    pGVar8->viewMode = param_3;
+    oldRequest->loadStartTime = iVar6;
+    oldRequest->viewType = local_528[0];
+    oldRequest->viewMode = viewMode;
     bVar4 = BG_WorldStreaming_EncodeViewType(local_528,&local_520);
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x131,
                          ASSERT_TYPE_ASSERT,"( encodeViewSuccess )","%s");
     }
-    bVar4 = BG_WorldStreaming_EncodeViewMode(param_3,&local_518);
+    bVar4 = BG_WorldStreaming_EncodeViewMode(viewMode,&local_518);
     pdVar3 = DCONST_DVARBOOL_g_worldStreaming_verbose;
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -331,7 +331,7 @@ G_WorldStreaming_SetNextStreamView_Internal
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_g_worldStreaming_verbose);
     if ((pdVar3->current).enabled != false) {
-      G_WorldStreaming_DebugSPrintfRequest(local_4d8,0x78,pGVar8);
+      G_WorldStreaming_DebugSPrintfRequest(local_4d8,0x78,oldRequest);
       Com_Printf(0xe,"G_WorldStreaming: client %u requesting new streaming position %s\n");
     }
     pdVar3 = DCONST_DVARFLT_g_worldstreaming_minVelocity;
@@ -342,26 +342,26 @@ G_WorldStreaming_SetNextStreamView_Internal
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_g_worldstreaming_minVelocity);
     bVar4 = (pdVar3->current).value * (pdVar3->current).value <=
-            param_5->v[0] * param_5->v[0] + param_5->v[1] * param_5->v[1] +
-            param_5->v[2] * param_5->v[2];
+            streamVel->v[0] * streamVel->v[0] + streamVel->v[1] * streamVel->v[1] +
+            streamVel->v[2] * streamVel->v[2];
     MSG_Init(&local_510,local_458,0x3fc);
     MSG_WriteByte(&local_510,0x51);
     MSG_WriteBits(&local_510,(ulonglong)bVar4,2);
     MSG_WriteBits(&local_510,local_520,2);
     MSG_WriteBits(&local_510,local_518,2);
     MSG_WriteByte(&local_510,(ulonglong)bVar2);
-    MSG_WriteVec3(&local_510,param_4);
-    MSG_WriteBool(&local_510,param_7 != 0);
+    MSG_WriteVec3(&local_510,streamPos);
+    MSG_WriteBool(&local_510,keepAlive != 0);
     if (bVar4) {
-      BG_WorldStreaming_EncodeVelocity(&local_510,param_5);
+      BG_WorldStreaming_EncodeVelocity(&local_510,streamVel);
     }
-    pSVar9 = SV_Client_GetMpClient(param_1);
-    if (pSVar9 == (SvClientMP *)0x0) {
+    client = SV_Client_GetMpClient(clientNum);
+    if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x15f,
                          ASSERT_TYPE_ASSERT,"( ( client != nullptr ) )","%s\n\t( client ) = %p");
     }
-    SV_Game_SendServerCommandMsg((SvClient *)pSVar9,SV_CMD_RELIABLE,&local_510);
+    SV_Game_SendServerCommandMsg((SvClient *)client,SV_CMD_RELIABLE,&local_510);
   }
   return;
 }
@@ -388,39 +388,40 @@ G_WorldStreaming_SetNextStreamView_Internal
 
 void __cdecl
 G_WorldStreaming_SetNextStreamPosition
-          (uint param_1,BgWorldStreamingViewType param_2,BgWorldStreamingViewMode param_3,
-          vec3_t *param_4,gentity_s *param_5,int param_6)
+          (uint clientNum,BgWorldStreamingViewType viewType,BgWorldStreamingViewMode viewMode,
+          vec3_t *streamPos,gentity_s *velocityPlayer,int keepAlive)
 
 {
   longlong lVar1;
   undefined1 auStackY_88 [32];
-  vec3_t *pvVar2;
-  short sVar3;
+  vec3_t *streamVel;
+  short entNum;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_5 == (gentity_s *)0x0) {
-    pvVar2 = &local_48;
-    sVar3 = 0x7ff;
+  if (velocityPlayer == (gentity_s *)0x0) {
+    streamVel = &local_48;
+    entNum = 0x7ff;
     local_48.v[0] = 0.0;
     local_48.v[1] = 0.0;
     local_48.v[2] = 0.0;
   }
   else {
-    if (param_5->client == (gclient_s *)0x0) {
+    if (velocityPlayer->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x168,
                          ASSERT_TYPE_ASSERT,"( velocityPlayer->client != nullptr )","%s");
     }
     lVar1 = 0x144;
-    if ((param_5->client->ps).vehicleState.entity == 0x7ff) {
+    if ((velocityPlayer->client->ps).vehicleState.entity == 0x7ff) {
       lVar1 = 0x3c;
     }
-    pvVar2 = (vec3_t *)((longlong)(param_5->client->ps).pm_flags.m_flags + lVar1 + -0x14);
-    sVar3 = (param_5->s).number;
+    streamVel = (vec3_t *)((longlong)(velocityPlayer->client->ps).pm_flags.m_flags + lVar1 + -0x14);
+    entNum = (velocityPlayer->s).number;
   }
-  G_WorldStreaming_SetNextStreamView_Internal(param_1,param_2,param_3,param_4,pvVar2,sVar3,param_6);
+  G_WorldStreaming_SetNextStreamView_Internal
+            (clientNum,viewType,viewMode,streamPos,streamVel,entNum,keepAlive);
   return;
 }
 
@@ -444,21 +445,22 @@ G_WorldStreaming_SetNextStreamPosition
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_WorldStreaming_SetNextStreamClientSpectate(uint param_1,short param_2,bool param_3)
+void __cdecl
+G_WorldStreaming_SetNextStreamClientSpectate(uint clientNum,short entNum,bool keepAlive)
 
 {
   gclient_s *pgVar1;
   longlong lVar2;
   gentity_s *pgVar3;
   
-  if (0x7fd < (ushort)param_2) {
+  if (0x7fd < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x178,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entNum ) < (unsigned)( ENTITYNUM_ORDINARY_END )",
                        "entNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (ushort)param_2) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -469,7 +471,7 @@ void __cdecl G_WorldStreaming_SetNextStreamClientSpectate(uint param_1,short par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  pgVar3 = g_entities + param_2;
+  pgVar3 = g_entities + entNum;
   if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x17b,
@@ -486,9 +488,9 @@ void __cdecl G_WorldStreaming_SetNextStreamClientSpectate(uint param_1,short par
     lVar2 = 0x3c;
   }
   G_WorldStreaming_SetNextStreamView_Internal
-            (param_1,SERVER_CODE,DEFAULT,&(pgVar1->ps).origin,
-             (vec3_t *)((longlong)(pgVar1->ps).pm_flags.m_flags + lVar2 + -0x14),param_2,
-             (uint)param_3);
+            (clientNum,SERVER_CODE,DEFAULT,&(pgVar1->ps).origin,
+             (vec3_t *)((longlong)(pgVar1->ps).pm_flags.m_flags + lVar2 + -0x14),entNum,
+             (uint)keepAlive);
   return;
 }
 
@@ -515,14 +517,14 @@ void __cdecl G_WorldStreaming_SetNextStreamClientSpectate(uint param_1,short par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingViewType param_2)
+void __cdecl G_WorldStreaming_ClearNextStreamView(uint clientNum,BgWorldStreamingViewType viewType)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   GWorldStreamingClientData *pGVar3;
-  GWorldStreamingRequest *pGVar4;
-  SvClientMP *pSVar5;
+  GWorldStreamingRequest *request;
+  SvClientMP *client;
   undefined1 auStackY_538 [32];
   BgWorldStreamingViewType local_4f8 [8];
   long64 local_4f0;
@@ -532,7 +534,7 @@ void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingV
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_538;
-  local_4f8[0] = param_2;
+  local_4f8[0] = viewType;
   bVar2 = Sys_IsServerThread();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -540,9 +542,9 @@ void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingV
                        ASSERT_TYPE_ASSERT,"( Sys_IsServerThread() )","%s");
   }
   bVar2 = BG_WorldStreaming_IsEnabled();
-  if (((bVar2) && (pGVar3 = G_WorldStreaming_GetClientData(param_1), pGVar3->connected != 0)) &&
-     (pGVar4 = G_WorldStreaming_GetRequestForClient(param_1,local_4f8[0]),
-     pdVar1 = DCONST_DVARBOOL_g_worldStreaming_verbose, pGVar4->state != EMPTY)) {
+  if (((bVar2) && (pGVar3 = G_WorldStreaming_GetClientData(clientNum), pGVar3->connected != 0)) &&
+     (request = G_WorldStreaming_GetRequestForClient(clientNum,local_4f8[0]),
+     pdVar1 = DCONST_DVARBOOL_g_worldStreaming_verbose, request->state != EMPTY)) {
     if (DCONST_DVARBOOL_g_worldStreaming_verbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -550,10 +552,10 @@ void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingV
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_g_worldStreaming_verbose);
     if ((pdVar1->current).enabled != false) {
-      G_WorldStreaming_DebugSPrintfRequest(local_4a8,0x78,pGVar4);
+      G_WorldStreaming_DebugSPrintfRequest(local_4a8,0x78,request);
       Com_Printf(0xe,"G_WorldStreaming: client %u clearing streaming request %s\n");
     }
-    pGVar4->state = EMPTY;
+    request->state = EMPTY;
     bVar2 = BG_WorldStreaming_EncodeViewType(local_4f8,&local_4f0);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -564,13 +566,13 @@ void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingV
     MSG_WriteByte(&local_4e8,0x51);
     MSG_WriteBits(&local_4e8,2,2);
     MSG_WriteBits(&local_4e8,local_4f0,2);
-    pSVar5 = SV_Client_GetMpClient(param_1);
-    if (pSVar5 == (SvClientMP *)0x0) {
+    client = SV_Client_GetMpClient(clientNum);
+    if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x1b9,
                          ASSERT_TYPE_ASSERT,"( ( client != nullptr ) )","%s\n\t( client ) = %p");
     }
-    SV_Game_SendServerCommandMsg((SvClient *)pSVar5,SV_CMD_RELIABLE,&local_4e8);
+    SV_Game_SendServerCommandMsg((SvClient *)client,SV_CMD_RELIABLE,&local_4e8);
   }
   return;
 }
@@ -598,10 +600,10 @@ void __cdecl G_WorldStreaming_ClearNextStreamView(uint param_1,BgWorldStreamingV
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_WorldStreaming_SetStreamLoadDist(uint param_1,BgWorldStreamingViewType param_2,float param_3)
+G_WorldStreaming_SetStreamLoadDist(uint clientNum,BgWorldStreamingViewType viewType,float loadDist)
 
 {
-  SvClient *pSVar1;
+  SvClient *client;
   undefined1 auStackY_4a8 [32];
   msg_t local_468;
   uchar local_428 [1024];
@@ -611,20 +613,20 @@ G_WorldStreaming_SetStreamLoadDist(uint param_1,BgWorldStreamingViewType param_2
   MSG_Init(&local_468,local_428,0x3fc);
   MSG_WriteByte(&local_468,0x51);
   MSG_WriteBits(&local_468,3,2);
-  MSG_WriteBits(&local_468,(ulonglong)param_2,2);
-  MSG_WriteFloat(&local_468,param_3);
+  MSG_WriteBits(&local_468,(ulonglong)viewType,2);
+  MSG_WriteFloat(&local_468,loadDist);
   if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar1 = SvClient::GetCommonClient(param_1);
-  if (pSVar1 == (SvClient *)0x0) {
+  client = SvClient::GetCommonClient(clientNum);
+  if (client == (SvClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"( ( client != nullptr ) )","%s\n\t( client ) = %p");
   }
-  SV_Game_SendServerCommandMsg(pSVar1,SV_CMD_RELIABLE,&local_468);
+  SV_Game_SendServerCommandMsg(client,SV_CMD_RELIABLE,&local_468);
   return;
 }
 
@@ -653,17 +655,17 @@ G_WorldStreaming_SetStreamLoadDist(uint param_1,BgWorldStreamingViewType param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *param_2)
+void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *cl,msg_t *msg)
 
 {
   BgWorldStreamingViewType BVar1;
-  uint uVar2;
-  bool bVar3;
-  int iVar4;
-  SvClient *pSVar5;
-  long64 lVar6;
-  GWorldStreamingClientData *pGVar7;
-  GWorldStreamingRequest *pGVar8;
+  uint clientNum;
+  bool bVar2;
+  int iVar3;
+  SvClient *pSVar4;
+  long64 encodedViewType;
+  GWorldStreamingClientData *pGVar5;
+  GWorldStreamingRequest *request;
   undefined1 auStackY_108 [32];
   BgWorldStreamingViewType local_c8 [8];
   scr_string_t local_c0 [6];
@@ -671,7 +673,7 @@ void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_world_streaming.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"( ( msg != nullptr ) )","%s\n\t( msg ) = %p");
@@ -681,26 +683,26 @@ void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar5 = SvClient::GetCommonClient(0);
-  uVar2 = (uint)(((longlong)param_1 - (longlong)pSVar5) / 0x5ca60);
-  if (199 < uVar2) {
+  pSVar4 = SvClient::GetCommonClient(0);
+  clientNum = (uint)(((longlong)cl - (longlong)pSVar4) / 0x5ca60);
+  if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x430,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 200 )",
                        "index doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
   }
-  lVar6 = MSG_ReadBits(param_2,2);
-  iVar4 = MSG_ReadByte(param_2);
-  bVar3 = BG_WorldStreaming_IsEnabled();
-  if (bVar3) {
-    pGVar7 = G_WorldStreaming_GetClientData(uVar2);
-    if (pGVar7->connected != 0) {
-      if (param_2->overflowed == 0) {
-        bVar3 = BG_WorldStreaming_DecodeViewType(lVar6,local_c8);
-        if (bVar3) {
-          pGVar8 = G_WorldStreaming_GetRequestForClient(uVar2,local_c8[0]);
-          if (pGVar8->sequence == (uchar)iVar4) {
-            BVar1 = pGVar8->viewType;
+  encodedViewType = MSG_ReadBits(msg,2);
+  iVar3 = MSG_ReadByte(msg);
+  bVar2 = BG_WorldStreaming_IsEnabled();
+  if (bVar2) {
+    pGVar5 = G_WorldStreaming_GetClientData(clientNum);
+    if (pGVar5->connected != 0) {
+      if (msg->overflowed == 0) {
+        bVar2 = BG_WorldStreaming_DecodeViewType(encodedViewType,local_c8);
+        if (bVar2) {
+          request = G_WorldStreaming_GetRequestForClient(clientNum,local_c8[0]);
+          if (request->sequence == (uchar)iVar3) {
+            BVar1 = request->viewType;
             if (BVar1 == local_c8[0]) {
               if (SCRIPT1 < BVar1) {
                     /* WARNING: Subroutine does not return */
@@ -711,19 +713,19 @@ void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *
                                    "request.viewType doesn\'t index BgWorldStreamingViewType::COUNT\n\t%i not in [0, %i)"
                                   );
               }
-              bVar3 = Dvar_GetBool_Internal_DebugName
+              bVar2 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_g_worldStreaming_verbose,"g_worldStreaming_verbose"
                                 );
-              if (bVar3) {
-                G_WorldStreaming_DebugSPrintfRequest(local_a8,0x78,pGVar8);
+              if (bVar2) {
+                G_WorldStreaming_DebugSPrintfRequest(local_a8,0x78,request);
                 Com_Printf(0xe,
                            "G_WorldStreaming: received stream completion for client %u, request %s\n"
                           );
               }
-              pGVar8->state = LOADED;
-              iVar4 = Sys_Milliseconds();
-              pGVar8->loadEndTime = iVar4;
-              BVar1 = pGVar8->viewType;
+              request->state = LOADED;
+              iVar3 = Sys_Milliseconds();
+              request->loadEndTime = iVar3;
+              BVar1 = request->viewType;
               local_c0[1] = scr_const.stream_pos_ready;
               local_c0[2] = scr_const.additional_stream_pos_ready;
               local_c0[0] = 0;
@@ -743,7 +745,7 @@ void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *
                   ;
                 }
                 else {
-                  GScr_Notify((gentity_s *)param_1->_padding_,local_c0[BVar1],0);
+                  GScr_Notify((gentity_s *)cl->_padding_,local_c0[BVar1],0);
                 }
               }
             }
@@ -776,7 +778,8 @@ void __cdecl G_WorldStreaming_ManualStreamPosCommand(SvClientMP *param_1,msg_t *
 // 140A71E20  G_WorldStreaming_HasNextStreamPositionLoadedForClient  (game/g_world_streaming.cpp:526)
 
 bool __cdecl
-G_WorldStreaming_HasNextStreamPositionLoadedForClient(uint param_1,BgWorldStreamingViewType param_2)
+G_WorldStreaming_HasNextStreamPositionLoadedForClient
+          (uint clientNum,BgWorldStreamingViewType viewType)
 
 {
   bool bVar1;
@@ -785,9 +788,9 @@ G_WorldStreaming_HasNextStreamPositionLoadedForClient(uint param_1,BgWorldStream
   
   bVar1 = BG_WorldStreaming_IsEnabled();
   if (bVar1) {
-    pGVar2 = G_WorldStreaming_GetClientData(param_1);
+    pGVar2 = G_WorldStreaming_GetClientData(clientNum);
     if (pGVar2->connected != 0) {
-      pGVar3 = G_WorldStreaming_GetRequestForClient(param_1,param_2);
+      pGVar3 = G_WorldStreaming_GetRequestForClient(clientNum,viewType);
       if ((pGVar3->state & ~LOADED) != EMPTY) {
         return false;
       }
@@ -817,7 +820,7 @@ G_WorldStreaming_HasNextStreamPositionLoadedForClient(uint param_1,BgWorldStream
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SvClientMP * __cdecl SV_Client_GetMpClient(uint param_1)
+SvClientMP * __cdecl SV_Client_GetMpClient(uint clientIndex)
 
 {
   SvClientMP *pSVar1;
@@ -827,7 +830,7 @@ SvClientMP * __cdecl SV_Client_GetMpClient(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar1 = (SvClientMP *)SvClient::GetCommonClient(param_1);
+  pSVar1 = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
   return pSVar1;
 }
 

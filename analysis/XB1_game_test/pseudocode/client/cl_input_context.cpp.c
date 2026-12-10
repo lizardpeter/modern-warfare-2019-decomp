@@ -18,7 +18,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CL_InputContext_GetInherited(InputContext param_1,InputContext (*param_2) [15])
+int __cdecl
+CL_InputContext_GetInherited(InputContext leafContext,InputContext (*inheritedContexts) [15])
 
 {
   GameModeType GVar1;
@@ -27,12 +28,12 @@ int __cdecl CL_InputContext_GetInherited(InputContext param_1,InputContext (*par
   longlong lVar4;
   
   iVar3 = 0;
-  if (param_1 == COUNT) {
+  if (leafContext == COUNT) {
     return 0;
   }
   lVar4 = 0;
 LAB_1404398c0:
-  (*param_2)[lVar4] = param_1;
+  (*inheritedContexts)[lVar4] = leafContext;
   iVar3 = iVar3 + 1;
   lVar4 = lVar4 + 1;
   if (0xe < lVar4) {
@@ -40,24 +41,24 @@ LAB_1404398c0:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_context.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(inheritedContextCount < INPUT_CONTEXT_COUNT)","%s");
   }
-  switch(param_1) {
+  switch(leafContext) {
   case ONFOOT_SP:
   case ONFOOT_MP:
-    param_1 = ONFOOT;
+    leafContext = ONFOOT;
     goto LAB_1404398c0;
   case ONFOOT:
     GVar1 = Com_GameMode_GetActiveGameMode();
     if (GVar1 == NONE) {
-      param_1 = COMMON;
+      leafContext = COMMON;
     }
     else if (GVar1 == SP) {
-      param_1 = COMMON_SP;
+      leafContext = COMMON_SP;
     }
     else {
       if (GVar1 == MP) {
         bVar2 = CG_GameInterface_PlayingBR();
         if (bVar2) {
-          param_1 = COMMON_BR;
+          leafContext = COMMON_BR;
           goto LAB_14043997f;
         }
       }
@@ -70,10 +71,10 @@ LAB_1404398c0:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_context.cpp",
                            iVar3,ASSERT_TYPE_ASSERT,"(false)","%s");
       }
-      param_1 = COMMON_MP;
+      leafContext = COMMON_MP;
     }
 LAB_14043997f:
-    if (param_1 == COUNT) {
+    if (leafContext == COUNT) {
 LAB_1404399fe:
       return iVar3;
     }
@@ -81,27 +82,27 @@ LAB_1404399fe:
   case VEHICLE_GROUND:
   case VEHICLE_FLYING:
   case ONFOOT_BR:
-    param_1 = ONFOOT_MP;
+    leafContext = ONFOOT_MP;
     goto LAB_1404398c0;
   case COMMON_SP:
   case COMMON_MP:
-    param_1 = COMMON;
+    leafContext = COMMON;
     goto LAB_1404398c0;
   case COMMON:
   case MENU:
-    param_1 = GLOBAL;
+    leafContext = GLOBAL;
     goto LAB_1404398c0;
   case CODCASTER:
   case GLOBAL:
     goto LAB_1404399fe;
   case CODCASTER_FREECAM:
-    param_1 = CODCASTER;
+    leafContext = CODCASTER;
     goto LAB_1404398c0;
   case CODCASTER_AERIALCAM:
-    param_1 = CODCASTER_FREECAM;
+    leafContext = CODCASTER_FREECAM;
     goto LAB_1404398c0;
   case COMMON_BR:
-    param_1 = COMMON_MP;
+    leafContext = COMMON_MP;
     goto LAB_1404398c0;
   case COUNT:
     iVar3 = 0xa7;
@@ -119,7 +120,8 @@ LAB_1404399fe:
 
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CL_InputContext_GetConflicting(InputContext param_1,InputContext (*param_2) [15])
+int __cdecl
+CL_InputContext_GetConflicting(InputContext startContext,InputContext (*conflictingContexts) [15])
 
 {
   uint uVar1;
@@ -130,12 +132,12 @@ int __cdecl CL_InputContext_GetConflicting(InputContext param_1,InputContext (*p
   pIVar3 = &INPUT_CONTEXT_FLAGS;
   iVar4 = 0;
   iVar2 = 0;
-  uVar1 = INPUT_CONTEXT_FLAGS.data[param_1];
+  uVar1 = INPUT_CONTEXT_FLAGS.data[startContext];
   do {
     if ((pIVar3->data[0] & uVar1) != 0) {
       iVar4 = iVar4 + 1;
-      (*param_2)[0] = (InputContext)iVar2;
-      param_2 = (InputContext (*) [15])((longlong)param_2 + 1);
+      (*conflictingContexts)[0] = (InputContext)iVar2;
+      conflictingContexts = (InputContext (*) [15])((longlong)conflictingContexts + 1);
     }
     iVar2 = iVar2 + 1;
     pIVar3 = (InputContextFlagsArray *)((longlong)pIVar3 + 4);
@@ -148,7 +150,7 @@ int __cdecl CL_InputContext_GetConflicting(InputContext param_1,InputContext (*p
 
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-InputContext __cdecl CL_InputContext_FromName(char *param_1)
+InputContext __cdecl CL_InputContext_FromName(char *name)
 
 {
   byte bVar1;
@@ -163,7 +165,7 @@ InputContext __cdecl CL_InputContext_FromName(char *param_1)
   iVar6 = 0;
 LAB_1404396ed:
   pbVar5 = (byte *)s_names[iVar6];
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -173,7 +175,7 @@ LAB_1404396ed:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)name - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -210,16 +212,16 @@ LAB_1404397a1:
 
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-char * __cdecl CL_InputContext_ToName(InputContext param_1)
+char * __cdecl CL_InputContext_ToName(InputContext inputContext)
 
 {
-  if (COMMON_BR < param_1) {
+  if (COMMON_BR < inputContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_context.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( inputContext ) < (unsigned)( INPUT_CONTEXT_COUNT )",
                        "inputContext doesn\'t index INPUT_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  return s_names[param_1];
+  return s_names[inputContext];
 }
 

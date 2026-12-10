@@ -16,25 +16,25 @@ void * __cdecl NewMutex(void)
 
 // 141889C10  FreeMutex  (universal/mutex.cpp:21)
 
-void __cdecl FreeMutex(void *param_1)
+void __cdecl FreeMutex(void *mutex)
 
 {
-  ReleaseMutex(param_1);
+  ReleaseMutex(mutex);
                     /* WARNING: Could not recover jumptable at 0x000141889c27. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle(param_1);
+  CloseHandle(mutex);
   return;
 }
 
 
 // 141889C40  LockMutex  (universal/mutex.cpp:28)
 
-void __cdecl LockMutex(void *param_1)
+void __cdecl LockMutex(void *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141889c45. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  WaitForSingleObject(param_1,0xffffffff);
+  WaitForSingleObject(mutex,0xffffffff);
   return;
 }
 
@@ -43,12 +43,12 @@ void __cdecl LockMutex(void *param_1)
 
 /* void __cdecl UnlockMutex(void * __ptr64) */
 
-void __cdecl UnlockMutex(void *param_1)
+void __cdecl UnlockMutex(void *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141889c70. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ReleaseMutex(param_1);
+  ReleaseMutex(mutex);
   return;
 }
 

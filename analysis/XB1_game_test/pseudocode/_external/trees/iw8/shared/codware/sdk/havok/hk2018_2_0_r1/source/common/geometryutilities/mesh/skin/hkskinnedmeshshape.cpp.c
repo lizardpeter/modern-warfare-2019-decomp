@@ -57,21 +57,21 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
 {
   int iVar1;
   undefined1 auVar2 [16];
-  uint uVar3;
-  hkRefPtr<hkMeshShape> hVar4;
-  undefined8 uVar5;
-  int iVar6;
-  Message *pMVar7;
-  hkMemoryAllocator *phVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  void *pvVar12;
-  int iVar13;
+  uint numElem;
+  hkRefPtr<hkMeshShape> hVar3;
+  undefined8 uVar4;
+  int iVar5;
+  Message *pMVar6;
+  hkMemoryAllocator *phVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  void *pvVar11;
+  int numElem_00;
+  ulonglong uVar12;
+  uint uVar13;
   ulonglong uVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
+  ulonglong uVar15;
   undefined1 auStack_5e8 [32];
   int *local_5c8;
   short *local_5c0;
@@ -116,15 +116,15 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
   local_38 = __security_cookie ^ (ulonglong)auStack_5e8;
   local_56c = (**(code **)(*(longlong *)this + 0x18))();
   local_570 = (**(code **)(*(longlong *)this + 0x38))(this);
-  uVar17 = 0;
+  uVar15 = 0;
   if (4 < (byte)::s_debugLog._padding_) {
     hkLog::Message::Message(&local_498,(Origin *)&::s_debugLog,Debug);
-    pMVar7 = hkLog::Message::setText
+    pMVar6 = hkLog::Message::setText
                        (&local_498,"---------------------------------------------------",
                         &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-    pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-    pMVar7->m_locLine = 0x34;
-    pMVar7->m_locColumn = 0;
+    pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+    pMVar6->m_locLine = 0x34;
+    pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_498);
   }
@@ -133,7 +133,7 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
     do {
       BoneSection::BoneSection(&local_538);
       (**(code **)(*(longlong *)this + 0x20))(this,local_584,&local_538);
-      hVar4.m_ptr = local_538.m_meshBuffer.m_ptr;
+      hVar3.m_ptr = local_538.m_meshBuffer.m_ptr;
       local_568 = (void *)0x0;
       local_560 = 0;
       local_55c = 0x80000000;
@@ -146,29 +146,29 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
         local_5b8 = (Message *)&local_548;
         local_5c0 = &local_538.m_numBoneSets;
         local_5c8 = &local_588;
-        pMVar7 = hkLog::Message::setText
+        pMVar6 = hkLog::Message::setText
                            (&local_498,
                             "Bone section {}. Start boneSet {}, numBoneSets {}. Num sections {}",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,int,unsigned_short,short,int>::
                              typesArray);
-        pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-        pMVar7->m_locLine = 0x3f;
-        pMVar7->m_locColumn = 0;
+        pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+        pMVar6->m_locLine = 0x3f;
+        pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_498);
       }
       local_574 = 0;
-      uVar10 = uVar17;
+      uVar9 = uVar15;
       if (0 < local_570) {
         do {
-          (**(code **)(*(longlong *)this + 0x40))(this,uVar10,&local_498);
+          (**(code **)(*(longlong *)this + 0x40))(this,uVar9,&local_498);
           if ((local_538.m_startBoneSetId.m_value <= (ushort)local_498.m_txt.m_stringAndFlag) &&
              ((int)(uint)(ushort)local_498.m_txt.m_stringAndFlag <
               (int)((int)local_538.m_numBoneSets + (uint)local_538.m_startBoneSetId.m_value))) {
             local_4b8._0_16_ = (undefined1  [16])0x0;
-            (**(code **)(*(longlong *)hVar4.m_ptr + 0x20))
-                      (hVar4.m_ptr,local_498.m_txt.m_stringAndFlag._2_2_,
+            (**(code **)(*(longlong *)hVar3.m_ptr + 0x20))
+                      (hVar3.m_ptr,local_498.m_txt.m_stringAndFlag._2_2_,
                        CONCAT71((uint7)(byte)((ushort)local_498.m_txt.m_stringAndFlag >> 8),3),
                        local_4d8);
             if (4 < (byte)::s_debugLog._padding_) {
@@ -181,94 +181,94 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
               local_5b8 = &local_498;
               local_5c0 = (short *)((longlong)&local_498.m_txt.m_stringAndFlag + 2);
               local_5c8 = &local_588;
-              pMVar7 = hkLog::Message::setText
+              pMVar6 = hkLog::Message::setText
                                  (&local_518,
                                   "Part {}. BoneSet {}. Sub-mesh {}. Start vertex {}. NumVerts {}. Start Index {}. NumIndices {}."
                                   ,(VarArgsTypeArray<0> *)
                                    &hkVarArgs::Detail::
                                     VarArgsTypesOf<void,int,unsigned_short,unsigned_short,int,int,int,int>
                                     ::typesArray);
-              pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-              pMVar7->m_locLine = 0x4d;
-              pMVar7->m_locColumn = 0;
+              pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+              pMVar6->m_locLine = 0x4d;
+              pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
               hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_518);
             }
-            uVar5 = local_4b8._0_8_;
+            uVar4 = local_4b8._0_8_;
             local_528 = (int)local_498.m_origin;
             local_520 = 0;
             local_524 = local_498.m_origin._4_4_;
             local_51c = 1;
             (**(code **)(*(longlong *)local_4b8._0_8_ + 0x38))(local_4b8._0_8_,&local_528);
             hkVertexFormat::hkVertexFormat(&local_458);
-            (**(code **)(*(longlong *)uVar5 + 0x28))(uVar5,&local_458);
-            iVar6 = hkVertexFormat::findElementIndex(&local_458,USAGE_POSITION,0);
-            uVar15 = local_498.m_origin._4_4_;
-            phVar8 = hkMemHeapAllocator();
-            if ((int)(local_55c & 0x3fffffff) < (int)uVar15) {
-              uVar9 = (local_55c & 0x3fffffff) * 2;
-              if (0x3ffffffe < uVar9) {
-                uVar9 = 0x3ffffffe;
+            (**(code **)(*(longlong *)uVar4 + 0x28))(uVar4,&local_458);
+            iVar5 = hkVertexFormat::findElementIndex(&local_458,USAGE_POSITION,0);
+            uVar13 = local_498.m_origin._4_4_;
+            phVar7 = hkMemHeapAllocator();
+            if ((int)(local_55c & 0x3fffffff) < (int)uVar13) {
+              uVar8 = (local_55c & 0x3fffffff) * 2;
+              if (0x3ffffffe < uVar8) {
+                uVar8 = 0x3ffffffe;
               }
-              uVar3 = uVar15;
-              if ((int)uVar15 < (int)uVar9) {
-                uVar3 = uVar9;
+              numElem = uVar13;
+              if ((int)uVar13 < (int)uVar8) {
+                numElem = uVar8;
               }
-              hkArrayUtil::_reserve(phVar8,&local_568,uVar3,0x10);
+              hkArrayUtil::_reserve(phVar7,&local_568,numElem,0x10);
             }
-            local_560 = uVar15;
+            local_560 = uVar13;
             local_558 = (void *)0x0;
             local_550 = 0;
             iVar1 = local_498.m_origin._4_4_ * 4;
             local_54c = 0x80000000;
             if (0 < iVar1) {
-              iVar13 = iVar1;
+              numElem_00 = iVar1;
               if (iVar1 < 0) {
-                iVar13 = 0;
+                numElem_00 = 0;
               }
               hkArrayUtil::_reserve
-                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_558,iVar13,4
-                        );
+                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_558,
+                         numElem_00,4);
             }
             local_550 = iVar1;
-            (**(code **)(*(longlong *)uVar5 + 0x48))(uVar5,local_348,iVar6,local_558);
-            uVar10 = uVar17;
-            uVar14 = uVar17;
-            uVar16 = uVar17;
+            (**(code **)(*(longlong *)uVar4 + 0x48))(uVar4,local_348,iVar5,local_558);
+            uVar9 = uVar15;
+            uVar12 = uVar15;
+            uVar14 = uVar15;
             if (0 < (int)local_498.m_origin._4_4_) {
               do {
-                uVar15 = (int)uVar16 + 1;
+                uVar13 = (int)uVar14 + 1;
                 auVar2 = vlddqu_avx(*(undefined1 (*) [16])
-                                     ((longlong)local_558 + (longlong)(int)uVar14 * 4));
-                *(undefined1 (*) [16])((longlong)local_568 + uVar10) = auVar2;
-                uVar10 = uVar10 + 0x10;
-                uVar14 = (ulonglong)((int)uVar14 + 4);
-                uVar16 = (ulonglong)uVar15;
-              } while ((int)uVar15 < (int)local_498.m_origin._4_4_);
+                                     ((longlong)local_558 + (longlong)(int)uVar12 * 4));
+                *(undefined1 (*) [16])((longlong)local_568 + uVar9) = auVar2;
+                uVar9 = uVar9 + 0x10;
+                uVar12 = (ulonglong)((int)uVar12 + 4);
+                uVar14 = (ulonglong)uVar13;
+              } while ((int)uVar13 < (int)local_498.m_origin._4_4_);
             }
-            uVar10 = uVar17;
+            uVar9 = uVar15;
             if (0 < (int)local_498.m_origin._4_4_) {
               do {
-                iVar6 = (int)uVar10;
+                iVar5 = (int)uVar9;
                 if (4 < (byte)::s_debugLog._padding_) {
-                  local_588 = (int)local_498.m_origin + iVar6;
-                  pvVar12 = (void *)((longlong)iVar6 * 0x10 + (longlong)local_568);
+                  local_588 = (int)local_498.m_origin + iVar5;
+                  pvVar11 = (void *)((longlong)iVar5 * 0x10 + (longlong)local_568);
                   hkLog::Message::Message(&local_518,(Origin *)&::s_debugLog,Debug);
                   local_5c0 = (short *)0x0;
-                  local_5c8 = pvVar12;
-                  pMVar7 = hkLog::Message::setText
+                  local_5c8 = pvVar11;
+                  pMVar6 = hkLog::Message::setText
                                      (&local_518,"Vtx {}.\t{:,3}",
                                       (VarArgsTypeArray<0> *)
                                       &hkVarArgs::Detail::VarArgsTypesOf<void,int,hkVector4f>::
                                        typesArray);
-                  pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-                  pMVar7->m_locLine = 0x67;
-                  pMVar7->m_locColumn = 0;
+                  pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+                  pMVar6->m_locLine = 0x67;
+                  pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_518);
                 }
-                uVar10 = (ulonglong)(iVar6 + 1U);
-              } while ((int)(iVar6 + 1U) < (int)local_498.m_origin._4_4_);
+                uVar9 = (ulonglong)(iVar5 + 1U);
+              } while ((int)(iVar5 + 1U) < (int)local_498.m_origin._4_4_);
             }
             local_550 = 0;
             if (-1 < (int)local_54c) {
@@ -278,64 +278,64 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
             }
             local_558 = (void *)0x0;
             local_54c = 0x80000000;
-            (**(code **)(*(longlong *)uVar5 + 0x68))(uVar5,local_348);
+            (**(code **)(*(longlong *)uVar4 + 0x68))(uVar4,local_348);
             if (local_4c4 == '\x01') {
-              uVar10 = uVar17;
+              uVar9 = uVar15;
               if (0 < (int)local_498.m_id) {
                 do {
-                  lVar11 = (longlong)(int)(local_498.m_level + (int)uVar10);
-                  local_578 = *(undefined2 *)(local_4c0 + lVar11 * 2);
-                  local_57c[0] = *(undefined2 *)(local_4c0 + 2 + lVar11 * 2);
-                  local_580[0] = *(undefined2 *)(local_4c0 + 4 + lVar11 * 2);
+                  lVar10 = (longlong)(int)(local_498.m_level + (int)uVar9);
+                  local_578 = *(undefined2 *)(local_4c0 + lVar10 * 2);
+                  local_57c[0] = *(undefined2 *)(local_4c0 + 2 + lVar10 * 2);
+                  local_580[0] = *(undefined2 *)(local_4c0 + 4 + lVar10 * 2);
                   if (4 < (byte)::s_debugLog._padding_) {
                     hkLog::Message::Message(&local_518,(Origin *)&::s_debugLog,Debug);
                     local_5c0 = local_580;
                     local_5b8 = (Message *)0x0;
                     local_5c8 = (int *)local_57c;
-                    pMVar7 = hkLog::Message::setText
+                    pMVar6 = hkLog::Message::setText
                                        (&local_518,"Tri ({}, {}, {}).",
                                         (VarArgsTypeArray<0> *)
                                         &hkVarArgs::Detail::VarArgsTypesOf<void,short,short,short>::
                                          typesArray);
-                    pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-                    pMVar7->m_locLine = 0x78;
-                    pMVar7->m_locColumn = 0;
+                    pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+                    pMVar6->m_locLine = 0x78;
+                    pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_518);
                   }
-                  uVar15 = (int)uVar10 + 3;
-                  uVar10 = (ulonglong)uVar15;
-                } while ((int)uVar15 < (int)local_498.m_id);
+                  uVar13 = (int)uVar9 + 3;
+                  uVar9 = (ulonglong)uVar13;
+                } while ((int)uVar13 < (int)local_498.m_id);
               }
             }
-            else if ((local_4c4 == '\x02') && (uVar10 = uVar17, 0 < (int)local_498.m_id)) {
+            else if ((local_4c4 == '\x02') && (uVar9 = uVar15, 0 < (int)local_498.m_id)) {
               do {
-                lVar11 = (longlong)(int)(local_498.m_level + (int)uVar10);
-                local_53c = *(undefined4 *)(local_4c0 + lVar11 * 4);
-                local_540 = *(undefined4 *)(local_4c0 + 4 + lVar11 * 4);
-                local_544 = *(undefined4 *)(local_4c0 + 8 + lVar11 * 4);
+                lVar10 = (longlong)(int)(local_498.m_level + (int)uVar9);
+                local_53c = *(undefined4 *)(local_4c0 + lVar10 * 4);
+                local_540 = *(undefined4 *)(local_4c0 + 4 + lVar10 * 4);
+                local_544 = *(undefined4 *)(local_4c0 + 8 + lVar10 * 4);
                 if (4 < (byte)::s_debugLog._padding_) {
                   hkLog::Message::Message(&local_518,(Origin *)&::s_debugLog,Debug);
                   local_5c0 = (short *)&local_544;
                   local_5b8 = (Message *)0x0;
                   local_5c8 = &local_540;
-                  pMVar7 = hkLog::Message::setText
+                  pMVar6 = hkLog::Message::setText
                                      (&local_518,"Tri ({}, {}, {}).",
                                       (VarArgsTypeArray<0> *)
                                       &hkVarArgs::Detail::
                                        VarArgsTypesOf<void,unsigned_int,unsigned_int,unsigned_int>::
                                        typesArray);
-                  pMVar7->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
-                  pMVar7->m_locLine = 0x83;
-                  pMVar7->m_locColumn = 0;
+                  pMVar6->m_locFilename = "Mesh\\Skin\\hkSkinnedMeshShape.cpp";
+                  pMVar6->m_locLine = 0x83;
+                  pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_518);
                 }
-                uVar15 = (int)uVar10 + 3;
-                uVar10 = (ulonglong)uVar15;
-              } while ((int)uVar15 < (int)local_498.m_id);
+                uVar13 = (int)uVar9 + 3;
+                uVar9 = (ulonglong)uVar13;
+              } while ((int)uVar13 < (int)local_498.m_id);
             }
-            (**(code **)(*(longlong *)hVar4.m_ptr + 0x28))(hVar4.m_ptr,local_4d8);
+            (**(code **)(*(longlong *)hVar3.m_ptr + 0x28))(hVar3.m_ptr,local_4d8);
             if ((hkReferencedObject *)local_4b8._8_8_ != (hkReferencedObject *)0x0) {
               hkReferencedObject::removeReference((hkReferencedObject *)local_4b8._8_8_);
             }
@@ -344,13 +344,13 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
             }
           }
           local_574 = local_574 + 1;
-          uVar10 = (ulonglong)local_574;
+          uVar9 = (ulonglong)local_574;
         } while ((int)local_574 < local_570);
       }
-      phVar8 = hkMemHeapAllocator();
+      phVar7 = hkMemHeapAllocator();
       local_560 = 0;
       if (-1 < (int)local_55c) {
-        hkMemoryAllocator::bufFree2(phVar8,local_568,0x10,local_55c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar7,local_568,0x10,local_55c & 0x3fffffff);
       }
       local_568 = (void *)0x0;
       local_55c = 0x80000000;
@@ -366,10 +366,10 @@ void __thiscall hkSkinnedMeshShape::dbgOut(hkSkinnedMeshShape *this)
 
 // 142DF74F0  less  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedmeshshape.h:66)
 
-bool __cdecl hkSkinnedMeshShape::Part::less(Part *param_1,Part *param_2)
+bool __cdecl hkSkinnedMeshShape::Part::less(Part *pA,Part *pB)
 
 {
-  return (param_1->m_boneSetId).m_value < (param_2->m_boneSetId).m_value;
+  return (pA->m_boneSetId).m_value < (pB->m_boneSetId).m_value;
 }
 
 
@@ -381,7 +381,7 @@ bool __cdecl hkSkinnedMeshShape::Part::less(Part *param_1,Part *param_2)
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::Part_const_&,hkSkinnedMeshShape::Part_const_&)>
-          (Part *param_1,int param_2,int param_3,_func___cdecl_bool_Part_ptr_Part_ptr *param_4)
+          (Part *pArr,int d,int h,_func___cdecl_bool_Part_ptr_Part_ptr *cmpLess)
 
 {
   ulong64 uVar1;
@@ -392,10 +392,10 @@ quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::
   Part *pPVar6;
   Part *pPVar7;
   uint uVar8;
-  uint uVar9;
-  int iVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  uint h_00;
+  int d_00;
+  ulonglong uVar9;
+  ulonglong uVar10;
   undefined1 auStack_d8 [32];
   uint local_b8;
   undefined1 local_a8 [32];
@@ -403,14 +403,14 @@ quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_d8;
-  uVar11 = (ulonglong)param_2;
-  uVar12 = uVar11;
-  local_b8 = param_3;
+  uVar9 = (ulonglong)d;
+  uVar10 = uVar9;
+  local_b8 = h;
   do {
     lVar5 = (longlong)(int)local_b8;
-    iVar10 = (int)uVar11;
-    uVar11 = uVar11 & 0xffffffff;
-    pPVar6 = param_1 + ((longlong)(int)(local_b8 + iVar10) >> 1);
+    d_00 = (int)uVar9;
+    uVar9 = uVar9 & 0xffffffff;
+    pPVar6 = pArr + ((longlong)(int)(local_b8 + d_00) >> 1);
     local_78.m_startVertex = pPVar6->m_startVertex;
     local_78.m_boundingSphere.m_quad = (pPVar6->m_boundingSphere).m_quad;
     local_78.m_numVertices = pPVar6->m_numVertices;
@@ -418,26 +418,26 @@ quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::
     local_78.m_numIndices = pPVar6->m_numIndices;
     local_78.m_boneSetId.m_value = (pPVar6->m_boneSetId).m_value;
     local_78.m_meshSectionIndex = pPVar6->m_meshSectionIndex;
-    uVar9 = local_b8;
+    h_00 = local_b8;
     do {
-      uVar8 = (uint)uVar11;
-      bVar4 = (*param_4)(param_1 + (int)uVar8,&local_78);
+      uVar8 = (uint)uVar9;
+      bVar4 = (*cmpLess)(pArr + (int)uVar8,&local_78);
       while (bVar4 != false) {
-        uVar8 = (int)uVar11 + 1;
-        uVar11 = (ulonglong)uVar8;
-        uVar12 = uVar12 + 1;
-        bVar4 = (*param_4)(param_1 + (int)uVar8,&local_78);
+        uVar8 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar8;
+        uVar10 = uVar10 + 1;
+        bVar4 = (*cmpLess)(pArr + (int)uVar8,&local_78);
       }
-      bVar4 = (*param_4)(&local_78,param_1 + (int)uVar9);
+      bVar4 = (*cmpLess)(&local_78,pArr + (int)h_00);
       while (bVar4 != false) {
-        uVar9 = uVar9 - 1;
+        h_00 = h_00 - 1;
         lVar5 = lVar5 + -1;
-        bVar4 = (*param_4)(&local_78,param_1 + (int)uVar9);
+        bVar4 = (*cmpLess)(&local_78,pArr + (int)h_00);
       }
-      if ((int)uVar9 < (int)uVar8) break;
-      if (uVar9 != uVar8) {
-        pPVar6 = param_1 + lVar5;
-        pPVar7 = param_1 + uVar12;
+      if ((int)h_00 < (int)uVar8) break;
+      if (h_00 != uVar8) {
+        pPVar6 = pArr + lVar5;
+        pPVar7 = pArr + uVar10;
         local_a8._0_4_ = pPVar6->m_startVertex;
         local_a8._4_4_ = pPVar6->m_numVertices;
         local_a8._8_4_ = pPVar6->m_startIndex;
@@ -467,20 +467,20 @@ quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::
         (pPVar7->m_boundingSphere).m_quad.m128_u64[0] = uVar2;
         (pPVar7->m_boundingSphere).m_quad.m128_u64[1] = uVar3;
       }
-      uVar9 = uVar9 - 1;
+      h_00 = h_00 - 1;
       lVar5 = lVar5 + -1;
       uVar8 = uVar8 + 1;
-      uVar11 = (ulonglong)uVar8;
-      uVar12 = uVar12 + 1;
-    } while ((int)uVar8 <= (int)uVar9);
-    if (iVar10 < (int)uVar9) {
+      uVar9 = (ulonglong)uVar8;
+      uVar10 = uVar10 + 1;
+    } while ((int)uVar8 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::Part_const_&,hkSkinnedMeshShape::Part_const_&)>
-                (param_1,iVar10,uVar9,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
     if ((int)local_b8 <= (int)uVar8) {
       return;
     }
-    uVar11 = (ulonglong)uVar8;
+    uVar9 = (ulonglong)uVar8;
   } while( true );
 }
 
@@ -489,25 +489,25 @@ quickSortRecursive<hkSkinnedMeshShape::Part,bool_(__cdecl*)(hkSkinnedMeshShape::
 
 void __thiscall
 hkSkinnedMeshShape::computeBoneSectionMapping
-          (hkSkinnedMeshShape *this,int param_1,hkMeshBoneIndexMapping *param_2)
+          (hkSkinnedMeshShape *this,int boneSectionIdx,hkMeshBoneIndexMapping *mappingOut)
 
 {
   undefined1 *puVar1;
   short sVar2;
-  uint uVar3;
-  short sVar4;
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  short sVar7;
-  uint uVar8;
-  int iVar9;
-  ulonglong uVar10;
-  short sVar11;
-  uint uVar12;
-  short *psVar13;
-  undefined4 *puVar14;
-  longlong lVar15;
-  short sVar16;
+  uint numElem;
+  short sVar3;
+  int iVar4;
+  hkMemoryAllocator *phVar5;
+  short sVar6;
+  uint uVar7;
+  int iVar8;
+  ulonglong uVar9;
+  short sVar10;
+  uint uVar11;
+  short *psVar12;
+  undefined4 *puVar13;
+  longlong lVar14;
+  short sVar15;
   uint local_res8 [2];
   void *local_68;
   int local_60;
@@ -519,126 +519,126 @@ hkSkinnedMeshShape::computeBoneSectionMapping
   int local_38;
   
   BoneSection::BoneSection(&local_58);
-  (**(code **)(*(longlong *)this + 0x20))(this,param_1,&local_58);
+  (**(code **)(*(longlong *)this + 0x20))(this,boneSectionIdx,&local_58);
   local_5c = 0x80000000;
-  sVar7 = 0x7fff;
-  sVar4 = 0;
+  sVar6 = 0x7fff;
+  sVar3 = 0;
   local_68 = (void *)0x0;
   local_60 = 0;
-  sVar16 = sVar4;
-  sVar11 = 0x7fff;
+  sVar15 = sVar3;
+  sVar10 = 0x7fff;
   if (0 < local_58.m_numBoneSets) {
     do {
-      sVar7 = sVar11;
+      sVar6 = sVar10;
       (**(code **)(*(longlong *)this + 0x30))
-                (this,local_58.m_startBoneSetId.m_value + sVar16,&local_68);
-      iVar5 = local_60 + -1;
-      if (-1 < iVar5) {
-        psVar13 = (short *)((longlong)local_68 + (longlong)iVar5 * 2);
-        sVar11 = sVar7;
+                (this,local_58.m_startBoneSetId.m_value + sVar15,&local_68);
+      iVar4 = local_60 + -1;
+      if (-1 < iVar4) {
+        psVar12 = (short *)((longlong)local_68 + (longlong)iVar4 * 2);
+        sVar10 = sVar6;
         do {
-          sVar2 = *psVar13;
-          psVar13 = psVar13 + -1;
-          sVar7 = sVar2;
-          if (sVar11 < sVar2) {
-            sVar7 = sVar11;
+          sVar2 = *psVar12;
+          psVar12 = psVar12 + -1;
+          sVar6 = sVar2;
+          if (sVar10 < sVar2) {
+            sVar6 = sVar10;
           }
-          if (sVar2 < sVar4) {
-            sVar2 = sVar4;
+          if (sVar2 < sVar3) {
+            sVar2 = sVar3;
           }
-          sVar4 = sVar2;
-          iVar5 = iVar5 + -1;
-          sVar11 = sVar7;
-        } while (-1 < iVar5);
+          sVar3 = sVar2;
+          iVar4 = iVar4 + -1;
+          sVar10 = sVar6;
+        } while (-1 < iVar4);
       }
-      sVar16 = sVar16 + 1;
-      sVar11 = sVar7;
-    } while (sVar16 < local_58.m_numBoneSets);
+      sVar15 = sVar15 + 1;
+      sVar10 = sVar6;
+    } while (sVar15 < local_58.m_numBoneSets);
   }
-  iVar5 = (int)sVar4 - (int)sVar7;
-  uVar12 = iVar5 + 0x20 >> 5;
-  local_res8[0] = uVar12;
-  phVar6 = hkMemHeapAllocator();
+  iVar4 = (int)sVar3 - (int)sVar6;
+  uVar11 = iVar4 + 0x20 >> 5;
+  local_res8[0] = uVar11;
+  phVar5 = hkMemHeapAllocator();
   local_40 = local_res8[0];
   if (local_res8[0] == 0) {
     local_48 = (undefined4 *)0x0;
   }
   else {
-    local_48 = hkMemoryAllocator::bufAlloc2(phVar6,4,(int *)local_res8);
+    local_48 = hkMemoryAllocator::bufAlloc2(phVar5,4,(int *)local_res8);
   }
   local_3c = 0x80000000;
   if (local_res8[0] != 0) {
     local_3c = local_res8[0];
   }
-  local_38 = iVar5 + 1;
-  phVar6 = hkMemHeapAllocator();
-  if ((int)(local_3c & 0x3fffffff) < (int)uVar12) {
-    uVar8 = (local_3c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  local_38 = iVar4 + 1;
+  phVar5 = hkMemHeapAllocator();
+  if ((int)(local_3c & 0x3fffffff) < (int)uVar11) {
+    uVar7 = (local_3c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar3 = uVar12;
-    if ((int)uVar12 < (int)uVar8) {
-      uVar3 = uVar8;
+    numElem = uVar11;
+    if ((int)uVar11 < (int)uVar7) {
+      numElem = uVar7;
     }
-    hkArrayUtil::_reserve(phVar6,&local_48,uVar3,4);
+    hkArrayUtil::_reserve(phVar5,&local_48,numElem,4);
   }
-  if (0 < (int)uVar12) {
-    puVar14 = local_48;
-    for (uVar10 = (ulonglong)uVar12; uVar10 != 0; uVar10 = uVar10 - 1) {
-      *puVar14 = 0;
-      puVar14 = puVar14 + 1;
+  if (0 < (int)uVar11) {
+    puVar13 = local_48;
+    for (uVar9 = (ulonglong)uVar11; uVar9 != 0; uVar9 = uVar9 - 1) {
+      *puVar13 = 0;
+      puVar13 = puVar13 + 1;
     }
   }
-  iVar5 = 0;
-  sVar16 = 0;
-  local_40 = uVar12;
+  iVar4 = 0;
+  sVar15 = 0;
+  local_40 = uVar11;
   if (0 < local_58.m_numBoneSets) {
     do {
       (**(code **)(*(longlong *)this + 0x30))
-                (this,local_58.m_startBoneSetId.m_value + sVar16,&local_68);
-      lVar15 = (longlong)(local_60 + -1);
+                (this,local_58.m_startBoneSetId.m_value + sVar15,&local_68);
+      lVar14 = (longlong)(local_60 + -1);
       if (-1 < local_60 + -1) {
         do {
-          iVar9 = (int)*(short *)((longlong)local_68 + lVar15 * 2) - (int)sVar7;
-          local_48[(longlong)iVar9 >> 5] =
-               local_48[(longlong)iVar9 >> 5] | 1 << ((byte)iVar9 & 0x1f);
-          lVar15 = lVar15 + -1;
-        } while (-1 < lVar15);
+          iVar8 = (int)*(short *)((longlong)local_68 + lVar14 * 2) - (int)sVar6;
+          local_48[(longlong)iVar8 >> 5] =
+               local_48[(longlong)iVar8 >> 5] | 1 << ((byte)iVar8 & 0x1f);
+          lVar14 = lVar14 + -1;
+        } while (-1 < lVar14);
       }
-      sVar16 = sVar16 + 1;
-    } while (sVar16 < local_58.m_numBoneSets);
+      sVar15 = sVar15 + 1;
+    } while (sVar15 < local_58.m_numBoneSets);
   }
-  iVar9 = local_38;
+  iVar8 = local_38;
   if (0 < local_38) {
     do {
-      if (((uint)local_48[(longlong)iVar5 >> 5] >> ((byte)iVar5 & 0x1f) & 1) != 0) {
-        phVar6 = hkMemHeapAllocator();
-        uVar12 = *(uint *)&(param_2->m_mapping).field_0x8;
-        if (uVar12 == (*(uint *)&(param_2->m_mapping).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_2,2);
-          uVar12 = *(uint *)&(param_2->m_mapping).field_0x8;
+      if (((uint)local_48[(longlong)iVar4 >> 5] >> ((byte)iVar4 & 0x1f) & 1) != 0) {
+        phVar5 = hkMemHeapAllocator();
+        uVar11 = *(uint *)&(mappingOut->m_mapping).field_0x8;
+        if (uVar11 == (*(uint *)&(mappingOut->m_mapping).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar5,mappingOut,2);
+          uVar11 = *(uint *)&(mappingOut->m_mapping).field_0x8;
         }
-        *(short *)(*(longlong *)&param_2->m_mapping + (longlong)(int)uVar12 * 2) =
-             sVar7 + (short)iVar5;
-        puVar1 = &(param_2->m_mapping).field_0x8;
+        *(short *)(*(longlong *)&mappingOut->m_mapping + (longlong)(int)uVar11 * 2) =
+             sVar6 + (short)iVar4;
+        puVar1 = &(mappingOut->m_mapping).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
-        iVar9 = local_38;
+        iVar8 = local_38;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < iVar9);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < iVar8);
   }
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
-    hkMemoryAllocator::bufFree2(phVar6,local_48,4,local_3c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_48,4,local_3c & 0x3fffffff);
   }
   local_48 = (undefined4 *)0x0;
   local_3c = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_60 = 0;
   if (-1 < (int)local_5c) {
-    hkMemoryAllocator::bufFree2(phVar6,local_68,2,local_5c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_68,2,local_5c & 0x3fffffff);
   }
   local_68 = (void *)0x0;
   local_5c = 0x80000000;
@@ -657,8 +657,8 @@ hkSkinnedMeshShape::computeBoneSectionMapping
 void __thiscall
 hkSkinnedMeshShape::computeMeshSectionMappings
           (hkSkinnedMeshShape *this,
-          hkArray<hkMeshBoneIndexMapping,hkContainerHeapAllocator> *param_1,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_2)
+          hkArray<hkMeshBoneIndexMapping,hkContainerHeapAllocator> *boneSectionMappingsOut,
+          hkArray<unsigned_short,hkContainerHeapAllocator> *perSectionBoneMappingIndicesOut)
 
 {
   short sVar1;
@@ -676,9 +676,9 @@ hkSkinnedMeshShape::computeMeshSectionMappings
   uint *puVar13;
   ulonglong uVar14;
   undefined2 *puVar15;
-  uint uVar16;
-  longlong lVar17;
-  ulonglong uVar18;
+  uint numElem;
+  longlong lVar16;
+  ulonglong uVar17;
   undefined1 auStack_e8 [32];
   void *local_c8;
   uint local_c0;
@@ -696,13 +696,13 @@ hkSkinnedMeshShape::computeMeshSectionMappings
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_a0.m_meshBuffer.m_ptr = (hkMeshShape *)param_2;
-  local_80 = param_1;
+  local_a0.m_meshBuffer.m_ptr = (hkMeshShape *)perSectionBoneMappingIndicesOut;
+  local_80 = boneSectionMappingsOut;
   uVar2 = (**(code **)(*(longlong *)this + 0x18))();
-  lVar17 = (longlong)(int)uVar2;
+  lVar16 = (longlong)(int)uVar2;
   local_a8 = uVar2;
   phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&param_1->field_0xc & 0x3fffffff;
+  uVar7 = *(uint *)&boneSectionMappingsOut->field_0xc & 0x3fffffff;
   if ((int)uVar7 < (int)uVar2) {
     uVar7 = uVar7 * 2;
     if (0x3ffffffe < uVar7) {
@@ -712,14 +712,14 @@ hkSkinnedMeshShape::computeMeshSectionMappings
     if ((int)uVar2 < (int)uVar7) {
       uVar8 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar5,param_1,uVar8,0x10);
+    hkArrayUtil::_reserve(phVar5,boneSectionMappingsOut,uVar8,0x10);
   }
-  iVar4 = *(int *)&param_1->field_0x8;
-  lVar10 = *(longlong *)param_1;
+  iVar4 = *(int *)&boneSectionMappingsOut->field_0x8;
+  lVar10 = *(longlong *)boneSectionMappingsOut;
   iVar3 = (iVar4 - uVar2) + -1;
   lVar11 = (longlong)iVar3;
   if (-1 < iVar3) {
-    puVar13 = (uint *)(lVar10 + 0xc + (lVar17 + lVar11) * 0x10);
+    puVar13 = (uint *)(lVar10 + 0xc + (lVar16 + lVar11) * 0x10);
     do {
       phVar5 = hkMemHeapAllocator();
       puVar13[-1] = 0;
@@ -732,8 +732,8 @@ hkSkinnedMeshShape::computeMeshSectionMappings
       puVar13 = puVar13 + -4;
       lVar11 = lVar11 + -1;
     } while (-1 < lVar11);
-    iVar4 = *(int *)&param_1->field_0x8;
-    lVar10 = *(longlong *)param_1;
+    iVar4 = *(int *)&boneSectionMappingsOut->field_0x8;
+    lVar10 = *(longlong *)boneSectionMappingsOut;
   }
   puVar9 = (undefined8 *)((longlong)iVar4 * 0x10 + lVar10);
   lVar10 = (longlong)(int)(uVar2 - iVar4);
@@ -748,7 +748,7 @@ hkSkinnedMeshShape::computeMeshSectionMappings
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
   }
-  *(uint *)&param_1->field_0x8 = uVar2;
+  *(uint *)&boneSectionMappingsOut->field_0x8 = uVar2;
   local_b8 = (void *)0x0;
   local_b0 = 0;
   local_ac = 0x80000000;
@@ -787,14 +787,14 @@ hkSkinnedMeshShape::computeMeshSectionMappings
     lVar11 = -1;
     lVar10 = 0;
     uVar14 = uVar12;
-    uVar18 = uVar12;
+    uVar17 = uVar12;
     do {
-      iVar4 = (int)uVar18;
+      iVar4 = (int)uVar17;
       computeBoneSectionMapping
                 (this,iVar4,
                  (hkMeshBoneIndexMapping *)((longlong)iVar4 * 0x10 + *(longlong *)local_80));
       BoneSection::BoneSection(&local_90);
-      (**(code **)(*(longlong *)this + 0x20))(this,uVar18,&local_90);
+      (**(code **)(*(longlong *)this + 0x20))(this,uVar17,&local_90);
       *(hkMeshShape **)((longlong)local_b8 + lVar10) = local_90.m_meshBuffer.m_ptr;
       for (lVar6 = lVar11; -1 < lVar6; lVar6 = lVar6 + -1) {
         if (*(hkReferencedObject **)((longlong)local_b8 + lVar6 * 8) ==
@@ -815,39 +815,43 @@ LAB_142df6700:
       if ((hkReferencedObject *)local_90.m_meshBuffer.m_ptr != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)local_90.m_meshBuffer.m_ptr);
       }
-      uVar18 = (ulonglong)(iVar4 + 1);
+      uVar17 = (ulonglong)(iVar4 + 1);
       lVar10 = lVar10 + 8;
       lVar11 = lVar11 + 1;
       uVar14 = uVar14 + 4;
-      lVar17 = lVar17 + -1;
-      param_2 = (hkArray<unsigned_short,hkContainerHeapAllocator> *)local_a0.m_meshBuffer.m_ptr;
+      lVar16 = lVar16 + -1;
+      perSectionBoneMappingIndicesOut =
+           (hkArray<unsigned_short,hkContainerHeapAllocator> *)local_a0.m_meshBuffer.m_ptr;
       uVar2 = local_a8;
-    } while (lVar17 != 0);
+    } while (lVar16 != 0);
   }
   phVar5 = hkMemHeapAllocator();
-  uVar8 = *(uint *)((longlong)&(((hkReferencedObject *)param_2)->m_propertyBag).m_bag + 4) &
-          0x3fffffff;
+  uVar8 = *(uint *)((longlong)
+                    &(((hkReferencedObject *)perSectionBoneMappingIndicesOut)->m_propertyBag).m_bag
+                   + 4) & 0x3fffffff;
   if ((int)uVar8 < (int)uVar7) {
     uVar8 = uVar8 * 2;
     if (0x3ffffffe < uVar8) {
       uVar8 = 0x3ffffffe;
     }
-    uVar16 = uVar7;
+    numElem = uVar7;
     if ((int)uVar7 < (int)uVar8) {
-      uVar16 = uVar8;
+      numElem = uVar8;
     }
-    hkArrayUtil::_reserve(phVar5,param_2,uVar16,2);
+    hkArrayUtil::_reserve(phVar5,perSectionBoneMappingIndicesOut,numElem,2);
   }
-  iVar4 = *(int *)&(((hkReferencedObject *)param_2)->m_propertyBag).m_bag;
+  iVar4 = *(int *)&(((hkReferencedObject *)perSectionBoneMappingIndicesOut)->m_propertyBag).m_bag;
   iVar3 = uVar7 - iVar4;
   if (0 < iVar3) {
-    puVar15 = (undefined2 *)(((hkReferencedObject *)param_2)->_padding_ + (longlong)iVar4 * 2);
-    for (lVar17 = (longlong)iVar3; lVar17 != 0; lVar17 = lVar17 + -1) {
+    puVar15 = (undefined2 *)
+              (((hkReferencedObject *)perSectionBoneMappingIndicesOut)->_padding_ +
+              (longlong)iVar4 * 2);
+    for (lVar16 = (longlong)iVar3; lVar16 != 0; lVar16 = lVar16 + -1) {
       *puVar15 = 0xffff;
       puVar15 = puVar15 + 1;
     }
   }
-  *(uint *)&(((hkReferencedObject *)param_2)->m_propertyBag).m_bag = uVar7;
+  *(uint *)&(((hkReferencedObject *)perSectionBoneMappingIndicesOut)->m_propertyBag).m_bag = uVar7;
   iVar4 = (**(code **)(*(longlong *)this + 0x38))(this);
   do {
     iVar4 = iVar4 + -1;
@@ -883,7 +887,7 @@ LAB_142df6700:
         hkReferencedObject::removeReference((hkReferencedObject *)local_a0.m_meshBuffer.m_ptr);
       }
     }
-    *(short *)(((hkReferencedObject *)param_2)->_padding_ +
+    *(short *)(((hkReferencedObject *)perSectionBoneMappingIndicesOut)->_padding_ +
               (longlong)
               (int)(*(int *)((longlong)local_c8 + (longlong)(int)uVar7 * 4) + (uint)local_66) * 2) =
          (short)uVar7;
@@ -929,23 +933,23 @@ int __thiscall hkStorageSkinnedMeshShape::getNumBoneSections(hkStorageSkinnedMes
 
 void __thiscall
 hkStorageSkinnedMeshShape::getBoneSection
-          (hkStorageSkinnedMeshShape *this,int param_1,BoneSection *param_2)
+          (hkStorageSkinnedMeshShape *this,int boneSectionIndex,BoneSection *boneSectionOut)
 
 {
   hkReferencedObject *this_00;
   undefined8 *puVar1;
   
-  puVar1 = (undefined8 *)((longlong)param_1 * 0x10 + *(longlong *)&this->m_boneSections);
+  puVar1 = (undefined8 *)((longlong)boneSectionIndex * 0x10 + *(longlong *)&this->m_boneSections);
   if ((hkReferencedObject *)*puVar1 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)*puVar1);
   }
-  this_00 = (hkReferencedObject *)(param_2->m_meshBuffer).m_ptr;
+  this_00 = (hkReferencedObject *)(boneSectionOut->m_meshBuffer).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (param_2->m_meshBuffer).m_ptr = (hkMeshShape *)*puVar1;
-  (param_2->m_startBoneSetId).m_value = *(ushort *)(puVar1 + 1);
-  param_2->m_numBoneSets = *(short *)((longlong)puVar1 + 10);
+  (boneSectionOut->m_meshBuffer).m_ptr = (hkMeshShape *)*puVar1;
+  (boneSectionOut->m_startBoneSetId).m_value = *(ushort *)(puVar1 + 1);
+  boneSectionOut->m_numBoneSets = *(short *)((longlong)puVar1 + 10);
   return;
 }
 
@@ -955,11 +959,11 @@ hkStorageSkinnedMeshShape::getBoneSection
 void __thiscall
 hkStorageSkinnedMeshShape::getBoneSet
           (hkStorageSkinnedMeshShape *this,
-          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> param_1,
-          BoneSet *param_2)
+          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> boneSetId,
+          BoneSet *boneSetOut)
 
 {
-  *param_2 = *(BoneSet *)(*(longlong *)&this->m_boneSets + (ulonglong)param_1.m_value * 4);
+  *boneSetOut = *(BoneSet *)(*(longlong *)&this->m_boneSets + (ulonglong)boneSetId.m_value * 4);
   return;
 }
 
@@ -969,55 +973,55 @@ hkStorageSkinnedMeshShape::getBoneSet
 void __thiscall
 hkStorageSkinnedMeshShape::getBoneSetBones
           (hkStorageSkinnedMeshShape *this,
-          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> param_1,
-          hkArray<short,hkContainerHeapAllocator> *param_2)
+          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> boneSetId,
+          hkArray<short,hkContainerHeapAllocator> *bonesOut)
 
 {
   ushort *puVar1;
   ushort uVar2;
   ushort uVar3;
-  uint uVar4;
-  hkMemoryAllocator *phVar5;
-  undefined2 *puVar6;
-  int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  uint uVar11;
+  uint numElem;
+  hkMemoryAllocator *mem;
+  undefined2 *puVar4;
+  int iVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  uint uVar9;
   
-  puVar1 = (ushort *)(*(longlong *)&this->m_boneSets + (ulonglong)param_1.m_value * 4);
+  puVar1 = (ushort *)(*(longlong *)&this->m_boneSets + (ulonglong)boneSetId.m_value * 4);
   hkMemHeapAllocator();
-  *(undefined4 *)&param_2->field_0x8 = 0;
+  *(undefined4 *)&bonesOut->field_0x8 = 0;
   uVar2 = *puVar1;
-  lVar10 = *(longlong *)&this->m_bonesBuffer;
+  lVar8 = *(longlong *)&this->m_bonesBuffer;
   uVar3 = puVar1[1];
-  uVar9 = (ulonglong)uVar3;
-  phVar5 = hkMemHeapAllocator();
-  iVar7 = *(int *)&param_2->field_0x8;
-  uVar8 = *(uint *)&param_2->field_0xc & 0x3fffffff;
-  uVar11 = iVar7 + (uint)uVar3;
-  if ((int)uVar8 < (int)uVar11) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  uVar7 = (ulonglong)uVar3;
+  mem = hkMemHeapAllocator();
+  iVar5 = *(int *)&bonesOut->field_0x8;
+  uVar6 = *(uint *)&bonesOut->field_0xc & 0x3fffffff;
+  uVar9 = iVar5 + (uint)uVar3;
+  if ((int)uVar6 < (int)uVar9) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    uVar4 = uVar11;
-    if ((int)uVar11 < (int)uVar8) {
-      uVar4 = uVar8;
+    numElem = uVar9;
+    if ((int)uVar9 < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar5,param_2,uVar4,2);
-    iVar7 = *(int *)&param_2->field_0x8;
+    hkArrayUtil::_reserve(mem,bonesOut,numElem,2);
+    iVar5 = *(int *)&bonesOut->field_0x8;
   }
-  puVar6 = (undefined2 *)(*(longlong *)param_2 + (longlong)iVar7 * 2);
+  puVar4 = (undefined2 *)(*(longlong *)bonesOut + (longlong)iVar5 * 2);
   if (uVar3 != 0) {
-    lVar10 = (lVar10 + (ulonglong)uVar2 * 2) - (longlong)puVar6;
+    lVar8 = (lVar8 + (ulonglong)uVar2 * 2) - (longlong)puVar4;
     do {
-      *puVar6 = *(undefined2 *)(lVar10 + (longlong)puVar6);
-      puVar6 = puVar6 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      *puVar4 = *(undefined2 *)(lVar8 + (longlong)puVar4);
+      puVar4 = puVar4 + 1;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
-  *(uint *)&param_2->field_0x8 = uVar11;
+  *(uint *)&bonesOut->field_0x8 = uVar9;
   return;
 }
 
@@ -1034,22 +1038,22 @@ int __thiscall hkStorageSkinnedMeshShape::getNumParts(hkStorageSkinnedMeshShape 
 // 142DF7490  getPart  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedmeshshape.cpp:322)
 
 void __thiscall
-hkStorageSkinnedMeshShape::getPart(hkStorageSkinnedMeshShape *this,int param_1,Part *param_2)
+hkStorageSkinnedMeshShape::getPart(hkStorageSkinnedMeshShape *this,int partIndex,Part *partOut)
 
 {
   ulong64 uVar1;
   int *piVar2;
   
-  piVar2 = (int *)((longlong)param_1 * 0x30 + *(longlong *)&this->m_parts);
-  param_2->m_startVertex = *piVar2;
-  param_2->m_numVertices = piVar2[1];
-  param_2->m_startIndex = piVar2[2];
-  param_2->m_numIndices = piVar2[3];
-  (param_2->m_boneSetId).m_value = *(ushort *)(piVar2 + 4);
-  param_2->m_meshSectionIndex = *(ushort *)((longlong)piVar2 + 0x12);
+  piVar2 = (int *)((longlong)partIndex * 0x30 + *(longlong *)&this->m_parts);
+  partOut->m_startVertex = *piVar2;
+  partOut->m_numVertices = piVar2[1];
+  partOut->m_startIndex = piVar2[2];
+  partOut->m_numIndices = piVar2[3];
+  (partOut->m_boneSetId).m_value = *(ushort *)(piVar2 + 4);
+  partOut->m_meshSectionIndex = *(ushort *)((longlong)piVar2 + 0x12);
   uVar1 = *(ulong64 *)(piVar2 + 10);
-  (param_2->m_boundingSphere).m_quad.m128_u64[0] = *(ulong64 *)(piVar2 + 8);
-  (param_2->m_boundingSphere).m_quad.m128_u64[1] = uVar1;
+  (partOut->m_boundingSphere).m_quad.m128_u64[0] = *(ulong64 *)(piVar2 + 8);
+  (partOut->m_boundingSphere).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1076,81 +1080,81 @@ void __thiscall hkStorageSkinnedMeshShape::sortParts(hkStorageSkinnedMeshShape *
 
 void __thiscall
 hkStorageSkinnedMeshShape::addBoneSection
-          (hkStorageSkinnedMeshShape *this,hkMeshShape *param_1,
-          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> param_2,
-          short param_3)
+          (hkStorageSkinnedMeshShape *this,hkMeshShape *meshShape,
+          hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> startBoneSetId,
+          short numBoneSets)
 
 {
-  hkArray<hkSkinnedMeshShape::BoneSection,hkContainerHeapAllocator> *phVar1;
-  hkMemoryAllocator *phVar2;
+  hkArray<hkSkinnedMeshShape::BoneSection,hkContainerHeapAllocator> *array;
+  hkMemoryAllocator *mem;
   BoneSection *this_00;
-  longlong lVar3;
-  undefined8 *puVar4;
-  uint uVar5;
+  longlong lVar1;
+  undefined8 *puVar2;
+  uint uVar3;
   
-  phVar1 = &this->m_boneSections;
-  phVar2 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_boneSections).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_boneSections).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,phVar1,0x10);
-    uVar5 = *(uint *)&(this->m_boneSections).field_0x8;
+  array = &this->m_boneSections;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_boneSections).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_boneSections).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x10);
+    uVar3 = *(uint *)&(this->m_boneSections).field_0x8;
   }
-  lVar3 = *(longlong *)phVar1;
-  this_00 = (BoneSection *)((longlong)(int)uVar5 * 0x10 + lVar3);
+  lVar1 = *(longlong *)array;
+  this_00 = (BoneSection *)((longlong)(int)uVar3 * 0x10 + lVar1);
   if (this_00 != (BoneSection *)0x0) {
     hkSkinnedMeshShape::BoneSection::BoneSection(this_00);
-    uVar5 = *(uint *)&(this->m_boneSections).field_0x8;
-    lVar3 = *(longlong *)phVar1;
+    uVar3 = *(uint *)&(this->m_boneSections).field_0x8;
+    lVar1 = *(longlong *)array;
   }
-  puVar4 = (undefined8 *)((longlong)(int)uVar5 * 0x10 + lVar3);
-  *(uint *)&(this->m_boneSections).field_0x8 = uVar5 + 1;
-  if (param_1 != (hkMeshShape *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x10 + lVar1);
+  *(uint *)&(this->m_boneSections).field_0x8 = uVar3 + 1;
+  if (meshShape != (hkMeshShape *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)meshShape);
   }
-  if ((hkReferencedObject *)*puVar4 != (hkReferencedObject *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)*puVar4);
+  if ((hkReferencedObject *)*puVar2 != (hkReferencedObject *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)*puVar2);
   }
-  *puVar4 = param_1;
-  *(ushort *)(puVar4 + 1) = param_2.m_value;
-  *(short *)((longlong)puVar4 + 10) = param_3;
+  *puVar2 = meshShape;
+  *(ushort *)(puVar2 + 1) = startBoneSetId.m_value;
+  *(short *)((longlong)puVar2 + 10) = numBoneSets;
   return;
 }
 
 
 // 142DF6070  addPart  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedmeshshape.cpp:351)
 
-void __thiscall hkStorageSkinnedMeshShape::addPart(hkStorageSkinnedMeshShape *this,Part *param_1)
+void __thiscall hkStorageSkinnedMeshShape::addPart(hkStorageSkinnedMeshShape *this,Part *p)
 
 {
   ulong64 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   longlong lVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar5;
+  uint uVar6;
   
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_parts).field_0x8;
-  if (uVar7 == (*(uint *)&(this->m_parts).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,&this->m_parts,0x30);
-    uVar7 = *(uint *)&(this->m_parts).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_parts).field_0x8;
+  if (uVar6 == (*(uint *)&(this->m_parts).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_parts,0x30);
+    uVar6 = *(uint *)&(this->m_parts).field_0x8;
   }
-  puVar6 = (undefined8 *)((longlong)(int)uVar7 * 0x30 + *(longlong *)&this->m_parts);
-  if (puVar6 != (undefined8 *)0x0) {
-    uVar2 = *(undefined8 *)&param_1->m_startIndex;
-    uVar3 = *(undefined8 *)&param_1->m_boneSetId;
-    lVar4 = param_1->_padding_;
-    *puVar6 = *(undefined8 *)param_1;
-    puVar6[1] = uVar2;
-    puVar6[2] = uVar3;
-    puVar6[3] = lVar4;
-    uVar1 = (param_1->m_boundingSphere).m_quad.m128_u64[1];
-    puVar6[4] = (param_1->m_boundingSphere).m_quad.m128_u64[0];
-    puVar6[5] = uVar1;
-    uVar7 = *(uint *)&(this->m_parts).field_0x8;
+  puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x30 + *(longlong *)&this->m_parts);
+  if (puVar5 != (undefined8 *)0x0) {
+    uVar2 = *(undefined8 *)&p->m_startIndex;
+    uVar3 = *(undefined8 *)&p->m_boneSetId;
+    lVar4 = p->_padding_;
+    *puVar5 = *(undefined8 *)p;
+    puVar5[1] = uVar2;
+    puVar5[2] = uVar3;
+    puVar5[3] = lVar4;
+    uVar1 = (p->m_boundingSphere).m_quad.m128_u64[1];
+    puVar5[4] = (p->m_boundingSphere).m_quad.m128_u64[0];
+    puVar5[5] = uVar1;
+    uVar6 = *(uint *)&(this->m_parts).field_0x8;
   }
-  *(uint *)&(this->m_parts).field_0x8 = uVar7 + 1;
+  *(uint *)&(this->m_parts).field_0x8 = uVar6 + 1;
   return;
 }
 
@@ -1166,10 +1170,10 @@ char * __thiscall hkStorageSkinnedMeshShape::getName(hkStorageSkinnedMeshShape *
 
 // 142DF7500  setName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedmeshshape.cpp:368)
 
-void __thiscall hkStorageSkinnedMeshShape::setName(hkStorageSkinnedMeshShape *this,char *param_1)
+void __thiscall hkStorageSkinnedMeshShape::setName(hkStorageSkinnedMeshShape *this,char *name)
 
 {
-  hkStringPtr::operator=(&this->m_name,param_1);
+  hkStringPtr::operator=(&this->m_name,name);
   return;
 }
 
@@ -1177,51 +1181,53 @@ void __thiscall hkStorageSkinnedMeshShape::setName(hkStorageSkinnedMeshShape *th
 // 142DF5F30  addBoneSet  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedmeshshape.cpp:376)
 
 hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant> __thiscall
-hkStorageSkinnedMeshShape::addBoneSet(hkStorageSkinnedMeshShape *this,short *param_1,int param_2)
+hkStorageSkinnedMeshShape::addBoneSet
+          (hkStorageSkinnedMeshShape *this,short *boneIndices,int numBones)
 
 {
   undefined2 *puVar1;
-  uint uVar2;
-  hkMemoryAllocator *phVar3;
-  int iVar4;
+  uint numElem;
+  hkMemoryAllocator *phVar2;
+  int iVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined4 in_register_00000084;
   uint in_R9D;
   
-  *param_1 = *(short *)&(this->m_boneSets).field_0x8;
-  phVar3 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_boneSets).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_boneSets).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_boneSets,4);
-    uVar5 = *(uint *)&(this->m_boneSets).field_0x8;
+  *boneIndices = *(short *)&(this->m_boneSets).field_0x8;
+  phVar2 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_boneSets).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_boneSets).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar2,&this->m_boneSets,4);
+    uVar4 = *(uint *)&(this->m_boneSets).field_0x8;
   }
-  puVar1 = (undefined2 *)(*(longlong *)&this->m_boneSets + (longlong)(int)uVar5 * 4);
-  *(uint *)&(this->m_boneSets).field_0x8 = uVar5 + 1;
+  puVar1 = (undefined2 *)(*(longlong *)&this->m_boneSets + (longlong)(int)uVar4 * 4);
+  *(uint *)&(this->m_boneSets).field_0x8 = uVar4 + 1;
   *puVar1 = *(undefined2 *)&(this->m_bonesBuffer).field_0x8;
   puVar1[1] = (short)in_R9D;
-  phVar3 = hkMemHeapAllocator();
-  iVar4 = *(int *)&(this->m_bonesBuffer).field_0x8;
-  uVar5 = *(uint *)&(this->m_bonesBuffer).field_0xc & 0x3fffffff;
-  uVar6 = iVar4 + in_R9D;
-  if ((int)uVar5 < (int)uVar6) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  phVar2 = hkMemHeapAllocator();
+  iVar3 = *(int *)&(this->m_bonesBuffer).field_0x8;
+  uVar4 = *(uint *)&(this->m_bonesBuffer).field_0xc & 0x3fffffff;
+  uVar5 = iVar3 + in_R9D;
+  if ((int)uVar4 < (int)uVar5) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar2 = uVar6;
-    if ((int)uVar6 < (int)uVar5) {
-      uVar2 = uVar5;
+    numElem = uVar5;
+    if ((int)uVar5 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_bonesBuffer,uVar2,2);
-    iVar4 = *(int *)&(this->m_bonesBuffer).field_0x8;
+    hkArrayUtil::_reserve(phVar2,&this->m_bonesBuffer,numElem,2);
+    iVar3 = *(int *)&(this->m_bonesBuffer).field_0x8;
   }
   if (0 < (int)in_R9D) {
-    memcpy((void *)(*(longlong *)&this->m_bonesBuffer + (longlong)iVar4 * 2),
-           (void *)CONCAT44(in_register_00000084,param_2),(ulonglong)in_R9D * 2);
+    memcpy((void *)(*(longlong *)&this->m_bonesBuffer + (longlong)iVar3 * 2),
+           (void *)CONCAT44(in_register_00000084,numBones),(ulonglong)in_R9D * 2);
   }
-  *(uint *)&(this->m_bonesBuffer).field_0x8 = uVar6;
-  return (hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant>)(ushort)param_1;
+  *(uint *)&(this->m_bonesBuffer).field_0x8 = uVar5;
+  return (hkHandle<unsigned_short,65535,hkSkinnedMeshShape::BoneSetIdDiscriminant>)
+         (ushort)boneIndices;
 }
 
 

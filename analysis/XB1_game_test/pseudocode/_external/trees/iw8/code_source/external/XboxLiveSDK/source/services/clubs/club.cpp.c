@@ -4,7 +4,7 @@
 
 club * __thiscall
 xbox::services::clubs::club::club
-          (club *this,shared_ptr<xbox::services::clubs::clubs_service_impl> *param_1)
+          (club *this,shared_ptr<xbox::services::clubs::clubs_service_impl> *clubsService)
 
 {
   map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
@@ -97,10 +97,10 @@ xbox::services::clubs::club::club
     **)this_00 = p_Var1;
   *(undefined8 *)&this->m_service = 0;
   *(undefined8 *)&(this->m_service).field_0x8 = 0;
-  *(undefined8 *)&this->m_service = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_service).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_service = *(undefined8 *)clubsService;
+  *(undefined8 *)&(this->m_service).field_0x8 = *(undefined8 *)&clubsService->field_0x8;
+  *(undefined8 *)clubsService = 0;
+  *(undefined8 *)&clubsService->field_0x8 = 0;
   return this;
 }
 
@@ -908,7 +908,7 @@ xbox::services::clubs::club::get_roster
   task<std::shared_ptr<xbox::services::http_call_response>_> *this_00;
   void *pvVar8;
   ulonglong uVar9;
-  ulong64 uVar10;
+  ulong64 size;
   undefined1 auStackY_158 [32];
   <lambda_56aa36e87a2cd136e35a6d4140cb4f00> local_118;
   <lambda_f560a0fa8fce862b2e4152197f2d1322> local_117;
@@ -1086,11 +1086,11 @@ xbox::services::clubs::club::get_roster
                local_108._8_8_,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)local_108);
-    uVar10 = local_f8 - local_108._0_8_ & 0xffffffffffffffe0;
+    size = local_f8 - local_108._0_8_ & 0xffffffffffffffe0;
     pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              local_108._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < size) {
+      size = size + 0x27;
       pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                 &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  (local_108._0_8_ + -0x20))->field_0x18;
@@ -1099,7 +1099,7 @@ xbox::services::clubs::club::get_roster
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pbVar7,uVar10);
+    ::operator_delete(pbVar7,size);
   }
   return __return_storage_ptr__;
 }
@@ -1127,9 +1127,9 @@ xbox::services::clubs::club::get_club_user_presence_records
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   task<std::shared_ptr<xbox::services::http_call_response>_> *this_00;
   void *pvVar8;
-  undefined1 auVar9 [8];
-  ulonglong uVar10;
-  ulong64 uVar11;
+  undefined1 ptr [8];
+  ulonglong uVar9;
+  ulong64 size;
   undefined1 auStackY_158 [32];
   <lambda_fa53b1cfdd72de5e484c7db5b5f6ed10> local_118;
   <lambda_d0dd912527089db7c853742b14447522> local_117 [7];
@@ -1181,18 +1181,18 @@ xbox::services::clubs::club::get_club_user_presence_records
          (local_108._0_8_ + 0x20);
   }
   if (7 < (ulonglong)local_a0._24_8_) {
-    uVar10 = local_a0._24_8_ * 2 + 2;
+    uVar9 = local_a0._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_a0._2_6_,local_a0._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_a0._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_a0._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_118 = (<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>)0x0;
   local_d8 = &local_f8;
@@ -1241,52 +1241,52 @@ xbox::services::clubs::club::get_club_user_presence_records
     }
   }
   if (7 < (ulonglong)local_40._24_8_) {
-    uVar10 = local_40._24_8_ * 2 + 2;
+    uVar9 = local_40._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_40._2_6_,local_40._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_40._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_40._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_40._16_8_ = 0;
   local_40._24_8_ = 7;
   local_40._0_2_ = 0;
   if (7 < (ulonglong)local_80._24_8_) {
-    uVar10 = local_80._24_8_ * 2 + 2;
+    uVar9 = local_80._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_80._2_6_,local_80._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_80._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_80._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_80._16_8_ = 0;
   local_80._24_8_ = 7;
   local_80._0_2_ = 0;
   if (7 < (ulonglong)local_60._24_8_) {
-    uVar10 = local_60._24_8_ * 2 + 2;
+    uVar9 = local_60._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_60._2_6_,local_60._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_60._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_60._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_60._16_8_ = 0;
   local_60._24_8_ = 7;
@@ -1323,19 +1323,19 @@ xbox::services::clubs::club::get_club_user_presence_records
                 local_108._0_8_,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)local_110);
-    uVar11 = local_108._8_8_ - (longlong)local_110 & 0xffffffffffffffe0;
-    auVar9 = local_110;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      auVar9 = *(undefined1 (*) [8])
-                &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 ((longlong)local_110 + -0x20))->field_0x18;
-      if (0x1f < (ulonglong)((longlong)local_110 + (-8 - (longlong)auVar9))) {
+    size = local_108._8_8_ - (longlong)local_110 & 0xffffffffffffffe0;
+    ptr = local_110;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(undefined1 (*) [8])
+             &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+              ((longlong)local_110 + -0x20))->field_0x18;
+      if (0x1f < (ulonglong)((longlong)local_110 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete((void *)auVar9,uVar11);
+    ::operator_delete((void *)ptr,size);
   }
   return __return_storage_ptr__;
 }
@@ -1349,8 +1349,8 @@ _Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club
 std::
 find_if<std::_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>,<lambda_8625955cb83014ce1aa81763fd849e82>_>
           (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
-           param_1,_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
-                   param_2,<lambda_8625955cb83014ce1aa81763fd849e82> param_3)
+           _First,_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
+                  _Last,<lambda_8625955cb83014ce1aa81763fd849e82> _Pred)
 
 {
   int *piVar1;
@@ -1396,22 +1396,20 @@ find_if<std::_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services
   longlong local_48;
   longlong lStack_40;
   
-  if (param_2 ==
-      (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>)
-      param_3.clubId) {
-    *(_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_> *)
-     param_1 = param_2;
+  if (_Last == (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
+                )_Pred.clubId) {
+    *(_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_> *)_First
+         = _Last;
   }
   else {
-    plVar5 = (longlong *)((longlong)param_2 + 0x760);
+    plVar5 = (longlong *)((longlong)_Last + 0x760);
     do {
       local_res10 = (club *)local_7a0;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_7a0,
-                 (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)param_2
-                );
+                 (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)_Last);
       local_780 = *(club_type *)(plVar5 + -0xe8);
       local_778.m_interval = plVar5[-0xe7];
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -1512,16 +1510,15 @@ LAB_1434bb8dc:
       }
       xbox::services::clubs::club::~club((club *)local_7a0);
       if (bVar2) break;
-      param_2 = (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
-                 )((longlong)param_2 + 0x768);
+      _Last = (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
+              )((longlong)_Last + 0x768);
       plVar5 = plVar5 + 0xed;
-    } while (param_2 !=
-             (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>)
-             param_3.clubId);
-    *(_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_> *)
-     param_1 = param_2;
+    } while (_Last != (_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
+                       )_Pred.clubId);
+    *(_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_> *)_First
+         = _Last;
   }
-  return param_1;
+  return _First;
 }
 
 
@@ -1801,11 +1798,11 @@ xbox::services::clubs::club::get_roles
   task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
   *this_00;
   longlong lVar8;
-  void *pvVar9;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar13;
+  void *ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
+  longlong lVar10;
+  ulonglong size;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
   <lambda_cf6dc7027ad638642345037e0b019c87> local_res8 [8];
   <lambda_71779a38d97b49aeab75b9f119c87ef2> local_res18 [8];
   undefined1 local_118 [16];
@@ -1830,22 +1827,22 @@ xbox::services::clubs::club::get_roles
   
   local_50 = 0xfffffffffffffffe;
   pbVar5 = user_context::xbox_user_id(*(user_context **)(*(longlong *)&this->m_service + 0x10));
-  pbVar13 = pbVar5;
+  pbVar11 = pbVar5;
   if (7 < *(ulonglong *)&pbVar5->field_0x18) {
-    pbVar13 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar5;
+    pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar5;
   }
-  pbVar10 = param_1;
+  pbVar9 = param_1;
   if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar10 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
   }
   lVar8 = *(longlong *)&param_1->field_0x10;
   if (lVar8 == *(longlong *)&pbVar5->field_0x10) {
     if (lVar8 != 0) {
-      lVar11 = (longlong)pbVar10 - (longlong)pbVar13;
+      lVar10 = (longlong)pbVar9 - (longlong)pbVar11;
       do {
-        if (*(short *)(lVar11 + (longlong)pbVar13) != *(short *)pbVar13) goto LAB_1434cca9c;
-        pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                  &pbVar13->field_0x2;
+        if (*(short *)(lVar10 + (longlong)pbVar11) != *(short *)pbVar11) goto LAB_1434cca9c;
+        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                  &pbVar11->field_0x2;
         lVar8 = lVar8 + -1;
       } while (lVar8 != 0);
     }
@@ -1890,17 +1887,17 @@ xbox::services::clubs::club::get_roles
     pvVar4 = *(void **)pvVar7;
     peStack_d8 = (error_category *)local_118._8_8_;
     if (pvVar4 != (void *)0x0) {
-      uVar12 = (*(longlong *)&pvVar7->field_0x10 - (longlong)pvVar4 >> 2) * 4;
-      pvVar9 = pvVar4;
-      if (0xfff < uVar12) {
-        uVar12 = uVar12 + 0x27;
-        pvVar9 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
+      size = (*(longlong *)&pvVar7->field_0x10 - (longlong)pvVar4 >> 2) * 4;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar12);
+      ::operator_delete(ptr,size);
       *(undefined8 *)pvVar7 = 0;
       *(undefined8 *)&pvVar7->field_0x8 = 0;
       *(undefined8 *)&pvVar7->field_0x10 = 0;
@@ -1973,7 +1970,7 @@ LAB_1434cca9c:
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>,<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>_const_&>
-                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *param_1)
+                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
@@ -1984,10 +1981,10 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
        (longlong)
        _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
        ::vftable;
-  (p_Var1->_Callee).__this = param_1->__this;
+  (p_Var1->_Callee).__this = <_Args_0>->__this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).xuid,&param_1->xuid);
+            (&(p_Var1->_Callee).xuid,&<_Args_0>->xuid);
   return p_Var1;
 }
 
@@ -1997,7 +1994,7 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>,<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>_>
-                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *param_1)
+                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
@@ -2008,10 +2005,10 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
        (longlong)
        _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
        ::vftable;
-  (p_Var1->_Callee).__this = param_1->__this;
+  (p_Var1->_Callee).__this = <_Args_0>->__this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).xuid,&param_1->xuid);
+            (&(p_Var1->_Callee).xuid,&<_Args_0>->xuid);
   return p_Var1;
 }
 
@@ -2086,11 +2083,11 @@ xbox::services::clubs::club::get_role_records
   *this_00;
   task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
   *this_01;
-  void *pvVar9;
-  ulonglong uVar10;
+  void *ptr;
+  ulonglong size;
+  undefined8 *puVar9;
+  undefined8 *puVar10;
   undefined8 *puVar11;
-  undefined8 *puVar12;
-  undefined8 *puVar13;
   undefined1 auStack_188 [32];
   <lambda_28ee61d8dc98a729a664356c0f4844ed> local_168 [8];
   task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
@@ -2122,8 +2119,8 @@ xbox::services::clubs::club::get_role_records
   local_40 = __security_cookie ^ (ulonglong)auStack_188;
   puVar5 = *(undefined8 **)&this->m_roleRecords;
   cVar4 = *(char *)((longlong)puVar5[1] + 0x19);
-  puVar13 = puVar5;
-  puVar12 = (undefined8 *)puVar5[1];
+  puVar11 = puVar5;
+  puVar10 = (undefined8 *)puVar5[1];
   local_160 = __return_storage_ptr__;
   while (cVar4 == '\0') {
     bVar7 = std::
@@ -2131,28 +2128,28 @@ xbox::services::clubs::club::get_role_records
             operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                         *)&this->m_roleRecords,
                        (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                       (puVar12 + 4),param_1);
+                       (puVar10 + 4),param_1);
     if (bVar7) {
-      puVar11 = (undefined8 *)puVar12[2];
-      puVar12 = puVar13;
+      puVar9 = (undefined8 *)puVar10[2];
+      puVar10 = puVar11;
     }
     else {
-      puVar11 = (undefined8 *)*puVar12;
+      puVar9 = (undefined8 *)*puVar10;
     }
-    puVar13 = puVar12;
-    puVar12 = puVar11;
-    cVar4 = *(char *)((longlong)puVar11 + 0x19);
+    puVar11 = puVar10;
+    puVar10 = puVar9;
+    cVar4 = *(char *)((longlong)puVar9 + 0x19);
   }
-  if ((puVar13 == puVar5) ||
+  if ((puVar11 == puVar5) ||
      (bVar7 = std::
               less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
               operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                           *)&this->m_roleRecords,param_1,
                          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
-                         )(puVar13 + 4)), bVar7)) {
-    puVar13 = puVar5;
+                         )(puVar11 + 4)), bVar7)) {
+    puVar11 = puVar5;
   }
-  if (puVar13 == puVar5) {
+  if (puVar11 == puVar5) {
     local_68 = (undefined1  [8])this;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(&local_60,param_1);
@@ -2184,17 +2181,17 @@ xbox::services::clubs::club::get_role_records
       }
     }
     if (7 < (ulonglong)local_60._24_8_) {
-      uVar10 = local_60._24_8_ * 2 + 2;
-      pvVar9 = (void *)local_60._0_8_;
-      if (0xfff < uVar10) {
-        uVar10 = local_60._24_8_ * 2 + 0x29;
-        pvVar9 = *(void **)(local_60._0_8_ + -8);
-        if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar9))) {
+      size = local_60._24_8_ * 2 + 2;
+      ptr = (void *)local_60._0_8_;
+      if (0xfff < size) {
+        size = local_60._24_8_ * 2 + 0x29;
+        ptr = *(void **)(local_60._0_8_ + -8);
+        if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(ptr,size);
     }
     local_168[0] = (<lambda_28ee61d8dc98a729a664356c0f4844ed>)0x0;
     Concurrency::
@@ -2248,7 +2245,7 @@ xbox::services::clubs::club::get_role_records
               vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
                         (&local_90,
                          (vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-                          *)(puVar13 + 8));
+                          *)(puVar11 + 8));
     local_140 = *(undefined1 (*) [16])this_00;
     local_130 = *(undefined8 *)&this_00->field_0x10;
     *(undefined8 *)this_00 = 0;
@@ -2298,15 +2295,15 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
   *pvVar3;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  wchar_t *pwVar5;
-  void *pvVar6;
+  wchar_t *ptr;
+  void *ptr_00;
+  ulonglong uVar5;
+  ulong64 uVar6;
   ulonglong uVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
   club *_Src;
-  void *pvVar10;
-  undefined8 uVar11;
-  error_category *peVar12;
+  void *pvVar8;
+  undefined8 uVar9;
+  error_category *peVar10;
   undefined1 auStack_e8 [32];
   forward_iterator_tag local_c8;
   undefined1 local_c0 [16];
@@ -2335,25 +2332,25 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
                &local_a0,&param_1->m_payload);
     _Src = this->__this;
     local_60 = (undefined1  [16])0x0;
-    uVar7 = *(ulonglong *)&(_Src->m_id).field_0x10;
+    uVar5 = *(ulonglong *)&(_Src->m_id).field_0x10;
     if (7 < *(ulonglong *)&(_Src->m_id).field_0x18) {
       _Src = *(club **)&_Src->m_id;
     }
-    if (uVar7 < 8) {
+    if (uVar5 < 8) {
       local_70._0_8_ = *(undefined8 *)&_Src->m_id;
       local_70._8_8_ = *(undefined8 *)&(_Src->m_id).field_0x8;
       local_60._8_8_ = 7;
     }
     else {
-      uVar9 = uVar7 | 7;
-      if (0x7ffffffffffffffe < uVar9) {
-        uVar9 = 0x7ffffffffffffffe;
+      uVar7 = uVar5 | 7;
+      if (0x7ffffffffffffffe < uVar7) {
+        uVar7 = 0x7ffffffffffffffe;
       }
-      local_70._0_8_ = std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_70,uVar9 + 1);
-      memcpy((void *)local_70._0_8_,_Src,uVar7 * 2 + 2);
-      local_60._8_8_ = uVar9;
+      local_70._0_8_ = std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_70,uVar7 + 1);
+      memcpy((void *)local_70._0_8_,_Src,uVar5 * 2 + 2);
+      local_60._8_8_ = uVar7;
     }
-    local_60._0_8_ = uVar7;
+    local_60._0_8_ = uVar5;
     std::
     find_if<std::_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>,<lambda_8625955cb83014ce1aa81763fd849e82>_>
               ((_Vector_iterator<std::_Vector_val<std::_Simple_types<xbox::services::clubs::club>_>_>
@@ -2387,17 +2384,17 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
       }
     }
     if (7 < (ulonglong)local_60._8_8_) {
-      uVar7 = local_60._8_8_ * 2 + 2;
-      pwVar5 = (wchar_t *)local_70._0_8_;
-      if (0xfff < uVar7) {
-        uVar7 = local_60._8_8_ * 2 + 0x29;
-        pwVar5 = *(wchar_t **)(local_70._0_8_ + -8);
-        if (0x1f < (ulonglong)(local_70._0_8_ + (-8 - (longlong)pwVar5))) {
+      uVar5 = local_60._8_8_ * 2 + 2;
+      ptr = (wchar_t *)local_70._0_8_;
+      if (0xfff < uVar5) {
+        uVar5 = local_60._8_8_ * 2 + 0x29;
+        ptr = *(wchar_t **)(local_70._0_8_ + -8);
+        if (0x1f < (ulonglong)(local_70._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pwVar5,uVar7);
+      ::operator_delete(ptr,uVar5);
     }
     local_60 = ZEXT816(7) << 0x40;
     local_70._0_8_ = local_70._0_8_ & 0xffffffffffff0000;
@@ -2411,8 +2408,8 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
            basic_string<char,std::char_traits<char>,std::allocator<char>_>
                      ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_70,
                       &param_1->m_errorMessage);
-  uVar11 = *(undefined8 *)&param_1->m_errorCode;
-  peVar12 = (param_1->m_errorCode)._Mycat;
+  uVar9 = *(undefined8 *)&param_1->m_errorCode;
+  peVar10 = (param_1->m_errorCode)._Mycat;
   pvVar3 = std::
            vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
            ::
@@ -2431,15 +2428,15 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   *(undefined8 *)pvVar3 = 0;
   *(undefined8 *)&pvVar3->field_0x8 = 0;
   *(undefined8 *)&pvVar3->field_0x10 = 0;
-  *(undefined8 *)&__return_storage_ptr__->m_errorCode = uVar11;
-  (__return_storage_ptr__->m_errorCode)._Mycat = peVar12;
+  *(undefined8 *)&__return_storage_ptr__->m_errorCode = uVar9;
+  (__return_storage_ptr__->m_errorCode)._Mycat = peVar10;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0;
-  uVar11 = *(undefined8 *)&pbVar4->field_0x8;
+  uVar9 = *(undefined8 *)&pbVar4->field_0x8;
   uVar1 = *(undefined8 *)&pbVar4->field_0x10;
   uVar2 = *(undefined8 *)&pbVar4->field_0x18;
   *(undefined8 *)&__return_storage_ptr__->m_errorMessage = *(undefined8 *)pbVar4;
-  *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = uVar11;
+  *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = uVar9;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = uVar1;
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = uVar2;
   *(undefined8 *)&pbVar4->field_0x10 = 0;
@@ -2448,20 +2445,20 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
   ::_Tidy(pvVar3);
-  uVar7 = *(ulonglong *)&pbVar4->field_0x18;
-  if (0xf < uVar7) {
-    pvVar10 = *(void **)pbVar4;
-    uVar8 = uVar7 + 1;
-    pvVar6 = pvVar10;
-    if (0xfff < uVar8) {
-      uVar8 = uVar7 + 0x28;
-      pvVar6 = *(void **)((longlong)pvVar10 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar10 + (-8 - (longlong)pvVar6))) {
+  uVar5 = *(ulonglong *)&pbVar4->field_0x18;
+  if (0xf < uVar5) {
+    pvVar8 = *(void **)pbVar4;
+    uVar6 = uVar5 + 1;
+    ptr_00 = pvVar8;
+    if (0xfff < uVar6) {
+      uVar6 = uVar5 + 0x28;
+      ptr_00 = *(void **)((longlong)pvVar8 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar8 + (-8 - (longlong)ptr_00))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(ptr_00,uVar6);
   }
   *(undefined8 *)&pbVar4->field_0x10 = 0;
   *(undefined8 *)&pbVar4->field_0x18 = 0xf;
@@ -2470,17 +2467,17 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
     std::_Destroy_range<std::allocator<xbox::services::clubs::club_role_record>_>
               ((club_role_record *)local_c0._0_8_,(club_role_record *)local_c0._8_8_,
                (allocator<xbox::services::clubs::club_role_record> *)local_c0);
-    uVar8 = ((local_b0 - local_c0._0_8_) / 0x50) * 0x50;
-    pvVar10 = (void *)local_c0._0_8_;
-    if (0xfff < uVar8) {
-      uVar8 = uVar8 + 0x27;
-      pvVar10 = *(void **)(local_c0._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_c0._0_8_ + (-8 - (longlong)pvVar10))) {
+    uVar6 = ((local_b0 - local_c0._0_8_) / 0x50) * 0x50;
+    pvVar8 = (void *)local_c0._0_8_;
+    if (0xfff < uVar6) {
+      uVar6 = uVar6 + 0x27;
+      pvVar8 = *(void **)(local_c0._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_c0._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar8);
+    ::operator_delete(pvVar8,uVar6);
     local_c0 = (undefined1  [16])0x0;
     local_b0 = 0;
   }
@@ -3061,8 +3058,8 @@ xbox::services::clubs::club::update_users_club_roles
   task<std::shared_ptr<xbox::services::http_call_response>_> *this_00;
   void *pvVar8;
   ulonglong uVar9;
-  wchar_t *pwVar10;
-  ulong64 uVar11;
+  wchar_t *_Ptr;
+  ulong64 _Count;
   undefined1 auStackY_138 [32];
   <lambda_71779a38d97b49aeab75b9f119c87ef2> local_f8 [8];
   <lambda_64cff448d4f7205ba9ffdb6d3ec7991e> local_f0;
@@ -3077,9 +3074,9 @@ xbox::services::clubs::club::update_users_club_roles
   
   local_d0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  pwVar10 = L"DELETE";
+  _Ptr = L"DELETE";
   if (param_2) {
-    pwVar10 = L"PUT";
+    _Ptr = L"PUT";
   }
   local_f0.__this = (club *)local_e8;
   local_98._16_8_ = 0;
@@ -3090,12 +3087,12 @@ xbox::services::clubs::club::update_users_club_roles
   local_b8._16_8_ = 0;
   local_b8._24_8_ = 7;
   local_b8._0_2_ = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar10[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_b8,pwVar10,uVar11);
+            (&local_b8,_Ptr,_Count);
   vVar6 = web::json::value::null();
   pbVar7 = clubs_service_impl::clubroster_subpath(&local_78,&this->m_id,param_1);
   this_00 = clubs_service_impl::make_clubs_http_call
@@ -3232,9 +3229,9 @@ xbox::services::clubs::club::set_users_club_roles
   void *pvVar11;
   ulonglong uVar12;
   uint uVar13;
-  wchar_t *pwVar14;
-  longlong *plVar15;
-  ulong64 uVar16;
+  wchar_t *_Ptr;
+  longlong *plVar14;
+  ulong64 _Count;
   undefined1 auStackY_1f8 [32];
   <lambda_71779a38d97b49aeab75b9f119c87ef2> local_1b8 [4];
   uint local_1b4;
@@ -3314,29 +3311,29 @@ xbox::services::clubs::club::set_users_club_roles
     this = local_1b0.__this;
     if (local_198 != (longlong *)0x0) {
       uVar8 = local_190._0_8_;
-      for (plVar15 = local_198; plVar15 != (longlong *)uVar8; plVar15 = plVar15 + 1) {
-        plVar4 = (longlong *)*plVar15;
+      for (plVar14 = local_198; plVar14 != (longlong *)uVar8; plVar14 = plVar14 + 1) {
+        plVar4 = (longlong *)*plVar14;
         if (plVar4 != (longlong *)0x0) {
           (**(code **)(*plVar4 + 0xc0))(plVar4,1);
         }
       }
       uVar12 = (local_190._8_8_ - (longlong)plVar1 >> 3) * 8;
-      plVar15 = plVar1;
+      plVar14 = plVar1;
       if (0xfff < uVar12) {
         uVar12 = uVar12 + 0x27;
-        plVar15 = (longlong *)plVar1[-1];
-        if (0x1f < (ulonglong)((longlong)plVar1 + (-8 - (longlong)plVar15))) {
+        plVar14 = (longlong *)plVar1[-1];
+        if (0x1f < (ulonglong)((longlong)plVar1 + (-8 - (longlong)plVar14))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(plVar15,uVar12);
+      ::operator_delete(plVar14,uVar12);
       this = local_1b0.__this;
     }
   }
-  pwVar14 = L"DELETE";
+  _Ptr = L"DELETE";
   if (param_3) {
-    pwVar14 = L"POST";
+    _Ptr = L"POST";
     pbVar10 = clubs_service_impl::clubroster_roles_subpath(&local_70,&this->m_id,param_1);
     uVar13 = 1;
   }
@@ -3399,12 +3396,12 @@ xbox::services::clubs::club::set_users_club_roles
   local_110._16_8_ = 0;
   local_110._24_8_ = 7;
   local_110._0_2_ = 0;
-  uVar16 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar16 = uVar16 + 1;
-  } while (pwVar14[uVar16] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_110,pwVar14,uVar16);
+            (&local_110,_Ptr,_Count);
   vVar9.m_value =
        (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
        web::json::value::value(&local_1a8,&local_1a0);
@@ -3582,7 +3579,7 @@ _ResultHolder<xbox::services::xbox_live_result<std::vector<enum_xbox::services::
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -3608,14 +3605,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -3676,36 +3673,36 @@ Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-            *param_1)
+            *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (&this->_Result != param_1) {
+  if (&this->_Result != _type) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               ((vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-                *)this,*(club_role_record **)&param_1->m_payload,
-               *(club_role_record **)&(param_1->m_payload).field_0x8,local_res8);
+                *)this,*(club_role_record **)&_type->m_payload,
+               *(club_role_record **)&(_type->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -4030,28 +4027,28 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xa8),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x88),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xa8),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x88),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
             (*(xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1434c3b55;
 }
 
@@ -4064,27 +4061,27 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xa8),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x88),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xa8),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x88),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
   ::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-            (*(void **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(void **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1434c3c95;
 }
 
@@ -4097,26 +4094,26 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x90),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x70),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x90),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x70),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
   xbox_live_result<xbox::services::clubs::club_presence_counts>
             (*(xbox_live_result<xbox::services::clubs::club_presence_counts> **)(param_2 + 0x20),
-             (error_code *)(param_2 + 0x30),pbVar4);
+             (error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1434c3db1;
 }
 
@@ -4129,28 +4126,28 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x90),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x70),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x90),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x70),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
             (*(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1434c3ea1;
 }
 
@@ -4163,26 +4160,26 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x90),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x70),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x90),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x70),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
   xbox_live_result<xbox::services::clubs::club_roster>
             (*(xbox_live_result<xbox::services::clubs::club_roster> **)(param_2 + 0x20),
-             (error_code *)(param_2 + 0x30),pbVar4);
+             (error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1434c43c1;
 }
 
@@ -4194,67 +4191,67 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xe8),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 200),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xe8));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x98),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xe8),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 200),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xe8));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x98),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
             (*(xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0x100)) {
-    lVar3 = *(ulonglong *)(param_2 + 0x100) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xe8);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0x100) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xe8);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1434c3b55;
 }
 
@@ -4266,66 +4263,66 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xe8),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 200),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xe8));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x98),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xe8),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 200),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xe8));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x98),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
   ::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-            (*(void **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+            (*(void **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0x100)) {
-    lVar3 = *(ulonglong *)(param_2 + 0x100) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xe8);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0x100) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xe8);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1434c3c95;
 }
 
@@ -4337,65 +4334,65 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xd0),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xb0),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xd0));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x80),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xd0),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xb0),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xd0));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x80),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
   xbox_live_result<xbox::services::clubs::club_presence_counts>
             (*(xbox_live_result<xbox::services::clubs::club_presence_counts> **)(param_2 + 0x20),
-             (error_code *)(param_2 + 0x60),pbVar7);
+             (error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0xe8)) {
-    lVar3 = *(ulonglong *)(param_2 + 0xe8) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xd0);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0xe8) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xd0);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1434c3db1;
 }
 
@@ -4407,67 +4404,67 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xd0),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xb0),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xd0));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x80),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xd0),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xb0),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xd0));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x80),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
             (*(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0xe8)) {
-    lVar3 = *(ulonglong *)(param_2 + 0xe8) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xd0);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0xe8) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xd0);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1434c3ea1;
 }
 
@@ -4479,65 +4476,65 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xd0),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xb0),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xd0));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x80),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xd0),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xb0),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xd0));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x80),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
   xbox_live_result<xbox::services::clubs::club_roster>
             (*(xbox_live_result<xbox::services::clubs::club_roster> **)(param_2 + 0x20),
-             (error_code *)(param_2 + 0x60),pbVar7);
+             (error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0xe8)) {
-    lVar3 = *(ulonglong *)(param_2 + 0xe8) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xd0);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0xe8) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xd0);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1434c43c1;
 }
 
@@ -4554,8 +4551,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
         **)this !=
@@ -4569,17 +4566,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -4599,8 +4596,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
         **)this !=
@@ -4612,17 +4609,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                  **)((longlong)this + 8),this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)((longlong)this + 0x10) - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)((longlong)this + 0x10) - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)((longlong)this + 8) = 0;
     *(undefined8 *)((longlong)this + 0x10) = 0;
@@ -4641,9 +4638,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -4659,22 +4656,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -4684,11 +4681,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_1434b8305;
     }
@@ -4705,56 +4702,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_1434b8305:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
               (psVar10,psVar10,
@@ -4762,28 +4759,28 @@ LAB_1434b8305:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
@@ -4799,23 +4796,23 @@ LAB_1434b8305:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -4831,8 +4828,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_const_&>
           (void *this,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-          *param_1,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *param_2)
+          *_Whereptr,
+          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -4848,22 +4846,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)((longlong)this + 8) - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)((longlong)this + 8) - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)((longlong)this + 0x10) - lVar13 >> 4;
+  uVar8 = *(longlong *)((longlong)this + 0x10) - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -4873,11 +4871,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_1434b8665;
     }
@@ -4894,83 +4892,83 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_1434b8665:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
               **)((longlong)this + 8);
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
               (psVar10,psVar10,this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                 **)((longlong)this + 8);
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
-            (psVar11,psVar11,this);
+            (_First,_First,this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
         **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
@@ -4982,23 +4980,23 @@ LAB_1434b8665:
                  **)((longlong)this + 8),this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)((longlong)this + 0x10) - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-    **)((longlong)this + 8) = psVar14 + uVar1;
+    **)((longlong)this + 8) = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-    **)((longlong)this + 0x10) = psVar14 + uVar6;
+    **)((longlong)this + 0x10) = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -5010,7 +5008,7 @@ club_role * __thiscall
 std::
 vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
 ::_Emplace_reallocate<enum_xbox::services::clubs::club_role>
-          (void *this,club_role *param_1,club_role *param_2)
+          (void *this,club_role *_Whereptr,club_role *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -5021,14 +5019,14 @@ vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services:
   ulonglong uVar5;
   club_role *_Dst;
   club_role *_Dst_00;
-  void *pvVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulong64 size;
+  ulonglong _Count;
   size_t _Size;
-  longlong lVar9;
+  longlong lVar6;
   
   lVar2 = *(longlong *)this;
-  lVar9 = (longlong)param_1 - lVar2 >> 2;
+  lVar6 = (longlong)_Whereptr - lVar2 >> 2;
   lVar4 = *(longlong *)((longlong)this + 8) - lVar2 >> 2;
   if (lVar4 == 0x3fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -5036,43 +5034,43 @@ vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services:
   }
   uVar1 = lVar4 + 1;
   uVar5 = *(longlong *)((longlong)this + 0x10) - lVar2 >> 2;
-  uVar8 = uVar1;
-  if ((uVar5 <= 0x3fffffffffffffff - (uVar5 >> 1)) && (uVar8 = (uVar5 >> 1) + uVar5, uVar8 < uVar1))
-  {
-    uVar8 = uVar1;
+  _Count = uVar1;
+  if ((uVar5 <= 0x3fffffffffffffff - (uVar5 >> 1)) &&
+     (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  _Dst = allocator<enum_xbox::services::clubs::club_role>::allocate(this,uVar8);
-  _Dst[lVar9] = *param_2;
+  _Dst = allocator<enum_xbox::services::clubs::club_role>::allocate(this,_Count);
+  _Dst[lVar6] = *<_Val_0>;
   _Src = *(club_role **)this;
-  if (param_1 == *(club_role **)((longlong)this + 8)) {
+  if (_Whereptr == *(club_role **)((longlong)this + 8)) {
     _Size = (longlong)*(club_role **)((longlong)this + 8) - (longlong)_Src;
     _Dst_00 = _Dst;
-    param_1 = _Src;
+    _Whereptr = _Src;
   }
   else {
-    memmove(_Dst,_Src,(longlong)param_1 - (longlong)_Src);
-    _Dst_00 = _Dst + lVar9 + 1;
-    _Size = *(longlong *)((longlong)this + 8) - (longlong)param_1;
+    memmove(_Dst,_Src,(longlong)_Whereptr - (longlong)_Src);
+    _Dst_00 = _Dst + lVar6 + 1;
+    _Size = *(longlong *)((longlong)this + 8) - (longlong)_Whereptr;
   }
-  memmove(_Dst_00,param_1,_Size);
+  memmove(_Dst_00,_Whereptr,_Size);
   pvVar3 = *(void **)this;
   if (pvVar3 != (void *)0x0) {
-    uVar7 = *(longlong *)((longlong)this + 0x10) - (longlong)pvVar3 & 0xfffffffffffffffc;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)((longlong)this + 0x10) - (longlong)pvVar3 & 0xfffffffffffffffc;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   *(club_role **)this = _Dst;
   *(club_role **)((longlong)this + 8) = _Dst + uVar1;
-  *(club_role **)((longlong)this + 0x10) = _Dst + uVar8;
-  return (club_role *)(*(longlong *)this + lVar9 * 4);
+  *(club_role **)((longlong)this + 0x10) = _Dst + _Count;
+  return (club_role *)(*(longlong *)this + lVar6 * 4);
 }
 
 
@@ -5153,25 +5151,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -5183,25 +5181,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>
 ::deallocate(void *this,
             shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-            *param_1,ulong64 param_2)
+            *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -5212,9 +5210,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5227,9 +5225,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5242,9 +5240,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5257,9 +5255,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5272,9 +5270,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5287,9 +5285,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5302,9 +5300,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *param_2
-          ,integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -5317,9 +5315,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5332,9 +5329,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5347,9 +5343,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5362,9 +5357,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5377,9 +5371,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -5392,9 +5385,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
+                  *_Ptr)
 
 {
   return;
@@ -5407,9 +5399,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *param_2
-          )
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>
+                  *_Ptr)
 
 {
   return;
@@ -5422,10 +5413,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -5434,8 +5425,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -5465,10 +5456,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -5477,8 +5468,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -5509,11 +5500,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_presence
 std::
 _Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5524,11 +5515,11 @@ _Func_base<xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services
 std::
 _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5536,13 +5527,13 @@ _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5553,11 +5544,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5565,13 +5556,13 @@ _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5579,13 +5570,13 @@ std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5596,11 +5587,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,
 std::
 _Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5610,14 +5601,14 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -5627,13 +5618,13 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_71779a38d97b49aeab75b9f119c87ef2>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_71779a38d97b49aeab75b9f119c87ef2>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -5644,11 +5635,11 @@ _Func_base<xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services
 std::
 _Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5659,11 +5650,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_presence
 std::
 _Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5673,14 +5664,14 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -5688,13 +5679,13 @@ _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5704,13 +5695,13 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -5721,11 +5712,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5736,7 +5727,7 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
@@ -5756,11 +5747,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,
 std::
 _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5768,13 +5759,13 @@ _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5785,11 +5776,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5800,11 +5791,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_presence
 std::
 _Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5815,11 +5806,11 @@ _Func_base<xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services
 std::
 _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5827,13 +5818,13 @@ _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5844,11 +5835,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5856,13 +5847,13 @@ _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5870,13 +5861,13 @@ std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5887,11 +5878,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,
 std::
 _Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5901,14 +5892,14 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -5918,13 +5909,13 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_71779a38d97b49aeab75b9f119c87ef2>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_71779a38d97b49aeab75b9f119c87ef2>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -5935,11 +5926,11 @@ _Func_base<xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services
 std::
 _Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5950,11 +5941,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_presence
 std::
 _Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -5964,14 +5955,14 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -5979,13 +5970,13 @@ _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -5995,13 +5986,13 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -6012,11 +6003,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -6027,16 +6018,16 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(club **)((longlong)param_1 + 8) = (this->_Callee).__this;
+  *(undefined ***)_Where = vftable;
+  *(club **)((longlong)_Where + 8) = (this->_Callee).__this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)param_1 + 0x10),&(this->_Callee).xuid);
-  return param_1;
+             ((longlong)_Where + 0x10),&(this->_Callee).xuid);
+  return _Where;
 }
 
 
@@ -6047,11 +6038,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,
 std::
 _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -6059,13 +6050,13 @@ _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -6076,11 +6067,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 std::
 _Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -6556,10 +6547,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_060618d75a7453272c99fe34935178f5>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6573,10 +6564,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6588,10 +6579,10 @@ _Func_impl_no_alloc<<lambda_0a2601f4ca160a651575fdbc438d4646>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_16d6994d214941cf7879d883bbacfc87>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6605,10 +6596,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6620,10 +6611,10 @@ _Func_impl_no_alloc<<lambda_28ee61d8dc98a729a664356c0f4844ed>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6635,10 +6626,10 @@ std::_Func_impl_no_alloc<<lambda_3bc4ce8c6c14552487f51eaf43a39a49>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_40ad4a8d803d405be81a70d07605aa7c>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6652,10 +6643,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6668,10 +6659,10 @@ _Func_impl_no_alloc<<lambda_56aa36e87a2cd136e35a6d4140cb4f00>,xbox::services::xb
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6684,10 +6675,10 @@ _Func_impl_no_alloc<<lambda_64cff448d4f7205ba9ffdb6d3ec7991e>,xbox::services::xb
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_71779a38d97b49aeab75b9f119c87ef2>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6701,10 +6692,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_7220344f37c12bab3c5a81d0c1ba69fb>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6718,10 +6709,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6734,10 +6725,10 @@ _Func_impl_no_alloc<<lambda_9303830ccd5480cf85897bac6dd3e894>,xbox::services::xb
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6749,10 +6740,10 @@ _Func_impl_no_alloc<<lambda_b199245a477a0925300ee50211a03eaa>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6765,10 +6756,10 @@ std::_Func_impl_no_alloc<<lambda_b57f27f4d534c0edbe8a93443db49aa4>,void>::_Delet
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6782,10 +6773,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_d0dd912527089db7c853742b14447522>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6799,12 +6790,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>::~<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x30);
   }
   return;
@@ -6817,10 +6808,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6832,10 +6823,10 @@ _Func_impl_no_alloc<<lambda_f560a0fa8fce862b2e4152197f2d1322>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f7d114ef3a92480c27d8f179d23fb3f5>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -6849,10 +6840,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_fa53b1cfdd72de5e484c7db5b5f6ed10>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7570,8 +7561,8 @@ std::
 vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
 ::_Assign_range<xbox::services::clubs::club_user_presence_record_*>
           (vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-           *this,club_user_presence_record *param_1,club_user_presence_record *param_2,
-          forward_iterator_tag param_3)
+           *this,club_user_presence_record *_First,club_user_presence_record *_Last,
+          forward_iterator_tag __formal)
 
 {
   void *pvVar1;
@@ -7580,29 +7571,28 @@ vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::ser
   longlong lVar4;
   longlong lVar5;
   ulonglong uVar6;
+  ulonglong _Count;
   ulonglong uVar7;
-  ulonglong uVar8;
   
-  lVar5 = ((longlong)param_2 - (longlong)param_1) / 6 +
-          ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar5 = ((longlong)_Last - (longlong)_First) / 6 + ((longlong)_Last - (longlong)_First >> 0x3f);
   pcVar3 = *(club_user_presence_record **)this;
   lVar4 = (longlong)*(club_user_presence_record **)&this->field_0x8 - (longlong)pcVar3;
   uVar6 = (lVar5 >> 3) - (lVar5 >> 0x3f);
   lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
-  uVar8 = (lVar4 >> 3) - (lVar4 >> 0x3f);
+  uVar7 = (lVar4 >> 3) - (lVar4 >> 0x3f);
   lVar4 = *(longlong *)&this->field_0x10 - (longlong)pcVar3;
   lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
-  uVar7 = (lVar4 >> 3) - (lVar4 >> 0x3f);
-  if (uVar7 < uVar6) {
+  _Count = (lVar4 >> 3) - (lVar4 >> 0x3f);
+  if (_Count < uVar6) {
     if (0x555555555555555 < uVar6) {
 LAB_1434b7f91:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar8 = uVar6;
-    if ((uVar7 <= 0x555555555555555 - (uVar7 >> 1)) && (uVar8 = (uVar7 >> 1) + uVar7, uVar8 < uVar6)
-       ) {
-      uVar8 = uVar6;
+    uVar7 = uVar6;
+    if ((_Count <= 0x555555555555555 - (_Count >> 1)) &&
+       (uVar7 = (_Count >> 1) + _Count, uVar7 < uVar6)) {
+      uVar7 = uVar6;
     }
     if (pcVar3 != (club_user_presence_record *)0x0) {
       _Destroy_range<std::allocator<xbox::services::clubs::club_user_presence_record>_>
@@ -7610,23 +7600,23 @@ LAB_1434b7f91:
                  (allocator<xbox::services::clubs::club_user_presence_record> *)this);
       allocator<xbox::services::clubs::club_user_presence_record>::deallocate
                 ((allocator<xbox::services::clubs::club_user_presence_record> *)this,
-                 *(club_user_presence_record **)this,uVar7);
+                 *(club_user_presence_record **)this,_Count);
     }
     pvVar2 = (void *)0x0;
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    if (uVar8 != 0) {
-      if (0x555555555555555 < uVar8) goto LAB_1434b7f91;
-      uVar8 = uVar8 * 0x30;
-      if (uVar8 < 0x1000) {
-        if (uVar8 != 0) {
-          pvVar2 = ::operator_new(uVar8);
+    if (uVar7 != 0) {
+      if (0x555555555555555 < uVar7) goto LAB_1434b7f91;
+      uVar7 = uVar7 * 0x30;
+      if (uVar7 < 0x1000) {
+        if (uVar7 != 0) {
+          pvVar2 = ::operator_new(uVar7);
         }
       }
       else {
-        uVar6 = uVar8 + 0x27;
-        if (uVar6 <= uVar8) {
+        uVar6 = uVar7 + 0x27;
+        if (uVar6 <= uVar7) {
           uVar6 = 0xffffffffffffffff;
         }
         pvVar1 = ::operator_new(uVar6);
@@ -7639,23 +7629,22 @@ LAB_1434b7f91:
       }
       *(void **)this = pvVar2;
       *(void **)&this->field_0x8 = pvVar2;
-      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar8;
+      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar7;
     }
     pcVar3 = _Ucopy<xbox::services::clubs::club_user_presence_record_*>
-                       (this,param_1,param_2,*(club_user_presence_record **)this);
+                       (this,_First,_Last,*(club_user_presence_record **)this);
     *(club_user_presence_record **)&this->field_0x8 = pcVar3;
   }
-  else if (uVar8 < uVar6) {
+  else if (uVar7 < uVar6) {
     _Copy_unchecked<xbox::services::clubs::club_user_presence_record_*,xbox::services::clubs::club_user_presence_record_*>
-              (param_1,param_1 + uVar8,pcVar3);
+              (_First,_First + uVar7,pcVar3);
     pcVar3 = _Ucopy<xbox::services::clubs::club_user_presence_record_*>
-                       (this,param_1 + uVar8,param_2,*(club_user_presence_record **)&this->field_0x8
-                       );
+                       (this,_First + uVar7,_Last,*(club_user_presence_record **)&this->field_0x8);
     *(club_user_presence_record **)&this->field_0x8 = pcVar3;
   }
   else {
     _Copy_unchecked<xbox::services::clubs::club_user_presence_record_*,xbox::services::clubs::club_user_presence_record_*>
-              (param_1,param_2,pcVar3);
+              (_First,_Last,pcVar3);
     _Destroy_range<std::allocator<xbox::services::clubs::club_user_presence_record>_>
               (pcVar3 + uVar6,*(club_user_presence_record **)&this->field_0x8,
                (allocator<xbox::services::clubs::club_user_presence_record> *)this);
@@ -8021,7 +8010,7 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
            *this,vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-                 *param_1)
+                 *payload)
 
 {
   error_category *peVar1;
@@ -8030,12 +8019,12 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
@@ -8046,7 +8035,7 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   *(undefined1 *)&this->m_errorMessage = 0;
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return this;
 }
 
@@ -8061,24 +8050,24 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
           (void *this,
           vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>
-          *param_1)
+          *payload)
 
 {
   void *pvVar1;
   xbox_services_error_code_category_impl *pxVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   uint uStack_1c;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)((longlong)this + 8) = 0;
   *(undefined8 *)((longlong)this + 0x10) = 0;
-  *(undefined8 *)this = *(undefined8 *)param_1;
-  *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)this = *(undefined8 *)payload;
+  *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   *(undefined4 *)((longlong)this + 0x18) = 0;
   *(undefined8 *)((longlong)this + 0x20) = 0;
   pxVar2 = xbox_services_error_code_category();
@@ -8087,22 +8076,22 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   *(undefined8 *)((longlong)this + 0x38) = 0;
   *(undefined8 *)((longlong)this + 0x40) = 0xf;
   *(undefined1 *)((longlong)this + 0x28) = 0;
-  pvVar1 = *(void **)param_1;
+  pvVar1 = *(void **)payload;
   if (pvVar1 != (void *)0x0) {
-    uVar4 = *(longlong *)&param_1->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = uVar4 + 0x27;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    size = *(longlong *)&payload->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    ::operator_delete(ptr,size);
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   return this;
 }
@@ -8117,8 +8106,8 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
 ::
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -8129,12 +8118,12 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -8143,34 +8132,34 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -8184,8 +8173,8 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
 ::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -8196,12 +8185,12 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -8210,34 +8199,34 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -8250,8 +8239,8 @@ xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
 ::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-          (void *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (void *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -8260,11 +8249,11 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   error_category *peVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  void *pvVar7;
-  ulong64 uVar8;
+  void *ptr;
+  ulong64 size;
   
-  uVar3 = *(undefined8 *)param_1;
-  peVar4 = param_1->_Mycat;
+  uVar3 = *(undefined8 *)errorCode;
+  peVar4 = errorCode->_Mycat;
   *(undefined8 *)this = 0;
   *(undefined8 *)((longlong)this + 8) = 0;
   *(undefined8 *)((longlong)this + 0x10) = 0;
@@ -8272,34 +8261,34 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   *(error_category **)((longlong)this + 0x20) = peVar4;
   *(undefined8 *)((longlong)this + 0x38) = 0;
   *(undefined8 *)((longlong)this + 0x40) = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)((longlong)this + 0x28) = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)((longlong)this + 0x28) = *(undefined8 *)errorMessage;
   *(undefined8 *)((longlong)this + 0x30) = uVar3;
   *(undefined8 *)((longlong)this + 0x38) = uVar5;
   *(undefined8 *)((longlong)this + 0x40) = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar8 = uVar1 + 1;
-    pvVar7 = pvVar2;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar2 + -8);
-      uVar8 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -8309,8 +8298,8 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<xbox::services::clubs::club_presence_counts> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
 xbox_live_result<xbox::services::clubs::club_presence_counts>
-          (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,error_code *errorCode
+          ,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -8320,44 +8309,44 @@ xbox_live_result<xbox::services::clubs::club_presence_counts>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -8894,24 +8883,24 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
 ::set_payload(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
               *this,vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-                    *param_1)
+                    *payload)
 
 {
   if (this != (xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-               *)param_1) {
+               *)payload) {
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   std::
   vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return;
 }
 
@@ -8923,40 +8912,40 @@ xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
 ::set_payload(void *this,
              vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>
-             *param_1)
+             *payload)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
-  if (this != param_1) {
+  if (this != payload) {
     std::
     vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
     ::_Tidy(this);
-    *(undefined8 *)this = *(undefined8 *)param_1;
-    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)this = *(undefined8 *)payload;
+    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
-  pvVar1 = *(void **)param_1;
+  pvVar1 = *(void **)payload;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&param_1->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&payload->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    ::operator_delete(ptr,size);
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   return;
 }
@@ -8967,17 +8956,17 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::set_payload
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          club_presence_counts *param_1)
+          club_presence_counts *payload)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = param_1->m_hereNow;
-  uVar2 = param_1->m_hereToday;
-  uVar3 = param_1->m_inGameNow;
-  (this->m_payload).m_totalCount = param_1->m_totalCount;
+  uVar1 = payload->m_hereNow;
+  uVar2 = payload->m_hereToday;
+  uVar3 = payload->m_inGameNow;
+  (this->m_payload).m_totalCount = payload->m_totalCount;
   (this->m_payload).m_hereNow = uVar1;
   (this->m_payload).m_hereToday = uVar2;
   (this->m_payload).m_inGameNow = uVar3;
@@ -8989,22 +8978,22 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::s
 
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::set_payload
-          (xbox_live_result<xbox::services::clubs::club_roster> *this,club_roster *param_1)
+          (xbox_live_result<xbox::services::clubs::club_roster> *this,club_roster *payload)
 
 {
-  services::clubs::club_roster::operator=(&this->m_payload,param_1);
+  services::clubs::club_roster::operator=(&this->m_payload,payload);
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-  ::_Tidy(&param_1->m_banned);
+  ::_Tidy(&payload->m_banned);
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-  ::_Tidy(&param_1->m_recommended);
+  ::_Tidy(&payload->m_recommended);
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-  ::_Tidy(&param_1->m_requestedToJoin);
+  ::_Tidy(&payload->m_requestedToJoin);
   std::
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-  ::_Tidy(&param_1->m_moderators);
+  ::_Tidy(&payload->m_moderators);
   return;
 }
 
@@ -9497,15 +9486,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
 ::_Set_err(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -9517,13 +9506,13 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
 void __thiscall
 xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-::_Set_err(void *this,error_code *param_1)
+::_Set_err(void *this,error_code *errCode)
 
 {
   error_category *peVar1;
   
-  peVar1 = param_1->_Mycat;
-  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)param_1;
+  peVar1 = errCode->_Mycat;
+  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)errCode;
   *(error_category **)((longlong)this + 0x20) = peVar1;
   return;
 }
@@ -9533,15 +9522,15 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::_Set_err
-          (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,error_code *param_1)
+          (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -9552,15 +9541,15 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::_
 
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::_Set_err
-          (xbox_live_result<xbox::services::clubs::club_roster> *this,error_code *param_1)
+          (xbox_live_result<xbox::services::clubs::club_roster> *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -10136,7 +10125,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
 ::_Set_err_message(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10145,41 +10134,41 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10190,7 +10179,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
 ::_Set_err_message(void *this,
-                  basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10199,42 +10188,42 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
             ((longlong)this + 0x28);
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)((longlong)this + 0x30) = uVar3;
     *(undefined8 *)((longlong)this + 0x38) = uVar4;
     *(undefined8 *)((longlong)this + 0x40) = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10244,7 +10233,7 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::_Set_err_message
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10253,41 +10242,41 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::_
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10297,7 +10286,7 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::_
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::_Set_err_message
           (xbox_live_result<xbox::services::clubs::club_roster> *this,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10306,41 +10295,41 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::_Set_err_m
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10685,14 +10674,14 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -10716,26 +10705,26 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
-              (&this->m_payload,*(club_role_record **)&param_1->m_payload,
-               *(club_role_record **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(club_role_record **)&other->m_payload,
+               *(club_role_record **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10751,14 +10740,14 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -10782,26 +10771,26 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Assign_range<xbox::services::clubs::club_user_presence_record_*>
-              (&this->m_payload,*(club_user_presence_record **)&param_1->m_payload,
-               *(club_user_presence_record **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(club_user_presence_record **)&other->m_payload,
+               *(club_user_presence_record **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10817,13 +10806,13 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
           (void *this,
           xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-          *param_1)
+          *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   int iVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)((longlong)this + 8) = 0;
@@ -10848,17 +10837,17 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   *(undefined1 *)this_00 = 0;
   std::
   vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-  ::operator=(this,&param_1->m_payload);
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&param_1->m_errorCode;
+  ::operator=(this,&other->m_payload);
+  peVar1 = (other->m_errorCode)._Mycat;
+  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&other->m_errorCode;
   *(error_category **)((longlong)this + 0x20) = peVar1;
-  pbVar3 = &param_1->m_errorMessage;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10870,7 +10859,7 @@ xbox_live_result<xbox::services::clubs::club_presence_counts> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
 xbox_live_result<xbox::services::clubs::club_presence_counts>
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          xbox_live_result<xbox::services::clubs::club_presence_counts> *param_1)
+          xbox_live_result<xbox::services::clubs::club_presence_counts> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10880,7 +10869,7 @@ xbox_live_result<xbox::services::clubs::club_presence_counts>
   uint uVar4;
   undefined4 uVar5;
   int iVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   (this->m_errorCode)._Myval = 0;
   iVar6 = std::_Execute_once((once_flag *)
@@ -10900,25 +10889,25 @@ xbox_live_result<xbox::services::clubs::club_presence_counts>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  uVar2 = (param_1->m_payload).m_hereNow;
-  uVar3 = (param_1->m_payload).m_hereToday;
-  uVar4 = (param_1->m_payload).m_inGameNow;
-  (this->m_payload).m_totalCount = (param_1->m_payload).m_totalCount;
+  uVar2 = (other->m_payload).m_hereNow;
+  uVar3 = (other->m_payload).m_hereToday;
+  uVar4 = (other->m_payload).m_inGameNow;
+  (this->m_payload).m_totalCount = (other->m_payload).m_totalCount;
   (this->m_payload).m_hereNow = uVar2;
   (this->m_payload).m_hereToday = uVar3;
   (this->m_payload).m_inGameNow = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar7 = &param_1->m_errorMessage;
-  if (this_00 != pbVar7) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar7,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10930,7 +10919,7 @@ xbox_live_result<xbox::services::clubs::club_roster> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
 xbox_live_result<xbox::services::clubs::club_roster>
           (xbox_live_result<xbox::services::clubs::club_roster> *this,
-          xbox_live_result<xbox::services::clubs::club_roster> *param_1)
+          xbox_live_result<xbox::services::clubs::club_roster> *other)
 
 {
   int iVar1;
@@ -10964,7 +10953,7 @@ xbox_live_result<xbox::services::clubs::club_roster>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
@@ -10977,34 +10966,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
             *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
-              (&this->m_payload,*(club_role_record **)&param_1->m_payload,
-               *(club_role_record **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(club_role_record **)&other->m_payload,
+               *(club_role_record **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -11018,34 +11006,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
             *this,xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Assign_range<xbox::services::clubs::club_user_presence_record_*>
-              (&this->m_payload,*(club_user_presence_record **)&param_1->m_payload,
-               *(club_user_presence_record **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(club_user_presence_record **)&other->m_payload,
+               *(club_user_presence_record **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -11059,28 +11046,28 @@ xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
 ::operator=(void *this,
            xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-           *param_1)
+           *other)
 
 {
   error_category *peVar1;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   std::
   vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-  ::operator=(this,&param_1->m_payload);
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar2 = &param_1->m_errorMessage;
-  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&param_1->m_errorCode;
+  ::operator=(this,&other->m_payload);
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&other->m_errorCode;
   *(error_category **)((longlong)this + 0x20) = peVar1;
   if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)((longlong)this + 0x28) !=
-      pbVar2) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar2;
+      _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-               ((longlong)this + 0x28),(char *)pbVar2,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+               ((longlong)this + 0x28),(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10)
+    ;
   }
   return this;
 }
@@ -11091,7 +11078,7 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<xbox::services::clubs::club_presence_counts> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::operator=
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          xbox_live_result<xbox::services::clubs::club_presence_counts> *param_1)
+          xbox_live_result<xbox::services::clubs::club_presence_counts> *other)
 
 {
   error_category *peVar1;
@@ -11099,28 +11086,27 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::o
   uint uVar3;
   uint uVar4;
   undefined4 uVar5;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
-  uVar2 = (param_1->m_payload).m_hereNow;
-  uVar3 = (param_1->m_payload).m_hereToday;
-  uVar4 = (param_1->m_payload).m_inGameNow;
-  (this->m_payload).m_totalCount = (param_1->m_payload).m_totalCount;
+  uVar2 = (other->m_payload).m_hereNow;
+  uVar3 = (other->m_payload).m_hereToday;
+  uVar4 = (other->m_payload).m_inGameNow;
+  (this->m_payload).m_totalCount = (other->m_payload).m_totalCount;
   (this->m_payload).m_hereNow = uVar2;
   (this->m_payload).m_hereToday = uVar3;
   (this->m_payload).m_inGameNow = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar6 = &param_1->m_errorMessage;
-  if (&this->m_errorMessage != pbVar6) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar6;
+  _Ptr = &other->m_errorMessage;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar6,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -11131,7 +11117,7 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::o
 xbox_live_result<xbox::services::clubs::club_roster> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::operator=
           (xbox_live_result<xbox::services::clubs::club_roster> *this,
-          xbox_live_result<xbox::services::clubs::club_roster> *param_1)
+          xbox_live_result<xbox::services::clubs::club_roster> *other)
 
 {
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
@@ -11140,57 +11126,56 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::operator=
   *pvVar2;
   error_category *peVar3;
   undefined4 uVar4;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               ((vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-                *)this,*(club_role_record **)&(param_1->m_payload).m_moderators,
-               *(club_role_record **)&(param_1->m_payload).m_moderators.field_0x8,local_res8);
+                *)this,*(club_role_record **)&(other->m_payload).m_moderators,
+               *(club_role_record **)&(other->m_payload).m_moderators.field_0x8,local_res8);
   }
-  pvVar1 = &(param_1->m_payload).m_requestedToJoin;
+  pvVar1 = &(other->m_payload).m_requestedToJoin;
   pvVar2 = &(this->m_payload).m_requestedToJoin;
   if (pvVar2 != pvVar1) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               (pvVar2,*(club_role_record **)pvVar1,
-               *(club_role_record **)&(param_1->m_payload).m_requestedToJoin.field_0x8,local_res8);
+               *(club_role_record **)&(other->m_payload).m_requestedToJoin.field_0x8,local_res8);
   }
-  pvVar1 = &(param_1->m_payload).m_recommended;
+  pvVar1 = &(other->m_payload).m_recommended;
   pvVar2 = &(this->m_payload).m_recommended;
   if (pvVar2 != pvVar1) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               (pvVar2,*(club_role_record **)pvVar1,
-               *(club_role_record **)&(param_1->m_payload).m_recommended.field_0x8,local_res8);
+               *(club_role_record **)&(other->m_payload).m_recommended.field_0x8,local_res8);
   }
-  pvVar1 = &(param_1->m_payload).m_banned;
+  pvVar1 = &(other->m_payload).m_banned;
   pvVar2 = &(this->m_payload).m_banned;
   if (pvVar2 != pvVar1) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               (pvVar2,*(club_role_record **)pvVar1,
-               *(club_role_record **)&(param_1->m_payload).m_banned.field_0x8,local_res8);
+               *(club_role_record **)&(other->m_payload).m_banned.field_0x8,local_res8);
   }
-  uVar4 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar3 = (param_1->m_errorCode)._Mycat;
-  pbVar5 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar4 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar3 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar4;
   (this->m_errorCode)._Mycat = peVar3;
-  if (&this->m_errorMessage != pbVar5) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar5,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -11206,7 +11191,7 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11239,34 +11224,34 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11284,7 +11269,7 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
           (xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11317,34 +11302,34 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11362,7 +11347,7 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
           (void *this,
           xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-          *param_1)
+          *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11394,32 +11379,32 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   *(undefined8 *)((longlong)this + 0x38) = 0;
   *(undefined8 *)((longlong)this + 0x40) = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
     ::_Tidy(this);
-    *(undefined8 *)this = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&param_1->m_errorCode;
+    *(undefined8 *)this = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&other->m_errorCode;
     *(error_category **)((longlong)this + 0x20) = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)((longlong)this + 0x30) = uVar2;
       *(undefined8 *)((longlong)this + 0x38) = uVar3;
       *(undefined8 *)((longlong)this + 0x40) = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
   }
@@ -11433,7 +11418,7 @@ xbox_live_result<xbox::services::clubs::club_presence_counts> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
 xbox_live_result<xbox::services::clubs::club_presence_counts>
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          xbox_live_result<xbox::services::clubs::club_presence_counts> *param_1)
+          xbox_live_result<xbox::services::clubs::club_presence_counts> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11466,32 +11451,32 @@ xbox_live_result<xbox::services::clubs::club_presence_counts>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    uVar5 = (param_1->m_payload).m_hereNow;
-    uVar6 = (param_1->m_payload).m_hereToday;
-    uVar7 = (param_1->m_payload).m_inGameNow;
-    (this->m_payload).m_totalCount = (param_1->m_payload).m_totalCount;
+  if (this != other) {
+    uVar5 = (other->m_payload).m_hereNow;
+    uVar6 = (other->m_payload).m_hereToday;
+    uVar7 = (other->m_payload).m_inGameNow;
+    (this->m_payload).m_totalCount = (other->m_payload).m_totalCount;
     (this->m_payload).m_hereNow = uVar5;
     (this->m_payload).m_hereToday = uVar6;
     (this->m_payload).m_inGameNow = uVar7;
-    uVar8 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar10 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar8 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar10 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar10) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar10;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar10 = 0;
     }
   }
@@ -11505,7 +11490,7 @@ xbox_live_result<xbox::services::clubs::club_roster> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
 xbox_live_result<xbox::services::clubs::club_roster>
           (xbox_live_result<xbox::services::clubs::club_roster> *this,
-          xbox_live_result<xbox::services::clubs::club_roster> *param_1)
+          xbox_live_result<xbox::services::clubs::club_roster> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11547,26 +11532,26 @@ xbox_live_result<xbox::services::clubs::club_roster>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    services::clubs::club_roster::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  if (this != other) {
+    services::clubs::club_roster::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11582,7 +11567,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
             *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11593,35 +11578,35 @@ xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::alloca
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -11638,7 +11623,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
             *this,xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11649,35 +11634,35 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -11694,7 +11679,7 @@ xbox::services::
 xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
 ::operator=(void *this,
            xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-           *param_1)
+           *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11704,34 +11689,34 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
   undefined8 uVar4;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
     ::_Tidy(this);
     this_00 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
               ((longlong)this + 0x28);
-    *(undefined8 *)this = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar5 = &param_1->m_errorMessage;
-    *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&param_1->m_errorCode;
+    *(undefined8 *)this = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)((longlong)this + 8) = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)((longlong)this + 0x10) = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar5 = &other->m_errorMessage;
+    *(undefined8 *)((longlong)this + 0x18) = *(undefined8 *)&other->m_errorCode;
     *(error_category **)((longlong)this + 0x20) = peVar1;
     if (this_00 != pbVar5) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar5;
       *(undefined8 *)((longlong)this + 0x30) = uVar2;
       *(undefined8 *)((longlong)this + 0x38) = uVar3;
       *(undefined8 *)((longlong)this + 0x40) = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar5 = 0;
     }
     return this;
@@ -11745,7 +11730,7 @@ xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocato
 xbox_live_result<xbox::services::clubs::club_presence_counts> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::operator=
           (xbox_live_result<xbox::services::clubs::club_presence_counts> *this,
-          xbox_live_result<xbox::services::clubs::club_presence_counts> *param_1)
+          xbox_live_result<xbox::services::clubs::club_presence_counts> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11759,33 +11744,33 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::o
   uint uVar8;
   undefined4 uVar9;
   
-  if (this != param_1) {
-    uVar6 = (param_1->m_payload).m_hereNow;
-    uVar7 = (param_1->m_payload).m_hereToday;
-    uVar8 = (param_1->m_payload).m_inGameNow;
+  if (this != other) {
+    uVar6 = (other->m_payload).m_hereNow;
+    uVar7 = (other->m_payload).m_hereToday;
+    uVar8 = (other->m_payload).m_inGameNow;
     this_00 = &this->m_errorMessage;
-    pbVar1 = &param_1->m_errorMessage;
-    (this->m_payload).m_totalCount = (param_1->m_payload).m_totalCount;
+    pbVar1 = &other->m_errorMessage;
+    (this->m_payload).m_totalCount = (other->m_payload).m_totalCount;
     (this->m_payload).m_hereNow = uVar6;
     (this->m_payload).m_hereToday = uVar7;
     (this->m_payload).m_inGameNow = uVar8;
-    uVar9 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar2 = (param_1->m_errorCode)._Mycat;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar9 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar2 = (other->m_errorCode)._Mycat;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar9;
     (this->m_errorCode)._Mycat = peVar2;
     if (this_00 != pbVar1) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar1 = 0;
     }
     return this;
@@ -11799,7 +11784,7 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::o
 xbox_live_result<xbox::services::clubs::club_roster> * __thiscall
 xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::operator=
           (xbox_live_result<xbox::services::clubs::club_roster> *this,
-          xbox_live_result<xbox::services::clubs::club_roster> *param_1)
+          xbox_live_result<xbox::services::clubs::club_roster> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11810,27 +11795,27 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::operator=
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
-    services::clubs::club_roster::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+  if (this != other) {
+    services::clubs::club_roster::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -12174,21 +12159,21 @@ std::
 vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
 ::_Ucopy<xbox::services::clubs::club_user_presence_record_*>
           (vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-           *this,club_user_presence_record *param_1,club_user_presence_record *param_2,
-          club_user_presence_record *param_3)
+           *this,club_user_presence_record *_First,club_user_presence_record *_Last,
+          club_user_presence_record *_Dest)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
+  for (; _First != _Last; _First = _First + 1) {
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&param_3->m_xuid,&param_1->m_xuid);
-    (param_3->m_lastSeen).m_interval = (param_1->m_lastSeen).m_interval;
-    param_3->m_lastSeenState = param_1->m_lastSeenState;
-    param_3 = param_3 + 1;
+              (&_Dest->m_xuid,&_First->m_xuid);
+    (_Dest->m_lastSeen).m_interval = (_First->m_lastSeen).m_interval;
+    _Dest->m_lastSeenState = _First->m_lastSeenState;
+    _Dest = _Dest + 1;
   }
   _Destroy_range<std::allocator<xbox::services::clubs::club_user_presence_record>_>
-            (param_3,param_3,(allocator<xbox::services::clubs::club_user_presence_record> *)this);
-  return param_3;
+            (_Dest,_Dest,(allocator<xbox::services::clubs::club_user_presence_record> *)this);
+  return _Dest;
 }
 
 
@@ -12199,13 +12184,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
               *)this);
   return;
@@ -12219,12 +12204,12 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
 ::_Destroy(void *this,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-          *param_1,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *param_2)
+          *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                  *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
-            (param_1,param_2,this);
+            (_First,_Last,this);
   return;
 }
 
@@ -12243,90 +12228,90 @@ shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbo
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  _CancellationTokenState *p_Var5;
-  undefined8 *puVar6;
-  xbox_services_error_code_category_impl *pxVar7;
-  longlong *plVar8;
+  _CancellationTokenState *_PTokenState;
+  undefined8 *puVar5;
+  xbox_services_error_code_category_impl *pxVar6;
+  longlong *plVar7;
   uint uStack_6c;
   undefined1 local_60 [16];
   scheduler_interface *local_50;
   shared_ptr<Concurrency::scheduler_interface> local_48 [2];
   
-  puVar6 = ::operator_new(0x250);
-  if (puVar6 == (undefined8 *)0x0) {
-    puVar6 = (undefined8 *)0x0;
+  puVar5 = ::operator_new(0x250);
+  if (puVar5 == (undefined8 *)0x0) {
+    puVar5 = (undefined8 *)0x0;
   }
   else {
-    *(undefined4 *)(puVar6 + 1) = 1;
-    *(undefined4 *)((longlong)puVar6 + 0xc) = 1;
-    *puVar6 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
+    *(undefined4 *)(puVar5 + 1) = 1;
+    *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
+    *puVar5 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
               ::vftable;
     lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
-    plVar8 = (longlong *)0x0;
+    plVar7 = (longlong *)0x0;
     if (lVar4 != 0) {
       LOCK();
       piVar1 = (int *)(lVar4 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar8 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+      plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
     }
     local_60._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
     local_50 = param_2->_M_scheduler;
-    p_Var5 = *param_1;
-    if (plVar8 != (longlong *)0x0) {
+    _PTokenState = *param_1;
+    if (plVar7 != (longlong *)0x0) {
       LOCK();
-      *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+      *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
       UNLOCK();
     }
-    local_60._8_8_ = plVar8;
+    local_60._8_8_ = plVar7;
     local_48[0]._0_8_ = local_60._0_8_;
     Concurrency::details::_Task_impl_base::_Task_impl_base
-              ((_Task_impl_base *)(puVar6 + 2),p_Var5,(scheduler_ptr *)local_60);
-    puVar6[2] = Concurrency::details::
+              ((_Task_impl_base *)(puVar5 + 2),_PTokenState,(scheduler_ptr *)local_60);
+    puVar5[2] = Concurrency::details::
                 _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
                 vftable;
-    puVar6[0x30] = 0;
-    puVar6[0x31] = 0;
-    puVar6[0x32] = 0;
-    puVar6[0x33] = 0;
-    puVar6[0x34] = 0;
-    puVar6[0x35] = 0;
-    puVar6[0x36] = 0;
-    puVar6[0x37] = 0;
-    puVar6[0x38] = 0;
-    puVar6[0x39] = 0;
-    puVar6[0x3a] = 0;
-    puVar6[0x3b] = 0;
-    *(undefined4 *)(puVar6 + 0x3c) = 0;
-    puVar6[0x3d] = 0;
-    pxVar7 = xbox::services::xbox_services_error_code_category();
-    puVar6[0x3c] = (ulonglong)uStack_6c << 0x20;
-    puVar6[0x3d] = pxVar7;
-    puVar6[0x40] = 0;
-    puVar6[0x41] = 0xf;
-    *(undefined1 *)(puVar6 + 0x3e) = 0;
-    puVar6[0x49] = 0;
-    if (plVar8 != (longlong *)0x0) {
+    puVar5[0x30] = 0;
+    puVar5[0x31] = 0;
+    puVar5[0x32] = 0;
+    puVar5[0x33] = 0;
+    puVar5[0x34] = 0;
+    puVar5[0x35] = 0;
+    puVar5[0x36] = 0;
+    puVar5[0x37] = 0;
+    puVar5[0x38] = 0;
+    puVar5[0x39] = 0;
+    puVar5[0x3a] = 0;
+    puVar5[0x3b] = 0;
+    *(undefined4 *)(puVar5 + 0x3c) = 0;
+    puVar5[0x3d] = 0;
+    pxVar6 = xbox::services::xbox_services_error_code_category();
+    puVar5[0x3c] = (ulonglong)uStack_6c << 0x20;
+    puVar5[0x3d] = pxVar6;
+    puVar5[0x40] = 0;
+    puVar5[0x41] = 0xf;
+    *(undefined1 *)(puVar5 + 0x3e) = 0;
+    puVar5[0x49] = 0;
+    if (plVar7 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar8 + 1;
+      plVar2 = plVar7 + 1;
       lVar4 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
       if ((int)lVar4 == 1) {
-        (**(code **)*plVar8)(plVar8);
+        (**(code **)*plVar7)(plVar7);
         LOCK();
-        piVar1 = (int *)((longlong)plVar8 + 0xc);
+        piVar1 = (int *)((longlong)plVar7 + 0xc);
         iVar3 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar3 == 1) {
-          (**(code **)(*plVar8 + 8))(plVar8);
+          (**(code **)(*plVar7 + 8))(plVar7);
         }
       }
     }
   }
-  *(undefined8 **)__return_storage_ptr__ = puVar6 + 2;
-  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar6;
+  *(undefined8 **)__return_storage_ptr__ = puVar5 + 2;
+  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar5;
   return __return_storage_ptr__;
 }
 
@@ -12336,35 +12321,35 @@ shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbo
 bool __thiscall
 std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>::_Buy
           (vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_> *this,
-          ulong64 param_1)
+          ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0x2290be1c159a76 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0x2290be1c159a76 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0x768;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0x768;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12374,7 +12359,7 @@ std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::cl
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12387,35 +12372,35 @@ bool __thiscall
 std::
 vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
 ::_Buy(vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0x333333333333333 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0x333333333333333 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0x50;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0x50;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12425,7 +12410,7 @@ vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::cl
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12720,8 +12705,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -12742,7 +12727,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1434c5a51:
       iVar2 = _Mtx_unlock(local_78);
@@ -12752,9 +12737,10 @@ LAB_1434c5a51:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1434c5a24:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -12767,7 +12753,7 @@ LAB_1434c5a24:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1434c5a51;
     if ((int)this->_padding_ != 2) goto LAB_1434c5a24;
-    if (!param_1) goto LAB_1434c5a51;
+    if (!_SynchronousCancel) goto LAB_1434c5a51;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -12812,8 +12798,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -12834,7 +12820,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1434c5c51:
       iVar2 = _Mtx_unlock(local_78);
@@ -12844,9 +12830,10 @@ LAB_1434c5c51:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1434c5c24:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -12859,7 +12846,7 @@ LAB_1434c5c24:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1434c5c51;
     if ((int)this->_padding_ != 2) goto LAB_1434c5c24;
-    if (!param_1) goto LAB_1434c5c51;
+    if (!_SynchronousCancel) goto LAB_1434c5c51;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -12903,8 +12890,8 @@ bool __thiscall
 Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
 ::_CancelAndRunContinuations
-          (void *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (void *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   int iVar1;
@@ -12923,7 +12910,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clu
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
   }
-  if (param_2) {
+  if (_UserException) {
     if (*(int *)((longlong)this + 8) == 4) {
 LAB_1434c5e51:
       iVar1 = _Mtx_unlock(local_78);
@@ -12933,10 +12920,10 @@ LAB_1434c5e51:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)((longlong)this + 0x10),param_4
-              );
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)((longlong)this + 0x10),
+               _ExceptionHolder_arg);
 LAB_1434c5e24:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar1 = 0;
       if (*(int *)((longlong)this + 8) == 1) {
         iVar1 = 2;
@@ -12950,7 +12937,7 @@ LAB_1434c5e24:
     if ((*(int *)((longlong)this + 8) == 3) || (*(int *)((longlong)this + 8) == 4))
     goto LAB_1434c5e51;
     if (*(int *)((longlong)this + 8) != 2) goto LAB_1434c5e24;
-    if (!param_1) goto LAB_1434c5e51;
+    if (!_SynchronousCancel) goto LAB_1434c5e51;
   }
   *(undefined4 *)((longlong)this + 8) = 4;
   iVar1 = 1;
@@ -12993,8 +12980,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
 _CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13015,7 +13002,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1434c6051:
       iVar2 = _Mtx_unlock(local_78);
@@ -13025,9 +13012,10 @@ LAB_1434c6051:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1434c6024:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13040,7 +13028,7 @@ LAB_1434c6024:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1434c6051;
     if ((int)this->_padding_ != 2) goto LAB_1434c6024;
-    if (!param_1) goto LAB_1434c6051;
+    if (!_SynchronousCancel) goto LAB_1434c6051;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13085,8 +13073,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
 _CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *this,
-          bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13107,7 +13095,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1434c6251:
       iVar2 = _Mtx_unlock(local_78);
@@ -13117,9 +13105,10 @@ LAB_1434c6251:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1434c6224:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13132,7 +13121,7 @@ LAB_1434c6224:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1434c6251;
     if ((int)this->_padding_ != 2) goto LAB_1434c6224;
-    if (!param_1) goto LAB_1434c6251;
+    if (!_SynchronousCancel) goto LAB_1434c6251;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13178,14 +13167,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -13195,28 +13184,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Assign_range<xbox::services::clubs::club_role_record_*>
               ((vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-                *)&this->_M_Result,*(club_role_record **)&param_1->m_payload,
-               *(club_role_record **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(club_role_record **)&_Result->m_payload,
+               *(club_role_record **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13241,7 +13230,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13257,14 +13246,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -13274,28 +13263,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
     ::_Assign_range<xbox::services::clubs::club_user_presence_record_*>
               ((vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-                *)&this->_M_Result,*(club_user_presence_record **)&param_1->m_payload,
-               *(club_user_presence_record **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(club_user_presence_record **)&_Result->m_payload,
+               *(club_user_presence_record **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13320,7 +13309,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::c
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13336,12 +13325,12 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clu
 ::_FinalizeAndRunContinuations
           (void *this,
           xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-          *param_1)
+          *_Result)
 
 {
   error_category *peVar1;
   int iVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
@@ -13350,23 +13339,23 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clu
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = _Result;
   std::
   vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-  ::operator=((void *)((longlong)this + 0x170),&param_1->m_payload);
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  *(undefined8 *)((longlong)this + 0x188) = *(undefined8 *)&param_1->m_errorCode;
+  ::operator=((void *)((longlong)this + 0x170),&_Result->m_payload);
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  *(undefined8 *)((longlong)this + 0x188) = *(undefined8 *)&_Result->m_errorCode;
   *(error_category **)((longlong)this + 400) = peVar1;
-  pbVar3 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)((longlong)this + 0x198) !=
-      pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+      _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-               ((longlong)this + 0x198),(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+               ((longlong)this + 0x198),(char *)_Ptr,
+               *(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar2 = _Mtx_lock((longlong)this + 0x20);
   if (iVar2 != 0) {
@@ -13391,7 +13380,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clu
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
   ::
   ~xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13406,7 +13395,7 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
 _FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-           *this,xbox_live_result<xbox::services::clubs::club_presence_counts> *param_1)
+           *this,xbox_live_result<xbox::services::clubs::club_presence_counts> *_Result)
 
 {
   error_category *peVar1;
@@ -13416,7 +13405,7 @@ _FinalizeAndRunContinuations
   undefined4 uVar5;
   int iVar6;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   xbox_live_result<xbox::services::clubs::club_presence_counts> *local_20;
@@ -13424,27 +13413,27 @@ _FinalizeAndRunContinuations
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar2 = (param_1->m_payload).m_hereNow;
-  uVar3 = (param_1->m_payload).m_hereToday;
-  uVar4 = (param_1->m_payload).m_inGameNow;
-  (this->_M_Result)._Result.m_payload.m_totalCount = (param_1->m_payload).m_totalCount;
+  uVar2 = (_Result->m_payload).m_hereNow;
+  uVar3 = (_Result->m_payload).m_hereToday;
+  uVar4 = (_Result->m_payload).m_inGameNow;
+  (this->_M_Result)._Result.m_payload.m_totalCount = (_Result->m_payload).m_totalCount;
   (this->_M_Result)._Result.m_payload.m_hereNow = uVar2;
   (this->_M_Result)._Result.m_payload.m_hereToday = uVar3;
   (this->_M_Result)._Result.m_payload.m_inGameNow = uVar4;
-  uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar5 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar5;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar7 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  local_20 = param_1;
-  if (this_00 != pbVar7) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
+  local_20 = _Result;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar7,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar6 = _Mtx_lock(&this->_padding_);
   if (iVar6 != 0) {
@@ -13466,7 +13455,7 @@ _FinalizeAndRunContinuations
     _Task_impl_base::_RunTaskContinuations((_Task_impl_base *)this);
   }
   xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
-  ~xbox_live_result<xbox::services::clubs::club_presence_counts>(param_1);
+  ~xbox_live_result<xbox::services::clubs::club_presence_counts>(_Result);
   return;
 }
 
@@ -13481,7 +13470,7 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
 _FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *this,
-          xbox_live_result<xbox::services::clubs::club_roster> *param_1)
+          xbox_live_result<xbox::services::clubs::club_roster> *_Result)
 
 {
   int iVar1;
@@ -13492,9 +13481,9 @@ _FinalizeAndRunContinuations
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = _Result;
   xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::operator=
-            (&(this->_M_Result)._Result,param_1);
+            (&(this->_M_Result)._Result,_Result);
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -13515,7 +13504,7 @@ _FinalizeAndRunContinuations
     _Task_impl_base::_RunTaskContinuations((_Task_impl_base *)this);
   }
   xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
-  ~xbox_live_result<xbox::services::clubs::club_roster>(param_1);
+  ~xbox_live_result<xbox::services::clubs::club_roster>(_Result);
   return;
 }
 
@@ -13672,7 +13661,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-            *param_1)
+            *_Result)
 
 {
   longlong lVar1;
@@ -13685,11 +13674,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined1 local_b8 [16];
@@ -13706,11 +13695,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0xc0) == '\0') && (*(char *)(lVar6 + 0xc1) == '\0')) {
     local_b8 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
               *)0x0;
     local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
@@ -13727,49 +13716,49 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc0) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_b8 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                  *)local_b8._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_b8._8_8_ = puVar2[1];
-        local_b8._0_8_ = psVar10;
+        local_b8._0_8_ = psVar9;
         puVar2[1] = 0;
         local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                *)local_b8._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                 *)local_b8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+               *)local_b8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                *)local_b8._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_c8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -13785,61 +13774,58 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
             _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-                         **)psVar10,&local_90);
+                         **)psVar9,&local_90);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                  *)local_b8._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                            *)local_b8._8_8_);
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                   *)local_b8._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                  *)local_b8._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
                     *)local_b8);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::
       xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
       ::
       ~xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>
                   *)local_b8);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -13851,7 +13837,7 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-            (param_1);
+            (_Result);
   return false;
 }
 
@@ -13866,7 +13852,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
 ::set(void *this,
      xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-     *param_1)
+     *_Result)
 
 {
   longlong lVar1;
@@ -13875,17 +13861,17 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
   error_category *peVar4;
   bool bVar5;
   int iVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  longlong lVar8;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
+  longlong lVar7;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar9;
-  ulong64 uVar10;
+  *psVar8;
+  ulong64 uVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar11;
+  *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar12;
+  *_Last;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar13;
+  *_First;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined1 local_b8 [16];
@@ -13901,20 +13887,20 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
   
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
-  lVar8 = *(longlong *)this;
-  local_48 = param_1;
-  if ((*(char *)(lVar8 + 0xc0) == '\0') && (*(char *)(lVar8 + 0xc1) == '\0')) {
+  lVar7 = *(longlong *)this;
+  local_48 = _Result;
+  if ((*(char *)(lVar7 + 0xc0) == '\0') && (*(char *)(lVar7 + 0xc1) == '\0')) {
     local_b8 = (undefined1  [16])0x0;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                *)0x0;
-    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
               *)0x0;
     local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                 *)0x0;
     bVar5 = false;
-    lVar8 = lVar8 + 0x18;
-    local_a0 = lVar8;
-    iVar6 = _Mtx_lock(lVar8);
+    lVar7 = lVar7 + 0x18;
+    local_a0 = lVar7;
+    iVar6 = _Mtx_lock(lVar7);
     if (iVar6 != 0) {
       std::_Throw_C_error(iVar6);
     }
@@ -13922,62 +13908,62 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
     if ((*(char *)(lVar1 + 0xc0) == '\0') && (*(char *)(lVar1 + 0xc1) == '\0')) {
       std::
       vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-      ::operator=((void *)(lVar1 + 0x68),&param_1->m_payload);
-      peVar4 = (param_1->m_errorCode)._Mycat;
-      *(undefined8 *)(lVar1 + 0x80) = *(undefined8 *)&param_1->m_errorCode;
+      ::operator=((void *)(lVar1 + 0x68),&_Result->m_payload);
+      peVar4 = (_Result->m_errorCode)._Mycat;
+      *(undefined8 *)(lVar1 + 0x80) = *(undefined8 *)&_Result->m_errorCode;
       *(error_category **)(lVar1 + 0x88) = peVar4;
-      pbVar7 = &param_1->m_errorMessage;
-      if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 0x90) !=
-          pbVar7) {
-        if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-          pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
+      _Ptr = &_Result->m_errorMessage;
+      if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 0x90) != _Ptr)
+      {
+        if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+          _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
         }
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
                   ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 0x90)
-                   ,(char *)pbVar7,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+                   ,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
       }
       *(undefined1 *)(*(longlong *)this + 0xc0) = 1;
       puVar2 = *(undefined8 **)this;
       if ((undefined8 *)local_b8 == puVar2) {
         bVar5 = true;
-        psVar9 = psVar11;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *)local_b8._8_8_;
-        psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar8 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                  *)local_b8._0_8_;
       }
       else {
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                    *)*puVar2;
         *puVar2 = 0;
         local_b8._8_8_ = puVar2[1];
-        local_b8._0_8_ = psVar11;
+        local_b8._0_8_ = psVar10;
         puVar2[1] = 0;
         local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar5 = true;
-        psVar9 = local_a8;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *)local_b8._8_8_;
-        psVar13 = psVar11;
+        psVar8 = local_a8;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = psVar10;
       }
     }
     else {
-      psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                 *)local_b8._8_8_;
-      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                 *)local_b8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+               *)local_b8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                *)local_b8._0_8_;
     }
-    iVar6 = _Mtx_unlock(lVar8);
+    iVar6 = _Mtx_unlock(lVar7);
     if (iVar6 != 0) {
       std::_Throw_C_error(iVar6);
     }
     if (bVar5) {
-      if (psVar11 != psVar12) {
+      if (psVar10 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar11 + 8) == 2) {
-            plVar3 = *(longlong **)psVar11;
+          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
+            plVar3 = *(longlong **)psVar10;
             local_c8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -13991,73 +13977,72 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
                         *)(*(longlong *)this + 0x68));
             Concurrency::details::
             _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-            ::_FinalizeAndRunContinuations(*(void **)psVar11,&local_90);
+            ::_FinalizeAndRunContinuations(*(void **)psVar10,&local_90);
           }
-          psVar11 = psVar11 + 1;
-        } while (psVar11 !=
+          psVar10 = psVar10 + 1;
+        } while (psVar10 !=
                  (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
                   *)local_b8._8_8_);
-        psVar9 = local_a8;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *)local_b8._8_8_;
-        psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar8 = local_a8;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                  *)local_b8._0_8_;
       }
-      if (psVar13 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
-                  (psVar13,psVar12,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>_>
                     *)local_b8);
-        uVar10 = (longlong)psVar9 - (longlong)psVar13 & 0xfffffffffffffff0;
-        psVar11 = psVar13;
-        if (0xfff < uVar10) {
-          uVar10 = uVar10 + 0x27;
-          psVar11 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                      **)&psVar13[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar13 + (-8 - (longlong)psVar11))) {
+        uVar9 = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+        psVar10 = _First;
+        if (0xfff < uVar9) {
+          uVar9 = uVar9 + 0x27;
+          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                      **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar10))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar11,uVar10);
+        ::operator_delete(psVar10,uVar9);
       }
       xbox::services::
       xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
       ::
       ~xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar11 !=
+    if (psVar10 !=
         (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
          *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
-                (psVar11,psVar12,
+                (psVar10,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>_>
                   *)local_b8);
-      uVar10 = (longlong)psVar9 - (longlong)psVar11 & 0xfffffffffffffff0;
-      psVar9 = psVar11;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                   **)&psVar11[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar9))) {
+      uVar9 = (longlong)psVar8 - (longlong)psVar10 & 0xfffffffffffffff0;
+      psVar8 = psVar10;
+      if (0xfff < uVar9) {
+        uVar9 = uVar9 + 0x27;
+        psVar8 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                   **)&psVar10[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar9,uVar10);
+      ::operator_delete(psVar8,uVar9);
     }
   }
   xbox::services::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
   ::
   ~xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-            (param_1);
+            (_Result);
   return false;
 }
 
@@ -14067,8 +14052,8 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
 club_user_presence_record * __cdecl
 std::
 _Copy_unchecked<xbox::services::clubs::club_user_presence_record_*,xbox::services::clubs::club_user_presence_record_*>
-          (club_user_presence_record *param_1,club_user_presence_record *param_2,
-          club_user_presence_record *param_3)
+          (club_user_presence_record *_First,club_user_presence_record *_Last,
+          club_user_presence_record *_Dest)
 
 {
   longlong lVar1;
@@ -14076,27 +14061,27 @@ _Copy_unchecked<xbox::services::clubs::club_user_presence_record_*,xbox::service
   club_user_presence_record *pcVar3;
   ulong64 *puVar4;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (0x18 - (longlong)param_1);
-    puVar4 = (ulong64 *)&(param_1->m_xuid).field_0x10;
+  if (_First != _Last) {
+    lVar1 = (longlong)_Dest + (0x10 - (longlong)_First);
+    lVar2 = (longlong)_Dest + (0x18 - (longlong)_First);
+    puVar4 = (ulong64 *)&(_First->m_xuid).field_0x10;
     do {
       pcVar3 = (club_user_presence_record *)(puVar4 + -2);
-      if (param_3 != pcVar3) {
+      if (_Dest != pcVar3) {
         if (7 < puVar4[1]) {
           pcVar3 = *(club_user_presence_record **)&pcVar3->m_xuid;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_xuid,(wchar_t *)pcVar3,*puVar4);
+                  (&_Dest->m_xuid,(wchar_t *)pcVar3,*puVar4);
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(ulong64 *)(lVar1 + (longlong)puVar4) = puVar4[2];
       *(int *)(lVar2 + (longlong)puVar4) = (int)puVar4[3];
       pcVar3 = (club_user_presence_record *)(puVar4 + 4);
       puVar4 = puVar4 + 6;
-    } while (pcVar3 != param_2);
+    } while (pcVar3 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14107,66 +14092,66 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   local_50;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[7].field_0x8 == 0) {
     if (*(char *)(this_00 + 8) == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
     ::
@@ -14178,11 +14163,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
     _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-                 **)param_1,&local_50);
+                 **)_TaskParam,&local_50);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
   }
   return;
 }
@@ -14195,64 +14180,64 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
 ::_RegisterTask(void *this,
                shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-               *param_1)
+               *_TaskParam)
 
 {
   int *piVar1;
   longlong lVar2;
   void *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-  *psVar3;
+  *_Whereptr;
+  int iVar3;
   int iVar4;
-  int iVar5;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
   local_50;
   
-  iVar5 = 0;
+  iVar4 = 0;
   lVar2 = *(longlong *)this;
-  iVar4 = _Mtx_lock(lVar2 + 0x18);
-  if (iVar4 != 0) {
-    std::_Throw_C_error(iVar4);
+  iVar3 = _Mtx_lock(lVar2 + 0x18);
+  if (iVar3 != 0) {
+    std::_Throw_C_error(iVar3);
   }
   this_00 = *(void **)this;
   if (*(longlong *)((longlong)this_00 + 0xb0) == 0) {
     if (*(char *)((longlong)this_00 + 0xc0) == '\0') {
-      psVar3 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                 **)((longlong)this_00 + 8);
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
+                    **)((longlong)this_00 + 8);
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-            **)((longlong)this_00 + 0x10) == psVar3) {
+            **)((longlong)this_00 + 0x10) == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>_const_&>
-                  (this_00,psVar3,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar3 = 0;
-        *(undefined8 *)&psVar3->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar3 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar3->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)((longlong)this_00 + 8) = *(longlong *)((longlong)this_00 + 8) + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar4 = _Mtx_unlock(lVar2 + 0x18);
-  if (iVar4 != 0) {
-    std::_Throw_C_error(iVar4);
+  iVar3 = _Mtx_unlock(lVar2 + 0x18);
+  if (iVar3 != 0) {
+    std::_Throw_C_error(iVar3);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
     ::
@@ -14262,10 +14247,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::se
                 *)(*(longlong *)this + 0x68));
     Concurrency::details::
     _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-    ::_FinalizeAndRunContinuations(*(void **)param_1,&local_50);
+    ::_FinalizeAndRunContinuations(*(void **)_TaskParam,&local_50);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))(*(longlong **)param_1,1,1,1,*(longlong *)this + 0xb0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)this + 0xb0);
   }
   return;
 }
@@ -14277,7 +14263,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -14290,7 +14276,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -14307,7 +14293,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
 task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
           (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
            *this,task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -14317,10 +14303,10 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -14330,7 +14316,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -14338,21 +14324,22 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -14363,50 +14350,51 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -14439,7 +14427,7 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
 task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
           (void *this,
           task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-          *param_1,task_options *param_2)
+          *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -14449,10 +14437,10 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -14462,7 +14450,7 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
   
   *(undefined8 *)this = 0;
   *(undefined8 *)((longlong)this + 8) = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -14470,21 +14458,22 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -14495,50 +14484,51 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)this + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)this + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-  ::_RegisterTask(param_1,this);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,this);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -17139,7 +17129,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
   error_category *peVar2;
   task_group_status tVar3;
   int iVar4;
-  char *pcVar5;
+  char *_Ptr;
   forward_iterator_tag local_res8;
   task_canceled local_30;
   
@@ -17186,13 +17176,13 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
     peVar2 = *(error_category **)(lVar1 + 400);
     *(undefined8 *)&__return_storage_ptr__->m_errorCode = *(undefined8 *)(lVar1 + 0x188);
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar2;
-    pcVar5 = (char *)(lVar1 + 0x198);
-    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)pcVar5) {
+    _Ptr = (char *)(lVar1 + 0x198);
+    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)_Ptr) {
       if (0xf < *(ulonglong *)(lVar1 + 0x1b0)) {
-        pcVar5 = *(char **)pcVar5;
+        _Ptr = *(char **)_Ptr;
       }
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-                (this_00,pcVar5,*(ulong64 *)(lVar1 + 0x1a8));
+                (this_00,_Ptr,*(ulong64 *)(lVar1 + 0x1a8));
     }
     return __return_storage_ptr__;
   }
@@ -17217,7 +17207,7 @@ get(task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_c
   error_category *peVar4;
   task_group_status tVar5;
   int iVar6;
-  char *pcVar7;
+  char *_Ptr;
   task_canceled local_20;
   
   if (*(_Task_impl_base **)&this->_M_Impl == (_Task_impl_base *)0x0) {
@@ -17254,13 +17244,13 @@ get(task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_c
     peVar4 = *(error_category **)(lVar1 + 0x188);
     *(undefined8 *)&__return_storage_ptr__->m_errorCode = *(undefined8 *)(lVar1 + 0x180);
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar4;
-    pcVar7 = (char *)(lVar1 + 400);
-    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)pcVar7) {
+    _Ptr = (char *)(lVar1 + 400);
+    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)_Ptr) {
       if (0xf < *(ulonglong *)(lVar1 + 0x1a8)) {
-        pcVar7 = *(char **)pcVar7;
+        _Ptr = *(char **)_Ptr;
       }
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-                (this_00,pcVar7,*(ulong64 *)(lVar1 + 0x1a0));
+                (this_00,_Ptr,*(ulong64 *)(lVar1 + 0x1a0));
     }
     return __return_storage_ptr__;
   }
@@ -17336,7 +17326,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -17353,21 +17343,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -17411,7 +17401,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -17426,7 +17416,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -17455,7 +17445,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -17472,21 +17462,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -17530,7 +17520,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -17545,7 +17535,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -17573,7 +17563,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
 void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-::_CreateImpl(void *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+::_CreateImpl(void *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -17590,21 +17580,21 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -17648,7 +17638,7 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     uStack_58 = 0;
     if (*(longlong *)((longlong)this + 8) != 0) {
       LOCK();
@@ -17662,7 +17652,7 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
               (*(_Task_impl_base **)this,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -17690,7 +17680,7 @@ task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::cl
 void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
 _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-            *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+            *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -17707,21 +17697,21 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_pr
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -17765,7 +17755,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_pr
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -17780,7 +17770,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_pr
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -17808,7 +17798,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_pr
 void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
 _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *this,
-           _CancellationTokenState *param_1,scheduler_ptr *param_2)
+           _CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -17827,20 +17817,20 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_ro
   undefined1 local_40 [16];
   scheduler_interface *local_30;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._8_8_ = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_30 = param_2->_M_scheduler;
+  local_40._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_30 = _Scheduler->_M_scheduler;
   local_res10 = local_40;
-  local_res8 = param_1;
-  local_res18 = param_2;
+  local_res8 = _Ct;
+  local_res18 = _Scheduler;
   std::
   make_shared<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>,Concurrency::details::_CancellationTokenState_*_&,Concurrency::scheduler_ptr_&>
             (&local_50,&local_res8,(scheduler_ptr *)local_40);
@@ -17884,7 +17874,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_ro
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -17899,7 +17889,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::clubs::club_ro
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar5 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar5 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -19214,7 +19204,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -19224,7 +19214,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -19275,15 +19265,15 @@ LAB_1434c6495:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -19321,7 +19311,7 @@ LAB_1434c6495:
 void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-::_Continue(void *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+::_Continue(void *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -19331,7 +19321,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -19382,13 +19372,13 @@ LAB_1434c66a5:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),pxVar7);
+  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -19427,7 +19417,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -19436,7 +19426,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 *puVar4;
   undefined8 uVar5;
   longlong *plVar6;
-  xbox_live_result<xbox::services::clubs::club_presence_counts> *pxVar7;
+  xbox_live_result<xbox::services::clubs::club_presence_counts> *_Result;
   undefined1 auStack_118 [32];
   longlong *local_f8;
   undefined1 local_f0 [16];
@@ -19486,15 +19476,15 @@ LAB_1434c68b5:
               (local_a8,CONCAT71((int7)((ulonglong)local_e0 >> 8),local_a8 != local_e0));
     local_a8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_98,
-                      (function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_f0);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_98,
+                       (function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_f0);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
   _FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -19533,7 +19523,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -19542,7 +19532,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 *puVar4;
   undefined8 uVar5;
   longlong *plVar6;
-  xbox_live_result<xbox::services::clubs::club_roster> *pxVar7;
+  xbox_live_result<xbox::services::clubs::club_roster> *_Result;
   undefined1 auStack_168 [32];
   longlong *local_148;
   undefined1 local_140 [16];
@@ -19592,15 +19582,15 @@ LAB_1434c6ac5:
               (local_f8,CONCAT71((int7)((ulonglong)local_130 >> 8),local_f8 != local_130));
     local_f8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_e8,
-                      (function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_140);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_e8,
+                       (function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_140);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
   _FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *)
-             this->_padding_,pxVar7);
+             this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -19642,7 +19632,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,st
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   longlong lVar1;
@@ -19651,10 +19641,10 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   longlong *plVar4;
   int iVar5;
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-  *pxVar6;
-  void *pvVar7;
-  char *pcVar8;
-  ulong64 uVar9;
+  *_Result;
+  void *ptr;
+  char *_Ptr;
+  ulong64 size;
   undefined1 auStack_178 [32];
   forward_iterator_tag local_158;
   longlong *local_150;
@@ -19701,14 +19691,14 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   }
   local_b8.m_errorCode._0_8_ = *(undefined8 *)(lVar1 + 0x188);
   local_b8.m_errorCode._Mycat = *(error_category **)(lVar1 + 400);
-  pcVar8 = (char *)(lVar1 + 0x198);
-  if ((char *)((longlong)&local_b8 + 0x28) != pcVar8) {
+  _Ptr = (char *)(lVar1 + 0x198);
+  if ((char *)((longlong)&local_b8 + 0x28) != _Ptr) {
     if (0xf < *(ulonglong *)(lVar1 + 0x1b0)) {
-      pcVar8 = *(char **)pcVar8;
+      _Ptr = *(char **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-               ((longlong)&local_b8 + 0x28),pcVar8,*(ulong64 *)(lVar1 + 0x1a8));
+               ((longlong)&local_b8 + 0x28),_Ptr,*(ulong64 *)(lVar1 + 0x1a8));
   }
   local_110 = (longlong *)0x0;
   puVar2 = *(undefined8 **)&(this->_M_function).field_0x38;
@@ -19735,15 +19725,15 @@ LAB_1434c6d55:
               (local_110,CONCAT71((int7)((ulonglong)local_148 >> 8),local_110 != local_148));
     local_110 = (longlong *)0x0;
   }
-  pxVar6 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
-                     (this,&local_100,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>
-                       *)local_68,&local_b8);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
+                      (this,&local_100,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>)>
+                        *)local_68,&local_b8);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-              *)this->_padding_,pxVar6);
+              *)this->_padding_,_Result);
   if (local_30 != (longlong *)0x0) {
     (**(code **)(*local_30 + 0x20))
               (local_30,CONCAT71((int7)((ulonglong)local_68 >> 8),local_30 != (longlong *)local_68))
@@ -19751,18 +19741,18 @@ LAB_1434c6d55:
     local_30 = (longlong *)0x0;
   }
   if (0xf < (ulonglong)local_b8.m_errorMessage._24_8_) {
-    uVar9 = local_b8.m_errorMessage._24_8_ + 1;
+    size = local_b8.m_errorMessage._24_8_ + 1;
     pvVar3 = (void *)CONCAT71(local_b8.m_errorMessage._1_7_,local_b8.m_errorMessage._0_1_);
-    pvVar7 = pvVar3;
-    if (0xfff < uVar9) {
-      uVar9 = local_b8.m_errorMessage._24_8_ + 0x28;
-      pvVar7 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar7))) {
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = local_b8.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar9);
+    ::operator_delete(ptr,size);
   }
   local_b8.m_errorMessage._16_8_ = 0;
   local_b8.m_errorMessage._24_8_ = 0xf;
@@ -19783,16 +19773,16 @@ Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-::_Continue(void *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+::_Continue(void *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   undefined8 *puVar1;
   void *pvVar2;
   longlong *plVar3;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-  *pxVar4;
-  void *pvVar5;
-  ulong64 uVar6;
+  *_Result;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_168 [32];
   longlong *local_148;
   longlong local_140 [7];
@@ -19841,13 +19831,13 @@ LAB_1434c717e:
               (local_108,CONCAT71((int7)((ulonglong)local_140 >> 8),local_108 != local_140));
     local_108 = (longlong *)0x0;
   }
-  pxVar4 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-                     (this,&local_f8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>)>
-                       *)local_a8,&local_68);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
+                      (this,&local_f8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>)>
+                        *)local_a8,&local_68);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),pxVar4);
+  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),_Result);
   if (local_70 != (longlong *)0x0) {
     (**(code **)(*local_70 + 0x20))
               (local_70,CONCAT71((int7)((ulonglong)local_a8 >> 8),local_70 != (longlong *)local_a8))
@@ -19855,18 +19845,18 @@ LAB_1434c717e:
     local_70 = (longlong *)0x0;
   }
   if (0xf < (ulonglong)local_68.m_errorMessage._24_8_) {
-    uVar6 = local_68.m_errorMessage._24_8_ + 1;
+    size = local_68.m_errorMessage._24_8_ + 1;
     pvVar2 = (void *)CONCAT71(local_68.m_errorMessage._1_7_,local_68.m_errorMessage._0_1_);
-    pvVar5 = pvVar2;
-    if (0xfff < uVar6) {
-      uVar6 = local_68.m_errorMessage._24_8_ + 0x28;
-      pvVar5 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_68.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
   }
   local_68.m_errorMessage._16_8_ = 0;
   local_68.m_errorMessage._24_8_ = 0xf;
@@ -19889,7 +19879,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -19899,7 +19889,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -19950,17 +19940,17 @@ LAB_1434c6f98:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-                       *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
+                        *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -20000,7 +19990,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_us
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -20010,7 +20000,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -20061,17 +20051,17 @@ LAB_1434c7398:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-                       *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
+                        *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -20110,7 +20100,7 @@ Concurrency::
 task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>,std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-::_Continue(void *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+::_Continue(void *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -20120,7 +20110,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<enum_xbox::
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -20170,15 +20160,15 @@ LAB_1434c7588:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-                       *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
+                        *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),pxVar7);
+  ::_FinalizeAndRunContinuations(*(void **)((longlong)this + 0x28),_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -20216,7 +20206,7 @@ void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -20225,7 +20215,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::
   undefined8 *puVar4;
   undefined8 uVar5;
   longlong *plVar6;
-  xbox_live_result<xbox::services::clubs::club_presence_counts> *pxVar7;
+  xbox_live_result<xbox::services::clubs::club_presence_counts> *_Result;
   undefined1 auStack_118 [32];
   longlong *local_f8;
   undefined1 local_f0 [16];
@@ -20275,17 +20265,17 @@ LAB_1434c7778:
               (local_a8,CONCAT71((int7)((ulonglong)local_e0 >> 8),local_a8 != local_e0));
     local_a8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
-                     (this,&local_98,
-                      (function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-                       *)local_f0);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>_>
+                      (this,&local_98,
+                       (function<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
+                        *)local_f0);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>::
   _FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -20323,7 +20313,7 @@ void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,xbox::services::xbox_live_result<xbox::services::clubs::club_roster>,std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -20332,7 +20322,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::clubs::
   undefined8 *puVar4;
   undefined8 uVar5;
   longlong *plVar6;
-  xbox_live_result<xbox::services::clubs::club_roster> *pxVar7;
+  xbox_live_result<xbox::services::clubs::club_roster> *_Result;
   undefined1 auStack_168 [32];
   longlong *local_148;
   undefined1 local_140 [16];
@@ -20382,17 +20372,17 @@ LAB_1434c7968:
               (local_f8,CONCAT71((int7)((ulonglong)local_130 >> 8),local_f8 != local_130));
     local_f8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
-                     (this,&local_e8,
-                      (function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *
-                      )local_140);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>_>
+                      (this,&local_e8,
+                       (function<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>
+                        *)local_140);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_>::
   _FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::clubs::club_roster>_> *)
-             this->_padding_,pxVar7);
+             this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -21800,8 +21790,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
   local_50;
   undefined1 local_40 [8];
@@ -21815,17 +21805,17 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -21881,8 +21871,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
   local_50;
   undefined1 local_40 [8];
@@ -21896,17 +21886,17 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -21966,8 +21956,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   longlong *plVar4;
   longlong *plVar5;
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-  *pxVar6;
-  task_options *ptVar7;
+  *_Result;
+  task_options *ptVar6;
   undefined1 auStack_128 [32];
   longlong *local_108;
   longlong *plStack_100;
@@ -22011,15 +22001,15 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
     plStack_100 = plVar5;
   }
   local_108 = plStack_100 + 2;
-  pxVar6 = xbox::services::
-           xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-           ::
-           xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
-                     (&local_e0,param_1);
+  _Result = xbox::services::
+            xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
+            ::
+            xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
+                      (&local_e0,param_1);
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-         *)&local_108,pxVar6);
-  ptVar7 = task_options::task_options(&local_98,param_2);
+         *)&local_108,_Result);
+  ptVar6 = task_options::task_options(&local_98,param_2);
   plVar5 = plStack_100;
   if (plStack_100 != (longlong *)0x0) {
     LOCK();
@@ -22031,7 +22021,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>
-              *)&local_f8,ptVar7);
+              *)&local_f8,ptVar6);
   plVar4 = plStack_100;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -22080,8 +22070,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   longlong *plVar4;
   longlong *plVar5;
   xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>
-  *pxVar6;
-  task_options *ptVar7;
+  *_Result;
+  task_options *ptVar6;
   undefined1 auStack_128 [32];
   longlong *local_108;
   longlong *plStack_100;
@@ -22123,14 +22113,14 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
     plStack_100 = plVar5;
   }
   local_108 = plStack_100 + 2;
-  pxVar6 = xbox::services::
-           xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-           ::
-           xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-                     (local_e0,param_1);
+  _Result = xbox::services::
+            xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
+            ::
+            xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
+                      (local_e0,param_1);
   task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>
-  ::set(&local_108,pxVar6);
-  ptVar7 = task_options::task_options(&local_98,param_2);
+  ::set(&local_108,_Result);
+  ptVar6 = task_options::task_options(&local_98,param_2);
   plVar5 = plStack_100;
   if (plStack_100 != (longlong *)0x0) {
     LOCK();
@@ -22142,7 +22132,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_ro
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>
-              *)&local_f8,ptVar7);
+              *)&local_f8,ptVar6);
   plVar4 = plStack_100;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -22180,24 +22170,24 @@ void __thiscall
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->xuid).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->xuid).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->xuid;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->xuid).field_0x18 = 7;
   *(undefined8 *)&(this->xuid).field_0x10 = 0;
@@ -22755,23 +22745,23 @@ xbox_live_result<std::vector<xbox::services::clubs::club_user_presence_record,st
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -22793,23 +22783,23 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_presence_counts>::
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -22828,23 +22818,23 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -22869,7 +22859,7 @@ xbox::services::xbox_live_result<xbox::services::clubs::club_roster>::
 // 1434C3960  operator=  (line unknown)
 
 club_roster * __thiscall
-xbox::services::clubs::club_roster::operator=(club_roster *this,club_roster *param_1)
+xbox::services::clubs::club_roster::operator=(club_roster *this,club_roster *__that)
 
 {
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
@@ -22877,20 +22867,20 @@ xbox::services::clubs::club_roster::operator=(club_roster *this,club_roster *par
   vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
   *pvVar2;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Tidy(&this->m_moderators);
-    *(undefined8 *)&this->m_moderators = *(undefined8 *)&param_1->m_moderators;
+    *(undefined8 *)&this->m_moderators = *(undefined8 *)&__that->m_moderators;
     *(undefined8 *)&(this->m_moderators).field_0x8 =
-         *(undefined8 *)&(param_1->m_moderators).field_0x8;
+         *(undefined8 *)&(__that->m_moderators).field_0x8;
     *(undefined8 *)&(this->m_moderators).field_0x10 =
-         *(undefined8 *)&(param_1->m_moderators).field_0x10;
-    *(undefined8 *)&param_1->m_moderators = 0;
-    *(undefined8 *)&(param_1->m_moderators).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_moderators).field_0x10 = 0;
+         *(undefined8 *)&(__that->m_moderators).field_0x10;
+    *(undefined8 *)&__that->m_moderators = 0;
+    *(undefined8 *)&(__that->m_moderators).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_moderators).field_0x10 = 0;
   }
-  pvVar1 = &param_1->m_requestedToJoin;
+  pvVar1 = &__that->m_requestedToJoin;
   pvVar2 = &this->m_requestedToJoin;
   if (pvVar2 != pvVar1) {
     std::
@@ -22898,14 +22888,14 @@ xbox::services::clubs::club_roster::operator=(club_roster *this,club_roster *par
     ::_Tidy(pvVar2);
     *(undefined8 *)pvVar2 = *(undefined8 *)pvVar1;
     *(undefined8 *)&(this->m_requestedToJoin).field_0x8 =
-         *(undefined8 *)&(param_1->m_requestedToJoin).field_0x8;
+         *(undefined8 *)&(__that->m_requestedToJoin).field_0x8;
     *(undefined8 *)&(this->m_requestedToJoin).field_0x10 =
-         *(undefined8 *)&(param_1->m_requestedToJoin).field_0x10;
+         *(undefined8 *)&(__that->m_requestedToJoin).field_0x10;
     *(undefined8 *)pvVar1 = 0;
-    *(undefined8 *)&(param_1->m_requestedToJoin).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_requestedToJoin).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_requestedToJoin).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_requestedToJoin).field_0x10 = 0;
   }
-  pvVar1 = &param_1->m_recommended;
+  pvVar1 = &__that->m_recommended;
   pvVar2 = &this->m_recommended;
   if (pvVar2 != pvVar1) {
     std::
@@ -22913,25 +22903,25 @@ xbox::services::clubs::club_roster::operator=(club_roster *this,club_roster *par
     ::_Tidy(pvVar2);
     *(undefined8 *)pvVar2 = *(undefined8 *)pvVar1;
     *(undefined8 *)&(this->m_recommended).field_0x8 =
-         *(undefined8 *)&(param_1->m_recommended).field_0x8;
+         *(undefined8 *)&(__that->m_recommended).field_0x8;
     *(undefined8 *)&(this->m_recommended).field_0x10 =
-         *(undefined8 *)&(param_1->m_recommended).field_0x10;
+         *(undefined8 *)&(__that->m_recommended).field_0x10;
     *(undefined8 *)pvVar1 = 0;
-    *(undefined8 *)&(param_1->m_recommended).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_recommended).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_recommended).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_recommended).field_0x10 = 0;
   }
-  pvVar2 = &param_1->m_banned;
+  pvVar2 = &__that->m_banned;
   pvVar1 = &this->m_banned;
   if (pvVar1 != pvVar2) {
     std::
     vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
     ::_Tidy(pvVar1);
     *(undefined8 *)pvVar1 = *(undefined8 *)pvVar2;
-    *(undefined8 *)&(this->m_banned).field_0x8 = *(undefined8 *)&(param_1->m_banned).field_0x8;
-    *(undefined8 *)&(this->m_banned).field_0x10 = *(undefined8 *)&(param_1->m_banned).field_0x10;
+    *(undefined8 *)&(this->m_banned).field_0x8 = *(undefined8 *)&(__that->m_banned).field_0x8;
+    *(undefined8 *)&(this->m_banned).field_0x10 = *(undefined8 *)&(__that->m_banned).field_0x10;
     *(undefined8 *)pvVar2 = 0;
-    *(undefined8 *)&(param_1->m_banned).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_banned).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_banned).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_banned).field_0x10 = 0;
   }
   return this;
 }
@@ -24641,13 +24631,13 @@ _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xb
   club_role cVar2;
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   *this_00;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
-  vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_> *pvVar4
-  ;
-  undefined1 auVar5 [8];
-  ulonglong uVar6;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>
+  *payload;
+  undefined1 ptr [8];
+  ulonglong size;
   club_role_record *this_01;
-  club_role *pcVar7;
+  club_role *_Whereptr;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_res8 [2];
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>
   *local_res18;
@@ -24675,56 +24665,56 @@ _Func_impl_no_alloc<<lambda_cf6dc7027ad638642345037e0b019c87>,xbox::services::xb
     this_01 = *(club_role_record **)&this_00->m_payload;
     if (this_01 != pcVar1) {
       local_d0._0_8_ = (club_role *)0x0;
-      pcVar7 = (club_role *)local_d0._0_8_;
+      _Whereptr = (club_role *)local_d0._0_8_;
       do {
         cVar2 = xbox::services::clubs::club_role_record::role(this_01);
         local_res8[0] =
              (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
              CONCAT44(local_res8[0]._4_4_,cVar2);
-        if ((club_role *)local_d0._8_8_ == pcVar7) {
+        if ((club_role *)local_d0._8_8_ == _Whereptr) {
           vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
           ::_Emplace_reallocate<enum_xbox::services::clubs::club_role>
-                    (local_d8,pcVar7,(club_role *)local_res8);
-          pcVar7 = (club_role *)local_d0._0_8_;
+                    (local_d8,_Whereptr,(club_role *)local_res8);
+          _Whereptr = (club_role *)local_d0._0_8_;
         }
         else {
-          *pcVar7 = cVar2;
-          local_d0._0_8_ = pcVar7 + 1;
-          pcVar7 = pcVar7 + 1;
+          *_Whereptr = cVar2;
+          local_d0._0_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         this_01 = this_01 + 1;
       } while (this_01 != pcVar1);
     }
   }
   local_res8[0] = &local_90;
-  pbVar3 = basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     (&local_90,&this_00->m_errorMessage);
+  errorMessage = basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           (&local_90,&this_00->m_errorMessage);
   local_b8._Myval = (this_00->m_errorCode)._Myval;
   local_b8._4_4_ = *(undefined4 *)&(this_00->m_errorCode).field_0x4;
   local_b8._Mycat = (this_00->m_errorCode)._Mycat;
-  pvVar4 = vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-           ::
-           vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
-                     (local_a8,(vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>
-                                *)local_d8);
+  payload = vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
+            ::
+            vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
+                      (local_a8,(vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>
+                                 *)local_d8);
   xbox::services::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
   ::
   xbox_live_result<std::vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>_>
-            (__return_storage_ptr__,pvVar4,&local_b8,pbVar3);
+            (__return_storage_ptr__,payload,&local_b8,errorMessage);
   if (local_d8 != (undefined1  [8])0x0) {
-    uVar6 = (local_d0._8_8_ - (longlong)local_d8 >> 2) * 4;
-    auVar5 = local_d8;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      auVar5 = *(undefined1 (*) [8])((longlong)local_d8 + -8);
-      if (0x1f < (ulonglong)((longlong)local_d8 + (-8 - (longlong)auVar5))) {
+    size = (local_d0._8_8_ - (longlong)local_d8 >> 2) * 4;
+    ptr = local_d8;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(undefined1 (*) [8])((longlong)local_d8 + -8);
+      if (0x1f < (ulonglong)((longlong)local_d8 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete((void *)auVar5,uVar6);
+    ::operator_delete((void *)ptr,size);
   }
   xbox::services::
   xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>

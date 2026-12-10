@@ -10,18 +10,18 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl GetLayerFromName(scrContext_t *param_1,scr_string_t param_2)
+int __cdecl GetLayerFromName(scrContext_t *scrContext,scr_string_t layerName)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == scr_const.tank_med) {
+  if (layerName == scr_const.tank_med) {
     return 2;
   }
-  if ((param_2 != scr_const.human) && (param_2 != scr_const.soldier)) {
-    SL_ConvertToString(param_2);
-    pcVar1 = va("Unsupported layer name %s");
-    Scr_Error(COM_ERR_1496,param_1,pcVar1);
+  if ((layerName != scr_const.human) && (layerName != scr_const.soldier)) {
+    SL_ConvertToString(layerName);
+    error = va("Unsupported layer name %s");
+    Scr_Error(COM_ERR_1496,scrContext,error);
   }
   return 0;
 }
@@ -65,7 +65,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_NavTrace(scrContext_t *param_1)
+void __cdecl Scr_NavTrace(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -83,19 +83,19 @@ void __cdecl Scr_NavTrace(scrContext_t *param_1)
   bool bVar14;
   uint uVar15;
   int iVar16;
-  AINavLayer AVar17;
-  gentity_s *pgVar18;
-  AINavigator *pAVar19;
+  AINavLayer layer;
+  gentity_s *pEnt;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar20;
-  nav_space_s *pnVar21;
-  bool bVar22;
+  PathSpec *pPVar17;
+  nav_space_s *pSpace;
+  bool bVar18;
+  float fVar19;
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [64];
   float fVar23;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [64];
+  undefined1 auVar24 [64];
   undefined1 auStackY_178 [32];
   float local_138;
   float local_134;
@@ -108,24 +108,24 @@ void __cdecl Scr_NavTrace(scrContext_t *param_1)
   undefined4 uVar11;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
-  Scr_GetVector(param_1,0,&local_128);
-  Scr_GetVector(param_1,1,&local_118);
-  uVar15 = Scr_GetNumParam(param_1);
-  pAVar19 = (AINavigator *)0x0;
+  Scr_GetVector(scrContext,0,&local_128);
+  Scr_GetVector(scrContext,1,&local_118);
+  uVar15 = Scr_GetNumParam(scrContext);
+  pNav = (AINavigator *)0x0;
   if (2 < (int)uVar15) {
-    VVar13 = Scr_GetType(param_1,2);
-    pAVar19 = (AINavigator *)0x0;
+    VVar13 = Scr_GetType(scrContext,2);
+    pNav = (AINavigator *)0x0;
     if (VVar13 != VAR_UNDEFINED) {
-      pgVar18 = GScr_GetEntity(2);
-      pAVar19 = Nav_GetNavigator(pgVar18);
+      pEnt = GScr_GetEntity(2);
+      pNav = Nav_GetNavigator(pEnt);
     }
   }
   if ((int)uVar15 < 4) {
-    bVar22 = false;
+    bVar18 = false;
   }
   else {
-    iVar16 = Scr_GetInt(param_1,3);
-    bVar22 = iVar16 != 0;
+    iVar16 = Scr_GetInt(scrContext,3);
+    bVar18 = iVar16 != 0;
   }
   local_b8.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
   local_b8.m_obstacleBlockageFlags = 0xffffffff;
@@ -133,43 +133,43 @@ void __cdecl Scr_NavTrace(scrContext_t *param_1)
   local_b8.m_areaPenaltyFlags = 0xffffffff;
   local_b8.m_linkUsageFlags = 0xffffffff;
   local_b8._20_4_ = local_b8._20_4_ & 0xffffff00;
-  auVar28 = ZEXT1264(ZEXT812(0));
+  auVar24 = ZEXT1264(ZEXT812(0));
   local_b8.m_pathSharingPenalty = 0.0;
   local_b8.m_maxPathSharingPenalty = 0.0;
   local_b8._32_8_ = (ulonglong)local_b8.m_penaltyTable.m_mode << 0x20;
   bfx::PenaltyTable::PenaltyTable(&local_b8.m_penaltyTable);
-  AVar17 = NAV_LAYER_DOG;
+  layer = NAV_LAYER_DOG;
   local_b8.m_snapMode = SNAP_CLOSEST;
   bfx::AreaHandle::AreaHandle(&local_108.m_hEndArea);
-  if (pAVar19 == (AINavigator *)0x0) {
-    pnVar21 = Nav_GetDefaultSpace();
+  if (pNav == (AINavigator *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
   }
   else {
-    pnVar21 = pAVar19->m_pSpace;
-    this = (AINavigator2D *)(**(code **)(pAVar19->_padding_ + 0x250))(pAVar19);
+    pSpace = pNav->m_pSpace;
+    this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
     if (this != (AINavigator2D *)0x0) {
-      pPVar20 = AINavigator2D::GetPathSpec(this);
-      uVar5 = pPVar20->m_obstacleMode;
-      uVar6 = pPVar20->m_obstacleBlockageFlags;
-      uVar7 = pPVar20->m_areaUsageFlags;
-      uVar8 = pPVar20->m_areaPenaltyFlags;
-      uVar9 = pPVar20->m_linkUsageFlags;
-      uVar10 = pPVar20->m_usePathSharingPenalty;
-      uVar12 = *(undefined3 *)&pPVar20->field_0x15;
+      pPVar17 = AINavigator2D::GetPathSpec(this);
+      uVar5 = pPVar17->m_obstacleMode;
+      uVar6 = pPVar17->m_obstacleBlockageFlags;
+      uVar7 = pPVar17->m_areaUsageFlags;
+      uVar8 = pPVar17->m_areaPenaltyFlags;
+      uVar9 = pPVar17->m_linkUsageFlags;
+      uVar10 = pPVar17->m_usePathSharingPenalty;
+      uVar12 = *(undefined3 *)&pPVar17->field_0x15;
       uVar11 = CONCAT31(uVar12,uVar10);
-      local_b8.m_pathSharingPenalty = pPVar20->m_pathSharingPenalty;
-      local_b8.m_maxPathSharingPenalty = pPVar20->m_maxPathSharingPenalty;
-      local_b8.m_maxSearchDist = pPVar20->m_maxSearchDist;
-      local_b8.m_penaltyTable.m_mode = (pPVar20->m_penaltyTable).m_mode;
+      local_b8.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
+      local_b8.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
+      local_b8.m_maxSearchDist = pPVar17->m_maxSearchDist;
+      local_b8.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
       local_b8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(pPVar20->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
       local_b8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((pPVar20->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
       local_b8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((pPVar20->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_b8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((pPVar20->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_b8._72_8_ = *(undefined8 *)&(pPVar20->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_b8._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
       local_b8.m_obstacleMode = uVar5;
       local_b8.m_obstacleBlockageFlags = uVar6;
       local_b8.m_areaUsageFlags = uVar7;
@@ -177,41 +177,41 @@ void __cdecl Scr_NavTrace(scrContext_t *param_1)
       local_b8.m_linkUsageFlags = uVar9;
       local_b8._20_4_ = uVar11;
     }
-    AVar17 = Nav_GetLayer(pAVar19);
+    layer = Nav_GetLayer(pNav);
   }
-  bVar14 = Nav_Trace(pnVar21,&local_128,&local_118,AVar17,&local_b8,&local_108);
-  if (!bVar22) {
-    Scr_AddBool(param_1,(uint)bVar14);
+  bVar14 = Nav_Trace(pSpace,&local_128,&local_118,layer,&local_b8,&local_108);
+  if (!bVar18) {
+    Scr_AddBool(scrContext,(uint)bVar14);
     goto LAB_140d73b02;
   }
-  Scr_MakeArray(param_1);
-  fVar23 = SQRT((local_118.v[1] - local_128.v[1]) * (local_118.v[1] - local_128.v[1]) +
+  Scr_MakeArray(scrContext);
+  fVar19 = SQRT((local_118.v[1] - local_128.v[1]) * (local_118.v[1] - local_128.v[1]) +
                 (local_118.v[0] - local_128.v[0]) * (local_118.v[0] - local_128.v[0]) +
                 (local_118.v[2] - local_128.v[2]) * (local_118.v[2] - local_128.v[2]));
-  auVar26 = ZEXT464(0x3f800000);
-  if (fVar23 <= auVar28._0_4_) {
-    auVar25 = vpcmpeqd_avx(ZEXT416((uint)bVar14),ZEXT416(0));
-    auVar25 = vblendvps_avx(auVar28._0_16_,auVar26._0_16_,auVar25);
-    local_108.m_DistTraveled = auVar25._0_4_;
+  auVar22 = ZEXT464(0x3f800000);
+  if (fVar19 <= auVar24._0_4_) {
+    auVar21 = vpcmpeqd_avx(ZEXT416((uint)bVar14),ZEXT416(0));
+    auVar21 = vblendvps_avx(auVar24._0_16_,auVar22._0_16_,auVar21);
+    local_108.m_DistTraveled = auVar21._0_4_;
   }
   else {
-    local_108.m_DistTraveled = local_108.m_DistTraveled / fVar23;
+    local_108.m_DistTraveled = local_108.m_DistTraveled / fVar19;
   }
-  Scr_AddFloat(param_1,local_108.m_DistTraveled);
-  Scr_AddArrayStringIndexed(param_1,scr_const.fraction);
-  Scr_AddVector(param_1,(float *)&local_108);
-  Scr_AddArrayStringIndexed(param_1,scr_const.position);
+  Scr_AddFloat(scrContext,local_108.m_DistTraveled);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.fraction);
+  Scr_AddVector(scrContext,(float *)&local_108);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.position);
   if (!bVar14) goto LAB_140d73b02;
   if (((((uint)local_108.m_edgeStartPos.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_108.m_edgeStartPos.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_108.m_edgeStartPos.v[2] & 0x7f800000) == 0x7f800000)) {
-    Scr_Error(COM_ERR_1497,param_1,"NavTrace: edge start pos NAN");
+    Scr_Error(COM_ERR_1497,scrContext,"NavTrace: edge start pos NAN");
   }
-  auVar25 = auVar26._0_16_;
+  auVar21 = auVar22._0_16_;
   if (((uint)local_108.m_edgeEndPos.v[0] & 0x7f800000) == 0x7f800000) {
 LAB_140d7395a:
-    Scr_Error(COM_ERR_1498,param_1,"NavTrace: edge end pos NAN");
-    auVar25 = auVar26._0_16_;
+    Scr_Error(COM_ERR_1498,scrContext,"NavTrace: edge end pos NAN");
+    auVar21 = auVar22._0_16_;
   }
   else {
     if (((uint)local_108.m_edgeEndPos.v[1] & 0x7f800000) == 0x7f800000) goto LAB_140d7395a;
@@ -220,34 +220,34 @@ LAB_140d7395a:
   fVar2 = local_108.m_edgeEndPos.v[0] - local_108.m_edgeStartPos.v[0];
   fVar3 = local_108.m_edgeEndPos.v[1] - local_108.m_edgeStartPos.v[1];
   fVar4 = local_108.m_edgeEndPos.v[2] - local_108.m_edgeStartPos.v[2];
-  fVar23 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
-  fVar27 = auVar28._0_4_;
-  if (fVar27 < fVar23) {
-    auVar24 = ZEXT416((uint)SQRT(fVar23));
-    auVar1 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar24,auVar25,auVar1);
-    fVar23 = auVar25._0_4_ / auVar1._0_4_;
-    local_138 = fVar4 * fVar23 * local_108.m_areaNormal.v[1] -
-                fVar3 * fVar23 * local_108.m_areaNormal.v[2];
-    local_134 = fVar2 * fVar23 * local_108.m_areaNormal.v[2] -
-                fVar4 * fVar23 * local_108.m_areaNormal.v[0];
-    local_130 = fVar3 * fVar23 * local_108.m_areaNormal.v[0] -
-                fVar2 * fVar23 * local_108.m_areaNormal.v[1];
+  fVar19 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
+  fVar23 = auVar24._0_4_;
+  if (fVar23 < fVar19) {
+    auVar20 = ZEXT416((uint)SQRT(fVar19));
+    auVar1 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar20,auVar21,auVar1);
+    fVar19 = auVar21._0_4_ / auVar1._0_4_;
+    local_138 = fVar4 * fVar19 * local_108.m_areaNormal.v[1] -
+                fVar3 * fVar19 * local_108.m_areaNormal.v[2];
+    local_134 = fVar2 * fVar19 * local_108.m_areaNormal.v[2] -
+                fVar4 * fVar19 * local_108.m_areaNormal.v[0];
+    local_130 = fVar3 * fVar19 * local_108.m_areaNormal.v[0] -
+                fVar2 * fVar19 * local_108.m_areaNormal.v[1];
     if (((((uint)local_138 & 0x7f800000) == 0x7f800000) ||
         (((uint)local_134 & 0x7f800000) == 0x7f800000)) ||
        (((uint)local_130 & 0x7f800000) == 0x7f800000)) {
-      Scr_Error(COM_ERR_1499,param_1,"NavTrace: normal NAN");
-      fVar27 = auVar28._0_4_;
+      Scr_Error(COM_ERR_1499,scrContext,"NavTrace: normal NAN");
+      fVar23 = auVar24._0_4_;
     }
     if (local_134 * (local_128.v[1] - local_108.m_edgeStartPos.v[1]) +
         local_138 * (local_128.v[0] - local_108.m_edgeStartPos.v[0]) +
-        local_130 * (local_128.v[2] - local_108.m_edgeStartPos.v[2]) < fVar27) {
+        local_130 * (local_128.v[2] - local_108.m_edgeStartPos.v[2]) < fVar23) {
       local_138 = -local_138;
       local_134 = -local_134;
       local_130 = -local_130;
     }
-    Scr_AddVector(param_1,&local_138);
-    Scr_AddArrayStringIndexed(param_1,scr_const.normal);
+    Scr_AddVector(scrContext,&local_138);
+    Scr_AddArrayStringIndexed(scrContext,scr_const.normal);
   }
 LAB_140d73b02:
   bfx::AreaHandle::~AreaHandle(&local_108.m_hEndArea);
@@ -267,7 +267,7 @@ LAB_140d73b02:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_NavTrace3D(scrContext_t *param_1)
+void __cdecl Scr_NavTrace3D(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -275,9 +275,9 @@ void __cdecl Scr_NavTrace3D(scrContext_t *param_1)
   bool bVar3;
   uint uVar4;
   int iVar5;
-  nav_space_s *pnVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  nav_space_s *pSpace;
+  float fVar6;
+  undefined1 auVar7 [64];
   undefined1 auStackY_a8 [32];
   Path3DSpec local_78 [2];
   vec3_t local_60;
@@ -289,13 +289,13 @@ void __cdecl Scr_NavTrace3D(scrContext_t *param_1)
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
   bVar2 = Nav_AnyVolumesLoaded();
   if (!bVar2) {
-    Scr_Error(COM_ERR_1500,param_1,"NavTrace3D: No nav volumes loaded!");
+    Scr_Error(COM_ERR_1500,scrContext,"NavTrace3D: No nav volumes loaded!");
   }
-  Scr_GetVector(param_1,0,&local_50);
-  Scr_GetVector(param_1,1,&local_60);
-  uVar4 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_50);
+  Scr_GetVector(scrContext,1,&local_60);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (2 < uVar4) {
-    iVar5 = Scr_GetInt(param_1,2);
+    iVar5 = Scr_GetInt(scrContext,2);
     if (iVar5 != 0) {
       bVar2 = true;
       goto LAB_140d734a4;
@@ -303,34 +303,34 @@ void __cdecl Scr_NavTrace3D(scrContext_t *param_1)
   }
   bVar2 = false;
 LAB_140d734a4:
-  pnVar6 = Nav_GetDefaultSpace();
+  pSpace = Nav_GetDefaultSpace();
   local_78[0].m_volumeUsageFlags = 0xffffffff;
   local_78[0].m_applyPenaltyFlags = 0xffffffff;
-  auVar8 = ZEXT1264(ZEXT812(0));
+  auVar7 = ZEXT1264(ZEXT812(0));
   local_78[0].m_maxSearchDist = 0.0;
-  bVar3 = Nav_Trace3D(pnVar6,&local_50,&local_60,local_78,(nav_probe_results_3D_s *)local_40);
+  bVar3 = Nav_Trace3D(pSpace,&local_50,&local_60,local_78,(nav_probe_results_3D_s *)local_40);
   if (bVar2) {
-    Scr_MakeArray(param_1);
-    fVar7 = SQRT((local_60.v[1] - local_50.v[1]) * (local_60.v[1] - local_50.v[1]) +
+    Scr_MakeArray(scrContext);
+    fVar6 = SQRT((local_60.v[1] - local_50.v[1]) * (local_60.v[1] - local_50.v[1]) +
                  (local_60.v[0] - local_50.v[0]) * (local_60.v[0] - local_50.v[0]) +
                  (local_60.v[2] - local_50.v[2]) * (local_60.v[2] - local_50.v[2]));
-    if (fVar7 <= auVar8._0_4_) {
+    if (fVar6 <= auVar7._0_4_) {
       auVar1 = vpcmpeqd_avx(ZEXT416((uint)bVar3),ZEXT416(0));
-      auVar1 = vblendvps_avx(auVar8._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      auVar1 = vblendvps_avx(auVar7._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar1);
       local_28 = auVar1._0_4_;
     }
     else {
-      local_28 = local_28 / fVar7;
+      local_28 = local_28 / fVar6;
     }
-    Scr_AddFloat(param_1,local_28);
-    Scr_AddArrayStringIndexed(param_1,scr_const.fraction);
-    Scr_AddVector(param_1,(float *)local_40);
-    Scr_AddArrayStringIndexed(param_1,scr_const.position);
-    Scr_AddVector(param_1,(float *)(local_40 + 0xc));
-    Scr_AddArrayStringIndexed(param_1,scr_const.normal);
+    Scr_AddFloat(scrContext,local_28);
+    Scr_AddArrayStringIndexed(scrContext,scr_const.fraction);
+    Scr_AddVector(scrContext,(float *)local_40);
+    Scr_AddArrayStringIndexed(scrContext,scr_const.position);
+    Scr_AddVector(scrContext,(float *)(local_40 + 0xc));
+    Scr_AddArrayStringIndexed(scrContext,scr_const.normal);
   }
   else {
-    Scr_AddBool(param_1,(uint)bVar3);
+    Scr_AddBool(scrContext,(uint)bVar3);
   }
   return;
 }
@@ -359,7 +359,7 @@ LAB_140d734a4:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
+void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *scrContext)
 
 {
   undefined4 uVar1;
@@ -371,12 +371,12 @@ void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
   undefined3 uVar8;
   bool bVar9;
   uint uVar10;
-  AINavLayer AVar11;
-  gentity_s *pgVar12;
-  AINavigator *pAVar13;
-  nav_space_s *pnVar14;
+  AINavLayer layer;
+  gentity_s *pEnt;
+  AINavigator *pNav;
+  nav_space_s *pSpace;
   AINavigator2D *this;
-  PathSpec *pPVar15;
+  PathSpec *pPVar11;
   undefined1 auStackY_b8 [32];
   PathSpec local_88;
   vec3_t local_38;
@@ -385,21 +385,21 @@ void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
   undefined4 uVar7;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  pAVar13 = (AINavigator *)0x0;
-  uVar10 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  pNav = (AINavigator *)0x0;
+  uVar10 = Scr_GetNumParam(scrContext);
   if (2 < uVar10) {
-    pgVar12 = GScr_GetEntity(2);
-    pAVar13 = Nav_GetNavigator(pgVar12);
+    pEnt = GScr_GetEntity(2);
+    pNav = Nav_GetNavigator(pEnt);
   }
-  pnVar14 = Nav_GetDefaultSpace();
-  if (pAVar13 == (AINavigator *)0x0) {
-    AVar11 = NAV_LAYER_DOG;
+  pSpace = Nav_GetDefaultSpace();
+  if (pNav == (AINavigator *)0x0) {
+    layer = NAV_LAYER_DOG;
   }
   else {
-    pnVar14 = pAVar13->m_pSpace;
-    AVar11 = Nav_GetLayer(pAVar13);
+    pSpace = pNav->m_pSpace;
+    layer = Nav_GetLayer(pNav);
   }
   local_88.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
   local_88.m_pathSharingPenalty = 0.0;
@@ -412,31 +412,31 @@ void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
   local_88._20_4_ = local_88._20_4_ & 0xffffff00;
   bfx::PenaltyTable::PenaltyTable(&local_88.m_penaltyTable);
   local_88.m_snapMode = SNAP_CLOSEST;
-  if (pAVar13 != (AINavigator *)0x0) {
-    this = (AINavigator2D *)(**(code **)(pAVar13->_padding_ + 0x250))(pAVar13);
+  if (pNav != (AINavigator *)0x0) {
+    this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
     if (this != (AINavigator2D *)0x0) {
-      pPVar15 = AINavigator2D::GetPathSpec(this);
-      uVar1 = pPVar15->m_obstacleMode;
-      uVar2 = pPVar15->m_obstacleBlockageFlags;
-      uVar3 = pPVar15->m_areaUsageFlags;
-      uVar4 = pPVar15->m_areaPenaltyFlags;
-      uVar5 = pPVar15->m_linkUsageFlags;
-      uVar6 = pPVar15->m_usePathSharingPenalty;
-      uVar8 = *(undefined3 *)&pPVar15->field_0x15;
+      pPVar11 = AINavigator2D::GetPathSpec(this);
+      uVar1 = pPVar11->m_obstacleMode;
+      uVar2 = pPVar11->m_obstacleBlockageFlags;
+      uVar3 = pPVar11->m_areaUsageFlags;
+      uVar4 = pPVar11->m_areaPenaltyFlags;
+      uVar5 = pPVar11->m_linkUsageFlags;
+      uVar6 = pPVar11->m_usePathSharingPenalty;
+      uVar8 = *(undefined3 *)&pPVar11->field_0x15;
       uVar7 = CONCAT31(uVar8,uVar6);
-      local_88.m_pathSharingPenalty = pPVar15->m_pathSharingPenalty;
-      local_88.m_maxPathSharingPenalty = pPVar15->m_maxPathSharingPenalty;
-      local_88.m_maxSearchDist = pPVar15->m_maxSearchDist;
-      local_88.m_penaltyTable.m_mode = (pPVar15->m_penaltyTable).m_mode;
+      local_88.m_pathSharingPenalty = pPVar11->m_pathSharingPenalty;
+      local_88.m_maxPathSharingPenalty = pPVar11->m_maxPathSharingPenalty;
+      local_88.m_maxSearchDist = pPVar11->m_maxSearchDist;
+      local_88.m_penaltyTable.m_mode = (pPVar11->m_penaltyTable).m_mode;
       local_88.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(pPVar15->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPVar11->m_penaltyTable).m_perFlagPenalties;
       local_88.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 8);
       local_88.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_88.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_88._72_8_ = *(undefined8 *)&(pPVar15->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_88._72_8_ = *(undefined8 *)&(pPVar11->m_penaltyTable).m_fixedPointDenominator;
       local_88.m_obstacleMode = uVar1;
       local_88.m_obstacleBlockageFlags = uVar2;
       local_88.m_areaUsageFlags = uVar3;
@@ -445,8 +445,8 @@ void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
       local_88._20_4_ = uVar7;
     }
   }
-  bVar9 = Nav_IsStraightLineReachable(pnVar14,&local_28,&local_38,AVar11,&local_88);
-  Scr_AddBool(param_1,(uint)bVar9);
+  bVar9 = Nav_IsStraightLineReachable(pSpace,&local_28,&local_38,layer,&local_88);
+  Scr_AddBool(scrContext,(uint)bVar9);
   return;
 }
 
@@ -474,15 +474,15 @@ void __cdecl Scr_NavIsStraightLineReachable(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_NavIsStraightLineReachable3D(scrContext_t *param_1)
+void __cdecl Scr_NavIsStraightLineReachable3D(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  gentity_s *pgVar3;
-  AINavigator *pAVar4;
-  nav_space_s *pnVar5;
-  longlong lVar6;
+  gentity_s *pEnt;
+  AINavigator *pAVar3;
+  nav_space_s *pSpace;
+  longlong lVar4;
   undefined1 auStack_68 [32];
   Path3DSpec local_48;
   vec3_t local_38;
@@ -490,30 +490,30 @@ void __cdecl Scr_NavIsStraightLineReachable3D(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  pAVar4 = (AINavigator *)0x0;
-  uVar2 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  pAVar3 = (AINavigator *)0x0;
+  uVar2 = Scr_GetNumParam(scrContext);
   if (2 < uVar2) {
-    pgVar3 = GScr_GetEntity(2);
-    pAVar4 = Nav_GetNavigator(pgVar3);
+    pEnt = GScr_GetEntity(2);
+    pAVar3 = Nav_GetNavigator(pEnt);
   }
-  pnVar5 = Nav_GetDefaultSpace();
-  if (pAVar4 != (AINavigator *)0x0) {
-    pnVar5 = pAVar4->m_pSpace;
+  pSpace = Nav_GetDefaultSpace();
+  if (pAVar3 != (AINavigator *)0x0) {
+    pSpace = pAVar3->m_pSpace;
   }
   local_48.m_volumeUsageFlags = 0xffffffff;
   local_48.m_applyPenaltyFlags = 0xffffffff;
   local_48.m_maxSearchDist = 0.0;
-  if (pAVar4 != (AINavigator *)0x0) {
-    lVar6 = (**(code **)(pAVar4->_padding_ + 600))(pAVar4);
-    if (lVar6 != 0) {
-      local_48._0_8_ = *(undefined8 *)(lVar6 + 0xdc);
-      local_48.m_maxSearchDist = *(float *)(lVar6 + 0xe4);
+  if (pAVar3 != (AINavigator *)0x0) {
+    lVar4 = (**(code **)(pAVar3->_padding_ + 600))(pAVar3);
+    if (lVar4 != 0) {
+      local_48._0_8_ = *(undefined8 *)(lVar4 + 0xdc);
+      local_48.m_maxSearchDist = *(float *)(lVar4 + 0xe4);
     }
   }
-  bVar1 = Nav3D_IsStraightLineReachable(pnVar5,&local_28,&local_38,&local_48);
-  Scr_AddBool(param_1,(uint)bVar1);
+  bVar1 = Nav3D_IsStraightLineReachable(pSpace,&local_28,&local_38,&local_48);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -541,20 +541,20 @@ void __cdecl Scr_NavIsStraightLineReachable3D(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavLink(scrContext_t *param_1)
+void __cdecl Scr_CreateNavLink(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  scr_string_t sVar3;
+  scr_string_t name;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  char *pcVar7;
-  pathnode_t *ppVar8;
-  gentity_s *pgVar9;
-  nav_space_s *pnVar10;
-  float fVar11;
+  char *pcVar6;
+  pathnode_t *node;
+  gentity_s *pEnt;
+  nav_space_s *pSpace;
+  float fVar7;
   undefined1 auStackY_138 [32];
   ushort local_f8;
   LinkDat local_f0;
@@ -565,7 +565,7 @@ void __cdecl Scr_CreateNavLink(scrContext_t *param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
   local_f0.m_penaltyMult = 1.0;
-  sVar3 = 0;
+  name = 0;
   local_f0.m_type = JUMP_LINK;
   local_f0.m_userData = 0;
   local_f0.m_layerMask = 0xffffffff;
@@ -576,96 +576,96 @@ void __cdecl Scr_CreateNavLink(scrContext_t *param_1)
   local_f0.m_maxSnapDist = bfx::GetScale();
   local_f0.m_maxSnapDist = local_f0.m_maxSnapDist * 4.0;
   local_f0.m_mayUseDist = bfx::GetScale();
-  fVar11 = 0.0;
+  fVar7 = 0.0;
   local_f0.m_flowTune.m_maxSimultaneous = 0;
   local_f0.m_mustUseDist = 0.0;
   local_f0.m_flowTune.m_delayBeforeNextUser = 0.0;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 4) {
-    Scr_Error(COM_ERR_1501,param_1,
+    Scr_Error(COM_ERR_1501,scrContext,
               "CreateNavLink( linkName, startPos, endPos, animscript ): invalid number of arguments."
              );
   }
-  pcVar7 = Scr_GetString(param_1,0);
-  if (*pcVar7 != '\0') {
-    sVar3 = Scr_GetConstString(param_1,0);
+  pcVar6 = Scr_GetString(scrContext,0);
+  if (*pcVar6 != '\0') {
+    name = Scr_GetConstString(scrContext,0);
   }
   uVar2 = 1;
-  Scr_GetVector(param_1,1,&local_a8);
-  Scr_GetVector(param_1,2,&local_b8);
-  VVar1 = Scr_GetType(param_1,3);
+  Scr_GetVector(scrContext,1,&local_a8);
+  Scr_GetVector(scrContext,2,&local_b8);
+  VVar1 = Scr_GetType(scrContext,3);
   if (VVar1 == VAR_STRING) {
-    Scr_GetString(param_1,3);
+    Scr_GetString(scrContext,3);
     local_f8 = 0xffff;
   }
   else {
-    ppVar8 = Scr_GetPathnode(param_1,3);
-    local_f8 = Path_ConvertNodeToIndex(ppVar8);
-    if ((1 << ((byte)(ppVar8->constant).type & 0x1f) & 0x68010000U) == 0) {
-      Scr_Error(COM_ERR_1502,param_1,
+    node = Scr_GetPathnode(scrContext,3);
+    local_f8 = Path_ConvertNodeToIndex(node);
+    if ((1 << ((byte)(node->constant).type & 0x1f) & 0x68010000U) == 0) {
+      Scr_Error(COM_ERR_1502,scrContext,
                 "CreateNavLink: pathnode (arg4) must be a negotiation begin node.");
     }
   }
-  uVar5 = 0x7ff;
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((4 < uVar4) && (VVar1 = Scr_GetType(param_1,4), VVar1 == VAR_INTEGER)) {
-    uVar5 = Scr_GetInt(param_1,4);
+  uVar4 = 0x7ff;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((4 < uVar3) && (VVar1 = Scr_GetType(scrContext,4), VVar1 == VAR_INTEGER)) {
+    uVar4 = Scr_GetInt(scrContext,4);
   }
-  uVar6 = 0xffffffff;
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((5 < uVar4) && (VVar1 = Scr_GetType(param_1,5), VVar1 == VAR_INTEGER)) {
-    uVar6 = Scr_GetInt(param_1,5);
+  uVar5 = 0xffffffff;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((5 < uVar3) && (VVar1 = Scr_GetType(scrContext,5), VVar1 == VAR_INTEGER)) {
+    uVar5 = Scr_GetInt(scrContext,5);
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((uVar4 < 7) || (VVar1 = Scr_GetType(param_1,6), VVar1 != VAR_BEGIN_REF)) {
-    pnVar10 = Nav_GetDefaultSpace();
-    if (pnVar10 != (nav_space_s *)0x0) {
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((uVar3 < 7) || (VVar1 = Scr_GetType(scrContext,6), VVar1 != VAR_BEGIN_REF)) {
+    pSpace = Nav_GetDefaultSpace();
+    if (pSpace != (nav_space_s *)0x0) {
 LAB_140d6fafc:
       Nav_SetLinkDatToDefault(&local_f0);
-      local_f0.m_backwardLinkUsageFlags = uVar5;
-      local_f0.m_forwardLinkUsageFlags = uVar5;
+      local_f0.m_backwardLinkUsageFlags = uVar4;
+      local_f0.m_forwardLinkUsageFlags = uVar4;
       local_f0.m_userData = Nav_ConstructLinkUserData(local_f8,0xffff);
-      uVar4 = 0;
+      uVar3 = 0;
       local_98.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
       local_98.m_usePathSharingPenalty = false;
       local_98.m_obstacleBlockageFlags = 0xffffffff;
       local_98.m_areaUsageFlags = 0xffffffff;
       local_98.m_areaPenaltyFlags = 0xffffffff;
       local_98.m_linkUsageFlags = 0xffffffff;
-      local_98.m_pathSharingPenalty = fVar11;
-      local_98.m_maxPathSharingPenalty = fVar11;
-      local_98.m_maxSearchDist = fVar11;
+      local_98.m_pathSharingPenalty = fVar7;
+      local_98.m_maxPathSharingPenalty = fVar7;
+      local_98.m_maxSearchDist = fVar7;
       bfx::PenaltyTable::PenaltyTable(&local_98.m_penaltyTable);
       local_98.m_snapMode = SNAP_CLOSEST;
       local_98._4_8_ = local_98._4_8_ & 0xffffffff00000000;
       do {
-        if ((uVar6 & uVar2) != 0) {
+        if ((uVar5 & uVar2) != 0) {
           local_f0.m_layerMask = uVar2;
           Nav_GetClosestVerticalPos
-                    (&local_a8,&g_navUp,uVar4,&pnVar10->hSpace,&local_98,&local_a8,(AreaHandle *)0x0
-                    );
+                    (&local_a8,&g_navUp,uVar3,&pSpace->hSpace,&local_98,&local_a8,(AreaHandle *)0x0)
+          ;
           Nav_GetClosestVerticalPos
-                    (&local_b8,&g_navUp,uVar4,&pnVar10->hSpace,&local_98,&local_b8,(AreaHandle *)0x0
-                    );
-          Nav_CreateLink(pnVar10,&local_a8,&local_b8,sVar3,-1,&local_f0);
+                    (&local_b8,&g_navUp,uVar3,&pSpace->hSpace,&local_98,&local_b8,(AreaHandle *)0x0)
+          ;
+          Nav_CreateLink(pSpace,&local_a8,&local_b8,name,-1,&local_f0);
         }
-        uVar4 = uVar4 + 1;
+        uVar3 = uVar3 + 1;
         uVar2 = uVar2 << 1 | (uint)((int)uVar2 < 0);
-      } while ((int)uVar4 < 3);
+      } while ((int)uVar3 < 3);
       return;
     }
   }
   else {
-    pgVar9 = GScr_GetEntity(6);
-    if (pgVar9 == (gentity_s *)0x0) {
+    pEnt = GScr_GetEntity(6);
+    if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x171,
                          ASSERT_TYPE_ASSERT,"( pSpaceEnt )","%s");
     }
-    pnVar10 = Nav_GetSpaceByEntity(pgVar9);
-    if (pnVar10 != (nav_space_s *)0x0) goto LAB_140d6fafc;
-    pcVar7 = va("CreateNavLink: unable to find navigational space associated with entity %d.");
-    Scr_Error(COM_ERR_1504,param_1,pcVar7);
+    pSpace = Nav_GetSpaceByEntity(pEnt);
+    if (pSpace != (nav_space_s *)0x0) goto LAB_140d6fafc;
+    pcVar6 = va("CreateNavLink: unable to find navigational space associated with entity %d.");
+    Scr_Error(COM_ERR_1504,scrContext,pcVar6);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x17b,
@@ -682,26 +682,26 @@ LAB_140d6fafc:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DestroyNavLink(scrContext_t *param_1)
+void __cdecl Scr_DestroyNavLink(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  pathnode_t *ppVar4;
+  scr_string_t linkName;
+  pathnode_t *node;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
-    Scr_Error(COM_ERR_1505,param_1,"DestroyNavLink( linkName ): invalid number of parameters.");
+    Scr_Error(COM_ERR_1505,scrContext,"DestroyNavLink( linkName ): invalid number of parameters.");
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    sVar3 = Scr_GetConstString(param_1,0);
-    Nav_DestroyLinkByName(sVar3);
+    linkName = Scr_GetConstString(scrContext,0);
+    Nav_DestroyLinkByName(linkName);
     return;
   }
-  ppVar4 = Scr_GetPathnode(param_1,0);
-  Nav_DestroyLinkByNode(ppVar4);
+  node = Scr_GetPathnode(scrContext,0);
+  Nav_DestroyLinkByNode(node);
   return;
 }
 
@@ -729,31 +729,31 @@ void __cdecl Scr_DestroyNavLink(scrContext_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavRepulsor(scrContext_t *param_1)
+void __cdecl Scr_CreateNavRepulsor(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  int iVar5;
-  char *pcVar6;
-  nav_space_s *pnVar7;
-  uint *puVar8;
-  bitarray<224> *pbVar9;
-  gentity_s *pgVar10;
-  AINavigator *pAVar11;
-  nav_repulsor_s *pnVar12;
-  uint uVar13;
-  uint uVar14;
-  int iVar15;
-  bool bVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
+  scr_string_t name;
+  uint uVar3;
+  int iVar4;
+  char *pcVar5;
+  nav_space_s *pSpace;
+  uint *puVar6;
+  bitarray<224> *pbVar7;
+  gentity_s *pEnt;
+  AINavigator *pAVar8;
+  nav_repulsor_s *pnVar9;
+  uint index;
+  uint uVar10;
+  int entNum;
+  bool bBadplace;
+  float fVar11;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_88;
   bitarray<224> local_78;
@@ -762,115 +762,115 @@ void __cdecl Scr_CreateNavRepulsor(scrContext_t *param_1)
   undefined1 extraout_var_00 [60];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  bVar16 = false;
-  pcVar6 = Scr_GetString(param_1,0);
-  uVar14 = 0;
-  if (*pcVar6 == '\0') {
-    sVar3 = 0;
+  bBadplace = false;
+  pcVar5 = Scr_GetString(scrContext,0);
+  uVar10 = 0;
+  if (*pcVar5 == '\0') {
+    name = 0;
   }
   else {
-    sVar3 = Scr_GetConstString(param_1,0);
+    name = Scr_GetConstString(scrContext,0);
   }
-  fVar17 = Scr_GetFloat(param_1,1);
-  auVar21._4_8_ = SUB128(ZEXT812(0),4);
-  auVar21._0_4_ = fVar17 * 1000.0;
-  auVar21._12_4_ = 0;
-  auVar18._0_12_ = ZEXT412(0);
-  auVar18._12_4_ = 0;
-  auVar18 = vroundss_avx(auVar18,auVar21,2);
-  VVar1 = Scr_GetType(param_1,2);
+  fVar11 = Scr_GetFloat(scrContext,1);
+  auVar15._4_8_ = SUB128(ZEXT812(0),4);
+  auVar15._0_4_ = fVar11 * 1000.0;
+  auVar15._12_4_ = 0;
+  auVar12._0_12_ = ZEXT412(0);
+  auVar12._12_4_ = 0;
+  auVar12 = vroundss_avx(auVar12,auVar15,2);
+  VVar1 = Scr_GetType(scrContext,2);
   if (VVar1 == VAR_VECTOR) {
-    Scr_GetVector(param_1,2,&local_88);
-    auVar19._0_4_ = Scr_GetFloat(param_1,3);
-    auVar19._4_60_ = extraout_var;
-    auVar22 = ZEXT1664(auVar19._0_16_);
-    uVar13 = 4;
-    if (auVar19._0_4_ < 0.0) {
-      Scr_Error(COM_ERR_1506,param_1,
+    Scr_GetVector(scrContext,2,&local_88);
+    auVar13._0_4_ = Scr_GetFloat(scrContext,3);
+    auVar13._4_60_ = extraout_var;
+    auVar16 = ZEXT1664(auVar13._0_16_);
+    index = 4;
+    if (auVar13._0_4_ < 0.0) {
+      Scr_Error(COM_ERR_1506,scrContext,
                 "CreateNavRepulsor: cannot create repulsor with non-positive radius.");
     }
-    iVar15 = 0x7ff;
+    entNum = 0x7ff;
   }
   else {
-    pgVar10 = GScr_GetEntity(2);
-    uVar13 = 3;
-    if (pgVar10 == (gentity_s *)0x0) {
-      Scr_Error(COM_ERR_1507,param_1,
+    pEnt = GScr_GetEntity(2);
+    index = 3;
+    if (pEnt == (gentity_s *)0x0) {
+      Scr_Error(COM_ERR_1507,scrContext,
                 "CreateNavRepulsor requires a valid entity. If no entity is desired, then create a repulsor with a point/radius instead."
                );
     }
-    local_88.v[0] = (pgVar10->r).currentOrigin.v[0];
-    local_88.v[1] = (pgVar10->r).currentOrigin.v[1];
-    local_88.v[2] = (pgVar10->r).currentOrigin.v[2];
-    VVar1 = Scr_GetType(param_1,3);
-    fVar17 = 0.0;
+    local_88.v[0] = (pEnt->r).currentOrigin.v[0];
+    local_88.v[1] = (pEnt->r).currentOrigin.v[1];
+    local_88.v[2] = (pEnt->r).currentOrigin.v[2];
+    VVar1 = Scr_GetType(scrContext,3);
+    fVar11 = 0.0;
     if (VVar1 == VAR_INTEGER) {
 LAB_140d70bce:
-      auVar20._0_4_ = Scr_GetFloat(param_1,3);
-      auVar20._4_60_ = extraout_var_00;
-      auVar22 = ZEXT1664(auVar20._0_16_);
-      uVar13 = 4;
-      if (auVar20._0_4_ <= fVar17) goto LAB_140d70be7;
+      auVar14._0_4_ = Scr_GetFloat(scrContext,3);
+      auVar14._4_60_ = extraout_var_00;
+      auVar16 = ZEXT1664(auVar14._0_16_);
+      index = 4;
+      if (auVar14._0_4_ <= fVar11) goto LAB_140d70be7;
     }
     else {
-      VVar1 = Scr_GetType(param_1,3);
+      VVar1 = Scr_GetType(scrContext,3);
       if (VVar1 == VAR_END_REF) goto LAB_140d70bce;
 LAB_140d70be7:
-      auVar21 = vmaxss_avx(ZEXT416((uint)(pgVar10->r).box.halfSize.v[1]),
-                           ZEXT416((uint)(pgVar10->r).box.halfSize.v[0]));
-      auVar22 = ZEXT1664(auVar21);
-      if (auVar21._0_4_ <= fVar17) {
-        Scr_Error(COM_ERR_1508,param_1,"CreateNavRepulsor: entity has non-positive radius.");
+      auVar15 = vmaxss_avx(ZEXT416((uint)(pEnt->r).box.halfSize.v[1]),
+                           ZEXT416((uint)(pEnt->r).box.halfSize.v[0]));
+      auVar16 = ZEXT1664(auVar15);
+      if (auVar15._0_4_ <= fVar11) {
+        Scr_Error(COM_ERR_1508,scrContext,"CreateNavRepulsor: entity has non-positive radius.");
       }
     }
-    iVar15 = (int)(pgVar10->s).number;
-    pAVar11 = Nav_GetNavigator(pgVar10);
-    if (pAVar11 != (AINavigator *)0x0) {
-      pnVar7 = pAVar11->m_pSpace;
+    entNum = (int)(pEnt->s).number;
+    pAVar8 = Nav_GetNavigator(pEnt);
+    if (pAVar8 != (AINavigator *)0x0) {
+      pSpace = pAVar8->m_pSpace;
       goto LAB_140d70aa3;
     }
   }
-  pnVar7 = Nav_FindMostLikelySpace(&local_88,NAV_LAYER_DOG,(nav_space_s *)0x0);
+  pSpace = Nav_FindMostLikelySpace(&local_88,NAV_LAYER_DOG,(nav_space_s *)0x0);
 LAB_140d70aa3:
-  if (pnVar7 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
     vtos(&local_88);
-    pcVar6 = va("CreateNavRepulsor: unable to create repulsor in non-navigable space at %s.");
-    Scr_Error(COM_ERR_1509,param_1,pcVar6);
+    pcVar5 = va("CreateNavRepulsor: unable to create repulsor in non-navigable space at %s.");
+    Scr_Error(COM_ERR_1509,scrContext,pcVar5);
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar13 < uVar4) {
-    VVar1 = Scr_GetType(param_1,uVar13);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (index < uVar3) {
+    VVar1 = Scr_GetType(scrContext,index);
     if (VVar1 == VAR_INTEGER) {
-      iVar5 = Scr_GetInt(param_1,uVar13);
-      bVar16 = iVar5 != 0;
-      uVar13 = uVar13 + 1;
+      iVar4 = Scr_GetInt(scrContext,index);
+      bBadplace = iVar4 != 0;
+      index = index + 1;
     }
   }
-  Scr_GetTeamFlags(&local_78,param_1,uVar13);
-  puVar8 = local_78.array;
+  Scr_GetTeamFlags(&local_78,scrContext,index);
+  puVar6 = local_78.array;
   do {
-    if (*puVar8 != 0) goto LAB_140d70c5a;
-    uVar14 = uVar14 + 1;
-    puVar8 = puVar8 + 1;
-  } while (uVar14 < 7);
+    if (*puVar6 != 0) goto LAB_140d70c5a;
+    uVar10 = uVar10 + 1;
+    puVar6 = puVar6 + 1;
+  } while (uVar10 < 7);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
-    pbVar9 = Com_TeamsSP_GetAllCombatTeamFlags();
+    pbVar7 = Com_TeamsSP_GetAllCombatTeamFlags();
   }
   else {
-    pbVar9 = Com_TeamsMP_GetAllTeamFlags();
+    pbVar7 = Com_TeamsMP_GetAllTeamFlags();
   }
-  local_78.array._0_8_ = *(undefined8 *)pbVar9->array;
-  local_78.array._8_8_ = *(undefined8 *)(pbVar9->array + 2);
-  local_78.array._16_8_ = *(undefined8 *)(pbVar9->array + 4);
-  local_78.array[6] = pbVar9->array[6];
+  local_78.array._0_8_ = *(undefined8 *)pbVar7->array;
+  local_78.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
+  local_78.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
+  local_78.array[6] = pbVar7->array[6];
 LAB_140d70c5a:
-  iVar5 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_78);
-  pnVar12 = Nav_CreateRepulsor(pnVar7,&local_88,&vec3_origin,(int)auVar18._0_4_,auVar22._0_4_,iVar15
-                               ,iVar5,sVar3,bVar16);
-  if (pnVar12 == (nav_repulsor_s *)0x0) {
-    pcVar6 = va("CreateNavRepulsor: unable to alloc repulsor.  Exceeded max (%d)?");
-    Scr_Error(COM_ERR_1510,param_1,pcVar6);
+  iVar4 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_78);
+  pnVar9 = Nav_CreateRepulsor(pSpace,&local_88,&vec3_origin,(int)auVar12._0_4_,auVar16._0_4_,entNum,
+                              iVar4,name,bBadplace);
+  if (pnVar9 == (nav_repulsor_s *)0x0) {
+    pcVar5 = va("CreateNavRepulsor: unable to alloc repulsor.  Exceeded max (%d)?");
+    Scr_Error(COM_ERR_1510,scrContext,pcVar5);
   }
   return;
 }
@@ -897,28 +897,28 @@ LAB_140d70c5a:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_DestroyNavRepulsor(scrContext_t *param_1)
+void __cdecl Scr_DestroyNavRepulsor(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
-  nav_repulsor_s *pnVar3;
-  gentity_s *pgVar4;
+  scr_string_t name;
+  nav_repulsor_s *pRepulsor;
+  gentity_s *pgVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    sVar2 = Scr_GetConstString(param_1,0);
-    pnVar3 = Nav_FindRepulsorByName(sVar2);
+    name = Scr_GetConstString(scrContext,0);
+    pRepulsor = Nav_FindRepulsorByName(name);
   }
   else {
-    pgVar4 = GScr_GetEntity(0);
-    if (pgVar4 == (gentity_s *)0x0) {
-      Scr_Error(COM_ERR_1511,param_1,"DestroyNavRepulsor: Invalid entity.");
+    pgVar2 = GScr_GetEntity(0);
+    if (pgVar2 == (gentity_s *)0x0) {
+      Scr_Error(COM_ERR_1511,scrContext,"DestroyNavRepulsor: Invalid entity.");
     }
-    pnVar3 = Nav_FindRepulsorByEntNum((int)(pgVar4->s).number);
+    pRepulsor = Nav_FindRepulsorByEntNum((int)(pgVar2->s).number);
   }
-  if (pnVar3 != (nav_repulsor_s *)0x0) {
-    Nav_DestroyRepulsor(pnVar3);
+  if (pRepulsor != (nav_repulsor_s *)0x0) {
+    Nav_DestroyRepulsor(pRepulsor);
     return;
   }
   return;
@@ -939,7 +939,8 @@ void __cdecl Scr_DestroyNavRepulsor(scrContext_t *param_1)
 
 void __cdecl
 Scr_CreateNavObstacleByBounds_Internal
-          (scrContext_t *param_1,int param_2,uint param_3,bool param_4,int param_5)
+          (scrContext_t *scrContext,int argOffset,uint layermask,bool bSolid,int customBlockageFlags
+          )
 
 {
   undefined1 auVar1 [16];
@@ -948,15 +949,15 @@ Scr_CreateNavObstacleByBounds_Internal
   uint uVar4;
   uint *puVar5;
   bitarray<224> *pbVar6;
+  nav_space_s *pSpace;
   nav_space_s *pnVar7;
-  nav_space_s *pnVar8;
-  uint uVar9;
-  int iVar10;
-  uint uVar11;
+  uint uVar8;
+  int iVar9;
+  uint uVar10;
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
+  float penalty;
   undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_a8;
   vec3_t local_9c;
@@ -966,44 +967,44 @@ Scr_CreateNavObstacleByBounds_Internal
   undefined1 extraout_var [60];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  Scr_GetVector(param_1,param_2,&local_a8);
-  Scr_GetVector(param_1,param_2 + 1,&local_9c);
-  Scr_GetVector(param_1,param_2 + 2,&local_70);
-  auVar13 = ZEXT464(0x41700000);
-  iVar10 = 3;
-  auVar15 = ZEXT1664(auVar13._0_16_);
-  uVar4 = Scr_GetNumParam(param_1);
-  pnVar7 = (nav_space_s *)0x0;
+  Scr_GetVector(scrContext,argOffset,&local_a8);
+  Scr_GetVector(scrContext,argOffset + 1,&local_9c);
+  Scr_GetVector(scrContext,argOffset + 2,&local_70);
+  auVar12 = ZEXT464(0x41700000);
+  iVar9 = 3;
+  auVar13 = ZEXT1664(auVar12._0_16_);
+  uVar4 = Scr_GetNumParam(scrContext);
+  pSpace = (nav_space_s *)0x0;
   if (3 < (int)uVar4) {
-    VVar2 = Scr_GetType(param_1,3);
+    VVar2 = Scr_GetType(scrContext,3);
     if ((byte)(VVar2 - VAR_END_REF) < 2) {
-      if (param_4) {
-        Scr_Error(COM_ERR_6161,param_1,"weight arg can only be used with non-solid obstacles.");
+      if (bSolid) {
+        Scr_Error(COM_ERR_6161,scrContext,"weight arg can only be used with non-solid obstacles.");
       }
-      if (param_5 != 0) {
-        Scr_Error(COM_ERR_6162,param_1,"weight arg cannot be used with any blockage flags");
+      if (customBlockageFlags != 0) {
+        Scr_Error(COM_ERR_6162,scrContext,"weight arg cannot be used with any blockage flags");
       }
       if (4 < (int)uVar4) {
-        Scr_Error(COM_ERR_6163,param_1,"weight arg cannot be used with team blockage flags");
+        Scr_Error(COM_ERR_6163,scrContext,"weight arg cannot be used with team blockage flags");
       }
-      iVar10 = 4;
-      auVar12._0_4_ = Scr_GetFloat(param_1,3);
-      auVar12._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar12._0_16_);
-      if (auVar12._0_4_ < auVar13._0_4_) {
-        param_5 = 0x2000;
+      iVar9 = 4;
+      auVar11._0_4_ = Scr_GetFloat(scrContext,3);
+      auVar11._4_60_ = extraout_var;
+      auVar13 = ZEXT1664(auVar11._0_16_);
+      if (auVar11._0_4_ < auVar12._0_4_) {
+        customBlockageFlags = 0x2000;
         goto LAB_140d7007f;
       }
     }
   }
-  if (param_5 == 0) {
-    Scr_GetTeamFlags(&local_90,param_1,param_2 + iVar10);
+  if (customBlockageFlags == 0) {
+    Scr_GetTeamFlags(&local_90,scrContext,argOffset + iVar9);
     puVar5 = local_90.array;
-    pnVar8 = pnVar7;
+    pnVar7 = pSpace;
     do {
       if (*puVar5 != 0) goto LAB_140d70073;
-      uVar4 = (int)pnVar8 + 1;
-      pnVar8 = (nav_space_s *)(ulonglong)uVar4;
+      uVar4 = (int)pnVar7 + 1;
+      pnVar7 = (nav_space_s *)(ulonglong)uVar4;
       puVar5 = puVar5 + 1;
     } while (uVar4 < 7);
     bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -1018,37 +1019,37 @@ Scr_CreateNavObstacleByBounds_Internal
     local_90.array._16_8_ = *(undefined8 *)(pbVar6->array + 4);
     local_90.array[6] = pbVar6->array[6];
 LAB_140d70073:
-    param_5 = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_90);
+    customBlockageFlags = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_90);
   }
 LAB_140d7007f:
   auVar1 = vmaxss_avx(ZEXT416((uint)local_9c.v[0]),ZEXT416((uint)local_9c.v[1]));
-  auVar13 = ZEXT1664(auVar1);
-  uVar4 = param_5 | 1;
-  if (!param_4) {
-    uVar4 = param_5;
+  auVar12 = ZEXT1664(auVar1);
+  uVar4 = customBlockageFlags | 1;
+  if (!bSolid) {
+    uVar4 = customBlockageFlags;
   }
-  uVar9 = 1;
-  pnVar8 = pnVar7;
+  uVar8 = 1;
+  pnVar7 = pSpace;
   do {
-    if ((param_3 & uVar9) != 0) {
-      pnVar7 = Nav_FindMostLikelySpaceWithRadius
-                         (&local_a8,auVar13._0_4_,(AINavLayer)pnVar8,(nav_space_s *)0x0);
-      fVar14 = auVar15._0_4_;
-      if (pnVar7 != (nav_space_s *)0x0) goto LAB_140d700d7;
+    if ((layermask & uVar8) != 0) {
+      pSpace = Nav_FindMostLikelySpaceWithRadius
+                         (&local_a8,auVar12._0_4_,(AINavLayer)pnVar7,(nav_space_s *)0x0);
+      penalty = auVar13._0_4_;
+      if (pSpace != (nav_space_s *)0x0) goto LAB_140d700d7;
     }
-    fVar14 = auVar15._0_4_;
-    uVar11 = (AINavLayer)pnVar8 + NAV_LAYER_SUPERSLASHER;
-    pnVar8 = (nav_space_s *)(ulonglong)uVar11;
-    uVar9 = uVar9 << 1 | (uint)((int)uVar9 < 0);
-  } while ((int)uVar11 < 3);
-  if (pnVar7 == (nav_space_s *)0x0) {
-    pnVar7 = Nav_GetDefaultSpace();
-    fVar14 = auVar15._0_4_;
+    penalty = auVar13._0_4_;
+    uVar10 = (AINavLayer)pnVar7 + NAV_LAYER_SUPERSLASHER;
+    pnVar7 = (nav_space_s *)(ulonglong)uVar10;
+    uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
+  } while ((int)uVar10 < 3);
+  if (pSpace == (nav_space_s *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
+    penalty = auVar13._0_4_;
   }
 LAB_140d700d7:
-  uVar4 = Nav_CreateObstacleByBounds(pnVar7,(Bounds *)&local_a8._s_1,&local_70,fVar14,param_3,uVar4)
-  ;
-  Scr_AddInt(param_1,uVar4);
+  uVar4 = Nav_CreateObstacleByBounds
+                    (pSpace,(Bounds *)&local_a8._s_1,&local_70,penalty,layermask,uVar4);
+  Scr_AddInt(scrContext,uVar4);
   return;
 }
 
@@ -1062,10 +1063,10 @@ LAB_140d700d7:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByBounds(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByBounds(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByBounds_Internal(param_1,0,0xffffffff,true,0);
+  Scr_CreateNavObstacleByBounds_Internal(scrContext,0,0xffffffff,true,0);
   return;
 }
 
@@ -1080,26 +1081,26 @@ void __cdecl Scr_CreateNavObstacleByBounds(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByBoundsForLayer(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByBoundsForLayer(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  uint uVar3;
+  scr_string_t stringValue;
+  char *error;
+  uint layermask;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.tank_med) {
-    uVar3 = 4;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.tank_med) {
+    layermask = 4;
   }
   else {
-    if ((sVar1 != scr_const.human) && (sVar1 != scr_const.soldier)) {
-      SL_ConvertToString(sVar1);
-      pcVar2 = va("Unsupported layer name %s");
-      Scr_Error(COM_ERR_1496,param_1,pcVar2);
+    if ((stringValue != scr_const.human) && (stringValue != scr_const.soldier)) {
+      SL_ConvertToString(stringValue);
+      error = va("Unsupported layer name %s");
+      Scr_Error(COM_ERR_1496,scrContext,error);
     }
-    uVar3 = 1;
+    layermask = 1;
   }
-  Scr_CreateNavObstacleByBounds_Internal(param_1,1,uVar3,true,0);
+  Scr_CreateNavObstacleByBounds_Internal(scrContext,1,layermask,true,0);
   return;
 }
 
@@ -1113,10 +1114,10 @@ void __cdecl Scr_CreateNavObstacleByBoundsForLayer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavBadplaceByBounds(scrContext_t *param_1)
+void __cdecl Scr_CreateNavBadplaceByBounds(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByBounds_Internal(param_1,0,0xffffffff,false,0);
+  Scr_CreateNavObstacleByBounds_Internal(scrContext,0,0xffffffff,false,0);
   return;
 }
 
@@ -1146,110 +1147,112 @@ void __cdecl Scr_CreateNavBadplaceByBounds(scrContext_t *param_1)
 
 void __cdecl
 Scr_CreateNavObstacleByEnt_Internal
-          (scrContext_t *param_1,int param_2,uint param_3,bool param_4,int param_5)
+          (scrContext_t *scrContext,int argOffset,uint layermask,bool bSolid,int customBlockageFlags
+          )
 
 {
   undefined1 auVar1 [16];
   VariableType VVar2;
   bool bVar3;
   uint uVar4;
-  gentity_s *pgVar5;
-  uint *puVar6;
-  bitarray<224> *pbVar7;
-  nav_space_s *pnVar8;
-  uint uVar9;
-  AINavLayer AVar10;
-  int iVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
+  gentity_s *pEnt;
+  uint *puVar5;
+  bitarray<224> *pbVar6;
+  nav_space_s *pSpace;
+  uint uVar7;
+  AINavLayer layer;
+  int iVar8;
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
+  float penalty;
+  undefined1 auVar11 [64];
   undefined1 auStackY_c8 [32];
   bitarray<224> local_80;
   ulonglong local_60;
   undefined1 extraout_var [60];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pgVar5 = GScr_GetEntity(param_2);
-  auVar13 = ZEXT464(0x41700000);
-  uVar9 = 1;
-  auVar15 = ZEXT1664(auVar13._0_16_);
-  uVar4 = Scr_GetNumParam(param_1);
-  iVar11 = 1;
+  pEnt = GScr_GetEntity(argOffset);
+  auVar10 = ZEXT464(0x41700000);
+  uVar7 = 1;
+  auVar11 = ZEXT1664(auVar10._0_16_);
+  uVar4 = Scr_GetNumParam(scrContext);
+  iVar8 = 1;
   if (1 < (int)uVar4) {
-    VVar2 = Scr_GetType(param_1,1);
-    iVar11 = 1;
+    VVar2 = Scr_GetType(scrContext,1);
+    iVar8 = 1;
     if ((byte)(VVar2 - VAR_END_REF) < 2) {
-      if (param_4) {
-        Scr_Error(COM_ERR_6158,param_1,"weight arg can only be used with non-solid obstacles.");
+      if (bSolid) {
+        Scr_Error(COM_ERR_6158,scrContext,"weight arg can only be used with non-solid obstacles.");
       }
-      if (param_5 != 0) {
-        Scr_Error(COM_ERR_6159,param_1,"weight arg cannot be used with any other blockage flags.");
+      if (customBlockageFlags != 0) {
+        Scr_Error(COM_ERR_6159,scrContext,"weight arg cannot be used with any other blockage flags."
+                 );
       }
       if (2 < (int)uVar4) {
-        Scr_Error(COM_ERR_6160,param_1,"weight arg cannot be used with team blockage flags.");
+        Scr_Error(COM_ERR_6160,scrContext,"weight arg cannot be used with team blockage flags.");
       }
-      iVar11 = 2;
-      auVar12._0_4_ = Scr_GetFloat(param_1,1);
-      auVar12._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar12._0_16_);
-      if (auVar12._0_4_ < auVar13._0_4_) {
-        param_5 = 0x2000;
+      iVar8 = 2;
+      auVar9._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar9._4_60_ = extraout_var;
+      auVar11 = ZEXT1664(auVar9._0_16_);
+      if (auVar9._0_4_ < auVar10._0_4_) {
+        customBlockageFlags = 0x2000;
         goto LAB_140d70412;
       }
     }
   }
-  if (param_5 == 0) {
-    Scr_GetTeamFlags(&local_80,param_1,param_2 + iVar11);
+  if (customBlockageFlags == 0) {
+    Scr_GetTeamFlags(&local_80,scrContext,argOffset + iVar8);
     uVar4 = 0;
-    puVar6 = local_80.array;
+    puVar5 = local_80.array;
     do {
-      if (*puVar6 != 0) goto LAB_140d70406;
+      if (*puVar5 != 0) goto LAB_140d70406;
       uVar4 = uVar4 + 1;
-      puVar6 = puVar6 + 1;
+      puVar5 = puVar5 + 1;
     } while (uVar4 < 7);
     bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar3) {
-      pbVar7 = Com_TeamsSP_GetAllCombatTeamFlags();
+      pbVar6 = Com_TeamsSP_GetAllCombatTeamFlags();
     }
     else {
-      pbVar7 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar6 = Com_TeamsMP_GetAllTeamFlags();
     }
-    local_80.array._0_8_ = *(undefined8 *)pbVar7->array;
-    local_80.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
-    local_80.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
-    local_80.array[6] = pbVar7->array[6];
+    local_80.array._0_8_ = *(undefined8 *)pbVar6->array;
+    local_80.array._8_8_ = *(undefined8 *)(pbVar6->array + 2);
+    local_80.array._16_8_ = *(undefined8 *)(pbVar6->array + 4);
+    local_80.array[6] = pbVar6->array[6];
 LAB_140d70406:
-    param_5 = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_80);
+    customBlockageFlags = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_80);
   }
 LAB_140d70412:
-  auVar1 = vmaxss_avx(ZEXT416((uint)(pgVar5->r).box.halfSize.v[1]),
-                      ZEXT416((uint)(pgVar5->r).box.halfSize.v[0]));
-  auVar13 = ZEXT1664(auVar1);
-  uVar4 = param_5 | 1;
-  if (!param_4) {
-    uVar4 = param_5;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(pEnt->r).box.halfSize.v[1]),
+                      ZEXT416((uint)(pEnt->r).box.halfSize.v[0]));
+  auVar10 = ZEXT1664(auVar1);
+  uVar4 = customBlockageFlags | 1;
+  if (!bSolid) {
+    uVar4 = customBlockageFlags;
   }
-  pnVar8 = (nav_space_s *)0x0;
-  AVar10 = NAV_LAYER_DOG;
+  pSpace = (nav_space_s *)0x0;
+  layer = NAV_LAYER_DOG;
   do {
-    if ((param_3 & uVar9) != 0) {
-      pnVar8 = Nav_FindMostLikelySpaceWithRadius
-                         (&(pgVar5->r).currentOrigin,auVar13._0_4_,AVar10,(nav_space_s *)0x0);
-      fVar14 = auVar15._0_4_;
-      if (pnVar8 != (nav_space_s *)0x0) goto LAB_140d70468;
+    if ((layermask & uVar7) != 0) {
+      pSpace = Nav_FindMostLikelySpaceWithRadius
+                         (&(pEnt->r).currentOrigin,auVar10._0_4_,layer,(nav_space_s *)0x0);
+      penalty = auVar11._0_4_;
+      if (pSpace != (nav_space_s *)0x0) goto LAB_140d70468;
     }
-    fVar14 = auVar15._0_4_;
-    AVar10 = AVar10 + NAV_LAYER_SUPERSLASHER;
-    uVar9 = uVar9 << 1 | (uint)((int)uVar9 < 0);
-  } while ((int)AVar10 < 3);
-  if (pnVar8 == (nav_space_s *)0x0) {
-    pnVar8 = Nav_GetDefaultSpace();
-    fVar14 = auVar15._0_4_;
+    penalty = auVar11._0_4_;
+    layer = layer + NAV_LAYER_SUPERSLASHER;
+    uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
+  } while ((int)layer < 3);
+  if (pSpace == (nav_space_s *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
+    penalty = auVar11._0_4_;
   }
 LAB_140d70468:
-  Nav_CreateObstacleByEnt(pnVar8,pgVar5,fVar14,param_3,uVar4,false,0);
-  Scr_AddInt(param_1,(int)(pgVar5->s).number);
+  Nav_CreateObstacleByEnt(pSpace,pEnt,penalty,layermask,uVar4,false,0);
+  Scr_AddInt(scrContext,(int)(pEnt->s).number);
   return;
 }
 
@@ -1263,10 +1266,10 @@ LAB_140d70468:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByEnt(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByEnt(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByEnt_Internal(param_1,0,0xffffffff,true,0);
+  Scr_CreateNavObstacleByEnt_Internal(scrContext,0,0xffffffff,true,0);
   return;
 }
 
@@ -1281,26 +1284,26 @@ void __cdecl Scr_CreateNavObstacleByEnt(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByEntForLayer(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByEntForLayer(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  uint uVar3;
+  scr_string_t stringValue;
+  char *error;
+  uint layermask;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.tank_med) {
-    uVar3 = 4;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.tank_med) {
+    layermask = 4;
   }
   else {
-    if ((sVar1 != scr_const.human) && (sVar1 != scr_const.soldier)) {
-      SL_ConvertToString(sVar1);
-      pcVar2 = va("Unsupported layer name %s");
-      Scr_Error(COM_ERR_1496,param_1,pcVar2);
+    if ((stringValue != scr_const.human) && (stringValue != scr_const.soldier)) {
+      SL_ConvertToString(stringValue);
+      error = va("Unsupported layer name %s");
+      Scr_Error(COM_ERR_1496,scrContext,error);
     }
-    uVar3 = 1;
+    layermask = 1;
   }
-  Scr_CreateNavObstacleByEnt_Internal(param_1,1,uVar3,true,0);
+  Scr_CreateNavObstacleByEnt_Internal(scrContext,1,layermask,true,0);
   return;
 }
 
@@ -1314,10 +1317,10 @@ void __cdecl Scr_CreateNavObstacleByEntForLayer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavBadplaceByEnt(scrContext_t *param_1)
+void __cdecl Scr_CreateNavBadplaceByEnt(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByEnt_Internal(param_1,0,0xffffffff,false,0);
+  Scr_CreateNavObstacleByEnt_Internal(scrContext,0,0xffffffff,false,0);
   return;
 }
 
@@ -1336,118 +1339,121 @@ void __cdecl Scr_CreateNavBadplaceByEnt(scrContext_t *param_1)
 
 void __cdecl
 Scr_CreateNavObstacleByShape_Internal
-          (scrContext_t *param_1,int param_2,uint param_3,bool param_4,int param_5)
+          (scrContext_t *scrContext,int argOffset,uint layermask,bool bSolid,int customBlockageFlags
+          )
 
 {
   VariableType VVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  char *pcVar5;
-  uint *puVar6;
-  bitarray<224> *pbVar7;
-  nav_space_s *pnVar8;
-  uint uVar9;
-  uint uVar10;
-  AINavLayer AVar11;
-  float fVar12;
-  float fVar13;
+  int numSides;
+  uint uVar3;
+  char *pcVar4;
+  uint *puVar5;
+  bitarray<224> *pbVar6;
+  nav_space_s *pSpace;
+  uint uVar7;
+  uint uVar8;
+  AINavLayer layer;
+  float halfHeight;
+  float penalty;
   undefined1 extraout_var [60];
-  float fVar14;
-  undefined1 auVar15 [64];
+  float distFromCenter;
+  undefined1 auVar9 [64];
   undefined1 auStackY_f8 [32];
   vec3_t local_a8;
   bitarray<224> local_98;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  Scr_GetVector(param_1,param_2,&local_a8);
-  iVar3 = Scr_GetInt(param_1,param_2 + 1);
-  auVar15._0_4_ = Scr_GetFloat(param_1,param_2 + 2);
-  auVar15._4_60_ = extraout_var;
-  auVar15 = ZEXT1664(auVar15._0_16_);
-  fVar12 = Scr_GetFloat(param_1,param_2 + 3);
-  uVar9 = param_2 + 4;
-  if (8 < iVar3 - 2U) {
-    pcVar5 = va("Number of sides must be greater than 2 and no more than %d");
-    Scr_Error(COM_ERR_6402,param_1,pcVar5);
+  Scr_GetVector(scrContext,argOffset,&local_a8);
+  numSides = Scr_GetInt(scrContext,argOffset + 1);
+  auVar9._0_4_ = Scr_GetFloat(scrContext,argOffset + 2);
+  auVar9._4_60_ = extraout_var;
+  auVar9 = ZEXT1664(auVar9._0_16_);
+  halfHeight = Scr_GetFloat(scrContext,argOffset + 3);
+  uVar7 = argOffset + 4;
+  if (8 < numSides - 2U) {
+    pcVar4 = va("Number of sides must be greater than 2 and no more than %d");
+    Scr_Error(COM_ERR_6402,scrContext,pcVar4);
   }
-  if (auVar15._0_4_ < 0.0) {
-    pcVar5 = va("distFromCenter ( %.f ) must be greater than 0");
-    Scr_Error(COM_ERR_6403,param_1,pcVar5);
+  if (auVar9._0_4_ < 0.0) {
+    pcVar4 = va("distFromCenter ( %.f ) must be greater than 0");
+    Scr_Error(COM_ERR_6403,scrContext,pcVar4);
   }
-  fVar13 = 15.0;
-  uVar4 = Scr_GetNumParam(param_1);
-  uVar10 = uVar9;
-  if ((int)uVar9 < (int)uVar4) {
-    VVar1 = Scr_GetType(param_1,uVar9);
+  penalty = 15.0;
+  uVar3 = Scr_GetNumParam(scrContext);
+  uVar8 = uVar7;
+  if ((int)uVar7 < (int)uVar3) {
+    VVar1 = Scr_GetType(scrContext,uVar7);
     if ((byte)(VVar1 - VAR_END_REF) < 2) {
-      if (param_4) {
-        Scr_Error(COM_ERR_6404,param_1,"weight arg can only be used with non-solid obstacles.");
+      if (bSolid) {
+        Scr_Error(COM_ERR_6404,scrContext,"weight arg can only be used with non-solid obstacles.");
       }
-      if (param_5 != 0) {
-        Scr_Error(COM_ERR_6405,param_1,"weight arg cannot be used with any other blockage flags.");
+      if (customBlockageFlags != 0) {
+        Scr_Error(COM_ERR_6405,scrContext,"weight arg cannot be used with any other blockage flags."
+                 );
       }
-      uVar10 = param_2 + 5;
-      if ((int)uVar10 < (int)uVar4) {
-        Scr_Error(COM_ERR_6406,param_1,"weight arg cannot be used with team blockage flags.");
+      uVar8 = argOffset + 5;
+      if ((int)uVar8 < (int)uVar3) {
+        Scr_Error(COM_ERR_6406,scrContext,"weight arg cannot be used with team blockage flags.");
       }
-      fVar13 = Scr_GetFloat(param_1,uVar9);
-      if (fVar13 < 15.0) {
-        param_5 = 0x2000;
+      penalty = Scr_GetFloat(scrContext,uVar7);
+      if (penalty < 15.0) {
+        customBlockageFlags = 0x2000;
         goto LAB_140d70822;
       }
     }
   }
-  if (param_5 == 0) {
-    Scr_GetTeamFlags(&local_98,param_1,uVar10);
-    uVar9 = 0;
-    puVar6 = local_98.array;
+  if (customBlockageFlags == 0) {
+    Scr_GetTeamFlags(&local_98,scrContext,uVar8);
+    uVar7 = 0;
+    puVar5 = local_98.array;
     do {
-      if (*puVar6 != 0) goto LAB_140d70816;
-      uVar9 = uVar9 + 1;
-      puVar6 = puVar6 + 1;
-    } while (uVar9 < 7);
+      if (*puVar5 != 0) goto LAB_140d70816;
+      uVar7 = uVar7 + 1;
+      puVar5 = puVar5 + 1;
+    } while (uVar7 < 7);
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar2) {
-      pbVar7 = Com_TeamsSP_GetAllCombatTeamFlags();
+      pbVar6 = Com_TeamsSP_GetAllCombatTeamFlags();
     }
     else {
-      pbVar7 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar6 = Com_TeamsMP_GetAllTeamFlags();
     }
-    local_98.array._0_8_ = *(undefined8 *)pbVar7->array;
-    local_98.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
-    local_98.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
-    local_98.array[6] = pbVar7->array[6];
+    local_98.array._0_8_ = *(undefined8 *)pbVar6->array;
+    local_98.array._8_8_ = *(undefined8 *)(pbVar6->array + 2);
+    local_98.array._16_8_ = *(undefined8 *)(pbVar6->array + 4);
+    local_98.array[6] = pbVar6->array[6];
 LAB_140d70816:
-    param_5 = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_98);
+    customBlockageFlags = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_98);
   }
 LAB_140d70822:
-  uVar10 = 1;
-  uVar9 = param_5 | 1;
-  if (!param_4) {
-    uVar9 = param_5;
+  uVar8 = 1;
+  uVar7 = customBlockageFlags | 1;
+  if (!bSolid) {
+    uVar7 = customBlockageFlags;
   }
-  pnVar8 = (nav_space_s *)0x0;
-  AVar11 = NAV_LAYER_DOG;
+  pSpace = (nav_space_s *)0x0;
+  layer = NAV_LAYER_DOG;
   do {
-    if ((param_3 & uVar10) != 0) {
-      pnVar8 = Nav_FindMostLikelySpaceWithRadius(&local_a8,auVar15._0_4_,AVar11,(nav_space_s *)0x0);
-      fVar14 = auVar15._0_4_;
-      if (pnVar8 != (nav_space_s *)0x0) goto LAB_140d70867;
+    if ((layermask & uVar8) != 0) {
+      pSpace = Nav_FindMostLikelySpaceWithRadius(&local_a8,auVar9._0_4_,layer,(nav_space_s *)0x0);
+      distFromCenter = auVar9._0_4_;
+      if (pSpace != (nav_space_s *)0x0) goto LAB_140d70867;
     }
-    fVar14 = auVar15._0_4_;
-    AVar11 = AVar11 + NAV_LAYER_SUPERSLASHER;
-    uVar10 = uVar10 << 1 | (uint)((int)uVar10 < 0);
-  } while ((int)AVar11 < 3);
-  if (pnVar8 == (nav_space_s *)0x0) {
-    pnVar8 = Nav_GetDefaultSpace();
-    fVar14 = auVar15._0_4_;
+    distFromCenter = auVar9._0_4_;
+    layer = layer + NAV_LAYER_SUPERSLASHER;
+    uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
+  } while ((int)layer < 3);
+  if (pSpace == (nav_space_s *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
+    distFromCenter = auVar9._0_4_;
   }
 LAB_140d70867:
-  uVar9 = Nav_CreateObstacleByShape
-                    (pnVar8,&local_a8,iVar3,fVar14,fVar12,fVar13,param_3,uVar9,false,0);
-  Scr_AddInt(param_1,uVar9);
+  uVar7 = Nav_CreateObstacleByShape
+                    (pSpace,&local_a8,numSides,distFromCenter,halfHeight,penalty,layermask,uVar7,
+                     false,0);
+  Scr_AddInt(scrContext,uVar7);
   return;
 }
 
@@ -1461,10 +1467,10 @@ LAB_140d70867:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByShape(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByShape(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByShape_Internal(param_1,0,0xffffffff,true,0);
+  Scr_CreateNavObstacleByShape_Internal(scrContext,0,0xffffffff,true,0);
   return;
 }
 
@@ -1479,26 +1485,26 @@ void __cdecl Scr_CreateNavObstacleByShape(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavObstacleByShapeForLayer(scrContext_t *param_1)
+void __cdecl Scr_CreateNavObstacleByShapeForLayer(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  uint uVar3;
+  scr_string_t stringValue;
+  char *error;
+  uint layermask;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.tank_med) {
-    uVar3 = 4;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.tank_med) {
+    layermask = 4;
   }
   else {
-    if ((sVar1 != scr_const.human) && (sVar1 != scr_const.soldier)) {
-      SL_ConvertToString(sVar1);
-      pcVar2 = va("Unsupported layer name %s");
-      Scr_Error(COM_ERR_1496,param_1,pcVar2);
+    if ((stringValue != scr_const.human) && (stringValue != scr_const.soldier)) {
+      SL_ConvertToString(stringValue);
+      error = va("Unsupported layer name %s");
+      Scr_Error(COM_ERR_1496,scrContext,error);
     }
-    uVar3 = 1;
+    layermask = 1;
   }
-  Scr_CreateNavObstacleByShape_Internal(param_1,1,uVar3,true,0);
+  Scr_CreateNavObstacleByShape_Internal(scrContext,1,layermask,true,0);
   return;
 }
 
@@ -1512,10 +1518,10 @@ void __cdecl Scr_CreateNavObstacleByShapeForLayer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavBadplaceByShape(scrContext_t *param_1)
+void __cdecl Scr_CreateNavBadplaceByShape(scrContext_t *scrContext)
 
 {
-  Scr_CreateNavObstacleByShape_Internal(param_1,0,0xffffffff,false,0);
+  Scr_CreateNavObstacleByShape_Internal(scrContext,0,0xffffffff,false,0);
   return;
 }
 
@@ -1529,13 +1535,13 @@ void __cdecl Scr_CreateNavBadplaceByShape(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DestroyNavObstacle(scrContext_t *param_1)
+void __cdecl Scr_DestroyNavObstacle(scrContext_t *scrContext)
 
 {
-  uint uVar1;
+  uint id;
   
-  uVar1 = Scr_GetInt(param_1,0);
-  Nav_DestroyObstacleByID(uVar1);
+  id = Scr_GetInt(scrContext,0);
+  Nav_DestroyObstacleByID(id);
   return;
 }
 
@@ -1564,76 +1570,76 @@ void __cdecl Scr_DestroyNavObstacle(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_DockMovingPlatform(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_DockMovingPlatform(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   uint uVar2;
-  gentity_s *pgVar3;
-  gentity_s *pgVar4;
-  nav_resource_s *pnVar5;
-  char *pcVar6;
-  nav_space_s *pnVar7;
-  nav_space_s *pnVar8;
+  gentity_s *pEnt;
+  gentity_s *pEnt_00;
+  nav_resource_s *pResource;
+  char *pcVar3;
+  nav_space_s *pNewSpace;
+  nav_space_s *pSpace;
   undefined1 auStackY_78 [32];
   vec4_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  pgVar3 = GetEntity(param_2);
-  if (pgVar3 == (gentity_s *)0x0) {
+  pEnt = GetEntity(entref);
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x40d,
                        ASSERT_TYPE_ASSERT,"( pPlatform )","%s");
   }
-  pgVar4 = (gentity_s *)0x0;
-  uVar2 = Scr_GetNumParam(param_1);
+  pEnt_00 = (gentity_s *)0x0;
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_BEGIN_REF) {
-      pgVar4 = GScr_GetEntity(0);
+      pEnt_00 = GScr_GetEntity(0);
     }
   }
-  pnVar5 = Nav_GetResourceByEntNum((int)(pgVar3->s).number);
-  if (pnVar5 == (nav_resource_s *)0x0) {
-    pcVar6 = va("DockMovingPlatform: No mesh found attached to entity %d.");
-    Scr_Error(COM_ERR_1512,param_1,pcVar6);
+  pResource = Nav_GetResourceByEntNum((int)(pEnt->s).number);
+  if (pResource == (nav_resource_s *)0x0) {
+    pcVar3 = va("DockMovingPlatform: No mesh found attached to entity %d.");
+    Scr_Error(COM_ERR_1512,scrContext,pcVar3);
   }
-  if (pnVar5->bDockable == false) {
-    pcVar6 = va("DockMovingPlatform: Mesh attached to entity %d is not dockable.");
-    Scr_Error(COM_ERR_1513,param_1,pcVar6);
+  if (pResource->bDockable == false) {
+    pcVar3 = va("DockMovingPlatform: Mesh attached to entity %d is not dockable.");
+    Scr_Error(COM_ERR_1513,scrContext,pcVar3);
   }
-  if (pgVar4 == (gentity_s *)0x0) {
-    pnVar7 = Nav_GetDefaultSpace();
+  if (pEnt_00 == (gentity_s *)0x0) {
+    pNewSpace = Nav_GetDefaultSpace();
   }
   else {
-    pnVar7 = Nav_GetSpaceByEntity(pgVar4);
-    if (pnVar7 == (nav_space_s *)0x0) {
-      pcVar6 = va("DockMovingPlatform: Unable to find navigational space associated with entity %d."
+    pNewSpace = Nav_GetSpaceByEntity(pEnt_00);
+    if (pNewSpace == (nav_space_s *)0x0) {
+      pcVar3 = va("DockMovingPlatform: Unable to find navigational space associated with entity %d."
                  );
-      Scr_Error(COM_ERR_1514,param_1,pcVar6);
+      Scr_Error(COM_ERR_1514,scrContext,pcVar3);
     }
   }
-  pnVar8 = Nav_GetSpaceByEntity(pgVar3);
-  if (pnVar8 == (nav_space_s *)0x0) {
-    pcVar6 = va("DockMovingPlatform: Unable to find navigational space associated with entity %d.");
-    Scr_Error(COM_ERR_1515,param_1,pcVar6);
+  pSpace = Nav_GetSpaceByEntity(pEnt);
+  if (pSpace == (nav_space_s *)0x0) {
+    pcVar3 = va("DockMovingPlatform: Unable to find navigational space associated with entity %d.");
+    Scr_Error(COM_ERR_1515,scrContext,pcVar3);
   }
-  else if (pnVar8->numResources == 1) {
-    Nav_ClearSpace(pnVar8,false,pnVar7);
-    Nav_RemoveResourceFromSpace(pnVar8,pnVar5);
-    Nav_DestroySpace(pnVar8);
+  else if (pSpace->numResources == 1) {
+    Nav_ClearSpace(pSpace,false,pNewSpace);
+    Nav_RemoveResourceFromSpace(pSpace,pResource);
+    Nav_DestroySpace(pSpace);
   }
   else {
-    Nav_RemoveResourceFromSpace(pnVar8,pnVar5);
+    Nav_RemoveResourceFromSpace(pSpace,pResource);
   }
-  if (pnVar7 == (nav_space_s *)0x0) {
+  if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"( pSpace2 )","%s");
   }
-  AnglesToQuat(&(pgVar3->r).currentAngles,&local_48);
-  Nav_AddResourceToOldSpace(pnVar7,pnVar5,&(pgVar3->r).currentOrigin,&local_48,0);
+  AnglesToQuat(&(pEnt->r).currentAngles,&local_48);
+  Nav_AddResourceToOldSpace(pNewSpace,pResource,&(pEnt->r).currentOrigin,&local_48,0);
   return;
 }
 
@@ -1660,48 +1666,48 @@ void __cdecl Scr_DockMovingPlatform(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_UndockMovingPlatform(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_UndockMovingPlatform(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
-  nav_resource_s *pnVar2;
-  char *pcVar3;
-  nav_space_s *pnVar4;
+  nav_resource_s *pResource;
+  char *pcVar2;
+  nav_space_s *pnVar3;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x450,
                        ASSERT_TYPE_ASSERT,"( pPlatform )","%s");
   }
-  pnVar2 = Nav_GetResourceByEntNum((int)(pgVar1->s).number);
-  if (pnVar2 == (nav_resource_s *)0x0) {
-    pcVar3 = va("UndockMovingPlatform: Unable to find navmesh associated with platform entity %d.");
-    Scr_Error(COM_ERR_1516,param_1,pcVar3);
+  pResource = Nav_GetResourceByEntNum((int)(pgVar1->s).number);
+  if (pResource == (nav_resource_s *)0x0) {
+    pcVar2 = va("UndockMovingPlatform: Unable to find navmesh associated with platform entity %d.");
+    Scr_Error(COM_ERR_1516,scrContext,pcVar2);
   }
-  if (pnVar2->bDockable == false) {
-    pcVar3 = va(
+  if (pResource->bDockable == false) {
+    pcVar2 = va(
                "UndockMovingPlatform: mesh associated with platform entity %d is not marked dockable."
                );
-    Scr_Error(COM_ERR_1517,param_1,pcVar3);
+    Scr_Error(COM_ERR_1517,scrContext,pcVar2);
   }
-  if (pnVar2->pSpace == (nav_space_s *)0x0) {
+  if (pResource->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"( pResource->pSpace )","%s");
   }
-  pnVar4 = Nav_GetSpaceByEntNum((int)(pgVar1->s).number);
-  if (pnVar4 != (nav_space_s *)0x0) {
-    pcVar3 = va(
+  pnVar3 = Nav_GetSpaceByEntNum((int)(pgVar1->s).number);
+  if (pnVar3 != (nav_space_s *)0x0) {
+    pcVar2 = va(
                "UndockMovingPlatform: space attached to ent %d already exists. Calling UndockMovingPlatform on something that is not currently docked?"
                );
-    Scr_Error(COM_ERR_1518,param_1,pcVar3);
+    Scr_Error(COM_ERR_1518,scrContext,pcVar2);
   }
-  Nav_RemoveResourceFromSpace(pnVar2->pSpace,pnVar2);
-  pnVar4 = Nav_CreateSpace((int)(pgVar1->s).number);
-  Nav_AddResourceToNewSpace(pnVar4,pnVar2,&vec3_origin,&quat_identity,0);
-  Nav_UpdateSpace(pnVar4);
-  Nav_TransferObjsToSpace(pnVar4);
+  Nav_RemoveResourceFromSpace(pResource->pSpace,pResource);
+  pnVar3 = Nav_CreateSpace((int)(pgVar1->s).number);
+  Nav_AddResourceToNewSpace(pnVar3,pResource,&vec3_origin,&quat_identity,0);
+  Nav_UpdateSpace(pnVar3);
+  Nav_TransferObjsToSpace(pnVar3);
   return;
 }
 
@@ -1721,8 +1727,8 @@ void __cdecl Scr_UndockMovingPlatform(scrContext_t *param_1,scr_entref_t param_2
 
 void __cdecl
 Scr_FindPathInternal
-          (scrContext_t *param_1,nav_space_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          AINavLayer param_5,PathSpec *param_6)
+          (scrContext_t *scrContext,nav_space_s *pSpace,vec3_t *startPt,vec3_t *endPt,
+          AINavLayer layer,PathSpec *pathSpec)
 
 {
   dvar_t *pdVar1;
@@ -1732,11 +1738,11 @@ Scr_FindPathInternal
   uint uVar5;
   SurfaceSegment *this;
   Vector3 *pVVar6;
-  PolylinePathRCPtr PVar7;
-  vec3_t *pvVar8;
-  int iVar9;
-  ulonglong uVar10;
-  float fVar11;
+  PolylinePathRCPtr path;
+  vec3_t *value;
+  int i;
+  ulonglong uVar7;
+  float radius;
   undefined1 auStackY_6d8 [32];
   undefined1 local_698 [16];
   undefined1 local_688 [8];
@@ -1748,8 +1754,8 @@ Scr_FindPathInternal
   local_698._8_4_ = -2;
   local_698._12_4_ = 0xffffffff;
   local_68 = __security_cookie ^ (ulonglong)auStackY_6d8;
-  Nav_FindPathCustom((nav_space_s *)local_698,(vec3_t *)param_2,param_3,(uint)param_4,param_5,
-                     param_6->m_areaUsageFlags,param_6->m_linkUsageFlags);
+  Nav_FindPathCustom((nav_space_s *)local_698,(vec3_t *)pSpace,startPt,(uint)endPt,layer,
+                     pathSpec->m_areaUsageFlags,pathSpec->m_linkUsageFlags);
   bVar2 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_698);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1765,12 +1771,12 @@ Scr_FindPathInternal
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_showPaths);
-    if ((0 < (pdVar1->current).integer) && (iVar9 = 0, 0 < iVar3)) {
-      fVar11 = 6.0;
+    if ((0 < (pdVar1->current).integer) && (i = 0, 0 < iVar3)) {
+      radius = 6.0;
       do {
-        SVar4 = bfx::PolylinePathRCPtr::GetSegmentType((PolylinePathRCPtr *)local_698,iVar9);
+        SVar4 = bfx::PolylinePathRCPtr::GetSegmentType((PolylinePathRCPtr *)local_698,i);
         if (SVar4 == SURFACE_SEGMENT) {
-          this = bfx::PolylinePathRCPtr::GetSurfaceSegment((PolylinePathRCPtr *)local_698,iVar9);
+          this = bfx::PolylinePathRCPtr::GetSurfaceSegment((PolylinePathRCPtr *)local_698,i);
           pVVar6 = bfx::SurfaceSegment::GetStartPos(this);
           local_678.v[2] = pVVar6->m_z;
           local_678.v[1] = pVVar6->m_y;
@@ -1780,31 +1786,31 @@ Scr_FindPathInternal
           local_688._4_4_ = pVVar6->m_y;
           local_688._0_4_ = pVVar6->m_x;
           G_DebugLineWithDuration(&local_678,(vec3_t *)(local_698 + 0x10),&colorBlue,0,0x3c);
-          G_DebugCircle((vec3_t *)(local_698 + 0x10),fVar11,&colorBlue,0,1,0x3c);
+          G_DebugCircle((vec3_t *)(local_698 + 0x10),radius,&colorBlue,0,1,0x3c);
         }
-        iVar9 = iVar9 + 1;
-      } while (iVar9 < iVar3);
+        i = i + 1;
+      } while (i < iVar3);
     }
-    PVar7.m_pProxy =
+    path.m_pProxy =
          bfx::PolylinePathRCPtr::PolylinePathRCPtr
                    ((PolylinePathRCPtr *)(local_698 + 0x10),(PolylinePathRCPtr *)local_698);
-    uVar5 = Nav_SimplifyPath(param_2,param_3,PVar7,param_5,param_6,0x80,local_668);
-    uVar10 = (ulonglong)uVar5;
+    uVar5 = Nav_SimplifyPath(pSpace,startPt,path,layer,pathSpec,0x80,local_668);
+    uVar7 = (ulonglong)uVar5;
     if (0x7f < uVar5 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x48c,
                          ASSERT_TYPE_ASSERT,
                          "( numPathPoints > 0 && numPathPoints <= cMaxPathPoints )","%s");
     }
-    Scr_MakeArray(param_1);
+    Scr_MakeArray(scrContext);
     if (0 < (int)uVar5) {
-      pvVar8 = local_668;
+      value = local_668;
       do {
-        Scr_AddVector(param_1,pvVar8->v);
-        Scr_AddArray(param_1);
-        pvVar8 = (vec3_t *)(pvVar8->v + 3);
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        Scr_AddVector(scrContext,value->v);
+        Scr_AddArray(scrContext);
+        value = (vec3_t *)(value->v + 3);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
   }
   bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_698);
@@ -1836,7 +1842,7 @@ Scr_FindPathInternal
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_FindPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_FindPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined4 uVar1;
@@ -1847,16 +1853,16 @@ void __cdecl Scr_FindPath(scrContext_t *param_1,scr_entref_t param_2)
   undefined1 uVar6;
   undefined3 uVar8;
   VariableType VVar9;
-  AINavLayer AVar10;
-  uint uVar11;
-  int iVar12;
-  gentity_s *pgVar13;
-  nav_repulsor_s *pnVar14;
-  nav_space_s *pnVar15;
-  AINavigator *pAVar16;
+  AINavLayer layer;
+  uint uVar10;
+  int iVar11;
+  gentity_s *pEnt;
+  nav_repulsor_s *pnVar12;
+  nav_space_s *pSpace;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar17;
-  AINavLayer AVar18;
+  PathSpec *pPVar13;
+  AINavLayer AVar14;
   undefined1 auStackY_d8 [32];
   PathSpec local_a8;
   vec3_t local_58;
@@ -1876,40 +1882,40 @@ void __cdecl Scr_FindPath(scrContext_t *param_1,scr_entref_t param_2)
   local_a8._20_4_ = local_a8._20_4_ & 0xffffff00;
   bfx::PenaltyTable::PenaltyTable(&local_a8.m_penaltyTable);
   local_a8.m_snapMode = SNAP_CLOSEST;
-  pgVar13 = GetEntity(param_2);
-  AVar18 = NAV_LAYER_DOG;
-  if (pgVar13->client == (gclient_s *)0x0) {
-    pAVar16 = Nav_GetNavigator(pgVar13);
-    if (pAVar16 == (AINavigator *)0x0) {
-      Scr_Error(COM_ERR_1519,param_1,
+  pEnt = GetEntity(entref);
+  AVar14 = NAV_LAYER_DOG;
+  if (pEnt->client == (gclient_s *)0x0) {
+    pNav = Nav_GetNavigator(pEnt);
+    if (pNav == (AINavigator *)0x0) {
+      Scr_Error(COM_ERR_1519,scrContext,
                 "Unsupported ent type.  Currently supporting player, actor, and bot.");
     }
-    AVar10 = Nav_GetLayer(pAVar16);
-    pnVar15 = pAVar16->m_pSpace;
-    this = (AINavigator2D *)(**(code **)(pAVar16->_padding_ + 0x250))(pAVar16);
+    layer = Nav_GetLayer(pNav);
+    pSpace = pNav->m_pSpace;
+    this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
     if (this != (AINavigator2D *)0x0) {
-      pPVar17 = AINavigator2D::GetPathSpec(this);
-      uVar1 = pPVar17->m_obstacleMode;
-      uVar2 = pPVar17->m_obstacleBlockageFlags;
-      uVar3 = pPVar17->m_areaUsageFlags;
-      uVar4 = pPVar17->m_areaPenaltyFlags;
-      uVar5 = pPVar17->m_linkUsageFlags;
-      uVar6 = pPVar17->m_usePathSharingPenalty;
-      uVar8 = *(undefined3 *)&pPVar17->field_0x15;
+      pPVar13 = AINavigator2D::GetPathSpec(this);
+      uVar1 = pPVar13->m_obstacleMode;
+      uVar2 = pPVar13->m_obstacleBlockageFlags;
+      uVar3 = pPVar13->m_areaUsageFlags;
+      uVar4 = pPVar13->m_areaPenaltyFlags;
+      uVar5 = pPVar13->m_linkUsageFlags;
+      uVar6 = pPVar13->m_usePathSharingPenalty;
+      uVar8 = *(undefined3 *)&pPVar13->field_0x15;
       uVar7 = CONCAT31(uVar8,uVar6);
-      local_a8.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
-      local_a8.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
-      local_a8.m_maxSearchDist = pPVar17->m_maxSearchDist;
-      local_a8.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
+      local_a8.m_pathSharingPenalty = pPVar13->m_pathSharingPenalty;
+      local_a8.m_maxPathSharingPenalty = pPVar13->m_maxPathSharingPenalty;
+      local_a8.m_maxSearchDist = pPVar13->m_maxSearchDist;
+      local_a8.m_penaltyTable.m_mode = (pPVar13->m_penaltyTable).m_mode;
       local_a8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPVar13->m_penaltyTable).m_perFlagPenalties;
       local_a8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPVar13->m_penaltyTable).m_perFlagPenalties + 8);
       local_a8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPVar13->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_a8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_a8._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPVar13->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_a8._72_8_ = *(undefined8 *)&(pPVar13->m_penaltyTable).m_fixedPointDenominator;
       local_a8.m_obstacleMode = uVar1;
       local_a8.m_obstacleBlockageFlags = uVar2;
       local_a8.m_areaUsageFlags = uVar3;
@@ -1919,29 +1925,29 @@ void __cdecl Scr_FindPath(scrContext_t *param_1,scr_entref_t param_2)
     }
   }
   else {
-    pnVar14 = Nav_FindRepulsorByEntNum((int)(pgVar13->s).number);
-    if (pnVar14 == (nav_repulsor_s *)0x0) {
-      pnVar15 = Nav_GetDefaultSpace();
-      AVar10 = AVar18;
+    pnVar12 = Nav_FindRepulsorByEntNum((int)(pEnt->s).number);
+    if (pnVar12 == (nav_repulsor_s *)0x0) {
+      pSpace = Nav_GetDefaultSpace();
+      layer = AVar14;
     }
     else {
-      pnVar15 = pnVar14->pSpace;
-      AVar10 = NAV_LAYER_DOG;
+      pSpace = pnVar12->pSpace;
+      layer = NAV_LAYER_DOG;
     }
   }
-  Scr_GetVector(param_1,0,&local_48);
-  Scr_GetVector(param_1,1,&local_58);
-  uVar11 = Scr_GetNumParam(param_1);
-  if (((2 < uVar11) && (VVar9 = Scr_GetType(param_1,2), VVar9 == VAR_INTEGER)) &&
-     (iVar12 = Scr_GetInt(param_1,2), 0 < iVar12)) {
-    local_a8.m_obstacleBlockageFlags = AVar18;
+  Scr_GetVector(scrContext,0,&local_48);
+  Scr_GetVector(scrContext,1,&local_58);
+  uVar10 = Scr_GetNumParam(scrContext);
+  if (((2 < uVar10) && (VVar9 = Scr_GetType(scrContext,2), VVar9 == VAR_INTEGER)) &&
+     (iVar11 = Scr_GetInt(scrContext,2), 0 < iVar11)) {
+    local_a8.m_obstacleBlockageFlags = AVar14;
   }
-  uVar11 = Scr_GetNumParam(param_1);
-  if (((3 < uVar11) && (VVar9 = Scr_GetType(param_1,3), VVar9 == VAR_INTEGER)) &&
-     (iVar12 = Scr_GetInt(param_1,3), 0 < iVar12)) {
-    local_a8.m_linkUsageFlags = AVar18;
+  uVar10 = Scr_GetNumParam(scrContext);
+  if (((3 < uVar10) && (VVar9 = Scr_GetType(scrContext,3), VVar9 == VAR_INTEGER)) &&
+     (iVar11 = Scr_GetInt(scrContext,3), 0 < iVar11)) {
+    local_a8.m_linkUsageFlags = AVar14;
   }
-  Scr_FindPathInternal(param_1,pnVar15,&local_48,&local_58,AVar10,&local_a8);
+  Scr_FindPathInternal(scrContext,pSpace,&local_48,&local_58,layer,&local_a8);
   return;
 }
 
@@ -1958,16 +1964,16 @@ void __cdecl Scr_FindPath(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_FindPathCustom(scrContext_t *param_1)
+void __cdecl Scr_FindPathCustom(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  scr_string_t sVar4;
-  AINavLayer AVar5;
-  nav_space_s *pnVar6;
-  uint uVar7;
+  scr_string_t layerName;
+  AINavLayer layer;
+  nav_space_s *pSpace;
+  uint uVar4;
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   PathSpec local_78;
@@ -1986,51 +1992,51 @@ void __cdecl Scr_FindPathCustom(scrContext_t *param_1)
   local_78.m_usePathSharingPenalty = false;
   bfx::PenaltyTable::PenaltyTable(&local_78.m_penaltyTable);
   local_78.m_snapMode = SNAP_CLOSEST;
-  Scr_GetVector(param_1,0,&local_88);
-  Scr_GetVector(param_1,1,&local_28);
-  uVar2 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_88);
+  Scr_GetVector(scrContext,1,&local_28);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (2 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 == VAR_INTEGER) {
-      iVar3 = Scr_GetInt(param_1,2);
-      uVar7 = local_78.m_obstacleBlockageFlags;
+      iVar3 = Scr_GetInt(scrContext,2);
+      uVar4 = local_78.m_obstacleBlockageFlags;
       if (0 < iVar3) {
-        uVar7 = 0;
+        uVar4 = 0;
       }
-      local_78.m_obstacleBlockageFlags = uVar7;
+      local_78.m_obstacleBlockageFlags = uVar4;
     }
   }
   if (3 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,3);
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 == VAR_INTEGER) {
-      iVar3 = Scr_GetInt(param_1,3);
-      uVar7 = local_78.m_linkUsageFlags;
+      iVar3 = Scr_GetInt(scrContext,3);
+      uVar4 = local_78.m_linkUsageFlags;
       if (0 < iVar3) {
-        uVar7 = 0;
+        uVar4 = 0;
       }
-      local_78.m_linkUsageFlags = uVar7;
+      local_78.m_linkUsageFlags = uVar4;
     }
   }
-  AVar5 = NAV_LAYER_DOG;
+  layer = NAV_LAYER_DOG;
   if (4 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,4);
-    AVar5 = NAV_LAYER_DOG;
+    VVar1 = Scr_GetType(scrContext,4);
+    layer = NAV_LAYER_DOG;
     if (VVar1 == VAR_STRING) {
-      sVar4 = Scr_GetConstString(param_1,4);
-      AVar5 = GetLayerFromName(param_1,sVar4);
+      layerName = Scr_GetConstString(scrContext,4);
+      layer = GetLayerFromName(scrContext,layerName);
     }
   }
-  pnVar6 = Nav_GetDefaultSpace();
+  pSpace = Nav_GetDefaultSpace();
   if (5 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,5);
+    VVar1 = Scr_GetType(scrContext,5);
     if (VVar1 == VAR_INTEGER) {
-      iVar3 = Scr_GetInt(param_1,5);
+      iVar3 = Scr_GetInt(scrContext,5);
       if (iVar3 != 0) {
-        pnVar6 = Nav_FindMostLikelySpace(&local_88,AVar5,(nav_space_s *)0x0);
+        pSpace = Nav_FindMostLikelySpace(&local_88,layer,(nav_space_s *)0x0);
       }
     }
   }
-  Scr_FindPathInternal(param_1,pnVar6,&local_88,&local_28,AVar5,&local_78);
+  Scr_FindPathInternal(scrContext,pSpace,&local_88,&local_28,layer,&local_78);
   return;
 }
 
@@ -2046,15 +2052,15 @@ void __cdecl Scr_FindPathCustom(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FindPath3D(scrContext_t *param_1)
+void __cdecl Scr_FindPath3D(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  nav_space_s *pnVar3;
-  PolylinePath3DRCPtr PVar4;
-  vec3_t *pvVar5;
-  ulonglong uVar6;
+  nav_space_s *pSpace;
+  PolylinePath3DRCPtr path;
+  vec3_t *value;
+  ulonglong uVar3;
   undefined1 auStackY_688 [32];
   undefined1 local_658 [16];
   undefined8 local_648;
@@ -2065,8 +2071,8 @@ void __cdecl Scr_FindPath3D(scrContext_t *param_1)
   
   local_648 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_688;
-  Scr_GetVector(param_1,0,&local_640);
-  Scr_GetVector(param_1,1,local_630);
+  Scr_GetVector(scrContext,0,&local_640);
+  Scr_GetVector(scrContext,1,local_630);
   Nav_FindPath3D((vec3_t *)local_658,&local_640);
   bVar1 = bfx::PolylinePath3DRCPtr::IsValid((PolylinePath3DRCPtr *)local_658);
   if (!bVar1) {
@@ -2076,27 +2082,27 @@ void __cdecl Scr_FindPath3D(scrContext_t *param_1)
   }
   uVar2 = bfx::PolylinePath3DRCPtr::GetNumSegments((PolylinePath3DRCPtr *)local_658);
   if (uVar2 != 0) {
-    pnVar3 = Nav_GetDefaultSpace();
-    PVar4.m_pProxy =
+    pSpace = Nav_GetDefaultSpace();
+    path.m_pProxy =
          bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr
                    ((PolylinePath3DRCPtr *)(local_658 + 8),(PolylinePath3DRCPtr *)local_658);
-    uVar2 = Nav_Simplify3DPath(pnVar3,&local_640,PVar4,0x80,local_618);
-    uVar6 = (ulonglong)uVar2;
+    uVar2 = Nav_Simplify3DPath(pSpace,&local_640,path,0x80,local_618);
+    uVar3 = (ulonglong)uVar2;
     if (0x7f < uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_scr.cpp",0x52e,
                          ASSERT_TYPE_ASSERT,
                          "( numPathPoints > 0 && numPathPoints <= cMaxPathPoints )","%s");
     }
-    Scr_MakeArray(param_1);
+    Scr_MakeArray(scrContext);
     if (0 < (int)uVar2) {
-      pvVar5 = local_618;
+      value = local_618;
       do {
-        Scr_AddVector(param_1,pvVar5->v);
-        Scr_AddArray(param_1);
-        pvVar5 = (vec3_t *)(pvVar5->v + 3);
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        Scr_AddVector(scrContext,value->v);
+        Scr_AddArray(scrContext);
+        value = (vec3_t *)(value->v + 3);
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
   }
   bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr((PolylinePath3DRCPtr *)local_658);
@@ -2127,7 +2133,7 @@ void __cdecl Scr_FindPath3D(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
+void __cdecl Scr_GetRandomNavPoint(scrContext_t *scrContext)
 
 {
   undefined4 uVar1;
@@ -2138,17 +2144,17 @@ void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
   undefined1 uVar6;
   undefined3 uVar8;
   uint uVar9;
-  AINavLayer AVar10;
-  int iVar11;
-  nav_space_s *pnVar12;
-  gentity_s *pgVar13;
-  AINavigator *pAVar14;
-  char *pcVar15;
+  AINavLayer layer;
+  int iVar10;
+  nav_space_s *pSpace;
+  gentity_s *pEnt;
+  AINavigator *pNav;
+  char *error;
   AINavigator2D *this;
-  PathSpec *pPVar16;
+  PathSpec *pPVar11;
   undefined1 extraout_var [60];
-  float fVar17;
-  undefined1 auVar18 [64];
+  float radius;
+  undefined1 auVar12 [64];
   undefined1 auStackY_d8 [32];
   PathSpec local_98;
   vec3_t local_48;
@@ -2157,12 +2163,12 @@ void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
   undefined4 uVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  Scr_GetVector(param_1,0,&local_48);
-  auVar18._0_4_ = Scr_GetFloat(param_1,1);
-  auVar18._4_60_ = extraout_var;
-  auVar18 = ZEXT1664(auVar18._0_16_);
-  AVar10 = NAV_LAYER_DOG;
-  pnVar12 = Nav_GetDefaultSpace();
+  Scr_GetVector(scrContext,0,&local_48);
+  auVar12._0_4_ = Scr_GetFloat(scrContext,1);
+  auVar12._4_60_ = extraout_var;
+  auVar12 = ZEXT1664(auVar12._0_16_);
+  layer = NAV_LAYER_DOG;
+  pSpace = Nav_GetDefaultSpace();
   local_98.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
   local_98.m_pathSharingPenalty = 0.0;
   local_98.m_maxPathSharingPenalty = 0.0;
@@ -2174,43 +2180,43 @@ void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
   local_98._20_4_ = local_98._20_4_ & 0xffffff00;
   bfx::PenaltyTable::PenaltyTable(&local_98.m_penaltyTable);
   local_98.m_snapMode = SNAP_CLOSEST;
-  uVar9 = Scr_GetNumParam(param_1);
-  fVar17 = auVar18._0_4_;
+  uVar9 = Scr_GetNumParam(scrContext);
+  radius = auVar12._0_4_;
   if (2 < uVar9) {
-    pgVar13 = GScr_GetEntity(2);
-    pAVar14 = Nav_GetNavigator(pgVar13);
-    if (pAVar14 == (AINavigator *)0x0) {
-      pcVar15 = va("GetRandomNavPoint: Ref ent %d must have a navigator.");
-      Scr_Error(COM_ERR_1520,param_1,pcVar15);
+    pEnt = GScr_GetEntity(2);
+    pNav = Nav_GetNavigator(pEnt);
+    if (pNav == (AINavigator *)0x0) {
+      error = va("GetRandomNavPoint: Ref ent %d must have a navigator.");
+      Scr_Error(COM_ERR_1520,scrContext,error);
     }
-    AVar10 = Nav_GetLayer(pAVar14);
-    pnVar12 = pAVar14->m_pSpace;
-    this = (AINavigator2D *)(**(code **)(pAVar14->_padding_ + 0x250))(pAVar14);
-    fVar17 = auVar18._0_4_;
+    layer = Nav_GetLayer(pNav);
+    pSpace = pNav->m_pSpace;
+    this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
+    radius = auVar12._0_4_;
     if (this != (AINavigator2D *)0x0) {
-      pPVar16 = AINavigator2D::GetPathSpec(this);
-      fVar17 = auVar18._0_4_;
-      uVar1 = pPVar16->m_obstacleMode;
-      uVar2 = pPVar16->m_obstacleBlockageFlags;
-      uVar3 = pPVar16->m_areaUsageFlags;
-      uVar4 = pPVar16->m_areaPenaltyFlags;
-      uVar5 = pPVar16->m_linkUsageFlags;
-      uVar6 = pPVar16->m_usePathSharingPenalty;
-      uVar8 = *(undefined3 *)&pPVar16->field_0x15;
+      pPVar11 = AINavigator2D::GetPathSpec(this);
+      radius = auVar12._0_4_;
+      uVar1 = pPVar11->m_obstacleMode;
+      uVar2 = pPVar11->m_obstacleBlockageFlags;
+      uVar3 = pPVar11->m_areaUsageFlags;
+      uVar4 = pPVar11->m_areaPenaltyFlags;
+      uVar5 = pPVar11->m_linkUsageFlags;
+      uVar6 = pPVar11->m_usePathSharingPenalty;
+      uVar8 = *(undefined3 *)&pPVar11->field_0x15;
       uVar7 = CONCAT31(uVar8,uVar6);
-      local_98.m_pathSharingPenalty = pPVar16->m_pathSharingPenalty;
-      local_98.m_maxPathSharingPenalty = pPVar16->m_maxPathSharingPenalty;
-      local_98.m_maxSearchDist = pPVar16->m_maxSearchDist;
-      local_98.m_penaltyTable.m_mode = (pPVar16->m_penaltyTable).m_mode;
+      local_98.m_pathSharingPenalty = pPVar11->m_pathSharingPenalty;
+      local_98.m_maxPathSharingPenalty = pPVar11->m_maxPathSharingPenalty;
+      local_98.m_maxSearchDist = pPVar11->m_maxSearchDist;
+      local_98.m_penaltyTable.m_mode = (pPVar11->m_penaltyTable).m_mode;
       local_98.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(pPVar16->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPVar11->m_penaltyTable).m_perFlagPenalties;
       local_98.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((pPVar16->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 8);
       local_98.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((pPVar16->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_98.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((pPVar16->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_98._72_8_ = *(undefined8 *)&(pPVar16->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPVar11->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_98._72_8_ = *(undefined8 *)&(pPVar11->m_penaltyTable).m_fixedPointDenominator;
       local_98.m_obstacleMode = uVar1;
       local_98.m_obstacleBlockageFlags = uVar2;
       local_98.m_areaUsageFlags = uVar3;
@@ -2219,9 +2225,9 @@ void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
       local_98._20_4_ = uVar7;
     }
   }
-  iVar11 = Nav_GetKindaRandomReachablePoints(pnVar12,&local_48,fVar17,AVar10,&local_98,1,&local_38);
-  if (iVar11 != 0) {
-    Scr_AddVector(param_1,local_38.v);
+  iVar10 = Nav_GetKindaRandomReachablePoints(pSpace,&local_48,radius,layer,&local_98,1,&local_38);
+  if (iVar10 != 0) {
+    Scr_AddVector(scrContext,local_38.v);
   }
   return;
 }
@@ -2250,7 +2256,7 @@ void __cdecl Scr_GetRandomNavPoint(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
+void __cdecl Scr_GetRandomNavPoints(scrContext_t *scrContext)
 
 {
   undefined4 uVar1;
@@ -2261,20 +2267,20 @@ void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
   undefined1 uVar6;
   undefined3 uVar8;
   VariableType VVar9;
-  int iVar10;
-  uint uVar11;
-  AINavLayer AVar12;
-  char *pcVar13;
-  nav_space_s *pnVar14;
-  gentity_s *pgVar15;
-  AINavigator *pAVar16;
+  int numPoints;
+  uint uVar10;
+  AINavLayer layer;
+  char *pcVar11;
+  nav_space_s *pSpace;
+  gentity_s *pEnt;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar17;
-  ulonglong uVar18;
-  vec3_t *pvVar19;
+  PathSpec *pPVar12;
+  ulonglong uVar13;
+  vec3_t *value;
   undefined1 extraout_var [60];
-  float fVar20;
-  undefined1 auVar21 [64];
+  float radius;
+  undefined1 auVar14 [64];
   undefined1 auStackY_3e8 [32];
   PathSpec local_3a8;
   vec3_t local_358;
@@ -2284,16 +2290,16 @@ void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
   undefined4 uVar7;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_3e8;
-  Scr_GetVector(param_1,0,&local_358);
-  auVar21._0_4_ = Scr_GetFloat(param_1,1);
-  auVar21._4_60_ = extraout_var;
-  auVar21 = ZEXT1664(auVar21._0_16_);
-  iVar10 = Scr_GetInt(param_1,2);
-  if (0x40 < iVar10) {
-    pcVar13 = va("GetRandomNavPoints: Can only find %d points at a time.  User requested %d.");
-    Scr_Error(COM_ERR_1521,param_1,pcVar13);
+  Scr_GetVector(scrContext,0,&local_358);
+  auVar14._0_4_ = Scr_GetFloat(scrContext,1);
+  auVar14._4_60_ = extraout_var;
+  auVar14 = ZEXT1664(auVar14._0_16_);
+  numPoints = Scr_GetInt(scrContext,2);
+  if (0x40 < numPoints) {
+    pcVar11 = va("GetRandomNavPoints: Can only find %d points at a time.  User requested %d.");
+    Scr_Error(COM_ERR_1521,scrContext,pcVar11);
   }
-  pnVar14 = Nav_GetDefaultSpace();
+  pSpace = Nav_GetDefaultSpace();
   local_3a8.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
   local_3a8.m_pathSharingPenalty = 0.0;
   local_3a8.m_maxPathSharingPenalty = 0.0;
@@ -2305,44 +2311,44 @@ void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
   local_3a8._20_4_ = local_3a8._20_4_ & 0xffffff00;
   bfx::PenaltyTable::PenaltyTable(&local_3a8.m_penaltyTable);
   local_3a8.m_snapMode = SNAP_CLOSEST;
-  uVar11 = Scr_GetNumParam(param_1);
-  AVar12 = NAV_LAYER_DOG;
-  if (3 < (int)uVar11) {
-    VVar9 = Scr_GetType(param_1,3);
-    AVar12 = NAV_LAYER_DOG;
+  uVar10 = Scr_GetNumParam(scrContext);
+  layer = NAV_LAYER_DOG;
+  if (3 < (int)uVar10) {
+    VVar9 = Scr_GetType(scrContext,3);
+    layer = NAV_LAYER_DOG;
     if (VVar9 != VAR_UNDEFINED) {
-      pgVar15 = GScr_GetEntity(3);
-      pAVar16 = Nav_GetNavigator(pgVar15);
-      if (pAVar16 == (AINavigator *)0x0) {
-        pcVar13 = va("GetRandomNavPoints: ref ent %d must have a navigator.");
-        Scr_Error(COM_ERR_1522,param_1,pcVar13);
+      pEnt = GScr_GetEntity(3);
+      pNav = Nav_GetNavigator(pEnt);
+      if (pNav == (AINavigator *)0x0) {
+        pcVar11 = va("GetRandomNavPoints: ref ent %d must have a navigator.");
+        Scr_Error(COM_ERR_1522,scrContext,pcVar11);
       }
-      AVar12 = Nav_GetLayer(pAVar16);
-      pnVar14 = pAVar16->m_pSpace;
-      this = (AINavigator2D *)(**(code **)(pAVar16->_padding_ + 0x250))(pAVar16);
+      layer = Nav_GetLayer(pNav);
+      pSpace = pNav->m_pSpace;
+      this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
       if (this != (AINavigator2D *)0x0) {
-        pPVar17 = AINavigator2D::GetPathSpec(this);
-        uVar1 = pPVar17->m_obstacleMode;
-        uVar2 = pPVar17->m_obstacleBlockageFlags;
-        uVar3 = pPVar17->m_areaUsageFlags;
-        uVar4 = pPVar17->m_areaPenaltyFlags;
-        uVar5 = pPVar17->m_linkUsageFlags;
-        uVar6 = pPVar17->m_usePathSharingPenalty;
-        uVar8 = *(undefined3 *)&pPVar17->field_0x15;
+        pPVar12 = AINavigator2D::GetPathSpec(this);
+        uVar1 = pPVar12->m_obstacleMode;
+        uVar2 = pPVar12->m_obstacleBlockageFlags;
+        uVar3 = pPVar12->m_areaUsageFlags;
+        uVar4 = pPVar12->m_areaPenaltyFlags;
+        uVar5 = pPVar12->m_linkUsageFlags;
+        uVar6 = pPVar12->m_usePathSharingPenalty;
+        uVar8 = *(undefined3 *)&pPVar12->field_0x15;
         uVar7 = CONCAT31(uVar8,uVar6);
-        local_3a8.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
-        local_3a8.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
-        local_3a8.m_maxSearchDist = pPVar17->m_maxSearchDist;
-        local_3a8.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
+        local_3a8.m_pathSharingPenalty = pPVar12->m_pathSharingPenalty;
+        local_3a8.m_maxPathSharingPenalty = pPVar12->m_maxPathSharingPenalty;
+        local_3a8.m_maxSearchDist = pPVar12->m_maxSearchDist;
+        local_3a8.m_penaltyTable.m_mode = (pPVar12->m_penaltyTable).m_mode;
         local_3a8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-             *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
+             *(undefined8 *)(pPVar12->m_penaltyTable).m_perFlagPenalties;
         local_3a8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-             *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
+             *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 8);
         local_3a8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-             *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
+             *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 0x10);
         local_3a8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-             *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
-        local_3a8._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
+             *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 0x18);
+        local_3a8._72_8_ = *(undefined8 *)&(pPVar12->m_penaltyTable).m_fixedPointDenominator;
         local_3a8.m_obstacleMode = uVar1;
         local_3a8.m_obstacleBlockageFlags = uVar2;
         local_3a8.m_areaUsageFlags = uVar3;
@@ -2352,28 +2358,29 @@ void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
       }
     }
   }
-  fVar20 = auVar21._0_4_;
-  if (4 < (int)uVar11) {
-    if ((int)uVar11 < 6) {
-      Scr_Error(COM_ERR_1523,param_1,"GetRandomNavPoints: origin2 must be accompanied by radius2.");
+  radius = auVar14._0_4_;
+  if (4 < (int)uVar10) {
+    if ((int)uVar10 < 6) {
+      Scr_Error(COM_ERR_1523,scrContext,
+                "GetRandomNavPoints: origin2 must be accompanied by radius2.");
     }
-    Scr_GetVector(param_1,4,&local_348);
-    Scr_GetFloat(param_1,5);
-    fVar20 = auVar21._0_4_;
+    Scr_GetVector(scrContext,4,&local_348);
+    Scr_GetFloat(scrContext,5);
+    radius = auVar14._0_4_;
   }
-  uVar11 = Nav_GetKindaRandomReachablePoints
-                     (pnVar14,&local_358,fVar20,AVar12,&local_3a8,iVar10,local_338);
-  uVar18 = (ulonglong)uVar11;
-  if (uVar11 != 0) {
-    Scr_MakeArray(param_1);
-    if (0 < (int)uVar11) {
-      pvVar19 = local_338;
+  uVar10 = Nav_GetKindaRandomReachablePoints
+                     (pSpace,&local_358,radius,layer,&local_3a8,numPoints,local_338);
+  uVar13 = (ulonglong)uVar10;
+  if (uVar10 != 0) {
+    Scr_MakeArray(scrContext);
+    if (0 < (int)uVar10) {
+      value = local_338;
       do {
-        Scr_AddVector(param_1,pvVar19->v);
-        Scr_AddArray(param_1);
-        pvVar19 = (vec3_t *)(pvVar19->v + 3);
-        uVar18 = uVar18 - 1;
-      } while (uVar18 != 0);
+        Scr_AddVector(scrContext,value->v);
+        Scr_AddArray(scrContext);
+        value = (vec3_t *)(value->v + 3);
+        uVar13 = uVar13 - 1;
+      } while (uVar13 != 0);
     }
   }
   return;
@@ -2403,7 +2410,7 @@ void __cdecl Scr_GetRandomNavPoints(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetClosestPointOnNavmesh(scrContext_t *param_1)
+void __cdecl Scr_GetClosestPointOnNavmesh(scrContext_t *scrContext)
 
 {
   undefined4 uVar1;
@@ -2416,17 +2423,17 @@ void __cdecl Scr_GetClosestPointOnNavmesh(scrContext_t *param_1)
   bool bVar9;
   VariableType VVar10;
   uint uVar11;
-  AINavLayer AVar12;
-  int iVar13;
-  scr_string_t sVar14;
-  uint uVar15;
-  AINavigator *pAVar16;
+  AINavLayer layer;
+  int iVar12;
+  scr_string_t layerName;
+  uint uVar13;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar17;
-  char *pcVar18;
-  nav_space_s *pnVar19;
-  gentity_s *pgVar20;
-  float fVar21;
+  PathSpec *pPVar14;
+  char *error;
+  nav_space_s *pnVar15;
+  gentity_s *pEnt;
+  float radius;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -2436,9 +2443,9 @@ void __cdecl Scr_GetClosestPointOnNavmesh(scrContext_t *param_1)
   undefined4 uVar7;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  AVar12 = NAV_LAYER_DOG;
+  layer = NAV_LAYER_DOG;
   local_98.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
-  pgVar20 = (gentity_s *)0x0;
+  pEnt = (gentity_s *)0x0;
   local_98.m_obstacleBlockageFlags = 0xffffffff;
   local_98.m_areaUsageFlags = 0xffffffff;
   local_98._20_4_ = local_98._20_4_ & 0xffffff00;
@@ -2451,71 +2458,71 @@ void __cdecl Scr_GetClosestPointOnNavmesh(scrContext_t *param_1)
   local_98.m_snapMode = SNAP_CLOSEST;
   bVar9 = Nav_MeshLoaded();
   if (!bVar9) {
-    Scr_Error(COM_ERR_1524,param_1,
+    Scr_Error(COM_ERR_1524,scrContext,
               "GetClosestPointOnNavmesh can only be used when navmesh is loaded!");
   }
-  Scr_GetVector(param_1,0,&local_a8);
-  uVar11 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_a8);
+  uVar11 = Scr_GetNumParam(scrContext);
   if ((int)uVar11 < 2) {
 LAB_140d71e8e:
     bVar9 = false;
 LAB_140d71e91:
     if (bVar9) {
-      VVar10 = Scr_GetType(param_1,1);
+      VVar10 = Scr_GetType(scrContext,1);
       if (VVar10 == VAR_STRING) {
-        sVar14 = Scr_GetConstString(param_1,1);
-        AVar12 = GetLayerFromName(param_1,sVar14);
-        uVar15 = bfx::GetLayersLoaded();
-        if ((uVar15 >> (AVar12 & 0x1f) & 1) == 0) {
-          SL_ConvertToString(sVar14);
-          pcVar18 = va("GetClosestPointOnNavmesh: No navmesh loaded in layer %s");
-          Scr_Error(COM_ERR_1525,param_1,pcVar18);
+        layerName = Scr_GetConstString(scrContext,1);
+        layer = GetLayerFromName(scrContext,layerName);
+        uVar13 = bfx::GetLayersLoaded();
+        if ((uVar13 >> (layer & 0x1f) & 1) == 0) {
+          SL_ConvertToString(layerName);
+          error = va("GetClosestPointOnNavmesh: No navmesh loaded in layer %s");
+          Scr_Error(COM_ERR_1525,scrContext,error);
         }
       }
     }
-    pnVar19 = Nav_GetDefaultSpace();
+    pnVar15 = Nav_GetDefaultSpace();
   }
   else {
-    VVar10 = Scr_GetType(param_1,1);
+    VVar10 = Scr_GetType(scrContext,1);
     if (VVar10 == VAR_UNDEFINED) goto LAB_140d71e8e;
     bVar9 = true;
-    VVar10 = Scr_GetType(param_1,1);
-    pgVar20 = (gentity_s *)0x0;
+    VVar10 = Scr_GetType(scrContext,1);
+    pEnt = (gentity_s *)0x0;
     if (VVar10 != VAR_BEGIN_REF) goto LAB_140d71e91;
-    pgVar20 = GScr_GetEntity(1);
-    pAVar16 = Nav_GetNavigator(pgVar20);
-    if (pAVar16 == (AINavigator *)0x0) goto LAB_140d71e91;
-    AVar12 = Nav_GetLayer(pAVar16);
-    pnVar19 = pAVar16->m_pSpace;
+    pEnt = GScr_GetEntity(1);
+    pNav = Nav_GetNavigator(pEnt);
+    if (pNav == (AINavigator *)0x0) goto LAB_140d71e91;
+    layer = Nav_GetLayer(pNav);
+    pnVar15 = pNav->m_pSpace;
     if (3 < (int)uVar11) {
-      VVar10 = Scr_GetType(param_1,3);
+      VVar10 = Scr_GetType(scrContext,3);
       if (VVar10 != VAR_UNDEFINED) {
-        iVar13 = Scr_GetInt(param_1,3);
-        if (iVar13 != 0) {
-          this = (AINavigator2D *)(**(code **)(pAVar16->_padding_ + 0x250))(pAVar16);
+        iVar12 = Scr_GetInt(scrContext,3);
+        if (iVar12 != 0) {
+          this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
           if (this != (AINavigator2D *)0x0) {
-            pPVar17 = AINavigator2D::GetPathSpec(this);
-            uVar1 = pPVar17->m_obstacleMode;
-            uVar2 = pPVar17->m_obstacleBlockageFlags;
-            uVar3 = pPVar17->m_areaUsageFlags;
-            uVar4 = pPVar17->m_areaPenaltyFlags;
-            uVar5 = pPVar17->m_linkUsageFlags;
-            uVar6 = pPVar17->m_usePathSharingPenalty;
-            uVar8 = *(undefined3 *)&pPVar17->field_0x15;
+            pPVar14 = AINavigator2D::GetPathSpec(this);
+            uVar1 = pPVar14->m_obstacleMode;
+            uVar2 = pPVar14->m_obstacleBlockageFlags;
+            uVar3 = pPVar14->m_areaUsageFlags;
+            uVar4 = pPVar14->m_areaPenaltyFlags;
+            uVar5 = pPVar14->m_linkUsageFlags;
+            uVar6 = pPVar14->m_usePathSharingPenalty;
+            uVar8 = *(undefined3 *)&pPVar14->field_0x15;
             uVar7 = CONCAT31(uVar8,uVar6);
-            local_98.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
-            local_98.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
-            local_98.m_maxSearchDist = pPVar17->m_maxSearchDist;
-            local_98.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
+            local_98.m_pathSharingPenalty = pPVar14->m_pathSharingPenalty;
+            local_98.m_maxPathSharingPenalty = pPVar14->m_maxPathSharingPenalty;
+            local_98.m_maxSearchDist = pPVar14->m_maxSearchDist;
+            local_98.m_penaltyTable.m_mode = (pPVar14->m_penaltyTable).m_mode;
             local_98.m_penaltyTable.m_perFlagPenalties._0_8_ =
-                 *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
+                 *(undefined8 *)(pPVar14->m_penaltyTable).m_perFlagPenalties;
             local_98.m_penaltyTable.m_perFlagPenalties._8_8_ =
-                 *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
+                 *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 8);
             local_98.m_penaltyTable.m_perFlagPenalties._16_8_ =
-                 *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
+                 *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 0x10);
             local_98.m_penaltyTable.m_perFlagPenalties._24_8_ =
-                 *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
-            local_98._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
+                 *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 0x18);
+            local_98._72_8_ = *(undefined8 *)&(pPVar14->m_penaltyTable).m_fixedPointDenominator;
             local_98.m_obstacleMode = uVar1;
             local_98.m_obstacleBlockageFlags = uVar2;
             local_98.m_areaUsageFlags = uVar3;
@@ -2528,28 +2535,28 @@ LAB_140d71e91:
     }
   }
   if (2 < (int)uVar11) {
-    iVar13 = Scr_GetInt(param_1,2);
-    if (iVar13 != 0) {
-      if (pgVar20 == (gentity_s *)0x0) {
-        fVar21 = -1.0;
+    iVar12 = Scr_GetInt(scrContext,2);
+    if (iVar12 != 0) {
+      if (pEnt == (gentity_s *)0x0) {
+        radius = -1.0;
       }
       else {
-        fVar21 = (pgVar20->r).box.halfSize.v[0];
+        radius = (pEnt->r).box.halfSize.v[0];
       }
-      pnVar19 = Nav_GetClosestVerticalPosInMostLikelySpace
-                          (&local_a8,AVar12,fVar21,&local_98,&local_b8,(AreaHandle *)0x0);
-      bVar9 = pnVar19 == (nav_space_s *)0x0;
+      pnVar15 = Nav_GetClosestVerticalPosInMostLikelySpace
+                          (&local_a8,layer,radius,&local_98,&local_b8,(AreaHandle *)0x0);
+      bVar9 = pnVar15 == (nav_space_s *)0x0;
       goto LAB_140d71f98;
     }
   }
-  Nav_GetSpaceUp(pnVar19,&local_48);
+  Nav_GetSpaceUp(pnVar15,&local_48);
   bVar9 = Nav_GetClosestVerticalPos
-                    (&local_a8,&local_48,AVar12,&pnVar19->hSpace,&local_98,&local_b8,
+                    (&local_a8,&local_48,layer,&pnVar15->hSpace,&local_98,&local_b8,
                      (AreaHandle *)0x0);
   bVar9 = !bVar9;
 LAB_140d71f98:
   if (!bVar9) {
-    Scr_AddVector(param_1,local_b8.v);
+    Scr_AddVector(scrContext,local_b8.v);
   }
   return;
 }
@@ -2579,12 +2586,12 @@ LAB_140d71f98:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetClosestReachablePointOnNavmesh(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetClosestReachablePointOnNavmesh(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  gentity_s *pgVar1;
-  AINavigator *pAVar2;
-  char *pcVar3;
+  gentity_s *pEnt;
+  AINavigator *pAVar1;
+  char *error;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   float local_40;
@@ -2593,20 +2600,20 @@ void __cdecl Scr_GetClosestReachablePointOnNavmesh(scrContext_t *param_1,scr_ent
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  pgVar1 = GetEntity(param_2);
-  if (pgVar1 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_5789,param_1,"GetClosestReachablePointOnNavmesh : invalid entity.");
+  pEnt = GetEntity(entref);
+  if (pEnt == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_5789,scrContext,"GetClosestReachablePointOnNavmesh : invalid entity.");
   }
-  pAVar2 = Nav_GetNavigator(pgVar1);
-  if (pAVar2 == (AINavigator *)0x0) {
-    pcVar3 = va("GetClosestReachablePointOnNavmesh : Entity %d does not have a navigator.");
-    Scr_Error(COM_ERR_5790,param_1,pcVar3);
+  pAVar1 = Nav_GetNavigator(pEnt);
+  if (pAVar1 == (AINavigator *)0x0) {
+    error = va("GetClosestReachablePointOnNavmesh : Entity %d does not have a navigator.");
+    Scr_Error(COM_ERR_5790,scrContext,error);
   }
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   local_40 = local_38.v[2];
   local_48 = local_38._0_8_;
-  (**(code **)(pAVar2->_padding_ + 0x168))(pAVar2,&local_48,local_28);
-  Scr_AddVector(param_1,local_28);
+  (**(code **)(pAVar1->_padding_ + 0x168))(pAVar1,&local_48,local_28);
+  Scr_AddVector(scrContext,local_28);
   return;
 }
 
@@ -2634,7 +2641,7 @@ void __cdecl Scr_GetClosestReachablePointOnNavmesh(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
+void __cdecl Scr_IsPointOnNavMesh(scrContext_t *scrContext)
 
 {
   undefined4 uVar1;
@@ -2647,13 +2654,13 @@ void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
   VariableType VVar9;
   uint uVar10;
   int iVar11;
-  AINavLayer AVar12;
-  gentity_s *pgVar13;
-  AINavigator *pAVar14;
+  AINavLayer layer;
+  gentity_s *pEnt;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar15;
-  nav_space_s *pnVar16;
-  bool bVar17;
+  PathSpec *pPVar12;
+  nav_space_s *pSpace;
+  bool bVar13;
   undefined1 auStackY_c8 [32];
   PathSpec local_98;
   vec3_t local_48;
@@ -2662,20 +2669,20 @@ void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
   undefined4 uVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  Scr_GetVector(param_1,0,&local_48);
-  uVar10 = Scr_GetNumParam(param_1);
-  pAVar14 = (AINavigator *)0x0;
-  AVar12 = NAV_LAYER_DOG;
+  Scr_GetVector(scrContext,0,&local_48);
+  uVar10 = Scr_GetNumParam(scrContext);
+  pNav = (AINavigator *)0x0;
+  layer = NAV_LAYER_DOG;
   if (1 < (int)uVar10) {
-    pgVar13 = GScr_GetEntity(1);
-    pAVar14 = Nav_GetNavigator(pgVar13);
+    pEnt = GScr_GetEntity(1);
+    pNav = Nav_GetNavigator(pEnt);
   }
-  bVar17 = false;
+  bVar13 = false;
   if (2 < (int)uVar10) {
-    VVar9 = Scr_GetType(param_1,2);
+    VVar9 = Scr_GetType(scrContext,2);
     if (VVar9 != VAR_UNDEFINED) {
-      iVar11 = Scr_GetInt(param_1,2);
-      bVar17 = iVar11 != 0;
+      iVar11 = Scr_GetInt(scrContext,2);
+      bVar13 = iVar11 != 0;
     }
   }
   local_98.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -2689,36 +2696,36 @@ void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
   local_98._20_4_ = local_98._20_4_ & 0xffffff00;
   bfx::PenaltyTable::PenaltyTable(&local_98.m_penaltyTable);
   local_98.m_snapMode = SNAP_CLOSEST;
-  if (pAVar14 == (AINavigator *)0x0) {
-    pnVar16 = Nav_GetDefaultSpace();
+  if (pNav == (AINavigator *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
   }
   else {
-    pnVar16 = pAVar14->m_pSpace;
-    AVar12 = Nav_GetLayer(pAVar14);
-    this = (AINavigator2D *)(**(code **)(pAVar14->_padding_ + 0x250))(pAVar14);
-    if ((bVar17) && (this != (AINavigator2D *)0x0)) {
-      pPVar15 = AINavigator2D::GetPathSpec(this);
-      uVar1 = pPVar15->m_obstacleMode;
-      uVar2 = pPVar15->m_obstacleBlockageFlags;
-      uVar3 = pPVar15->m_areaUsageFlags;
-      uVar4 = pPVar15->m_areaPenaltyFlags;
-      uVar5 = pPVar15->m_linkUsageFlags;
-      uVar6 = pPVar15->m_usePathSharingPenalty;
-      uVar8 = *(undefined3 *)&pPVar15->field_0x15;
+    pSpace = pNav->m_pSpace;
+    layer = Nav_GetLayer(pNav);
+    this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
+    if ((bVar13) && (this != (AINavigator2D *)0x0)) {
+      pPVar12 = AINavigator2D::GetPathSpec(this);
+      uVar1 = pPVar12->m_obstacleMode;
+      uVar2 = pPVar12->m_obstacleBlockageFlags;
+      uVar3 = pPVar12->m_areaUsageFlags;
+      uVar4 = pPVar12->m_areaPenaltyFlags;
+      uVar5 = pPVar12->m_linkUsageFlags;
+      uVar6 = pPVar12->m_usePathSharingPenalty;
+      uVar8 = *(undefined3 *)&pPVar12->field_0x15;
       uVar7 = CONCAT31(uVar8,uVar6);
-      local_98.m_pathSharingPenalty = pPVar15->m_pathSharingPenalty;
-      local_98.m_maxPathSharingPenalty = pPVar15->m_maxPathSharingPenalty;
-      local_98.m_maxSearchDist = pPVar15->m_maxSearchDist;
-      local_98.m_penaltyTable.m_mode = (pPVar15->m_penaltyTable).m_mode;
+      local_98.m_pathSharingPenalty = pPVar12->m_pathSharingPenalty;
+      local_98.m_maxPathSharingPenalty = pPVar12->m_maxPathSharingPenalty;
+      local_98.m_maxSearchDist = pPVar12->m_maxSearchDist;
+      local_98.m_penaltyTable.m_mode = (pPVar12->m_penaltyTable).m_mode;
       local_98.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(pPVar15->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPVar12->m_penaltyTable).m_perFlagPenalties;
       local_98.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 8);
       local_98.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_98.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_98._72_8_ = *(undefined8 *)&(pPVar15->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPVar12->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_98._72_8_ = *(undefined8 *)&(pPVar12->m_penaltyTable).m_fixedPointDenominator;
       local_98.m_obstacleMode = uVar1;
       local_98.m_obstacleBlockageFlags = uVar2;
       local_98.m_areaUsageFlags = uVar3;
@@ -2727,8 +2734,8 @@ void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
       local_98._20_4_ = uVar7;
     }
   }
-  bVar17 = Nav_IsPointOnMeshCustom(pnVar16,&local_48,AVar12,&local_98,&local_38);
-  Scr_AddBool(param_1,(uint)bVar17);
+  bVar13 = Nav_IsPointOnMeshCustom(pSpace,&local_48,layer,&local_98,&local_38);
+  Scr_AddBool(scrContext,(uint)bVar13);
   return;
 }
 
@@ -2756,14 +2763,14 @@ void __cdecl Scr_IsPointOnNavMesh(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetClosestPointOnNavmesh3d(scrContext_t *param_1)
+void __cdecl Scr_GetClosestPointOnNavmesh3d(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  gentity_s *pgVar3;
-  AINavigator *pAVar4;
-  nav_space_s *pnVar5;
+  gentity_s *pEnt;
+  AINavigator *pAVar3;
+  nav_space_s *pSpace;
   undefined1 auStack_68 [32];
   Path3DSpec local_48;
   vec3_t local_38;
@@ -2773,29 +2780,29 @@ void __cdecl Scr_GetClosestPointOnNavmesh3d(scrContext_t *param_1)
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = Nav_AnyVolumesLoaded();
   if (!bVar1) {
-    Scr_Error(COM_ERR_1526,param_1,
+    Scr_Error(COM_ERR_1526,scrContext,
               "GetClosestPointOnNavmesh3d can only be used when navmesh is loaded!");
   }
-  Scr_GetVector(param_1,0,&local_38);
-  uVar2 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_38);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    pgVar3 = GScr_GetEntity(1);
-    pAVar4 = Nav_GetNavigator(pgVar3);
-    if (pAVar4 != (AINavigator *)0x0) {
-      pnVar5 = pAVar4->m_pSpace;
+    pEnt = GScr_GetEntity(1);
+    pAVar3 = Nav_GetNavigator(pEnt);
+    if (pAVar3 != (AINavigator *)0x0) {
+      pSpace = pAVar3->m_pSpace;
       goto LAB_140d71c63;
     }
   }
-  pnVar5 = Nav_GetDefaultSpace();
+  pSpace = Nav_GetDefaultSpace();
 LAB_140d71c63:
   local_48.m_volumeUsageFlags = 0xffffffff;
   local_48.m_applyPenaltyFlags = 0xffffffff;
   local_48.m_maxSearchDist = 0.0;
-  bVar1 = Nav3D_GetClosestPointOnMesh(pnVar5,&local_48,&local_38,&local_28);
+  bVar1 = Nav3D_GetClosestPointOnMesh(pSpace,&local_48,&local_38,&local_28);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1527,param_1,"Either NavMesh is not loaded or no 3d volumes found!");
+    Scr_Error(COM_ERR_1527,scrContext,"Either NavMesh is not loaded or no 3d volumes found!");
   }
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -2823,43 +2830,43 @@ LAB_140d71c63:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_IsPointOnNavMesh3d(scrContext_t *param_1)
+void __cdecl Scr_IsPointOnNavMesh3d(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  gentity_s *pgVar3;
-  AINavigator *pAVar4;
-  longlong lVar5;
-  nav_space_s *pnVar6;
+  gentity_s *pEnt;
+  AINavigator *pAVar3;
+  longlong lVar4;
+  nav_space_s *pSpace;
   undefined1 auStack_58 [32];
   Path3DSpec local_38;
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  uVar2 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_28);
+  uVar2 = Scr_GetNumParam(scrContext);
   local_38.m_volumeUsageFlags = 0xffffffff;
   local_38.m_applyPenaltyFlags = 0xffffffff;
   local_38.m_maxSearchDist = 0.0;
   if (1 < (int)uVar2) {
-    pgVar3 = GScr_GetEntity(1);
-    pAVar4 = Nav_GetNavigator(pgVar3);
-    if (pAVar4 != (AINavigator *)0x0) {
-      pnVar6 = pAVar4->m_pSpace;
-      lVar5 = (**(code **)(pAVar4->_padding_ + 600))(pAVar4);
-      if (lVar5 != 0) {
-        local_38._0_8_ = *(undefined8 *)(lVar5 + 0xdc);
-        local_38.m_maxSearchDist = *(float *)(lVar5 + 0xe4);
+    pEnt = GScr_GetEntity(1);
+    pAVar3 = Nav_GetNavigator(pEnt);
+    if (pAVar3 != (AINavigator *)0x0) {
+      pSpace = pAVar3->m_pSpace;
+      lVar4 = (**(code **)(pAVar3->_padding_ + 600))(pAVar3);
+      if (lVar4 != 0) {
+        local_38._0_8_ = *(undefined8 *)(lVar4 + 0xdc);
+        local_38.m_maxSearchDist = *(float *)(lVar4 + 0xe4);
       }
       goto LAB_140d72eb6;
     }
   }
-  pnVar6 = Nav_GetDefaultSpace();
+  pSpace = Nav_GetDefaultSpace();
 LAB_140d72eb6:
-  bVar1 = Nav3D_IsPointOnMesh(pnVar6,&local_28,&local_38);
-  Scr_AddBool(param_1,(uint)bVar1);
+  bVar1 = Nav3D_IsPointOnMesh(pSpace,&local_28,&local_38);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -2888,34 +2895,34 @@ LAB_140d72eb6:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetNavSpaceEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetNavSpaceEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   nav_space_s *pnVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  AINavigator *pAVar4;
-  char *pcVar5;
+  gentity_s *pEnt;
+  AINavigator *pAVar3;
+  char *pcVar4;
   
-  pgVar3 = GetEntity(param_2);
-  if (pgVar3 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_1528,param_1,"GetNavSpaceEnt : invalid entity.");
+  pEnt = GetEntity(entref);
+  if (pEnt == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_1528,scrContext,"GetNavSpaceEnt : invalid entity.");
   }
-  pAVar4 = Nav_GetNavigator(pgVar3);
-  if (pAVar4 == (AINavigator *)0x0) {
-    pcVar5 = va("GetNavSpaceEnt : Entity %d does not have a navigator.");
-    Scr_Error(COM_ERR_1529,param_1,pcVar5);
+  pAVar3 = Nav_GetNavigator(pEnt);
+  if (pAVar3 == (AINavigator *)0x0) {
+    pcVar4 = va("GetNavSpaceEnt : Entity %d does not have a navigator.");
+    Scr_Error(COM_ERR_1529,scrContext,pcVar4);
   }
-  pnVar1 = pAVar4->m_pSpace;
+  pnVar1 = pAVar3->m_pSpace;
   if (pnVar1 == (nav_space_s *)0x0) {
-    pcVar5 = va("GetNavSpaceEnt : Navigator (ent %d) is not in any space!");
-    Scr_Error(COM_ERR_1530,param_1,pcVar5);
+    pcVar4 = va("GetNavSpaceEnt : Navigator (ent %d) is not in any space!");
+    Scr_Error(COM_ERR_1530,scrContext,pcVar4);
   }
   if (pnVar1->parentEntNum != 0x7ff) {
     iVar2 = G_IsEntityInUse(pnVar1->parentEntNum);
     if (iVar2 == 0) {
-      pcVar5 = va("GetNavSpaceEnt : Space has invalid parent ent %d.");
-      Scr_Error(COM_ERR_1531,param_1,pcVar5);
+      pcVar4 = va("GetNavSpaceEnt : Space has invalid parent ent %d.");
+      Scr_Error(COM_ERR_1531,scrContext,pcVar4);
     }
     GScr_AddEntity(g_entities + pnVar1->parentEntNum);
   }
@@ -2947,19 +2954,19 @@ void __cdecl Scr_GetNavSpaceEnt(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetModifierLocationBetween(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetModifierLocationBetween(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  nav_repulsor_s *pnVar6;
-  vec3_t *pvVar7;
-  AINavigator *pAVar8;
-  char *pcVar9;
-  float fVar10;
+  uint flags;
+  gentity_s *pEnt;
+  nav_repulsor_s *pnVar4;
+  vec3_t *startPos;
+  AINavigator *pNav;
+  char *flagString;
+  float minCheckDist;
   undefined1 auStackY_c8 [32];
   undefined1 local_88 [16];
   undefined1 local_78 [8];
@@ -2975,29 +2982,29 @@ void __cdecl Scr_GetModifierLocationBetween(scrContext_t *param_1,scr_entref_t p
   local_88._8_4_ = -2;
   local_88._12_4_ = 0xffffffff;
   local_28 = (void *)(__security_cookie ^ (ulonglong)auStackY_c8);
-  pgVar5 = GetEntity(param_2);
-  if (pgVar5->client == (gclient_s *)0x0) {
-    pAVar8 = Nav_GetNavigator(pgVar5);
-    if (pAVar8 == (AINavigator *)0x0) {
-      Scr_Error(COM_ERR_1532,param_1,
+  pEnt = GetEntity(entref);
+  if (pEnt->client == (gclient_s *)0x0) {
+    pNav = Nav_GetNavigator(pEnt);
+    if (pNav == (AINavigator *)0x0) {
+      Scr_Error(COM_ERR_1532,scrContext,
                 "Unsupported ent type.  Currently supporting player, actor, scripted agents, and bot."
                );
     }
-    Nav_GetLayer(pAVar8);
-    pvVar7 = (vec3_t *)pAVar8->m_pSpace;
+    Nav_GetLayer(pNav);
+    startPos = (vec3_t *)pNav->m_pSpace;
   }
   else {
-    pnVar6 = Nav_FindRepulsorByEntNum((int)(pgVar5->s).number);
-    if (pnVar6 == (nav_repulsor_s *)0x0) {
-      pvVar7 = (vec3_t *)Nav_GetDefaultSpace();
+    pnVar4 = Nav_FindRepulsorByEntNum((int)(pEnt->s).number);
+    if (pnVar4 == (nav_repulsor_s *)0x0) {
+      startPos = (vec3_t *)Nav_GetDefaultSpace();
     }
     else {
-      pvVar7 = (vec3_t *)pnVar6->pSpace;
+      startPos = (vec3_t *)pnVar4->pSpace;
     }
   }
-  Scr_GetVector(param_1,0,&local_38);
-  Scr_GetVector(param_1,1,&local_48);
-  Nav_FindPath((nav_space_s *)local_88,pvVar7,&local_38,(uint)&local_48);
+  Scr_GetVector(scrContext,0,&local_38);
+  Scr_GetVector(scrContext,1,&local_48);
+  Nav_FindPath((nav_space_s *)local_88,startPos,&local_38,(uint)&local_48);
   bVar1 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_88);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3006,25 +3013,25 @@ void __cdecl Scr_GetModifierLocationBetween(scrContext_t *param_1,scr_entref_t p
   }
   iVar2 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_88);
   if (iVar2 != 0) {
-    uVar4 = 0xffffffff;
-    fVar10 = 0.0;
-    uVar3 = Scr_GetNumParam(param_1);
+    flags = 0xffffffff;
+    minCheckDist = 0.0;
+    uVar3 = Scr_GetNumParam(scrContext);
     if (2 < uVar3) {
-      pcVar9 = Scr_GetString(param_1,2);
-      uVar4 = NAV_GetModifierFlagsFromString(pcVar9);
+      flagString = Scr_GetString(scrContext,2);
+      flags = NAV_GetModifierFlagsFromString(flagString);
     }
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (3 < uVar3) {
-      fVar10 = Scr_GetFloat(param_1,3);
+      minCheckDist = Scr_GetFloat(scrContext,3);
     }
     bVar1 = Nav_GetModifierLocationOnPath
-                      ((PolylinePathRCPtr *)local_88,uVar4,0,fVar10,3.4028235e+38,&local_68,
+                      ((PolylinePathRCPtr *)local_88,flags,0,minCheckDist,3.4028235e+38,&local_68,
                        (vec3_t *)(local_88 + 0x10));
     if (bVar1) {
       local_58 = ((float)local_78._0_4_ + local_68.v[0]) * 0.5;
       local_54 = ((float)local_78._4_4_ + local_68.v[1]) * 0.5;
       local_50 = (local_70 + local_68.v[2]) * 0.5;
-      Scr_AddVector(param_1,&local_58);
+      Scr_AddVector(scrContext,&local_58);
     }
   }
   bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_88);
@@ -3056,18 +3063,18 @@ void __cdecl Scr_GetModifierLocationBetween(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetModifierLocationOnPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetModifierLocationOnPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  gentity_s *pgVar4;
-  AINavigator *pAVar5;
-  char *pcVar6;
+  uint flags;
+  gentity_s *pEnt;
+  AINavigator *pAVar3;
+  char *pcVar4;
   AINavigator2D *this;
   undefined1 extraout_var [60];
-  undefined1 auVar8 [64];
+  undefined1 auVar5 [64];
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -3075,43 +3082,43 @@ void __cdecl Scr_GetModifierLocationOnPath(scrContext_t *param_1,scr_entref_t pa
   float local_44;
   float local_40;
   ulonglong local_38;
-  float fVar7;
+  float checkDist;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar2 = Scr_GetNumParam(param_1);
-  pgVar4 = GetEntity(param_2);
-  if (pgVar4 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_1533,param_1,"GetModifierLocationOnPath: invalid entity.");
+  uVar2 = Scr_GetNumParam(scrContext);
+  pEnt = GetEntity(entref);
+  if (pEnt == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_1533,scrContext,"GetModifierLocationOnPath: invalid entity.");
   }
-  pAVar5 = Nav_GetNavigator(pgVar4);
-  if (pAVar5 == (AINavigator *)0x0) {
-    pcVar6 = va("GetModifierLocationOnPath: Entity %d does not have a navigator.");
-    Scr_Error(COM_ERR_1534,param_1,pcVar6);
+  pAVar3 = Nav_GetNavigator(pEnt);
+  if (pAVar3 == (AINavigator *)0x0) {
+    pcVar4 = va("GetModifierLocationOnPath: Entity %d does not have a navigator.");
+    Scr_Error(COM_ERR_1534,scrContext,pcVar4);
   }
-  this = (AINavigator2D *)(**(code **)(pAVar5->_padding_ + 0x250))(pAVar5);
+  this = (AINavigator2D *)(**(code **)(pAVar3->_padding_ + 0x250))(pAVar3);
   if (this == (AINavigator2D *)0x0) {
-    pcVar6 = va("GetModifierLocationOnPath: Entity %d does not have a 2D navigator.");
-    Scr_Error(COM_ERR_1535,param_1,pcVar6);
+    pcVar4 = va("GetModifierLocationOnPath: Entity %d does not have a 2D navigator.");
+    Scr_Error(COM_ERR_1535,scrContext,pcVar4);
   }
-  uVar3 = 0xffffffff;
-  auVar8 = ZEXT464(0x7f7fffff);
-  fVar7 = 3.4028235e+38;
+  flags = 0xffffffff;
+  auVar5 = ZEXT464(0x7f7fffff);
+  checkDist = 3.4028235e+38;
   if (uVar2 != 1) {
     if (uVar2 != 2) goto LAB_140d72572;
-    auVar8._0_4_ = Scr_GetFloat(param_1,1);
-    auVar8._4_60_ = extraout_var;
-    auVar8 = ZEXT1664(auVar8._0_16_);
+    auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+    auVar5._4_60_ = extraout_var;
+    auVar5 = ZEXT1664(auVar5._0_16_);
   }
-  pcVar6 = Scr_GetString(param_1,0);
-  uVar3 = NAV_GetModifierFlagsFromString(pcVar6);
-  fVar7 = auVar8._0_4_;
+  pcVar4 = Scr_GetString(scrContext,0);
+  flags = NAV_GetModifierFlagsFromString(pcVar4);
+  checkDist = auVar5._0_4_;
 LAB_140d72572:
-  bVar1 = AINavigator2D::GetModifierLocationOnEntPath(this,uVar3,fVar7,&local_58,&local_68);
+  bVar1 = AINavigator2D::GetModifierLocationOnEntPath(this,flags,checkDist,&local_58,&local_68);
   if (bVar1) {
     local_48 = (local_58.v[0] + local_68.v[0]) * 0.5;
     local_44 = (local_68.v[1] + local_58.v[1]) * 0.5;
     local_40 = (local_68.v[2] + local_58.v[2]) * 0.5;
-    Scr_AddVector(param_1,&local_48);
+    Scr_AddVector(scrContext,&local_48);
   }
   return;
 }
@@ -3119,21 +3126,21 @@ LAB_140d72572:
 
 // 140D6F700  NAV_GetModifierFlagsFromString  (game/nav_scr.cpp:1915)
 
-uint __cdecl NAV_GetModifierFlagsFromString(char *param_1)
+uint __cdecl NAV_GetModifierFlagsFromString(char *flagString)
 
 {
   int iVar1;
   
-  if (param_1 != (char *)0x0) {
-    iVar1 = I_stricmp(param_1,"door");
+  if (flagString != (char *)0x0) {
+    iVar1 = I_stricmp(flagString,"door");
     if (iVar1 == 0) {
       return 0x10000000;
     }
-    iVar1 = I_stricmp(param_1,"prone");
+    iVar1 = I_stricmp(flagString,"prone");
     if (iVar1 == 0) {
       return 0x40000000;
     }
-    iVar1 = I_stricmp(param_1,"crouch");
+    iVar1 = I_stricmp(flagString,"crouch");
     if (iVar1 == 0) {
       return 0x20000000;
     }
@@ -3152,32 +3159,32 @@ uint __cdecl NAV_GetModifierFlagsFromString(char *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CreateNavModifier(scrContext_t *param_1)
+void __cdecl Scr_CreateNavModifier(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
+  scr_string_t name;
+  scr_string_t key;
   int local_res10 [2];
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  if (sVar2 == 0) {
-    Scr_Error(COM_ERR_1536,param_1,"CreateNavModifier: invalid name.");
+  name = Scr_GetConstString(scrContext,0);
+  if (name == 0) {
+    Scr_Error(COM_ERR_1536,scrContext,"CreateNavModifier: invalid name.");
   }
-  sVar3 = Scr_GetConstString(param_1,1);
-  if ((((sVar3 != scr_const.target) && (sVar3 != scr_const.targetname)) &&
-      (sVar3 != scr_const.script_linkname)) && (sVar3 != scr_const.script_noteworthy)) {
-    Scr_Error(COM_ERR_1537,param_1,
+  key = Scr_GetConstString(scrContext,1);
+  if ((((key != scr_const.target) && (key != scr_const.targetname)) &&
+      (key != scr_const.script_linkname)) && (key != scr_const.script_noteworthy)) {
+    Scr_Error(COM_ERR_1537,scrContext,
               "CreateNavModifier: invalid key provided.  Must be target, targetname, script_linkname, or script_noteworthy"
              );
   }
-  bVar1 = Nav_CreateModifierByName(sVar3,sVar2,local_res10);
+  bVar1 = Nav_CreateModifierByName(key,name,local_res10);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1538,param_1,
+    Scr_Error(COM_ERR_1538,scrContext,
               "CreateNavModifier: creation failed for some reason.  Possible causes: no modifier found by that name, no modifier found that was marked NOT_ON_LOAD."
              );
   }
-  Scr_AddInt(param_1,local_res10[0]);
+  Scr_AddInt(scrContext,local_res10[0]);
   return;
 }
 
@@ -3206,28 +3213,28 @@ void __cdecl Scr_CreateNavModifier(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetNavPosition(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetNavPosition(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  gentity_s *pgVar1;
-  AINavigator *pAVar2;
-  char *pcVar3;
+  gentity_s *pEnt;
+  AINavigator *pNav;
+  char *error;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pgVar1 = GetEntity(param_2);
-  if (pgVar1 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_1539,param_1,"GetNavPosition: invalid entity.");
+  pEnt = GetEntity(entref);
+  if (pEnt == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_1539,scrContext,"GetNavPosition: invalid entity.");
   }
-  pAVar2 = Nav_GetNavigator(pgVar1);
-  if (pAVar2 == (AINavigator *)0x0) {
-    pcVar3 = va("GetNavPosition: Entity %d does not have a navigator.");
-    Scr_Error(COM_ERR_1540,param_1,pcVar3);
+  pNav = Nav_GetNavigator(pEnt);
+  if (pNav == (AINavigator *)0x0) {
+    error = va("GetNavPosition: Entity %d does not have a navigator.");
+    Scr_Error(COM_ERR_1540,scrContext,error);
   }
-  Nav_GetPos(pAVar2,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  Nav_GetPos(pNav,&local_28);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -3241,13 +3248,13 @@ void __cdecl Scr_GetNavPosition(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AreAnyNavVolumesLoaded(scrContext_t *param_1)
+void __cdecl Scr_AreAnyNavVolumesLoaded(scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = Nav_AnyVolumesLoaded();
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -3261,7 +3268,7 @@ void __cdecl Scr_AreAnyNavVolumesLoaded(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_IsNavMeshLoaded(scrContext_t *param_1)
+void __cdecl Scr_IsNavMeshLoaded(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3270,11 +3277,11 @@ void __cdecl Scr_IsNavMeshLoaded(scrContext_t *param_1)
   if (!bVar1) {
     bVar1 = Nav_MeshWillBeLoaded();
     if (!bVar1) {
-      Scr_AddBool(param_1,0);
+      Scr_AddBool(scrContext,0);
       return;
     }
   }
-  Scr_AddBool(param_1,1);
+  Scr_AddBool(scrContext,1);
   return;
 }
 

@@ -6,14 +6,14 @@
 
 bdLoginTaskAuthenticate * __thiscall
 bdLoginTaskAuthenticate::bdLoginTaskAuthenticate
-          (bdLoginTaskAuthenticate *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskAuthenticate *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_authStatusCode = UNINITIALIZED;
   this->m_httpStatus = BD_UNINITIALIZED;
   this->m_httpAuthRequest = (char *)0x0;
@@ -62,7 +62,7 @@ void __thiscall bdLoginTaskAuthenticate::~bdLoginTaskAuthenticate(bdLoginTaskAut
 
 bool __thiscall
 bdLoginTaskAuthenticate::createPlatformDataJson
-          (bdLoginTaskAuthenticate *this,bdJSONSerializer *param_1,uint param_2)
+          (bdLoginTaskAuthenticate *this,bdJSONSerializer *platformDataJson,uint titleVersion)
 
 {
   bool bVar1;
@@ -71,7 +71,7 @@ bdLoginTaskAuthenticate::createPlatformDataJson
   char *pcVar4;
   
   this->m_ok = true;
-  bVar1 = bdJSONSerializer::writeUInt64(param_1,"version",(ulonglong)param_2,true);
+  bVar1 = bdJSONSerializer::writeUInt64(platformDataJson,"version",(ulonglong)titleVersion,true);
   this->m_ok = bVar1;
   pcVar3 = bdLoginResult::getPlatformToken((bdLoginResult *)this->_padding_);
   pcVar4 = memchr(pcVar3,0,1);
@@ -85,14 +85,14 @@ LAB_1437030d5:
   }
   else {
     pcVar3 = bdLoginResult::getPlatformToken((bdLoginResult *)this->_padding_);
-    bVar1 = bdJSONSerializer::writeString(param_1,"token",pcVar3);
+    bVar1 = bdJSONSerializer::writeString(platformDataJson,"token",pcVar3);
     if (!bVar1) goto LAB_1437030d5;
     cVar2 = true;
   }
   this->m_ok = (bool)cVar2;
 LAB_1437030dd:
   if (cVar2 != '\0') {
-    bVar1 = bdJSONSerializer::writeBoolean(param_1,"extended_data",true);
+    bVar1 = bdJSONSerializer::writeBoolean(platformDataJson,"extended_data",true);
     if (bVar1) {
       this->m_ok = true;
       return true;
@@ -109,8 +109,7 @@ LAB_1437030dd:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-bdLoginUtils::getAuthAddress
-          (char (*param_1) [1024],bdEnvironment *param_2,char *param_3,char *param_4)
+bdLoginUtils::getAuthAddress(char (*url) [1024],bdEnvironment *env,char *region,char *gameID)
 
 {
   undefined4 uVar1;
@@ -128,9 +127,9 @@ bdLoginUtils::getAuthAddress
   longlong lVar8;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_488;
-  uVar6 = (byte)*param_3 - 99;
-  if ((uVar6 == 0) && (uVar6 = (byte)param_3[1] - 0x6e, uVar6 == 0)) {
-    uVar6 = (uint)(byte)param_3[2];
+  uVar6 = (byte)*region - 99;
+  if ((uVar6 == 0) && (uVar6 = (byte)region[1] - 0x6e, uVar6 == 0)) {
+    uVar6 = (uint)(byte)region[2];
   }
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -158,7 +157,7 @@ bdLoginUtils::getAuthAddress
     _Size = uVar2;
   }
   memcpy(local_448,pcVar5,_Size);
-  uVar1 = *(undefined4 *)param_2;
+  uVar1 = *(undefined4 *)env;
   local_448[_Size] = '\0';
   if ((uVar1 != BD_ENVIRONMENT_DEV) && (uVar1 != BD_ENVIRONMENT_CERT)) {
     if (uVar1 != BD_ENVIRONMENT_PROD) {
@@ -167,7 +166,7 @@ bdLoginUtils::getAuthAddress
                    ,"bdLoginUtils::getAuthAddress",99,"Unknown environment (%u): Returning False");
       return false;
     }
-    if ((param_4 != (char *)0x0) && (uVar4 = bdStrlen(param_4), uVar4 != 0)) {
+    if ((gameID != (char *)0x0) && (uVar4 = bdStrlen(gameID), uVar4 != 0)) {
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -178,9 +177,9 @@ bdLoginUtils::getAuthAddress
         lVar8 = lVar7;
       } while (*pcVar5 != '\0');
       if (lVar7 != 0) {
-        bVar9 = (byte)*param_3 < 99;
-        if (((*param_3 == 99) && (bVar9 = (byte)param_3[1] < 0x6e, param_3[1] == 0x6e)) &&
-           (bVar9 = false, param_3[2] == '\0')) {
+        bVar9 = (byte)*region < 99;
+        if (((*region == 99) && (bVar9 = (byte)region[1] < 0x6e, region[1] == 0x6e)) &&
+           (bVar9 = false, region[2] == '\0')) {
           uVar6 = 0;
         }
         else {
@@ -190,12 +189,12 @@ bdLoginUtils::getAuthAddress
         if (uVar6 != 0) {
           pcVar5 = "%s-%s-auth3.%s.demonware.net";
         }
-        bdSnprintf(*param_1,0x400,pcVar5);
+        bdSnprintf(*url,0x400,pcVar5);
         return true;
       }
     }
   }
-  bdSnprintf(*param_1,0x400,local_448);
+  bdSnprintf(*url,0x400,local_448);
   return true;
 }
 
@@ -235,7 +234,7 @@ void __thiscall bdLoginTaskAuthenticate::resetHttpInterface(bdLoginTaskAuthentic
 
 // 143703170  createTaskBuff  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskauthenticate.cpp:149)
 
-bool __thiscall bdLoginTaskAuthenticate::createTaskBuff(bdLoginTaskAuthenticate *this,uint param_1)
+bool __thiscall bdLoginTaskAuthenticate::createTaskBuff(bdLoginTaskAuthenticate *this,uint size)
 
 {
   char *pcVar1;
@@ -244,8 +243,8 @@ bool __thiscall bdLoginTaskAuthenticate::createTaskBuff(bdLoginTaskAuthenticate 
     bdMemory::deallocate(this->m_httpAuthRequest);
     this->m_httpAuthRequest = (char *)0x0;
   }
-  this->m_httpAuthRequestLength = param_1;
-  pcVar1 = bdMemory::allocate((ulonglong)param_1);
+  this->m_httpAuthRequestLength = size;
+  pcVar1 = bdMemory::allocate((ulonglong)size);
   this->m_httpAuthRequest = pcVar1;
   return pcVar1 != (char *)0x0;
 }
@@ -255,16 +254,16 @@ bool __thiscall bdLoginTaskAuthenticate::createTaskBuff(bdLoginTaskAuthenticate 
 
 void __thiscall
 bdLoginTaskAuthenticate::updateAuthStatus
-          (bdLoginTaskAuthenticate *this,char *param_1,AuthStatusCode *param_2)
+          (bdLoginTaskAuthenticate *this,char *messageInfo,AuthStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                  ,"bdLoginTaskAuthenticate::updateAuthStatus",0xa1,
                  "Must provide valid message to update auth task status!");
-  this->m_authStatusCode = *param_2;
-  bdStrlcpy(this->m_authStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 3) {
+  this->m_authStatusCode = *code;
+  bdStrlcpy(this->m_authStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 3) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
@@ -281,7 +280,8 @@ bdLoginTaskAuthenticate::updateAuthStatus
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdLoginTaskAuthenticate::validateResponseSignature(bdLoginTaskAuthenticate *this,bdHTTP *param_1)
+bdLoginTaskAuthenticate::validateResponseSignature
+          (bdLoginTaskAuthenticate *this,bdHTTP *httpInterface)
 
 {
   longlong lVar1;
@@ -299,7 +299,8 @@ bdLoginTaskAuthenticate::validateResponseSignature(bdLoginTaskAuthenticate *this
   local_18 = __security_cookie ^ (ulonglong)auStackY_328;
   memset(local_178,0,0x159);
   memset(local_278,0,0x100);
-  bVar2 = (bool)(**(code **)(param_1->_padding_ + 0x20))(param_1,"X-Signature",local_178,0x159);
+  bVar2 = (bool)(**(code **)(httpInterface->_padding_ + 0x20))
+                          (httpInterface,"X-Signature",local_178,0x159);
   this->m_ok = bVar2;
   if (bVar2 == false) goto LAB_143705557;
   bdHandleAssert(true,"s != BD_NULL",
@@ -358,7 +359,7 @@ LAB_143705557:
 
 bool __thiscall
 bdLoginTaskAuthenticate::processPlatformData
-          (bdLoginTaskAuthenticate *this,bdJSONDeserializer *param_1)
+          (bdLoginTaskAuthenticate *this,bdJSONDeserializer *responseJSON)
 
 {
   longlong lVar1;
@@ -378,9 +379,9 @@ bdLoginTaskAuthenticate::processPlatformData
   bdJSONDeserializer::bdJSONDeserializer(&local_2458);
   memset(local_1418,0,0x1400);
   memset(local_2428,0,0x1001);
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"extra_data");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"extra_data");
   if (bVar2) {
-    bVar2 = bdJSONDeserializer::getString(param_1,"extra_data",local_1418,0x1400);
+    bVar2 = bdJSONDeserializer::getString(responseJSON,"extra_data",local_1418,0x1400);
     if (!bVar2) goto LAB_143704951;
     bVar2 = bdJSONDeserializer::parse(&local_2458,local_1418);
     if (!bVar2) goto LAB_143704951;
@@ -437,7 +438,7 @@ LAB_1437049fd:
 
 bool __thiscall
 bdLoginTaskAuthenticate::processPlatformClientTicket
-          (bdLoginTaskAuthenticate *this,uint param_1,schar *param_2,uint param_3)
+          (bdLoginTaskAuthenticate *this,uint ivSeed,schar *clientTicketBuffer,uint bufferSize)
 
 {
   return true;
@@ -448,8 +449,8 @@ bdLoginTaskAuthenticate::processPlatformClientTicket
 
 void __thiscall
 bdLoginTaskAuthenticate::buildAuthInfo
-          (bdLoginTaskAuthenticate *this,schar *param_1,ulong64 param_2,ulong64 param_3,
-          char *param_4,char *param_5,bdJSONDeserializer *param_6)
+          (bdLoginTaskAuthenticate *this,schar *clientTicketBuffer,ulong64 ivSeed,ulong64 taskID,
+          char *accountType,char *clientID,bdJSONDeserializer *responseJSON)
 
 {
   longlong lVar1;
@@ -460,21 +461,21 @@ bdLoginTaskAuthenticate::buildAuthInfo
   size_t _Size;
   void *_Dst;
   AuthStatusCode local_res8 [2];
-  uint uVar6;
-  char *pcVar7;
+  uint line;
+  char *format;
   ulonglong uVar5;
   
-  bdAuthTicket::deserialize((bdAuthTicket *)(this->_padding_ + 0x7220),param_1);
+  bdAuthTicket::deserialize((bdAuthTicket *)(this->_padding_ + 0x7220),clientTicketBuffer);
   lVar1 = this->_padding_;
   if (*(int *)(lVar1 + 0x7220) == -0x10425222) {
     *(undefined8 *)(lVar1 + 0x1b08) = *(undefined8 *)(lVar1 + 0x7288);
     *(undefined8 *)(lVar1 + 0x1b10) = *(undefined8 *)(lVar1 + 0x7290);
     *(undefined8 *)(lVar1 + 0x1b18) = *(undefined8 *)(lVar1 + 0x7298);
     *(undefined4 *)this->_padding_ = ((undefined4 *)this->_padding_)[0x1c8a];
-    *(int *)(this->_padding_ + 0x1a84) = (int)param_2;
+    *(int *)(this->_padding_ + 0x1a84) = (int)ivSeed;
     *(undefined8 *)(this->_padding_ + 0x1b90) = *(undefined8 *)(this->_padding_ + 0x7240);
     bdStrlcpy((char *)(this->_padding_ + 0x1ba8),(char *)(this->_padding_ + 0x7248),0x40);
-    bdStrlcpy((char *)(this->_padding_ + 0x1b80),param_4,10);
+    bdStrlcpy((char *)(this->_padding_ + 0x1b80),accountType,10);
     if ((*(int *)this->_padding_ == 0x14bf) &&
        (bVar2 = bdLoginConfig::getEnvironment((bdLoginConfig *)this->_padding_),
        (int)CONCAT71(extraout_var,bVar2) == 0)) {
@@ -498,9 +499,9 @@ bdLoginTaskAuthenticate::buildAuthInfo
       }
     }
     else {
-      bdStrlcpy((char *)(this->_padding_ + 0x1b20),param_5,0x40);
+      bdStrlcpy((char *)(this->_padding_ + 0x1b20),clientID,0x40);
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_6,"identity");
+    bVar3 = bdJSONDeserializer::hasKey(responseJSON,"identity");
     *(bool *)(this->_padding_ + 0x72a8) = bVar3;
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
@@ -517,7 +518,7 @@ bdLoginTaskAuthenticate::buildAuthInfo
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                ,"bdLoginTaskAuthenticate::buildAuthInfo",0x15b,"Auth ticket magic number mismatch");
-  if ((param_3 - 0xb & 0xfffffffffffffffd) == 0) {
+  if ((taskID - 0xb & 0xfffffffffffffffd) == 0) {
     bdHandleAssert(true,"(messageInfo != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                    ,"bdLoginTaskAuthenticate::updateAuthStatus",0xa1,
@@ -529,8 +530,8 @@ bdLoginTaskAuthenticate::buildAuthInfo
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                  ,"bdLoginTaskAuthenticate::updateAuthStatus",0xa9,
                  "Task finished after %2.1f seconds");
-    pcVar7 = "Incorrect auth password";
-    uVar6 = 0x160;
+    format = "Incorrect auth password";
+    line = 0x160;
   }
   else {
     bdHandleAssert(true,"(messageInfo != BD_NULL)",
@@ -544,12 +545,12 @@ bdLoginTaskAuthenticate::buildAuthInfo
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                  ,"bdLoginTaskAuthenticate::updateAuthStatus",0xa9,
                  "Task finished after %2.1f seconds");
-    pcVar7 = "Auth ticket decryption error";
-    uVar6 = 0x165;
+    format = "Auth ticket decryption error";
+    line = 0x165;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
-               ,"bdLoginTaskAuthenticate::buildAuthInfo",uVar6,pcVar7);
+               ,"bdLoginTaskAuthenticate::buildAuthInfo",line,format);
   return;
 }
 
@@ -562,7 +563,7 @@ bdLoginTaskAuthenticate::buildAuthInfo
 
 void __thiscall
 bdLoginTaskAuthenticate::processAuthJSON
-          (bdLoginTaskAuthenticate *this,schar *param_1,bdJSONDeserializer *param_2)
+          (bdLoginTaskAuthenticate *this,schar *clientTicketBuffer,bdJSONDeserializer *responseJSON)
 
 {
   bdHTTP *pbVar1;
@@ -573,8 +574,8 @@ bdLoginTaskAuthenticate::processAuthJSON
   longlong lVar6;
   longlong lVar7;
   char cVar8;
-  bdLobbyErrorCode bVar9;
-  longlong lVar10;
+  bdLobbyErrorCode code;
+  longlong lVar9;
   undefined1 auStackY_578 [32];
   AuthStatusCode local_528;
   uchar local_524 [4];
@@ -589,7 +590,7 @@ bdLoginTaskAuthenticate::processAuthJSON
   uchar local_2a8 [256];
   char local_1a8 [352];
   ulonglong local_48;
-  longlong lVar11;
+  longlong lVar10;
   
   local_508[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_578;
@@ -673,15 +674,15 @@ bdLoginTaskAuthenticate::processAuthJSON
   local_498[8] = '\0';
   local_498[9] = '\0';
   local_524[0] = '\0';
-  local_510 = param_1;
-  bVar2 = bdJSONDeserializer::getUInt64(param_2,"auth_task",&local_520);
+  local_510 = clientTicketBuffer;
+  bVar2 = bdJSONDeserializer::getUInt64(responseJSON,"auth_task",&local_520);
   this->m_ok = bVar2;
-  bVar2 = bdJSONDeserializer::hasKey(param_2,"loginqueue_enabled");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"loginqueue_enabled");
   if (bVar2) {
     if ((this->m_ok == false) ||
        (bVar2 = bdJSONDeserializer::getBoolean
-                          (param_2,"loginqueue_enabled",(bool *)(this->_padding_ + 0x832e)), !bVar2)
-       ) {
+                          (responseJSON,"loginqueue_enabled",(bool *)(this->_padding_ + 0x832e)),
+       !bVar2)) {
       bVar2 = false;
     }
     else {
@@ -760,7 +761,7 @@ LAB_14370371d:
   }
   *(int *)(this->_padding_ + 0x8328) = (int)local_520;
   if ((this->m_ok == false) ||
-     (bVar2 = bdJSONDeserializer::getUInt64(param_2,"code",&local_518), !bVar2)) {
+     (bVar2 = bdJSONDeserializer::getUInt64(responseJSON,"code",&local_518), !bVar2)) {
     bVar2 = false;
   }
   else {
@@ -787,13 +788,13 @@ LAB_14370371d:
     return;
   }
   if (local_518 != 700) {
-    bVar9 = (bdLobbyErrorCode)local_518;
-    bdLobbyErrorCodeToString(bVar9);
+    code = (bdLobbyErrorCode)local_518;
+    bdLobbyErrorCodeToString(code);
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                  ,"bdLoginTaskAuthenticate::processInvalidAuthReply",0x238,
                  "Auth task returned with error code [%llu][%s]");
-    bdLobbyErrorCodeToString(bVar9);
+    bdLobbyErrorCodeToString(code);
     bdSnprintf(this->m_authStatusMessage,0x400,"Auth task returned with error code: [%llu][%s]");
     if ((uVar5 == 0x2bf) || (local_528 = FAILED, uVar5 == 0x30d)) {
       local_528 = CRITICAL;
@@ -813,9 +814,9 @@ LAB_14370371d:
   lVar6 = -1;
   do {
     lVar7 = lVar6 + 1;
-    lVar11 = lVar6 + 1;
+    lVar10 = lVar6 + 1;
     lVar6 = lVar7;
-  } while (local_1a8[lVar11] != '\0');
+  } while (local_1a8[lVar10] != '\0');
   bdBase64::decode(local_1a8,(uint)lVar7,(schar *)local_2a8,0x100);
   bdRSAKey::bdRSAKey(&local_4f8);
   if ((this->m_ok == false) ||
@@ -858,14 +859,14 @@ LAB_143703975:
     updateAuthStatus(this,"Auth signature error",&local_528);
   }
   else {
-    bVar2 = bdJSONDeserializer::getUInt64(param_2,"iv_seed",local_508);
+    bVar2 = bdJSONDeserializer::getUInt64(responseJSON,"iv_seed",local_508);
     this->m_ok = bVar2;
-    bVar2 = bdJSONDeserializer::hasKey(param_2,"crossplay_enabled");
+    bVar2 = bdJSONDeserializer::hasKey(responseJSON,"crossplay_enabled");
     if (bVar2) {
       if ((this->m_ok == false) ||
          (bVar2 = bdJSONDeserializer::getBoolean
-                            (param_2,"crossplay_enabled",(bool *)(this->_padding_ + 0x832c)), !bVar2
-         )) {
+                            (responseJSON,"crossplay_enabled",(bool *)(this->_padding_ + 0x832c)),
+         !bVar2)) {
         bVar2 = false;
       }
       else {
@@ -873,10 +874,10 @@ LAB_143703975:
       }
       this->m_ok = bVar2;
     }
-    bVar2 = bdJSONDeserializer::hasKey(param_2,"client_id");
+    bVar2 = bdJSONDeserializer::hasKey(responseJSON,"client_id");
     if (bVar2) {
       if ((this->m_ok == false) ||
-         (bVar2 = bdJSONDeserializer::getString(param_2,"client_id",local_488,0x40), !bVar2)) {
+         (bVar2 = bdJSONDeserializer::getString(responseJSON,"client_id",local_488,0x40), !bVar2)) {
         bVar2 = false;
       }
       else {
@@ -884,10 +885,11 @@ LAB_143703975:
       }
       this->m_ok = bVar2;
     }
-    bVar2 = bdJSONDeserializer::hasKey(param_2,"account_type");
+    bVar2 = bdJSONDeserializer::hasKey(responseJSON,"account_type");
     if (bVar2) {
       if ((this->m_ok == false) ||
-         (bVar2 = bdJSONDeserializer::getString(param_2,"account_type",local_498,10), !bVar2)) {
+         (bVar2 = bdJSONDeserializer::getString(responseJSON,"account_type",local_498,10), !bVar2))
+      {
         bVar2 = false;
       }
       else {
@@ -895,10 +897,10 @@ LAB_143703975:
       }
       this->m_ok = bVar2;
     }
-    bVar2 = bdJSONDeserializer::hasKey(param_2,"queue_id");
+    bVar2 = bdJSONDeserializer::hasKey(responseJSON,"queue_id");
     if (bVar2) {
       if ((this->m_ok == false) ||
-         (bVar2 = bdJSONDeserializer::getUByte8(param_2,"queue_id",local_524), !bVar2)) {
+         (bVar2 = bdJSONDeserializer::getUByte8(responseJSON,"queue_id",local_524), !bVar2)) {
         bVar2 = false;
       }
       else {
@@ -907,12 +909,12 @@ LAB_143703975:
       this->m_ok = bVar2;
       bdLoginResult::setLoginQueueID((bdLoginResult *)this->_padding_,local_524[0]);
     }
-    bVar2 = bdJSONDeserializer::hasKey(param_2,"service_level");
+    bVar2 = bdJSONDeserializer::hasKey(responseJSON,"service_level");
     if (bVar2) {
       if ((this->m_ok == false) ||
          (bVar2 = bdJSONDeserializer::getString
-                            (param_2,"service_level",(char *)(this->_padding_ + 0xab10),5), !bVar2))
-      {
+                            (responseJSON,"service_level",(char *)(this->_padding_ + 0xab10),5),
+         !bVar2)) {
         cVar8 = '\0';
         this->m_ok = false;
       }
@@ -926,8 +928,8 @@ LAB_143703975:
     }
     memset(local_488 + 0x40,0,0xcd);
     if ((cVar8 == '\0') ||
-       (bVar2 = bdJSONDeserializer::getString(param_2,"client_ticket",local_488 + 0x40,0xcd), !bVar2
-       )) {
+       (bVar2 = bdJSONDeserializer::getString(responseJSON,"client_ticket",local_488 + 0x40,0xcd),
+       !bVar2)) {
       bVar2 = false;
     }
     else {
@@ -941,11 +943,11 @@ LAB_143703975:
       lVar6 = -1;
       do {
         lVar7 = lVar6 + 1;
-        lVar11 = lVar6 + 0x41;
+        lVar10 = lVar6 + 0x41;
         lVar6 = lVar7;
-      } while (local_488[lVar11] != '\0');
-      uVar4 = bdBase64::decode(local_488 + 0x40,(uint)lVar7,param_1,0x80);
-      param_1 = local_510;
+      } while (local_488[lVar10] != '\0');
+      uVar4 = bdBase64::decode(local_488 + 0x40,(uint)lVar7,clientTicketBuffer,0x80);
+      clientTicketBuffer = local_510;
       if (uVar4 != 0x80) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
@@ -955,12 +957,13 @@ LAB_143703975:
         local_528 = FAILED;
         updateAuthStatus(this,this->m_authStatusMessage,&local_528);
         this->m_ok = false;
-        param_1 = local_510;
+        clientTicketBuffer = local_510;
       }
     }
     memset(local_378,0,0xcd);
     if ((this->m_ok == false) ||
-       (bVar2 = bdJSONDeserializer::getString(param_2,"server_ticket",local_378,0xcd), !bVar2)) {
+       (bVar2 = bdJSONDeserializer::getString(responseJSON,"server_ticket",local_378,0xcd), !bVar2))
+    {
       bVar2 = false;
     }
     else {
@@ -972,13 +975,13 @@ LAB_143703975:
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
-      lVar11 = -1;
+      lVar10 = -1;
       do {
-        lVar10 = lVar11 + 1;
-        lVar7 = lVar11 + 1;
-        lVar11 = lVar10;
+        lVar9 = lVar10 + 1;
+        lVar7 = lVar10 + 1;
+        lVar10 = lVar9;
       } while (local_378[lVar7] != '\0');
-      uVar4 = bdBase64::decode(local_378,(uint)lVar10,(schar *)(lVar6 + 0x1a88),0x80);
+      uVar4 = bdBase64::decode(local_378,(uint)lVar9,(schar *)(lVar6 + 0x1a88),0x80);
       if (uVar4 != 0x80) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
@@ -989,7 +992,7 @@ LAB_143703975:
         this->m_ok = false;
       }
     }
-    if ((this->m_ok == false) || (bVar2 = processPlatformData(this,param_2), !bVar2)) {
+    if ((this->m_ok == false) || (bVar2 = processPlatformData(this,responseJSON), !bVar2)) {
       bVar2 = false;
     }
     else {
@@ -1000,7 +1003,8 @@ LAB_143703975:
     this->m_ok = bVar2;
     this->m_ok = bVar2;
     if (bVar2) {
-      buildAuthInfo(this,param_1,local_508[0],local_520,local_498,local_488,param_2);
+      buildAuthInfo(this,clientTicketBuffer,local_508[0],local_520,local_498,local_488,responseJSON)
+      ;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
@@ -1023,9 +1027,9 @@ LAB_143703975:
 void __thiscall bdLoginTaskAuthenticate::processAuthReply(bdLoginTaskAuthenticate *this)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  int iVar3;
+  char *buf;
+  bool bVar1;
+  int iVar2;
   undefined1 auStackY_158 [32];
   AuthStatusCode local_118 [2];
   bdJSONDeserializer local_110;
@@ -1035,12 +1039,12 @@ void __thiscall bdLoginTaskAuthenticate::processAuthReply(bdLoginTaskAuthenticat
   
   local_f0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
-  iVar3 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-  if (iVar3 == 200) {
+  iVar2 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
+  if (iVar2 == 200) {
     memset(local_e8,0,0xcc);
     bdJSONDeserializer::bdJSONDeserializer(&local_110);
-    bVar2 = bdJSONDeserializer::parse(&local_110,this->m_httpAuthReply);
-    if ((bVar2) && (bVar2 = bdJSONDeserializer::isObject(&local_110), bVar2)) {
+    bVar1 = bdJSONDeserializer::parse(&local_110,this->m_httpAuthReply);
+    if ((bVar1) && (bVar1 = bdJSONDeserializer::isObject(&local_110), bVar1)) {
       processAuthJSON(this,local_e8,&local_110);
     }
     else {
@@ -1063,13 +1067,13 @@ void __thiscall bdLoginTaskAuthenticate::processAuthReply(bdLoginTaskAuthenticat
     bdJSONDeserializer::~bdJSONDeserializer(&local_110);
     return;
   }
-  pcVar1 = this->m_authStatusMessage;
-  bdSnprintf(pcVar1,0x400,"Auth task failed with HTTP code [%u]");
+  buf = this->m_authStatusMessage;
+  bdSnprintf(buf,0x400,"Auth task failed with HTTP code [%u]");
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
-               ,"bdLoginTaskAuthenticate::processAuthReply",0x231,pcVar1);
+               ,"bdLoginTaskAuthenticate::processAuthReply",0x231,buf);
   local_118[0] = FAILED;
-  updateAuthStatus(this,pcVar1,local_118);
+  updateAuthStatus(this,buf,local_118);
   return;
 }
 
@@ -1079,19 +1083,19 @@ void __thiscall bdLoginTaskAuthenticate::processAuthReply(bdLoginTaskAuthenticat
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginTaskAuthenticate::processInvalidAuthReply(bdLoginTaskAuthenticate *this,ulong64 param_1)
+bdLoginTaskAuthenticate::processInvalidAuthReply(bdLoginTaskAuthenticate *this,ulong64 errorCode)
 
 {
   AuthStatusCode local_res8 [2];
   
-  bdLobbyErrorCodeToString((bdLobbyErrorCode)param_1);
+  bdLobbyErrorCodeToString((bdLobbyErrorCode)errorCode);
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                ,"bdLoginTaskAuthenticate::processInvalidAuthReply",0x238,
                "Auth task returned with error code [%llu][%s]");
-  bdLobbyErrorCodeToString((bdLobbyErrorCode)param_1);
+  bdLobbyErrorCodeToString((bdLobbyErrorCode)errorCode);
   bdSnprintf(this->m_authStatusMessage,0x400,"Auth task returned with error code: [%llu][%s]");
-  if ((param_1 == 0x2bf) || (local_res8[0] = FAILED, param_1 == 0x30d)) {
+  if ((errorCode == 0x2bf) || (local_res8[0] = FAILED, errorCode == 0x30d)) {
     local_res8[0] = CRITICAL;
   }
   updateAuthStatus(this,this->m_authStatusMessage,local_res8);
@@ -1591,8 +1595,8 @@ void __thiscall bdLoginTaskAuthenticate::pump(bdLoginTaskAuthenticate *this)
   bdStatus bVar4;
   char *pcVar5;
   undefined1 auStackY_158 [32];
-  uint uVar6;
-  char *pcVar7;
+  uint line;
+  char *format;
   AuthStatusCode local_118 [2];
   bdJSONDeserializer local_110;
   undefined8 local_f0;
@@ -1637,8 +1641,8 @@ void __thiscall bdLoginTaskAuthenticate::pump(bdLoginTaskAuthenticate *this)
       return;
     }
     pcVar5 = "Auth HTTP request already initialized/in progress";
-    pcVar7 = "Auth HTTP request already initialized/in progress";
-    uVar6 = 0x331;
+    format = "Auth HTTP request already initialized/in progress";
+    line = 0x331;
   }
   else {
     if (AVar1 == AUTHENTICATING) {
@@ -1703,12 +1707,12 @@ void __thiscall bdLoginTaskAuthenticate::pump(bdLoginTaskAuthenticate *this)
       return;
     }
     pcVar5 = "Pumping Authentication task in unexpected state";
-    pcVar7 = "Pumping Authentication task in unexpected state";
-    uVar6 = 0x34f;
+    format = "Pumping Authentication task in unexpected state";
+    line = 0x34f;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
-               ,"bdLoginTaskAuthenticate::pump",uVar6,pcVar7);
+               ,"bdLoginTaskAuthenticate::pump",line,format);
   bdHandleAssert(true,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskauthenticate.cpp"
                  ,"bdLoginTaskAuthenticate::updateAuthStatus",0xa1,

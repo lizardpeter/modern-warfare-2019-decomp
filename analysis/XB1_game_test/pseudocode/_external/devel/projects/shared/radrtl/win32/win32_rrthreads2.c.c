@@ -244,11 +244,11 @@ char * __cdecl limit_thread_name(char *param_1,int param_2,char *param_3)
 void __cdecl rrMutexDestroy23(rrMutex2 *param_1)
 
 {
-  rriMutex2 *lpCriticalSection;
+  rriMutex2 *this;
   
-  lpCriticalSection = param_1->i;
-  DeleteCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
-  lpCriticalSection->type = 0;
+  this = param_1->i;
+  DeleteCriticalSection((LPCRITICAL_SECTION)this);
+  this->type = 0;
   return;
 }
 
@@ -596,12 +596,12 @@ uint __cdecl rrThreadDestroy23(rrThread2 *param_1)
 void __cdecl rrSemaphoreDestroy23(rrSemaphore2 *param_1)
 
 {
-  rriSemaphore2 *lpCriticalSection;
+  rriSemaphore2 *this;
   
-  lpCriticalSection = param_1->i;
-  if ((lpCriticalSection->type & 0xffff0000) == 0x20000) {
-    DeleteCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
-    lpCriticalSection->type = 0;
+  this = param_1->i;
+  if ((this->type & 0xffff0000) == 0x20000) {
+    DeleteCriticalSection((LPCRITICAL_SECTION)this);
+    this->type = 0;
   }
   return;
 }

@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 MantleDebugDrawData_DrawCapsule
-          (BgHandler *param_1,vec3_t *param_2,Bounds *param_3,vec4_t *param_4,int param_5)
+          (BgHandler *handler,vec3_t *origin,Bounds *capsuleBounds,vec4_t *color,int renderDuration)
 
 {
   undefined1 auStackY_88 [32];
@@ -31,15 +31,16 @@ MantleDebugDrawData_DrawCapsule
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  local_48 = param_2->v[0];
-  local_44 = param_2->v[1];
-  local_40 = (param_3->halfSize).v[2] * 2.0 + param_2->v[2];
-  (**(code **)((longlong)*param_1 + 0x160))(param_1,param_2,&local_48,(param_3->halfSize).v[0]);
+  local_48 = origin->v[0];
+  local_44 = origin->v[1];
+  local_40 = (capsuleBounds->halfSize).v[2] * 2.0 + origin->v[2];
+  (**(code **)((longlong)*handler + 0x160))(handler,origin,&local_48,(capsuleBounds->halfSize).v[0])
+  ;
   return;
 }
 
@@ -47,13 +48,13 @@ MantleDebugDrawData_DrawCapsule
 // 140FFC020  Mantle_DebugPrint  (bgame/bg_mantle.cpp:197)
 // global DCONST_DVARINT_mantle_debug 14bb2e980 HighGlobal dvar_t * (8)
 
-void __cdecl Mantle_DebugPrint(uint param_1,char *param_2)
+void __cdecl Mantle_DebugPrint(uint flags,char *msg)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DCONST_DVARINT_mantle_debug;
-  if (param_2 == (char *)0x0) {
+  if (msg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
@@ -64,7 +65,7 @@ void __cdecl Mantle_DebugPrint(uint param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-  if (((pdVar1->current).unsignedInt & param_1) != 0) {
+  if (((pdVar1->current).unsignedInt & flags) != 0) {
     Com_Printf(0x11,"%s\n");
   }
   return;
@@ -75,7 +76,7 @@ void __cdecl Mantle_DebugPrint(uint param_1,char *param_2)
 // global DCONST_DVARINT_mantle_debug 14bb2e980 HighGlobal dvar_t * (8)
 
 void __cdecl
-Mantle_DebugLine(BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,int param_5)
+Mantle_DebugLine(BgHandler *pmoveHandler,vec3_t *startPos,vec3_t *endPos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -94,8 +95,8 @@ Mantle_DebugLine(BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *para
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
   if (((pdVar1->current).color[0] & 4) != 0) {
-    (**(code **)((longlong)*param_1 + 0x120))
-              (param_1,param_2,param_3,param_4,(ulonglong)uVar2 << 0x20,CONCAT44(uVar3,param_5));
+    (**(code **)((longlong)*pmoveHandler + 0x120))
+              (pmoveHandler,startPos,endPos,color,(ulonglong)uVar2 << 0x20,CONCAT44(uVar3,time));
   }
   return;
 }
@@ -104,7 +105,7 @@ Mantle_DebugLine(BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *para
 // 140FFC130  Mantle_DebugStar  (bgame/bg_mantle.cpp:232)
 // global DCONST_DVARINT_mantle_debug 14bb2e980 HighGlobal dvar_t * (8)
 
-void __cdecl Mantle_DebugStar(BgHandler *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl Mantle_DebugStar(BgHandler *pmoveHandler,vec3_t *pos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -117,7 +118,7 @@ void __cdecl Mantle_DebugStar(BgHandler *param_1,vec3_t *param_2,vec4_t *param_3
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
   if (((pdVar1->current).color[0] & 4) != 0) {
-    (**(code **)((longlong)*param_1 + 0x150))(param_1,param_2,param_3,param_4);
+    (**(code **)((longlong)*pmoveHandler + 0x150))(pmoveHandler,pos,color,time);
   }
   return;
 }
@@ -131,8 +132,8 @@ void __cdecl Mantle_DebugStar(BgHandler *param_1,vec3_t *param_2,vec4_t *param_3
 
 void __cdecl
 Mantle_DebugTraceLine
-          (BgHandler *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec4_t *param_5,
-          int param_6)
+          (BgHandler *pmoveHandler,vec3_t *startPos,vec3_t *endPos,float fraction,vec4_t *color,
+          int time)
 
 {
   dvar_t *pdVar1;
@@ -151,10 +152,10 @@ Mantle_DebugTraceLine
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
   if (((pdVar1->current).color[0] & 4) != 0) {
-    local_48 = (param_3->v[0] - param_2->v[0]) * param_4 + param_2->v[0];
-    local_44 = (param_3->v[1] - param_2->v[1]) * param_4 + param_2->v[1];
-    local_40 = (param_3->v[2] - param_2->v[2]) * param_4 + param_2->v[2];
-    (**(code **)((longlong)*param_1 + 0x120))(param_1,param_2,&local_48,param_5);
+    local_48 = (endPos->v[0] - startPos->v[0]) * fraction + startPos->v[0];
+    local_44 = (endPos->v[1] - startPos->v[1]) * fraction + startPos->v[1];
+    local_40 = (endPos->v[2] - startPos->v[2]) * fraction + startPos->v[2];
+    (**(code **)((longlong)*pmoveHandler + 0x120))(pmoveHandler,startPos,&local_48,color);
   }
   return;
 }
@@ -162,29 +163,30 @@ Mantle_DebugTraceLine
 
 // 1410057C0  Mantle_UnpackAnimData  (bgame/bg_mantle.cpp:292)
 
-void __cdecl Mantle_UnpackAnimData(compressedAnimData_s *param_1,characterAnimData_s *param_2)
+void __cdecl
+Mantle_UnpackAnimData(compressedAnimData_s *compressedData,characterAnimData_s *animDistances)
 
 {
   float fVar1;
   
-  if (param_1 == (compressedAnimData_s *)0x0) {
+  if (compressedData == (compressedAnimData_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"(compressedData)","%s");
   }
-  if (param_2 == (characterAnimData_s *)0x0) {
+  if (animDistances == (characterAnimData_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(animDistances)","%s");
   }
-  param_2->flags = param_1->flags;
-  param_2->endScriptAnimTableIndex = param_1->endScriptAnimTableIndex;
-  fVar1 = MSG_UnpackUnsignedFloat(param_1->distance2D,190.0,8);
-  param_2->distance2D = fVar1;
-  fVar1 = MSG_UnpackUnsignedFloat(param_1->distanceZ,190.0,8);
-  param_2->distanceZ = fVar1;
-  fVar1 = MSG_UnpackSignedFloat(param_1->angle,180.0,9);
-  param_2->angle = fVar1;
+  animDistances->flags = compressedData->flags;
+  animDistances->endScriptAnimTableIndex = compressedData->endScriptAnimTableIndex;
+  fVar1 = MSG_UnpackUnsignedFloat(compressedData->distance2D,190.0,8);
+  animDistances->distance2D = fVar1;
+  fVar1 = MSG_UnpackUnsignedFloat(compressedData->distanceZ,190.0,8);
+  animDistances->distanceZ = fVar1;
+  fVar1 = MSG_UnpackSignedFloat(compressedData->angle,180.0,9);
+  animDistances->angle = fVar1;
   return;
 }
 
@@ -204,7 +206,7 @@ void __cdecl Mantle_UnpackAnimData(compressedAnimData_s *param_1,characterAnimDa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,float *param_4)
+void __cdecl Mantle_CalcWishDir(pmove_t *pm,pml_t *pml,vec3_t *outWishDir,float *outWishMag)
 
 {
   float fVar1;
@@ -227,11 +229,10 @@ void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88.v[0] = (param_2->forward).v[0];
-  local_88.v[1] = (param_2->forward).v[1];
-  local_88.v[2] = (param_2->forward).v[2];
-  WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_88);
+  local_88.v[0] = (pml->forward).v[0];
+  local_88.v[1] = (pml->forward).v[1];
+  local_88.v[2] = (pml->forward).v[2];
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_88);
   pdVar3 = DCONST_DVARFLT_mantle_kbm_wishdirection_strafe_scale;
   auVar13 = ZEXT464(0x3f800000);
   auVar12 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
@@ -241,11 +242,11 @@ void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,
   fVar9 = 1.0 / auVar2._0_4_;
   local_88.v[0] = local_88.v[0] * fVar9;
   local_88.v[2] = local_88.v[2] * fVar9;
-  local_78.v[0] = (param_2->right).v[0];
+  local_78.v[0] = (pml->right).v[0];
   local_88.v[1] = local_88.v[1] * fVar9;
-  local_78.v[2] = (param_2->right).v[2];
-  local_78.v[1] = (param_2->right).v[1];
-  if ((((param_1->cmd).buttons & 0x8000000000000) == 0) && ('\0' < (param_1->cmd).forwardmove)) {
+  local_78.v[2] = (pml->right).v[2];
+  local_78.v[1] = (pml->right).v[1];
+  if ((((pm->cmd).buttons & 0x8000000000000) == 0) && ('\0' < (pm->cmd).forwardmove)) {
     if (DCONST_DVARFLT_mantle_kbm_wishdirection_strafe_scale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -257,8 +258,7 @@ void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,
   else {
     auVar14 = ZEXT1664(auVar13._0_16_);
   }
-  WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_78);
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_78);
   auVar12 = ZEXT416((uint)SQRT(local_78.v[1] * local_78.v[1] + local_78.v[0] * local_78.v[0] +
                                local_78.v[2] * local_78.v[2]));
   auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
@@ -267,32 +267,32 @@ void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,
   local_78.v[0] = local_78.v[0] * fVar9;
   local_78.v[2] = local_78.v[2] * fVar9;
   local_78.v[1] = local_78.v[1] * fVar9;
-  fVar9 = (float)(int)(param_1->cmd).rightmove * auVar14._0_4_;
-  fVar11 = (float)(int)(param_1->cmd).forwardmove;
-  param_3->v[0] = fVar11 * (param_2->forward).v[0] + fVar9 * (param_2->right).v[0];
-  param_3->v[1] = fVar9 * (param_2->right).v[1] + fVar11 * (param_2->forward).v[1];
-  param_3->v[2] = fVar9 * (param_2->right).v[2] + fVar11 * (param_2->forward).v[2];
-  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&param_1->refFrame,0.0,param_3);
-  fVar9 = param_3->v[1];
-  fVar11 = param_3->v[0];
-  fVar1 = param_3->v[2];
+  fVar9 = (float)(int)(pm->cmd).rightmove * auVar14._0_4_;
+  fVar11 = (float)(int)(pm->cmd).forwardmove;
+  outWishDir->v[0] = fVar11 * (pml->forward).v[0] + fVar9 * (pml->right).v[0];
+  outWishDir->v[1] = fVar9 * (pml->right).v[1] + fVar11 * (pml->forward).v[1];
+  outWishDir->v[2] = fVar9 * (pml->right).v[2] + fVar11 * (pml->forward).v[2];
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,outWishDir);
+  fVar9 = outWishDir->v[1];
+  fVar11 = outWishDir->v[0];
+  fVar1 = outWishDir->v[2];
   auVar12 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9 + fVar1 * fVar1));
   auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar12,auVar13._0_16_,auVar2);
   fVar10 = auVar13._0_4_ / auVar2._0_4_;
-  param_3->v[0] = fVar11 * fVar10;
-  param_3->v[2] = fVar1 * fVar10;
-  param_3->v[1] = fVar9 * fVar10;
-  uVar4 = (uint)(param_1->cmd).rightmove;
+  outWishDir->v[0] = fVar11 * fVar10;
+  outWishDir->v[2] = fVar1 * fVar10;
+  outWishDir->v[1] = fVar9 * fVar10;
+  uVar4 = (uint)(pm->cmd).rightmove;
   uVar8 = (int)uVar4 >> 0x1f;
-  uVar5 = (uint)(param_1->cmd).forwardmove;
+  uVar5 = (uint)(pm->cmd).forwardmove;
   iVar7 = (uVar4 ^ uVar8) - uVar8;
   uVar4 = (int)uVar5 >> 0x1f;
   iVar6 = (uVar5 ^ uVar4) - uVar4;
   if (iVar7 < iVar6) {
     iVar7 = iVar6;
   }
-  *param_4 = (float)iVar7;
+  *outWishMag = (float)iVar7;
   return;
 }
 
@@ -309,32 +309,32 @@ void __cdecl Mantle_CalcWishDir(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-Mantle_EntityIsOwnedByPlayer(playerState_s *param_1,BgHandler *param_2,int param_3,int param_4)
+Mantle_EntityIsOwnedByPlayer(playerState_s *ps,BgHandler *pmoveHandler,int hitType,int entityId)
 
 {
   bool bVar1;
   entityState_t *peVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_3 == 1) && (bVar1 = Com_GameMode_SupportsFeature(AGENTS), bVar1)) {
+  if ((hitType == 1) && (bVar1 = Com_GameMode_SupportsFeature(AGENTS), bVar1)) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (param_4 < (int)ComCharacterLimits::ms_gameData.m_characterCount) {
+    if (entityId < (int)ComCharacterLimits::ms_gameData.m_characterCount) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (((int)ComCharacterLimits::ms_gameData.m_clientCount <= param_4) &&
-         (peVar2 = BG_GetEntityState(param_2,param_4), peVar2 != (entityState_t *)0x0)) {
-        return (uint)((int)peVar2->otherEntityNum == param_1->clientNum);
+      if (((int)ComCharacterLimits::ms_gameData.m_clientCount <= entityId) &&
+         (peVar2 = BG_GetEntityState(pmoveHandler,entityId), peVar2 != (entityState_t *)0x0)) {
+        return (uint)((int)peVar2->otherEntityNum == ps->clientNum);
       }
     }
   }
@@ -355,7 +355,7 @@ Mantle_EntityIsOwnedByPlayer(playerState_s *param_1,BgHandler *param_2,int param
 
 int __cdecl
 Mantle_PlayerPushingIntoSurface
-          (playerState_s *param_1,BgHandler *param_2,vec3_t *param_3,MantleResults *param_4)
+          (playerState_s *ps,BgHandler *pmoveHandler,vec3_t *wishdir,MantleResults *mresults)
 
 {
   dvar_t *pdVar1;
@@ -366,7 +366,7 @@ Mantle_PlayerPushingIntoSurface
   
   pdVar1 = DCONST_DVARBOOL_mantle_requires_stick;
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_4 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
@@ -378,8 +378,8 @@ Mantle_PlayerPushingIntoSurface
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_requires_stick);
   if ((pdVar1->current).enabled != false) {
-    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,param_1,param_2);
-    fVar2 = WorldUpReferenceFrame::Vec2Dot(&local_78,&param_4->dir,param_3);
+    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,ps,pmoveHandler);
+    fVar2 = WorldUpReferenceFrame::Vec2Dot(&local_78,&mresults->dir,wishdir);
     pdVar1 = DCONST_DVARINT_mantle_required_stick_magnitude;
     if (DCONST_DVARINT_mantle_required_stick_magnitude == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -387,7 +387,7 @@ Mantle_PlayerPushingIntoSurface
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_required_stick_magnitude);
-    if ((float)(pdVar1->current).integer < fVar2 * param_4->wishMag) {
+    if ((float)(pdVar1->current).integer < fVar2 * mresults->wishMag) {
       return 1;
     }
   }
@@ -411,33 +411,33 @@ Mantle_PlayerPushingIntoSurface
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Mantle_WillReachLedgeWithoutMantle(pmove_t *param_1,MantleResults *param_2)
+int __cdecl Mantle_WillReachLedgeWithoutMantle(pmove_t *pm,MantleResults *mresults)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  int iVar3;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  int iVar2;
   WorldUpReferenceFramePM *this;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
   vec3_t local_98;
   ulonglong local_88;
   
-  pdVar2 = DCONST_DVARBOOL_mantle_check_trajectory;
+  pdVar1 = DCONST_DVARBOOL_mantle_check_trajectory;
   local_88 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -448,44 +448,43 @@ int __cdecl Mantle_WillReachLedgeWithoutMantle(pmove_t *param_1,MantleResults *p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_check_trajectory);
-  if ((pdVar2->current).enabled == false) {
-    iVar3 = 0;
+  if ((pdVar1->current).enabled == false) {
+    iVar2 = 0;
   }
   else {
-    fVar4 = 0.0;
-    fVar8 = 0.0;
-    if (ppVar1->groundEntityNum != 0x7ff) {
-      fVar4 = Jump_GetJumpHeight(ppVar1);
-      fVar4 = Jump_GetVelocity(param_1,fVar4);
+    fVar3 = 0.0;
+    fVar7 = 0.0;
+    if (ps->groundEntityNum != 0x7ff) {
+      fVar3 = Jump_GetJumpHeight(ps);
+      fVar3 = Jump_GetVelocity(pm,fVar3);
     }
-    local_a8.v[0] = (ppVar1->origin).v[0];
-    local_a8.v[1] = (ppVar1->origin).v[1];
-    local_a8.v[2] = (ppVar1->origin).v[2];
-    this = &param_1->refFrame;
+    local_a8.v[0] = (ps->origin).v[0];
+    local_a8.v[1] = (ps->origin).v[1];
+    local_a8.v[2] = (ps->origin).v[2];
+    this = &pm->refFrame;
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_a8);
-    local_b8.v[0] = (param_2->ledgePos).v[0];
-    local_b8.v[1] = (param_2->ledgePos).v[1];
-    local_b8.v[2] = (param_2->ledgePos).v[2];
+    local_b8.v[0] = (mresults->ledgePos).v[0];
+    local_b8.v[1] = (mresults->ledgePos).v[1];
+    local_b8.v[2] = (mresults->ledgePos).v[2];
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_b8);
-    fVar6 = local_b8.v[0] - local_a8.v[0];
-    fVar5 = local_b8.v[2] - local_a8.v[2];
-    local_98.v[0] = (ppVar1->velocity).v[0];
-    fVar7 = local_b8.v[1] - local_a8.v[1];
-    local_98.v[1] = (ppVar1->velocity).v[1];
-    local_98.v[2] = (ppVar1->velocity).v[2];
+    fVar5 = local_b8.v[0] - local_a8.v[0];
+    fVar4 = local_b8.v[2] - local_a8.v[2];
+    local_98.v[0] = (ps->velocity).v[0];
+    fVar6 = local_b8.v[1] - local_a8.v[1];
+    local_98.v[1] = (ps->velocity).v[1];
+    local_98.v[2] = (ps->velocity).v[2];
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_98);
-    fVar6 = (1.0 / SQRT(local_98.v[1] * local_98.v[1] + local_98.v[0] * local_98.v[0] +
+    fVar5 = (1.0 / SQRT(local_98.v[1] * local_98.v[1] + local_98.v[0] * local_98.v[0] +
                         local_98.v[2] * local_98.v[2])) *
-            SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar5 * fVar5);
+            SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar4 * fVar4);
+    fVar4 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ps->velocity);
+    fVar3 = (fVar4 + fVar3) * fVar5 - (float)ps->gravity * 0.5 * fVar5 * fVar5;
     fVar5 = WorldUpReferenceFrame::GetUpContribution
-                      ((WorldUpReferenceFrame *)this,&ppVar1->velocity);
-    fVar4 = (fVar5 + fVar4) * fVar6 - (float)ppVar1->gravity * 0.5 * fVar6 * fVar6;
-    fVar6 = WorldUpReferenceFrame::GetUpContribution
-                      ((WorldUpReferenceFrame *)this,&param_2->ledgePos);
-    fVar5 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ppVar1->origin);
-    pdVar2 = DCONST_DVARFLT_mantle_prevention_jump_height_delta;
-    fVar6 = fVar6 - fVar5;
-    if (fVar8 <= fVar6) {
+                      ((WorldUpReferenceFrame *)this,&mresults->ledgePos);
+    fVar4 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ps->origin);
+    pdVar1 = DCONST_DVARFLT_mantle_prevention_jump_height_delta;
+    fVar5 = fVar5 - fVar4;
+    if (fVar7 <= fVar5) {
       if (DCONST_DVARFLT_mantle_prevention_jump_height_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -493,55 +492,55 @@ int __cdecl Mantle_WillReachLedgeWithoutMantle(pmove_t *param_1,MantleResults *p
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_prevention_jump_height_delta);
-      if (fVar4 - fVar6 < (pdVar2->current).value) {
+      if (fVar3 - fVar5 < (pdVar1->current).value) {
         return 0;
       }
     }
-    iVar3 = 1;
+    iVar2 = 1;
   }
-  return iVar3;
+  return iVar2;
 }
 
 
 // 141002AE0  Mantle_IsForceOver  (bgame/bg_mantle.cpp:436)
 
-bool __cdecl Mantle_IsForceOver(MantleResults *param_1)
+bool __cdecl Mantle_IsForceOver(MantleResults *mresults)
 
 {
-  if (param_1 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  return (param_1->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER;
+  return (mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER;
 }
 
 
 // 141002CE0  Mantle_IsLadder  (bgame/bg_mantle.cpp:443)
 
-bool __cdecl Mantle_IsLadder(MantleResults *param_1)
+bool __cdecl Mantle_IsLadder(MantleResults *mresults)
 
 {
-  if (param_1 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  return (bool)(param_1->edgeFlags >> 2 & 1);
+  return (bool)(mresults->edgeFlags >> 2 & 1);
 }
 
 
 // 141002A70  Mantle_IsForceOn  (bgame/bg_mantle.cpp:450)
 
-bool __cdecl Mantle_IsForceOn(MantleResults *param_1)
+bool __cdecl Mantle_IsForceOn(MantleResults *mresults)
 
 {
-  if (param_1 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  return (param_1->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_ON;
+  return (mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_ON;
 }
 
 
@@ -558,13 +557,13 @@ bool __cdecl Mantle_IsForceOn(MantleResults *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Mantle_SetTraceFlags(BgTrace *param_1)
+void __cdecl Mantle_SetTraceFlags(BgTrace *trace)
 
 {
   uint *puVar1;
   dvar_t *pdVar2;
   
-  puVar1 = (uint *)((longlong)&param_1->_padding_ + 4);
+  puVar1 = (uint *)((longlong)&trace->_padding_ + 4);
   *puVar1 = *puVar1 | 0x80;
   pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -574,7 +573,7 @@ void __cdecl Mantle_SetTraceFlags(BgTrace *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
   if ((pdVar2->current).enabled != false) {
-    puVar1 = (uint *)((longlong)&param_1->_padding_ + 4);
+    puVar1 = (uint *)((longlong)&trace->_padding_ + 4);
     *puVar1 = *puVar1 | 0x200;
   }
   return;
@@ -594,13 +593,13 @@ void __cdecl Mantle_SetTraceFlags(BgTrace *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Mantle_RestoreTraceFlags(BgTrace *param_1)
+void __cdecl Mantle_RestoreTraceFlags(BgTrace *trace)
 
 {
   uint *puVar1;
   dvar_t *pdVar2;
   
-  puVar1 = (uint *)((longlong)&param_1->_padding_ + 4);
+  puVar1 = (uint *)((longlong)&trace->_padding_ + 4);
   *puVar1 = *puVar1 & 0xffffff7f;
   pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -610,7 +609,7 @@ void __cdecl Mantle_RestoreTraceFlags(BgTrace *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
   if ((pdVar2->current).enabled != false) {
-    puVar1 = (uint *)((longlong)&param_1->_padding_ + 4);
+    puVar1 = (uint *)((longlong)&trace->_padding_ + 4);
     *puVar1 = *puVar1 & 0xfffffdff;
   }
   return;
@@ -637,27 +636,27 @@ void __cdecl Mantle_RestoreTraceFlags(BgTrace *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Mantle_CalcEndPos(pmove_t *param_1,MantleResults *param_2)
+bool __cdecl Mantle_CalcEndPos(pmove_t *pm,MantleResults *mresults)
 
 {
   int *piVar1;
-  playerState_s *ppVar2;
-  undefined1 auVar3 [16];
+  playerState_s *ps;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  edgeFlags_t eVar6;
-  bool bVar7;
-  char cVar8;
-  int iVar9;
-  Bounds *pBVar10;
-  uint uVar11;
+  edgeFlags_t eVar5;
+  bool bVar6;
+  char cVar7;
+  int iVar8;
+  Bounds *pBVar9;
+  uint uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  uint uVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
+  uint uVar15;
+  undefined1 auVar16 [64];
+  float fVar17;
   undefined1 auStackY_198 [32];
   float local_158;
   float fStack_154;
@@ -671,7 +670,7 @@ bool __cdecl Mantle_CalcEndPos(pmove_t *param_1,MantleResults *param_2)
   undefined8 local_98;
   ulonglong local_90;
   
-  pdVar4 = DCONST_DVARFLT_mantle_over_height_offset;
+  pdVar3 = DCONST_DVARFLT_mantle_over_height_offset;
   local_90 = __security_cookie ^ (ulonglong)auStackY_198;
   if (DCONST_DVARFLT_mantle_over_height_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -679,46 +678,46 @@ bool __cdecl Mantle_CalcEndPos(pmove_t *param_1,MantleResults *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_height_offset);
-  pdVar5 = DCONST_DVARFLT_mantle_end_height_tolerance;
-  fVar14 = (float)(pdVar4->current).integer;
+  pdVar4 = DCONST_DVARFLT_mantle_end_height_tolerance;
+  fVar13 = (float)(pdVar3->current).integer;
   if (DCONST_DVARFLT_mantle_end_height_tolerance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_end_height_tolerance);
-  fVar15 = (float)(pdVar5->current).integer;
-  if (param_1 == (pmove_t *)0x0) {
+  fVar14 = (float)(pdVar4->current).integer;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  eVar6 = param_2->edgeFlags & (MANTLE_OVER|MANTLE_ON);
-  if (((eVar6 != MANTLE_OVER) && ((param_2->flags & 0x801U) == 0)) || (eVar6 == MANTLE_ON)) {
-    param_2->flags = param_2->flags & 0xfffffffe;
-    (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-    (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-    (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
+  eVar5 = mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON);
+  if (((eVar5 != MANTLE_OVER) && ((mresults->flags & 0x801U) == 0)) || (eVar5 == MANTLE_ON)) {
+    mresults->flags = mresults->flags & 0xfffffffe;
+    (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+    (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+    (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
     return false;
   }
-  piVar1 = &(param_2->debugDraw).overFlags;
+  piVar1 = &(mresults->debugDraw).overFlags;
   *piVar1 = *piVar1 | 1;
-  pBVar10 = BG_Suit_GetBounds(ppVar2->suitIndex,PM_EFF_STANCE_DUCKED);
-  pdVar4 = DCONST_DVARMPFLT_mantle_over_forward_trace_capsule_height;
-  local_128._0_8_ = *(undefined8 *)&pBVar10->midPoint;
-  local_128._8_8_ = *(undefined8 *)((longlong)&pBVar10->midPoint + 8);
-  unique0x0000d400 = *(undefined8 *)((longlong)&pBVar10->halfSize + 4);
+  pBVar9 = BG_Suit_GetBounds(ps->suitIndex,PM_EFF_STANCE_DUCKED);
+  pdVar3 = DCONST_DVARMPFLT_mantle_over_forward_trace_capsule_height;
+  local_128._0_8_ = *(undefined8 *)&pBVar9->midPoint;
+  local_128._8_8_ = *(undefined8 *)((longlong)&pBVar9->midPoint + 8);
+  unique0x0000d400 = *(undefined8 *)((longlong)&pBVar9->halfSize + 4);
   local_a8._0_8_ = local_128._0_8_;
   unique0x100013df = local_128._8_8_;
   local_98 = unique0x0000d400;
@@ -728,244 +727,238 @@ bool __cdecl Mantle_CalcEndPos(pmove_t *param_1,MantleResults *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_over_forward_trace_capsule_height);
-  if (0.0 < (pdVar4->current).value) {
-    fVar12 = (pdVar4->current).value * 0.5;
-    fStack_114 = fVar12;
-    local_128._8_4_ = fVar12;
+  if (0.0 < (pdVar3->current).value) {
+    fVar11 = (pdVar3->current).value * 0.5;
+    fStack_114 = fVar11;
+    local_128._8_4_ = fVar11;
   }
-  local_148.v[0] = (param_2->ledgePos).v[0];
-  local_148.v[1] = (param_2->ledgePos).v[1];
-  local_148.v[2] = (param_2->ledgePos).v[2];
-  fVar12 = WorldUpReferenceFrame::Vec2Dot
-                     ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->dir,&ppVar2->velocity);
-  fVar12 = I_fclamp(fVar12,0.0,300.0);
-  pdVar4 = DCONST_DVARFLT_mantle_min_over_dist;
-  fVar12 = fVar12 * 0.0033333334;
+  local_148.v[0] = (mresults->ledgePos).v[0];
+  local_148.v[1] = (mresults->ledgePos).v[1];
+  local_148.v[2] = (mresults->ledgePos).v[2];
+  fVar11 = WorldUpReferenceFrame::Vec2Dot
+                     ((WorldUpReferenceFrame *)&pm->refFrame,&mresults->dir,&ps->velocity);
+  fVar11 = I_fclamp(fVar11,0.0,300.0);
+  pdVar3 = DCONST_DVARFLT_mantle_min_over_dist;
+  fVar11 = fVar11 * 0.0033333334;
   if (DCONST_DVARFLT_mantle_min_over_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_min_over_dist);
-  pdVar5 = DCONST_DVARFLT_mantle_max_over_dist;
-  auVar17 = ZEXT464((pdVar4->current).unsignedInt);
+  pdVar4 = DCONST_DVARFLT_mantle_max_over_dist;
+  auVar16 = ZEXT464((pdVar3->current).unsignedInt);
   if (DCONST_DVARFLT_mantle_max_over_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_max_over_dist);
-  fVar18 = 1.0;
-  auVar3 = vmaxss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar17._0_16_);
-  fVar12 = auVar3._0_4_ * fVar12 + (1.0 - fVar12) * auVar17._0_4_;
-  fStack_154 = fVar12 * (param_2->dir).v[1] + local_148.v[1];
-  local_158 = fVar12 * (param_2->dir).v[0] + local_148.v[0];
-  local_150 = fVar12 * (param_2->dir).v[2] + local_148.v[2];
-  if ((param_2->edgeFlags & LADDER_CENTERLINE) != NONE) {
-    _local_158 = *(undefined8 *)&param_2->ladderOverPos;
-    local_150 = (param_2->ladderOverPos).v[2];
+  fVar17 = 1.0;
+  auVar2 = vmaxss_avx(ZEXT416((pdVar4->current).unsignedInt),auVar16._0_16_);
+  fVar11 = auVar2._0_4_ * fVar11 + (1.0 - fVar11) * auVar16._0_4_;
+  fStack_154 = fVar11 * (mresults->dir).v[1] + local_148.v[1];
+  local_158 = fVar11 * (mresults->dir).v[0] + local_148.v[0];
+  local_150 = fVar11 * (mresults->dir).v[2] + local_148.v[2];
+  if ((mresults->edgeFlags & LADDER_CENTERLINE) != NONE) {
+    _local_158 = *(undefined8 *)&mresults->ladderOverPos;
+    local_150 = (mresults->ladderOverPos).v[2];
   }
   WorldUpReferenceFrame::AddUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,fVar14,(vec3_t *)&local_158);
-  uVar11 = param_1->tracemask;
-  Mantle_SetTraceFlags(param_1->m_trace);
+            ((WorldUpReferenceFrame *)&pm->refFrame,fVar13,(vec3_t *)&local_158);
+  uVar10 = pm->tracemask;
+  Mantle_SetTraceFlags(pm->m_trace);
   BgTrace::LegacyTrace
-            (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)local_128
-             ,ppVar2->clientNum,uVar11);
-  Mantle_RestoreTraceFlags(param_1->m_trace);
-  bVar7 = BG_Glass_CanBreakGlass(&local_108);
-  if (bVar7) {
-    uVar11 = uVar11 & 0xffffffef;
-    Mantle_SetTraceFlags(param_1->m_trace);
+            (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)local_128,
+             ps->clientNum,uVar10);
+  Mantle_RestoreTraceFlags(pm->m_trace);
+  bVar6 = BG_Glass_CanBreakGlass(&local_108);
+  if (bVar6) {
+    uVar10 = uVar10 & 0xffffffef;
+    Mantle_SetTraceFlags(pm->m_trace);
     BgTrace::LegacyTrace
-              (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,
-               (Bounds *)local_128,ppVar2->clientNum,uVar11);
-    Mantle_RestoreTraceFlags(param_1->m_trace);
+              (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)local_128,
+               ps->clientNum,uVar10);
+    Mantle_RestoreTraceFlags(pm->m_trace);
   }
-  *(undefined8 *)&(param_2->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint = local_128._0_8_;
-  *(undefined8 *)((longlong)&(param_2->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint + 8) =
+  *(undefined8 *)&(mresults->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint = local_128._0_8_;
+  *(undefined8 *)((longlong)&(mresults->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint + 8) =
        local_128._8_8_;
-  *(undefined8 *)((longlong)&(param_2->debugDraw).ledgeForwardCapsuleSweepBounds.halfSize + 4) =
+  *(undefined8 *)((longlong)&(mresults->debugDraw).ledgeForwardCapsuleSweepBounds.halfSize + 4) =
        stack0xfffffffffffffee8;
-  (param_2->debugDraw).ledgeForwardCapsuleSweepStart.v[0] = local_148.v[0];
-  (param_2->debugDraw).ledgeForwardCapsuleSweepStart.v[1] = local_148.v[1];
-  (param_2->debugDraw).ledgeForwardCapsuleSweepStart.v[2] = local_148.v[2];
-  (param_2->debugDraw).ledgeForwardCapsuleSweepEnd.v[0] = local_158;
-  (param_2->debugDraw).ledgeForwardCapsuleSweepEnd.v[1] = fStack_154;
-  (param_2->debugDraw).ledgeForwardCapsuleSweepEnd.v[2] = (float)local_150;
-  (param_2->debugDraw).ledgeForwardCapsuleSweepStartSolid = local_108.startsolid;
-  (param_2->debugDraw).ledgeForwardCapsuleSweepFraction = local_108.fraction;
-  if (((local_108.startsolid != false) || (local_108.fraction < fVar18)) &&
-     (iVar9 = Mantle_EntityIsOwnedByPlayer
-                        (ppVar2,param_1->m_bgHandler,local_108.hitType,local_108.hitId), iVar9 == 0)
-     ) {
-    uVar11 = 4;
+  (mresults->debugDraw).ledgeForwardCapsuleSweepStart.v[0] = local_148.v[0];
+  (mresults->debugDraw).ledgeForwardCapsuleSweepStart.v[1] = local_148.v[1];
+  (mresults->debugDraw).ledgeForwardCapsuleSweepStart.v[2] = local_148.v[2];
+  (mresults->debugDraw).ledgeForwardCapsuleSweepEnd.v[0] = local_158;
+  (mresults->debugDraw).ledgeForwardCapsuleSweepEnd.v[1] = fStack_154;
+  (mresults->debugDraw).ledgeForwardCapsuleSweepEnd.v[2] = (float)local_150;
+  (mresults->debugDraw).ledgeForwardCapsuleSweepStartSolid = local_108.startsolid;
+  (mresults->debugDraw).ledgeForwardCapsuleSweepFraction = local_108.fraction;
+  if (((local_108.startsolid != false) || (local_108.fraction < fVar17)) &&
+     (iVar8 = Mantle_EntityIsOwnedByPlayer(ps,pm->m_bgHandler,local_108.hitType,local_108.hitId),
+     iVar8 == 0)) {
+    uVar10 = 4;
     if (local_108.startsolid != false) {
-      uVar11 = 2;
+      uVar10 = 2;
     }
-    piVar1 = &(param_2->debugDraw).overFlags;
-    *piVar1 = *piVar1 | uVar11;
+    piVar1 = &(mresults->debugDraw).overFlags;
+    *piVar1 = *piVar1 | uVar10;
     goto LAB_140ff68a7;
   }
-  iVar9 = Mantle_EntityIsOwnedByPlayer
-                    (ppVar2,param_1->m_bgHandler,local_108.hitType,local_108.hitId);
-  if (iVar9 != 0) {
-    cVar8 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
-    if (cVar8 == '\0') {
+  iVar8 = Mantle_EntityIsOwnedByPlayer(ps,pm->m_bgHandler,local_108.hitType,local_108.hitId);
+  if (iVar8 != 0) {
+    cVar7 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
+    if (cVar7 == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x252,
                          ASSERT_TYPE_ASSERT,"( ( pm->m_bgHandler->IsClient() ) )",
                          "( pm->m_bgHandler ) = %p");
     }
-    Mantle_SetTraceFlags(param_1->m_trace);
+    Mantle_SetTraceFlags(pm->m_trace);
     BgTrace::LegacyTrace
-              (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,
-               (Bounds *)local_128,ppVar2->clientNum,uVar11 & 0xfdffbfff);
-    Mantle_RestoreTraceFlags(param_1->m_trace);
-    (param_2->debugDraw).ledgeForwardCapsuleSweepStartSolid = local_108.startsolid;
-    (param_2->debugDraw).ledgeForwardCapsuleSweepFraction = local_108.fraction;
+              (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)local_128,
+               ps->clientNum,uVar10 & 0xfdffbfff);
+    Mantle_RestoreTraceFlags(pm->m_trace);
+    (mresults->debugDraw).ledgeForwardCapsuleSweepStartSolid = local_108.startsolid;
+    (mresults->debugDraw).ledgeForwardCapsuleSweepFraction = local_108.fraction;
     if (local_108.startsolid != false) {
-      piVar1 = &(param_2->debugDraw).overFlags;
+      piVar1 = &(mresults->debugDraw).overFlags;
       *piVar1 = *piVar1 | 2;
 LAB_140ff68a7:
-      param_2->flags = param_2->flags & 0xfffffffe;
-      (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-      (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-      (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
+      mresults->flags = mresults->flags & 0xfffffffe;
+      (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+      (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+      (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
       return false;
     }
-    if (local_108.fraction < fVar18) {
-      piVar1 = &(param_2->debugDraw).overFlags;
+    if (local_108.fraction < fVar17) {
+      piVar1 = &(mresults->debugDraw).overFlags;
       *piVar1 = *piVar1 | 4;
       goto LAB_140ff68a7;
     }
   }
   local_148.v[2] = (float)local_150;
   local_148._0_8_ = _local_158;
-  fVar13 = WorldUpReferenceFrame::GetVerticalDelta
-                     ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->ledgePos,
-                      &param_2->startPos);
-  fVar12 = fVar13 + fVar14 + fVar15;
-  bVar7 = Mantle_IsLadder(param_2);
-  if (bVar7) {
-    fVar12 = Dvar_GetFloat_Internal_DebugName
+  fVar12 = WorldUpReferenceFrame::GetVerticalDelta
+                     ((WorldUpReferenceFrame *)&pm->refFrame,&mresults->ledgePos,&mresults->startPos
+                     );
+  fVar11 = fVar12 + fVar13 + fVar14;
+  bVar6 = Mantle_IsLadder(mresults);
+  if (bVar6) {
+    fVar11 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_mantle_ladder_down_dist,"mantle_ladder_down_dist");
   }
   WorldUpReferenceFrame::AddUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,-fVar12,(vec3_t *)&local_158);
-  Mantle_SetTraceFlags(param_1->m_trace);
+            ((WorldUpReferenceFrame *)&pm->refFrame,-fVar11,(vec3_t *)&local_158);
+  Mantle_SetTraceFlags(pm->m_trace);
   BgTrace::LegacyTrace
-            (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,
-             (Bounds *)&local_a8._s_1,ppVar2->clientNum,uVar11);
-  Mantle_RestoreTraceFlags(param_1->m_trace);
-  *(undefined8 *)&(param_2->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint = local_a8._0_8_;
-  *(undefined8 *)((longlong)&(param_2->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint + 8) =
+            (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)&local_a8._s_1,
+             ps->clientNum,uVar10);
+  Mantle_RestoreTraceFlags(pm->m_trace);
+  *(undefined8 *)&(mresults->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint = local_a8._0_8_;
+  *(undefined8 *)((longlong)&(mresults->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint + 8) =
        stack0xffffffffffffff60;
-  *(undefined8 *)((longlong)&(param_2->debugDraw).ledgeDownwardCapsuleSweepBounds.halfSize + 4) =
+  *(undefined8 *)((longlong)&(mresults->debugDraw).ledgeDownwardCapsuleSweepBounds.halfSize + 4) =
        local_98;
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepStart.v[0] = local_148.v[0];
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepStart.v[1] = local_148.v[1];
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepStart.v[2] = local_148.v[2];
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepEnd.v[0] = local_158;
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepEnd.v[1] = fStack_154;
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepEnd.v[2] = (float)local_150;
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepStartSolid = local_108.startsolid;
-  (param_2->debugDraw).ledgeDownwardCapsuleSweepFraction = local_108.fraction;
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepStart.v[0] = local_148.v[0];
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepStart.v[1] = local_148.v[1];
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepStart.v[2] = local_148.v[2];
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepEnd.v[0] = local_158;
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepEnd.v[1] = fStack_154;
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepEnd.v[2] = (float)local_150;
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepStartSolid = local_108.startsolid;
+  (mresults->debugDraw).ledgeDownwardCapsuleSweepFraction = local_108.fraction;
   if (local_108.startsolid == false) {
 LAB_140ff6a3c:
-    if (local_108.fraction < fVar18) goto LAB_140ff6a46;
+    if (local_108.fraction < fVar17) goto LAB_140ff6a46;
   }
   else {
-    iVar9 = Mantle_EntityIsOwnedByPlayer
-                      (ppVar2,param_1->m_bgHandler,local_108.hitType,local_108.hitId);
-    if (iVar9 == 0) goto LAB_140ff6b1f;
+    iVar8 = Mantle_EntityIsOwnedByPlayer(ps,pm->m_bgHandler,local_108.hitType,local_108.hitId);
+    if (iVar8 == 0) goto LAB_140ff6b1f;
     if (local_108.startsolid == false) goto LAB_140ff6a3c;
 LAB_140ff6a46:
-    iVar9 = Mantle_EntityIsOwnedByPlayer
-                      (ppVar2,param_1->m_bgHandler,local_108.hitType,local_108.hitId);
-    if (iVar9 != 0) {
-      cVar8 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
-      if (cVar8 == '\0') {
+    iVar8 = Mantle_EntityIsOwnedByPlayer(ps,pm->m_bgHandler,local_108.hitType,local_108.hitId);
+    if (iVar8 != 0) {
+      cVar7 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
+      if (cVar7 == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x29a,
                            ASSERT_TYPE_ASSERT,"( ( pm->m_bgHandler->IsClient() ) )",
                            "( pm->m_bgHandler ) = %p");
       }
-      uVar11 = uVar11 & 0xfdffbfff;
-      Mantle_SetTraceFlags(param_1->m_trace);
+      uVar10 = uVar10 & 0xfdffbfff;
+      Mantle_SetTraceFlags(pm->m_trace);
       BgTrace::LegacyTrace
-                (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,
-                 (Bounds *)&local_a8._s_1,ppVar2->clientNum,uVar11);
-      Mantle_RestoreTraceFlags(param_1->m_trace);
-      (param_2->debugDraw).ledgeDownwardCapsuleSweepStartSolid = local_108.startsolid;
-      (param_2->debugDraw).ledgeDownwardCapsuleSweepFraction = local_108.fraction;
+                (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)&local_a8._s_1,
+                 ps->clientNum,uVar10);
+      Mantle_RestoreTraceFlags(pm->m_trace);
+      (mresults->debugDraw).ledgeDownwardCapsuleSweepStartSolid = local_108.startsolid;
+      (mresults->debugDraw).ledgeDownwardCapsuleSweepFraction = local_108.fraction;
       if (local_108.startsolid != false) {
 LAB_140ff6b1f:
-        param_2->flags = param_2->flags & 0xfffffffe;
-        (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-        (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-        (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
-        piVar1 = &(param_2->debugDraw).overFlags;
+        mresults->flags = mresults->flags & 0xfffffffe;
+        (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+        (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+        (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
+        piVar1 = &(mresults->debugDraw).overFlags;
         *piVar1 = *piVar1 | 8;
         return false;
       }
     }
-    if (local_108.fraction < fVar18) {
+    if (local_108.fraction < fVar17) {
       if ((local_108.contents & 0x2004000U) != 0) {
-        param_2->flags = param_2->flags & 0xfffffffe;
-        (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-        (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-        (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
-        piVar1 = &(param_2->debugDraw).overFlags;
+        mresults->flags = mresults->flags & 0xfffffffe;
+        (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+        (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+        (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
+        piVar1 = &(mresults->debugDraw).overFlags;
         *piVar1 = *piVar1 | 0x10;
         return false;
       }
       local_138.v[0] = (local_158 - local_148.v[0]) * local_108.fraction + local_148.v[0];
       local_138.v[1] = (fStack_154 - local_148.v[1]) * local_108.fraction + local_148.v[1];
       local_138.v[2] = ((float)local_150 - local_148.v[2]) * local_108.fraction + local_148.v[2];
-      fVar12 = WorldUpReferenceFrame::GetVerticalDelta
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->ledgePos,&local_138)
-      ;
-      uVar16 = 0x7fffffff;
-      if (ABS(fVar12) < fVar14) {
-        param_2->flags = param_2->flags & 0xfffffffe;
-        (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-        (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-        (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
-        piVar1 = &(param_2->debugDraw).overFlags;
+      fVar11 = WorldUpReferenceFrame::GetVerticalDelta
+                         ((WorldUpReferenceFrame *)&pm->refFrame,&mresults->ledgePos,&local_138);
+      uVar15 = 0x7fffffff;
+      if (ABS(fVar11) < fVar13) {
+        mresults->flags = mresults->flags & 0xfffffffe;
+        (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+        (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+        (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
+        piVar1 = &(mresults->debugDraw).overFlags;
         *piVar1 = *piVar1 | 0x20;
         return false;
       }
-      fVar12 = WorldUpReferenceFrame::GetUpContribution
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,&local_148);
+      fVar11 = WorldUpReferenceFrame::GetUpContribution
+                         ((WorldUpReferenceFrame *)&pm->refFrame,&local_148);
       WorldUpReferenceFrame::SetUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,fVar12,(vec3_t *)&local_158);
+                ((WorldUpReferenceFrame *)&pm->refFrame,fVar11,(vec3_t *)&local_158);
       WorldUpReferenceFrame::AddUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,-fVar13,(vec3_t *)&local_158);
+                ((WorldUpReferenceFrame *)&pm->refFrame,-fVar12,(vec3_t *)&local_158);
       WorldUpReferenceFrame::AddUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,-fVar14,(vec3_t *)&local_158);
-      fVar14 = WorldUpReferenceFrame::GetVerticalDelta
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,&local_138,
-                          (vec3_t *)&local_158);
-      if (fVar15 < (float)((uint)fVar14 & uVar16)) {
-        param_2->flags = param_2->flags & 0xfffffffe;
-        (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-        (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-        (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
-        piVar1 = &(param_2->debugDraw).overFlags;
+                ((WorldUpReferenceFrame *)&pm->refFrame,-fVar13,(vec3_t *)&local_158);
+      fVar13 = WorldUpReferenceFrame::GetVerticalDelta
+                         ((WorldUpReferenceFrame *)&pm->refFrame,&local_138,(vec3_t *)&local_158);
+      if (fVar14 < (float)((uint)fVar13 & uVar15)) {
+        mresults->flags = mresults->flags & 0xfffffffe;
+        (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+        (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+        (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
+        piVar1 = &(mresults->debugDraw).overFlags;
         *piVar1 = *piVar1 | 0x40;
         return false;
       }
       _local_158 = CONCAT44(local_138.v[1],local_138.v[0]);
       local_150 = local_138.v[2];
       WorldUpReferenceFrame::AddUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,0.125,(vec3_t *)&local_158);
-      Mantle_SetTraceFlags(param_1->m_trace);
+                ((WorldUpReferenceFrame *)&pm->refFrame,0.125,(vec3_t *)&local_158);
+      Mantle_SetTraceFlags(pm->m_trace);
       BgTrace::LegacyTrace
-                (param_1->m_trace,param_1,&local_108,&local_148,(vec3_t *)&local_158,
-                 (Bounds *)&local_a8._s_1,ppVar2->clientNum,uVar11);
-      Mantle_RestoreTraceFlags(param_1->m_trace);
-      if (local_108.fraction != fVar18) {
+                (pm->m_trace,pm,&local_108,&local_148,(vec3_t *)&local_158,(Bounds *)&local_a8._s_1,
+                 ps->clientNum,uVar10);
+      Mantle_RestoreTraceFlags(pm->m_trace);
+      if (local_108.fraction != fVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x2df,
                            ASSERT_TYPE_ASSERT,"( ( trace.fraction == 1.0f ) )",
@@ -974,19 +967,20 @@ LAB_140ff6b1f:
       goto LAB_140ff6d83;
     }
   }
-  param_2->flags = param_2->flags | 0x20;
+  mresults->flags = mresults->flags | 0x20;
 LAB_140ff6d83:
-  (param_2->endPos).v[0] = local_158;
-  (param_2->endPos).v[2] = (float)local_150;
-  (param_2->endPos).v[1] = fStack_154;
+  (mresults->endPos).v[0] = local_158;
+  (mresults->endPos).v[2] = (float)local_150;
+  (mresults->endPos).v[1] = fStack_154;
+  fVar13 = WorldUpReferenceFrame::GetUpContribution
+                     ((WorldUpReferenceFrame *)&pm->refFrame,&local_148);
   fVar14 = WorldUpReferenceFrame::GetUpContribution
-                     ((WorldUpReferenceFrame *)&param_1->refFrame,&local_148);
-  fVar15 = WorldUpReferenceFrame::GetUpContribution
-                     ((WorldUpReferenceFrame *)&param_1->refFrame,(vec3_t *)&local_158);
+                     ((WorldUpReferenceFrame *)&pm->refFrame,(vec3_t *)&local_158);
   WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,
-             (fVar18 - local_108.fraction) * fVar14 + fVar15 * local_108.fraction,&param_2->endPos);
-  piVar1 = &(param_2->debugDraw).overFlags;
+            ((WorldUpReferenceFrame *)&pm->refFrame,
+             (fVar17 - local_108.fraction) * fVar13 + fVar14 * local_108.fraction,&mresults->endPos)
+  ;
+  piVar1 = &(mresults->debugDraw).overFlags;
   *piVar1 = *piVar1 | 0x80;
   return true;
 }
@@ -1033,7 +1027,8 @@ LAB_140ff6d83:
 
 void __cdecl
 Mantle_BuildMotionPathWithParams_GetSplineParams
-          (MantleMotionPathParams *param_1,float *param_2,float *param_3)
+          (MantleMotionPathParams *params,float *outStartToLedgePointBias,
+          float *outStartToLedgePointHeight)
 
 {
   float fVar1;
@@ -1077,14 +1072,14 @@ Mantle_BuildMotionPathWithParams_GetSplineParams
   local_80 = __security_cookie ^ (ulonglong)auStackY_128;
   auVar11 = ZEXT464(0x42900000);
   auVar12 = ZEXT464(0x42000000);
-  auVar3 = vpcmpeqd_avx(ZEXT416((uint)param_1->isLadder),ZEXT416(0));
+  auVar3 = vpcmpeqd_avx(ZEXT416((uint)params->isLadder),ZEXT416(0));
   auVar3 = vblendvps_avx(auVar12._0_16_,auVar11._0_16_,auVar3);
-  auVar4 = vpcmpeqd_avx(ZEXT416((uint)param_1->isLadder),SUB6416(ZEXT464(0),0));
+  auVar4 = vpcmpeqd_avx(ZEXT416((uint)params->isLadder),SUB6416(ZEXT464(0),0));
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
   auVar17 = ZEXT1664(auVar16);
   auVar4 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x41c00000),0),auVar4);
-  auVar14._0_4_ = I_fclamp((param_1->ledgeOffset).v[2],auVar4._0_4_,auVar3._0_4_);
+  auVar14._0_4_ = I_fclamp((params->ledgeOffset).v[2],auVar4._0_4_,auVar3._0_4_);
   pdVar6 = DCONST_DVARFLT_mantle_ladder_0_spline_start_to_ledge_point_bias;
   pdVar5 = DCONST_DVARFLT_mantle_over_24_spline_start_to_ledge_point_bias;
   pdVar9 = DCONST_DVARFLT_mantle_on_24_spline_start_to_ledge_point_bias;
@@ -1098,9 +1093,9 @@ Mantle_BuildMotionPathWithParams_GetSplineParams
   local_88 = auVar12._0_4_;
   auVar14 = ZEXT1664(auVar14._0_16_);
   local_84 = local_88;
-  if (param_1->isLadder == false) {
+  if (params->isLadder == false) {
     puVar10 = &local_b0;
-    if (param_1->isOver == false) {
+    if (params->isOver == false) {
       if (DCONST_DVARFLT_mantle_on_24_spline_start_to_ledge_point_bias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1460,8 +1455,9 @@ Mantle_BuildMotionPathWithParams_GetSplineParams
       }
       fVar13 = local_cc[lVar7 + 1];
       fVar1 = local_cc[lVar7];
-      *param_2 = fVar15 * afStack_e4[lVar7 + 1] + (1.0 - fVar15) * afStack_e4[lVar7];
-      *param_3 = fVar15 * fVar13 + (1.0 - fVar15) * fVar1;
+      *outStartToLedgePointBias =
+           fVar15 * afStack_e4[lVar7 + 1] + (1.0 - fVar15) * afStack_e4[lVar7];
+      *outStartToLedgePointHeight = fVar15 * fVar13 + (1.0 - fVar15) * fVar1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1488,20 +1484,21 @@ Mantle_BuildMotionPathWithParams_GetSplineParams
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedCBezier *param_2)
+Mantle_BuildMotionPathWithParams
+          (MantleMotionPathParams *params,BSplineRelaxedCBezier *outMantleSpline)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  vec3_t *pvVar5;
+  uint numPoints;
+  ulonglong uVar3;
+  vec3_t *pos;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   undefined1 auStackY_128 [32];
   float local_e8;
   float local_e4;
@@ -1521,34 +1518,34 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (BSplineRelaxedCBezier *)0x0) {
+  if (outMantleSpline == (BSplineRelaxedCBezier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(outMantleSpline)","%s");
   }
-  local_e0.v[1] = (param_1->startPos).v[1];
-  local_e0.v[2] = (param_1->startPos).v[2];
-  local_e0.v[0] = (param_1->startPos).v[0];
-  fVar7 = local_e0.v[1] + (param_1->ledgeOffset).v[1];
-  fVar8 = local_e0.v[2] + (param_1->ledgeOffset).v[2];
-  fVar10 = local_e0.v[1] + (param_1->endPosOffset).v[1];
-  fVar11 = local_e0.v[2] + (param_1->endPosOffset).v[2];
-  fVar6 = local_e0.v[0] + (param_1->ledgeOffset).v[0];
-  fVar9 = local_e0.v[0] + (param_1->endPosOffset).v[0];
+  local_e0.v[1] = (params->startPos).v[1];
+  local_e0.v[2] = (params->startPos).v[2];
+  local_e0.v[0] = (params->startPos).v[0];
+  fVar5 = local_e0.v[1] + (params->ledgeOffset).v[1];
+  fVar6 = local_e0.v[2] + (params->ledgeOffset).v[2];
+  fVar8 = local_e0.v[1] + (params->endPosOffset).v[1];
+  fVar9 = local_e0.v[2] + (params->endPosOffset).v[2];
+  fVar4 = local_e0.v[0] + (params->ledgeOffset).v[0];
+  fVar7 = local_e0.v[0] + (params->endPosOffset).v[0];
   local_e8 = 0.5;
   local_e4 = 5.0;
-  Mantle_BuildMotionPathWithParams_GetSplineParams(param_1,&local_e8,&local_e4);
+  Mantle_BuildMotionPathWithParams_GetSplineParams(params,&local_e8,&local_e4);
   pdVar2 = DCONST_DVARFLT_mantle_spline_ladder_point_height;
   pdVar1 = DCONST_DVARFLT_mantle_spline_ledge_point_height;
-  local_d4 = (fVar6 - (param_1->startPos).v[0]) * local_e8 + (param_1->startPos).v[0];
-  local_d0 = (fVar7 - (param_1->startPos).v[1]) * local_e8 + (param_1->startPos).v[1];
-  local_cc = fVar8 + local_e4;
-  if (param_1->isLadder == false) {
-    if (param_1->isOver == false) {
-      uVar3 = 3;
-      local_c8 = fVar6;
-      local_c4 = fVar7;
-      local_c0 = fVar8;
+  local_d4 = (fVar4 - (params->startPos).v[0]) * local_e8 + (params->startPos).v[0];
+  local_d0 = (fVar5 - (params->startPos).v[1]) * local_e8 + (params->startPos).v[1];
+  local_cc = fVar6 + local_e4;
+  if (params->isLadder == false) {
+    if (params->isOver == false) {
+      numPoints = 3;
+      local_c8 = fVar4;
+      local_c4 = fVar5;
+      local_c0 = fVar6;
     }
     else {
       if (DCONST_DVARFLT_mantle_spline_ledge_point_height == (dvar_t *)0x0) {
@@ -1559,9 +1556,9 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ledge_point_height);
       pdVar2 = DCONST_DVARFLT_mantle_spline_ledge_to_end_point_bias;
-      local_c0 = fVar8 + (pdVar1->current).value;
-      local_c8 = fVar6;
-      local_c4 = fVar7;
+      local_c0 = fVar6 + (pdVar1->current).value;
+      local_c8 = fVar4;
+      local_c4 = fVar5;
       if (DCONST_DVARFLT_mantle_spline_ledge_to_end_point_bias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1570,8 +1567,8 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ledge_to_end_point_bias);
       pdVar1 = DCONST_DVARFLT_mantle_spline_ledge_to_end_point_height;
-      fVar6 = (fVar9 - fVar6) * (pdVar2->current).value + fVar6;
-      fVar7 = (fVar10 - fVar7) * (pdVar2->current).value + fVar7;
+      fVar4 = (fVar7 - fVar4) * (pdVar2->current).value + fVar4;
+      fVar5 = (fVar8 - fVar5) * (pdVar2->current).value + fVar5;
       if (DCONST_DVARFLT_mantle_spline_ledge_to_end_point_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1579,13 +1576,13 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ledge_to_end_point_height);
-      local_b4 = fVar8 + (pdVar1->current).value;
-      uVar3 = 5;
-      local_bc = fVar6;
-      local_b8 = fVar7;
-      local_b0 = fVar9;
-      local_ac = fVar10;
-      local_a8 = fVar11;
+      local_b4 = fVar6 + (pdVar1->current).value;
+      numPoints = 5;
+      local_bc = fVar4;
+      local_b8 = fVar5;
+      local_b0 = fVar7;
+      local_ac = fVar8;
+      local_a8 = fVar9;
     }
   }
   else {
@@ -1596,9 +1593,9 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ladder_point_height);
     pdVar1 = DCONST_DVARFLT_mantle_spline_ladder_to_end_point_bias;
-    local_c0 = fVar8 + (pdVar2->current).value;
-    local_c8 = fVar6;
-    local_c4 = fVar7;
+    local_c0 = fVar6 + (pdVar2->current).value;
+    local_c8 = fVar4;
+    local_c4 = fVar5;
     if (DCONST_DVARFLT_mantle_spline_ladder_to_end_point_bias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1606,23 +1603,23 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ladder_to_end_point_bias);
     pdVar2 = DCONST_DVARFLT_mantle_spline_ladder_to_end_point_height;
-    fVar6 = (fVar9 - fVar6) * (pdVar1->current).value + fVar6;
-    fVar7 = (fVar10 - fVar7) * (pdVar1->current).value + fVar7;
+    fVar4 = (fVar7 - fVar4) * (pdVar1->current).value + fVar4;
+    fVar5 = (fVar8 - fVar5) * (pdVar1->current).value + fVar5;
     if (DCONST_DVARFLT_mantle_spline_ladder_to_end_point_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_spline_ladder_to_end_point_height);
-    local_b4 = fVar8 + (pdVar2->current).value;
-    uVar3 = 5;
-    local_bc = fVar6;
-    local_b8 = fVar7;
-    local_b0 = fVar9;
-    local_ac = fVar10;
-    local_a8 = fVar11;
+    local_b4 = fVar6 + (pdVar2->current).value;
+    numPoints = 5;
+    local_bc = fVar4;
+    local_b8 = fVar5;
+    local_b0 = fVar7;
+    local_ac = fVar8;
+    local_a8 = fVar9;
   }
-  BG_BSpline_RelaxedCBezier_Build(&local_e0,uVar3,false,false,param_2);
+  BG_BSpline_RelaxedCBezier_Build(&local_e0,numPoints,false,false,outMantleSpline);
   pdVar1 = DCONST_DVARINT_mantle_debug;
   if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1630,9 +1627,9 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-  if ((((pdVar1->current).color[0] & 4) != 0) && (param_1->drawDebug != false)) {
-    pvVar5 = &local_e0;
-    uVar4 = (ulonglong)uVar3;
+  if ((((pdVar1->current).color[0] & 4) != 0) && (params->drawDebug != false)) {
+    pos = &local_e0;
+    uVar3 = (ulonglong)numPoints;
     do {
       pdVar1 = DVARINT_mantle_debugLineTime;
       if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
@@ -1642,10 +1639,10 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-      Mantle_DebugStar(param_1->bgHandler,pvVar5,&colorCyan,(pdVar1->current).integer);
-      pvVar5 = pvVar5 + 1;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      Mantle_DebugStar(params->bgHandler,pos,&colorCyan,(pdVar1->current).integer);
+      pos = pos + 1;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   return;
 }
@@ -1665,10 +1662,10 @@ Mantle_BuildMotionPathWithParams(MantleMotionPathParams *param_1,BSplineRelaxedC
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_BuildMotionPath(pmove_t *param_1,BSplineRelaxedCBezier *param_2)
+void __cdecl Mantle_BuildMotionPath(pmove_t *pm,BSplineRelaxedCBezier *outMantleSpline)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   undefined1 local_4c [16];
@@ -1683,32 +1680,32 @@ void __cdecl Mantle_BuildMotionPath(pmove_t *param_1,BSplineRelaxedCBezier *para
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3b8,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3b8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_58.v[1] = (ppVar1->mantleState).startPosition.v[1];
+  local_58.v[1] = (ps->mantleState).startPosition.v[1];
   local_3c = 0;
   local_34 = 0;
   local_25 = 0;
   local_21 = 0;
-  local_30 = param_1->m_bgHandler;
-  local_28 = (byte)(ppVar1->mantleState).flags & 1;
+  local_30 = pm->m_bgHandler;
+  local_28 = (byte)(ps->mantleState).flags & 1;
   local_4c = (undefined1  [16])0x0;
-  local_58.v[0] = (ppVar1->mantleState).startPosition.v[0];
-  local_58.v[2] = (ppVar1->mantleState).startPosition.v[2];
-  local_27 = (byte)((uint)(ppVar1->mantleState).flags >> 0xb) & 1;
-  BG_GetMantleLedgePosOffset(ppVar1,(vec3_t *)local_4c);
-  BG_GetMantleEndPosOffset(ppVar1,(vec3_t *)(local_4c + 0xc));
-  local_26 = param_1->isExtrapolation == false;
-  Mantle_BuildMotionPathWithParams((MantleMotionPathParams *)&local_58._s_1,param_2);
+  local_58.v[0] = (ps->mantleState).startPosition.v[0];
+  local_58.v[2] = (ps->mantleState).startPosition.v[2];
+  local_27 = (byte)((uint)(ps->mantleState).flags >> 0xb) & 1;
+  BG_GetMantleLedgePosOffset(ps,(vec3_t *)local_4c);
+  BG_GetMantleEndPosOffset(ps,(vec3_t *)(local_4c + 0xc));
+  local_26 = pm->isExtrapolation == false;
+  Mantle_BuildMotionPathWithParams((MantleMotionPathParams *)&local_58._s_1,outMantleSpline);
   return;
 }
 
@@ -1730,7 +1727,7 @@ void __cdecl Mantle_BuildMotionPath(pmove_t *param_1,BSplineRelaxedCBezier *para
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
+void __cdecl Mantle_CalcFallingPosition(pmove_t *pm,MantleResults *mresults)
 
 {
   int *piVar1;
@@ -1739,8 +1736,8 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
   BgHandler *pBVar4;
   dvar_t *pdVar5;
   int iVar6;
-  Bounds *pBVar7;
-  float fVar8;
+  Bounds *bounds;
+  float t;
   undefined1 auStackY_438 [32];
   vec3_t local_3f8;
   float local_3e8;
@@ -1751,33 +1748,33 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_438;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3d4,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  pBVar7 = BG_Suit_GetBounds(ppVar3->suitIndex,PM_EFF_STANCE_DEFAULT);
+  bounds = BG_Suit_GetBounds(ppVar3->suitIndex,PM_EFF_STANCE_DEFAULT);
   pdVar5 = DCONST_DVARFLT_mantle_falling_time;
-  if (param_2 != (MantleResults *)0x0) {
-    uVar2 = param_2->flags;
-    if ((param_2->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER) {
+  if (mresults != (MantleResults *)0x0) {
+    uVar2 = mresults->flags;
+    if ((mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER) {
       if ((uVar2 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x3db,
                            ASSERT_TYPE_ASSERT,"(mresults->flags & (1<<0))","%s");
       }
-      param_2->flags = param_2->flags & 0xffffffdf;
+      mresults->flags = mresults->flags & 0xffffffdf;
       piVar1 = &(ppVar3->mantleState).flags;
       *piVar1 = *piVar1 & 0xffffffdf;
     }
@@ -1799,26 +1796,26 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
         piVar1 = &(ppVar3->mantleState).flags;
         *piVar1 = *piVar1 | 1;
         BSplineRelaxedCBezier::BSplineRelaxedCBezier(&local_378);
-        Mantle_BuildMotionPath(param_1,&local_378);
-        fVar8 = Dvar_GetFloat_Internal_DebugName
-                          (DCONST_DVARFLT_mantle_falling_time,"mantle_falling_time");
-        BG_BSpline_RelaxedCBezier_Evaluate(&local_378,fVar8,&local_3f8);
-        Mantle_SetTraceFlags(param_1->m_trace);
+        Mantle_BuildMotionPath(pm,&local_378);
+        t = Dvar_GetFloat_Internal_DebugName
+                      (DCONST_DVARFLT_mantle_falling_time,"mantle_falling_time");
+        BG_BSpline_RelaxedCBezier_Evaluate(&local_378,t,&local_3f8);
+        Mantle_SetTraceFlags(pm->m_trace);
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_3d8,&local_3f8,&local_3f8,pBVar7,
-                   ppVar3->clientNum,param_1->tracemask);
-        Mantle_RestoreTraceFlags(param_1->m_trace);
+                  (pm->m_trace,pm,&local_3d8,&local_3f8,&local_3f8,bounds,ppVar3->clientNum,
+                   pm->tracemask);
+        Mantle_RestoreTraceFlags(pm->m_trace);
         if (local_3d8.startsolid == false) {
           iVar6 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_mantle_debugLineTime,"mantle_debugLineTime");
-          Mantle_DebugStar(param_1->m_bgHandler,&local_3f8,&colorLtOrange,iVar6);
+          Mantle_DebugStar(pm->m_bgHandler,&local_3f8,&colorLtOrange,iVar6);
         }
         else {
           Com_Printf(0x13,"Falling position is blocked at (%f, %f, %f). Forcing mantle up.\n");
           Dvar_GetInt_Internal_DebugName(DVARINT_mantle_debugLineTime,"mantle_debugLineTime");
           pdVar5 = DCONST_DVARINT_mantle_debug;
-          pBVar4 = param_1->m_bgHandler;
-          if (pBVar7 == (Bounds *)0x0) {
+          pBVar4 = pm->m_bgHandler;
+          if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xff,
                                ASSERT_TYPE_ASSERT,"(capsuleBounds)","%s");
@@ -1833,9 +1830,9 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
           if (((pdVar5->current).color[0] & 4) != 0) {
             local_3e8 = local_3f8.v[0];
             local_3e4 = local_3f8.v[1];
-            local_3e0 = (pBVar7->midPoint).v[2] * 2.0 + local_3f8.v[2];
+            local_3e0 = (bounds->midPoint).v[2] * 2.0 + local_3f8.v[2];
             (**(code **)((longlong)*pBVar4 + 0x158))
-                      (pBVar4,&local_3f8,&local_3e8,(pBVar7->halfSize).v[0]);
+                      (pBVar4,&local_3f8,&local_3e8,(bounds->halfSize).v[0]);
           }
           Com_Printf(0x13,"Start position (%f, %f, %f)\n");
           MSG_UnpackUnsignedFloat((ppVar3->mantleState).compressedAnimData.distanceZ,190.0,8);
@@ -1843,17 +1840,17 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
           Com_Printf(0x13,"2D Distance %.3f Height %.3f\n");
           iVar6 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_mantle_debugLineTime,"mantle_debugLineTime");
-          Mantle_DebugStar(param_1->m_bgHandler,&local_3f8,&colorRed,iVar6);
-          param_2->flags = param_2->flags & 0xffffffde;
+          Mantle_DebugStar(pm->m_bgHandler,&local_3f8,&colorRed,iVar6);
+          mresults->flags = mresults->flags & 0xffffffde;
           piVar1 = &(ppVar3->mantleState).flags;
           *piVar1 = *piVar1 & 0xffffffde;
-          (param_2->endPos).v[0] = (param_2->ledgePos).v[0];
-          (param_2->endPos).v[1] = (param_2->ledgePos).v[1];
-          (param_2->endPos).v[2] = (param_2->ledgePos).v[2];
+          (mresults->endPos).v[0] = (mresults->ledgePos).v[0];
+          (mresults->endPos).v[1] = (mresults->ledgePos).v[1];
+          (mresults->endPos).v[2] = (mresults->ledgePos).v[2];
         }
       }
       else {
-        param_2->flags = param_2->flags & 0xffffffdf;
+        mresults->flags = mresults->flags & 0xffffffdf;
         piVar1 = &(ppVar3->mantleState).flags;
         *piVar1 = *piVar1 & 0xffffffdf;
       }
@@ -1874,18 +1871,18 @@ void __cdecl Mantle_CalcFallingPosition(pmove_t *param_1,MantleResults *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Mantle_IsWeaponDown(playerState_s *param_1)
+bool __cdecl Mantle_IsWeaponDown(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   float fVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x423,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar2 = Mantle_GetLedgeHeight(param_1);
+  fVar2 = Mantle_GetLedgeHeight(ps);
   pdVar1 = DCONST_DVARFLT_mantle_gesture_high_min_height;
   if (DCONST_DVARFLT_mantle_gesture_high_min_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1931,7 +1928,7 @@ bool __cdecl Mantle_IsWeaponDown(playerState_s *param_1)
 // global DCONST_DVARMPFLT_mantle_ladder_timescale_min 14bb2f050 HighGlobal dvar_t * (8)
 // global DCONST_DVARMPFLT_mantle_ladder_timescale_max 14bb2f060 HighGlobal dvar_t * (8)
 
-int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float param_4)
+int __cdecl Mantle_GetMantleTime(int flags,float height,float distance3D,float vel2D)
 
 {
   dvar_t *pdVar1;
@@ -1941,18 +1938,18 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
   float fVar5;
   float fVar6;
   float fVar7;
+  float max;
+  float min;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
   
   pdVar2 = DCONST_DVARFLT_mantle_ladder_dist_min;
   pdVar1 = DCONST_DVARFLT_mantle_over_dist_max;
   pdVar3 = DCONST_DVARFLT_mantle_on_dist_max;
-  if (((uint)param_1 >> 0xb & 1) == 0) {
-    if ((param_1 & 1U) == 0) {
+  if (((uint)flags >> 0xb & 1) == 0) {
+    if ((flags & 1U) == 0) {
       if (DCONST_DVARFLT_mantle_on_dist_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1962,7 +1959,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_on_dist_max);
       pdVar2 = DCONST_DVARFLT_mantle_on_high_dist_min;
       pdVar1 = DCONST_DVARFLT_mantle_on_dist_min;
-      if (param_2 <= (pdVar3->current).value) {
+      if (height <= (pdVar3->current).value) {
         if (DCONST_DVARFLT_mantle_on_dist_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1988,8 +1985,8 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_on_time_min);
-        fVar13 = (float)(pdVar1->current).integer;
-        param_3 = param_2;
+        fVar11 = (float)(pdVar1->current).integer;
+        distance3D = height;
         pdVar3 = DCONST_DVARFLT_mantle_on_time_max;
       }
       else {
@@ -2018,8 +2015,8 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_on_high_time_min);
-        fVar13 = (float)(pdVar1->current).integer;
-        param_3 = param_2;
+        fVar11 = (float)(pdVar1->current).integer;
+        distance3D = height;
         pdVar3 = DCONST_DVARFLT_mantle_on_high_time_max;
       }
       if (pdVar3 == (dvar_t *)0x0) {
@@ -2030,7 +2027,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(pdVar3);
       pdVar1 = DCONST_DVARFLT_mantle_on_speed_min;
-      fVar12 = (float)(pdVar3->current).integer;
+      fVar10 = (float)(pdVar3->current).integer;
       if (DCONST_DVARFLT_mantle_on_speed_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2039,7 +2036,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_on_speed_min);
       pdVar3 = DCONST_DVARFLT_mantle_on_speed_max;
-      fVar9 = (float)(pdVar1->current).integer;
+      min = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_mantle_on_speed_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2048,7 +2045,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_on_speed_max);
       pdVar1 = DCONST_DVARMPFLT_mantle_on_timescale_min;
-      fVar8 = (pdVar3->current).value;
+      max = (pdVar3->current).value;
       if (DCONST_DVARMPFLT_mantle_on_timescale_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2057,7 +2054,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_on_timescale_min);
       pdVar3 = DCONST_DVARMPFLT_mantle_on_timescale_max;
-      fVar10 = (pdVar1->current).value;
+      fVar8 = (pdVar1->current).value;
       if (DCONST_DVARMPFLT_mantle_on_timescale_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2076,7 +2073,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_dist_max);
       pdVar2 = DCONST_DVARFLT_mantle_over_high_dist_min;
       pdVar3 = DCONST_DVARFLT_mantle_over_dist_min;
-      if (param_3 <= (pdVar1->current).value) {
+      if (distance3D <= (pdVar1->current).value) {
         if (DCONST_DVARFLT_mantle_over_dist_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2102,7 +2099,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_time_min);
-        fVar13 = (float)(pdVar3->current).integer;
+        fVar11 = (float)(pdVar3->current).integer;
         pdVar3 = DCONST_DVARFLT_mantle_over_time_max;
       }
       else {
@@ -2131,7 +2128,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_high_time_min);
-        fVar13 = (float)(pdVar1->current).integer;
+        fVar11 = (float)(pdVar1->current).integer;
         pdVar3 = DCONST_DVARFLT_mantle_over_high_time_max;
       }
       if (pdVar3 == (dvar_t *)0x0) {
@@ -2142,7 +2139,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(pdVar3);
       pdVar1 = DCONST_DVARFLT_mantle_over_speed_min;
-      fVar12 = (float)(pdVar3->current).integer;
+      fVar10 = (float)(pdVar3->current).integer;
       if (DCONST_DVARFLT_mantle_over_speed_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2151,7 +2148,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_speed_min);
       pdVar3 = DCONST_DVARFLT_mantle_over_speed_max;
-      fVar9 = (float)(pdVar1->current).integer;
+      min = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_mantle_over_speed_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2160,7 +2157,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_over_speed_max);
       pdVar1 = DCONST_DVARMPFLT_mantle_over_timescale_min;
-      fVar8 = (pdVar3->current).value;
+      max = (pdVar3->current).value;
       if (DCONST_DVARMPFLT_mantle_over_timescale_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2169,7 +2166,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_over_timescale_min);
       pdVar3 = DCONST_DVARMPFLT_mantle_over_timescale_max;
-      fVar10 = (pdVar1->current).value;
+      fVar8 = (pdVar1->current).value;
       if (DCONST_DVARMPFLT_mantle_over_timescale_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2203,7 +2200,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_time_min);
     pdVar3 = DCONST_DVARFLT_mantle_ladder_time_max;
-    fVar13 = (float)(pdVar1->current).integer;
+    fVar11 = (float)(pdVar1->current).integer;
     if (DCONST_DVARFLT_mantle_ladder_time_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2211,7 +2208,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_time_max);
     pdVar1 = DCONST_DVARFLT_mantle_ladder_speed_min;
-    fVar12 = (float)(pdVar3->current).integer;
+    fVar10 = (float)(pdVar3->current).integer;
     if (DCONST_DVARFLT_mantle_ladder_speed_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2219,7 +2216,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_speed_min);
     pdVar3 = DCONST_DVARFLT_mantle_ladder_speed_max;
-    fVar9 = (float)(pdVar1->current).integer;
+    min = (float)(pdVar1->current).integer;
     if (DCONST_DVARFLT_mantle_ladder_speed_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2227,7 +2224,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_speed_max);
     pdVar1 = DCONST_DVARMPFLT_mantle_ladder_timescale_min;
-    fVar8 = (pdVar3->current).value;
+    max = (pdVar3->current).value;
     if (DCONST_DVARMPFLT_mantle_ladder_timescale_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2235,7 +2232,7 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_ladder_timescale_min);
     pdVar3 = DCONST_DVARMPFLT_mantle_ladder_timescale_max;
-    fVar10 = (pdVar1->current).value;
+    fVar8 = (pdVar1->current).value;
     if (DCONST_DVARMPFLT_mantle_ladder_timescale_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2244,25 +2241,25 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_ladder_timescale_max);
   }
   fVar7 = (pdVar3->current).value;
-  fVar4 = I_fclamp(param_3,fVar6,fVar5);
+  fVar4 = I_fclamp(distance3D,fVar6,fVar5);
   if (fVar5 <= fVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( mantleMaxDist ) > ( mantleMinDist )",
                        "%s > %s\n\t%i, %i");
   }
-  fVar11 = 1.0;
+  fVar9 = 1.0;
   fVar6 = (fVar4 - fVar6) / (fVar5 - fVar6);
-  fVar6 = (1.0 - fVar6) * fVar13 + fVar6 * fVar12;
-  fVar5 = I_fclamp(param_4,fVar9,fVar8);
-  if (fVar8 <= fVar9) {
+  fVar6 = (1.0 - fVar6) * fVar11 + fVar6 * fVar10;
+  fVar5 = I_fclamp(vel2D,min,max);
+  if (max <= min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"( mantleMaxSpeed ) > ( mantleMinSpeed )",
                        "%s > %s\n\t%i, %i");
   }
-  fVar5 = (fVar5 - fVar9) / (fVar8 - fVar9);
-  return (int)(((fVar11 - fVar5) * fVar10 + fVar5 * fVar7) * fVar6 * 1000.0);
+  fVar5 = (fVar5 - min) / (max - min);
+  return (int)(((fVar9 - fVar5) * fVar8 + fVar5 * fVar7) * fVar6 * 1000.0);
 }
 
 
@@ -2273,17 +2270,17 @@ int __cdecl Mantle_GetMantleTime(int param_1,float param_2,float param_3,float p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Mantle_GetLedgeHeight(playerState_s *param_1)
+float __cdecl Mantle_GetLedgeHeight(playerState_s *ps)
 
 {
   float fVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar1 = MSG_UnpackUnsignedFloat((param_1->mantleState).compressedAnimData.distanceZ,190.0,8);
+  fVar1 = MSG_UnpackUnsignedFloat((ps->mantleState).compressedAnimData.distanceZ,190.0,8);
   return fVar1;
 }
 
@@ -2295,15 +2292,15 @@ float __cdecl Mantle_GetLedgeHeight(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Mantle_IsOver(playerState_s *param_1)
+bool __cdecl Mantle_IsOver(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x494,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (bool)((byte)((uint)(param_1->mantleState).compressedAnimData.flags >> 1) & 1);
+  return (bool)((byte)((uint)(ps->mantleState).compressedAnimData.flags >> 1) & 1);
 }
 
 
@@ -2317,8 +2314,7 @@ bool __cdecl Mantle_IsOver(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-WeaponMantleGestureHeightType __cdecl
-Mantle_GetWeaponMantleGestureHeightType(playerState_s *param_1)
+WeaponMantleGestureHeightType __cdecl Mantle_GetWeaponMantleGestureHeightType(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -2326,12 +2322,12 @@ Mantle_GetWeaponMantleGestureHeightType(playerState_s *param_1)
   WeaponMantleGestureHeightType WVar3;
   float fVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x49e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar4 = Mantle_GetLedgeHeight(param_1);
+  fVar4 = Mantle_GetLedgeHeight(ps);
   pdVar1 = DCONST_DVARFLT_mantle_gesture_extreme_min_height;
   if (DCONST_DVARFLT_mantle_gesture_extreme_min_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2377,17 +2373,17 @@ Mantle_GetWeaponMantleGestureHeightType(playerState_s *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 WeaponMantleGestureDirectionType __cdecl
-Mantle_GetWeaponMantleGestureDirectionType(playerState_s *param_1)
+Mantle_GetWeaponMantleGestureDirectionType(playerState_s *ps)
 
 {
   uint uVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x4b9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = (param_1->mantleState).compressedAnimData.flags;
+  uVar1 = (ps->mantleState).compressedAnimData.flags;
   if ((uVar1 & 8) != 0) {
     return Left;
   }
@@ -2409,7 +2405,7 @@ Mantle_GetWeaponMantleGestureDirectionType(playerState_s *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-gestureAnimType_t __cdecl BG_Mantle_GetMantleType(playerState_s *param_1)
+gestureAnimType_t __cdecl BG_Mantle_GetMantleType(playerState_s *ps)
 
 {
   uint uVar1;
@@ -2421,14 +2417,14 @@ gestureAnimType_t __cdecl BG_Mantle_GetMantleType(playerState_s *param_1)
   uint uVar7;
   float fVar8;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = (param_1->mantleState).flags;
-  uVar2 = (param_1->mantleState).compressedAnimData.flags;
-  fVar8 = Mantle_GetLedgeHeight(param_1);
+  uVar1 = (ps->mantleState).flags;
+  uVar2 = (ps->mantleState).compressedAnimData.flags;
+  fVar8 = Mantle_GetLedgeHeight(ps);
   pdVar3 = DCONST_DVARFLT_mantle_gesture_extreme_min_height;
   if (DCONST_DVARFLT_mantle_gesture_extreme_min_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2462,7 +2458,7 @@ gestureAnimType_t __cdecl BG_Mantle_GetMantleType(playerState_s *param_1)
   else {
     uVar7 = 3;
   }
-  uVar5 = (param_1->mantleState).compressedAnimData.flags;
+  uVar5 = (ps->mantleState).compressedAnimData.flags;
   if ((uVar5 & 8) == 0) {
     if ((uVar5 & 0x10) == 0) {
       uVar5 = (uVar5 & 0xff) >> 3 & 4;
@@ -2494,22 +2490,22 @@ gestureAnimType_t __cdecl BG_Mantle_GetMantleType(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_GetMantleLedgePosOffset(playerState_s *param_1,vec3_t *param_2)
+void __cdecl BG_GetMantleLedgePosOffset(playerState_s *ps,vec3_t *outVec)
 
 {
   float fVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0x4db,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).ledgePosOffset.v[0],110.0,0xf);
-  param_2->v[0] = fVar1;
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).ledgePosOffset.v[1],110.0,0xf);
-  param_2->v[1] = fVar1;
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).ledgePosOffset.v[2],110.0,0xf);
-  param_2->v[2] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).ledgePosOffset.v[0],110.0,0xf);
+  outVec->v[0] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).ledgePosOffset.v[1],110.0,0xf);
+  outVec->v[1] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).ledgePosOffset.v[2],110.0,0xf);
+  outVec->v[2] = fVar1;
   return;
 }
 
@@ -2521,22 +2517,22 @@ void __cdecl BG_GetMantleLedgePosOffset(playerState_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_GetMantleEndPosOffset(playerState_s *param_1,vec3_t *param_2)
+void __cdecl BG_GetMantleEndPosOffset(playerState_s *ps,vec3_t *outVec)
 
 {
   float fVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0x4df,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).endPosOffset.v[0],160.0,0xf);
-  param_2->v[0] = fVar1;
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).endPosOffset.v[1],160.0,0xf);
-  param_2->v[1] = fVar1;
-  fVar1 = MSG_UnpackSignedFloat((param_1->mantleState).endPosOffset.v[2],160.0,0xf);
-  param_2->v[2] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).endPosOffset.v[0],160.0,0xf);
+  outVec->v[0] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).endPosOffset.v[1],160.0,0xf);
+  outVec->v[1] = fVar1;
+  fVar1 = MSG_UnpackSignedFloat((ps->mantleState).endPosOffset.v[2],160.0,0xf);
+  outVec->v[2] = fVar1;
   return;
 }
 
@@ -2557,140 +2553,139 @@ void __cdecl BG_GetMantleEndPosOffset(playerState_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_SetConstantParameters(pmove_t *param_1,MantleResults *param_2)
+void __cdecl Mantle_SetConstantParameters(pmove_t *pm,MantleResults *mresults)
 
 {
   compressedAnimData_s *pcVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  uint uVar6;
+  float fVar7;
+  float vel2D;
+  float maxAbsValueSize;
   undefined1 auStackY_3b8 [32];
   vec3_t local_378;
   BSplineRelaxedCBezier local_368;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3b8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x51f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x51f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x520,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  fVar8 = I_fclamp(param_2->signedAngleBetweenMantleDirAndLookDir,-180.0,180.0);
-  iVar5 = MSG_PackSignedFloat(fVar8,180.0,9);
-  (ppVar2->mantleState).compressedAnimData.angle = iVar5;
-  BG_GetMantleEndPosOffset(ppVar2,&local_378);
-  WorldUpReferenceFrame::SetUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_378);
-  fVar10 = 190.0;
-  fVar8 = SQRT(local_378.v[0] * local_378.v[0] + local_378.v[1] * local_378.v[1] +
+  fVar7 = I_fclamp(mresults->signedAngleBetweenMantleDirAndLookDir,-180.0,180.0);
+  iVar4 = MSG_PackSignedFloat(fVar7,180.0,9);
+  (ps->mantleState).compressedAnimData.angle = iVar4;
+  BG_GetMantleEndPosOffset(ps,&local_378);
+  WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_378);
+  maxAbsValueSize = 190.0;
+  fVar7 = SQRT(local_378.v[0] * local_378.v[0] + local_378.v[1] * local_378.v[1] +
                local_378.v[2] * local_378.v[2]);
-  if (190.0 < fVar8) {
+  if (190.0 < fVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x537,
                        ASSERT_TYPE_ASSERT,"(mantleDistance <= 190.0f)","%s");
   }
-  iVar5 = MSG_PackUnsignedFloat(fVar8,190.0,8);
-  (ppVar2->mantleState).compressedAnimData.distance2D = iVar5;
-  BG_GetMantleLedgePosOffset(ppVar2,&local_378);
-  fVar8 = WorldUpReferenceFrame::GetUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,&local_378);
-  if (fVar10 < fVar8) {
+  iVar4 = MSG_PackUnsignedFloat(fVar7,190.0,8);
+  (ps->mantleState).compressedAnimData.distance2D = iVar4;
+  BG_GetMantleLedgePosOffset(ps,&local_378);
+  fVar7 = WorldUpReferenceFrame::GetUpContribution
+                    ((WorldUpReferenceFrame *)&pm->refFrame,&local_378);
+  if (maxAbsValueSize < fVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x544,
                        ASSERT_TYPE_ASSERT,"(mantleClimbHeight <= 190.0f)","%s");
   }
-  iVar5 = MSG_PackUnsignedFloat(fVar8,fVar10,8);
-  (ppVar2->mantleState).compressedAnimData.distanceZ = iVar5;
+  iVar4 = MSG_PackUnsignedFloat(fVar7,maxAbsValueSize,8);
+  (ps->mantleState).compressedAnimData.distanceZ = iVar4;
   BSplineRelaxedCBezier::BSplineRelaxedCBezier(&local_368);
-  Mantle_BuildMotionPath(param_1,&local_368);
-  fVar9 = SQRT((ppVar2->velocity).v[0] * (ppVar2->velocity).v[0] +
-               (ppVar2->velocity).v[1] * (ppVar2->velocity).v[1]);
-  fVar8 = MSG_UnpackUnsignedFloat((ppVar2->mantleState).compressedAnimData.distanceZ,fVar10,8);
-  iVar6 = Mantle_GetMantleTime(param_2->flags,fVar8,local_368.totalLength,fVar9);
-  iVar5 = (param_1->cmd).serverTime;
-  (ppVar2->mantleState).startTime = iVar5;
-  (ppVar2->mantleState).endTime = iVar6 + iVar5;
-  fVar8 = Mantle_GetLedgeHeight(ppVar2);
-  pdVar3 = DCONST_DVARFLT_mantle_gesture_high_min_height;
+  Mantle_BuildMotionPath(pm,&local_368);
+  vel2D = SQRT((ps->velocity).v[0] * (ps->velocity).v[0] + (ps->velocity).v[1] * (ps->velocity).v[1]
+              );
+  fVar7 = MSG_UnpackUnsignedFloat((ps->mantleState).compressedAnimData.distanceZ,maxAbsValueSize,8);
+  iVar5 = Mantle_GetMantleTime(mresults->flags,fVar7,local_368.totalLength,vel2D);
+  iVar4 = (pm->cmd).serverTime;
+  (ps->mantleState).startTime = iVar4;
+  (ps->mantleState).endTime = iVar5 + iVar4;
+  fVar7 = Mantle_GetLedgeHeight(ps);
+  pdVar2 = DCONST_DVARFLT_mantle_gesture_high_min_height;
   if (DCONST_DVARFLT_mantle_gesture_high_min_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_gesture_high_min_height);
-  if ((pdVar3->current).value <= fVar8) {
-    pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+  if ((pdVar2->current).value <= fVar7) {
+    pcVar1 = &(ps->mantleState).compressedAnimData;
     pcVar1->flags = pcVar1->flags | 4;
   }
-  uVar7 = param_2->flags;
-  if ((uVar7 & 1) != 0) {
-    pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+  uVar6 = mresults->flags;
+  if ((uVar6 & 1) != 0) {
+    pcVar1 = &(ps->mantleState).compressedAnimData;
     pcVar1->flags = pcVar1->flags | 2;
-    uVar7 = param_2->flags;
+    uVar6 = mresults->flags;
   }
-  if ((uVar7 >> 0xb & 1) != 0) {
-    pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+  if ((uVar6 >> 0xb & 1) != 0) {
+    pcVar1 = &(ps->mantleState).compressedAnimData;
     pcVar1->flags = pcVar1->flags | 0x80;
-    uVar7 = param_2->flags;
+    uVar6 = mresults->flags;
   }
-  if ((uVar7 >> 8 & 1) == 0) {
-    if ((uVar7 >> 9 & 1) == 0) {
-      if ((uVar7 >> 10 & 1) != 0) {
-        pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+  if ((uVar6 >> 8 & 1) == 0) {
+    if ((uVar6 >> 9 & 1) == 0) {
+      if ((uVar6 >> 10 & 1) != 0) {
+        pcVar1 = &(ps->mantleState).compressedAnimData;
         pcVar1->flags = pcVar1->flags | 0x20;
       }
     }
     else {
-      pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+      pcVar1 = &(ps->mantleState).compressedAnimData;
       pcVar1->flags = pcVar1->flags | 0x10;
     }
   }
   else {
-    pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+    pcVar1 = &(ps->mantleState).compressedAnimData;
     pcVar1->flags = pcVar1->flags | 8;
   }
-  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x14);
-  pdVar3 = DCONST_DVARFLT_mantle_sprint_anim_cond_min_speed;
-  if (bVar4) {
+  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x14);
+  pdVar2 = DCONST_DVARFLT_mantle_sprint_anim_cond_min_speed;
+  if (bVar3) {
     if (DCONST_DVARFLT_mantle_sprint_anim_cond_min_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_sprint_anim_cond_min_speed);
-    if ((pdVar3->current).value <= fVar9) {
-      pcVar1 = &(ppVar2->mantleState).compressedAnimData;
+    if ((pdVar2->current).value <= vel2D) {
+      pcVar1 = &(ps->mantleState).compressedAnimData;
       pcVar1->flags = pcVar1->flags | 0x40;
     }
   }
-  if (fVar9 < 210.0) {
-    if (fVar9 < 170.0) {
-      (ppVar2->mantleState).mantleSpeedAnimCond = (100.0 <= fVar9) + 1;
+  if (vel2D < 210.0) {
+    if (vel2D < 170.0) {
+      (ps->mantleState).mantleSpeedAnimCond = (100.0 <= vel2D) + 1;
     }
     else {
-      (ppVar2->mantleState).mantleSpeedAnimCond = 3;
+      (ps->mantleState).mantleSpeedAnimCond = 3;
     }
   }
   else {
-    (ppVar2->mantleState).mantleSpeedAnimCond = 4;
+    (ps->mantleState).mantleSpeedAnimCond = 4;
   }
   return;
 }
@@ -2710,76 +2705,76 @@ void __cdecl Mantle_SetConstantParameters(pmove_t *param_1,MantleResults *param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_SavePosOffsets(pmove_t *param_1,MantleResults *param_2)
+void __cdecl Mantle_SavePosOffsets(pmove_t *pm,MantleResults *mresults)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
+  playerState_s *ps;
+  int iVar1;
+  float value;
+  float fVar2;
   float fVar3;
+  float value_00;
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  float max;
   undefined1 auStackY_d8 [32];
   vec3_t local_a8;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x588,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x588,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x589,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  fVar4 = (param_2->ledgePos).v[1] - (param_2->startPos).v[1];
-  fVar5 = (param_2->ledgePos).v[2] - (param_2->startPos).v[2];
-  fVar8 = 110.0;
-  fVar7 = -110.0;
-  fVar3 = I_fclamp((param_2->ledgePos).v[0] - (param_2->startPos).v[0],-110.0,110.0);
-  fVar4 = I_fclamp(fVar4,fVar7,fVar8);
-  fVar5 = I_fclamp(fVar5,fVar7,fVar8);
-  if (ppVar1 == (playerState_s *)0x0) {
+  fVar2 = (mresults->ledgePos).v[1] - (mresults->startPos).v[1];
+  fVar3 = (mresults->ledgePos).v[2] - (mresults->startPos).v[2];
+  fVar5 = 110.0;
+  fVar4 = -110.0;
+  value = I_fclamp((mresults->ledgePos).v[0] - (mresults->startPos).v[0],-110.0,110.0);
+  fVar2 = I_fclamp(fVar2,fVar4,fVar5);
+  fVar3 = I_fclamp(fVar3,fVar4,fVar5);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0x4db,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar2 = MSG_PackSignedFloat(fVar3,fVar8,0xf);
-  (ppVar1->mantleState).ledgePosOffset.v[0] = iVar2;
-  iVar2 = MSG_PackSignedFloat(fVar4,fVar8,0xf);
-  (ppVar1->mantleState).ledgePosOffset.v[1] = iVar2;
-  iVar2 = MSG_PackSignedFloat(fVar5,fVar8,0xf);
-  fVar10 = 160.0;
-  fVar9 = -160.0;
-  (ppVar1->mantleState).ledgePosOffset.v[2] = iVar2;
-  fVar7 = (param_2->endPos).v[1] - (param_2->startPos).v[1];
-  fVar8 = (param_2->endPos).v[2] - (param_2->startPos).v[2];
-  fVar6 = I_fclamp((param_2->endPos).v[0] - (param_2->startPos).v[0],-160.0,160.0);
-  fVar7 = I_fclamp(fVar7,fVar9,fVar10);
-  fVar8 = I_fclamp(fVar8,fVar9,fVar10);
-  iVar2 = MSG_PackSignedFloat(fVar6,fVar10,0xf);
-  (ppVar1->mantleState).endPosOffset.v[0] = iVar2;
-  iVar2 = MSG_PackSignedFloat(fVar7,fVar10,0xf);
-  (ppVar1->mantleState).endPosOffset.v[1] = iVar2;
-  iVar2 = MSG_PackSignedFloat(fVar8,fVar10,0xf);
-  (ppVar1->mantleState).endPosOffset.v[2] = iVar2;
-  BG_GetMantleLedgePosOffset(ppVar1,&local_a8);
-  fVar9 = 0.125;
-  if (0.125 < SQRT((local_a8.v[1] - fVar4) * (local_a8.v[1] - fVar4) +
-                   (local_a8.v[0] - fVar3) * (local_a8.v[0] - fVar3) +
-                   (local_a8.v[2] - fVar5) * (local_a8.v[2] - fVar5))) {
+  iVar1 = MSG_PackSignedFloat(value,fVar5,0xf);
+  (ps->mantleState).ledgePosOffset.v[0] = iVar1;
+  iVar1 = MSG_PackSignedFloat(fVar2,fVar5,0xf);
+  (ps->mantleState).ledgePosOffset.v[1] = iVar1;
+  iVar1 = MSG_PackSignedFloat(fVar3,fVar5,0xf);
+  max = 160.0;
+  fVar6 = -160.0;
+  (ps->mantleState).ledgePosOffset.v[2] = iVar1;
+  fVar4 = (mresults->endPos).v[1] - (mresults->startPos).v[1];
+  fVar5 = (mresults->endPos).v[2] - (mresults->startPos).v[2];
+  value_00 = I_fclamp((mresults->endPos).v[0] - (mresults->startPos).v[0],-160.0,160.0);
+  fVar4 = I_fclamp(fVar4,fVar6,max);
+  fVar5 = I_fclamp(fVar5,fVar6,max);
+  iVar1 = MSG_PackSignedFloat(value_00,max,0xf);
+  (ps->mantleState).endPosOffset.v[0] = iVar1;
+  iVar1 = MSG_PackSignedFloat(fVar4,max,0xf);
+  (ps->mantleState).endPosOffset.v[1] = iVar1;
+  iVar1 = MSG_PackSignedFloat(fVar5,max,0xf);
+  (ps->mantleState).endPosOffset.v[2] = iVar1;
+  BG_GetMantleLedgePosOffset(ps,&local_a8);
+  fVar6 = 0.125;
+  if (0.125 < SQRT((local_a8.v[1] - fVar2) * (local_a8.v[1] - fVar2) +
+                   (local_a8.v[0] - value) * (local_a8.v[0] - value) +
+                   (local_a8.v[2] - fVar3) * (local_a8.v[2] - fVar3))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x59d,
                        ASSERT_TYPE_ASSERT,
@@ -2788,10 +2783,10 @@ void __cdecl Mantle_SavePosOffsets(pmove_t *param_1,MantleResults *param_2)
                        "%s\n\tThe quantization fidelity for the mantle ledge offset is not high enough. Consider either increasing MANTLE_LEDGE_OFFSET_BITS or decreasing MANTLE_LEDGE_OFFSET_MAX"
                       );
   }
-  BG_GetMantleEndPosOffset(ppVar1,&local_a8);
-  if (fVar9 < SQRT((local_a8.v[1] - fVar7) * (local_a8.v[1] - fVar7) +
-                   (local_a8.v[0] - fVar6) * (local_a8.v[0] - fVar6) +
-                   (local_a8.v[2] - fVar8) * (local_a8.v[2] - fVar8))) {
+  BG_GetMantleEndPosOffset(ps,&local_a8);
+  if (fVar6 < SQRT((local_a8.v[1] - fVar4) * (local_a8.v[1] - fVar4) +
+                   (local_a8.v[0] - value_00) * (local_a8.v[0] - value_00) +
+                   (local_a8.v[2] - fVar5) * (local_a8.v[2] - fVar5))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x5a2,
                        ASSERT_TYPE_ASSERT,
@@ -2812,50 +2807,50 @@ void __cdecl Mantle_SavePosOffsets(pmove_t *param_1,MantleResults *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Mantle_DumpMotionPath(MantleMotionPathParams *param_1,float param_2,float param_3,float param_4)
+Mantle_DumpMotionPath(MantleMotionPathParams *params,float distance2D,float height,float speed2D)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  fileHandle_t fVar3;
-  char *pcVar4;
-  uint uVar5;
-  int iVar6;
-  bool bVar7;
+  fileHandle_t h;
+  char *fmt;
+  uint uVar3;
+  int iVar4;
+  bool bVar5;
   undefined1 in_register_00001284 [60];
+  float fVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_568 [32];
   vec3_t local_520 [2];
   BSplineRelaxedCBezier local_508;
   char local_1e8 [256];
   ulonglong local_e8;
   
-  auVar13._4_60_ = in_register_00001284;
-  auVar13._0_4_ = param_3;
+  auVar11._4_60_ = in_register_00001284;
+  auVar11._0_4_ = height;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_568;
-  auVar13 = ZEXT1664(auVar13._0_16_);
+  auVar11 = ZEXT1664(auVar11._0_16_);
   BSplineRelaxedCBezier::BSplineRelaxedCBezier(&local_508);
-  Mantle_BuildMotionPathWithParams(param_1,&local_508);
-  iVar6 = 0;
-  if (param_1->isLadder == false) {
-    bVar7 = param_1->isOver == false;
-    if (bVar7) {
-      pcVar4 = "mantle_motion_on.txt";
+  Mantle_BuildMotionPathWithParams(params,&local_508);
+  iVar4 = 0;
+  if (params->isLadder == false) {
+    bVar5 = params->isOver == false;
+    if (bVar5) {
+      fmt = "mantle_motion_on.txt";
     }
     else {
-      pcVar4 = "mantle_motion_over.txt";
+      fmt = "mantle_motion_over.txt";
     }
-    uVar5 = (uint)!bVar7;
-    Com_sprintf<256>(&local_1e8,pcVar4);
-    fVar10 = auVar13._0_4_;
+    uVar3 = (uint)!bVar5;
+    Com_sprintf<256>(&local_1e8,fmt);
+    fVar8 = auVar11._0_4_;
   }
   else {
-    uVar5 = 0x800;
+    uVar3 = 0x800;
     if (DVARFLT_mantle_export_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2869,44 +2864,44 @@ Mantle_DumpMotionPath(MantleMotionPathParams *param_1,float param_2,float param_
     }
     Dvar_CheckFrontendServerThread(DVARFLT_mantle_export_ledge_dist);
     Com_sprintf<256>(&local_1e8,"mantle_motion_ladder_%d_%d.txt");
-    fVar10 = auVar13._0_4_;
+    fVar8 = auVar11._0_4_;
   }
-  iVar2 = Mantle_GetMantleTime(uVar5,fVar10,local_508.totalLength,param_4);
-  fVar10 = (param_1->startPos).v[0];
-  fVar11 = (param_1->startPos).v[1];
-  auVar13 = ZEXT464(0x3f800000);
+  iVar2 = Mantle_GetMantleTime(uVar3,fVar8,local_508.totalLength,speed2D);
+  fVar8 = (params->startPos).v[0];
+  fVar9 = (params->startPos).v[1];
+  auVar11 = ZEXT464(0x3f800000);
   iVar2 = (int)((float)iVar2 * 0.001 * 29.999998);
-  fVar12 = (fVar10 + (param_1->ledgeOffset).v[0]) - fVar10;
-  fVar8 = (fVar11 + (param_1->ledgeOffset).v[1]) - fVar11;
-  fVar12 = SQRT(fVar8 * fVar8 + fVar12 * fVar12);
-  if ((param_1->isOver != false) && (uVar5 = 0, -1 < iVar2)) {
-    fVar8 = 1.0 / (float)iVar2;
-    fVar9 = 0.0;
+  fVar10 = (fVar8 + (params->ledgeOffset).v[0]) - fVar8;
+  fVar6 = (fVar9 + (params->ledgeOffset).v[1]) - fVar9;
+  fVar10 = SQRT(fVar6 * fVar6 + fVar10 * fVar10);
+  if ((params->isOver != false) && (uVar3 = 0, -1 < iVar2)) {
+    fVar6 = 1.0 / (float)iVar2;
+    fVar7 = 0.0;
     do {
-      auVar1 = vcvtdq2ps_avx(ZEXT416(uVar5));
-      BG_BSpline_RelaxedCBezier_Evaluate(&local_508,fVar8 * auVar1._0_4_,local_520);
-      local_520[0]._8_4_ = fVar9;
-      if (fVar12 <= SQRT(((float)local_520[0]._4_4_ - fVar11) * ((float)local_520[0]._4_4_ - fVar11)
-                         + ((float)local_520[0]._0_4_ - fVar10) *
-                           ((float)local_520[0]._0_4_ - fVar10))) break;
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 <= iVar2);
+      auVar1 = vcvtdq2ps_avx(ZEXT416(uVar3));
+      BG_BSpline_RelaxedCBezier_Evaluate(&local_508,fVar6 * auVar1._0_4_,local_520);
+      local_520[0]._8_4_ = fVar7;
+      if (fVar10 <= SQRT(((float)local_520[0]._4_4_ - fVar9) * ((float)local_520[0]._4_4_ - fVar9) +
+                         ((float)local_520[0]._0_4_ - fVar8) * ((float)local_520[0]._0_4_ - fVar8)))
+      break;
+      uVar3 = uVar3 + 1;
+    } while ((int)uVar3 <= iVar2);
   }
-  fVar3 = FS_FOpenFileAppend(local_1e8);
-  if (fVar3.handle.handle != -1) {
-    FS_Printf(fVar3,
+  h = FS_FOpenFileAppend(local_1e8);
+  if (h.handle.handle != -1) {
+    FS_Printf(h,
               "X: %.4f Y: %.4f 3D Distance: %.4f Total Time: %.4f (seconds) Ledge Time: %.4f (seconds)\n"
              );
-    FS_Printf(fVar3,"Frame\tDistance\tHeight\n");
+    FS_Printf(h,"Frame\tDistance\tHeight\n");
     if (-1 < iVar2) {
-      auVar13 = ZEXT1664(CONCAT124(auVar13._4_12_,auVar13._0_4_ / (float)iVar2));
+      auVar11 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / (float)iVar2));
       do {
-        BG_BSpline_RelaxedCBezier_Evaluate(&local_508,(float)iVar6 * auVar13._0_4_,local_520);
-        FS_Printf(fVar3,"%d\t%.4f\t%.4f\n");
-        iVar6 = iVar6 + 1;
-      } while (iVar6 <= iVar2);
+        BG_BSpline_RelaxedCBezier_Evaluate(&local_508,(float)iVar4 * auVar11._0_4_,local_520);
+        FS_Printf(h,"%d\t%.4f\t%.4f\n");
+        iVar4 = iVar4 + 1;
+      } while (iVar4 <= iVar2);
     }
-    FS_FCloseFile(fVar3);
+    FS_FCloseFile(h);
   }
   return;
 }
@@ -2927,14 +2922,14 @@ Mantle_DumpMotionPath(MantleMotionPathParams *param_1,float param_2,float param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_DumpMotionPath(pmove_t *param_1)
+void __cdecl Mantle_DumpMotionPath(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  float fVar4;
-  float fVar5;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  char cVar2;
+  float distance2D;
+  float height;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   undefined1 local_5c [16];
@@ -2948,15 +2943,15 @@ void __cdecl Mantle_DumpMotionPath(pmove_t *param_1)
   undefined1 local_31;
   ulonglong local_30;
   
-  pdVar2 = DCONST_DVARINT_mantle_debug;
+  pdVar1 = DCONST_DVARINT_mantle_debug;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x60a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x60a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2967,35 +2962,35 @@ void __cdecl Mantle_DumpMotionPath(pmove_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-  if (((pdVar2->current).color[0] & 8) != 0) {
-    cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
-    if (cVar3 == '\0') {
-      if (ppVar1 == (playerState_s *)0xfffffffffffffc4c) {
+  if (((pdVar1->current).color[0] & 8) != 0) {
+    cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
+    if (cVar2 == '\0') {
+      if (ps == (playerState_s *)0xfffffffffffffc4c) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x125,
                            ASSERT_TYPE_ASSERT,"(compressedData)","%s");
       }
-      fVar4 = MSG_UnpackUnsignedFloat((ppVar1->mantleState).compressedAnimData.distance2D,190.0,8);
-      fVar5 = MSG_UnpackUnsignedFloat((ppVar1->mantleState).compressedAnimData.distanceZ,190.0,8);
-      MSG_UnpackSignedFloat((ppVar1->mantleState).compressedAnimData.angle,180.0,9);
-      local_68.v[0] = (ppVar1->mantleState).startPosition.v[0];
+      distance2D = MSG_UnpackUnsignedFloat((ps->mantleState).compressedAnimData.distance2D,190.0,8);
+      height = MSG_UnpackUnsignedFloat((ps->mantleState).compressedAnimData.distanceZ,190.0,8);
+      MSG_UnpackSignedFloat((ps->mantleState).compressedAnimData.angle,180.0,9);
+      local_68.v[0] = (ps->mantleState).startPosition.v[0];
       local_4c = 0;
       local_44 = 0;
       local_35 = 0;
       local_31 = 0;
-      local_40 = param_1->m_bgHandler;
-      local_38 = (byte)(ppVar1->mantleState).flags & 1;
-      local_68.v[2] = (ppVar1->mantleState).startPosition.v[2];
+      local_40 = pm->m_bgHandler;
+      local_38 = (byte)(ps->mantleState).flags & 1;
+      local_68.v[2] = (ps->mantleState).startPosition.v[2];
       local_5c = (undefined1  [16])0x0;
-      local_68.v[1] = (ppVar1->mantleState).startPosition.v[1];
-      local_37 = (byte)((uint)(ppVar1->mantleState).flags >> 0xb) & 1;
-      BG_GetMantleLedgePosOffset(ppVar1,(vec3_t *)local_5c);
-      BG_GetMantleEndPosOffset(ppVar1,(vec3_t *)(local_5c + 0xc));
-      local_36 = param_1->isExtrapolation == false;
+      local_68.v[1] = (ps->mantleState).startPosition.v[1];
+      local_37 = (byte)((uint)(ps->mantleState).flags >> 0xb) & 1;
+      BG_GetMantleLedgePosOffset(ps,(vec3_t *)local_5c);
+      BG_GetMantleEndPosOffset(ps,(vec3_t *)(local_5c + 0xc));
+      local_36 = pm->isExtrapolation == false;
       Mantle_DumpMotionPath
-                ((MantleMotionPathParams *)&local_68._s_1,fVar4,fVar5,
-                 SQRT((ppVar1->velocity).v[0] * (ppVar1->velocity).v[0] +
-                      (ppVar1->velocity).v[1] * (ppVar1->velocity).v[1]));
+                ((MantleMotionPathParams *)&local_68._s_1,distance2D,height,
+                 SQRT((ps->velocity).v[0] * (ps->velocity).v[0] +
+                      (ps->velocity).v[1] * (ps->velocity).v[1]));
     }
   }
   return;
@@ -3040,36 +3035,36 @@ void __cdecl Mantle_DumpMotionPath(pmove_t *param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl Mantle_ExecuteAnimScript(pmove_t *param_1,int param_2,int param_3)
+void __cdecl Mantle_ExecuteAnimScript(pmove_t *pm,int elapsedAnimTime,int mantleLength)
 
 {
-  uint uVar1;
-  playerState_s *ppVar2;
-  longlong *plVar3;
-  bool bVar4;
-  char cVar5;
+  uint characterIndex;
+  playerState_s *ppVar1;
+  longlong *plVar2;
+  bool bVar3;
+  char cVar4;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar6;
+  characterInfo_t *pcVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x65e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ppVar1 = pm->ps;
+  if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x65e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x660,
                        ASSERT_TYPE_ASSERT,
@@ -3083,27 +3078,28 @@ void __cdecl Mantle_ExecuteAnimScript(pmove_t *param_1,int param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.h",0xa9,
                        ASSERT_TYPE_ASSERT,"(ms_activeBgs)","%s");
   }
-  plVar3 = *(longlong **)
+  plVar2 = *(longlong **)
             (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110)
   ;
-  uVar1 = ppVar2->clientNum;
-  cVar5 = (**(code **)(*plVar3 + 0xa0))(plVar3);
-  if (cVar5 == '\0') {
-    pcVar6 = (characterInfo_t *)(**(code **)(*plVar3 + 0xe0))(plVar3,uVar1);
+  characterIndex = ppVar1->clientNum;
+  cVar4 = (**(code **)(*plVar2 + 0xa0))(plVar2);
+  if (cVar4 == '\0') {
+    pcVar5 = (characterInfo_t *)(**(code **)(*plVar2 + 0xe0))(plVar2,characterIndex);
   }
   else {
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(plVar3 + 1));
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(plVar2 + 1));
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    cVar5 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar5 == '\0') {
-      pcVar6 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+    cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar4 == '\0') {
+      pcVar5 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -3112,53 +3108,53 @@ void __cdecl Mantle_ExecuteAnimScript(pmove_t *param_1,int param_2,int param_3)
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar6 = (characterInfo_t *)
-               ((longlong)(int)uVar1 * 0x39c8 +
+      pcVar5 = (characterInfo_t *)
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
   }
-  if (pcVar6 == (characterInfo_t *)0x0) {
+  if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x665,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar2,AISTATE_COMBAT,ANIM_MT_MANTLE,1,0);
-  bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar4) {
+  BG_AnimScriptAnimation(pm->m_bgHandler,ppVar1,AISTATE_COMBAT,ANIM_MT_MANTLE,1,0);
+  bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x631,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ppVar1 = pm->ps;
+  if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x633,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((((ppVar2->mantleState).flags & 0x20) == 0) && (param_2 < param_3 + -0xfa)) {
-    bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x14);
-    if ((bVar4) && ('~' < (param_1->cmd).forwardmove)) {
-      (ppVar2->mantleState).compressedAnimData.endScriptAnimTableIndex = 3;
+  if ((((ppVar1->mantleState).flags & 0x20) == 0) && (elapsedAnimTime < mantleLength + -0xfa)) {
+    bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x14);
+    if ((bVar3) && ('~' < (pm->cmd).forwardmove)) {
+      (ppVar1->mantleState).compressedAnimData.endScriptAnimTableIndex = 3;
     }
-    else if ((param_1->cmd).forwardmove < '\x01') {
-      (ppVar2->mantleState).compressedAnimData.endScriptAnimTableIndex = 0;
-      *(undefined8 *)&ppVar2->velocity = 0;
-      (ppVar2->velocity).v[2] = 0.0;
+    else if ((pm->cmd).forwardmove < '\x01') {
+      (ppVar1->mantleState).compressedAnimData.endScriptAnimTableIndex = 0;
+      *(undefined8 *)&ppVar1->velocity = 0;
+      (ppVar1->velocity).v[2] = 0.0;
     }
     else {
-      local_58.v[0] = (ppVar2->velocity).v[0];
-      local_58.v[1] = (ppVar2->velocity).v[1];
-      local_58.v[2] = (ppVar2->velocity).v[2];
-      WorldUpReferenceFrame::SetUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_58);
-      fVar8 = SQRT(local_58.v[1] * local_58.v[1] + local_58.v[0] * local_58.v[0] +
+      local_58.v[0] = (ppVar1->velocity).v[0];
+      local_58.v[1] = (ppVar1->velocity).v[1];
+      local_58.v[2] = (ppVar1->velocity).v[2];
+      WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_58)
+      ;
+      fVar7 = SQRT(local_58.v[1] * local_58.v[1] + local_58.v[0] * local_58.v[0] +
                    local_58.v[2] * local_58.v[2]);
-      fVar7 = Dvar_GetFloat_Internal_DebugName
+      fVar6 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_player_runbkThreshhold,"player_runbkThreshhold");
-      (ppVar2->mantleState).compressedAnimData.endScriptAnimTableIndex = (fVar7 < fVar8) + 1;
+      (ppVar1->mantleState).compressedAnimData.endScriptAnimTableIndex = (fVar6 < fVar7) + 1;
     }
   }
   return;
@@ -3182,104 +3178,103 @@ void __cdecl Mantle_ExecuteAnimScript(pmove_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Mantle_Start(pmove_t *param_1,MantleResults *param_2)
+void __cdecl Mantle_Start(pmove_t *pm,MantleResults *mresults)
 
 {
   int *piVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  gestureAnimType_t gVar5;
-  uint uVar6;
-  int iVar7;
-  float fVar8;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  bool bVar3;
+  gestureAnimType_t mantleType;
+  uint eventParm;
+  int weaponTime;
+  float fVar4;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  (ppVar2->mantleState).startPosition.v[0] = (ppVar2->origin).v[0];
-  (ppVar2->mantleState).startPosition.v[1] = (ppVar2->origin).v[1];
-  (ppVar2->mantleState).startPosition.v[2] = (ppVar2->origin).v[2];
-  Mantle_SavePosOffsets(param_1,param_2);
-  Mantle_CalcFallingPosition(param_1,param_2);
-  Mantle_SavePosOffsets(param_1,param_2);
-  local_58.v[0] = (param_2->dir).v[0];
-  local_58.v[1] = (param_2->dir).v[1];
-  local_58.v[2] = (param_2->dir).v[2];
+  (ps->mantleState).startPosition.v[0] = (ps->origin).v[0];
+  (ps->mantleState).startPosition.v[1] = (ps->origin).v[1];
+  (ps->mantleState).startPosition.v[2] = (ps->origin).v[2];
+  Mantle_SavePosOffsets(pm,mresults);
+  Mantle_CalcFallingPosition(pm,mresults);
+  Mantle_SavePosOffsets(pm,mresults);
+  local_58.v[0] = (mresults->dir).v[0];
+  local_58.v[1] = (mresults->dir).v[1];
+  local_58.v[2] = (mresults->dir).v[2];
   WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-            ((WorldUpReferenceFrame *)&param_1->refFrame,&local_58);
-  fVar8 = vectoyaw((vec2_t *)&local_58);
-  (ppVar2->mantleState).yaw = fVar8;
-  (ppVar2->mantleState).flags = param_2->flags;
-  pdVar3 = DVARBOOL_playerCharacterCollisionMantleFloorFix;
+            ((WorldUpReferenceFrame *)&pm->refFrame,&local_58);
+  fVar4 = vectoyaw((vec2_t *)&local_58);
+  (ps->mantleState).yaw = fVar4;
+  (ps->mantleState).flags = mresults->flags;
+  pdVar2 = DVARBOOL_playerCharacterCollisionMantleFloorFix;
   if (DVARBOOL_playerCharacterCollisionMantleFloorFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_playerCharacterCollisionMantleFloorFix);
-  if ((pdVar3->current).enabled != false) {
-    BGMovingPlatformClient::StartMantle(param_1->movingPlatforms,ppVar2,param_2->endGroundEnt);
+  if ((pdVar2->current).enabled != false) {
+    BGMovingPlatformClient::StartMantle(pm->movingPlatforms,ps,mresults->endGroundEnt);
   }
-  piVar1 = &(ppVar2->mantleState).flags;
+  piVar1 = &(ps->mantleState).flags;
   *piVar1 = *piVar1 & 0xffffefef;
-  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar2->pm_flags,ACTIVE,5);
-  if (bVar4) {
+  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+  if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x68f,
                        ASSERT_TYPE_ASSERT,"(!ps->pm_flags.TestFlag( PMoveFlagsCommon::MANTLE ))",
                        "%s");
   }
-  (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] | 0x20;
-  Mantle_SetConstantParameters(param_1,param_2);
-  iVar7 = (ppVar2->mantleState).endTime - (ppVar2->mantleState).startTime;
-  if (iVar7 < 1) {
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x20;
+  Mantle_SetConstantParameters(pm,mresults);
+  weaponTime = (ps->mantleState).endTime - (ps->mantleState).startTime;
+  if (weaponTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x696,
                        ASSERT_TYPE_ASSERT,"( mantleDuration ) > ( 0 )","%s > %s\n\t%lli, %lli");
   }
-  PM_Weapon_Mantle(param_1,iVar7);
+  PM_Weapon_Mantle(pm,weaponTime);
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&ppVar2->eFlags,GameModeFlagValues::ms_mpValue,0x18);
-  (param_1->mantleEndPos).v[0] = (param_2->endPos).v[0];
-  (param_1->mantleEndPos).v[1] = (param_2->endPos).v[1];
-  (param_1->mantleEndPos).v[2] = (param_2->endPos).v[2];
-  param_1->m_flags = param_1->m_flags | 0x40;
-  param_1->mantleDuration = iVar7;
-  pdVar3 = DVARBOOL_playerCharacterCollisionMantleFloorFix;
+  ::SetFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x18);
+  (pm->mantleEndPos).v[0] = (mresults->endPos).v[0];
+  (pm->mantleEndPos).v[1] = (mresults->endPos).v[1];
+  (pm->mantleEndPos).v[2] = (mresults->endPos).v[2];
+  pm->m_flags = pm->m_flags | 0x40;
+  pm->mantleDuration = weaponTime;
+  pdVar2 = DVARBOOL_playerCharacterCollisionMantleFloorFix;
   if (DVARBOOL_playerCharacterCollisionMantleFloorFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_playerCharacterCollisionMantleFloorFix);
-  if ((pdVar3->current).enabled == false) {
-    BGMovingPlatformClient::StartMantle(param_1->movingPlatforms,ppVar2,param_2->endGroundEnt);
+  if ((pdVar2->current).enabled == false) {
+    BGMovingPlatformClient::StartMantle(pm->movingPlatforms,ps,mresults->endGroundEnt);
   }
-  gVar5 = BG_Mantle_GetMantleType(ppVar2);
-  uVar6 = BG_PackMantleEventParm
-                    (param_1->weaponMap,ppVar2,(uint)(ppVar2->mantleState).soundFlavorPLR,
-                     (uint)(ppVar2->mantleState).soundFlavorNPC,gVar5);
-  BG_AddPredictableEventToPlayerstate
-            (EV_MANTLE,uVar6,(param_1->cmd).serverTime,param_1->weaponMap,ppVar2);
-  bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (bVar4) {
-    Mantle_ExecuteAnimScript(param_1,0,iVar7);
+  mantleType = BG_Mantle_GetMantleType(ps);
+  eventParm = BG_PackMantleEventParm
+                        (pm->weaponMap,ps,(uint)(ps->mantleState).soundFlavorPLR,
+                         (uint)(ps->mantleState).soundFlavorNPC,mantleType);
+  BG_AddPredictableEventToPlayerstate(EV_MANTLE,eventParm,(pm->cmd).serverTime,pm->weaponMap,ps);
+  bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (bVar3) {
+    Mantle_ExecuteAnimScript(pm,0,weaponTime);
   }
-  Mantle_DumpMotionPath(param_1);
+  Mantle_DumpMotionPath(pm);
   return;
 }
 
@@ -3301,27 +3296,27 @@ void __cdecl Mantle_Start(pmove_t *param_1,MantleResults *param_2)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 bool __cdecl
-Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *param_3,int param_4,
-                 MantleResults *param_5,float param_6)
+Mantle_CheckLedge(playerState_s *ps,Physics_WorldId worldId,BgHandler *pmoveHandler,int traceMask,
+                 MantleResults *mresults,float height)
 
 {
-  vec3_t *pvVar1;
-  int *piVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  char cVar5;
-  ushort uVar6;
-  EffectiveStance EVar7;
-  int iVar8;
-  uint uVar9;
-  char *pcVar10;
-  BgPlayerTraceInfo *pBVar11;
-  Bounds *pBVar12;
+  vec3_t *vec;
+  int *piVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  char cVar4;
+  ushort uVar5;
+  EffectiveStance effStance;
+  int iVar6;
+  uint uVar7;
+  char *msg;
+  BgPlayerTraceInfo *playerInfo;
+  Bounds *pBVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
   undefined1 auStackY_1d8 [32];
   BgTrace local_188;
   vec3_t local_168;
@@ -3335,38 +3330,38 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
   undefined1 extraout_var [60];
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x6be,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,param_1,param_3);
-  pdVar3 = DCONST_DVARINT_mantle_debug;
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,ps,pmoveHandler);
+  pdVar2 = DCONST_DVARINT_mantle_debug;
   if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-  if ((pdVar3->current).integer != 0) {
-    pcVar10 = va("Checking for ledge at %f units");
-    Mantle_DebugPrint(3,pcVar10);
+  if ((pdVar2->current).integer != 0) {
+    msg = va("Checking for ledge at %f units");
+    Mantle_DebugPrint(3,msg);
   }
-  pBVar11 = (BgPlayerTraceInfo *)
-            (**(code **)((longlong)*param_3 + 0x20))(param_3,param_1->clientNum);
-  BgTrace::BgTrace(&local_188,pBVar11);
-  EVar7 = PM_GetEffectiveStance(param_1);
-  fVar13 = BG_Suit_GetBoundsHeight(param_1,EVar7);
-  fVar15 = 1.0;
-  if (fVar13 < param_6) {
-    local_130.v[1] = (param_5->startPos).v[1];
-    local_130.v[0] = (param_5->startPos).v[0];
-    local_130.v[2] = (param_5->startPos).v[2];
+  playerInfo = (BgPlayerTraceInfo *)
+               (**(code **)((longlong)*pmoveHandler + 0x20))(pmoveHandler,ps->clientNum);
+  BgTrace::BgTrace(&local_188,playerInfo);
+  effStance = PM_GetEffectiveStance(ps);
+  fVar9 = BG_Suit_GetBoundsHeight(ps,effStance);
+  fVar11 = 1.0;
+  if (fVar9 < height) {
+    local_130.v[1] = (mresults->startPos).v[1];
+    local_130.v[0] = (mresults->startPos).v[0];
+    local_130.v[2] = (mresults->startPos).v[2];
     local_120[0]._0_4_ = local_130.v[0];
     local_120[0]._4_4_ = local_130.v[1];
     local_120[0]._8_4_ = local_130.v[2];
-    WorldUpReferenceFrame::AddUpContribution(&local_a8,param_6,&local_130);
-    pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+    WorldUpReferenceFrame::AddUpContribution(&local_a8,height,&local_130);
+    pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x80;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3374,13 +3369,13 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-    if ((pdVar3->current).enabled != false) {
+    if ((pdVar2->current).enabled != false) {
       local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x200;
     }
     BgTrace::LegacyTraceHandler
-              (&local_188,param_2,&local_108,local_120,&local_130,&bounds_origin,param_1->clientNum,
-               param_4,param_1);
-    pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+              (&local_188,worldId,&local_108,local_120,&local_130,&bounds_origin,ps->clientNum,
+               traceMask,ps);
+    pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xffffff7f;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3388,52 +3383,52 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-    if ((pdVar3->current).enabled != false) {
+    if ((pdVar2->current).enabled != false) {
       local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xfffffdff;
     }
-    if ((local_108.startsolid != false) || (local_108.fraction < fVar15)) {
+    if ((local_108.startsolid != false) || (local_108.fraction < fVar11)) {
       return false;
     }
   }
-  auVar16._0_4_ = BG_Suit_GetBoundsRadius(param_1);
-  auVar16._4_60_ = extraout_var;
-  local_158.v[1] = (param_5->startPos).v[1];
-  local_148._8_16_ = vshufps_avx(auVar16._0_16_,auVar16._0_16_,0);
-  local_158.v[0] = (param_5->startPos).v[0];
-  local_158.v[2] = (param_5->startPos).v[2];
-  fVar17 = 0.0;
+  auVar12._0_4_ = BG_Suit_GetBoundsRadius(ps);
+  auVar12._4_60_ = extraout_var;
+  local_158.v[1] = (mresults->startPos).v[1];
+  local_148._8_16_ = vshufps_avx(auVar12._0_16_,auVar12._0_16_,0);
+  local_158.v[0] = (mresults->startPos).v[0];
+  local_158.v[2] = (mresults->startPos).v[2];
+  fVar13 = 0.0;
   local_148._0_8_ = 0;
-  WorldUpReferenceFrame::AddUpContribution(&local_a8,param_6,&local_158);
-  pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
-  fVar13 = param_5->distanceToMantleSurface + 4.0;
-  local_168.v[0] = fVar13 * (param_5->dir).v[0] + local_158.v[0];
+  WorldUpReferenceFrame::AddUpContribution(&local_a8,height,&local_158);
+  pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
+  fVar9 = mresults->distanceToMantleSurface + 4.0;
+  local_168.v[0] = fVar9 * (mresults->dir).v[0] + local_158.v[0];
   local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x80;
-  local_168.v[1] = fVar13 * (param_5->dir).v[1] + local_158.v[1];
-  local_168.v[2] = fVar13 * (param_5->dir).v[2] + local_158.v[2];
+  local_168.v[1] = fVar9 * (mresults->dir).v[1] + local_158.v[1];
+  local_168.v[2] = fVar9 * (mresults->dir).v[2] + local_158.v[2];
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-  if ((pdVar3->current).enabled != false) {
+  if ((pdVar2->current).enabled != false) {
     local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x200;
   }
   BgTrace::LegacyTraceHandler
-            (&local_188,param_2,&local_108,&local_158,&local_168,(Bounds *)local_148,
-             param_1->clientNum,param_4,param_1);
-  pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+            (&local_188,worldId,&local_108,&local_158,&local_168,(Bounds *)local_148,ps->clientNum,
+             traceMask,ps);
+  pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
   local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xffffff7f;
   if (DVARBOOL_mantle_fixMantleIntoCollision != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-    if ((pdVar3->current).enabled != false) {
+    if ((pdVar2->current).enabled != false) {
       local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xfffffdff;
     }
-    bVar4 = BG_Glass_CanBreakGlass(&local_108);
-    pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
-    if (bVar4) {
+    bVar3 = BG_Glass_CanBreakGlass(&local_108);
+    pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
+    if (bVar3) {
       local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x80;
-      param_4 = param_4 & 0xffffffef;
+      traceMask = traceMask & 0xffffffef;
       if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3441,13 +3436,13 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-      if ((pdVar3->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x200;
       }
       BgTrace::LegacyTraceHandler
-                (&local_188,param_2,&local_108,&local_158,&local_168,(Bounds *)local_148,
-                 param_1->clientNum,param_4,param_1);
-      pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+                (&local_188,worldId,&local_108,&local_158,&local_168,(Bounds *)local_148,
+                 ps->clientNum,traceMask,ps);
+      pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
       local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xffffff7f;
       if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3456,35 +3451,35 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-      if ((pdVar3->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xfffffdff;
       }
     }
-    *(undefined8 *)&(param_5->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint =
+    *(undefined8 *)&(mresults->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint =
          local_148._0_8_;
-    *(undefined8 *)((longlong)&(param_5->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 8)
+    *(undefined8 *)((longlong)&(mresults->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 8)
          = local_148._8_8_;
-    *(undefined8 *)((longlong)&(param_5->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 4)
+    *(undefined8 *)((longlong)&(mresults->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 4)
          = local_148._16_8_;
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeStart.v[0] = local_158.v[0];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeStart.v[1] = local_158.v[1];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeStart.v[2] = local_158.v[2];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeEnd.v[0] = local_168.v[0];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeEnd.v[1] = local_168.v[1];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeEnd.v[2] = local_168.v[2];
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
-    (param_5->debugDraw).forwardCapsuleSweepForLedgeFraction = local_108.fraction;
-    if (((local_108.startsolid == false) && (fVar15 <= local_108.fraction)) ||
-       (iVar8 = Mantle_EntityIsOwnedByPlayer(param_1,param_3,local_108.hitType,local_108.hitId),
-       iVar8 != 0)) {
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeStart.v[0] = local_158.v[0];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeStart.v[1] = local_158.v[1];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeStart.v[2] = local_158.v[2];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeEnd.v[0] = local_168.v[0];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeEnd.v[1] = local_168.v[1];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeEnd.v[2] = local_168.v[2];
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
+    (mresults->debugDraw).forwardCapsuleSweepForLedgeFraction = local_108.fraction;
+    if (((local_108.startsolid == false) && (fVar11 <= local_108.fraction)) ||
+       (iVar6 = Mantle_EntityIsOwnedByPlayer(ps,pmoveHandler,local_108.hitType,local_108.hitId),
+       iVar6 != 0)) {
       local_158._0_8_ = CONCAT44(local_168.v[1],local_168.v[0]);
       local_158.v[2] = local_168.v[2];
-      fVar13 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&param_5->startPos);
-      WorldUpReferenceFrame::SetUpContribution(&local_a8,fVar13,&local_168);
-      if (param_5->closeToGround != 0) {
+      fVar9 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&mresults->startPos);
+      WorldUpReferenceFrame::SetUpContribution(&local_a8,fVar9,&local_168);
+      if (mresults->closeToGround != 0) {
         WorldUpReferenceFrame::AddUpContribution(&local_a8,18.0,&local_168);
       }
-      pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+      pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
       local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x80;
       if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3493,13 +3488,13 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-      if ((pdVar3->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         local_188._padding_._4_4_ = local_188._padding_._4_4_ | 0x200;
       }
       BgTrace::LegacyTraceHandler
-                (&local_188,param_2,&local_108,&local_158,&local_168,(Bounds *)local_148,
-                 param_1->clientNum,param_4,param_1);
-      pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
+                (&local_188,worldId,&local_108,&local_158,&local_168,(Bounds *)local_148,
+                 ps->clientNum,traceMask,ps);
+      pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
       local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xffffff7f;
       if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3508,130 +3503,130 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_mantle_fixMantleIntoCollision);
-      if ((pdVar3->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         local_188._padding_._4_4_ = local_188._padding_._4_4_ & 0xfffffdff;
       }
-      *(undefined8 *)&(param_5->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint =
+      *(undefined8 *)&(mresults->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint =
            local_148._0_8_;
       *(undefined8 *)
-       ((longlong)&(param_5->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint + 8) =
+       ((longlong)&(mresults->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint + 8) =
            local_148._8_8_;
       *(undefined8 *)
-       ((longlong)&(param_5->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize + 4) =
+       ((longlong)&(mresults->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize + 4) =
            local_148._16_8_;
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeStart.v[0] = local_158.v[0];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeStart.v[2] = local_158.v[2];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeStart.v[1] = local_158.v[1];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeEnd.v[1] = local_168.v[1];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeEnd.v[0] = local_168.v[0];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2] = local_168.v[2];
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeFraction = local_108.fraction;
-      (param_5->debugDraw).downwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
-      if (local_108.fraction == fVar15) {
-        piVar2 = &(param_5->debugDraw).ledgeFlags;
-        *piVar2 = *piVar2 | 8;
-        bVar4 = false;
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeStart.v[0] = local_158.v[0];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeStart.v[2] = local_158.v[2];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeStart.v[1] = local_158.v[1];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeEnd.v[1] = local_168.v[1];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeEnd.v[0] = local_168.v[0];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2] = local_168.v[2];
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeFraction = local_108.fraction;
+      (mresults->debugDraw).downwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
+      if (local_108.fraction == fVar11) {
+        piVar1 = &(mresults->debugDraw).ledgeFlags;
+        *piVar1 = *piVar1 | 8;
+        bVar3 = false;
       }
       else if ((local_108.startsolid == false) ||
-              (iVar8 = Mantle_EntityIsOwnedByPlayer
-                                 (param_1,param_3,local_108.hitType,local_108.hitId), iVar8 != 0)) {
-        iVar8 = Mantle_EntityIsOwnedByPlayer(param_1,param_3,local_108.hitType,local_108.hitId);
-        if (iVar8 != 0) {
-          cVar5 = (**(code **)((longlong)*param_3 + 0x1b8))(param_3);
-          if (cVar5 == '\0') {
+              (iVar6 = Mantle_EntityIsOwnedByPlayer
+                                 (ps,pmoveHandler,local_108.hitType,local_108.hitId), iVar6 != 0)) {
+        iVar6 = Mantle_EntityIsOwnedByPlayer(ps,pmoveHandler,local_108.hitType,local_108.hitId);
+        if (iVar6 != 0) {
+          cVar4 = (**(code **)((longlong)*pmoveHandler + 0x1b8))(pmoveHandler);
+          if (cVar4 == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x741,
                                ASSERT_TYPE_ASSERT,"( ( pmoveHandler->IsClient() ) )",
                                "( pmoveHandler ) = %p");
           }
-          param_4 = param_4 & 0xfdffbfff;
+          traceMask = traceMask & 0xfdffbfff;
           Mantle_SetTraceFlags(&local_188);
           BgTrace::LegacyTraceHandler
-                    (&local_188,param_2,&local_108,&local_158,&local_168,(Bounds *)local_148,
-                     param_1->clientNum,param_4,param_1);
+                    (&local_188,worldId,&local_108,&local_158,&local_168,(Bounds *)local_148,
+                     ps->clientNum,traceMask,ps);
           Mantle_RestoreTraceFlags(&local_188);
-          (param_5->debugDraw).downwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
-          (param_5->debugDraw).downwardCapsuleSweepForLedgeFraction = local_108.fraction;
-          if ((local_108.startsolid != false) || (local_108.fraction == fVar15)) {
-            uVar9 = 8;
+          (mresults->debugDraw).downwardCapsuleSweepForLedgeStartSolid = local_108.startsolid;
+          (mresults->debugDraw).downwardCapsuleSweepForLedgeFraction = local_108.fraction;
+          if ((local_108.startsolid != false) || (local_108.fraction == fVar11)) {
+            uVar7 = 8;
             if (local_108.startsolid != false) {
-              uVar9 = 0x10;
+              uVar7 = 0x10;
             }
-            piVar2 = &(param_5->debugDraw).ledgeFlags;
-            *piVar2 = *piVar2 | uVar9;
+            piVar1 = &(mresults->debugDraw).ledgeFlags;
+            *piVar1 = *piVar1 | uVar7;
             return false;
           }
         }
         if ((local_108.contents & 0x2004000U) == 0) {
           if (local_a8.m_axisAdjusted != false) {
-            fVar13 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_108.normal);
-            local_108.walkable = 0.7 < fVar13;
+            fVar9 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_108.normal);
+            local_108.walkable = 0.7 < fVar9;
           }
           if (local_108.walkable == false) {
-            piVar2 = &(param_5->debugDraw).ledgeFlags;
-            *piVar2 = *piVar2 | 0x40;
-            bVar4 = false;
+            piVar1 = &(mresults->debugDraw).ledgeFlags;
+            *piVar1 = *piVar1 | 0x40;
+            bVar3 = false;
           }
           else {
-            pvVar1 = &param_5->ledgePos;
-            pvVar1->v[0] = local_168.v[0];
-            (param_5->ledgePos).v[2] = local_168.v[2];
-            (param_5->ledgePos).v[1] = local_168.v[1];
-            fVar13 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_168);
-            fVar14 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_158);
+            vec = &mresults->ledgePos;
+            vec->v[0] = local_168.v[0];
+            (mresults->ledgePos).v[2] = local_168.v[2];
+            (mresults->ledgePos).v[1] = local_168.v[1];
+            fVar9 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_168);
+            fVar10 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_158);
             WorldUpReferenceFrame::SetUpContribution
-                      (&local_a8,
-                       (fVar15 - local_108.fraction) * fVar14 + fVar13 * local_108.fraction,pvVar1);
-            uVar6 = Trace_GetEntityHitId(&local_108);
-            param_5->endGroundEnt = (uint)uVar6;
-            fVar13 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&param_5->startPos);
-            fVar15 = WorldUpReferenceFrame::GetUpContribution(&local_a8,pvVar1);
-            if (fVar15 - fVar13 < fVar17) {
+                      (&local_a8,(fVar11 - local_108.fraction) * fVar10 + fVar9 * local_108.fraction
+                       ,vec);
+            uVar5 = Trace_GetEntityHitId(&local_108);
+            mresults->endGroundEnt = (uint)uVar5;
+            fVar9 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&mresults->startPos);
+            fVar11 = WorldUpReferenceFrame::GetUpContribution(&local_a8,vec);
+            if (fVar11 - fVar9 < fVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x77f,
                                  ASSERT_TYPE_ASSERT,"( ( ((ledgeUpVal - startPosUpVal) >= 0.0f) ) )"
                                  ,"( (ledgeUpVal - startPosUpVal) ) = %g");
             }
-            pBVar12 = BG_Suit_GetBounds(param_1->suitIndex,PM_EFF_STANCE_DUCKED);
-            local_148._0_8_ = *(undefined8 *)&pBVar12->midPoint;
-            local_148._8_16_ = *(undefined1 (*) [16])((longlong)&pBVar12->midPoint + 8);
+            pBVar8 = BG_Suit_GetBounds(ps->suitIndex,PM_EFF_STANCE_DUCKED);
+            local_148._0_8_ = *(undefined8 *)&pBVar8->midPoint;
+            local_148._8_16_ = *(undefined1 (*) [16])((longlong)&pBVar8->midPoint + 8);
             Mantle_SetTraceFlags(&local_188);
             BgTrace::LegacyTraceHandler
-                      (&local_188,param_2,&local_108,pvVar1,pvVar1,(Bounds *)local_148,
-                       param_1->clientNum,param_4,param_1);
+                      (&local_188,worldId,&local_108,vec,vec,(Bounds *)local_148,ps->clientNum,
+                       traceMask,ps);
             Mantle_RestoreTraceFlags(&local_188);
-            uVar9 = (param_5->debugDraw).ledgeFlags;
+            uVar7 = (mresults->debugDraw).ledgeFlags;
             if (local_108.startsolid == false) {
-              (param_5->debugDraw).ledgeFlags = uVar9 | 1;
-              bVar4 = true;
+              (mresults->debugDraw).ledgeFlags = uVar7 | 1;
+              bVar3 = true;
             }
             else {
-              (param_5->debugDraw).ledgeFlags = uVar9 | 0x80;
-              bVar4 = false;
+              (mresults->debugDraw).ledgeFlags = uVar7 | 0x80;
+              bVar3 = false;
             }
           }
         }
         else {
-          piVar2 = &(param_5->debugDraw).ledgeFlags;
-          *piVar2 = *piVar2 | 0x20;
-          bVar4 = false;
+          piVar1 = &(mresults->debugDraw).ledgeFlags;
+          *piVar1 = *piVar1 | 0x20;
+          bVar3 = false;
         }
       }
       else {
-        piVar2 = &(param_5->debugDraw).ledgeFlags;
-        *piVar2 = *piVar2 | 0x10;
-        bVar4 = false;
+        piVar1 = &(mresults->debugDraw).ledgeFlags;
+        *piVar1 = *piVar1 | 0x10;
+        bVar3 = false;
       }
     }
     else {
-      uVar9 = 4;
+      uVar7 = 4;
       if (local_108.startsolid != false) {
-        uVar9 = 2;
+        uVar7 = 2;
       }
-      (param_5->debugDraw).ledgeFlags = uVar9 | (param_5->debugDraw).ledgeFlags;
-      bVar4 = false;
+      (mresults->debugDraw).ledgeFlags = uVar7 | (mresults->debugDraw).ledgeFlags;
+      bVar3 = false;
     }
-    return bVar4;
+    return bVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3659,20 +3654,20 @@ Mantle_CheckLedge(playerState_s *param_1,Physics_WorldId param_2,BgHandler *para
 
 int __cdecl
 Mantle_CheckLadderEdge
-          (playerState_s *param_1,Physics_WorldId param_2,BgHandler *param_3,int param_4,
-          MantleResults *param_5,float param_6)
+          (playerState_s *ps,Physics_WorldId worldId,BgHandler *pmoveHandler,int traceMask,
+          MantleResults *mresults,float height)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
   dvar_t *pdVar3;
   bool bVar4;
-  EffectiveStance EVar5;
-  int iVar6;
-  BgPlayerTraceInfo *pBVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  uint uVar10;
+  EffectiveStance effStance;
+  int iVar5;
+  BgPlayerTraceInfo *playerInfo;
+  float fVar6;
+  undefined1 auVar7 [64];
+  uint uVar8;
   undefined1 auStackY_1b8 [32];
   BgTrace local_168;
   vec3_t local_148;
@@ -3686,33 +3681,33 @@ Mantle_CheckLadderEdge
   undefined1 extraout_var [60];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x799,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (BgHandler *)0x0) {
+  if (pmoveHandler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x79a,
                        ASSERT_TYPE_ASSERT,"(pmoveHandler)","%s");
   }
-  if (param_5 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x79b,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,param_1,param_3);
-  pBVar7 = (BgPlayerTraceInfo *)(**(code **)((longlong)*param_3 + 0x20))(param_3,param_1->clientNum)
-  ;
-  BgTrace::BgTrace(&local_168,pBVar7);
-  local_148.v[0] = (param_5->startPos).v[0];
-  local_148.v[1] = (param_5->startPos).v[1];
-  local_148.v[2] = (param_5->startPos).v[2];
-  WorldUpReferenceFrame::AddUpContribution(&local_88,param_6,&local_148);
-  EVar5 = PM_GetEffectiveStance(param_1);
-  fVar8 = BG_Suit_GetBoundsHeight(param_1,EVar5);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,ps,pmoveHandler);
+  playerInfo = (BgPlayerTraceInfo *)
+               (**(code **)((longlong)*pmoveHandler + 0x20))(pmoveHandler,ps->clientNum);
+  BgTrace::BgTrace(&local_168,playerInfo);
+  local_148.v[0] = (mresults->startPos).v[0];
+  local_148.v[1] = (mresults->startPos).v[1];
+  local_148.v[2] = (mresults->startPos).v[2];
+  WorldUpReferenceFrame::AddUpContribution(&local_88,height,&local_148);
+  effStance = PM_GetEffectiveStance(ps);
+  fVar6 = BG_Suit_GetBoundsHeight(ps,effStance);
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
-  if (fVar8 < param_6) {
+  if (fVar6 < height) {
     local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x80;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3724,8 +3719,8 @@ Mantle_CheckLadderEdge
       local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x200;
     }
     BgTrace::LegacyTraceHandler
-              (&local_168,param_2,&local_e8,&param_5->startPos,&local_148,&bounds_origin,
-               param_1->clientNum,param_4,param_1);
+              (&local_168,worldId,&local_e8,&mresults->startPos,&local_148,&bounds_origin,
+               ps->clientNum,traceMask,ps);
     pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_168._padding_._4_4_ = local_168._padding_._4_4_ & 0xffffff7f;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3746,24 +3741,24 @@ Mantle_CheckLadderEdge
   }
   local_138.v[0] = local_148.v[0];
   local_138.v[1] = local_148.v[1];
-  local_128.v[2] = (param_5->edgePos).v[2] - local_148.v[2];
-  auVar2 = vunpcklps_avx(ZEXT416((uint)((param_5->edgePos).v[0] - local_148.v[0])),
-                         ZEXT416((uint)((param_5->edgePos).v[1] - local_148.v[1])));
+  local_128.v[2] = (mresults->edgePos).v[2] - local_148.v[2];
+  auVar2 = vunpcklps_avx(ZEXT416((uint)((mresults->edgePos).v[0] - local_148.v[0])),
+                         ZEXT416((uint)((mresults->edgePos).v[1] - local_148.v[1])));
   local_138.v[2] = local_148.v[2];
   local_128._0_8_ = auVar2._0_8_;
   local_100[0]._0_8_ = local_128._0_8_;
   local_100[0]._8_4_ = local_128.v[2];
-  fVar8 = WorldUpReferenceFrame::GetUpContribution(&local_88,local_100);
-  uVar10 = 0x80000000;
-  WorldUpReferenceFrame::AddUpContribution(&local_88,-fVar8,&local_128);
+  fVar6 = WorldUpReferenceFrame::GetUpContribution(&local_88,local_100);
+  uVar8 = 0x80000000;
+  WorldUpReferenceFrame::AddUpContribution(&local_88,-fVar6,&local_128);
   local_148.v[0] = local_128.v[0] + local_138.v[0];
   local_148.v[1] = local_128.v[1] + local_138.v[1];
   local_148.v[2] = local_128.v[2] + local_138.v[2];
-  auVar9._0_4_ = BG_Suit_GetBoundsRadius(param_1);
+  auVar7._0_4_ = BG_Suit_GetBoundsRadius(ps);
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
-  auVar9._4_60_ = extraout_var;
+  auVar7._4_60_ = extraout_var;
   local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x80;
-  local_118._8_16_ = vshufps_avx(auVar9._0_16_,auVar9._0_16_,0);
+  local_118._8_16_ = vshufps_avx(auVar7._0_16_,auVar7._0_16_,0);
   local_118._0_4_ = 0.0;
   local_118._4_4_ = 0.0;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3776,8 +3771,8 @@ Mantle_CheckLadderEdge
     local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x200;
   }
   BgTrace::LegacyTraceHandler
-            (&local_168,param_2,&local_e8,&local_138,&local_148,(Bounds *)local_118,
-             param_1->clientNum,param_4,param_1);
+            (&local_168,worldId,&local_e8,&local_138,&local_148,(Bounds *)local_118,ps->clientNum,
+             traceMask,ps);
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
   local_168._padding_._4_4_ = local_168._padding_._4_4_ & 0xffffff7f;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3793,7 +3788,7 @@ Mantle_CheckLadderEdge
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
   if (bVar4) {
     local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x80;
-    param_4 = param_4 & 0xffffffef;
+    traceMask = traceMask & 0xffffffef;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3804,8 +3799,8 @@ Mantle_CheckLadderEdge
       local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x200;
     }
     BgTrace::LegacyTraceHandler
-              (&local_168,param_2,&local_e8,&local_138,&local_148,(Bounds *)local_118,
-               param_1->clientNum,param_4,param_1);
+              (&local_168,worldId,&local_e8,&local_138,&local_148,(Bounds *)local_118,ps->clientNum,
+               traceMask,ps);
     pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_168._padding_._4_4_ = local_168._padding_._4_4_ & 0xffffff7f;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3819,12 +3814,12 @@ Mantle_CheckLadderEdge
     }
   }
   if (((local_e8.startsolid == false) && (1.0 <= local_e8.fraction)) ||
-     (iVar6 = Mantle_EntityIsOwnedByPlayer(param_1,param_3,local_e8.hitType,local_e8.hitId),
-     pdVar3 = DVARINT_mantle_debugLineTime, iVar6 != 0)) {
+     (iVar5 = Mantle_EntityIsOwnedByPlayer(ps,pmoveHandler,local_e8.hitType,local_e8.hitId),
+     pdVar3 = DVARINT_mantle_debugLineTime, iVar5 != 0)) {
     pdVar3 = DCONST_DVARFLT_mantle_ladder_down_dist;
-    local_148.v[0] = (param_5->ladderOverPos).v[0];
-    local_148.v[1] = (param_5->ladderOverPos).v[1];
-    local_148.v[2] = (param_5->ladderOverPos).v[2];
+    local_148.v[0] = (mresults->ladderOverPos).v[0];
+    local_148.v[1] = (mresults->ladderOverPos).v[1];
+    local_148.v[2] = (mresults->ladderOverPos).v[2];
     local_138.v[2] = local_148.v[2];
     local_138.v[0] = local_148.v[0];
     local_138.v[1] = local_148.v[1];
@@ -3835,7 +3830,7 @@ Mantle_CheckLadderEdge
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_down_dist);
     WorldUpReferenceFrame::AddUpContribution
-              (&local_88,(float)((pdVar3->current).unsignedInt ^ uVar10),&local_148);
+              (&local_88,(float)((pdVar3->current).unsignedInt ^ uVar8),&local_148);
     pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x80;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3848,8 +3843,8 @@ Mantle_CheckLadderEdge
       local_168._padding_._4_4_ = local_168._padding_._4_4_ | 0x200;
     }
     BgTrace::LegacyTraceHandler
-              (&local_168,param_2,&local_e8,&local_138,&local_148,(Bounds *)local_118,
-               param_1->clientNum,param_4,param_1);
+              (&local_168,worldId,&local_e8,&local_138,&local_148,(Bounds *)local_118,ps->clientNum,
+               traceMask,ps);
     pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_168._padding_._4_4_ = local_168._padding_._4_4_ & 0xffffff7f;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -3862,12 +3857,12 @@ Mantle_CheckLadderEdge
       local_168._padding_._4_4_ = local_168._padding_._4_4_ & 0xfffffdff;
     }
     if (((local_e8.startsolid == false) && (1.0 <= local_e8.fraction)) ||
-       (iVar6 = Mantle_EntityIsOwnedByPlayer(param_1,param_3,local_e8.hitType,local_e8.hitId),
-       pdVar3 = DVARINT_mantle_debugLineTime, iVar6 != 0)) {
-      (param_5->ledgePos).v[0] = (param_5->edgePos).v[0];
-      (param_5->ledgePos).v[1] = (param_5->edgePos).v[1];
-      (param_5->ledgePos).v[2] = (param_5->edgePos).v[2];
-      param_5->endGroundEnt = 0x7fe;
+       (iVar5 = Mantle_EntityIsOwnedByPlayer(ps,pmoveHandler,local_e8.hitType,local_e8.hitId),
+       pdVar3 = DVARINT_mantle_debugLineTime, iVar5 != 0)) {
+      (mresults->ledgePos).v[0] = (mresults->edgePos).v[0];
+      (mresults->ledgePos).v[1] = (mresults->edgePos).v[1];
+      (mresults->ledgePos).v[2] = (mresults->edgePos).v[2];
+      mresults->endGroundEnt = 0x7fe;
       return 1;
     }
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
@@ -3877,7 +3872,8 @@ Mantle_CheckLadderEdge
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
     Mantle_DebugTraceLine
-              (param_3,&local_138,&local_148,local_e8.fraction,&colorRed,(pdVar3->current).integer);
+              (pmoveHandler,&local_138,&local_148,local_e8.fraction,&colorRed,
+               (pdVar3->current).integer);
     pdVar3 = DCONST_DVARINT_mantle_debug;
     if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3895,7 +3891,8 @@ Mantle_CheckLadderEdge
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
     Mantle_DebugTraceLine
-              (param_3,&local_138,&local_148,local_e8.fraction,&colorRed,(pdVar3->current).integer);
+              (pmoveHandler,&local_138,&local_148,local_e8.fraction,&colorRed,
+               (pdVar3->current).integer);
     pdVar3 = DCONST_DVARINT_mantle_debug;
     if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3914,35 +3911,35 @@ Mantle_CheckLadderEdge
 
 // 141002B50  Mantle_IsIn360AngleInterval  (bgame/bg_mantle.cpp:2039)
 
-bool __cdecl Mantle_IsIn360AngleInterval(float param_1,float param_2,float param_3)
+bool __cdecl Mantle_IsIn360AngleInterval(float rangeBegin,float rangeEnd,float angle)
 
 {
   bool bVar1;
   
-  if ((param_1 < 0.0) || (360.0 <= param_1)) {
+  if ((rangeBegin < 0.0) || (360.0 <= rangeBegin)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x7f8,
                        ASSERT_TYPE_ASSERT,"((rangeBegin >= 0.0f) && (rangeBegin < 360.0f))","%s");
   }
-  if ((param_2 < 0.0) || (360.0 <= param_2)) {
+  if ((rangeEnd < 0.0) || (360.0 <= rangeEnd)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x7f9,
                        ASSERT_TYPE_ASSERT,"((rangeEnd >= 0.0f) && (rangeEnd < 360.0f))","%s");
   }
-  if ((param_3 < 0.0) || (360.0 <= param_3)) {
+  if ((angle < 0.0) || (360.0 <= angle)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x7fa,
                        ASSERT_TYPE_ASSERT,"((angle >= 0.0f) && (angle < 360.0f))","%s");
   }
-  if (param_1 <= param_2) {
-    if (param_1 <= param_3) goto joined_r0x000141002c8a;
+  if (rangeBegin <= rangeEnd) {
+    if (rangeBegin <= angle) goto joined_r0x000141002c8a;
 LAB_141002c5f:
     bVar1 = false;
   }
   else {
-    if (param_3 < param_1) {
+    if (angle < rangeBegin) {
 joined_r0x000141002c8a:
-      if (param_2 < param_3) goto LAB_141002c5f;
+      if (rangeEnd < angle) goto LAB_141002c5f;
     }
     bVar1 = true;
   }
@@ -3968,8 +3965,8 @@ joined_r0x000141002c8a:
 
 void __cdecl
 Mantle_GetSearchDirection
-          (playerState_s *param_1,BgHandler *param_2,MantleResults *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (playerState_s *ps,BgHandler *pmoveHandler,MantleResults *mresults,vec3_t *wishDir,
+          vec3_t *outSearchDir,vec3_t *outSearchStraightDir)
 
 {
   undefined1 auVar1 [16];
@@ -3989,15 +3986,15 @@ Mantle_GetSearchDirection
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,param_1,param_2);
-  local_a8.v[0] = (param_1->viewangles).v[0];
-  local_a8.v[1] = (param_1->viewangles).v[1];
-  local_a8.v[2] = (param_1->viewangles).v[2];
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,ps,pmoveHandler);
+  local_a8.v[0] = (ps->viewangles).v[0];
+  local_a8.v[1] = (ps->viewangles).v[1];
+  local_a8.v[2] = (ps->viewangles).v[2];
   WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_88,&local_a8);
   AngleVectors(&local_a8,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
   WorldUpReferenceFrame::SetUpContribution(&local_88,0.0,&local_b8);
   auVar9 = ZEXT464(0x3f800000);
-  param_3->signedAngleBetweenMantleDirAndLookDir = 0.0;
+  mresults->signedAngleBetweenMantleDirAndLookDir = 0.0;
   auVar7 = ZEXT416((uint)SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
                               local_b8.v[2] * local_b8.v[2]));
   auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
@@ -4006,9 +4003,9 @@ Mantle_GetSearchDirection
   local_b8.v[0] = local_b8.v[0] * fVar5;
   local_b8.v[1] = local_b8.v[1] * fVar5;
   local_b8.v[2] = local_b8.v[2] * fVar5;
-  param_6->v[0] = local_b8.v[0];
-  param_6->v[1] = local_b8.v[1];
-  param_6->v[2] = local_b8.v[2];
+  outSearchStraightDir->v[0] = local_b8.v[0];
+  outSearchStraightDir->v[1] = local_b8.v[1];
+  outSearchStraightDir->v[2] = local_b8.v[2];
   pdVar2 = DCONST_DVARBOOL_mantle_any_direction;
   if (DCONST_DVARBOOL_mantle_any_direction == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4017,18 +4014,18 @@ Mantle_GetSearchDirection
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_any_direction);
   if ((pdVar2->current).enabled != false) {
-    fVar5 = param_4->v[0];
-    fVar8 = SQRT(fVar5 * fVar5 + param_4->v[1] * param_4->v[1] + param_4->v[2] * param_4->v[2]);
+    fVar5 = wishDir->v[0];
+    fVar8 = SQRT(fVar5 * fVar5 + wishDir->v[1] * wishDir->v[1] + wishDir->v[2] * wishDir->v[2]);
     auVar1 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar8),auVar9._0_16_,auVar1);
     fVar6 = auVar9._0_4_ / auVar1._0_4_;
-    param_5->v[0] = fVar5 * fVar6;
-    param_5->v[1] = fVar6 * param_4->v[1];
-    param_5->v[2] = fVar6 * param_4->v[2];
+    outSearchDir->v[0] = fVar5 * fVar6;
+    outSearchDir->v[1] = fVar6 * wishDir->v[1];
+    outSearchDir->v[2] = fVar6 * wishDir->v[2];
     if (1e-06 < fVar8) {
       WorldUpReferenceFrame::GetUpVector(&local_88,&local_98);
-      fVar5 = SignedAngleBetween(&local_b8,param_5,&local_98);
-      param_3->signedAngleBetweenMantleDirAndLookDir = fVar5;
+      fVar5 = SignedAngleBetween(&local_b8,outSearchDir,&local_98);
+      mresults->signedAngleBetweenMantleDirAndLookDir = fVar5;
       fVar5 = AngleNormalize360(fVar5);
       pdVar2 = DCONST_DVARFLT_mantle_left_mantle_angle_end;
       if (DCONST_DVARFLT_mantle_left_mantle_angle_end == (dvar_t *)0x0) {
@@ -4050,7 +4047,7 @@ Mantle_GetSearchDirection
       bVar4 = Mantle_IsIn360AngleInterval((pdVar3->current).value,fVar6,fVar5);
       pdVar2 = DCONST_DVARFLT_mantle_back_mantle_angle_end;
       if (bVar4) {
-        param_3->flags = param_3->flags | 0x100;
+        mresults->flags = mresults->flags | 0x100;
         return;
       }
       if (DCONST_DVARFLT_mantle_back_mantle_angle_end != (dvar_t *)0x0) {
@@ -4066,7 +4063,7 @@ Mantle_GetSearchDirection
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_back_mantle_angle_begin);
         bVar4 = Mantle_IsIn360AngleInterval((pdVar3->current).value,fVar6,fVar5);
         if (bVar4) {
-          param_3->flags = param_3->flags | 0x400;
+          mresults->flags = mresults->flags | 0x400;
           return;
         }
         fVar6 = Dvar_GetFloat_Internal_DebugName
@@ -4079,7 +4076,7 @@ Mantle_GetSearchDirection
         if (!bVar4) {
           return;
         }
-        param_3->flags = param_3->flags | 0x200;
+        mresults->flags = mresults->flags | 0x200;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -4087,9 +4084,9 @@ Mantle_GetSearchDirection
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
   }
-  param_5->v[0] = local_b8.v[0];
-  param_5->v[2] = local_b8.v[2];
-  param_5->v[1] = local_b8.v[1];
+  outSearchDir->v[0] = local_b8.v[0];
+  outSearchDir->v[2] = local_b8.v[2];
+  outSearchDir->v[1] = local_b8.v[1];
   return;
 }
 
@@ -4105,27 +4102,27 @@ Mantle_GetSearchDirection
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Mantle_GetCheckRange(playerState_s *param_1,MantleResults *param_2)
+float __cdecl Mantle_GetCheckRange(playerState_s *ps,MantleResults *mresults)
 
 {
   dvar_t *pdVar1;
-  dvar_t *pdVar2;
+  dvar_t *dvar;
   
-  if ((param_2->flags & 0x700U) == 0) {
+  if ((mresults->flags & 0x700U) == 0) {
     pdVar1 = DCONST_DVARFLT_mantle_check_range;
-    pdVar2 = DCONST_DVARFLT_mantle_check_range_air;
-    if (param_1->groundEntityNum == 0x7ff) goto joined_r0x000141000fb0;
+    dvar = DCONST_DVARFLT_mantle_check_range_air;
+    if (ps->groundEntityNum == 0x7ff) goto joined_r0x000141000fb0;
   }
   else {
     pdVar1 = DCONST_DVARFLT_mantle_check_range_side_back_air;
-    pdVar2 = DCONST_DVARFLT_mantle_check_range_side_back;
-    if (param_1->groundEntityNum != 0x7ff) goto joined_r0x000141000fb0;
+    dvar = DCONST_DVARFLT_mantle_check_range_side_back;
+    if (ps->groundEntityNum != 0x7ff) goto joined_r0x000141000fb0;
   }
-  pdVar2 = pdVar1;
+  dvar = pdVar1;
 joined_r0x000141000fb0:
-  if (pdVar2 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar2);
-    return (pdVar2->current).value;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).value;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4149,43 +4146,43 @@ joined_r0x000141000fb0:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 float __cdecl
-Mantle_GetCheckHeight(playerState_s *param_1,BgHandler *param_2,MantleResults *param_3)
+Mantle_GetCheckHeight(playerState_s *ps,BgHandler *pmoveHandler,MantleResults *mresults)
 
 {
   dvar_t *pdVar1;
+  dvar_t *dvar;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  uint uVar6;
+  bool bVar4;
+  uint uVar5;
   
-  bVar5 = BG_IsGameTypeQuick_BR(param_2);
-  uVar6 = param_3->flags & 0x700;
-  if (bVar5) {
+  bVar4 = BG_IsGameTypeQuick_BR(pmoveHandler);
+  uVar5 = mresults->flags & 0x700;
+  if (bVar4) {
     pdVar1 = DCONST_DVARFLT_mantle_check_height_side_back_br;
-    pdVar2 = DCONST_DVARFLT_mantle_check_height_side_back_air_br;
-    pdVar3 = DCONST_DVARFLT_mantle_check_height_br;
-    pdVar4 = DCONST_DVARFLT_mantle_check_height_air_br;
-    if (uVar6 == 0) goto joined_r0x000141000e73;
+    dvar = DCONST_DVARFLT_mantle_check_height_side_back_air_br;
+    pdVar2 = DCONST_DVARFLT_mantle_check_height_br;
+    pdVar3 = DCONST_DVARFLT_mantle_check_height_air_br;
+    if (uVar5 == 0) goto joined_r0x000141000e73;
 joined_r0x000141000e40:
-    if (param_1->groundEntityNum == 0x7ff) goto joined_r0x000141000e65;
+    if (ps->groundEntityNum == 0x7ff) goto joined_r0x000141000e65;
   }
   else {
     pdVar1 = DCONST_DVARMPFLT_mantle_check_height_side_back;
-    pdVar2 = DCONST_DVARMPFLT_mantle_check_height_side_back_air;
-    pdVar3 = DCONST_DVARMPFLT_mantle_check_height;
-    pdVar4 = DCONST_DVARMPFLT_mantle_check_height_air;
-    if (uVar6 != 0) goto joined_r0x000141000e40;
+    dvar = DCONST_DVARMPFLT_mantle_check_height_side_back_air;
+    pdVar2 = DCONST_DVARMPFLT_mantle_check_height;
+    pdVar3 = DCONST_DVARMPFLT_mantle_check_height_air;
+    if (uVar5 != 0) goto joined_r0x000141000e40;
 joined_r0x000141000e73:
-    pdVar1 = pdVar4;
-    pdVar2 = pdVar3;
-    if (param_1->groundEntityNum != 0x7ff) goto joined_r0x000141000e65;
+    pdVar1 = pdVar3;
+    dvar = pdVar2;
+    if (ps->groundEntityNum != 0x7ff) goto joined_r0x000141000e65;
   }
-  pdVar2 = pdVar1;
+  dvar = pdVar1;
 joined_r0x000141000e65:
-  if (pdVar2 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar2);
-    return (pdVar2->current).value;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).value;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4219,8 +4216,8 @@ joined_r0x000141000e65:
 
 bool __cdecl
 Mantle_FindMantleSurface
-          (playerState_s *param_1,Physics_WorldId param_2,BgHandler *param_3,vec3_t *param_4,
-          MantleResults *param_5,vec3_t *param_6)
+          (playerState_s *ps,Physics_WorldId worldId,BgHandler *pmoveHandler,vec3_t *searchOrigin,
+          MantleResults *mresults,vec3_t *wishDir)
 
 {
   byte bVar1;
@@ -4231,14 +4228,14 @@ Mantle_FindMantleSurface
   bool bVar6;
   int iVar7;
   Bounds *pBVar8;
-  BgPlayerTraceInfo *pBVar9;
+  BgPlayerTraceInfo *playerInfo;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_228 [32];
   BgTrace local_1d8;
   undefined8 local_1b0;
@@ -4258,20 +4255,20 @@ Mantle_FindMantleSurface
   local_1b0 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_228;
   Sys_ProfBeginNamedEvent(0xff008008,"Mantle_FindMantleSurface");
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x888,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_5 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x889,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  Mantle_GetSearchDirection(param_1,param_3,param_5,param_6,&local_188,&local_e8);
-  fVar10 = BG_Suit_GetBoundsRadius(param_1);
-  pBVar8 = BG_Suit_GetBounds(param_1->suitIndex,PM_EFF_STANCE_DEFAULT);
-  fVar11 = Mantle_GetCheckHeight(param_1,param_3,param_5);
+  Mantle_GetSearchDirection(ps,pmoveHandler,mresults,wishDir,&local_188,&local_e8);
+  fVar9 = BG_Suit_GetBoundsRadius(ps);
+  pBVar8 = BG_Suit_GetBounds(ps->suitIndex,PM_EFF_STANCE_DEFAULT);
+  fVar10 = Mantle_GetCheckHeight(ps,pmoveHandler,mresults);
   pdVar3 = DCONST_DVARFLT_mantle_check_radius;
   if (DCONST_DVARFLT_mantle_check_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4279,32 +4276,32 @@ Mantle_FindMantleSurface
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_check_radius);
-  fVar14 = (pdVar3->current).value;
+  fVar13 = (pdVar3->current).value;
   local_168.v[0] = 0.0;
   local_168.v[1] = 0.0;
-  local_168.v[2] = fVar11 * 0.5;
-  local_15c = fVar14;
-  local_158 = fVar14;
+  local_168.v[2] = fVar10 * 0.5;
+  local_15c = fVar13;
+  local_158 = fVar13;
   local_154 = local_168.v[2];
-  if ((pBVar8->halfSize).v[2] < fVar14) {
+  if ((pBVar8->halfSize).v[2] < fVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x898,
                        ASSERT_TYPE_ASSERT,"(bounds.halfSize[0] <= playerBounds->halfSize[2])","%s");
   }
-  if ((pBVar8->halfSize).v[2] < fVar14) {
+  if ((pBVar8->halfSize).v[2] < fVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x899,
                        ASSERT_TYPE_ASSERT,"(bounds.halfSize[1] <= playerBounds->halfSize[2])","%s");
   }
-  local_1a8.v[0] = param_4->v[0];
-  local_1a8.v[1] = param_4->v[1];
-  local_1a8.v[2] = param_4->v[2];
-  fVar11 = Mantle_GetCheckRange(param_1,param_5);
+  local_1a8.v[0] = searchOrigin->v[0];
+  local_1a8.v[1] = searchOrigin->v[1];
+  local_1a8.v[2] = searchOrigin->v[2];
+  fVar10 = Mantle_GetCheckRange(ps,mresults);
   pdVar3 = DCONST_DVARBOOL_mantle_everything;
-  fVar14 = (fVar11 + fVar10) - fVar14;
-  local_198.v[0] = fVar14 * local_188.v[0] + param_4->v[0];
-  local_198.v[1] = fVar14 * local_188.v[1] + param_4->v[1];
-  local_198.v[2] = fVar14 * local_188.v[2] + param_4->v[2];
+  fVar13 = (fVar10 + fVar9) - fVar13;
+  local_198.v[0] = fVar13 * local_188.v[0] + searchOrigin->v[0];
+  local_198.v[1] = fVar13 * local_188.v[1] + searchOrigin->v[1];
+  local_198.v[2] = fVar13 * local_188.v[2] + searchOrigin->v[2];
   if (DCONST_DVARBOOL_mantle_everything == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4315,9 +4312,9 @@ Mantle_FindMantleSurface
   if ((pdVar3->current).enabled == false) {
     iVar7 = 0x1000000;
   }
-  pBVar9 = (BgPlayerTraceInfo *)(**(code **)((longlong)*param_3 + 0x20))(param_3,param_1->clientNum)
-  ;
-  BgTrace::BgTrace(&local_1d8,pBVar9);
+  playerInfo = (BgPlayerTraceInfo *)
+               (**(code **)((longlong)*pmoveHandler + 0x20))(pmoveHandler,ps->clientNum);
+  BgTrace::BgTrace(&local_1d8,playerInfo);
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
   local_1d8._padding_._4_4_ = local_1d8._padding_._4_4_ | 0x80;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -4330,8 +4327,8 @@ Mantle_FindMantleSurface
     local_1d8._padding_._4_4_ = local_1d8._padding_._4_4_ | 0x200;
   }
   BgTrace::LegacyTraceHandler
-            (&local_1d8,param_2,&local_148,&local_1a8,&local_198,(Bounds *)&local_168._s_1,
-             param_1->clientNum,iVar7,param_1);
+            (&local_1d8,worldId,&local_148,&local_1a8,&local_198,(Bounds *)&local_168._s_1,
+             ps->clientNum,iVar7,ps);
   pdVar3 = DVARBOOL_mantle_fixMantleIntoCollision;
   local_1d8._padding_._4_4_ = local_1d8._padding_._4_4_ & 0xffffff7f;
   if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -4345,7 +4342,7 @@ Mantle_FindMantleSurface
   if ((pdVar3->current).enabled != false) {
     local_1d8._padding_._4_4_ = local_1d8._padding_._4_4_ & 0xfffffdff;
   }
-  auVar16 = ZEXT464(0x3f800000);
+  auVar15 = ZEXT464(0x3f800000);
   if (local_148.fraction == 1.0) {
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4361,7 +4358,7 @@ Mantle_FindMantleSurface
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
     if (((pdVar3->current).color[0] & 4) != 0) {
-      (**(code **)((longlong)*param_3 + 0x120))(param_3,&local_1a8,&local_198,&colorRed);
+      (**(code **)((longlong)*pmoveHandler + 0x120))(pmoveHandler,&local_1a8,&local_198,&colorRed);
     }
     pdVar3 = DCONST_DVARINT_mantle_debug;
     if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
@@ -4386,7 +4383,7 @@ joined_r0x000140fff784:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
       if (((pdVar5->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*param_3 + 0x150))(param_3,&local_1a8,&colorRed,0);
+        (**(code **)((longlong)*pmoveHandler + 0x150))(pmoveHandler,&local_1a8,&colorRed,0);
       }
       pdVar3 = DCONST_DVARINT_mantle_debug;
       if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
@@ -4407,76 +4404,78 @@ joined_r0x000140fff784:
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_everything);
     if (((pdVar4->current).enabled == false) && ((local_148.surfaceFlags & 0x6000000U) == 0)) {
       iVar7 = Dvar_GetInt_Internal_DebugName(DVARINT_mantle_debugLineTime,"mantle_debugLineTime");
-      Mantle_DebugTraceLine(param_3,&local_1a8,&local_198,local_148.fraction,&colorRedFaded,iVar7);
+      Mantle_DebugTraceLine
+                (pmoveHandler,&local_1a8,&local_198,local_148.fraction,&colorRedFaded,iVar7);
       Mantle_DebugPrint(1,"Mantle Failed: No mantle surface with MANTLE_ON or MANTLE_OVER found");
     }
     else {
-      fVar10 = (local_198.v[0] - local_1a8.v[0]) * local_148.fraction + local_1a8.v[0];
-      fVar11 = (local_198.v[1] - local_1a8.v[1]) * local_148.fraction + local_1a8.v[1];
-      fVar14 = (local_198.v[2] - local_1a8.v[2]) * local_148.fraction + local_1a8.v[2];
+      fVar9 = (local_198.v[0] - local_1a8.v[0]) * local_148.fraction + local_1a8.v[0];
+      fVar10 = (local_198.v[1] - local_1a8.v[1]) * local_148.fraction + local_1a8.v[1];
+      fVar13 = (local_198.v[2] - local_1a8.v[2]) * local_148.fraction + local_1a8.v[2];
       iVar7 = Dvar_GetInt_Internal_DebugName(DVARINT_mantle_debugLineTime,"mantle_debugLineTime");
-      Mantle_DebugTraceLine(param_3,&local_1a8,&local_198,local_148.fraction,&colorGreen,iVar7);
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_d8,param_1,param_3);
+      Mantle_DebugTraceLine(pmoveHandler,&local_1a8,&local_198,local_148.fraction,&colorGreen,iVar7)
+      ;
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_d8,ps,pmoveHandler);
       WorldUpReferenceFrame::GetUpVector(&local_d8,&local_178);
-      fVar15 = ABS(local_148.normal.v[0] * local_178.v[0] + local_148.normal.v[1] * local_178.v[1] +
+      fVar14 = ABS(local_148.normal.v[0] * local_178.v[0] + local_148.normal.v[1] * local_178.v[1] +
                    local_148.normal.v[2] * local_178.v[2]);
-      fVar12 = Dvar_GetFloat_Internal_DebugName
+      fVar11 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_mantle_check_dot_vertical,"mantle_check_dot_vertical");
-      if (fVar15 <= fVar12) {
-        (param_5->dir).v[0] = -local_148.normal.v[0];
-        (param_5->dir).v[1] = -local_148.normal.v[1];
-        (param_5->dir).v[2] = -local_148.normal.v[2];
-        WorldUpReferenceFrame::SetUpContribution(&local_d8,0.0,&param_5->dir);
-        fVar12 = (param_5->dir).v[0];
-        fVar13 = SQRT(fVar12 * fVar12 + (param_5->dir).v[1] * (param_5->dir).v[1] +
-                      (param_5->dir).v[2] * (param_5->dir).v[2]);
-        auVar2 = vcmpss_avx(ZEXT416((uint)fVar13),ZEXT416(0x80000000),2);
-        auVar2 = vblendvps_avx(ZEXT416((uint)fVar13),auVar16._0_16_,auVar2);
-        fVar15 = auVar16._0_4_ / auVar2._0_4_;
-        (param_5->dir).v[0] = fVar12 * fVar15;
-        (param_5->dir).v[1] = fVar15 * (param_5->dir).v[1];
-        fVar15 = fVar15 * (param_5->dir).v[2];
-        (param_5->dir).v[2] = fVar15;
-        if (0.0001 <= fVar13) {
-          fVar12 = acosf(local_188.v[0] * (param_5->dir).v[0] + local_188.v[1] * (param_5->dir).v[1]
-                         + fVar15 * local_188.v[2]);
-          fVar12 = fVar12 * 57.295776;
-          fVar15 = Dvar_GetFloat_Internal_DebugName
+      if (fVar14 <= fVar11) {
+        (mresults->dir).v[0] = -local_148.normal.v[0];
+        (mresults->dir).v[1] = -local_148.normal.v[1];
+        (mresults->dir).v[2] = -local_148.normal.v[2];
+        WorldUpReferenceFrame::SetUpContribution(&local_d8,0.0,&mresults->dir);
+        fVar11 = (mresults->dir).v[0];
+        fVar12 = SQRT(fVar11 * fVar11 + (mresults->dir).v[1] * (mresults->dir).v[1] +
+                      (mresults->dir).v[2] * (mresults->dir).v[2]);
+        auVar2 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(ZEXT416((uint)fVar12),auVar15._0_16_,auVar2);
+        fVar14 = auVar15._0_4_ / auVar2._0_4_;
+        (mresults->dir).v[0] = fVar11 * fVar14;
+        (mresults->dir).v[1] = fVar14 * (mresults->dir).v[1];
+        fVar14 = fVar14 * (mresults->dir).v[2];
+        (mresults->dir).v[2] = fVar14;
+        if (0.0001 <= fVar12) {
+          fVar11 = acosf(local_188.v[0] * (mresults->dir).v[0] +
+                         local_188.v[1] * (mresults->dir).v[1] + fVar14 * local_188.v[2]);
+          fVar11 = fVar11 * 57.295776;
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_mantle_check_angle,"mantle_check_angle");
-          if (fVar12 <= fVar15) {
-            fVar12 = param_4->v[0];
-            (param_5->startPos).v[0] = fVar12;
-            fVar15 = param_4->v[1];
-            (param_5->startPos).v[1] = fVar15;
-            fVar13 = param_4->v[2];
-            (param_5->startPos).v[2] = fVar13;
-            fVar10 = fVar10 - fVar12;
-            fVar11 = fVar11 - fVar15;
-            fVar14 = fVar14 - fVar13;
-            param_5->distanceToMantleSurface =
-                 SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar14 * fVar14);
+          if (fVar11 <= fVar14) {
+            fVar11 = searchOrigin->v[0];
+            (mresults->startPos).v[0] = fVar11;
+            fVar14 = searchOrigin->v[1];
+            (mresults->startPos).v[1] = fVar14;
+            fVar12 = searchOrigin->v[2];
+            (mresults->startPos).v[2] = fVar12;
+            fVar9 = fVar9 - fVar11;
+            fVar10 = fVar10 - fVar14;
+            fVar13 = fVar13 - fVar12;
+            mresults->distanceToMantleSurface =
+                 SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar13 * fVar13);
             if ((local_148.surfaceFlags & 0x4000000U) != 0) {
-              param_5->flags = param_5->flags | 1;
+              mresults->flags = mresults->flags | 1;
             }
             bVar6 = Dvar_GetBool_Internal_DebugName
                               (DCONST_DVARBOOL_mantle_side_mantle_use_over,
                                "mantle_side_mantle_use_over");
-            if ((bVar6) && ((param_5->flags & 0x300U) != 0)) {
-              param_5->flags = param_5->flags | 1;
+            if ((bVar6) && ((mresults->flags & 0x300U) != 0)) {
+              mresults->flags = mresults->flags | 1;
             }
             bVar6 = Dvar_GetBool_Internal_DebugName
                               (DCONST_DVARBOOL_mantle_back_mantle_use_over,
                                "mantle_back_mantle_use_over");
-            if ((bVar6) && (((uint)param_5->flags >> 10 & 1) != 0)) {
-              param_5->flags = param_5->flags | 1;
+            if ((bVar6) && (((uint)mresults->flags >> 10 & 1) != 0)) {
+              mresults->flags = mresults->flags | 1;
             }
             bVar6 = Dvar_GetBool_Internal_DebugName
                               (DCONST_DVARBOOL_mantle_use_approach_angle,"mantle_use_approach_angle"
                               );
             if (bVar6) {
-              (param_5->dir).v[0] = local_188.v[0];
-              (param_5->dir).v[1] = local_188.v[1];
-              (param_5->dir).v[2] = local_188.v[2];
+              (mresults->dir).v[0] = local_188.v[0];
+              (mresults->dir).v[1] = local_188.v[1];
+              (mresults->dir).v[2] = local_188.v[2];
             }
             bVar6 = true;
             goto LAB_140fff7a0;
@@ -4537,46 +4536,46 @@ LAB_140fff7a0:
 
 bool __cdecl
 Mantle_FindMantleEdge
-          (pmove_t *param_1,Physics_WorldId param_2,BgHandler *param_3,vec3_t *param_4,
-          MantleResults *param_5,vec3_t *param_6)
+          (pmove_t *pm,Physics_WorldId worldId,BgHandler *pmoveHandler,vec3_t *searchOrigin,
+          MantleResults *mresults,vec3_t *wishDir)
 
 {
   undefined4 uVar1;
   undefined4 uVar3;
-  playerState_s *ppVar4;
-  float fVar5;
+  playerState_s *ps;
+  float fVar4;
+  ulong64 uVar5;
   ulong64 uVar6;
   ulong64 uVar7;
-  ulong64 uVar8;
-  dvar_t *pdVar9;
-  vec3_t *pvVar10;
-  ulong64 *puVar11;
-  EdgeFrustumQueryShape *pEVar12;
-  bool bVar13;
-  edgeFlags_t eVar14;
-  edgeFlags_t eVar15;
-  bool bVar16;
-  uint *puVar17;
-  ulong64 *puVar18;
-  EdgeFrustumQueryShape *pEVar19;
-  longlong lVar20;
+  dvar_t *pdVar8;
+  vec3_t *vec;
+  ulong64 *puVar9;
+  EdgeFrustumQueryShape *pEVar10;
+  bool bVar11;
+  edgeFlags_t eVar12;
+  edgeFlags_t eVar13;
+  bool bVar14;
+  uint *outHintNodeIndex;
+  ulong64 *puVar15;
+  EdgeFrustumQueryShape *pEVar16;
+  longlong lVar17;
   EdgeId *this;
-  undefined8 uVar21;
-  ulonglong uVar22;
-  longlong lVar23;
-  ulonglong uVar24;
+  undefined8 uVar18;
+  ulonglong uVar19;
+  longlong lVar20;
+  ulonglong uVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
+  undefined1 auVar27 [16];
   float fVar28;
-  float fVar29;
-  undefined1 auVar30 [16];
+  undefined1 auVar29 [64];
+  uint uVar30;
   float fVar31;
   undefined1 auVar32 [64];
-  uint uVar33;
-  float fVar34;
-  undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
+  undefined1 auVar33 [64];
   undefined1 auStackY_a48 [32];
   bool local_9f8;
   ulong64 local_9f0;
@@ -4625,34 +4624,34 @@ Mantle_FindMantleEdge
   
   local_9c0 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_a48;
-  local_9e0 = param_4;
-  _local_9b8 = param_3;
+  local_9e0 = searchOrigin;
+  _local_9b8 = pmoveHandler;
   Sys_ProfBeginNamedEvent(0xff008008,"Mantle_FindMantleEdge");
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x90a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x90a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  Mantle_GetSearchDirection(ppVar4,param_3,param_5,param_6,&local_978,&local_958);
-  fVar25 = BG_Suit_GetBoundsRadius(ppVar4);
-  fVar26 = Mantle_GetCheckHeight(ppVar4,param_3,param_5);
-  pdVar9 = DCONST_DVARFLT_mantle_check_radius;
+  Mantle_GetSearchDirection(ps,pmoveHandler,mresults,wishDir,&local_978,&local_958);
+  fVar22 = BG_Suit_GetBoundsRadius(ps);
+  fVar23 = Mantle_GetCheckHeight(ps,pmoveHandler,mresults);
+  pdVar8 = DCONST_DVARFLT_mantle_check_radius;
   if (DCONST_DVARFLT_mantle_check_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_check_radius);
-  fVar29 = (float)(pdVar9->current).integer;
-  fVar26 = fVar26 * 0.5;
-  fVar27 = Mantle_GetCheckRange(ppVar4,param_5);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_860,ppVar4,param_3);
+  fVar26 = (float)(pdVar8->current).integer;
+  fVar23 = fVar23 * 0.5;
+  fVar24 = Mantle_GetCheckRange(ps,mresults);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_860,ps,pmoveHandler);
   GenerateAxisFromForwardVector(&local_978,&local_860.m_axis,&local_838);
   local_8b8.v[0] = (float)local_838._12_4_;
   local_8b8.v[1] = (float)local_838._16_4_;
@@ -4664,38 +4663,41 @@ Mantle_FindMantleEdge
   local_8a8.v[0] = (float)local_810._24_4_;
   local_8a8.v[1] = (float)local_810._28_4_;
   local_8a8.v[2] = (float)local_810._32_4_;
-  local_9a8.v[0] = param_4->v[0];
-  local_9a8.v[1] = param_4->v[1];
-  local_9a8.v[2] = param_4->v[2];
-  WorldUpReferenceFrame::AddUpContribution(&local_860,fVar26,&local_9a8);
-  puVar17 = (uint *)(**(code **)((longlong)*param_3 + 400))(param_3,ppVar4->clientNum);
-  pdVar9 = DCONST_DVARMPFLT_mantle_edge_search_near_plane_offset;
-  local_920.nearHalfWidth = fVar29;
-  local_920.nearHalfHeight = fVar26;
-  local_920.farHalfWidth = fVar29;
-  local_920.farHalfHeight = fVar26;
+  local_9a8.v[0] = searchOrigin->v[0];
+  local_9a8.v[1] = searchOrigin->v[1];
+  local_9a8.v[2] = searchOrigin->v[2];
+  WorldUpReferenceFrame::AddUpContribution(&local_860,fVar23,&local_9a8);
+  outHintNodeIndex =
+       (uint *)(**(code **)((longlong)*pmoveHandler + 400))(pmoveHandler,ps->clientNum);
+  pdVar8 = DCONST_DVARMPFLT_mantle_edge_search_near_plane_offset;
+  local_920.nearHalfWidth = fVar26;
+  local_920.nearHalfHeight = fVar23;
+  local_920.farHalfWidth = fVar26;
+  local_920.farHalfHeight = fVar23;
   if (DCONST_DVARMPFLT_mantle_edge_search_near_plane_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_mantle_edge_search_near_plane_offset);
-  auVar30._0_12_ = ZEXT812(0);
-  auVar30._12_4_ = 0;
-  auVar30 = vmaxss_avx(ZEXT416((uint)(fVar25 - (pdVar9->current).value)),auVar30);
-  local_920.nearDist = auVar30._0_4_;
-  fVar34 = 0.125;
-  local_920.farDist = fVar27 + fVar25 + 0.125;
-  if (((((local_920.nearHalfWidth != (float)puVar17[0x54]) ||
-        (local_920.nearHalfHeight != (float)puVar17[0x55])) ||
-       (local_920.farHalfWidth != (float)puVar17[0x56])) ||
-      ((local_920.farHalfHeight != (float)puVar17[0x57] ||
-       (local_920.nearDist != (float)puVar17[0x58])))) ||
-     (local_920.farDist != (float)puVar17[0x59])) {
-    *(ulonglong *)(puVar17 + 0x54) = CONCAT44(local_920.nearHalfHeight,local_920.nearHalfWidth);
-    *(ulonglong *)(puVar17 + 0x56) = CONCAT44(local_920.farHalfHeight,local_920.farHalfWidth);
-    *(ulonglong *)(puVar17 + 0x58) = CONCAT44(local_920.farDist,local_920.nearDist);
-    EdgeFrustumQueryShape::Calculate((EdgeFrustumQueryShape *)(puVar17 + 0x5c),&local_920);
+  auVar27._0_12_ = ZEXT812(0);
+  auVar27._12_4_ = 0;
+  auVar27 = vmaxss_avx(ZEXT416((uint)(fVar22 - (pdVar8->current).value)),auVar27);
+  local_920.nearDist = auVar27._0_4_;
+  fVar31 = 0.125;
+  local_920.farDist = fVar24 + fVar22 + 0.125;
+  if (((((local_920.nearHalfWidth != (float)outHintNodeIndex[0x54]) ||
+        (local_920.nearHalfHeight != (float)outHintNodeIndex[0x55])) ||
+       (local_920.farHalfWidth != (float)outHintNodeIndex[0x56])) ||
+      ((local_920.farHalfHeight != (float)outHintNodeIndex[0x57] ||
+       (local_920.nearDist != (float)outHintNodeIndex[0x58])))) ||
+     (local_920.farDist != (float)outHintNodeIndex[0x59])) {
+    *(ulonglong *)(outHintNodeIndex + 0x54) =
+         CONCAT44(local_920.nearHalfHeight,local_920.nearHalfWidth);
+    *(ulonglong *)(outHintNodeIndex + 0x56) =
+         CONCAT44(local_920.farHalfHeight,local_920.farHalfWidth);
+    *(ulonglong *)(outHintNodeIndex + 0x58) = CONCAT44(local_920.farDist,local_920.nearDist);
+    EdgeFrustumQueryShape::Calculate((EdgeFrustumQueryShape *)(outHintNodeIndex + 0x5c),&local_920);
   }
   local_908._0_4_ = local_978.v[0];
   local_908._4_4_ = local_978.v[1];
@@ -4707,47 +4709,47 @@ Mantle_FindMantleEdge
   local_8f0[1]._0_4_ = local_9a8.v[0];
   local_8f0[1]._4_4_ = local_9a8.v[1];
   local_8f0[1]._8_4_ = local_9a8.v[2];
-  lVar23 = 2;
   lVar20 = 2;
-  puVar11 = (ulong64 *)(puVar17 + 0x5c);
-  pEVar12 = &local_7e8;
+  lVar17 = 2;
+  puVar9 = (ulong64 *)(outHintNodeIndex + 0x5c);
+  pEVar10 = &local_7e8;
   do {
-    pEVar19 = pEVar12;
-    puVar18 = puVar11;
-    uVar6 = puVar18[1];
-    pEVar19->m_planes[0].v.m128_u64[0] = *puVar18;
-    pEVar19->m_planes[0].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[3];
-    pEVar19->m_planes[1].v.m128_u64[0] = puVar18[2];
-    pEVar19->m_planes[1].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[5];
-    pEVar19->m_planes[2].v.m128_u64[0] = puVar18[4];
-    pEVar19->m_planes[2].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[7];
-    pEVar19->m_planes[3].v.m128_u64[0] = puVar18[6];
-    pEVar19->m_planes[3].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[9];
-    pEVar19->m_planes[4].v.m128_u64[0] = puVar18[8];
-    pEVar19->m_planes[4].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[0xb];
-    pEVar19->m_planes[5].v.m128_u64[0] = puVar18[10];
-    pEVar19->m_planes[5].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[0xd];
-    pEVar19->m_corners[0].v.m128_u64[0] = puVar18[0xc];
-    pEVar19->m_corners[0].v.m128_u64[1] = uVar6;
-    uVar6 = puVar18[0xf];
-    pEVar19->m_corners[1].v.m128_u64[0] = puVar18[0xe];
-    pEVar19->m_corners[1].v.m128_u64[1] = uVar6;
-    lVar20 = lVar20 + -1;
-    puVar11 = puVar18 + 0x10;
-    pEVar12 = (EdgeFrustumQueryShape *)(pEVar19->m_corners + 2);
-  } while (lVar20 != 0);
-  uVar6 = puVar18[0x11];
-  ((EdgeFrustumQueryShape *)(pEVar19->m_corners + 2))->m_planes[0].v.m128_u64[0] = puVar18[0x10];
-  pEVar19->m_corners[2].v.m128_u64[1] = uVar6;
-  uVar6 = puVar18[0x13];
-  pEVar19->m_corners[3].v.m128_u64[0] = puVar18[0x12];
-  pEVar19->m_corners[3].v.m128_u64[1] = uVar6;
+    pEVar16 = pEVar10;
+    puVar15 = puVar9;
+    uVar5 = puVar15[1];
+    pEVar16->m_planes[0].v.m128_u64[0] = *puVar15;
+    pEVar16->m_planes[0].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[3];
+    pEVar16->m_planes[1].v.m128_u64[0] = puVar15[2];
+    pEVar16->m_planes[1].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[5];
+    pEVar16->m_planes[2].v.m128_u64[0] = puVar15[4];
+    pEVar16->m_planes[2].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[7];
+    pEVar16->m_planes[3].v.m128_u64[0] = puVar15[6];
+    pEVar16->m_planes[3].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[9];
+    pEVar16->m_planes[4].v.m128_u64[0] = puVar15[8];
+    pEVar16->m_planes[4].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[0xb];
+    pEVar16->m_planes[5].v.m128_u64[0] = puVar15[10];
+    pEVar16->m_planes[5].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[0xd];
+    pEVar16->m_corners[0].v.m128_u64[0] = puVar15[0xc];
+    pEVar16->m_corners[0].v.m128_u64[1] = uVar5;
+    uVar5 = puVar15[0xf];
+    pEVar16->m_corners[1].v.m128_u64[0] = puVar15[0xe];
+    pEVar16->m_corners[1].v.m128_u64[1] = uVar5;
+    lVar17 = lVar17 + -1;
+    puVar9 = puVar15 + 0x10;
+    pEVar10 = (EdgeFrustumQueryShape *)(pEVar16->m_corners + 2);
+  } while (lVar17 != 0);
+  uVar5 = puVar15[0x11];
+  ((EdgeFrustumQueryShape *)(pEVar16->m_corners + 2))->m_planes[0].v.m128_u64[0] = puVar15[0x10];
+  pEVar16->m_corners[2].v.m128_u64[1] = uVar5;
+  uVar5 = puVar15[0x13];
+  pEVar16->m_corners[3].v.m128_u64[0] = puVar15[0x12];
+  pEVar16->m_corners[3].v.m128_u64[1] = uVar5;
   EdgeFrustumQueryShape::Transform(&local_7e8,(tmat43_t<vec3_t> *)local_908);
   EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum(&local_5a8,&local_7e8);
   EdgeOctreeQueryFrustum::SetDistanceCenterBias(&local_5a8,MANTLE_EDGE_DISTANCE_CENTER_BIAS);
@@ -4755,32 +4757,32 @@ Mantle_FindMantleEdge
   local_9d8.m_flags = 1;
   local_9d8.m_bucket = LEGACY_MOUNT;
   local_9d8.m_queryShape = &local_5a8;
-  local_9d8.m_hint = *puVar17;
+  local_9d8.m_hint = *outHintNodeIndex;
   local_9f0 = 0;
   EdgeOctreeQuery<EdgeOctreeQueryFrustum>::Execute
-            (&local_9d8,param_3,local_168,local_1a8,(float *)0x0,0x10,&local_9f0,puVar17);
-  bVar13 = PM_IsSprinting(ppVar4);
-  if ((!bVar13) &&
-     (bVar13 = PM_IsInAir(param_1), pdVar9 = DCONST_DVARINT_mantle_ladder_sprint_cooldown_time,
-     !bVar13)) {
+            (&local_9d8,pmoveHandler,local_168,local_1a8,(float *)0x0,0x10,&local_9f0,
+             outHintNodeIndex);
+  bVar11 = PM_IsSprinting(ps);
+  if ((!bVar11) &&
+     (bVar11 = PM_IsInAir(pm), pdVar8 = DCONST_DVARINT_mantle_ladder_sprint_cooldown_time, !bVar11))
+  {
     if (DCONST_DVARINT_mantle_ladder_sprint_cooldown_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_ladder_sprint_cooldown_time);
-    if ((pdVar9->current).integer + (ppVar4->sprintState).lastSprintEnd < ppVar4->serverTime) {
-      bVar13 = true;
+    if ((pdVar8->current).integer + (ps->sprintState).lastSprintEnd < ps->serverTime) {
+      bVar11 = true;
       goto LAB_140ffdc5c;
     }
   }
-  bVar13 = false;
+  bVar11 = false;
 LAB_140ffdc5c:
-  pdVar9 = DCONST_DVARMPBOOL_mantle_ladder_enable;
-  uVar21 = _local_9b8;
-  uVar24 = local_9f0;
-  if (((((param_1->cmd).buttons & 0x800000000000000) == 0) && (param_1->isBot == false)) ||
-     (!bVar13)) {
+  pdVar8 = DCONST_DVARMPBOOL_mantle_ladder_enable;
+  uVar18 = _local_9b8;
+  uVar21 = local_9f0;
+  if (((((pm->cmd).buttons & 0x800000000000000) == 0) && (pm->isBot == false)) || (!bVar11)) {
     local_9e8 = local_9f0;
   }
   else {
@@ -4793,45 +4795,47 @@ LAB_140ffdc5c:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mantle_ladder_enable);
-      uVar21 = _local_9b8;
-      uVar24 = local_9f0;
-      if ((pdVar9->current).enabled != false) {
-        pdVar9 = DCONST_DVARFLT_mantle_check_range;
-        if (ppVar4->groundEntityNum == 0x7ff) {
-          pdVar9 = DCONST_DVARFLT_mantle_check_range_air;
+      uVar18 = _local_9b8;
+      uVar21 = local_9f0;
+      if ((pdVar8->current).enabled != false) {
+        pdVar8 = DCONST_DVARFLT_mantle_check_range;
+        if (ps->groundEntityNum == 0x7ff) {
+          pdVar8 = DCONST_DVARFLT_mantle_check_range_air;
         }
-        if (pdVar9 == (dvar_t *)0x0) {
+        if (pdVar8 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar9);
-        fVar27 = (pdVar9->current).value;
-        local_948.v[0] = fVar29;
-        fVar28 = Dvar_GetFloat_Internal_DebugName
+        Dvar_CheckFrontendServerThread(pdVar8);
+        fVar24 = (pdVar8->current).value;
+        local_948.v[0] = fVar26;
+        fVar25 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_mantle_ladder_edge_search_min_height_above_search_origin,
                             "mantle_ladder_edge_search_min_height_above_search_origin");
-        local_948.v[1] = ABS(fVar28) + fVar26;
-        local_948.v[2] = fVar29;
-        fVar29 = Dvar_GetFloat_Internal_DebugName
+        local_948.v[1] = ABS(fVar25) + fVar23;
+        local_948.v[2] = fVar26;
+        fVar26 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_mantle_ladder_edge_search_min_height_above_search_origin,
                             "mantle_ladder_edge_search_min_height_above_search_origin");
-        fStack_93c = ABS(fVar29) + fVar26;
+        fStack_93c = ABS(fVar26) + fVar23;
         local_938 = Dvar_GetFloat_Internal_DebugName
                               (DCONST_DVARFLT_mantle_ladder_edge_search_near_plane_offset,
                                "mantle_ladder_edge_search_near_plane_offset");
-        local_938 = fVar25 - local_938;
-        fStack_934 = fVar27 + fVar25 + fVar34;
-        if ((((local_948.v[0] != (float)puVar17[0xa4]) || (local_948.v[1] != (float)puVar17[0xa5]))
-            || ((local_948.v[2] != (float)puVar17[0xa6] ||
-                ((fStack_93c != (float)puVar17[0xa7] || (local_938 != (float)puVar17[0xa8])))))) ||
-           (fStack_934 != (float)puVar17[0xa9])) {
-          *(ulonglong *)(puVar17 + 0xa4) = CONCAT44(local_948.v[1],local_948.v[0]);
-          *(ulonglong *)(puVar17 + 0xa6) = CONCAT44(fStack_93c,local_948.v[2]);
-          *(ulonglong *)(puVar17 + 0xa8) = CONCAT44(fStack_934,local_938);
+        local_938 = fVar22 - local_938;
+        fStack_934 = fVar24 + fVar22 + fVar31;
+        if ((((local_948.v[0] != (float)outHintNodeIndex[0xa4]) ||
+             (local_948.v[1] != (float)outHintNodeIndex[0xa5])) ||
+            ((local_948.v[2] != (float)outHintNodeIndex[0xa6] ||
+             ((fStack_93c != (float)outHintNodeIndex[0xa7] ||
+              (local_938 != (float)outHintNodeIndex[0xa8])))))) ||
+           (fStack_934 != (float)outHintNodeIndex[0xa9])) {
+          *(ulonglong *)(outHintNodeIndex + 0xa4) = CONCAT44(local_948.v[1],local_948.v[0]);
+          *(ulonglong *)(outHintNodeIndex + 0xa6) = CONCAT44(fStack_93c,local_948.v[2]);
+          *(ulonglong *)(outHintNodeIndex + 0xa8) = CONCAT44(fStack_934,local_938);
           EdgeFrustumQueryShape::Calculate
-                    ((EdgeFrustumQueryShape *)(puVar17 + 0xac),
+                    ((EdgeFrustumQueryShape *)(outHintNodeIndex + 0xac),
                      (EdgeFrustumQueryDefinition *)&local_948._s_1);
         }
         local_908._0_4_ = local_958.v[0];
@@ -4844,108 +4848,108 @@ LAB_140ffdc5c:
         local_8f0[1]._0_4_ = local_9a8.v[0];
         local_8f0[1]._4_4_ = local_9a8.v[1];
         local_8f0[1]._8_4_ = local_9a8.v[2];
-        puVar11 = (ulong64 *)(puVar17 + 0xac);
-        pEVar12 = &local_6c8;
+        puVar9 = (ulong64 *)(outHintNodeIndex + 0xac);
+        pEVar10 = &local_6c8;
         do {
-          pEVar19 = pEVar12;
-          puVar18 = puVar11;
-          uVar6 = puVar18[1];
-          uVar7 = puVar18[2];
-          uVar8 = puVar18[3];
-          pEVar19->m_planes[0].v.m128_u64[0] = *puVar18;
-          pEVar19->m_planes[0].v.m128_u64[1] = uVar6;
-          pEVar19->m_planes[1].v.m128_u64[0] = uVar7;
-          pEVar19->m_planes[1].v.m128_u64[1] = uVar8;
-          uVar6 = puVar18[5];
-          uVar7 = puVar18[6];
-          uVar8 = puVar18[7];
-          pEVar19->m_planes[2].v.m128_u64[0] = puVar18[4];
-          pEVar19->m_planes[2].v.m128_u64[1] = uVar6;
-          pEVar19->m_planes[3].v.m128_u64[0] = uVar7;
-          pEVar19->m_planes[3].v.m128_u64[1] = uVar8;
-          uVar6 = puVar18[9];
-          uVar7 = puVar18[10];
-          uVar8 = puVar18[0xb];
-          pEVar19->m_planes[4].v.m128_u64[0] = puVar18[8];
-          pEVar19->m_planes[4].v.m128_u64[1] = uVar6;
-          pEVar19->m_planes[5].v.m128_u64[0] = uVar7;
-          pEVar19->m_planes[5].v.m128_u64[1] = uVar8;
-          uVar6 = puVar18[0xd];
-          pEVar19->m_corners[0].v.m128_u64[0] = puVar18[0xc];
-          pEVar19->m_corners[0].v.m128_u64[1] = uVar6;
-          uVar6 = puVar18[0xf];
-          pEVar19->m_corners[1].v.m128_u64[0] = puVar18[0xe];
-          pEVar19->m_corners[1].v.m128_u64[1] = uVar6;
-          lVar23 = lVar23 + -1;
-          puVar11 = puVar18 + 0x10;
-          pEVar12 = (EdgeFrustumQueryShape *)(pEVar19->m_corners + 2);
-        } while (lVar23 != 0);
-        uVar6 = puVar18[0x11];
-        uVar7 = puVar18[0x12];
-        uVar8 = puVar18[0x13];
-        ((EdgeFrustumQueryShape *)(pEVar19->m_corners + 2))->m_planes[0].v.m128_u64[0] =
-             puVar18[0x10];
-        pEVar19->m_corners[2].v.m128_u64[1] = uVar6;
-        pEVar19->m_corners[3].v.m128_u64[0] = uVar7;
-        pEVar19->m_corners[3].v.m128_u64[1] = uVar8;
+          pEVar16 = pEVar10;
+          puVar15 = puVar9;
+          uVar5 = puVar15[1];
+          uVar6 = puVar15[2];
+          uVar7 = puVar15[3];
+          pEVar16->m_planes[0].v.m128_u64[0] = *puVar15;
+          pEVar16->m_planes[0].v.m128_u64[1] = uVar5;
+          pEVar16->m_planes[1].v.m128_u64[0] = uVar6;
+          pEVar16->m_planes[1].v.m128_u64[1] = uVar7;
+          uVar5 = puVar15[5];
+          uVar6 = puVar15[6];
+          uVar7 = puVar15[7];
+          pEVar16->m_planes[2].v.m128_u64[0] = puVar15[4];
+          pEVar16->m_planes[2].v.m128_u64[1] = uVar5;
+          pEVar16->m_planes[3].v.m128_u64[0] = uVar6;
+          pEVar16->m_planes[3].v.m128_u64[1] = uVar7;
+          uVar5 = puVar15[9];
+          uVar6 = puVar15[10];
+          uVar7 = puVar15[0xb];
+          pEVar16->m_planes[4].v.m128_u64[0] = puVar15[8];
+          pEVar16->m_planes[4].v.m128_u64[1] = uVar5;
+          pEVar16->m_planes[5].v.m128_u64[0] = uVar6;
+          pEVar16->m_planes[5].v.m128_u64[1] = uVar7;
+          uVar5 = puVar15[0xd];
+          pEVar16->m_corners[0].v.m128_u64[0] = puVar15[0xc];
+          pEVar16->m_corners[0].v.m128_u64[1] = uVar5;
+          uVar5 = puVar15[0xf];
+          pEVar16->m_corners[1].v.m128_u64[0] = puVar15[0xe];
+          pEVar16->m_corners[1].v.m128_u64[1] = uVar5;
+          lVar20 = lVar20 + -1;
+          puVar9 = puVar15 + 0x10;
+          pEVar10 = (EdgeFrustumQueryShape *)(pEVar16->m_corners + 2);
+        } while (lVar20 != 0);
+        uVar5 = puVar15[0x11];
+        uVar6 = puVar15[0x12];
+        uVar7 = puVar15[0x13];
+        ((EdgeFrustumQueryShape *)(pEVar16->m_corners + 2))->m_planes[0].v.m128_u64[0] =
+             puVar15[0x10];
+        pEVar16->m_corners[2].v.m128_u64[1] = uVar5;
+        pEVar16->m_corners[3].v.m128_u64[0] = uVar6;
+        pEVar16->m_corners[3].v.m128_u64[1] = uVar7;
         EdgeFrustumQueryShape::Transform(&local_6c8,(tmat43_t<vec3_t> *)local_908);
         EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum(&local_3a8,&local_6c8);
         EdgeOctreeQueryFrustum::SetDistanceCenterBias(&local_3a8,MANTLE_EDGE_DISTANCE_CENTER_BIAS);
-        uVar21 = _local_9b8;
-        uVar6 = local_9f0;
+        uVar18 = _local_9b8;
+        uVar5 = local_9f0;
         local_878._4_4_ = 2.3509876e-38;
         local_868 = 1;
         local_878[0] = LADDER_CENTERLINE;
         local_878._8_8_ = &local_3a8;
-        local_9d8.m_hint = puVar17[1];
+        local_9d8.m_hint = outHintNodeIndex[1];
         EdgeOctreeQuery<EdgeOctreeQueryFrustum>::Execute
                   ((EdgeOctreeQuery<EdgeOctreeQueryFrustum> *)local_878,(BgHandler *)_local_9b8,
                    local_168 + local_9f0,local_1a8 + local_9f0,(float *)0x0,0x10 - local_9f0,
-                   &local_9e8,puVar17 + 1);
-        local_9e8 = uVar6 + local_9e8;
-        uVar24 = local_9e8;
+                   &local_9e8,outHintNodeIndex + 1);
+        local_9e8 = uVar5 + local_9e8;
+        uVar21 = local_9e8;
       }
     }
   }
-  pdVar9 = DCONST_DVARFLT_mantle_check_angle;
+  pdVar8 = DCONST_DVARFLT_mantle_check_angle;
   if (DCONST_DVARFLT_mantle_check_angle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_check_angle);
-  fVar26 = (float)(pdVar9->current).integer;
+  fVar23 = (float)(pdVar8->current).integer;
   local_9f8 = false;
-  fVar25 = 3.4028235e+38;
-  uVar22 = 0;
-  bVar13 = false;
-  if (uVar24 != 0) {
+  fVar22 = 3.4028235e+38;
+  uVar19 = 0;
+  bVar11 = false;
+  if (uVar21 != 0) {
     this = local_168;
-    uVar33 = 0x80000000;
-    auVar36 = ZEXT464(0x80000000);
-    auVar35 = ZEXT464(0x3f800000);
-    fVar27 = 0.0001;
-    fVar29 = 57.295776;
+    uVar30 = 0x80000000;
+    auVar33 = ZEXT464(0x80000000);
+    auVar32 = ZEXT464(0x3f800000);
+    fVar24 = 0.0001;
+    fVar26 = 57.295776;
     do {
-      eVar14 = Edge_GetFlags(*this);
-      eVar14 = eVar14 & LADDER_CENTERLINE;
-      if (eVar14 == NONE) {
+      eVar12 = Edge_GetFlags(*this);
+      eVar12 = eVar12 & LADDER_CENTERLINE;
+      if (eVar12 == NONE) {
         Edge_CalculateVectors
-                  ((BgHandler *)uVar21,*this,local_1a8[uVar22],&local_968,&local_838,&local_988,
+                  ((BgHandler *)uVar18,*this,local_1a8[uVar19],&local_968,&local_838,&local_988,
                    &local_948,(vec3_t *)local_878);
-        fStack_9b4 = (float)((uint)local_988.v[1] ^ uVar33);
-        local_9b8 = (float)((uint)local_988.v[0] ^ uVar33);
-        local_9b0 = (uint)local_988.v[2] ^ uVar33;
+        fStack_9b4 = (float)((uint)local_988.v[1] ^ uVar30);
+        local_9b8 = (float)((uint)local_988.v[0] ^ uVar30);
+        local_9b0 = (uint)local_988.v[2] ^ uVar30;
       }
       else {
         Edge_CalculateVectors
-                  ((BgHandler *)uVar21,*this,local_1a8[uVar22],&local_8a8,&local_810,&local_988,
+                  ((BgHandler *)uVar18,*this,local_1a8[uVar19],&local_8a8,&local_810,&local_988,
                    &local_948,(vec3_t *)local_878,(vec3_t *)&local_9b8);
-        local_988.v[0] = (float)((uint)local_9b8 ^ uVar33);
-        local_988.v[1] = (float)((uint)fStack_9b4 ^ uVar33);
-        local_988.v[2] = (float)(local_9b0 ^ uVar33);
+        local_988.v[0] = (float)((uint)local_9b8 ^ uVar30);
+        local_988.v[1] = (float)((uint)fStack_9b4 ^ uVar30);
+        local_988.v[2] = (float)(local_9b0 ^ uVar30);
       }
-      Edge_CalculatePoint((BgHandler *)uVar21,*this,local_1a8[uVar22],&local_8d8);
+      Edge_CalculatePoint((BgHandler *)uVar18,*this,local_1a8[uVar19],&local_8d8);
       if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4953,8 +4957,8 @@ LAB_140ffdc5c:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-      pdVar9 = DCONST_DVARINT_mantle_debug;
-      auVar32 = ZEXT464((uint)EDGE_DRAW_RADIUS);
+      pdVar8 = DCONST_DVARINT_mantle_debug;
+      auVar29 = ZEXT464((uint)EDGE_DRAW_RADIUS);
       if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4962,18 +4966,18 @@ LAB_140ffdc5c:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-      if (((pdVar9->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*(BgHandler *)uVar21 + 0x168))
-                  (uVar21,&local_8d8,auVar32._0_8_,&colorBlue);
+      if (((pdVar8->current).color[0] & 4) != 0) {
+        (**(code **)((longlong)*(BgHandler *)uVar18 + 0x168))
+                  (uVar18,&local_8d8,auVar29._0_8_,&colorBlue);
       }
       local_898 = local_8d8.v[0];
       local_894 = local_8d8.v[1];
       local_890 = local_8d8.v[2] + EDGE_DRAW_TEXT_OFFSET;
-      auVar32 = ZEXT464((uint)EDGE_DRAW_TEXT_SCALE);
+      auVar29 = ZEXT464((uint)EDGE_DRAW_TEXT_SCALE);
       EdgeId::GetEntityIndex(this);
       EdgeId::GetEdgeIndex(this);
       va("Edge Index: %d Entity Index: %d Height: %.3f");
-      pdVar9 = DCONST_DVARINT_mantle_debug;
+      pdVar8 = DCONST_DVARINT_mantle_debug;
       if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4981,35 +4985,35 @@ LAB_140ffdc5c:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
-      if (((pdVar9->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*(BgHandler *)uVar21 + 0x130))
-                  (uVar21,&local_898,&colorWhite,auVar32._0_8_);
+      if (((pdVar8->current).color[0] & 4) != 0) {
+        (**(code **)((longlong)*(BgHandler *)uVar18 + 0x130))
+                  (uVar18,&local_898,&colorWhite,auVar29._0_8_);
       }
       WorldUpReferenceFrame::SetUpContribution(&local_860,0.0,(vec3_t *)&local_9b8);
-      fVar31 = SQRT(fStack_9b4 * fStack_9b4 + local_9b8 * local_9b8 +
+      fVar28 = SQRT(fStack_9b4 * fStack_9b4 + local_9b8 * local_9b8 +
                     (float)local_9b0 * (float)local_9b0);
-      auVar30 = vcmpss_avx(ZEXT416((uint)fVar31),auVar36._0_16_,2);
-      auVar30 = vblendvps_avx(ZEXT416((uint)fVar31),auVar35._0_16_,auVar30);
-      fVar28 = auVar35._0_4_ / auVar30._0_4_;
-      local_9b8 = local_9b8 * fVar28;
-      fStack_9b4 = fStack_9b4 * fVar28;
-      local_9b0 = (float)local_9b0 * fVar28;
-      if (fVar27 <= fVar31) {
+      auVar27 = vcmpss_avx(ZEXT416((uint)fVar28),auVar33._0_16_,2);
+      auVar27 = vblendvps_avx(ZEXT416((uint)fVar28),auVar32._0_16_,auVar27);
+      fVar25 = auVar32._0_4_ / auVar27._0_4_;
+      local_9b8 = local_9b8 * fVar25;
+      fStack_9b4 = fStack_9b4 * fVar25;
+      local_9b0 = (float)local_9b0 * fVar25;
+      if (fVar24 <= fVar28) {
         uVar3 = local_978.v[0];
         uVar1 = local_978.v[1];
         uVar2 = local_978.v[2];
-        if (eVar14 != NONE) {
+        if (eVar12 != NONE) {
           uVar3 = local_958.v[0];
           uVar1 = local_958.v[1];
           uVar2 = local_958.v[2];
         }
-        fVar28 = acosf(local_9b8 * (float)uVar3 + fStack_9b4 * (float)uVar1 +
+        fVar25 = acosf(local_9b8 * (float)uVar3 + fStack_9b4 * (float)uVar1 +
                        (float)local_9b0 * (float)uVar2);
-        if (fVar28 * fVar29 <= fVar26) {
-          Edge_CalculatePoint((BgHandler *)uVar21,*this,local_1a8[uVar22],&local_998);
-          if (eVar14 != NONE) {
-            Edge_CalculatePoint((BgHandler *)uVar21,*this,0.5,&local_998);
-            pdVar9 = DCONST_DVARFLT_mantle_ladder_over_dist;
+        if (fVar25 * fVar26 <= fVar23) {
+          Edge_CalculatePoint((BgHandler *)uVar18,*this,local_1a8[uVar19],&local_998);
+          if (eVar12 != NONE) {
+            Edge_CalculatePoint((BgHandler *)uVar18,*this,0.5,&local_998);
+            pdVar8 = DCONST_DVARFLT_mantle_ladder_over_dist;
             if (DCONST_DVARFLT_mantle_ladder_over_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5017,120 +5021,121 @@ LAB_140ffdc5c:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_ladder_over_dist);
-            fVar28 = (pdVar9->current).value;
-            local_888.v[0] = fVar28 * local_9b8 + local_998.v[0];
-            local_888.v[1] = fVar28 * fStack_9b4 + local_998.v[1];
-            local_888.v[2] = fVar28 * (float)local_9b0 + local_998.v[2];
-            (param_5->ladderOverPos).v[0] = local_888.v[0];
-            (param_5->ladderOverPos).v[1] = local_888.v[1];
-            (param_5->ladderOverPos).v[2] = local_888.v[2];
+            fVar25 = (pdVar8->current).value;
+            local_888.v[0] = fVar25 * local_9b8 + local_998.v[0];
+            local_888.v[1] = fVar25 * fStack_9b4 + local_998.v[1];
+            local_888.v[2] = fVar25 * (float)local_9b0 + local_998.v[2];
+            (mresults->ladderOverPos).v[0] = local_888.v[0];
+            (mresults->ladderOverPos).v[1] = local_888.v[1];
+            (mresults->ladderOverPos).v[2] = local_888.v[2];
             local_8c8._0_8_ = CONCAT44(local_9a8.v[1],local_9a8.v[0]);
             local_8c8.v[2] = local_9a8.v[2];
             WorldUpReferenceFrame::SetUpContribution(&local_860,local_998.v[2],&local_8c8);
             ProjectPointOntoVectorClamped(&local_998,&local_8c8,&local_888,&local_998,(float *)0x0);
           }
-          pvVar10 = local_9e0;
-          fVar28 = local_998.v[2] - local_9e0->v[2];
-          if (fVar28 <= fVar25) {
-            pdVar9 = DCONST_DVARFLT_mantle_edge_search_min_height_above_search_origin;
-            if (eVar14 != NONE) {
-              pdVar9 = DCONST_DVARFLT_mantle_ladder_edge_search_min_height_above_search_origin;
+          vec = local_9e0;
+          fVar25 = local_998.v[2] - local_9e0->v[2];
+          if (fVar25 <= fVar22) {
+            pdVar8 = DCONST_DVARFLT_mantle_edge_search_min_height_above_search_origin;
+            if (eVar12 != NONE) {
+              pdVar8 = DCONST_DVARFLT_mantle_ladder_edge_search_min_height_above_search_origin;
             }
-            if (pdVar9 == (dvar_t *)0x0) {
+            if (pdVar8 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                                  ASSERT_TYPE_ASSERT,"(dvar)",
                                  "%s\n\tDvar %s accessed after deregistration");
             }
-            Dvar_CheckFrontendServerThread(pdVar9);
-            if ((pdVar9->current).value <= fVar28) {
-              fVar25 = fVar28;
-              if ((fVar28 <= 0.0) && (eVar14 != NONE)) {
-                fVar28 = fVar34 - fVar28;
-                fVar25 = fVar34;
-                WorldUpReferenceFrame::AddUpContribution(&local_860,fVar28,&local_998);
-                WorldUpReferenceFrame::AddUpContribution(&local_860,fVar28,&param_5->ladderOverPos);
-                fVar34 = fVar25;
+            Dvar_CheckFrontendServerThread(pdVar8);
+            if ((pdVar8->current).value <= fVar25) {
+              fVar22 = fVar25;
+              if ((fVar25 <= 0.0) && (eVar12 != NONE)) {
+                fVar25 = fVar31 - fVar25;
+                fVar22 = fVar31;
+                WorldUpReferenceFrame::AddUpContribution(&local_860,fVar25,&local_998);
+                WorldUpReferenceFrame::AddUpContribution(&local_860,fVar25,&mresults->ladderOverPos)
+                ;
+                fVar31 = fVar22;
               }
-              (param_5->edgePos).v[0] = local_998.v[0];
-              (param_5->edgePos).v[1] = local_998.v[1];
-              (param_5->edgePos).v[2] = local_998.v[2];
-              (param_5->edgeNormal).v[0] = local_988.v[0];
-              (param_5->edgeNormal).v[1] = local_988.v[1];
-              (param_5->edgeNormal).v[2] = local_988.v[2];
-              Edge_GetLineSegment((BgHandler *)uVar21,*this,&param_5->edgeLineSegment);
-              eVar15 = Edge_GetFlags(*this);
-              param_5->edgeFlags = eVar15;
-              bVar13 = Mantle_IsForceOver(param_5);
-              if (bVar13) {
-                param_5->flags = param_5->flags | 1;
+              (mresults->edgePos).v[0] = local_998.v[0];
+              (mresults->edgePos).v[1] = local_998.v[1];
+              (mresults->edgePos).v[2] = local_998.v[2];
+              (mresults->edgeNormal).v[0] = local_988.v[0];
+              (mresults->edgeNormal).v[1] = local_988.v[1];
+              (mresults->edgeNormal).v[2] = local_988.v[2];
+              Edge_GetLineSegment((BgHandler *)uVar18,*this,&mresults->edgeLineSegment);
+              eVar13 = Edge_GetFlags(*this);
+              mresults->edgeFlags = eVar13;
+              bVar11 = Mantle_IsForceOver(mresults);
+              if (bVar11) {
+                mresults->flags = mresults->flags | 1;
               }
-              else if (eVar14 != NONE) {
-                param_5->flags = param_5->flags | 0x800;
+              else if (eVar12 != NONE) {
+                mresults->flags = mresults->flags | 0x800;
               }
-              (param_5->startPos).v[0] = pvVar10->v[0];
-              (param_5->startPos).v[1] = pvVar10->v[1];
-              (param_5->startPos).v[2] = pvVar10->v[2];
-              local_930.v[0] = (param_5->edgePos).v[0];
-              local_930.v[1] = (param_5->edgePos).v[1];
-              local_930.v[2] = (param_5->edgePos).v[2];
-              fVar28 = WorldUpReferenceFrame::GetUpContribution(&local_860,pvVar10);
-              WorldUpReferenceFrame::SetUpContribution(&local_860,fVar28,&local_930);
-              fVar28 = local_930.v[0] - (param_5->startPos).v[0];
-              fVar31 = local_930.v[1] - (param_5->startPos).v[1];
-              fVar5 = local_930.v[2] - (param_5->startPos).v[2];
-              param_5->distanceToMantleSurface =
-                   SQRT(fVar31 * fVar31 + fVar28 * fVar28 + fVar5 * fVar5);
-              if (eVar14 == NONE) {
-                bVar13 = Dvar_GetBool_Internal_DebugName
+              (mresults->startPos).v[0] = vec->v[0];
+              (mresults->startPos).v[1] = vec->v[1];
+              (mresults->startPos).v[2] = vec->v[2];
+              local_930.v[0] = (mresults->edgePos).v[0];
+              local_930.v[1] = (mresults->edgePos).v[1];
+              local_930.v[2] = (mresults->edgePos).v[2];
+              fVar25 = WorldUpReferenceFrame::GetUpContribution(&local_860,vec);
+              WorldUpReferenceFrame::SetUpContribution(&local_860,fVar25,&local_930);
+              fVar25 = local_930.v[0] - (mresults->startPos).v[0];
+              fVar28 = local_930.v[1] - (mresults->startPos).v[1];
+              fVar4 = local_930.v[2] - (mresults->startPos).v[2];
+              mresults->distanceToMantleSurface =
+                   SQRT(fVar28 * fVar28 + fVar25 * fVar25 + fVar4 * fVar4);
+              if (eVar12 == NONE) {
+                bVar11 = Dvar_GetBool_Internal_DebugName
                                    (DCONST_DVARBOOL_mantle_use_approach_angle,
                                     "mantle_use_approach_angle");
-                if (bVar13) {
-                  (param_5->dir).v[0] = local_978.v[0];
-                  (param_5->dir).v[2] = local_978.v[2];
-                  (param_5->dir).v[1] = local_978.v[1];
+                if (bVar11) {
+                  (mresults->dir).v[0] = local_978.v[0];
+                  (mresults->dir).v[2] = local_978.v[2];
+                  (mresults->dir).v[1] = local_978.v[1];
                   local_9f8 = true;
                 }
                 else {
-                  (param_5->dir).v[0] = local_9b8;
-                  (param_5->dir).v[2] = (float)local_9b0;
-                  (param_5->dir).v[1] = fStack_9b4;
+                  (mresults->dir).v[0] = local_9b8;
+                  (mresults->dir).v[2] = (float)local_9b0;
+                  (mresults->dir).v[1] = fStack_9b4;
                   local_9f8 = true;
                 }
               }
               else {
-                (param_5->dir).v[0] = (param_5->ladderOverPos).v[0] - (param_5->startPos).v[0];
-                (param_5->dir).v[1] = (param_5->ladderOverPos).v[1] - (param_5->startPos).v[1];
-                (param_5->dir).v[2] = (param_5->ladderOverPos).v[2] - (param_5->startPos).v[2];
-                Vec3Normalize(&param_5->dir);
+                (mresults->dir).v[0] = (mresults->ladderOverPos).v[0] - (mresults->startPos).v[0];
+                (mresults->dir).v[1] = (mresults->ladderOverPos).v[1] - (mresults->startPos).v[1];
+                (mresults->dir).v[2] = (mresults->ladderOverPos).v[2] - (mresults->startPos).v[2];
+                Vec3Normalize(&mresults->dir);
                 local_9f8 = true;
               }
             }
           }
         }
       }
-      uVar22 = uVar22 + 1;
+      uVar19 = uVar19 + 1;
       this = this + 1;
-    } while (uVar22 < local_9e8);
-    bVar13 = local_9f8;
+    } while (uVar19 < local_9e8);
+    bVar11 = local_9f8;
     if (local_9f8 != false) {
-      bVar16 = Dvar_GetBool_Internal_DebugName
+      bVar14 = Dvar_GetBool_Internal_DebugName
                          (DCONST_DVARBOOL_mantle_side_mantle_use_over,"mantle_side_mantle_use_over")
       ;
-      if ((bVar16) && ((param_5->flags & 0x300U) != 0)) {
-        param_5->flags = param_5->flags | 1;
+      if ((bVar14) && ((mresults->flags & 0x300U) != 0)) {
+        mresults->flags = mresults->flags | 1;
       }
-      bVar16 = Dvar_GetBool_Internal_DebugName
+      bVar14 = Dvar_GetBool_Internal_DebugName
                          (DCONST_DVARBOOL_mantle_back_mantle_use_over,"mantle_back_mantle_use_over")
       ;
-      if ((bVar16) && (((uint)param_5->flags >> 10 & 1) != 0)) {
-        param_5->flags = param_5->flags | 1;
+      if ((bVar14) && (((uint)mresults->flags >> 10 & 1) != 0)) {
+        mresults->flags = mresults->flags | 1;
       }
-      (param_5->debugDraw).edgeFound = true;
+      (mresults->debugDraw).edgeFound = true;
     }
   }
   Sys_ProfEndNamedEvent();
-  return bVar13;
+  return bVar11;
 }
 
 
@@ -5142,7 +5147,7 @@ LAB_140ffdc5c:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Mantle_InDistanceRegardlessOfSpeed(playerState_s *param_1,MantleResults *param_2)
+int __cdecl Mantle_InDistanceRegardlessOfSpeed(playerState_s *ps,MantleResults *mresults)
 
 {
   dvar_t *pdVar1;
@@ -5150,7 +5155,7 @@ int __cdecl Mantle_InDistanceRegardlessOfSpeed(playerState_s *param_1,MantleResu
   float fVar3;
   
   pdVar1 = DCONST_DVARFLT_mantle_check_radius;
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xa52,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
@@ -5162,10 +5167,10 @@ int __cdecl Mantle_InDistanceRegardlessOfSpeed(playerState_s *param_1,MantleResu
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_check_radius);
   fVar3 = (pdVar1->current).value;
-  fVar2 = BG_Suit_GetBoundsRadius(param_1);
+  fVar2 = BG_Suit_GetBoundsRadius(ps);
   fVar2 = fVar2 - fVar3;
-  fVar3 = Mantle_GetCheckRange(param_1,param_2);
-  return (int)(param_2->distanceToMantleSurface <= fVar3 + fVar2);
+  fVar3 = Mantle_GetCheckRange(ps,mresults);
+  return (int)(mresults->distanceToMantleSurface <= fVar3 + fVar2);
 }
 
 
@@ -5182,7 +5187,7 @@ int __cdecl Mantle_InDistanceRegardlessOfSpeed(playerState_s *param_1,MantleResu
 
 int __cdecl
 Mantle_CheckMinimumSpeed
-          (playerState_s *param_1,BgHandler *param_2,MantleResults *param_3,vec3_t *param_4)
+          (playerState_s *ps,BgHandler *pmoveHandler,MantleResults *mresults,vec3_t *wishdir)
 
 {
   dvar_t *pdVar1;
@@ -5194,22 +5199,22 @@ Mantle_CheckMinimumSpeed
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xa62,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xa63,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  iVar3 = Mantle_PlayerPushingIntoSurface(param_1,param_2,param_4,param_3);
+  iVar3 = Mantle_PlayerPushingIntoSurface(ps,pmoveHandler,wishdir,mresults);
   if ((iVar3 == 0) &&
-     ((iVar3 = Mantle_InDistanceRegardlessOfSpeed(param_1,param_3), iVar3 == 0 ||
-      (param_1->groundEntityNum == 0x7ff)))) {
-    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_68,param_1,param_2);
-    fVar4 = WorldUpReferenceFrame::Vec2Dot(&local_68,&param_3->dir,&param_1->velocity);
+     ((iVar3 = Mantle_InDistanceRegardlessOfSpeed(ps,mresults), iVar3 == 0 ||
+      (ps->groundEntityNum == 0x7ff)))) {
+    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_68,ps,pmoveHandler);
+    fVar4 = WorldUpReferenceFrame::Vec2Dot(&local_68,&mresults->dir,&ps->velocity);
     pdVar2 = DCONST_DVARINT_mantle_debug;
     pdVar1 = DCONST_DVARINT_mantle_max_time;
     if (fVar4 <= 0.001) {
@@ -5224,7 +5229,7 @@ Mantle_CheckMinimumSpeed
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar4 = (param_3->distanceToMantleSurface + 8.0) / fVar4;
+    fVar4 = (mresults->distanceToMantleSurface + 8.0) / fVar4;
     if (DCONST_DVARINT_mantle_max_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5251,31 +5256,31 @@ Mantle_CheckMinimumSpeed
 
 bool __cdecl
 Mantle_ShouldCheckForLedges
-          (BgWeaponMap *param_1,playerState_s *param_2,BgHandler *param_3,MantleResults *param_4,
-          vec3_t *param_5)
+          (BgWeaponMap *weaponMap,playerState_s *ps,BgHandler *pmoveHandler,MantleResults *mresults,
+          vec3_t *wishdir)
 
 {
   bool bVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xa8e,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xa8f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_2->eFlags,ACTIVE,4);
+          ::TestFlagInternal(&ps->eFlags,ACTIVE,4);
   if ((bVar1) ||
      (bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&param_2->eFlags,ACTIVE,3), bVar1)) {
+              ::TestFlagInternal(&ps->eFlags,ACTIVE,3), bVar1)) {
     bVar1 = false;
   }
   else {
-    Mantle_CheckMinimumSpeed(param_2,param_3,param_4,param_5);
+    Mantle_CheckMinimumSpeed(ps,pmoveHandler,mresults,wishdir);
     bVar1 = true;
   }
   return bVar1;
@@ -5296,7 +5301,7 @@ Mantle_ShouldCheckForLedges
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Mantle_CloseToGround(pmove_t *param_1)
+bool __cdecl Mantle_CloseToGround(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
@@ -5306,24 +5311,24 @@ bool __cdecl Mantle_CloseToGround(pmove_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xaa3,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 != (playerState_s *)0x0) {
     if (ppVar1->groundEntityNum == 0x7ff) {
       local_88.v[1] = (ppVar1->origin).v[1];
       local_88.v[0] = (ppVar1->origin).v[0];
       local_88.v[2] = (ppVar1->origin).v[2];
       WorldUpReferenceFrame::AddUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,-36.0,&local_88);
-      Mantle_SetTraceFlags(param_1->m_trace);
+                ((WorldUpReferenceFrame *)&pm->refFrame,-36.0,&local_88);
+      Mantle_SetTraceFlags(pm->m_trace);
       BgTrace::LegacyTrace
-                (param_1->m_trace,param_1,&local_78,&ppVar1->origin,&local_88,&bounds_origin,
-                 ppVar1->clientNum,param_1->tracemask);
-      Mantle_RestoreTraceFlags(param_1->m_trace);
+                (pm->m_trace,pm,&local_78,&ppVar1->origin,&local_88,&bounds_origin,ppVar1->clientNum
+                 ,pm->tracemask);
+      Mantle_RestoreTraceFlags(pm->m_trace);
       if (local_78.fraction == 1.0) {
         return false;
       }
@@ -5348,7 +5353,7 @@ bool __cdecl Mantle_CloseToGround(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Mantle_CanAutoTriggerMantle(pmove_t *param_1,pml_t *param_2,bool param_3)
+bool __cdecl Mantle_CanAutoTriggerMantle(pmove_t *pm,pml_t *pml,bool closeToGround)
 
 {
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
@@ -5357,29 +5362,29 @@ bool __cdecl Mantle_CanAutoTriggerMantle(pmove_t *param_1,pml_t *param_2,bool pa
   bool bVar3;
   bool bVar4;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xabc,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xabc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xabd,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  bVar2 = PM_IsInAir(param_1);
+  bVar2 = PM_IsInAir(pm);
   this = &ppVar1->pm_flags;
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(this,ACTIVE,0x13);
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(this,ACTIVE,9);
-  if ((((bVar4) || (!bVar2)) || (!bVar3)) || (param_3)) {
+  if ((((bVar4) || (!bVar2)) || (!bVar3)) || (closeToGround)) {
     bVar2 = false;
   }
   else {
@@ -5404,66 +5409,66 @@ bool __cdecl Mantle_CanAutoTriggerMantle(pmove_t *param_1,pml_t *param_2,bool pa
 
 bool __cdecl
 Mantle_WantsToActivate
-          (pmove_t *param_1,pml_t *param_2,MantleResults *param_3,vec3_t *param_4,bool *param_5)
+          (pmove_t *pm,pml_t *pml,MantleResults *mresults,vec3_t *wishdir,bool *outClearMantleHint)
 
 {
   playerState_s *ppVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xafe,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xafe,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_5 == (bool *)0x0) {
+  if (outClearMantleHint == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xaff,
                        ASSERT_TYPE_ASSERT,"(outClearMantleHint)","%s");
   }
-  *param_5 = false;
-  if ((((((param_1->cmd).buttons & 0xc0) != 0) ||
+  *outClearMantleHint = false;
+  if ((((((pm->cmd).buttons & 0xc0) != 0) ||
        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(&ppVar1->eFlags,ACTIVE,4), bVar2)) ||
       (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                ::TestFlagInternal(&ppVar1->eFlags,ACTIVE,3), bVar2)) ||
-     (iVar3 = Mantle_WillReachLedgeWithoutMantle(param_1,param_3), iVar3 != 0)) {
-    *param_5 = true;
+     (iVar3 = Mantle_WillReachLedgeWithoutMantle(pm,mresults), iVar3 != 0)) {
+    *outClearMantleHint = true;
     return false;
   }
-  if ((((((uint)(param_1->cmd).buttons >> 8 & 1) == 0) ||
+  if ((((((uint)(pm->cmd).buttons >> 8 & 1) == 0) ||
        (bVar2 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_mantle_requires_stick,"mantle_requires_stick"), bVar2))
-      && ((((uint)(param_1->cmd).buttons >> 8 & 1) == 0 ||
-          (iVar3 = Mantle_PlayerPushingIntoSurface(param_1->ps,param_1->m_bgHandler,param_4,param_3)
-          , iVar3 == 0)))) &&
-     ((((((param_1->cmd).buttons & 0x400000000000000) == 0 || (ppVar1->groundEntityNum != 0x7ff)) ||
-       (iVar3 = Mantle_PlayerPushingIntoSurface(param_1->ps,param_1->m_bgHandler,param_4,param_3),
-       iVar3 == 0)) &&
-      (((((uint)(param_1->cmd).buttons >> 8 & 1) == 0 || (bVar2 = Mantle_IsLadder(param_3), !bVar2))
-       && (((ppVar1->mantleState).flags & 0x10) == 0)))))) {
-    ppVar1 = param_1->ps;
+      && ((((uint)(pm->cmd).buttons >> 8 & 1) == 0 ||
+          (iVar3 = Mantle_PlayerPushingIntoSurface(pm->ps,pm->m_bgHandler,wishdir,mresults),
+          iVar3 == 0)))) &&
+     ((((((pm->cmd).buttons & 0x400000000000000) == 0 || (ppVar1->groundEntityNum != 0x7ff)) ||
+       (iVar3 = Mantle_PlayerPushingIntoSurface(pm->ps,pm->m_bgHandler,wishdir,mresults), iVar3 == 0
+       )) && (((((uint)(pm->cmd).buttons >> 8 & 1) == 0 ||
+               (bVar2 = Mantle_IsLadder(mresults), !bVar2)) &&
+              (((ppVar1->mantleState).flags & 0x10) == 0)))))) {
+    ppVar1 = pm->ps;
     if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xaf3,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_2 == (pml_t *)0x0) {
+    if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xaf4,
                          ASSERT_TYPE_ASSERT,"(pml)","%s");
     }
-    bVar2 = Mantle_CanAutoTriggerMantle(param_1,param_2,param_3->closeToGround != 0);
+    bVar2 = Mantle_CanAutoTriggerMantle(pm,pml,mresults->closeToGround != 0);
     if (!bVar2) {
       return false;
     }
-    iVar3 = Mantle_PlayerPushingIntoSurface(ppVar1,param_1->m_bgHandler,param_4,param_3);
+    iVar3 = Mantle_PlayerPushingIntoSurface(ppVar1,pm->m_bgHandler,wishdir,mresults);
     if (iVar3 == 0) {
       return false;
     }
@@ -5496,23 +5501,23 @@ Mantle_WantsToActivate
 
 bool __cdecl
 Mantle_FixUpMantleDirForEdge
-          (playerState_s *param_1,Physics_WorldId param_2,BgHandler *param_3,int param_4,
-          MantleResults *param_5,vec3_t *param_6)
+          (playerState_s *ps,Physics_WorldId worldId,BgHandler *pmoveHandler,int traceMask,
+          MantleResults *mresults,vec3_t *inOutWishDir)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  BgPlayerTraceInfo *pBVar4;
+  BgPlayerTraceInfo *playerInfo;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
+  undefined1 auVar8 [16];
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  undefined1 auVar12 [64];
   undefined1 auStackY_268 [32];
   BgTrace local_210;
   vec3_t *local_1f0;
@@ -5532,18 +5537,18 @@ Mantle_FixUpMantleDirForEdge
   
   pdVar2 = DCONST_DVARMPBOOL_mantle_enableDirectionAssist;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_1f0 = param_6;
-  if (param_1 == (playerState_s *)0x0) {
+  local_1f0 = inOutWishDir;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xb52,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (BgHandler *)0x0) {
+  if (pmoveHandler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xb53,
                        ASSERT_TYPE_ASSERT,"(pmoveHandler)","%s");
   }
-  if (param_5 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xb54,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
@@ -5555,51 +5560,51 @@ Mantle_FixUpMantleDirForEdge
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mantle_enableDirectionAssist);
   if ((pdVar2->current).enabled != false) {
-    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_1a8,param_1,param_3);
-    fVar5 = BG_Suit_GetBoundsRadius(param_1);
-    fVar7 = param_5->edgeLineSegment[1].v[0] - param_5->edgeLineSegment[0].v[0];
-    fVar10 = *(float *)((longlong)param_5->edgeLineSegment + 0x10) -
-             param_5->edgeLineSegment[0].v[1];
-    fVar11 = *(float *)((longlong)param_5->edgeLineSegment + 0x14) -
-             param_5->edgeLineSegment[0].v[2];
-    auVar13 = ZEXT464(0x3f800000);
-    fVar12 = SQRT(fVar10 * fVar10 + fVar7 * fVar7 + fVar11 * fVar11);
-    auVar1 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),auVar13._0_16_,auVar1);
-    fVar6 = 1.0 / auVar1._0_4_;
-    fVar7 = fVar7 * fVar6;
-    fVar10 = fVar10 * fVar6;
-    fVar11 = fVar11 * fVar6;
-    if (((fVar7 == 0.0) && (fVar10 == 0.0)) && (fVar11 == 0.0)) {
+    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_1a8,ps,pmoveHandler);
+    fVar4 = BG_Suit_GetBoundsRadius(ps);
+    fVar6 = mresults->edgeLineSegment[1].v[0] - mresults->edgeLineSegment[0].v[0];
+    fVar9 = *(float *)((longlong)mresults->edgeLineSegment + 0x10) -
+            mresults->edgeLineSegment[0].v[1];
+    fVar10 = *(float *)((longlong)mresults->edgeLineSegment + 0x14) -
+             mresults->edgeLineSegment[0].v[2];
+    auVar12 = ZEXT464(0x3f800000);
+    fVar11 = SQRT(fVar9 * fVar9 + fVar6 * fVar6 + fVar10 * fVar10);
+    auVar1 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(ZEXT416((uint)fVar11),auVar12._0_16_,auVar1);
+    fVar5 = 1.0 / auVar1._0_4_;
+    fVar6 = fVar6 * fVar5;
+    fVar9 = fVar9 * fVar5;
+    fVar10 = fVar10 * fVar5;
+    if (((fVar6 == 0.0) && (fVar9 == 0.0)) && (fVar10 == 0.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xb65,
                          ASSERT_TYPE_ASSERT,"(Vec3NotZero( edgeDir ))","%s");
     }
-    fVar12 = fVar12 * 0.5;
-    local_1e8.v[0] = fVar7 * fVar12 + param_5->edgeLineSegment[0].v[0];
-    local_1e8.v[1] = fVar10 * fVar12 + param_5->edgeLineSegment[0].v[1];
-    local_1e8.v[2] = fVar11 * fVar12 + param_5->edgeLineSegment[0].v[2];
+    fVar11 = fVar11 * 0.5;
+    local_1e8.v[0] = fVar6 * fVar11 + mresults->edgeLineSegment[0].v[0];
+    local_1e8.v[1] = fVar9 * fVar11 + mresults->edgeLineSegment[0].v[1];
+    local_1e8.v[2] = fVar10 * fVar11 + mresults->edgeLineSegment[0].v[2];
     WorldUpReferenceFrame::AddUpContribution(&local_1a8,EDGE_TRACE_RAISE_AMOUNT,&local_1e8);
-    local_118.v[0] = param_5->edgeLineSegment[0].v[0];
-    local_1e8.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[0] + local_1e8.v[0];
-    local_1e8.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[1] + local_1e8.v[1];
-    local_1e8.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[2] + local_1e8.v[2];
-    local_118.v[1] = param_5->edgeLineSegment[0].v[1];
-    local_118.v[2] = param_5->edgeLineSegment[0].v[2];
+    local_118.v[0] = mresults->edgeLineSegment[0].v[0];
+    local_1e8.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[0] + local_1e8.v[0];
+    local_1e8.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[1] + local_1e8.v[1];
+    local_1e8.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[2] + local_1e8.v[2];
+    local_118.v[1] = mresults->edgeLineSegment[0].v[1];
+    local_118.v[2] = mresults->edgeLineSegment[0].v[2];
     WorldUpReferenceFrame::AddUpContribution(&local_1a8,EDGE_TRACE_RAISE_AMOUNT,&local_118);
-    local_10c.v[0] = param_5->edgeLineSegment[1].v[0];
-    local_118.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[0] + local_118.v[0];
-    local_118.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[1] + local_118.v[1];
-    local_118.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[2] + local_118.v[2];
-    local_10c.v[1] = *(float *)((longlong)param_5->edgeLineSegment + 0x10);
-    local_10c.v[2] = *(float *)((longlong)param_5->edgeLineSegment + 0x14);
+    local_10c.v[0] = mresults->edgeLineSegment[1].v[0];
+    local_118.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[0] + local_118.v[0];
+    local_118.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[1] + local_118.v[1];
+    local_118.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[2] + local_118.v[2];
+    local_10c.v[1] = *(float *)((longlong)mresults->edgeLineSegment + 0x10);
+    local_10c.v[2] = *(float *)((longlong)mresults->edgeLineSegment + 0x14);
     WorldUpReferenceFrame::AddUpContribution(&local_1a8,EDGE_TRACE_RAISE_AMOUNT,&local_10c);
-    local_10c.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[0] + local_10c.v[0];
-    local_10c.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[1] + local_10c.v[1];
-    local_10c.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (param_5->edgeNormal).v[2] + local_10c.v[2];
-    pBVar4 = (BgPlayerTraceInfo *)
-             (**(code **)((longlong)*param_3 + 0x20))(param_3,param_1->clientNum);
-    BgTrace::BgTrace(&local_210,pBVar4);
+    local_10c.v[0] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[0] + local_10c.v[0];
+    local_10c.v[1] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[1] + local_10c.v[1];
+    local_10c.v[2] = EDGE_TRACE_MOVE_INWARDS_AMOUNT * (mresults->edgeNormal).v[2] + local_10c.v[2];
+    playerInfo = (BgPlayerTraceInfo *)
+                 (**(code **)((longlong)*pmoveHandler + 0x20))(pmoveHandler,ps->clientNum);
+    BgTrace::BgTrace(&local_210,playerInfo);
     pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
     local_210._padding_._4_4_ = local_210._padding_._4_4_ | 0x80;
     if (DVARBOOL_mantle_fixMantleIntoCollision == (dvar_t *)0x0) {
@@ -5612,9 +5617,9 @@ Mantle_FixUpMantleDirForEdge
       local_210._padding_._4_4_ = local_210._padding_._4_4_ | 0x200;
     }
     BgTrace::LegacyTraceHandler
-              (&local_210,param_2,&local_178,&local_1e8,&local_118,&bounds_origin,param_1->clientNum
-               ,param_4,param_1);
-    if ((local_178.startsolid == false) && (local_178.fraction != auVar13._0_4_)) {
+              (&local_210,worldId,&local_178,&local_1e8,&local_118,&bounds_origin,ps->clientNum,
+               traceMask,ps);
+    if ((local_178.startsolid == false) && (local_178.fraction != auVar12._0_4_)) {
       local_1d8 = (local_118.v[0] - local_1e8.v[0]) * local_178.fraction + local_1e8.v[0];
       local_1d4 = (local_118.v[1] - local_1e8.v[1]) * local_178.fraction + local_1e8.v[1];
       local_1d0 = (local_118.v[2] - local_1e8.v[2]) * local_178.fraction + local_1e8.v[2];
@@ -5634,19 +5639,20 @@ Mantle_FixUpMantleDirForEdge
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
       if (((pdVar2->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*param_3 + 0x120))(param_3,&local_1e8,&local_1d8,&colorLtOrange);
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,&local_1e8,&local_1d8,&colorLtOrange);
       }
-      fVar12 = (local_1d8 - param_5->edgeLineSegment[0].v[0]) * fVar7 +
-               (local_1d4 - param_5->edgeLineSegment[0].v[1]) * fVar10 +
-               (local_1d0 - param_5->edgeLineSegment[0].v[2]) * fVar11;
-      local_100.v[0] = fVar12 * fVar7 + param_5->edgeLineSegment[0].v[0];
-      local_100.v[1] = fVar12 * fVar10 + param_5->edgeLineSegment[0].v[1];
-      local_100.v[2] = fVar12 * fVar11 + param_5->edgeLineSegment[0].v[2];
+      fVar11 = (local_1d8 - mresults->edgeLineSegment[0].v[0]) * fVar6 +
+               (local_1d4 - mresults->edgeLineSegment[0].v[1]) * fVar9 +
+               (local_1d0 - mresults->edgeLineSegment[0].v[2]) * fVar10;
+      local_100.v[0] = fVar11 * fVar6 + mresults->edgeLineSegment[0].v[0];
+      local_100.v[1] = fVar11 * fVar9 + mresults->edgeLineSegment[0].v[1];
+      local_100.v[2] = fVar11 * fVar10 + mresults->edgeLineSegment[0].v[2];
     }
     else {
-      local_100.v[0] = param_5->edgeLineSegment[0].v[0];
-      local_100.v[1] = param_5->edgeLineSegment[0].v[1];
-      local_100.v[2] = param_5->edgeLineSegment[0].v[2];
+      local_100.v[0] = mresults->edgeLineSegment[0].v[0];
+      local_100.v[1] = mresults->edgeLineSegment[0].v[1];
+      local_100.v[2] = mresults->edgeLineSegment[0].v[2];
       if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5663,13 +5669,14 @@ Mantle_FixUpMantleDirForEdge
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
       if (((pdVar2->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*param_3 + 0x120))(param_3,&local_1e8,&local_118,&colorLtOrange);
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,&local_1e8,&local_118,&colorLtOrange);
       }
     }
     BgTrace::LegacyTraceHandler
-              (&local_210,param_2,&local_178,&local_1e8,&local_10c,&bounds_origin,param_1->clientNum
-               ,param_4,param_1);
-    if ((local_178.startsolid == false) && (local_178.fraction != auVar13._0_4_)) {
+              (&local_210,worldId,&local_178,&local_1e8,&local_10c,&bounds_origin,ps->clientNum,
+               traceMask,ps);
+    if ((local_178.startsolid == false) && (local_178.fraction != auVar12._0_4_)) {
       local_1d8 = (local_10c.v[0] - local_1e8.v[0]) * local_178.fraction + local_1e8.v[0];
       local_1d4 = (local_10c.v[1] - local_1e8.v[1]) * local_178.fraction + local_1e8.v[1];
       local_1d0 = (local_10c.v[2] - local_1e8.v[2]) * local_178.fraction + local_1e8.v[2];
@@ -5689,19 +5696,20 @@ Mantle_FixUpMantleDirForEdge
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
       if (((pdVar2->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*param_3 + 0x120))(param_3,&local_1e8,&local_1d8,&colorLtOrange);
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,&local_1e8,&local_1d8,&colorLtOrange);
       }
-      fVar12 = (local_1d8 - param_5->edgeLineSegment[0].v[0]) * fVar7 +
-               (local_1d4 - param_5->edgeLineSegment[0].v[1]) * fVar10 +
-               (local_1d0 - param_5->edgeLineSegment[0].v[2]) * fVar11;
-      local_f4.v[0] = fVar12 * fVar7 + param_5->edgeLineSegment[0].v[0];
-      local_f4.v[1] = fVar12 * fVar10 + param_5->edgeLineSegment[0].v[1];
-      local_f4.v[2] = fVar12 * fVar11 + param_5->edgeLineSegment[0].v[2];
+      fVar11 = (local_1d8 - mresults->edgeLineSegment[0].v[0]) * fVar6 +
+               (local_1d4 - mresults->edgeLineSegment[0].v[1]) * fVar9 +
+               (local_1d0 - mresults->edgeLineSegment[0].v[2]) * fVar10;
+      local_f4.v[0] = fVar11 * fVar6 + mresults->edgeLineSegment[0].v[0];
+      local_f4.v[1] = fVar11 * fVar9 + mresults->edgeLineSegment[0].v[1];
+      local_f4.v[2] = fVar11 * fVar10 + mresults->edgeLineSegment[0].v[2];
     }
     else {
-      local_f4.v[0] = param_5->edgeLineSegment[1].v[0];
-      local_f4.v[1] = *(float *)((longlong)param_5->edgeLineSegment + 0x10);
-      local_f4.v[2] = *(float *)((longlong)param_5->edgeLineSegment + 0x14);
+      local_f4.v[0] = mresults->edgeLineSegment[1].v[0];
+      local_f4.v[1] = *(float *)((longlong)mresults->edgeLineSegment + 0x10);
+      local_f4.v[2] = *(float *)((longlong)mresults->edgeLineSegment + 0x14);
       if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5718,7 +5726,8 @@ Mantle_FixUpMantleDirForEdge
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
       if (((pdVar2->current).color[0] & 4) != 0) {
-        (**(code **)((longlong)*param_3 + 0x120))(param_3,&local_1e8,&local_10c,&colorLtOrange);
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,&local_1e8,&local_10c,&colorLtOrange);
       }
     }
     pdVar2 = DVARBOOL_mantle_fixMantleIntoCollision;
@@ -5733,7 +5742,7 @@ Mantle_FixUpMantleDirForEdge
     if ((pdVar2->current).enabled != false) {
       local_210._padding_._4_4_ = local_210._padding_._4_4_ & 0xfffffdff;
     }
-    fVar12 = SQRT((local_f4.v[1] - local_100.v[1]) * (local_f4.v[1] - local_100.v[1]) +
+    fVar11 = SQRT((local_f4.v[1] - local_100.v[1]) * (local_f4.v[1] - local_100.v[1]) +
                   (local_f4.v[0] - local_100.v[0]) * (local_f4.v[0] - local_100.v[0]) +
                   (local_f4.v[2] - local_100.v[2]) * (local_f4.v[2] - local_100.v[2]));
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
@@ -5742,7 +5751,7 @@ Mantle_FixUpMantleDirForEdge
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-    Mantle_DebugStar(param_3,&local_100,&colorLtOrange,(pdVar3->current).integer);
+    Mantle_DebugStar(pmoveHandler,&local_100,&colorLtOrange,(pdVar3->current).integer);
     pdVar2 = DVARINT_mantle_debugLineTime;
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5750,58 +5759,58 @@ Mantle_FixUpMantleDirForEdge
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-    Mantle_DebugStar(param_3,&local_f4,&colorLtOrange,(pdVar2->current).integer);
-    fVar6 = ((param_5->startPos).v[1] - local_100.v[1]) * fVar10 +
-            ((param_5->startPos).v[0] - local_100.v[0]) * fVar7 +
-            ((param_5->startPos).v[2] - local_100.v[2]) * fVar11;
-    fVar8 = COLLISION_THRESHOLD + fVar5;
-    if ((fVar6 < fVar8) || (fVar12 < fVar6 + fVar5 + COLLISION_THRESHOLD)) {
-      if (fVar12 * 0.5 <= fVar6) {
-        fVar8 = -fVar8;
-        fVar7 = fVar7 * fVar8 + local_f4.v[0];
-        fVar11 = fVar8 * fVar11 + local_f4.v[2];
-        fVar10 = fVar8 * fVar10 + local_f4.v[1];
+    Mantle_DebugStar(pmoveHandler,&local_f4,&colorLtOrange,(pdVar2->current).integer);
+    fVar5 = ((mresults->startPos).v[1] - local_100.v[1]) * fVar9 +
+            ((mresults->startPos).v[0] - local_100.v[0]) * fVar6 +
+            ((mresults->startPos).v[2] - local_100.v[2]) * fVar10;
+    fVar7 = COLLISION_THRESHOLD + fVar4;
+    if ((fVar5 < fVar7) || (fVar11 < fVar5 + fVar4 + COLLISION_THRESHOLD)) {
+      if (fVar11 * 0.5 <= fVar5) {
+        fVar7 = -fVar7;
+        fVar6 = fVar6 * fVar7 + local_f4.v[0];
+        fVar10 = fVar7 * fVar10 + local_f4.v[2];
+        fVar9 = fVar7 * fVar9 + local_f4.v[1];
       }
       else {
-        fVar7 = fVar7 * fVar8 + local_100.v[0];
-        fVar11 = fVar8 * fVar11 + local_100.v[2];
-        fVar10 = fVar8 * fVar10 + local_100.v[1];
+        fVar6 = fVar6 * fVar7 + local_100.v[0];
+        fVar10 = fVar7 * fVar10 + local_100.v[2];
+        fVar9 = fVar7 * fVar9 + local_100.v[1];
       }
     }
     else {
-      fVar7 = fVar7 * fVar6 + local_100.v[0];
-      fVar11 = fVar11 * fVar6 + local_100.v[2];
-      fVar10 = fVar10 * fVar6 + local_100.v[1];
+      fVar6 = fVar6 * fVar5 + local_100.v[0];
+      fVar10 = fVar10 * fVar5 + local_100.v[2];
+      fVar9 = fVar9 * fVar5 + local_100.v[1];
     }
-    local_1c8.v[0] = fVar7;
-    local_1c8.v[1] = fVar10;
-    local_1c8.v[2] = fVar11;
-    fVar12 = WorldUpReferenceFrame::GetUpContribution(&local_1a8,&param_5->startPos);
-    WorldUpReferenceFrame::SetUpContribution(&local_1a8,fVar12,&local_1c8);
-    fVar12 = local_1c8.v[0] - (param_5->startPos).v[0];
-    fVar5 = local_1c8.v[1] - (param_5->startPos).v[1];
-    fVar6 = local_1c8.v[2] - (param_5->startPos).v[2];
-    fVar12 = SQRT(fVar5 * fVar5 + fVar12 * fVar12 + fVar6 * fVar6);
-    if (ABS(fVar12 - param_5->distanceToMantleSurface) <= EDGE_ASSIST_DISTANCE_THRESHOLD) {
-      (param_5->edgePos).v[0] = fVar7;
-      (param_5->edgePos).v[1] = fVar10;
-      (param_5->edgePos).v[2] = fVar11;
-      param_5->distanceToMantleSurface = fVar12;
-      local_1b8.v[0] = (param_5->edgePos).v[0] - (param_5->startPos).v[0];
-      local_1b8.v[1] = (param_5->edgePos).v[1] - (param_5->startPos).v[1];
-      local_1b8.v[2] = (param_5->edgePos).v[2] - (param_5->startPos).v[2];
+    local_1c8.v[0] = fVar6;
+    local_1c8.v[1] = fVar9;
+    local_1c8.v[2] = fVar10;
+    fVar11 = WorldUpReferenceFrame::GetUpContribution(&local_1a8,&mresults->startPos);
+    WorldUpReferenceFrame::SetUpContribution(&local_1a8,fVar11,&local_1c8);
+    fVar11 = local_1c8.v[0] - (mresults->startPos).v[0];
+    fVar4 = local_1c8.v[1] - (mresults->startPos).v[1];
+    fVar5 = local_1c8.v[2] - (mresults->startPos).v[2];
+    fVar11 = SQRT(fVar4 * fVar4 + fVar11 * fVar11 + fVar5 * fVar5);
+    if (ABS(fVar11 - mresults->distanceToMantleSurface) <= EDGE_ASSIST_DISTANCE_THRESHOLD) {
+      (mresults->edgePos).v[0] = fVar6;
+      (mresults->edgePos).v[1] = fVar9;
+      (mresults->edgePos).v[2] = fVar10;
+      mresults->distanceToMantleSurface = fVar11;
+      local_1b8.v[0] = (mresults->edgePos).v[0] - (mresults->startPos).v[0];
+      local_1b8.v[1] = (mresults->edgePos).v[1] - (mresults->startPos).v[1];
+      local_1b8.v[2] = (mresults->edgePos).v[2] - (mresults->startPos).v[2];
       WorldUpReferenceFrame::SetUpContribution(&local_1a8,0.0,&local_1b8);
-      auVar9 = ZEXT416((uint)SQRT(local_1b8.v[1] * local_1b8.v[1] + local_1b8.v[0] * local_1b8.v[0]
+      auVar8 = ZEXT416((uint)SQRT(local_1b8.v[1] * local_1b8.v[1] + local_1b8.v[0] * local_1b8.v[0]
                                   + local_1b8.v[2] * local_1b8.v[2]));
-      auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar9,auVar13._0_16_,auVar1);
-      fVar7 = auVar13._0_4_ / auVar1._0_4_;
-      (param_5->dir).v[0] = local_1b8.v[0] * fVar7;
-      (param_5->dir).v[1] = local_1b8.v[1] * fVar7;
-      (param_5->dir).v[2] = local_1b8.v[2] * fVar7;
-      local_1f0->v[0] = local_1b8.v[0] * fVar7;
-      local_1f0->v[1] = (param_5->dir).v[1];
-      local_1f0->v[2] = (param_5->dir).v[2];
+      auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar8,auVar12._0_16_,auVar1);
+      fVar6 = auVar12._0_4_ / auVar1._0_4_;
+      (mresults->dir).v[0] = local_1b8.v[0] * fVar6;
+      (mresults->dir).v[1] = local_1b8.v[1] * fVar6;
+      (mresults->dir).v[2] = local_1b8.v[2] * fVar6;
+      local_1f0->v[0] = local_1b8.v[0] * fVar6;
+      local_1f0->v[1] = (mresults->dir).v[1];
+      local_1f0->v[2] = (mresults->dir).v[2];
       return true;
     }
   }
@@ -5821,31 +5830,30 @@ Mantle_FixUpMantleDirForEdge
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl
-Mantle_SetOverFlagBasedOnSprintState(pmove_t *param_1,pml_t *param_2,MantleResults *param_3)
+void __cdecl Mantle_SetOverFlagBasedOnSprintState(pmove_t *pm,pml_t *pml,MantleResults *mresults)
 
 {
   bool bVar1;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xbf4,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps != (playerState_s *)0x0) {
-    if (param_3 == (MantleResults *)0x0) {
+  if (pm->ps != (playerState_s *)0x0) {
+    if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xbf6,
                          ASSERT_TYPE_ASSERT,"(mresults)","%s");
     }
-    if (((param_3->edgeFlags & (MANTLE_OVER|MANTLE_ON)) != MANTLE_ON) &&
-       ((param_3->flags & 0x801U) == 0)) {
+    if (((mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON)) != MANTLE_ON) &&
+       ((mresults->flags & 0x801U) == 0)) {
       bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0x14);
-      if ((!bVar1) && (bVar1 = PM_CanStartSprint(param_1,param_2,false), !bVar1)) {
+              TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0x14);
+      if ((!bVar1) && (bVar1 = PM_CanStartSprint(pm,pml,false), !bVar1)) {
         return;
       }
-      param_3->flags = param_3->flags | 1;
+      mresults->flags = mresults->flags | 1;
     }
     return;
   }
@@ -5894,9 +5902,9 @@ Mantle_SetOverFlagBasedOnSprintState(pmove_t *param_1,pml_t *param_2,MantleResul
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-Mantle_CanMantle(pmove_t *param_1,pml_t *param_2,BgWeaponMap *param_3,playerState_s *param_4,
-                Physics_WorldId param_5,BgHandler *param_6,int param_7,MantleResults *param_8,
-                vec3_t *param_9,int param_10)
+Mantle_CanMantle(pmove_t *pm,pml_t *pml,BgWeaponMap *weaponMap,playerState_s *ps,
+                Physics_WorldId worldId,BgHandler *pmoveHandler,int traceMask,
+                MantleResults *mresults,vec3_t *inOutWishDir,int gameTime)
 
 {
   byte bVar1;
@@ -5907,37 +5915,37 @@ Mantle_CanMantle(pmove_t *param_1,pml_t *param_2,BgWeaponMap *param_3,playerStat
   bool bVar6;
   dvar_t *pdVar7;
   dvar_t *pdVar8;
-  MantleResults *pMVar9;
-  undefined8 *puVar10;
-  MantleResults *pMVar11;
+  MantleResults *mresults_00;
+  undefined8 *puVar9;
+  MantleResults *pMVar10;
+  bool bVar11;
   bool bVar12;
   bool bVar13;
   bool bVar14;
-  bool bVar15;
-  int iVar16;
-  PlayerHandIndex PVar17;
-  Weapon *pWVar18;
-  MantleResults *pMVar19;
-  undefined8 *puVar20;
-  char *pcVar21;
-  int *piVar22;
-  longlong lVar23;
-  longlong lVar24;
-  float fVar25;
+  int iVar15;
+  PlayerHandIndex PVar16;
+  Weapon *r_weapon;
+  MantleResults *pMVar17;
+  undefined8 *puVar18;
+  char *msg;
+  int *piVar19;
+  longlong lVar20;
+  longlong lVar21;
+  float fVar22;
   undefined8 local_1d8 [52];
   
-  pMVar9 = param_8;
-  if (param_3 == (BgWeaponMap *)0x0) {
+  mresults_00 = mresults;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xc05,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xc06,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_8 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xc07,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
@@ -5975,7 +5983,7 @@ joined_r0x000140ff80a8:
     }
   }
   else {
-    if (6 < param_4->pm_type) {
+    if (6 < ps->pm_type) {
       if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5986,10 +5994,10 @@ joined_r0x000140ff80a8:
       bVar1 = (pdVar8->current).color[0];
       goto joined_r0x000140ff80a8;
     }
-    bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-             TestFlagInternal(&param_4->pm_flags,ACTIVE,5);
+    bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+             TestFlagInternal(&ps->pm_flags,ACTIVE,5);
     pdVar7 = DCONST_DVARINT_mantle_debug;
-    if (bVar12) {
+    if (bVar11) {
       if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -6000,472 +6008,481 @@ joined_r0x000140ff80a8:
       bVar1 = (pdVar7->current).color[0];
       goto joined_r0x000140ff80a8;
     }
-    bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-             TestFlagInternal(&param_4->pm_flags,ACTIVE,0x24);
-    if (bVar12) {
-      pcVar21 = "Mantle Failed: Player not allowed to mantle";
+    bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+             TestFlagInternal(&ps->pm_flags,ACTIVE,0x24);
+    if (bVar11) {
+      msg = "Mantle Failed: Player not allowed to mantle";
 LAB_140ff80e1:
-      Mantle_DebugPrint(1,pcVar21);
+      Mantle_DebugPrint(1,msg);
     }
     else {
-      bVar12 = BG_HasLadderHand(param_4);
-      if (bVar12) {
-        pcVar21 = "Mantle Failed: Player using ladder";
+      bVar11 = BG_HasLadderHand(ps);
+      if (bVar11) {
+        msg = "Mantle Failed: Player using ladder";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_4->pm_flags,ACTIVE,0xc);
-      if (bVar12) {
-        pcVar21 = "Mantle Failed: Can\'t mantle while falling into a hard landing";
+      bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,0xc);
+      if (bVar11) {
+        msg = "Mantle Failed: Can\'t mantle while falling into a hard landing";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_4->pm_flags,ACTIVE,0x1d);
-      if (bVar12) {
-        pcVar21 = "Mantle Failed: Can\'t mantle while sliding";
+      bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d);
+      if (bVar11) {
+        msg = "Mantle Failed: Can\'t mantle while sliding";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(param_4->weapCommon).weapFlags,ACTIVE,1);
-      if (((bVar12) ||
-          ((bVar12 = BG_Offhand_IsPlayingGrenadeGesture(param_3,param_4), bVar12 &&
-           (bVar12 = BG_Offhand_GrenadeGestureInterruptable(param_3,param_4,param_10), !bVar12))))
-         || ((bVar12 = BG_Offhand_IsPlayingGesture(param_3,param_4,OHGT_FIRST), bVar12 &&
-             (bVar12 = BG_Offhand_ScriptWeaponInterruptable(param_3,param_4,param_10), !bVar12)))) {
-        pcVar21 = "Mantle Failed: Player using offhand";
+      bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+               ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,1);
+      if (((bVar11) ||
+          ((bVar11 = BG_Offhand_IsPlayingGrenadeGesture(weaponMap,ps), bVar11 &&
+           (bVar11 = BG_Offhand_GrenadeGestureInterruptable(weaponMap,ps,gameTime), !bVar11)))) ||
+         ((bVar11 = BG_Offhand_IsPlayingGesture(weaponMap,ps,OHGT_FIRST), bVar11 &&
+          (bVar11 = BG_Offhand_ScriptWeaponInterruptable(weaponMap,ps,gameTime), !bVar11)))) {
+        msg = "Mantle Failed: Player using offhand";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_4->pm_flags,GameModeFlagValues::ms_spValue,0x3a);
-      if (bVar12) {
-        bVar12 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
-        if (!bVar12) {
+      bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,GameModeFlagValues::ms_spValue,0x3a);
+      if (bVar11) {
+        bVar11 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
+        if (!bVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9ff,
                              ASSERT_TYPE_ASSERT,
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_SWIMMING ))"
                              ,"%s");
         }
-        pcVar21 = "Mantle Failed: Player is swimming";
+        msg = "Mantle Failed: Player is swimming";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_4->pm_flags,ACTIVE,0x2a);
-      if ((bVar12) && ((param_4->groundRefEnt == 0x7ff || (param_4->groundRefEnt == 0)))) {
-        bVar12 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-        if (!bVar12) {
+      bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,0x2a);
+      if ((bVar11) && ((ps->groundRefEnt == 0x7ff || (ps->groundRefEnt == 0)))) {
+        bVar11 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+        if (!bVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0f,
                              ASSERT_TYPE_ASSERT,
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))",
                              "%s");
         }
-        bVar12 = BG_IsPlayerZeroGWalking(param_4);
-        if (!bVar12) {
-          pcVar21 = "Mantle Failed: Player is zero gravity floating";
+        bVar11 = BG_IsPlayerZeroGWalking(ps);
+        if (!bVar11) {
+          msg = "Mantle Failed: Player is zero gravity floating";
           goto LAB_140ff80e1;
         }
       }
-      bVar12 = BG_Skydive_IsSkydiving(param_4);
-      if (bVar12) {
-        pcVar21 = "Mantle Failed: Player is skydiving";
+      bVar11 = BG_Skydive_IsSkydiving(ps);
+      if (bVar11) {
+        msg = "Mantle Failed: Player is skydiving";
         goto LAB_140ff80e1;
       }
-      pWVar18 = BG_GetCurrentWeaponForPlayer(param_3,param_4);
-      if (((param_4->mantleState).flags & 0x80) != 0) {
-        pcVar21 = "Mantle Failed: We\'re blocking due to a cancel until we hit the ground";
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      if (((ps->mantleState).flags & 0x80) != 0) {
+        msg = "Mantle Failed: We\'re blocking due to a cancel until we hit the ground";
         goto LAB_140ff80e1;
       }
-      bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(param_4->weapCommon).weapFlags,ACTIVE,0x22);
-      if ((bVar12) ||
-         ((bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                    ::TestFlagInternal(&(param_4->weapCommon).weapFlags,ACTIVE,0x11), !bVar12 &&
-          (bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                    ::TestFlagInternal(&(param_4->weapCommon).weapFlags,ACTIVE,0x1b), !bVar12)))) {
-        bVar12 = false;
+      bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+               ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x22);
+      if ((bVar11) ||
+         ((bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                    ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x11), !bVar11 &&
+          (bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                    ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x1b), !bVar11)))) {
+        bVar11 = false;
       }
       else {
-        bVar12 = true;
+        bVar11 = true;
       }
-      iVar16 = BG_IsForceUseWeapon(pWVar18,bVar12);
-      if (iVar16 == 0) {
-        bVar12 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                 ::TestFlagInternal(&param_4->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
-        if (bVar12) {
-          bVar12 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
-          if (!bVar12) {
+      iVar15 = BG_IsForceUseWeapon(r_weapon,bVar11);
+      if (iVar15 == 0) {
+        bVar11 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                 ::TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
+        if (bVar11) {
+          bVar11 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
+          if (!bVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9d2,
                                ASSERT_TYPE_ASSERT,
                                "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::MELEE_EXECUTION ))"
                                ,"%s");
           }
-          pcVar21 = "Mantle Failed: Player in execution";
+          msg = "Mantle Failed: Player in execution";
         }
         else {
-          bVar12 = Dvar_GetBool_Internal_DebugName
+          bVar11 = Dvar_GetBool_Internal_DebugName
                              (DVARBOOL_killswitch_prevent_mantle_while_linked_enabled,
                               "killswitch_prevent_mantle_while_linked_enabled");
-          if ((!bVar12) || (((param_4->vehicleState).entity == 0x7ff && (param_4->pm_type != 1)))) {
-            PVar17 = BG_PlayerLastWeaponHand(param_3,param_4);
-            if (-1 < (int)PVar17) {
-              piVar22 = &param_4->weapState[0].weaponState;
-              lVar23 = 0;
+          if ((!bVar11) || (((ps->vehicleState).entity == 0x7ff && (ps->pm_type != 1)))) {
+            PVar16 = BG_PlayerLastWeaponHand(weaponMap,ps);
+            if (-1 < (int)PVar16) {
+              piVar19 = &ps->weapState[0].weaponState;
+              lVar20 = 0;
               do {
-                if (*piVar22 - 0x16U < 3) {
-                  pcVar21 = "Mantle Failed: Player is using the melee attack";
+                if (*piVar19 - 0x16U < 3) {
+                  msg = "Mantle Failed: Player is using the melee attack";
                   goto LAB_140ff80e1;
                 }
-                piVar22 = piVar22 + 0x14;
-                bVar12 = lVar23 < (int)PVar17;
-                lVar23 = lVar23 + 1;
-              } while (bVar12);
+                piVar19 = piVar19 + 0x14;
+                bVar11 = lVar20 < (int)PVar16;
+                lVar20 = lVar20 + 1;
+              } while (bVar11);
             }
             if ((cm.mapEnts != (MapEnts *)0x0) && (((cm.mapEnts)->edgeListUsedQueryTypes & 2) != 0))
             {
               Sys_ProfBeginNamedEvent(0xff008008,"Mantle Find Ledge - With Edges");
-              bVar12 = Mantle_FindMantleEdge
-                                 (param_1,param_5,param_6,&param_4->origin,param_8,param_9);
-              if ((bVar12) &&
-                 (bVar12 = Mantle_ShouldCheckForLedges(param_3,param_4,param_6,param_8,param_9),
-                 bVar12)) {
-                bVar12 = Mantle_IsLadder(param_8);
-                if (bVar12) {
-                  fVar25 = Dvar_GetFloat_Internal_DebugName
+              bVar11 = Mantle_FindMantleEdge
+                                 (pm,worldId,pmoveHandler,&ps->origin,mresults,inOutWishDir);
+              if ((bVar11) &&
+                 (bVar11 = Mantle_ShouldCheckForLedges
+                                     (weaponMap,ps,pmoveHandler,mresults,inOutWishDir), bVar11)) {
+                bVar11 = Mantle_IsLadder(mresults);
+                if (bVar11) {
+                  fVar22 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_mantle_spline_ladder_point_height,
                                       "mantle_spline_ladder_point_height");
-                  iVar16 = Mantle_CheckLadderEdge
-                                     (param_4,param_5,param_6,param_7,param_8,
-                                      fVar25 + ((param_8->edgePos).v[2] - (param_4->origin).v[2]));
-                  if (iVar16 == 0) goto LAB_140ff88d1;
-                  bVar12 = true;
+                  iVar15 = Mantle_CheckLadderEdge
+                                     (ps,worldId,pmoveHandler,traceMask,mresults,
+                                      fVar22 + ((mresults->edgePos).v[2] - (ps->origin).v[2]));
+                  if (iVar15 == 0) goto LAB_140ff88d1;
+                  bVar11 = true;
                 }
                 else {
-                  Mantle_SetOverFlagBasedOnSprintState(param_1,param_2,param_8);
-                  bVar12 = Mantle_IsForceOver(param_8);
-                  bVar13 = Mantle_IsForceOn(param_8);
-                  if (((!bVar12) && ((param_8->flags & 1) == 0)) || (bVar13)) {
-                    bVar13 = false;
+                  Mantle_SetOverFlagBasedOnSprintState(pm,pml,mresults);
+                  bVar11 = Mantle_IsForceOver(mresults);
+                  bVar12 = Mantle_IsForceOn(mresults);
+                  if (((!bVar11) && ((mresults->flags & 1) == 0)) || (bVar12)) {
+                    bVar12 = false;
                   }
                   else {
-                    bVar13 = true;
+                    bVar12 = true;
                   }
                   bVar6 = false;
-                  fVar25 = Dvar_GetFloat_Internal_DebugName
+                  fVar22 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_mantle_edge_ledge_check_rise_amount,
                                       "mantle_edge_ledge_check_rise_amount");
-                  fVar25 = fVar25 + ((param_8->edgePos).v[2] - (param_4->origin).v[2]);
-                  bVar14 = Mantle_CheckLedge(param_4,param_5,param_6,param_7,param_8,fVar25);
-                  if ((bVar14) && (bVar13)) {
-                    param_8->endPosCalculated = true;
-                    bVar15 = Mantle_CalcEndPos(param_1,param_8);
-                    param_8->overPosFound = bVar15;
-                    if (bVar15) goto LAB_140ff860c;
-                    if (!bVar12) {
+                  fVar22 = fVar22 + ((mresults->edgePos).v[2] - (ps->origin).v[2]);
+                  bVar13 = Mantle_CheckLedge(ps,worldId,pmoveHandler,traceMask,mresults,fVar22);
+                  if ((bVar13) && (bVar12)) {
+                    mresults->endPosCalculated = true;
+                    bVar14 = Mantle_CalcEndPos(pm,mresults);
+                    mresults->overPosFound = bVar14;
+                    if (bVar14) goto LAB_140ff860c;
+                    if (!bVar11) {
                       bVar6 = true;
                       goto LAB_140ff860c;
                     }
-                    param_8._0_1_ = false;
+                    mresults._0_1_ = false;
 LAB_140ff8622:
-                    lVar24 = 2;
-                    lVar23 = 2;
-                    pMVar11 = pMVar9;
-                    puVar10 = local_1d8;
+                    lVar21 = 2;
+                    lVar20 = 2;
+                    pMVar10 = mresults_00;
+                    puVar9 = local_1d8;
                     do {
-                      puVar20 = puVar10;
-                      pMVar19 = pMVar11;
-                      uVar2 = *(undefined8 *)((longlong)&pMVar19->dir + 8);
-                      uVar3 = *(undefined8 *)((longlong)&pMVar19->startPos + 4);
-                      uVar4 = *(undefined8 *)&pMVar19->ledgePos;
-                      *puVar20 = *(undefined8 *)&pMVar19->dir;
-                      puVar20[1] = uVar2;
-                      puVar20[2] = uVar3;
-                      puVar20[3] = uVar4;
-                      uVar2 = *(undefined8 *)((longlong)&pMVar19->endPos + 4);
-                      uVar3 = *(undefined8 *)&pMVar19->edgePos;
-                      uVar4 = *(undefined8 *)((longlong)&pMVar19->edgePos + 8);
-                      puVar20[4] = *(undefined8 *)((longlong)&pMVar19->ledgePos + 8);
-                      puVar20[5] = uVar2;
-                      puVar20[6] = uVar3;
-                      puVar20[7] = uVar4;
-                      uVar2 = *(undefined8 *)(pMVar19->edgeLineSegment + 1);
-                      uVar3 = *(undefined8 *)((longlong)pMVar19->edgeLineSegment + 0x14);
-                      uVar4 = *(undefined8 *)((longlong)&pMVar19->edgeNormal + 4);
-                      puVar20[8] = *(undefined8 *)((longlong)pMVar19->edgeLineSegment + 4);
-                      puVar20[9] = uVar2;
-                      puVar20[10] = uVar3;
-                      puVar20[0xb] = uVar4;
-                      uVar2 = *(undefined8 *)((longlong)&pMVar19->ladderOverPos + 8);
-                      puVar20[0xc] = *(undefined8 *)&pMVar19->ladderOverPos;
-                      puVar20[0xd] = uVar2;
-                      uVar2 = *(undefined8 *)&pMVar19->endGroundEnt;
-                      puVar20[0xe] = *(undefined8 *)&pMVar19->distanceToMantleSurface;
-                      puVar20[0xf] = uVar2;
-                      lVar23 = lVar23 + -1;
-                      pMVar11 = (MantleResults *)&pMVar19->closeToGround;
-                      puVar10 = puVar20 + 0x10;
-                    } while (lVar23 != 0);
-                    uVar2 = *(undefined8 *)&pMVar19->overPosFound;
+                      puVar18 = puVar9;
+                      pMVar17 = pMVar10;
+                      uVar2 = *(undefined8 *)((longlong)&pMVar17->dir + 8);
+                      uVar3 = *(undefined8 *)((longlong)&pMVar17->startPos + 4);
+                      uVar4 = *(undefined8 *)&pMVar17->ledgePos;
+                      *puVar18 = *(undefined8 *)&pMVar17->dir;
+                      puVar18[1] = uVar2;
+                      puVar18[2] = uVar3;
+                      puVar18[3] = uVar4;
+                      uVar2 = *(undefined8 *)((longlong)&pMVar17->endPos + 4);
+                      uVar3 = *(undefined8 *)&pMVar17->edgePos;
+                      uVar4 = *(undefined8 *)((longlong)&pMVar17->edgePos + 8);
+                      puVar18[4] = *(undefined8 *)((longlong)&pMVar17->ledgePos + 8);
+                      puVar18[5] = uVar2;
+                      puVar18[6] = uVar3;
+                      puVar18[7] = uVar4;
+                      uVar2 = *(undefined8 *)(pMVar17->edgeLineSegment + 1);
+                      uVar3 = *(undefined8 *)((longlong)pMVar17->edgeLineSegment + 0x14);
+                      uVar4 = *(undefined8 *)((longlong)&pMVar17->edgeNormal + 4);
+                      puVar18[8] = *(undefined8 *)((longlong)pMVar17->edgeLineSegment + 4);
+                      puVar18[9] = uVar2;
+                      puVar18[10] = uVar3;
+                      puVar18[0xb] = uVar4;
+                      uVar2 = *(undefined8 *)((longlong)&pMVar17->ladderOverPos + 8);
+                      puVar18[0xc] = *(undefined8 *)&pMVar17->ladderOverPos;
+                      puVar18[0xd] = uVar2;
+                      uVar2 = *(undefined8 *)&pMVar17->endGroundEnt;
+                      puVar18[0xe] = *(undefined8 *)&pMVar17->distanceToMantleSurface;
+                      puVar18[0xf] = uVar2;
+                      lVar20 = lVar20 + -1;
+                      pMVar10 = (MantleResults *)&pMVar17->closeToGround;
+                      puVar9 = puVar18 + 0x10;
+                    } while (lVar20 != 0);
+                    uVar2 = *(undefined8 *)&pMVar17->overPosFound;
                     uVar3 = *(undefined8 *)
                              ((longlong)
-                              &(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 4);
+                              &(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 4);
                     uVar4 = *(undefined8 *)
-                             &(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize;
-                    puVar20[0x10] = *(undefined8 *)&pMVar19->closeToGround;
-                    puVar20[0x11] = uVar2;
-                    puVar20[0x12] = uVar3;
-                    puVar20[0x13] = uVar4;
+                             &(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize;
+                    puVar18[0x10] = *(undefined8 *)&pMVar17->closeToGround;
+                    puVar18[0x11] = uVar2;
+                    puVar18[0x12] = uVar3;
+                    puVar18[0x13] = uVar4;
                     uVar2 = *(undefined8 *)
-                             ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeStart + 4);
-                    uVar3 = *(undefined8 *)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeEnd;
+                             ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeStart + 4);
+                    uVar3 = *(undefined8 *)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeEnd;
                     uVar4 = *(undefined8 *)
-                             ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeEnd + 8);
-                    puVar20[0x14] =
+                             ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeEnd + 8);
+                    puVar18[0x14] =
                          *(undefined8 *)
                           ((longlong)
-                           &(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 8);
-                    puVar20[0x15] = uVar2;
-                    puVar20[0x16] = uVar3;
-                    puVar20[0x17] = uVar4;
+                           &(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 8);
+                    puVar18[0x15] = uVar2;
+                    puVar18[0x16] = uVar3;
+                    puVar18[0x17] = uVar4;
                     uVar2 = *(undefined8 *)
                              ((longlong)
-                              &(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint + 4)
+                              &(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint + 4)
                     ;
                     uVar3 = *(undefined8 *)
-                             &(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize;
+                             &(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize;
                     uVar4 = *(undefined8 *)
                              ((longlong)
-                              &(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize + 8)
+                              &(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize + 8)
                     ;
-                    puVar20[0x18] =
-                         *(undefined8 *)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeStartSolid;
-                    puVar20[0x19] = uVar2;
-                    puVar20[0x1a] = uVar3;
-                    puVar20[0x1b] = uVar4;
-                    uVar2 = *(undefined8 *)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeEnd;
-                    puVar20[0x1c] =
+                    puVar18[0x18] =
+                         *(undefined8 *)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeStartSolid;
+                    puVar18[0x19] = uVar2;
+                    puVar18[0x1a] = uVar3;
+                    puVar18[0x1b] = uVar4;
+                    uVar2 = *(undefined8 *)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeEnd;
+                    puVar18[0x1c] =
                          *(undefined8 *)
-                          ((longlong)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeStart + 4);
-                    puVar20[0x1d] = uVar2;
-                    *(float *)(puVar20 + 0x1e) =
-                         (pMVar19->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2];
-                    bVar14 = Mantle_FixUpMantleDirForEdge
-                                       (param_4,param_5,param_6,param_7,pMVar9,param_9);
-                    if (bVar14) {
-                      (pMVar9->debugDraw).ledgeFlags = 0;
-                      (pMVar9->debugDraw).overFlags = 0;
-                      *(undefined8 *)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint
-                           = 0;
+                          ((longlong)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeStart + 4);
+                    puVar18[0x1d] = uVar2;
+                    *(float *)(puVar18 + 0x1e) =
+                         (pMVar17->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2];
+                    bVar13 = Mantle_FixUpMantleDirForEdge
+                                       (ps,worldId,pmoveHandler,traceMask,mresults_00,inOutWishDir);
+                    if (bVar13) {
+                      (mresults_00->debugDraw).ledgeFlags = 0;
+                      (mresults_00->debugDraw).overFlags = 0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint +
-                       8) = 0;
+                       &(mresults_00->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint = 0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize +
-                       4) = 0;
-                      *(undefined8 *)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeStart = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeStart + 8) = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).forwardCapsuleSweepForLedgeEnd + 4) = 0;
-                      (pMVar9->debugDraw).forwardCapsuleSweepForLedgeFraction = 0.0;
-                      (pMVar9->debugDraw).forwardCapsuleSweepForLedgeStartSolid = false;
-                      *(undefined8 *)
-                       &(pMVar9->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint +
-                       8) = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize +
-                       4) = 0;
-                      *(undefined8 *)&(pMVar9->debugDraw).downwardCapsuleSweepForLedgeStart = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).downwardCapsuleSweepForLedgeStart + 8) = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).downwardCapsuleSweepForLedgeEnd + 4) = 0;
-                      (pMVar9->debugDraw).downwardCapsuleSweepForLedgeFraction = 0.0;
-                      (pMVar9->debugDraw).downwardCapsuleSweepForLedgeStartSolid = false;
-                      *(undefined8 *)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint =
+                       ((longlong)
+                        &(mresults_00->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 8) =
                            0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint + 8)
-                           = 0;
+                       ((longlong)
+                        &(mresults_00->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 4) =
+                           0;
+                      *(undefined8 *)&(mresults_00->debugDraw).forwardCapsuleSweepForLedgeStart = 0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepBounds.halfSize + 4)
-                           = 0;
-                      *(undefined8 *)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepStart = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepStart + 8) = 0;
-                      *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeForwardCapsuleSweepEnd + 4) = 0;
-                      (pMVar9->debugDraw).ledgeForwardCapsuleSweepFraction = 0.0;
-                      (pMVar9->debugDraw).ledgeForwardCapsuleSweepStartSolid = false;
-                      *(undefined8 *)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint =
+                       ((longlong)&(mresults_00->debugDraw).forwardCapsuleSweepForLedgeStart + 8) =
                            0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint + 8)
-                           = 0;
+                       ((longlong)&(mresults_00->debugDraw).forwardCapsuleSweepForLedgeEnd + 4) = 0;
+                      (mresults_00->debugDraw).forwardCapsuleSweepForLedgeFraction = 0.0;
+                      (mresults_00->debugDraw).forwardCapsuleSweepForLedgeStartSolid = false;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepBounds.halfSize + 4)
-                           = 0;
-                      *(undefined8 *)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepStart = 0;
+                       &(mresults_00->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint = 0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepStart + 8) = 0;
+                       ((longlong)
+                        &(mresults_00->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint + 8) =
+                           0;
                       *(undefined8 *)
-                       ((longlong)&(pMVar9->debugDraw).ledgeDownwardCapsuleSweepEnd + 4) = 0;
-                      (pMVar9->debugDraw).ledgeDownwardCapsuleSweepFraction = 0.0;
-                      (pMVar9->debugDraw).ledgeDownwardCapsuleSweepStartSolid = false;
-                      bVar14 = Mantle_CheckLedge(param_4,param_5,param_6,param_7,pMVar9,fVar25);
-                      if (bVar14) {
-                        if (bVar13) {
-                          Mantle_SetOverFlagBasedOnSprintState(param_1,param_2,pMVar9);
-                          pMVar9->endPosCalculated = true;
-                          bVar13 = Mantle_CalcEndPos(param_1,pMVar9);
-                          pMVar9->overPosFound = bVar13;
-                          if ((bVar12) && (!bVar13)) goto LAB_140ff883a;
+                       ((longlong)
+                        &(mresults_00->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize + 4) =
+                           0;
+                      *(undefined8 *)&(mresults_00->debugDraw).downwardCapsuleSweepForLedgeStart = 0
+                      ;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).downwardCapsuleSweepForLedgeStart + 8) =
+                           0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).downwardCapsuleSweepForLedgeEnd + 4) = 0
+                      ;
+                      (mresults_00->debugDraw).downwardCapsuleSweepForLedgeFraction = 0.0;
+                      (mresults_00->debugDraw).downwardCapsuleSweepForLedgeStartSolid = false;
+                      *(undefined8 *)
+                       &(mresults_00->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeForwardCapsuleSweepBounds.midPoint
+                       + 8) = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeForwardCapsuleSweepBounds.halfSize
+                       + 4) = 0;
+                      *(undefined8 *)&(mresults_00->debugDraw).ledgeForwardCapsuleSweepStart = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeForwardCapsuleSweepStart + 8) = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeForwardCapsuleSweepEnd + 4) = 0;
+                      (mresults_00->debugDraw).ledgeForwardCapsuleSweepFraction = 0.0;
+                      (mresults_00->debugDraw).ledgeForwardCapsuleSweepStartSolid = false;
+                      *(undefined8 *)
+                       &(mresults_00->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeDownwardCapsuleSweepBounds.midPoint
+                       + 8) = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeDownwardCapsuleSweepBounds.halfSize
+                       + 4) = 0;
+                      *(undefined8 *)&(mresults_00->debugDraw).ledgeDownwardCapsuleSweepStart = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeDownwardCapsuleSweepStart + 8) = 0;
+                      *(undefined8 *)
+                       ((longlong)&(mresults_00->debugDraw).ledgeDownwardCapsuleSweepEnd + 4) = 0;
+                      (mresults_00->debugDraw).ledgeDownwardCapsuleSweepFraction = 0.0;
+                      (mresults_00->debugDraw).ledgeDownwardCapsuleSweepStartSolid = false;
+                      bVar13 = Mantle_CheckLedge(ps,worldId,pmoveHandler,traceMask,mresults_00,
+                                                 fVar22);
+                      if (bVar13) {
+                        if (bVar12) {
+                          Mantle_SetOverFlagBasedOnSprintState(pm,pml,mresults_00);
+                          mresults_00->endPosCalculated = true;
+                          bVar12 = Mantle_CalcEndPos(pm,mresults_00);
+                          mresults_00->overPosFound = bVar12;
+                          if ((bVar11) && (!bVar12)) goto LAB_140ff883a;
                         }
-                        bVar14 = true;
-                        if ((!bVar6) || (pMVar9->overPosFound != false)) goto LAB_140ff88ba;
+                        bVar13 = true;
+                        if ((!bVar6) || (mresults_00->overPosFound != false)) goto LAB_140ff88ba;
                       }
                     }
 LAB_140ff883a:
-                    puVar10 = local_1d8;
-                    pMVar11 = pMVar9;
+                    puVar9 = local_1d8;
+                    pMVar10 = mresults_00;
                     do {
-                      pMVar19 = pMVar11;
-                      puVar20 = puVar10;
-                      uVar2 = puVar20[1];
-                      uVar3 = puVar20[2];
-                      uVar4 = puVar20[3];
-                      *(undefined8 *)&pMVar19->dir = *puVar20;
-                      *(undefined8 *)((longlong)&pMVar19->dir + 8) = uVar2;
-                      *(undefined8 *)((longlong)&pMVar19->startPos + 4) = uVar3;
-                      *(undefined8 *)&pMVar19->ledgePos = uVar4;
-                      uVar2 = puVar20[5];
-                      uVar3 = puVar20[6];
-                      uVar4 = puVar20[7];
-                      *(undefined8 *)((longlong)&pMVar19->ledgePos + 8) = puVar20[4];
-                      *(undefined8 *)((longlong)&pMVar19->endPos + 4) = uVar2;
-                      *(undefined8 *)&pMVar19->edgePos = uVar3;
-                      *(undefined8 *)((longlong)&pMVar19->edgePos + 8) = uVar4;
-                      uVar2 = puVar20[9];
-                      uVar3 = puVar20[10];
-                      uVar4 = puVar20[0xb];
-                      *(undefined8 *)((longlong)pMVar19->edgeLineSegment + 4) = puVar20[8];
-                      *(undefined8 *)(pMVar19->edgeLineSegment + 1) = uVar2;
-                      *(undefined8 *)((longlong)pMVar19->edgeLineSegment + 0x14) = uVar3;
-                      *(undefined8 *)((longlong)&pMVar19->edgeNormal + 4) = uVar4;
-                      uVar2 = puVar20[0xd];
-                      *(undefined8 *)&pMVar19->ladderOverPos = puVar20[0xc];
-                      *(undefined8 *)((longlong)&pMVar19->ladderOverPos + 8) = uVar2;
-                      uVar2 = puVar20[0xe];
-                      uVar3 = puVar20[0xf];
-                      pMVar19->distanceToMantleSurface = (float)(int)uVar2;
-                      pMVar19->flags = (int)((ulonglong)uVar2 >> 0x20);
-                      pMVar19->endGroundEnt = (int)uVar3;
-                      pMVar19->wishMag = (float)(int)((ulonglong)uVar3 >> 0x20);
-                      lVar24 = lVar24 + -1;
-                      puVar10 = puVar20 + 0x10;
-                      pMVar11 = (MantleResults *)&pMVar19->closeToGround;
-                    } while (lVar24 != 0);
-                    uVar2 = puVar20[0x10];
-                    uVar3 = puVar20[0x11];
-                    uVar4 = puVar20[0x12];
-                    uVar5 = puVar20[0x13];
-                    pMVar19->closeToGround = (int)uVar2;
-                    pMVar19->signedAngleBetweenMantleDirAndLookDir =
+                      pMVar17 = pMVar10;
+                      puVar18 = puVar9;
+                      uVar2 = puVar18[1];
+                      uVar3 = puVar18[2];
+                      uVar4 = puVar18[3];
+                      *(undefined8 *)&pMVar17->dir = *puVar18;
+                      *(undefined8 *)((longlong)&pMVar17->dir + 8) = uVar2;
+                      *(undefined8 *)((longlong)&pMVar17->startPos + 4) = uVar3;
+                      *(undefined8 *)&pMVar17->ledgePos = uVar4;
+                      uVar2 = puVar18[5];
+                      uVar3 = puVar18[6];
+                      uVar4 = puVar18[7];
+                      *(undefined8 *)((longlong)&pMVar17->ledgePos + 8) = puVar18[4];
+                      *(undefined8 *)((longlong)&pMVar17->endPos + 4) = uVar2;
+                      *(undefined8 *)&pMVar17->edgePos = uVar3;
+                      *(undefined8 *)((longlong)&pMVar17->edgePos + 8) = uVar4;
+                      uVar2 = puVar18[9];
+                      uVar3 = puVar18[10];
+                      uVar4 = puVar18[0xb];
+                      *(undefined8 *)((longlong)pMVar17->edgeLineSegment + 4) = puVar18[8];
+                      *(undefined8 *)(pMVar17->edgeLineSegment + 1) = uVar2;
+                      *(undefined8 *)((longlong)pMVar17->edgeLineSegment + 0x14) = uVar3;
+                      *(undefined8 *)((longlong)&pMVar17->edgeNormal + 4) = uVar4;
+                      uVar2 = puVar18[0xd];
+                      *(undefined8 *)&pMVar17->ladderOverPos = puVar18[0xc];
+                      *(undefined8 *)((longlong)&pMVar17->ladderOverPos + 8) = uVar2;
+                      uVar2 = puVar18[0xe];
+                      uVar3 = puVar18[0xf];
+                      pMVar17->distanceToMantleSurface = (float)(int)uVar2;
+                      pMVar17->flags = (int)((ulonglong)uVar2 >> 0x20);
+                      pMVar17->endGroundEnt = (int)uVar3;
+                      pMVar17->wishMag = (float)(int)((ulonglong)uVar3 >> 0x20);
+                      lVar21 = lVar21 + -1;
+                      puVar9 = puVar18 + 0x10;
+                      pMVar10 = (MantleResults *)&pMVar17->closeToGround;
+                    } while (lVar21 != 0);
+                    uVar2 = puVar18[0x10];
+                    uVar3 = puVar18[0x11];
+                    uVar4 = puVar18[0x12];
+                    uVar5 = puVar18[0x13];
+                    pMVar17->closeToGround = (int)uVar2;
+                    pMVar17->signedAngleBetweenMantleDirAndLookDir =
                          (float)(int)((ulonglong)uVar2 >> 0x20);
-                    *(undefined8 *)&pMVar19->overPosFound = uVar3;
+                    *(undefined8 *)&pMVar17->overPosFound = uVar3;
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 4
+                     ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.midPoint + 4
                      ) = uVar4;
-                    *(undefined8 *)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize
+                    *(undefined8 *)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize
                          = uVar5;
-                    uVar2 = puVar20[0x15];
-                    uVar3 = puVar20[0x16];
-                    uVar4 = puVar20[0x17];
+                    uVar2 = puVar18[0x15];
+                    uVar3 = puVar18[0x16];
+                    uVar4 = puVar18[0x17];
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 8
-                     ) = puVar20[0x14];
+                     ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeBounds.halfSize + 8
+                     ) = puVar18[0x14];
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeStart + 4) = uVar2;
-                    *(undefined8 *)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeEnd = uVar3;
+                     ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeStart + 4) = uVar2;
+                    *(undefined8 *)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeEnd = uVar3;
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeEnd + 8) = uVar4;
-                    uVar2 = puVar20[0x19];
-                    uVar3 = puVar20[0x1a];
-                    uVar4 = puVar20[0x1b];
-                    *(undefined8 *)&(pMVar19->debugDraw).forwardCapsuleSweepForLedgeStartSolid =
-                         puVar20[0x18];
+                     ((longlong)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeEnd + 8) = uVar4;
+                    uVar2 = puVar18[0x19];
+                    uVar3 = puVar18[0x1a];
+                    uVar4 = puVar18[0x1b];
+                    *(undefined8 *)&(pMVar17->debugDraw).forwardCapsuleSweepForLedgeStartSolid =
+                         puVar18[0x18];
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint +
+                     ((longlong)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.midPoint +
                      4) = uVar2;
-                    *(undefined8 *)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize
+                    *(undefined8 *)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize
                          = uVar3;
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize +
+                     ((longlong)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeBounds.halfSize +
                      8) = uVar4;
-                    uVar2 = puVar20[0x1d];
+                    uVar2 = puVar18[0x1d];
                     *(undefined8 *)
-                     ((longlong)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeStart + 4) =
-                         puVar20[0x1c];
-                    *(undefined8 *)&(pMVar19->debugDraw).downwardCapsuleSweepForLedgeEnd = uVar2;
-                    (pMVar19->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2] =
-                         *(float *)(puVar20 + 0x1e);
-                    bVar14 = param_8._0_1_;
+                     ((longlong)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeStart + 4) =
+                         puVar18[0x1c];
+                    *(undefined8 *)&(pMVar17->debugDraw).downwardCapsuleSweepForLedgeEnd = uVar2;
+                    (pMVar17->debugDraw).downwardCapsuleSweepForLedgeEnd.v[2] =
+                         *(float *)(puVar18 + 0x1e);
+                    bVar13 = mresults._0_1_;
                   }
                   else {
 LAB_140ff860c:
-                    param_8._0_1_ = bVar14;
-                    if ((!bVar14) || (bVar6)) goto LAB_140ff8622;
+                    mresults._0_1_ = bVar13;
+                    if ((!bVar13) || (bVar6)) goto LAB_140ff8622;
                   }
 LAB_140ff88ba:
-                  if ((bVar14 == false) || ((bVar12 && (pMVar9->overPosFound == false))))
+                  if ((bVar13 == false) || ((bVar11 && (mresults_00->overPosFound == false))))
                   goto LAB_140ff88d1;
-                  bVar12 = true;
+                  bVar11 = true;
                 }
               }
               else {
 LAB_140ff88d1:
-                bVar12 = false;
+                bVar11 = false;
               }
               Sys_ProfEndNamedEvent();
               goto LAB_140ff80ed;
             }
             Sys_ProfBeginNamedEvent(0xff008008,"Mantle Find Ledge - Without Edges");
-            bVar12 = Mantle_FindMantleSurface
-                               (param_4,param_5,param_6,&param_4->origin,param_8,param_9);
-            if ((bVar12) &&
-               (bVar12 = Mantle_ShouldCheckForLedges(param_3,param_4,param_6,param_8,param_9),
-               bVar12)) {
-              fVar25 = Mantle_GetCheckHeight(param_4,param_6,param_8);
-              bVar12 = Mantle_CheckLedge(param_4,param_5,param_6,param_7,param_8,fVar25);
-              if (((!bVar12) &&
-                  ((fVar25 <= 40.0 ||
-                   (bVar12 = Mantle_CheckLedge(param_4,param_5,param_6,param_7,param_8,40.0),
-                   !bVar12)))) &&
-                 ((fVar25 <= 18.0 ||
-                  (bVar12 = Mantle_CheckLedge(param_4,param_5,param_6,param_7,param_8,18.0), !bVar12
-                  )))) goto LAB_140ff89e3;
-              bVar12 = true;
+            bVar11 = Mantle_FindMantleSurface
+                               (ps,worldId,pmoveHandler,&ps->origin,mresults,inOutWishDir);
+            if ((bVar11) &&
+               (bVar11 = Mantle_ShouldCheckForLedges
+                                   (weaponMap,ps,pmoveHandler,mresults,inOutWishDir), bVar11)) {
+              fVar22 = Mantle_GetCheckHeight(ps,pmoveHandler,mresults);
+              bVar11 = Mantle_CheckLedge(ps,worldId,pmoveHandler,traceMask,mresults,fVar22);
+              if (((!bVar11) &&
+                  ((fVar22 <= 40.0 ||
+                   (bVar11 = Mantle_CheckLedge(ps,worldId,pmoveHandler,traceMask,mresults,40.0),
+                   !bVar11)))) &&
+                 ((fVar22 <= 18.0 ||
+                  (bVar11 = Mantle_CheckLedge(ps,worldId,pmoveHandler,traceMask,mresults,18.0),
+                  !bVar11)))) goto LAB_140ff89e3;
+              bVar11 = true;
             }
             else {
 LAB_140ff89e3:
-              bVar12 = false;
+              bVar11 = false;
             }
             Sys_ProfEndNamedEvent();
             goto LAB_140ff80ed;
           }
-          pcVar21 = "Mantle Failed: Player is linked";
+          msg = "Mantle Failed: Player is linked";
         }
         goto LAB_140ff80e1;
       }
     }
   }
-  bVar12 = false;
+  bVar11 = false;
 LAB_140ff80ed:
   Sys_ProfEndNamedEvent();
-  return bVar12;
+  return bVar11;
 }
 
 
@@ -6476,17 +6493,17 @@ LAB_140ff80ed:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Mantle_ForceMantle(playerState_s *param_1)
+void __cdecl Mantle_ForceMantle(playerState_s *ps)
 
 {
   int *piVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd19,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  piVar1 = &(param_1->mantleState).flags;
+  piVar1 = &(ps->mantleState).flags;
   *piVar1 = *piVar1 | 0x10;
   return;
 }
@@ -6502,40 +6519,40 @@ void __cdecl Mantle_ForceMantle(playerState_s *param_1)
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
 void __cdecl
-Mantle_CancelMantle(BgHandler *param_1,BgWeaponMap *param_2,playerState_s *param_3,int param_4)
+Mantle_CancelMantle(BgHandler *handler,BgWeaponMap *weaponMap,playerState_s *ps,int gameTime)
 
 {
   bool bVar1;
   uint uVar2;
-  PlayerAnimScriptMoveType PVar3;
+  PlayerAnimScriptMoveType codeMoveType;
   
-  if (param_2 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd21,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd22,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_3->pm_flags,ACTIVE,5);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
   if (bVar1) {
-    (param_3->pm_flags).m_flags[0] = (param_3->pm_flags).m_flags[0] & 0xffffffdf;
+    (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xffffffdf;
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&param_3->eFlags,GameModeFlagValues::ms_mpValue,0x18);
-    uVar2 = (param_3->mantleState).flags;
+    ::ClearFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x18);
+    uVar2 = (ps->mantleState).flags;
     if ((uVar2 & 4) != 0) {
-      BG_AddPredictableEventToPlayerstate(EV_STANCE_FORCE_STAND,0,param_4,param_2,param_3);
-      uVar2 = (param_3->mantleState).flags;
+      BG_AddPredictableEventToPlayerstate(EV_STANCE_FORCE_STAND,0,gameTime,weaponMap,ps);
+      uVar2 = (ps->mantleState).flags;
     }
-    (param_3->mantleState).flags = uVar2 | 8;
+    (ps->mantleState).flags = uVar2 | 8;
     bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
     if (bVar1) {
-      PVar3 = Mantle_GetFinalMoveType
-                        ((param_3->mantleState).compressedAnimData.endScriptAnimTableIndex);
-      BG_AnimScriptAnimation(param_1,param_3,AISTATE_COMBAT,PVar3,0,0);
+      codeMoveType = Mantle_GetFinalMoveType
+                               ((ps->mantleState).compressedAnimData.endScriptAnimTableIndex);
+      BG_AnimScriptAnimation(handler,ps,AISTATE_COMBAT,codeMoveType,0,0);
     }
   }
   return;
@@ -6558,7 +6575,8 @@ Mantle_CancelMantle(BgHandler *param_1,BgWeaponMap *param_2,playerState_s *param
 
 void __cdecl
 Mantle_UpdateSprintState
-          (pmove_t *param_1,pml_t *param_2,MantleResults *param_3,bool param_4,SprintState *param_5)
+          (pmove_t *pm,pml_t *pml,MantleResults *mresults,bool lastSprinting,
+          SprintState *lastSprintState)
 
 {
   int iVar1;
@@ -6574,41 +6592,41 @@ Mantle_UpdateSprintState
   dvar_t *pdVar11;
   bool bVar12;
   WorldUpReferenceFramePM *this;
-  vec3_t *pvVar13;
+  vec3_t *dirB;
+  float fVar13;
   float fVar14;
-  float fVar15;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd40,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 != (playerState_s *)0x0) {
-    if (param_3 == (MantleResults *)0x0) {
+    if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd42,
                          ASSERT_TYPE_ASSERT,"(mresults)","%s");
     }
     bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
              TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x14);
-    if ((param_4) && (!bVar12)) {
+    if ((lastSprinting) && (!bVar12)) {
       bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
                TestFlagInternal(&ppVar2->pm_flags,ACTIVE,9);
       if (bVar12) {
-        PM_ExitAimDownSight(param_1);
+        PM_ExitAimDownSight(pm);
       }
       (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] & 0xfffff7ff;
       (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] | 0x100000;
-      iVar3 = param_5->sprintRestore;
-      iVar4 = param_5->sprintRestoreDelayStart;
-      iVar5 = param_5->sprintDelay;
-      iVar6 = param_5->lastSprintStart;
-      iVar7 = param_5->lastSprintEnd;
-      iVar8 = param_5->lastSuperSprintStart;
-      iVar9 = param_5->lastSuperSprintEnd;
-      iVar1 = param_5->sprintStartMaxLength;
-      (ppVar2->sprintState).sprintButtonUpRequired = param_5->sprintButtonUpRequired;
+      iVar3 = lastSprintState->sprintRestore;
+      iVar4 = lastSprintState->sprintRestoreDelayStart;
+      iVar5 = lastSprintState->sprintDelay;
+      iVar6 = lastSprintState->lastSprintStart;
+      iVar7 = lastSprintState->lastSprintEnd;
+      iVar8 = lastSprintState->lastSuperSprintStart;
+      iVar9 = lastSprintState->lastSuperSprintEnd;
+      iVar1 = lastSprintState->sprintStartMaxLength;
+      (ppVar2->sprintState).sprintButtonUpRequired = lastSprintState->sprintButtonUpRequired;
       (ppVar2->sprintState).sprintRestore = iVar3;
       (ppVar2->sprintState).sprintRestoreDelayStart = iVar4;
       (ppVar2->sprintState).sprintDelay = iVar5;
@@ -6621,9 +6639,9 @@ Mantle_UpdateSprintState
     bVar12 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
              TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x14);
     if (bVar12) {
-      pvVar13 = &ppVar2->velocity;
-      this = &param_1->refFrame;
-      fVar14 = WorldUpReferenceFrame::Vec2Dot((WorldUpReferenceFrame *)this,&param_3->dir,pvVar13);
+      dirB = &ppVar2->velocity;
+      this = &pm->refFrame;
+      fVar13 = WorldUpReferenceFrame::Vec2Dot((WorldUpReferenceFrame *)this,&mresults->dir,dirB);
       pdVar10 = DCONST_DVARFLT_mantle_sprint_min_speed_threshold;
       if (DCONST_DVARFLT_mantle_sprint_min_speed_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6633,7 +6651,7 @@ Mantle_UpdateSprintState
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_sprint_min_speed_threshold);
       pdVar11 = DCONST_DVARFLT_mantle_sprint_min_speed;
-      if (((pdVar10->current).value < 0.0) || ((pdVar10->current).value <= fVar14)) {
+      if (((pdVar10->current).value < 0.0) || ((pdVar10->current).value <= fVar13)) {
         if (DCONST_DVARFLT_mantle_sprint_min_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6641,13 +6659,13 @@ Mantle_UpdateSprintState
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_sprint_min_speed);
-        fVar15 = (pdVar11->current).value;
-        if (fVar14 < fVar15) {
-          fVar14 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,pvVar13);
-          pvVar13->v[0] = fVar15 * (param_3->dir).v[0];
-          (ppVar2->velocity).v[1] = fVar15 * (param_3->dir).v[1];
-          (ppVar2->velocity).v[2] = fVar15 * (param_3->dir).v[2];
-          WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,fVar14,pvVar13);
+        fVar14 = (pdVar11->current).value;
+        if (fVar13 < fVar14) {
+          fVar13 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,dirB);
+          dirB->v[0] = fVar14 * (mresults->dir).v[0];
+          (ppVar2->velocity).v[1] = fVar14 * (mresults->dir).v[1];
+          (ppVar2->velocity).v[2] = fVar14 * (mresults->dir).v[2];
+          WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,fVar13,dirB);
         }
       }
     }
@@ -6671,30 +6689,30 @@ Mantle_UpdateSprintState
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_ForceCrouch(pmove_t *param_1,MantleResults *param_2)
+void __cdecl Mantle_ForceCrouch(pmove_t *pm,MantleResults *mresults)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd6f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd6f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd70,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  param_2->flags = param_2->flags | 2;
+  mresults->flags = mresults->flags | 2;
   BG_AddPredictableEventToPlayerstate
-            (EV_STANCE_FORCE_CROUCH,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar1);
+            (EV_STANCE_FORCE_CROUCH,0,(pm->cmd).serverTime,pm->weaponMap,ps);
   return;
 }
 
@@ -6717,39 +6735,39 @@ void __cdecl Mantle_ForceCrouch(pmove_t *param_1,MantleResults *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-Mantle_Activate(pmove_t *param_1,pml_t *param_2,MantleResults *param_3,bool param_4,
-               SprintState *param_5,vec3_t *param_6)
+Mantle_Activate(pmove_t *pm,pml_t *pml,MantleResults *mresults,bool lastSprinting,
+               SprintState *lastSprintState,vec3_t *wishdir)
 
 {
   vec3_t *pvVar1;
   compressedAnimData_s *pcVar2;
-  playerState_s *ppVar3;
-  dvar_t *pdVar4;
+  playerState_s *ps;
+  dvar_t *pdVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  int iVar7;
-  Bounds *pBVar8;
-  uint uVar9;
+  int iVar6;
+  Bounds *bounds;
+  uint contentMask;
   undefined1 auStackY_128 [32];
   bool local_e8 [16];
   SprintState local_d8;
   trace_t local_a8;
   ulonglong local_48;
   
-  pdVar4 = DCONST_DVARBOOL_mantle_requires_stick;
+  pdVar3 = DCONST_DVARBOOL_mantle_requires_stick;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd7b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd7b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xd7c,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
@@ -6760,22 +6778,22 @@ Mantle_Activate(pmove_t *param_1,pml_t *param_2,MantleResults *param_3,bool para
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_requires_stick);
-  if ((pdVar4->current).enabled == false) {
-    iVar7 = Mantle_InDistanceRegardlessOfSpeed(ppVar3,param_3);
-    bVar5 = iVar7 == 0;
+  if ((pdVar3->current).enabled == false) {
+    iVar6 = Mantle_InDistanceRegardlessOfSpeed(ps,mresults);
+    bVar4 = iVar6 == 0;
 LAB_140ff42f5:
-    if (!bVar5) goto LAB_140ff42f7;
+    if (!bVar4) goto LAB_140ff42f7;
   }
   else {
-    iVar7 = Mantle_PlayerPushingIntoSurface(param_1->ps,param_1->m_bgHandler,param_6,param_3);
-    pdVar4 = DCONST_DVARMPBOOL_mantle_draw_hint_while_airborne;
-    if (iVar7 == 0) {
+    iVar6 = Mantle_PlayerPushingIntoSurface(pm->ps,pm->m_bgHandler,wishdir,mresults);
+    pdVar3 = DCONST_DVARMPBOOL_mantle_draw_hint_while_airborne;
+    if (iVar6 == 0) {
 LAB_140ff42dc:
-      bVar5 = Mantle_IsLadder(param_3);
-      bVar5 = !bVar5;
+      bVar4 = Mantle_IsLadder(mresults);
+      bVar4 = !bVar4;
       goto LAB_140ff42f5;
     }
-    if (ppVar3->groundEntityNum == 0x7ff) {
+    if (ps->groundEntityNum == 0x7ff) {
       if (DCONST_DVARMPBOOL_mantle_draw_hint_while_airborne == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6783,104 +6801,101 @@ LAB_140ff42dc:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mantle_draw_hint_while_airborne);
-      if ((pdVar4->current).enabled == false) goto LAB_140ff42dc;
+      if ((pdVar3->current).enabled == false) goto LAB_140ff42dc;
     }
 LAB_140ff42f7:
-    (**(code **)(param_1->_padding_ + 0x38))(param_1,1);
+    (**(code **)(pm->_padding_ + 0x38))(pm,1);
   }
   local_e8[0] = false;
-  bVar5 = Mantle_WantsToActivate(param_1,param_2,param_3,param_6,local_e8);
+  bVar4 = Mantle_WantsToActivate(pm,pml,mresults,wishdir,local_e8);
   if (local_e8[0] != false) {
-    (**(code **)(param_1->_padding_ + 0x38))(param_1,0);
+    (**(code **)(pm->_padding_ + 0x38))(pm,0);
   }
-  if (!bVar5) {
+  if (!bVar4) {
     return false;
   }
-  Jump_ClearState(param_1);
-  (ppVar3->mantleState).compressedAnimData.flags = 0;
-  (ppVar3->mantleState).compressedAnimData.distance2D = 0;
-  (ppVar3->mantleState).compressedAnimData.distanceZ = 0;
-  (ppVar3->mantleState).compressedAnimData.angle = 0;
-  (ppVar3->mantleState).compressedAnimData.endScriptAnimTableIndex = 0;
-  local_d8.sprintButtonUpRequired = param_5->sprintButtonUpRequired;
-  local_d8.sprintRestore = param_5->sprintRestore;
-  local_d8.sprintRestoreDelayStart = param_5->sprintRestoreDelayStart;
-  local_d8.sprintDelay = param_5->sprintDelay;
-  local_d8.lastSprintStart = param_5->lastSprintStart;
-  local_d8.lastSprintEnd = param_5->lastSprintEnd;
-  local_d8.lastSuperSprintStart = param_5->lastSuperSprintStart;
-  local_d8.lastSuperSprintEnd = param_5->lastSuperSprintEnd;
-  local_d8.sprintStartMaxLength = param_5->sprintStartMaxLength;
-  Mantle_UpdateSprintState(param_1,param_2,param_3,param_4,&local_d8);
-  if (param_3->endPosCalculated == false) {
-    Mantle_SetOverFlagBasedOnSprintState(param_1,param_2,param_3);
-    bVar5 = Mantle_CalcEndPos(param_1,param_3);
-    param_3->overPosFound = bVar5;
+  Jump_ClearState(pm);
+  (ps->mantleState).compressedAnimData.flags = 0;
+  (ps->mantleState).compressedAnimData.distance2D = 0;
+  (ps->mantleState).compressedAnimData.distanceZ = 0;
+  (ps->mantleState).compressedAnimData.angle = 0;
+  (ps->mantleState).compressedAnimData.endScriptAnimTableIndex = 0;
+  local_d8.sprintButtonUpRequired = lastSprintState->sprintButtonUpRequired;
+  local_d8.sprintRestore = lastSprintState->sprintRestore;
+  local_d8.sprintRestoreDelayStart = lastSprintState->sprintRestoreDelayStart;
+  local_d8.sprintDelay = lastSprintState->sprintDelay;
+  local_d8.lastSprintStart = lastSprintState->lastSprintStart;
+  local_d8.lastSprintEnd = lastSprintState->lastSprintEnd;
+  local_d8.lastSuperSprintStart = lastSprintState->lastSuperSprintStart;
+  local_d8.lastSuperSprintEnd = lastSprintState->lastSuperSprintEnd;
+  local_d8.sprintStartMaxLength = lastSprintState->sprintStartMaxLength;
+  Mantle_UpdateSprintState(pm,pml,mresults,lastSprinting,&local_d8);
+  if (mresults->endPosCalculated == false) {
+    Mantle_SetOverFlagBasedOnSprintState(pm,pml,mresults);
+    bVar4 = Mantle_CalcEndPos(pm,mresults);
+    mresults->overPosFound = bVar4;
   }
-  if ((param_3->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER) {
-    bVar5 = true;
-    if (param_3->overPosFound == false) {
-      (**(code **)(param_1->_padding_ + 0x38))(param_1,0);
+  if ((mresults->edgeFlags & (MANTLE_OVER|MANTLE_ON)) == MANTLE_OVER) {
+    bVar4 = true;
+    if (mresults->overPosFound == false) {
+      (**(code **)(pm->_padding_ + 0x38))(pm,0);
       return false;
     }
-    param_3->flags = param_3->flags | 1;
+    mresults->flags = mresults->flags | 1;
   }
   else {
-    bVar5 = false;
+    bVar4 = false;
   }
-  pBVar8 = BG_Suit_GetBounds(ppVar3->suitIndex,PM_EFF_STANCE_DEFAULT);
-  bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&ppVar3->eFlags,ACTIVE,3);
-  if (bVar6) goto LAB_140ff45a9;
-  uVar9 = param_1->tracemask;
-  Mantle_SetTraceFlags(param_1->m_trace);
-  pvVar1 = &param_3->endPos;
-  BgTrace::LegacyTrace
-            (param_1->m_trace,param_1,&local_a8,pvVar1,pvVar1,pBVar8,ppVar3->clientNum,uVar9);
-  Mantle_RestoreTraceFlags(param_1->m_trace);
-  bVar6 = BG_Glass_CanBreakGlass(&local_a8);
-  if (bVar6) {
-    uVar9 = uVar9 & 0xffffffef;
-    Mantle_SetTraceFlags(param_1->m_trace);
-    BgTrace::LegacyTrace
-              (param_1->m_trace,param_1,&local_a8,pvVar1,pvVar1,pBVar8,ppVar3->clientNum,uVar9);
-    Mantle_RestoreTraceFlags(param_1->m_trace);
+  bounds = BG_Suit_GetBounds(ps->suitIndex,PM_EFF_STANCE_DEFAULT);
+  bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          ::TestFlagInternal(&ps->eFlags,ACTIVE,3);
+  if (bVar5) goto LAB_140ff45a9;
+  contentMask = pm->tracemask;
+  Mantle_SetTraceFlags(pm->m_trace);
+  pvVar1 = &mresults->endPos;
+  BgTrace::LegacyTrace(pm->m_trace,pm,&local_a8,pvVar1,pvVar1,bounds,ps->clientNum,contentMask);
+  Mantle_RestoreTraceFlags(pm->m_trace);
+  bVar5 = BG_Glass_CanBreakGlass(&local_a8);
+  if (bVar5) {
+    contentMask = contentMask & 0xffffffef;
+    Mantle_SetTraceFlags(pm->m_trace);
+    BgTrace::LegacyTrace(pm->m_trace,pm,&local_a8,pvVar1,pvVar1,bounds,ps->clientNum,contentMask);
+    Mantle_RestoreTraceFlags(pm->m_trace);
   }
   if (local_a8.startsolid == false) {
-    param_3->flags = param_3->flags | 4;
-    if ((param_3->flags & 1) == 0) goto LAB_140ff45a9;
-    Mantle_SetTraceFlags(param_1->m_trace);
-    pvVar1 = &param_3->ledgePos;
-    BgTrace::LegacyTrace
-              (param_1->m_trace,param_1,&local_a8,pvVar1,pvVar1,pBVar8,ppVar3->clientNum,uVar9);
-    Mantle_RestoreTraceFlags(param_1->m_trace);
-    bVar6 = BG_Glass_CanBreakGlass(&local_a8);
-    if (bVar6) {
-      Mantle_SetTraceFlags(param_1->m_trace);
+    mresults->flags = mresults->flags | 4;
+    if ((mresults->flags & 1) == 0) goto LAB_140ff45a9;
+    Mantle_SetTraceFlags(pm->m_trace);
+    pvVar1 = &mresults->ledgePos;
+    BgTrace::LegacyTrace(pm->m_trace,pm,&local_a8,pvVar1,pvVar1,bounds,ps->clientNum,contentMask);
+    Mantle_RestoreTraceFlags(pm->m_trace);
+    bVar5 = BG_Glass_CanBreakGlass(&local_a8);
+    if (bVar5) {
+      Mantle_SetTraceFlags(pm->m_trace);
       BgTrace::LegacyTrace
-                (param_1->m_trace,param_1,&local_a8,pvVar1,pvVar1,pBVar8,ppVar3->clientNum,
-                 uVar9 & 0xffffffef);
-      Mantle_RestoreTraceFlags(param_1->m_trace);
+                (pm->m_trace,pm,&local_a8,pvVar1,pvVar1,bounds,ps->clientNum,
+                 contentMask & 0xffffffef);
+      Mantle_RestoreTraceFlags(pm->m_trace);
     }
     if (local_a8.startsolid == false) goto LAB_140ff45a9;
   }
-  Mantle_ForceCrouch(param_1,param_3);
+  Mantle_ForceCrouch(pm,mresults);
 LAB_140ff45a9:
-  pdVar4 = DCONST_DVARMPBOOL_mantle_force_over_always_use_crouch_view_height;
+  pdVar3 = DCONST_DVARMPBOOL_mantle_force_over_always_use_crouch_view_height;
   if (DCONST_DVARMPBOOL_mantle_force_over_always_use_crouch_view_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mantle_force_over_always_use_crouch_view_height);
-  if (((pdVar4->current).enabled != false) && (bVar5)) {
-    Mantle_ForceCrouch(param_1,param_3);
+  if (((pdVar3->current).enabled != false) && (bVar4)) {
+    Mantle_ForceCrouch(pm,mresults);
   }
-  Mantle_Start(param_1,param_3);
-  if (((ppVar3->mantleState).flags & 0x20) != 0) {
-    pcVar2 = &(ppVar3->mantleState).compressedAnimData;
+  Mantle_Start(pm,mresults);
+  if (((ps->mantleState).flags & 0x20) != 0) {
+    pcVar2 = &(ps->mantleState).compressedAnimData;
     pcVar2->flags = pcVar2->flags | 1;
-    PM_EndSprint(ppVar3,(param_1->cmd).serverTime,(param_1->cmd).buttons);
+    PM_EndSprint(ps,(pm->cmd).serverTime,(pm->cmd).buttons);
   }
   return true;
 }
@@ -6904,51 +6919,52 @@ LAB_140ff45a9:
 
 void __cdecl
 Mantle_DebugDrawTraces_DrawCapsuleSweep
-          (pmove_t *param_1,tmat33_t<vec3_t> *param_2,char *param_3,float param_4,vec4_t *param_5,
-          Bounds *param_6,vec3_t *param_7,vec4_t *param_8,vec3_t *param_9,vec4_t *param_10,
-          bool param_11,vec4_t *param_12,float param_13,int param_14)
+          (pmove_t *pm,tmat33_t<vec3_t> *cameraAxis,char *debugText,float debugTextScale,
+          vec4_t *debugTextColor,Bounds *bounds,vec3_t *start,vec4_t *startColor,vec3_t *end,
+          vec4_t *endColor,bool drawEndCapsule,vec4_t *lineColor,float fraction,int renderDuration)
 
 {
-  BgHandler *pBVar1;
+  BgHandler *handler;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   undefined1 auStackY_a8 [32];
   vec3_t local_60;
   ulonglong local_50;
   
-  auVar2._4_60_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
+  auVar1._4_60_ = in_register_000012c4;
+  auVar1._0_4_ = debugTextScale;
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xe18,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xe18,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pBVar1 = param_1->m_bgHandler;
-  if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
+  handler = pm->m_bgHandler;
+  if ((debugText != (char *)0x0) && (*debugText != '\0')) {
     local_60.v[0] =
-         TEXT_OFFSET_X * param_2->m[1].v[0] + param_7->v[0] + TEXT_OFFSET_Z * param_2->m[2].v[0];
+         TEXT_OFFSET_X * cameraAxis->m[1].v[0] + start->v[0] + TEXT_OFFSET_Z * cameraAxis->m[2].v[0]
+    ;
     local_60.v[1] =
-         TEXT_OFFSET_X * (param_2->_s_1).row1.v[1] + param_7->v[1] +
-         TEXT_OFFSET_Z * (param_2->_s_1).row2.v[1];
+         TEXT_OFFSET_X * (cameraAxis->_s_1).row1.v[1] + start->v[1] +
+         TEXT_OFFSET_Z * (cameraAxis->_s_1).row2.v[1];
     local_60.v[2] =
-         TEXT_OFFSET_X * (param_2->_s_1).row1.v[2] + param_7->v[2] +
-         TEXT_OFFSET_Z * (param_2->_s_1).row2.v[2];
-    (**(code **)((longlong)*pBVar1 + 0x130))(pBVar1,&local_60,param_5,auVar2._0_8_);
+         TEXT_OFFSET_X * (cameraAxis->_s_1).row1.v[2] + start->v[2] +
+         TEXT_OFFSET_Z * (cameraAxis->_s_1).row2.v[2];
+    (**(code **)((longlong)*handler + 0x130))(handler,&local_60,debugTextColor,auVar1._0_8_);
   }
-  MantleDebugDrawData_DrawCapsule(pBVar1,param_7,param_6,param_8,param_14);
-  if (param_11) {
-    local_60.v[0] = (param_9->v[0] - param_7->v[0]) * param_13 + param_7->v[0];
-    local_60.v[1] = (param_9->v[1] - param_7->v[1]) * param_13 + param_7->v[1];
-    local_60.v[2] = (param_9->v[2] - param_7->v[2]) * param_13 + param_7->v[2];
-    MantleDebugDrawData_DrawCapsule(pBVar1,&local_60,param_6,param_10,param_14);
+  MantleDebugDrawData_DrawCapsule(handler,start,bounds,startColor,renderDuration);
+  if (drawEndCapsule) {
+    local_60.v[0] = (end->v[0] - start->v[0]) * fraction + start->v[0];
+    local_60.v[1] = (end->v[1] - start->v[1]) * fraction + start->v[1];
+    local_60.v[2] = (end->v[2] - start->v[2]) * fraction + start->v[2];
+    MantleDebugDrawData_DrawCapsule(handler,&local_60,bounds,endColor,renderDuration);
   }
-  (**(code **)((longlong)*pBVar1 + 0x120))(pBVar1,param_7,param_9,param_12);
+  (**(code **)((longlong)*handler + 0x120))(handler,start,end,lineColor);
   return;
 }
 
@@ -6985,21 +7001,21 @@ Mantle_DebugDrawTraces_DrawCapsuleSweep
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_DebugDrawTraces(pmove_t *param_1,MantleResults *param_2,bool param_3)
+void __cdecl Mantle_DebugDrawTraces(pmove_t *pm,MantleResults *results,bool mantleActivated)
 
 {
   vec3_t *pvVar1;
-  int iVar2;
-  uint uVar3;
-  playerState_s *ppVar4;
-  BgHandler *pBVar5;
-  dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  char cVar8;
-  bool bVar9;
-  bool bVar10;
-  bool bVar11;
-  char *pcVar12;
+  int renderDuration;
+  uint uVar2;
+  playerState_s *ps;
+  BgHandler *handler;
+  dvar_t *pdVar3;
+  dvar_t *pdVar4;
+  char cVar5;
+  bool bVar6;
+  bool bVar7;
+  bool drawEndCapsule;
+  char *pcVar8;
   undefined1 auStackY_1d8 [32];
   tmat33_t<vec3_t> local_158;
   vec4_t local_128;
@@ -7026,15 +7042,15 @@ void __cdecl Mantle_DebugDrawTraces(pmove_t *param_1,MantleResults *param_2,bool
   vec4_t local_60;
   ulonglong local_50;
   
-  pdVar6 = DVARBOOL_mantle_debug_traces_once;
+  pdVar3 = DVARBOOL_mantle_debug_traces_once;
   local_50 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xe3c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xe3c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -7045,9 +7061,9 @@ void __cdecl Mantle_DebugDrawTraces(pmove_t *param_1,MantleResults *param_2,bool
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mantle_debug_traces_once);
-  pdVar7 = DCONST_DVARBOOL_mantle_debug_traces_activation;
-  if ((pdVar6->current).enabled == false) {
-    if (!param_3) {
+  pdVar4 = DCONST_DVARBOOL_mantle_debug_traces_activation;
+  if ((pdVar3->current).enabled == false) {
+    if (!mantleActivated) {
       return;
     }
     if (DCONST_DVARBOOL_mantle_debug_traces_activation == (dvar_t *)0x0) {
@@ -7056,22 +7072,22 @@ void __cdecl Mantle_DebugDrawTraces(pmove_t *param_1,MantleResults *param_2,bool
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mantle_debug_traces_activation);
-    if ((pdVar7->current).enabled == false) {
+    if ((pdVar4->current).enabled == false) {
       return;
     }
   }
-  if (param_2 == (MantleResults *)0x0) {
+  if (results == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  if ((param_2->edgeFlags & LADDER_CENTERLINE) != NONE) {
+  if ((results->edgeFlags & LADDER_CENTERLINE) != NONE) {
     return;
   }
-  pBVar5 = param_1->m_bgHandler;
-  cVar8 = (**(code **)((longlong)*pBVar5 + 0x1b8))(pBVar5);
-  pdVar6 = DCONST_DVARINT_mantle_debug_traces_duration;
-  if (cVar8 == '\0') {
+  handler = pm->m_bgHandler;
+  cVar5 = (**(code **)((longlong)*handler + 0x1b8))(handler);
+  pdVar3 = DCONST_DVARINT_mantle_debug_traces_duration;
+  if (cVar5 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xe49,
                        ASSERT_TYPE_ASSERT,"(handler->IsClient())","%s");
@@ -7082,199 +7098,199 @@ void __cdecl Mantle_DebugDrawTraces(pmove_t *param_1,MantleResults *param_2,bool
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug_traces_duration);
-  iVar2 = (pdVar6->current).integer;
-  BG_GetPlayerEyePosition(param_1->weaponMap,ppVar4,&local_c0,pBVar5);
-  AnglesToAxis(&ppVar4->viewangles,&local_f8);
+  renderDuration = (pdVar3->current).integer;
+  BG_GetPlayerEyePosition(pm->weaponMap,ps,&local_c0,handler);
+  AnglesToAxis(&ps->viewangles,&local_f8);
   local_b0 = DEFAULT_TEXT_FORWARD_OFFSET * (float)local_f8._0_4_ + local_c0.v[0] +
              DEFAULT_TEXT_LEFT_OFFSET * (float)local_f8._12_4_;
   local_ac = DEFAULT_TEXT_FORWARD_OFFSET * (float)local_f8._4_4_ + local_c0.v[1] +
              DEFAULT_TEXT_LEFT_OFFSET * (float)local_f8._16_4_;
   local_a8 = DEFAULT_TEXT_FORWARD_OFFSET * (float)local_f8._8_4_ + local_c0.v[2] +
              DEFAULT_TEXT_LEFT_OFFSET * (float)local_f8._20_4_;
-  if ((param_2->debugDraw).edgeFound == false) {
-    (**(code **)((longlong)*pBVar5 + 0x130))(pBVar5,&local_b0,&colorRed,DEFAULT_TEXT_SCALE);
+  if ((results->debugDraw).edgeFound == false) {
+    (**(code **)((longlong)*handler + 0x130))(handler,&local_b0,&colorRed,DEFAULT_TEXT_SCALE);
     return;
   }
-  pvVar1 = &param_2->edgePos;
-  bVar10 = false;
-  local_a0 = EDGE_NORMAL_LENGTH * (param_2->edgeNormal).v[0] + pvVar1->v[0];
-  local_9c = EDGE_NORMAL_LENGTH * (param_2->edgeNormal).v[1] + (param_2->edgePos).v[1];
-  local_98 = EDGE_NORMAL_LENGTH * (param_2->edgeNormal).v[2] + (param_2->edgePos).v[2];
-  (**(code **)((longlong)*pBVar5 + 0x168))(pBVar5,pvVar1,EDGE_RADIUS,&colorGreen);
-  (**(code **)((longlong)*pBVar5 + 0x120))(pBVar5,pvVar1,&local_a0,&colorGreen);
+  pvVar1 = &results->edgePos;
+  bVar7 = false;
+  local_a0 = EDGE_NORMAL_LENGTH * (results->edgeNormal).v[0] + pvVar1->v[0];
+  local_9c = EDGE_NORMAL_LENGTH * (results->edgeNormal).v[1] + (results->edgePos).v[1];
+  local_98 = EDGE_NORMAL_LENGTH * (results->edgeNormal).v[2] + (results->edgePos).v[2];
+  (**(code **)((longlong)*handler + 0x168))(handler,pvVar1,EDGE_RADIUS,&colorGreen);
+  (**(code **)((longlong)*handler + 0x120))(handler,pvVar1,&local_a0,&colorGreen);
   local_90 = EDGE_TEXT_OFFSET_X * (float)local_f8._12_4_ + pvVar1->v[0] +
              EDGE_TEXT_OFFSET_Z * (float)local_f8._24_4_;
-  local_8c = EDGE_TEXT_OFFSET_X * (float)local_f8._16_4_ + (param_2->edgePos).v[1] +
+  local_8c = EDGE_TEXT_OFFSET_X * (float)local_f8._16_4_ + (results->edgePos).v[1] +
              EDGE_TEXT_OFFSET_Z * (float)local_f8._28_4_;
-  local_88 = EDGE_TEXT_OFFSET_X * (float)local_f8._20_4_ + (param_2->edgePos).v[2] +
+  local_88 = EDGE_TEXT_OFFSET_X * (float)local_f8._20_4_ + (results->edgePos).v[2] +
              EDGE_TEXT_OFFSET_Z * (float)local_f8._32_4_;
-  (**(code **)((longlong)*pBVar5 + 0x130))(pBVar5,&local_90,&colorGreen,DEFAULT_TEXT_SCALE);
-  uVar3 = (param_2->debugDraw).ledgeFlags;
-  pcVar12 = "Ledge Forward Sweep: Successful";
-  bVar9 = false;
-  bVar11 = true;
+  (**(code **)((longlong)*handler + 0x130))(handler,&local_90,&colorGreen,DEFAULT_TEXT_SCALE);
+  uVar2 = (results->debugDraw).ledgeFlags;
+  pcVar8 = "Ledge Forward Sweep: Successful";
+  bVar6 = false;
+  drawEndCapsule = true;
   local_d0 = colorBlue;
   local_108 = colorGreen;
   local_118 = colorBlue;
   local_128 = colorBlue;
-  if ((uVar3 >> 1 & 1) == 0) {
-    if ((uVar3 >> 2 & 1) == 0) {
-      bVar9 = true;
+  if ((uVar2 >> 1 & 1) == 0) {
+    if ((uVar2 >> 2 & 1) == 0) {
+      bVar6 = true;
     }
     else {
       local_108 = colorRed;
       local_128 = colorRed;
-      pcVar12 = "Ledge Forward Sweep: End Pos Blocked!";
-      bVar11 = true;
+      pcVar8 = "Ledge Forward Sweep: End Pos Blocked!";
+      drawEndCapsule = true;
     }
   }
   else {
     local_108 = colorRed;
     local_118 = colorRed;
-    pcVar12 = "Ledge Forward Sweep: Start Pos Blocked!";
-    bVar11 = false;
+    pcVar8 = "Ledge Forward Sweep: Start Pos Blocked!";
+    drawEndCapsule = false;
   }
   local_158._32_4_ = local_f8._32_4_;
   Mantle_DebugDrawTraces_DrawCapsuleSweep
-            (param_1,&local_158,pcVar12,DEFAULT_TEXT_SCALE,&local_108,
-             &(param_2->debugDraw).forwardCapsuleSweepForLedgeBounds,
-             &(param_2->debugDraw).forwardCapsuleSweepForLedgeStart,&local_118,
-             &(param_2->debugDraw).forwardCapsuleSweepForLedgeEnd,&local_128,bVar11,&local_d0,
-             (param_2->debugDraw).forwardCapsuleSweepForLedgeFraction,iVar2);
-  if (!bVar9) {
+            (pm,&local_158,pcVar8,DEFAULT_TEXT_SCALE,&local_108,
+             &(results->debugDraw).forwardCapsuleSweepForLedgeBounds,
+             &(results->debugDraw).forwardCapsuleSweepForLedgeStart,&local_118,
+             &(results->debugDraw).forwardCapsuleSweepForLedgeEnd,&local_128,drawEndCapsule,
+             &local_d0,(results->debugDraw).forwardCapsuleSweepForLedgeFraction,renderDuration);
+  if (!bVar6) {
     return;
   }
-  uVar3 = (param_2->debugDraw).ledgeFlags;
-  bVar9 = true;
-  pcVar12 = "Ledge Downward Sweep: Successful";
+  uVar2 = (results->debugDraw).ledgeFlags;
+  bVar6 = true;
+  pcVar8 = "Ledge Downward Sweep: Successful";
   local_d0 = colorBlue;
   local_118 = colorGreen;
   local_108 = colorBlue;
   local_128 = colorBlue;
-  if ((uVar3 & 0x10) == 0) {
-    if ((uVar3 & 0x20) == 0) {
-      if ((uVar3 & 0x40) == 0) {
-        if (-1 < (char)uVar3) {
-          if ((uVar3 & 8) == 0) {
-            if ((uVar3 & 1) == 0) {
+  if ((uVar2 & 0x10) == 0) {
+    if ((uVar2 & 0x20) == 0) {
+      if ((uVar2 & 0x40) == 0) {
+        if (-1 < (char)uVar2) {
+          if ((uVar2 & 8) == 0) {
+            if ((uVar2 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xedb,
                                  ASSERT_TYPE_ASSERT,"(debugDrawData.ledgeFlags & (1 << 0))","%s");
             }
-            bVar10 = true;
+            bVar7 = true;
           }
           else {
             local_118 = colorRed;
-            pcVar12 = "Ledge Downward Sweep: No Ledge Found!";
+            pcVar8 = "Ledge Downward Sweep: No Ledge Found!";
           }
           goto LAB_140ffb4e5;
         }
-        pcVar12 = "Ledge Downward Sweep: Cannot Fit Crouched!";
+        pcVar8 = "Ledge Downward Sweep: Cannot Fit Crouched!";
       }
       else {
-        pcVar12 = "Ledge Downward Sweep: Surface Not Walkable!";
+        pcVar8 = "Ledge Downward Sweep: Surface Not Walkable!";
       }
     }
     else {
-      pcVar12 = "Ledge Downward Sweep: Blocked by a body!";
+      pcVar8 = "Ledge Downward Sweep: Blocked by a body!";
     }
     local_118 = colorRed;
     local_128 = colorRed;
-    bVar10 = false;
+    bVar7 = false;
   }
   else {
     local_118 = colorRed;
     local_108 = colorRed;
-    pcVar12 = "Ledge Downward Sweep: Start Pos Blocked!";
-    bVar9 = false;
-    bVar10 = false;
+    pcVar8 = "Ledge Downward Sweep: Start Pos Blocked!";
+    bVar6 = false;
+    bVar7 = false;
   }
 LAB_140ffb4e5:
   local_158._32_4_ = local_f8._32_4_;
   Mantle_DebugDrawTraces_DrawCapsuleSweep
-            (param_1,&local_158,pcVar12,DEFAULT_TEXT_SCALE,&local_118,
-             &(param_2->debugDraw).downwardCapsuleSweepForLedgeBounds,
-             &(param_2->debugDraw).downwardCapsuleSweepForLedgeStart,&local_108,
-             &(param_2->debugDraw).downwardCapsuleSweepForLedgeEnd,&local_128,bVar9,&local_d0,
-             (param_2->debugDraw).downwardCapsuleSweepForLedgeFraction,iVar2);
-  if (!bVar10) {
+            (pm,&local_158,pcVar8,DEFAULT_TEXT_SCALE,&local_118,
+             &(results->debugDraw).downwardCapsuleSweepForLedgeBounds,
+             &(results->debugDraw).downwardCapsuleSweepForLedgeStart,&local_108,
+             &(results->debugDraw).downwardCapsuleSweepForLedgeEnd,&local_128,bVar6,&local_d0,
+             (results->debugDraw).downwardCapsuleSweepForLedgeFraction,renderDuration);
+  if (!bVar7) {
     return;
   }
-  (**(code **)((longlong)*pBVar5 + 0x150))(pBVar5,&param_2->ledgePos,&colorGreen,iVar2);
-  local_80 = LEDGE_TEXT_OFFSET_X * (float)local_f8._12_4_ + (param_2->ledgePos).v[0] +
+  (**(code **)((longlong)*handler + 0x150))(handler,&results->ledgePos,&colorGreen,renderDuration);
+  local_80 = LEDGE_TEXT_OFFSET_X * (float)local_f8._12_4_ + (results->ledgePos).v[0] +
              LEDGE_TEXT_OFFSET_Z * (float)local_f8._24_4_;
-  local_7c = LEDGE_TEXT_OFFSET_X * (float)local_f8._16_4_ + (param_2->ledgePos).v[1] +
+  local_7c = LEDGE_TEXT_OFFSET_X * (float)local_f8._16_4_ + (results->ledgePos).v[1] +
              LEDGE_TEXT_OFFSET_Z * (float)local_f8._28_4_;
-  local_78 = LEDGE_TEXT_OFFSET_X * (float)local_f8._20_4_ + (param_2->ledgePos).v[2] +
+  local_78 = LEDGE_TEXT_OFFSET_X * (float)local_f8._20_4_ + (results->ledgePos).v[2] +
              LEDGE_TEXT_OFFSET_Z * (float)local_f8._32_4_;
-  (**(code **)((longlong)*pBVar5 + 0x130))(pBVar5,&local_80,&colorGreen,DEFAULT_TEXT_SCALE);
-  uVar3 = (param_2->debugDraw).overFlags;
-  if ((uVar3 & 1) == 0) {
+  (**(code **)((longlong)*handler + 0x130))(handler,&local_80,&colorGreen,DEFAULT_TEXT_SCALE);
+  uVar2 = (results->debugDraw).overFlags;
+  if ((uVar2 & 1) == 0) {
     return;
   }
-  bVar9 = false;
-  bVar10 = true;
-  pcVar12 = "Over Forward Sweep: Successful";
+  bVar6 = false;
+  bVar7 = true;
+  pcVar8 = "Over Forward Sweep: Successful";
   local_d0 = colorCyan;
   local_108 = colorGreen;
   local_118 = colorCyan;
   local_128 = colorCyan;
-  if ((uVar3 & 2) == 0) {
-    if ((uVar3 & 4) == 0) {
-      bVar9 = true;
+  if ((uVar2 & 2) == 0) {
+    if ((uVar2 & 4) == 0) {
+      bVar6 = true;
     }
     else {
       local_108 = colorRed;
       local_128 = colorRed;
-      pcVar12 = "Over Forward Sweep: End Pos Blocked!";
+      pcVar8 = "Over Forward Sweep: End Pos Blocked!";
     }
   }
   else {
     local_108 = colorRed;
     local_118 = colorRed;
-    pcVar12 = "Over Forward Sweep: Start Pos Blocked!";
-    bVar10 = false;
+    pcVar8 = "Over Forward Sweep: Start Pos Blocked!";
+    bVar7 = false;
   }
   local_158._32_4_ = local_f8._32_4_;
   Mantle_DebugDrawTraces_DrawCapsuleSweep
-            (param_1,&local_158,pcVar12,DEFAULT_TEXT_SCALE,&local_108,
-             &(param_2->debugDraw).ledgeForwardCapsuleSweepBounds,
-             &(param_2->debugDraw).ledgeForwardCapsuleSweepStart,&local_118,
-             &(param_2->debugDraw).ledgeForwardCapsuleSweepEnd,&local_128,bVar10,&local_d0,
-             (param_2->debugDraw).ledgeForwardCapsuleSweepFraction,iVar2);
-  if (!bVar9) {
+            (pm,&local_158,pcVar8,DEFAULT_TEXT_SCALE,&local_108,
+             &(results->debugDraw).ledgeForwardCapsuleSweepBounds,
+             &(results->debugDraw).ledgeForwardCapsuleSweepStart,&local_118,
+             &(results->debugDraw).ledgeForwardCapsuleSweepEnd,&local_128,bVar7,&local_d0,
+             (results->debugDraw).ledgeForwardCapsuleSweepFraction,renderDuration);
+  if (!bVar6) {
     return;
   }
-  uVar3 = (param_2->debugDraw).overFlags;
-  bVar9 = false;
-  bVar10 = true;
-  pvVar1 = &(param_2->debugDraw).ledgeDownwardCapsuleSweepEnd;
+  uVar2 = (results->debugDraw).overFlags;
+  bVar6 = false;
+  bVar7 = true;
+  pvVar1 = &(results->debugDraw).ledgeDownwardCapsuleSweepEnd;
   local_118._0_8_ = pvVar1;
-  pcVar12 = "Over Downward Sweep: Successful";
+  pcVar8 = "Over Downward Sweep: Successful";
   local_60 = colorCyan;
   local_128 = colorGreen;
   local_d0 = colorCyan;
   local_108 = colorCyan;
-  if ((uVar3 & 8) == 0) {
-    if ((uVar3 & 0x10) == 0) {
-      if ((uVar3 & 0x20) == 0) {
-        if ((uVar3 & 0x40) == 0) {
-          if (-1 < (char)uVar3) {
+  if ((uVar2 & 8) == 0) {
+    if ((uVar2 & 0x10) == 0) {
+      if ((uVar2 & 0x20) == 0) {
+        if ((uVar2 & 0x40) == 0) {
+          if (-1 < (char)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xf4e,
                                ASSERT_TYPE_ASSERT,"(debugDrawData.overFlags & (1 << 7))","%s");
           }
-          bVar9 = true;
+          bVar6 = true;
           goto LAB_140ffb80f;
         }
-        pcVar12 = "Over Downward Sweep: Not within height tolerance!";
+        pcVar8 = "Over Downward Sweep: Not within height tolerance!";
       }
       else {
-        pcVar12 = "Over Downward Sweep: Not low enough!";
+        pcVar8 = "Over Downward Sweep: Not low enough!";
       }
     }
     else {
-      pcVar12 = "Over Downward Sweep: Blocked by Body!";
+      pcVar8 = "Over Downward Sweep: Blocked by Body!";
     }
     local_128 = colorRed;
     local_108 = colorRed;
@@ -7282,25 +7298,25 @@ LAB_140ffb4e5:
   else {
     local_128 = colorRed;
     local_d0 = colorRed;
-    pcVar12 = "Over Downward Sweep: Start Pos Blocked!";
-    bVar10 = false;
+    pcVar8 = "Over Downward Sweep: Start Pos Blocked!";
+    bVar7 = false;
   }
 LAB_140ffb80f:
   local_158._32_4_ = local_f8._32_4_;
   Mantle_DebugDrawTraces_DrawCapsuleSweep
-            (param_1,&local_158,pcVar12,DEFAULT_TEXT_SCALE,&local_128,
-             &(param_2->debugDraw).ledgeDownwardCapsuleSweepBounds,
-             &(param_2->debugDraw).ledgeDownwardCapsuleSweepStart,&local_d0,pvVar1,&local_108,bVar10
-             ,&local_60,(param_2->debugDraw).ledgeDownwardCapsuleSweepFraction,iVar2);
-  if (bVar9) {
-    (**(code **)((longlong)*pBVar5 + 0x150))(pBVar5,&param_2->endPos,&colorGreen,iVar2);
-    local_70 = OVER_TEXT_OFFSET_X * (float)local_f8._12_4_ + (param_2->endPos).v[0] +
+            (pm,&local_158,pcVar8,DEFAULT_TEXT_SCALE,&local_128,
+             &(results->debugDraw).ledgeDownwardCapsuleSweepBounds,
+             &(results->debugDraw).ledgeDownwardCapsuleSweepStart,&local_d0,pvVar1,&local_108,bVar7,
+             &local_60,(results->debugDraw).ledgeDownwardCapsuleSweepFraction,renderDuration);
+  if (bVar6) {
+    (**(code **)((longlong)*handler + 0x150))(handler,&results->endPos,&colorGreen,renderDuration);
+    local_70 = OVER_TEXT_OFFSET_X * (float)local_f8._12_4_ + (results->endPos).v[0] +
                OVER_TEXT_OFFSET_Z * (float)local_f8._24_4_;
-    local_6c = OVER_TEXT_OFFSET_X * (float)local_f8._16_4_ + (param_2->endPos).v[1] +
+    local_6c = OVER_TEXT_OFFSET_X * (float)local_f8._16_4_ + (results->endPos).v[1] +
                OVER_TEXT_OFFSET_Z * (float)local_f8._28_4_;
-    local_68 = OVER_TEXT_OFFSET_X * (float)local_f8._20_4_ + (param_2->endPos).v[2] +
+    local_68 = OVER_TEXT_OFFSET_X * (float)local_f8._20_4_ + (results->endPos).v[2] +
                OVER_TEXT_OFFSET_Z * (float)local_f8._32_4_;
-    (**(code **)((longlong)*pBVar5 + 0x130))(pBVar5,&local_70,&colorGreen,DEFAULT_TEXT_SCALE);
+    (**(code **)((longlong)*handler + 0x130))(handler,&local_70,&colorGreen,DEFAULT_TEXT_SCALE);
   }
                     /* WARNING: Read-only address (ram,0x00014468d8d8) is written */
                     /* WARNING: Read-only address (ram,0x00014468d918) is written */
@@ -7325,17 +7341,17 @@ LAB_140ffb80f:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_Update(pmove_t *param_1,pml_t *param_2,bool param_3,SprintState *param_4)
+void __cdecl Mantle_Update(pmove_t *pm,pml_t *pml,bool lastSprinting,SprintState *lastSprintState)
 
 {
-  MantleResults *_Dst;
+  MantleResults *mresults;
   int *piVar1;
   playerState_s *ppVar2;
   playerState_s *ppVar3;
   dvar_t *pdVar4;
   char cVar5;
   bool bVar6;
-  Physics_WorldId PVar7;
+  Physics_WorldId worldId;
   undefined1 auStackY_158 [32];
   SprintState local_f8;
   vec3_t local_c8;
@@ -7345,46 +7361,46 @@ void __cdecl Mantle_Update(pmove_t *param_1,pml_t *param_2,bool param_3,SprintSt
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_158;
   Sys_ProfBeginNamedEvent(0xff008008,"Mantle_Update");
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xf69,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xf69,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Dst = &param_2->mresults;
-  memset(_Dst,0,0x174);
-  ppVar3 = param_1->ps;
+  mresults = &pml->mresults;
+  memset(mresults,0,0x174);
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xad4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xad5,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (_Dst == (MantleResults *)0x0) {
+  if (mresults == (MantleResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xad6,
                        ASSERT_TYPE_ASSERT,"(mresults)","%s");
   }
-  cVar5 = (**(code **)(param_1->_padding_ + 0x40))(param_1);
+  cVar5 = (**(code **)(pm->_padding_ + 0x40))(pm);
   if ((((cVar5 != '\0') && (((ppVar3->mantleState).flags & 0x10) == 0)) &&
-      (((uint)(param_1->cmd).buttons >> 8 & 1) == 0)) &&
-     (bVar6 = Mantle_CanAutoTriggerMantle(param_1,param_2,false), !bVar6)) goto LAB_141005d4d;
-  Mantle_CalcWishDir(param_1,param_2,&local_b8,&(param_2->mresults).wishMag);
+      (((uint)(pm->cmd).buttons >> 8 & 1) == 0)) &&
+     (bVar6 = Mantle_CanAutoTriggerMantle(pm,pml,false), !bVar6)) goto LAB_141005d4d;
+  Mantle_CalcWishDir(pm,pml,&local_b8,&(pml->mresults).wishMag);
   if (ppVar2->groundEntityNum != 0x7ff) {
     piVar1 = &(ppVar2->mantleState).flags;
     *piVar1 = *piVar1 & 0xffffff7f;
   }
-  (param_2->mresults).closeToGround = 0;
-  ppVar2 = param_1->ps;
+  (pml->mresults).closeToGround = 0;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xaa3,
@@ -7394,42 +7410,42 @@ void __cdecl Mantle_Update(pmove_t *param_1,pml_t *param_2,bool param_3,SprintSt
     local_c8.v[0] = (ppVar2->origin).v[0];
     local_c8.v[1] = (ppVar2->origin).v[1];
     local_c8.v[2] = (ppVar2->origin).v[2];
-    WorldUpReferenceFrame::AddUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,-36.0,&local_c8);
-    Mantle_SetTraceFlags(param_1->m_trace);
+    WorldUpReferenceFrame::AddUpContribution((WorldUpReferenceFrame *)&pm->refFrame,-36.0,&local_c8)
+    ;
+    Mantle_SetTraceFlags(pm->m_trace);
     BgTrace::LegacyTrace
-              (param_1->m_trace,param_1,&local_a8,&ppVar2->origin,&local_c8,&bounds_origin,
-               ppVar2->clientNum,param_1->tracemask);
-    Mantle_RestoreTraceFlags(param_1->m_trace);
+              (pm->m_trace,pm,&local_a8,&ppVar2->origin,&local_c8,&bounds_origin,ppVar2->clientNum,
+               pm->tracemask);
+    Mantle_RestoreTraceFlags(pm->m_trace);
     if (local_a8.fraction != 1.0) goto LAB_141005bf7;
   }
   else {
 LAB_141005bf7:
-    (param_2->mresults).closeToGround = 1;
+    (pml->mresults).closeToGround = 1;
   }
-  PVar7 = (**(code **)((longlong)*param_1->m_bgHandler + 0xf8))();
-  bVar6 = Mantle_CanMantle(param_1,param_2,param_1->weaponMap,param_1->ps,PVar7,param_1->m_bgHandler
-                           ,param_1->tracemask,_Dst,&local_b8,(param_1->cmd).serverTime);
+  worldId = (**(code **)((longlong)*pm->m_bgHandler + 0xf8))();
+  bVar6 = Mantle_CanMantle(pm,pml,pm->weaponMap,pm->ps,worldId,pm->m_bgHandler,pm->tracemask,
+                           mresults,&local_b8,(pm->cmd).serverTime);
   if (bVar6) {
-    local_f8.sprintButtonUpRequired = param_4->sprintButtonUpRequired;
-    local_f8.sprintRestore = param_4->sprintRestore;
-    local_f8.sprintRestoreDelayStart = param_4->sprintRestoreDelayStart;
-    local_f8.sprintDelay = param_4->sprintDelay;
-    local_f8.lastSprintStart = param_4->lastSprintStart;
-    local_f8.lastSprintEnd = param_4->lastSprintEnd;
-    local_f8.lastSuperSprintStart = param_4->lastSuperSprintStart;
-    local_f8.lastSuperSprintEnd = param_4->lastSuperSprintEnd;
-    local_f8.sprintStartMaxLength = param_4->sprintStartMaxLength;
-    bVar6 = Mantle_Activate(param_1,param_2,_Dst,param_3,&local_f8,&local_b8);
-    cVar5 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
+    local_f8.sprintButtonUpRequired = lastSprintState->sprintButtonUpRequired;
+    local_f8.sprintRestore = lastSprintState->sprintRestore;
+    local_f8.sprintRestoreDelayStart = lastSprintState->sprintRestoreDelayStart;
+    local_f8.sprintDelay = lastSprintState->sprintDelay;
+    local_f8.lastSprintStart = lastSprintState->lastSprintStart;
+    local_f8.lastSprintEnd = lastSprintState->lastSprintEnd;
+    local_f8.lastSuperSprintStart = lastSprintState->lastSuperSprintStart;
+    local_f8.lastSuperSprintEnd = lastSprintState->lastSuperSprintEnd;
+    local_f8.sprintStartMaxLength = lastSprintState->sprintStartMaxLength;
+    bVar6 = Mantle_Activate(pm,pml,mresults,lastSprinting,&local_f8,&local_b8);
+    cVar5 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
     if (cVar5 == '\0') goto LAB_141005d4d;
   }
   else {
-    cVar5 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
+    cVar5 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
     if (cVar5 == '\0') goto LAB_141005d4d;
     bVar6 = false;
   }
-  Mantle_DebugDrawTraces(param_1,_Dst,bVar6);
+  Mantle_DebugDrawTraces(pm,mresults,bVar6);
   pdVar4 = DVARBOOL_mantle_debug_traces_once;
   if (DVARBOOL_mantle_debug_traces_once == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7448,7 +7464,7 @@ LAB_141005d4d:
 
 // 141001060  Mantle_GetFinalMoveType  (bgame/bg_mantle.cpp:4011)
 
-int __cdecl Mantle_GetFinalMoveType(int param_1)
+int __cdecl Mantle_GetFinalMoveType(int moveTypeIndex)
 
 {
   bool bVar1;
@@ -7461,14 +7477,14 @@ int __cdecl Mantle_GetFinalMoveType(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (3 < (uint)param_1) {
+  if (3 < (uint)moveTypeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfad,
                        ASSERT_TYPE_ASSERT,
                        "( moveTypeIndex ) < ( ( sizeof( *array_counter( s_finalScriptAnimTable ) ) + 0 ) )"
                        ,"%s < %s\n\t%i, %i");
   }
-  if (0x25 < s_finalScriptAnimTable[param_1] - 1U) {
+  if (0x25 < s_finalScriptAnimTable[moveTypeIndex] - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfae,
                        ASSERT_TYPE_ASSERT,
@@ -7477,7 +7493,7 @@ int __cdecl Mantle_GetFinalMoveType(int param_1)
                        "s_finalScriptAnimTable[moveTypeIndex] not in [ANIM_MT_IDLE, NUM_ANIM_CODEMOVETYPES]\n\t%i not in [%i, %i]"
                       );
   }
-  return s_finalScriptAnimTable[param_1];
+  return s_finalScriptAnimTable[moveTypeIndex];
 }
 
 
@@ -7494,51 +7510,51 @@ int __cdecl Mantle_GetFinalMoveType(int param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl Mantle_ExecuteFinishedAnimScript(pmove_t *param_1,pml_t *param_2)
+void __cdecl Mantle_ExecuteFinishedAnimScript(pmove_t *pm,pml_t *pml)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  PlayerAnimScriptMoveType PVar3;
+  playerState_s *ps;
+  bool bVar1;
+  PlayerAnimScriptMoveType codeMoveType;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfb9,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfb9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfbb,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_2 != (pml_t *)0x0) {
-    if (((ppVar1->mantleState).flags & 0x800U) != 0) {
-      PM_CheckLadderMove(param_1,param_2);
-      bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar1->pm_flags,ACTIVE,6);
-      if (bVar2) {
-        PM_LadderMove(param_1,param_2);
+  if (pml != (pml_t *)0x0) {
+    if (((ps->mantleState).flags & 0x800U) != 0) {
+      PM_CheckLadderMove(pm,pml);
+      bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+      if (bVar1) {
+        PM_LadderMove(pm,pml);
         return;
       }
     }
-    if (((ppVar1->mantleState).flags & 0x20) == 0) {
-      PVar3 = Mantle_GetFinalMoveType
-                        ((ppVar1->mantleState).compressedAnimData.endScriptAnimTableIndex);
+    if (((ps->mantleState).flags & 0x20) == 0) {
+      codeMoveType = Mantle_GetFinalMoveType
+                               ((ps->mantleState).compressedAnimData.endScriptAnimTableIndex);
     }
     else {
-      BG_AnimScriptEvent(param_1->m_bgHandler,ppVar1,ANIM_ET_JUMP,0,1,&param_2->holdrand);
-      PVar3 = ANIM_MT_AIR;
+      BG_AnimScriptEvent(pm->m_bgHandler,ps,ANIM_ET_JUMP,0,1,&pml->holdrand);
+      codeMoveType = ANIM_MT_AIR;
     }
-    BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar1,AISTATE_COMBAT,PVar3,0,0);
+    BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,codeMoveType,0,0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7563,19 +7579,20 @@ void __cdecl Mantle_ExecuteFinishedAnimScript(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_SetEndingVelocity(pmove_t *param_1,bool param_2,BSplineRelaxedCBezier *param_3)
+void __cdecl
+Mantle_SetEndingVelocity(pmove_t *pm,bool willBeFalling,BSplineRelaxedCBezier *mantleSpline)
 
 {
-  playerState_s *ppVar1;
-  undefined1 auVar2 [16];
+  playerState_s *ps;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -7583,76 +7600,75 @@ void __cdecl Mantle_SetEndingVelocity(pmove_t *param_1,bool param_2,BSplineRelax
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x100a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x100a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2) {
-    auVar2 = vminss_avx(ZEXT416((uint)SQRT((ppVar1->velocity).v[0] * (ppVar1->velocity).v[0] +
-                                           (ppVar1->velocity).v[1] * (ppVar1->velocity).v[1] +
-                                           (ppVar1->velocity).v[2] * (ppVar1->velocity).v[2])),
+  if (willBeFalling) {
+    auVar1 = vminss_avx(ZEXT416((uint)SQRT((ps->velocity).v[0] * (ps->velocity).v[0] +
+                                           (ps->velocity).v[1] * (ps->velocity).v[1] +
+                                           (ps->velocity).v[2] * (ps->velocity).v[2])),
                         ZEXT416((uint)MAX_MANTLE_EXIT_SPEED));
-    auVar9 = ZEXT1664(auVar2);
-    BG_BSpline_RelaxedCBezier_Evaluate(param_3,MANTLE_SLOPE_CALC_BEGIN_FRAC,&local_68);
-    auVar10 = ZEXT464(0x3f800000);
-    BG_BSpline_RelaxedCBezier_Evaluate(param_3,1.0,&local_78);
-    fVar4 = local_78.v[0] - local_68.v[0];
-    fVar7 = local_78.v[1] - local_68.v[1];
-    fVar6 = local_78.v[2] - local_68.v[2];
-    fVar3 = SQRT(fVar7 * fVar7 + fVar4 * fVar4 + fVar6 * fVar6);
-    auVar2 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(ZEXT416((uint)fVar3),auVar10._0_16_,auVar2);
-    fVar5 = auVar10._0_4_ / auVar2._0_4_;
-    if (fVar3 <= 1e-06) {
-      fVar6 = (ppVar1->velocity).v[2];
-      fVar7 = (ppVar1->velocity).v[1];
-      fVar5 = (ppVar1->velocity).v[0];
-      auVar8 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar7 * fVar7 + fVar6 * fVar6));
-      auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar8,auVar10._0_16_,auVar2);
-      fVar4 = auVar10._0_4_ / auVar2._0_4_;
-      fVar6 = fVar6 * fVar4;
-      fVar5 = fVar5 * fVar4;
-      fVar7 = fVar7 * fVar4;
+    auVar8 = ZEXT1664(auVar1);
+    BG_BSpline_RelaxedCBezier_Evaluate(mantleSpline,MANTLE_SLOPE_CALC_BEGIN_FRAC,&local_68);
+    auVar9 = ZEXT464(0x3f800000);
+    BG_BSpline_RelaxedCBezier_Evaluate(mantleSpline,1.0,&local_78);
+    fVar3 = local_78.v[0] - local_68.v[0];
+    fVar6 = local_78.v[1] - local_68.v[1];
+    fVar5 = local_78.v[2] - local_68.v[2];
+    fVar2 = SQRT(fVar6 * fVar6 + fVar3 * fVar3 + fVar5 * fVar5);
+    auVar1 = vcmpss_avx(ZEXT416((uint)fVar2),ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(ZEXT416((uint)fVar2),auVar9._0_16_,auVar1);
+    fVar4 = auVar9._0_4_ / auVar1._0_4_;
+    if (fVar2 <= 1e-06) {
+      fVar5 = (ps->velocity).v[2];
+      fVar6 = (ps->velocity).v[1];
+      fVar4 = (ps->velocity).v[0];
+      auVar7 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar6 * fVar6 + fVar5 * fVar5));
+      auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar7,auVar9._0_16_,auVar1);
+      fVar3 = auVar9._0_4_ / auVar1._0_4_;
+      fVar5 = fVar5 * fVar3;
+      fVar4 = fVar4 * fVar3;
+      fVar6 = fVar6 * fVar3;
     }
     else {
-      fVar6 = fVar5 * fVar6;
-      fVar7 = fVar5 * fVar7;
-      fVar5 = fVar5 * fVar4;
+      fVar5 = fVar4 * fVar5;
+      fVar6 = fVar4 * fVar6;
+      fVar4 = fVar4 * fVar3;
     }
-    fVar4 = auVar9._0_4_;
-    (ppVar1->velocity).v[0] = fVar4 * fVar5;
-    (ppVar1->velocity).v[1] = fVar7 * fVar4;
-    (ppVar1->velocity).v[2] = fVar4 * fVar6;
+    fVar3 = auVar8._0_4_;
+    (ps->velocity).v[0] = fVar3 * fVar4;
+    (ps->velocity).v[1] = fVar6 * fVar3;
+    (ps->velocity).v[2] = fVar3 * fVar5;
   }
   else {
-    BG_GetMantleEndPosOffset(ppVar1,&local_88);
-    auVar8 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
+    BG_GetMantleEndPosOffset(ps,&local_88);
+    auVar7 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
                                 local_88.v[2] * local_88.v[2]));
-    auVar9 = ZEXT1664(auVar8);
-    auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar6 = 1.0 / auVar2._0_4_;
-    local_88.v[0] = local_88.v[0] * fVar6;
-    local_88.v[1] = local_88.v[1] * fVar6;
-    local_88.v[2] = local_88.v[2] * fVar6;
-    WorldUpReferenceFrame::SetUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_88);
-    auVar2 = vminss_avx(ZEXT416((uint)((1000.0 / (float)((ppVar1->mantleState).endTime -
-                                                        (ppVar1->mantleState).startTime)) *
-                                      auVar9._0_4_)),ZEXT416((uint)MAX_MANTLE_EXIT_SPEED));
-    fVar6 = auVar2._0_4_;
-    *(undefined8 *)((longlong)&ppVar1->velocity + 4) = 0;
-    (ppVar1->velocity).v[0] = fVar6 * local_88.v[0];
-    (ppVar1->velocity).v[1] = fVar6 * local_88.v[1] + (ppVar1->velocity).v[1];
-    (ppVar1->velocity).v[2] = fVar6 * local_88.v[2] + (ppVar1->velocity).v[2];
+    auVar8 = ZEXT1664(auVar7);
+    auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar5 = 1.0 / auVar1._0_4_;
+    local_88.v[0] = local_88.v[0] * fVar5;
+    local_88.v[1] = local_88.v[1] * fVar5;
+    local_88.v[2] = local_88.v[2] * fVar5;
+    WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_88);
+    auVar1 = vminss_avx(ZEXT416((uint)((1000.0 / (float)((ps->mantleState).endTime -
+                                                        (ps->mantleState).startTime)) * auVar8._0_4_
+                                      )),ZEXT416((uint)MAX_MANTLE_EXIT_SPEED));
+    fVar5 = auVar1._0_4_;
+    *(undefined8 *)((longlong)&ps->velocity + 4) = 0;
+    (ps->velocity).v[0] = fVar5 * local_88.v[0];
+    (ps->velocity).v[1] = fVar5 * local_88.v[1] + (ps->velocity).v[1];
+    (ps->velocity).v[2] = fVar5 * local_88.v[2] + (ps->velocity).v[2];
   }
   return;
 }
@@ -7675,83 +7691,83 @@ void __cdecl Mantle_SetEndingVelocity(pmove_t *param_1,bool param_2,BSplineRelax
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-Mantle_MoveComplete(pmove_t *param_1,pml_t *param_2,int param_3,BSplineRelaxedCBezier *param_4)
+Mantle_MoveComplete(pmove_t *pm,pml_t *pml,int mantleLength,BSplineRelaxedCBezier *mantleSpline)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  uint uVar4;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
+  uint uVar3;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x103f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x103f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1041,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,5);
-  if (!bVar3) {
+  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1045,
                        ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::MANTLE ))","%s"
                       );
   }
-  (ppVar1->pm_flags).m_flags[0] = (ppVar1->pm_flags).m_flags[0] & 0xffffffdf;
-  param_1->m_flags = param_1->m_flags & 0xffffffbf;
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xffffffdf;
+  pm->m_flags = pm->m_flags & 0xffffffbf;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::ClearFlagInternal(&ppVar1->eFlags,GameModeFlagValues::ms_mpValue,0x18);
-  uVar4 = (ppVar1->mantleState).flags;
-  if ((uVar4 & 4) != 0) {
+  ::ClearFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x18);
+  uVar3 = (ps->mantleState).flags;
+  if ((uVar3 & 4) != 0) {
     BG_AddPredictableEventToPlayerstate
-              (EV_STANCE_FORCE_STAND,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar1);
-    uVar4 = (ppVar1->mantleState).flags;
+              (EV_STANCE_FORCE_STAND,0,(pm->cmd).serverTime,pm->weaponMap,ps);
+    uVar3 = (ps->mantleState).flags;
   }
-  Mantle_SetEndingVelocity(param_1,(bool)((byte)(uVar4 >> 5) & 1),param_4);
-  local_48.v[0] = (ppVar1->velocity).v[0];
-  local_48.v[1] = (ppVar1->velocity).v[1];
-  local_48.v[2] = (ppVar1->velocity).v[2];
+  Mantle_SetEndingVelocity(pm,(bool)((byte)(uVar3 >> 5) & 1),mantleSpline);
+  local_48.v[0] = (ps->velocity).v[0];
+  local_48.v[1] = (ps->velocity).v[1];
+  local_48.v[2] = (ps->velocity).v[2];
   WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-            ((WorldUpReferenceFrame *)&param_1->refFrame,&local_48);
-  pdVar2 = DCONST_DVARFLT_mantle_max_vertical_end_velocity;
+            ((WorldUpReferenceFrame *)&pm->refFrame,&local_48);
+  pdVar1 = DCONST_DVARFLT_mantle_max_vertical_end_velocity;
   if (DCONST_DVARFLT_mantle_max_vertical_end_velocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_max_vertical_end_velocity);
-  if ((pdVar2->current).value < local_48.v[2]) {
-    local_48.v[2] = (pdVar2->current).value;
+  if ((pdVar1->current).value < local_48.v[2]) {
+    local_48.v[2] = (pdVar1->current).value;
     WorldUpReferenceFrame::ApplyReferenceFrameToVector
-              ((WorldUpReferenceFrame *)&param_1->refFrame,&local_48);
-    (ppVar1->velocity).v[0] = local_48.v[0];
-    (ppVar1->velocity).v[1] = local_48.v[1];
-    (ppVar1->velocity).v[2] = local_48.v[2];
+              ((WorldUpReferenceFrame *)&pm->refFrame,&local_48);
+    (ps->velocity).v[0] = local_48.v[0];
+    (ps->velocity).v[1] = local_48.v[1];
+    (ps->velocity).v[2] = local_48.v[2];
   }
-  uVar4 = (ppVar1->mantleState).flags;
-  if ((uVar4 >> 0xb & 1) != 0) {
-    *(undefined8 *)&ppVar1->velocity = 0;
-    (ppVar1->velocity).v[2] = 0.0;
-    uVar4 = (ppVar1->mantleState).flags;
+  uVar3 = (ps->mantleState).flags;
+  if ((uVar3 >> 0xb & 1) != 0) {
+    *(undefined8 *)&ps->velocity = 0;
+    (ps->velocity).v[2] = 0.0;
+    uVar3 = (ps->mantleState).flags;
   }
-  (ppVar1->mantleState).flags = uVar4 | 8;
-  bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (bVar3) {
-    Mantle_ExecuteFinishedAnimScript(param_1,param_2);
+  (ps->mantleState).flags = uVar3 | 8;
+  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (bVar2) {
+    Mantle_ExecuteFinishedAnimScript(pm,pml);
   }
   return;
 }
@@ -7773,7 +7789,7 @@ Mantle_MoveComplete(pmove_t *param_1,pml_t *param_2,int param_3,BSplineRelaxedCB
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *param_1,vec3_t *param_2)
+bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *pm,vec3_t *targetOrigin)
 
 {
   playerState_s *ppVar1;
@@ -7786,7 +7802,7 @@ bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *param_1,vec3_t *param_2)
   
   pdVar2 = DVARBOOL_playerCharacterCollisionMantleVehicleWallFix;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x106f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
@@ -7800,7 +7816,7 @@ bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *param_1,vec3_t *param_2)
   if (((pdVar2->current).enabled != false) &&
      (bVar3 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES),
      pdVar2 = DVARBOOL_playerCharacterCollisionMantleWindowFix, bVar3)) {
-    ppVar1 = param_1->ps;
+    ppVar1 = pm->ps;
     if (DVARBOOL_playerCharacterCollisionMantleWindowFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7815,13 +7831,14 @@ bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *param_1,vec3_t *param_2)
     }
     iVar4 = BGMovingPlatformPS::IsOnMovingPlatform(&ppVar1->movingPlatforms);
     if ((((iVar4 != 0) && (bVar3)) &&
-        ((param_2->v[0] != (ppVar1->origin).v[0] ||
-         ((param_2->v[1] != (ppVar1->origin).v[1] || (param_2->v[2] != (ppVar1->origin).v[2]))))))
-       && ((BgTrace::LegacyPlayerTrace
-                      (param_1->m_trace,param_1,&local_98,&ppVar1->origin,param_2,param_1->bounds,
-                       (ppVar1->movingPlatforms).m_movingPlatformEntity,
-                       param_1->tracemask & 0xfdffbfff,ppVar1 != (playerState_s *)0x0),
-           local_98.fraction != 1.0 && (local_98.hitId == 0x7fe)))) {
+        ((targetOrigin->v[0] != (ppVar1->origin).v[0] ||
+         ((targetOrigin->v[1] != (ppVar1->origin).v[1] ||
+          (targetOrigin->v[2] != (ppVar1->origin).v[2])))))) &&
+       ((BgTrace::LegacyPlayerTrace
+                   (pm->m_trace,pm,&local_98,&ppVar1->origin,targetOrigin,pm->bounds,
+                    (ppVar1->movingPlatforms).m_movingPlatformEntity,pm->tracemask & 0xfdffbfff,
+                    ppVar1 != (playerState_s *)0x0), local_98.fraction != 1.0 &&
+        (local_98.hitId == 0x7fe)))) {
       return false;
     }
   }
@@ -7848,7 +7865,7 @@ bool __cdecl PM_Mantle_ValidateMantleOnMover(pmove_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
+void __cdecl Mantle_Move(pmove_t *pm,pml_t *pml)
 
 {
   int *piVar1;
@@ -7862,15 +7879,15 @@ void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
   dvar_t *pdVar9;
   bool bVar10;
   int iVar11;
-  char *pcVar12;
-  int iVar13;
-  int iVar14;
-  float fVar15;
+  char *msg;
+  int elapsedAnimTime;
+  int mantleLength;
+  float t;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
   float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
   undefined1 auStackY_4a8 [32];
   vec3_t local_448;
   pml_t *local_438;
@@ -7880,46 +7897,46 @@ void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  local_438 = param_2;
-  if (param_1 == (pmove_t *)0x0) {
+  local_438 = pml;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x108d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x108d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar14 = (ppVar3->mantleState).endTime - (ppVar3->mantleState).startTime;
-  if (iVar14 < 1) {
+  mantleLength = (ppVar3->mantleState).endTime - (ppVar3->mantleState).startTime;
+  if (mantleLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1092,
                        ASSERT_TYPE_ASSERT,"( mantleDuration ) > ( 0 )","%s > %s\n\t%lli, %lli");
   }
-  iVar11 = (param_1->cmd).serverTime - (ppVar3->mantleState).startTime;
-  auVar19 = ZEXT464(0x3f800000);
-  iVar13 = 0;
+  iVar11 = (pm->cmd).serverTime - (ppVar3->mantleState).startTime;
+  auVar15 = ZEXT464(0x3f800000);
+  elapsedAnimTime = 0;
   if (0 < iVar11) {
-    iVar13 = iVar11;
+    elapsedAnimTime = iVar11;
   }
-  fVar20 = (float)iVar14;
-  fVar15 = I_fclamp((float)iVar13 / fVar20,0.0,1.0);
+  fVar16 = (float)mantleLength;
+  t = I_fclamp((float)elapsedAnimTime / fVar16,0.0,1.0);
   BSplineRelaxedCBezier::BSplineRelaxedCBezier(&local_3b8);
-  Mantle_BuildMotionPath(param_1,&local_3b8);
-  BG_BSpline_RelaxedCBezier_Evaluate(&local_3b8,fVar15,local_430);
-  fVar18 = (float)local_430[0]._0_4_ - (ppVar3->origin).v[0];
+  Mantle_BuildMotionPath(pm,&local_3b8);
+  BG_BSpline_RelaxedCBezier_Evaluate(&local_3b8,t,local_430);
+  fVar14 = (float)local_430[0]._0_4_ - (ppVar3->origin).v[0];
   fVar6 = (float)local_430[0]._4_4_ - (ppVar3->origin).v[1];
   fVar7 = (float)local_430[0]._8_4_ - (ppVar3->origin).v[2];
-  fVar16 = SQRT(fVar6 * fVar6 + fVar18 * fVar18 + fVar7 * fVar7);
-  fVar17 = fVar16 / param_2->frametime;
-  auVar5 = vcmpss_avx(ZEXT416((uint)fVar16),ZEXT416(0x80000000),2);
-  auVar5 = vblendvps_avx(ZEXT416((uint)fVar16),auVar19._0_16_,auVar5);
-  fVar16 = auVar19._0_4_ / auVar5._0_4_;
-  (ppVar3->velocity).v[0] = fVar18 * fVar16 * fVar17;
-  (ppVar3->velocity).v[2] = fVar7 * fVar16 * fVar17;
-  (ppVar3->velocity).v[1] = fVar6 * fVar16 * fVar17;
+  fVar12 = SQRT(fVar6 * fVar6 + fVar14 * fVar14 + fVar7 * fVar7);
+  fVar13 = fVar12 / pml->frametime;
+  auVar5 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
+  auVar5 = vblendvps_avx(ZEXT416((uint)fVar12),auVar15._0_16_,auVar5);
+  fVar12 = auVar15._0_4_ / auVar5._0_4_;
+  (ppVar3->velocity).v[0] = fVar14 * fVar12 * fVar13;
+  (ppVar3->velocity).v[2] = fVar7 * fVar12 * fVar13;
+  (ppVar3->velocity).v[1] = fVar6 * fVar12 * fVar13;
   pdVar8 = DCONST_DVARINT_mantle_debug;
   if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7928,14 +7945,14 @@ void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
   pdVar9 = DVARINT_mantle_debugLineTime;
-  if ((((pdVar8->current).color[0] & 4) != 0) && (param_1->isExtrapolation == false)) {
+  if ((((pdVar8->current).color[0] & 4) != 0) && (pm->isExtrapolation == false)) {
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-    Mantle_DebugLine(param_1->m_bgHandler,&ppVar3->origin,local_430,&colorYellow,
+    Mantle_DebugLine(pm->m_bgHandler,&ppVar3->origin,local_430,&colorYellow,
                      (pdVar9->current).integer);
   }
   pdVar8 = DVARBOOL_playerCharacterCollisionMantleVehicleWallFix;
@@ -7951,7 +7968,7 @@ void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
   if (((pdVar8->current).enabled != false) &&
      (bVar10 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES),
      pdVar8 = DVARBOOL_playerCharacterCollisionMantleWindowFix, bVar10)) {
-    ppVar4 = param_1->ps;
+    ppVar4 = pm->ps;
     if (DVARBOOL_playerCharacterCollisionMantleWindowFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7969,34 +7986,33 @@ void __cdecl Mantle_Move(pmove_t *param_1,pml_t *param_2)
          ((local_448.v[0] != (ppVar4->origin).v[0] ||
           ((local_448.v[1] != (ppVar4->origin).v[1] || (local_448.v[2] != (ppVar4->origin).v[2])))))
          ) && (BgTrace::LegacyPlayerTrace
-                         (param_1->m_trace,param_1,&local_418,&ppVar4->origin,&local_448,
-                          param_1->bounds,(ppVar4->movingPlatforms).m_movingPlatformEntity,
-                          param_1->tracemask & 0xfdffbfff,ppVar4 != (playerState_s *)0x0),
-              local_418.fraction != auVar19._0_4_)) && (local_418.hitId == 0x7fe))
+                         (pm->m_trace,pm,&local_418,&ppVar4->origin,&local_448,pm->bounds,
+                          (ppVar4->movingPlatforms).m_movingPlatformEntity,
+                          pm->tracemask & 0xfdffbfff,ppVar4 != (playerState_s *)0x0),
+              local_418.fraction != auVar15._0_4_)) && (local_418.hitId == 0x7fe))
     goto LAB_14100336b;
   }
   (ppVar3->origin).v[0] = (float)local_430[0]._0_4_;
   (ppVar3->origin).v[1] = (float)local_430[0]._4_4_;
   (ppVar3->origin).v[2] = (float)local_430[0]._8_4_;
 LAB_14100336b:
-  ppVar4 = param_1->ps;
+  ppVar4 = pm->ps;
   if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xffa,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  Mantle_SetTraceFlags(param_1->m_trace);
+  Mantle_SetTraceFlags(pm->m_trace);
   BgTrace::LegacyTrace
-            (param_1->m_trace,param_1,&local_418,&ppVar4->origin,&ppVar4->origin,param_1->bounds,
-             ppVar4->clientNum,0x10);
-  Mantle_RestoreTraceFlags(param_1->m_trace);
+            (pm->m_trace,pm,&local_418,&ppVar4->origin,&ppVar4->origin,pm->bounds,ppVar4->clientNum,
+             0x10);
+  Mantle_RestoreTraceFlags(pm->m_trace);
   bVar10 = BG_Glass_CanBreakGlass(&local_418);
   if (bVar10) {
-    BG_AddPredictableEventToPlayerstate
-              (EV_BREAK_GLASS,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar4);
+    BG_AddPredictableEventToPlayerstate(EV_BREAK_GLASS,0,(pm->cmd).serverTime,pm->weaponMap,ppVar4);
   }
   pdVar8 = DCONST_DVARFLT_mantle_land_time;
-  ppVar4 = param_1->ps;
+  ppVar4 = pm->ps;
   if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0xfdf,
@@ -8010,22 +8026,22 @@ LAB_14100336b:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mantle_land_time);
-    if (iVar13 <= (int)(fVar20 * (pdVar8->current).value)) {
+    if (elapsedAnimTime <= (int)(fVar16 * (pdVar8->current).value)) {
       piVar1 = &(ppVar4->mantleState).flags;
       *piVar1 = *piVar1 | 0x40;
     }
   }
   bVar10 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  fVar18 = auVar19._0_4_;
+  fVar14 = auVar15._0_4_;
   if (bVar10) {
-    Mantle_ExecuteAnimScript(param_1,iVar13,iVar14);
-    fVar18 = auVar19._0_4_;
+    Mantle_ExecuteAnimScript(pm,elapsedAnimTime,mantleLength);
+    fVar14 = auVar15._0_4_;
   }
-  if (fVar15 < fVar18) {
-    Mantle_UpdateViewYaw(param_1);
+  if (t < fVar14) {
+    Mantle_UpdateViewYaw(pm);
   }
   else {
-    Mantle_MoveComplete(param_1,local_438,iVar14,&local_3b8);
+    Mantle_MoveComplete(pm,local_438,mantleLength,&local_3b8);
     pdVar8 = DVARINT_mantle_debugLineTime;
     if (DVARINT_mantle_debugLineTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8033,7 +8049,7 @@ LAB_14100336b:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_mantle_debugLineTime);
-    Mantle_DebugStar(param_1->m_bgHandler,&ppVar3->origin,&colorCyan,(pdVar8->current).integer);
+    Mantle_DebugStar(pm->m_bgHandler,&ppVar3->origin,&colorCyan,(pdVar8->current).integer);
     pdVar8 = DCONST_DVARINT_mantle_debug;
     if (DCONST_DVARINT_mantle_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8042,8 +8058,8 @@ LAB_14100336b:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_debug);
     if ((pdVar8->current).integer != 0) {
-      pcVar12 = va("Mantle End: (%.2f, %.2f, %.2f)\n");
-      Mantle_DebugPrint(2,pcVar12);
+      msg = va("Mantle End: (%.2f, %.2f, %.2f)\n");
+      Mantle_DebugPrint(2,msg);
     }
   }
   return;
@@ -8066,7 +8082,7 @@ LAB_14100336b:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_UpdateViewYaw(pmove_t *param_1)
+void __cdecl Mantle_UpdateViewYaw(pmove_t *pm)
 
 {
   float fVar1;
@@ -8075,44 +8091,44 @@ void __cdecl Mantle_UpdateViewYaw(pmove_t *param_1)
   int iVar4;
   int iVar5;
   int iVar6;
-  playerState_s *ppVar7;
+  playerState_s *ps;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
+  dvar_t *pdVar10;
   dvar_t *pdVar11;
-  dvar_t *pdVar12;
-  bool bVar13;
+  bool bVar12;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x10d1,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar7 = param_1->ps;
-  if (ppVar7 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x10d1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((ppVar7->mantleState).flags & 0x800U) != 0) {
-    BG_GetMantleLedgePosOffset(ppVar7,&local_68);
-    fVar1 = (ppVar7->mantleState).startPosition.v[1];
-    fVar8 = fVar1 + local_68.v[1];
-    fVar2 = (ppVar7->mantleState).startPosition.v[0];
-    fVar9 = fVar2 + local_68.v[0];
-    fVar3 = (ppVar7->mantleState).startPosition.v[2];
-    fVar10 = fVar3 + local_68.v[2];
-    if (((ppVar7->origin).v[1] - fVar8) * (fVar1 - fVar8) +
-        (fVar2 - fVar9) * ((ppVar7->origin).v[0] - fVar9) +
-        ((ppVar7->origin).v[2] - fVar10) * (fVar3 - fVar10) <= 0.0) {
-      bVar13 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(&ppVar7->otherFlags,ACTIVE,0x10);
-      pdVar11 = DCONST_DVARINT_mantle_ladder_yaw_extra_time;
-      if (!bVar13) {
+  if (((ps->mantleState).flags & 0x800U) != 0) {
+    BG_GetMantleLedgePosOffset(ps,&local_68);
+    fVar1 = (ps->mantleState).startPosition.v[1];
+    fVar7 = fVar1 + local_68.v[1];
+    fVar2 = (ps->mantleState).startPosition.v[0];
+    fVar8 = fVar2 + local_68.v[0];
+    fVar3 = (ps->mantleState).startPosition.v[2];
+    fVar9 = fVar3 + local_68.v[2];
+    if (((ps->origin).v[1] - fVar7) * (fVar1 - fVar7) +
+        (fVar2 - fVar8) * ((ps->origin).v[0] - fVar8) +
+        ((ps->origin).v[2] - fVar9) * (fVar3 - fVar9) <= 0.0) {
+      bVar12 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+               ::TestFlagInternal(&ps->otherFlags,ACTIVE,0x10);
+      pdVar10 = DCONST_DVARINT_mantle_ladder_yaw_extra_time;
+      if (!bVar12) {
         if (DCONST_DVARINT_mantle_ladder_yaw_extra_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -8120,12 +8136,12 @@ void __cdecl Mantle_UpdateViewYaw(pmove_t *param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_ladder_yaw_extra_time);
-        pdVar12 = DCONST_DVARINT_mantle_ladder_yaw_ease_mode;
-        iVar4 = (ppVar7->mantleState).endTime;
-        iVar5 = ppVar7->serverTime;
-        iVar6 = (pdVar11->current).integer;
-        local_68.v[0] = (ppVar7->viewangles).v[0];
-        local_68.v[1] = (ppVar7->mantleState).yaw + 180.0;
+        pdVar11 = DCONST_DVARINT_mantle_ladder_yaw_ease_mode;
+        iVar4 = (ps->mantleState).endTime;
+        iVar5 = ps->serverTime;
+        iVar6 = (pdVar10->current).integer;
+        local_68.v[0] = (ps->viewangles).v[0];
+        local_68.v[1] = (ps->mantleState).yaw + 180.0;
         if (DCONST_DVARINT_mantle_ladder_yaw_ease_mode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -8134,8 +8150,8 @@ void __cdecl Mantle_UpdateViewYaw(pmove_t *param_1)
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_mantle_ladder_yaw_ease_mode);
         PM_StartViewAngleTransition
-                  (param_1,(iVar4 - iVar5) + iVar6,(pdVar12->current).unsignedInt,
-                   (pdVar12->current).unsignedInt,(vec2_t *)&local_68,2);
+                  (pm,(iVar4 - iVar5) + iVar6,(pdVar11->current).unsignedInt,
+                   (pdVar11->current).unsignedInt,(vec2_t *)&local_68,2);
       }
     }
   }
@@ -8152,7 +8168,7 @@ void __cdecl Mantle_UpdateViewYaw(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Mantle_SlowInputTurnRate(playerState_s *param_1,float param_2)
+float __cdecl Mantle_SlowInputTurnRate(playerState_s *ps,float inputDeltaYaw)
 
 {
   dvar_t *pdVar1;
@@ -8162,13 +8178,13 @@ float __cdecl Mantle_SlowInputTurnRate(playerState_s *param_1,float param_2)
   float fVar5;
   float fVar6;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x10fc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,5);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
   pdVar1 = DCONST_DVARFLT_mantle_view_yawcap;
   if (bVar2) {
     if (DCONST_DVARFLT_mantle_view_yawcap == (dvar_t *)0x0) {
@@ -8180,16 +8196,16 @@ float __cdecl Mantle_SlowInputTurnRate(playerState_s *param_1,float param_2)
     fVar4 = (pdVar1->current).value;
     fVar6 = 0.0;
     if (((fVar4 <= 0.0) ||
-        (fVar3 = AngleDelta((param_1->mantleState).yaw,(param_1->viewangles).v[1]), fVar3 < -fVar4))
-       || (fVar4 < fVar3)) {
-      param_2 = 0.0;
+        (fVar3 = AngleDelta((ps->mantleState).yaw,(ps->viewangles).v[1]), fVar3 < -fVar4)) ||
+       (fVar4 < fVar3)) {
+      inputDeltaYaw = 0.0;
     }
     else {
-      if (((fVar3 <= fVar6) || (fVar5 = fVar3, fVar6 <= param_2)) &&
-         ((fVar5 = 0.0, fVar3 < fVar6 && (fVar6 < param_2)))) {
+      if (((fVar3 <= fVar6) || (fVar5 = fVar3, fVar6 <= inputDeltaYaw)) &&
+         ((fVar5 = 0.0, fVar3 < fVar6 && (fVar6 < inputDeltaYaw)))) {
         fVar5 = ABS(fVar3);
       }
-      if ((((param_1->mantleState).flags & 0x800U) == 0) && (fVar6 < fVar5)) {
+      if ((((ps->mantleState).flags & 0x800U) == 0) && (fVar6 < fVar5)) {
         fVar4 = 1.0 - fVar5 / fVar4;
         if ((fVar4 < fVar6) || (1.0 < fVar4)) {
                     /* WARNING: Subroutine does not return */
@@ -8206,11 +8222,11 @@ float __cdecl Mantle_SlowInputTurnRate(playerState_s *param_1,float param_2)
                             (DCONST_DVARFLT_mantle_slow_input_turn_rate_override,
                              "mantle_slow_input_turn_rate_override");
         }
-        param_2 = fVar4 * param_2;
+        inputDeltaYaw = fVar4 * inputDeltaYaw;
       }
     }
   }
-  return param_2;
+  return inputDeltaYaw;
 }
 
 
@@ -8226,26 +8242,26 @@ float __cdecl Mantle_SlowInputTurnRate(playerState_s *param_1,float param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Mantle_ClearFlags(pmove_t *param_1)
+void __cdecl Mantle_ClearFlags(pmove_t *pm)
 
 {
   int *piVar1;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x112e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x112e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  piVar1 = &(param_1->ps->mantleState).flags;
+  piVar1 = &(pm->ps->mantleState).flags;
   *piVar1 = *piVar1 & 0xfffffff7;
                     /* WARNING: Could not recover jumptable at 0x000140ffac97. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,0);
+  (**(code **)(pm->_padding_ + 0x38))(pm,0);
   return;
 }
 
@@ -8258,19 +8274,19 @@ void __cdecl Mantle_ClearFlags(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Mantle_DrawLegsModel(playerState_s *param_1)
+bool __cdecl Mantle_DrawLegsModel(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_mantle.cpp",0x1137,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,5);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
   pdVar1 = DCONST_DVARBOOL_mantle_drawLegs;
   if (!bVar2) {
     return true;

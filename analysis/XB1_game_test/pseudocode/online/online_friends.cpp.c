@@ -6,13 +6,13 @@
 
 bool __thiscall
 UserIdResolver<200>::Send
-          (UserIdResolver<200> *this,int param_1,
-          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *param_2)
+          (UserIdResolver<200> *this,int controllerIndex,
+          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *callback)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char *pcVar3;
+  uint numXuids;
+  bool bVar1;
+  char *fmt;
   undefined1 local_b8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_90;
   _func___cdecl_void_GenericTask_ptr *local_88;
@@ -45,47 +45,47 @@ UserIdResolver<200>::Send
   local_88 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_80 = true;
   local_7c = 0;
-  local_b8._0_4_ = param_1;
+  local_b8._0_4_ = controllerIndex;
   local_b8._8_8_ = this;
-  local_90 = param_2;
-  local_58 = param_1;
+  local_90 = callback;
+  local_58 = controllerIndex;
   local_50 = this;
-  local_30 = param_2;
+  local_30 = callback;
   if (this->m_taskId == 0) {
-    uVar1 = this->m_numXuids;
-    if (uVar1 != 0) {
+    numXuids = this->m_numXuids;
+    if (numXuids != 0) {
       if (this->m_numPlatformIds != 0) {
-        pcVar3 = 
+        fmt = 
         "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
         ;
         goto LAB_142671f72;
       }
-      if (uVar1 != 0) goto LAB_142671fb5;
+      if (numXuids != 0) goto LAB_142671fb5;
     }
     if (this->m_numPlatformIds != 0) {
 LAB_142671fb5:
       local_78.m_localTaskId = 0;
       local_78.m_task = (GenericTask *)0x0;
-      if (uVar1 == 0) {
-        bVar2 = dwUserIdMap_ResolveUniversalIds
+      if (numXuids == 0) {
+        bVar1 = dwUserIdMap_ResolveUniversalIds
                           ((TaskCreateRequest *)local_b8,&local_78,this->m_platformIds,
                            this->m_numPlatformIds,this->m_xuids,&this->m_numXuids);
         this->m_taskId = local_78.m_localTaskId;
       }
       else {
-        bVar2 = dwUserIdMap_ResolvePlatformIds
-                          ((TaskCreateRequest *)local_b8,&local_78,this->m_xuids,uVar1,
+        bVar1 = dwUserIdMap_ResolvePlatformIds
+                          ((TaskCreateRequest *)local_b8,&local_78,this->m_xuids,numXuids,
                            this->m_platformIds,&this->m_numPlatformIds);
         this->m_taskId = local_78.m_localTaskId;
       }
       TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_b8);
-      return bVar2;
+      return bVar1;
     }
   }
   else {
-    pcVar3 = "Trying to send user id resolve request when one is already in flight.\n ";
+    fmt = "Trying to send user id resolve request when one is already in flight.\n ";
 LAB_142671f72:
-    Com_PrintError(0x19,pcVar3);
+    Com_PrintError(0x19,fmt);
   }
   TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_b8);
   return false;
@@ -199,7 +199,7 @@ void __thiscall Online_Friends::OnUnregistered(Online_Friends *this)
 
 // 14266BE10  OutputCurrentState  (online/online_friends.cpp:74)
 
-void __thiscall Online_Friends::OutputCurrentState(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::OutputCurrentState(Online_Friends *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"FRIENDS DUMP START controllerIndex %d\n");
@@ -257,51 +257,51 @@ bool __thiscall Online_Friends::Init(Online_Friends *this)
 {
   bool bVar1;
   PublisherVariableManager *this_00;
-  XUID XVar2;
-  int *piVar3;
-  uint uVar4;
-  longlong lVar5;
-  int *piVar6;
-  bool *pbVar7;
+  XUID xuid;
+  int *piVar2;
+  uint uVar3;
+  longlong lVar4;
+  int *piVar5;
+  bool *pbVar6;
   
-  uVar4 = 0;
+  uVar3 = 0;
   this->m_friendClientListGlobal[0].owningPlatformId = 0;
   this->m_friendClientListGlobal[1].owningPlatformId = 0;
   this_00 = PublisherVariableManager::GetInstance();
   PublisherVariableManager::AddRetrievedCallback(this_00,StaticPublisherVariablesFetched);
   this->m_nextFriendResolveBatchTime = 0;
-  pbVar7 = this->m_favoriteFriendsInitialized;
-  piVar3 = &this->m_favoriteFriends[0][0].m_indexInOriginalList;
-  piVar6 = this->m_favoriteFriendCountLinked;
+  pbVar6 = this->m_favoriteFriendsInitialized;
+  piVar2 = &this->m_favoriteFriends[0][0].m_indexInOriginalList;
+  piVar5 = this->m_favoriteFriendCountLinked;
   while( true ) {
-    if (7 < uVar4) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x418,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
     Com_Printf(0x19,"FavoriteFriends_Reset called for controller %d\n");
-    piVar6[-8] = 0;
-    lVar5 = 0x10;
-    *piVar6 = 0;
+    piVar5[-8] = 0;
+    lVar4 = 0x10;
+    *piVar5 = 0;
     do {
-      XVar2 = XUID::NullXUID();
-      XUID::operator=((XUID *)(piVar3 + -3),(XUID *)XVar2.m_id);
-      piVar3[-1] = NONE;
-      *piVar3 = -1;
-      piVar3 = piVar3 + 4;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    piVar6[0x215] = DOES_NOT_EXIST;
-    piVar6[0x21d] = DOES_NOT_EXIST;
-    piVar6[0x20b] = 0;
-    if (7 < uVar4) break;
+      xuid = XUID::NullXUID();
+      XUID::operator=((XUID *)(piVar2 + -3),(XUID *)xuid.m_id);
+      piVar2[-1] = NONE;
+      *piVar2 = -1;
+      piVar2 = piVar2 + 4;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
+    piVar5[0x215] = DOES_NOT_EXIST;
+    piVar5[0x21d] = DOES_NOT_EXIST;
+    piVar5[0x20b] = 0;
+    if (7 < uVar3) break;
     Com_Printf(0x19,"FavoriteFriends_SetInitialized called for controller %d\n");
-    *pbVar7 = false;
-    uVar4 = uVar4 + 1;
-    pbVar7 = pbVar7 + 1;
-    piVar6 = piVar6 + 1;
-    if (7 < (int)uVar4) {
+    *pbVar6 = false;
+    uVar3 = uVar3 + 1;
+    pbVar6 = pbVar6 + 1;
+    piVar5 = piVar5 + 1;
+    if (7 < (int)uVar3) {
       bVar1 = PlatformInit(this);
       return bVar1;
     }
@@ -331,45 +331,45 @@ void __thiscall Online_Friends::Frame(Online_Friends *this)
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
+  int ms;
   PublisherVariableManager *this_00;
-  LocalClientNum_t LVar4;
-  ulonglong uVar5;
+  LocalClientNum_t clientNum;
+  ulonglong uVar3;
+  ulonglong uVar4;
+  int *piVar5;
   ulonglong uVar6;
-  int *piVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
+  ulonglong uVar7;
   LocalClientNum_t local_res8 [2];
   
   iVar2 = Sys_Milliseconds();
-  iVar3 = Sys_Milliseconds();
-  bVar1 = Online_Backoff::CanProceed(&this->m_friendResolverBackoff,iVar3);
-  uVar5 = 0;
-  if ((bVar1) && (uVar6 = uVar5, this->m_nextFriendResolveBatchTime <= iVar2)) {
+  ms = Sys_Milliseconds();
+  bVar1 = Online_Backoff::CanProceed(&this->m_friendResolverBackoff,ms);
+  uVar3 = 0;
+  if ((bVar1) && (uVar4 = uVar3, this->m_nextFriendResolveBatchTime <= iVar2)) {
     do {
-      LVar4 = (LocalClientNum_t)uVar6;
-      bVar1 = CL_Mgr_IsClientActive(LVar4);
+      clientNum = (LocalClientNum_t)uVar4;
+      bVar1 = CL_Mgr_IsClientActive(clientNum);
       if (bVar1) {
-        iVar2 = CL_Mgr_GetControllerFromClient(LVar4);
+        iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
         bVar1 = Live_IsUserSignedInToDemonware(iVar2);
         if (bVar1) {
-          HandleUserIdResolving(this,LVar4);
+          HandleUserIdResolving(this,clientNum);
         }
       }
-      uVar6 = (ulonglong)(LVar4 + LOCAL_CLIENT_1);
-    } while ((int)(LVar4 + LOCAL_CLIENT_1) < 2);
+      uVar4 = (ulonglong)(clientNum + LOCAL_CLIENT_1);
+    } while ((int)(clientNum + LOCAL_CLIENT_1) < 2);
   }
   bVar1 = FavoriteFriends_IsEnabled(this);
   if (bVar1) {
     this_00 = PublisherVariableManager::GetInstance();
     bVar1 = PublisherVariableManager::HasRetrievedVariables(this_00);
     if ((bVar1) && (bVar1 = FavoriteFriends_IsEnabled(this), bVar1)) {
-      piVar7 = this->m_indexOfUserBeingTriedToLinkWithOriginalList;
-      uVar6 = uVar5;
-      uVar8 = uVar5;
-      uVar9 = uVar5;
+      piVar5 = this->m_indexOfUserBeingTriedToLinkWithOriginalList;
+      uVar4 = uVar3;
+      uVar6 = uVar3;
+      uVar7 = uVar3;
       do {
-        iVar2 = (int)uVar5;
+        iVar2 = (int)uVar3;
         bVar1 = Live_IsUserSignedInToDemonware(iVar2);
         if ((bVar1) && (bVar1 = LiveStorage_DoWeHaveStatsForSource(iVar2,STATS_ONLINE), bVar1)) {
           bVar1 = FavoriteFriends_IsInitialized(this,iVar2);
@@ -378,17 +378,17 @@ void __thiscall Online_Friends::Frame(Online_Friends *this)
             if ((((bVar1) && (bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res8), bVar1))
                 && (bVar1 = FavoriteFriends_DoesAllListsExist(this,iVar2), bVar1)) &&
                (bVar1 = FavoriteFriends_ShouldTryLinkingUsersWithOriginalList(this,iVar2), bVar1)) {
-              bVar1 = XUID::IsValid(&this->m_favoriteFriends[0][(longlong)*piVar7 + uVar9].m_xuid);
+              bVar1 = XUID::IsValid(&this->m_favoriteFriends[0][(longlong)*piVar5 + uVar7].m_xuid);
               if (((bVar1) &&
-                  (this->m_favoriteFriends[0][uVar8 + (longlong)*piVar7].m_friendType == NONE)) &&
-                 (bVar1 = FavoriteFriends_TryLinkingUserWithOriginalList(this,iVar2,*piVar7), bVar1)
+                  (this->m_favoriteFriends[0][uVar6 + (longlong)*piVar5].m_friendType == NONE)) &&
+                 (bVar1 = FavoriteFriends_TryLinkingUserWithOriginalList(this,iVar2,*piVar5), bVar1)
                  ) {
-                piVar7[-0x20b] = piVar7[-0x20b] + 1;
+                piVar5[-0x20b] = piVar5[-0x20b] + 1;
               }
-              *piVar7 = *piVar7 + 1;
-              if (0xf < *piVar7) {
-                this->m_shouldTryLinkingWithOriginalList[uVar6] = false;
-                *piVar7 = 0;
+              *piVar5 = *piVar5 + 1;
+              if (0xf < *piVar5) {
+                this->m_shouldTryLinkingWithOriginalList[uVar4] = false;
+                *piVar5 = 0;
                 FavoriteFriends_RemoveUsersNotLinkedToOriginalList(this,iVar2);
               }
             }
@@ -398,11 +398,11 @@ void __thiscall Online_Friends::Frame(Online_Friends *this)
             FavoriteFriends_SetInitialized(this,iVar2,true);
           }
         }
-        uVar5 = (ulonglong)(iVar2 + 1U);
-        uVar9 = uVar9 + 0x10;
-        uVar6 = uVar6 + 1;
-        piVar7 = piVar7 + 1;
-        uVar8 = uVar8 + 0x10;
+        uVar3 = (ulonglong)(iVar2 + 1U);
+        uVar7 = uVar7 + 0x10;
+        uVar4 = uVar4 + 1;
+        piVar5 = piVar5 + 1;
+        uVar6 = uVar6 + 0x10;
       } while ((int)(iVar2 + 1U) < 8);
     }
   }
@@ -418,51 +418,51 @@ void __thiscall Online_Friends::Frame(Online_Friends *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Friends::OnSignedIn(Online_Friends *this,int param_1,GenericSignInState param_2)
+Online_Friends::OnSignedIn(Online_Friends *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  int iVar1;
+  int successDelay;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  ulong64 uVar6;
-  longlong lVar7;
-  ulong64 uVar8;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  ulong64 uVar5;
+  longlong lVar6;
+  ulong64 uVar7;
   LocalClientNum_t local_res18 [4];
   
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  uVar8 = this->m_friendClientListGlobal[(int)LVar5].owningPlatformId;
-  uVar6 = Live_GetPlatformUserId(param_1);
-  if (uVar6 != uVar8) {
-    if (7 < (uint)param_1) {
+  LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+  uVar7 = this->m_friendClientListGlobal[(int)LVar4].owningPlatformId;
+  uVar5 = Live_GetPlatformUserId(controllerIndex);
+  if (uVar5 != uVar7) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x226,
                          ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
     }
-    bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
-    if (bVar4) {
-      lVar7 = (longlong)(int)local_res18[0];
-      memset(this->m_friendClientLists[lVar7] + 1,0,0x41a08);
-      memset(this->m_friendClientLists + lVar7,0,0x41a08);
-      memset(this->m_friendClientListGlobal + lVar7,0,0xbbc8);
+    bVar3 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
+    if (bVar3) {
+      lVar6 = (longlong)(int)local_res18[0];
+      memset(this->m_friendClientLists[lVar6] + 1,0,0x41a08);
+      memset(this->m_friendClientLists + lVar6,0,0x41a08);
+      memset(this->m_friendClientListGlobal + lVar6,0,0xbbc8);
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x23d,
                          ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
     }
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    this->m_friendClientListGlobal[(int)LVar5].dirty = true;
-    uVar8 = Live_GetPlatformUserId(param_1);
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    this->m_friendClientListGlobal[(int)LVar5].owningPlatformId = uVar8;
+    LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+    this->m_friendClientListGlobal[(int)LVar4].dirty = true;
+    uVar7 = Live_GetPlatformUserId(controllerIndex);
+    LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+    this->m_friendClientListGlobal[(int)LVar4].owningPlatformId = uVar7;
   }
-  if (param_2 - SignedInToDemonWare < 2) {
-    bVar4 = Live_IsUserSignedInToDemonware(param_1);
-    if (bVar4) {
-      Crossplay_OnSignedIn(this,param_1);
-      pdVar2 = DVARINT_friend_xuid_resolve_success_delay_ms;
+  if (signinState - SignedInToDemonWare < 2) {
+    bVar3 = Live_IsUserSignedInToDemonware(controllerIndex);
+    if (bVar3) {
+      Crossplay_OnSignedIn(this,controllerIndex);
+      pdVar1 = DVARINT_friend_xuid_resolve_success_delay_ms;
       if (DVARINT_friend_xuid_resolve_success_delay_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -470,8 +470,8 @@ Online_Friends::OnSignedIn(Online_Friends *this,int param_1,GenericSignInState p
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_friend_xuid_resolve_success_delay_ms);
-      pdVar3 = DVARBOOL_friend_xuid_resolve_kill_fail;
-      iVar1 = (pdVar2->current).integer;
+      pdVar2 = DVARBOOL_friend_xuid_resolve_kill_fail;
+      successDelay = (pdVar1->current).integer;
       if (DVARBOOL_friend_xuid_resolve_kill_fail == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -479,8 +479,8 @@ Online_Friends::OnSignedIn(Online_Friends *this,int param_1,GenericSignInState p
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_friend_xuid_resolve_kill_fail);
-      pdVar2 = DVARINT_friend_xuid_resolve_backoff_ms;
-      bVar4 = (pdVar3->current).enabled;
+      pdVar1 = DVARINT_friend_xuid_resolve_backoff_ms;
+      bVar3 = (pdVar2->current).enabled;
       if (DVARINT_friend_xuid_resolve_backoff_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -489,7 +489,7 @@ Online_Friends::OnSignedIn(Online_Friends *this,int param_1,GenericSignInState p
       }
       Dvar_CheckFrontendServerThread(DVARINT_friend_xuid_resolve_backoff_ms);
       Online_Backoff::Init
-                (&this->m_friendResolverBackoff,(pdVar2->current).integer,5,2.0,bVar4,iVar1);
+                (&this->m_friendResolverBackoff,(pdVar1->current).integer,5,2.0,bVar3,successDelay);
     }
   }
   return;
@@ -498,10 +498,10 @@ Online_Friends::OnSignedIn(Online_Friends *this,int param_1,GenericSignInState p
 
 // 142670CD0  GetPlatformIds  (online/online_userid_resolver.cpp:151)
 
-uint __thiscall UserIdResolver<200>::GetPlatformIds(UserIdResolver<200> *this,ulong64 **param_1)
+uint __thiscall UserIdResolver<200>::GetPlatformIds(UserIdResolver<200> *this,ulong64 **platformIds)
 
 {
-  *param_1 = this->m_platformIds;
+  *platformIds = this->m_platformIds;
   return this->m_numPlatformIds;
 }
 
@@ -511,21 +511,22 @@ uint __thiscall UserIdResolver<200>::GetPlatformIds(UserIdResolver<200> *this,ul
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Friends::OnSignedOut(Online_Friends *this,int param_1,GenericSignOutState param_2)
+Online_Friends::OnSignedOut
+          (Online_Friends *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   this->m_friendClientListGlobal[(int)LVar1].owningPlatformId = 0;
-  Crossplay_OnSignedOut(this,param_1);
+  Crossplay_OnSignedOut(this,controllerIndex);
   return;
 }
 
 
 // 14266BDF0  OnDisconnect  (online/online_friends.cpp:167)
 
-void __thiscall Online_Friends::OnDisconnect(Online_Friends *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Friends::OnDisconnect(Online_Friends *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -550,25 +551,27 @@ bool __thiscall UserIdResolver<200>::ContainsData(UserIdResolver<200> *this)
 
 bool __thiscall
 Online_Friends::IsPlatformFriendInvitable
-          (Online_Friends *this,int param_1,ulong64 param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int localControllerIndex,ulong64 friendplatformId,char **errorString
+          ,char **devErrorString)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  uint uVar3;
-  FriendStatus FVar4;
+  uint friendIndex;
+  FriendStatus FVar3;
   
-  if (param_3 == (char **)0x0) {
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,param_3,param_4,true);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite
+                    (localControllerIndex,errorString,devErrorString,true);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb8,
@@ -576,34 +579,34 @@ Online_Friends::IsPlatformFriendInvitable
                        "(Live_HasOnlineServicesAndRequirementsToInvite( localControllerIndex, errorString, devErrorString, true ))"
                        ,"%s");
   }
-  bVar1 = Live_IsInGamemodeToInvite(param_3,param_4);
+  bVar1 = Live_IsInGamemodeToInvite(errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,
                        "(Live_IsInGamemodeToInvite( errorString, devErrorString ))","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  if (param_2 == 0) {
-    *param_3 = "ONLINE/CANT_INVITE_NO_PRESENCE";
+  LVar2 = CL_Mgr_GetClientFromController(localControllerIndex);
+  if (friendplatformId == 0) {
+    *errorString = "ONLINE/CANT_INVITE_NO_PRESENCE";
     bVar1 = false;
   }
   else {
-    uVar3 = FindIndexByPlatformId(this,param_1,param_2);
-    if (uVar3 == 0xffffffff) {
-      *param_3 = "ONLINE/INVALID_FRIEND_INDEX";
+    friendIndex = FindIndexByPlatformId(this,localControllerIndex,friendplatformId);
+    if (friendIndex == 0xffffffff) {
+      *errorString = "ONLINE/INVALID_FRIEND_INDEX";
       bVar1 = false;
     }
     else {
-      if (this->m_friendClientListGlobal[(int)LVar2].count <= uVar3) {
+      if (this->m_friendClientListGlobal[(int)LVar2].count <= friendIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xcb,
                            ASSERT_TYPE_ASSERT,"(unsigned)( friendIndex ) < (unsigned)( fl->count )",
                            "friendIndex doesn\'t index fl->count\n\t%i not in [0, %i)");
       }
-      FVar4 = GetStatus(this,param_1,uVar3);
-      if (FVar4 == FRIEND_STATUS_OFFLINE) {
-        *param_3 = "MENU/FRIEND_OFFLINE";
+      FVar3 = GetStatus(this,localControllerIndex,friendIndex);
+      if (FVar3 == FRIEND_STATUS_OFFLINE) {
+        *errorString = "MENU/FRIEND_OFFLINE";
         bVar1 = false;
       }
       else {
@@ -631,21 +634,22 @@ bool __thiscall UserIdResolver<200>::IsFull(UserIdResolver<200> *this)
 
 bool __thiscall
 Online_Friends::IsPlatformFriendJoinable
-          (Online_Friends *this,int param_1,XUID param_2,ulong64 param_3,bool param_4,char **param_5
-          ,char **param_6)
+          (Online_Friends *this,int localControllerIndex,XUID xuid,ulong64 friendPlatformId,
+          bool shouldCheckDWPresence,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
-  int iVar2;
-  FriendStatus FVar3;
-  char *pcVar4;
+  int friendIndex;
+  FriendStatus FVar2;
+  char *pcVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin(param_1,param_5,param_6);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToJoin
+                    (localControllerIndex,errorString,devErrorString);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe4,
@@ -653,48 +657,48 @@ Online_Friends::IsPlatformFriendJoinable
                        "(Live_HasOnlineServicesAndRequirementsToJoin( localControllerIndex, errorString, devErrorString ))"
                        ,"%s");
   }
-  if (param_5 == (char **)0x0) {
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  if (param_3 != 0) {
-    iVar2 = FindIndexByPlatformId(this,param_1,param_3);
-    if (iVar2 == -1) {
-      pcVar4 = "ONLINE/INVALID_FRIEND_INDEX";
+  if (friendPlatformId != 0) {
+    friendIndex = FindIndexByPlatformId(this,localControllerIndex,friendPlatformId);
+    if (friendIndex == -1) {
+      pcVar3 = "ONLINE/INVALID_FRIEND_INDEX";
       goto LAB_142671b37;
     }
-    FVar3 = GetStatus(this,param_1,iVar2);
-    if (FVar3 == FRIEND_STATUS_REQUEST_PENDING) {
-      pcVar4 = "MENU/FRIEND_STILL_PENDING";
+    FVar2 = GetStatus(this,localControllerIndex,friendIndex);
+    if (FVar2 == FRIEND_STATUS_REQUEST_PENDING) {
+      pcVar3 = "MENU/FRIEND_STILL_PENDING";
       goto LAB_142671b37;
     }
-    if (FVar3 == FRIEND_STATUS_REQUEST_RECEIVED) {
-      pcVar4 = "MENU/FRIEND_NOT_CONFIRMED";
+    if (FVar2 == FRIEND_STATUS_REQUEST_RECEIVED) {
+      pcVar3 = "MENU/FRIEND_NOT_CONFIRMED";
       goto LAB_142671b37;
     }
-    if (param_4) {
-      bVar1 = Social_IsUserJoinable(param_1,param_2,true,param_5,param_6);
+    if (shouldCheckDWPresence) {
+      bVar1 = Social_IsUserJoinable(localControllerIndex,xuid,true,errorString,devErrorString);
       if (!bVar1) {
         return false;
       }
       return true;
     }
-    if (FVar3 == FRIEND_STATUS_PRESENT) {
-      bVar1 = GetIsSameTitleID(this,param_1,iVar2,param_5);
+    if (FVar2 == FRIEND_STATUS_PRESENT) {
+      bVar1 = GetIsSameTitleID(this,localControllerIndex,friendIndex,errorString);
       if (!bVar1) {
         return false;
       }
-      bVar1 = GetIsSessionValid(this,param_1,iVar2,param_5);
+      bVar1 = GetIsSessionValid(this,localControllerIndex,friendIndex,errorString);
       if (!bVar1) {
         return false;
       }
       return true;
     }
   }
-  pcVar4 = "LUA_MENU/FRIEND_NOT_IN_GAME";
+  pcVar3 = "LUA_MENU/FRIEND_NOT_IN_GAME";
 LAB_142671b37:
-  *param_5 = pcVar4;
+  *errorString = pcVar3;
   return false;
 }
 
@@ -703,23 +707,24 @@ LAB_142671b37:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::FeederSelection(Online_Friends *this,int param_1,int param_2)
+void __thiscall
+Online_Friends::FeederSelection(Online_Friends *this,int localControllerIndex,int index)
 
 {
   FriendListGlobal *pFVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(localControllerIndex);
   pFVar1 = this->m_friendClientListGlobal + (int)LVar2;
-  if ((-1 < param_2) && ((uint)param_2 < pFVar1->count)) {
-    pFVar1->actualIndex = param_2;
-    pFVar1->currentIndex = param_2;
-    XUID::operator=(&pFVar1->currentFriend,pFVar1->friends + pFVar1->sortedFriends[param_2]);
+  if ((-1 < index) && ((uint)index < pFVar1->count)) {
+    pFVar1->actualIndex = index;
+    pFVar1->currentIndex = index;
+    XUID::operator=(&pFVar1->currentFriend,pFVar1->friends + pFVar1->sortedFriends[index]);
   }
   return;
 }
@@ -729,13 +734,13 @@ void __thiscall Online_Friends::FeederSelection(Online_Friends *this,int param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __thiscall Online_Friends::GetCurrentIndexName(Online_Friends *this,int param_1)
+char * __thiscall Online_Friends::GetCurrentIndexName(Online_Friends *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  GetGamertag(this,param_1,this->m_friendClientListGlobal[(int)LVar1].currentIndex,
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  GetGamertag(this,controllerIndex,this->m_friendClientListGlobal[(int)LVar1].currentIndex,
               this->m_friendFeederName,0x24);
   return this->m_friendFeederName;
 }
@@ -745,7 +750,7 @@ char * __thiscall Online_Friends::GetCurrentIndexName(Online_Friends *this,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-XUID __thiscall Online_Friends::GetCurrentIndexXUID(Online_Friends *this,int param_1)
+XUID __thiscall Online_Friends::GetCurrentIndexXUID(Online_Friends *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
@@ -753,11 +758,11 @@ XUID __thiscall Online_Friends::GetCurrentIndexXUID(Online_Friends *this,int par
   int in_R8D;
   
   LVar1 = CL_Mgr_GetClientFromController(in_R8D);
-  *(ulong64 *)CONCAT44(in_register_00000014,param_1) =
+  *(ulong64 *)CONCAT44(in_register_00000014,controllerIndex) =
        this->m_friendClientListGlobal[(int)LVar1].friends
        [this->m_friendClientListGlobal[(int)LVar1].sortedFriends
         [this->m_friendClientListGlobal[(int)LVar1].currentIndex]].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_00000014,param_1);
+  return (XUID)(ulong64)CONCAT44(in_register_00000014,controllerIndex);
 }
 
 
@@ -765,7 +770,7 @@ XUID __thiscall Online_Friends::GetCurrentIndexXUID(Online_Friends *this,int par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::FeederStoreXUID(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::FeederStoreXUID(Online_Friends *this,int localControllerIndex)
 
 {
   uint uVar1;
@@ -773,20 +778,21 @@ void __thiscall Online_Friends::FeederStoreXUID(Online_Friends *this,int param_1
   LocalClientNum_t LVar3;
   uint uVar4;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar2 = IsConnected(this,param_1);
+  bVar2 = IsConnected(this,localControllerIndex);
   if (bVar2) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
+    LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
     if (this->m_friendClientListGlobal[(int)LVar3].count != 0) {
       uVar1 = this->m_friendClientListGlobal[(int)LVar3].count;
-      uVar4 = FindIndex(this,param_1,
+      uVar4 = FindIndex(this,localControllerIndex,
                         (XUID)this->m_friendClientListGlobal[(int)LVar3].currentFriend.m_id);
       if (uVar1 <= uVar4) {
-        FindIndex(this,param_1,(XUID)this->m_friendClientListGlobal[(int)LVar3].currentFriend.m_id);
+        FindIndex(this,localControllerIndex,
+                  (XUID)this->m_friendClientListGlobal[(int)LVar3].currentFriend.m_id);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x18c,
                            ASSERT_TYPE_ASSERT,
@@ -805,17 +811,17 @@ void __thiscall Online_Friends::FeederStoreXUID(Online_Friends *this,int param_1
 
 // 14266C440  CanShowCard  (online/online_friends.cpp:403)
 
-bool __thiscall Online_Friends::CanShowCard(Online_Friends *this,int param_1)
+bool __thiscall Online_Friends::CanShowCard(Online_Friends *this,int localControllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = IsConnected(this,param_1);
+  bVar1 = IsConnected(this,localControllerIndex);
   return bVar1;
 }
 
@@ -824,7 +830,7 @@ bool __thiscall Online_Friends::CanShowCard(Online_Friends *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall Online_Friends::GetNumOnlineFriends(Online_Friends *this,int param_1)
+uint __thiscall Online_Friends::GetNumOnlineFriends(Online_Friends *this,int localControllerIndex)
 
 {
   uint uVar1;
@@ -836,10 +842,10 @@ uint __thiscall Online_Friends::GetNumOnlineFriends(Online_Friends *this,int par
   uint uVar7;
   
   uVar6 = 0;
-  bVar2 = Live_IsUserSignedIn(param_1);
+  bVar2 = Live_IsUserSignedIn(localControllerIndex);
   uVar7 = uVar6;
   if (bVar2) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
+    LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
     uVar1 = this->m_friendClientListGlobal[(int)LVar3].count;
     uVar4 = (ulonglong)uVar1;
     uVar7 = 0;
@@ -879,12 +885,12 @@ void __thiscall Online_Friends::~Online_Friends(Online_Friends *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall Online_Friends::GetNumFriends(Online_Friends *this,int param_1)
+uint __thiscall Online_Friends::GetNumFriends(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   return this->m_friendClientListGlobal[(int)LVar1].count;
 }
 
@@ -893,17 +899,17 @@ uint __thiscall Online_Friends::GetNumFriends(Online_Friends *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::ShowErrorMessage(Online_Friends *this,char *param_1)
+void __thiscall Online_Friends::ShowErrorMessage(Online_Friends *this,char *message)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (message == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
   }
-  Com_SetErrorMessage(param_1);
+  Com_SetErrorMessage(message);
   bVar1 = CL_Keys_IsCatcherActive(LOCAL_CLIENT_0,0x40);
   if (!bVar1) {
     CL_Keys_AddCatcher(LOCAL_CLIENT_0,0x40);
@@ -917,7 +923,8 @@ void __thiscall Online_Friends::ShowErrorMessage(Online_Friends *this,char *para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall Online_Friends::FindIndex(Online_Friends *this,int param_1,XUID param_2)
+int __thiscall
+Online_Friends::FindIndex(Online_Friends *this,int localControllerIndex,XUID friendId)
 
 {
   uint uVar1;
@@ -926,15 +933,15 @@ int __thiscall Online_Friends::FindIndex(Online_Friends *this,int param_1,XUID p
   int iVar4;
   XUID local_res18;
   
-  local_res18.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = friendId.m_id;
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
   bVar2 = XUID::IsValid(&local_res18);
   if (bVar2) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
+    LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
     iVar4 = 0;
     uVar1 = this->m_friendClientListGlobal[(int)LVar3].count;
     if (0 < (int)uVar1) {
@@ -957,7 +964,8 @@ int __thiscall Online_Friends::FindIndex(Online_Friends *this,int param_1,XUID p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __thiscall
-Online_Friends::FindIndexByPlatformId(Online_Friends *this,int param_1,ulong64 param_2)
+Online_Friends::FindIndexByPlatformId
+          (Online_Friends *this,int localControllerIndex,ulong64 platformId)
 
 {
   LocalClientNum_t LVar1;
@@ -966,20 +974,20 @@ Online_Friends::FindIndexByPlatformId(Online_Friends *this,int param_1,ulong64 p
   longlong lVar4;
   ulonglong uVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  if (param_2 != 0) {
+  if (platformId != 0) {
     uVar3 = 0;
-    LVar1 = CL_Mgr_GetClientFromController(param_1);
+    LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
     lVar4 = (longlong)(int)this->m_friendClientListGlobal[(int)LVar1].count;
     if (0 < lVar4) {
       puVar2 = this->m_friendClientListGlobal[(int)LVar1].friendPlatformIds;
       uVar5 = uVar3;
       do {
-        if (*puVar2 == param_2) {
+        if (*puVar2 == platformId) {
           return (int)uVar5;
         }
         uVar5 = (ulonglong)((int)uVar5 + 1);
@@ -994,16 +1002,17 @@ Online_Friends::FindIndexByPlatformId(Online_Friends *this,int param_1,ulong64 p
 
 // 1426716C0  IsFriendByID  (online/online_friends.cpp:510)
 
-bool __thiscall Online_Friends::IsFriendByID(Online_Friends *this,int param_1,XUID param_2)
+bool __thiscall
+Online_Friends::IsFriendByID(Online_Friends *this,int localControllerIndex,XUID friendId)
 
 {
-  int iVar1;
-  FriendStatus FVar2;
+  int friendIndex;
+  FriendStatus FVar1;
   
-  iVar1 = FindIndex(this,param_1,param_2);
-  if (iVar1 != -1) {
-    FVar2 = GetStatus(this,param_1,iVar1);
-    if (3 < (int)FVar2) {
+  friendIndex = FindIndex(this,localControllerIndex,friendId);
+  if (friendIndex != -1) {
+    FVar1 = GetStatus(this,localControllerIndex,friendIndex);
+    if (3 < (int)FVar1) {
       return true;
     }
   }
@@ -1015,18 +1024,19 @@ bool __thiscall Online_Friends::IsFriendByID(Online_Friends *this,int param_1,XU
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-FriendStatus __thiscall Online_Friends::GetStatus(Online_Friends *this,int param_1,int param_2)
+FriendStatus __thiscall
+Online_Friends::GetStatus(Online_Friends *this,int localControllerIndex,int friendIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  if (this->m_friendClientListGlobal[(int)LVar1].count <= (uint)param_2) {
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
+  if (this->m_friendClientListGlobal[(int)LVar1].count <= (uint)friendIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x214,
                        ASSERT_TYPE_ASSERT,
@@ -1035,7 +1045,7 @@ FriendStatus __thiscall Online_Friends::GetStatus(Online_Friends *this,int param
                        "friendIndex doesn\'t index m_friendClientListGlobal[localClientNum].count\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_friendClientListGlobal[(int)LVar1].status[param_2];
+  return this->m_friendClientListGlobal[(int)LVar1].status[friendIndex];
 }
 
 
@@ -1043,17 +1053,18 @@ FriendStatus __thiscall Online_Friends::GetStatus(Online_Friends *this,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-friendList_t * __thiscall Online_Friends::GetFriendList(Online_Friends *this,int param_1)
+friendList_t * __thiscall
+Online_Friends::GetFriendList(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   return this->m_friendClientLists[(int)LVar1];
 }
 
@@ -1062,19 +1073,19 @@ friendList_t * __thiscall Online_Friends::GetFriendList(Online_Friends *this,int
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::ResetUser(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::ResetUser(Online_Friends *this,int localControllerIndex)
 
 {
   bool bVar1;
   longlong lVar2;
   LocalClientNum_t local_res10 [6];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res10);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(localControllerIndex,local_res10);
   if (bVar1) {
     lVar2 = (longlong)(int)local_res10[0];
     memset(this->m_friendClientLists[lVar2] + 1,0,0x41a08);
@@ -1089,17 +1100,17 @@ void __thiscall Online_Friends::ResetUser(Online_Friends *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Friends::MarkForUpdate(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::MarkForUpdate(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   this->m_friendClientListGlobal[(int)LVar1].dirty = true;
   return;
 }
@@ -1109,28 +1120,30 @@ void __thiscall Online_Friends::MarkForUpdate(Online_Friends *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall Online_Friends::GetSortedFriendByIndex(Online_Friends *this,int param_1,int param_2)
+int __thiscall
+Online_Friends::GetSortedFriendByIndex
+          (Online_Friends *this,int localControllerIndex,int sortedIndex)
 
 {
   uint uVar1;
   LocalClientNum_t LVar2;
   int iVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(localControllerIndex);
   uVar1 = this->m_friendClientListGlobal[(int)LVar2].count;
-  if (uVar1 <= (uint)param_2) {
+  if (uVar1 <= (uint)sortedIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( sortedIndex ) < (unsigned)( friendCount )",
                        "sortedIndex doesn\'t index friendCount\n\t%i not in [0, %i)");
   }
-  if (param_2 < (int)uVar1) {
-    iVar3 = this->m_friendClientListGlobal[(int)LVar2].sortedFriends[param_2];
+  if (sortedIndex < (int)uVar1) {
+    iVar3 = this->m_friendClientListGlobal[(int)LVar2].sortedFriends[sortedIndex];
   }
   else {
     iVar3 = -1;
@@ -1143,23 +1156,24 @@ int __thiscall Online_Friends::GetSortedFriendByIndex(Online_Friends *this,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-XUID __thiscall Online_Friends::GetUserId(Online_Friends *this,int param_1,uint param_2)
+XUID __thiscall
+Online_Friends::GetUserId(Online_Friends *this,int localControllerIndex,uint friendIndex)
 
 {
   LocalClientNum_t LVar1;
   undefined4 in_register_00000014;
   uint in_R9D;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_2);
+  LVar1 = CL_Mgr_GetClientFromController(friendIndex);
   if (this->m_friendClientListGlobal[(int)LVar1].count <= in_R9D) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( friendIndex ) < (unsigned)( fl->count )",
                        "friendIndex doesn\'t index fl->count\n\t%i not in [0, %i)");
   }
-  *(ulong64 *)CONCAT44(in_register_00000014,param_1) =
+  *(ulong64 *)CONCAT44(in_register_00000014,localControllerIndex) =
        this->m_friendClientListGlobal[(int)LVar1].friends[in_R9D].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_00000014,param_1);
+  return (XUID)(ulong64)CONCAT44(in_register_00000014,localControllerIndex);
 }
 
 
@@ -1167,19 +1181,20 @@ XUID __thiscall Online_Friends::GetUserId(Online_Friends *this,int param_1,uint 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ulong64 __thiscall Online_Friends::GetPlatformUserId(Online_Friends *this,int param_1,uint param_2)
+ulong64 __thiscall
+Online_Friends::GetPlatformUserId(Online_Friends *this,int localControllerIndex,uint friendIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  if (this->m_friendClientListGlobal[(int)LVar1].count <= param_2) {
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
+  if (this->m_friendClientListGlobal[(int)LVar1].count <= friendIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( friendIndex ) < (unsigned)( fl->count )",
                        "friendIndex doesn\'t index fl->count\n\t%i not in [0, %i)");
   }
-  return this->m_friendClientListGlobal[(int)LVar1].friendPlatformIds[param_2];
+  return this->m_friendClientListGlobal[(int)LVar1].friendPlatformIds[friendIndex];
 }
 
 
@@ -1187,12 +1202,13 @@ ulong64 __thiscall Online_Friends::GetPlatformUserId(Online_Friends *this,int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-FriendListGlobal * __thiscall Online_Friends::GetFriends(Online_Friends *this,int param_1)
+FriendListGlobal * __thiscall
+Online_Friends::GetFriends(Online_Friends *this,int localControllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
   return this->m_friendClientListGlobal + (int)LVar1;
 }
 
@@ -1201,12 +1217,12 @@ FriendListGlobal * __thiscall Online_Friends::GetFriends(Online_Friends *this,in
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ulong64 __thiscall Online_Friends::GetOwningPlatformId(Online_Friends *this,int param_1)
+ulong64 __thiscall Online_Friends::GetOwningPlatformId(Online_Friends *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   return this->m_friendClientListGlobal[(int)LVar1].owningPlatformId;
 }
 
@@ -1216,13 +1232,13 @@ ulong64 __thiscall Online_Friends::GetOwningPlatformId(Online_Friends *this,int 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Friends::SetOwningPlatformId(Online_Friends *this,int param_1,ulong64 param_2)
+Online_Friends::SetOwningPlatformId(Online_Friends *this,int controllerIndex,ulong64 platformId)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  this->m_friendClientListGlobal[(int)LVar1].owningPlatformId = param_2;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_friendClientListGlobal[(int)LVar1].owningPlatformId = platformId;
   return;
 }
 
@@ -1234,23 +1250,24 @@ Online_Friends::SetOwningPlatformId(Online_Friends *this,int param_1,ulong64 par
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __thiscall Online_Friends::IsAlreadyConnected(Online_Friends *this,int param_1,int param_2)
+bool __thiscall
+Online_Friends::IsAlreadyConnected(Online_Friends *this,int localControllerIndex,int friendIndex)
 
 {
   LocalClientNum_t LVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   XUID local_res8;
   XUID local_res20;
   
   XUID::XUID(&local_res8);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  local_res20.m_id = this->m_friendClientListGlobal[(int)LVar1].friends[param_2].m_id;
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
+  local_res20.m_id = this->m_friendClientListGlobal[(int)LVar1].friends[friendIndex].m_id;
   XUID::operator=(&local_res8,&local_res20);
   iVar2 = Party_InParty(&g_partyData);
   if (iVar2 != 0) {
@@ -1264,8 +1281,8 @@ bool __thiscall Online_Friends::IsAlreadyConnected(Online_Friends *this,int para
       return true;
     }
   }
-  pPVar3 = Live_GetGameParty();
-  iVar2 = Party_FindMemberByXUID(pPVar3,local_res8);
+  party = Live_GetGameParty();
+  iVar2 = Party_FindMemberByXUID(party,local_res8);
   if (-1 < iVar2) {
     return true;
   }
@@ -1277,10 +1294,10 @@ bool __thiscall Online_Friends::IsAlreadyConnected(Online_Friends *this,int para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl StaticFriendResolverComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl StaticFriendResolverComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  Online_Friends::FriendResolverComplete(&Online_Friends::s_instance,param_1,param_2);
+  Online_Friends::FriendResolverComplete(&Online_Friends::s_instance,task,taskState);
   return;
 }
 
@@ -1332,25 +1349,25 @@ void __thiscall Online_Friends::HandleCrossplayResolving(Online_Friends *this)
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
+  int ms;
+  LocalClientNum_t clientNum;
   
   iVar2 = Sys_Milliseconds();
-  iVar3 = Sys_Milliseconds();
-  bVar1 = Online_Backoff::CanProceed(&this->m_friendResolverBackoff,iVar3);
+  ms = Sys_Milliseconds();
+  bVar1 = Online_Backoff::CanProceed(&this->m_friendResolverBackoff,ms);
   if ((bVar1) && (this->m_nextFriendResolveBatchTime <= iVar2)) {
-    LVar4 = LOCAL_CLIENT_0;
+    clientNum = LOCAL_CLIENT_0;
     do {
-      bVar1 = CL_Mgr_IsClientActive(LVar4);
+      bVar1 = CL_Mgr_IsClientActive(clientNum);
       if (bVar1) {
-        iVar2 = CL_Mgr_GetControllerFromClient(LVar4);
+        iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
         bVar1 = Live_IsUserSignedInToDemonware(iVar2);
         if (bVar1) {
-          HandleUserIdResolving(this,LVar4);
+          HandleUserIdResolving(this,clientNum);
         }
       }
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-    } while ((int)LVar4 < 2);
+      clientNum = clientNum + LOCAL_CLIENT_1;
+    } while ((int)clientNum < 2);
   }
   return;
 }
@@ -1361,43 +1378,44 @@ void __thiscall Online_Friends::HandleCrossplayResolving(Online_Friends *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Friends::HandleUserIdResolving(Online_Friends *this,LocalClientNum_t param_1)
+void __thiscall
+Online_Friends::HandleUserIdResolving(Online_Friends *this,LocalClientNum_t clientNum)
 
 {
   bool bVar1;
   bool bVar2;
   uint uVar3;
-  int iVar4;
+  int controllerIndex;
   Online_MetPlayer *this_00;
   UserIdResolver<200> *this_01;
-  UserIdResolver<200> *pUVar6;
-  UserIdResolver<200> *pUVar7;
   UserIdResolver<200> *pUVar5;
+  UserIdResolver<200> *pUVar6;
+  UserIdResolver<200> *pUVar4;
   
   this_01 = this->m_friendResolver;
-  pUVar6 = (UserIdResolver<200> *)0x0;
-  pUVar7 = (UserIdResolver<200> *)0xffffffff;
-  pUVar5 = pUVar6;
+  pUVar5 = (UserIdResolver<200> *)0x0;
+  pUVar6 = (UserIdResolver<200> *)0xffffffff;
+  pUVar4 = pUVar5;
   do {
     if ((this_01->m_taskId == 0) &&
-       ((this_01->m_numPlatformIds != 0 || (pUVar7 = pUVar5, this_01->m_numXuids != 0))))
+       ((this_01->m_numPlatformIds != 0 || (pUVar6 = pUVar4, this_01->m_numXuids != 0))))
     goto LAB_1426711bd;
-    uVar3 = (int)pUVar5 + 1;
-    pUVar5 = (UserIdResolver<200> *)(ulonglong)uVar3;
+    uVar3 = (int)pUVar4 + 1;
+    pUVar4 = (UserIdResolver<200> *)(ulonglong)uVar3;
     this_01 = this_01 + 1;
   } while ((int)uVar3 < 1);
-  this_01 = pUVar6;
-  if (-1 < (int)pUVar7) {
-    this_01 = this->m_friendResolver + (int)pUVar7;
+  this_01 = pUVar5;
+  if (-1 < (int)pUVar6) {
+    this_01 = this->m_friendResolver + (int)pUVar6;
   }
 LAB_1426711bd:
-  if ((this->m_friendClientListGlobal[(int)param_1].checkResolve != false) &&
+  if ((this->m_friendClientListGlobal[(int)clientNum].checkResolve != false) &&
      (this_01 != (UserIdResolver<200> *)0x0)) {
-    if (this->m_friendClientListGlobal[(int)param_1].count != 0) {
+    if (this->m_friendClientListGlobal[(int)clientNum].count != 0) {
       do {
         bVar1 = UserIdResolver<200>::IsFull(this_01);
         if (bVar1) break;
-        if (this->m_friendClientListGlobal[(int)param_1].userIdResolveState[(longlong)pUVar6] ==
+        if (this->m_friendClientListGlobal[(int)clientNum].userIdResolveState[(longlong)pUVar5] ==
             USERID_NOT_RESOLVED) {
           if (199 < this_01->m_numPlatformIds) {
                     /* WARNING: Subroutine does not return */
@@ -1417,18 +1435,18 @@ LAB_1426711bd:
                                ,0x54,ASSERT_TYPE_SANITY,"( !IsBusy() )","%s");
           }
           this_01->m_platformIds[this_01->m_numPlatformIds] =
-               this->m_friendClientListGlobal[(int)param_1].friendPlatformIds[(longlong)pUVar6];
+               this->m_friendClientListGlobal[(int)clientNum].friendPlatformIds[(longlong)pUVar5];
           this_01->m_numPlatformIds = this_01->m_numPlatformIds + 1;
-          this->m_friendClientListGlobal[(int)param_1].userIdResolveState[(longlong)pUVar6] =
+          this->m_friendClientListGlobal[(int)clientNum].userIdResolveState[(longlong)pUVar5] =
                USERID_RESOLVING;
         }
-        uVar3 = (int)pUVar6 + 1;
-        pUVar6 = (UserIdResolver<200> *)(ulonglong)uVar3;
-      } while (uVar3 < this->m_friendClientListGlobal[(int)param_1].count);
+        uVar3 = (int)pUVar5 + 1;
+        pUVar5 = (UserIdResolver<200> *)(ulonglong)uVar3;
+      } while (uVar3 < this->m_friendClientListGlobal[(int)clientNum].count);
     }
     if ((this_01->m_numPlatformIds == 0) && (this_01->m_numXuids == 0)) {
-      this->m_friendClientListGlobal[(int)param_1].checkResolve = false;
-      uVar3 = CL_Mgr_GetControllerFromClient(param_1);
+      this->m_friendClientListGlobal[(int)clientNum].checkResolve = false;
+      uVar3 = CL_Mgr_GetControllerFromClient(clientNum);
       bVar1 = FavoriteFriends_IsEnabled(this);
       if (bVar1) {
         Com_Printf(0x19,"Friend Resolver complete.\n");
@@ -1452,13 +1470,13 @@ LAB_1426711bd:
       Online_MetPlayer::RemoveFriends(this_00,uVar3);
     }
     else {
-      iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+      controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
       Com_Printf(0x19,"Friend Resolver Sending request with %u platformIds.\n");
-      bVar1 = UserIdResolver<200>::Send(this_01,iVar4,StaticFriendResolverComplete);
+      bVar1 = UserIdResolver<200>::Send(this_01,controllerIndex,StaticFriendResolverComplete);
       if (!bVar1) {
         if (this_01->m_numPlatformIds != 0) {
           ClearResolveStateFromFailedResolves
-                    (this,iVar4,this_01->m_platformIds,this_01->m_numPlatformIds);
+                    (this,controllerIndex,this_01->m_platformIds,this_01->m_numPlatformIds);
         }
         this_01->m_numXuids = 0;
         this_01->m_numPlatformIds = 0;
@@ -1475,7 +1493,7 @@ LAB_1426711bd:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Friends::HandleUsernameResolving(Online_Friends *this,LocalClientNum_t param_1)
+Online_Friends::HandleUsernameResolving(Online_Friends *this,LocalClientNum_t clientNum)
 
 {
   return;
@@ -1488,24 +1506,24 @@ Online_Friends::HandleUsernameResolving(Online_Friends *this,LocalClientNum_t pa
 
 void __thiscall
 Online_Friends::ClearResolveStateFromFailedResolves
-          (Online_Friends *this,int param_1,ulong64 *param_2,uint param_3)
+          (Online_Friends *this,int controllerIndex,ulong64 *platformIds,uint platformIdCount)
 
 {
   LocalClientNum_t LVar1;
   int iVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_3;
-  if (param_2 != (ulong64 *)0x0) {
-    LVar1 = CL_Mgr_GetClientFromController(param_1);
-    if (param_3 != 0) {
+  uVar3 = (ulonglong)platformIdCount;
+  if (platformIds != (ulong64 *)0x0) {
+    LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+    if (platformIdCount != 0) {
       do {
-        iVar2 = FindIndexByPlatformId(this,param_1,*param_2);
+        iVar2 = FindIndexByPlatformId(this,controllerIndex,*platformIds);
         if (iVar2 != -1) {
           this->m_friendClientListGlobal[(int)LVar1].userIdResolveState[iVar2] = USERID_NOT_RESOLVED
           ;
         }
-        param_2 = param_2 + 1;
+        platformIds = platformIds + 1;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
@@ -1523,7 +1541,7 @@ Online_Friends::ClearResolveStateFromFailedResolves
 
 void __thiscall
 Online_Friends::CheckNewFriendIdResolve
-          (Online_Friends *this,FriendListGlobal *param_1,int param_2,ulong64 param_3)
+          (Online_Friends *this,FriendListGlobal *friendList,int friendIndex,ulong64 platformId)
 
 {
   int iVar1;
@@ -1531,18 +1549,18 @@ Online_Friends::CheckNewFriendIdResolve
   int iVar3;
   XUID local_res10;
   
-  if (param_1 == (FriendListGlobal *)0x0) {
+  if (friendList == (FriendListGlobal *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x382,
                        ASSERT_TYPE_SANITY,"( friendList )","%s");
   }
   XUID::NullXUID();
-  if (param_1->friendPlatformIds[param_2] == param_3) {
-    XUID::operator=(&local_res10,param_1->friends + param_2);
+  if (friendList->friendPlatformIds[friendIndex] == platformId) {
+    XUID::operator=(&local_res10,friendList->friends + friendIndex);
   }
   else {
-    param_1->checkResolve = true;
-    param_1->userIdResolveState[param_2] = USERID_NOT_RESOLVED;
+    friendList->checkResolve = true;
+    friendList->userIdResolveState[friendIndex] = USERID_NOT_RESOLVED;
     pdVar2 = DVARINT_friend_xuid_resolve_batch_time_ms;
     if (DVARINT_friend_xuid_resolve_batch_time_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1554,7 +1572,7 @@ Online_Friends::CheckNewFriendIdResolve
     iVar3 = Sys_Milliseconds();
     this->m_nextFriendResolveBatchTime = iVar3 + iVar1;
   }
-  XUID::operator=(param_1->friends + param_2,&local_res10);
+  XUID::operator=(friendList->friends + friendIndex,&local_res10);
   return;
 }
 
@@ -1566,77 +1584,77 @@ Online_Friends::CheckNewFriendIdResolve
 
 void __thiscall
 Online_Friends::FriendResolverComplete
-          (Online_Friends *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (Online_Friends *this,GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  uint uVar1;
-  uint *puVar2;
+  uint controllerIndex;
+  uint *puVar1;
   bdRemoteTask *this_00;
-  LocalClientNum_t LVar3;
-  int iVar4;
+  LocalClientNum_t LVar2;
+  int iVar3;
   OnlinePresenceNotifications *this_01;
-  longlong lVar5;
-  uint uVar6;
+  longlong lVar4;
+  uint uVar5;
   XUID local_res8;
   
-  uVar1 = param_1->m_controllerIndex;
-  if (7 < uVar1) {
+  controllerIndex = task->m_controllerIndex;
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x3a0,
                        ASSERT_TYPE_SANITY,"( IsControllerValid( controllerIndex ) )","%s");
   }
-  LVar3 = CL_Mgr_GetClientFromController(uVar1);
-  puVar2 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    if (puVar2[0x192] != *puVar2) {
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  puVar1 = task->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    if (puVar1[0x192] != *puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x3a7,
                          ASSERT_TYPE_SANITY,
                          "( resolver->XuidCount() == resolver->PlatformIdCount() )","%s");
     }
     Com_Printf(0x19,"Friend Resolver Complete, resolved %u user ids.\n");
-    uVar6 = 0;
-    if (puVar2[0x192] != 0) {
+    uVar5 = 0;
+    if (puVar1[0x192] != 0) {
       do {
-        if (*puVar2 <= uVar6) {
+        if (*puVar1 <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0xa0,ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( m_numPlatformIds )",
                              "index doesn\'t index m_numPlatformIds\n\t%i not in [0, %i)");
         }
-        lVar5 = (longlong)(int)uVar6;
-        iVar4 = FindIndexByPlatformId(this,uVar1,*(ulong64 *)(puVar2 + lVar5 * 2 + 2));
-        if (iVar4 != -1) {
-          if (puVar2[0x192] <= uVar6) {
+        lVar4 = (longlong)(int)uVar5;
+        iVar3 = FindIndexByPlatformId(this,controllerIndex,*(ulong64 *)(puVar1 + lVar4 * 2 + 2));
+        if (iVar3 != -1) {
+          if (puVar1[0x192] <= uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                                ,0x88,ASSERT_TYPE_ASSERT,
                                "(unsigned)( index ) < (unsigned)( m_numXuids )",
                                "index doesn\'t index m_numXuids\n\t%i not in [0, %i)");
           }
-          local_res8.m_id = *(ulong64 *)(puVar2 + lVar5 * 2 + 0x194);
-          XUID::operator=(this->m_friendClientListGlobal[(int)LVar3].friends + iVar4,&local_res8);
-          this->m_friendClientListGlobal[(int)LVar3].userIdResolveState[iVar4] = USERID_RESOLVED;
+          local_res8.m_id = *(ulong64 *)(puVar1 + lVar4 * 2 + 0x194);
+          XUID::operator=(this->m_friendClientListGlobal[(int)LVar2].friends + iVar3,&local_res8);
+          this->m_friendClientListGlobal[(int)LVar2].userIdResolveState[iVar3] = USERID_RESOLVED;
         }
-        if (puVar2[0x192] <= uVar6) {
+        if (puVar1[0x192] <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0x88,ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( m_numXuids )",
                              "index doesn\'t index m_numXuids\n\t%i not in [0, %i)");
         }
-        if (*puVar2 <= uVar6) {
+        if (*puVar1 <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0xa0,ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( m_numPlatformIds )",
                              "index doesn\'t index m_numPlatformIds\n\t%i not in [0, %i)");
         }
-        UserIdResolved(this,uVar1,*(ulong64 *)(puVar2 + lVar5 * 2 + 2),
-                       (XUID)*(ulong64 *)(puVar2 + lVar5 * 2 + 0x194));
+        UserIdResolved(this,controllerIndex,*(ulong64 *)(puVar1 + lVar4 * 2 + 2),
+                       (XUID)*(ulong64 *)(puVar1 + lVar4 * 2 + 0x194));
         this_01 = OnlinePresenceNotifications::GetInstance();
-        if (puVar2[0x192] <= uVar6) {
+        if (puVar1[0x192] <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0x88,ASSERT_TYPE_ASSERT,
@@ -1644,30 +1662,31 @@ Online_Friends::FriendResolverComplete
                              "index doesn\'t index m_numXuids\n\t%i not in [0, %i)");
         }
         OnlinePresenceNotifications::SubscribeToUser
-                  (this_01,uVar1,(XUID)*(ulong64 *)(puVar2 + lVar5 * 2 + 0x194),PlatformFriend);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < puVar2[0x192]);
+                  (this_01,controllerIndex,(XUID)*(ulong64 *)(puVar1 + lVar4 * 2 + 0x194),
+                   PlatformFriend);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < puVar1[0x192]);
     }
-    iVar4 = Sys_Milliseconds();
-    Online_Backoff::ReportSuccess(&this->m_friendResolverBackoff,iVar4);
+    iVar3 = Sys_Milliseconds();
+    Online_Backoff::ReportSuccess(&this->m_friendResolverBackoff,iVar3);
   }
   else {
-    this_00 = (param_1->m_remoteDemonwareTask).m_ptr;
+    this_00 = (task->m_remoteDemonwareTask).m_ptr;
     if (this_00 != (bdRemoteTask *)0x0) {
       bdRemoteTask::getErrorCode(this_00);
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0x19,
                      "Failed to resolve friend platform ids, transactionid(%zu), errorCode(%u).\n");
     }
-    if (*puVar2 != 0) {
-      ClearResolveStateFromFailedResolves(this,uVar1,(ulong64 *)(puVar2 + 2),*puVar2);
+    if (*puVar1 != 0) {
+      ClearResolveStateFromFailedResolves(this,controllerIndex,(ulong64 *)(puVar1 + 2),*puVar1);
     }
-    iVar4 = Sys_Milliseconds();
-    Online_Backoff::ReportFailure(&this->m_friendResolverBackoff,iVar4);
+    iVar3 = Sys_Milliseconds();
+    Online_Backoff::ReportFailure(&this->m_friendResolverBackoff,iVar3);
   }
-  puVar2[0x192] = 0;
-  *puVar2 = 0;
-  puVar2[0x324] = 0;
+  puVar1[0x192] = 0;
+  *puVar1 = 0;
+  puVar1[0x324] = 0;
   return;
 }
 
@@ -1733,35 +1752,35 @@ bool __thiscall Online_Friends::FavoriteFriends_IsEnabled(Online_Friends *this)
 
 // 14266ED90  FavoriteFriends_Reset  (online/online_friends.cpp:1047)
 
-void __thiscall Online_Friends::FavoriteFriends_Reset(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::FavoriteFriends_Reset(Online_Friends *this,int controllerIndex)
 
 {
-  XUID XVar1;
-  int *piVar2;
-  longlong lVar3;
+  XUID xuid;
+  int *piVar1;
+  longlong lVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_Reset called for controller %d\n");
-  this->m_favoriteFriendCountTotal[param_1] = 0;
-  this->m_favoriteFriendCountLinked[param_1] = 0;
-  lVar3 = 0x10;
-  piVar2 = &this->m_favoriteFriends[param_1][0].m_indexInOriginalList;
+  this->m_favoriteFriendCountTotal[controllerIndex] = 0;
+  this->m_favoriteFriendCountLinked[controllerIndex] = 0;
+  lVar2 = 0x10;
+  piVar1 = &this->m_favoriteFriends[controllerIndex][0].m_indexInOriginalList;
   do {
-    XVar1 = XUID::NullXUID();
-    XUID::operator=((XUID *)(piVar2 + -3),(XUID *)XVar1.m_id);
-    piVar2[-1] = NONE;
-    *piVar2 = -1;
-    piVar2 = piVar2 + 4;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
-  this->m_favoriteFriendPlatformFriendsListExistenceStatus[param_1] = DOES_NOT_EXIST;
-  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[param_1] = DOES_NOT_EXIST;
-  this->m_indexOfUserBeingTriedToLinkWithOriginalList[param_1] = 0;
+    xuid = XUID::NullXUID();
+    XUID::operator=((XUID *)(piVar1 + -3),(XUID *)xuid.m_id);
+    piVar1[-1] = NONE;
+    *piVar1 = -1;
+    piVar1 = piVar1 + 4;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  this->m_favoriteFriendPlatformFriendsListExistenceStatus[controllerIndex] = DOES_NOT_EXIST;
+  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[controllerIndex] = DOES_NOT_EXIST;
+  this->m_indexOfUserBeingTriedToLinkWithOriginalList[controllerIndex] = 0;
   return;
 }
 
@@ -1772,7 +1791,8 @@ void __thiscall Online_Friends::FavoriteFriends_Reset(Online_Friends *this,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData
+          (Online_Friends *this,int controllerIndex)
 
 {
   ulong64 uVar1;
@@ -1812,14 +1832,14 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
     this_01 = this_01 + 1;
     lVar15 = lVar15 + -1;
   } while (lVar15 != 0);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_UpdateLocalCacheFromPlayerData called for controller %d\n");
-  bVar8 = Online_PlayerData_GetFavoriteFriends(param_1,local_1c8);
+  bVar8 = Online_PlayerData_GetFavoriteFriends(controllerIndex,local_1c8);
   if (bVar8) {
     pFVar11 = local_148;
     lVar15 = 0x10;
@@ -1851,9 +1871,9 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
         Com_Printf(0x19,
                    "FavoriteFriends_UpdateLocalCacheFromPlayerData: Adding xuid in player data %llu at index %d in temp list\n"
                   );
-        iVar9 = FavoriteFriends_GetUserIndexFromXuid(this_00,param_1,local_1e8);
+        iVar9 = FavoriteFriends_GetUserIndexFromXuid(this_00,controllerIndex,local_1e8);
         if (-1 < iVar9) {
-          pFVar11 = this_00->m_favoriteFriends[param_1] + iVar9;
+          pFVar11 = this_00->m_favoriteFriends[controllerIndex] + iVar9;
           XUID::operator=((XUID *)(pFVar17 + -2),&pFVar11->m_xuid);
           *pFVar17 = pFVar11->m_friendType;
           pFVar17[1] = pFVar11->m_indexInOriginalList;
@@ -1870,7 +1890,7 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
     } while ((longlong)uVar14 < 0x10);
     Com_Printf(0x19,
                "FavoriteFriends_UpdateLocalCacheFromPlayerData: Found %d users in player data\n");
-    piVar13 = &this_00->m_favoriteFriends[param_1][0].m_indexInOriginalList;
+    piVar13 = &this_00->m_favoriteFriends[controllerIndex][0].m_indexInOriginalList;
     lVar15 = local_1d8;
     do {
       XVar10 = XUID::NullXUID();
@@ -1882,7 +1902,7 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
     } while (lVar15 != 0);
     lVar15 = 2;
     pFVar11 = local_148;
-    pFVar12 = this_00->m_favoriteFriends[param_1];
+    pFVar12 = this_00->m_favoriteFriends[controllerIndex];
     do {
       FVar3 = pFVar11->m_friendType;
       iVar9 = pFVar11->m_indexInOriginalList;
@@ -1932,7 +1952,7 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
       pFVar11 = pFVar11 + 8;
       pFVar12 = pFVar12 + 8;
     } while (lVar15 != 0);
-    local_1e0->m_favoriteFriendCountTotal[param_1] = (int)uVar16;
+    local_1e0->m_favoriteFriendCountTotal[controllerIndex] = (int)uVar16;
     Com_Printf(0x19,"FavoriteFriends_UpdateLocalCacheFromPlayerData Found %d users\n");
   }
   else {
@@ -1949,7 +1969,7 @@ Online_Friends::FavoriteFriends_UpdateLocalCacheFromPlayerData(Online_Friends *t
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,int param_1)
+void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,int controllerIndex)
 
 {
   ulong64 uVar1;
@@ -1982,7 +2002,7 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
   local_1d8 = this;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1994,7 +2014,7 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
   do {
     XVar10 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-    Online_PlayerData_SetFavoriteFriends(param_1,(XUID)*XVar10.m_id,(int)uVar14);
+    Online_PlayerData_SetFavoriteFriends(controllerIndex,(XUID)*XVar10.m_id,(int)uVar14);
     uVar13 = (int)uVar14 + 1;
     uVar14 = (ulonglong)uVar13;
   } while ((int)uVar13 < 0x10);
@@ -2006,14 +2026,14 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
     this_01 = this_01 + 1;
     lVar17 = lVar17 + -1;
   } while (lVar17 != 0);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_UpdateLocalCacheFromPlayerData called for controller %d\n");
-  bVar8 = Online_PlayerData_GetFavoriteFriends(param_1,local_1c8);
+  bVar8 = Online_PlayerData_GetFavoriteFriends(controllerIndex,local_1c8);
   if (bVar8) {
     pFVar11 = local_148;
     lVar17 = 0x10;
@@ -2044,9 +2064,9 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
         Com_Printf(0x19,
                    "FavoriteFriends_UpdateLocalCacheFromPlayerData: Adding xuid in player data %llu at index %d in temp list\n"
                   );
-        iVar9 = FavoriteFriends_GetUserIndexFromXuid(this_00,param_1,local_1e8);
+        iVar9 = FavoriteFriends_GetUserIndexFromXuid(this_00,controllerIndex,local_1e8);
         if (-1 < iVar9) {
-          pFVar11 = this_00->m_favoriteFriends[param_1] + iVar9;
+          pFVar11 = this_00->m_favoriteFriends[controllerIndex] + iVar9;
           XUID::operator=((XUID *)(pFVar18 + -2),&pFVar11->m_xuid);
           *pFVar18 = pFVar11->m_friendType;
           pFVar18[1] = pFVar11->m_indexInOriginalList;
@@ -2063,7 +2083,7 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
     } while ((longlong)uVar16 < 0x10);
     Com_Printf(0x19,
                "FavoriteFriends_UpdateLocalCacheFromPlayerData: Found %d users in player data\n");
-    piVar15 = &this_00->m_favoriteFriends[param_1][0].m_indexInOriginalList;
+    piVar15 = &this_00->m_favoriteFriends[controllerIndex][0].m_indexInOriginalList;
     lVar17 = local_1e0;
     do {
       XVar10 = XUID::NullXUID();
@@ -2075,7 +2095,7 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
     } while (lVar17 != 0);
     lVar17 = 2;
     pFVar11 = local_148;
-    pFVar12 = this_00->m_favoriteFriends[param_1];
+    pFVar12 = this_00->m_favoriteFriends[controllerIndex];
     do {
       FVar3 = pFVar11->m_friendType;
       iVar9 = pFVar11->m_indexInOriginalList;
@@ -2125,7 +2145,7 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
       pFVar11 = pFVar11 + 8;
       pFVar12 = pFVar12 + 8;
     } while (lVar17 != 0);
-    local_1d8->m_favoriteFriendCountTotal[param_1] = (int)uVar14;
+    local_1d8->m_favoriteFriendCountTotal[controllerIndex] = (int)uVar14;
     Com_Printf(0x19,"FavoriteFriends_UpdateLocalCacheFromPlayerData Found %d users\n");
   }
   else {
@@ -2139,12 +2159,13 @@ void __thiscall Online_Friends::FavoriteFriends_ResetStats(Online_Friends *this,
 
 // 14266E390  FavoriteFriends_IsInitialized  (online/online_friends.cpp:1143)
 
-bool __thiscall Online_Friends::FavoriteFriends_IsInitialized(Online_Friends *this,int param_1)
+bool __thiscall
+Online_Friends::FavoriteFriends_IsInitialized(Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x478,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2154,24 +2175,24 @@ bool __thiscall Online_Friends::FavoriteFriends_IsInitialized(Online_Friends *th
   if (!bVar1) {
     return false;
   }
-  return this->m_favoriteFriendsInitialized[param_1];
+  return this->m_favoriteFriendsInitialized[controllerIndex];
 }
 
 
 // 14266F4D0  FavoriteFriends_SetInitialized  (online/online_friends.cpp:1156)
 
 void __thiscall
-Online_Friends::FavoriteFriends_SetInitialized(Online_Friends *this,int param_1,bool param_2)
+Online_Friends::FavoriteFriends_SetInitialized(Online_Friends *this,int controllerIndex,bool value)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x485,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetInitialized called for controller %d\n");
-  this->m_favoriteFriendsInitialized[param_1] = param_2;
+  this->m_favoriteFriendsInitialized[controllerIndex] = value;
   return;
 }
 
@@ -2185,55 +2206,58 @@ void __thiscall Online_Friends::FavoriteFriends_Frame(Online_Friends *this)
 {
   bool bVar1;
   PublisherVariableManager *this_00;
-  int iVar2;
-  longlong lVar3;
-  int *piVar4;
+  int controllerIndex;
+  longlong lVar2;
+  int *piVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   LocalClientNum_t local_res10 [2];
   
   this_00 = PublisherVariableManager::GetInstance();
   bVar1 = PublisherVariableManager::HasRetrievedVariables(this_00);
   if ((bVar1) && (bVar1 = FavoriteFriends_IsEnabled(this), bVar1)) {
-    piVar4 = this->m_indexOfUserBeingTriedToLinkWithOriginalList;
-    iVar2 = 0;
-    lVar3 = 0;
+    piVar3 = this->m_indexOfUserBeingTriedToLinkWithOriginalList;
+    controllerIndex = 0;
+    lVar2 = 0;
+    lVar4 = 0;
     lVar5 = 0;
-    lVar6 = 0;
     do {
-      bVar1 = Live_IsUserSignedInToDemonware(iVar2);
-      if ((bVar1) && (bVar1 = LiveStorage_DoWeHaveStatsForSource(iVar2,STATS_ONLINE), bVar1)) {
-        bVar1 = FavoriteFriends_IsInitialized(this,iVar2);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
+      if ((bVar1) &&
+         (bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE), bVar1)) {
+        bVar1 = FavoriteFriends_IsInitialized(this,controllerIndex);
         if (bVar1) {
-          bVar1 = CL_Mgr_IsControllerActive(iVar2);
-          if ((((bVar1) && (bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res10), bVar1)) &&
-              (bVar1 = FavoriteFriends_DoesAllListsExist(this,iVar2), bVar1)) &&
-             (bVar1 = FavoriteFriends_ShouldTryLinkingUsersWithOriginalList(this,iVar2), bVar1)) {
-            bVar1 = XUID::IsValid(&this->m_favoriteFriends[0][*piVar4 + lVar6].m_xuid);
-            if (((bVar1) && (this->m_favoriteFriends[0][lVar5 + *piVar4].m_friendType == NONE)) &&
-               (bVar1 = FavoriteFriends_TryLinkingUserWithOriginalList(this,iVar2,*piVar4), bVar1))
-            {
-              piVar4[-0x20b] = piVar4[-0x20b] + 1;
+          bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+          if ((((bVar1) &&
+               (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10), bVar1)) &&
+              (bVar1 = FavoriteFriends_DoesAllListsExist(this,controllerIndex), bVar1)) &&
+             (bVar1 = FavoriteFriends_ShouldTryLinkingUsersWithOriginalList(this,controllerIndex),
+             bVar1)) {
+            bVar1 = XUID::IsValid(&this->m_favoriteFriends[0][*piVar3 + lVar5].m_xuid);
+            if (((bVar1) && (this->m_favoriteFriends[0][lVar4 + *piVar3].m_friendType == NONE)) &&
+               (bVar1 = FavoriteFriends_TryLinkingUserWithOriginalList(this,controllerIndex,*piVar3)
+               , bVar1)) {
+              piVar3[-0x20b] = piVar3[-0x20b] + 1;
             }
-            *piVar4 = *piVar4 + 1;
-            if (0xf < *piVar4) {
-              this->m_shouldTryLinkingWithOriginalList[lVar3] = false;
-              *piVar4 = 0;
-              FavoriteFriends_RemoveUsersNotLinkedToOriginalList(this,iVar2);
+            *piVar3 = *piVar3 + 1;
+            if (0xf < *piVar3) {
+              this->m_shouldTryLinkingWithOriginalList[lVar2] = false;
+              *piVar3 = 0;
+              FavoriteFriends_RemoveUsersNotLinkedToOriginalList(this,controllerIndex);
             }
           }
         }
         else {
-          FavoriteFriends_UpdateLocalCacheFromPlayerData(this,iVar2);
-          FavoriteFriends_SetInitialized(this,iVar2,true);
+          FavoriteFriends_UpdateLocalCacheFromPlayerData(this,controllerIndex);
+          FavoriteFriends_SetInitialized(this,controllerIndex,true);
         }
       }
-      iVar2 = iVar2 + 1;
-      lVar6 = lVar6 + 0x10;
-      lVar3 = lVar3 + 1;
-      piVar4 = piVar4 + 1;
+      controllerIndex = controllerIndex + 1;
       lVar5 = lVar5 + 0x10;
-    } while (iVar2 < 8);
+      lVar2 = lVar2 + 1;
+      piVar3 = piVar3 + 1;
+      lVar4 = lVar4 + 0x10;
+    } while (controllerIndex < 8);
   }
   return;
 }
@@ -2242,18 +2266,19 @@ void __thiscall Online_Friends::FavoriteFriends_Frame(Online_Friends *this)
 // 14266F700  FavoriteFriends_SetTryLinkingUsersWithOriginalList  (online/online_friends.cpp:1235)
 
 void __thiscall
-Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalList(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalList
+          (Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetTryLinkingUsersWithOriginalList called for controller %d\n");
-  this->m_indexOfUserBeingTriedToLinkWithOriginalList[param_1] = 0;
-  this->m_shouldTryLinkingWithOriginalList[param_1] = true;
+  this->m_indexOfUserBeingTriedToLinkWithOriginalList[controllerIndex] = 0;
+  this->m_shouldTryLinkingWithOriginalList[controllerIndex] = true;
   return;
 }
 
@@ -2262,16 +2287,16 @@ Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalList(Online_Friend
 
 bool __thiscall
 Online_Friends::FavoriteFriends_ShouldTryLinkingUsersWithOriginalList
-          (Online_Friends *this,int param_1)
+          (Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x4dd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_shouldTryLinkingWithOriginalList[param_1] != false;
+  return this->m_shouldTryLinkingWithOriginalList[controllerIndex] != false;
 }
 
 
@@ -2281,7 +2306,7 @@ Online_Friends::FavoriteFriends_ShouldTryLinkingUsersWithOriginalList
 
 bool __thiscall
 Online_Friends::FavoriteFriends_TryLinkingUserWithOriginalList
-          (Online_Friends *this,int param_1,int param_2)
+          (Online_Friends *this,int controllerIndex,int indexInFavoriteFriendsList)
 
 {
   FavoriteFriend *this_00;
@@ -2293,17 +2318,17 @@ Online_Friends::FavoriteFriends_TryLinkingUserWithOriginalList
   uint local_res10 [2];
   ulonglong uVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  this_00 = this->m_favoriteFriends[param_1] + param_2;
+  this_00 = this->m_favoriteFriends[controllerIndex] + indexInFavoriteFriendsList;
   bVar1 = XUID::IsValid(&this_00->m_xuid);
   if (bVar1) {
     Com_Printf(0x19,"FavoriteFriends_TryLinkingUserWithOriginalList called for controller %d\n");
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     uVar3 = 0;
     uVar5 = uVar3;
     if (this->m_friendClientListGlobal[(int)LVar2].count != 0) {
@@ -2325,7 +2350,7 @@ Online_Friends::FavoriteFriends_TryLinkingUserWithOriginalList
     }
     local_res8 = (DWFriend *)0x0;
     local_res10[0] = 0;
-    Crossplay_GetFriends(&s_instance,param_1,&local_res8,local_res10);
+    Crossplay_GetFriends(&s_instance,controllerIndex,&local_res8,local_res10);
     if (local_res10[0] != 0) {
       do {
         bVar1 = XUID::operator==(&local_res8[uVar3].xuid,&this_00->m_xuid);
@@ -2359,10 +2384,10 @@ Online_Friends::FavoriteFriends_TryLinkingUserWithOriginalList
 
 void __thiscall
 Online_Friends::FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList
-          (Online_Friends *this,int param_1)
+          (Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x512,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2370,39 +2395,39 @@ Online_Friends::FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList
   }
   Com_Printf(0x19,
              "FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList called for controller %d\n");
-  this->m_favoriteFriendCountLinked[param_1] = 0;
-  this->m_favoriteFriends[param_1][0].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][1].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][1].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][2].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][2].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][3].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][3].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][4].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][4].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][5].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][5].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][6].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][6].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][7].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][7].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][8].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][8].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][9].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][9].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][10].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][10].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][0xb].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0xb].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][0xc].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0xc].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][0xd].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0xd].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][0xe].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0xe].m_indexInOriginalList = -1;
-  this->m_favoriteFriends[param_1][0xf].m_friendType = NONE;
-  this->m_favoriteFriends[param_1][0xf].m_indexInOriginalList = -1;
+  this->m_favoriteFriendCountLinked[controllerIndex] = 0;
+  this->m_favoriteFriends[controllerIndex][0].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][1].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][1].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][2].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][2].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][3].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][3].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][4].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][4].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][5].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][5].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][6].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][6].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][7].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][7].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][8].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][8].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][9].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][9].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][10].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][10].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][0xb].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0xb].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][0xc].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0xc].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][0xd].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0xd].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][0xe].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0xe].m_indexInOriginalList = -1;
+  this->m_favoriteFriends[controllerIndex][0xf].m_friendType = NONE;
+  this->m_favoriteFriends[controllerIndex][0xf].m_indexInOriginalList = -1;
   return;
 }
 
@@ -2411,12 +2436,12 @@ Online_Friends::FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList
 
 void __thiscall
 Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible
-          (Online_Friends *this,int param_1)
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x520,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2425,10 +2450,10 @@ Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible
   Com_Printf(0x19,
              "FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible called for controller %d\n"
             );
-  bVar1 = FavoriteFriends_DoesAllListsExist(this,param_1);
+  bVar1 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
   if (bVar1) {
-    FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,param_1);
-    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,param_1);
+    FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,controllerIndex);
+    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,controllerIndex);
   }
   return;
 }
@@ -2437,18 +2462,19 @@ Online_Friends::FavoriteFriends_SetTryLinkingUsersWithOriginalListIfPossible
 // 14266F580  FavoriteFriends_SetPlatformFriendsListDoesNotExist  (online/online_friends.cpp:1323)
 
 void __thiscall
-Online_Friends::FavoriteFriends_SetPlatformFriendsListDoesNotExist(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_SetPlatformFriendsListDoesNotExist
+          (Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x52c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetPlatformFriendsListDoesNotExist called for controller %d\n");
-  this->m_favoriteFriendPlatformFriendsListExistenceStatus[param_1] = DOES_NOT_EXIST;
-  FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,param_1);
+  this->m_favoriteFriendPlatformFriendsListExistenceStatus[controllerIndex] = DOES_NOT_EXIST;
+  FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,controllerIndex);
   return;
 }
 
@@ -2456,24 +2482,25 @@ Online_Friends::FavoriteFriends_SetPlatformFriendsListDoesNotExist(Online_Friend
 // 14266F620  FavoriteFriends_SetPlatformFriendsListExists  (online/online_friends.cpp:1332)
 
 void __thiscall
-Online_Friends::FavoriteFriends_SetPlatformFriendsListExists(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_SetPlatformFriendsListExists
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetPlatformFriendsListExists called for controller %d\n");
-  bVar1 = FavoriteFriends_DoesAllListsExist(this,param_1);
-  this->m_favoriteFriendPlatformFriendsListExistenceStatus[param_1] = EXISTS;
-  bVar2 = FavoriteFriends_DoesAllListsExist(this,param_1);
+  bVar1 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
+  this->m_favoriteFriendPlatformFriendsListExistenceStatus[controllerIndex] = EXISTS;
+  bVar2 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
   if ((bVar2) && (!bVar1)) {
-    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,param_1);
+    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,controllerIndex);
   }
   return;
 }
@@ -2483,18 +2510,18 @@ Online_Friends::FavoriteFriends_SetPlatformFriendsListExists(Online_Friends *thi
 
 void __thiscall
 Online_Friends::FavoriteFriends_SetCrossplayFriendsListDoesNotExist
-          (Online_Friends *this,int param_1)
+          (Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x548,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetCrossplayFriendsListDoesNotExist called for controller %d\n");
-  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[param_1] = DOES_NOT_EXIST;
-  FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,param_1);
+  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[controllerIndex] = DOES_NOT_EXIST;
+  FavoriteFriends_UnlinkAllFavoriteFriendsFromOriginalList(this,controllerIndex);
   return;
 }
 
@@ -2502,24 +2529,25 @@ Online_Friends::FavoriteFriends_SetCrossplayFriendsListDoesNotExist
 // 14266F3F0  FavoriteFriends_SetCrossplayFriendsListExists  (online/online_friends.cpp:1361)
 
 void __thiscall
-Online_Friends::FavoriteFriends_SetCrossplayFriendsListExists(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_SetCrossplayFriendsListExists
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x552,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Com_Printf(0x19,"FavoriteFriends_SetCrossplayFriendsListExists called for controller %d\n");
-  bVar1 = FavoriteFriends_DoesAllListsExist(this,param_1);
-  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[param_1] = EXISTS;
-  bVar2 = FavoriteFriends_DoesAllListsExist(this,param_1);
+  bVar1 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
+  this->m_favoriteFriendCrossplayFriendsListExistenceStatus[controllerIndex] = EXISTS;
+  bVar2 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
   if ((bVar2) && (!bVar1)) {
-    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,param_1);
+    FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,controllerIndex);
   }
   return;
 }
@@ -2527,17 +2555,18 @@ Online_Friends::FavoriteFriends_SetCrossplayFriendsListExists(Online_Friends *th
 
 // 14266CFF0  FavoriteFriends_DoesAllListsExist  (online/online_friends.cpp:1380)
 
-bool __thiscall Online_Friends::FavoriteFriends_DoesAllListsExist(Online_Friends *this,int param_1)
+bool __thiscall
+Online_Friends::FavoriteFriends_DoesAllListsExist(Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x565,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if ((this->m_favoriteFriendPlatformFriendsListExistenceStatus[param_1] == EXISTS) &&
-     (this->m_favoriteFriendCrossplayFriendsListExistenceStatus[param_1] == EXISTS)) {
+  if ((this->m_favoriteFriendPlatformFriendsListExistenceStatus[controllerIndex] == EXISTS) &&
+     (this->m_favoriteFriendCrossplayFriendsListExistenceStatus[controllerIndex] == EXISTS)) {
     return true;
   }
   return false;
@@ -2547,36 +2576,37 @@ bool __thiscall Online_Friends::FavoriteFriends_DoesAllListsExist(Online_Friends
 // 14266C9E0  FavoriteFriends_AddToPlayerData  (online/online_friends.cpp:1388)
 
 bool __thiscall
-Online_Friends::FavoriteFriends_AddToPlayerData(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::FavoriteFriends_AddToPlayerData(Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   XUID local_res18;
   XUID local_res20;
   
-  local_res18.m_id = param_2.m_id;
-  local_res20.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = xuid.m_id;
+  local_res20.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x604,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   bVar1 = FavoriteFriends_IsEnabled(&s_instance);
-  if (((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,param_1), bVar1)) &&
+  if (((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,controllerIndex), bVar1)) &&
      (bVar1 = XUID::IsNull(&local_res20), !bVar1)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5f6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((s_instance.m_favoriteFriendCountTotal[param_1] < 0x10) &&
-       (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res20), !bVar1)) {
-      uVar2 = Online_PlayerData_GetFavoriteFriendsNextFreeSlot(param_1);
+    if ((s_instance.m_favoriteFriendCountTotal[controllerIndex] < 0x10) &&
+       (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res20), !bVar1))
+    {
+      index = Online_PlayerData_GetFavoriteFriendsNextFreeSlot(controllerIndex);
       XUID::ToUint64(&local_res18);
-      if (0xf < uVar2) {
+      if (0xf < index) {
         Com_PrintError(0x19,
                        "FavoriteFriends_AddToPlayerData: could not add user %llu because there is no free slot\n"
                       );
@@ -2584,7 +2614,7 @@ Online_Friends::FavoriteFriends_AddToPlayerData(Online_Friends *this,int param_1
       }
       Com_Printf(0x19,
                  "FavoriteFriends_AddToPlayerData: adding user %llu at index %d in player data\n");
-      Online_PlayerData_SetFavoriteFriends(param_1,local_res18,uVar2);
+      Online_PlayerData_SetFavoriteFriends(controllerIndex,local_res18,index);
       return true;
     }
   }
@@ -2600,15 +2630,15 @@ Online_Friends::FavoriteFriends_AddToPlayerData(Online_Friends *this,int param_1
 
 bool __thiscall
 Online_Friends::FavoriteFriends_AddToListAndFixTheOrderOfUsersInLocalCache
-          (Online_Friends *this,int param_1,XUID param_2)
+          (Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   XUID local_res18;
   XUID local_res20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x588,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2617,28 +2647,29 @@ Online_Friends::FavoriteFriends_AddToListAndFixTheOrderOfUsersInLocalCache
   Com_Printf(0x19,
              "FavoriteFriends_AddToListAndFixTheOrderOfUsersInLocalCache called for controller %d\n"
             );
-  local_res18.m_id = param_2.m_id;
-  local_res20.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = xuid.m_id;
+  local_res20.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x604,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   bVar1 = FavoriteFriends_IsEnabled(&s_instance);
-  if (((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,param_1), bVar1)) &&
+  if (((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,controllerIndex), bVar1)) &&
      (bVar1 = XUID::IsNull(&local_res20), !bVar1)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5f6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((s_instance.m_favoriteFriendCountTotal[param_1] < 0x10) &&
-       (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res20), !bVar1)) {
-      uVar2 = Online_PlayerData_GetFavoriteFriendsNextFreeSlot(param_1);
+    if ((s_instance.m_favoriteFriendCountTotal[controllerIndex] < 0x10) &&
+       (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res20), !bVar1))
+    {
+      index = Online_PlayerData_GetFavoriteFriendsNextFreeSlot(controllerIndex);
       XUID::ToUint64(&local_res18);
-      if (0xf < uVar2) {
+      if (0xf < index) {
         Com_PrintError(0x19,
                        "FavoriteFriends_AddToPlayerData: could not add user %llu because there is no free slot\n"
                       );
@@ -2646,9 +2677,9 @@ Online_Friends::FavoriteFriends_AddToListAndFixTheOrderOfUsersInLocalCache
       }
       Com_Printf(0x19,
                  "FavoriteFriends_AddToPlayerData: adding user %llu at index %d in player data\n");
-      Online_PlayerData_SetFavoriteFriends(param_1,local_res18,uVar2);
-      FavoriteFriends_UpdateLocalCacheFromPlayerData(this,param_1);
-      FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,param_1);
+      Online_PlayerData_SetFavoriteFriends(controllerIndex,local_res18,index);
+      FavoriteFriends_UpdateLocalCacheFromPlayerData(this,controllerIndex);
+      FavoriteFriends_SetTryLinkingUsersWithOriginalList(this,controllerIndex);
       return true;
     }
   }
@@ -2663,30 +2694,31 @@ Online_Friends::FavoriteFriends_AddToListAndFixTheOrderOfUsersInLocalCache
 // 14266E7D0  FavoriteFriends_RemoveFromPlayerData  (online/online_friends.cpp:1431)
 
 bool __thiscall
-Online_Friends::FavoriteFriends_RemoveFromPlayerData(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::FavoriteFriends_RemoveFromPlayerData
+          (Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
-  int iVar2;
-  XUID XVar3;
+  int index;
+  XUID XVar2;
   XUID local_res18;
   XUID local_res20;
   
-  local_res18.m_id = param_2.m_id;
-  local_res20.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = xuid.m_id;
+  local_res20.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x631,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   bVar1 = FavoriteFriends_IsEnabled(&s_instance);
-  if ((((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,param_1), bVar1)) &&
+  if ((((bVar1) && (bVar1 = FavoriteFriends_IsInitialized(&s_instance,controllerIndex), bVar1)) &&
       (bVar1 = XUID::IsNull(&local_res20), !bVar1)) &&
-     (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res20), bVar1)) {
-    iVar2 = Online_PlayerData_GetIndexForXuidInFavoriteFriends(param_1,local_res18);
+     (bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res20), bVar1)) {
+    index = Online_PlayerData_GetIndexForXuidInFavoriteFriends(controllerIndex,local_res18);
     XUID::ToUint64(&local_res18);
-    if (iVar2 < 0) {
+    if (index < 0) {
       Com_PrintError(0x19,
                      "FavoriteFriends_RemoveFromPlayerData: could not remove user %llu because the user does not exist in player data\n"
                     );
@@ -2695,9 +2727,9 @@ Online_Friends::FavoriteFriends_RemoveFromPlayerData(Online_Friends *this,int pa
     Com_Printf(0x19,
                "FavoriteFriends_RemoveFromPlayerData: removing user %llu from index %d in player data\n"
               );
-    XVar3 = XUID::NullXUID();
+    XVar2 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-    Online_PlayerData_SetFavoriteFriends(param_1,(XUID)*XVar3.m_id,iVar2);
+    Online_PlayerData_SetFavoriteFriends(controllerIndex,(XUID)*XVar2.m_id,index);
     return true;
   }
   XUID::ToUint64(&local_res18);
@@ -2712,14 +2744,14 @@ Online_Friends::FavoriteFriends_RemoveFromPlayerData(Online_Friends *this,int pa
 
 bool __thiscall
 Online_Friends::FavoriteFriends_RemoveFromListAndFixTheOrderOfUsersInLocalCache
-          (Online_Friends *this,int param_1,XUID param_2)
+          (Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   int *piVar1;
   bool bVar2;
   uint uVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2728,73 +2760,73 @@ Online_Friends::FavoriteFriends_RemoveFromListAndFixTheOrderOfUsersInLocalCache
   Com_Printf(0x19,
              "FavoriteFriends_RemoveFromListAndFixTheOrderOfUsersInLocalCache called for controller %d\n"
             );
-  bVar2 = FavoriteFriends_RemoveFromPlayerData(this,param_1,param_2);
+  bVar2 = FavoriteFriends_RemoveFromPlayerData(this,controllerIndex,xuid);
   if (bVar2) {
-    FavoriteFriends_UpdateLocalCacheFromPlayerData(this,param_1);
-    piVar1 = this->m_favoriteFriendCountLinked + param_1;
+    FavoriteFriends_UpdateLocalCacheFromPlayerData(this,controllerIndex);
+    piVar1 = this->m_favoriteFriendCountLinked + controllerIndex;
     *piVar1 = 0;
-    bVar2 = this->m_favoriteFriends[param_1][0].m_friendType != NONE;
+    bVar2 = this->m_favoriteFriends[controllerIndex][0].m_friendType != NONE;
     if (bVar2) {
       *piVar1 = 1;
     }
     uVar3 = (uint)bVar2;
-    if (this->m_favoriteFriends[param_1][1].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][1].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][2].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][2].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][3].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][3].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][4].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][4].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][5].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][5].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][6].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][6].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][7].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][7].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][8].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][8].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][9].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][9].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][10].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][10].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][0xb].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xb].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][0xc].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xc].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][0xd].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xd].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][0xe].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xe].m_friendType != NONE) {
       uVar3 = uVar3 + 1;
       *piVar1 = uVar3;
     }
-    if (this->m_favoriteFriends[param_1][0xf].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xf].m_friendType != NONE) {
       *piVar1 = uVar3 + 1;
     }
     return true;
@@ -2806,7 +2838,8 @@ Online_Friends::FavoriteFriends_RemoveFromListAndFixTheOrderOfUsersInLocalCache
 // 14266E9A0  FavoriteFriends_RemoveUsersNotLinkedToOriginalList  (online/online_friends.cpp:1483)
 
 void __thiscall
-Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -2816,7 +2849,7 @@ Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friend
   bool bVar4;
   
   bVar4 = false;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5d0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2824,7 +2857,7 @@ Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friend
   }
   Com_Printf(0x19,"FavoriteFriends_RemoveUsersNotLinkedToOriginalList called for controller %d\n");
   iVar3 = 0;
-  this_00 = this->m_favoriteFriends[param_1];
+  this_00 = this->m_favoriteFriends[controllerIndex];
   do {
     bVar1 = XUID::IsValid(&this_00->m_xuid);
     if ((bVar1) && (this_00->m_friendType == NONE)) {
@@ -2833,7 +2866,7 @@ Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friend
                  "FavoriteFriends_RemoveUsersNotLinkedToOriginalList %llu exists at index %d but is not linked, removing\n"
                 );
       FavoriteFriends_RemoveFromPlayerData
-                (this,param_1,(XUID)(((FavoriteFriend *)&this_00->m_xuid)->m_xuid).m_id);
+                (this,controllerIndex,(XUID)(((FavoriteFriend *)&this_00->m_xuid)->m_xuid).m_id);
       bVar4 = true;
     }
     iVar3 = iVar3 + 1;
@@ -2843,71 +2876,71 @@ Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friend
     Com_Printf(0x19,
                "FavoriteFriends_RemoveUsersNotLinkedToOriginalList, users were removed, so calling FavoriteFriends_UpdateLocalCacheFromPlayerData\n"
               );
-    FavoriteFriends_UpdateLocalCacheFromPlayerData(this,param_1);
-    this->m_favoriteFriendCountLinked[param_1] = 0;
-    bVar4 = this->m_favoriteFriends[param_1][0].m_friendType != NONE;
+    FavoriteFriends_UpdateLocalCacheFromPlayerData(this,controllerIndex);
+    this->m_favoriteFriendCountLinked[controllerIndex] = 0;
+    bVar4 = this->m_favoriteFriends[controllerIndex][0].m_friendType != NONE;
     if (bVar4) {
-      this->m_favoriteFriendCountLinked[param_1] = 1;
+      this->m_favoriteFriendCountLinked[controllerIndex] = 1;
     }
     uVar2 = (uint)bVar4;
-    if (this->m_favoriteFriends[param_1][1].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][1].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][2].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][2].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][3].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][3].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][4].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][4].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][5].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][5].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][6].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][6].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][7].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][7].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][8].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][8].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][9].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][9].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][10].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][10].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][0xb].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xb].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][0xc].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xc].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][0xd].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xd].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][0xe].m_friendType != NONE) {
+    if (this->m_favoriteFriends[controllerIndex][0xe].m_friendType != NONE) {
       uVar2 = uVar2 + 1;
-      this->m_favoriteFriendCountLinked[param_1] = uVar2;
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2;
     }
-    if (this->m_favoriteFriends[param_1][0xf].m_friendType != NONE) {
-      this->m_favoriteFriendCountLinked[param_1] = uVar2 + 1;
+    if (this->m_favoriteFriends[controllerIndex][0xf].m_friendType != NONE) {
+      this->m_favoriteFriendCountLinked[controllerIndex] = uVar2 + 1;
     }
   }
   Com_Printf(0x19,
@@ -2919,32 +2952,33 @@ Online_Friends::FavoriteFriends_RemoveUsersNotLinkedToOriginalList(Online_Friend
 
 // 14266D660  FavoriteFriends_GetTotalFriendCount  (online/online_friends.cpp:1525)
 
-int __thiscall Online_Friends::FavoriteFriends_GetTotalFriendCount(Online_Friends *this,int param_1)
+int __thiscall
+Online_Friends::FavoriteFriends_GetTotalFriendCount(Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5f6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_favoriteFriendCountTotal[param_1];
+  return this->m_favoriteFriendCountTotal[controllerIndex];
 }
 
 
 // 14266D4B0  FavoriteFriends_GetLinkedFriendCount  (online/online_friends.cpp:1532)
 
 int __thiscall
-Online_Friends::FavoriteFriends_GetLinkedFriendCount(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_GetLinkedFriendCount(Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x5fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_favoriteFriendCountLinked[param_1];
+  return this->m_favoriteFriendCountLinked[controllerIndex];
 }
 
 
@@ -2952,14 +2986,15 @@ Online_Friends::FavoriteFriends_GetLinkedFriendCount(Online_Friends *this,int pa
 
 bool __thiscall
 Online_Friends::FavoriteFriends_CanUserBeAddedToList
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   XUID local_res18;
   
-  local_res18.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x604,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2967,25 +3002,25 @@ Online_Friends::FavoriteFriends_CanUserBeAddedToList
   }
   bVar1 = FavoriteFriends_IsEnabled(this);
   if (bVar1) {
-    bVar1 = FavoriteFriends_IsInitialized(this,param_1);
+    bVar1 = FavoriteFriends_IsInitialized(this,controllerIndex);
     if (bVar1) {
       bVar1 = XUID::IsNull(&local_res18);
       if (bVar1) {
-        *param_3 = "ONLINE/FAVORITE_FRIEND_ADD_FAIL_NO_XUID";
+        *errorString = "ONLINE/FAVORITE_FRIEND_ADD_FAIL_NO_XUID";
         bVar1 = false;
       }
       else {
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",
                              0x5f6,ASSERT_TYPE_ASSERT,
                              "(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                              "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
         }
-        if (this->m_favoriteFriendCountTotal[param_1] < 0x10) {
-          bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res18);
+        if (this->m_favoriteFriendCountTotal[controllerIndex] < 0x10) {
+          bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res18);
           if (bVar1) {
-            *param_3 = "ONLINE/FAVORITE_FRIEND_EXISTS";
+            *errorString = "ONLINE/FAVORITE_FRIEND_EXISTS";
             bVar1 = false;
           }
           else {
@@ -2993,19 +3028,19 @@ Online_Friends::FavoriteFriends_CanUserBeAddedToList
           }
         }
         else {
-          *param_3 = "ONLINE/FAVORITE_FRIEND_LIST_FULL";
+          *errorString = "ONLINE/FAVORITE_FRIEND_LIST_FULL";
           bVar1 = false;
         }
       }
     }
     else {
-      *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
+      *errorString = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
       bVar1 = false;
     }
   }
   else {
-    *param_3 = "";
-    *param_4 = "Favorite Friends Feature disabled";
+    *errorString = "";
+    *devErrorString = "Favorite Friends Feature disabled";
     bVar1 = false;
   }
   return bVar1;
@@ -3016,14 +3051,15 @@ Online_Friends::FavoriteFriends_CanUserBeAddedToList
 
 bool __thiscall
 Online_Friends::FavoriteFriends_CanUserBeRemovedFromList
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18[0].m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x631,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -3031,23 +3067,23 @@ Online_Friends::FavoriteFriends_CanUserBeRemovedFromList
   }
   bVar1 = FavoriteFriends_IsEnabled(this);
   if (!bVar1) {
-    *param_3 = "";
-    *param_4 = "Favorite Friends Feature disabled";
+    *errorString = "";
+    *devErrorString = "Favorite Friends Feature disabled";
     return false;
   }
-  bVar1 = FavoriteFriends_IsInitialized(this,param_1);
+  bVar1 = FavoriteFriends_IsInitialized(this,controllerIndex);
   if (!bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
     return false;
   }
   bVar1 = XUID::IsNull(local_res18);
   if (bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_REMOVE_FAIL_NO_XUID";
+    *errorString = "ONLINE/FAVORITE_FRIEND_REMOVE_FAIL_NO_XUID";
     return false;
   }
-  bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res18[0]);
+  bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res18[0]);
   if (!bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_DOES_NOT_EXIST";
+    *errorString = "ONLINE/FAVORITE_FRIEND_DOES_NOT_EXIST";
     return false;
   }
   return true;
@@ -3057,18 +3093,19 @@ Online_Friends::FavoriteFriends_CanUserBeRemovedFromList
 // 14266E430  FavoriteFriends_IsUserAddedToList  (online/online_friends.cpp:1622)
 
 bool __thiscall
-Online_Friends::FavoriteFriends_IsUserAddedToList(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::FavoriteFriends_IsUserAddedToList
+          (Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   int iVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x657,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = FavoriteFriends_GetUserIndexFromXuid(this,param_1,param_2);
+  iVar1 = FavoriteFriends_GetUserIndexFromXuid(this,controllerIndex,xuid);
   return -1 < iVar1;
 }
 
@@ -3077,14 +3114,15 @@ Online_Friends::FavoriteFriends_IsUserAddedToList(Online_Friends *this,int param
 
 bool __thiscall
 Online_Friends::FavoriteFriends_FavoriteFriendsViewProfileButtonDisabled
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   bool bVar1;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18[0].m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x664,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -3092,28 +3130,28 @@ Online_Friends::FavoriteFriends_FavoriteFriendsViewProfileButtonDisabled
   }
   bVar1 = FavoriteFriends_IsEnabled(this);
   if (!bVar1) {
-    *param_3 = "";
-    *param_4 = "Favorite Friends Feature disabled";
+    *errorString = "";
+    *devErrorString = "Favorite Friends Feature disabled";
     return true;
   }
-  bVar1 = FavoriteFriends_IsInitialized(this,param_1);
+  bVar1 = FavoriteFriends_IsInitialized(this,controllerIndex);
   if (!bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_INITIALIZED";
     return true;
   }
-  bVar1 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,param_1);
+  bVar1 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,controllerIndex);
   if (!bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
     return true;
   }
   bVar1 = XUID::IsNull(local_res18);
   if (bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_REMOVE_FAIL_NO_XUID";
+    *errorString = "ONLINE/FAVORITE_FRIEND_REMOVE_FAIL_NO_XUID";
     return true;
   }
-  bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,param_1,local_res18[0]);
+  bVar1 = FavoriteFriends_IsUserAddedToList(&s_instance,controllerIndex,local_res18[0]);
   if (!bVar1) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_DOES_NOT_EXIST";
+    *errorString = "ONLINE/FAVORITE_FRIEND_DOES_NOT_EXIST";
     return true;
   }
   return false;
@@ -3123,15 +3161,16 @@ Online_Friends::FavoriteFriends_FavoriteFriendsViewProfileButtonDisabled
 // 14266DB10  FavoriteFriends_GetUserIndexFromXuid  (online/online_friends.cpp:1678)
 
 int __thiscall
-Online_Friends::FavoriteFriends_GetUserIndexFromXuid(Online_Friends *this,int param_1,XUID param_2)
+Online_Friends::FavoriteFriends_GetUserIndexFromXuid
+          (Online_Friends *this,int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
   int iVar2;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18[0].m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x68f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -3139,7 +3178,7 @@ Online_Friends::FavoriteFriends_GetUserIndexFromXuid(Online_Friends *this,int pa
   }
   iVar2 = 0;
   do {
-    bVar1 = XUID::operator==(&this->m_favoriteFriends[param_1][iVar2].m_xuid,local_res18);
+    bVar1 = XUID::operator==(&this->m_favoriteFriends[controllerIndex][iVar2].m_xuid,local_res18);
     if (bVar1) {
       return iVar2;
     }
@@ -3152,16 +3191,16 @@ Online_Friends::FavoriteFriends_GetUserIndexFromXuid(Online_Friends *this,int pa
 // 14266D430  FavoriteFriends_GetFriendsList  (online/online_friends.cpp:1694)
 
 FavoriteFriend * __thiscall
-Online_Friends::FavoriteFriends_GetFriendsList(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_GetFriendsList(Online_Friends *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x69f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_favoriteFriends[param_1];
+  return this->m_favoriteFriends[controllerIndex];
 }
 
 
@@ -3170,7 +3209,7 @@ Online_Friends::FavoriteFriends_GetFriendsList(Online_Friends *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __thiscall
-Online_Friends::FavoriteFriends_GetOnlineFriendCount(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_GetOnlineFriendCount(Online_Friends *this,int controllerIndex)
 
 {
   int iVar1;
@@ -3185,26 +3224,26 @@ Online_Friends::FavoriteFriends_GetOnlineFriendCount(Online_Friends *this,int pa
   int *piVar8;
   
   iVar6 = 0;
-  bVar3 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,param_1);
+  bVar3 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,controllerIndex);
   if (bVar3) {
     lVar7 = 0x10;
-    piVar8 = &this->m_favoriteFriends[param_1][0].m_indexInOriginalList;
-    this_01 = this->m_favoriteFriends[param_1];
+    piVar8 = &this->m_favoriteFriends[controllerIndex][0].m_indexInOriginalList;
+    this_01 = this->m_favoriteFriends[controllerIndex];
     do {
       bVar3 = XUID::IsValid(&this_01->m_xuid);
       iVar2 = iVar6;
       if (bVar3) {
         if (piVar8[-1] == PLATFORM_FRIEND) {
           iVar1 = *piVar8;
-          LVar5 = CL_Mgr_GetClientFromController(param_1);
+          LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
           iVar2 = iVar6 + 1;
           if (this->m_friendClientListGlobal[(int)LVar5].status[iVar1] != FRIEND_STATUS_PRESENT) {
             iVar2 = iVar6;
           }
         }
         else if (piVar8[-1] == CROSSPLAY_FRIEND) {
-          this_00 = Social_GetPresence(param_1,(XUID)(((FavoriteFriend *)&this_01->m_xuid)->m_xuid).
-                                                     m_id);
+          this_00 = Social_GetPresence(controllerIndex,
+                                       (XUID)(((FavoriteFriend *)&this_01->m_xuid)->m_xuid).m_id);
           PVar4 = SocialPresence::GetPlatform(this_00);
           if ((this_00 != (SocialPresence *)0x0) && (PVar4 != PRESENCE_PLATFORM_NONE)) {
             iVar2 = iVar6 + 1;
@@ -3224,12 +3263,13 @@ Online_Friends::FavoriteFriends_GetOnlineFriendCount(Online_Friends *this,int pa
 // 14266CC00  FavoriteFriends_CanFavoriteFriendsBeAccessed  (online/online_friends.cpp:1741)
 
 bool __thiscall
-Online_Friends::FavoriteFriends_CanFavoriteFriendsBeAccessed(Online_Friends *this,int param_1)
+Online_Friends::FavoriteFriends_CanFavoriteFriendsBeAccessed
+          (Online_Friends *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x6ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -3237,11 +3277,11 @@ Online_Friends::FavoriteFriends_CanFavoriteFriendsBeAccessed(Online_Friends *thi
   }
   bVar1 = FavoriteFriends_IsEnabled(this);
   if (bVar1) {
-    bVar1 = FavoriteFriends_IsInitialized(this,param_1);
+    bVar1 = FavoriteFriends_IsInitialized(this,controllerIndex);
     if (bVar1) {
-      bVar1 = FavoriteFriends_DoesAllListsExist(this,param_1);
+      bVar1 = FavoriteFriends_DoesAllListsExist(this,controllerIndex);
       if (bVar1) {
-        bVar1 = FavoriteFriends_ShouldTryLinkingUsersWithOriginalList(this,param_1);
+        bVar1 = FavoriteFriends_ShouldTryLinkingUsersWithOriginalList(this,controllerIndex);
         if (!bVar1) {
           return true;
         }
@@ -3258,65 +3298,66 @@ Online_Friends::FavoriteFriends_CanFavoriteFriendsBeAccessed(Online_Friends *thi
 
 bool __thiscall
 Online_Friends::FavoriteFriends_GetUserDetailsForUI
-          (Online_Friends *this,int param_1,int param_2,FavoriteFriendDetailsForUI *param_3)
+          (Online_Friends *this,int controllerIndex,int favoriteFriendIndex,
+          FavoriteFriendDetailsForUI *detailsForUI)
 
 {
   FavoriteFriendType FVar1;
   int iVar2;
   uint uVar3;
-  XUID XVar4;
-  bool bVar5;
-  PresencePlatform PVar6;
-  LocalClientNum_t LVar7;
+  XUID xuid;
+  bool bVar4;
+  PresencePlatform PVar5;
+  LocalClientNum_t LVar6;
   SocialPresence *this_00;
-  ulong64 uVar8;
-  char *pcVar9;
-  FavoriteFriend *pFVar10;
+  ulong64 uVar7;
+  char *playerName;
+  FavoriteFriend *xuid_00;
   DWFriend *local_res8;
   uint local_res10 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x6eb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar5 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,param_1);
-  if (bVar5) {
-    FVar1 = this->m_favoriteFriends[param_1][param_2].m_friendType;
+  bVar4 = FavoriteFriends_CanFavoriteFriendsBeAccessed(this,controllerIndex);
+  if (bVar4) {
+    FVar1 = this->m_favoriteFriends[controllerIndex][favoriteFriendIndex].m_friendType;
     if (FVar1 == PLATFORM_FRIEND) {
-      LVar7 = CL_Mgr_GetClientFromController(param_1);
-      iVar2 = this->m_favoriteFriends[param_1][param_2].m_indexInOriginalList;
-      pFVar10 = this->m_favoriteFriends[param_1] + param_2;
-      XUID::operator=(&param_3->xuid,&pFVar10->m_xuid);
-      bVar5 = XUID::operator==(this->m_friendClientListGlobal[(int)LVar7].friends + iVar2,
-                               &pFVar10->m_xuid);
-      if (!bVar5) {
+      LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
+      iVar2 = this->m_favoriteFriends[controllerIndex][favoriteFriendIndex].m_indexInOriginalList;
+      xuid_00 = this->m_favoriteFriends[controllerIndex] + favoriteFriendIndex;
+      XUID::operator=(&detailsForUI->xuid,&xuid_00->m_xuid);
+      bVar4 = XUID::operator==(this->m_friendClientListGlobal[(int)LVar6].friends + iVar2,
+                               &xuid_00->m_xuid);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x6f8,
                            ASSERT_TYPE_ASSERT,
                            "(friendsList->friends[indexInPlatformFriendsList] == favoriteFriendsList[favoriteFriendIndex].m_xuid)"
                            ,"%s");
       }
-      uVar8 = this->m_friendClientListGlobal[(int)LVar7].friendPlatformIds[iVar2];
-      XVar4.m_id = (param_3->xuid).m_id;
-      param_3->friendPlatformId = uVar8;
+      uVar7 = this->m_friendClientListGlobal[(int)LVar6].friendPlatformIds[iVar2];
+      xuid.m_id = (detailsForUI->xuid).m_id;
+      detailsForUI->friendPlatformId = uVar7;
       GetFriendsDetailsForUI
-                (&s_instance,param_1,XVar4,uVar8,param_3->presence,param_3->gamerTag,
-                 &param_3->isSessionPrivate);
-      PVar6 = Social_GetPresencePlatform();
-      param_3->presencePlatform = PVar6;
-      param_3->isOnline = false;
-      if (this->m_friendClientListGlobal[(int)LVar7].status[iVar2] - FRIEND_STATUS_ONLINE < 4) {
-        param_3->isOnline = true;
+                (&s_instance,controllerIndex,xuid,uVar7,detailsForUI->presence,
+                 detailsForUI->gamerTag,&detailsForUI->isSessionPrivate);
+      PVar5 = Social_GetPresencePlatform();
+      detailsForUI->presencePlatform = PVar5;
+      detailsForUI->isOnline = false;
+      if (this->m_friendClientListGlobal[(int)LVar6].status[iVar2] - FRIEND_STATUS_ONLINE < 4) {
+        detailsForUI->isOnline = true;
         return true;
       }
     }
     else {
       if (FVar1 != CROSSPLAY_FRIEND) goto LAB_14266d9c6;
       local_res10[0] = 0;
-      uVar3 = this->m_favoriteFriends[param_1][param_2].m_indexInOriginalList;
-      Crossplay_GetFriends(&s_instance,param_1,&local_res8,local_res10);
+      uVar3 = this->m_favoriteFriends[controllerIndex][favoriteFriendIndex].m_indexInOriginalList;
+      Crossplay_GetFriends(&s_instance,controllerIndex,&local_res8,local_res10);
       if (local_res10[0] <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x710,
@@ -3326,38 +3367,39 @@ Online_Friends::FavoriteFriends_GetUserDetailsForUI
                            "indexInCrossplayFriendsList doesn\'t index crossplayFriendsCount\n\t%i not in [0, %i)"
                           );
       }
-      XUID::operator=(&param_3->xuid,&local_res8[(int)uVar3].xuid);
-      Com_TruncatePlayerName(local_res8[(int)uVar3].name,param_3->gamerTag,0x24);
-      this_00 = Social_GetPresence(param_1,(XUID)(param_3->xuid).m_id);
+      XUID::operator=(&detailsForUI->xuid,&local_res8[(int)uVar3].xuid);
+      Com_TruncatePlayerName(local_res8[(int)uVar3].name,detailsForUI->gamerTag,0x24);
+      this_00 = Social_GetPresence(controllerIndex,(XUID)(detailsForUI->xuid).m_id);
       if (this_00 != (SocialPresence *)0x0) {
         Social_FormatPresenceStatus
                   ((int)this_00->m_context,(int)this_00->m_mapIndex,(int)this_00->m_gametype,
-                   PRESENCE_PLATFORM_NONE,param_3->presence,0x80);
-        PVar6 = SocialPresence::GetPlatform(this_00);
-        param_3->presencePlatform = PVar6;
-        uVar8 = SocialPresence::GetPlatformId(this_00);
-        param_3->friendPlatformId = uVar8;
-        param_3->isOnline = false;
-        if (param_3->presencePlatform != PRESENCE_PLATFORM_NONE) {
-          param_3->isOnline = true;
+                   PRESENCE_PLATFORM_NONE,detailsForUI->presence,0x80);
+        PVar5 = SocialPresence::GetPlatform(this_00);
+        detailsForUI->presencePlatform = PVar5;
+        uVar7 = SocialPresence::GetPlatformId(this_00);
+        detailsForUI->friendPlatformId = uVar7;
+        detailsForUI->isOnline = false;
+        if (detailsForUI->presencePlatform != PRESENCE_PLATFORM_NONE) {
+          detailsForUI->isOnline = true;
         }
       }
     }
-    bVar5 = true;
+    bVar4 = true;
   }
   else {
 LAB_14266d9c6:
-    XUID::operator=(&param_3->xuid,&this->m_favoriteFriends[param_1][param_2].m_xuid);
-    param_3->friendPlatformId = 0;
-    Com_sprintf<128>(&param_3->presence,"");
-    pcVar9 = SEH_SafeTranslateString("ONLINE/FAVORITE_FRIEND_NOT_LINKED");
-    Com_TruncatePlayerName(pcVar9,param_3->gamerTag,0x24);
-    bVar5 = false;
-    param_3->isSessionPrivate = true;
-    param_3->presencePlatform = PRESENCE_PLATFORM_NONE;
-    param_3->isOnline = false;
+    XUID::operator=(&detailsForUI->xuid,
+                    &this->m_favoriteFriends[controllerIndex][favoriteFriendIndex].m_xuid);
+    detailsForUI->friendPlatformId = 0;
+    Com_sprintf<128>(&detailsForUI->presence,"");
+    playerName = SEH_SafeTranslateString("ONLINE/FAVORITE_FRIEND_NOT_LINKED");
+    Com_TruncatePlayerName(playerName,detailsForUI->gamerTag,0x24);
+    bVar4 = false;
+    detailsForUI->isSessionPrivate = true;
+    detailsForUI->presencePlatform = PRESENCE_PLATFORM_NONE;
+    detailsForUI->isOnline = false;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -3367,99 +3409,102 @@ LAB_14266d9c6:
 
 bool __thiscall
 Online_Friends::FavoriteFriends_IsFriendsInvitable
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   FavoriteFriendType FVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  uint uVar6;
-  FriendStatus FVar7;
-  char *pcVar8;
+  ulong64 platformId;
+  bool bVar2;
+  int iVar3;
+  LocalClientNum_t LVar4;
+  uint friendIndex;
+  FriendStatus FVar5;
+  char *pcVar6;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x733,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar4 = FavoriteFriends_GetUserIndexFromXuid(this,param_1,param_2);
-  if (iVar4 < 0) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
-    *param_4 = "Favorite friend not linked to original list";
+  iVar3 = FavoriteFriends_GetUserIndexFromXuid(this,controllerIndex,xuid);
+  if (iVar3 < 0) {
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
+    *devErrorString = "Favorite friend not linked to original list";
     return false;
   }
-  FVar1 = this->m_favoriteFriends[param_1][iVar4].m_friendType;
+  FVar1 = this->m_favoriteFriends[controllerIndex][iVar3].m_friendType;
   if (FVar1 == PLATFORM_FRIEND) {
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    iVar4 = this->m_favoriteFriends[param_1][iVar4].m_indexInOriginalList;
-    bVar3 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,param_3,param_4,true);
-    if (bVar3) {
-      uVar2 = this->m_friendClientListGlobal[(int)LVar5].friendPlatformIds[iVar4];
-      if (param_3 == (char **)0x0) {
+    LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+    iVar3 = this->m_favoriteFriends[controllerIndex][iVar3].m_indexInOriginalList;
+    bVar2 = Live_HasOnlineServicesAndRequirementsToInvite
+                      (controllerIndex,errorString,devErrorString,true);
+    if (bVar2) {
+      platformId = this->m_friendClientListGlobal[(int)LVar4].friendPlatformIds[iVar3];
+      if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb5,
                            ASSERT_TYPE_ASSERT,"(errorString)","%s");
       }
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb7,
                            ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
       }
-      bVar3 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,param_3,param_4,true);
-      if (!bVar3) {
+      bVar2 = Live_HasOnlineServicesAndRequirementsToInvite
+                        (controllerIndex,errorString,devErrorString,true);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb8,
                            ASSERT_TYPE_ASSERT,
                            "(Live_HasOnlineServicesAndRequirementsToInvite( localControllerIndex, errorString, devErrorString, true ))"
                            ,"%s");
       }
-      bVar3 = Live_IsInGamemodeToInvite(param_3,param_4);
-      if (!bVar3) {
+      bVar2 = Live_IsInGamemodeToInvite(errorString,devErrorString);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xb9,
                            ASSERT_TYPE_ASSERT,
                            "(Live_IsInGamemodeToInvite( errorString, devErrorString ))","%s");
       }
-      LVar5 = CL_Mgr_GetClientFromController(param_1);
-      if (uVar2 == 0) {
-        pcVar8 = "ONLINE/CANT_INVITE_NO_PRESENCE";
+      LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+      if (platformId == 0) {
+        pcVar6 = "ONLINE/CANT_INVITE_NO_PRESENCE";
       }
       else {
-        uVar6 = FindIndexByPlatformId(&s_instance,param_1,uVar2);
-        if (uVar6 == 0xffffffff) {
-          pcVar8 = "ONLINE/INVALID_FRIEND_INDEX";
+        friendIndex = FindIndexByPlatformId(&s_instance,controllerIndex,platformId);
+        if (friendIndex == 0xffffffff) {
+          pcVar6 = "ONLINE/INVALID_FRIEND_INDEX";
         }
         else {
-          if (s_instance.m_friendClientListGlobal[(int)LVar5].count <= uVar6) {
+          if (s_instance.m_friendClientListGlobal[(int)LVar4].count <= friendIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",
                                0xcb,ASSERT_TYPE_ASSERT,
                                "(unsigned)( friendIndex ) < (unsigned)( fl->count )",
                                "friendIndex doesn\'t index fl->count\n\t%i not in [0, %i)");
           }
-          FVar7 = GetStatus(&s_instance,param_1,uVar6);
-          if (FVar7 != FRIEND_STATUS_OFFLINE) {
+          FVar5 = GetStatus(&s_instance,controllerIndex,friendIndex);
+          if (FVar5 != FRIEND_STATUS_OFFLINE) {
             return true;
           }
-          pcVar8 = "MENU/FRIEND_OFFLINE";
+          pcVar6 = "MENU/FRIEND_OFFLINE";
         }
       }
-      *param_3 = pcVar8;
+      *errorString = pcVar6;
     }
-    bVar3 = false;
+    bVar2 = false;
   }
   else if (FVar1 == CROSSPLAY_FRIEND) {
-    bVar3 = Crossplay_FriendInvitable(&s_instance,param_1,param_2,param_3,param_4);
+    bVar2 = Crossplay_FriendInvitable(&s_instance,controllerIndex,xuid,errorString,devErrorString);
   }
   else {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
-    *param_4 = "Favorite friend\'s friend type is not set";
-    bVar3 = false;
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
+    *devErrorString = "Favorite friend\'s friend type is not set";
+    bVar2 = false;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -3470,91 +3515,92 @@ Online_Friends::FavoriteFriends_IsFriendsInvitable
 
 bool __thiscall
 Online_Friends::FavoriteFriends_IsFriendsJoinable
-          (Online_Friends *this,int param_1,XUID param_2,char **param_3,char **param_4)
+          (Online_Friends *this,int controllerIndex,XUID xuid,char **errorString,
+          char **devErrorString)
 
 {
   FavoriteFriendType FVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  FriendStatus FVar6;
+  ulong64 platformId;
+  bool bVar2;
+  int iVar3;
+  LocalClientNum_t LVar4;
+  FriendStatus FVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0x762,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar4 = FavoriteFriends_GetUserIndexFromXuid(this,param_1,param_2);
-  if (iVar4 < 0) {
-    *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
-    *param_4 = "Favorite friend not linked to original list";
+  iVar3 = FavoriteFriends_GetUserIndexFromXuid(this,controllerIndex,xuid);
+  if (iVar3 < 0) {
+    *errorString = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
+    *devErrorString = "Favorite friend not linked to original list";
     return false;
   }
-  FVar1 = this->m_favoriteFriends[param_1][iVar4].m_friendType;
+  FVar1 = this->m_favoriteFriends[controllerIndex][iVar3].m_friendType;
   if (FVar1 != PLATFORM_FRIEND) {
     if (FVar1 != CROSSPLAY_FRIEND) {
-      *param_3 = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
-      *param_4 = "Favorite friend\'s friend type is not set";
+      *errorString = "ONLINE/FAVORITE_FRIEND_NOT_LINKED";
+      *devErrorString = "Favorite friend\'s friend type is not set";
       return false;
     }
-    bVar3 = Crossplay_FriendJoinable(&s_instance,param_1,param_2,param_3,param_4);
-    return bVar3;
+    bVar2 = Crossplay_FriendJoinable(&s_instance,controllerIndex,xuid,errorString,devErrorString);
+    return bVar2;
   }
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  uVar2 = this->m_friendClientListGlobal[(int)LVar5].friendPlatformIds
-          [this->m_favoriteFriends[param_1][iVar4].m_indexInOriginalList];
-  if (7 < (uint)param_1) {
+  LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+  platformId = this->m_friendClientListGlobal[(int)LVar4].friendPlatformIds
+               [this->m_favoriteFriends[controllerIndex][iVar3].m_indexInOriginalList];
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(IsControllerValid( localControllerIndex ))","%s");
   }
-  bVar3 = Live_HasOnlineServicesAndRequirementsToJoin(param_1,param_3,param_4);
-  if (!bVar3) {
+  bVar2 = Live_HasOnlineServicesAndRequirementsToJoin(controllerIndex,errorString,devErrorString);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,
                        "(Live_HasOnlineServicesAndRequirementsToJoin( localControllerIndex, errorString, devErrorString ))"
                        ,"%s");
   }
-  if (param_3 == (char **)0x0) {
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_friends.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  if (uVar2 != 0) {
-    iVar4 = FindIndexByPlatformId(&s_instance,param_1,uVar2);
-    if (iVar4 == -1) {
-      *param_3 = "ONLINE/INVALID_FRIEND_INDEX";
+  if (platformId != 0) {
+    iVar3 = FindIndexByPlatformId(&s_instance,controllerIndex,platformId);
+    if (iVar3 == -1) {
+      *errorString = "ONLINE/INVALID_FRIEND_INDEX";
       return false;
     }
-    FVar6 = GetStatus(&s_instance,param_1,iVar4);
-    if (FVar6 == FRIEND_STATUS_REQUEST_PENDING) {
-      *param_3 = "MENU/FRIEND_STILL_PENDING";
+    FVar5 = GetStatus(&s_instance,controllerIndex,iVar3);
+    if (FVar5 == FRIEND_STATUS_REQUEST_PENDING) {
+      *errorString = "MENU/FRIEND_STILL_PENDING";
       return false;
     }
-    if (FVar6 == FRIEND_STATUS_REQUEST_RECEIVED) {
-      *param_3 = "MENU/FRIEND_NOT_CONFIRMED";
+    if (FVar5 == FRIEND_STATUS_REQUEST_RECEIVED) {
+      *errorString = "MENU/FRIEND_NOT_CONFIRMED";
       return false;
     }
-    if (FVar6 == FRIEND_STATUS_PRESENT) {
-      bVar3 = GetIsSameTitleID(&s_instance,param_1,iVar4,param_3);
-      if (!bVar3) {
+    if (FVar5 == FRIEND_STATUS_PRESENT) {
+      bVar2 = GetIsSameTitleID(&s_instance,controllerIndex,iVar3,errorString);
+      if (!bVar2) {
         return false;
       }
-      bVar3 = GetIsSessionValid(&s_instance,param_1,iVar4,param_3);
-      return bVar3;
+      bVar2 = GetIsSessionValid(&s_instance,controllerIndex,iVar3,errorString);
+      return bVar2;
     }
   }
-  *param_3 = "LUA_MENU/FRIEND_NOT_IN_GAME";
+  *errorString = "LUA_MENU/FRIEND_NOT_IN_GAME";
   return false;
 }
 
 
 // 14266BE00  RegisterLuaFunctions  (online/online_friends.cpp:1933)
 
-void __thiscall Online_Friends::RegisterLuaFunctions(Online_Friends *this,lua_State *param_1)
+void __thiscall Online_Friends::RegisterLuaFunctions(Online_Friends *this,lua_State *luaVM)
 
 {
   return;
@@ -3682,24 +3728,24 @@ void * __thiscall tFriendSession::_scalar_deleting_destructor_(tFriendSession *t
   void *pvVar4;
   longlong *plVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
-  uVar8 = *(ulonglong *)&(this->handleId).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->handleId).field_0x18;
+  if (7 < uVar7) {
     pvVar4 = *(void **)&this->handleId;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar4;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar4;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->handleId).field_0x18 = 7;
   *(undefined8 *)&(this->handleId).field_0x10 = 0;

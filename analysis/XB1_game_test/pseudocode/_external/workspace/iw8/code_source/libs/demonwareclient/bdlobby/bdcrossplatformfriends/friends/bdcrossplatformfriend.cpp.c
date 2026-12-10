@@ -15,10 +15,10 @@ bdCrossPlatformFriend::bdCrossPlatformFriend(bdCrossPlatformFriend *this)
 // 1435CB3E0  bdCrossPlatformFriend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdcrossplatformfriend.cpp:22)
 
 bdCrossPlatformFriend * __thiscall
-bdCrossPlatformFriend::bdCrossPlatformFriend(bdCrossPlatformFriend *this,bdUserDetails *param_1)
+bdCrossPlatformFriend::bdCrossPlatformFriend(bdCrossPlatformFriend *this,bdUserDetails *userDetails)
 
 {
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
   bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence);
   return this;
 }
@@ -28,11 +28,11 @@ bdCrossPlatformFriend::bdCrossPlatformFriend(bdCrossPlatformFriend *this,bdUserD
 
 bdCrossPlatformFriend * __thiscall
 bdCrossPlatformFriend::bdCrossPlatformFriend
-          (bdCrossPlatformFriend *this,bdUserDetails *param_1,bdUserPresenceInfo *param_2)
+          (bdCrossPlatformFriend *this,bdUserDetails *userDetails,bdUserPresenceInfo *presence)
 
 {
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,param_2);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
+  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,presence);
   return this;
 }
 
@@ -40,10 +40,10 @@ bdCrossPlatformFriend::bdCrossPlatformFriend
 // 1435CB540  setPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdcrossplatformfriend.cpp:32)
 
 void __thiscall
-bdCrossPlatformFriend::setPresence(bdCrossPlatformFriend *this,bdUserPresenceInfo *param_1)
+bdCrossPlatformFriend::setPresence(bdCrossPlatformFriend *this,bdUserPresenceInfo *presence)
 
 {
-  bdUserPresenceInfo::operator=(&this->m_presence,param_1);
+  bdUserPresenceInfo::operator=(&this->m_presence,presence);
   return;
 }
 
@@ -51,14 +51,14 @@ bdCrossPlatformFriend::setPresence(bdCrossPlatformFriend *this,bdUserPresenceInf
 // 1435CB550  setUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdcrossplatformfriend.cpp:37)
 
 void __thiscall
-bdCrossPlatformFriend::setUserDetails(bdCrossPlatformFriend *this,bdUserDetails *param_1)
+bdCrossPlatformFriend::setUserDetails(bdCrossPlatformFriend *this,bdUserDetails *userDetails)
 
 {
-  (this->m_userDetails).m_userID = param_1->m_userID;
-  bdStrlcpy((this->m_userDetails).m_accountType,param_1->m_accountType,10);
-  bdStrlcpy((this->m_userDetails).m_username,param_1->m_username,0x40);
-  (this->m_userDetails).m_usernameHash = param_1->m_usernameHash;
-  (this->m_userDetails).m_hasUsername = param_1->m_hasUsername;
+  (this->m_userDetails).m_userID = userDetails->m_userID;
+  bdStrlcpy((this->m_userDetails).m_accountType,userDetails->m_accountType,10);
+  bdStrlcpy((this->m_userDetails).m_username,userDetails->m_username,0x40);
+  (this->m_userDetails).m_usernameHash = userDetails->m_usernameHash;
+  (this->m_userDetails).m_hasUsername = userDetails->m_hasUsername;
   return;
 }
 

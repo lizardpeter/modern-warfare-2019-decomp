@@ -26,14 +26,14 @@ void __thiscall bdServiceBandwidthArbitrator::reset(bdServiceBandwidthArbitrator
 // 14375A570  addSliceQuota  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdservicebandwidtharbitrator.cpp:26)
 
 void __thiscall
-bdServiceBandwidthArbitrator::addSliceQuota(bdServiceBandwidthArbitrator *this,uint param_1)
+bdServiceBandwidthArbitrator::addSliceQuota(bdServiceBandwidthArbitrator *this,uint bytes)
 
 {
   int iVar1;
   
   iVar1 = this->m_allowedSend;
-  if ((iVar1 / (int)param_1 < 2) && ((iVar1 < 1 || (this->m_sentThisSlice != false)))) {
-    this->m_allowedSend = iVar1 + param_1;
+  if ((iVar1 / (int)bytes < 2) && ((iVar1 < 1 || (this->m_sentThisSlice != false)))) {
+    this->m_allowedSend = iVar1 + bytes;
   }
   this->m_sentThisSlice = false;
   return;
@@ -43,7 +43,7 @@ bdServiceBandwidthArbitrator::addSliceQuota(bdServiceBandwidthArbitrator *this,u
 // 14375A5B0  allowedSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdservicebandwidtharbitrator.cpp:39)
 
 bool __thiscall
-bdServiceBandwidthArbitrator::allowedSend(bdServiceBandwidthArbitrator *this,uint param_1)
+bdServiceBandwidthArbitrator::allowedSend(bdServiceBandwidthArbitrator *this,uint __formal)
 
 {
   return 0 < this->m_allowedSend;
@@ -52,10 +52,10 @@ bdServiceBandwidthArbitrator::allowedSend(bdServiceBandwidthArbitrator *this,uin
 
 // 14375A5D0  send  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdservicebandwidtharbitrator.cpp:44)
 
-void __thiscall bdServiceBandwidthArbitrator::send(bdServiceBandwidthArbitrator *this,uint param_1)
+void __thiscall bdServiceBandwidthArbitrator::send(bdServiceBandwidthArbitrator *this,uint bytes)
 
 {
-  this->m_allowedSend = this->m_allowedSend - param_1;
+  this->m_allowedSend = this->m_allowedSend - bytes;
   this->m_sentThisSlice = true;
   return;
 }

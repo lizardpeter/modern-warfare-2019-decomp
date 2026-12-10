@@ -3,7 +3,7 @@
 // 14353AF30  silk_NLSF_VQ  (<external>/trees/iw8/code_source/external/opus/1.3/silk/nlsf_vq.c:43)
 
 void __cdecl
-silk_NLSF_VQ(int *param_1,short *param_2,uchar *param_3,short *param_4,int param_5,int param_6)
+silk_NLSF_VQ(int *err_Q24,short *in_Q15,uchar *pCB_Q8,short *pWght_Q9,int K,int LPC_order)
 
 {
   uint uVar1;
@@ -20,17 +20,17 @@ silk_NLSF_VQ(int *param_1,short *param_2,uchar *param_3,short *param_4,int param
   short *psVar12;
   ulonglong uVar13;
   
-  if (0 < param_5) {
+  if (0 < K) {
     lVar8 = 0;
-    uVar13 = (ulonglong)param_6;
-    lVar11 = (longlong)param_2 - (longlong)param_4;
+    uVar13 = (ulonglong)LPC_order;
+    lVar11 = (longlong)in_Q15 - (longlong)pWght_Q9;
     do {
       iVar10 = 0;
       iVar5 = 0;
       if (-1 < (longlong)(uVar13 - 2)) {
         uVar7 = uVar13 >> 1;
-        pbVar6 = param_3 + (uVar13 - 2);
-        psVar12 = param_4 + (uVar13 - 1);
+        pbVar6 = pCB_Q8 + (uVar13 - 2);
+        psVar12 = pWght_Q9 + (uVar13 - 1);
         do {
           iVar9 = (int)(short)(*(short *)(lVar11 + (longlong)psVar12) + (ushort)pbVar6[1] * -0x80) *
                   (int)*psVar12;
@@ -46,12 +46,12 @@ silk_NLSF_VQ(int *param_1,short *param_2,uchar *param_3,short *param_4,int param
           psVar12 = psVar12 + -2;
         } while (uVar7 != 0);
       }
-      param_1[lVar8] = iVar10;
-      param_3 = param_3 + uVar13;
+      err_Q24[lVar8] = iVar10;
+      pCB_Q8 = pCB_Q8 + uVar13;
       lVar8 = lVar8 + 1;
-      param_4 = param_4 + uVar13;
+      pWght_Q9 = pWght_Q9 + uVar13;
       lVar11 = lVar11 + uVar13 * -2;
-    } while (lVar8 < param_5);
+    } while (lVar8 < K);
   }
   return;
 }

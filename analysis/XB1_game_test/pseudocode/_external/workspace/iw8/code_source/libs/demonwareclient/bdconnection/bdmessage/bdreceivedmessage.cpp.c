@@ -4,7 +4,8 @@
 
 bdReceivedMessage * __thiscall
 bdReceivedMessage::bdReceivedMessage
-          (bdReceivedMessage *this,bdReference<bdMessage> param_1,bdReference<bdConnection> param_2)
+          (bdReceivedMessage *this,bdReference<bdMessage> message,
+          bdReference<bdConnection> connection)
 
 {
   int *piVar1;
@@ -13,46 +14,46 @@ bdReceivedMessage::bdReceivedMessage
   bdConnection *pbVar4;
   undefined8 *puVar5;
   
-  pbVar3 = (bdMessage *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdMessage *)(message.m_ptr)->_padding_;
   (this->m_message).m_ptr = pbVar3;
   if (pbVar3 != (bdMessage *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  pbVar4 = (bdConnection *)(param_2.m_ptr)->_padding_;
+  pbVar4 = (bdConnection *)(connection.m_ptr)->_padding_;
   (this->m_connection).m_ptr = pbVar4;
   if (pbVar4 != (bdConnection *)0x0) {
     LOCK();
     *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
     UNLOCK();
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((connection.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((connection.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(connection.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (connection.m_ptr)->_padding_ = 0;
     }
   }
   return this;

@@ -61,10 +61,10 @@ void __cdecl R_GPUSorter_Shutdown(void)
 
 // 140ABB990  R_GPUSorter_ToggleFrame  (gfx_d3d/r_gpu_sort.cpp:143)
 
-void __cdecl R_GPUSorter_ToggleFrame(uint param_1)
+void __cdecl R_GPUSorter_ToggleFrame(uint smpFrame)
 
 {
-  s_gpuSorterGlob.frameData[param_1].stageBufferOffset = 0;
+  s_gpuSorterGlob.frameData[smpFrame].stageBufferOffset = 0;
   return;
 }
 
@@ -103,9 +103,9 @@ void __cdecl R_GPUSorter_ToggleFrame(uint param_1)
 
 void __cdecl
 R_GPUSorter_SortBitonic_Internal
-          (ComputeCmdBufState *param_1,uint param_2,GfxWrappedRWBuffer *param_3,uint param_4,
-          uint param_5,GfxGpuSorterDataType param_6,GfxGPUSorterDirection param_7,
-          GfxGPUSorterDispatchType param_8)
+          (ComputeCmdBufState *computeState,uint frame,GfxWrappedRWBuffer *ioData,uint elementCount,
+          uint offset,GfxGpuSorterDataType dataType,GfxGPUSorterDirection direction,
+          GfxGPUSorterDispatchType dispatchType)
 
 {
   uint *puVar1;
@@ -171,19 +171,19 @@ R_GPUSorter_SortBitonic_Internal
   
   uStack_48 = 0x140abadbf;
   local_78 = __security_cookie ^ (ulonglong)auStackY_1948;
-  local_18d8 = param_4;
-  local_18c8 = param_1;
-  if (param_4 < 0x400) {
+  local_18d8 = elementCount;
+  local_18c8 = computeState;
+  if (elementCount < 0x400) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"( elementCount ) >= ( 1024 )","%s >= %s\n\t%u, %u");
   }
-  uVar7 = s_GfxGpuSorterDataTypeSize[(int)param_6];
+  uVar7 = s_GfxGpuSorterDataTypeSize[(int)dataType];
   pcVar10 = va("R_GPUSorter_SortBitonic BYTE%u CNT:%u");
   Sys_ProfBeginNamedEvent(0xff800000,pcVar10);
   pcVar10 = va("R_GPUSorter_SortBitonic BYTE%u CNT:%u");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,pcVar10);
-  if ((param_1->computeContextType - COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND & 0xfffffffd) != 0) {
+  R_ProfBeginNamedEvent((CmdBufState *)computeState,pcVar10);
+  if ((computeState->computeContextType - COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND & 0xfffffffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,
@@ -192,14 +192,14 @@ R_GPUSorter_SortBitonic_Internal
                        "%s\n\tStage data allocation buffer is currently implemented only for backend thread processing."
                       );
   }
-  if (0x7fffffff < param_4) {
+  if (0x7fffffff < elementCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(elementCount < ( 1 << 31 ))",
                        "%s\n\tCount too large for sorter. Supported up to 1073741823 (2^31) elements."
                       );
   }
-  if (POPCOUNT(param_4) != 1) {
+  if (POPCOUNT(elementCount) != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(CountBitsEnabled( elementCount ) == 1)","%s");
@@ -253,8 +253,8 @@ R_GPUSorter_SortBitonic_Internal
       uVar22 = uVar22 * 2;
     } while (uVar22 < uVar7);
   }
-  uVar22 = s_gpuSorterGlob.frameData[param_2].stageBufferOffset;
-  s_gpuSorterGlob.frameData[param_2].stageBufferOffset = uVar22 + uVar17;
+  uVar22 = s_gpuSorterGlob.frameData[frame].stageBufferOffset;
+  s_gpuSorterGlob.frameData[frame].stageBufferOffset = uVar22 + uVar17;
   if (0xfff < uVar22 + uVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",0xd9,
@@ -262,50 +262,50 @@ R_GPUSorter_SortBitonic_Internal
                        "%s\n\tFrame uses to many GPUSorter stages. Please change GPU_SORTER_FRAME_MAX_SORT_STAGES accordingly"
                       );
   }
-  pGVar25 = &s_gpuSorterGlob.frameData[param_2].stageBuffer;
+  pGVar25 = &s_gpuSorterGlob.frameData[frame].stageBuffer;
   local_18b8 = pGVar25;
   pvVar11 = R_BeginWrappedBufferDataWrite(pGVar25);
-  if (param_7 == GFX_GPU_SORTER_DIRECTON_ASCENDING) {
-    if (param_6 == GFX_GPU_SORTER_DATA_U16_U16) {
-      R_SetComputeShader(param_1,rgp.sortBitonicUintLe);
+  if (direction == GFX_GPU_SORTER_DIRECTON_ASCENDING) {
+    if (dataType == GFX_GPU_SORTER_DATA_U16_U16) {
+      R_SetComputeShader(computeState,rgp.sortBitonicUintLe);
     }
-    else if (param_6 == GFX_GPU_SORTER_DATA_U32_U32) {
-      R_SetComputeShader(param_1,rgp.sortBitonicUint2Le);
+    else if (dataType == GFX_GPU_SORTER_DATA_U32_U32) {
+      R_SetComputeShader(computeState,rgp.sortBitonicUint2Le);
     }
     else {
-      if (param_6 != GFX_GPU_SORTER_DATA_U32) {
+      if (dataType != GFX_GPU_SORTER_DATA_U32) {
         iVar13 = 0xe7;
         goto LAB_140abb1b7;
       }
-      R_SetComputeShader(param_1,rgp.sortBitonicUint1Le);
+      R_SetComputeShader(computeState,rgp.sortBitonicUint1Le);
     }
   }
   else {
-    if (param_7 != GFX_GPU_SORTER_DIRECTON_DESCENDING) {
+    if (direction != GFX_GPU_SORTER_DIRECTON_DESCENDING) {
       iVar13 = 0xf5;
 LAB_140abb1b7:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_sort.cpp",iVar13,
                          ASSERT_TYPE_ASSERT,"(false)","%s");
     }
-    if (param_6 == GFX_GPU_SORTER_DATA_U16_U16) {
-      R_SetComputeShader(param_1,rgp.sortBitonicUintGe);
+    if (dataType == GFX_GPU_SORTER_DATA_U16_U16) {
+      R_SetComputeShader(computeState,rgp.sortBitonicUintGe);
     }
-    else if (param_6 == GFX_GPU_SORTER_DATA_U32_U32) {
-      R_SetComputeShader(param_1,rgp.sortBitonicUint2Ge);
+    else if (dataType == GFX_GPU_SORTER_DATA_U32_U32) {
+      R_SetComputeShader(computeState,rgp.sortBitonicUint2Ge);
     }
     else {
-      if (param_6 != GFX_GPU_SORTER_DATA_U32) {
+      if (dataType != GFX_GPU_SORTER_DATA_U32) {
         iVar13 = 0xf2;
         goto LAB_140abb1b7;
       }
-      R_SetComputeShader(param_1,rgp.sortBitonicUint1Ge);
+      R_SetComputeShader(computeState,rgp.sortBitonicUint1Ge);
     }
   }
-  local_18e0 = (GfxShaderBufferRWView *)&s_gpuSorterGlob.frameData[param_2].stageBuffer._padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_18e0);
-  local_18e0 = &param_3->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_18e0,(uint *)0x0);
+  local_18e0 = (GfxShaderBufferRWView *)&s_gpuSorterGlob.frameData[frame].stageBuffer._padding_;
+  R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)&local_18e0);
+  local_18e0 = &ioData->rwView;
+  R_SetComputeRWViewsWithCounters(computeState,0,1,&local_18e0,(uint *)0x0);
   uVar12 = 0;
   if (uVar17 != 0) {
     local_18e0 = (GfxShaderBufferRWView *)CONCAT44(local_18e0._4_4_,uVar17 - 1);
@@ -367,7 +367,7 @@ LAB_140abb1b7:
       }
       uVar12 = uVar12 + 1;
       puVar24 = puVar24 + 1;
-      param_1 = local_18c8;
+      computeState = local_18c8;
       pGVar25 = local_18b8;
     } while (uVar12 < uVar17);
   }
@@ -375,7 +375,7 @@ LAB_140abb1b7:
   iVar13 = 0;
   uVar18 = 0;
   uVar12 = 0;
-  bVar6 = uVar7 < 0x4001 || param_8 == GFX_GPU_SORTER_DISPATCH_INTERLEAVED;
+  bVar6 = uVar7 < 0x4001 || dispatchType == GFX_GPU_SORTER_DISPATCH_INTERLEAVED;
   if (uVar17 != 0) {
     uVar14 = uVar7 >> 1;
     local_58 = unaff_XMM6_Qa;
@@ -439,19 +439,19 @@ LAB_140abb1b7:
           uVar28 = CONCAT44(iStack_18bc,local_18d8);
           local_18a8 = local_18b8;
           local_1898 = local_18c8;
-          local_1880 = param_5;
+          local_1880 = offset;
           pCVar27 = local_18c8;
           pGVar25 = local_18b8;
           uStack_18a0 = uVar29;
           uStack_1890 = uVar28;
-          R_UploadAndSetComputeConstants(param_1,0,&local_18a8,0x30,(void *)0x0);
-          R_GPULabel_Wait((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,0,
+          R_UploadAndSetComputeConstants(computeState,0,&local_18a8,0x30,(void *)0x0);
+          R_GPULabel_Wait((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,0,
                           GFX_LABEL_COMPARE_FUNC_EQUAL);
-          R_GPULabel_Set((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,1,true);
+          R_GPULabel_Set((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,1,true);
           uVar18 = local_18d4 >> 1;
-          R_Dispatch(param_1,uVar18,1,1);
-          R_GPULabel_Signal((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,0);
-          local_1880 = param_5;
+          R_Dispatch(computeState,uVar18,1,1);
+          R_GPULabel_Signal((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,0);
+          local_1880 = offset;
           local_18a8 = pGVar25;
           uStack_18a0 = uVar29;
           local_1898 = pCVar27;
@@ -459,29 +459,29 @@ LAB_140abb1b7:
           local_1888 = uVar20;
           local_1884 = uVar18;
           local_187c = uVar12;
-          R_UploadAndSetComputeConstants(param_1,0,&local_18a8,0x30,(void *)0x0);
-          R_GPULabel_Wait((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelB,0,
+          R_UploadAndSetComputeConstants(computeState,0,&local_18a8,0x30,(void *)0x0);
+          R_GPULabel_Wait((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelB,0,
                           GFX_LABEL_COMPARE_FUNC_EQUAL);
-          R_GPULabel_Set((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelB,1,true);
-          R_Dispatch(param_1,uVar18,1,1);
+          R_GPULabel_Set((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelB,1,true);
+          R_Dispatch(computeState,uVar18,1,1);
         }
         else {
           uStack_18a0 = CONCAT44(iStack_18ac,iStack_18b0);
           uStack_1890 = CONCAT44(iStack_18bc,local_18d8);
           local_18a8 = local_18b8;
           local_1898 = local_18c8;
-          local_1880 = param_5;
-          R_UploadAndSetComputeConstants(param_1,0,&local_18a8,0x30,(void *)0x0);
-          R_GPULabel_Wait((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,0,
+          local_1880 = offset;
+          R_UploadAndSetComputeConstants(computeState,0,&local_18a8,0x30,(void *)0x0);
+          R_GPULabel_Wait((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,0,
                           GFX_LABEL_COMPARE_FUNC_EQUAL);
-          R_GPULabel_Wait((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelB,0,
+          R_GPULabel_Wait((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelB,0,
                           GFX_LABEL_COMPARE_FUNC_EQUAL);
-          R_GPULabel_Set((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,1,true);
-          R_GPULabel_Set((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelB,1,true);
-          R_Dispatch(param_1,local_18d4,1,1);
-          R_GPULabel_Signal((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelA,0);
+          R_GPULabel_Set((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,1,true);
+          R_GPULabel_Set((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelB,1,true);
+          R_Dispatch(computeState,local_18d4,1,1);
+          R_GPULabel_Signal((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelA,0);
         }
-        R_GPULabel_Signal((CmdBufState *)param_1,s_gpuSorterGlob.accessLabelB,0);
+        R_GPULabel_Signal((CmdBufState *)computeState,s_gpuSorterGlob.accessLabelB,0);
         iVar13 = (1 - uVar22) + uVar20;
         uVar18 = 0;
         uVar12 = 0;
@@ -492,7 +492,7 @@ LAB_140abb1b7:
       uVar20 = uVar20 + 1;
     } while (-uVar22 + uVar20 != uVar17);
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)computeState);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -500,10 +500,10 @@ LAB_140abb1b7:
 
 // 140ABAB50  R_BeginWrappedBufferDataWrite<unsigned_int>  (gfx_d3d/r_buffers.h:212)
 
-uint * __cdecl R_BeginWrappedBufferDataWrite<unsigned_int>(GfxWrappedBuffer *param_1)
+uint * __cdecl R_BeginWrappedBufferDataWrite<unsigned_int>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -525,12 +525,12 @@ uint * __cdecl R_BeginWrappedBufferDataWrite<unsigned_int>(GfxWrappedBuffer *par
 
 void __cdecl
 R_GPUSorter_SortBitonic
-          (ComputeCmdBufState *param_1,GfxWrappedRWBuffer *param_2,uint param_3,uint param_4,
-          uint param_5,GfxGpuSorterDataType param_6,GfxGPUSorterDirection param_7)
+          (ComputeCmdBufState *computeState,GfxWrappedRWBuffer *ioData,uint elementCount,uint offset
+          ,uint frame,GfxGpuSorterDataType dataType,GfxGPUSorterDirection direction)
 
 {
   R_GPUSorter_SortBitonic_Internal
-            (param_1,param_5,param_2,param_3,param_4,param_6,param_7,
+            (computeState,frame,ioData,elementCount,offset,dataType,direction,
              GFX_GPU_SORTER_DISPATCH_INTERLEAVED);
   return;
 }

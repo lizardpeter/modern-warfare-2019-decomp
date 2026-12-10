@@ -6,7 +6,7 @@
 // ptradd PTRSUB 1526fc7d8 40 1
 // ptradd PTRSUB 1526fc9a0 40 1
 
-void __cdecl R_InitCmdBufHeapInfo_Ring(GfxCmdBufHeapContext param_1,char *param_2)
+void __cdecl R_InitCmdBufHeapInfo_Ring(GfxCmdBufHeapContext heapContext,char *debugName)
 
 {
   bool bVar1;
@@ -17,12 +17,12 @@ void __cdecl R_InitCmdBufHeapInfo_Ring(GfxCmdBufHeapContext param_1,char *param_
   uint uVar6;
   
   iVar5 = 2;
-  if (param_1 == GFX_CMDBUF_CONTEXT_INVALID) {
+  if (heapContext == GFX_CMDBUF_CONTEXT_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(heapContext != GFX_CMDBUF_CONTEXT_INVALID)","%s");
   }
-  if (GFX_CMDBUF_CONTEXT_DEFRAG_COPY < param_1) {
+  if (GFX_CMDBUF_CONTEXT_DEFRAG_COPY < heapContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,
@@ -30,21 +30,21 @@ void __cdecl R_InitCmdBufHeapInfo_Ring(GfxCmdBufHeapContext param_1,char *param_
                        "heapContext doesn\'t index GFX_CMDBUF_CONTEXT_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = s_cmdBufHeapAlign[(int)param_1];
-  uVar6 = s_cmdBufHeapSizes[(int)param_1];
-  s_cmdBufHeapInfos[(int)param_1].type = GFX_CMDBUF_INFO_RING;
-  if (s_cmdBufHeapInfos[(int)param_1].handle.heapBuf != (uchar *)0x0) {
+  uVar2 = s_cmdBufHeapAlign[(int)heapContext];
+  uVar6 = s_cmdBufHeapSizes[(int)heapContext];
+  s_cmdBufHeapInfos[(int)heapContext].type = GFX_CMDBUF_INFO_RING;
+  if (s_cmdBufHeapInfos[(int)heapContext].handle.heapBuf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(heapHandle->heapBuf == nullptr)","%s");
   }
   if ((r_deviceDebug->current).enabled == false) {
     bVar1 = (r_deviceProfile->current).enabled;
-    s_cmdBufHeapInfos[(int)param_1].handle.xallocHeapType = 5;
+    s_cmdBufHeapInfos[(int)heapContext].handle.xallocHeapType = 5;
     iVar5 = (bVar1 != false) + 1;
   }
   else {
-    s_cmdBufHeapInfos[(int)param_1].handle.xallocHeapType = 6;
+    s_cmdBufHeapInfos[(int)heapContext].handle.xallocHeapType = 6;
   }
   uVar6 = iVar5 * uVar6;
   if (uVar2 != 0x100) {
@@ -52,43 +52,44 @@ void __cdecl R_InitCmdBufHeapInfo_Ring(GfxCmdBufHeapContext param_1,char *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(alignment == 256)","%s");
   }
-  uVar2 = s_cmdBufHeapInfos[(int)param_1].handle.xallocHeapType;
-  s_cmdBufHeapInfos[(int)param_1].handle.totalSize = uVar6;
-  s_cmdBufHeapInfos[(int)param_1].handle.alignment = 0x100;
+  uVar2 = s_cmdBufHeapInfos[(int)heapContext].handle.xallocHeapType;
+  s_cmdBufHeapInfos[(int)heapContext].handle.totalSize = uVar6;
+  s_cmdBufHeapInfos[(int)heapContext].handle.alignment = 0x100;
   uVar3 = 0x8018004;
   if (uVar6 < 0x400000) {
     uVar3 = 0x8014004;
   }
   puVar4 = XB3XMemAlloc_Alloc((ulonglong)uVar6,(ulonglong)(uVar2 & 0xf) << 0x1d | uVar3);
-  s_cmdBufHeapInfos[(int)param_1].handle.heapBuf = puVar4;
-  memset(&s_cmdBufHeapInfos[(int)param_1].field3_0x20,0,0x840);
-  if (param_2 == (char *)0x0) {
+  s_cmdBufHeapInfos[(int)heapContext].handle.heapBuf = puVar4;
+  memset(&s_cmdBufHeapInfos[(int)heapContext].field3_0x20,0,0x840);
+  if (debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(debugName)","%s");
   }
-  s_cmdBufHeapInfos[(int)param_1].field3_0x20.ring.ringBuffer.bufSize =
-       s_cmdBufHeapInfos[(int)param_1].handle.totalSize;
-  *(char **)((longlong)&s_cmdBufHeapInfos[(int)param_1].field3_0x20 + 0x838) = param_2;
-  *(code **)((longlong)&s_cmdBufHeapInfos[(int)param_1].field3_0x20 + 0x830) = R_HW_IsFencePending;
-  *(undefined1 *)((longlong)&s_cmdBufHeapInfos[(int)param_1].field3_0x20 + 0x825) = 1;
+  s_cmdBufHeapInfos[(int)heapContext].field3_0x20.ring.ringBuffer.bufSize =
+       s_cmdBufHeapInfos[(int)heapContext].handle.totalSize;
+  *(char **)((longlong)&s_cmdBufHeapInfos[(int)heapContext].field3_0x20 + 0x838) = debugName;
+  *(code **)((longlong)&s_cmdBufHeapInfos[(int)heapContext].field3_0x20 + 0x830) =
+       R_HW_IsFencePending;
+  *(undefined1 *)((longlong)&s_cmdBufHeapInfos[(int)heapContext].field3_0x20 + 0x825) = 1;
   return;
 }
 
 
 // 14221C540  R_FinishCommandList  (gfx_d3d/r_cmdbuf.cpp:222)
 
-void __cdecl R_FinishCommandList(GfxCmdBufHeapContext param_1)
+void __cdecl R_FinishCommandList(GfxCmdBufHeapContext context)
 
 {
-  if (s_cmdBufHeapInfos[(int)param_1].type != GFX_CMDBUF_INFO_RING) {
-    if (s_cmdBufHeapInfos[(int)param_1].type != GFX_CMDBUF_INFO_LINEAR) {
+  if (s_cmdBufHeapInfos[(int)context].type != GFX_CMDBUF_INFO_RING) {
+    if (s_cmdBufHeapInfos[(int)context].type != GFX_CMDBUF_INFO_LINEAR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xed,
                          ASSERT_TYPE_ASSERT,"",
                          "Unknown cmdbuf allocation context %d used in R_FinishCommandList");
     }
-    s_cmdBufHeapInfos[(int)param_1].field3_0x20.ring.ringBuffer.writePos = 0;
+    s_cmdBufHeapInfos[(int)context].field3_0x20.ring.ringBuffer.writePos = 0;
   }
   return;
 }
@@ -100,95 +101,96 @@ void __cdecl R_FinishCommandList(GfxCmdBufHeapContext param_1)
 
 void * __cdecl
 R_CustomD3D12XboxCmdBufAllocCallback
-          (ID3D12CommandAllocator *param_1,ID3D12CommandList *param_2,uint param_3,ulong64 param_4,
-          uint param_5,uint param_6,ulong64 param_7)
+          (ID3D12CommandAllocator *d3dCmdAlloc,ID3D12CommandList *d3dCmdList,uint xmemAllocType,
+          ulong64 sizeInBytes,uint alignmentInBytes,uint flags,ulong64 userContext)
 
 {
-  GfxCmdBufHeapInfo_u_32 *pGVar1;
-  int iVar2;
-  uint uVar3;
-  int iVar4;
+  GfxCmdBufHeapInfo_u_32 *ringBuffer;
+  int iVar1;
+  uint uVar2;
+  int beginIndex;
   uchar *_Dst;
-  ulonglong uVar5;
+  ulonglong align;
   
-  if (param_6 != 0) {
+  if (flags != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
   }
-  if (s_cmdBufHeapAlign[param_7] < param_5) {
+  if (s_cmdBufHeapAlign[userContext] < alignmentInBytes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(alignmentInBytes <= s_cmdBufHeapAlign[userContext])",
                        "%s");
   }
-  if (1 < param_7) {
+  if (1 < userContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,
                        "(userContext < ( sizeof( *array_counter( s_cmdBufHeapInfos ) ) + 0 ))","%s")
     ;
   }
-  if (s_cmdBufHeapInfos[param_7].handle.heapBuf == (uchar *)0x0) {
+  if (s_cmdBufHeapInfos[userContext].handle.heapBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"(cmdBufHandle->heapBuf)","%s");
   }
-  if (param_3 != s_cmdBufHeapInfos[param_7].handle.xallocHeapType) {
+  if (xmemAllocType != s_cmdBufHeapInfos[userContext].handle.xallocHeapType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"(xmemAllocType == cmdBufHandle->xallocHeapType)","%s");
   }
-  uVar5 = (ulonglong)s_cmdBufHeapAlign[param_7];
-  s_cmdBufHeapInfos[param_7].isInAlloc = true;
-  uVar3 = truncate_cast<unsigned_int,unsigned___int64>(param_4);
-  uVar3 = AlignUp<unsigned_int>(uVar3,uVar5);
-  pGVar1 = &s_cmdBufHeapInfos[param_7].field3_0x20;
-  if (s_cmdBufHeapInfos[param_7].type == GFX_CMDBUF_INFO_RING) {
-    if (s_cmdBufHeapInfos[param_7].handle.totalSize <= uVar3) {
+  align = (ulonglong)s_cmdBufHeapAlign[userContext];
+  s_cmdBufHeapInfos[userContext].isInAlloc = true;
+  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(sizeInBytes);
+  uVar2 = AlignUp<unsigned_int>(uVar2,align);
+  ringBuffer = &s_cmdBufHeapInfos[userContext].field3_0x20;
+  if (s_cmdBufHeapInfos[userContext].type == GFX_CMDBUF_INFO_RING) {
+    if (s_cmdBufHeapInfos[userContext].handle.totalSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xa1,
                          ASSERT_TYPE_ASSERT,"( ( size < heapInfo->handle.totalSize ) )",
                          "( size ) = %u");
     }
-    if (s_cmdBufHeapInfos[param_7].handle.totalSize !=
-        s_cmdBufHeapInfos[param_7].field3_0x20.ring.ringBuffer.bufSize) {
+    if (s_cmdBufHeapInfos[userContext].handle.totalSize !=
+        s_cmdBufHeapInfos[userContext].field3_0x20.ring.ringBuffer.bufSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,
                          "( static_cast<int>( heapInfo->handle.totalSize ) ) == ( ring->ringBuffer.bufSize )"
                          ,"%s == %s\n\t%i, %i");
     }
-    iVar2 = s_cmdBufHeapInfos[param_7].field3_0x20.ring.ringBuffer.beginIndexReady;
-    iVar4 = 0;
-    if (iVar2 + uVar3 <= s_cmdBufHeapInfos[param_7].handle.totalSize) {
-      iVar4 = iVar2;
+    iVar1 = s_cmdBufHeapInfos[userContext].field3_0x20.ring.ringBuffer.beginIndexReady;
+    beginIndex = 0;
+    if (iVar1 + uVar2 <= s_cmdBufHeapInfos[userContext].handle.totalSize) {
+      beginIndex = iVar1;
     }
-    R_DynamicRingBufferAcquire((DynamicRingBuffer *)&pGVar1->linear,iVar4,iVar4 + uVar3);
+    R_DynamicRingBufferAcquire
+              ((DynamicRingBuffer *)&ringBuffer->linear,beginIndex,beginIndex + uVar2);
   }
   else {
-    if ((ulonglong)s_cmdBufHeapInfos[param_7].handle.totalSize <=
-        (longlong)(pGVar1->linear).offset + param_4) {
+    if ((ulonglong)s_cmdBufHeapInfos[userContext].handle.totalSize <=
+        (longlong)(ringBuffer->linear).offset + sizeInBytes) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x10e,
                          ASSERT_TYPE_ASSERT,
                          "(cmdBufLinear->offset + sizeInBytes < cmdBufHandle->totalSize)","%s");
     }
     LOCK();
-    iVar4 = (pGVar1->linear).offset;
-    (pGVar1->linear).offset = (pGVar1->linear).offset + uVar3;
+    beginIndex = (ringBuffer->linear).offset;
+    (ringBuffer->linear).offset = (ringBuffer->linear).offset + uVar2;
     UNLOCK();
   }
-  _Dst = s_cmdBufHeapInfos[param_7].handle.heapBuf + iVar4;
-  memset(_Dst,0xcd,(ulonglong)uVar3);
-  s_cmdBufHeapInfos[param_7].isInAlloc = false;
+  _Dst = s_cmdBufHeapInfos[userContext].handle.heapBuf + beginIndex;
+  memset(_Dst,0xcd,(ulonglong)uVar2);
+  s_cmdBufHeapInfos[userContext].isInAlloc = false;
   if (_Dst == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(newBuf)","%s");
   }
-  if ((uVar5 != 0) && ((uVar5 & uVar5 - 1) == 0)) {
-    if (((ulonglong)_Dst & uVar5 - 1) == 0) {
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    if (((ulonglong)_Dst & align - 1) == 0) {
       return _Dst;
     }
                     /* WARNING: Subroutine does not return */
@@ -223,17 +225,17 @@ R_CustomD3D12XboxCmdBufAllocCallback
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl R_InitCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2,char *param_3)
+void __cdecl R_InitCmdBuf(GfxCmdBuf *cmdBuf,GfxBackEndData *cmdData,char *debugName)
 
 {
   ID3D12GraphicsCommandList **ppIVar1;
   uint *puVar2;
   ID3D12GraphicsCommandList *pIVar3;
   int iVar4;
-  char *pcVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  uint *puVar8;
+  char *name;
+  uint uVar5;
+  ulonglong uVar6;
+  uint *puVar7;
   undefined1 auStackY_98 [32];
   undefined8 local_60;
   undefined4 local_58;
@@ -241,18 +243,18 @@ void __cdecl R_InitCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2,char *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1->device != (GfxDevice *)0x0) {
+  if (cmdBuf->device != (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x175,
                        ASSERT_TYPE_ASSERT,"(!cmdBuf->device)","%s");
   }
   Profile_Begin(0x9d);
   do {
-    uVar7 = 0;
-    puVar8 = param_2->cmdAllocInUse;
+    uVar6 = 0;
+    puVar7 = cmdData->cmdAllocInUse;
     do {
-      if (*puVar8 == 0) {
-        puVar2 = param_2->cmdAllocInUse + uVar7;
+      if (*puVar7 == 0) {
+        puVar2 = cmdData->cmdAllocInUse + uVar6;
         if (((ulonglong)puVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -261,54 +263,54 @@ void __cdecl R_InitCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2,char *param
                              "( target ) = %p");
         }
         LOCK();
-        uVar6 = *puVar2;
-        if (uVar6 == 0) {
+        uVar5 = *puVar2;
+        if (uVar5 == 0) {
           *puVar2 = 1;
         }
         UNLOCK();
-        if (uVar6 == 0) {
-          param_1->cmdBufIndex = (uint)uVar7;
+        if (uVar5 == 0) {
+          cmdBuf->cmdBufIndex = (uint)uVar6;
           Profile_EndInternal((double *)0x0);
-          if (param_2->cmdAllocNeedsReset[param_1->cmdBufIndex] != false) {
-            iVar4 = (**(code **)(*(longlong *)param_2->cmdAllocs[param_1->cmdBufIndex] + 0x40))();
+          if (cmdData->cmdAllocNeedsReset[cmdBuf->cmdBufIndex] != false) {
+            iVar4 = (**(code **)(*(longlong *)cmdData->cmdAllocs[cmdBuf->cmdBufIndex] + 0x40))();
             if (iVar4 < 0) {
               R_ErrorDescription(iVar4);
               Sys_Error((ObfuscateErrorText)0x1443d8270);
             }
-            param_2->cmdAllocNeedsReset[param_1->cmdBufIndex] = false;
+            cmdData->cmdAllocNeedsReset[cmdBuf->cmdBufIndex] = false;
           }
-          ppIVar1 = &param_1->cmdList;
+          ppIVar1 = &cmdBuf->cmdList;
           pIVar3 = *ppIVar1;
           if (pIVar3 == (ID3D12GraphicsCommandList *)0x0) {
             local_60 = 0;
             local_58 = 1;
             local_54 = 0x20;
             iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x248))
-                              (g_dx.d3d12device,&local_60,param_2->cmdAllocs[param_1->cmdBufIndex],0
-                              );
+                              (g_dx.d3d12device,&local_60,cmdData->cmdAllocs[cmdBuf->cmdBufIndex],0)
+            ;
             if (iVar4 < 0) {
               R_ErrorDescription(iVar4);
               Sys_Error((ObfuscateErrorText)0x1443d8300);
             }
-            pcVar5 = va("Cmdbuf command list ( Type %s, Allocator %u )");
-            PIXSetDebugName((ID3D12DeviceChild *)*ppIVar1,pcVar5);
+            name = va("Cmdbuf command list ( Type %s, Allocator %u )");
+            PIXSetDebugName((ID3D12DeviceChild *)*ppIVar1,name);
           }
           else {
             iVar4 = (**(code **)(pIVar3->_padding_ + 0x50))
-                              (pIVar3,param_2->cmdAllocs[param_1->cmdBufIndex],0);
+                              (pIVar3,cmdData->cmdAllocs[cmdBuf->cmdBufIndex],0);
             if (iVar4 < 0) {
               R_ErrorDescription(iVar4);
               Sys_Error((ObfuscateErrorText)0x1443d8470);
             }
           }
-          param_1->device = (GfxDevice *)*ppIVar1;
+          cmdBuf->device = (GfxDevice *)*ppIVar1;
           return;
         }
       }
-      uVar6 = (uint)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-      puVar8 = puVar8 + 1;
-    } while (uVar6 < 6);
+      uVar5 = (uint)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+      puVar7 = puVar7 + 1;
+    } while (uVar5 < 6);
   } while( true );
 }
 
@@ -329,22 +331,22 @@ void __cdecl R_InitCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2,char *param
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ShutdownCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2)
+void __cdecl R_ShutdownCmdBuf(GfxCmdBuf *cmdBuf,GfxBackEndData *cmdData)
 
 {
   uint *puVar1;
-  int iVar2;
+  int hr;
   
   Sys_ProfBeginNamedEvent(0xff00ffff,"R_ShutdownCmdBuf");
   Profile_Begin(0x9e);
-  if (param_1->device != (GfxDevice *)0x0) {
-    iVar2 = (**(code **)(*(longlong *)param_1->device + 0x48))();
-    if (iVar2 < 0) {
-      R_ErrorDescription(iVar2);
+  if (cmdBuf->device != (GfxDevice *)0x0) {
+    hr = (**(code **)(*(longlong *)cmdBuf->device + 0x48))();
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x1443d8520);
     }
   }
-  puVar1 = param_2->cmdAllocInUse + param_1->cmdBufIndex;
+  puVar1 = cmdData->cmdAllocInUse + cmdBuf->cmdBufIndex;
   if (*puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x16e,
@@ -367,7 +369,7 @@ void __cdecl R_ShutdownCmdBuf(GfxCmdBuf *param_1,GfxBackEndData *param_2)
 
 // 14221E340  R_ResetCommandListHandle  (gfx_d3d/r_cmdbuf.cpp:479)
 
-void __cdecl R_ResetCommandListHandle(D3DCommandQueueHandle *param_1)
+void __cdecl R_ResetCommandListHandle(D3DCommandQueueHandle *handle)
 
 {
   D3DCommandListHandle *pDVar1;
@@ -376,11 +378,11 @@ void __cdecl R_ResetCommandListHandle(D3DCommandQueueHandle *param_1)
   D3DCommandAllocHandle *pDVar4;
   ID3D12CommandList *pIVar5;
   int iVar6;
-  char *pcVar7;
+  char *error;
   
-  pDVar1 = param_1->cmdListRing + param_1->currListIndex;
-  uVar2 = param_1->currAllocIndex;
-  pDVar4 = param_1->cmdAllocRing;
+  pDVar1 = handle->cmdListRing + handle->currListIndex;
+  uVar2 = handle->currAllocIndex;
+  pDVar4 = handle->cmdAllocRing;
   DVar3 = pDVar1->cmdListType;
   if ((DVar3 == D3D12_COMMAND_LIST_TYPE_DIRECT) || (DVar3 == D3D12_COMMAND_LIST_TYPE_COMPUTE)) {
     pIVar5 = pDVar1->cmdList;
@@ -394,7 +396,7 @@ void __cdecl R_ResetCommandListHandle(D3DCommandQueueHandle *param_1)
     iVar6 = (**(code **)(pIVar5->_padding_ + 0x50))(pIVar5,pDVar4[uVar2].cmdAlloc,0);
     if (-1 < iVar6) goto LAB_14221e488;
     R_ErrorDescription(iVar6);
-    pcVar7 = 
+    error = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp (%i) gfxCmdList->Reset( cmdAllocHandle->cmdAlloc, 0 ) failed: %s\n"
     ;
   }
@@ -415,11 +417,11 @@ void __cdecl R_ResetCommandListHandle(D3DCommandQueueHandle *param_1)
     iVar6 = (**(code **)(pIVar5->_padding_ + 0x50))(pIVar5,pDVar4[uVar2].cmdAlloc,0);
     if (-1 < iVar6) goto LAB_14221e488;
     R_ErrorDescription(iVar6);
-    pcVar7 = 
+    error = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp (%i) copyCmdList->Reset( cmdAllocHandle->cmdAlloc, 0 ) failed: %s\n"
     ;
   }
-  Sys_Error((ObfuscateErrorText)pcVar7);
+  Sys_Error((ObfuscateErrorText)error);
 LAB_14221e488:
   pDVar1->submitted = 0;
   return;
@@ -432,24 +434,24 @@ LAB_14221e488:
 // global s_cmdBufHeapInfos 15255ef88 HighGlobal undefined8 (8)
 
 GfxCmdBufHeapContext __cdecl
-R_InitCommandQueueCustomAllocCallback(D3D12_COMMAND_LIST_TYPE param_1,uint param_2)
+R_InitCommandQueueCustomAllocCallback(D3D12_COMMAND_LIST_TYPE type,uint pipeIndex)
 
 {
-  if (param_1 == D3D12_COMMAND_LIST_TYPE_DIRECT) {
-    if (param_2 != 0) {
+  if (type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
+    if (pipeIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x23f,
                          ASSERT_TYPE_ASSERT,"(pipeIndex == 0)","%s");
     }
   }
   else {
-    if (param_1 != D3D12_COMMAND_LIST_TYPE_COMPUTE) {
-      if (param_1 != D3D12XBOX_COMMAND_LIST_TYPE_DMA) {
+    if (type != D3D12_COMMAND_LIST_TYPE_COMPUTE) {
+      if (type != D3D12XBOX_COMMAND_LIST_TYPE_DMA) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x247,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      if (param_2 == 2) {
+      if (pipeIndex == 2) {
         R_InitCmdBufHeapInfo_Ring(GFX_CMDBUF_CONTEXT_COPY,"CopyCommandQueue");
         s_cmdBufHeapInfos[0].field3_0x20.ring.ringBuffer.settings.fractionFlush = 0.25;
         s_cmdBufHeapInfos[0].field3_0x20._2084_2_ = 0x101;
@@ -465,7 +467,7 @@ R_InitCommandQueueCustomAllocCallback(D3D12_COMMAND_LIST_TYPE param_1,uint param
              R_CopyCommandListFencePending;
         return GFX_CMDBUF_CONTEXT_COPY;
       }
-      if (param_2 != 1) {
+      if (pipeIndex != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x227,
                            ASSERT_TYPE_ASSERT,"(pipeIndex == 1)","%s");
@@ -486,7 +488,7 @@ R_InitCommandQueueCustomAllocCallback(D3D12_COMMAND_LIST_TYPE param_1,uint param
            R_DefragDMACommandListFencePending;
       return GFX_CMDBUF_CONTEXT_DEFRAG_COPY;
     }
-    if (param_2 != 0) {
+    if (pipeIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x23a,
                          ASSERT_TYPE_ASSERT,"(pipeIndex == 0)","%s");
@@ -512,9 +514,10 @@ R_InitCommandQueueCustomAllocCallback(D3D12_COMMAND_LIST_TYPE param_1,uint param
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE param_1,uint param_2,uint param_3,char *param_4,
-                  D3DCommandQueueHandle *param_5,D3DCommandAllocHandle *param_6,
-                  D3DCommandListHandle *param_7,uint param_8,uint param_9)
+R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE type,uint numAllocs,uint numLists,char *name,
+                  D3DCommandQueueHandle *commandQueueHandle,
+                  D3DCommandAllocHandle *commandAllocHandle,D3DCommandListHandle *commandListHandle,
+                  uint pipeIndex,uint queueIndex)
 
 {
   D3DCommandAllocHandle *pDVar1;
@@ -541,40 +544,39 @@ R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE param_1,uint param_2,uint param_3,cha
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
   }
-  GVar3 = R_InitCommandQueueCustomAllocCallback(param_1,param_8);
-  local_54 = param_9;
-  if (param_1 == D3D12_COMMAND_LIST_TYPE_COMPUTE) {
-    param_8 = 1;
+  GVar3 = R_InitCommandQueueCustomAllocCallback(type,pipeIndex);
+  local_54 = queueIndex;
+  if (type == D3D12_COMMAND_LIST_TYPE_COMPUTE) {
+    pipeIndex = 1;
   }
   uVar6 = 0;
   lVar9 = 0;
   local_5c = 0;
-  local_70[4] = param_1;
-  local_58 = param_8;
+  local_70[4] = type;
+  local_58 = pipeIndex;
   iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x180))
                     (g_dx.d3d12device,local_70 + 4,&_GUID_0ec870a6_5d7e_4c22_8cfc_5baae07616ed,
-                     param_5);
+                     commandQueueHandle);
   if (iVar4 < 0) {
     R_ErrorDescription(iVar4);
     Sys_Error((ObfuscateErrorText)0x1443d8950);
   }
   pcVar5 = va("%s command queue");
-  PIXSetDebugName((ID3D12DeviceChild *)param_5->commandQueue,pcVar5);
+  PIXSetDebugName((ID3D12DeviceChild *)commandQueueHandle->commandQueue,pcVar5);
   iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x120))
                     (g_dx.d3d12device,0,0,&_GUID_0a753dcf_c4d8_4b91_adf6_be5a60d95a76);
   if (iVar4 < 0) {
     R_ErrorDescription(iVar4);
     Sys_Error((ObfuscateErrorText)0x1443d8a70);
   }
-  param_5->cmdAllocRing = param_6;
-  param_5->cmdListRing = param_7;
-  param_5->nextFenceValue = 1;
-  if (param_2 != 0) {
+  commandQueueHandle->cmdAllocRing = commandAllocHandle;
+  commandQueueHandle->cmdListRing = commandListHandle;
+  commandQueueHandle->nextFenceValue = 1;
+  if (numAllocs != 0) {
     do {
-      puVar7 = (undefined8 *)((longlong)&param_5->cmdAllocRing->cmdAlloc + lVar9);
+      puVar7 = (undefined8 *)((longlong)&commandQueueHandle->cmdAllocRing->cmdAlloc + lVar9);
       iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x48))
-                        (g_dx.d3d12device,param_1,&_GUID_6102dee4_af59_4b09_b999_b44d73f09b24,puVar7
-                        );
+                        (g_dx.d3d12device,type,&_GUID_6102dee4_af59_4b09_b999_b44d73f09b24,puVar7);
       if (iVar4 < 0) {
         R_ErrorDescription(iVar4);
         Sys_Error((ObfuscateErrorText)0x1443d8b80);
@@ -590,28 +592,27 @@ R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE param_1,uint param_2,uint param_3,cha
       puVar7[1] = 0;
       lVar9 = lVar9 + 0x18;
       *(undefined4 *)(puVar7 + 2) = 1;
-    } while (uVar6 < param_2);
+    } while (uVar6 < numAllocs);
   }
   uVar8 = 0;
-  if (param_3 != 0) {
+  if (numLists != 0) {
     uVar10 = uVar8;
     do {
-      pDVar1 = param_5->cmdAllocRing;
-      pDVar2 = param_5->cmdListRing;
+      pDVar1 = commandQueueHandle->cmdAllocRing;
+      pDVar2 = commandQueueHandle->cmdListRing;
       local_50 = _GUID_5b160d0f_ac1b_4185_8ba8_b3ae42a5a455;
-      if ((param_1 == D3D12_COMMAND_LIST_TYPE_COPY) || (param_1 == D3D12XBOX_COMMAND_LIST_TYPE_DMA))
-      {
+      if ((type == D3D12_COMMAND_LIST_TYPE_COPY) || (type == D3D12XBOX_COMMAND_LIST_TYPE_DMA)) {
         local_50 = _GUID_30bc77b9_8379_4b25_95de_b8588c42275d;
       }
       local_70[1] = 0;
       local_70[2] = 1;
-      if ((param_1 == D3D12_COMMAND_LIST_TYPE_COPY) ||
-         (local_70[3] = 0x20, param_1 == D3D12XBOX_COMMAND_LIST_TYPE_DMA)) {
+      if ((type == D3D12_COMMAND_LIST_TYPE_COPY) ||
+         (local_70[3] = 0x20, type == D3D12XBOX_COMMAND_LIST_TYPE_DMA)) {
         local_70[3] = 0;
       }
-      *(D3D12_COMMAND_LIST_TYPE *)((longlong)&pDVar2->cmdListType + uVar10) = param_1;
+      *(D3D12_COMMAND_LIST_TYPE *)((longlong)&pDVar2->cmdListType + uVar10) = type;
       puVar7 = (undefined8 *)((longlong)&pDVar2->cmdList + uVar10);
-      local_70[0] = param_1;
+      local_70[0] = type;
       iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x248))
                         (g_dx.d3d12device,local_70,pDVar1->cmdAlloc,0);
       if (iVar4 < 0) {
@@ -620,10 +621,10 @@ R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE param_1,uint param_2,uint param_3,cha
       }
       pcVar5 = va("%s command list %d");
       PIXSetDebugName((ID3D12DeviceChild *)*puVar7,pcVar5);
-      if ((param_1 & ~D3D12_COMMAND_LIST_TYPE_COMPUTE) == D3D12_COMMAND_LIST_TYPE_DIRECT) {
-        if (param_1 == D3D12XBOX_COMMAND_LIST_TYPE_DMA || param_1 == D3D12_COMMAND_LIST_TYPE_COPY)
+      if ((type & ~D3D12_COMMAND_LIST_TYPE_COMPUTE) == D3D12_COMMAND_LIST_TYPE_DIRECT) {
+        if (type == D3D12XBOX_COMMAND_LIST_TYPE_DMA || type == D3D12_COMMAND_LIST_TYPE_COPY)
         goto LAB_14221d991;
-        if ((param_1 & ~D3D12_COMMAND_LIST_TYPE_COMPUTE) != D3D12_COMMAND_LIST_TYPE_DIRECT) {
+        if ((type & ~D3D12_COMMAND_LIST_TYPE_COMPUTE) != D3D12_COMMAND_LIST_TYPE_DIRECT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x2d1,
                              ASSERT_TYPE_ASSERT,
@@ -640,7 +641,7 @@ R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE param_1,uint param_2,uint param_3,cha
         }
       }
       else {
-        if (param_1 != D3D12XBOX_COMMAND_LIST_TYPE_DMA && param_1 != D3D12_COMMAND_LIST_TYPE_COPY) {
+        if (type != D3D12XBOX_COMMAND_LIST_TYPE_DMA && type != D3D12_COMMAND_LIST_TYPE_COPY) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x2c9,
                              ASSERT_TYPE_ASSERT,
@@ -662,14 +663,14 @@ LAB_14221d91c:
       uVar6 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar6;
       uVar10 = uVar10 + 0x18;
-    } while (uVar6 < param_3);
+    } while (uVar6 < numLists);
   }
-  param_5->numAllocs = param_2;
-  param_5->currAllocIndex = 0;
-  param_5->numLists = param_3;
-  param_5->currListIndex = 0;
-  param_5->debugName = param_4;
-  R_ResetCommandListHandle(param_5);
+  commandQueueHandle->numAllocs = numAllocs;
+  commandQueueHandle->currAllocIndex = 0;
+  commandQueueHandle->numLists = numLists;
+  commandQueueHandle->currListIndex = 0;
+  commandQueueHandle->debugName = name;
+  R_ResetCommandListHandle(commandQueueHandle);
   return;
 }
 
@@ -681,29 +682,29 @@ LAB_14221d91c:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_SetupNextCommandAllocHandle(D3DCommandQueueHandle *param_1,ulong64 param_2)
+void __cdecl R_SetupNextCommandAllocHandle(D3DCommandQueueHandle *handle,ulong64 fence)
 
 {
   uint uVar1;
   D3DCommandAllocHandle *pDVar2;
   bool bVar3;
-  int iVar4;
-  ulonglong uVar5;
+  int hr;
+  ulonglong uVar4;
   
-  uVar1 = param_1->currAllocIndex;
-  pDVar2 = param_1->cmdAllocRing;
-  pDVar2[uVar1].fence = param_2;
+  uVar1 = handle->currAllocIndex;
+  pDVar2 = handle->cmdAllocRing;
+  pDVar2[uVar1].fence = fence;
   pDVar2[uVar1].submitted = 1;
-  uVar5 = (ulonglong)(param_1->currAllocIndex + 1) % (ulonglong)param_1->numAllocs;
-  param_1->currAllocIndex = (uint)uVar5;
-  pDVar2 = param_1->cmdAllocRing + uVar5;
-  if (param_1->cmdAllocRing[uVar5].submitted != 0) {
-    uVar5 = (**(code **)(*(longlong *)param_1->fence + 0x40))();
-    param_1->lastQueriedCompletedFenceValue = uVar5;
-    if (uVar5 < pDVar2->fence) {
+  uVar4 = (ulonglong)(handle->currAllocIndex + 1) % (ulonglong)handle->numAllocs;
+  handle->currAllocIndex = (uint)uVar4;
+  pDVar2 = handle->cmdAllocRing + uVar4;
+  if (handle->cmdAllocRing[uVar4].submitted != 0) {
+    uVar4 = (**(code **)(*(longlong *)handle->fence + 0x40))();
+    handle->lastQueriedCompletedFenceValue = uVar4;
+    if (uVar4 < pDVar2->fence) {
       R_WarnOncePerFrame(R_WARN_RING_BUFFER);
       Sys_ProfBeginNamedEvent(0xff00ffff,"R_SetupNextCommandAllocHandle_WaitForFence");
-      if (param_1 == &g_dx.immediateCommandQueue) {
+      if (handle == &g_dx.immediateCommandQueue) {
         bVar3 = R_IsLockedGfxImmediateContext();
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -711,25 +712,25 @@ void __cdecl R_SetupNextCommandAllocHandle(D3DCommandQueueHandle *param_1,ulong6
                              ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
         }
       }
-      uVar5 = (**(code **)(*(longlong *)param_1->fence + 0x40))();
-      param_1->lastQueriedCompletedFenceValue = uVar5;
-      if (uVar5 < pDVar2->fence) {
-        uVar5 = (**(code **)(*(longlong *)param_1->fence + 0x40))();
-        param_1->lastQueriedCompletedFenceValue = uVar5;
-        if (uVar5 < pDVar2->fence) {
+      uVar4 = (**(code **)(*(longlong *)handle->fence + 0x40))();
+      handle->lastQueriedCompletedFenceValue = uVar4;
+      if (uVar4 < pDVar2->fence) {
+        uVar4 = (**(code **)(*(longlong *)handle->fence + 0x40))();
+        handle->lastQueriedCompletedFenceValue = uVar4;
+        if (uVar4 < pDVar2->fence) {
           do {
             Sys_Sleep(0);
-            uVar5 = (**(code **)(*(longlong *)param_1->fence + 0x40))();
-            param_1->lastQueriedCompletedFenceValue = uVar5;
-          } while (uVar5 < pDVar2->fence);
+            uVar4 = (**(code **)(*(longlong *)handle->fence + 0x40))();
+            handle->lastQueriedCompletedFenceValue = uVar4;
+          } while (uVar4 < pDVar2->fence);
         }
       }
       Sys_ProfEndNamedEvent();
     }
   }
-  iVar4 = (**(code **)(*(longlong *)pDVar2->cmdAlloc + 0x40))();
-  if (iVar4 < 0) {
-    R_ErrorDescription(iVar4);
+  hr = (**(code **)(*(longlong *)pDVar2->cmdAlloc + 0x40))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9140);
   }
   pDVar2->submitted = 0;
@@ -739,36 +740,36 @@ void __cdecl R_SetupNextCommandAllocHandle(D3DCommandQueueHandle *param_1,ulong6
 
 // 14221E500  R_SetupCommandListHandle  (gfx_d3d/r_cmdbuf.cpp:852)
 
-D3DCommandListHandle * __cdecl R_SetupCommandListHandle(D3DCommandQueueHandle *param_1)
+D3DCommandListHandle * __cdecl R_SetupCommandListHandle(D3DCommandQueueHandle *handle)
 
 {
-  R_ResetCommandListHandle(param_1);
-  return param_1->cmdListRing + param_1->currListIndex;
+  R_ResetCommandListHandle(handle);
+  return handle->cmdListRing + handle->currListIndex;
 }
 
 
 // 14221C5D0  R_FlushCommandQueue  (gfx_d3d/r_cmdbuf.cpp:879)
 
 D3DCommandListHandle * __cdecl
-R_FlushCommandQueue(D3DCommandQueueHandle *param_1,ulong64 *param_2,bool param_3)
+R_FlushCommandQueue(D3DCommandQueueHandle *handle,ulong64 *fence,bool setupNextAllocator)
 
 {
   long64 *plVar1;
   ulong64 uVar2;
   uint uVar3;
   D3DCommandListHandle *pDVar4;
-  int iVar5;
+  int hr;
   
   Profile_Begin(0x9a);
-  uVar3 = param_1->currListIndex;
-  pDVar4 = param_1->cmdListRing;
+  uVar3 = handle->currListIndex;
+  pDVar4 = handle->cmdListRing;
   if (pDVar4[uVar3].submitted != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",900,
                        ASSERT_TYPE_ASSERT,"(!currList->submitted)","%s");
   }
-  (**(code **)(param_1->commandQueue->_padding_ + 0x50))(param_1->commandQueue,1);
-  plVar1 = &param_1->nextFenceValue;
+  (**(code **)(handle->commandQueue->_padding_ + 0x50))(handle->commandQueue,1);
+  plVar1 = &handle->nextFenceValue;
   if (((ulonglong)plVar1 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x56,
@@ -779,20 +780,20 @@ R_FlushCommandQueue(D3DCommandQueueHandle *param_1,ulong64 *param_2,bool param_3
   uVar2 = *plVar1;
   *plVar1 = *plVar1 + 1;
   UNLOCK();
-  *param_2 = uVar2;
-  iVar5 = (**(code **)(param_1->commandQueue->_padding_ + 0xb8))();
-  if (iVar5 < 0) {
-    R_ErrorDescription(iVar5);
+  *fence = uVar2;
+  hr = (**(code **)(handle->commandQueue->_padding_ + 0xb8))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9200);
   }
   pDVar4[uVar3].submitted = 1;
-  if (param_3) {
-    R_SetupNextCommandAllocHandle(param_1,*param_2);
+  if (setupNextAllocator) {
+    R_SetupNextCommandAllocHandle(handle,*fence);
   }
-  param_1->currListIndex = (param_1->currListIndex + 1) % param_1->numLists;
-  R_ResetCommandListHandle(param_1);
-  uVar3 = param_1->currListIndex;
-  pDVar4 = param_1->cmdListRing;
+  handle->currListIndex = (handle->currListIndex + 1) % handle->numLists;
+  R_ResetCommandListHandle(handle);
+  uVar3 = handle->currListIndex;
+  pDVar4 = handle->cmdListRing;
   Profile_EndInternal((double *)0x0);
   return pDVar4 + uVar3;
 }
@@ -802,12 +803,12 @@ R_FlushCommandQueue(D3DCommandQueueHandle *param_1,ulong64 *param_2,bool param_3
 
 void __cdecl
 R_ExecuteCommandListsOnQueue
-          (D3DCommandQueueHandle *param_1,uint param_2,ID3D12CommandList **param_3)
+          (D3DCommandQueueHandle *handle,uint cmdListsCount,ID3D12CommandList **cmdLists)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014221c536. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->commandQueue->_padding_ + 0x50))();
+  (**(code **)(handle->commandQueue->_padding_ + 0x50))();
   return;
 }
 
@@ -837,25 +838,25 @@ R_ExecuteCommandListsOnQueue
 ulong64 __cdecl R_FlushImmediateContext(void)
 
 {
-  GfxCmdBufState *pGVar1;
-  bool bVar2;
-  int iVar3;
-  GfxCmdBufContext *pGVar4;
-  D3DCommandListHandle *pDVar5;
+  GfxCmdBufState *state;
+  bool bVar1;
+  int hr;
+  GfxCmdBufContext *pGVar2;
+  D3DCommandListHandle *pDVar3;
   ulong64 local_res8;
   GfxCmdBufContext local_18;
   
-  bVar2 = R_IsLockedGfxImmediateContext();
-  if (!bVar2) {
+  bVar1 = R_IsLockedGfxImmediateContext();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
   }
-  pGVar4 = RB_GetBackendCmdBufContext(&local_18);
-  pGVar1 = pGVar4->state;
-  iVar3 = (**(code **)(*(longlong *)g_dx.immediateContext + 0x48))();
-  if (iVar3 < 0) {
-    R_ErrorDescription(iVar3);
+  pGVar2 = RB_GetBackendCmdBufContext(&local_18);
+  state = pGVar2->state;
+  hr = (**(code **)(*(longlong *)g_dx.immediateContext + 0x48))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d92c0);
   }
   if (g_dx.immediateContext !=
@@ -867,13 +868,13 @@ ulong64 __cdecl R_FlushImmediateContext(void)
                        "(g_dx.immediateContext == g_dx.immediateCommandQueue.cmdListRing[g_dx.immediateCommandQueue.currListIndex].cmdList)"
                        ,"%s");
   }
-  pDVar5 = R_FlushCommandQueue(&g_dx.immediateCommandQueue,&local_res8,true);
-  if ((pDVar5->cmdListType != D3D12XBOX_COMMAND_LIST_TYPE_DMA) &&
-     (pDVar5->cmdListType != D3D12_COMMAND_LIST_TYPE_COPY)) {
-    R_DynamicRingBufferInsertGivenFenceToAll(pGVar1,local_res8);
-    g_dx.immediateContext = (GfxDevice *)pDVar5->cmdList;
-    *(GfxDevice **)&pGVar1->field_0x550 = g_dx.immediateContext;
-    R_InvalidateState(pGVar1);
+  pDVar3 = R_FlushCommandQueue(&g_dx.immediateCommandQueue,&local_res8,true);
+  if ((pDVar3->cmdListType != D3D12XBOX_COMMAND_LIST_TYPE_DMA) &&
+     (pDVar3->cmdListType != D3D12_COMMAND_LIST_TYPE_COPY)) {
+    R_DynamicRingBufferInsertGivenFenceToAll(state,local_res8);
+    g_dx.immediateContext = (GfxDevice *)pDVar3->cmdList;
+    *(GfxDevice **)&state->field_0x550 = g_dx.immediateContext;
+    R_InvalidateState(state);
     return local_res8;
   }
                     /* WARNING: Subroutine does not return */
@@ -896,22 +897,22 @@ ulong64 __cdecl R_FlushImmediateContext(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-ulong64 __cdecl R_KickImmediateContext(D3D12XBOX_FLUSH param_1)
+ulong64 __cdecl R_KickImmediateContext(D3D12XBOX_FLUSH flushFlags)
 
 {
   long64 lVar1;
-  int iVar2;
+  int hr;
   
   (**(code **)(*(longlong *)g_dx.immediateContext + 0x2e8))();
   lVar1 = g_dx.immediateCommandQueue.nextFenceValue;
   LOCK();
   g_dx.immediateCommandQueue.nextFenceValue = g_dx.immediateCommandQueue.nextFenceValue + 1;
   UNLOCK();
-  iVar2 = (**(code **)((g_dx.immediateCommandQueue.commandQueue)->_padding_ + 0xb8))
-                    (g_dx.immediateCommandQueue.commandQueue,g_dx.immediateCommandQueue.fence,lVar1,
-                     param_1);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  hr = (**(code **)((g_dx.immediateCommandQueue.commandQueue)->_padding_ + 0xb8))
+                 (g_dx.immediateCommandQueue.commandQueue,g_dx.immediateCommandQueue.fence,lVar1,
+                  flushFlags);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9600);
   }
   return lVar1;
@@ -935,8 +936,8 @@ ulong64 __cdecl R_FlushCopyCommandList(void)
 {
   GfxCmdBufHeapContext GVar1;
   bool bVar2;
-  int iVar3;
-  D3DCommandListHandle *pDVar4;
+  int hr;
+  D3DCommandListHandle *pDVar3;
   ulong64 local_res8;
   
   bVar2 = Sys_InCriticalSection(CRITSECT_GFX_COPY_QUEUE);
@@ -951,12 +952,12 @@ ulong64 __cdecl R_FlushCopyCommandList(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x47d,
                        ASSERT_TYPE_ASSERT,"(g_dx.copyCommandList)","%s");
   }
-  iVar3 = (**(code **)(*(longlong *)g_dx.copyCommandList + 0x48))();
-  if (iVar3 < 0) {
-    R_ErrorDescription(iVar3);
+  hr = (**(code **)(*(longlong *)g_dx.copyCommandList + 0x48))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9730);
   }
-  pDVar4 = R_FlushCommandQueue(&g_dx.copyCommandQueue,&local_res8,true);
+  pDVar3 = R_FlushCommandQueue(&g_dx.copyCommandQueue,&local_res8,true);
   if (GFX_CMDBUF_CONTEXT_DEFRAG_COPY <
       g_dx.copyCommandQueue.cmdAllocRing[g_dx.copyCommandQueue.currAllocIndex].cmdAllocHeapContext)
   {
@@ -982,7 +983,7 @@ ulong64 __cdecl R_FlushCopyCommandList(void)
   }
   R_DynamicRingBufferInsertFence
             ((DynamicRingBuffer *)&s_cmdBufHeapInfos[(int)GVar1].field3_0x20.linear,false);
-  g_dx.copyCommandList = (ID3D12XboxDmaCommandList *)pDVar4->cmdList;
+  g_dx.copyCommandList = (ID3D12XboxDmaCommandList *)pDVar3->cmdList;
   return local_res8;
 }
 
@@ -1048,12 +1049,12 @@ ulong64 __cdecl R_KickCopyCommandList(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-int __cdecl R_CopyCommandListFencePending(ulong64 *param_1)
+int __cdecl R_CopyCommandListFencePending(ulong64 *fence)
 
 {
   g_dx.copyCommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.copyCommandQueue.fence + 0x40))();
-  return (int)(g_dx.copyCommandQueue.lastQueriedCompletedFenceValue < *param_1);
+  return (int)(g_dx.copyCommandQueue.lastQueriedCompletedFenceValue < *fence);
 }
 
 
@@ -1065,12 +1066,12 @@ int __cdecl R_CopyCommandListFencePending(ulong64 *param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_WaitCopyCommandListFence(ulong64 param_1)
+void __cdecl R_WaitCopyCommandListFence(ulong64 fence)
 
 {
   g_dx.copyCommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.copyCommandQueue.fence + 0x40))();
-  while (g_dx.copyCommandQueue.lastQueriedCompletedFenceValue < param_1) {
+  while (g_dx.copyCommandQueue.lastQueriedCompletedFenceValue < fence) {
     g_dx.copyCommandQueue.lastQueriedCompletedFenceValue =
          (**(code **)(*(longlong *)g_dx.copyCommandQueue.fence + 0x40))();
   }
@@ -1084,42 +1085,42 @@ void __cdecl R_WaitCopyCommandListFence(ulong64 param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-ulong64 __cdecl R_FlushComputeCommandList(uint param_1)
+ulong64 __cdecl R_FlushComputeCommandList(uint computeQueueIndex)
 
 {
-  int iVar1;
-  D3DCommandListHandle *pDVar2;
+  int hr;
+  D3DCommandListHandle *pDVar1;
   ulong64 local_res10;
   
-  if (1 < param_1) {
+  if (1 < computeQueueIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( computeQueueIndex ) < (unsigned)( NUM_COMPUTE_QUEUES )",
                        "computeQueueIndex doesn\'t index NUM_COMPUTE_QUEUES\n\t%i not in [0, %i)");
   }
-  if (g_dx.computeCommandList[param_1] == (ID3D12GraphicsCommandList *)0x0) {
+  if (g_dx.computeCommandList[computeQueueIndex] == (ID3D12GraphicsCommandList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x4c3,
                        ASSERT_TYPE_ASSERT,"(g_dx.computeCommandList[computeQueueIndex])","%s");
   }
-  iVar1 = (**(code **)(g_dx.computeCommandList[param_1]->_padding_ + 0x48))();
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  hr = (**(code **)(g_dx.computeCommandList[computeQueueIndex]->_padding_ + 0x48))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9b00);
   }
-  if (g_dx.computeCommandList[param_1] !=
+  if (g_dx.computeCommandList[computeQueueIndex] !=
       (ID3D12GraphicsCommandList *)
-      g_dx.computeCommandQueue[param_1].cmdListRing[g_dx.computeCommandQueue[param_1].currListIndex]
-      .cmdList) {
+      g_dx.computeCommandQueue[computeQueueIndex].cmdListRing
+      [g_dx.computeCommandQueue[computeQueueIndex].currListIndex].cmdList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x4c7,
                        ASSERT_TYPE_ASSERT,
                        "(g_dx.computeCommandList[computeQueueIndex] == g_dx.computeCommandQueue[computeQueueIndex].cmdListRing[g_dx.computeCommandQueue[computeQueueIndex].currListIndex].cmdList)"
                        ,"%s");
   }
-  pDVar2 = R_FlushCommandQueue(g_dx.computeCommandQueue + param_1,&local_res10,true);
-  g_dx.computeCommandList[param_1] = (ID3D12GraphicsCommandList *)pDVar2->cmdList;
+  pDVar1 = R_FlushCommandQueue(g_dx.computeCommandQueue + computeQueueIndex,&local_res10,true);
+  g_dx.computeCommandList[computeQueueIndex] = (ID3D12GraphicsCommandList *)pDVar1->cmdList;
   return local_res10;
 }
 
@@ -1141,8 +1142,8 @@ ulong64 __cdecl R_FlushDefragDMACommandList(void)
 {
   GfxCmdBufHeapContext GVar1;
   bool bVar2;
-  int iVar3;
-  D3DCommandListHandle *pDVar4;
+  int hr;
+  D3DCommandListHandle *pDVar3;
   ulong64 local_res8;
   
   bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
@@ -1157,12 +1158,12 @@ ulong64 __cdecl R_FlushDefragDMACommandList(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cmdbuf.cpp",0x4d7,
                        ASSERT_TYPE_ASSERT,"(g_dx.defragDMACommandList)","%s");
   }
-  iVar3 = (**(code **)(*(longlong *)g_dx.defragDMACommandList + 0x48))();
-  if (iVar3 < 0) {
-    R_ErrorDescription(iVar3);
+  hr = (**(code **)(*(longlong *)g_dx.defragDMACommandList + 0x48))();
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443d9d90);
   }
-  pDVar4 = R_FlushCommandQueue(&g_dx.defragDMACommandQueue,&local_res8,true);
+  pDVar3 = R_FlushCommandQueue(&g_dx.defragDMACommandQueue,&local_res8,true);
   if (GFX_CMDBUF_CONTEXT_DEFRAG_COPY <
       g_dx.defragDMACommandQueue.cmdAllocRing[g_dx.defragDMACommandQueue.currAllocIndex].
       cmdAllocHeapContext) {
@@ -1188,7 +1189,7 @@ ulong64 __cdecl R_FlushDefragDMACommandList(void)
   }
   R_DynamicRingBufferInsertFence
             ((DynamicRingBuffer *)&s_cmdBufHeapInfos[(int)GVar1].field3_0x20.linear,false);
-  g_dx.defragDMACommandList = (ID3D12XboxDmaCommandList *)pDVar4->cmdList;
+  g_dx.defragDMACommandList = (ID3D12XboxDmaCommandList *)pDVar3->cmdList;
   return local_res8;
 }
 
@@ -1255,12 +1256,12 @@ ulong64 __cdecl R_KickDefragDMACommandList(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-int __cdecl R_DefragDMACommandListFencePending(ulong64 *param_1)
+int __cdecl R_DefragDMACommandListFencePending(ulong64 *fence)
 
 {
   g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.defragDMACommandQueue.fence + 0x40))();
-  return (int)(g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue < *param_1);
+  return (int)(g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue < *fence);
 }
 
 
@@ -1272,12 +1273,12 @@ int __cdecl R_DefragDMACommandListFencePending(ulong64 *param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_WaitDefragDMACommandListFence(ulong64 param_1)
+void __cdecl R_WaitDefragDMACommandListFence(ulong64 fence)
 
 {
   g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.defragDMACommandQueue.fence + 0x40))();
-  while (g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue < param_1) {
+  while (g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue < fence) {
     g_dx.defragDMACommandQueue.lastQueriedCompletedFenceValue =
          (**(code **)(*(longlong *)g_dx.defragDMACommandQueue.fence + 0x40))();
   }
@@ -1301,10 +1302,10 @@ void __cdecl R_WaitDefragDMACommandListFence(ulong64 param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_InitContext(GfxBackEndData *param_1,GfxCmdBuf *param_2)
+void __cdecl R_InitContext(GfxBackEndData *data,GfxCmdBuf *cmdBuf)
 
 {
-  param_2->useImmediateContext = true;
+  cmdBuf->useImmediateContext = true;
   return;
 }
 

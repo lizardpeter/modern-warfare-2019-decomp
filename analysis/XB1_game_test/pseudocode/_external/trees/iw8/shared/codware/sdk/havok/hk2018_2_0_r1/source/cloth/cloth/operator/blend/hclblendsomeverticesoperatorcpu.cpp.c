@@ -4,13 +4,13 @@
 
 hclBlendOperatorInstanceData * __thiscall
 hclBlendOperatorInstanceData::hclBlendOperatorInstanceData
-          (hclBlendOperatorInstanceData *this,hclBlendSomeVerticesOperator *param_1)
+          (hclBlendOperatorInstanceData *this,hclBlendSomeVerticesOperator *owner)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_owner = param_1;
+  this->m_owner = owner;
   reset(this);
   return this;
 }
@@ -37,16 +37,16 @@ void __thiscall hclBlendOperatorInstanceData::reset(hclBlendOperatorInstanceData
 
 void __thiscall
 hclBlendOperatorInstanceData::setBlendWeightType
-          (hclBlendOperatorInstanceData *this,BlendWeightType param_1)
+          (hclBlendOperatorInstanceData *this,BlendWeightType blendWeightType)
 
 {
-  if (param_1 == CUSTOM_WEIGHT) {
+  if (blendWeightType == CUSTOM_WEIGHT) {
     setCustomBlendWeight(this,this->m_customBlendWeight);
     return;
   }
-  if (param_1 != BLEND_CUSTOM_WEIGHT_TO_BUFFER_A) {
-    if (param_1 != BLEND_CUSTOM_WEIGHT_TO_BUFFER_B) {
-      this->m_blendWeightType = param_1;
+  if (blendWeightType != BLEND_CUSTOM_WEIGHT_TO_BUFFER_A) {
+    if (blendWeightType != BLEND_CUSTOM_WEIGHT_TO_BUFFER_B) {
+      this->m_blendWeightType = blendWeightType;
       this->m_time = 0.0;
       return;
     }
@@ -68,13 +68,14 @@ hclBlendOperatorInstanceData::setBlendWeightType
 
 // 142CBB760  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/blend/hclblendsomeverticesoperatorcpu.cpp:80)
 
-void __thiscall hclBlendOperatorInstanceData::step(hclBlendOperatorInstanceData *this,float param_1)
+void __thiscall
+hclBlendOperatorInstanceData::step(hclBlendOperatorInstanceData *this,float timeStep)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = param_1 + this->m_time;
+  fVar1 = timeStep + this->m_time;
   this->m_time = fVar1;
   switch(this->m_blendWeightType) {
   default:
@@ -120,10 +121,11 @@ void __thiscall hclBlendOperatorInstanceData::step(hclBlendOperatorInstanceData 
 // 142CBB740  setCustomBlendWeight  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/blend/hclblendsomeverticesoperatorcpu.cpp:120)
 
 void __thiscall
-hclBlendOperatorInstanceData::setCustomBlendWeight(hclBlendOperatorInstanceData *this,float param_1)
+hclBlendOperatorInstanceData::setCustomBlendWeight
+          (hclBlendOperatorInstanceData *this,float customWeight)
 
 {
-  this->m_customBlendWeight = param_1;
+  this->m_customBlendWeight = customWeight;
   this->m_blendWeightType = CUSTOM_WEIGHT;
   this->m_time = 0.0;
   return;
@@ -136,7 +138,7 @@ hclBlendOperatorInstanceData::setCustomBlendWeight(hclBlendOperatorInstanceData 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hclBlendOperatorInstanceData::setBlendPeriod(hclBlendOperatorInstanceData *this,float param_1)
+hclBlendOperatorInstanceData::setBlendPeriod(hclBlendOperatorInstanceData *this,float blendPeriod)
 
 {
   undefined1 auStack_258 [32];
@@ -155,7 +157,7 @@ hclBlendOperatorInstanceData::setBlendPeriod(hclBlendOperatorInstanceData *this,
     hkErrStream::~hkErrStream((hkErrStream *)&local_238);
     return;
   }
-  this->m_blendPeriod = param_1;
+  this->m_blendPeriod = blendPeriod;
   return;
 }
 
@@ -292,13 +294,13 @@ hclBlendSomeVerticesOperator::hclBlendSomeVerticesOperator(hclBlendSomeVerticesO
 
 void __thiscall
 hclBlendSomeVerticesOperator::execute
-          (hclBlendSomeVerticesOperator *this,hclOperatorExecutionData *param_1)
+          (hclBlendSomeVerticesOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
-  executeCpu(this,param_1->m_clothInstance,
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
+  executeCpu(this,data->m_clothInstance,
              *(hclBuffer **)
               (lVar1 + (longlong)
                        *(int *)(*(longlong *)(lVar1 + (longlong)(int)this->m_bufferIdx_A * 8) +
@@ -320,8 +322,8 @@ hclBlendSomeVerticesOperator::execute
 
 void __thiscall
 hclBlendSomeVerticesOperator::executeCpu
-          (hclBlendSomeVerticesOperator *this,hclClothInstance *param_1,hclBuffer *param_2,
-          hclBuffer *param_3,hclBuffer *param_4)
+          (hclBlendSomeVerticesOperator *this,hclClothInstance *clothInstance,hclBuffer *meshA,
+          hclBuffer *meshB,hclBuffer *meshC)
 
 {
   __m128 _Var1;
@@ -479,14 +481,15 @@ hclBlendSomeVerticesOperator::executeCpu
   iVar31 = (int)this->_padding_;
   phVar34 = phVar32;
   if ((iVar31 != 0x7fffffff) &&
-     (iVar6 = *(int *)&(param_1->m_operatorsInstanceData).field_0x8, 0 < iVar6)) {
-    piVar21 = *(int **)&param_1->m_operatorsInstanceData;
+     (iVar6 = *(int *)&(clothInstance->m_operatorsInstanceData).field_0x8, 0 < iVar6)) {
+    piVar21 = *(int **)&clothInstance->m_operatorsInstanceData;
     phVar24 = phVar32;
     phVar29 = phVar32;
     do {
       if (*piVar21 == iVar31) {
         phVar34 = *(hclBlendOperatorInstanceData **)
-                   (*(int **)&param_1->m_operatorsInstanceData + (longlong)(int)phVar29 * 4 + 2);
+                   (*(int **)&clothInstance->m_operatorsInstanceData +
+                   (longlong)(int)phVar29 * 4 + 2);
         break;
       }
       phVar29 = (hclBlendOperatorInstanceData *)(ulonglong)((int)phVar29 + 1);
@@ -498,27 +501,27 @@ hclBlendSomeVerticesOperator::executeCpu
   if (phVar22 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar22,"TtBlend Some Vertices");
   }
-  fVar113 = (param_4->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
-  fVar114 = (param_4->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
-  fVar115 = (param_4->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
-  fVar116 = (param_4->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
-  fVar106 = (param_4->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
-  fVar10 = (param_4->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
-  fVar11 = (param_4->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
-  fVar12 = (param_4->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
-  fVar13 = (param_4->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
-  fVar14 = (param_4->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
-  fVar15 = (param_4->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
-  fVar16 = (param_4->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
-  _Var1 = (param_2->m_worldFromMesh).m_col0.m_quad;
-  fVar17 = (param_4->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
-  fVar18 = (param_4->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
-  fVar19 = (param_4->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
-  fVar20 = (param_4->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
+  fVar113 = (meshC->m_meshFromWorld).m_col2.m_quad.m128_f32[0];
+  fVar114 = (meshC->m_meshFromWorld).m_col2.m_quad.m128_f32[1];
+  fVar115 = (meshC->m_meshFromWorld).m_col2.m_quad.m128_f32[2];
+  fVar116 = (meshC->m_meshFromWorld).m_col2.m_quad.m128_f32[3];
+  fVar106 = (meshC->m_meshFromWorld).m_col0.m_quad.m128_f32[0];
+  fVar10 = (meshC->m_meshFromWorld).m_col0.m_quad.m128_f32[1];
+  fVar11 = (meshC->m_meshFromWorld).m_col0.m_quad.m128_f32[2];
+  fVar12 = (meshC->m_meshFromWorld).m_col0.m_quad.m128_f32[3];
+  fVar13 = (meshC->m_meshFromWorld).m_col1.m_quad.m128_f32[0];
+  fVar14 = (meshC->m_meshFromWorld).m_col1.m_quad.m128_f32[1];
+  fVar15 = (meshC->m_meshFromWorld).m_col1.m_quad.m128_f32[2];
+  fVar16 = (meshC->m_meshFromWorld).m_col1.m_quad.m128_f32[3];
+  _Var1 = (meshA->m_worldFromMesh).m_col0.m_quad;
+  fVar17 = (meshC->m_meshFromWorld).m_col3.m_quad.m128_f32[0];
+  fVar18 = (meshC->m_meshFromWorld).m_col3.m_quad.m128_f32[1];
+  fVar19 = (meshC->m_meshFromWorld).m_col3.m_quad.m128_f32[2];
+  fVar20 = (meshC->m_meshFromWorld).m_col3.m_quad.m128_f32[3];
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshA->m_worldFromMesh).m_col1.m_quad;
   fVar117 = auVar38._0_4_ * fVar106 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar118 = auVar38._4_4_ * fVar10 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar119 = auVar38._8_4_ * fVar11 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -526,7 +529,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshA->m_worldFromMesh).m_col2.m_quad;
   fVar121 = auVar38._0_4_ * fVar106 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar122 = auVar38._4_4_ * fVar10 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar123 = auVar38._8_4_ * fVar11 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -534,7 +537,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshA->m_worldFromMesh).m_col3.m_quad;
   fVar125 = auVar38._0_4_ * fVar106 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar126 = auVar38._4_4_ * fVar10 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar127 = auVar38._8_4_ * fVar11 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -542,7 +545,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_3->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshB->m_worldFromMesh).m_col0.m_quad;
   fVar37 = auVar38._0_4_ * fVar106 + fVar17 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar48 = auVar38._4_4_ * fVar10 + fVar18 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar49 = auVar38._8_4_ * fVar11 + fVar19 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -550,7 +553,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_3->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshB->m_worldFromMesh).m_col1.m_quad;
   fVar129 = auVar38._0_4_ * fVar106 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar130 = auVar38._4_4_ * fVar10 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar131 = auVar38._8_4_ * fVar11 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -558,7 +561,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_3->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshB->m_worldFromMesh).m_col2.m_quad;
   fVar133 = auVar38._0_4_ * fVar106 + auVar77._0_4_ * fVar13 + auVar75._0_4_ * fVar113;
   fVar134 = auVar38._4_4_ * fVar10 + auVar77._4_4_ * fVar14 + auVar75._4_4_ * fVar114;
   fVar135 = auVar38._8_4_ * fVar11 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
@@ -566,7 +569,7 @@ hclBlendSomeVerticesOperator::executeCpu
   auVar38 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar77 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar75 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_3->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshB->m_worldFromMesh).m_col3.m_quad;
   fVar137 = auVar38._0_4_ * fVar13 + auVar77._0_4_ * fVar106 + auVar75._0_4_ * fVar113;
   fVar138 = auVar38._4_4_ * fVar14 + auVar77._4_4_ * fVar10 + auVar75._4_4_ * fVar114;
   fVar139 = auVar38._8_4_ * fVar15 + auVar77._8_4_ * fVar11 + auVar75._8_4_ * fVar115;
@@ -579,15 +582,14 @@ hclBlendSomeVerticesOperator::executeCpu
   fVar115 = auVar38._8_4_ * fVar11 + fVar19 + auVar77._8_4_ * fVar15 + auVar75._8_4_ * fVar115;
   fVar116 = auVar38._12_4_ * fVar12 + fVar20 + auVar77._12_4_ * fVar16 + auVar75._12_4_ * fVar116;
   if (((this->m_dynamicBlend).m_bool == '\0') || (phVar34 == (hclBlendOperatorInstanceData *)0x0)) {
-    pvVar7 = (param_2->m_positions).m_bufferStart;
-    bVar2 = (param_2->m_positions).m_stride;
-    pvVar8 = (param_3->m_positions).m_bufferStart;
-    bVar3 = (param_3->m_positions).m_stride;
-    pvVar9 = (param_4->m_positions).m_bufferStart;
-    bVar4 = (param_4->m_positions).m_stride;
-    if ((((param_2->m_positions).m_flags & 1) == 0) ||
-       ((((param_3->m_positions).m_flags & 1) == 0 || (((param_4->m_positions).m_flags & 1) == 0))))
-    {
+    pvVar7 = (meshA->m_positions).m_bufferStart;
+    bVar2 = (meshA->m_positions).m_stride;
+    pvVar8 = (meshB->m_positions).m_bufferStart;
+    bVar3 = (meshB->m_positions).m_stride;
+    pvVar9 = (meshC->m_positions).m_bufferStart;
+    bVar4 = (meshC->m_positions).m_stride;
+    if ((((meshA->m_positions).m_flags & 1) == 0) ||
+       ((((meshB->m_positions).m_flags & 1) == 0 || (((meshC->m_positions).m_flags & 1) == 0)))) {
       uVar36 = *(uint *)&(this->m_blendEntries).field_0x8;
       if ((int)uVar36 < 1) {
         uVar36 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -798,14 +800,14 @@ hclBlendSomeVerticesOperator::executeCpu
     }
     uVar36 = 0;
     if ((this->m_blendNormals).m_bool != '\0') {
-      pvVar7 = (param_2->m_normals).m_bufferStart;
-      bVar2 = (param_2->m_normals).m_stride;
-      pvVar8 = (param_3->m_normals).m_bufferStart;
-      bVar3 = (param_3->m_normals).m_stride;
-      pvVar9 = (param_4->m_normals).m_bufferStart;
-      bVar4 = (param_4->m_normals).m_stride;
-      if (((((param_2->m_normals).m_flags & 1) == 0) || (((param_3->m_normals).m_flags & 1) == 0))
-         || (((param_4->m_normals).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_normals).m_bufferStart;
+      bVar2 = (meshA->m_normals).m_stride;
+      pvVar8 = (meshB->m_normals).m_bufferStart;
+      bVar3 = (meshB->m_normals).m_stride;
+      pvVar9 = (meshC->m_normals).m_bufferStart;
+      bVar4 = (meshC->m_normals).m_stride;
+      if (((((meshA->m_normals).m_flags & 1) == 0) || (((meshB->m_normals).m_flags & 1) == 0)) ||
+         (((meshC->m_normals).m_flags & 1) == 0)) {
         uVar33 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar33 < 1) {
           uVar33 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -1003,14 +1005,14 @@ hclBlendSomeVerticesOperator::executeCpu
     }
     uVar36 = 0;
     if ((this->m_blendTangents).m_bool != '\0') {
-      pvVar7 = (param_2->m_tangents).m_bufferStart;
-      bVar2 = (param_2->m_tangents).m_stride;
-      pvVar8 = (param_3->m_tangents).m_bufferStart;
-      bVar3 = (param_3->m_tangents).m_stride;
-      pvVar9 = (param_4->m_tangents).m_bufferStart;
-      bVar4 = (param_4->m_tangents).m_stride;
-      if (((((param_2->m_tangents).m_flags & 1) == 0) || (((param_3->m_tangents).m_flags & 1) == 0))
-         || (((param_4->m_tangents).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_tangents).m_bufferStart;
+      bVar2 = (meshA->m_tangents).m_stride;
+      pvVar8 = (meshB->m_tangents).m_bufferStart;
+      bVar3 = (meshB->m_tangents).m_stride;
+      pvVar9 = (meshC->m_tangents).m_bufferStart;
+      bVar4 = (meshC->m_tangents).m_stride;
+      if (((((meshA->m_tangents).m_flags & 1) == 0) || (((meshB->m_tangents).m_flags & 1) == 0)) ||
+         (((meshC->m_tangents).m_flags & 1) == 0)) {
         uVar33 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar33 < 1) {
           uVar33 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -1208,15 +1210,14 @@ hclBlendSomeVerticesOperator::executeCpu
     }
     uVar36 = 0;
     if ((this->m_blendBitangents).m_bool != '\0') {
-      pvVar7 = (param_2->m_biTangents).m_bufferStart;
-      bVar2 = (param_2->m_biTangents).m_stride;
-      pvVar8 = (param_3->m_biTangents).m_bufferStart;
-      bVar3 = (param_3->m_biTangents).m_stride;
-      pvVar9 = (param_4->m_biTangents).m_bufferStart;
-      bVar4 = (param_4->m_biTangents).m_stride;
-      if (((((param_2->m_biTangents).m_flags & 1) == 0) ||
-          (((param_3->m_biTangents).m_flags & 1) == 0)) ||
-         (((param_4->m_biTangents).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_biTangents).m_bufferStart;
+      bVar2 = (meshA->m_biTangents).m_stride;
+      pvVar8 = (meshB->m_biTangents).m_bufferStart;
+      bVar3 = (meshB->m_biTangents).m_stride;
+      pvVar9 = (meshC->m_biTangents).m_bufferStart;
+      bVar4 = (meshC->m_biTangents).m_stride;
+      if (((((meshA->m_biTangents).m_flags & 1) == 0) || (((meshB->m_biTangents).m_flags & 1) == 0))
+         || (((meshC->m_biTangents).m_flags & 1) == 0)) {
         uVar33 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar33 < 1) {
           uVar33 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -1431,15 +1432,15 @@ hclBlendSomeVerticesOperator::executeCpu
                   auVar47._0_4_ * auVar47._0_4_ * auVar47._0_4_;
       auVar38 = ZEXT416((uint)local_124);
     }
-    pvVar7 = (param_2->m_positions).m_bufferStart;
-    bVar2 = (param_2->m_positions).m_stride;
-    pvVar8 = (param_3->m_positions).m_bufferStart;
-    bVar3 = (param_3->m_positions).m_stride;
-    pvVar9 = (param_4->m_positions).m_bufferStart;
-    bVar4 = (param_4->m_positions).m_stride;
+    pvVar7 = (meshA->m_positions).m_bufferStart;
+    bVar2 = (meshA->m_positions).m_stride;
+    pvVar8 = (meshB->m_positions).m_bufferStart;
+    bVar3 = (meshB->m_positions).m_stride;
+    pvVar9 = (meshC->m_positions).m_bufferStart;
+    bVar4 = (meshC->m_positions).m_stride;
     fVar106 = auVar38._0_4_;
-    if (((((param_2->m_positions).m_flags & 1) == 0) || (((param_3->m_positions).m_flags & 1) == 0))
-       || (((param_4->m_positions).m_flags & 1) == 0)) {
+    if (((((meshA->m_positions).m_flags & 1) == 0) || (((meshB->m_positions).m_flags & 1) == 0)) ||
+       (((meshC->m_positions).m_flags & 1) == 0)) {
       uVar36 = *(uint *)&(this->m_blendEntries).field_0x8;
       if ((int)uVar36 < 1) {
         uVar36 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -1666,14 +1667,14 @@ hclBlendSomeVerticesOperator::executeCpu
     }
     fVar113 = auVar38._0_4_;
     if ((this->m_blendNormals).m_bool != '\0') {
-      pvVar7 = (param_2->m_normals).m_bufferStart;
-      bVar2 = (param_2->m_normals).m_stride;
-      pvVar8 = (param_3->m_normals).m_bufferStart;
-      bVar3 = (param_3->m_normals).m_stride;
-      pvVar9 = (param_4->m_normals).m_bufferStart;
-      bVar4 = (param_4->m_normals).m_stride;
-      if (((((param_2->m_normals).m_flags & 1) == 0) || (((param_3->m_normals).m_flags & 1) == 0))
-         || (((param_4->m_normals).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_normals).m_bufferStart;
+      bVar2 = (meshA->m_normals).m_stride;
+      pvVar8 = (meshB->m_normals).m_bufferStart;
+      bVar3 = (meshB->m_normals).m_stride;
+      pvVar9 = (meshC->m_normals).m_bufferStart;
+      bVar4 = (meshC->m_normals).m_stride;
+      if (((((meshA->m_normals).m_flags & 1) == 0) || (((meshB->m_normals).m_flags & 1) == 0)) ||
+         (((meshC->m_normals).m_flags & 1) == 0)) {
         uVar36 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar36 < 1) {
           uVar36 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -1883,14 +1884,14 @@ hclBlendSomeVerticesOperator::executeCpu
       }
     }
     if ((this->m_blendTangents).m_bool != '\0') {
-      pvVar7 = (param_2->m_tangents).m_bufferStart;
-      bVar2 = (param_2->m_tangents).m_stride;
-      pvVar8 = (param_3->m_tangents).m_bufferStart;
-      bVar3 = (param_3->m_tangents).m_stride;
-      pvVar9 = (param_4->m_tangents).m_bufferStart;
-      bVar4 = (param_4->m_tangents).m_stride;
-      if (((((param_2->m_tangents).m_flags & 1) == 0) || (((param_3->m_tangents).m_flags & 1) == 0))
-         || (((param_4->m_tangents).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_tangents).m_bufferStart;
+      bVar2 = (meshA->m_tangents).m_stride;
+      pvVar8 = (meshB->m_tangents).m_bufferStart;
+      bVar3 = (meshB->m_tangents).m_stride;
+      pvVar9 = (meshC->m_tangents).m_bufferStart;
+      bVar4 = (meshC->m_tangents).m_stride;
+      if (((((meshA->m_tangents).m_flags & 1) == 0) || (((meshB->m_tangents).m_flags & 1) == 0)) ||
+         (((meshC->m_tangents).m_flags & 1) == 0)) {
         uVar36 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar36 < 1) {
           uVar36 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -2100,15 +2101,14 @@ hclBlendSomeVerticesOperator::executeCpu
       }
     }
     if ((this->m_blendBitangents).m_bool != '\0') {
-      pvVar7 = (param_2->m_biTangents).m_bufferStart;
-      bVar2 = (param_2->m_biTangents).m_stride;
-      pvVar8 = (param_3->m_biTangents).m_bufferStart;
-      bVar3 = (param_3->m_biTangents).m_stride;
-      pvVar9 = (param_4->m_biTangents).m_bufferStart;
-      bVar4 = (param_4->m_biTangents).m_stride;
-      if (((((param_2->m_biTangents).m_flags & 1) == 0) ||
-          (((param_3->m_biTangents).m_flags & 1) == 0)) ||
-         (((param_4->m_biTangents).m_flags & 1) == 0)) {
+      pvVar7 = (meshA->m_biTangents).m_bufferStart;
+      bVar2 = (meshA->m_biTangents).m_stride;
+      pvVar8 = (meshB->m_biTangents).m_bufferStart;
+      bVar3 = (meshB->m_biTangents).m_stride;
+      pvVar9 = (meshC->m_biTangents).m_bufferStart;
+      bVar4 = (meshC->m_biTangents).m_stride;
+      if (((((meshA->m_biTangents).m_flags & 1) == 0) || (((meshB->m_biTangents).m_flags & 1) == 0))
+         || (((meshC->m_biTangents).m_flags & 1) == 0)) {
         uVar36 = *(uint *)&(this->m_blendEntries).field_0x8;
         if ((int)uVar36 < 1) {
           uVar36 = *(uint *)&(this->m_blendVertices).m_vertexIndices.field_0x8;
@@ -2334,7 +2334,7 @@ hclBlendSomeVerticesOperator::executeCpu
 
 void __thiscall
 hclBlendSomeVerticesOperator::getTransformSetUsage
-          (hclBlendSomeVerticesOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclBlendSomeVerticesOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;
@@ -2345,7 +2345,7 @@ hclBlendSomeVerticesOperator::getTransformSetUsage
 
 void __thiscall
 hclBlendSomeVerticesOperator::getBufferUsage
-          (hclBlendSomeVerticesOperator *this,hclBufferUsageTracker *param_1)
+          (hclBlendSomeVerticesOperator *this,hclBufferUsageTracker *tracker)
 
 {
   ushort uVar1;
@@ -2361,11 +2361,11 @@ hclBlendSomeVerticesOperator::getBufferUsage
     do {
       uVar1 = *(ushort *)(uVar5 + *(longlong *)&this->m_blendEntries);
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_bufferIdx_A,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_A,(uint)uVar1,COMPONENT_POSITION);
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_bufferIdx_B,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_B,(uint)uVar1,COMPONENT_POSITION);
       hclBufferUsageTracker::flagVertexWritten
-                (param_1,this->m_bufferIdx_C,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_C,(uint)uVar1,COMPONENT_POSITION);
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
       uVar5 = uVar5 + 8;
@@ -2376,11 +2376,11 @@ hclBlendSomeVerticesOperator::getBufferUsage
     do {
       uVar1 = *(ushort *)(uVar4 + *(longlong *)&(this->m_blendVertices).m_vertexIndices);
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_bufferIdx_A,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_A,(uint)uVar1,COMPONENT_POSITION);
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_bufferIdx_B,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_B,(uint)uVar1,COMPONENT_POSITION);
       hclBufferUsageTracker::flagVertexWritten
-                (param_1,this->m_bufferIdx_C,(uint)uVar1,COMPONENT_POSITION);
+                (tracker,this->m_bufferIdx_C,(uint)uVar1,COMPONENT_POSITION);
       uVar3 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar3;
       uVar4 = uVar4 + 2;
@@ -2396,7 +2396,7 @@ hclBlendSomeVerticesOperator::getBufferUsage
 
 hkReferencedObject * __thiscall
 hclBlendSomeVerticesOperator::createInstanceData
-          (hclBlendSomeVerticesOperator *this,hclClothInstance *param_1)
+          (hclBlendSomeVerticesOperator *this,hclClothInstance *clothInstance)
 
 {
   hkMemoryRouter *phVar1;

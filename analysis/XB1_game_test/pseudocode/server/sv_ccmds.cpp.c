@@ -24,30 +24,30 @@ void __cdecl SV_Cmds_DumpHudElemsCmd(void)
 
 {
   GConfigStrings *pGVar1;
-  char *pcVar2;
-  int *piVar3;
-  longlong lVar4;
+  char *fmt;
+  int *piVar2;
+  longlong lVar3;
   undefined1 auStackY_468 [32];
   undefined1 auStack_438 [1024];
   ulonglong uStack_38;
   
   uStack_38 = __security_cookie ^ (ulonglong)auStackY_468;
-  piVar3 = &g_hudelems[0].clientNum;
-  lVar4 = 0x438;
+  piVar2 = &g_hudelems[0].clientNum;
+  lVar3 = 0x438;
   do {
-    if ((((game_hudelem_t *)(piVar3 + -0x2e))->elem).type != HE_TYPE_FREE) {
+    if ((((game_hudelem_t *)(piVar2 + -0x2e))->elem).type != HE_TYPE_FREE) {
       Com_Printf(0x17,"%12s");
-      if (*(uchar *)(piVar3 + 1) != '\0') {
+      if (*(uchar *)(piVar2 + 1) != '\0') {
         Com_Printf(0x17,"\t%i");
       }
-      if (*piVar3 != 0x7ff) {
+      if (*piVar2 != 0x7ff) {
         Com_Printf(0x17,"\tcl %i");
       }
-      pcVar2 = "\tarchived";
-      if (*(uchar *)((longlong)piVar3 + 5) == '\0') {
-        pcVar2 = "\tcurrent";
+      fmt = "\tarchived";
+      if (*(uchar *)((longlong)piVar2 + 5) == '\0') {
+        fmt = "\tcurrent";
       }
-      Com_Printf(0x17,pcVar2);
+      Com_Printf(0x17,fmt);
       pGVar1 = GConfigStrings::ms_gConfigStrings;
       if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -55,16 +55,16 @@ void __cdecl SV_Cmds_DumpHudElemsCmd(void)
                            ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
       }
       (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x10))
-                (GConfigStrings::ms_gConfigStrings,((hudelem_t_u_148 *)(piVar3 + -9))->text,
+                (GConfigStrings::ms_gConfigStrings,((hudelem_t_u_148 *)(piVar2 + -9))->text,
                  auStack_438,0x400);
       Com_Printf(0x17,"\ttext \"%s\"");
-      (**(code **)((longlong)*pGVar1 + 0x48))(pGVar1,piVar3[-0x17],auStack_438,0x400);
+      (**(code **)((longlong)*pGVar1 + 0x48))(pGVar1,piVar2[-0x17],auStack_438,0x400);
       Com_Printf(0x17,"\tmaterial \"%s\"");
       Com_Printf(0x17,"\n");
     }
-    piVar3 = piVar3 + 0x30;
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
+    piVar2 = piVar2 + 0x30;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       Com_Printf(0x17,"\n%i archived + %i current = %i hud elems\n");
       return;
     }
@@ -85,8 +85,8 @@ void __cdecl SV_StringUsage_f(void)
   uchar *puVar2;
   longlong lVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
+  uint nodeNum;
+  int iVar5;
   undefined1 auStackY_d8 [32];
   int aiStack_98 [28];
   ulonglong uStack_28;
@@ -96,15 +96,15 @@ void __cdecl SV_StringUsage_f(void)
   Com_Printf(0x17,"********************************\n");
   iVar4 = 0;
   puVar2 = scrMemTreeDebugGlob.mt_usage_size;
-  iVar6 = 0;
-  uVar5 = 0;
+  iVar5 = 0;
+  nodeNum = 0;
   do {
     bVar1 = ((scrMemTreeDebugGlob_t *)(puVar2 + -0x80000))->mt_usage[0];
     if (bVar1 != 0) {
-      MT_NodeInfoString(uVar5);
+      MT_NodeInfoString(nodeNum);
       Com_Printf(0x17,"%s\n");
       iVar4 = iVar4 + 1;
-      iVar6 = iVar6 + (1 << (*puVar2 & 0x1f));
+      iVar5 = iVar5 + (1 << (*puVar2 & 0x1f));
       if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",199,
@@ -113,15 +113,15 @@ void __cdecl SV_StringUsage_f(void)
       }
       aiStack_98[bVar1] = aiStack_98[bVar1] + (1 << (*puVar2 & 0x1f));
     }
-    uVar5 = uVar5 + 1;
+    nodeNum = nodeNum + 1;
     puVar2 = puVar2 + 1;
-  } while (uVar5 < 0x80000);
+  } while (nodeNum < 0x80000);
   if (scrMemTreeGlob.totalAlloc != iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"( scrMemTreeGlob.totalAlloc == totalAlloc )","%s");
   }
-  if (scrMemTreeGlob.totalAllocBuckets != iVar6) {
+  if (scrMemTreeGlob.totalAllocBuckets != iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,
@@ -151,32 +151,32 @@ void __cdecl SV_StringUsageCSV_f(void)
 
 {
   byte bVar1;
-  fileHandle_t fVar2;
-  ulonglong uVar3;
-  scr_string_t sVar5;
-  int *piVar6;
-  uchar *puVar7;
-  longlong lVar8;
+  fileHandle_t h;
+  ulonglong uVar2;
+  scr_string_t stringValue;
+  int *piVar4;
+  uchar *puVar5;
+  longlong lVar6;
   undefined1 auStackY_4e8 [32];
   int aiStack_498 [28];
   char acStack_428 [1024];
   ulonglong uStack_28;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   uStack_28 = __security_cookie ^ (ulonglong)auStackY_4e8;
   Sys_GetTimeAsSeconds();
   Com_sprintf<1024>(&acStack_428,"memorytree_%i.csv");
   Com_Printf(0xf,"MT_DumpTreeToCSV: Opening file \"%s\" for writing.\n");
-  fVar2 = FS_FOpenTextFileWrite(acStack_428);
-  if (fVar2.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite(acStack_428);
+  if (h.handle.handle == -1) {
     Com_PrintError(0xf,"MT_DumpTreeToCSV: Couldn\'t open file \"%s\" for writing.\n");
   }
   else {
     memset(aiStack_498,0,0x70);
-    puVar7 = scrMemTreeDebugGlob.mt_usage_size;
-    sVar5 = 0;
+    puVar5 = scrMemTreeDebugGlob.mt_usage_size;
+    stringValue = 0;
     do {
-      bVar1 = ((scrMemTreeDebugGlob_t *)(puVar7 + -0x80000))->mt_usage[0];
+      bVar1 = ((scrMemTreeDebugGlob_t *)(puVar5 + -0x80000))->mt_usage[0];
       if (bVar1 != 0) {
         if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -185,7 +185,7 @@ void __cdecl SV_StringUsageCSV_f(void)
                              "(unsigned)( type ) < (unsigned)( MT_TYPE_COUNT )",
                              "type doesn\'t index MT_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        if (0x7ffff < sVar5) {
+        if (0x7ffff < stringValue) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x99
                              ,ASSERT_TYPE_ASSERT,
@@ -194,16 +194,16 @@ void __cdecl SV_StringUsageCSV_f(void)
                              "nodeNum doesn\'t index scrMemTreeDebugGlob.mt_usage\n\t%i not in [0, %i)"
                             );
         }
-        GetRefString(sVar5);
-        SL_DebugConvertToString(sVar5);
+        GetRefString(stringValue);
+        SL_DebugConvertToString(stringValue);
         Com_sprintf_truncate(acStack_428,0x400,"%s,%s,%d,%d\n");
-        uVar4 = 0xffffffffffffffff;
+        uVar3 = 0xffffffffffffffff;
         do {
-          uVar3 = uVar4 + 1;
-          lVar8 = uVar4 + 1;
-          uVar4 = uVar3;
-        } while (acStack_428[lVar8] != '\0');
-        FS_Write(acStack_428,uVar3 & 0xffffffff,fVar2);
+          uVar2 = uVar3 + 1;
+          lVar6 = uVar3 + 1;
+          uVar3 = uVar2;
+        } while (acStack_428[lVar6] != '\0');
+        FS_Write(acStack_428,uVar2 & 0xffffffff,h);
         if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",
@@ -211,26 +211,26 @@ void __cdecl SV_StringUsageCSV_f(void)
                              "(unsigned)( type ) < (unsigned)( MT_TYPE_COUNT )",
                              "type doesn\'t index MT_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        aiStack_498[bVar1] = aiStack_498[bVar1] + (1 << (*puVar7 & 0x1f));
+        aiStack_498[bVar1] = aiStack_498[bVar1] + (1 << (*puVar5 & 0x1f));
       }
-      sVar5 = sVar5 + 1;
-      puVar7 = puVar7 + 1;
-    } while (sVar5 < 0x80000);
-    FS_Printf(fVar2,"********************************\n");
-    piVar6 = aiStack_498;
-    lVar8 = 0x1b;
+      stringValue = stringValue + 1;
+      puVar5 = puVar5 + 1;
+    } while (stringValue < 0x80000);
+    FS_Printf(h,"********************************\n");
+    piVar4 = aiStack_498;
+    lVar6 = 0x1b;
     do {
-      piVar6 = piVar6 + 1;
-      if (*piVar6 != 0) {
-        FS_Printf(fVar2,"allocated,%s,%d,%d\n");
+      piVar4 = piVar4 + 1;
+      if (*piVar4 != 0) {
+        FS_Printf(h,"allocated,%s,%d,%d\n");
       }
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    FS_Printf(fVar2,"********************************\n");
-    FS_Printf(fVar2,"total memory alloc buckets: %d (%d%%) (%d instances)\n");
-    FS_Printf(fVar2,"peak memory alloc buckets: %d (%d%%) (%d instances)\n");
-    FS_Printf(fVar2,"total memory free buckets: %d (%d%%)\n");
-    FS_FCloseFile(fVar2);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    FS_Printf(h,"********************************\n");
+    FS_Printf(h,"total memory alloc buckets: %d (%d%%) (%d instances)\n");
+    FS_Printf(h,"peak memory alloc buckets: %d (%d%%) (%d instances)\n");
+    FS_Printf(h,"total memory free buckets: %d (%d%%)\n");
+    FS_FCloseFile(h);
     Com_Printf(0xf,"MT_DumpTreeToCSV: Done writing file.\n");
   }
   return;
@@ -251,7 +251,7 @@ void __cdecl SV_ScriptDisassembleAddress_f(void)
 {
   int iVar1;
   char *pcVar2;
-  scrContext_t *psVar3;
+  scrContext_t *scrContext;
   
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 2) {
@@ -260,8 +260,8 @@ void __cdecl SV_ScriptDisassembleAddress_f(void)
   }
   pcVar2 = SV_Cmd_Argv(1);
   pcVar2 = (char *)I_atoui64_hex(pcVar2);
-  psVar3 = ScriptContext_Server();
-  Scr_DisassembleAddress(psVar3,pcVar2);
+  scrContext = ScriptContext_Server();
+  Scr_DisassembleAddress(scrContext,pcVar2);
   return;
 }
 
@@ -279,9 +279,9 @@ void __cdecl SV_ScriptDisassembleFunction_f(void)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
-  char *pcVar4;
+  scrContext_t *scrContext;
+  char *pcVar2;
+  char *filename;
   
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 2) {
@@ -290,16 +290,16 @@ void __cdecl SV_ScriptDisassembleFunction_f(void)
               );
     return;
   }
-  psVar2 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 3) {
-    pcVar3 = SV_Cmd_Argv(1);
-    Scr_DisassembleFunction(psVar2,(char *)0x0,pcVar3);
+    pcVar2 = SV_Cmd_Argv(1);
+    Scr_DisassembleFunction(scrContext,(char *)0x0,pcVar2);
     return;
   }
-  pcVar3 = SV_Cmd_Argv(2);
-  pcVar4 = SV_Cmd_Argv(1);
-  Scr_DisassembleFunction(psVar2,pcVar4,pcVar3);
+  pcVar2 = SV_Cmd_Argv(2);
+  filename = SV_Cmd_Argv(1);
+  Scr_DisassembleFunction(scrContext,filename,pcVar2);
   return;
 }
 
@@ -316,10 +316,10 @@ void __cdecl SV_ScriptDisassembleFunction_f(void)
 void __cdecl SV_ScriptClassifyFunctions_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ClassifyFunctions(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ClassifyFunctions(scrContext);
   return;
 }
 
@@ -336,10 +336,10 @@ void __cdecl SV_ScriptClassifyFunctions_f(void)
 void __cdecl SV_ScriptFindUnusedVars_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_FindUnusedVariables(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_FindUnusedVariables(scrContext);
   return;
 }
 
@@ -347,22 +347,22 @@ void __cdecl SV_ScriptFindUnusedVars_f(void)
 // 1415BA450  SV_Cmds_CheckMapCmdValid  (server/sv_ccmds.cpp:130)
 // global DCONST_DVARBOOL_map_zone_check 14cdca390 HighGlobal dvar_t * (8)
 
-bool __cdecl SV_Cmds_CheckMapCmdValid(char *param_1)
+bool __cdecl SV_Cmds_CheckMapCmdValid(char *map)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (map == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_ccmds.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"( map )","%s");
   }
-  if (*param_1 == '\0') {
+  if (*map == '\0') {
     Com_PrintError(0xf,"Cannot load map. No map name specified");
     return false;
   }
-  bVar2 = Com_GameMode_SupportsMap(param_1);
+  bVar2 = Com_GameMode_SupportsMap(map);
   pdVar1 = DCONST_DVARBOOL_map_zone_check;
   if (!bVar2) {
     Com_PrintError(0xf,"Cannot load map \'%s\' in current game mode.\n");
@@ -375,7 +375,7 @@ bool __cdecl SV_Cmds_CheckMapCmdValid(char *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_map_zone_check);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = DB_FastfileLoad_IsFastfileValid(param_1);
+    bVar2 = DB_FastfileLoad_IsFastfileValid(map);
     if (!bVar2) {
       Com_PrintError(0xf,"Cannot load map \'%s\', fastfile is not valid.\n");
       return false;
@@ -390,7 +390,7 @@ bool __cdecl SV_Cmds_CheckMapCmdValid(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_Cmds_DevmapCmd_CheckGameMode(uint param_1)
+void __cdecl SV_Cmds_DevmapCmd_CheckGameMode(uint mapParamIndex)
 
 {
   bool bVar1;
@@ -402,7 +402,7 @@ void __cdecl SV_Cmds_DevmapCmd_CheckGameMode(uint param_1)
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
   bVar1 = SvGameModeApplication::HasActiveServerApplication();
   if (!bVar1) {
-    SV_Cmd_ArgvBuffer(param_1,local_58,0x40);
+    SV_Cmd_ArgvBuffer(mapParamIndex,local_58,0x40);
     I_strlwr(local_58);
     Com_GameMode_DevHandleDevMap(local_58);
     GVar2 = Com_GameMode_GetLUIModeTransition();
@@ -524,10 +524,10 @@ void __cdecl Scr_PrintScriptCanonicalStringUsage_f(void)
 void __cdecl SV_ScriptUsage_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_DumpScriptThreads(psVar1,false);
+  scrContext = ScriptContext_Server();
+  Scr_DumpScriptThreads(scrContext,false);
   return;
 }
 
@@ -571,18 +571,18 @@ void __cdecl SV_ScriptVarUsage_f(void)
 {
   uint uVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
-  scrContext_t *psVar5;
-  int iVar6;
-  bool bVar7;
-  bool bVar8;
-  bool bVar9;
-  bool bVar10;
-  bool bVar11;
-  bool bVar12;
-  bool bVar13;
-  bool bVar14;
+  uint minCount;
+  char *pcVar3;
+  scrContext_t *scrContext;
+  int argIndex;
+  bool notifyVars;
+  bool childVars;
+  bool parentVars;
+  bool total;
+  bool lineSort;
+  bool bVar4;
+  bool summary;
+  bool bVar5;
   undefined1 auStackY_2d8 [32];
   bool local_278;
   char *local_270;
@@ -592,111 +592,111 @@ void __cdecl SV_ScriptVarUsage_f(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  iVar6 = 1;
-  uVar3 = 0;
-  bVar10 = false;
+  argIndex = 1;
+  minCount = 0;
+  total = false;
   local_268 = (char *)0x0;
   local_278 = false;
-  bVar9 = true;
+  parentVars = true;
   local_270 = (char *)0x0;
-  bVar7 = true;
-  bVar13 = false;
-  bVar11 = false;
+  notifyVars = true;
+  summary = false;
+  lineSort = false;
   iVar2 = SV_Cmd_Argc();
-  bVar8 = bVar9;
-  bVar14 = false;
-  bVar12 = false;
+  childVars = parentVars;
+  bVar5 = false;
+  bVar4 = false;
   uVar1 = 0;
   if (1 < iVar2) {
     do {
-      uVar3 = uVar1;
-      pcVar4 = SV_Cmd_Argv(iVar6);
-      iVar2 = I_stricmp("-spreadsheet",pcVar4);
-      bVar13 = bVar14;
-      bVar11 = bVar12;
+      minCount = uVar1;
+      pcVar3 = SV_Cmd_Argv(argIndex);
+      iVar2 = I_stricmp("-spreadsheet",pcVar3);
+      summary = bVar5;
+      lineSort = bVar4;
       if (iVar2 != 0) {
-        pcVar4 = SV_Cmd_Argv(iVar6);
-        iVar2 = I_stricmp("-summary",pcVar4);
+        pcVar3 = SV_Cmd_Argv(argIndex);
+        iVar2 = I_stricmp("-summary",pcVar3);
         if (iVar2 == 0) {
-          bVar13 = true;
+          summary = true;
         }
         else {
-          pcVar4 = SV_Cmd_Argv(iVar6);
-          iVar2 = I_stricmp("-lineSort",pcVar4);
+          pcVar3 = SV_Cmd_Argv(argIndex);
+          iVar2 = I_stricmp("-lineSort",pcVar3);
           if (iVar2 == 0) {
-            bVar11 = true;
+            lineSort = true;
           }
           else {
-            pcVar4 = SV_Cmd_Argv(iVar6);
-            iVar2 = I_stricmp("-functionSummary",pcVar4);
+            pcVar3 = SV_Cmd_Argv(argIndex);
+            iVar2 = I_stricmp("-functionSummary",pcVar3);
             if (iVar2 == 0) {
               local_278 = true;
             }
             else {
-              pcVar4 = SV_Cmd_Argv(iVar6);
-              iVar2 = I_stricmp("-total",pcVar4);
+              pcVar3 = SV_Cmd_Argv(argIndex);
+              iVar2 = I_stricmp("-total",pcVar3);
               if (iVar2 == 0) {
-                bVar10 = true;
+                total = true;
               }
               else {
-                pcVar4 = SV_Cmd_Argv(iVar6);
-                iVar2 = I_stricmp("-filename",pcVar4);
+                pcVar3 = SV_Cmd_Argv(argIndex);
+                iVar2 = I_stricmp("-filename",pcVar3);
                 if (iVar2 == 0) {
-                  iVar6 = iVar6 + 1;
+                  argIndex = argIndex + 1;
                   iVar2 = SV_Cmd_Argc();
-                  if (iVar2 <= iVar6) {
+                  if (iVar2 <= argIndex) {
 LAB_1415ba1d9:
                     SV_ScriptVarUsage_f_usage();
                     return;
                   }
-                  pcVar4 = SV_Cmd_Argv(iVar6);
-                  Core_strcpy_truncate(local_258,0x104,pcVar4);
+                  pcVar3 = SV_Cmd_Argv(argIndex);
+                  Core_strcpy_truncate(local_258,0x104,pcVar3);
                   local_268 = local_258;
                 }
                 else {
-                  pcVar4 = SV_Cmd_Argv(iVar6);
-                  iVar2 = I_stricmp("-function",pcVar4);
+                  pcVar3 = SV_Cmd_Argv(argIndex);
+                  iVar2 = I_stricmp("-function",pcVar3);
                   if (iVar2 == 0) {
-                    iVar6 = iVar6 + 1;
+                    argIndex = argIndex + 1;
                     iVar2 = SV_Cmd_Argc();
-                    if (iVar2 <= iVar6) goto LAB_1415ba1d9;
-                    pcVar4 = SV_Cmd_Argv(iVar6);
-                    Core_strcpy_truncate(local_148,0x104,pcVar4);
+                    if (iVar2 <= argIndex) goto LAB_1415ba1d9;
+                    pcVar3 = SV_Cmd_Argv(argIndex);
+                    Core_strcpy_truncate(local_148,0x104,pcVar3);
                     local_270 = local_148;
                   }
                   else {
-                    pcVar4 = SV_Cmd_Argv(iVar6);
-                    iVar2 = I_stricmp("-minCount",pcVar4);
+                    pcVar3 = SV_Cmd_Argv(argIndex);
+                    iVar2 = I_stricmp("-minCount",pcVar3);
                     if (iVar2 == 0) {
-                      iVar6 = iVar6 + 1;
+                      argIndex = argIndex + 1;
                       iVar2 = SV_Cmd_Argc();
-                      if (iVar2 <= iVar6) goto LAB_1415ba1d9;
-                      pcVar4 = SV_Cmd_Argv(iVar6);
-                      uVar3 = atoi(pcVar4);
+                      if (iVar2 <= argIndex) goto LAB_1415ba1d9;
+                      pcVar3 = SV_Cmd_Argv(argIndex);
+                      minCount = atoi(pcVar3);
                     }
                     else {
-                      pcVar4 = SV_Cmd_Argv(iVar6);
-                      iVar2 = I_stricmp("-parentVars",pcVar4);
+                      pcVar3 = SV_Cmd_Argv(argIndex);
+                      iVar2 = I_stricmp("-parentVars",pcVar3);
                       if (iVar2 == 0) {
-                        bVar8 = false;
-                        bVar9 = true;
-                        bVar7 = false;
+                        childVars = false;
+                        parentVars = true;
+                        notifyVars = false;
                       }
                       else {
-                        pcVar4 = SV_Cmd_Argv(iVar6);
-                        iVar2 = I_stricmp("-childVars",pcVar4);
+                        pcVar3 = SV_Cmd_Argv(argIndex);
+                        iVar2 = I_stricmp("-childVars",pcVar3);
                         if (iVar2 == 0) {
-                          bVar9 = false;
-                          bVar8 = true;
-                          bVar7 = false;
+                          parentVars = false;
+                          childVars = true;
+                          notifyVars = false;
                         }
                         else {
-                          pcVar4 = SV_Cmd_Argv(iVar6);
-                          iVar2 = I_stricmp("-notifyVars",pcVar4);
+                          pcVar3 = SV_Cmd_Argv(argIndex);
+                          iVar2 = I_stricmp("-notifyVars",pcVar3);
                           if (iVar2 != 0) goto LAB_1415ba1d9;
-                          bVar9 = false;
-                          bVar7 = true;
-                          bVar8 = false;
+                          parentVars = false;
+                          notifyVars = true;
+                          childVars = false;
                         }
                       }
                     }
@@ -707,17 +707,17 @@ LAB_1415ba1d9:
           }
         }
       }
-      iVar6 = iVar6 + 1;
+      argIndex = argIndex + 1;
       iVar2 = SV_Cmd_Argc();
-      bVar14 = bVar13;
-      bVar12 = bVar11;
-      uVar1 = uVar3;
-    } while (iVar6 < iVar2);
+      bVar5 = summary;
+      bVar4 = lineSort;
+      uVar1 = minCount;
+    } while (argIndex < iVar2);
   }
-  psVar5 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Scr_DumpScriptVariables
-            (psVar5,true,bVar13,bVar10,local_278,bVar11,local_268,local_270,uVar3,bVar9,bVar8,bVar7)
-  ;
+            (scrContext,true,summary,total,local_278,lineSort,local_268,local_270,minCount,
+             parentVars,childVars,notifyVars);
   return;
 }
 
@@ -745,8 +745,8 @@ void __cdecl Scr_SetCinematicMotionOverride(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  playerState_s *ppVar3;
+  char *name;
+  playerState_s *ppVar2;
   uint local_res8 [2];
   
   iVar1 = Cmd_Argc();
@@ -754,7 +754,7 @@ void __cdecl Scr_SetCinematicMotionOverride(void)
     Com_PrintError(0xf,"devSetCinematicMotion usage: devSetCinematicMotion <asset_name>\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
+  name = Cmd_Argv(1);
   iVar1 = G_IsEntityInUse(0);
   if (iVar1 == 0) {
     Com_PrintWarning(0xe,
@@ -762,15 +762,15 @@ void __cdecl Scr_SetCinematicMotionOverride(void)
                     );
     return;
   }
-  ppVar3 = G_GetEntityPlayerState(g_entities);
+  ppVar2 = G_GetEntityPlayerState(g_entities);
   local_res8[0] = 0x1f;
-  NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_CINEMATICMOTION,pcVar2,local_res8);
+  NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_CINEMATICMOTION,name,local_res8);
   if (0x1e < local_res8[0]) {
     Com_PrintError(0xf,"devSetCinematicMotion: \'%s\' is not a valid loaded cinematicmotion asset\n"
                   );
     return;
   }
-  ppVar3->cinematicMotionOverride = local_res8[0];
+  ppVar2->cinematicMotionOverride = local_res8[0];
   return;
 }
 

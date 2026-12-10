@@ -86,7 +86,7 @@ void __cdecl IN_RelativeMouseUnlock(void)
 // 1419E1580  IN_OnMouseMovedEvent  (xb3/xb3_mouse.cpp:245)
 // global s_wmv 150a68d7c HighGlobal int (4)
 
-void __cdecl IN_OnMouseMovedEvent(MouseDevice *param_1,MouseEventArgs *param_2)
+void __cdecl IN_OnMouseMovedEvent(MouseDevice *device,MouseEventArgs *args)
 
 {
   int iVar1;
@@ -94,7 +94,7 @@ void __cdecl IN_OnMouseMovedEvent(MouseDevice *param_1,MouseEventArgs *param_2)
   undefined8 local_res10;
   
   local_res10 = 0;
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_res10);
+  iVar2 = (**(code **)(*(longlong *)args + 0x30))(args,&local_res10);
   if (-1 < iVar2) {
     iVar1 = local_res10._4_4_;
     iVar2 = (int)local_res10;
@@ -113,7 +113,7 @@ void __cdecl IN_OnMouseMovedEvent(MouseDevice *param_1,MouseEventArgs *param_2)
 
 // 1419E1610  IN_OnMouseWheelMovedEvent  (xb3/xb3_mouse.cpp:263)
 
-void __cdecl IN_OnMouseWheelMovedEvent(MouseDevice *param_1,MouseEventArgs *param_2)
+void __cdecl IN_OnMouseWheelMovedEvent(MouseDevice *device,MouseEventArgs *args)
 
 {
   return;
@@ -122,25 +122,25 @@ void __cdecl IN_OnMouseWheelMovedEvent(MouseDevice *param_1,MouseEventArgs *para
 
 // 1419E2000  LOAD_CURSOR_FROM_RESOURCE  (xb3/xb3_mouse.cpp:334)
 
-void __cdecl LOAD_CURSOR_FROM_RESOURCE(CursorType param_1,uint param_2)
+void __cdecl LOAD_CURSOR_FROM_RESOURCE(CursorType gameCursorType,uint resourceID)
 
 {
   CoreCursor **ppCVar1;
   CoreCursor *pCVar2;
   CoreCursor *pCVar3;
   
-  if (0xc < (int)param_1) {
+  if (0xc < (int)gameCursorType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(gameCursorType < CURSOR_TYPE_COUNT)","%s");
   }
-  ppCVar1 = s_wmv.gameCursors + (int)param_1;
+  ppCVar1 = s_wmv.gameCursors + (int)gameCursorType;
   if (*ppCVar1 != (CoreCursor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(s_wmv.gameCursors[gameCursorType] == nullptr)","%s");
   }
-  pCVar2 = Windows::UI::Core::CoreCursor::CoreCursor((CoreCursor *)0x0,Custom,param_2);
+  pCVar2 = Windows::UI::Core::CoreCursor::CoreCursor((CoreCursor *)0x0,Custom,resourceID);
   pCVar3 = *ppCVar1;
   if (pCVar2 != pCVar3) {
     if (pCVar2 != (CoreCursor *)0x0) {
@@ -161,25 +161,25 @@ void __cdecl LOAD_CURSOR_FROM_RESOURCE(CursorType param_1,uint param_2)
 
 // 1419E1EB0  LOAD_CURSOR_FROM_CORETYPES  (xb3/xb3_mouse.cpp:343)
 
-void __cdecl LOAD_CURSOR_FROM_CORETYPES(CursorType param_1,CoreCursorType param_2)
+void __cdecl LOAD_CURSOR_FROM_CORETYPES(CursorType gameCursorType,CoreCursorType coreCursorType)
 
 {
   CoreCursor **ppCVar1;
   CoreCursor *pCVar2;
   CoreCursor *pCVar3;
   
-  if (0xc < (int)param_1) {
+  if (0xc < (int)gameCursorType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(gameCursorType < CURSOR_TYPE_COUNT)","%s");
   }
-  ppCVar1 = s_wmv.gameCursors + (int)param_1;
+  ppCVar1 = s_wmv.gameCursors + (int)gameCursorType;
   if (*ppCVar1 != (CoreCursor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(s_wmv.gameCursors[gameCursorType] == nullptr)","%s");
   }
-  pCVar2 = Windows::UI::Core::CoreCursor::CoreCursor((CoreCursor *)0x0,param_2,0);
+  pCVar2 = Windows::UI::Core::CoreCursor::CoreCursor((CoreCursor *)0x0,coreCursorType,0);
   pCVar3 = *ppCVar1;
   if (pCVar2 != pCVar3) {
     if (pCVar2 != (CoreCursor *)0x0) {
@@ -215,9 +215,9 @@ void __cdecl IN_StartupMouse(void)
 {
   TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
   *pTVar1;
-  int iVar2;
+  int __hrArg;
   TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-  *pTVar3;
+  *pTVar2;
   TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
   *local_res8;
   
@@ -228,26 +228,26 @@ void __cdecl IN_StartupMouse(void)
   if (s_wmv.arrowCursor == (CoreCursor *)0x0) {
     local_res8 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                   *)0x0;
-    pTVar3 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    pTVar2 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
               *)Windows::UI::Core::CoreCursor::CoreCursor((CoreCursor *)0x0,Arrow,0);
     pTVar1 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
               *)s_wmv.arrowCursor;
-    local_res8 = pTVar3;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    local_res8 = pTVar2;
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)s_wmv.arrowCursor) {
-      if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+      if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar1 = pTVar3;
+      pTVar1 = pTVar2;
       if (s_wmv.arrowCursor != (CoreCursor *)0x0) {
         (**(code **)(*(longlong *)s_wmv.arrowCursor + 0x10))();
       }
     }
     s_wmv.arrowCursor = (CoreCursor *)pTVar1;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))();
+      (**(code **)(pTVar2->_padding_ + 0x10))();
     }
     LOAD_CURSOR_FROM_RESOURCE(CURSOR_TYPE_ARROW_NORMAL,0x68);
     LOAD_CURSOR_FROM_RESOURCE(CURSOR_TYPE_ARROW_ACTIVE,0x65);
@@ -266,51 +266,51 @@ void __cdecl IN_StartupMouse(void)
   if ((in_mouse->current).enabled != false) {
     local_res8 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                   *)0x0;
-    pTVar3 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    pTVar2 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
               *)Windows::Devices::Input::MouseCapabilities::MouseCapabilities
                           ((MouseCapabilities *)0x0);
     pTVar1 = (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
               *)s_wmv.mouseCaps;
-    local_res8 = pTVar3;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    local_res8 = pTVar2;
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)s_wmv.mouseCaps) {
-      if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+      if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar1 = pTVar3;
+      pTVar1 = pTVar2;
       if (s_wmv.mouseCaps != (MouseCapabilities *)0x0) {
         (**(code **)(*(longlong *)s_wmv.mouseCaps + 0x10))();
       }
     }
     s_wmv.mouseCaps = (MouseCapabilities *)pTVar1;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))(pTVar3);
+      (**(code **)(pTVar2->_padding_ + 0x10))(pTVar2);
     }
-    iVar2 = (**(code **)(*(longlong *)s_wmv.mouseCaps + 0x30))(s_wmv.mouseCaps,&local_res8);
-    if (iVar2 < 0) {
+    __hrArg = (**(code **)(*(longlong *)s_wmv.mouseCaps + 0x30))(s_wmv.mouseCaps,&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     s_wmv.mouseActive = (int)local_res8 != 0;
     s_wmv.mouseInitialized = true;
     s_wmv.mouseIgnored = 0;
     s_wmv.mouseEventRegistered = false;
     local_res8 = Platform::Details::Heap::Allocate(0x18,0x130);
-    pTVar3 = Windows::Foundation::
+    pTVar2 = Windows::Foundation::
              TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
              ::
              TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__><void_(__cdecl*)(Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__)>
                        (local_res8,IN_OnMouseMovedEvent,Any,false);
     pTVar1 = s_wmv.mouseMovedhandler;
-    local_res8 = pTVar3;
-    if (pTVar3 != s_wmv.mouseMovedhandler) {
-      if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    local_res8 = pTVar2;
+    if (pTVar2 != s_wmv.mouseMovedhandler) {
+      if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar1 = pTVar3;
+      pTVar1 = pTVar2;
       if (s_wmv.mouseMovedhandler !=
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
            *)0x0) {
@@ -318,24 +318,24 @@ void __cdecl IN_StartupMouse(void)
       }
     }
     s_wmv.mouseMovedhandler = pTVar1;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))(pTVar3);
+      (**(code **)(pTVar2->_padding_ + 0x10))(pTVar2);
     }
     local_res8 = Platform::Details::Heap::Allocate(0x18,0x130);
-    pTVar3 = Windows::Foundation::
+    pTVar2 = Windows::Foundation::
              TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
              ::
              TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__><void_(__cdecl*)(Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__)>
                        (local_res8,IN_OnMouseWheelMovedEvent,Any,false);
     pTVar1 = s_wmv.mouseWheelMovedhandler;
-    local_res8 = pTVar3;
-    if (pTVar3 != s_wmv.mouseWheelMovedhandler) {
-      if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    local_res8 = pTVar2;
+    if (pTVar2 != s_wmv.mouseWheelMovedhandler) {
+      if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar1 = pTVar3;
+      pTVar1 = pTVar2;
       if (s_wmv.mouseWheelMovedhandler !=
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
            *)0x0) {
@@ -343,9 +343,9 @@ void __cdecl IN_StartupMouse(void)
       }
     }
     s_wmv.mouseWheelMovedhandler = pTVar1;
-    if (pTVar3 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
+    if (pTVar2 != (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))(pTVar3);
+      (**(code **)(pTVar2->_padding_ + 0x10))(pTVar2);
     }
     s_wmv.mouseMovedEventToken.Value = 0;
     s_wmv.mouseWheelMovedEventToken.Value = 0;
@@ -358,15 +358,15 @@ void __cdecl IN_StartupMouse(void)
 
 // 1419E1040  IN_MouseKeyEvent  (xb3/xb3_mouse.cpp:424)
 
-void __cdecl IN_MouseKeyEvent(int param_1,int param_2,int param_3,uint param_4)
+void __cdecl IN_MouseKeyEvent(int portIndex,int key,int down,uint time)
 
 {
-  if (8 < param_2 - 0xbbU) {
+  if (8 < key - 0xbbU) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(key >= K_START_MOUSE && key <= K_LAST_MOUSE)","%s");
   }
-  Sys_QueEvent(param_4,SE_KEY,param_2,param_3,param_1,0,(void *)0x0);
+  Sys_QueEvent(time,SE_KEY,key,down,portIndex,0,(void *)0x0);
   return;
 }
 
@@ -376,15 +376,15 @@ void __cdecl IN_MouseKeyEvent(int param_1,int param_2,int param_3,uint param_4)
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>_>
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001419e09c8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -398,75 +398,76 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "MouseInput": Some values do not have unique names */
 
-void __cdecl IN_MouseEvent(uint param_1,int param_2)
+void __cdecl IN_MouseEvent(uint sysMsgTime,int mstate)
 
 {
-  int iVar1;
-  MouseInput MVar2;
-  bool bVar3;
-  int iVar4;
-  int *piVar5;
-  MouseInput MVar6;
-  MouseInput MVar7;
+  int key;
+  MouseInput MVar1;
+  bool bVar2;
+  int controllerIndex;
+  int *piVar3;
+  MouseInput MVar4;
+  MouseInput MVar5;
   
-  MVar2 = s_wmv.oldButtonState;
+  MVar1 = s_wmv.oldButtonState;
   if (s_wmv.mouseInitialized) {
-    iVar4 = Xb3_Input_GetKeyboardController();
-    bVar3 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)0x0);
-    MVar2 = s_wmv.oldButtonState;
-    if (bVar3) {
-      if ((param_2 & 0x1e0U) != 0) {
-        piVar5 = &mouseWheelList[0].keyCode;
+    controllerIndex = Xb3_Input_GetKeyboardController();
+    bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
+    MVar1 = s_wmv.oldButtonState;
+    if (bVar2) {
+      if ((mstate & 0x1e0U) != 0) {
+        piVar3 = &mouseWheelList[0].keyCode;
         do {
-          iVar1 = *piVar5;
-          if ((((MouseInputToCodeMap *)(piVar5 + -1))->mouseInputFlag & MOUSEINPUT_MWHEEL_MASK) ==
+          key = *piVar3;
+          if ((((MouseInputToCodeMap *)(piVar3 + -1))->mouseInputFlag & MOUSEINPUT_MWHEEL_MASK) ==
               MOUSEINPUT_NONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x1c2,
                                ASSERT_TYPE_ASSERT,"(flag & MOUSEINPUT_MWHEEL_MASK)","%s");
           }
-          if (3 < iVar1 - 0xc0U) {
+          if (3 < key - 0xc0U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x1c3,
                                ASSERT_TYPE_ASSERT,
                                "(key >= K_START_MOUSEWHEEL && key <= K_LAST_MOUSEWHEEL)","%s");
           }
-          if ((param_2 & ((MouseInputToCodeMap *)(piVar5 + -1))->mouseInputFlag) != MOUSEINPUT_NONE)
+          if ((mstate & ((MouseInputToCodeMap *)(piVar3 + -1))->mouseInputFlag) != MOUSEINPUT_NONE)
           {
-            IN_MouseKeyEvent(iVar4,iVar1,1,param_1);
-            IN_MouseKeyEvent(iVar4,iVar1,0,param_1);
+            IN_MouseKeyEvent(controllerIndex,key,1,sysMsgTime);
+            IN_MouseKeyEvent(controllerIndex,key,0,sysMsgTime);
           }
-          piVar5 = piVar5 + 2;
-        } while ((longlong)piVar5 < 0x1441e4bec);
+          piVar3 = piVar3 + 2;
+        } while ((longlong)piVar3 < 0x1441e4bec);
       }
-      MVar6 = param_2 & MOUSEINPUT_BUTTON_MASK;
-      MVar7 = s_wmv.oldButtonState ^ MVar6;
-      MVar2 = s_wmv.oldButtonState;
-      if (MVar7 != MOUSEINPUT_NONE) {
-        piVar5 = &mouseButtonList[0].keyCode;
+      MVar4 = mstate & MOUSEINPUT_BUTTON_MASK;
+      MVar5 = s_wmv.oldButtonState ^ MVar4;
+      MVar1 = s_wmv.oldButtonState;
+      if (MVar5 != MOUSEINPUT_NONE) {
+        piVar3 = &mouseButtonList[0].keyCode;
         do {
-          MVar2 = ((MouseInputToCodeMap *)(piVar5 + -1))->mouseInputFlag;
-          if ((MVar2 & MOUSEINPUT_BUTTON_MASK) == MOUSEINPUT_NONE) {
+          MVar1 = ((MouseInputToCodeMap *)(piVar3 + -1))->mouseInputFlag;
+          if ((MVar1 & MOUSEINPUT_BUTTON_MASK) == MOUSEINPUT_NONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x1d5,
                                ASSERT_TYPE_ASSERT,"(flag & MOUSEINPUT_BUTTON_MASK)","%s");
           }
-          if (4 < *piVar5 - 0xbbU) {
+          if (4 < *piVar3 - 0xbbU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_mouse.cpp",0x1d6,
                                ASSERT_TYPE_ASSERT,
                                "(key >= K_START_MOUSEBUTTON && key <= K_LAST_MOUSEBUTTON)","%s");
           }
-          if ((MVar7 & MVar2) != MOUSEINPUT_NONE) {
-            IN_MouseKeyEvent(iVar4,*piVar5,(uint)((MVar6 & MVar2) != MOUSEINPUT_NONE),param_1);
+          if ((MVar5 & MVar1) != MOUSEINPUT_NONE) {
+            IN_MouseKeyEvent(controllerIndex,*piVar3,(uint)((MVar4 & MVar1) != MOUSEINPUT_NONE),
+                             sysMsgTime);
           }
-          piVar5 = piVar5 + 2;
-          MVar2 = MVar6;
-        } while ((longlong)piVar5 < 0x1441e4bcc);
+          piVar3 = piVar3 + 2;
+          MVar1 = MVar4;
+        } while ((longlong)piVar3 < 0x1441e4bcc);
       }
     }
   }
-  s_wmv.oldButtonState = MVar2;
+  s_wmv.oldButtonState = MVar1;
   return;
 }
 
@@ -476,7 +477,7 @@ void __cdecl IN_MouseEvent(uint param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IN_MouseMoveEvent(uint param_1,uint param_2,bool param_3)
+void __cdecl IN_MouseMoveEvent(uint x,uint y,bool updateDelta)
 
 {
   uint uVar1;
@@ -489,17 +490,17 @@ void __cdecl IN_MouseMoveEvent(uint param_1,uint param_2,bool param_3)
   bVar3 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)0x0);
   uVar1 = s_wmv.curPos.x;
   uVar2 = s_wmv.curPos.y;
-  if ((((bVar3) && (uVar1 = param_1, uVar2 = param_2, param_3)) &&
-      (uVar1 = param_1, uVar2 = param_2, s_wmv.curPos.x != -100000)) &&
-     (uVar1 = param_1, uVar2 = param_2, s_wmv.mouseIgnored == 0)) {
-    iVar4 = param_2 - s_wmv.curPos.y;
-    iVar5 = param_1 - s_wmv.curPos.x;
+  if ((((bVar3) && (uVar1 = x, uVar2 = y, updateDelta)) &&
+      (uVar1 = x, uVar2 = y, s_wmv.curPos.x != -100000)) &&
+     (uVar1 = x, uVar2 = y, s_wmv.mouseIgnored == 0)) {
+    iVar4 = y - s_wmv.curPos.y;
+    iVar5 = x - s_wmv.curPos.x;
     IN_RelativeMouseLock();
     s_wmv.deltaX = s_wmv.deltaX + iVar5;
     s_wmv.deltaY = s_wmv.deltaY + iVar4;
     IN_RelativeMouseUnlock();
-    uVar1 = param_1;
-    uVar2 = param_2;
+    uVar1 = x;
+    uVar2 = y;
   }
   s_wmv.curPos.y = uVar2;
   s_wmv.curPos.x = uVar1;
@@ -512,19 +513,17 @@ void __cdecl IN_MouseMoveEvent(uint param_1,uint param_2,bool param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IN_GetCursorPos(int param_1,MouseCursorPos *param_2)
+void __cdecl IN_GetCursorPos(int controllerIndex,MouseCursorPos *curPos)
 
 {
   bool bVar1;
   LocalClientNum_t local_res10 [6];
   
-  *param_2 = s_wmv.curPos;
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res10);
+  *curPos = s_wmv.curPos;
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
   if (bVar1) {
-    param_2->x = param_2->x -
-                 (int)scrPlaceViewDisplay[(int)local_res10[0]].realViewportPosition.v[0];
-    param_2->y = param_2->y -
-                 (int)scrPlaceViewDisplay[(int)local_res10[0]].realViewportPosition.v[1];
+    curPos->x = curPos->x - (int)scrPlaceViewDisplay[(int)local_res10[0]].realViewportPosition.v[0];
+    curPos->y = curPos->y - (int)scrPlaceViewDisplay[(int)local_res10[0]].realViewportPosition.v[1];
   }
   return;
 }
@@ -532,7 +531,7 @@ void __cdecl IN_GetCursorPos(int param_1,MouseCursorPos *param_2)
 
 // 1419E0CB0  IN_CenterMouse  (xb3/xb3_mouse.cpp:549)
 
-void __cdecl IN_CenterMouse(int param_1)
+void __cdecl IN_CenterMouse(int controllerIndex)
 
 {
   return;
@@ -555,11 +554,11 @@ void __cdecl IN_MouseMove(void)
   longlong *plVar1;
   bool bVar2;
   int iVar3;
+  int controllerIndex;
+  long __hrArg;
   int iVar4;
-  long lVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
+  int x;
+  int y;
   longlong *local_res8;
   LocalClientNum_t local_res10 [2];
   MouseCursorPos local_res18;
@@ -582,20 +581,20 @@ void __cdecl IN_MouseMove(void)
     s_wmv.mouseActive = (int)local_res8 != 0;
     IN_RelativeMouseLock();
     iVar3 = s_wmv.deltaX;
-    iVar6 = s_wmv.deltaY;
+    iVar4 = s_wmv.deltaY;
     s_wmv.deltaX = 0;
     s_wmv.deltaY = 0;
     IN_RelativeMouseUnlock();
-    iVar4 = Xb3_Input_GetKeyboardController();
+    controllerIndex = Xb3_Input_GetKeyboardController();
     local_res18 = s_wmv.curPos;
-    bVar2 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)&local_res8);
-    iVar7 = local_res18.x;
-    iVar8 = local_res18.y;
+    bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)&local_res8);
+    x = local_res18.x;
+    y = local_res18.y;
     if (bVar2) {
-      iVar7 = local_res18.x - (int)scrPlaceViewDisplay[(int)local_res8].realViewportPosition.v[0];
-      iVar8 = local_res18.y - (int)scrPlaceViewDisplay[(int)local_res8].realViewportPosition.v[1];
+      x = local_res18.x - (int)scrPlaceViewDisplay[(int)local_res8].realViewportPosition.v[0];
+      y = local_res18.y - (int)scrPlaceViewDisplay[(int)local_res8].realViewportPosition.v[1];
     }
-    iVar3 = CL_Input_MouseEvent(iVar4,iVar7,iVar8,iVar3,iVar6);
+    iVar3 = CL_Input_MouseEvent(controllerIndex,x,y,iVar3,iVar4);
     if (s_wmv.mouseActive != false) {
       local_40.__a = 0xf5a82ce3;
       local_40.__b = 0x4a2d;
@@ -610,18 +609,18 @@ void __cdecl IN_MouseMove(void)
       local_40.__k = 'y';
       local_res18.x = 0;
       local_res18.y = 0;
-      lVar5 = __winRT::__getActivationFactoryByPCWSTR
-                        (L"Windows.Devices.Input.MouseDevice",&local_40,(void **)&local_res18);
-      if (lVar5 < 0) {
+      __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                          (L"Windows.Devices.Input.MouseDevice",&local_40,(void **)&local_res18);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg);
       }
       local_res8 = (longlong *)0x0;
-      iVar6 = (**(code **)(*(longlong *)local_res18 + 0x30))(local_res18,&local_res8);
+      iVar4 = (**(code **)(*(longlong *)local_res18 + 0x30))(local_res18,&local_res8);
       plVar1 = local_res8;
-      if (iVar6 < 0) {
+      if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar6);
+        __abi_WinRTraiseException(iVar4);
       }
       if (local_res8 != (longlong *)0x0) {
         (**(code **)(*local_res8 + 8))();
@@ -688,8 +687,8 @@ void __cdecl IN_UpdateCursorVisual(void)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int iVar2;
   longlong *local_res8;
   longlong *local_res10;
   undefined8 local_res18;
@@ -708,18 +707,18 @@ void __cdecl IN_UpdateCursorVisual(void)
   local_28.__j = 0x93;
   local_28.__k = 0xb1;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&local_28,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&local_28,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  iVar2 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
   plVar1 = local_res8;
-  if (iVar3 < 0) {
+  if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
   local_res20 = local_res8;
   if (local_res8 != (longlong *)0x0) {
@@ -736,32 +735,32 @@ void __cdecl IN_UpdateCursorVisual(void)
   if (plVar1 != (longlong *)0x0) {
     if ((s_wmv.cursorVisiblityFlags & 1) == 0) {
       if ((s_wmv.cursorVisiblityFlags & 2) == 0) {
-        iVar3 = (**(code **)(*plVar1 + 0x160))(plVar1,0);
-        if (iVar3 < 0) {
+        iVar2 = (**(code **)(*plVar1 + 0x160))(plVar1,0);
+        if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(iVar2);
         }
       }
       else if (s_wmv.gameCursors[(int)s_wmv.cursorType] == (CoreCursor *)0x0) {
-        iVar3 = (**(code **)(*plVar1 + 0x160))(plVar1,s_wmv.arrowCursor);
-        if (iVar3 < 0) {
+        iVar2 = (**(code **)(*plVar1 + 0x160))(plVar1,s_wmv.arrowCursor);
+        if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(iVar2);
         }
       }
       else {
-        iVar3 = (**(code **)(*plVar1 + 0x160))();
-        if (iVar3 < 0) {
+        iVar2 = (**(code **)(*plVar1 + 0x160))();
+        if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(iVar2);
         }
       }
     }
     else {
-      iVar3 = (**(code **)(*plVar1 + 0x160))(plVar1,s_wmv.arrowCursor);
-      if (iVar3 < 0) {
+      iVar2 = (**(code **)(*plVar1 + 0x160))(plVar1,s_wmv.arrowCursor);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
@@ -785,13 +784,13 @@ undefined * `IN_UpdateCursorVisual'::__l1::catch_6(void)
 // global s_wmv 150a68d90 HighGlobal CursorType (4)
 // global s_wmv 150a68d88 HighGlobal CoreCursor * (8)
 
-void __cdecl IN_ShowSystemCursor(int param_1)
+void __cdecl IN_ShowSystemCursor(int show)
 
 {
   ushort uVar1;
   longlong *plVar2;
-  long lVar3;
-  int iVar4;
+  long __hrArg;
+  int iVar3;
   longlong *plStackX_8;
   longlong *plStackX_10;
   undefined8 uStackX_18;
@@ -799,7 +798,7 @@ void __cdecl IN_ShowSystemCursor(int param_1)
   Guid GStack_28;
   
   uVar1 = s_wmv.cursorVisiblityFlags;
-  if (param_1 == 0) {
+  if (show == 0) {
     s_wmv.cursorVisiblityFlags = s_wmv.cursorVisiblityFlags & 0xfffe;
   }
   else {
@@ -820,18 +819,18 @@ void __cdecl IN_ShowSystemCursor(int param_1)
   GStack_28.__j = 0x93;
   GStack_28.__k = 0xb1;
   plStackX_10 = (longlong *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&GStack_28,&plStackX_10);
-  if (lVar3 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&GStack_28,&plStackX_10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   plStackX_8 = (longlong *)0x0;
-  iVar4 = (**(code **)(*plStackX_10 + 0x30))(plStackX_10,&plStackX_8);
+  iVar3 = (**(code **)(*plStackX_10 + 0x30))(plStackX_10,&plStackX_8);
   plVar2 = plStackX_8;
-  if (iVar4 < 0) {
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   plStackX_20 = plStackX_8;
   if (plStackX_8 != (longlong *)0x0) {
@@ -848,32 +847,32 @@ void __cdecl IN_ShowSystemCursor(int param_1)
   if (plVar2 != (longlong *)0x0) {
     if ((s_wmv.cursorVisiblityFlags & 1) == 0) {
       if ((s_wmv.cursorVisiblityFlags & 2) == 0) {
-        iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,0);
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,0);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
       else if (s_wmv.gameCursors[(int)s_wmv.cursorType] == (CoreCursor *)0x0) {
-        iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
       else {
-        iVar4 = (**(code **)(*plVar2 + 0x160))();
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))();
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
     }
     else {
-      iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
-      if (iVar4 < 0) {
+      iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
+      if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar4);
+        __abi_WinRTraiseException(iVar3);
       }
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
@@ -888,17 +887,17 @@ void __cdecl IN_ShowSystemCursor(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IN_ShowGameCursor(int param_1)
+void __cdecl IN_ShowGameCursor(int show)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
+  int controllerIndex;
   
-  iVar3 = Xb3_Input_GetKeyboardController();
-  bVar1 = CL_Mgr_IsControllerMappedToClient(iVar3,(LocalClientNum_t *)0x0);
+  controllerIndex = Xb3_Input_GetKeyboardController();
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
   if (bVar1) {
-    if (param_1 == 0) {
+    if (show == 0) {
       uVar2 = s_wmv.cursorVisiblityFlags & 0xfffd;
     }
     else {
@@ -918,11 +917,11 @@ void __cdecl IN_ShowGameCursor(int param_1)
 // 1419E1770  IN_SetMouseCursorType  (xb3/xb3_mouse.cpp:764)
 // global s_wmv 150a68d90 HighGlobal CursorType (4)
 
-void __cdecl IN_SetMouseCursorType(CursorType param_1)
+void __cdecl IN_SetMouseCursorType(CursorType newCursorType)
 
 {
-  if (param_1 != s_wmv.cursorType) {
-    s_wmv.cursorType = param_1;
+  if (newCursorType != s_wmv.cursorType) {
+    s_wmv.cursorType = newCursorType;
     IN_UpdateCursorVisual();
     return;
   }
@@ -933,7 +932,7 @@ void __cdecl IN_SetMouseCursorType(CursorType param_1)
 // 1419E0D20  IN_IsMouseActive  (xb3/xb3_mouse.cpp:778)
 // global s_wmv 150a68d78 HighGlobal bool (1)
 
-int __cdecl IN_IsMouseActive(int param_1)
+int __cdecl IN_IsMouseActive(int controllerIndex)
 
 {
   int iVar1;
@@ -941,7 +940,7 @@ int __cdecl IN_IsMouseActive(int param_1)
   
   iVar1 = Xb3_Input_GetKeyboardController();
   uVar2 = 0;
-  if (param_1 == iVar1) {
+  if (controllerIndex == iVar1) {
     uVar2 = (uint)s_wmv.mouseActive;
   }
   return uVar2;
@@ -954,12 +953,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^),void,Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::Invoke(__abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__),void,Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-         *this,MouseDevice *param_1,MouseEventArgs *param_2)
+         *this,MouseDevice *<__args_0>,MouseEventArgs *<__args_1>)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001419e1e6c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->functor)(param_1,param_2);
+  (*this->functor)(<__args_0>,<__args_1>);
   return;
 }
 
@@ -974,8 +973,8 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
 ::
 TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__><void_(__cdecl*)(Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__)>
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-           *this,_func___cdecl_void_MouseDevice_ptr_MouseEventArgs_ptr *param_1,
-          CallbackContext param_2,bool param_3)
+           *this,_func___cdecl_void_MouseDevice_ptr_MouseEventArgs_ptr *__param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -993,7 +992,8 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input
        (longlong)
        &TypedEventHandler<Windows::Devices::Input::MouseDevice_^___ptr64,Windows::Devices::Input::MouseEventArgs_^___ptr64>
         ::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -1004,7 +1004,7 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input
          (char *)&Platform::Details::
                   __abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice_^___ptr64,Windows::Devices::Input::MouseEventArgs_^___ptr64),void,Windows::Devices::Input::MouseDevice_^___ptr64,Windows::Devices::Input::MouseEventArgs_^___ptr64>
                   ::_vftable_;
-    (this->__capture).smallCapture[1] = (char *)param_1;
+    (this->__capture).smallCapture[1] = (char *)__param0;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -1014,12 +1014,12 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input
 // 1419E09D0  CoreCursor  (line unknown)
 
 CoreCursor * __thiscall
-Windows::UI::Core::CoreCursor::CoreCursor(CoreCursor *this,CoreCursorType param_1,uint param_2)
+Windows::UI::Core::CoreCursor::CoreCursor(CoreCursor *this,CoreCursorType __param0,uint __param1)
 
 {
   CoreCursor *pCVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   CoreCursor *local_res20;
   longlong *local_28;
   undefined8 local_20;
@@ -1038,16 +1038,16 @@ Windows::UI::Core::CoreCursor::CoreCursor(CoreCursor *this,CoreCursorType param_
   local_18.__j = 0xcf;
   local_18.__k = 0xb7;
   local_28 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.UI.Core.CoreCursor",&local_18,&local_28)
-  ;
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreCursor",&local_18,&local_28);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res20 = (CoreCursor *)0x0;
-  iVar3 = (**(code **)(*local_28 + 0x30))(local_28,param_1,param_2,&local_res20);
+  __hrArg_00 = (**(code **)(*local_28 + 0x30))(local_28,__param0,__param1,&local_res20);
   pCVar1 = local_res20;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res20 != (CoreCursor *)0x0) {
       (**(code **)(*(longlong *)local_res20 + 8))();
     }
@@ -1061,7 +1061,7 @@ Windows::UI::Core::CoreCursor::CoreCursor(CoreCursor *this,CoreCursorType param_
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1087,20 +1087,20 @@ __abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice_^,Wind
 
 CoreCursor * __thiscall
 Windows::UI::Core::ICoreCursorFactory::CreateCursor
-          (ICoreCursorFactory *this,CoreCursorType param_1,uint param_2)
+          (ICoreCursorFactory *this,CoreCursorType __param0,uint __param1)
 
 {
   CoreCursor *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   CoreCursor *local_res8 [4];
   
   local_res8[0] = (CoreCursor *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),param_2,local_res8,
-                     0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),__param1,local_res8,
+                       0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreCursor *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1110,7 +1110,7 @@ Windows::UI::Core::ICoreCursorFactory::CreateCursor
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1121,15 +1121,15 @@ Windows::UI::Core::ICoreWindowStatic::GetForCurrentThread(ICoreWindowStatic *thi
 
 {
   CoreWindow *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   CoreWindow *local_res8 [4];
   
   local_res8[0] = (CoreWindow *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1139,7 +1139,7 @@ Windows::UI::Core::ICoreWindowStatic::GetForCurrentThread(ICoreWindowStatic *thi
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1150,15 +1150,15 @@ Windows::Devices::Input::IMouseDeviceStatics::GetForCurrentView(IMouseDeviceStat
 
 {
   MouseDevice *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   MouseDevice *local_res8 [4];
   
   local_res8[0] = (MouseDevice *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MouseDevice *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1168,7 +1168,7 @@ Windows::Devices::Input::IMouseDeviceStatics::GetForCurrentView(IMouseDeviceStat
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1178,10 +1178,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::Invoke(TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-         *this,MouseDevice *param_1,MouseEventArgs *param_2)
+         *this,MouseDevice *__param0,MouseEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::Devices::Input::MouseDevice_^___ptr64,Windows::Devices::Input::MouseEventArgs_^___ptr64>
@@ -1191,10 +1191,10 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -1205,17 +1205,17 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
 void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
-::__abi_IDelegate::Invoke(__abi_IDelegate *this,MouseDevice *param_1,MouseEventArgs *param_2)
+::__abi_IDelegate::Invoke(__abi_IDelegate *this,MouseDevice *__param0,MouseEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1299,7 +1299,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::__abi_GetIids(TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -1319,7 +1319,7 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -1379,14 +1379,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::__abi_GetRuntimeClassName
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.Devices.Input.MouseDevice, Windows.Devices.Input.MouseEventArgs>"
-                     ,0x6f,param_1);
+                     ,0x6f,__param0);
   return lVar1;
 }
 
@@ -1448,10 +1448,10 @@ Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::__abi_GetTrustLevel
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -1511,7 +1511,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::__abi_QueryInterface
           (TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -1530,32 +1530,32 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x7f9a100a &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x51ab5730)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x31ca4898 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x2730887f)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x7f9a100a &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x51ab5730)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x31ca4898 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x2730887f)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -1571,7 +1571,7 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -1725,10 +1725,10 @@ TypedEventHandler<Windows::Devices::Input::MouseDevice_^___ptr64,Windows::Device
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAVMouseDevice_Input_Devices_Windows__PE_AAVMouseEventArgs_234____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAVMouseDevice_Input_Devices_Windows__PE_AAVMouseEventArgs_234__Foundation_Windows__234_UE_AAAJPE_AAVMouseDevice_Input_Devices_4_PE_AAVMouseEventArgs_674__Z
-          (void *this,MouseDevice *param_1,MouseEventArgs *param_2)
+          (void *this,MouseDevice *__param0,MouseEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -1737,10 +1737,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAVMouseDevice_Input_Devices_Wi
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -1753,18 +1753,18 @@ EventRegistrationToken __thiscall
 Windows::Devices::Input::IMouseDevice::MouseMoved::add
           (void *this,
           TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1774,18 +1774,18 @@ EventRegistrationToken __thiscall
 Windows::Devices::Input::IMouseDevice::MouseWheelMoved::add
           (void *this,
           TypedEventHandler<Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1794,16 +1794,16 @@ Windows::Devices::Input::IMouseDevice::MouseWheelMoved::add
 MouseDelta __thiscall Windows::Devices::Input::IMouseEventArgs::MouseDelta::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   MouseDelta in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1812,32 +1812,33 @@ MouseDelta __thiscall Windows::Devices::Input::IMouseEventArgs::MouseDelta::get(
 int __thiscall Windows::Devices::Input::IMouseCapabilities::MousePresent::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   int local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1419E2660  remove  (line unknown)
 
 void __thiscall
-Windows::Devices::Input::IMouseDevice::MouseMoved::remove(void *this,EventRegistrationToken param_1)
+Windows::Devices::Input::IMouseDevice::MouseMoved::remove
+          (void *this,EventRegistrationToken __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1845,33 +1846,33 @@ Windows::Devices::Input::IMouseDevice::MouseMoved::remove(void *this,EventRegist
 
 void __thiscall
 Windows::Devices::Input::IMouseDevice::MouseWheelMoved::remove
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1419E26C0  set  (line unknown)
 
-void __thiscall Windows::UI::Core::ICoreWindow::PointerCursor::set(void *this,CoreCursor *param_1)
+void __thiscall Windows::UI::Core::ICoreWindow::PointerCursor::set(void *this,CoreCursor *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x160))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x160))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

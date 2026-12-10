@@ -36,48 +36,48 @@ void __cdecl _dynamic_initializer_for__s_userInfoCache__(void)
 // 14274FE20  GetInterleavedView  (snd/sd_dsp_buffer.h:60)
 
 InterleavedBufferRefType<SD_DSP::AtmosFrame,256> __cdecl
-SD_DSP::Buffer<SD_DSP::AtmosFrame,256>::GetInterleavedView(float *param_1)
+SD_DSP::Buffer<SD_DSP::AtmosFrame,256>::GetInterleavedView(float *extData)
 
 {
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)extData & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x3d,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                        "( ( ( uintptr_t )extData ) ) = 0x%llx");
   }
-  if (param_1 == (float *)0x0) {
+  if (extData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a8,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 0x1f) != 0) {
+  if (((ulonglong)extData & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a9,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return (InterleavedBufferRefType<SD_DSP::AtmosFrame,256>)(AtmosFrame *)param_1;
+  return (InterleavedBufferRefType<SD_DSP::AtmosFrame,256>)(AtmosFrame *)extData;
 }
 
 
 // 1427511D0  SD_OutputInitPadPort  (snd/sd_output_libad.cpp:100)
 // global s_userSystemEnabled 1486c06f8 HighGlobal bool (1)
 
-void __cdecl SD_OutputInitPadPort(int param_1)
+void __cdecl SD_OutputInitPadPort(int localControllerIndex)
 
 {
   bool bVar1;
   uint uVar2;
   AD_UserInfo local_18;
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(localControllerIndex);
   if (!bVar1) {
     Com_PrintError(9,"Trying to activate a signed-out user on controller index %d\n");
     return;
   }
   bVar1 = SND_Active();
   if ((bVar1) && (s_userSystemEnabled != false)) {
-    local_18.platformId = Live_GetPlatformUserId(param_1);
+    local_18.platformId = Live_GetPlatformUserId(localControllerIndex);
     local_18.userId = 0;
     uVar2 = AD_ActivateUser(&local_18);
     if (uVar2 == 2) {
@@ -85,7 +85,7 @@ void __cdecl SD_OutputInitPadPort(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x74,
                          ASSERT_TYPE_ASSERT,"(h != AD_InvalidUserHandle)","%s");
     }
-    s_userToControllerIndexLookup[uVar2] = param_1;
+    s_userToControllerIndexLookup[uVar2] = localControllerIndex;
     *(ulonglong *)(s_userInfoCache + uVar2) = CONCAT44(local_18._4_4_,local_18.userId);
     s_userInfoCache[uVar2].platformId = local_18.platformId;
   }
@@ -109,7 +109,7 @@ AD_UserInfo * __thiscall AD_UserInfo::AD_UserInfo(AD_UserInfo *this)
 // global AD_InvalidUser 148742b68 HighGlobal ulong64 (8)
 // global AD_InvalidUser 148742b64 HighGlobal undefined4 (4)
 
-void __cdecl SD_OutputClosePadPort(int param_1)
+void __cdecl SD_OutputClosePadPort(int localControllerIndex)
 
 {
   AD_UserInfo AVar1;
@@ -124,7 +124,7 @@ void __cdecl SD_OutputClosePadPort(int param_1)
     piVar5 = s_userToControllerIndexLookup;
     pAVar3 = s_userInfoCache;
     do {
-      if (*piVar5 == param_1) {
+      if (*piVar5 == localControllerIndex) {
         if ((pAVar3->userId == AD_InvalidUser.userId) &&
            (pAVar3->platformId == AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
@@ -153,7 +153,7 @@ void __cdecl SD_OutputClosePadPort(int param_1)
 // global AD_InvalidUser 148742b68 HighGlobal ulong64 (8)
 // global AD_InvalidUser 148742b64 HighGlobal undefined4 (4)
 
-void __cdecl SD_OutputEnableUserSystems(bool param_1)
+void __cdecl SD_OutputEnableUserSystems(bool enable)
 
 {
   AD_UserInfo AVar1;
@@ -161,24 +161,24 @@ void __cdecl SD_OutputEnableUserSystems(bool param_1)
   bool bVar3;
   uint uVar4;
   AD_UserInfo *pAVar5;
-  int iVar6;
-  int *piVar7;
+  int controllerIndex;
+  int *piVar6;
   AD_UserInfo local_38;
   
   bVar3 = SND_Active();
-  if ((bVar3) && (s_userSystemEnabled != param_1)) {
-    iVar6 = 0;
-    s_userSystemEnabled = param_1;
+  if ((bVar3) && (s_userSystemEnabled != enable)) {
+    controllerIndex = 0;
+    s_userSystemEnabled = enable;
     do {
-      piVar7 = s_userToControllerIndexLookup;
-      if (param_1) {
-        bVar3 = CL_Mgr_IsControllerActive(iVar6);
+      piVar6 = s_userToControllerIndexLookup;
+      if (enable) {
+        bVar3 = CL_Mgr_IsControllerActive(controllerIndex);
         if (bVar3) {
-          bVar3 = Live_IsSignedIn(iVar6);
+          bVar3 = Live_IsSignedIn(controllerIndex);
           if (bVar3) {
             bVar3 = SND_Active();
             if ((bVar3) && (s_userSystemEnabled != false)) {
-              local_38.platformId = Live_GetPlatformUserId(iVar6);
+              local_38.platformId = Live_GetPlatformUserId(controllerIndex);
               local_38.userId = 0;
               uVar4 = AD_ActivateUser(&local_38);
               if (uVar4 == 2) {
@@ -189,7 +189,7 @@ void __cdecl SD_OutputEnableUserSystems(bool param_1)
               AVar2._4_4_ = local_38._4_4_;
               AVar2.userId = local_38.userId;
               AVar2.platformId = local_38.platformId;
-              s_userToControllerIndexLookup[uVar4] = iVar6;
+              s_userToControllerIndexLookup[uVar4] = controllerIndex;
               s_userInfoCache[uVar4] = AVar2;
             }
           }
@@ -204,7 +204,7 @@ void __cdecl SD_OutputEnableUserSystems(bool param_1)
           uVar4 = 0;
           pAVar5 = s_userInfoCache;
           do {
-            if (*piVar7 == iVar6) {
+            if (*piVar6 == controllerIndex) {
               if ((pAVar5->userId == AD_InvalidUser.userId) &&
                  (pAVar5->platformId == AD_InvalidUser.platformId)) {
                     /* WARNING: Subroutine does not return */
@@ -217,16 +217,16 @@ void __cdecl SD_OutputEnableUserSystems(bool param_1)
               AVar1.userId = AD_InvalidUser.userId;
               AVar1.platformId = AD_InvalidUser.platformId;
               *pAVar5 = AVar1;
-              *piVar7 = -1;
+              *piVar6 = -1;
             }
             uVar4 = uVar4 + 1;
-            piVar7 = piVar7 + 1;
+            piVar6 = piVar6 + 1;
             pAVar5 = pAVar5 + 1;
           } while (uVar4 < 2);
         }
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
   }
   return;
 }
@@ -245,8 +245,8 @@ void __cdecl SD_OutputUpdateVoiceDeviceType(void)
 
 {
   uint uVar1;
-  AD_InputEndpoints AVar2;
-  AD_OutputEndpoints AVar3;
+  AD_InputEndpoints endpoint;
+  AD_OutputEndpoints endpoint_00;
   undefined1 auStackY_88 [32];
   AD_DeviceConfigRequest local_58;
   ulonglong local_18;
@@ -260,21 +260,21 @@ void __cdecl SD_OutputUpdateVoiceDeviceType(void)
                        "(voiceDeviceType == SND_VOICE_DEVICE_TYPE_COMMUNICATIONS || voiceDeviceType == SND_VOICE_DEVICE_TYPE_MAIN)"
                        ,"%s");
   }
-  AVar2 = First;
+  endpoint = First;
   local_58.endpointType = (AD_EndpointType)(uVar1 != 1);
   if (s_voiceDeviceTypeLast != local_58.endpointType) {
     local_58.customEndpointId.value[0] = '\0';
     local_58.spatialSupport = false;
     s_voiceDeviceTypeLast = local_58.endpointType;
     do {
-      AD_SetDeviceConfig(&local_58,AVar2);
-      AVar2 = AVar2 + Voice_1;
-    } while (AVar2 < Invalid);
-    AVar3 = Main_Count;
+      AD_SetDeviceConfig(&local_58,endpoint);
+      endpoint = endpoint + Voice_1;
+    } while (endpoint < Invalid);
+    endpoint_00 = Main_Count;
     do {
-      AD_SetDeviceConfig(&local_58,AVar3);
-      AVar3 = AVar3 + BGM;
-    } while (AVar3 < Invalid);
+      AD_SetDeviceConfig(&local_58,endpoint_00);
+      endpoint_00 = endpoint_00 + BGM;
+    } while (endpoint_00 < Invalid);
   }
   return;
 }
@@ -285,81 +285,81 @@ void __cdecl SD_OutputUpdateVoiceDeviceType(void)
 void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::CopyFrom
           (InterleavedBufferRefType<SD_DSP::AtmosFrame,256> *this,
-          ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256> *param_1)
+          ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256> *src)
 
 {
   undefined8 *puVar1;
-  AtmosFrame *pAVar2;
-  AtmosFrame *pAVar3;
+  AtmosFrame *in;
+  AtmosFrame *in_00;
+  undefined8 uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
+  __m256 *p_Var5;
+  __m256 *p_Var6;
   __m256 *p_Var7;
-  __m256 *p_Var8;
-  __m256 *p_Var9;
-  longlong lVar10;
+  longlong lVar8;
   
   if (this->data == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0x27,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  pAVar2 = this->data;
-  if (pAVar2 == (AtmosFrame *)0x0) {
+  in = this->data;
+  if (in == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)pAVar2 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  pAVar3 = param_1->data;
-  if (pAVar3 == (AtmosFrame *)0x0) {
+  in_00 = src->data;
+  if (in_00 == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1bd,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)pAVar3 & 0x1f) != 0) {
+  if (((ulonglong)in_00 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1be,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  if (pAVar2 == (AtmosFrame *)0x0) {
+  if (in == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(vOut != nullptr)","%s");
   }
-  if (pAVar3 == (AtmosFrame *)0x0) {
+  if (in_00 == (AtmosFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0xcd,
                        ASSERT_TYPE_ASSERT,"(vIn != nullptr)","%s");
   }
-  p_Var7 = RegisterTraits<__m256>::Upcast((float *)pAVar2);
-  p_Var8 = RegisterTraits<__m256>::Upcast((float *)pAVar3);
-  p_Var9 = p_Var7 + 1;
-  lVar10 = 0x100;
+  p_Var5 = RegisterTraits<__m256>::Upcast((float *)in);
+  p_Var6 = RegisterTraits<__m256>::Upcast((float *)in_00);
+  p_Var7 = p_Var5 + 1;
+  lVar8 = 0x100;
   do {
-    puVar1 = (undefined8 *)(((longlong)p_Var8 - (longlong)p_Var7) + -0x20 + (longlong)p_Var9);
-    uVar4 = puVar1[1];
-    uVar5 = puVar1[2];
-    uVar6 = puVar1[3];
-    *(undefined8 *)(p_Var9 + -1) = *puVar1;
-    *(undefined8 *)((longlong)p_Var9 + -0x18) = uVar4;
-    *(undefined8 *)((longlong)p_Var9 + -0x10) = uVar5;
-    *(undefined8 *)((longlong)p_Var9 + -8) = uVar6;
-    puVar1 = (undefined8 *)(((longlong)p_Var8 - (longlong)p_Var7) + (longlong)p_Var9);
-    uVar4 = puVar1[1];
-    uVar5 = puVar1[2];
-    uVar6 = puVar1[3];
-    *(undefined8 *)p_Var9 = *puVar1;
-    *(undefined8 *)(p_Var9->m256_f32 + 2) = uVar4;
-    *(undefined8 *)(p_Var9->m256_f32 + 4) = uVar5;
-    *(undefined8 *)(p_Var9->m256_f32 + 6) = uVar6;
-    p_Var9 = p_Var9 + 2;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
+    puVar1 = (undefined8 *)(((longlong)p_Var6 - (longlong)p_Var5) + -0x20 + (longlong)p_Var7);
+    uVar2 = puVar1[1];
+    uVar3 = puVar1[2];
+    uVar4 = puVar1[3];
+    *(undefined8 *)(p_Var7 + -1) = *puVar1;
+    *(undefined8 *)((longlong)p_Var7 + -0x18) = uVar2;
+    *(undefined8 *)((longlong)p_Var7 + -0x10) = uVar3;
+    *(undefined8 *)((longlong)p_Var7 + -8) = uVar4;
+    puVar1 = (undefined8 *)(((longlong)p_Var6 - (longlong)p_Var5) + (longlong)p_Var7);
+    uVar2 = puVar1[1];
+    uVar3 = puVar1[2];
+    uVar4 = puVar1[3];
+    *(undefined8 *)p_Var7 = *puVar1;
+    *(undefined8 *)(p_Var7->m256_f32 + 2) = uVar2;
+    *(undefined8 *)(p_Var7->m256_f32 + 4) = uVar3;
+    *(undefined8 *)(p_Var7->m256_f32 + 6) = uVar4;
+    p_Var7 = p_Var7 + 2;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   return;
 }
 
@@ -370,7 +370,7 @@ SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::CopyFrom
 // global s_userToControllerIndexLookup 155df6de0 HighGlobal int (4)
 // global s_mixerActive 155df6de8 HighGlobal bool (1)
 
-void __cdecl SD_OutputInit(bool param_1)
+void __cdecl SD_OutputInit(bool __formal)
 
 {
   s_userInfoCache[0] = AD_InvalidUser;
@@ -385,7 +385,7 @@ void __cdecl SD_OutputInit(bool param_1)
 // 1427512D0  SD_OutputShutdown  (snd/sd_output_libad.cpp:246)
 // global s_mixerActive 155df6de8 HighGlobal bool (1)
 
-void __cdecl SD_OutputShutdown(bool param_1)
+void __cdecl SD_OutputShutdown(bool __formal)
 
 {
   s_mixerActive = false;
@@ -442,21 +442,21 @@ void __cdecl SD_OutputSubmitBuffer(void)
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_MixBed_Channel_Count": Some values do not have unique names */
 
-void __cdecl SD_MixerServiceCallback(AD_MixerServiceCallbackData *param_1)
+void __cdecl SD_MixerServiceCallback(AD_MixerServiceCallbackData *data)
 
 {
   undefined8 *puVar1;
   AD_MixerOutputEndpointView *pAVar2;
-  float *pfVar3;
+  float *extData;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  bool bVar7;
+  bool bVar6;
+  __m256 *p_Var7;
   __m256 *p_Var8;
   __m256 *p_Var9;
-  __m256 *p_Var10;
-  longlong lVar11;
-  uint uVar12;
+  longlong lVar10;
+  uint uVar11;
   undefined1 auStackY_d8 [32];
   ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256> CStack_a8;
   InterleavedBufferRefType<SD_DSP::AtmosFrame,256> IStack_a0;
@@ -468,23 +468,23 @@ void __cdecl SD_MixerServiceCallback(AD_MixerServiceCallbackData *param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   if (s_mixerActive) {
     Sys_ProfBeginNamedEvent(0xff00,"SD_MixerServiceCallback");
-    if (((g_snd.shouldDiscardBinkAudio != false) || (param_1->numOutputEndpointViews == 0)) ||
-       (param_1->outputEndpointViews->endpointType != First)) {
+    if (((g_snd.shouldDiscardBinkAudio != false) || (data->numOutputEndpointViews == 0)) ||
+       (data->outputEndpointViews->endpointType != First)) {
       SD_BinkResetBuffer();
     }
     SD_MixFrameBegin();
     SD_MixVoicesAndMaster();
     SD_MixBusses();
     SD_MixFrameEnd();
-    uVar12 = 0;
-    if (param_1->numOutputEndpointViews != 0) {
+    uVar11 = 0;
+    if (data->numOutputEndpointViews != 0) {
 LAB_1427507cb:
-      pAVar2 = param_1->outputEndpointViews;
-      pfVar3 = pAVar2[uVar12].interleavedBuffer;
-      if (pAVar2[uVar12].endpointType == First) {
+      pAVar2 = data->outputEndpointViews;
+      extData = pAVar2[uVar11].interleavedBuffer;
+      if (pAVar2[uVar11].endpointType == First) {
         local_88.customEndpointId.value[0] = '\0';
-        bVar7 = AD_GetDeviceConfig(&local_88,First);
-        if (bVar7) {
+        bVar6 = AD_GetDeviceConfig(&local_88,First);
+        if (bVar6) {
           switch(local_88.channelCount) {
           case Mono:
           case Stereo:
@@ -507,7 +507,7 @@ LAB_1427507cb:
             g_snd.playback_channels = 0x10;
           }
         }
-        switch(param_1->outputEndpointViews[uVar12].mixBed) {
+        switch(data->outputEndpointViews[uVar11].mixBed) {
         case Surround_7_1_4_4:
           goto switchD_142750885_caseD_0;
         default:
@@ -518,10 +518,10 @@ LAB_1427507cb:
                              ,"%s");
         }
       }
-      if (pAVar2[uVar12].endpointType == BGM) {
-        switch(pAVar2[uVar12].mixBed) {
+      if (pAVar2[uVar11].endpointType == BGM) {
+        switch(pAVar2[uVar11].mixBed) {
         case Surround_7_1_4_4:
-          IStack_a0 = SD_DSP::Buffer<SD_DSP::AtmosFrame,256>::GetInterleavedView(pfVar3);
+          IStack_a0 = SD_DSP::Buffer<SD_DSP::AtmosFrame,256>::GetInterleavedView(extData);
           CStack_a8 = SD_GetConstInterleavedBus(0xf);
           SD_DSP::InterleavedBufferRefType<SD_DSP::AtmosFrame,256>::CopyFrom(&IStack_a0,&CStack_a8);
           break;
@@ -540,70 +540,70 @@ LAB_142750ba4:
   }
   return;
 switchD_142750885_caseD_0:
-  if (((ulonglong)pfVar3 & 0x1f) != 0) {
+  if (((ulonglong)extData & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x3d,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                        "( ( ( uintptr_t )extData ) ) = 0x%llx");
   }
-  if (pfVar3 == (float *)0x0) {
+  if (extData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a8,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)pfVar3 & 0x1f) != 0) {
+  if (((ulonglong)extData & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a9,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  if (pfVar3 == (float *)0x0) {
+  if (extData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0x27,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (pfVar3 == (float *)0x0) {
+  if (extData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)pfVar3 & 0x1f) != 0) {
+  if (((ulonglong)extData & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  if (pfVar3 == (float *)0x0) {
+  if (extData == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_interleavedbuffer.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(vOut != nullptr)","%s");
   }
-  p_Var8 = SD_DSP::RegisterTraits<__m256>::Upcast(pfVar3);
-  p_Var9 = SD_DSP::RegisterTraits<__m256>::Upcast(g_sd.busBuffers + 0xe000);
-  p_Var10 = p_Var8 + 1;
-  lVar11 = 0x100;
+  p_Var7 = SD_DSP::RegisterTraits<__m256>::Upcast(extData);
+  p_Var8 = SD_DSP::RegisterTraits<__m256>::Upcast(g_sd.busBuffers + 0xe000);
+  p_Var9 = p_Var7 + 1;
+  lVar10 = 0x100;
   do {
-    puVar1 = (undefined8 *)(((longlong)p_Var9 - (longlong)p_Var8) + -0x20 + (longlong)p_Var10);
-    uVar4 = puVar1[1];
-    uVar5 = puVar1[2];
-    uVar6 = puVar1[3];
-    *(undefined8 *)(p_Var10 + -1) = *puVar1;
-    *(undefined8 *)((longlong)p_Var10 + -0x18) = uVar4;
-    *(undefined8 *)((longlong)p_Var10 + -0x10) = uVar5;
-    *(undefined8 *)((longlong)p_Var10 + -8) = uVar6;
-    puVar1 = (undefined8 *)(((longlong)p_Var9 - (longlong)p_Var8) + (longlong)p_Var10);
-    uVar4 = puVar1[1];
-    uVar5 = puVar1[2];
-    uVar6 = puVar1[3];
-    *(undefined8 *)p_Var10 = *puVar1;
-    *(undefined8 *)(p_Var10->m256_f32 + 2) = uVar4;
-    *(undefined8 *)(p_Var10->m256_f32 + 4) = uVar5;
-    *(undefined8 *)(p_Var10->m256_f32 + 6) = uVar6;
-    p_Var10 = p_Var10 + 2;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
+    puVar1 = (undefined8 *)(((longlong)p_Var8 - (longlong)p_Var7) + -0x20 + (longlong)p_Var9);
+    uVar3 = puVar1[1];
+    uVar4 = puVar1[2];
+    uVar5 = puVar1[3];
+    *(undefined8 *)(p_Var9 + -1) = *puVar1;
+    *(undefined8 *)((longlong)p_Var9 + -0x18) = uVar3;
+    *(undefined8 *)((longlong)p_Var9 + -0x10) = uVar4;
+    *(undefined8 *)((longlong)p_Var9 + -8) = uVar5;
+    puVar1 = (undefined8 *)(((longlong)p_Var8 - (longlong)p_Var7) + (longlong)p_Var9);
+    uVar3 = puVar1[1];
+    uVar4 = puVar1[2];
+    uVar5 = puVar1[3];
+    *(undefined8 *)p_Var9 = *puVar1;
+    *(undefined8 *)(p_Var9->m256_f32 + 2) = uVar3;
+    *(undefined8 *)(p_Var9->m256_f32 + 4) = uVar4;
+    *(undefined8 *)(p_Var9->m256_f32 + 6) = uVar5;
+    p_Var9 = p_Var9 + 2;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
 LAB_142750b97:
-  uVar12 = uVar12 + 1;
-  if (param_1->numOutputEndpointViews <= uVar12) goto LAB_142750ba4;
+  uVar11 = uVar11 + 1;
+  if (data->numOutputEndpointViews <= uVar11) goto LAB_142750ba4;
   goto LAB_1427507cb;
 }
 
@@ -624,22 +624,22 @@ LAB_142750b97:
 /* WARNING: Enum "AD_MixBed_Channel_Count": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_VoiceChatServiceCallback(AD_MixerServiceCallbackData *param_1)
+void __cdecl SD_VoiceChatServiceCallback(AD_MixerServiceCallbackData *data)
 
 {
-  AD_InputEndpoints AVar1;
-  uint uVar2;
-  AD_MixerOutputEndpointView *pAVar3;
-  bool bVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  float **ppfVar7;
-  ulonglong uVar8;
-  undefined1 *puVar9;
-  float *pfVar10;
-  uint uVar11;
-  uint uVar12;
-  float *pfVar13;
+  AD_InputEndpoints endpoint;
+  uint localControllerIndex;
+  AD_MixerOutputEndpointView *pAVar1;
+  bool bVar2;
+  ulonglong uVar3;
+  longlong lVar4;
+  float **ppfVar5;
+  ulonglong uVar6;
+  undefined1 *puVar7;
+  float *pfVar8;
+  uint uVar9;
+  uint uVar10;
+  float *pfVar11;
   undefined1 auStackY_1d8 [32];
   uint local_1a8;
   float *local_108 [16];
@@ -651,114 +651,114 @@ void __cdecl SD_VoiceChatServiceCallback(AD_MixerServiceCallbackData *param_1)
   if (s_mixerActive) {
     Sys_ProfBeginNamedEvent(0xff00,"SD_VoiceChatServiceCallback");
     SD_VoiceChatMixFrame();
-    uVar8 = 0;
-    uVar5 = uVar8;
+    uVar6 = 0;
+    uVar3 = uVar6;
     do {
-      if (7 < uVar5) {
+      if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      local_38[uVar5] = 0;
-      uVar5 = uVar5 + 1;
-    } while ((longlong)uVar5 < 8);
+      local_38[uVar3] = 0;
+      uVar3 = uVar3 + 1;
+    } while ((longlong)uVar3 < 8);
     local_1a8 = 0;
-    if (param_1->numInputEndpointViews != 0) {
+    if (data->numInputEndpointViews != 0) {
       do {
-        uVar11 = 0;
-        uVar12 = (uint)uVar8;
-        AVar1 = param_1->inputEndpointViews[uVar8].endpointType;
-        pfVar10 = param_1->inputEndpointViews[uVar8].interleavedBuffer;
-        if (pfVar10 == (float *)0x0) {
+        uVar9 = 0;
+        uVar10 = (uint)uVar6;
+        endpoint = data->inputEndpointViews[uVar6].endpointType;
+        pfVar8 = data->inputEndpointViews[uVar6].interleavedBuffer;
+        if (pfVar8 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x1f9,
                              ASSERT_TYPE_ASSERT,"(interleavedBuffer != nullptr)","%s");
         }
-        if (param_1->inputEndpointViews[uVar8].numChannels != 1) {
+        if (data->inputEndpointViews[uVar6].numChannels != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x1fa,
                              ASSERT_TYPE_ASSERT,"(data->inputEndpointViews[i].numChannels == 1)",
                              "%s");
         }
-        if (AVar1 < Invalid) {
-          uVar2 = s_userToControllerIndexLookup[AVar1];
-          if ((uVar2 != 0xffffffff) &&
-             (VoiceEncode_SubmitLocalVoiceData(uVar2,pfVar10,0x100),
+        if (endpoint < Invalid) {
+          localControllerIndex = s_userToControllerIndexLookup[endpoint];
+          if ((localControllerIndex != 0xffffffff) &&
+             (VoiceEncode_SubmitLocalVoiceData(localControllerIndex,pfVar8,0x100),
              (snd_libad_loopback_enable->current).enabled != false)) {
-            if (7 < uVar2) {
+            if (7 < localControllerIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x268,
                                  ASSERT_TYPE_ASSERT,"(i<SND_VOICE_BUS_COUNT)","%s");
             }
-            ppfVar7 = local_108;
+            ppfVar5 = local_108;
             do {
-              pfVar13 = (float *)((ulonglong)(uVar2 << 8) * 4 + 0x15582b8e0 +
-                                 (ulonglong)(uVar11 << 8) * 4);
-              if (pfVar13 == (float *)0x0) {
+              pfVar11 = (float *)((ulonglong)(localControllerIndex << 8) * 4 + 0x15582b8e0 +
+                                 (ulonglong)(uVar9 << 8) * 4);
+              if (pfVar11 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1c4,
                                    ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
               }
-              *ppfVar7 = pfVar13;
-              uVar11 = uVar11 + 1;
-              ppfVar7 = ppfVar7 + 1;
-            } while (uVar11 < 0x10);
+              *ppfVar5 = pfVar11;
+              uVar9 = uVar9 + 1;
+              ppfVar5 = ppfVar5 + 1;
+            } while (uVar9 < 0x10);
             if (local_108[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_sequentialbuffer.h"
                                  ,0x10b,ASSERT_TYPE_ASSERT,"(dest != nullptr)","%s");
             }
-            SD_DSP::RawSum<256>(local_108[0],pfVar10);
-            uVar12 = local_1a8;
+            SD_DSP::RawSum<256>(local_108[0],pfVar8);
+            uVar10 = local_1a8;
           }
           local_88.customEndpointId.value[0] = '\0';
-          bVar4 = AD_GetDeviceConfig(&local_88,AVar1);
-          if ((bVar4) && (uVar2 != 0xffffffff)) {
-            local_38[(int)uVar2] = local_88.isMicEnabled;
+          bVar2 = AD_GetDeviceConfig(&local_88,endpoint);
+          if ((bVar2) && (localControllerIndex != 0xffffffff)) {
+            local_38[(int)localControllerIndex] = local_88.isMicEnabled;
           }
         }
-        local_1a8 = uVar12 + 1;
-        uVar8 = (ulonglong)local_1a8;
-      } while (local_1a8 < param_1->numInputEndpointViews);
+        local_1a8 = uVar10 + 1;
+        uVar6 = (ulonglong)local_1a8;
+      } while (local_1a8 < data->numInputEndpointViews);
     }
-    uVar8 = 0;
-    puVar9 = local_38;
-    uVar5 = uVar8;
+    uVar6 = 0;
+    puVar7 = local_38;
+    uVar3 = uVar6;
     do {
-      Voice_SetIsMicrophoneAttached((int)uVar5,(bool)*puVar9);
-      uVar12 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar12;
-      puVar9 = puVar9 + 1;
-    } while ((int)uVar12 < 8);
-    if (param_1->numOutputEndpointViews != 0) {
+      Voice_SetIsMicrophoneAttached((int)uVar3,(bool)*puVar7);
+      uVar10 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar10;
+      puVar7 = puVar7 + 1;
+    } while ((int)uVar10 < 8);
+    if (data->numOutputEndpointViews != 0) {
       do {
-        pAVar3 = param_1->outputEndpointViews;
-        uVar12 = pAVar3[uVar8].endpointType - Main_Count;
-        if (uVar12 < 2) {
-          if (pAVar3[uVar8].mixBed != Mono) {
+        pAVar1 = data->outputEndpointViews;
+        uVar10 = pAVar1[uVar6].endpointType - Main_Count;
+        if (uVar10 < 2) {
+          if (pAVar1[uVar6].mixBed != Mono) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",
                                0x22a,ASSERT_TYPE_ASSERT,
                                "(data->outputEndpointViews[i].mixBed == AD_MixBed::Mono)","%s");
           }
-          uVar12 = s_userToControllerIndexLookup[uVar12];
-          if (uVar12 != 0xffffffff) {
-            if (7 < uVar12) {
+          uVar10 = s_userToControllerIndexLookup[uVar10];
+          if (uVar10 != 0xffffffff) {
+            if (7 < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x268,
                                  ASSERT_TYPE_ASSERT,"(i<SND_VOICE_BUS_COUNT)","%s");
             }
-            pfVar10 = g_sd.voiceBusBuffers + (uVar12 << 8);
-            pfVar13 = pAVar3[uVar8].interleavedBuffer;
-            for (lVar6 = 0x100; lVar6 != 0; lVar6 = lVar6 + -1) {
-              *pfVar13 = *pfVar10;
-              pfVar10 = pfVar10 + 1;
-              pfVar13 = pfVar13 + 1;
+            pfVar8 = g_sd.voiceBusBuffers + (uVar10 << 8);
+            pfVar11 = pAVar1[uVar6].interleavedBuffer;
+            for (lVar4 = 0x100; lVar4 != 0; lVar4 = lVar4 + -1) {
+              *pfVar11 = *pfVar8;
+              pfVar8 = pfVar8 + 1;
+              pfVar11 = pfVar11 + 1;
             }
           }
         }
-        uVar12 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar12;
-      } while (uVar12 < param_1->numOutputEndpointViews);
+        uVar10 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar10;
+      } while (uVar10 < data->numOutputEndpointViews);
     }
     Sys_ProfEndNamedEvent();
   }
@@ -768,7 +768,7 @@ void __cdecl SD_VoiceChatServiceCallback(AD_MixerServiceCallbackData *param_1)
 
 // 142750040  SD_AD_Malloc  (snd/sd_output_libad.cpp:570)
 
-void * __cdecl SD_AD_Malloc(uint param_1,uint param_2)
+void * __cdecl SD_AD_Malloc(uint count,uint alignment)
 
 {
   Com_PrintError(9,"AD: Trying to allocate memory when all memory should be static");
@@ -778,7 +778,7 @@ void * __cdecl SD_AD_Malloc(uint param_1,uint param_2)
 
 // 14274FF40  SD_AD_Free  (snd/sd_output_libad.cpp:596)
 
-void __cdecl SD_AD_Free(void *param_1)
+void __cdecl SD_AD_Free(void *mem)
 
 {
   Com_PrintError(9,"AD: Trying to free memory when all memory should be static");
@@ -792,28 +792,27 @@ void __cdecl SD_AD_Free(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x000142750533) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256> __cdecl
-SD_GetConstInterleavedBus(uint param_1)
+ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256> __cdecl SD_GetConstInterleavedBus(uint b)
 
 {
-  if (0x10 < param_1) {
+  if (0x10 < b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",600,ASSERT_TYPE_ASSERT,
                        "(b < SND_BUS_COUNT)","%s");
   }
-  if (SndBusIsInterleaved[param_1] == false) {
+  if (SndBusIsInterleaved[b] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x259,ASSERT_TYPE_ASSERT,
                        "(SndBusIsInterleaved[b])","%s");
   }
-  if (0x10 < param_1) {
+  if (0x10 < b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x243,ASSERT_TYPE_ASSERT,
                        "(i<SND_BUS_COUNT)","%s");
   }
-  if (g_sd.busBuffers + (param_1 << 0xc) != (float *)0x0) {
+  if (g_sd.busBuffers + (b << 0xc) != (float *)0x0) {
     return (ConstInterleavedBufferRefType<SD_DSP::AtmosFrame,256>)
-           (AtmosFrame *)(g_sd.busBuffers + (param_1 << 0xc));
+           (AtmosFrame *)(g_sd.busBuffers + (b << 0xc));
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1af,
@@ -823,35 +822,35 @@ SD_GetConstInterleavedBus(uint param_1)
 
 // 142750240  SD_AD_ThreadFunc  (snd/sd_output_libad.cpp:662)
 
-void __cdecl SD_AD_ThreadFunc(uint param_1)
+void __cdecl SD_AD_ThreadFunc(uint threadContext)
 
 {
   longlong lVar1;
   
-  if (param_1 < 10) {
+  if (threadContext < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(threadContext >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < param_1) {
+  if (0xb < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(threadContext <= THREAD_CONTEXT_AD_MIX)","%s");
   }
-  if ((int)param_1 < 10) {
+  if ((int)threadContext < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,"(threadContext >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < (int)param_1) {
+  if (0xb < (int)threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"(threadContext <= THREAD_CONTEXT_AD_MIX)","%s");
   }
-  if (param_1 == 10) {
+  if (threadContext == 10) {
     lVar1 = 0;
   }
-  else if (param_1 == 0xb) {
+  else if (threadContext == 0xb) {
     lVar1 = 8;
   }
   else {
@@ -881,47 +880,48 @@ void __cdecl SD_AD_ThreadFunc(uint param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void * __cdecl SD_AD_SpawnThread(Name param_1,_func___cdecl_void_void_ptr *param_2,void *param_3)
+void * __cdecl
+SD_AD_SpawnThread(Name threadName,_func___cdecl_void_void_ptr *threadFunc,void *payload)
 
 {
   void *pvVar1;
-  int iVar2;
-  ThreadContext TVar3;
-  int iVar4;
+  int priority;
+  ThreadContext context;
+  int affinity;
   
-  iVar4 = 0;
-  if (param_1 == Interface) {
-    TVar3 = THREAD_CONTEXT_AD_INTERFACE;
+  affinity = 0;
+  if (threadName == Interface) {
+    context = THREAD_CONTEXT_AD_INTERFACE;
   }
   else {
-    if (param_1 != Mixer) {
+    if (threadName != Mixer) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_output_libad.cpp",0x2b3,
                          ASSERT_TYPE_ASSERT,"(context <= THREAD_CONTEXT_AD_MIX)","%s");
     }
-    TVar3 = THREAD_CONTEXT_AD_MIX;
+    context = THREAD_CONTEXT_AD_MIX;
   }
-  s_threadNamePayload[param_1] = param_3;
-  s_threadNameFunc[param_1] = param_2;
-  if (param_1 == Interface) {
-    iVar4 = 6;
-    iVar2 = 1;
+  s_threadNamePayload[threadName] = payload;
+  s_threadNameFunc[threadName] = threadFunc;
+  if (threadName == Interface) {
+    affinity = 6;
+    priority = 1;
   }
-  else if (param_1 == Mixer) {
-    iVar4 = 6;
+  else if (threadName == Mixer) {
+    affinity = 6;
     g_sd.threadExit = 0;
-    iVar2 = 1;
+    priority = 1;
   }
   else {
     Sys_Error((ObfuscateErrorText)0x1444efff8);
-    iVar2 = 0;
-    if (param_1 == Mixer) {
+    priority = 0;
+    if (threadName == Mixer) {
       g_sd.threadExit = 0;
-      iVar2 = 0;
+      priority = 0;
     }
   }
-  Sys_SpawnSoundThread(TVar3,SD_AD_ThreadFunc,iVar2,iVar4);
-  pvVar1 = Sys_GetSoundThreadHandle(TVar3);
+  Sys_SpawnSoundThread(context,SD_AD_ThreadFunc,priority,affinity);
+  pvVar1 = Sys_GetSoundThreadHandle(context);
   return pvVar1;
 }
 
@@ -932,26 +932,26 @@ void * __cdecl SD_AD_SpawnThread(Name param_1,_func___cdecl_void_void_ptr *param
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl SD_AD_TerminateThread(Name param_1)
+void __cdecl SD_AD_TerminateThread(Name threadName)
 
 {
-  ThreadContext TVar1;
+  ThreadContext context;
   
-  if (param_1 == Mixer) {
+  if (threadName == Mixer) {
     g_sd.threadExit = 1;
   }
-  if (param_1 == Interface) {
-    TVar1 = THREAD_CONTEXT_AD_INTERFACE;
+  if (threadName == Interface) {
+    context = THREAD_CONTEXT_AD_INTERFACE;
   }
-  else if (param_1 == Mixer) {
-    TVar1 = THREAD_CONTEXT_AD_MIX;
+  else if (threadName == Mixer) {
+    context = THREAD_CONTEXT_AD_MIX;
   }
   else {
-    TVar1 = THREAD_CONTEXT_COUNT;
+    context = THREAD_CONTEXT_COUNT;
   }
-  Sys_ClearSoundThread(TVar1);
-  s_threadNamePayload[param_1] = (void *)0x0;
-  s_threadNameFunc[param_1] = (_func___cdecl_void_void_ptr *)0x0;
+  Sys_ClearSoundThread(context);
+  s_threadNamePayload[threadName] = (void *)0x0;
+  s_threadNameFunc[threadName] = (_func___cdecl_void_void_ptr *)0x0;
   return;
 }
 
@@ -962,12 +962,11 @@ void __cdecl SD_AD_TerminateThread(Name param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl
-SD_AD_LogFunc_External(char *param_1,char *param_2,AD_LogCategory param_3,char *param_4)
+void __cdecl SD_AD_LogFunc_External(char *file,char *line,AD_LogCategory category,char *string)
 
 {
   if ((snd_libad_logging_enable->current).enabled != false) {
-    switch(param_3) {
+    switch(category) {
     case Trace:
     case Debug:
     case Info:
@@ -1037,10 +1036,10 @@ void __cdecl SD_ShutdownAD(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_OnVisibilityChanged(bool param_1)
+void __cdecl SD_OnVisibilityChanged(bool visible)
 
 {
-  g_snd.shouldDiscardBinkAudio = !param_1;
+  g_snd.shouldDiscardBinkAudio = !visible;
   return;
 }
 

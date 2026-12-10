@@ -6,19 +6,19 @@
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 bool __thiscall
-BgVehicleCollisionCallbackInfo::IsVehicle(BgVehicleCollisionCallbackInfo *this,uint param_1)
+BgVehicleCollisionCallbackInfo::IsVehicle(BgVehicleCollisionCallbackInfo *this,uint index)
 
 {
   bool bVar1;
   
-  if (1 < param_1) {
+  if (1 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collision_system.cpp"
                        ,9,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 2 )",
                        "index doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(this->vehIds[param_1]);
-  if ((!bVar1) && (this->suspended[param_1] == false)) {
+  bVar1 = BGVehicles::PhysicsIsValid(this->vehIds[index]);
+  if ((!bVar1) && (this->suspended[index] == false)) {
     return false;
   }
   return true;
@@ -31,18 +31,18 @@ BgVehicleCollisionCallbackInfo::IsVehicle(BgVehicleCollisionCallbackInfo *this,u
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 bool __thiscall
-BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(BgVehicleCollisionCallbackInfo *this,uint param_1)
+BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(BgVehicleCollisionCallbackInfo *this,uint index)
 
 {
   bool bVar1;
   
-  if (1 < param_1) {
+  if (1 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collision_system.cpp"
                        ,0x10,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 2 )",
                        "index doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(this->vehIds[param_1]);
+  bVar1 = BGVehicles::PhysicsIsValid(this->vehIds[index]);
   return bVar1;
 }
 
@@ -93,24 +93,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 BgVehiclePhysics * __thiscall
-BgVehiclePhysicsManager::GetObjectById(BgVehiclePhysicsManager *this,uint param_1)
+BgVehiclePhysicsManager::GetObjectById(BgVehiclePhysicsManager *this,uint vehId)
 
 {
   bool bVar1;
   
-  bVar1 = BGVehicles::PhysicsIsValid(param_1);
+  bVar1 = BGVehicles::PhysicsIsValid(vehId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(BGVehicles::PhysicsIsValid( vehId ))","%s");
   }
-  if (0x7f < param_1 - 1) {
+  if (0x7f < vehId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x13,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( (1 << 7) )",
                        "index doesn\'t index MAX_VEHICLES\n\t%i not in [0, %i)");
   }
-  return (BgVehiclePhysics *)(this->m_vehiclePhysicsObjects + (param_1 - 1));
+  return (BgVehiclePhysics *)(this->m_vehiclePhysicsObjects + (vehId - 1));
 }
 
 
@@ -121,7 +121,7 @@ BgVehiclePhysicsManager::GetObjectById(BgVehiclePhysicsManager *this,uint param_
 
 void __thiscall
 BgVehicleCollisionSystem::ActivateBodies
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   uint uVar1;
@@ -136,15 +136,16 @@ BgVehicleCollisionSystem::ActivateBodies
   BgVehiclePhysics **ppBVar8;
   uint *puVar9;
   
-  this_00 = (BgVehiclePhysicsManager *)(**(code **)((longlong)*param_1->vehicleSystem + 0x170))();
-  puVar9 = param_1->vehIds;
-  ppBVar8 = param_1->vehObjs;
-  peVar6 = param_1->entityTypes + 1;
+  this_00 = (BgVehiclePhysicsManager *)
+            (**(code **)((longlong)*inOutCollInfo->vehicleSystem + 0x170))();
+  puVar9 = inOutCollInfo->vehIds;
+  ppBVar8 = inOutCollInfo->vehObjs;
+  peVar6 = inOutCollInfo->entityTypes + 1;
   lVar7 = 4;
   do {
     bVar2 = BGVehicles::PhysicsIsValid(*puVar9);
     if (bVar2) {
-      uVar1 = *(uint *)((longlong)param_1->vehIds + lVar7);
+      uVar1 = *(uint *)((longlong)inOutCollInfo->vehIds + lVar7);
       pBVar4 = *ppBVar8;
       bVar2 = BGVehicles::PhysicsIsValid(uVar1);
       if (bVar2) {
@@ -156,11 +157,11 @@ BgVehicleCollisionSystem::ActivateBodies
 LAB_14032672d:
         if ((*peVar6 != ET_MISSILE) &&
            ((((*peVar6 != ET_SCRIPTMOVER ||
-              (uVar1 = *(uint *)(lVar7 + (longlong)param_1->bodyIds), uVar1 == 0xffffff)) ||
-             (bVar2 = Physics_IsRigidBodyKeyframed(param_1->worldId,uVar1), !bVar2)) ||
+              (uVar1 = *(uint *)(lVar7 + (longlong)inOutCollInfo->bodyIds), uVar1 == 0xffffff)) ||
+             (bVar2 = Physics_IsRigidBodyKeyframed(inOutCollInfo->worldId,uVar1), !bVar2)) ||
             ((pBVar4 == (BgVehiclePhysics *)0x0 ||
-             (cVar3 = (**(code **)((longlong)*param_1->vehicleSystem + 0x160))
-                                (param_1->vehicleSystem,pBVar4), cVar3 != '\0'))))))
+             (cVar3 = (**(code **)((longlong)*inOutCollInfo->vehicleSystem + 0x160))
+                                (inOutCollInfo->vehicleSystem,pBVar4), cVar3 != '\0'))))))
         goto LAB_14032684a;
       }
       pBVar4 = *ppBVar8;
@@ -204,7 +205,7 @@ LAB_14032684a:
 _func___cdecl_bool_BGVehicles_ptr_Physics_WorldId_vec3_t_ptr_int_int_uint_ptr_BgVehiclePhysicsManifoldProcessInfo_ptr
 * __thiscall
 BgVehicleCollisionSystem::PhysicsGetCollisionCallback
-          (BgVehicleCollisionSystem *this,Physics_WorldId param_1)
+          (BgVehicleCollisionSystem *this,Physics_WorldId __formal)
 
 {
   return PhysicsCollisionCallback;
@@ -220,8 +221,8 @@ BgVehicleCollisionSystem::PhysicsGetCollisionCallback
 
 bool __cdecl
 BgVehicleCollisionSystem::PhysicsCollisionCallback
-          (BGVehicles *param_1,Physics_WorldId param_2,vec3_t *param_3,int param_4,int param_5,
-          uint *param_6,BgVehiclePhysicsManifoldProcessInfo *param_7)
+          (BGVehicles *vehicleSystem,Physics_WorldId worldId,vec3_t *hitPos,int bodyAUserData,
+          int bodyBUserData,uint *bodyIds,BgVehiclePhysicsManifoldProcessInfo *outManifoldInfo)
 
 {
   undefined1 auVar1 [16];
@@ -272,48 +273,49 @@ BgVehicleCollisionSystem::PhysicsCollisionCallback
   undefined8 uStack_40;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_118 = param_7;
-  local_120 = param_1;
-  if (param_1 == (BGVehicles *)0x0) {
+  local_118 = outManifoldInfo;
+  local_120 = vehicleSystem;
+  if (vehicleSystem == (BGVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collision_system.cpp"
                        ,0x79,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  if (((param_7 == (BgVehiclePhysicsManifoldProcessInfo *)0x0) ||
-      (param_7->inertiaMassFactors == (vec4_t *)0x0)) ||
-     (param_7->updateInertiaFactor == (bool *)0x0)) {
+  if (((outManifoldInfo == (BgVehiclePhysicsManifoldProcessInfo *)0x0) ||
+      (outManifoldInfo->inertiaMassFactors == (vec4_t *)0x0)) ||
+     (outManifoldInfo->updateInertiaFactor == (bool *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collision_system.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,
                        "(outManifoldInfo && outManifoldInfo->inertiaMassFactors && outManifoldInfo->updateInertiaFactor)"
                        ,"%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (bodyIds == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collision_system.cpp"
                        ,0x7b,ASSERT_TYPE_ASSERT,"(bodyIds)","%s");
   }
-  local_128 = (**(code **)((longlong)*param_1 + 0x170))(param_1);
+  local_128 = (**(code **)((longlong)*vehicleSystem + 0x170))(vehicleSystem);
   peVar15 = local_108.entityTypes;
-  local_108.bodyUserData[1] = param_5;
+  local_108.bodyUserData[1] = bodyBUserData;
   uVar10 = 0;
-  local_108.outInertiaMassFactors = param_7->inertiaMassFactors;
-  local_108.hitPos._0_8_ = *(undefined8 *)param_3;
-  local_108.hitPos.v[2] = param_3->v[2];
+  local_108.outInertiaMassFactors = outManifoldInfo->inertiaMassFactors;
+  local_108.hitPos._0_8_ = *(undefined8 *)hitPos;
+  local_108.hitPos.v[2] = hitPos->v[2];
   pbVar14 = local_108.suspended;
-  local_108.bodyUserData[0] = param_4;
+  local_108.bodyUserData[0] = bodyAUserData;
   ppBVar13 = local_108.vehObjs;
-  local_108.bodyIds = param_6;
+  local_108.bodyIds = bodyIds;
   puVar9 = local_108.vehIds;
-  local_108.outUpdateBody = param_7->updateInertiaFactor;
+  local_108.outUpdateBody = outManifoldInfo->updateInertiaFactor;
   local_108.filterCollision = false;
-  local_108.normal._0_8_ = *(undefined8 *)&param_7->normal;
-  local_108.normal.v[2] = (param_7->normal).v[2];
+  local_108.normal._0_8_ = *(undefined8 *)&outManifoldInfo->normal;
+  local_108.normal.v[2] = (outManifoldInfo->normal).v[2];
   local_130 = 2;
-  local_108.worldId = param_2;
-  local_108.vehicleSystem = param_1;
+  local_108.worldId = worldId;
+  local_108.vehicleSystem = vehicleSystem;
   do {
-    uVar5 = (**(code **)((longlong)*param_1 + 0x148))(param_1,puVar9[-3],peVar15,local_138);
+    uVar5 = (**(code **)((longlong)*vehicleSystem + 0x148))
+                      (vehicleSystem,puVar9[-3],peVar15,local_138);
     *puVar9 = uVar5;
     *pbVar14 = local_138[0];
     if (1 < uVar10) {
@@ -340,7 +342,7 @@ BgVehicleCollisionSystem::PhysicsCollisionCallback
                            "index doesn\'t index MAX_VEHICLES\n\t%i not in [0, %i)");
       }
       pBVar6 = (BgVehiclePhysics *)((ulonglong)uVar5 * 0xd20 + 8 + local_128);
-      param_1 = local_120;
+      vehicleSystem = local_120;
     }
     *ppBVar13 = pBVar6;
     uVar10 = uVar10 + 1;
@@ -369,7 +371,8 @@ BgVehicleCollisionSystem::PhysicsCollisionCallback
         bVar3 = true;
       }
       else {
-        this = (BgVehicleCollisionSystem *)(**(code **)((longlong)*param_1 + 0x198))(param_1);
+        this = (BgVehicleCollisionSystem *)
+               (**(code **)((longlong)*vehicleSystem + 0x198))(vehicleSystem);
         (**(code **)*this)(this,&local_108);
         bVar3 = false;
         if (local_108.filterCollision == false) {
@@ -477,7 +480,7 @@ BgVehicleCollisionSystem::PhysicsCollisionCallback
 
 void __thiscall
 BgVehicleCollisionSystem::UpdateVehicleCollisionInfo
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   BgVehiclePhysics *this_00;
@@ -490,9 +493,10 @@ BgVehicleCollisionSystem::UpdateVehicleCollisionInfo
   uint *puVar6;
   longlong lVar7;
   
-  this_01 = (BgVehiclePhysicsManager *)(**(code **)((longlong)*param_1->vehicleSystem + 0x170))();
+  this_01 = (BgVehiclePhysicsManager *)
+            (**(code **)((longlong)*inOutCollInfo->vehicleSystem + 0x170))();
   uVar5 = 0;
-  puVar6 = param_1->vehIds;
+  puVar6 = inOutCollInfo->vehIds;
   lVar7 = 4;
   do {
     if (1 < uVar5) {
@@ -520,7 +524,7 @@ BgVehicleCollisionSystem::UpdateVehicleCollisionInfo
       pBVar3 = (BgVehiclePhysics *)(this_01->m_vehiclePhysicsObjects + uVar4);
       if ((pBVar3 != (BgVehiclePhysics *)0x0) && (pBVar3->m_inUse != 0)) {
         (**(code **)(pBVar3->_padding_ + 0xd8))
-                  (pBVar3,*(undefined4 *)(lVar7 + (longlong)param_1->bodyIds));
+                  (pBVar3,*(undefined4 *)(lVar7 + (longlong)inOutCollInfo->bodyIds));
         bVar1 = BGVehicles::PhysicsIsValid(pBVar3->m_vehicleId);
         if (bVar1) {
           uVar4 = pBVar3->m_vehicleId - 1;
@@ -539,7 +543,7 @@ BgVehicleCollisionSystem::UpdateVehicleCollisionInfo
                (pBVar3 = BgVehiclePhysicsManager::GetObjectForPmove(this_01,pBVar3),
                pBVar3 != (BgVehiclePhysics *)0x0)) {
               (**(code **)(pBVar3->_padding_ + 0xd8))
-                        (pBVar3,*(undefined4 *)(lVar7 + (longlong)param_1->bodyIds));
+                        (pBVar3,*(undefined4 *)(lVar7 + (longlong)inOutCollInfo->bodyIds));
             }
           }
         }
@@ -562,7 +566,7 @@ BgVehicleCollisionSystem::UpdateVehicleCollisionInfo
 
 void __thiscall
 BgVehicleCollisionSystem::StuntManagerProcess
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   return;
@@ -587,7 +591,7 @@ BgVehicleCollisionSystem::StuntManagerProcess
 
 void __thiscall
 BgVehicleCollisionSystem::CollisionVehicleVsVehicle
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   VehiclePhysicsAnimProfile VVar1;
@@ -596,37 +600,37 @@ BgVehicleCollisionSystem::CollisionVehicleVsVehicle
   undefined1 auVar3 [16];
   bool bVar4;
   char cVar5;
-  uint uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  BgVehiclePhysics **ppBVar10;
-  int iVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
+  uint bodyId;
+  int iVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  BgVehiclePhysics **ppBVar9;
+  int iVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  undefined1 auVar15 [64];
-  float fVar16;
+  undefined1 auVar14 [64];
+  float max;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  float fVar17;
+  float fVar15;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
-  float fVar18;
+  float fVar16;
   undefined8 unaff_XMM11_Qa;
   undefined8 unaff_XMM11_Qb;
-  float fVar19;
+  float fVar17;
   undefined8 unaff_XMM12_Qa;
   undefined8 unaff_XMM12_Qb;
   undefined8 unaff_XMM13_Qa;
   undefined8 unaff_XMM13_Qb;
-  undefined1 auVar20 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_138 [32];
   BgVehiclePhysics *local_108 [2];
   tmat44_t<vec4_t> local_f8;
@@ -650,22 +654,22 @@ BgVehicleCollisionSystem::CollisionVehicleVsVehicle
   undefined1 extraout_var [60];
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1->vehicleCount != 2) {
+  if (inOutCollInfo->vehicleCount != 2) {
     return;
   }
-  bVar4 = BGVehicles::PhysicsIsValid(param_1->vehIds[0]);
+  bVar4 = BGVehicles::PhysicsIsValid(inOutCollInfo->vehIds[0]);
   if (!bVar4) {
     return;
   }
-  bVar4 = BGVehicles::PhysicsIsValid(param_1->vehIds[1]);
+  bVar4 = BGVehicles::PhysicsIsValid(inOutCollInfo->vehIds[1]);
   if (!bVar4) {
     return;
   }
-  cVar5 = (**(code **)(param_1->vehObjs[0]->_padding_ + 0x48))(param_1->vehObjs[0],3);
+  cVar5 = (**(code **)(inOutCollInfo->vehObjs[0]->_padding_ + 0x48))(inOutCollInfo->vehObjs[0],3);
   if ((cVar5 == '\0') ||
-     (cVar5 = (**(code **)(param_1->vehObjs[1]->_padding_ + 0x48))(param_1->vehObjs[1],3),
-     cVar5 == '\0')) goto LAB_140326e66;
-  uVar8 = (ulonglong)_tls_index;
+     (cVar5 = (**(code **)(inOutCollInfo->vehObjs[1]->_padding_ + 0x48))
+                        (inOutCollInfo->vehObjs[1],3), cVar5 == '\0')) goto LAB_140326e66;
+  uVar7 = (ulonglong)_tls_index;
   local_58 = unaff_XMM8_Qa;
   uStack_50 = unaff_XMM8_Qb;
   local_68 = unaff_XMM9_Qa;
@@ -678,36 +682,36 @@ BgVehicleCollisionSystem::CollisionVehicleVsVehicle
   uStack_90 = unaff_XMM12_Qb;
   local_a8 = unaff_XMM13_Qa;
   uStack_a0 = unaff_XMM13_Qb;
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
        DAT_148bd293c) && (_Init_thread_header(&DAT_148bd293c), DAT_148bd293c == -1)) {
     heavyMassFac = ___xmm_3f0000003e8000003e8000003e800000;
     _Init_thread_footer(&DAT_148bd293c);
   }
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
        DAT_148bd2954) && (_Init_thread_header(&DAT_148bd2954), DAT_148bd2954 == -1)) {
     lightMassContFac = ___xmm_41a00000412000004120000041200000;
     _Init_thread_footer(&DAT_148bd2954);
   }
-  iVar11 = 0;
-  local_108[1] = param_1->vehObjs[1];
-  local_108[0] = param_1->vehObjs[0];
-  VVar1 = param_1->vehObjs[0]->m_vehicleAnimProfile;
-  iVar7 = 0;
+  iVar10 = 0;
+  local_108[1] = inOutCollInfo->vehObjs[1];
+  local_108[0] = inOutCollInfo->vehObjs[0];
+  VVar1 = inOutCollInfo->vehObjs[0]->m_vehicleAnimProfile;
+  iVar6 = 0;
   if ((VEH_ANIMPROFILE_MKILO < VVar1) ||
      ((0xb0014U >> (VVar1 & (VEH_ANIMPROFILE_SCOOTER|VEH_ANIMPROFILE_SKILO)) & 1) == 0)) {
     VVar2 = local_108[1]->m_vehicleAnimProfile;
     if ((VVar2 < VEH_ANIMPROFILE_PALFA) &&
        ((0xb0014U >> (VVar2 & (VEH_ANIMPROFILE_SCOOTER|VEH_ANIMPROFILE_SKILO)) & 1) != 0)) {
-      iVar7 = 1;
+      iVar6 = 1;
     }
     else if (((VVar1 == VEH_ANIMPROFILE_ATANGO) || (VVar1 == VEH_ANIMPROFILE_SCOOTER)) ||
             ((VVar2 != VEH_ANIMPROFILE_ATANGO && (VVar2 != VEH_ANIMPROFILE_SCOOTER)))) {
       if (((VVar2 == VEH_ANIMPROFILE_ATANGO) || (VVar2 == VEH_ANIMPROFILE_SCOOTER)) ||
          ((VVar1 != VEH_ANIMPROFILE_ATANGO && (VVar1 != VEH_ANIMPROFILE_SCOOTER)))) {
-        iVar7 = -1;
+        iVar6 = -1;
       }
       else {
-        iVar7 = 1;
+        iVar6 = 1;
       }
     }
   }
@@ -715,7 +719,7 @@ BgVehicleCollisionSystem::CollisionVehicleVsVehicle
     VVar2 = local_108[1]->m_vehicleAnimProfile;
     if ((VVar2 == VEH_ANIMPROFILE_ATANGO) || (VVar2 == VEH_ANIMPROFILE_SCOOTER)) {
 LAB_140326bf8:
-      iVar11 = 1;
+      iVar10 = 1;
     }
     else if ((((VVar1 == VEH_ANIMPROFILE_ATANGO) || (VVar1 == VEH_ANIMPROFILE_SCOOTER)) ||
              (VEH_ANIMPROFILE_MKILO < VVar2)) ||
@@ -724,31 +728,31 @@ LAB_140326bf8:
           (VVar1 < VEH_ANIMPROFILE_PALFA)) &&
          ((0xb0014U >> (VVar1 & (VEH_ANIMPROFILE_SCOOTER|VEH_ANIMPROFILE_SKILO)) & 1) != 0))
       goto LAB_140326bf8;
-      iVar11 = -1;
+      iVar10 = -1;
     }
   }
-  if (iVar7 != -1) {
-    param_1->outInertiaMassFactors[iVar7] = heavyMassFac;
-    param_1->outUpdateBody[iVar7] = true;
+  if (iVar6 != -1) {
+    inOutCollInfo->outInertiaMassFactors[iVar6] = heavyMassFac;
+    inOutCollInfo->outUpdateBody[iVar6] = true;
   }
-  if (iVar11 != -1) {
-    param_1->outInertiaMassFactors[iVar11] = lightMassContFac;
-    param_1->outUpdateBody[iVar11] = true;
+  if (iVar10 != -1) {
+    inOutCollInfo->outInertiaMassFactors[iVar10] = lightMassContFac;
+    inOutCollInfo->outUpdateBody[iVar10] = true;
   }
-  auVar20 = ZEXT464(0x41200000);
-  fVar16 = 1.0;
-  fVar17 = 0.5;
-  fVar18 = 0.4;
-  fVar19 = 5.0;
+  auVar18 = ZEXT464(0x41200000);
+  max = 1.0;
+  fVar15 = 0.5;
+  fVar16 = 0.4;
+  fVar17 = 5.0;
   local_38 = unaff_XMM6_Qa;
   uStack_30 = unaff_XMM6_Qb;
-  ppBVar10 = local_108;
+  ppBVar9 = local_108;
   local_48 = unaff_XMM7_Qa;
   uStack_40 = unaff_XMM7_Qb;
-  lVar9 = 2;
-  auVar15 = ZEXT1264(ZEXT812(0));
+  lVar8 = 2;
+  auVar14 = ZEXT1264(ZEXT812(0));
   do {
-    this_00 = *ppBVar10;
+    this_00 = *ppBVar9;
     if ((this_00 != (BgVehiclePhysics *)0x0) &&
        ((VEH_ANIMPROFILE_MKILO < this_00->m_vehicleAnimProfile ||
         ((0xb0014U >>
@@ -756,41 +760,41 @@ LAB_140326bf8:
          0)))) {
       bVar4 = BgVehiclePhysics::IsPhysicsBodyIdValid(this_00);
       if (bVar4) {
-        uVar6 = BgVehiclePhysics::GetPhysicsBodyId(this_00);
-        Physics_GetRigidBodyTransform(this_00->m_worldId,uVar6,&local_f8);
+        bodyId = BgVehiclePhysics::GetPhysicsBodyId(this_00);
+        Physics_GetRigidBodyTransform(this_00->m_worldId,bodyId,&local_f8);
       }
-      if (((param_1->hitPos).v[1] - (float)local_f8._52_4_) * (float)local_f8._4_4_ +
-          ((param_1->hitPos).v[0] - (float)local_f8._48_4_) * (float)local_f8._0_4_ +
-          ((param_1->hitPos).v[2] - (float)local_f8._56_4_) * (float)local_f8._8_4_ <= auVar15._0_4_
-         ) {
+      if (((inOutCollInfo->hitPos).v[1] - (float)local_f8._52_4_) * (float)local_f8._4_4_ +
+          ((inOutCollInfo->hitPos).v[0] - (float)local_f8._48_4_) * (float)local_f8._0_4_ +
+          ((inOutCollInfo->hitPos).v[2] - (float)local_f8._56_4_) * (float)local_f8._8_4_ <=
+          auVar14._0_4_) {
         if (this_00->m_playerControlled == false) {
-          fVar12 = (this_00->m_history).m_lastLinearVel.v[1];
-          fVar14 = (this_00->m_history).m_lastLinearVel.v[0];
-          auVar13._0_4_ = BgVehiclePhysics::GetTopSpeedForward(this_00);
-          auVar13._4_60_ = extraout_var;
-          auVar3 = vmaxss_avx(auVar13._0_16_,auVar20._0_16_);
-          fVar12 = I_fclamp(SQRT(fVar14 * fVar14 + fVar12 * fVar12) * (fVar16 / auVar3._0_4_),
-                            auVar15._0_4_,fVar16);
+          fVar11 = (this_00->m_history).m_lastLinearVel.v[1];
+          fVar13 = (this_00->m_history).m_lastLinearVel.v[0];
+          auVar12._0_4_ = BgVehiclePhysics::GetTopSpeedForward(this_00);
+          auVar12._4_60_ = extraout_var;
+          auVar3 = vmaxss_avx(auVar12._0_16_,auVar18._0_16_);
+          fVar11 = I_fclamp(SQRT(fVar13 * fVar13 + fVar11 * fVar11) * (max / auVar3._0_4_),
+                            auVar14._0_4_,max);
         }
         else {
-          fVar12 = BgVehiclePhysics::GetNormalSpeedPlane(this_00);
+          fVar11 = BgVehiclePhysics::GetNormalSpeedPlane(this_00);
         }
-        this_00[3].m_centerOfMassWs.v[0] = fVar12 * fVar17;
-        fVar12 = (fVar16 - fVar12) * this_00[3].m_centerOfMassWs.v[1] + fVar12 * fVar18;
-        if (fVar19 <= fVar12) {
+        this_00[3].m_centerOfMassWs.v[0] = fVar11 * fVar15;
+        fVar11 = (max - fVar11) * this_00[3].m_centerOfMassWs.v[1] + fVar11 * fVar16;
+        if (fVar17 <= fVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_ground.inl"
                              ,0x1df,ASSERT_TYPE_ASSERT,"(fricValue < 5.0f)","%s");
         }
-        auVar3 = vmaxss_avx(ZEXT416((uint)fVar12),auVar15._0_16_);
+        auVar3 = vmaxss_avx(ZEXT416((uint)fVar11),auVar14._0_16_);
         this_00[3].m_centerOfMassWs.v[1] = auVar3._0_4_;
       }
     }
-    ppBVar10 = ppBVar10 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    ppBVar9 = ppBVar9 + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
 LAB_140326e66:
-  param_1->continueCollision = false;
+  inOutCollInfo->continueCollision = false;
                     /* WARNING: Read-only address (ram,0x000143cd3c90) is written */
                     /* WARNING: Read-only address (ram,0x000143cd3cb0) is written */
   return;
@@ -804,7 +808,7 @@ LAB_140326e66:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 BgVehiclePhysics * __thiscall
-BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehiclePhysics *param_1)
+BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehiclePhysics *vehObj)
 
 {
   BgVehiclePhysics *this_00;
@@ -817,13 +821,13 @@ BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehic
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (BgVehiclePhysics *)0x0) {
+  if (vehObj == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x103,ASSERT_TYPE_ASSERT,"( vehObj )",
                        "BgVehiclePhysicsManager::GetObjectForPmove(), vehicle object is null");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_1->m_vehicleId);
+  bVar1 = BGVehicles::PhysicsIsValid(vehObj->m_vehicleId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
@@ -832,7 +836,7 @@ BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehic
                        "BgVehiclePhysicsManager::GetObjectForPmove(), vehicle object id is invalid")
     ;
   }
-  uVar3 = param_1->m_vehicleId - 1;
+  uVar3 = vehObj->m_vehicleId - 1;
   if (0x7f < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
@@ -840,18 +844,18 @@ BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehic
                        "index doesn\'t index MAX_VEHICLES\n\t%i not in [0, %i)");
   }
   this_00 = (BgVehiclePhysics *)(this->m_vehiclePhysicsObjectsPmove + uVar3);
-  if ((this_00->m_inUse != 0) && (this_00->m_entityNumber == param_1->m_entityNumber)) {
-    uVar3 = BgVehiclePhysics::GetPhysicsBodyId(param_1);
+  if ((this_00->m_inUse != 0) && (this_00->m_entityNumber == vehObj->m_entityNumber)) {
+    uVar3 = BgVehiclePhysics::GetPhysicsBodyId(vehObj);
     uVar2 = BgVehiclePhysics::GetPhysicsBodyId(this_00);
     if (uVar2 == uVar3) goto LAB_1403272df;
   }
-  memcpy(this_00,param_1,0xd20);
-  bVar1 = BgVehiclePhysics::IsPhysicsBodyIdValid(param_1);
+  memcpy(this_00,vehObj,0xd20);
+  bVar1 = BgVehiclePhysics::IsPhysicsBodyIdValid(vehObj);
   if (bVar1) {
-    bVar1 = BgVehiclePhysics::IsPhysicsBodyIdValid(param_1);
+    bVar1 = BgVehiclePhysics::IsPhysicsBodyIdValid(vehObj);
     if (bVar1) {
-      uVar3 = BgVehiclePhysics::GetPhysicsBodyId(param_1);
-      Physics_GetRigidBodyTransform(param_1->m_worldId,uVar3,&local_38,&local_28);
+      uVar3 = BgVehiclePhysics::GetPhysicsBodyId(vehObj);
+      Physics_GetRigidBodyTransform(vehObj->m_worldId,uVar3,&local_38,&local_28);
     }
     (this_00->m_manualIntegratedPos).v[0] = local_38.v[0];
     (this_00->m_manualIntegratedPos).v[1] = local_38.v[1];
@@ -861,7 +865,7 @@ BgVehiclePhysicsManager::GetObjectForPmove(BgVehiclePhysicsManager *this,BgVehic
   }
   this_00->m_pmoveObject = true;
 LAB_1403272df:
-  if (param_1->_padding_ != this_00->_padding_) {
+  if (vehObj->_padding_ != this_00->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x11e,ASSERT_TYPE_ASSERT,"( SameVirtualTablePtr( vehObj, pmoveCtxObj ) )",
@@ -896,12 +900,13 @@ LAB_1403272df:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec4_t *param_4)
+Physics_GetRigidBodyTransform
+          (Physics_WorldId worldId,uint bodyId,vec3_t *position,vec4_t *orientation)
 
 {
   hknpWorld *phVar1;
   HavokPhysicsWorld *pHVar2;
-  tmat34_t<vec4_t> *ptVar3;
+  tmat34_t<vec4_t> *mat;
   
   if (!g_physicsInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -910,7 +915,7 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        "%s\n\tPhysics: Trying to Get Rigid Body Transform when system is not initialized"
                       );
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x105,ASSERT_TYPE_ASSERT,
@@ -918,14 +923,14 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid world index %i"
                       );
   }
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x106,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                        "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid Body in world %i"
                       );
   }
-  if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+  if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x107,ASSERT_TYPE_ASSERT,
@@ -934,7 +939,7 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        "%s\n\tPhysics: Trying to Get Rigid Body Transform in client world %i when client worlds have not been set up"
                       );
   }
-  if ((!g_physicsServerWorldsCreated) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+  if ((!g_physicsServerWorldsCreated) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                        ,0x108,ASSERT_TYPE_ASSERT,
@@ -943,7 +948,7 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        "%s\n\tPhysics: Trying to Get Rigid Body Transform in server world %i when server worlds have not been set up"
                       );
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x159,ASSERT_TYPE_ASSERT,
@@ -951,14 +956,14 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid world index %i"
                       );
   }
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x15a,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                        "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid body id for world %i"
                       );
   }
-  pHVar2 = HavokPhysics_GetConstWorld(param_1);
+  pHVar2 = HavokPhysics_GetConstWorld(worldId);
   phVar1 = pHVar2->world;
   if (phVar1 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -966,12 +971,12 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
                        ,0x15e,ASSERT_TYPE_ASSERT,"(world)",
                        "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL");
   }
-  ptVar3 = (tmat34_t<vec4_t> *)
-           (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x80))(&phVar1->field_0x20,param_2);
-  param_3->v[0] = *(float *)(ptVar3 + 1) * 32.0;
-  param_3->v[1] = *(float *)((longlong)ptVar3 + 0x34) * 32.0;
-  param_3->v[2] = *(float *)((longlong)ptVar3 + 0x38) * 32.0;
-  Axis34ToQuat(ptVar3,param_4);
+  mat = (tmat34_t<vec4_t> *)
+        (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x80))(&phVar1->field_0x20,bodyId);
+  position->v[0] = *(float *)(mat + 1) * 32.0;
+  position->v[1] = *(float *)((longlong)mat + 0x34) * 32.0;
+  position->v[2] = *(float *)((longlong)mat + 0x38) * 32.0;
+  Axis34ToQuat(mat,orientation);
   return;
 }
 
@@ -983,7 +988,7 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,vec3_t *param
 
 void __thiscall
 BgVehicleCollisionSystem::UpdateVehicleMassProperties
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   longlong *plVar1;
@@ -998,11 +1003,11 @@ BgVehicleCollisionSystem::UpdateVehicleMassProperties
   ulonglong uVar10;
   longlong local_res10;
   
-  lVar3 = (**(code **)((longlong)*param_1->vehicleSystem + 0x170))();
+  lVar3 = (**(code **)((longlong)*inOutCollInfo->vehicleSystem + 0x170))();
   uVar6 = 0;
-  puVar9 = param_1->vehIds;
+  puVar9 = inOutCollInfo->vehIds;
   local_res10 = 0;
-  peVar5 = param_1->entityTypes + 1;
+  peVar5 = inOutCollInfo->entityTypes + 1;
   lVar7 = 4;
   uVar4 = 0;
   uVar8 = uVar6;
@@ -1047,14 +1052,15 @@ BgVehicleCollisionSystem::UpdateVehicleMassProperties
       }
       if ((int)plVar1[1] != 0) {
         bVar2 = (bool)(**(code **)(*plVar1 + 0xe0))
-                                (plVar1,param_1,uVar6,
-                                 local_res10 + (longlong)param_1->outInertiaMassFactors);
-        param_1->outUpdateBody[uVar8] = bVar2;
-        if (((param_1->outUpdateBody[uVar8] != false) && (*peVar5 == ET_SCRIPTMOVER)) &&
-           (uVar4 = *(uint *)(lVar7 + (longlong)param_1->bodyIds), uVar4 != 0xffffff)) {
-          bVar2 = Physics_IsRigidBodyKeyframed(param_1->worldId,uVar4);
+                                (plVar1,inOutCollInfo,uVar6,
+                                 local_res10 + (longlong)inOutCollInfo->outInertiaMassFactors);
+        inOutCollInfo->outUpdateBody[uVar8] = bVar2;
+        if (((inOutCollInfo->outUpdateBody[uVar8] != false) && (*peVar5 == ET_SCRIPTMOVER)) &&
+           (uVar4 = *(uint *)(lVar7 + (longlong)inOutCollInfo->bodyIds), uVar4 != 0xffffff)) {
+          bVar2 = Physics_IsRigidBodyKeyframed(inOutCollInfo->worldId,uVar4);
           if (bVar2) {
-            *(undefined4 *)(uVar10 + 8 + (longlong)param_1->outInertiaMassFactors) = 0x41000000;
+            *(undefined4 *)(uVar10 + 8 + (longlong)inOutCollInfo->outInertiaMassFactors) =
+                 0x41000000;
           }
         }
       }
@@ -1081,20 +1087,23 @@ BgVehicleCollisionSystem::UpdateVehicleMassProperties
 
 void __thiscall
 BgVehicleCollisionSystem::CollisionCallback
-          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (BgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   (**(code **)*this)();
-  if ((param_1->filterCollision == false) && (param_1->continueCollision != false)) {
-    ActivateBodies(this,param_1);
-    if ((param_1->filterCollision == false) && (param_1->continueCollision != false)) {
-      (**(code **)((longlong)*this + 8))(this,param_1);
-      if ((param_1->filterCollision == false) && (param_1->continueCollision != false)) {
-        UpdateVehicleCollisionInfo(this,param_1);
-        if ((param_1->filterCollision == false) && (param_1->continueCollision != false)) {
-          CollisionVehicleVsVehicle(this,param_1);
-          if ((param_1->filterCollision == false) && (param_1->continueCollision != false)) {
-            UpdateVehicleMassProperties(this,param_1);
+  if ((inOutCollInfo->filterCollision == false) && (inOutCollInfo->continueCollision != false)) {
+    ActivateBodies(this,inOutCollInfo);
+    if ((inOutCollInfo->filterCollision == false) && (inOutCollInfo->continueCollision != false)) {
+      (**(code **)((longlong)*this + 8))(this,inOutCollInfo);
+      if ((inOutCollInfo->filterCollision == false) && (inOutCollInfo->continueCollision != false))
+      {
+        UpdateVehicleCollisionInfo(this,inOutCollInfo);
+        if ((inOutCollInfo->filterCollision == false) && (inOutCollInfo->continueCollision != false)
+           ) {
+          CollisionVehicleVsVehicle(this,inOutCollInfo);
+          if ((inOutCollInfo->filterCollision == false) &&
+             (inOutCollInfo->continueCollision != false)) {
+            UpdateVehicleMassProperties(this,inOutCollInfo);
           }
         }
       }
@@ -1153,14 +1162,14 @@ float __thiscall BgVehiclePhysics::GetNormalSpeedPlane(BgVehiclePhysics *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,tmat44_t<vec4_t> *param_3)
+Physics_GetRigidBodyTransform(Physics_WorldId worldId,uint bodyId,tmat44_t<vec4_t> *outIwTransform)
 
 {
   hknpWorld *phVar1;
   HavokPhysicsWorld *pHVar2;
   undefined4 *puVar3;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x352,ASSERT_TYPE_ASSERT,
@@ -1168,14 +1177,14 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,tmat44_t<vec4
                        "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid world index %i"
                       );
   }
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x353,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                        "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid body id for world %i"
                       );
   }
-  pHVar2 = HavokPhysics_GetConstWorld(param_1);
+  pHVar2 = HavokPhysics_GetConstWorld(worldId);
   phVar1 = pHVar2->world;
   if (phVar1 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1184,23 +1193,23 @@ Physics_GetRigidBodyTransform(Physics_WorldId param_1,uint param_2,tmat44_t<vec4
                        "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL");
   }
   puVar3 = (undefined4 *)
-           (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x80))(&phVar1->field_0x20,param_2);
-  *(undefined4 *)param_3 = *puVar3;
-  (param_3->_s_1).row0.v[1] = (float)puVar3[1];
-  (param_3->_s_1).row0.v[2] = (float)puVar3[2];
-  (param_3->_s_1).row0.v[3] = 0.0;
-  param_3->m[1].v[0] = (float)puVar3[4];
-  (param_3->_s_1).row1.v[1] = (float)puVar3[5];
-  (param_3->_s_1).row1.v[2] = (float)puVar3[6];
-  (param_3->_s_1).row1.v[3] = 0.0;
-  param_3->m[2].v[0] = (float)puVar3[8];
-  (param_3->_s_1).row2.v[1] = (float)puVar3[9];
-  (param_3->_s_1).row2.v[2] = (float)puVar3[10];
-  (param_3->_s_1).row2.v[3] = 0.0;
-  param_3->m[3].v[0] = (float)puVar3[0xc] * 32.0;
-  (param_3->_s_1).row3.v[1] = (float)puVar3[0xd] * 32.0;
-  (param_3->_s_1).row3.v[2] = (float)puVar3[0xe] * 32.0;
-  (param_3->_s_1).row3.v[3] = 1.0;
+           (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x80))(&phVar1->field_0x20,bodyId);
+  *(undefined4 *)outIwTransform = *puVar3;
+  (outIwTransform->_s_1).row0.v[1] = (float)puVar3[1];
+  (outIwTransform->_s_1).row0.v[2] = (float)puVar3[2];
+  (outIwTransform->_s_1).row0.v[3] = 0.0;
+  outIwTransform->m[1].v[0] = (float)puVar3[4];
+  (outIwTransform->_s_1).row1.v[1] = (float)puVar3[5];
+  (outIwTransform->_s_1).row1.v[2] = (float)puVar3[6];
+  (outIwTransform->_s_1).row1.v[3] = 0.0;
+  outIwTransform->m[2].v[0] = (float)puVar3[8];
+  (outIwTransform->_s_1).row2.v[1] = (float)puVar3[9];
+  (outIwTransform->_s_1).row2.v[2] = (float)puVar3[10];
+  (outIwTransform->_s_1).row2.v[3] = 0.0;
+  outIwTransform->m[3].v[0] = (float)puVar3[0xc] * 32.0;
+  (outIwTransform->_s_1).row3.v[1] = (float)puVar3[0xd] * 32.0;
+  (outIwTransform->_s_1).row3.v[2] = (float)puVar3[0xe] * 32.0;
+  (outIwTransform->_s_1).row3.v[3] = 1.0;
   return;
 }
 

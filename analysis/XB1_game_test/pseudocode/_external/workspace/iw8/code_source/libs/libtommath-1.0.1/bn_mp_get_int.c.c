@@ -2,7 +2,7 @@
 
 // 1437B71E0  mp_get_int  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_get_int.c:20)
 
-ulong __cdecl mp_get_int(mp_int *param_1)
+ulong __cdecl mp_get_int(mp_int *a)
 
 {
   int iVar1;
@@ -11,7 +11,7 @@ ulong __cdecl mp_get_int(mp_int *param_1)
   uint *puVar4;
   longlong lVar5;
   
-  iVar1 = param_1->used;
+  iVar1 = a->used;
   if (iVar1 == 0) {
     return 0;
   }
@@ -20,9 +20,9 @@ ulong __cdecl mp_get_int(mp_int *param_1)
     iVar3 = iVar1;
   }
   lVar5 = (longlong)(iVar3 + -2);
-  uVar2 = param_1->dp[iVar3 + -1];
+  uVar2 = a->dp[iVar3 + -1];
   if (-1 < iVar3 + -2) {
-    puVar4 = param_1->dp + lVar5;
+    puVar4 = a->dp + lVar5;
     do {
       uVar2 = uVar2 << 0x1c | *puVar4;
       puVar4 = puVar4 + -1;

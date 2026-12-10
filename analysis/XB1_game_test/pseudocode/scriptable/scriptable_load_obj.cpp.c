@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1414EAFD0  IsLootCacheClassname  (scriptable/scriptable_load_obj.cpp:626)
 
-bool __cdecl IsLootCacheClassname(char *param_1)
+bool __cdecl IsLootCacheClassname(char *classname)
 
 {
   byte bVar1;
@@ -27,14 +27,14 @@ bool __cdecl IsLootCacheClassname(char *param_1)
   longlong lVar6;
   
   pcVar5 = "scriptable_br_loot_cache";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 0x18;
   do {
-    bVar1 = (param_1 + -0x144083c50)[(longlong)pcVar5];
+    bVar1 = (classname + -0x144083c50)[(longlong)pcVar5];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;

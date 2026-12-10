@@ -2,30 +2,30 @@
 
 // 140C2A480  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsreportmessagesviewedresponse.h:18)
 
-void __cdecl bdCommsReportMessagesViewedResponse::operator_delete(void *param_1)
+void __cdecl bdCommsReportMessagesViewedResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140C2A460  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsgetmessagesresponse.h:20)
 
-void __cdecl bdCommsGetMessagesResponse::operator_delete(void *param_1)
+void __cdecl bdCommsGetMessagesResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140C2A440  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommsgetmessagesrequest.h:21)
 
-void __cdecl bdCommsGetMessagesRequest::operator_delete(void *param_1)
+void __cdecl bdCommsGetMessagesRequest::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -97,14 +97,14 @@ char * __cdecl MarketingCommsManager::GetLanguageString(void)
 // 140C2A4A0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfastarray.inl:79)
 
 bdCommsMessage * __thiscall
-bdFastArray<bdCommsMessage>::operator[](bdFastArray<bdCommsMessage> *this,uint param_1)
+bdFastArray<bdCommsMessage>::operator[](bdFastArray<bdCommsMessage> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                  ,"bdFastArray<class bdCommsMessage>::operator []",0x50,
                  "bdFastArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -145,28 +145,28 @@ TaskCreateRequest * __thiscall TaskCreateRequest::TaskCreateRequest(TaskCreateRe
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnFetchMessagesFromBackendAsyncComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnFetchMessagesFromBackendAsyncComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  lua_State *plVar4;
-  bool bVar5;
-  LocalClientNum_t LVar6;
-  int iVar7;
+  uint controllerIndex;
+  longlong lVar2;
+  lua_State *luaVM;
+  bool bVar3;
+  LocalClientNum_t localClient;
+  int locationID;
   
-  uVar2 = param_1->m_controllerIndex;
+  controllerIndex = pTask->m_controllerIndex;
   Com_Printf(0x19,"HandleFetchTaskComplete( controller: %d ) - taskState %d\n");
   if (MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr !=
       (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = &(MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr)->
               _padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) &&
+    if (((int)lVar2 == 1) &&
        (MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr !=
         (bdRemoteTask *)0x0)) {
       (**(code **)(MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr)->
@@ -174,29 +174,29 @@ OnFetchMessagesFromBackendAsyncComplete(GenericTask *param_1,eTaskManagerTaskSta
                 (MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr,1);
     }
   }
-  iVar7 = 0;
+  locationID = 0;
   MarketingCommsManager::ms_instance.m_requestTask.m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0
   ;
   MarketingCommsManager::ms_instance.m_isGettingCRMMOTD = false;
   do {
     MarketingCommsManager::ClearParsedJSONBuffersForLocationID
-              (&MarketingCommsManager::ms_instance,uVar2,iVar7);
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 0xf);
+              (&MarketingCommsManager::ms_instance,controllerIndex,locationID);
+    locationID = locationID + 1;
+  } while (locationID < 0xf);
   if (MarketingCommsManager::ms_instance.m_responses != (bdCommsGetMessagesResponse *)0x0) {
-    if (7 < uVar2) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x350,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
     MarketingCommsManager::OnMOTDFetchComplete
-              (&MarketingCommsManager::ms_instance,uVar2,param_1,param_2);
+              (&MarketingCommsManager::ms_instance,controllerIndex,pTask,taskState);
   }
-  plVar4 = LUI_luaVM;
-  LVar6 = CL_Mgr_GetClientFromController(uVar2);
-  bVar5 = LUI_BeginEvent(LVar6,"update_crm_data",plVar4);
-  if (bVar5) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar3 = LUI_BeginEvent(localClient,"update_crm_data",luaVM);
+  if (bVar3) {
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -208,15 +208,15 @@ OnFetchMessagesFromBackendAsyncComplete(GenericTask *param_1,eTaskManagerTaskSta
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnMarkMessagesReadOnBackendAsyncComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnMarkMessagesReadOnBackendAsyncComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   void *pvVar1;
   longlong lVar2;
   
-  pvVar1 = param_1->m_appData;
-  param_1->m_appData = (void *)0x0;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  pvVar1 = pTask->m_appData;
+  pTask->m_appData = (void *)0x0;
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"OnMarkMessagesReadOnBackendAsyncComplete complete.\n");
   }
   else {
@@ -361,7 +361,7 @@ MarketingCommsManager::MarketingCommsManager(MarketingCommsManager *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall MarketingCommsManager::ControllerFrame(MarketingCommsManager *this,int param_1)
+void __thiscall MarketingCommsManager::ControllerFrame(MarketingCommsManager *this,int __formal)
 
 {
   return;
@@ -373,7 +373,7 @@ void __thiscall MarketingCommsManager::ControllerFrame(MarketingCommsManager *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-MarketingCommsManager::OnDisconnect(MarketingCommsManager *this,ONLINE_DISCONNECT param_1)
+MarketingCommsManager::OnDisconnect(MarketingCommsManager *this,ONLINE_DISCONNECT __formal)
 
 {
   return;
@@ -385,7 +385,7 @@ MarketingCommsManager::OnDisconnect(MarketingCommsManager *this,ONLINE_DISCONNEC
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-MarketingCommsManager::RegisterLuaFunctions(MarketingCommsManager *this,lua_State *param_1)
+MarketingCommsManager::RegisterLuaFunctions(MarketingCommsManager *this,lua_State *__formal)
 
 {
   return;
@@ -396,7 +396,7 @@ MarketingCommsManager::RegisterLuaFunctions(MarketingCommsManager *this,lua_Stat
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall MarketingCommsManager::OutputCurrentState(MarketingCommsManager *this,int param_1)
+void __thiscall MarketingCommsManager::OutputCurrentState(MarketingCommsManager *this,int __formal)
 
 {
   return;
@@ -585,7 +585,7 @@ void __thiscall MarketingCommsManager::OnFrontEnd_AllocateSystemsMemory(Marketin
 
 void __thiscall
 bdFastArray<bdCommsLocationCount>::pushBack
-          (bdFastArray<bdCommsLocationCount> *this,bdCommsLocationCount *param_1)
+          (bdFastArray<bdCommsLocationCount> *this,bdCommsLocationCount *value)
 
 {
   bdCommsLocationCount *pbVar1;
@@ -618,17 +618,17 @@ bdFastArray<bdCommsLocationCount>::pushBack
     _Dst = this->m_data;
   }
   uVar2 = this->m_size;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar6 = param_1->m_locationID;
-  uVar5 = param_1->m_count;
-  uVar4 = *(undefined8 *)&param_1->field_0x18;
+  uVar3 = *(undefined8 *)&value->field_0x8;
+  uVar6 = value->m_locationID;
+  uVar5 = value->m_count;
+  uVar4 = *(undefined8 *)&value->field_0x18;
   pbVar1 = _Dst + uVar2;
-  *(undefined8 *)pbVar1 = *(undefined8 *)param_1;
+  *(undefined8 *)pbVar1 = *(undefined8 *)value;
   *(undefined8 *)&pbVar1->field_0x8 = uVar3;
   pbVar1->m_locationID = uVar6;
   pbVar1->m_count = uVar5;
   *(undefined8 *)&pbVar1->field_0x18 = uVar4;
-  *(undefined8 *)&_Dst[uVar2].field_0x20 = *(undefined8 *)&param_1->field_0x20;
+  *(undefined8 *)&_Dst[uVar2].field_0x20 = *(undefined8 *)&value->field_0x20;
   this->m_size = this->m_size + 1;
   return;
 }
@@ -645,18 +645,18 @@ MarketingCommsManager::FetchBatchedMessagesForPrimaryLocalClientIfActive
 
 {
   bool bVar1;
+  int controllerIndex;
   int iVar2;
-  int iVar3;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   Com_Printf(0x19,"FetchBatchedMessagesForPrimaryLocalClientIfActive() controllerIndex %d\n");
-  iVar3 = Live_IsOfflineTool();
-  if (iVar3 == 0) {
-    bVar1 = CL_Mgr_IsControllerActive(iVar2);
+  iVar2 = Live_IsOfflineTool();
+  if (iVar2 == 0) {
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsUserSignedInToLive(iVar2);
+      bVar1 = Live_IsUserSignedInToLive(controllerIndex);
       if (bVar1) {
-        FetchMessagesFromBackendAsync(this,iVar2);
+        FetchMessagesFromBackendAsync(this,controllerIndex);
       }
     }
   }
@@ -673,21 +673,21 @@ void __thiscall MarketingCommsManager::OnInitMPGameMode(MarketingCommsManager *t
 
 {
   bool bVar1;
+  int controllerIndex;
   int iVar2;
-  int iVar3;
   
   if ((this->m_requestTask).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
     return;
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   Com_Printf(0x19,"FetchBatchedMessagesForPrimaryLocalClientIfActive() controllerIndex %d\n");
-  iVar3 = Live_IsOfflineTool();
-  if (iVar3 == 0) {
-    bVar1 = CL_Mgr_IsControllerActive(iVar2);
+  iVar2 = Live_IsOfflineTool();
+  if (iVar2 == 0) {
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsUserSignedInToLive(iVar2);
+      bVar1 = Live_IsUserSignedInToLive(controllerIndex);
       if (bVar1) {
-        FetchMessagesFromBackendAsync(this,iVar2);
+        FetchMessagesFromBackendAsync(this,controllerIndex);
       }
     }
   }
@@ -749,11 +749,11 @@ void __cdecl MarkMessageRead_f(void)
 {
   bool bVar1;
   int iVar2;
+  uint locationID;
+  uint messageCount;
+  uint controllerIndex;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  char *pcVar7;
+  char *fmt;
   
   iVar2 = Cmd_Argc();
   if (iVar2 < 2) {
@@ -761,22 +761,22 @@ void __cdecl MarkMessageRead_f(void)
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  uVar3 = Cmd_ArgInt(1);
-  uVar4 = Cmd_ArgInt(2);
-  uVar5 = Cmd_LocalControllerIndex();
+  locationID = Cmd_ArgInt(1);
+  messageCount = Cmd_ArgInt(2);
+  controllerIndex = Cmd_LocalControllerIndex();
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e3,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (7 < uVar5) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (0xe < uVar3) {
+  if (0xe < locationID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
@@ -784,15 +784,15 @@ void __cdecl MarkMessageRead_f(void)
                       );
   }
   if ((crm_enabled != (dvar_t *)0x0) && ((crm_enabled->current).enabled != false)) {
-    uVar6 = MarketingCommsManager::GetMessageCountForLocationID
-                      (&MarketingCommsManager::ms_instance,uVar3);
-    if (uVar6 == 0) {
-      pcVar7 = 
+    uVar3 = MarketingCommsManager::GetMessageCountForLocationID
+                      (&MarketingCommsManager::ms_instance,locationID);
+    if (uVar3 == 0) {
+      fmt = 
       "MarkMessagesReadOnBackendAsync( controller: %d, messageID: %d ) - no messages for this messageID to mark read, skipping call!\n"
       ;
     }
     else {
-      bVar1 = Live_IsUserSignedInToDemonware(uVar5);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
         if (MarketingCommsManager::ms_instance.m_responses == (bdCommsGetMessagesResponse *)0x0) {
           Com_PrintWarning(0x19,
@@ -801,7 +801,7 @@ void __cdecl MarkMessageRead_f(void)
         }
         else {
           iVar2 = MarketingCommsManager::GetMessageIndexForLocationIDCount
-                            (&MarketingCommsManager::ms_instance,uVar3,uVar4);
+                            (&MarketingCommsManager::ms_instance,locationID,messageCount);
           if (iVar2 < 0) {
             Com_PrintWarning(0x19,
                              "MarkMessagesReadOnBackendAsync() - Can\'t find a response matching [locationID %d index %d]!\n"
@@ -809,7 +809,7 @@ void __cdecl MarkMessageRead_f(void)
           }
           else {
             bVar1 = MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
-                              (&MarketingCommsManager::ms_instance,uVar5,iVar2);
+                              (&MarketingCommsManager::ms_instance,controllerIndex,iVar2);
             if (bVar1) {
               return;
             }
@@ -817,11 +817,11 @@ void __cdecl MarkMessageRead_f(void)
         }
         goto LAB_140c2bfc5;
       }
-      pcVar7 = 
+      fmt = 
       "MarkMessagesReadOnBackendAsync( controller: %d, messageID: %d ) - User on controller not signed into Demonware, skipping call!\n"
       ;
     }
-    Com_Printf(0x19,pcVar7);
+    Com_Printf(0x19,fmt);
   }
 LAB_140c2bfc5:
   Com_PrintError(0x10,"CRMMarkMessagesRead failed in call to MarkMessagesReadOnBackendAsync().\n");
@@ -835,10 +835,10 @@ void __cdecl ClickMessageAction_f(void)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
-  char *pcVar4;
-  char *pcVar5;
+  uint screen_id;
+  uint message_id;
+  char *interaction_type;
+  char *interaction_details;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 4) {
@@ -846,12 +846,12 @@ void __cdecl ClickMessageAction_f(void)
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  uVar2 = Cmd_ArgInt(1);
-  uVar3 = Cmd_ArgInt(2);
-  pcVar4 = Cmd_Argv(3);
-  pcVar5 = Cmd_Argv(4);
+  screen_id = Cmd_ArgInt(1);
+  message_id = Cmd_ArgInt(2);
+  interaction_type = Cmd_Argv(3);
+  interaction_details = Cmd_Argv(4);
   iVar1 = Cmd_LocalControllerIndex();
-  Online_Telemetry_SendMOTDClick(iVar1,uVar2,uVar3,pcVar4,pcVar5);
+  Online_Telemetry_SendMOTDClick(iVar1,screen_id,message_id,interaction_type,interaction_details);
   return;
 }
 
@@ -1021,7 +1021,7 @@ void __thiscall MarketingCommsManager::ForceClearAllLocallyCachedData(MarketingC
 
 void __thiscall
 MarketingCommsManager::OnSignedIn
-          (MarketingCommsManager *this,int param_1,GenericSignInState param_2)
+          (MarketingCommsManager *this,int controllerIndex,GenericSignInState signinState)
 
 {
   ParsedJSONCache *pPVar1;
@@ -1121,7 +1121,7 @@ MarketingCommsManager::OnSignedIn
 
 void __thiscall
 MarketingCommsManager::OnSignedOut
-          (MarketingCommsManager *this,int param_1,GenericSignOutState param_2)
+          (MarketingCommsManager *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   ParsedJSONCache *pPVar1;
@@ -1222,8 +1222,8 @@ MarketingCommsManager::OnSignedOut
 
 void __thiscall
 MarketingCommsManager::OnMOTDFetchComplete
-          (MarketingCommsManager *this,int param_1,GenericTask *param_2,
-          eTaskManagerTaskState param_3)
+          (MarketingCommsManager *this,int controllerIndex,GenericTask *pTask,
+          eTaskManagerTaskState taskState)
 
 {
   int iVar1;
@@ -1231,19 +1231,19 @@ MarketingCommsManager::OnMOTDFetchComplete
   ParsedJSONCache *pPVar3;
   bool bVar4;
   GameModeType GVar5;
-  char *pcVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  char *fmt;
+  longlong lVar6;
+  uint locationID;
+  uint uVar7;
+  ulonglong uVar8;
   bdJSONDeserializer local_30;
   
-  iVar1 = param_2->m_appTaskType;
+  iVar1 = pTask->m_appTaskType;
   if (iVar1 == 1) {
-    uVar8 = 1;
+    locationID = 1;
   }
   else if (iVar1 == 2) {
-    uVar8 = 0xb;
+    locationID = 0xb;
   }
   else {
     if (iVar1 != 3) {
@@ -1251,15 +1251,15 @@ MarketingCommsManager::OnMOTDFetchComplete
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x186,
                          ASSERT_TYPE_ASSERT,"(pTask->m_appTaskType == 3)","%s");
     }
-    uVar8 = 6;
+    locationID = 6;
   }
   g_motdFetched = true;
-  if (param_3 != TASKSTATE_SUCCESS) {
+  if (taskState != TASKSTATE_SUCCESS) {
     Com_PrintError(0x20010,"Unable to retrieve Comms MOTD Location ID %d, task failed!\n");
     return;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1268,45 +1268,45 @@ MarketingCommsManager::OnMOTDFetchComplete
   Com_Printf(0x19,
              "GetCachedMetaDataParsedMessage( controller: %d, messageID: %d itemIndex: %d ) LUI requesting data\n"
             );
-  if (uVar8 < 6) {
-    pcVar6 = "GetCachedMetaDataParsedMessage LUI requesting MP specific message type\n";
+  if (locationID < 6) {
+    fmt = "GetCachedMetaDataParsedMessage LUI requesting MP specific message type\n";
 LAB_140c2ca1d:
-    Com_Printf(0x19,pcVar6);
+    Com_Printf(0x19,fmt);
   }
   else {
-    if (uVar8 < 8) {
-      pcVar6 = "GetCachedMetaDataParsedMessage LUI requesting BR specific message type\n";
+    if (locationID < 8) {
+      fmt = "GetCachedMetaDataParsedMessage LUI requesting BR specific message type\n";
       goto LAB_140c2ca1d;
     }
-    if (10 < uVar8) {
-      pcVar6 = "GetCachedMetaDataParsedMessage LUI requesting CP specific message type\n";
+    if (10 < locationID) {
+      fmt = "GetCachedMetaDataParsedMessage LUI requesting CP specific message type\n";
       goto LAB_140c2ca1d;
     }
   }
-  if ((((this->m_controllerIndexFetched == param_1) &&
+  if ((((this->m_controllerIndexFetched == controllerIndex) &&
        (this->m_responses != (bdCommsGetMessagesResponse *)0x0)) &&
-      (this->m_messageCacheSizeLimits[uVar8] != 0)) &&
+      (this->m_messageCacheSizeLimits[locationID] != 0)) &&
      (((this->m_responses->m_messages).m_size != 0 &&
-      (this->m_parsedJSONCaches[uVar8] != (ParsedJSONCache *)0x0)))) {
-    if (this->m_parsedJSONCaches[uVar8]->m_bIsParsed == false) {
-      ParseContentBufferReplaceJSONMetaDataTags(this,param_1,uVar8,0);
-      pPVar2 = this->m_parsedJSONCaches[uVar8];
-      lVar7 = -1;
+      (this->m_parsedJSONCaches[locationID] != (ParsedJSONCache *)0x0)))) {
+    if (this->m_parsedJSONCaches[locationID]->m_bIsParsed == false) {
+      ParseContentBufferReplaceJSONMetaDataTags(this,controllerIndex,locationID,0);
+      pPVar2 = this->m_parsedJSONCaches[locationID];
+      lVar6 = -1;
       do {
-        lVar7 = lVar7 + 1;
-      } while (pPVar2->m_parsedJSON[lVar7] != '\0');
-      uVar10 = 0xffffffff;
-      uVar9 = 0xffffffff;
+        lVar6 = lVar6 + 1;
+      } while (pPVar2->m_parsedJSON[lVar6] != '\0');
+      uVar8 = 0xffffffff;
+      uVar7 = 0xffffffff;
       pPVar3 = pPVar2;
-      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-        uVar9 = g_crc32Table[uVar10 & 0xff ^ (ulonglong)(byte)pPVar3->m_parsedJSON[0]] ^
-                (uint)(uVar10 >> 8);
-        uVar10 = (ulonglong)uVar9;
+      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+        uVar7 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)(byte)pPVar3->m_parsedJSON[0]] ^
+                (uint)(uVar8 >> 8);
+        uVar8 = (ulonglong)uVar7;
         pPVar3 = (ParsedJSONCache *)(pPVar3->m_parsedJSON + 1);
       }
-      pPVar2->m_checksum32 = ~uVar9;
+      pPVar2->m_checksum32 = ~uVar7;
     }
-    pPVar2 = this->m_parsedJSONCaches[uVar8];
+    pPVar2 = this->m_parsedJSONCaches[locationID];
     if (((pPVar2->m_bIsParsed != false) && (pPVar2->m_parsedJSON[0] != '\0')) &&
        (bVar4 = bdJSONDeserializer::parse(&local_30,pPVar2->m_parsedJSON), bVar4)) {
       Com_Printf(0x20010,"Retrieved Comms MOTD at Location ID %d checksum %d.\n");
@@ -1330,28 +1330,29 @@ LAB_140c2cb3a:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-MarketingCommsManager::RedeemPayloadForMessage(MarketingCommsManager *this,int param_1,uint param_2)
+MarketingCommsManager::RedeemPayloadForMessage
+          (MarketingCommsManager *this,int controllerIndex,uint responseMessageindex)
 
 {
   bdCommsGetMessagesResponse *pbVar1;
   bool bVar2;
   bdCommsMessage *pbVar3;
   Online_Redeemables *pOVar4;
-  eRedeemableFailuresReasons eVar5;
+  eRedeemableFailuresReasons errorCode;
   
   if ((crm_enabled != (dvar_t *)0x0) && ((crm_enabled->current).enabled != false)) {
-    if (param_1 == this->m_controllerIndexFetched) {
+    if (controllerIndex == this->m_controllerIndexFetched) {
       pbVar1 = this->m_responses;
-      if ((pbVar1 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar1->m_messages).m_size <= param_2))
-      {
+      if ((pbVar1 == (bdCommsGetMessagesResponse *)0x0) ||
+         ((pbVar1->m_messages).m_size <= responseMessageindex)) {
         Com_PrintWarning(0x20010,
                          "RedeemAllCodesForMessage( %d, %d ) called on message with invalid index for message count %d!\n"
                         );
         pOVar4 = Online_Redeemables::GetInstance();
-        eVar5 = NO_MSG_FOR_INDEX;
+        errorCode = NO_MSG_FOR_INDEX;
       }
       else {
-        pbVar3 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,param_2);
+        pbVar3 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,responseMessageindex);
         Com_Printf(0x20010,"RedeemAllCodesForMessage( %d, %d )\n");
         if (pbVar3->m_payloadSize != 0) {
           Com_Printf(0x20010,
@@ -1359,7 +1360,7 @@ MarketingCommsManager::RedeemPayloadForMessage(MarketingCommsManager *this,int p
                     );
           pOVar4 = Online_Redeemables::GetInstance();
           bVar2 = Online_Redeemables::RedeemPayload
-                            (pOVar4,param_1,(char *)pbVar3->m_payload,
+                            (pOVar4,controllerIndex,(char *)pbVar3->m_payload,
                              (char *)pbVar3->m_payloadSignature);
           if (bVar2) {
             return true;
@@ -1370,7 +1371,7 @@ MarketingCommsManager::RedeemPayloadForMessage(MarketingCommsManager *this,int p
         Com_PrintWarning(0x20010,
                          "RedeemAllCodesForMessage( %d, %d ) called on message with no payload!\n");
         pOVar4 = Online_Redeemables::GetInstance();
-        eVar5 = NO_CODE_PAYLOAD;
+        errorCode = NO_CODE_PAYLOAD;
       }
     }
     else {
@@ -1378,15 +1379,15 @@ MarketingCommsManager::RedeemPayloadForMessage(MarketingCommsManager *this,int p
                      "RedeemAllCodesForMessage( %d, %d ) called on wrong controller %d, messages belong to %d!\n"
                     );
       pOVar4 = Online_Redeemables::GetInstance();
-      eVar5 = CONTROLLER_NOT_OWNER;
+      errorCode = CONTROLLER_NOT_OWNER;
     }
     Online_Redeemables::NotifyLuiRedemptionComplete
-              (pOVar4,param_1,false,eVar5,true,(bdRedeemCodeResult *)0x0);
+              (pOVar4,controllerIndex,false,errorCode,true,(bdRedeemCodeResult *)0x0);
     return false;
   }
   pOVar4 = Online_Redeemables::GetInstance();
   Online_Redeemables::NotifyLuiRedemptionComplete
-            (pOVar4,param_1,false,COMMS_DISABLED,true,(bdRedeemCodeResult *)0x0);
+            (pOVar4,controllerIndex,false,COMMS_DISABLED,true,(bdRedeemCodeResult *)0x0);
   return false;
 }
 
@@ -1399,29 +1400,29 @@ MarketingCommsManager::RedeemPayloadForMessage(MarketingCommsManager *this,int p
 
 bool __thiscall
 MarketingCommsManager::RedeemAllCodesForMessage
-          (MarketingCommsManager *this,int param_1,int param_2,uint param_3)
+          (MarketingCommsManager *this,int controllerIndex,int locationID,uint messageIndex)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint responseMessageindex;
   Online_Redeemables *this_00;
-  eRedeemableFailuresReasons eVar3;
+  eRedeemableFailuresReasons errorCode;
   
   if ((crm_enabled == (dvar_t *)0x0) || ((crm_enabled->current).enabled == false)) {
     this_00 = Online_Redeemables::GetInstance();
-    eVar3 = COMMS_DISABLED;
+    errorCode = COMMS_DISABLED;
   }
   else {
-    uVar2 = GetMessageIndexForLocationIDCount(this,param_2,param_3);
-    if (-1 < (int)uVar2) {
-      bVar1 = RedeemPayloadForMessage(this,param_1,uVar2);
+    responseMessageindex = GetMessageIndexForLocationIDCount(this,locationID,messageIndex);
+    if (-1 < (int)responseMessageindex) {
+      bVar1 = RedeemPayloadForMessage(this,controllerIndex,responseMessageindex);
       return bVar1;
     }
     this_00 = Online_Redeemables::GetInstance();
-    eVar3 = NO_MSG_FOR_INDEX;
+    errorCode = NO_MSG_FOR_INDEX;
   }
   Online_Redeemables::NotifyLuiRedemptionComplete
-            (this_00,param_1,false,eVar3,true,(bdRedeemCodeResult *)0x0);
+            (this_00,controllerIndex,false,errorCode,true,(bdRedeemCodeResult *)0x0);
   return false;
 }
 
@@ -1432,7 +1433,7 @@ MarketingCommsManager::RedeemAllCodesForMessage
 
 void __thiscall
 MarketingCommsManager::ClearParsedJSONBuffersForLocationID
-          (MarketingCommsManager *this,int param_1,int param_2)
+          (MarketingCommsManager *this,int controllerIndex,int locationID)
 
 {
   ParsedJSONCache *_Dst;
@@ -1441,25 +1442,25 @@ MarketingCommsManager::ClearParsedJSONBuffersForLocationID
   
   uVar2 = 0;
   if (this->m_parsedJSONCachesAllocation != (ParsedJSONCache *)0x0) {
-    if (this->m_messageCacheSizeLimits[param_2] == 0) {
-      this->m_messagesParsedForApplication[param_2] = 0;
+    if (this->m_messageCacheSizeLimits[locationID] == 0) {
+      this->m_messagesParsedForApplication[locationID] = 0;
     }
     else {
       do {
-        if (this->m_parsedJSONCaches[param_2] != (ParsedJSONCache *)0x0) {
-          _Dst = this->m_parsedJSONCaches[param_2] + uVar2;
+        if (this->m_parsedJSONCaches[locationID] != (ParsedJSONCache *)0x0) {
+          _Dst = this->m_parsedJSONCaches[locationID] + uVar2;
           _Dst->m_bIsParsed = false;
-          this->m_parsedJSONCaches[param_2][uVar2].m_checksum32 = 0;
+          this->m_parsedJSONCaches[locationID][uVar2].m_checksum32 = 0;
           memset(_Dst,0,0x1800);
         }
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-      } while (uVar1 < this->m_messageCacheSizeLimits[param_2]);
-      this->m_messagesParsedForApplication[param_2] = 0;
+      } while (uVar1 < this->m_messageCacheSizeLimits[locationID]);
+      this->m_messagesParsedForApplication[locationID] = 0;
     }
     return;
   }
-  this->m_messagesParsedForApplication[param_2] = 0;
+  this->m_messagesParsedForApplication[locationID] = 0;
   return;
 }
 
@@ -1468,17 +1469,18 @@ MarketingCommsManager::ClearParsedJSONBuffersForLocationID
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __thiscall MarketingCommsManager::GetMessageMaxCount(MarketingCommsManager *this,int param_1)
+int __thiscall
+MarketingCommsManager::GetMessageMaxCount(MarketingCommsManager *this,int messageType)
 
 {
-  if (0xe < (uint)param_1) {
+  if (0xe < (uint)messageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
                        "messageType doesn\'t index MAX_CRM_LOCATION_TYPES_ALLOWED\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_messageCacheSizeLimits[param_1];
+  return this->m_messageCacheSizeLimits[messageType];
 }
 
 
@@ -1487,41 +1489,41 @@ int __thiscall MarketingCommsManager::GetMessageMaxCount(MarketingCommsManager *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __thiscall
-MarketingCommsManager::GetMessageToDisplayCount(MarketingCommsManager *this,int param_1)
+MarketingCommsManager::GetMessageToDisplayCount(MarketingCommsManager *this,int messageType)
 
 {
   bool bVar1;
   int iVar2;
   bdCommsGetMessagesResponse *pbVar3;
   bdCommsMessage *pbVar4;
-  uint uVar5;
-  int iVar6;
+  uint i;
+  int iVar5;
   
   pbVar3 = this->m_responses;
-  iVar6 = 0;
+  iVar5 = 0;
   if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size == 0)) {
     return 0;
   }
-  uVar5 = 0;
+  i = 0;
   do {
-    if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size <= uVar5)) {
+    if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size <= i)) {
 LAB_140c2b813:
       bVar1 = false;
     }
     else {
-      pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar3->m_messages,uVar5);
-      if (pbVar4->m_locationID != param_1) goto LAB_140c2b813;
+      pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar3->m_messages,i);
+      if (pbVar4->m_locationID != messageType) goto LAB_140c2b813;
       bVar1 = true;
     }
     pbVar3 = this->m_responses;
-    iVar2 = iVar6 + 1;
+    iVar2 = iVar5 + 1;
     if (!bVar1) {
-      iVar2 = iVar6;
+      iVar2 = iVar5;
     }
-    iVar6 = iVar2;
-    uVar5 = uVar5 + 1;
-    if ((pbVar3->m_messages).m_size <= uVar5) {
-      return iVar6;
+    iVar5 = iVar2;
+    i = i + 1;
+    if ((pbVar3->m_messages).m_size <= i) {
+      return iVar5;
     }
   } while( true );
 }
@@ -1534,7 +1536,7 @@ LAB_140c2b813:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-MarketingCommsManager::DoValidityCheck(MarketingCommsManager *this,bdJSONDeserializer *param_1)
+MarketingCommsManager::DoValidityCheck(MarketingCommsManager *this,bdJSONDeserializer *contentData)
 
 {
   bool bVar1;
@@ -1549,11 +1551,11 @@ MarketingCommsManager::DoValidityCheck(MarketingCommsManager *this,bdJSONDeseria
   
   local_148 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_168;
-  bVar1 = bdJSONDeserializer::hasKey(param_1,"REDC_LIST");
+  bVar1 = bdJSONDeserializer::hasKey(contentData,"REDC_LIST");
   if (bVar1) {
     bVar1 = false;
     bdJSONDeserializer::bdJSONDeserializer(&local_140);
-    bVar2 = bdJSONDeserializer::getString(param_1,"action",local_118,0x100);
+    bVar2 = bdJSONDeserializer::getString(contentData,"action",local_118,0x100);
     if (bVar2) {
       lVar3 = 0;
       do {
@@ -1586,25 +1588,26 @@ LAB_140c2a958:
 
 void __thiscall
 MarketingCommsManager::ParseContentBufferReplaceJSONMetaDataTags
-          (MarketingCommsManager *this,int param_1,int param_2,uint param_3)
+          (MarketingCommsManager *this,int controllerIndex,int locationID,
+          uint currentMessageToReadIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
-  errno_t eVar5;
-  bdCommsMessage *pbVar6;
+  uint i;
+  int iVar3;
+  errno_t eVar4;
+  bdCommsMessage *pbVar5;
+  char *pcVar6;
   char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
   rsize_t _MaxCount;
-  rsize_t rVar10;
-  ParsedJSONCache *pPVar11;
-  char *pcVar12;
-  longlong lVar13;
-  char *pcVar15;
-  longlong lVar16;
+  rsize_t rVar9;
+  ParsedJSONCache *pPVar10;
+  char *pcVar11;
+  longlong lVar12;
+  char *pcVar14;
+  longlong lVar15;
   undefined1 auStackY_b78 [32];
   float local_b24;
   int local_b20;
@@ -1624,59 +1627,59 @@ MarketingCommsManager::ParseContentBufferReplaceJSONMetaDataTags
   char local_958 [256];
   char local_858 [2048];
   ulonglong local_58;
-  longlong lVar14;
+  longlong lVar13;
   
   local_a88 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_b78;
-  lVar14 = -1;
+  lVar13 = -1;
   do {
-    lVar16 = lVar14 + 1;
-    pcVar12 = &DAT_143e053c1 + lVar14;
-    lVar14 = lVar16;
-  } while (*pcVar12 != '\0');
-  lVar14 = -1;
+    lVar15 = lVar13 + 1;
+    pcVar11 = &DAT_143e053c1 + lVar13;
+    lVar13 = lVar15;
+  } while (*pcVar11 != '\0');
+  lVar13 = -1;
   do {
-    lVar13 = lVar14 + 1;
-    pcVar12 = &DAT_143e053c5 + lVar14;
-    lVar14 = lVar13;
-  } while (*pcVar12 != '\0');
-  local_b1c = param_2;
-  local_b18 = param_1;
+    lVar12 = lVar13 + 1;
+    pcVar11 = &DAT_143e053c5 + lVar13;
+    lVar13 = lVar12;
+  } while (*pcVar11 != '\0');
+  local_b1c = locationID;
+  local_b18 = controllerIndex;
   bdJSONDeserializer::bdJSONDeserializer(&local_aa8);
   bdJSONDeserializer::bdJSONDeserializer(&local_ac8);
   bdJSONDeserializer::bdJSONDeserializer(&local_af8);
   Profile_Begin(0x3a);
-  if (this->m_parsedJSONCaches[param_2] == (ParsedJSONCache *)0x0) goto LAB_140c2d38b;
-  if (param_3 < this->m_messageCacheSizeLimits[param_2]) {
-    if (0xe < (uint)param_2) {
+  if (this->m_parsedJSONCaches[locationID] == (ParsedJSONCache *)0x0) goto LAB_140c2d38b;
+  if (currentMessageToReadIndex < this->m_messageCacheSizeLimits[locationID]) {
+    if (0xe < (uint)locationID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x5d8,
                          ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
                          "messageType doesn\'t index MAX_CRM_LOCATION_TYPES_ALLOWED\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = GetMessageIndexForLocationIDCount(this,param_2,param_3);
-    if ((param_3 < this->m_messageCacheSizeLimits[param_2]) && (-1 < (int)uVar3)) {
-      pbVar6 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar3);
-      bVar1 = bdJSONDeserializer::parse(&local_aa8,(char *)pbVar6->m_metadata);
+    i = GetMessageIndexForLocationIDCount(this,locationID,currentMessageToReadIndex);
+    if ((currentMessageToReadIndex < this->m_messageCacheSizeLimits[locationID]) && (-1 < (int)i)) {
+      pbVar5 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
+      bVar1 = bdJSONDeserializer::parse(&local_aa8,(char *)pbVar5->m_metadata);
       if (bVar1) {
-        pbVar6 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar3);
-        bVar1 = bdJSONDeserializer::parse(&local_ac8,(char *)pbVar6->m_content);
+        pbVar5 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
+        bVar1 = bdJSONDeserializer::parse(&local_ac8,(char *)pbVar5->m_content);
         if (((bVar1) && (local_aa8.m_parsed != false)) && (local_ac8.m_parsed != false)) {
-          local_b08 = this->m_parsedJSONCaches[param_2] + param_3;
+          local_b08 = this->m_parsedJSONCaches[locationID] + currentMessageToReadIndex;
           bVar1 = bdJSONDeserializer::hasKey(&local_ac8,"REDC_LIST");
-          pcVar12 = (char *)0x0;
+          pcVar11 = (char *)0x0;
           if (bVar1) {
             bVar1 = false;
             bdJSONDeserializer::bdJSONDeserializer(&local_a80);
             bVar2 = bdJSONDeserializer::getString(&local_ac8,"action",local_958,0x100);
-            pcVar8 = pcVar12;
+            pcVar7 = pcVar11;
             if (bVar2) {
               do {
-                pcVar9 = pcVar8 + 1;
-                if (local_958[(longlong)pcVar8] != "redeem"[(longlong)pcVar8]) goto LAB_140c2cebd;
-                pcVar8 = pcVar9;
-              } while (pcVar9 != (char *)0x7);
+                pcVar8 = pcVar7 + 1;
+                if (local_958[(longlong)pcVar7] != "redeem"[(longlong)pcVar7]) goto LAB_140c2cebd;
+                pcVar7 = pcVar8;
+              } while (pcVar8 != (char *)0x7);
               bVar1 = true;
             }
             else {
@@ -1698,31 +1701,31 @@ LAB_140c2d325:
               goto LAB_140c2d374;
             }
           }
-          pPVar11 = local_b08;
+          pPVar10 = local_b08;
           local_b10 = local_ac8.m_ptr;
           local_ad8 = local_ac8.m_end + -(longlong)local_ac8.m_ptr;
           memset(local_b08,0,0x1800);
           if (local_ac8.m_end + -(longlong)local_ac8.m_ptr != (char *)0x0) {
-            local_ad0 = (ulong64)(int)lVar16;
-            pcVar8 = local_b10;
-            pcVar9 = pcVar12;
+            local_ad0 = (ulong64)(int)lVar15;
+            pcVar7 = local_b10;
+            pcVar8 = pcVar11;
             do {
-              pcVar15 = pcVar8 + (longlong)pcVar12;
-              iVar4 = I_strncmp(pcVar15,"{{",local_ad0);
-              if (iVar4 == 0) {
-                pcVar15 = pcVar12 + lVar16;
-                pcVar7 = strstr(pcVar8 + (longlong)pcVar15,"}}");
-                local_b00 = pcVar7 + (-(longlong)local_b10 - (longlong)pcVar15);
+              pcVar14 = pcVar7 + (longlong)pcVar11;
+              iVar3 = I_strncmp(pcVar14,"{{",local_ad0);
+              if (iVar3 == 0) {
+                pcVar14 = pcVar11 + lVar15;
+                pcVar6 = strstr(pcVar7 + (longlong)pcVar14,"}}");
+                local_b00 = pcVar6 + (-(longlong)local_b10 - (longlong)pcVar14);
                 memset(local_a58,0,0x100);
                 memset(local_858,0,0x800);
-                if ((pcVar7 == (char *)0x0) || ((longlong)local_b00 < 1)) {
+                if ((pcVar6 == (char *)0x0) || ((longlong)local_b00 < 1)) {
                   Com_PrintError(0x10,
                                  "strncpy_s failure to copy metadata key name from content data due to the content tag being empty or \"}}\" token not found!\n"
                                 );
                 }
                 else {
-                  eVar5 = strncpy_s(local_a58,0x100,pcVar8 + (longlong)pcVar15,(rsize_t)local_b00);
-                  if (eVar5 == 0) {
+                  eVar4 = strncpy_s(local_a58,0x100,pcVar7 + (longlong)pcVar14,(rsize_t)local_b00);
+                  if (eVar4 == 0) {
                     if ((local_a58[0] == '\0') ||
                        (bVar1 = bdJSONDeserializer::getFieldByKey
                                           (&local_aa8,local_a58,&local_af8,true), !bVar1)) {
@@ -1738,28 +1741,28 @@ LAB_140c2d325:
                                         );
                           goto LAB_140c2d325;
                         }
-                        rVar10 = 0xffffffffffffffff;
+                        rVar9 = 0xffffffffffffffff;
                         do {
-                          _MaxCount = rVar10 + 1;
-                          lVar14 = rVar10 + 1;
-                          rVar10 = _MaxCount;
-                        } while (local_858[lVar14] != '\0');
+                          _MaxCount = rVar9 + 1;
+                          lVar13 = rVar9 + 1;
+                          rVar9 = _MaxCount;
+                        } while (local_858[lVar13] != '\0');
 LAB_140c2d12a:
-                        pPVar11 = local_b08;
+                        pPVar10 = local_b08;
                         if (_MaxCount != 0) {
-                          pcVar15 = pcVar9 + _MaxCount;
-                          if ((char *)0x17ff < pcVar15) {
+                          pcVar14 = pcVar8 + _MaxCount;
+                          if ((char *)0x17ff < pcVar14) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp"
                                                ,0x2f2,ASSERT_TYPE_ASSERT,
                                                "((parsedJSONBufferIndex + charsReadyForCopy) < (4096 + 2048))"
                                                ,"%s");
                           }
-                          eVar5 = strncpy_s(pcVar9 + (longlong)local_b08->m_parsedJSON,
-                                            0x1800 - (longlong)pcVar9,local_858,_MaxCount);
-                          if (eVar5 == 0) {
-                            pcVar12 = pcVar12 + (longlong)(local_b00 + lVar16 + lVar13);
-                            pcVar8 = local_b10;
+                          eVar4 = strncpy_s(pcVar8 + (longlong)local_b08->m_parsedJSON,
+                                            0x1800 - (longlong)pcVar8,local_858,_MaxCount);
+                          if (eVar4 == 0) {
+                            pcVar11 = pcVar11 + (longlong)(local_b00 + lVar15 + lVar12);
+                            pcVar7 = local_b10;
                             goto LAB_140c2d1b7;
                           }
                           Com_PrintError(0x10,
@@ -1773,14 +1776,14 @@ LAB_140c2d12a:
                         if (bVar1) {
                           bVar1 = bdJSONDeserializer::getFloat32(&local_af8,&local_b24);
                           if (bVar1) {
-                            iVar4 = Com_sprintf_truncate(local_858,0x800,"%f");
-                            if (0 < iVar4) {
-                              rVar10 = 0xffffffffffffffff;
+                            iVar3 = Com_sprintf_truncate(local_858,0x800,"%f");
+                            if (0 < iVar3) {
+                              rVar9 = 0xffffffffffffffff;
                               do {
-                                _MaxCount = rVar10 + 1;
-                                lVar14 = rVar10 + 1;
-                                rVar10 = _MaxCount;
-                              } while (local_858[lVar14] != '\0');
+                                _MaxCount = rVar9 + 1;
+                                lVar13 = rVar9 + 1;
+                                rVar9 = _MaxCount;
+                              } while (local_858[lVar13] != '\0');
                               goto LAB_140c2d12a;
                             }
                             Com_PrintError(0x10,
@@ -1798,14 +1801,14 @@ LAB_140c2d12a:
                         if (bVar1) {
                           bVar1 = bdJSONDeserializer::getInt32(&local_af8,&local_b20);
                           if (bVar1) {
-                            iVar4 = Com_sprintf_truncate(local_858,0x800,"%i");
-                            if (0 < iVar4) {
-                              rVar10 = 0xffffffffffffffff;
+                            iVar3 = Com_sprintf_truncate(local_858,0x800,"%i");
+                            if (0 < iVar3) {
+                              rVar9 = 0xffffffffffffffff;
                               do {
-                                _MaxCount = rVar10 + 1;
-                                lVar14 = rVar10 + 1;
-                                rVar10 = _MaxCount;
-                              } while (local_858[lVar14] != '\0');
+                                _MaxCount = rVar9 + 1;
+                                lVar13 = rVar9 + 1;
+                                rVar9 = _MaxCount;
+                              } while (local_858[lVar13] != '\0');
                               goto LAB_140c2d12a;
                             }
                             Com_PrintError(0x10,
@@ -1833,27 +1836,27 @@ LAB_140c2d12a:
                 }
                 goto LAB_140c2d325;
               }
-              if ((char *)0x17fe < pcVar9) {
+              if ((char *)0x17fe < pcVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp"
                                    ,0x287,ASSERT_TYPE_ASSERT,
                                    "(parsedJSONBufferIndex < ((4096 + 2048) - 1))","%s");
               }
-              pcVar12 = pcVar12 + 1;
-              pcVar9[(longlong)pPVar11->m_parsedJSON] = *pcVar15;
-              pcVar15 = pcVar9 + 1;
+              pcVar11 = pcVar11 + 1;
+              pcVar8[(longlong)pPVar10->m_parsedJSON] = *pcVar14;
+              pcVar14 = pcVar8 + 1;
 LAB_140c2d1b7:
-              pcVar9 = pcVar15;
-            } while (pcVar12 < local_ad8);
+              pcVar8 = pcVar14;
+            } while (pcVar11 < local_ad8);
           }
-          this->m_messagesParsedForApplication[param_2] =
-               this->m_messagesParsedForApplication[param_2] + 1;
+          this->m_messagesParsedForApplication[locationID] =
+               this->m_messagesParsedForApplication[locationID] + 1;
         }
       }
     }
   }
 LAB_140c2d374:
-  this->m_parsedJSONCaches[param_2][param_3].m_bIsParsed = true;
+  this->m_parsedJSONCaches[locationID][currentMessageToReadIndex].m_bIsParsed = true;
 LAB_140c2d38b:
   Profile_EndInternal((double *)0x0);
   bdJSONDeserializer::~bdJSONDeserializer(&local_af8);
@@ -1871,32 +1874,32 @@ LAB_140c2d38b:
 
 void __thiscall
 MarketingCommsManager::DEV_TestCodeRedemption
-          (MarketingCommsManager *this,int param_1,uint param_2,uint param_3)
+          (MarketingCommsManager *this,int controllerIndex,uint locationID,uint messageIndex)
 
 {
   uint uVar1;
   int iVar2;
   Online_Redeemables *this_00;
-  eRedeemableFailuresReasons eVar3;
+  eRedeemableFailuresReasons errorCode;
   
-  uVar1 = GetMessageCountForLocationID(this,param_2);
+  uVar1 = GetMessageCountForLocationID(this,locationID);
   if ((0 < (int)uVar1) &&
-     (iVar2 = GetMessageIndexForLocationIDCount(this,param_2,param_3), -1 < iVar2)) {
+     (iVar2 = GetMessageIndexForLocationIDCount(this,locationID,messageIndex), -1 < iVar2)) {
     if ((crm_enabled == (dvar_t *)0x0) || ((crm_enabled->current).enabled == false)) {
       this_00 = Online_Redeemables::GetInstance();
-      eVar3 = COMMS_DISABLED;
+      errorCode = COMMS_DISABLED;
     }
     else {
-      uVar1 = GetMessageIndexForLocationIDCount(this,param_2,param_3);
+      uVar1 = GetMessageIndexForLocationIDCount(this,locationID,messageIndex);
       if (-1 < (int)uVar1) {
-        RedeemPayloadForMessage(this,param_1,uVar1);
+        RedeemPayloadForMessage(this,controllerIndex,uVar1);
         return;
       }
       this_00 = Online_Redeemables::GetInstance();
-      eVar3 = NO_MSG_FOR_INDEX;
+      errorCode = NO_MSG_FOR_INDEX;
     }
     Online_Redeemables::NotifyLuiRedemptionComplete
-              (this_00,param_1,false,eVar3,true,(bdRedeemCodeResult *)0x0);
+              (this_00,controllerIndex,false,errorCode,true,(bdRedeemCodeResult *)0x0);
   }
   return;
 }
@@ -1910,53 +1913,53 @@ MarketingCommsManager::DEV_TestCodeRedemption
 
 void __thiscall
 MarketingCommsManager::HandleFetchTaskComplete
-          (MarketingCommsManager *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (MarketingCommsManager *this,GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  bdRemoteTask *pbVar3;
-  longlong lVar4;
-  lua_State *plVar5;
-  bool bVar6;
-  LocalClientNum_t LVar7;
-  int iVar8;
+  uint controllerIndex;
+  bdRemoteTask *pbVar2;
+  longlong lVar3;
+  lua_State *luaVM;
+  bool bVar4;
+  LocalClientNum_t localClient;
+  int locationID;
   
-  uVar2 = param_1->m_controllerIndex;
+  controllerIndex = pTask->m_controllerIndex;
   Com_Printf(0x19,"HandleFetchTaskComplete( controller: %d ) - taskState %d\n");
-  pbVar3 = (this->m_requestTask).m_remoteDemonwareTask.m_ptr;
-  if (pbVar3 != (bdRemoteTask *)0x0) {
+  pbVar2 = (this->m_requestTask).m_remoteDemonwareTask.m_ptr;
+  if (pbVar2 != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar1 = &pbVar3->_padding_;
-    lVar4 = *plVar1;
+    plVar1 = &pbVar2->_padding_;
+    lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar4 == 1) &&
-       (pbVar3 = (this->m_requestTask).m_remoteDemonwareTask.m_ptr, pbVar3 != (bdRemoteTask *)0x0))
+    if (((int)lVar3 == 1) &&
+       (pbVar2 = (this->m_requestTask).m_remoteDemonwareTask.m_ptr, pbVar2 != (bdRemoteTask *)0x0))
     {
-      (**(code **)pbVar3->_padding_)(pbVar3,1);
+      (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  iVar8 = 0;
+  locationID = 0;
   (this->m_requestTask).m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0;
   this->m_isGettingCRMMOTD = false;
   do {
-    ClearParsedJSONBuffersForLocationID(this,uVar2,iVar8);
-    iVar8 = iVar8 + 1;
-  } while (iVar8 < 0xf);
+    ClearParsedJSONBuffersForLocationID(this,controllerIndex,locationID);
+    locationID = locationID + 1;
+  } while (locationID < 0xf);
   if (this->m_responses != (bdCommsGetMessagesResponse *)0x0) {
-    if (7 < uVar2) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x350,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    OnMOTDFetchComplete(this,uVar2,param_1,param_2);
+    OnMOTDFetchComplete(this,controllerIndex,pTask,taskState);
   }
-  plVar5 = LUI_luaVM;
-  LVar7 = CL_Mgr_GetClientFromController(uVar2);
-  bVar6 = LUI_BeginEvent(LVar7,"update_crm_data",plVar5);
-  if (bVar6) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar4 = LUI_BeginEvent(localClient,"update_crm_data",luaVM);
+  if (bVar4) {
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -1980,15 +1983,15 @@ MarketingCommsManager::SetupBatchRequestForCurrentGameMode(MarketingCommsManager
   bdCommsLocationCount *_Dst;
   uint uVar6;
   uint uVar7;
-  char *pcVar9;
-  bool bVar10;
-  bdCommsGetMessagesRequest *pbVar11;
-  int iVar12;
+  char *fmt;
+  bool bVar9;
+  bdCommsGetMessagesRequest *pbVar10;
+  int iVar11;
   undefined1 local_50 [40];
   bdCommsLocationCount *pbVar8;
   
   bdCommsLocationCount::bdCommsLocationCount((bdCommsLocationCount *)local_50);
-  bVar10 = false;
+  bVar9 = false;
   bVar2 = false;
   bVar4 = Com_GameMode_SupportsFeature(CRM_MESSAGING_WIDGET_MP);
   pdVar3 = DVARBOOL_ui_is_magma_gamemode;
@@ -2000,27 +2003,27 @@ MarketingCommsManager::SetupBatchRequestForCurrentGameMode(MarketingCommsManager
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ui_is_magma_gamemode);
     if ((pdVar3->current).enabled == false) {
-      bVar10 = true;
+      bVar9 = true;
     }
     else {
       bVar2 = true;
     }
   }
   bVar4 = Com_GameMode_SupportsFeature(CRM_MESSAGING_WIDGET_CP);
-  pbVar11 = this->m_request;
-  if ((pbVar11 == (bdCommsGetMessagesRequest *)0x0) ||
-     ((((!bVar10 && (!bVar4)) && (!bVar2)) ||
+  pbVar10 = this->m_request;
+  if ((pbVar10 == (bdCommsGetMessagesRequest *)0x0) ||
+     ((((!bVar9 && (!bVar4)) && (!bVar2)) ||
       (this->m_parsedJSONCachesAllocation == (ParsedJSONCache *)0x0)))) {
-    bVar10 = false;
+    bVar9 = false;
     goto LAB_140c2e163;
   }
-  if ((bVar10) &&
+  if ((bVar9) &&
      (((this->m_requestTask).m_appTaskType != 1 || (this->m_needsCachePointerFixup != false)))) {
-    bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
+    bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
     pbVar5 = (bdCommsLocationCount *)0x0;
-    (pbVar11->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
-    (pbVar11->m_locationCounts).m_capacity = 0;
-    (pbVar11->m_locationCounts).m_size = 0;
+    (pbVar10->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
+    (pbVar10->m_locationCounts).m_capacity = 0;
+    (pbVar10->m_locationCounts).m_size = 0;
     (this->m_requestTask).m_appTaskType = 1;
     this->m_parsedJSONCaches[0xb] = (ParsedJSONCache *)0x0;
     this->m_parsedJSONCaches[0xc] = (ParsedJSONCache *)0x0;
@@ -2050,11 +2053,11 @@ MarketingCommsManager::SetupBatchRequestForCurrentGameMode(MarketingCommsManager
         local_50._20_4_ = this->m_messageCacheSizeLimits[2];
       } while (uVar6 < (uint)local_50._20_4_);
     }
-    iVar12 = local_50._20_4_ + uVar7;
+    iVar11 = local_50._20_4_ + uVar7;
     local_50._16_4_ = 2;
-    pbVar11 = this->m_request;
-    uVar7 = (pbVar11->m_locationCounts).m_capacity;
-    if ((pbVar11->m_locationCounts).m_size == uVar7) {
+    pbVar10 = this->m_request;
+    uVar7 = (pbVar10->m_locationCounts).m_capacity;
+    if ((pbVar10->m_locationCounts).m_size == uVar7) {
       uVar6 = uVar7;
       if (uVar7 == 0) {
         uVar6 = 1;
@@ -2062,25 +2065,23 @@ MarketingCommsManager::SetupBatchRequestForCurrentGameMode(MarketingCommsManager
       uVar6 = uVar6 + uVar7;
       if (uVar6 != 0) {
         pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-        uVar7 = (pbVar11->m_locationCounts).m_size;
+        uVar7 = (pbVar10->m_locationCounts).m_size;
         if (uVar7 != 0) {
-          memcpy(pbVar5,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+          memcpy(pbVar5,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
         }
       }
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-      (pbVar11->m_locationCounts).m_data = pbVar5;
-      (pbVar11->m_locationCounts).m_capacity = uVar6;
-      pcVar9 = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode MP\n"
-      ;
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+      (pbVar10->m_locationCounts).m_data = pbVar5;
+      (pbVar10->m_locationCounts).m_capacity = uVar6;
+      fmt = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode MP\n";
     }
     else {
-      pbVar5 = (pbVar11->m_locationCounts).m_data;
-      pcVar9 = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode MP\n"
-      ;
+      pbVar5 = (pbVar10->m_locationCounts).m_data;
+      fmt = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode MP\n";
     }
 LAB_140c2de6a:
     _Dst = (bdCommsLocationCount *)0x0;
-    uVar7 = (pbVar11->m_locationCounts).m_size;
+    uVar7 = (pbVar10->m_locationCounts).m_size;
     pbVar8 = pbVar5 + uVar7;
     *(undefined8 *)pbVar8 = local_50._0_8_;
     *(undefined8 *)&pbVar8->field_0x8 = local_50._8_8_;
@@ -2088,16 +2089,16 @@ LAB_140c2de6a:
     pbVar8->m_count = local_50._20_4_;
     *(undefined8 *)&pbVar8->field_0x18 = local_50._24_8_;
     *(undefined8 *)&pbVar5[uVar7].field_0x20 = local_50._32_8_;
-    puVar1 = &(pbVar11->m_locationCounts).m_size;
+    puVar1 = &(pbVar10->m_locationCounts).m_size;
     *puVar1 = *puVar1 + 1;
-    Com_Printf(0x19,pcVar9);
-    if ((iVar12 == 0) || ((this->m_request->m_locationCounts).m_size == 0)) {
+    Com_Printf(0x19,fmt);
+    if ((iVar11 == 0) || ((this->m_request->m_locationCounts).m_size == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x3e9,
                          ASSERT_TYPE_ASSERT,
                          "(currentIndex != 0 && !m_request->m_locationCounts.isEmpty())","%s");
     }
-    this->m_parsedJSONCaches[9] = this->m_parsedJSONCachesAllocation + iVar12;
+    this->m_parsedJSONCaches[9] = this->m_parsedJSONCachesAllocation + iVar11;
     local_50._20_4_ = 0;
     pbVar5 = _Dst;
     if (this->m_messageCacheSizeLimits[9] != 0) {
@@ -2108,11 +2109,11 @@ LAB_140c2de6a:
         local_50._20_4_ = this->m_messageCacheSizeLimits[9];
       } while (uVar7 < (uint)local_50._20_4_);
     }
-    iVar12 = iVar12 + local_50._20_4_;
+    iVar11 = iVar11 + local_50._20_4_;
     local_50._16_4_ = 9;
-    pbVar11 = this->m_request;
-    uVar7 = (pbVar11->m_locationCounts).m_capacity;
-    if ((pbVar11->m_locationCounts).m_size == uVar7) {
+    pbVar10 = this->m_request;
+    uVar7 = (pbVar10->m_locationCounts).m_capacity;
+    if ((pbVar10->m_locationCounts).m_size == uVar7) {
       uVar6 = uVar7;
       if (uVar7 == 0) {
         uVar6 = 1;
@@ -2121,19 +2122,19 @@ LAB_140c2de6a:
       pbVar5 = _Dst;
       if (uVar6 != 0) {
         pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-        uVar7 = (pbVar11->m_locationCounts).m_size;
+        uVar7 = (pbVar10->m_locationCounts).m_size;
         if (uVar7 != 0) {
-          memcpy(pbVar5,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+          memcpy(pbVar5,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
         }
       }
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-      (pbVar11->m_locationCounts).m_data = pbVar5;
-      (pbVar11->m_locationCounts).m_capacity = uVar6;
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+      (pbVar10->m_locationCounts).m_data = pbVar5;
+      (pbVar10->m_locationCounts).m_capacity = uVar6;
     }
     else {
-      pbVar5 = (pbVar11->m_locationCounts).m_data;
+      pbVar5 = (pbVar10->m_locationCounts).m_data;
     }
-    uVar7 = (pbVar11->m_locationCounts).m_size;
+    uVar7 = (pbVar10->m_locationCounts).m_size;
     pbVar8 = pbVar5 + uVar7;
     *(undefined8 *)pbVar8 = local_50._0_8_;
     *(undefined8 *)&pbVar8->field_0x8 = local_50._8_8_;
@@ -2141,9 +2142,9 @@ LAB_140c2de6a:
     pbVar8->m_count = local_50._20_4_;
     *(undefined8 *)&pbVar8->field_0x18 = local_50._24_8_;
     *(undefined8 *)&pbVar5[uVar7].field_0x20 = local_50._32_8_;
-    puVar1 = &(pbVar11->m_locationCounts).m_size;
+    puVar1 = &(pbVar10->m_locationCounts).m_size;
     *puVar1 = *puVar1 + 1;
-    this->m_parsedJSONCaches[10] = this->m_parsedJSONCachesAllocation + iVar12;
+    this->m_parsedJSONCaches[10] = this->m_parsedJSONCachesAllocation + iVar11;
     local_50._20_4_ = 0;
     pbVar5 = _Dst;
     if (this->m_messageCacheSizeLimits[10] != 0) {
@@ -2154,11 +2155,11 @@ LAB_140c2de6a:
         local_50._20_4_ = this->m_messageCacheSizeLimits[10];
       } while (uVar7 < (uint)local_50._20_4_);
     }
-    iVar12 = iVar12 + local_50._20_4_;
+    iVar11 = iVar11 + local_50._20_4_;
     local_50._16_4_ = 10;
-    pbVar11 = this->m_request;
-    uVar7 = (pbVar11->m_locationCounts).m_capacity;
-    if ((pbVar11->m_locationCounts).m_size == uVar7) {
+    pbVar10 = this->m_request;
+    uVar7 = (pbVar10->m_locationCounts).m_capacity;
+    if ((pbVar10->m_locationCounts).m_size == uVar7) {
       uVar6 = uVar7;
       if (uVar7 == 0) {
         uVar6 = 1;
@@ -2167,19 +2168,19 @@ LAB_140c2de6a:
       pbVar5 = _Dst;
       if (uVar6 != 0) {
         pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-        uVar7 = (pbVar11->m_locationCounts).m_size;
+        uVar7 = (pbVar10->m_locationCounts).m_size;
         if (uVar7 != 0) {
-          memcpy(pbVar5,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+          memcpy(pbVar5,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
         }
       }
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-      (pbVar11->m_locationCounts).m_data = pbVar5;
-      (pbVar11->m_locationCounts).m_capacity = uVar6;
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+      (pbVar10->m_locationCounts).m_data = pbVar5;
+      (pbVar10->m_locationCounts).m_capacity = uVar6;
     }
     else {
-      pbVar5 = (pbVar11->m_locationCounts).m_data;
+      pbVar5 = (pbVar10->m_locationCounts).m_data;
     }
-    uVar7 = (pbVar11->m_locationCounts).m_size;
+    uVar7 = (pbVar10->m_locationCounts).m_size;
     pbVar8 = pbVar5 + uVar7;
     *(undefined8 *)pbVar8 = local_50._0_8_;
     *(undefined8 *)&pbVar8->field_0x8 = local_50._8_8_;
@@ -2187,9 +2188,9 @@ LAB_140c2de6a:
     pbVar8->m_count = local_50._20_4_;
     *(undefined8 *)&pbVar8->field_0x18 = local_50._24_8_;
     *(undefined8 *)&pbVar5[uVar7].field_0x20 = local_50._32_8_;
-    puVar1 = &(pbVar11->m_locationCounts).m_size;
+    puVar1 = &(pbVar10->m_locationCounts).m_size;
     *puVar1 = *puVar1 + 1;
-    this->m_parsedJSONCaches[8] = this->m_parsedJSONCachesAllocation + iVar12;
+    this->m_parsedJSONCaches[8] = this->m_parsedJSONCachesAllocation + iVar11;
     local_50._20_4_ = 0;
     pbVar5 = _Dst;
     if (this->m_messageCacheSizeLimits[8] != 0) {
@@ -2201,9 +2202,9 @@ LAB_140c2de6a:
       } while (uVar7 < (uint)local_50._20_4_);
     }
     local_50._16_4_ = 8;
-    pbVar11 = this->m_request;
-    uVar7 = (pbVar11->m_locationCounts).m_capacity;
-    if ((pbVar11->m_locationCounts).m_size == uVar7) {
+    pbVar10 = this->m_request;
+    uVar7 = (pbVar10->m_locationCounts).m_capacity;
+    if ((pbVar10->m_locationCounts).m_size == uVar7) {
       uVar6 = uVar7;
       if (uVar7 == 0) {
         uVar6 = 1;
@@ -2211,19 +2212,19 @@ LAB_140c2de6a:
       uVar6 = uVar6 + uVar7;
       if (uVar6 != 0) {
         _Dst = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-        uVar7 = (pbVar11->m_locationCounts).m_size;
+        uVar7 = (pbVar10->m_locationCounts).m_size;
         if (uVar7 != 0) {
-          memcpy(_Dst,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+          memcpy(_Dst,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
         }
       }
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-      (pbVar11->m_locationCounts).m_data = _Dst;
-      (pbVar11->m_locationCounts).m_capacity = uVar6;
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+      (pbVar10->m_locationCounts).m_data = _Dst;
+      (pbVar10->m_locationCounts).m_capacity = uVar6;
     }
     else {
-      _Dst = (pbVar11->m_locationCounts).m_data;
+      _Dst = (pbVar10->m_locationCounts).m_data;
     }
-    uVar7 = (pbVar11->m_locationCounts).m_size;
+    uVar7 = (pbVar10->m_locationCounts).m_size;
     pbVar5 = _Dst + uVar7;
     *(undefined8 *)pbVar5 = local_50._0_8_;
     *(undefined8 *)&pbVar5->field_0x8 = local_50._8_8_;
@@ -2231,18 +2232,18 @@ LAB_140c2de6a:
     pbVar5->m_count = local_50._20_4_;
     *(undefined8 *)&pbVar5->field_0x18 = local_50._24_8_;
     *(undefined8 *)&_Dst[uVar7].field_0x20 = local_50._32_8_;
-    puVar1 = &(pbVar11->m_locationCounts).m_size;
+    puVar1 = &(pbVar10->m_locationCounts).m_size;
     *puVar1 = *puVar1 + 1;
     this->m_needsCachePointerFixup = false;
   }
   else {
     if ((bVar4) &&
        (((this->m_requestTask).m_appTaskType != 2 || (this->m_needsCachePointerFixup != false)))) {
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
       pbVar5 = (bdCommsLocationCount *)0x0;
-      (pbVar11->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
-      (pbVar11->m_locationCounts).m_capacity = 0;
-      (pbVar11->m_locationCounts).m_size = 0;
+      (pbVar10->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
+      (pbVar10->m_locationCounts).m_capacity = 0;
+      (pbVar10->m_locationCounts).m_size = 0;
       (this->m_requestTask).m_appTaskType = 2;
       this->m_parsedJSONCaches[1] = (ParsedJSONCache *)0x0;
       this->m_parsedJSONCaches[2] = (ParsedJSONCache *)0x0;
@@ -2272,11 +2273,11 @@ LAB_140c2de6a:
           local_50._20_4_ = this->m_messageCacheSizeLimits[0xc];
         } while (uVar6 < (uint)local_50._20_4_);
       }
-      iVar12 = local_50._20_4_ + uVar7;
+      iVar11 = local_50._20_4_ + uVar7;
       local_50._16_4_ = 0xc;
-      pbVar11 = this->m_request;
-      uVar7 = (pbVar11->m_locationCounts).m_capacity;
-      if ((pbVar11->m_locationCounts).m_size == uVar7) {
+      pbVar10 = this->m_request;
+      uVar7 = (pbVar10->m_locationCounts).m_capacity;
+      if ((pbVar10->m_locationCounts).m_size == uVar7) {
         uVar6 = uVar7;
         if (uVar7 == 0) {
           uVar6 = 1;
@@ -2284,31 +2285,29 @@ LAB_140c2de6a:
         uVar6 = uVar6 + uVar7;
         if (uVar6 != 0) {
           pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-          uVar7 = (pbVar11->m_locationCounts).m_size;
+          uVar7 = (pbVar10->m_locationCounts).m_size;
           if (uVar7 != 0) {
-            memcpy(pbVar5,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+            memcpy(pbVar5,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
           }
         }
-        bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-        (pbVar11->m_locationCounts).m_data = pbVar5;
-        (pbVar11->m_locationCounts).m_capacity = uVar6;
-        pcVar9 = 
-        "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode CP\n";
+        bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+        (pbVar10->m_locationCounts).m_data = pbVar5;
+        (pbVar10->m_locationCounts).m_capacity = uVar6;
+        fmt = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode CP\n";
       }
       else {
-        pbVar5 = (pbVar11->m_locationCounts).m_data;
-        pcVar9 = 
-        "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode CP\n";
+        pbVar5 = (pbVar10->m_locationCounts).m_data;
+        fmt = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode CP\n";
       }
       goto LAB_140c2de6a;
     }
     if ((bVar2) &&
        (((this->m_requestTask).m_appTaskType != 3 || (this->m_needsCachePointerFixup != false)))) {
-      bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
+      bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
       pbVar5 = (bdCommsLocationCount *)0x0;
-      (pbVar11->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
-      (pbVar11->m_locationCounts).m_capacity = 0;
-      (pbVar11->m_locationCounts).m_size = 0;
+      (pbVar10->m_locationCounts).m_data = (bdCommsLocationCount *)0x0;
+      (pbVar10->m_locationCounts).m_capacity = 0;
+      (pbVar10->m_locationCounts).m_size = 0;
       (this->m_requestTask).m_appTaskType = 3;
       this->m_parsedJSONCaches[6] = (ParsedJSONCache *)0x0;
       this->m_parsedJSONCaches[7] = (ParsedJSONCache *)0x0;
@@ -2338,11 +2337,11 @@ LAB_140c2de6a:
           local_50._20_4_ = this->m_messageCacheSizeLimits[7];
         } while (uVar6 < (uint)local_50._20_4_);
       }
-      iVar12 = local_50._20_4_ + uVar7;
+      iVar11 = local_50._20_4_ + uVar7;
       local_50._16_4_ = 7;
-      pbVar11 = this->m_request;
-      uVar7 = (pbVar11->m_locationCounts).m_capacity;
-      if ((pbVar11->m_locationCounts).m_size == uVar7) {
+      pbVar10 = this->m_request;
+      uVar7 = (pbVar10->m_locationCounts).m_capacity;
+      if ((pbVar10->m_locationCounts).m_size == uVar7) {
         uVar6 = uVar7;
         if (uVar7 == 0) {
           uVar6 = 1;
@@ -2350,29 +2349,28 @@ LAB_140c2de6a:
         uVar6 = uVar6 + uVar7;
         if (uVar6 != 0) {
           pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x28);
-          uVar7 = (pbVar11->m_locationCounts).m_size;
+          uVar7 = (pbVar10->m_locationCounts).m_size;
           if (uVar7 != 0) {
-            memcpy(pbVar5,(pbVar11->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
+            memcpy(pbVar5,(pbVar10->m_locationCounts).m_data,(ulonglong)uVar7 * 0x28);
           }
         }
-        bdMemory::deallocate((pbVar11->m_locationCounts).m_data);
-        (pbVar11->m_locationCounts).m_data = pbVar5;
-        (pbVar11->m_locationCounts).m_capacity = uVar6;
+        bdMemory::deallocate((pbVar10->m_locationCounts).m_data);
+        (pbVar10->m_locationCounts).m_data = pbVar5;
+        (pbVar10->m_locationCounts).m_capacity = uVar6;
       }
       else {
-        pbVar5 = (pbVar11->m_locationCounts).m_data;
+        pbVar5 = (pbVar10->m_locationCounts).m_data;
       }
-      pcVar9 = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode BR\n"
-      ;
+      fmt = "SetupBatchRequestForCurrentGameMode setting up for receiving CRM data for mode BR\n";
       goto LAB_140c2de6a;
     }
   }
-  bVar10 = true;
+  bVar9 = true;
 LAB_140c2e163:
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_50 + 0x10));
   bdReferencable::~bdReferencable((bdReferencable *)(local_50 + 0x18));
-  return bVar10;
+  return bVar9;
 }
 
 
@@ -2429,7 +2427,8 @@ bool __thiscall MarketingCommsManager::IsCommsEnabled(MarketingCommsManager *thi
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this,int param_1)
+MarketingCommsManager::FetchMessagesFromBackendAsync
+          (MarketingCommsManager *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -2437,9 +2436,9 @@ MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this
   bool bVar3;
   DWServicesAccess *this_00;
   DWMarketingComms *this_01;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
-  char *pcVar5;
+  char *fmt;
   undefined8 *local_res18;
   TaskCreateResult local_28;
   
@@ -2450,7 +2449,7 @@ MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if ((crm_enabled != (dvar_t *)0x0) && ((crm_enabled->current).enabled != false)) {
-    bVar3 = Live_IsUserSignedInToLive(param_1);
+    bVar3 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar3) {
       bVar3 = SetupBatchRequestForCurrentGameMode(this);
       if (bVar3) {
@@ -2480,13 +2479,13 @@ MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this
             return false;
           }
           this_00 = DWServicesAccess::GetInstance();
-          this_01 = DWServicesAccess::GetMarketingComms(this_00,param_1);
-          bVar4 = DWMarketingComms::getCommMessages
+          this_01 = DWServicesAccess::GetMarketingComms(this_00,controllerIndex);
+          other = DWMarketingComms::getCommMessages
                             (this_01,(bdCommsGetMessagesRequest *)&local_res18,
                              (bdCommsGetMessagesResponse *)this->m_request);
           bdReference<bdRemoteTask>::operator=
                     (&(this->m_requestTask).m_remoteDemonwareTask,
-                     (bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                     (bdReference<bdRemoteTask> *)other.m_ptr);
           if (local_res18 != (undefined8 *)0x0) {
             LOCK();
             piVar1 = (int *)(local_res18 + 1);
@@ -2501,8 +2500,8 @@ MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this
             local_28.m_localTaskId = 0;
             (this->m_requestTask).m_onCompletionCallback = OnFetchMessagesFromBackendAsyncComplete;
             local_28.m_task = (GenericTask *)0x0;
-            this->m_controllerIndexFetched = param_1;
-            (this->m_requestTask).m_controllerIndex = param_1;
+            this->m_controllerIndexFetched = controllerIndex;
+            (this->m_requestTask).m_controllerIndex = controllerIndex;
             this_02 = TaskManager::GetInstance();
             bVar3 = TaskManager::CreateTask(this_02,&this->m_requestTask,&local_28);
             if (!bVar3) {
@@ -2524,17 +2523,17 @@ MarketingCommsManager::FetchMessagesFromBackendAsync(MarketingCommsManager *this
                     );
           return false;
         }
-        pcVar5 = 
+        fmt = 
         "FetchMessagesFromBackendAsync( controller: %d ) - Call being queued to occur as soon as possible once we\'re no longer in a game.\n"
         ;
         this->m_scheduledBatchFetchTime = this->m_currentFrameTime;
       }
       else {
-        pcVar5 = 
+        fmt = 
         "FetchMessagesFromBackendAsync( controller: %d ) - SetupBatchRequestForCurrentGameMode FAILED!\n"
         ;
       }
-      Com_Printf(0x19,pcVar5);
+      Com_Printf(0x19,fmt);
     }
   }
   return false;
@@ -2562,7 +2561,7 @@ bool __thiscall MarketingCommsManager::IsGettingMOTD(MarketingCommsManager *this
 
 bool __thiscall
 MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
-          (MarketingCommsManager *this,int param_1,int param_2)
+          (MarketingCommsManager *this,int controllerIndex,int responseMessageItemIndex)
 
 {
   undefined1 *puVar1;
@@ -2575,9 +2574,9 @@ MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
   bdCommsViewedMessage *pbVar8;
   DWServicesAccess *this_00;
   DWMarketingComms *this_01;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
-  uint uVar10;
+  uint uVar9;
   undefined1 auStackY_178 [32];
   bdCommsReportMessagesViewedResponse *local_148 [2];
   TaskCreateRequest local_138;
@@ -2606,9 +2605,10 @@ MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
   }
   bVar4 = false;
   if ((((crm_enabled != (dvar_t *)0x0) && ((crm_enabled->current).enabled != false)) &&
-      (bVar5 = Live_IsUserSignedInToDemonware(param_1), bVar5)) &&
+      (bVar5 = Live_IsUserSignedInToDemonware(controllerIndex), bVar5)) &&
      (this->m_responses != (bdCommsGetMessagesResponse *)0x0)) {
-    if ((-1 < param_2) && (param_2 < (int)(this->m_responses->m_messages).m_size)) {
+    if ((-1 < responseMessageItemIndex) &&
+       (responseMessageItemIndex < (int)(this->m_responses->m_messages).m_size)) {
       pbVar8 = (bdCommsViewedMessage *)0x0;
       local_138.m_asyncInfo = (IAsyncInfo *)0x0;
       local_138.m_controllerIndex = -1;
@@ -2635,49 +2635,50 @@ MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
                            (local_148[0]);
       }
       local_138.m_appData = pbVar6;
-      pbVar7 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,param_2);
+      pbVar7 = bdFastArray<bdCommsMessage>::operator[]
+                         (&this->m_responses->m_messages,responseMessageItemIndex);
       local_98._16_8_ = pbVar7->m_messageID;
       uStack_80 = pbVar7->m_locationID;
       local_78 = pbVar7->m_assignmentID;
       strncpy((char *)&uStack_70,pbVar7->m_languageCode,0x14);
-      uVar10 = local_b0._4_4_;
+      uVar9 = local_b0._4_4_;
       if (local_b0._4_4_ == (uint)local_b0) {
-        uVar10 = (uint)local_b0;
+        uVar9 = (uint)local_b0;
         if ((uint)local_b0 == 0) {
-          uVar10 = 1;
+          uVar9 = 1;
         }
-        uVar10 = uVar10 + (uint)local_b0;
-        if (uVar10 != 0) {
-          pbVar8 = bdMemory::allocate((ulonglong)uVar10 * 0x50);
+        uVar9 = uVar9 + (uint)local_b0;
+        if (uVar9 != 0) {
+          pbVar8 = bdMemory::allocate((ulonglong)uVar9 * 0x50);
           if (local_b0._4_4_ != 0) {
             memcpy(pbVar8,local_b8,(ulonglong)local_b0._4_4_ * 0x50);
           }
         }
         bdMemory::deallocate(local_b8);
-        local_b0._0_4_ = uVar10;
-        uVar10 = local_b0._4_4_;
+        local_b0._0_4_ = uVar9;
+        uVar9 = local_b0._4_4_;
         local_b8 = pbVar8;
       }
-      pbVar8 = local_b8 + uVar10;
+      pbVar8 = local_b8 + uVar9;
       *(undefined8 *)pbVar8 = local_98._0_8_;
       *(undefined8 *)&pbVar8->field_0x8 = local_98._8_8_;
       pbVar8->m_messageID = local_98._16_8_;
       *(ulonglong *)&pbVar8->m_locationID = CONCAT44(uStack_7c,uStack_80);
-      puVar2 = &local_b8[uVar10].m_assignmentID;
+      puVar2 = &local_b8[uVar9].m_assignmentID;
       *puVar2 = local_78;
       puVar2[1] = uStack_70;
       puVar2[2] = acStack_68._0_8_;
       puVar2[3] = acStack_68._8_8_;
-      *(longlong *)&local_b8[uVar10].field_0x40 = local_58._padding_;
-      *(undefined8 *)(&local_b8[uVar10].field_0x40 + 8) = local_58._8_8_;
+      *(longlong *)&local_b8[uVar9].field_0x40 = local_58._padding_;
+      *(undefined8 *)(&local_b8[uVar9].field_0x40 + 8) = local_58._8_8_;
       local_b0._4_4_ = local_b0._4_4_ + 1;
       this_00 = DWServicesAccess::GetInstance();
-      this_01 = DWServicesAccess::GetMarketingComms(this_00,param_1);
-      bVar9 = DWMarketingComms::markMessagesRead
+      this_01 = DWServicesAccess::GetMarketingComms(this_00,controllerIndex);
+      other = DWMarketingComms::markMessagesRead
                         (this_01,(bdCommsReportMessagesViewedRequest *)local_148,
                          (bdCommsReportMessagesViewedResponse *)local_d8);
       bdReference<bdRemoteTask>::operator=
-                (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
+                (&local_138.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_148[0] != (bdCommsReportMessagesViewedResponse *)0x0) {
         LOCK();
         puVar1 = &local_148[0]->field_0x8;
@@ -2701,7 +2702,7 @@ MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
                         );
       }
       else {
-        local_138.m_controllerIndex = param_1;
+        local_138.m_controllerIndex = controllerIndex;
         local_138.m_onCompletionCallback = OnMarkMessagesReadOnBackendAsyncComplete;
         this_02 = TaskManager::GetInstance();
         bVar5 = TaskManager::CreateTask(this_02,&local_138,&local_f8);
@@ -2753,13 +2754,13 @@ MarketingCommsManager::MarkResponseMessageReadOnBackendAsync
 
 bool __thiscall
 MarketingCommsManager::MarkMessagesReadOnBackendAsync
-          (MarketingCommsManager *this,int param_1,int param_2,uint param_3)
+          (MarketingCommsManager *this,int controllerIndex,int messageType,uint itemIndex)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  char *pcVar4;
+  int responseMessageItemIndex;
+  char *fmt;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2767,13 +2768,13 @@ MarketingCommsManager::MarkMessagesReadOnBackendAsync
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e3,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (0xe < (uint)param_2) {
+  if (0xe < (uint)messageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
@@ -2781,14 +2782,14 @@ MarketingCommsManager::MarkMessagesReadOnBackendAsync
                       );
   }
   if ((crm_enabled != (dvar_t *)0x0) && ((crm_enabled->current).enabled != false)) {
-    uVar2 = GetMessageCountForLocationID(this,param_2);
+    uVar2 = GetMessageCountForLocationID(this,messageType);
     if (uVar2 == 0) {
-      pcVar4 = 
+      fmt = 
       "MarkMessagesReadOnBackendAsync( controller: %d, messageID: %d ) - no messages for this messageID to mark read, skipping call!\n"
       ;
     }
     else {
-      bVar1 = Live_IsUserSignedInToDemonware(param_1);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
         if (this->m_responses == (bdCommsGetMessagesResponse *)0x0) {
           Com_PrintWarning(0x19,
@@ -2796,21 +2797,22 @@ MarketingCommsManager::MarkMessagesReadOnBackendAsync
                           );
           return false;
         }
-        iVar3 = GetMessageIndexForLocationIDCount(this,param_2,param_3);
-        if (iVar3 < 0) {
+        responseMessageItemIndex = GetMessageIndexForLocationIDCount(this,messageType,itemIndex);
+        if (responseMessageItemIndex < 0) {
           Com_PrintWarning(0x19,
                            "MarkMessagesReadOnBackendAsync() - Can\'t find a response matching [locationID %d index %d]!\n"
                           );
           return false;
         }
-        bVar1 = MarkResponseMessageReadOnBackendAsync(this,param_1,iVar3);
+        bVar1 = MarkResponseMessageReadOnBackendAsync(this,controllerIndex,responseMessageItemIndex)
+        ;
         return bVar1;
       }
-      pcVar4 = 
+      fmt = 
       "MarkMessagesReadOnBackendAsync( controller: %d, messageID: %d ) - User on controller not signed into Demonware, skipping call!\n"
       ;
     }
-    Com_Printf(0x19,pcVar4);
+    Com_Printf(0x19,fmt);
   }
   return false;
 }
@@ -2822,8 +2824,8 @@ MarketingCommsManager::MarkMessagesReadOnBackendAsync
 
 bool __thiscall
 MarketingCommsManager::GetCachedMetaDataParsedMessage
-          (MarketingCommsManager *this,int param_1,int param_2,uint param_3,
-          bdJSONDeserializer *param_4,uint *param_5)
+          (MarketingCommsManager *this,int controllerIndex,int messageType,uint itemIndex,
+          bdJSONDeserializer *refContentDataOut,uint *checksum32Out)
 
 {
   ParsedJSONCache *pPVar1;
@@ -2834,13 +2836,13 @@ MarketingCommsManager::GetCachedMetaDataParsedMessage
   ulonglong uVar6;
   ParsedJSONCache *pPVar7;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (0xe < (uint)param_2) {
+  if (0xe < (uint)messageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x517,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
@@ -2850,30 +2852,30 @@ MarketingCommsManager::GetCachedMetaDataParsedMessage
   Com_Printf(0x19,
              "GetCachedMetaDataParsedMessage( controller: %d, messageID: %d itemIndex: %d ) LUI requesting data\n"
             );
-  if (param_2 < 6) {
+  if (messageType < 6) {
     pcVar3 = "GetCachedMetaDataParsedMessage LUI requesting MP specific message type\n";
   }
-  else if (param_2 < 8) {
+  else if (messageType < 8) {
     pcVar3 = "GetCachedMetaDataParsedMessage LUI requesting BR specific message type\n";
   }
   else {
-    if (2 < param_2 - 0xbU) goto LAB_140c2b1d1;
+    if (2 < messageType - 0xbU) goto LAB_140c2b1d1;
     pcVar3 = "GetCachedMetaDataParsedMessage LUI requesting CP specific message type\n";
   }
   Com_Printf(0x19,pcVar3);
 LAB_140c2b1d1:
-  if ((((this->m_controllerIndexFetched == param_1) &&
+  if ((((this->m_controllerIndexFetched == controllerIndex) &&
        (this->m_responses != (bdCommsGetMessagesResponse *)0x0)) &&
-      (param_3 < this->m_messageCacheSizeLimits[param_2])) &&
+      (itemIndex < this->m_messageCacheSizeLimits[messageType])) &&
      ((this->m_responses->m_messages).m_size != 0)) {
-    if (this->m_parsedJSONCaches[param_2] == (ParsedJSONCache *)0x0) {
+    if (this->m_parsedJSONCaches[messageType] == (ParsedJSONCache *)0x0) {
       bVar2 = false;
     }
     else {
-      if (this->m_parsedJSONCaches[param_2][param_3].m_bIsParsed == false) {
-        ParseContentBufferReplaceJSONMetaDataTags(this,param_1,param_2,param_3);
+      if (this->m_parsedJSONCaches[messageType][itemIndex].m_bIsParsed == false) {
+        ParseContentBufferReplaceJSONMetaDataTags(this,controllerIndex,messageType,itemIndex);
         lVar4 = -1;
-        pPVar7 = this->m_parsedJSONCaches[param_2] + param_3;
+        pPVar7 = this->m_parsedJSONCaches[messageType] + itemIndex;
         do {
           lVar4 = lVar4 + 1;
         } while (pPVar7->m_parsedJSON[lVar4] != '\0');
@@ -2888,13 +2890,13 @@ LAB_140c2b1d1:
         }
         pPVar7->m_checksum32 = ~uVar5;
       }
-      pPVar7 = this->m_parsedJSONCaches[param_2] + param_3;
+      pPVar7 = this->m_parsedJSONCaches[messageType] + itemIndex;
       if ((pPVar7->m_bIsParsed == false) || (pPVar7->m_parsedJSON[0] == '\0')) {
         bVar2 = false;
       }
       else {
-        bVar2 = bdJSONDeserializer::parse(param_4,pPVar7->m_parsedJSON);
-        *param_5 = this->m_parsedJSONCaches[param_2][param_3].m_checksum32;
+        bVar2 = bdJSONDeserializer::parse(refContentDataOut,pPVar7->m_parsedJSON);
+        *checksum32Out = this->m_parsedJSONCaches[messageType][itemIndex].m_checksum32;
       }
     }
     return bVar2;
@@ -2926,8 +2928,8 @@ int __thiscall MarketingCommsManager::GetTotalMessageMaxCount(MarketingCommsMana
 
 bool __thiscall
 MarketingCommsManager::GetCachedMetaDataParsedMessageFromResponseMessageIndex
-          (MarketingCommsManager *this,int param_1,uint param_2,int *param_3,
-          bdJSONDeserializer *param_4,uint *param_5)
+          (MarketingCommsManager *this,int controllerIndex,uint itemIndex,int *locationIDOut,
+          bdJSONDeserializer *refContentDataOut,uint *checksum32Out)
 
 {
   bdCommsGetMessagesResponse *pbVar1;
@@ -2937,32 +2939,34 @@ MarketingCommsManager::GetCachedMetaDataParsedMessageFromResponseMessageIndex
   bdCommsMessage *pbVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
+  uint i;
   
-  if ((((this->m_controllerIndexFetched == param_1) &&
+  if ((((this->m_controllerIndexFetched == controllerIndex) &&
        (pbVar1 = this->m_responses, pbVar1 != (bdCommsGetMessagesResponse *)0x0)) &&
-      (uVar7 = (pbVar1->m_messages).m_size, uVar7 != 0)) && (param_2 < uVar7)) {
+      (uVar7 = (pbVar1->m_messages).m_size, uVar7 != 0)) && (itemIndex < uVar7)) {
     uVar7 = 0;
-    uVar8 = 0;
-    pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,param_2);
-    if (param_2 == 0) {
+    i = 0;
+    pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,itemIndex);
+    if (itemIndex == 0) {
       uVar6 = pbVar4->m_locationID;
       uVar7 = 0;
     }
     else {
       do {
-        pbVar5 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar8);
+        pbVar5 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
         uVar6 = pbVar4->m_locationID;
         uVar2 = uVar7 + 1;
         if (pbVar5->m_locationID != uVar6) {
           uVar2 = uVar7;
         }
         uVar7 = uVar2;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < param_2);
+        i = i + 1;
+      } while (i < itemIndex);
     }
-    *param_3 = uVar6;
-    bVar3 = GetCachedMetaDataParsedMessage(this,param_1,pbVar4->m_locationID,uVar7,param_4,param_5);
+    *locationIDOut = uVar6;
+    bVar3 = GetCachedMetaDataParsedMessage
+                      (this,controllerIndex,pbVar4->m_locationID,uVar7,refContentDataOut,
+                       checksum32Out);
     return bVar3;
   }
   return false;
@@ -2974,16 +2978,18 @@ MarketingCommsManager::GetCachedMetaDataParsedMessageFromResponseMessageIndex
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-MarketingCommsManager::IsMessageForLocationID(MarketingCommsManager *this,uint param_1,int param_2)
+MarketingCommsManager::IsMessageForLocationID
+          (MarketingCommsManager *this,uint messageIndex,int locationID)
 
 {
   bdCommsGetMessagesResponse *pbVar1;
   bdCommsMessage *pbVar2;
   
   pbVar1 = this->m_responses;
-  if ((pbVar1 != (bdCommsGetMessagesResponse *)0x0) && (param_1 < (pbVar1->m_messages).m_size)) {
-    pbVar2 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,param_1);
-    if (pbVar2->m_locationID == param_2) {
+  if ((pbVar1 != (bdCommsGetMessagesResponse *)0x0) && (messageIndex < (pbVar1->m_messages).m_size))
+  {
+    pbVar2 = bdFastArray<bdCommsMessage>::operator[](&pbVar1->m_messages,messageIndex);
+    if (pbVar2->m_locationID == locationID) {
       return true;
     }
   }
@@ -2996,41 +3002,41 @@ MarketingCommsManager::IsMessageForLocationID(MarketingCommsManager *this,uint p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-MarketingCommsManager::GetMessageCountForLocationID(MarketingCommsManager *this,int param_1)
+MarketingCommsManager::GetMessageCountForLocationID(MarketingCommsManager *this,int locationID)
 
 {
   bool bVar1;
   uint uVar2;
   bdCommsGetMessagesResponse *pbVar3;
   bdCommsMessage *pbVar4;
+  uint i;
   uint uVar5;
-  uint uVar6;
   
   pbVar3 = this->m_responses;
-  uVar6 = 0;
+  uVar5 = 0;
   if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size == 0)) {
     return 0;
   }
-  uVar5 = 0;
+  i = 0;
   do {
-    if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size <= uVar5)) {
+    if ((pbVar3 == (bdCommsGetMessagesResponse *)0x0) || ((pbVar3->m_messages).m_size <= i)) {
 LAB_140c2b813:
       bVar1 = false;
     }
     else {
-      pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar3->m_messages,uVar5);
-      if (pbVar4->m_locationID != param_1) goto LAB_140c2b813;
+      pbVar4 = bdFastArray<bdCommsMessage>::operator[](&pbVar3->m_messages,i);
+      if (pbVar4->m_locationID != locationID) goto LAB_140c2b813;
       bVar1 = true;
     }
     pbVar3 = this->m_responses;
-    uVar2 = uVar6 + 1;
+    uVar2 = uVar5 + 1;
     if (!bVar1) {
-      uVar2 = uVar6;
+      uVar2 = uVar5;
     }
-    uVar6 = uVar2;
-    uVar5 = uVar5 + 1;
-    if ((pbVar3->m_messages).m_size <= uVar5) {
-      return uVar6;
+    uVar5 = uVar2;
+    i = i + 1;
+    if ((pbVar3->m_messages).m_size <= i) {
+      return uVar5;
     }
   } while( true );
 }
@@ -3045,14 +3051,14 @@ LAB_140c2b813:
 
 int __thiscall
 MarketingCommsManager::GetMessageIndexForLocationIDCount
-          (MarketingCommsManager *this,int param_1,uint param_2)
+          (MarketingCommsManager *this,int locationID,uint messageCount)
 
 {
   uint uVar1;
   bdCommsGetMessagesResponse *pbVar2;
   bdCommsMessage *pbVar3;
+  uint i;
   uint uVar4;
-  uint uVar5;
   undefined1 auStack_1cf8 [32];
   undefined8 local_1cd8;
   undefined1 local_1cc8 [7312];
@@ -3067,29 +3073,28 @@ MarketingCommsManager::GetMessageIndexForLocationIDCount
   pbVar2 = this->m_responses;
   if ((pbVar2 != (bdCommsGetMessagesResponse *)0x0) &&
      (uVar1 = (pbVar2->m_messages).m_size, uVar1 != 0)) {
-    uVar5 = 0;
     uVar4 = 0;
+    i = 0;
     if (uVar1 != 0) {
       do {
-        if ((pbVar2 != (bdCommsGetMessagesResponse *)0x0) && (uVar4 < (pbVar2->m_messages).m_size))
-        {
-          pbVar3 = bdFastArray<bdCommsMessage>::operator[](&pbVar2->m_messages,uVar4);
-          if (pbVar3->m_locationID == param_1) {
-            if (uVar5 == param_2) goto LAB_140c2b928;
-            uVar5 = uVar5 + 1;
+        if ((pbVar2 != (bdCommsGetMessagesResponse *)0x0) && (i < (pbVar2->m_messages).m_size)) {
+          pbVar3 = bdFastArray<bdCommsMessage>::operator[](&pbVar2->m_messages,i);
+          if (pbVar3->m_locationID == locationID) {
+            if (uVar4 == messageCount) goto LAB_140c2b928;
+            uVar4 = uVar4 + 1;
           }
         }
-        uVar4 = uVar4 + 1;
+        i = i + 1;
         pbVar2 = this->m_responses;
-      } while (uVar4 < (pbVar2->m_messages).m_size);
+      } while (i < (pbVar2->m_messages).m_size);
     }
   }
-  uVar4 = 0xffffffff;
+  i = 0xffffffff;
 LAB_140c2b928:
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_1cc8 + 0x10));
   bdReferencable::~bdReferencable(&local_38);
-  return uVar4;
+  return i;
 }
 
 
@@ -3099,23 +3104,23 @@ LAB_140c2b928:
 
 bool __thiscall
 MarketingCommsManager::HasPayLoadAttachedByLocationIDCount
-          (MarketingCommsManager *this,int param_1,uint param_2)
+          (MarketingCommsManager *this,int messageType,uint itemIndex)
 
 {
-  uint uVar1;
-  bdCommsMessage *pbVar2;
+  uint i;
+  bdCommsMessage *pbVar1;
   
-  if (0xe < (uint)param_1) {
+  if (0xe < (uint)messageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x5a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
                        "messageType doesn\'t index MAX_CRM_LOCATION_TYPES_ALLOWED\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = GetMessageIndexForLocationIDCount(this,param_1,param_2);
-  if ((param_2 < this->m_messageCacheSizeLimits[param_1]) && (-1 < (int)uVar1)) {
-    pbVar2 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar1);
-    if (pbVar2->m_payloadSize != 0) {
+  i = GetMessageIndexForLocationIDCount(this,messageType,itemIndex);
+  if ((itemIndex < this->m_messageCacheSizeLimits[messageType]) && (-1 < (int)i)) {
+    pbVar1 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
+    if (pbVar1->m_payloadSize != 0) {
       return true;
     }
   }
@@ -3128,18 +3133,19 @@ MarketingCommsManager::HasPayLoadAttachedByLocationIDCount
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-MarketingCommsManager::HasPayLoadAttachedToResponseMessage(MarketingCommsManager *this,uint param_1)
+MarketingCommsManager::HasPayLoadAttachedToResponseMessage
+          (MarketingCommsManager *this,uint responseMessageindex)
 
 {
   bdCommsGetMessagesResponse *pbVar1;
   
   pbVar1 = this->m_responses;
-  if (param_1 < (pbVar1->m_messages).m_size) {
+  if (responseMessageindex < (pbVar1->m_messages).m_size) {
     bdHandleAssert(true,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                    ,"bdFastArray<class bdCommsMessage>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
-    if ((pbVar1->m_messages).m_data[param_1].m_payloadSize != 0) {
+    if ((pbVar1->m_messages).m_data[responseMessageindex].m_payloadSize != 0) {
       return true;
     }
   }
@@ -3153,28 +3159,28 @@ MarketingCommsManager::HasPayLoadAttachedToResponseMessage(MarketingCommsManager
 
 bool __thiscall
 MarketingCommsManager::GetLocallyCachedMessageInformation
-          (MarketingCommsManager *this,int param_1,uint param_2,bdJSONDeserializer *param_3,
-          bdJSONDeserializer *param_4)
+          (MarketingCommsManager *this,int messageType,uint itemIndex,
+          bdJSONDeserializer *refMetaDataOut,bdJSONDeserializer *refContentDataOut)
 
 {
   bool bVar1;
-  uint uVar2;
-  bdCommsMessage *pbVar3;
+  uint i;
+  bdCommsMessage *pbVar2;
   
-  if (0xe < (uint)param_1) {
+  if (0xe < (uint)messageType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmarketingcommsmgr.cpp",0x5d8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( messageType ) < (unsigned)( 15 )",
                        "messageType doesn\'t index MAX_CRM_LOCATION_TYPES_ALLOWED\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = GetMessageIndexForLocationIDCount(this,param_1,param_2);
-  if ((param_2 < this->m_messageCacheSizeLimits[param_1]) && (-1 < (int)uVar2)) {
-    pbVar3 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar2);
-    bVar1 = bdJSONDeserializer::parse(param_3,(char *)pbVar3->m_metadata);
+  i = GetMessageIndexForLocationIDCount(this,messageType,itemIndex);
+  if ((itemIndex < this->m_messageCacheSizeLimits[messageType]) && (-1 < (int)i)) {
+    pbVar2 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
+    bVar1 = bdJSONDeserializer::parse(refMetaDataOut,(char *)pbVar2->m_metadata);
     if (bVar1) {
-      pbVar3 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,uVar2);
-      bVar1 = bdJSONDeserializer::parse(param_4,(char *)pbVar3->m_content);
+      pbVar2 = bdFastArray<bdCommsMessage>::operator[](&this->m_responses->m_messages,i);
+      bVar1 = bdJSONDeserializer::parse(refContentDataOut,(char *)pbVar2->m_content);
       if (bVar1) {
         return true;
       }

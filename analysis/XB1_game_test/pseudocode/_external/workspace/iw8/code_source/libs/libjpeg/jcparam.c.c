@@ -4,7 +4,8 @@
 
 void __cdecl
 jpeg_add_quant_table
-          (jpeg_compress_struct *param_1,int param_2,uint *param_3,int param_4,uchar param_5)
+          (jpeg_compress_struct *cinfo,int which_tbl,uint *basic_table,int scale_factor,
+          uchar force_baseline)
 
 {
   JQUANT_TBL **ppJVar1;
@@ -12,196 +13,196 @@ jpeg_add_quant_table
   int iVar3;
   longlong lVar4;
   
-  if (param_1->global_state != 100) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 100) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (3 < (uint)param_2) {
-    param_1->err->msg_code = 0x1f;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (3 < (uint)which_tbl) {
+    cinfo->err->msg_code = 0x1f;
+    (cinfo->err->msg_parm).i[0] = which_tbl;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  ppJVar1 = param_1->quant_tbl_ptrs + param_2;
-  if (param_1->quant_tbl_ptrs[param_2] == (JQUANT_TBL *)0x0) {
-    pJVar2 = jpeg_alloc_quant_table((jpeg_common_struct *)param_1);
+  ppJVar1 = cinfo->quant_tbl_ptrs + which_tbl;
+  if (cinfo->quant_tbl_ptrs[which_tbl] == (JQUANT_TBL *)0x0) {
+    pJVar2 = jpeg_alloc_quant_table((jpeg_common_struct *)cinfo);
     *ppJVar1 = pJVar2;
   }
   lVar4 = 0;
   do {
-    iVar3 = (int)(param_3[lVar4] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 1] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 1] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 1] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 2] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 2] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 2] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 3] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 3] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 3] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 4] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 4] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 4] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 5] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 5] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 5] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 6] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 6] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 6] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 7] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 7] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 7] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 8] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 8] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 8] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 9] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 9] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 9] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 10] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 10] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 10] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 0xb] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 0xb] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 0xb] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 0xc] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 0xc] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 0xc] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 0xd] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 0xd] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 0xd] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 0xe] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 0xe] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 0xe] = (ushort)iVar3;
-    iVar3 = (int)(param_3[lVar4 + 0xf] * param_4 + 0x32) / 100;
+    iVar3 = (int)(basic_table[lVar4 + 0xf] * scale_factor + 0x32) / 100;
     if (iVar3 < 1) {
       iVar3 = 1;
     }
     else if (0x7fff < iVar3) {
       iVar3 = 0x7fff;
     }
-    if ((param_5 != '\0') && (0xff < iVar3)) {
+    if ((force_baseline != '\0') && (0xff < iVar3)) {
       iVar3 = 0xff;
     }
     (*ppJVar1)->quantval[lVar4 + 0xf] = (ushort)iVar3;
@@ -214,26 +215,27 @@ jpeg_add_quant_table
 
 // 14385D020  jpeg_set_linear_quality  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:71)
 
-void __cdecl jpeg_set_linear_quality(jpeg_compress_struct *param_1,int param_2,uchar param_3)
+void __cdecl
+jpeg_set_linear_quality(jpeg_compress_struct *cinfo,int scale_factor,uchar force_baseline)
 
 {
-  jpeg_add_quant_table(param_1,0,std_luminance_quant_tbl,param_2,param_3);
-  jpeg_add_quant_table(param_1,1,std_chrominance_quant_tbl,param_2,param_3);
+  jpeg_add_quant_table(cinfo,0,std_luminance_quant_tbl,scale_factor,force_baseline);
+  jpeg_add_quant_table(cinfo,1,std_chrominance_quant_tbl,scale_factor,force_baseline);
   return;
 }
 
 
 // 14385C940  jpeg_quality_scaling  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:111)
 
-int __cdecl jpeg_quality_scaling(int param_1)
+int __cdecl jpeg_quality_scaling(int quality)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 1;
-  if (0 < param_1) {
-    iVar2 = param_1;
+  if (0 < quality) {
+    iVar2 = quality;
   }
   iVar1 = 100;
   if ((iVar2 < 0x65) && (iVar1 = iVar2, iVar2 < 0x32)) {
@@ -245,15 +247,15 @@ int __cdecl jpeg_quality_scaling(int param_1)
 
 // 14385D090  jpeg_set_quality  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:138)
 
-void __cdecl jpeg_set_quality(jpeg_compress_struct *param_1,int param_2,uchar param_3)
+void __cdecl jpeg_set_quality(jpeg_compress_struct *cinfo,int quality,uchar force_baseline)
 
 {
   int iVar1;
   int iVar2;
   
   iVar1 = 1;
-  if (0 < param_2) {
-    iVar1 = param_2;
+  if (0 < quality) {
+    iVar1 = quality;
   }
   iVar2 = 100;
   if ((iVar1 < 0x65) && (iVar2 = iVar1, iVar1 < 0x32)) {
@@ -262,15 +264,15 @@ void __cdecl jpeg_set_quality(jpeg_compress_struct *param_1,int param_2,uchar pa
   else {
     iVar1 = (100 - iVar2) * 2;
   }
-  jpeg_add_quant_table(param_1,0,std_luminance_quant_tbl,iVar1,param_3);
-  jpeg_add_quant_table(param_1,1,std_chrominance_quant_tbl,iVar1,param_3);
+  jpeg_add_quant_table(cinfo,0,std_luminance_quant_tbl,iVar1,force_baseline);
+  jpeg_add_quant_table(cinfo,1,std_chrominance_quant_tbl,iVar1,force_baseline);
   return;
 }
 
 
 // 14385D490  std_huff_tables  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:185)
 
-void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
+void __cdecl std_huff_tables(jpeg_compress_struct *cinfo)
 
 {
   int iVar1;
@@ -301,10 +303,10 @@ void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
   undefined1 auVar26 [64];
   undefined1 auVar27 [64];
   
-  pJVar17 = param_1->dc_huff_tbl_ptrs[0];
+  pJVar17 = cinfo->dc_huff_tbl_ptrs[0];
   if (pJVar17 == (JHUFF_TBL *)0x0) {
-    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)param_1);
-    param_1->dc_huff_tbl_ptrs[0] = pJVar17;
+    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)cinfo);
+    cinfo->dc_huff_tbl_ptrs[0] = pJVar17;
   }
   pJVar17->bits[0] = '\0';
   pJVar17->bits[1] = '\0';
@@ -358,15 +360,15 @@ void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
   auVar21 = vpsrldq_avx(auVar15,4);
   iVar22 = auVar15._0_4_ + auVar21._0_4_;
   if (0xff < iVar22 - 1U) {
-    param_1->err->msg_code = 8;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 8;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  memcpy(param_1->dc_huff_tbl_ptrs[0]->huffval,"",(longlong)iVar22);
-  param_1->dc_huff_tbl_ptrs[0]->sent_table = '\0';
-  pJVar17 = param_1->ac_huff_tbl_ptrs[0];
+  memcpy(cinfo->dc_huff_tbl_ptrs[0]->huffval,"",(longlong)iVar22);
+  cinfo->dc_huff_tbl_ptrs[0]->sent_table = '\0';
+  pJVar17 = cinfo->ac_huff_tbl_ptrs[0];
   if (pJVar17 == (JHUFF_TBL *)0x0) {
-    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)param_1);
-    param_1->ac_huff_tbl_ptrs[0] = pJVar17;
+    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)cinfo);
+    cinfo->ac_huff_tbl_ptrs[0] = pJVar17;
   }
   pJVar17->bits[0] = '\0';
   pJVar17->bits[1] = '\0';
@@ -416,15 +418,15 @@ void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
   auVar21 = vpsrldq_avx(auVar3,4);
   iVar22 = auVar3._0_4_ + auVar21._0_4_;
   if (0xff < iVar22 - 1U) {
-    param_1->err->msg_code = 8;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 8;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  memcpy(param_1->ac_huff_tbl_ptrs[0]->huffval,"\x01\x02\x03",(longlong)iVar22);
-  param_1->ac_huff_tbl_ptrs[0]->sent_table = '\0';
-  pJVar17 = param_1->dc_huff_tbl_ptrs[1];
+  memcpy(cinfo->ac_huff_tbl_ptrs[0]->huffval,"\x01\x02\x03",(longlong)iVar22);
+  cinfo->ac_huff_tbl_ptrs[0]->sent_table = '\0';
+  pJVar17 = cinfo->dc_huff_tbl_ptrs[1];
   if (pJVar17 == (JHUFF_TBL *)0x0) {
-    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)param_1);
-    param_1->dc_huff_tbl_ptrs[1] = pJVar17;
+    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)cinfo);
+    cinfo->dc_huff_tbl_ptrs[1] = pJVar17;
   }
   pJVar17->bits[0] = '\0';
   pJVar17->bits[1] = '\0';
@@ -474,15 +476,15 @@ void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
   auVar21 = vpsrldq_avx(auVar7,4);
   iVar22 = auVar7._0_4_ + auVar21._0_4_;
   if (0xff < iVar22 - 1U) {
-    param_1->err->msg_code = 8;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 8;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  memcpy(param_1->dc_huff_tbl_ptrs[1]->huffval,"",(longlong)iVar22);
-  param_1->dc_huff_tbl_ptrs[1]->sent_table = '\0';
-  pJVar17 = param_1->ac_huff_tbl_ptrs[1];
+  memcpy(cinfo->dc_huff_tbl_ptrs[1]->huffval,"",(longlong)iVar22);
+  cinfo->dc_huff_tbl_ptrs[1]->sent_table = '\0';
+  pJVar17 = cinfo->ac_huff_tbl_ptrs[1];
   if (pJVar17 == (JHUFF_TBL *)0x0) {
-    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)param_1);
-    param_1->ac_huff_tbl_ptrs[1] = pJVar17;
+    pJVar17 = jpeg_alloc_huff_table((jpeg_common_struct *)cinfo);
+    cinfo->ac_huff_tbl_ptrs[1] = pJVar17;
   }
   pJVar17->bits[0] = '\0';
   pJVar17->bits[1] = '\0';
@@ -530,112 +532,112 @@ void __cdecl std_huff_tables(jpeg_compress_struct *param_1)
   auVar21 = vpsrldq_avx(auVar10,4);
   iVar22 = auVar10._0_4_ + auVar21._0_4_;
   if (0xff < iVar22 - 1U) {
-    param_1->err->msg_code = 8;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 8;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  memcpy(param_1->ac_huff_tbl_ptrs[1]->huffval,"",(longlong)iVar22);
-  param_1->ac_huff_tbl_ptrs[1]->sent_table = '\0';
+  memcpy(cinfo->ac_huff_tbl_ptrs[1]->huffval,"",(longlong)iVar22);
+  cinfo->ac_huff_tbl_ptrs[1]->sent_table = '\0';
   return;
 }
 
 
 // 14385CE60  jpeg_set_defaults  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:269)
 
-void __cdecl jpeg_set_defaults(jpeg_compress_struct *param_1)
+void __cdecl jpeg_set_defaults(jpeg_compress_struct *cinfo)
 
 {
   jpeg_component_info *pjVar1;
   
-  if (param_1->global_state != 100) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 100) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_1->comp_info == (jpeg_component_info *)0x0) {
-    pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,0,0x3c0);
-    param_1->comp_info = pjVar1;
+  if (cinfo->comp_info == (jpeg_component_info *)0x0) {
+    pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,0,0x3c0);
+    cinfo->comp_info = pjVar1;
   }
-  param_1->data_precision = 8;
-  jpeg_add_quant_table(param_1,0,std_luminance_quant_tbl,0x32,'\x01');
-  jpeg_add_quant_table(param_1,1,std_chrominance_quant_tbl,0x32,'\x01');
-  std_huff_tables(param_1);
-  param_1->arith_dc_L[0] = '\0';
-  param_1->arith_dc_L[1] = '\0';
-  param_1->arith_dc_L[2] = '\0';
-  param_1->arith_dc_L[3] = '\0';
-  param_1->arith_dc_L[4] = '\0';
-  param_1->arith_dc_L[5] = '\0';
-  param_1->arith_dc_L[6] = '\0';
-  param_1->arith_dc_L[7] = '\0';
-  builtin_memcpy(param_1->arith_dc_U,"\x01\x01\x01\x01",4);
-  param_1->arith_ac_K[0] = '\x05';
-  param_1->arith_ac_K[1] = '\x05';
-  param_1->arith_ac_K[2] = '\x05';
-  param_1->arith_ac_K[3] = '\x05';
-  builtin_memcpy(param_1->arith_dc_U + 4,"\x01\x01\x01\x01",4);
-  param_1->arith_ac_K[4] = '\x05';
-  param_1->arith_ac_K[5] = '\x05';
-  param_1->arith_ac_K[6] = '\x05';
-  param_1->arith_ac_K[7] = '\x05';
-  param_1->arith_dc_L[8] = '\0';
-  param_1->arith_dc_L[9] = '\0';
-  param_1->arith_dc_L[10] = '\0';
-  param_1->arith_dc_L[0xb] = '\0';
-  param_1->arith_dc_L[0xc] = '\0';
-  param_1->arith_dc_L[0xd] = '\0';
-  param_1->arith_dc_L[0xe] = '\0';
-  param_1->arith_dc_L[0xf] = '\0';
-  builtin_memcpy(param_1->arith_dc_U + 8,"\x01\x01\x01\x01",4);
-  param_1->arith_ac_K[8] = '\x05';
-  param_1->arith_ac_K[9] = '\x05';
-  param_1->arith_ac_K[10] = '\x05';
-  param_1->arith_ac_K[0xb] = '\x05';
-  builtin_memcpy(param_1->arith_dc_U + 0xc,"\x01\x01\x01\x01",4);
-  *(undefined8 *)(param_1->arith_ac_K + 0xc) = 0x5050505;
-  param_1->scan_info = (jpeg_scan_info *)0x0;
-  param_1->raw_data_in = '\0';
-  param_1->arith_code = '\0';
-  param_1->optimize_coding = '\0';
-  if (8 < param_1->data_precision) {
-    param_1->optimize_coding = '\x01';
+  cinfo->data_precision = 8;
+  jpeg_add_quant_table(cinfo,0,std_luminance_quant_tbl,0x32,'\x01');
+  jpeg_add_quant_table(cinfo,1,std_chrominance_quant_tbl,0x32,'\x01');
+  std_huff_tables(cinfo);
+  cinfo->arith_dc_L[0] = '\0';
+  cinfo->arith_dc_L[1] = '\0';
+  cinfo->arith_dc_L[2] = '\0';
+  cinfo->arith_dc_L[3] = '\0';
+  cinfo->arith_dc_L[4] = '\0';
+  cinfo->arith_dc_L[5] = '\0';
+  cinfo->arith_dc_L[6] = '\0';
+  cinfo->arith_dc_L[7] = '\0';
+  builtin_memcpy(cinfo->arith_dc_U,"\x01\x01\x01\x01",4);
+  cinfo->arith_ac_K[0] = '\x05';
+  cinfo->arith_ac_K[1] = '\x05';
+  cinfo->arith_ac_K[2] = '\x05';
+  cinfo->arith_ac_K[3] = '\x05';
+  builtin_memcpy(cinfo->arith_dc_U + 4,"\x01\x01\x01\x01",4);
+  cinfo->arith_ac_K[4] = '\x05';
+  cinfo->arith_ac_K[5] = '\x05';
+  cinfo->arith_ac_K[6] = '\x05';
+  cinfo->arith_ac_K[7] = '\x05';
+  cinfo->arith_dc_L[8] = '\0';
+  cinfo->arith_dc_L[9] = '\0';
+  cinfo->arith_dc_L[10] = '\0';
+  cinfo->arith_dc_L[0xb] = '\0';
+  cinfo->arith_dc_L[0xc] = '\0';
+  cinfo->arith_dc_L[0xd] = '\0';
+  cinfo->arith_dc_L[0xe] = '\0';
+  cinfo->arith_dc_L[0xf] = '\0';
+  builtin_memcpy(cinfo->arith_dc_U + 8,"\x01\x01\x01\x01",4);
+  cinfo->arith_ac_K[8] = '\x05';
+  cinfo->arith_ac_K[9] = '\x05';
+  cinfo->arith_ac_K[10] = '\x05';
+  cinfo->arith_ac_K[0xb] = '\x05';
+  builtin_memcpy(cinfo->arith_dc_U + 0xc,"\x01\x01\x01\x01",4);
+  *(undefined8 *)(cinfo->arith_ac_K + 0xc) = 0x5050505;
+  cinfo->scan_info = (jpeg_scan_info *)0x0;
+  cinfo->raw_data_in = '\0';
+  cinfo->arith_code = '\0';
+  cinfo->optimize_coding = '\0';
+  if (8 < cinfo->data_precision) {
+    cinfo->optimize_coding = '\x01';
   }
-  param_1->CCIR601_sampling = '\0';
-  param_1->smoothing_factor = 0;
-  param_1->dct_method = JDCT_ISLOW;
-  param_1->restart_interval = 0;
-  param_1->restart_in_rows = 0;
-  param_1->JFIF_major_version = '\x01';
-  param_1->JFIF_minor_version = '\x01';
-  param_1->density_unit = '\0';
-  param_1->X_density = 1;
-  param_1->Y_density = 1;
-  jpeg_default_colorspace(param_1);
+  cinfo->CCIR601_sampling = '\0';
+  cinfo->smoothing_factor = 0;
+  cinfo->dct_method = JDCT_ISLOW;
+  cinfo->restart_interval = 0;
+  cinfo->restart_in_rows = 0;
+  cinfo->JFIF_major_version = '\x01';
+  cinfo->JFIF_minor_version = '\x01';
+  cinfo->density_unit = '\0';
+  cinfo->X_density = 1;
+  cinfo->Y_density = 1;
+  jpeg_default_colorspace(cinfo);
   return;
 }
 
 
 // 14385C4F0  jpeg_default_colorspace  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:360)
 
-void __cdecl jpeg_default_colorspace(jpeg_compress_struct *param_1)
+void __cdecl jpeg_default_colorspace(jpeg_compress_struct *cinfo)
 
 {
   jpeg_component_info *pjVar1;
   
-  switch(param_1->in_color_space) {
+  switch(cinfo->in_color_space) {
   case JCS_UNKNOWN:
-    jpeg_set_colorspace(param_1,JCS_UNKNOWN);
+    jpeg_set_colorspace(cinfo,JCS_UNKNOWN);
     return;
   case JCS_GRAYSCALE:
-    if (param_1->global_state != 100) {
-      param_1->err->msg_code = 0x14;
-      (param_1->err->msg_parm).i[0] = param_1->global_state;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->global_state != 100) {
+      cinfo->err->msg_code = 0x14;
+      (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    pjVar1 = param_1->comp_info;
-    param_1->jpeg_color_space = JCS_GRAYSCALE;
-    param_1->write_Adobe_marker = '\0';
-    param_1->write_JFIF_header = '\x01';
-    param_1->num_components = 1;
+    pjVar1 = cinfo->comp_info;
+    cinfo->jpeg_color_space = JCS_GRAYSCALE;
+    cinfo->write_Adobe_marker = '\0';
+    cinfo->write_JFIF_header = '\x01';
+    cinfo->num_components = 1;
     pjVar1->component_id = 1;
     pjVar1->h_samp_factor = 1;
     pjVar1->v_samp_factor = 1;
@@ -645,44 +647,44 @@ void __cdecl jpeg_default_colorspace(jpeg_compress_struct *param_1)
     return;
   case JCS_RGB:
   case JCS_YCbCr:
-    if (param_1->global_state != 100) {
-      param_1->err->msg_code = 0x14;
-      (param_1->err->msg_parm).i[0] = param_1->global_state;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->global_state != 100) {
+      cinfo->err->msg_code = 0x14;
+      (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     break;
   case JCS_CMYK:
-    if (param_1->global_state != 100) {
-      param_1->err->msg_code = 0x14;
-      (param_1->err->msg_parm).i[0] = param_1->global_state;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->global_state != 100) {
+      cinfo->err->msg_code = 0x14;
+      (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    pjVar1 = param_1->comp_info;
-    param_1->jpeg_color_space = JCS_CMYK;
-    param_1->write_JFIF_header = '\0';
-    param_1->write_Adobe_marker = '\x01';
-    param_1->num_components = 4;
+    pjVar1 = cinfo->comp_info;
+    cinfo->jpeg_color_space = JCS_CMYK;
+    cinfo->write_JFIF_header = '\0';
+    cinfo->write_Adobe_marker = '\x01';
+    cinfo->num_components = 4;
     pjVar1->component_id = 0x43;
     pjVar1->h_samp_factor = 1;
     pjVar1->v_samp_factor = 1;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 0x4d;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 0;
     pjVar1[1].dc_tbl_no = 0;
     pjVar1[1].ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 0x59;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
     pjVar1[2].quant_tbl_no = 0;
     pjVar1[2].dc_tbl_no = 0;
     pjVar1[2].ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[3].component_id = 0x4b;
     pjVar1[3].h_samp_factor = 1;
     pjVar1[3].v_samp_factor = 1;
@@ -691,37 +693,37 @@ void __cdecl jpeg_default_colorspace(jpeg_compress_struct *param_1)
     pjVar1[3].ac_tbl_no = 0;
     return;
   case JCS_YCCK:
-    if (param_1->global_state != 100) {
-      param_1->err->msg_code = 0x14;
-      (param_1->err->msg_parm).i[0] = param_1->global_state;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->global_state != 100) {
+      cinfo->err->msg_code = 0x14;
+      (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    pjVar1 = param_1->comp_info;
-    param_1->jpeg_color_space = JCS_YCCK;
-    param_1->write_JFIF_header = '\0';
-    param_1->write_Adobe_marker = '\x01';
-    param_1->num_components = 4;
+    pjVar1 = cinfo->comp_info;
+    cinfo->jpeg_color_space = JCS_YCCK;
+    cinfo->write_JFIF_header = '\0';
+    cinfo->write_Adobe_marker = '\x01';
+    cinfo->num_components = 4;
     pjVar1->component_id = 1;
     pjVar1->h_samp_factor = 2;
     pjVar1->v_samp_factor = 2;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 2;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 1;
     pjVar1[1].dc_tbl_no = 1;
     pjVar1[1].ac_tbl_no = 1;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 3;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
     pjVar1[2].quant_tbl_no = 1;
     pjVar1[2].dc_tbl_no = 1;
     pjVar1[2].ac_tbl_no = 1;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[3].component_id = 4;
     pjVar1[3].h_samp_factor = 2;
     pjVar1[3].v_samp_factor = 2;
@@ -730,31 +732,31 @@ void __cdecl jpeg_default_colorspace(jpeg_compress_struct *param_1)
     pjVar1[3].ac_tbl_no = 0;
     return;
   default:
-    param_1->err->msg_code = 9;
+    cinfo->err->msg_code = 9;
                     /* WARNING: Could not recover jumptable at 0x00014385c83d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     return;
   }
-  pjVar1 = param_1->comp_info;
-  param_1->jpeg_color_space = JCS_YCbCr;
-  param_1->write_Adobe_marker = '\0';
-  param_1->write_JFIF_header = '\x01';
-  param_1->num_components = 3;
+  pjVar1 = cinfo->comp_info;
+  cinfo->jpeg_color_space = JCS_YCbCr;
+  cinfo->write_Adobe_marker = '\0';
+  cinfo->write_JFIF_header = '\x01';
+  cinfo->num_components = 3;
   pjVar1->component_id = 1;
   pjVar1->h_samp_factor = 2;
   pjVar1->v_samp_factor = 2;
   pjVar1->quant_tbl_no = 0;
   pjVar1->dc_tbl_no = 0;
   pjVar1->ac_tbl_no = 0;
-  pjVar1 = param_1->comp_info;
+  pjVar1 = cinfo->comp_info;
   pjVar1[1].component_id = 2;
   pjVar1[1].h_samp_factor = 1;
   pjVar1[1].v_samp_factor = 1;
   pjVar1[1].quant_tbl_no = 1;
   pjVar1[1].dc_tbl_no = 1;
   pjVar1[1].ac_tbl_no = 1;
-  pjVar1 = param_1->comp_info;
+  pjVar1 = cinfo->comp_info;
   pjVar1[2].component_id = 3;
   pjVar1[2].h_samp_factor = 1;
   pjVar1[2].v_samp_factor = 1;
@@ -767,7 +769,7 @@ void __cdecl jpeg_default_colorspace(jpeg_compress_struct *param_1)
 
 // 14385C980  jpeg_set_colorspace  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:392)
 
-void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE param_2)
+void __cdecl jpeg_set_colorspace(jpeg_compress_struct *cinfo,J_COLOR_SPACE colorspace)
 
 {
   jpeg_component_info *pjVar1;
@@ -776,30 +778,30 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1->global_state != 100) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 100) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  param_1->jpeg_color_space = param_2;
-  param_1->write_JFIF_header = '\0';
-  param_1->write_Adobe_marker = '\0';
-  switch(param_2) {
+  cinfo->jpeg_color_space = colorspace;
+  cinfo->write_JFIF_header = '\0';
+  cinfo->write_Adobe_marker = '\0';
+  switch(colorspace) {
   case JCS_UNKNOWN:
-    iVar2 = param_1->input_components;
-    param_1->num_components = iVar2;
+    iVar2 = cinfo->input_components;
+    cinfo->num_components = iVar2;
     if ((iVar2 < 1) || (10 < iVar2)) {
-      param_1->err->msg_code = 0x1a;
-      (param_1->err->msg_parm).i[0] = param_1->num_components;
-      (param_1->err->msg_parm).i[1] = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-      iVar2 = param_1->num_components;
+      cinfo->err->msg_code = 0x1a;
+      (cinfo->err->msg_parm).i[0] = cinfo->num_components;
+      (cinfo->err->msg_parm).i[1] = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+      iVar2 = cinfo->num_components;
     }
     uVar3 = 0;
     uVar5 = uVar3;
     if (0 < iVar2) {
       do {
-        pjVar1 = param_1->comp_info;
+        pjVar1 = cinfo->comp_info;
         *(int *)((longlong)&pjVar1->component_id + uVar5) = (int)uVar3;
         uVar4 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar4;
@@ -807,14 +809,14 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
         *(undefined8 *)((longlong)&pjVar1->v_samp_factor + uVar5) = 1;
         *(undefined8 *)((longlong)&pjVar1->dc_tbl_no + uVar5) = 0;
         uVar5 = uVar5 + 0x60;
-      } while ((int)uVar4 < param_1->num_components);
+      } while ((int)uVar4 < cinfo->num_components);
       return;
     }
     break;
   case JCS_GRAYSCALE:
-    pjVar1 = param_1->comp_info;
-    param_1->write_JFIF_header = '\x01';
-    param_1->num_components = 1;
+    pjVar1 = cinfo->comp_info;
+    cinfo->write_JFIF_header = '\x01';
+    cinfo->num_components = 1;
     pjVar1->component_id = 1;
     pjVar1->h_samp_factor = 1;
     pjVar1->v_samp_factor = 1;
@@ -823,23 +825,23 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
     pjVar1->ac_tbl_no = 0;
     return;
   case JCS_RGB:
-    pjVar1 = param_1->comp_info;
-    param_1->write_Adobe_marker = '\x01';
-    param_1->num_components = 3;
+    pjVar1 = cinfo->comp_info;
+    cinfo->write_Adobe_marker = '\x01';
+    cinfo->num_components = 3;
     pjVar1->component_id = 0x52;
     pjVar1->h_samp_factor = 1;
     pjVar1->v_samp_factor = 1;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 0x47;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 0;
     pjVar1[1].dc_tbl_no = 0;
     pjVar1[1].ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 0x42;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
@@ -848,23 +850,23 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
     pjVar1[2].ac_tbl_no = 0;
     return;
   case JCS_YCbCr:
-    pjVar1 = param_1->comp_info;
-    param_1->write_JFIF_header = '\x01';
-    param_1->num_components = 3;
+    pjVar1 = cinfo->comp_info;
+    cinfo->write_JFIF_header = '\x01';
+    cinfo->num_components = 3;
     pjVar1->component_id = 1;
     pjVar1->h_samp_factor = 2;
     pjVar1->v_samp_factor = 2;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 2;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 1;
     pjVar1[1].dc_tbl_no = 1;
     pjVar1[1].ac_tbl_no = 1;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 3;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
@@ -873,30 +875,30 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
     pjVar1[2].ac_tbl_no = 1;
     return;
   case JCS_CMYK:
-    pjVar1 = param_1->comp_info;
-    param_1->write_Adobe_marker = '\x01';
-    param_1->num_components = 4;
+    pjVar1 = cinfo->comp_info;
+    cinfo->write_Adobe_marker = '\x01';
+    cinfo->num_components = 4;
     pjVar1->component_id = 0x43;
     pjVar1->h_samp_factor = 1;
     pjVar1->v_samp_factor = 1;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 0x4d;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 0;
     pjVar1[1].dc_tbl_no = 0;
     pjVar1[1].ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 0x59;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
     pjVar1[2].quant_tbl_no = 0;
     pjVar1[2].dc_tbl_no = 0;
     pjVar1[2].ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[3].component_id = 0x4b;
     pjVar1[3].h_samp_factor = 1;
     pjVar1[3].v_samp_factor = 1;
@@ -905,30 +907,30 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
     pjVar1[3].ac_tbl_no = 0;
     return;
   case JCS_YCCK:
-    pjVar1 = param_1->comp_info;
-    param_1->write_Adobe_marker = '\x01';
-    param_1->num_components = 4;
+    pjVar1 = cinfo->comp_info;
+    cinfo->write_Adobe_marker = '\x01';
+    cinfo->num_components = 4;
     pjVar1->component_id = 1;
     pjVar1->h_samp_factor = 2;
     pjVar1->v_samp_factor = 2;
     pjVar1->quant_tbl_no = 0;
     pjVar1->dc_tbl_no = 0;
     pjVar1->ac_tbl_no = 0;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[1].component_id = 2;
     pjVar1[1].h_samp_factor = 1;
     pjVar1[1].v_samp_factor = 1;
     pjVar1[1].quant_tbl_no = 1;
     pjVar1[1].dc_tbl_no = 1;
     pjVar1[1].ac_tbl_no = 1;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[2].component_id = 3;
     pjVar1[2].h_samp_factor = 1;
     pjVar1[2].v_samp_factor = 1;
     pjVar1[2].quant_tbl_no = 1;
     pjVar1[2].dc_tbl_no = 1;
     pjVar1[2].ac_tbl_no = 1;
-    pjVar1 = param_1->comp_info;
+    pjVar1 = cinfo->comp_info;
     pjVar1[3].component_id = 4;
     pjVar1[3].h_samp_factor = 2;
     pjVar1[3].v_samp_factor = 2;
@@ -937,8 +939,8 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
     pjVar1[3].ac_tbl_no = 0;
     return;
   default:
-    param_1->err->msg_code = 10;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 10;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   return;
 }
@@ -946,48 +948,48 @@ void __cdecl jpeg_set_colorspace(jpeg_compress_struct *param_1,J_COLOR_SPACE par
 
 // 14385BE20  fill_dc_scans  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:511)
 
-jpeg_scan_info * __cdecl fill_dc_scans(jpeg_scan_info *param_1,int param_2,int param_3,int param_4)
+jpeg_scan_info * __cdecl fill_dc_scans(jpeg_scan_info *scanptr,int ncomps,int Ah,int Al)
 
 {
   jpeg_scan_info *pjVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (4 < param_2) {
-    if (0 < param_2) {
+  if (4 < ncomps) {
+    if (0 < ncomps) {
       do {
-        param_1->comps_in_scan = 1;
-        param_1->component_index[0] = iVar2;
+        scanptr->comps_in_scan = 1;
+        scanptr->component_index[0] = iVar2;
         iVar2 = iVar2 + 1;
-        param_1->Ss = 0;
-        param_1->Se = 0;
-        param_1->Ah = param_3;
-        param_1->Al = param_4;
-        param_1 = param_1 + 1;
-      } while (iVar2 < param_2);
+        scanptr->Ss = 0;
+        scanptr->Se = 0;
+        scanptr->Ah = Ah;
+        scanptr->Al = Al;
+        scanptr = scanptr + 1;
+      } while (iVar2 < ncomps);
     }
-    return param_1;
+    return scanptr;
   }
-  param_1->comps_in_scan = param_2;
-  pjVar1 = param_1;
-  if (0 < param_2) {
+  scanptr->comps_in_scan = ncomps;
+  pjVar1 = scanptr;
+  if (0 < ncomps) {
     do {
       pjVar1->component_index[0] = iVar2;
       iVar2 = iVar2 + 1;
       pjVar1 = (jpeg_scan_info *)pjVar1->component_index;
-    } while (iVar2 < param_2);
+    } while (iVar2 < ncomps);
   }
-  param_1->Ss = 0;
-  param_1->Se = 0;
-  param_1->Ah = param_3;
-  param_1->Al = param_4;
-  return param_1 + 1;
+  scanptr->Ss = 0;
+  scanptr->Se = 0;
+  scanptr->Ah = Ah;
+  scanptr->Al = Al;
+  return scanptr + 1;
 }
 
 
 // 14385D140  jpeg_simple_progression  (<external>/workspace/iw8/code_source/libs/libjpeg/jcparam.c:538)
 
-void __cdecl jpeg_simple_progression(jpeg_compress_struct *param_1)
+void __cdecl jpeg_simple_progression(jpeg_compress_struct *cinfo)
 
 {
   jpeg_scan_info *pjVar1;
@@ -999,14 +1001,14 @@ void __cdecl jpeg_simple_progression(jpeg_compress_struct *param_1)
   int iVar7;
   undefined8 uVar8;
   
-  iVar5 = param_1->num_components;
-  if (param_1->global_state != 100) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  iVar5 = cinfo->num_components;
+  if (cinfo->global_state != 100) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   if (iVar5 == 3) {
-    if (param_1->jpeg_color_space == JCS_YCbCr) {
+    if (cinfo->jpeg_color_space == JCS_YCbCr) {
       iVar4 = 10;
       goto LAB_14385d199;
     }
@@ -1017,19 +1019,19 @@ void __cdecl jpeg_simple_progression(jpeg_compress_struct *param_1)
   }
   iVar4 = iVar5 * 4 + 2;
 LAB_14385d199:
-  pjVar1 = param_1->script_space;
-  if ((pjVar1 == (jpeg_scan_info *)0x0) || (param_1->script_space_size < iVar4)) {
+  pjVar1 = cinfo->script_space;
+  if ((pjVar1 == (jpeg_scan_info *)0x0) || (cinfo->script_space_size < iVar4)) {
     iVar3 = 10;
     if (10 < iVar4) {
       iVar3 = iVar4;
     }
-    param_1->script_space_size = iVar3;
-    pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,0,(longlong)iVar3 * 0x24);
-    param_1->script_space = pjVar1;
+    cinfo->script_space_size = iVar3;
+    pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,0,(longlong)iVar3 * 0x24);
+    cinfo->script_space = pjVar1;
   }
-  param_1->scan_info = pjVar1;
-  param_1->num_scans = iVar4;
-  if ((iVar5 == 3) && (param_1->jpeg_color_space == JCS_YCbCr)) {
+  cinfo->scan_info = pjVar1;
+  cinfo->num_scans = iVar4;
+  if ((iVar5 == 3) && (cinfo->jpeg_color_space == JCS_YCbCr)) {
     uVar8 = 1;
     pjVar1 = fill_dc_scans(pjVar1,3,0,1);
     uVar6 = 1;

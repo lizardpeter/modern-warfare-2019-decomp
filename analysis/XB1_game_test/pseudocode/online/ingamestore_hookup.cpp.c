@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B7AAE0  UNUSED_VAR<enum_InGameStoreError>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_InGameStoreError>(InGameStoreError *param_1)
+void __cdecl UNUSED_VAR<enum_InGameStoreError>(InGameStoreError *__formal)
 
 {
   return;
@@ -25,12 +25,12 @@ void __cdecl UNUSED_VAR<enum_InGameStoreError>(InGameStoreError *param_1)
 
 // 140B7AAB0  Com_vsprintf_truncate<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:98)
 
-int __cdecl Com_vsprintf_truncate<1024>(char (*param_1) [1024],char *param_2,char *param_3)
+int __cdecl Com_vsprintf_truncate<1024>(char (*dest) [1024],char *fmt,char *args)
 
 {
   int iVar1;
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x400,0x400,param_2,param_3);
+  iVar1 = Com_vsprintf_truncate(*dest,0x400,0x400,fmt,args);
   return iVar1;
 }
 
@@ -72,7 +72,7 @@ InGameStoreHookup * __cdecl InGameStoreHookup::GetInstancePtr(void)
 
 void __thiscall
 InGameStoreHookup::Print
-          (InGameStoreHookup *this,InGameStorePrintType param_1,char *param_2,char *param_3)
+          (InGameStoreHookup *this,InGameStorePrintType printType,char *fmt,char *vargs)
 
 {
   undefined1 auStackY_448 [32];
@@ -80,14 +80,14 @@ InGameStoreHookup::Print
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  Com_vsprintf_truncate(local_418,0x400,0x400,param_2,param_3);
-  if (param_1 == INGAMESTORE_PRINT_TYPE_INFO) {
+  Com_vsprintf_truncate(local_418,0x400,0x400,fmt,vargs);
+  if (printType == INGAMESTORE_PRINT_TYPE_INFO) {
     Com_Printf(0x19,"%s");
   }
-  else if (param_1 == INGAMESTORE_PRINT_TYPE_WARNING) {
+  else if (printType == INGAMESTORE_PRINT_TYPE_WARNING) {
     Com_PrintWarning(0x19,"%s");
   }
-  else if (param_1 == INGAMESTORE_PRINT_TYPE_ERROR) {
+  else if (printType == INGAMESTORE_PRINT_TYPE_ERROR) {
     Com_PrintError(0x19,"%s");
   }
   return;
@@ -99,7 +99,7 @@ InGameStoreHookup::Print
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdLobbyService * __thiscall
-InGameStoreHookup::AcquireLobbyService(InGameStoreHookup *this,int param_1)
+InGameStoreHookup::AcquireLobbyService(InGameStoreHookup *this,int controllerIndex)
 
 {
   DWLogin *this_00;
@@ -111,7 +111,7 @@ InGameStoreHookup::AcquireLobbyService(InGameStoreHookup *this,int param_1)
   DWLobbyService *local_res18;
   
   this_01 = DWServicesAccess::GetInstance();
-  this_02 = DWServicesAccess::GetDWLobbyService(this_01,param_1);
+  this_02 = DWServicesAccess::GetDWLobbyService(this_01,controllerIndex);
   DWLobbyService::acquireAccess(this_02);
   DVar1 = DWLobbyService::getLobbyService(this_02);
   this_00 = *(DWLogin **)((DVar1.m_lobbyService)->_padding_ + 0x10);
@@ -131,14 +131,14 @@ InGameStoreHookup::AcquireLobbyService(InGameStoreHookup *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall InGameStoreHookup::ReleaseLobbyService(InGameStoreHookup *this,int param_1)
+void __thiscall InGameStoreHookup::ReleaseLobbyService(InGameStoreHookup *this,int controllerIndex)
 
 {
   DWServicesAccess *this_00;
   DWLobbyService *this_01;
   
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetDWLobbyService(this_00,param_1);
+  this_01 = DWServicesAccess::GetDWLobbyService(this_00,controllerIndex);
   DWLobbyService::releaseAccess(this_01);
   return;
 }
@@ -148,12 +148,12 @@ void __thiscall InGameStoreHookup::ReleaseLobbyService(InGameStoreHookup *this,i
 
 void __thiscall
 InGameStoreHookup::GetProductAvailability
-          (InGameStoreHookup *this,int param_1,InGameStoreProduct *param_2,bool *param_3,
-          bool *param_4)
+          (InGameStoreHookup *this,int controllerIndex,InGameStoreProduct *product,bool *available,
+          bool *owned)
 
 {
-  *param_4 = true;
-  *param_3 = true;
+  *owned = true;
+  *available = true;
   return;
 }
 
@@ -164,7 +164,7 @@ InGameStoreHookup::GetProductAvailability
 
 bool __thiscall
 InGameStoreHookup::TaskStart
-          (InGameStoreHookup *this,int param_1,void *param_2,InGameStoreTask *param_3)
+          (InGameStoreHookup *this,int controllerIndex,void *igsTaskHandle,InGameStoreTask *igsTask)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
@@ -189,13 +189,13 @@ InGameStoreHookup::TaskStart
   local_48.m_timeoutInSeconds = 0;
   local_60.m_localTaskId = 0;
   local_60.m_task = (GenericTask *)0x0;
-  IVar3 = (param_3->platformTask).type;
-  local_48.m_controllerIndex = param_1;
+  IVar3 = (igsTask->platformTask).type;
+  local_48.m_controllerIndex = controllerIndex;
   pIVar6 = local_48.m_asyncInfo;
   if (IVar3 == INGAMESTORE_PLATFORM_TASK_BD_REMOTE_TASK) {
     local_48.m_onCompletionCallback = TaskCompletion;
-    pbVar1 = &(param_3->platformTask).remoteTask;
-    local_48.m_appData = param_2;
+    pbVar1 = &(igsTask->platformTask).remoteTask;
+    local_48.m_appData = igsTaskHandle;
     if ((pbVar1 != &local_48.m_remoteDemonwareTask) &&
        (local_48.m_remoteDemonwareTask.m_ptr = pbVar1->m_ptr,
        local_48.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0)) {
@@ -212,8 +212,8 @@ InGameStoreHookup::TaskStart
                          0x2a9,ASSERT_TYPE_ASSERT,"","Unhandled InGameStoreTaskType %d");
     }
     local_48.m_onCompletionCallback = TaskCompletion;
-    pIVar4 = (param_3->platformTask).asyncInfo;
-    local_48.m_appData = param_2;
+    pIVar4 = (igsTask->platformTask).asyncInfo;
+    local_48.m_appData = igsTaskHandle;
     if ((pIVar4 != (IAsyncInfo *)0x0) &&
        ((**(code **)((longlong)*pIVar4 + 8))(pIVar4), pIVar6 = pIVar4,
        local_48.m_asyncInfo != (IAsyncInfo *)0x0)) {
@@ -257,24 +257,24 @@ InGameStoreHookup::TaskStart
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-InGameStoreHookup::FenceBegin(InGameStoreHookup *this,int param_1,InGameStoreFence param_2)
+InGameStoreHookup::FenceBegin(InGameStoreHookup *this,int controllerIndex,InGameStoreFence fence)
 
 {
   Online_Commerce *pOVar1;
-  char *pcVar2;
+  char *pszReference;
   uint7 uStack_47;
   FenceStartParameters local_28;
   
-  if (param_2 == INGAMESTORE_FENCE_FETCH_CATALOG) {
+  if (fence == INGAMESTORE_FENCE_FETCH_CATALOG) {
     pOVar1 = Online_Commerce::GetInstance();
     pOVar1->m_hasEmptyStore = false;
     return;
   }
-  pcVar2 = GetStatusString(param_2);
-  local_28.m_statusString = SEH_SafeTranslateString(pcVar2);
+  pszReference = GetStatusString(fence);
+  local_28.m_statusString = SEH_SafeTranslateString(pszReference);
   local_28._0_8_ = (ulonglong)uStack_47 << 8;
   local_28.m_channel = FENCE_CHANNEL_DEFAULT;
-  OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,param_1,&local_28);
+  OnlineErrorManager::StartFence(&g_onlineMgr.m_errorManager,controllerIndex,&local_28);
   return;
 }
 
@@ -285,8 +285,8 @@ InGameStoreHookup::FenceBegin(InGameStoreHookup *this,int param_1,InGameStoreFen
 
 void __thiscall
 InGameStoreHookup::FenceEnd
-          (InGameStoreHookup *this,int param_1,InGameStoreFence param_2,InGameStoreError param_3,
-          char *param_4)
+          (InGameStoreHookup *this,int controllerIndex,InGameStoreFence fence,InGameStoreError error
+          ,char *message)
 
 {
   Online_Commerce *pOVar1;
@@ -294,37 +294,37 @@ InGameStoreHookup::FenceEnd
   uint7 uStack_3f;
   FenceFailureParameters local_28;
   
-  if (param_2 == INGAMESTORE_FENCE_FETCH_CATALOG) {
-    if (param_3 != INGAMESTORE_ERROR_NONE) {
-      if (param_3 == INGAMESTORE_ERROR_EMPTY_STORE) {
+  if (fence == INGAMESTORE_FENCE_FETCH_CATALOG) {
+    if (error != INGAMESTORE_ERROR_NONE) {
+      if (error == INGAMESTORE_ERROR_EMPTY_STORE) {
         pOVar1 = Online_Commerce::GetInstance();
         pOVar1->m_hasEmptyStore = true;
         return;
       }
       OnlineErrorManager::SetLastRecordedErrorCode
-                (&g_onlineMgr.m_errorManager,s_commerceErrorLookup[(int)param_3],param_4);
+                (&g_onlineMgr.m_errorManager,s_commerceErrorLookup[(int)error],message);
       return;
     }
   }
   else {
-    if ((param_3 != INGAMESTORE_ERROR_NONE) &&
-       (param_3 != INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED)) {
+    if ((error != INGAMESTORE_ERROR_NONE) && (error != INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED))
+    {
       OnlineErrorManager::SetLastRecordedErrorCode
-                (&g_onlineMgr.m_errorManager,s_commerceErrorLookup[(int)param_3],param_4);
+                (&g_onlineMgr.m_errorManager,s_commerceErrorLookup[(int)error],message);
       local_28.m_channel = FENCE_CHANNEL_DEFAULT;
       local_28._24_8_ = local_28._24_8_ & 0xffffffffffffff00;
-      pcVar2 = GetStatusString(param_2);
+      pcVar2 = GetStatusString(fence);
       local_28.m_statusString = SEH_SafeTranslateString(pcVar2);
       local_28.m_failureAction = FAILURE_NONE;
       OnlineErrorManager::FenceFailure(&g_onlineMgr.m_errorManager,&local_28);
       return;
     }
-    pcVar2 = GetStatusString(param_2);
+    pcVar2 = GetStatusString(fence);
     local_28.m_statusString = SEH_SafeTranslateString(pcVar2);
     local_28.m_failureAction = (ulonglong)uStack_3f << 8;
     local_28.m_channel = FENCE_CHANNEL_DEFAULT;
     OnlineErrorManager::FenceSuccess
-              (&g_onlineMgr.m_errorManager,param_1,(FenceSuccessParameters *)&local_28);
+              (&g_onlineMgr.m_errorManager,controllerIndex,(FenceSuccessParameters *)&local_28);
   }
   return;
 }
@@ -333,7 +333,8 @@ InGameStoreHookup::FenceEnd
 // 140B7ABE0  Error  (online/ingamestore_hookup.cpp:760)
 
 void __thiscall
-InGameStoreHookup::Error(InGameStoreHookup *this,int param_1,InGameStoreError param_2,char *param_3)
+InGameStoreHookup::Error
+          (InGameStoreHookup *this,int controllerIndex,InGameStoreError error,char *message)
 
 {
   return;
@@ -347,48 +348,50 @@ InGameStoreHookup::Error(InGameStoreHookup *this,int param_1,InGameStoreError pa
 
 void __thiscall
 InGameStoreHookup::OnPurchaseProduct
-          (InGameStoreHookup *this,int param_1,char *param_2,InGameStoreError param_3,char *param_4)
+          (InGameStoreHookup *this,int controllerIndex,char *productId,InGameStoreError error,
+          char *message)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  Online_Commerce *pOVar4;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
+  Online_Commerce *pOVar2;
   Online_Loot *this_00;
-  InGameStoreProduct *pIVar5;
-  TransactionResult TVar6;
+  InGameStoreProduct *product;
+  TransactionResult transaction_result;
   
-  if (param_3 == INGAMESTORE_ERROR_NONE) {
-    TVar6 = TRANSACTION_SUCCEEDED;
-    pOVar4 = Online_Commerce::GetInstance();
-    if (1 < pOVar4->m_storeEntitlements[param_1].taskState - ENTITLEMENT_STATE_WORKING) {
+  if (error == INGAMESTORE_ERROR_NONE) {
+    transaction_result = TRANSACTION_SUCCEEDED;
+    pOVar2 = Online_Commerce::GetInstance();
+    if (1 < pOVar2->m_storeEntitlements[controllerIndex].taskState - ENTITLEMENT_STATE_WORKING) {
       this_00 = Online_Loot::GetInstance();
-      bVar2 = Online_Loot::HasInventory(this_00,param_1);
-      if (bVar2) {
-        pOVar4 = Online_Commerce::GetInstance();
-        Online_Commerce::ResetStoreEntitlements(pOVar4,param_1,false);
-        pOVar4 = Online_Commerce::GetInstance();
-        Online_Commerce::GetEntitlements(pOVar4,param_1);
+      bVar1 = Online_Loot::HasInventory(this_00,controllerIndex);
+      if (bVar1) {
+        pOVar2 = Online_Commerce::GetInstance();
+        Online_Commerce::ResetStoreEntitlements(pOVar2,controllerIndex,false);
+        pOVar2 = Online_Commerce::GetInstance();
+        Online_Commerce::GetEntitlements(pOVar2,controllerIndex);
       }
     }
-    pOVar4 = Online_Commerce::GetInstance();
-    Online_Commerce::GetCurrency(pOVar4,param_1);
-    Content_FindContentPacks(param_1);
+    pOVar2 = Online_Commerce::GetInstance();
+    Online_Commerce::GetCurrency(pOVar2,controllerIndex);
+    Content_FindContentPacks(controllerIndex);
   }
   else {
-    TVar6 = (param_3 != INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED) + TRANSACTION_CANCELLED;
+    transaction_result =
+         (error != INGAMESTORE_ERROR_PURCHASE_PRODUCT_CANCELED) + TRANSACTION_CANCELLED;
   }
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"ingamestore_purchased_product",plVar1);
-  if (bVar2) {
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableInt("transactionResult",(ulonglong)TVar6,LUI_luaVM);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"ingamestore_purchased_product",luaVM);
+  if (bVar1) {
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableInt("transactionResult",(ulonglong)transaction_result,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
-  pIVar5 = InGameStore_GetProduct(param_1,param_2);
-  if (pIVar5 != (InGameStoreProduct *)0x0) {
-    Online_Telemetry_SendPurchaseInfo(param_1,pIVar5,TVar6);
+  product = InGameStore_GetProduct(controllerIndex,productId);
+  if (product != (InGameStoreProduct *)0x0) {
+    Online_Telemetry_SendPurchaseInfo(controllerIndex,product,transaction_result);
   }
   return;
 }
@@ -398,11 +401,12 @@ InGameStoreHookup::OnPurchaseProduct
 
 void __thiscall
 InGameStoreHookup::OnDownloadProduct
-          (InGameStoreHookup *this,int param_1,char *param_2,InGameStoreError param_3,char *param_4)
+          (InGameStoreHookup *this,int controllerIndex,char *productId,InGameStoreError error,
+          char *message)
 
 {
-  if (param_3 == INGAMESTORE_ERROR_NONE) {
-    Content_FindContentPacks(param_1);
+  if (error == INGAMESTORE_ERROR_NONE) {
+    Content_FindContentPacks(controllerIndex);
     return;
   }
   return;
@@ -411,19 +415,19 @@ InGameStoreHookup::OnDownloadProduct
 
 // 140B7AF90  GetXuid  (online/ingamestore_hookup.cpp:837)
 
-ulong64 __thiscall InGameStoreHookup::GetXuid(InGameStoreHookup *this,int param_1)
+ulong64 __thiscall InGameStoreHookup::GetXuid(InGameStoreHookup *this,int controllerIndex)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Live_GetPlatformUserId(param_1);
+  uVar1 = Live_GetPlatformUserId(controllerIndex);
   return uVar1;
 }
 
 
 // 140B7AE20  GetControllerIndex  (online/ingamestore_hookup.cpp:843)
 
-int __thiscall InGameStoreHookup::GetControllerIndex(InGameStoreHookup *this,ulong64 param_1)
+int __thiscall InGameStoreHookup::GetControllerIndex(InGameStoreHookup *this,ulong64 xuid)
 
 {
   int iVar1;
@@ -441,14 +445,14 @@ int __thiscall InGameStoreHookup::GetControllerIndex(InGameStoreHookup *this,ulo
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __thiscall InGameStoreHookup::ImageExists(InGameStoreHookup *this,char *param_1)
+bool __thiscall InGameStoreHookup::ImageExists(InGameStoreHookup *this,char *name)
 
 {
   int iVar1;
   
-  iVar1 = DB_XAssetExists(ASSET_TYPE_IMAGE,param_1);
+  iVar1 = DB_XAssetExists(ASSET_TYPE_IMAGE,name);
   if (iVar1 != 0) {
-    iVar1 = DB_IsXAssetDefault(ASSET_TYPE_IMAGE,param_1);
+    iVar1 = DB_IsXAssetDefault(ASSET_TYPE_IMAGE,name);
     if (iVar1 == 0) {
       return true;
     }
@@ -459,12 +463,12 @@ bool __thiscall InGameStoreHookup::ImageExists(InGameStoreHookup *this,char *par
 
 // 140B7AF30  GetString  (online/ingamestore_hookup.cpp:855)
 
-char * __thiscall InGameStoreHookup::GetString(InGameStoreHookup *this,char *param_1)
+char * __thiscall InGameStoreHookup::GetString(InGameStoreHookup *this,char *stringRef)
 
 {
   char *pcVar1;
   
-  pcVar1 = SEH_StringEd_GetString(param_1);
+  pcVar1 = SEH_StringEd_GetString(stringRef);
   return pcVar1;
 }
 
@@ -484,12 +488,12 @@ int __thiscall InGameStoreHookup::GetVersion(InGameStoreHookup *this)
 
 // 140B7AF40  GetUser  (online/ingamestore_hookup.cpp:868)
 
-User * __thiscall InGameStoreHookup::GetUser(InGameStoreHookup *this,int param_1)
+User * __thiscall InGameStoreHookup::GetUser(InGameStoreHookup *this,int controllerIndex)
 
 {
   User *pUVar1;
   
-  pUVar1 = Live_GetCachedXboxUser(param_1);
+  pUVar1 = Live_GetCachedXboxUser(controllerIndex);
   return pUVar1;
 }
 
@@ -498,11 +502,11 @@ User * __thiscall InGameStoreHookup::GetUser(InGameStoreHookup *this,int param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl InGameStoreHookup::TaskCompletion(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl InGameStoreHookup::TaskCompletion(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   InGameStoreHooks::TaskComplete
-            ((InGameStoreHooks *)&s_instance,param_1->m_appData,param_2 == TASKSTATE_SUCCESS);
+            ((InGameStoreHooks *)&s_instance,pTask->m_appData,taskState == TASKSTATE_SUCCESS);
   return;
 }
 
@@ -512,7 +516,7 @@ void __cdecl InGameStoreHookup::TaskCompletion(GenericTask *param_1,eTaskManager
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl InGameStoreHookup::GetStatusString(InGameStoreFence param_1)
+char * __cdecl InGameStoreHookup::GetStatusString(InGameStoreFence fence)
 
 {
   undefined1 auStackY_88 [32];
@@ -528,14 +532,14 @@ char * __cdecl InGameStoreHookup::GetStatusString(InGameStoreFence param_1)
   local_48[3] = "MENU/COMMERCE_PURCHASE";
   local_28 = "MENU/COMMERCE_PURCHASE";
   local_20 = "MENU/COMMERCE_PURCHASE";
-  if (INGAMESTORE_FENCE_DOWNLOAD_PRODUCT < param_1) {
+  if (INGAMESTORE_FENCE_DOWNLOAD_PRODUCT < fence) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\ingamestore_hookup.cpp",0x3c4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( fence ) < (unsigned)( ( sizeof( *array_counter( pszReference ) ) + 0 ) )"
                        ,"fence doesn\'t index pszReference\n\t%i not in [0, %i)");
   }
-  return local_48[(int)param_1];
+  return local_48[(int)fence];
 }
 
 

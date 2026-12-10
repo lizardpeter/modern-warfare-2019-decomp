@@ -7,7 +7,7 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwRecordEventHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
+dwRecordEventHandleTaskError(overlappedTask *task,bdLobbyErrorCode errorCode)
 
 {
   undefined1 auStackY_88 [32];
@@ -15,21 +15,21 @@ dwRecordEventHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
   Com_Printf(0x19,"%s()\n");
-  dwLobbyErrorCodeToString(param_2,local_58,0x40);
-  if (param_2 == BD_NOT_CONNECTED) {
+  dwLobbyErrorCodeToString(errorCode,local_58,0x40);
+  if (errorCode == BD_NOT_CONNECTED) {
     Com_Printf(0x19,
                "\t Task start requested while not connected! DW record event task type %d errorCode %i - \'%s\'\n"
               );
   }
   else {
     Com_PrintError(0x19,"\t DW record event task type %d errorCode %i - \'%s\'\n");
-    if (param_2 == BD_TOO_MANY_TASKS) {
+    if (errorCode == BD_TOO_MANY_TASKS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x2a,
                          ASSERT_TYPE_ASSERT,"(errorCode != BD_TOO_MANY_TASKS)","%s");
@@ -45,64 +45,64 @@ dwRecordEventHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
 
 int __cdecl
 dwRecordEventInternal
-          (int param_1,bdReference<bdRemoteTask> *param_2,uchar *param_3,int param_4,
-          DWRecordEventType param_5,bdEventLogID *param_6)
+          (int controllerIndex,bdReference<bdRemoteTask> *remoteTaskRef,uchar *buff,int buffSize,
+          DWRecordEventType eventType,bdEventLogID *matchID)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
   DWOnlineStatus DVar4;
-  char *pcVar5;
-  DWServicesAccess *pDVar6;
+  char *fmt;
+  DWServicesAccess *pDVar5;
   DWEventLog *this;
-  int iVar7;
-  uint uVar8;
-  char *pcVar9;
+  int line;
+  uint uVar6;
+  char *expr;
   bdReference<bdRemoteTask> local_res18 [2];
   ulong64 local_70;
   undefined1 local_68 [56];
   
   bdEventInfo::bdEventInfo((bdEventInfo *)local_68);
-  if (param_3 == (uchar *)0x0) {
+  if (buff == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(buff)","%s");
   }
-  if (param_5 == DW_EVENT_UNKNOWN) {
-    pcVar5 = 
+  if (eventType == DW_EVENT_UNKNOWN) {
+    fmt = 
     "%s\n\tDW_EVENT_UNKNOWN is forbidden. Either add a new RecordEventType or use an existing RecordEventType."
     ;
-    pcVar9 = "(eventType != DW_EVENT_UNKNOWN)";
-    iVar7 = 0x37;
+    expr = "(eventType != DW_EVENT_UNKNOWN)";
+    line = 0x37;
   }
   else {
-    if ((int)param_5 < 0x233c) {
-      DVar4 = dwGetLogOnStatus(param_1);
+    if ((int)eventType < 0x233c) {
+      DVar4 = dwGetLogOnStatus(controllerIndex);
       if (DVar4 == DW_LIVE_CONNECTED) {
-        pDVar6 = DWServicesAccess::GetInstance();
-        bVar3 = DWServicesAccess::isReady(pDVar6,param_1);
+        pDVar5 = DWServicesAccess::GetInstance();
+        bVar3 = DWServicesAccess::isReady(pDVar5,controllerIndex);
         if (bVar3) {
-          bVar3 = dwGetOnlineUserID(param_1,&local_70);
+          bVar3 = dwGetOnlineUserID(controllerIndex,&local_70);
           if (bVar3) {
             local_68[0x20] = true;
-            local_68._36_4_ = param_5;
-            local_68._40_4_ = param_4;
-            local_68._48_8_ = param_3;
-            pDVar6 = DWServicesAccess::GetInstance();
-            this = DWServicesAccess::GetEventLog(pDVar6,param_1);
+            local_68._36_4_ = eventType;
+            local_68._40_4_ = buffSize;
+            local_68._48_8_ = buff;
+            pDVar5 = DWServicesAccess::GetInstance();
+            this = DWServicesAccess::GetEventLog(pDVar5,controllerIndex);
             DWEventLog::recordEventsMixed
                       (this,(bdEventInfo *)local_res18,(uint)local_68,(bdEventLogID *)0x1);
             bVar3 = local_res18[0].m_ptr != (bdRemoteTask *)0x0;
             if (bVar3) {
-              bdReference<bdRemoteTask>::operator=(param_2,local_res18);
+              bdReference<bdRemoteTask>::operator=(remoteTaskRef,local_res18);
             }
             else {
               Com_Printf(0x19,
                          "Error occurred when uploading title data: recordEventBin( size %d) == NULL\n"
                         );
             }
-            uVar8 = (uint)bVar3;
+            uVar6 = (uint)bVar3;
             if (local_res18[0].m_ptr != (bdRemoteTask *)0x0) {
               LOCK();
               plVar1 = &(local_res18[0].m_ptr)->_padding_;
@@ -120,31 +120,31 @@ dwRecordEventInternal
           else {
             Com_Printf(0x19,
                        "Error occurred when uploading title data: dwGetOnlineUserID() == NULL\n");
-            uVar8 = 0;
+            uVar6 = 0;
           }
         }
         else {
           Com_Printf(0x19,"Services aren\'t ready yet.\n");
-          uVar8 = 0;
+          uVar6 = 0;
         }
       }
       else {
         Com_Printf(0x19,"Warning: An error occurred when uploading title data: NOT CONNECTED.\n");
-        uVar8 = 0;
+        uVar6 = 0;
       }
       bdEventInfo::~bdEventInfo((bdEventInfo *)&stack0xffffffffffffffd0);
       bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
-      return uVar8;
+      return uVar6;
     }
-    pcVar5 = 
+    fmt = 
     "%s\n\tEvent type is out of bounds. Either add a new RecordEventType or use an existing RecordEventType."
     ;
-    pcVar9 = "(eventType < DW_EVENT_MAX_EVENT)";
-    iVar7 = 0x38;
+    expr = "(eventType < DW_EVENT_MAX_EVENT)";
+    line = 0x38;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",iVar7,
-                     ASSERT_TYPE_ASSERT,pcVar9,pcVar5);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -153,22 +153,22 @@ dwRecordEventInternal
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-dwRecordEvent(overlappedTask *param_1,uchar *param_2,int param_3,DWRecordEventType param_4,
-             bdEventLogID *param_5)
+dwRecordEvent(overlappedTask *task,uchar *buff,int buffSize,DWRecordEventType eventType,
+             bdEventLogID *matchID)
 
 {
   int iVar1;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
   iVar1 = dwRecordEventInternal
-                    ((uint)param_1->controllerIndex,&(param_1->u).remoteTask,param_2,param_3,param_4
-                     ,param_5);
+                    ((uint)task->controllerIndex,&(task->u).remoteTask,buff,buffSize,eventType,
+                     matchID);
   if (iVar1 == 0) {
-    TaskManager_ClearTask(param_1);
+    TaskManager_ClearTask(task);
   }
   return iVar1;
 }
@@ -179,15 +179,15 @@ dwRecordEvent(overlappedTask *param_1,uchar *param_2,int param_3,DWRecordEventTy
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-dwRecordEvent(TaskCreateRequest *param_1,uchar *param_2,int param_3,DWRecordEventType param_4,
-             bdEventLogID *param_5)
+dwRecordEvent(TaskCreateRequest *request,uchar *buff,int buffSize,DWRecordEventType eventType,
+             bdEventLogID *matchID)
 
 {
   int iVar1;
   
   iVar1 = dwRecordEventInternal
-                    (param_1->m_controllerIndex,&param_1->m_remoteDemonwareTask,param_2,param_3,
-                     param_4,param_5);
+                    (request->m_controllerIndex,&request->m_remoteDemonwareTask,buff,buffSize,
+                     eventType,matchID);
   return iVar1;
 }
 
@@ -196,8 +196,7 @@ dwRecordEvent(TaskCreateRequest *param_1,uchar *param_2,int param_3,DWRecordEven
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl
-dwRecordStringEvent(overlappedTask *param_1,char *param_2,DWRecordStringEventType param_3)
+int __cdecl dwRecordStringEvent(overlappedTask *task,char *str,DWRecordStringEventType category)
 
 {
   longlong *plVar1;
@@ -213,17 +212,17 @@ dwRecordStringEvent(overlappedTask *param_1,char *param_2,DWRecordStringEventTyp
   undefined1 local_30 [24];
   
   bdEventInfo::bdEventInfo((bdEventInfo *)local_68);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (0x10 < param_3 - DW_STRING_EVENT_LSP_LOG) {
+  if (0x10 < category - DW_STRING_EVENT_LSP_LOG) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x83,
                        ASSERT_TYPE_ASSERT,
@@ -232,38 +231,38 @@ dwRecordStringEvent(overlappedTask *param_1,char *param_2,DWRecordStringEventTyp
                        "%s\n\tEvent type is out of bounds. Either add a new DWRecordStringEventType or use an existing DWRecordStringEventType."
                       );
   }
-  DVar3 = dwGetLogOnStatus((uint)param_1->controllerIndex);
+  DVar3 = dwGetLogOnStatus((uint)task->controllerIndex);
   if (DVar3 == DW_LIVE_CONNECTED) {
     pDVar4 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(pDVar4,(uint)param_1->controllerIndex);
+    bVar2 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
     if (bVar2) {
-      bVar2 = dwGetOnlineUserID((uint)param_1->controllerIndex,&local_res10);
+      bVar2 = dwGetOnlineUserID((uint)task->controllerIndex,&local_res10);
       if (bVar2) {
         local_68[0x20] = false;
         lVar5 = -1;
         do {
           lVar5 = lVar5 + 1;
-        } while (param_2[lVar5] != '\0');
+        } while (str[lVar5] != '\0');
         local_68._40_4_ = (int)lVar5 + 1;
-        local_68._36_4_ = param_3;
-        local_68._48_8_ = param_2;
+        local_68._36_4_ = category;
+        local_68._48_8_ = str;
         pDVar4 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetEventLog(pDVar4,(uint)param_1->controllerIndex);
+        this = DWServicesAccess::GetEventLog(pDVar4,(uint)task->controllerIndex);
         DWEventLog::recordEventsMixed
                   (this,(bdEventInfo *)&local_res8,(uint)local_68,(bdEventLogID *)0x1);
         if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-          TaskManager_ClearTask(param_1);
+          TaskManager_ClearTask(task);
           lVar5 = -1;
           do {
             lVar5 = lVar5 + 1;
-          } while (param_2[lVar5] != '\0');
+          } while (str[lVar5] != '\0');
           Com_Printf(0x19,
                      "Error occurred when uploading data: recordEvent. str = %s ( size %d) == NULL\n"
                     );
           iVar6 = 0;
         }
         else {
-          bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,&local_res8);
+          bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,&local_res8);
           iVar6 = 1;
         }
         if (local_res8.m_ptr != (bdRemoteTask *)0x0) {
@@ -281,19 +280,19 @@ dwRecordStringEvent(overlappedTask *param_1,char *param_2,DWRecordStringEventTyp
         }
       }
       else {
-        TaskManager_ClearTask(param_1);
+        TaskManager_ClearTask(task);
         Com_Printf(0x19,"Error occurred when uploading title data: dwGetOnlineUserID() == NULL\n");
         iVar6 = 0;
       }
     }
     else {
-      TaskManager_ClearTask(param_1);
+      TaskManager_ClearTask(task);
       Com_Printf(0x19,"Services aren\'t ready yet.\n");
       iVar6 = 0;
     }
   }
   else {
-    TaskManager_ClearTask(param_1);
+    TaskManager_ClearTask(task);
     Com_Printf(0x19,"Warning: An error occurred when uploading title data: NOT CONNECTED.\n");
     iVar6 = 0;
   }
@@ -307,39 +306,39 @@ dwRecordStringEvent(overlappedTask *param_1,char *param_2,DWRecordStringEventTyp
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwRecordEventComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwRecordEventComplete(overlappedTask *task)
 
 {
   bdRemoteTask *pbVar1;
   bool bVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  taskCompleteResults tVar5;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  taskCompleteResults tVar3;
   DWServicesAccess *this;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(task->u.remoteTask)","%s");
   }
   this = DWServicesAccess::GetInstance();
-  bVar2 = DWServicesAccess::isReady(this,(uint)param_1->controllerIndex);
-  if ((bVar2) && (pbVar1 = (param_1->u).remoteTask.m_ptr, pbVar1 != (bdRemoteTask *)0x0)) {
-    bVar3 = (**(code **)(pbVar1->_padding_ + 8))();
-    if (bVar3 == BD_DONE) {
-      bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar4 != BD_NO_ERROR) {
-        tVar5 = dwRecordEventHandleTaskError(param_1,bVar4);
-        return tVar5;
+  bVar2 = DWServicesAccess::isReady(this,(uint)task->controllerIndex);
+  if ((bVar2) && (pbVar1 = (task->u).remoteTask.m_ptr, pbVar1 != (bdRemoteTask *)0x0)) {
+    taskStatus = (**(code **)(pbVar1->_padding_ + 8))();
+    if (taskStatus == BD_DONE) {
+      errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (errorCode != BD_NO_ERROR) {
+        tVar3 = dwRecordEventHandleTaskError(task,errorCode);
+        return tVar3;
       }
     }
-    tVar5 = dwTaskStatusConvert(bVar3,BD_NO_ERROR);
-    return tVar5;
+    tVar3 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
+    return tVar3;
   }
   Com_Printf(0x19,"Failed to retrieve bdTitleUtilities for record event complete.\n");
   return TASK_ERROR;
@@ -351,7 +350,7 @@ taskCompleteResults __cdecl dwRecordEventComplete(overlappedTask *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-dwSetTagsEventRecord(overlappedTask *param_1,bdTag *param_2,int param_3,bdEventLogID *param_4)
+dwSetTagsEventRecord(overlappedTask *task,bdTag *tags,int numTags,bdEventLogID *eventLogID)
 
 {
   return 0;
@@ -362,39 +361,39 @@ dwSetTagsEventRecord(overlappedTask *param_1,bdTag *param_2,int param_3,bdEventL
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwRecordEventSetTagsComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwRecordEventSetTagsComplete(overlappedTask *task)
 
 {
   bdRemoteTask *pbVar1;
   bool bVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  taskCompleteResults tVar5;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  taskCompleteResults tVar3;
   DWServicesAccess *this;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(task->u.remoteTask)","%s");
   }
   this = DWServicesAccess::GetInstance();
-  bVar2 = DWServicesAccess::isReady(this,(uint)param_1->controllerIndex);
-  if ((bVar2) && (pbVar1 = (param_1->u).remoteTask.m_ptr, pbVar1 != (bdRemoteTask *)0x0)) {
-    bVar3 = (**(code **)(pbVar1->_padding_ + 8))();
-    if (bVar3 == BD_DONE) {
-      bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar4 != BD_NO_ERROR) {
-        tVar5 = dwRecordEventHandleTaskError(param_1,bVar4);
-        return tVar5;
+  bVar2 = DWServicesAccess::isReady(this,(uint)task->controllerIndex);
+  if ((bVar2) && (pbVar1 = (task->u).remoteTask.m_ptr, pbVar1 != (bdRemoteTask *)0x0)) {
+    taskStatus = (**(code **)(pbVar1->_padding_ + 8))();
+    if (taskStatus == BD_DONE) {
+      errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (errorCode != BD_NO_ERROR) {
+        tVar3 = dwRecordEventHandleTaskError(task,errorCode);
+        return tVar3;
       }
     }
-    tVar5 = dwTaskStatusConvert(bVar3,BD_NO_ERROR);
-    return tVar5;
+    tVar3 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
+    return tVar3;
   }
   Com_Printf(0x19,"Failed to retrieve lobby service for set tags complete.\n");
   return TASK_ERROR;
@@ -405,7 +404,7 @@ taskCompleteResults __cdecl dwRecordEventSetTagsComplete(overlappedTask *param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwRecordEventBatchFF(bdEventInfo *param_1,uint param_2)
+int __cdecl dwRecordEventBatchFF(bdEventInfo *events,uint numEvents)
 
 {
   int *piVar1;
@@ -418,13 +417,13 @@ int __cdecl dwRecordEventBatchFF(bdEventInfo *param_1,uint param_2)
   ulonglong uVar7;
   undefined8 *local_res18;
   
-  uVar7 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar7 = (ulonglong)numEvents;
+  if (numEvents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(numEvents > 0)","%s");
   }
-  puVar6 = &param_1->m_category;
+  puVar6 = &events->m_category;
   do {
     if (0x233a < *puVar6 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -446,7 +445,7 @@ int __cdecl dwRecordEventBatchFF(bdEventInfo *param_1,uint param_2)
     pDVar5 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetEventLog(pDVar5,iVar3);
     DWEventLog::recordEventsMixed
-              (this,(bdEventInfo *)&local_res18,(uint)param_1,(bdEventLogID *)(ulonglong)param_2);
+              (this,(bdEventInfo *)&local_res18,(uint)events,(bdEventLogID *)(ulonglong)numEvents);
     bVar2 = local_res18 != (undefined8 *)0x0;
     if (!bVar2) {
       Com_Printf(0x19,"Error occurred when uploading data: recordEventsMixed numEvents %d\n");
@@ -475,7 +474,7 @@ int __cdecl dwRecordEventBatchFF(bdEventInfo *param_1,uint param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwRecordEventFF(uchar *param_1,int param_2,DWRecordEventType param_3)
+int __cdecl dwRecordEventFF(uchar *buff,int buffSize,DWRecordEventType eventType)
 
 {
   int *piVar1;
@@ -489,21 +488,21 @@ int __cdecl dwRecordEventFF(uchar *param_1,int param_2,DWRecordEventType param_3
   undefined1 local_20 [24];
   
   bdEventInfo::bdEventInfo((bdEventInfo *)local_58);
-  if (param_1 == (uchar *)0x0) {
+  if (buff == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(buff)","%s");
   }
-  if (param_3 + ~DW_EVENT_UNKNOWN < 0x233b) {
+  if (eventType + ~DW_EVENT_UNKNOWN < 0x233b) {
     pDVar4 = DWServicesAccess::GetInstance();
     iVar3 = DWServicesAccess::getFirstAvailableIndex(pDVar4);
     pDVar4 = DWServicesAccess::GetInstance();
     bVar2 = DWServicesAccess::isReady(pDVar4,iVar3);
     if (bVar2) {
       local_58[0x20] = true;
-      local_58._36_4_ = param_3;
-      local_58._40_4_ = param_2;
-      local_58._48_8_ = param_1;
+      local_58._36_4_ = eventType;
+      local_58._40_4_ = buffSize;
+      local_58._48_8_ = buff;
       pDVar4 = DWServicesAccess::GetInstance();
       this = DWServicesAccess::GetEventLog(pDVar4,iVar3);
       DWEventLog::recordEventsMixed
@@ -550,7 +549,7 @@ int __cdecl dwRecordEventFF(uchar *param_1,int param_2,DWRecordEventType param_3
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwRecordStringEventFF(char *param_1,DWRecordStringEventType param_2)
+int __cdecl dwRecordStringEventFF(char *str,DWRecordStringEventType category)
 
 {
   int *piVar1;
@@ -565,12 +564,12 @@ int __cdecl dwRecordStringEventFF(char *param_1,DWRecordStringEventType param_2)
   undefined1 local_20 [24];
   
   bdEventInfo::bdEventInfo((bdEventInfo *)local_58);
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (0x10 < param_2 - DW_STRING_EVENT_LSP_LOG) {
+  if (0x10 < category - DW_STRING_EVENT_LSP_LOG) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwrecordevent.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,
@@ -588,10 +587,10 @@ int __cdecl dwRecordStringEventFF(char *param_1,DWRecordStringEventType param_2)
     lVar6 = -1;
     do {
       lVar6 = lVar6 + 1;
-    } while (param_1[lVar6] != '\0');
+    } while (str[lVar6] != '\0');
     local_58._40_4_ = (int)lVar6 + 1;
-    local_58._36_4_ = param_2;
-    local_58._48_8_ = param_1;
+    local_58._36_4_ = category;
+    local_58._48_8_ = str;
     pDVar5 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetEventLog(pDVar5,iVar4);
     DWEventLog::recordEventsMixed
@@ -600,7 +599,7 @@ int __cdecl dwRecordStringEventFF(char *param_1,DWRecordStringEventType param_2)
       lVar6 = -1;
       do {
         lVar6 = lVar6 + 1;
-      } while (param_1[lVar6] != '\0');
+      } while (str[lVar6] != '\0');
       Com_Printf(0x19,
                  "Error occurred when uploading data: recordEvent. str = %s ( size %d) == NULL\n");
       iVar4 = 0;

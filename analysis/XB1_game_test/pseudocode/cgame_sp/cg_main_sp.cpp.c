@@ -23,7 +23,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 CgPredictedEntitySystemSP * __thiscall
 CgPredictedEntitySystemSP::CgPredictedEntitySystemSP
-          (CgPredictedEntitySystemSP *this,LocalClientNum_t param_1)
+          (CgPredictedEntitySystemSP *this,LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -31,7 +31,7 @@ CgPredictedEntitySystemSP::CgPredictedEntitySystemSP
   
   BgPredictedEntitySystem::BgPredictedEntitySystem((BgPredictedEntitySystem *)this);
   *(undefined ***)this = &CgPredictedEntitySystem::_vftable_;
-  *(LocalClientNum_t *)&this->field_0x10 = param_1;
+  *(LocalClientNum_t *)&this->field_0x10 = localClientNum;
   *(undefined4 *)&this->field_0x14 = 0;
   this_00 = (CgPredictedEntity *)&this->field_0x18;
   lVar1 = 0x20;
@@ -53,13 +53,14 @@ CgPredictedEntitySystemSP::CgPredictedEntitySystemSP
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgTargetAssist::AllocateInstanceCommon<CgTargetAssistSP>(HunkUser *param_1,int param_2)
+void __cdecl
+CgTargetAssist::AllocateInstanceCommon<CgTargetAssistSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgTargetAssistSP *this;
   CgTargetAssistSP *pCVar1;
   CgTargetAssist **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -68,12 +69,13 @@ void __cdecl CgTargetAssist::AllocateInstanceCommon<CgTargetAssistSP>(HunkUser *
                        "%s\n\tTrying to allocate the target assist system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x338,8,"CgTargetAssist::AllocateInstanceCommon");
-    memset(this,0,(longlong)param_2 * 0x338);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients * 0x338,8,
+                      "CgTargetAssist::AllocateInstanceCommon");
+    memset(this,0,(longlong)maxLocalClients * 0x338);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_instances;
       do {
         if (*ppCVar2 != (CgTargetAssist *)0x0) {
@@ -81,15 +83,15 @@ void __cdecl CgTargetAssist::AllocateInstanceCommon<CgTargetAssistSP>(HunkUser *
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.h",0x6c,
                              ASSERT_TYPE_ASSERT,"(!ms_instances[localClientIndex])","%s");
         }
-        pCVar1 = CgTargetAssistSP::CgTargetAssistSP(this,LVar3);
+        pCVar1 = CgTargetAssistSP::CgTargetAssistSP(this,localClientNum);
         *ppCVar2 = (CgTargetAssist *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -164,13 +166,13 @@ void __cdecl CgTargetAssist::FreeInstanceCommon<CgTargetAssistSP>(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgStatic::AllocateGameStaticsCommon<CgStaticSP>(HunkUser *param_1,int param_2)
+void __cdecl CgStatic::AllocateGameStaticsCommon<CgStaticSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgStaticSP *this;
   CgStaticSP *pCVar1;
   CgStatic **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -179,11 +181,12 @@ void __cdecl CgStatic::AllocateGameStaticsCommon<CgStaticSP>(HunkUser *param_1,i
                        "%s\n\tTrying to allocate the game statics but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x4c70,8,"CgStatic::AllocateGameStaticsCommon");
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients * 0x4c70,8,
+                      "CgStatic::AllocateGameStaticsCommon");
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_cgameStaticsArray;
       do {
         if (*ppCVar2 != (CgStatic *)0x0) {
@@ -191,15 +194,15 @@ void __cdecl CgStatic::AllocateGameStaticsCommon<CgStaticSP>(HunkUser *param_1,i
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x91,
                              ASSERT_TYPE_ASSERT,"(!ms_cgameStaticsArray[localClientIndex])","%s");
         }
-        pCVar1 = CgStaticSP::CgStaticSP(this,LVar3);
+        pCVar1 = CgStaticSP::CgStaticSP(this,localClientNum);
         *ppCVar2 = (CgStatic *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -339,103 +342,103 @@ void __cdecl CG_MainSP_RegisterDvars(void)
   GameModeType GVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
+  uint flags;
+  float fVar5;
+  undefined1 auVar6 [64];
+  float fVar7;
+  undefined1 auVar8 [64];
+  float value;
   undefined1 auVar9 [64];
-  float fVar10;
+  float min;
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  float min_00;
+  float max;
+  float min_01;
   
-  fVar8 = 10000.0;
-  fVar10 = 8.0;
-  fVar12 = 0.01;
+  fVar7 = 10000.0;
+  value = 8.0;
+  min = 0.01;
   DVARFLT_vehHudReticlePipOnAStickCenterCircle =
        Dvar_RegisterFloat("LORMOTSKST",8.0,0.01,10000.0,0,
                           "The diameter of the small, center circle in the pip-on-a-stick reticle");
   DVARFLT_vehHudReticlePipOnAStickMovingCircle =
-       Dvar_RegisterFloat("MLMNLMLS",32.0,fVar12,fVar8,0,
+       Dvar_RegisterFloat("MLMNLMLS",32.0,min,fVar7,0,
                           "The diameter of the large, moving circle in the pip-on-a-stick reticle");
-  fVar6 = -10000.0;
+  fVar5 = -10000.0;
   DVARFLT_vehHudReticlePipOnAStickCenterCircleBuffer =
-       Dvar_RegisterFloat("LQNMPQRNST",0.25,-10000.0,fVar8,0,
+       Dvar_RegisterFloat("LQNMPQRNST",0.25,-10000.0,fVar7,0,
                           "Tweaks how close the stick is drawn to the center circle.  Positive numbers makes the line longer."
                          );
   DVARFLT_vehHudReticlePipOnAStickMovingCircleBuffer =
-       Dvar_RegisterFloat("LMRMSTTOOQ",1.0,fVar6,fVar8,0,
+       Dvar_RegisterFloat("LMRMSTTOOQ",1.0,fVar5,fVar7,0,
                           "Tweaks how close the stick is drawn to the moving circle.  Positive numbers makes the line longer."
                          );
   DVARFLT_vehHudLineWidth =
-       Dvar_RegisterFloat("NRTNMNQORP",fVar10,fVar12,fVar8,0,
+       Dvar_RegisterFloat("NRTNMNQORP",value,min,fVar7,0,
                           "The width of the line used by code to draw elements on the vehicle HUD");
   DVARBOOL_vehHudDrawPipOnStickWhenFreelooking =
        Dvar_RegisterBool("NSTTRPLOLS",true,0,
                          "Set to 0 to not draw the pip-on-a-stick reticle when the player is freelooking"
                         );
   DVARFLT_vehHudTargetSize =
-       Dvar_RegisterFloat("RKMOQPKSR",30.0,fVar12,fVar8,0x40,
+       Dvar_RegisterFloat("RKMOQPKSR",30.0,min,fVar7,0x40,
                           "The width of the enemy target indicator on the hud.");
-  fVar17 = 0.0;
+  min_01 = 0.0;
   DVARFLT_vehHudTargetScreenEdgeClampBufferLeft =
-       Dvar_RegisterFloat("MTKMSQSRQP",0.0,fVar6,fVar8,0x40,
+       Dvar_RegisterFloat("MTKMSQSRQP",0.0,fVar5,fVar7,0x40,
                           "The distance from the edge of the screen at which the enemy targets clamp."
                          );
   DVARFLT_vehHudTargetScreenEdgeClampBufferRight =
-       Dvar_RegisterFloat("MKRMTTNMOM",0.0,fVar6,fVar8,0x40,
+       Dvar_RegisterFloat("MKRMTTNMOM",0.0,fVar5,fVar7,0x40,
                           "The distance from the edge of the screen at which the enemy targets clamp."
                          );
   DVARFLT_vehHudTargetScreenEdgeClampBufferTop =
-       Dvar_RegisterFloat("NRKNPNNORN",0.0,fVar6,fVar8,0x40,
+       Dvar_RegisterFloat("NRKNPNNORN",0.0,fVar5,fVar7,0x40,
                           "The distance from the edge of the screen at which the enemy targets clamp."
                          );
   DVARFLT_vehHudTargetScreenEdgeClampBufferBottom =
-       Dvar_RegisterFloat("MQRSSLSOOP",0.0,fVar6,fVar8,0x40,
+       Dvar_RegisterFloat("MQRSSLSOOP",0.0,fVar5,fVar7,0x40,
                           "The distance from the edge of the screen at which the enemy targets clamp."
                          );
-  fVar6 = 1e+06;
+  fVar5 = 1e+06;
   DVARFLT_vehHudReticleBouncingDiamondSize =
        Dvar_RegisterFloat("LKPRKLKMLP",24.0,0.0,1e+06,0x40,"The size of the bouncing diamond quad.")
   ;
   DVARFLT_vehHudReticleBouncingRadius =
-       Dvar_RegisterFloat("MTSOQQPQQ",80.0,0.0,fVar6,0x40,
+       Dvar_RegisterFloat("MTSOQQPQQ",80.0,0.0,fVar5,0x40,
                           "The radius of the circle in which the diamond bounces.");
   DVARFLT_vehHudReticleBouncingSpeed =
-       Dvar_RegisterFloat("QPNMNRMOL",300.0,0.0,fVar6,0x40,
+       Dvar_RegisterFloat("QPNMNRMOL",300.0,0.0,fVar5,0x40,
                           "The rate at which the bouncing diamond moves");
   DVARINT_cg_followEnt =
        Dvar_RegisterInt("MRTMQLSTLM",-1,-1,0x7ff,4,"Entity number to follow when in cg_ufo");
-  fVar16 = 100.0;
-  fVar15 = -100.0;
+  max = 100.0;
+  min_00 = -100.0;
   DVARFLT_cg_helmetViewSwayRate =
        Dvar_RegisterFloat("NLNPSMOMRM",-0.1,-100.0,100.0,0x40,
                           "Rate that player-driven camera angle movement influences helmet movement.  Low values will lag behind view changes; high values will lead."
                          );
   DVARFLT_cg_helmetAnimSwayRate =
-       Dvar_RegisterFloat("LQKMLQTQOM",-0.2,fVar15,fVar16,0x40,
+       Dvar_RegisterFloat("LQKMLQTQOM",-0.2,min_00,max,0x40,
                           "Rate that animation-driven camera angle movement influences helmet movement.  Low values will lag behind view changes; high values will lead."
                          );
-  fVar6 = 360.0;
+  fVar5 = 360.0;
   DVARVEC3_cg_helmetMaxOffsetFromView =
-       Dvar_RegisterVec3("MPMNSLPMQL",4.5,4.5,2.0,fVar17,360.0,0x40,
+       Dvar_RegisterVec3("MPMNSLPMQL",4.5,4.5,2.0,min_01,360.0,0x40,
                          "Maximum angle that helmet can be offset from player view.  Degrees in Pitch, Yaw, and Roll."
                         );
-  fVar8 = 3.4028235e+38;
+  fVar7 = 3.4028235e+38;
   DVARFLT_cg_helmetMaxLinearVelocityInfluence =
        Dvar_RegisterFloat("MNKOOOPMMO",40.0,0.0,3.4028235e+38,0x40,
                           "Maximum player view linear velocity that will be converted to angular helmet motion.  Inches per second."
                          );
   DVARVEC3_cg_helmetLinearVelocityToAngleRate =
-       Dvar_RegisterVec3("TSTLRLKQL",0.3,0.3,0.5,fVar17,fVar6,0x40,
+       Dvar_RegisterVec3("TSTLRLKQL",0.3,0.3,0.5,min_01,fVar5,0x40,
                          "Rate that angular motion is applied to the helmet given a linear velocity.  (Degrees rotation) per (Inches per second in player X, Y, and Z)."
                         );
   DVARFLT_compassObjectiveNearbyDist =
-       Dvar_RegisterFloat("LNQRKQQMNT",fVar10,fVar12,fVar8,0x40,
+       Dvar_RegisterFloat("LNQRKQQMNT",value,min,fVar7,0x40,
                           "When an objective is closer than this distance (in meters), an \"Objective Nearby\" type of indicator is shown."
                          );
   uVar4 = 0x40;
@@ -443,7 +446,7 @@ void __cdecl CG_MainSP_RegisterDvars(void)
        Dvar_RegisterFloat("LMPKLRQRSR",-70.0,-3.4028235e+38,0.0,0x40,
                           "The minimum height that an objective is considered to be on this level");
   DVARFLT_compassObjectiveMaxHeight =
-       Dvar_RegisterFloat("NNLTKTLORR",70.0,0.0,fVar8,0x40,
+       Dvar_RegisterFloat("NNLTKTLORR",70.0,0.0,fVar7,0x40,
                           "The maximum height that an objective is considered to be on this level");
   DVARBOOL_compassObjectiveDrawLines =
        Dvar_RegisterBool("LRRTMKQONT",true,0,
@@ -453,7 +456,7 @@ void __cdecl CG_MainSP_RegisterDvars(void)
        Dvar_RegisterInt("LQPOKPQKMT",10,0,0x14,0,"The number of rings when a new objective appears")
   ;
   DVARFLT_compassObjectiveRingSize =
-       Dvar_RegisterFloat("OKSQQKQPKT",80.0,0.0,fVar8,0,
+       Dvar_RegisterFloat("OKSQQKQPKT",80.0,0.0,fVar7,0,
                           "The maximum objective ring sige when a new objective appears on the compass"
                          );
   DVARINT_compassObjectiveRingTime =
@@ -475,16 +478,16 @@ void __cdecl CG_MainSP_RegisterDvars(void)
        Dvar_RegisterInt("NRQNQOQKTL",0x154,100,0x280,0,
                         "The amount of on-screen length to wrap an objective in wide-screen mode");
   DVARFLT_objectiveAlpha =
-       Dvar_RegisterFloat("OLMSOMTOTO",0.6,0.0,fVar8,0x44,"Alpha value for objective waypoints.");
+       Dvar_RegisterFloat("OLMSOMTOTO",0.6,0.0,fVar7,0x44,"Alpha value for objective waypoints.");
   DVARBOOL_objectiveAlphaEnabled =
        Dvar_RegisterBool("MSSTMRNSN",false,0x40,"When true, dvar \"objectiveAlpha\" takes effect.");
   DVARFLT_objectiveArrowWidth =
-       Dvar_RegisterFloat("NNQRNQTMT",32.0,1.1754944e-38,fVar8,0x40,
+       Dvar_RegisterFloat("NNQRNQTMT",32.0,1.1754944e-38,fVar7,0x40,
                           "Width of the objective pointer.");
   DVARFLT_objectiveArrowHeight =
-       Dvar_RegisterFloat("PQLOTTTOS",16.0,1.1754944e-38,fVar8,0x40,
+       Dvar_RegisterFloat("PQLOTTTOS",16.0,1.1754944e-38,fVar7,0x40,
                           "Height of the objective pointer.");
-  auVar9 = ZEXT464(0x3f800000);
+  auVar8 = ZEXT464(0x3f800000);
   DVARCLR_objectiveColor =
        Dvar_RegisterColor("LNTQQRRQTP",1.0,1.0,1.0,1.0,0x40,
                           "Color of the objective pointer and text.");
@@ -517,17 +520,17 @@ void __cdecl CG_MainSP_RegisterDvars(void)
     uVar3 = 0x14;
   }
   GVar2 = Com_GameMode_GetActiveGameMode();
-  auVar14 = ZEXT464(0x43200000);
-  auVar13 = ZEXT464(0x42dc0000);
+  auVar11 = ZEXT464(0x43200000);
+  auVar10 = ZEXT464(0x42dc0000);
   auVar1 = vpcmpeqd_avx(ZEXT116(GVar2),ZEXT416(1));
-  auVar1 = vblendvps_avx(auVar13._0_16_,auVar14._0_16_,auVar1);
-  auVar7 = ZEXT1664(auVar1);
+  auVar1 = vblendvps_avx(auVar10._0_16_,auVar11._0_16_,auVar1);
+  auVar6 = ZEXT1664(auVar1);
   GVar2 = Com_GameMode_GetActiveGameMode();
-  auVar11 = ZEXT464(0x3f1745d1);
+  auVar9 = ZEXT464(0x3f1745d1);
   auVar1 = vpcmpeqd_avx(ZEXT116(GVar2),ZEXT416(1));
-  auVar1 = vblendvps_avx(auVar11._0_16_,auVar9._0_16_,auVar1);
+  auVar1 = vblendvps_avx(auVar9._0_16_,auVar8._0_16_,auVar1);
   DVARFLT_cg_fov =
-       Dvar_RegisterFloat("QTSPTNLOL",65.0,auVar1._0_4_,auVar7._0_4_,uVar3,
+       Dvar_RegisterFloat("QTSPTNLOL",65.0,auVar1._0_4_,auVar6._0_4_,uVar3,
                           "The field of view angle in degrees");
   GVar2 = Com_GameMode_GetActiveGameMode();
   uVar3 = 0x44;
@@ -536,14 +539,14 @@ void __cdecl CG_MainSP_RegisterDvars(void)
   }
   GVar2 = Com_GameMode_GetActiveGameMode();
   auVar1 = vpcmpeqd_avx(ZEXT116(GVar2),ZEXT416(1));
-  auVar1 = vblendvps_avx(auVar13._0_16_,auVar14._0_16_,auVar1);
-  auVar7 = ZEXT1664(auVar1);
+  auVar1 = vblendvps_avx(auVar10._0_16_,auVar11._0_16_,auVar1);
+  auVar6 = ZEXT1664(auVar1);
   GVar2 = Com_GameMode_GetActiveGameMode();
   auVar1 = vpcmpeqd_avx(ZEXT116(GVar2),ZEXT416(1));
-  auVar13 = ZEXT1664(auVar9._0_16_);
-  auVar1 = vblendvps_avx(auVar11._0_16_,auVar9._0_16_,auVar1);
+  auVar10 = ZEXT1664(auVar8._0_16_);
+  auVar1 = vblendvps_avx(auVar9._0_16_,auVar8._0_16_,auVar1);
   DVARFLT_cg_fov1 =
-       Dvar_RegisterFloat("LQSSPMSRQK",65.0,auVar1._0_4_,auVar7._0_4_,uVar3,
+       Dvar_RegisterFloat("LQSSPMSRQK",65.0,auVar1._0_4_,auVar6._0_4_,uVar3,
                           "The field of view angle in degrees for the second local client");
   GVar2 = Com_GameMode_GetActiveGameMode();
   uVar3 = uVar4;
@@ -551,7 +554,7 @@ void __cdecl CG_MainSP_RegisterDvars(void)
     uVar3 = 0x14;
   }
   DVARFLT_cg_fovScale =
-       Dvar_RegisterFloat("NSSLSNKPN",auVar13._0_4_,0.2,2.0,uVar3,
+       Dvar_RegisterFloat("NSSLSNKPN",auVar10._0_4_,0.2,2.0,uVar3,
                           "Scale applied to the field of view");
   GVar2 = Com_GameMode_GetActiveGameMode();
   if (GVar2 != SP) {
@@ -568,14 +571,14 @@ void __cdecl CG_MainSP_RegisterDvars(void)
   DVARBOOL_cg_drawCrosshairWhileSprinting =
        Dvar_RegisterBool("MKPOPRMKLL",true,4,"Draws the hip crosshairs while sprinting");
   GVar2 = Com_GameMode_GetActiveGameMode();
-  fVar6 = 0.0001;
+  fVar5 = 0.0001;
   uVar4 = 0x8c;
   uVar3 = 0x44;
   if (GVar2 != SP) {
     uVar3 = 0x8c;
   }
   DVARFLT_compassMaxRange =
-       Dvar_RegisterFloat("MKPRSSNNRO",1500.0,0.0001,fVar8,uVar3,
+       Dvar_RegisterFloat("MKPRSSNNRO",1500.0,0.0001,fVar7,uVar3,
                           "The maximum range from the player in world space that objects will be shown on the compass"
                          );
   GVar2 = Com_GameMode_GetActiveGameMode();
@@ -584,26 +587,26 @@ void __cdecl CG_MainSP_RegisterDvars(void)
     uVar3 = uVar4;
   }
   DVARFLT_compassExpandedMaxRange =
-       Dvar_RegisterFloat("MROTQQSMP",2500.0,fVar6,fVar8,uVar3,
+       Dvar_RegisterFloat("MROTQQSMP",2500.0,fVar5,fVar7,uVar3,
                           "The maximum range from the player in world space that objects will be shown on the compass when they have the EXPANDED_MINIMAP perk"
                          );
   GVar2 = Com_GameMode_GetActiveGameMode();
-  uVar5 = 0x44;
+  flags = 0x44;
   uVar3 = 0x44;
   if (GVar2 != SP) {
     uVar3 = uVar4;
   }
   DVARFLT_compassExpandedMaxRangeBR =
-       Dvar_RegisterFloat("NQMONTLKNN",5000.0,fVar6,fVar8,uVar3,
+       Dvar_RegisterFloat("NQMONTLKNN",5000.0,fVar5,fVar7,uVar3,
                           "The maximum range from the player in world space that objects will be shown on the compass when they have the EXPANDED_MINIMAP perk in Battle Royale"
                          );
   GVar2 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar3 = flags;
   if (GVar2 != SP) {
     uVar3 = uVar4;
   }
   DVARVEC3_cg_defaultWindDir =
-       Dvar_RegisterVec3("NTMMTOLQMQ",auVar13._0_4_,0.0,0.0,-1.0,auVar13._0_4_,uVar3,
+       Dvar_RegisterVec3("NTMMTOLQMQ",auVar10._0_4_,0.0,0.0,-1.0,auVar10._0_4_,uVar3,
                          "IMPORTANT: Only applies in levels that do not have global wind.  Will be deprecated shortly."
                         );
   GVar2 = Com_GameMode_GetActiveGameMode();
@@ -613,39 +616,38 @@ void __cdecl CG_MainSP_RegisterDvars(void)
     uVar3 = 0x8c;
   }
   DVARFLT_cg_defaultWindStrength =
-       Dvar_RegisterFloat("NQTLPTNSSO",auVar13._0_4_,0.0,600.0,uVar3,
+       Dvar_RegisterFloat("NQTLPTNSSO",auVar10._0_4_,0.0,600.0,uVar3,
                           "IMPORTANT: Only applies in levels that do not have global wind.  Will be deprecated shortly. Scale of the global wind direction (inches/sec)"
                          );
   GVar2 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar3 = flags;
   if (GVar2 != SP) {
     uVar3 = uVar4;
   }
   DVARFLT_cg_defaultWindAreaScale =
-       Dvar_RegisterFloat("LQLSPQOPKM",50.0,fVar15,fVar16,uVar3,"Scales distribution of wind motion"
-                         );
+       Dvar_RegisterFloat("LQLSPQOPKM",50.0,min_00,max,uVar3,"Scales distribution of wind motion");
   GVar2 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar3 = flags;
   if (GVar2 != SP) {
     uVar3 = uVar4;
   }
   DVARFLT_cg_defaultWindAmplitudeScale =
-       Dvar_RegisterFloat("MQPQKNPQOK",auVar13._0_4_,fVar15,fVar16,uVar3,
+       Dvar_RegisterFloat("MQPQKNPQOK",auVar10._0_4_,min_00,max,uVar3,
                           "Scales amplitude of wind wave motion");
   GVar2 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar3 = flags;
   if (GVar2 != SP) {
     uVar3 = uVar4;
   }
   DVARFLT_cg_defaultWindFrequencyScale =
-       Dvar_RegisterFloat("MRNRKKOPLN",auVar13._0_4_,fVar15,fVar16,uVar3,
+       Dvar_RegisterFloat("MRNRKKOPLN",auVar10._0_4_,min_00,max,uVar3,
                           "Scales frequency of wind wave motion");
   GVar2 = Com_GameMode_GetActiveGameMode();
   if (GVar2 != SP) {
-    uVar5 = 0x8c;
+    flags = 0x8c;
   }
   DVARFLT_cg_defaultWindNoiseScale =
-       Dvar_RegisterFloat("OLSKLTPPMR",0.7,0.0,auVar13._0_4_,uVar5,
+       Dvar_RegisterFloat("OLSKLTPPMR",0.7,0.0,auVar10._0_4_,flags,
                           "Scales conic noise of wind wave motion");
   return;
 }
@@ -822,7 +824,8 @@ void __cdecl CG_MainSP_DeRegisterDvars(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int param_3,int param_4)
+void __cdecl
+CG_MainSP_AllocateClientMemory(HunkUser *hunkUser,int maxLocalClients,int maxClients,int maxAgents)
 
 {
   CgEntitySystem *pCVar1;
@@ -865,9 +868,9 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
   CgEntitySystem **ppCVar23;
   CgPredictedEntitySystem **ppCVar24;
   
-  uVar16 = (ulonglong)(uint)param_2;
-  ClConfigStrings::AllocateMemory<ClConfigStringsSP>(param_1);
-  CgDynamicMedia::AllocateMemory<CgDynamicMediaSP>(param_1);
+  uVar16 = (ulonglong)(uint)maxLocalClients;
+  ClConfigStrings::AllocateMemory<ClConfigStringsSP>(hunkUser);
+  CgDynamicMedia::AllocateMemory<CgDynamicMediaSP>(hunkUser);
   if (CgStatic::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x86,
@@ -876,7 +879,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                       );
   }
   LVar21 = LOCAL_CLIENT_0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x87,
                        ASSERT_TYPE_ASSERT,
@@ -885,8 +888,9 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
     ;
   }
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)param_2 * 0x4c70,8,"CgStatic::AllocateGameStaticsCommon");
-  if (0 < param_2) {
+                   (hunkUser,(longlong)maxLocalClients * 0x4c70,8,
+                    "CgStatic::AllocateGameStaticsCommon");
+  if (0 < maxLocalClients) {
     ppCVar7 = CgStatic::ms_cgameStaticsArray;
     LVar17 = LVar21;
     do {
@@ -900,12 +904,12 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       this = this + 1;
       ppCVar7 = ppCVar7 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgStatic::ms_allocatedType = SP;
-  CgStatic::ms_allocatedCount = param_2;
-  CgGlobalsSP::AllocateLocalClientGlobals(param_1,param_2);
-  CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(param_1,param_2);
+  CgStatic::ms_allocatedCount = maxLocalClients;
+  CgGlobalsSP::AllocateLocalClientGlobals(hunkUser,maxLocalClients);
+  CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(hunkUser,maxLocalClients);
   if (CgWeaponSystem::ms_allocatedType != WEAPONS_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x22a,
@@ -913,7 +917,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the weapon system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x22b,
                        ASSERT_TYPE_ASSERT,
@@ -922,10 +926,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
     ;
   }
   _Dst = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)param_2 * 0x15e0,8,
+                   (hunkUser,(longlong)maxLocalClients * 0x15e0,8,
                     "CgWeaponSystem::AllocateWeaponSystemCommon");
-  memset(_Dst,0,(longlong)param_2 * 0x15e0);
-  if (0 < param_2) {
+  memset(_Dst,0,(longlong)maxLocalClients * 0x15e0);
+  if (0 < maxLocalClients) {
     ppCVar8 = CgWeaponSystem::ms_weaponSystemArray;
     LVar17 = LVar21;
     do {
@@ -943,10 +947,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       _Dst = (CgWeaponSystem *)((longlong)_Dst[1].m_bulletDebugPoints + 0x2fc);
       ppCVar8 = ppCVar8 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgWeaponSystem::ms_allocatedType = WEAPONS_TYPE_SP;
-  CgWeaponSystem::ms_allocatedCount = param_2;
+  CgWeaponSystem::ms_allocatedCount = maxLocalClients;
   if (CgEventSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event.h",0xf8,
@@ -954,7 +958,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the event system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_event.h",0xf9,
                        ASSERT_TYPE_ASSERT,
@@ -962,10 +966,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]")
     ;
   }
-  uVar22 = (longlong)param_2 << 4;
-  _Dst_00 = Mem_HunkUser_AllocInternal(param_1,uVar22,8,"CgEventSystem::AllocateEventSystemCommon");
+  uVar22 = (longlong)maxLocalClients << 4;
+  _Dst_00 = Mem_HunkUser_AllocInternal(hunkUser,uVar22,8,"CgEventSystem::AllocateEventSystemCommon")
+  ;
   memset(_Dst_00,0,uVar22);
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar18 = CgEventSystem::ms_eventSystemArray;
     LVar17 = LVar21;
     do {
@@ -980,10 +985,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       _Dst_00 = _Dst_00 + 1;
       ppCVar18 = ppCVar18 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgEventSystem::ms_allocatedType = SP;
-  CgEventSystem::ms_allocatedCount = param_2;
+  CgEventSystem::ms_allocatedCount = maxLocalClients;
   if (CgSoundSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xcb,
@@ -991,7 +996,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the sound system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xcc,
                        ASSERT_TYPE_ASSERT,
@@ -999,9 +1004,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]")
     ;
   }
-  _Dst_01 = Mem_HunkUser_AllocInternal(param_1,uVar22,8,"CgSoundSystem::AllocateSoundSystemCommon");
+  _Dst_01 = Mem_HunkUser_AllocInternal(hunkUser,uVar22,8,"CgSoundSystem::AllocateSoundSystemCommon")
+  ;
   memset(_Dst_01,0,uVar22);
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar19 = CgSoundSystem::ms_soundSystemArray;
     LVar17 = LVar21;
     do {
@@ -1016,10 +1022,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       _Dst_01 = _Dst_01 + 1;
       ppCVar19 = ppCVar19 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgSoundSystem::ms_allocatedType = SP;
-  CgSoundSystem::ms_allocatedCount = param_2;
+  CgSoundSystem::ms_allocatedCount = maxLocalClients;
   if (CgDrawSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw.h",200,
@@ -1027,7 +1033,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the draw system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw.h",0xc9,
                        ASSERT_TYPE_ASSERT,
@@ -1036,9 +1042,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
     ;
   }
   _Dst_02 = Mem_HunkUser_AllocInternal
-                      (param_1,(longlong)param_2 << 5,8,"CgDrawSystem::AllocateDrawSystemCommon");
-  memset(_Dst_02,0,(longlong)param_2 << 5);
-  if (0 < param_2) {
+                      (hunkUser,(longlong)maxLocalClients << 5,8,
+                       "CgDrawSystem::AllocateDrawSystemCommon");
+  memset(_Dst_02,0,(longlong)maxLocalClients << 5);
+  if (0 < maxLocalClients) {
     ppCVar9 = CgDrawSystem::ms_drawSystemArray;
     LVar17 = LVar21;
     do {
@@ -1053,10 +1060,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       _Dst_02 = _Dst_02 + 2;
       ppCVar9 = ppCVar9 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgDrawSystem::ms_allocatedType = SP;
-  CgDrawSystem::ms_allocatedCount = param_2;
+  CgDrawSystem::ms_allocatedCount = maxLocalClients;
   if (CgCompassSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",599,
@@ -1064,7 +1071,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the compass system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",600,
                        ASSERT_TYPE_ASSERT,
@@ -1072,11 +1079,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]")
     ;
   }
-  uVar22 = (longlong)param_2 * 0x1a38;
+  uVar22 = (longlong)maxLocalClients * 0x1a38;
   this_00 = Mem_HunkUser_AllocInternal
-                      (param_1,uVar22,8,"CgCompassSystem::AllocateCompassSystemCommon");
+                      (hunkUser,uVar22,8,"CgCompassSystem::AllocateCompassSystemCommon");
   memset(this_00,0,uVar22);
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar10 = CgCompassSystem::ms_compassSystemArray;
     LVar17 = LVar21;
     do {
@@ -1090,10 +1097,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       this_00 = this_00 + 1;
       ppCVar10 = ppCVar10 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgCompassSystem::ms_allocatedType = SP;
-  CgCompassSystem::ms_allocatedCount = param_2;
+  CgCompassSystem::ms_allocatedCount = maxLocalClients;
   if (CgEntitySystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x138,
@@ -1101,7 +1108,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "%s\n\tTrying to allocate the entity system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x139,
                        ASSERT_TYPE_ASSERT,
@@ -1109,11 +1116,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                        "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]")
     ;
   }
-  uVar22 = (longlong)param_2 * 0x20a760;
-  pvVar4 = Mem_HunkUser_AllocInternal(param_1,uVar22,8,"CgEntitySystem::AllocateEntitySystemCommon")
-  ;
+  uVar22 = (longlong)maxLocalClients * 0x20a760;
+  pvVar4 = Mem_HunkUser_AllocInternal
+                     (hunkUser,uVar22,8,"CgEntitySystem::AllocateEntitySystemCommon");
   memset(pvVar4,0,uVar22);
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar23 = CgEntitySystem::ms_entitySystemArray;
     pvVar4 = (void *)((longlong)pvVar4 + 0x182010);
     LVar17 = LVar21;
@@ -1140,13 +1147,13 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
       LVar17 = LVar17 + LOCAL_CLIENT_1;
       pvVar4 = (void *)((longlong)pvVar4 + 0x20a760);
       ppCVar23 = ppCVar23 + 1;
-    } while ((int)LVar17 < param_2);
+    } while ((int)LVar17 < maxLocalClients);
   }
   CgEntitySystem::ms_allocatedType = SP;
-  CgEntitySystem::ms_allocatedCount = param_2;
+  CgEntitySystem::ms_allocatedCount = maxLocalClients;
   CG_EntityWorkers_CreateRWLock_Physics();
   if (CgViewSystem::ms_allocatedType == NONE) {
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view.h",0x124,
                          ASSERT_TYPE_ASSERT,
@@ -1155,10 +1162,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                         );
     }
     _Dst_03 = Mem_HunkUser_AllocInternal
-                        (param_1,(longlong)param_2 * 0x68,8,"CgViewSystem::AllocateViewSystemCommon"
-                        );
-    memset(_Dst_03,0,(longlong)param_2 * 0x68);
-    if (0 < param_2) {
+                        (hunkUser,(longlong)maxLocalClients * 0x68,8,
+                         "CgViewSystem::AllocateViewSystemCommon");
+    memset(_Dst_03,0,(longlong)maxLocalClients * 0x68);
+    if (0 < maxLocalClients) {
       ppCVar11 = CgViewSystem::ms_viewSystemArray;
       LVar17 = LVar21;
       do {
@@ -1174,10 +1181,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
         LVar17 = LVar17 + LOCAL_CLIENT_1;
         _Dst_03 = _Dst_03 + 1;
         ppCVar11 = ppCVar11 + 1;
-      } while ((int)LVar17 < param_2);
+      } while ((int)LVar17 < maxLocalClients);
     }
     CgViewSystem::ms_allocatedType = SP;
-    CgViewSystem::ms_allocatedCount = param_2;
+    CgViewSystem::ms_allocatedCount = maxLocalClients;
     if (CgVehicleSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1ae,
@@ -1185,7 +1192,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                          "%s\n\tTrying to allocate the vehicle system but it has already been allocated. Allocated Type:%d\n"
                         );
     }
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1af,
                          ASSERT_TYPE_ASSERT,
@@ -1194,10 +1201,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                         );
     }
     this_01 = Mem_HunkUser_AllocInternal
-                        (param_1,(longlong)param_2 * 0x119518,8,
+                        (hunkUser,(longlong)maxLocalClients * 0x119518,8,
                          "CgVehicleSystem::AllocateVehicleSystemCommon");
-    memset(this_01,0,(longlong)param_2 * 0x119518);
-    if (0 < param_2) {
+    memset(this_01,0,(longlong)maxLocalClients * 0x119518);
+    if (0 < maxLocalClients) {
       ppCVar12 = CgVehicleSystem::ms_vehicleSystemArray;
       LVar17 = LVar21;
       do {
@@ -1211,13 +1218,13 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
         LVar17 = LVar17 + LOCAL_CLIENT_1;
         this_01 = this_01 + 1;
         ppCVar12 = ppCVar12 + 1;
-      } while ((int)LVar17 < param_2);
+      } while ((int)LVar17 < maxLocalClients);
     }
     CgVehicleSystem::ms_allocatedType = SP;
-    CgVehicleSystem::ms_allocatedCount = param_2;
-    CGMovingPlatformsSP::AllocateMovingPlatformSystem(param_1);
-    CgWeaponMap::Allocate(param_1,param_2);
-    CgAntiLagSP::Allocate(param_1,param_2);
+    CgVehicleSystem::ms_allocatedCount = maxLocalClients;
+    CGMovingPlatformsSP::AllocateMovingPlatformSystem(hunkUser);
+    CgWeaponMap::Allocate(hunkUser,maxLocalClients);
+    CgAntiLagSP::Allocate(hunkUser,maxLocalClients);
     if (CgTargetAssist::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.h",0x61,
@@ -1225,7 +1232,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                          "%s\n\tTrying to allocate the target assist system but it has already been allocated. Allocated Type:%d\n"
                         );
     }
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.h",0x62,
                          ASSERT_TYPE_ASSERT,
@@ -1233,10 +1240,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                          "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]"
                         );
     }
-    uVar22 = (longlong)param_2 * 0x338;
-    this_02 = Mem_HunkUser_AllocInternal(param_1,uVar22,8,"CgTargetAssist::AllocateInstanceCommon");
+    uVar22 = (longlong)maxLocalClients * 0x338;
+    this_02 = Mem_HunkUser_AllocInternal(hunkUser,uVar22,8,"CgTargetAssist::AllocateInstanceCommon")
+    ;
     memset(this_02,0,uVar22);
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       ppCVar13 = CgTargetAssist::ms_instances;
       LVar17 = LVar21;
       do {
@@ -1250,10 +1258,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
         LVar17 = LVar17 + LOCAL_CLIENT_1;
         this_02 = this_02 + 1;
         ppCVar13 = ppCVar13 + 1;
-      } while ((int)LVar17 < param_2);
+      } while ((int)LVar17 < maxLocalClients);
     }
     CgTargetAssist::ms_allocatedType = SP;
-    CgTargetAssist::ms_allocatedCount = param_2;
+    CgTargetAssist::ms_allocatedCount = maxLocalClients;
     if (CgPredictedEntitySystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.h",0xf4,
@@ -1261,7 +1269,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                          "%s\n\tTrying to allocate the predicted entity system but it has already been allocated. Allocated Type:%d\n"
                         );
     }
-    if (2 < (uint)param_2) {
+    if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.h",0xf5,
                          ASSERT_TYPE_ASSERT,
@@ -1269,11 +1277,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                          "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]"
                         );
     }
-    uVar22 = (longlong)param_2 * 0x7228;
+    uVar22 = (longlong)maxLocalClients * 0x7228;
     this_03 = Mem_HunkUser_AllocInternal
-                        (param_1,uVar22,8,"CgPredictedEntitySystem::AllocateSystemCommon");
+                        (hunkUser,uVar22,8,"CgPredictedEntitySystem::AllocateSystemCommon");
     memset(this_03,0,uVar22);
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       ppCVar24 = CgPredictedEntitySystem::ms_systemsArray;
       LVar17 = LVar21;
       do {
@@ -1300,13 +1308,13 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
         LVar17 = LVar17 + LOCAL_CLIENT_1;
         this_03 = (CgPredictedEntitySystem *)(&this_03->m_centPredictedEntityLookup + 1);
         ppCVar24 = ppCVar24 + 1;
-      } while ((int)LVar17 < param_2);
+      } while ((int)LVar17 < maxLocalClients);
     }
     CgPredictedEntitySystem::ms_allocatedType = SP;
-    CgPredictedEntitySystem::ms_allocatedCount = param_2;
-    CgBallistics::AllocateSystemCommon<CgBallisticsSP>(param_1,param_2);
+    CgPredictedEntitySystem::ms_allocatedCount = maxLocalClients;
+    CgBallistics::AllocateSystemCommon<CgBallisticsSP>(hunkUser,maxLocalClients);
     if (CgMissile::ms_allocatedType == NONE) {
-      if (2 < (uint)param_2) {
+      if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.h",0x12a,
                            ASSERT_TYPE_ASSERT,
@@ -1315,9 +1323,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                           );
       }
       this_04 = Mem_HunkUser_AllocInternal
-                          (param_1,(longlong)param_2 * 0x28,8,"CgMissile::AllocateSystemCommon");
-      memset(this_04,0,(longlong)param_2 * 0x28);
-      if (0 < param_2) {
+                          (hunkUser,(longlong)maxLocalClients * 0x28,8,
+                           "CgMissile::AllocateSystemCommon");
+      memset(this_04,0,(longlong)maxLocalClients * 0x28);
+      if (0 < maxLocalClients) {
         ppCVar14 = CgMissile::ms_systemsArray;
         LVar17 = LVar21;
         do {
@@ -1332,11 +1341,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
           LVar17 = LVar17 + LOCAL_CLIENT_1;
           this_04 = this_04 + 1;
           ppCVar14 = ppCVar14 + 1;
-        } while ((int)LVar17 < param_2);
+        } while ((int)LVar17 < maxLocalClients);
       }
       CgMissile::ms_allocatedType = SP;
-      CgMissile::ms_allocatedCount = param_2;
-      CgPlayer_Asm::AllocateMemory(param_1,param_2,param_3 + param_4);
+      CgMissile::ms_allocatedCount = maxLocalClients;
+      CgPlayer_Asm::AllocateMemory(hunkUser,maxLocalClients,maxClients + maxAgents);
       if (CgClientSideEffectsSystem::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",
@@ -1344,7 +1353,7 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                            "%s\n\tTrying to allocate the client-side effects system but it has already been allocated. Allocated Type:%d\n"
                           );
       }
-      if (2 < (uint)param_2) {
+      if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",
                            0x14f,ASSERT_TYPE_ASSERT,
@@ -1353,10 +1362,10 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
                           );
       }
       this_06 = Mem_HunkUser_AllocInternal
-                          (param_1,(longlong)param_2 * 0x138c0,8,
+                          (hunkUser,(longlong)maxLocalClients * 0x138c0,8,
                            "CgClientSideEffectsSystem::AllocateClientSideEffectsSystemCommon");
-      memset(this_06,0,(longlong)param_2 * 0x138c0);
-      if (0 < param_2) {
+      memset(this_06,0,(longlong)maxLocalClients * 0x138c0);
+      if (0 < maxLocalClients) {
         ppCVar15 = CgClientSideEffectsSystem::ms_cseSystemArray;
         do {
           if (*ppCVar15 != (CgClientSideEffectsSystem *)0x0) {
@@ -1368,21 +1377,21 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
           this_06->m_localClientNum = LVar21;
           this_06->_padding_ = (longlong)&CgClientSideEffectsSystemSP::_vftable_;
           *ppCVar15 = this_06;
-          CgClientSideEffectsSystem::AllocateMemory(this_06,param_1);
+          CgClientSideEffectsSystem::AllocateMemory(this_06,hunkUser);
           LVar21 = LVar21 + LOCAL_CLIENT_1;
           this_06 = this_06 + 1;
           ppCVar15 = ppCVar15 + 1;
-        } while ((int)LVar21 < param_2);
+        } while ((int)LVar21 < maxLocalClients);
       }
       CgClientSideEffectsSystem::ms_allocatedType = SP;
-      CgClientSideEffectsSystem::ms_allocatedCount = param_2;
-      CG_SnapshotSP_AllocateSnapshots(param_1,param_2);
-      CG_AllocLocalClientEntities(param_1,param_2);
+      CgClientSideEffectsSystem::ms_allocatedCount = maxLocalClients;
+      CG_SnapshotSP_AllocateSnapshots(hunkUser,maxLocalClients);
+      CG_AllocLocalClientEntities(hunkUser,maxLocalClients);
       aaGlobArray = Mem_HunkUser_AllocInternal
-                              (param_1,(longlong)param_2 * 0xe20,0x10,
+                              (hunkUser,(longlong)maxLocalClients * 0xe20,0x10,
                                "AimAssist_AllocateClientMemory");
       if (((ulonglong)aaGlobArray & 0xf) == 0) {
-        if (0 < param_2) {
+        if (0 < maxLocalClients) {
           do {
             if (((ulonglong)aaGlobArray & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1394,11 +1403,11 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
             uVar16 = uVar16 - 1;
           } while (uVar16 != 0);
         }
-        CG_Glass_AllocateMemory(param_1);
-        CG_GameInterface_OnAllocateGameMemory(param_1,param_2);
-        Scriptable_Bg_InitClientEventStream(param_1,param_2,param_3 + param_4);
-        DynEnt_AllocateClientMemory(param_1,param_2);
-        cg_maxLocalClients = param_2;
+        CG_Glass_AllocateMemory(hunkUser);
+        CG_GameInterface_OnAllocateGameMemory(hunkUser,maxLocalClients);
+        Scriptable_Bg_InitClientEventStream(hunkUser,maxLocalClients,maxClients + maxAgents);
+        DynEnt_AllocateClientMemory(hunkUser,maxLocalClients);
+        cg_maxLocalClients = maxLocalClients;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1440,7 +1449,8 @@ void __cdecl CG_MainSP_AllocateClientMemory(HunkUser *param_1,int param_2,int pa
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *param_1,int param_2)
+void __cdecl
+CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgBallistics *pCVar1;
@@ -1458,7 +1468,7 @@ void __cdecl CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *param_
                        "%s\n\tTrying to allocate the ballistics system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ballistics.h",0xbf,
                        ASSERT_TYPE_ASSERT,
@@ -1467,10 +1477,11 @@ void __cdecl CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *param_
     ;
   }
   _Dst = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)param_2 * 0x45d68,8,"CgBallistics::AllocateSystemCommon");
-  memset(_Dst,0,(longlong)param_2 * 0x45d68);
+                   (hunkUser,(longlong)maxLocalClients * 0x45d68,8,
+                    "CgBallistics::AllocateSystemCommon");
+  memset(_Dst,0,(longlong)maxLocalClients * 0x45d68);
   iVar6 = 0;
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar5 = ms_systemsArray;
     puVar4 = (undefined8 *)((longlong)_Dst + 0x40750);
     do {
@@ -1510,10 +1521,10 @@ void __cdecl CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *param_
       iVar6 = iVar6 + 1;
       puVar4 = puVar4 + 0x8bad;
       ppCVar5 = ppCVar5 + 1;
-    } while (iVar6 < param_2);
+    } while (iVar6 < maxLocalClients);
   }
   ms_allocatedType = SP;
-  ms_allocatedCount = param_2;
+  ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -1524,7 +1535,8 @@ void __cdecl CgBallistics::AllocateSystemCommon<CgBallisticsSP>(HunkUser *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgDrawSystem::AllocateDrawSystemCommon<CgDrawSystemSP>(HunkUser *param_1,int param_2)
+void __cdecl
+CgDrawSystem::AllocateDrawSystemCommon<CgDrawSystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgDrawSystem *_Dst;
@@ -1539,11 +1551,12 @@ void __cdecl CgDrawSystem::AllocateDrawSystemCommon<CgDrawSystemSP>(HunkUser *pa
                       );
   }
   LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 << 5,8,"CgDrawSystem::AllocateDrawSystemCommon");
-    memset(_Dst,0,(longlong)param_2 << 5);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients << 5,8,
+                      "CgDrawSystem::AllocateDrawSystemCommon");
+    memset(_Dst,0,(longlong)maxLocalClients << 5);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_drawSystemArray;
       do {
         if (*ppCVar1 != (CgDrawSystem *)0x0) {
@@ -1557,10 +1570,10 @@ void __cdecl CgDrawSystem::AllocateDrawSystemCommon<CgDrawSystemSP>(HunkUser *pa
         *ppCVar1 = _Dst;
         _Dst = _Dst + 2;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)LVar2 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1578,7 +1591,7 @@ void __cdecl CgDrawSystem::AllocateDrawSystemCommon<CgDrawSystemSP>(HunkUser *pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgSoundSystem::AllocateSoundSystemCommon<CgSoundSystemSP>(HunkUser *param_1,int param_2)
+CgSoundSystem::AllocateSoundSystemCommon<CgSoundSystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgSoundSystem *_Dst;
@@ -1593,11 +1606,12 @@ CgSoundSystem::AllocateSoundSystemCommon<CgSoundSystemSP>(HunkUser *param_1,int 
                       );
   }
   LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 << 4,8,"CgSoundSystem::AllocateSoundSystemCommon");
-    memset(_Dst,0,(longlong)param_2 << 4);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients << 4,8,
+                      "CgSoundSystem::AllocateSoundSystemCommon");
+    memset(_Dst,0,(longlong)maxLocalClients << 4);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_soundSystemArray;
       do {
         if (*ppCVar1 != (CgSoundSystem *)0x0) {
@@ -1611,10 +1625,10 @@ CgSoundSystem::AllocateSoundSystemCommon<CgSoundSystemSP>(HunkUser *param_1,int 
         *ppCVar1 = _Dst;
         _Dst = _Dst + 1;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)LVar2 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2320,7 +2334,7 @@ void __cdecl CG_MainSP_FreeClientMemory(void)
 
 void __cdecl
 CgPredictedEntitySystem::AllocateSystemCommon<CgPredictedEntitySystemSP>
-          (HunkUser *param_1,int param_2)
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgPredictedEntitySystem *this;
@@ -2337,7 +2351,7 @@ CgPredictedEntitySystem::AllocateSystemCommon<CgPredictedEntitySystemSP>
                       );
   }
   LVar3 = LOCAL_CLIENT_0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.h",0xf5,
                        ASSERT_TYPE_ASSERT,
@@ -2346,10 +2360,10 @@ CgPredictedEntitySystem::AllocateSystemCommon<CgPredictedEntitySystemSP>
     ;
   }
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)param_2 * 0x7228,8,
+                   (hunkUser,(longlong)maxLocalClients * 0x7228,8,
                     "CgPredictedEntitySystem::AllocateSystemCommon");
-  memset(this,0,(longlong)param_2 * 0x7228);
-  if (0 < param_2) {
+  memset(this,0,(longlong)maxLocalClients * 0x7228);
+  if (0 < maxLocalClients) {
     ppCVar2 = ms_systemsArray;
     do {
       if (*ppCVar2 != (CgPredictedEntitySystem *)0x0) {
@@ -2375,10 +2389,10 @@ CgPredictedEntitySystem::AllocateSystemCommon<CgPredictedEntitySystemSP>
       LVar3 = LVar3 + LOCAL_CLIENT_1;
       this = (CgPredictedEntitySystem *)(&this->m_centPredictedEntityLookup + 1);
       ppCVar2 = ppCVar2 + 1;
-    } while ((int)LVar3 < param_2);
+    } while ((int)LVar3 < maxLocalClients);
   }
   ms_allocatedType = SP;
-  ms_allocatedCount = param_2;
+  ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -2390,7 +2404,7 @@ CgPredictedEntitySystem::AllocateSystemCommon<CgPredictedEntitySystemSP>
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgEventSystem::AllocateEventSystemCommon<CgEventSystemSP>(HunkUser *param_1,int param_2)
+CgEventSystem::AllocateEventSystemCommon<CgEventSystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgEventSystem *_Dst;
@@ -2405,11 +2419,12 @@ CgEventSystem::AllocateEventSystemCommon<CgEventSystemSP>(HunkUser *param_1,int 
                       );
   }
   LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 << 4,8,"CgEventSystem::AllocateEventSystemCommon");
-    memset(_Dst,0,(longlong)param_2 << 4);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients << 4,8,
+                      "CgEventSystem::AllocateEventSystemCommon");
+    memset(_Dst,0,(longlong)maxLocalClients << 4);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_eventSystemArray;
       do {
         if (*ppCVar1 != (CgEventSystem *)0x0) {
@@ -2423,10 +2438,10 @@ CgEventSystem::AllocateEventSystemCommon<CgEventSystemSP>(HunkUser *param_1,int 
         *ppCVar1 = _Dst;
         _Dst = _Dst + 1;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)LVar2 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2553,7 +2568,8 @@ void __cdecl CgEventSystem::FreeEventSystemCommon<CgEventSystemSP>(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgViewSystem::AllocateViewSystemCommon<CgViewSystemSP>(HunkUser *param_1,int param_2)
+void __cdecl
+CgViewSystem::AllocateViewSystemCommon<CgViewSystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgViewSystem *_Dst;
@@ -2568,11 +2584,12 @@ void __cdecl CgViewSystem::AllocateViewSystemCommon<CgViewSystemSP>(HunkUser *pa
                       );
   }
   LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x68,8,"CgViewSystem::AllocateViewSystemCommon");
-    memset(_Dst,0,(longlong)param_2 * 0x68);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients * 0x68,8,
+                      "CgViewSystem::AllocateViewSystemCommon");
+    memset(_Dst,0,(longlong)maxLocalClients * 0x68);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_viewSystemArray;
       do {
         if (*ppCVar1 != (CgViewSystem *)0x0) {
@@ -2587,10 +2604,10 @@ void __cdecl CgViewSystem::AllocateViewSystemCommon<CgViewSystemSP>(HunkUser *pa
         *ppCVar1 = _Dst;
         _Dst = _Dst + 1;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)LVar2 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2607,13 +2624,13 @@ void __cdecl CgViewSystem::AllocateViewSystemCommon<CgViewSystemSP>(HunkUser *pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgMissile::AllocateSystemCommon<CgMissileSP>(HunkUser *param_1,int param_2)
+void __cdecl CgMissile::AllocateSystemCommon<CgMissileSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgMissileSP *this;
   CgMissile *this_00;
   CgMissile **ppCVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2622,12 +2639,13 @@ void __cdecl CgMissile::AllocateSystemCommon<CgMissileSP>(HunkUser *param_1,int 
                        "%s\n\tTrying to allocate the missile system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x28,8,"CgMissile::AllocateSystemCommon");
-    memset(this,0,(longlong)param_2 * 0x28);
-    if (0 < param_2) {
+                     (hunkUser,(longlong)maxLocalClients * 0x28,8,"CgMissile::AllocateSystemCommon")
+    ;
+    memset(this,0,(longlong)maxLocalClients * 0x28);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_systemsArray;
       do {
         if (*ppCVar1 != (CgMissile *)0x0) {
@@ -2635,16 +2653,16 @@ void __cdecl CgMissile::AllocateSystemCommon<CgMissileSP>(HunkUser *param_1,int 
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.h",0x134,
                              ASSERT_TYPE_ASSERT,"(!ms_systemsArray[localClientIndex])","%s");
         }
-        this_00 = (CgMissile *)CgMissileSP::CgMissileSP(this,LVar2);
+        this_00 = (CgMissile *)CgMissileSP::CgMissileSP(this,localClientNum);
         *ppCVar1 = this_00;
         BgMissile::SRand((BgMissile *)this_00,0x89abcdef);
-        LVar2 = LVar2 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         this = this + 1;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2665,7 +2683,8 @@ void __cdecl CgMissile::AllocateSystemCommon<CgMissileSP>(HunkUser *param_1,int 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CgPredictedEntitySystem::ClearSystemCommon<CgPredictedEntitySystemSP>(LocalClientNum_t param_1)
+CgPredictedEntitySystem::ClearSystemCommon<CgPredictedEntitySystemSP>
+          (LocalClientNum_t localClientNum)
 
 {
   CgPredictedEntitySystem **ppCVar1;
@@ -2677,19 +2696,19 @@ CgPredictedEntitySystem::ClearSystemCommon<CgPredictedEntitySystemSP>(LocalClien
                        "%s\n\tCgPredictedEntitySystem::ClearSystemCommon: Trying to clear predicted entity system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.h",0x12a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  ppCVar1 = ms_systemsArray + (int)param_1;
-  Shutdown(ms_systemsArray[(int)param_1]);
+  ppCVar1 = ms_systemsArray + (int)localClientNum;
+  Shutdown(ms_systemsArray[(int)localClientNum]);
   (**(code **)(*ppCVar1)->_padding_)();
   memset(*ppCVar1,0,0x7228);
   CgPredictedEntitySystemSP::CgPredictedEntitySystemSP
-            ((CgPredictedEntitySystemSP *)*ppCVar1,param_1);
+            ((CgPredictedEntitySystemSP *)*ppCVar1,localClientNum);
   return;
 }
 
@@ -2705,7 +2724,7 @@ CgPredictedEntitySystem::ClearSystemCommon<CgPredictedEntitySystemSP>(LocalClien
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgEntitySystem::AllocateEntitySystemCommon<CgEntitySystemSP>(HunkUser *param_1,int param_2)
+CgEntitySystem::AllocateEntitySystemCommon<CgEntitySystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgEntitySystem *pCVar1;
@@ -2723,12 +2742,12 @@ CgEntitySystem::AllocateEntitySystemCommon<CgEntitySystemSP>(HunkUser *param_1,i
                       );
   }
   iVar4 = 0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     pvVar2 = Mem_HunkUser_AllocInternal
-                       (param_1,(longlong)param_2 * 0x20a760,8,
+                       (hunkUser,(longlong)maxLocalClients * 0x20a760,8,
                         "CgEntitySystem::AllocateEntitySystemCommon");
-    memset(pvVar2,0,(longlong)param_2 * 0x20a760);
-    if (0 < param_2) {
+    memset(pvVar2,0,(longlong)maxLocalClients * 0x20a760);
+    if (0 < maxLocalClients) {
       ppCVar5 = ms_entitySystemArray;
       pvVar2 = (void *)((longlong)pvVar2 + 0x182010);
       do {
@@ -2754,10 +2773,10 @@ CgEntitySystem::AllocateEntitySystemCommon<CgEntitySystemSP>(HunkUser *param_1,i
         *ppCVar5 = pCVar1;
         ppCVar5 = ppCVar5 + 1;
         pvVar2 = (void *)((longlong)pvVar2 + 0x20a760);
-      } while (iVar4 < param_2);
+      } while (iVar4 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     CG_EntityWorkers_CreateRWLock_Physics();
     return;
   }
@@ -2900,7 +2919,7 @@ void __cdecl CgMissile::FreeSystemCommon<CgMissileSP>(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_MainSP_RegisterGraphics(char *param_1)
+void __cdecl CG_MainSP_RegisterGraphics(char *mapname)
 
 {
   bool bVar1;
@@ -2990,15 +3009,15 @@ void __cdecl CG_MainSP_RegisterGraphics(char *param_1)
   FX_LoadEffect("vfx/code/impacts/flesh_hit_noblood.vfx",&cgMedia.fxNoBloodFleshHit);
   FX_LoadEffect("vfx/code/impacts/flesh_hit_knife.vfx",&cgMedia.fxKnifeBlood);
   FX_LoadEffect("vfx/code/impacts/flesh_hit_knife_noblood.vfx",&cgMedia.fxKnifeNoBlood);
-  CG_Main_RegisterSurfaceEffects(param_1);
+  CG_Main_RegisterSurfaceEffects(mapname);
   FX_LoadEffect("vfx/code/impacts/riotshield_viewmodel_hit.vfx",&cgMedia.fxRiotShieldImpact);
   FX_LoadEffect("vfx/code/impacts/riotshield_damaged_viewmodel_hit.vfx",
                 &cgMedia.fxRiotShieldDamagedImpact);
   FX_LoadEffect("vfx/code/impacts/blood_on_riotshield.vfx",&cgMedia.fxBloodOnRiotshield);
   FX_LoadEffect("vfx/code/equipment/riot_shield_dmg.vfx",&cgMedia.fxRiotShieldDestroyed);
   FX_LoadEffect("vfx/iw8/char/blood/vfx_deathfx_bloodpool_01.vfx",&cgMedia.fxBloodPool);
-  CG_GameInterface_MainSP_RegisterGraphics(param_1);
-  CG_GameInterface_MainSP_RegisterSounds(param_1);
+  CG_GameInterface_MainSP_RegisterGraphics(mapname);
+  CG_GameInterface_MainSP_RegisterSounds(mapname);
   ProfLoad_End();
   pcVar3 = CL_GetConfigString(0xf);
   if (*pcVar3 == '1') {
@@ -3021,7 +3040,7 @@ void __cdecl CG_MainSP_RegisterGraphics(char *param_1)
 
 void __cdecl
 CgClientSideEffectsSystem::AllocateClientSideEffectsSystemCommon<CgClientSideEffectsSystemSP>
-          (HunkUser *param_1,int param_2)
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgClientSideEffectsSystem *this;
@@ -3036,12 +3055,12 @@ CgClientSideEffectsSystem::AllocateClientSideEffectsSystemCommon<CgClientSideEff
                       );
   }
   LVar2 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x138c0,8,
+                     (hunkUser,(longlong)maxLocalClients * 0x138c0,8,
                       "CgClientSideEffectsSystem::AllocateClientSideEffectsSystemCommon");
-    memset(this,0,(longlong)param_2 * 0x138c0);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0x138c0);
+    if (0 < maxLocalClients) {
       ppCVar1 = ms_cseSystemArray;
       do {
         if (*ppCVar1 != (CgClientSideEffectsSystem *)0x0) {
@@ -3053,14 +3072,14 @@ CgClientSideEffectsSystem::AllocateClientSideEffectsSystemCommon<CgClientSideEff
         this->m_localClientNum = LVar2;
         this->_padding_ = (longlong)&CgClientSideEffectsSystemSP::_vftable_;
         *ppCVar1 = this;
-        AllocateMemory(this,param_1);
+        AllocateMemory(this,hunkUser);
         LVar2 = LVar2 + LOCAL_CLIENT_1;
         this = this + 1;
         ppCVar1 = ppCVar1 + 1;
-      } while ((int)LVar2 < param_2);
+      } while ((int)LVar2 < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3186,7 +3205,7 @@ CgClientSideEffectsSystem::FreeClientSideEffectsSystemCommon<CgClientSideEffects
 
 void __cdecl
 CgClientSideEffectsSystem::ClearClientSideEffectsSystemCommon<CgClientSideEffectsSystemSP>
-          (LocalClientNum_t param_1)
+          (LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != SP) {
@@ -3196,14 +3215,14 @@ CgClientSideEffectsSystem::ClearClientSideEffectsSystemCommon<CgClientSideEffect
                        "%s\n\tCgClientSideEffectsSystem::ClearClientSideEffectsSystemCommon: Trying to clear client-side effects system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x185
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  ClearMemory(ms_cseSystemArray[(int)param_1]);
+  ClearMemory(ms_cseSystemArray[(int)localClientNum]);
   return;
 }
 
@@ -3216,13 +3235,14 @@ CgClientSideEffectsSystem::ClearClientSideEffectsSystemCommon<CgClientSideEffect
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-CgVehicleSystem::AllocateVehicleSystemCommon<CgVehicleSystemSP>(HunkUser *param_1,int param_2)
+CgVehicleSystem::AllocateVehicleSystemCommon<CgVehicleSystemSP>
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgVehicleSystemSP *this;
   CgVehicleSystem *pCVar1;
   CgVehicleSystem **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -3231,13 +3251,13 @@ CgVehicleSystem::AllocateVehicleSystemCommon<CgVehicleSystemSP>(HunkUser *param_
                        "%s\n\tTrying to allocate the vehicle system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x119518,8,
+                     (hunkUser,(longlong)maxLocalClients * 0x119518,8,
                       "CgVehicleSystem::AllocateVehicleSystemCommon");
-    memset(this,0,(longlong)param_2 * 0x119518);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0x119518);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_vehicleSystemArray;
       do {
         if (*ppCVar2 != (CgVehicleSystem *)0x0) {
@@ -3245,15 +3265,15 @@ CgVehicleSystem::AllocateVehicleSystemCommon<CgVehicleSystemSP>(HunkUser *param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1b9,
                              ASSERT_TYPE_ASSERT,"(!ms_vehicleSystemArray[localClientIndex])","%s");
         }
-        pCVar1 = (CgVehicleSystem *)CgVehicleSystemSP::CgVehicleSystemSP(this,LVar3);
+        pCVar1 = (CgVehicleSystem *)CgVehicleSystemSP::CgVehicleSystemSP(this,localClientNum);
         *ppCVar2 = pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3348,41 +3368,41 @@ void __cdecl CgVehicleSystem::FreeVehicleSystemCommon<CgVehicleSystemSP>(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_MainSP_CreatePlayerAnimTreeInstances(LocalClientNum_t param_1)
+void __cdecl CG_MainSP_CreatePlayerAnimTreeInstances(LocalClientNum_t localClientNum)
 
 {
-  XAnim_s *pXVar1;
-  bool bVar2;
-  char cVar3;
-  CgStatic *pCVar4;
-  longlong lVar5;
+  XAnim_s *anims;
+  bool bVar1;
+  char cVar2;
+  CgStatic *pCVar3;
+  longlong lVar4;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar6;
-  XAnimTree *pXVar7;
+  characterInfo_t *pcVar5;
+  XAnimTree *pXVar6;
   
-  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (bVar2) {
-    bVar2 = PlayerASM_IsEnabled();
-    if ((bVar2) && (bVar2 = PlayerASM_IsConnectingPaths(), bVar2)) {
+  bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (bVar1) {
+    bVar1 = PlayerASM_IsEnabled();
+    if ((bVar1) && (bVar1 = PlayerASM_IsConnectingPaths(), bVar1)) {
       return;
     }
-    pCVar4 = CgStatic::GetLocalClientStatics(param_1);
-    lVar5 = (**(code **)(pCVar4->_padding_ + 0x10))(pCVar4);
-    if (lVar5 == 0) {
+    pCVar3 = CgStatic::GetLocalClientStatics(localClientNum);
+    lVar4 = (**(code **)(pCVar3->_padding_ + 0x10))(pCVar3);
+    if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x20e,
                          ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
     }
-    pXVar1 = *(XAnim_s **)(lVar5 + 0x4530);
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar4->m_localClientNum);
+    anims = *(XAnim_s **)(lVar4 + 0x4530);
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar3 == '\0') {
-      pcVar6 = CgGlobalsSP::GetCharacterInfo(this,0);
+    cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar2 == '\0') {
+      pcVar5 = CgGlobalsSP::GetCharacterInfo(this,0);
     }
     else {
       if (*(int *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) == 0) {
@@ -3394,22 +3414,22 @@ void __cdecl CG_MainSP_CreatePlayerAnimTreeInstances(LocalClientNum_t param_1)
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar6 = *(characterInfo_t **)
+      pcVar5 = *(characterInfo_t **)
                 (this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc);
     }
-    if (pcVar6 == (characterInfo_t *)0x0) {
+    if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x215,
                          ASSERT_TYPE_ASSERT,"(ci != nullptr)","%s");
     }
-    if (pcVar6->pXAnimTree != (XAnimTree *)0x0) {
+    if (pcVar5->pXAnimTree != (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x216,
                          ASSERT_TYPE_ASSERT,"(ci->pXAnimTree == nullptr)","%s");
     }
-    pXVar7 = XAnimCreateTree(pXVar1,CG_MainSP_AllocXAnimClient,CLIENT);
-    pcVar6->pXAnimTree = pXVar7;
-    if (pXVar7 == (XAnimTree *)0x0) {
+    pXVar6 = XAnimCreateTree(anims,CG_MainSP_AllocXAnimClient,CLIENT);
+    pcVar5->pXAnimTree = pXVar6;
+    if (pXVar6 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x21b,
                          ASSERT_TYPE_ASSERT,"(ci->pXAnimTree)","%s");
@@ -3454,7 +3474,7 @@ void __cdecl CG_MainSP_CreatePlayerAnimTreeInstances(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
+void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -3464,11 +3484,11 @@ void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
   CgGlobalsSP *this;
   characterInfo_t *pcVar5;
   uint uVar6;
-  DObj *pDVar7;
+  DObj *obj;
   
   bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (bVar2) {
-    pCVar4 = CgStatic::GetLocalClientStatics(param_1);
+    pCVar4 = CgStatic::GetLocalClientStatics(localClientNum);
     this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar4->m_localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3505,13 +3525,13 @@ void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar6 = pcVar5->entityNum + param_1 * 0x9e5;
+      uVar6 = pcVar5->entityNum + localClientNum * 0x9e5;
       if (0x13c9 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -3546,13 +3566,13 @@ void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar6 = pcVar5->entityNum + param_1 * 0x9e5;
+      uVar6 = pcVar5->entityNum + localClientNum * 0x9e5;
       if (0x13c9 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -3569,16 +3589,16 @@ void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
                              "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                              "%s\n\t( objIndex ) = %i");
         }
-        pDVar7 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-        if (pDVar7 != (DObj *)0x0) {
-          if (pcVar5->pXAnimTree != pDVar7->tree) {
+        obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+        if (obj != (DObj *)0x0) {
+          if (pcVar5->pXAnimTree != obj->tree) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",
                                0x23c,ASSERT_TYPE_ASSERT,
                                "( characterInfo->pXAnimTree ) == ( obj->tree )","%s == %s\n\t%p, %p"
                               );
           }
-          DObjSetTree(pDVar7,(XAnimTree *)0x0);
+          DObjSetTree(obj,(XAnimTree *)0x0);
         }
       }
       XAnimFreeTree(pcVar5->pXAnimTree,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
@@ -3596,7 +3616,7 @@ void __cdecl CG_MainSP_FreePlayerAnimTreeInstances(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CgWeaponSystem::AllocateWeaponSystemCommon<CgWeaponSystemSP>(HunkUser *param_1,int param_2)
+CgWeaponSystem::AllocateWeaponSystemCommon<CgWeaponSystemSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgWeaponSystem *_Dst;
@@ -3611,12 +3631,12 @@ CgWeaponSystem::AllocateWeaponSystemCommon<CgWeaponSystemSP>(HunkUser *param_1,i
                       );
   }
   LVar1 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  if ((uint)maxLocalClients < 3) {
     _Dst = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x15e0,8,
+                     (hunkUser,(longlong)maxLocalClients * 0x15e0,8,
                       "CgWeaponSystem::AllocateWeaponSystemCommon");
-    memset(_Dst,0,(longlong)param_2 * 0x15e0);
-    if (0 < param_2) {
+    memset(_Dst,0,(longlong)maxLocalClients * 0x15e0);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_weaponSystemArray;
       do {
         if (*ppCVar2 != (CgWeaponSystem *)0x0) {
@@ -3633,10 +3653,10 @@ CgWeaponSystem::AllocateWeaponSystemCommon<CgWeaponSystemSP>(HunkUser *param_1,i
         *ppCVar2 = _Dst;
         _Dst = (CgWeaponSystem *)((longlong)_Dst[1].m_bulletDebugPoints + 0x2fc);
         ppCVar2 = ppCVar2 + 1;
-      } while ((int)LVar1 < param_2);
+      } while ((int)LVar1 < maxLocalClients);
     }
     ms_allocatedType = WEAPONS_TYPE_SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3727,13 +3747,14 @@ void __cdecl CG_MainSP_ReloadSpecificClientSideAnimationSystems(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemSP>(HunkUser *param_1,int param_2)
+CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemSP>
+          (HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgCompassSystemSP *this;
   CgCompassSystemSP *pCVar1;
   CgCompassSystem **ppCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -3742,13 +3763,13 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemSP>(HunkUser *param_
                        "%s\n\tTrying to allocate the compass system but it has already been allocated. Allocated Type:%d\n"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
-  if ((uint)param_2 < 3) {
+  localClientNum = LOCAL_CLIENT_0;
+  if ((uint)maxLocalClients < 3) {
     this = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_2 * 0x1a38,8,
+                     (hunkUser,(longlong)maxLocalClients * 0x1a38,8,
                       "CgCompassSystem::AllocateCompassSystemCommon");
-    memset(this,0,(longlong)param_2 * 0x1a38);
-    if (0 < param_2) {
+    memset(this,0,(longlong)maxLocalClients * 0x1a38);
+    if (0 < maxLocalClients) {
       ppCVar2 = ms_compassSystemArray;
       do {
         if (*ppCVar2 != (CgCompassSystem *)0x0) {
@@ -3756,15 +3777,15 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemSP>(HunkUser *param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x262,
                              ASSERT_TYPE_ASSERT,"(!ms_compassSystemArray[localClientIndex])","%s");
         }
-        pCVar1 = CgCompassSystemSP::CgCompassSystemSP(this,LVar3);
+        pCVar1 = CgCompassSystemSP::CgCompassSystemSP(this,localClientNum);
         *ppCVar2 = (CgCompassSystem *)pCVar1;
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
         ppCVar2 = ppCVar2 + 1;
         this = this + 1;
-      } while ((int)LVar3 < param_2);
+      } while ((int)localClientNum < maxLocalClients);
     }
     ms_allocatedType = SP;
-    ms_allocatedCount = param_2;
+    ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3786,7 +3807,7 @@ CgCompassSystem::AllocateCompassSystemCommon<CgCompassSystemSP>(HunkUser *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t param_1,HunkUser *param_2)
+void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t localClientNum,HunkUser *hunkUser)
 
 {
   bool bVar1;
@@ -3797,8 +3818,8 @@ void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t param_1,HunkUser *pa
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (bVar1) {
     Scr_Mem_AcquireScriptLocks();
-    s_animHunkUser = param_2;
-    pCVar2 = CgStatic::GetLocalClientStatics(param_1);
+    s_animHunkUser = hunkUser;
+    pCVar2 = CgStatic::GetLocalClientStatics(localClientNum);
     _Dst = (void *)(**(code **)(pCVar2->_padding_ + 0x10))(pCVar2);
     memset(_Dst,0,0x4530);
     uVar3 = (ulonglong)_tls_index;
@@ -3815,14 +3836,14 @@ void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t param_1,HunkUser *pa
                          "%s\n\tTrying to set the active bgs to the client game static but the allocated type is not known."
                         );
     }
-    if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+    if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x56,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+    if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x57,
                          ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum] != 0)",
@@ -3830,7 +3851,7 @@ void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t param_1,HunkUser *pa
                         );
     }
     *(CgStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x110) =
-         CgStatic::ms_cgameStaticsArray[(int)param_1];
+         CgStatic::ms_cgameStaticsArray[(int)localClientNum];
     bVar1 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3846,7 +3867,7 @@ void __cdecl CG_MainSP_LoadScriptsAndAnims(LocalClientNum_t param_1,HunkUser *pa
                          "%s\n\tShould not use this function when more than one local clients are possible."
                         );
     }
-    if (param_1 != LOCAL_CLIENT_0) {
+    if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x272,
                          ASSERT_TYPE_ASSERT,"(localClientNum == CL_GetOnlyLocalClientNum())","%s");
@@ -3974,7 +3995,7 @@ void __cdecl CgCompassSystem::FreeCompassSystemCommon<CgCompassSystemSP>(void)
 // 141F42B10  CG_MainSP_AllocXAnimClient  (cgame_sp/cg_main_sp.cpp:688)
 // global s_animHunkUser 1515140d8 HighGlobal HunkUser * (8)
 
-void * __cdecl CG_MainSP_AllocXAnimClient(ulong64 param_1)
+void * __cdecl CG_MainSP_AllocXAnimClient(ulong64 size)
 
 {
   void *pvVar1;
@@ -3984,7 +4005,7 @@ void * __cdecl CG_MainSP_AllocXAnimClient(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"(s_animHunkUser)","%s");
   }
-  pvVar1 = Mem_HunkUser_AllocInternal(s_animHunkUser,param_1,8,"CG_MainSP_AllocXAnimClient");
+  pvVar1 = Mem_HunkUser_AllocInternal(s_animHunkUser,size,8,"CG_MainSP_AllocXAnimClient");
   return pvVar1;
 }
 
@@ -4038,22 +4059,22 @@ void * __cdecl CG_MainSP_AllocXAnimClient(ulong64 param_1)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_MainSP_Init(bool param_1)
+void __cdecl CG_MainSP_Init(bool savegame)
 
 {
   ulonglong uVar1;
   cg_t *pcVar2;
   cgs_t *pcVar3;
   bool bVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
+  LocalClientNum_t localClientNum;
+  char *pcVar5;
   CgCompassSystemSP *this;
-  HunkUser *pHVar7;
+  HunkUser *hunkUser;
   CgWeaponSystemSP *this_00;
-  Physics_WorldId PVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  longlong lVar11;
+  Physics_WorldId worldId;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   undefined1 auStackY_4c8 [32];
   char local_478 [64];
   char local_438 [1024];
@@ -4066,9 +4087,9 @@ void __cdecl CG_MainSP_Init(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  LVar5 = CL_GetOnlyLocalClientNum();
-  lVar11 = (longlong)(int)LVar5;
-  if ((uint)cl_maxLocalClients <= LVar5) {
+  localClientNum = CL_GetOnlyLocalClientNum();
+  lVar8 = (longlong)(int)localClientNum;
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                        ASSERT_TYPE_ASSERT,
@@ -4094,7 +4115,7 @@ void __cdecl CG_MainSP_Init(bool param_1)
                        "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                        "%s\n\tClient active data has not been setup");
   }
-  if (LVar5 != cls.m_localClientsActive.firstActiveIndex) {
+  if (localClientNum != cls.m_localClientsActive.firstActiveIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_main_sp.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(isFirstActiveClient)",
@@ -4103,14 +4124,14 @@ void __cdecl CG_MainSP_Init(bool param_1)
   DB_SyncXAssetsKeepAlive();
   memset(cgDC,0,0x50);
   memset(cgMedia.serverMaterialsTouch,0,0x100);
-  CL_StreamViews_ClearAllManualViews(LVar5);
+  CL_StreamViews_ClearAllManualViews(localClientNum);
   CL_CGameSP_ClearSoundAliasCache();
-  cgDC[lVar11].localClientNum = LVar5;
-  CG_SnapshotSP_ClearSnapshots(LVar5);
-  CG_ClearBlur(LVar5);
-  Ragdoll_Register(LVar5);
-  CG_Weapons_Init(LVar5,true);
-  CgPlayerTraceInfo::Init(LVar5);
+  cgDC[lVar8].localClientNum = localClientNum;
+  CG_SnapshotSP_ClearSnapshots(localClientNum);
+  CG_ClearBlur(localClientNum);
+  Ragdoll_Register(localClientNum);
+  CG_Weapons_Init(localClientNum,true);
+  CgPlayerTraceInfo::Init(localClientNum);
   CG_CoverWall_InitSystem();
   CG_Main_InitSuits(false);
   ScriptableBg_InitNetConstStringDefs(false);
@@ -4121,26 +4142,26 @@ void __cdecl CG_MainSP_Init(bool param_1)
   BG_CarryObject_InitDefs(false);
   BG_HudOutline_InitDefs(false);
   BG_Accessory_InitAssets(false);
-  CG_Omnvar_InitDefaults(LVar5);
-  CG_ClientCharacter_Init(LVar5);
+  CG_Omnvar_InitDefaults(localClientNum);
+  CG_ClientCharacter_Init(localClientNum);
   CG_ViewMotion_InitCinematicMotionAssets();
-  CG_ClientWeapon_Init(LVar5);
-  CG_Entity_PhysicsCheckPostAssetChangeEmpty(LVar5);
-  Physics_CreateClientWorlds(LVar5);
-  uVar1 = lVar11 * 3 + 2;
-  uVar10 = uVar1 & 0xffffffff;
-  uVar9 = (uint)uVar1;
-  while ((int)uVar9 <= (int)(LVar5 * 3 + 4)) {
-    PVar8 = (Physics_WorldId)uVar10;
-    WorldCollision_InstantiateCollision(PVar8);
-    StaticModels_InstantiateCollision(PVar8);
-    uVar9 = PVar8 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-    uVar10 = (ulonglong)uVar9;
+  CG_ClientWeapon_Init(localClientNum);
+  CG_Entity_PhysicsCheckPostAssetChangeEmpty(localClientNum);
+  Physics_CreateClientWorlds(localClientNum);
+  uVar1 = lVar8 * 3 + 2;
+  uVar7 = uVar1 & 0xffffffff;
+  uVar6 = (uint)uVar1;
+  while ((int)uVar6 <= (int)(localClientNum * 3 + 4)) {
+    worldId = (Physics_WorldId)uVar7;
+    WorldCollision_InstantiateCollision(worldId);
+    StaticModels_InstantiateCollision(worldId);
+    uVar6 = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+    uVar7 = (ulonglong)uVar6;
   }
   CG_Wind_Init();
-  Cloth_CreateGlobalWorld(LVar5);
+  Cloth_CreateGlobalWorld(localClientNum);
   Cloth_XAnimNode_SetDObjToClothFn(CG_Cloth_DObjToClothInstances,0);
-  LUITraceRunner::Initialize(LVar5);
+  LUITraceRunner::Initialize(localClientNum);
   cgMedia.whiteMaterial = Material_RegisterHandle("white",IMAGE_TRACK_HUD);
   cgMedia.friendlyFireMaterial = Material_RegisterHandle("hudfriendlyfire",IMAGE_TRACK_HUD);
   cgMedia.FOFTargetBox_Self = Material_RegisterHandle("hud_fofbox_self",IMAGE_TRACK_HUD);
@@ -4158,9 +4179,9 @@ void __cdecl CG_MainSP_Init(bool param_1)
   Material_RegisterHandle("statmon_budget",IMAGE_TRACK_DEBUG);
   CG_ConsoleCmds_Register();
   CG_ConsoleCmdsSP_Register();
-  CG_ModelPreviewerCreateDevGui(LVar5);
-  CG_CreateFx_CreateDevGui(LVar5);
-  CG_Main_InitViewDimensions(LVar5);
+  CG_ModelPreviewerCreateDevGui(localClientNum);
+  CG_CreateFx_CreateDevGui(localClientNum);
+  CG_Main_InitViewDimensions(localClientNum);
   if (cls.m_activeGameMapName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x127,
@@ -4172,10 +4193,10 @@ void __cdecl CG_MainSP_Init(bool param_1)
   FX_LoadWorld(local_478);
   CL_CGameSP_LoadWorld(local_478);
   ProfLoad_End();
-  CG_ServerCmd_ParseSunLight(LVar5);
-  CG_ServerCmdSP_ParseSunDirection(LVar5);
-  CG_ServerCmdSP_ParseSunFlarePosition(LVar5);
-  CG_ServerCmdSP_ParseSkyOverride(LVar5);
+  CG_ServerCmd_ParseSunLight(localClientNum);
+  CG_ServerCmdSP_ParseSunDirection(localClientNum);
+  CG_ServerCmdSP_ParseSunFlarePosition(localClientNum);
+  CG_ServerCmdSP_ParseSkyOverride(localClientNum);
   CG_MainSP_RegisterGraphics(cls.m_activeGameMapName);
   if (CgVehicleSystem::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -4184,32 +4205,32 @@ void __cdecl CG_MainSP_Init(bool param_1)
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgVehicleSystem::ms_allocatedCount <= LVar5) {
+  if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1a2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgVehicleSystem::ms_vehicleSystemArray[lVar11] == (CgVehicleSystem *)0x0) {
+  if (CgVehicleSystem::ms_vehicleSystemArray[lVar8] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1a3,
                        ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n");
   }
-  CgVehicleSystemSP::Init((CgVehicleSystemSP *)CgVehicleSystem::ms_vehicleSystemArray[lVar11]);
+  CgVehicleSystemSP::Init((CgVehicleSystemSP *)CgVehicleSystem::ms_vehicleSystemArray[lVar8]);
   ProfLoad_Begin("Register sound alias map");
-  uVar9 = 0x96e;
+  uVar6 = 0x96e;
   do {
-    pcVar6 = CL_GetConfigString(uVar9);
-    if (*pcVar6 != '\0') {
-      CL_CGameSP_RegisterSoundAliasCacheEntry(uVar9 - 0x96e);
+    pcVar5 = CL_GetConfigString(uVar6);
+    if (*pcVar5 != '\0') {
+      CL_CGameSP_RegisterSoundAliasCacheEntry(uVar6 - 0x96e);
     }
-    uVar9 = uVar9 + 1;
-  } while (uVar9 < 0xb6e);
+    uVar6 = uVar6 + 1;
+  } while (uVar6 < 0xb6e);
   ProfLoad_End();
   ProfLoad_Begin("Map init");
-  CG_ServerCmdSP_MapInit(false,true,param_1);
+  CG_ServerCmdSP_MapInit(false,true,savegame);
   ProfLoad_End();
   bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
   pcVar3 = cgs_t::ms_cgsArray[0];
@@ -4228,7 +4249,7 @@ void __cdecl CG_MainSP_Init(bool param_1)
                        "%s\n\tShould not use this function when more than one local clients are possible."
                       );
   }
-  if (LVar5 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_globals_sp.h",0x45,
                        ASSERT_TYPE_ASSERT,"( ( localClientNum == CL_GetOnlyLocalClientNum() ) )",
@@ -4266,21 +4287,21 @@ void __cdecl CG_MainSP_Init(bool param_1)
     (pcVar2->refdef).digitalDistort.intensity = 0.0;
     (pcVar2->refdef).digitalDistort.timeScale = 1.0;
     pcVar3->localServer = 1;
-    pHVar7 = CL_Main_GetHunkUser();
-    CG_MainSP_LoadScriptsAndAnims(LOCAL_CLIENT_0,pHVar7);
+    hunkUser = CL_Main_GetHunkUser();
+    CG_MainSP_LoadScriptsAndAnims(LOCAL_CLIENT_0,hunkUser);
     CG_ClientModel_InitClient(LOCAL_CLIENT_0);
     CG_PlayerFade_Init(LOCAL_CLIENT_0);
     CG_Cloth_Entity_Init(LOCAL_CLIENT_0);
     CG_Cloth_Legs_Init(LOCAL_CLIENT_0);
     AnimVisualizer_Initialize();
-    pcVar6 = CL_GetConfigString(0xd);
-    LB_SetWriteLeaderboards(pcVar6);
+    pcVar5 = CL_GetConfigString(0xd);
+    LB_SetWriteLeaderboards(pcVar5);
     CL_SetADS(LOCAL_CLIENT_0,false);
     CL_Input_SequenceValidate();
     CG_SelectWeapon(LOCAL_CLIENT_0,&pcVar2->weaponSelect,0);
     AimAssist_Init(LOCAL_CLIENT_0);
-    pcVar6 = Dvar_GetStringSafe("profile");
-    Core_strcpy_truncate(local_438,0x400,pcVar6);
+    pcVar5 = Dvar_GetStringSafe("profile");
+    Core_strcpy_truncate(local_438,0x400,pcVar5);
     Dvar_SetFromStringByNameFromSource("profile","",DVAR_SOURCE_INTERNAL);
     Dvar_SetFromStringByNameFromSource("profile",local_438,DVAR_SOURCE_INTERNAL);
     Dvar_SetBool_Internal(DVARBOOL_r_frontendWaitWorkerCmdsOnlyOfType,true);
@@ -4338,32 +4359,32 @@ void __cdecl CG_MainSP_Shutdown(void)
 {
   ulonglong uVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   cg_t *this;
   CgWeaponSystemSP *this_00;
   CgCompassSystemSP *this_01;
   CgPlayer_Asm *this_02;
-  Physics_WorldId PVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  Physics_WorldId worldId;
+  uint uVar3;
+  ulonglong uVar4;
+  longlong lVar5;
   
-  LVar3 = CL_GetOnlyLocalClientNum();
-  lVar7 = (longlong)(int)LVar3;
+  localClientNum = CL_GetOnlyLocalClientNum();
+  lVar5 = (longlong)(int)localClientNum;
   SND_FadeAllSounds(1.0,0);
-  CG_Rumble_StopAll(LVar3);
+  CG_Rumble_StopAll(localClientNum);
   Physics_WaitForAllCommandsToFinish();
-  CG_Entity_PhysicsClearPostAssetChange(LVar3);
-  CG_Main_FreePhysics(LVar3);
-  CG_Main_FreeRagdolls(LVar3);
-  CG_Main_FreeCloth(LVar3);
-  CgAntiLag::ResetClientHistory(LVar3);
-  Ragdoll_Unregister(LVar3);
-  bVar2 = CG_Cloth_Legs_IsInitialized(LVar3);
+  CG_Entity_PhysicsClearPostAssetChange(localClientNum);
+  CG_Main_FreePhysics(localClientNum);
+  CG_Main_FreeRagdolls(localClientNum);
+  CG_Main_FreeCloth(localClientNum);
+  CgAntiLag::ResetClientHistory(localClientNum);
+  Ragdoll_Unregister(localClientNum);
+  bVar2 = CG_Cloth_Legs_IsInitialized(localClientNum);
   if (bVar2) {
-    CG_Cloth_Legs_Shutdown(LVar3);
+    CG_Cloth_Legs_Shutdown(localClientNum);
   }
-  this = CG_GetLocalClientGlobals(LVar3);
+  this = CG_GetLocalClientGlobals(localClientNum);
   cg_t::FreeViewModelHands(this);
   cg_t::FreePlayerLegs(this);
   if (CgClientSideEffectsSystem::ms_allocatedType != SP) {
@@ -4373,14 +4394,14 @@ void __cdecl CG_MainSP_Shutdown(void)
                        "%s\n\tCgClientSideEffectsSystem::ClearClientSideEffectsSystemCommon: Trying to clear client-side effects system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= LVar3) {
+  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x185
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  CgClientSideEffectsSystem::ClearMemory(CgClientSideEffectsSystem::ms_cseSystemArray[lVar7]);
+  CgClientSideEffectsSystem::ClearMemory(CgClientSideEffectsSystem::ms_cseSystemArray[lVar5]);
   if (CgClientSideEffectsSystem::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x141
@@ -4388,37 +4409,37 @@ void __cdecl CG_MainSP_Shutdown(void)
                        "%s\n\tTrying to access the client-side effects system for localClientNum %d but the client-side effects system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= LVar3) {
+  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x142
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgClientSideEffectsSystem::ms_cseSystemArray[lVar7] == (CgClientSideEffectsSystem *)0x0) {
+  if (CgClientSideEffectsSystem::ms_cseSystemArray[lVar5] == (CgClientSideEffectsSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x143
                        ,ASSERT_TYPE_ASSERT,"(ms_cseSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client-side effects system for localClientNum %d\n"
                       );
   }
-  CgClientSideEffectsSystem::Shutdown(CgClientSideEffectsSystem::ms_cseSystemArray[lVar7]);
-  this_00 = CgWeaponSystemSP::GetWeaponSystemSP(LVar3);
+  CgClientSideEffectsSystem::Shutdown(CgClientSideEffectsSystem::ms_cseSystemArray[lVar5]);
+  this_00 = CgWeaponSystemSP::GetWeaponSystemSP(localClientNum);
   CgWeaponSystemSP::ShutdownViewModel(this_00);
   Com_FreeWeaponInfoMemory(2);
   SV_TransientsSP_ShutdownLevel();
   CG_ModelPreviewerDestroyDevGui();
   CG_CreateFx_DestroyDevGui();
   CG_Glass_Shutdown();
-  this_01 = CgCompassSystemSP::GetCompassSystemSP(LVar3);
+  this_01 = CgCompassSystemSP::GetCompassSystemSP(localClientNum);
   CgCompassSystemSP::ShutdownCompass(this_01);
-  FX_Dismemberment_Shutdown(LVar3);
-  FX_WaitKillAllEffects(LVar3,true);
-  FX_ShutdownSystem(LVar3);
-  DynEntCl_Shutdown(LVar3);
-  ScriptableCl_Shutdown(LVar3);
-  CG_Particle_ClearParticleDeferredPhysics(LVar3,false);
-  CG_ClientCharacter_Shutdown(LVar3);
+  FX_Dismemberment_Shutdown(localClientNum);
+  FX_WaitKillAllEffects(localClientNum,true);
+  FX_ShutdownSystem(localClientNum);
+  DynEntCl_Shutdown(localClientNum);
+  ScriptableCl_Shutdown(localClientNum);
+  CG_Particle_ClearParticleDeferredPhysics(localClientNum,false);
+  CG_ClientCharacter_Shutdown(localClientNum);
   CG_ClientWeapon_Shutdown();
   if (CgPredictedEntitySystem::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -4427,62 +4448,63 @@ void __cdecl CG_MainSP_Shutdown(void)
                        "%s\n\tCgPredictedEntitySystem::ClearSystemCommon: Trying to clear predicted entity system but the allocated type does not match. System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if (LVar3 < (uint)CgPredictedEntitySystem::ms_allocatedCount) {
-    CgPredictedEntitySystem::Shutdown(CgPredictedEntitySystem::ms_systemsArray[lVar7]);
-    (**(code **)CgPredictedEntitySystem::ms_systemsArray[lVar7]->_padding_)();
-    memset(CgPredictedEntitySystem::ms_systemsArray[lVar7],0,0x7228);
+  if (localClientNum < (uint)CgPredictedEntitySystem::ms_allocatedCount) {
+    CgPredictedEntitySystem::Shutdown(CgPredictedEntitySystem::ms_systemsArray[lVar5]);
+    (**(code **)CgPredictedEntitySystem::ms_systemsArray[lVar5]->_padding_)();
+    memset(CgPredictedEntitySystem::ms_systemsArray[lVar5],0,0x7228);
     CgPredictedEntitySystemSP::CgPredictedEntitySystemSP
-              ((CgPredictedEntitySystemSP *)CgPredictedEntitySystem::ms_systemsArray[lVar7],LVar3);
+              ((CgPredictedEntitySystemSP *)CgPredictedEntitySystem::ms_systemsArray[lVar5],
+               localClientNum);
     bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
     if (bVar2) {
       BG_AnimationMP_ShutdownAnimations();
     }
-    CG_MainSP_FreePlayerAnimTreeInstances(LVar3);
+    CG_MainSP_FreePlayerAnimTreeInstances(localClientNum);
     BG_ShutDownTurretAnims(0);
     bVar2 = PlayerASM_IsEnabled();
     if (bVar2) {
-      this_02 = CgPlayer_Asm::Singleton(LVar3);
+      this_02 = CgPlayer_Asm::Singleton(localClientNum);
       BgPlayer_Asm::Shutdown((BgPlayer_Asm *)this_02,false);
     }
     SND_SubmixClearAllFromSource(SND_SUBMIX_TYPE_GAMECODE,0.0);
-    LUITraceRunner::Shutdown(LVar3);
+    LUITraceRunner::Shutdown(localClientNum);
     CG_ViewMotion_ClearCinematicMotionAssets();
     AnimVisualizer_Terminate();
-    CG_PlayerFade_Shutdown(LVar3);
-    bVar2 = CG_Cloth_Entity_IsInitialized(LVar3);
+    CG_PlayerFade_Shutdown(localClientNum);
+    bVar2 = CG_Cloth_Entity_IsInitialized(localClientNum);
     if (bVar2) {
-      CG_Cloth_Entity_Shutdown(LVar3);
+      CG_Cloth_Entity_Shutdown(localClientNum);
     }
-    bVar2 = CG_Cloth_Legs_IsInitialized(LVar3);
+    bVar2 = CG_Cloth_Legs_IsInitialized(localClientNum);
     if (bVar2) {
-      CG_Cloth_Legs_Shutdown(LVar3);
+      CG_Cloth_Legs_Shutdown(localClientNum);
     }
-    bVar2 = CG_ClientModel_IsClientInitialized(LVar3);
+    bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
     if (bVar2) {
-      CG_ClientModel_ShutdownClient(LVar3);
+      CG_ClientModel_ShutdownClient(localClientNum);
     }
-    bVar2 = Cloth_HasGlobalWorld(LVar3);
+    bVar2 = Cloth_HasGlobalWorld(localClientNum);
     if (bVar2) {
-      Cloth_DestroyGlobalWorld(LVar3);
+      Cloth_DestroyGlobalWorld(localClientNum);
     }
     bVar2 = Physics_AreClientWorldsCreated();
     if (bVar2) {
-      uVar1 = lVar7 * 3 + 4;
-      uVar6 = uVar1 & 0xffffffff;
-      uVar5 = (uint)uVar1;
-      while ((int)(LVar3 * 3 + 2) <= (int)uVar5) {
-        PVar4 = (Physics_WorldId)uVar6;
-        StaticModels_ShutdownCollision(PVar4);
-        WorldCollision_ShutdownCollision(PVar4);
-        uVar5 = PVar4 - PHYSICS_WORLD_ID_SERVER_DETAIL;
-        uVar6 = (ulonglong)uVar5;
+      uVar1 = lVar5 * 3 + 4;
+      uVar4 = uVar1 & 0xffffffff;
+      uVar3 = (uint)uVar1;
+      while ((int)(localClientNum * 3 + 2) <= (int)uVar3) {
+        worldId = (Physics_WorldId)uVar4;
+        StaticModels_ShutdownCollision(worldId);
+        WorldCollision_ShutdownCollision(worldId);
+        uVar3 = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL;
+        uVar4 = (ulonglong)uVar3;
       }
       Physics_DestroyClientWorlds();
     }
     CG_ConsoleCmds_Unregister();
     CG_ConsoleCmdsSP_Unregister();
     BG_RadiantLiveEnable(false);
-    CG_ShutdownClientSideTriggers(LVar3);
+    CG_ShutdownClientSideTriggers(localClientNum);
     return;
   }
                     /* WARNING: Subroutine does not return */

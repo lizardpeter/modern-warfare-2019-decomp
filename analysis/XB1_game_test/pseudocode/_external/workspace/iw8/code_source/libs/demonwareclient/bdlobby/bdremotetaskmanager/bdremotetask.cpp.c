@@ -35,41 +35,41 @@ void __cdecl _dynamic_initializer_for__s_last_n_transactions__(void)
 // 1435A8C40  add_task_entry  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdremotetask.cpp:38)
 // global s_current_spot_to_use 1564c4f80 HighGlobal int (4)
 
-void __cdecl add_task_entry(ulong64 param_1,uint param_2,uchar param_3,uchar param_4)
+void __cdecl add_task_entry(ulong64 transactionid,uint startTime,uchar serviceid,uchar taskid)
 
 {
   int iVar1;
   
   iVar1 = s_current_spot_to_use % 100;
   s_current_spot_to_use = s_current_spot_to_use + 1;
-  s_last_n_transactions[iVar1].starttime = param_2;
-  s_last_n_transactions[iVar1].transactionid = param_1;
-  s_last_n_transactions[iVar1].serviceid = param_3;
-  s_last_n_transactions[iVar1].taskid = param_4;
+  s_last_n_transactions[iVar1].starttime = startTime;
+  s_last_n_transactions[iVar1].transactionid = transactionid;
+  s_last_n_transactions[iVar1].serviceid = serviceid;
+  s_last_n_transactions[iVar1].taskid = taskid;
   return;
 }
 
 
 // 1435A8CC0  convert_service_to_string  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdremotetask.cpp:48)
 
-void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
+void __cdecl convert_service_to_string(uchar serviceid,char *str_buffer,uint len)
 
 {
   char *_Src;
   ulonglong _Size;
   
-  bdHandleAssert(param_2 != (char *)0x0,"str_buffer != NULL",
+  bdHandleAssert(str_buffer != (char *)0x0,"str_buffer != NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                  ,"convert_service_to_string",0x31,"str_buffer shouldn\'t be NULL");
-  switch(param_1) {
+  switch(serviceid) {
   case '\x03':
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1a;
@@ -79,10 +79,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x10;
@@ -92,10 +92,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 7;
@@ -105,10 +105,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x14;
@@ -118,10 +118,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x12;
@@ -131,10 +131,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1d;
@@ -144,10 +144,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1d;
@@ -157,10 +157,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x12;
@@ -170,10 +170,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x17;
@@ -183,10 +183,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1a;
@@ -196,10 +196,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x16;
@@ -209,10 +209,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xe;
@@ -222,10 +222,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x16;
@@ -235,10 +235,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x16;
@@ -248,10 +248,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x12;
@@ -261,10 +261,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x19;
@@ -274,10 +274,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xe;
@@ -287,10 +287,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x10;
@@ -300,10 +300,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xf;
@@ -313,10 +313,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x18;
@@ -326,10 +326,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x12;
@@ -339,10 +339,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -352,10 +352,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x14;
@@ -365,10 +365,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x15;
@@ -378,10 +378,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xe;
@@ -391,10 +391,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x19;
@@ -404,10 +404,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -417,10 +417,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -430,10 +430,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x19;
@@ -443,10 +443,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x14;
@@ -456,10 +456,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x17;
@@ -469,10 +469,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -482,10 +482,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x17;
@@ -495,10 +495,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x16;
@@ -508,10 +508,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x12;
@@ -521,10 +521,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x10;
@@ -534,10 +534,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x16;
@@ -547,10 +547,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x11;
@@ -560,10 +560,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x17;
@@ -573,10 +573,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -586,10 +586,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1a;
@@ -599,10 +599,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xf;
@@ -612,10 +612,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x13;
@@ -625,10 +625,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1a;
@@ -638,10 +638,10 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0xf;
@@ -651,20 +651,20 @@ void __cdecl convert_service_to_string(uchar param_1,char *param_2,uint param_3)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if (param_3 == 0) {
+    if (len == 0) {
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (str_buffer == (char *)0x0) {
       return;
     }
     _Size = 0x1c;
     _Src = "BD_OBJECTSTORE_PROXY_SERVICE";
   }
-  if ((ulonglong)param_3 - 1 <= _Size) {
-    _Size = (ulonglong)param_3 - 1;
+  if ((ulonglong)len - 1 <= _Size) {
+    _Size = (ulonglong)len - 1;
   }
-  memcpy(param_2,_Src,_Size);
-  param_2[_Size] = '\0';
+  memcpy(str_buffer,_Src,_Size);
+  str_buffer[_Size] = '\0';
   return;
 }
 
@@ -732,14 +732,14 @@ bdRemoteTask * __thiscall bdRemoteTask::bdRemoteTask(bdRemoteTask *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdRemoteTask * __thiscall bdRemoteTask::bdRemoteTask(bdRemoteTask *this,bdStatus param_1)
+bdRemoteTask * __thiscall bdRemoteTask::bdRemoteTask(bdRemoteTask *this,bdStatus status)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   bdStopwatch::bdStopwatch(&this->m_timer);
   this->m_timeout = 0.0;
-  this->m_status = param_1;
+  this->m_status = status;
   (this->m_byteResults).m_ptr = (bdByteBuffer *)0x0;
   this->m_taskResult = (bdTaskResult *)0x0;
   this->m_taskResultList = (bdTaskResult **)0x0;
@@ -908,10 +908,10 @@ float __thiscall bdRemoteTask::getTimeout(bdRemoteTask *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdRemoteTask::setTimeout(bdRemoteTask *this,float param_1)
+void __thiscall bdRemoteTask::setTimeout(bdRemoteTask *this,float timeout)
 
 {
-  this->m_timeout = param_1;
+  this->m_timeout = timeout;
   return;
 }
 
@@ -942,11 +942,11 @@ bdLobbyErrorCode __thiscall bdRemoteTask::getErrorCode(bdRemoteTask *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdRemoteTask::setTaskResult(bdRemoteTask *this,bdTaskResult *param_1,uint param_2)
+void __thiscall bdRemoteTask::setTaskResult(bdRemoteTask *this,bdTaskResult *result,uint numResults)
 
 {
-  this->m_taskResult = param_1;
-  this->m_maxNumResults = param_2;
+  this->m_taskResult = result;
+  this->m_maxNumResults = numResults;
   return;
 }
 
@@ -956,11 +956,11 @@ void __thiscall bdRemoteTask::setTaskResult(bdRemoteTask *this,bdTaskResult *par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTask::setTaskResultList(bdRemoteTask *this,bdTaskResult **param_1,uint param_2)
+bdRemoteTask::setTaskResultList(bdRemoteTask *this,bdTaskResult **result,uint numResults)
 
 {
-  this->m_taskResultList = param_1;
-  this->m_maxNumResults = param_2;
+  this->m_taskResultList = result;
+  this->m_maxNumResults = numResults;
   return;
 }
 
@@ -970,10 +970,10 @@ bdRemoteTask::setTaskResultList(bdRemoteTask *this,bdTaskResult **param_1,uint p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTask::setTaskResultProcessor(bdRemoteTask *this,bdTaskResultProcessor *param_1)
+bdRemoteTask::setTaskResultProcessor(bdRemoteTask *this,bdTaskResultProcessor *processor)
 
 {
-  this->m_taskResultProcessor = param_1;
+  this->m_taskResultProcessor = processor;
   return;
 }
 
@@ -993,7 +993,7 @@ bdTaskResult * __thiscall bdRemoteTask::getTaskResult(bdRemoteTask *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdRemoteTask::handleTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> param_1)
+void __thiscall bdRemoteTask::handleTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -1008,14 +1008,14 @@ void __thiscall bdRemoteTask::handleTaskReply(bdRemoteTask *this,bdReference<bdB
   
   local_28[1] = 0xfffffffffffffffe;
   local_res20[0] = BD_HANDLE_TASK_FAILED;
-  bVar5 = bdByteBuffer::readUInt64
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_transactionID);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_transactionID)
+  ;
   if (bVar5) {
     bdLogMessage(BD_LOG_INFO,"info/","bdRemoteTask",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                  ,"bdRemoteTask::handleTaskReply",0x156,
                  "Received task reply (transaction ID: %I64u).");
-    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20);
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res20);
     if (bVar5) {
       if (local_res20[0] != BD_NO_ERROR) {
         if (local_res20[0] != BD_ASYNCHRONOUS_ERROR) {
@@ -1041,10 +1041,10 @@ void __thiscall bdRemoteTask::handleTaskReply(bdRemoteTask *this,bdReference<bdB
         goto LAB_1435aab3f;
       }
       this->m_errorCode = BD_NO_ERROR;
-      bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+      bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res18);
       if (bVar5) {
         pcVar3 = *(code **)(this->_padding_ + 0x28);
-        local_28[0] = (param_1.m_ptr)->_padding_;
+        local_28[0] = (buffer.m_ptr)->_padding_;
         if (local_28[0] != 0) {
           LOCK();
           *(int *)(local_28[0] + 8) = *(int *)(local_28[0] + 8) + 1;
@@ -1068,18 +1068,18 @@ LAB_1435aaaeb:
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                ,"bdRemoteTask::handleTaskReply",0x180,"Failed to deserialize task result!");
 LAB_1435aab3f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1091,7 +1091,7 @@ LAB_1435aab3f:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTask::handleAsyncTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> param_1)
+bdRemoteTask::handleAsyncTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -1103,21 +1103,21 @@ bdRemoteTask::handleAsyncTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> 
   bdLobbyErrorCode local_res8 [2];
   bdByteBuffer *local_res10;
   longlong local_res18 [2];
-  uint uVar7;
-  char *pcVar8;
+  uint line;
+  char *format;
   
   local_res8[0] = BD_HANDLE_TASK_FAILED;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bdLogMessage(BD_LOG_INFO,"info/","bdRemoteTask",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                ,"bdRemoteTask::handleAsyncTaskReply",0x189,
                "Received asynchronous task reply (transaction ID: %I64u).");
-  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
   if (bVar5) {
     if (local_res8[0] == BD_NO_ERROR) {
       this->m_errorCode = BD_NO_ERROR;
       pcVar3 = *(code **)(this->_padding_ + 0x28);
-      local_res18[0] = (param_1.m_ptr)->_padding_;
+      local_res18[0] = (buffer.m_ptr)->_padding_;
       if (local_res18[0] != 0) {
         LOCK();
         *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -1142,34 +1142,34 @@ bdRemoteTask::handleAsyncTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> 
       }
       goto LAB_1435aa8ab;
     }
-    pcVar8 = 
+    format = 
     "Received BD_ASYNCHRONOUS_ERROR in asynchronous reply (transaction ID: %I64u).  This should never happen!"
     ;
-    uVar7 = 0x19c;
+    line = 0x19c;
   }
   else {
 LAB_1435aa85b:
     this->m_status = BD_FAILED;
-    pcVar8 = "Failed to deserialize asynchronous task result (transaction ID: %I64u)!";
-    uVar7 = 0x1b6;
+    format = "Failed to deserialize asynchronous task result (transaction ID: %I64u)!";
+    line = 0x1b6;
   }
   this->m_errorCode = BD_HANDLE_TASK_FAILED;
   bdLogMessage(BD_LOG_ERROR,"err/","bdRemoteTask",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
-               ,"bdRemoteTask::handleAsyncTaskReply",uVar7,pcVar8);
+               ,"bdRemoteTask::handleAsyncTaskReply",line,format);
 LAB_1435aa8ab:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1181,7 +1181,7 @@ LAB_1435aa8ab:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdRemoteTask::deserializeTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> param_1)
+bdRemoteTask::deserializeTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -1192,142 +1192,142 @@ bdRemoteTask::deserializeTaskReply(bdRemoteTask *this,bdReference<bdByteBuffer> 
   bool bVar6;
   char cVar7;
   uint uVar8;
-  bdLogMessageType bVar9;
-  bdTaskResultProcessor *pbVar10;
-  char *pcVar11;
-  uint uVar12;
-  bdTaskResult *pbVar13;
-  longlong lVar14;
-  uint uVar15;
-  bool bVar16;
+  bdLogMessageType type;
+  bdTaskResultProcessor *pbVar9;
+  char *baseChannel;
+  uint uVar10;
+  bdTaskResult *pbVar11;
+  longlong lVar12;
+  uint uVar13;
+  bool bVar14;
   longlong local_res18;
   longlong local_res20;
-  char *pcVar17;
+  char *format;
   
-  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numResults);
+  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numResults);
   if (bVar5) {
     bVar5 = true;
-    bVar16 = true;
+    bVar14 = true;
     if (this->m_numResults == 0) {
-      pbVar10 = this->m_taskResultProcessor;
-      if (pbVar10 == (bdTaskResultProcessor *)0x0) goto LAB_1435aa4d9;
-      uVar15 = 0;
+      pbVar9 = this->m_taskResultProcessor;
+      if (pbVar9 == (bdTaskResultProcessor *)0x0) goto LAB_1435aa4d9;
+      uVar13 = 0;
 LAB_1435aa386:
-      cVar7 = (**(code **)((longlong)*pbVar10 + 8))(pbVar10,this->m_taskResult,uVar15);
+      cVar7 = (**(code **)((longlong)*pbVar9 + 8))(pbVar9,this->m_taskResult,uVar13);
       if (cVar7 != '\0') {
-        bVar16 = true;
+        bVar14 = true;
         goto LAB_1435aa4d9;
       }
       goto LAB_1435aa495;
     }
     bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_totalNumResults);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_totalNumResults);
     if (!bVar6) goto LAB_1435aa495;
     if (this->m_taskResult != (bdTaskResult *)0x0) {
       uVar8 = (**(code **)(*(longlong *)this->m_taskResult + 8))();
-      pbVar13 = this->m_taskResult;
-      uVar15 = this->m_numResults;
+      pbVar11 = this->m_taskResult;
+      uVar13 = this->m_numResults;
       if (this->m_maxNumResults <= this->m_numResults) {
-        uVar15 = this->m_maxNumResults;
+        uVar13 = this->m_maxNumResults;
       }
-      uVar12 = 0;
-      if (uVar15 != 0) {
+      uVar10 = 0;
+      if (uVar13 != 0) {
         do {
           if (!bVar5) break;
-          bdHandleAssert(pbVar13 != (bdTaskResult *)0x0,"taskResult != NULL",
+          bdHandleAssert(pbVar11 != (bdTaskResult *)0x0,"taskResult != NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                          ,"bdRemoteTask::deserializeTaskReply",0x1d2,"taskResult shouldn\'t be NULL"
                         );
-          pcVar3 = (code *)**(undefined8 **)pbVar13;
-          local_res18 = (param_1.m_ptr)->_padding_;
+          pcVar3 = (code *)**(undefined8 **)pbVar11;
+          local_res18 = (buffer.m_ptr)->_padding_;
           if (local_res18 != 0) {
             LOCK();
             *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
             UNLOCK();
           }
-          cVar7 = (*pcVar3)(pbVar13,&local_res18);
+          cVar7 = (*pcVar3)(pbVar11,&local_res18);
           bVar5 = cVar7 != '\0';
-          pbVar13 = (bdTaskResult *)((longlong)&pbVar13->field_0x0 + (ulonglong)uVar8);
-          uVar12 = uVar12 + 1;
-        } while (uVar12 < uVar15);
+          pbVar11 = (bdTaskResult *)((longlong)&pbVar11->field_0x0 + (ulonglong)uVar8);
+          uVar10 = uVar10 + 1;
+        } while (uVar10 < uVar13);
       }
-      pbVar10 = this->m_taskResultProcessor;
-      bVar16 = bVar5;
-      if (pbVar10 != (bdTaskResultProcessor *)0x0) {
+      pbVar9 = this->m_taskResultProcessor;
+      bVar14 = bVar5;
+      if (pbVar9 != (bdTaskResultProcessor *)0x0) {
         if (bVar5 != false) goto LAB_1435aa386;
         goto LAB_1435aa495;
       }
 LAB_1435aa448:
-      if (bVar16 != false) goto LAB_1435aa4d9;
+      if (bVar14 != false) goto LAB_1435aa4d9;
       goto LAB_1435aa497;
     }
     if (this->m_taskResultList != (bdTaskResult **)0x0) {
-      uVar15 = this->m_numResults;
+      uVar13 = this->m_numResults;
       if (this->m_maxNumResults <= this->m_numResults) {
-        uVar15 = this->m_maxNumResults;
+        uVar13 = this->m_maxNumResults;
       }
       uVar8 = 0;
-      if (uVar15 == 0) goto LAB_1435aa4d9;
-      lVar14 = 0;
-      bVar16 = bVar5;
+      if (uVar13 == 0) goto LAB_1435aa4d9;
+      lVar12 = 0;
+      bVar14 = bVar5;
       do {
-        bVar5 = bVar16 == false;
-        bVar16 = false;
+        bVar5 = bVar14 == false;
+        bVar14 = false;
         if (bVar5) goto LAB_1435aa497;
-        bdHandleAssert(*(longlong *)(lVar14 + (longlong)this->m_taskResultList) != 0,
+        bdHandleAssert(*(longlong *)(lVar12 + (longlong)this->m_taskResultList) != 0,
                        "m_taskResultList[i] != NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
                        ,"bdRemoteTask::deserializeTaskReply",0x1e3,
                        "m_taskResultList[] shouldn\'t be NULL");
-        puVar4 = *(undefined8 **)(lVar14 + (longlong)this->m_taskResultList);
+        puVar4 = *(undefined8 **)(lVar12 + (longlong)this->m_taskResultList);
         pcVar3 = *(code **)*puVar4;
-        local_res20 = (param_1.m_ptr)->_padding_;
+        local_res20 = (buffer.m_ptr)->_padding_;
         if (local_res20 != 0) {
           LOCK();
           *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
           UNLOCK();
         }
         cVar7 = (*pcVar3)(puVar4,&local_res20);
-        bVar16 = cVar7 != '\0';
+        bVar14 = cVar7 != '\0';
         uVar8 = uVar8 + 1;
-        lVar14 = lVar14 + 8;
-      } while (uVar8 < uVar15);
+        lVar12 = lVar12 + 8;
+      } while (uVar8 < uVar13);
       goto LAB_1435aa448;
     }
-    pcVar17 = "Received task result but have nowhere to deserialize to (transaction ID: %I64u).";
-    uVar15 = 0x1eb;
-    pcVar11 = "warn/";
-    bVar9 = BD_LOG_WARNING;
-    bVar16 = bVar5;
+    format = "Received task result but have nowhere to deserialize to (transaction ID: %I64u).";
+    uVar13 = 0x1eb;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
+    bVar14 = bVar5;
   }
   else {
 LAB_1435aa495:
-    bVar16 = false;
+    bVar14 = false;
 LAB_1435aa497:
-    pcVar17 = "Failed to deserialize task results (transaction ID: %I64u)!";
-    uVar15 = 0x1fb;
-    pcVar11 = "err/";
-    bVar9 = BD_LOG_ERROR;
+    format = "Failed to deserialize task results (transaction ID: %I64u)!";
+    uVar13 = 0x1fb;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
   }
-  bdLogMessage(bVar9,pcVar11,"bdRemoteTask",
+  bdLogMessage(type,baseChannel,"bdRemoteTask",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetask.cpp"
-               ,"bdRemoteTask::deserializeTaskReply",uVar15,pcVar17);
+               ,"bdRemoteTask::deserializeTaskReply",uVar13,format);
 LAB_1435aa4d9:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar16;
+  return bVar14;
 }
 
 
@@ -1336,7 +1336,7 @@ LAB_1435aa4d9:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdRemoteTask::start(bdRemoteTask *this,float param_1)
+void __thiscall bdRemoteTask::start(bdRemoteTask *this,float timeout)
 
 {
   longlong *plVar1;
@@ -1349,7 +1349,7 @@ void __thiscall bdRemoteTask::start(bdRemoteTask *this,float param_1)
   int iVar8;
   
   bdStopwatch::start(&this->m_timer);
-  this->m_timeout = param_1;
+  this->m_timeout = timeout;
   this->m_status = BD_PENDING;
   pbVar4 = (this->m_byteResults).m_ptr;
   if (pbVar4 != (bdByteBuffer *)0x0) {
@@ -1382,8 +1382,7 @@ void __thiscall bdRemoteTask::start(bdRemoteTask *this,float param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall
-bdRemoteTask::stop(bdRemoteTask *this,bdReference<bdByteBuffer> param_1,ulong64 param_2)
+void __thiscall bdRemoteTask::stop(bdRemoteTask *this,bdReference<bdByteBuffer> results,ulong64 id)
 
 {
   bdReference<bdByteBuffer> *pbVar1;
@@ -1396,7 +1395,7 @@ bdRemoteTask::stop(bdRemoteTask *this,bdReference<bdByteBuffer> param_1,ulong64 
   
   pbVar1 = &this->m_byteResults;
   this->m_status = BD_DONE;
-  if (param_1.m_ptr != (bdByteBuffer *)pbVar1) {
+  if (results.m_ptr != (bdByteBuffer *)pbVar1) {
     if (pbVar1->m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       plVar2 = &pbVar1->m_ptr->_padding_;
@@ -1407,7 +1406,7 @@ bdRemoteTask::stop(bdRemoteTask *this,bdReference<bdByteBuffer> param_1,ulong64 
         (**(code **)pbVar5->_padding_)(pbVar5,1);
       }
     }
-    pbVar5 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar5 = (bdByteBuffer *)(results.m_ptr)->_padding_;
     pbVar1->m_ptr = pbVar5;
     if (pbVar5 != (bdByteBuffer *)0x0) {
       LOCK();
@@ -1415,19 +1414,19 @@ bdRemoteTask::stop(bdRemoteTask *this,bdReference<bdByteBuffer> param_1,ulong64 
       UNLOCK();
     }
   }
-  this->m_transactionID = param_2;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  this->m_transactionID = id;
+  if ((results.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar3 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar3 = (int *)((results.m_ptr)->_padding_ + 8);
     iVar4 = *piVar3;
     *piVar3 = *piVar3 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(results.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (results.m_ptr)->_padding_ = 0;
     }
   }
   return;

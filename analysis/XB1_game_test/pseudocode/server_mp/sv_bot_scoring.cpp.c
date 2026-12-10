@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141640D30  CompareBotScoreItemDecreasing  (server_mp/sv_bot_scoring.cpp:169)
 
-int __cdecl CompareBotScoreItemDecreasing(bot_score_item_s *param_1,bot_score_item_s *param_2)
+int __cdecl CompareBotScoreItemDecreasing(bot_score_item_s *obj1,bot_score_item_s *obj2)
 
 {
-  return (int)(param_2->score < param_1->score);
+  return (int)(obj2->score < obj1->score);
 }
 
 
@@ -28,7 +28,7 @@ int __cdecl CompareBotScoreItemDecreasing(bot_score_item_s *param_1,bot_score_it
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bot_score_type_t __cdecl Bot_GetScoreType(char *param_1)
+bot_score_type_t __cdecl Bot_GetScoreType(char *scoreTypeName)
 
 {
   byte bVar1;
@@ -54,15 +54,15 @@ joined_r0x00014163b32c:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (scoreTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_1;
+  pbVar6 = (byte *)scoreTypeName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_1];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)scoreTypeName];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -96,7 +96,7 @@ joined_r0x00014163b32c:
 // 14163B160  Bot_GetScoreFlag  (server_mp/sv_bot_scoring.cpp:271)
 // global BOT_STR_TBL_SCORE_FLAG 147f03810 HighGlobal char * (8)
 
-bot_score_flag_t __cdecl Bot_GetScoreFlag(char *param_1)
+bot_score_flag_t __cdecl Bot_GetScoreFlag(char *scoreFlagName)
 
 {
   byte bVar1;
@@ -122,15 +122,15 @@ joined_r0x00014163b18c:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (scoreFlagName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_1;
+  pbVar6 = (byte *)scoreFlagName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_1];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)scoreFlagName];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -178,13 +178,13 @@ joined_r0x00014163b18c:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-AIBotWrapper * __thiscall AIBotWrapper::AIBotWrapper(AIBotWrapper *this,bot_data_t *param_1)
+AIBotWrapper * __thiscall AIBotWrapper::AIBotWrapper(AIBotWrapper *this,bot_data_t *botData)
 
 {
   AIBotAgentInterface *this_00;
-  gentity_s *pgVar1;
-  int iVar2;
-  bot_data_t *pbVar3;
+  gentity_s *entity;
+  int iVar1;
+  bot_data_t *pbVar2;
   
   AICommonInterface::AICommonInterface((AICommonInterface *)this);
   this_00 = &this->m_botAgentInterface;
@@ -192,49 +192,49 @@ AIBotWrapper * __thiscall AIBotWrapper::AIBotWrapper(AIBotWrapper *this,bot_data
   AICommonInterface::AICommonInterface((AICommonInterface *)this_00);
   *(undefined ***)&this_00->field_0x0 = &AIBotAgentInterface::_vftable_;
   this->m_pAI = (AIBotInterface *)0x0;
-  pgVar1 = *(gentity_s **)&param_1->field1_0x8;
-  if (pgVar1 == (gentity_s *)0x0) {
+  entity = *(gentity_s **)&botData->field1_0x8;
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x139,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (pgVar1->agent == (gagent_s *)0x0) {
-    pbVar3 = Bot_GetEntityData(pgVar1);
-    if (pbVar3 != (bot_data_t *)0x0) {
-      if ((pbVar3->field1_0x8).botInfo._padding_ == 0) {
+  if (entity->agent == (gagent_s *)0x0) {
+    pbVar2 = Bot_GetEntityData(entity);
+    if (pbVar2 != (bot_data_t *)0x0) {
+      if ((pbVar2->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x149,
                            ASSERT_TYPE_ASSERT,"( botData->botInfo.sentientInfo != nullptr )","%s");
       }
-      AIBotInterface::SetBot(&this->m_botInterface,&(pbVar3->field1_0x8).botInfo);
+      AIBotInterface::SetBot(&this->m_botInterface,&(pbVar2->field1_0x8).botInfo);
       this->m_pAI = &this->m_botInterface;
     }
   }
   else {
-    iVar2 = SV_Agent_IsScripted((int)(pgVar1->s).number);
-    if (iVar2 != 0) {
+    iVar1 = SV_Agent_IsScripted((int)(entity->s).number);
+    if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x13c,
                          ASSERT_TYPE_ASSERT,"( !SV_Agent_IsScripted( ent->s.number ) )","%s");
     }
-    iVar2 = SV_IsAgentBot((int)(pgVar1->s).number);
-    if (iVar2 == 0) {
+    iVar1 = SV_IsAgentBot((int)(entity->s).number);
+    if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x13d,
                          ASSERT_TYPE_ASSERT,"( SV_IsAgentBot( ent->s.number ) )","%s");
     }
-    pbVar3 = Agent_GetBotDataForEnt(pgVar1);
-    if (pbVar3 == (bot_data_t *)0x0) {
+    pbVar2 = Agent_GetBotDataForEnt(entity);
+    if (pbVar2 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x13f,
                          ASSERT_TYPE_ASSERT,"( botData )","%s");
     }
-    if ((pbVar3->field1_0x8).botInfo._padding_ == 0) {
+    if ((pbVar2->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x140,
                          ASSERT_TYPE_ASSERT,"( botData->botInfo.sentientInfo != nullptr )","%s");
     }
-    AIBotInterface::SetBot((AIBotInterface *)this_00,&(pbVar3->field1_0x8).botInfo);
+    AIBotInterface::SetBot((AIBotInterface *)this_00,&(pbVar2->field1_0x8).botInfo);
     this->m_pAI = (AIBotInterface *)this_00;
   }
   return this;
@@ -273,48 +273,48 @@ AIBotWrapper * __thiscall AIBotWrapper::AIBotWrapper(AIBotWrapper *this,bot_data
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-ushort __cdecl Bot_Score_GetNearestNode(bot_score_parms_s *param_1,vec3_t *param_2)
+ushort __cdecl Bot_Score_GetNearestNode(bot_score_parms_s *parms,vec3_t *originPoint)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
-  pathnode_t *ppVar4;
+  pathnode_t *node;
   undefined1 auStackY_458 [32];
   pathsort_s local_418 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  if (param_1 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
   iVar3 = 0x2020011;
-  if (param_1->entityNum == 0x7ff) {
+  if (parms->entityNum == 0x7ff) {
 LAB_14163e0f1:
-    ppVar4 = Path_NearestNode(param_2,iVar3,(PathBlockPlanes *)0x0);
-    if (ppVar4 == (pathnode_t *)0x0) goto LAB_14163e103;
+    node = Path_NearestNode(originPoint,iVar3,(PathBlockPlanes *)0x0);
+    if (node == (pathnode_t *)0x0) goto LAB_14163e103;
 LAB_14163e16b:
-    uVar1 = Path_ConvertNodeToIndex(ppVar4);
+    uVar1 = Path_ConvertNodeToIndex(node);
   }
   else {
-    if (0x7ff < (ushort)param_1->entityNum) {
+    if (0x7ff < (ushort)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x12e
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( parms->entityNum ) < (unsigned)( ( 2048 ) )",
                          "parms->entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    iVar2 = G_IsEntityInUse((int)param_1->entityNum);
-    if ((iVar2 == 0) || (iVar3 = level.gentities[param_1->entityNum].clipmask, iVar3 != 0))
+    iVar2 = G_IsEntityInUse((int)parms->entityNum);
+    if ((iVar2 == 0) || (iVar3 = level.gentities[parms->entityNum].clipmask, iVar3 != 0))
     goto LAB_14163e0f1;
 LAB_14163e103:
-    iVar3 = Path_NodesInCylinder(param_2,(vec3_t *)0x0,192.0,64.0,local_418,0x40,-2);
+    iVar3 = Path_NodesInCylinder(originPoint,(vec3_t *)0x0,192.0,64.0,local_418,0x40,-2);
     if (0 < iVar3) {
       std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
                 (local_418,local_418 + iVar3,(longlong)iVar3,Path_CompareNodesIncreasing);
-      ppVar4 = local_418[0].node;
+      node = local_418[0].node;
       if (local_418[0].node != (pathnode_t *)0x0) goto LAB_14163e16b;
     }
     uVar1 = 0xffff;
@@ -325,80 +325,79 @@ LAB_14163e103:
 
 // 1416362F0  Bot_Score_NodeAmbush  (server_mp/sv_bot_scoring.cpp:368)
 
-int __cdecl Bot_Score_NodeAmbush(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeAmbush(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
   bot_score_type_t bVar2;
-  ai_stance_e aVar3;
-  int iVar4;
-  uint uVar5;
+  ai_stance_e exposeFlags;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
-  int iVar10;
-  pathnode_t *ppVar11;
-  pathnode_t *ppVar12;
-  float fVar13;
+  pathnode_t *node;
+  pathnode_t *node0;
+  float weight;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (param_2->integer1 != 0xffff) {
-    ppVar11 = Path_ConvertIndexToNode((ushort)param_1);
-    ppVar12 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-    if (ppVar11 == (pathnode_t *)0x0) {
+  if (parms->integer1 != 0xffff) {
+    node = Path_ConvertIndexToNode((ushort)object);
+    node0 = Path_ConvertIndexToNode((ushort)parms->integer1);
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x17b
                          ,ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    if (ppVar12 == (pathnode_t *)0x0) {
+    if (node0 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x17c
                          ,ASSERT_TYPE_ASSERT,"( nodeNearestPoint )","%s");
     }
-    aVar3 = Bot_GetStopGoalStance(ppVar11);
-    iVar4 = Bot_Score_NodeShouldIgnore(ppVar11,param_2->entityNum,param_2);
-    if ((((iVar4 == 0) &&
-         (iVar4 = Bot_Score_NodeIsDangerous(ppVar11,param_2->entityNum,500.0), iVar4 == 0)) &&
-        (uVar5 = Path_NodeExposureGetTraffic(ppVar11), uVar5 == 0)) &&
-       (iVar4 = Bot_Score_NodeIsNearAllySentient(ppVar11,param_2->entityNum,100.0), iVar4 == 0)) {
-      iVar4 = 0;
-      if (((ppVar11 != ppVar12) &&
-          (iVar6 = Path_NodesVisibleNoPeek(ppVar12,ppVar11), iVar4 = 0, iVar6 != 0)) &&
-         (iVar6 = Path_NodeExposedToPoint(ppVar11,&param_2->vector1,aVar3), iVar4 = 0, iVar6 != 0))
-      {
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_CoverRearFromPoint(ppVar11,&param_2->vector1);
-        iVar6 = BotScoreDebugFactor(0,1.5,iVar4,bVar2,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_ProneCover360(ppVar11);
-        iVar7 = BotScoreDebugFactor(1,1.5,iVar4,bVar2,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_IdealRangeWeapon(ppVar11,sVar1,&param_2->vector1,0.0);
-        iVar8 = BotScoreDebugFactor(2,0.75,iVar4,bVar2,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_NoTrafficRearFromPoint(ppVar11,&param_2->vector1);
-        fVar13 = 1.0;
-        iVar9 = BotScoreDebugFactor(3,1.0,iVar4,bVar2,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_ProneCoverFacingPoint(ppVar11,&param_2->vector1);
-        iVar10 = BotScoreDebugFactor(4,fVar13,iVar4,bVar2,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar2 = param_2->scoreType;
-        iVar4 = Bot_Score_Factor_NotRecentlyUsed(ppVar11,param_2);
-        iVar4 = BotScoreDebugFactor(5,fVar13,iVar4,bVar2,sVar1);
-        iVar4 = iVar6 + iVar7 + iVar8 + iVar9 + iVar10 + iVar4;
+    exposeFlags = Bot_GetStopGoalStance(node);
+    iVar3 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
+    if ((((iVar3 == 0) &&
+         (iVar3 = Bot_Score_NodeIsDangerous(node,parms->entityNum,500.0), iVar3 == 0)) &&
+        (uVar4 = Path_NodeExposureGetTraffic(node), uVar4 == 0)) &&
+       (iVar3 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,100.0), iVar3 == 0)) {
+      iVar3 = 0;
+      if (((node != node0) && (iVar5 = Path_NodesVisibleNoPeek(node0,node), iVar3 = 0, iVar5 != 0))
+         && (iVar5 = Path_NodeExposedToPoint(node,&parms->vector1,exposeFlags), iVar3 = 0,
+            iVar5 != 0)) {
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_CoverRearFromPoint(node,&parms->vector1);
+        iVar5 = BotScoreDebugFactor(0,1.5,iVar3,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_ProneCover360(node);
+        iVar6 = BotScoreDebugFactor(1,1.5,iVar3,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_IdealRangeWeapon(node,sVar1,&parms->vector1,0.0);
+        iVar7 = BotScoreDebugFactor(2,0.75,iVar3,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_NoTrafficRearFromPoint(node,&parms->vector1);
+        weight = 1.0;
+        iVar8 = BotScoreDebugFactor(3,1.0,iVar3,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_ProneCoverFacingPoint(node,&parms->vector1);
+        iVar9 = BotScoreDebugFactor(4,weight,iVar3,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar3 = Bot_Score_Factor_NotRecentlyUsed(node,parms);
+        iVar3 = BotScoreDebugFactor(5,weight,iVar3,bVar2,sVar1);
+        iVar3 = iVar5 + iVar6 + iVar7 + iVar8 + iVar9 + iVar3;
       }
-      return iVar4;
+      return iVar3;
     }
   }
   return 0;
@@ -410,70 +409,70 @@ int __cdecl Bot_Score_NodeAmbush(int param_1,bot_score_parms_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_NodeSentry(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeSentry(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
   bot_score_type_t bVar2;
-  ai_stance_e aVar3;
+  ai_stance_e exposeFlags;
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
-  pathnode_t *this;
-  pathnode_t *ppVar7;
+  pathnode_t *node;
+  pathnode_t *node0;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (param_2->integer1 != 0xffff) {
-    this = Path_ConvertIndexToNode((ushort)param_1);
-    ppVar7 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-    if (this == (pathnode_t *)0x0) {
+  if (parms->integer1 != 0xffff) {
+    node = Path_ConvertIndexToNode((ushort)object);
+    node0 = Path_ConvertIndexToNode((ushort)parms->integer1);
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1b5
                          ,ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    if (ppVar7 == (pathnode_t *)0x0) {
+    if (node0 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1b6
                          ,ASSERT_TYPE_ASSERT,"( nodeNearestPoint )","%s");
     }
-    aVar3 = Bot_GetStopGoalStance(this);
-    iVar4 = Bot_Score_NodeShouldIgnore(this,param_2->entityNum,param_2);
-    if (((iVar4 == 0) &&
-        (iVar4 = Bot_Score_NodeIsDangerous(this,param_2->entityNum,500.0), iVar4 == 0)) &&
-       (iVar4 = Bot_Score_NodeIsNearAllySentient(this,param_2->entityNum,100.0), iVar4 == 0)) {
-      pathnode_t::GetPos(this,&local_48);
-      if (this == ppVar7) {
+    exposeFlags = Bot_GetStopGoalStance(node);
+    iVar3 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
+    if (((iVar3 == 0) &&
+        (iVar3 = Bot_Score_NodeIsDangerous(node,parms->entityNum,500.0), iVar3 == 0)) &&
+       (iVar3 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,100.0), iVar3 == 0)) {
+      pathnode_t::GetPos(node,&local_48);
+      if (node == node0) {
         return 0;
       }
-      iVar4 = Path_NodesVisibleNoPeek(ppVar7,this);
-      if (iVar4 == 0) {
+      iVar3 = Path_NodesVisibleNoPeek(node0,node);
+      if (iVar3 == 0) {
         return 0;
       }
-      iVar4 = Path_NodeExposedToPoint(this,&param_2->vector1,aVar3);
-      if (iVar4 == 0) {
+      iVar3 = Path_NodeExposedToPoint(node,&parms->vector1,exposeFlags);
+      if (iVar3 == 0) {
         return 0;
       }
-      sVar1 = param_2->entityNum;
-      bVar2 = param_2->scoreType;
-      iVar4 = Bot_Score_Factor_CoverRearFromPoint(this,&param_2->vector1);
-      iVar4 = BotScoreDebugFactor(0,2.0,iVar4,bVar2,sVar1);
-      sVar1 = param_2->entityNum;
-      bVar2 = param_2->scoreType;
-      iVar5 = Bot_Score_Factor_NoTrafficRearFromPoint(this,&param_2->vector1);
-      iVar5 = BotScoreDebugFactor(1,1.0,iVar5,bVar2,sVar1);
-      sVar1 = param_2->entityNum;
-      bVar2 = param_2->scoreType;
-      iVar6 = Bot_Score_Factor_IdealRange(this,&param_2->vector1,800.0,1300.0,0.5);
-      iVar6 = BotScoreDebugFactor(2,1.0,iVar6,bVar2,sVar1);
-      return iVar4 + iVar5 + iVar6;
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
+      iVar3 = Bot_Score_Factor_CoverRearFromPoint(node,&parms->vector1);
+      iVar3 = BotScoreDebugFactor(0,2.0,iVar3,bVar2,sVar1);
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
+      iVar4 = Bot_Score_Factor_NoTrafficRearFromPoint(node,&parms->vector1);
+      iVar4 = BotScoreDebugFactor(1,1.0,iVar4,bVar2,sVar1);
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
+      iVar5 = Bot_Score_Factor_IdealRange(node,&parms->vector1,800.0,1300.0,0.5);
+      iVar5 = BotScoreDebugFactor(2,1.0,iVar5,bVar2,sVar1);
+      return iVar3 + iVar4 + iVar5;
     }
   }
   return 0;
@@ -482,77 +481,77 @@ int __cdecl Bot_Score_NodeSentry(int param_1,bot_score_parms_s *param_2)
 
 // 1416369C0  Bot_Score_NodeTraffic  (server_mp/sv_bot_scoring.cpp:481)
 
-int __cdecl Bot_Score_NodeTraffic(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeTraffic(int object,bot_score_parms_s *parms)
 
 {
-  short sVar1;
-  bot_score_type_t bVar2;
-  undefined1 auVar3 [16];
-  uint uVar4;
-  int iVar5;
-  pathnode_t *ppVar6;
+  short entityNum;
+  bot_score_type_t type;
+  undefined1 auVar1 [16];
+  uint uVar2;
+  int iVar3;
+  pathnode_t *node;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar6 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar6 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  sVar1 = param_2->entityNum;
-  bVar2 = param_2->scoreType;
-  uVar4 = Path_NodeExposureGetTraffic(ppVar6);
-  if (0xff < (int)uVar4) {
-    uVar4 = 0xff;
+  entityNum = parms->entityNum;
+  type = parms->scoreType;
+  uVar2 = Path_NodeExposureGetTraffic(node);
+  if (0xff < (int)uVar2) {
+    uVar2 = 0xff;
   }
-  if ((int)uVar4 < 0) {
-    uVar4 = 0;
+  if ((int)uVar2 < 0) {
+    uVar2 = 0;
   }
-  auVar3 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)uVar4 * 0.39215687 + 0.5)),1);
-  iVar5 = BotScoreDebugFactor(0,1.0,(int)auVar3._0_4_,bVar2,sVar1);
-  return iVar5;
+  auVar1 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)uVar2 * 0.39215687 + 0.5)),1);
+  iVar3 = BotScoreDebugFactor(0,1.0,(int)auVar1._0_4_,type,entityNum);
+  return iVar3;
 }
 
 
 // 141636B10  Bot_Score_NodeExposed  (server_mp/sv_bot_scoring.cpp:501)
 
-int __cdecl Bot_Score_NodeExposed(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeExposed(int object,bot_score_parms_s *parms)
 
 {
-  short sVar1;
-  bot_score_type_t bVar2;
-  undefined1 auVar3 [16];
-  uint uVar4;
-  int iVar5;
-  pathnode_t *ppVar6;
+  short entityNum;
+  bot_score_type_t type;
+  undefined1 auVar1 [16];
+  uint uVar2;
+  int iVar3;
+  pathnode_t *node;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar6 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar6 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  sVar1 = param_2->entityNum;
-  bVar2 = param_2->scoreType;
-  uVar4 = Path_NodeExposureGeneral(ppVar6,4);
-  if (0xff < (int)uVar4) {
-    uVar4 = 0xff;
+  entityNum = parms->entityNum;
+  type = parms->scoreType;
+  uVar2 = Path_NodeExposureGeneral(node,4);
+  if (0xff < (int)uVar2) {
+    uVar2 = 0xff;
   }
-  if ((int)uVar4 < 0) {
-    uVar4 = 0;
+  if ((int)uVar2 < 0) {
+    uVar2 = 0;
   }
-  auVar3 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)uVar4 * 0.39215687 + 0.5)),1);
-  iVar5 = BotScoreDebugFactor(0,1.0,(int)auVar3._0_4_,bVar2,sVar1);
-  return iVar5;
+  auVar1 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)uVar2 * 0.39215687 + 0.5)),1);
+  iVar3 = BotScoreDebugFactor(0,1.0,(int)auVar1._0_4_,type,entityNum);
+  return iVar3;
 }
 
 
@@ -587,7 +586,7 @@ int __cdecl Bot_Score_NodeExposed(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeHideCommon(int param_1,bot_score_parms_s *param_2,int param_3)
+int __cdecl Bot_Score_NodeHideCommon(int object,bot_score_parms_s *parms,int checkSightToBot)
 
 {
   short sVar1;
@@ -598,52 +597,51 @@ int __cdecl Bot_Score_NodeHideCommon(int param_1,bot_score_parms_s *param_2,int 
   uint uVar6;
   int iVar7;
   int iVar8;
-  pathnode_t *ppVar9;
-  pathnode_t *ppVar10;
+  pathnode_t *node;
+  pathnode_t *node1;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x205,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x206,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  ppVar9 = Path_ConvertIndexToNode((ushort)param_1);
+  node = Path_ConvertIndexToNode((ushort)object);
   pgVar4 = level.gentities;
-  sVar1 = param_2->entityNum;
-  ppVar10 = Sentient_NearestNode(level.gentities[sVar1].sentient);
-  if (ppVar9 == (pathnode_t *)0x0) {
+  sVar1 = parms->entityNum;
+  node1 = Sentient_NearestNode(level.gentities[sVar1].sentient);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  iVar5 = Bot_Score_NodeShouldIgnore(ppVar9,param_2->entityNum,param_2);
-  if ((((((iVar5 == 0) && (iVar5 = Bot_Score_NodeWasRecentlyUsed(ppVar9,param_2,10.0), iVar5 == 0))
-        && (iVar5 = Bot_Score_NodeIsDangerous(ppVar9,param_2->entityNum,500.0), iVar5 == 0)) &&
-       (((param_2->flags & 0x20) == 0 ||
-        ((iVar5 = Bot_Score_NodeIgnoreTraversalIslandMismatch(ppVar9,param_2), iVar5 == 0 &&
-         ((ppVar10 == (pathnode_t *)0x0 ||
-          (iVar5 = Path_NodesVisibleNoPeek(ppVar9,ppVar10), iVar5 != 0)))))))) &&
-      (uVar6 = Path_NodeExposureGetTraffic(ppVar9), uVar6 == 0)) &&
-     ((iVar5 = Bot_Score_NodeIsNearAllySentient(ppVar9,param_2->entityNum,100.0), iVar5 == 0 &&
-      (((param_3 == 0 || (ppVar10 == (pathnode_t *)0x0)) ||
-       (iVar5 = Path_NodesVisibleAreaNoPeek(ppVar9,ppVar10), iVar5 != 0)))))) {
-    sVar2 = param_2->entityNum;
-    bVar3 = param_2->scoreType;
-    iVar5 = Bot_Score_Factor_ProneCover360(ppVar9);
+  iVar5 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
+  if ((((((iVar5 == 0) && (iVar5 = Bot_Score_NodeWasRecentlyUsed(node,parms,10.0), iVar5 == 0)) &&
+        (iVar5 = Bot_Score_NodeIsDangerous(node,parms->entityNum,500.0), iVar5 == 0)) &&
+       (((parms->flags & 0x20) == 0 ||
+        ((iVar5 = Bot_Score_NodeIgnoreTraversalIslandMismatch(node,parms), iVar5 == 0 &&
+         ((node1 == (pathnode_t *)0x0 || (iVar5 = Path_NodesVisibleNoPeek(node,node1), iVar5 != 0)))
+         ))))) && (uVar6 = Path_NodeExposureGetTraffic(node), uVar6 == 0)) &&
+     ((iVar5 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,100.0), iVar5 == 0 &&
+      (((checkSightToBot == 0 || (node1 == (pathnode_t *)0x0)) ||
+       (iVar5 = Path_NodesVisibleAreaNoPeek(node,node1), iVar5 != 0)))))) {
+    sVar2 = parms->entityNum;
+    bVar3 = parms->scoreType;
+    iVar5 = Bot_Score_Factor_ProneCover360(node);
     iVar5 = BotScoreDebugFactor(0,1.0,iVar5,bVar3,sVar2);
-    sVar2 = param_2->entityNum;
-    bVar3 = param_2->scoreType;
-    iVar7 = Bot_Score_Factor_NoTraffic360(ppVar9);
+    sVar2 = parms->entityNum;
+    bVar3 = parms->scoreType;
+    iVar7 = Bot_Score_Factor_NoTraffic360(node);
     iVar7 = BotScoreDebugFactor(1,1.0,iVar7,bVar3,sVar2);
-    sVar2 = param_2->entityNum;
-    bVar3 = param_2->scoreType;
-    iVar8 = Bot_Score_Factor_CloseToPoint(ppVar9,&pgVar4[sVar1].r.currentOrigin,1000);
+    sVar2 = parms->entityNum;
+    bVar3 = parms->scoreType;
+    iVar8 = Bot_Score_Factor_CloseToPoint(node,&pgVar4[sVar1].r.currentOrigin,1000);
     iVar8 = BotScoreDebugFactor(2,1.0,iVar8,bVar3,sVar2);
     return iVar8 + iVar5 + iVar7;
   }
@@ -653,24 +651,24 @@ int __cdecl Bot_Score_NodeHideCommon(int param_1,bot_score_parms_s *param_2,int 
 
 // 141636C60  Bot_Score_NodeHide  (server_mp/sv_bot_scoring.cpp:573)
 
-int __cdecl Bot_Score_NodeHide(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeHide(int object,bot_score_parms_s *parms)
 
 {
   int iVar1;
   
-  iVar1 = Bot_Score_NodeHideCommon(param_1,param_2,1);
+  iVar1 = Bot_Score_NodeHideCommon(object,parms,1);
   return iVar1;
 }
 
 
 // 141636C70  Bot_Score_NodeHideAnywhere  (server_mp/sv_bot_scoring.cpp:584)
 
-int __cdecl Bot_Score_NodeHideAnywhere(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeHideAnywhere(int object,bot_score_parms_s *parms)
 
 {
   int iVar1;
   
-  iVar1 = Bot_Score_NodeHideCommon(param_1,param_2,0);
+  iVar1 = Bot_Score_NodeHideCommon(object,parms,0);
   return iVar1;
 }
 
@@ -713,7 +711,7 @@ int __cdecl Bot_Score_NodeHideAnywhere(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeHideFrom(int object,bot_score_parms_s *parms)
 
 {
   ushort uVar1;
@@ -730,12 +728,12 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
   int iVar12;
   pathnode_t *this;
   pathnode_t *this_00;
-  pathnode_t *ppVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
+  pathnode_t *node1;
+  float fVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -745,19 +743,19 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x256,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",599,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  uVar1 = param_2->entityNum;
+  uVar1 = parms->entityNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -781,16 +779,16 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",600,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( parms->entityNum ) )","%s");
   }
-  if (param_2->integer2 < 1) {
+  if (parms->integer2 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"( parms->integer2 > 0 )","%s");
   }
-  this = Path_ConvertIndexToNode((ushort)param_1);
-  this_00 = Path_ConvertIndexToNode((ushort)param_2->integer1);
+  this = Path_ConvertIndexToNode((ushort)object);
+  this_00 = Path_ConvertIndexToNode((ushort)parms->integer1);
   pgVar7 = level.gentities;
-  sVar2 = param_2->entityNum;
-  ppVar13 = Sentient_NearestNode(level.gentities[sVar2].sentient);
+  sVar2 = parms->entityNum;
+  node1 = Sentient_NearestNode(level.gentities[sVar2].sentient);
   if (this != (pathnode_t *)0x0) {
     if (this_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -799,47 +797,46 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
     }
     pathnode_t::GetPos(this,&local_b8);
     pathnode_t::GetPos(this_00,&local_c8);
-    iVar8 = Bot_Score_NodeShouldIgnore(this,param_2->entityNum,param_2);
-    if (((((iVar8 == 0) && (iVar8 = Bot_Score_NodeWasRecentlyUsed(this,param_2,10.0), iVar8 == 0))
-         && (iVar8 = Bot_Score_NodeIsDangerous(this,param_2->entityNum,500.0), iVar8 == 0)) &&
-        (((param_2->flags & 0x20) == 0 ||
-         ((iVar8 = Bot_Score_NodeIgnoreTraversalIslandMismatch(this,param_2), iVar8 == 0 &&
-          ((ppVar13 == (pathnode_t *)0x0 ||
-           (iVar8 = Path_NodesVisibleNoPeek(this,ppVar13), iVar8 != 0)))))))) &&
-       (iVar8 = Path_NodeExposedToPoint(this,&local_c8,4), iVar8 == 0)) {
-      sVar3 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
-      fVar14 = local_c8.v[0] - local_b8.v[0];
+    iVar8 = Bot_Score_NodeShouldIgnore(this,parms->entityNum,parms);
+    if (((((iVar8 == 0) && (iVar8 = Bot_Score_NodeWasRecentlyUsed(this,parms,10.0), iVar8 == 0)) &&
+         (iVar8 = Bot_Score_NodeIsDangerous(this,parms->entityNum,500.0), iVar8 == 0)) &&
+        (((parms->flags & 0x20) == 0 ||
+         ((iVar8 = Bot_Score_NodeIgnoreTraversalIslandMismatch(this,parms), iVar8 == 0 &&
+          ((node1 == (pathnode_t *)0x0 || (iVar8 = Path_NodesVisibleNoPeek(this,node1), iVar8 != 0))
+          )))))) && (iVar8 = Path_NodeExposedToPoint(this,&local_c8,4), iVar8 == 0)) {
+      sVar3 = parms->entityNum;
+      bVar4 = parms->scoreType;
+      fVar13 = local_c8.v[0] - local_b8.v[0];
       fVar6 = local_c8.v[1] - local_b8.v[1];
       local_a0 = local_c8.v[2] - local_b8.v[2];
-      auVar15 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar14 * fVar14 + local_a0 * local_a0));
-      auVar5 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar18 = ZEXT464(0x3f800000);
-      auVar5 = vblendvps_avx(auVar15,auVar18._0_16_,auVar5);
-      fVar16 = 1.0 / auVar5._0_4_;
-      local_a8.v[0] = fVar14 * fVar16;
-      local_a0 = local_a0 * fVar16;
-      local_a8.v[1] = fVar6 * fVar16;
-      fVar14 = pgVar7[sVar2].r.currentOrigin.v[0] - local_c8.v[0];
+      auVar14 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar13 * fVar13 + local_a0 * local_a0));
+      auVar5 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar17 = ZEXT464(0x3f800000);
+      auVar5 = vblendvps_avx(auVar14,auVar17._0_16_,auVar5);
+      fVar15 = 1.0 / auVar5._0_4_;
+      local_a8.v[0] = fVar13 * fVar15;
+      local_a0 = local_a0 * fVar15;
+      local_a8.v[1] = fVar6 * fVar15;
+      fVar13 = pgVar7[sVar2].r.currentOrigin.v[0] - local_c8.v[0];
       fVar6 = pgVar7[sVar2].r.currentOrigin.v[2] - local_c8.v[2];
-      fVar16 = pgVar7[sVar2].r.currentOrigin.v[1] - local_c8.v[1];
-      auVar15 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar14 * fVar14 + fVar6 * fVar6));
-      auVar5 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar5 = vblendvps_avx(auVar15,auVar18._0_16_,auVar5);
-      fVar17 = 1.0 / auVar5._0_4_;
-      local_98.v[0] = fVar14 * fVar17;
-      local_98.v[2] = fVar6 * fVar17;
-      local_98.v[1] = fVar16 * fVar17;
+      fVar15 = pgVar7[sVar2].r.currentOrigin.v[1] - local_c8.v[1];
+      auVar14 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar13 * fVar13 + fVar6 * fVar6));
+      auVar5 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar5 = vblendvps_avx(auVar14,auVar17._0_16_,auVar5);
+      fVar16 = 1.0 / auVar5._0_4_;
+      local_98.v[0] = fVar13 * fVar16;
+      local_98.v[2] = fVar6 * fVar16;
+      local_98.v[1] = fVar15 * fVar16;
       iVar8 = Path_NodesVisibleNoPeek(this,this_00);
       iVar10 = 100;
       if (iVar8 != 0) {
         iVar10 = 0;
       }
-      iVar8 = BotScoreDebugFactor(0,auVar18._0_4_,iVar10,bVar4,sVar3);
-      sVar3 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
-      fVar14 = vectoyaw(&local_a8);
-      uVar9 = Path_NodeExposureGetRawArcSum(this,fVar14,25.0,4);
+      iVar8 = BotScoreDebugFactor(0,auVar17._0_4_,iVar10,bVar4,sVar3);
+      sVar3 = parms->entityNum;
+      bVar4 = parms->scoreType;
+      fVar13 = vectoyaw(&local_a8);
+      uVar9 = Path_NodeExposureGetRawArcSum(this,fVar13,25.0,4);
       if (8 < (int)uVar9) {
         uVar9 = 8;
       }
@@ -847,15 +844,15 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
         uVar9 = 0;
       }
       auVar5 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)(8 - uVar9) * 12.5 + 0.5)),1);
-      iVar10 = BotScoreDebugFactor(1,auVar18._0_4_,(int)auVar5._0_4_,bVar4,sVar3);
-      sVar3 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
-      iVar11 = Bot_Score_Factor_CloseToPoint(this,&pgVar7[sVar2].r.currentOrigin,param_2->integer2);
-      iVar11 = BotScoreDebugFactor(2,auVar18._0_4_,iVar11,bVar4,sVar3);
-      sVar3 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
+      iVar10 = BotScoreDebugFactor(1,auVar17._0_4_,(int)auVar5._0_4_,bVar4,sVar3);
+      sVar3 = parms->entityNum;
+      bVar4 = parms->scoreType;
+      iVar11 = Bot_Score_Factor_CloseToPoint(this,&pgVar7[sVar2].r.currentOrigin,parms->integer2);
+      iVar11 = BotScoreDebugFactor(2,auVar17._0_4_,iVar11,bVar4,sVar3);
+      sVar3 = parms->entityNum;
+      bVar4 = parms->scoreType;
       iVar12 = Bot_Score_Factor_InFrontOf(this,&pgVar7[sVar2].r.currentOrigin,&local_98);
-      iVar12 = BotScoreDebugFactor(3,auVar18._0_4_,iVar12,bVar4,sVar3);
+      iVar12 = BotScoreDebugFactor(3,auVar17._0_4_,iVar12,bVar4,sVar3);
       return iVar12 + iVar8 + iVar10 + iVar11;
     }
     return 0;
@@ -904,7 +901,7 @@ int __cdecl Bot_Score_NodeHideFrom(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeCombat(int object,bot_score_parms_s *parms)
 
 {
   ushort uVar1;
@@ -920,12 +917,12 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
   pathnode_t *this_00;
   bot_data_t *pbVar10;
   gentity_s *pgVar11;
-  sentient_info_t *psVar12;
-  gentity_s *pgVar13;
+  sentient_info_t *pInfo;
+  gentity_s *entity;
+  float fVar12;
+  undefined1 auVar13 [16];
   float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -935,19 +932,19 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x29a,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x29b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  uVar1 = param_2->entityNum;
+  uVar1 = parms->entityNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -971,14 +968,14 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x29c,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( parms->entityNum ) )","%s");
   }
-  if (param_2->integer2 < 1) {
+  if (parms->integer2 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x29d,
                        ASSERT_TYPE_ASSERT,"( parms->integer2 > 0 )","%s");
   }
-  this = Path_ConvertIndexToNode((ushort)param_1);
-  this_00 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-  pgVar13 = level.gentities + param_2->entityNum;
+  this = Path_ConvertIndexToNode((ushort)object);
+  this_00 = Path_ConvertIndexToNode((ushort)parms->integer1);
+  entity = level.gentities + parms->entityNum;
   if (this != (pathnode_t *)0x0) {
     if (this_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -987,7 +984,7 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
     }
     pathnode_t::GetPos(this,&local_98);
     pathnode_t::GetPos(this_00,&local_a8);
-    pbVar10 = Bot_GetEntityData(pgVar13);
+    pbVar10 = Bot_GetEntityData(entity);
     if (pbVar10 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x2b7
@@ -1013,42 +1010,42 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x2bd,ASSERT_TYPE_ASSERT,"( botData->botInfo.sentient )","%s");
       }
-      psVar12 = Sentient_GetSentientInfo
-                          ((sentient_s *)(pbVar10->field1_0x8).botInfo._padding_,pgVar11->sentient);
-      if (psVar12 == (sentient_info_t *)0x0) {
+      pInfo = Sentient_GetSentientInfo
+                        ((sentient_s *)(pbVar10->field1_0x8).botInfo._padding_,pgVar11->sentient);
+      if (pInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x2bf,ASSERT_TYPE_ASSERT,"( info )","%s");
       }
-      SentientInfo_GetLastKnownPos(psVar12,&local_a8);
+      SentientInfo_GetLastKnownPos(pInfo,&local_a8);
     }
-    iVar6 = Bot_Score_NodeShouldIgnore(this,param_2->entityNum,param_2);
-    if ((((iVar6 == 0) && (iVar6 = Bot_Score_NodeWasRecentlyUsed(this,param_2,10.0), iVar6 == 0)) &&
-        (iVar6 = Bot_Score_NodeIsDangerous(this,param_2->entityNum,500.0), iVar6 == 0)) &&
+    iVar6 = Bot_Score_NodeShouldIgnore(this,parms->entityNum,parms);
+    if ((((iVar6 == 0) && (iVar6 = Bot_Score_NodeWasRecentlyUsed(this,parms,10.0), iVar6 == 0)) &&
+        (iVar6 = Bot_Score_NodeIsDangerous(this,parms->entityNum,500.0), iVar6 == 0)) &&
        (((iVar6 = Path_NodesVisibleNoPeek(this,this_00), iVar6 != 0 &&
          (iVar6 = Path_NodeExposedToPoint(this,&local_a8,4), iVar6 == 0)) &&
-        (iVar6 = Bot_Score_NodeIgnoreTraversalIslandMismatch(this,param_2), iVar6 == 0)))) {
-      fVar14 = local_a8.v[0] - local_98.v[0];
+        (iVar6 = Bot_Score_NodeIgnoreTraversalIslandMismatch(this,parms), iVar6 == 0)))) {
+      fVar12 = local_a8.v[0] - local_98.v[0];
       fVar5 = local_a8.v[1] - local_98.v[1];
-      auVar17 = ZEXT464(0x3f800000);
+      auVar15 = ZEXT464(0x3f800000);
       local_80 = local_a8.v[2] - local_98.v[2];
-      auVar15 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar14 * fVar14 + local_80 * local_80));
-      auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar15,auVar17._0_16_,auVar4);
-      fVar16 = 1.0 / auVar4._0_4_;
-      local_88.v[0] = fVar14 * fVar16;
-      local_80 = local_80 * fVar16;
-      local_88.v[1] = fVar5 * fVar16;
-      AngleVectors(&(pgVar13->r).currentAngles,&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
-      sVar2 = param_2->entityNum;
-      bVar3 = param_2->scoreType;
+      auVar13 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar12 * fVar12 + local_80 * local_80));
+      auVar4 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+      auVar4 = vblendvps_avx(auVar13,auVar15._0_16_,auVar4);
+      fVar14 = 1.0 / auVar4._0_4_;
+      local_88.v[0] = fVar12 * fVar14;
+      local_80 = local_80 * fVar14;
+      local_88.v[1] = fVar5 * fVar14;
+      AngleVectors(&(entity->r).currentAngles,&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
+      sVar2 = parms->entityNum;
+      bVar3 = parms->scoreType;
       iVar6 = Bot_Score_Factor_IdealRangeWeapon(this,sVar2,&local_a8,256.0);
-      iVar6 = BotScoreDebugFactor(0,auVar17._0_4_,iVar6,bVar3,sVar2);
+      iVar6 = BotScoreDebugFactor(0,auVar15._0_4_,iVar6,bVar3,sVar2);
       if (iVar6 != 0) {
-        sVar2 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        fVar14 = vectoyaw(&local_88);
-        uVar7 = Path_NodeExposureGetRawArcSum(this,fVar14,25.0,4);
+        sVar2 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        fVar12 = vectoyaw(&local_88);
+        uVar7 = Path_NodeExposureGetRawArcSum(this,fVar12,25.0,4);
         if (8 < (int)uVar7) {
           uVar7 = 8;
         }
@@ -1057,11 +1054,11 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
         }
         auVar4 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)(8 - uVar7) * 12.5 + 0.5)),1)
         ;
-        iVar8 = BotScoreDebugFactor(1,auVar17._0_4_,(int)auVar4._0_4_,bVar3,sVar2);
-        sVar2 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar9 = Bot_Score_Factor_CloseToPoint(this,&(pgVar13->r).currentOrigin,param_2->integer2);
-        iVar9 = BotScoreDebugFactor(2,auVar17._0_4_,iVar9,bVar3,sVar2);
+        iVar8 = BotScoreDebugFactor(1,auVar15._0_4_,(int)auVar4._0_4_,bVar3,sVar2);
+        sVar2 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar9 = Bot_Score_Factor_CloseToPoint(this,&(entity->r).currentOrigin,parms->integer2);
+        iVar9 = BotScoreDebugFactor(2,auVar15._0_4_,iVar9,bVar3,sVar2);
         return iVar9 + iVar6 + iVar8;
       }
     }
@@ -1075,7 +1072,7 @@ int __cdecl Bot_Score_NodeCombat(int param_1,bot_score_parms_s *param_2)
 
 // 141637C00  Bot_Score_NodeCamp  (server_mp/sv_bot_scoring.cpp:751)
 
-int __cdecl Bot_Score_NodeCamp(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeCamp(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
@@ -1090,72 +1087,72 @@ int __cdecl Bot_Score_NodeCamp(int param_1,bot_score_parms_s *param_2)
   int iVar10;
   int iVar11;
   int iVar12;
-  pathnode_t *ppVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  pathnode_t *node;
+  float weight;
+  undefined1 auVar13 [64];
+  float weight_00;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar13 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar13 != (pathnode_t *)0x0) {
-    uVar2 = param_2->flags;
-    iVar5 = Bot_Score_NodeShouldIgnore(ppVar13,param_2->entityNum,param_2);
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node != (pathnode_t *)0x0) {
+    uVar2 = parms->flags;
+    iVar5 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
     if (iVar5 == 0) {
-      auVar15 = ZEXT464(0x42c80000);
+      auVar13 = ZEXT464(0x42c80000);
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 8),ZEXT416(0));
-      auVar4 = vblendvps_avx(auVar15._0_16_,SUB6416(ZEXT464(0x43fa0000),0),auVar4);
-      iVar5 = Bot_Score_NodeIsDangerous(ppVar13,param_2->entityNum,auVar4._0_4_);
+      auVar4 = vblendvps_avx(auVar13._0_16_,SUB6416(ZEXT464(0x43fa0000),0),auVar4);
+      iVar5 = Bot_Score_NodeIsDangerous(node,parms->entityNum,auVar4._0_4_);
       if (((iVar5 == 0) &&
           ((((uVar2 & 8) != 0 ||
-            (iVar5 = Bot_Score_NodeWasRecentlyUsed(ppVar13,param_2,10.0), iVar5 == 0)) &&
-           (uVar6 = Path_NodeExposureGetTraffic(ppVar13), uVar6 <= (uVar2 >> 3 & 1) * 4 + 1)))) &&
-         (iVar5 = Bot_Score_NodeIsNearAllySentient(ppVar13,param_2->entityNum,auVar15._0_4_),
-         iVar5 == 0)) {
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar5 = Bot_Score_Factor_HighTrafficViewDir(ppVar13,&param_2->vector1);
-        fVar14 = 2.0;
+            (iVar5 = Bot_Score_NodeWasRecentlyUsed(node,parms,10.0), iVar5 == 0)) &&
+           (uVar6 = Path_NodeExposureGetTraffic(node), uVar6 <= (uVar2 >> 3 & 1) * 4 + 1)))) &&
+         (iVar5 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,auVar13._0_4_), iVar5 == 0)
+         ) {
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar5 = Bot_Score_Factor_HighTrafficViewDir(node,&parms->vector1);
+        weight = 2.0;
         iVar5 = BotScoreDebugFactor(0,2.0,iVar5,bVar3,sVar1);
         iVar7 = 0x14;
         if ((uVar2 & 8) != 0) {
           iVar7 = 8;
         }
         if (iVar7 <= iVar5) {
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar7 = Bot_Score_Factor_CrouchSightFacingDir(ppVar13,&param_2->vector1);
-          fVar16 = 1.0;
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar7 = Bot_Score_Factor_CrouchSightFacingDir(node,&parms->vector1);
+          weight_00 = 1.0;
           iVar8 = BotScoreDebugFactor(1,1.0,iVar7,bVar3,sVar1);
           iVar7 = 0x32;
           if ((uVar2 & 8) != 0) {
             iVar7 = 0x14;
           }
           if (iVar7 <= iVar8) {
-            sVar1 = param_2->entityNum;
-            bVar3 = param_2->scoreType;
-            iVar7 = Bot_Score_Factor_ConcealedRearFromDir(ppVar13,&param_2->vector1);
-            iVar7 = BotScoreDebugFactor(2,fVar14,iVar7,bVar3,sVar1);
+            sVar1 = parms->entityNum;
+            bVar3 = parms->scoreType;
+            iVar7 = Bot_Score_Factor_ConcealedRearFromDir(node,&parms->vector1);
+            iVar7 = BotScoreDebugFactor(2,weight,iVar7,bVar3,sVar1);
             if ((iVar7 != 0) || ((uVar2 & 8) != 0)) {
-              sVar1 = param_2->entityNum;
-              bVar3 = param_2->scoreType;
-              iVar9 = Bot_Score_Factor_NoTrafficRearFromDir(ppVar13,&param_2->vector1);
-              iVar9 = BotScoreDebugFactor(3,fVar16,iVar9,bVar3,sVar1);
-              sVar1 = param_2->entityNum;
-              bVar3 = param_2->scoreType;
-              iVar10 = Bot_Score_Factor_CoverRearFromDir(ppVar13,&param_2->vector1);
-              iVar10 = BotScoreDebugFactor(4,fVar16,iVar10,bVar3,sVar1);
-              sVar1 = param_2->entityNum;
-              bVar3 = param_2->scoreType;
-              iVar11 = Bot_Score_Factor_ProneCoverFacingDir(ppVar13,&param_2->vector1);
-              iVar11 = BotScoreDebugFactor(5,fVar16,iVar11,bVar3,sVar1);
-              sVar1 = param_2->entityNum;
-              bVar3 = param_2->scoreType;
-              iVar12 = Bot_Score_Factor_NotRecentlyUsed(ppVar13,param_2);
-              iVar12 = BotScoreDebugFactor(6,fVar16,iVar12,bVar3,sVar1);
+              sVar1 = parms->entityNum;
+              bVar3 = parms->scoreType;
+              iVar9 = Bot_Score_Factor_NoTrafficRearFromDir(node,&parms->vector1);
+              iVar9 = BotScoreDebugFactor(3,weight_00,iVar9,bVar3,sVar1);
+              sVar1 = parms->entityNum;
+              bVar3 = parms->scoreType;
+              iVar10 = Bot_Score_Factor_CoverRearFromDir(node,&parms->vector1);
+              iVar10 = BotScoreDebugFactor(4,weight_00,iVar10,bVar3,sVar1);
+              sVar1 = parms->entityNum;
+              bVar3 = parms->scoreType;
+              iVar11 = Bot_Score_Factor_ProneCoverFacingDir(node,&parms->vector1);
+              iVar11 = BotScoreDebugFactor(5,weight_00,iVar11,bVar3,sVar1);
+              sVar1 = parms->entityNum;
+              bVar3 = parms->scoreType;
+              iVar12 = Bot_Score_Factor_NotRecentlyUsed(node,parms);
+              iVar12 = BotScoreDebugFactor(6,weight_00,iVar12,bVar3,sVar1);
               return iVar12 + iVar8 + iVar5 + iVar9 + iVar7 + iVar10 + iVar11;
             }
           }
@@ -1172,127 +1169,126 @@ int __cdecl Bot_Score_NodeCamp(int param_1,bot_score_parms_s *param_2)
 
 // 1416350F0  Bot_Score_NodeCapture  (server_mp/sv_bot_scoring.cpp:827)
 
-int __cdecl Bot_Score_NodeCapture(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeCapture(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
   uint uVar2;
   bot_score_type_t bVar3;
-  ushort uVar4;
+  ushort index;
+  int iVar4;
+  ai_stance_e exposeFlags;
   int iVar5;
-  ai_stance_e aVar6;
+  int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
-  int iVar12;
-  pathnode_t *ppVar13;
-  pathnode_t *ppVar14;
-  float fVar15;
-  float fVar16;
+  pathnode_t *node;
+  pathnode_t *pNodeArea;
+  float fVar11;
+  float weight;
   pathnode_t *local_res10;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar13 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar13 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  ppVar14 = (pathnode_t *)0x0;
-  uVar2 = param_2->flags;
+  pNodeArea = (pathnode_t *)0x0;
+  uVar2 = parms->flags;
   local_res10 = (pathnode_t *)0x0;
-  iVar5 = Bot_Score_NodeShouldIgnore(ppVar13,param_2->entityNum,param_2);
-  if ((iVar5 == 0) &&
-     (iVar5 = Bot_Score_NodeIsDangerous(ppVar13,param_2->entityNum,32.0), iVar5 == 0)) {
-    fVar15 = 0.0;
-    if (((param_2->vector1).v[0] == 0.0) &&
-       (((param_2->vector1).v[1] == 0.0 && ((param_2->vector1).v[2] == 0.0)))) {
+  iVar4 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
+  if ((iVar4 == 0) && (iVar4 = Bot_Score_NodeIsDangerous(node,parms->entityNum,32.0), iVar4 == 0)) {
+    fVar11 = 0.0;
+    if (((parms->vector1).v[0] == 0.0) &&
+       (((parms->vector1).v[1] == 0.0 && ((parms->vector1).v[2] == 0.0)))) {
 LAB_14163528b:
-      if (((fVar15 != (param_2->vector2).v[0]) || (fVar15 != (param_2->vector2).v[1])) ||
-         (fVar15 != (param_2->vector2).v[2])) {
-        uVar4 = Bot_Score_GetNearestNode(param_2,&param_2->vector2);
-        local_res10 = Path_ConvertIndexToNode(uVar4);
+      if (((fVar11 != (parms->vector2).v[0]) || (fVar11 != (parms->vector2).v[1])) ||
+         (fVar11 != (parms->vector2).v[2])) {
+        index = Bot_Score_GetNearestNode(parms,&parms->vector2);
+        local_res10 = Path_ConvertIndexToNode(index);
         if (local_res10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                              0x36b,ASSERT_TYPE_ASSERT,"( nodeToFace )","%s");
         }
       }
-      sVar1 = param_2->entityNum;
-      bVar3 = param_2->scoreType;
-      iVar5 = Bot_Score_Factor_ProneCover360(ppVar13);
-      fVar16 = 1.0;
-      iVar5 = BotScoreDebugFactor(0,1.0,iVar5,bVar3,sVar1);
-      sVar1 = param_2->entityNum;
-      bVar3 = param_2->scoreType;
-      iVar7 = Bot_Score_Factor_NoTraffic360(ppVar13);
-      iVar7 = BotScoreDebugFactor(1,fVar16,iVar7,bVar3,sVar1);
-      sVar1 = param_2->entityNum;
-      bVar3 = param_2->scoreType;
-      iVar8 = Bot_Score_Factor_AwayFromAlliedPlayers(ppVar13,sVar1);
-      fVar15 = 2.0;
-      iVar8 = BotScoreDebugFactor(2,2.0,iVar8,bVar3,sVar1);
-      sVar1 = param_2->entityNum;
-      bVar3 = param_2->scoreType;
-      iVar9 = Bot_Score_Factor_NotRecentlyUsed(ppVar13,param_2);
-      iVar9 = BotScoreDebugFactor(3,0.7,iVar9,bVar3,sVar1);
-      iVar9 = iVar5 + iVar7 + iVar8 + iVar9;
-      iVar5 = 5;
-      if (ppVar14 != (pathnode_t *)0x0) {
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar5 = Bot_Score_Factor_VisibilityToNode(ppVar13,ppVar14);
-        iVar5 = BotScoreDebugFactor(5,fVar15,iVar5,bVar3,sVar1);
-        iVar7 = Bot_Score_Factor_AwayFromCenterPointHelper(ppVar13,param_2,6,0.3);
-        iVar9 = iVar9 + iVar5 + iVar7;
-        iVar5 = 7;
+      sVar1 = parms->entityNum;
+      bVar3 = parms->scoreType;
+      iVar4 = Bot_Score_Factor_ProneCover360(node);
+      weight = 1.0;
+      iVar4 = BotScoreDebugFactor(0,1.0,iVar4,bVar3,sVar1);
+      sVar1 = parms->entityNum;
+      bVar3 = parms->scoreType;
+      iVar5 = Bot_Score_Factor_NoTraffic360(node);
+      iVar5 = BotScoreDebugFactor(1,weight,iVar5,bVar3,sVar1);
+      sVar1 = parms->entityNum;
+      bVar3 = parms->scoreType;
+      iVar6 = Bot_Score_Factor_AwayFromAlliedPlayers(node,sVar1);
+      fVar11 = 2.0;
+      iVar6 = BotScoreDebugFactor(2,2.0,iVar6,bVar3,sVar1);
+      sVar1 = parms->entityNum;
+      bVar3 = parms->scoreType;
+      iVar7 = Bot_Score_Factor_NotRecentlyUsed(node,parms);
+      iVar7 = BotScoreDebugFactor(3,0.7,iVar7,bVar3,sVar1);
+      iVar7 = iVar4 + iVar5 + iVar6 + iVar7;
+      iVar4 = 5;
+      if (pNodeArea != (pathnode_t *)0x0) {
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar4 = Bot_Score_Factor_VisibilityToNode(node,pNodeArea);
+        iVar4 = BotScoreDebugFactor(5,fVar11,iVar4,bVar3,sVar1);
+        iVar5 = Bot_Score_Factor_AwayFromCenterPointHelper(node,parms,6,0.3);
+        iVar7 = iVar7 + iVar4 + iVar5;
+        iVar4 = 7;
       }
       if (local_res10 != (pathnode_t *)0x0) {
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar7 = Bot_Score_Factor_VisibilityToNode(ppVar13,local_res10);
-        iVar7 = BotScoreDebugFactor(iVar5,fVar15,iVar7,bVar3,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar8 = Bot_Score_Factor_NoTrafficRearFromDir(ppVar13,&param_2->vector2);
-        iVar8 = BotScoreDebugFactor(iVar5 + 1,fVar16,iVar8,bVar3,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar10 = Bot_Score_Factor_CoverRearFromDir(ppVar13,&param_2->vector2);
-        iVar10 = BotScoreDebugFactor(iVar5 + 2,fVar16,iVar10,bVar3,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar11 = Bot_Score_Factor_ProneCoverFacingDir(ppVar13,&param_2->vector2);
-        iVar11 = BotScoreDebugFactor(iVar5 + 3,fVar16,iVar11,bVar3,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar12 = Bot_Score_Factor_AwayFromPoint(ppVar13,&param_2->vector2,1000);
-        iVar12 = BotScoreDebugFactor(iVar5 + 4,0.7,iVar12,bVar3,sVar1);
-        iVar9 = iVar9 + iVar7 + iVar8 + iVar10 + iVar11 + iVar12;
-        iVar5 = iVar5 + 5;
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar5 = Bot_Score_Factor_VisibilityToNode(node,local_res10);
+        iVar5 = BotScoreDebugFactor(iVar4,fVar11,iVar5,bVar3,sVar1);
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar6 = Bot_Score_Factor_NoTrafficRearFromDir(node,&parms->vector2);
+        iVar6 = BotScoreDebugFactor(iVar4 + 1,weight,iVar6,bVar3,sVar1);
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar8 = Bot_Score_Factor_CoverRearFromDir(node,&parms->vector2);
+        iVar8 = BotScoreDebugFactor(iVar4 + 2,weight,iVar8,bVar3,sVar1);
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar9 = Bot_Score_Factor_ProneCoverFacingDir(node,&parms->vector2);
+        iVar9 = BotScoreDebugFactor(iVar4 + 3,weight,iVar9,bVar3,sVar1);
+        sVar1 = parms->entityNum;
+        bVar3 = parms->scoreType;
+        iVar10 = Bot_Score_Factor_AwayFromPoint(node,&parms->vector2,1000);
+        iVar10 = BotScoreDebugFactor(iVar4 + 4,0.7,iVar10,bVar3,sVar1);
+        iVar7 = iVar7 + iVar5 + iVar6 + iVar8 + iVar9 + iVar10;
+        iVar4 = iVar4 + 5;
       }
-      iVar5 = Bot_Score_Factor_HideFromAerialEnemiesHelper(ppVar13,param_2,iVar5);
-      return iVar5 + iVar9;
+      iVar4 = Bot_Score_Factor_HideFromAerialEnemiesHelper(node,parms,iVar4);
+      return iVar4 + iVar7;
     }
-    if (param_2->integer1 != 0xffff) {
-      fVar15 = 0.0;
-      ppVar14 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-      if (ppVar14 == (pathnode_t *)0x0) {
+    if (parms->integer1 != 0xffff) {
+      fVar11 = 0.0;
+      pNodeArea = Path_ConvertIndexToNode((ushort)parms->integer1);
+      if (pNodeArea == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x35a,ASSERT_TYPE_ASSERT,"( nodeCenterOfCaptureZone )","%s");
       }
-      aVar6 = Bot_GetStopGoalStance(ppVar13);
-      iVar5 = Path_NodesVisibleAreaNoPeek(ppVar14,ppVar13);
-      if (((iVar5 != 0) &&
-          (iVar5 = Path_NodeExposedToPoint(ppVar13,&param_2->vector1,aVar6), iVar5 != 0)) &&
-         (((uVar2 & 0x10) == 0 || (iVar5 = Path_NodesVisibleNoPeek(ppVar14,ppVar13), iVar5 != 0))))
+      exposeFlags = Bot_GetStopGoalStance(node);
+      iVar4 = Path_NodesVisibleAreaNoPeek(pNodeArea,node);
+      if (((iVar4 != 0) &&
+          (iVar4 = Path_NodeExposedToPoint(node,&parms->vector1,exposeFlags), iVar4 != 0)) &&
+         (((uVar2 & 0x10) == 0 || (iVar4 = Path_NodesVisibleNoPeek(pNodeArea,node), iVar4 != 0))))
       goto LAB_14163528b;
     }
   }
@@ -1302,7 +1298,7 @@ LAB_14163528b:
 
 // 141635680  Bot_Score_NodeProtect  (server_mp/sv_bot_scoring.cpp:923)
 
-int __cdecl Bot_Score_NodeProtect(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeProtect(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
@@ -1310,7 +1306,8 @@ int __cdecl Bot_Score_NodeProtect(int param_1,bot_score_parms_s *param_2)
   bot_score_type_t bVar3;
   int iVar4;
   uint uVar5;
-  ai_stance_e aVar6;
+  ai_stance_e exposeFlags;
+  int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
@@ -1319,74 +1316,71 @@ int __cdecl Bot_Score_NodeProtect(int param_1,bot_score_parms_s *param_2)
   int iVar12;
   int iVar13;
   int iVar14;
-  int iVar15;
-  pathnode_t *ppVar16;
-  pathnode_t *ppVar17;
+  pathnode_t *node;
+  pathnode_t *pNodeArea;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar16 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar16 != (pathnode_t *)0x0) {
-    uVar2 = param_2->flags;
-    if (((param_2->integer1 != 0xffff) &&
-        (iVar4 = Bot_Score_NodeWasRecentlyUsed(ppVar16,param_2,5.0), iVar4 == 0)) &&
-       (uVar5 = Path_NodeExposureGetTraffic(ppVar16), uVar5 == 0)) {
-      ppVar17 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-      if (ppVar17 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node != (pathnode_t *)0x0) {
+    uVar2 = parms->flags;
+    if (((parms->integer1 != 0xffff) &&
+        (iVar4 = Bot_Score_NodeWasRecentlyUsed(node,parms,5.0), iVar4 == 0)) &&
+       (uVar5 = Path_NodeExposureGetTraffic(node), uVar5 == 0)) {
+      pNodeArea = Path_ConvertIndexToNode((ushort)parms->integer1);
+      if (pNodeArea == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x3b2,ASSERT_TYPE_ASSERT,"( nodeNearestPoint )","%s");
       }
-      iVar4 = Path_NodesVisibleAreaNoPeek(ppVar17,ppVar16);
+      iVar4 = Path_NodesVisibleAreaNoPeek(pNodeArea,node);
       if (iVar4 != 0) {
-        aVar6 = Bot_GetStopGoalStance(ppVar16);
-        iVar4 = Path_NodeExposedToPoint(ppVar16,&param_2->vector1,aVar6);
+        exposeFlags = Bot_GetStopGoalStance(node);
+        iVar4 = Path_NodeExposedToPoint(node,&parms->vector1,exposeFlags);
         if ((((iVar4 != 0) &&
-             (iVar4 = Bot_Score_NodeShouldIgnore(ppVar16,param_2->entityNum,param_2), iVar4 == 0))
-            && ((iVar4 = Bot_Score_NodeIsDangerous(ppVar16,param_2->entityNum,500.0), iVar4 == 0 &&
-                (iVar4 = Bot_Score_NodeIsNearAllySentient(ppVar16,param_2->entityNum,100.0),
-                iVar4 == 0)))) &&
-           (((uVar2 & 0x10) == 0 || (iVar4 = Path_NodesVisibleNoPeek(ppVar17,ppVar16), iVar4 != 0)))
-           ) {
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar4 = Bot_Score_Factor_CoverRearFromPoint(ppVar16,&param_2->vector1);
+             (iVar4 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms), iVar4 == 0)) &&
+            ((iVar4 = Bot_Score_NodeIsDangerous(node,parms->entityNum,500.0), iVar4 == 0 &&
+             (iVar4 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,100.0), iVar4 == 0))))
+           && (((uVar2 & 0x10) == 0 || (iVar4 = Path_NodesVisibleNoPeek(pNodeArea,node), iVar4 != 0)
+               ))) {
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar4 = Bot_Score_Factor_CoverRearFromPoint(node,&parms->vector1);
           iVar4 = BotScoreDebugFactor(0,1.0,iVar4,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar7 = Bot_Score_Factor_ProneCoverFacingPoint(ppVar16,&param_2->vector1);
-          iVar7 = BotScoreDebugFactor(1,0.5,iVar7,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar8 = Bot_Score_Factor_ProneCover360(ppVar16);
-          iVar8 = BotScoreDebugFactor(2,0.5,iVar8,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar9 = Bot_Score_Factor_IdealRangeWeapon(ppVar16,sVar1,&param_2->vector1,0.0);
-          iVar9 = BotScoreDebugFactor(3,1.2,iVar9,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar10 = Bot_Score_Factor_NoTrafficRearFromPoint(ppVar16,&param_2->vector1);
-          iVar10 = BotScoreDebugFactor(4,2.0,iVar10,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar11 = Bot_Score_Factor_VisibilityToNode(ppVar16,ppVar17);
-          iVar11 = BotScoreDebugFactor(5,2.0,iVar11,bVar3,sVar1);
-          iVar12 = Bot_Score_Factor_AwayFromCenterPointHelper(ppVar16,param_2,6,1.2);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar13 = Bot_Score_Factor_AwayFromAlliedPlayers(ppVar16,sVar1);
-          iVar13 = BotScoreDebugFactor(7,1.0,iVar13,bVar3,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar3 = param_2->scoreType;
-          iVar14 = Bot_Score_Factor_NotRecentlyUsed(ppVar16,param_2);
-          iVar14 = BotScoreDebugFactor(8,1.0,iVar14,bVar3,sVar1);
-          iVar15 = Bot_Score_Factor_HideFromAerialEnemiesHelper(ppVar16,param_2,10);
-          return iVar15 + iVar4 + iVar7 + iVar8 + iVar9 + iVar10 + iVar11 + iVar12 + iVar13 + iVar14
-          ;
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar6 = Bot_Score_Factor_ProneCoverFacingPoint(node,&parms->vector1);
+          iVar6 = BotScoreDebugFactor(1,0.5,iVar6,bVar3,sVar1);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar7 = Bot_Score_Factor_ProneCover360(node);
+          iVar7 = BotScoreDebugFactor(2,0.5,iVar7,bVar3,sVar1);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar8 = Bot_Score_Factor_IdealRangeWeapon(node,sVar1,&parms->vector1,0.0);
+          iVar8 = BotScoreDebugFactor(3,1.2,iVar8,bVar3,sVar1);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar9 = Bot_Score_Factor_NoTrafficRearFromPoint(node,&parms->vector1);
+          iVar9 = BotScoreDebugFactor(4,2.0,iVar9,bVar3,sVar1);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar10 = Bot_Score_Factor_VisibilityToNode(node,pNodeArea);
+          iVar10 = BotScoreDebugFactor(5,2.0,iVar10,bVar3,sVar1);
+          iVar11 = Bot_Score_Factor_AwayFromCenterPointHelper(node,parms,6,1.2);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar12 = Bot_Score_Factor_AwayFromAlliedPlayers(node,sVar1);
+          iVar12 = BotScoreDebugFactor(7,1.0,iVar12,bVar3,sVar1);
+          sVar1 = parms->entityNum;
+          bVar3 = parms->scoreType;
+          iVar13 = Bot_Score_Factor_NotRecentlyUsed(node,parms);
+          iVar13 = BotScoreDebugFactor(8,1.0,iVar13,bVar3,sVar1);
+          iVar14 = Bot_Score_Factor_HideFromAerialEnemiesHelper(node,parms,10);
+          return iVar14 + iVar4 + iVar6 + iVar7 + iVar8 + iVar9 + iVar10 + iVar11 + iVar12 + iVar13;
         }
       }
     }
@@ -1429,69 +1423,69 @@ int __cdecl Bot_Score_NodeProtect(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeGrenade_From(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeGrenade_From(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
-  short sVar2;
-  bot_score_type_t bVar3;
-  gentity_s *pgVar4;
+  short entityNum;
+  bot_score_type_t bVar2;
+  gentity_s *pgVar3;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  pathnode_t *ppVar8;
-  pathnode_t *ppVar9;
-  pathnode_t *ppVar10;
+  pathnode_t *node;
+  pathnode_t *node0;
+  pathnode_t *node1;
   
-  pgVar4 = level.gentities;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  pgVar3 = level.gentities;
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  if (param_2->integer1 == 0xffff) {
+  if (parms->integer1 == 0xffff) {
     return 0;
   }
-  sVar1 = param_2->entityNum;
+  sVar1 = parms->entityNum;
   if (level.gentities[sVar1].sentient != (sentient_s *)0x0) {
-    ppVar8 = Path_ConvertIndexToNode((ushort)param_1);
-    ppVar9 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-    ppVar10 = Sentient_NearestNode(pgVar4[sVar1].sentient);
-    if (ppVar8 == (pathnode_t *)0x0) {
+    node = Path_ConvertIndexToNode((ushort)object);
+    node0 = Path_ConvertIndexToNode((ushort)parms->integer1);
+    node1 = Sentient_NearestNode(pgVar3[sVar1].sentient);
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x3f5
                          ,ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    if (ppVar9 != (pathnode_t *)0x0) {
-      iVar5 = Path_NodeExposedToPoint(ppVar8,&param_2->vector1,7);
-      iVar6 = 0;
-      if ((iVar5 != 0) && (iVar5 = Path_NodesVisibleNoPeek(ppVar9,ppVar8), iVar6 = 0, iVar5 != 0)) {
-        if ((ppVar10 != (pathnode_t *)0x0) &&
-           (iVar6 = Path_NodesVisibleNoPeek(ppVar8,ppVar10), iVar6 == 0)) {
+    if (node0 != (pathnode_t *)0x0) {
+      iVar4 = Path_NodeExposedToPoint(node,&parms->vector1,7);
+      iVar5 = 0;
+      if ((iVar4 != 0) && (iVar4 = Path_NodesVisibleNoPeek(node0,node), iVar5 = 0, iVar4 != 0)) {
+        if ((node1 != (pathnode_t *)0x0) &&
+           (iVar5 = Path_NodesVisibleNoPeek(node,node1), iVar5 == 0)) {
           return 0;
         }
-        sVar2 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar6 = Bot_Score_Factor_CloseToPoint(ppVar8,&pgVar4[sVar1].r.currentOrigin,1000);
-        iVar5 = BotScoreDebugFactor(0,1.0,iVar6,bVar3,sVar2);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar6 = Bot_Score_Factor_IdealRange(ppVar8,&param_2->vector1,550.0,550.0,2.0);
-        iVar7 = BotScoreDebugFactor(1,1.0,iVar6,bVar3,sVar1);
-        sVar1 = param_2->entityNum;
-        bVar3 = param_2->scoreType;
-        iVar6 = Bot_Score_Factor_VisibilityToNode(ppVar8,ppVar9);
-        iVar6 = BotScoreDebugFactor(2,0.4,iVar6,bVar3,sVar1);
-        iVar6 = iVar5 + iVar7 + iVar6;
+        entityNum = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar5 = Bot_Score_Factor_CloseToPoint(node,&pgVar3[sVar1].r.currentOrigin,1000);
+        iVar4 = BotScoreDebugFactor(0,1.0,iVar5,bVar2,entityNum);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar5 = Bot_Score_Factor_IdealRange(node,&parms->vector1,550.0,550.0,2.0);
+        iVar6 = BotScoreDebugFactor(1,1.0,iVar5,bVar2,sVar1);
+        sVar1 = parms->entityNum;
+        bVar2 = parms->scoreType;
+        iVar5 = Bot_Score_Factor_VisibilityToNode(node,node0);
+        iVar5 = BotScoreDebugFactor(2,0.4,iVar5,bVar2,sVar1);
+        iVar5 = iVar4 + iVar6 + iVar5;
       }
-      return iVar6;
+      return iVar5;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x3f6,
@@ -1536,23 +1530,23 @@ int __cdecl Bot_Score_NodeGrenade_From(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeGrenade_Target(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeGrenade_Target(int object,bot_score_parms_s *parms)
 
 {
-  vec3_t *pvVar1;
-  short sVar2;
-  short sVar3;
-  bot_score_type_t bVar4;
-  float fVar5;
-  gentity_s *pgVar6;
-  int iVar7;
+  vec3_t *point;
+  short sVar1;
+  short entityNum;
+  bot_score_type_t bVar2;
+  float fVar3;
+  gentity_s *pgVar4;
+  int iVar5;
+  int iVar6;
+  uint uVar7;
   int iVar8;
-  uint uVar9;
-  int iVar10;
   pathnode_t *this;
-  pathnode_t *ppVar11;
-  pathnode_t *ppVar12;
-  float fVar13;
+  pathnode_t *node1;
+  pathnode_t *node1_00;
+  float fVar9;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -1560,79 +1554,79 @@ int __cdecl Bot_Score_NodeGrenade_Target(int param_1,bot_score_parms_s *param_2)
   float local_50;
   ulonglong local_48;
   
-  pgVar6 = level.gentities;
+  pgVar4 = level.gentities;
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x416,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  if (param_2->integer1 == 0xffff) {
-    iVar10 = 0;
+  if (parms->integer1 == 0xffff) {
+    iVar8 = 0;
   }
   else {
-    sVar2 = param_2->entityNum;
-    if (level.gentities[sVar2].sentient == (sentient_s *)0x0) {
+    sVar1 = parms->entityNum;
+    if (level.gentities[sVar1].sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x420
                          ,ASSERT_TYPE_ASSERT,"( entity->sentient )","%s");
     }
-    this = Path_ConvertIndexToNode((ushort)param_1);
-    ppVar11 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-    ppVar12 = Sentient_NearestNode(pgVar6[sVar2].sentient);
+    this = Path_ConvertIndexToNode((ushort)object);
+    node1 = Path_ConvertIndexToNode((ushort)parms->integer1);
+    node1_00 = Sentient_NearestNode(pgVar4[sVar1].sentient);
     if (this == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x425
                          ,ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    if (ppVar11 == (pathnode_t *)0x0) {
+    if (node1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x426
                          ,ASSERT_TYPE_ASSERT,"( nodeNearestPoint )","%s");
     }
-    iVar8 = 0;
+    iVar6 = 0;
     pathnode_t::GetPos(this,&local_78);
-    pvVar1 = &pgVar6[sVar2].r.currentOrigin;
-    fVar13 = pgVar6[sVar2].r.currentOrigin.v[1] - local_78.v[1];
-    fVar5 = pgVar6[sVar2].r.currentOrigin.v[2] - local_78.v[2];
-    iVar10 = 0;
-    if ((((90000.0 < fVar13 * fVar13 +
-                     (pvVar1->v[0] - local_78.v[0]) * (pvVar1->v[0] - local_78.v[0]) + fVar5 * fVar5
-          ) && (iVar7 = Path_NodeExposedToPoint(this,&param_2->vector1,7), iVar7 != 0)) &&
-        (iVar7 = Path_NodesVisibleNoPeek(this,ppVar11), iVar10 = iVar8, iVar7 != 0)) &&
-       (((ppVar12 == (pathnode_t *)0x0 ||
-         (iVar8 = Path_NodesVisibleNoPeek(this,ppVar12), iVar8 != 0)) &&
-        (iVar8 = Path_NodeExposedToPoint(this,pvVar1,1), iVar8 != 0)))) {
-      sVar3 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
+    point = &pgVar4[sVar1].r.currentOrigin;
+    fVar9 = pgVar4[sVar1].r.currentOrigin.v[1] - local_78.v[1];
+    fVar3 = pgVar4[sVar1].r.currentOrigin.v[2] - local_78.v[2];
+    iVar8 = 0;
+    if ((((90000.0 < fVar9 * fVar9 + (point->v[0] - local_78.v[0]) * (point->v[0] - local_78.v[0]) +
+                     fVar3 * fVar3) &&
+         (iVar5 = Path_NodeExposedToPoint(this,&parms->vector1,7), iVar5 != 0)) &&
+        (iVar5 = Path_NodesVisibleNoPeek(this,node1), iVar8 = iVar6, iVar5 != 0)) &&
+       (((node1_00 == (pathnode_t *)0x0 ||
+         (iVar6 = Path_NodesVisibleNoPeek(this,node1_00), iVar6 != 0)) &&
+        (iVar6 = Path_NodeExposedToPoint(this,point,1), iVar6 != 0)))) {
+      entityNum = parms->entityNum;
+      bVar2 = parms->scoreType;
       pathnode_t::GetPos(this,&local_68);
-      local_58.v[0] = local_68.v[0] - pvVar1->v[0];
-      local_58.v[1] = local_68.v[1] - pgVar6[sVar2].r.currentOrigin.v[1];
-      local_50 = local_68.v[2] - pgVar6[sVar2].r.currentOrigin.v[2];
-      fVar13 = vectoyaw(&local_58);
-      uVar9 = Path_NodeExposureGetRawMax(this,fVar13,1);
-      if (10 < (int)uVar9) {
-        uVar9 = 10;
+      local_58.v[0] = local_68.v[0] - point->v[0];
+      local_58.v[1] = local_68.v[1] - pgVar4[sVar1].r.currentOrigin.v[1];
+      local_50 = local_68.v[2] - pgVar4[sVar1].r.currentOrigin.v[2];
+      fVar9 = vectoyaw(&local_58);
+      uVar7 = Path_NodeExposureGetRawMax(this,fVar9,1);
+      if (10 < (int)uVar7) {
+        uVar7 = 10;
       }
-      if ((int)uVar9 < 0) {
-        uVar9 = 0;
+      if ((int)uVar7 < 0) {
+        uVar7 = 0;
       }
-      iVar10 = BotScoreDebugFactor(0,0.5,(10 - uVar9) * 10,bVar4,sVar3);
-      sVar2 = param_2->entityNum;
-      bVar4 = param_2->scoreType;
-      iVar8 = Bot_Score_Factor_CloseToPoint(this,&param_2->vector1,1000);
-      iVar8 = BotScoreDebugFactor(1,1.0,iVar8,bVar4,sVar2);
-      iVar10 = iVar10 + iVar8;
+      iVar8 = BotScoreDebugFactor(0,0.5,(10 - uVar7) * 10,bVar2,entityNum);
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
+      iVar6 = Bot_Score_Factor_CloseToPoint(this,&parms->vector1,1000);
+      iVar6 = BotScoreDebugFactor(1,1.0,iVar6,bVar2,sVar1);
+      iVar8 = iVar8 + iVar6;
     }
   }
-  return iVar10;
+  return iVar8;
 }
 
 
@@ -1641,7 +1635,7 @@ int __cdecl Bot_Score_NodeGrenade_Target(int param_1,bot_score_parms_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_NodeTrap(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeTrap(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
@@ -1651,11 +1645,11 @@ int __cdecl Bot_Score_NodeTrap(int param_1,bot_score_parms_s *param_2)
   uint uVar5;
   int iVar6;
   int iVar7;
+  pathnode_t *node;
+  pathnode_t *lookAtNode;
   pathnode_t *this;
-  pathnode_t *ppVar8;
-  pathnode_t *this_00;
+  float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_a8 [32];
   vec2_t local_78;
   float local_70;
@@ -1664,48 +1658,48 @@ int __cdecl Bot_Score_NodeTrap(int param_1,bot_score_parms_s *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",1099,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  this = Path_ConvertIndexToNode((ushort)param_1);
-  ppVar8 = Path_ConvertIndexToNode((ushort)param_2->integer1);
-  this_00 = Path_ConvertIndexToNode((ushort)param_2->integer2);
-  if (this == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  lookAtNode = Path_ConvertIndexToNode((ushort)parms->integer1);
+  this = Path_ConvertIndexToNode((ushort)parms->integer2);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x451,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (ppVar8 == (pathnode_t *)0x0) {
+  if (lookAtNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"( ambush_node )","%s");
   }
-  if (this_00 != (pathnode_t *)0x0) {
-    if ((((this != ppVar8) && (this != this_00)) &&
-        (iVar4 = Bot_Score_NodeShouldIgnore(this,param_2->entityNum,param_2), iVar4 == 0)) &&
-       (iVar4 = Bot_Score_NodeWasRecentlyUsed(this,param_2,10.0), iVar4 == 0)) {
-      fVar10 = 100.0;
-      iVar4 = Bot_Score_NodeIsNearAllySentient(this,param_2->entityNum,100.0);
+  if (this != (pathnode_t *)0x0) {
+    if ((((node != lookAtNode) && (node != this)) &&
+        (iVar4 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms), iVar4 == 0)) &&
+       (iVar4 = Bot_Score_NodeWasRecentlyUsed(node,parms,10.0), iVar4 == 0)) {
+      fVar9 = 100.0;
+      iVar4 = Bot_Score_NodeIsNearAllySentient(node,parms->entityNum,100.0);
       if ((iVar4 == 0) &&
-         (iVar4 = Bot_Score_NodeIsDangerous(this,param_2->entityNum,500.0), iVar4 == 0)) {
-        pathnode_t::GetPos(this,&local_58);
-        pathnode_t::GetPos(this_00,&local_68);
+         (iVar4 = Bot_Score_NodeIsDangerous(node,parms->entityNum,500.0), iVar4 == 0)) {
+        pathnode_t::GetPos(node,&local_58);
+        pathnode_t::GetPos(this,&local_68);
         local_78.v[0] = local_68.v[0] - local_58.v[0];
         local_78.v[1] = local_68.v[1] - local_58.v[1];
         local_70 = local_68.v[2] - local_58.v[2];
-        fVar9 = vectoyaw(&local_78);
-        fVar9 = Path_NodeExposureGetRangeArcMax(this,fVar9,0.0,4);
+        fVar8 = vectoyaw(&local_78);
+        fVar8 = Path_NodeExposureGetRangeArcMax(node,fVar8,0.0,4);
         if (local_78.v[1] * local_78.v[1] + local_78.v[0] * local_78.v[0] + local_70 * local_70 <=
-            fVar9 * fVar9) {
-          sVar1 = param_2->entityNum;
-          bVar2 = param_2->scoreType;
-          iVar4 = Bot_Score_Factor_ProneCover360(this);
+            fVar8 * fVar8) {
+          sVar1 = parms->entityNum;
+          bVar2 = parms->scoreType;
+          iVar4 = Bot_Score_Factor_ProneCover360(node);
           iVar4 = BotScoreDebugFactor(0,2.0,iVar4,bVar2,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar2 = param_2->scoreType;
-          uVar5 = Path_NodeExposureGetTraffic(this);
+          sVar1 = parms->entityNum;
+          bVar2 = parms->scoreType;
+          uVar5 = Path_NodeExposureGetTraffic(node);
           if (0xff < (int)uVar5) {
             uVar5 = 0xff;
           }
@@ -1713,11 +1707,11 @@ int __cdecl Bot_Score_NodeTrap(int param_1,bot_score_parms_s *param_2)
             uVar5 = 0;
           }
           auVar3 = vroundss_avx(ZEXT816(0),
-                                ZEXT416((uint)((fVar10 - (float)uVar5 * 0.39215687) + 0.5)),1);
+                                ZEXT416((uint)((fVar9 - (float)uVar5 * 0.39215687) + 0.5)),1);
           iVar6 = BotScoreDebugFactor(1,1.0,(int)auVar3._0_4_,bVar2,sVar1);
-          sVar1 = param_2->entityNum;
-          bVar2 = param_2->scoreType;
-          iVar7 = Bot_Score_Factor_VisibilityToNode(this,ppVar8);
+          sVar1 = parms->entityNum;
+          bVar2 = parms->scoreType;
+          iVar7 = Bot_Score_Factor_VisibilityToNode(node,lookAtNode);
           iVar7 = BotScoreDebugFactor(2,1.0,iVar7,bVar2,sVar1);
           return iVar7 + iVar4 + iVar6;
         }
@@ -1733,7 +1727,7 @@ int __cdecl Bot_Score_NodeTrap(int param_1,bot_score_parms_s *param_2)
 
 // 141638410  Bot_Score_NodeAerialTarget  (server_mp/sv_bot_scoring.cpp:1152)
 
-int __cdecl Bot_Score_NodeAerialTarget(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeAerialTarget(int object,bot_score_parms_s *parms)
 
 {
   short sVar1;
@@ -1742,73 +1736,72 @@ int __cdecl Bot_Score_NodeAerialTarget(int param_1,bot_score_parms_s *param_2)
   int iVar4;
   uint uVar5;
   int iVar6;
-  pathnode_t *ppVar7;
-  ulonglong uVar8;
-  short sVar9;
-  ulonglong uVar10;
+  pathnode_t *node;
+  ulonglong uVar7;
+  short sVar8;
+  ulonglong uVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x481,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar7 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar7 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x484,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  iVar4 = Bot_Score_NodeShouldIgnore(ppVar7,param_2->entityNum,param_2);
-  if ((iVar4 == 0) &&
-     (iVar4 = Bot_Score_NodeIsDangerous(ppVar7,param_2->entityNum,32.0), iVar4 == 0)) {
-    sVar1 = param_2->entityNum;
-    bVar2 = param_2->scoreType;
-    uVar5 = Path_NodeExposureGeneral(ppVar7,1);
+  iVar4 = Bot_Score_NodeShouldIgnore(node,parms->entityNum,parms);
+  if ((iVar4 == 0) && (iVar4 = Bot_Score_NodeIsDangerous(node,parms->entityNum,32.0), iVar4 == 0)) {
+    sVar1 = parms->entityNum;
+    bVar2 = parms->scoreType;
+    uVar5 = Path_NodeExposureGeneral(node,1);
     if (0x82 < (int)uVar5) {
       uVar5 = 0x82;
     }
-    uVar10 = 0;
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
-    auVar14 = ZEXT1664(auVar13);
-    uVar8 = (ulonglong)uVar5;
+    uVar9 = 0;
+    auVar12._0_12_ = ZEXT812(0);
+    auVar12._12_4_ = 0;
+    auVar13 = ZEXT1664(auVar12);
+    uVar7 = (ulonglong)uVar5;
     if ((int)uVar5 < 0) {
-      uVar8 = uVar10;
+      uVar7 = uVar9;
     }
-    auVar13 = vroundss_avx(auVar13,ZEXT416((uint)((float)uVar8 * 0.7692308 + 0.5)),1);
-    iVar4 = BotScoreDebugFactor(0,0.8,(int)auVar13._0_4_,bVar2,sVar1);
-    sVar1 = param_2->entityNum;
-    bVar2 = param_2->scoreType;
-    bVar3 = Path_IsExposedSky(ppVar7);
-    auVar13 = auVar14._0_16_;
-    sVar9 = (ppVar7->dynamic).wLinkCount;
+    auVar12 = vroundss_avx(auVar12,ZEXT416((uint)((float)uVar7 * 0.7692308 + 0.5)),1);
+    iVar4 = BotScoreDebugFactor(0,0.8,(int)auVar12._0_4_,bVar2,sVar1);
+    sVar1 = parms->entityNum;
+    bVar2 = parms->scoreType;
+    bVar3 = Path_IsExposedSky(node);
+    auVar12 = auVar13._0_16_;
+    sVar8 = (node->dynamic).wLinkCount;
     uVar5 = (uint)bVar3;
-    uVar12 = (uint)bVar3;
-    uVar8 = uVar10;
-    if (0 < sVar9) {
+    uVar11 = (uint)bVar3;
+    uVar7 = uVar9;
+    if (0 < sVar8) {
       do {
         bVar3 = Path_IsNodeIndexExposedSky
                           ((uint)*(ushort *)
-                                  (((ppVar7->constant).Links)->ubBadPlaceCount + (uVar10 - 5)));
-        auVar13 = auVar14._0_16_;
-        uVar12 = uVar5;
+                                  (((node->constant).Links)->ubBadPlaceCount + (uVar9 - 5)));
+        auVar12 = auVar13._0_16_;
+        uVar11 = uVar5;
         if (bVar3) {
-          uVar12 = uVar5 + 1;
+          uVar11 = uVar5 + 1;
         }
-        sVar9 = (ppVar7->dynamic).wLinkCount;
-        uVar11 = (int)uVar8 + 1;
-        uVar10 = uVar10 + 0xc;
-        uVar8 = (ulonglong)uVar11;
-        uVar5 = uVar12;
-      } while ((int)uVar11 < (int)sVar9);
+        sVar8 = (node->dynamic).wLinkCount;
+        uVar10 = (int)uVar7 + 1;
+        uVar9 = uVar9 + 0xc;
+        uVar7 = (ulonglong)uVar10;
+        uVar5 = uVar11;
+      } while ((int)uVar10 < (int)sVar8);
     }
-    auVar13 = vroundss_avx(auVar13,ZEXT416((uint)(((float)(int)uVar12 / (float)(sVar9 + 1)) * 100.0
+    auVar12 = vroundss_avx(auVar12,ZEXT416((uint)(((float)(int)uVar11 / (float)(sVar8 + 1)) * 100.0
                                                  + 0.5)),1);
-    iVar6 = BotScoreDebugFactor(0,1.0,(int)auVar13._0_4_,bVar2,sVar1);
+    iVar6 = BotScoreDebugFactor(0,1.0,(int)auVar12._0_4_,bVar2,sVar1);
     return iVar6 + iVar4;
   }
   return 0;
@@ -1817,25 +1810,25 @@ int __cdecl Bot_Score_NodeAerialTarget(int param_1,bot_score_parms_s *param_2)
 
 // 1416386B0  Bot_Score_NodeExposureVis  (server_mp/sv_bot_scoring.cpp:1184)
 
-int __cdecl Bot_Score_NodeExposureVis(int param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeExposureVis(int object,bot_score_parms_s *parms)
 
 {
   int iVar1;
   int iVar2;
-  pathnode_t *ppVar3;
+  pathnode_t *node;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x4a1,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  ppVar3 = Path_ConvertIndexToNode((ushort)param_1);
-  if (ppVar3 == (pathnode_t *)0x0) {
+  node = Path_ConvertIndexToNode((ushort)object);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  iVar2 = Path_NodeExposedToPoint(ppVar3,&param_2->vector1,param_2->integer1);
+  iVar2 = Path_NodeExposedToPoint(node,&parms->vector1,parms->integer1);
   iVar1 = 0;
   if (iVar2 != 0) {
     iVar1 = 100;
@@ -1876,41 +1869,41 @@ int __cdecl Bot_Score_NodeExposureVis(int param_1,bot_score_parms_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Bot_Score_Prep_Normal(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+void __cdecl Bot_Score_Prep_Normal(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
   bool bVar1;
   ushort uVar2;
   int iVar3;
   bitarray<224> *pbVar4;
-  sentient_s *psVar5;
-  gentity_s *pgVar6;
+  sentient_s *otherSentient;
+  gentity_s *pgVar5;
   undefined1 auStackY_68 [32];
   bitarray<224> local_38;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if ((param_3->scoreType < BOT_SCORE_NODE_AERIAL_TARGET) &&
-     ((0x5200U >> (param_3->scoreType & (BOT_SCORE_NODE_EXPOSURE_VIS|BOT_SCORE_NODE_AERIAL_TARGET))
-      & 1) != 0)) {
+  if ((parms->scoreType < BOT_SCORE_NODE_AERIAL_TARGET) &&
+     ((0x5200U >> (parms->scoreType & (BOT_SCORE_NODE_EXPOSURE_VIS|BOT_SCORE_NODE_AERIAL_TARGET)) &
+      1) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,
                        "( (parms->scoreType != BOT_SCORE_NODE_COMBAT) && (parms->scoreType != BOT_SCORE_NODE_TRAP) && (parms->scoreType != BOT_SCORE_NODE_HIDE) )"
                        ,"%s");
   }
-  uVar2 = Bot_Score_GetNearestNode(param_3,&param_3->vector1);
-  param_3->integer1 = (uint)uVar2;
-  if ((param_3->flags & 0x80) != 0) {
-    param_3->integer2 = 0x7ff;
-    param_3->integer3 = 0x7ff;
-    pgVar6 = level.gentities + param_3->entityNum;
-    if (pgVar6 == (gentity_s *)0x0) {
+  uVar2 = Bot_Score_GetNearestNode(parms,&parms->vector1);
+  parms->integer1 = (uint)uVar2;
+  if ((parms->flags & 0x80) != 0) {
+    parms->integer2 = 0x7ff;
+    parms->integer3 = 0x7ff;
+    pgVar5 = level.gentities + parms->entityNum;
+    if (pgVar5 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x4ca
                          ,ASSERT_TYPE_ASSERT,"( entity )","%s");
     }
-    if (pgVar6->sentient == (sentient_s *)0x0) {
+    if (pgVar5->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x4cb
                          ,ASSERT_TYPE_ASSERT,"( entity->sentient )","%s");
@@ -1926,16 +1919,16 @@ void __cdecl Bot_Score_Prep_Normal(bot_score_item_s *param_1,int param_2,bot_sco
     local_38.array._8_8_ = *(undefined8 *)(pbVar4->array + 2);
     local_38.array._16_8_ = *(undefined8 *)(pbVar4->array + 4);
     local_38.array[6] = pbVar4->array[6];
-    for (psVar5 = Sentient_FirstSentient(&local_38); psVar5 != (sentient_s *)0x0;
-        psVar5 = Sentient_NextSentient(psVar5,&local_38)) {
-      iVar3 = Bot_IsCharacterActive(psVar5->ent);
-      if (((iVar3 != 0) && (iVar3 = AI_IsAlliedSentient(pgVar6->sentient,psVar5), iVar3 == 0)) &&
-         (iVar3 = Sentient_IsAerial(psVar5), iVar3 != 0)) {
-        if (param_3->integer2 == 0x7ff) {
-          param_3->integer2 = (int)(psVar5->ent->s).number;
+    for (otherSentient = Sentient_FirstSentient(&local_38); otherSentient != (sentient_s *)0x0;
+        otherSentient = Sentient_NextSentient(otherSentient,&local_38)) {
+      iVar3 = Bot_IsCharacterActive(otherSentient->ent);
+      if (((iVar3 != 0) && (iVar3 = AI_IsAlliedSentient(pgVar5->sentient,otherSentient), iVar3 == 0)
+          ) && (iVar3 = Sentient_IsAerial(otherSentient), iVar3 != 0)) {
+        if (parms->integer2 == 0x7ff) {
+          parms->integer2 = (int)(otherSentient->ent->s).number;
         }
-        else if (param_3->integer3 == 0x7ff) {
-          param_3->integer3 = (int)(psVar5->ent->s).number;
+        else if (parms->integer3 == 0x7ff) {
+          parms->integer3 = (int)(otherSentient->ent->s).number;
         }
       }
     }
@@ -1946,26 +1939,26 @@ void __cdecl Bot_Score_Prep_Normal(bot_score_item_s *param_1,int param_2,bot_sco
 
 // 14163C870  Bot_Score_Factor_GeneralExposure  (server_mp/sv_bot_scoring.cpp:1254)
 
-int __cdecl Bot_Score_Factor_GeneralExposure(pathnode_t *param_1,int param_2,int param_3)
+int __cdecl Bot_Score_Factor_GeneralExposure(pathnode_t *node,int exposeFlags,int maxExposeValue)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGeneral(param_1,param_2);
-  if (param_3 < 0) {
+  uVar2 = Path_NodeExposureGeneral(node,exposeFlags);
+  if (maxExposeValue < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  if (param_3 < (int)uVar2) {
-    uVar2 = param_3;
+  if (maxExposeValue < (int)uVar2) {
+    uVar2 = maxExposeValue;
   }
   if ((int)uVar2 < 0) {
     uVar2 = 0;
   }
   auVar1 = vroundss_avx(ZEXT416(0) << 0x20,
-                        ZEXT416((uint)(((float)uVar2 / (float)param_3) * 100.0 + 0.5)),1);
+                        ZEXT416((uint)(((float)uVar2 / (float)maxExposeValue) * 100.0 + 0.5)),1);
   return (int)auVar1._0_4_;
 }
 
@@ -1975,11 +1968,11 @@ int __cdecl Bot_Score_Factor_GeneralExposure(pathnode_t *param_1,int param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_NoExposurePastNode(pathnode_t *param_1,vec3_t *param_2,int param_3)
+int __cdecl Bot_Score_Factor_NoExposurePastNode(pathnode_t *node,vec3_t *point,int exposeFlags)
 
 {
   uint uVar1;
-  float fVar2;
+  float yaw;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec2_t local_28;
@@ -1987,12 +1980,12 @@ int __cdecl Bot_Score_Factor_NoExposurePastNode(pathnode_t *param_1,vec3_t *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = local_38.v[0] - param_2->v[0];
-  local_28.v[1] = local_38.v[1] - param_2->v[1];
-  local_20 = local_38.v[2] - param_2->v[2];
-  fVar2 = vectoyaw(&local_28);
-  uVar1 = Path_NodeExposureGetRawMax(param_1,fVar2,param_3);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = local_38.v[0] - point->v[0];
+  local_28.v[1] = local_38.v[1] - point->v[1];
+  local_20 = local_38.v[2] - point->v[2];
+  yaw = vectoyaw(&local_28);
+  uVar1 = Path_NodeExposureGetRawMax(node,yaw,exposeFlags);
   if (10 < (int)uVar1) {
     uVar1 = 10;
   }
@@ -2008,7 +2001,7 @@ int __cdecl Bot_Score_Factor_NoExposurePastNode(pathnode_t *param_1,vec3_t *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_CloseToPoint(pathnode_t *param_1,vec3_t *param_2,int param_3)
+int __cdecl Bot_Score_Factor_CloseToPoint(pathnode_t *node,vec3_t *point,int maxDistAway)
 
 {
   undefined1 auVar1 [16];
@@ -2018,15 +2011,15 @@ int __cdecl Bot_Score_Factor_CloseToPoint(pathnode_t *param_1,vec3_t *param_2,in
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pathnode_t::GetPos(param_1,&local_28);
+  pathnode_t::GetPos(node,&local_28);
   auVar1 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)((1.0 - SQRT((param_2->v[1] - local_28.v[1]) *
-                                                   (param_2->v[1] - local_28.v[1]) +
-                                                   (param_2->v[0] - local_28.v[0]) *
-                                                   (param_2->v[0] - local_28.v[0]) +
-                                                   (param_2->v[2] - local_28.v[2]) *
-                                                   (param_2->v[2] - local_28.v[2])) *
-                                              (1.0 / (float)param_3)) * 100.0 + 0.5)),1);
+                        ZEXT416((uint)((1.0 - SQRT((point->v[1] - local_28.v[1]) *
+                                                   (point->v[1] - local_28.v[1]) +
+                                                   (point->v[0] - local_28.v[0]) *
+                                                   (point->v[0] - local_28.v[0]) +
+                                                   (point->v[2] - local_28.v[2]) *
+                                                   (point->v[2] - local_28.v[2])) *
+                                              (1.0 / (float)maxDistAway)) * 100.0 + 0.5)),1);
   iVar2 = (int)auVar1._0_4_;
   if (100 < (int)auVar1._0_4_) {
     iVar2 = 100;
@@ -2043,7 +2036,7 @@ int __cdecl Bot_Score_Factor_CloseToPoint(pathnode_t *param_1,vec3_t *param_2,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_AwayFromPoint(pathnode_t *param_1,vec3_t *param_2,int param_3)
+int __cdecl Bot_Score_Factor_AwayFromPoint(pathnode_t *node,vec3_t *point,int maxDistAway)
 
 {
   int iVar1;
@@ -2053,16 +2046,16 @@ int __cdecl Bot_Score_Factor_AwayFromPoint(pathnode_t *param_1,vec3_t *param_2,i
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pathnode_t::GetPos(param_1,&local_28);
+  pathnode_t::GetPos(node,&local_28);
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(SQRT((param_2->v[1] - local_28.v[1]) *
-                                                   (param_2->v[1] - local_28.v[1]) +
-                                                   (param_2->v[0] - local_28.v[0]) *
-                                                   (param_2->v[0] - local_28.v[0]) +
-                                                   (param_2->v[2] - local_28.v[2]) *
-                                                   (param_2->v[2] - local_28.v[2])) *
-                                              (1.0 / (float)param_3) * 100.0 + 0.5)),1);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(SQRT((point->v[1] - local_28.v[1]) *
+                                                   (point->v[1] - local_28.v[1]) +
+                                                   (point->v[0] - local_28.v[0]) *
+                                                   (point->v[0] - local_28.v[0]) +
+                                                   (point->v[2] - local_28.v[2]) *
+                                                   (point->v[2] - local_28.v[2])) *
+                                              (1.0 / (float)maxDistAway) * 100.0 + 0.5)),1);
   iVar1 = (int)auVar2._0_4_;
   if (100 < (int)auVar2._0_4_) {
     iVar1 = 100;
@@ -2079,7 +2072,8 @@ int __cdecl Bot_Score_Factor_AwayFromPoint(pathnode_t *param_1,vec3_t *param_2,i
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_FacesAwayFromPoint(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3)
+int __cdecl
+Bot_Score_Factor_FacesAwayFromPoint(pathnode_t *node,vec3_t *lookAtPoint,vec3_t *facingCheckPoint)
 
 {
   undefined1 auVar1 [16];
@@ -2097,17 +2091,17 @@ int __cdecl Bot_Score_Factor_FacesAwayFromPoint(pathnode_t *param_1,vec3_t *para
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_b8;
-  pathnode_t::GetPos(param_1,&local_98);
-  fVar2 = param_2->v[0] - local_98.v[0];
-  fVar3 = param_2->v[1] - local_98.v[1];
-  fVar4 = param_2->v[2] - local_98.v[2];
-  fVar5 = param_3->v[1] - local_98.v[1];
+  pathnode_t::GetPos(node,&local_98);
+  fVar2 = lookAtPoint->v[0] - local_98.v[0];
+  fVar3 = lookAtPoint->v[1] - local_98.v[1];
+  fVar4 = lookAtPoint->v[2] - local_98.v[2];
+  fVar5 = facingCheckPoint->v[1] - local_98.v[1];
   auVar8 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar10 = 1.0 / auVar1._0_4_;
-  fVar6 = param_3->v[0] - local_98.v[0];
-  fVar7 = param_3->v[2] - local_98.v[2];
+  fVar6 = facingCheckPoint->v[0] - local_98.v[0];
+  fVar7 = facingCheckPoint->v[2] - local_98.v[2];
   auVar8 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar7 * fVar7));
   auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -2125,7 +2119,7 @@ int __cdecl Bot_Score_Factor_FacesAwayFromPoint(pathnode_t *param_1,vec3_t *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_InFrontOf(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3)
+int __cdecl Bot_Score_Factor_InFrontOf(pathnode_t *node,vec3_t *eyePoint,vec3_t *eyeForward)
 
 {
   undefined1 auVar1 [16];
@@ -2139,40 +2133,40 @@ int __cdecl Bot_Score_Factor_InFrontOf(pathnode_t *param_1,vec3_t *param_2,vec3_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x553,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (((param_3->v[0] == 0.0) && (param_3->v[1] == 0.0)) && (param_3->v[2] == 0.0)) {
+  if (((eyeForward->v[0] == 0.0) && (eyeForward->v[1] == 0.0)) && (eyeForward->v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x554,
                        ASSERT_TYPE_ASSERT,"( Vec3NotZero( eyeForward ) )","%s");
   }
-  pathnode_t::GetPos(param_1,&local_58);
-  fVar2 = param_2->v[0] - local_58.v[0];
-  fVar3 = param_2->v[1] - local_58.v[1];
-  fVar4 = param_2->v[2] - local_58.v[2];
+  pathnode_t::GetPos(node,&local_58);
+  fVar2 = eyePoint->v[0] - local_58.v[0];
+  fVar3 = eyePoint->v[1] - local_58.v[1];
+  fVar4 = eyePoint->v[2] - local_58.v[2];
   auVar5 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar6 = 1.0 / auVar1._0_4_;
   auVar1 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)((fVar3 * fVar6 * param_3->v[1] +
-                                        fVar2 * fVar6 * param_3->v[0] +
-                                       fVar4 * fVar6 * param_3->v[2]) * 50.0 + 50.5)),1);
+                        ZEXT416((uint)((fVar3 * fVar6 * eyeForward->v[1] +
+                                        fVar2 * fVar6 * eyeForward->v[0] +
+                                       fVar4 * fVar6 * eyeForward->v[2]) * 50.0 + 50.5)),1);
   return (int)auVar1._0_4_;
 }
 
 
 // 14163BFD0  Bot_Score_Factor_Behind  (server_mp/sv_bot_scoring.cpp:1380)
 
-int __cdecl Bot_Score_Factor_Behind(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3)
+int __cdecl Bot_Score_Factor_Behind(pathnode_t *node,vec3_t *eyePoint,vec3_t *eyeForward)
 
 {
   int iVar1;
   
-  iVar1 = Bot_Score_Factor_InFrontOf(param_1,param_2,param_3);
+  iVar1 = Bot_Score_Factor_InFrontOf(node,eyePoint,eyeForward);
   return 100 - iVar1;
 }
 
@@ -2184,7 +2178,7 @@ int __cdecl Bot_Score_Factor_Behind(pathnode_t *param_1,vec3_t *param_2,vec3_t *
 
 int __cdecl
 Bot_Score_Factor_IdealRange
-          (pathnode_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5)
+          (pathnode_t *node,vec3_t *point,float minRange,float maxRange,float zeroFraction)
 
 {
   int iVar1;
@@ -2195,41 +2189,41 @@ Bot_Score_Factor_IdealRange
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x56e,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
   fVar3 = 0.0;
-  if (param_5 < 0.0) {
+  if (zeroFraction < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x56f,
                        ASSERT_TYPE_ASSERT,"( zeroFraction >= 0.0f )","%s");
   }
-  if ((0.0 <= param_3) && (param_4 < param_3)) {
+  if ((0.0 <= minRange) && (maxRange < minRange)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x570,
                        ASSERT_TYPE_ASSERT,"( (minRange < 0.0f) || (minRange <= maxRange) )","%s");
   }
-  if ((0.0 <= param_4) && (param_4 < param_3)) {
+  if ((0.0 <= maxRange) && (maxRange < minRange)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"( (maxRange < 0.0f) || (maxRange >= minRange) )","%s");
   }
-  pathnode_t::GetPos(param_1,&local_68);
-  fVar2 = SQRT((local_68.v[1] - param_2->v[1]) * (local_68.v[1] - param_2->v[1]) +
-               (local_68.v[0] - param_2->v[0]) * (local_68.v[0] - param_2->v[0]) +
-               (local_68.v[2] - param_2->v[2]) * (local_68.v[2] - param_2->v[2]));
+  pathnode_t::GetPos(node,&local_68);
+  fVar2 = SQRT((local_68.v[1] - point->v[1]) * (local_68.v[1] - point->v[1]) +
+               (local_68.v[0] - point->v[0]) * (local_68.v[0] - point->v[0]) +
+               (local_68.v[2] - point->v[2]) * (local_68.v[2] - point->v[2]));
   iVar1 = 100;
-  if ((param_3 <= fVar2) || (param_3 < fVar3)) {
-    if ((fVar2 <= param_4) || (param_4 < fVar3)) goto LAB_14163d0ef;
-    fVar2 = fVar2 - param_4;
+  if ((minRange <= fVar2) || (minRange < fVar3)) {
+    if ((fVar2 <= maxRange) || (maxRange < fVar3)) goto LAB_14163d0ef;
+    fVar2 = fVar2 - maxRange;
   }
   else {
-    fVar2 = param_3 - fVar2;
-    param_4 = param_3;
+    fVar2 = minRange - fVar2;
+    maxRange = minRange;
   }
-  iVar1 = (int)((fVar2 / (param_4 * param_5)) * 100.0);
+  iVar1 = (int)((fVar2 / (maxRange * zeroFraction)) * 100.0);
 LAB_14163d0ef:
   if (100 < iVar1) {
     iVar1 = 100;
@@ -2243,23 +2237,23 @@ LAB_14163d0ef:
 
 // 14163C290  Bot_Score_Factor_CoverRearFromDir  (server_mp/sv_bot_scoring.cpp:1430)
 
-int __cdecl Bot_Score_Factor_CoverRearFromDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_CoverRearFromDir(pathnode_t *node,vec3_t *lookDir)
 
 {
-  ai_stance_e aVar1;
-  uint uVar2;
-  float fVar3;
+  ai_stance_e exposeFlags;
+  uint uVar1;
+  float fVar2;
   
-  aVar1 = Bot_GetStopGoalStance(param_1);
-  fVar3 = vectoyaw((vec2_t *)param_2);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3 + 180.0,90.0,aVar1);
-  if (100 < (int)uVar2) {
-    uVar2 = 100;
+  exposeFlags = Bot_GetStopGoalStance(node);
+  fVar2 = vectoyaw((vec2_t *)lookDir);
+  uVar1 = Path_NodeExposureGetRawArcSum(node,fVar2 + 180.0,90.0,exposeFlags);
+  if (100 < (int)uVar1) {
+    uVar1 = 100;
   }
-  if ((int)uVar2 < 0) {
-    uVar2 = 0;
+  if ((int)uVar1 < 0) {
+    uVar1 = 0;
   }
-  return 100 - uVar2;
+  return 100 - uVar1;
 }
 
 
@@ -2268,12 +2262,12 @@ int __cdecl Bot_Score_Factor_CoverRearFromDir(pathnode_t *param_1,vec3_t *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_CoverRearFromPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_CoverRearFromPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
-  ai_stance_e aVar1;
-  uint uVar2;
-  float fVar3;
+  ai_stance_e exposeFlags;
+  uint uVar1;
+  float fVar2;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec2_t local_28;
@@ -2281,34 +2275,34 @@ int __cdecl Bot_Score_Factor_CoverRearFromPoint(pathnode_t *param_1,vec3_t *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_20 = param_2->v[2] - local_38.v[2];
-  aVar1 = Bot_GetStopGoalStance(param_1);
-  fVar3 = vectoyaw(&local_28);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3 + 180.0,90.0,aVar1);
-  if (100 < (int)uVar2) {
-    uVar2 = 100;
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_20 = lookAtPoint->v[2] - local_38.v[2];
+  exposeFlags = Bot_GetStopGoalStance(node);
+  fVar2 = vectoyaw(&local_28);
+  uVar1 = Path_NodeExposureGetRawArcSum(node,fVar2 + 180.0,90.0,exposeFlags);
+  if (100 < (int)uVar1) {
+    uVar1 = 100;
   }
-  if ((int)uVar2 < 0) {
-    uVar2 = 0;
+  if ((int)uVar1 < 0) {
+    uVar1 = 0;
   }
-  return 100 - uVar2;
+  return 100 - uVar1;
 }
 
 
 // 14163C0F0  Bot_Score_Factor_ConcealedRearFromDir  (server_mp/sv_bot_scoring.cpp:1464)
 
-int __cdecl Bot_Score_Factor_ConcealedRearFromDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_ConcealedRearFromDir(pathnode_t *node,vec3_t *lookDir)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   float fVar3;
   
-  fVar3 = vectoyaw((vec2_t *)param_2);
-  uVar2 = Path_NodeExposureGetRawArcMax(param_1,fVar3 + 180.0,90.0,4);
+  fVar3 = vectoyaw((vec2_t *)lookDir);
+  uVar2 = Path_NodeExposureGetRawArcMax(node,fVar3 + 180.0,90.0,4);
   if (10 < (int)uVar2) {
     uVar2 = 10;
   }
@@ -2325,7 +2319,7 @@ int __cdecl Bot_Score_Factor_ConcealedRearFromDir(pathnode_t *param_1,vec3_t *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_ConcealedRearFromPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_ConcealedRearFromPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   undefined1 auVar1 [16];
@@ -2338,12 +2332,12 @@ int __cdecl Bot_Score_Factor_ConcealedRearFromPoint(pathnode_t *param_1,vec3_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_20 = param_2->v[2] - local_38.v[2];
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_20 = lookAtPoint->v[2] - local_38.v[2];
   fVar3 = vectoyaw(&local_28);
-  uVar2 = Path_NodeExposureGetRawArcMax(param_1,fVar3 + 180.0,90.0,4);
+  uVar2 = Path_NodeExposureGetRawArcMax(node,fVar3 + 180.0,90.0,4);
   if (10 < (int)uVar2) {
     uVar2 = 10;
   }
@@ -2360,12 +2354,12 @@ int __cdecl Bot_Score_Factor_ConcealedRearFromPoint(pathnode_t *param_1,vec3_t *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_StandingCoverFacingPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_StandingCoverFacingPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  float fVar3;
+  float arcYaw;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec2_t local_28;
@@ -2373,12 +2367,12 @@ int __cdecl Bot_Score_Factor_StandingCoverFacingPoint(pathnode_t *param_1,vec3_t
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_20 = param_2->v[2] - local_38.v[2];
-  fVar3 = vectoyaw(&local_28);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3,45.0,1);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_20 = lookAtPoint->v[2] - local_38.v[2];
+  arcYaw = vectoyaw(&local_28);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,arcYaw,45.0,1);
   if (0x20 < (int)uVar2) {
     uVar2 = 0x20;
   }
@@ -2392,15 +2386,15 @@ int __cdecl Bot_Score_Factor_StandingCoverFacingPoint(pathnode_t *param_1,vec3_t
 
 // 14163DC60  Bot_Score_Factor_ProneCoverFacingDir  (server_mp/sv_bot_scoring.cpp:1531)
 
-int __cdecl Bot_Score_Factor_ProneCoverFacingDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_ProneCoverFacingDir(pathnode_t *node,vec3_t *lookDir)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  float fVar3;
+  float arcYaw;
   
-  fVar3 = vectoyaw((vec2_t *)param_2);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3,25.0,4);
+  arcYaw = vectoyaw((vec2_t *)lookDir);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,arcYaw,25.0,4);
   if (8 < (int)uVar2) {
     uVar2 = 8;
   }
@@ -2417,12 +2411,12 @@ int __cdecl Bot_Score_Factor_ProneCoverFacingDir(pathnode_t *param_1,vec3_t *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_ProneCoverFacingPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_ProneCoverFacingPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  float fVar3;
+  float arcYaw;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec2_t local_28;
@@ -2430,12 +2424,12 @@ int __cdecl Bot_Score_Factor_ProneCoverFacingPoint(pathnode_t *param_1,vec3_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_20 = param_2->v[2] - local_38.v[2];
-  fVar3 = vectoyaw(&local_28);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3,25.0,4);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_20 = lookAtPoint->v[2] - local_38.v[2];
+  arcYaw = vectoyaw(&local_28);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,arcYaw,25.0,4);
   if (8 < (int)uVar2) {
     uVar2 = 8;
   }
@@ -2449,15 +2443,15 @@ int __cdecl Bot_Score_Factor_ProneCoverFacingPoint(pathnode_t *param_1,vec3_t *p
 
 // 14163C400  Bot_Score_Factor_CrouchSightFacingDir  (server_mp/sv_bot_scoring.cpp:1569)
 
-int __cdecl Bot_Score_Factor_CrouchSightFacingDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_CrouchSightFacingDir(pathnode_t *node,vec3_t *lookDir)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  float fVar3;
+  float arcYaw;
   
-  fVar3 = vectoyaw((vec2_t *)param_2);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3,25.0,2);
+  arcYaw = vectoyaw((vec2_t *)lookDir);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,arcYaw,25.0,2);
   if (0x1e < (int)uVar2) {
     uVar2 = 0x1e;
   }
@@ -2474,12 +2468,12 @@ int __cdecl Bot_Score_Factor_CrouchSightFacingDir(pathnode_t *param_1,vec3_t *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_CrouchSightFacingPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_CrouchSightFacingPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  float fVar3;
+  float arcYaw;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec2_t local_28;
@@ -2487,12 +2481,12 @@ int __cdecl Bot_Score_Factor_CrouchSightFacingPoint(pathnode_t *param_1,vec3_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_20 = param_2->v[2] - local_38.v[2];
-  fVar3 = vectoyaw(&local_28);
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,fVar3,25.0,2);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_20 = lookAtPoint->v[2] - local_38.v[2];
+  arcYaw = vectoyaw(&local_28);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,arcYaw,25.0,2);
   if (0x1e < (int)uVar2) {
     uVar2 = 0x1e;
   }
@@ -2506,13 +2500,13 @@ int __cdecl Bot_Score_Factor_CrouchSightFacingPoint(pathnode_t *param_1,vec3_t *
 
 // 14163DBF0  Bot_Score_Factor_ProneCover360  (server_mp/sv_bot_scoring.cpp:1607)
 
-int __cdecl Bot_Score_Factor_ProneCover360(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_ProneCover360(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGeneral(param_1,4);
+  uVar2 = Path_NodeExposureGeneral(node,4);
   if (0x82 < (int)uVar2) {
     uVar2 = 0x82;
   }
@@ -2527,20 +2521,20 @@ int __cdecl Bot_Score_Factor_ProneCover360(pathnode_t *param_1)
 
 // 14163D800  Bot_Score_Factor_NoTrafficRearFromDir  (server_mp/sv_bot_scoring.cpp:1629)
 
-int __cdecl Bot_Score_Factor_NoTrafficRearFromDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_NoTrafficRearFromDir(pathnode_t *node,vec3_t *lookDir)
 
 {
   uint uVar1;
   float fVar2;
   undefined1 auVar3 [16];
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x667,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  fVar2 = vectoyaw((vec2_t *)param_2);
-  uVar1 = Path_NodeExposureGetRawArcSum(param_1,fVar2 + 180.0,157.0,8);
+  fVar2 = vectoyaw((vec2_t *)lookDir);
+  uVar1 = Path_NodeExposureGetRawArcSum(node,fVar2 + 180.0,157.0,8);
   auVar3._0_4_ = (float)uVar1;
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._12_4_ = 0;
@@ -2555,7 +2549,7 @@ int __cdecl Bot_Score_Factor_NoTrafficRearFromDir(pathnode_t *param_1,vec3_t *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_NoTrafficRearFromPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_NoTrafficRearFromPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   int iVar1;
@@ -2565,37 +2559,37 @@ int __cdecl Bot_Score_Factor_NoTrafficRearFromPoint(pathnode_t *param_1,vec3_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_28.v[2] = param_2->v[2] - local_38.v[2];
-  iVar1 = Bot_Score_Factor_NoTrafficRearFromDir(param_1,&local_28);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_28.v[2] = lookAtPoint->v[2] - local_38.v[2];
+  iVar1 = Bot_Score_Factor_NoTrafficRearFromDir(node,&local_28);
   return iVar1;
 }
 
 
 // 14163CDA0  Bot_Score_Factor_HighTrafficViewDir  (server_mp/sv_bot_scoring.cpp:1668)
 
-int __cdecl Bot_Score_Factor_HighTrafficViewDir(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_HighTrafficViewDir(pathnode_t *node,vec3_t *lookDir)
 
 {
   uint uVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
+  float arcYaw;
+  undefined1 auVar2 [16];
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x68e,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  fVar2 = vectoyaw((vec2_t *)param_2);
-  uVar1 = Path_NodeExposureGetRawArcMax(param_1,fVar2,23.0,8);
-  auVar3._0_4_ = (float)uVar1;
-  auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._12_4_ = 0;
-  auVar3 = vminss_avx(auVar3,ZEXT416(0x437f0000));
-  auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(auVar3._0_4_ * 0.39215687 + 0.5)),1);
-  return (int)auVar3._0_4_;
+  arcYaw = vectoyaw((vec2_t *)lookDir);
+  uVar1 = Path_NodeExposureGetRawArcMax(node,arcYaw,23.0,8);
+  auVar2._0_4_ = (float)uVar1;
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._12_4_ = 0;
+  auVar2 = vminss_avx(auVar2,ZEXT416(0x437f0000));
+  auVar2 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(auVar2._0_4_ * 0.39215687 + 0.5)),1);
+  return (int)auVar2._0_4_;
 }
 
 
@@ -2604,7 +2598,7 @@ int __cdecl Bot_Score_Factor_HighTrafficViewDir(pathnode_t *param_1,vec3_t *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Bot_Score_Factor_HighTrafficViewToPoint(pathnode_t *param_1,vec3_t *param_2)
+int __cdecl Bot_Score_Factor_HighTrafficViewToPoint(pathnode_t *node,vec3_t *lookAtPoint)
 
 {
   int iVar1;
@@ -2614,24 +2608,24 @@ int __cdecl Bot_Score_Factor_HighTrafficViewToPoint(pathnode_t *param_1,vec3_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pathnode_t::GetPos(param_1,&local_38);
-  local_28.v[0] = param_2->v[0] - local_38.v[0];
-  local_28.v[1] = param_2->v[1] - local_38.v[1];
-  local_28.v[2] = param_2->v[2] - local_38.v[2];
-  iVar1 = Bot_Score_Factor_HighTrafficViewDir(param_1,&local_28);
+  pathnode_t::GetPos(node,&local_38);
+  local_28.v[0] = lookAtPoint->v[0] - local_38.v[0];
+  local_28.v[1] = lookAtPoint->v[1] - local_38.v[1];
+  local_28.v[2] = lookAtPoint->v[2] - local_38.v[2];
+  iVar1 = Bot_Score_Factor_HighTrafficViewDir(node,&local_28);
   return iVar1;
 }
 
 
 // 14163D780  Bot_Score_Factor_NoTraffic360  (server_mp/sv_bot_scoring.cpp:1707)
 
-int __cdecl Bot_Score_Factor_NoTraffic360(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_NoTraffic360(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,0.0,180.0,8);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,0.0,180.0,8);
   if (0x2fd < (int)uVar2) {
     uVar2 = 0x2fd;
   }
@@ -2646,13 +2640,13 @@ int __cdecl Bot_Score_Factor_NoTraffic360(pathnode_t *param_1)
 
 // 14163CCD0  Bot_Score_Factor_HighTraffic360  (server_mp/sv_bot_scoring.cpp:1730)
 
-int __cdecl Bot_Score_Factor_HighTraffic360(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_HighTraffic360(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGetRawArcSum(param_1,0.0,180.0,8);
+  uVar2 = Path_NodeExposureGetRawArcSum(node,0.0,180.0,8);
   if (0x2fd < (int)uVar2) {
     uVar2 = 0x2fd;
   }
@@ -2666,13 +2660,13 @@ int __cdecl Bot_Score_Factor_HighTraffic360(pathnode_t *param_1)
 
 // 14163CD40  Bot_Score_Factor_HighTrafficSelf  (server_mp/sv_bot_scoring.cpp:1753)
 
-int __cdecl Bot_Score_Factor_HighTrafficSelf(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_HighTrafficSelf(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGetTraffic(param_1);
+  uVar2 = Path_NodeExposureGetTraffic(node);
   if (0xff < (int)uVar2) {
     uVar2 = 0xff;
   }
@@ -2686,13 +2680,13 @@ int __cdecl Bot_Score_Factor_HighTrafficSelf(pathnode_t *param_1)
 
 // 14163D630  Bot_Score_Factor_LowTrafficSelf  (server_mp/sv_bot_scoring.cpp:1772)
 
-int __cdecl Bot_Score_Factor_LowTrafficSelf(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_LowTrafficSelf(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  uVar2 = Path_NodeExposureGetTraffic(param_1);
+  uVar2 = Path_NodeExposureGetTraffic(node);
   if (0xff < (int)uVar2) {
     uVar2 = 0xff;
   }
@@ -2738,14 +2732,15 @@ int __cdecl Bot_Score_Factor_LowTrafficSelf(pathnode_t *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Bot_Score_Factor_IdealRangeWeapon(pathnode_t *param_1,short param_2,vec3_t *param_3,float param_4)
+Bot_Score_Factor_IdealRangeWeapon
+          (pathnode_t *node,short entityNum,vec3_t *targetPoint,float addDistance)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  Weapon *pWVar3;
-  float fVar4;
-  float fVar5;
+  playerState_s *ps;
+  Weapon *weap;
+  float fVar2;
+  float fVar3;
   undefined1 auStackY_88 [32];
   float local_48;
   float local_44;
@@ -2753,33 +2748,34 @@ Bot_Score_Factor_IdealRangeWeapon(pathnode_t *param_1,short param_2,vec3_t *para
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  if ((uint)level.num_entities <= (uint)(int)param_2) {
+  if ((uint)level.num_entities <= (uint)(int)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x700,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entityNum ) < (unsigned)( level.num_entities )",
                        "entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  ppVar2 = G_GetEntityPlayerState(level.gentities + param_2);
-  if (ppVar2 != (playerState_s *)0x0) {
-    pWVar3 = Bot_Weap_GetViewmodelWeapon(ppVar2);
-    iVar1 = Bot_Weap_IsNone(pWVar3);
+  ps = G_GetEntityPlayerState(level.gentities + entityNum);
+  if (ps != (playerState_s *)0x0) {
+    weap = Bot_Weap_GetViewmodelWeapon(ps);
+    iVar1 = Bot_Weap_IsNone(weap);
     if (iVar1 == 0) {
-      pathnode_t::GetPos(param_1,&local_40);
+      pathnode_t::GetPos(node,&local_40);
       iVar1 = 0;
-      fVar5 = SQRT((local_40.v[1] - param_3->v[1]) * (local_40.v[1] - param_3->v[1]) +
-                   (local_40.v[0] - param_3->v[0]) * (local_40.v[0] - param_3->v[0]) +
-                   (local_40.v[2] - param_3->v[2]) * (local_40.v[2] - param_3->v[2])) + param_4;
-      Bot_Weap_EffectiveRange(ppVar2,pWVar3,&local_48,&local_44,0);
-      fVar4 = Bot_Weap_GetIdealFiringRange(ppVar2,pWVar3);
-      if (local_48 <= fVar5) {
-        if (fVar4 <= fVar5) {
-          if (fVar5 < local_44) {
-            iVar1 = (int)((1.0 - (fVar5 - fVar4) / (local_44 - fVar4)) * 100.0);
+      fVar3 = SQRT((local_40.v[1] - targetPoint->v[1]) * (local_40.v[1] - targetPoint->v[1]) +
+                   (local_40.v[0] - targetPoint->v[0]) * (local_40.v[0] - targetPoint->v[0]) +
+                   (local_40.v[2] - targetPoint->v[2]) * (local_40.v[2] - targetPoint->v[2])) +
+              addDistance;
+      Bot_Weap_EffectiveRange(ps,weap,&local_48,&local_44,0);
+      fVar2 = Bot_Weap_GetIdealFiringRange(ps,weap);
+      if (local_48 <= fVar3) {
+        if (fVar2 <= fVar3) {
+          if (fVar3 < local_44) {
+            iVar1 = (int)((1.0 - (fVar3 - fVar2) / (local_44 - fVar2)) * 100.0);
           }
         }
         else {
-          iVar1 = (int)(((fVar5 - local_48) / (fVar4 - local_48)) * 100.0);
+          iVar1 = (int)(((fVar3 - local_48) / (fVar2 - local_48)) * 100.0);
         }
       }
     }
@@ -2796,37 +2792,37 @@ Bot_Score_Factor_IdealRangeWeapon(pathnode_t *param_1,short param_2,vec3_t *para
 
 // 14163DF10  Bot_Score_Factor_VisibilityToNode  (server_mp/sv_bot_scoring.cpp:1847)
 
-int __cdecl Bot_Score_Factor_VisibilityToNode(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Bot_Score_Factor_VisibilityToNode(pathnode_t *node,pathnode_t *lookAtNode)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  pathnode_t *ppVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
+  pathnode_t *node0;
+  uint uVar3;
+  ulonglong uVar4;
+  uint uVar5;
   
-  iVar2 = Path_NodesVisibleNoPeek(param_2,param_1);
-  uVar5 = 0;
-  uVar6 = (uint)(iVar2 != 0);
-  if ((param_2->constant).totalLinkCount != 0) {
+  iVar2 = Path_NodesVisibleNoPeek(lookAtNode,node);
+  uVar4 = 0;
+  uVar5 = (uint)(iVar2 != 0);
+  if ((lookAtNode->constant).totalLinkCount != 0) {
     do {
-      ppVar3 = Path_ConvertIndexToNode((param_2->constant).Links[uVar5].nodeNum);
-      iVar2 = Path_NodesVisibleNoPeek(ppVar3,param_1);
+      node0 = Path_ConvertIndexToNode((lookAtNode->constant).Links[uVar4].nodeNum);
+      iVar2 = Path_NodesVisibleNoPeek(node0,node);
       if (iVar2 != 0) {
-        uVar6 = uVar6 + 1;
+        uVar5 = uVar5 + 1;
       }
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < (param_2->constant).totalLinkCount);
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < (lookAtNode->constant).totalLinkCount);
   }
-  if (10 < (int)uVar6) {
-    uVar6 = 10;
+  if (10 < (int)uVar5) {
+    uVar5 = 10;
   }
-  if ((int)uVar6 < 0) {
-    uVar6 = 0;
+  if ((int)uVar5 < 0) {
+    uVar5 = 0;
   }
-  auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)((float)uVar6 * 10.0 + 0.5)),1);
+  auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)((float)uVar5 * 10.0 + 0.5)),1);
   return (int)auVar1._0_4_;
 }
 
@@ -2860,7 +2856,7 @@ int __cdecl Bot_Score_Factor_VisibilityToNode(pathnode_t *param_1,pathnode_t *pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_Factor_NotRecentlyUsed(pathnode_t *param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_Factor_NotRecentlyUsed(pathnode_t *node,bot_score_parms_s *parms)
 
 {
   undefined1 auVar1 [16];
@@ -2870,8 +2866,8 @@ int __cdecl Bot_Score_Factor_NotRecentlyUsed(pathnode_t *param_1,bot_score_parms
   gentity_s *pgVar5;
   char *pcVar6;
   
-  pgVar5 = G_GetGEntity((int)param_2->entityNum);
-  if ((param_2->flags & 1) != 0) {
+  pgVar5 = G_GetGEntity((int)parms->entityNum);
+  if ((parms->flags & 1) != 0) {
     return 100;
   }
   if ((pgVar5 != (gentity_s *)0x0) && (pgVar5->sentient != (sentient_s *)0x0)) {
@@ -2894,8 +2890,8 @@ int __cdecl Bot_Score_Factor_NotRecentlyUsed(pathnode_t *param_1,bot_score_parms
                              0x771,ASSERT_TYPE_ASSERT,"(unsigned)( nodeTeam ) < (unsigned)( (2) )",
                              "nodeTeam doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)");
         }
-        uVar4 = (level.time -
-                *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3)) / 1000;
+        uVar4 = (level.time - *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3)
+                ) / 1000;
         if (0x3c < (int)uVar4) {
           uVar4 = 0x3c;
         }
@@ -2951,22 +2947,22 @@ int __cdecl Bot_Score_Factor_NotRecentlyUsed(pathnode_t *param_1,bot_score_parms
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_Factor_AwayFromAlliedPlayers(pathnode_t *param_1,short param_2)
+int __cdecl Bot_Score_Factor_AwayFromAlliedPlayers(pathnode_t *node,short entityNum)
 
 {
-  gentity_s *pgVar1;
-  undefined1 auVar2 [16];
+  gentity_s *ent;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
-  float fVar4;
-  bool bVar5;
-  int iVar6;
-  bitarray<224> *pbVar7;
-  sentient_s *psVar8;
-  bot_data_t *pbVar9;
-  gentity_s *pgVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  bool bVar4;
+  int iVar5;
+  bitarray<224> *pbVar6;
+  sentient_s *otherSentient;
+  bot_data_t *botData;
+  gentity_s *pgVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -2976,75 +2972,76 @@ int __cdecl Bot_Score_Factor_AwayFromAlliedPlayers(pathnode_t *param_1,short par
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pathnode_t::GetPos(param_1,&local_98);
-  fVar11 = 0.0;
-  if ((uint)level.num_entities <= (uint)(int)param_2) {
+  pathnode_t::GetPos(node,&local_98);
+  fVar8 = 0.0;
+  if ((uint)level.num_entities <= (uint)(int)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x792,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entityNum ) < (unsigned)( level.num_entities )",
                        "entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  pgVar10 = level.gentities + param_2;
-  if (pgVar10 != (gentity_s *)0x0) {
-    if (pgVar10->sentient == (sentient_s *)0x0) {
+  pgVar7 = level.gentities + entityNum;
+  if (pgVar7 != (gentity_s *)0x0) {
+    if (pgVar7->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x795
                          ,ASSERT_TYPE_ASSERT,"( thisEnt->sentient )","%s");
     }
-    bVar5 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (bVar5) {
-      pbVar7 = Com_TeamsSP_GetAllTeamFlags();
+    bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+    if (bVar4) {
+      pbVar6 = Com_TeamsSP_GetAllTeamFlags();
     }
     else {
-      pbVar7 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar6 = Com_TeamsMP_GetAllTeamFlags();
     }
-    local_78 = *(undefined1 (*) [16])pbVar7->array;
-    local_68 = *(uint (*) [2])(pbVar7->array + 4);
-    local_60 = pbVar7->array[6];
-    psVar8 = Sentient_FirstSentient((bitarray<224> *)local_78);
-    if (psVar8 != (sentient_s *)0x0) {
-      fVar13 = 500.0;
+    local_78 = *(undefined1 (*) [16])pbVar6->array;
+    local_68 = *(uint (*) [2])(pbVar6->array + 4);
+    local_60 = pbVar6->array[6];
+    otherSentient = Sentient_FirstSentient((bitarray<224> *)local_78);
+    if (otherSentient != (sentient_s *)0x0) {
+      fVar10 = 500.0;
       do {
-        if (psVar8->ent == (gentity_s *)0x0) {
+        if (otherSentient->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                              0x79a,ASSERT_TYPE_ASSERT,"( allySentient->ent )","%s");
         }
-        iVar6 = Bot_IsCharacterActive(psVar8->ent);
-        if ((((iVar6 != 0) && (iVar6 = AI_IsAlliedSentient(pgVar10->sentient,psVar8), iVar6 != 0))
-            && (psVar8 != pgVar10->sentient)) &&
-           ((pgVar1 = psVar8->ent, pgVar1->client != (gclient_s *)0x0 ||
-            ((pgVar1->agent != (gagent_s *)0x0 && ((pgVar1->s).otherEntityNum == 0x7ff)))))) {
-          fVar12 = (pgVar10->r).currentOrigin.v[0] - local_98.v[0];
-          fVar3 = (pgVar10->r).currentOrigin.v[1] - local_98.v[1];
-          fVar4 = (pgVar10->r).currentOrigin.v[2] - local_98.v[2];
-          fVar12 = SQRT(fVar3 * fVar3 + fVar12 * fVar12 + fVar4 * fVar4);
-          if (fVar12 <= fVar13) {
-            fVar11 = fVar11 + (fVar13 - fVar12);
+        iVar5 = Bot_IsCharacterActive(otherSentient->ent);
+        if ((((iVar5 != 0) &&
+             (iVar5 = AI_IsAlliedSentient(pgVar7->sentient,otherSentient), iVar5 != 0)) &&
+            (otherSentient != pgVar7->sentient)) &&
+           ((ent = otherSentient->ent, ent->client != (gclient_s *)0x0 ||
+            ((ent->agent != (gagent_s *)0x0 && ((ent->s).otherEntityNum == 0x7ff)))))) {
+          fVar9 = (pgVar7->r).currentOrigin.v[0] - local_98.v[0];
+          fVar2 = (pgVar7->r).currentOrigin.v[1] - local_98.v[1];
+          fVar3 = (pgVar7->r).currentOrigin.v[2] - local_98.v[2];
+          fVar9 = SQRT(fVar2 * fVar2 + fVar9 * fVar9 + fVar3 * fVar3);
+          if (fVar9 <= fVar10) {
+            fVar8 = fVar8 + (fVar10 - fVar9);
           }
-          iVar6 = SV_BotIsBotEnt(pgVar1);
-          if (iVar6 != 0) {
-            pbVar9 = Bot_GetEntityData(psVar8->ent);
-            iVar6 = Bot_HasScriptGoal(pbVar9);
-            if (iVar6 != 0) {
-              Bot_GetScriptGoal(pbVar9,&local_88);
-              fVar12 = SQRT((local_88.v[1] - local_98.v[1]) * (local_88.v[1] - local_98.v[1]) +
-                            (local_88.v[0] - local_98.v[0]) * (local_88.v[0] - local_98.v[0]) +
-                            (local_88.v[2] - local_98.v[2]) * (local_88.v[2] - local_98.v[2]));
-              if (fVar12 <= fVar13) {
-                fVar11 = fVar11 + (fVar13 - fVar12);
+          iVar5 = SV_BotIsBotEnt(ent);
+          if (iVar5 != 0) {
+            botData = Bot_GetEntityData(otherSentient->ent);
+            iVar5 = Bot_HasScriptGoal(botData);
+            if (iVar5 != 0) {
+              Bot_GetScriptGoal(botData,&local_88);
+              fVar9 = SQRT((local_88.v[1] - local_98.v[1]) * (local_88.v[1] - local_98.v[1]) +
+                           (local_88.v[0] - local_98.v[0]) * (local_88.v[0] - local_98.v[0]) +
+                           (local_88.v[2] - local_98.v[2]) * (local_88.v[2] - local_98.v[2]));
+              if (fVar9 <= fVar10) {
+                fVar8 = fVar8 + (fVar10 - fVar9);
               }
             }
           }
         }
-        psVar8 = Sentient_NextSentient(psVar8,(bitarray<224> *)local_78);
-      } while (psVar8 != (sentient_s *)0x0);
+        otherSentient = Sentient_NextSentient(otherSentient,(bitarray<224> *)local_78);
+      } while (otherSentient != (sentient_s *)0x0);
     }
-    fVar13 = 1000.0;
-    fVar11 = I_fclamp(fVar11,0.0,1000.0);
-    auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar13 - fVar11) * 0.1 + 0.5)),1);
-    return (int)auVar2._0_4_;
+    fVar10 = 1000.0;
+    fVar8 = I_fclamp(fVar8,0.0,1000.0);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar10 - fVar8) * 0.1 + 0.5)),1);
+    return (int)auVar1._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x794,
@@ -3054,7 +3051,7 @@ int __cdecl Bot_Score_Factor_AwayFromAlliedPlayers(pathnode_t *param_1,short par
 
 // 14163C5A0  Bot_Score_Factor_ExposedToSky  (server_mp/sv_bot_scoring.cpp:1987)
 
-int __cdecl Bot_Score_Factor_ExposedToSky(pathnode_t *param_1)
+int __cdecl Bot_Score_Factor_ExposedToSky(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
@@ -3066,19 +3063,18 @@ int __cdecl Bot_Score_Factor_ExposedToSky(pathnode_t *param_1)
   longlong lVar7;
   
   iVar5 = 0;
-  bVar3 = Path_IsExposedSky(param_1);
-  sVar4 = (param_1->dynamic).wLinkCount;
+  bVar3 = Path_IsExposedSky(node);
+  sVar4 = (node->dynamic).wLinkCount;
   uVar6 = (uint)bVar3;
   if (0 < sVar4) {
     lVar7 = 0;
     do {
       bVar3 = Path_IsNodeIndexExposedSky
-                        ((uint)*(ushort *)
-                                (((param_1->constant).Links)->ubBadPlaceCount + lVar7 + -5));
+                        ((uint)*(ushort *)(((node->constant).Links)->ubBadPlaceCount + lVar7 + -5));
       if (bVar3) {
         uVar6 = uVar6 + 1;
       }
-      sVar4 = (param_1->dynamic).wLinkCount;
+      sVar4 = (node->dynamic).wLinkCount;
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 0xc;
     } while (iVar5 < sVar4);
@@ -3095,41 +3091,41 @@ int __cdecl Bot_Score_Factor_ExposedToSky(pathnode_t *param_1)
 
 int __cdecl
 Bot_Score_Factor_AwayFromCenterPointHelper
-          (pathnode_t *param_1,bot_score_parms_s *param_2,int param_3,float param_4)
+          (pathnode_t *node,bot_score_parms_s *parms,int index,float weight)
 
 {
-  short sVar1;
-  bot_score_type_t bVar2;
-  int iVar3;
+  short entityNum;
+  bot_score_type_t type;
+  int iVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7ea,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7eb,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (param_3 < 0) {
+  if (index < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7ec,
                        ASSERT_TYPE_ASSERT,"( index ) >= ( 0 )","index >= 0\n\t%i, %i");
   }
-  if (param_4 <= 0.0) {
+  if (weight <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7ed,
                        ASSERT_TYPE_ASSERT,"( weight ) > ( 0 )","weight > 0\n\t%g, %g");
   }
-  if ((param_2->flags & 0x40) != 0) {
-    param_4 = param_4 * 3.0;
+  if ((parms->flags & 0x40) != 0) {
+    weight = weight * 3.0;
   }
-  sVar1 = param_2->entityNum;
-  bVar2 = param_2->scoreType;
-  iVar3 = Bot_Score_Factor_AwayFromPoint(param_1,&param_2->vector1,1000);
-  iVar3 = BotScoreDebugFactor(param_3,param_4,iVar3,bVar2,sVar1);
-  return iVar3;
+  entityNum = parms->entityNum;
+  type = parms->scoreType;
+  iVar1 = Bot_Score_Factor_AwayFromPoint(node,&parms->vector1,1000);
+  iVar1 = BotScoreDebugFactor(index,weight,iVar1,type,entityNum);
+  return iVar1;
 }
 
 
@@ -3166,8 +3162,7 @@ Bot_Score_Factor_AwayFromCenterPointHelper
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Bot_Score_Factor_HideFromAerialEnemiesHelper
-          (pathnode_t *param_1,bot_score_parms_s *param_2,int param_3)
+Bot_Score_Factor_HideFromAerialEnemiesHelper(pathnode_t *node,bot_score_parms_s *parms,int index)
 
 {
   short sVar1;
@@ -3176,29 +3171,29 @@ Bot_Score_Factor_HideFromAerialEnemiesHelper
   int iVar4;
   int iVar5;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7fe,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
   iVar4 = 0;
-  if (param_3 < 0) {
+  if (index < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x800,
                        ASSERT_TYPE_ASSERT,"( index ) >= ( 0 )","index >= 0\n\t%i, %i");
   }
-  if ((param_2->flags & 0x80) == 0) {
+  if ((parms->flags & 0x80) == 0) {
     return iVar4;
   }
-  if (param_2->integer2 != 0x7ff) {
-    bVar3 = Path_IsExposedSky(param_1);
+  if (parms->integer2 != 0x7ff) {
+    bVar3 = Path_IsExposedSky(node);
     if (bVar3) {
-      if ((uint)level.num_entities <= (uint)param_2->integer2) {
+      if ((uint)level.num_entities <= (uint)parms->integer2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x813,ASSERT_TYPE_ASSERT,
@@ -3206,25 +3201,25 @@ Bot_Score_Factor_HideFromAerialEnemiesHelper
                            "parms->integer2 doesn\'t index level.num_entities\n\t%i not in [0, %i)")
         ;
       }
-      if (level.gentities + param_2->integer2 == (gentity_s *)0x0) {
+      if (level.gentities + parms->integer2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x815,ASSERT_TYPE_ASSERT,"( aerialEntity )","%s");
       }
-      sVar1 = param_2->entityNum;
-      bVar2 = param_2->scoreType;
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
       iVar4 = Bot_Score_Factor_StandingCoverFacingPoint
-                        (param_1,&level.gentities[param_2->integer2].r.currentOrigin);
-      iVar4 = BotScoreDebugFactor(param_3,4.0,iVar4,bVar2,sVar1);
+                        (node,&level.gentities[parms->integer2].r.currentOrigin);
+      iVar4 = BotScoreDebugFactor(index,4.0,iVar4,bVar2,sVar1);
     }
     else {
       iVar4 = 400;
     }
   }
-  if (param_2->integer3 != 0x7ff) {
-    bVar3 = Path_IsExposedSky(param_1);
+  if (parms->integer3 != 0x7ff) {
+    bVar3 = Path_IsExposedSky(node);
     if (bVar3) {
-      if ((uint)level.num_entities <= (uint)param_2->integer2) {
+      if ((uint)level.num_entities <= (uint)parms->integer2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x823,ASSERT_TYPE_ASSERT,
@@ -3232,16 +3227,16 @@ Bot_Score_Factor_HideFromAerialEnemiesHelper
                            "parms->integer2 doesn\'t index level.num_entities\n\t%i not in [0, %i)")
         ;
       }
-      if (level.gentities + param_2->integer3 == (gentity_s *)0x0) {
+      if (level.gentities + parms->integer3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x825,ASSERT_TYPE_ASSERT,"( aerialEntity )","%s");
       }
-      sVar1 = param_2->entityNum;
-      bVar2 = param_2->scoreType;
+      sVar1 = parms->entityNum;
+      bVar2 = parms->scoreType;
       iVar5 = Bot_Score_Factor_StandingCoverFacingPoint
-                        (param_1,&level.gentities[param_2->integer3].r.currentOrigin);
-      iVar5 = BotScoreDebugFactor(param_3 + 1,4.0,iVar5,bVar2,sVar1);
+                        (node,&level.gentities[parms->integer3].r.currentOrigin);
+      iVar5 = BotScoreDebugFactor(index + 1,4.0,iVar5,bVar2,sVar1);
       iVar4 = iVar5 + iVar4;
     }
     else {
@@ -3286,37 +3281,37 @@ Bot_Score_Factor_HideFromAerialEnemiesHelper
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Bot_Score_NodeIsCurrentlyOccupied(pathnode_t *param_1,short param_2,bot_score_parms_s *param_3)
+Bot_Score_NodeIsCurrentlyOccupied(pathnode_t *node,short botEntityNum,bot_score_parms_s *parms)
 
 {
   bool bVar1;
   int iVar2;
   bot_data_t *pbVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x835,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (param_3 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x836,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((param_3->flags & 1) == 0) {
-    if ((uint)level.num_entities <= (uint)(int)param_2) {
+  if ((parms->flags & 1) == 0) {
+    if ((uint)level.num_entities <= (uint)(int)botEntityNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x83e
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( botEntityNum ) < (unsigned)( level.num_entities )",
                          "botEntityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
     }
-    pbVar3 = Bot_GetEntityData(level.gentities + param_2);
+    pbVar3 = Bot_GetEntityData(level.gentities + botEntityNum);
     if (pbVar3 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x840
@@ -3333,15 +3328,15 @@ Bot_Score_NodeIsCurrentlyOccupied(pathnode_t *param_1,short param_2,bot_score_pa
                          ,ASSERT_TYPE_ASSERT,"( botData->botInfo.ent->sentient )","%s");
     }
     bVar1 = Path_NodeUnclaimedByOther
-                      (param_1,*(sentient_s **)((pbVar3->field1_0x8).botInfo._padding_ + 0x158));
+                      (node,*(sentient_s **)((pbVar3->field1_0x8).botInfo._padding_ + 0x158));
     if (!bVar1) {
       return 1;
     }
-    pathnode_t::GetPos(param_1,&local_38);
+    pathnode_t::GetPos(node,&local_38);
     iVar2 = EntHandle::isDefined((EntHandle *)((pbVar3->field1_0x8).botInfo._padding_ + 0x148));
     if (iVar2 != 0) {
-      pgVar4 = EntHandle::ent((EntHandle *)((pbVar3->field1_0x8).botInfo._padding_ + 0x148));
-      iVar2 = Bot_EntityOccupiesLocation(pgVar4,&local_38,1.0);
+      ent = EntHandle::ent((EntHandle *)((pbVar3->field1_0x8).botInfo._padding_ + 0x148));
+      iVar2 = Bot_EntityOccupiesLocation(ent,&local_38,1.0);
       if (iVar2 != 0) {
         return 1;
       }
@@ -3381,7 +3376,7 @@ Bot_Score_NodeIsCurrentlyOccupied(pathnode_t *param_1,short param_2,bot_score_pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Bot_Score_NodeWasRecentlyUsed(pathnode_t *param_1,bot_score_parms_s *param_2,float param_3)
+Bot_Score_NodeWasRecentlyUsed(pathnode_t *node,bot_score_parms_s *parms,float recentUseTime)
 
 {
   bool bVar1;
@@ -3390,8 +3385,8 @@ Bot_Score_NodeWasRecentlyUsed(pathnode_t *param_1,bot_score_parms_s *param_2,flo
   gentity_s *pgVar4;
   char *pcVar5;
   
-  pgVar4 = G_GetGEntity((int)param_2->entityNum);
-  if ((param_2->flags & 1) == 0) {
+  pgVar4 = G_GetGEntity((int)parms->entityNum);
+  if ((parms->flags & 1) == 0) {
     if ((pgVar4 == (gentity_s *)0x0) || (pgVar4->sentient == (sentient_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x85b
@@ -3422,8 +3417,8 @@ Bot_Score_NodeWasRecentlyUsed(pathnode_t *param_1,bot_score_parms_s *param_2,flo
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( nodeTeam ) < (unsigned)( (2) )",
                          "nodeTeam doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)");
     }
-    iVar2 = *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar3 * 4 + 3);
-    if ((0 < iVar2) && ((float)(level.time - iVar2) * 0.001 <= param_3)) {
+    iVar2 = *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar3 * 4 + 3);
+    if ((0 < iVar2) && ((float)(level.time - iVar2) * 0.001 <= recentUseTime)) {
       return 1;
     }
   }
@@ -3464,7 +3459,7 @@ Bot_Score_NodeWasRecentlyUsed(pathnode_t *param_1,bot_score_parms_s *param_2,flo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeIsDangerous(pathnode_t *param_1,short param_2,float param_3)
+int __cdecl Bot_Score_NodeIsDangerous(pathnode_t *node,short botEntityNum,float radius)
 
 {
   uint uVar1;
@@ -3473,9 +3468,9 @@ int __cdecl Bot_Score_NodeIsDangerous(pathnode_t *param_1,short param_2,float pa
   float fVar4;
   bool bVar5;
   int iVar6;
-  bot_data_t *pbVar7;
-  bot_mem_event_t *pbVar8;
-  float fVar9;
+  bot_data_t *botData;
+  bot_mem_event_t *pbVar7;
+  float fVar8;
   undefined1 auStackY_318 [32];
   bitarray<224> local_2c8;
   AIBotWrapper local_2a8;
@@ -3485,32 +3480,32 @@ int __cdecl Bot_Score_NodeIsDangerous(pathnode_t *param_1,short param_2,float pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_318;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x875,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  fVar9 = param_3 * param_3;
-  if ((uint)level.num_entities <= (uint)(int)param_2) {
+  fVar8 = radius * radius;
+  if ((uint)level.num_entities <= (uint)(int)botEntityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x87e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( botEntityNum ) < (unsigned)( level.num_entities )",
                        "botEntityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  pbVar7 = Bot_GetEntityData(level.gentities + param_2);
-  if (pbVar7 == (bot_data_t *)0x0) {
+  botData = Bot_GetEntityData(level.gentities + botEntityNum);
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x880,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  AIBotWrapper::AIBotWrapper(&local_2a8,pbVar7);
+  AIBotWrapper::AIBotWrapper(&local_2a8,botData);
   if (local_2a8.m_pAI == (AIBotInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x881,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  uVar1 = *(uint *)((pbVar7->field1_0x8).botInfo._padding_ + 0x10);
+  uVar1 = *(uint *)((botData->field1_0x8).botInfo._padding_ + 0x10);
   local_270[0] = 0;
   local_270[1] = 0;
   local_270[2] = 0;
@@ -3533,23 +3528,23 @@ int __cdecl Bot_Score_NodeIsDangerous(pathnode_t *param_1,short param_2,float pa
   local_2c8.array[4] = local_270[4];
   local_2c8.array[5] = local_270[5];
   bVar5 = AICommonInterface::BadPlace_IsNodeInAnyBadPlace
-                    ((AICommonInterface *)local_2a8.m_pAI,param_1,
-                     *(int *)((pbVar7->field1_0x8).botInfo._padding_ + 0x1a8),&local_2c8);
+                    ((AICommonInterface *)local_2a8.m_pAI,node,
+                     *(int *)((botData->field1_0x8).botInfo._padding_ + 0x1a8),&local_2c8);
   if (bVar5) {
 LAB_14163eda8:
     iVar6 = 1;
   }
   else {
     Bot_MemoryIterateInit(&local_238);
-    pbVar8 = Bot_MemoryIterate(pbVar7,level.time,level.time + -60000,&local_238);
-    while (pbVar8 != (bot_mem_event_t *)0x0) {
-      if ((pbVar8->type == BOT_MEM_DEATH) &&
-         (pathnode_t::GetPos(param_1,local_250),
-         fVar2 = (float)local_250[0]._0_4_ - (pbVar8->location2).v[0],
-         fVar3 = (float)local_250[0]._4_4_ - (pbVar8->location2).v[1],
-         fVar4 = (float)local_250[0]._8_4_ - (pbVar8->location2).v[2],
-         fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar9)) goto LAB_14163eda8;
-      pbVar8 = Bot_MemoryIterate(pbVar7,level.time,level.time + -60000,&local_238);
+    pbVar7 = Bot_MemoryIterate(botData,level.time,level.time + -60000,&local_238);
+    while (pbVar7 != (bot_mem_event_t *)0x0) {
+      if ((pbVar7->type == BOT_MEM_DEATH) &&
+         (pathnode_t::GetPos(node,local_250),
+         fVar2 = (float)local_250[0]._0_4_ - (pbVar7->location2).v[0],
+         fVar3 = (float)local_250[0]._4_4_ - (pbVar7->location2).v[1],
+         fVar4 = (float)local_250[0]._8_4_ - (pbVar7->location2).v[2],
+         fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar8)) goto LAB_14163eda8;
+      pbVar7 = Bot_MemoryIterate(botData,level.time,level.time + -60000,&local_238);
     }
     iVar6 = 0;
   }
@@ -3590,7 +3585,7 @@ LAB_14163eda8:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeIsNearAllySentient(pathnode_t *param_1,short param_2,float param_3)
+int __cdecl Bot_Score_NodeIsNearAllySentient(pathnode_t *node,short botEntityNum,float radius)
 
 {
   gentity_s *pgVar1;
@@ -3600,31 +3595,31 @@ int __cdecl Bot_Score_NodeIsNearAllySentient(pathnode_t *param_1,short param_2,f
   bool bVar5;
   int iVar6;
   bitarray<224> *pbVar7;
-  sentient_s *psVar8;
-  gentity_s *pgVar9;
-  float fVar10;
+  sentient_s *otherSentient;
+  gentity_s *pgVar8;
+  float fVar9;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   bitarray<224> local_58;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if ((uint)level.num_entities <= (uint)(int)param_2) {
+  if ((uint)level.num_entities <= (uint)(int)botEntityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x89d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( botEntityNum ) < (unsigned)( level.num_entities )",
                        "botEntityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  fVar10 = param_3 * param_3;
-  pgVar9 = level.gentities + param_2;
-  if (pgVar9 != (gentity_s *)0x0) {
-    if (pgVar9->sentient == (sentient_s *)0x0) {
+  fVar9 = radius * radius;
+  pgVar8 = level.gentities + botEntityNum;
+  if (pgVar8 != (gentity_s *)0x0) {
+    if (pgVar8->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8a8
                          ,ASSERT_TYPE_ASSERT,"( botEnt->sentient )","%s");
     }
-    pathnode_t::GetPos(param_1,&local_68);
+    pathnode_t::GetPos(node,&local_68);
     bVar5 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar5) {
       pbVar7 = Com_TeamsSP_GetAllTeamFlags();
@@ -3636,22 +3631,23 @@ int __cdecl Bot_Score_NodeIsNearAllySentient(pathnode_t *param_1,short param_2,f
     local_58.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
     local_58.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
     local_58.array[6] = pbVar7->array[6];
-    psVar8 = Sentient_FirstSentient(&local_58);
+    otherSentient = Sentient_FirstSentient(&local_58);
     while( true ) {
-      if (psVar8 == (sentient_s *)0x0) {
+      if (otherSentient == (sentient_s *)0x0) {
         return 0;
       }
-      if (psVar8->ent == (gentity_s *)0x0) break;
-      iVar6 = Bot_IsCharacterActive(psVar8->ent);
-      if ((((iVar6 != 0) && (iVar6 = AI_IsAlliedSentient(pgVar9->sentient,psVar8), iVar6 != 0)) &&
-          (psVar8 != pgVar9->sentient)) &&
-         (pgVar1 = psVar8->ent, fVar2 = local_68.v[0] - (pgVar1->r).currentOrigin.v[0],
+      if (otherSentient->ent == (gentity_s *)0x0) break;
+      iVar6 = Bot_IsCharacterActive(otherSentient->ent);
+      if ((((iVar6 != 0) &&
+           (iVar6 = AI_IsAlliedSentient(pgVar8->sentient,otherSentient), iVar6 != 0)) &&
+          (otherSentient != pgVar8->sentient)) &&
+         (pgVar1 = otherSentient->ent, fVar2 = local_68.v[0] - (pgVar1->r).currentOrigin.v[0],
          fVar3 = local_68.v[1] - (pgVar1->r).currentOrigin.v[1],
          fVar4 = local_68.v[2] - (pgVar1->r).currentOrigin.v[2],
-         fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar10)) {
+         fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar9)) {
         return 1;
       }
-      psVar8 = Sentient_NextSentient(psVar8,&local_58);
+      otherSentient = Sentient_NextSentient(otherSentient,&local_58);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8ae,
@@ -3699,29 +3695,28 @@ int __cdecl Bot_Score_NodeIsNearAllySentient(pathnode_t *param_1,short param_2,f
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl
-Bot_Score_NodeIgnoreTraversalIslandMismatch(pathnode_t *param_1,bot_score_parms_s *param_2)
+int __cdecl Bot_Score_NodeIgnoreTraversalIslandMismatch(pathnode_t *node,bot_score_parms_s *parms)
 
 {
   ushort uVar1;
-  sentient_s *psVar2;
-  int iVar3;
-  int iVar4;
-  pathnode_t *ppVar5;
+  sentient_s *pSelf;
+  int iVar2;
+  int zoneIndex;
+  pathnode_t *node_00;
   
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8c5,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if ((uint)level.num_entities <= (uint)(int)param_2->entityNum) {
+  if ((uint)level.num_entities <= (uint)(int)parms->entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8c6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->entityNum ) < (unsigned)( level.num_entities )",
                        "parms->entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
   }
-  uVar1 = param_2->entityNum;
+  uVar1 = parms->entityNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -3737,20 +3732,20 @@ Bot_Score_NodeIgnoreTraversalIslandMismatch(pathnode_t *param_1,bot_score_parms_
                          "%s");
     }
     if (g_entityIsInUse[(short)uVar1] != '\0') {
-      if (param_1 == (pathnode_t *)0x0) {
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0x8cb,ASSERT_TYPE_ASSERT,"( node )","%s");
       }
-      psVar2 = level.gentities[param_2->entityNum].sentient;
-      if (((psVar2 != (sentient_s *)0x0) && (psVar2->bNearestNodeValid != '\0')) &&
-         (ppVar5 = Sentient_NearestNode(psVar2), ppVar5 != (pathnode_t *)0x0)) {
-        iVar3 = Path_NodeZoneFromNode(param_1);
-        iVar4 = Path_NodeZoneFromNode(ppVar5);
-        if ((iVar3 == 0xff) ||
-           (((iVar4 != 0xff && (iVar3 != iVar4)) &&
-            ((iVar3 = Path_ZoneIsTraversalIsland(iVar3), iVar3 != 0 ||
-             (iVar3 = Path_ZoneIsTraversalIsland(iVar4), iVar3 != 0)))))) {
+      pSelf = level.gentities[parms->entityNum].sentient;
+      if (((pSelf != (sentient_s *)0x0) && (pSelf->bNearestNodeValid != '\0')) &&
+         (node_00 = Sentient_NearestNode(pSelf), node_00 != (pathnode_t *)0x0)) {
+        iVar2 = Path_NodeZoneFromNode(node);
+        zoneIndex = Path_NodeZoneFromNode(node_00);
+        if ((iVar2 == 0xff) ||
+           (((zoneIndex != 0xff && (iVar2 != zoneIndex)) &&
+            ((iVar2 = Path_ZoneIsTraversalIsland(iVar2), iVar2 != 0 ||
+             (iVar2 = Path_ZoneIsTraversalIsland(zoneIndex), iVar2 != 0)))))) {
           return 1;
         }
       }
@@ -3796,76 +3791,76 @@ Bot_Score_NodeIgnoreTraversalIslandMismatch(pathnode_t *param_1,bot_score_parms_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Score_NodeShouldIgnore(pathnode_t *param_1,short param_2,bot_score_parms_s *param_3)
+int __cdecl Bot_Score_NodeShouldIgnore(pathnode_t *node,short botEntityNum,bot_score_parms_s *parms)
 
 {
   pathlink_s *ppVar1;
   bool bVar2;
   bool bVar3;
-  ushort uVar4;
-  int iVar5;
-  ai_stance_e aVar6;
-  bot_data_t *pbVar7;
-  ai_stance_e aVar8;
-  longlong lVar9;
-  float fVar10;
+  ushort nodeIndex;
+  int iVar4;
+  ai_stance_e aVar5;
+  bot_data_t *pbVar6;
+  ai_stance_e aVar7;
+  longlong lVar8;
+  float fVar9;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8ef,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (param_3 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8f0,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  pbVar7 = Bot_GetEntityData(level.gentities + param_2);
-  if (pbVar7 == (bot_data_t *)0x0) {
+  pbVar6 = Bot_GetEntityData(level.gentities + botEntityNum);
+  if (pbVar6 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8f3,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
+  if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8f4,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.ent )","%s");
   }
-  if (*(longlong *)((pbVar7->field1_0x8).botInfo._padding_ + 0x158) == 0) {
+  if (*(longlong *)((pbVar6->field1_0x8).botInfo._padding_ + 0x158) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x8f5,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.ent->sentient )","%s");
   }
-  uVar4 = Path_ConvertNodeToIndex(param_1);
-  bVar2 = Path_IsNodeDisconnected(uVar4);
+  nodeIndex = Path_ConvertNodeToIndex(node);
+  bVar2 = Path_IsNodeDisconnected(nodeIndex);
   if (bVar2) {
     return 1;
   }
-  if ((param_1->constant).parent.index != 0) {
+  if ((node->constant).parent.index != 0) {
     return 1;
   }
-  iVar5 = Path_IsNodeTraversalOrOverlapsTraversal(param_1);
-  if ((iVar5 != 0) && ((param_3->flags & 0x100U) == 0)) {
+  iVar4 = Path_IsNodeTraversalOrOverlapsTraversal(node);
+  if ((iVar4 != 0) && ((parms->flags & 0x100U) == 0)) {
     return 1;
   }
-  iVar5 = Bot_Score_NodeIsCurrentlyOccupied(param_1,param_2,param_3);
-  if (iVar5 != 0) {
+  iVar4 = Bot_Score_NodeIsCurrentlyOccupied(node,botEntityNum,parms);
+  if (iVar4 != 0) {
     return 1;
   }
-  fVar10 = 100.0;
-  if ((param_3->flags & 4) != 0) {
-    bVar2 = Path_IsExposedSky(param_1);
-    iVar5 = 0;
+  fVar9 = 100.0;
+  if ((parms->flags & 4) != 0) {
+    bVar2 = Path_IsExposedSky(node);
+    iVar4 = 0;
     if (!bVar2) {
-      lVar9 = 0;
-      while (iVar5 < (param_1->dynamic).wLinkCount) {
-        ppVar1 = (param_1->constant).Links;
-        if (*(float *)(ppVar1->ubBadPlaceCount + lVar9 + -9) <= fVar10) {
+      lVar8 = 0;
+      while (iVar4 < (node->dynamic).wLinkCount) {
+        ppVar1 = (node->constant).Links;
+        if (*(float *)(ppVar1->ubBadPlaceCount + lVar8 + -9) <= fVar9) {
           bVar2 = Path_IsNodeIndexExposedSky
-                            ((uint)*(ushort *)(ppVar1->ubBadPlaceCount + lVar9 + -5));
+                            ((uint)*(ushort *)(ppVar1->ubBadPlaceCount + lVar8 + -5));
         }
-        iVar5 = iVar5 + 1;
-        lVar9 = lVar9 + 0xc;
+        iVar4 = iVar4 + 1;
+        lVar8 = lVar8 + 0xc;
         if (bVar2 != false) {
           return 1;
         }
@@ -3875,21 +3870,21 @@ int __cdecl Bot_Score_NodeShouldIgnore(pathnode_t *param_1,short param_2,bot_sco
       return 1;
     }
   }
-  if ((param_3->flags & 2) != 0) {
-    bVar3 = Path_IsExposedSky(param_1);
+  if ((parms->flags & 2) != 0) {
+    bVar3 = Path_IsExposedSky(node);
     bVar2 = !bVar3;
-    iVar5 = 0;
+    iVar4 = 0;
     if (bVar3) {
-      lVar9 = 0;
-      while (iVar5 < (param_1->dynamic).wLinkCount) {
-        ppVar1 = (param_1->constant).Links;
-        if (*(float *)(ppVar1->ubBadPlaceCount + lVar9 + -9) <= fVar10) {
+      lVar8 = 0;
+      while (iVar4 < (node->dynamic).wLinkCount) {
+        ppVar1 = (node->constant).Links;
+        if (*(float *)(ppVar1->ubBadPlaceCount + lVar8 + -9) <= fVar9) {
           bVar2 = Path_IsNodeIndexExposedSky
-                            ((uint)*(ushort *)(ppVar1->ubBadPlaceCount + lVar9 + -5));
+                            ((uint)*(ushort *)(ppVar1->ubBadPlaceCount + lVar8 + -5));
           bVar2 = !bVar2;
         }
-        iVar5 = iVar5 + 1;
-        lVar9 = lVar9 + 0xc;
+        iVar4 = iVar4 + 1;
+        lVar8 = lVar8 + 0xc;
         if (bVar2) {
           return 1;
         }
@@ -3899,26 +3894,26 @@ int __cdecl Bot_Score_NodeShouldIgnore(pathnode_t *param_1,short param_2,bot_sco
       return 1;
     }
   }
-  if ((param_3->flags & 0x200U) == 0) {
+  if ((parms->flags & 0x200U) == 0) {
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&((pbVar7->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x21);
-    aVar8 = STANCE_ANY;
+            TestFlagInternal(&((pbVar6->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x21);
+    aVar7 = STANCE_ANY;
     if (bVar2) {
-      aVar8 = STANCE_PRONE|STANCE_CROUCH;
+      aVar7 = STANCE_PRONE|STANCE_CROUCH;
     }
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&((pbVar7->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x23);
+            TestFlagInternal(&((pbVar6->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x23);
     if (bVar2) {
-      aVar8 = aVar8 & ~STANCE_PRONE;
+      aVar7 = aVar7 & ~STANCE_PRONE;
     }
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&((pbVar7->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x22);
+            TestFlagInternal(&((pbVar6->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,0x22);
     if (bVar2) {
-      aVar8 = aVar8 & ~STANCE_CROUCH;
+      aVar7 = aVar7 & ~STANCE_CROUCH;
     }
-    if (((aVar8 != STANCE_ANY) &&
-        (aVar6 = Path_AllowedStancesForNode(param_1), (aVar6 & STANCE_ANY) == STANCE_BAD)) &&
-       ((aVar8 & aVar6) == STANCE_BAD)) {
+    if (((aVar7 != STANCE_ANY) &&
+        (aVar5 = Path_AllowedStancesForNode(node), (aVar5 & STANCE_ANY) == STANCE_BAD)) &&
+       ((aVar7 & aVar5) == STANCE_BAD)) {
       return 1;
     }
   }
@@ -3928,51 +3923,50 @@ int __cdecl Bot_Score_NodeShouldIgnore(pathnode_t *param_1,short param_2,bot_sco
 
 // 141640780  Bot_Score_ScoreSet  (server_mp/sv_bot_scoring.cpp:2384)
 
-int __cdecl Bot_Score_ScoreSet(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+int __cdecl Bot_Score_ScoreSet(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
   _func___cdecl_int_int_bot_score_parms_s_ptr *p_Var1;
   int iVar2;
   longlong lVar3;
   
-  if (param_1 == (bot_score_item_s *)0x0) {
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x951,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_3 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x952,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (BOT_SCORE_NODE_EXPOSURE_VIS < param_3->scoreType) {
+  if (BOT_SCORE_NODE_EXPOSURE_VIS < parms->scoreType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x953,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->scoreType ) < (unsigned)( BOT_SCORE_TYPE_COUNT )",
                        "parms->scoreType doesn\'t index BOT_SCORE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3->scoreType != BOT_SCORE_NONE) {
-    if (BOT_SCORE_FUNCS[(int)param_3->scoreType].scoreFunc !=
+  if (parms->scoreType != BOT_SCORE_NONE) {
+    if (BOT_SCORE_FUNCS[(int)parms->scoreType].scoreFunc !=
         (_func___cdecl_int_int_bot_score_parms_s_ptr *)0x0) {
-      p_Var1 = BOT_SCORE_FUNCS[(int)param_3->scoreType].scoreFunc;
-      if (BOT_SCORE_FUNCS[(int)param_3->scoreType].prepFunc !=
+      p_Var1 = BOT_SCORE_FUNCS[(int)parms->scoreType].scoreFunc;
+      if (BOT_SCORE_FUNCS[(int)parms->scoreType].prepFunc !=
           (_func___cdecl_void_bot_score_item_s_ptr_int_bot_score_parms_s_ptr *)0x0) {
-        (*BOT_SCORE_FUNCS[(int)param_3->scoreType].prepFunc)(param_1,param_2,param_3);
+        (*BOT_SCORE_FUNCS[(int)parms->scoreType].prepFunc)(items,itemCount,parms);
       }
       lVar3 = 0;
       iVar2 = 0;
-      if (0 < param_2) {
+      if (0 < itemCount) {
         do {
-          iVar2 = (*p_Var1)(param_1[lVar3].object,param_3);
-          BotScoreDebugNode(iVar2,(ushort)param_1[lVar3].object,param_3->scoreType,
-                            param_3->entityNum);
-          param_1[lVar3].score = iVar2;
+          iVar2 = (*p_Var1)(items[lVar3].object,parms);
+          BotScoreDebugNode(iVar2,(ushort)items[lVar3].object,parms->scoreType,parms->entityNum);
+          items[lVar3].score = iVar2;
           lVar3 = lVar3 + 1;
-          iVar2 = param_2;
-        } while (lVar3 < param_2);
+          iVar2 = itemCount;
+        } while (lVar3 < itemCount);
       }
-      return (int)(iVar2 + -1 == param_2);
+      return (int)(iVar2 + -1 == itemCount);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x955,
@@ -3987,67 +3981,68 @@ int __cdecl Bot_Score_ScoreSet(bot_score_item_s *param_1,int param_2,bot_score_p
 
 // 1416409F0  Bot_Score_Sort  (server_mp/sv_bot_scoring.cpp:2419)
 
-void __cdecl Bot_Score_Sort(bot_score_item_s *param_1,int param_2)
+void __cdecl Bot_Score_Sort(bot_score_item_s *items,int itemCount)
 
 {
-  if (param_1 == (bot_score_item_s *)0x0) {
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x974,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_2 < 0) {
+  if (itemCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x975,
                        ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
   }
   std::
   _Sort_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-            (param_1,param_1 + param_2,(longlong)param_2,CompareBotScoreItemDecreasing);
+            (items,items + itemCount,(longlong)itemCount,CompareBotScoreItemDecreasing);
   return;
 }
 
 
 // 14163F770  Bot_Score_RndPick  (server_mp/sv_bot_scoring.cpp:2430)
 
-int __cdecl Bot_Score_RndPick(bot_score_item_s *param_1,int param_2)
+int __cdecl Bot_Score_RndPick(bot_score_item_s *items,int itemCount)
 
 {
   int iVar1;
   
-  if (param_1 == (bot_score_item_s *)0x0) {
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x97f,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_2 < 0) {
+  if (itemCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x980,
                        ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
   }
   iVar1 = G_rand();
-  return param_1[iVar1 % param_2].object;
+  return items[iVar1 % itemCount].object;
 }
 
 
 // 14163FA70  Bot_Score_RndPickSortedSingle  (server_mp/sv_bot_scoring.cpp:2441)
 
-int __cdecl Bot_Score_RndPickSortedSingle(bot_score_item_s *param_1,int param_2)
+int __cdecl Bot_Score_RndPickSortedSingle(bot_score_item_s *items,int itemCount)
 
 {
   int iVar1;
   
-  if (param_1 == (bot_score_item_s *)0x0) {
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x98a,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_2 < 0) {
+  if (itemCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x98b,
                        ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
   }
   iVar1 = G_rand();
-  return param_1[(longlong)(param_2 - (int)SQRT((float)(iVar1 % (param_2 * param_2)))) + -1].object;
+  return items[(longlong)(itemCount - (int)SQRT((float)(iVar1 % (itemCount * itemCount)))) + -1].
+         object;
 }
 
 
@@ -4058,7 +4053,8 @@ int __cdecl Bot_Score_RndPickSortedSingle(bot_score_item_s *param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Bot_Score_RndPickSortedMultiple(bot_score_item_s *param_1,int param_2,int param_3,int *param_4)
+Bot_Score_RndPickSortedMultiple
+          (bot_score_item_s *items,int itemCount,int numToPick,int *nodesPicked)
 
 {
   int iVar1;
@@ -4078,38 +4074,38 @@ Bot_Score_RndPickSortedMultiple(bot_score_item_s *param_1,int param_2,int param_
   
   uStack_30 = 0x14163f856;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2068;
-  uVar5 = (ulonglong)param_2;
-  if (param_1 == (bot_score_item_s *)0x0) {
+  uVar5 = (ulonglong)itemCount;
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x996,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_2 < 0) {
+  if (itemCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x997,
                        ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
   }
-  if (param_3 < 1) {
+  if (numToPick < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x998,
                        ASSERT_TYPE_ASSERT,"( numToPick > 0 )","%s");
   }
-  if (param_2 < param_3) {
+  if (itemCount < numToPick) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x999,
                        ASSERT_TYPE_ASSERT,"( numToPick <= itemCount )","%s");
   }
-  memcpy(local_2038,param_1,uVar5 << 3);
-  if (0 < param_3) {
+  memcpy(local_2038,items,uVar5 << 3);
+  if (0 < numToPick) {
     lVar6 = 0;
     while( true ) {
       iVar1 = G_rand();
       iVar4 = (int)uVar5;
       iVar1 = (int)SQRT((float)(iVar1 % (iVar4 * iVar4)));
       lVar7 = (longlong)(iVar4 - iVar1) + -1;
-      param_4[lVar6] = local_2038[lVar7 * 2];
+      nodesPicked[lVar6] = local_2038[lVar7 * 2];
       lVar6 = lVar6 + 1;
-      if (param_3 <= lVar6) break;
+      if (numToPick <= lVar6) break;
       uVar3 = iVar4 - 1;
       if (lVar7 < (int)uVar3) {
         puVar8 = auStack_2030 + lVar7;
@@ -4130,88 +4126,88 @@ Bot_Score_RndPickSortedMultiple(bot_score_item_s *param_1,int param_2,int param_
 
 // 141640AD0  Bot_Score_SortTop  (server_mp/sv_bot_scoring.cpp:2489)
 
-void __cdecl Bot_Score_SortTop(bot_score_item_s *param_1,int param_2,int param_3)
+void __cdecl Bot_Score_SortTop(bot_score_item_s *items,int itemCount,int topRange)
 
 {
   bot_score_item_s bVar1;
   int iVar2;
   int iVar3;
   bot_score_item_s *pbVar4;
+  int itemCount_00;
   int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
-  int *piVar10;
+  int *piVar9;
   
-  if (param_1 == (bot_score_item_s *)0x0) {
+  if (items == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9ba,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  if (param_2 < 0) {
+  if (itemCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9bb,
                        ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
   }
-  if (param_3 < 0) {
+  if (topRange < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9bc,
                        ASSERT_TYPE_ASSERT,"( topRange >= 0 )","%s");
   }
-  if (param_2 < param_3) {
+  if (itemCount < topRange) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9bd,
                        ASSERT_TYPE_ASSERT,"( topRange <= itemCount )","%s");
   }
-  iVar9 = 0x7fffffff;
-  iVar7 = -1;
-  iVar5 = param_2;
-  if ((param_3 <=
-       param_2 / 3 + (param_2 >> 0x1f) +
-       (int)(((longlong)param_2 / 3 + ((longlong)param_2 >> 0x3f) & 0xffffffffU) >> 0x1f)) &&
-     (iVar6 = 0, pbVar4 = param_1, iVar5 = param_3, 0 < param_2)) {
+  iVar8 = 0x7fffffff;
+  iVar6 = -1;
+  itemCount_00 = itemCount;
+  if ((topRange <=
+       itemCount / 3 + (itemCount >> 0x1f) +
+       (int)(((longlong)itemCount / 3 + ((longlong)itemCount >> 0x3f) & 0xffffffffU) >> 0x1f)) &&
+     (iVar5 = 0, pbVar4 = items, itemCount_00 = topRange, 0 < itemCount)) {
     do {
-      iVar8 = iVar7;
-      iVar3 = iVar9;
-      if (iVar6 < param_3) {
-        iVar8 = iVar6;
+      iVar7 = iVar6;
+      iVar3 = iVar8;
+      if (iVar5 < topRange) {
+        iVar7 = iVar5;
         iVar3 = pbVar4->score;
-        if (iVar9 <= pbVar4->score) {
-          iVar8 = iVar7;
-          iVar3 = iVar9;
+        if (iVar8 <= pbVar4->score) {
+          iVar7 = iVar6;
+          iVar3 = iVar8;
         }
       }
-      else if ((-1 < iVar7) && (iVar9 < pbVar4->score)) {
-        iVar9 = 0;
-        iVar8 = -1;
-        bVar1 = param_1[iVar7];
-        param_1[iVar7] = *pbVar4;
+      else if ((-1 < iVar6) && (iVar8 < pbVar4->score)) {
+        iVar8 = 0;
+        iVar7 = -1;
+        bVar1 = items[iVar6];
+        items[iVar6] = *pbVar4;
         iVar3 = 0x7fffffff;
         *pbVar4 = bVar1;
-        if (0 < param_3) {
-          piVar10 = &param_1->score;
+        if (0 < topRange) {
+          piVar9 = &items->score;
           do {
-            iVar7 = *piVar10;
-            piVar10 = piVar10 + 2;
-            iVar2 = iVar9;
-            if (iVar3 <= iVar7) {
-              iVar2 = iVar8;
-              iVar7 = iVar3;
+            iVar6 = *piVar9;
+            piVar9 = piVar9 + 2;
+            iVar2 = iVar8;
+            if (iVar3 <= iVar6) {
+              iVar2 = iVar7;
+              iVar6 = iVar3;
             }
-            iVar3 = iVar7;
-            iVar8 = iVar2;
-            iVar9 = iVar9 + 1;
-          } while (iVar9 < param_3);
+            iVar3 = iVar6;
+            iVar7 = iVar2;
+            iVar8 = iVar8 + 1;
+          } while (iVar8 < topRange);
         }
       }
-      iVar9 = iVar3;
-      iVar7 = iVar8;
-      iVar6 = iVar6 + 1;
+      iVar8 = iVar3;
+      iVar6 = iVar7;
+      iVar5 = iVar5 + 1;
       pbVar4 = pbVar4 + 1;
-    } while (iVar6 < param_2);
+    } while (iVar5 < itemCount);
   }
-  Bot_Score_Sort(param_1,iVar5);
+  Bot_Score_Sort(items,itemCount_00);
   return;
 }
 
@@ -4225,37 +4221,37 @@ void __cdecl Bot_Score_SortTop(bot_score_item_s *param_1,int param_2,int param_3
 
 void __cdecl
 Bot_Score_ScoreNodesInitParms
-          (bot_data_t *param_1,bot_score_parms_s *param_2,bot_score_type_t param_3)
+          (bot_data_t *botData,bot_score_parms_s *parms,bot_score_type_t scoreType)
 
 {
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9fd,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if (param_2 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9fe,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (BOT_SCORE_NODE_EXPOSURE_VIS < param_3) {
+  if (BOT_SCORE_NODE_EXPOSURE_VIS < scoreType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x9ff,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( scoreType ) < (unsigned)( BOT_SCORE_TYPE_COUNT )",
                        "scoreType doesn\'t index BOT_SCORE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  param_2->entityNum = 0;
-  *(undefined2 *)&param_2->field_0x2 = 0;
-  param_2->scoreType = BOT_SCORE_NONE;
-  param_2->integer1 = 0;
-  param_2->integer2 = 0;
-  *(undefined8 *)&param_2->integer3 = 0;
-  *(undefined8 *)((longlong)&param_2->vector1 + 4) = 0;
-  *(undefined8 *)&param_2->vector2 = 0;
-  *(undefined8 *)((longlong)&param_2->vector2 + 8) = 0;
-  param_2->entityNum = **(short **)&param_1->field1_0x8;
-  param_2->scoreType = param_3;
+  parms->entityNum = 0;
+  *(undefined2 *)&parms->field_0x2 = 0;
+  parms->scoreType = BOT_SCORE_NONE;
+  parms->integer1 = 0;
+  parms->integer2 = 0;
+  *(undefined8 *)&parms->integer3 = 0;
+  *(undefined8 *)((longlong)&parms->vector1 + 4) = 0;
+  *(undefined8 *)&parms->vector2 = 0;
+  *(undefined8 *)((longlong)&parms->vector2 + 8) = 0;
+  parms->entityNum = **(short **)&botData->field1_0x8;
+  parms->scoreType = scoreType;
   return;
 }
 
@@ -4272,80 +4268,80 @@ Bot_Score_ScoreNodesInitParms
 
 int __cdecl
 Bot_Score_ScoreNodesPick
-          (bot_data_t *param_1,bot_score_item_s *param_2,int param_3,int param_4,
-          bot_score_parms_s *param_5,int param_6,int *param_7)
+          (bot_data_t *botData,bot_score_item_s *objects,int objectsCount,int selectCount,
+          bot_score_parms_s *parms,int nodesToPick,int *nodesPicked)
 
 {
-  bot_debug_score_t *pbVar1;
-  bot_debug_score_t *pbVar2;
-  undefined8 uVar3;
-  undefined8 uVar4;
-  undefined2 uVar5;
-  bot_score_type_t bVar6;
-  dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  int iVar9;
-  int iVar10;
-  int *piVar11;
+  bot_debug_score_t *_First;
+  bot_debug_score_t *_Last;
+  undefined8 uVar1;
+  undefined8 uVar2;
+  undefined2 uVar3;
+  bot_score_type_t bVar4;
+  dvar_t *pdVar5;
+  dvar_t *pdVar6;
+  int iVar7;
+  int iVar8;
+  int *piVar9;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa0c,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if (param_2 == (bot_score_item_s *)0x0) {
+  if (objects == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa0d,
                        ASSERT_TYPE_ASSERT,"( objects )","%s");
   }
-  if (param_3 < 1) {
+  if (objectsCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa0e,
                        ASSERT_TYPE_ASSERT,"( objectsCount > 0 )","%s");
   }
-  if (param_4 < 1) {
+  if (selectCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa0f,
                        ASSERT_TYPE_ASSERT,"( selectCount > 0 )","%s");
   }
-  if (param_3 < param_4) {
+  if (objectsCount < selectCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa10,
                        ASSERT_TYPE_ASSERT,"( selectCount <= objectsCount )","%s");
   }
-  if (param_6 < 1) {
+  if (nodesToPick < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa11,
                        ASSERT_TYPE_ASSERT,"( nodesToPick > 0 )","%s");
   }
-  if (param_3 < param_6) {
+  if (objectsCount < nodesToPick) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa12,
                        ASSERT_TYPE_ASSERT,"( nodesToPick <= objectsCount )","%s");
   }
-  if (param_4 < param_6) {
+  if (selectCount < nodesToPick) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa13,
                        ASSERT_TYPE_ASSERT,"( nodesToPick <= selectCount )","%s");
   }
-  (param_1->botDebugData).debugScoresSaving = 0;
-  pdVar7 = DVARINT_bot_ScoreType;
+  (botData->botDebugData).debugScoresSaving = 0;
+  pdVar5 = DVARINT_bot_ScoreType;
   if (DVARINT_bot_ScoreType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreType);
-  pdVar8 = DVARINT_bot_ScoreClient;
-  if ((pdVar7->current).integer == param_5->scoreType) {
+  pdVar6 = DVARINT_bot_ScoreClient;
+  if ((pdVar5->current).integer == parms->scoreType) {
     if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-    pdVar7 = DVARINT_bot_ScoreClient;
-    if ((pdVar8->current).integer != -1) {
+    pdVar5 = DVARINT_bot_ScoreClient;
+    if ((pdVar6->current).integer != -1) {
       if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4353,88 +4349,89 @@ Bot_Score_ScoreNodesPick
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-      if ((pdVar7->current).integer != (int)**(short **)&param_1->field1_0x8) goto LAB_141640084;
+      if ((pdVar5->current).integer != (int)**(short **)&botData->field1_0x8) goto LAB_141640084;
     }
-    pdVar7 = DVARBOOL_bot_ScoreHold;
+    pdVar5 = DVARBOOL_bot_ScoreHold;
     if (DVARBOOL_bot_ScoreHold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bot_ScoreHold);
-    if (((pdVar7->current).enabled == false) || ((param_1->botDebugData).debugScoresCount < 1)) {
-      (param_1->botDebugData).debugScoresSaving = 1;
-      (param_1->botDebugData).debugScoresCount = 0;
-      (param_1->botDebugData).debugScoresPicked = -1;
-      memset((param_1->botDebugData).debugScores,0,0x12000);
-      uVar5 = *(undefined2 *)&param_5->field_0x2;
-      bVar6 = param_5->scoreType;
-      iVar10 = param_5->integer1;
-      iVar9 = param_5->integer2;
-      uVar3 = *(undefined8 *)&param_5->integer3;
-      uVar4 = *(undefined8 *)((longlong)&param_5->vector1 + 4);
-      (param_1->botDebugData).debugScoresParms.entityNum = param_5->entityNum;
-      *(undefined2 *)&(param_1->botDebugData).debugScoresParms.field_0x2 = uVar5;
-      (param_1->botDebugData).debugScoresParms.scoreType = bVar6;
-      (param_1->botDebugData).debugScoresParms.integer1 = iVar10;
-      (param_1->botDebugData).debugScoresParms.integer2 = iVar9;
-      *(undefined8 *)&(param_1->botDebugData).debugScoresParms.integer3 = uVar3;
-      *(undefined8 *)((longlong)&(param_1->botDebugData).debugScoresParms.vector1 + 4) = uVar4;
-      uVar3 = *(undefined8 *)((longlong)&param_5->vector2 + 8);
-      *(undefined8 *)&(param_1->botDebugData).debugScoresParms.vector2 =
-           *(undefined8 *)&param_5->vector2;
-      *(undefined8 *)((longlong)&(param_1->botDebugData).debugScoresParms.vector2 + 8) = uVar3;
+    if (((pdVar5->current).enabled == false) || ((botData->botDebugData).debugScoresCount < 1)) {
+      (botData->botDebugData).debugScoresSaving = 1;
+      (botData->botDebugData).debugScoresCount = 0;
+      (botData->botDebugData).debugScoresPicked = -1;
+      memset((botData->botDebugData).debugScores,0,0x12000);
+      uVar3 = *(undefined2 *)&parms->field_0x2;
+      bVar4 = parms->scoreType;
+      iVar8 = parms->integer1;
+      iVar7 = parms->integer2;
+      uVar1 = *(undefined8 *)&parms->integer3;
+      uVar2 = *(undefined8 *)((longlong)&parms->vector1 + 4);
+      (botData->botDebugData).debugScoresParms.entityNum = parms->entityNum;
+      *(undefined2 *)&(botData->botDebugData).debugScoresParms.field_0x2 = uVar3;
+      (botData->botDebugData).debugScoresParms.scoreType = bVar4;
+      (botData->botDebugData).debugScoresParms.integer1 = iVar8;
+      (botData->botDebugData).debugScoresParms.integer2 = iVar7;
+      *(undefined8 *)&(botData->botDebugData).debugScoresParms.integer3 = uVar1;
+      *(undefined8 *)((longlong)&(botData->botDebugData).debugScoresParms.vector1 + 4) = uVar2;
+      uVar1 = *(undefined8 *)((longlong)&parms->vector2 + 8);
+      *(undefined8 *)&(botData->botDebugData).debugScoresParms.vector2 =
+           *(undefined8 *)&parms->vector2;
+      *(undefined8 *)((longlong)&(botData->botDebugData).debugScoresParms.vector2 + 8) = uVar1;
     }
   }
 LAB_141640084:
-  Bot_Score_ScoreSet(param_2,param_3,param_5);
-  Bot_Score_SortTop(param_2,param_3,param_4);
-  iVar10 = param_4 + -1;
-  if (-1 < iVar10) {
-    piVar11 = &param_2[iVar10].score;
+  Bot_Score_ScoreSet(objects,objectsCount,parms);
+  Bot_Score_SortTop(objects,objectsCount,selectCount);
+  iVar8 = selectCount + -1;
+  if (-1 < iVar8) {
+    piVar9 = &objects[iVar8].score;
     do {
-      iVar9 = iVar10;
-      if (0 < *piVar11) break;
-      piVar11 = piVar11 + -2;
-      iVar10 = iVar9 + -1;
-      param_4 = iVar9;
-    } while (-1 < iVar9 + -1);
+      iVar7 = iVar8;
+      if (0 < *piVar9) break;
+      piVar9 = piVar9 + -2;
+      iVar8 = iVar7 + -1;
+      selectCount = iVar7;
+    } while (-1 < iVar7 + -1);
   }
-  iVar10 = param_4;
-  if (param_6 < param_4) {
-    iVar10 = param_6;
+  iVar8 = selectCount;
+  if (nodesToPick < selectCount) {
+    iVar8 = nodesToPick;
   }
-  if (iVar10 == 1) {
-    if (param_2 == (bot_score_item_s *)0x0) {
+  if (iVar8 == 1) {
+    if (objects == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x98a
                          ,ASSERT_TYPE_ASSERT,"( items )","%s");
     }
-    if (param_4 < 0) {
+    if (selectCount < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0x98b
                          ,ASSERT_TYPE_ASSERT,"( itemCount >= 0 )","%s");
     }
-    iVar9 = G_rand();
-    *param_7 = param_2[(longlong)(param_4 - (int)SQRT((float)(iVar9 % (param_4 * param_4)))) + -1].
-               object;
+    iVar7 = G_rand();
+    *nodesPicked = objects[(longlong)
+                           (selectCount - (int)SQRT((float)(iVar7 % (selectCount * selectCount)))) +
+                           -1].object;
   }
-  else if (1 < iVar10) {
-    Bot_Score_RndPickSortedMultiple(param_2,param_4,iVar10,param_7);
+  else if (1 < iVar8) {
+    Bot_Score_RndPickSortedMultiple(objects,selectCount,iVar8,nodesPicked);
   }
-  if ((param_1->botDebugData).debugScoresSaving != 0) {
-    if (0 < param_3) {
-      pbVar2 = (param_1->botDebugData).debugScores + param_3;
-      pbVar1 = (param_1->botDebugData).debugScores;
+  if ((botData->botDebugData).debugScoresSaving != 0) {
+    if (0 < objectsCount) {
+      _Last = (botData->botDebugData).debugScores + objectsCount;
+      _First = (botData->botDebugData).debugScores;
       std::
       _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                (pbVar1,pbVar2,((longlong)pbVar2 - (longlong)pbVar1) / 0x48,
+                (_First,_Last,((longlong)_Last - (longlong)_First) / 0x48,
                  CompareBotDebugScoreDecreasing);
     }
-    (param_1->botDebugData).debugScoresPicked = *param_7;
-    (param_1->botDebugData).debugScoresSelectCount = param_4;
+    (botData->botDebugData).debugScoresPicked = *nodesPicked;
+    (botData->botDebugData).debugScoresSelectCount = selectCount;
   }
-  return iVar10;
+  return iVar8;
 }
 
 
@@ -4450,56 +4447,56 @@ LAB_141640084:
 
 int __cdecl
 Bot_Score_ScoreNodesSort
-          (bot_data_t *param_1,bot_score_item_s *param_2,int param_3,bot_score_parms_s *param_4,
-          int *param_5)
+          (bot_data_t *botData,bot_score_item_s *objects,int objectsCount,bot_score_parms_s *parms,
+          int *nodesPicked)
 
 {
-  bot_debug_score_t *pbVar1;
-  bot_debug_score_t *pbVar2;
-  undefined8 uVar3;
-  undefined8 uVar4;
-  undefined2 uVar5;
-  bot_score_type_t bVar6;
-  int iVar7;
-  int iVar8;
-  dvar_t *pdVar9;
-  dvar_t *pdVar10;
-  longlong lVar11;
+  bot_debug_score_t *_First;
+  bot_debug_score_t *_Last;
+  undefined8 uVar1;
+  undefined8 uVar2;
+  undefined2 uVar3;
+  bot_score_type_t bVar4;
+  int iVar5;
+  int iVar6;
+  dvar_t *pdVar7;
+  dvar_t *pdVar8;
+  longlong lVar9;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa5a,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if (param_2 == (bot_score_item_s *)0x0) {
+  if (objects == (bot_score_item_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa5b,
                        ASSERT_TYPE_ASSERT,"( objects )","%s");
   }
-  if (param_3 < 1) {
+  if (objectsCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa5c,
                        ASSERT_TYPE_ASSERT,"( objectsCount > 0 )","%s");
   }
-  lVar11 = 0;
-  (param_1->botDebugData).debugScoresSaving = 0;
-  pdVar9 = DVARINT_bot_ScoreType;
+  lVar9 = 0;
+  (botData->botDebugData).debugScoresSaving = 0;
+  pdVar7 = DVARINT_bot_ScoreType;
   if (DVARINT_bot_ScoreType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreType);
-  pdVar10 = DVARINT_bot_ScoreClient;
-  if ((pdVar9->current).integer == param_4->scoreType) {
+  pdVar8 = DVARINT_bot_ScoreClient;
+  if ((pdVar7->current).integer == parms->scoreType) {
     if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-    pdVar9 = DVARINT_bot_ScoreClient;
-    if ((pdVar10->current).integer != -1) {
+    pdVar7 = DVARINT_bot_ScoreClient;
+    if ((pdVar8->current).integer != -1) {
       if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4507,70 +4504,70 @@ Bot_Score_ScoreNodesSort
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-      if ((pdVar9->current).integer != (int)**(short **)&param_1->field1_0x8) goto LAB_1416405ec;
+      if ((pdVar7->current).integer != (int)**(short **)&botData->field1_0x8) goto LAB_1416405ec;
     }
-    pdVar9 = DVARBOOL_bot_ScoreHold;
+    pdVar7 = DVARBOOL_bot_ScoreHold;
     if (DVARBOOL_bot_ScoreHold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bot_ScoreHold);
-    if (((pdVar9->current).enabled == false) || ((param_1->botDebugData).debugScoresCount < 1)) {
-      (param_1->botDebugData).debugScoresSaving = 1;
-      (param_1->botDebugData).debugScoresCount = 0;
-      (param_1->botDebugData).debugScoresPicked = -1;
-      memset((param_1->botDebugData).debugScores,0,0x12000);
-      uVar5 = *(undefined2 *)&param_4->field_0x2;
-      bVar6 = param_4->scoreType;
-      iVar7 = param_4->integer1;
-      iVar8 = param_4->integer2;
-      uVar3 = *(undefined8 *)&param_4->integer3;
-      uVar4 = *(undefined8 *)((longlong)&param_4->vector1 + 4);
-      (param_1->botDebugData).debugScoresParms.entityNum = param_4->entityNum;
-      *(undefined2 *)&(param_1->botDebugData).debugScoresParms.field_0x2 = uVar5;
-      (param_1->botDebugData).debugScoresParms.scoreType = bVar6;
-      (param_1->botDebugData).debugScoresParms.integer1 = iVar7;
-      (param_1->botDebugData).debugScoresParms.integer2 = iVar8;
-      *(undefined8 *)&(param_1->botDebugData).debugScoresParms.integer3 = uVar3;
-      *(undefined8 *)((longlong)&(param_1->botDebugData).debugScoresParms.vector1 + 4) = uVar4;
-      uVar3 = *(undefined8 *)((longlong)&param_4->vector2 + 8);
-      *(undefined8 *)&(param_1->botDebugData).debugScoresParms.vector2 =
-           *(undefined8 *)&param_4->vector2;
-      *(undefined8 *)((longlong)&(param_1->botDebugData).debugScoresParms.vector2 + 8) = uVar3;
+    if (((pdVar7->current).enabled == false) || ((botData->botDebugData).debugScoresCount < 1)) {
+      (botData->botDebugData).debugScoresSaving = 1;
+      (botData->botDebugData).debugScoresCount = 0;
+      (botData->botDebugData).debugScoresPicked = -1;
+      memset((botData->botDebugData).debugScores,0,0x12000);
+      uVar3 = *(undefined2 *)&parms->field_0x2;
+      bVar4 = parms->scoreType;
+      iVar5 = parms->integer1;
+      iVar6 = parms->integer2;
+      uVar1 = *(undefined8 *)&parms->integer3;
+      uVar2 = *(undefined8 *)((longlong)&parms->vector1 + 4);
+      (botData->botDebugData).debugScoresParms.entityNum = parms->entityNum;
+      *(undefined2 *)&(botData->botDebugData).debugScoresParms.field_0x2 = uVar3;
+      (botData->botDebugData).debugScoresParms.scoreType = bVar4;
+      (botData->botDebugData).debugScoresParms.integer1 = iVar5;
+      (botData->botDebugData).debugScoresParms.integer2 = iVar6;
+      *(undefined8 *)&(botData->botDebugData).debugScoresParms.integer3 = uVar1;
+      *(undefined8 *)((longlong)&(botData->botDebugData).debugScoresParms.vector1 + 4) = uVar2;
+      uVar1 = *(undefined8 *)((longlong)&parms->vector2 + 8);
+      *(undefined8 *)&(botData->botDebugData).debugScoresParms.vector2 =
+           *(undefined8 *)&parms->vector2;
+      *(undefined8 *)((longlong)&(botData->botDebugData).debugScoresParms.vector2 + 8) = uVar1;
     }
   }
 LAB_1416405ec:
-  Bot_Score_ScoreSet(param_2,param_3,param_4);
-  Bot_Score_Sort(param_2,param_3);
-  if (0 < param_3) {
+  Bot_Score_ScoreSet(objects,objectsCount,parms);
+  Bot_Score_Sort(objects,objectsCount);
+  if (0 < objectsCount) {
     do {
-      param_5[lVar11] = param_2[lVar11].object;
-      lVar11 = lVar11 + 1;
-    } while (lVar11 < param_3);
+      nodesPicked[lVar9] = objects[lVar9].object;
+      lVar9 = lVar9 + 1;
+    } while (lVar9 < objectsCount);
   }
-  if ((param_1->botDebugData).debugScoresSaving != 0) {
-    if (0 < param_3) {
-      pbVar2 = (param_1->botDebugData).debugScores + param_3;
-      pbVar1 = (param_1->botDebugData).debugScores;
+  if ((botData->botDebugData).debugScoresSaving != 0) {
+    if (0 < objectsCount) {
+      _Last = (botData->botDebugData).debugScores + objectsCount;
+      _First = (botData->botDebugData).debugScores;
       std::
       _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                (pbVar1,pbVar2,((longlong)pbVar2 - (longlong)pbVar1) / 0x48,
+                (_First,_Last,((longlong)_Last - (longlong)_First) / 0x48,
                  CompareBotDebugScoreDecreasing);
     }
-    (param_1->botDebugData).debugScoresPicked = *param_5;
-    (param_1->botDebugData).debugScoresSelectCount = param_3;
+    (botData->botDebugData).debugScoresPicked = *nodesPicked;
+    (botData->botDebugData).debugScoresSelectCount = objectsCount;
   }
-  return param_3;
+  return objectsCount;
 }
 
 
 // 141640D20  CompareBotDebugScoreDecreasing  (server_mp/sv_bot_scoring.cpp:2703)
 
-int __cdecl CompareBotDebugScoreDecreasing(bot_debug_score_t *param_1,bot_debug_score_t *param_2)
+int __cdecl CompareBotDebugScoreDecreasing(bot_debug_score_t *obj1,bot_debug_score_t *obj2)
 
 {
-  return (int)(param_2->score < param_1->score);
+  return (int)(obj2->score < obj1->score);
 }
 
 
@@ -4628,7 +4625,7 @@ int __cdecl CompareBotDebugScoreDecreasing(bot_debug_score_t *param_1,bot_debug_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param_4,short param_5)
+BotScoreDebugFactor(int index,float weight,int factor,bot_score_type_t type,short entityNum)
 
 {
   undefined1 *puVar1;
@@ -4641,7 +4638,7 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
   uint uVar8;
   bot_debug_data_t *pbVar9;
   dvar_t **ppdVar10;
-  float fVar11;
+  float value;
   
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_14e9320b0) && (_Init_thread_header(&DAT_14e9320b0), DAT_14e9320b0 == -1)
@@ -4759,12 +4756,12 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bot_ScoreValReset);
-  fVar11 = 0.0;
+  value = 0.0;
   if ((pdVar6->current).enabled != false) {
     uVar8 = 0;
     ppdVar10 = FACTOR_OFFSET_DVARS;
     do {
-      Dvar_SetFloat_Internal(*ppdVar10,fVar11);
+      Dvar_SetFloat_Internal(*ppdVar10,value);
       uVar8 = uVar8 + 1;
       ppdVar10 = ppdVar10 + 1;
     } while (uVar8 < 0xf);
@@ -4777,8 +4774,8 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreType);
-  if ((pdVar6->current).integer == param_4) {
-    if (0xe < (uint)param_1) {
+  if ((pdVar6->current).integer == type) {
+    if (0xe < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xaaf
                          ,ASSERT_TYPE_ASSERT,
@@ -4787,20 +4784,20 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
                          "index doesn\'t index ARRAY_COUNT( FACTOR_OFFSET_DVARS )\n\t%i not in [0, %i)"
                         );
     }
-    param_2 = param_2 + (FACTOR_OFFSET_DVARS[param_1]->current).value;
+    weight = weight + (FACTOR_OFFSET_DVARS[index]->current).value;
   }
-  auVar4 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)param_3 * param_2 + 0.5)),1);
-  if ((param_2 < fVar11) || (1000.0 <= param_2)) {
+  auVar4 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)factor * weight + 0.5)),1);
+  if ((weight < value) || (1000.0 <= weight)) {
     Com_Printf(0x10,"*** Invalid bot score factor weight: %f ***\n");
   }
   pdVar6 = DVARINT_bot_ScoreType;
-  if (BOT_SCORE_NODE_EXPOSURE_VIS < param_4) {
+  if (BOT_SCORE_NODE_EXPOSURE_VIS < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa96,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( BOT_SCORE_TYPE_COUNT )",
                        "type doesn\'t index BOT_SCORE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (BOT_SCORE_FUNCS[(int)param_4].pathNodes != 0) {
+  if (BOT_SCORE_FUNCS[(int)type].pathNodes != 0) {
     if (DVARINT_bot_ScoreType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4808,7 +4805,7 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
     }
     Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreType);
     pdVar5 = DVARINT_bot_ScoreClient;
-    if ((pdVar6->current).integer == param_4) {
+    if ((pdVar6->current).integer == type) {
       if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4825,18 +4822,18 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-        if ((pdVar6->current).integer != (int)param_5) {
+        if ((pdVar6->current).integer != (int)entityNum) {
           return (int)auVar4._0_4_;
         }
       }
-      if ((uint)level.num_entities <= (uint)(int)param_5) {
+      if ((uint)level.num_entities <= (uint)(int)entityNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0xac4,ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityNum ) < (unsigned)( level.num_entities )",
                            "entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
       }
-      pbVar7 = Bot_GetEntityData(level.gentities + param_5);
+      pbVar7 = Bot_GetEntityData(level.gentities + entityNum);
       if (pbVar7 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
@@ -4867,9 +4864,9 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
       }
       if ((pbVar7->botDebugData).debugScoresSaving != 0) {
         pbVar9->debugScores[iVar2].factors[pbVar9->debugScores[iVar2].factorCount].base =
-             (ushort)param_3;
+             (ushort)factor;
         pbVar9->debugScores[iVar2].factors[pbVar9->debugScores[iVar2].factorCount].weight =
-             (ushort)(longlong)(param_2 * 65.535);
+             (ushort)(longlong)(weight * 65.535);
         puVar1 = &pbVar9->debugScores[iVar2].field_0x8;
         uVar3 = *(undefined4 *)puVar1;
         *(uint *)&pbVar9->debugScores[iVar2].field_0x8 =
@@ -4914,7 +4911,7 @@ BotScoreDebugFactor(int param_1,float param_2,int param_3,bot_score_type_t param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param_3,short param_4)
+void __cdecl BotScoreDebugNode(int score,ushort nodeIndex,bot_score_type_t type,short entityNum)
 
 {
   int *piVar1;
@@ -4924,13 +4921,13 @@ void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param
   bot_data_t *pbVar5;
   
   pdVar4 = DVARINT_bot_ScoreType;
-  if (BOT_SCORE_NODE_EXPOSURE_VIS < param_3) {
+  if (BOT_SCORE_NODE_EXPOSURE_VIS < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xa96,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( BOT_SCORE_TYPE_COUNT )",
                        "type doesn\'t index BOT_SCORE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (BOT_SCORE_FUNCS[(int)param_3].pathNodes != 0) {
+  if (BOT_SCORE_FUNCS[(int)type].pathNodes != 0) {
     if (DVARINT_bot_ScoreType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4938,7 +4935,7 @@ void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param
     }
     Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreType);
     pdVar3 = DVARINT_bot_ScoreClient;
-    if ((pdVar4->current).integer == param_3) {
+    if ((pdVar4->current).integer == type) {
       if (DVARINT_bot_ScoreClient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4955,18 +4952,18 @@ void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_bot_ScoreClient);
-        if ((pdVar4->current).integer != (int)param_4) {
+        if ((pdVar4->current).integer != (int)entityNum) {
           return;
         }
       }
-      if ((uint)level.num_entities <= (uint)(int)param_4) {
+      if ((uint)level.num_entities <= (uint)(int)entityNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
                            0xae6,ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityNum ) < (unsigned)( level.num_entities )",
                            "entityNum doesn\'t index level.num_entities\n\t%i not in [0, %i)");
       }
-      pbVar5 = Bot_GetEntityData(level.gentities + param_4);
+      pbVar5 = Bot_GetEntityData(level.gentities + entityNum);
       if (pbVar5 == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
@@ -4982,8 +4979,8 @@ void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param
       }
       if ((pbVar5->botDebugData).debugScoresSaving != 0) {
         pbVar2 = (pbVar5->botDebugData).debugScores + (pbVar5->botDebugData).debugScoresCount;
-        pbVar2->object = (uint)param_2;
-        pbVar2->score = param_1;
+        pbVar2->object = (uint)nodeIndex;
+        pbVar2->score = score;
         piVar1 = &(pbVar5->botDebugData).debugScoresCount;
         *piVar1 = *piVar1 + 1;
       }
@@ -5003,30 +5000,30 @@ void __cdecl BotScoreDebugNode(int param_1,ushort param_2,bot_score_type_t param
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-Bot_Score_Dbg_TargetNode(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+Bot_Score_Dbg_TargetNode(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *pszText;
+  float fVar1;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  fVar2 = 0.0;
-  if ((((param_3->vector1).v[0] != 0.0) || ((param_3->vector1).v[1] != 0.0)) ||
-     ((param_3->vector1).v[2] != 0.0)) {
-    fVar2 = 0.0;
-    G_DebugBox(&param_3->vector1,&targetBox,0.0,&colorBlue,1,1);
-    local_38.v[0] = (param_3->vector1).v[0];
-    local_38.v[1] = (param_3->vector1).v[1];
-    local_38.v[2] = (144.0 - (float)(int)param_3->entityNum * 8.0) + (param_3->vector1).v[2];
-    pcVar1 = va("client %i");
-    SV_BotDebugString((bot_data_t *)0x0,&local_38,&colorBlue,1.0,pcVar1,0);
+  fVar1 = 0.0;
+  if ((((parms->vector1).v[0] != 0.0) || ((parms->vector1).v[1] != 0.0)) ||
+     ((parms->vector1).v[2] != 0.0)) {
+    fVar1 = 0.0;
+    G_DebugBox(&parms->vector1,&targetBox,0.0,&colorBlue,1,1);
+    local_38.v[0] = (parms->vector1).v[0];
+    local_38.v[1] = (parms->vector1).v[1];
+    local_38.v[2] = (144.0 - (float)(int)parms->entityNum * 8.0) + (parms->vector1).v[2];
+    pszText = va("client %i");
+    SV_BotDebugString((bot_data_t *)0x0,&local_38,&colorBlue,1.0,pszText,0);
   }
-  if (((fVar2 != (param_3->vector2).v[0]) || (fVar2 != (param_3->vector2).v[1])) ||
-     (fVar2 != (param_3->vector2).v[2])) {
-    G_DebugBox(&param_3->vector2,&targetBox,0.0,&colorRed,1,1);
+  if (((fVar1 != (parms->vector2).v[0]) || (fVar1 != (parms->vector2).v[1])) ||
+     (fVar1 != (parms->vector2).v[2])) {
+    G_DebugBox(&parms->vector2,&targetBox,0.0,&colorRed,1,1);
   }
   return;
 }
@@ -5041,8 +5038,7 @@ Bot_Score_Dbg_TargetNode(bot_score_item_s *param_1,int param_2,bot_score_parms_s
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl
-Bot_Score_Dbg_NodeTrap(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+void __cdecl Bot_Score_Dbg_NodeTrap(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
   bool bVar1;
@@ -5057,26 +5053,26 @@ Bot_Score_Dbg_NodeTrap(bot_score_item_s *param_1,int param_2,bot_score_parms_s *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if ((param_3->integer1 != 0xffff) && (param_3->integer2 != 0xffff)) {
-    bVar1 = Path_NodeValid((ushort)param_3->integer1);
+  if ((parms->integer1 != 0xffff) && (parms->integer2 != 0xffff)) {
+    bVar1 = Path_NodeValid((ushort)parms->integer1);
     if (bVar1) {
-      bVar1 = Path_NodeValid((ushort)param_3->integer2);
+      bVar1 = Path_NodeValid((ushort)parms->integer2);
       if (bVar1) {
-        this = Path_ConvertIndexToNode((ushort)param_3->integer1);
-        this_00 = Path_ConvertIndexToNode((ushort)param_3->integer2);
+        this = Path_ConvertIndexToNode((ushort)parms->integer1);
+        this_00 = Path_ConvertIndexToNode((ushort)parms->integer2);
         pathnode_t::GetPos(this,&local_48);
         pathnode_t::GetPos(this_00,&local_38);
         G_DebugBox(&local_48,&targetBox,0.0,&colorBlue,1,1);
         fVar3 = 144.0;
         local_58.v[0] = local_48.v[0];
         local_58.v[1] = local_48.v[1];
-        local_58.v[2] = (144.0 - (float)(int)param_3->entityNum * 8.0) + local_48.v[2];
+        local_58.v[2] = (144.0 - (float)(int)parms->entityNum * 8.0) + local_48.v[2];
         pcVar2 = va("client %i");
         SV_BotDebugString((bot_data_t *)0x0,&local_58,&colorBlue,1.0,pcVar2,0);
         G_DebugBox(&local_38,&targetBox,0.0,&colorGreen,1,1);
         local_58.v[0] = local_38.v[0];
         local_58.v[1] = local_38.v[1];
-        local_58.v[2] = (fVar3 - (float)(int)param_3->entityNum * 8.0) + local_38.v[2];
+        local_58.v[2] = (fVar3 - (float)(int)parms->entityNum * 8.0) + local_38.v[2];
         pcVar2 = va("client %i");
         SV_BotDebugString((bot_data_t *)0x0,&local_58,&colorGreen,1.0,pcVar2,0);
       }
@@ -5091,8 +5087,7 @@ Bot_Score_Dbg_NodeTrap(bot_score_item_s *param_1,int param_2,bot_score_parms_s *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Bot_Score_Dbg_Direction(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+void __cdecl Bot_Score_Dbg_Direction(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
   undefined1 auVar1 [16];
@@ -5121,10 +5116,10 @@ Bot_Score_Dbg_Direction(bot_score_item_s *param_1,int param_2,bot_score_parms_s 
   auVar10 = ZEXT1664(auVar7._0_16_);
   auVar5 = ZEXT1664(auVar4._0_16_);
   auVar11 = ZEXT1664(auVar4._0_16_);
-  if (0 < param_2) {
+  if (0 < itemCount) {
     lVar2 = 0;
     do {
-      this = Path_ConvertIndexToNode((ushort)param_1[lVar2].object);
+      this = Path_ConvertIndexToNode((ushort)items[lVar2].object);
       if (this == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",
@@ -5144,7 +5139,7 @@ Bot_Score_Dbg_Direction(bot_score_item_s *param_1,int param_2,bot_score_parms_s 
       auVar5 = ZEXT1664(auVar1);
       auVar1 = vmaxss_avx(ZEXT416((uint)local_d8.v[2]),auVar11._0_16_);
       auVar11 = ZEXT1664(auVar1);
-    } while (lVar2 < param_2);
+    } while (lVar2 < itemCount);
   }
   fVar6 = auVar7._0_4_;
   local_b8.v[0] = (auVar4._0_4_ - fVar6) * 0.5 + fVar6;
@@ -5155,9 +5150,9 @@ Bot_Score_Dbg_Direction(bot_score_item_s *param_1,int param_2,bot_score_parms_s 
   fVar3 = SQRT((fVar8 - local_b8.v[1]) * (fVar8 - local_b8.v[1]) +
                (fVar6 - local_b8.v[0]) * (fVar6 - local_b8.v[0]) +
                (fVar3 - local_b8.v[2]) * (fVar3 - local_b8.v[2]));
-  fVar6 = fVar3 * (param_3->vector1).v[0];
-  fVar8 = fVar3 * (param_3->vector1).v[1];
-  fVar3 = fVar3 * (param_3->vector1).v[2];
+  fVar6 = fVar3 * (parms->vector1).v[0];
+  fVar8 = fVar3 * (parms->vector1).v[1];
+  fVar3 = fVar3 * (parms->vector1).v[2];
   local_c8.v[0] = fVar6 + local_b8.v[0];
   local_c8.v[1] = fVar8 + local_b8.v[1];
   local_c8.v[2] = fVar3 + local_b8.v[2] + 50.0;
@@ -5173,24 +5168,24 @@ Bot_Score_Dbg_Direction(bot_score_item_s *param_1,int param_2,bot_score_parms_s 
 // 14163B7C0  Bot_Score_DrawDebugParms  (server_mp/sv_bot_scoring.cpp:2902)
 
 void __cdecl
-Bot_Score_DrawDebugParms(bot_score_item_s *param_1,int param_2,bot_score_parms_s *param_3)
+Bot_Score_DrawDebugParms(bot_score_item_s *items,int itemCount,bot_score_parms_s *parms)
 
 {
-  if (param_3 == (bot_score_parms_s *)0x0) {
+  if (parms == (bot_score_parms_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xb57,
                        ASSERT_TYPE_ASSERT,"( parms )","%s");
   }
-  if (BOT_SCORE_NODE_EXPOSURE_VIS < param_3->scoreType) {
+  if (BOT_SCORE_NODE_EXPOSURE_VIS < parms->scoreType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scoring.cpp",0xb58,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( parms->scoreType ) < (unsigned)( BOT_SCORE_TYPE_COUNT )",
                        "parms->scoreType doesn\'t index BOT_SCORE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (BOT_SCORE_FUNCS[(int)param_3->scoreType].debugFunc !=
+  if (BOT_SCORE_FUNCS[(int)parms->scoreType].debugFunc !=
       (_func___cdecl_void_bot_score_item_s_ptr_int_bot_score_parms_s_ptr *)0x0) {
-    (*BOT_SCORE_FUNCS[(int)param_3->scoreType].debugFunc)(param_1,param_2,param_3);
+    (*BOT_SCORE_FUNCS[(int)parms->scoreType].debugFunc)(items,itemCount,parms);
   }
   return;
 }
@@ -5201,8 +5196,8 @@ Bot_Score_DrawDebugParms(bot_score_item_s *param_1,int param_2,bot_score_parms_s
 void __cdecl
 std::
 _Pop_heap_hole_by_index<bot_debug_score_t_*,bot_debug_score_t,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-          (bot_debug_score_t *param_1,long64 param_2,long64 param_3,bot_debug_score_t *param_4,
-          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *param_5)
+          (bot_debug_score_t *_First,long64 _Hole,long64 _Bottom,bot_debug_score_t *_Val,
+          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *_Pred)
 
 {
   bot_debug_score_t *pbVar1;
@@ -5219,77 +5214,77 @@ _Pop_heap_hole_by_index<bot_debug_score_t_*,bot_debug_score_t,int_(__cdecl*)(bot
   longlong lVar12;
   longlong lVar13;
   
-  lVar13 = param_3 + -1 >> 1;
-  lVar8 = param_2;
+  lVar13 = _Bottom + -1 >> 1;
+  lVar8 = _Hole;
   while (lVar8 < lVar13) {
     lVar12 = lVar8 * 2 + 2;
-    iVar11 = (*param_5)(param_1 + lVar12,param_1 + lVar12 + -1);
+    iVar11 = (*_Pred)(_First + lVar12,_First + lVar12 + -1);
     if (iVar11 != 0) {
       lVar12 = lVar8 * 2 + 1;
     }
-    pbVar1 = param_1 + lVar12;
+    pbVar1 = _First + lVar12;
     iVar11 = pbVar1->score;
     uVar9 = *(undefined4 *)&pbVar1->field_0x8;
     bVar10 = pbVar1->factors[0];
     uVar5 = *(undefined8 *)(pbVar1->factors + 1);
     uVar6 = *(undefined8 *)(pbVar1->factors + 3);
-    pbVar2 = param_1 + lVar8;
+    pbVar2 = _First + lVar8;
     pbVar2->object = pbVar1->object;
     pbVar2->score = iVar11;
     *(undefined4 *)&pbVar2->field_0x8 = uVar9;
     pbVar2->factors[0] = bVar10;
     *(undefined8 *)(pbVar2->factors + 1) = uVar5;
     *(undefined8 *)(pbVar2->factors + 3) = uVar6;
-    pbVar3 = param_1[lVar12].factors + 5;
+    pbVar3 = _First[lVar12].factors + 5;
     uVar5 = *(undefined8 *)(pbVar3 + 2);
     uVar6 = *(undefined8 *)(pbVar3 + 4);
     uVar7 = *(undefined8 *)(pbVar3 + 6);
-    pbVar4 = param_1[lVar8].factors + 5;
+    pbVar4 = _First[lVar8].factors + 5;
     *(undefined8 *)pbVar4 = *(undefined8 *)pbVar3;
     *(undefined8 *)(pbVar4 + 2) = uVar5;
     *(undefined8 *)(pbVar4 + 4) = uVar6;
     *(undefined8 *)(pbVar4 + 6) = uVar7;
-    *(undefined8 *)(param_1[lVar8].factors + 0xd) = *(undefined8 *)(param_1[lVar12].factors + 0xd);
+    *(undefined8 *)(_First[lVar8].factors + 0xd) = *(undefined8 *)(_First[lVar12].factors + 0xd);
     lVar8 = lVar12;
   }
-  if ((lVar8 == lVar13) && ((param_3 & 1U) == 0)) {
-    pbVar2 = param_1 + param_3 + -1;
+  if ((lVar8 == lVar13) && ((_Bottom & 1U) == 0)) {
+    pbVar2 = _First + _Bottom + -1;
     iVar11 = pbVar2->score;
     uVar9 = *(undefined4 *)&pbVar2->field_0x8;
     bVar10 = pbVar2->factors[0];
     uVar5 = *(undefined8 *)(pbVar2->factors + 1);
     uVar6 = *(undefined8 *)(pbVar2->factors + 3);
-    pbVar1 = param_1 + lVar8;
+    pbVar1 = _First + lVar8;
     pbVar1->object = pbVar2->object;
     pbVar1->score = iVar11;
     *(undefined4 *)&pbVar1->field_0x8 = uVar9;
     pbVar1->factors[0] = bVar10;
     *(undefined8 *)(pbVar1->factors + 1) = uVar5;
     *(undefined8 *)(pbVar1->factors + 3) = uVar6;
-    pbVar3 = param_1[param_3 + -1].factors + 5;
+    pbVar3 = _First[_Bottom + -1].factors + 5;
     uVar5 = *(undefined8 *)(pbVar3 + 2);
     uVar6 = *(undefined8 *)(pbVar3 + 4);
     uVar7 = *(undefined8 *)(pbVar3 + 6);
-    pbVar4 = param_1[lVar8].factors + 5;
+    pbVar4 = _First[lVar8].factors + 5;
     *(undefined8 *)pbVar4 = *(undefined8 *)pbVar3;
     *(undefined8 *)(pbVar4 + 2) = uVar5;
     *(undefined8 *)(pbVar4 + 4) = uVar6;
     *(undefined8 *)(pbVar4 + 6) = uVar7;
-    *(undefined8 *)(param_1[lVar8].factors + 0xd) =
-         *(undefined8 *)(param_1[param_3 + -1].factors + 0xd);
-    lVar8 = param_3 + -1;
+    *(undefined8 *)(_First[lVar8].factors + 0xd) =
+         *(undefined8 *)(_First[_Bottom + -1].factors + 0xd);
+    lVar8 = _Bottom + -1;
   }
-  while (param_2 < lVar8) {
+  while (_Hole < lVar8) {
     lVar13 = lVar8 + -1 >> 1;
-    pbVar1 = param_1 + lVar13;
-    iVar11 = (*param_5)(pbVar1,param_4);
+    pbVar1 = _First + lVar13;
+    iVar11 = (*_Pred)(pbVar1,_Val);
     if (iVar11 == 0) break;
     iVar11 = pbVar1->score;
     uVar9 = *(undefined4 *)&pbVar1->field_0x8;
     bVar10 = pbVar1->factors[0];
     uVar5 = *(undefined8 *)(pbVar1->factors + 1);
     uVar6 = *(undefined8 *)(pbVar1->factors + 3);
-    pbVar2 = param_1 + lVar8;
+    pbVar2 = _First + lVar8;
     pbVar2->object = pbVar1->object;
     pbVar2->score = iVar11;
     *(undefined4 *)&pbVar2->field_0x8 = uVar9;
@@ -5299,35 +5294,35 @@ _Pop_heap_hole_by_index<bot_debug_score_t_*,bot_debug_score_t,int_(__cdecl*)(bot
     uVar5 = *(undefined8 *)(pbVar1->factors + 7);
     uVar6 = *(undefined8 *)(pbVar1->factors + 9);
     uVar7 = *(undefined8 *)(pbVar1->factors + 0xb);
-    pbVar3 = param_1[lVar8].factors + 5;
+    pbVar3 = _First[lVar8].factors + 5;
     *(undefined8 *)pbVar3 = *(undefined8 *)(pbVar1->factors + 5);
     *(undefined8 *)(pbVar3 + 2) = uVar5;
     *(undefined8 *)(pbVar3 + 4) = uVar6;
     *(undefined8 *)(pbVar3 + 6) = uVar7;
-    *(undefined8 *)(param_1[lVar8].factors + 0xd) = *(undefined8 *)(pbVar1->factors + 0xd);
+    *(undefined8 *)(_First[lVar8].factors + 0xd) = *(undefined8 *)(pbVar1->factors + 0xd);
     lVar8 = lVar13;
   }
-  iVar11 = param_4->score;
-  uVar9 = *(undefined4 *)&param_4->field_0x8;
-  bVar10 = param_4->factors[0];
-  uVar5 = *(undefined8 *)(param_4->factors + 1);
-  uVar6 = *(undefined8 *)(param_4->factors + 3);
-  pbVar1 = param_1 + lVar8;
-  pbVar1->object = param_4->object;
+  iVar11 = _Val->score;
+  uVar9 = *(undefined4 *)&_Val->field_0x8;
+  bVar10 = _Val->factors[0];
+  uVar5 = *(undefined8 *)(_Val->factors + 1);
+  uVar6 = *(undefined8 *)(_Val->factors + 3);
+  pbVar1 = _First + lVar8;
+  pbVar1->object = _Val->object;
   pbVar1->score = iVar11;
   *(undefined4 *)&pbVar1->field_0x8 = uVar9;
   pbVar1->factors[0] = bVar10;
   *(undefined8 *)(pbVar1->factors + 1) = uVar5;
   *(undefined8 *)(pbVar1->factors + 3) = uVar6;
-  uVar5 = *(undefined8 *)(param_4->factors + 7);
-  uVar6 = *(undefined8 *)(param_4->factors + 9);
-  uVar7 = *(undefined8 *)(param_4->factors + 0xb);
-  pbVar3 = param_1[lVar8].factors + 5;
-  *(undefined8 *)pbVar3 = *(undefined8 *)(param_4->factors + 5);
+  uVar5 = *(undefined8 *)(_Val->factors + 7);
+  uVar6 = *(undefined8 *)(_Val->factors + 9);
+  uVar7 = *(undefined8 *)(_Val->factors + 0xb);
+  pbVar3 = _First[lVar8].factors + 5;
+  *(undefined8 *)pbVar3 = *(undefined8 *)(_Val->factors + 5);
   *(undefined8 *)(pbVar3 + 2) = uVar5;
   *(undefined8 *)(pbVar3 + 4) = uVar6;
   *(undefined8 *)(pbVar3 + 6) = uVar7;
-  *(undefined8 *)(param_1[lVar8].factors + 0xd) = *(undefined8 *)(param_4->factors + 0xd);
+  *(undefined8 *)(_First[lVar8].factors + 0xd) = *(undefined8 *)(_Val->factors + 0xd);
   return;
 }
 
@@ -5337,8 +5332,8 @@ _Pop_heap_hole_by_index<bot_debug_score_t_*,bot_debug_score_t,int_(__cdecl*)(bot
 void __cdecl
 std::
 _Pop_heap_hole_by_index<bot_score_item_s_*,bot_score_item_s,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-          (bot_score_item_s *param_1,long64 param_2,long64 param_3,bot_score_item_s *param_4,
-          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *param_5)
+          (bot_score_item_s *_First,long64 _Hole,long64 _Bottom,bot_score_item_s *_Val,
+          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *_Pred)
 
 {
   int iVar1;
@@ -5346,34 +5341,34 @@ _Pop_heap_hole_by_index<bot_score_item_s_*,bot_score_item_s,int_(__cdecl*)(bot_s
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar4 = lVar2 * 2 + 2;
-    iVar1 = (*param_5)(param_1 + lVar4,param_1 + lVar4 + -1);
+    iVar1 = (*_Pred)(_First + lVar4,_First + lVar4 + -1);
     if (iVar1 != 0) {
       lVar4 = lVar2 * 2 + 1;
     }
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
+  if (_Hole < lVar2) {
     do {
       lVar3 = lVar2 + -1 >> 1;
-      iVar1 = (*param_5)(param_1 + lVar3,param_4);
+      iVar1 = (*_Pred)(_First + lVar3,_Val);
       if (iVar1 == 0) goto LAB_1416398d9;
-      param_1[lVar2] = param_1[lVar3];
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-    } while (param_2 < lVar3);
-    param_1[lVar3] = *param_4;
+    } while (_Hole < lVar3);
+    _First[lVar3] = *_Val;
   }
   else {
 LAB_1416398d9:
-    param_1[lVar2] = *param_4;
+    _First[lVar2] = *_Val;
   }
   return;
 }
@@ -5387,8 +5382,8 @@ LAB_1416398d9:
 void __cdecl
 std::
 _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-          (bot_debug_score_t *param_1,bot_debug_score_t *param_2,
-          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *param_3)
+          (bot_debug_score_t *_First,bot_debug_score_t *_Last,
+          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *_Pred)
 
 {
   bot_debug_score_t *pbVar1;
@@ -5413,14 +5408,14 @@ _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_c8;
-  lVar12 = ((longlong)param_2 - (longlong)param_1) / 0x12 +
-           ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar12 = ((longlong)_Last - (longlong)_First) / 0x12 +
+           ((longlong)_Last - (longlong)_First >> 0x3f);
   local_a8 = (lVar12 >> 2) - (lVar12 >> 0x3f);
   lVar12 = (longlong)local_a8 >> 1;
   if (0 < lVar12) {
     lVar13 = local_a8 - 1;
     lVar14 = lVar13 >> 1;
-    pbVar15 = param_1 + lVar12;
+    pbVar15 = _First + lVar12;
     local_a0 = lVar13;
     do {
       pbVar1 = pbVar15 + -1;
@@ -5439,75 +5434,75 @@ _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_
       lVar8 = lVar12;
       while (lVar8 < lVar14) {
         lVar13 = lVar8 * 2 + 2;
-        iVar11 = (*param_3)(param_1 + lVar13,param_1 + lVar13 + -1);
+        iVar11 = (*_Pred)(_First + lVar13,_First + lVar13 + -1);
         if (iVar11 != 0) {
           lVar13 = lVar8 * 2 + 1;
         }
-        pbVar15 = param_1 + lVar13;
+        pbVar15 = _First + lVar13;
         iVar11 = pbVar15->score;
         uVar9 = *(undefined4 *)&pbVar15->field_0x8;
         bVar10 = pbVar15->factors[0];
         uVar5 = *(undefined8 *)(pbVar15->factors + 1);
         uVar6 = *(undefined8 *)(pbVar15->factors + 3);
-        pbVar2 = param_1 + lVar8;
+        pbVar2 = _First + lVar8;
         pbVar2->object = pbVar15->object;
         pbVar2->score = iVar11;
         *(undefined4 *)&pbVar2->field_0x8 = uVar9;
         pbVar2->factors[0] = bVar10;
         *(undefined8 *)(pbVar2->factors + 1) = uVar5;
         *(undefined8 *)(pbVar2->factors + 3) = uVar6;
-        pbVar3 = param_1[lVar13].factors + 5;
+        pbVar3 = _First[lVar13].factors + 5;
         uVar5 = *(undefined8 *)(pbVar3 + 2);
         uVar6 = *(undefined8 *)(pbVar3 + 4);
         uVar7 = *(undefined8 *)(pbVar3 + 6);
-        pbVar4 = param_1[lVar8].factors + 5;
+        pbVar4 = _First[lVar8].factors + 5;
         *(undefined8 *)pbVar4 = *(undefined8 *)pbVar3;
         *(undefined8 *)(pbVar4 + 2) = uVar5;
         *(undefined8 *)(pbVar4 + 4) = uVar6;
         *(undefined8 *)(pbVar4 + 6) = uVar7;
-        *(undefined8 *)(param_1[lVar8].factors + 0xd) =
-             *(undefined8 *)(param_1[lVar13].factors + 0xd);
+        *(undefined8 *)(_First[lVar8].factors + 0xd) = *(undefined8 *)(_First[lVar13].factors + 0xd)
+        ;
         lVar8 = lVar13;
         lVar13 = local_a0;
       }
       if ((lVar8 == lVar14) && ((local_a8 & 1) == 0)) {
-        pbVar2 = param_1 + (local_a8 - 1);
+        pbVar2 = _First + (local_a8 - 1);
         iVar11 = pbVar2->score;
         uVar9 = *(undefined4 *)&pbVar2->field_0x8;
         bVar10 = pbVar2->factors[0];
         uVar5 = *(undefined8 *)(pbVar2->factors + 1);
         uVar6 = *(undefined8 *)(pbVar2->factors + 3);
-        pbVar15 = param_1 + lVar8;
+        pbVar15 = _First + lVar8;
         pbVar15->object = pbVar2->object;
         pbVar15->score = iVar11;
         *(undefined4 *)&pbVar15->field_0x8 = uVar9;
         pbVar15->factors[0] = bVar10;
         *(undefined8 *)(pbVar15->factors + 1) = uVar5;
         *(undefined8 *)(pbVar15->factors + 3) = uVar6;
-        pbVar3 = param_1[local_a8 - 1].factors + 5;
+        pbVar3 = _First[local_a8 - 1].factors + 5;
         uVar5 = *(undefined8 *)(pbVar3 + 2);
         uVar6 = *(undefined8 *)(pbVar3 + 4);
         uVar7 = *(undefined8 *)(pbVar3 + 6);
-        pbVar4 = param_1[lVar8].factors + 5;
+        pbVar4 = _First[lVar8].factors + 5;
         *(undefined8 *)pbVar4 = *(undefined8 *)pbVar3;
         *(undefined8 *)(pbVar4 + 2) = uVar5;
         *(undefined8 *)(pbVar4 + 4) = uVar6;
         *(undefined8 *)(pbVar4 + 6) = uVar7;
-        *(undefined8 *)(param_1[lVar8].factors + 0xd) =
-             *(undefined8 *)(param_1[local_a8 - 1].factors + 0xd);
+        *(undefined8 *)(_First[lVar8].factors + 0xd) =
+             *(undefined8 *)(_First[local_a8 - 1].factors + 0xd);
         lVar8 = lVar13;
       }
       while (lVar12 < lVar8) {
         lVar13 = lVar8 + -1 >> 1;
-        pbVar15 = param_1 + lVar13;
-        iVar11 = (*param_3)(pbVar15,&local_98);
+        pbVar15 = _First + lVar13;
+        iVar11 = (*_Pred)(pbVar15,&local_98);
         if (iVar11 == 0) break;
         iVar11 = pbVar15->score;
         uVar9 = *(undefined4 *)&pbVar15->field_0x8;
         bVar10 = pbVar15->factors[0];
         uVar5 = *(undefined8 *)(pbVar15->factors + 1);
         uVar6 = *(undefined8 *)(pbVar15->factors + 3);
-        pbVar2 = param_1 + lVar8;
+        pbVar2 = _First + lVar8;
         pbVar2->object = pbVar15->object;
         pbVar2->score = iVar11;
         *(undefined4 *)&pbVar2->field_0x8 = uVar9;
@@ -5517,15 +5512,15 @@ _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_
         uVar5 = *(undefined8 *)(pbVar15->factors + 7);
         uVar6 = *(undefined8 *)(pbVar15->factors + 9);
         uVar7 = *(undefined8 *)(pbVar15->factors + 0xb);
-        pbVar3 = param_1[lVar8].factors + 5;
+        pbVar3 = _First[lVar8].factors + 5;
         *(undefined8 *)pbVar3 = *(undefined8 *)(pbVar15->factors + 5);
         *(undefined8 *)(pbVar3 + 2) = uVar5;
         *(undefined8 *)(pbVar3 + 4) = uVar6;
         *(undefined8 *)(pbVar3 + 6) = uVar7;
-        *(undefined8 *)(param_1[lVar8].factors + 0xd) = *(undefined8 *)(pbVar15->factors + 0xd);
+        *(undefined8 *)(_First[lVar8].factors + 0xd) = *(undefined8 *)(pbVar15->factors + 0xd);
         lVar8 = lVar13;
       }
-      pbVar15 = param_1 + lVar8;
+      pbVar15 = _First + lVar8;
       pbVar15->object = local_98.object;
       pbVar15->score = local_98.score;
       *(undefined4 *)&pbVar15->field_0x8 = local_98._8_4_;
@@ -5533,12 +5528,12 @@ _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_
       *(undefined8 *)(pbVar15->factors + 1) = local_98.factors._4_8_;
       *(undefined8 *)(pbVar15->factors + 3) = local_98.factors._12_8_;
       lVar13 = local_a8 - 1;
-      pbVar3 = param_1[lVar8].factors + 5;
+      pbVar3 = _First[lVar8].factors + 5;
       *(undefined8 *)pbVar3 = local_98.factors._20_8_;
       *(undefined8 *)(pbVar3 + 2) = local_98.factors._28_8_;
       *(undefined8 *)(pbVar3 + 4) = local_98.factors._36_8_;
       *(undefined8 *)(pbVar3 + 6) = local_98.factors._44_8_;
-      *(undefined8 *)(param_1[lVar8].factors + 0xd) = local_98.factors._52_8_;
+      *(undefined8 *)(_First[lVar8].factors + 0xd) = local_98.factors._52_8_;
       pbVar15 = pbVar1;
     } while (0 < lVar12);
   }
@@ -5551,8 +5546,8 @@ _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_
 void __cdecl
 std::
 _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-          (bot_debug_score_t *param_1,bot_debug_score_t *param_2,bot_debug_score_t *param_3,
-          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *param_4)
+          (bot_debug_score_t *_First,bot_debug_score_t *_Mid,bot_debug_score_t *_Last,
+          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -5573,136 +5568,136 @@ _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot
   bot_debug_score_factor_t bVar16;
   int iVar17;
   
-  iVar17 = (*param_4)(param_2,param_1);
+  iVar17 = (*_Pred)(_Mid,_First);
   if (iVar17 != 0) {
-    iVar17 = param_1->score;
-    uVar11 = *(undefined4 *)&param_1->field_0x8;
-    bVar12 = param_1->factors[0];
-    uVar2 = *(undefined8 *)(param_1->factors + 1);
-    uVar3 = *(undefined8 *)(param_1->factors + 3);
-    iVar13 = param_2->object;
-    iVar14 = param_2->score;
-    uVar15 = *(undefined4 *)&param_2->field_0x8;
-    bVar16 = param_2->factors[0];
-    uVar4 = *(undefined8 *)(param_2->factors + 1);
-    uVar5 = *(undefined8 *)(param_2->factors + 3);
-    uVar6 = *(undefined8 *)(param_2->factors + 5);
-    uVar7 = *(undefined8 *)(param_2->factors + 7);
-    uVar8 = *(undefined8 *)(param_2->factors + 9);
-    uVar9 = *(undefined8 *)(param_2->factors + 0xb);
-    uVar1 = *(undefined8 *)(param_2->factors + 0xd);
-    param_2->object = param_1->object;
-    param_2->score = iVar17;
-    *(undefined4 *)&param_2->field_0x8 = uVar11;
-    param_2->factors[0] = bVar12;
-    *(undefined8 *)(param_2->factors + 1) = uVar2;
-    *(undefined8 *)(param_2->factors + 3) = uVar3;
-    uVar2 = *(undefined8 *)(param_1->factors + 7);
-    uVar3 = *(undefined8 *)(param_1->factors + 9);
-    uVar10 = *(undefined8 *)(param_1->factors + 0xb);
-    *(undefined8 *)(param_2->factors + 5) = *(undefined8 *)(param_1->factors + 5);
-    *(undefined8 *)(param_2->factors + 7) = uVar2;
-    *(undefined8 *)(param_2->factors + 9) = uVar3;
-    *(undefined8 *)(param_2->factors + 0xb) = uVar10;
-    *(undefined8 *)(param_2->factors + 0xd) = *(undefined8 *)(param_1->factors + 0xd);
-    param_1->object = iVar13;
-    param_1->score = iVar14;
-    *(undefined4 *)&param_1->field_0x8 = uVar15;
-    param_1->factors[0] = bVar16;
-    *(undefined8 *)(param_1->factors + 1) = uVar4;
-    *(undefined8 *)(param_1->factors + 3) = uVar5;
-    *(undefined8 *)(param_1->factors + 5) = uVar6;
-    *(undefined8 *)(param_1->factors + 7) = uVar7;
-    *(undefined8 *)(param_1->factors + 9) = uVar8;
-    *(undefined8 *)(param_1->factors + 0xb) = uVar9;
-    *(undefined8 *)(param_1->factors + 0xd) = uVar1;
+    iVar17 = _First->score;
+    uVar11 = *(undefined4 *)&_First->field_0x8;
+    bVar12 = _First->factors[0];
+    uVar2 = *(undefined8 *)(_First->factors + 1);
+    uVar3 = *(undefined8 *)(_First->factors + 3);
+    iVar13 = _Mid->object;
+    iVar14 = _Mid->score;
+    uVar15 = *(undefined4 *)&_Mid->field_0x8;
+    bVar16 = _Mid->factors[0];
+    uVar4 = *(undefined8 *)(_Mid->factors + 1);
+    uVar5 = *(undefined8 *)(_Mid->factors + 3);
+    uVar6 = *(undefined8 *)(_Mid->factors + 5);
+    uVar7 = *(undefined8 *)(_Mid->factors + 7);
+    uVar8 = *(undefined8 *)(_Mid->factors + 9);
+    uVar9 = *(undefined8 *)(_Mid->factors + 0xb);
+    uVar1 = *(undefined8 *)(_Mid->factors + 0xd);
+    _Mid->object = _First->object;
+    _Mid->score = iVar17;
+    *(undefined4 *)&_Mid->field_0x8 = uVar11;
+    _Mid->factors[0] = bVar12;
+    *(undefined8 *)(_Mid->factors + 1) = uVar2;
+    *(undefined8 *)(_Mid->factors + 3) = uVar3;
+    uVar2 = *(undefined8 *)(_First->factors + 7);
+    uVar3 = *(undefined8 *)(_First->factors + 9);
+    uVar10 = *(undefined8 *)(_First->factors + 0xb);
+    *(undefined8 *)(_Mid->factors + 5) = *(undefined8 *)(_First->factors + 5);
+    *(undefined8 *)(_Mid->factors + 7) = uVar2;
+    *(undefined8 *)(_Mid->factors + 9) = uVar3;
+    *(undefined8 *)(_Mid->factors + 0xb) = uVar10;
+    *(undefined8 *)(_Mid->factors + 0xd) = *(undefined8 *)(_First->factors + 0xd);
+    _First->object = iVar13;
+    _First->score = iVar14;
+    *(undefined4 *)&_First->field_0x8 = uVar15;
+    _First->factors[0] = bVar16;
+    *(undefined8 *)(_First->factors + 1) = uVar4;
+    *(undefined8 *)(_First->factors + 3) = uVar5;
+    *(undefined8 *)(_First->factors + 5) = uVar6;
+    *(undefined8 *)(_First->factors + 7) = uVar7;
+    *(undefined8 *)(_First->factors + 9) = uVar8;
+    *(undefined8 *)(_First->factors + 0xb) = uVar9;
+    *(undefined8 *)(_First->factors + 0xd) = uVar1;
   }
-  iVar17 = (*param_4)(param_3,param_2);
+  iVar17 = (*_Pred)(_Last,_Mid);
   if (iVar17 != 0) {
-    iVar17 = param_2->score;
-    uVar11 = *(undefined4 *)&param_2->field_0x8;
-    bVar12 = param_2->factors[0];
-    uVar4 = *(undefined8 *)(param_2->factors + 1);
-    uVar5 = *(undefined8 *)(param_2->factors + 3);
-    iVar13 = param_3->object;
-    iVar14 = param_3->score;
-    uVar15 = *(undefined4 *)&param_3->field_0x8;
-    bVar16 = param_3->factors[0];
-    uVar2 = *(undefined8 *)(param_3->factors + 1);
-    uVar3 = *(undefined8 *)(param_3->factors + 3);
-    uVar7 = *(undefined8 *)(param_3->factors + 5);
-    uVar8 = *(undefined8 *)(param_3->factors + 7);
-    uVar9 = *(undefined8 *)(param_3->factors + 9);
-    uVar10 = *(undefined8 *)(param_3->factors + 0xb);
-    uVar1 = *(undefined8 *)(param_3->factors + 0xd);
-    param_3->object = param_2->object;
-    param_3->score = iVar17;
-    *(undefined4 *)&param_3->field_0x8 = uVar11;
-    param_3->factors[0] = bVar12;
-    *(undefined8 *)(param_3->factors + 1) = uVar4;
-    *(undefined8 *)(param_3->factors + 3) = uVar5;
-    uVar4 = *(undefined8 *)(param_2->factors + 7);
-    uVar5 = *(undefined8 *)(param_2->factors + 9);
-    uVar6 = *(undefined8 *)(param_2->factors + 0xb);
-    *(undefined8 *)(param_3->factors + 5) = *(undefined8 *)(param_2->factors + 5);
-    *(undefined8 *)(param_3->factors + 7) = uVar4;
-    *(undefined8 *)(param_3->factors + 9) = uVar5;
-    *(undefined8 *)(param_3->factors + 0xb) = uVar6;
-    *(undefined8 *)(param_3->factors + 0xd) = *(undefined8 *)(param_2->factors + 0xd);
-    param_2->object = iVar13;
-    param_2->score = iVar14;
-    *(undefined4 *)&param_2->field_0x8 = uVar15;
-    param_2->factors[0] = bVar16;
-    *(undefined8 *)(param_2->factors + 1) = uVar2;
-    *(undefined8 *)(param_2->factors + 3) = uVar3;
-    *(undefined8 *)(param_2->factors + 5) = uVar7;
-    *(undefined8 *)(param_2->factors + 7) = uVar8;
-    *(undefined8 *)(param_2->factors + 9) = uVar9;
-    *(undefined8 *)(param_2->factors + 0xb) = uVar10;
-    *(undefined8 *)(param_2->factors + 0xd) = uVar1;
-    iVar17 = (*param_4)(param_2,param_1);
+    iVar17 = _Mid->score;
+    uVar11 = *(undefined4 *)&_Mid->field_0x8;
+    bVar12 = _Mid->factors[0];
+    uVar4 = *(undefined8 *)(_Mid->factors + 1);
+    uVar5 = *(undefined8 *)(_Mid->factors + 3);
+    iVar13 = _Last->object;
+    iVar14 = _Last->score;
+    uVar15 = *(undefined4 *)&_Last->field_0x8;
+    bVar16 = _Last->factors[0];
+    uVar2 = *(undefined8 *)(_Last->factors + 1);
+    uVar3 = *(undefined8 *)(_Last->factors + 3);
+    uVar7 = *(undefined8 *)(_Last->factors + 5);
+    uVar8 = *(undefined8 *)(_Last->factors + 7);
+    uVar9 = *(undefined8 *)(_Last->factors + 9);
+    uVar10 = *(undefined8 *)(_Last->factors + 0xb);
+    uVar1 = *(undefined8 *)(_Last->factors + 0xd);
+    _Last->object = _Mid->object;
+    _Last->score = iVar17;
+    *(undefined4 *)&_Last->field_0x8 = uVar11;
+    _Last->factors[0] = bVar12;
+    *(undefined8 *)(_Last->factors + 1) = uVar4;
+    *(undefined8 *)(_Last->factors + 3) = uVar5;
+    uVar4 = *(undefined8 *)(_Mid->factors + 7);
+    uVar5 = *(undefined8 *)(_Mid->factors + 9);
+    uVar6 = *(undefined8 *)(_Mid->factors + 0xb);
+    *(undefined8 *)(_Last->factors + 5) = *(undefined8 *)(_Mid->factors + 5);
+    *(undefined8 *)(_Last->factors + 7) = uVar4;
+    *(undefined8 *)(_Last->factors + 9) = uVar5;
+    *(undefined8 *)(_Last->factors + 0xb) = uVar6;
+    *(undefined8 *)(_Last->factors + 0xd) = *(undefined8 *)(_Mid->factors + 0xd);
+    _Mid->object = iVar13;
+    _Mid->score = iVar14;
+    *(undefined4 *)&_Mid->field_0x8 = uVar15;
+    _Mid->factors[0] = bVar16;
+    *(undefined8 *)(_Mid->factors + 1) = uVar2;
+    *(undefined8 *)(_Mid->factors + 3) = uVar3;
+    *(undefined8 *)(_Mid->factors + 5) = uVar7;
+    *(undefined8 *)(_Mid->factors + 7) = uVar8;
+    *(undefined8 *)(_Mid->factors + 9) = uVar9;
+    *(undefined8 *)(_Mid->factors + 0xb) = uVar10;
+    *(undefined8 *)(_Mid->factors + 0xd) = uVar1;
+    iVar17 = (*_Pred)(_Mid,_First);
     if (iVar17 != 0) {
-      iVar17 = param_1->score;
-      uVar11 = *(undefined4 *)&param_1->field_0x8;
-      bVar12 = param_1->factors[0];
-      uVar2 = *(undefined8 *)(param_1->factors + 1);
-      uVar3 = *(undefined8 *)(param_1->factors + 3);
-      iVar13 = param_2->object;
-      iVar14 = param_2->score;
-      uVar15 = *(undefined4 *)&param_2->field_0x8;
-      bVar16 = param_2->factors[0];
-      uVar4 = *(undefined8 *)(param_2->factors + 1);
-      uVar5 = *(undefined8 *)(param_2->factors + 3);
-      uVar6 = *(undefined8 *)(param_2->factors + 5);
-      uVar7 = *(undefined8 *)(param_2->factors + 7);
-      uVar8 = *(undefined8 *)(param_2->factors + 9);
-      uVar9 = *(undefined8 *)(param_2->factors + 0xb);
-      uVar1 = *(undefined8 *)(param_2->factors + 0xd);
-      param_2->object = param_1->object;
-      param_2->score = iVar17;
-      *(undefined4 *)&param_2->field_0x8 = uVar11;
-      param_2->factors[0] = bVar12;
-      *(undefined8 *)(param_2->factors + 1) = uVar2;
-      *(undefined8 *)(param_2->factors + 3) = uVar3;
-      uVar2 = *(undefined8 *)(param_1->factors + 7);
-      uVar3 = *(undefined8 *)(param_1->factors + 9);
-      uVar10 = *(undefined8 *)(param_1->factors + 0xb);
-      *(undefined8 *)(param_2->factors + 5) = *(undefined8 *)(param_1->factors + 5);
-      *(undefined8 *)(param_2->factors + 7) = uVar2;
-      *(undefined8 *)(param_2->factors + 9) = uVar3;
-      *(undefined8 *)(param_2->factors + 0xb) = uVar10;
-      *(undefined8 *)(param_2->factors + 0xd) = *(undefined8 *)(param_1->factors + 0xd);
-      param_1->object = iVar13;
-      param_1->score = iVar14;
-      *(undefined4 *)&param_1->field_0x8 = uVar15;
-      param_1->factors[0] = bVar16;
-      *(undefined8 *)(param_1->factors + 1) = uVar4;
-      *(undefined8 *)(param_1->factors + 3) = uVar5;
-      *(undefined8 *)(param_1->factors + 5) = uVar6;
-      *(undefined8 *)(param_1->factors + 7) = uVar7;
-      *(undefined8 *)(param_1->factors + 9) = uVar8;
-      *(undefined8 *)(param_1->factors + 0xb) = uVar9;
-      *(undefined8 *)(param_1->factors + 0xd) = uVar1;
+      iVar17 = _First->score;
+      uVar11 = *(undefined4 *)&_First->field_0x8;
+      bVar12 = _First->factors[0];
+      uVar2 = *(undefined8 *)(_First->factors + 1);
+      uVar3 = *(undefined8 *)(_First->factors + 3);
+      iVar13 = _Mid->object;
+      iVar14 = _Mid->score;
+      uVar15 = *(undefined4 *)&_Mid->field_0x8;
+      bVar16 = _Mid->factors[0];
+      uVar4 = *(undefined8 *)(_Mid->factors + 1);
+      uVar5 = *(undefined8 *)(_Mid->factors + 3);
+      uVar6 = *(undefined8 *)(_Mid->factors + 5);
+      uVar7 = *(undefined8 *)(_Mid->factors + 7);
+      uVar8 = *(undefined8 *)(_Mid->factors + 9);
+      uVar9 = *(undefined8 *)(_Mid->factors + 0xb);
+      uVar1 = *(undefined8 *)(_Mid->factors + 0xd);
+      _Mid->object = _First->object;
+      _Mid->score = iVar17;
+      *(undefined4 *)&_Mid->field_0x8 = uVar11;
+      _Mid->factors[0] = bVar12;
+      *(undefined8 *)(_Mid->factors + 1) = uVar2;
+      *(undefined8 *)(_Mid->factors + 3) = uVar3;
+      uVar2 = *(undefined8 *)(_First->factors + 7);
+      uVar3 = *(undefined8 *)(_First->factors + 9);
+      uVar10 = *(undefined8 *)(_First->factors + 0xb);
+      *(undefined8 *)(_Mid->factors + 5) = *(undefined8 *)(_First->factors + 5);
+      *(undefined8 *)(_Mid->factors + 7) = uVar2;
+      *(undefined8 *)(_Mid->factors + 9) = uVar3;
+      *(undefined8 *)(_Mid->factors + 0xb) = uVar10;
+      *(undefined8 *)(_Mid->factors + 0xd) = *(undefined8 *)(_First->factors + 0xd);
+      _First->object = iVar13;
+      _First->score = iVar14;
+      *(undefined4 *)&_First->field_0x8 = uVar15;
+      _First->factors[0] = bVar16;
+      *(undefined8 *)(_First->factors + 1) = uVar4;
+      *(undefined8 *)(_First->factors + 3) = uVar5;
+      *(undefined8 *)(_First->factors + 5) = uVar6;
+      *(undefined8 *)(_First->factors + 7) = uVar7;
+      *(undefined8 *)(_First->factors + 9) = uVar8;
+      *(undefined8 *)(_First->factors + 0xb) = uVar9;
+      *(undefined8 *)(_First->factors + 0xd) = uVar1;
     }
   }
   return;
@@ -5714,29 +5709,29 @@ _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot
 void __cdecl
 std::
 _Med3_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-          (bot_score_item_s *param_1,bot_score_item_s *param_2,bot_score_item_s *param_3,
-          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *param_4)
+          (bot_score_item_s *_First,bot_score_item_s *_Mid,bot_score_item_s *_Last,
+          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *_Pred)
 
 {
   bot_score_item_s bVar1;
   int iVar2;
   
-  iVar2 = (*param_4)(param_2,param_1);
+  iVar2 = (*_Pred)(_Mid,_First);
   if (iVar2 != 0) {
-    bVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = bVar1;
+    bVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = bVar1;
   }
-  iVar2 = (*param_4)(param_3,param_2);
+  iVar2 = (*_Pred)(_Last,_Mid);
   if (iVar2 != 0) {
-    bVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = bVar1;
-    iVar2 = (*param_4)(param_2,param_1);
+    bVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = bVar1;
+    iVar2 = (*_Pred)(_Mid,_First);
     if (iVar2 != 0) {
-      bVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = bVar1;
+      bVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = bVar1;
     }
   }
   return;
@@ -5771,388 +5766,388 @@ _Partition_by_median_guess_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debu
   bot_debug_score_factor_t bVar16;
   int iVar17;
   longlong lVar18;
+  bot_debug_score_t *_Mid;
   bot_debug_score_t *pbVar19;
   bot_debug_score_t *pbVar20;
   bot_debug_score_t *pbVar21;
   bot_debug_score_t *pbVar22;
   bot_debug_score_t *pbVar23;
   bot_debug_score_t *pbVar24;
-  bot_debug_score_t *pbVar25;
   
-  pbVar20 = param_2 + -1;
-  pbVar19 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x48 >> 1);
-  lVar18 = ((longlong)pbVar20 - (longlong)param_1) / 0x48;
-  pbVar25 = param_1;
+  pbVar19 = param_2 + -1;
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x48 >> 1);
+  lVar18 = ((longlong)pbVar19 - (longlong)param_1) / 0x48;
+  pbVar24 = param_1;
   if (0x28 < lVar18) {
     lVar18 = lVar18 + 1 >> 3;
     _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
               (param_1,param_1 + lVar18,param_1 + lVar18 * 2,param_3);
     _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-              (pbVar19 + -lVar18,pbVar19,pbVar19 + lVar18,param_3);
-    pbVar20 = pbVar20 + -lVar18;
+              (_Mid + -lVar18,_Mid,_Mid + lVar18,param_3);
+    pbVar19 = pbVar19 + -lVar18;
     _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-              (param_2 + -1 + lVar18 * -2,pbVar20,param_2 + -1,param_3);
-    pbVar25 = param_1 + lVar18;
+              (param_2 + -1 + lVar18 * -2,pbVar19,param_2 + -1,param_3);
+    pbVar24 = param_1 + lVar18;
   }
   _Med3_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-            (pbVar25,pbVar19,pbVar20,param_3);
-  pbVar20 = pbVar19;
-  while (pbVar25 = pbVar20, param_1 < pbVar25) {
-    pbVar20 = pbVar25 + -1;
-    iVar17 = (*param_3)(pbVar20,pbVar25);
-    if ((iVar17 != 0) || (iVar17 = (*param_3)(pbVar25,pbVar20), iVar17 != 0)) break;
+            (pbVar24,_Mid,pbVar19,param_3);
+  pbVar19 = _Mid;
+  while (pbVar24 = pbVar19, param_1 < pbVar24) {
+    pbVar19 = pbVar24 + -1;
+    iVar17 = (*param_3)(pbVar19,pbVar24);
+    if ((iVar17 != 0) || (iVar17 = (*param_3)(pbVar24,pbVar19), iVar17 != 0)) break;
   }
   do {
-    pbVar19 = pbVar19 + 1;
-    pbVar20 = pbVar19;
-    pbVar22 = pbVar25;
-    if (param_2 <= pbVar19) break;
-    iVar17 = (*param_3)(pbVar19,pbVar25);
-    if ((iVar17 != 0) || (iVar17 = (*param_3)(pbVar25,pbVar19), iVar17 != 0)) break;
+    _Mid = _Mid + 1;
+    pbVar19 = _Mid;
+    pbVar21 = pbVar24;
+    if (param_2 <= _Mid) break;
+    iVar17 = (*param_3)(_Mid,pbVar24);
+    if ((iVar17 != 0) || (iVar17 = (*param_3)(pbVar24,_Mid), iVar17 != 0)) break;
   } while( true );
 joined_r0x000141639012:
-  pbVar24 = pbVar25;
-  if (param_2 <= pbVar19) {
+  pbVar23 = pbVar24;
+  if (param_2 <= _Mid) {
 joined_r0x00014163907b:
-    for (; param_1 < pbVar24; pbVar24 = pbVar24 + -1) {
-      pbVar21 = pbVar25 + -1;
-      iVar17 = (*param_3)(pbVar21,pbVar22);
-      pbVar23 = pbVar22;
+    for (; param_1 < pbVar23; pbVar23 = pbVar23 + -1) {
+      pbVar20 = pbVar24 + -1;
+      iVar17 = (*param_3)(pbVar20,pbVar21);
+      pbVar22 = pbVar21;
       if (iVar17 == 0) {
-        iVar17 = (*param_3)(pbVar22,pbVar21);
+        iVar17 = (*param_3)(pbVar21,pbVar20);
         if (iVar17 != 0) break;
-        pbVar23 = pbVar22 + -1;
-        if (pbVar23 != pbVar21) {
-          iVar17 = pbVar21->score;
-          uVar11 = *(undefined4 *)&pbVar25[-1].field_0x8;
-          bVar12 = pbVar25[-1].factors[0];
-          uVar2 = *(undefined8 *)(pbVar25[-1].factors + 1);
-          uVar3 = *(undefined8 *)(pbVar25[-1].factors + 3);
-          iVar13 = pbVar23->object;
-          iVar14 = pbVar23->score;
-          uVar15 = *(undefined4 *)&pbVar22[-1].field_0x8;
-          bVar16 = pbVar22[-1].factors[0];
-          uVar5 = *(undefined8 *)(pbVar22[-1].factors + 1);
-          uVar6 = *(undefined8 *)(pbVar22[-1].factors + 3);
-          uVar7 = *(undefined8 *)(pbVar22[-1].factors + 5);
-          uVar8 = *(undefined8 *)(pbVar22[-1].factors + 7);
-          uVar9 = *(undefined8 *)(pbVar22[-1].factors + 9);
-          uVar10 = *(undefined8 *)(pbVar22[-1].factors + 0xb);
-          uVar1 = *(undefined8 *)(pbVar22[-1].factors + 0xd);
-          pbVar23->object = pbVar21->object;
-          pbVar23->score = iVar17;
-          *(undefined4 *)&pbVar22[-1].field_0x8 = uVar11;
-          pbVar22[-1].factors[0] = bVar12;
-          *(undefined8 *)(pbVar22[-1].factors + 1) = uVar2;
-          *(undefined8 *)(pbVar22[-1].factors + 3) = uVar3;
-          uVar2 = *(undefined8 *)(pbVar25[-1].factors + 7);
-          uVar3 = *(undefined8 *)(pbVar25[-1].factors + 9);
-          uVar4 = *(undefined8 *)(pbVar25[-1].factors + 0xb);
-          *(undefined8 *)(pbVar22[-1].factors + 5) = *(undefined8 *)(pbVar25[-1].factors + 5);
-          *(undefined8 *)(pbVar22[-1].factors + 7) = uVar2;
-          *(undefined8 *)(pbVar22[-1].factors + 9) = uVar3;
-          *(undefined8 *)(pbVar22[-1].factors + 0xb) = uVar4;
-          *(undefined8 *)(pbVar22[-1].factors + 0xd) = *(undefined8 *)(pbVar25[-1].factors + 0xd);
-          pbVar21->object = iVar13;
-          pbVar21->score = iVar14;
-          *(undefined4 *)&pbVar25[-1].field_0x8 = uVar15;
-          pbVar25[-1].factors[0] = bVar16;
-          *(undefined8 *)(pbVar25[-1].factors + 1) = uVar5;
-          *(undefined8 *)(pbVar25[-1].factors + 3) = uVar6;
-          *(undefined8 *)(pbVar25[-1].factors + 5) = uVar7;
-          *(undefined8 *)(pbVar25[-1].factors + 7) = uVar8;
-          *(undefined8 *)(pbVar25[-1].factors + 9) = uVar9;
-          *(undefined8 *)(pbVar25[-1].factors + 0xb) = uVar10;
-          *(undefined8 *)(pbVar25[-1].factors + 0xd) = uVar1;
+        pbVar22 = pbVar21 + -1;
+        if (pbVar22 != pbVar20) {
+          iVar17 = pbVar20->score;
+          uVar11 = *(undefined4 *)&pbVar24[-1].field_0x8;
+          bVar12 = pbVar24[-1].factors[0];
+          uVar2 = *(undefined8 *)(pbVar24[-1].factors + 1);
+          uVar3 = *(undefined8 *)(pbVar24[-1].factors + 3);
+          iVar13 = pbVar22->object;
+          iVar14 = pbVar22->score;
+          uVar15 = *(undefined4 *)&pbVar21[-1].field_0x8;
+          bVar16 = pbVar21[-1].factors[0];
+          uVar5 = *(undefined8 *)(pbVar21[-1].factors + 1);
+          uVar6 = *(undefined8 *)(pbVar21[-1].factors + 3);
+          uVar7 = *(undefined8 *)(pbVar21[-1].factors + 5);
+          uVar8 = *(undefined8 *)(pbVar21[-1].factors + 7);
+          uVar9 = *(undefined8 *)(pbVar21[-1].factors + 9);
+          uVar10 = *(undefined8 *)(pbVar21[-1].factors + 0xb);
+          uVar1 = *(undefined8 *)(pbVar21[-1].factors + 0xd);
+          pbVar22->object = pbVar20->object;
+          pbVar22->score = iVar17;
+          *(undefined4 *)&pbVar21[-1].field_0x8 = uVar11;
+          pbVar21[-1].factors[0] = bVar12;
+          *(undefined8 *)(pbVar21[-1].factors + 1) = uVar2;
+          *(undefined8 *)(pbVar21[-1].factors + 3) = uVar3;
+          uVar2 = *(undefined8 *)(pbVar24[-1].factors + 7);
+          uVar3 = *(undefined8 *)(pbVar24[-1].factors + 9);
+          uVar4 = *(undefined8 *)(pbVar24[-1].factors + 0xb);
+          *(undefined8 *)(pbVar21[-1].factors + 5) = *(undefined8 *)(pbVar24[-1].factors + 5);
+          *(undefined8 *)(pbVar21[-1].factors + 7) = uVar2;
+          *(undefined8 *)(pbVar21[-1].factors + 9) = uVar3;
+          *(undefined8 *)(pbVar21[-1].factors + 0xb) = uVar4;
+          *(undefined8 *)(pbVar21[-1].factors + 0xd) = *(undefined8 *)(pbVar24[-1].factors + 0xd);
+          pbVar20->object = iVar13;
+          pbVar20->score = iVar14;
+          *(undefined4 *)&pbVar24[-1].field_0x8 = uVar15;
+          pbVar24[-1].factors[0] = bVar16;
+          *(undefined8 *)(pbVar24[-1].factors + 1) = uVar5;
+          *(undefined8 *)(pbVar24[-1].factors + 3) = uVar6;
+          *(undefined8 *)(pbVar24[-1].factors + 5) = uVar7;
+          *(undefined8 *)(pbVar24[-1].factors + 7) = uVar8;
+          *(undefined8 *)(pbVar24[-1].factors + 9) = uVar9;
+          *(undefined8 *)(pbVar24[-1].factors + 0xb) = uVar10;
+          *(undefined8 *)(pbVar24[-1].factors + 0xd) = uVar1;
         }
       }
-      pbVar25 = pbVar21;
-      pbVar22 = pbVar23;
+      pbVar24 = pbVar20;
+      pbVar21 = pbVar22;
     }
-    if (pbVar24 == param_1) {
-      if (pbVar19 == param_2) {
-        __return_storage_ptr__->first = pbVar22;
-        __return_storage_ptr__->second = pbVar20;
+    if (pbVar23 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pbVar21;
+        __return_storage_ptr__->second = pbVar19;
         return __return_storage_ptr__;
       }
-      if (pbVar20 != pbVar19) {
-        iVar17 = pbVar20->score;
-        uVar11 = *(undefined4 *)&pbVar20->field_0x8;
-        bVar12 = pbVar20->factors[0];
-        uVar2 = *(undefined8 *)(pbVar20->factors + 1);
-        uVar3 = *(undefined8 *)(pbVar20->factors + 3);
-        iVar13 = pbVar22->object;
-        iVar14 = pbVar22->score;
-        uVar15 = *(undefined4 *)&pbVar22->field_0x8;
-        bVar16 = pbVar22->factors[0];
-        uVar4 = *(undefined8 *)(pbVar22->factors + 1);
-        uVar5 = *(undefined8 *)(pbVar22->factors + 3);
-        uVar6 = *(undefined8 *)(pbVar22->factors + 5);
-        uVar7 = *(undefined8 *)(pbVar22->factors + 7);
-        uVar8 = *(undefined8 *)(pbVar22->factors + 9);
-        uVar9 = *(undefined8 *)(pbVar22->factors + 0xb);
-        uVar1 = *(undefined8 *)(pbVar22->factors + 0xd);
-        pbVar22->object = pbVar20->object;
-        pbVar22->score = iVar17;
-        *(undefined4 *)&pbVar22->field_0x8 = uVar11;
-        pbVar22->factors[0] = bVar12;
-        *(undefined8 *)(pbVar22->factors + 1) = uVar2;
-        *(undefined8 *)(pbVar22->factors + 3) = uVar3;
-        uVar2 = *(undefined8 *)(pbVar20->factors + 7);
-        uVar3 = *(undefined8 *)(pbVar20->factors + 9);
-        uVar10 = *(undefined8 *)(pbVar20->factors + 0xb);
-        *(undefined8 *)(pbVar22->factors + 5) = *(undefined8 *)(pbVar20->factors + 5);
-        *(undefined8 *)(pbVar22->factors + 7) = uVar2;
-        *(undefined8 *)(pbVar22->factors + 9) = uVar3;
-        *(undefined8 *)(pbVar22->factors + 0xb) = uVar10;
-        *(undefined8 *)(pbVar22->factors + 0xd) = *(undefined8 *)(pbVar20->factors + 0xd);
-        pbVar20->object = iVar13;
-        pbVar20->score = iVar14;
-        *(undefined4 *)&pbVar20->field_0x8 = uVar15;
-        pbVar20->factors[0] = bVar16;
-        *(undefined8 *)(pbVar20->factors + 1) = uVar4;
-        *(undefined8 *)(pbVar20->factors + 3) = uVar5;
-        *(undefined8 *)(pbVar20->factors + 5) = uVar6;
-        *(undefined8 *)(pbVar20->factors + 7) = uVar7;
-        *(undefined8 *)(pbVar20->factors + 9) = uVar8;
-        *(undefined8 *)(pbVar20->factors + 0xb) = uVar9;
-        *(undefined8 *)(pbVar20->factors + 0xd) = uVar1;
+      if (pbVar19 != _Mid) {
+        iVar17 = pbVar19->score;
+        uVar11 = *(undefined4 *)&pbVar19->field_0x8;
+        bVar12 = pbVar19->factors[0];
+        uVar2 = *(undefined8 *)(pbVar19->factors + 1);
+        uVar3 = *(undefined8 *)(pbVar19->factors + 3);
+        iVar13 = pbVar21->object;
+        iVar14 = pbVar21->score;
+        uVar15 = *(undefined4 *)&pbVar21->field_0x8;
+        bVar16 = pbVar21->factors[0];
+        uVar4 = *(undefined8 *)(pbVar21->factors + 1);
+        uVar5 = *(undefined8 *)(pbVar21->factors + 3);
+        uVar6 = *(undefined8 *)(pbVar21->factors + 5);
+        uVar7 = *(undefined8 *)(pbVar21->factors + 7);
+        uVar8 = *(undefined8 *)(pbVar21->factors + 9);
+        uVar9 = *(undefined8 *)(pbVar21->factors + 0xb);
+        uVar1 = *(undefined8 *)(pbVar21->factors + 0xd);
+        pbVar21->object = pbVar19->object;
+        pbVar21->score = iVar17;
+        *(undefined4 *)&pbVar21->field_0x8 = uVar11;
+        pbVar21->factors[0] = bVar12;
+        *(undefined8 *)(pbVar21->factors + 1) = uVar2;
+        *(undefined8 *)(pbVar21->factors + 3) = uVar3;
+        uVar2 = *(undefined8 *)(pbVar19->factors + 7);
+        uVar3 = *(undefined8 *)(pbVar19->factors + 9);
+        uVar10 = *(undefined8 *)(pbVar19->factors + 0xb);
+        *(undefined8 *)(pbVar21->factors + 5) = *(undefined8 *)(pbVar19->factors + 5);
+        *(undefined8 *)(pbVar21->factors + 7) = uVar2;
+        *(undefined8 *)(pbVar21->factors + 9) = uVar3;
+        *(undefined8 *)(pbVar21->factors + 0xb) = uVar10;
+        *(undefined8 *)(pbVar21->factors + 0xd) = *(undefined8 *)(pbVar19->factors + 0xd);
+        pbVar19->object = iVar13;
+        pbVar19->score = iVar14;
+        *(undefined4 *)&pbVar19->field_0x8 = uVar15;
+        pbVar19->factors[0] = bVar16;
+        *(undefined8 *)(pbVar19->factors + 1) = uVar4;
+        *(undefined8 *)(pbVar19->factors + 3) = uVar5;
+        *(undefined8 *)(pbVar19->factors + 5) = uVar6;
+        *(undefined8 *)(pbVar19->factors + 7) = uVar7;
+        *(undefined8 *)(pbVar19->factors + 9) = uVar8;
+        *(undefined8 *)(pbVar19->factors + 0xb) = uVar9;
+        *(undefined8 *)(pbVar19->factors + 0xd) = uVar1;
       }
-      iVar17 = pbVar19->score;
-      uVar11 = *(undefined4 *)&pbVar19->field_0x8;
-      bVar12 = pbVar19->factors[0];
-      uVar2 = *(undefined8 *)(pbVar19->factors + 1);
-      uVar3 = *(undefined8 *)(pbVar19->factors + 3);
-      iVar13 = pbVar22->object;
-      iVar14 = pbVar22->score;
-      uVar15 = *(undefined4 *)&pbVar22->field_0x8;
-      bVar16 = pbVar22->factors[0];
-      uVar5 = *(undefined8 *)(pbVar22->factors + 1);
-      uVar6 = *(undefined8 *)(pbVar22->factors + 3);
-      uVar7 = *(undefined8 *)(pbVar22->factors + 5);
-      uVar8 = *(undefined8 *)(pbVar22->factors + 7);
-      uVar9 = *(undefined8 *)(pbVar22->factors + 9);
-      uVar10 = *(undefined8 *)(pbVar22->factors + 0xb);
-      uVar1 = *(undefined8 *)(pbVar22->factors + 0xd);
-      pbVar22->object = pbVar19->object;
-      pbVar22->score = iVar17;
-      *(undefined4 *)&pbVar22->field_0x8 = uVar11;
-      pbVar22->factors[0] = bVar12;
-      *(undefined8 *)(pbVar22->factors + 1) = uVar2;
-      *(undefined8 *)(pbVar22->factors + 3) = uVar3;
-      uVar2 = *(undefined8 *)(pbVar19->factors + 7);
-      uVar3 = *(undefined8 *)(pbVar19->factors + 9);
-      uVar4 = *(undefined8 *)(pbVar19->factors + 0xb);
-      *(undefined8 *)(pbVar22->factors + 5) = *(undefined8 *)(pbVar19->factors + 5);
-      *(undefined8 *)(pbVar22->factors + 7) = uVar2;
-      *(undefined8 *)(pbVar22->factors + 9) = uVar3;
-      *(undefined8 *)(pbVar22->factors + 0xb) = uVar4;
-      *(undefined8 *)(pbVar22->factors + 0xd) = *(undefined8 *)(pbVar19->factors + 0xd);
-      pbVar19->object = iVar13;
-      pbVar19->score = iVar14;
-      *(undefined4 *)&pbVar19->field_0x8 = uVar15;
-      pbVar19->factors[0] = bVar16;
-      *(undefined8 *)(pbVar19->factors + 1) = uVar5;
-      *(undefined8 *)(pbVar19->factors + 3) = uVar6;
-      *(undefined8 *)(pbVar19->factors + 5) = uVar7;
-      *(undefined8 *)(pbVar19->factors + 7) = uVar8;
-      *(undefined8 *)(pbVar19->factors + 9) = uVar9;
-      *(undefined8 *)(pbVar19->factors + 0xb) = uVar10;
-      *(undefined8 *)(pbVar19->factors + 0xd) = uVar1;
+      iVar17 = _Mid->score;
+      uVar11 = *(undefined4 *)&_Mid->field_0x8;
+      bVar12 = _Mid->factors[0];
+      uVar2 = *(undefined8 *)(_Mid->factors + 1);
+      uVar3 = *(undefined8 *)(_Mid->factors + 3);
+      iVar13 = pbVar21->object;
+      iVar14 = pbVar21->score;
+      uVar15 = *(undefined4 *)&pbVar21->field_0x8;
+      bVar16 = pbVar21->factors[0];
+      uVar5 = *(undefined8 *)(pbVar21->factors + 1);
+      uVar6 = *(undefined8 *)(pbVar21->factors + 3);
+      uVar7 = *(undefined8 *)(pbVar21->factors + 5);
+      uVar8 = *(undefined8 *)(pbVar21->factors + 7);
+      uVar9 = *(undefined8 *)(pbVar21->factors + 9);
+      uVar10 = *(undefined8 *)(pbVar21->factors + 0xb);
+      uVar1 = *(undefined8 *)(pbVar21->factors + 0xd);
+      pbVar21->object = _Mid->object;
+      pbVar21->score = iVar17;
+      *(undefined4 *)&pbVar21->field_0x8 = uVar11;
+      pbVar21->factors[0] = bVar12;
+      *(undefined8 *)(pbVar21->factors + 1) = uVar2;
+      *(undefined8 *)(pbVar21->factors + 3) = uVar3;
+      uVar2 = *(undefined8 *)(_Mid->factors + 7);
+      uVar3 = *(undefined8 *)(_Mid->factors + 9);
+      uVar4 = *(undefined8 *)(_Mid->factors + 0xb);
+      *(undefined8 *)(pbVar21->factors + 5) = *(undefined8 *)(_Mid->factors + 5);
+      *(undefined8 *)(pbVar21->factors + 7) = uVar2;
+      *(undefined8 *)(pbVar21->factors + 9) = uVar3;
+      *(undefined8 *)(pbVar21->factors + 0xb) = uVar4;
+      *(undefined8 *)(pbVar21->factors + 0xd) = *(undefined8 *)(_Mid->factors + 0xd);
+      _Mid->object = iVar13;
+      _Mid->score = iVar14;
+      *(undefined4 *)&_Mid->field_0x8 = uVar15;
+      _Mid->factors[0] = bVar16;
+      *(undefined8 *)(_Mid->factors + 1) = uVar5;
+      *(undefined8 *)(_Mid->factors + 3) = uVar6;
+      *(undefined8 *)(_Mid->factors + 5) = uVar7;
+      *(undefined8 *)(_Mid->factors + 7) = uVar8;
+      *(undefined8 *)(_Mid->factors + 9) = uVar9;
+      *(undefined8 *)(_Mid->factors + 0xb) = uVar10;
+      *(undefined8 *)(_Mid->factors + 0xd) = uVar1;
+      _Mid = _Mid + 1;
       pbVar19 = pbVar19 + 1;
-      pbVar20 = pbVar20 + 1;
-      pbVar25 = pbVar24;
-      pbVar22 = pbVar22 + 1;
+      pbVar24 = pbVar23;
+      pbVar21 = pbVar21 + 1;
     }
     else {
-      pbVar25 = pbVar24 + -1;
-      if (pbVar19 == param_2) {
-        pbVar23 = pbVar22 + -1;
-        if (pbVar25 != pbVar23) {
-          iVar17 = pbVar23->score;
-          uVar11 = *(undefined4 *)&pbVar22[-1].field_0x8;
-          bVar12 = pbVar22[-1].factors[0];
-          uVar2 = *(undefined8 *)(pbVar22[-1].factors + 1);
-          uVar3 = *(undefined8 *)(pbVar22[-1].factors + 3);
-          iVar13 = pbVar25->object;
-          iVar14 = pbVar25->score;
-          uVar15 = *(undefined4 *)&pbVar24[-1].field_0x8;
-          bVar16 = pbVar24[-1].factors[0];
-          uVar4 = *(undefined8 *)(pbVar24[-1].factors + 1);
-          uVar5 = *(undefined8 *)(pbVar24[-1].factors + 3);
-          uVar6 = *(undefined8 *)(pbVar24[-1].factors + 5);
-          uVar7 = *(undefined8 *)(pbVar24[-1].factors + 7);
-          uVar8 = *(undefined8 *)(pbVar24[-1].factors + 9);
-          uVar9 = *(undefined8 *)(pbVar24[-1].factors + 0xb);
-          uVar1 = *(undefined8 *)(pbVar24[-1].factors + 0xd);
-          pbVar25->object = pbVar23->object;
-          pbVar25->score = iVar17;
-          *(undefined4 *)&pbVar24[-1].field_0x8 = uVar11;
-          pbVar24[-1].factors[0] = bVar12;
-          *(undefined8 *)(pbVar24[-1].factors + 1) = uVar2;
-          *(undefined8 *)(pbVar24[-1].factors + 3) = uVar3;
-          uVar2 = *(undefined8 *)(pbVar22[-1].factors + 7);
-          uVar3 = *(undefined8 *)(pbVar22[-1].factors + 9);
-          uVar10 = *(undefined8 *)(pbVar22[-1].factors + 0xb);
-          *(undefined8 *)(pbVar24[-1].factors + 5) = *(undefined8 *)(pbVar22[-1].factors + 5);
-          *(undefined8 *)(pbVar24[-1].factors + 7) = uVar2;
-          *(undefined8 *)(pbVar24[-1].factors + 9) = uVar3;
-          *(undefined8 *)(pbVar24[-1].factors + 0xb) = uVar10;
-          *(undefined8 *)(pbVar24[-1].factors + 0xd) = *(undefined8 *)(pbVar22[-1].factors + 0xd);
-          pbVar23->object = iVar13;
-          pbVar23->score = iVar14;
-          *(undefined4 *)&pbVar22[-1].field_0x8 = uVar15;
-          pbVar22[-1].factors[0] = bVar16;
-          *(undefined8 *)(pbVar22[-1].factors + 1) = uVar4;
-          *(undefined8 *)(pbVar22[-1].factors + 3) = uVar5;
-          *(undefined8 *)(pbVar22[-1].factors + 5) = uVar6;
-          *(undefined8 *)(pbVar22[-1].factors + 7) = uVar7;
-          *(undefined8 *)(pbVar22[-1].factors + 9) = uVar8;
-          *(undefined8 *)(pbVar22[-1].factors + 0xb) = uVar9;
-          *(undefined8 *)(pbVar22[-1].factors + 0xd) = uVar1;
+      pbVar24 = pbVar23 + -1;
+      if (_Mid == param_2) {
+        pbVar22 = pbVar21 + -1;
+        if (pbVar24 != pbVar22) {
+          iVar17 = pbVar22->score;
+          uVar11 = *(undefined4 *)&pbVar21[-1].field_0x8;
+          bVar12 = pbVar21[-1].factors[0];
+          uVar2 = *(undefined8 *)(pbVar21[-1].factors + 1);
+          uVar3 = *(undefined8 *)(pbVar21[-1].factors + 3);
+          iVar13 = pbVar24->object;
+          iVar14 = pbVar24->score;
+          uVar15 = *(undefined4 *)&pbVar23[-1].field_0x8;
+          bVar16 = pbVar23[-1].factors[0];
+          uVar4 = *(undefined8 *)(pbVar23[-1].factors + 1);
+          uVar5 = *(undefined8 *)(pbVar23[-1].factors + 3);
+          uVar6 = *(undefined8 *)(pbVar23[-1].factors + 5);
+          uVar7 = *(undefined8 *)(pbVar23[-1].factors + 7);
+          uVar8 = *(undefined8 *)(pbVar23[-1].factors + 9);
+          uVar9 = *(undefined8 *)(pbVar23[-1].factors + 0xb);
+          uVar1 = *(undefined8 *)(pbVar23[-1].factors + 0xd);
+          pbVar24->object = pbVar22->object;
+          pbVar24->score = iVar17;
+          *(undefined4 *)&pbVar23[-1].field_0x8 = uVar11;
+          pbVar23[-1].factors[0] = bVar12;
+          *(undefined8 *)(pbVar23[-1].factors + 1) = uVar2;
+          *(undefined8 *)(pbVar23[-1].factors + 3) = uVar3;
+          uVar2 = *(undefined8 *)(pbVar21[-1].factors + 7);
+          uVar3 = *(undefined8 *)(pbVar21[-1].factors + 9);
+          uVar10 = *(undefined8 *)(pbVar21[-1].factors + 0xb);
+          *(undefined8 *)(pbVar23[-1].factors + 5) = *(undefined8 *)(pbVar21[-1].factors + 5);
+          *(undefined8 *)(pbVar23[-1].factors + 7) = uVar2;
+          *(undefined8 *)(pbVar23[-1].factors + 9) = uVar3;
+          *(undefined8 *)(pbVar23[-1].factors + 0xb) = uVar10;
+          *(undefined8 *)(pbVar23[-1].factors + 0xd) = *(undefined8 *)(pbVar21[-1].factors + 0xd);
+          pbVar22->object = iVar13;
+          pbVar22->score = iVar14;
+          *(undefined4 *)&pbVar21[-1].field_0x8 = uVar15;
+          pbVar21[-1].factors[0] = bVar16;
+          *(undefined8 *)(pbVar21[-1].factors + 1) = uVar4;
+          *(undefined8 *)(pbVar21[-1].factors + 3) = uVar5;
+          *(undefined8 *)(pbVar21[-1].factors + 5) = uVar6;
+          *(undefined8 *)(pbVar21[-1].factors + 7) = uVar7;
+          *(undefined8 *)(pbVar21[-1].factors + 9) = uVar8;
+          *(undefined8 *)(pbVar21[-1].factors + 0xb) = uVar9;
+          *(undefined8 *)(pbVar21[-1].factors + 0xd) = uVar1;
         }
-        iVar17 = pbVar20[-1].score;
-        uVar11 = *(undefined4 *)&pbVar20[-1].field_0x8;
-        bVar12 = pbVar20[-1].factors[0];
-        uVar2 = *(undefined8 *)(pbVar20[-1].factors + 1);
-        uVar3 = *(undefined8 *)(pbVar20[-1].factors + 3);
-        iVar13 = pbVar23->object;
-        iVar14 = pbVar23->score;
-        uVar15 = *(undefined4 *)&pbVar22[-1].field_0x8;
-        bVar16 = pbVar22[-1].factors[0];
-        uVar5 = *(undefined8 *)(pbVar22[-1].factors + 1);
-        uVar6 = *(undefined8 *)(pbVar22[-1].factors + 3);
-        uVar7 = *(undefined8 *)(pbVar22[-1].factors + 5);
-        uVar8 = *(undefined8 *)(pbVar22[-1].factors + 7);
-        uVar9 = *(undefined8 *)(pbVar22[-1].factors + 9);
-        uVar10 = *(undefined8 *)(pbVar22[-1].factors + 0xb);
-        uVar1 = *(undefined8 *)(pbVar22[-1].factors + 0xd);
-        pbVar23->object = pbVar20[-1].object;
-        pbVar23->score = iVar17;
-        *(undefined4 *)&pbVar22[-1].field_0x8 = uVar11;
-        pbVar22[-1].factors[0] = bVar12;
-        *(undefined8 *)(pbVar22[-1].factors + 1) = uVar2;
-        *(undefined8 *)(pbVar22[-1].factors + 3) = uVar3;
-        uVar2 = *(undefined8 *)(pbVar20[-1].factors + 7);
-        uVar3 = *(undefined8 *)(pbVar20[-1].factors + 9);
-        uVar4 = *(undefined8 *)(pbVar20[-1].factors + 0xb);
-        pbVar24 = pbVar20 + -1;
-        *(undefined8 *)(pbVar22[-1].factors + 5) = *(undefined8 *)(pbVar20[-1].factors + 5);
-        *(undefined8 *)(pbVar22[-1].factors + 7) = uVar2;
-        *(undefined8 *)(pbVar22[-1].factors + 9) = uVar3;
-        *(undefined8 *)(pbVar22[-1].factors + 0xb) = uVar4;
-        *(undefined8 *)(pbVar22[-1].factors + 0xd) = *(undefined8 *)(pbVar20[-1].factors + 0xd);
-        pbVar24->object = iVar13;
-        pbVar24->score = iVar14;
-        *(undefined4 *)&pbVar20[-1].field_0x8 = uVar15;
-        pbVar20[-1].factors[0] = bVar16;
-        *(undefined8 *)(pbVar20[-1].factors + 1) = uVar5;
-        *(undefined8 *)(pbVar20[-1].factors + 3) = uVar6;
-        *(undefined8 *)(pbVar20[-1].factors + 5) = uVar7;
-        *(undefined8 *)(pbVar20[-1].factors + 7) = uVar8;
-        *(undefined8 *)(pbVar20[-1].factors + 9) = uVar9;
-        *(undefined8 *)(pbVar20[-1].factors + 0xb) = uVar10;
-        *(undefined8 *)(pbVar20[-1].factors + 0xd) = uVar1;
-        pbVar20 = pbVar24;
-        pbVar22 = pbVar23;
+        iVar17 = pbVar19[-1].score;
+        uVar11 = *(undefined4 *)&pbVar19[-1].field_0x8;
+        bVar12 = pbVar19[-1].factors[0];
+        uVar2 = *(undefined8 *)(pbVar19[-1].factors + 1);
+        uVar3 = *(undefined8 *)(pbVar19[-1].factors + 3);
+        iVar13 = pbVar22->object;
+        iVar14 = pbVar22->score;
+        uVar15 = *(undefined4 *)&pbVar21[-1].field_0x8;
+        bVar16 = pbVar21[-1].factors[0];
+        uVar5 = *(undefined8 *)(pbVar21[-1].factors + 1);
+        uVar6 = *(undefined8 *)(pbVar21[-1].factors + 3);
+        uVar7 = *(undefined8 *)(pbVar21[-1].factors + 5);
+        uVar8 = *(undefined8 *)(pbVar21[-1].factors + 7);
+        uVar9 = *(undefined8 *)(pbVar21[-1].factors + 9);
+        uVar10 = *(undefined8 *)(pbVar21[-1].factors + 0xb);
+        uVar1 = *(undefined8 *)(pbVar21[-1].factors + 0xd);
+        pbVar22->object = pbVar19[-1].object;
+        pbVar22->score = iVar17;
+        *(undefined4 *)&pbVar21[-1].field_0x8 = uVar11;
+        pbVar21[-1].factors[0] = bVar12;
+        *(undefined8 *)(pbVar21[-1].factors + 1) = uVar2;
+        *(undefined8 *)(pbVar21[-1].factors + 3) = uVar3;
+        uVar2 = *(undefined8 *)(pbVar19[-1].factors + 7);
+        uVar3 = *(undefined8 *)(pbVar19[-1].factors + 9);
+        uVar4 = *(undefined8 *)(pbVar19[-1].factors + 0xb);
+        pbVar23 = pbVar19 + -1;
+        *(undefined8 *)(pbVar21[-1].factors + 5) = *(undefined8 *)(pbVar19[-1].factors + 5);
+        *(undefined8 *)(pbVar21[-1].factors + 7) = uVar2;
+        *(undefined8 *)(pbVar21[-1].factors + 9) = uVar3;
+        *(undefined8 *)(pbVar21[-1].factors + 0xb) = uVar4;
+        *(undefined8 *)(pbVar21[-1].factors + 0xd) = *(undefined8 *)(pbVar19[-1].factors + 0xd);
+        pbVar23->object = iVar13;
+        pbVar23->score = iVar14;
+        *(undefined4 *)&pbVar19[-1].field_0x8 = uVar15;
+        pbVar19[-1].factors[0] = bVar16;
+        *(undefined8 *)(pbVar19[-1].factors + 1) = uVar5;
+        *(undefined8 *)(pbVar19[-1].factors + 3) = uVar6;
+        *(undefined8 *)(pbVar19[-1].factors + 5) = uVar7;
+        *(undefined8 *)(pbVar19[-1].factors + 7) = uVar8;
+        *(undefined8 *)(pbVar19[-1].factors + 9) = uVar9;
+        *(undefined8 *)(pbVar19[-1].factors + 0xb) = uVar10;
+        *(undefined8 *)(pbVar19[-1].factors + 0xd) = uVar1;
+        pbVar19 = pbVar23;
+        pbVar21 = pbVar22;
       }
       else {
-        iVar17 = pbVar25->score;
-        uVar11 = *(undefined4 *)&pbVar24[-1].field_0x8;
-        bVar12 = pbVar24[-1].factors[0];
-        uVar2 = *(undefined8 *)(pbVar24[-1].factors + 1);
-        uVar3 = *(undefined8 *)(pbVar24[-1].factors + 3);
-        iVar13 = pbVar19->object;
-        iVar14 = pbVar19->score;
-        uVar15 = *(undefined4 *)&pbVar19->field_0x8;
-        bVar16 = pbVar19->factors[0];
-        uVar5 = *(undefined8 *)(pbVar19->factors + 1);
-        uVar6 = *(undefined8 *)(pbVar19->factors + 3);
-        uVar7 = *(undefined8 *)(pbVar19->factors + 5);
-        uVar8 = *(undefined8 *)(pbVar19->factors + 7);
-        uVar9 = *(undefined8 *)(pbVar19->factors + 9);
-        uVar10 = *(undefined8 *)(pbVar19->factors + 0xb);
-        uVar1 = *(undefined8 *)(pbVar19->factors + 0xd);
-        pbVar19->object = pbVar25->object;
-        pbVar19->score = iVar17;
-        *(undefined4 *)&pbVar19->field_0x8 = uVar11;
-        pbVar19->factors[0] = bVar12;
-        *(undefined8 *)(pbVar19->factors + 1) = uVar2;
-        *(undefined8 *)(pbVar19->factors + 3) = uVar3;
-        uVar2 = *(undefined8 *)(pbVar24[-1].factors + 7);
-        uVar3 = *(undefined8 *)(pbVar24[-1].factors + 9);
-        uVar4 = *(undefined8 *)(pbVar24[-1].factors + 0xb);
-        *(undefined8 *)(pbVar19->factors + 5) = *(undefined8 *)(pbVar24[-1].factors + 5);
-        *(undefined8 *)(pbVar19->factors + 7) = uVar2;
-        *(undefined8 *)(pbVar19->factors + 9) = uVar3;
-        *(undefined8 *)(pbVar19->factors + 0xb) = uVar4;
-        *(undefined8 *)(pbVar19->factors + 0xd) = *(undefined8 *)(pbVar24[-1].factors + 0xd);
-        pbVar25->object = iVar13;
-        pbVar25->score = iVar14;
-        *(undefined4 *)&pbVar24[-1].field_0x8 = uVar15;
-        pbVar24[-1].factors[0] = bVar16;
-        *(undefined8 *)(pbVar24[-1].factors + 1) = uVar5;
-        *(undefined8 *)(pbVar24[-1].factors + 3) = uVar6;
-        *(undefined8 *)(pbVar24[-1].factors + 5) = uVar7;
-        *(undefined8 *)(pbVar24[-1].factors + 7) = uVar8;
-        *(undefined8 *)(pbVar24[-1].factors + 9) = uVar9;
-        *(undefined8 *)(pbVar24[-1].factors + 0xb) = uVar10;
-        *(undefined8 *)(pbVar24[-1].factors + 0xd) = uVar1;
-        pbVar19 = pbVar19 + 1;
+        iVar17 = pbVar24->score;
+        uVar11 = *(undefined4 *)&pbVar23[-1].field_0x8;
+        bVar12 = pbVar23[-1].factors[0];
+        uVar2 = *(undefined8 *)(pbVar23[-1].factors + 1);
+        uVar3 = *(undefined8 *)(pbVar23[-1].factors + 3);
+        iVar13 = _Mid->object;
+        iVar14 = _Mid->score;
+        uVar15 = *(undefined4 *)&_Mid->field_0x8;
+        bVar16 = _Mid->factors[0];
+        uVar5 = *(undefined8 *)(_Mid->factors + 1);
+        uVar6 = *(undefined8 *)(_Mid->factors + 3);
+        uVar7 = *(undefined8 *)(_Mid->factors + 5);
+        uVar8 = *(undefined8 *)(_Mid->factors + 7);
+        uVar9 = *(undefined8 *)(_Mid->factors + 9);
+        uVar10 = *(undefined8 *)(_Mid->factors + 0xb);
+        uVar1 = *(undefined8 *)(_Mid->factors + 0xd);
+        _Mid->object = pbVar24->object;
+        _Mid->score = iVar17;
+        *(undefined4 *)&_Mid->field_0x8 = uVar11;
+        _Mid->factors[0] = bVar12;
+        *(undefined8 *)(_Mid->factors + 1) = uVar2;
+        *(undefined8 *)(_Mid->factors + 3) = uVar3;
+        uVar2 = *(undefined8 *)(pbVar23[-1].factors + 7);
+        uVar3 = *(undefined8 *)(pbVar23[-1].factors + 9);
+        uVar4 = *(undefined8 *)(pbVar23[-1].factors + 0xb);
+        *(undefined8 *)(_Mid->factors + 5) = *(undefined8 *)(pbVar23[-1].factors + 5);
+        *(undefined8 *)(_Mid->factors + 7) = uVar2;
+        *(undefined8 *)(_Mid->factors + 9) = uVar3;
+        *(undefined8 *)(_Mid->factors + 0xb) = uVar4;
+        *(undefined8 *)(_Mid->factors + 0xd) = *(undefined8 *)(pbVar23[-1].factors + 0xd);
+        pbVar24->object = iVar13;
+        pbVar24->score = iVar14;
+        *(undefined4 *)&pbVar23[-1].field_0x8 = uVar15;
+        pbVar23[-1].factors[0] = bVar16;
+        *(undefined8 *)(pbVar23[-1].factors + 1) = uVar5;
+        *(undefined8 *)(pbVar23[-1].factors + 3) = uVar6;
+        *(undefined8 *)(pbVar23[-1].factors + 5) = uVar7;
+        *(undefined8 *)(pbVar23[-1].factors + 7) = uVar8;
+        *(undefined8 *)(pbVar23[-1].factors + 9) = uVar9;
+        *(undefined8 *)(pbVar23[-1].factors + 0xb) = uVar10;
+        *(undefined8 *)(pbVar23[-1].factors + 0xd) = uVar1;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x000141639012;
   }
-  iVar17 = (*param_3)(pbVar22,pbVar19);
+  iVar17 = (*param_3)(pbVar21,_Mid);
   if (iVar17 == 0) {
-    iVar17 = (*param_3)(pbVar19,pbVar22);
+    iVar17 = (*param_3)(_Mid,pbVar21);
     if (iVar17 != 0) goto joined_r0x00014163907b;
-    if (pbVar20 != pbVar19) {
-      iVar17 = pbVar19->score;
-      uVar11 = *(undefined4 *)&pbVar19->field_0x8;
-      bVar12 = pbVar19->factors[0];
-      uVar2 = *(undefined8 *)(pbVar19->factors + 1);
-      uVar3 = *(undefined8 *)(pbVar19->factors + 3);
-      iVar13 = pbVar20->object;
-      iVar14 = pbVar20->score;
-      uVar15 = *(undefined4 *)&pbVar20->field_0x8;
-      bVar16 = pbVar20->factors[0];
-      uVar5 = *(undefined8 *)(pbVar20->factors + 1);
-      uVar6 = *(undefined8 *)(pbVar20->factors + 3);
-      uVar7 = *(undefined8 *)(pbVar20->factors + 5);
-      uVar8 = *(undefined8 *)(pbVar20->factors + 7);
-      uVar9 = *(undefined8 *)(pbVar20->factors + 9);
-      uVar10 = *(undefined8 *)(pbVar20->factors + 0xb);
-      uVar1 = *(undefined8 *)(pbVar20->factors + 0xd);
-      pbVar20->object = pbVar19->object;
-      pbVar20->score = iVar17;
-      *(undefined4 *)&pbVar20->field_0x8 = uVar11;
-      pbVar20->factors[0] = bVar12;
-      *(undefined8 *)(pbVar20->factors + 1) = uVar2;
-      *(undefined8 *)(pbVar20->factors + 3) = uVar3;
-      uVar2 = *(undefined8 *)(pbVar19->factors + 7);
-      uVar3 = *(undefined8 *)(pbVar19->factors + 9);
-      uVar4 = *(undefined8 *)(pbVar19->factors + 0xb);
-      *(undefined8 *)(pbVar20->factors + 5) = *(undefined8 *)(pbVar19->factors + 5);
-      *(undefined8 *)(pbVar20->factors + 7) = uVar2;
-      *(undefined8 *)(pbVar20->factors + 9) = uVar3;
-      *(undefined8 *)(pbVar20->factors + 0xb) = uVar4;
-      *(undefined8 *)(pbVar20->factors + 0xd) = *(undefined8 *)(pbVar19->factors + 0xd);
-      pbVar19->object = iVar13;
-      pbVar19->score = iVar14;
-      *(undefined4 *)&pbVar19->field_0x8 = uVar15;
-      pbVar19->factors[0] = bVar16;
-      *(undefined8 *)(pbVar19->factors + 1) = uVar5;
-      *(undefined8 *)(pbVar19->factors + 3) = uVar6;
-      *(undefined8 *)(pbVar19->factors + 5) = uVar7;
-      *(undefined8 *)(pbVar19->factors + 7) = uVar8;
-      *(undefined8 *)(pbVar19->factors + 9) = uVar9;
-      *(undefined8 *)(pbVar19->factors + 0xb) = uVar10;
-      *(undefined8 *)(pbVar19->factors + 0xd) = uVar1;
+    if (pbVar19 != _Mid) {
+      iVar17 = _Mid->score;
+      uVar11 = *(undefined4 *)&_Mid->field_0x8;
+      bVar12 = _Mid->factors[0];
+      uVar2 = *(undefined8 *)(_Mid->factors + 1);
+      uVar3 = *(undefined8 *)(_Mid->factors + 3);
+      iVar13 = pbVar19->object;
+      iVar14 = pbVar19->score;
+      uVar15 = *(undefined4 *)&pbVar19->field_0x8;
+      bVar16 = pbVar19->factors[0];
+      uVar5 = *(undefined8 *)(pbVar19->factors + 1);
+      uVar6 = *(undefined8 *)(pbVar19->factors + 3);
+      uVar7 = *(undefined8 *)(pbVar19->factors + 5);
+      uVar8 = *(undefined8 *)(pbVar19->factors + 7);
+      uVar9 = *(undefined8 *)(pbVar19->factors + 9);
+      uVar10 = *(undefined8 *)(pbVar19->factors + 0xb);
+      uVar1 = *(undefined8 *)(pbVar19->factors + 0xd);
+      pbVar19->object = _Mid->object;
+      pbVar19->score = iVar17;
+      *(undefined4 *)&pbVar19->field_0x8 = uVar11;
+      pbVar19->factors[0] = bVar12;
+      *(undefined8 *)(pbVar19->factors + 1) = uVar2;
+      *(undefined8 *)(pbVar19->factors + 3) = uVar3;
+      uVar2 = *(undefined8 *)(_Mid->factors + 7);
+      uVar3 = *(undefined8 *)(_Mid->factors + 9);
+      uVar4 = *(undefined8 *)(_Mid->factors + 0xb);
+      *(undefined8 *)(pbVar19->factors + 5) = *(undefined8 *)(_Mid->factors + 5);
+      *(undefined8 *)(pbVar19->factors + 7) = uVar2;
+      *(undefined8 *)(pbVar19->factors + 9) = uVar3;
+      *(undefined8 *)(pbVar19->factors + 0xb) = uVar4;
+      *(undefined8 *)(pbVar19->factors + 0xd) = *(undefined8 *)(_Mid->factors + 0xd);
+      _Mid->object = iVar13;
+      _Mid->score = iVar14;
+      *(undefined4 *)&_Mid->field_0x8 = uVar15;
+      _Mid->factors[0] = bVar16;
+      *(undefined8 *)(_Mid->factors + 1) = uVar5;
+      *(undefined8 *)(_Mid->factors + 3) = uVar6;
+      *(undefined8 *)(_Mid->factors + 5) = uVar7;
+      *(undefined8 *)(_Mid->factors + 7) = uVar8;
+      *(undefined8 *)(_Mid->factors + 9) = uVar9;
+      *(undefined8 *)(_Mid->factors + 0xb) = uVar10;
+      *(undefined8 *)(_Mid->factors + 0xd) = uVar1;
     }
-    pbVar20 = pbVar20 + 1;
+    pbVar19 = pbVar19 + 1;
   }
-  pbVar19 = pbVar19 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141639012;
 }
 
@@ -6171,15 +6166,15 @@ _Partition_by_median_guess_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score
   int iVar2;
   longlong lVar3;
   bot_score_item_s *pbVar4;
+  bot_score_item_s *_Mid;
   bot_score_item_s *pbVar5;
   bot_score_item_s *pbVar6;
   bot_score_item_s *pbVar7;
-  bot_score_item_s *pbVar8;
   
-  pbVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    pbVar7 = param_2 + -1;
+    pbVar6 = param_2 + -1;
     pbVar4 = param_1;
   }
   else {
@@ -6187,99 +6182,99 @@ _Partition_by_median_guess_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score
     _Med3_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-              (pbVar5 + -lVar3,pbVar5,pbVar5 + lVar3,param_3);
-    pbVar7 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    pbVar6 = param_2 + (-1 - lVar3);
     _Med3_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-              (param_2 + lVar3 * -2 + -1,pbVar7,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,pbVar6,param_2 + -1,param_3);
     pbVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-            (pbVar4,pbVar5,pbVar7,param_3);
-  pbVar7 = pbVar5;
-  while (pbVar4 = pbVar7, param_1 < pbVar4) {
-    pbVar7 = pbVar4 + -1;
-    iVar2 = (*param_3)(pbVar7,pbVar4);
-    if ((iVar2 != 0) || (iVar2 = (*param_3)(pbVar4,pbVar7), iVar2 != 0)) break;
+            (pbVar4,_Mid,pbVar6,param_3);
+  pbVar6 = _Mid;
+  while (pbVar4 = pbVar6, param_1 < pbVar4) {
+    pbVar6 = pbVar4 + -1;
+    iVar2 = (*param_3)(pbVar6,pbVar4);
+    if ((iVar2 != 0) || (iVar2 = (*param_3)(pbVar4,pbVar6), iVar2 != 0)) break;
   }
   do {
-    pbVar5 = pbVar5 + 1;
-    pbVar7 = pbVar5;
-    pbVar6 = pbVar4;
-    if (param_2 <= pbVar5) break;
-    iVar2 = (*param_3)(pbVar5,pbVar4);
-    if ((iVar2 != 0) || (iVar2 = (*param_3)(pbVar4,pbVar5), iVar2 != 0)) break;
+    _Mid = _Mid + 1;
+    pbVar6 = _Mid;
+    pbVar5 = pbVar4;
+    if (param_2 <= _Mid) break;
+    iVar2 = (*param_3)(_Mid,pbVar4);
+    if ((iVar2 != 0) || (iVar2 = (*param_3)(pbVar4,_Mid), iVar2 != 0)) break;
   } while( true );
 joined_r0x000141639499:
-  pbVar8 = pbVar4;
-  if (param_2 <= pbVar5) {
+  pbVar7 = pbVar4;
+  if (param_2 <= _Mid) {
 joined_r0x0001416394d4:
     for (; param_1 < pbVar4; pbVar4 = pbVar4 + -1) {
-      pbVar8 = pbVar8 + -1;
-      iVar2 = (*param_3)(pbVar8,pbVar6);
+      pbVar7 = pbVar7 + -1;
+      iVar2 = (*param_3)(pbVar7,pbVar5);
       if (iVar2 == 0) {
-        iVar2 = (*param_3)(pbVar6,pbVar8);
+        iVar2 = (*param_3)(pbVar5,pbVar7);
         if (iVar2 != 0) break;
-        pbVar6 = pbVar6 + -1;
-        if (pbVar6 != pbVar8) {
-          bVar1 = *pbVar6;
-          *pbVar6 = *pbVar8;
-          *pbVar8 = bVar1;
+        pbVar5 = pbVar5 + -1;
+        if (pbVar5 != pbVar7) {
+          bVar1 = *pbVar5;
+          *pbVar5 = *pbVar7;
+          *pbVar7 = bVar1;
         }
       }
     }
     if (pbVar4 == param_1) {
-      if (pbVar5 == param_2) {
-        __return_storage_ptr__->first = pbVar6;
-        __return_storage_ptr__->second = pbVar7;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pbVar5;
+        __return_storage_ptr__->second = pbVar6;
         return __return_storage_ptr__;
       }
-      if (pbVar7 != pbVar5) {
-        bVar1 = *pbVar6;
-        *pbVar6 = *pbVar7;
-        *pbVar7 = bVar1;
+      if (pbVar6 != _Mid) {
+        bVar1 = *pbVar5;
+        *pbVar5 = *pbVar6;
+        *pbVar6 = bVar1;
       }
-      bVar1 = *pbVar6;
-      *pbVar6 = *pbVar5;
-      *pbVar5 = bVar1;
-      pbVar5 = pbVar5 + 1;
-      pbVar7 = pbVar7 + 1;
+      bVar1 = *pbVar5;
+      *pbVar5 = *_Mid;
+      *_Mid = bVar1;
+      _Mid = _Mid + 1;
       pbVar6 = pbVar6 + 1;
+      pbVar5 = pbVar5 + 1;
     }
     else {
       pbVar4 = pbVar4 + -1;
-      if (pbVar5 == param_2) {
-        pbVar6 = pbVar6 + -1;
-        if (pbVar4 != pbVar6) {
+      if (_Mid == param_2) {
+        pbVar5 = pbVar5 + -1;
+        if (pbVar4 != pbVar5) {
           bVar1 = *pbVar4;
-          *pbVar4 = *pbVar6;
-          *pbVar6 = bVar1;
+          *pbVar4 = *pbVar5;
+          *pbVar5 = bVar1;
         }
-        bVar1 = *pbVar6;
-        *pbVar6 = pbVar7[-1];
-        pbVar7[-1] = bVar1;
-        pbVar7 = pbVar7 + -1;
+        bVar1 = *pbVar5;
+        *pbVar5 = pbVar6[-1];
+        pbVar6[-1] = bVar1;
+        pbVar6 = pbVar6 + -1;
       }
       else {
-        bVar1 = *pbVar5;
-        *pbVar5 = *pbVar4;
-        pbVar5 = pbVar5 + 1;
+        bVar1 = *_Mid;
+        *_Mid = *pbVar4;
+        _Mid = _Mid + 1;
         *pbVar4 = bVar1;
       }
     }
     goto joined_r0x000141639499;
   }
-  iVar2 = (*param_3)(pbVar6,pbVar5);
+  iVar2 = (*param_3)(pbVar5,_Mid);
   if (iVar2 == 0) {
-    iVar2 = (*param_3)(pbVar5,pbVar6);
+    iVar2 = (*param_3)(_Mid,pbVar5);
     if (iVar2 != 0) goto joined_r0x0001416394d4;
-    if (pbVar7 != pbVar5) {
-      bVar1 = *pbVar7;
-      *pbVar7 = *pbVar5;
-      *pbVar5 = bVar1;
+    if (pbVar6 != _Mid) {
+      bVar1 = *pbVar6;
+      *pbVar6 = *_Mid;
+      *_Mid = bVar1;
     }
-    pbVar7 = pbVar7 + 1;
+    pbVar6 = pbVar6 + 1;
   }
-  pbVar5 = pbVar5 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141639499;
 }
 
@@ -6292,8 +6287,8 @@ joined_r0x0001416394d4:
 void __cdecl
 std::
 _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-          (bot_debug_score_t *param_1,bot_debug_score_t *param_2,long64 param_3,
-          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *param_4)
+          (bot_debug_score_t *_First,bot_debug_score_t *_Last,long64 _Ideal,
+          _func___cdecl_int_bot_debug_score_t_ptr_bot_debug_score_t_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -6313,13 +6308,13 @@ _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  lVar10 = (longlong)param_2 - (longlong)param_1;
+  lVar10 = (longlong)_Last - (longlong)_First;
   do {
     lVar10 = lVar10 / 0x48;
     if (lVar10 < 0x21) {
 LAB_141639a55:
-      if ((1 < lVar10) && (pbVar6 = param_1, pbVar11 = param_1, param_1 != param_2)) {
-        while (pbVar11 = pbVar11 + 1, pbVar11 != param_2) {
+      if ((1 < lVar10) && (pbVar6 = _First, pbVar11 = _First, _First != _Last)) {
+        while (pbVar11 = pbVar11 + 1, pbVar11 != _Last) {
           local_98.object = pbVar11->object;
           local_98.score = pbVar11->score;
           local_98._8_4_ = *(undefined4 *)&pbVar11->field_0x8;
@@ -6331,9 +6326,9 @@ LAB_141639a55:
           local_98.factors._36_8_ = *(undefined8 *)(pbVar11->factors + 9);
           local_98.factors._44_8_ = *(undefined8 *)(pbVar11->factors + 0xb);
           local_98.factors._52_8_ = *(undefined8 *)(pbVar11->factors + 0xd);
-          iVar9 = (*param_4)(&local_98,param_1);
+          iVar9 = (*_Pred)(&local_98,_First);
           if (iVar9 == 0) {
-            iVar9 = (*param_4)(&local_98,pbVar6);
+            iVar9 = (*_Pred)(&local_98,pbVar6);
             pbVar4 = pbVar11;
             pbVar5 = pbVar6;
             while (iVar9 != 0) {
@@ -6356,7 +6351,7 @@ LAB_141639a55:
               *(undefined8 *)(pbVar4->factors + 9) = uVar2;
               *(undefined8 *)(pbVar4->factors + 0xb) = uVar3;
               *(undefined8 *)(pbVar4->factors + 0xd) = *(undefined8 *)(pbVar5->factors + 0xd);
-              iVar9 = (*param_4)(&local_98,pbVar5 + -1);
+              iVar9 = (*_Pred)(&local_98,pbVar5 + -1);
               pbVar4 = pbVar5;
               pbVar5 = pbVar5 + -1;
             }
@@ -6373,33 +6368,33 @@ LAB_141639a55:
             *(undefined8 *)(pbVar4->factors + 0xd) = local_98.factors._52_8_;
           }
           else {
-            memmove((void *)((longlong)pbVar6 + (0x90 - ((longlong)pbVar11 - (longlong)param_1))),
-                    param_1,(longlong)pbVar11 - (longlong)param_1);
-            param_1->object = local_98.object;
-            param_1->score = local_98.score;
-            *(undefined4 *)&param_1->field_0x8 = local_98._8_4_;
-            param_1->factors[0] = local_98.factors[0];
-            *(undefined8 *)(param_1->factors + 1) = local_98.factors._4_8_;
-            *(undefined8 *)(param_1->factors + 3) = local_98.factors._12_8_;
-            *(undefined8 *)(param_1->factors + 5) = local_98.factors._20_8_;
-            *(undefined8 *)(param_1->factors + 7) = local_98.factors._28_8_;
-            *(undefined8 *)(param_1->factors + 9) = local_98.factors._36_8_;
-            *(undefined8 *)(param_1->factors + 0xb) = local_98.factors._44_8_;
-            *(undefined8 *)(param_1->factors + 0xd) = local_98.factors._52_8_;
+            memmove((void *)((longlong)pbVar6 + (0x90 - ((longlong)pbVar11 - (longlong)_First))),
+                    _First,(longlong)pbVar11 - (longlong)_First);
+            _First->object = local_98.object;
+            _First->score = local_98.score;
+            *(undefined4 *)&_First->field_0x8 = local_98._8_4_;
+            _First->factors[0] = local_98.factors[0];
+            *(undefined8 *)(_First->factors + 1) = local_98.factors._4_8_;
+            *(undefined8 *)(_First->factors + 3) = local_98.factors._12_8_;
+            *(undefined8 *)(_First->factors + 5) = local_98.factors._20_8_;
+            *(undefined8 *)(_First->factors + 7) = local_98.factors._28_8_;
+            *(undefined8 *)(_First->factors + 9) = local_98.factors._36_8_;
+            *(undefined8 *)(_First->factors + 0xb) = local_98.factors._44_8_;
+            *(undefined8 *)(_First->factors + 0xd) = local_98.factors._52_8_;
           }
           pbVar6 = pbVar6 + 1;
         }
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar10) {
         _Make_heap_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x48 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x48 < 2) {
           return;
         }
-        pbVar11 = param_2 + -1;
+        pbVar11 = _Last + -1;
         do {
           local_98.object = pbVar11->object;
           local_98.score = pbVar11->score;
@@ -6412,52 +6407,52 @@ LAB_141639a55:
           local_98.factors._36_8_ = *(undefined8 *)(pbVar11->factors + 9);
           local_98.factors._44_8_ = *(undefined8 *)(pbVar11->factors + 0xb);
           local_98.factors._52_8_ = *(undefined8 *)(pbVar11->factors + 0xd);
-          iVar9 = param_1->score;
-          uVar7 = *(undefined4 *)&param_1->field_0x8;
-          bVar8 = param_1->factors[0];
-          uVar1 = *(undefined8 *)(param_1->factors + 1);
-          uVar2 = *(undefined8 *)(param_1->factors + 3);
-          pbVar11->object = param_1->object;
+          iVar9 = _First->score;
+          uVar7 = *(undefined4 *)&_First->field_0x8;
+          bVar8 = _First->factors[0];
+          uVar1 = *(undefined8 *)(_First->factors + 1);
+          uVar2 = *(undefined8 *)(_First->factors + 3);
+          pbVar11->object = _First->object;
           pbVar11->score = iVar9;
           *(undefined4 *)&pbVar11->field_0x8 = uVar7;
           pbVar11->factors[0] = bVar8;
           *(undefined8 *)(pbVar11->factors + 1) = uVar1;
           *(undefined8 *)(pbVar11->factors + 3) = uVar2;
-          uVar1 = *(undefined8 *)(param_1->factors + 7);
-          uVar2 = *(undefined8 *)(param_1->factors + 9);
-          uVar3 = *(undefined8 *)(param_1->factors + 0xb);
-          *(undefined8 *)(pbVar11->factors + 5) = *(undefined8 *)(param_1->factors + 5);
+          uVar1 = *(undefined8 *)(_First->factors + 7);
+          uVar2 = *(undefined8 *)(_First->factors + 9);
+          uVar3 = *(undefined8 *)(_First->factors + 0xb);
+          *(undefined8 *)(pbVar11->factors + 5) = *(undefined8 *)(_First->factors + 5);
           *(undefined8 *)(pbVar11->factors + 7) = uVar1;
           *(undefined8 *)(pbVar11->factors + 9) = uVar2;
           *(undefined8 *)(pbVar11->factors + 0xb) = uVar3;
-          *(undefined8 *)(pbVar11->factors + 0xd) = *(undefined8 *)(param_1->factors + 0xd);
+          *(undefined8 *)(pbVar11->factors + 0xd) = *(undefined8 *)(_First->factors + 0xd);
           _Pop_heap_hole_by_index<bot_debug_score_t_*,bot_debug_score_t,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                    (param_1,0,((longlong)pbVar11 - (longlong)param_1) / 0x48,&local_98,param_4);
+                    (_First,0,((longlong)pbVar11 - (longlong)_First) / 0x48,&local_98,_Pred);
           pbVar11 = pbVar11 + -1;
-        } while (1 < ((longlong)pbVar11 + (0x48 - (longlong)param_1)) / 0x48);
+        } while (1 < ((longlong)pbVar11 + (0x48 - (longlong)_First)) / 0x48);
         return;
       }
       goto LAB_141639a55;
     }
     _Partition_by_median_guess_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-              (&local_a8,param_1,param_2,param_4);
+              (&local_a8,_First,_Last,_Pred);
     pbVar6 = local_a8.second;
     pbVar11 = local_a8.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar10 = ((longlong)param_2 - (longlong)local_a8.second) / 0x12 +
-             ((longlong)param_2 - (longlong)local_a8.second >> 0x3f);
-    if (((longlong)local_a8.first - (longlong)param_1) / 0x48 < (lVar10 >> 2) - (lVar10 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar10 = ((longlong)_Last - (longlong)local_a8.second) / 0x12 +
+             ((longlong)_Last - (longlong)local_a8.second >> 0x3f);
+    if (((longlong)local_a8.first - (longlong)_First) / 0x48 < (lVar10 >> 2) - (lVar10 >> 0x3f)) {
       _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                (param_1,local_a8.first,param_3,param_4);
-      param_1 = pbVar6;
-      pbVar11 = param_2;
+                (_First,local_a8.first,_Ideal,_Pred);
+      _First = pbVar6;
+      pbVar11 = _Last;
     }
     else {
       _Sort_unchecked<bot_debug_score_t_*,int_(__cdecl*)(bot_debug_score_t_const_&,bot_debug_score_t_const_&)>
-                (local_a8.second,param_2,param_3,param_4);
+                (local_a8.second,_Last,_Ideal,_Pred);
     }
-    lVar10 = (longlong)pbVar11 - (longlong)param_1;
-    param_2 = pbVar11;
+    lVar10 = (longlong)pbVar11 - (longlong)_First;
+    _Last = pbVar11;
   } while( true );
 }
 
@@ -6467,138 +6462,138 @@ LAB_141639a55:
 void __cdecl
 std::
 _Sort_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-          (bot_score_item_s *param_1,bot_score_item_s *param_2,long64 param_3,
-          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *param_4)
+          (bot_score_item_s *_First,bot_score_item_s *_Last,long64 _Ideal,
+          _func___cdecl_int_bot_score_item_s_ptr_bot_score_item_s_ptr *_Pred)
 
 {
-  bot_score_item_s bVar1;
-  longlong lVar2;
+  bot_score_item_s _Last_00;
+  longlong lVar1;
+  bot_score_item_s bVar2;
   bot_score_item_s bVar3;
   bot_score_item_s bVar4;
-  bot_score_item_s bVar5;
-  int iVar6;
+  int iVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  bot_score_item_s *pbVar9;
-  bot_score_item_s bVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  bot_score_item_s *pbVar8;
+  bot_score_item_s bVar9;
+  longlong lVar10;
+  ulonglong uVar11;
   bot_score_item_s local_res8;
   bot_score_item_s local_res10;
   pair<bot_score_item_s_*,bot_score_item_s_*> local_48;
   
-  lVar7 = (longlong)param_2 - (longlong)param_1;
-  bVar1 = (bot_score_item_s)param_2;
+  lVar6 = (longlong)_Last - (longlong)_First;
+  _Last_00 = (bot_score_item_s)_Last;
   do {
-    lVar7 = lVar7 >> 3;
-    if (lVar7 < 0x21) {
+    lVar6 = lVar6 >> 3;
+    if (lVar6 < 0x21) {
 LAB_141639e05:
-      if ((1 < lVar7) &&
-         (bVar5 = (bot_score_item_s)param_1, bVar10 = (bot_score_item_s)param_1,
-         (bot_score_item_s)param_1 != bVar1)) {
-        while (bVar10 = (bot_score_item_s)((longlong)bVar10 + 8), bVar10 != bVar1) {
-          local_res10 = *(bot_score_item_s *)bVar10;
-          iVar6 = (*param_4)(&local_res10,param_1);
-          if (iVar6 == 0) {
-            iVar6 = (*param_4)(&local_res10,(bot_score_item_s *)bVar5);
-            bVar3 = bVar10;
-            bVar4 = bVar5;
-            while (iVar6 != 0) {
-              *(bot_score_item_s *)bVar3 = *(bot_score_item_s *)bVar4;
-              iVar6 = (*param_4)(&local_res10,(bot_score_item_s *)((longlong)bVar4 + -8));
-              bVar3 = bVar4;
-              bVar4 = (bot_score_item_s)((longlong)bVar4 + -8);
+      if ((1 < lVar6) &&
+         (bVar4 = (bot_score_item_s)_First, bVar9 = (bot_score_item_s)_First,
+         (bot_score_item_s)_First != _Last_00)) {
+        while (bVar9 = (bot_score_item_s)((longlong)bVar9 + 8), bVar9 != _Last_00) {
+          local_res10 = *(bot_score_item_s *)bVar9;
+          iVar5 = (*_Pred)(&local_res10,_First);
+          if (iVar5 == 0) {
+            iVar5 = (*_Pred)(&local_res10,(bot_score_item_s *)bVar4);
+            bVar2 = bVar9;
+            bVar3 = bVar4;
+            while (iVar5 != 0) {
+              *(bot_score_item_s *)bVar2 = *(bot_score_item_s *)bVar3;
+              iVar5 = (*_Pred)(&local_res10,(bot_score_item_s *)((longlong)bVar3 + -8));
+              bVar2 = bVar3;
+              bVar3 = (bot_score_item_s)((longlong)bVar3 + -8);
             }
-            *(bot_score_item_s *)bVar3 = local_res10;
+            *(bot_score_item_s *)bVar2 = local_res10;
           }
           else {
-            memmove((void *)(((longlong)bVar5 - ((longlong)bVar10 - (longlong)param_1)) + 0x10),
-                    param_1,(longlong)bVar10 - (longlong)param_1);
-            *param_1 = local_res10;
+            memmove((void *)(((longlong)bVar4 - ((longlong)bVar9 - (longlong)_First)) + 0x10),_First
+                    ,(longlong)bVar9 - (longlong)_First);
+            *_First = local_res10;
           }
-          bVar5 = (bot_score_item_s)((longlong)bVar5 + 8);
+          bVar4 = (bot_score_item_s)((longlong)bVar4 + 8);
         }
       }
       return;
     }
-    if (param_3 < 1) {
-      if (0x20 < lVar7) {
-        uVar12 = (longlong)bVar1 - (longlong)param_1 >> 3;
-        lVar7 = (longlong)bVar1 - (longlong)param_1 >> 4;
-        local_res10 = bVar1;
-        if (0 < lVar7) {
-          lVar11 = (longlong)(uVar12 - 1) >> 1;
-          local_res10 = (bot_score_item_s)param_2;
+    if (_Ideal < 1) {
+      if (0x20 < lVar6) {
+        uVar11 = (longlong)_Last_00 - (longlong)_First >> 3;
+        lVar6 = (longlong)_Last_00 - (longlong)_First >> 4;
+        local_res10 = _Last_00;
+        if (0 < lVar6) {
+          lVar10 = (longlong)(uVar11 - 1) >> 1;
+          local_res10 = (bot_score_item_s)_Last;
           do {
-            local_res8 = ((bot_score_item_s *)((longlong)param_1 + -8))[lVar7];
-            lVar7 = lVar7 + -1;
-            lVar2 = lVar7;
-            while (lVar2 < lVar11) {
-              lVar8 = lVar2 * 2 + 2;
-              pbVar9 = (bot_score_item_s *)((longlong)param_1 + lVar8 * 8);
-              iVar6 = (*param_4)(pbVar9,pbVar9 + -1);
-              if (iVar6 != 0) {
-                lVar8 = lVar2 * 2 + 1;
+            local_res8 = ((bot_score_item_s *)((longlong)_First + -8))[lVar6];
+            lVar6 = lVar6 + -1;
+            lVar1 = lVar6;
+            while (lVar1 < lVar10) {
+              lVar7 = lVar1 * 2 + 2;
+              pbVar8 = (bot_score_item_s *)((longlong)_First + lVar7 * 8);
+              iVar5 = (*_Pred)(pbVar8,pbVar8 + -1);
+              if (iVar5 != 0) {
+                lVar7 = lVar1 * 2 + 1;
               }
-              *(bot_score_item_s *)((longlong)param_1 + lVar2 * 8) =
-                   *(bot_score_item_s *)((longlong)param_1 + lVar8 * 8);
-              lVar2 = lVar8;
+              *(bot_score_item_s *)((longlong)_First + lVar1 * 8) =
+                   *(bot_score_item_s *)((longlong)_First + lVar7 * 8);
+              lVar1 = lVar7;
             }
-            if ((lVar2 == lVar11) && ((uVar12 & 1) == 0)) {
-              *(bot_score_item_s *)((longlong)param_1 + lVar2 * 8) =
-                   ((bot_score_item_s *)((longlong)param_1 + -8))[uVar12];
-              lVar2 = uVar12 - 1;
+            if ((lVar1 == lVar10) && ((uVar11 & 1) == 0)) {
+              *(bot_score_item_s *)((longlong)_First + lVar1 * 8) =
+                   ((bot_score_item_s *)((longlong)_First + -8))[uVar11];
+              lVar1 = uVar11 - 1;
             }
-            while (lVar7 < lVar2) {
-              lVar8 = lVar2 + -1 >> 1;
-              pbVar9 = (bot_score_item_s *)((longlong)param_1 + lVar8 * 8);
-              iVar6 = (*param_4)(pbVar9,&local_res8);
-              if (iVar6 == 0) break;
-              *(bot_score_item_s *)((longlong)param_1 + lVar2 * 8) = *pbVar9;
-              lVar2 = lVar8;
+            while (lVar6 < lVar1) {
+              lVar7 = lVar1 + -1 >> 1;
+              pbVar8 = (bot_score_item_s *)((longlong)_First + lVar7 * 8);
+              iVar5 = (*_Pred)(pbVar8,&local_res8);
+              if (iVar5 == 0) break;
+              *(bot_score_item_s *)((longlong)_First + lVar1 * 8) = *pbVar8;
+              lVar1 = lVar7;
             }
-            *(bot_score_item_s *)((longlong)param_1 + lVar2 * 8) = local_res8;
-          } while (0 < lVar7);
+            *(bot_score_item_s *)((longlong)_First + lVar1 * 8) = local_res8;
+          } while (0 < lVar6);
         }
-        if ((longlong)uVar12 < 2) {
+        if ((longlong)uVar11 < 2) {
           return;
         }
-        pbVar9 = (bot_score_item_s *)((longlong)local_res10 + -8);
+        pbVar8 = (bot_score_item_s *)((longlong)local_res10 + -8);
         do {
-          if (1 < (longlong)uVar12) {
-            local_res10 = *pbVar9;
-            *pbVar9 = *param_1;
+          if (1 < (longlong)uVar11) {
+            local_res10 = *pbVar8;
+            *pbVar8 = *_First;
             _Pop_heap_hole_by_index<bot_score_item_s_*,bot_score_item_s,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-                      (param_1,0,(longlong)pbVar9 - (longlong)param_1 >> 3,&local_res10,param_4);
+                      (_First,0,(longlong)pbVar8 - (longlong)_First >> 3,&local_res10,_Pred);
           }
-          pbVar9 = pbVar9 + -1;
-          uVar12 = (8 - (longlong)param_1) + (longlong)pbVar9 >> 3;
-        } while (1 < (longlong)uVar12);
+          pbVar8 = pbVar8 + -1;
+          uVar11 = (8 - (longlong)_First) + (longlong)pbVar8 >> 3;
+        } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_141639e05;
     }
-    local_res10 = (bot_score_item_s)param_2;
+    local_res10 = (bot_score_item_s)_Last;
     _Partition_by_median_guess_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-              (&local_48,param_1,(bot_score_item_s *)bVar1,param_4);
-    pbVar9 = local_48.second;
-    bVar10 = (bot_score_item_s)local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)bVar1 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
+              (&local_48,_First,(bot_score_item_s *)_Last_00,_Pred);
+    pbVar8 = local_48.second;
+    bVar9 = (bot_score_item_s)local_48.first;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last_00 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = pbVar9;
-      bVar10 = bVar1;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = pbVar8;
+      bVar9 = _Last_00;
     }
     else {
       _Sort_unchecked<bot_score_item_s_*,int_(__cdecl*)(bot_score_item_s_const_&,bot_score_item_s_const_&)>
-                (local_48.second,(bot_score_item_s *)bVar1,param_3,param_4);
-      local_res10 = bVar10;
+                (local_48.second,(bot_score_item_s *)_Last_00,_Ideal,_Pred);
+      local_res10 = bVar9;
     }
-    lVar7 = (longlong)bVar10 - (longlong)param_1;
-    bVar1 = bVar10;
-    param_2 = (bot_score_item_s *)local_res10;
+    lVar6 = (longlong)bVar9 - (longlong)_First;
+    _Last_00 = bVar9;
+    _Last = (bot_score_item_s *)local_res10;
   } while( true );
 }
 

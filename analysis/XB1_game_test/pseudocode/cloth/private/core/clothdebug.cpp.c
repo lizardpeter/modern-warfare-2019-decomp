@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Cloth_CreateDevGui(LocalClientNum_t param_1)
+void __cdecl Cloth_CreateDevGui(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -29,23 +29,24 @@ void __cdecl Cloth_CreateDevGui(LocalClientNum_t param_1)
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   iVar2 = truncate_cast<int,unsigned___int64>(0x12);
   iVar1 = iVar2 + 1;
-  if (s_cmd_superUser_textArray[(int)param_1].maxsize <
-      s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1) {
+  if (s_cmd_superUser_textArray[(int)localClientNum].maxsize <
+      s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1) {
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)param_1].cmdsize + -1);
+    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)localClientNum].cmdsize + -1);
     if (-1 < lVar3) {
       do {
-        s_cmd_superUser_textArray[(int)param_1].data[lVar3 + iVar1] =
-             s_cmd_superUser_textArray[(int)param_1].data[lVar3];
+        s_cmd_superUser_textArray[(int)localClientNum].data[lVar3 + iVar1] =
+             s_cmd_superUser_textArray[(int)localClientNum].data[lVar3];
         lVar3 = lVar3 + -1;
       } while (-1 < lVar3);
     }
-    memcpy(s_cmd_superUser_textArray[(int)param_1].data,"exec devgui_cloth\n",(longlong)iVar2);
-    s_cmd_superUser_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-    s_cmd_superUser_textArray[(int)param_1].cmdsize =
-         s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1;
+    memcpy(s_cmd_superUser_textArray[(int)localClientNum].data,"exec devgui_cloth\n",(longlong)iVar2
+          );
+    s_cmd_superUser_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+    s_cmd_superUser_textArray[(int)localClientNum].cmdsize =
+         s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
   return;
@@ -150,8 +151,7 @@ void __cdecl Cloth_Debug_FreeMemory(void)
 // global DVARINT_cloth_Debug_DisplayOffsetX 151515340 HighGlobal dvar_t * (8)
 
 void __cdecl
-Cloth_Debug_DrawString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5)
+Cloth_Debug_DrawString(ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor)
 
 {
   dvar_t *pdVar1;
@@ -160,8 +160,8 @@ Cloth_Debug_DrawString
   float fVar4;
   
   fVar3 = 8.0;
-  if ((0.0 < param_3) && (param_3 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,0,1,8.0,0);
+  if ((0.0 < y) && (y < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y,string,setColor,0,1,8.0,0);
   }
   pdVar2 = DVARBOOL_cloth_Debug_Dump;
   if (DVARBOOL_cloth_Debug_Dump != (dvar_t *)0x0) {
@@ -176,12 +176,12 @@ Cloth_Debug_DrawString
       }
       Dvar_CheckFrontendServerThread(DVARINT_cloth_Debug_DisplayOffsetX);
       fVar3 = (float)(pdVar1->current).integer + fVar3;
-      if (fVar3 < param_2) {
+      if (fVar3 < x) {
         fVar4 = -12.0;
         do {
           Com_Printf(0xe," ");
-          param_2 = param_2 + fVar4;
-        } while (fVar3 < param_2);
+          x = x + fVar4;
+        } while (fVar3 < x);
       }
       Com_Printf(0xe,"%s");
       Com_Printf(0xe,"\n");
@@ -199,11 +199,10 @@ Cloth_Debug_DrawString
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-Cloth_Debug_SetRefDecoder(_func___cdecl_void_LocalClientNum_t_uint_char_ptr_uint *param_1)
+void __cdecl Cloth_Debug_SetRefDecoder(_func___cdecl_void_LocalClientNum_t_uint_char_ptr_uint *fn)
 
 {
-  s_Cloth_Debug_RefDecodeFn = param_1;
+  s_Cloth_Debug_RefDecodeFn = fn;
   return;
 }
 
@@ -213,16 +212,17 @@ Cloth_Debug_SetRefDecoder(_func___cdecl_void_LocalClientNum_t_uint_char_ptr_uint
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Cloth_Debug_DecodeRef(LocalClientNum_t param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl
+Cloth_Debug_DecodeRef(LocalClientNum_t localClientNum,uint ref,char *strBuffer,uint strBufferSize)
 
 {
   if (s_Cloth_Debug_RefDecodeFn != (_func___cdecl_void_LocalClientNum_t_uint_char_ptr_uint *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141f76352. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_Cloth_Debug_RefDecodeFn)(param_1,param_2,param_3,param_4);
+    (*s_Cloth_Debug_RefDecodeFn)(localClientNum,ref,strBuffer,strBufferSize);
     return;
   }
-  Com_sprintf(param_3,(ulonglong)param_4,"No Decode Function Registered - ref = %x");
+  Com_sprintf(strBuffer,(ulonglong)strBufferSize,"No Decode Function Registered - ref = %x");
   return;
 }
 
@@ -232,10 +232,10 @@ void __cdecl Cloth_Debug_DecodeRef(LocalClientNum_t param_1,uint param_2,char *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Cloth_Debug_SetRefEntNumDecoder(_func___cdecl_uint_LocalClientNum_t_uint *param_1)
+void __cdecl Cloth_Debug_SetRefEntNumDecoder(_func___cdecl_uint_LocalClientNum_t_uint *fn)
 
 {
-  s_Cloth_Debug_RefEntNumDecodeFn = param_1;
+  s_Cloth_Debug_RefEntNumDecodeFn = fn;
   return;
 }
 
@@ -245,7 +245,7 @@ void __cdecl Cloth_Debug_SetRefEntNumDecoder(_func___cdecl_uint_LocalClientNum_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Cloth_Debug_DecodeRefEntNum(LocalClientNum_t param_1,uint param_2)
+uint __cdecl Cloth_Debug_DecodeRefEntNum(LocalClientNum_t localClientNum,uint ref)
 
 {
   uint uVar1;
@@ -253,7 +253,7 @@ uint __cdecl Cloth_Debug_DecodeRefEntNum(LocalClientNum_t param_1,uint param_2)
   if (s_Cloth_Debug_RefEntNumDecodeFn != (_func___cdecl_uint_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141f7638c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar1 = (*s_Cloth_Debug_RefEntNumDecodeFn)(param_1,param_2);
+    uVar1 = (*s_Cloth_Debug_RefEntNumDecodeFn)(localClientNum,ref);
     return uVar1;
   }
   return 0x7ff;
@@ -264,7 +264,8 @@ uint __cdecl Cloth_Debug_DecodeRefEntNum(LocalClientNum_t param_1,uint param_2)
 // global s_Cloth_Debug_PerfDataBufferIdxs 1515153d0 HighGlobal uint * (8)
 // ptradd PTRADD 1515153d0 -1 4
 
-Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetWriteBuffer(uint param_1,Cloth_OwnerType param_2)
+Cloth_Debug_PerfData * __cdecl
+Cloth_Debug_Perf_GetWriteBuffer(uint globalWorldId,Cloth_OwnerType ownerType)
 
 {
   bool bVar1;
@@ -277,21 +278,21 @@ Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetWriteBuffer(uint param_1,Clot
                        0xbf,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xc0,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xc1,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  return s_Cloth_Debug_PerfDatas[1 - s_Cloth_Debug_PerfDataBufferIdxs[param_1]][(int)param_2] +
-         param_1;
+  return s_Cloth_Debug_PerfDatas[1 - s_Cloth_Debug_PerfDataBufferIdxs[globalWorldId]]
+         [(int)ownerType] + globalWorldId;
 }
 
 
@@ -299,7 +300,8 @@ Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetWriteBuffer(uint param_1,Clot
 // global s_Cloth_Debug_PerfDataBufferIdxs 1515153d0 HighGlobal uint * (8)
 // ptradd PTRADD 1515153d0 -1 4
 
-Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetReadBuffer(uint param_1,Cloth_OwnerType param_2)
+Cloth_Debug_PerfData * __cdecl
+Cloth_Debug_Perf_GetReadBuffer(uint globalWorldId,Cloth_OwnerType ownerType)
 
 {
   bool bVar1;
@@ -312,20 +314,21 @@ Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetReadBuffer(uint param_1,Cloth
                        0xcd,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xce,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xcf,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  return s_Cloth_Debug_PerfDatas[s_Cloth_Debug_PerfDataBufferIdxs[param_1]][(int)param_2] + param_1;
+  return s_Cloth_Debug_PerfDatas[s_Cloth_Debug_PerfDataBufferIdxs[globalWorldId]][(int)ownerType] +
+         globalWorldId;
 }
 
 
@@ -335,7 +338,7 @@ Cloth_Debug_PerfData * __cdecl Cloth_Debug_Perf_GetReadBuffer(uint param_1,Cloth
 // ptradd PTRADD 1515153d0 -1 4
 // ptradd PTRADD 1515153d0 -1 4
 
-void __cdecl Cloth_Debug_Perf_FlipBuffer(uint param_1)
+void __cdecl Cloth_Debug_Perf_FlipBuffer(uint globalWorldId)
 
 {
   bool bVar1;
@@ -351,14 +354,15 @@ void __cdecl Cloth_Debug_Perf_FlipBuffer(uint param_1)
                        0xdb,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xdc,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
   uVar4 = 0;
-  s_Cloth_Debug_PerfDataBufferIdxs[param_1] = 1 - s_Cloth_Debug_PerfDataBufferIdxs[param_1];
+  s_Cloth_Debug_PerfDataBufferIdxs[globalWorldId] =
+       1 - s_Cloth_Debug_PerfDataBufferIdxs[globalWorldId];
   uVar5 = uVar4;
   while( true ) {
     bVar1 = Cloth_IsInitialized();
@@ -368,7 +372,7 @@ void __cdecl Cloth_Debug_Perf_FlipBuffer(uint param_1)
                          ,0xbf,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
     }
     uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-    if (uVar2 < param_1) {
+    if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp"
                          ,0xc0,ASSERT_TYPE_ASSERT,
@@ -381,8 +385,8 @@ void __cdecl Cloth_Debug_Perf_FlipBuffer(uint param_1)
                          "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                          "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
     }
-    pCVar3 = s_Cloth_Debug_PerfDatas[1 - s_Cloth_Debug_PerfDataBufferIdxs[param_1]][uVar4] + param_1
-    ;
+    pCVar3 = s_Cloth_Debug_PerfDatas[1 - s_Cloth_Debug_PerfDataBufferIdxs[globalWorldId]][uVar4] +
+             globalWorldId;
     if (pCVar3 == (Cloth_Debug_PerfData *)0x0) break;
     uVar2 = (uint)uVar5 + 1;
     uVar5 = (ulonglong)uVar2;
@@ -407,7 +411,8 @@ void __cdecl Cloth_Debug_Perf_FlipBuffer(uint param_1)
 
 // 141F78720  Cloth_Debug_Perf_AddBoneReadCount  (cloth/private/core/clothdebug.cpp:237)
 
-void __cdecl Cloth_Debug_Perf_AddBoneReadCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+void __cdecl
+Cloth_Debug_Perf_AddBoneReadCount(uint globalWorldId,Cloth_OwnerType ownerType,int numBones)
 
 {
   bool bVar1;
@@ -421,20 +426,20 @@ void __cdecl Cloth_Debug_Perf_AddBoneReadCount(uint param_1,Cloth_OwnerType para
                        0xee,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xef,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xf0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -447,7 +452,7 @@ void __cdecl Cloth_Debug_Perf_AddBoneReadCount(uint param_1,Cloth_OwnerType para
                        "( addend ) = %p");
   }
   LOCK();
-  pCVar3->boneReadCount = pCVar3->boneReadCount + param_3;
+  pCVar3->boneReadCount = pCVar3->boneReadCount + numBones;
   UNLOCK();
   return;
 }
@@ -455,7 +460,8 @@ void __cdecl Cloth_Debug_Perf_AddBoneReadCount(uint param_1,Cloth_OwnerType para
 
 // 141F788E0  Cloth_Debug_Perf_AddBoneWrittenCount  (cloth/private/core/clothdebug.cpp:253)
 
-void __cdecl Cloth_Debug_Perf_AddBoneWrittenCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+void __cdecl
+Cloth_Debug_Perf_AddBoneWrittenCount(uint globalWorldId,Cloth_OwnerType ownerType,int numBones)
 
 {
   bool bVar1;
@@ -470,20 +476,20 @@ void __cdecl Cloth_Debug_Perf_AddBoneWrittenCount(uint param_1,Cloth_OwnerType p
                        0xfe,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0xff,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x100,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -497,7 +503,7 @@ void __cdecl Cloth_Debug_Perf_AddBoneWrittenCount(uint param_1,Cloth_OwnerType p
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numBones;
   UNLOCK();
   return;
 }
@@ -506,7 +512,8 @@ void __cdecl Cloth_Debug_Perf_AddBoneWrittenCount(uint param_1,Cloth_OwnerType p
 // 141F78C60  Cloth_Debug_Perf_AddParticleSimulatedCount  (cloth/private/core/clothdebug.cpp:269)
 
 void __cdecl
-Cloth_Debug_Perf_AddParticleSimulatedCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+Cloth_Debug_Perf_AddParticleSimulatedCount
+          (uint globalWorldId,Cloth_OwnerType ownerType,int numParticles)
 
 {
   bool bVar1;
@@ -521,20 +528,20 @@ Cloth_Debug_Perf_AddParticleSimulatedCount(uint param_1,Cloth_OwnerType param_2,
                        0x10e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x10f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x110,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -548,7 +555,7 @@ Cloth_Debug_Perf_AddParticleSimulatedCount(uint param_1,Cloth_OwnerType param_2,
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numParticles;
   UNLOCK();
   return;
 }
@@ -557,7 +564,8 @@ Cloth_Debug_Perf_AddParticleSimulatedCount(uint param_1,Cloth_OwnerType param_2,
 // 141F78AA0  Cloth_Debug_Perf_AddClothVectorFieldSearchCount  (cloth/private/core/clothdebug.cpp:285)
 
 void __cdecl
-Cloth_Debug_Perf_AddClothVectorFieldSearchCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+Cloth_Debug_Perf_AddClothVectorFieldSearchCount
+          (uint globalWorldId,Cloth_OwnerType ownerType,int numVectorFieldSearches)
 
 {
   bool bVar1;
@@ -572,20 +580,20 @@ Cloth_Debug_Perf_AddClothVectorFieldSearchCount(uint param_1,Cloth_OwnerType par
                        0x11e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x11f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x120,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -599,7 +607,7 @@ Cloth_Debug_Perf_AddClothVectorFieldSearchCount(uint param_1,Cloth_OwnerType par
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numVectorFieldSearches;
   UNLOCK();
   return;
 }
@@ -608,7 +616,8 @@ Cloth_Debug_Perf_AddClothVectorFieldSearchCount(uint param_1,Cloth_OwnerType par
 // 141F78E20  Cloth_Debug_Perf_AddParticleVectorFieldCount  (cloth/private/core/clothdebug.cpp:301)
 
 void __cdecl
-Cloth_Debug_Perf_AddParticleVectorFieldCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+Cloth_Debug_Perf_AddParticleVectorFieldCount
+          (uint globalWorldId,Cloth_OwnerType ownerType,int numParticles)
 
 {
   bool bVar1;
@@ -623,20 +632,20 @@ Cloth_Debug_Perf_AddParticleVectorFieldCount(uint param_1,Cloth_OwnerType param_
                        0x12e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x12f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x130,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -650,7 +659,7 @@ Cloth_Debug_Perf_AddParticleVectorFieldCount(uint param_1,Cloth_OwnerType param_
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numParticles;
   UNLOCK();
   return;
 }
@@ -658,7 +667,8 @@ Cloth_Debug_Perf_AddParticleVectorFieldCount(uint param_1,Cloth_OwnerType param_
 
 // 141F78FE0  Cloth_Debug_Perf_AddPhysicsProxyCount  (cloth/private/core/clothdebug.cpp:317)
 
-void __cdecl Cloth_Debug_Perf_AddPhysicsProxyCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+void __cdecl
+Cloth_Debug_Perf_AddPhysicsProxyCount(uint globalWorldId,Cloth_OwnerType ownerType,int numProxies)
 
 {
   bool bVar1;
@@ -673,20 +683,20 @@ void __cdecl Cloth_Debug_Perf_AddPhysicsProxyCount(uint param_1,Cloth_OwnerType 
                        0x13e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x13f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x140,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -700,7 +710,7 @@ void __cdecl Cloth_Debug_Perf_AddPhysicsProxyCount(uint param_1,Cloth_OwnerType 
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numProxies;
   UNLOCK();
   return;
 }
@@ -709,7 +719,8 @@ void __cdecl Cloth_Debug_Perf_AddPhysicsProxyCount(uint param_1,Cloth_OwnerType 
 // 141F791A0  Cloth_Debug_Perf_AddPhysicsProxyMeshCount  (cloth/private/core/clothdebug.cpp:333)
 
 void __cdecl
-Cloth_Debug_Perf_AddPhysicsProxyMeshCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+Cloth_Debug_Perf_AddPhysicsProxyMeshCount
+          (uint globalWorldId,Cloth_OwnerType ownerType,int numMeshes)
 
 {
   bool bVar1;
@@ -724,20 +735,20 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshCount(uint param_1,Cloth_OwnerType param_2,i
                        0x14e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x14f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x150,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -751,7 +762,7 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshCount(uint param_1,Cloth_OwnerType param_2,i
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numMeshes;
   UNLOCK();
   return;
 }
@@ -760,7 +771,8 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshCount(uint param_1,Cloth_OwnerType param_2,i
 // 141F79360  Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount  (cloth/private/core/clothdebug.cpp:349)
 
 void __cdecl
-Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount(uint param_1,Cloth_OwnerType param_2,int param_3)
+Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount
+          (uint globalWorldId,Cloth_OwnerType ownerType,int numTriangles)
 
 {
   bool bVar1;
@@ -775,20 +787,20 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount(uint param_1,Cloth_OwnerType param_
                        0x15e,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x15f,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (Cloth_OwnerType_Environmental < param_2) {
+  if (Cloth_OwnerType_Environmental < ownerType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
                        0x160,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ownerType ) < (unsigned)( Cloth_OwnerType_Count )",
                        "ownerType doesn\'t index Cloth_OwnerType_Count\n\t%i not in [0, %i)");
   }
-  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(param_1,param_2);
+  pCVar3 = Cloth_Debug_Perf_GetWriteBuffer(globalWorldId,ownerType);
   if (pCVar3 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp",
@@ -802,7 +814,7 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount(uint param_1,Cloth_OwnerType param_
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar4 = *plVar4 + param_3;
+  *plVar4 = *plVar4 + numTriangles;
   UNLOCK();
   return;
 }
@@ -810,7 +822,7 @@ Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount(uint param_1,Cloth_OwnerType param_
 
 // 141F79520  Cloth_Debug_Perf_DrawBudgets  (cloth/private/core/clothdebug.cpp:365)
 
-void __cdecl Cloth_Debug_Perf_DrawBudgets(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl Cloth_Debug_Perf_DrawBudgets(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   float fVar1;
@@ -819,9 +831,9 @@ void __cdecl Cloth_Debug_Perf_DrawBudgets(ScreenPlacement *param_1,float *param_
   float fVar4;
   float fVar5;
   
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,"Cloth Performance Budgets",&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,"Cloth Performance Budgets",&colorWhite);
   fVar5 = 8.0;
-  *param_3 = *param_3 + 8.0;
+  *y = *y + 8.0;
   pCVar2 = Cloth_Debug_Perf_GetReadBuffer(0,Cloth_OwnerType_Character);
   if (pCVar2 == (Cloth_Debug_PerfData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -835,59 +847,59 @@ void __cdecl Cloth_Debug_Perf_DrawBudgets(ScreenPlacement *param_1,float *param_
                        0x174,ASSERT_TYPE_ASSERT,"(environmentBuffer)","%s");
   }
   fVar4 = 12.0;
-  fVar1 = *param_2;
-  *param_2 = fVar1 + 12.0;
-  Cloth_Debug_DrawString(param_1,fVar1 + 12.0,*param_3,"Character",&colorWhite);
-  *param_3 = fVar5 + *param_3;
-  *param_2 = fVar4 + *param_2;
+  fVar1 = *x;
+  *x = fVar1 + 12.0;
+  Cloth_Debug_DrawString(scrPlace,fVar1 + 12.0,*y,"Character",&colorWhite);
+  *y = fVar5 + *y;
+  *x = fVar4 + *x;
   pcVar3 = va("Bones Read: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Bones Written: %i - Budget: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Particles Simulated: %i - Budget: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Particles affected by Vector Fields: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Physics Proxies: %i (of %i) updated with %i triangles");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
-  fVar1 = *param_2;
-  *param_2 = fVar1 - fVar4;
-  Cloth_Debug_DrawString(param_1,fVar1 - fVar4,*param_3,"Environment",&colorWhite);
-  *param_3 = fVar5 + *param_3;
-  *param_2 = fVar4 + *param_2;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
+  fVar1 = *x;
+  *x = fVar1 - fVar4;
+  Cloth_Debug_DrawString(scrPlace,fVar1 - fVar4,*y,"Environment",&colorWhite);
+  *y = fVar5 + *y;
+  *x = fVar4 + *x;
   pcVar3 = va("Bones Read: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Bones Written: %i - Budget: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Particles Simulated: %i - Budget: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Particles affected by Vector Fields: %i");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
   pcVar3 = va("Physics Proxies: %i (of %i) updated with %i triangles");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar5 + *param_3;
-  *param_2 = *param_2 - 24.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+  *y = fVar5 + *y;
+  *x = *x - 24.0;
   return;
 }
 
 
 // 141F778D0  Cloth_Debug_DrawAssetListCompare  (cloth/private/core/clothdebug.cpp:414)
 
-bool __cdecl Cloth_Debug_DrawAssetListCompare(ClothAsset *param_1,ClothAsset *param_2)
+bool __cdecl Cloth_Debug_DrawAssetListCompare(ClothAsset *a,ClothAsset *b)
 
 {
   int iVar1;
   
-  iVar1 = I_stricmp(param_1->name,param_2->name);
+  iVar1 = I_stricmp(a->name,b->name);
   return iVar1 < 0;
 }
 
@@ -895,14 +907,14 @@ bool __cdecl Cloth_Debug_DrawAssetListCompare(ClothAsset *param_1,ClothAsset *pa
 // 141F78330  Cloth_Debug_DrawSurfaceType  (cloth/private/core/clothdebug.cpp:447)
 
 void __cdecl
-Cloth_Debug_DrawSurfaceType(ScreenPlacement *param_1,float *param_2,float *param_3,int param_4)
+Cloth_Debug_DrawSurfaceType(ScreenPlacement *scrPlace,float *x,float *y,int surfaceTypeIndex)
 
 {
-  char *pcVar1;
+  char *string;
   
-  pcVar1 = va("Surface Type %i %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  *param_3 = *param_3 + 8.0;
+  string = va("Surface Type %i %s");
+  Cloth_Debug_DrawString(scrPlace,*x,*y,string,&colorWhite);
+  *y = *y + 8.0;
   return;
 }
 
@@ -913,18 +925,17 @@ Cloth_Debug_DrawSurfaceType(ScreenPlacement *param_1,float *param_2,float *param
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Cloth_Debug_DrawAssetDetails(ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+void __cdecl Cloth_Debug_DrawAssetDetails(ScreenPlacement *scrPlace,float *x,float *y,uint assetIdx)
 
 {
   char *pcVar1;
   uint uVar2;
-  ClothAsset *pCVar4;
-  uint uVar5;
-  ClothAsset *pCVar6;
+  ClothAsset *asset;
+  uint uVar4;
+  ClothAsset *pCVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_10b8 [32];
   uint local_1088 [4];
   ClothAsset *local_1078 [512];
@@ -932,91 +943,91 @@ Cloth_Debug_DrawAssetDetails(ScreenPlacement *param_1,float *param_2,float *para
   ClothAsset *pCVar3;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_10b8;
-  pCVar6 = (ClothAsset *)0x0;
+  pCVar5 = (ClothAsset *)0x0;
   local_1088[0] = 0;
   Cloth_GetAssetList(local_1078,local_1088,Cloth_Debug_DrawAssetListCompare);
-  pCVar4 = pCVar6;
-  if (param_4 < local_1088[0]) {
-    pCVar4 = local_1078[param_4];
+  asset = pCVar5;
+  if (assetIdx < local_1088[0]) {
+    asset = local_1078[assetIdx];
   }
   pcVar1 = va("Cloth Asset %i/%i - %s");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-  fVar8 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  if (pCVar4 != (ClothAsset *)0x0) {
-    fVar9 = 12.0;
-    *param_2 = *param_2 + 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+  fVar7 = 8.0;
+  *y = *y + 8.0;
+  if (asset != (ClothAsset *)0x0) {
+    fVar8 = 12.0;
+    *x = *x + 12.0;
     pcVar1 = va("%s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar8 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar7 + *y;
     pcVar1 = va("Animation State:%i %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar8 + *param_3;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar7 + *y;
     pcVar1 = va("%i Simulation LOD states");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    fVar7 = *param_2 + fVar9;
-    *param_2 = fVar7;
-    pCVar3 = pCVar6;
-    if (pCVar4->simulationLodCount != 0) {
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar7 + *y;
+    fVar6 = *x + fVar8;
+    *x = fVar6;
+    pCVar3 = pCVar5;
+    if (asset->simulationLodCount != 0) {
       do {
         pcVar1 = va("Max Dist:%i State:%i %s");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
         uVar2 = (int)pCVar3 + 1;
         pCVar3 = (ClothAsset *)(ulonglong)uVar2;
-        *param_3 = fVar8 + *param_3;
-      } while (uVar2 < pCVar4->simulationLodCount);
-      fVar7 = *param_2;
+        *y = fVar7 + *y;
+      } while (uVar2 < asset->simulationLodCount);
+      fVar6 = *x;
     }
-    *param_2 = fVar7 + fVar9;
+    *x = fVar6 + fVar8;
     pcVar1 = va("Havok Memory Size: %i");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    HavokCloth_Debug_DrawAssetDetails(param_1,param_2,param_3,pCVar4);
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar7 + *y;
+    HavokCloth_Debug_DrawAssetDetails(scrPlace,x,y,asset);
     pcVar1 = va("Surface Type %i %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    if (pCVar4->vectorFieldSupport != false) {
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar7 + *y;
+    if (asset->vectorFieldSupport != false) {
       pcVar1 = va("Vector Fields Supported. Drag = %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
     }
-    if (pCVar4->bulletSupport != false) {
+    if (asset->bulletSupport != false) {
       pcVar1 = va("Bullets Supported.  ProxyRate = %i. Force = %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
     }
-    uVar2 = pCVar4->soundCount;
+    uVar2 = asset->soundCount;
     if (uVar2 == 0) {
-      fVar8 = *param_2;
+      fVar7 = *x;
     }
     else {
       pcVar1 = va("Speed Blending: Default Speed: %.2f. Blend Speed: %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
       pcVar1 = va("Sound Supported.  %i entries up to distance %i");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-      *param_3 = fVar8 + *param_3;
-      *param_2 = fVar9 + *param_2;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+      *y = fVar7 + *y;
+      *x = fVar8 + *x;
       do {
         pcVar1 = va("Sound %i");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        *param_3 = fVar8 + *param_3;
-        *param_2 = fVar9 + *param_2;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        *y = fVar7 + *y;
+        *x = fVar8 + *x;
         pcVar1 = va("Speed range %.2f %.2f. Sound:%s");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        *param_3 = fVar8 + *param_3;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        *y = fVar7 + *y;
         pcVar1 = va("Pitch %.2f %.2f. Volume %.2f %.2f");
-        Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar1,&colorWhite);
-        *param_3 = fVar8 + *param_3;
-        fVar7 = *param_2;
-        uVar5 = (int)pCVar6 + 1;
-        pCVar6 = (ClothAsset *)(ulonglong)uVar5;
-        *param_2 = fVar7 - fVar9;
-      } while (uVar5 < uVar2);
-      fVar8 = (fVar7 - fVar9) - fVar9;
+        Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+        *y = fVar7 + *y;
+        fVar6 = *x;
+        uVar4 = (int)pCVar5 + 1;
+        pCVar5 = (ClothAsset *)(ulonglong)uVar4;
+        *x = fVar6 - fVar8;
+      } while (uVar4 < uVar2);
+      fVar7 = (fVar6 - fVar8) - fVar8;
     }
-    *param_2 = fVar8 - fVar9;
+    *x = fVar7 - fVar8;
   }
   return;
 }
@@ -1030,7 +1041,7 @@ Cloth_Debug_DrawAssetDetails(ScreenPlacement *param_1,float *param_2,float *para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Cloth_Debug_DrawInstanceList(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl Cloth_Debug_DrawInstanceList(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   uint uVar1;
@@ -1050,12 +1061,12 @@ void __cdecl Cloth_Debug_DrawInstanceList(ScreenPlacement *param_1,float *param_
   local_1188[0] = 0;
   Cloth_GetInstanceList(0,local_1168,local_1188);
   pcVar2 = va("Cloth Instances - %i instances found");
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
   fVar6 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  fVar5 = *param_2 + 12.0;
+  *y = *y + 8.0;
+  fVar5 = *x + 12.0;
   uVar4 = 0;
-  *param_2 = fVar5;
+  *x = fVar5;
   if (local_1188[0] != 0) {
     fVar5 = 1.0;
     do {
@@ -1082,16 +1093,16 @@ void __cdecl Cloth_Debug_DrawInstanceList(ScreenPlacement *param_1,float *param_
       else {
         pcVar2 = va("%i - clothId:%i refId:%s Requires %i runtime bytes");
       }
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-      *param_3 = fVar6 + *param_3;
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+      *y = fVar6 + *y;
       pcVar2 = va("%i(%i) %s");
       CL_AddDebugString(local_1180,&colorWhite,fVar5,pcVar2,0,0);
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
     } while (uVar3 < local_1188[0]);
-    fVar5 = *param_2;
+    fVar5 = *x;
   }
-  *param_2 = fVar5 - 12.0;
+  *x = fVar5 - 12.0;
   return;
 }
 
@@ -1107,17 +1118,17 @@ void __cdecl Cloth_Debug_DrawInstanceList(ScreenPlacement *param_1,float *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Cloth_Debug_DrawInstanceDetails(ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+Cloth_Debug_DrawInstanceDetails(ScreenPlacement *scrPlace,float *x,float *y,uint instanceIdx)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  uint uVar4;
-  ClothAsset *pCVar5;
-  char *pcVar6;
+  uint instanceId;
+  dvar_t *pdVar1;
+  bool bVar2;
+  uint uVar3;
+  ClothAsset *pCVar4;
+  char *pcVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_11d8 [32];
   uint local_1198 [2];
   vec3_t local_1190 [2];
@@ -1128,55 +1139,56 @@ Cloth_Debug_DrawInstanceDetails(ScreenPlacement *param_1,float *param_2,float *p
   local_78 = __security_cookie ^ (ulonglong)auStackY_11d8;
   local_1198[0] = 0;
   Cloth_GetInstanceList(0,local_1178,local_1198);
-  if ((param_4 < local_1198[0]) && (uVar1 = local_1178[param_4], uVar1 != 0xffffffff)) {
-    pCVar5 = Cloth_GetClothAsset(0,uVar1);
-    if (pCVar5 == (ClothAsset *)0x0) {
+  if ((instanceIdx < local_1198[0]) &&
+     (instanceId = local_1178[instanceIdx], instanceId != 0xffffffff)) {
+    pCVar4 = Cloth_GetClothAsset(0,instanceId);
+    if (pCVar4 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp"
                          ,0x2c3,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
     }
-    uVar4 = Cloth_GetRefId(0,uVar1);
+    uVar3 = Cloth_GetRefId(0,instanceId);
     if (s_Cloth_Debug_RefDecodeFn == (_func___cdecl_void_LocalClientNum_t_uint_char_ptr_uint *)0x0)
     {
       Com_sprintf(local_178,0x100,"No Decode Function Registered - ref = %x");
     }
     else {
-      (*s_Cloth_Debug_RefDecodeFn)(LOCAL_CLIENT_0,uVar4,local_178,0x100);
+      (*s_Cloth_Debug_RefDecodeFn)(LOCAL_CLIENT_0,uVar3,local_178,0x100);
     }
     if (s_Cloth_Debug_RefEntNumDecodeFn == (_func___cdecl_uint_LocalClientNum_t_uint *)0x0) {
-      uVar4 = 0x7ff;
+      uVar3 = 0x7ff;
     }
     else {
-      uVar4 = (*s_Cloth_Debug_RefEntNumDecodeFn)(LOCAL_CLIENT_0,uVar4);
+      uVar3 = (*s_Cloth_Debug_RefEntNumDecodeFn)(LOCAL_CLIENT_0,uVar3);
     }
-    Cloth_GetInstancePosition(0,uVar1,local_1190);
-    pcVar6 = va("%i(%i) %s");
-    CL_AddDebugString(local_1190,&colorWhite,1.0,pcVar6,0,0);
-    pcVar6 = va("Cloth Instance %i/%i - clothId:%i refId:%s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    fVar8 = 8.0;
-    fVar7 = 12.0;
-    *param_3 = *param_3 + 8.0;
-    *param_2 = *param_2 + 12.0;
-    pcVar6 = va("Using ClothAsset %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar8 + *param_3;
-    *param_2 = fVar7 + *param_2;
-    Cloth_Debug_DrawSurfaceType(param_1,param_2,param_3,pCVar5->surfaceTypeIndex);
-    if (pCVar5->vectorFieldSupport != false) {
-      pcVar6 = va("Vector Fields Supported. Drag = %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+    Cloth_GetInstancePosition(0,instanceId,local_1190);
+    pcVar5 = va("%i(%i) %s");
+    CL_AddDebugString(local_1190,&colorWhite,1.0,pcVar5,0,0);
+    pcVar5 = va("Cloth Instance %i/%i - clothId:%i refId:%s");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar5,&colorWhite);
+    fVar7 = 8.0;
+    fVar6 = 12.0;
+    *y = *y + 8.0;
+    *x = *x + 12.0;
+    pcVar5 = va("Using ClothAsset %s");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar5,&colorWhite);
+    *y = fVar7 + *y;
+    *x = fVar6 + *x;
+    Cloth_Debug_DrawSurfaceType(scrPlace,x,y,pCVar4->surfaceTypeIndex);
+    if (pCVar4->vectorFieldSupport != false) {
+      pcVar5 = va("Vector Fields Supported. Drag = %.2f");
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar5,&colorWhite);
+      *y = fVar7 + *y;
     }
-    if (pCVar5->bulletSupport != false) {
-      pcVar6 = va("Bullets Supported. ProxyRate = %i. Force = %.2f");
-      Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      *param_3 = fVar8 + *param_3;
+    if (pCVar4->bulletSupport != false) {
+      pcVar5 = va("Bullets Supported. ProxyRate = %i. Force = %.2f");
+      Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar5,&colorWhite);
+      *y = fVar7 + *y;
     }
-    *param_2 = *param_2 - fVar7;
-    bVar3 = Cloth_Update_InstanceUpdatedThisFrame(0,uVar1);
-    pdVar2 = DVARBOOL_cloth_Debug_ShowInstanceSkeleton;
-    if (bVar3) {
+    *x = *x - fVar6;
+    bVar2 = Cloth_Update_InstanceUpdatedThisFrame(0,instanceId);
+    pdVar1 = DVARBOOL_cloth_Debug_ShowInstanceSkeleton;
+    if (bVar2) {
       if (DVARBOOL_cloth_Debug_ShowInstanceSkeleton == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1184,18 +1196,18 @@ Cloth_Debug_DrawInstanceDetails(ScreenPlacement *param_1,float *param_2,float *p
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cloth_Debug_ShowInstanceSkeleton);
-      if ((pdVar2->current).enabled != false) {
+      if ((pdVar1->current).enabled != false) {
         CG_DrawDebug_DrawBones
-                  (LOCAL_CLIENT_0,false,CG_DEBUG_DRAW_BONES_SHARED_ONLY,(char *)0x0,uVar4);
+                  (LOCAL_CLIENT_0,false,CG_DEBUG_DRAW_BONES_SHARED_ONLY,(char *)0x0,uVar3);
       }
     }
-    HavokCloth_Debug_DrawInstanceDetails(param_1,param_2,param_3,uVar1);
-    *param_2 = *param_2 - fVar7;
+    HavokCloth_Debug_DrawInstanceDetails(scrPlace,x,y,instanceId);
+    *x = *x - fVar6;
   }
   else {
-    pcVar6 = va("Cloth Instance %i/%i - %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = *param_3 + 8.0;
+    pcVar5 = va("Cloth Instance %i/%i - %s");
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar5,&colorWhite);
+    *y = *y + 8.0;
   }
   return;
 }
@@ -1207,7 +1219,7 @@ Cloth_Debug_DrawInstanceDetails(ScreenPlacement *param_1,float *param_2,float *p
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Cloth_Debug_DrawVectorFields(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl Cloth_Debug_DrawVectorFields(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   float fVar1;
@@ -1220,13 +1232,13 @@ void __cdecl Cloth_Debug_DrawVectorFields(ScreenPlacement *param_1,float *param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1088;
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,"Cloth Vector Field Data",&colorWhite);
+  Cloth_Debug_DrawString(scrPlace,*x,*y,"Cloth Vector Field Data",&colorWhite);
   uVar4 = 0;
   local_1058[0] = 0;
-  *param_3 = *param_3 + 8.0;
+  *y = *y + 8.0;
   Cloth_GetInstanceList(0,local_1048,local_1058);
-  fVar1 = *param_2 + 12.0;
-  *param_2 = fVar1;
+  fVar1 = *x + 12.0;
+  *x = fVar1;
   if (local_1058[0] != 0) {
     do {
       uVar3 = local_1048[uVar4];
@@ -1243,28 +1255,28 @@ void __cdecl Cloth_Debug_DrawVectorFields(ScreenPlacement *param_1,float *param_
                            ,0x317,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
       }
       if (pCVar2->vectorFieldSupport != false) {
-        HavokCloth_Debug_DrawInstanceVectorField(param_1,param_2,param_3,uVar3);
+        HavokCloth_Debug_DrawInstanceVectorField(scrPlace,x,y,uVar3);
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
     } while (uVar3 < local_1058[0]);
-    fVar1 = *param_2;
+    fVar1 = *x;
   }
-  *param_2 = fVar1 - 12.0;
+  *x = fVar1 - 12.0;
   return;
 }
 
 
 // 141F7A2B0  Cloth_Debug_Speed_DrawSummary  (cloth/private/core/clothdebug.cpp:809)
 
-void __cdecl Cloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl Cloth_Debug_Speed_DrawSummary(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,"Cloth Speed Summary",&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
-  HavokCloth_Debug_Speed_DrawSummary(param_1,param_2,param_3);
-  *param_2 = *param_2 - 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,"Cloth Speed Summary",&colorWhite);
+  *y = *y + 8.0;
+  *x = *x + 12.0;
+  HavokCloth_Debug_Speed_DrawSummary(scrPlace,x,y);
+  *x = *x - 12.0;
   return;
 }
 
@@ -1272,32 +1284,32 @@ void __cdecl Cloth_Debug_Speed_DrawSummary(ScreenPlacement *param_1,float *param
 // 141F7A110  Cloth_Debug_Speed_DrawInstance  (cloth/private/core/clothdebug.cpp:823)
 
 void __cdecl
-Cloth_Debug_Speed_DrawInstance(ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+Cloth_Debug_Speed_DrawInstance(ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   bool bVar1;
   char *pcVar2;
   ClothAsset *pCVar3;
   
-  bVar1 = Cloth_IsInstanceInUse(0,param_4);
+  bVar1 = Cloth_IsInstanceInUse(0,instanceId);
   if (bVar1) {
-    pCVar3 = Cloth_GetClothAsset(0,param_4);
+    pCVar3 = Cloth_GetClothAsset(0,instanceId);
     if (pCVar3 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp"
                          ,0x342,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
     }
     pcVar2 = va("Cloth Speed Details for Instance %i %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    *param_3 = *param_3 + 8.0;
-    *param_2 = *param_2 + 12.0;
-    HavokCloth_Debug_Speed_DrawInstance(param_1,param_2,param_3,param_4);
-    *param_2 = *param_2 - 12.0;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+    *y = *y + 8.0;
+    *x = *x + 12.0;
+    HavokCloth_Debug_Speed_DrawInstance(scrPlace,x,y,instanceId);
+    *x = *x - 12.0;
   }
   else {
     pcVar2 = va("Cloth Speed Details for Instance %i - not in use");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    *param_3 = *param_3 + 8.0;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+    *y = *y + 8.0;
   }
   return;
 }
@@ -1305,14 +1317,14 @@ Cloth_Debug_Speed_DrawInstance(ScreenPlacement *param_1,float *param_2,float *pa
 
 // 141F7A060  Cloth_Debug_Sound_DrawSummary  (cloth/private/core/clothdebug.cpp:849)
 
-void __cdecl Cloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl Cloth_Debug_Sound_DrawSummary(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
-  Cloth_Debug_DrawString(param_1,*param_2,*param_3,"Cloth Sound Summary",&colorWhite);
-  *param_3 = *param_3 + 8.0;
-  *param_2 = *param_2 + 12.0;
-  HavokCloth_Debug_Sound_DrawSummary(param_1,param_2,param_3);
-  *param_2 = *param_2 - 12.0;
+  Cloth_Debug_DrawString(scrPlace,*x,*y,"Cloth Sound Summary",&colorWhite);
+  *y = *y + 8.0;
+  *x = *x + 12.0;
+  HavokCloth_Debug_Sound_DrawSummary(scrPlace,x,y);
+  *x = *x - 12.0;
   return;
 }
 
@@ -1320,32 +1332,32 @@ void __cdecl Cloth_Debug_Sound_DrawSummary(ScreenPlacement *param_1,float *param
 // 141F79EC0  Cloth_Debug_Sound_DrawInstance  (cloth/private/core/clothdebug.cpp:863)
 
 void __cdecl
-Cloth_Debug_Sound_DrawInstance(ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+Cloth_Debug_Sound_DrawInstance(ScreenPlacement *scrPlace,float *x,float *y,uint instanceId)
 
 {
   bool bVar1;
   char *pcVar2;
   ClothAsset *pCVar3;
   
-  bVar1 = Cloth_IsInstanceInUse(0,param_4);
+  bVar1 = Cloth_IsInstanceInUse(0,instanceId);
   if (bVar1) {
-    pCVar3 = Cloth_GetClothAsset(0,param_4);
+    pCVar3 = Cloth_GetClothAsset(0,instanceId);
     if (pCVar3 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothdebug.cpp"
                          ,0x36a,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
     }
     pcVar2 = va("Cloth Sound Details for Instance %i %s");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    *param_3 = *param_3 + 8.0;
-    *param_2 = *param_2 + 12.0;
-    HavokCloth_Debug_Sound_DrawInstance(param_1,param_2,param_3,param_4);
-    *param_2 = *param_2 - 12.0;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+    *y = *y + 8.0;
+    *x = *x + 12.0;
+    HavokCloth_Debug_Sound_DrawInstance(scrPlace,x,y,instanceId);
+    *x = *x - 12.0;
   }
   else {
     pcVar2 = va("Cloth Sound Details for Instance %i - not in use");
-    Cloth_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    *param_3 = *param_3 + 8.0;
+    Cloth_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+    *y = *y + 8.0;
   }
   return;
 }
@@ -1370,7 +1382,7 @@ Cloth_Debug_Sound_DrawInstance(ScreenPlacement *param_1,float *param_2,float *pa
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
+void __cdecl Cloth_Debug_Draw(ScreenPlacement *scrPlace)
 
 {
   int iVar1;
@@ -1428,7 +1440,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
     local_2070 = 0;
     Cloth_GetAssetList(local_2068,&local_2070,Cloth_Debug_DrawAssetListCompare);
     pcVar5 = va("Cloth Assets - %i assets found");
-    Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+    Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
     local_2074 = fVar12 + local_2074;
     local_2078 = local_2078 + fVar14;
     uVar11 = uVar9;
@@ -1440,7 +1452,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
                              ,0x1b4,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
         }
         pcVar5 = va("%i - %s (Havok memory size %i)");
-        Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
         local_2074 = fVar12 + local_2074;
         uVar10 = (int)uVar11 + 1;
         uVar11 = (ulonglong)uVar10;
@@ -1456,7 +1468,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cloth_Debug_ShowAssetDetails);
   if (-1 < (int)(pdVar2->current).unsignedInt) {
-    Cloth_Debug_DrawAssetDetails(param_1,&local_2078,&local_2074,(pdVar2->current).unsignedInt);
+    Cloth_Debug_DrawAssetDetails(scrPlace,&local_2078,&local_2074,(pdVar2->current).unsignedInt);
   }
   pdVar2 = DVARBOOL_cloth_Debug_ListInstances;
   if (DVARBOOL_cloth_Debug_ListInstances == (dvar_t *)0x0) {
@@ -1466,7 +1478,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cloth_Debug_ListInstances);
   if ((pdVar2->current).enabled != false) {
-    Cloth_Debug_DrawInstanceList(param_1,&local_2078,&local_2074);
+    Cloth_Debug_DrawInstanceList(scrPlace,&local_2078,&local_2074);
   }
   pdVar2 = DVARINT_cloth_Debug_ShowInstanceDetails;
   if (DVARINT_cloth_Debug_ShowInstanceDetails == (dvar_t *)0x0) {
@@ -1476,7 +1488,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cloth_Debug_ShowInstanceDetails);
   if (-1 < (int)(pdVar2->current).unsignedInt) {
-    Cloth_Debug_DrawInstanceDetails(param_1,&local_2078,&local_2074,(pdVar2->current).unsignedInt);
+    Cloth_Debug_DrawInstanceDetails(scrPlace,&local_2078,&local_2074,(pdVar2->current).unsignedInt);
   }
   pdVar2 = DVARBOOL_cloth_debug_displayVectorField;
   if (DVARBOOL_cloth_debug_displayVectorField == (dvar_t *)0x0) {
@@ -1486,7 +1498,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cloth_debug_displayVectorField);
   if ((pdVar2->current).enabled != false) {
-    Cloth_Debug_DrawString(param_1,local_2078,local_2074,"Cloth Vector Field Data",&colorWhite);
+    Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,"Cloth Vector Field Data",&colorWhite);
     local_2074 = fVar12 + local_2074;
     local_206c = 0;
     Cloth_GetInstanceList(0,local_1068,&local_206c);
@@ -1507,7 +1519,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
                              ,0x317,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
         }
         if (pCVar6->vectorFieldSupport != false) {
-          HavokCloth_Debug_DrawInstanceVectorField(param_1,&local_2078,&local_2074,uVar10);
+          HavokCloth_Debug_DrawInstanceVectorField(scrPlace,&local_2078,&local_2074,uVar10);
         }
         uVar10 = (int)uVar9 + 1;
         uVar9 = (ulonglong)uVar10;
@@ -1523,10 +1535,10 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cloth_Debug_Speed_ShowSpeeds);
   if ((pdVar2->current).enabled != false) {
-    Cloth_Debug_DrawString(param_1,local_2078,local_2074,"Cloth Speed Summary",&colorWhite);
+    Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,"Cloth Speed Summary",&colorWhite);
     local_2074 = fVar12 + local_2074;
     local_2078 = fVar14 + local_2078;
-    HavokCloth_Debug_Speed_DrawSummary(param_1,&local_2078,&local_2074);
+    HavokCloth_Debug_Speed_DrawSummary(scrPlace,&local_2078,&local_2074);
     local_2078 = fVar13 + local_2078;
   }
   pdVar2 = DVARINT_cloth_Debug_Speed_ShowInstanceSpeed;
@@ -1543,15 +1555,15 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
                              ,0x342,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
         }
         pcVar5 = va("Cloth Speed Details for Instance %i %s");
-        Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
         local_2074 = fVar12 + local_2074;
         local_2078 = fVar14 + local_2078;
-        HavokCloth_Debug_Speed_DrawInstance(param_1,&local_2078,&local_2074,uVar10);
+        HavokCloth_Debug_Speed_DrawInstance(scrPlace,&local_2078,&local_2074,uVar10);
         local_2078 = fVar13 + local_2078;
       }
       else {
         pcVar5 = va("Cloth Speed Details for Instance %i - not in use");
-        Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
         local_2074 = fVar12 + local_2074;
       }
     }
@@ -1563,10 +1575,10 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cloth_Debug_Sound_ShowSounds);
     if ((pdVar2->current).enabled != false) {
-      Cloth_Debug_DrawString(param_1,local_2078,local_2074,"Cloth Sound Summary",&colorWhite);
+      Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,"Cloth Sound Summary",&colorWhite);
       local_2074 = fVar12 + local_2074;
       local_2078 = fVar14 + local_2078;
-      HavokCloth_Debug_Sound_DrawSummary(param_1,&local_2078,&local_2074);
+      HavokCloth_Debug_Sound_DrawSummary(scrPlace,&local_2078,&local_2074);
       local_2078 = fVar13 + local_2078;
     }
     pdVar2 = DVARINT_cloth_Debug_Sound_ShowInstanceSound;
@@ -1587,15 +1599,15 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
                              ,0x36a,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
         }
         pcVar5 = va("Cloth Sound Details for Instance %i %s");
-        Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
         local_2074 = fVar12 + local_2074;
         local_2078 = fVar14 + local_2078;
-        HavokCloth_Debug_Sound_DrawInstance(param_1,&local_2078,&local_2074,uVar10);
+        HavokCloth_Debug_Sound_DrawInstance(scrPlace,&local_2078,&local_2074,uVar10);
         local_2078 = fVar13 + local_2078;
       }
       else {
         pcVar5 = va("Cloth Sound Details for Instance %i - not in use");
-        Cloth_Debug_DrawString(param_1,local_2078,local_2074,pcVar5,&colorWhite);
+        Cloth_Debug_DrawString(scrPlace,local_2078,local_2074,pcVar5,&colorWhite);
         local_2074 = fVar12 + local_2074;
       }
     }
@@ -1603,7 +1615,7 @@ void __cdecl Cloth_Debug_Draw(ScreenPlacement *param_1)
     if (DVARBOOL_cloth_Debug_Perf_ShowBudgets != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARBOOL_cloth_Debug_Perf_ShowBudgets);
       if ((pdVar2->current).enabled != false) {
-        Cloth_Debug_Perf_DrawBudgets(param_1,&local_2078,&local_2074);
+        Cloth_Debug_Perf_DrawBudgets(scrPlace,&local_2078,&local_2074);
       }
       pdVar2 = DVARBOOL_cloth_Debug_Dump;
       if (DVARBOOL_cloth_Debug_Dump == (dvar_t *)0x0) {

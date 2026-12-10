@@ -2,10 +2,11 @@
 
 // 1436F1210  getStatisticTypeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorestatistic.cpp:19)
 
-char * __cdecl bdObjectStoreStatistic::getStatisticTypeString(bdObjectStoreStatisticType param_1)
+char * __cdecl
+bdObjectStoreStatistic::getStatisticTypeString(bdObjectStoreStatisticType statisticType)
 
 {
-  return bdObjectStoreStatisticTypeStrings[(int)param_1];
+  return bdObjectStoreStatisticTypeStrings[(int)statisticType];
 }
 
 
@@ -13,7 +14,7 @@ char * __cdecl bdObjectStoreStatistic::getStatisticTypeString(bdObjectStoreStati
 
 bool __cdecl
 bdObjectStoreStatistic::getStatisticTypeFromString
-          (char *param_1,bdObjectStoreStatisticType *param_2)
+          (char *statisticName,bdObjectStoreStatisticType *statisticType)
 
 {
   char cVar1;
@@ -27,7 +28,7 @@ bdObjectStoreStatistic::getStatisticTypeFromString
   bVar5 = BD_OBJECTSTORE_STATISTIC_DOWNLOADS;
   do {
     pcVar3 = *ppcVar6;
-    lVar4 = (longlong)param_1 - (longlong)pcVar3;
+    lVar4 = (longlong)statisticName - (longlong)pcVar3;
     do {
       cVar1 = *pcVar3;
       cVar2 = pcVar3[lVar4];
@@ -35,7 +36,7 @@ bdObjectStoreStatistic::getStatisticTypeFromString
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) {
-      *param_2 = bVar5;
+      *statisticType = bVar5;
       return true;
     }
     bVar5 = bVar5 + BD_OBJECTSTORE_STATISTIC_UPVOTES;
@@ -51,10 +52,10 @@ bdObjectStoreStatistic::getStatisticTypeFromString
 
 bdObjectStoreStatistic * __thiscall
 bdObjectStoreStatistic::bdObjectStoreStatistic
-          (bdObjectStoreStatistic *this,bdObjectStoreStatisticType param_1)
+          (bdObjectStoreStatistic *this,bdObjectStoreStatisticType statistic)
 
 {
-  this->m_statisticType = param_1;
+  this->m_statisticType = statistic;
   this->m_statisticValue = 0;
   return this;
 }
@@ -94,10 +95,11 @@ int __thiscall bdObjectStoreStatistic::getStatisticValue(bdObjectStoreStatistic 
 
 // 1436F1270  setStatisticValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorestatistic.cpp:61)
 
-bool __thiscall bdObjectStoreStatistic::setStatisticValue(bdObjectStoreStatistic *this,int param_1)
+bool __thiscall
+bdObjectStoreStatistic::setStatisticValue(bdObjectStoreStatistic *this,int statisticValue)
 
 {
-  this->m_statisticValue = param_1;
+  this->m_statisticValue = statisticValue;
   return true;
 }
 
@@ -127,8 +129,7 @@ char * __thiscall bdObjectStoreStatistic::getStatisticTypeString(bdObjectStoreSt
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdObjectStoreStatistic::deserializeFromJSON
-          (bdObjectStoreStatistic *this,bdJSONDeserializer *param_1)
+bdObjectStoreStatistic::deserializeFromJSON(bdObjectStoreStatistic *this,bdJSONDeserializer *json)
 
 {
   char cVar1;
@@ -143,12 +144,12 @@ bdObjectStoreStatistic::deserializeFromJSON
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  bdHandleAssert(param_1 != (bdJSONDeserializer *)0x0,"json != BD_NULL",
+  bdHandleAssert(json != (bdJSONDeserializer *)0x0,"json != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestatistic.cpp"
                  ,"bdObjectStoreStatistic::deserializeFromJSON",0x4e,"bdJSONDeserializer is NULL.");
-  if (((param_1->m_type == BD_JSON_OBJECT) &&
-      (bVar4 = bdJSONDeserializer::getString(param_1,"name",local_38,0x21), bVar4)) &&
-     (bVar4 = bdJSONDeserializer::getInt32(param_1,"value",&this->m_statisticValue), bVar4)) {
+  if (((json->m_type == BD_JSON_OBJECT) &&
+      (bVar4 = bdJSONDeserializer::getString(json,"name",local_38,0x21), bVar4)) &&
+     (bVar4 = bdJSONDeserializer::getInt32(json,"value",&this->m_statisticValue), bVar4)) {
     bVar6 = BD_OBJECTSTORE_STATISTIC_DOWNLOADS;
     ppcVar7 = bdObjectStoreStatisticTypeStrings;
     do {

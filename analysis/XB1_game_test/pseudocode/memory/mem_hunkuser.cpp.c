@@ -12,20 +12,20 @@ void __cdecl _dynamic_initializer_for__s_hunkUserTrack__(void)
 
 // 140DE4620  Mem_HunkUser_CheckIsValid  (memory/mem_hunkuser.cpp:57)
 
-void __cdecl Mem_HunkUser_CheckIsValid(HunkUser *param_1)
+void __cdecl Mem_HunkUser_CheckIsValid(HunkUser *user)
 
 {
-  if (param_1 == (HunkUser *)0x0) {
+  if (user == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(user)","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)user != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(IsAligned( user, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  if (param_1->magic != 0xdeadd00d) {
+  if (user->magic != 0xdeadd00d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"(user->magic == HUNK_USER_MAGIC)","%s");
@@ -40,56 +40,56 @@ void __cdecl Mem_HunkUser_CheckIsValid(HunkUser *param_1)
 /* WARNING: Removing unreachable block (ram,0x000140de4bd8) */
 
 HunkUser * __cdecl
-Mem_HunkUser_Create(ulong64 param_1,char *param_2,MemTrackType param_3,Mem_AllocFlags param_4)
+Mem_HunkUser_Create(ulong64 reserveSize,char *name,MemTrackType type,Mem_AllocFlags flags)
 
 {
   fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar1;
   longlong lVar2;
-  HunkUser *pHVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar6;
-  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar7;
+  HunkUser *ptr;
+  longlong lVar3;
+  ulonglong size;
+  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar4;
+  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar5;
   undefined8 local_res8;
   
-  uVar5 = param_1 + 0x1003f & 0xffffffffffff0000;
-  pHVar3 = Mem_Virtual_Reserve(uVar5,param_2,param_3);
-  Mem_Virtual_Commit(pHVar3,0x10000,param_4,param_2,param_3);
-  if ((short)pHVar3 != 0) {
+  size = reserveSize + 0x1003f & 0xffffffffffff0000;
+  ptr = Mem_Virtual_Reserve(size,name,type);
+  Mem_Virtual_Commit(ptr,0x10000,flags,name,type);
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x52,
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( reinterpret_cast<uintptr_t>( user ), MEM_VIRTUAL_PAGE_SIZE ))",
                        "%s");
   }
-  pHVar3->pos = (ulong64)pHVar3->buf;
+  ptr->pos = (ulong64)ptr->buf;
   Sys_LockWrite(&s_hunkUserTrackLock);
-  pfVar6 = &s_hunkUserTrack;
-  lVar4 = s_hunkUserTrack._1024_8_ * 8 >> 3;
-  while (lVar2 = lVar4, 0 < lVar2) {
-    lVar4 = lVar2 >> 1;
-    if (*(HunkUser **)((longlong)&pfVar6->field_0x0 + lVar4 * 8) < pHVar3) {
-      pfVar6 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                *)(&pfVar6->field_0x8 + lVar4 * 8);
-      lVar4 = lVar2 + (-1 - lVar4);
+  pfVar4 = &s_hunkUserTrack;
+  lVar3 = s_hunkUserTrack._1024_8_ * 8 >> 3;
+  while (lVar2 = lVar3, 0 < lVar2) {
+    lVar3 = lVar2 >> 1;
+    if (*(HunkUser **)((longlong)&pfVar4->field_0x0 + lVar3 * 8) < ptr) {
+      pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                *)(&pfVar4->field_0x8 + lVar3 * 8);
+      lVar3 = lVar2 + (-1 - lVar3);
     }
   }
-  if ((pfVar6 == (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+  if ((pfVar4 == (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                   *)(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8)) ||
-     (pHVar3 < *(HunkUser **)pfVar6)) {
+     (ptr < *(HunkUser **)pfVar4)) {
     if (s_hunkUserTrack._1024_8_ == 0x80) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
                          ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
     }
-    if ((pfVar6 < &s_hunkUserTrack) ||
+    if ((pfVar4 < &s_hunkUserTrack) ||
        ((fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *)
-        (&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8) < pfVar6)) {
+        (&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8) < pfVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                          ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
     }
-    if ((pfVar6 <= (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+    if ((pfVar4 <= (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                     *)&local_res8) &&
        (&local_res8 < &s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8)) {
                     /* WARNING: Subroutine does not return */
@@ -97,124 +97,124 @@ Mem_HunkUser_Create(ulong64 param_1,char *param_2,MemTrackType param_3,Mem_Alloc
                          ASSERT_TYPE_ASSERT,
                          "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )","%s");
     }
-    pfVar7 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *
+    pfVar5 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *
              )(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8);
-    if (pfVar6 != pfVar7) {
+    if (pfVar4 != pfVar5) {
       pfVar1 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                 *)(&s_hunkUserTrack.field_0x8 + s_hunkUserTrack._1024_8_ * 8);
-      if (pfVar6 == pfVar1) {
+      if (pfVar4 == pfVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dc
                            ,ASSERT_TYPE_ASSERT,"( first != result )","%s");
       }
-      if (pfVar7 == pfVar1) {
+      if (pfVar5 == pfVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dd
                            ,ASSERT_TYPE_ASSERT,"( last != result )","%s");
       }
-      if (pfVar7 < pfVar6) {
+      if (pfVar5 < pfVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1df
                            ,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
       }
-      if (pfVar6 < pfVar7) {
-        lVar4 = (longlong)pfVar1 - (longlong)pfVar7;
+      if (pfVar4 < pfVar5) {
+        lVar3 = (longlong)pfVar1 - (longlong)pfVar5;
         do {
-          pfVar1 = pfVar7 + -1;
-          pfVar7 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                    *)&pfVar7[-1].field_0x408;
-          *(undefined8 *)((longlong)pfVar7 + lVar4) = *(undefined8 *)&pfVar1->field_0x408;
-        } while (pfVar6 < pfVar7);
+          pfVar1 = pfVar5 + -1;
+          pfVar5 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                    *)&pfVar5[-1].field_0x408;
+          *(undefined8 *)((longlong)pfVar5 + lVar3) = *(undefined8 *)&pfVar1->field_0x408;
+        } while (pfVar4 < pfVar5);
       }
     }
     s_hunkUserTrack._1024_8_ = s_hunkUserTrack._1024_8_ + 1;
-    *(HunkUser **)pfVar6 = pHVar3;
+    *(HunkUser **)pfVar4 = ptr;
   }
   Sys_UnlockWrite(&s_hunkUserTrackLock);
-  IWMem_Allocator_CreateFixed(&pHVar3->iwMemID,param_2,Stack,pHVar3,uVar5);
-  if ((pHVar3->pos & 0x1f) != 0) {
+  IWMem_Allocator_CreateFixed(&ptr->iwMemID,name,Stack,ptr,size);
+  if ((ptr->pos & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"( ( !( user->pos & 31 ) ) )","( user->pos ) = 0x%llx");
   }
-  pHVar3->reserveEnd = (longlong)pHVar3->pad + (uVar5 - 0x38);
-  pHVar3->commitEnd = (ulong64)&pHVar3[0x38e].pos;
-  if ((undefined1 *)pHVar3->reserveEnd < &pHVar3[0x38e].pos) {
+  ptr->reserveEnd = (longlong)ptr->pad + (size - 0x38);
+  ptr->commitEnd = (ulong64)&ptr[0x38e].pos;
+  if ((undefined1 *)ptr->reserveEnd < &ptr[0x38e].pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",99,
                        ASSERT_TYPE_ASSERT,"(user->reserveEnd >= user->commitEnd)","%s");
   }
-  if ((short)pHVar3->reserveEnd != 0) {
+  if ((short)ptr->reserveEnd != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",100,
                        ASSERT_TYPE_ASSERT,"(IsAligned( user->reserveEnd, MEM_VIRTUAL_PAGE_SIZE ))",
                        "%s");
   }
-  if ((short)pHVar3->commitEnd != 0) {
+  if ((short)ptr->commitEnd != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(IsAligned( user->commitEnd, MEM_VIRTUAL_PAGE_SIZE ))",
                        "%s");
   }
-  pHVar3->name = param_2;
-  pHVar3->type = param_3;
-  pHVar3->flags = param_4;
-  pHVar3->magic = 0xdeadd00d;
-  if ((param_4 & MEM_ALLOC_FLAG_MINIMAL_TRACKING) != MEM_ALLOC_FLAG_NONE) {
-    IWMem_Allocator_SetFlag(pHVar3->iwMemID,ForceNoCallstacks);
-    IWMem_Allocator_SetFlag(pHVar3->iwMemID,MinimalTracking);
-    Mem_Virtual_SetMinimalTracking(pHVar3);
+  ptr->name = name;
+  ptr->type = type;
+  ptr->flags = flags;
+  ptr->magic = 0xdeadd00d;
+  if ((flags & MEM_ALLOC_FLAG_MINIMAL_TRACKING) != MEM_ALLOC_FLAG_NONE) {
+    IWMem_Allocator_SetFlag(ptr->iwMemID,ForceNoCallstacks);
+    IWMem_Allocator_SetFlag(ptr->iwMemID,MinimalTracking);
+    Mem_Virtual_SetMinimalTracking(ptr);
   }
   IWMem_Profile_Push("Hunkuser Header");
-  IWMem_Alloc(pHVar3->iwMemID,pHVar3,0x40);
+  IWMem_Alloc(ptr->iwMemID,ptr,0x40);
   IWMem_Profile_Pop();
-  return pHVar3;
+  return ptr;
 }
 
 
 // 140DE4720  Mem_HunkUser_CommitReserve  (memory/mem_hunkuser.cpp:125)
 
-void __cdecl Mem_HunkUser_CommitReserve(HunkUser *param_1)
+void __cdecl Mem_HunkUser_CommitReserve(HunkUser *user)
 
 {
-  void *pvVar1;
-  ulonglong uVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar1;
+  ulong64 uVar2;
+  ulonglong size;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (user == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(user)","%s");
   }
-  Mem_HunkUser_CheckIsValid(param_1);
-  param_1->flags = param_1->flags | MEM_ALLOC_FLAG_PRECOMMITED;
-  pvVar1 = (void *)param_1->commitEnd;
-  if (pvVar1 < (void *)param_1->reserveEnd) {
-    uVar2 = (longlong)param_1->reserveEnd - (longlong)pvVar1;
-    uVar4 = uVar2 + 0xffff & 0xffffffffffff0000;
-    if (uVar4 != uVar2) {
+  Mem_HunkUser_CheckIsValid(user);
+  user->flags = user->flags | MEM_ALLOC_FLAG_PRECOMMITED;
+  ptr = (void *)user->commitEnd;
+  if (ptr < (void *)user->reserveEnd) {
+    uVar1 = (longlong)user->reserveEnd - (longlong)ptr;
+    size = uVar1 + 0xffff & 0xffffffffffff0000;
+    if (size != uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x8a,
                          ASSERT_TYPE_ASSERT,
                          "( commitSize ) == ( user->reserveEnd - user->commitEnd )",
                          "%s == %s\n\t%i, %i");
     }
-    if ((short)pvVar1 != 0) {
+    if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x97,
                          ASSERT_TYPE_ASSERT,"(IsAligned( commitBase, MEM_VIRTUAL_PAGE_SIZE ))","%s")
       ;
     }
-    if (uVar4 == 0) {
+    if (size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x99,
                          ASSERT_TYPE_ASSERT,"(commitSize > 0)","%s");
     }
-    Mem_Virtual_Commit(pvVar1,uVar4,param_1->flags,param_1->name,param_1->type);
-    uVar3 = param_1->commitEnd + uVar4;
-    param_1->commitEnd = uVar3;
-    if (uVar3 != param_1->reserveEnd) {
+    Mem_Virtual_Commit(ptr,size,user->flags,user->name,user->type);
+    uVar2 = user->commitEnd + size;
+    user->commitEnd = uVar2;
+    if (uVar2 != user->reserveEnd) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x9e,
                          ASSERT_TYPE_ASSERT,"( user->commitEnd ) == ( user->reserveEnd )",
@@ -227,80 +227,79 @@ void __cdecl Mem_HunkUser_CommitReserve(HunkUser *param_1)
 
 // 140DE42B0  Mem_HunkUser_AllocInternal  (memory/mem_hunkuser.cpp:164)
 
-void * __cdecl
-Mem_HunkUser_AllocInternal(HunkUser *param_1,ulong64 param_2,ulong64 param_3,char *param_4)
+void * __cdecl Mem_HunkUser_AllocInternal(HunkUser *user,ulong64 size,ulong64 alignment,char *name)
 
 {
   ulonglong uVar1;
+  void *ptr;
+  ulonglong size_00;
   void *pvVar2;
-  ulonglong uVar3;
-  void *pvVar4;
   
-  Mem_HunkUser_CheckIsValid(param_1);
-  if (param_3 == 0) {
+  Mem_HunkUser_CheckIsValid(user);
+  if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(alignment)","%s");
   }
-  if ((param_3 - 1 & param_3) != 0) {
+  if ((alignment - 1 & alignment) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( alignment ))","%s");
   }
-  if (0x1000 < param_3) {
+  if (0x1000 < alignment) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(alignment <= MAX_ALIGNMENT)","%s");
   }
-  if (param_3 == 0) {
+  if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
                        ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
   }
-  pvVar4 = (void *)((param_1->pos - 1) + param_3 & ~(param_3 - 1));
-  uVar1 = (longlong)pvVar4 + param_2;
-  if (param_1->commitEnd < uVar1) {
-    if (param_1->reserveEnd < uVar1) {
+  pvVar2 = (void *)((user->pos - 1) + alignment & ~(alignment - 1));
+  uVar1 = (longlong)pvVar2 + size;
+  if (user->commitEnd < uVar1) {
+    if (user->reserveEnd < uVar1) {
       Mem_Error_CannotAlloc_Dev
                 (HUNKUSER,"Mem_HunkUser_AllocInternal",
                  "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xbe,
                  "size=%zu alignment=%zu name=%s usedSize=%zu reservesize=%zu");
     }
-    if ((param_1->flags & MEM_ALLOC_FLAG_PRECOMMITED) != MEM_ALLOC_FLAG_NONE) {
+    if ((user->flags & MEM_ALLOC_FLAG_PRECOMMITED) != MEM_ALLOC_FLAG_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xc1,
                          ASSERT_TYPE_ASSERT,"(( user->flags & MEM_ALLOC_FLAG_PRECOMMITED ) == 0)",
                          "%s");
     }
-    pvVar2 = (void *)param_1->commitEnd;
-    uVar3 = (uVar1 - (longlong)pvVar2) + 0xffff & 0xffffffffffff0000;
-    if ((short)pvVar2 != 0) {
+    ptr = (void *)user->commitEnd;
+    size_00 = (uVar1 - (longlong)ptr) + 0xffff & 0xffffffffffff0000;
+    if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,"(IsAligned( commitBase, MEM_VIRTUAL_PAGE_SIZE ))","%s")
       ;
     }
-    if (uVar3 == 0) {
+    if (size_00 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xd1,
                          ASSERT_TYPE_ASSERT,"(commitSize > 0)","%s");
     }
-    Mem_Virtual_Commit(pvVar2,uVar3,param_1->flags,param_1->name,param_1->type);
-    param_1->commitEnd = param_1->commitEnd + uVar3;
+    Mem_Virtual_Commit(ptr,size_00,user->flags,user->name,user->type);
+    user->commitEnd = user->commitEnd + size_00;
   }
-  if (uVar1 != param_1->pos) {
-    IWMem_Profile_Push(param_4);
-    IWMem_Alloc(param_1->iwMemID,(void *)param_1->pos,uVar1 - (longlong)param_1->pos);
+  if (uVar1 != user->pos) {
+    IWMem_Profile_Push(name);
+    IWMem_Alloc(user->iwMemID,(void *)user->pos,uVar1 - (longlong)user->pos);
     IWMem_Profile_Pop();
   }
-  param_1->pos = uVar1;
-  return pvVar4;
+  user->pos = uVar1;
+  return pvVar2;
 }
 
 
 // 140DE42A0  NOWARN_UNUSED_VARIABLE<HunkUser_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<HunkUser_const_*>(HunkUser **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<HunkUser_const_*>(HunkUser **__formal)
 
 {
   return;
@@ -309,66 +308,66 @@ void __cdecl NOWARN_UNUSED_VARIABLE<HunkUser_const_*>(HunkUser **param_1)
 
 // 140DE5BD0  Mem_HunkUser_SetPos  (memory/mem_hunkuser.cpp:229)
 
-void __cdecl Mem_HunkUser_SetPos(HunkUser *param_1,void *param_2)
+void __cdecl Mem_HunkUser_SetPos(HunkUser *user,void *pos)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  if (param_2 < param_1->buf) {
+  Mem_HunkUser_CheckIsValid(user);
+  if (pos < user->buf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(pos >= user->buf)","%s");
   }
-  if ((void *)param_1->pos < param_2) {
+  if ((void *)user->pos < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(reinterpret_cast<uintptr_t>( pos ) <= user->pos)","%s");
   }
-  IWMem_FreeRange(param_1->iwMemID,param_2,param_1->pos - (longlong)param_2);
-  param_1->pos = (ulong64)param_2;
+  IWMem_FreeRange(user->iwMemID,pos,user->pos - (longlong)pos);
+  user->pos = (ulong64)pos;
   return;
 }
 
 
 // 140DE59E0  Mem_HunkUser_GetPos  (memory/mem_hunkuser.cpp:242)
 
-void * __cdecl Mem_HunkUser_GetPos(HunkUser *param_1)
+void * __cdecl Mem_HunkUser_GetPos(HunkUser *user)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  return (void *)param_1->pos;
+  Mem_HunkUser_CheckIsValid(user);
+  return (void *)user->pos;
 }
 
 
 // 140DE5AA0  Mem_HunkUser_Reset  (memory/mem_hunkuser.cpp:250)
 
-void __cdecl Mem_HunkUser_Reset(HunkUser *param_1)
+void __cdecl Mem_HunkUser_Reset(HunkUser *user)
 
 {
-  uchar *_Dst;
+  uchar *ptr;
   ulonglong uVar1;
   
-  Mem_HunkUser_CheckIsValid(param_1);
-  uVar1 = param_1->commitEnd - (longlong)param_1;
+  Mem_HunkUser_CheckIsValid(user);
+  uVar1 = user->commitEnd - (longlong)user;
   if ((short)uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(IsAligned( commitSize, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  _Dst = param_1->buf;
-  if (_Dst < (undefined1 *)param_1->pos) {
-    IWMem_FreeRange(param_1->iwMemID,_Dst,
-                    (ulong64)((undefined1 *)param_1->pos + (-0x40 - (longlong)param_1)));
+  ptr = user->buf;
+  if (ptr < (undefined1 *)user->pos) {
+    IWMem_FreeRange(user->iwMemID,ptr,(ulong64)((undefined1 *)user->pos + (-0x40 - (longlong)user)))
+    ;
   }
-  if ((0x10000 < uVar1) && ((param_1->flags & MEM_ALLOC_FLAG_PRECOMMITED) == MEM_ALLOC_FLAG_NONE)) {
-    Mem_Virtual_Decommit(&param_1[0x38e].pos,uVar1 - 0x10000);
-    param_1->commitEnd = (ulong64)&param_1[0x38e].pos;
+  if ((0x10000 < uVar1) && ((user->flags & MEM_ALLOC_FLAG_PRECOMMITED) == MEM_ALLOC_FLAG_NONE)) {
+    Mem_Virtual_Decommit(&user[0x38e].pos,uVar1 - 0x10000);
+    user->commitEnd = (ulong64)&user[0x38e].pos;
   }
-  param_1->pos = (ulong64)_Dst;
-  if ((~(char)param_1->flags & 1U) != 0) {
-    memset(_Dst,0,0xffc0);
+  user->pos = (ulong64)ptr;
+  if ((~(char)user->flags & 1U) != 0) {
+    memset(ptr,0,0xffc0);
     return;
   }
-  DebugWipe(_Dst,0xffc0);
+  DebugWipe(ptr,0xffc0);
   return;
 }
 
@@ -378,7 +377,7 @@ void __cdecl Mem_HunkUser_Reset(HunkUser *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000140de529f) */
 
-void __cdecl Mem_HunkUser_Destroy(HunkUser *param_1)
+void __cdecl Mem_HunkUser_Destroy(HunkUser *user)
 
 {
   longlong lVar1;
@@ -389,13 +388,13 @@ void __cdecl Mem_HunkUser_Destroy(HunkUser *param_1)
   undefined8 *puVar6;
   ulonglong uVar7;
   
-  Mem_HunkUser_CheckIsValid(param_1);
+  Mem_HunkUser_CheckIsValid(user);
   Sys_LockWrite(&s_hunkUserTrackLock);
   pfVar4 = &s_hunkUserTrack;
   lVar2 = s_hunkUserTrack._1024_8_ * 8 >> 3;
   while (lVar1 = lVar2, 0 < lVar1) {
     lVar2 = lVar1 >> 1;
-    if (*(HunkUser **)((longlong)&pfVar4->field_0x0 + lVar2 * 8) < param_1) {
+    if (*(HunkUser **)((longlong)&pfVar4->field_0x0 + lVar2 * 8) < user) {
       pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                 *)(&pfVar4->field_0x8 + lVar2 * 8);
       lVar2 = lVar1 + (-1 - lVar2);
@@ -404,7 +403,7 @@ void __cdecl Mem_HunkUser_Destroy(HunkUser *param_1)
   pfVar5 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *)
            (&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8);
   if (pfVar4 != pfVar5) {
-    if (param_1 < *(HunkUser **)pfVar4) {
+    if (user < *(HunkUser **)pfVar4) {
       pfVar4 = pfVar5;
     }
     if (pfVar4 != pfVar5) {
@@ -467,8 +466,8 @@ void __cdecl Mem_HunkUser_Destroy(HunkUser *param_1)
       }
       s_hunkUserTrack._1024_8_ = s_hunkUserTrack._1024_8_ + -1;
       Sys_UnlockWrite(&s_hunkUserTrackLock);
-      IWMem_Allocator_Destroy(param_1->iwMemID);
-      Mem_Virtual_Free(param_1);
+      IWMem_Allocator_Destroy(user->iwMemID);
+      Mem_Virtual_Free(user);
       return;
     }
   }
@@ -481,77 +480,77 @@ void __cdecl Mem_HunkUser_Destroy(HunkUser *param_1)
 
 // 140DE5960  Mem_HunkUser_GetFreeReserveAmount  (memory/mem_hunkuser.cpp:305)
 
-ulong64 __cdecl Mem_HunkUser_GetFreeReserveAmount(HunkUser *param_1)
+ulong64 __cdecl Mem_HunkUser_GetFreeReserveAmount(HunkUser *user)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  if (param_1->reserveEnd < param_1->pos) {
+  Mem_HunkUser_CheckIsValid(user);
+  if (user->reserveEnd < user->pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"(user->reserveEnd >= user->pos)","%s");
   }
-  return param_1->reserveEnd - param_1->pos;
+  return user->reserveEnd - user->pos;
 }
 
 
 // 140DE5A20  Mem_HunkUser_GetUsedSize  (memory/mem_hunkuser.cpp:314)
 
-ulong64 __cdecl Mem_HunkUser_GetUsedSize(HunkUser *param_1)
+ulong64 __cdecl Mem_HunkUser_GetUsedSize(HunkUser *user)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  return (param_1->pos - (longlong)param_1) - 0x40;
+  Mem_HunkUser_CheckIsValid(user);
+  return (user->pos - (longlong)user) - 0x40;
 }
 
 
 // 140DE5A00  Mem_HunkUser_GetReserveEnd  (memory/mem_hunkuser.cpp:325)
 
-void * __cdecl Mem_HunkUser_GetReserveEnd(HunkUser *param_1)
+void * __cdecl Mem_HunkUser_GetReserveEnd(HunkUser *user)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  return (void *)param_1->reserveEnd;
+  Mem_HunkUser_CheckIsValid(user);
+  return (void *)user->reserveEnd;
 }
 
 
 // 140DE5030  Mem_HunkUser_DecommitUnused  (memory/mem_hunkuser.cpp:333)
 
-void __cdecl Mem_HunkUser_DecommitUnused(HunkUser *param_1)
+void __cdecl Mem_HunkUser_DecommitUnused(HunkUser *user)
 
 {
-  ulong64 uVar1;
-  void *pvVar2;
+  ulong64 size;
+  void *ptr;
   
-  Mem_HunkUser_CheckIsValid(param_1);
-  pvVar2 = (void *)(param_1->pos + 0xffff & 0xffffffffffff0000);
-  if ((short)param_1->commitEnd != 0) {
+  Mem_HunkUser_CheckIsValid(user);
+  ptr = (void *)(user->pos + 0xffff & 0xffffffffffff0000);
+  if ((short)user->commitEnd != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(IsAligned( user->commitEnd, MEM_VIRTUAL_PAGE_SIZE ))",
                        "%s");
   }
-  if ((void *)param_1->commitEnd < pvVar2) {
+  if ((void *)user->commitEnd < ptr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(user->commitEnd >= alignedPos)","%s");
   }
-  uVar1 = param_1->commitEnd - (longlong)pvVar2;
-  if (uVar1 != 0) {
-    Mem_Virtual_Decommit(pvVar2,uVar1);
-    param_1->commitEnd = (ulong64)pvVar2;
+  size = user->commitEnd - (longlong)ptr;
+  if (size != 0) {
+    Mem_Virtual_Decommit(ptr,size);
+    user->commitEnd = (ulong64)ptr;
   }
-  param_1->flags = param_1->flags & ~MEM_ALLOC_FLAG_PRECOMMITED;
+  user->flags = user->flags & ~MEM_ALLOC_FLAG_PRECOMMITED;
   return;
 }
 
 
 // 140DE5A50  Mem_HunkUser_IsPtrInHunk  (memory/mem_hunkuser.cpp:354)
 
-bool __cdecl Mem_HunkUser_IsPtrInHunk(HunkUser *param_1,void *param_2)
+bool __cdecl Mem_HunkUser_IsPtrInHunk(HunkUser *user,void *data)
 
 {
-  Mem_HunkUser_CheckIsValid(param_1);
-  if ((param_1->buf <= param_2) && (param_2 < (void *)param_1->reserveEnd)) {
+  Mem_HunkUser_CheckIsValid(user);
+  if ((user->buf <= data) && (data < (void *)user->reserveEnd)) {
     return true;
   }
   return false;
@@ -560,7 +559,7 @@ bool __cdecl Mem_HunkUser_IsPtrInHunk(HunkUser *param_1,void *param_2)
 
 // 140DE49D0  Mem_HunkUser_CopyStringInternal  (memory/mem_hunkuser.cpp:368)
 
-char * __cdecl Mem_HunkUser_CopyStringInternal(HunkUser *param_1,char *param_2,char *param_3)
+char * __cdecl Mem_HunkUser_CopyStringInternal(HunkUser *user,char *in,char *name)
 
 {
   char cVar1;
@@ -572,13 +571,13 @@ char * __cdecl Mem_HunkUser_CopyStringInternal(HunkUser *param_1,char *param_2,c
   do {
     lVar2 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_2[lVar2] != '\0');
-  pcVar4 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)((int)lVar3 + 1),1,param_3);
-  lVar3 = (longlong)pcVar4 - (longlong)param_2;
+  } while (in[lVar2] != '\0');
+  pcVar4 = Mem_HunkUser_AllocInternal(user,(ulonglong)((int)lVar3 + 1),1,name);
+  lVar3 = (longlong)pcVar4 - (longlong)in;
   do {
-    cVar1 = *param_2;
-    param_2[lVar3] = cVar1;
-    param_2 = param_2 + 1;
+    cVar1 = *in;
+    in[lVar3] = cVar1;
+    in = in + 1;
   } while (cVar1 != '\0');
   return pcVar4;
 }
@@ -586,16 +585,15 @@ char * __cdecl Mem_HunkUser_CopyStringInternal(HunkUser *param_1,char *param_2,c
 
 // 140DE4970  Mem_HunkUser_CopyNStringInternal  (memory/mem_hunkuser.cpp:378)
 
-char * __cdecl
-Mem_HunkUser_CopyNStringInternal(HunkUser *param_1,char *param_2,int param_3,char *param_4)
+char * __cdecl Mem_HunkUser_CopyNStringInternal(HunkUser *user,char *in,int len,char *name)
 
 {
   char *_Dest;
   size_t _Count;
   
-  _Count = (size_t)param_3;
-  _Dest = Mem_HunkUser_AllocInternal(param_1,_Count + 1,1,param_4);
-  strncpy(_Dest,param_2,_Count);
+  _Count = (size_t)len;
+  _Dest = Mem_HunkUser_AllocInternal(user,_Count + 1,1,name);
+  strncpy(_Dest,in,_Count);
   _Dest[_Count] = '\0';
   return _Dest;
 }
@@ -612,13 +610,13 @@ Mem_HunkUser_CopyNStringInternal(HunkUser *param_1,char *param_2,int param_3,cha
 void __cdecl Mem_HunkUser_DumpStats(void)
 
 {
-  HunkUser *pHVar1;
-  bool bVar2;
-  threadId_t tVar3;
-  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar4;
+  HunkUser *user;
+  bool bVar1;
+  threadId_t tVar2;
+  fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_> *pfVar3;
   
-  tVar3 = Sys_GetCurrentThreadId();
-  if (s_hunkUserTrackLock.writeThreadId == tVar3) {
+  tVar2 = Sys_GetCurrentThreadId();
+  if (s_hunkUserTrackLock.writeThreadId == tVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -633,44 +631,44 @@ void __cdecl Mem_HunkUser_DumpStats(void)
   }
   if (s_hunkUserTrack._1024_8_ != 0) {
     Com_Printf(0x10,"\n\nHunk Users: %zu\n");
-    pfVar4 = &s_hunkUserTrack;
+    pfVar3 = &s_hunkUserTrack;
     if ((s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0) {
       do {
-        pHVar1 = *(HunkUser **)pfVar4;
-        Mem_HunkUser_CheckIsValid(pHVar1);
-        if ((HunkUser *)pHVar1->reserveEnd < pHVar1) {
+        user = *(HunkUser **)pfVar3;
+        Mem_HunkUser_CheckIsValid(user);
+        if ((HunkUser *)user->reserveEnd < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19c,
                              ASSERT_TYPE_ASSERT,
                              "(user.reserveEnd >= reinterpret_cast<uintptr_t>( &user ))","%s");
         }
-        if ((HunkUser *)pHVar1->commitEnd < pHVar1) {
+        if ((HunkUser *)user->commitEnd < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19d,
                              ASSERT_TYPE_ASSERT,
                              "(user.commitEnd >= reinterpret_cast<uintptr_t>( &user ))","%s");
         }
-        if ((HunkUser *)pHVar1->pos < pHVar1) {
+        if ((HunkUser *)user->pos < user) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkuser.cpp",0x19e,
                              ASSERT_TYPE_ASSERT,"(user.pos >= reinterpret_cast<uintptr_t>( &user ))"
                              ,"%s");
         }
         Com_Printf(0x10,"\t%7zu/%7zu KB committed : 0x%p : %s\n");
-        pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                  *)&pfVar4->field_0x8;
-      } while (pfVar4 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+        pfVar3 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                  *)&pfVar3->field_0x8;
+      } while (pfVar3 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                           *)(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8));
     }
     Com_Printf(0x10,"\nTotal committed: %7zu/%7zu KB\n\n");
-    bVar2 = Sys_IsMainThread();
-    if ((bVar2) && (pfVar4 = &s_hunkUserTrack, (s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0)
+    bVar1 = Sys_IsMainThread();
+    if ((bVar1) && (pfVar3 = &s_hunkUserTrack, (s_hunkUserTrack._1024_8_ & 0x1fffffffffffffff) != 0)
        ) {
       do {
-        IWMem_DumpAllocatorProfile(*(IWMemID *)(*(longlong *)pfVar4 + 0x30));
-        pfVar4 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
-                  *)&pfVar4->field_0x8;
-      } while (pfVar4 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+        IWMem_DumpAllocatorProfile(*(IWMemID *)(*(longlong *)pfVar3 + 0x30));
+        pfVar3 = (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
+                  *)&pfVar3->field_0x8;
+      } while (pfVar3 != (fixed_vector_set<HunkUser_const_*,128,ntl::less<HunkUser_const_*,HunkUser_const_*>_>
                           *)(&s_hunkUserTrack.field_0x0 + s_hunkUserTrack._1024_8_ * 8));
     }
   }

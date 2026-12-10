@@ -16,25 +16,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1419D3820  BG_GameStateInfo_SetupPointers  (bgame/bg_gamestateinfo.cpp:71)
 
-void __cdecl BG_GameStateInfo_SetupPointers(uint param_1)
+void __cdecl BG_GameStateInfo_SetupPointers(uint gameStateType)
 
 {
-  if (1 < param_1) {
+  if (1 < gameStateType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x48,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( gameStateType ) < (unsigned)( GAMESTATEINFO_COUNT )",
                        "gameStateType doesn\'t index GAMESTATEINFO_COUNT\n\t%i not in [0, %i)");
   }
-  s_gameStateInfo[param_1].matchRules = s_gameStateInfo_matchRules + param_1;
-  s_gameStateInfo[param_1].mapRotation = s_gameStateInfo_mapRotation + param_1;
+  s_gameStateInfo[gameStateType].matchRules = s_gameStateInfo_matchRules + gameStateType;
+  s_gameStateInfo[gameStateType].mapRotation = s_gameStateInfo_mapRotation + gameStateType;
   return;
 }
 
 
 // 1419D2C90  BG_GameStateInfo_CopySettings  (bgame/bg_gamestateinfo.cpp:86)
 
-void __cdecl BG_GameStateInfo_CopySettings(uint param_1,uint param_2)
+void __cdecl BG_GameStateInfo_CopySettings(uint fromGameStateType,uint toGameStateType)
 
 {
   undefined8 uVar1;
@@ -48,32 +48,33 @@ void __cdecl BG_GameStateInfo_CopySettings(uint param_1,uint param_2)
   longlong lVar9;
   LobbyMapRotation *pLVar10;
   
-  if (1 < param_1) {
+  if (1 < fromGameStateType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( fromGameStateType ) < (unsigned)( GAMESTATEINFO_COUNT )",
                        "fromGameStateType doesn\'t index GAMESTATEINFO_COUNT\n\t%i not in [0, %i)");
   }
-  if (1 < param_2) {
+  if (1 < toGameStateType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x58,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toGameStateType ) < (unsigned)( GAMESTATEINFO_COUNT )",
                        "toGameStateType doesn\'t index GAMESTATEINFO_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == param_2) {
+  if (fromGameStateType == toGameStateType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"( fromGameStateType ) != ( toGameStateType )",
                        "%s != %s\n\t%i, %i");
   }
-  memcpy(s_gameStateInfo + param_2,s_gameStateInfo + param_1,0x44f0);
-  BG_GameStateInfo_SetupPointers(param_2);
-  memcpy(s_gameStateInfo_matchRules + param_2,s_gameStateInfo_matchRules + param_1,0x1008);
+  memcpy(s_gameStateInfo + toGameStateType,s_gameStateInfo + fromGameStateType,0x44f0);
+  BG_GameStateInfo_SetupPointers(toGameStateType);
+  memcpy(s_gameStateInfo_matchRules + toGameStateType,s_gameStateInfo_matchRules + fromGameStateType
+         ,0x1008);
   lVar9 = 3;
-  pLVar6 = s_gameStateInfo_mapRotation + param_1;
-  pLVar7 = s_gameStateInfo_mapRotation + param_2;
+  pLVar6 = s_gameStateInfo_mapRotation + fromGameStateType;
+  pLVar7 = s_gameStateInfo_mapRotation + toGameStateType;
   do {
     pLVar10 = pLVar7;
     pLVar8 = pLVar6;
@@ -215,12 +216,12 @@ void __cdecl BG_GameStateInfo_InitDefaultBotConnectType(void)
 // global s_gameStateInfo 150a56a98 HighGlobal MatchRules * (8)
 // global s_gameStateInfo 150a56aa8 HighGlobal LobbyMapRotation * (8)
 
-void __cdecl BG_GameStateInfo_InitGameMode(GameModeType param_1)
+void __cdecl BG_GameStateInfo_InitGameMode(GameModeType gameMode)
 
 {
   bool bVar1;
   
-  if (s_gameStateInfo_lastInitGameMode != param_1) {
+  if (s_gameStateInfo_lastInitGameMode != gameMode) {
     bVar1 = Com_IsGameLocalServerRunning();
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -236,7 +237,7 @@ void __cdecl BG_GameStateInfo_InitGameMode(GameModeType param_1)
     PrivateMapRotation_ClearAll(s_gameStateInfo[0].mapRotation);
     BG_GameStateInfo_InitDefaultBotConnectType();
     BG_GameStateInfo_CopySettings(0,1);
-    s_gameStateInfo_lastInitGameMode = param_1;
+    s_gameStateInfo_lastInitGameMode = gameMode;
   }
   return;
 }
@@ -298,18 +299,18 @@ void __cdecl BG_GameStateInfo_RestoreArchivedState(void)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 // global s_gameStateInfo 150a56a98 HighGlobal MatchRules * (8)
 
-void __cdecl BG_GameStateInfo_SetUsingRecipe(bool param_1)
+void __cdecl BG_GameStateInfo_SetUsingRecipe(bool usingRecipe)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   
   pdVar1 = DVARBOOL_xblive_privatematch;
-  if (!param_1) {
-    s_gameStateInfo[0].usingRecipe = param_1;
+  if (!usingRecipe) {
+    s_gameStateInfo[0].usingRecipe = usingRecipe;
     return;
   }
-  s_gameStateInfo[0].usingRecipe = param_1;
+  s_gameStateInfo[0].usingRecipe = usingRecipe;
   if (s_gameStateInfo[0].usingRotation != 0) {
     if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -355,7 +356,7 @@ LAB_1419d379c:
 // global DVARSTR_ui_oldmapname 14cdc9ff0 HighGlobal dvar_t * (8)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-void __cdecl BG_GameStateInfo_LoadRecipe(char *param_1)
+void __cdecl BG_GameStateInfo_LoadRecipe(char *recipeName)
 
 {
   dvar_t *pdVar1;
@@ -363,7 +364,7 @@ void __cdecl BG_GameStateInfo_LoadRecipe(char *param_1)
   bool bVar3;
   int iVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (recipeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(recipeName)","%s");
@@ -376,7 +377,7 @@ void __cdecl BG_GameStateInfo_LoadRecipe(char *param_1)
                        "%s\n\tChanging active state while in-game is going to lead to side effects")
     ;
   }
-  iVar4 = MatchRules_LoadFromFF(s_gameStateInfo[0].matchRules,param_1);
+  iVar4 = MatchRules_LoadFromFF(s_gameStateInfo[0].matchRules,recipeName);
   pdVar1 = DVARBOOL_xblive_privatematch;
   s_gameStateInfo[0].usingRecipe = iVar4 != 0;
   if (iVar4 == 0) {
@@ -447,12 +448,12 @@ GameStateInfo * __cdecl GameStateInfo_Get(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SendGameStateInfoMessage(netadr_t *param_1,msg_t *param_2)
+void __cdecl SV_SendGameStateInfoMessage(netadr_t *from,msg_t *fromMsg)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
+  int packetNum;
+  uint uVar2;
   netadr_t local_98;
   undefined8 local_78;
   Mem_LargeLocal local_70;
@@ -460,8 +461,8 @@ void __cdecl SV_SendGameStateInfoMessage(netadr_t *param_1,msg_t *param_2)
   
   local_78 = 0xfffffffffffffffe;
   Mem_LargeLocal::Mem_LargeLocal(&local_70,0x243d8,"msg_buf_t msgBuf");
-  iVar2 = MSG_ReadByte(param_2);
-  if ((param_2->overflowed == 0) && (param_2->readcount == param_2->splitSize + param_2->cursize)) {
+  packetNum = MSG_ReadByte(fromMsg);
+  if ((fromMsg->overflowed == 0) && (fromMsg->readcount == fromMsg->splitSize + fromMsg->cursize)) {
     MSG_Init(&local_58,local_70.m_ptr,0x243d8);
     MSG_WriteString(&local_58,"mruleResponse");
     bVar1 = Com_FrontEnd_IsInFrontEnd();
@@ -477,8 +478,8 @@ void __cdecl SV_SendGameStateInfoMessage(netadr_t *param_1,msg_t *param_2)
         }
       }
     }
-    uVar3 = SV_GameMP_GetAgentCount();
-    if (s_gameStateInfo[0].agentMaxCount != uVar3) {
+    uVar2 = SV_GameMP_GetAgentCount();
+    if (s_gameStateInfo[0].agentMaxCount != uVar2) {
       SV_GameMP_GetAgentCount();
       bVar1 = Com_FrontEnd_IsInFrontEnd();
       if (bVar1) {
@@ -500,20 +501,20 @@ void __cdecl SV_SendGameStateInfoMessage(netadr_t *param_1,msg_t *param_2)
                          "GameStateInfo_Get()->agentMaxCount == SV_GameMP_GetAgentCount()\n\t%i, %i"
                         );
     }
-    BG_CreateGameStateInfoMessage(&local_58,iVar2);
-    NET_OutOfBandData(NS_MAXCLIENTS,param_1,local_58.data,local_58.cursize);
+    BG_CreateGameStateInfoMessage(&local_58,packetNum);
+    NET_OutOfBandData(NS_MAXCLIENTS,from,local_58.data,local_58.cursize);
   }
   else {
-    local_98.type = param_1->type;
-    local_98.ip[0] = param_1->ip[0];
-    local_98.ip[1] = param_1->ip[1];
-    local_98.ip[2] = param_1->ip[2];
-    local_98.ip[3] = param_1->ip[3];
-    local_98.port = param_1->port;
-    local_98.flags = param_1->flags;
-    local_98.localNetID = param_1->localNetID;
-    local_98._13_3_ = *(undefined3 *)&param_1->field_0xd;
-    local_98.addrHandleIndex = param_1->addrHandleIndex;
+    local_98.type = from->type;
+    local_98.ip[0] = from->ip[0];
+    local_98.ip[1] = from->ip[1];
+    local_98.ip[2] = from->ip[2];
+    local_98.ip[3] = from->ip[3];
+    local_98.port = from->port;
+    local_98.flags = from->flags;
+    local_98.localNetID = from->localNetID;
+    local_98._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_98.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_98);
     Com_PrintError(0xf,"Received invalid \'mrules\' message payload from %s. Ignoring.\n");
   }
@@ -526,23 +527,23 @@ void __cdecl SV_SendGameStateInfoMessage(netadr_t *param_1,msg_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_CreateGameStateInfoMessage(msg_t *param_1,int param_2)
+void __cdecl BG_CreateGameStateInfoMessage(msg_t *msg,int packetNum)
 
 {
-  uint uVar1;
-  GameStateInfo *pGVar2;
-  MatchRulesSnapshotDelta *pMVar3;
+  uint value;
+  GameStateInfo *pGVar1;
+  MatchRulesSnapshotDelta *pMVar2;
   
-  pGVar2 = GameStateInfo_Get();
-  MSG_WriteBool(param_1,pGVar2->usingRecipe == true);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->usingBotsConnectType);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->usingBotsDifficulty[0]);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->usingBotsDifficulty[1]);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->usingBotsTeamLimit[0]);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->usingBotsTeamLimit[1]);
-  MSG_WriteByte(param_1,(ulonglong)pGVar2->agentMaxCount);
-  if (pGVar2->usingRecipe == false) {
-    if (0x20 < param_1->cursize + 10) {
+  pGVar1 = GameStateInfo_Get();
+  MSG_WriteBool(msg,pGVar1->usingRecipe == true);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->usingBotsConnectType);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->usingBotsDifficulty[0]);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->usingBotsDifficulty[1]);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->usingBotsTeamLimit[0]);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->usingBotsTeamLimit[1]);
+  MSG_WriteByte(msg,(ulonglong)pGVar1->agentMaxCount);
+  if (pGVar1->usingRecipe == false) {
+    if (0x20 < msg->cursize + 10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x151,
                          ASSERT_TYPE_ASSERT,
@@ -552,26 +553,26 @@ void __cdecl BG_CreateGameStateInfoMessage(msg_t *param_1,int param_2)
     Com_Printf(0x19,"mruleResponse sending base pt %i msg.cursize = %d\n");
     return;
   }
-  pMVar3 = PartyHost_GetMatchRulesSnapshotDeltaFromDefault();
-  if (pMVar3 == (MatchRulesSnapshotDelta *)0x0) {
+  pMVar2 = PartyHost_GetMatchRulesSnapshotDeltaFromDefault();
+  if (pMVar2 == (MatchRulesSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(delta)","%s");
   }
-  MSG_WriteLong(param_1,pGVar2->matchRules->checksum);
-  uVar1 = BG_MatchRulesData_GetGameTypeIndex(pGVar2->matchRules);
-  MSG_WriteShort(param_1,uVar1);
-  MSG_WriteShort(param_1,(uint)pMVar3->partitionCount);
-  MSG_WriteShort(param_1,param_2);
-  if (0x20 < param_1->cursize) {
+  MSG_WriteLong(msg,pGVar1->matchRules->checksum);
+  value = BG_MatchRulesData_GetGameTypeIndex(pGVar1->matchRules);
+  MSG_WriteShort(msg,value);
+  MSG_WriteShort(msg,(uint)pMVar2->partitionCount);
+  MSG_WriteShort(msg,packetNum);
+  if (0x20 < msg->cursize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x143,
                        ASSERT_TYPE_ASSERT,
                        "( msg->cursize ) <= ( ( ( ( (250) > ( 138 ) ? (250) : ( 138 ) ) + 7 ) / 8 ) )"
                        ,"msg->cursize <= MATCH_RULES_MAX_HEADER_SIZE\n\t%i, %i");
   }
-  if ((uint)param_2 < (uint)pMVar3->partitionCount) {
-    if (0x4bd < pMVar3->partition[param_2].len) {
+  if ((uint)packetNum < (uint)pMVar2->partitionCount) {
+    if (0x4bd < pMVar2->partition[packetNum].len) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",0x147,
                          ASSERT_TYPE_ASSERT,
@@ -579,7 +580,7 @@ void __cdecl BG_CreateGameStateInfoMessage(msg_t *param_1,int param_2)
                          ,"delta->partition[packetNum].len <= MATCH_RULES_MAX_PACKET_SIZE\n\t%i, %i"
                         );
     }
-    MSG_WriteData(param_1,pMVar3->partition[param_2].data,pMVar3->partition[param_2].len);
+    MSG_WriteData(msg,pMVar2->partition[packetNum].data,pMVar2->partition[packetNum].len);
   }
   Com_Printf(0x19,"mruleResponse sending usingRecipe pt %i / %i: msg.cursize = %d\n");
   return;
@@ -591,7 +592,7 @@ void __cdecl BG_CreateGameStateInfoMessage(msg_t *param_1,int param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "MatchRulesReturnCode": Some values do not have unique names */
 
-MatchRulesReturnCode __cdecl BG_IngestGameStateInfoMessage(msg_t *param_1,uint *param_2)
+MatchRulesReturnCode __cdecl BG_IngestGameStateInfoMessage(msg_t *msg,uint *gameStatePacketnum)
 
 {
   MatchRules *pMVar1;
@@ -602,150 +603,150 @@ MatchRulesReturnCode __cdecl BG_IngestGameStateInfoMessage(msg_t *param_1,uint *
   ushort uVar6;
   int iVar7;
   uint uVar8;
+  uint index;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
-  MatchRulesReturnCode MVar12;
-  GameStateInfo *pGVar13;
-  char *pcVar14;
-  DDLDef *pDVar15;
-  char *pcVar16;
-  ulonglong uVar17;
+  MatchRulesReturnCode MVar11;
+  GameStateInfo *pGVar12;
+  char *pcVar13;
+  DDLDef *pDVar14;
+  char *pcVar15;
+  ulonglong uVar16;
+  longlong lVar17;
   longlong lVar18;
-  longlong lVar19;
   
-  pGVar13 = GameStateInfo_Get();
-  iVar7 = MSG_ReadBit(param_1);
-  pGVar13->usingRecipe = iVar7 != 0;
-  iVar7 = MSG_ReadByte(param_1);
+  pGVar12 = GameStateInfo_Get();
+  iVar7 = MSG_ReadBit(msg);
+  pGVar12->usingRecipe = iVar7 != 0;
+  iVar7 = MSG_ReadByte(msg);
   bVar4 = CL_Main_IsSystemLinkGame();
-  if ((bVar4) && ((uchar)iVar7 != pGVar13->usingBotsConnectType)) {
+  if ((bVar4) && ((uchar)iVar7 != pGVar12->usingBotsConnectType)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441e04e0);
     return MR_RETCODE_FALSE;
   }
-  pGVar13->usingBotsConnectType = (uchar)iVar7;
-  iVar7 = MSG_ReadByte(param_1);
-  pGVar13->usingBotsDifficulty[0] = (uchar)iVar7;
-  iVar7 = MSG_ReadByte(param_1);
-  pGVar13->usingBotsDifficulty[1] = (uchar)iVar7;
-  iVar7 = MSG_ReadByte(param_1);
-  pGVar13->usingBotsTeamLimit[0] = (uchar)iVar7;
-  iVar7 = MSG_ReadByte(param_1);
-  pGVar13->usingBotsTeamLimit[1] = (uchar)iVar7;
-  iVar7 = MSG_ReadByte(param_1);
+  pGVar12->usingBotsConnectType = (uchar)iVar7;
+  iVar7 = MSG_ReadByte(msg);
+  pGVar12->usingBotsDifficulty[0] = (uchar)iVar7;
+  iVar7 = MSG_ReadByte(msg);
+  pGVar12->usingBotsDifficulty[1] = (uchar)iVar7;
+  iVar7 = MSG_ReadByte(msg);
+  pGVar12->usingBotsTeamLimit[0] = (uchar)iVar7;
+  iVar7 = MSG_ReadByte(msg);
+  pGVar12->usingBotsTeamLimit[1] = (uchar)iVar7;
+  iVar7 = MSG_ReadByte(msg);
   bVar4 = CL_Main_IsSystemLinkGame();
-  if ((bVar4) && ((uchar)iVar7 != pGVar13->agentMaxCount)) {
+  if ((bVar4) && ((uchar)iVar7 != pGVar12->agentMaxCount)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441e0538);
     return MR_RETCODE_FALSE;
   }
-  pGVar13->agentMaxCount = (uchar)iVar7;
-  if (pGVar13->usingRecipe == false) {
-    *param_2 = 0xffffffff;
+  pGVar12->agentMaxCount = (uchar)iVar7;
+  if (pGVar12->usingRecipe == false) {
+    *gameStatePacketnum = 0xffffffff;
     return MR_RETCODE_COMPLETE;
   }
-  uVar8 = MSG_ReadLong(param_1);
-  uVar9 = MSG_ReadShort(param_1);
-  uVar10 = MSG_ReadShort(param_1);
-  uVar11 = MSG_ReadShort(param_1);
-  if (param_1->overflowed == 0) {
-    if (uVar11 == *param_2) {
-      if (uVar11 == 0) {
-        pcVar14 = BG_MatchRulesData_GetGameTypeFromIndex(uVar9);
-        iVar7 = BG_MatchRules_LoadDefaultFromFF(pGVar13->matchRules,pcVar14);
+  uVar8 = MSG_ReadLong(msg);
+  index = MSG_ReadShort(msg);
+  uVar9 = MSG_ReadShort(msg);
+  uVar10 = MSG_ReadShort(msg);
+  if (msg->overflowed == 0) {
+    if (uVar10 == *gameStatePacketnum) {
+      if (uVar10 == 0) {
+        pcVar13 = BG_MatchRulesData_GetGameTypeFromIndex(index);
+        iVar7 = BG_MatchRules_LoadDefaultFromFF(pGVar12->matchRules,pcVar13);
         if (iVar7 == 0) {
           Com_PrintWarning(0x19,"Couldn\'t load defaults ff for matchrules %s\n");
         }
       }
-      if (param_1->readcount != param_1->splitSize + param_1->cursize) {
+      if (msg->readcount != msg->splitSize + msg->cursize) {
         do {
-          iVar7 = MSG_ReadUnsignedShort(param_1);
+          iVar7 = MSG_ReadUnsignedShort(msg);
           uVar5 = truncate_cast<unsigned_short,int>(iVar7);
-          iVar7 = MSG_ReadUnsignedShort(param_1);
+          iVar7 = MSG_ReadUnsignedShort(msg);
           uVar6 = truncate_cast<unsigned_short,int>(iVar7);
           if (0xfff < (uint)uVar5 + (uint)uVar6) {
-            pcVar14 = "Malformed network packet, tried to write beyond length of match rules\n";
+            pcVar13 = "Malformed network packet, tried to write beyond length of match rules\n";
             Com_PrintError(0x19,
                            "Malformed network packet, tried to write beyond length of match rules\n"
                           );
             iVar7 = 0x1aa;
             goto LAB_1419d3bae;
           }
-          MSG_ReadData(param_1,(uint)uVar6,pGVar13->matchRules->data + uVar5,0x1001 - (uint)uVar5);
-        } while (param_1->readcount != param_1->splitSize + param_1->cursize);
+          MSG_ReadData(msg,(uint)uVar6,pGVar12->matchRules->data + uVar5,0x1001 - (uint)uVar5);
+        } while (msg->readcount != msg->splitSize + msg->cursize);
       }
-      *param_2 = uVar11 + 1;
-      if (uVar11 + 1 < uVar10) {
-        MVar12 = MR_RETCODE_FALSE;
+      *gameStatePacketnum = uVar10 + 1;
+      if (uVar10 + 1 < uVar9) {
+        MVar11 = MR_RETCODE_FALSE;
       }
       else {
-        pDVar15 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-        uVar17 = 0xffffffff;
-        uVar10 = 0xffffffff;
-        pMVar1 = pGVar13->matchRules;
-        for (lVar18 = (longlong)pDVar15->byteSize; lVar18 != 0; lVar18 = lVar18 + -1) {
+        pDVar14 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+        uVar16 = 0xffffffff;
+        uVar9 = 0xffffffff;
+        pMVar1 = pGVar12->matchRules;
+        for (lVar17 = (longlong)pDVar14->byteSize; lVar17 != 0; lVar17 = lVar17 + -1) {
           puVar3 = pMVar1->data;
           pMVar1 = (MatchRules *)(pMVar1->data + 1);
-          uVar10 = g_crc32Table[uVar17 & 0xff ^ (ulonglong)*puVar3] ^ (uint)(uVar17 >> 8);
-          uVar17 = (ulonglong)uVar10;
+          uVar9 = g_crc32Table[uVar16 & 0xff ^ (ulonglong)*puVar3] ^ (uint)(uVar16 >> 8);
+          uVar16 = (ulonglong)uVar9;
         }
-        pGVar13->matchRules->checksum = ~uVar10;
-        if (pGVar13->matchRules->checksum != uVar8) {
-          pcVar14 = "Match rules does not match checksum after applying received delta.\n";
+        pGVar12->matchRules->checksum = ~uVar9;
+        if (pGVar12->matchRules->checksum != uVar8) {
+          pcVar13 = "Match rules does not match checksum after applying received delta.\n";
           Com_PrintError(0x19,"Match rules does not match checksum after applying received delta.\n"
                         );
           iVar7 = 0x1bb;
 LAB_1419d3bae:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",
-                             iVar7,ASSERT_TYPE_ASSERT,"",pcVar14);
+                             iVar7,ASSERT_TYPE_ASSERT,"",pcVar13);
         }
-        pcVar14 = BG_MatchRulesData_GetGameType(pGVar13->matchRules);
-        pcVar16 = BG_MatchRulesData_GetGameTypeFromIndex(uVar9);
-        if (pcVar16 == (char *)0x0) {
+        pcVar13 = BG_MatchRulesData_GetGameType(pGVar12->matchRules);
+        pcVar15 = BG_MatchRulesData_GetGameTypeFromIndex(index);
+        if (pcVar15 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pcVar14 == (char *)0x0) {
+        if (pcVar13 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar19 = (longlong)pcVar16 - (longlong)pcVar14;
-        lVar18 = 0x7fffffff;
+        lVar18 = (longlong)pcVar15 - (longlong)pcVar13;
+        lVar17 = 0x7fffffff;
         do {
-          pcVar16 = pcVar14 + lVar19;
-          cVar2 = *pcVar14;
-          pcVar14 = pcVar14 + 1;
-          if (lVar18 == 0) break;
-          if (*pcVar16 != cVar2) {
+          pcVar15 = pcVar13 + lVar18;
+          cVar2 = *pcVar13;
+          pcVar13 = pcVar13 + 1;
+          if (lVar17 == 0) break;
+          if (*pcVar15 != cVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gamestateinfo.cpp",
                                0x1bf,ASSERT_TYPE_ASSERT,
                                "(I_strcmp( BG_MatchRulesData_GetGameTypeFromIndex( gametypeIndex ), BG_MatchRulesData_GetGameType( gInfo->matchRules ) ) == 0)"
                                ,"%s");
           }
-          lVar18 = lVar18 + -1;
-        } while (*pcVar16 != '\0');
-        MatchRulesChanged(pGVar13->matchRules);
-        MVar12 = MR_RETCODE_COMPLETE;
-        *param_2 = 0xffffffff;
+          lVar17 = lVar17 + -1;
+        } while (*pcVar15 != '\0');
+        MatchRulesChanged(pGVar12->matchRules);
+        MVar11 = MR_RETCODE_COMPLETE;
+        *gameStatePacketnum = 0xffffffff;
       }
     }
     else {
       Com_PrintWarning(0x19,
                        "Got out of order mruleResponse packet %d which will be discarded, expected %d. \n"
                       );
-      MVar12 = MR_RETCODE_FALSE;
+      MVar11 = MR_RETCODE_FALSE;
     }
   }
   else {
     Com_PrintWarning(0x19,
                      "Received incomplete mruleResponse packet which will be discarded. MSG_IsOverflowed\n"
                     );
-    MVar12 = MR_RETCODE_FALSE;
+    MVar11 = MR_RETCODE_FALSE;
   }
-  return MVar12;
+  return MVar11;
 }
 
 
@@ -753,12 +754,12 @@ LAB_1419d3bae:
 // global s_gameStateInfo 150a56a98 HighGlobal MatchRules * (8)
 // global s_gameStateInfo 150a56aa8 HighGlobal LobbyMapRotation * (8)
 
-void __cdecl BG_GameStateInfo_SaveState(MemoryFile *param_1)
+void __cdecl BG_GameStateInfo_SaveState(MemoryFile *memFile)
 
 {
-  MemFile_WriteData(param_1,0x44f0,s_gameStateInfo);
-  MemFile_WriteData(param_1,0x1008,s_gameStateInfo[0].matchRules);
-  MemFile_WriteData(param_1,0x1cc,s_gameStateInfo[0].mapRotation);
+  MemFile_WriteData(memFile,0x44f0,s_gameStateInfo);
+  MemFile_WriteData(memFile,0x1008,s_gameStateInfo[0].matchRules);
+  MemFile_WriteData(memFile,0x1cc,s_gameStateInfo[0].mapRotation);
   return;
 }
 
@@ -767,14 +768,14 @@ void __cdecl BG_GameStateInfo_SaveState(MemoryFile *param_1)
 // global s_gameStateInfo 150a56a98 HighGlobal MatchRules * (8)
 // global s_gameStateInfo 150a56aa8 HighGlobal LobbyMapRotation * (8)
 
-void __cdecl BG_GameStateInfo_LoadState(MemoryFile *param_1)
+void __cdecl BG_GameStateInfo_LoadState(MemoryFile *memFile)
 
 {
-  MemFile_ReadData(param_1,0x44f0,s_gameStateInfo);
+  MemFile_ReadData(memFile,0x44f0,s_gameStateInfo);
   s_gameStateInfo[0].matchRules = s_gameStateInfo_matchRules;
   s_gameStateInfo[0].mapRotation = s_gameStateInfo_mapRotation;
-  MemFile_ReadData(param_1,0x1008,s_gameStateInfo_matchRules);
-  MemFile_ReadData(param_1,0x1cc,s_gameStateInfo[0].mapRotation);
+  MemFile_ReadData(memFile,0x1008,s_gameStateInfo_matchRules);
+  MemFile_ReadData(memFile,0x1cc,s_gameStateInfo[0].mapRotation);
   return;
 }
 

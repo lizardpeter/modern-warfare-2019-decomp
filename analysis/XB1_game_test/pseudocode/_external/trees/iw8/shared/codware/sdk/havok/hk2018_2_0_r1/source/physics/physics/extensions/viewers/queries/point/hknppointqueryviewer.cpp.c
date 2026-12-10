@@ -3,19 +3,19 @@
 // 143013DC0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/queries/point/hknppointqueryviewer.cpp:20)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpPointQueryViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpPointQueryViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_colorBasedOnTime = false;
   local_res10[0].m_maxTimeMs = 0.1;
-  pVVar1 = hkReflect::Var::Var<hknpWorldQueryViewer::Options>(&local_28,local_res10,(UnusedType)0x0)
-  ;
+  options = hkReflect::Var::Var<hknpWorldQueryViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Queries/Point Queries",create,pVVar1,
+                    (factory,"Physics/Queries/Point Queries",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -27,67 +27,67 @@ void __cdecl hknpPointQueryViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hknpPointQueryViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
-  Options *pOVar1;
-  hkMemoryRouter *phVar2;
+  Options *options;
+  hkMemoryRouter *phVar1;
+  hknpPointQueryViewer *phVar2;
   hknpPointQueryViewer *phVar3;
-  hknpPointQueryViewer *phVar4;
+  hknpViewer *phVar4;
   hknpViewer *phVar5;
-  hknpViewer *phVar6;
   uint local_res10;
   hkArrayView<hkProcessContext_*> local_28;
   
-  pOVar1 = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
-                     (param_2->m_addr,(param_2->m_type).m_type);
-  if (pOVar1 == (Options *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  options = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
+                      (initialOptions->m_addr,(initialOptions->m_type).m_type);
+  if (options == (Options *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar5 = (hknpViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78);
-    phVar6 = (hknpViewer *)0x0;
-    if (phVar5 != (hknpViewer *)0x0) {
-      local_28.m_begin = *(hkProcessContext ***)param_1;
-      local_28.m_end = local_28.m_begin + *(int *)&param_1->field_0x8;
+    phVar4 = (hknpViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
+    phVar5 = (hknpViewer *)0x0;
+    if (phVar4 != (hknpViewer *)0x0) {
+      local_28.m_begin = *(hkProcessContext ***)contexts;
+      local_28.m_end = local_28.m_begin + *(int *)&contexts->field_0x8;
       local_res10 = local_res10 & 0xffffff00;
-      hknpViewer::hknpViewer(phVar5,&local_28);
-      phVar5[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
-      phVar5->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-      phVar5->_padding_ = (longlong)vftable_for_hkProcess_;
-      phVar5[1]._padding_ = (longlong)vftable;
-      phVar6 = phVar5;
+      hknpViewer::hknpViewer(phVar4,&local_28);
+      phVar4[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
+      phVar4->_padding_ = (longlong)vftable_for_hkReferencedObject_;
+      phVar4->_padding_ = (longlong)vftable_for_hkProcess_;
+      phVar4[1]._padding_ = (longlong)vftable;
+      phVar5 = phVar4;
     }
-    phVar5 = (hknpViewer *)&phVar6->_padding_;
-    if (phVar6 == (hknpViewer *)0x0) {
-      phVar5 = (hknpViewer *)0x0;
+    phVar4 = (hknpViewer *)&phVar5->_padding_;
+    if (phVar5 == (hknpViewer *)0x0) {
+      phVar4 = (hknpViewer *)0x0;
     }
-    if ((*(byte *)&param_2->m_impl & 1) != 0) {
+    if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
-                ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+                ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
     }
-    return (hkProcess *)phVar5;
+    return (hkProcess *)phVar4;
   }
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar3 = (hknpPointQueryViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78)
+  phVar2 = (hknpPointQueryViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78)
   ;
-  phVar4 = (hknpPointQueryViewer *)0x0;
-  if (phVar3 != (hknpPointQueryViewer *)0x0) {
-    phVar4 = hknpPointQueryViewer(phVar3,param_1,pOVar1);
+  phVar3 = (hknpPointQueryViewer *)0x0;
+  if (phVar2 != (hknpPointQueryViewer *)0x0) {
+    phVar3 = hknpPointQueryViewer(phVar2,contexts,options);
   }
-  phVar3 = (hknpPointQueryViewer *)&phVar4->field_0x18;
-  if (phVar4 == (hknpPointQueryViewer *)0x0) {
-    phVar3 = (hknpPointQueryViewer *)0x0;
+  phVar2 = (hknpPointQueryViewer *)&phVar3->field_0x18;
+  if (phVar3 == (hknpPointQueryViewer *)0x0) {
+    phVar2 = (hknpPointQueryViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
-  return (hkProcess *)phVar3;
+  return (hkProcess *)phVar2;
 }
 
 
@@ -105,23 +105,23 @@ int __thiscall hknpPointQueryViewer::getProcessTag(hknpPointQueryViewer *this)
 
 hknpPointQueryViewer * __thiscall
 hknpPointQueryViewer::hknpPointQueryViewer
-          (hknpPointQueryViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          Options *param_2)
+          (hknpPointQueryViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts
+          ,Options *options)
 
 {
   undefined3 uVar1;
   float fVar2;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = hknpWorldQueryViewer::vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = hknpWorldQueryViewer::vftable_for_hkProcess_;
   *(undefined ***)&this->field_0x68 = hknpWorldQueryViewer::vftable;
-  uVar1 = *(undefined3 *)&param_2->field_0x1;
-  fVar2 = param_2->m_maxTimeMs;
-  this->field_0x70 = param_2->m_colorBasedOnTime;
+  uVar1 = *(undefined3 *)&options->field_0x1;
+  fVar2 = options->m_maxTimeMs;
+  this->field_0x70 = options->m_colorBasedOnTime;
   *(undefined3 *)&this->field_0x71 = uVar1;
   *(float *)&this->field_0x74 = fVar2;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
@@ -139,8 +139,8 @@ hknpPointQueryViewer::hknpPointQueryViewer
 
 void __thiscall
 hknpPointQueryViewer::onPointQuery
-          (hknpPointQueryViewer *this,hknpPointQuery *param_1,hknpCollisionQueryCollector *param_2,
-          float param_3)
+          (hknpPointQueryViewer *this,hknpPointQuery *query,hknpCollisionQueryCollector *collector,
+          float timeTaken)
 
 {
   float fVar1;
@@ -164,7 +164,7 @@ hknpPointQueryViewer::onPointQuery
   ulonglong local_58;
   
   auVar10._4_60_ = in_register_000012c4;
-  auVar10._0_4_ = param_3;
+  auVar10._0_4_ = timeTaken;
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
   auVar10 = ZEXT1664(auVar10._0_16_);
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -183,7 +183,7 @@ hknpPointQueryViewer::onPointQuery
                 (*(longlong *)(lVar4 + 0x48) + -8 + (longlong)*(int *)(lVar4 + 0x50) * 8);
     }
     auVar10 = ZEXT1664(auVar9);
-    cVar3 = (**(code **)(*plVar5 + 0x20))(plVar5,param_1);
+    cVar3 = (**(code **)(*plVar5 + 0x20))(plVar5,query);
     if (cVar3 == '\0') goto LAB_143013caf;
   }
   else {
@@ -197,17 +197,18 @@ hknpPointQueryViewer::onPointQuery
   }
   (**(code **)(**(longlong **)&this[-1].field_0x40 + 0x170))();
   (**(code **)(**(longlong **)&this[-1].field_0x40 + 0xa8))
-            (*(longlong **)&this[-1].field_0x40,local_80,0,&param_1->m_point);
-  fVar1 = param_1->m_maxDistance;
+            (*(longlong **)&this[-1].field_0x40,local_80,0,&query->m_point);
+  fVar1 = query->m_maxDistance;
   if ((0.0 <= fVar1) && (fVar1 < 1.8446726e+19)) {
     hkDebugDisplayHandler::displaySphere
               (*(hkDebugDisplayHandler **)&this[-1].field_0x40,(ulong64)local_80,(hkVector4f *)0x0,
                auVar10._0_4_,(uint)fVar1,(local_88 >> 1 & 0x7c000000) >> 2 | local_88 & 0xffffff);
   }
-  uVar2 = param_2->m_numHits;
+  uVar2 = collector->m_numHits;
   uVar6 = (ulonglong)uVar2;
-  if (((0 < (int)uVar2) && (lVar4 = (**(code **)(*(longlong *)param_2 + 0x18))(param_2), lVar4 != 0)
-      ) && (lVar4 = (**(code **)(*(longlong *)param_2 + 0x18))(param_2), 0 < (int)uVar2)) {
+  if (((0 < (int)uVar2) &&
+      (lVar4 = (**(code **)(*(longlong *)collector + 0x18))(collector), lVar4 != 0)) &&
+     (lVar4 = (**(code **)(*(longlong *)collector + 0x18))(collector), 0 < (int)uVar2)) {
     pfVar7 = (float *)(lVar4 + 0x10);
     do {
       fVar1 = pfVar7[4];
@@ -215,9 +216,9 @@ hknpPointQueryViewer::onPointQuery
       auVar9._4_4_ = fVar1 * pfVar7[1];
       auVar9._8_4_ = fVar1 * pfVar7[2];
       auVar9._12_4_ = fVar1 * pfVar7[3];
-      local_68 = vsubps_avx((undefined1  [16])(param_1->m_point).m_quad,auVar9);
+      local_68 = vsubps_avx((undefined1  [16])(query->m_point).m_quad,auVar9);
       (**(code **)(**(longlong **)&this[-1].field_0x40 + 0xb0))
-                (*(longlong **)&this[-1].field_0x40,local_78,0,&param_1->m_point);
+                (*(longlong **)&this[-1].field_0x40,local_78,0,&query->m_point);
       (**(code **)(**(longlong **)&this[-1].field_0x40 + 0xa8))
                 (*(longlong **)&this[-1].field_0x40,local_74,0,local_68);
       pfVar7 = pfVar7 + 0x1c;

@@ -2,7 +2,7 @@
 
 // 140B71750  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallengeparam.h:22)
 
-void __cdecl bdAntiCheatChallengeParam::operator_delete(void *param_1,void *param_2)
+void __cdecl bdAntiCheatChallengeParam::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -25,22 +25,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B714E0  ExtractDataFromBuffer<char>  (online/challengeresponsehsm_default.cpp:33)
 
-void __cdecl ExtractDataFromBuffer<char>(int *param_1,uchar *param_2,char *param_3,int param_4)
+void __cdecl ExtractDataFromBuffer<char>(int *pos,uchar *in,char *out,int size)
 
 {
-  memcpy(param_3,param_2 + *param_1,(longlong)param_4);
-  *param_1 = *param_1 + param_4;
+  memcpy(out,in + *pos,(longlong)size);
+  *pos = *pos + size;
   return;
 }
 
 
 // 140B71530  ExtractDataFromBuffer<int>  (online/challengeresponsehsm_default.cpp:33)
 
-void __cdecl ExtractDataFromBuffer<int>(int *param_1,uchar *param_2,int *param_3,int param_4)
+void __cdecl ExtractDataFromBuffer<int>(int *pos,uchar *in,int *out,int size)
 
 {
-  memcpy(param_3,param_2 + *param_1,(longlong)param_4);
-  *param_1 = *param_1 + param_4;
+  memcpy(out,in + *pos,(longlong)size);
+  *pos = *pos + size;
   return;
 }
 
@@ -49,7 +49,7 @@ void __cdecl ExtractDataFromBuffer<int>(int *param_1,uchar *param_2,int *param_3
 
 void __thiscall
 bdArray<bdAntiCheatChallengeParam>::operator=
-          (bdArray<bdAntiCheatChallengeParam> *this,bdArray<bdAntiCheatChallengeParam> *param_1)
+          (bdArray<bdAntiCheatChallengeParam> *this,bdArray<bdAntiCheatChallengeParam> *a)
 
 {
   uint uVar1;
@@ -62,8 +62,8 @@ bdArray<bdAntiCheatChallengeParam>::operator=
   uint uVar8;
   ulonglong uVar9;
   
-  if (this != param_1) {
-    uVar1 = param_1->m_size;
+  if (this != a) {
+    uVar1 = a->m_size;
     uVar7 = (ulonglong)uVar1;
     if (this->m_capacity < uVar1) {
       pbVar3 = this->m_data;
@@ -83,11 +83,11 @@ bdArray<bdAntiCheatChallengeParam>::operator=
       this->m_data = (bdAntiCheatChallengeParam *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      if (param_1->m_capacity != 0) {
-        pbVar3 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x18);
-        pbVar6 = param_1->m_data;
-        if (param_1->m_size != 0) {
-          uVar7 = (ulonglong)param_1->m_size;
+      if (a->m_capacity != 0) {
+        pbVar3 = bdMemory::allocate((ulonglong)a->m_capacity * 0x18);
+        pbVar6 = a->m_data;
+        if (a->m_size != 0) {
+          uVar7 = (ulonglong)a->m_size;
           pbVar5 = pbVar3;
           do {
             if (pbVar5 != (bdAntiCheatChallengeParam *)0x0) {
@@ -101,7 +101,7 @@ bdArray<bdAntiCheatChallengeParam>::operator=
         }
       }
       this->m_data = pbVar3;
-      this->m_capacity = param_1->m_capacity;
+      this->m_capacity = a->m_capacity;
       this->m_size = uVar1;
     }
     else {
@@ -111,18 +111,18 @@ bdArray<bdAntiCheatChallengeParam>::operator=
         uVar4 = 0;
         if (uVar8 != 0) {
           do {
-            bdHandleAssert((uint)pbVar3 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar3 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
             bdAntiCheatChallengeParam::operator=
-                      (this->m_data + (longlong)pbVar3,param_1->m_data + (longlong)pbVar3);
+                      (this->m_data + (longlong)pbVar3,a->m_data + (longlong)pbVar3);
             uVar8 = (uint)pbVar3 + 1;
             pbVar3 = (bdAntiCheatChallengeParam *)(ulonglong)uVar8;
             uVar4 = this->m_size;
           } while (uVar8 < uVar4);
         }
-        pbVar6 = param_1->m_data;
+        pbVar6 = a->m_data;
         pbVar3 = this->m_data + uVar4;
         if (uVar1 - uVar4 != 0) {
           lVar2 = (ulonglong)uVar4 * 0x18 - (longlong)pbVar3;
@@ -144,7 +144,7 @@ bdArray<bdAntiCheatChallengeParam>::operator=
         pbVar5 = pbVar3;
         if (uVar1 != 0) {
           do {
-            bdHandleAssert((uint)pbVar6 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar6 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
@@ -152,7 +152,7 @@ bdArray<bdAntiCheatChallengeParam>::operator=
                       ((bdAntiCheatChallengeParam *)
                        ((longlong)&pbVar5->_padding_ + (longlong)this->m_data),
                        (bdAntiCheatChallengeParam *)
-                       ((longlong)&pbVar5->_padding_ + (longlong)param_1->m_data));
+                       ((longlong)&pbVar5->_padding_ + (longlong)a->m_data));
             uVar8 = (uint)pbVar6 + 1;
             pbVar6 = (bdAntiCheatChallengeParam *)(ulonglong)uVar8;
             pbVar5 = pbVar5 + 1;
@@ -305,7 +305,9 @@ ChallengeResponseHSM_default::OnEnterHandleChallenge(ChallengeResponseHSM_defaul
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,challengeTest_t param_3)
+ProcessMemoryHashRequest
+          (int controllerindex_in,LiveAntiCheatPendingChallenge *pendingChallenge,
+          challengeTest_t checksumType)
 
 {
   uchar *puVar1;
@@ -319,7 +321,7 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if ((param_2->challenge).m_parameters.m_size != 1) {
+  if ((pendingChallenge->challenge).m_parameters.m_size != 1) {
     Com_PrintError(0x19,
                    "Challenge/Response: AnswerChecksumRequest expecting 1 param but got %d instead!!!\n"
                   );
@@ -329,18 +331,18 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                  "bdArray<T>::operator[], rangecheck failed");
-  puVar1 = ((param_2->challenge).m_parameters.m_data)->m_data;
+  puVar1 = ((pendingChallenge->challenge).m_parameters.m_data)->m_data;
   if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                        ,0x86,ASSERT_TYPE_ASSERT,"(buffer_ptr)","%s");
   }
-  bdHandleAssert((param_2->challenge).m_parameters.m_size != 0,"rangeCheck(i)",
+  bdHandleAssert((pendingChallenge->challenge).m_parameters.m_size != 0,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                  "bdArray<T>::operator[], rangecheck failed");
-  if (param_2->memoryHashInfo == (MemoryHashInfo *)0x0) {
-    if (((param_2->challenge).m_parameters.m_data)->m_size != 0x10) {
+  if (pendingChallenge->memoryHashInfo == (MemoryHashInfo *)0x0) {
+    if (((pendingChallenge->challenge).m_parameters.m_data)->m_size != 0x10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                          ,0x96,ASSERT_TYPE_ASSERT,
@@ -363,26 +365,26 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
                          ,"%s");
     }
     this = MemoryHashInfo::RequestHash();
-    param_2->memoryHashInfo = this;
+    pendingChallenge->memoryHashInfo = this;
     if (this != (MemoryHashInfo *)0x0) {
-      if (param_3 == CT_TYPE_CRC32) {
+      if (checksumType == CT_TYPE_CRC32) {
         iVar3 = MemoryHashInfo::OpenAsCRC32
                           (this,local_60.scan_start,local_60.scan_size,local_60.scan_key);
       }
-      else if (param_3 == CT_TYPE_MD4) {
+      else if (checksumType == CT_TYPE_MD4) {
         iVar3 = MemoryHashInfo::OpenAsMD4
                           (this,local_60.scan_start,local_60.scan_size,local_60.scan_key);
       }
-      else if (param_3 == CT_TYPE_SHA_TOMCRYPT) {
+      else if (checksumType == CT_TYPE_SHA_TOMCRYPT) {
         iVar3 = MemoryHashInfo::OpenAsSHATomCrypt
                           (this,local_60.scan_start,local_60.scan_size,local_60.scan_key);
       }
-      else if (param_3 == CT_TYPE_8WAY) {
+      else if (checksumType == CT_TYPE_8WAY) {
         iVar3 = MemoryHashInfo::OpenAs8WayProbe
                           (this,local_60.scan_start,local_60.scan_size,local_60.scan_key);
       }
       else {
-        if (param_3 != CT_TYPE_CRC32_SPLIT) {
+        if (checksumType != CT_TYPE_CRC32_SPLIT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                              ,200,ASSERT_TYPE_ASSERT,"",
@@ -394,8 +396,8 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
       if (iVar3 != 0) {
         return false;
       }
-      MemoryHashInfo::Cancel(param_2->memoryHashInfo);
-      param_2->memoryHashInfo = (MemoryHashInfo *)0x0;
+      MemoryHashInfo::Cancel(pendingChallenge->memoryHashInfo);
+      pendingChallenge->memoryHashInfo = (MemoryHashInfo *)0x0;
       return false;
     }
     Com_PrintError(0x19,
@@ -405,14 +407,14 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
               (this_00,MEMORY_HASH_REQUEST_CHALLENGE_INITIALIZE_FAILURE,(char *)0x0);
   }
   else {
-    iVar3 = MemoryHashInfo::Continue(param_2->memoryHashInfo);
+    iVar3 = MemoryHashInfo::Continue(pendingChallenge->memoryHashInfo);
     if (iVar3 == 0) {
       return false;
     }
     local_68 = 0xffffffffff;
-    MemoryHashInfo::Complete(param_2->memoryHashInfo,&local_68);
-    param_2->memoryHashInfo = (MemoryHashInfo *)0x0;
-    param_2->response = local_68;
+    MemoryHashInfo::Complete(pendingChallenge->memoryHashInfo,&local_68);
+    pendingChallenge->memoryHashInfo = (MemoryHashInfo *)0x0;
+    pendingChallenge->response = local_68;
     Com_Printf(0x19,"AntiCheat: Completed memory hash check (%u), results = %llu.\n");
   }
   return true;
@@ -426,7 +428,8 @@ ProcessMemoryHashRequest(int param_1,LiveAntiCheatPendingChallenge *param_2,chal
 
 bool __cdecl
 ProcessDvarFloatRequest
-          (int param_1,ushort param_2,bdArray<bdAntiCheatChallengeParam> *param_3,long64 *param_4)
+          (int controllerindex_in,ushort functionid_in,
+          bdArray<bdAntiCheatChallengeParam> *bdchallengeparams_in,long64 *bdchallengeresponse_in)
 
 {
   uchar *_Str;
@@ -440,23 +443,23 @@ ProcessDvarFloatRequest
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3->m_size == 1) {
+  if (bdchallengeparams_in->m_size == 1) {
     bdHandleAssert(true,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
-    _Str = param_3->m_data->m_data;
+    _Str = bdchallengeparams_in->m_data->m_data;
     if (_Str == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                          ,0x13b,ASSERT_TYPE_ASSERT,"(buffer_ptr)","%s");
     }
-    bdHandleAssert(param_3->m_size != 0,"rangeCheck(i)",
+    bdHandleAssert(bdchallengeparams_in->m_size != 0,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
     iVar3 = 0;
-    uVar2 = (ulonglong)param_3->m_data->m_size;
+    uVar2 = (ulonglong)bdchallengeparams_in->m_data->m_size;
     pcVar1 = strstr((char *)_Str,"~");
     if ((pcVar1 != (char *)0x0) &&
        (uVar2 = (longlong)pcVar1 - (longlong)_Str, 0xffffffff < uVar2 + 0x80000000)) {
@@ -478,7 +481,7 @@ ProcessDvarFloatRequest
     if (iVar3 == 0) {
       iVar3 = 1;
     }
-    *param_4 = (longlong)(fVar4 * (float)iVar3);
+    *bdchallengeresponse_in = (longlong)(fVar4 * (float)iVar3);
     Com_Printf(0x19,"Challenge/Response: Responding to dvar float check, \"%s\" = %llu.\n");
   }
   else {
@@ -492,10 +495,10 @@ ProcessDvarFloatRequest
 
 // 140B714D0  Core_strcpy<8>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<8>(char (*param_1) [8],char *param_2)
+void __cdecl Core_strcpy<8>(char (*dest) [8],char *src)
 
 {
-  Core_strcpy(*param_1,8,param_2);
+  Core_strcpy(*dest,8,src);
   return;
 }
 
@@ -508,78 +511,79 @@ void __cdecl Core_strcpy<8>(char (*param_1) [8],char *param_2)
 
 bool __thiscall
 ChallengeResponseHSM_default::ProcessChallenge
-          (ChallengeResponseHSM_default *this,int param_1,LiveAntiCheatPendingChallenge *param_2)
+          (ChallengeResponseHSM_default *this,int controllerindex_in,
+          LiveAntiCheatPendingChallenge *pendingChallenge)
 
 {
-  long64 *plVar1;
-  bdArray<bdAntiCheatChallengeParam> *pbVar2;
-  ushort uVar3;
-  uint uVar4;
+  long64 *bdchallengeresponse_in;
+  bdArray<bdAntiCheatChallengeParam> *bdchallengeparams_in;
+  ushort functionid_in;
+  uint uVar1;
   uchar *_Src;
-  bool bVar5;
-  long64 lVar6;
+  bool bVar2;
+  long64 lVar3;
   ulonglong _Size;
   undefined1 auStackY_98 [32];
   char acStack_68 [80];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  plVar1 = &param_2->response;
-  uVar3 = (param_2->challenge).m_functionID;
-  pbVar2 = &(param_2->challenge).m_parameters;
-  *plVar1 = 0;
-  switch(uVar3) {
+  bdchallengeresponse_in = &pendingChallenge->response;
+  functionid_in = (pendingChallenge->challenge).m_functionID;
+  bdchallengeparams_in = &(pendingChallenge->challenge).m_parameters;
+  *bdchallengeresponse_in = 0;
+  switch(functionid_in) {
   case 200:
-    bVar5 = ProcessMemoryHashRequest(param_1,param_2,CT_TYPE_CRC32);
+    bVar2 = ProcessMemoryHashRequest(controllerindex_in,pendingChallenge,CT_TYPE_CRC32);
     break;
   case 0xc9:
-    bVar5 = ProcessMemoryHashRequest(param_1,param_2,CT_TYPE_MD4);
+    bVar2 = ProcessMemoryHashRequest(controllerindex_in,pendingChallenge,CT_TYPE_MD4);
     break;
   case 0xca:
-    bVar5 = ProcessMemoryHashRequest(param_1,param_2,CT_TYPE_SHA_TOMCRYPT);
+    bVar2 = ProcessMemoryHashRequest(controllerindex_in,pendingChallenge,CT_TYPE_SHA_TOMCRYPT);
     break;
   case 0xcb:
-    bVar5 = ProcessMemoryHashRequest(param_1,param_2,CT_TYPE_8WAY);
+    bVar2 = ProcessMemoryHashRequest(controllerindex_in,pendingChallenge,CT_TYPE_8WAY);
     break;
   case 0xcc:
-    bVar5 = ProcessMemoryHashRequest(param_1,param_2,CT_TYPE_CRC32_SPLIT);
+    bVar2 = ProcessMemoryHashRequest(controllerindex_in,pendingChallenge,CT_TYPE_CRC32_SPLIT);
     break;
   default:
     Com_PrintError(0x19,"Challenge/Response: GetChallengeResponse Function ID: %d does not exist.\n"
                   );
-    bVar5 = true;
+    bVar2 = true;
     break;
   case 300:
-    if ((param_2->challenge).m_parameters.m_size == 1) {
+    if ((pendingChallenge->challenge).m_parameters.m_size == 1) {
       bdHandleAssert(true,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      _Src = pbVar2->m_data->m_data;
+      _Src = bdchallengeparams_in->m_data->m_data;
       if (_Src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                            ,0x104,ASSERT_TYPE_ASSERT,"(buffer_ptr)","%s");
       }
-      bdHandleAssert((param_2->challenge).m_parameters.m_size != 0,"rangeCheck(i)",
+      bdHandleAssert((pendingChallenge->challenge).m_parameters.m_size != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      uVar4 = pbVar2->m_data->m_size;
-      if (0x40 < (int)uVar4) {
+      uVar1 = bdchallengeparams_in->m_data->m_size;
+      if (0x40 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                            ,0x10d,ASSERT_TYPE_ASSERT,"(buffer_size <= 64)","%s");
       }
-      _Size = (ulonglong)(int)uVar4;
+      _Size = (ulonglong)(int)uVar1;
       memcpy(acStack_68,_Src,_Size);
       if (0x40 < _Size) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
       acStack_68[_Size] = '\0';
-      lVar6 = Dvar_GetCurrentValueAsInt64(acStack_68);
-      *plVar1 = lVar6;
+      lVar3 = Dvar_GetCurrentValueAsInt64(acStack_68);
+      *bdchallengeresponse_in = lVar3;
       Com_Printf(0x19,"Challenge/Response: Responding to dvar check, \"%s\" = %llu.\n");
     }
     else {
@@ -587,12 +591,14 @@ ChallengeResponseHSM_default::ProcessChallenge
                      "Challenge/Response: AnswerDvarRequest expecting 1 param but got %d instead!!!\n"
                     );
     }
-    bVar5 = true;
+    bVar2 = true;
     break;
   case 0x12d:
-    bVar5 = ProcessDvarFloatRequest(param_1,uVar3,pbVar2,plVar1);
+    bVar2 = ProcessDvarFloatRequest
+                      (controllerindex_in,functionid_in,bdchallengeparams_in,bdchallengeresponse_in)
+    ;
   }
-  return bVar5;
+  return bVar2;
 }
 
 
@@ -604,7 +610,7 @@ ChallengeResponseHSM_default::ProcessChallenge
 
 void __thiscall
 ChallengeResponseHSM_default::CopyCompleteChallenge
-          (ChallengeResponseHSM_default *this,LiveAntiCheatPendingChallenge *param_1)
+          (ChallengeResponseHSM_default *this,LiveAntiCheatPendingChallenge *pendingChallenge)
 
 {
   MemoryHashInfo **ppMVar1;
@@ -614,8 +620,8 @@ ChallengeResponseHSM_default::CopyCompleteChallenge
   lVar2 = 8;
   do {
     if ((*(AntiCheatChallengeStatus *)((longlong)ppMVar1 + 0xc) - CHALLENGE_STATUS_NEW < 2) &&
-       (ppMVar1[-6] == (MemoryHashInfo *)(param_1->challenge).m_challengeID)) {
-      ppMVar1[-3] = (MemoryHashInfo *)param_1->response;
+       (ppMVar1[-6] == (MemoryHashInfo *)(pendingChallenge->challenge).m_challengeID)) {
+      ppMVar1[-3] = (MemoryHashInfo *)pendingChallenge->response;
       if (*ppMVar1 != (MemoryHashInfo *)0x0) {
         MemoryHashInfo::Cancel(*ppMVar1);
         *ppMVar1 = (MemoryHashInfo *)0x0;
@@ -637,22 +643,22 @@ ChallengeResponseHSM_default::CopyCompleteChallenge
 
 void __thiscall
 bdArray<bdAntiCheatChallengeParam>::copyConstructArrayArray
-          (bdArray<bdAntiCheatChallengeParam> *this,bdAntiCheatChallengeParam *param_1,
-          bdAntiCheatChallengeParam *param_2,uint param_3)
+          (bdArray<bdAntiCheatChallengeParam> *this,bdAntiCheatChallengeParam *dest,
+          bdAntiCheatChallengeParam *src,uint n)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_3 != 0) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)param_3;
+  if (n != 0) {
+    lVar1 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      if (param_1 != (bdAntiCheatChallengeParam *)0x0) {
+      if (dest != (bdAntiCheatChallengeParam *)0x0) {
         bdAntiCheatChallengeParam::bdAntiCheatChallengeParam
-                  (param_1,(bdAntiCheatChallengeParam *)(lVar1 + (longlong)param_1));
+                  (dest,(bdAntiCheatChallengeParam *)(lVar1 + (longlong)dest));
       }
-      param_1 = param_1 + 1;
+      dest = dest + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -677,13 +683,13 @@ ChallengeResponseHSM_default::UpdateProcessChallenge(ChallengeResponseHSM_defaul
   int iVar4;
   longlong lVar5;
   int *piVar6;
-  LiveAntiCheatPendingChallenge *pLVar7;
-  longlong lVar8;
-  undefined4 *puVar9;
+  LiveAntiCheatPendingChallenge *pendingChallenge;
+  longlong lVar7;
+  undefined4 *puVar8;
   
   piVar6 = &this->m_pendingChallenges[0].cumulativeProcessingTime;
-  pLVar7 = this->m_pendingChallenges;
-  lVar8 = 8;
+  pendingChallenge = this->m_pendingChallenges;
+  lVar7 = 8;
   do {
     AVar1 = piVar6[5];
     if (AVar1 == CHALLENGE_STATUS_NEW) {
@@ -698,7 +704,7 @@ ChallengeResponseHSM_default::UpdateProcessChallenge(ChallengeResponseHSM_defaul
           piVar6[-1] = iVar4;
         }
         *piVar6 = *piVar6 + this->m_lastFrameTime;
-        bVar2 = ProcessChallenge(this,this->m_controllerIndex,pLVar7);
+        bVar2 = ProcessChallenge(this,this->m_controllerIndex,pendingChallenge);
         if (bVar2) {
           Sys_Milliseconds();
           Com_Printf(0x19,
@@ -711,10 +717,10 @@ ChallengeResponseHSM_default::UpdateProcessChallenge(ChallengeResponseHSM_defaul
     }
     else if (AVar1 == CHALLENGE_STATUS_COMPLETE) {
       iVar4 = 0;
-      puVar9 = &DAT_149ee41b4;
+      puVar8 = &DAT_149ee41b4;
       do {
         if (iVar4 != this->m_controllerIndex) {
-          puVar3 = (undefined8 *)(puVar9 + -0xb7);
+          puVar3 = (undefined8 *)(puVar8 + -0xb7);
           lVar5 = 8;
           do {
             if ((*(int *)((longlong)puVar3 + 0xc) - 1U < 2) &&
@@ -727,24 +733,24 @@ ChallengeResponseHSM_default::UpdateProcessChallenge(ChallengeResponseHSM_defaul
               *(undefined4 *)((longlong)puVar3 + 0xc) = 3;
               Com_Printf(0x19,"AntiCheat: controller %d copied response %lld\n");
               ChallengeResponseHSM_base::HSM_TriggerEvent
-                        ((ChallengeResponseHSM_base *)(puVar9 + -0xe9),PROCESS_SUCCESS);
-              *puVar9 = 0;
+                        ((ChallengeResponseHSM_base *)(puVar8 + -0xe9),PROCESS_SUCCESS);
+              *puVar8 = 0;
             }
             puVar3 = puVar3 + 10;
             lVar5 = lVar5 + -1;
           } while (lVar5 != 0);
         }
         iVar4 = iVar4 + 1;
-        puVar9 = puVar9 + 0xec;
-      } while ((longlong)puVar9 < 0x149ee5f34);
+        puVar8 = puVar8 + 0xec;
+      } while ((longlong)puVar8 < 0x149ee5f34);
       ChallengeResponseHSM_base::HSM_TriggerEvent((ChallengeResponseHSM_base *)this,PROCESS_SUCCESS)
       ;
       (this->m_sender).failureCount = 0;
     }
-    pLVar7 = pLVar7 + 1;
+    pendingChallenge = pendingChallenge + 1;
     piVar6 = piVar6 + 0x14;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   return;
 }
 
@@ -823,17 +829,17 @@ ChallengeResponseHSM_default::SetResponseDataBlob(ChallengeResponseHSM_default *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_default::ResetResponses(ChallengeResponseHSM_default *this,bool param_1)
+ChallengeResponseHSM_default::ResetResponses(ChallengeResponseHSM_default *this,bool logUnsent)
 
 {
   longlong *plVar1;
   bdRemoteTask *pbVar2;
   longlong lVar3;
-  char *pcVar4;
+  char *str;
   
-  if ((param_1) && ((this->m_sender).responsesReady < (this->m_sender).challengesReceived)) {
-    pcVar4 = va("ftr c%d rec%d rd%d");
-    dwRecordStringEventFF(pcVar4,DW_EVENT_CHALLENGE_RESPONSE_FAILURE);
+  if ((logUnsent) && ((this->m_sender).responsesReady < (this->m_sender).challengesReceived)) {
+    str = ::va("ftr c%d rec%d rd%d");
+    dwRecordStringEventFF(str,DW_EVENT_CHALLENGE_RESPONSE_FAILURE);
   }
   bdAntiCheatResponses::clear(&(this->m_sender).responses);
   pbVar2 = (this->m_sender).remoteTask.m_ptr;
@@ -904,21 +910,21 @@ void __cdecl ChallengeResponseHSM_default::StartUpdateFrame(void)
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall ChallengeResponseHSM_default::Update(ChallengeResponseHSM_default *this,int param_1)
+void __thiscall ChallengeResponseHSM_default::Update(ChallengeResponseHSM_default *this,int dt)
 
 {
   int iVar1;
   
   iVar1 = Sys_Milliseconds();
-  if (param_1 < 0) {
-    param_1 = iVar1 - this->m_lastRunTime;
+  if (dt < 0) {
+    dt = iVar1 - this->m_lastRunTime;
   }
   this->m_lastRunTime = iVar1;
-  if (1000 < param_1) {
-    param_1 = 1000;
+  if (1000 < dt) {
+    dt = 1000;
   }
-  this->m_lastFrameTime = param_1;
-  ChallengeResponseHSM_base::HSM_Update((ChallengeResponseHSM_base *)this,param_1);
+  this->m_lastFrameTime = dt;
+  ChallengeResponseHSM_base::HSM_Update((ChallengeResponseHSM_base *)this,dt);
   return;
 }
 
@@ -991,35 +997,35 @@ ChallengeResponseHSM_default::OnEnterResponseFailure(ChallengeResponseHSM_defaul
 
 {
   int *piVar1;
-  eHSMEvents eVar2;
-  MemoryHashInfo **ppMVar3;
-  char *pcVar4;
-  longlong lVar5;
+  eHSMEvents event;
+  MemoryHashInfo **ppMVar2;
+  char *fmt;
+  longlong lVar3;
   
   piVar1 = &(this->m_sender).failureCount;
   *piVar1 = *piVar1 + 1;
   if ((this->m_sender).failureCount < 4) {
-    pcVar4 = "AntiCheat: Retrying...\n";
-    eVar2 = RESPONSE_RETRY;
+    fmt = "AntiCheat: Retrying...\n";
+    event = RESPONSE_RETRY;
   }
   else {
     ResetResponses(this,true);
-    ppMVar3 = &this->m_pendingChallenges[0].memoryHashInfo;
-    lVar5 = 8;
+    ppMVar2 = &this->m_pendingChallenges[0].memoryHashInfo;
+    lVar3 = 8;
     do {
-      if (*ppMVar3 != (MemoryHashInfo *)0x0) {
-        MemoryHashInfo::Cancel(*ppMVar3);
-        *ppMVar3 = (MemoryHashInfo *)0x0;
+      if (*ppMVar2 != (MemoryHashInfo *)0x0) {
+        MemoryHashInfo::Cancel(*ppMVar2);
+        *ppMVar2 = (MemoryHashInfo *)0x0;
       }
-      *(AntiCheatChallengeStatus *)((longlong)ppMVar3 + 0xc) = CHALLENGE_STATUS_INVALID;
-      ppMVar3 = ppMVar3 + 10;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    eVar2 = RESPONSE_ABORT;
-    pcVar4 = "AntiCheat: Aborting.\n";
+      *(AntiCheatChallengeStatus *)((longlong)ppMVar2 + 0xc) = CHALLENGE_STATUS_INVALID;
+      ppMVar2 = ppMVar2 + 10;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    event = RESPONSE_ABORT;
+    fmt = "AntiCheat: Aborting.\n";
   }
-  ChallengeResponseHSM_base::HSM_TriggerEvent((ChallengeResponseHSM_base *)this,eVar2);
-  Com_Printf(0x19,pcVar4);
+  ChallengeResponseHSM_base::HSM_TriggerEvent((ChallengeResponseHSM_base *)this,event);
+  Com_Printf(0x19,fmt);
   return;
 }
 
@@ -1172,7 +1178,8 @@ void __thiscall ChallengeResponseHSM_default::UpdateSendResponse(ChallengeRespon
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_default::HSM_PrintDebugInfo(ChallengeResponseHSM_default *this,char *param_1)
+ChallengeResponseHSM_default::HSM_PrintDebugInfo
+          (ChallengeResponseHSM_default *this,char *pDebugString)
 
 {
   Com_Printf(0x10,">>>> Challenge Response HSM: controller id %d : %s");
@@ -1186,7 +1193,8 @@ ChallengeResponseHSM_default::HSM_PrintDebugInfo(ChallengeResponseHSM_default *t
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall ChallengeResponseHSM_default::Init(ChallengeResponseHSM_default *this,int param_1)
+void __thiscall
+ChallengeResponseHSM_default::Init(ChallengeResponseHSM_default *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1196,7 +1204,7 @@ void __thiscall ChallengeResponseHSM_default::Init(ChallengeResponseHSM_default 
   longlong lVar5;
   
   ChallengeResponseHSM_base::HSM_Init((ChallengeResponseHSM_base *)this);
-  this->m_controllerIndex = param_1;
+  this->m_controllerIndex = controllerIndex;
   ppMVar4 = &this->m_pendingChallenges[0].memoryHashInfo;
   lVar5 = 8;
   do {
@@ -1243,7 +1251,7 @@ void __thiscall ChallengeResponseHSM_default::Init(ChallengeResponseHSM_default 
 
 void __thiscall
 ChallengeResponseHSM_default::AddNewChallenge
-          (ChallengeResponseHSM_default *this,int param_1,bdAntiCheatChallenge *param_2)
+          (ChallengeResponseHSM_default *this,int controllerIndex,bdAntiCheatChallenge *challenge)
 
 {
   int iVar1;
@@ -1257,13 +1265,13 @@ ChallengeResponseHSM_default::AddNewChallenge
   iVar6 = -1;
   iVar5 = 0;
   iVar3 = Sys_Milliseconds();
-  if (param_1 != this->m_controllerIndex) {
+  if (controllerIndex != this->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                        ,0x3a1,ASSERT_TYPE_ASSERT,"(controllerIndex == m_controllerIndex)",
                        "%s\n\tgiving a challenge to the wrong HSM.");
   }
-  if (1 < (param_2->m_parameters).m_size) {
+  if (1 < (challenge->m_parameters).m_size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                        ,0x3a2,ASSERT_TYPE_ASSERT,"(challenge->m_parameters.getSize() <= 1)",
@@ -1274,9 +1282,9 @@ ChallengeResponseHSM_default::AddNewChallenge
   pAVar4 = &this->m_pendingChallenges[0].status;
   iVar7 = 0;
   do {
-    if (*(ulong64 *)(pAVar4 + -0xf) == param_2->m_challengeID) {
+    if (*(ulong64 *)(pAVar4 + -0xf) == challenge->m_challengeID) {
       if (*pAVar4 != CHALLENGE_STATUS_INVALID) {
-        if (this->m_pendingChallenges[iVar7].challenge.m_functionID != param_2->m_functionID) {
+        if (this->m_pendingChallenges[iVar7].challenge.m_functionID != challenge->m_functionID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\challengeresponsehsm_default.cpp"
                              ,0x3ab,ASSERT_TYPE_ASSERT,
@@ -1323,10 +1331,10 @@ LAB_140b71caa:
   this->m_pendingChallenges[iVar7].receivedTime = iVar3;
   this->m_pendingChallenges[iVar7].processingStartTime = iVar3 + -1;
   this->m_pendingChallenges[iVar7].cumulativeProcessingTime = 0;
-  this->m_pendingChallenges[iVar7].challenge.m_functionID = param_2->m_functionID;
-  this->m_pendingChallenges[iVar7].challenge.m_challengeID = param_2->m_challengeID;
+  this->m_pendingChallenges[iVar7].challenge.m_functionID = challenge->m_functionID;
+  this->m_pendingChallenges[iVar7].challenge.m_challengeID = challenge->m_challengeID;
   bdArray<bdAntiCheatChallengeParam>::operator=
-            (&this->m_pendingChallenges[iVar7].challenge.m_parameters,&param_2->m_parameters);
+            (&this->m_pendingChallenges[iVar7].challenge.m_parameters,&challenge->m_parameters);
   return;
 }
 

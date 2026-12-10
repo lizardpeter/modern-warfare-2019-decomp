@@ -69,7 +69,7 @@ Image_SetupParams::FromImage(Image_SetupParams *__return_storage_ptr__,GfxImage 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<GfxImage_const_*>(GfxImage **param_1)
+void __cdecl UNUSED_VAR<GfxImage_const_*>(GfxImage **__formal)
 
 {
   return;
@@ -83,26 +83,26 @@ void __cdecl UNUSED_VAR<GfxImage_const_*>(GfxImage **param_1)
 
 XG_TILE_MODE __cdecl
 Image_ComputeTileMode_XB3
-          (MapType param_1,XG_FORMAT param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uint param_7)
+          (MapType mapType,XG_FORMAT format,uint width,uint height,uint depth,uint numElements,
+          uint bindFlags)
 
 {
   XG_TILE_MODE XVar1;
   XG_RESOURCE_DIMENSION XVar2;
   
   XVar2 = XG_RESOURCE_DIMENSION_TEXTURE2D;
-  switch(param_1) {
+  switch(mapType) {
   case MAPTYPE_2D:
   case MAPTYPE_CUBE:
   case MAPTYPE_ARRAY:
   case MAPTYPE_CUBE_ARRAY:
-    if (param_1 == MAPTYPE_CUBE) {
-      param_5 = 6;
+    if (mapType == MAPTYPE_CUBE) {
+      depth = 6;
     }
     else {
-      param_5 = param_6;
-      if ((param_1 != MAPTYPE_ARRAY) && (param_5 = 1, param_1 == MAPTYPE_CUBE_ARRAY)) {
-        param_5 = param_6 * 6;
+      depth = numElements;
+      if ((mapType != MAPTYPE_ARRAY) && (depth = 1, mapType == MAPTYPE_CUBE_ARRAY)) {
+        depth = numElements * 6;
       }
     }
     break;
@@ -111,14 +111,14 @@ Image_ComputeTileMode_XB3
     break;
   case MAPTYPE_1D:
     XVar2 = XG_RESOURCE_DIMENSION_TEXTURE1D;
-    param_5 = 1;
+    depth = 1;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",0x74
                        ,ASSERT_TYPE_ASSERT,"","unreachable code");
   }
-  XVar1 = XGComputeOptimalTileMode(XVar2,param_2,param_3,param_4,param_5,1,param_7,0);
+  XVar1 = XGComputeOptimalTileMode(XVar2,format,width,height,depth,1,bindFlags,0);
   return XVar1;
 }
 
@@ -130,28 +130,28 @@ Image_ComputeTileMode_XB3
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 /* WARNING: Enum "MapType": Some values do not have unique names */
 
-XG_TILE_MODE __cdecl Image_ComputeTileModeWithFlags_XB3(Image_SetupParams *param_1)
+XG_TILE_MODE __cdecl Image_ComputeTileModeWithFlags_XB3(Image_SetupParams *params)
 
 {
   GfxImageFlags GVar1;
   uint uVar2;
   MapType MVar3;
-  XG_FORMAT XVar4;
-  XG_TILE_MODE XVar5;
-  uint uVar6;
-  XG_RESOURCE_DIMENSION XVar7;
+  XG_FORMAT format;
+  XG_TILE_MODE XVar4;
+  uint uVar5;
+  XG_RESOURCE_DIMENSION XVar6;
   
-  if ((param_1->flags & (IMG_CREATE_FLAG_STAGING|IMG_CREATE_FLAG_CPU_WRITE|IMG_CREATE_FLAG_UNTILED))
+  if ((params->flags & (IMG_CREATE_FLAG_STAGING|IMG_CREATE_FLAG_CPU_WRITE|IMG_CREATE_FLAG_UNTILED))
       == IMG_DISK_FLAG_MAPTYPE_2D) {
-    MVar3 = Image_GetMapTypeFromImageFlags(param_1->flags);
-    GVar1 = param_1->flags;
-    XVar4 = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
+    MVar3 = Image_GetMapTypeFromImageFlags(params->flags);
+    GVar1 = params->flags;
+    format = R_D3D_GetDXGIFormatForPixelFormat(params->format);
     if ((int)GVar1 < 0) {
-      XVar4 = R_D3D_MakeTypelessFormat(XVar4);
+      format = R_D3D_MakeTypelessFormat(format);
     }
-    XVar7 = XG_RESOURCE_DIMENSION_TEXTURE2D;
-    uVar2 = (param_1->flags & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
-    if ((param_1->flags & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) {
+    XVar6 = XG_RESOURCE_DIMENSION_TEXTURE2D;
+    uVar2 = (params->flags & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
+    if ((params->flags & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) {
       uVar2 = 0;
     }
     switch(MVar3) {
@@ -160,31 +160,31 @@ XG_TILE_MODE __cdecl Image_ComputeTileModeWithFlags_XB3(Image_SetupParams *param
     case MAPTYPE_ARRAY:
     case MAPTYPE_CUBE_ARRAY:
       if (MVar3 == MAPTYPE_CUBE) {
-        uVar6 = 6;
+        uVar5 = 6;
       }
       else {
-        uVar6 = param_1->numElements;
+        uVar5 = params->numElements;
         if ((MVar3 != MAPTYPE_ARRAY) &&
-           (XVar7 = XG_RESOURCE_DIMENSION_TEXTURE2D, uVar6 = 1, MVar3 == MAPTYPE_CUBE_ARRAY)) {
-          uVar6 = param_1->numElements * 6;
+           (XVar6 = XG_RESOURCE_DIMENSION_TEXTURE2D, uVar5 = 1, MVar3 == MAPTYPE_CUBE_ARRAY)) {
+          uVar5 = params->numElements * 6;
         }
       }
       break;
     case MAPTYPE_3D:
-      XVar7 = XG_RESOURCE_DIMENSION_TEXTURE3D;
-      uVar6 = param_1->depth;
+      XVar6 = XG_RESOURCE_DIMENSION_TEXTURE3D;
+      uVar5 = params->depth;
       break;
     case MAPTYPE_1D:
-      XVar7 = XG_RESOURCE_DIMENSION_TEXTURE1D;
-      uVar6 = 1;
+      XVar6 = XG_RESOURCE_DIMENSION_TEXTURE1D;
+      uVar5 = 1;
       break;
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x74,ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    XVar5 = XGComputeOptimalTileMode(XVar7,XVar4,param_1->width,param_1->height,uVar6,1,uVar2,0);
-    return XVar5;
+    XVar4 = XGComputeOptimalTileMode(XVar6,format,params->width,params->height,uVar5,1,uVar2,0);
+    return XVar4;
   }
   return XG_TILE_MODE_LINEAR;
 }
@@ -202,9 +202,9 @@ Image_GetTexture1DDesc_XB3(XG_TEXTURE1D_DESC *__return_storage_ptr__,Image_Setup
 {
   GfxImageFlags GVar1;
   uint uVar2;
-  XG_FORMAT XVar3;
-  XG_TILE_MODE XVar4;
-  uint uVar5;
+  XG_FORMAT format;
+  XG_TILE_MODE XVar3;
+  uint uVar4;
   
   if ((param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D)) !=
       IMG_DISK_FLAG_MAPTYPE_1D) {
@@ -242,9 +242,9 @@ Image_GetTexture1DDesc_XB3(XG_TEXTURE1D_DESC *__return_storage_ptr__,Image_Setup
       if (((param_1->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
          (param_1->maxLevelCount != 1)) {
         uVar2 = Image_CountMipmaps(param_1->width,param_1->height,param_1->depth);
-        uVar5 = param_1->maxLevelCount;
-        if ((uVar5 != 0) && (uVar5 < uVar2)) {
-          uVar2 = uVar5;
+        uVar4 = param_1->maxLevelCount;
+        if ((uVar4 != 0) && (uVar4 < uVar2)) {
+          uVar2 = uVar4;
         }
       }
       else {
@@ -253,31 +253,31 @@ Image_GetTexture1DDesc_XB3(XG_TEXTURE1D_DESC *__return_storage_ptr__,Image_Setup
       __return_storage_ptr__->MipLevels = uVar2;
       __return_storage_ptr__->ArraySize = 1;
       GVar1 = param_1->flags;
-      XVar3 = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
+      format = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
       if ((int)GVar1 < 0) {
-        XVar3 = R_D3D_MakeTypelessFormat(XVar3);
+        format = R_D3D_MakeTypelessFormat(format);
       }
-      __return_storage_ptr__->Format = XVar3;
+      __return_storage_ptr__->Format = format;
       GVar1 = param_1->flags;
       __return_storage_ptr__->Usage =
            -(uint)((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) & XG_USAGE_STAGING
       ;
-      uVar5 = 0;
+      uVar4 = 0;
       uVar2 = (GVar1 & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
       if ((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) {
-        uVar2 = uVar5;
+        uVar2 = uVar4;
       }
       __return_storage_ptr__->BindFlags = uVar2;
       __return_storage_ptr__->CPUAccessFlags = 0;
       if ((GVar1 >> 0xb & 1) != 0) {
-        uVar5 = 0x20000;
+        uVar4 = 0x20000;
         __return_storage_ptr__->CPUAccessFlags = 0x20000;
       }
       if ((GVar1 >> 0xc & 1) != 0) {
-        __return_storage_ptr__->CPUAccessFlags = uVar5 | 0x10000;
+        __return_storage_ptr__->CPUAccessFlags = uVar4 | 0x10000;
       }
-      XVar4 = Image_ComputeTileModeWithFlags_XB3(param_1);
-      __return_storage_ptr__->TileMode = XVar4;
+      XVar3 = Image_ComputeTileModeWithFlags_XB3(param_1);
+      __return_storage_ptr__->TileMode = XVar3;
       return __return_storage_ptr__;
     }
                     /* WARNING: Subroutine does not return */
@@ -304,9 +304,9 @@ Image_GetTexture2DDesc_XB3(XG_TEXTURE2D_DESC *__return_storage_ptr__,Image_Setup
   GfxImageFlags GVar1;
   MapType MVar2;
   uint uVar3;
-  XG_FORMAT XVar4;
-  uint uVar5;
-  XG_TILE_MODE XVar6;
+  XG_FORMAT format;
+  uint uVar4;
+  XG_TILE_MODE XVar5;
   
   MVar2 = Image_GetMapTypeFromImageFlags(param_1->flags);
   if ((MVar2 & ~MAPTYPE_CUBE_ARRAY) != MAPTYPE_2D) {
@@ -347,9 +347,9 @@ Image_GetTexture2DDesc_XB3(XG_TEXTURE2D_DESC *__return_storage_ptr__,Image_Setup
       if (((param_1->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
          (param_1->maxLevelCount != 1)) {
         uVar3 = Image_CountMipmaps(param_1->width,param_1->height,param_1->depth);
-        uVar5 = param_1->maxLevelCount;
-        if ((uVar5 != 0) && (uVar5 < uVar3)) {
-          uVar3 = uVar5;
+        uVar4 = param_1->maxLevelCount;
+        if ((uVar4 != 0) && (uVar4 < uVar3)) {
+          uVar3 = uVar4;
         }
       }
       else {
@@ -373,25 +373,25 @@ Image_GetTexture2DDesc_XB3(XG_TEXTURE2D_DESC *__return_storage_ptr__,Image_Setup
       (__return_storage_ptr__->SampleDesc).Count = 1;
       (__return_storage_ptr__->SampleDesc).Quality = 0;
       GVar1 = param_1->flags;
-      XVar4 = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
+      format = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
       if ((int)GVar1 < 0) {
-        XVar4 = R_D3D_MakeTypelessFormat(XVar4);
+        format = R_D3D_MakeTypelessFormat(format);
       }
-      __return_storage_ptr__->Format = XVar4;
-      uVar5 = 4;
+      __return_storage_ptr__->Format = format;
+      uVar4 = 4;
       if ((MVar2 - MAPTYPE_CUBE & 0xfb) != 0) {
-        uVar5 = 0;
+        uVar4 = 0;
       }
-      __return_storage_ptr__->MiscFlags = __return_storage_ptr__->MiscFlags | uVar5;
+      __return_storage_ptr__->MiscFlags = __return_storage_ptr__->MiscFlags | uVar4;
       GVar1 = param_1->flags;
-      uVar5 = (GVar1 & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
+      uVar4 = (GVar1 & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
       __return_storage_ptr__->Usage =
            -(uint)((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) & XG_USAGE_STAGING
       ;
       if ((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) {
-        uVar5 = 0;
+        uVar4 = 0;
       }
-      __return_storage_ptr__->BindFlags = uVar5;
+      __return_storage_ptr__->BindFlags = uVar4;
       __return_storage_ptr__->CPUAccessFlags = 0;
       if ((GVar1 >> 0xb & 1) != 0) {
         uVar3 = 0x20000;
@@ -400,8 +400,8 @@ Image_GetTexture2DDesc_XB3(XG_TEXTURE2D_DESC *__return_storage_ptr__,Image_Setup
       if ((GVar1 >> 0xc & 1) != 0) {
         __return_storage_ptr__->CPUAccessFlags = uVar3 | 0x10000;
       }
-      XVar6 = Image_ComputeTileModeWithFlags_XB3(param_1);
-      __return_storage_ptr__->TileMode = XVar6;
+      XVar5 = Image_ComputeTileModeWithFlags_XB3(param_1);
+      __return_storage_ptr__->TileMode = XVar5;
       return __return_storage_ptr__;
     }
                     /* WARNING: Subroutine does not return */
@@ -426,9 +426,9 @@ Image_GetTexture3DDesc_XB3(XG_TEXTURE3D_DESC *__return_storage_ptr__,Image_Setup
 {
   GfxImageFlags GVar1;
   uint uVar2;
-  XG_FORMAT XVar3;
-  XG_TILE_MODE XVar4;
-  uint uVar5;
+  XG_FORMAT format;
+  XG_TILE_MODE XVar3;
+  uint uVar4;
   
   if ((param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D)) !=
       IMG_DISK_FLAG_MAPTYPE_3D) {
@@ -469,9 +469,9 @@ Image_GetTexture3DDesc_XB3(XG_TEXTURE3D_DESC *__return_storage_ptr__,Image_Setup
       if (((param_1->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
          (param_1->maxLevelCount != 1)) {
         uVar2 = Image_CountMipmaps(param_1->width,param_1->height,param_1->depth);
-        uVar5 = param_1->maxLevelCount;
-        if ((uVar5 != 0) && (uVar5 < uVar2)) {
-          uVar2 = uVar5;
+        uVar4 = param_1->maxLevelCount;
+        if ((uVar4 != 0) && (uVar4 < uVar2)) {
+          uVar2 = uVar4;
         }
       }
       else {
@@ -479,31 +479,31 @@ Image_GetTexture3DDesc_XB3(XG_TEXTURE3D_DESC *__return_storage_ptr__,Image_Setup
       }
       __return_storage_ptr__->MipLevels = uVar2;
       GVar1 = param_1->flags;
-      XVar3 = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
+      format = R_D3D_GetDXGIFormatForPixelFormat(param_1->format);
       if ((int)GVar1 < 0) {
-        XVar3 = R_D3D_MakeTypelessFormat(XVar3);
+        format = R_D3D_MakeTypelessFormat(format);
       }
-      __return_storage_ptr__->Format = XVar3;
+      __return_storage_ptr__->Format = format;
       GVar1 = param_1->flags;
       __return_storage_ptr__->Usage =
            -(uint)((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) & XG_USAGE_STAGING
       ;
-      uVar5 = 0;
+      uVar4 = 0;
       uVar2 = (GVar1 & IMG_CREATE_FLAG_RW_VIEW | IMG_DISK_FLAG_PREMUL_ALPHA) >> 0x10;
       if ((GVar1 & IMG_CREATE_FLAG_STAGING) != IMG_DISK_FLAG_MAPTYPE_2D) {
-        uVar2 = uVar5;
+        uVar2 = uVar4;
       }
       __return_storage_ptr__->BindFlags = uVar2;
       __return_storage_ptr__->CPUAccessFlags = 0;
       if ((GVar1 >> 0xb & 1) != 0) {
-        uVar5 = 0x20000;
+        uVar4 = 0x20000;
         __return_storage_ptr__->CPUAccessFlags = 0x20000;
       }
       if ((GVar1 >> 0xc & 1) != 0) {
-        __return_storage_ptr__->CPUAccessFlags = uVar5 | 0x10000;
+        __return_storage_ptr__->CPUAccessFlags = uVar4 | 0x10000;
       }
-      XVar4 = Image_ComputeTileModeWithFlags_XB3(param_1);
-      __return_storage_ptr__->TileMode = XVar4;
+      XVar3 = Image_ComputeTileModeWithFlags_XB3(param_1);
+      __return_storage_ptr__->TileMode = XVar3;
       return __return_storage_ptr__;
     }
                     /* WARNING: Subroutine does not return */
@@ -524,7 +524,7 @@ Image_GetTexture3DDesc_XB3(XG_TEXTURE3D_DESC *__return_storage_ptr__,Image_Setup
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl Image_GetTextureLayout_XB3(Image_SetupParams *param_1,XG_RESOURCE_LAYOUT *param_2)
+void __cdecl Image_GetTextureLayout_XB3(Image_SetupParams *params,XG_RESOURCE_LAYOUT *layout)
 
 {
   uint uVar1;
@@ -535,23 +535,23 @@ void __cdecl Image_GetTextureLayout_XB3(Image_SetupParams *param_1,XG_RESOURCE_L
   XG_TEXTURE2D_DESC *pXVar6;
   int iVar7;
   uint uVar8;
-  char *pcVar9;
-  int iVar10;
+  char *error;
+  int iVar9;
   undefined1 auStackY_108 [32];
   XG_TEXTURE2D_DESC local_b8;
   XG_TEXTURE2D_DESC local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (XG_RESOURCE_LAYOUT *)0x0) {
+  if (layout == (XG_RESOURCE_LAYOUT *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",0xd9
                        ,ASSERT_TYPE_ASSERT,"(layout)","%s");
   }
-  GVar2 = param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
+  GVar2 = params->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
   if (GVar2 < (IMG_DISK_FLAG_MAPTYPE_1D|IMG_DISK_FLAG_NOPICMIP)) {
     if (GVar2 == IMG_DISK_FLAG_MAPTYPE_1D) {
-      pXVar5 = Image_GetTexture1DDesc_XB3((XG_TEXTURE1D_DESC *)&local_b8,param_1);
+      pXVar5 = Image_GetTexture1DDesc_XB3((XG_TEXTURE1D_DESC *)&local_b8,params);
       local_78.Width = pXVar5->Width;
       local_78.Height = pXVar5->MipLevels;
       local_78.MipLevels = pXVar5->ArraySize;
@@ -564,18 +564,18 @@ void __cdecl Image_GetTextureLayout_XB3(Image_SetupParams *param_1,XG_RESOURCE_L
       local_78.CPUAccessFlags = pXVar5->ESRAMUsageBytes;
       local_78.MiscFlags = pXVar5->TileMode;
       local_78.ESRAMOffsetBytes = pXVar5->Pitch;
-      lVar3 = XGComputeTexture1DLayout((XG_TEXTURE1D_DESC *)&local_78,param_2);
+      lVar3 = XGComputeTexture1DLayout((XG_TEXTURE1D_DESC *)&local_78,layout);
       if (-1 < lVar3) goto LAB_1422ca3c2;
       R_ErrorDescription(lVar3);
-      pcVar9 = 
+      error = 
       "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp (%i) XGComputeTexture1DLayout( &desc, layout ) failed: %s\n"
       ;
     }
     else {
-      if ((param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_3D)) ==
+      if ((params->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_3D)) ==
           IMG_DISK_FLAG_MAPTYPE_2D) goto LAB_1422ca359;
       if (GVar2 != IMG_DISK_FLAG_MAPTYPE_3D) goto LAB_1422ca32c;
-      pXVar4 = Image_GetTexture3DDesc_XB3((XG_TEXTURE3D_DESC *)&local_78,param_1);
+      pXVar4 = Image_GetTexture3DDesc_XB3((XG_TEXTURE3D_DESC *)&local_78,params);
       local_b8.Width = pXVar4->Width;
       local_b8.Height = pXVar4->Height;
       local_b8.MipLevels = pXVar4->Depth;
@@ -589,10 +589,10 @@ void __cdecl Image_GetTextureLayout_XB3(Image_SetupParams *param_1,XG_RESOURCE_L
       local_b8.MiscFlags = pXVar4->ESRAMUsageBytes;
       local_b8.ESRAMOffsetBytes = pXVar4->TileMode;
       local_b8.ESRAMUsageBytes = pXVar4->Pitch;
-      lVar3 = XGComputeTexture3DLayout((XG_TEXTURE3D_DESC *)&local_b8,param_2);
+      lVar3 = XGComputeTexture3DLayout((XG_TEXTURE3D_DESC *)&local_b8,layout);
       if (-1 < lVar3) goto LAB_1422ca3c2;
       R_ErrorDescription(lVar3);
-      pcVar9 = 
+      error = 
       "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp (%i) XGComputeTexture3DLayout( &desc, layout ) failed: %s\n"
       ;
     }
@@ -605,7 +605,7 @@ LAB_1422ca32c:
                          0xf6,ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
     }
 LAB_1422ca359:
-    pXVar6 = Image_GetTexture2DDesc_XB3(&local_78,param_1);
+    pXVar6 = Image_GetTexture2DDesc_XB3(&local_78,params);
     local_b8.Width = pXVar6->Width;
     local_b8.Height = pXVar6->Height;
     local_b8.MipLevels = pXVar6->MipLevels;
@@ -620,45 +620,45 @@ LAB_1422ca359:
     local_b8.ESRAMUsageBytes = pXVar6->ESRAMUsageBytes;
     local_b8.TileMode = pXVar6->TileMode;
     local_b8.Pitch = pXVar6->Pitch;
-    lVar3 = XGComputeTexture2DLayout(&local_b8,param_2);
+    lVar3 = XGComputeTexture2DLayout(&local_b8,layout);
     if (-1 < lVar3) goto LAB_1422ca3c2;
     R_ErrorDescription(lVar3);
-    pcVar9 = 
+    error = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp (%i) XGComputeTexture2DLayout( &desc, layout ) failed: %s\n"
     ;
   }
-  Sys_Error((ObfuscateErrorText)pcVar9);
+  Sys_Error((ObfuscateErrorText)error);
 LAB_1422ca3c2:
-  if (param_2->Planes != 1) {
+  if (layout->Planes != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",0xf9
                        ,ASSERT_TYPE_ASSERT,"(layout->Planes == 1)","%s");
   }
-  if (param_2->Plane[0].MipLayout[0].TileMode != XG_TILE_MODE_INVALID) {
-    if (param_2->BaseAlignmentBytes != 0x100) {
+  if (layout->Plane[0].MipLayout[0].TileMode != XG_TILE_MODE_INVALID) {
+    if (layout->BaseAlignmentBytes != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0xfb,ASSERT_TYPE_ASSERT,
                          "( layout->BaseAlignmentBytes ) == ( R_IMAGE_ALIGNMENT )",
                          "%s == %s\n\t%llu, %llu");
     }
-    if (((param_1->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
-       (param_1->maxLevelCount != 1)) {
-      iVar7 = param_1->height;
-      if (param_1->height < param_1->width) {
-        iVar7 = param_1->width;
+    if (((params->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
+       (params->maxLevelCount != 1)) {
+      iVar7 = params->height;
+      if (params->height < params->width) {
+        iVar7 = params->width;
       }
-      iVar10 = param_1->depth;
-      if (param_1->depth < iVar7) {
-        iVar10 = iVar7;
+      iVar9 = params->depth;
+      if (params->depth < iVar7) {
+        iVar9 = iVar7;
       }
-      if (iVar10 == 0) {
+      if (iVar9 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                            ASSERT_TYPE_ASSERT,"(value > 0)","%s");
       }
-      uVar8 = 0x20 - LZCOUNT(iVar10);
-      uVar1 = param_1->maxLevelCount;
+      uVar8 = 0x20 - LZCOUNT(iVar9);
+      uVar1 = params->maxLevelCount;
       if ((uVar1 != 0) && (uVar1 < uVar8)) {
         uVar8 = uVar1;
       }
@@ -666,20 +666,20 @@ LAB_1422ca3c2:
     else {
       uVar8 = 1;
     }
-    if (param_2->MipLevels == uVar8) {
+    if (layout->MipLevels == uVar8) {
       return;
     }
-    if (((param_1->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
-       (param_1->maxLevelCount != 1)) {
-      iVar7 = param_1->height;
-      if (param_1->height < param_1->width) {
-        iVar7 = param_1->width;
+    if (((params->flags & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
+       (params->maxLevelCount != 1)) {
+      iVar7 = params->height;
+      if (params->height < params->width) {
+        iVar7 = params->width;
       }
-      iVar10 = param_1->depth;
-      if (param_1->depth < iVar7) {
-        iVar10 = iVar7;
+      iVar9 = params->depth;
+      if (params->depth < iVar7) {
+        iVar9 = iVar7;
       }
-      if (iVar10 == 0) {
+      if (iVar9 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                            ASSERT_TYPE_ASSERT,"(value > 0)","%s");
@@ -706,7 +706,7 @@ LAB_1422ca3c2:
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-uint __cdecl Image_GetCardMemoryAmount(Image_SetupParams *param_1)
+uint __cdecl Image_GetCardMemoryAmount(Image_SetupParams *params)
 
 {
   uint uVar1;
@@ -717,8 +717,8 @@ uint __cdecl Image_GetCardMemoryAmount(Image_SetupParams *param_1)
   
   uStack_10 = 0x1422c974c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_17a8;
-  if (param_1->customLayout == (XG_RESOURCE_LAYOUT *)0x0) {
-    Image_GetTextureLayout_XB3(param_1,&local_1758);
+  if (params->customLayout == (XG_RESOURCE_LAYOUT *)0x0) {
+    Image_GetTextureLayout_XB3(params,&local_1758);
     if (local_1758.BaseAlignmentBytes != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
@@ -728,14 +728,14 @@ uint __cdecl Image_GetCardMemoryAmount(Image_SetupParams *param_1)
     }
   }
   else {
-    if (param_1->customLayout->BaseAlignmentBytes != 0x100) {
+    if (params->customLayout->BaseAlignmentBytes != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x134,ASSERT_TYPE_ASSERT,
                          "( params.customLayout->BaseAlignmentBytes ) == ( R_IMAGE_ALIGNMENT )",
                          "%s == %s\n\t%u, %u");
     }
-    local_1758.SizeBytes = param_1->customLayout->SizeBytes;
+    local_1758.SizeBytes = params->customLayout->SizeBytes;
   }
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>(local_1758.SizeBytes);
   return uVar1;
@@ -744,43 +744,43 @@ uint __cdecl Image_GetCardMemoryAmount(Image_SetupParams *param_1)
 
 // 1422CAFB0  Image_SourceBytesPerRow  (gfx_d3d/r_image_load_common.cpp:337)
 
-uint __cdecl Image_SourceBytesPerRow(GfxPixelFormat param_1,int param_2)
+uint __cdecl Image_SourceBytesPerRow(GfxPixelFormat format,int width)
 
 {
   uint uVar1;
   
-  if (param_1 - GFX_PF_BC1 < 0xd) {
-    uVar1 = PixelFormat_GetBytesPerBlock(param_1);
-    return uVar1 * (param_2 + 3 >> 2);
+  if (format - GFX_PF_BC1 < 0xd) {
+    uVar1 = PixelFormat_GetBytesPerBlock(format);
+    return uVar1 * (width + 3 >> 2);
   }
-  uVar1 = PixelFormat_GetBytesPerPixel(param_1);
-  return uVar1 * param_2;
+  uVar1 = PixelFormat_GetBytesPerPixel(format);
+  return uVar1 * width;
 }
 
 
 // 1422CAFF0  Image_SourceBytesPerSlice  (gfx_d3d/r_image_load_common.cpp:352)
 
-uint __cdecl Image_SourceBytesPerSlice(GfxPixelFormat param_1,int param_2,int param_3)
+uint __cdecl Image_SourceBytesPerSlice(GfxPixelFormat format,int width,int height)
 
 {
   uint uVar1;
   
-  if (param_1 - GFX_PF_BC1 < 0xd) {
-    uVar1 = PixelFormat_GetBytesPerBlock(param_1);
-    return uVar1 * (param_2 + 3 >> 2) * (param_3 + 3 >> 2);
+  if (format - GFX_PF_BC1 < 0xd) {
+    uVar1 = PixelFormat_GetBytesPerBlock(format);
+    return uVar1 * (width + 3 >> 2) * (height + 3 >> 2);
   }
-  uVar1 = PixelFormat_GetBytesPerPixel(param_1);
-  return uVar1 * param_2 * param_3;
+  uVar1 = PixelFormat_GetBytesPerPixel(format);
+  return uVar1 * width * height;
 }
 
 
 // 1422C8E60  truncate_store<unsigned_short,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:404)
 
-void __cdecl truncate_store<unsigned_short,int>(ushort *param_1,int param_2)
+void __cdecl truncate_store<unsigned_short,int>(ushort *outValue,int inValue)
 
 {
-  if ((-1 < param_2) && ((uint)param_2 < 0x10000)) {
-    *param_1 = (ushort)param_2;
+  if ((-1 < inValue) && ((uint)inValue < 0x10000)) {
+    *outValue = (ushort)inValue;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -791,31 +791,31 @@ void __cdecl truncate_store<unsigned_short,int>(ushort *param_1,int param_2)
 
 // 1422C8F20  FlushGpuCacheRange  (gfx_d3d/r_device_d3d12.h:418)
 
-void __cdecl FlushGpuCacheRange(GfxDevice *param_1,uint param_2,void *param_3,ulong64 param_4)
+void __cdecl FlushGpuCacheRange(GfxDevice *device,uint flags,void *baseAddress,ulong64 sizeInBytes)
 
 {
   bool bVar1;
   
-  bVar1 = R_IsLockedIfGfxImmediateContext(param_1);
+  bVar1 = R_IsLockedIfGfxImmediateContext(device);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (baseAddress == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1a4,
                        ASSERT_TYPE_ASSERT,"(baseAddress != ((D3D12_GPU_VIRTUAL_ADDRESS)0))","%s");
   }
-  if (param_4 == 0) {
+  if (sizeInBytes == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1a5,
                        ASSERT_TYPE_ASSERT,"(sizeInBytes)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001422c9024. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1 + 0x218))
-            (param_1,param_2,param_3,param_4 + 0xff & 0xffffffffffffff00);
+  (**(code **)(*(longlong *)device + 0x218))
+            (device,flags,baseAddress,sizeInBytes + 0xff & 0xffffffffffffff00);
   return;
 }
 
@@ -834,17 +834,17 @@ void __cdecl FlushGpuCacheRange(GfxDevice *param_1,uint param_2,void *param_3,ul
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl Image_Upload1D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *param_3)
+void __cdecl Image_Upload1D_CopyData_XB3(GfxImage *image,uint mipLevel,uchar *src)
 
 {
   GfxPixelFormat GVar1;
   uchar *puVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
-  long lVar5;
-  int iVar6;
-  Image_SetupParams *pIVar7;
-  XG_TEXTURE1D_DESC *pXVar8;
+  ulong64 sizeInBytes;
+  long hr;
+  int hr_00;
+  Image_SetupParams *pIVar4;
+  XG_TEXTURE1D_DESC *pXVar5;
   undefined1 auStackY_18b8 [32];
   XGTextureAddressComputer *local_1878;
   Image_SetupParams local_1870;
@@ -858,71 +858,71 @@ void __cdecl Image_Upload1D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_18b8;
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x22f,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x230,ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  puVar2 = (param_1->pixels).residentData;
+  puVar2 = (image->pixels).residentData;
   if (puVar2 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x237,ASSERT_TYPE_ASSERT,"(pixels)","%s");
   }
-  pIVar7 = Image_SetupParams::FromImage(&local_1800,param_1);
-  local_1870.width = pIVar7->width;
-  local_1870.height = pIVar7->height;
-  local_1870.depth = pIVar7->depth;
-  local_1870.numElements = pIVar7->numElements;
-  local_1870.maxLevelCount = pIVar7->maxLevelCount;
-  local_1870.flags = pIVar7->flags;
-  local_1870.format = pIVar7->format;
-  local_1870._28_4_ = *(undefined4 *)&pIVar7->field_0x1c;
-  local_1870.customAllocFunc = pIVar7->customAllocFunc;
-  local_1870.customAllocUserData = pIVar7->customAllocUserData;
-  local_1870.customLayout = pIVar7->customLayout;
-  local_1870.textureLayoutOverride = pIVar7->textureLayoutOverride;
-  local_1870._60_4_ = *(undefined4 *)&pIVar7->field_0x3c;
-  pXVar8 = Image_GetTexture1DDesc_XB3(&local_1830,&local_1870);
-  GVar1 = param_1->format;
-  local_17c0.Width = pXVar8->Width;
-  local_17c0.MipLevels = pXVar8->MipLevels;
-  local_17c0.ArraySize = pXVar8->ArraySize;
-  local_17c0.Format = pXVar8->Format;
-  local_17c0.Usage = pXVar8->Usage;
-  local_17c0.BindFlags = pXVar8->BindFlags;
-  local_17c0.CPUAccessFlags = pXVar8->CPUAccessFlags;
-  local_17c0.MiscFlags = pXVar8->MiscFlags;
-  local_17c0.ESRAMOffsetBytes = pXVar8->ESRAMOffsetBytes;
-  local_17c0.ESRAMUsageBytes = pXVar8->ESRAMUsageBytes;
-  local_17c0.TileMode = pXVar8->TileMode;
-  local_17c0.Pitch = pXVar8->Pitch;
+  pIVar4 = Image_SetupParams::FromImage(&local_1800,image);
+  local_1870.width = pIVar4->width;
+  local_1870.height = pIVar4->height;
+  local_1870.depth = pIVar4->depth;
+  local_1870.numElements = pIVar4->numElements;
+  local_1870.maxLevelCount = pIVar4->maxLevelCount;
+  local_1870.flags = pIVar4->flags;
+  local_1870.format = pIVar4->format;
+  local_1870._28_4_ = *(undefined4 *)&pIVar4->field_0x1c;
+  local_1870.customAllocFunc = pIVar4->customAllocFunc;
+  local_1870.customAllocUserData = pIVar4->customAllocUserData;
+  local_1870.customLayout = pIVar4->customLayout;
+  local_1870.textureLayoutOverride = pIVar4->textureLayoutOverride;
+  local_1870._60_4_ = *(undefined4 *)&pIVar4->field_0x3c;
+  pXVar5 = Image_GetTexture1DDesc_XB3(&local_1830,&local_1870);
+  GVar1 = image->format;
+  local_17c0.Width = pXVar5->Width;
+  local_17c0.MipLevels = pXVar5->MipLevels;
+  local_17c0.ArraySize = pXVar5->ArraySize;
+  local_17c0.Format = pXVar5->Format;
+  local_17c0.Usage = pXVar5->Usage;
+  local_17c0.BindFlags = pXVar5->BindFlags;
+  local_17c0.CPUAccessFlags = pXVar5->CPUAccessFlags;
+  local_17c0.MiscFlags = pXVar5->MiscFlags;
+  local_17c0.ESRAMOffsetBytes = pXVar5->ESRAMOffsetBytes;
+  local_17c0.ESRAMUsageBytes = pXVar5->ESRAMUsageBytes;
+  local_17c0.TileMode = pXVar5->TileMode;
+  local_17c0.Pitch = pXVar5->Pitch;
   if (GVar1 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar1);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar1);
   }
-  GVar1 = param_1->format;
+  GVar1 = image->format;
   if (GVar1 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar1);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar1);
   }
-  lVar5 = XGCreateTexture1DComputer(&local_17c0,&local_1878);
-  if (lVar5 < 0) {
-    R_ErrorDescription(lVar5);
+  hr = XGCreateTexture1DComputer(&local_17c0,&local_1878);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x144401ea0);
   }
-  iVar6 = (**(code **)((longlong)*local_1878 + 0x40))(local_1878,puVar2,0,param_2);
-  if (iVar6 < 0) {
-    R_ErrorDescription(iVar6);
+  hr_00 = (**(code **)((longlong)*local_1878 + 0x40))(local_1878,puVar2,0,mipLevel);
+  if (hr_00 < 0) {
+    R_ErrorDescription(hr_00);
     Sys_Error((ObfuscateErrorText)0x144401f40);
   }
   (**(code **)((longlong)*local_1878 + 0x10))(local_1878,local_1788);
@@ -931,15 +931,15 @@ void __cdecl Image_Upload1D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x244,ASSERT_TYPE_ASSERT,"(layout.Planes == 1)","%s");
   }
-  if (local_1778 <= param_2) {
+  if (local_1778 <= mipLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x245,ASSERT_TYPE_ASSERT,"(mipLevel < layout.MipLevels)","%s");
   }
-  uVar3 = auStack_1748[(ulonglong)param_2 * 0xc + 1];
-  uVar4 = auStack_1748[(ulonglong)param_2 * 0xc];
+  uVar3 = auStack_1748[(ulonglong)mipLevel * 0xc + 1];
+  sizeInBytes = auStack_1748[(ulonglong)mipLevel * 0xc];
   R_LockGfxImmediateContext();
-  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar2 + uVar3,uVar4);
+  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar2 + uVar3,sizeInBytes);
   R_UnlockGfxImmediateContext();
   (**(code **)((longlong)*local_1878 + 8))();
   return;
@@ -960,19 +960,19 @@ void __cdecl Image_Upload1D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl Image_Upload2D_CopyData_XB3(GfxImage *param_1,uint param_2,uint param_3,uchar *param_4)
+void __cdecl Image_Upload2D_CopyData_XB3(GfxImage *image,uint arrayElement,uint mipLevel,uchar *src)
 
 {
   byte bVar1;
   GfxPixelFormat GVar2;
   uchar *puVar3;
+  ulong64 sizeInBytes;
   ulong64 uVar4;
-  ulong64 uVar5;
-  long lVar6;
-  int iVar7;
-  Image_SetupParams *pIVar8;
-  XG_TEXTURE2D_DESC *pXVar9;
-  ulonglong uVar10;
+  long hr;
+  int hr_00;
+  Image_SetupParams *pIVar5;
+  XG_TEXTURE2D_DESC *pXVar6;
+  ulonglong uVar7;
   undefined1 auStackY_18f8 [32];
   XGTextureAddressComputer *local_18b0;
   uchar *local_18a8;
@@ -989,77 +989,77 @@ void __cdecl Image_Upload2D_CopyData_XB3(GfxImage *param_1,uint param_2,uint par
   
   uStack_48 = 0x1422cb467;
   local_58 = __security_cookie ^ (ulonglong)auStackY_18f8;
-  uVar10 = (ulonglong)param_3;
-  local_18a8 = param_4;
-  if (param_1 == (GfxImage *)0x0) {
+  uVar7 = (ulonglong)mipLevel;
+  local_18a8 = src;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",600,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x259,ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  puVar3 = (param_1->pixels).residentData;
+  puVar3 = (image->pixels).residentData;
   if (puVar3 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x260,ASSERT_TYPE_ASSERT,"(pixels)","%s");
   }
-  pIVar8 = Image_SetupParams::FromImage(&local_1820,param_1);
-  local_18a0.width = pIVar8->width;
-  local_18a0.height = pIVar8->height;
-  local_18a0.depth = pIVar8->depth;
-  local_18a0.numElements = pIVar8->numElements;
-  local_18a0.maxLevelCount = pIVar8->maxLevelCount;
-  local_18a0.flags = pIVar8->flags;
-  local_18a0.format = pIVar8->format;
-  local_18a0._28_4_ = *(undefined4 *)&pIVar8->field_0x1c;
-  local_18a0.customAllocFunc = pIVar8->customAllocFunc;
-  local_18a0.customAllocUserData = pIVar8->customAllocUserData;
-  local_18a0.customLayout = pIVar8->customLayout;
-  local_18a0.textureLayoutOverride = pIVar8->textureLayoutOverride;
-  local_18a0._60_4_ = *(undefined4 *)&pIVar8->field_0x3c;
-  pXVar9 = Image_GetTexture2DDesc_XB3(&local_1860,&local_18a0);
-  local_17e0.Width = pXVar9->Width;
-  local_17e0.Height = pXVar9->Height;
-  local_17e0.MipLevels = pXVar9->MipLevels;
-  local_17e0.ArraySize = pXVar9->ArraySize;
-  local_17e0.Format = pXVar9->Format;
-  local_17e0.SampleDesc.Count = (pXVar9->SampleDesc).Count;
-  local_17e0._24_8_ = *(undefined8 *)&(pXVar9->SampleDesc).Quality;
-  local_17e0.BindFlags = pXVar9->BindFlags;
-  local_17e0.CPUAccessFlags = pXVar9->CPUAccessFlags;
-  local_17e0.MiscFlags = pXVar9->MiscFlags;
-  local_17e0.ESRAMOffsetBytes = pXVar9->ESRAMOffsetBytes;
-  local_17e0.ESRAMUsageBytes = pXVar9->ESRAMUsageBytes;
-  local_17e0.TileMode = pXVar9->TileMode;
-  local_17e0.Pitch = pXVar9->Pitch;
-  GVar2 = param_1->format;
+  pIVar5 = Image_SetupParams::FromImage(&local_1820,image);
+  local_18a0.width = pIVar5->width;
+  local_18a0.height = pIVar5->height;
+  local_18a0.depth = pIVar5->depth;
+  local_18a0.numElements = pIVar5->numElements;
+  local_18a0.maxLevelCount = pIVar5->maxLevelCount;
+  local_18a0.flags = pIVar5->flags;
+  local_18a0.format = pIVar5->format;
+  local_18a0._28_4_ = *(undefined4 *)&pIVar5->field_0x1c;
+  local_18a0.customAllocFunc = pIVar5->customAllocFunc;
+  local_18a0.customAllocUserData = pIVar5->customAllocUserData;
+  local_18a0.customLayout = pIVar5->customLayout;
+  local_18a0.textureLayoutOverride = pIVar5->textureLayoutOverride;
+  local_18a0._60_4_ = *(undefined4 *)&pIVar5->field_0x3c;
+  pXVar6 = Image_GetTexture2DDesc_XB3(&local_1860,&local_18a0);
+  local_17e0.Width = pXVar6->Width;
+  local_17e0.Height = pXVar6->Height;
+  local_17e0.MipLevels = pXVar6->MipLevels;
+  local_17e0.ArraySize = pXVar6->ArraySize;
+  local_17e0.Format = pXVar6->Format;
+  local_17e0.SampleDesc.Count = (pXVar6->SampleDesc).Count;
+  local_17e0._24_8_ = *(undefined8 *)&(pXVar6->SampleDesc).Quality;
+  local_17e0.BindFlags = pXVar6->BindFlags;
+  local_17e0.CPUAccessFlags = pXVar6->CPUAccessFlags;
+  local_17e0.MiscFlags = pXVar6->MiscFlags;
+  local_17e0.ESRAMOffsetBytes = pXVar6->ESRAMOffsetBytes;
+  local_17e0.ESRAMUsageBytes = pXVar6->ESRAMUsageBytes;
+  local_17e0.TileMode = pXVar6->TileMode;
+  local_17e0.Pitch = pXVar6->Pitch;
+  GVar2 = image->format;
   if (GVar2 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar2);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar2);
   }
-  GVar2 = param_1->format;
+  GVar2 = image->format;
   if (GVar2 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar2);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar2);
   }
-  bVar1 = param_1->levelCount;
-  lVar6 = XGCreateTexture2DComputer(&local_17e0,&local_18b0);
-  if (lVar6 < 0) {
-    R_ErrorDescription(lVar6);
+  bVar1 = image->levelCount;
+  hr = XGCreateTexture2DComputer(&local_17e0,&local_18b0);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1444020a0);
   }
-  iVar7 = (**(code **)((longlong)*local_18b0 + 0x40))(local_18b0,puVar3,0,bVar1 * param_2 + param_3)
-  ;
-  if (iVar7 < 0) {
-    R_ErrorDescription(iVar7);
+  hr_00 = (**(code **)((longlong)*local_18b0 + 0x40))
+                    (local_18b0,puVar3,0,bVar1 * arrayElement + mipLevel);
+  if (hr_00 < 0) {
+    R_ErrorDescription(hr_00);
     Sys_Error((ObfuscateErrorText)0x144401f40);
   }
   (**(code **)((longlong)*local_18b0 + 0x10))(local_18b0,local_1798);
@@ -1070,15 +1070,16 @@ void __cdecl Image_Upload2D_CopyData_XB3(GfxImage *param_1,uint param_2,uint par
                        "(layout.Planes == 1 || desc.Format == XG_FORMAT_D32_FLOAT_S8X24_UINT)","%s")
     ;
   }
-  if (local_1788 <= param_3) {
+  if (local_1788 <= mipLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x273,ASSERT_TYPE_ASSERT,"(mipLevel < layout.MipLevels)","%s");
   }
-  uVar4 = auStack_1750[uVar10 * 0xc + 1];
-  uVar5 = auStack_1750[uVar10 * 0xc];
+  sizeInBytes = auStack_1750[uVar7 * 0xc + 1];
+  uVar4 = auStack_1750[uVar7 * 0xc];
   R_LockGfxImmediateContext();
-  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar3 + uVar4 * uVar10 + uVar5,uVar4);
+  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar3 + sizeInBytes * uVar7 + uVar4,sizeInBytes
+                    );
   R_UnlockGfxImmediateContext();
   (**(code **)((longlong)*local_18b0 + 8))();
   return;
@@ -1099,18 +1100,18 @@ void __cdecl Image_Upload2D_CopyData_XB3(GfxImage *param_1,uint param_2,uint par
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl Image_Upload3D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *param_3)
+void __cdecl Image_Upload3D_CopyData_XB3(GfxImage *image,uint mipLevel,uchar *src)
 
 {
   GfxPixelFormat GVar1;
   uchar *puVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
-  long lVar5;
-  int iVar6;
-  Image_SetupParams *pIVar7;
-  XG_TEXTURE3D_DESC *pXVar8;
-  ulonglong uVar9;
+  ulong64 sizeInBytes;
+  long hr;
+  int hr_00;
+  Image_SetupParams *pIVar4;
+  XG_TEXTURE3D_DESC *pXVar5;
+  ulonglong uVar6;
   undefined1 auStackY_18c8 [32];
   XGTextureAddressComputer *local_1888;
   Image_SetupParams local_1880;
@@ -1124,73 +1125,73 @@ void __cdecl Image_Upload3D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_18c8;
-  uVar9 = (ulonglong)param_2;
-  if (param_1 == (GfxImage *)0x0) {
+  uVar6 = (ulonglong)mipLevel;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x286,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x287,ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  puVar2 = (param_1->pixels).residentData;
+  puVar2 = (image->pixels).residentData;
   if (puVar2 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x28e,ASSERT_TYPE_ASSERT,"(pixels)","%s");
   }
-  pIVar7 = Image_SetupParams::FromImage(&local_1808,param_1);
-  local_1880.width = pIVar7->width;
-  local_1880.height = pIVar7->height;
-  local_1880.depth = pIVar7->depth;
-  local_1880.numElements = pIVar7->numElements;
-  local_1880.maxLevelCount = pIVar7->maxLevelCount;
-  local_1880.flags = pIVar7->flags;
-  local_1880.format = pIVar7->format;
-  local_1880._28_4_ = *(undefined4 *)&pIVar7->field_0x1c;
-  local_1880.customAllocFunc = pIVar7->customAllocFunc;
-  local_1880.customAllocUserData = pIVar7->customAllocUserData;
-  local_1880.customLayout = pIVar7->customLayout;
-  local_1880.textureLayoutOverride = pIVar7->textureLayoutOverride;
-  local_1880._60_4_ = *(undefined4 *)&pIVar7->field_0x3c;
-  pXVar8 = Image_GetTexture3DDesc_XB3(&local_1840,&local_1880);
-  local_17c8.Width = pXVar8->Width;
-  local_17c8.Height = pXVar8->Height;
-  local_17c8.Depth = pXVar8->Depth;
-  local_17c8.MipLevels = pXVar8->MipLevels;
-  local_17c8.Format = pXVar8->Format;
-  local_17c8.Usage = pXVar8->Usage;
-  local_17c8.BindFlags = pXVar8->BindFlags;
-  local_17c8.CPUAccessFlags = pXVar8->CPUAccessFlags;
-  local_17c8.MiscFlags = pXVar8->MiscFlags;
-  local_17c8.ESRAMOffsetBytes = pXVar8->ESRAMOffsetBytes;
-  local_17c8.ESRAMUsageBytes = pXVar8->ESRAMUsageBytes;
-  local_17c8.TileMode = pXVar8->TileMode;
-  local_17c8.Pitch = pXVar8->Pitch;
-  GVar1 = param_1->format;
+  pIVar4 = Image_SetupParams::FromImage(&local_1808,image);
+  local_1880.width = pIVar4->width;
+  local_1880.height = pIVar4->height;
+  local_1880.depth = pIVar4->depth;
+  local_1880.numElements = pIVar4->numElements;
+  local_1880.maxLevelCount = pIVar4->maxLevelCount;
+  local_1880.flags = pIVar4->flags;
+  local_1880.format = pIVar4->format;
+  local_1880._28_4_ = *(undefined4 *)&pIVar4->field_0x1c;
+  local_1880.customAllocFunc = pIVar4->customAllocFunc;
+  local_1880.customAllocUserData = pIVar4->customAllocUserData;
+  local_1880.customLayout = pIVar4->customLayout;
+  local_1880.textureLayoutOverride = pIVar4->textureLayoutOverride;
+  local_1880._60_4_ = *(undefined4 *)&pIVar4->field_0x3c;
+  pXVar5 = Image_GetTexture3DDesc_XB3(&local_1840,&local_1880);
+  local_17c8.Width = pXVar5->Width;
+  local_17c8.Height = pXVar5->Height;
+  local_17c8.Depth = pXVar5->Depth;
+  local_17c8.MipLevels = pXVar5->MipLevels;
+  local_17c8.Format = pXVar5->Format;
+  local_17c8.Usage = pXVar5->Usage;
+  local_17c8.BindFlags = pXVar5->BindFlags;
+  local_17c8.CPUAccessFlags = pXVar5->CPUAccessFlags;
+  local_17c8.MiscFlags = pXVar5->MiscFlags;
+  local_17c8.ESRAMOffsetBytes = pXVar5->ESRAMOffsetBytes;
+  local_17c8.ESRAMUsageBytes = pXVar5->ESRAMUsageBytes;
+  local_17c8.TileMode = pXVar5->TileMode;
+  local_17c8.Pitch = pXVar5->Pitch;
+  GVar1 = image->format;
   if (GVar1 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar1);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar1);
   }
-  GVar1 = param_1->format;
+  GVar1 = image->format;
   if (GVar1 - GFX_PF_BC1 < 0xd) {
     PixelFormat_GetBytesPerBlock(GVar1);
   }
   else {
     PixelFormat_GetBytesPerPixel(GVar1);
   }
-  lVar5 = XGCreateTexture3DComputer(&local_17c8,&local_1888);
-  if (lVar5 < 0) {
-    R_ErrorDescription(lVar5);
+  hr = XGCreateTexture3DComputer(&local_17c8,&local_1888);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x144402200);
   }
-  iVar6 = (**(code **)((longlong)*local_1888 + 0x40))(local_1888,puVar2,0,uVar9);
-  if (iVar6 < 0) {
-    R_ErrorDescription(iVar6);
+  hr_00 = (**(code **)((longlong)*local_1888 + 0x40))(local_1888,puVar2,0,uVar6);
+  if (hr_00 < 0) {
+    R_ErrorDescription(hr_00);
     Sys_Error((ObfuscateErrorText)0x144401f40);
   }
   (**(code **)((longlong)*local_1888 + 0x10))(local_1888,local_1788);
@@ -1199,15 +1200,15 @@ void __cdecl Image_Upload3D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x29d,ASSERT_TYPE_ASSERT,"(layout.Planes == 1)","%s");
   }
-  if (local_1778 <= param_2) {
+  if (local_1778 <= mipLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x29e,ASSERT_TYPE_ASSERT,"(mipLevel < layout.MipLevels)","%s");
   }
-  uVar3 = auStack_1748[uVar9 * 0xc + 1];
-  uVar4 = auStack_1748[uVar9 * 0xc];
+  uVar3 = auStack_1748[uVar6 * 0xc + 1];
+  sizeInBytes = auStack_1748[uVar6 * 0xc];
   R_LockGfxImmediateContext();
-  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar2 + uVar3,uVar4);
+  FlushGpuCacheRange(g_dx.immediateContext,0xc03000,puVar2 + uVar3,sizeInBytes);
   R_UnlockGfxImmediateContext();
   (**(code **)((longlong)*local_1888 + 8))();
   return;
@@ -1221,7 +1222,7 @@ void __cdecl Image_Upload3D_CopyData_XB3(GfxImage *param_1,uint param_2,uchar *p
 /* WARNING: Enum "GfxCubeFace": Some values do not have unique names */
 /* WARNING: Enum "MapType": Some values do not have unique names */
 
-void __cdecl Image_UploadData(GfxImage *param_1,GfxCubeFace param_2,uint param_3,uchar *param_4)
+void __cdecl Image_UploadData(GfxImage *image,GfxCubeFace face,uint mipLevel,uchar *src)
 
 {
   ushort uVar1;
@@ -1230,12 +1231,12 @@ void __cdecl Image_UploadData(GfxImage *param_1,GfxCubeFace param_2,uint param_3
   int iVar4;
   uint uVar5;
   
-  if ((param_1->flags >> 6 & 1) != 0) {
+  if ((image->flags >> 6 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x2cd,ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
   }
-  GVar3 = param_1->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
+  GVar3 = image->flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
   if (GVar3 < (IMG_DISK_FLAG_MAPTYPE_1D|IMG_DISK_FLAG_NOPICMIP)) {
     if (GVar3 == IMG_DISK_FLAG_MAPTYPE_1D) {
       iVar4 = 3;
@@ -1263,7 +1264,7 @@ LAB_1422cc031:
     }
     iVar4 = 5;
   }
-  uVar1 = param_1->numElements;
+  uVar1 = image->numElements;
   uVar5 = (uint)uVar1;
   if (iVar4 != 1) {
     if (iVar4 != 4) {
@@ -1278,20 +1279,20 @@ LAB_1422cc031:
     }
   }
 LAB_1422cc0c1:
-  if (param_1->levelCount < 0x11) {
-    MVar2 = Image_GetMapTypeFromImageFlags(param_1->flags);
+  if (image->levelCount < 0x11) {
+    MVar2 = Image_GetMapTypeFromImageFlags(image->flags);
     switch(MVar2) {
     case MAPTYPE_2D:
     case MAPTYPE_CUBE:
     case MAPTYPE_ARRAY:
     case MAPTYPE_CUBE_ARRAY:
-      Image_Upload2D_CopyData_XB3(param_1,param_2,param_3,param_4);
+      Image_Upload2D_CopyData_XB3(image,face,mipLevel,src);
       break;
     case MAPTYPE_3D:
-      Image_Upload3D_CopyData_XB3(param_1,param_3,param_4);
+      Image_Upload3D_CopyData_XB3(image,mipLevel,src);
       break;
     case MAPTYPE_1D:
-      Image_Upload1D_CopyData_XB3(param_1,param_3,param_4);
+      Image_Upload1D_CopyData_XB3(image,mipLevel,src);
       break;
     default:
                     /* WARNING: Subroutine does not return */
@@ -1313,23 +1314,23 @@ LAB_1422cc0c1:
 /* WARNING: Enum "MapType": Some values do not have unique names */
 /* WARNING: Enum "GfxCubeFace": Some values do not have unique names */
 
-void __cdecl Image_UploadData(GfxImage *param_1,Image_SetupData *param_2)
+void __cdecl Image_UploadData(GfxImage *image,Image_SetupData *data)
 
 {
   ushort uVar1;
   MapType MVar2;
   uint uVar3;
   ulonglong uVar4;
-  GfxCubeFace GVar5;
+  GfxCubeFace face;
   GfxCubeFace local_res18;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x2fd,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  MVar2 = Image_GetMapTypeFromImageFlags(param_1->flags);
-  uVar1 = param_1->numElements;
+  MVar2 = Image_GetMapTypeFromImageFlags(image->flags);
+  uVar1 = image->numElements;
   local_res18 = (GfxCubeFace)uVar1;
   if (MVar2 == MAPTYPE_CUBE) {
     local_res18 = GFX_CUBE_NUM_FACES;
@@ -1350,34 +1351,34 @@ void __cdecl Image_UploadData(GfxImage *param_1,Image_SetupData *param_2)
     }
   }
 LAB_1422cbdc2:
-  if (0x10 < param_1->levelCount) {
+  if (0x10 < image->levelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x306,ASSERT_TYPE_ASSERT,"(image->levelCount <= IMAGE_MAX_MIPS)","%s");
   }
-  GVar5 = GFX_CUBE_FACE_NONE;
+  face = GFX_CUBE_FACE_NONE;
   if (local_res18 != GFX_CUBE_FACE_NONE) {
     do {
-      if ((1 < (byte)(MVar2 - MAPTYPE_ARRAY)) && (GFX_CUBE_FACE_NEG_Z < GVar5)) {
+      if ((1 < (byte)(MVar2 - MAPTYPE_ARRAY)) && (GFX_CUBE_FACE_NEG_Z < face)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                            0x460,ASSERT_TYPE_ASSERT,"( ( faceIndex < 6 ) )","( faceIndex ) = %i");
       }
       uVar4 = 0;
-      if (param_1->levelCount != '\0') {
+      if (image->levelCount != '\0') {
         do {
-          if (param_2->data[uVar4][GVar5] == (uchar *)0x0) {
+          if (data->data[uVar4][face] == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp"
                                ,0x30d,ASSERT_TYPE_ASSERT,"(data.data[mip][face])","%s");
           }
-          Image_UploadData(param_1,GVar5,(uint)uVar4,param_2->data[uVar4][GVar5]);
+          Image_UploadData(image,face,(uint)uVar4,data->data[uVar4][face]);
           uVar3 = (uint)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_1->levelCount);
+        } while (uVar3 < image->levelCount);
       }
-      GVar5 = GVar5 + GFX_CUBE_FACE_NEG_X;
-    } while (GVar5 < local_res18);
+      face = face + GFX_CUBE_FACE_NEG_X;
+    } while (face < local_res18);
   }
   return;
 }
@@ -1385,21 +1386,21 @@ LAB_1422cbdc2:
 
 // 1422C9540  Image_CountMipmaps  (gfx_d3d/r_image_load_common.cpp:796)
 
-uint __cdecl Image_CountMipmaps(uint param_1,uint param_2,uint param_3)
+uint __cdecl Image_CountMipmaps(uint width,uint height,uint depth)
 
 {
-  if ((int)param_2 < (int)param_1) {
-    param_2 = param_1;
+  if ((int)height < (int)width) {
+    height = width;
   }
-  if ((int)param_3 < (int)param_2) {
-    param_3 = param_2;
+  if ((int)depth < (int)height) {
+    depth = height;
   }
-  if (param_3 == 0) {
+  if (depth == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  return 0x20 - LZCOUNT(param_3);
+  return 0x20 - LZCOUNT(depth);
 }
 
 
@@ -1413,17 +1414,16 @@ uint __cdecl Image_CountMipmaps(uint param_1,uint param_2,uint param_3)
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl
-Image_SetupInternal(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData *param_3)
+void __cdecl Image_SetupInternal(GfxImage *image,Image_SetupParams *params,Image_SetupData *data)
 
 {
   GfxImageFlags GVar1;
-  int iVar2;
-  XG_RESOURCE_LAYOUT *pXVar3;
-  GfxPixelFormat GVar4;
+  int inValue;
+  XG_RESOURCE_LAYOUT *pXVar2;
+  GfxPixelFormat GVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  GfxTextureId GVar7;
+  GfxTextureId GVar6;
   undefined1 auStackY_1828 [32];
   GfxTexture_CreateParams local_17d8;
   XG_RESOURCE_LAYOUT local_1788;
@@ -1432,73 +1432,73 @@ Image_SetupInternal(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData
   
   uStack_40 = 0x1422ca78a;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1828;
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x3f3,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->name == (char *)0x0) || (*param_1->name == '\0')) {
+  if ((image->name == (char *)0x0) || (*image->name == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x3f6,ASSERT_TYPE_ASSERT,"(!I_strempty( image->name ))","%s");
   }
-  if ((param_1->flags & IMG_DISK_FLAG_GAMMA_SRGB) != IMG_DISK_FLAG_MAPTYPE_2D) {
-    GVar4 = PixelFormat_MakeSRGBFormat(param_2->format);
-    param_2->format = GVar4;
+  if ((image->flags & IMG_DISK_FLAG_GAMMA_SRGB) != IMG_DISK_FLAG_MAPTYPE_2D) {
+    GVar3 = PixelFormat_MakeSRGBFormat(params->format);
+    params->format = GVar3;
   }
-  if (param_2->format - GFX_PF_BC1 < 0xd) {
-    if ((param_2->width < 4) || ((param_2->width & 3U) != 0)) {
+  if (params->format - GFX_PF_BC1 < 0xd) {
+    if ((params->width < 4) || ((params->width & 3U) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x401,ASSERT_TYPE_ASSERT,"(params.width >= 4 && ( params.width & 3 ) == 0)"
                          ,"%s");
     }
-    if ((param_2->height < 4) || ((param_2->height & 3U) != 0)) {
+    if ((params->height < 4) || ((params->height & 3U) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x402,ASSERT_TYPE_ASSERT,
                          "(params.height >= 4 && ( params.height & 3 ) == 0)","%s");
     }
   }
-  GVar1 = param_2->flags;
-  iVar2 = param_2->width;
-  param_1->format = param_2->format;
-  param_1->flags = GVar1;
-  truncate_store<unsigned_short,int>(&param_1->width,iVar2);
-  truncate_store<unsigned_short,int>(&param_1->height,param_2->height);
-  truncate_store<unsigned_short,int>(&param_1->depth,param_2->depth);
-  if (0xffff < param_2->numElements) {
+  GVar1 = params->flags;
+  inValue = params->width;
+  image->format = params->format;
+  image->flags = GVar1;
+  truncate_store<unsigned_short,int>(&image->width,inValue);
+  truncate_store<unsigned_short,int>(&image->height,params->height);
+  truncate_store<unsigned_short,int>(&image->depth,params->depth);
+  if (0xffff < params->numElements) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->numElements = (ushort)param_2->numElements;
+  image->numElements = (ushort)params->numElements;
   if (((GVar1 & IMG_DISK_FLAG_NOMIPMAPS) == IMG_DISK_FLAG_MAPTYPE_2D) &&
-     (uVar6 = param_2->maxLevelCount, uVar6 != 1)) {
-    uVar5 = Image_CountMipmaps(param_2->width,param_2->height,param_2->depth);
-    if ((uVar6 != 0) && (uVar6 < uVar5)) {
-      uVar5 = uVar6;
+     (uVar5 = params->maxLevelCount, uVar5 != 1)) {
+    uVar4 = Image_CountMipmaps(params->width,params->height,params->depth);
+    if ((uVar5 != 0) && (uVar5 < uVar4)) {
+      uVar4 = uVar5;
     }
   }
   else {
-    uVar5 = 1;
+    uVar4 = 1;
   }
-  if (0xff < uVar5) {
+  if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->levelCount = (uchar)uVar5;
-  if ((uchar)uVar5 == '\0') {
+  image->levelCount = (uchar)uVar4;
+  if ((uchar)uVar4 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x40c,ASSERT_TYPE_ASSERT,"( image->levelCount ) > ( 0 )","%s > %s\n\t%u, %u")
     ;
   }
-  if (param_1->totalSize == 0) {
-    pXVar3 = param_2->customLayout;
-    if (pXVar3 == (XG_RESOURCE_LAYOUT *)0x0) {
-      Image_GetTextureLayout_XB3(param_2,&local_1788);
+  if (image->totalSize == 0) {
+    pXVar2 = params->customLayout;
+    if (pXVar2 == (XG_RESOURCE_LAYOUT *)0x0) {
+      Image_GetTextureLayout_XB3(params,&local_1788);
       if (local_1788.BaseAlignmentBytes != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
@@ -1508,64 +1508,64 @@ Image_SetupInternal(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData
       }
     }
     else {
-      if (pXVar3->BaseAlignmentBytes != 0x100) {
+      if (pXVar2->BaseAlignmentBytes != 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                            0x134,ASSERT_TYPE_ASSERT,
                            "( params.customLayout->BaseAlignmentBytes ) == ( R_IMAGE_ALIGNMENT )",
                            "%s == %s\n\t%u, %u");
       }
-      local_1788.SizeBytes = pXVar3->SizeBytes;
+      local_1788.SizeBytes = pXVar2->SizeBytes;
     }
-    uVar6 = truncate_cast<unsigned_int,unsigned___int64>(local_1788.SizeBytes);
-    param_1->totalSize = uVar6;
-    if (uVar6 == 0) {
+    uVar5 = truncate_cast<unsigned_int,unsigned___int64>(local_1788.SizeBytes);
+    image->totalSize = uVar5;
+    if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x410,ASSERT_TYPE_ASSERT,"( ( image->totalSize > 0 ) )",
                          "( image->name ) = %s");
     }
-    if (param_2->customAllocFunc == (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0) {
-      if (param_1->name == (char *)0x0) {
+    if (params->customAllocFunc == (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0) {
+      if (image->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                            0x328,ASSERT_TYPE_ASSERT,"(image->name)","%s");
       }
       local_17d8.pixels =
-           PMem_Alloc((ulonglong)param_1->totalSize,0x100,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_1->name);
+           PMem_Alloc((ulonglong)image->totalSize,0x100,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                      image->name);
     }
     else {
       local_17d8.pixels =
-           (*param_2->customAllocFunc)
-                     ((ulonglong)param_1->totalSize,0x100,param_2->customAllocUserData);
+           (*params->customAllocFunc)((ulonglong)image->totalSize,0x100,params->customAllocUserData)
+      ;
     }
     if ((char)local_17d8.pixels == '\0') {
-      if ((param_1->pixels).residentData == (uchar *)0x0) {
-        local_17d8.name = param_1->name;
-        (param_1->pixels).streamedDataHandle.data = (ulong64)local_17d8.pixels;
-        local_17d8.params.width = param_2->width;
-        local_17d8.params.height = param_2->height;
-        local_17d8.params.depth = param_2->depth;
-        local_17d8.params.numElements = param_2->numElements;
-        local_17d8.params.maxLevelCount = param_2->maxLevelCount;
-        local_17d8.params.flags = param_2->flags;
-        local_17d8.params.format = param_2->format;
-        local_17d8.params._28_4_ = *(undefined4 *)&param_2->field_0x1c;
-        local_17d8.params.customAllocFunc = param_2->customAllocFunc;
-        local_17d8.params.customAllocUserData = param_2->customAllocUserData;
-        local_17d8.params.customLayout = param_2->customLayout;
-        local_17d8.params.textureLayoutOverride = param_2->textureLayoutOverride;
-        local_17d8.params._60_4_ = *(undefined4 *)&param_2->field_0x3c;
-        if (param_3 == (Image_SetupData *)0x0) {
-          GVar7 = R_Texture_Create(&local_17d8);
+      if ((image->pixels).residentData == (uchar *)0x0) {
+        local_17d8.name = image->name;
+        (image->pixels).streamedDataHandle.data = (ulong64)local_17d8.pixels;
+        local_17d8.params.width = params->width;
+        local_17d8.params.height = params->height;
+        local_17d8.params.depth = params->depth;
+        local_17d8.params.numElements = params->numElements;
+        local_17d8.params.maxLevelCount = params->maxLevelCount;
+        local_17d8.params.flags = params->flags;
+        local_17d8.params.format = params->format;
+        local_17d8.params._28_4_ = *(undefined4 *)&params->field_0x1c;
+        local_17d8.params.customAllocFunc = params->customAllocFunc;
+        local_17d8.params.customAllocUserData = params->customAllocUserData;
+        local_17d8.params.customLayout = params->customLayout;
+        local_17d8.params.textureLayoutOverride = params->textureLayoutOverride;
+        local_17d8.params._60_4_ = *(undefined4 *)&params->field_0x3c;
+        if (data == (Image_SetupData *)0x0) {
+          GVar6 = R_Texture_Create(&local_17d8);
         }
         else {
-          GVar7 = R_Texture_CreateWithSourceData(&local_17d8,param_3);
+          GVar6 = R_Texture_CreateWithSourceData(&local_17d8,data);
         }
-        param_1->textureId = GVar7;
-        if (param_3 != (Image_SetupData *)0x0) {
-          Image_UploadData(param_1,param_3);
+        image->textureId = GVar6;
+        if (data != (Image_SetupData *)0x0) {
+          Image_UploadData(image,data);
         }
         return;
       }
@@ -1590,25 +1590,25 @@ Image_SetupInternal(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-void __cdecl Image_Setup(GfxImage *param_1,Image_SetupParams *param_2)
+void __cdecl Image_Setup(GfxImage *image,Image_SetupParams *params)
 
 {
   Image_SetupParams local_48;
   
-  local_48.width = param_2->width;
-  local_48.height = param_2->height;
-  local_48.depth = param_2->depth;
-  local_48.numElements = param_2->numElements;
-  local_48.maxLevelCount = param_2->maxLevelCount;
-  local_48.flags = param_2->flags;
-  local_48.format = param_2->format;
-  local_48._28_4_ = *(undefined4 *)&param_2->field_0x1c;
-  local_48.customAllocFunc = param_2->customAllocFunc;
-  local_48.customAllocUserData = param_2->customAllocUserData;
-  local_48.customLayout = param_2->customLayout;
-  local_48.textureLayoutOverride = param_2->textureLayoutOverride;
-  local_48._60_4_ = *(undefined4 *)&param_2->field_0x3c;
-  Image_SetupInternal(param_1,&local_48,(Image_SetupData *)0x0);
+  local_48.width = params->width;
+  local_48.height = params->height;
+  local_48.depth = params->depth;
+  local_48.numElements = params->numElements;
+  local_48.maxLevelCount = params->maxLevelCount;
+  local_48.flags = params->flags;
+  local_48.format = params->format;
+  local_48._28_4_ = *(undefined4 *)&params->field_0x1c;
+  local_48.customAllocFunc = params->customAllocFunc;
+  local_48.customAllocUserData = params->customAllocUserData;
+  local_48.customLayout = params->customLayout;
+  local_48.textureLayoutOverride = params->textureLayoutOverride;
+  local_48._60_4_ = *(undefined4 *)&params->field_0x3c;
+  Image_SetupInternal(image,&local_48,(Image_SetupData *)0x0);
   return;
 }
 
@@ -1620,26 +1620,25 @@ void __cdecl Image_Setup(GfxImage *param_1,Image_SetupParams *param_2)
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl
-Image_SetupWithData(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData *param_3)
+void __cdecl Image_SetupWithData(GfxImage *image,Image_SetupParams *params,Image_SetupData *data)
 
 {
   Image_SetupParams local_48;
   
-  local_48.width = param_2->width;
-  local_48.height = param_2->height;
-  local_48.depth = param_2->depth;
-  local_48.numElements = param_2->numElements;
-  local_48.maxLevelCount = param_2->maxLevelCount;
-  local_48.flags = param_2->flags;
-  local_48.format = param_2->format;
-  local_48._28_4_ = *(undefined4 *)&param_2->field_0x1c;
-  local_48.customAllocFunc = param_2->customAllocFunc;
-  local_48.customAllocUserData = param_2->customAllocUserData;
-  local_48.customLayout = param_2->customLayout;
-  local_48.textureLayoutOverride = param_2->textureLayoutOverride;
-  local_48._60_4_ = *(undefined4 *)&param_2->field_0x3c;
-  Image_SetupInternal(param_1,&local_48,param_3);
+  local_48.width = params->width;
+  local_48.height = params->height;
+  local_48.depth = params->depth;
+  local_48.numElements = params->numElements;
+  local_48.maxLevelCount = params->maxLevelCount;
+  local_48.flags = params->flags;
+  local_48.format = params->format;
+  local_48._28_4_ = *(undefined4 *)&params->field_0x1c;
+  local_48.customAllocFunc = params->customAllocFunc;
+  local_48.customAllocUserData = params->customAllocUserData;
+  local_48.customLayout = params->customLayout;
+  local_48.textureLayoutOverride = params->textureLayoutOverride;
+  local_48._60_4_ = *(undefined4 *)&params->field_0x3c;
+  Image_SetupInternal(image,&local_48,data);
   return;
 }
 
@@ -1648,15 +1647,15 @@ Image_SetupWithData(GfxImage *param_1,Image_SetupParams *param_2,Image_SetupData
 
 /* WARNING: Enum "GfxCubeFace": Some values do not have unique names */
 
-GfxCubeFace __cdecl Image_CubemapFace(uint param_1)
+GfxCubeFace __cdecl Image_CubemapFace(uint faceIndex)
 
 {
-  if (5 < param_1) {
+  if (5 < faceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x460,ASSERT_TYPE_ASSERT,"( ( faceIndex < 6 ) )","( faceIndex ) = %i");
   }
-  return param_1;
+  return faceIndex;
 }
 
 
@@ -1665,15 +1664,15 @@ GfxCubeFace __cdecl Image_CubemapFace(uint param_1)
 /* WARNING: Enum "MapType": Some values do not have unique names */
 /* WARNING: Enum "GfxCubeFace": Some values do not have unique names */
 
-GfxCubeFace __cdecl Image_CubemapFaceOrArraySlice(MapType param_1,uint param_2)
+GfxCubeFace __cdecl Image_CubemapFaceOrArraySlice(MapType mapType,uint faceIndex)
 
 {
-  if ((1 < (byte)(param_1 - MAPTYPE_ARRAY)) && (5 < param_2)) {
+  if ((1 < (byte)(mapType - MAPTYPE_ARRAY)) && (5 < faceIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x460,ASSERT_TYPE_ASSERT,"( ( faceIndex < 6 ) )","( faceIndex ) = %i");
   }
-  return param_2;
+  return faceIndex;
 }
 
 
@@ -1681,19 +1680,19 @@ GfxCubeFace __cdecl Image_CubemapFaceOrArraySlice(MapType param_1,uint param_2)
 
 /* WARNING: Enum "MapType": Some values do not have unique names */
 
-uint __cdecl Image_GetArraySize(MapType param_1,uint param_2)
+uint __cdecl Image_GetArraySize(MapType mapType,uint elementCount)
 
 {
-  if (param_1 == MAPTYPE_CUBE) {
+  if (mapType == MAPTYPE_CUBE) {
     return 6;
   }
-  if (param_1 != MAPTYPE_ARRAY) {
-    if (param_1 != MAPTYPE_CUBE_ARRAY) {
+  if (mapType != MAPTYPE_ARRAY) {
+    if (mapType != MAPTYPE_CUBE_ARRAY) {
       return 1;
     }
-    return param_2 * 6;
+    return elementCount * 6;
   }
-  return param_2;
+  return elementCount;
 }
 
 
@@ -1702,12 +1701,12 @@ uint __cdecl Image_GetArraySize(MapType param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "MapType": Some values do not have unique names */
 
-MapType __cdecl Image_GetMapTypeFromImageFlags(GfxImageFlags param_1)
+MapType __cdecl Image_GetMapTypeFromImageFlags(GfxImageFlags imageFlags)
 
 {
   GfxImageFlags GVar1;
   
-  GVar1 = param_1 & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
+  GVar1 = imageFlags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D);
   if (GVar1 < (IMG_DISK_FLAG_MAPTYPE_1D|IMG_DISK_FLAG_NOPICMIP)) {
     if (GVar1 == IMG_DISK_FLAG_MAPTYPE_1D) {
       return MAPTYPE_1D;
@@ -1741,13 +1740,13 @@ MapType __cdecl Image_GetMapTypeFromImageFlags(GfxImageFlags param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 
 DXGI_FORMAT __cdecl
-Image_ConditionallyMakeTypelessFormat(GfxImageFlags param_1,GfxPixelFormat param_2)
+Image_ConditionallyMakeTypelessFormat(GfxImageFlags imageFlags,GfxPixelFormat format)
 
 {
   DXGI_FORMAT DVar1;
   
-  DVar1 = R_D3D_GetDXGIFormatForPixelFormat(param_2);
-  if ((int)param_1 < 0) {
+  DVar1 = R_D3D_GetDXGIFormatForPixelFormat(format);
+  if ((int)imageFlags < 0) {
     DVar1 = R_D3D_MakeTypelessFormat(DVar1);
     return DVar1;
   }
@@ -1761,30 +1760,30 @@ Image_ConditionallyMakeTypelessFormat(GfxImageFlags param_1,GfxPixelFormat param
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-int __cdecl Image_GetBCValidatedDimension(Image_SetupParams *param_1,int param_2)
+int __cdecl Image_GetBCValidatedDimension(Image_SetupParams *imageParams,int dim)
 
 {
-  if ((param_1->format - GFX_PF_BC1 < 0xd) && ((param_2 < 4 || ((param_2 & 3U) != 0)))) {
+  if ((imageParams->format - GFX_PF_BC1 < 0xd) && ((dim < 4 || ((dim & 3U) != 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                        0x4a5,ASSERT_TYPE_ASSERT,
                        "(!PixelFormat_IsCompressed( imageParams.format ) || (dim >= 4 && (dim & 3) == 0))"
                        ,"%s");
   }
-  return param_2;
+  return dim;
 }
 
 
 // 1422CAEA0  Image_ShaderComponentMapping  (gfx_d3d/r_image_load_common.cpp:1197)
 
-uint __cdecl Image_ShaderComponentMapping(DXGI_FORMAT param_1,bool param_2)
+uint __cdecl Image_ShaderComponentMapping(DXGI_FORMAT format,bool lFormat)
 
 {
-  if (!param_2) {
+  if (!lFormat) {
     return 0x1688;
   }
-  if (param_1 != DXGI_FORMAT_R8G8_UNORM) {
-    if (param_1 != DXGI_FORMAT_R8_UNORM) {
+  if (format != DXGI_FORMAT_R8G8_UNORM) {
+    if (format != DXGI_FORMAT_R8_UNORM) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.cpp",
                          0x4c0,ASSERT_TYPE_ASSERT,"","No other type supported here");
@@ -1797,13 +1796,13 @@ uint __cdecl Image_ShaderComponentMapping(DXGI_FORMAT param_1,bool param_2)
 
 // 1422CAF20  Image_ShaderComponentMapping  (gfx_d3d/r_image_load_common.cpp:1228)
 
-uint __cdecl Image_ShaderComponentMapping(GfxPixelFormat param_1)
+uint __cdecl Image_ShaderComponentMapping(GfxPixelFormat format)
 
 {
   DXGI_FORMAT DVar1;
   
-  DVar1 = R_D3D_GetDXGIFormatForPixelFormat(param_1);
-  if ((param_1 - GFX_PF_L8 & 0xfffffffd) != 0) {
+  DVar1 = R_D3D_GetDXGIFormatForPixelFormat(format);
+  if ((format - GFX_PF_L8 & 0xfffffffd) != 0) {
     return 0x1688;
   }
   if (DVar1 != DXGI_FORMAT_R8G8_UNORM) {
@@ -1820,9 +1819,9 @@ uint __cdecl Image_ShaderComponentMapping(GfxPixelFormat param_1)
 
 // 1422CA720  Image_IsLFormat  (gfx_d3d/r_image_load_common.cpp:1235)
 
-bool __cdecl Image_IsLFormat(GfxPixelFormat param_1)
+bool __cdecl Image_IsLFormat(GfxPixelFormat format)
 
 {
-  return (param_1 - GFX_PF_L8 & 0xfffffffd) == 0;
+  return (format - GFX_PF_L8 & 0xfffffffd) == 0;
 }
 

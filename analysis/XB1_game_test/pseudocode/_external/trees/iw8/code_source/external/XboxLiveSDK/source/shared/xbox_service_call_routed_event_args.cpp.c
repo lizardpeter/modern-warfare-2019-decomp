@@ -5,20 +5,21 @@
 xbox_service_call_routed_event_args * __thiscall
 xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_event_args
           (xbox_service_call_routed_event_args *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          http_call_request_message *param_5,uint param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_8,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_9,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_10,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_11,
-          uint param_12,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *httpMethod,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *uri,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *requestHeaders,
+          http_call_request_message *requestBody,uint responseCount,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *responseHeaders,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *responseBody,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *etag,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *token,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *signature,
+          uint httpStatus,
           time_point<std::chrono::steady_clock,std::chrono::duration<__int64,std::ratio<1,1000000000>_>_>
-          param_13,time_point<std::chrono::steady_clock,std::chrono::duration<__int64,std::ratio<1,1000000000>_>_>
-                   param_14)
+          requestTime,
+          time_point<std::chrono::steady_clock,std::chrono::duration<__int64,std::ratio<1,1000000000>_>_>
+          responseTime)
 
 {
   void *pvVar1;
@@ -31,147 +32,147 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
   
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   *(undefined8 *)&(this->m_httpMethod).field_0x10 = 0;
   *(undefined8 *)&(this->m_httpMethod).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_httpMethod = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&httpMethod->field_0x8;
+  uVar4 = *(undefined8 *)&httpMethod->field_0x10;
+  uVar5 = *(undefined8 *)&httpMethod->field_0x18;
+  *(undefined8 *)&this->m_httpMethod = *(undefined8 *)httpMethod;
   *(undefined8 *)&(this->m_httpMethod).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_httpMethod).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_httpMethod).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&httpMethod->field_0x10 = 0;
+  *(undefined8 *)&httpMethod->field_0x18 = 7;
+  *(undefined2 *)httpMethod = 0;
   *(undefined8 *)&(this->m_uri).field_0x10 = 0;
   *(undefined8 *)&(this->m_uri).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_uri = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&uri->field_0x8;
+  uVar4 = *(undefined8 *)&uri->field_0x10;
+  uVar5 = *(undefined8 *)&uri->field_0x18;
+  *(undefined8 *)&this->m_uri = *(undefined8 *)uri;
   *(undefined8 *)&(this->m_uri).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_uri).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_uri).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&uri->field_0x10 = 0;
+  *(undefined8 *)&uri->field_0x18 = 7;
+  *(undefined2 *)uri = 0;
   *(undefined8 *)&(this->m_requestHeaders).field_0x10 = 0;
   *(undefined8 *)&(this->m_requestHeaders).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_requestHeaders = *(undefined8 *)param_4;
+  uVar3 = *(undefined8 *)&requestHeaders->field_0x8;
+  uVar4 = *(undefined8 *)&requestHeaders->field_0x10;
+  uVar5 = *(undefined8 *)&requestHeaders->field_0x18;
+  *(undefined8 *)&this->m_requestHeaders = *(undefined8 *)requestHeaders;
   *(undefined8 *)&(this->m_requestHeaders).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_requestHeaders).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_requestHeaders).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&requestHeaders->field_0x10 = 0;
+  *(undefined8 *)&requestHeaders->field_0x18 = 7;
+  *(undefined2 *)requestHeaders = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector.field_0x8 = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector.field_0x10 = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector =
-       *(undefined8 *)&param_5->m_requestMessageVector;
+       *(undefined8 *)&requestBody->m_requestMessageVector;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector.field_0x8 =
-       *(undefined8 *)&(param_5->m_requestMessageVector).field_0x8;
+       *(undefined8 *)&(requestBody->m_requestMessageVector).field_0x8;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageVector.field_0x10 =
-       *(undefined8 *)&(param_5->m_requestMessageVector).field_0x10;
-  *(undefined8 *)&param_5->m_requestMessageVector = 0;
-  *(undefined8 *)&(param_5->m_requestMessageVector).field_0x8 = 0;
-  *(undefined8 *)&(param_5->m_requestMessageVector).field_0x10 = 0;
+       *(undefined8 *)&(requestBody->m_requestMessageVector).field_0x10;
+  *(undefined8 *)&requestBody->m_requestMessageVector = 0;
+  *(undefined8 *)&(requestBody->m_requestMessageVector).field_0x8 = 0;
+  *(undefined8 *)&(requestBody->m_requestMessageVector).field_0x10 = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString.field_0x10 = 0;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_5->m_requestMessageString).field_0x8;
-  uVar4 = *(undefined8 *)&(param_5->m_requestMessageString).field_0x10;
-  uVar5 = *(undefined8 *)&(param_5->m_requestMessageString).field_0x18;
+  uVar3 = *(undefined8 *)&(requestBody->m_requestMessageString).field_0x8;
+  uVar4 = *(undefined8 *)&(requestBody->m_requestMessageString).field_0x10;
+  uVar5 = *(undefined8 *)&(requestBody->m_requestMessageString).field_0x18;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString =
-       *(undefined8 *)&param_5->m_requestMessageString;
+       *(undefined8 *)&requestBody->m_requestMessageString;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_requestBody).m_requestMessageString.field_0x18 = uVar5;
-  *(undefined8 *)&(param_5->m_requestMessageString).field_0x10 = 0;
-  *(undefined8 *)&(param_5->m_requestMessageString).field_0x18 = 7;
-  *(undefined2 *)&param_5->m_requestMessageString = 0;
-  (this->m_requestBody).m_httpRequestMessageType = param_5->m_httpRequestMessageType;
-  this->m_responseCount = param_6;
+  *(undefined8 *)&(requestBody->m_requestMessageString).field_0x10 = 0;
+  *(undefined8 *)&(requestBody->m_requestMessageString).field_0x18 = 7;
+  *(undefined2 *)&requestBody->m_requestMessageString = 0;
+  (this->m_requestBody).m_httpRequestMessageType = requestBody->m_httpRequestMessageType;
+  this->m_responseCount = responseCount;
   *(undefined8 *)&(this->m_responseHeaders).field_0x10 = 0;
   *(undefined8 *)&(this->m_responseHeaders).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_7->field_0x8;
-  uVar4 = *(undefined8 *)&param_7->field_0x10;
-  uVar5 = *(undefined8 *)&param_7->field_0x18;
-  *(undefined8 *)&this->m_responseHeaders = *(undefined8 *)param_7;
+  uVar3 = *(undefined8 *)&responseHeaders->field_0x8;
+  uVar4 = *(undefined8 *)&responseHeaders->field_0x10;
+  uVar5 = *(undefined8 *)&responseHeaders->field_0x18;
+  *(undefined8 *)&this->m_responseHeaders = *(undefined8 *)responseHeaders;
   *(undefined8 *)&(this->m_responseHeaders).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_responseHeaders).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_responseHeaders).field_0x18 = uVar5;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
+  *(undefined8 *)&responseHeaders->field_0x10 = 0;
+  *(undefined8 *)&responseHeaders->field_0x18 = 7;
+  *(undefined2 *)responseHeaders = 0;
   *(undefined8 *)&(this->m_responseBody).field_0x10 = 0;
   *(undefined8 *)&(this->m_responseBody).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_8->field_0x8;
-  uVar4 = *(undefined8 *)&param_8->field_0x10;
-  uVar5 = *(undefined8 *)&param_8->field_0x18;
-  *(undefined8 *)&this->m_responseBody = *(undefined8 *)param_8;
+  uVar3 = *(undefined8 *)&responseBody->field_0x8;
+  uVar4 = *(undefined8 *)&responseBody->field_0x10;
+  uVar5 = *(undefined8 *)&responseBody->field_0x18;
+  *(undefined8 *)&this->m_responseBody = *(undefined8 *)responseBody;
   *(undefined8 *)&(this->m_responseBody).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_responseBody).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_responseBody).field_0x18 = uVar5;
-  *(undefined8 *)&param_8->field_0x10 = 0;
-  *(undefined8 *)&param_8->field_0x18 = 7;
-  *(undefined2 *)param_8 = 0;
+  *(undefined8 *)&responseBody->field_0x10 = 0;
+  *(undefined8 *)&responseBody->field_0x18 = 7;
+  *(undefined2 *)responseBody = 0;
   *(undefined8 *)&(this->m_etag).field_0x10 = 0;
   *(undefined8 *)&(this->m_etag).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_9->field_0x8;
-  uVar4 = *(undefined8 *)&param_9->field_0x10;
-  uVar5 = *(undefined8 *)&param_9->field_0x18;
-  *(undefined8 *)&this->m_etag = *(undefined8 *)param_9;
+  uVar3 = *(undefined8 *)&etag->field_0x8;
+  uVar4 = *(undefined8 *)&etag->field_0x10;
+  uVar5 = *(undefined8 *)&etag->field_0x18;
+  *(undefined8 *)&this->m_etag = *(undefined8 *)etag;
   *(undefined8 *)&(this->m_etag).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_etag).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_etag).field_0x18 = uVar5;
-  *(undefined8 *)&param_9->field_0x10 = 0;
-  *(undefined8 *)&param_9->field_0x18 = 7;
-  *(undefined2 *)param_9 = 0;
+  *(undefined8 *)&etag->field_0x10 = 0;
+  *(undefined8 *)&etag->field_0x18 = 7;
+  *(undefined2 *)etag = 0;
   *(undefined8 *)&(this->m_token).field_0x10 = 0;
   *(undefined8 *)&(this->m_token).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_10->field_0x8;
-  uVar4 = *(undefined8 *)&param_10->field_0x10;
-  uVar5 = *(undefined8 *)&param_10->field_0x18;
-  *(undefined8 *)&this->m_token = *(undefined8 *)param_10;
+  uVar3 = *(undefined8 *)&token->field_0x8;
+  uVar4 = *(undefined8 *)&token->field_0x10;
+  uVar5 = *(undefined8 *)&token->field_0x18;
+  *(undefined8 *)&this->m_token = *(undefined8 *)token;
   *(undefined8 *)&(this->m_token).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_token).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_token).field_0x18 = uVar5;
-  *(undefined8 *)&param_10->field_0x10 = 0;
-  *(undefined8 *)&param_10->field_0x18 = 7;
-  *(undefined2 *)param_10 = 0;
+  *(undefined8 *)&token->field_0x10 = 0;
+  *(undefined8 *)&token->field_0x18 = 7;
+  *(undefined2 *)token = 0;
   *(undefined8 *)&(this->m_signature).field_0x10 = 0;
   *(undefined8 *)&(this->m_signature).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_11->field_0x8;
-  uVar4 = *(undefined8 *)&param_11->field_0x10;
-  uVar5 = *(undefined8 *)&param_11->field_0x18;
-  *(undefined8 *)&this->m_signature = *(undefined8 *)param_11;
+  uVar3 = *(undefined8 *)&signature->field_0x8;
+  uVar4 = *(undefined8 *)&signature->field_0x10;
+  uVar5 = *(undefined8 *)&signature->field_0x18;
+  *(undefined8 *)&this->m_signature = *(undefined8 *)signature;
   *(undefined8 *)&(this->m_signature).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_signature).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_signature).field_0x18 = uVar5;
-  *(undefined8 *)&param_11->field_0x10 = 0;
-  *(undefined8 *)&param_11->field_0x18 = 7;
-  *(undefined2 *)param_11 = 0;
-  this->m_httpStatus = param_12;
-  (this->m_requestTime)._MyDur._MyRep = (long64)param_13._MyDur._MyRep;
-  (this->m_responseTime)._MyDur._MyRep = (long64)param_14._MyDur._MyRep;
+  *(undefined8 *)&signature->field_0x10 = 0;
+  *(undefined8 *)&signature->field_0x18 = 7;
+  *(undefined2 *)signature = 0;
+  this->m_httpStatus = httpStatus;
+  (this->m_requestTime)._MyDur._MyRep = (long64)requestTime._MyDur._MyRep;
+  (this->m_responseTime)._MyDur._MyRep = (long64)responseTime._MyDur._MyRep;
   (this->m_elapsedCallTime)._MyRep =
-       ((longlong)param_14._MyDur._MyRep - (longlong)param_13._MyDur._MyRep) / 1000000;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+       ((longlong)responseTime._MyDur._MyRep - (longlong)requestTime._MyDur._MyRep) / 1000000;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar1 = *(void **)xboxUserId;
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -181,12 +182,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  if (7 < *(ulonglong *)&httpMethod->field_0x18) {
+    pvVar1 = *(void **)httpMethod;
+    lVar2 = *(ulonglong *)&httpMethod->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -196,12 +197,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&httpMethod->field_0x10 = 0;
+  *(undefined8 *)&httpMethod->field_0x18 = 7;
+  *(undefined2 *)httpMethod = 0;
+  if (7 < *(ulonglong *)&uri->field_0x18) {
+    pvVar1 = *(void **)uri;
+    lVar2 = *(ulonglong *)&uri->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -211,12 +212,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar1 = *(void **)param_4;
-    lVar2 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&uri->field_0x10 = 0;
+  *(undefined8 *)&uri->field_0x18 = 7;
+  *(undefined2 *)uri = 0;
+  if (7 < *(ulonglong *)&requestHeaders->field_0x18) {
+    pvVar1 = *(void **)requestHeaders;
+    lVar2 = *(ulonglong *)&requestHeaders->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -226,13 +227,13 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  http_call_request_message::~http_call_request_message(param_5);
-  if (7 < *(ulonglong *)&param_7->field_0x18) {
-    pvVar1 = *(void **)param_7;
-    lVar2 = *(ulonglong *)&param_7->field_0x18 * 2;
+  *(undefined8 *)&requestHeaders->field_0x10 = 0;
+  *(undefined8 *)&requestHeaders->field_0x18 = 7;
+  *(undefined2 *)requestHeaders = 0;
+  http_call_request_message::~http_call_request_message(requestBody);
+  if (7 < *(ulonglong *)&responseHeaders->field_0x18) {
+    pvVar1 = *(void **)responseHeaders;
+    lVar2 = *(ulonglong *)&responseHeaders->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -242,12 +243,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined2 *)param_7 = 0;
-  if (7 < *(ulonglong *)&param_8->field_0x18) {
-    pvVar1 = *(void **)param_8;
-    lVar2 = *(ulonglong *)&param_8->field_0x18 * 2;
+  *(undefined8 *)&responseHeaders->field_0x18 = 7;
+  *(undefined8 *)&responseHeaders->field_0x10 = 0;
+  *(undefined2 *)responseHeaders = 0;
+  if (7 < *(ulonglong *)&responseBody->field_0x18) {
+    pvVar1 = *(void **)responseBody;
+    lVar2 = *(ulonglong *)&responseBody->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -257,12 +258,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_8->field_0x10 = 0;
-  *(undefined8 *)&param_8->field_0x18 = 7;
-  *(undefined2 *)param_8 = 0;
-  if (7 < *(ulonglong *)&param_9->field_0x18) {
-    pvVar1 = *(void **)param_9;
-    lVar2 = *(ulonglong *)&param_9->field_0x18 * 2;
+  *(undefined8 *)&responseBody->field_0x10 = 0;
+  *(undefined8 *)&responseBody->field_0x18 = 7;
+  *(undefined2 *)responseBody = 0;
+  if (7 < *(ulonglong *)&etag->field_0x18) {
+    pvVar1 = *(void **)etag;
+    lVar2 = *(ulonglong *)&etag->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -272,12 +273,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_9->field_0x10 = 0;
-  *(undefined8 *)&param_9->field_0x18 = 7;
-  *(undefined2 *)param_9 = 0;
-  if (7 < *(ulonglong *)&param_10->field_0x18) {
-    pvVar1 = *(void **)param_10;
-    lVar2 = *(ulonglong *)&param_10->field_0x18 * 2;
+  *(undefined8 *)&etag->field_0x10 = 0;
+  *(undefined8 *)&etag->field_0x18 = 7;
+  *(undefined2 *)etag = 0;
+  if (7 < *(ulonglong *)&token->field_0x18) {
+    pvVar1 = *(void **)token;
+    lVar2 = *(ulonglong *)&token->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -287,12 +288,12 @@ xbox::services::xbox_service_call_routed_event_args::xbox_service_call_routed_ev
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_10->field_0x10 = 0;
-  *(undefined8 *)&param_10->field_0x18 = 7;
-  *(undefined2 *)param_10 = 0;
-  if (7 < *(ulonglong *)&param_11->field_0x18) {
-    pvVar1 = *(void **)param_11;
-    lVar2 = *(ulonglong *)&param_11->field_0x18 * 2;
+  *(undefined8 *)&token->field_0x10 = 0;
+  *(undefined8 *)&token->field_0x18 = 7;
+  *(undefined2 *)token = 0;
+  if (7 < *(ulonglong *)&signature->field_0x18) {
+    pvVar1 = *(void **)signature;
+    lVar2 = *(ulonglong *)&signature->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -306,9 +307,9 @@ LAB_14347595f:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_11->field_0x10 = 0;
-  *(undefined8 *)&param_11->field_0x18 = 7;
-  *(undefined2 *)param_11 = 0;
+  *(undefined8 *)&signature->field_0x10 = 0;
+  *(undefined8 *)&signature->field_0x18 = 7;
+  *(undefined2 *)signature = 0;
   return this;
 }
 

@@ -22,32 +22,32 @@ CgEntityData * __thiscall CgEntityData::CgEntityData(CgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-CgEntityData * __thiscall CgEntityData::CgEntityData(CgEntityData *this,CgEntityData *param_1)
+CgEntityData * __thiscall CgEntityData::CgEntityData(CgEntityData *this,CgEntityData *other)
 
 {
-  CgPredictedEntity *pCVar1;
-  entityState_t *peVar2;
-  BgEntityComponentData *pBVar3;
-  BgEntityComponentData *pBVar4;
+  CgPredictedEntity *entState;
+  entityState_t *peVar1;
+  BgEntityComponentData *componentData;
+  BgEntityComponentData *pBVar2;
   BgEntityData local_68;
   
   BgEntityData::BgEntityData((BgEntityData *)this);
   this->_padding_ = (longlong)&_vftable_;
-  peVar2 = BgEntityData::GetEntityState((BgEntityData *)param_1);
-  if (peVar2->eType != ET_MISSILE) {
+  peVar1 = BgEntityData::GetEntityState((BgEntityData *)other);
+  if (peVar1->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entitydata.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(other.GetEntityState()->eType == ET_MISSILE)","%s");
   }
-  pBVar3 = BgEntityData::GetComponentData((BgEntityData *)this);
-  pBVar4 = BgEntityData::GetComponentData((BgEntityData *)param_1);
-  *(undefined4 *)(pBVar3 + 1) = *(undefined4 *)(pBVar4 + 1);
-  pBVar3[2] = pBVar4[2];
-  pCVar1 = param_1->m_ent;
+  componentData = BgEntityData::GetComponentData((BgEntityData *)this);
+  pBVar2 = BgEntityData::GetComponentData((BgEntityData *)other);
+  *(undefined4 *)(componentData + 1) = *(undefined4 *)(pBVar2 + 1);
+  componentData[2] = pBVar2[2];
+  entState = other->m_ent;
   BgEntityData::BgEntityData
-            (&local_68,&pCVar1->currentOrigin,&pCVar1->currentAngles,&pCVar1->box,&pCVar1->clipmask,
-             &pCVar1->handler,pCVar1->parentEntNum,pCVar1->ownerEntNum,&pCVar1->s,&pCVar1->flags,
-             &pCVar1->c,pBVar3);
+            (&local_68,&entState->currentOrigin,&entState->currentAngles,&entState->box,
+             &entState->clipmask,&entState->handler,entState->parentEntNum,entState->ownerEntNum,
+             &entState->s,&entState->flags,&entState->c,componentData);
   this->_padding_ = (longlong)local_68.m_origin;
   this->_padding_ = (longlong)local_68.m_angles;
   this->_padding_ = (longlong)local_68.m_box;
@@ -59,7 +59,7 @@ CgEntityData * __thiscall CgEntityData::CgEntityData(CgEntityData *this,CgEntity
   this->_padding_ = (longlong)local_68.m_components;
   this->_padding_ = (longlong)local_68.m_componentData;
   this->_padding_ = (longlong)local_68.m_handler;
-  this->m_ent = pCVar1;
+  this->m_ent = entState;
   return this;
 }
 
@@ -72,15 +72,15 @@ CgEntityData * __thiscall CgEntityData::CgEntityData(CgEntityData *this,CgEntity
 
 CgEntityData * __thiscall
 CgEntityData::CgEntityData
-          (CgEntityData *this,CgPredictedEntity *param_1,BgEntityComponentData *param_2)
+          (CgEntityData *this,CgPredictedEntity *ent,BgEntityComponentData *componentData)
 
 {
   BgEntityData::BgEntityData
-            ((BgEntityData *)this,&param_1->currentOrigin,&param_1->currentAngles,&param_1->box,
-             &param_1->clipmask,&param_1->handler,param_1->parentEntNum,param_1->ownerEntNum,
-             &param_1->s,&param_1->flags,&param_1->c,param_2);
+            ((BgEntityData *)this,&ent->currentOrigin,&ent->currentAngles,&ent->box,&ent->clipmask,
+             &ent->handler,ent->parentEntNum,ent->ownerEntNum,&ent->s,&ent->flags,&ent->c,
+             componentData);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_ent = param_1;
+  this->m_ent = ent;
   return this;
 }
 
@@ -143,11 +143,11 @@ bool __thiscall CgEntityData::IsLinked(CgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgEntityData::SetParentEntNum(CgEntityData *this,int param_1)
+void __thiscall CgEntityData::SetParentEntNum(CgEntityData *this,int parentEntNum)
 
 {
-  BgEntityData::SetParentEntNum((BgEntityData *)this,param_1);
-  this->m_ent->parentEntNum = param_1;
+  BgEntityData::SetParentEntNum((BgEntityData *)this,parentEntNum);
+  this->m_ent->parentEntNum = parentEntNum;
   return;
 }
 
@@ -158,11 +158,11 @@ void __thiscall CgEntityData::SetParentEntNum(CgEntityData *this,int param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgEntityData::SetOwnerEntNum(CgEntityData *this,int param_1)
+void __thiscall CgEntityData::SetOwnerEntNum(CgEntityData *this,int ownerEntNum)
 
 {
-  BgEntityData::SetOwnerEntNum((BgEntityData *)this,param_1);
-  this->m_ent->ownerEntNum = param_1;
+  BgEntityData::SetOwnerEntNum((BgEntityData *)this,ownerEntNum);
+  this->m_ent->ownerEntNum = ownerEntNum;
   return;
 }
 
@@ -192,12 +192,12 @@ CgEntityMissileComponentData::CgEntityMissileComponentData(CgEntityMissileCompon
 
 CgEntityMissileComponentData * __thiscall
 CgEntityMissileComponentData::CgEntityMissileComponentData
-          (CgEntityMissileComponentData *this,CgPredictedEntity *param_1)
+          (CgEntityMissileComponentData *this,CgPredictedEntity *ent)
 
 {
   BgEntityMissileComponentData::BgEntityMissileComponentData
-            ((BgEntityMissileComponentData *)this,param_1->missileTargetEnt);
-  this->m_ent = param_1;
+            ((BgEntityMissileComponentData *)this,ent->missileTargetEnt);
+  this->m_ent = ent;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -210,11 +210,13 @@ CgEntityMissileComponentData::CgEntityMissileComponentData
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgEntityMissileComponentData::SetMissileTargetEnt(CgEntityMissileComponentData *this,int param_1)
+CgEntityMissileComponentData::SetMissileTargetEnt
+          (CgEntityMissileComponentData *this,int missileTargetEnt)
 
 {
-  BgEntityMissileComponentData::SetMissileTargetEnt((BgEntityMissileComponentData *)this,param_1);
-  this->m_ent->missileTargetEnt = param_1;
+  BgEntityMissileComponentData::SetMissileTargetEnt
+            ((BgEntityMissileComponentData *)this,missileTargetEnt);
+  this->m_ent->missileTargetEnt = missileTargetEnt;
   return;
 }
 
